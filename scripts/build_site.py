@@ -1522,7 +1522,7 @@ def render_sidebar(manifest: dict, current_html: str, toc: list[tuple[int, str, 
     prefix = "../" if in_research else ""
     parts_html = [
         f'<a class="brand" href="{prefix}index.html">{escape(manifest["short_title_zh"])}</a>',
-        '<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>',
+        '<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-15</p>',
         '<details class="sidebar-drawer" open>',
         '<summary class="sidebar-toggle">章节目录与实验导航</summary>',
         '<nav class="sidebar-nav" aria-label="章节与实验导航">',
@@ -1674,7 +1674,7 @@ window.MathJax = {{
     </div>
     {pager_html}
     <footer class="footer-meta">
-      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
+      <div>信息截止：2026-12-15</div>
       <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>{digest}</code></div>
     </footer>
   </main>

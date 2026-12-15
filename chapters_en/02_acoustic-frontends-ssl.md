@@ -600,7 +600,7 @@ $$
 
 Here $\mathbf{W}_1 \in \mathbb{R}^{(r d_a) \times d_{\mathrm{mid}}}$ and $\mathbf{W}_2 \in \mathbb{R}^{d_{\mathrm{mid}} \times d_{\mathrm{llm}}}$. Using a unified Whisper-large-v3 to 8B LLM anchor ($d_a = 1{,}280,\; d_{\mathrm{mid}} = d_{\mathrm{llm}} = 4{,}096$): $r = 4$ takes $\approx 21.0\mathrm{M}$ parameters in $\mathbf{W}_1$ and $5{,}120\times 4{,}096 + 4{,}096^2 \approx 37.7\mathrm{M}$ total; Ultravox sets $r = 8$ to drop directly to $6.25\ \mathrm{Hz}$, doubling $\mathbf{W}_1$ to $41.9\mathrm{M}$ ($\approx 58.7\mathrm{M}$ total). On our $10\ \mathrm{s}$ anchor, $r = 4$ yields $\lceil 500 / 4 \rceil = \mathbf{125\ \mathrm{tokens}}$ ($12.5\ \mathrm{Hz}$); in `E02-12`, input `(2, 100, 16)` reshapes to `(2, 25, 64)` and projects to `(2, 25, 24)`.
 
-**Boundary slicing under hard chunking**: Frame stacking optimizes smoothly and keeps exact frame order, yet it performs **non-overlapping hard chunking**—any brief phoneme straddling frames $4$ and $5$ is sliced cleanly in two, forcing downstream LLM layers to stitch it back together.
+**Where should the projection enter?** Hard chunking splits a phone spanning frames 4 and 5. Later layers must combine the pieces. Even at fixed width, the injection layer matters. A [speech alignment study](https://arxiv.org/html/2612.14970v1) uses ridge regression to align audio with different layers of frozen language models. Hold the data and mapping method fixed, vary the layer and compare spoken QA. Validate the choice on the target backbone.
 
 <a name="sec-2-4-2"></a>
 

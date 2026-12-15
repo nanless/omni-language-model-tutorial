@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8f183a94afe5">
+<meta name="tutorial-source-digest" content="d86a6c98e5e8">
 <title>第 1 章 · 从波形到全模态智能：问题定义与六大范式 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -401,7 +401,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -694,7 +694,7 @@ window.MathJax = {
 <li><strong>L2（token 级同步双流）</strong>：单一序列模型在固定帧时钟上同步追踪用户与系统双轨——要么像 Moshi 那样双轨并行前进，要么采用<strong>时分复用（TDM）</strong>把同一时间轴切成短片段交替塞入用户与助手两路信号（如 MiniCPM-o 4.5），原生学会打断与回馈词。</li>
 <li><strong>L3（共享连续潜态）</strong>：用户流入音频与系统流出音频因果共同更新连续共享潜状态，无离散切片边界。按 <code>arXiv:2606.19453</code> 综述，L3 截至 2026 年中期仍属开放前沿，尚无量产落地系统。</li>
 </ul>
-<p>对照<a class="fig-ref" href="#fig-93">图 93</a> 可以一眼看清五类概念的集合包含关系与 L0～L3 控制层级位置：</p>
+<p><a class="fig-ref" href="#fig-93">图 93</a> 用控制信号的位置区分架构。检验交互能力时，还要观察动作发生后系统能否继续听和看。<a href="https://arxiv.org/html/2612.14354v1">DuplexWorld-Omni</a> 让任务分三阶段推进，在仿真环境中同时加入有效提示和干扰。一次回答正确，不能说明下一步会根据刚刚改变的场景调整行动。</p>
 <figure id="fig-93" class="book-figure"><a class="figure-original" href="../figures/fig93_concept_five_model_boundaries.png" title="点击查看原尺寸图"><img alt="图93 五类模型概念边界与 L0～L3 全双工包含关系" src="../figures/fig93_concept_five_model_boundaries.png" /></a><figcaption>图93 五类模型概念边界与 L0～L3 全双工包含关系</figcaption></figure>
 <p>读<a class="fig-ref" href="#fig-93">图 93</a> 时，按三步把五大边界刻进脑海：</p>
 <ol>
@@ -1570,8 +1570,8 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="00_math-foundations.html">← 第 0 章 · 全书数学、信号与深度学习预备</a><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影 →</a></nav>
     <footer class="footer-meta">
-      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>8f183a94afe5</code></div>
+      <div>信息截止：2026-12-15</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
     </footer>
   </main>
 </div>

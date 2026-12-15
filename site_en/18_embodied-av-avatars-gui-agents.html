@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7f712310fb59">
+<meta name="tutorial-source-digest" content="1e98c989992c">
 <title>Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -407,7 +407,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -1267,7 +1267,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<p><code>ListenVLA</code> (<code>2610.16313</code>) and <code>Audio-VLA</code> (<code>2511.09958</code>) reinforce an acoustic principle echoed across Chapters 2 and 19: <strong>ultra-low-frame-rate semantic speech encoders wash out high-frequency micro-transients</strong>. Hearing a snap-fit click or glass slip requires preserving $2\text{–}8\ \mathrm{kHz}$ waveform or short-hop spectral cues and feeding them at $50\text{–}200\ \mathrm{Hz}$ directly into low-level control.</p>
+<p><strong>How can we test talking while acting?</strong> <a href="https://arxiv.org/html/2612.11226v1">ELLSA-Bench</a> combines speech, gestures, scene objects and actions in closed-loop simulation. Try changing the target after a reply begins. Score detection, verbal confirmation, interruption of the old action and task recovery separately. A final transcript hides the order of actions. Simulation still needs follow-up tests on hardware.</p>
 <p>In room-scale <strong>Embodied Audio-Visual Navigation</strong>, <strong>SoundSpaces 2.0</strong> (Meta AI / UT Austin, <code>arXiv:2206.08312</code>, NeurIPS 2022, CC-BY-4.0 code) provides the canonical continuous 3D geometric RIR simulation platform. Agents fuse far-field localization and reverberation cues to find out-of-view targets such as alarms or callers; <a href="15_spatial-array-enhancement-bridge.html">Chapter 15</a> details the underlying microphone-array DOA, SELD, and spatial acoustic representations.</p>
 <h3 id="sec-18-5-2">18.5.2 Contact-Acoustic Micro-Transient Perception: Hearing Snaps, Slip, and Liquid Level</h3>
 <p>Mounting piezoelectric contact microphones on gripper fingers or wrists—exemplified by <strong>ManiWAV</strong> (<code>2406.19464</code>) and Duke's four-fingered tactile-acoustic hand <strong>SonicSense</strong> (CoRL 2024, decoding material, liquid inventory, and 3D shape under total visual occlusion)—captures three signatures invisible to RGB cameras: brief <strong>high-frequency impact clicks</strong> when latches snap, sustained <strong>broadband stick-slip friction</strong>, and <strong>rising cavity formant pitch</strong> as opaque vessels fill.</p>
@@ -2074,8 +2074,8 @@ window.MathJax = {
     </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="17_safety-watermarking-privacy.html">← Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy</a><a href="19_clinical-neuro-and-scientific-acoustics.html">Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics →</a></nav>
     <footer class="footer-meta">
-      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>7f712310fb59</code></div>
+      <div>Information cutoff: 2026-12-15</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
     </footer>
   </main>
 </div>

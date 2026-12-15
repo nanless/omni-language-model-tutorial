@@ -59,13 +59,13 @@ print(f"[Serving Hello-World] HTTP={resp.status_code} | E2E={elapsed_ms:.1f} ms 
 # 环境 A：云端多阶段 Omni Serving（vLLM / vLLM-Omni / SGLang-Omni）
 uv venv ~/venvs/omni-serving-cuda --python 3.11
 source ~/venvs/omni-serving-cuda/bin/activate
-uv pip install "vllm" "vllm-omni" "soundfile" "optimum-quanto" "requests"
+uv pip install "vllm==0.34.0" "vllm-omni==0.34.0" "soxr" "librosa" "soundfile" "optimum-quanto" "requests"
 
 # 环境 B：实时 WebRTC Voice Agent + MCP（LiveKit / Pipecat + Smart-Turn v3 + MCP SDK）
 uv venv ~/venvs/omni-voice-agent --python 3.11
 source ~/venvs/omni-voice-agent/bin/activate
-uv pip install "livekit-agents[silero,turn-detector,openai]~=1.4" \
-               "pipecat-ai[daily,silero,local-smart-turn-v3,deepgram,openai,cartesia]" \
+uv pip install "livekit-agents[openai]==1.9.3" "livekit-plugins-openai==1.9.3" \
+               "pipecat-ai[daily,silero,deepgram,openai,cartesia]==1.18.0" \
                "mcp" "pytest" "pytest-asyncio" "python-dotenv"
 ```
 
@@ -75,7 +75,7 @@ uv pip install "livekit-agents[silero,turn-detector,openai]~=1.4" \
 
 | 参数 / 开关 | 为什么要设它 | 设错会触发什么故障 |
 | :--- | :--- | :--- |
-| **`--max-model-len`（`vLLM` / `vLLM-Omni`）** | 控制单会话音视频上下文窗口与 KV 缓存显存预分配上限 | 设得过小会截断多轮历史；设得过大（如默认 32k/128k）会一次性预占全部显存，在单卡上直接 OOM |
+| **`--max-model-len`** | 约束单请求提示与输出的总长度。先预留音频、图像展开后的 token 与生成预算 | 超过缓存容量时引擎可能无法启动。还须检查每阶段的显存配额、并发与实际 KV 占用 |
 | **`exclude=["layers.10*", "layers.11*", "output_proj"]`** | 遵循 `T-Mimi` 异构量化守则，将声码器末两层与波形输出头锁在 FP32 | 全层 INT4/INT8 量化直抵波形线性头，重建语音出现刺耳金属底噪与嘶嘶电流声（试听第 13 章反例 WAV） |
 | **`llama_memory_seq_add(..., -n_discard)`** | `llama.cpp-omni` 驱逐滑窗旧 KV 后，把存活后缀的 RoPE 位置统一左移 | 漏调该行会在 KV 位置编码中留下空洞，长通话约 40 秒后位置错位导致模型突然输出乱码 |
 | **`VADParams(stop_secs=0.2)` 配 `Smart-Turn v3`** | 在 Pipecat 中让 Silero VAD 快速切出短静音候选，再交由语义模型判定轮次结束 | 若沿用传统 0.8 s VAD 拖尾，会在语义等待之前平白叠加 600 ms 无效静音延迟（施密特滞回空可行域见 [`fig159`](../../../../figures/fig159_ch11_vad_schmitt_empty_feasible.png)） |
@@ -325,34 +325,34 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 
 ## 5. 云端高并发 Serving、少步流蒸馏与异构量化 CLI（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-云端 Serving 与量化异构性的 Roofline 与 SQNR 原理推导由正文第 13 章 `§13.1–13.4` 与 [手册 06](06_benchmarks_errata_and_licenses.md) 托管，本节聚焦五大引擎的工程定位对照、直接可执行的启动/量化命令与少步流蒸馏索引。
+**版本核对（2026-12-15）**。[vLLM 0.35.0](https://github.com/vllm-project/vllm/releases/tag/v0.35.0) 已正式发布；对应的 [vLLM-Omni 0.35.0rc1](https://github.com/vllm-project/vllm-omni/releases/tag/v0.35.0rc1) 是 12 月 12 日发布的候选版。以下配方固定使用两个项目的 0.34.0。记录实际解析出的依赖版本和显卡驱动，在独立环境验证后再迁移。表内历史测试见第 13 章，不能当成新版本的复测结果。
 
 ### 5.1 五大云端 Serving 引擎架构对照与启动配方（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
 | 引擎与官方仓库 | 核心架构与多模态机制 | 核心延迟 / 并发特性（详见第 13 章与手册 06） | 典型适用场景 |
 | :--- | :--- | :--- | :--- |
-| **[vllm-project/vllm](https://github.com/vllm-project/vllm)**（Apache-2.0） | 核心高吞吐推理引擎，原生内置多模态音频输入与 `/v1/audio/transcriptions` 路由 | 原生服务 `Whisper`、`Qwen2-Audio`、`Voxtral-Mini-4B-Realtime`、`Ultravox` 与 `Gemma` 音频理解 | 单阶段音频理解、流式 ASR 与标准 OpenAI 音频接口服务 |
-| **[vllm-project/vllm-omni](https://github.com/vllm-project/vllm-omni)**（Apache-2.0） | `OmniRouter` + 异步张量面 `OmniConnector`、独立弹性阶段池、分阶段 CUDA Graph | 解耦 Thinker / Talker / 声码器流水线；1×A100 Qwen3-Omni 较自身未优化非流式基线 `426,078 ms` 压至 `1,164 ms`（`-99.73%`，对 HF 离线 `336.10 s → 934 ms`），1×H200 Qwen3-TTS 对 HF `15,513 ms` 压至 `64 ms`（`242.39×`） |
-| **[sgl-project/sglang-omni](https://github.com/sgl-project/sglang-omni)**（Apache-2.0） | 控制面/数据中继面分离（SHM/NCCL/NIXL/Mooncake）、RadixAttention 前缀复用、`/v1/realtime` | 跨轮音视频前缀零重复计算，CUDA-Graph 流式 CFM Talker 高吞吐 | 多轮长上下文音视频对话与高复用前缀实时会话 |
+| **[vllm-project/vllm](https://github.com/vllm-project/vllm)**（Apache-2.0） | 核心高吞吐推理引擎，原生内置多模态音频输入与 `/v1/audio/transcriptions` 路由 | 原生服务 `Whisper`、`Qwen2-Audio`、[`Voxtral-Mini-4B-Realtime`](https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602)、`Ultravox` 与 `Gemma` 音频理解 | 单阶段音频理解、流式 ASR 与标准 OpenAI 音频接口服务 |
+| **[vllm-project/vllm-omni](https://github.com/vllm-project/vllm-omni/releases/tag/v0.34.0)**（Apache-2.0） | 多阶段解耦。双工会话绑定副本组，跨节点部署时保留路由关系 | 检查 Haru-4B 双工会话的打断与续接，另测 Ming-3.0-TTS Tiny 的流式合成 | 需要组合多阶段服务或扩展双工会话的场景 |
+| **[sgl-project/sglang-omni](https://github.com/sgl-project/sglang-omni)**（Apache-2.0） | 分离调度和传输，按阶段选择后端 | 记录可复用前缀长度与命中率。中途打断后还要验证会话历史 | 多轮音视频对话与流式语音生成 |
 | **[vox-serve/vox-serve](https://github.com/vox-serve/vox-serve)**<br>`arXiv:2602.00269` | 单卡 GPU **SM 空间切分** + **三紧迫度异步泳道**（优先保障首包与播放截止块） | 单卡 H100 严守 200 ms TTFA SLO 与零播放卡顿的高密度调度 | 单卡或中小集群高密度流式 SpeechLM 与严格 SLO 场景 |
 | **[NVIDIA/TensorRT-LLM](https://github.com/NVIDIA/TensorRT-LLM) + Triton** | C++/CUDA 编译期算子融合 + Triton Decoupled gRPC 与 BLS 零拷贝交接 | Whisper-v3-turbo 极高离线 RTFx；CosyVoice 2 `use_spk2info_cache` 低首包 | 极致延迟敏感的企业级固定 ASR / TTS 私有化部署 |
 
 ```bash
-# 配方 1：核心 vLLM 直接服务 FP8 量化音频理解/实时转写模型（显式限幅 max-model-len 防 KV OOM）
-CUDA_VISIBLE_DEVICES=0 vllm serve mistralai/Voxtral-Mini-4B-Realtime-2602 \
-  --quantization fp8 --max-model-len 4096 --port 8090 --tokenizer-mode mistral
+# 配方 1 与配方 2 在环境 A 中分开测试，服务启动前先检查版本。
+python -c "from importlib.metadata import version as v; print(v('vllm'), v('vllm-omni'))"
+CUDA_VISIBLE_DEVICES=0 VLLM_DISABLE_COMPILE_CACHE=1 vllm serve mistralai/Voxtral-Mini-4B-Realtime-2602 --compilation_config '{"cudagraph_mode":"PIECEWISE"}' --port 8090
 
-# 配方 2：vLLM-Omni 双卡解耦部署 Qwen3-Omni-30B-A3B（Stage 0 Thinker + Stage 1 Talker）
-CUDA_VISIBLE_DEVICES=0 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
-  --omni --port 8091 --stage-id 0 --max-model-len 8192 \
-  --omni-master-address 127.0.0.1 --omni-master-port 26000 &
+# 配方 2 在单机双卡 CUDA 上使用随包配置，由同一个命令启动三个阶段。
+CUDA_VISIBLE_DEVICES=0,1 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
+  --omni --port 8091
 
-CUDA_VISIBLE_DEVICES=1 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
-  --omni --stage-id 1 --headless \
-  --omni-master-address 127.0.0.1 --omni-master-port 26000
+# 另开终端。以下探针只验证服务可达和模型登记，不能计作首音延迟。
+curl --fail --silent --show-error http://127.0.0.1:8091/health
+curl --fail --silent --show-error http://127.0.0.1:8091/v1/models
+# 两个服务端口默认仅用于受控开发环境。
 ```
 
-> **显存配额与跨阶段互联提醒**：`Qwen3-Omni-30B-A3B` 的 Stage 0 Thinker 仅 BF16 权重即约 `61 GiB`，单卡需至少 `80 GiB` 显存，否则须追加 `--quantization fp8` 或扩至多卡 TP。正式上线时还应通过 `--stage-configs-path` 显式选定 `OmniConnector` 通道（同机选 SHM、跨机选 NCCL），并在切入线上流量前完成 Talker CUDA Graph 预热。
+> 按 [0.34.0 官方启动示例](https://docs.vllm.ai/projects/vllm-omni/en/v0.34.0/user_guide/examples/online_serving/qwen3_omni/)启动后，对照[设备映射](https://github.com/vllm-project/vllm-omni/blob/v0.34.0/vllm_omni/deploy/qwen3_omni_moe.yaml)检查阶段 0 在设备 0，阶段 1 和 2 在设备 1。平台覆盖项可能改变分配。自定义部署使用 `--deploy-config`。检查[最终配置](https://docs.vllm.ai/projects/vllm-omni/en/v0.34.0/configuration/stage_configs/)，任一阶段解析为 `model_runner: v1` 都会导致启动失败。测时请发送真实音频请求，分别记录首个可解码音频块和实际播放时刻。
 
 ### 5.2 异构量化守则、命令清单与少步流蒸馏锚点（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
@@ -473,9 +473,9 @@ if __name__ == "__main__":
 
 ---
 
-## 6. 后置参考字典：端侧与移动端全模态/语音运行时速查（核验日期：2026-12-08）
+## 6. 后置参考字典：端侧与移动端全模态/语音运行时速查（资料截止：2026-12-15）
 
-当业务受限于零云端延迟、离线隐私或硬件成本时，端侧运行时需按目标芯片精准选型，覆盖 C++ 通用原生核、Apple Silicon、移动端 NPU 与浏览器 WebGPU 四类环境（按目标硬件查表即可）：
+下表保留 2026-12-15 的选型背景。**12 月 9 日补充**。[LiteRT-LM 0.20.2](https://github.com/google-ai-edge/LiteRT-LM/releases/tag/v0.20.2) 对开源 Bazel 构建修复了 Metal 子图切分时的缓冲绑定超限。若 Gemma 4 E2B 在 Apple Silicon 报着色器编译错误，先区分自行编译的运行时和预编译包。0.20.1 的 Swift XCFramework 和 C API 归档已有该修复。
 
 | 端侧运行时与仓库 | 底层后端与量化特性 | 核验代表模型与端侧实测表现 | 工程选型与硬件/许可提示 |
 | :--- | :--- | :--- | :--- |
@@ -516,17 +516,17 @@ mlx_audio.server --host 127.0.0.1 --port 8000 --vad-model mlx-community/silero-v
 选择编排框架与轮次检测器时，务必同步核查许可边界：
 
 - **`livekit/agents`** 为 Apache-2.0，但其配套语义端点权重 **`livekit/turn-detector`** 采用 **LiveKit Model License**，仅允许在 LiveKit Agents 框架内部调用，不可抽离用于其他框架。
-- **`pipecat-ai/pipecat`** 与声学-语义一体端点模型 **`pipecat-ai/smart-turn`（v3，约 8 MB ONNX CPU）** 均为纯 **BSD-2-Clause**，搭配 MIT 许可的 **`snakers4/silero-vad`** 可构建 100% 商业无捆绑栈。
+- 框架、端点检测模型和语音服务分开核查。Pipecat 与 Smart-Turn 的开源许可不能替代 Daily、Deepgram、OpenAI 或 Cartesia 的服务条款。
 - **`TEN-framework` / `TEN-VAD`** 在 Apache-2.0 基础上附加了**非 OSI 限制条款**（禁止终端设备部署且含声网竞业限制），商业选型须先经法务审阅或直接改用 `silero-vad`（MIT）。
 
-#### 蓝图 A：LiveKit Agents v1.4+ 全双工语义轮次检测
+#### 蓝图 A：LiveKit Agents 1.9.3，实时模型判定轮次
 
 ```python
 from dotenv import load_dotenv
 from livekit import agents
 from livekit.agents import Agent, AgentServer, AgentSession, TurnHandlingOptions
-from livekit.plugins import openai, silero
-from livekit.plugins.turn_detector.multilingual import MultilingualModel
+from livekit.plugins import openai
+# 在环境中设置 LIVEKIT_URL、LIVEKIT_API_KEY、LIVEKIT_API_SECRET 和 OPENAI_API_KEY。
 
 load_dotenv()
 server = AgentServer()
@@ -536,13 +536,13 @@ server = AgentServer()
 async def entrypoint(ctx: agents.JobContext):
     await ctx.connect()
     session = AgentSession(
-        vad=silero.VAD.load(),
-        llm=openai.realtime.RealtimeModel(),  # 亦可替换为级联 STT + LLM + TTS 插件
-        turn_handling=TurnHandlingOptions(turn_detection=MultilingualModel()),
+        llm=openai.realtime.RealtimeModel(model="gpt-realtime-2.1"),
+        turn_handling=TurnHandlingOptions(turn_detection="realtime_llm"),
+        # 由实时模型提交轮次，避免第二个独立提交器。
     )
     await session.start(
         room=ctx.room,
-        agent=Agent(instructions="You are a concise, natural full-duplex voice assistant."),
+        agent=Agent(instructions="You are a concise voice assistant."),
     )
     await session.generate_reply(instructions="Greet the user warmly.")
 
@@ -551,11 +551,11 @@ if __name__ == "__main__":
     agents.cli.run_app(server)
 ```
 
-> **轮次检测冲突警告**：`openai.realtime.RealtimeModel()` 默认启用云端服务端 VAD，而 `MultilingualModel()` 是依赖实时转写文本的端到端轮次检测器。二者直接叠放而不配置 `RealtimeModel(turn_detection=...)` 或未开启 `input_audio_transcription` 实时转写时，双检测器会互相抢占或静默退化为纯 VAD；生产部署应二选一——级联 `STT + LLM + TTS` 路线配 `MultilingualModel()`，或原生 Realtime 路线显式协调服务端 `turn_detection` 参数。
+> [LiveKit Agents 1.9.3](https://github.com/livekit/agents/releases/tag/livekit-agents@1.9.3) 于 12 月 14 日发布。上例按[轮次选项](https://docs.livekit.io/reference/agents/turn-handling-options/)选择实时模型自带的服务端检测。若改用依赖文本的轮次检测器，要先配置流式转写并协调服务端自动回复。用一句话中间停顿的录音测试，核对用户轮次只提交一次。由多声道源接入单声道 STT 或 VAD 时，在混音前保存分轨测试输入。
 
-#### 蓝图 B：100% 宽松许可（BSD-2-Clause + MIT）Pipecat + Smart-Turn v3
+#### 蓝图 B：Pipecat 1.18.0 与 Smart-Turn v3
 
-下方蓝图的帧流向非常清晰：`WebRTC 输入 -> Silero 快速静音初筛 (0.2 s) -> Deepgram STT -> user_agg + Smart-Turn v3 语义判停 -> LLM -> Cartesia TTS -> WebRTC 输出 -> assistant_agg`：
+按 [Pipecat 1.18.0 用户聚合器](https://github.com/pipecat-ai/pipecat/blob/v1.18.0/src/pipecat/processors/aggregators/llm_response_universal.py#L138-L203)配置 VAD 与轮次结束策略。短静音是候选信号，Smart-Turn 再判断是否提交。示例使用 [PipelineWorker](https://github.com/pipecat-ai/pipecat/blob/v1.18.0/src/pipecat/pipeline/worker.py) 和 [WorkerRunner](https://github.com/pipecat-ai/pipecat/blob/v1.18.0/src/pipecat/workers/runner.py) 管理管线。
 
 ```python
 import asyncio
@@ -565,8 +565,8 @@ from pipecat.audio.turn.smart_turn.local_smart_turn_v3 import LocalSmartTurnAnal
 from pipecat.audio.vad.silero import SileroVADAnalyzer
 from pipecat.audio.vad.vad_analyzer import VADParams
 from pipecat.pipeline.pipeline import Pipeline
-from pipecat.pipeline.runner import PipelineRunner
-from pipecat.pipeline.task import PipelineParams, PipelineTask
+from pipecat.workers.runner import WorkerRunner
+from pipecat.pipeline.worker import PipelineParams, PipelineWorker
 from pipecat.processors.aggregators.llm_context import LLMContext
 from pipecat.processors.aggregators.llm_response_universal import (
     LLMContextAggregatorPair,
@@ -583,7 +583,7 @@ load_dotenv(override=True)
 
 
 async def main(room_url: str, token: str):
-    # 1) 传输层配 0.2 s 极短 VAD 拖尾：只标出静音候选，真正轮次结束交由下游 Smart-Turn v3 判定
+    # 传输层提供音频，用户聚合器负责判停。
     transport = DailyTransport(
         room_url,
         token,
@@ -591,7 +591,7 @@ async def main(room_url: str, token: str):
         DailyParams(
             audio_in_enabled=True,
             audio_out_enabled=True,
-            vad_analyzer=SileroVADAnalyzer(params=VADParams(stop_secs=0.2)),
+            # VAD 配置在下游的用户聚合器中。
         ),
     )
     # 2) 本地 8 MB ONNX 语义轮次模型，区分“思考停顿”与“真正说完”
@@ -599,27 +599,27 @@ async def main(room_url: str, token: str):
         stop=[TurnAnalyzerUserTurnStopStrategy(turn_analyzer=LocalSmartTurnAnalyzerV3())]
     )
     context = LLMContext(messages=[{"role": "system", "content": "Be helpful and concise."}])
-    agg = LLMContextAggregatorPair(context, user_params=LLMUserAggregatorParams(strategies=strategies))
-
+    params = LLMUserAggregatorParams(user_turn_strategies=strategies, vad_analyzer=SileroVADAnalyzer(params=VADParams(stop_secs=0.2)))
+    agg = LLMContextAggregatorPair(context, user_params=params)
     # 3) 组装单向异步帧流水线：语音帧与文本帧依次流经 7 个处理器节点
     pipeline = Pipeline([
-        transport.input(),     # 接收用户 WebRTC 音频并触发 Silero VAD 事件
+        transport.input(),
         DeepgramSTTService(api_key=os.getenv("DEEPGRAM_API_KEY")),
         agg.user(),            # 聚合用户转写 + Smart-Turn v3 判定是否提交本轮给 LLM
-        OpenAILLMService(api_key=os.getenv("OPENAI_API_KEY"), model="gpt-4o-mini"),
-        CartesiaTTSService(api_key=os.getenv("CARTESIA_API_KEY"), voice_id="79a125e8-cd45-4c13-8a67-188112f4dd22"),
-        transport.output(),    # 20 ms 音频帧回传 WebRTC 播放（支持打断即时清空）
+        OpenAILLMService(api_key=os.environ["OPENAI_API_KEY"], settings=OpenAILLMService.Settings(model=os.environ["OPENAI_MODEL"])),
+        CartesiaTTSService(api_key=os.environ["CARTESIA_API_KEY"], settings=CartesiaTTSService.Settings(voice=os.environ["CARTESIA_VOICE_ID"])),
+        transport.output(),
         agg.assistant(),       # 挂在输出节点后记录助手历史，须配合客户端已播时间戳截断防幻影上下文
     ])
-    task = PipelineTask(pipeline, PipelineParams(allow_interruptions=True, enable_metrics=True))
-    await PipelineRunner().run(task)
+    worker = PipelineWorker(pipeline, params=PipelineParams(enable_metrics=True))
+    await WorkerRunner().run(worker)
 
 
 if __name__ == "__main__":
     asyncio.run(main(os.environ["DAILY_ROOM_URL"], os.environ["DAILY_TOKEN"]))
 ```
 
-> **防幻影上下文边界**：在 TTS 合成速率远快于实时（`RTF ~ 0.1`）时，仅靠把 `agg.assistant()` 放在 `transport.output()` 之后仍不足以根除幻影上下文，因为出站 WebRTC 抖动与播放缓冲队列里往往还积压着 1～3 秒尚未真正播出的音频帧。完整的客户端 `played_ms` 精确截断与代际围栏实现见 [`HB-07`](07_capstone_voice_agent_and_omni_sft.md) §2.2–§2.3。
+> **运行与验证**。准备 Daily 房间地址和令牌，以及 Deepgram、OpenAI、Cartesia 的密钥。按账号可用资源设置 `OPENAI_MODEL` 和 `CARTESIA_VOICE_ID`。让用户在回答中途插话，比较 `agg.assistant()` 记录与客户端上报的 `played_ms`。输出队列已清空时，设备仍可能有积压。按实际已播前缀回滚，并隔离上一轮的迟到结果，见 [HB-07](07_capstone_voice_agent_and_omni_sft.md) §2.2～§2.3。
 
 #### 蓝图 C：`Kyutai Unmute`（为任意文本 LLM 赋予低延迟语音外壳）
 

@@ -4,7 +4,7 @@
 
 本目录存放全书 **8 篇 Layer-2 源码与工程复现手册**，与全书 **25 篇主文档、169 张双语原理图与 99 份量化 JSON 报告（729 路径 / 53 预言机）、338 道可运行练习、610 项单元测试、112 段试听音频（覆盖 18 章）、9 段 LibriVox 真人切片、6 个浏览器实验室及 36 个纯 NumPy 内核**配套。Layer-1 主文档聚焦恒久原理与零 GPU 确定性实验，Layer-2 手册则承接上游开源仓库源码剖析、GPU 训练与推理配方、四层许可审计及端到端交付。
 
-> **信息截止日期：2026-12-08**。本书仅采用 2026-12-08 及之前公开发布的论文、模型、基准、代码快照与商业价格信息；该日期之后的模型发布、接口变更或价格调整不在覆盖范围内。
+> **信息截止日期：2026-12-15**。本版新增 22 篇 12 月论文与技术报告，补入一篇二元梯度估计的理论依据。语音模型的接口状态、实验版本和实际测量日期分开标注。引用榜单或估算成本前，请核对对应的数据划分与输入条件。
 
 > **初学者阅读约定**：[`HB-01`](01_codecs_and_tokenizers.md)～[`HB-04`](04_serving_edge_and_voice_agents.md) 统一采用**由点及面四步结构**：先给 **20 行最小可运行 Hello-World**，再做**核心上游源码逐行解剖**，紧接着给出**关键参数红线表**（参数作用与设错后果），最后把全景模型选型与许可查表后置作参考字典，避免初学者开篇陷入表格墙。
 
@@ -82,6 +82,6 @@ source ~/venvs/omni-layer2/bin/activate
 - **`[C-隔离环境复现配方]`**：提供可直接运行的 CLI / YAML / Python 最小配方（需独立 GPU 或客户端环境）。
 - **`[D-仅索引登记]`**：仅登记于 [`SOURCES.lock.json`](../SOURCES.lock.json)，尚未执行本地编译或权重拉取。
 
-> **全仓一手溯源与单一权威口径**：全书 25 篇主文档与 8 篇手册共登记 890 个仓内唯一 arXiv 编号（869 项活跃索引 + 21 项禁用清单），均已通过 `arxiv.org` 实时核验，并配 `paper_readings.tsv` 共 840 条段落级精读记录，可通过 [`scripts/review_evidence.py`](../../../../scripts/review_evidence.py) 离线检索，详见 [证据登记说明](../../../../docs/evidence-review.md)。[`scripts/book_manifest.json`](../../../../scripts/book_manifest.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 统一托管 21 项黑名单编号与 6 项退役简称硬门禁；日期戳榜单与价格快照归口 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)，详尽数据集、基准与四层许可总账归口 [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md)（`HB-06`）。
+> **怎样查证？** [题录](../../../../reports/reference_titles.json)登记 892 个活跃 arXiv 编号。其中 29 篇有[命题记录](../../../../reports/claim_readings.json)，其余 863 篇各选一处[双语段落核读](../../../../reports/paper_readings.tsv)。[查证指南](../../../../docs/evidence-review.md)解释结论与限制。[HB-06](06_benchmarks_errata_and_licenses.md)另列基准、许可与勘误。
 
 - **维护者与贡献者入口**：配套审校与导航文档总索引见 `docs/README.md`；仓库标准化协作工作流位于 `.agents/skills/`，涵盖 6 套工作区技能：`omni-figure-pipeline`、`omni-chapter-evidence-sync`、`omni-release-and-ci`、`omni-audio-lab-authoring`、`omni-exercises-and-kernels` 与 `omni-upstream-and-benchmarks`。

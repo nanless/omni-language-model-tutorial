@@ -156,6 +156,24 @@ class TestRound2Regressions(unittest.TestCase):
         self.assertIn("bundle offline MathJax SVG", en)
         self.assertIn("zero CDN dependency", en)
 
+        # A refreshed edition may retain earlier observation and paper dates.
+        # Compare the publication labels, not every date in the documents.
+        snapshot = strict_json_loads((ROOT / "reports/snapshots/2026-12.json").read_bytes())
+        cutoff = snapshot["snapshot_date"]
+        self.assertIn(f"信息截止日期：{cutoff}", zh)
+        self.assertIn(f"Information cutoff: {cutoff}", en)
+        for edition in ("", "_en"):
+            for relative in (
+                f"chapters{edition}/00_overview.md",
+                f"codes/chapters/ch00/research{edition}/README.md",
+                f"scripts/course_home{edition}/index.html",
+                f"site{edition}/index.html",
+            ):
+                with self.subTest(surface=relative):
+                    self.assertIn(cutoff, (ROOT / relative).read_text(encoding="utf-8"))
+        for relative in ("reports/quant_part2_data.json", "reports/benchmark_sources.json"):
+            self.assertEqual(strict_json_loads((ROOT / relative).read_bytes())["snapshot_date"], cutoff)
+
         forbidden = (
             "在线加载 MathJax",
             "联网加载 MathJax",

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7f712310fb59">
+<meta name="tutorial-source-digest" content="1e98c989992c">
 <title>Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -407,7 +407,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -702,7 +702,7 @@ window.MathJax = {
 <li><strong>L2 (Token-level synchronous dual stream)</strong>: One sequence model tracks user and system streams on a fixed frame clock—either via parallel dual tracks (Moshi) or <strong>time-division multiplexing (TDM)</strong> alternating short user and assistant slices along one timeline (MiniCPM-o 4.5)—learning interruptions and backchannels natively.</li>
 <li><strong>L3 (Shared continuous latent state)</strong>: Incoming user audio and outgoing system audio causally update one shared continuous latent state without discrete chunk borders. As <code>arXiv:2606.19453</code> notes, L3 remains an open research frontier as of mid-2026 with no production deployment yet.</li>
 </ul>
-<p><a class="fig-ref" href="#fig-93">Figure 93</a> maps the set-inclusion relations among the five concepts alongside the L0–L3 duplex hierarchy:</p>
+<p><a class="fig-ref" href="#fig-93">Figure 93</a> distinguishes architectures by where control resides. Can the system keep listening and watching after it acts? <a href="https://arxiv.org/html/2612.14354v1">DuplexWorld-Omni</a> places relevant cues and distractions in three-stage tasks in simulated environments. One correct answer does not tell us whether the next action will reflect the resulting scene change.</p>
 <figure id="fig-93" class="book-figure"><a class="figure-original" href="../figures_en/fig93_concept_five_model_boundaries.png" title="Open full-size figure"><img alt="Figure 93: Concept boundaries across five model classes and the L0-L3 full-duplex hierarchy" src="../figures_en/fig93_concept_five_model_boundaries.png" /></a><figcaption>Figure 93: Concept boundaries across five model classes and the L0-L3 full-duplex hierarchy</figcaption></figure>
 <p>Read <a class="fig-ref" href="#fig-93">Figure 93</a> in three quick steps to lock in all five boundaries:</p>
 <ol>
@@ -1573,8 +1573,8 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="00_math-foundations.html">← Chapter 0: Math, Signal &amp; Deep Learning Foundations</a><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors →</a></nav>
     <footer class="footer-meta">
-      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>7f712310fb59</code></div>
+      <div>Information cutoff: 2026-12-15</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
     </footer>
   </main>
 </div>

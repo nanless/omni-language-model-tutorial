@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7f712310fb59">
+<meta name="tutorial-source-digest" content="1e98c989992c">
 <title>HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 251-Repo Licenses · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -407,7 +407,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="../index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -506,11 +506,11 @@ window.MathJax = {
     <div class="content">
       <h1>Handbook 06: Master Datasets &amp; Benchmarks Catalog, Closed-Source Technical Reports, Four-Layer License Traps &amp; Forensic Errata Ledger (HB-06)</h1>
 <blockquote>
-<p><strong>Handbook Scope &amp; Information Cutoff (<code>2026-12-08</code>)</strong>: Companion to Chapters 14, 17, and the book-wide data and selection architecture, pinned to the <strong><code>2026-12-08</code></strong> verification cutoff. Consolidates five canonical reference assets: <strong>§0 60-Second Beginner Quick-Card</strong>, strict single-entity catalogs of <strong>§1A 88 Master Datasets</strong> and <strong>§1B 88 Master Benchmarks</strong>, <strong>§2 10 Closed-Source Families (17 Systems) &amp; 2026-12 Quantitative Snapshots</strong>, <strong>§3 Four-Layer License Audit (<code>L01</code>–<code>L25</code>)</strong> tied to <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>, and <strong>§4 Forensic Errata &amp; 21-ID Permanent CI Denylist</strong>.</p>
+<p><strong>Handbook scope and information cutoff, 2026-12-15.</strong> Start with §0 for selection. Sections 1A and 1B list 88 datasets and 88 benchmarks. Section 2 covers system reports and quantitative snapshots. Section 3 separates code, weights, data and dependencies for <a href="../../codes/chapters/ch00/SOURCES.lock.json">251 pinned repositories</a>. Section 4 records corrections.</p>
 <p><strong>Evidence.</strong> The <a href="index.html">index</a> distinguishes source code from reports and documentation. A matching identifier locates a publication. Check the cited table, version and protocol for each claim. Unreported results are marked <code>—</code>.</p>
 </blockquote>
 <hr />
-<h2 id="sec-0">0. 60-Second Beginner Quick-Card: Top-10 SOTA, Must-Know Benchmarks &amp; Commercial-Safe Selection (<code>2026-12-08</code>)</h2>
+<h2 id="sec-0">0. Quick reference for tasks, benchmarks and licensing (<code>2026-12-15</code>)</h2>
 <p>Readers jumping in from Chapter 14 do not need to scan 176 catalog rows first. Use the three cards below to lock in <strong>anti-saturation benchmarks, commercially clean open anchors, Top-10 must-know assets, and license red/yellow/green lights</strong> within 60 seconds, then jump by ID to the full ledgers.</p>
 <h3 id="sec-0-1">0.1 Six-Track 60-Second Selection Quick-Card (Synced to <code>2026-12.json</code>)</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Track / Primary Anti-Saturation Benchmarks)"><table>
@@ -2508,7 +2508,7 @@ window.MathJax = {
 </table></div>
 <hr />
 <h2 id="sec-2">2. Closed-Source Technical Reports, System Cards, 2026 Frontier Dossiers &amp; SOTA Snapshots (<code>[B-Official Docs &amp; Paper]</code>)</h2>
-<p>Commercial model revisions, safety protocols, and leaderboard standings drift rapidly. This section summarizes the architectural paradigms and guardrails of <strong>10 closed-source families (17 systems)</strong>, while pinning volatile metrics and pricing in <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> (reference date <strong><code>2026-12-08</code></strong>) under Chapter 14's disclosure rules.</p>
+<p>The <a href="../../reports/snapshots/2026-12.json">snapshot</a> has a <strong>2026-12-15</strong> cutoff. The selection covers 17 systems across 10 families, including retired services for migration planning. Check the model version separately for lifecycle notices, workload estimates and earlier test results.</p>
 <h3 id="sec-2-1">2.1 Closed-Source Technical Reports &amp; System Cards Ledger (10 Families / 17 Systems)</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Family / Flagship Systems / Primary Citations)"><table>
 <thead>
@@ -2522,15 +2522,15 @@ window.MathJax = {
 <tbody>
 <tr>
 <td style="text-align: left;"><strong>1. OpenAI</strong></td>
-<td style="text-align: left;"><strong>GPT-4o System Card</strong> (<code>arXiv:2410.21276</code>); <strong><code>gpt-realtime-2.1</code></strong> (2026-07-06); <strong><code>gpt-live-1.1</code> &amp; <code>Quip</code></strong> (2026-11-19)</td>
-<td style="text-align: left;"><strong>GPT-4o</strong> established native E2E audio/vision/text transformers and four audio safety pillars: unauthorized voice-cloning defense (preset voices + streaming output voice-checker), speaker-ID refusal (except canonical historical speeches like Gettysburg Address), ungrounded trait-attribution refusal, copyrighted singing/music blocking, and Preparedness evaluation. Late-2026 splits into two routes: <strong>Route 1</strong> monolithic 128K S2S (<code>gpt-realtime-2.1</code>, Remote MCP, <code>reasoning.effort</code>); <strong>Route 2</strong> decoupled full-duplex voice frontend (<code>gpt-live-1.1</code> + pluggable <code>GPT-6 Astra</code> backend, WebRTC Standby <code>session.idle_timeout_s</code> 5–60 s, split safety)</td>
-<td style="text-align: left;"><code>gpt-realtime-2.1</code> bills tokens (<code>$32</code> in / <strong><code>$0.40</code> cached in</strong> / <code>$64</code> out per 1M audio tokens; <code>-mini</code>: <code>$10/$0.30/$20</code>); <code>gpt-live-1.1</code> uses two-tier billing: <strong><code>$0.05/min</code> active voice frontend</strong> (<code>$0.02/min</code> paused standby only) <strong>plus separate backend LLM token billing</strong> (<strong><code>~$0.058/min</code></strong> cached 10-turn all-in); <code>gpt-live-1</code> hits <strong>81.7%</strong> on $\tau^3$-Voice; <code>GPT-Realtime</code> reaches <strong>0.600</strong> Pass@1 on FDB v3</td>
+<td style="text-align: left;">GPT-4o System Card (<code>arXiv:2410.21276</code>), <a href="https://developers.openai.com/api/docs/models/gpt-realtime-2.1">GPT-Realtime-2.1</a>, <a href="https://developers.openai.com/api/docs/models/gpt-live-1.1">GPT-Live-1.1</a></td>
+<td style="text-align: left;"><a href="https://help.openai.com/en/articles/20001274-chatgpt-voice">ChatGPT Voice</a> defaults to GPT-Live as of December 11. The older choices retired. Developers select an API separately. Realtime bills tokens. Live bills session duration plus backend use.</td>
+<td style="text-align: left;">The <a href="https://developers.openai.com/api/docs/deprecations">API schedule</a> lists <code>tts-1</code>, <code>tts-1-hd</code> and <code>gpt-4o-mini-tts</code> for shutdown on 2027-01-06. Retest voice, latency and billing with the suggested replacement <code>gpt-realtime-2.1-mini</code>.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>2. Google DeepMind</strong></td>
-<td style="text-align: left;"><strong>Gemini 1.5</strong> (<code>2403.05530</code>); <strong>Gemini 2.5</strong> (<code>2507.06261</code>); <strong><code>gemini-3.8-live</code></strong> (2026-09-15); <strong><code>gemini-4-live</code></strong> (2026-12-02); Vertex Suite</td>
-<td style="text-align: left;"><strong>1.5</strong> pioneered 1M–2M sparse MoE long-context audio (11–19 h audio NIAH &gt;99%; generalist matched specialist ASR on FLEURS/CoVoST-2). <strong>2.5</strong> established LLM-native speech token output with natural-language prosody steering (~4.7 MOS, 80+ langs). <strong>3.8 Live</strong> standard mode (and <strong>4 Live</strong> default/<code>MINIMAL</code>) supports both <code>BLOCKING</code> and <code>NON_BLOCKING</code> tools with <code>INTERRUPT / WHEN_IDLE / SILENT</code> response scheduling, whereas <strong>extended-thinking</strong> (<code>3.8-live-extended-thinking</code> and <strong>4 Live</strong> <code>LOW/MEDIUM/HIGH</code>) allows <strong><code>behavior: NON_BLOCKING</code></strong> only (disabling response scheduling) and tracks <code>server_content.interaction_status</code> (<code>IN_PROGRESS</code>/<code>IDLE</code>); both keep <code>proactive_audio</code> permanently enabled and remove 2.5's <code>enable_affective_dialog</code>. <strong>4 Live</strong> blends Gemini 3 Pro + 4 Hydrogen (128K in / 64K out), restores 4-tier <code>thinking_level</code>, and introduces <strong>Proactive Video</strong>; Vertex adds <code>Chirp 3</code>, <code>Lyria 2</code>, <code>Veo 3.1</code></td>
-<td style="text-align: left;"><strong><code>gemini-4-live</code></strong> achieves <strong><code>0.39 s</code></strong> TTFA, <strong><code>79.6%</code></strong> official Tau Voice v2 (up from 65.1% on 3.8 Live), and <strong><code>~$0.023/min</code></strong> combined audio (Live API lacks context caching; use <code>contextWindowCompression</code>). <code>3.8-flash-tts</code>: <code>$9/1M</code> (<code>$18</code> from 2027); <code>-lite-tts</code>: <code>$6/1M</code> (<code>$12</code> from 2027). Lifecycle: <code>gemini-2.5-flash</code> auto-routed to <code>3.5-flash-lite</code> on 2026-12-01</td>
+<td style="text-align: left;">Gemini 1.5 (<code>2403.05530</code>), 2.5 (<code>2507.06261</code>), 3.8 Live, <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/">4 Live and 4 Live Translate</a></td>
+<td style="text-align: left;">The December 2 release separates conversational <code>gemini-4-live</code> from <code>gemini-4-live-translate</code> for speech translation. Test each translation direction, prefix stability and echo conditions.</td>
+<td style="text-align: left;">The <a href="https://deepmind.google/models/model-cards/gemini-transcribe-1/">December 10 ASR card</a> separates <code>gemini-transcribe-live-1</code> for streaming calls from <code>gemini-transcribe-1</code> for recordings up to eight hours. The eight-speaker claim applies to recordings under 15 minutes. See <a href="https://ai.google.dev/gemini-api/docs/pricing">rates by model</a>.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>3. Amazon</strong></td>
@@ -2560,7 +2560,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>7. ByteDance Seed</strong></td>
 <td style="text-align: left;"><strong>Seed-LiveInterpret 2.0</strong> (<code>arXiv:2507.17527</code>); <strong>Seeduplex / SeedRealtime</strong> (2026-08-05, official blog)</td>
 <td style="text-align: left;"><strong>LiveInterpret 2.0</strong> replaces ~10 s cascades with an E2E full-duplex MLLM + two-stage RL (chunk-latency process reward + global translation outcome reward) for live ZH↔EN zero-shot voice-cloned simultaneous interpreting. <strong>Seeduplex / SeedRealtime</strong> jointly ingests raw audio + <strong>~2 FPS video frames</strong> to replace external VAD and enable proactive visual interjection</td>
-<td style="text-align: left;">LiveInterpret 2.0 cuts S2ST latency <strong>~70%</strong> (~10 s → ~3 s; RealSI FLAL ~2.37 s; &gt;70%–74% human accuracy); SeedRealtime reduces latency <strong>~250 ms</strong> and cuts noisy false triggers by <strong>50%</strong>; commercial via Volcano Engine / Doubao</td>
+<td style="text-align: left;">In <a href="https://arxiv.org/html/2507.17527v3">RealSI Table 1</a>, Chinese-to-English speech-to-text FLAL is 2.37 s. Speech-to-speech FLAL is 2.71 s for Chinese to English and 2.34 s in reverse.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>8. MiniMax</strong></td>
@@ -2585,7 +2585,7 @@ window.MathJax = {
 <h3 id="sec-2-2">2.2 Seven Live-Verified 2026 Frontier Quantitative Dossiers</h3>
 <ol>
 <li><strong><code>Step-Audio-R1.5</code> (<code>arXiv:2604.25719</code>)</strong>: 32B <strong>text-output (<code>AQTA</code>)</strong> model with <strong>closed weights</strong> (Apache-2.0 covers code and evals only). Diagnoses the "Verifiable Reward Trap" where pure RLVR collapses spoken understanding into rigid multiple-choice answers, shifting to rubric-based generative-RM <strong>Audio RLHF</strong> for empathetic text replies (speech-output prosody RLHF belongs to <code>StepAudio 2.5</code> <code>2605.23463</code>). Scores <strong><code>77.97</code></strong> across 8 benchmarks (Big Bench Audio S2T <strong><code>98.30</code></strong>, <code>MMSU</code> <strong><code>79.03</code></strong>, <code>MMAU</code> <strong><code>77.90</code></strong>, <code>Audio MultiChallenge</code> <strong><code>41.15</code></strong>); keep distinct from <code>Step-Audio-R1.1</code>'s Dual-Brain streaming architecture.</li>
-<li><strong><code>Qwen3.5-Omni</code> (<code>arXiv:2604.15804</code>)</strong>: Closed-API family (<code>Plus</code>/<code>Flash</code>/<code>Light</code>; exact total parameters undisclosed). Both Thinker and Talker interleave <strong>3:1 Gated DeltaNet + Full Attention MoE</strong> layers (supporting <strong>256K</strong> AV context) with <strong>ARIA</strong> adaptive rate-interleaving alignment. Table 5 reports <code>Plus</code> at <code>MMAU</code> <strong><code>82.2%</code></strong>, <code>MMAR</code> <strong><code>80.0%</code></strong>, <code>MMSU</code> <strong><code>82.8%</code></strong>, <code>VoiceBench</code> <strong><code>93.1</code></strong>, <code>Daily-Omni</code> <strong><code>84.68%</code></strong>, and <code>Video-MME (w/ audio)</code> <strong><code>83.7%</code></strong>.</li>
+<li><strong><code>Qwen3.5-Omni</code> (<code>arXiv:2604.15804</code>)</strong>: Closed-API family (<code>Plus</code>/<code>Flash</code>/<code>Light</code>; exact total parameters undisclosed). Thinker and Talker use hybrid attention and MoE. Talker uses ARIA to interleave text and speech adaptively. Table 5 reports <code>Plus</code> at <code>MMAU</code> <strong><code>82.2%</code></strong>, <code>MMAR</code> <strong><code>80.0%</code></strong>, <code>MMSU</code> <strong><code>82.8%</code></strong>, <code>VoiceBench</code> <strong><code>93.1</code></strong>. See the table below for the Daily-Omni denominator.</li>
 <li><strong><code>DuplexSLA</code> (<code>arXiv:2605.20755</code>)</strong>: Single ~7B LLM backbone running a <strong>160 ms shared-clock 3-channel formulation</strong> (continuous user audio, discrete assistant audio, and a $\le 10$ tokens/chunk text action channel with zero external VAD). On 2,100-case <code>DuplexSLA-Bench</code>, achieves <strong><code>85.56%</code></strong> live tool accuracy at <strong><code>0.64 s</code></strong> latency (<strong>4.3x faster</strong> than cascaded <code>2.77 s</code>) and <strong><code>98.33%</code></strong> backchannel accuracy.</li>
 <li><strong><code>AdaptDuplex</code> (<code>arXiv:2609.29217</code>)</strong>: Adds explicit duplex protocol tokens to open-weight <code>Qwen3-Omni</code>, enabling <strong>training-free runtime logit-bias control</strong> along the latency-interruption frontier. Reaches <strong><code>0.985</code> TOR @ <code>0.131 s</code></strong> on FDB v1 interruption and <strong><code>69.6–72.9</code></strong> Final score on bilingual human <code>HumDial-FDBench</code>.</li>
 <li><strong><code>Self-Listening</code> (<code>arXiv:2609.05592</code>)</strong>: Feeds <strong>only the actually played output waveform</strong> back into the speech input stream on a playback-causal timeline, closing the neural asynchronous-playback anchoring gap. Lifts <code>AnchorSpeech</code> post-barge-in accuracy from <strong><code>7.8%</code> to <code>73.0%</code></strong> (+65.2 pp), beating <code>GPT-Realtime-2.1</code> by &gt;29 pp.</li>
@@ -2782,7 +2782,7 @@ window.MathJax = {
 <td style="text-align: center;">2.43</td>
 <td style="text-align: center;">0.92</td>
 <td style="text-align: center;">4.13 / 0.82</td>
-<td style="text-align: center;">2.47 (HuBERT-L; NC weights <code>L05</code>)</td>
+<td style="text-align: center;">WER 2.47 (HuBERT-L; NC weights <code>L05</code>)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>XY-Tokenizer (8-RVQ)</strong> (Non-causal)</td>
@@ -2805,7 +2805,7 @@ window.MathJax = {
 <td style="text-align: center;"><strong>6.25 Hz</strong> / 0.80 kbps</td>
 <td style="text-align: center;">— (omitted)</td>
 <td style="text-align: center;">—</td>
-<td style="text-align: center;"><strong>3.89</strong> / —</td>
+<td style="text-align: center;"><strong>3.89</strong> / 0.98 (source Sim)</td>
 <td style="text-align: center;"><strong>2.83</strong> (Whisper-s)</td>
 </tr>
 </tbody>
@@ -2829,7 +2829,7 @@ window.MathJax = {
 <td style="text-align: center;"><strong>82.2</strong> / 80.0</td>
 <td style="text-align: center;"><strong>93.1</strong> / —</td>
 <td style="text-align: center;">62.8</td>
-<td style="text-align: center;">84.68</td>
+<td style="text-align: center;">84.68 (1,175 valid responses to 1,197 items)</td>
 <td style="text-align: left;">83.7 (w/ audio); MMSU 82.8</td>
 </tr>
 <tr>
@@ -2897,12 +2897,12 @@ window.MathJax = {
 <td style="text-align: left;">MMAU-Pro 51.7; NVIDIA OneWay NC (<code>L12</code>)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>MiMo-Audio-7B-Instruct</strong> (Open)</td>
+<td style="text-align: left;"><strong>MiMo-Audio (7B)</strong></td>
 <td style="text-align: center;">74.70 (v05.15.25 test-mini) / —</td>
-<td style="text-align: center;">— / 72.9</td>
+<td style="text-align: center;">— / —</td>
 <td style="text-align: center;">—</td>
 <td style="text-align: center;">—</td>
-<td style="text-align: left;"><a href="https://sakshi113.github.io/mmau_homepage/">Sound</a> alone scores 81.68</td>
+<td style="text-align: left;">The <a href="https://sakshi113.github.io/mmau_homepage/">leaderboard</a> reports 81.68 for Sound without specifying Instruct. See Chapter 7 for the paper version.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Qwen2.5-Omni-7B</strong> (Open)</td>
@@ -3366,7 +3366,7 @@ window.MathJax = {
 </table></div>
 <hr />
 <h2 id="sec-4">4. Forensic Citation Errata &amp; Permanent CI Denylist Ledger (<code>[B-Official Docs &amp; Paper]</code>)</h2>
-<p>On <code>2026-12-08</code>, the historical audit of 901 unique arXiv identifiers (including external review reports) was live-verified against official <code>arxiv.org/abs</code> records, while the live in-repo corpus holds <strong>890</strong> unique IDs (<strong>869</strong> active plus <strong>21</strong> denylisted, matching <code>HB-00</code>). The tables below list only <strong>verified canonical citations</strong>.</p>
+<p>This edition indexes 892 active arXiv IDs. The <a href="../../scripts/book_manifest.json">manifest</a> separately tracks 21 excluded IDs and six retired names, discussed in §4.3. Match the revision before checking whether a passage supports a particular claim.</p>
 <p>All 21 denylisted IDs and 6 retired/phantom acronyms are quarantined inside the fenced JSON block in §4.3 so <a href="../../scripts/quality_check.py"><code>scripts/quality_check.py</code></a> and <a href="../../scripts/style_lint.py"><code>scripts/style_lint.py</code></a> enforce zero prose leakage.</p>
 <h3 id="sec-4-1">4.1 High-Confusion arXiv IDs, Mis-Mapped Papers &amp; Canonical Benchmark Names</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 27 (Target / Verified Canonical Citation / Name)"><table>
@@ -3528,7 +3528,7 @@ window.MathJax = {
 <tr>
 <td style="text-align: center;">7</td>
 <td style="text-align: left;"><strong><code>Qwen3.5-Omni</code> vs <code>Qwen3-Omni</code></strong></td>
-<td style="text-align: left;"><code>Qwen3.5-Omni</code> (<code>2604.15804</code>) is a closed-API 3:1 Gated DeltaNet MoE family (256K + ARIA); the open Apache-2.0 <code>30B-A3B</code> release is <strong><code>Qwen3-Omni</code></strong> (<code>2509.17765</code>, ~35.3B full bundle)</td>
+<td style="text-align: left;"><code>Qwen3.5-Omni</code> (<code>2604.15804</code>) is a hybrid-attention MoE with ARIA in the Talker (3:1 is a budgeting example); the open Apache-2.0 <code>30B-A3B</code> release is <strong><code>Qwen3-Omni</code></strong> (<code>2509.17765</code>, ~35.3B full bundle)</td>
 </tr>
 <tr>
 <td style="text-align: center;">8</td>
@@ -3562,7 +3562,7 @@ window.MathJax = {
 <p>The machine-readable JSON block below documents all <strong>21 denylisted arXiv IDs</strong> and <strong>6 retired/phantom acronyms</strong> strictly for CI auditing; never cite any entry below:</p>
 <pre><code class="language-json">{
   &quot;policy&quot;: &quot;PERMANENT_CI_DENYLIST_NEVER_CITE&quot;,
-  &quot;verified_date&quot;: &quot;2026-12-08&quot;,
+  &quot;verified_date&quot;: &quot;2026-12-15&quot;,
   &quot;denylisted_arxiv_ids_21&quot;: [
     {&quot;id&quot;: &quot;1906.06735&quot;, &quot;actual&quot;: &quot;math.AP random waveguides (Garnier)&quot;, &quot;use_instead&quot;: &quot;MTG-Jamendo: Bogdanov et al., ICML 2019 ML4MD / Zenodo (no arXiv)&quot;},
     {&quot;id&quot;: &quot;1909.06249&quot;, &quot;actual&quot;: &quot;cs.CL KB relations (Parekh et al.)&quot;, &quot;use_instead&quot;: &quot;EEND: arXiv:1909.05952 / SA-EEND: arXiv:1909.06247&quot;},
@@ -3607,8 +3607,8 @@ window.MathJax = {
     </div>
     
     <footer class="footer-meta">
-      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>7f712310fb59</code></div>
+      <div>Information cutoff: 2026-12-15</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
     </footer>
   </main>
 </div>

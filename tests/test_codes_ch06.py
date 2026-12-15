@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import itertools
 import math
+from pathlib import Path
 import time
 import unittest
 import wave
@@ -204,6 +205,31 @@ class TestChapter06AlignProsodyCore(unittest.TestCase):
         # Stale FA penalizes shifted phoneme 2 heavily, while GOP-SF stays near 0
         self.assertLess(fa_s[1]["gop_fa"], -1.5)
         self.assertGreater(sf_s["per_phoneme"][1]["gop_sf"], -0.1)
+
+        # E06-17, Figure 34. Count collapsed paths directly so that substituting
+        # another fixed window for the green bars cannot pass the regression.
+        report = Path(__file__).resolve().parents[1] / "codes/chapters/ch06/reports/figure34_ch06_capt_gop_scoring.json"
+        bars = strict_json_loads(report.read_bytes())["metrics"]["vowel_gop_scores"]
+        onset = [(8, 86, 2, 2, 2), (10, 84, 2, 2, 2)]
+        coda = [(8, 2, 2, 86, 2), (12, 2, 2, 82, 2)]
+        vowel = [(8, 2, 86, 2, 2), (10, 2, 84, 2, 2)]
+        examples = {
+            "干净": onset + vowel + coda,
+            "错音": onset + [(8, 2, 3, 2, 85), (10, 2, 3, 2, 83)] + coda,
+            "偏移": onset + [(10, 82, 4, 2, 2), vowel[0], vowel[0], (10, 2, 2, 84, 2)],
+        }
+        self.assertEqual([r["case"] for r in bars], list(examples))
+        for bar in bars:
+            weights = examples[bar["case"]]
+            mass = [0] * 5
+            for path in itertools.product(range(5), repeat=6):
+                labels = [sym for sym, _ in itertools.groupby(path) if sym]
+                if len(labels) == 3 and labels[0] == 1 and labels[2] == 3:
+                    mass[labels[1]] += math.prod(w[sym] for w, sym in zip(weights, path))
+            sf = math.log(mass[2] / sum(mass))
+            fa = sum(math.log(w[2] / max(w[1:])) for w in weights[2:4]) / 2
+            self.assertAlmostEqual(bar["gop_sf_nats"], sf, places=7)
+            self.assertAlmostEqual(bar["gop_fa_nats"], fa, places=7)
 
         # P0-06: Deleted phoneme with include_deletion=True sets is_deleted=True and is_mispronounced=True
         p_del = np.array([

@@ -606,7 +606,7 @@ def make_fig106_concept_sot_pit_diarization() -> Path:
         ax.text(px + pw / 2.0, 1.95, ptxt, ha="center", va="center", fontsize=7.7, color=PALETTE["ink"], zorder=5)
 
     draw_box(ax, 9.46, 0.36, 3.74, 1.24,
-             "• Sortformer：到达排序消歧义，\n  流式 >200× RTFx 直连 Parakeet\n• DiariZen：幂集重叠 + 全局 VBx",
+             "• Sortformer：按到达顺序分配说话人\n• DiariZen 论文：局部幂集分类\n  跨窗用带约束的 AHC",
              fc="#FFFFFF", ec=PALETTE["line"], lw=0.85, fontsize=7.6, ha="left", pad_x=0.14, zorder=4)
 
     draw_arrow(ax, (2.27, 3.77), (2.27, 3.47), color=PALETTE["rust"], lw=1.6)

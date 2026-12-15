@@ -1,9 +1,38 @@
 {
   "schema_version": "1.1.0",
-  "snapshot_date": "2026-12-08",
+  "snapshot_date": "2026-12-15",
   "currency": "USD",
-  "verification_policy": "Historical snapshot with documented corrections. Use the specific protocol and source for each observation. Missing data are null. Only compare measurements with matching conditions.",
+  "verification_policy": "Edition cutoff 2026-12-15. Source-specific measurement dates and review scopes are retained. The seven comparison matrices preserve the original runs. Model availability and selected rate cards were checked separately. Use the specific protocol and source for each observation. Missing data are null. Only compare measurements with matching conditions.",
   "api_lifecycle_notices": [
+    {
+      "provider": "OpenAI",
+      "apis": [
+        "tts-1",
+        "tts-1-hd",
+        "gpt-4o-mini-tts"
+      ],
+      "status": "deprecated",
+      "notice_date": "2026-10-01",
+      "scheduled_shutdown": "2027-01-06",
+      "recommended_replacement": "gpt-realtime-2.1-mini",
+      "source": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+      "provider": "OpenAI",
+      "product": "ChatGPT Voice",
+      "status": "default_changed",
+      "effective_date": "2026-12-11",
+      "note": "GPT-Live is the default. Advanced Voice and Standard Voice are no longer selectable. ChatGPT product availability is separate from the API lifecycle.",
+      "source": "https://help.openai.com/en/articles/20001274-chatgpt-voice"
+    },
+    {
+      "provider": "Google DeepMind",
+      "api": "gemini-4-live-translate",
+      "status": "announced",
+      "release_date": "2026-12-02",
+      "note": "Translation and conversational Live are distinct models.",
+      "source": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/"
+    },
     {
       "provider": "Hume AI",
       "apis": [

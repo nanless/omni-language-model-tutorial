@@ -15,7 +15,7 @@
 > | **FAD** | $\downarrow$ 越低越好 | 真实集与生成集在冻结音频编码器特征空间的高斯 Fréchet 距离 | 16 kHz VGGish-FAD 对高频失真不敏感，44.1/48 kHz 音乐需配合 CLAP 或 EnCodec 特征 |
 > | **KLD** | $\downarrow$ 越低越好 | 真实与生成音频在事件分类器输出标签分布上的 KL 散度 | 仅衡量事件类别配对，不反映立体声像与精细音色质感 |
 > | **CLAPScore** | $\uparrow$ 越高越好 | 生成音频与文本提示在 CLAP 共享球面空间的余弦相似度 | 存在词袋偏置与顺序盲区，不能替代真人盲听 |
-> | **DeSync** | $\downarrow$ 越低越好 | Synchformer 或起始点互相关估计的音画时间偏移（ms） | 按 ITU-R BT.1359 统一符号：声滞后为负（至 $-125\ \mathrm{ms}$）、声超前为正（至 $+45\ \mathrm{ms}$） |
+> | **DeSync** | 绝对偏差 $\downarrow$ 越小越好 | Synchformer 或起始点互相关估计的音画时间偏移（ms） | 带符号偏移另按 ITU-R BT.1359 判窗，声滞后为负（至 $-125\ \mathrm{ms}$）、声超前为正（至 $+45\ \mathrm{ms}$） |
 > | **SI-SDR** | $\uparrow$ 越高越好 | 消除线性幅值缩放影响后的目标源信噪失真比（dB） | 分离任务需同时报告相对原始混音的增益 **SI-SDRi** 与残余泄漏 |
 
 ### 本章要点快速索引（要点 → 公式 / 配图 / 实验）
@@ -110,21 +110,21 @@ $$\begin{aligned}
 
 对应训练目标为 $\mathcal{L}_{v\text{-LDM}}(\theta) = \mathbb{E}_{\tau,\mathbf{z}_0,\mathbf{z}_1}[\|\mathbf{v}_\theta(\mathbf{z}_\tau,\tau,\mathbf{c}) - \mathbf{v}_\tau\|_2^2]$。
 
-然而观察式 (8-3) 的几何轨迹：$\mathbf{z}_\tau$ 沿单位四分之一圆弧从 $\mathbf{z}_0$ 摆动到 $\mathbf{z}_1$，其切向量 $\dot{\mathbf{z}}_\tau = \tfrac{\pi}{2}(\cos(\tfrac{\pi}{2}\tau)\mathbf{z}_1 - \sin(\tfrac{\pi}{2}\tau)\mathbf{z}_0)$ 随 $\tau$ 持续转弯。
+式 (8-3) 中，系数 $(\sigma_\tau,\alpha_\tau)$ 沿单位圆走过四分之一圈。潜空间中的轨迹由两个端点向量加权合成，只有它们相互正交且均为单位向量时才是同样的单位圆弧。逐项求导得到 $\dot{\mathbf{z}}_\tau = \tfrac{\pi}{2}(\cos(\tfrac{\pi}{2}\tau)\mathbf{z}_1 - \sin(\tfrac{\pi}{2}\tau)\mathbf{z}_0)$。
 
 **方案 B：最优传输条件流匹配（OT-CFM / Rectified Flow）**。AudioBox、TangoFlux、MMAudio、ACE-Step 与 SAM Audio 等系统均采用此路线。如[第 6 章 §6.2](06_tts-speech-generation.md#sec-6-2) 所示，OT-CFM 直接构造匀速直线插值与常速度目标：
 
 $$\mathbf{z}_\tau = (1 - \tau)\mathbf{z}_0 + \tau \mathbf{z}_1, \qquad \mathbf{u}_\tau(\mathbf{z}_\tau \mid \mathbf{z}_0, \mathbf{z}_1) = \mathbf{z}_1 - \mathbf{z}_0, \qquad \mathcal{L}_{\mathrm{CFM}}(\theta) = \mathbb{E}_{\tau,\mathbf{z}_0,\mathbf{z}_1}\!\Big[\big\|\mathbf{v}_\theta(\mathbf{z}_\tau, \tau, \mathbf{c}) - (\mathbf{z}_1 - \mathbf{z}_0)\big\|_2^2\Big] \tag{8-5}$$
 
-为定量刻画两种传输路径的弯曲程度，定义**路径曲折度（Tortuosity）** $\rho_{\mathrm{len}}$ 与 **Rectified Flow 速度曲率泛函** $S_{\mathrm{curv}}$：
+对起点与终点不同的路径，定义**路径曲折度（Tortuosity）** $\rho_{\mathrm{len}}$ 与 **Rectified Flow 速度曲率泛函** $S_{\mathrm{curv}}$。前者比较路程与直线距离，后者量化瞬时速度偏离平均速度的程度。若路径绕一圈回到起点，分母为零，曲折度无定义。
 
 $$\rho_{\mathrm{len}} = \frac{\int_0^1 \|\dot{\mathbf{z}}_\tau\|_2\,\mathrm{d}\tau}{\|\mathbf{z}_1 - \mathbf{z}_0\|_2} \ge 1, \qquad S_{\mathrm{curv}} = \int_0^1 \big\|\dot{\mathbf{z}}_\tau - (\mathbf{z}_1 - \mathbf{z}_0)\big\|_2^2\,\mathrm{d}\tau \ge 0 \tag{8-6}$$
 
-**退化极限与泰勒截断误差缩放**：均匀步长 $h = 1/N$ 下，Euler 单步局部截断误差为 $\frac{h^2}{2}\ddot{\mathbf{z}}_\tau$。对 $L$-Lipschitz 向量场，离散 Gronwall 给出全局界 $E_{\mathrm{Euler}}(N) \le \frac{e^L - 1}{2LN}\max_\tau\|\ddot{\mathbf{z}}_\tau\|_2 = O(\max_\tau\|\ddot{\mathbf{z}}_\tau\|_2/N)$，状态无关场极限 $L\to 0$ 时退化为 $\frac{1}{2N}\max_\tau\|\ddot{\mathbf{z}}_\tau\|_2$。
+**截断误差与退化极限**。令 $h=1/N$，设速度场光滑且对状态满足 Lipschitz 条件，常数为 $L$。Euler 从精确起点走一步，泰勒展开的首个漏项为 $\frac{h^2}{2}\ddot{\mathbf{z}}_\tau$。在单位时间内累积 $N$ 步，离散 Gronwall 不等式给出 $E_{\mathrm{Euler}}(N)\le \frac{e^L-1}{2LN}\max_\tau\|\ddot{\mathbf{z}}_\tau\|_2$。当 $L\to0$ 时，系数趋于 $1/(2N)$。
 
-相比之下，二阶中点法（RK2，单步耗 2 次前向）消去 $O(h^2)$ 项，全局误差收束为 $O(\max_\tau\|\dddot{\mathbf{z}}_\tau\|_2/N^2)$。
+显式中点法（RK2）先用 Euler 走半步，试算中点状态误差为 $O(h^2)$，斜率误差至多为 $O(Lh^2)$。乘以 $h$，再加中点求积本身的 $O(h^3)$ 误差，累积后全局误差为 $O(N^{-2})$。例如 $z(0)=0$、$\dot z=2\tau+z-\tau^2$ 的精确解 $z=\tau^2$ 三阶导恒为零，但一步中点法在 $\tau=0.5$ 试得 $z=0$，斜率为 $1+0-0.25=0.75$，终值仍比真值 $1$ 少 $0.25$。
 
-对比两种路径的二阶加速度即可看清差距：式 (8-3) 余弦圆弧对应 VP-SDE 概率流 ODE，满足 $\ddot{\mathbf{z}}_\tau = -(\frac{\pi}{2})^2\mathbf{z}_\tau \ne \mathbf{0}$，其模长达 $\|\ddot{\mathbf{z}}_\tau\|_2 \approx 2.467\|\mathbf{z}_\tau\|_2$；二维正交端点 $\mathbf{z}_0=(1,0)$、$\mathbf{z}_1=(0,1)$ 间弧长 $\pi/2$、弦长 $\sqrt{2}$，曲折度达 $\pi/(2\sqrt{2}) \approx 1.1107$。
+对式 (8-3) 的三角插值再求一次导数，得到 $\ddot{\mathbf{z}}_\tau = -(\frac{\pi}{2})^2\mathbf{z}_\tau$，加速度模长约为 $2.467\|\mathbf{z}_\tau\|_2$。若端点是二维正交单位向量 $\mathbf{z}_0=(1,0)$、$\mathbf{z}_1=(0,1)$，则弧长为 $\pi/2$，弦长为 $\sqrt{2}$，曲折度为 $\pi/(2\sqrt{2}) \approx 1.1107$。
 
 反观直连 OT-CFM，其 $\dot{\mathbf{z}}_\tau \equiv \mathbf{z}_1 - \mathbf{z}_0$ 且 $\ddot{\mathbf{z}}_\tau \equiv \mathbf{0}$，令 $\rho_{\mathrm{len}}=1$、$S_{\mathrm{curv}}=0$，一切高阶截断误差归零，单步 Euler 即可精确到站。
 
@@ -456,7 +456,7 @@ OmniForcing 在全局前缀加入可学习的**音频汇聚 token（Audio Sink T
 
 ### 8.3.2 同步 V2A Foley 配音：从语义适配器到 MMAudio、ThinkSound、Kling-Foley 与 HunyuanVideo-Foley
 
-视频配音（V2A）在 2023～2026 年完成了从“语义级粗配乐”到“帧级锁相拟音 + 思维链声场规划”的三代跃迁，已成为影视后期与短视频生产的核心基础设施：
+**画面里没有门，能否提前听见关门声？** 视频拟音（V2A）既要跟随可见动作，也要给剪辑师留出安排画外音的空间。[StemCue](https://arxiv.org/html/2612.17710v1) 在共享视频特征上独立生成各声轨，逐帧区分“发声”“静音”“未指定”。例如只让拟音轨提前响，背景轨保持未指定。验收时分开数该响却漏掉的帧和该静却发声的帧。论文用 9 秒、16 kHz 的后期临时音轨验证，长片连续性仍需另测。
 
 1. **早期语义桥接与适配器阶段（2023～2024）**。**V2A-Mapper**（`2308.09300`）用回归式或生成式映射器把 CLIP 视觉表示转换为伪 CLAP 音频嵌入，再由 AudioLDM 生成声音。**Seeing and Hearing**（`2402.17723`）借 ImageBind 在推理时引导音视频潜表示对齐。**FoleyCrafter**（`arXiv:2407.01494`）给预训练 T2A 模型加入语义适配器和含起音检测器的时间控制器。**MultiFoley**（`2411.17698`）支持用视频、文本和可选的参考音频控制 48 kHz 拟音。
 2. **多模态联合流匹配与通用条件融合（2024 末～2025）**：
@@ -674,7 +674,7 @@ $$\Delta Q_{\mathrm{Bo}k} = \mathbb{E}\!\left[Q_{j^*} - \bar{Q}\right] \approx \
 > **跨章架构桥接：开放词汇提示分离（本章 §8.4）↔ 语音增强与源分离（[第 15 章 §15.2](15_spatial-array-enhancement-bridge.md#sec-15-2)）**
 >
 > - **任务与提示边界**：本章 **SAM Audio**（受控 SAM 许可 `L13`）、**AudioSep** 与 **CLAPSep** 面向**开放词汇通用音景**（语音、乐器、环境声），通过文本、视觉掩码或时间跨度在离线后期高精度剥离任意目标；而[第 15 章 §15.2](15_spatial-array-enhancement-bridge.md#sec-15-2) 聚焦**以人声与下游 ASR 保真为核心的语音增强、盲源分离与通用修复**，涵盖判别式 `MossFormer2`（WSJ0-2mix `24.1 dB` SI-SDRi）、观测回混 OA，以及生成式 `AnyEnhance`、`LLaSE-G1`、`Miipher-2` 与 URGENT 2026 客观第一 `UniPASE`。
-> - **评测口径红线**：生成式分离（如 SAM Audio）会微调波形相位与幅度，导致逐样点 `SI-SDR` 失真失效，因此必须改用无参考感知裁判 **SAJ**、**Meta Audiobox-Aesthetics**（`arXiv:2502.05139`）与人工盲听联合评测；同口径三段对照见 [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json) **`Matrix 7` 子表 C**。
+> - **评测要分清两个问题**。提示要的是门铃，输出却是清晰的电话铃，分离质量和提示相关性就会给出不同判断。[语言提示分离对照研究](https://arxiv.org/html/2612.22063v1) 从四个数据域各选 30 个样本，请听者分别评价这两个维度。表 4 显示，客观指标与听评的相关性随数据域和方法变化。有参考轨时保留波形对照，另查相位误差。无参考评分 **SAJ** 和 **Meta Audiobox-Aesthetics**（`arXiv:2502.05139`）可辅助筛查，仍需盲听。参见 [`Matrix 7` 子表 C](../reports/snapshots/2026-12.json)。
 
 <a name="sec-8-4-4"></a>
 
@@ -798,9 +798,9 @@ $$\Delta Q_{\mathrm{Bo}k} = \mathbb{E}\!\left[Q_{j^*} - \bar{Q}\right] \approx \
 
 #### E08-03 `[实验 · 零 GPU]`：OT-CFM 直线流对比弯曲 VP 轨迹曲率与 ODE 截断误差
 
-给定四维起点 $\mathbf{z}_0 = (1.0, 0.0, -0.8, 0.6)^\top$ 与终点 $\mathbf{z}_1 = (-0.5, 1.2, 0.9, -0.4)^\top$，对比式 (8-5) 的 OT-CFM 直线流与三角弯曲 VP 轨迹 $\mathbf{z}(\tau) = \cos(\frac{\pi}{2}\tau)\mathbf{z}_0 + \sin(\frac{\pi}{2}\tau)\mathbf{z}_1$。
+给定四维起点 $\mathbf{z}_0 = (1.0, 0.0, -0.8, 0.6)^\top$ 与终点 $\mathbf{z}_1 = (-0.5, 1.2, 0.9, -0.4)^\top$，对比式 (8-5) 的 OT-CFM 直线流与三角弯曲 VP 轨迹 $\mathbf{z}_*(\tau) = \cos(\frac{\pi}{2}\tau)\mathbf{z}_0 + \sin(\frac{\pi}{2}\tau)\mathbf{z}_1$。求解时用速度场 $\mathbf{v}(\mathbf{z},\tau)=\dot{\mathbf{z}}_*(\tau)+0.35(\mathbf{z}-\mathbf{z}_*(\tau))$。反馈项在轨迹上为零，偏离时放大误差。
 
-1. 先按式 (8-6) 纸笔判断：为何任意直线流的曲折度 $\rho_{\mathrm{len}}$ 恒等于 $1$、速度曲率 $S_{\mathrm{curv}}$ 恒等于 $0$，且 1 步 Euler 误差为零？
+1. 先按式 (8-6) 纸笔判断：为何本题匀速直线插值的曲折度 $\rho_{\mathrm{len}}$ 恒等于 $1$、速度曲率 $S_{\mathrm{curv}}$ 恒等于 $0$，且 1 步 Euler 误差为零？
 2. 运行实验脚本核验两种路径的曲折度、速度曲率，以及 Euler 与二阶中点法（RK2）在 $1, 4, 16$ 步下的终点 $L_2$ 误差。
 
 <details>
@@ -828,8 +828,8 @@ $$\Delta Q_{\mathrm{Bo}k} = \mathbb{E}\!\left[Q_{j^*} - \bar{Q}\right] \approx \
 | 4 步中点法（二阶） | $0.020367$ | 较同步数 Euler 误差缩小 **`14.2×`** |
 | 16 步中点法（二阶） | $0.001392$ | 步数增 $4\times$，误差压低约 **`14.6×`**（贴近 $O(h^2)$） |
 
-- **常见错误陷阱**：误以为 4 步中点法与 4 步 Euler 算力完全一样——二阶中点法每步需要探半步斜率，消耗 `2×` 模型前向评估（4 步中点 = 8 NFE），但精度仍大幅胜出。
-- **工程启示**：路径越直，少步 ODE 截断误差越小，这正是音效与音乐生成从弯曲扩散转向 OT-CFM 流匹配的几何根源。
+- **换参自检**。去掉反馈项，曲线本身不变，4 步 Euler 与 4 步中点法的误差变为 `0.254954` 与 `0.017771`。可见比较少步求解器时，除了端点和精确轨迹，还要指定偏离轨迹后的速度场。
+- **计算预算**。中点法每步调用两次速度场，4 步需要 8 次前向评估，Euler 只需 4 次。比较速度时要把调用次数一并列出。
 
 </details>
 

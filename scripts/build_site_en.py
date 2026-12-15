@@ -144,7 +144,7 @@ def render_sidebar_en(
     prefix = "../" if in_research else ""
     parts_html = [
         f'<a class="brand" href="{prefix}index.html">{escape(manifest["short_title_en"])}</a>',
-        '<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>',
+        '<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-15</p>',
         '<details class="sidebar-drawer" open>',
         '<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>',
         '<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">',
@@ -299,7 +299,7 @@ window.MathJax = {{
     </div>
     {pager_html}
     <footer class="footer-meta">
-      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
+      <div>Information cutoff: 2026-12-15</div>
       <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>{digest}</code></div>
     </footer>
   </main>

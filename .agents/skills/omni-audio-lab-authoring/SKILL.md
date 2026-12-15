@@ -15,7 +15,9 @@ Ground truth: **18** deterministic pure-NumPy audio suites (**112** WAVs, **36**
 
 Generators live at `codes/chapters/ch*/examples/generate_ch*_audio.py` and write WAVs + `MANIFEST.json` under `codes/chapters/ch*/audio/`.
 
-Mandatory synthesis & manifest contracts:
+Only ch00 currently records generator input digests. For the other 17 suites, run each generator’s `--check` and inspect its imports. Lab 5 displays simulated scores. Lab 6 separates 50k-step ablations from final models and capacity estimates.
+
+Mandatory contracts when authoring audio:
 
 - **Zero GPU & deterministic**: pure NumPy only, fixed `SEED`, every generator and `core/*.py` dependency listed in `INPUTS` (hashed into `MANIFEST.json`).
 - **Shared `export_gain` per comparison group (`36` groups total)**: NEVER apply per-file peak normalization—every clip in a comparison group MUST share one explicit `export_gain` so loudness, attenuation, and quantization contrasts remain faithfully audible.

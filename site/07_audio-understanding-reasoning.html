@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8f183a94afe5">
+<meta name="tutorial-source-digest" content="d86a6c98e5e8">
 <title>第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -401,7 +401,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -725,7 +725,7 @@ $$</p>
 <p>读<a class="fig-ref" href="#fig-35">图 35</a> 时，请按“看矩阵 → 看双期曲线 → 联系部署”三步走读：</p>
 <ol>
 <li><strong>左图 (a) 找难负例红框</strong>：6×6 矩阵展示了收敛后期“人声朗读、钢琴独奏、雨声环境、狗吠声、警笛长鸣、脚步声”的音文余弦相似度。深蓝主对角线（<code>0.84～0.91</code>）代表正配对被牢牢拉近，而 4 个红框标出最易混淆的难负例（雨声与脚步 <code>0.34 / 0.33</code>、狗吠与警笛 <code>0.31 / 0.30</code>），这正是训练中段决定分类边界的关键对抗对。</li>
-<li><strong>右图 (b) 区分训练中段（实线）与收敛后期（虚线）</strong>：蓝色曲线看左轴对称 InfoNCE 损失，红色曲线看右轴难负例梯度权重。对 6 个候选，在 0.015～0.50 之间取 120 个对数等距温度。训练中段正负边距尚窄（<code>pos = 0.55</code> 对 <code>hard-neg = 0.35</code>），红色实线在 <strong>$T_{\mathrm{temp}} \approx 0.118$</strong> 处达到梯度峰，CLAP 常用温标 <code>0.05～0.07</code> 正落在高梯度驱动带内；待收敛后期边距拉宽（<code>0.88</code> 对 <code>0.34</code>），红色虚线整体大幅回落并在 <code>0.07</code> 处趋近零，印证了手算表里的自适应退火效应。</li>
+<li><strong>右图 (b) 对照同一温度下两条红线</strong>。左轴蓝线是对称 InfoNCE 损失，右轴红线表示难负例的梯度权重。图中用 6 个候选，在 0.015～0.50 间取 120 个对数等距温度。训练中段的正例与难负例相似度为 0.55 与 0.35，红实线在 $T_{\mathrm{temp}}\approx0.118$ 达峰。后期两者为 0.85 与 0.34。固定温度 0.07，观察红虚线如何随边距增大而接近零。</li>
 <li><strong>延伸到零样本边距验证（<code>E07-03</code>）</strong>：当把收敛后的 CLAP 用于零样本分类（式 7-6）时，声学近义概念的余弦边距会明显收窄。在实验 <code>E07-03</code> 的 6 类合成检索中，虽然 Top-1 准确率达 <code>1.0000</code>，但警报与警笛的最小边距被压至 <code>0.3608</code>（六类均值 <code>0.6341</code>），提示工程上应为近义事件编写更细致的声学描述模板。</li>
 </ol>
 <h3 id="sec-7-1-2">7.1.2 音频标签与事件检测的分辨率裂痕</h3>
@@ -884,12 +884,12 @@ $$</p>
 <li><strong>高频瞬态重复计数塌陷（Event Counting Collapse）</strong>。当敲门声、枪声或警报脉冲以 $110\ \mathrm{ms}$ 间隔连续出现 5 次（单脉冲宽 $35\ \mathrm{ms}$）时，把 100 Hz 声谱压到低帧率会填平相邻波谷并触发严重漏计，如<a class="fig-ref" href="#fig-161">图 161</a> 所示：</li>
 </ol>
 <figure id="fig-161" class="book-figure"><a class="figure-original" href="../figures/fig161_ch07_event_counting_polyphonic_blindspot.png" title="点击查看原尺寸图"><img alt="图161 高频脉冲多帧率时间池化合并曲线与多事件复调场景二维计数准确率塌陷热图" src="../figures/fig161_ch07_event_counting_polyphonic_blindspot.png" /></a><figcaption>图161 高频脉冲多帧率时间池化合并曲线与多事件复调场景二维计数准确率塌陷热图</figcaption></figure>
-<p>读<a class="fig-ref" href="#fig-161">图 161</a> 时先看左栏 <code>(a)</code>：在 $100\ \mathrm{Hz}$ 与 $50\ \mathrm{Hz}$（均高于奈奎斯特下界 $18.18\ \mathrm{Hz}$）下 5 个脉冲波谷清晰可辨、精确检出 5 次，而压至 $12.5\ \mathrm{Hz}$ 与 $3\ \mathrm{Hz}$ 后池化窗跨过静音谷底，计数分别塌陷为 2 次与 1 次。再看右栏 <code>(b)</code> 的复调计数热图：当单轨 $K=1$ 的重复事件数从 $N=2$ 增至 $N=8$ 时准确率由 <code>100.0%</code> 滑落至 <code>60.0%</code>，而叠加至 $K=4$ 路并发声源后，线性混叠令 $N=2$ 与 $N=8$ 的计数准确率骤降至 <code>17.22%</code> 与 <code>27.78%</code>。</p>
-<p>这正是奈奎斯特采样直觉在时间轴上的体现：要分辨间距 $\Delta t = 110\ \mathrm{ms}$ 的交替峰谷，输出帧率须满足 $f_r \ge 2 / \Delta t \approx 18.2\ \mathrm{Hz}$。实验 <code>E07-06</code> 严格复现了上述结果：真实事件数 5 次在 100 Hz 与 50 Hz 下均精确数出 <strong>5 次</strong>，压至 12.5 Hz 后只剩 <strong>2 次</strong>，压至 3 Hz 后合并为 <strong>1 次</strong>。</p>
+<p><a class="fig-ref" href="#fig-161">图 161</a>(a) 中，100 Hz 与 50 Hz 的包络都能分开五个峰。按 8 帧和 33 帧取均值后，只能检出 2 个峰和 1 个峰。<a class="fig-ref" href="#fig-161">图 161</a>(b) 换成复调计数。单轨 $K=1$ 时，事件数从 $N=2$ 增至 $N=8$，准确率从 100.0% 降至 60.0%。当 $K=4$ 时，这两个格子的准确率分别为 17.22% 和 27.78%。</p>
+<p>以两次敲击的间隔 $\Delta t=110\ \mathrm{ms}$ 为一周期，每周期取两帧，对应 $2/\Delta t\approx18.2\ \mathrm{Hz}$。这条经验线用来估算峰谷分辨率。有限个高斯脉冲含有多种频率，池化窗的起点、宽度和检峰阈值都会影响计数。<code>E07-06</code> 固定这些条件后，100、50、12.5 和约 3 Hz 的检出数依次为 5、5、2、1。</p>
 <ol start="3">
 <li><strong>复调场景线性叠加与幻觉（Polyphonic Superposition &amp; Hallucination）</strong>。不同于视觉场景里前景物体会遮挡背景像素，真实声波在麦克风振膜上服从<strong>线性叠加</strong> $x(t) = \sum_m s_m(t)$。当人声叠加警报或宽带雨声叠加风铃时，低分辨率适配器与语言强先验很容易“只听见前景而漏报背景”，或在雨声宽带噪声里凭语言常识脑补出根本不存在的雷声与汽车鸣笛。</li>
 </ol>
-<p>请戴上耳机按下方时间戳顺序试听这三段同组音频（共享导出增益 <code>0.55</code>，无逐文件峰值归一化；试听前请先调低音量），亲耳验证复调叠加与 $A\to B$ 对比 $B\to A$ 的听觉线索：</p>
+<p>请先调低音量，再按时间戳试听。下表三段音频共用导出增益 0.55。合成时，警报与人声的混音先把峰值设为 0.92，雨声与风铃的混音先设为 0.88。可以在各自场景内辨认重叠事件，在第三段比较 $A\to B$ 和 $B\to A$。两个场景的相对响度经过调整，不能用来估计真实环境的声级差。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（试听音频（2.400 s，16 kHz） / 有效 / 峰值电平（dBFS））"><table>
 <thead>
 <tr>
@@ -1089,11 +1089,11 @@ $$</p>
 <p>请将<a class="fig-ref" href="#fig-38">图 38</a> 的机理仿真曲线与<a class="fig-ref" href="#fig-111">图 111</a> 的实例机制逐栏对应，走完“现象 → 机理 → 解方”三步（真实多基准固定评测均分见 §7.4.3 对比表）：</p>
 <ol>
 <li><strong><a class="fig-ref" href="#fig-38">图 38</a> 左图 (a) 锁定倒置拐点 <code>≈ 50 tok</code>（机理仿真）</strong>：红色虚线 <strong>纯文本替代思考（TSR）</strong> 在 <code>&lt;think&gt;</code> 长度仅约 <strong><code>50</code> token</strong> 处即达峰（与解析实验 <code>E07-11</code> 算出的 $L^* = 40$ token 高度吻合），此后越想越错、仿真准确率跌破 <code>60%</code>；黄色点划线“长度受限简洁 CoT（<code>50～128 tok</code>）”仅能临时止血；唯有绿色实线 <strong>声学重锚定推理（MGRD 机制）</strong> 随思考预算单调正缩放（真实论文固定评测得分见 §7.4.3 对比表）。</li>
-<li><strong><a class="fig-ref" href="#fig-38">图 38</a> 右图 (b) 印证<a class="eq-ref" href="#eq-7-11">式 (7-11)</a> 的注意力稀释根源</strong>：横轴为已生成的思维链步数，纵轴为分配给音频前缀的注意力质量（起始约 <code>80%</code>）。TSR 虚线在约 <code>160</code> 步即跌穿 <code>&lt; 10%</code> 的声学证据失效阈值；而 ATT 实线持续回看音频键/值，即使到 <code>600</code> 步依然牢牢守在有效阈值之上。</li>
+<li><strong><a class="fig-ref" href="#fig-38">图 38</a>(b) 对比两条模拟曲线</strong>。横轴为已生成的 token 数，纵轴为音频前缀获得的注意力占比。TSR 虚线从约 80% 开始，按整数步求值，在第 170 步首次低于 10%。ATT 实线到第 600 步仍高于这条参考线。10% 是作图时选取的观察点，不能据此判定某个模型已经听不见音频。</li>
 <li><strong><a class="fig-ref" href="#fig-111">图 111</a> 串联“太棒了，又加班”与 MGRD <code>① → ② → ③</code> 闭环</strong>：上方红虚线框具象呈现 STT 病灶——冗长 <code>&lt;think&gt;</code> 把音频注意力从 <code>L=20</code> 的 <strong><code>42%</code></strong> 压垮到 <code>L=150</code> 的 <strong><code>18%</code></strong>、再到 <code>L=400</code> 的 <strong><code>7%</code></strong>，导致误判【开心】；下方绿实线框则展示短链 ATT 如何将音频注意力保底在 <strong><code>≥ 44%</code></strong>（<code>48% / 46% / 44%</code>），并经由 <strong><code>① 冷启动 SFT → ② 声学锚定筛选（双门控：答案对且含声学证据）→ ③ 迭代 SFT + GRPO</code></strong> 的外层 $M$ 轮自蒸馏持续强化。阶段 ③ 框内的 $R = r_{\mathrm{acc}} + \lambda r_{\mathrm{acoust}} + r_{\mathrm{fmt}}$ 依次对应答案正确性、声学锚定度与格式规范奖励，强化学习优化推导归口第 10 章。右侧汇总面板印证了测试期缩放反转：在 Big-Bench Audio 上，ATT/MGRD 达 <strong><code>98.7%</code></strong>（正缩放），而 STT 滑落至 <strong><code>59.1%</code></strong>，五项均分由 <code>68.3%</code> 跃升至 <code>83.6%</code>。</li>
 </ol>
 <blockquote>
-<p><strong>口径对照提示</strong>：<a class="fig-ref" href="#fig-111">图 111</a>（<code>L=20</code> 为 <code>42%</code>）、<a class="fig-ref" href="#fig-38">图 38</a>(b)（<code>80.6% → 0.15%</code>）与 <code>E07-10</code>（<code>L=20</code> 为 <code>65.1% → 1.08%</code>）均服从<a class="eq-ref" href="#eq-7-11">式 (7-11)</a> 同一稀释机理，数值差异源于模拟的音频时长 $T_a$ 不同——<a class="fig-ref" href="#fig-111">图 111</a> 对应短话语（$T_a$ 更小），<code>E07-10</code> 则采用 $16\ \mathrm{s}$ 长音频（$T_a=200$）。</p>
+<p><strong>先核对第零步</strong>。<a class="eq-ref" href="#eq-7-11">式 (7-11)</a> 在没有文字键时给出 100%。<a class="fig-ref" href="#fig-38">图 38</a>(b) 另设 125 个音频键和 30 个初始文本权重单位，起点为 $125/(125+30)\approx80.6\%$。TSR 的分子按 $125e^{-s/140}$ 衰减，分母再加 $30+1.8s$。<a class="fig-ref" href="#fig-111">图 111</a> 的 42% 是示意值。<code>E07-10</code> 用 200 个音频键，按<a class="eq-ref" href="#eq-7-11">式 (7-11)</a> 算得第 20 和 500 步的单步占比分别约为 65.1% 和 1.08%。</p>
 </blockquote>
 <h3 id="sec-7-4-3">7.4.3 破解倒置扩展的三条代表路线：Step-Audio-R1、Audio-DeepThinker 与 Audio-R1</h3>
 <p>2025 年底至 2026 年，三篇代表性工作分别从“模态锚定过滤”、“免冷启动自我涌现”与“自监督免费可验证奖励”三条路径攻克了声学推理难题：</p>
@@ -1177,10 +1177,10 @@ $$</p>
 <h3 id="sec-7-4-5">7.4.5 测试时计算扩展：Best-of-N 声学验证器、工具增强 Audio CoT 与流式边想边说</h3>
 <p>在单链 CoT 触及注意力稀释与感知分辨率天花板后，2026 年的音频测试时计算扩展沿着<strong>并行验证</strong>、<strong>工具回听</strong>与<strong>异步流式思考</strong>三个正交方向突破。</p>
 <h4 id="sec-1-2">1. Best-of-$N$ 并行采样与声学反事实验证器</h4>
-<p>在纯文本数学题里，对 $N$ 条采样轨迹做多数投票（Self-Consistency）即可显著提分；但在音频问答中，若 $N$ 条轨迹同时掉进同一个文本替身或视觉偏见陷阱，多数投票反而会把集体幻觉放大成 $100\%$ 置信度的错答。</p>
-<p>有效的音频 Best-of-$N$ 必须配搭<strong>模态锚定声学验证器</strong>。工程上最稳健的两类验证信号是：（1）<strong>反事实遮蔽对比验证</strong>——将原音频、局部静音遮蔽或时间反转反事实分别输入模型或轻量验证头，仅保留那些“当所引用时间戳片段被遮蔽时，对数似然显著崩塌”的候选轨迹；（2）<strong>细则化生成式奖励打分（Generative-RM）</strong>——像 Step-Audio-R1.5 一样，同时审查声学事实依据、逻辑自洽性与自然韵律质量，在并行候选中择优输出。</p>
+<p>同一段录音若有两声铃响，模型却把回声也算进去，采样 $N$ 次可能得到 $N$ 个相同的错答。票数只能说明候选之间有多一致。要检查答案是否依赖录音，可固定问题和选项，分别保留完整音频、遮蔽铃响片段和遮蔽等长无关片段。若两种遮蔽都会降低正确选项的概率，还要排查遮蔽本身引入的失真。</p>
+<p><a href="https://arxiv.org/html/2612.13543v1">Not All Audio Counts，<code>arXiv:2612.13543v1</code></a> 的表 3 给出一个对照。作者将 MMAU-Pro 按音频类别分层，以 60%、20%、20% 划分训练、验证和测试集。在声音题上比较 LoRA 适配前后的准确率，即使屏蔽音频，部分增益仍然存在。另一个量是音频贡献增益，即完整输入下正确选项的概率减去屏蔽时的概率，再对题目取均值。它能捕捉选项排名未变时的概率变化。这套划分的结果不能直接加入公开全榜。</p>
 <h4 id="sec-2-2">2. 工具增强型 Audio CoT（主动声学检查闭环）</h4>
-<p>前文 <code>E07-06</code> 证明，一旦前端编码器把 100 Hz 声谱压缩到 12.5 Hz，110 ms 间隔的连续敲击就在进入大模型之前不可逆地合并了；长至 30 分钟的录音同样难以靠单次粗扫描看清每一处微弱异响。<strong>工具增强 Audio CoT</strong> 打破了“一次性被动编码”的局限，允许模型在 <code>&lt;think&gt;</code> 过程内主动调用确定性声学工具执行“放大回听”：</p>
+<p>在 <code>E07-06</code> 中，12.5 Hz 的池化包络漏掉了部分敲击。若系统只保存压缩后的序列，延长文字推理也无法重新测量已经丢失的峰谷。若保留原始录音，可以先粗定位，再用工具重读局部。例如检查一段 30 分钟的录音时，只对疑似连续敲击的半秒提高时间分辨率。</p>
 <ul>
 <li><strong>高帧率局部重放（<code>replay_segment(t1, t2)</code>）</strong>：先以低帧率全局粗扫锁定候选区间，再对 <code>[t1, t2]</code> 按 50～100 Hz 高帧率局部重编码，恢复瞬态脉冲计数与快速音符边界。</li>
 <li><strong>时频谱裁剪与带通放大（<code>spectrogram_crop(t1, t2, f_lo, f_hi)</code>）</strong>：切出窄带频谱（如 2～5 kHz 警报或细微高频啸叫），绕开宽带背景噪声遮蔽。</li>
@@ -1225,7 +1225,7 @@ Step 4 [Answer]  录音中 1.0–1.5 s 区间共出现 5 次快速敲门声。
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>本节失效边界</strong>：若仅依据最终选项正误优化音频思维链、而不施加声学锚定过滤或音画冲突反事实检验，测试时延长 <code>&lt;think&gt;</code> 将触发文本替代漂移与视觉劫持，在长音频多跳题上反逊于短思考基线，并因“可验证奖励陷阱”丧失自然口语韵律。</p>
+<p><strong>本节失效边界</strong>。固定模型、题目和采样预算，比较短链与长链在原音频和声学反事实上的表现。如果长链只在原题上提分，替换关键声响后仍坚持原答案，就要检查模型是否借用了文本或视觉线索。对语音输出，还须独立评估韵律与可懂度。</p>
 </blockquote>
 <hr />
 <h2 id="sec-7-5">7.5 [★★ 进阶选读] 音频语言模型的机理可解释性：表征探针、因果修补与 AudioSAE</h2>
@@ -1249,7 +1249,7 @@ $$</p>
 <p><strong>截距解耦与正则极限</strong>：对未中心化目标 $\|\mathbf{H}^{(l)}\mathbf{W}+\mathbf{1}\mathbf{b}^\top-\mathbf{Y}\|_F^2+\lambda\|\mathbf{W}\|_F^2$ 关于 $\mathbf{b}$ 求偏导并置零，得 $\mathbf{b}^{*(l)} = \bar{\mathbf{y}} - \mathbf{W}^{*(l)\top}\bar{\mathbf{h}}^{(l)}$，代回即化为<a class="eq-ref" href="#eq-7-13">式 (7-13)</a>。</p>
 <p>极限行为清晰可见：当 $\lambda \to 0^+$ 且 $d \ge N$ 时，无正则最小二乘可强行记住任意随机标签；当 $\lambda \to \infty$ 时，$\mathbf{W}^{*(l)} \to \mathbf{0}$，预测坍缩至类别先验均值 $\bar{\mathbf{y}}$。</p>
 <p>因此仅凭高测试准确率无法排除“探针死记硬背”。标准做法是在完全相同的 $\lambda$ 下增设随机映射标签的<strong>控制任务（Control Task）</strong>，并报告<strong>探针选择性</strong> $S_{\mathrm{sel}}(l) = \mathrm{Acc}_{\mathrm{task}}(l) - \mathrm{Acc}_{\mathrm{ctrl}}(l)$：只有当任务准确率高且选择性 $S_{\mathrm{sel}}(l)$ 同步显著为正时，才能确认第 $l$ 层确实线性解耦了该声学属性。</p>
-<p><strong>2021～2026 年的层级图景与三大重要修正</strong>。Pasad 等人（<code>arXiv:2107.04734</code>、<code>arXiv:2211.03929</code>）最早在 wav2vec 2.0、HuBERT 与 WavLM 上建立了经典的<strong>声学到语言梯度</strong>：浅层（1～4 层）主攻局部频谱与声学细节，中层（5～9 层）主攻音素、词边界与音节结构，深层（10～12 层）升华至抽象词法语义，但在掩码预测模型的最末一两层常因回折拟合声学重构目标而出现音素精度微跌。</p>
+<p><strong>怎样读层级探针</strong>。Pasad 等人（<code>arXiv:2107.04734</code>、<code>arXiv:2211.03929</code>）比较了语音编码器不同层能读出的信息。为便于对照，下文用一个 12 层教学模型展示浅层声学、中层音素和深层语义的变化。模型、预训练目标和探针任务都会改变峰值层。在新模型上应逐层拟合同样的探针，并在同一留出集上比较。</p>
 <p>2024～2026 年跨模型与大型音频语言模型的新探针研究为这幅经典图景补上了三条关键修正：</p>
 <ol>
 <li><strong>深层说话人特征重现（Deep Speaker Re-emergence）</strong>：旧观点认为深层会彻底抛弃说话人音色，但大规模多层探针发现，在多种缩放与训练目标下，说话人可分方向会在中间语言层骤降后于最深层再次浮现；同时，<strong>中间 SSL 层在动态韵律与情绪上的探针精度持续击败专用说话人验证向量</strong>，因为中间层同时留住了音色底色与句内动态起伏。</li>
@@ -1438,7 +1438,7 @@ $$</p>
 <figure id="fig-112" class="book-figure"><a class="figure-original" href="../figures/fig112_concept_audio_sae_patching.png" title="点击查看原尺寸图"><img alt="图112 音频大模型机理可解释性闭环：逐层探测、激活因果修补与 AudioSAE 单义干预" src="../figures/fig112_concept_audio_sae_patching.png" /></a><figcaption>图112 音频大模型机理可解释性闭环：逐层探测、激活因果修补与 AudioSAE 单义干预</figcaption></figure>
 <p>读<a class="fig-ref" href="#fig-39">图 39</a> 与<a class="fig-ref" href="#fig-112">图 112</a> 时，请按“先找层 → 再证因 → 后精修”三步把两张图串成完整闭环：</p>
 <ol>
-<li><strong><a class="fig-ref" href="#fig-39">图 39</a> 左图 (a) 读懂 12 层探针梯度</strong>：浅层（1～4 层，峰值第 2 层）富集底层声学与基频，中层（6～9 层）富集音素身份与边界，深层（9～11 层）富集词义与句法；注意第 12 层蓝虚线骤降，源自末层回折拟合预训练掩码目标。（更细的说话人 U 形深层重现已在实验 <code>E07-13</code> 中量化验证。）</li>
+<li><strong><a class="fig-ref" href="#fig-39">图 39</a>(a) 的 12 层示意曲线</strong>。先沿横轴找出不同属性的峰值，再看末层变化。这里语义曲线在第 10 层达到峰值，<code>E07-13</code> 的独立模拟在第 11 层达峰。两者都展示较深层更容易读出语义的情形。仅凭末层曲线下降，还不能把原因归给某一预训练目标。</li>
 <li><strong><a class="fig-ref" href="#fig-39">图 39</a> 右图 (b) 对照<a class="eq-ref" href="#eq-7-18">式 (7-18)</a> 抑制强度 $\gamma = 1 - \alpha$</strong>：横轴 $\gamma = 0$ 为无干预、竖虚线 $\gamma = 1.0$ 为硬置零（$\alpha = 0$）。绿实线（左轴）显示非语音幻觉率随 $\gamma$ 急速回落，红虚线（右轴）显示干净语音 $\Delta\mathrm{WER}$ 直到 $\gamma \approx 1.3$ 仍近乎水平贴零。绿圆点标出的工作点 <strong><code>γ = 1.25（式 7-18 α = -0.25）</code></strong> 正好抵消<a class="eq-ref" href="#eq-7-17">式 (7-17)</a> 的 $L_1$ 收缩残余，实现约 <strong>70%</strong> 幻觉压降且几乎不损 WER；继续过度拉高至 $\gamma > 1.8$ 则会反噬干净语音。</li>
 <li><strong><a class="fig-ref" href="#fig-112">图 112</a> 走通三阶段手术闭环</strong>：<strong>① 逐层探测与 Logit Lens</strong> 定位属性富集深度 → <strong>② 激活因果修补</strong> 用洁净激活覆写受损前向并度量 $\Delta\mathrm{Logit}$，把“探针高相关”和“真实因果路由层”严格分开 → <strong>③ AudioSAE 单义干预</strong> 用<a class="eq-ref" href="#eq-7-17">式 (7-17)</a> $\mathbf{z} = \operatorname{ReLU}(\mathbf{W}_{\mathrm{enc}}(\mathbf{x}-\mathbf{b}_{\mathrm{dec}})+\mathbf{b}_{\mathrm{enc}})$ 拆出笑声、耳语、幻觉等独立基元，再沿<a class="eq-ref" href="#eq-7-18">式 (7-18)</a> $\tilde{\mathbf{x}} = \mathbf{x} - \gamma z_{j^*}\mathbf{W}_{\mathrm{dec},:,j^*}$（配 <code>SARSteer</code> 正交消融）实现低副作用外科干预。</li>
 </ol>
@@ -1451,7 +1451,7 @@ $$</p>
 <p>把通用音频理解、情感分析、声学推理与机理干预模块推入生产前，请按以下八条可证伪判据逐一核验：</p>
 <ol>
 <li><strong>CLAP 全局池化时间盲</strong>：对任意不含时间位置保留的全局池化 CLAP 向量执行事件起止定位，片段级 mAP 虽接近 1.0，但帧级 IoU 往往跌破 0.25，且对 $A\to B$ 与 $B\to A$ 倒序对的余弦相似度逼近 1.0。</li>
-<li><strong>高频瞬态计数下采样塌陷</strong>：当连续瞬态声学事件间隔小于适配器输出帧移的两倍（例如 110 ms 间隔送入 12.5 Hz 或 3 Hz 池化窗口）时，能量波谷被平滑抹平，计数结果出现确定性漏报。</li>
+<li><strong>瞬态计数</strong>。若相邻脉冲间隔短于两倍帧移，均值池化可能填平波谷。在 110 ms 间隔的示例中，分别比较 50 Hz、12.5 Hz 和约 3 Hz 的计数，并平移池化窗起点检查稳定性。</li>
 <li><strong>跨版本 MMAU 榜单混比</strong>：未区分初代 MMAU <code>test-mini</code> 与修正版 <code>v05.15.25</code>、或混比直接解码与 <code>+Think</code> 模式得分时，同一模型可产生超过 5 个百分点的虚假性能落差。</li>
 <li><strong>跨语料情感迁移失校准</strong>：未按说话人或目标通道执行韵律 z-normalization 即跨语料部署 SER 模型时，非加权准确率（UA）将因基频与增益偏移出现超 15 个百分点的滑坡，且 WA 会掩盖少数类坍塌。</li>
 <li><strong>反讽场景文本捷径劫持</strong>：当文本语义先验权重跨过临界点 $\alpha^* = \Delta_a / (\Delta_a + \Delta_t)$ 且训练缺乏同文异情对比对时，音频语言模型会忽略真实声学怒气或讽刺而按字面误判情绪。</li>
@@ -1700,16 +1700,16 @@ $$</p>
 <h4 id="e07-06-heading">E07-06 <code>[热身 · 纸笔]</code>：高速重复瞬态脉冲在低帧率池化下的计数塌陷</h4>
 <p>在 $100\ \mathrm{Hz}$（$10\ \mathrm{ms}$ 帧移）包络网格上构造 5 次重复高斯瞬态脉冲，相邻脉冲中心间隔 $\Delta t = 110\ \mathrm{ms}$、半高全宽 $35\ \mathrm{ms}$。将包络分别平均池化至输出帧率 $\{100, 50, 12.5, 3\}\ \mathrm{Hz}$，统计高于峰值幅度 $35\%$ 的局部极大值个数。</p>
 <ol>
-<li>先按奈奎斯特采样直觉手算分辨间距 $110\ \mathrm{ms}$ 脉冲所需的最低输出帧率与最大允许帧步长；</li>
+<li>用每个峰谷周期取两帧的经验规则，估算间隔 $110\ \mathrm{ms}$ 时的参考帧率与帧移；</li>
 <li>对照 <code>E07-06</code> 给出四档帧率各自的等效步长与检出脉冲数，解释为何下游大模型无法补救。</li>
 </ol>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
-<p>要区分两个相邻波峰，中间至少得落进 1 个低谷采样点——也就是说，每半个周期（$\Delta t / 2 = 55\ \mathrm{ms}$）至少需要 1 帧，对应频率阈值 $f_{\min} = 2 / \Delta t$。</p>
+<p>先把相邻脉冲之间的间隔视为一个周期，给峰和谷各留一帧。再考虑池化窗的起点恰好落在峰上时，能量会怎样分配。</p>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
-<p>脉冲周期 $\Delta t = 0.110\ \mathrm{s}$，半周期为 $0.055\ \mathrm{s}$（$55\ \mathrm{ms}$）。为使波峰与波谷分别落入独立采样帧，最低帧率为 $f_{\min} = 2 / 0.110 \approx \mathbf{18.18\ \mathrm{Hz}}$。任何低于 $18.2\ \mathrm{Hz}$ 的帧率都会发生时间混叠。</p>
+<p>脉冲间隔 $\Delta t=0.110\ \mathrm{s}$，参考帧移为 $\Delta t/2=55\ \mathrm{ms}$，对应帧率 $2/0.110\approx18.18\ \mathrm{Hz}$。这个估算只考虑重复频率，尚未考虑脉冲宽度与池化造成的平滑。</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
@@ -1751,7 +1751,7 @@ $$</p>
 </tbody>
 </table></div>
 <ul>
-<li><strong>常见错误陷阱</strong>：误把周期倒数 $1 / 0.110 \approx 9.1\ \mathrm{Hz}$ 当成最低帧率，忽略了必须同时采到“峰”和“谷”需要 $2\times$ 频率（$18.2\ \mathrm{Hz}$）。</li>
+<li><strong>常见误区</strong>。$1/0.110\approx9.1\ \mathrm{Hz}$ 是重复频率。取两倍得到约 18.2 Hz，仍不能保证在任意相位下找全五个峰。</li>
 <li><strong>工程启示</strong>：池化导致的信息损失不可逆；遇到密集敲击或快节拍计数时，需保留高帧率或调用 §7.4.5 的局部高帧率重放工具。</li>
 </ul>
 </details>
@@ -1971,7 +1971,7 @@ $$</p>
 </table></div>
 <ul>
 <li><strong>常见错误陷阱</strong>：把全链平均 $\bar{A}_{\mathrm{aud}}$ 和末端单步 $A_{\mathrm{aud}}$ 混为一谈——在 $L = 500$ 处均值仍有 <code>13.81%</code>，但最后下结论那一步留给音频的注意力早已跌至 <code>1.08%</code>！</li>
-<li><strong>工程启示</strong>：延长 <code>&lt;think&gt;</code> 会把音频前缀淹没在自生成文本中，这也是<a class="fig-ref" href="#fig-38">图 38</a>(b) 中 TSR 曲线迅速跌破 <code>&lt;10%</code> 失效红线的解析机理。</li>
+<li><strong>工程启示</strong>。注意力份额下滑提示需要检查证据利用情况。用局部遮蔽和答案变化复核，<a class="fig-ref" href="#fig-38">图 38</a>(b) 的 10% 参考线只用于观察趋势。</li>
 </ul>
 </details>
 <p><a id="e07-11"></a></p>
@@ -2046,7 +2046,7 @@ $$</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
 <p><strong>Step 2 · 零 GPU 12 层探针曲线结果</strong>（运行脚本核验 <code>E07-13</code>）：
-- <strong>四类核心属性峰值层</strong>（自第 1 层起计）：底层声学峰值位于<strong>第 2 层</strong>，韵律峰值位于<strong>第 6 层</strong>，音素峰值位于<strong>第 7 层</strong>，高层语义峰值位于<strong>第 11 层</strong>（与<a class="fig-ref" href="#fig-39">图 39</a>(a) 梯度高度吻合）。
+- <strong>四类核心属性峰值层</strong>（自第 1 层起计）：底层声学峰值位于<strong>第 2 层</strong>，韵律峰值位于<strong>第 6 层</strong>，音素峰值位于<strong>第 7 层</strong>，高层语义峰值位于<strong>第 11 层</strong>（<a class="fig-ref" href="#fig-39">图 39</a>(a) 的独立示意曲线在第 10 层达峰）。
 - <strong>说话人 U 形重现</strong>：说话人探针准确率由第 1 层的 <strong><code>0.8452</code></strong> 跌至负责音素抽象的第 7 层 <strong><code>0.2262</code></strong>，随后在接近重构/整合的第 12 层回升至 <strong><code>0.6429</code></strong>（回升 <strong><code>+0.4167</code></strong>）。</p>
 <ul>
 <li><strong>常见错误陷阱</strong>：误以为用复杂多层 MLP 当探针得分更高就是表征更好——非线性探针会自己学会“算特征”，只有线性探针才能诚实反映该层是否已线性解耦。</li>
@@ -2153,8 +2153,8 @@ $$</p>
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="06_tts-speech-generation.html">← 第 6 章 · 语音合成、零样本克隆与对话式发声</a><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离 →</a></nav>
     <footer class="footer-meta">
-      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>8f183a94afe5</code></div>
+      <div>信息截止：2026-12-15</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
     </footer>
   </main>
 </div>

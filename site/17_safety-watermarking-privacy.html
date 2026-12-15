@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8f183a94afe5">
+<meta name="tutorial-source-digest" content="d86a6c98e5e8">
 <title>第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -401,7 +401,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -957,14 +957,14 @@ s_{t-1}, & \text{otherwise},
 </ul>
 <p><strong>退化极限自检</strong>：当 $\tau_{\mathrm{low}} = \tau_{\mathrm{high}} = \tau$ 且 $L_{\min} = 1$ 时，<a class="eq-ref" href="#eq-17-12">式 (17-12)</a> 精确退化为普通逐帧单阈值判决 $\hat{m}_t = \mathbb{I}[p_t \ge \tau]$；当预测掩码与真实掩码完全重合时，$\mathrm{IoU}_{\mathrm{frame}} = 1$、$\mathrm{Seg\text{-}F1} = 1$ 且 $\mathrm{MAE}_{\mathrm{bnd}} = 0\ \mathrm{ms}$。</p>
 <figure id="fig-76" class="book-figure"><a class="figure-original" href="../figures/fig76_ch16_partial_spoof_tfl_iou.png" title="点击查看原尺寸图"><img alt="图76 PartialSpoof 局部伪造定位跨域崩溃与滞回 FSM 去抖动：左图揭示低帧级 EER 掩盖固定阈值 Seg-F1 归零、模拟 SAL 配合 FSM 定位与独立概率校准，右图展示 50 帧轨迹上单阈值 4 碎片 vs. 滞回 FSM 精确单段" src="../figures/fig76_ch16_partial_spoof_tfl_iou.png" /></a><figcaption>图76 PartialSpoof 局部伪造定位跨域崩溃与滞回 FSM 去抖动：左图揭示低帧级 EER 掩盖固定阈值 Seg-F1 归零、模拟 SAL 配合 FSM 定位与独立概率校准，右图展示 50 帧轨迹上单阈值 4 碎片 vs. 滞回 FSM 精确单段</figcaption></figure>
-<p>读 <strong><a class="fig-ref" href="#fig-76">图 76</a></strong> 请按 <code>(a) → (b)</code> 三步拆解局部定位的跨域陷阱与去抖动方案：</p>
+<p>检测器也可能依赖句首和句尾的非语音片段。<a href="https://arxiv.org/html/2612.15342v1">Rubio 等</a> 在 ASVspoof 2019 LA 上改变这条线索与标签的关系。检查时既要看录音原件，也要看裁剪、重复和增强之后实际送入训练的片段。读<a class="fig-ref" href="#fig-76">图 76</a> 时，先分清帧打分与篡改区间定位。</p>
 <ol>
 <li><strong>先看左图 <code>(a)</code> 的指标反差（蓝/绿越高越准，红斜线 EER 越低越准）</strong>：域内捷径检测器录得 <code>Frame-IoU 93.3%</code>、<code>Seg-F1@0.5 82.9%</code> 与 <code>EER 2.0%</code>；迁至跨域平滑神经编辑后，帧级 EER 账面仅微升至 <strong><code>3.4%</code></strong>（精确 <code>3.36%</code>），但在旧固定阈值下 <code>Frame-IoU</code> 暴跌至 <strong><code>11.7%</code></strong>、<code>Seg-F1@0.5</code> 直接归 <strong><code>0.0%</code></strong>。</li>
-<li><strong>再看两条独立评测路径</strong>。模拟 <code>SAL</code> 打分配合滞回 FSM 在全部 16 句上获得帧 IoU 98.7%、段 F1 97.5% 与已匹配边界 MAE 4.69 ms。图中 ECE 注释使用另一组原始跨域分数，前 4 句做 Platt 校准，后 12 句评估。校准后的分数没有送入上述 FSM。</li>
+<li><strong>再看两条独立评测路径</strong>。第三组的帧级 EER 为 0.69%，在状态机处理前按模拟 <code>SAL</code> 分数计算。模拟 <code>SAL</code> 打分配合滞回 FSM 在全部 16 句上获得帧 IoU 98.7%、段 F1 97.5% 与已匹配边界 MAE 4.69 ms。图中 ECE 注释使用另一组原始跨域分数，前 4 句做 Platt 校准，后 12 句评估。校准后的分数没有送入上述 FSM。</li>
 <li><strong>重点走查右图 <code>(b)</code> 的 50 帧轨迹与下方双掩码轨道</strong>：水平黑线 <code>y = 0.0</code> 上方画出蓝色帧级概率 $p_t$、红点线单阈值 $\tau = 0.50$ 与两条绿虚线滞回门限（$\tau_H = 0.65, \tau_L = 0.38$），阴影带标出真实篡改 <code>[0.40, 0.60] s</code>。黑线下方两条检出轨一目了然：红线单阈值在 <code>0.24 s</code>、<code>0.74 s</code> 触发两处孤立误报，又在 <code>0.48 s</code> 浅谷处把真段劈裂，碎成 <strong><code>4</code> 碎片</strong>；绿线滞回 FSM 则忽略双侧矮峰、稳健桥接段内浅谷，精确锁出 <strong><code>1</code> 个干净整段</strong>。</li>
 </ol>
 <blockquote>
-<p><strong>本节失效边界</strong>：若伪造段落极短（如仅替换单个时长小于 $40\ \mathrm{ms}$ 的爆破辅音）且长度短于滞回 FSM 的 $L_{\min}$ 门限，或攻击者对整段音频执行二次重压缩覆盖原始边界特征，常规帧级定位器都会漏检；此时需要结合主动内生水印协同溯源。</p>
+<p><strong>还要问声音的空间关系从何而来。</strong> <a href="https://arxiv.org/html/2612.17016v1">SRDF</a> 将实录立体声与从单声道重建立体声的版本配对。即使字词完全相同，声道间电平差和相位差也可能改变。让同一录音的各版本留在同一数据划分，再单列未见过的重建器，才能区分来源记忆和跨生成器泛化。</p>
 </blockquote>
 <hr />
 <h2 id="sec-17-3">17.3 神经音频水印、编解码洗白难题与神经音频指纹</h2>
@@ -1032,7 +1032,7 @@ s_{t-1}, & \text{otherwise},
 </tr>
 </tbody>
 </table></div>
-<p><strong>AudioMarkBench</strong>（<code>arXiv:2406.06979</code>）在 AudioMarkData 和 LibriSpeech 上评估了 AudioSeal、WavMark 和 <strong>Timbre Watermarking</strong>（Liu 等，NDSS 2024，<code>arXiv:2312.03410</code>）。全套测试包含无盒、黑盒与白盒三种条件下的 15 类扰动。论文 §5.3 图 3 显示，部分 EnCodec 配置下水印漏检率较高。DAC、Mimi 和声码器重合成的效果还需分别实测。</p>
+<p><strong>AudioMarkBench</strong>（<code>arXiv:2406.06979</code>）在 AudioMarkData 和 LibriSpeech 上评估了 AudioSeal、WavMark 和 <strong>Timbre Watermarking</strong>（Liu 等，NDSS 2024，<code>arXiv:2312.03410</code>）。全套测试包含无盒、黑盒与白盒三种条件下的 15 类扰动。<a href="https://arxiv.org/html/2406.06979v1">论文 §5.3 的第三幅图</a> 显示，部分 EnCodec 配置下水印漏检率较高。DAC、Mimi 和声码器重合成的效果还需分别实测。</p>
 <p>用第 3 章的量化模型可以解释一种失效机制。若带水印和未带水印的波形经编码和残差矢量量化（RVQ）后落在完全相同的码字序列上，且解码器只依赖该序列并采用确定性解码，两者的重建波形就完全相同。此时检测器无法仅凭重建波形区分它们。水印是否改变码字序列取决于编码器、量化精度与嵌入方式。</p>
 <p>以下零 GPU 实验单独考察合成样本的误比特率，与论文的漏检率分开解读：在 <code>E17-07</code> 中，16 比特高频扩频水印以 <strong><code>32.40 dB</code></strong> 信噪比嵌入，无失真与经 15 dB 白噪加 6.8 kHz 低通滤波后均实现 <strong><code>0.0</code> 误比特率</strong>（$p = 1.526 \times 10^{-5}$）。</p>
 <p>但在 <code>E17-08</code> 中，将同一段语音送入纯 NumPy 4 层 RVQ 编解码瓶颈重合成（重建信噪比仍高达 <code>21.55 dB</code>，听感依然清晰），波形水印误比特率瞬间飙升至 <strong><code>0.625</code></strong>（10/16 比特出错，$p = 0.8949$），与随机猜想无异。</p>
@@ -2027,8 +2027,8 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="16_continuous-and-diffusion-audio-lm.html">← 第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a><a href="18_embodied-av-avatars-gui-agents.html">第 18 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA →</a></nav>
     <footer class="footer-meta">
-      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>8f183a94afe5</code></div>
+      <div>信息截止：2026-12-15</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
     </footer>
   </main>
 </div>

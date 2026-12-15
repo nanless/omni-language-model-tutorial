@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8f183a94afe5">
+<meta name="tutorial-source-digest" content="d86a6c98e5e8">
 <title>手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -401,7 +401,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="../index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -500,7 +500,7 @@ window.MathJax = {
     <div class="content">
       <h1>手册 07 · 端到端全双工 Voice Agent 与全模态微调实战（HB-07）</h1>
 <blockquote>
-<p><strong>手册定位</strong>：本手册串联全书 25 章（<code>Ch 00–22</code>），以两套可运行生产工坊打通实时语音交互与全模态微调闭环：实战一构建亚 400 ms WebRTC Voice Agent 与非阻塞 Remote MCP；实战二完成 500 条双语清洗去重、<code>ms-swift</code> LoRA 微调、四条红线审计与云边量化部署。</p>
+<p><strong>手册定位</strong>。两套工坊串联全书的语音交互与全模态微调。实战一以首响低于 400 ms 为目标，搭建 WebRTC Voice Agent 并接入非阻塞 Remote MCP。实战二以筛出 500 条中英文音频为目标，演练 <code>ms-swift</code> LoRA 微调、四条红线审计与云边量化部署。</p>
 <p><strong>环境与证据</strong>：命令均在独立 <code>uv</code> 环境中运行，不改根目录零 GPU <code>.venv</code>。徽章按 <a href="index.html"><code>README.md</code></a> 标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong>、<strong><code>[C-隔离环境复现配方]</code></strong>；许可同步 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>。</p>
 </blockquote>
 <hr />
@@ -1434,16 +1434,16 @@ if __name__ == &quot;__main__&quot;:
 <li>§3.3 四红线 + 第五门禁：<code>passing_candidate.approved = true</code>（<code>rtf_hop = 0.525</code>、<code>ser_drop_pp = 1.2</code>、<code>si_sdr_drop_db = 0.8</code>），<code>blocked_candidate.approved = false</code>（精准拦下 <code>rl4_artifact_probes</code> 与 <code>gate5_compliance</code>）。</li>
 </ul>
 </blockquote>
-<p>本工坊示范从 500 条中英双语录音出发，用 100% 商用合规栈完成清洗去重、<code>ms-swift</code> LoRA 微调、四条红线审计与云边量化部署。</p>
-<h3 id="sec-3-1">3.1 500 条双语清洗、声学 MinHash 去重与四层许可门禁（<code>[C-隔离环境复现配方]</code>）</h3>
-<p>参照 <code>Ch 9</code>（<a href="../09_data-engineering-and-multimodal-pretraining.html"><code>09_data-engineering-and-multimodal-pretraining.md</code></a>）与第 10 章 <code>E10-04</code>/<code>E10-05</code>，入库执行五道过滤：</p>
+<p>本工坊以清洗、去重和授权核验后保留 500 条中英文音频为目标。原始候选要留出筛除余量。下例只用 6 条模拟记录演示筛选，其中 2 条通过。<code>limit=500</code> 只限制最多写入的条数。进入 §3.2 前，请用自己的已审核数据另备两份训练清单，核对条数及音频路径。</p>
+<h3 id="sec-3-1">3.1 双语音频筛选、声学 MinHash 去重与四层许可预检（目标保留 500 条，<code>[C-隔离环境复现配方]</code>）</h3>
+<p>参照 <code>Ch 9</code>（<a href="../09_data-engineering-and-multimodal-pretraining.html"><code>09_data-engineering-and-multimodal-pretraining.md</code></a>）与第 10 章 <code>E10-04</code>/<code>E10-05</code>，逐条准备和检查待入库数据。</p>
 <ul>
 <li><strong>切片</strong>：统一 16/24 kHz WAV，以 <code>silero-vad</code>（MIT）配 <code>pyannote/speaker-diarization-3.1</code>（MIT）或 <code>Streaming Sortformer v2</code>（CC-BY-4.0，<code>arXiv:2507.18446</code>）切 3～30 s 单人段。</li>
 <li><strong>对齐</strong>：用 <code>Qwen3-ASR-1.7B</code>（Apache-2.0，<code>arXiv:2601.21337</code>）或 <code>faster-whisper</code>（MIT）转写并滤掉复读。</li>
 <li><strong>质量</strong>：卡死 <code>DNSMOS OVRL &gt;= 3.0</code>、<code>SNR &gt;= 15 dB</code> 与削波 <code>&lt; 0.1%</code>。</li>
 <li><strong>候选检索</strong>。对 4-gram 用 16 带、每带 8 行的 MinHash 提名候选。两侧记录 tokenizer 版本、划分校验值与哈希配置。此处锁定示例整数序列、BLAKE2b-64、下方乘数及小端带键。<code>build_index</code> 保留原集合，候选精确 Jaccard 达 0.75 才剔除。约 0.71 的拐点无法保证召回，LSH S 曲线与递归塌缩见 <a href="../../figures/fig156_ch09_lsh_scurve_synthetic_collapse.png"><code>fig156</code></a>。</li>
 <li><strong>覆盖检查</strong>。对小型标注集穷举。两个精确相似度均为 6/8 的探针中，尾项 88 命中，101 漏检。各留出集须分别报告漏检。单声道 PCM16 削波以调整增益前取到 −32768 或 32767 的样点数除以全部样点数，缺计数不通过质量筛选。</li>
-<li><strong>四层许可</strong>：隔离商用 <strong><code>Emilia-YODAS</code></strong>（CC-BY-4.0，<code>arXiv:2501.15907</code>）与非商用 <code>Emilia</code>/<code>WenetSpeech</code>/<code>Qwen2.5-Omni-3B</code>，封禁 <strong><code>GPL-3.0</code></strong>（如 <code>Seed-VC</code>，<code>arXiv:2411.09943</code>）。</li>
+<li><strong>入库预检与依赖审查</strong>。隔离 <code>Emilia-YODAS</code>（<code>arXiv:2501.15907</code>）与原版 <code>Emilia</code>。按 §9.2.3 用已核对的台账比对四项元数据。下面仅登记一个虚构授权编号及其对应字段。实际入库要逐条核实授权用途、有效期和撤回状态。<code>Seed-VC</code>（<code>arXiv:2411.09943</code>）等代码依赖另在 §3.3 的 SBOM 中审查。示例只写 JSONL。</li>
 </ul>
 <pre><code class="language-python">&quot;&quot;&quot;Workshop 2: Acoustic MinHash dedup, eval-leak block &amp; 4-layer license gate.&quot;&quot;&quot;
 from __future__ import annotations
@@ -1451,17 +1451,16 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-import re
 import tempfile
 from typing import Any
 
 import numpy as np
 
-# Match strong-copyleft (GPL/AGPL) and non-commercial tokens on SPDX boundaries
-# so weak-copyleft LGPL-3.0 is never falsely blocked.
-BANNED_LICENSE_RE = re.compile(
-    r&quot;(?&lt;![A-Z0-9-])(?:A?GPL(?:V?|-)(?:2(?:\.0)?|3(?:\.0)?)|CC-BY-NC(?:-[A-Z0-9.]+)*|CPML-NC|NON-?COMMERCIAL)(?![A-Z0-9])&quot;
-)
+# Fictional reviewed record for this dry run only. Load a trusted register in production.
+REVIEWED = {
+    &quot;demo-consent-001&quot;: {&quot;code&quot;: &quot;Apache-2.0&quot;, &quot;teacher_weights&quot;: &quot;Apache-2.0&quot;,
+                         &quot;raw_audio_split&quot;: &quot;CC-BY-4.0&quot;},
+}
 
 
 def grams(tokens):
@@ -1523,12 +1522,16 @@ def recall_probe(reference, probes):
     return {&quot;actual&quot;: actual, &quot;missed&quot;: missed}
 
 
-def license_violations(layers: dict[str, str]) -&gt; list[str]:
-    bad: list[str] = []
-    for layer_name in (&quot;code&quot;, &quot;weights&quot;, &quot;upstream_data&quot;, &quot;embedded_deps&quot;):
-        val = layers.get(layer_name, &quot;UNKNOWN&quot;).upper().strip()
-        if not val or val == &quot;UNKNOWN&quot; or BANNED_LICENSE_RE.search(val):
-            bad.append(f&quot;{layer_name}={val or 'UNKNOWN'}&quot;)
+def license_violations(layers: object) -&gt; list[str]:
+    if not isinstance(layers, dict):
+        return [&quot;license_layers&quot;]
+    proof = layers.get(&quot;consent_proof&quot;)
+    if not isinstance(proof, str) or proof not in REVIEWED:
+        return [&quot;consent_proof&quot;]
+    expected = REVIEWED[proof]
+    bad = [key for key, value in expected.items() if layers.get(key) != value]
+    if layers.keys() - expected.keys() - {&quot;consent_proof&quot;}:
+        bad.append(&quot;unexpected field&quot;)
     return bad
 
 
@@ -1552,7 +1555,7 @@ def curate_manifest(
         if not quality_ok or not clip_ok(rec):
             stats[&quot;quality&quot;] += 1
             continue
-        if license_violations(rec[&quot;license_layers&quot;]):
+        if license_violations(rec.get(&quot;license_layers&quot;)):
             stats[&quot;license&quot;] += 1
             continue
         keys = lsh_keys(minhash_sig(rec[&quot;acoustic_tokens&quot;]))
@@ -1573,7 +1576,8 @@ def curate_manifest(
                         {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: rec[&quot;transcript&quot;]},
                     ],
                     &quot;audios&quot;: [rec[&quot;wav_path&quot;]],
-                    &quot;meta&quot;: {&quot;clip_id&quot;: rec[&quot;clip_id&quot;], &quot;lang&quot;: rec[&quot;lang&quot;]},
+                    &quot;meta&quot;: {&quot;clip_id&quot;: rec[&quot;clip_id&quot;], &quot;lang&quot;: rec[&quot;lang&quot;],
+                             &quot;license_layers&quot;: rec[&quot;license_layers&quot;]},
                 },
                 ensure_ascii=False,
             )
@@ -1587,11 +1591,11 @@ def curate_manifest(
 if __name__ == &quot;__main__&quot;:
     clean_lic = {
         &quot;code&quot;: &quot;Apache-2.0&quot;,
-        &quot;weights&quot;: &quot;Apache-2.0&quot;,
-        &quot;upstream_data&quot;: &quot;CC-BY-4.0&quot;,
-        &quot;embedded_deps&quot;: &quot;MIT&quot;,
+        &quot;teacher_weights&quot;: &quot;Apache-2.0&quot;,
+        &quot;raw_audio_split&quot;: &quot;CC-BY-4.0&quot;,
+        &quot;consent_proof&quot;: &quot;demo-consent-001&quot;,
     }
-    nc_lic = dict(clean_lic, upstream_data=&quot;CC-BY-NC-4.0&quot;)
+    nc_lic = dict(clean_lic, raw_audio_split=&quot;CC-BY-NC-4.0&quot;)
     eval_tokens = [901, 902, 903, 904, 905, 906, 907, 908]
     eval_index = build_index([eval_tokens])
     a = [12, 45, 7, 99, 3, 18, 42, 7, 55, 11]
@@ -1649,7 +1653,7 @@ if __name__ == &quot;__main__&quot;:
         print(json.dumps({&quot;recall_probe&quot;: probe, &quot;curation_stats&quot;: summary, &quot;jsonl_lines&quot;: len(out_path.read_text(encoding=&quot;utf-8&quot;).splitlines())}, indent=2))
 </code></pre>
 <h3 id="sec-3-2">3.2 <code>ms-swift</code> 多阶段 LoRA SFT 与文本回放防遗忘（<code>[A-一手源码核验]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
-<p>纯音频微调（$\rho_{\mathrm{txt}}=0$）会诱发 <code>E10-02</code> 语音税滑坡。依据 <code>Ch 9</code>/<code>Ch 10</code> 的 <code>ρ_txt</code> 帕累托膝点（0.45～0.55）与多流 SFT 防遗忘掩码 <a href="../../figures/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>，将 500 条音频与 500 条商用文本指令按 <code>1:1</code>（$\rho_{\mathrm{txt}}=0.50$）混合，在 Apache-2.0 的 <strong><code>Qwen/Qwen2.5-Omni-7B</code></strong>（<code>arXiv:2503.20215</code>）上分两阶段微调：Stage 1 先 warmup 音频投影器并输出至 <code>output/stage1_aligner</code>，Stage 2 直接加载该 checkpoint 进行联合 LoRA 微调。</p>
+<p>沿用 <code>E10-02</code> 的回放算例与多流 SFT 防遗忘掩码 <a href="../../figures/fig166_concept_multistream_sft_mask_antiforget.png">图 166</a>，将 500 条筛选后的音频与 500 条已获授权的文本指令按条数配成 <code>1:1</code>。等概率抽样时，预期文本样本占比 $\rho_{\mathrm{txt}}=0.50$。两类样本长度可能不同，须另计有效 token 占比。在 <strong><code>Qwen/Qwen2.5-Omni-7B</code></strong>（<code>arXiv:2503.20215</code>）上分两阶段微调。Stage 1 预热音频投影器并输出到 <code>output/stage1_aligner</code>。Stage 2 加载该检查点进行联合 LoRA 微调。</p>
 <p>若偏向 ASR 或纯语音对话，可换为 Apache-2.0 的 <code>Qwen/Qwen3-ASR-1.7B</code> 或 <code>FunAudioLLM/Fun-Audio-Chat-8B</code>（<code>arXiv:2512.20156</code>）。单卡 24 GiB 或 ZeRO-3 须按 <a href="03_training_sft_and_rl_recipes.html">HB-03</a> §2.4 设 <code>ENABLE_AUDIO_OUTPUT=0</code> 跳过 Talker 防死锁。</p>
 <pre><code class="language-yaml"># ~/omni-capstone/ws2/qwen25_omni_bilingual_lora.yaml
 # Stage 2 必须直接加载 Stage 1 投影器 warmup 输出目录，而非重新加载原始基座
@@ -1966,8 +1970,8 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">合法语料被 <code>curate_manifest</code> 批量以 <code>license</code> 拒收</td>
-<td style="text-align: left;">检查每条样本的 <code>license_layers</code> 是否齐全写入四键（<code>code</code>/<code>weights</code>/<code>upstream_data</code>/<code>embedded_deps</code>），任一缺键均按 <code>UNKNOWN</code> 阻断</td>
+<td style="text-align: left;"><code>curate_manifest</code> 把样本计入 <code>license</code> 拒收项</td>
+<td style="text-align: left;">逐项比对 <code>code</code>、<code>teacher_weights</code>、<code>raw_audio_split</code> 和 <code>consent_proof</code> 与台账记录。仓库审查的 <code>embedded_deps</code> 等字段单独保存。</td>
 </tr>
 <tr>
 <td style="text-align: left;">ZeRO-3 多卡微调首步死锁或参数梯度挂起</td>
@@ -1979,7 +1983,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 </tr>
 <tr>
 <td style="text-align: left;">微调后双语 MER 改善但纯文本逻辑退化超 <code>1.5 pp</code></td>
-<td style="text-align: left;">检查 <code>dataset</code> 是否漏配 <code>commercial_text_replay_500.jsonl</code>，确保文本回放比例稳定在 $\rho_{\mathrm{txt}} \approx 0.50$ 帕累托膝点</td>
+<td style="text-align: left;">检查 <code>dataset</code> 是否包含 <code>commercial_text_replay_500.jsonl</code>，核对实际抽样比例和有效 token 占比，再用留出集调节回放比例</td>
 </tr>
 <tr>
 <td style="text-align: left;">红线 4 亮红灯（<code>ser_drop_pp &gt; 2.0</code> 或声码器蜂鸣）</td>
@@ -2065,8 +2069,8 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
     </div>
     
     <footer class="footer-meta">
-      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>8f183a94afe5</code></div>
+      <div>信息截止：2026-12-15</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
     </footer>
   </main>
 </div>

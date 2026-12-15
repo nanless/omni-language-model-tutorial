@@ -386,7 +386,7 @@ class TestUpstreamLockfileAndFetcherAdversarial(unittest.TestCase):
             "fetch_status": "pinned",
             "fetch_enabled": False,
             "commit_sha": "a" * 40,
-            "commit_verified_date": "2026-12-08",
+            "commit_verified_date": "2026-12-15",
             "entrypoints": ["README.md"],
         }
 
@@ -467,7 +467,7 @@ class TestUpstreamLockfileAndFetcherAdversarial(unittest.TestCase):
             "fetch_status": "unverified_upstream",
             "fetch_enabled": False,
             "commit_sha": None,
-            "commit_verified_date": "2026-12-08",
+            "commit_verified_date": "2026-12-15",
             "unverified_reason": "synthetic test fixture without pinned SHA",
             "entrypoints": ["README.md"],
         }
@@ -499,8 +499,8 @@ class TestUpstreamLockfileAndFetcherAdversarial(unittest.TestCase):
                 json.dumps(
                     {
                         "schema_version": "2.1",
-                        "verified_date": "2026-12-08",
-                        "commit_verified_date": "2026-12-08",
+                        "verified_date": "2026-12-15",
+                        "commit_verified_date": "2026-12-15",
                         "total_repositories": 1,
                         "repositories": [synthetic_entry],
                     },

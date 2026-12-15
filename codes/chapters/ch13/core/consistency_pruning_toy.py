@@ -383,7 +383,8 @@ def spark_periodic_early_exit_sim(
     drift_per_shallow: float = 0.06,
     kv_decay_coupling: float = 0.94,
     refresh_reset_factor: float = 0.08,
-) -> dict[str, float]:
+    return_traces: bool = False,
+) -> dict[str, float | list[float]]:
     """[Mechanistic Toy] SPAR-K (arXiv:2603.09215) periodic alternating early exit vs. naive early-exit KV drift (Ch. 13 §13.4.2).
 
     - Full-depth baseline: executes all `n_layers` every frame -> zero drift, 100% compute.
@@ -417,7 +418,7 @@ def spark_periodic_early_exit_sim(
     naive_compute_saving_pct = 100.0 * (1.0 - float(np.sum(naive_layers)) / full_compute)
     spark_compute_saving_pct = 100.0 * (1.0 - float(np.sum(spark_layers)) / full_compute)
 
-    return {
+    result: dict[str, float | list[float]] = {
         "full_layers": float(n_layers),
         "exit_layer": float(exit_layer),
         "refresh_period": float(refresh_period),
@@ -429,6 +430,9 @@ def spark_periodic_early_exit_sim(
         "naive_compute_saving_pct": naive_compute_saving_pct,
         "spark_compute_saving_pct": spark_compute_saving_pct,
     }
+    if return_traces:
+        result.update(naive_drift=naive_drift.tolist(), spark_drift=spark_drift.tolist())
+    return result
 
 
 def audiokv_layered_compression_budget(

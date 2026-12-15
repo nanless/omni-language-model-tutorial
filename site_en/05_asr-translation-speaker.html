@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7f712310fb59">
+<meta name="tutorial-source-digest" content="1e98c989992c">
 <title>Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -407,7 +407,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -542,7 +542,7 @@ window.MathJax = {
 <p><strong>Minimal Operational Metric Box #2 (Quick Lookup; Full Tables &amp; Pitfalls in Chapter 14)</strong></p>
 <ul>
 <li><strong>Word / Character Error Rate (used immediately in §§5.1–5.2)</strong>: $\mathrm{WER} = (N_S + N_D + N_I)/N\ (\downarrow)$ and $\mathrm{CER}\ (\downarrow)$, defined from substitutions, deletions, and insertions divided by reference length $N$ (kept distinct from Chapter 3 discriminator $\mathcal{D}_\phi$). Cross-model comparisons require identical casing, punctuation, and disfluency normalizers (<code>→ Chapter 14</code>).</li>
-<li><strong>Translation Quality &amp; Simultaneous Lag (expanded in §5.3)</strong>: $\mathrm{BLEU}\ (\uparrow)$ / $\mathrm{ASR\text{-}BLEU}\ (\uparrow)$ measure $n$-gram overlap; $\mathrm{AL}/\mathrm{LAAL}\ (\downarrow)$ measure lagging relative to a constant-rate oracle, with <code>LAAL</code> closing the negative-lagging loophole.</li>
+<li><strong>Translation quality and lag (§5.3)</strong>. $\mathrm{BLEU}\ (\uparrow)$ and $\mathrm{ASR\text{-}BLEU}\ (\uparrow)$ measure overlap with reference translations. $\mathrm{AL}/\mathrm{LAAL}\ (\downarrow)$ measure lag relative to a constant-rate schedule. LAAL adjusts for length bias and can still be negative.</li>
 <li><strong>Multi-Talker Diarization &amp; Transcription (expanded in §5.4)</strong>: $\mathrm{DER} = (D_{\mathrm{miss}} + D_{\mathrm{fa}} + D_{\mathrm{conf}})/D_{\mathrm{ref}}\ (\downarrow)$ splits missed speech, false alarm, and speaker confusion durations; $\mathrm{cpWER}\ (\downarrow)$ minimizes edit distance over speaker permutations, while time-constrained $\mathrm{tcpWER}\ (\downarrow)$ adds a temporal collar $\Delta$ to block cross-time coincidences.</li>
 </ul>
 </blockquote>
@@ -829,7 +829,7 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 </table></div>
 <h3 id="sec-5-1-5">5.1.5 2025–2026 Industrial and Open-Source Frontier Landscape (Protocol Split &amp; Anchors)</h3>
 <p><a class="fig-ref" href="#fig-26">Figure 26</a> and <code>E05-05</code> use six models from <a href="https://arxiv.org/html/2510.06961v1">Table 3 of the original eight-set study</a>. The <a href="https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf">Qwen3-ASR-1.7B-hf card</a> reports <code>5.59%</code> on seven sets in June 2026. Keep this value out of both the eight-set ranking and the December nine-set ranking. See <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>, <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>, and <a href="14_evaluation-benchmarks-selection.html#sec-14-4">Chapter 14 §14.4</a>.</p>
-<p>Check both the WER suite and the hardware/split protocol for each throughput entry.</p>
+<p><strong>Does an accurate transcript guarantee well-timed subtitles?</strong> <a href="https://arxiv.org/html/2612.19230v1">Cohere Transcribe 2, §2.2</a> (<code>arXiv:2612.19230v1</code>) first aligns a transcript on an 80 ms grid with an auxiliary CTC head. An optional boundary head refines starts and ends on a 10 ms grid. Chinese and Japanese use token-level timestamps. Grid spacing specifies where a boundary can fall. Compare predictions with annotated boundaries to measure error. The WER column below evaluates text. Check hardware and evaluation sets before comparing throughput.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Model Anchor (Scale) / Architecture Route)"><table>
 <thead>
 <tr>
@@ -842,11 +842,11 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 </thead>
 <tbody>
 <tr>
-<td><strong>Cohere Transcribe 2</strong> (2B / 450M)</td>
-<td>FastConformer + light AED</td>
+<td><strong>Cohere Transcribe 2</strong> (2B)</td>
+<td>FastConformer + lightweight AED</td>
 <td>9-Set: <strong>4.97</strong></td>
 <td>$8{,}718\times$ (H200)</td>
-<td>Apache-2.0; 14-lang new-protocol leader</td>
+<td>Apache-2.0, 14 languages. See the note for Nano</td>
 </tr>
 <tr>
 <td><strong>Granite 5.0 TurboCTC</strong> (470M)</td>
@@ -1206,7 +1206,7 @@ Hibiki Streams : Source audio [a1][a2][a3][a4][a5]... (80 ms/step)
 <ol>
 <li><strong>Over-generation loophole (breaks $\mathrm{AL}_{\mathrm{ref}}$)</strong>: A verbose model outputs $|\mathbf{y}| = 20$ words uniformly every $0.5\ \mathrm{s}$, giving $d(t) = 0.5t$ ($t_{\mathrm{cut}} = 20$). Scored with $\gamma_{\mathrm{ref}}=1.0$, $\mathrm{AL}_{\mathrm{ref}} = \frac{1}{20}\sum_{t=1}^{20}(0.5t - (t-1)) = 1 - 0.5 \times 10.5 = \mathbf{-4.25\ \mathrm{s}}$, absurdly rewarding rambling.</li>
 <li><strong>Under-generation loophole (breaks $\mathrm{AL}_{\mathrm{hyp}}$)</strong>: A lazy model truncates at $|\mathbf{y}| = 5$ words with $d(t) = [1,2,3,4,5]\ \mathrm{s}$ ($t_{\mathrm{cut}} = 5$). Scored with hypothesis rate $\gamma_{\mathrm{hyp}} = 5/10 = 0.5\ \mathrm{word/s}$, $\mathrm{AL}_{\mathrm{hyp}} = \frac{1}{5}\sum_{t=1}^{5}(t - 2(t-1)) = \frac{1}{5}(1+0-1-2-3) = \mathbf{-1.00\ \mathrm{s}}$, rewarding omission instead.</li>
-<li><strong>LAAL closes both loopholes</strong>: Setting $\gamma^* = \max(|\mathbf{y}|, |\mathbf{y}^*|) / |\mathbf{X}|$ gives $\gamma^* = 20/10 = 2.0$ for over-generation, yielding $\mathrm{LAAL} = \frac{1}{20}\sum_{t=1}^{20}(0.5t - 0.5(t-1)) = \mathbf{+0.50\ \mathrm{s}}$; and $\gamma^* = 10/10 = 1.0$ for under-generation, yielding $\mathrm{LAAL} = \frac{1}{5}\sum_{t=1}^{5}(t - (t-1)) = \mathbf{+1.00\ \mathrm{s}}$. Both exploits vanish simultaneously.</li>
+<li><strong>LAAL in these two examples</strong>: Setting $\gamma^* = \max(|\mathbf{y}|, |\mathbf{y}^*|) / |\mathbf{X}|$ gives $\gamma^* = 20/10 = 2.0$ for over-generation, yielding $\mathrm{LAAL} = \frac{1}{20}\sum_{t=1}^{20}(0.5t - 0.5(t-1)) = \mathbf{+0.50\ \mathrm{s}}$; and $\gamma^* = 10/10 = 1.0$ for under-generation, yielding $\mathrm{LAAL} = \frac{1}{5}\sum_{t=1}^{5}(t - (t-1)) = \mathbf{+1.00\ \mathrm{s}}$. Both examples now yield positive lag.</li>
 </ol>
 <p><strong>Wait-$k$ / STACL</strong> (Ma et al., <code>arXiv:1810.08398</code>) limits each prediction to a source prefix. Later work trains one model across multiple $k$ values (<code>arXiv:2005.08595</code>). DaP (<code>arXiv:2310.14853</code>) freezes the translation model and bases read/write decisions on how future input might shift the translation distribution. Following STACL and SimulEval notation, this subsection uses $t$ for target word index, whereas <code>§5.3.3</code> uses $(i,j)$ for target word and source frame.</p>
 <p id="eq-5-18" class="equation-anchor">$$g_{\mathrm{wait}\text{-}k}(t) = \min\!\left(t + k - 1,\; |\mathbf{X}|\right), \qquad P(\mathbf{y} \mid \mathbf{X}) = \prod_{t=1}^{|\mathbf{y}|} P\!\left(y_t \;\middle|\; \mathbf{y}_{\lt t},\, \mathbf{x}_{\le g(t)}\right) \tag{5-18}$$</p>
@@ -1215,8 +1215,8 @@ Hibiki Streams : Source audio [a1][a2][a3][a4][a5]... (80 ms/step)
 \gamma^* &= \frac{\max\!\left(|\mathbf{y}|,\, |\mathbf{y}^*|\right)}{|\mathbf{X}|}, \\
 \mathrm{LAAL}(\mathbf{X}, \mathbf{y}, \mathbf{y}^*) &= \frac{1}{t_{\mathrm{cut}}(|\mathbf{X}|)} \sum_{t=1}^{t_{\mathrm{cut}}(|\mathbf{X}|)} \left( d(t) - \frac{t - 1}{\gamma^*} \right).
 \end{aligned} \tag{5-19}$$</p>
-<p><strong>Algebraic loophole proof and degenerate limit</strong>: Suppose a model emits $m=|\mathbf{y}|$ words at uniform rate $r$ with $d(t)=t/r$ for $t=1,\dots,m$ and $d(m)\le |\mathbf{X}|$, where $r=\gamma_{\mathrm{hyp}}$ models full-span over-generation and $r=\gamma_{\mathrm{ref}}$ models early-stopped under-generation. Summing yields $\mathrm{AL}(\gamma)=\frac{m+1}{2r}-\frac{m-1}{2\gamma}$, which turns negative whenever $\gamma \lt  \frac{m-1}{m+1}r$—capturing both $\mathrm{AL}_{\mathrm{ref}}\lt 0$ under over-generation and $\mathrm{AL}_{\mathrm{hyp}}\lt 0$ under under-generation. Because $\gamma^*=\max(\gamma_{\mathrm{hyp}},\gamma_{\mathrm{ref}})\ge r$ in both regimes, $\mathrm{LAAL}\ge 1/r>0$ holds unconditionally and closes both loopholes; when $|\mathbf{y}| = |\mathbf{y}^*|$, $\gamma^* = \gamma_{\mathrm{hyp}} = \gamma_{\mathrm{ref}}$ and all three metrics coincide.</p>
-<p>For equal-length Wait-$k$ ($|\mathbf{X}|=|\mathbf{y}|=|\mathbf{y}^*|=10, k=3$), the first $t_{\mathrm{cut}} = 8$ steps satisfy $d(t) = t + 2$, so every term $d(t) - (t-1) \equiv 3$, giving $\mathrm{AL}_{\mathrm{hyp}} = \mathrm{AL}_{\mathrm{ref}} = \mathrm{LAAL} = 3.0$ (<code>E05-13</code>) and recovering the exact lag constant $k$.</p>
+<p><strong>Algebraic loophole proof and degenerate limit</strong>: Suppose a model emits $m=|\mathbf{y}|$ words at uniform rate $r$ with $d(t)=t/r$ for $t=1,\dots,m$ and $d(m)\le |\mathbf{X}|$, where $r=\gamma_{\mathrm{hyp}}$ models full-span over-generation and $r=\gamma_{\mathrm{ref}}$ models early-stopped under-generation. Summing yields $\mathrm{AL}(\gamma)=\frac{m+1}{2r}-\frac{m-1}{2\gamma}$, which turns negative whenever $\gamma \lt  \frac{m-1}{m+1}r$—capturing both $\mathrm{AL}_{\mathrm{ref}}\lt 0$ under over-generation and $\mathrm{AL}_{\mathrm{hyp}}\lt 0$ under under-generation. Because $\gamma^*=\max(\gamma_{\mathrm{hyp}},\gamma_{\mathrm{ref}})\ge r$ in both regimes, $\mathrm{LAAL}\ge 1/r>0$ holds for these two schedules; when $|\mathbf{y}| = |\mathbf{y}^*|$, $\gamma^* = \gamma_{\mathrm{hyp}} = \gamma_{\mathrm{ref}}$ and all three metrics coincide.</p>
+<p>For equal-length Wait-$k$ with $|\mathbf{X}|=|\mathbf{y}|=|\mathbf{y}^*|=10$ and $k=3$, the first $t_{\mathrm{cut}}=8$ terms are $d(t)-(t-1)=(t+2)-(t-1)=3$. All three metrics equal 3.0 (<code>E05-13</code>). <strong>What if words come in bursts?</strong> For five seconds of source speech and five words each in the output and reference, emit four words at second 1 and the last at second 5. At one word per second, the differences are $[1,0,-1,-2,1]$ seconds. All three averages equal $-1/5=-0.2$ seconds. The output leads the uniform schedule.</p>
 <h3 id="sec-5-3-3">5.3.3 [★★ Advanced] Adaptive Policies (AlignAtt / MMA / EMMA) and Standard Evaluation Suites</h3>
 <p>Because fixed Wait-$k$ cannot balance latency and anticipation across divergent word orders, adaptive policies inspect live source–target alignment before deciding whether to wait or speak. Research has converged along two complementary tracks: training-free attention-guided policies and fine-tuned differentiable monotonic attention.</p>
 <ol>
@@ -1247,8 +1247,8 @@ q_{i,1} &= \alpha_{i-1, 1}, \qquad q_{i,j} = \left(1 - p_{i, j-1}\right) q_{i, j
 <p><strong>Three-Step Guide to <a class="fig-ref" href="#fig-29">Figure 29</a></strong>:</p>
 <ol>
 <li><strong>Inspect panel <code>(a)</code> for the <code>AL</code> length loophole</strong>: The x-axis sweeps fixed Wait-$k$ lookahead (<code>0.32 s</code> per chunk), and the y-axis plots mean lag (seconds). When output is truncated ($|Y|=0.7|X|$), dashed red <code>AL_hyp</code> plunges below <code>0 s</code> at $k=1,2$ (<code>AL loophole: Short hyp &lt; 0 s!</code>), whereas verbose output ($|Y|=1.3|X|$, dotted gold) inflates lag systematically.</li>
-<li><strong>Verify how green-diamond <code>LAAL</code> closes the exploit</strong>: Using the target rate $\gamma^*=\max(|\mathbf{y}|,|\mathbf{y}^*|)/|\mathbf{X}|$ (<a class="eq-ref" href="#eq-5-19">Eq. (5-19)</a>) snaps the short-hypothesis <code>LAAL</code> curve straight onto the equal-length <code>AL = LAAL</code> line (blue circles), eliminating negative-lag gaming.</li>
-<li><strong>Read panel <code>(b)</code> quality–latency Pareto frontier</strong>: Notice <strong><code>↖ Upper-left (low delay + high quality)</code></strong>. At equal <code>≈ 1.5 s</code> LAAL lag, adaptive monotonic attention (<code>EMMA / SeamlessStreaming</code>, solid green) decisively outperforms fixed Wait-$k$ (dashed amber) in BLEU and approaches the dotted offline full-sentence ceiling much faster.</li>
+<li><strong>Follow the green diamonds</strong>. The short translation has 14 words and the reference has 20. <a class="eq-ref" href="#eq-5-19">Equation (5-19)</a> uses 20. With one word emitted per source chunk after the initial wait, the short translation’s LAAL matches the equal-length AL. For bursts, recompute each difference.</li>
+<li><strong>Read the illustrative frontier in panel (b)</strong>. Moving left reduces LAAL and moving up raises BLEU. A vertical slice near 1.5 seconds shows the advantage assigned to the adaptive policy in this illustration. To compare systems, match the language direction, test set, tokenization and latency clock.</li>
 </ol>
 <h3 id="sec-5-3-4">5.3.4 Flagship Anatomy: SeamlessM4T, StreamSpeech, Hibiki, and Seed-LiveInterpret 2.0</h3>
 <p>Source transcripts are used in two main ways. Du et al. (<code>arXiv:2409.19510</code>) train successively on ASR, speech-aided machine translation and joint transcription and translation. Hu et al. (<code>arXiv:2409.11538</code>) use <strong>chain-of-thought speech translation (<code>CoT-ST</code>)</strong> prompting. They first transcribe the source and then prompt the model with both the transcript and encoded speech. This improves mean BLEU by 2.4 points over speech-only prompting across six tasks. The table compares open and industrial S2TT/S2ST systems (see licensing in <a href="../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>).</p>
@@ -1300,9 +1300,9 @@ q_{i,1} &= \alpha_{i-1, 1}, \qquad q_{i,j} = \left(1 - p_{i, j-1}\right) q_{i, j
 </tr>
 <tr>
 <td><strong>Hibiki-Zero</strong></td>
-<td>Kyutai, <code>arXiv:2602.11072</code></td>
-<td>Alignment-free real-time S2ST</td>
-<td><strong>Eliminates brittle word-level forced alignment</strong>: trains on utterance-level offline S2ST, then uses GRPO RL so optimal quality–lag–timbre policies emerge (RL in Ch. 10)</td>
+<td>Kyutai, <a href="https://arxiv.org/abs/2602.11072v2"><code>arXiv:2602.11072</code></a></td>
+<td>Five simultaneous translation tasks into English</td>
+<td>Sentence-aligned training teaches translation. GRPO then reduces lag while preserving translation quality, without word alignments. Evaluate voice transfer separately. See Chapter 10 for training</td>
 </tr>
 <tr>
 <td><strong>Seed-LiveInterpret 2.0</strong></td>
@@ -1319,10 +1319,10 @@ q_{i,1} &= \alpha_{i-1, 1}, \qquad q_{i,j} = \left(1 - p_{i, j-1}\right) q_{i, j
 <p>$$\rho_{\mathrm{iso}} = \frac{D_{\mathrm{tgt}}}{D_{\mathrm{src}}} \in [1 - \delta_{\mathrm{iso}},\; 1 + \delta_{\mathrm{iso}}], \qquad \delta_{\mathrm{iso}} \approx 0.10$$</p>
 <p>Take English-to-German dubbing as a concrete case: <code>"No smoking"</code> takes just 3 syllables ($D_{\mathrm{src}}\approx 0.7\ \mathrm{s}$), whereas literal German <code>"Rauchen verboten"</code> expands to 5 syllables ($D_{\mathrm{tgt}}\approx 1.2\ \mathrm{s}$), blowing the ratio up to $\rho_{\mathrm{iso}}=1.71$.</p>
 <p>Hitting the $\pm 10\%$ window coordinates three stages. First, translation models condition on <strong>verbosity control tokens</strong> so expansive languages pick tighter phrasing. Second, pause projection aligns phrasing to internal visual pauses exceeding $300\ \mathrm{ms}$. Third, synthesis invokes explicit duration-controlled TTS (such as IndexTTS 2 in Chapter 6 <code>§6.1.2</code> and lip-sync pipelines in Chapter 18), keeping residual tempo warping natural without pitch distortion.</p>
-<p><strong>2. Cross-Lingual Zero-Shot Cloning and Accent Leakage</strong>. Conditioning an English S2ST or TTS model on a Mandarin reference clip creates an inherent tug-of-war. Strong acoustic prompt conditioning leaks source-language syllable timing and lexical-tone pitch contours into English (<strong>accent leakage</strong>). Conversely, suppressing source prosody too aggressively erodes vocal-tract resonance cues, causing <strong>cross-lingual timbre drift</strong> where the output sounds like a different speaker.</p>
+<p><strong>2. Cross-Lingual Zero-Shot Cloning and Accent Leakage</strong>. An English rendition of a Mandarin prompt can preserve the speaker’s voice but misplace stress. Changing the reference may improve rhythm while shifting timbre. <a href="https://huggingface.co/liangwenrui/S2ST-VoiceEval">S2ST-VoiceEval</a> scores speaker similarity between source and translated speech. Hold two renditions fixed, then repeat the comparison using a target-language recording of the same speaker. If the ranking reverses, report both conditions and ask bilingual listeners to judge timbre and accent separately.</p>
 <p>Production S2ST and dubbing pipelines resolve this tension through <strong>content–prosody–timbre factorization</strong> (Meta <code>PRETSSEL</code> alongside Chapter 6 <code>§6.4.1</code> <code>FACodec</code> and <code>Vevo</code>, <code>arXiv:2502.07243</code>). In Vevo, a style reference guides autoregressive generation of content-style tokens. A timbre reference then guides a flow-matching model to generate acoustic representations. For cross-lingual dubbing, evaluate the target accent and source timbre separately.</p>
 <blockquote>
-<p><strong>Tonal &amp; Code-Switching Core Closure</strong>: Low-bitrate lexical-tone $f_0$ collapse is resolved in <a href="03_neural-codecs-tokenizers.html#sec-3-3-4">Chapter 3 §3.3.4</a>, while intra-sentential code-switching BPE fertility and frame-level LAL alignment are derived in <a href="#sec-5-2-5">§5.2.5</a> above (Exercises <code>E03-19..20</code> and <code>E05-19..20</code>).</p>
+<p><strong>Tone and code-switching</strong>. If Mandarin tones sound alike, inspect low-bitrate $f_0$ contours using <a href="03_neural-codecs-tokenizers.html#sec-3-3-4">Chapter 3 §3.3.4</a>. If errors cluster at Mandarin–English switches, examine BPE expansion and frame-level LAL alignment in <a href="#sec-5-2-5">§5.2.5</a>. Try exercises <code>E03-19</code>–<code>E03-20</code> and <code>E05-19</code>–<code>E05-20</code>.</p>
 </blockquote>
 <hr />
 <h2 id="sec-5-4">5.4 Speaker Verification, Speaker Diarization, and Overlapped Speech Recognition</h2>
@@ -1350,7 +1350,7 @@ q_{i,1} &= \alpha_{i-1, 1}, \qquad q_{i,j} = \left(1 - p_{i, j-1}\right) q_{i, j
 <p id="eq-5-23" class="equation-anchor">$$\mathcal{L}_{\mathrm{PIT}}(\hat{\mathbf{Y}}, \mathbf{Y}) = \min_{\pi \in \mathfrak{S}_S} \frac{1}{TS} \sum_{t=1}^{T}\sum_{s=1}^{S} \mathrm{BCE}\!\left(\hat{y}_{t, \pi(s)},\; y_{t, s}\right) \tag{5-23}$$</p>
 <p>In <code>E05-16</code>, swapping two accurate channels inflates fixed-order BCE to <strong>$1.915142$</strong>, whereas PIT locks onto permutation <code>[1, 0]</code> and restores <strong>$0.083382$</strong>. Because <a class="eq-ref" href="#eq-5-23">Eq. (5-23)</a> decomposes additively over speaker pairs, the Hungarian algorithm cuts exact permutation search from $O(S!)$ to $O(S^3)$, yet pure EEND still suffers cross-window stitching ambiguity on long meetings.</p>
 <ol start="2">
-<li><strong>Generation 2: Local Powerset EEND and Cross-Window Clustering (pyannote &amp; DiariZen)</strong>: <strong>Powerset Segmentation</strong> turns multi-label overlaps into mutually exclusive classes, giving $\sum_{k=0}^{K_{\max}}\binom{S}{k}$ states for up to $S$ local speakers with at most $K_{\max}$ overlapping—<code>4</code> classes for $S=2$ (<code>{0:silence, 1:{A}, 2:{B}, 3:{A,B}}</code>) and <code>7</code> classes for pyannote 3.1 ($S=3, K_{\max}=2$). <strong>pyannote.audio 3.1 / <code>community-1</code></strong> (<code>arXiv:1911.01255</code>; <strong>MIT</strong> and <strong>CC-BY-4.0</strong>, commercial-OK <code>L13</code>) pairs local powerset segmentation with <strong>Variational Bayes HMM clustering (VBx)</strong> across windows; <strong>DiariZen</strong> (<code>arXiv:2409.09408</code>) uses WavLM Base+ and four Conformer blocks with constrained agglomerative hierarchical clustering (AHC).</li>
+<li><strong>Generation 2. Local powerset segmentation and cross-window clustering</strong>. Each frame selects one speaker subset. With $S$ speakers and at most $K_{\max}$ active, there are $\sum_{k=0}^{K_{\max}}\binom{S}{k}$ classes including silence. Two speakers yield silence, A, B and both. <a href="https://arxiv.org/html/2409.09408v3">DiariZen §II</a> (<code>arXiv:2409.09408</code>) uses four speakers with two active at most, giving $1+4+6=11$ classes. WavLM Base+ and four Conformer blocks segment windows. Constrained agglomerative hierarchical clustering (AHC) keeps same-window speakers apart. The <a href="https://arxiv.org/abs/1911.01255v1">early pyannote.audio paper</a> describes the modules. The <a href="https://github.com/pyannote/pyannote-audio/releases/tag/4.0.0">4.0 release notes</a> document the switch from AHC to variational Bayesian HMM clustering (VBx) in <code>community-1</code>.</li>
 <li><strong>Generation 3: Arrival-Time Deterministic Ordering (NVIDIA Sortformer)</strong>: Instead of enumerating $S!$ permutations, offline <strong>Sortformer v1</strong> (<code>arXiv:2409.06656</code>) assigns IDs deterministically by <strong>first-speech arrival time</strong>—in our 4-second clip, Speaker A (<code>0.0 s</code>) permanently owns <code>Track 1</code> and Speaker B (<code>1.2 s</code>) owns <code>Track 2</code>—supervised via <strong>Sort Loss</strong>. Online <strong><code>Streaming Sortformer v2 / v2.1</code></strong> (<code>arXiv:2507.18446</code>) adds an arrival-order cache (AOSC + FIFO), surpassing <code>200× RTFx</code> and feeding streaming Parakeet ASR. <strong>License check (<code>L04</code>)</strong>: only legacy offline v1 used <code>CC-BY-NC-4.0</code>; <strong><code>v2</code> (<code>CC-BY-4.0</code>)</strong> and <strong><code>v2.1</code> (<code>NVIDIA Open Model License</code>)</strong> are <strong>commercial-OK</strong>.</li>
 <li><strong>Generation 4: LLM-Collaborative Diarization, Hour-Scale Single-Pass ASR &amp; TS-ASR</strong>: <strong>DiarizationLM</strong> (<code>arXiv:2401.03506</code>) applies <strong>Transcript-Preserving Speaker Transfer (TPST)</strong> via an LLM to fix speaker boundaries without changing words; <strong>SpeakerLM</strong> (<code>arXiv:2508.06372</code>) and <strong>VibeVoice-ASR</strong> (<code>arXiv:2601.18184</code>, MIT, $7.5\ \mathrm{Hz}$ continuous tokenizer) unify long-form diarization and ASR; <strong>Target-Speaker ASR (TS-ASR)</strong> injects an enrolled voiceprint to transcribe only the target voice amid crosstalk.</li>
 </ol>
@@ -1462,10 +1462,10 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <td>Switch to AlignAtt, EMMA, Hibiki-Zero, or Seed-LiveInterpret 2.0 with isochronic length control and timbre factorization; evaluate via <code>SimulEval</code>, <code>LAAL</code>, and <code>BLASER 2.0</code></td>
 </tr>
 <tr>
-<td><strong>Single-Speaker Clustering &amp; Timeless <code>cpWER</code></strong></td>
-<td>Strictly alternating, zero-overlap short dialogues</td>
-<td>When overlapped speech accounts for $r\%$ of total reference speaker-time $D_{\mathrm{ref}}$, single-speaker clustering hits an unbreakable $r\%$ missed-speech DER floor (e.g., $20\%$ wall-clock overlap yields $16.67\%$ in <code>E05-17</code>); timeless <code>cpWER</code> scores cross-time hallucinations as <code>0%</code> error</td>
-<td>Use Powerset EEND + VBx (<code>pyannote</code> / <code>DiariZen</code>), commercial-OK <code>Streaming Sortformer v2/v2.1</code>, or SOT, audited with time-constrained <code>tcpWER</code></td>
+<td><strong>Single-speaker clustering and timeless cpWER</strong></td>
+<td>Strictly alternating short dialogues</td>
+<td>With two-way overlap included in scoring, one output speaker misses at least one speaker-second per overlapping second. In <code>E05-17</code>, $20\%$ wall-clock overlap gives a $16.67\%$ DER floor. Timeless <code>cpWER</code> may miss cross-time hallucinations</td>
+<td>Preserve overlap with local powerset segmentation. Link windows with constrained AHC in the DiariZen paper or VBx in pyannote <code>community-1</code>. Use <code>tcpWER</code> to check time tolerance</td>
 </tr>
 </tbody>
 </table></div>
@@ -2095,8 +2095,8 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
     </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="04_multistream-omni-architectures.html">← Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures</a><a href="06_tts-speech-generation.html">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation →</a></nav>
     <footer class="footer-meta">
-      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>7f712310fb59</code></div>
+      <div>Information cutoff: 2026-12-15</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
     </footer>
   </main>
 </div>

@@ -2,7 +2,7 @@
 
 🌐 [简体中文](README.md) ｜ **English**
 
-[![Cutoff: 2026-12-08](https://img.shields.io/badge/Cutoff-2026--12--08-1F5A92)](reports/snapshots/2026-12.json) [![Code: MIT](https://img.shields.io/badge/Code-MIT-237263)](LICENSE) [![Docs: CC BY-NC-SA 4.0](https://img.shields.io/badge/Docs-CC%20BY--NC--SA%204.0-5A554D)](LICENSE-DOCS)
+[![Cutoff: 2026-12-15](https://img.shields.io/badge/Cutoff-2026--12--15-1F5A92)](reports/snapshots/2026-12.json) [![Code: MIT](https://img.shields.io/badge/Code-MIT-237263)](LICENSE) [![Docs: CC BY-NC-SA 4.0](https://img.shields.io/badge/Docs-CC%20BY--NC--SA%204.0-5A554D)](LICENSE-DOCS)
 
 An open bilingual textbook, zero-GPU runnable laboratory, and interactive course site for beginners, researchers, and real-time voice engineers, modeled on *Microphone Array Signal Processing*.
 
@@ -18,9 +18,11 @@ Across 25 chapters, the book spans **front-ends and codecs, multi-stream omni ba
 
 Original code uses the [MIT License](LICENSE); original prose, handbooks, and figures use [CC BY-NC-SA 4.0](LICENSE-DOCS).
 
-After cloning, both local static sites—[`site_en/index.html`](site_en/index.html) and [`site/index.html`](site/index.html)—and both tagged A4 PDFs—[`dist/omni-lm-tutorial-en.pdf`](dist/omni-lm-tutorial-en.pdf) and [`dist/omni-lm-tutorial.pdf`](dist/omni-lm-tutorial.pdf)—bundle offline MathJax SVG with zero CDN dependency for offline reading and auditioning.
+The [English site](site_en/index.html) and [Chinese site](site/index.html) bundle offline MathJax SVG with zero CDN dependency. Keep the repository together for offline audio. The [English PDF](dist/omni-lm-tutorial-en.pdf) and [Chinese PDF](dist/omni-lm-tutorial.pdf) support offline reading. Their audio and lab links require a connection.
 
-> **Information Cutoff: 2026-12-08**. This tutorial incorporates only papers, models, benchmarks, pinned repository snapshots, and pricing published on or before 2026-12-08; releases, API changes, or price updates after this date are not included.
+[New readings by chapter](docs/evidence-review.md#dec-2026) · [Model and API lifecycle notes](codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)
+
+> **Information cutoff: 2026-12-15**. This edition adds 22 papers and technical reports from December 2026 plus an earlier analysis of binary gradient estimators. Check the model version, split and measurement conditions before reusing a benchmark or cost estimate.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/course-cover-still-en.svg">
@@ -45,10 +47,10 @@ All **6 zero-install single-file bilingual browser labs** include an in-page lan
 |---|---|---|---|
 | **Lab 1** | [▶ Compression & Distortion](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) | [`lab01_mel_rvq_codec.html`](assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) | Sweep codebook depth $Q=1\text{–}8$ and hear voice detail return as bitrate rises; **Failure**: ultra-low bitrate flattens Mandarin tones |
 | **Lab 2** | [▶ Multi-Stream Alignment](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en) | [`lab02_delay_pattern_tmrope.html`](assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en) | Step through Flatten, Parallel, Delay Pattern, and 3D time grids; **Failure**: flattening 10 min of multi-codebook audio blows up memory |
-| **Lab 3** | [▶ Noise-to-Speech Flow Matching](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab03_flow_matching_ode.html?lang=en) | [`lab03_flow_matching_ode.html`](assets/readme/lab/lab03_flow_matching_ode.html?lang=en) | Hear why straight-line flows (OT-CFM) beat curved diffusion by 10×; **Failure**: over-cranking guidance creates harsh metallic clipping |
-| **Lab 4** | [▶ Walkie-Talkie vs. Live Call](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) | [`lab04_duplex_latency_bargein.html`](assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) | Feel 1150 ms dead air vs. 320 ms live full-duplex and barge-in rollback; **Failure**: cafe noise + "uh-huh" triggers a false cutoff |
-| **Lab 5** | [▶ Audio RL & Anti-Robot Guard](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en) | [`lab05_grpo_diffro_alignment.html`](assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en) | See why identical rewards zero out gradients and why pure WER hurts prosody; **Failure**: reward hacking creates flat robotic speech |
-| **Lab 6** | [▶ GPU Quantization & 3D Compass](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en) | [`lab06_quantization_vram_spatial.html`](assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en) | Budget GPU concurrency across precisions and drag a 3D headphone sound source; **Failure**: INT4 vocoder buzz & mono spatial collapse |
+| **Lab 3** | [▶ Noise-to-Speech Flow Matching](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab03_flow_matching_ode.html?lang=en) | [`lab03_flow_matching_ode.html`](assets/readme/lab/lab03_flow_matching_ode.html?lang=en) | Compare straight and curved paths at the same step count. Increase guidance to hear overshoot. |
+| **Lab 4** | [▶ Walkie-Talkie vs. Live Call](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) | [`lab04_duplex_latency_bargein.html`](assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) | Compare simulated first responses at 1,150 ms and 320 ms. Test backchannels, interruptions and rollback in café noise. |
+| **Lab 5** | [▶ Audio RL & Anti-Robot Guard](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en) | [`lab05_grpo_diffro_alignment.html`](assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en) | Check why equal rewards yield zero relative advantage. Compare simulated word errors with prosody. |
+| **Lab 6** | [▶ GPU Quantization & 3D Compass](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en) | [`lab06_quantization_vram_spatial.html`](assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en) | Compare quantization at 50k steps and estimate concurrent capacity. Listen to spatial and mono renderings on headphones. |
 
 ---
 

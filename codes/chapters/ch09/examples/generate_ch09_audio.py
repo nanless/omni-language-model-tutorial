@@ -1,12 +1,12 @@
 """Generate 4 deterministic Chapter 9 audio demonstrations + MANIFEST.json (zero GPU).
 
 Group A (emilia_s1_s6_cleaning, shared export gain):
-    - ch09_wild_noisy_bgm_clipped.wav   : Wild speech buried in loud BGM + 60 Hz hum + hard clipping + 1.12 s trailing dead air (3.20 s)
-    - ch09_emilia_cleaned_speech.wav    : Clean separated, unclipped, VAD-trimmed speech after Emilia S1-S6 funnel (1.92 s)
+    - ch09_wild_noisy_bgm_clipped.wav   : Synthetic speech with music, hum, noise and clipping. Background continues after speech (3.20 s).
+    - ch09_emilia_cleaned_speech.wav    : Synthetic reference prepared before interference was added to the other track (1.92 s).
 
 Group B (recursive_model_collapse, shared export gain):
-    - ch09_collapse_gen0_natural_prosody.wav : Gen-0 expressive speech with wide f0 sweep, breathing pause, crisp consonants (2.56 s)
-    - ch09_collapse_gen8_monotone.wav        : Gen-8 recursive synthetic collapse: flattened monotone f0 + blurred consonants (2.56 s)
+    - ch09_collapse_gen0_natural_prosody.wav : Designed pitch sweeps, breath pause and crisp consonants (2.56 s).
+    - ch09_collapse_gen8_monotone.wav        : Designed monotone pitch and softened consonants (2.56 s). No recursive training.
 
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio
@@ -110,7 +110,7 @@ def _synth_voiced_syllable(
 def _synthesize_emilia_cleaning_pair(
     sample_rate: int = SAMPLE_RATE,
 ) -> tuple[np.ndarray, np.ndarray, dict[str, float]]:
-    """Pair A: Wild noisy/BGM/clipped speech with trailing dead air (3.20 s) vs Emilia S1-S6 clean (1.92 s)."""
+    """Construct two synthetic tracks from one source. Neither track runs Emilia."""
     rng = np.random.default_rng(SEED + 1)
 
     # Core clean 4-syllable vocal phrase (active speech spanning 1.72 s inside a 1.92 s trimmed clip)
@@ -145,7 +145,7 @@ def _synthesize_emilia_cleaning_pair(
     # Tiny studio room floor (-56 dBFS) so cleaned speech is crisp and natural
     clean_out = clean_vocal + 0.0008 * rng.standard_normal(n_clean)
 
-    # Wild uncleaned audio (3.20 s): speech starts at 0.26 s (ends at 2.08 s) + 1.12 s trailing dead air
+    # Embed the source at 0.26 s. Speech spans 0.36-2.08 s, followed by 1.12 s of background.
     n_wild = int(round(3.20 * sample_rate))  # 51200
     t_w = np.arange(n_wild, dtype=np.float64) / sample_rate
     wild_speech_bed = np.zeros(n_wild, dtype=np.float64)
@@ -193,7 +193,7 @@ def _synthesize_emilia_cleaning_pair(
     wild_clipped = np.clip(wild_pre_clip, -clip_thresh, clip_thresh)
     clipped_ratio = float(np.mean(np.abs(wild_pre_clip) >= clip_thresh))
 
-    # Measure active-speech SNR before cleaning vs cleaned speech SNR
+    # Measure speech against all interference before clipping and against the reference noise floor.
     act_s0 = lead_samples + int(round(0.10 * sample_rate))
     act_s1 = lead_samples + int(round(1.82 * sample_rate))
     p_sp = float(np.mean(wild_speech_bed[act_s0:act_s1] ** 2)) + 1e-12
@@ -223,7 +223,7 @@ def _synthesize_emilia_cleaning_pair(
 def _synthesize_model_collapse_pair(
     sample_rate: int = SAMPLE_RATE,
 ) -> tuple[np.ndarray, np.ndarray, dict[str, float]]:
-    """Pair B: Gen-0 natural expressive prosody + breath vs Gen-8 recursive synthetic monotone collapse."""
+    """Two independently specified synthetic contours illustrate possible prosody loss."""
     rng = np.random.default_rng(SEED + 2)
     n_samples = int(round(2.56 * sample_rate))  # 40960
 
@@ -270,7 +270,7 @@ def _synthesize_model_collapse_pair(
     breath /= float(np.max(np.abs(breath))) + 1e-12
     gen0[b0:b1] += 0.085 * breath * (np.sin(math.pi * np.linspace(0.0, 1.0, bn)) ** 1.1)
 
-    # --- Gen-8: Recursive synthetic collapse (monotone f0, equal metronomic cadence, blurred HF consonants) ---
+    # Gen-8 is a label for a manually flattened contour with evenly spaced syllables.
     gen8 = 0.0009 * rng.standard_normal(n_samples)
     gen8_f0_samples: list[np.ndarray] = []
 
@@ -312,7 +312,7 @@ def _synthesize_model_collapse_pair(
             )
             gen8[v0:s1] += 0.80 * v_seg
 
-    # Additional recursive generation low-pass blur on Gen-8 (simulating repeated codec/vocoder re-synthesis)
+    # Soften consonants with a low-pass filter on the second synthetic track.
     sp8 = np.fft.rfft(gen8)
     fr8 = np.fft.rfftfreq(n_samples, d=1.0 / sample_rate)
     lpf8 = 1.0 / np.sqrt(1.0 + (fr8 / 2450.0) ** 4)
@@ -389,22 +389,22 @@ def synthesize_all_ch09_assets() -> tuple[dict[str, bytes], dict]:
         "ch09_wild_noisy_bgm_clipped.wav": (
             "emilia_s1_s6_cleaning",
             gain_a,
-            "Wild speech buried in loud rhythmic BGM + 60 Hz hum + hard digital clipping + 1.12 s trailing dead air (pre-Emilia)",
+            "Synthetic speech mixed with music, hum and room noise, then clipped. The final 1.12 s contains background only. SNR uses all interference before clipping.",
         ),
         "ch09_emilia_cleaned_speech.wav": (
             "emilia_s1_s6_cleaning",
             gain_a,
-            "Clean source-separated, unclipped, VAD-trimmed speech output of the Emilia S1-S6 cleaning funnel",
+            "Synthetic reference with low-level noise. The generator built the clean source first and ran no Emilia separation or trimming.",
         ),
         "ch09_collapse_gen0_natural_prosody.wav": (
             "recursive_model_collapse",
             gain_b,
-            "Gen-0 natural speech reference with wide f0 intonation sweep, mid-clause breathing pause (1.08-1.34 s), and crisp consonants",
+            "Synthetic Gen-0 illustration with a wide pitch sweep, a simulated breath at 1.08-1.34 s and crisp consonants.",
         ),
         "ch09_collapse_gen8_monotone.wav": (
             "recursive_model_collapse",
             gain_b,
-            "Gen-8 recursive synthetic model collapse: flattened robotic f0 variance, uniform cadence, and blurred high-frequency consonant contrast",
+            "Synthetic Gen-8 illustration with a manually flattened pitch contour, evenly spaced syllables and filtered consonants. No recursive training.",
         ),
     }
 
@@ -500,22 +500,22 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
 
 
 def format_listening_guide() -> str:
-    """Return concise 3-sentence blind-listening instructions for both Chapter 9 pairs."""
+    """Return a three-step listening guide for each synthetic comparison."""
     return "\n".join(
         [
-            "=== Chapter 9 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz) ===",
+            "=== Chapter 9 Listening Guide (16 kHz, shared gain per pair) | Lower playback volume first ===",
             "",
-            "[Pair A: Emilia S1-S6 Wild Audio Cleaning Funnel]",
+            "[Pair A: Synthetic interference and a clean reference]",
             "  Files: ch09_wild_noisy_bgm_clipped.wav -> ch09_emilia_cleaned_speech.wav",
-            "  1. Play ch09_wild_noisy_bgm_clipped.wav (3.20 s) first, noting the active speech buried in music across 0.36-2.08 s and the noisy trailing dead air across 2.08-3.20 s, then play ch09_emilia_cleaned_speech.wav (1.92 s).",
-            "  2. Listen for the loud pulsing background chords, 60 Hz hum, harsh crackling clipping peaks, and empty tail all vanishing into dry, unclipped, tightly segmented speech.",
-            "  3. Feeding uncleaned wild audio poisons speech tokenizers and inflates padding compute, which is why industrial pretraining runs a 6-stage Emilia funnel (standardize -> BGM separation -> VAD/diarization -> DNSMOS filter).",
+            "  1. Play the 3.20 s mixture at low volume. Listen for syllables from 0.36 to 2.08 s, then for music and hum after the voice ends.",
+            "  2. Play the 1.92 s reference. Compare consonant onsets with the clipped mixture at the same volume.",
+            "  3. The script builds both tracks from one synthetic source. It runs no Emilia pipeline, so their SNR difference cannot measure cleaning performance.",
             "",
-            "[Pair B: Recursive Synthetic Data Model Collapse (Gen-0 vs. Gen-8)]",
+            "[Pair B: Two synthetic pitch contours]",
             "  Files: ch09_collapse_gen0_natural_prosody.wav -> ch09_collapse_gen8_monotone.wav",
-            "  1. Play ch09_collapse_gen0_natural_prosody.wav first, tracking the rising-falling intonation arc across 0.10-1.04 s, the soft breath pause at 1.08-1.34 s, and the expressive 248->116 Hz finish across 1.40-2.46 s, then play ch09_collapse_gen8_monotone.wav.",
-            "  2. Notice how Gen-8 collapses into a flat 164 Hz robotic drone with identical metronomic syllable timing, no breathing pause, and dull, smeared consonants.",
-            "  3. Training recursively on synthetic speech erodes prosodic tails and high-frequency acoustic contrast, proving why pretraining mixtures must anchor on real human diversity and prosody-variance audits.",
+            "  1. In Gen-0, follow the rising and falling pitch and the simulated breath at 1.08-1.34 s.",
+            "  2. In Gen-8, listen for regular syllable spacing, pitch near 164 Hz and softer consonants.",
+            "  3. The two filenames label designed examples. Their pitch variance describes the input contours. Figure 156 models eight generations separately.",
         ]
     )
 
@@ -523,7 +523,7 @@ def format_listening_guide() -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
-    parser.add_argument("--guide", action="store_true", help="Print concise 3-sentence blind-listening instructions")
+    parser.add_argument("--guide", action="store_true", help="Print the three-step listening guide for each pair")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
 
@@ -544,8 +544,8 @@ def main(argv: list[str] | None = None) -> int:
     diag = manifest["physical_diagnostics"]
     print(f"[OK] Generated {len(manifest['files'])} WAV files + {MANIFEST_NAME} in {args.output_dir}")
     print(
-        f"  Emilia SNR: wild={diag['wild_speech_to_bgm_snr_db']:+.2f} dB (clip={diag['wild_clipped_sample_ratio']*100:.1f}%)"
-        f" -> clean={diag['cleaned_speech_snr_db']:+.2f} dB | Collapse: f0 std {diag['gen0_f0_std_hz']:.1f}->{diag['gen8_f0_std_hz']:.1f} Hz"
+        f"  Synthetic SNR: before clipping={diag['wild_speech_to_bgm_snr_db']:+.2f} dB (clip={diag['wild_clipped_sample_ratio']*100:.1f}%)"
+        f" and reference={diag['cleaned_speech_snr_db']:+.2f} dB | Designed contours: f0 std {diag['gen0_f0_std_hz']:.1f}->{diag['gen8_f0_std_hz']:.1f} Hz"
         f" (var drop {diag['f0_variance_collapse_pct']:.1f}%, HF drop {diag['hf_consonant_contrast_drop_pct']:.1f}%)"
     )
     for item in manifest["files"]:

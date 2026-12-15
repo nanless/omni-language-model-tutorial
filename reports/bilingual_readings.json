@@ -1044,8 +1044,8 @@
         "boundary": "变码率计算取决于实际保留层数与每层基数，还不含封包和纠错。"
       },
       {
-        "zh": "5. 全景选型与四层开源许可字典（后置参考，核验日期：2026-12-08）",
-        "en": "5. Postponed Reference Catalog: Flagship Selection & Four-Layer License Audit (Verified: 2026-12-08)",
+        "zh": "5. 全景选型与四层开源许可字典（后置参考，资料截止：2026-12-15）",
+        "en": "5. Postponed Reference Catalog: Flagship Selection & Four-Layer License Audit (As of 2026-12-15)",
         "claim": "按输入类型、因果性及符号空间建立候选，再看代码和具体权重条件。",
         "boundary": "同为 12.5 Hz 不代表相同比特预算，立体声通道、单码本与多层轴序也需另外核定。"
       },
@@ -1094,8 +1094,8 @@
         "boundary": "音频输入的推理模型可能仅生成文字。文本共情、输入声调理解与合成韵律应分评。"
       },
       {
-        "zh": "5. 2026 旗舰开源模型四层许可与架构谱系字典（后置参考，核验日期：2026-12-08）",
-        "en": "5. Postponed Reference Catalog: 2026 Flagship Four-Layer License & Architecture Taxonomy (Verified: 2026-12-08)",
+        "zh": "5. 2026 旗舰开源模型四层许可与架构谱系字典（后置参考，资料截止：2026-12-15）",
+        "en": "5. Postponed Reference Catalog: 2026 Flagship Four-Layer License & Architecture Taxonomy (As of 2026-12-15)",
         "claim": "架构谱系把模型规模、解码路径、运行环境与权重变体放在一起选型。",
         "boundary": "同一型号的变体要逐个核标识。跨测试集平均与单硬件吞吐无法推定具体流式服务效果。"
       },
@@ -1182,8 +1182,8 @@
         "boundary": "转写端点跑通只证实一个入口，部署多阶段服务还要核阶段间张量、队列与资源。"
       },
       {
-        "zh": "6. 后置参考字典：端侧与移动端全模态/语音运行时速查（核验日期：2026-12-08）",
-        "en": "6. Postponed Reference Catalog: On-Device & Mobile Speech/Omni Runtimes (Verified: 2026-12-08)",
+        "zh": "6. 后置参考字典：端侧与移动端全模态/语音运行时速查（资料截止：2026-12-15）",
+        "en": "6. Postponed Reference Catalog: On-Device & Mobile Speech/Omni Runtimes (As of 2026-12-15)",
         "claim": "选择端侧运行时需核对算子支持、内存通路以及精度回退。",
         "boundary": "能加载量化权重还需知道算子实际落在哪个设备。硬件型号出现不代表最低支持条件。"
       },
@@ -1246,8 +1246,8 @@
     ],
     "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md": [
       {
-        "zh": "0. 初学者 60 秒速查入口：Top-10 SOTA、必识基准与商用安全选型卡（`2026-12-08`）",
-        "en": "0. 60-Second Beginner Quick-Card: Top-10 SOTA, Must-Know Benchmarks & Commercial-Safe Selection (`2026-12-08`)",
+        "zh": "0. 初学者速查：任务、基准与许可边界（`2026-12-15`）",
+        "en": "0. Quick reference for tasks, benchmarks and licensing (`2026-12-15`)",
         "claim": "速查卡先选任务与测试集，再按 D/B 主键回查来源和限制。",
         "boundary": "推荐清单中既有语料也有时间戳索引，条目仍需逐条筛选。"
       },

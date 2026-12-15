@@ -471,8 +471,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_en="VoiceGuard Local E-Stop Kinematics vs. Action-Chunk Latency Wall",
         equations=("Eq. 18-19", "Eq. 18-20"), epistemic="exact",
         section="§18.5.3", kernel="ch18/core/gui_and_audiovla.py", fn=_run_e18_10,
-        try_it_zh="把机械臂速度 v0_mps 升至 0.80 m/s，检验本地 65 ms 急停的安全上限。",
-        try_it_en="Raise arm speed v0_mps to 0.80 m/s to test the 65 ms local E-stop safety limit.",
+        try_it_zh="把初速 v0_mps 调到 0.80 m/s，固定教学反应预算 65 ms，比较反应阶段与制动阶段的位移。",
+        try_it_en="Set v0_mps to 0.80 m/s, keep the example reaction budget at 65 ms and compare reaction and braking distances.",
     ),
     ExerciseSpec(
         id="E18-11", tier=4,

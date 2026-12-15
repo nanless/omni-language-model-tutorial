@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7f712310fb59">
+<meta name="tutorial-source-digest" content="1e98c989992c">
 <title>Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -407,7 +407,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -563,8 +563,8 @@ window.MathJax = {
 <li><strong><code>PESQ-WB / PESQ-NB ↑</code></strong>: ITU-T P.862 intrusive speech quality score (capped at $4.64$ wideband / $4.55$ narrowband); strongly sensitive to sample-level alignment.</li>
 <li><strong><code>STOI ↑</code></strong>: Short-Time Objective Intelligibility ($[0, 1]$), measuring time-frequency envelope correlation against reference speech.</li>
 <li><strong><code>UTMOS ↑</code></strong>: Reference-free neural naturalness predictor ($1\text{–}5$); a proxy metric only—<strong>never equivalent to human blind-listening MOS</strong>.</li>
-<li><strong><code>dWER ↓</code></strong>: Decoded Word Error Rate (%), measured by transcribing reconstructed audio with a frozen ASR model against ground truth.</li>
-<li><strong><code>WavLM SIM-o / SIM-r ↑</code></strong>: Cosine similarity ($[0, 1]$ or %) between speaker-verification WavLM embeddings. <code>SIM-o</code> compares against the original reference; <code>SIM-r</code> compares against the reference after re-synthesis by the same codec, which can turn codec coloration into apparent speaker similarity—use only <code>SIM-o</code> for cross-system comparisons (definitions and coloration-bias derivation in Chapter 14 §14.3.3).</li>
+<li><strong><code>dWER ↓</code></strong>. In Table 3-2, ZipCodec compares Whisper-small transcripts of the original and reconstructed signals, using the original transcript as reference. Scoring the reconstruction against a human transcript gives reconstruction WER.</li>
+<li><strong><code>WavLM SIM-o / SIM-r ↑</code></strong>. Raw cosine similarity between speaker embeddings ranges from $-1$ for opposite directions to $1$ for matching directions. <code>SIM-o</code> uses the original reference. <code>SIM-r</code> uses a reference reconstructed by the same codec, so shared coloration can inflate the score. Check the reference, embedding model and score mapping before comparing systems (§14.3.3).</li>
 </ul>
 </blockquote>
 <p>Keep two practical guardrails in mind throughout this chapter. High proxy scores can conceal localized electronic artifacts and must be verified with listening checks and out-of-domain probes. Likewise, chunked <code>streaming</code> is not synonymous with <code>strictly causal</code>, so first-packet latency must always split buffering, lookahead, and compute cleanly.</p>
@@ -809,12 +809,12 @@ I &= \sum_{j=1}^{d_{\mathrm{fsq}}} d_j \prod_{r = j+1}^{d_{\mathrm{fsq}}} L_r, \
 <p>At $d = 1$ the bound is $0$; at $d = 13$ (FocalCodec, $V = 8{,}192$), the bound is <strong>$1.445300$</strong> while <code>E03-09</code> measures max error <strong>$0.665195$</strong>. Living on the unit sphere pairs BSQ cleanly with WavLM cosine distillation.</p>
 <p>First contrast the geometric philosophies of multi-stage RVQ residual refinement and implicit FSQ integer lattices in <a class="fig-ref" href="#fig-91">Figure 91</a>, then inspect the quantitative anti-collapse curves in <a class="fig-ref" href="#fig-15">Figure 15</a>:</p>
 <figure id="fig-91" class="book-figure"><a class="figure-original" href="../figures_en/fig91_concept_rvq_fsq_geometry.png" title="Open full-size figure"><img alt="Figure 91: Two geometric philosophies of discrete audio quantization—multi-stage RVQ residual refinement vs. implicit FSQ integer lattices" src="../figures_en/fig91_concept_rvq_fsq_geometry.png" /></a><figcaption>Figure 91: Two geometric philosophies of discrete audio quantization—multi-stage RVQ residual refinement vs. implicit FSQ integer lattices</figcaption></figure>
-<p>In <a class="fig-ref" href="#fig-91">Figure 91</a>, <strong>RVQ</strong> (left) peels away residuals stage by stage across learned codebooks ($\mathbf{r}^{(q)} = \mathbf{r}^{(q-1)} - \mathbf{e}_{c_q}$), offering flexible density allocation at the cost of explicit tables and collapse mitigation, whereas <strong>FSQ</strong> (right) bounds activations via <code>tanh</code> and rounds directly onto a regular hypercube integer lattice with zero stored codebooks and $100\%$ structural utilization.</p>
+<p>In <a class="fig-ref" href="#fig-91">Figure 91</a>, <strong>RVQ</strong> subtracts the selected codeword at each stage. Learned entries can concentrate in dense regions. <strong>FSQ</strong> bounds and rounds activations on a fixed grid, so there is no table to train. The grid size counts possible codes. Actual utilization depends on the input distribution and sample size. If every input falls in one cell of a 64-cell grid, utilization is only $1/64$.</p>
 <figure id="fig-15" class="book-figure"><a class="figure-original" href="../figures_en/fig15_ch03_codebook_collapse_vs_fsq.png" title="Open full-size figure"><img alt="Figure 15: Evolution of active codebook utilization and normalized entropy under naive VQ, EMA dead-code reset, and FSQ" src="../figures_en/fig15_ch03_codebook_collapse_vs_fsq.png" /></a><figcaption>Figure 15: Evolution of active codebook utilization and normalized entropy under naive VQ, EMA dead-code reset, and FSQ</figcaption></figure>
 <p><strong>Three Steps to Read <a class="fig-ref" href="#fig-15">Figure 15</a></strong> ($V = 64$, 60 drifting steps; tweak live in <strong><a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a></strong>):</p>
 <ol>
-<li><strong>Inspect active utilization in panel (a) (higher is better)</strong>: Under latent drift, brick-red dotted naive VQ-VAE stalls at <strong><code>62.5%</code></strong> because unselected entries get zero gradient; blue dashed EMA + dead-code reset recovers rapidly to <strong><code>92.2%</code></strong>; solid green implicit FSQ ($L=[4,4,4]$) starts near the ceiling and hits <strong><code>100%</code></strong> with zero table weights or reset heuristics.</li>
-<li><strong>Inspect normalized entropy $H / \ln V$ in panel (b) (closer to <code>100%</code> is more balanced)</strong>: Keeping every code alive is not enough—load must be balanced. FSQ and EMA sustain <code>93%–98%</code> normalized entropy, whereas naive VQ sits below <code>82%</code> as a few hot entries dominate traffic.</li>
+<li><strong>How many codes appear in panel (a)?</strong> In the final simulated batch, naive VQ uses 40 entries (<code>62.5%</code>), EMA with dead-code resets uses 59 (<code>92.2%</code>), and FSQ visits all 64 points of the $4\times4\times4$ grid (<code>100%</code>). Another batch can give a different result.</li>
+<li><strong>How evenly are codes used in panel (b)?</strong> Normalized entropy $H/\ln V$ approaches 1 as usage becomes more uniform. The final values are about <code>82.04%</code> for naive VQ, <code>93.23%</code> for EMA with resets and <code>93.08%</code> for FSQ. FSQ reaches every cell but visits some more often than others.</li>
 <li><strong>Note the scale difference vs. <code>E03-04</code></strong>: <a class="fig-ref" href="#fig-15">Figure 15</a> traces a 60-step evolution at $V=64$; exercise <code>E03-04</code> reproduces the same recovery mechanism at $V=32$ over 4 extreme-drift steps (<code>12.5% → 100%</code>).</li>
 </ol>
 <h3 id="sec-3-2-5">3.2.5 Listening Comparison (Group A): Increasing RVQ Depth vs. FSQ Grid Density</h3>
@@ -952,8 +952,8 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <p>Watch out for tonal fidelity: overly heavy semantic distillation can flatten $f_0$ pitch contours in tonal languages such as Mandarin and Vietnamese (see <a href="#sec-3-3-4">§3.3.4</a> for a synthetic Mandarin probe).</p>
 <h3 id="sec-3-3-3">3.3.3 Slimmed Benchmark Matrix and Bitrate-Quality Pareto Frontier</h3>
 <p><strong>Beginner 3-step table reading tip</strong>: (1) match bitrate tier first (e.g., <code>2.0–2.2</code> vs. <code>0.8–1.1 kbps</code>); (2) check whether a codec is <strong>causal streaming</strong> for real-time voice; (3) never cross-compare mismatched truncation depths such as Mimi 6-cb (<code>0.83 kbps</code>) against 16-cb (<code>2.20 kbps</code>).</p>
-<p>Table 3-1 distills eight representative rows selected from <a class="fig-ref" href="#fig-17">Figure 17</a>'s 17 operating points on LibriSpeech <code>test-clean</code> ($N = 2{,}620$). For the exhaustive 17-model ledger, full MUSHRA/WER tables, and four-layer license registry, see <strong><a href="research/01_codecs_and_tokenizers.html">HB-01: Neural Audio Codecs &amp; Tokenizers Source Handbook</a></strong> (cross-task benchmarks in Codec-SUPERB <code>2402.13071</code> and DASB <code>2406.14294</code>).</p>
-<p><strong>Table 3-1: Slimmed Comparison of Eight Milestone Codecs on LibriSpeech <code>test-clean</code> (Full 17-Model Ledger in HB-01)</strong></p>
+<p><a class="fig-ref" href="#fig-17">Figure 17</a> plots 17 operating points. A single codec can contribute several points at different codebook depths. Table 3-1 gives eight representative rows on LibriSpeech <code>test-clean</code>. See <a href="research/01_codecs_and_tokenizers.html">HB-01 §6</a> for selected results by protocol and the handbook for reproduction recipes. For cross-task evaluation, see Codec-SUPERB (<code>2402.13071</code>) and DASB (<code>2406.14294</code>).</p>
+<p><strong>Table 3-1. Selected codec reconstruction results on LibriSpeech <code>test-clean</code></strong></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Codec (Representative School) / Causal / Rate)"><table>
 <thead>
 <tr>
@@ -1045,7 +1045,7 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <ol>
 <li><strong>Trace the dashed teal line.</strong> Sort all 17 points by increasing kbps, breaking ties by decreasing PESQ-WB. Keep only strict score improvements. The survivors are <code>X-Codec 2.0 (0.80, 2.43)</code>, <code>DualCodec (0.93, 2.54)</code>, <code>X-Codec (1.00, 2.68)</code> and <code>MOSS-Audio-Tokenizer (2.00, 3.41)</code>. The short table omits X-Codec, which matches BigCodec at 2.68 using 0.04 kbps less. This comparison uses the displayed scores and ignores streaming constraints and listener ratings.</li>
 <li><strong>Trace Mimi's dotted blue truncation trajectory</strong>: Three blue squares step from <code>6-cb (0.83, 1.99)</code> to <code>8-cb (1.10, 2.26)</code> to <code>16-cb (2.20, 2.88)</code>, illustrating why mismatched truncation depths invalidate comparisons; isolated <code>DAC-1k (1.00, 1.25)</code> at the bottom highlights pure-acoustic collapse at low bitrate.</li>
-<li><strong>Spot the open-ring legend entry</strong>: Around $4.0\ \mathrm{kbps}$ and $\mathrm{PESQ} \approx 2.60$, <code>SpeechTokenizer</code> and <code>DAC-4k</code> overlap almost identically; the chart draws an <strong>open outer ring around a solid circle</strong> so neither point hides the other.</li>
+<li><strong>Separate reconstruction from generation.</strong> The open ring marks nearby SpeechTokenizer and DAC-4k points. To test how easily a generator predicts a representation, Jin et al. (<code>arXiv:2612.14317v1</code>, §3) fix the training data, architecture and steps. For each language, subtract the character error rate of reconstructed recordings from that of speech generated from text. For example, 5% minus 2% gives 3 percentage points. Reconstruction error need not be a lower bound. Evaluate timbre and prosody separately.</li>
 </ol>
 <hr />
 <h3 id="sec-3-3-4">3.3.4 Tonal Pitch Collapse Under Low-Bitrate Tokenizers and Tone-Preserving Designs</h3>
@@ -1102,7 +1102,7 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <li><strong>Low-rate streaming (FocalCodec-Stream &amp; ZipCodec)</strong>. Offline <strong>FocalCodec</strong> (<code>2502.04465</code>) uses the first six WavLM-large layers, focal modulation, and $d=13$ <strong>BSQ</strong> ($V=8{,}192$) for <strong>$162.5\ \mathrm{bps}$</strong> at $12.5\ \mathrm{Hz}$. FocalCodec-Stream (<code>2509.16195</code>) uses causal distillation and has a theoretical latency of $80\ \mathrm{ms}$. At $0.80\ \mathrm{kbps}$ on LibriSpeech test-clean, its WavLM speaker embedding similarity (<code>Sim</code>) is <strong>$97.0\%$</strong>. On the same split, <strong>ZipCodec</strong> (<code>2609.11642</code>) at <strong>$6.25\ \mathrm{Hz}$</strong> and $0.80\ \mathrm{kbps}$ scores <strong>$3.89$</strong> on the <code>UTMOS</code> proxy and <strong>$2.83\%$</strong> Whisper-small <code>dWER</code>. Its theoretical latency is $160\ \mathrm{ms}$. Single-stream inference on an Intel i7-10875H takes $124.68\ \mathrm{ms}$ per step at the 99th percentile, excluding audio buffering and network transport.</li>
 <li><strong>Offline compression extremes (TaDiCodec &amp; U-Codec)</strong>: <strong>TaDiCodec</strong> (<code>2508.16790</code>) pairs text-aware diffusion with $d = 14$ BSQ at $6.25\ \mathrm{Hz}$ for <strong>$87.5\ \mathrm{bps}$</strong>; <strong>U-Codec</strong> (<code>2510.16718</code>) pushes fixed rates down to $5.0\ \mathrm{Hz}$ via factorized residual quantization.</li>
 </ul>
-<p>Because ultra-low-rate generative decoders intentionally relax sample-exact phase alignment to maximize naturalness, authors report <code>UTMOS</code>, <code>dWER</code>, and <code>WavLM SIM-o</code> on LibriSpeech <code>test-clean</code>:</p>
+<p>Table 3-2 separates predicted naturalness (<code>UTMOS</code>), transcript differences (<code>dWER</code>) and speaker embedding similarity (<code>Sim</code>). Check the evaluation split, recognizer and embedding model before comparing scores in a column.</p>
 <p><strong>Table 3-2: Slimmed Comparison of Ultra-Low-Bitrate and Streaming Generative Codecs on LibriSpeech <code>test-clean</code></strong></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Codec Variant / Streaming / Latency)"><table>
 <thead>
@@ -1112,7 +1112,7 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <th scope="col">Rate / Bitrate</th>
 <th scope="col">Quantizer Setup</th>
 <th scope="col" style="text-align: right;">UTMOS $\uparrow$</th>
-<th scope="col">dWER / SIM-o</th>
+<th scope="col">dWER / Sim</th>
 </tr>
 </thead>
 <tbody>
@@ -1154,12 +1154,12 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <td><strong>$6.25\ \mathrm{Hz}$ / $0.80\ \mathrm{kbps}$</strong></td>
 <td>Scalar spherical + WavLM</td>
 <td style="text-align: right;"><strong>$3.89$</strong></td>
-<td><strong>$2.83\%$</strong> / N/R</td>
+<td><strong>$2.83\%$</strong> / $98.0\%$</td>
 </tr>
 </tbody>
 </table></div>
 <blockquote>
-<p>Note: The <code>SIM-o</code> column is measured against the original reference audio; the cited papers report only <code>SIM</code>/<code>Sim</code> without distinguishing <code>SIM-o</code> from <code>SIM-r</code>.</p>
+<p>The column retains the source label <code>Sim</code>. The 98.0% value comes from English LibriSpeech resynthesis in <a href="https://arxiv.org/html/2609.11642v1">ZipCodec Table 2</a>. When a paper does not distinguish <code>SIM-o</code> from <code>SIM-r</code>, check the reference audio processing before assigning either label.</p>
 </blockquote>
 <h3 id="sec-3-4-3">3.4.3 Variable Frame Rate (VFR), the RDPP Quadrilemma, and Acoustic BPE</h3>
 <p><strong>An 8-frame toy shows both the gain and the streaming jitter trap of VFR / Acoustic BPE</strong>: Take 8 consecutive acoustic tokens <code>[a, a, a, a, b, c, c, d]</code>. A fixed grid consumes 8 slots. <strong>Variable Frame Rate (VFR)</strong> merges steady runs into <code>[a×4, b×1, c×2, d×1]</code> (4 units, $2\times$ shorter), while <strong>Acoustic BPE</strong> merges frequent adjacent pairs into new subword-like IDs ($2\sim 5\times$ shorter). In live streaming, however, once the run-length encoder receives the first <code>a</code>, <strong>it must wait until frame 5 (<code>b</code>) arrives to know whether the run was four <code>a</code>s or five <code>a</code>s</strong>—injecting variable lookahead jitter proportional to vowel length!</p>
@@ -1896,8 +1896,8 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
     </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="02_acoustic-frontends-ssl.html">← Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a><a href="04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures →</a></nav>
     <footer class="footer-meta">
-      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>7f712310fb59</code></div>
+      <div>Information cutoff: 2026-12-15</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
     </footer>
   </main>
 </div>

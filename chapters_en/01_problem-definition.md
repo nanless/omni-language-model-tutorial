@@ -87,7 +87,7 @@ For full-duplex spoken dialogue, Lu et al. (`arXiv:2606.19453`) classify systems
 - **L2 (Token-level synchronous dual stream)**: One sequence model tracks user and system streams on a fixed frame clock—either via parallel dual tracks (Moshi) or **time-division multiplexing (TDM)** alternating short user and assistant slices along one timeline (MiniCPM-o 4.5)—learning interruptions and backchannels natively.
 - **L3 (Shared continuous latent state)**: Incoming user audio and outgoing system audio causally update one shared continuous latent state without discrete chunk borders. As `arXiv:2606.19453` notes, L3 remains an open research frontier as of mid-2026 with no production deployment yet.
 
-Figure 93 maps the set-inclusion relations among the five concepts alongside the L0–L3 duplex hierarchy:
+Figure 93 distinguishes architectures by where control resides. Can the system keep listening and watching after it acts? [DuplexWorld-Omni](https://arxiv.org/html/2612.14354v1) places relevant cues and distractions in three-stage tasks in simulated environments. One correct answer does not tell us whether the next action will reflect the resulting scene change.
 
 ![Figure 93: Concept boundaries across five model classes and the L0-L3 full-duplex hierarchy](../figures_en/fig93_concept_five_model_boundaries.png)
 

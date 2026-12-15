@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8f183a94afe5">
+<meta name="tutorial-source-digest" content="d86a6c98e5e8">
 <title>第 14 章 · 数据集、定量榜单、评测红线与系统选型验收 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -401,7 +401,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -701,7 +701,7 @@ window.MathJax = {
 <p>在实验 <code>E14-05</code> 中，我们将真实质量为 3.6 的同一系统同时放入低质量面板与高质量面板（各 30 名听评员），其绝对 MOS 分别录得 <strong><code>3.818</code></strong> 与 <strong><code>2.989</code></strong>，仅因面板组合不同就凭空产生 <strong><code>+0.830</code> 分</strong>的虚假落差。相比之下，在同一面板内执行并排对比平均意见分（CMOS，$-3$～$+3$）或带隐藏参考与低通锚点的 <strong>MUSHRA</strong>（ITU-R BS.1534，0～100 连续标尺），能把配对 95% 置信区间半宽收紧至 <strong><code>0.091</code></strong>，稳健复原真实排位。</p>
 <p>这背后有直接的方差抵消证明：设评委 $u$ 对系统 $s$ 的打分为 $Y_{u,s} = q_s + b_u + \epsilon_{u,s}$，其中 $b_u \sim (0, \sigma_b^2)$ 为评委与面板锚点偏移，$\epsilon_{u,s} \sim (0, \sigma_\epsilon^2)$ 为独立随机误差。</p>
 <p>跨面板取两评委之差 $Y_{u,A} - Y_{v,B}$ 时，方差为 $2\sigma_b^2 + 2\sigma_\epsilon^2$ 且面板偏移不抵消；同面板由同一评委配对得 $Y_{u,A} - Y_{u,B} = (q_A - q_B) + (\epsilon_{u,A} - \epsilon_{u,B})$，消去 $b_u$ 并把方差压至 $2\sigma_\epsilon^2$。</p>
-<p><strong>红线二：代理指标与 Audio-LLM 裁判不等同于真人盲听</strong>。无参考神经 MOS 预测器（如 UTMOS）、分布距离（如 VGGish-FAD）、说话人相似度以及多模态大模型裁判，各自都存在系统性失真区：</p>
+<p><strong>红线二：代理指标与模型裁判不等同于真人盲听。</strong> <a href="https://arxiv.org/html/2612.18832v1">VoiceJudge</a> 把中文合成语音按相同文本和参考音配对。在该研究的内部自然度听测中，跨系统的一致率高于同系统。若上线时只给一个合成器的多个候选排序，应单列同系统内与听者一致的比例，并保留独立听测集。</p>
 <ul>
 <li><strong>UTMOS 天花板压缩</strong>：当语音合成质量逼近真人（MOS $> 4.1$）时，UTMOS 倾向奖励过度平滑、语调平淡的合成声音，反而惩罚带有自然气声、笑声或强韵律起伏的真人参考（<code>E14-15</code> 将展示前 4 名高质量系统的 UTMOS 秩相关性可反转为 <code>-1.0</code>）。</li>
 <li><strong>VGGish-FAD 高频失聪与小样本正偏</strong>：传统 FAD 依赖 16 kHz 单声道 VGGish 编码器，对 8 kHz 以上高频（齿音、镲片空气感）完全盲区；且样本数 $N$ 偏小时存在显著正偏（须改用 <code>fadtk</code> 的 CLAP/EnCodec 特征与 $\mathrm{FAD}_\infty$ 外推）。</li>
@@ -903,7 +903,7 @@ $$</p>
 <li><strong>最后看右图 <code>(c)</code> 红线二（代理指标 · SIM-o vs. SIM-r 染色排名反转）</strong>：绿色实柱（规范 <code>SIM-o</code>）清楚显示高保真编解码器 A（<code>0.7867</code>）大胜强染色编解码器 B（<code>0.6019</code>）；但切换到红斜纹柱（<code>SIM-r</code>）后，B 借共同染色项 <code>+0.26</code> 暴涨至 <strong><code>0.8609</code></strong> 反超 A（<code>0.7911</code>），造成排名彻底反转。</li>
 </ol>
 <blockquote>
-<p><strong>本节失效边界</strong>：若在未核对文本归一化规则与 <code>SIM-o</code>/<code>SIM-r</code> 参照源的情况下直接拼贴多篇论文的 WER 或相似度数字，仅格式化差异或编解码器染色即可制造超过 5 个百分点的假 WER 落差与完全相反的说话人相似度排位。</p>
+<p><strong>跨语种时再换一次参照。</strong> <a href="https://arxiv.org/html/2612.14337v2">跨语种音色保持评测</a> 在中英双语 EMIME 上比较了同一对输出。源语言与目标语言不同，参照音的选择可能改变排序。先固定两条候选和评价器，再换同一说话人的参照语言。分别报告与听者偏好、与目标语参照评分一致的配对比例。后者是代理结果。</p>
 </blockquote>
 <h3 id="sec-14-3-4">14.3.4 全栈客观评测指标速查总览（附初学者体感刻度尺）</h3>
 <p>除上述编辑距离与说话人相似度外，音频与全模态评测体系还涵盖信号级、无参考感知、分布生成与全双工交互四大指标族。下表补充了初学者最需要的<strong>体感刻度尺</strong>（完整概率分布推导见 §14.7 与附录 C §22.3）：</p>
@@ -1128,7 +1128,7 @@ $$</p>
 </table></div>
 <p>洁净朗读已低于人类真值并趋饱和，验收须加跑四项进阶基准：<strong><code>CV3-Eval</code></strong>（9+ 语种与方言口音）、<strong><code>EmergentTTS-Eval</code></strong>（1,645 条情感与复杂句法压力题）、<strong><code>InstructTTSEval</code></strong>（指令可控）以及 <strong><code>TTSDS2</code></strong>（五轴分布相关 $\rho = 0.67$）与 <strong><code>Meta Audiobox-Aesthetics</code></strong>（CE/CU/PC/PQ 4 轴美学打分）。</p>
 <h3 id="sec-14-4-3">14.4.3 矩阵 3：神经音频编解码器重构同口径锚点</h3>
-<p>在 <strong>LibriSpeech <code>test-clean</code></strong>（2,620 句）上锁死因果性与码率，同口径来源核对见 <a href="../docs/source-authority.md"><code>source-authority.md</code></a>，完整 17 型号明细见第 3 章与 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §2.3</code></a>：</p>
+<p>在 <strong>LibriSpeech <code>test-clean</code></strong>（2,620 句）上锁死因果性与码率，同口径来源核对见 <a href="../docs/source-authority.md"><code>source-authority.md</code></a>，第 3 章图 17 比较 17 个配置，代表性结果另见 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §2.3</code></a>：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（编解码器（因果帧长） / 帧率 / 码率）"><table>
 <thead>
 <tr>
@@ -1186,13 +1186,13 @@ $$</p>
 <td><code>6.25 / 50 Hz</code> · <strong><code>0.80</code></strong></td>
 <td style="text-align: right;">N/A（免相位）</td>
 <td style="text-align: right;">N/A</td>
-<td style="text-align: right;"><code>3.89/N/A</code> · <code>3.85/0.97</code></td>
+<td style="text-align: right;"><code>3.89/0.98</code> · <code>3.85/0.97</code></td>
 <td>dWER <code>2.83% / 3.68%</code>；超低码率</td>
 </tr>
 </tbody>
 </table></div>
 <p>同表比较应查 <a href="https://arxiv.org/pdf/2602.10934#page=8">MOSS 表 2</a>。在英文测试上，16 级 MOSS 和 Qwen 的 PESQ-WB 分别为 3.41 与 3.19，差值为 0.22。中文测试对应为 2.96 与 2.62。</p>
-<p>另记两项独立极值：<strong>NeuCodec</strong>（<code>2509.09550</code>，Apache-2.0，50 Hz / 0.80 kbps FSQ，RTF <code>0.003</code>）与 <strong>TaDiCodec</strong>（<code>2508.16790</code>，6.25 Hz 文本感知扩散压至 <code>87.5 bps</code>）。</p>
+<p>这里还有两个容易混淆的量。<strong>Distill-NeuCodec</strong>（<code>2509.09550</code>）的 <code>0.003</code> 是 42M 版本的编码 RTF，不能当作 635M 版本或完整重建链路的耗时。<strong>TaDiCodec</strong>（<code>2508.16790</code>）的 <code>87.5 bps</code> 描述文本感知扩散配置的码率。</p>
 <h3 id="sec-14-4-4">14.4.4 矩阵 4：通用音频理解、副语言与声学推理前沿</h3>
 <p>复核 MMAU 时，记录评分器版本，将覆盖率和已评正确率分列。预测缺键和空字符串对分母的影响不同，见 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §1B.1</a> 的两题示例。</p>
 <p>聚焦 <strong>MMAU</strong>（原版与 <code>v05.15.25</code> 差 5–6 pp）、<strong>MMAU-Pro</strong>（49 技能）、<strong>MMAR</strong>（四层推理）与 <strong>VoiceBench</strong>（需防 TTS 文本污染），压缩至 6 列。十项细分推理与幻觉基准如 <code>SAKURA</code>、<code>HalluAudio</code>、<code>WildSpeech-Bench</code> 与 <code>IFEval-Audio</code> 的全谱详见 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §1B</code></a>：</p>
@@ -1214,7 +1214,7 @@ $$</p>
 <td style="text-align: right;">N/A</td>
 <td style="text-align: right;"><code>80.0</code></td>
 <td style="text-align: right;"><strong><code>93.1</code></strong></td>
-<td>3:1 GDN MoE；MMSU <code>82.8</code></td>
+<td>混合注意力 MoE；MMSU <code>82.8</code></td>
 </tr>
 <tr>
 <td><strong>Gemini 3.1 Pro</strong>（闭源 API）</td>
@@ -1322,7 +1322,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>在 <a href="https://arxiv.org/html/2510.07978v1">VoiceAgentBench 表 3</a> 的单工具任务中，Qwen2.5-Omni 7B 选择工具的得分为 99.75%，填写参数的得分为 1.25%。后者还考查参数内容是否符合真值。跨三类任务的填参均值为 0.51%。要判断选对工具后能否填对参数，还需要同一批查询的联合结果。</p>
+<p>在 <a href="https://arxiv.org/html/2510.07978v1">VoiceAgentBench 表 3</a> 的单工具任务中，Qwen2.5-Omni 7B 选择工具的得分为 99.75%，填写参数的得分为 1.25%。后者还考查参数内容是否符合真值。跨三类任务的填参均值为 0.51%。要判断选对工具后能否填对参数，还需要同一批查询的联合结果。 <a href="https://arxiv.org/html/2612.12131v1">Cekura Bench</a> 按来电者说到哪一句来安排干扰，三次通话均须通过结果、模拟工具实参和基础设施检查。</p>
 <h3 id="sec-14-4-6">14.4.6 矩阵 6：三模态音视频、超长音频与多轮口语记忆</h3>
 <p>下表浓缩 5 列全模态音视频前沿：<strong>Video-MME</strong> 必标 <code>w/ audio</code> 或 <code>w/o sub</code>，不与 <code>w/ sub</code> 混比；完整多集细表见 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §2.3</code></a>：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（全模态模型（规模） / WorldSense）"><table>
@@ -1833,8 +1833,8 @@ $$</p>
 <p>当 $n \le d$ 或受浮点舍入影响时，直接对非对称积 $\boldsymbol{\Sigma}_r \boldsymbol{\Sigma}_g$ 开平方仍会因 $-10^{-16}$ 级微负特征值吐出虚数。</p>
 <p>稳健做法是先对称特征分解求 $\boldsymbol{\Sigma}_r^{1/2}$，构造 $\mathbf{A} = \boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}$ 与严格对称阵 $\mathbf{M} = \frac{1}{2}(\mathbf{A} + \mathbf{A}^\top)$，对特征值截断 $\lambda_k^+ = \max(\lambda_k, 0)$ 后以 $\sum_{k=1}^d \sqrt{\lambda_k^+}$ 取代朴素矩阵平方根迹（详见附录 C §22.3）。</p>
 <p>第二项陷阱是<strong>小样本 $+O(1/n)$ 正偏</strong>，由均值与协方差两项共同造成。均值项满足 $\mathbb{E}[\|\hat{\boldsymbol{\mu}}_r - \hat{\boldsymbol{\mu}}_g\|_2^2] = \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \frac{1}{n}\operatorname{Tr}(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g)$，贡献精确 $+O(d/n)$ 正偏。</p>
-<p>在 <code>E14-16</code> 里 $d = 12$、$\operatorname{Tr}(\boldsymbol{\Sigma}_r) = 12$、$\operatorname{Tr}(\boldsymbol{\Sigma}_g) = 14.25$，仅此均值项在 $n = 40$ 时即贡献 $26.25/40 = \mathbf{+0.656}$。</p>
-<p>协方差项中，矩阵平方根迹 $\mathbf{X} \mapsto \operatorname{Tr}(\mathbf{X}^{1/2})$ 在半正定锥上严格凹；由琴生不等式与有限样本特征值离散效应可得 $\mathbb{E}[\operatorname{Tr}((\hat{\boldsymbol{\Sigma}}_r\hat{\boldsymbol{\Sigma}}_g)^{1/2})] \lt  \operatorname{Tr}((\boldsymbol{\Sigma}_r\boldsymbol{\Sigma}_g)^{1/2})$，给 $-2\operatorname{Tr}(\cdot)$ 注入更大的 $+O(d^2/n)$ 正偏（即 $n = 40$ 处剩余的 <code>+2.019</code>）。</p>
+<p>在 <code>E14-16</code> 里，两组总体协方差矩阵的迹为 12 和 14.25。每组抽 40 个样本，均值项的<strong>期望偏差</strong>为 $(12+14.25)/40=0.65625$。单次抽样或有限次重复的均值未必等于这个期望。</p>
+<p>协方差项也受有限样本影响。按同一批八组互不重叠的样本分别求平均，均值项为 1.630385，协方差项为 2.294795。减去各自总体值 1 与 0.25，得到 0.630385 和 2.044795，合计 2.675180。若从合计数中扣除理论期望 0.65625，就混用了实测与期望。</p>
 <p>参照 <code>fadtk</code>（<code>arXiv:2311.01616</code>），在多个样本量上拟合 FAD 与 $1/n$ 的线性关系并用截距估计大样本极限，可显著减偏；但有限样本截距及其非负截断并不保证严格无偏：</p>
 <p id="eq-14-17" class="equation-anchor">$$
 \widehat{\mathrm{FAD}}(n) \approx \mathrm{FAD}_\infty + \frac{c}{n}
@@ -2265,8 +2265,8 @@ $$</p>
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="13_streaming-serving-edge.html">← 第 13 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a><a href="15_spatial-array-enhancement-bridge.html">第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强 →</a></nav>
     <footer class="footer-meta">
-      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>8f183a94afe5</code></div>
+      <div>信息截止：2026-12-15</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
     </footer>
   </main>
 </div>

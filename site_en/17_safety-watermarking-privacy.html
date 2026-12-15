@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7f712310fb59">
+<meta name="tutorial-source-digest" content="1e98c989992c">
 <title>Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -407,7 +407,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -959,14 +959,14 @@ s_{t-1}, & \text{otherwise},
 </ul>
 <p><strong>Degenerate-Limit Check</strong>: When $\tau_{\mathrm{low}} = \tau_{\mathrm{high}} = \tau$ and $L_{\min} = 1$, <a class="eq-ref" href="#eq-17-12">Eq. (17-12)</a> reduces identically to frame-wise thresholding $\hat{m}_t = \mathbb{I}[p_t \ge \tau]$; perfect overlap yields $\mathrm{IoU}_{\mathrm{frame}} = 1$, $\mathrm{Seg\text{-}F1} = 1$, and $\mathrm{MAE}_{\mathrm{bnd}} = 0\ \mathrm{ms}$.</p>
 <figure id="fig-76" class="book-figure"><a class="figure-original" href="../figures_en/fig76_ch16_partial_spoof_tfl_iou.png" title="Open full-size figure"><img alt="Figure 76: Out-of-Domain PartialSpoof Collapse and Hysteresis FSM Debouncing — (a) Low Frame EER Masking Zero Seg-F1 and Simulated SAL + FSM Localization with Separate Probability Calibration; (b) 50-Frame Trajectory Showing Single-Threshold 4 Fragments vs. Hysteresis FSM Exact Span" src="../figures_en/fig76_ch16_partial_spoof_tfl_iou.png" /></a><figcaption>Figure 76: Out-of-Domain PartialSpoof Collapse and Hysteresis FSM Debouncing — (a) Low Frame EER Masking Zero Seg-F1 and Simulated SAL + FSM Localization with Separate Probability Calibration; (b) 50-Frame Trajectory Showing Single-Threshold 4 Fragments vs. Hysteresis FSM Exact Span</figcaption></figure>
-<p>Read <strong><a class="fig-ref" href="#fig-76">Figure 76</a></strong> from <code>(a)</code> to <code>(b)</code> in three steps:</p>
+<p>A detector can also rely on non-speech at utterance boundaries. <a href="https://arxiv.org/html/2612.15342v1">Rubio et al.</a> vary how this cue relates to labels in ASVspoof 2019 LA. Inspect both the original recordings and the segments actually delivered after cropping, repetition and augmentation. In <a class="fig-ref" href="#fig-76">Figure 76</a>, distinguish frame scoring from localization of edited intervals.</p>
 <ol>
 <li><strong>Left panel <code>(a)</code> (blue/teal higher is better; hatched red EER lower is better)</strong>: The in-domain shortcut detector hits <code>Frame-IoU 93.3%</code>, <code>Seg-F1@0.5 82.9%</code>, and <code>EER 2.0%</code>. Out of domain on smooth neural edits, frame EER looks calm at <strong><code>3.4%</code></strong> (exact <code>3.36%</code>), yet fixed-threshold <code>Frame-IoU</code> plunges to <strong><code>11.7%</code></strong> and <code>Seg-F1@0.5</code> drops to <strong><code>0.0%</code></strong>.</li>
-<li><strong>Two separate evaluations</strong>. Simulated SAL scores followed by a hysteresis FSM on all 16 clips give 98.7% frame IoU, 97.5% segment F1 and 4.69 ms boundary MAE for matched segments. The ECE annotation uses the original cross-domain scores, with four clips for Platt fitting and twelve held out. Those calibrated scores never enter this FSM.</li>
+<li><strong>Two separate evaluations</strong>. The third frame EER (0.69%) uses SAL scores before the state machine. Simulated SAL scores followed by a hysteresis FSM on all 16 clips give 98.7% frame IoU, 97.5% segment F1 and 4.69 ms boundary MAE for matched segments. The ECE annotation uses the original cross-domain scores, with four clips for Platt fitting and twelve held out. Those calibrated scores never enter this FSM.</li>
 <li><strong>Right panel <code>(b)</code> (50-frame Hysteresis FSM trajectory &amp; bottom mask tracks)</strong>: Above <code>y = 0.0</code>, blue plots $p_t$, red dotted marks $\tau = 0.50$, green dashed marks $\tau_H = 0.65, \tau_L = 0.38$, and tan shading marks true span <code>[0.40, 0.60] s</code>. Below <code>y = 0.0</code>, <code>Single-thresh (4 frags)</code> (red) triggers false spikes at <code>0.24 s</code> and <code>0.74 s</code> and splits the true span at <code>0.48 s</code>, whereas <code>Hysteresis FSM (Exact Span)</code> (green) locks onto <strong>1 exact contiguous span</strong>.</li>
 </ol>
 <blockquote>
-<p><strong>Section Failure Boundary</strong>: Ultra-short edits (such as swapping a single <code>&lt;40 ms</code> plosive shorter than $L_{\min}$) or full-clip lossy recompression that erases subtle boundary cues can still evade passive localizers; forensic resilience requires proactive embedded watermarking.</p>
+<p><strong>Where did the stereo cues come from?</strong> <a href="https://arxiv.org/html/2612.17016v1">SRDF</a> pairs recorded stereo with stereo reconstructed from mono. Channel levels and phase relationships can change even when the words are intact. Keep every version of a source in one split and report unseen reconstruction systems separately to distinguish source memorization from generalization.</p>
 </blockquote>
 <hr />
 <h2 id="sec-17-3">17.3 Neural Audio Watermarking, Codec Washing, and Neural Audio Fingerprinting</h2>
@@ -1034,7 +1034,7 @@ s_{t-1}, & \text{otherwise},
 </tr>
 </tbody>
 </table></div>
-<p><strong>AudioMarkBench</strong> (<code>arXiv:2406.06979</code>) evaluated AudioSeal, WavMark and <strong>Timbre Watermarking</strong> (Liu et al., NDSS 2024, <code>arXiv:2312.03410</code>) on AudioMarkData and LibriSpeech. The benchmark covers 15 perturbation types across no-box, black-box and white-box settings. Figure 3 in §5.3 shows high false-negative rates under some EnCodec settings. DAC, Mimi and vocoder resynthesis require separate tests.</p>
+<p><strong>AudioMarkBench</strong> (<code>arXiv:2406.06979</code>) evaluated AudioSeal, WavMark and <strong>Timbre Watermarking</strong> (Liu et al., NDSS 2024, <code>arXiv:2312.03410</code>) on AudioMarkData and LibriSpeech. The benchmark covers 15 perturbation types across no-box, black-box and white-box settings. <a href="https://arxiv.org/html/2406.06979v1">The third plot</a> in §5.3 shows high false-negative rates under some EnCodec settings. DAC, Mimi and vocoder resynthesis require separate tests.</p>
 <p>The quantization model in Chapter 3 explains one possible failure. Suppose encoding and residual vector quantization (RVQ) map the marked and original waveforms to identical code sequences. A deterministic decoder that uses only these codes then reconstructs the same waveform in both cases. A detector cannot distinguish the two from that output alone. Whether the watermark changes the codes depends on the encoder, quantization precision and embedding method.</p>
 <p>The zero-GPU examples measure bit error rate (BER) on synthetic audio. This differs from the paper’s false-negative rate. In <code>E17-07</code>, a 16-bit high-frequency spread-spectrum watermark embedded at <strong><code>32.40 dB</code></strong> SNR achieves <strong><code>0.0</code> BER</strong> ($p = 1.526 \times 10^{-5}$) both clean and after 15 dB white noise plus 6.8 kHz low-pass filtering. Passing that same clip through a 4-layer pure-NumPy RVQ codec in <code>E17-08</code> (preserving crisp <code>21.55 dB</code> reconstruction SNR) shoots BER up to <strong><code>0.625</code></strong> (10/16 bit errors, $p = 0.8949$)—statistically indistinguishable from random guessing.</p>
 <h3 id="sec-17-3-2">17.3.2 The 2026 Paradigm Shift: Codec-Latent Watermarks and Graph-Laplacian Token Watermarks (Redwing)</h3>
@@ -2023,8 +2023,8 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
     </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="16_continuous-and-diffusion-audio-lm.html">← Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a><a href="18_embodied-av-avatars-gui-agents.html">Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA →</a></nav>
     <footer class="footer-meta">
-      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>7f712310fb59</code></div>
+      <div>Information cutoff: 2026-12-15</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
     </footer>
   </main>
 </div>

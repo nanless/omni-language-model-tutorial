@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8f183a94afe5">
+<meta name="tutorial-source-digest" content="d86a6c98e5e8">
 <title>手册 02 · ASR、TTS 与全模态开源模型推理源码剖析 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -401,7 +401,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="../index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -1043,8 +1043,8 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
 <p>同类开源全双工语音对话推荐关注 Apache-2.0 的 <strong><code>Fun-Audio-Chat</code></strong>（<code>arXiv:2512.20156</code>），详见 <a href="https://github.com/FunAudioLLM/Fun-Audio-Chat"><code>FunAudioLLM/Fun-Audio-Chat</code></a>，单卡 24 GiB VRAM 即可运行 <code>examples/infer_s2s.py</code> 或 Web 服务。</p>
 </blockquote>
 <hr />
-<h2 id="sec-5">5. 2026 旗舰开源模型四层许可与架构谱系字典（后置参考，核验日期：2026-12-08）</h2>
-<p>部署语音与全模态模型前，须同步核对<strong>代码许可、权重许可、上游数据或教师依赖、商用准入判定</strong>四层边界。以下三张参考字典按任务线整理 2025–2026 核心前沿模型，并修正多处行业高频许可与版本误区（按需查表即可）。</p>
+<h2 id="sec-5">5. 2026 旗舰开源模型四层许可与架构谱系字典（后置参考，资料截止：2026-12-15）</h2>
+<p>按目标语种选模型，再固定设备和精度。例如 <a href="https://huggingface.co/blog/qvac/transcribepsy2">TranscribePsy2</a> 的 0.6B 版覆盖 25 种欧洲语言，较小的 250M-EU-sub 版覆盖其中 8 种。先在共同语种上比较同设备的延迟与词错率，再评估缺少语种的代价。<a href="https://huggingface.co/blog/phonon-15-languages">Phonon</a> 的端侧合成已扩至 15 种语言。识别器回转的词错率主要检查可懂度，表现力仍要靠同组听测。</p>
 <h3 id="sec-5-1">5.1 开源 ASR 2026 Pareto 前沿与说话人分离（第 5 章，<code>[B-官方文档与论文]</code>）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（模型 / 仓库 / 官方源码与核验论文）"><table>
 <thead>
@@ -1299,8 +1299,8 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
     </div>
     
     <footer class="footer-meta">
-      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>8f183a94afe5</code></div>
+      <div>信息截止：2026-12-15</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
     </footer>
   </main>
 </div>

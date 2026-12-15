@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "recorded_on": "2026-12-13",
+  "recorded_on": "2026-12-15",
   "claims": [
     {
       "id": "tm-rope",
@@ -245,10 +245,10 @@
       "boundary": "MMAU-Pro 是另一项测试，本表不提供该成绩。",
       "ordered": true,
       "text_sha256": {
-        "zh": "dde78ea96fb05c85eb78042f0742c0d0cf45f29203ebf0c790f12fb8ee400ce1",
-        "en": "59f7cc5e1f52a3b22a64221d75af1403c39d22da58aa9ebd6b0cd8b9f0253403"
+        "zh": "e674037fc8e001ea13e924a2aad014829637d9e85f8f55e2ad90bd48eddefd4f",
+        "en": "25b47559e9e66d09d0d8dd8078663566540c0d7950f22fc8483ae5fbe225f9dc"
       },
-      "reading_sha256": "8e9fa9d674222ab180cb0b8cfd7bd45f40669e3cdecae1594df63766c2fab597"
+      "reading_sha256": "2d007883ecf0a59a6caeedfc90a93086286c283ce3df12f53f6cf368e065fe3e"
     },
     {
       "id": "task-latency",
@@ -286,10 +286,10 @@
       "boundary": "PF 由模型裁判比较参数内容与真值，分数不能单独诊断语法错误。",
       "ordered": true,
       "text_sha256": {
-        "zh": "cb4a80a9bf154124dff490109e879a36a0dbc5251a29cf645a1813c5d679cd36",
-        "en": "e19aa9d97eaed7b5bf0b359e8b60586886f261c06480cf2ef17090ed4d52aede"
+        "zh": "d58ab550e489450ca995ac6c6903c566609fda6e8ab77be2103ceb93f9f00f1f",
+        "en": "f1141aa4096a8d5fe4410eb087ed27910b0fc23737392f22b12a91be6761b783"
       },
-      "reading_sha256": "7a165aaaef2f862e8311c78e9d636e59b783effcf443b4a0900b4203c70e8d07"
+      "reading_sha256": "d0523a9b5f4bf3c2155f1cda2cba7514cfd24684d1bfb337d3f5025af3dbaad9"
     },
     {
       "id": "E14-08",
@@ -947,10 +947,10 @@
       "boundary": "只核本次查阅时的型号和单位单价。每秒 token 数及每轮用量为本题假设。",
       "ordered": true,
       "text_sha256": {
-        "zh": "321d99004d0099c7db217c5b0eae9e773f26c2b13f697b37b89d98f11566a273",
-        "en": "3b1a7928ee600478b447b4820078fca94f018ad4879e25c694d0d09aa4b1b639"
+        "zh": "e9092e68210f7507172c91bdf2c5a56f66ae0f5212851218f97fb35a09eec3b9",
+        "en": "04b7f3c1bc82e6e61b0266df662f1ee9e38da85c19314c1af94b31432c8c72c3"
       },
-      "reading_sha256": "0a303e1b3fc4452927acd588cffc9089d30d525af34b127879d4e42475f88635"
+      "reading_sha256": "868d934b508a2a48a6ef33fc5354e6d6d2c2bef79ed90dff28a5dceaefa96fec"
     },
     {
       "id": "rt-hit",
@@ -1030,10 +1030,10 @@
       "statement": "打断后以被打断项目的标识、内容索引和已播放时长请求截断。时间单位为毫秒。",
       "boundary": "接口未承诺精确的逐词边界。本书按词时戳计算的是本地模拟值。",
       "text_sha256": {
-        "zh": "eff9293f73acaebdc61317c586d6cf4da0cc16c3d481f7ab773c3037d8840a7e",
-        "en": "574cd755daeb18206a718c1c1a083cedfc5fbfac9c3b877b48aed324597a5fce"
+        "zh": "a78a3a80298c503fc49e27a820b52b1803e8c248b21c0db4022da15c527282d8",
+        "en": "747c1c9dacceed59b1fb9833480fced35bbb58fd22d083a0d5f0c21aff739f4c"
       },
-      "reading_sha256": "05d837bcf9544795085c06c9dff632f527104ba21df3ebc697057650b31b692e"
+      "reading_sha256": "435cfeda9bf328ced82dabe25f43bf06259074e809f0febd72a863680dd87875"
     },
     {
       "id": "twilio-clear",
@@ -1051,10 +1051,10 @@
       "statement": "清空缓冲还会触发剩余 mark 的回传。",
       "boundary": "清空后收到的回执不单独证明对应片段播放完毕。仅核双向流协议。",
       "text_sha256": {
-        "zh": "405e6c6c84722da3d8a7a965ba424ca50dfa54c30d04fe666b4ab1ef798ce55e",
-        "en": "c847f15c268b4d3f84709499393cf2bfe24db0ff45de6f957b89577858c9046c"
+        "zh": "52d79f34a58917f7762fd62bc762138eab09e26260b591457e1104ddbe4aaab2",
+        "en": "6a5825923d1b4e638f6e1c80c3beb1808326aea193a4ec3acca8e045c7845f95"
       },
-      "reading_sha256": "2e8da4f40c207b92ef7ac1b54f29c4d6b437f4c1e26ece35bc5a0688751dffad"
+      "reading_sha256": "5abcbe576242bb958f39683b43d1647cbfd8b5871fe9f28efe16e6759f606370"
     },
     {
       "id": "twilio-format",
@@ -1071,10 +1071,10 @@
       "statement": "双向流中音频载荷采用 8 kHz μ-law 与 Base64。",
       "boundary": "不能将网关要求直接套给其他提供商或本机模型。",
       "text_sha256": {
-        "zh": "db62a8f491a6c1cfe745a061fdb427a3c815e315d4be69183bb1c1e0470e2294",
-        "en": "c26bc6df0a10acf0b5bb3b44013ed6e5e672f68cb42c617f73b0ab7db3d0387a"
+        "zh": "ebfcf9188bec5a3e5ba40016b3d9e7f3e14db2f6ee425800b5f1070df60b030e",
+        "en": "aa6f3ba614e43d2a92c5b0e2b7f186c5d8bcebedca8a486c51ff74f3ff2236da"
       },
-      "reading_sha256": "f20bf961df6fdc914687c14fd8591920e191f588053f26487199de64648f7497"
+      "reading_sha256": "abc3a7f56df7283750c2cc021ad94e6625c89c019c0acaa3a86d6bb56110f090"
     },
     {
       "id": "rtp-pcm",
@@ -1794,12 +1794,12 @@
       "locator": "6406a071c037a37213bf445fd8cc7b0aace9cda5，leaderboard_data_v15_parsed.json 第 651～673 行，MiMo-Audio 7B",
       "review": "source_read",
       "statement": "Test-mini 的总体成绩为 74.70%。81.68% 仅为声音子集分数。",
-      "boundary": "同一行的完整 Test 平均为 72.59%。不能用不同划分或子集分数计算改进量。",
+      "boundary": "榜单仅标 MiMo-Audio (7B)，未给出 Instruct 后缀。完整 Test 的平均分为 72.59%，不得混用划分或子集。",
       "text_sha256": {
-        "zh": "5ac99aa5367fa4848d7f23004e03d2ead9f440548a48be2ea4ee5a94e69bb1ed",
-        "en": "1e72d06da5624331cea96fa3bd3f59b68da020adb7dd3c092615f163ba6e75d8"
+        "zh": "4f4f3b3074f600bf2b970aee9f1fe66e6431b3ad2ffea5f785503c6ed980f002",
+        "en": "65784328a103802b606ebbacf45247d2cc6c8a491a0c4b998218c7a8699c65b5"
       },
-      "reading_sha256": "b3eeff64322d000e726380c1465d9c240e87a04407b85500882d4eb52bb89218"
+      "reading_sha256": "b229cbfcf570e0ac6c77314c8afcec6a62c5a957ded92c7afef4f043db7e33ed"
     },
     {
       "id": "mimo-report",

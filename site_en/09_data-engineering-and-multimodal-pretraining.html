@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7f712310fb59">
+<meta name="tutorial-source-digest" content="1e98c989992c">
 <title>Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -407,7 +407,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -911,21 +911,21 @@ $$</p>
 <li><strong>Layer 1 (Curation &amp; Training Code License)</strong>: Tools such as <code>Emilia-Pipe</code> (MIT), <code>ms-swift</code> (Apache-2.0), and <code>Lhotse</code> (Apache-2.0). Permissive tooling never grants commercial rights over output data.</li>
 <li><strong>Layer 2 (Teacher Pseudo-Labeler &amp; Preprocessor Weights)</strong>: Verify whether diarization, separation, or ASR teachers restrict commercial training on synthetic outputs. <strong><code>Streaming Sortformer v2</code></strong> (<code>arXiv:2507.18446</code>) is <strong>CC-BY-4.0</strong> (<code>v2.1</code> uses the NVIDIA Open Model License) and <code>pyannote/speaker-diarization-3.1</code> is <strong>MIT</strong> (<code>community-1</code> is CC-BY-4.0)—both commercially clean, unlike non-commercial offline <code>Sortformer v1</code>.</li>
 <li><strong>Layer 3 (Raw Audio &amp; Annotation Splits)</strong>: The dominant taint vector. Original <code>Emilia</code> (CC-BY-NC-4.0) taints <code>F5-TTS</code> and <code>X-Codec 2.0</code> (<code>L05</code>); Meta <code>EARS</code> (<code>arXiv:2406.06185</code>, CC-BY-NC-4.0) triggered NC restrictions on <code>Voxtral-4B-TTS-2603</code>; BBC Sound Effects inside <code>WavCaps</code> and WHAM! noise inside <code>LibriMix</code> introduce transitive NC taint (<code>L17</code>).</li>
-<li><strong>Layer 4 (Voice Rights, Speaker Consent &amp; Takedown Provenance)</strong>: Human voice constitutes protected biometric and likeness data. Commercial zero-shot cloning and avatar datasets must log auditable consent provenance (CC0, commercial CC-BY attribution ledgers, or signed AI-synthesis talent contracts) alongside hashed speaker indices supporting GDPR / right-to-erasure takedowns.</li>
+<li><strong>Layer 4 (Speaker consent and withdrawal)</strong>. Match each recording and intended training or synthesis use to a documented permission record and a withdrawal index. An audio license tag alone cannot demonstrate consent to voice cloning. Repository review separately checks dependencies in <code>embedded_deps</code>. That field cannot establish speaker consent.</li>
 </ol>
 <blockquote>
-<p><strong>Commercial Ingestion CI Gate</strong>: Any corpus shard missing explicit <code>code</code>, <code>teacher_weights</code>, <code>raw_audio_split</code>, or <code>consent_proof</code> metadata—or matching <code>NC</code>, <code>ND</code>, <code>GPL-3.0</code>, <code>AGPL-3.0</code>, or <code>LDC-Academic</code>—must fail <code>.tar</code> shard packaging automatically (runnable Python gate in <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Workshop 2 §3.1</a>).</p>
+<p><strong>Ingestion precheck</strong>. Before packaging, this exercise checks <code>code</code>, <code>teacher_weights</code>, <code>raw_audio_split</code> and <code>consent_proof</code> under <code>license_layers</code>. Missing, unrecognized or conflicting entries halt ingestion. This conservative example excludes <code>NC</code>, <code>ND</code>, <code>GPL-3.0</code>, <code>AGPL-3.0</code> and <code>LDC-Academic</code>. See <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Workshop 2 §3.1</a>.</p>
 </blockquote>
-<p>On disk, every compliant shard manifest must record at least these four auditable provenance fields (missing any key fails CI ingestion):</p>
-<pre><code class="language-json">{
-  &quot;shard_id&quot;: &quot;emilia_yodas_en_00042.tar&quot;,
-  &quot;l1_code_license&quot;: &quot;MIT (Emilia-Pipe) + Apache-2.0 (Lhotse)&quot;,
-  &quot;l2_teacher_weights&quot;: &quot;CC-BY-4.0 (Sortformer-v2) + MIT (WhisperX)&quot;,
-  &quot;l3_raw_audio_split&quot;: &quot;CC-BY-4.0 (amphion/Emilia-Dataset/Emilia-YODAS/ ONLY)&quot;,
-  &quot;l4_consent_proof&quot;: &quot;Public CC-BY attribution ledger + spk_hash_optout_index&quot;
+<p>The following four fields match the handbook fixture. Its permission ID is fictitious. Before real ingestion, match the split, revision, purpose and current permission status against an independent register and review dependencies separately.</p>
+<pre><code class="language-json">{&quot;license_layers&quot;: {
+    &quot;code&quot;: &quot;Apache-2.0&quot;,
+    &quot;teacher_weights&quot;: &quot;Apache-2.0&quot;,
+    &quot;raw_audio_split&quot;: &quot;CC-BY-4.0&quot;,
+    &quot;consent_proof&quot;: &quot;demo-consent-001&quot;
+  }
 }
 </code></pre>
-<p>To make four-layer governance concrete, examine a <strong>realistic commercial taint audit</strong>. A startup uses <code>MIT</code> curation code and an <code>Apache-2.0</code> trainer to pool six community corpus subsets totaling <code>127,922.3 h</code>. Although Layers 1 and 2 look spotless, a strict four-layer scan yields a stark verdict:</p>
+<p>The six-source example and <code>E09-04</code> use hypothetical screening decisions. The table assumes the first two layers have passed review and calculates usable hours from the remaining conditions. These calculations cannot verify permission documents.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Corpus Source / Raw Hours)"><table>
 <thead>
 <tr>
@@ -995,10 +995,10 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Audit verdict</strong>: Licensing taint obeys a <strong>conjunctive (logical AND) weakest-link law</strong>—a single unfiltered non-commercial shard invalidates commercial rights for the whole checkpoint. Out of <code>127,922.3 h</code> raw audio, strict four-layer filtering leaves only <strong><code>444.474 h</code></strong> (<code>0.35%</code>) commercially clean and blocks <strong><code>127,477.826 h</code></strong> for replacement. Exercise <code>E09-04</code> expands LibriSpeech from <code>360.0 h</code> to full <code>960 h</code> (<code>128,522.3 h</code> raw), raising commercially clean audio to <code>1,044.474 h</code> (<code>0.81%</code>).</p>
+<p><strong>Worked calculation</strong>. The exercise requires all six sources to pass before mixing them directly. The assumed filters retain <code>360 + 108.3 × 0.78 = 444.474 h</code> of <code>127,922.3 h</code>, or <code>0.35%</code>, leaving <code>127,477.826 h</code> isolated. With <code>960 h</code> of LibriSpeech in <code>E09-04</code>, the corresponding figures are <code>1,044.474 h</code> of <code>128,522.3 h</code>, or <code>0.81%</code>.</p>
 <blockquote>
-<p><strong>Beginner Starter Card: 1,000-Hour 100% Commercially Clean Stack vs. Academic Reference Stack</strong></p>
-<p>Building your first commercial speech or dialogue prototype on a single GPU or small cluster does not require auditing 88 corpora. Combine three clean blocks: (1) <strong>English &amp; long context</strong>: <code>LibriHeavy</code> (CC-BY-4.0) or <code>LibriSpeech train-960</code> (CC-BY-4.0); (2) <strong>Multilingual spontaneous speech</strong>: path-filtered <code>Emilia-YODAS/</code> (CC-BY-4.0) + <code>Mozilla Common Voice</code> (CC0-1.0) + <code>Granary</code> (CC-BY-4.0); (3) <strong>Spoken SFT &amp; style</strong>: <code>UltraVoice</code> (MIT) + <code>VoiceAssistant-400K</code> (Apache-2.0). Note that <code>DuplexChat</code> distributes MIT metadata timestamps only without redistributing podcast audio (requiring per-feed copyright clearance like <code>AudioSet</code>); reserve <code>Emilia2</code>, <code>WenetSpeech</code>, <code>AudioSkills-XL</code>, and <code>Seamless Interaction</code> strictly for non-commercial academic experiments.</p>
+<p><strong>Start with candidate splits for each intended use</strong></p>
+<p>Check authorization for each candidate split before ingestion. Three starting points follow. (1) <strong>English &amp; long context</strong>: <code>LibriHeavy</code> (CC-BY-4.0) or <code>LibriSpeech train-960</code> (CC-BY-4.0); (2) <strong>Multilingual spontaneous speech</strong>: path-filtered <code>Emilia-YODAS/</code> (CC-BY-4.0) + <code>Mozilla Common Voice</code> (CC0-1.0) + <code>Granary</code> (CC-BY-4.0); (3) <strong>Spoken SFT &amp; style</strong>: <code>UltraVoice</code> (MIT) + <code>VoiceAssistant-400K</code> (Apache-2.0). Note that <code>DuplexChat</code> distributes MIT metadata timestamps only without redistributing podcast audio (requiring per-feed copyright clearance like <code>AudioSet</code>); reserve <code>Emilia2</code>, <code>WenetSpeech</code>, <code>AudioSkills-XL</code>, and <code>Seamless Interaction</code> strictly for non-commercial academic experiments.</p>
 </blockquote>
 <hr />
 <h2 id="sec-9-3">9.3 End-to-End Wild Audio Curation Funnel &amp; Streaming Packing</h2>
@@ -1166,8 +1166,8 @@ H_{\mathrm{clean}} = H_0 \prod_{k=1}^{6} r_k, \qquad
 $$</p>
 <p><a class="eq-ref" href="#eq-9-3">Equation (9-3)</a> highlights multiplicative attrition: retaining <code>85%</code> per stage yields $0.85^6 \approx 37.7\%$ overall. In the 10-clip example above, the conditional pass ratios are $r_1 = 165/180 = 0.9167$, $r_2 = 149/165 = 0.9030$, $r_3 = 127/149 = 0.8523$, $r_4 = 125/127 = 0.9843$, $r_5 = 85/125 = 0.6800$, and $r_6 = 65/85 = 0.7647$, whose product equals <code>0.361111</code> (<code>65.0 / 180.0</code>) exactly.</p>
 <p>A production pipeline can apply DNSMOS and SNR before expensive ASR. <a class="fig-ref" href="#fig-54">Figure 54</a> and <code>E10-04</code> and <code>E10-05</code> run ASR first and then vary the acoustic gate. Only fixed inputs and predicates yield the same intersection in either order. Intermediate counts and costs still differ.</p>
-<h4 id="h4-comparison-audio-group-1-wild-clippe">🎧 Comparison Audio Group 1: Wild Clipped BGM Track vs. Emilia <code>S1–S6</code> Cleaned Speech</h4>
-<p>The two deterministic <code>16 kHz</code> mono clips below are generated by <a href="../codes/chapters/ch09/examples/generate_ch09_audio.py"><code>generate_ch09_audio.py</code></a> (full metadata and acoustic diagnostics in <a href="../codes/chapters/ch09/audio/MANIFEST.json"><code>MANIFEST.json</code></a>). Both share the exact export gain <strong><code>1.465517</code></strong> without per-file peak normalization to preserve real SNR and loudness contrast (<strong>Listening safety note: lower headphone or speaker volume to a moderate level before playing to avoid discomfort from hard clipping spikes in the raw wild track</strong>):</p>
+<h4 id="h4-comparison-audio-group-1-synthetic-n">🎧 Comparison Audio Group 1 · Synthetic noisy clip and clean reference</h4>
+<p><strong>Lower the volume before playback.</strong> The noisy clip contains hard clipping. The <a href="../codes/chapters/ch09/examples/generate_ch09_audio.py">generator</a> first synthesizes speech. It adds faint noise to the reference and mixes music, hum and room noise into the other copy before clipping. Both 16 kHz mono clips use export gain <code>1.465517</code>. The script never runs Emilia <code>S1–S6</code>, so the SNR difference cannot measure its effectiveness. See <a href="../codes/chapters/ch09/audio/MANIFEST.json"><code>MANIFEST.json</code></a>.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Audio Clip (16 kHz Mono, Shared Gain 1.465517) / Duration)"><table>
 <thead>
 <tr>
@@ -1182,13 +1182,13 @@ $$</p>
 <td><a href="../codes/chapters/ch09/audio/ch09_wild_noisy_bgm_clipped.wav">ch09_wild_noisy_bgm_clipped.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch09_wild_noisy_bgm_clipped.wav" src="../codes/chapters/ch09/audio/ch09_wild_noisy_bgm_clipped.wav">Use the WAV link above to download.</audio></td>
 <td style="text-align: right;"><code>3.20 s</code></td>
 <td><code>-9.796</code> / <code>-1.412</code></td>
-<td><strong><code>0.00–2.08 s</code></strong>: Speech buried under loud rhythmic BGM and <code>60 Hz</code> hum with <code>2.71%</code> hard digital clipping (speech-to-BGM SNR only <strong><code>2.88 dB</code></strong>); <strong><code>2.08–3.20 s</code></strong>: <strong><code>1.12 s</code></strong> of trailing dead air</td>
+<td><strong><code>0.00–2.08 s</code></strong> Listen for speech masked by music and 60 Hz hum. Active speech relative to all interference measures <code>2.88 dB</code> before clipping. Across the clip, <code>2.71%</code> of samples reach the clipping threshold. <strong><code>2.08–3.20 s</code></strong> Background sound continues after speech ends.</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch09/audio/ch09_emilia_cleaned_speech.wav">ch09_emilia_cleaned_speech.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch09_emilia_cleaned_speech.wav" src="../codes/chapters/ch09/audio/ch09_emilia_cleaned_speech.wav">Use the WAV link above to download.</audio></td>
 <td style="text-align: right;"><code>1.92 s</code></td>
 <td><code>-12.214</code> / <code>-1.415</code></td>
-<td><strong><code>0.00–1.92 s</code></strong>: After <code>S1</code> unclipping, <code>S2</code> vocal separation, and <code>S4</code> VAD trimming (<strong><code>1.28 s</code></strong> redundant tail removed), BGM and <code>60 Hz</code> hum vanish; clean speech SNR jumps to <strong><code>46.9 dB</code></strong> with crisp formants</td>
+<td><strong><code>0.00–1.92 s</code></strong> The reference adds only faint noise to synthetic speech, giving <code>46.9 dB</code> SNR. The clips differ in duration by <code>1.28 s</code>. Compare consonant onsets and vowel formants.</td>
 </tr>
 </tbody>
 </table></div>
@@ -1262,8 +1262,8 @@ $$</p>
 <ol>
 <li><strong>Step 1: Shingle tokens into 4-grams and compute exact Jaccard similarity</strong>. Let original clip $A = (12, 45, 7, 99, 3, 18, 42, 7, 55, 11)$, transcoded drift clip $B = (12, 45, 7, 99, 3, 18, 42, 7, 55, 88)$, and unrelated speech $C = (91, 4, 62, 18, 42, 7, 55, 33, 8, 19)$ (sharing only <code>(18, 42, 7, 55)</code> with $A$, so $|A \cap C| = 1$ and $|A \cup C| = 7 + 7 - 1 = 13$). Sliding a 4-token window displays the overlap of $A$ and $B$ directly:</li>
 </ol>
-<pre><code class="language-text">7 four-grams of A: (12,45,7,99) (45,7,99,3) (7,99,3,18) (99,3,18,42) (3,18,42,7) (18,42,7,55) [7,55,11]
-7 four-grams of B: (12,45,7,99) (45,7,99,3) (7,99,3,18) (99,3,18,42) (3,18,42,7) (18,42,7,55) [7,55,88]
+<pre><code class="language-text">7 four-grams of A: (12,45,7,99) (45,7,99,3) (7,99,3,18) (99,3,18,42) (3,18,42,7) (18,42,7,55) [42,7,55,11]
+7 four-grams of B: (12,45,7,99) (45,7,99,3) (7,99,3,18) (99,3,18,42) (3,18,42,7) (18,42,7,55) [42,7,55,88]
                    ^^^^^^^^^^^^^^^^^^^^^ First 6 identical (intersection=6), last 1 differs (union=8) ^^^^^^
 </code></pre>
 <p>This yields exact Jaccard similarities:</p>
@@ -1373,7 +1373,7 @@ $$</p>
 </tbody>
 </table></div>
 <p>Notice the bottom row carefully: random noise in the off-screen voiceover happens to peak inside <code>+80 ms</code>. Without gating on $\mathrm{SyncMargin}$ (<code>0.0205 &lt; 0.20</code>), it would corrupt the tightly synced AV set; with margin gating, it routes cleanly to audio-only shards. <strong>Failure boundary</strong>: camera-on-listener shots (valid audio routed out of AV sync) and periodic percussion or fixed-BPM music (multiple equal peaks collapsing <code>SyncMargin</code>) both fool correlation gating without active-speaker detection.</p>
-<p>For general audio events, pipelines must also counter <strong><code>AudioSet</code> link rot (<code>15%–25%+</code> unavailable by 2026)</strong> and coarse weak tags. Modern recipes re-caption surviving audio using strong multimodal captioners paired with CLAP consistency checks—such as <code>AudioSetCaps</code> (<code>arXiv:2411.18953</code>) and <code>Qwen3-Omni-Captioner</code>—while blocking visual-to-audio hallucinations where visible objects invent unheard sounds.</p>
+<p>Clip descriptions from <code>AudioSetCaps</code> (<code>arXiv:2411.18953</code>) and <code>Qwen3-Omni-Captioner</code> help relabel environmental sounds. For long recordings, <a href="https://arxiv.org/html/2612.14740v1">Qwen-Audio-3.1-Captioner</a> segments speech, sound events and backgrounds independently on a shared 160 ms grid. An event crossing windows appears only where it ends. If the second window starts at 60 s, local times <code>[−0.32, 0.48] s</code> become <code>[59.68, 60.48] s</code>. Clipping the negative start to zero loses 0.32 s. Timestamp resolution gives no guarantee of localization accuracy.</p>
 <h3 id="sec-9-4-3">9.4.3 Synthetic Speech Model Collapse &amp; Prosody Homogenization</h3>
 <p>Because organic archives lack massive multi-turn voice-assistant dialogues and interruption recoveries, modern recipes rely heavily on TTS-generated speech (<code>VoiceAssistant-400K</code>, Moshi's <code>20k+ h</code> synthetic chats, <code>GLM-4-Voice</code> token streams). Yet <strong>recursive synthetic model collapse</strong> (Shumailov et al., <em>Nature</em> 2024, DOI <code>10.1038/s41586-024-07566-y</code>) strikes audio with particular severity.</p>
 <p>Model shrinking variation in tempo and breath pauses with $\gamma_{\mathrm{dec}}\in(0,1)$. For $n>1$ iid draws, the expected sum of squared deviations is $n\sigma^2-n\operatorname{Var}(\bar X)=(n-1)\sigma^2$. Dividing by $n$ gives shrinkage $1-1/n$. Dividing by $n-1$ is unbiased. Substitution of $n_{\mathrm{eff}}$ is a modeling assumption.</p>
@@ -1449,8 +1449,8 @@ $$</p>
 <li><strong>Closed-loop synthetic collapse ($\rho_{\mathrm{real}} = 0$)</strong>: $\mathbb{E}[\sigma_g^2] = \alpha^g \sigma_0^2 \to 0$ with half-life $g_{1/2} = \ln(1/2)/\ln\alpha$. At $\alpha = 0.8415$, $g_{1/2} = \mathbf{4.02}$ generations (Gen 0 <code>1.00</code> → Gen 4 <code>0.50</code> → Gen 8 <code>0.251</code>), leaving just <code>17.8%</code> by Gen 10. Even at $n_{\mathrm{eff}} \to \infty$, low-temperature or top-$p$ TTS decoding ($\gamma_{\mathrm{dec}} = 0.85$ vs. <code>0.99</code>) accounts for <strong><code>~94%</code></strong> of per-round shrinkage and still collapses variance to zero.</li>
 <li><strong>Concave human-anchor leverage and boundary</strong>: With equal means and $0 \lt  \alpha \lt  1$, any fixed $\rho_{\mathrm{real}} > 0$ yields a positive fixed point with strong concave leverage—the first <strong><code>25%</code></strong> human speech jumps $\sigma_\infty^2$ from <code>0%</code> to <strong><code>67.8%</code></strong> (<code>0.6810</code> at Gen 10, <code>0.6777</code> steady state). Positive aggregate variance, however, does not guarantee retention of rare prosodic patterns.</li>
 </ul>
-<h4 id="h4-comparison-audio-group-2-gen-0-natur">🎧 Comparison Audio Group 2: Gen 0 Natural Human Prosody vs. Gen 8 Monotone Collapse</h4>
-<p>These two <code>16 kHz</code> mono clips share explicit export gain <strong><code>0.959805</code></strong> (metadata in <a href="../codes/chapters/ch09/audio/MANIFEST.json"><code>MANIFEST.json</code></a>), demonstrating how eight generations of closed-loop synthetic training erase pitch expressivity and high-frequency consonant crispness (set playback volume to a moderate level first):</p>
+<h4 id="h4-comparison-audio-group-2-two-synthet">🎧 Comparison Audio Group 2 · Two synthetic pitch contours</h4>
+<p><strong>Lower the volume before playback.</strong> Both 16 kHz mono clips share export gain <code>0.959805</code>. See <a href="../codes/chapters/ch09/audio/MANIFEST.json"><code>MANIFEST.json</code></a>. The filenames <code>Gen 0</code> and <code>Gen 8</code> label independently designed synthetic scenarios. Neither uses a human recording or eight training rounds. The generator deliberately flattens pitch and attenuates high frequencies in the second clip. The designed contours retain about $(1.44/33.57)^2 \approx 0.184\%$ of pitch variance. Read the model prediction in <a class="fig-ref" href="#fig-156">Figure 156</a> separately.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Audio Clip (16 kHz Mono, Shared Gain 0.959805) / Duration)"><table>
 <thead>
 <tr>
@@ -1476,7 +1476,7 @@ $$</p>
 </tbody>
 </table></div>
 <figure id="fig-156" class="book-figure"><a class="figure-original" href="../figures_en/fig156_ch09_lsh_scurve_synthetic_collapse.png" title="Open full-size figure"><img alt="Figure 156: Acoustic MinHash LSH S-curve threshold pitfall and 8-generation recursive synthetic f0 variance collapse vs. human-anchor fixed points" src="../figures_en/fig156_ch09_lsh_scurve_synthetic_collapse.png" /></a><figcaption>Figure 156: Acoustic MinHash LSH S-curve threshold pitfall and 8-generation recursive synthetic f0 variance collapse vs. human-anchor fixed points</figcaption></figure>
-<p><a class="fig-ref" href="#fig-156">Figure 156</a> quantifies both data-hygiene defenses side by side. In panel <code>(a)</code>, at $b=16, r=8$ the nominal LSH threshold $s^* = 0.7071$ achieves only <strong><code>64.39%</code></strong> collision recall—leaking over one-third of near-duplicates unless tuned leftward. In panel <code>(b)</code>, closed-loop synthetic retraining ($g=0\dots 8$) collapses $f_0$ variance to <strong><code>25.14%</code></strong> (<code>0.15%</code> $2\sigma$ tail retention), whereas anchoring <code>20%</code> or <code>50%</code> human speech holds steady-state variance at <strong><code>61.2%</code></strong> and <strong><code>86.32%</code></strong>.</p>
+<p><a class="fig-ref" href="#fig-156">Figure 156</a> quantifies both data-hygiene defenses side by side. In panel <code>(a)</code>, at $b=16, r=8$ the nominal LSH threshold $s^* = 0.7071$ achieves only <strong><code>64.39%</code></strong> collision recall—leaking over one-third of near-duplicates unless tuned leftward. In panel <code>(b)</code>, the closed-loop model in <a class="eq-ref" href="#eq-9-7">Eq. (9-7)</a> ($g=0\dots 8$) collapses $f_0$ variance to <strong><code>25.14%</code></strong> (<code>0.15%</code> $2\sigma$ tail retention), whereas anchoring <code>20%</code> or <code>50%</code> human speech holds steady-state variance at <strong><code>61.2%</code></strong> and <strong><code>86.32%</code></strong>.</p>
 <hr />
 <h2 id="sec-9-5">9.5 Four-Modality Omni Pretraining &amp; Anti-Forgetting Curricula</h2>
 <p>Once corpora pass curation, deduplication, and licensing gates, the decisive design problem shifts to <strong>curriculum design and cross-modal gradient orchestration</strong>: integrating text, image, audio, and video streams whose token rates differ by two orders of magnitude without erasing core math and coding reasoning.</p>
@@ -2014,7 +2014,7 @@ $$</p>
 <ol start="2">
 <li><strong><a class="eq-ref" href="#eq-9-5">Eq. (9-5)</a> S-curve comparison</strong>:<ul>
 <li><strong>Setup A ($b=16, r=8$)</strong>: Knee $s^* = \mathbf{0.707107}$; $P_{\mathrm{hit}}(0.85) = \mathbf{99.3842\%}$, $P_{\mathrm{hit}}(0.80) = \mathbf{94.7049\%}$, $P_{\mathrm{hit}}(0.75) = \mathbf{81.5070\%}$, while unrelated speech ($s = 0.30$) collides at only <strong><code>0.1049%</code></strong>.</li>
-<li><strong>Setup B ($b=32, r=4$)</strong>: Knee plunges to $s^* = \mathbf{0.420448}$, spiking unrelated false collisions at $s = 0.30$ to <strong><code>22.9145%</code></strong>—over a fifth of clean speech dropped falsely—confirming Setup A for corpus deduplication.</li>
+<li><strong>Setup B ($b=32, r=4$)</strong>. The approximate threshold is $s^*=0.420448$. Substituting $s=0.85,0.80,0.75,0.30$ into $1-(1-s^4)^{32}$ gives collision probabilities of approximately <code>0.999999999945</code>, <code>0.9999999525</code>, <code>0.9999948294</code> and <code>0.22914536</code>, respectively. With <code>22.9145%</code> false hits at low similarity, verify each candidate pair before removal.</li>
 </ul>
 </li>
 </ol>
@@ -2130,7 +2130,7 @@ $$</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ol start="2">
-<li><strong>Closed-form accuracy and Example 3(b)</strong>: Maximum discrepancy between closed form and recursion is <strong><code>1.11e-16</code></strong> (machine precision). Worked Example 3(b) matches §9.6.1 identically (<strong><code>20.4414%</code></strong> at Gen 8 for $\rho = 0$ and <strong><code>70.4225%</code></strong> steady state for $\rho = 0.30$, verifiable via <code>--trace</code>). Listen to §9.4.3 Comparison Audio Group 2 to hear the <code>99.82%</code> $f_0$ variance collapse firsthand.</li>
+<li><strong>Closed-form accuracy and Example 3(b)</strong>: Maximum discrepancy between closed form and recursion is <strong><code>1.11e-16</code></strong> (machine precision). Worked Example 3(b) matches §9.6.1 identically (<strong><code>20.4414%</code></strong> at Gen 8 for $\rho = 0$ and <strong><code>70.4225%</code></strong> steady state for $\rho = 0.30$, verifiable via <code>--trace</code>). Audio Group 2 in §9.4.3 uses a separate synthetic example with a <code>99.82%</code> drop in pitch variance to illustrate monotone speech.</li>
 </ol>
 </details>
 <p><a id="e09-07"></a></p>
@@ -2224,8 +2224,8 @@ $$</p>
     </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="08_music-sfx-av-generation.html">← Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a><a href="10_sft-preference-and-audio-rl.html">Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL →</a></nav>
     <footer class="footer-meta">
-      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>7f712310fb59</code></div>
+      <div>Information cutoff: 2026-12-15</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
     </footer>
   </main>
 </div>

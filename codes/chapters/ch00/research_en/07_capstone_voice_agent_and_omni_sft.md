@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../research/07_capstone_voice_agent_and_omni_sft.md) ｜ **English**
 
-> **Handbook Scope**: Ties together all 25 chapters (`Ch 00–22`) via two runnable production builds: Workshop 1 builds a sub-400 ms WebRTC Voice Agent with non-blocking Remote MCP; Workshop 2 runs 500-clip bilingual curation, `ms-swift` LoRA SFT, Four Red Lines auditing, and cloud/edge quantized serving.
+> **Handbook scope**. Workshop 1 builds a WebRTC Voice Agent with non-blocking Remote MCP and targets a first response under 400 ms. Workshop 2 aims to retain 500 Mandarin and English clips for `ms-swift` LoRA tuning, the Four Red Lines audit and quantized deployment in the cloud and at the edge.
 >
 > **Environment & Evidence**: Run commands inside isolated `uv` envs without modifying root zero-GPU `.venv`. Badges follow [`README.md`](README.md) (`[A-Source Verified]`, `[B-Official Docs & Paper]`, `[C-Isolated GPU Recipe]`); licenses align with [`SOURCES.lock.json`](../SOURCES.lock.json).
 
@@ -901,18 +901,18 @@ if __name__ == "__main__":
 >   - §3.2 bilingual MER retention: `base_mer = 0.2105` drops to `sft_mer = 0.0`, `text_drop_pp = 0.8` (`<= 1.5 pp`), `sft_passed = true`;
 >   - §3.3 Four Red Lines + Gate 5: `passing_candidate.approved = true` (`rtf_hop = 0.525`, `ser_drop_pp = 1.2`, `si_sdr_drop_db = 0.8`), `blocked_candidate.approved = false` (flags `rl4_artifact_probes` and `gate5_compliance`).
 
-This workshop starts from 500 raw ZH/EN clips and walks through commercial-safe curation, contamination blocking, `ms-swift` LoRA SFT, the Four Red Lines audit, and cloud/edge quantized deployment.
+The goal is to retain 500 Mandarin and English clips after cleaning, deduplication and authorization checks. Allow for rejections when preparing candidates. The example uses six simulated records and keeps two. The `limit=500` argument caps the output count. Before §3.2, prepare both training manifests from independently reviewed data and verify the counts and audio paths.
 
-### 3.1 500-Clip Bilingual Curation, Acoustic MinHash & 4-Layer License Gate (`[C-Isolated GPU Recipe]`)
+### 3.1 Bilingual Curation, Acoustic MinHash and Four-Layer License Checks (Target of 500 Retained Clips, `[C-Isolated GPU Recipe]`)
 
-Following `Ch 9` ([`09_data-engineering-and-multimodal-pretraining.md`](../../../../chapters_en/09_data-engineering-and-multimodal-pretraining.md)) and Ch 10 `E10-04`/`E10-05`, apply five consecutive gates:
+Following `Ch 9` ([`09_data-engineering-and-multimodal-pretraining.md`](../../../../chapters_en/09_data-engineering-and-multimodal-pretraining.md)) and Ch 10 `E10-04`/`E10-05`, prepare and check each record as follows.
 
 - **Segmentation**: 16/24 kHz mono WAV; slice 3–30 s single-speaker spans via `silero-vad` (MIT) plus `pyannote/speaker-diarization-3.1` (MIT) or `Streaming Sortformer v2` (CC-BY-4.0, `arXiv:2507.18446`).
 - **ASR Alignment**: Transcribe with `Qwen3-ASR-1.7B` (Apache-2.0, `arXiv:2601.21337`) or `faster-whisper` (MIT), dropping repetition loops.
 - **Quality Gate**: Enforce `DNSMOS OVRL >= 3.0`, `SNR >= 15 dB`, and clipping `< 0.1%`.
 - **Candidate retrieval**. Use 4-gram MinHash (16 bands of 8) to propose pairs. Record tokenizer revision, split checksum and hash configuration for both sources. This fixed integer fixture uses the listed tokens, BLAKE2b-64, the multipliers below and little-endian keys. Store the original sets with `build_index`. Confirm a candidate at exact Jaccard ≥0.75. The approximate knee of 0.71 cannot guarantee recall; see LSH S-curve and collapse in [`fig156`](../../../../figures_en/fig156_ch09_lsh_scurve_synthetic_collapse.png).
 - **Coverage**. Compare every pair in a small labeled fixture. Of two probes with exact similarity 6/8, only the one ending in 88 matches. The one ending in 101 is missed. Report misses separately for each held-out suite. For 16-bit mono PCM count both rails (−32768 and 32767) over all original samples before gain changes. Missing counts fail quality screening.
-- **4-Layer License Gate**: Isolate commercial **`Emilia-YODAS`** (CC-BY-4.0, `arXiv:2501.15907`) from NC `Emilia`/`WenetSpeech`/`Qwen2.5-Omni-3B` and reject **`GPL-3.0`** deps like `Seed-VC` (`arXiv:2411.09943`).
+- **Ingestion and dependency checks**. Keep `Emilia-YODAS` (`arXiv:2501.15907`) separate from original `Emilia`. Check the four fields from §9.2.3 against a reviewed record. The fixture below recognizes one fictitious permission ID and one matching set of metadata. For actual data, check scope, expiry and withdrawal for each clip independently. Audit code dependencies such as `Seed-VC` (`arXiv:2411.09943`) separately in the §3.3 SBOM. The example writes JSONL only.
 
 ```python
 """Workshop 2: Acoustic MinHash dedup, eval-leak block & 4-layer license gate."""
@@ -921,17 +921,16 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-import re
 import tempfile
 from typing import Any
 
 import numpy as np
 
-# Match strong-copyleft (GPL/AGPL) and non-commercial tokens on SPDX boundaries
-# so weak-copyleft LGPL-3.0 is never falsely blocked.
-BANNED_LICENSE_RE = re.compile(
-    r"(?<![A-Z0-9-])(?:A?GPL(?:V?|-)(?:2(?:\.0)?|3(?:\.0)?)|CC-BY-NC(?:-[A-Z0-9.]+)*|CPML-NC|NON-?COMMERCIAL)(?![A-Z0-9])"
-)
+# Fictional reviewed record for this dry run only. Load a trusted register in production.
+REVIEWED = {
+    "demo-consent-001": {"code": "Apache-2.0", "teacher_weights": "Apache-2.0",
+                         "raw_audio_split": "CC-BY-4.0"},
+}
 
 
 def grams(tokens):
@@ -993,12 +992,16 @@ def recall_probe(reference, probes):
     return {"actual": actual, "missed": missed}
 
 
-def license_violations(layers: dict[str, str]) -> list[str]:
-    bad: list[str] = []
-    for layer_name in ("code", "weights", "upstream_data", "embedded_deps"):
-        val = layers.get(layer_name, "UNKNOWN").upper().strip()
-        if not val or val == "UNKNOWN" or BANNED_LICENSE_RE.search(val):
-            bad.append(f"{layer_name}={val or 'UNKNOWN'}")
+def license_violations(layers: object) -> list[str]:
+    if not isinstance(layers, dict):
+        return ["license_layers"]
+    proof = layers.get("consent_proof")
+    if not isinstance(proof, str) or proof not in REVIEWED:
+        return ["consent_proof"]
+    expected = REVIEWED[proof]
+    bad = [key for key, value in expected.items() if layers.get(key) != value]
+    if layers.keys() - expected.keys() - {"consent_proof"}:
+        bad.append("unexpected field")
     return bad
 
 
@@ -1022,7 +1025,7 @@ def curate_manifest(
         if not quality_ok or not clip_ok(rec):
             stats["quality"] += 1
             continue
-        if license_violations(rec["license_layers"]):
+        if license_violations(rec.get("license_layers")):
             stats["license"] += 1
             continue
         keys = lsh_keys(minhash_sig(rec["acoustic_tokens"]))
@@ -1043,7 +1046,8 @@ def curate_manifest(
                         {"role": "assistant", "content": rec["transcript"]},
                     ],
                     "audios": [rec["wav_path"]],
-                    "meta": {"clip_id": rec["clip_id"], "lang": rec["lang"]},
+                    "meta": {"clip_id": rec["clip_id"], "lang": rec["lang"],
+                             "license_layers": rec["license_layers"]},
                 },
                 ensure_ascii=False,
             )
@@ -1057,11 +1061,11 @@ def curate_manifest(
 if __name__ == "__main__":
     clean_lic = {
         "code": "Apache-2.0",
-        "weights": "Apache-2.0",
-        "upstream_data": "CC-BY-4.0",
-        "embedded_deps": "MIT",
+        "teacher_weights": "Apache-2.0",
+        "raw_audio_split": "CC-BY-4.0",
+        "consent_proof": "demo-consent-001",
     }
-    nc_lic = dict(clean_lic, upstream_data="CC-BY-NC-4.0")
+    nc_lic = dict(clean_lic, raw_audio_split="CC-BY-NC-4.0")
     eval_tokens = [901, 902, 903, 904, 905, 906, 907, 908]
     eval_index = build_index([eval_tokens])
     a = [12, 45, 7, 99, 3, 18, 42, 7, 55, 11]
@@ -1121,7 +1125,7 @@ if __name__ == "__main__":
 
 ### 3.2 Multi-Stage `ms-swift` LoRA SFT & Anti-Forgetting Text Replay (`[A-Source Verified]` / `[C-Isolated GPU Recipe]`)
 
-Audio-only tuning ($\rho_{\mathrm{txt}}=0$) triggers `E10-02` voice-tax forgetting. Matching the `Ch 9`/`Ch 10` Pareto knee ($\rho_{\mathrm{txt}} \in [0.45, 0.55]$) and the multi-stream SFT anti-forgetting mask in [`fig166`](../../../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png), mix 500 curated clips 1:1 with 500 commercial text replay items ($\rho_{\mathrm{txt}}=0.50$).
+Following the replay example in `E10-02` and the multi-stream SFT mask in [Figure 166](../../../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png), combine 500 retained clips with 500 authorized text instructions. Uniform sampling gives an expected text example fraction of $\rho_{\mathrm{txt}}=0.50$. Track the fraction of effective tokens separately because examples can differ in length.
 
 On Apache-2.0 **`Qwen/Qwen2.5-Omni-7B`** (`arXiv:2503.20215`), Stage 1 warms up the audio aligner into `output/stage1_aligner`, and Stage 2 loads that checkpoint directly for joint LoRA SFT.
 
@@ -1422,10 +1426,10 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 >
 > | If X Fails | Check Y (First Diagnostics & Immediate Fix) |
 > | :--- | :--- |
-> | Valid corpora rejected in bulk under `license` by `curate_manifest` | Confirm every record populates all four `license_layers` keys (`code`/`weights`/`upstream_data`/`embedded_deps`); any missing key triggers `UNKNOWN` rejection |
+> | `curate_manifest` rejects a clip under `license` | Check the four fields `code`, `teacher_weights`, `raw_audio_split` and `consent_proof` against the reviewed entry. Keep repository metadata such as `embedded_deps` outside this object. |
 > | ZeRO-3 multi-GPU SFT deadlocks or hangs on step 1 | Verify `ENABLE_AUDIO_OUTPUT=0` is exported before `swift sft` to bypass the unused Talker branch (details in [HB-03](03_training_sft_and_rl_recipes.md) §2.4) |
 > | Stage 2 finishes yet audio aligner warmup gains vanish | Check that `model:` in YAML points to `output/stage1_aligner`, not the raw base model (which silently discards Stage 1 weights) |
-> | Bilingual MER improves but pure-text logic drops `> 1.5 pp` | Confirm `commercial_text_replay_500.jsonl` is included in `dataset` so text replay holds the $\rho_{\mathrm{txt}} \approx 0.50$ Pareto knee |
+> | Bilingual MER improves but pure-text logic drops `> 1.5 pp` | Check that `dataset` includes `commercial_text_replay_500.jsonl`. Inspect the sampled example mix and effective token counts, then tune replay on held-out data |
 > | Red Line 4 fails (`ser_drop_pp > 2.0` or metallic vocoder buzz) | Check whether quantization accidentally pushed vocoder tail layers to `INT4` (keep `FP16`/`FP32`) or ran `W4A4` on the continuous audio encoder (verify in Lab 6 Tab `6A`) |
 > | `swift export` misses `checkpoint-best` or `vllm serve --omni` errors on missing Talker | Resolve `ms-swift` versioned `v0-*/checkpoint-N` subdirs via symlink; because `ENABLE_AUDIO_OUTPUT=0` exports Thinker weights only, re-assemble base Talker/Token2Wav shards or serve Thinker-only mode |
 > | Cloud `vllm serve` hits OOM or `TTFA p95 > 400 ms` | Verify `--quantization fp8 --kv-cache-dtype fp8 --enable-prefix-caching` flags are set and concurrency fits within single-GPU HBM bandwidth |

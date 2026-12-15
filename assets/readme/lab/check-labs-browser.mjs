@@ -174,7 +174,18 @@ async function replay(n, lang) {
     click("#resetBtn"); state("reset", idle);
     click("#cafeToggle");
   } else if (n === 5) {
-    state("default", { outMos: "4.41" });
+    state("default", { outMos: "4.41", valWer: "4.36%", explainWer: /β_KL=0\.0250/ });
+    const label = key => el('[data-i18n="' + key + '"]').innerText;
+    require(/模拟自然度|Simulated naturalness/.test(label("kMos")), "Missing simulated naturalness label");
+    click("#duplexDetails summary");
+    state("duplex-mask", { valLeak: "0.0000", outFcdr: "78.1%" });
+    require(/模拟推理|Simulated reasoning/.test(label("kFcdr")), "Misleading benchmark label");
+    require(/共享参数|Shared weights/.test(label("gLeak")), "Missing shared-parameter caveat");
+    require(/OpenBookQA.*73\.7%.*MMSU.*56\.2%/.test(label("gFcdr")), "Table 4 mismatch");
+    click("#maskToggle");
+    state("duplex-global", { valLeak: "0.1000" });
+    click("#maskToggle");
+    click("#duplexDetails summary");
     const sigma = L => Math.sqrt((0.1 * 1.15 ** 2 + 0.00025 ** 2) / L).toFixed(6);
     click("#tab-gspo"); tab("gspo");
     state("gspo", { gspoTheory: new RegExp(sigma(128)) });
@@ -185,17 +196,27 @@ async function replay(n, lang) {
     state("cold", { tgVal: "0.05", diffroRuns: /0\.05/, outDiff: /^\d+\.\d+×/ });
     slide("tgRange", 3); state("hot", { tgVal: "3.00" });
     click("#ceABtn"); tab("grpo"); state("ceA-GRPO", { outCol: /^100/, outAdv: /^0(?:\.0+)?$/ });
-    click("#ceBBtn"); tab("wer"); state("ceB-WER", { outMos: "3.27" });
+    click("#ceBBtn"); tab("wer"); state("ceB-WER", { outMos: "3.27", valWer: "2.87%", explainWer: /β_KL=0\.0010/ });
     click("#resetBtn"); state("reset", { outMos: "4.41" });
     require(read("tgVal") === "1.00" && read("badgeGspo").includes("L=128"), "Lab 5 reset");
   } else {
-    const baseline = { outVram: "10.31 GiB", outStreams: /^140\b/, outPesq: "3.16" };
+    const baseline = { outVram: "10.31 GiB", outStreams: /^140\b/, outPesq: "2.99", outSisdr: "19.62 dB" };
     state("default", baseline);
+    require(/50k.*2\.99.*2\.32.*FP32.*3\.21.*3\.16/.test(read("vocPunchline")), "Training stages mixed");
+    click('[data-voc="fp16"]');
+    state("fp16-unreported", { outPesq: "—", outSisdr: "—", paExplain: /^FP16.*FP32/ });
+    click('[data-voc="int8"]');
+    state("int8", { outPesq: "2.74", outSisdr: "18.42 dB", paExplain: /^INT8(?=.*50k)(?=.*2\.74)(?=.*18\.42 dB)/ });
+    click('[data-voc="tmimi"]');
+    click('[data-llm="int4"]');
+    click('[data-enc="int4"]');
+    state("toy-probes", { valLex: "100.0%", outSer: "55.0%", valFric: "-2.06 dB" });
+    click("#resetBtn");
     slide("targetRange", 141);
     state("over-budget", { ...baseline, outTarget: /141.*(超出|exceeds)/ });
     click("#tab-6b"); tab("6b"); state("FOA", { outDoa: "+45.0°" });
     click("#ceBBtn"); tab("6b"); state("ceB-mono", { outDoa: /无解|N\/A/, outInt: "0.000" });
-    click("#ceABtn"); tab("6a"); state("ceA-INT4", { outPesq: "2.32", outStreams: /^140\b/ });
+    click("#ceABtn"); tab("6a"); state("ceA-INT4", { outPesq: "2.32", outSisdr: "15.82 dB", outStreams: /^140\b/ });
     click("#resetBtn"); state("reset", { ...baseline, outTarget: /^140 / });
   }
   click("#langBtn"); state("switch", n === 4 ? { summaryBox: /11[～–]12/ } : {}, other);

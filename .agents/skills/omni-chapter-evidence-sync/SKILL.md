@@ -9,7 +9,7 @@ description: >-
 
 # Omni Chapter & Evidence Sync Runbook
 
-Ground truth: **25 + 25** chapters, **8 + 8** Layer-2 handbooks, **84** language-bar docs, **209** H2 sections, **681** `$$` display blocks, **544** `\tag{c-k}` equations, **869** active arXiv IDs (**29** primary + **840** in `paper_readings.tsv`), **92** `claim_readings.json` records, and **176** catalog rows (**88** datasets + **88** benchmarks) / **1,154** benchmark fields.
+Ground truth: **25 + 25** chapters, **8 + 8** Layer-2 handbooks, **84** language-bar docs, **209** H2 sections, **681** `$$` display blocks, **544** `\tag{c-k}` equations, **892** active arXiv IDs (**29** primary + **863** in `paper_readings.tsv`), **92** `claim_readings.json` records, and **176** catalog rows (**88** datasets + **88** benchmarks) / **1,154** benchmark fields.
 
 ## 1. 1:1 Bilingual Structural Parity Contracts
 
@@ -24,14 +24,14 @@ Every edit to `chapters/*.md` MUST be mirrored in `chapters_en/*.md` (and `codes
 
 Editing text near citations, claims, or benchmarks invalidates SHA-256 digests or line-span anchors. Update affected ledgers in the same commit:
 
-1. **Active arXiv Set (`reports/reference_titles.json` — exact `869` IDs)**:
+1. **Active arXiv Set (`reports/reference_titles.json` — exact `892` IDs)**:
    - The active arXiv ID set extracted from ZH (`chapters/` + `research/`) MUST match the EN set AND `reports/reference_titles.json` with zero drift.
    - Never introduce any of the **21** `denylisted_arxiv_ids` or **6** `retired_acronyms` in `scripts/book_manifest.json`.
    - Adding/removing an arXiv ID requires updating BOTH ZH & EN, `reports/reference_titles.json`, and `reports/paper_readings.tsv`.
 2. **Claim & Upstream Ledgers (`reports/claim_readings.json` — `92` claims; `reports/upstream_readings.json` — `29` repos / `49` files)**:
    - Each claim record pins `document`, `same_line` (a list of substring tokens), `text_sha256` (a bilingual dict `{"zh": ..., "en": ...}`), and `reading_sha256` (computed via `scripts/review_evidence.py:reading_digest(row)`).
    - Inspect a specific claim with `.venv/bin/python scripts/review_evidence.py --claim <ID>`. `scripts/review_evidence.py --check` validates all four evidence ledgers (`reports/claim_readings.json`, `reports/upstream_readings.json`, `reports/paper_readings.tsv`, and `reports/reference_titles.json`). If you edit a tracked line, verify `same_line` matches uniquely, re-verify against the primary source, and recompute `text_sha256` and `reading_sha256`.
-3. **Paper Readings (`reports/paper_readings.tsv` — `840` rows)**:
+3. **Paper Readings (`reports/paper_readings.tsv` — `863` rows)**:
    - Columns `zh` and `en` pin `path:LINE` or `path:START-END` spans (same logical document, `end - start <= 8`, must contain the base arXiv ID), `source` requires a versioned arXiv URL (`...vN`), `verdict_at_review` in `{supported, limited, contradicted, bibliography}`, `passage` in `{unchanged, edited}`.
    - Inserting/deleting lines above a cited passage shifts line numbers: relocate `zh`/`en` spans in `reports/paper_readings.tsv` and recompute `reading_sha256` via `scripts/paper_readings.py:record_digest(row, spans)`.
    - Never blindly re-hash after changing a factual claim—re-read the cited primary passage first.

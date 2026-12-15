@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8f183a94afe5">
+<meta name="tutorial-source-digest" content="d86a6c98e5e8">
 <title>第 6 章 · 语音合成、零样本克隆与对话式发声 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -401,7 +401,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -586,7 +586,7 @@ window.MathJax = {
 </ol>
 <blockquote>
 <p><strong>30 秒热身手算：把一条“噪声 $\to$ 语音”直线流算明白</strong></p>
-<p>在进入公式前，先用 1 维两点例子感受 <strong>OT-CFM 直线流匹配</strong>（<code>§6.2</code> 核心）：假设某元音的初始高斯噪声在 $x_0 = -1.0$，目标共振峰特征在 $x_1 = +3.0$，流时间 $\tau$ 从 $0$ 走到 $1$。直线路径就是线性插值 $x_\tau = (1-\tau)x_0 + \tau x_1 = -1.0 + 4.0\tau$，其恒定搬运速度就是终点减起点：$u = x_1 - x_0 = 3.0 - (-1.0) = \mathbf{+4.0}$。于是走半程到 $\tau=0.5$ 时正好落在 $x_{0.5} = -1.0 + 0.5\times 4.0 = \mathbf{+1.0}$，再走半步就一步不差抵达 $+3.0$——全句所有帧并行推进，永远不会复读卡带！而自回归路线则是逐帧问“前面念了 $a_1\dots a_{t-1}$，下一帧最像哪个语音 token”，两者的优劣由此一目了然。</p>
+<p>先用一维元音特征试算 <strong>OT-CFM 直线流匹配</strong>。取初始噪声 $x_0=-1.0$、目标特征 $x_1=+3.0$，流时间 $\tau$ 从 $0$ 走到 $1$。线性插值给出 $x_\tau=(1-\tau)x_0+\tau x_1=-1.0+4.0\tau$，速度为 $u=x_1-x_0=3.0-(-1.0)=\mathbf{+4.0}$。半程 $x_{0.5}=-1.0+0.5\times4.0=\mathbf{+1.0}$，再走半步抵达 $+3.0$。这是已知两端时的训练路径。推理时终点未知，要用模型估计速度。</p>
 </blockquote>
 <p>有了这套直觉后，只需扫一眼下方 <strong>4 象限轻量坐标卡</strong>（每象限仅留 2–3 个标杆锚点，完整模型清单见后文各节与 <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>）与最小操作指标盒，即可轻松定位全章内容：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（架构象限 / 生成机制）"><table>
@@ -601,21 +601,21 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><strong>象限 Ⅰ：离散 AR / 混合流式</strong></td>
-<td>离散 token + 因果 AR（直出或配因果 CFM）</td>
+<td>因果 AR 预测离散 token，后接编解码器或流匹配模块</td>
 <td>VALL-E、CosyVoice 3、Qwen3-TTS</td>
-<td>韵律最活、TTFA 约 <code>97–150 ms</code>（<strong>§6.1</strong>）</td>
+<td>检查生成顺序、首包大小与前瞻（<strong>§6.1</strong>）</td>
 </tr>
 <tr>
 <td><strong>象限 Ⅱ：掩码离散扩散</strong></td>
 <td>离散 token + 并行余弦解蔽或块扩散</td>
 <td>SoundStorm、MaskGCT、Chatterbox-Flash</td>
-<td>并行免复读、可流式化（§6.2 预览 / <strong>第 16 章</strong>）</td>
+<td>多位置并行更新，流式能力取决于分块设计（§6.2、<strong>第 16 章</strong>）</td>
 </tr>
 <tr>
 <td><strong>象限 Ⅲ：连续流匹配 / DiT</strong></td>
-<td>连续梅尔/潜变量 + OT-CFM 直线流</td>
-<td>Matcha-TTS、F5-TTS、Kokoro-82M</td>
-<td>零循环高吞吐、显式控时长（<strong>§6.2</strong>）</td>
+<td>连续梅尔谱或潜变量 + 条件速度场</td>
+<td>Matcha-TTS、F5-TTS、ZipVoice</td>
+<td>并行合成，须给定或估计输出长度（<strong>§6.2</strong>）</td>
 </tr>
 <tr>
 <td><strong>象限 Ⅳ：无 Tokenizer 连续 AR</strong></td>
@@ -629,7 +629,7 @@ window.MathJax = {
 <p><strong>最小操作指标盒（TTS 评测四组速查，详表与陷阱见第 14 章）</strong></p>
 <ol>
 <li><strong>可懂度 <code>WER</code> / <code>CER</code>（%，$\downarrow$）</strong>：用固定参考 ASR（英 <code>Whisper-large-v3</code>、中 <code>Paraformer-zh</code>）回译合成语音算错率，跨模型对比须锁定同一裁判与归一化。</li>
-<li><strong>音色相似度 <code>SIM-o</code> vs. <code>SIM-r</code>（$[0,1]$，$\uparrow$）</strong>：<code>WavLM-large</code> 嵌入余弦。<code>SIM-o</code> 对照<strong>真实参考音</strong>，<code>SIM-r</code> 对照<strong>编解码重建音</strong>（后者会掩盖编解码失真）。</li>
+<li><strong>音色相似度 <code>SIM-o</code> 与 <code>SIM-r</code>（原始余弦 $[-1,1]$，$\uparrow$）</strong>。用同一 <code>WavLM-large</code> 编码器提取嵌入。<code>SIM-o</code> 对照原始参考音，<code>SIM-r</code> 对照编解码重建音，共同失真可能抬高后者。</li>
 <li><strong>自然度代理 <code>UTMOS</code>（$\uparrow$）与 <code>TTSDS2</code>（$\uparrow$）</strong>：前者粗筛、后者以 2-Wasserstein 分布距离对齐真人听测（<code>2506.19441</code>），二者均不可替代盲听 MOS/CMOS。</li>
 <li><strong>首包延迟 <code>TTFA</code>（$\mathrm{ms}$，$\downarrow$）与实时率 <code>RTF</code>（$\downarrow$）</strong>：收到首段文本至吐出首帧可播波形的耗时；<code>RTF &lt; 1</code> 为快于实时，须按新增音频时长归一化。</li>
 </ol>
@@ -664,8 +664,8 @@ window.MathJax = {
 <tr>
 <td><strong>Qwen3-TTS-12Hz</strong>（<strong>Apache-2.0</strong>）</td>
 <td>1 语义 + 15 RVQ，<strong>$12.5\ \mathrm{Hz}$</strong></td>
-<td>双轨 AR + 轻量因果 ConvNet；支持自然语言音色设计</td>
-<td>首包约 <strong>$97\ \mathrm{ms}$</strong>（vLLM $64\ \mathrm{ms}$）</td>
+<td>双轨 AR + 轻量因果卷积解码器</td>
+<td><a href="https://arxiv.org/html/2601.15621v1">表 2</a> 单并发首包，0.6B 为 97 ms，1.7B 为 101 ms</td>
 </tr>
 <tr>
 <td><strong>Spark-TTS</strong>（NC-SA <code>L05</code>）</td>
@@ -705,10 +705,10 @@ window.MathJax = {
 </thead>
 <tbody>
 <tr>
-<td><strong>CosyVoice 1 / 2 / 3</strong>（<strong>Apache-2.0</strong>）</td>
-<td>$25\ \mathrm{Hz}$ 语义 + 块因果 OT-CFM + HiFTNet（因果谐波-iSTFT 声码器）</td>
-<td>上下文续写、内联拼音修补与可微奖励对齐（§10.4）</td>
-<td>双向流式首包 <strong>$150\ \mathrm{ms}$</strong></td>
+<td><strong>CosyVoice 2 / 3</strong>（<strong>Apache-2.0</strong>）</td>
+<td><a href="https://arxiv.org/html/2412.10117v1">第 2 代</a>和<a href="https://arxiv.org/html/2505.17589v2">第 3 代</a>均以 $25\ \mathrm{Hz}$ 生成语音 token</td>
+<td>分块流匹配合成，上下文续写。奖励对齐见 §10.4</td>
+<td><code>E06-04</code> 的首包教学预算为 $150\ \mathrm{ms}$</td>
 </tr>
 <tr>
 <td><strong>FireRedTTS-2</strong>（<strong>Apache-2.0</strong>）</td>
@@ -789,7 +789,7 @@ window.MathJax = {
 <p id="eq-6-8" class="equation-anchor">$$\mathrm{RTF}_{\mathrm{steady}} = \frac{N_{\mathrm{chunk}}\cdot t_{\mathrm{LM}} + t_{\mathrm{dec}}}{N_{\mathrm{chunk}} / f_r} \lt  1 \tag{6-8}$$</p>
 <p>在实验 <code>E06-04</code> 的参数化瀑布对比中，四类代表管线的首包延迟差距清晰可见（Qwen3-TTS 行以官方实测分解为锚点，其余为教学参数）：</p>
 <ul>
-<li><strong>Qwen3-TTS-12Hz</strong>：官方 0.6B 首包 $\mathbf{97\ \mathrm{ms}}$ = LM TTFP $93\ \mathrm{ms}$ + 解码 $4\ \mathrm{ms}$，1.7B 为 $\mathbf{101\ \mathrm{ms}}$（<code>2601.15621</code> 表 2）；四段参数化预算与线上 TTFA 口径见<a href="13_streaming-serving-edge.html#sec-13-1-4">第 13 章 §13.1.4</a>；</li>
+<li><strong>Qwen3-TTS-12Hz</strong>。作者用内部 vLLM V0 引擎测得单并发 0.6B 首包为 $93+4=97\ \mathrm{ms}$，1.7B 为 $97+4=101\ \mathrm{ms}$（<code>2601.15621</code> 表 2）。解码器无需未来帧，测试却把四帧攒成一包，即 $4/12.5=0.32$ 秒语音。包内语音长度、生成耗时与用户听到首音的时间要分开记录，见<a href="13_streaming-serving-edge.html#sec-13-1-4">第 13 章 §13.1.4</a>。</li>
 <li><strong>FireRedTTS-2</strong>：$12.5\ \mathrm{Hz}$ 双 Transformer 交错流，首包为 $\mathbf{140.0\ \mathrm{ms}}$；</li>
 <li><strong>CosyVoice 2/3</strong>：$25\ \mathrm{Hz}$ 语义流配块感知因果流匹配（$N_{\mathrm{chunk}}=5,\ N_{\mathrm{la}}=3$），首包约 $\mathbf{150.0\ \mathrm{ms}}$；</li>
 <li><strong>离线全句 NAR 模型</strong>：须等完 $24$ token 整句文本加全句 DiT 积分，$800 + 260 = \mathbf{1{,}060.0\ \mathrm{ms}}$，Qwen3-TTS-12Hz 首包响应快了 <strong>$\mathbf{10.93\times}$</strong>。</li>
@@ -812,24 +812,24 @@ CosyVoice (150 ms) : [等字 50][LM 60][CFM 30][OLA 10]▶ 发声!
 <p><strong>三步读懂<a class="fig-ref" href="#fig-107">图 107</a></strong>：</p>
 <ol>
 <li><strong>先扫顶部共享输入横条</strong>：三条路线接收完全相同的任务——<code>3 s 音色参考 + 文本“今天天气真不错” → [B, T, d] 声学表征 → 24/48 kHz 波形</code>。</li>
-<li><strong>从左到右逐列对照核心机理</strong>：<strong>左栏 ①</strong> 为串行 AR 语义 LM + 因果流（<code>CosyVoice 2/3 · Qwen3-TTS</code>），靠因果掩码逐帧预测、首包极快（<code>97–150 ms</code>），但红箭标出第 $s'_3 \to s'_4$ 步的<strong>暴露偏差</strong>误差累积；<strong>中栏 ②</strong> 为并行 OT-CFM 直线流 DiT（<code>F5-TTS · E2-TTS · ZipVoice</code>），把 <code>[参考谱 || 掩码区]</code> 沿直线速度 $v_\theta \approx z_1 - z_0$ 全帧并行积分，无串行漂移；<strong>右栏 ③</strong> 为并行迭代去掩码（<code>MaskGCT</code>），按余弦掩码率 $\gamma(t)=\cos(\frac{\pi t}{2})$ 分轮锁定全句双向离散码本。</li>
-<li><strong>落脚到底部权衡卡</strong>：流式低延迟选左栏 ①，零复读高吞吐选中间 ②，全局双向离散可控选右栏 ③。</li>
+<li><strong>比较生成次序</strong>。左栏 ① 的红箭头 $s'_3 \to s'_4$ 表示前一步的输出会进入下一步的条件。CosyVoice 2/3 与 Qwen3-TTS-25Hz 后接流匹配。Qwen3-TTS-12Hz 的实际帧率为 12.5 Hz，后接因果卷积解码器。中栏 ② 的 F5-TTS 等在每个积分步并行更新声学帧。右栏 ③ 的 MaskGCT 按余弦掩码率 $\gamma(t)=\cos(\frac{\pi t}{2})$ 分轮确定离散 token。</li>
+<li><strong>核对实际约束</strong>。交互式合成先测首包与前瞻，整句并行合成先测时长预测偏差。三条路线都应在长数字串上逐字核对漏读与复读。</li>
 </ol>
 <h3 id="sec-6-1-5">6.1.5 失效边界</h3>
 <blockquote>
-<p><strong>本节失效边界</strong>：纯自回归与上下文续写 TTS 虽然零样本表现力最强、流式首包可压至 $100\sim 150\ \mathrm{ms}$，但只要未施加重复感知约束或后期奖励对齐，在绕口令、重复数字串与超长句上仍存在不可忽视的跳词与复读概率；同时，上下文声学续写会把参考音频里的背景底噪、混响与 ASR 转写错误一并复制进合成结果。</p>
+<p><strong>本节失效边界</strong>。给语音助手一串重复数字，在中途打断。合成器已经读到哪一位，用户又听到了哪一位？<a href="https://arxiv.org/html/2612.21839v1">AFTER</a>（<code>arXiv:2612.21839v1</code>）冻结自回归 TTS，用高斯混合隐马尔可夫模型跟踪各注意力头对齐到的文本位置。软掩码引导生成，另用少量已对齐的文本和语音训练校准器来估计词边界。若最后两个词仍在播放缓冲区，回滚时须以<a href="12_voice-agent-engineering.html#sec-12-3-2">客户端已播时间</a>为准。</p>
 </blockquote>
 <hr />
 <h2 id="sec-6-2">6.2 非自回归流匹配与掩码生成 TTS：F5-TTS、Matcha-TTS、MaskGCT 与 Kokoro</h2>
-<p>自回归路线擅长灵活停顿与流式响应，却绕不开逐帧串行解码与暴露偏差。非自回归（NAR）路线反向发力：把整段目标梅尔谱或连续潜变量视为一张并行张量，通过常微分方程（ODE）数值积分或并行掩码填空一次性还原全部声学帧，天然杜绝无限复读，并在批量吞吐与确定性时长控制上占据优势。</p>
+<p>整句非自回归（NAR）合成先确定输出长度，再并行更新各位置。固定长度限制了输出总帧数，仍可能在一处重复音节、在另一处漏字。<a href="https://huggingface.co/meituan-longcat/LongCat-AudioDiT2-AR-2.5B">LongCat-AudioDiT2 模型卡</a>还给出了块自回归版本。块内可以用流匹配并行生成，块间仍依赖前文。判断能否流式输出时，要看下一块需要哪些输入。</p>
 <h3 id="sec-6-2-1">6.2.1 物理与信息论直觉：为何直线流场配“前密后疏”时间网格能大幅压缩推理步数？</h3>
-<p>把从随机高斯噪声生成清晰语音想象成把一团杂乱无章的雾气搬运成一座棱角分明的共振峰雕塑。传统扩散模型走的是弯弯曲曲的随机布朗路径，走大步就会偏离雕塑表面，因此需要几十甚至上百步微调；<strong>最优传输条件流匹配（OT-CFM）</strong>（Lipman 等，<code>arXiv:2210.02747</code>）在训练时强迫每对起点与终点沿匀速直线搬运，使得整体边缘速度场也大幅拉直。</p>
+<p><strong>最优传输条件流匹配（OT-CFM）</strong>为固定的一对噪声与语音特征构造直线路径（Lipman 等，<code>arXiv:2210.02747</code>）。推理时只知道当前位置、时间与条件。多条路径经过同一区域时，模型需要综合不同的速度方向，积分得到的轨迹仍可能弯曲。</p>
 <blockquote>
 <p><strong>前置微引桥（DiT 与并行掩码预测）</strong>：下文高频出现两种主干机制，在此给出零前向依赖的最小直觉定义。<strong>扩散 Transformer（DiT）</strong>以标准双向 Transformer 替代传统卷积 U-Net 来预测连续速度场，并在每一层通过<strong>自适应层归一化（AdaLN-Zero）</strong>将流时间 $\tau$ 与文本/说话人条件映射为缩放、平移与残差门控向量（完整结构推导见<a href="08_music-sfx-av-generation.html#sec-8-1">第 8 章 §8.1</a>）。<strong>并行掩码 token 预测（Masked Token Prediction）</strong>则放弃从左到右逐帧自回归，令双向 Transformer 在 $R$ 轮迭代中按余弦比例逐步解蔽最高置信度的离散语音 token（完整连续时间吸收态离散扩散理论见<a href="16_continuous-and-diffusion-audio-lm.html#sec-16-3">第 16 章 §16.3</a>）。</p>
 </blockquote>
 <figure id="fig-92" class="book-figure"><a class="figure-original" href="../figures/fig92_concept_otcfm_vs_diffusion.png" title="点击查看原尺寸图"><img alt="图92 最优传输条件流匹配（OT-CFM）直线路径与弯曲扩散路径对比及 CFG 引导几何" src="../figures/fig92_concept_otcfm_vs_diffusion.png" /></a><figcaption>图92 最优传输条件流匹配（OT-CFM）直线路径与弯曲扩散路径对比及 CFG 引导几何</figcaption></figure>
 <p>读<a class="fig-ref" href="#fig-92">图 92</a> 可见：左栏传统扩散路径大幅弯曲，大步 Euler 积分必然沿切线偏离；中栏 OT-CFM 条件路径 $\mathbf{x}_\tau = (1-\tau)\mathbf{x}_0 + \tau\mathbf{x}_1$ 以常速度 $\mathbf{x}_1 - \mathbf{x}_0$ 笔直前进；右栏无分类器引导（CFG）沿“条件减无条件”方向 $\mathbf{v}_c - \mathbf{v}_u$ 线性外推。</p>
-<p>不过，即使单样本条件路径笔直，把成千上万种不同元音、音高和说话人的直线叠加成<strong>边缘速度场</strong>后，交叉路口处仍然存在弯曲——而且弯曲最剧烈的“分叉选择期”恰恰发生在流时间 $\tau \approx 0$ 附近，此时噪声团刚要决定落入哪个音素与韵律骨架。一旦过了前半程、各分支各行其道，后半段轨迹几乎变回直线。因此把有限的 ODE 步数往 $\tau \approx 0$ 倾斜（即 F5-TTS 的 <strong>Sway Sampling</strong>），就能把宝贵的算力花在刀刃上。</p>
+<p>固定步数时，可以改变时间网格。F5-TTS 的 <a href="https://arxiv.org/html/2410.06885v1">Sway Sampling 消融</a>考察了向早期分配更多步数的做法。判断这个选择能否迁移到另一模型，应保持文本、参考音频和求解器调用次数相同，对比均匀网格与前密后疏网格的漏字和复读。条件直线本身不能确定误差最大的时间段。</p>
 <h3 id="sec-6-2-2">6.2.2 四类非自回归标杆架构谱系（Matcha-TTS、F5-TTS、MaskGCT、Kokoro-82M）</h3>
 <p>2023～2026 年非自回归 TTS 围绕“消除强制对齐”“拉直流轨迹并加速采样”与“极简边缘部署”三大工程目标，分化为对齐引导 OT-CFM、零对齐填充 DiT/Zipformer、全离散并行掩码生成以及无扩散轻量化四类路线。其中前两类依托连续速度场回归，第三类通过余弦掩码迭代衔接第 16 章离散扩散（连续无 Tokenizer <strong>VibeVoice</strong> / <strong>VoxCPM2</strong> 亦归口第 16 章），第四类则以纯前馈声码架构稳守纯 CPU 边缘场景。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（范式分组 / 代表模型与出处）"><table>
@@ -1375,12 +1375,12 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <li><strong>场景 B（元音替换错误，把 <code>/ae/</code> 发成 <code>/e/</code>）</strong>：$\mathrm{GOP}_{\mathrm{SF}}$ 骤跌至 <strong>$\mathbf{-4.7633}$</strong>，并自动诊断出替代音素正是 4 号 <code>/e/</code>；</li>
 <li><strong>场景 C（音素发对，但 <code>/k/</code> 拖长 1 帧致 <code>/ae/</code> 右移至 <code>[3, 4]</code>）</strong>：套用过期强制对齐窗口 <code>[2, 4)</code> 时，经典 $\mathrm{GOP}_{\mathrm{FA}}$ 从 $0.0$ 暴跌至 <strong>$\mathbf{-1.5102}$</strong> 触发误报；无切分 $\mathrm{GOP}_{\mathrm{SF}}$ 依然稳守 <strong>$\mathbf{-0.00994}$</strong>，与未偏移前几乎一致。</li>
 </ul>
-<figure id="fig-34" class="book-figure"><a class="figure-original" href="../figures/fig34_ch06_capt_gop_scoring.png" title="点击查看原尺寸图"><img alt="图34 无切分 CTC-GOP（GOP-SF）在示例词 speech 上的错音定位与强对齐偏移误报对照" src="../figures/fig34_ch06_capt_gop_scoring.png" /></a><figcaption>图34 无切分 CTC-GOP（GOP-SF）在示例词 speech 上的错音定位与强对齐偏移误报对照</figcaption></figure>
-<p><strong>三步读懂<a class="fig-ref" href="#fig-34">图 34</a></strong>——上图以更长 16 帧词 <code>"speech"</code> <code>/s/ /p/ /i:/ /tʃ/</code> 展示与上文 6 帧 <code>/k/ /ae/ /t/</code> 完全相同的机理，纵轴 <code>ε (blank / ∅)</code> 即<a class="eq-ref" href="#eq-6-23">式 (6-23)</a> 的空白符：</p>
+<figure id="fig-34" class="book-figure"><a class="figure-original" href="../figures/fig34_ch06_capt_gop_scoring.png" title="点击查看原尺寸图"><img alt="图34 六帧音素后验与三种发音条件下的固定窗和无切分元音评分" src="../figures/fig34_ch06_capt_gop_scoring.png" /></a><figcaption>图34 六帧音素后验与三种发音条件下的固定窗和无切分元音评分</figcaption></figure>
+<p><strong>读<a class="fig-ref" href="#fig-34">图 34</a> 时先问一个问题</strong>。分数低，是因为读错了音，还是评分窗口没有跟上发音？沿用上面的六帧例子，分别改变音素和时长，可以把两种原因分开。</p>
 <ol>
-<li><strong>先看左栏 <code>(a)</code> 音素帧后验热图</strong>：横轴为 <code>t=0..15</code>（<code>20 ms/帧</code>），两条砖红竖虚线框出的 <code>t=7..10</code> 处深蓝亮格本应落在目标长元音 <code>/i:/</code>，却跑偏到了短元音 <code>/I/</code>（元音误读 <code>/i:/ → /I/</code>）。</li>
-<li><strong>再看右栏 <code>(b)</code> 绿柱（无切分 <code>GOP-SF</code>）</strong>：注意右上角标 <strong><code>↑ 越近 0 发音越准</code></strong> 与红点报警线 <code>GOP &lt; -1.0 nats</code>。<code>GOP-SF</code> 对正确发出的 <code>/s/</code>、<code>/p/</code>、<code>/tʃ/</code> 全部稳守 <code>0.00</code>，仅对真正读错的 <code>/i:/</code> 精准报出 <code>-2.22</code> 报警。</li>
-<li><strong>对比橙斜线柱（强对齐边界偏移 <code>+1</code> 帧）</strong>：一旦强制对齐窗哪怕只偏了 1 帧（<code>20 ms</code>），经典 <code>GOP_FA</code> 立刻把三个完全正确的辅音也拉跌至 <code>-1.84</code>、<code>-1.84</code>、<code>-1.23</code> 全部越过报警线触发假阳性误杀——本例说明 CTC 路径求和能降低对固定边界的敏感度。</li>
+<li><strong>定位元音</strong>。左图是场景 C。固定窗取第 2、3 帧，实际元音落在第 3、4 帧，两个窗口只交叠一帧。</li>
+<li><strong>先换音素</strong>。右图从 A 到 B，固定窗评分从 0 降至 −3.3321，无切分评分从 −0.01029 降至 −4.7633。两者都能发现本例的元音替换。</li>
+<li><strong>再换时长</strong>。从 A 到 C，固定窗评分降至 −1.5102，无切分评分为 −0.00994。按图中 −1 的示意阈值，只有固定窗误报。换说话人或录音环境后，需用人工标注重新校准阈值。</li>
 </ol>
 <h4 id="sec-2-4">2. 零样本诊断式语言模型（TextPA）与歌唱质量评估（VocalCritic / VocalVerse）</h4>
 <p>标量 GOP 分数只能告诉学生“这个音扣了分”，却解释不清“舌位偏高还是气息不足”。2025～2026 年 CAPT 与自动歌唱评价（SQA）迅速迈向<strong>可解释多维诊断</strong>：</p>
@@ -2079,8 +2079,8 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="05_asr-translation-speaker.html">← 第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能</a><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 →</a></nav>
     <footer class="footer-meta">
-      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>8f183a94afe5</code></div>
+      <div>信息截止：2026-12-15</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
     </footer>
   </main>
 </div>

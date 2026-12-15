@@ -1114,11 +1114,11 @@ def make_fig124_concept_duplexpo_mgrd_windows() -> Path:
     draw_box(ax, 0.34, 5.04, 5.80, 0.38, r"(a) 帧级梯度掩码 $m_t \in \{0,1\}$：DuplexPO 关键窗解耦",
              fc=PALETTE["blue"], ec=PALETTE["blue"], lw=0.8, fontsize=8.4, text_color="#FFFFFF", rounding=0.06, fontweight=600, zorder=3)
 
-    ax.text(3.24, 4.78, "痛点：全局打断奖励会污染语义推理主体权重", ha="center", va="center", fontsize=7.8, color=PALETTE["rust"], fontweight=600)
+    ax.text(3.24, 4.78, "全局打断奖励可能改变语义回答", ha="center", va="center", fontsize=7.8, color=PALETTE["rust"], fontweight=600)
 
     ax.add_patch(Rectangle((2.58, 2.18), 1.72, 2.26, facecolor=TINTS["ochre"], edgecolor=PALETTE["ochre"],
                            lw=1.4, ls="--", alpha=0.85, zorder=2))
-    ax.text(3.44, 4.46, "关键打断窗（梯度手术区）", ha="center", va="center", fontsize=7.5, fontweight=600, color=PALETTE["ochre"],
+    ax.text(3.44, 4.46, "关键打断窗", ha="center", va="center", fontsize=7.5, fontweight=600, color=PALETTE["ochre"],
             bbox=dict(boxstyle="round,pad=0.12", fc="#FFFFFF", ec=PALETTE["ochre"], lw=0.8), zorder=6)
 
     ax.text(0.38, 3.92, "用户通道", ha="left", va="center", fontsize=7.8, fontweight=600, color=PALETTE["blue"])
@@ -1134,17 +1134,15 @@ def make_fig124_concept_duplexpo_mgrd_windows() -> Path:
     ax.text(0.38, 2.52, "FCDR 掩码", ha="left", va="center", fontsize=7.8, fontweight=600, color=PALETTE["rust"])
     draw_box(ax, 1.34, 2.30, 1.18, 0.44, r"$m_t = 0$", fc="#FFFFFF", ec=PALETTE["slate"], lw=0.9, fontsize=7.7, text_color=PALETTE["muted"], rounding=0.04, zorder=4)
     draw_box(ax, 2.64, 2.30, 1.60, 0.44, r"$m_t = 1$ (更新)", fc=PALETTE["rust"], ec=PALETTE["rust"], lw=1.0, fontsize=7.7, text_color="#FFFFFF", fontweight=600, rounding=0.04, zorder=4)
-    draw_box(ax, 4.36, 2.30, 1.72, 0.44, r"$m_t = 0$ (保护)", fc="#FFFFFF", ec=PALETTE["slate"], lw=0.9, fontsize=7.6, text_color=PALETTE["muted"], rounding=0.04, zorder=4)
+    draw_box(ax, 4.36, 2.30, 1.72, 0.44, r"$m_t = 0$ (窗外)", fc="#FFFFFF", ec=PALETTE["slate"], lw=0.9, fontsize=7.6, text_color=PALETTE["muted"], rounding=0.04, zorder=4)
 
     draw_arrow(ax, (1.34, 1.96), (6.06, 1.96), color=PALETTE["slate"], lw=1.1, style="-|>,head_length=4.2,head_width=2.4")
-    ax.text(1.93, 1.76, "零污染", ha="center", va="center", fontsize=7.4, color=PALETTE["muted"])
-    ax.text(3.44, 1.76, "仅更新时机策略", ha="center", va="center", fontsize=7.5, fontweight=600, color=PALETTE["rust"])
-    ax.text(5.22, 1.76, "保住推理能力", ha="center", va="center", fontsize=7.4, color=PALETTE["muted"])
+    ax.text(1.93, 1.76, "不计入", ha="center", va="center", fontsize=7.4, color=PALETTE["muted"])
+    ax.text(3.44, 1.76, "计入打断损失", ha="center", va="center", fontsize=7.5, fontweight=600, color=PALETTE["rust"])
+    ax.text(5.22, 1.76, "不计入打断损失", ha="center", va="center", fontsize=7.4, color=PALETTE["muted"])
 
     draw_box(ax, 0.38, 0.38, 5.72, 1.14,
-             "帧级解耦收益：\n"
-             "• 抢话退让率跃升至 98.7%–100%，且语义知识评测零退化\n"
-             "• 仅在时间窗 $m_t=1$ 回传打断奖励，杜绝毫秒节拍损伤长程推理",
+             "关键窗掩码的边界\n• 只有窗内项直接计入打断损失\n• 共享参数仍会变化，须另测语义回答质量",
              fc="#FFFFFF", ec=PALETTE["blue"], lw=1.0, fontsize=7.7, ha="left", pad_x=0.14)
 
     # Right panel (b): Trajectory-Level Acoustic-Judge Rejection Gate w_i + RLVR Verifier Loop
@@ -1305,7 +1303,7 @@ def make_fig125_concept_disaggregated_serving() -> Path:
 def make_fig126_concept_hetero_quant_3subsystems() -> Path:
     fig, ax = setup_canvas(
         (12.8, 6.0), (0, 12.8), (0, 6.0),
-        "全模态三子系统异构量化安全边界（词义盲点与 T-Mimi 末层 FP32 铁律）",
+        "三个子系统的量化风险与 T-Mimi 分阶段对照",
     )
 
     # Top precision scale bar
@@ -1341,8 +1339,8 @@ def make_fig126_concept_hetero_quant_3subsystems() -> Path:
         ),
         (
             0.64, "子系统 3\nCodec / 声码\n(Mimi/Code2Wav)", PALETTE["rust"], 8.40,
-            2.38, 5.90, "安全区：内层 INT8 + 末 2 层与波形头锁 FP32\n混合精度保 PESQ 3.16，手机 80 ms 块仅 4.4 ms (9.6×)",
-            8.52, 3.92, "禁全量 INT8 / 4-bit QAT（Meta T-Mimi）：\n末层失真引发 PESQ 3.21 → 2.32 爆音悬崖！",
+            2.38, 5.90, "T-Mimi 完整训练后的 PESQ\nFP32 为 3.21，混合精度为 3.16\n混合方案保留末两层和输出头为 FP32",
+            8.52, 3.92, "T-Mimi 训练 50k 步的 PESQ\n混合 2.99，全 INT8 2.74\n全 4-bit 2.32",
             "PESQ↓",
         ),
     ]

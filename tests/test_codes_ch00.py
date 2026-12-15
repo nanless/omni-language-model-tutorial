@@ -233,7 +233,7 @@ class TestFetchUpstreamsStrongCopyleft(unittest.TestCase):
             "fetch_status": fetch_status,
             "fetch_enabled": fetch_enabled,
             "commit_sha": commit_sha,
-            "commit_verified_date": "2026-12-08",
+            "commit_verified_date": "2026-12-15",
             "entrypoints": ["README.md"],
             "source_paths": ["modules/"],
         }

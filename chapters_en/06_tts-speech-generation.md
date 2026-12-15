@@ -36,21 +36,21 @@ Before memorizing dozens of model names, imagine building a zero-shot voice synt
 
 > **30-Second Hand-Calculation Warm-Up: Seeing a "Noise $\to$ Speech" Straight Flow Clearly**
 >
-> Before writing full vector equations, test **OT-CFM straight-line flow matching** (`§6.2` core) on a single 1D vowel feature. Suppose initial Gaussian noise starts at $x_0 = -1.0$, target formant height sits at $x_1 = +3.0$, and flow time $\tau$ runs from $0$ to $1$. The straight path is linear interpolation $x_\tau = (1-\tau)x_0 + \tau x_1 = -1.0 + 4.0\tau$, with constant velocity equal to destination minus origin: $u = x_1 - x_0 = 3.0 - (-1.0) = \mathbf{+4.0}$. Halfway at $\tau=0.5$, the state lands cleanly at $x_{0.5} = -1.0 + 0.5\times 4.0 = \mathbf{+1.0}$, and another half-step arrives at $+3.0$—advancing every frame in parallel with zero stuttering loops. Autoregressive models instead ask sequentially, "Given $a_1\dots a_{t-1}$, which speech token comes next?"—immediately clarifying both paradigms' trade-offs.
+> Try **OT-CFM straight-line flow matching** on one vowel feature. For noise $x_0=-1.0$ and target $x_1=+3.0$, let flow time $\tau$ run from $0$ to $1$. Linear interpolation gives $x_\tau=(1-\tau)x_0+\tau x_1=-1.0+4.0\tau$. The velocity is $u=x_1-x_0=3.0-(-1.0)=\mathbf{+4.0}$. Halfway, $x_{0.5}=-1.0+0.5\times4.0=\mathbf{+1.0}$. Another half-step takes us to $+3.0$. Training supplies both endpoints. At inference the endpoint is unknown and the model must estimate velocity.
 
 With this intuition in place, glance at the **Four-Quadrant Lightweight Coordinate Card** below (2–3 flagship anchors per quadrant; exhaustive model catalogs live in later sections and [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md)) alongside the minimal operational metric box:
 
 | Architectural Quadrant | Generation Mechanism | Flagship Anchors (2–3) | Core Strength & Book Home |
 |---|---|---|---|
-| **Quadrant I: Discrete AR / Hybrid Streaming** | Discrete tokens + causal AR (direct or + causal CFM) | VALL-E, CosyVoice 3, Qwen3-TTS | Richest prosody, TTFA ~`97–150 ms` (**§6.1**) |
-| **Quadrant II: Masked Discrete Diffusion** | Discrete tokens + parallel cosine unmasking / block diff. | SoundStorm, MaskGCT, Chatterbox-Flash | Loop-free parallel, streamable (§6.2 preview / **Ch. 16**) |
-| **Quadrant III: Continuous Flow Matching / DiT** | Continuous Mel/latents + OT-CFM straight flow | Matcha-TTS, F5-TTS, Kokoro-82M | Zero loops, high throughput, explicit duration (**§6.2**) |
+| **Quadrant I. Discrete AR and hybrid streaming** | Causal AR predicts discrete tokens for a codec or flow model | VALL-E, CosyVoice 3, Qwen3-TTS | Check generation order, packet size and lookahead (**§6.1**) |
+| **Quadrant II. Masked discrete diffusion** | Parallel cosine unmasking or block diffusion | SoundStorm, MaskGCT, Chatterbox-Flash | Parallel updates across positions. Streaming depends on block design (§6.2 and **Ch. 16**) |
+| **Quadrant III. Continuous flow matching / DiT** | Continuous Mel features or latents and a conditional velocity field | Matcha-TTS, F5-TTS, ZipVoice | Parallel synthesis requires a specified or estimated length (**§6.2**) |
 | **Quadrant IV: Tokenizer-Free Continuous AR** | Continuous latent frames + causal AR (1-step flow/diff.) | MELLE, VibeVoice, VoxCPM2 | Breaks quantization ceiling, long podcasts (**Ch. 16**) |
 
 > **Minimal Operational Metric Box (Quick Lookup; Full Tables & Pitfalls in Chapter 14)**
 >
 > 1. **Intelligibility `WER` / `CER` (%, $\downarrow$)**: Re-transcribe synthesized speech with a fixed referee ASR (`Whisper-large-v3` for EN, `Paraformer-zh` for ZH); cross-model comparisons must lock identical referees and normalizers.
-> 2. **Speaker Similarity `SIM-o` vs. `SIM-r` ($[0, 1]$, $\uparrow$)**: `WavLM-large` cosine similarity. `SIM-o` compares against **original reference audio**; `SIM-r` compares against **codec-reconstructed audio** (hiding codec distortion).
+> 2. **Speaker similarity `SIM-o` and `SIM-r` (raw cosine $[-1,1]$, $\uparrow$)**. Use the same `WavLM-large` encoder for both embeddings. `SIM-o` uses the original reference and `SIM-r` its codec reconstruction. Shared distortion can inflate `SIM-r`.
 > 3. **Naturalness Proxies `UTMOS` ($\uparrow$) & `TTSDS2` ($\uparrow$)**: Rough filter (`UTMOS`) and 2-Wasserstein distributional score (`TTSDS2`, `2506.19441`); neither substitutes for blind human MOS/CMOS listening.
 > 4. **First-Packet Latency `TTFA` ($\mathrm{ms}$, $\downarrow$) & `RTF` ($\downarrow$)**: Wall-clock delay from first text chunk to first playable audio frame; `RTF < 1` is faster than real time and must normalize by newly generated audio duration.
 
@@ -78,7 +78,7 @@ The two compact tables below split representative systems by route—Pure Discre
 | Flagship Model (License) | Speech Tokens / Rate | Acoustic Decoding & Control Highlights | TTFA / Speed |
 |---|---|---|---|
 | **VALL-E / X / 2** (closed) | EnCodec 8-RVQ, $75\ \mathrm{Hz}$ | Pioneered 3 s continuation & cross-lingual cloning; v2 adds RAS | Offline full-utterance |
-| **Qwen3-TTS-12Hz** (**Apache-2.0**) | 1 sem + 15 RVQ, **$12.5\ \mathrm{Hz}$** | Dual-track AR + causal ConvNet; natural-language VoiceDesign | TTFA **~$97\ \mathrm{ms}$** (vLLM $64\ \mathrm{ms}$) |
+| **Qwen3-TTS-12Hz** (**Apache-2.0**) | 1 semantic + 15 RVQ, **$12.5\ \mathrm{Hz}$** | Dual-track AR and lightweight causal convolutional decoder | [Table 2](https://arxiv.org/html/2601.15621v1), first packet at concurrency 1. 97 ms for 0.6B and 101 ms for 1.7B |
 | **Spark-TTS** (NC-SA `L05`) | BiCodec sem + 32 global spk tokens | Single-stream Qwen2.5-0.5B direct decode, ref-transcript-free | Streaming-friendly backbone |
 | **Kyutai DSM / Pocket** (**CC-BY-4.0**) | Mimi $12.5\ \mathrm{Hz}$ / continuous CALM | DSM EN `1.72%` long-form; Pocket 100M runs `6×` RT on CPU | Pocket CPU TTFA **$200\ \mathrm{ms}$** |
 | **Fish Audio S2 / Drama 3** (`L10`) | GFSQ / multi-level discrete codes | Pure LLM Dual-AR; multilingual robustness & multi-character acting | Standard LLM engines |
@@ -88,7 +88,7 @@ The two compact tables below split representative systems by route—Pure Discre
 
 | Flagship Model (License) | Semantic Rate & Acoustic Path | Cloning & Controllability Highlights | TTFA / Speed |
 |---|---|---|---|
-| **CosyVoice 1 / 2 / 3** (**Apache-2.0**) | $25\ \mathrm{Hz}$ sem + chunk-causal OT-CFM + HiFTNet (causal harmonic-plus-iSTFT vocoder) | In-context cloning, inline phoneme inpainting & RL (§10.4) | Bidirectional TTFA **$150\ \mathrm{ms}$** |
+| **CosyVoice 2 / 3** (**Apache-2.0**) | [Version 2](https://arxiv.org/html/2412.10117v1) and [version 3](https://arxiv.org/html/2505.17589v2) both produce speech tokens at $25\ \mathrm{Hz}$ | Chunked flow matching and in-context continuation. See §10.4 for reward alignment | `E06-04` assumes a $150\ \mathrm{ms}$ first-packet budget |
 | **FireRedTTS-2** (**Apache-2.0**) | $12.5\ \mathrm{Hz}$ text–speech Dual-Transformer | Long-form podcast dialogue context & speaker stability | Streaming TTFA **~$140\ \mathrm{ms}$** |
 | **IndexTTS / 2 / 2.5** (`L10`) | $25\ \mathrm{Hz}$ AR T2S (text-to-semantic) + Zipformer S2M (semantic-to-Mel, v2.5) | Explicit dubbing duration + timbre/emotion dual-ref decoupling | v2.5 is $2.28\times$ faster than v2 |
 | **Voxtral-4B-TTS** (**CC-BY-NC `L03`**) | AR semantic stream + flow acoustics | UTMOS `4.11`, expressive cloning (WER in Table 6A; commercial via API) | Commercial API 35 langs ~90 ms |
@@ -182,7 +182,7 @@ $$\mathrm{RTF}_{\mathrm{steady}} = \frac{N_{\mathrm{chunk}}\cdot t_{\mathrm{LM}}
 
 In `E06-04`, the parameterized waterfall reveals stark TTFA gaps across four representative pipelines (the Qwen3-TTS row is anchored to the official measured decomposition; the others are teaching parameters):
 
-- **Qwen3-TTS-12Hz**: official 0.6B first-packet latency is **$97\ \mathrm{ms}$** = LM TTFP $93\ \mathrm{ms}$ + decode $4\ \mathrm{ms}$; the 1.7B variant is **$101\ \mathrm{ms}$** (`2601.15621` Tab. 2). The generic four-stage parametric budget and online TTFA definitions appear in [Chapter 13 §13.1.4](13_streaming-serving-edge.md#sec-13-1-4).
+- **Qwen3-TTS-12Hz**. At concurrency one on the authors’ internal vLLM V0 engine, the 0.6B model took $93+4=97\ \mathrm{ms}$ for its first packet and 1.7B took $97+4=101\ \mathrm{ms}$ (`2601.15621` Table 2). The decoder needs no future frames. The test still groups four frames into a packet of $4/12.5=0.32$ seconds of audio. Record packet duration, generation time and time to audible playback separately. See [Chapter 13 §13.1.4](13_streaming-serving-edge.md#sec-13-1-4).
 - **FireRedTTS-2**: $12.5\ \mathrm{Hz}$ interleaved Dual-Transformer: **$\mathbf{140.0\ \mathrm{ms}}$**.
 - **CosyVoice 2/3**: $25\ \mathrm{Hz}$ semantic stream + chunk-causal CFM ($N_{\mathrm{chunk}}=5,\ N_{\mathrm{la}}=3$): **$\mathbf{150.0\ \mathrm{ms}}$**.
 - **Offline full-sentence NAR**: waits for all $24$ text tokens plus full-sentence DiT integration: $800 + 260 = \mathbf{1{,}060.0\ \mathrm{ms}}$—Qwen3-TTS-12Hz responds **$\mathbf{10.93\times}$** faster.
@@ -214,14 +214,14 @@ Read the next two figures together to pair microscopic failure dynamics with mac
 **Three-Step Guide to Figure 107**:
 
 1. **Start at the shared top input banner**: All three routes solve the exact same task—`3 s voice + "Nice weather today" → [B, T, d] acoustic repr → 24/48 kHz audio`.
-2. **Compare the three columns left to right**: **Column ①** pairs a serial AR semantic LM with causal flow (`CosyVoice 2/3 · Qwen3-TTS`) for `97–150 ms` TTFA, though the dashed rust arc from $s'_3 \to s'_4$ marks **exposure-bias error accumulation**; **Column ②** runs parallel OT-CFM straight-flow DiT (`F5-TTS · E2-TTS · ZipVoice`) along $v_\theta \approx z_1 - z_0$ with zero serial drift; **Column ③** uses iterative bidirectional parallel unmasking (`MaskGCT`) on cosine schedule $\gamma(t)=\cos(\frac{\pi t}{2})$.
-3. **Match the bottom trade-off cards to your use case**: Choose Column ① for ultra-low streaming latency, Column ② for loop-free parallel throughput, and Column ③ for global bidirectional discrete control.
+2. **Compare the generation order**. The red arrow $s'_3 \to s'_4$ in column ① shows how one output conditions the next. CosyVoice 2/3 and Qwen3-TTS-25Hz use a downstream flow model. Qwen3-TTS-12Hz runs at 12.5 Hz with causal convolutional decoding. In column ②, F5-TTS updates acoustic frames in parallel at each integration step. In column ③, MaskGCT resolves discrete tokens over rounds with a cosine mask schedule $\gamma(t)=\cos(\frac{\pi t}{2})$.
+3. **Check the constraints**. Measure first-packet latency and lookahead for interactive speech. Test duration estimates for whole-utterance generation. Check long strings of digits for omissions and repetitions on all three routes.
 
 <a name="sec-6-1-5"></a>
 
 ### 6.1.5 Failure Boundary
 
-> **Failure Boundary**: Although pure autoregressive and in-context continuation TTS achieve top zero-shot expressivity and $100\text{–}150\ \mathrm{ms}$ streaming TTFA, without repetition-aware constraints or reward alignment they retain non-negligible skip and loop rates on tongue twisters, repeated digit strings, and long sentences. Moreover, acoustic continuation directly copies background noise, reverberation, and ASR transcript errors from the reference clip into synthesized output.
+> **Failure boundary**. Interrupt a reply that repeats several digits. How far has synthesis progressed, and what did the listener hear? [AFTER](https://arxiv.org/html/2612.21839v1) (`arXiv:2612.21839v1`) freezes autoregressive TTS and fits a Gaussian mixture hidden Markov model to each attention head to track text position. Soft masks guide synthesis. A separate calibrator trained on a small aligned speech and text set estimates word boundaries. If two words remain buffered, roll back using [client playout time](12_voice-agent-engineering.md#sec-12-3-2).
 
 ---
 
@@ -229,19 +229,19 @@ Read the next two figures together to pair microscopic failure dynamics with mac
 
 ## 6.2 Non-Autoregressive Flow Matching and Masked Generation TTS: F5-TTS, Matcha-TTS, MaskGCT, and Kokoro
 
-Autoregressive models excel at expressive pausing and streaming, yet cannot escape sequential decoding and exposure bias. Non-autoregressive (NAR) approaches invert the trade-off: treating an entire Mel spectrogram or latent sequence as a parallel tensor reconstructed via ODE integration or parallel unmasking eliminates infinite loops by construction while delivering high batch throughput and exact duration control.
+Whole-utterance non-autoregressive (NAR) synthesis sets an output length and updates positions in parallel. A fixed frame count still permits repeated syllables in one place and omissions in another. The [LongCat-AudioDiT2 model card](https://huggingface.co/meituan-longcat/LongCat-AudioDiT2-AR-2.5B) also describes a block-autoregressive variant. Flow matching can generate frames in parallel within each block while later blocks depend on earlier ones. To assess streaming, identify what input the next block needs.
 
 <a name="sec-6-2-1"></a>
 
 ### 6.2.1 Physical and Information-Theoretic Intuition: Why Straight Flows with Front-Loaded Time Grids Cut Sampling Steps
 
-Imagine sculpting chaotic Gaussian fog into sharply defined vowel formants. Classical diffusion follows curved stochastic Brownian paths where large steps veer off manifold, demanding dozens to hundreds of evaluations. **Optimal-Transport Conditional Flow Matching (OT-CFM)** (Lipman et al., `arXiv:2210.02747`) trains every source-target pair along a constant-velocity straight line, straightening the marginal vector field dramatically.
+**Optimal-transport conditional flow matching (OT-CFM)** constructs a straight path for a given pair of noise and speech features (Lipman et al., `arXiv:2210.02747`). At inference, the model sees the current position, time and conditioning. Where paths pass through the same region, it combines velocity directions, and integrating that field can yield a curved trajectory.
 
 > **Prerequisite Micro-Bridge (DiT & Masked Token Prediction)**: Two recurring backbones in this section merit brief upfront intuition so there is zero forward-dependency leak. A **Diffusion Transformer (DiT)** replaces convolutional U-Nets with a bidirectional Transformer whose layers are modulated by flow time $\tau$ and text/speaker embeddings via **Adaptive Layer Normalization (`AdaLN-Zero`)** scale, shift, and residual gates (full derivation in [Chapter 8 §8.1](08_music-sfx-av-generation.md#sec-8-1)). **Masked Token Prediction** replaces sequential left-to-right decoding with bidirectional Transformers that unmask the highest-confidence discrete audio tokens across $R$ cosine-scheduled rounds (full absorbing-state discrete diffusion theory in [Chapter 16 §16.3](16_continuous-and-diffusion-audio-lm.md#sec-16-3)).
 
 ![Figure 92: Optimal-Transport Conditional Flow Matching (OT-CFM) straight paths vs. curved diffusion paths and CFG vector extrapolation](../figures_en/fig92_concept_otcfm_vs_diffusion.png)
 
-Figure 92 contrasts curved diffusion trajectories (left, where coarse Euler steps fly off tangent) against constant-velocity OT-CFM conditional straight lines $\mathbf{x}_\tau = (1-\tau)\mathbf{x}_0 + \tau\mathbf{x}_1$ (center) and Classifier-Free Guidance extrapolation along $\mathbf{v}_c - \mathbf{v}_u$ (right). Even when individual conditional paths are straight, superimposing thousands of vowels, pitches, and speakers into the **marginal velocity field** creates curvature at intersections—sharpest near $\tau \approx 0$, where noise commits to a phoneme and prosodic skeleton. Once trajectories separate in the second half, paths straighten again. Front-loading ODE steps near $\tau \approx 0$ (F5-TTS **Sway Sampling**) concentrates scarce compute exactly where curvature peaks.
+Figure 92 shows a curved trajectory on the left and the straight conditional path $\mathbf{x}_\tau=(1-\tau)\mathbf{x}_0+\tau\mathbf{x}_1$ in the center. The right panel extrapolates along $\mathbf{v}_c-\mathbf{v}_u$. The [F5-TTS Sway Sampling ablation](https://arxiv.org/html/2410.06885v1) explores allocating more steps early. For another model, compare omissions and repetitions on uniform and front-loaded grids with identical text, reference audio and function evaluation counts. Straight conditional paths alone cannot locate the largest integration error.
 
 <a name="sec-6-2-2"></a>
 
@@ -718,13 +718,13 @@ Under a uniform phoneme prior, exponentiating Eq. (6-24) yields the exact Bayes 
 - **Case B (substitution error: `/ae/` spoken as `/e/`)**: $\mathrm{GOP}_{\mathrm{SF}}$ plunges to **$\mathbf{-4.7633}$** and pinpoints substitute phoneme 4 (`/e/`).
 - **Case C (correct phonemes, `/k/` stretched 1 frame shifting `/ae/` to `[3, 4]`)**: using stale window `[2, 4)` crashes classical $\mathrm{GOP}_{\mathrm{FA}}$ from $0.0$ to **$\mathbf{-1.5102}$** (false alarm), while segmentation-free $\mathrm{GOP}_{\mathrm{SF}}$ holds rock-steady at **$\mathbf{-0.00994}$**.
 
-![Figure 34: Alignment-free CTC-GOP (GOP-SF) mispronunciation localization vs. forced-alignment 1-frame shift false alarms on the word speech](../figures_en/fig34_ch06_capt_gop_scoring.png)
+![Figure 34. Six frames of phoneme posteriors and two vowel scores under three pronunciation conditions](../figures_en/fig34_ch06_capt_gop_scoring.png)
 
-**Three-Step Guide to Figure 34**—using the 16-frame word `"speech"` (`/s/ /p/ /i:/ /tʃ/`, with y-axis `ε (blank / ∅)` matching blank $\varnothing$ in Eq. (6-23)) to visualize the exact mechanism of our 6-frame `/k/ /ae/ /t/` proof:
+**Read Figure 34 by asking why the score fell.** Did the speaker change the vowel, or did the scoring window miss it? The six-frame example changes phoneme identity and duration separately.
 
-1. **Read panel `(a)` phoneme frame-posterior heatmap**: Across `t=0..15` (`20 ms/frame`), the dark-blue energy inside the dashed rust window `t=7..10` shifts off target `/i:/` onto `/I/` (`Vowel Misread (/i:/ → /I/)`).
-2. **Check the green `GOP-SF` bars in panel `(b)`**: Note **`↑ Near 0 = accurate pron.`** and the dotted red alert line `GOP < -1.0 nats`. Alignment-free `GOP-SF` keeps all three correctly spoken consonants `/s/`, `/p/`, and `/tʃ/` at `0.00`, flagging only the misread vowel `/i:/` at `-2.22`.
-3. **Compare the hatched amber `+1 Frame Shift` bars**: Shifting forced-alignment boundaries by just `1` frame (`20 ms`) drags all three valid consonants down to `-1.84`, `-1.84`, and `-1.23` past the alert threshold—illustrating reduced sensitivity to a shifted boundary in this example.
+1. **Locate the vowel.** In case C on the left, the fixed window takes frames 2 and 3. The vowel occupies frames 3 and 4. Only frame 3 belongs to both windows.
+2. **Change the phoneme.** From A to B, the fixed-window score falls from 0 to −3.3321 and the segmentation-free score falls from −0.01029 to −4.7633. Both detect this substitution.
+3. **Change the duration.** From A to C, the fixed-window score falls to −1.5102 while the segmentation-free score is −0.00994. Only the fixed window gives a false alarm at the illustrative threshold of −1. Recalibrate against human labels for new speakers or recording conditions.
 
 #### 2. Zero-Shot Diagnostic LLMs (`TextPA`) and Automatic Singing Quality Assessment (`VocalCritic` / `VocalVerse`)
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8f183a94afe5">
+<meta name="tutorial-source-digest" content="d86a6c98e5e8">
 <title>第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -401,7 +401,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -536,7 +536,7 @@ window.MathJax = {
 <p><strong>最小操作指标盒 #2（按需速查，详表与陷阱见第 14 章）</strong></p>
 <ul>
 <li><strong>词/字错误率（§5.1–5.2 立即用到）</strong>：$\mathrm{WER} = (N_S + N_D + N_I)/N\ (\downarrow)$、$\mathrm{CER}\ (\downarrow)$，由替换、删除、插入数除以参考长度 $N$ 定义（与第 3 章判别器 $\mathcal{D}_\phi$ 区分）。跨模型对比须锁定一致的大小写、标点与口语填充词归一化脚本（<code>→ 第 14 章</code>）。</li>
-<li><strong>翻译质量与同传滞后（§5.3 展开）</strong>：$\mathrm{BLEU}\ (\uparrow)$ / $\mathrm{ASR\text{-}BLEU}\ (\uparrow)$ 衡定译文重合度；$\mathrm{AL}/\mathrm{LAAL}\ (\downarrow)$ 度量相对匀速参考的滞后，其中 <code>LAAL</code> 修复了负延迟漏洞。</li>
+<li><strong>翻译质量与同传滞后（§5.3 展开）</strong>。$\mathrm{BLEU}\ (\uparrow)$ 与 $\mathrm{ASR\text{-}BLEU}\ (\uparrow)$ 衡量译文与参考的片段重合度。$\mathrm{AL}/\mathrm{LAAL}\ (\downarrow)$ 度量相对匀速参考的滞后。LAAL 修正长度偏差，仍可能出现负值。</li>
 <li><strong>多说话人日志与转写（§5.4 展开）</strong>：$\mathrm{DER} = (D_{\mathrm{miss}} + D_{\mathrm{fa}} + D_{\mathrm{conf}})/D_{\mathrm{ref}}\ (\downarrow)$ 拆解漏检、虚警与混淆时长；$\mathrm{cpWER}\ (\downarrow)$ 枚举说话人置换取最小错率，时间约束版 $\mathrm{tcpWER}\ (\downarrow)$ 额外施加容差门控 $\Delta$ 防止跨时段错配。</li>
 </ul>
 </blockquote>
@@ -828,7 +828,7 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 </table></div>
 <h3 id="sec-5-1-5">5.1.5 2025～2026 工业与开源前沿谱系（协议分栏与架构锚点）</h3>
 <p><a class="fig-ref" href="#fig-26">图 26</a> 与 <code>E05-05</code> 从<a href="https://arxiv.org/html/2510.06961v1">经典八集实验表 3</a>选取六款模型。<a href="https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf">Qwen3-ASR-1.7B-hf 模型卡</a>上的 <code>5.59%</code> 是 2026 年 6 月七集均值，不能参加经典八集或 12 月九集排名。参见<a href="research/02_asr_tts_and_omni_models.html">手册 02 HB-02</a>、<a href="research/06_benchmarks_errata_and_licenses.html">手册 06 HB-06</a> 及<a href="14_evaluation-benchmarks-selection.html#sec-14-4">第 14 章 §14.4</a>。</p>
-<p>读表时先核对 WER 采自哪一版测试集，再核对吞吐对应的硬件与评测集口径。</p>
+<p><strong>转写正确，字幕就一定对齐吗？</strong> <a href="https://arxiv.org/html/2612.19230v1">Cohere Transcribe 2 的报告 §2.2</a>（<code>arXiv:2612.19230v1</code>）把任务拆成两步。先用辅助 CTC 头在 80 ms 网格上对齐转写，再用可选的边界头在 10 ms 网格上细调起止点。中文和日文按 token 计时。网格间隔只规定可选的时间位置，实际边界误差要与人工标注比较。下表的 WER 衡量文本，吞吐还要核对硬件和测试集。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（模型锚点（参数） / 架构路线）"><table>
 <thead>
 <tr>
@@ -841,11 +841,11 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 </thead>
 <tbody>
 <tr>
-<td><strong>Cohere Transcribe 2</strong>（2B / 450M）</td>
-<td>FastConformer + 轻 AED</td>
+<td><strong>Cohere Transcribe 2</strong>（2B）</td>
+<td>FastConformer + 轻量 AED</td>
 <td>9-Set: <strong>4.97</strong></td>
 <td>$8{,}718\times$（H200）</td>
-<td>Apache-2.0；14 语新协议榜首</td>
+<td>Apache-2.0，覆盖 14 语种。Nano 另列于表注</td>
 </tr>
 <tr>
 <td><strong>Granite 5.0 TurboCTC</strong>（470M）</td>
@@ -1206,7 +1206,7 @@ Hibiki  : 源音频流  [a1][a2][a3][a4][a5]... (80 ms/步)
 <ol>
 <li><strong>过生成漏洞（攻破 $\mathrm{AL}_{\mathrm{ref}}$）</strong>：某模型胡乱啰嗦输出 $|\mathbf{y}| = 20$ 词，按每 $0.5\ \mathrm{s}$ 一词均匀发射，$d(t) = 0.5t$（$t_{\mathrm{cut}} = 20$）。按参考长度速率 $\gamma_{\mathrm{ref}}=1.0$ 算，$\mathrm{AL}_{\mathrm{ref}} = \frac{1}{20}\sum_{t=1}^{20}(0.5t - (t-1)) = 1 - 0.5 \times 10.5 = \mathbf{-4.25\ \mathrm{s}}$，荒谬地奖励了啰嗦模型。</li>
 <li><strong>欠生成漏洞（攻破 $\mathrm{AL}_{\mathrm{hyp}}$）</strong>：某模型偷懒截断只输出 $|\mathbf{y}| = 5$ 词，$d(t) = [1,2,3,4,5]\ \mathrm{s}$（$t_{\mathrm{cut}} = 5$）。若改按假设长度速率 $\gamma_{\mathrm{hyp}} = 5/10 = 0.5\ \mathrm{word/s}$ 算，$\mathrm{AL}_{\mathrm{hyp}} = \frac{1}{5}\sum_{t=1}^{5}(t - 2(t-1)) = \frac{1}{5}(1+0-1-2-3) = \mathbf{-1.00\ \mathrm{s}}$，反过来奖励了漏译模型。</li>
-<li><strong>LAAL 双向封堵</strong>：改取 $\gamma^* = \max(|\mathbf{y}|, |\mathbf{y}^*|) / |\mathbf{X}|$。在过生成案中 $\gamma^* = 20/10 = 2.0$，代入得 $\mathrm{LAAL} = \frac{1}{20}\sum_{t=1}^{20}(0.5t - 0.5(t-1)) = \mathbf{+0.50\ \mathrm{s}}$；在欠生成案中 $\gamma^* = 10/10 = 1.0$，代入得 $\mathrm{LAAL} = \frac{1}{5}\sum_{t=1}^{5}(t - (t-1)) = \mathbf{+1.00\ \mathrm{s}}$——两个漏洞被同时彻底封死。</li>
+<li><strong>LAAL 对这两例的修正</strong>：改取 $\gamma^* = \max(|\mathbf{y}|, |\mathbf{y}^*|) / |\mathbf{X}|$。在过生成案中 $\gamma^* = 20/10 = 2.0$，代入得 $\mathrm{LAAL} = \frac{1}{20}\sum_{t=1}^{20}(0.5t - 0.5(t-1)) = \mathbf{+0.50\ \mathrm{s}}$；在欠生成案中 $\gamma^* = 10/10 = 1.0$，代入得 $\mathrm{LAAL} = \frac{1}{5}\sum_{t=1}^{5}(t - (t-1)) = \mathbf{+1.00\ \mathrm{s}}$。两例均恢复为正值。</li>
 </ol>
 <p><strong>Wait-$k$ / STACL</strong>（Ma et al., <code>arXiv:1810.08398</code>）用源前缀限制每步预测可见的信息。后续研究在多个 $k$ 值下训练同一模型（<code>arXiv:2005.08595</code>）。另一种方法 DaP（<code>arXiv:2310.14853</code>）冻结翻译模型，依据未来信息可能引起的译文分布变化决定读写。记号上本节遵从 STACL / SimulEval 惯例，以 $t$ 索引目标词序，下节 <code>§5.3.3</code> 再用 $(i,j)$ 区分目标词与源帧；下面写出固定等待策略的条件概率。</p>
 <p id="eq-5-18" class="equation-anchor">$$g_{\mathrm{wait}\text{-}k}(t) = \min\!\left(t + k - 1,\; |\mathbf{X}|\right), \qquad P(\mathbf{y} \mid \mathbf{X}) = \prod_{t=1}^{|\mathbf{y}|} P\!\left(y_t \;\middle|\; \mathbf{y}_{\lt t},\, \mathbf{x}_{\le g(t)}\right) \tag{5-18}$$</p>
@@ -1216,7 +1216,7 @@ Hibiki  : 源音频流  [a1][a2][a3][a4][a5]... (80 ms/步)
 \mathrm{LAAL}(\mathbf{X}, \mathbf{y}, \mathbf{y}^*) &= \frac{1}{t_{\mathrm{cut}}(|\mathbf{X}|)} \sum_{t=1}^{t_{\mathrm{cut}}(|\mathbf{X}|)} \left( d(t) - \frac{t - 1}{\gamma^*} \right).
 \end{aligned} \tag{5-19}$$</p>
 <p><strong>代数漏洞证明与退化极限自检</strong>：设模型以均匀速率 $r$ 吐出 $m=|\mathbf{y}|$ 个词，满足 $d(t)=t/r$（$1\le t\le m$ 且 $m/r\le |\mathbf{X}|$），其中全跨度过生成取 $r=\gamma_{\mathrm{hyp}}$，提前截断欠生成取 $r=\gamma_{\mathrm{ref}}$。代入求和可得闭式 $\mathrm{AL}(\gamma)=\frac{m+1}{2r}-\frac{m-1}{2\gamma}$。</p>
-<p>只要计分速率满足 $\gamma \lt  \frac{m-1}{m+1}r$ 就会算得负滞后——这同时刻画了过生成下的 $\mathrm{AL}_{\mathrm{ref}}\lt 0$ 与欠生成下的 $\mathrm{AL}_{\mathrm{hyp}}\lt 0$；而 $\gamma^*=\max(\gamma_{\mathrm{hyp}},\gamma_{\mathrm{ref}})\ge r$ 保证两种情形均满足 $\mathrm{LAAL} \ge 1/r > 0$，一举封死双向漏洞。当 $|\mathbf{y}| = |\mathbf{y}^*|$ 时，$\gamma^* = \gamma_{\mathrm{hyp}} = \gamma_{\mathrm{ref}}$，三者完全重合。</p>
+<p>由此可知，$\gamma \lt  \frac{m-1}{m+1}r$ 时滞后为负。上面两例分别有 $\mathrm{AL}_{\mathrm{ref}}\lt 0$ 与 $\mathrm{AL}_{\mathrm{hyp}}\lt 0$，而 $\gamma^*=\max(\gamma_{\mathrm{hyp}},\gamma_{\mathrm{ref}})\ge r$，所以 $\mathrm{LAAL}\ge 1/r>0$。<strong>改成成批发射会怎样？</strong> 源语音长 5 秒，译文和参考各 5 词，读到第 1 秒就发出前四词，第 5 秒发末词。三种指标都按每秒一词计，逐项差为 $[1,0,-1,-2,1]$ 秒，平均 $-1/5=-0.2$ 秒。负值表示输出领先于匀速参考。</p>
 <p>例如在等长 Wait-$k$（$|\mathbf{X}|=|\mathbf{y}|=|\mathbf{y}^*|=10, k=3$）中，前 $t_{\mathrm{cut}} = 8$ 步满足 $d(t) = t + 2$，于是每项 $d(t) - (t-1) \equiv 3$，直接得到 $\mathrm{AL}_{\mathrm{hyp}} = \mathrm{AL}_{\mathrm{ref}} = \mathrm{LAAL} = 3.0$（<code>E05-13</code> 精确验证），直观还原滞后常量 $k$。</p>
 <h3 id="sec-5-3-3">5.3.3 <code>[★★ 进阶选读]</code> 自适应读写策略（AlignAtt / MMA / EMMA）与评测体系</h3>
 <p>既然固定 Wait-$k$ 在跨语序语言对上左右为难，更优解是让模型依据声学-译文实时对齐状态决定何时停读吐字。工业与学术界沿着“免重训注意力引导”与“端到端可微单调微调”两条路径演进：</p>
@@ -1249,8 +1249,8 @@ q_{i,1} &= \alpha_{i-1, 1}, \qquad q_{i,j} = \left(1 - p_{i, j-1}\right) q_{i, j
 <p><strong>三步读懂<a class="fig-ref" href="#fig-29">图 29</a></strong>：</p>
 <ol>
 <li><strong>先看左栏 <code>(a)</code> <code>AL</code> 长度漏洞</strong>：横轴为固定前瞻步数 Wait-$k$（每步 <code>0.32 s</code> 语义块），纵轴为平均翻译滞后（秒）。当译文偏短（$|Y|=0.7|X|$）时，红虚线 <code>AL_hyp</code> 在 $k=1,2$ 直接跌破 <code>0 s</code> 出现负滞后（图内红框标注的 <strong>AL 偷懒漏洞</strong>）；而译文偏长（$|Y|=1.3|X|$）时，黄点线 <code>AL_hyp</code> 则系统性高估滞后。</li>
-<li><strong>再看绿菱形线 <code>LAAL</code> 如何封堵漏洞</strong>：采用<a class="eq-ref" href="#eq-5-19">式 (5-19)</a> 的 $\gamma^*=\max(|\mathbf{y}|,|\mathbf{y}^*|)/|\mathbf{X}|$ 后，短译文的绿菱形线 <code>LAAL</code> 与深蓝圆圈线（等长 <code>AL = LAAL</code>）严丝合缝重合，不再允许靠偷工减料刷出低延迟假象。</li>
-<li><strong>最后看右栏 <code>(b)</code> 质量–延迟帕累托前沿</strong>：注意角标 <strong><code>↖ 左上更优（低延迟 + 高质量）</code></strong>。在相同的 <code>≈ 1.5 s</code> LAAL 滞后下，能感知语序动态决定读/写的自适应单调注意力（<code>EMMA / SeamlessStreaming</code>，绿实线）在 BLEU 上显著压过固定 Wait-$k$（橙虚线），并更快逼近顶部的灰色离线整句翻译上限。</li>
+<li><strong>再看绿色菱形线</strong>。本例短译文与参考分别有 14 和 20 词，<a class="eq-ref" href="#eq-5-19">式 (5-19)</a> 取较大值 20。每步读入一块、写出一词时，短译文的 LAAL 就与等长译文的 AL 重合。改成成批发射时，应重新核算每一步的差。</li>
+<li><strong>最后看右栏 (b) 的示意前沿</strong>。向左表示 LAAL 下降，向上表示 BLEU 提高。沿着约 1.5 秒的竖线比较两条曲线，可以读出图中自适应策略的示意优势。要判断真实系统的差异，还须对齐语向、测试集、分词规则和延迟计时方式。</li>
 </ol>
 <h3 id="sec-5-3-4">5.3.4 旗舰体系解剖：SeamlessM4T 家族、StreamSpeech、Hibiki 与 Seed-LiveInterpret 2.0</h3>
 <p>源语转写有两种用法。Du 等（<code>arXiv:2409.19510</code>）从语音识别开始，依次训练语音辅助机器翻译和联合转写翻译。Hu 等（<code>arXiv:2409.11538</code>）采用<strong>思维链语音翻译（CoT-ST）</strong>提示，先转写，再结合转写与语音编码生成译文。在六项翻译任务中，后者比只用语音提示平均提高 2.4 个 BLEU 点。下表汇总语音翻译与同声传译的代表性开源与工业体系（许可边界详见仓库锁表 <a href="../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>）：</p>
@@ -1302,9 +1302,9 @@ q_{i,1} &= \alpha_{i-1, 1}, \qquad q_{i,j} = \left(1 - p_{i, j-1}\right) q_{i, j
 </tr>
 <tr>
 <td><strong>Hibiki-Zero</strong></td>
-<td>Kyutai, <code>arXiv:2602.11072</code></td>
-<td>无词级对齐实时同传 S2ST</td>
-<td><strong>彻底摆脱脆弱的词级强制对齐标注</strong>：先在句级离线 S2ST 数据上训练，再经 GRPO 强化学习自动涌现最优“翻译质量-滞后-音色”策略（RL 见第 10 章）</td>
+<td>Kyutai, <a href="https://arxiv.org/abs/2602.11072v2"><code>arXiv:2602.11072</code></a></td>
+<td>五个译入英语的同传任务</td>
+<td>用句级对齐数据学习翻译，再用 GRPO 在保持翻译质量的同时缩短滞后，无需词级对齐。音色保持另行评测，训练方法见第 10 章</td>
 </tr>
 <tr>
 <td><strong>Seed-LiveInterpret 2.0</strong></td>
@@ -1321,10 +1321,10 @@ q_{i,1} &= \alpha_{i-1, 1}, \qquad q_{i,j} = \left(1 - p_{i, j-1}\right) q_{i, j
 <p>$$\rho_{\mathrm{iso}} = \frac{D_{\mathrm{tgt}}}{D_{\mathrm{src}}} \in [1 - \delta_{\mathrm{iso}},\; 1 + \delta_{\mathrm{iso}}], \qquad \delta_{\mathrm{iso}} \approx 0.10$$</p>
 <p>以英→德配音为例，英文 <code>"No smoking"</code> 仅 3 音节（$D_{\mathrm{src}}\approx 0.7\ \mathrm{s}$），直译德语 <code>"Rauchen verboten"</code> 膨胀至 5 音节（$D_{\mathrm{tgt}}\approx 1.2\ \mathrm{s}$），时长比 $\rho_{\mathrm{iso}}=1.71$ 严重超时。</p>
 <p>要将时长拉回 $\pm 10\%$ 容差内，需要三层协同：首先在翻译端注入<strong>长度比率 token（Verbosity Token）</strong>改选更凝练表达；其次对齐源句内部超过 $300\ \mathrm{ms}$ 的镜头换气停顿槽位；最后在合成端调用支持显式时长控制的声学模型（如第 6 章 <code>§6.1.2</code> 的 IndexTTS 2 或第 18 章数字人口型同步），避免机械快放变调。</p>
-<p><strong>2. 跨语种零样本克隆与口音泄漏（Accent Leakage）</strong>。当用说话人 A 的中文参考音频直接驱动英文 S2ST 或零样本合成时，往往出现一对彼此拉扯的退化现象：若声学提示编码过强，会把汉语<strong>音节等时（syllable-timed）</strong>的均匀节奏与声调起伏硬带进英语<strong>重音等时（stress-timed）</strong>的轻重交替中，听起来就是浓重中式口音（<strong>源语口音泄漏</strong>）；若强行压制源语韵律提示，又容易丢失说话人 A 的声道共振峰特征导致“像换了一个人”（<strong>跨语种音色漂移</strong>）。</p>
+<p><strong>2. 跨语种零样本克隆与口音泄漏（Accent Leakage）</strong>。用普通话参考合成英文时，听者可能认得说话人，却觉得重音位置不对。换一条参考，英语节奏改善了，音色也可能随之漂移。可以用 <a href="https://huggingface.co/liangwenrui/S2ST-VoiceEval">S2ST-VoiceEval</a> 比较源语音与译出语音的说话人相似度。再固定两段译音，换用同一人录制的目标语参考复核排序。若排序反转，应分列两种条件，并请双语听者分别判断音色和口音。</p>
 <p>生产级跨语种 S2ST 与配音系统通过<strong>内容–韵律–音色因子解耦</strong>化解该矛盾，代表路线包括 Meta <code>PRETSSEL</code> 以及第 6 章 <code>§6.4.1</code> 的 <code>FACodec</code> 与 <code>Vevo</code>（<code>arXiv:2502.07243</code>）：以 Vevo 为例，先用风格参考引导自回归模型生成内容与风格单元，再用音色参考引导流匹配模型生成声学表征。用于跨语种配音时，应分别检查目标语口音和源说话人音色。</p>
 <blockquote>
-<p><strong>声调与语码转换主线闭环</strong>：跨语种同传与配音中的低码率声调 $f_0$ 坍塌已在<a href="03_neural-codecs-tokenizers.html#sec-3-3-4">第 3 章 §3.3.4</a> 解决，句内中英语码转换 BPE 膨胀与帧级 LAL 对齐见本章 <a href="#sec-5-2-5">§5.2.5</a>（对应练习 <code>E03-19..20</code> 与 <code>E05-19..20</code>）。</p>
+<p><strong>声调与语码转换</strong>。若译音中的普通话声调难以区分，先按<a href="03_neural-codecs-tokenizers.html#sec-3-3-4">第 3 章 §3.3.4</a> 检查低码率下的基频 $f_0$ 轨迹。若错误集中在中英切换点，再按<a href="#sec-5-2-5">§5.2.5</a> 检查 BPE 膨胀与帧级 LAL 对齐。对应练习为 <code>E03-19</code>～<code>E03-20</code> 与 <code>E05-19</code>～<code>E05-20</code>。</p>
 </blockquote>
 <hr />
 <h2 id="sec-5-4">5.4 说话人验证、多说话人日志与重叠语音识别</h2>
@@ -1352,7 +1352,7 @@ q_{i,1} &= \alpha_{i-1, 1}, \qquad q_{i,j} = \left(1 - p_{i, j-1}\right) q_{i, j
 <p id="eq-5-23" class="equation-anchor">$$\mathcal{L}_{\mathrm{PIT}}(\hat{\mathbf{Y}}, \mathbf{Y}) = \min_{\pi \in \mathfrak{S}_S} \frac{1}{TS} \sum_{t=1}^{T}\sum_{s=1}^{S} \mathrm{BCE}\!\left(\hat{y}_{t, \pi(s)},\; y_{t, s}\right) \tag{5-23}$$</p>
 <p>在 <code>E05-16</code> 的 2 人重叠算例中，两轨互换时固定顺序 BCE 高达 <strong>$1.915142$</strong>，而 PIT 自动锁定置换 $[1, 0]$ 将损失降至 <strong>$0.083382$</strong>。由于<a class="eq-ref" href="#eq-5-23">式 (5-23)</a> 损失按说话人配对可加，借助匈牙利算法可将最优置换求解从 $O(S!)$ 压至 $O(S^3)$，但纯 EEND 在长会议上仍受跨窗身份缝合歧义制约。</p>
 <ol start="2">
-<li><strong>第二代：局部幂集 EEND 与跨窗聚类（pyannote &amp; DiariZen）</strong>：<strong>幂集分割（Powerset Segmentation）</strong>把“多标签组合”变成“互斥单标签分类”，局部最多 $S$ 人且至多 $K_{\max}$ 人同时发言时的总类数为 $\sum_{k=0}^{K_{\max}}\binom{S}{k}$——例如 2 人会议编成 4 类 <code>{0:静音, 1:{A}, 2:{B}, 3:{A,B}}</code>，而 pyannote 3.1 取 $S=3, K_{\max}=2$ 对应 <code>7</code> 类。<strong>pyannote.audio 3.1 / <code>community-1</code></strong>（<code>1911.01255</code>；权重分别 MIT / CC-BY-4.0，均可商用 <code>L13</code>）结合局部幂集分割与<strong>变分贝叶斯隐马尔可夫聚类（VBx）</strong>实现跨窗归并；<strong>DiariZen</strong>（<code>2409.09408</code>）则用 WavLM Base+ 与四层 Conformer 做局部幂集分类，再以受约束的凝聚层次聚类（AHC）关联跨窗说话人。</li>
+<li><strong>第二代：局部幂集分割与跨窗聚类</strong>。每帧只选一种发言人组合。局部有 $S$ 人，至多 $K_{\max}$ 人同时发言，连同静音共有 $\sum_{k=0}^{K_{\max}}\binom{S}{k}$ 类。两人可分静音、仅 A、仅 B、两人共说四类。<a href="https://arxiv.org/html/2409.09408v3">DiariZen 论文 §II</a>（<code>2409.09408</code>）取四人、至多两人重叠，共 $1+4+6=11$ 类。WavLM Base+ 与四层 Conformer 做局部分割，受约束的凝聚层次聚类（AHC）禁止同窗两个说话人合并。pyannote.audio 的<a href="https://arxiv.org/abs/1911.01255v1">早期论文</a>介绍了模块分工。<a href="https://github.com/pyannote/pyannote-audio/releases/tag/4.0.0">4.0 发布说明</a>记录了 <code>community-1</code> 从 AHC 转向变分贝叶斯隐马尔可夫聚类（VBx）的变化。</li>
 <li><strong>第三代：到达时间确定性排序（NVIDIA Sortformer）</strong>：与其费力枚举 $S!$ 置换，<strong>Sortformer v1</strong>（<code>2409.06656</code>）直接立下确定性规矩——<strong>按首次开口时间编号</strong>！在上述 4 秒音频里，A 在 <code>0.0 s</code> 先开口就永久固定为 <code>轨 1</code>，B 在 <code>1.2 s</code> 后开口固定为 <code>轨 2</code>，直接把 $S!$ 消歧归为唯一序并用 Sort Loss 端到端监督。其流式版 <strong><code>Streaming Sortformer v2 / v2.1</code></strong>（<code>2507.18446</code>）借到达序缓存（AOSC + FIFO）达 <code>&gt;200× RTFx</code> 且可直连 Parakeet。许可核查（<code>L04</code>）：仅旧版离线 v1 为非商用，<code>v2</code>（CC-BY-4.0）与 <code>v2.1</code>（NVIDIA Open Model License）均支持商用。</li>
 <li><strong>第四代：大语言模型协同与长会议联合识别</strong>：<strong>DiarizationLM</strong>（<code>2401.03506</code>）借文本大模型执行保文说话人迁移（TPST）修正切分错位；<strong>SpeakerLM</strong>（<code>2508.06372</code>）与 <strong>VibeVoice-ASR</strong>（<code>2601.18184</code>，MIT，7.5 Hz 连续编码器）联合完成长会议日志与转写；<strong>目标说话人识别（TS-ASR）</strong>则注入注册声纹，在多人混讲中只转写目标人物。</li>
 </ol>
@@ -1467,8 +1467,8 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <tr>
 <td><strong>单人聚类日志与无时间 cpWER</strong></td>
 <td>严格交替发言、零重叠短对话</td>
-<td>当重叠发言占总参考说话人时长 $D_{\mathrm{ref}}$ 的 $r\%$ 时，单人聚类存在不可突破的 $r\%$ 漏检 DER 地板（如 <code>E05-17</code> 中 $20\%$ 时钟重叠对应 $16.67\%$）；无时间 <code>cpWER</code> 会把跨时段幻觉误判为 <code>0%</code> 错误</td>
-<td>采用 Powerset EEND + VBx（<code>pyannote</code> / <code>DiariZen</code>）、商用友好 <code>Streaming Sortformer v2/v2.1</code> 或 SOT，并以 <code>tcpWER</code> 强制时间容差审计</td>
+<td>仅有双人重叠且计入重叠评分时，单人输出在每一秒重叠中至少漏掉一秒说话人时间。<code>E05-17</code> 的时钟重叠率为 $20\%$，对应 DER 下界为 $16.67\%$。无时间 <code>cpWER</code> 可能把跨时段幻觉判为零错误</td>
+<td>用局部幂集分割保留重叠，跨窗可用 DiariZen 论文的受约束 AHC 或 pyannote <code>community-1</code> 的 VBx。另用 <code>tcpWER</code> 检查时间容差</td>
 </tr>
 </tbody>
 </table></div>
@@ -2097,8 +2097,8 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="04_multistream-omni-architectures.html">← 第 4 章 · 多流自回归与全模态主干架构</a><a href="06_tts-speech-generation.html">第 6 章 · 语音合成、零样本克隆与对话式发声 →</a></nav>
     <footer class="footer-meta">
-      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>8f183a94afe5</code></div>
+      <div>信息截止：2026-12-15</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
     </footer>
   </main>
 </div>

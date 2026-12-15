@@ -14,7 +14,7 @@
 
 读者可在线访问 [GitHub Pages 中文课程站](https://nanless.github.io/omni-language-model-tutorial/site/) 或 [English Course Site](https://nanless.github.io/omni-language-model-tutorial/site_en/)，按基础、核心任务、实时工程与前沿专题阅读，并直接启动 6 个免安装双语浏览器实验室（总索引见 [`assets/readme/lab/README.md`](../assets/readme/lab/README.md)）。
 
-本地克隆仓库后，直接打开 [`site/index.html`](../site/index.html) 或 [`site_en/index.html`](../site_en/index.html) 即可完全离线阅读。中英文静态站点与双语合订本 PDF 均直接引用本地固化的 [`vendor/mathjax-3.2.2/`](vendor/mathjax-3.2.2/README.md) 离线 SVG 资源，零外部 CDN 依赖，无需联网即可渲染全部数学公式并试听 112 段确定性 WAV。
+本地克隆仓库后，直接打开 [`site/index.html`](../site/index.html) 或 [`site_en/index.html`](../site_en/index.html) 即可完全离线阅读。公式使用本地 [MathJax](vendor/mathjax-3.2.2/README.md)。请在完整站点离线试听 112 段 WAV。PDF 中的试听链接通往网络。
 
 推送更新至 `main` 分支后，[CI 质量门禁工作流](../.github/workflows/ci.yml)会在 `ubuntu-latest`、`macos-15` 与 `windows-latest` 三平台运行 [`run_portable_ci.py`](run_portable_ci.py)；[GitHub Pages 工作流](../.github/workflows/pages.yml)复跑门禁后经 [`stage_pages.py`](stage_pages.py) 与 [`release_record.py`](release_record.py) 打包发布；[候选重印工作流](../.github/workflows/candidate.yml)支持按需在 `macos-15` 重编译双语 PDF。
 
@@ -68,7 +68,7 @@
 | [`asr_plot_data.py`](asr_plot_data.py) | 供 `fig26` 与 `fig67` 复用的 Open ASR Table 3 六模型固定子集数据表 | 供 `make_quant_part1.py`、`make_quant_part2.py`、`portable_figure_report_checks.py` 导入 |
 | [`figure_dependencies.py`](figure_dependencies.py) | 静态 AST 解析单图函数的本地 Python 源码依赖，无需导入执行 | 供 [`make_quant_part2.py`](make_quant_part2.py) 与 [`portable_figure_report_checks.py`](portable_figure_report_checks.py) 调用 |
 | [`make_figures_en.py`](make_figures_en.py) | 无损英文插图流水线：在进程内运行全部 7 个绘图脚本并将输出重定向至 `figures_en/`，将报告隔离至临时目录，校验零残留中文/全角字符并执行版面溢出检测 | 可指定子脚本；支持 `--check-layout`、`--strict-layout`、`--extract-missing` |
-| [`figure_en_translations.json`](figure_en_translations.json) | 全部 169 张英文图的图题、图例、轴标与注释词表，含 `3,336` 条 `exact` 词条与 `14` 条 `figure_overrides`（覆盖 2 张图）；其摘要作为 `TranslationTableDigest` 写入每张英文 PNG | 修改后须全量重跑 `make_figures_en.py` |
+| [`figure_en_translations.json`](figure_en_translations.json) | 全部 169 张英文图的图题、图例、轴标与注释词表，含 `3,377` 条 `exact` 词条与 `14` 条 `figure_overrides`（覆盖 2 张图）；其摘要作为 `TranslationTableDigest` 写入每张英文 PNG | 修改后须全量重跑 `make_figures_en.py` |
 | [`audit_figure_layout.py`](audit_figure_layout.py) | 只读中英双语插图版面与排版审计器：在临时目录复跑 7 个制图脚本，核查二维框溢出、文字与图例重叠、A4 有效打印字号下限及缺字告警 | `--lang both|zh|en`、`--only`、`--fail-on-error`、可选 `--strict-font-floor` |
 | [`generate_readme_svgs.py`](generate_readme_svgs.py) | 确定性生成并校验 6 张主页架构 SVG（中英动静封面图 4 张 + 双工时序对比图 2 张），支持 `prefers-reduced-motion` | 无参重建；`--check` 只读逐字节比对 |
 
@@ -81,7 +81,7 @@
 | [`build_site_en.py`](build_site_en.py) | 构建英文离线静态课程站：25 篇英文文档 + 8 篇英文研究手册（共 33 个活页 HTML + 14 份旧章号重定向页），引用 `../figures_en/` 与本地 MathJax SVG | [`site_en/`](../site_en/index.html)（33 活页 + 14 份旧章号重定向页） |
 | [`build_pdf.py`](build_pdf.py)、[`build_pdf_en.py`](build_pdf_en.py)、[`build_pdf_both.py`](build_pdf_both.py) | 构建中英标签化 A4 合订本（含并行构建与原子锁替换）：合并 25 篇正文、离线 MathJax SVG + SRE 4.0.6 + 无头 Chrome `--export-tagged-pdf` + 多级书签 | `dist/combined*.html`（Git 忽略的打印中间页）、[`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf)、[`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf) |
 | [`pdf_input_identity.py`](pdf_input_identity.py)、[`publication_inputs.py`](publication_inputs.py) | 汇总网页与 PDF 共享输入依赖；在打印前后核对规范 HTML 与源摘要，写入 `/SourceDigest`、`/HTMLInputSHA256` 与 `/BuildDate` 防止源产物漂移 | 供站点、PDF 构建器与门禁导入 |
-| [`pdf_optimize.py`](pdf_optimize.py) | 无损 PDF 体积优化：`/Indexed` 8-bit 调色板重压、PNG Up 预测器压缩、MathJax SVG 重复字形 Form XObject 去重与 ISO 32000-1 `/ObjStm` 对象流压缩，保留 `/Formula`、`/ActualText`、`/LBody` 与 XMP PDF/UA-1 标签结构 | 中文 `~37.5 MiB`（`1,233` 页）/ 英文 `~35.6 MiB`（`1,284` 页），均远低于 50 MiB 上限 |
+| [`pdf_optimize.py`](pdf_optimize.py) | 无损 PDF 体积优化：`/Indexed` 8-bit 调色板重压、PNG Up 预测器压缩、MathJax SVG 重复字形 Form XObject 去重与 ISO 32000-1 `/ObjStm` 对象流压缩，保留 `/Formula`、`/ActualText`、`/LBody` 与 XMP PDF/UA-1 标签结构 | 中文 1,231 页，英文 1,282 页。体积和输入指纹见当版 PDF 的核对记录 |
 | [`compare_pdf_editions.py`](compare_pdf_editions.py) | 对比同一语种两份构建版 PDF 的字节差异与关键阅读性指标，供跨宿主机重印复核 | 输出对比摘要报告 |
 | [`stage_pages.py`](stage_pages.py)、[`release_record.py`](release_record.py) | 按 GitHub Pages 发布口径组装离线站点包并核对站内相对链接，生成不可变发布清单与校验记录 | `_pages/` 暂存包、`release-record.json` |
 | [`evidence_search.py`](evidence_search.py)（配 [`evidence_search.html`](evidence_search.html)） | 将已登记的一手阅读证据索引渲染为离线自包含检索页，由 `stage_pages.py` 打包入 `_pages/`（不由 `build_site*.py` 写入 `site/` 或 `site_en/`） | 供 `stage_pages.py` 打包入 `_pages/` |
@@ -92,7 +92,7 @@
 
 | 脚本 | 核验范围 | 失败阻断条件 |
 |---|---|---|
-| [`portable_figure_report_checks.py`](portable_figure_report_checks.py) | 独立硬编码基线核验全部 169 张中文图、169 张英文图与 99 份分图 JSON 报告（覆盖 `729` 条数值模式路径、`53` 项物理/领域断言与 `2,781` 项 SHA-256 摘要） | PNG 溯源摘要或翻译表摘要陈旧、英文图残留 CJK、概念图超 256 色、JSON 重复键/非有限浮点或断言漂移 |
+| [`portable_figure_report_checks.py`](portable_figure_report_checks.py) | 独立硬编码基线核验全部 169 张中文图、169 张英文图与 99 份分图 JSON 报告（覆盖 `729` 条数值模式路径、`53` 项物理/领域断言与 `2,787` 项 SHA-256 摘要） | PNG 溯源摘要或翻译表摘要陈旧、英文图残留 CJK、概念图超 256 色、JSON 重复键/非有限浮点或断言漂移 |
 | [`fetch_upstreams.py`](../codes/chapters/ch00/upstream/fetch_upstreams.py)（`--verify --report`） | 离线核验 `SOURCES.lock.json` 的 251 个上游项目（9 大领域、5 级许可含 `strong_copyleft`，188 默认可拉取 + 63 显式授权）、100% 锁定 40 位提交 SHA、四层许可字段与本地 `_downloads/` 检出状态 | 锁表 JSON 损坏、仓库总数/锁定数低于基线、缺失必需许可字段或本地检出提交漂移 |
 | [`export-labs.mjs`](../assets/readme/lab/export-labs.mjs)（`node ... --check`）与 [`check-labs-browser.mjs`](../assets/readme/lab/check-labs-browser.mjs) | 零依赖 Node 契约核验 6 个双语浏览器实验室（离线策略、零自动播放、VM 数值/WAV 不变量及 `?lang=en` DOM/Canvas 文本）；`check-labs-browser.mjs` 另提供 Node 22+ 无头 Chrome 真实浏览器渲染核验 | 外部 CDN 链接、自动播放属性、缺失音量提示、数值/音频不变量失配、英文界面/Canvas 残留 CJK 或无头渲染异常 |
 | [`quality_check.py`](quality_check.py) | 中文主发布门禁：25 篇正文 + 8 篇研究手册、544 条 `\tag{c-k}` 单调性、相对链接、169 张中文图与 99 份报告、6 个实验室、251 仓 `SOURCES.lock.json`、33 个 `site/` 页面（153 个 `<audio>` 播放器：145 内嵌 + 8 首页）与中文 PDF/UA-1 | 断链、非单调公式号、陈旧图/站摘要、自动播放、缺失 `/StructTreeRoot` / `/Formula` / `/ActualText` / `/LBody` / XMP、CTM `< 0.74`、PDF 超 50 MiB |
@@ -178,7 +178,7 @@ done
 .venv/bin/python scripts/build_site_en.py
 .venv/bin/python scripts/course_home/export_portable.py
 .venv/bin/python scripts/course_home_en/export_portable.py
-.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-14
+.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-15
 
 # 5. 运行全仓跨平台便携 CI 终验
 .venv/bin/python scripts/run_portable_ci.py

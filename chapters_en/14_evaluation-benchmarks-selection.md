@@ -119,7 +119,7 @@ In experiment `E14-05`, placing a system with true quality 3.6 into a weak-ancho
 
 A one-line variance calculation explains why pairing works. Model listener $u$'s rating on system $s$ as $Y_{u,s} = q_s + b_u + \epsilon_{u,s}$, where $b_u \sim (0, \sigma_b^2)$ is the listener-and-panel offset and $\epsilon_{u,s} \sim (0, \sigma_\epsilon^2)$ is independent noise. Subtracting unpaired ratings $Y_{u,A} - Y_{v,B}$ across two panels leaves variance $2\sigma_b^2 + 2\sigma_\epsilon^2$ plus any non-zero panel bias, whereas pairing the same listener $u$ gives $Y_{u,A} - Y_{u,B} = (q_A - q_B) + (\epsilon_{u,A} - \epsilon_{u,B})$, canceling $b_u$ and collapsing variance from $2\sigma_b^2 + 2\sigma_\epsilon^2$ to $2\sigma_\epsilon^2$.
 
-**Red Line 2: Proxy metrics and Audio-LLM judges are not human blind listening**. Reference-free neural MOS predictors (UTMOS), distribution distances (VGGish-FAD), speaker similarity scores, and multimodal LLM judges each harbor systematic blind zones:
+**Red Line 2. Compare proxy judgments with human listening.** [VoiceJudge](https://arxiv.org/html/2612.18832v1) pairs Chinese synthetic utterances with the same text and reference voice. On internal naturalness pairs, agreement with listeners was higher across systems than within a system. For reranking samples from one synthesizer, report within-system agreement separately and reserve an independent listening set.
 
 - **UTMOS ceiling compression**: Once TTS approaches human quality (MOS $> 4.1$), UTMOS rewards overly smooth, flat prosody while penalizing natural human recordings with breathiness, laughter, or vivid pitch contours (`E14-15` shows UTMOS rank correlation inverting to `-1.0` among the top 4 systems).
 - **VGGish-FAD high-frequency deafness & small-sample positive bias**: Legacy FAD uses a 16 kHz mono VGGish encoder completely blind above 8 kHz (missing sibilants and cymbal air), and suffers steep positive bias at small $N$ (switch to `fadtk` CLAP/EnCodec embeddings with $\mathrm{FAD}_\infty$ extrapolation).
@@ -305,7 +305,7 @@ Read **Figure 66** strictly left to right `(a) → (b) → (c)` to lock in all t
 2. **Panel (b)** uses seven illustrative points to show saturation. The green series is strictly increasing, so its rank correlation is 1. The label 0.67 refers to a separate evaluation. E14-15 uses eight observations and must be computed independently.
 3. **Panel `(c)` Red Line 2 (Proxy Distortion: `SIM-o` vs. `SIM-r` Rank Inversion)**: Solid green `SIM-o` clearly shows faithful Codec A (`0.7867`) beating colored Codec B (`0.6019`). Switching to hatched red `SIM-r` injects `+0.26` shared coloration, vaulting Codec B to **`0.8609`** ahead of Codec A (`0.7911`)—a complete rank inversion.
 
-> **Failure Boundary**: Stitching WER or similarity numbers across papers without verifying text-normalization rules and `SIM-o`/`SIM-r` reference sources can manufacture over 5 percentage points of fake WER gaps and invert speaker-similarity rankings outright.
+> **Change the reference language as a control.** The [cross-lingual voice preservation study](https://arxiv.org/html/2612.14337v2) uses Mandarin–English EMIME. A language mismatch can reverse the ranking of two outputs. Hold the candidates and evaluator fixed, then switch the language of the same reference speaker. Report pairwise agreement with listeners separately from agreement with a target-language reference score. The latter is a proxy.
 
 <a name="sec-14-3-4"></a>
 
@@ -393,7 +393,7 @@ Because clean read TTS now beats human WER and nears saturation, pair sign-off w
 
 ### 14.4.3 Matrix 3: Apples-to-Apples Neural Audio Codec Reconstruction Anchors
 
-Locked to **LibriSpeech `test-clean`** (2,620 utterances) with explicit causality and bitrate; see [`source-authority.md`](../docs/source-authority.md#english) for primary-source rules, and Chapter 3 plus [`HB-06 §2.3`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md) for all 17 codecs:
+Locked to **LibriSpeech `test-clean`** (2,620 utterances) with explicit causality and bitrate; see [`source-authority.md`](../docs/source-authority.md#english) for primary-source rules, and Figure 17 in Chapter 3 for 17 configurations. See [`HB-06 §2.3`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md) for selected rows.
 
 | Codec (Causal Frame) | Rate / Bitrate | PESQ-WB $\uparrow$ | STOI $\uparrow$ | UTMOS / SIM $\uparrow$ | License & Role |
 |---|---|---:|---:|---:|---|
@@ -402,11 +402,11 @@ Locked to **LibriSpeech `test-clean`** (2,620 utterances) with explicit causalit
 | **Qwen-TTS-Tokenizer-12Hz** (Causal 80 ms) | `12.5 Hz` / `2.20 kbps` | [3.21](https://arxiv.org/html/2601.15621v1) (self-report) | **`0.96`** | **`4.16`** / **`0.95`** | **Apache-2.0** causal anchor |
 | **Mimi (16 / 8 / 6 cb)** (Causal 80 ms) | `12.5 Hz` / `2.20→0.83` | `2.88 / 2.26 / 1.99` | `0.94→0.89` | `3.87→3.43` / `0.87` | **CC-BY-4.0**; 8-cb Moshi default |
 | **DualCodec / X-Codec2** (Non-causal) | `12.5 / 50 Hz` · `0.93/0.80` | `2.54 / 2.43` | `0.92` | `4.11/N/A` · `4.13/0.82` | X-Codec2 carries `L05` NC taint |
-| **ZipCodec / FocalCodec-S** (Gen Causal) | `6.25 / 50 Hz` · **`0.80`** | N/A (phase-free) | N/A | `3.89/N/A` · `3.85/0.97` | dWER `2.83% / 3.68%`; ultra-low BR |
+| **ZipCodec / FocalCodec-S** (Gen Causal) | `6.25 / 50 Hz` · **`0.80`** | N/A (phase-free) | N/A | `3.89/0.98` · `3.85/0.97` | dWER `2.83% / 3.68%`; ultra-low BR |
 
 For a paired comparison, [MOSS Table 2](https://arxiv.org/pdf/2602.10934#page=8) reports English PESQ-WB of 3.41 and 3.19 for the 16-level MOSS tokenizer and Qwen respectively. The gap is 0.22. The corresponding Chinese scores are 2.96 and 2.62.
 
-Also note two specialized extremes: **NeuCodec** (`2509.09550`, Apache-2.0, 50 Hz / 0.80 kbps FSQ, RTF `0.003`) and **TaDiCodec** (`2508.16790`, 6.25 Hz text-aware diffusion down to `87.5 bps`).
+Two quantities need their own labels. **Distill-NeuCodec** (`2509.09550`) reports an encoding RTF of `0.003` for the 42M variant. This value does not characterize the 635M model or the full reconstruction path. **TaDiCodec** (`2508.16790`) reports `87.5 bps` for its text-aware diffusion configuration.
 
 <a name="sec-14-4-4"></a>
 
@@ -418,7 +418,7 @@ Focused on **MMAU** (original vs. `v05.15.25` shifts `5–6 pp`), **MMAU-Pro** (
 
 | Model (Open & Scale) | MMAU $\uparrow$ | MMAU-Pro $\uparrow$ | MMAR $\uparrow$ | VoiceBench $\uparrow$ | Architecture & Compliance |
 |---|---:|---:|---:|---:|---|
-| **Qwen3.5-Omni-Plus** (Closed API) | **`82.2`** | N/A | `80.0` | **`93.1`** | 3:1 GDN MoE; MMSU `82.8` |
+| **Qwen3.5-Omni-Plus** (Closed API) | **`82.2`** | N/A | `80.0` | **`93.1`** | Hybrid-attention MoE; MMSU `82.8` |
 | **Gemini 3.1 Pro** (Closed API) | `81.1` | **`72.2`** | **`83.7`** | `88.9` | Closed deep-reasoning leader |
 | **Step-Audio-R1.5** (Closed 32B) | `77.9` | N/A | N/A | N/A | `2604.25719`; MMSU **`79.03`**; Big-Bench Audio **`98.30`** |
 | **Fun-Audio-Chat-30B-A3B** (Open MoE) | **`77.9`** | `59.9` | N/A | `85.6` | **Apache-2.0** (`2512.20156`) |
@@ -441,7 +441,7 @@ Keep the [Full-Duplex-Bench v3](https://arxiv.org/html/2604.04847v1) tool-use re
 | **gpt-live-1** | — | — | `81.7%` | Simulator v1.0 |
 | **LiveKit cascade** | — | — | `31.2%` | Simulator v1.0, Nova-3 + GPT-4.1 + Aura |
 
-In the single-tool setting of [VoiceAgentBench Table 3](https://arxiv.org/html/2510.07978v1), Qwen2.5-Omni 7B scores 99.75% on tool selection and 1.25% on parameter filling. The latter evaluates argument content too. The three-task mean for parameter filling is 0.51%. Estimating success conditional on correct selection requires joint outcomes for the same queries.
+In the single-tool setting of [VoiceAgentBench Table 3](https://arxiv.org/html/2510.07978v1), Qwen2.5-Omni 7B scores 99.75% on tool selection and 1.25% on parameter filling. The latter evaluates argument content too. The three-task mean for parameter filling is 0.51%. Estimating success conditional on correct selection requires joint outcomes for the same queries. [Cekura Bench](https://arxiv.org/html/2612.12131v1) schedules interruptions and noise relative to caller lines. Each of three independent calls must pass outcome, mock tool argument and infrastructure checks.
 
 <a name="sec-14-4-6"></a>
 
@@ -744,7 +744,7 @@ Evaluating Eq. `(14-16)` naively triggers two traps. First is **non-PSD matrix s
 
 The numerically sound remedy computes symmetric eigendecomposition for $\boldsymbol{\Sigma}_r^{1/2}$, forms $\mathbf{A} = \boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}$, explicitly symmetrizes $\mathbf{M} = \frac{1}{2}(\mathbf{A} + \mathbf{A}^\top)$, and clips eigenvalues $\lambda_k^+ = \max(\lambda_k, 0)$ to replace the naive trace with $\sum_{k=1}^d \sqrt{\lambda_k^+}$ (Appendix C §22.3).
 
-Second is **finite-sample $+O(1/n)$ positive bias**, which arises from two sources. First, empirical means satisfy $\mathbb{E}[\|\hat{\boldsymbol{\mu}}_r - \hat{\boldsymbol{\mu}}_g\|_2^2] = \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \frac{1}{n}\operatorname{Tr}(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g)$, adding an exact $+O(d/n)$ term; in `E14-16` ($d = 12$, $\operatorname{Tr}(\boldsymbol{\Sigma}_r) = 12$, $\operatorname{Tr}(\boldsymbol{\Sigma}_g) = 14.25$), this mean term alone contributes $26.25/40 = \mathbf{+0.656}$ at $n = 40$. Second, because $\mathbf{X} \mapsto \operatorname{Tr}(\mathbf{X}^{1/2})$ is strictly concave on PSD matrices, finite-sample eigenvalue dispersion depresses $\mathbb{E}[\operatorname{Tr}((\hat{\boldsymbol{\Sigma}}_r\hat{\boldsymbol{\Sigma}}_g)^{1/2})]$ below $\operatorname{Tr}((\boldsymbol{\Sigma}_r\boldsymbol{\Sigma}_g)^{1/2})$ by Jensen's inequality, injecting a larger $+O(d^2/n)$ bias into $-2\operatorname{Tr}(\cdot)$ (accounting for the remaining `+2.019` bias at $n = 40$). Following `fadtk` (`arXiv:2311.01616`), fitting FAD linearly against $1/n$ across multiple sample sizes uses the intercept to reduce finite-sample bias, though neither the raw nor zero-clipped intercept is strictly unbiased:
+Second, **finite samples bias the estimate**. For two independent pools of equal size $n$, the expected excess of the squared mean distance is $\operatorname{Tr}(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g)/n$. In E14-16 it is $(12+14.25)/40=0.65625$. A finite run need not realize that expectation. Across eight disjoint blocks, the mean and covariance terms average 1.630385 and 2.294795. Subtracting their population values of 1 and 0.25 gives 0.630385 and 2.044795. Following `fadtk` (`arXiv:2311.01616`), fit FAD against $1/n$. Neither the raw nor the clipped intercept guarantees an unbiased estimate.
 
 $$
 \widehat{\mathrm{FAD}}(n) \approx \mathrm{FAD}_\infty + \frac{c}{n}

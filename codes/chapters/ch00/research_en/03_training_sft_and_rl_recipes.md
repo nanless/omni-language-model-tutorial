@@ -548,7 +548,7 @@ Auditing `swift/model/models/` alongside 2025–2026 upstream ecosystems gives t
 
 ### 5.2 Nine Open-Source Speech & Omni Training Frameworks Comparison (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
-Beyond `ms-swift` and `verl-omni`, open-source training spans full-stack speech suites (`ESPnet`, `WeNet`, `NeMo`), lightweight fine-tuning and codec stacks (`SLAM-LLM`, `Amphion`, `LLaMA-Factory`, `Unsloth`), and general post-training engines (**`TRL`**, **`OpenRLHF`**). Nine major frameworks are audited below against `SOURCES.lock.json` Cat 4 (verified `2026-12-08`):
+Beyond `ms-swift` and `verl-omni`, open-source training spans full-stack speech suites (`ESPnet`, `WeNet`, `NeMo`), lightweight fine-tuning and codec stacks (`SLAM-LLM`, `Amphion`, `LLaMA-Factory`, `Unsloth`), and general post-training engines (**`TRL`**, **`OpenRLHF`**). Nine major frameworks are audited below against `SOURCES.lock.json` Cat 4 (edition dated `2026-12-15`):
 
 | Framework & Official Repo | Core Scope & Representative Models | Data & Distributed Features | License & Commercial Compliance Alerts | Recommended Use Case |
 | :--- | :--- | :--- | :--- | :--- |

@@ -2,7 +2,7 @@
 
 [English](#english)
 
-> **权威契约与用途**：本文件确立全书 25 篇主文档、8 篇实战手册（`HB-00`～`HB-07`）、静态评测快照 [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json)、定量/概念制图脚本（`fig17`、`fig61`、`fig67`、`fig125`、`fig126`）与浏览器交互实验室（`Lab 6`）共同遵守的**单一事实源（Single Source of Truth，截止 `2026-12-08`）**。凡同一模型在不同论文或评测子集下存在多套数字，必须按本表区分**主表统一横评口径**与**原论文单独特例口径**，不得跨协议混排或跨模型嫁接。
+> **权威契约与用途**：本文件确立全书 25 篇主文档、8 篇实战手册（`HB-00`～`HB-07`）、静态评测快照 [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json)、定量/概念制图脚本（`fig17`、`fig61`、`fig67`、`fig125`、`fig126`）与浏览器交互实验室（`Lab 6`）共同遵守的**单一事实源（Single Source of Truth，截止 `2026-12-15`）**。凡同一模型在不同论文或评测子集下存在多套数字，必须按本表区分**主表统一横评口径**与**原论文单独特例口径**，不得跨协议混排或跨模型嫁接。
 
 ## 一、神经音频编解码器与语音 Tokenizer 权威指标表（LibriSpeech `test-clean` 统一口径）
 
@@ -10,7 +10,7 @@
 
 | 模型与配置 | 因果性 / 帧率 / 码率 | `PESQ-WB / NB` ($\uparrow$) | `STOI` ($\uparrow$) | `UTMOS` ($\uparrow$) | `SIM` ($\uparrow$) | 一手权威来源与协议消歧说明 |
 |---|---|---|---:|---:|---:|---|
-| **X-Codec 2.0**（8D FSQ $4^8=65{,}536$） | 非流式 · `50.0 Hz` · `0.80 kbps`（16 kHz） | **`2.43`** / `3.04` | `0.92` | `4.13` | `0.82` | `Llasa`（`arXiv:2502.04128`）与 `Qwen3-TTS`（`arXiv:2601.15621` Tab. 4）LibriSpeech `test-clean`；HuBERT-L `dWER = 2.47%`，权重受原版 Emilia `CC-BY-NC-4.0` 约束 `L05`，旧快照 `2.44` 为四舍五入残留已废止 |
+| **X-Codec 2.0**（8D FSQ $4^8=65{,}536$） | 非流式 · `50.0 Hz` · `0.80 kbps`（16 kHz） | **`2.43`** / `3.04` | `0.92` | `4.13` | `0.82` | `Llasa`（`arXiv:2502.04128`）与 `Qwen3-TTS`（`arXiv:2601.15621` Tab. 4）LibriSpeech `test-clean`；HuBERT-L `WER = 2.47%`，权重受原版 Emilia `CC-BY-NC-4.0` 约束 `L05`，旧快照 `2.44` 为四舍五入残留已废止 |
 | **XY-Tokenizer**（8-RVQ，$V=1{,}024$） | 非流式 · `12.5 Hz` · `1.00 kbps`（16 kHz） | **`2.41`** / `3.00` | `0.91` | `3.98` | `0.83` | 主表统一取 `Qwen3-TTS`（`arXiv:2601.15621` Tab. 4）LibriSpeech `test-clean` 横评值；原论文 `arXiv:2506.23325` Tab. 1 自测子集报 `PESQ-WB 2.49 / PESQ-NB 3.10 / STOI 0.92 / SIM 0.85`（旧快照 `2.5` 源于此四舍五入），`MiMo-Audio`（`arXiv:2512.23808`）Seed-TTS EN/ZH 报 `PESQ-WB 2.14 / 2.24` |
 | **MOSS-Audio-Tokenizer**（32-cb CAT） | 因果流式 · `12.5 Hz` · `4.00 kbps`（24 kHz） | **`3.69`** / `3.95` | `0.97` | — | `0.97` | `arXiv:2602.10934` Tab. 2 LibriSpeech `test-clean`；1.6B 纯因果 Transformer，Apache-2.0，早期手册草稿 `~3.75` 已统一校准为精确值 `3.69` |
 | **MOSS-Audio-Tokenizer**（16-cb CAT） | 因果流式 · `12.5 Hz` · `2.00 kbps`（24 kHz） | **`3.41`** / `3.78` | `0.96` | — | `0.95` | `arXiv:2602.10934` Tab. 2 LibriSpeech `test-clean` |
@@ -25,18 +25,18 @@ Qwen 12 Hz 在本表为作者自报。若与 MOSS 进行同表比较，请用 [M
 
 ## 二、Meta `T-Mimi` 神经声码器逐层异构量化权威表（`arXiv:2601.20094` Table 2 vs. Table 3）
 
-Meta 在 ICASSP 2026 发表的 **`T-Mimi`**（Wu, Do, Suda et al., `arXiv:2601.20094`）在 100 条随机采样 24 kHz 语音重建集上包含**两张不同训练步数的官方表**：**Table 2 为 `50k` 步中间消融**（用于横向对比逐层释放 FP32 的相对增益），**Table 3 为完整收敛最终评测**。全书第 13 章 §13.3.4、第 14 章 §14.2、图 61c、图 126、`HB-04` 与 `Lab 6` 必须严格标注所属训练阶段，不得混入无出处的插值（如旧 `Lab 6` 画布中的 `2.86`）。
+[T-Mimi 论文第 4 页](https://arxiv.org/pdf/2601.20094v1#page=4)在表 2 比较 50k 步的量化方案。§4.2.2 末段给出完整训练后的全精度与混合精度 PESQ。表 3 列出时延和存储。量化效果应在同一训练阶段比较。
 
 | `T-Mimi` 逐层 QAT 位宽配置（12 层因果 Transformer $T_{1\text{–}12}$ + 线性波形头 $L$） | 二进制体积 `MiB`（论文十进制 `MB`） | 训练阶段与来源表 | `PESQ-WB` ($\uparrow$) | `STOI` ($\uparrow$) | `SI-SDR`（dB，$\uparrow$） | 端侧实测延迟与工程判定 |
 |---|---|---|---|---:|---:|---|
-| **全精度基线（FP32）** | `155.6 MiB`（`163.2 MB`） | **完整收敛（Table 3）** | **`3.21`** | — | — | 24 kHz 未量化音质天花板参考 |
-| **混合精度最终选型（$T_{1\text{–}10}$ INT8 + $T_{11\text{–}12}$ FP32 + $L$ FP32）** | **`65.5 MiB`**（`68.7 MB`，`-58%`） | **完整收敛（Table 3）** | **`3.16`** | `0.98` | — | **Samsung Galaxy S22 CPU（XNNPACK）单 `80 ms` 块仅 `4.4 ms`**，$\mathrm{RTF}_{\mathrm{hop}} = 0.055$，较卷积 Mimi `42.1 ms` 快 **`9.6×`**，`PESQ-WB` 仅损 `-0.05` |
+| **全精度基线（FP32）** | `155.6 MiB`（`163.2 MB`） | **完整训练（§4.2.2）** | **`3.21`** | — | — | 24 kHz 未量化音质天花板参考 |
+| **混合精度最终选型（$T_{1\text{–}10}$ INT8 + $T_{11\text{–}12}$ FP32 + $L$ FP32）** | **`65.5 MiB`**（`68.7 MB`，`-58%`） | **完整训练（§4.2.2）** | **`3.16`** | — | — | **Samsung Galaxy S22 CPU（XNNPACK）单 `80 ms` 块仅 `4.4 ms`**，$\mathrm{RTF}_{\mathrm{hop}} = 0.055$，较卷积 Mimi `42.1 ms` 快 **`9.6×`**，`PESQ-WB` 仅损 `-0.05` |
 | **混合精度同配置中间态（$T_{1\text{–}10}$ INT8 + $T_{11\text{–}12}$ FP32 + $L$ FP32）** | `65.5 MiB`（`68.7 MB`） | `50k` 步消融（Table 2） | **`2.99`** | `0.98` | `19.62` | 同为 `50k` 步下较全层 INT8（`2.74`）挽回 `+0.25 PESQ` |
 | **$T_{1\text{–}9}$ INT8 + $T_{10\text{–}12}$ FP32 + $L$ FP32** | `74.6 MiB`（`78.2 MB`） | `50k` 步消融（Table 2） | **`3.04`** | `0.98` | `20.10` | 继续向输入侧释放 FP32 的边际收益递减 |
 | **$T_{1\text{–}11}$ INT8 + $T_{12}$ FP32 + $L$ FP32** | `56.5 MiB`（`59.2 MB`） | `50k` 步消融（Table 2） | **`2.96`** | `0.98` | `19.87` | 释放末层 $T_{12}$ 贡献最大单步斜率（`+0.15 PESQ`、`+1.57 dB`） |
 | **$T_{1\text{–}12}$ INT8 + $L$ FP32** | `48.0 MiB`（`50.3 MB`） | `50k` 步消融（Table 2） | **`2.81`** | `0.98` | `18.30` | 仅保护末级线性头 $L$ 挽回 `+0.07 PESQ` |
 | **全层均匀 INT8（$T_{1\text{–}12}$ 8-bit + $L$ 8-bit）** | `38.9 MiB`（`40.8 MB`） | `50k` 步消融（Table 2） | **`2.74`** | `0.97` | `18.42` | 线性波形头量化引入明显高频粗糙感（旧 `Lab 6` 画布 `2.86` 已更正为 `2.74`） |
-| **全层均匀 INT4（$T_{1\text{–}12}$ 4-bit + $L$ 4-bit）** | `19.5 MiB`（`20.4 MB`） | `50k` 步消融（Table 2） | **`2.32`** | `0.96` | `15.82` | **触发 `-0.89 PESQ` 金属蜂鸣断崖**，生产部署不应全模型一刀切 INT4 |
+| **全层均匀 INT4（$T_{1\text{–}12}$ 4-bit + $L$ 4-bit）** | `19.5 MiB`（`20.4 MB`） | `50k` 步消融（Table 2） | **`2.32`** | `0.96` | `15.82` | 同为 50k 步时，比混合精度低 0.67，比全 INT8 低 0.42 |
 
 ## 三、`vLLM-Omni`「426 s」归因与跨请求队头阻塞三套实验口径隔离表
 
@@ -56,12 +56,12 @@ Meta 在 ICASSP 2026 发表的 **`T-Mimi`**（Wu, Do, Suda et al., `arXiv:2601.2
 | **中英主教材正文与图注** | `chapters/03_*.md`、`chapters/13_*.md`、`chapters/14_*.md` 及 `chapters_en/` 同名文件 | `X-Codec 2.0 = 2.43`；`T-Mimi = 3.21 / 3.16 / 2.74 / 2.32`；图 125 图注严格拆开 `400 ms` 跨请求队头阻塞与单并发 `426,078 ms → 1,164 ms` |
 | **双语实战手册** | `codes/chapters/ch00/research{,_en}/01_*.md`、`04_*.md`、`06_*.md` | `MOSS-32cb = 3.69`、`X-Codec 2.0 = 2.43`、`XY-Tokenizer = 2.41`（备注 `2.49`）、`vLLM-Omni` 三口径分离并回链本表 |
 | **制图脚本与英文图翻译表** | `scripts/make_quant_part1.py`（`fig17`）、`scripts/make_quant_part2.py`（`fig61`、`fig67`）、`scripts/concept_part3.py`（`fig125`）、`scripts/figure_en_translations.json` | `fig17` 绘 `(0.80, 2.43)` 与 `(1.00, 2.41)`；`fig61c` 绘 `[3.21, 3.16, 2.74, 2.32]`；`fig125a` 顶部条改为 `"三池解耦后：Prefill 与 80 ms 声码帧零抢占！"` |
-| **浏览器交互实验室** | `assets/readme/lab/lab06_quantization_vram_spatial.html` | 数值核与右侧 Canvas 柱图统一为 `[3.21, 3.16, 2.74, 2.32]` |
+| **浏览器交互实验室** | `assets/readme/lab/lab06_quantization_vram_spatial.html` | 50k 步下，混合、全 INT8 与全 INT4 的 PESQ 分别为 2.99、2.74、2.32。FP16 仅估容量。 |
 
 ## English
 
-This ledger is the repository's single source of truth (cutoff `2026-12-08`) across all 25 chapters, 8 handbooks (`HB-00`–`HB-07`), `reports/snapshots/2026-12.json`, figures (`fig17`, `fig61`, `fig67`, `fig125`, `fig126`), and `Lab 6`. Keep uniform benchmarks separate from paper-specific subsets.
+This ledger is the repository's single source of truth (cutoff `2026-12-15`) across all 25 chapters, 8 handbooks (`HB-00`–`HB-07`), `reports/snapshots/2026-12.json`, figures (`fig17`, `fig61`, `fig67`, `fig125`, `fig126`), and `Lab 6`. Keep uniform benchmarks separate from paper-specific subsets.
 
 - **Neural audio codecs (LibriSpeech `test-clean`):** Main tables use `Qwen3-TTS` (`arXiv:2601.15621` Tab. 4) and `MOSS-Audio-Tokenizer` (`arXiv:2602.10934` Tab. 2): X-Codec 2.0 (`2.43`), XY-Tokenizer (`2.41`; paper subset `2.49`), DualCodec 12.5 Hz 6-cb at 24 kHz (`2.54`), Mimi 16-cb/8-cb (`2.88`/`2.26`), Qwen-12Hz (`3.21`; MOSS re-eval `3.19`), and MOSS-32cb (`3.69`). NeuCodec (`2.04`/`2.12`) is evaluated on CMU-Arctic and stays separate.
-- **Meta `T-Mimi` quantization (`arXiv:2601.20094`):** Distinguish converged Table 3 scores—FP32 `3.21` (`155.6 MiB`) and mixed $T_{1\text{–}10}$ INT8 + $T_{11\text{–}12}, L$ FP32 `3.16` (`65.5 MiB`, `4.4 ms` per `80 ms` chunk on Galaxy S22 CPU)—from `50k`-step Table 2 ablations (`2.99` mixed, `2.74` uniform INT8, `2.32` uniform INT4).
+- **Meta `T-Mimi` quantization (`arXiv:2601.20094`):** Distinguish full-training scores in §4.2.2—FP32 `3.21` (`155.6 MiB`) and mixed $T_{1\text{–}10}$ INT8 + $T_{11\text{–}12}, L$ FP32 `3.16` (`65.5 MiB`, `4.4 ms` per `80 ms` chunk on Galaxy S22 CPU)—from `50k`-step Table 2 ablations (`2.99` mixed, `2.74` uniform INT8, `2.32` uniform INT4). Table 3 lists latency and storage. Lab 6 compares quality at 50k steps and uses FP16 for capacity estimates only.
 - **`vLLM-Omni` serving regimes (three distinct mechanisms):** S-1 (`Qwen3-Omni`, `1×A100`, $C=1$, `2500 in / 900 out`) cuts non-streaming `426,078 ms` to streaming `TTFA = 1,164 ms` (`RTF = 0.21`) via chunk handoff and CUDA Graphs. S-2 (`Qwen3-TTS`, `1×H200`, $C=1$) drops offline `15,513 ms` to `TTFA = 64 ms`. S-3 (multi-session) uses three-pool disaggregation or `VoxServe` SM partitioning to isolate `400 ms` Prefill from `80 ms` vocoder deadlines—do not attribute S-1's `426 s` wait to S-3's `400 ms` head-of-line blocking.

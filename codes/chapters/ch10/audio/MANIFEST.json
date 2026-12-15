@@ -44,7 +44,7 @@
       "peak_dbfs": -2.714,
       "bytes": 102444,
       "sha256": "00c3ffd18259e3d8f4a44180f101b6acc47cef7a75237c14fb83c2ab7ad53cfe",
-      "description": "Frozen-ASR 1-WER reward hacking: ultra-slow stretched syllables, dead-flat 142 Hz robotic pitch, and exaggerated 240 ms mechanical pauses",
+      "description": "Synthetic drawl with pitch near 142 Hz and 240 ms pauses. The generator sets these values directly and measures no ASR error rate.",
       "f0_std_hz": 0.25,
       "inter_syllable_pause_ms": 240.0,
       "syllable_onsets_s": [
@@ -67,7 +67,7 @@
       "peak_dbfs": -1.412,
       "bytes": 70444,
       "sha256": "5d7105dcf4ed5cc526718f4571babb7ca9dd735c22e75e33ab3ca46e1a1930b0",
-      "description": "Prosody+KL guarded speech: crisp intelligible consonants with natural connected pacing (2.20 s) and expressive 122-222 Hz intonation",
+      "description": "Synthetic connected delivery with 60 ms gaps and a varying pitch contour. The generator applies no reward or KL optimization.",
       "f0_std_hz": 27.18,
       "inter_syllable_pause_ms": 60.0,
       "syllable_onsets_s": [
@@ -90,7 +90,7 @@
       "peak_dbfs": -1.412,
       "bytes": 81964,
       "sha256": "aa384cada759853e4ab2f7c2573fbac261c663fb471037e9e8080accc5513260",
-      "description": "Unguarded token-level GRPO / DiffRO T_g instability: violent frame-to-frame pitch/formant warble and rhythmic stutter glitches (0.86-1.06 s, 1.62-1.82 s)",
+      "description": "Synthetic pitch and formant jumps with 64 ms repeats starting at 0.86 and 1.62 s. The pitch statistic uses the contour before editing.",
       "frame_f0_delta_rms_hz": 63.31,
       "stutter_glitch_windows_s": [
         [
@@ -116,7 +116,7 @@
       "peak_dbfs": -4.965,
       "bytes": 81964,
       "sha256": "fdfa9eafaa0ef5a5b245335666cb15300feb47f6ca618a7f59c16d47b41b83d2",
-      "description": "Sequence-level GSPO + tuned DiffRO T_g aligned speech: smooth steady f0 trajectory, clean stable formants, zero stutter or warble",
+      "description": "Synthetic control with smooth pitch and formants. GRPO and GSPO in the filenames label a discussion topic. Neither policy produced the audio.",
       "frame_f0_delta_rms_hz": 3.5
     }
   ]

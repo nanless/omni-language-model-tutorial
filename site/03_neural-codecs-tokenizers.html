@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8f183a94afe5">
+<meta name="tutorial-source-digest" content="d86a6c98e5e8">
 <title>第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -401,7 +401,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -547,7 +547,7 @@ window.MathJax = {
 <p>带着这张总览地图，整章按顺序解决把玩具流水线升级为工业级系统的 <strong>5 项核心设计问题</strong>：</p>
 <ol>
 <li><strong>§3.1（抗相移损失与梯度回传）</strong>：如何让重建损失对相位平移鲁棒，并消除离散查表的梯度断流与死码坍缩；</li>
-<li><strong>§3.2（量化容量与码本利用率）</strong>：单个码本精度不够时如何靠<strong>多级残差（RVQ）</strong>接力逼近，或改用<strong>隐式网格（FSQ/BSQ）</strong>根治坍缩；</li>
+<li><strong>§3.2（量化容量与码本利用率）</strong>：单个码本精度不够时如何靠<strong>多级残差（RVQ）</strong>接力逼近，或改用<strong>隐式网格（FSQ/BSQ）</strong>免去可学习码表，并检查实际利用率；</li>
 <li><strong>§3.3（语义与声学解耦）</strong>：如何像 <strong>Mimi Split-RVQ</strong> 那样并行分离 <code>CB0</code> 语义蒸馏与 <code>CB1..7</code> 声学残差；</li>
 <li><strong>§3.4（帧率下探与攒帧延迟）</strong>：为什么 $6.25\ \mathrm{Hz}$ 受限于 $160\ \mathrm{ms}$ 物理攒帧底线，变帧率又会带来什么前瞻抖动；</li>
 <li><strong>§3.5（低延迟无爆音重建）</strong>：如何用因果卷积环形缓存与互补 Hann OLA 在首帧 $97\ \mathrm{ms}$ 内还原零咔哒波形。</li>
@@ -557,8 +557,8 @@ window.MathJax = {
 <li><strong><code>PESQ-WB / PESQ-NB ↑</code></strong>：ITU-T P.862 侵入式语音质量分（宽带上限 $4.64$、窄带上限 $4.55$），强依赖逐样本时间与相位对齐。</li>
 <li><strong><code>STOI ↑</code></strong>：短时客观可懂度（$[0, 1]$），衡量重建与参考语音时频包络相关性。</li>
 <li><strong><code>UTMOS ↑</code></strong>：神经网络免参考自然度预测分（$1\sim 5$）；仅作代理指标，<strong>不等同于真人盲听 MOS</strong>。</li>
-<li><strong><code>dWER ↓</code></strong>：解码词错误率（%），将重建波形送入冻结 ASR 转写并与真值比对，衡量内容保真。</li>
-<li><strong><code>WavLM SIM-o / SIM-r ↑</code></strong>：说话人验证微调后的 WavLM 嵌入余弦相似度（$[0, 1]$ 或百分比）。<code>SIM-o</code> 对照原始参考音，<code>SIM-r</code> 对照同一编解码器重建后的参考音；后者会把编解码染色误算成音色相似，跨系统比较只采纳 <code>SIM-o</code>（定义与染色偏置推导见第 14 章 §14.3.3）。</li>
+<li><strong><code>dWER ↓</code></strong>：以表 3-2 的 ZipCodec 为例，用同一 Whisper-small 分别转写原音与重建音，以原音转写为参考计算词错误率。若改用人工真值作参考，得到的是重建 WER。</li>
+<li><strong><code>WavLM SIM-o / SIM-r ↑</code></strong>：说话人嵌入的原始余弦范围为 $[-1,1]$。同向向量得 1，反向得 $-1$。<code>SIM-o</code> 对照原始参考音，<code>SIM-r</code> 对照同一编解码器重建后的参考音，共有的编解码染色可能抬高后者。比较前核对参考音、嵌入模型与分数映射（第 14 章 §14.3.3）。</li>
 </ul>
 </blockquote>
 <p>阅读本章评测数据时请牢记两条工程底线：代理分高可能掩盖局部电子伪影，须结合试听与域外探针核查；分块流式（<code>streaming</code>）不等于严格因果（<code>strictly causal</code>），首包延迟必须拆清缓冲、前瞻与计算耗时。</p>
@@ -808,12 +808,12 @@ I &= \sum_{j=1}^{d_{\mathrm{fsq}}} d_j \prod_{r = j+1}^{d_{\mathrm{fsq}}} L_r, \
 <p>$d = 1$ 时上界归零；$d = 13$（FocalCodec，$V = 8{,}192$）时理论上界为 <strong>$1.445300$</strong>，<code>E03-09</code> 实测最大平方误差仅 <strong>$0.665195$</strong>。因工作在单位球面，BSQ 与 WavLM 余弦蒸馏天然契合。</p>
 <p>先通过<a class="fig-ref" href="#fig-91">图 91</a> 从几何空间直观看清多级残差向量量化（RVQ）与隐式标量整数格点（FSQ）的哲学分野，再看三代防坍缩机制的定量演化对比：</p>
 <figure id="fig-91" class="book-figure"><a class="figure-original" href="../figures/fig91_concept_rvq_fsq_geometry.png" title="点击查看原尺寸图"><img alt="图91 离散音频量化的两种几何哲学：多级 RVQ 残差逼近与 FSQ 隐式整数格点" src="../figures/fig91_concept_rvq_fsq_geometry.png" /></a><figcaption>图91 离散音频量化的两种几何哲学：多级 RVQ 残差逼近与 FSQ 隐式整数格点</figcaption></figure>
-<p>读<a class="fig-ref" href="#fig-91">图 91</a> 左右对比可见：左栏 <strong>RVQ</strong> 依靠多级可学习码本由粗到细迭代剥离残差（$\mathbf{r}^{(q)} = \mathbf{r}^{(q-1)} - \mathbf{e}_{c_q}$），灵活性高但需维护码本表并防范死码坍缩；右栏 <strong>FSQ</strong> 直接用 <code>tanh</code> 有界激活加四舍五入把连续潜空间切分为规则超立方整数格点，零码本参数且天然 $100\%$ 满载。</p>
+<p><a class="fig-ref" href="#fig-91">图 91</a> 左栏的 <strong>RVQ</strong> 逐级减去选中的码字，允许学习到的码字向高密度区域集中。右栏的 <strong>FSQ</strong> 用有界激活和取整构造固定网格，省去码表训练。格点总数给出可选的码字数。实际使用多少个，还取决于输入分布和样本量。若所有输入都落在同一格，64 个格点中只用到 1 个，利用率仅为 $1/64$。</p>
 <figure id="fig-15" class="book-figure"><a class="figure-original" href="../figures/fig15_ch03_codebook_collapse_vs_fsq.png" title="点击查看原尺寸图"><img alt="图15 活跃码本利用率与归一化信息熵在朴素 VQ、EMA 死码重启与 FSQ 下的演化对比" src="../figures/fig15_ch03_codebook_collapse_vs_fsq.png" /></a><figcaption>图15 活跃码本利用率与归一化信息熵在朴素 VQ、EMA 死码重启与 FSQ 下的演化对比</figcaption></figure>
 <p><strong>三步读懂<a class="fig-ref" href="#fig-15">图 15</a></strong>（$V = 64$、60 步漂移训练；欢迎在 <strong><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1</a></strong> 中亲手调节对比）：</p>
 <ol>
-<li><strong>看左图 (a) 活跃码字利用率（越高越好）</strong>：面对特征漂移，砖红点线（朴素 VQ-VAE）因落选码字零梯度，活跃率终场仍滞留在 <strong><code>62.5%</code></strong>；蓝虚线（EMA + 死码重启）在开局几步迅速抢救并稳在 <strong><code>92.2%</code></strong>；而绿实线（隐式 FSQ，$L=[4,4,4]$）从第 0 步起即贴顶奔跑并达 <strong><code>100%</code></strong>，零码本参数、零重启规则。</li>
-<li><strong>看右图 (b) 归一化码本熵 $H / \ln V$（越近 <code>100%</code> 越均匀）</strong>：不仅要“全员上岗”，还要“负载均衡”。FSQ 与 EMA 的归一化熵稳定维持在 <code>93%–98%</code>，而朴素 VQ 停留在 <code>82%</code> 以下，说明少数热门码字吞占了绝大部分流量。</li>
+<li><strong>左图 (a) 问有多少码字被用过。</strong> 在本次模拟的最后一批中，朴素 VQ 命中 40 个码字（<code>62.5%</code>），EMA 加死码重启命中 59 个（<code>92.2%</code>），FSQ 的 $4\times4\times4$ 网格命中全部 64 个（<code>100%</code>）。换一批输入，结果可以改变。</li>
+<li><strong>右图 (b) 问码字使用是否均匀。</strong> 归一化熵 $H/\ln V$ 越接近 1，频数越均匀。末批朴素 VQ、EMA 重启与 FSQ 依次约为 <code>82.04%</code>、<code>93.23%</code> 和 <code>93.08%</code>。FSQ 虽然覆盖所有格点，频数仍有差异。</li>
 <li><strong>核对实验尺度差异</strong>：<a class="fig-ref" href="#fig-15">图 15</a> 是 $V=64$、60 步的完整演化曲线；章末练习 <code>E03-04</code> 则在 $V=32$、4 步极端偏移场景下复现了从 <code>12.5%</code> 迅速恢复到 <code>100%</code> 的重启机制。</li>
 </ol>
 <h3 id="sec-3-2-5">3.2.5 听觉对照（Group A）：RVQ 级数递增 vs. FSQ 格点密度</h3>
@@ -952,8 +952,8 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <p>需要警惕的是，过度语义蒸馏可能削平汉语、越南语等声调语言的基频 $f_0$ 轮廓，普通话合成探针见<a href="#sec-3-3-4">§3.3.4</a>。</p>
 <h3 id="sec-3-3-3">3.3.3 同口径基准精简矩阵与码率–质量帕累托前沿</h3>
 <p><strong>新手三步读表法</strong>：① 先锁定同码率档（如 <code>2.0–2.2</code> 或 <code>0.8–1.1 kbps</code>）；② 再分清是否<strong>因果流式</strong>（实时对话优先看因果列）；③ 警惕不同论文评测口径差异，避免把 Mimi 6-cb（<code>0.83 kbps</code>）和 16-cb（<code>2.20 kbps</code>）混为一谈。</p>
-<p>下表精炼呈现从<a class="fig-ref" href="#fig-17">图 17</a> 全部 17 个配置中选取的 <strong>8 行代表性编解码器</strong>在 LibriSpeech <code>test-clean</code>（$N = 2{,}620$）上的核心指标；涵盖全部 17 款模型、完整 MUSHRA/WER 与四层源码许可的穷举账本，请查阅配套手册 <strong><a href="research/01_codecs_and_tokenizers.html">HB-01：神经音频编解码器与 Tokenizer 源码手册</a></strong>（跨任务基准见 Codec-SUPERB <code>2402.13071</code> 与 DASB <code>2406.14294</code>）。</p>
-<p><strong>表 3-1：LibriSpeech <code>test-clean</code> 八大里程碑编解码器精简对照（完整 17 款全指标见 HB-01）</strong></p>
+<p><a class="fig-ref" href="#fig-17">图 17</a> 用 17 个配置展示码率与重建质量的关系。同一模型在不同码本深度下可占多个点。表 3-1 选取八行作对照，数据来自 LibriSpeech <code>test-clean</code>。复现入口与分协议选读见 <a href="research/01_codecs_and_tokenizers.html">HB-01 §6</a>。跨任务评测另见 Codec-SUPERB（<code>2402.13071</code>）与 DASB（<code>2406.14294</code>）。</p>
+<p><strong>表 3-1　LibriSpeech <code>test-clean</code> 上的编解码器重建结果选读</strong></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（编解码器（代表流派） / 因果 / 帧率）"><table>
 <thead>
 <tr>
@@ -1045,7 +1045,7 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <ol>
 <li><strong>沿青绿色虚线检查前沿</strong>。将全<a class="fig-ref" href="#fig-17">图 17</a> 个配置按码率从低到高排列，同码率先排 PESQ-WB 更高者，只保留分数严格创新高的点。依次为 <code>X-Codec 2.0 (0.80, 2.43)</code>、<code>DualCodec (0.93, 2.54)</code>、<code>X-Codec (1.00, 2.68)</code>、<code>MOSS-Audio-Tokenizer (2.00, 3.41)</code>。精简表省略了 X-Codec，它与 BigCodec 同为 2.68 分，码率却低 0.04 kbps。此处仅按展示精度的两列数据筛选，未计流式约束和真人听评。</li>
 <li><strong>顺着蓝色点线看清 Mimi 截断漂移</strong>：三枚蓝方从左下方 <code>6-cb (0.83, 1.99)</code> 爬向 <code>8-cb (1.10, 2.26)</code> 再到 <code>16-cb (2.20, 2.88)</code>，生动揭示为何不可跨截断深度硬比；底部孤立的 <code>DAC-1k (1.00, 1.25)</code> 则警示纯声学编解码器在极低码率下会剧烈退化。</li>
-<li><strong>留意图例最末行的“空心环”设计</strong>：右侧 $4.0\ \mathrm{kbps}$、$\mathrm{PESQ} \approx 2.60$ 处，<code>SpeechTokenizer</code> 与 <code>DAC-4k</code> 坐标几乎完全重合；图面用<strong>空心外环叠套实心圆</strong>防止遮挡，避免误读为两套不同图例类别。</li>
+<li><strong>区分重建与生成。</strong> 空心环标出位置相近的 SpeechTokenizer 和 DAC-4k。图中只测重建。若要判断语言模型是否容易生成某种表示，可按 Jin 等人（<code>arXiv:2612.14317v1</code>，§3）的方法，固定训练数据、架构和步数，按语种计算文本生成语音的字错率减去录音重建的字错率。若两者分别为 5% 和 2%，差距为 3 个百分点。重建错率并非硬下界，音色和韵律另测。</li>
 </ol>
 <hr />
 <h3 id="sec-3-3-4">3.3.4 声调语言的低码率基频坍塌与保调分词设计</h3>
@@ -1103,7 +1103,7 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <li><strong>流式超低率编码（FocalCodec-Stream &amp; ZipCodec）</strong>。<strong>FocalCodec</strong>（<code>2502.04465</code>）的离线版直接使用 WavLM-large 前六层，结合焦点调制和 $d=13$ 的 <strong>BSQ</strong>（$V=8{,}192$），在 $12.5\ \mathrm{Hz}$ 下为 <strong>$162.5\ \mathrm{bps}$</strong>。流式版（<code>2509.16195</code>）采用因果蒸馏，理论延迟 $80\ \mathrm{ms}$。在 LibriSpeech test-clean 上，$0.80\ \mathrm{kbps}$ 的流式版 WavLM 说话人表征相似度 <code>Sim</code> 为 <strong>$97.0\%$</strong>。<strong>ZipCodec</strong>（<code>2609.11642</code>）在同一数据划分、<strong>$6.25\ \mathrm{Hz}$</strong>、$0.80\ \mathrm{kbps}$ 下的代理指标 <code>UTMOS</code> 为 <strong>$3.89$</strong>，Whisper-small <code>dWER</code> 为 <strong>$2.83\%$</strong>。其理论延迟为 $160\ \mathrm{ms}$，在 Intel i7-10875H 上单路流式推理每步耗时的第 99 百分位为 $124.68\ \mathrm{ms}$，不含采播缓冲和网络传输。</li>
 <li><strong>离线极限压缩（TaDiCodec &amp; U-Codec）</strong>：<strong>TaDiCodec</strong>（<code>2508.16790</code>）用文本感知扩散解码与 $d = 14$ BSQ 在 $6.25\ \mathrm{Hz}$ 做到 <strong>$87.5\ \mathrm{bps}$</strong>；<strong>U-Codec</strong>（<code>2510.16718</code>）以因子化残差量化将定帧率压至 $5.0\ \mathrm{Hz}$。</li>
 </ul>
-<p>因极低码率生成式解码器主动放宽逐样本相位对齐以换取自然度，原作者改用 <code>UTMOS</code>、<code>dWER</code> 与 <code>WavLM SIM-o</code> 评估（LibriSpeech <code>test-clean</code> 同口径）：</p>
+<p>表 3-2 分开看自然度代理指标 <code>UTMOS</code>、转写差异 <code>dWER</code> 与说话人嵌入相似度 <code>Sim</code>。三者分别回答听感、内容与音色方面的问题。比较同一列时，先确认论文使用的语料划分、识别器和嵌入模型。</p>
 <p><strong>表 3-2：LibriSpeech <code>test-clean</code> 超低码率与流式生成式编解码器精简对照</strong></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（编解码器变体 / 流式 / 延迟）"><table>
 <thead>
@@ -1113,7 +1113,7 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <th scope="col">帧率 / 码率</th>
 <th scope="col">量化器配置</th>
 <th scope="col" style="text-align: right;">UTMOS $\uparrow$</th>
-<th scope="col">dWER / SIM-o</th>
+<th scope="col">dWER / Sim</th>
 </tr>
 </thead>
 <tbody>
@@ -1155,12 +1155,12 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <td><strong>$6.25\ \mathrm{Hz}$ / $0.80\ \mathrm{kbps}$</strong></td>
 <td>标量球面 + WavLM</td>
 <td style="text-align: right;"><strong>$3.89$</strong></td>
-<td><strong>$2.83\%$</strong> / 未公开</td>
+<td><strong>$2.83\%$</strong> / $98.0\%$</td>
 </tr>
 </tbody>
 </table></div>
 <blockquote>
-<p>注：本表 <code>SIM-o</code> 列均以原始参考音为参照；所引原论文只标 <code>SIM</code>/<code>Sim</code>，未区分 <code>SIM-o</code> 与 <code>SIM-r</code>。</p>
+<p>注：按各原表保留 <code>Sim</code> 列名。<a href="https://arxiv.org/html/2609.11642v1">ZipCodec 表 2</a> 的 98.0% 来自 LibriSpeech 英语重建列。原表未区分 <code>SIM-o</code> 与 <code>SIM-r</code> 时，需要先核对参考音处理流程才能归类。</p>
 </blockquote>
 <h3 id="sec-3-4-3">3.4.3 变帧率（VFR）、RDPP 权衡与声学 BPE</h3>
 <p><strong>一个 8 帧玩具看懂 VFR / 声学 BPE 的收益与流式抖动陷阱</strong>：假设 8 帧连续声学符号为 <code>[a, a, a, a, b, c, c, d]</code>。固定网格要占 8 个槽位；而<strong>变帧率合并</strong>把相同稳态帧缩成 <code>[a×4, b×1, c×2, d×1]</code>（4 单元，压缩 $2\times$），<strong>声学 BPE</strong> 则像文本子词一样把高频相邻对合成单一新词（可压缩 $2\sim 5\times$）。可一旦用于实时流式对话，当编码器刚收到第 1 个 <code>a</code> 时，<strong>它必须一直等到第 5 帧 <code>b</code> 抵达，才能确认刚才连续发了 4 个 <code>a</code> 而不是 5 个 <code>a</code></strong>——这会引入随发音时长剧烈波动的变长前瞻抖动！</p>
@@ -1897,8 +1897,8 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="02_acoustic-frontends-ssl.html">← 第 2 章 · 听觉前端、自监督编码器与跨模态投影</a><a href="04_multistream-omni-architectures.html">第 4 章 · 多流自回归与全模态主干架构 →</a></nav>
     <footer class="footer-meta">
-      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>8f183a94afe5</code></div>
+      <div>信息截止：2026-12-15</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
     </footer>
   </main>
 </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7f712310fb59">
+<meta name="tutorial-source-digest" content="1e98c989992c">
 <title>Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -407,7 +407,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -939,23 +939,23 @@ P_{\mathrm{leak}}^{\mathrm{aud}} \triangleq \frac{Z_{\mathrm{aud}}}{Z_{\mathrm{t
 <hr />
 <h2 id="sec-4-3">4.3 Decoupled Thinker–Talker Dual Systems and 3D Time-Aligned RoPE (TMRoPE)</h2>
 <p>Section 4.2 exposed single-stream trade-offs: sharing one softmax invites the speech tax, yet classical cascades (ASR $\to$ LLM $\to$ TTS) strip tone, sarcasm, and ambient cues at the discrete text interface.</p>
-<p>Production omni models converged on <strong>Decoupled Thinker–Talker Dual Systems</strong> with <strong>3D Time-Aligned Multimodal RoPE (TMRoPE)</strong>: splitting "brain" (Thinker) and "vocal tract" (Talker) preserves paralinguistics with zero speech tax, while a shared physical clock (<code>40 ms</code> in Qwen2.5-Omni, <code>80 ms</code> in Qwen3-Omni) ends 1D audio-visual misalignment.</p>
+<p>Two questions guide this section on <strong>Thinker–Talker systems</strong> and <strong>time-aligned multimodal rotary position encoding (TMRoPE)</strong>. Which cues from the user's voice reach the speech generator alongside the reply text? How does a model tell whether events in two streams with different sampling rates occurred together? Trace the feature paths for the first question and check the units of the time coordinates for the second.</p>
 <h3 id="sec-4-3-1">4.3.1 From Dual-Track Hidden Bridge to Direct Multimodal Conditioning: Why Thinker–Talker Is Not a Cascade</h3>
 <p>Given time-aligned multimodal context $\mathbf{Z}_{\mathrm{omni}}$, Thinker ($\theta_T$) autoregressively reasons and generates text just like a standard multimodal LLM:</p>
 <p id="eq-4-17" class="equation-anchor">$$\mathbf{h}_i^{\mathrm{think}} = \mathrm{Thinker}_{\theta_T}\!\left(\mathbf{Z}_{\mathrm{omni}},\, w_{\lt i}\right) \in \mathbb{R}^{d_T}, \qquad P_{\mathrm{think}}\!\left(w_i \;\middle|\; w_{\lt i}, \mathbf{Z}_{\mathrm{omni}}\right) = \operatorname{softmax}\!\left(\mathbf{W}_{\mathrm{txt}} \mathbf{h}_i^{\mathrm{think}}\right)_{w_i} \tag{4-17}$$</p>
 <p>The decisive split from a cascade is <strong>sub-textual acoustic conditioning</strong>, which evolved cleanly across three generations. <strong>Qwen2.5-Omni</strong> (<code>arXiv:2503.20215</code>) feeds both Thinker's top <strong>continuous hidden state $\mathbf{h}_i^{\mathrm{think}}$</strong> and <strong>discrete text embedding $\mathbf{E}_{\mathrm{txt}}(w_i)$</strong> into Talker (Eq. 4-18).</p>
-<p><strong>Qwen3-Omni</strong> (<code>arXiv:2509.17765</code> §2.1–2.3) <strong>severs Talker's dependency on Thinker's top text hidden states</strong>, feeding its MoE Talker <strong>only discrete text tokens $w_i$ paired directly with bottom multimodal audio-visual features $\mathbf{Z}_{\mathrm{mm}}$</strong> to prevent reasoning noise from destabilizing articulation; <strong>Qwen3.5-Omni</strong> (<code>arXiv:2604.15804</code>) then unifies asynchronous $6.25\ \mathrm{Hz}$ ($160\ \mathrm{ms}$) speech synthesis via single-stream <code>ARIA</code>:</p>
+<p>The <a href="https://arxiv.org/html/2509.17765v1">Qwen3-Omni report, §§2.1 and 2.4</a> separates text from audiovisual conditioning. Talker reads streamed text tokens $w_i$, text history and multimodal features $\mathbf{Z}_{\mathrm{mm}}$, dropping the dependency on Thinker's high-level text states. In <a href="https://arxiv.org/html/2604.15804v1">Qwen3.5-Omni, §§2.2–2.4</a>, $6.25\ \mathrm{Hz}$ describes the <strong>AuT input encoder</strong>, with $160\ \mathrm{ms}$ between temporal positions. ARIA separately schedules the interleaving of text and speech units at the output. We can represent the bridge as</p>
 <p id="eq-4-18" class="equation-anchor">$$\mathbf{c}_i = \phi_{\mathrm{bridge}}\!\left(\mathbf{h}_i^{\mathrm{think}}\ \text{or}\ \mathbf{Z}_{\mathrm{mm}},\, \mathbf{E}_{\mathrm{txt}}(w_i)\right) \in \mathbb{R}^{d_S} \tag{4-18}$$</p>
 <p>Instantiating <a class="eq-ref" href="#eq-4-18">Eq. (4-18)</a> as a convex linear bridge $\mathbf{c}_i = \alpha \mathbf{W}_h \mathbf{h}_i^{\mathrm{think}} + (1 - \alpha)\mathbf{W}_e \mathbf{E}_{\mathrm{txt}}(w_i)$ with mixing weight $\alpha \in [0, 1]$ (where $\mathbf{W}_h, \mathbf{W}_e$ project into $\mathbb{R}^{d_S}$, or identity when dimensions match), <code>E04-09</code> illustrates the stakes. Two replies share identical wording <code>"Great job"</code> ($\mathbf{e}_{\mathrm{same}}$), yet sincere vs. sarcastic Thinker states $\mathbf{h}_1 = [0.8, 0.6, 0.4, 0.2]^\top$ and $\mathbf{h}_2 = [-0.8, -0.6, 0.4, 0.2]^\top$ sit distance $2.0$ apart. Setting $\alpha = 0$ (hard text cascade) collapses Talker separation to <strong><code>0.0</code></strong>, wiping out sarcasm; enabling the continuous bridge ($\alpha = 0.5$) preserves a crisp <strong><code>1.0</code></strong> affect separation.</p>
-<p>This raises an apparent paradox: if Qwen3-Omni severs Talker's link to Thinker's top hidden states $\mathbf{h}_i^{\mathrm{think}}$, why does it not regress into a prosody-blind cascade? Two mechanisms resolve the paradox together. First, Talker still bypasses the discrete text bottleneck by conditioning directly on raw frontend audio-visual representations $\mathbf{Z}_{\mathrm{mm}}$, preserving user tone, laughter, and ambient cues without inheriting Thinker's reasoning noise. Second, cutting the hidden-state bridge enforces an exact stop-gradient boundary $\nabla_{\theta_T}\mathcal{L}_{\mathrm{talk}} = \mathbf{0}$, guaranteeing strictly zero speech tax on Thinker's text intelligence.</p>
-<p><strong>Formalizing the streaming cursor $\pi(t)$</strong>: Let $\pi:\{1,\dots,T_a\} \to \{1,\dots,L_y\}$ be the monotonic non-decreasing cursor mapping each acoustic frame $t$ to the latest Thinker text condition already emitted ($1 \le \pi(1) \le \dots \le \pi(T_a) \le L_y$). At ~$3\text{–}4$ text tokens/s vs. $12.5\ \mathrm{Hz}$ audio, $\pi(t)$ advances by $1$ roughly every $3\text{–}4$ frames. Talker attends strictly causally to arrived conditions $\mathbf{c}_{\le \pi(t)}$ to predict <code>CB0</code> (Qwen3-Omni 0-based $a_{t,0}$), while a lightweight 5-layer <strong>MTP sub-net</strong> fills residuals <code>CB1..15</code> inside the frame—a direct descendant of §4.1.3's Moshi Depth Transformer:</p>
+<p>Hold the words fixed and mask $\mathbf{Z}_{\mathrm{mm}}$ to test whether Talker uses prosodic cues. <a href="https://arxiv.org/html/2509.17765v1">Qwen3-Omni</a> permits edits to the reply before synthesis while retaining audiovisual conditioning. Removing the high-level text path $\mathbf{h}_i^{\mathrm{think}}$ leaves a separate question about gradients. To infer $\nabla_{\theta_T}\mathcal{L}_{\mathrm{talk}} = \mathbf{0}$ from the architecture, check that every differentiable path from speech loss to Thinker parameters is blocked. Test text retention separately on matched tasks.</p>
+<p><strong>Formalizing the streaming cursor $\pi(t)$</strong>: Let $\pi:\{1,\dots,T_a\} \to \{1,\dots,L_y\}$ be the monotonic non-decreasing cursor mapping each acoustic frame $t$ to the latest text condition available to Talker ($1 \le \pi(1) \le \dots \le \pi(T_a) \le L_y$). Assume playback consumes about $3\text{–}4$ text tokens/s vs. $12.5\ \mathrm{Hz}$ audio, $\pi(t)$ advances by $1$ roughly every $3\text{–}4$ frames. Thinker may generate text faster than playback consumes it. Talker attends strictly causally to arrived conditions $\mathbf{c}_{\le \pi(t)}$ to predict <code>CB0</code> (Qwen3-Omni 0-based $a_{t,0}$), while a lightweight 5-layer <strong>MTP sub-net</strong> fills residuals <code>CB1..15</code> inside the frame—a direct descendant of §4.1.3's Moshi Depth Transformer:</p>
 <p id="eq-4-19" class="equation-anchor">$$P_{\mathrm{talk}}\!\left(\mathbf{a}_{1:T_a} \;\middle|\; \mathbf{c}_{1:L_y}\right) = \prod_{t=1}^{T_a} \underbrace{P_{\theta_S}\!\left(a_{t,0} \;\middle|\; \mathbf{a}_{\lt t},\, \mathbf{c}_{\le \pi(t)}\right)}_{\mathrm{Talker\ AR:\ CB\ 0}} \cdot \underbrace{\prod_{q=1}^{Q-1} P_{\theta_{\mathrm{MTP}}}\!\left(a_{t,q} \;\middle|\; \mathbf{h}_t^{\mathrm{talk}},\, a_{t,\lt q}\right)}_{\mathrm{MTP:\ residual\ CBs\ }1\dots Q-1} \tag{4-19}$$</p>
 <figure id="fig-102" class="book-figure"><a class="figure-original" href="../figures_en/fig102_concept_thinker_talker_qwen3.png" title="Open full-size figure"><img alt="Figure 102: Qwen3-Omni sparse MoE Thinker-Talker omni architecture with discrete text plus direct bottom multimodal conditioning" src="../figures_en/fig102_concept_thinker_talker_qwen3.png" /></a><figcaption>Figure 102: Qwen3-Omni sparse MoE Thinker-Talker omni architecture with discrete text plus direct bottom multimodal conditioning</figcaption></figure>
 <p><strong>Three Steps to Read <a class="fig-ref" href="#fig-102">Figure 102</a></strong>:</p>
 <ol>
-<li><strong>Follow the three left-hand front-ends</strong>: ①a Audio enters <strong>AuT (~0.6B)</strong> ($8\times$ Conv2D $\to 12.5\ \mathrm{Hz}$), ①b Vision uses the <strong>Qwen3-VL vision encoder (~543M)</strong> initialized from SigLIP2-So400m (replacing Qwen2.5-Omni's Qwen-ViT), and ①c Text uses diagonal BPE coordinates; all three merge through ② <strong>interleaved TM-RoPE <code>[24, 20, 20]</code> · <code>80 ms</code></strong> (dropping fixed 2 s chunking) into ③ <strong>Thinker (30.5B-A3.3B Sparse MoE, 128 experts Top-8)</strong>, emitting pure text with zero speech tax.</li>
-<li><strong>Inspect Qwen3-Omni's decoupled bridge</strong>: Upper dashed blue passes <strong>only discrete text tokens $w_i$</strong> from Thinker (severing Qwen2.5-Omni's top text hidden-state link), while lower solid green routes <strong>bottom multimodal audio-visual features $\mathbf{Z}_{\mathrm{mm}}$</strong> directly into Talker for prosody and acoustic grounding.</li>
-<li><strong>Trace the right-hand speech pipeline</strong>: ④ <strong>Talker (3B-A0.3B MoE)</strong> predicts <code>CB0</code> at $12.5\ \mathrm{Hz}$ $\to$ ⑤ <strong>5L Light MTP (~80M)</strong> fills <code>CB1..15</code> in 15 micro-steps ($2.2\ \mathrm{kbps}$) $\to$ ⑥ <strong>Code2Wav (~200M causal conv)</strong> upsamples $1{,}920\times$ with zero lookahead for <code>234 ms</code> TTFA at 24 kHz.</li>
+<li><strong>Follow the three left-hand front-ends</strong>: ①a Audio enters <strong>AuT (~0.6B)</strong> ($8\times$ Conv2D $\to 12.5\ \mathrm{Hz}$), ①b Vision uses the <strong>Qwen3-VL vision encoder (~543M)</strong> initialized from SigLIP2-So400m (replacing Qwen2.5-Omni's Qwen-ViT), and ①c Text uses diagonal BPE coordinates; all three merge through ② <strong>interleaved TM-RoPE <code>[24, 20, 20]</code> · <code>80 ms</code></strong> (dropping fixed 2 s chunking) into ③ <strong>Thinker (30.5B-A3.3B Sparse MoE, 128 experts Top-8)</strong>, which can emit text directly.</li>
+<li><strong>Inspect Qwen3-Omni's decoupled bridge</strong>: Upper dashed blue passes <strong>only discrete text tokens $w_i$</strong> from Thinker (severing Qwen2.5-Omni's top text hidden-state link), while lower solid green routes <strong>bottom multimodal audio-visual features $\mathbf{Z}_{\mathrm{mm}}$</strong> directly into Talker for prosody and acoustic grounding. These arrows show data flow. Check the gradient paths separately.</li>
+<li><strong>Trace the right-hand speech pipeline</strong>: ④ <strong>Talker (3B-A0.3B MoE)</strong> predicts <code>CB0</code> at $12.5\ \mathrm{Hz}$ $\to$ ⑤ <strong>5L Light MTP (~80M)</strong> fills <code>CB1..15</code> in 15 micro-steps ($2.2\ \mathrm{kbps}$) $\to$ ⑥ <strong>Code2Wav (~200M causal conv)</strong> upsamples $1{,}920\times$ with zero lookahead to 24 kHz. <a href="https://arxiv.org/html/2509.17765v1#S2.T2">Table 2</a> estimates a cold-start audio first packet in milliseconds at <code>72 + 88 + 57 + 14 + 3 = 234</code> for one stream and <code>728 ms</code> for four concurrent streams. Client playout buffering is separate.</li>
 </ol>
 <p>Alongside progressively aligned <strong>VITA-1.5</strong> (<code>2501.01957</code>), <strong>Ola</strong> (<code>2502.04328</code>), and <strong>OpenOmni</strong> (<code>2501.04561</code>), open Thinker–Talker variants cluster into three patterns:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Open-Source Variant Pattern / Representative Models &amp; Licenses)"><table>
@@ -1112,7 +1112,7 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 <h3 id="sec-4-4-2">4.4.2 Qwen2.5-Omni to Qwen3-Omni: Two Generations Breaking Three Engineering Bottlenecks</h3>
 <p>Upgrading from <strong>Qwen2.5-Omni</strong> (<code>2503.20215</code>, 7B dense Apache-2.0; note 3B is non-commercial) to <strong>Qwen3-Omni</strong> (<code>2509.17765</code>, full Apache-2.0, <strong><code>234 ms</code></strong> theoretical cold-start TTFA) systematically cleared three real-time bottlenecks:</p>
 <ol>
-<li><strong>Bottleneck 1 (Whisper 30 s padding &amp; ASR bias) $\to$ Native 12.5 Hz AuT (~0.6B)</strong>: Pretrained from scratch on 20M hours of mixed audio, $8\times$ Conv2D emits $12.5\ \mathrm{Hz}$ directly with $1\text{–}8\ \mathrm{s}$ dynamic windows caching up to 40 minutes.</li>
+<li><strong>Bottleneck 1 (Whisper 30 s padding &amp; ASR bias) $\to$ Native 12.5 Hz AuT (~0.6B)</strong>: Pretrained from scratch on 20M hours of mixed audio, $8\times$ Conv2D emits $12.5\ \mathrm{Hz}$. <a href="https://arxiv.org/html/2509.17765v1#S2.SS2">Section 2.2</a> gives $1\text{–}8\ \mathrm{s}$ dynamic attention windows. The separate figure of over 40 minutes describes audio input duration.</li>
 <li><strong>Bottleneck 2 (Dense decode bandwidth) $\to$ All-MoE Thinker (30.5B-A3.3B) + Talker (3B-A0.3B) + 5L MTP</strong>: Note for VRAM budgeting that <code>30.5B</code> counts Thinker alone; the full <code>Instruct</code> bundle (Thinker + Talker + AuT + ViT + MTP + Code2Wav) totals <strong><code>~35.3B</code></strong> (<code>65.75 GiB</code> in BF16).</li>
 <li><strong>Bottleneck 3 (Sliding DiT 48-token wait &amp; 10-step ODE) $\to$ Causal Code2Wav (~200M)</strong>: Replaces Qwen2.5-Omni's 22-layer sliding DiT with a single-pass zero-lookahead causal conv upsampler straight to 24 kHz (see <a href="03_neural-codecs-tokenizers.html#sec-3-5-4">Chapter 3 §3.5.4</a> for the authoritative causal vocoder upsampling and streaming latency breakdown):
    <span id="eq-4-27" class="equation-anchor">$$U_{\mathrm{total}} = (8 \times 5 \times 4 \times 3) \times (2 \times 2) = 480 \times 4 = 1{,}920 \implies 12.5\ \mathrm{Hz} \times 1{,}920 = 24{,}000\ \mathrm{Hz} \tag{4-27}$$</span></li>
@@ -1139,8 +1139,8 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 <td><strong>Parameter Scale</strong></td>
 <td>7B dense (~11B bundle)</td>
 <td>30.5B-A3.3B (~35.3B full)</td>
-<td>Hundreds-of-B MoE (undisclosed)</td>
-<td>~125B / 6B active layout</td>
+<td>Hybrid MoE, full count unspecified</td>
+<td>Qwen3.8-Next backbone, full count unspecified</td>
 </tr>
 <tr>
 <td><strong>AV Front-Ends</strong></td>
@@ -1153,8 +1153,8 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 <td><strong>Backbone &amp; Clock</strong></td>
 <td>Full GQA · 40ms <code>[16,24,24]</code></td>
 <td>MoE · <strong>80ms interl. <code>[24,20,20]</code></strong></td>
-<td><strong>3:1 DeltaNet + GQA</strong></td>
-<td>Sparse MoE (native <strong>1M</strong>)</td>
+<td>Hybrid attention · 160 ms</td>
+<td>Gated DeltaNet + sparse attention</td>
 </tr>
 <tr>
 <td><strong>Bridge &amp; Vocoder</strong></td>
@@ -1174,7 +1174,7 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 </table></div>
 <h3 id="sec-4-4-3">4.4.3 <code>[★★ Advanced]</code> Qwen3.5-Omni and Qwen3.8-Omni-Flash: 3:1 Gated DeltaNet Hybrid Attention and ARIA</h3>
 <blockquote>
-<p><strong>Scope Isolation Notice</strong>: Qwen3.5-Omni (<code>2604.15804</code>) and Qwen3.8-Omni-Flash (<code>2609.25611</code>) are closed commercial APIs and must not be confused with open-weight <code>30B-A3B</code> Qwen3-Omni. Still, their reports contribute two vital long-context primitives (256k–1M tokens, &gt;10 hr audio).</p>
+<p><strong>Count input positions before budgeting cache.</strong> <a href="https://arxiv.org/html/2604.15804v1#S2">Qwen3.5-Omni</a> reports a 256K context and audio understanding beyond 10 hours. At 6.25 Hz, 10 hours already consume 225,000 temporal positions. Timestamps, video and text also take space. <a href="https://arxiv.org/html/2609.25611v1#S2.SS1">Qwen3.8-Omni-Flash</a> used 256K during pretraining and extended the window to 1M after post-training. The 3:1 layer ratio below illustrates a memory calculation. Budget each deployment from its own configuration.</p>
 </blockquote>
 <h4 id="sec-1-5">1. One-Line Associativity Trick and Gated DeltaNet In-Place Overwrite</h4>
 <p><strong>How does attention shrink into a constant $O(1)$ matrix?</strong> Drop the Softmax exponential and apply matrix-multiplication <strong>associativity</strong>:</p>
@@ -1210,13 +1210,13 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 <li><strong>Check the 30-minute breakdown in panel (b)</strong>: Dual full GQA reaches <strong><code>29.33 GiB</code></strong> (blue Thinker + hatched Talker); switching to 3:1 hybrid slashes total memory to <strong><code>7.54 GiB</code></strong> (with the green $O(1)$ DeltaNet state barely a thin sliver at top), beating even Moshi's history-dropping cap (<code>11.72 GiB</code>).</li>
 </ol>
 <h4 id="sec-2-5">2. ARIA Adaptive Rate Interleave Alignment and 7-Step Hand Trace</h4>
-<p>Fixed <code>1:2</code> interleaving overshoots on digit/code bursts and piles up long tails during slow speech. <strong>ARIA</strong> (Qwen3.5-Omni) adapts globally using one monotonic prefix inequality:</p>
+<p>Fixed <code>1:2</code> interleaving can exhaust speech frames early on numbers or leave a long tail on slow speech. <a href="https://arxiv.org/html/2604.15804v1#S2.SS4">ARIA in Qwen3.5-Omni</a> caps each prefix's cumulative speech-to-text token ratio at the whole item's ratio. The example knows both totals and tests whether another speech token fits after at least one text token. An online system with unknown final lengths also needs a way to estimate the ratio.</p>
 <p id="eq-4-31" class="equation-anchor">$$\frac{N_{\mathrm{sp}}(\mathrm{prefix}) + 1}{N_{\mathrm{txt}}(\mathrm{prefix})} \le \frac{N_{\mathrm{sp}}^{\mathrm{total}}}{N_{\mathrm{txt}}^{\mathrm{total}}} = R_{\mathrm{global}} \tag{4-31}$$</p>
 <p><strong>Seven-step hand trace</strong>. With $3$ text tokens (<code>T1, T2, T3</code>) and $4$ audio frames (<code>A1..A4</code>), the global ratio is $R_{\mathrm{global}}=4/3$. Emit <code>T1</code> first. Then test $3(N_{\mathrm{sp}}+1)\le 4N_{\mathrm{txt}}$ with integers. Emit audio if true and text otherwise. Truncating the threshold to $1.333$ would reject the final frame.</p>
 <ul>
 <li>After <code>T1</code>, the successive tests give <code>3 ≤ 4</code> for <code>A1</code>, <code>6 &gt; 4</code> for <code>T2</code>, <code>6 ≤ 8</code> for <code>A2</code>, <code>9 &gt; 8</code> for <code>T3</code> and <code>9 ≤ 12</code> for <code>A3</code>. The final test <code>12 ≤ 12</code> admits <code>A4</code> by equality. The sequence is <strong><code>T1 → A1 → T2 → A2 → T3 → A3 → A4</code></strong>. In the two examples in <code>E04-17</code>, digit-stream overshoot peaks at <code>0.0</code> and the slow speech tail falls from <code>47</code> to <code>5</code> frames.</li>
 </ul>
-<p>Following Qwen3.5-Omni, <strong>Qwen3.8-Omni-Flash</strong> (<code>2609.25611</code>) adopts an ~<code>125B / 6B active</code> sparse MoE layout with native <strong>1M multimodal context</strong>, integrating spatial audio localization and video-agent planning alongside open <code>Qwen-Live-Harness</code> and <code>Qwen-MM-Plugins</code>.</p>
+<p>Identical words can come from the left or right. <a href="https://arxiv.org/html/2609.25611v1#S2.SS1">Qwen3.8-Omni-Flash</a> uses general AuT at 6.25 Hz for audio content. A parallel Spatial AuT reads real and imaginary components of the short-time Fourier spectra of first-order ambisonic (FOA) channels, retaining interchannel amplitude and phase relationships. Mix the channels down to mono first and the same directional evidence is lost. Test the effect in <a href="15_spatial-array-enhancement-bridge.html#e15-08">Chapter 15</a>.</p>
 <h3 id="sec-4-4-4">4.4.4 <code>[★★ Advanced]</code> MiMo-Audio: 20-RVQ, 4× Patch Encoding, and Emergent Audio ICL</h3>
 <p>Xiaomi's <strong>MiMo-Audio</strong> (<code>arXiv:2512.23808</code>, Apache-2.0) proves a striking alternative: <strong>compress audio down to text-token density and pre-train past 100M hours to unlock Emergent Audio In-Context Learning (ICL)</strong>.</p>
 <p>Separate two often-confused specs: <code>MiMo-Audio-Tokenizer</code> (1.2B pure Transformer, $25\ \mathrm{Hz}$) trains with 20-layer asymmetric RVQ <code>[1024, 1024, 128×18]</code>, while <strong><code>MiMo-Audio-7B</code> uses only the first 8 layers</strong> ($25 \times 8 = 200\ \mathrm{tok/s}$).</p>
@@ -1322,12 +1322,12 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <p><strong>Snapshot Isolation Notice (2026-12 Snapshot)</strong>: Commercial API names and pricing shift quarterly. This section extracts <strong>two enduring architectural laws</strong> first, then indexes leading commercial stacks concisely (full leaderboards and cost tables live in Chapters 12 and 14).</p>
 </blockquote>
 <h3 id="sec-4-5-1">4.5.1 Two Enduring Architectural Laws and Commercial Frontier Snapshot (2026-12)</h3>
-<p>Since <strong>GPT-4o</strong> (<code>2410.21276</code>) and <strong>Gemini 1.5 / 2.5</strong> (<code>2403.05530</code>, <code>2507.06261</code>) opened native voice AI, commercial systems have converged on two durable laws:</p>
+<p>When reading reports on <strong>GPT-4o</strong> (<code>2410.21276</code>), <strong>Gemini 1.5 / 2.5</strong> (<code>2403.05530</code>, <code>2507.06261</code>) and newer voice assistants, separate the decision to speak from the decision to state a conclusion.</p>
 <ol>
-<li><strong>Asynchronous "fast mouth" vs. "deep brain" decoupling</strong>: A single trunk pinned to an <code>80 ms</code> frame clock struggles on complex math and multi-step tool chains (Chapter 1's VERA latency plateau). Whether via background <code>thinking_level</code> inside one endpoint (<code>Gemini 4 Live</code>) or a two-tier real-time front-end plus async reasoning tier (<code>OpenAI gpt-live-1.1</code>), <strong>dual-speed compute</strong> breaks the latency-vs-intelligence zero-sum trade-off.</li>
+<li><strong>How long after first sound does the first reliable answer arrive?</strong> <a href="https://arxiv.org/html/2612.12517v1">Sophon-Realtime v2</a> (<code>2612.12517v1</code>, §§2–3) shares 27B weights across turn detection, reasoning and clause generation, with a separate 2B speech model. It drafts the next clause as queued speech runs low and withholds numbers or verdicts pending reasoning. For “How much do I still owe?”, time the first explanation and the first correct amount separately. The report notes that names can still slip out in the first clause.</li>
 <li><strong>From passive turn-taking to proactive audio-visual triggering</strong>: <code>Gemini 4 Live</code>'s Proactive Video, <code>SeedRealtime</code>'s unprompted speaking, and open <code>MiniCPM-o 4.5</code>'s proactive gating show assistants continuously watching video and ambient sound to decide <em>when</em> to speak (five-state duplex machines in Chapter 11).</li>
 </ol>
-<p>The table below groups major commercial omni platforms as of December 2026 by architectural archetype:</p>
+<p>The table groups product interfaces as of December 2026. According to <a href="https://help.openai.com/en/articles/20001274-chatgpt-voice">ChatGPT Voice documentation</a>, the Advanced and Standard options retired on December 11. GPT-Live is the default, with the variant depending on the plan. Check the API model separately when reproducing an application's behavior.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Commercial Stack / Flagship (2026-12) / Core Archetype)"><table>
 <thead>
 <tr>
@@ -1339,22 +1339,22 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 </thead>
 <tbody>
 <tr>
-<td><strong>OpenAI <code>gpt-realtime-2.1</code> / <code>live-1.1</code></strong></td>
-<td>Decoupled 2-tier duplex</td>
-<td>Audio/text/img, 128K</td>
-<td>Real-time media front + async deep brain; WebRTC standby</td>
+<td><strong>OpenAI</strong></td>
+<td><a href="https://developers.openai.com/api/docs/models/gpt-realtime-2.1">GPT-Realtime-2.1</a> and <a href="https://developers.openai.com/api/docs/guides/live">GPT-Live</a></td>
+<td>Realtime supports speech-to-speech and tools</td>
+<td>Live listens while speaking and delegates work to a separate backend. Decide separately whether an interruption cancels a task</td>
 </tr>
 <tr>
-<td><strong>Google <code>Gemini 3.8</code> / <code>4 Live</code></strong></td>
-<td>Think-while-speaking + proactive</td>
-<td>Omni AV, 131K/65K</td>
-<td>Async <code>thinking_level</code>; 4 Live <strong>0.39 s</strong> TTFA</td>
+<td><strong>Google <a href="https://ai.google.dev/gemini-api/docs/models/gemini-4-live">Gemini 4 Live</a></strong></td>
+<td>Configurable reasoning depth</td>
+<td>Audio, video, image and text inputs</td>
+<td>Fast mode allows blocking and nonblocking calls. Deeper thinking requires nonblocking tools and interaction status tracking</td>
 </tr>
 <tr>
 <td><strong>Alibaba <code>Qwen3.5</code> / <code>3.8-Omni-Flash</code></strong></td>
 <td>Ultra-long hybrid MoE agent</td>
 <td>Spatial AV, 256K–1M</td>
-<td>3:1 DeltaNet + MoE; open harness plugins</td>
+<td><a href="https://github.com/QwenLM/Qwen-Live-Harness">Qwen-Live-Harness</a> provides orchestration</td>
 </tr>
 <tr>
 <td><strong>Amazon <code>Nova 2.5 Sonic</code></strong></td>
@@ -2123,8 +2123,8 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
     </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="03_neural-codecs-tokenizers.html">← Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a><a href="05_asr-translation-speaker.html">Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence →</a></nav>
     <footer class="footer-meta">
-      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>7f712310fb59</code></div>
+      <div>Information cutoff: 2026-12-15</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
     </footer>
   </main>
 </div>

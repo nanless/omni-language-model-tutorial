@@ -135,7 +135,7 @@ def fsq_forward_anatomy(z_e: torch.Tensor, levels: tuple[int, ...] = (4,) * 8):
     return z_q_ste / half_width, token_ids               # 归一化回 [-1, 1] 送入声码器
 ```
 
-这段源码直接解释了 FSQ 的两大工程优势：第一，因为不存在距离最近邻检索与可学习码表，**永远不会发生 VQ 码本坍缩**；第二，NeuCodec 中 8 个坐标轴各自独立量化，即使传输链路发生局部比特翻转，也只扰动 8 个坐标中的少数维度，因此天然具备抗误码鲁棒性。
+FSQ 逐轴取整，省去最近邻检索和可学习码表。编码器仍可能把大量样本映到同一格。复现时可在同一批输入上同时统计出现过的码字数和码字熵。这里每个坐标占两位，翻转一位只改变一个坐标。波形失真还取决于该位的权重和解码器对这个坐标的敏感度。
 
 实际跨库复现时还须盯住两处易踩细节：一是字节序方向——上文 `strides = ...flip(0)` 一行采用大端步长，而 `neucodec` 与 `vector-quantize-pytorch` 均采用小端打包 `cumprod([1, *levels[:-1]])`，混用大小端解包会把 8 个坐标静默反转；二是偶数级取整偏移——当 `L=4` 时，`torch.round(0 + 1.5)` 按“四舍六入五留双”落到 `2`，会在零点引入半格不对称，复现权重时须沿用 Mentzer 等人的偶数级偏置与收缩约定。
 
@@ -353,7 +353,7 @@ with torch.no_grad():
 ### 4.2 S3 Tokenizer / CosyVoice 3（25 Hz 有监督 8 维 FSQ）
 
 - **官方仓库**：[`FunAudioLLM/CosyVoice`](https://github.com/FunAudioLLM/CosyVoice) · 独立轻量封装：[`xingchensong/S3Tokenizer`](https://github.com/xingchensong/S3Tokenizer)（Apache-2.0）
-- **关键结构与版本演进**：`v1` 采用 50/25 Hz 单码本 VQ（$V=4096$）；`v2` 在 SenseVoice-Large 内部插入 8D FSQ（$L=[3]^8 \implies V=6561$，25 Hz）；`v3`（CosyVoice 3）沿用 25 Hz 8D FSQ 并扩展多任务监督，由块感知因果 OT-CFM + HiFTNet 解码为 24 kHz 语音。
+- **关键结构与版本演进**：`v1` 采用 50/25 Hz 单码本 VQ（$V=4096$）；`v2` 在 SenseVoice-Large 内部插入 8D FSQ（$L=[3]^8 \implies V=6561$，25 Hz）；`v3`（CosyVoice 3）把 25 Hz 的 8D FSQ 移至 MinMo 语音编码器并扩展多任务监督，由块感知因果 OT-CFM + HiFTNet 解码为 24 kHz 语音。
 
 ```bash
 git clone --recursive https://github.com/FunAudioLLM/CosyVoice.git
@@ -542,7 +542,7 @@ sf.write("out_neucodec_24k.wav", recon_24k, 24000)
 
 ---
 
-## 5. 全景选型与四层开源许可字典（后置参考，核验日期：2026-12-08）
+## 5. 全景选型与四层开源许可字典（后置参考，资料截止：2026-12-15）
 
 在语音与全模态开源生态中，仅看 GitHub 仓库根目录的 `LICENSE` 徽章容易遗漏商用合规风险。下表按**代码许可 / 权重许可 / 上游数据与教师谱系 / 商业生产判定**四层边界核验 7 个核心复现对象、拓展编解码器及 SSL 编码器（按需查表，不必通背）。
 
@@ -551,7 +551,7 @@ sf.write("out_neucodec_24k.wav", recon_24k, 24000)
 | 模型 / 仓库与主论文 | 采样率与帧率 | 量化结构（$Q \times V$）与码率 | 流式与算法延迟 | 代码 / 权重许可 | 上游谱系与商业生产判定 |
 | :--- | :---: | :--- | :--- | :--- | :--- |
 | **Mimi**<br>[kyutai-labs/moshi](https://github.com/kyutai-labs/moshi)<br>`arXiv:2410.00037` | 24 kHz<br>12.5 Hz | Split-RVQ：1 语义 + 7～31 声学<br>$V=2048$；默认 8-cb = **1.10 kbps** | 严格因果<br>**80 ms** 帧（25 Hz 250 帧滑窗 = **10 s**） | MIT (Py) / Apache-2.0 (Rust)<br>权重 **CC-BY-4.0** | WavLM-Large L6 蒸馏，无 NC 污染；**商用可用（须署名）** |
-| **S3 Tokenizer / CosyVoice 3**<br>[FunAudioLLM/CosyVoice](https://github.com/FunAudioLLM/CosyVoice)<br>[xingchensong/S3Tokenizer](https://github.com/xingchensong/S3Tokenizer)<br>`2407.05407` / `2412.10117` / `2505.17589` | 16 kHz 入 /<br>24 kHz 出<br>25 Hz | 有监督 SenseVoice 瓶颈<br>v1 VQ-4096 → v2/v3 8D FSQ ($3^8=6561$)，**0.32 kbps** | 块感知因果流匹配<br>~150 ms 首包 | 代码 Apache-2.0<br>权重 Apache-2.0 | SenseVoice-Large 多语语音表征与多任务监督；**商用友好** |
+| **S3 Tokenizer / CosyVoice 3**<br>[FunAudioLLM/CosyVoice](https://github.com/FunAudioLLM/CosyVoice)<br>[xingchensong/S3Tokenizer](https://github.com/xingchensong/S3Tokenizer)<br>`2407.05407` / `2412.10117` / `2505.17589` | 16 kHz 入 /<br>24 kHz 出<br>25 Hz | 有监督语音编码器瓶颈<br>v1 VQ-4096 → v2/v3 8D FSQ ($3^8=6561$)，**0.32 kbps** | 块感知因果流匹配<br>~150 ms 首包 | 代码 Apache-2.0<br>权重 Apache-2.0 | v2 用 SenseVoice-Large，v3 用 MinMo，见 [CosyVoice 3 图 2(a)](https://arxiv.org/html/2505.17589v2) |
 | **X-Codec 2.0**<br>[zhenye234/X-Codec-2.0](https://github.com/zhenye234/X-Codec-2.0)<br>Hub: [HKUSTAudio/xcodec2](https://huggingface.co/HKUSTAudio/xcodec2)<br>`arXiv:2502.04128` | 16 kHz<br>50 Hz | 单层 8D FSQ `(4,4,4,4,4,4,4,4)`<br>$4^8=65{,}536$，**0.80 kbps** | 非流式离线<br>(w2v-BERT2 + Vocos) | 代码 MIT<br>权重 **CC-BY-NC-4.0** | 继承多语公开语音与 Emilia 语料 NC 约束；**仅限学术研究**，商用改选 NeuCodec |
 | **Qwen-TTS-Tokenizer-12Hz**<br>[QwenLM/Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)<br>`arXiv:2601.15621`, `2509.17765` | 24 kHz<br>12.5 Hz | 16 层多码本（1 语义 + 15 残差）<br>$V=2048$，**2.20 kbps** + Code2Wav | 严格因果卷积<br>80 ms 帧（~97 ms TTS） | 代码 Apache-2.0<br>权重 Apache-2.0 | 通义多语语音训练管线，端到端因果解码；**商用友好** |
 | **FocalCodec / -Stream**<br>[lucadellalib/focalcodec](https://github.com/lucadellalib/focalcodec)<br>`arXiv:2502.04465`, `2509.16195` | 16 kHz<br>50 / 25 / 12.5 Hz | 单码本二值球面量化 BSQ<br>$V=2^{13}=8192$ / $2^{16}=65536$，**0.16～0.80 kbps** | 离线版 / Stream 因果版<br>**80 ms** 延迟 | 代码 Apache-2.0<br>权重 Apache-2.0 | WavLM 特征提取与多阶段因果蒸馏；**商用友好**（核查 WavLM 依赖） |
@@ -576,7 +576,7 @@ sf.write("out_neucodec_24k.wav", recon_24k, 24000)
 | **XY-Tokenizer / FireRedTTS-2** | `arXiv:2506.23325`（12.5 Hz 8-RVQ 1.00 kbps）；`arXiv:2509.02020`（12.5 Hz 16-RVQ 2.20 kbps） | 核查各仓根许可 | `XY-Tokenizer` 缓解语义-声学冲突：LibriSpeech 横评 `PESQ-WB 2.41`（`SIM 0.83`，原论文自测子集 `2.49`），Seed-EN/ZH `PESQ-WB 2.14/2.24`；`FireRedTTS-2` 因果流式约 140 ms 首包 |
 | **DAC**<br>[descriptinc/descript-audio-codec](https://github.com/descriptinc/descript-audio-codec) | `arXiv:2306.06546`；44.1 kHz 通用音频与音乐高保真基线（9-RVQ，~8 kbps） | MIT / MIT | 默认非因果；采用 Snake 激活与因子化 $\ell_2$ 归一化码本 |
 | **EnCodec**<br>[facebookresearch/encodec](https://github.com/facebookresearch/encodec) | `arXiv:2210.13438`；24 kHz 单声道（75 Hz，**因果**）/ 48 kHz 立体声（150 Hz，**非因果**） | MIT / **CC-BY-NC-4.0** | 编码器下采样步长为 **`(2, 4, 5, 8)`**（解码器逆序 `(8, 5, 4, 2)`）；权重非商用 |
-| **BigCodec**<br>[Aria-K-Alethia/BigCodec](https://github.com/Aria-K-Alethia/BigCodec) | `arXiv:2409.05377`（**东京大学 & 微软研究院**）；159M 单码本（80 Hz，1.04 kbps） | MIT / MIT | **非因果** BiLSTM 结构，验证大编码器容量可换取单码本高保真 |
+| **BigCodec**<br>[Aria-K-Alethia/BigCodec](https://github.com/Aria-K-Alethia/BigCodec) | `arXiv:2409.05377`（**东京大学 & 微软研究院**）；159M 单码本（80 Hz，1.04 kbps） | MIT / MIT | [编码器](https://arxiv.org/html/2409.05377v1)含两层单向 LSTM。整机为非因果配置，判断前瞻还需检查卷积和填充 |
 | **SpeechTokenizer / WavTokenizer / DualCodec / MiMo** | `SpeechTokenizer`（50 Hz 8-RVQ）；`WavTokenizer`（单码本 iSTFT）；`DualCodec`（`Amphion`）；`MiMo-Audio-Tokenizer`（1.2B 25 Hz） | Apache-2.0 / MIT（注意 `DualCodec` Emilia NC） | `MiMo-Audio-Tokenizer` 与 4× Patch 聚合（6.25 Hz）配套 |
 | **Codec-SUPERB & DASB & VQ 库** | `Codec-SUPERB`（`arXiv:2402.13071`）；`DASB`（`arXiv:2406.14294`）；[`vector-quantize-pytorch`](https://github.com/lucidrains/vector-quantize-pytorch) | Apache-2.0 / MIT | 超越单一 LibriSpeech PESQ 的多任务编解码评测套件与纯 PyTorch 量化参考库 |
 

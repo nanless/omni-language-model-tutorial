@@ -7,10 +7,10 @@ You whisper to your phone, "Check tomorrow's flights for me." Before the screen 
 Starting from basic one-dimensional audio sampling, this tutorial guides you step by step through the math, training and reinforcement learning methods, and real-time systems engineering of speech, general-audio, and omni-modal language models.
 
 - **First-time readers**: Open the zero-install [Browser Lab 1 (Compression & Distortion)](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) and [Browser Lab 4 (Full-Duplex Barge-In & Latency)](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) first to hear ultra-low bitrates flatten Mandarin tones and feel the one-second conversational pause. Browse all six labs in the [Browser Labs Index](../assets/readme/lab/README_EN.md), then spend 15 minutes running the pure-NumPy [Quickstart](00a_quickstart.md) on your laptop.
-- **Entering by background**: The minimum prerequisites are undergraduate calculus, basic real linear algebra, elementary probability, and basic NumPy. Chapter 0 builds signal processing, Transformers, quantization, and flow matching linearly across Gates 1A, 1B, 2a, and 2b; readers with DSP or text-LLM backgrounds can follow **Track C** in Section 3 to skip familiar sections.
+- **Choose an entry point.** Chapter 0 covers the signal, linear algebra and probability foundations for Gates 1A and 1B. Chapters 3–6 introduce Gates 2a and 2b alongside coding and generation. Readers with DSP or text model experience can use **Track C** in Section 3.
 - **Engineering and reproduction**: When ready for multi-GPU fine-tuning or live production deployment, pair the main chapters with the **[8 Source & Capstone Handbooks](../codes/chapters/ch00/research_en/README.md)**—including the [HB-07 End-to-End Capstone](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md)—and the [Upstream Repository Guide](../codes/chapters/ch00/upstream/README_EN.md).
 
-> **Information Cutoff: 2026-12-08**. This tutorial incorporates only papers, models, benchmarks, pinned repository snapshots, and pricing published on or before 2026-12-08; releases, API changes, or price updates after this date are not included.
+> **Information cutoff: 2026-12-15**. This edition adds 22 papers and technical reports from December 2026 plus an earlier analysis of binary gradient estimators. Check the model version, split and measurement conditions before reusing a benchmark or cost estimate.
 
 ### Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)
 
@@ -54,7 +54,7 @@ To keep numbers consistent across chapters, the table below summarizes the three
 
 | V2V Latency Tier | Typical Total Latency | Conversational Feel & Architecture | Main References |
 |---|---|---|---|
-| **Classic Unoptimized Cascade** | `1,150 ms` (prod median ~`785 ms`) | Walkie-talkie feel: conservative silence wait plus serial ASR/LLM/TTS | Fig. 0, `00a`, Ch. 1, 12 |
+| **Classic Unoptimized Cascade** | `1,150 ms` (sum of stage medians in a separate simulation: `785 ms`) | Walkie-talkie feel: conservative silence wait plus serial ASR/LLM/TTS | Fig. 0, `00a`, Ch. 1, 12 |
 | **Optimized Speculative Cascade** | `370–410 ms` | Faster via semantic EOT, preemptive LLM generation, and clause TTS | Ch. 1, Ch. 12 |
 | **Native Full-Duplex S2S** | `240 ms` before network buffering, `320 ms` with an 80 ms buffer | Live phone-call feel: causal dual streams near ~`200 ms` human gap | Fig. 0, `00a`, Ch. 1, 11–12 |
 

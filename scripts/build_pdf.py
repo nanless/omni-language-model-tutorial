@@ -2,8 +2,8 @@
 """Manifest-driven A4 tagged PDF monograph builder using offline MathJax 3.2.2 SVG + Chrome + pypdf.
 
 Usage (from repository root):
-    .venv/bin/python scripts/build_pdf.py --build-date 2026-12-08
-    .venv/bin/python scripts/build_pdf.py --html-only --build-date 2026-12-08
+    .venv/bin/python scripts/build_pdf.py --build-date 2026-12-15
+    .venv/bin/python scripts/build_pdf.py --html-only --build-date 2026-12-15
 """
 from __future__ import annotations
 
@@ -1205,9 +1205,9 @@ def build_combined_html_for_edition(
             f'  <h1>{escape(cfg["title_en"])}</h1>\n'
             f'  <p class="cover-sub">{escape(cfg["title_zh"])}</p>\n'
             '  <div class="cover-meta">\n'
-            f'    <div>Edition: <strong>Bilingual Edition · Zero-GPU Textbook &amp; Lab</strong> ({len(chapters)} chapters + {len(authored_research(cfg))} Layer-2 source handbooks + 6 zero-install browser labs)</div>\n'
+            f'    <div>Edition: <strong>Bilingual Edition · Zero-GPU Textbook &amp; Lab</strong> ({len(chapters)} chapters with links to {len(authored_research(cfg))} handbooks and 6 browser labs)</div>\n'
             f'    <div>Build Date: {escape(build_date)} · Source Digest: <code>{source_digest_val}</code></div>\n'
-            '    <div><strong>Information Cutoff: 2026-12-08</strong>. This monograph incorporates only papers, models, benchmarks, pinned repository snapshots, and pricing published on or before 2026-12-08; releases, API changes, or price updates after this date are not included.</div>\n'
+            '    <div><strong>Information Cutoff: 2026-12-15</strong>. Research and API updates reflect this edition. Benchmark results and cost examples retain their original conditions.</div>\n'
             '    <div>License: Code MIT | Prose &amp; Figures CC BY-NC-SA 4.0</div>\n'
             '  </div>\n'
             '</section>'
@@ -1219,9 +1219,9 @@ def build_combined_html_for_edition(
             f'  <h1>{escape(cfg["title_zh"])}</h1>\n'
             f'  <p class="cover-sub">{escape(cfg["title_en"])}</p>\n'
             '  <div class="cover-meta">\n'
-            f'    <div>版本状态：<strong>双语完整版 · 零 GPU 教学实验台</strong>（收录全书 {len(chapters)} 篇正文 + {len(authored_research(cfg))} 篇 Layer-2 源码研究手册 + 6 个免安装交互实验室）</div>\n'
+            f'    <div>版本状态：<strong>双语完整版 · 零 GPU 教学实验台</strong>（收录 {len(chapters)} 篇正文，另附 {len(authored_research(cfg))} 篇手册和 6 个实验室的链接）</div>\n'
             f'    <div>构建日期：{escape(build_date)} · 源指纹：<code>{source_digest_val}</code></div>\n'
-            '    <div><strong>信息截止日期：2026-12-08</strong>。本书仅采用 2026-12-08 及之前公开发布的论文、模型、基准、代码快照与商业价格信息；该日期之后的模型发布、接口变更或价格调整不在覆盖范围内。</div>\n'
+            '    <div><strong>信息截止日期：2026-12-15</strong>。新增研究和接口变更按此日期核对。基准与成本示例沿用各自的数据、版本和测量条件。</div>\n'
             '    <div>许可协议：代码 MIT ｜ 正文与插图 CC BY-NC-SA 4.0</div>\n'
             '  </div>\n'
             '</section>'

@@ -156,7 +156,7 @@
       </div>
       <div class="guide-step">
         <strong><span class="gnum">③</span><span data-i18n="g3Head">推广到真实全模态大模型</span></strong>
-        <span data-i18n="g3Body">这 4 个机制正是 Qwen3-Omni / CosyVoice 3 / Seed-TTS 训练对齐的防线：多目标护栏、课程过滤、序列级 GSPO、以及 T_g≈1.0 直通 DiffRO。</span>
+        <span data-i18n="g3Body">把这些小实验带回实际任务时，分别核对奖励是否可靠、同组样本能否拉开差距，以及模型更新是否稳定。</span>
       </div>
     </div>
   </div>
@@ -193,7 +193,7 @@
   <!-- ====================================================================== -->
   <section id="panel-wer" class="card tab-panel active" role="tabpanel" aria-labelledby="tab-wer">
     <h2 data-i18n="t1Head">Tab 1 / WER Reward Hacking A/B 试听：为什么字准了，声音却像机器人？</h2>
-    <div class="analogy" data-i18n="t1Analogy">💡 一句话直觉（古德哈特定律）：如果 RL 只奖励“ASR 识别错误率（WER）越低越好”，模型很快会发现一个作弊捷径——把每个音节拉直成 142 Hz 机器人平调、砍掉连读和重音，ASR 认得最准，人耳听着最难受！</div>
+    <div class="analogy" data-i18n="t1Analogy">把音节拖长，模拟错词率可能继续下降，语调却越来越平。先听两段合成音，再看式 (10-16) 的两条曲线如何变化。</div>
 
     <div class="grid-two">
       <div>
@@ -203,10 +203,10 @@
             <output id="proVal">0.80</output>
           </div>
           <input id="proRange" type="range" min="0.00" max="1.00" step="0.05" value="0.80">
-          <p class="slider-hint" data-i18n="hintPro">0.00 = 只优化 WER（触发机器人平调作弊）；0.80 = 兼顾清晰度与自然抑扬顿挫。</p>
+          <p class="slider-hint" data-i18n="hintPro">本滑块同时改变韵律权重与 KL 惩罚。0.00 和 0.80 对应 E10-12 的两组参数，不能据此单独归因。</p>
         </div>
 
-        <div class="vol-warn" data-i18n="volWarn">🔊 音量安全提示：试听前请先调低耳机/扬声器音量。本实验严格禁止自动播放，自然参考音与当前策略音频共用固定导出增益（0.24），绝无响度差误导。调节其他页签滑块不会打断当前播放。</div>
+        <div class="vol-warn" data-i18n="volWarn">🔊 请先调低音量再播放。两段合成音共用固定导出增益 0.24。切换其他页签的参数不会打断播放。</div>
 
         <div class="actions">
           <button type="button" id="abPolicyBtn" class="secondary" aria-pressed="true" data-i18n="btnAudioCur">当前策略语音（随 w_pro / 反例 B 变化）</button>
@@ -218,27 +218,27 @@
       <div>
         <div class="kpi-grid">
           <div class="kpi-card good" id="cardMos">
-            <p class="k" data-i18n="kMos">真实听感 MOS</p>
+            <p class="k" data-i18n="kMos">模拟自然度 S</p>
             <p class="v" id="outMos">4.41</p>
-            <p class="s" id="subMos">自然悦耳</p>
-            <p class="gloss" data-i18n="gMos">满分 5.0；&gt;4.2 接近真人表达，&lt;3.6 听起来僵硬机械。</p>
+            <p class="s" id="subMos">第 90 步</p>
+            <p class="gloss" data-i18n="gMos">公式根据韵律和代理 WER 给出 1～5 分。未采集真人听评分。</p>
           </div>
           <div class="kpi-card" id="cardWer">
-            <p class="k" data-i18n="kWer">代理 ASR WER</p>
+            <p class="k" data-i18n="kWer">模拟错词率 WER</p>
             <p class="v" id="valWer">4.36%</p>
             <p class="s" id="subWer">健康平衡</p>
-            <p class="gloss" data-i18n="gWer">识别错词率（↓越低越准）；但单刷它会导致刷分作弊。</p>
+            <p class="gloss" data-i18n="gWer">用清晰度和拖腔量计算，数值越小表示模型预设的识别错误越少。</p>
           </div>
           <div class="kpi-card" id="cardDrawl">
             <p class="k" data-i18n="kDrawl">机械顿读量 u_d</p>
             <p class="v" id="valDrawl">0.18</p>
             <p class="s" id="subDrawl">自然抑扬</p>
-            <p class="gloss" data-i18n="gDrawl">0 = 正常语调起伏；&gt;0.7 = 一字一顿、基频锁死 142 Hz。</p>
+            <p class="gloss" data-i18n="gDrawl">合成器随拖腔量增大逐渐压平音调，u_d 达 1.75 时锁定在 142 Hz。</p>
           </div>
         </div>
 
         <div class="metric-row">
-          <span data-i18n="mMosBar">自然度保持率</span>
+          <span data-i18n="mMosBar">模拟自然度</span>
           <div class="meter ok"><span id="barMos" style="width:80%"></span></div>
           <output class="val" id="outMosBar">4.41 / 5</output>
         </div>
@@ -248,42 +248,42 @@
 
     <div class="viz-wrap">
       <div class="viz-head">
-        <p class="viz-cap" data-i18n="capPareto">(1a) WER–MOS 帕累托“剪刀叉”（式 10-16）与 (1b) 16 kHz 合成语音基频 F0 轮廓</p>
-        <span class="badge" id="badgeWer">MOS 4.41 · WER 4.36%</span>
+        <p class="viz-cap" data-i18n="capPareto">(1a) 模拟 WER 与自然度 S（式 10-16）及 (1b) 合成音高轨迹</p>
+        <span class="badge" id="badgeWer">S 4.41 · WER 4.36%</span>
       </div>
-      <canvas id="paretoCanvas" width="640" height="280" role="img" aria-label="WER 与 MOS 帕累托剪刀叉与 F0 基频曲线"></canvas>
+      <canvas id="paretoCanvas" width="640" height="280" role="img" aria-label="模拟错词率、自然度和合成基频轨迹"></canvas>
     </div>
 
     <!-- Collapsible Bonus Extension: DuplexPO Critical-Window Mask -->
     <details id="duplexDetails">
-      <summary data-i18n="dupSum">进阶护栏扩展：DuplexPO 手术掩码 W_i（防止全双工打断 RL 损害语义智商，§10.5.1）</summary>
+      <summary data-i18n="dupSum">进阶实验 · DuplexPO 窗口掩码能隔离哪些更新？（§10.5.1）</summary>
       <div class="ext-grid">
         <div>
           <div class="slider-block" style="margin-top:.3rem">
             <div class="slider-head">
-              <label for="fcdrRange" data-i18n="lblFcdr">DuplexPO 临界窗口奖励权重 λ_FCDR</label>
+              <label for="fcdrRange" data-i18n="lblFcdr">示例中的时机奖励权重 λ</label>
               <output id="fcdrVal">1.00</output>
             </div>
             <input id="fcdrRange" type="range" min="0.00" max="2.00" step="0.10" value="1.00">
             <label class="toggle">
               <input id="maskToggle" type="checkbox" checked>
-              <span data-i18n="maskLbl">开启手术掩码 W_i（仅在打断瞬间更新梯度；取消勾选 = 全局 RL 污染智商）</span>
+              <span data-i18n="maskLbl">仅让关键窗内的位置直接贡献策略损失</span>
             </label>
           </div>
         </div>
         <div>
           <div class="kpi-grid" style="grid-template-columns:1fr 1fr;margin-top:.3rem">
             <div class="kpi-card good" id="cardFcdr">
-              <p class="k" data-i18n="kFcdr">语义推理保留分</p>
+              <p class="k" data-i18n="kFcdr">模拟推理分</p>
               <p class="v" id="outFcdr">78.1%</p>
-              <p class="s" id="subFcdr">退让率 96.9%</p>
-              <p class="gloss" data-i18n="gFcdr">OpenBookQA/MMSU 基准分（↑越高越不掉智商）。</p>
+              <p class="s" id="subFcdr">模拟退让率 96.9%</p>
+              <p class="gloss" data-i18n="gFcdr">推理分和退让率由预设曲线算出。论文表 4 另报 DuplexPO 的 OpenBookQA 73.7% 和 MMSU 56.2%。</p>
             </div>
             <div class="kpi-card" id="cardLeak">
-              <p class="k" data-i18n="kLeak">窗外梯度泄漏</p>
+              <p class="k" data-i18n="kLeak">窗外局部偏导绝对值</p>
               <p class="v" id="valLeak">0.0000</p>
-              <p class="s" id="subLeak">零泄漏手术隔离</p>
-              <p class="gloss" data-i18n="gLeak">= 0 表示平时答题的语言大脑完全不受打断训练干扰。</p>
+              <p class="s" id="subLeak">局部掩码开启</p>
+              <p class="gloss" data-i18n="gLeak">仅针对策略代理项对该位置对数概率的偏导。共享参数和全局 KL 仍可影响窗外输出。</p>
             </div>
           </div>
           <div id="explainDup" class="note-box" style="margin-top:.35rem"></div>
@@ -847,7 +847,8 @@ const Lab5 = (function () {
   // 4. WER-vs-Prosody Goodhart Reward Hacking (Exact Ch 10 Eq 10-16 & E10-12)
   function simulateWerProsody(wPro, betaKl) {
     const proW = Math.max(0.0, Math.min(1.0, Number(wPro)));
-    const klB = betaKl !== undefined ? Number(betaKl) : (proW <= 0.02 ? 0.001 : 0.004 + 0.026 * proW);
+    // Interpolate the two E10-12 interventions, keeping their KL weights exact.
+    const klB = betaKl !== undefined ? Number(betaKl) : 0.001 + 0.03 * proW;
     const nSteps = 90;
     const lr = 0.45;
     let u_c = 0.10, u_d = 0.00;
@@ -893,12 +894,13 @@ const Lab5 = (function () {
     };
   }
 
-  // 5. DuplexPO FCDR Critical-Window Surgical Masking (Ch 10 Eq 10-21..10-22, E10-15)
+  // Illustrative scores only. The local derivative is independent of the two curves.
   function computeDuplexPO(fcdrWeight, useWindowMask) {
     const lam = Math.max(0.0, Math.min(2.0, Number(fcdrWeight)));
     const masked = Boolean(useWindowMask);
     const yieldRate = 76.0 + 23.6 * (1.0 - Math.exp(-2.15 * lam));
-    const gradLeak = masked ? 0.0 : (0.145 * lam);
+    // One unclipped token with ratio = advantage = 1 and response length 10.
+    const gradLeak = masked ? 0.0 : lam / 10;
     const semanticScore = masked
       ? Math.max(77.6, 78.4 - 0.28 * lam)
       : Math.max(60.0, 78.4 - 9.32 * (1.0 - Math.exp(-1.55 * lam)));
@@ -1088,7 +1090,7 @@ const Lab5 = (function () {
       clipGroupLabel: "裁剪粒度选择",
       seqLenGroupLabel: "序列长度 L 选择",
       tgPresetLabel: "温度预设",
-      paretoAria: "WER 与 MOS 帕累托剪刀叉与 F0 基频曲线",
+      paretoAria: "模拟错词率与自然度的关系以及合成基频轨迹",
       grpoAria: "GRPO 组相对优势与零方差 U 形坍塌墙",
       gspoAria: "GSPO 序列级几何均值与 GRPO Token 尖峰及对数密度直方图",
       diffroAria: "DiffRO 纯软与直通 ST 温度偏差方差曲线",
@@ -1103,7 +1105,7 @@ const Lab5 = (function () {
       g2Head: "拖这里 · 亲手制造 3 类 RL 故障",
       g2Body: "切 Tab 2 把通过率 p 拖到 0/1 看 GRPO 梯度归零；切 Tab 3 对比 MoE 路由尖峰；切 Tab 4 把温度 T_g 拖到 0.1 看 ST 方差爆冲 16×！",
       g3Head: "推广到真实全模态大模型",
-      g3Body: "这 4 个机制正是 Qwen3-Omni / CosyVoice 3 / Seed-TTS 训练对齐的防线：多目标护栏、课程过滤、序列级 GSPO、以及 T_g≈1.0 直通 DiffRO。",
+      g3Body: "把这些小实验带回实际任务时，分别核对奖励是否可靠、同组样本能否拉开差距，以及模型更新是否稳定。",
       ceBBtn: "⚡ 反例 B：WER Reward Hacking 机器人平调（自动切 Tab 1 · 可试听）",
       ceABtn: "⚡ 反例 A：全相同奖励组 GRPO 零方差坍塌（自动切 Tab 2）",
       btnReset: "↺ 恢复推荐平衡配置",
@@ -1116,27 +1118,27 @@ const Lab5 = (function () {
       tab4K: "TAB 4 · 离散可微奖励",
       tab4N: "DiffRO 温度与直通方差",
       t1Head: "Tab 1 / WER Reward Hacking A/B 试听：为什么字准了，声音却像机器人？",
-      t1Analogy: "💡 一句话直觉（古德哈特定律）：如果 RL 只奖励“ASR 识别错误率（WER）越低越好”，模型很快会发现一个作弊捷径——把每个音节拉直成 142 Hz 机器人平调、砍掉连读和重音，ASR 认得最准，人耳听着最难受！",
+      t1Analogy: "把音节拖长，模拟错词率可能继续下降，语调却越来越平。先听两段合成音，再看式 (10-16) 的两条曲线如何变化。",
       lblPro: "韵律保真护栏权重 w_pro（拖动实时看曲线，松手刷新音频）",
-      hintPro: "0.00 = 只优化 WER（触发机器人平调作弊）；0.80 = 兼顾清晰度与自然抑扬顿挫。",
-      volWarn: "🔊 音量安全提示：试听前请先调低耳机/扬声器音量。本实验严格禁止自动播放，自然参考音与当前策略音频共用固定导出增益（0.24），绝无响度差误导。调节其他页签滑块不会打断当前播放。",
+      hintPro: "本滑块同时改变韵律权重与 KL 惩罚。0.00 和 0.80 对应 E10-12 的两组参数，不能据此单独归因。",
+      volWarn: "🔊 请先调低音量再播放。两段合成音共用固定导出增益 0.24。切换其他页签的参数不会打断播放。",
       btnAudioCur: "当前策略语音（随 w_pro / 反例 B 变化）",
       btnAudioRef: "自然表现力参考音 (Natural Prosody)",
-      kMos: "真实听感 MOS",
-      gMos: "满分 5.0；>4.2 接近真人表达，<3.6 听起来僵硬机械。",
-      kWer: "代理 ASR WER",
-      gWer: "识别错词率（↓越低越准）；但单刷它会导致刷分作弊。",
+      kMos: "模拟自然度 S",
+      gMos: "公式根据韵律和代理 WER 给出 1～5 分。未采集真人听评分。",
+      kWer: "模拟错词率 WER",
+      gWer: "用清晰度和拖腔量计算，数值越小表示模型预设的识别错误越少。",
       kDrawl: "机械顿读量 u_d",
-      gDrawl: "0 = 正常语调起伏；>0.7 = 一字一顿、基频锁死 142 Hz。",
-      mMosBar: "自然度保持率",
-      capPareto: "(1a) WER–MOS 帕累托“剪刀叉”（式 10-16）与 (1b) 16 kHz 合成语音基频 F0 轮廓",
-      dupSum: "进阶护栏扩展：DuplexPO 手术掩码 W_i（防止全双工打断 RL 损害语义智商，§10.5.1）",
-      lblFcdr: "DuplexPO 临界窗口奖励权重 λ_FCDR",
-      maskLbl: "开启手术掩码 W_i（仅在打断瞬间更新梯度；取消勾选 = 全局 RL 污染智商）",
-      kFcdr: "语义推理保留分",
-      gFcdr: "OpenBookQA/MMSU 基准分（↑越高越不掉智商）。",
-      kLeak: "窗外梯度泄漏",
-      gLeak: "= 0 表示平时答题的语言大脑完全不受打断训练干扰。",
+      gDrawl: "合成器随拖腔量增大逐渐压平音调，u_d 达 1.75 时锁定在 142 Hz。",
+      mMosBar: "模拟自然度",
+      capPareto: "(1a) 模拟 WER 与自然度 S（式 10-16）及 (1b) 合成音高轨迹",
+      dupSum: "进阶实验 · DuplexPO 窗口掩码能隔离哪些更新？（§10.5.1）",
+      lblFcdr: "示例中的时机奖励权重 λ",
+      maskLbl: "仅让关键窗内的位置直接贡献策略损失",
+      kFcdr: "模拟推理分",
+      gFcdr: "推理分和退让率由预设曲线算出。论文表 4 另报 DuplexPO 的 OpenBookQA 73.7% 和 MMSU 56.2%。",
+      kLeak: "窗外局部偏导绝对值",
+      gLeak: "仅针对策略代理项对该位置对数概率的偏导。共享参数和全局 KL 仍可影响窗外输出。",
       t2Head: "Tab 2 / GRPO 零方差 U 形墙：为什么题目太简单或太难，算力会全部白烧？",
       t2Analogy: "💡 课堂类比：GRPO 省掉了昂贵的评论家网络，改靠“组内相对排名”算优势 Â_j = (r_j - μ_R) / σ_R。但如果全班 G=8 份作业全考 100 分（或全 0 分），标准差 σ_R = 0，老师分不出谁更好，整组梯度精确归零！",
       lblG: "组内采样条数 G：",
@@ -1195,7 +1197,7 @@ const Lab5 = (function () {
       clipGroupLabel: "Clipping granularity selector",
       seqLenGroupLabel: "Sequence length L selector",
       tgPresetLabel: "Temperature presets",
-      paretoAria: "WER vs MOS Pareto scissors fork and F0 pitch contour",
+      paretoAria: "Simulated WER versus naturalness and synthesized pitch",
       grpoAria: "GRPO group relative advantages and zero-variance U-wall",
       gspoAria: "GSPO sequence geometric mean vs GRPO token spikes and log-density histogram",
       diffroAria: "DiffRO pure-soft vs straight-through temperature bias-variance curves",
@@ -1210,7 +1212,7 @@ const Lab5 = (function () {
       g2Head: "Drag Here · Trigger All 3 RL Failure Modes",
       g2Body: "Tab 2: drag pass rate p to 0 or 1 to zero GRPO gradients; Tab 3: compare MoE ratio spikes; Tab 4: set T_g = 0.1 to watch ST variance blow up 16×!",
       g3Head: "Generalize to Production Omni Models",
-      g3Body: "These 4 defenses power Qwen3-Omni, CosyVoice 3 & Seed-TTS: multi-objective prosody guardrails, curriculum filtering, sequence GSPO, and T_g≈1.0 ST DiffRO.",
+      g3Body: "On a real task, check the reward against listening tests, look for differences within each group, and measure how stable the updates are.",
       ceBBtn: "⚡ Counterexample B: WER Reward Hacking Monotone (Opens Tab 1 · Audible)",
       ceABtn: "⚡ Counterexample A: Identical Rewards GRPO Zero-Variance Collapse (Opens Tab 2)",
       btnReset: "↺ Reset Balanced Defaults",
@@ -1223,27 +1225,27 @@ const Lab5 = (function () {
       tab4K: "TAB 4 · DIFFERENTIABLE RL",
       tab4N: "DiffRO Gumbel-Softmax & ST",
       t1Head: "Tab 1 / WER Reward Hacking Audition: Why Can Lower WER Sound Worse?",
-      t1Analogy: "💡 Goodhart's Law in one line: if RL optimizes only ASR Word Error Rate (WER), the model finds a shortcut—flattening every syllable into a robotic 142 Hz monotone with artificial pauses so ASR reads it easily while human ears hate it!",
+      t1Analogy: "Lengthening syllables can lower the simulated word error rate while flattening intonation. Compare the two synthetic clips, then follow the curves from Eq. (10-16).",
       lblPro: "Prosody Guardrail Weight w_pro (live plot on drag, audio refreshes on release)",
-      hintPro: "0.00 = pure WER hacking (flat robotic drawl); 0.80 = clear words with natural expressive melody.",
-      volWarn: "🔊 Volume Safety Notice: Lower your volume before playing. Autoplay is strictly disabled, and both natural reference and policy audio share a fixed export gain (0.24). Unrelated sliders in other tabs never interrupt playback.",
+      hintPro: "The slider changes both the prosody weight and the KL penalty. The 0.00 and 0.80 presets reproduce the joint interventions in E10-12.",
+      volWarn: "🔊 Lower the volume before playback. Both synthetic clips use a fixed gain of 0.24. Controls on other tabs leave playback unchanged.",
       btnAudioCur: "Current Policy Audio (tracks w_pro / CE-B)",
       btnAudioRef: "Natural Expressive Reference",
-      kMos: "True Listener MOS",
-      gMos: "Scale 1–5; >4.2 sounds naturally human, <3.6 sounds stiff and robotic.",
-      kWer: "Proxy ASR WER",
-      gWer: "Word Error Rate (lower = clearer to ASR), but chasing it alone invites hacking.",
+      kMos: "Simulated naturalness S",
+      gMos: "The formula combines prosody and proxy WER on a 1–5 scale. No listener ratings were collected.",
+      kWer: "Simulated WER",
+      gWer: "Clarity and drawl determine this proxy. Lower values mean fewer predicted errors.",
       kDrawl: "Robotic Drawl u_d",
-      gDrawl: "0 = expressive pitch flow; >0.7 = clipped syllables locked near 142 Hz.",
-      mMosBar: "Naturalness Retention",
-      capPareto: "(1a) WER–MOS Goodhart Scissors Fork (Eq. 10-16) & (1b) 16 kHz Synthesized F0 Pitch Contour",
-      dupSum: "Bonus Guardrail: DuplexPO Surgical Mask W_i (Stop Duplex RL from Hurting Text IQ, §10.5.1)",
-      lblFcdr: "DuplexPO Critical-Window Weight λ_FCDR",
-      maskLbl: "Enable Surgical Mask W_i (update only on barge-in frames; uncheck = global RL hurts reasoning)",
-      kFcdr: "Reasoning Retention",
-      gFcdr: "OpenBookQA/MMSU accuracy (higher = preserves core text intelligence).",
-      kLeak: "Out-of-Window Leak",
-      gLeak: "0.0000 means normal reasoning tokens receive zero gradient distortion.",
+      gDrawl: "As drawl increases, the synthesizer flattens pitch. At u_d ≥ 1.75 it uses 142 Hz throughout.",
+      mMosBar: "Simulated score",
+      capPareto: "(1a) Simulated WER and naturalness S (Eq. 10-16) and (1b) synthesized pitch",
+      dupSum: "Extension · Which updates does the DuplexPO window mask isolate? (§10.5.1)",
+      lblFcdr: "Timing reward weight λ in the example",
+      maskLbl: "Include only positions inside the critical window in the policy surrogate",
+      kFcdr: "Simulated reasoning",
+      gFcdr: "Preset curves generate the reasoning and yield scores. DuplexPO Table 4 separately reports OpenBookQA at 73.7% and MMSU at 56.2%.",
+      kLeak: "Outside |local derivative|",
+      gLeak: "This measures the policy surrogate derivative with respect to one token log probability. Shared weights and global KL can still affect other outputs.",
       t2Head: "Tab 2 / GRPO Zero-Variance U-Wall: Why Too-Easy or Too-Hard Prompts Waste Compute",
       t2Analogy: "💡 Classroom analogy: GRPO drops the critic network and grades each rollout relative to its group: Â_j = (r_j - μ_R) / σ_R. If all G=8 answers score 100% (or all 0%), σ_R = 0—the teacher cannot rank anyone, so every gradient vanishes!",
       lblG: "Group Rollout Size G:",
@@ -1333,7 +1335,7 @@ const Lab5 = (function () {
     });
   }
 
-  // ---- Canvas 1: WER–MOS Goodhart Scissors + F0 Pitch Contour ----
+  // ---- Canvas 1: Simulated WER and naturalness, synthesized pitch ----
   function drawParetoAndF0(werSim, f0Trace) {
     const canvas = document.getElementById("paretoCanvas");
     const ctx = canvas.getContext("2d");
@@ -1347,14 +1349,14 @@ const Lab5 = (function () {
     ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
 
-    // LEFT: WER vs True MOS Pareto
+    // LEFT: simulated score versus WER
     const padL = 42, padR = 16, padT = 30, padB = 34;
     const pw = midX - padL - padR, ph = H - padT - padB;
     const toX = wer => padL + ((19.0 - wer) / (19.0 - 2.0)) * pw;
     const toY = mos => H - padB - ((mos - 3.0) / (4.6 - 3.0)) * ph;
 
     ctx.fillStyle = "#181B1F"; ctx.font = "bold 11.5px sans-serif";
-    ctx.fillText(zh ? "(1a) WER–MOS 帕累托剪刀叉" : "(1a) WER–MOS Pareto Scissors", 12, 18);
+    ctx.fillText(zh ? "(1a) 模拟 WER 与自然度 S" : "(1a) Simulated WER and naturalness S", 12, 18);
 
     // Better-corner pill
     ctx.fillStyle = "rgba(35,114,99,0.12)";
@@ -1947,9 +1949,9 @@ const Lab5 = (function () {
     // ---- Tab 1 Metrics & Audio (Non-killing!) ----
     const hacking = werSim.finalUd > 0.7;
     document.getElementById("outMos").textContent = werSim.finalMos.toFixed(2);
-    document.getElementById("subMos").textContent = hacking ? (zh ? "听感崩塌！" : "Prosody crashed!") : (zh ? "自然悦耳" : "Natural melody");
+    document.getElementById("subMos").textContent = zh ? "第 90 步" : "Step 90";
     document.getElementById("cardMos").className = hacking ? "kpi-card danger" : "kpi-card good";
-    document.getElementById("barMos").style.width = `${Math.min(100, Math.max(6, ((werSim.finalMos - 2.0) / 3.0) * 100))}%`;
+    document.getElementById("barMos").style.width = `${20 * werSim.finalMos}%`;
     document.getElementById("outMosBar").textContent = `${werSim.finalMos.toFixed(2)} / 5`;
 
     document.getElementById("valWer").textContent = `${werSim.finalWer.toFixed(2)}%`;
@@ -1958,35 +1960,26 @@ const Lab5 = (function () {
     document.getElementById("valDrawl").textContent = werSim.finalUd.toFixed(2);
     document.getElementById("subDrawl").textContent = hacking ? (zh ? "机器人顿读！" : "Robotic drawl!") : (zh ? "自然抑扬" : "Natural flow");
     document.getElementById("cardDrawl").className = hacking ? "kpi-card danger" : "kpi-card";
-    document.getElementById("badgeWer").textContent = `MOS ${werSim.finalMos.toFixed(2)} · WER ${werSim.finalWer.toFixed(2)}%`;
+    document.getElementById("badgeWer").textContent = `S ${werSim.finalMos.toFixed(2)} · WER ${werSim.finalWer.toFixed(2)}%`;
 
     const exWer = document.getElementById("explainWer");
-    if (hacking) {
-      exWer.className = "note-box alert";
-      exWer.textContent = zh
-        ? `反例 B 激活（WER Reward Hacking）：关闭韵律护栏（w_pro=${state.wPro.toFixed(2)}）后，策略通过拉长机械顿读（u_d=${werSim.finalUd.toFixed(2)}）把代理 WER 刷低到 ${werSim.finalWer.toFixed(2)}%，却让真实听感 MOS 从峰值 ${werSim.peakMos.toFixed(2)} 暴跌至 ${werSim.finalMos.toFixed(2)}！点击左侧播放器对比“当前策略语音”与“自然参考音”，立即可闻 142 Hz 机器人平调。`
-        : `Counterexample B Active (WER Reward Hacking): With w_pro=${state.wPro.toFixed(2)}, RL exploits robotic hyper-articulation (u_d=${werSim.finalUd.toFixed(2)}) to push proxy WER down to ${werSim.finalWer.toFixed(2)}%, yet true MOS crashes from ${werSim.peakMos.toFixed(2)} to ${werSim.finalMos.toFixed(2)}. Toggle Policy vs. Reference audio to hear the 142 Hz monotone!`;
-    } else {
-      exWer.className = "note-box";
-      exWer.textContent = zh
-        ? `护栏生效中（w_pro=${state.wPro.toFixed(2)}）：在保持 ${werSim.finalWer.toFixed(2)}% 低 WER 的同时，真实听感 MOS 稳居 ${werSim.finalMos.toFixed(2)}，基频 F0 保留丰富抑扬起伏。试着把滑块拖向 0.00 或点“反例 B”制造机器人平调。`
-        : `Prosody Guardrail Active (w_pro=${state.wPro.toFixed(2)}): Keeps WER low (${werSim.finalWer.toFixed(2)}%) while preserving MOS ${werSim.finalMos.toFixed(2)} and expressive F0 pitch movement. Drag toward 0.00 or click Counterexample B to trigger robotic monotone.`;
-    }
+    exWer.className = hacking ? "note-box alert" : "note-box";
+    const settings = `w_pro=${state.wPro.toFixed(2)}, β_KL=${werSim.betaKl.toFixed(4)}`;
+    exWer.textContent = zh
+      ? `${settings}。模拟 WER 降至 ${werSim.finalWer.toFixed(2)}%，自然度 S 从峰值 ${werSim.peakMos.toFixed(2)} 变为 ${werSim.finalMos.toFixed(2)}。对比两段合成音，听音调还能起伏多少。`
+      : `${settings}. Simulated WER falls to ${werSim.finalWer.toFixed(2)}%. S peaks at ${werSim.peakMos.toFixed(2)} and ends at ${werSim.finalMos.toFixed(2)}. Compare the pitch variation in the two synthetic clips.`;
 
     // DuplexPO bonus extension inside Tab 1
     document.getElementById("outFcdr").textContent = `${dup.semanticScore.toFixed(1)}%`;
-    document.getElementById("subFcdr").textContent = zh ? `打断退让 ${dup.yieldRate.toFixed(1)}%` : `Yield ${dup.yieldRate.toFixed(1)}%`;
+    document.getElementById("subFcdr").textContent = zh ? `模拟退让 ${dup.yieldRate.toFixed(1)}%` : `Simulated yield ${dup.yieldRate.toFixed(1)}%`;
     document.getElementById("cardFcdr").className = dup.useWindowMask ? "kpi-card good" : "kpi-card danger";
     document.getElementById("valLeak").textContent = dup.gradLeak.toFixed(4);
-    document.getElementById("subLeak").textContent = dup.useWindowMask ? (zh ? "手术零泄漏" : "Zero leak") : (zh ? "语义梯度污染！" : "Semantic drift!");
+    document.getElementById("subLeak").textContent = dup.useWindowMask ? (zh ? "局部掩码开启" : "Mask on") : (zh ? "局部掩码关闭" : "Mask off");
     document.getElementById("cardLeak").className = dup.useWindowMask ? "kpi-card" : "kpi-card danger";
     const exDup = document.getElementById("explainDup");
-    exDup.className = dup.useWindowMask ? "note-box" : "note-box alert";
-    exDup.textContent = dup.useWindowMask
-      ? (zh ? `手术掩码 W_i 已开启：打断退让率达 ${dup.yieldRate.toFixed(1)}%，窗口外梯度泄漏精确为 0.0000，语义推理分稳守 ${dup.semanticScore.toFixed(1)}%。`
-            : `Surgical Mask W_i ON: Yield rate hits ${dup.yieldRate.toFixed(1)}% with exact 0.0000 out-of-window leak, keeping reasoning at ${dup.semanticScore.toFixed(1)}%.`)
-      : (zh ? `手术掩码已关闭（退化为全局 RL）：窗口外语义梯度泄漏 ${dup.gradLeak.toFixed(3)}，把推理分拖跌至 ${dup.semanticScore.toFixed(1)}%（语音税复发）！`
-            : `Surgical Mask OFF (Global RL): Out-of-window leak (${dup.gradLeak.toFixed(3)}) drags semantic reasoning down to ${dup.semanticScore.toFixed(1)}%!`);
+    exDup.textContent = zh
+      ? `设回复长 10 个 token，单个样本的概率比和优势均为 1，裁剪未生效。窗外位置的局部偏导绝对值为 ${dup.useWindowMask ? "0" : "λ/10"}。独立模拟曲线只用来演示权衡。论文数据见 arXiv:2607.07148 表 4。`
+      : `For a single 10-token reply, set ratio and advantage to 1 with clipping inactive. The outside derivative magnitude is ${dup.useWindowMask ? "0" : "λ/10"}. The separate simulated curves illustrate a possible trade-off. See arXiv:2607.07148, Table 4 for measured scores.`;
 
     // Fast (<0.1 ms) F0 contour for live 60fps dragging; synthesize full 2.4s WAV ONLY when rebuildAudio is requested!
     const f0Trace = Lab5.computeF0Trace(werSim, state.audioMode === "ref");
@@ -2125,11 +2118,11 @@ const Lab5 = (function () {
 
     // Math details drawer
     document.getElementById("mathBody").innerHTML = zh
-      ? `<p>• <b>Tab 1 · WER–韵律古德哈特剪刀叉（式 10-16）</b>：<code>J = r_WER + w_pro·r_pro - β_KL·D_KL</code>；当 <code>w_pro = 0</code> 时，策略拉高机械顿读 <code>u_d</code> 压低 WER 却令真实 MOS 断崖暴跌。</p>
+      ? `<p>• <b>Tab 1 · 模拟自然度（式 10-16，E10-12）</b>。<code>S = clip(2.65 + 1.85 R_pro + 0.50 (0.20 − WER), 1, 5)</code>，WER 用小数表示。滑块联动 <code>β_KL = 0.001 + 0.03 w_pro</code>。</p>
          <p>• <b>Tab 2 · GRPO 组相对优势与坍塌律（式 10-14～10-15）</b>：<code>Â_j = (r_j - μ_R) / (σ_R + δ)</code>；二元奖励坍塌率 <code>P_collapse(p, G) = p^G + (1 - p)^G</code>，全对/全错时 <code>σ_R = 0 ⇒ Â_j ≡ 0</code>。</p>
          <p>• <b>Tab 3 · GSPO 独立翻转序列级几何均值（式 10-17～10-18，E10-13，图 85/151）</b>：<code>s_i(θ) = (∏_{t=1}^L r_{i,t})^{1/L} = exp((1/L) Σ_t Δln π_{i,t})</code>；在 <code>L=128</code>、独立 <code>10%</code> MoE 路由翻转下按 <code>1/√L</code> 将标准差压低约 <code>~31×</code>，信任域裁剪需收紧至 <code>ε_GSPO ≈ 4×10⁻⁴</code>。</p>
          <p>• <b>Tab 4 · DiffRO 纯软 vs 直通 ST Gumbel-Softmax（式 10-19～10-20，E10-14，图 57）</b>：非线性冻结 MTR 损失 <code>L(y) = ½‖yᵀE_MTR - e_tgt‖²</code>；纯软前向用 <code>y_soft</code>，直通 ST 前向用离散 <code>y_hard</code>、反向沿 <code>∂y_soft/∂z = (1/T_g) y_soft(I - y_softᵀ)</code> 回传。<code>T_g=1.0</code> 时纯软降噪 <code>~5.2×</code>、直通 ST 降噪 <code>~1.4×</code>。</p>`
-      : `<p>• <b>Tab 1 · WER–Prosody Goodhart Fork (Eq. 10-16)</b>: <code>J = r_WER + w_pro·r_pro - β_KL·D_KL</code>; setting <code>w_pro = 0</code> drives robotic drawl <code>u_d</code> upward, shrinking proxy WER while crashing true listener MOS.</p>
+      : `<p>• <b>Tab 1 · Simulated naturalness (Eq. 10-16, E10-12)</b>. <code>S = clip(2.65 + 1.85 R_pro + 0.50 (0.20 − WER), 1, 5)</code> with WER as a fraction. The slider sets <code>β_KL = 0.001 + 0.03 w_pro</code>.</p>
          <p>• <b>Tab 2 · GRPO Advantages &amp; Collapse U-Wall (Eqs. 10-14–10-15)</b>: <code>Â_j = (r_j - μ_R)/(σ_R + δ)</code>; for Bernoulli(p) rewards, <code>P_collapse(p, G) = p^G + (1 - p)^G</code>; identical ties force <code>σ_R = 0 ⇒ Â_j ≡ 0</code>.</p>
          <p>• <b>Tab 3 · GSPO Independent-Flip Sequence Ratio (Eqs. 10-17–10-18, E10-13, Figs. 85/151)</b>: <code>s_i(θ) = (∏_{t=1}^L r_{i,t})^{1/L}</code>; under i.i.d. 10% MoE flips at <code>L=128</code>, CLT <code>1/√L</code> reduces ratio std by <code>~31×</code>; clip range tightens to <code>ε_GSPO ≈ 4×10⁻⁴</code>.</p>
          <p>• <b>Tab 4 · DiffRO Pure-Soft vs. Straight-Through Gumbel-Softmax (Eqs. 10-19–10-20, E10-14, Fig. 57)</b>: Under nonlinear frozen MTR loss <code>L(y) = ½‖yᵀE_MTR - e_tgt‖²</code>, Pure-Soft uses <code>y_soft</code> forward (~5.2× var reduction at <code>T_g=1.0</code>) while true ST uses discrete <code>y_hard</code> forward + soft Jacobian backward (~1.4× var reduction, high cosine alignment).</p>`;

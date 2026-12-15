@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7f712310fb59">
+<meta name="tutorial-source-digest" content="1e98c989992c">
 <title>Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -407,7 +407,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -866,7 +866,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <li><strong>Bottom panel <code>(b)</code> Preview of single-GPU SM partitioning</strong>: When 1B–7B models fit on one card, the H100's <code>132</code> hardware SMs (<code>4 × 33</code> grid) are partitioned into <code>100 SMs</code> (LM Lane) and <code>32 SMs</code> (Codec/Vocoder), topped by a full-GPU <code>132-SM</code> urgent fast lane. Strict <code>99% SLO</code> throughput jumps <code>3.67×</code> from <code>12 req/s</code> (<code>No isolation</code> / <code>SGLang-Omni</code>) to <code>44 req/s</code> (detailed in §13.2.3).</li>
 <li><strong>Clear architecture fork</strong>: Multi-tens-of-billions dual-brain clusters use top panel <code>(a)</code> cross-GPU disaggregation; single-GPU 1B–7B speech models use bottom panel <code>(b)</code> intra-GPU SM spatial partitioning.</li>
 </ol>
-<p>Building on <a class="fig-ref" href="#fig-125">Figure 125</a> <code>(a)</code>, three cross-GPU production engines anchor today's open-source and enterprise ecosystem:</p>
+<p><a class="fig-ref" href="#fig-125">Figure 125</a>(a) splits one request into stages. With multiple servers, which replica gets the next chunk? <a href="https://github.com/vllm-project/vllm-omni/releases/tag/v0.34.0">vLLM-Omni 0.34.0</a> can place duplex stage replicas on separate nodes while keeping each session assigned to the same group of replicas. Compare the following three approaches.</p>
 <ol>
 <li><strong>Core <code>vLLM</code> and <code>vLLM-Omni</code></strong> (<code>vllm-project/vllm</code>, <code>arXiv:2309.06180</code>; <code>vllm-project/vllm-omni</code>): Core <code>vLLM</code> (Apache-2.0) serves single-stage audio-understanding and ASR models natively—including Whisper, Qwen2-Audio, Voxtral, Ultravox, and audio-capable Gemma 4 tiers—via PagedAttention. <strong><code>vLLM-Omni</code></strong> extends it by explicitly disaggregating generative pipelines into three independent replica pools (<strong>Thinker → Talker → Code2Wav / DiT Vocoder</strong>) coordinated by <code>OmniRouter</code> and zero-copy <code>OmniConnector</code> micro-chunk transport, supporting Qwen3-Omni, Qwen2.5-Omni, MiniCPM-o 4.5, Qwen3-TTS (<code>arXiv:2601.15621</code>), CosyVoice 3, and Fish Speech. On an official 1×A100 long-context stress test (<code>2500 in / 900 out</code>) for Qwen3-Omni, stacked batching, CUDA Graphs, and async chunking slashed TTFA from <code>vLLM-Omni</code>'s unoptimized non-streaming <strong><code>426,078 ms</code> (426 s) to <code>1,164 ms</code> (<code>99.73%</code> drop)</strong> and cut RTF from <code>2.08</code> to <strong><code>0.21</code></strong> ($C=10$ RTF <code>0.74</code>), versus <code>336.10 s → 934 ms</code> against offline HF Transformers; on 1×H200 running Qwen3-TTS, TTFA fell from HF offline <code>15,513 ms</code> to <strong><code>64 ms</code></strong> (RTF <code>0.16</code>, <strong><code>242.39×</code></strong> speedup).</li>
 <li><strong><code>SGLang-Omni</code></strong> (built on <code>SGLang</code> <code>arXiv:2312.07104</code>, <code>sgl-project/sglang-omni</code>): Separates the stack vertically into a <strong>Control Plane</strong> and a <strong>Relay Data Plane</strong> (supporting SHM / NCCL / NIXL / Mooncake IPC), uniting RadixAttention prefix reuse with WebSocket <code>/v1/realtime</code> full-duplex barge-in cancellation primitives. Using static CUDA Graph capture for flow-matching (CFM) acoustic decoders on H200 / RTX 5090 single streams, it drives RTF down to <strong><code>0.0513</code></strong> (inverse <code>19.49×</code>, official end-to-end measurement <code>19.65× RT</code>) and lifts throughput <code>2.93×</code> over eager execution.</li>
@@ -900,7 +900,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <li><strong>Paper hardware measurements vs. <code>E13-06</code> model</strong>: Panel <code>(b)</code>'s leftmost <code>11 / 4 req/s</code> bar reflects an unoptimized naive serial baseline. Inside <code>VoxServe</code>'s own ablation (retaining async scheduling while disabling SM split), <code>arXiv:2602.00269</code> measures <code>42 req/s</code> @ 90% (<code>116/16</code> drops to <code>34</code>; sync host drops to <code>38 / 30</code>), matching <code>E13-06</code>'s <a class="eq-ref" href="#eq-13-8">Eq. (13-8)</a> ranking (<code>42.00 / 30.24</code>, <code>27.50</code>, <code>48.56 / 44.53</code>, and <code>37.87 / 34.73 req/s</code>).</li>
 </ol>
 <h3 id="sec-13-2-4">13.2.4 Quick-Reference Metrics Across Four Production Streaming Serving Engines</h3>
-<p>The five-column table below condenses primary measurements across the four major serving engines. Complete eight-element deployment parameters, launch commands, and cluster configs are archived in Research Handbook <a href="research/04_serving_edge_and_voice_agents.html"><strong>HB-04 (Serving, Edge, and Voice Agent Practical Handbook)</strong></a>:</p>
+<p>Check the model, hardware, concurrency and starting event for time to first audio. These historical results use different workloads. Use them to shortlist engines for a matched trial. They cannot rank versions or engines directly. <a href="research/04_serving_edge_and_voice_agents.html">HB-04</a> covers deployment.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Serving Engine &amp; Topology / Tested Model &amp; Hardware)"><table>
 <thead>
 <tr>
@@ -957,7 +957,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </tbody>
 </table></div>
 <blockquote>
-<p>Note: <code>Higgs Audio v3</code> weights carry the <code>L16</code> non-commercial/attribution restriction and appear solely as an engine latency reference; full multi-GPU topologies, Prometheus TTFA probes, and runnable CLIs reside in <a href="research/04_serving_edge_and_voice_agents.html">HB-04</a>.</p>
+<p><strong>Testing duplex sessions.</strong> See L16 in HB-06 for Higgs Audio v3 weight restrictions. When consulting the <a href="https://github.com/vllm-project/vllm-omni/releases/tag/v0.34.0">Haru-4B and Ming-3.0 support matrix</a>, distinguish full-duplex dialogue, streaming synthesis and recognition. For a duplex model, interleave two sessions and interrupt only one. Check history, cache ownership and the played prefix in each session before measuring time to first audio and the fraction of late follow-up chunks.</p>
 </blockquote>
 <hr />
 <h2 id="sec-13-3">13.3 The Three-Subsystem Heterogeneous Quantization Law: From Uniform Quantization Math to the Lexical Blindspot and the Vocoder Cliff</h2>
@@ -992,7 +992,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <p>Before diving into each subsystem, read <strong><a class="fig-ref" href="#fig-126">Figure 126</a></strong> in three steps—precision gradient on top, three dashed red cliffs down the middle, and the Red Line #4 sign-off rule below:</p>
 <ol>
 <li><strong>Top precision gradient</strong>: Moving left to right compresses precision from <code>FP32 Baseline → BF16/FP16 → FP8/INT8 → W4A8/6-bit → Full W4A4/INT4</code>, trading memory savings for coarser quantization steps.</li>
-<li><strong>Three vertical red thresholds</strong>: Subsystem 1 (<code>LLM Backbone</code>) stays nearly lossless through <code>FP8/INT8/W4A16</code>, yet dropping to <code>6-bit</code> triggers the <strong>semantic/lexical blind spot</strong>, where emotion accuracy falls significantly while text-score differences remain unresolved. Subsystem 2 (<code>Audio Encoder</code>) stays safe under <code>BF16/W4A8/Dynamic INT8</code> to preserve high-kurtosis $\kappa$ (occasional high-energy spikes), whereas <code>Full W4A4</code> spikes noisy WER. Subsystem 3 (<code>Codec/Vocoder</code>) hits its cliff farthest left (<code>PESQ 3.21 → 2.32</code> under all-4-bit QAT), requiring FP32 on the final two layers and wave head (or FP16/FP32 across the whole vocoder in production).</li>
+<li><strong>Test the three subsystems separately.</strong> In this 6-bit backbone example, the confidence interval for the text score difference includes zero, while the emotion interval excludes it. Probe noise and fricatives at the encoder. Match training steps when comparing decoder precision. At 50k steps, T-Mimi scores <code>2.32</code> PESQ at 4 bits and <code>2.74</code> at 8 bits throughout. Restoring the last two layers and waveform projection to FP32 gives <code>2.99</code>.</li>
 <li><strong>Bottom release law</strong>: Quantization sign-off must verify emotion (<code>SER</code>), lexical tone $f_0$, and 4–8 kHz fricatives—never ASR WER alone.</li>
 </ol>
 <h3 id="sec-13-3-2">13.3.2 Subsystem I: The LLM Backbone and the Lexical Blindspot Phenomenon (<code>arXiv:2609.26823</code>)</h3>
@@ -1069,7 +1069,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
    Check the amplification numerically: when $\alpha = 5$, even a tiny 4-bit rounding shift $\delta x = 0.05$ rotates the argument by $2\alpha\,\delta x = 0.5\ \mathrm{rad}$ (nearly $30^\circ$), modulating $\sin(2\alpha x)$ into harsh second-harmonic spurs and metallic whistling. Its second derivative $\frac{\mathrm{d}^2}{\mathrm{d}x^2}\mathrm{Snake}_\alpha(x) = 2\alpha\cos(2\alpha x)$ grows linearly with $\alpha$, exciting second-harmonic spurs proportional to $\alpha\,\delta x^2$ via the quadratic Taylor term.</li>
 <li><strong>GAN thin-manifold derailment</strong>: Generators shaped by multi-period and multi-resolution discriminators inhabit an ultra-thin natural-waveform manifold; 4-bit PTQ perturbations knock outputs off-manifold into broadband hiss or hard clipping.</li>
 </ol>
-<p>Meta's ICASSP 2026 <strong><code>T-Mimi</code></strong> (Wu et al., <code>arXiv:2601.20094</code>, Tables 2–3; verified in <a href="../docs/source-authority.md#english"><code>source-authority.md</code></a>) supplies gold-standard layer-wise QAT evidence on 100 randomly sampled 24 kHz speech reconstructions. Replacing Mimi's convolutional decoder with a 12-layer causal Transformer ($T_1 \dots T_{12}$) plus a final linear waveform projection head $L$, they progressively restored FP32 from the output inward (Table 2 50k-step ablations and Table 3 converged benchmark):</p>
+<p>Meta’s <strong>T-Mimi</strong> (Wu et al., <code>arXiv:2601.20094</code>) uses 12 causal Transformer layers ($T_1 \dots T_{12}$) and a linear waveform projection $L$. The authors measured reconstruction on 100 random speech samples. <a href="https://arxiv.org/pdf/2601.20094v1#page=4">Table 2</a> compares quantization settings at 50k steps. The end of §4.2.2 reports PESQ after full training. Table 3 reports phone latency and storage. The sampling seed is unspecified, so restrict comparisons to this sample. See the <a href="../docs/source-authority.md#english">measurement notes</a>.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (T-Mimi Layer-Wise QAT Configuration / Model Size (MiB / Paper MB))"><table>
 <thead>
 <tr>
@@ -1088,7 +1088,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <td><strong>3.21</strong></td>
 <td>—</td>
 <td>—</td>
-<td>Unquantized upper bound</td>
+<td>Unquantized reference after full training</td>
 </tr>
 <tr>
 <td><strong>$T_{1\text{–}12}$ 4-bit + $L$ 4-bit</strong> (50k steps)</td>
@@ -1096,7 +1096,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <td><strong>2.32</strong></td>
 <td>0.96</td>
 <td>15.82</td>
-<td><strong>Full 4-bit triggers a -0.89 PESQ cliff</strong></td>
+<td>At 50k steps, 0.42 below all 8-bit and 0.67 below the selected mixed configuration</td>
 </tr>
 <tr>
 <td><strong>$T_{1\text{–}12}$ 8-bit + $L$ 8-bit</strong> (50k steps)</td>
@@ -1104,7 +1104,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <td>2.74</td>
 <td>0.97</td>
 <td>18.42</td>
-<td>50k-step uniform 8-bit still loses noticeable quality</td>
+<td>All 8-bit control at 50k steps</td>
 </tr>
 <tr>
 <td><strong>$T_{1\text{–}12}$ 8-bit + $L$ FP32</strong> (50k steps)</td>
@@ -1126,9 +1126,9 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <td><strong>$T_{1\text{–}10}$ 8-bit + $T_{11\text{–}12}$ FP32 + $L$ FP32</strong> (final pick)</td>
 <td><strong>65.5 (68.7, -58%)</strong></td>
 <td><strong>2.99</strong> (50k) / <strong>3.16</strong> (conv.)</td>
-<td><strong>0.98</strong></td>
-<td>19.62</td>
-<td><strong>Pareto optimum: -58% size for just -0.05 PESQ</strong></td>
+<td>0.98 (50k)</td>
+<td>19.62 (50k)</td>
+<td>After full training, 58% smaller and 0.05 PESQ below FP32. Final STOI and SI-SDR unreported</td>
 </tr>
 <tr>
 <td><strong>$T_{1\text{–}9}$ 8-bit + $T_{10\text{–}12}$ FP32 + $L$ FP32</strong> (50k steps)</td>
@@ -1140,24 +1140,24 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </tr>
 </tbody>
 </table></div>
-<p><strong>Why is a Transformer vocoder nearly ten times faster than a convolutional vocoder on a phone CPU?</strong> This <code>T-Mimi</code> pick (<code>65.5 MiB</code> = <code>0.0640 GiB</code> binary) decodes an <code>80 ms</code> chunk on a <strong>Samsung Galaxy S22 CPU (XNNPACK)</strong> in just <strong><code>4.4 ms</code></strong> ($\mathrm{RTF} = \mathbf{0.055}$, ~<code>18.2×</code> real time)—a <strong><code>9.6×</code></strong> speedup (<code>E13-10</code> gives <code>9.57×</code>) over CNN-Mimi (<code>42.1 ms</code>).</p>
-<p>Mobile libraries like XNNPACK heavily vectorize dense matrix multiplications (GEMM, the core of Transformer linear layers) across ARM NEON SIMD registers, whereas multi-stage 1D transposed convolutions incur scattered memory accesses that underutilize SIMD lanes.</p>
+<p><strong>How much audio can the decoder produce per second?</strong> On a Samsung Galaxy S22, T-Mimi averages <code>4.4 ms</code> for an <code>80 ms</code> chunk, giving $\mathrm{RTF}=4.4/80=0.055$. CNN-Mimi takes <code>42.1 ms</code> with window 5 and <code>18.0 ms</code> with window 2. Relative to window 5, the speed ratio is $42.1/4.4\approx9.57$. These are mean chunk decoding times. They exclude earlier steps on the path to first audio.</p>
+<p>Section 4.2.3 notes that the CNN-Mimi baseline lacked the same quantization-aware training because of library limitations. Architecture, precision and implementation can all affect this speed ratio. To isolate the operator change, match precision, input duration, thread count and device temperature before timing both variants.</p>
 <p>Kawamura et al. applied 1.58-bit ternary QAT and weight indexing to a modified JETS system in <strong><code>BitTTS</code></strong> (<code>arXiv:2506.03515</code>, Table 1). Quantizing both the acoustic model and vocoder reduced storage from <code>25.66 MB</code> to <strong><code>4.39 MB</code></strong>, about 83%. In the same naturalness test, MOS fell from $3.75 \pm 0.09$ to $3.09 \pm 0.11$. A separate 32-bit model with fewer channels occupied <code>12.78 MB</code> and scored $1.20 \pm 0.04$.</p>
 <blockquote>
 <p><strong>🎧 In-Place Listening Comparison (Group A · 2.56 s Multi-Syllable Synthetic Speech WAV, 16 kHz, Shared Gain <code>1.0482</code> — Distinct Signal Scope from Paper 24 kHz Utterances and <code>E13-10</code> 0.512 s Toy Kernel)</strong></p>
 <ul>
 <li><strong>Clean FP32 Reference</strong>: <a href="../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav">ch13_ref_fp32_speech.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_ref_fp32_speech.wav" src="../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav">Use the WAV link above to download.</audio> (crisp fundamental harmonics and 4.3–5.7 kHz fricatives)</li>
-<li><strong><code>T-Mimi</code> Hybrid (Inner INT8 + Tail FP32)</strong>: <a href="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav">ch13_vocoder_mixed_int8_fp32tail.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_vocoder_mixed_int8_fp32tail.wav" src="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav">Use the WAV link above to download.</audio> (SI-SDR <strong><code>38.63 dB</code></strong>, HF spurs <code>-10.66 dB</code>)</li>
+<li><strong>Simulated hybrid (Inner INT8 + Tail FP32)</strong>: <a href="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav">ch13_vocoder_mixed_int8_fp32tail.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_vocoder_mixed_int8_fp32tail.wav" src="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav">Use the WAV link above to download.</audio> (SI-SDR <strong><code>38.63 dB</code></strong>, HF spurs <code>-10.66 dB</code>)</li>
 <li><strong>Naive Full-INT4 Vocoder (Counterexample)</strong>: <a href="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav">ch13_vocoder_full_int4_buzz.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_vocoder_full_int4_buzz.wav" src="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav">Use the WAV link above to download.</audio> (SI-SDR plunges to <strong><code>10.10 dB</code></strong>, HF spurs surge to <strong><code>+17.87 dB</code></strong>)</li>
-<li><strong>Exact Listening Anchors</strong>: Check the fricative onsets at <strong><code>0.08–0.18 s</code></strong> and <strong><code>1.10–1.20 s</code></strong>, then focus on the pure unvoiced-free vowel <code>/o/</code> at <strong><code>2.12–2.48 s</code></strong>—full INT4 injects loud metallic buzzing right underneath the pure vowel, while <code>T-Mimi</code> hybrid sounds virtually transparent.</li>
-<li><strong>🧪 Try Counterexample A Live</strong>: Open <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><strong>Lab 6 Tab 6A</strong></a>, keep Thinker at 4-bit, and flip only the vocoder switch from <code>FP16/FP32</code> to <code>INT4</code> to hear how saving under 6% weight memory ruins overall speech quality.</li>
+<li><strong>Listening test.</strong> Compare the fricative onsets at <code>0.08–0.18 s</code> and <code>1.10–1.20 s</code>, then listen to the vowel <code>/o/</code> at <code>2.12–2.48 s</code>. Buzzing that persists through the vowel cannot all come from the original fricatives. All three clips are synthetic probes.</li>
+<li><strong>Reproduce the comparison.</strong> In <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6 panel A</a>, choose the 7B model with the backbone and encoder at INT8. Switch only the vocoder from mixed precision to INT4. Compare estimated concurrency and PESQ at 50k steps. The PESQ difference should be <code>2.99 − 2.32 = 0.67</code>.</li>
 </ul>
 </blockquote>
 <figure id="fig-61" class="book-figure"><a class="figure-original" href="../figures_en/fig61_ch12_hetero_quant_tmimi.png" title="Open full-size figure"><img alt="Figure 61: Three-Subsystem Heterogeneous Quantization Ablations — LLM Lexical Blindspot, Audio Encoder W4A8/W4A4, and T-Mimi Layer-Wise Mixed-Precision Comparison" src="../figures_en/fig61_ch12_hetero_quant_tmimi.png" /></a><figcaption>Figure 61: Three-Subsystem Heterogeneous Quantization Ablations — LLM Lexical Blindspot, Audio Encoder W4A8/W4A4, and T-Mimi Layer-Wise Mixed-Precision Comparison</figcaption></figure>
 <p>Read <strong><a class="fig-ref" href="#fig-61">Figure 61</a></strong> left to right across the three subsystems—LLM blind spot, encoder activation wall, and dual-axis vocoder cliff:</p>
 <ol>
 <li><strong>Panel <code>(a)</code> LLM lexical blind spot</strong>: Read the bars against the table above: the 6-bit curated allocation has FLEURS $\Delta\mathrm{chrF}$ <code>-0.13</code> and the 7-bit allocation <code>-0.05</code>, with both 95% intervals crossing zero, while RAVDESS emotion falls <strong><code>-3.71 pp</code></strong> at 6 bits (interval excludes zero) and <code>-1.17 pp</code> at 7 bits (interval includes zero). Text scores cannot substitute for an emotion probe.</li>
-<li><strong>Panel <code>(b)</code> Audio encoder activation cliff</strong>: Inside the green safe band (<code>FP16 → Dyn INT8 → W4A8</code>), both clean (green solid) and noisy (red dashed) WER stay nearly flat; stepping rightward into <code>Coarse NF4</code> and <code>W4A4</code> drives noisy WER steeply upward, matching Conformer-L/S and <code>E13-09</code>.</li>
+<li><strong>Panel (b) illustrates an encoder sensitivity pattern.</strong> Follow one acoustic condition across precisions and look for regions where coarser quantization might amplify noise effects. <code>E13-09</code> computes quantization errors and fricative changes on a synthetic signal. It cannot supply these WER curves. Measure WER with the same transcribed utterances, decoding settings and normalization rules.</li>
 <li><strong>Panel (c)</strong> compares 24 kHz PESQ-WB within each stage. FP32 and mixed precision score 3.21 and 3.16 at convergence. All-INT8 and all-INT4 score 2.74 and 2.32 at 50k steps. The right axis shows only three simulated <code>E13-10</code> SI-SDR values (16 kHz, 8192 samples), 41.54, 37.33 and 12.45 dB. The FP32 self-comparison is omitted.</li>
 </ol>
 <p>This yields our book-wide <strong>Three-Subsystem Heterogeneous Quantization Production Law</strong>:</p>
@@ -1308,8 +1308,8 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <figure id="fig-63" class="book-figure"><a class="figure-original" href="../figures_en/fig63_ch12_dynamic_token_pruning.png" title="Open full-size figure"><img alt="Figure 63: Temporal Dynamic Token Pruning (AudioTETRIS / Triage) vs. Depth-Axis Periodic Early Exit (SPAR-K)" src="../figures_en/fig63_ch12_dynamic_token_pruning.png" /></a><figcaption>Figure 63: Temporal Dynamic Token Pruning (AudioTETRIS / Triage) vs. Depth-Axis Periodic Early Exit (SPAR-K)</figcaption></figure>
 <p>Read <strong><a class="fig-ref" href="#fig-63">Figure 63</a></strong> in three steps—temporal pruning divergence on the left, depth-axis sawtooth stability on the right, then orthogonal composition:</p>
 <ol>
-<li><strong><a class="fig-ref" href="#fig-63">Figure 63</a>(a)</strong> compares proxy accuracy at 75% pruning. All curves start at 76.5%. Uniform sampling reaches 48.2% (down 28.3 percentage points), Triage 73.9% (down 2.6 points) and AudioTETRIS 74.8% (down 1.7 points).</li>
-<li><strong>Panel <code>(b)</code> Depth-axis <code>SPAR-K</code> periodic anchoring (<code>↓ Lower drift = stable</code>)</strong>: Across 120 streaming frames (<code>9.6 s</code> at <code>12.5 Hz</code>), red dashed naive continuous early exit drifts up to <code>0.999</code> and collapses audibly. Green solid <code>SPAR-K</code> ($P = 4$ full 32-layer refresh) produces a bounded low-amplitude sawtooth clamped at <strong><code>0.1815</code></strong> (<strong><code>5.51×</code></strong> lower) while saving <code>37.5%</code> of layer FLOPs.</li>
+<li><strong><a class="fig-ref" href="#fig-63">Figure 63</a>(a)</strong> compares illustrative proxy accuracies at 75% pruning. All curves start at 76.5%. Uniform sampling reaches 48.2% (down 28.3 percentage points), Triage 73.9% (down 2.6 points) and AudioTETRIS 74.8% (down 1.7 points).</li>
+<li><strong>Periodic early exit in panel (b).</strong> The <code>E13-16</code> recurrence simulates 120 frames, or 9.6 seconds at 12.5 Hz. Continuous early exit reaches roughly <code>0.999</code> drift. Running all 32 layers once every $P=4$ frames limits the simulated peak to <code>0.1815</code> and saves <code>37.5%</code> of layer executions. The savings do not directly predict wall time, and drift scores cannot replace listening tests.</li>
 <li><strong>Orthogonal stacking</strong>: Temporal pruning cuts sequence length $S$, depth-axis <code>SPAR-K</code> cuts active layers $L_{\mathrm{lyr}}$, and <code>AudioKV</code> trims historical KV memory—combining cleanly across understanding and streaming generation.</li>
 </ol>
 <blockquote>
@@ -1399,10 +1399,10 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <td><strong>ANE 4-bit fallback</strong>: Apple Neural Engine prefers FP16/INT8; INT4 silently drops back to GPU</td>
 </tr>
 <tr>
-<td><strong>Android / iOS Flagship Phone</strong> (8–16 GiB RAM)</td>
-<td><strong>LiteRT</strong> (Gemma 3n/4), <strong>ExecuTorch</strong> (XNNPACK/QNN), <strong>Alibaba MNN</strong>, <code>sherpa-onnx</code></td>
-<td><strong>1.5–3.0 GiB</strong> (OS kills beyond)</td>
-<td><strong>Missing DSP ops</strong>: Keep STFT/Mel explicitly on CPU and offload only encoder/LLM to NPU</td>
+<td><strong>Android / iOS phones</strong></td>
+<td><strong>LiteRT-LM</strong>, <strong>ExecuTorch</strong>, <strong>MNN</strong>, <code>sherpa-onnx</code></td>
+<td>Profile by chip, available memory, model and context length</td>
+<td>Check where STFT, Mel projection and the backbone actually run. Include device transfers</td>
 </tr>
 <tr>
 <td><strong>Raspberry Pi / Jetson Orin / Edge</strong></td>
@@ -1418,7 +1418,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </tr>
 </tbody>
 </table></div>
-<p>Four high-utility model anchors span these edge tiers:</p>
+<p>Even a single release can ship different artifacts. <a href="https://github.com/google-ai-edge/LiteRT-LM/releases/tag/v0.20.2">LiteRT-LM 0.20.2</a> fixed a Metal shader compilation issue for Gemma 4 on Apple Silicon in open-source builds. Some prebuilt packages already included the fix in 0.20.1. Record the device, backend and installation source. Check operator placement before interpreting latency.</p>
 <ul>
 <li><strong>Smartphone native multimodal benchmarks</strong>: <strong>Gemma 3n</strong> (E2B/E4B) uses MatFormer and Per-Layer Embedding (PLE) offload to stay in <code>1.5–3.0 GiB</code> active RAM (<code>E13-18</code> audits E4B at <code>2.726 GiB</code>); fully <strong>Apache-2.0 Gemma 4</strong> (<code>arXiv:2607.02770</code>) has a vital modality boundary—only <code>E2B</code>, <code>E4B</code>, and <code>12B Unified</code> support native audio (<code>26B-A4B / 31B</code> are vision+text only).</li>
 <li><strong>Ultra-lightweight offline TTS anchors</strong>: <strong>Kokoro-82M</strong> (Apache-2.0, runs 24 kHz in browser WebGPU), <strong>Kyutai Pocket-TTS</strong> (100M continuous CALM+LSD, <code>6×</code> real time / <code>~200 ms</code> TTFA on 2 M4 CPU cores), <strong>Supertonic-3</strong> (<code>2503.23108</code>, 99M G2P-free flow matching, <code>167×</code> real time on M4 Pro), and <strong>KittenTTS v2</strong> (7M Pico in <code>38–48 MiB</code>).</li>
@@ -1501,10 +1501,10 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <td>Use <code>vLLM-Omni</code> / <code>SGLang-Omni</code> cross-GPU disaggregation for large clusters; use <code>VoxServe</code> balanced SM splits (e.g., <code>100/32 SM</code>) + full-GPU urgent preemption on single GPUs</td>
 </tr>
 <tr>
-<td><strong>Uniform Full-Model INT4 &amp; Text-Only Acceptance</strong></td>
-<td>Text-only QA LLMs with no waveform synthesis</td>
-<td>The LLM hits the lexical blindspot at 6-bit (text-score interval includes zero while emotion drops <code>-3.71 pp</code>); encoder <code>W4A4</code> destroys fricatives; full-INT4 vocoders drop PESQ from <code>3.21</code> to <code>2.32</code> with metallic buzz</td>
-<td>Enforce the three-subsystem law: LLM quantized with paralinguistic probes; encoder in FP16/INT8/<code>W4A8</code>; vocoder in FP16/FP32 or <code>T-Mimi</code> (last 2 layers + head FP32)</td>
+<td><strong>Uniform low precision with text-only acceptance</strong></td>
+<td>Text tests probe only part of the system</td>
+<td>Emotion accuracy fell by <code>3.71</code> percentage points in the 6-bit backbone experiment. At 50k steps, all 4-bit and mixed T-Mimi scored <code>2.32</code> and <code>2.99</code> PESQ</td>
+<td>Test paralinguistics, tone, fricatives and waveform distortion. Match training stages before comparing decoders</td>
 </tr>
 <tr>
 <td><strong>Aggressive 1-Step Distillation &amp; Naive Early Exit</strong></td>
@@ -1542,7 +1542,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <td><strong>Group A · §13.3.4</strong> (gain <code>1.0482</code>)</td>
 <td><a href="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav">ch13_vocoder_mixed_int8_fp32tail.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_vocoder_mixed_int8_fp32tail.wav" src="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav">Use the WAV link above to download.</audio></td>
 <td>$-14.824$ / $-2.414$</td>
-<td><code>T-Mimi</code> inner INT8 + tail FP32: SI-SDR <code>38.63 dB</code>, transparent</td>
+<td>Simulated INT8 with FP32 tail, SI-SDR <code>38.63 dB</code></td>
 </tr>
 <tr>
 <td><strong>Group A · §13.3.4</strong> (gain <code>1.0482</code>)</td>
@@ -2243,8 +2243,8 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
     </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="12_voice-agent-engineering.html">← Chapter 12: End-to-End Voice Agent Engineering &amp; Economics</a><a href="14_evaluation-benchmarks-selection.html">Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection →</a></nav>
     <footer class="footer-meta">
-      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>7f712310fb59</code></div>
+      <div>Information cutoff: 2026-12-15</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
     </footer>
   </main>
 </div>

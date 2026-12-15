@@ -15,7 +15,7 @@ Chapters 5–7 covered speech recognition, speech synthesis, and audio understan
 > | **FAD** | $\downarrow$ lower is better | Gaussian Fréchet distance between real and generated sets in a frozen audio encoder feature space | 16 kHz VGGish-FAD misses high-frequency artifacts; 44.1/48 kHz music requires CLAP or EnCodec features |
 > | **KLD** | $\downarrow$ lower is better | KL divergence between classifier event-label distributions of real and generated clips | Captures event class alignment only, not stereo imaging or fine timbral realism |
 > | **CLAPScore** | $\uparrow$ higher is better | Cosine similarity between generated audio and text prompt on CLAP's shared hypersphere | Suffers from bag-of-words bias and order blindness; never replaces blind human listening |
-> | **DeSync** | $\downarrow$ lower is better | Audio-visual timing offset ($\mathrm{ms}$) estimated via Synchformer or onset cross-correlation | Unified ITU-R BT.1359 sign: audio lagging video is negative (to $-125\ \mathrm{ms}$); audio leading video is positive (to $+45\ \mathrm{ms}$) |
+> | **DeSync** | Smaller absolute error $\downarrow$ | Audio-visual timing offset ($\mathrm{ms}$) from Synchformer or onset cross-correlation | Check the signed offset separately against ITU-R BT.1359. Audio lag is negative (to $-125\ \mathrm{ms}$), audio lead positive (to $+45\ \mathrm{ms}$). |
 > | **SI-SDR** | $\uparrow$ higher is better | Scale-invariant signal-to-distortion ratio ($\mathrm{dB}$) removing linear gain differences | Separation must also report improvement over raw mix (**SI-SDRi**) and residual bleed |
 
 ### Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)
@@ -104,19 +104,19 @@ $$\begin{aligned}
 \sigma_\tau \mathbf{z}_\tau + \alpha_\tau \mathbf{v}_\tau &= \sigma_\tau(\alpha_\tau \mathbf{z}_1 + \sigma_\tau \mathbf{z}_0) + \alpha_\tau(\alpha_\tau \mathbf{z}_0 - \sigma_\tau \mathbf{z}_1) = (\sigma_\tau^2 + \alpha_\tau^2)\mathbf{z}_0 = \mathbf{z}_0
 \end{aligned} \tag{8-4}$$
 
-Training minimizes $\mathcal{L}_{v\text{-LDM}}(\theta) = \mathbb{E}_{\tau,\mathbf{z}_0,\mathbf{z}_1}[\|\mathbf{v}_\theta(\mathbf{z}_\tau,\tau,\mathbf{c}) - \mathbf{v}_\tau\|_2^2]$. Geometrically, however, Eq. (8-3) swings along a quarter-circle arc whose tangent $\dot{\mathbf{z}}_\tau = \tfrac{\pi}{2}(\cos(\tfrac{\pi}{2}\tau)\mathbf{z}_1 - \sin(\tfrac{\pi}{2}\tau)\mathbf{z}_0)$ rotates continuously.
+Training minimizes $\mathcal{L}_{v\text{-LDM}}(\theta) = \mathbb{E}_{\tau,\mathbf{z}_0,\mathbf{z}_1}[\|\mathbf{v}_\theta(\mathbf{z}_\tau,\tau,\mathbf{c}) - \mathbf{v}_\tau\|_2^2]$. In Eq. (8-3), the coefficients $(\sigma_\tau,\alpha_\tau)$ trace a unit quarter circle. The latent path does so only for orthonormal endpoints. Differentiating gives $\dot{\mathbf{z}}_\tau = \tfrac{\pi}{2}(\cos(\tfrac{\pi}{2}\tau)\mathbf{z}_1 - \sin(\tfrac{\pi}{2}\tau)\mathbf{z}_0)$.
 
 **Path B: Optimal-Transport Conditional Flow Matching (OT-CFM / Rectified Flow)**. Adopted by AudioBox, TangoFlux, MMAudio, ACE-Step, and SAM Audio ([Chapter 6 §6.2](06_tts-speech-generation.md#sec-6-2)), OT-CFM uses a constant-velocity straight line:
 
 $$\mathbf{z}_\tau = (1 - \tau)\mathbf{z}_0 + \tau \mathbf{z}_1, \qquad \mathbf{u}_\tau(\mathbf{z}_\tau \mid \mathbf{z}_0, \mathbf{z}_1) = \mathbf{z}_1 - \mathbf{z}_0, \qquad \mathcal{L}_{\mathrm{CFM}}(\theta) = \mathbb{E}_{\tau,\mathbf{z}_0,\mathbf{z}_1}\!\Big[\big\|\mathbf{v}_\theta(\mathbf{z}_\tau, \tau, \mathbf{c}) - (\mathbf{z}_1 - \mathbf{z}_0)\big\|_2^2\Big] \tag{8-5}$$
 
-Quantify path curvature via **Tortuosity** $\rho_{\mathrm{len}}$ and the **Rectified Flow Curvature Functional** $S_{\mathrm{curv}}$:
+For distinct endpoints, **tortuosity** $\rho_{\mathrm{len}}$ compares distance traveled with chord length. **Rectified Flow curvature** $S_{\mathrm{curv}}$ measures squared deviations from average velocity. A path returning to its starting point has zero chord length and undefined tortuosity.
 
 $$\rho_{\mathrm{len}} = \frac{\int_0^1 \|\dot{\mathbf{z}}_\tau\|_2\,\mathrm{d}\tau}{\|\mathbf{z}_1 - \mathbf{z}_0\|_2} \ge 1, \qquad S_{\mathrm{curv}} = \int_0^1 \big\|\dot{\mathbf{z}}_\tau - (\mathbf{z}_1 - \mathbf{z}_0)\big\|_2^2\,\mathrm{d}\tau \ge 0 \tag{8-6}$$
 
-**Degenerate limits and Taylor truncation scaling**: With step size $h = 1/N$, 1st-order Euler incurs local error $\frac{h^2}{2}\ddot{\mathbf{z}}_\tau$; for an $L$-Lipschitz velocity field, discrete Gronwall gives global error $E_{\mathrm{Euler}}(N) \le \frac{e^L - 1}{2LN}\max_\tau\|\ddot{\mathbf{z}}_\tau\|_2 = O(\max_\tau\|\ddot{\mathbf{z}}_\tau\|_2/N)$, reducing to $\frac{1}{2N}\max_\tau\|\ddot{\mathbf{z}}_\tau\|_2$ on a state-independent field ($L\to 0$). Second-order Midpoint (RK2, 2 NFE per step) cancels $O(h^2)$, leaving global error $O(\max_\tau\|\dddot{\mathbf{z}}_\tau\|_2/N^2)$.
+**Truncation error**. Let $h=1/N$. For a smooth field with state Lipschitz constant $L$, Euler omits the leading term $h^2\ddot{\mathbf{z}}_\tau/2$. Discrete Gronwall gives $E_{\mathrm{Euler}}(N)\le\frac{e^L-1}{2LN}\max_\tau\|\ddot{\mathbf{z}}_\tau\|_2$, with coefficient $1/(2N)$ as $L\to0$. Explicit midpoint predicts the midpoint state by half an Euler step. Its $O(h^2)$ state error changes the slope by $O(Lh^2)$. Multiplication by $h$ adds $O(Lh^3)$ local error to midpoint quadrature error. Summing over $N$ steps gives $O(N^{-2})$. Even with zero third derivative, $z(0)=0$, $\dot z=2\tau+z-\tau^2$ has solution $z=\tau^2$ but one midpoint step gives $0.75$.
 
-Comparing second derivatives exposes the gap directly: Eq. (8-3)'s cosine arc matches the VP-SDE probability-flow ODE and satisfies $\ddot{\mathbf{z}}_\tau = -(\frac{\pi}{2})^2\mathbf{z}_\tau \ne \mathbf{0}$ ($\|\ddot{\mathbf{z}}_\tau\|_2 \approx 2.467\|\mathbf{z}_\tau\|_2$), yielding tortuosity $\pi/(2\sqrt{2}) \approx 1.1107$ between orthogonal endpoints $\mathbf{z}_0=(1,0)$ and $\mathbf{z}_1=(0,1)$. Straight OT-CFM has $\dot{\mathbf{z}}_\tau \equiv \mathbf{z}_1 - \mathbf{z}_0$ and $\ddot{\mathbf{z}}_\tau \equiv \mathbf{0}$, giving $\rho_{\mathrm{len}} = 1$, $S_{\mathrm{curv}} = 0$, zero truncation error at all orders, and exact 1-step Euler transport.
+Differentiating Eq. (8-3) again yields $\ddot{\mathbf{z}}_\tau = -(\frac{\pi}{2})^2\mathbf{z}_\tau$. For orthogonal unit endpoints $\mathbf{z}_0=(1,0)$ and $\mathbf{z}_1=(0,1)$ the arc length is $\pi/2$, the chord length is $\sqrt{2}$ and tortuosity is $\pi/(2\sqrt{2}) \approx 1.1107$. The constant-velocity OT-CFM path has $\dot{\mathbf{z}}_\tau \equiv \mathbf{z}_1 - \mathbf{z}_0$ and $\ddot{\mathbf{z}}_\tau \equiv \mathbf{0}$. For distinct endpoints this gives $\rho_{\mathrm{len}} = 1$, $S_{\mathrm{curv}} = 0$ and exact one-step Euler transport.
 
 Why, then, do practical audio OT-CFM models still take $10\text{–}25$ ODE steps? Although individual conditional lines $\mathbf{z}_1-\mathbf{z}_0$ are straight, independent couplings $(\mathbf{z}_0,\mathbf{z}_1)$ cross in latent space, so the learned marginal velocity $\mathbf{v}_\theta(\mathbf{z}_\tau,\tau)=\mathbb{E}[\mathbf{z}_1-\mathbf{z}_0\mid \mathbf{z}_\tau]$ curves near intersections—requiring multi-step integration unless further straightened by Rectified Flow reflow or Chapter 13 §13.4 MeanFlow distillation.
 
@@ -441,7 +441,7 @@ Read **Figure 43** (mechanistic simulation) in three steps to connect internatio
 
 ### 8.3.2 Synchronized V2A Foley Dubbing: From Semantic Adapters to MMAudio, ThinkSound, Kling-Foley, and HunyuanVideo-Foley
 
-Video-to-Audio (V2A) dubbing advanced through three clear waves from coarse semantic scoring to frame-locked, chain-of-thought-guided Foley production:
+**Can a door slam before the door appears?** Video-to-audio generation (V2A) must accommodate off-screen cues. [StemCue](https://arxiv.org/html/2612.17710v1) generates stems independently from shared video features. Each frame can be active, silent or unspecified. An editor can cue the slam early while leaving the background timeline unspecified. Count missed activity separately from sound in requested silence. The study targets 9-second, 16 kHz temporary tracks for post-production. Long-form continuity needs separate testing.
 
 1. **Early semantic bridges and adapters (2023–2024)**. **V2A-Mapper** (`2308.09300`) uses a regression or generative mapper to turn CLIP visual features into a pseudo CLAP audio embedding for AudioLDM. **Seeing and Hearing** (`2402.17723`) uses ImageBind to guide audio and video latent alignment at inference. **FoleyCrafter** (`arXiv:2407.01494`) adds a semantic adapter and a temporal controller with an onset detector to a pretrained text-to-audio model. **MultiFoley** (`2411.17698`) supports video, text and optional reference audio for 48 kHz Foley generation.
 2. **Multimodal flow-matching synchronization and CoT planning (late 2024–2025)**:
@@ -655,7 +655,7 @@ Read **Figure 44** in three steps to connect the original paper's empirical perc
 > **Cross-Chapter Architectural Bridge: Prompted Separation (§8.4) ↔ Generative Speech Enhancement & Source Separation ([Chapter 15 §15.2](15_spatial-array-enhancement-bridge.md#sec-15-2))**
 >
 > - **Task & Prompting Boundary**: Here, **SAM Audio** (gated SAM License `L13`), **AudioSep**, and **CLAPSep** perform **open-vocabulary universal separation** across speech, instruments, and ambient sound via text, visual masks, or spans for offline post-production. By contrast, [Chapter 15 §15.2](15_spatial-array-enhancement-bridge.md#sec-15-2) governs **speech-centric enhancement, blind separation, and universal restoration** under tight ASR-fidelity and latency budgets—spanning discriminative `MossFormer2` (`24.1 dB` SI-SDRi on WSJ0-2mix), Observation Adding (OA), and generative `AnyEnhance`, `LLaSE-G1`, `Miipher-2`, and URGENT 2026 #1 `UniPASE`.
-> - **Evaluation Red Line**: Generative separation alters waveform phase and gain, invalidating raw samplewise `SI-SDR`; evaluate with reference-free **SAJ**, **Meta Audiobox-Aesthetics** (`arXiv:2502.05139`), and human blind panels (see [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json) **`Matrix 7` Sub-table C**).
+> - **Separate quality from relevance**. A clean telephone ring can miss a doorbell prompt. A [language-queried separation study](https://arxiv.org/html/2612.22063v1) rated these dimensions separately on 30 items from each of four domains. Table 4 shows that metric correlations with listener judgments vary by domain and method. Retain waveform comparisons where references exist and check phase errors. Reference-free **SAJ** and **Meta Audiobox-Aesthetics** (`arXiv:2502.05139`) can help screen outputs before blind listening. See [`Matrix 7`, Sub-table C](../reports/snapshots/2026-12.json).
 
 <a name="sec-8-4-4"></a>
 
@@ -777,9 +777,9 @@ Eq. (8-4) ($\hat{\mathbf{z}}_1 = \alpha_\tau\mathbf{z}_\tau - \sigma_\tau\mathbf
 
 #### E08-03 `[Lab · Zero-GPU]`: OT-CFM Straight Flow vs. Curved VP Curvature and ODE Error
 
-Given 4D endpoints $\mathbf{z}_0 = (1.0, 0.0, -0.8, 0.6)^\top$ and $\mathbf{z}_1 = (-0.5, 1.2, 0.9, -0.4)^\top$, compare Eq. (8-5)'s straight OT-CFM path against the curved trigonometric VP arc $\mathbf{z}(\tau) = \cos(\frac{\pi}{2}\tau)\mathbf{z}_0 + \sin(\frac{\pi}{2}\tau)\mathbf{z}_1$.
+Given 4D endpoints $\mathbf{z}_0 = (1.0, 0.0, -0.8, 0.6)^\top$ and $\mathbf{z}_1 = (-0.5, 1.2, 0.9, -0.4)^\top$, compare Eq. (8-5)'s straight OT-CFM path against the curved trigonometric VP arc $\mathbf{z}_*(\tau) = \cos(\frac{\pi}{2}\tau)\mathbf{z}_0 + \sin(\frac{\pi}{2}\tau)\mathbf{z}_1$. For numerical integration use $\mathbf{v}(\mathbf{z},\tau)=\dot{\mathbf{z}}_*(\tau)+0.35(\mathbf{z}-\mathbf{z}_*(\tau))$. The feedback vanishes on the exact path but amplifies deviations from it.
 
-1. Explain by hand from Eq. (8-6) why any straight flow has $\rho_{\mathrm{len}} \equiv 1$, $S_{\mathrm{curv}} \equiv 0$, and zero 1-step Euler error.
+1. Explain by hand from Eq. (8-6) why this constant-velocity interpolation has $\rho_{\mathrm{len}} \equiv 1$, $S_{\mathrm{curv}} \equiv 0$, and zero 1-step Euler error.
 2. Run the script to compare tortuosity, curvature, and Euler vs. 2nd-order Midpoint (RK2) endpoint $L_2$ errors at $1, 4$, and $16$ steps.
 
 <details>
@@ -807,8 +807,8 @@ With constant velocity $\dot{\mathbf{z}}_\tau \equiv \mathbf{z}_1 - \mathbf{z}_0
 | 4-step Midpoint (2nd order) | $0.020367$ | **`14.2×`** smaller error than 4-step Euler |
 | 16-step Midpoint (2nd order) | $0.001392$ | $4\times$ more steps cut error **`14.6×`** ($\approx O(h^2)$) |
 
+- **Change one parameter**. Removing feedback preserves the exact path but changes the four-step errors to `0.254954` for Euler and `0.017771` for midpoint. To compare solvers, specify how the field acts off the path as well as the exact trajectory.
 - **Common pitfall**: Assuming 4-step Midpoint costs the same compute as 4-step Euler—Midpoint probes the midpoint slope on every step, spending `2×` network evaluations (4 Midpoint steps = 8 NFE), yet still wins decisively in accuracy.
-- **Engineering takeaway**: Straighter transport paths shrink few-step ODE truncation error, which is the geometric reason SFX and music generation moved from curved diffusion to OT-CFM flow matching.
 
 </details>
 

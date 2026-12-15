@@ -19,12 +19,12 @@ This diagnostic targets the book's generated PDFs. Matching records cannot estab
 
 ## Current bound baseline and historical visual sample
 
-The current bound release baseline uses build date `2026-12-14` (pagination matches the `1978276` baseline identically):
+Both volumes were built on `2026-12-15`. The source digest identifies the inputs. Use the file SHA-256 to check downloaded bytes.
 
-- **Chinese edition** [`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf): **1,233 pages**, `37.52 MiB` (`/SourceDigest: eb09ceafdf29`)
-- **English edition** [`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf): **1,284 pages**, `35.59 MiB` (`/SourceDigest: 46cda3529147`)
+- **Chinese edition** [`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf) · **1,231 pages** · `37.34 MiB` · `/SourceDigest: f787b98e3eae` · SHA-256 `acc434cb1028a1395ad70a91afffe2e40dea57bf39e27295866d74e304e6f254`
+- **English edition** [`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf) · **1,282 pages** · `35.43 MiB` · `/SourceDigest: f901a2f8bc82` · SHA-256 `bbccc141ea03ea3e156e62c9377d8bbccf2b7f43e7ee5fc9f1d72f134acb36aa`
 
-The table below preserves the earlier Poppler 26.11.0 visual sampling example from commit `8ef26cc` (rendered at 96 dpi for whole pages and 192 dpi for selected details). Updated physical page anchors for the `1978276` (`2026-12-14`) bound editions are listed in the per-release checklist below.
+In this edition we sampled both covers, Figure 34 on Chinese page 361 and Figure 58 on English page 599. The six-frame comparison and simulation labels were visible. The table below records earlier visual samples from `8ef26cc`. Its page numbers apply only to that revision.
 
 | Sample | Chinese | English |
 |---|---|---|
@@ -36,14 +36,14 @@ No overlapping lines or clipping were observed in these samples. Two raster reso
 
 ## Template for each release
 
-Save a fresh record for each release. Record the current commit, build date (`2026-12-14`), source digests (`eb09ceafdf29` / `46cda3529147`), page counts and sizes (`1,233` pages / `37.52 MiB` ZH; `1,284` pages / `35.59 MiB` EN), operating system, browser, fonts, PDF viewer, and screen reader versions. Find the same content after repagination. The physical page numbers below were verified against the `2026-12-14` bound editions with the cover as page 1 and serve only as starting points. Check at 100% and again at 200% zoom. Use Pass, Fail, or Unverified. Leave unperformed checks unverified.
+Record the commit, build date, file hashes, page counts, sizes, operating system, browser, fonts and screen reader versions. The page numbers below refer to the 2026-12-15 edition, counting each cover as page 1. Inspect at 100% and 200%. Keep unperformed checks marked unverified.
 
 | Sample | Action and expected result | Chinese | English |
 |---|---|---|---|
-| Dense text and references, baseline pp. 748, 1019 in Chinese (densest p. 441) and pp. 773, 1059–1060 in English (densest p. 457) | Read the whole page. Inspect Figure 125 labels, subscripts, superscripts, punctuation, and column edges for clipping, missing glyphs, and collisions. | Unverified | Unverified |
-| Chapter 14 evaluation tables, baseline pp. 814–818 in Chinese (Matrix 5 page break pp. 816–817) and pp. 842–846 in English (Matrix 3 page break pp. 843–844) | Read across a page boundary. Check header associations, spoken formulas in repeated headers, and the first body row. | Unverified | Unverified |
-| Formulas with text annotations and adjacent paragraphs, baseline p. 750 in Chinese (§13.2.3) and p. 775 in English (§13.2.3) | Compare signs, indices, numerators, and denominators. Advance in reading order with a screen reader and record how the English descriptions sound in context. | Unverified | Unverified |
-| Chapter 9 exercise `E09-08`, nested lists, and figures, baseline p. 544 in Chinese and pp. 560–561 in English | Check question, hints, and answers in order. Verify figure descriptions, expanded disclosures, and section destinations. | Unverified | Unverified |
-| Sparse pages, baseline pp. 17, 35, 407 in Chinese and pp. 268, 878, 1284 in English | Check adjoining pages for continuity, missing content, and orphaned closing markers. | Unverified | Unverified |
+| Figure 125 and adjacent text, Chinese p. 745 and English p. 771 | Read the whole page. Inspect Figure 125 labels, subscripts, superscripts, punctuation, and column edges for clipping, missing glyphs, and collisions. | Unverified | Unverified |
+| Chapter 14, matrices 3 and 5, Chinese pp. 812–813 and English pp. 842–844 | Read across a page boundary. Check header associations, spoken formulas in repeated headers, and the first body row. | Unverified | Unverified |
+| Section 13.2.3 and equations, Chinese p. 747 and English p. 773 | Compare signs, indices, numerators, and denominators. Advance in reading order with a screen reader and record how the English descriptions sound in context. | Unverified | Unverified |
+| Exercise `E09-08`, starting on Chinese p. 543 and English p. 559 | Check question, hints, and answers in order. Verify figure descriptions, expanded disclosures, and section destinations. | Unverified | Unverified |
+| Contents and last page, Chinese pp. 17 and 1,231 and English pp. 17 and 1,282 | Check adjoining pages for continuity, missing content, and orphaned closing markers. | Unverified | Unverified |
 
 For failures, record the page, visible or spoken symptom, reproduction steps, and retest. In a disposable copy, remove one figure description or swap two formula descriptions. Confirm that the difference is detectable even when appearance is unchanged. File comparisons alone cannot certify screen-reader usability.

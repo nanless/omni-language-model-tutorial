@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8f183a94afe5">
+<meta name="tutorial-source-digest" content="d86a6c98e5e8">
 <title>第 4 章 · 多流自回归与全模态主干架构 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -401,7 +401,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -935,25 +935,25 @@ P_{\mathrm{leak}}^{\mathrm{aud}} \triangleq \frac{Z_{\mathrm{aud}}}{Z_{\mathrm{t
 <hr />
 <h2 id="sec-4-3">4.3 解耦 Thinker–Talker 双系统与 3D 时间对齐位置编码（TMRoPE）</h2>
 <p>第 4.2 节揭示了单流统一词表的两难：高帧率声学码塞进文本词表会诱发配分竞争与“语音税”；可若退回传统级联管线（ASR $\to$ 文本 LLM $\to$ TTS），离散文字瓶颈又会把语气、反讽与环境声彻底抹平。</p>
-<p>工业全模态架构给出的主流答案是<strong>解耦 Thinker–Talker 双系统</strong>与 <strong>3D 时间对齐旋转位置编码（TMRoPE）</strong>：前者让“大脑（Thinker）”与“声道（Talker）”各司其职，既保住副语言又根除文本语音税；后者把文本、音频和视频锚定到统一的物理时钟网格（Qwen2.5-Omni 的 <code>40 ms</code> 与 Qwen3-Omni 的 <code>80 ms</code>），终结 1D 位置编码的音画错位。</p>
+<p>本节用两个问题读懂 <strong>Thinker–Talker 双系统</strong>与 <strong>3D 时间对齐旋转位置编码（TMRoPE）</strong>。发声模块除了拿到回复文字，还能读取用户说话时的哪些线索？画面和音频采样率不同，模型怎样判断二者是否同时发生？前者要追踪特征传递路径，后者要核对时间坐标的单位。</p>
 <h3 id="sec-4-3-1">4.3.1 从双轨隐态桥接到多模态特征直连：为什么 Thinker–Talker 不同于级联？</h3>
 <p>设经编码与时空对齐后的多模态上下文为 $\mathbf{Z}_{\mathrm{omni}}$。Thinker（参数 $\theta_T$）像标准多模态大模型一样自回归地推进文本思考与回答：</p>
 <p id="eq-4-17" class="equation-anchor">$$\mathbf{h}_i^{\mathrm{think}} = \mathrm{Thinker}_{\theta_T}\!\left(\mathbf{Z}_{\mathrm{omni}},\, w_{\lt i}\right) \in \mathbb{R}^{d_T}, \qquad P_{\mathrm{think}}\!\left(w_i \;\middle|\; w_{\lt i}, \mathbf{Z}_{\mathrm{omni}}\right) = \operatorname{softmax}\!\left(\mathbf{W}_{\mathrm{txt}} \mathbf{h}_i^{\mathrm{think}}\right)_{w_i} \tag{4-17}$$</p>
 <p>Thinker–Talker 与传统级联的分水岭在于<strong>跨文字瓶颈的声学条件桥接</strong>，并在三代系统间完成了解耦演进：<strong>Qwen2.5-Omni</strong>（<code>arXiv:2503.20215</code>）将 Thinker 顶层的<strong>连续隐状态 $\mathbf{h}_i^{\mathrm{think}}$</strong> 与<strong>离散文本嵌入 $\mathbf{E}_{\mathrm{txt}}(w_i)$</strong> 双轨送入 Talker（式 4-18）。</p>
-<p><strong>Qwen3-Omni</strong>（<code>arXiv:2509.17765</code> §2.1–2.3）为消除推理噪声对发音稳定性的干扰，<strong>切断了 Talker 对 Thinker 顶层文本连续隐态的依赖</strong>，令 MoE Talker <strong>仅消费离散文本 token $w_i$ 并直连底层多模态音视特征 $\mathbf{Z}_{\mathrm{mm}}$</strong>；<strong>Qwen3.5-Omni</strong>（<code>arXiv:2604.15804</code>）进一步演进为 $6.25\ \mathrm{Hz}$（$160\ \mathrm{ms}$）单流异步音频生成 <code>ARIA</code>：</p>
+<p><a href="https://arxiv.org/html/2509.17765v1">Qwen3-Omni 报告 §2.1、§2.4</a> 将文字和音视频分开处理。Talker 读取流式文本 token $w_i$、历史文本和多模态特征 $\mathbf{Z}_{\mathrm{mm}}$，取消对 Thinker 高层文本表示的依赖。<a href="https://arxiv.org/html/2604.15804v1">Qwen3.5-Omni 报告 §2.2～§2.4</a> 中的 $6.25\ \mathrm{Hz}$ 对应 AuT <strong>输入编码</strong>，每个时间位置间隔 $160\ \mathrm{ms}$。输出端的 ARIA 另行决定文字与语音单元的交错顺序。两代桥接可抽象为</p>
 <p id="eq-4-18" class="equation-anchor">$$\mathbf{c}_i = \phi_{\mathrm{bridge}}\!\left(\mathbf{h}_i^{\mathrm{think}}\ \text{or}\ \mathbf{Z}_{\mathrm{mm}},\, \mathbf{E}_{\mathrm{txt}}(w_i)\right) \in \mathbb{R}^{d_S} \tag{4-18}$$</p>
 <p>将<a class="eq-ref" href="#eq-4-18">式 (4-18)</a> 具化为带混合权重 $\alpha \in [0, 1]$ 的线性桥接 $\mathbf{c}_i = \alpha \mathbf{W}_h \mathbf{h}_i^{\mathrm{think}} + (1 - \alpha)\mathbf{W}_e \mathbf{E}_{\mathrm{txt}}(w_i)$，其中 $\mathbf{W}_h, \mathbf{W}_e$ 将两路投影至维度 $d_S$（维数对齐时取单位阵）。</p>
 <p>在 <code>E04-09</code> 的玩具例中，两句回复吐出相同字面“干得真棒”（共享嵌入 $\mathbf{e}_{\mathrm{same}}$），但 Thinker 在真诚与讽刺语境下输出 $\mathbf{h}_1 = [0.8, 0.6, 0.4, 0.2]^\top$ 与 $\mathbf{h}_2 = [-0.8, -0.6, 0.4, 0.2]^\top$（间距 $2.0$）。取 $\alpha = 0$（纯文本级联）时，Talker 输入间距塌缩为 <strong><code>0.0</code></strong>；取 $\alpha = 0.5$ 时，输入间距保留为 <strong><code>1.0</code></strong>。</p>
-<p>读者可能追问：既然 Qwen3-Omni 切断了 Talker 对 Thinker 顶层隐态 $\mathbf{h}_i^{\mathrm{think}}$ 的连接，为何它不会退回上述“失真级联”？关键在于两点协同：其一，Talker 仍绕过文本瓶颈，直接读取前端原始多模态音视特征 $\mathbf{Z}_{\mathrm{mm}}$ 来恢复用户语气、笑声与环境线索，同时避开了 Thinker 推理链波动对发音的干扰；其二，切断顶层隐态天然构筑了严格停梯度边界 $\nabla_{\theta_T}\mathcal{L}_{\mathrm{talk}} = \mathbf{0}$，保证语音发声训练不会回传扰动大脑参数，实现严格零语音税。</p>
-<p><strong>形式化定义流式游标 $\pi(t)$</strong>：记 $\pi:\{1,\dots,T_a\} \to \{1,\dots,L_y\}$ 为单调非降的流式对齐映射，表示推进至第 $t$ 帧声学码时 Thinker 已吐出的最新文本条件编号，满足 $1 \le \pi(1) \le \dots \le \pi(T_a) \le L_y$。</p>
-<p>Thinker 每秒吐出约 $3\text{–}4$ 个文本条件，故 $\pi(t)$ 约每 $3\text{–}4$ 个 $12.5\ \mathrm{Hz}$ 声学帧加 $1$。Talker 每帧严格因果地只看已到达条件 $\mathbf{c}_{\le \pi(t)}$ 并预测主码本 <code>CB0</code>（0-based 记为 $a_{t,0}$），再由轻量 5 层 <strong>MTP 子网</strong>同帧补齐残差 <code>CB1..15</code>——其结构正是 §4.1.3 Moshi Depth Transformer 的直系近亲：</p>
+<p>把例中两句话的文字固定，再遮掉音视频特征 $\mathbf{Z}_{\mathrm{mm}}$，就能检验发声模块是否利用语气线索。<a href="https://arxiv.org/html/2509.17765v1">Qwen3-Omni 的设计</a> 允许在语音合成前修改回复文字，同时保留音视频条件。去掉高层文本隐态 $\mathbf{h}_i^{\mathrm{think}}$ 这一路后，仍要检查其他可微路径。只有语音损失到 Thinker 参数的梯度路径全部截断时，才可据此写出 $\nabla_{\theta_T}\mathcal{L}_{\mathrm{talk}} = \mathbf{0}$。文本能力是否保持，还要在相同任务上复测。</p>
+<p><strong>形式化定义流式游标 $\pi(t)$</strong>：记 $\pi:\{1,\dots,T_a\} \to \{1,\dots,L_y\}$ 为单调非降的流式对齐映射，表示推进至第 $t$ 帧声学码时 Talker 获准读取的最新文本条件编号，满足 $1 \le \pi(1) \le \dots \le \pi(T_a) \le L_y$。</p>
+<p>假设播放端每秒消耗约 $3\text{–}4$ 个文本条件，每帧只推进到本帧要用的文字，则 $\pi(t)$ 约每 $3\text{–}4$ 个 $12.5\ \mathrm{Hz}$ 声学帧加 $1$。这是消费节拍，模型可以提前算出更多文字。Talker 每帧只看已到达条件 $\mathbf{c}_{\le \pi(t)}$ 并预测主码本 <code>CB0</code>（0-based 记为 $a_{t,0}$），再由轻量 5 层 <strong>MTP 子网</strong>同帧补齐残差 <code>CB1..15</code>——其结构正是 §4.1.3 Moshi Depth Transformer 的直系近亲：</p>
 <p id="eq-4-19" class="equation-anchor">$$P_{\mathrm{talk}}\!\left(\mathbf{a}_{1:T_a} \;\middle|\; \mathbf{c}_{1:L_y}\right) = \prod_{t=1}^{T_a} \underbrace{P_{\theta_S}\!\left(a_{t,0} \;\middle|\; \mathbf{a}_{\lt t},\, \mathbf{c}_{\le \pi(t)}\right)}_{\mathrm{Talker\ AR:\ CB\ 0}} \cdot \underbrace{\prod_{q=1}^{Q-1} P_{\theta_{\mathrm{MTP}}}\!\left(a_{t,q} \;\middle|\; \mathbf{h}_t^{\mathrm{talk}},\, a_{t,\lt q}\right)}_{\mathrm{MTP:\ residual\ CBs\ }1\dots Q-1} \tag{4-19}$$</p>
 <figure id="fig-102" class="book-figure"><a class="figure-original" href="../figures/fig102_concept_thinker_talker_qwen3.png" title="点击查看原尺寸图"><img alt="图102 Qwen3-Omni 稀疏 MoE Thinker–Talker 全模态架构流（离散文本与底层多模态特征直连）" src="../figures/fig102_concept_thinker_talker_qwen3.png" /></a><figcaption>图102 Qwen3-Omni 稀疏 MoE Thinker–Talker 全模态架构流（离散文本与底层多模态特征直连）</figcaption></figure>
 <p><strong>三步读懂<a class="fig-ref" href="#fig-102">图 102</a></strong>：</p>
 <ol>
-<li><strong>从左侧三模态前端汇入</strong>：①a 音频经 <strong>AuT（约 0.6B）</strong> $8\times$ 降采为 $12.5\ \mathrm{Hz}$、①b 视觉采用以 SigLIP2-So400m 初始化的 <strong>Qwen3-VL 视觉编码器（约 543M）</strong>（取代 Qwen2.5-Omni 的 Qwen-ViT）、①c 文本走 BPE 对角坐标，三路经 ② <strong>交错 TM-RoPE <code>[24, 20, 20]</code> · <code>80 ms</code></strong> 时钟融合（废除固定 2 秒分块）后送入 ③ <strong>Thinker（30.5B-A3.3B 稀疏 MoE，128 专家 Top-8）</strong>；纯文本任务直接向下输出，实现零语音税。</li>
-<li><strong>看清中间 Qwen3-Omni 的解耦桥接</strong>：上方蓝虚线仅传递 Thinker 输出的<strong>离散文本 token $w_i$</strong>（切断了 Qwen2.5-Omni 的顶层文本连续隐态依赖），下方绿实线从前端<strong>直连底层多模态音视特征 $\mathbf{Z}_{\mathrm{mm}}$</strong> 提供韵律与声学语境，根除声道训练对大脑推理的反向干扰。</li>
-<li><strong>追踪右侧发声流水线</strong>：④ <strong>Talker（3B-A0.3B MoE）</strong> 以 $12.5\ \mathrm{Hz}$ 预测主码 <code>CB0</code> $\to$ ⑤ <strong>5L 轻量 MTP（~80M）</strong> 同帧 15 微步补全 <code>CB1..15</code>（$2.2\ \mathrm{kbps}$）$\to$ ⑥ <strong>Code2Wav（~200M 因果卷积）</strong> 零前瞻上采样 $1{,}920\times$，首包 <code>234 ms</code> 输出 24 kHz 波形。</li>
+<li><strong>从左侧三模态前端汇入</strong>：①a 音频经 <strong>AuT（约 0.6B）</strong> $8\times$ 降采为 $12.5\ \mathrm{Hz}$、①b 视觉采用以 SigLIP2-So400m 初始化的 <strong>Qwen3-VL 视觉编码器（约 543M）</strong>（取代 Qwen2.5-Omni 的 Qwen-ViT）、①c 文本走 BPE 对角坐标，三路经 ② <strong>交错 TM-RoPE <code>[24, 20, 20]</code> · <code>80 ms</code></strong> 时钟融合（废除固定 2 秒分块）后送入 ③ <strong>Thinker（30.5B-A3.3B 稀疏 MoE，128 专家 Top-8）</strong>；纯文本任务可直接输出文字。</li>
+<li><strong>看清中间 Qwen3-Omni 的解耦桥接</strong>：上方蓝虚线仅传递 Thinker 输出的<strong>离散文本 token $w_i$</strong>（切断了 Qwen2.5-Omni 的顶层文本连续隐态依赖），下方绿实线从前端<strong>直连底层多模态音视特征 $\mathbf{Z}_{\mathrm{mm}}$</strong> 提供韵律与声学语境。两条线表示数据传递，训练时的梯度路径另行核对。</li>
+<li><strong>追踪右侧发声流水线</strong>：④ <strong>Talker（3B-A0.3B MoE）</strong> 以 $12.5\ \mathrm{Hz}$ 预测主码 <code>CB0</code> $\to$ ⑤ <strong>5L 轻量 MTP（~80M）</strong> 同帧 15 微步补全 <code>CB1..15</code>（$2.2\ \mathrm{kbps}$）$\to$ ⑥ <strong>Code2Wav（~200M 因果卷积）</strong> 零前瞻上采样 $1{,}920\times$，输出 24 kHz 波形。<a href="https://arxiv.org/html/2509.17765v1#S2.T2">报告表 2</a> 估计的音频冷启动首包耗时，以毫秒计，单路为 <code>72 + 88 + 57 + 14 + 3 = 234</code>，四路并发为 <code>728 ms</code>。这些值不含客户端播放缓冲。</li>
 </ol>
 <p>围绕 Thinker–Talker 范式，除渐进分阶段对齐的 <strong>VITA-1.5</strong>（<code>2501.01957</code>）、<strong>Ola</strong>（<code>2502.04328</code>）与 <strong>OpenOmni</strong>（<code>2501.04561</code>）外，开源社区还分化出三类典型工程变体：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（开源工程变体路线 / 代表模型与许可）"><table>
@@ -1116,7 +1116,7 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 <h3 id="sec-4-4-2">4.4.2 Qwen2.5-Omni 与 Qwen3-Omni：解开三大工程死结的两代跃迁</h3>
 <p>从 <strong>Qwen2.5-Omni</strong>（<code>2503.20215</code>，7B 稠密 Apache-2.0，注意其 3B 为非商用许可）升级到 <strong>Qwen3-Omni</strong>（<code>2509.17765</code>，全系 Apache-2.0，冷启理论首包 <strong><code>234 ms</code></strong>），本质上是依次解开了三道实时全模态工程死结：</p>
 <ol>
-<li><strong>死结 1（Whisper 30 s 补零与 ASR 偏科）$\to$ AuT 原生 12.5 Hz（~0.6B）</strong>：放弃 Whisper，从零在 2,000 万小时混合音频上训出 AuT，以 $8\times$ Conv2D 直接输出 $12.5\ \mathrm{Hz}$ 并用 $1\text{–}8\ \mathrm{s}$ 动态滑窗支持最长 40 分钟流式缓存。</li>
+<li><strong>死结 1（Whisper 30 s 补零与 ASR 偏科）$\to$ AuT 原生 12.5 Hz（~0.6B）</strong>：放弃 Whisper，从零在 2,000 万小时混合音频上训出 AuT，以 $8\times$ Conv2D 直接输出 $12.5\ \mathrm{Hz}$。<a href="https://arxiv.org/html/2509.17765v1#S2.SS2">报告 §2.2</a> 的 $1\text{–}8\ \mathrm{s}$ 指注意力窗口。报告另述的超过 40 分钟指可理解的音频时长。</li>
 <li><strong>死结 2（稠密大参带宽瓶颈）$\to$ 全 MoE Thinker（30.5B-A3.3B）+ Talker（3B-A0.3B）+ 5L MTP</strong>：总参拆解需留意——<code>30.5B</code> 仅指 Thinker，完整 <code>Instruct</code> 整包（含 Talker、AuT、ViT、MTP 与 Code2Wav）合计约 <strong><code>35.3B</code></strong>（BF16 权重占 <code>65.75 GiB</code>）。</li>
 <li><strong>死结 3（滑窗 DiT 48 token 缓冲与 10 步 ODE）$\to$ Code2Wav 因果卷积（~200M）</strong>：彻底砍掉 Qwen2.5-Omni 须攒满当前块加前瞻块的 22 层滑窗 DiT，改用两级零前瞻因果卷积一步直出 24 kHz 波形（因果声码器上采样链与流式延迟拆解的唯一权威推导见<a href="03_neural-codecs-tokenizers.html#sec-3-5-4">第 3 章 §3.5.4</a>）：
    <span id="eq-4-27" class="equation-anchor">$$U_{\mathrm{total}} = (8 \times 5 \times 4 \times 3) \times (2 \times 2) = 480 \times 4 = 1{,}920 \implies 12.5\ \mathrm{Hz} \times 1{,}920 = 24{,}000\ \mathrm{Hz} \tag{4-27}$$</span></li>
@@ -1143,8 +1143,8 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 <td><strong>参数规模</strong></td>
 <td>7B 稠密（整包 ~11B）</td>
 <td>30.5B-A3.3B（整包 ~35.3B）</td>
-<td>数千亿级 MoE（未披露）</td>
-<td>约 125B / 6B 活跃布局</td>
+<td>混合 MoE，整包未列</td>
+<td>继承 Qwen3.8-Next 骨干，整包未列</td>
 </tr>
 <tr>
 <td><strong>音视前端</strong></td>
@@ -1157,8 +1157,8 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 <td><strong>主干与时钟</strong></td>
 <td>全 GQA · 40ms <code>[16,24,24]</code></td>
 <td>MoE · <strong>80ms 交错 <code>[24,20,20]</code></strong></td>
-<td><strong>3:1 DeltaNet + GQA</strong></td>
-<td>稀疏 MoE（原生 <strong>1M</strong>）</td>
+<td>混合注意力 · 160 ms</td>
+<td>Gated DeltaNet + 稀疏注意力</td>
 </tr>
 <tr>
 <td><strong>桥接与声码</strong></td>
@@ -1178,7 +1178,7 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 </table></div>
 <h3 id="sec-4-4-3">4.4.3 <code>[★★ 进阶选读]</code> Qwen3.5-Omni 与 Qwen3.8-Omni-Flash：3:1 Gated DeltaNet 混合注意力与 ARIA</h3>
 <blockquote>
-<p><strong>口径隔离提醒</strong>：Qwen3.5-Omni（<code>2604.15804</code>）与 Qwen3.8-Omni-Flash（<code>2609.25611</code>）均为闭源商业 API，不宜与开源 <code>30B-A3B</code> 的 Qwen3-Omni 混淆；但两篇技术报告贡献了超长音视频上下文（256k 至 1M token、10 小时+音频）的两项硬核架构原语。</p>
+<p><strong>先分清输入长度与缓存预算。</strong> <a href="https://arxiv.org/html/2604.15804v1#S2">Qwen3.5-Omni</a> 报告给出 256K 上下文和超过 10 小时的音频理解能力。按 6.25 Hz 估算，10 小时音频就有 225,000 个时间位置，还需为时间戳、视频和文字留空间。<a href="https://arxiv.org/html/2609.25611v1#S2.SS1">Qwen3.8-Omni-Flash</a> 预训练窗口为 256K，后训练后扩展至 1M。下文 3:1 层数比用于计算示例，两版模型的实际显存须按各自配置计算。</p>
 </blockquote>
 <h4 id="sec-1-5">1. 一行结合律魔术与 Gated DeltaNet 原地覆写</h4>
 <p><strong>普通注意力怎么突然变成 $O(1)$ 固定矩阵的？</strong> 去掉 Softmax 指数后，用矩阵乘法<strong>结合律</strong>把计算顺序一换：</p>
@@ -1215,13 +1215,13 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 <li><strong>细读右图 (b) 的 30 分钟显存构成拆解</strong>：双路全注意力合计高达 <strong><code>29.33 GiB</code></strong>（蓝柱 Thinker + 黄斜纹 Talker）；切换至 3:1 混合后总计锐减至 <strong><code>7.54 GiB</code></strong>（含顶部几乎薄成一条线的绿色 DeltaNet $O(1)$ 状态矩阵），直接反超需要丢弃历史的 Moshi 滑窗（<code>11.72 GiB</code>）。</li>
 </ol>
 <h4 id="sec-2-5">2. ARIA 自适应速率交错对齐与 7 步 逐拍手算</h4>
-<p>固定 <code>1:2</code> 交错遇数字/代码段会“语音抢跑”，遇慢抒情段又在句末堆积长尾。<strong>ARIA</strong>（Qwen3.5-Omni）只用一条单调前缀不等式就能全域自适应：</p>
+<p>固定 <code>1:2</code> 交错时，数字密集段可能提前耗尽语音帧，慢语速段则会在句末积压。<a href="https://arxiv.org/html/2604.15804v1#S2.SS4">Qwen3.5-Omni 的 ARIA</a> 要求每个前缀的累计语音与文本 token 数之比不超过该样本的总比。下例已知两个总数，在至少发出一个文本 token 后检查能否再发一个语音 token。在线生成若尚不知终长，还需说明如何估计总比。</p>
 <p id="eq-4-31" class="equation-anchor">$$\frac{N_{\mathrm{sp}}(\mathrm{prefix}) + 1}{N_{\mathrm{txt}}(\mathrm{prefix})} \le \frac{N_{\mathrm{sp}}^{\mathrm{total}}}{N_{\mathrm{txt}}^{\mathrm{total}}} = R_{\mathrm{global}} \tag{4-31}$$</p>
 <p><strong>7 步手算</strong>。一句话含 $3$ 个文本 token（<code>T1, T2, T3</code>）与 $4$ 帧语音（<code>A1..A4</code>），全局比 $R_{\mathrm{global}}=4/3$。先发 <code>T1</code>，随后用整数判断 $3(N_{\mathrm{sp}}+1)\le 4N_{\mathrm{txt}}$。成立就发语音，否则发文本。若将阈值截成 $1.333$，就会误拒最后一帧。</p>
 <ul>
 <li>发 <code>T1</code> 后依次比较。<code>3 ≤ 4</code> 发 <code>A1</code>，<code>6 &gt; 4</code> 发 <code>T2</code>，<code>6 ≤ 8</code> 发 <code>A2</code>，<code>9 &gt; 8</code> 发 <code>T3</code>，<code>9 ≤ 12</code> 发 <code>A3</code>，最后 <code>12 ≤ 12</code> 取等，发 <code>A4</code>。完整序列为 <strong><code>T1 → A1 → T2 → A2 → T3 → A3 → A4</code></strong>。在 <code>E04-17</code> 的两组算例中，数字流最大超调为 <code>0.0</code>，慢速抒情流的尾帧从 <code>47</code> 帧降至 <code>5</code> 帧。</li>
 </ul>
-<p>紧随其后的 <strong>Qwen3.8-Omni-Flash</strong>（<code>2609.25611</code>）沿用约 <code>125B / 6B 活跃</code> 稀疏 MoE 布局并原生支持 <strong>1M 多模态上下文</strong>，把空间声源定位与视频智能体规划融入主干，并开源 <code>Qwen-Live-Harness</code> 与 <code>Qwen-MM-Plugins</code>。</p>
+<p>同一句话从左侧或右侧传来，文字可以完全一样。<a href="https://arxiv.org/html/2609.25611v1#S2.SS1">Qwen3.8-Omni-Flash 的双音频编码器</a> 用通用 AuT 提取 6.25 Hz 的声音内容，另用 Spatial AuT 读取一阶全景声（FOA）各通道短时傅里叶谱的实部和虚部，保留通道间的幅度和相位关系。若先混成单声道，两路输入就无法提供同样的方向证据。可用<a href="15_spatial-array-enhancement-bridge.html#e15-08">第 15 章的混缩实验</a>检验。</p>
 <h3 id="sec-4-4-4">4.4.4 <code>[★★ 进阶选读]</code> MiMo-Audio：20-RVQ、4 倍块编码与涌现式音频 ICL</h3>
 <p>小米 <strong>MiMo-Audio</strong>（<code>arXiv:2512.23808</code>，Apache-2.0）走了一条迥异路线：<strong>先把音频速率压到和文本同一量级，再靠超 1 亿小时无监督预训练逼出涌现式音频上下文学习（ICL）</strong>。</p>
 <p>先分清两个易混数字：<code>MiMo-Audio-Tokenizer</code>（1.2B 纯 Transformer，$25\ \mathrm{Hz}$）训练期采用 20 层非对称 RVQ <code>[1024, 1024, 128×18]</code>，而 <strong><code>MiMo-Audio-7B</code> 仅接入前 8 层</strong>（$25 \times 8 = 200\ \mathrm{tok/s}$）。</p>
@@ -1327,12 +1327,12 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <p><strong>时效性隔离声明（2026-12 快照）</strong>：商业 API 代号与定价每季度演进，本节先提炼超越厂商生命周期的<strong>两条恒久架构规律</strong>，再用精简快照归类代表体系（详细榜单与成本账本见第 12、14 章）。</p>
 </blockquote>
 <h3 id="sec-4-5-1">4.5.1 两大恒久架构规律与商业前沿精简快照（2026-12）</h3>
-<p>自 <strong>GPT-4o</strong>（<code>2410.21276</code>）与 <strong>Gemini 1.5 / 2.5</strong>（<code>2403.05530</code>、<code>2507.06261</code>）奠基以来，闭源商业体系演进出两条清晰且持久的架构定律：</p>
+<p>读 <strong>GPT-4o</strong>（<code>2410.21276</code>）和 <strong>Gemini 1.5 / 2.5</strong>（<code>2403.05530</code>、<code>2507.06261</code>）等系统的技术报告时，先把“何时开口”和“何时可以给出结论”分开。以下两个问题也适用于新一代语音助手。</p>
 <ol>
-<li><strong>“快嘴”与“深脑”异步双速解耦</strong>：死锁在 <code>80 ms</code> 帧钟上的单一全双工主干难以保住复杂数学与多步工具推理（第 1 章 VERA 低延迟平台效应）。无论在统一模型内开启后台异步 <code>thinking_level</code>（<code>Gemini 4 Live</code>），还是拆成实时音频前端 + 异步深脑两套计费层（<code>OpenAI gpt-live-1.1</code>），本质都在用<strong>双速计算</strong>打破“低延迟 vs 高智商”的零和博弈。</li>
+<li><strong>第一声和第一个可靠答案相隔多久？</strong> <a href="https://arxiv.org/html/2612.12517v1">Sophon-Realtime v2</a>（<code>2612.12517v1</code>，§2～3）用同一套 27B 权重判断轮次、推理和组织答句，另接 2B 语音模型。待播语音快用完时才写下一句，未算完的数字或判断暂缓说出。问“还要付多少钱”时，可分别记录助手开始解释和首次报出正确金额的时刻。论文还指出，人名可能在第一句就被提前说出。</li>
 <li><strong>从“被动听完回答”迈向“主动视听触发”</strong>：<code>Gemini 4 Live</code> 的 Proactive Video、<code>SeedRealtime</code> 的主动插话与开源 <code>MiniCPM-o 4.5</code> 的主动门控共同说明，全模态交互正向持续注视画面与环境声、自主决定何时开口演进（全双工五态机见第 11 章）。</li>
 </ol>
-<p>下表将截至 2026 年 12 月的主要商业全模态体系按核心范型精简归类：</p>
+<p>下表按 2026 年 12 月的产品接口区分交互方式。<a href="https://help.openai.com/en/articles/20001274-chatgpt-voice">ChatGPT Voice 说明</a> 记载，12 月 11 日起旧版 Advanced 和 Standard 选项退出，默认使用 GPT-Live，具体版本随套餐而变。应用内的默认设置不能用来推断开发者所接的 API 型号。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（商业体系 / 旗舰（2026-12） / 核心范型）"><table>
 <thead>
 <tr>
@@ -1344,22 +1344,22 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 </thead>
 <tbody>
 <tr>
-<td><strong>OpenAI <code>gpt-realtime-2.1</code> / <code>live-1.1</code></strong></td>
-<td>解耦双层全双工</td>
-<td>音/文/图，128K</td>
-<td>实时前端 + 异步深脑，WebRTC 待机降本</td>
+<td><strong>OpenAI</strong></td>
+<td><a href="https://developers.openai.com/api/docs/models/gpt-realtime-2.1">GPT-Realtime-2.1</a> 与 <a href="https://developers.openai.com/api/docs/guides/live">GPT-Live</a></td>
+<td>前者支持语音到语音及工具调用</td>
+<td>后者可边听边说，将任务委派给独立后端。打断播报后需另行决定是否取消任务</td>
 </tr>
 <tr>
-<td><strong>Google <code>Gemini 3.8</code> / <code>4 Live</code></strong></td>
-<td>边说边想 + 主动视听</td>
-<td>全模态，131K/65K</td>
-<td>异步 <code>thinking_level</code>；4 Live 首包 <strong>0.39 s</strong></td>
+<td><strong>Google <a href="https://ai.google.dev/gemini-api/docs/models/gemini-4-live">Gemini 4 Live</a></strong></td>
+<td>同一接口切换推理深度</td>
+<td>音频、视频、图像、文本输入</td>
+<td>默认快速模式支持阻塞与非阻塞调用。深度推理模式要求非阻塞工具并跟踪交互状态</td>
 </tr>
 <tr>
 <td><strong>Alibaba <code>Qwen3.5</code> / <code>3.8-Omni-Flash</code></strong></td>
 <td>超长混合 MoE 智能体</td>
 <td>空间音视频，256K–1M</td>
-<td>3:1 DeltaNet + MoE，开源上层编排框架</td>
+<td><a href="https://github.com/QwenLM/Qwen-Live-Harness">Qwen-Live-Harness</a> 负责上层编排</td>
 </tr>
 <tr>
 <td><strong>Amazon <code>Nova 2.5 Sonic</code></strong></td>
@@ -2128,8 +2128,8 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="03_neural-codecs-tokenizers.html">← 第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a><a href="05_asr-translation-speaker.html">第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能 →</a></nav>
     <footer class="footer-meta">
-      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>8f183a94afe5</code></div>
+      <div>信息截止：2026-12-15</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
     </footer>
   </main>
 </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7f712310fb59">
+<meta name="tutorial-source-digest" content="1e98c989992c">
 <title>Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -407,7 +407,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -738,7 +738,7 @@ window.MathJax = {
 <blockquote>
 <p><strong>Explicit Scope Boundary</strong>: This section examines neural/silent speech decoding and articulatory kinematic compression strictly from signal-processing, latency-budgeting, and representation-coding viewpoints; it does not cover neurosurgical electrode implantation or clinical medical device procedures.</p>
 </blockquote>
-<p>The first two axes still operate on airborne acoustic pressure waves. When severe paralysis or ALS disrupts vocalization—or when noisy cockpits and quiet offices demand silent speech—the physical signal carrier shifts completely to <strong>cortical bioelectric potentials (ECoG, intracortical microelectrodes, MEG, EEG)</strong> or <strong>facial/neck surface electromyography (sEMG)</strong>. Remarkably, unlocking bioelectric speech decoding connects directly to a classic coding question: <strong>why can speech be compressed far below raw acoustic entropy without losing intelligibility?</strong></p>
+<p>Before mapping a sensor recording to speech, specify the prediction target. <a href="https://arxiv.org/html/2612.21590v1">Kim and Lee</a> compare time-domain and spectral EEG features for detecting the presence of vowels during whispered speech. The task assumes a particular speaking condition. Decoding unrestricted sentences continuously without any vocalization would require different data and evaluation.</p>
 <h3 id="sec-19-2-1">19.2.1 Physical and Information-Theoretic Intuition: 5–15 Hz Articulatory Bandwidth and the Causal BCI Latency Wall</h3>
 <p>Although acoustic pressure oscillates tens of thousands of times per second, its physical generator—tongue tip, blade, dorsum, lips, jaw, velum, and glottis—is a <strong>low-dimensional smooth mechanical dynamical system</strong> constrained by muscle mass and inertia. Human articulatory trajectories stay naturally band-limited within <strong>$5\text{–}15\ \mathrm{Hz}$</strong>; high-frequency acoustic richness arises simply from slow vocal-tract geometry modulating glottal excitation or turbulent airflow.</p>
 <blockquote>
@@ -1009,7 +1009,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 </tr>
 </tbody>
 </table></div>
-<p><strong>Blind Listening Self-Check</strong>: Compare <code>ch19_birdsong_fm_chirp.wav</code> and <code>ch19_birdsong_aliased_8k.wav</code> at <code>0.12 s</code> and <code>0.76 s</code>—why does a smoothly rising bird chirp turn into a dipped-then-rising origami artifact after downsampling? Then listen to the bearing pair to pick out the crisp metallic clicking riding atop the low shaft hum.</p>
+<p><strong>Listening check.</strong> Compare the original with the 8 kHz aliased version. The first chirp starts at <code>0.12 s</code> and sweeps upward. Its aliased peak rises and then falls after crossing 4 kHz. The second chirp starts at <code>0.76 s</code> and originally sweeps downward. In the bearing pair, listen for short impulses over the low hum.</p>
 </blockquote>
 <h3 id="sec-19-3-4">19.3.4 Evolution of Bioacoustic and Industrial Anomaly Foundation Models</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Model or Challenge / Institution &amp; Verified Source)"><table>
@@ -1624,8 +1624,8 @@ $$</p>
     </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="18_embodied-av-avatars-gui-agents.html">← Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a><a href="20_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps →</a></nav>
     <footer class="footer-meta">
-      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>7f712310fb59</code></div>
+      <div>Information cutoff: 2026-12-15</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
     </footer>
   </main>
 </div>

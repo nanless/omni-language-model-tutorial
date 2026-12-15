@@ -109,7 +109,7 @@ pip install -r requirements.txt
 | [`15_spatial-array-enhancement-bridge.md`](../../../../chapters/15_spatial-array-enhancement-bridge.md)<br>第 15 章 · 空间音频与阵列前端衔接 | `E15-01`～`E15-14`<br>**14 题** | `codes.chapters.ch15.chapter15_experiments` | `ch15/core/spatial_foa_bridge.py` | AmbiX FOA 主动声强 DOA 与扩散度、单声道 RVQ 空间坍缩、OPD 伪影观测叠加与助听器 <5 ms 梳状墙 |
 | [`16_continuous-and-diffusion-audio-lm.md`](../../../../chapters/16_continuous-and-diffusion-audio-lm.md)<br>第 16 章 · 连续潜空间与离散扩散 LM | `E16-01`～`E16-14`<br>**14 题** | `codes.chapters.ch16.chapter16_experiments` | `ch16/core/discrete_diffusion_toy.py` | $\sigma$-VAE 防连续漂移、吸收掩码前向转移、连续时间 ELBO 权重、置信度并行解掩与 VRPO 反向方差缩减 |
 | [`17_safety-watermarking-privacy.md`](../../../../chapters/17_safety-watermarking-privacy.md)<br>第 17 章 · 安全、伪造定位、水印与合规 | `E17-01`～`E17-14`<br>**14 题** | `codes.chapters.ch17.chapter17_experiments` | `ch17/core/{adversarial_pgd, spoof_tdcf_hysteresis, latent_watermarks, privacy_fingerprint}.py` | 样本级/潜空间水印抗 RVQ 重编码、PartialSpoof 帧级定位、min-tDCF/EER、McAdams 匿名与 `SB 942 / AB 853` 合规审计 |
-| [`18_embodied-av-avatars-gui-agents.md`](../../../../chapters/18_embodied-av-avatars-gui-agents.md)<br>第 18 章 · 数字人、GUI 与 Audio-VLA | `E18-01`～`E18-12`<br>**12 题** | `codes.chapters.ch18.chapter18_experiments` | `ch18/core/{multiclock_sync, avatar_rendering, gui_and_audiovla}.py` | 24 kHz 音频主时钟 × 25–30 fps 动作 × 10 Hz 机器人同步、EBU R37 `[-60,+40] ms` / ITU-R BT.1359-1 口型窗与 VoiceGuard <100 ms 急停 |
+| [`18_embodied-av-avatars-gui-agents.md`](../../../../chapters/18_embodied-av-avatars-gui-agents.md)<br>第 18 章 · 数字人、GUI 与 Audio-VLA | `E18-01`～`E18-12`<br>**12 题** | `codes.chapters.ch18.chapter18_experiments` | `ch18/core/{multiclock_sync, avatar_rendering, gui_and_audiovla}.py` | 24 kHz 音频主时钟 × 25–30 fps 动作 × 10 Hz 机器人同步、EBU R37 `[-60,+40] ms` / ITU-R BT.1359-1 口型窗与 VoiceGuard 停止时延。原型 20 次试验从口令结束至最后一次关节运动的中位数为 210 ms。E18-10 假设的 65 ms 仅计到开始制动 |
 | [`19_clinical-neuro-and-scientific-acoustics.md`](../../../../chapters/19_clinical-neuro-and-scientific-acoustics.md)<br>第 19 章 · 临床、神经与生物工业声学 | `E19-01`～`E19-11`<br>**11 题** | `codes.chapters.ch19.chapter19_experiments` | `ch19/core/tonal_clinical_bio_toy.py` | 口吃误截、临床混杂因素偏移、80 ms ECoG 解码与轴承 BPFO 故障频谱 |
 | [`20_appendix-symbols-math.md`](../../../../chapters/20_appendix-symbols-math.md)<br>附录 A（查阅型）· 全局符号与数值陷阱 | `E20-01`～`E20-15`<br>**15 张核对卡** | `codes.chapters.appendix_a.verify_appendix_a` | `appendix_a/core/numerical_traps.py` | 15 项跨仓真实数值陷阱复现：Softmax 溢出、Log-Mel 欠流、HTK/Slaney 混用、偶数 FSQ 预平移、`(B,Q,T)` 转置、帧移 RTF、CTC 空白折叠与归一化虚降 WER |
 | [`21_appendix-guide.md`](../../../../chapters/21_appendix-guide.md)<br>附录 B（查阅型）· 排障树与值班诊断 | `E21-01`～`E21-12`<br>**12 张排障卡** | `codes.chapters.appendix_b.verify_appendix_b` | `appendix_b/core/cascade_triage.py` | 六级 Voice Agent 故障归因树（L1–L6 上游物理优先）、端到端系统验收打分与瓶颈根因定量定位 |
@@ -127,20 +127,20 @@ pip install -r requirements.txt
 | :--- | :---: | :--- | :--- |
 | `ch00/audio/` | **4** | `ch00/examples/generate_ch00_audio.py`（`--check` / `--guide`） | 16 kHz 干净扫频 vs 4 kHz 混叠折返；16-bit vs 4-bit 均匀 PCM 量化噪声 |
 | `ch02/audio/` | **6** | `ch02/examples/generate_ch02_audio.py`（`--check` / `--guide`） | 干净元音、STFT COLA 完美重建、40-bin vs 8-bin Mel 逆重建、50 Hz vs 12.5 Hz 步幅压缩 |
-| `ch03/audio/` | **8** | `ch03/examples/generate_ch03_audio.py`（`--check` / `--guide`） | 参考音 vs RVQ `Q=1/2/4`（50～200 bps）渐进清晰、FSQ 3 级 vs 8 级网格、硬切块爆音 vs OLA 平滑拼接 |
+| `ch03/audio/` | **8** | `ch03/examples/generate_ch03_audio.py`（`--check` / `--guide`） | 参考音 vs RVQ `Q=1/2/4`（索引 50～200 bps，重建另用参考相位及不同强度的相位扰动）、FSQ 3 级 vs 8 级网格、硬切块爆音 vs OLA 平滑拼接 |
 | **`ch04/audio/`** | **2** | `ch04/examples/generate_ch04_audio.py`（`--check` / `--guide`） | **新增多流对齐对照**：`ch04_multistream_aligned.wav`（`q=1` 与 `q=2..8` 0 ms 融合）vs `ch04_multistream_misaligned.wav`（`+80 ms` 即 1 Mimi 帧错位诱发幽灵双回声金属涂抹） |
-| `ch05/audio/` | **6** | `ch05/examples/generate_ch05_audio.py`（`--check` / `--guide`） | 干净语音、5 dB 低信噪比、静音幻觉诱发段、说话人 A/B 参考与双讲重叠混音 |
+| `ch05/audio/` | **6** | `ch05/examples/generate_ch05_audio.py`（`--check` / `--guide`） | 干净语音、全段信噪比 5 dB、静音幻觉诱发段、说话人 A/B 参考与双讲重叠混音 |
 | `ch06/audio/` | **6** | `ch06/examples/generate_ch06_audio.py`（`--check` / `--guide`） | 中性/高兴高基频/低沉慢速韵律对照；CFG `w=1` 欠引导、`w=3` 均衡与 `w=8` 共振峰过冲失真 |
-| `ch07/audio/` | **6** | `ch07/examples/generate_ch07_audio.py`（`--check` / `--guide`） | 兴奋/平静/迟疑副语言情绪、警报+人声与雨声+风铃声学场景、事件先后时序 `A→B` vs `B→A` |
+| `ch07/audio/` | **6** | `ch07/examples/generate_ch07_audio.py`（`--check` / `--guide`） | 兴奋/平静/迟疑副语言情绪、警报+人声与雨声+风铃声学场景（两段分别设定峰值，不能直接比响度）、事件先后时序 `A→B` vs `B→A` |
 | `ch08/audio/` | **6** | `ch08/examples/generate_ch08_audio.py`（`--check` / `--guide`） | 和弦目标轨 + 打击乐残差轨 → 混合轨 → SAM Audio 分离目标轨；音画同步 vs 120 ms 音画失步 |
-| **`ch09/audio/`** | **4** | `ch09/examples/generate_ch09_audio.py`（`--check` / `--guide`） | **新增数据清洗与塌缩对照**：`ch09_wild_noisy_bgm_clipped.wav`（2.88 dB SNR + 60 Hz 嗡声 + 2.71% 削波）vs `ch09_emilia_cleaned_speech.wav`（46.9 dB 清洗语音）；`ch09_collapse_gen0_natural_prosody.wav`（$f_0$ 标准差为 33.57 Hz）vs `ch09_collapse_gen8_monotone.wav`（第 8 代标准差为 1.44 Hz，方差降 99.82%） |
-| **`ch10/audio/`** | **4** | `ch10/examples/generate_ch10_audio.py`（`--check` / `--guide`） | **新增音频 RL 对齐对照**：`ch10_wer_reward_hacking_robotic.wav`（3.20 s 机械平调 142 Hz + 240 ms 顿读）vs `ch10_prosody_kl_guarded_natural.wav`（2.20 s 自然韵律）；`ch10_grpo_collapse_high_temp_jitter.wav`（帧间跳变 63.31 Hz + 卡顿毛刺）vs `ch10_gspo_aligned_smooth_speech.wav`（3.50 Hz 顺滑基频） |
+| **`ch09/audio/`** | **4** | `ch09/examples/generate_ch09_audio.py`（`--check` / `--guide`） | **合成示例**。由干净参考添加干扰，两条音高轨迹独立设定，未做递归训练。`ch09_wild_noisy_bgm_clipped.wav`（2.88 dB SNR + 60 Hz 嗡声 + 2.71% 削波）vs `ch09_emilia_cleaned_speech.wav`（干净参考）；`ch09_collapse_gen0_natural_prosody.wav`（$f_0$ 标准差为 33.57 Hz）vs `ch09_collapse_gen8_monotone.wav`（模拟平调标准差为 1.44 Hz，方差降 99.82%） |
+| **`ch10/audio/`** | **4** | `ch10/examples/generate_ch10_audio.py`（`--check` / `--guide`） | **合成音频对照**。脚本设定基频并插入卡顿。数值取自合成器轨迹，不能用于比较训练算法。`ch10_wer_reward_hacking_robotic.wav`（3.20 s 机械平调 142 Hz + 240 ms 顿读）vs `ch10_prosody_kl_guarded_natural.wav`（2.20 s 自然韵律）；`ch10_grpo_collapse_high_temp_jitter.wav`（帧间跳变 63.31 Hz + 卡顿毛刺）vs `ch10_gspo_aligned_smooth_speech.wav`（3.50 Hz 顺滑基频） |
 | `ch11/audio/` | **10** | `ch11/examples/generate_ch11_audio.py`（`--check` / `--guide`） | 200 ms 平滑接话 vs 1200 ms 迟钝 VAD、迟疑误切 vs EOT 保持、回馈词续说 vs 误停、真打断退让、回声自打断循环 vs AEC 干净打断、440 Hz Prefill |
 | `ch12/audio/` | **6** | `ch12/examples/generate_ch12_audio.py`（`--check` / `--guide`） | 16 kHz 宽带原声、5% 丢包零填充 vs 线性 PLC 补包、蓝牙 HFP CVSD 8 kHz、PSTN G.711 3.4 kHz 截断与 AEC 回声泄漏 |
 | `ch13/audio/` | **8** | `ch13/examples/generate_ch13_audio.py`（`--check` / `--guide`） | FP32 参考音、混合精度（INT8+FP32 尾层）vs 全 INT4 声码器蜂鸣、编码器 W4A8 vs W4A4 擦音退化、16 步 ODE vs 2 步朴素 Euler 坍缩 vs 2 步 MeanFlow |
-| `ch15/audio/` | **8** | `ch15/examples/generate_ch15_audio.py`（`--check` / `--guide`） | 带噪混响输入、激进降噪音乐噪声、观测叠加平衡、生成式重建、FOA 左右 $\pm 45^\circ$ 双耳渲染 vs 单声道空间坍缩、助听器 12 ms vs 2 ms 梳状滤波 |
-| `ch16/audio/` | **6** | `ch16/examples/generate_ch16_audio.py`（`--check` / `--guide`） | 参考短语、低码率离散蜂鸣、无 $\sigma$-VAE 连续自回归漂移 vs $\sigma$-VAE 稳定生成、离散扩散 2 步 vs 8 步并行解掩 |
-| `ch17/audio/` | **8** | `ch17/examples/generate_ch17_audio.py`（`--check` / `--guide`） | 真实参考、局部拼接篡改、高频对抗扰动、环境音提示注入、波形水印洁净 vs RVQ 重编码被洗掉 vs 潜空间水印存活、McAdams 声纹匿名 |
+| `ch15/audio/` | **8** | `ch15/examples/generate_ch15_audio.py`（`--check` / `--guide`） | 带噪混响输入、激进降噪音乐噪声、观测叠加平衡、干净合成参考、FOA 左右 $\pm 45^\circ$ 双耳渲染 vs 单声道空间坍缩、助听器 12 ms vs 2 ms 梳状滤波 |
+| `ch16/audio/` | **6** | `ch16/examples/generate_ch16_audio.py`（`--check` / `--guide`） | 参考短语、低码率离散化与人工添加的蜂鸣、无 $\sigma$-VAE 连续自回归漂移 vs $\sigma$-VAE 稳定生成、离散扩散 2 步 vs 8 步并行解掩 |
+| `ch17/audio/` | **8** | `ch17/examples/generate_ch17_audio.py`（`--check` / `--guide`） | 合成参考、局部拼接篡改、高频对抗扰动、环境音提示注入、波形水印洁净 vs RVQ 重编码被洗掉 vs 潜空间水印存活、McAdams 声纹匿名 |
 | `ch18/audio/` | **4** | `ch18/examples/generate_ch18_audio.py`（`--check` / `--guide`） | 数字人口型同步锚点 vs 120 ms 滞后失步、机器人接触滑动撞击声、车间噪声下 VoiceGuard 急停指令 |
 | `ch19/audio/` | **10** | `ch19/examples/generate_ch19_audio.py`（`--check` / `--guide`） | 普通话四声清晰 vs 低码率声调坍塌、口吃卡顿延长、构音障碍含糊、干咳与哮鸣呼吸音、鸟鸣调频啁啾与 8 kHz 混叠、健康轴承 vs 外圈故障 BPFO 冲击 |
 
@@ -177,15 +177,15 @@ pip install -r requirements.txt
 | **Lab 2**<br>[`lab02_delay_pattern_tmrope.html`](../../../../assets/readme/lab/lab02_delay_pattern_tmrope.html) | `★★ 架构进阶`<br>单页可视化 | 第 4 章 | `Flatten / Parallel / MusicGen Delay / Moshi RQ-Depth / Qwen2.5 TMRoPE (40ms) / Qwen3 TM-RoPE (80ms)` 六模式 + 时长预设（`30 s / 120 s / 600 s`）+ 单步/自动步进；$T \times Q$ 因果锥网格与 `40 ms / 80 ms` 时钟画布（纯视觉无音频） | **10 min Flatten 爆炸反例**：75 Hz × 8 码本展平至 600 s，序列暴涨至 360,000 步（175.8 GiB MHA KV Cache，相对 30 s 膨胀 20×，注意力 FLOPs 增 400×） | `ch04/core/delay_pattern.py`<br>`ch04/core/rope_tmrope.py` |
 | **Lab 3**<br>[`lab03_flow_matching_ode.html`](../../../../assets/readme/lab/lab03_flow_matching_ode.html) | `★★ 架构进阶`<br>单页交互 | 第 6、8 章，少步蒸馏见第 13 章 | `OT-CFM / VP-SDE / 2-step MeanFlow` 三范式 + NFE 滑块（`1–32`）+ CFG 滑块（`1.0–8.0`）+ Oracle 参考音开关；2D 共振峰 $(F_1, F_2)$ 轨线与频谱双画布 + 固定增益 `0.24` 试听 | **双反例**：A. **CFG $w_{\mathrm{cfg}}=8.0$ 过冲**诱发刺耳金属削波（`clip=42.0%`）；B. **2 步朴素 Euler 弯曲扩散坍缩**（切至 2 步 MeanFlow 即时对照） | `ch08/core/flow_matching_dit.py`<br>`ch13/core/consistency_pruning_toy.py` |
 | **Lab 4**<br>[`lab04_duplex_latency_bargein.html`](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html) | `★ 入门必做`<br>单页交互 | `00a`、第 11、12 章 | `级联管线 (1150 ms)` vs `原生全双工 (320 ms)` 架构切换 + `发送提问 / 立即打断 / 重置` + `cafeToggle`；五态机面板、V2V 延迟瀑布（标示 200 ms 人类轮次间隔）与回滚事件日志 | **咖啡馆回馈词误打断反例**：用户在背景噪中说“嗯/对”，级联能量 VAD 触发 `false_barge_in` 误切 620 ms，原生全双工保持 `DUAL` 平滑续说 | `ch11/core/duplex_state_machine.py`<br>`ch11/core/vad_eot_hangover.py`<br>`ch12/core/latency_simulator.py` |
-| **Lab 5**<br>[`lab05_grpo_diffro_alignment.html`](../../../../assets/readme/lab/lab05_grpo_diffro_alignment.html) | `★★★ 算法深潜`<br>**4 个聚焦标签页** | 第 10 章、附录 C | **Tab 1** WER 奖励投机 A/B 试听与 DuplexPO 掩码 · **Tab 2** GRPO 零方差 · **Tab 3** GSPO 与 GRPO 的路由稳定性 · **Tab 4** DiffRO 温度与直通方差 | **双反例**：A. **全相同奖励组零方差坍塌**（$\sigma_R=0 \Rightarrow \hat{A}_j \equiv 0$）；B. **单指标 WER reward hacking**（实听平调机械腔） | `ch10/core/grpo_dpo_diffro_toy.py` |
-| **Lab 6**<br>[`lab06_quantization_vram_spatial.html`](../../../../assets/readme/lab/lab06_quantization_vram_spatial.html) | `★★★ 部署深潜`<br>**2 个聚焦标签页（`6A / 6B`）** | 第 13、15 章、附录 C | 拆分为 **`6A / 6B` 双聚焦标签页**：**`6A`（第 13 章）** 7B / 30B-A3B 三子系统独立精度、H100 显存并发计算器与激活峰度 $\kappa$ 滑块；**`6B`（第 15 章）** 可拖拽 2D 方位角罗盘、AmbiX FOA 有功声强与双耳试听 | **双反例**：A（`6A`）. **声码器全 INT4 量化**（PESQ 跌至 2.32 并实听金属电流底噪）；B（`6B`）. **FOA 单声道混缩**（有功声强归零、声像坍缩正中） | `ch13/core/kv_cache_vram.py`<br>`ch13/core/hetero_quantization.py`<br>`ch15/core/spatial_foa_bridge.py` |
+| **Lab 5**<br>[`lab05_grpo_diffro_alignment.html`](../../../../assets/readme/lab/lab05_grpo_diffro_alignment.html) | `★★★ 算法深潜`<br>**4 个聚焦标签页** | 第 10 章、附录 C | **Tab 1** WER 与模拟自然度、DuplexPO 窗口掩码 · **Tab 2** GRPO 零方差 · **Tab 3** GSPO 与 GRPO 路由稳定性 · **Tab 4** DiffRO 温度与直通方差 | A. 同分组优势归零。B. 代理 WER 降低，合成音调变平。掩码只隔离局部偏导，共享参数仍能影响窗外。模拟推理分与论文表 4 分开列出。 | `ch10/core/grpo_dpo_diffro_toy.py` |
+| **Lab 6**<br>[`lab06_quantization_vram_spatial.html`](../../../../assets/readme/lab/lab06_quantization_vram_spatial.html) | `★★★ 部署深潜`<br>**2 个聚焦标签页（`6A / 6B`）** | 第 13、15 章、附录 C | 拆分为 **`6A / 6B` 双聚焦标签页**：**`6A`（第 13 章）** 7B / 30B-A3B 三子系统独立精度、H100 显存并发计算器与激活峰度 $\kappa$ 滑块；**`6B`（第 15 章）** 可拖拽 2D 方位角罗盘、AmbiX FOA 有功声强与双耳试听 | A. T-Mimi 表 2 的 50k 步 PESQ-WB 依次为混合精度 2.99、全 INT8 2.74、全 INT4 2.32。蜂鸣由网页合成。B. 单声道混缩时有功声强归零。 | `ch13/core/kv_cache_vram.py`<br>`ch13/core/hetero_quantization.py`<br>`ch15/core/spatial_foa_bridge.py` |
 
 ### 5.2 自动化校验契约与 Node.js ↔ Python 数学内核交叉验证（`[A-一手源码核验]`）
 
 全部 **6 个实验室（`lab01`～`lab06`）**均将纯数学与 DSP 逻辑完整隔离在 `<script id="lab-model">` 代码块中，分别导出确定性模型对象 **`Lab1`～`Lab6`**。零外部依赖验证脚本 [`assets/readme/lab/export-labs.mjs`](../../../../assets/readme/lab/export-labs.mjs) 在沙盒 `vm.Context` 与轻量级 DOM/Canvas/AudioContext 模拟环境中一次性完成三类验收：
 
 1. **离线与听觉安全门禁**：校验 0 外链 CDN、0 自动播放或初始化期自动发声，且全部 5 个含音频实验室均展示音量安全提示并守住固定共享导出增益；
-2. **数值与声学不变量**：直接执行 `Lab1`～`Lab6` 核验 RVQ SNR 阶梯、Delay Pattern 与 10 min Flatten 步数/KV 显存、OT-CFM/CFG 削波率、1150 ms vs 320 ms 打断状态机、GRPO 零方差与 GSPO 方差压缩、T-Mimi PESQ 与 FOA 单声道坍缩；
+2. **数值与声学不变量**。脚本检查预设 SNR、Delay Pattern 步数、KV 缓存、CFG 削波估计、打断状态机、GRPO 同分组和 GSPO 方差。另核对模拟自然度、局部掩码偏导、T-Mimi 表 2 的 50k 步指标和 FOA 单声道混缩。
 3. **双语零泄漏验收**：以 `?lang=en` 遍历全部模式与反例开关，断言标题、DOM、`aria-label` 与所有 Canvas `fillText/strokeText` 输出均为 **0 残留 CJK 字符**。
 
 ```bash
@@ -237,13 +237,13 @@ print("Node Lab2 <-> Python generalized_delay_schedule parity OK:", grid.shape)
 
 ### 6.1 同组共享导出增益与 `io_contracts.py` 五项铁律
 
-直接核验 `codes/chapters/ch00/examples/generate_ch00_audio.py` 与 [`codes/chapters/ch00/io_contracts.py`](../io_contracts.py)，全仓音频与报告资产严格执行五项铁律：
+检查各章的音频生成器时，可从 `codes/chapters/ch00/examples/generate_ch00_audio.py` 与 [`io_contracts.py`](../io_contracts.py) 入手。第 0 章记录了输入文件摘要。其余章节的复现范围见下文。
 
-1. **同组共享显式导出增益（`shared_group_gain_no_per_file_peak_norm`）**：同一对照实验组内所有 WAV 乘以相同 `export_gain`，不做逐文件峰值归一化；编码前校验 `peak_linear <= 0.999` 并施加 20 ms 平方正弦淡入淡出消除首尾爆音。
-2. **bit 级确定性 PCM16 编码**：使用双精度 `float64` 合成，经 `np.rint(scaled * 32768.0)`（向偶舍入、无抖动）裁剪至 `[-32768, 32767]` 后写入小端 16-bit WAV，确保跨平台逐字节一致的 SHA-256 摘要。
+1. **同组导出增益**。同组 WAV 共用导出倍数。另查生成阶段有无单独调平，例如第 7 章两条场景音在导出前各设峰值。第 0 章采用 20 ms 平方正弦淡入淡出，其余各章需单独检查端点。
+2. **PCM16 编码**。第 0 章用 `np.rint(scaled * 32768.0)` 向偶舍入并限制到 `[-32768, 32767]`，其余 17 套以 32767 为倍数取整。各章均写入小端有符号 16 位 PCM，逐字节核对时要使用对应的倍数。
 3. **安全听觉前端规范**：所有 HTML `<audio>` 标签禁用自动播放并默认附音量安全提示。
 4. **`io_contracts.py` 六大文件与 JSON 前置契约**：`validate_parent_chain` 阻断父路径穿越与符号链接异常；`validate_asset_directory` 校验目录成员完整集合；`strict_json_loads` 拒绝重复键及 `NaN`/`Infinity`；`same_metadata` 递归校验类型与值；`validate_report_destination` 与 `write_json_report` 经同目录临时文件 `os.replace` 原子落盘。
-5. **只读 `--check` 校验协议**：运行 `generate_chXX_audio --check` 时在内存中重算全部 WAV，比对生成器 SHA-256、`MANIFEST.json` 与磁盘字节，全程零写入、零修改。
+5. **只读核验**。18 套生成器的 `--check` 都在内存中重算 WAV，再核对清单与磁盘字节。只有第 0 章清单的 `generator_inputs` 另存生成器、数学核与 I/O 模块的 SHA-256。其余 17 套验证产物一致性，不能据此断定源码未变。
 
 ### 6.2 全仓非循环单元测试与便携 CI 门禁命令
 

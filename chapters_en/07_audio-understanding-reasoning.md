@@ -140,7 +140,7 @@ $$
 Read **Figure 35** in three steps—from similarity matrix to dual-stage curves to deployment:
 
 1. **Left panel (a) — locate the four red hard-negative boxes**: The $6\times 6$ late-stage cosine matrix spans *Human Speech*, *Solo Piano*, *Rain Ambience*, *Dog Bark*, *Siren Wail*, and *Footsteps*. Deep-blue diagonals (`0.84–0.91`) mark tightly aligned positive pairs, while four red boxes isolate the most confusable hard negatives (*Rain Ambience* / *Footsteps* `0.34 / 0.33`, *Dog Bark* / *Siren Wail* `0.31 / 0.30`) that shape mid-training decision boundaries.
-2. **Right panel (b) — distinguish mid-training (solid) from late-stage (dashed)**: Blue curves read symmetric InfoNCE loss on the left axis, and red curves read hard-negative gradient weight on the right axis. With six candidates and 120 log-spaced temperatures from 0.015 to 0.50, mid-training (`pos = 0.55` vs. `hard-neg = 0.35`), the solid red curve peaks at **$T_{\mathrm{temp}} \approx 0.118$**, placing CLAP's standard `0.05–0.07` range inside the high-gradient band; once late-stage margins widen (`0.88` vs. `0.34`), the dashed red curve drops sharply and nears zero at `0.07`, matching our hand-calculated self-annealing table.
+2. **Compare the two red curves at the same temperature in panel (b).** Blue shows symmetric InfoNCE loss on the left axis. Red shows the hard-negative gradient weight on the right. With six candidates and 120 logarithmically spaced temperatures from 0.015 to 0.50, the mid-training pair (0.55 versus 0.35) peaks near $T_{\mathrm{temp}}\approx0.118$. The late-stage pair is 0.85 versus 0.34. At 0.07 the dashed red curve approaches zero as the margin widens.
 3. **Extension to zero-shot margins (`E07-03`)**: Deploying converged CLAP via Eq. (7-6) still leaves tighter margins between acoustically similar labels. In `E07-03`'s 6-class synthetic retrieval, top-1 accuracy reaches `1.0000`, yet *alarm* vs. *siren* shrinks the minimum cosine margin to `0.3608` (six-class mean `0.6341`), showing why confusable classes benefit from specific acoustic prompt templates.
 
 <a name="sec-7-1-2"></a>
@@ -238,13 +238,13 @@ In `E07-05`, splitting `ch07_temporal_order_ab_vs_ba.wav` at 1.2 s into $A\to B$
 
 ![Figure 161: Multi-rate temporal pooling pulse merging (100/50/12.5/3 Hz) and 2D polyphonic event-counting accuracy collapse heatmap](../figures_en/fig161_ch07_event_counting_polyphonic_blindspot.png)
 
-In Figure 161(a), $100\ \mathrm{Hz}$ and $50\ \mathrm{Hz}$ (both above the $18.18\ \mathrm{Hz}$ Nyquist floor) preserve all five valleys and count `5` pulses, whereas pooling to $12.5\ \mathrm{Hz}$ and $3\ \mathrm{Hz}$ blurs adjacent impulses into `2` and `1` blobs. Panel `(b)` extends this blind spot to 2D polyphonic mixtures: monophonic ($K=1$) accuracy falls from `100.0%` at $N=2$ to `60.0%` at $N=8$, and adding $K=4$ concurrent sources collapses accuracy to `17.22%` ($N=2$) and `27.78%` ($N=8$).
+In Figure 161(a), the 100 Hz and 50 Hz envelopes each resolve five peaks. Averaging blocks of 8 or 33 frames leaves two peaks or one. Panel (b) addresses polyphonic counting. With one source ($K=1$), accuracy drops from 100.0% to 60.0% as the event count rises from $N=2$ to $N=8$. With $K=4$ sources, those two cells show 17.22% and 27.78%.
 
-This is Nyquist intuition on the time axis: resolving alternating peaks and valleys spaced $\Delta t = 110\ \mathrm{ms}$ apart requires $f_r \ge 2 / \Delta t \approx 18.2\ \mathrm{Hz}$. Experiment `E07-06` reproduces this exact breakdown: true count 5 reads **5** at 100 Hz and 50 Hz, drops to **2** at 12.5 Hz, and collapses to **1** at 3 Hz.
+Two frames per inter-onset interval $\Delta t=110\ \mathrm{ms}$ give a rule of thumb of $2/\Delta t\approx18.2\ \mathrm{Hz}$. A finite Gaussian pulse train contains many frequencies. Window alignment, averaging width, and the peak threshold all affect the count. Under the settings of `E07-06`, the counts at 100, 50, 12.5, and approximately 3 Hz are 5, 5, 2, and 1.
 
 3. **Polyphonic Superposition and Hallucination**. Unlike visual scenes where foreground objects occlude background pixels, sound waves **superpose linearly** on the microphone diaphragm: $x(t) = \sum_m s_m(t)$. When speech overlaps an alarm or rain overlaps wind chimes, coarse adapters and strong text priors either drop the background source or hallucinate thunder and car horns out of broadband rain noise.
 
-Put on headphones and audition the three shared-gain clips below along their exact timestamps (shared export gain `0.55`, no per-file peak normalization; lower volume first) to hear polyphonic superposition and $A\to B$ vs. $B\to A$ ordering directly:
+Lower the volume before listening. All three clips share an export gain of 0.55. Synthesis first sets the alarm and voice mix to a peak of 0.92 and the rain and chime mix to 0.88. Identify overlapping events within each scene, then compare $A\to B$ with $B\to A$ in the third clip. The separate peak settings preclude inferring real-world level differences between scenes.
 
 | Listening Clip (2.400 s, 16 kHz) | RMS / Peak Level (dBFS) | Listening Timestamps & Focus Cues | Physical Mechanism & Takeaway |
 |---|---|---|---|
@@ -443,10 +443,10 @@ In `E07-10` and `E07-11` ($T_a=200$, $\Delta_{\mathrm{mod}}=1.6$, $\lambda_{\mat
 Read **Figure 38** (mechanistic scaling simulation) and **Figure 111** together across three steps—symptom, mechanism, and cure (empirical fixed-budget benchmark averages appear in §7.4.3's comparison table):
 
 1. **Figure 38 left panel (a) — locate the `≈ 50 tok` inverted-scaling peak (mechanistic simulation)**: The red dashed **text-surrogate CoT (TSR)** curve peaks near **`≈ 50` tokens** (matching `E07-11`'s analytical peak $L^* = 40$ tokens) and then degrades below `60%` as overthinking takes over. The ochre dash-dotted **length-capped concise CoT** (`≈ 50–128 tok`) offers only a temporary cap, whereas solid green **acoustic-reanchored CoT (MGRD mechanism)** scales monotonically with deliberation budget (see §7.4.3's comparison table for empirical benchmark scores).
-2. **Figure 38 right panel (b) — verify Eq. (7-11) attention dilution**: Starting around `80%` audio attention share, dashed TSR crosses the `< 10%` audio-evidence failure threshold near step `160`, whereas solid ATT keeps looking back at audio K/V and stays well above the threshold even at step `600`.
+2. **Compare the two simulations in Figure 38(b).** The horizontal axis counts generated tokens. The vertical axis shows the share of attention assigned to audio. Evaluated at integer steps, TSR starts near 80% and first falls below 10% at step 170. ATT remains above that line at step 600. The 10% line is a visual reference. Crossing it alone cannot establish loss of auditory information.
 3. **Figure 111 — connect `"Great, overtime again!"` with the `① → ② → ③` MGRD loop**: The top red dashed box traces STT collapsing audio attention from **`42%`** (`L=20`) → **`18%`** (`L=150`) → **`7%`** (`L=400`), flipping the answer to `[Happy]`. The bottom green solid box shows anchored ATT holding an attention floor **`≥ 44%`** (`48% / 46% / 44%`) via **`① Cold-Start SFT → ② Acoustic-Anchor Filter (dual gate: right answer + acoustic evidence) → ③ Iter SFT + GRPO`** across outer $M$-round self-distillation, where $R = r_{\mathrm{acc}} + \lambda r_{\mathrm{acoust}} + r_{\mathrm{fmt}}$ weights accuracy, acoustic grounding, and format (RL optimization in Chapter 10). The right panel confirms scaling reversal: **`98.7%`** (ATT/MGRD positive scale) vs. **`59.1%`** (STT inverse scaling) on Big-Bench Audio, lifting the 5-task average from `68.3%` to `83.6%`.
 
-> **Parameter Reconciliation Note**: Figure 111 (`42%` at `L=20`), Figure 38(b) (`80.6% → 0.15%`), and `E07-10` (`65.1%` at `L=20` → `1.08%`) all follow Eq. (7-11)'s dilution law; numerical differences stem from differing utterance lengths $T_a$—Figure 111 depicts a shorter clip (smaller $T_a$) than `E07-10`'s 16-second ($T_a=200$) setup.
+> **Check step zero.** Equation (7-11) gives 100% with no text keys. Figure 38(b) starts with 125 audio keys and 30 units of text weight, giving $125/(125+30)\approx80.6\%$. The TSR numerator decays as $125e^{-s/140}$ and the denominator adds $30+1.8s$. Figure 111 uses 42% for illustration. With 200 audio keys, `E07-10` gives single-step shares of about 65.1% and 1.08% at steps 20 and 500 under Eq. (7-11).
 
 <a name="sec-7-4-3"></a>
 
@@ -518,13 +518,13 @@ Once single-chain CoT hits attention dilution and front-end resolution limits, a
 
 #### 1. Best-of-$N$ Parallel Sampling and Counterfactual Acoustic Verifiers
 
-In pure text math, majority voting (self-consistency) over $N$ traces boosts accuracy reliably. In audio QA, however, if all $N$ samples share the same textual surrogate or visual bias, majority voting amplifies a shared hallucination to $100\%$ confidence.
+A recording contains two bells and an echo. If the model counts the echo as a third bell, all $N$ samples might agree on the wrong answer. To test reliance on the recording, keep the prompt and choices fixed. Compare full audio, a masked bell interval, and an equally long masked control interval. If both masks reduce the correct option’s probability, check for artifacts introduced by masking.
 
-Effective audio Best-of-$N$ therefore relies on **modality-grounded acoustic verifiers**. Two verification signals work best in practice: (1) **counterfactual masking verification**, scoring candidates on original audio versus silenced, time-reversed, or span-masked counterfactuals and keeping only traces whose likelihood drops sharply when the cited audio span is masked; and (2) **rubric-based Generative-RM scoring** (as in Step-Audio-R1.5), jointly auditing acoustic evidence, logical coherence, and natural delivery.
+[Not All Audio Counts, `arXiv:2612.13543v1`](https://arxiv.org/html/2612.13543v1), Table 3, tests this distinction. The authors stratified MMAU-Pro by audio type into 60% training, 20% validation, and 20% test data. On sound questions, some LoRA accuracy gains persisted with audio blocked. Audio contribution gain averages the difference in correct-option probability between full input and audio knockout. It can detect a shift even when the top choice stays unchanged. Keep this split separate from full leaderboard evaluations.
 
 #### 2. Tool-Augmented Audio CoT (Active Listening Loops)
 
-As `E07-06` proved, compressing 100 Hz spectra to 12.5 Hz merges 110 ms pulses irreversibly before the LLM sees them; likewise, one coarse pass over 30-minute audio misses subtle transients. **Tool-augmented Audio CoT** replaces passive one-shot encoding with deterministic inspection calls inside `<think>`:
+In `E07-06`, pooling at 12.5 Hz hides several knocks. If only the pooled sequence survives, a longer text trace cannot remeasure lost peaks. With the original recording available, a tool can revisit a short interval. For a 30-minute recording, one could first locate a suspicious half-second and then inspect it at higher temporal resolution.
 
 - **High-rate segment replay (`replay_segment(t1, t2)`)**: scan globally at low frame rate, then re-encode `[t1, t2]` at 50–100 Hz to recover fast pulse counts and note attacks.
 - **Spectrogram cropping & bandpass zoom (`spectrogram_crop(t1, t2, f_lo, f_hi)`)**: isolate narrowband alarms, whistles, or harmonics masked by broadband ambience.
@@ -549,7 +549,7 @@ Modern audio reasoning now splits cleanly into three complementary regimes match
 | **Generative-RM Audio RLHF** | **Step-Audio-R1.5** (`2604.25719`, 32B closed weights) | Rubric-based Generative-RM Audio RLHF (Chapter 10 §10.5) | Unifies deep reasoning (8-bench scores in §7.4.3) with natural prosodic dialogue |
 | **Low-Latency Streaming Thinking** | **Step-Audio-R1.1**, **StepAudio 3 Realtime** (`2609.14005`), **Gemini 3.8 / 4 Live** | Dual-Brain decoupling or tiered `thinking_level` (`MINIMAL`–`HIGH`) + non-blocking background reasoning | Measure TTFA and audio multiple-choice accuracy separately. Chapters 11–12 cover asynchronous integration of tool results and longer reasoning |
 
-> **Failure Boundary**: Optimizing audio CoT purely on final-answer correctness—without acoustic-grounding filters or audio-visual counterfactual checks—can lead to textual surrogate drift and visual dominance as reasoning grows longer, hurting multi-hop accuracy on long audio and degrading natural prosody via the Verifiable Reward Trap.
+> **Failure boundary.** Hold the model, questions, and sampling budget fixed. Compare short and long traces on original and counterfactual recordings. If longer traces improve accuracy only on the originals and retain the old answer after the defining sound changes, test for textual or visual shortcuts. Evaluate prosody and intelligibility separately for spoken responses.
 
 ---
 
@@ -586,7 +586,7 @@ $$
 
 High test accuracy alone therefore cannot rule out probe memorization. Standard practice pairs the task probe with a randomized-label **control task** at the exact same $\lambda$ and reports **probe selectivity** $S_{\mathrm{sel}}(l) = \mathrm{Acc}_{\mathrm{task}}(l) - \mathrm{Acc}_{\mathrm{ctrl}}(l)$: only high task accuracy paired with strong positive selectivity confirms genuine linear disentanglement at layer $l$.
 
-**The Layerwise Map and Three Key Revisions**. Pasad et al. (`arXiv:2107.04734`, `arXiv:2211.03929`) established the classic **acoustic-to-linguistic gradient** across wav2vec 2.0, HuBERT, and WavLM: shallow layers (1–4) encode local acoustics, middle layers (5–9) encode phonemes, word boundaries, and syllables, and deep layers (10–12) encode lexical semantics—with a slight phonetic dip at the very last layer(s) where masked-prediction models fold back toward acoustic reconstruction.
+**Reading a layer probe.** Pasad et al. (`arXiv:2107.04734`, `arXiv:2211.03929`) examined what can be recovered from successive speech encoder layers. The 12-layer example below illustrates shifts from acoustic to phonetic and semantic information. Peak layers depend on the model, pretraining objective, and probe task. Fit the same probe at each layer and compare results on the same held-out examples.
 
 Subsequent probing studies across scaled SSL encoders and LALMs added three vital updates:
 
@@ -717,7 +717,7 @@ In `E07-16`, training a 20D overcomplete `AudioSAE` on 12 superposed acoustic co
 
 Connect **Figure 39** and **Figure 112** as a three-step surgical workflow—locate the layer, prove causation, then steer cleanly:
 
-1. **Figure 39 left panel (a) — read the 12-layer probing gradient**: Shallow layers (1–4, peaking at Layer 2) encode low-level acoustics and pitch; middle layers (6–9) encode phoneme identity and boundaries; deep layers (9–11) encode lexical meaning and syntax. The Layer 12 blue dashed dip reflects final-layer regression back toward the masked pretraining target (U-shaped speaker re-emergence is verified separately in `E07-13`).
+1. **Figure 39(a) illustrates a 12-layer encoder.** Locate each peak and follow the curve to the last layer. The semantic curve peaks at layer 10 here and at layer 11 in the independent simulation in `E07-13`. Both illustrate easier semantic readout in deeper layers. A final-layer dip alone cannot identify which training objective caused it.
 2. **Figure 39 right panel (b) — track suppression strength $\gamma = 1 - \alpha$ in Eq. (7-18)**: Horizontal $\gamma = 0$ is no steering, and the vertical dotted line $\gamma = 1.0$ marks hard zeroing ($\alpha = 0$). Non-speech hallucination rate (solid green, left axis) drops steeply while clean-speech $\Delta\mathrm{WER}$ (dashed red, right axis) stays nearly flat through $\gamma \approx 1.3$. The marked operating point **`γ = 1.25 (Eq. 7-18 α = -0.25)`** cancels Eq. (7-17)'s $L_1$ shrinkage residual—cutting hallucinations ~**70%** with almost no change in WER—whereas over-steering past $\gamma > 1.8$ degrades clean speech.
 3. **Figure 112 — walk the three-stage closed loop**: **① Layer Probing & Logit Lens** maps attribute depth → **② Activation Patching** overwrites corrupted states with clean activations and measures $\Delta\mathrm{Logit}$ to separate probe correlation from causal routing → **③ AudioSAE & Monosemantic Steering** splits polysemantic $\mathbf{x}$ via Eq. (7-17) $\mathbf{z} = \operatorname{ReLU}(\mathbf{W}_{\mathrm{enc}}(\mathbf{x}-\mathbf{b}_{\mathrm{dec}})+\mathbf{b}_{\mathrm{enc}})$ into distinct latents (laugh, whisper, hallucination) and applies Eq. (7-18) $\tilde{\mathbf{x}} = \mathbf{x} - \gamma z_{j^*}\mathbf{W}_{\mathrm{dec},:,j^*}$ (paired with `SARSteer` orthogonal ablation) for surgical, low-side-effect edits.
 
@@ -736,7 +736,7 @@ Connect **Figure 39** and **Figure 112** as a three-step surgical workflow—loc
 Audit audio understanding, emotion, reasoning, and mechanistic steering modules against these eight falsifiable criteria before production rollout:
 
 1. **CLAP global-pooling temporal blindness**: Using globally pooled CLAP vectors for onset/offset detection leaves clip mAP near 1.0 while crashing frame IoU below 0.25 and yielding cosine similarity ~1.0 between reversed pairs $A\to B$ and $B\to A$.
-2. **Rapid transient counting collapse**: Whenever inter-event gaps fall below twice the adapter frame stride (e.g., 110 ms pulses fed into 12.5 Hz or 3 Hz pooling), energy valleys smear away and pulse counts under-report deterministically.
+2. **Transient counting.** Mean pooling can smooth out valleys when the spacing is below two frame hops. For the 110 ms example, compare counts at 50 Hz, 12.5 Hz, and about 3 Hz. Shift the pooling grid to test stability.
 3. **Cross-version MMAU leaderboard mixing**: Comparing original MMAU `test-mini` against revised `v05.15.25`—or mixing direct decoding with `+Think`—creates spurious gaps exceeding 5 percentage points on the exact same model.
 4. **Uncalibrated cross-corpus SER transfer**: Deploying SER across corpora without speaker/channel prosodic z-normalization triggers >15-point UA drops while WA masks minority-class collapse.
 5. **Sarcasm text-shortcut hijacking**: Once text-prior weight exceeds $\alpha^* = \Delta_a / (\Delta_a + \Delta_t)$ without same-text/opposite-emotion contrastive training, LALMs ignore vocal anger or irony and follow literal words.
@@ -967,20 +967,20 @@ Running `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments --lang en
 
 Construct 5 identical Gaussian transient pulses spaced $\Delta t = 110\ \mathrm{ms}$ apart (FWHM $35\ \mathrm{ms}$) on a $100\ \mathrm{Hz}$ ($10\ \mathrm{ms}$ hop) envelope grid. Apply non-overlapping mean pooling to output rates $\{100, 50, 12.5, 3\}\ \mathrm{Hz}$ and count local maxima exceeding $35\%$ of peak amplitude.
 
-1. Use Nyquist intuition to compute the minimum frame rate and maximum frame stride needed to separate pulses $110\ \mathrm{ms}$ apart.
+1. Estimate the frame rate and hop for pulses $110\ \mathrm{ms}$ apart using two samples per peak–valley cycle as a guideline.
 2. Match `E07-06`'s effective strides and detected counts across all four frame rates, explaining why the downstream LLM cannot recover lost counts.
 
 <details>
 <summary>💡 Hint</summary>
 
-Distinguishing two adjacent peaks requires at least one valley sample between them—so you need at least one frame per half-period ($\Delta t / 2 = 55\ \mathrm{ms}$), giving minimum rate $f_{\min} = 2 / \Delta t$.
+Treat one inter-pulse interval as a cycle and allow a frame each for its peak and valley. Consider how a pooling boundary at the peak would split its energy.
 
 </details>
 
 <details>
 <summary>🔑 Key Step</summary>
 
-With inter-pulse spacing $\Delta t = 0.110\ \mathrm{s}$, half the period is $0.055\ \mathrm{s}$ ($55\ \mathrm{ms}$). Keeping peaks and silent valleys in separate frames requires $f_{\min} = 2 / 0.110 \approx \mathbf{18.18\ \mathrm{Hz}}$; lower frame rates suffer temporal aliasing.
+The spacing $\Delta t=0.110\ \mathrm{s}$ gives a reference hop of $\Delta t/2=55\ \mathrm{ms}$ and rate $2/0.110\approx18.18\ \mathrm{Hz}$. This estimate considers only repetition frequency. Pulse width and smoothing by pooling also matter.
 
 </details>
 
@@ -996,7 +996,7 @@ On the 100 Hz grid, non-overlapping mean-pooling strides are $1, 2, 8, 33$ frame
 | $12.5\ \mathrm{Hz}$ | $80\ \mathrm{ms}$ | **2** | Stride exceeds $55\ \mathrm{ms}$ half-period; adjacent pulses merge |
 | $3\ \mathrm{Hz}$ | $330\ \mathrm{ms}$ | **1** | Window spans 3 pulses; collapses into a single blob |
 
-- **Common pitfall**: Taking $1 / 0.110 \approx 9.1\ \mathrm{Hz}$ as the threshold instead of $2 / \Delta t \approx 18.2\ \mathrm{Hz}$, forgetting you must sample both the peak and the trough.
+- **Common pitfall.** The repetition rate is $1/0.110\approx9.1\ \mathrm{Hz}$. Doubling it to approximately 18.2 Hz still does not guarantee all five peaks at every sampling phase.
 - **Engineering takeaway**: Pooling erasure is irreversible; counting rapid knocks or fast rhythms requires retaining high frame rates or invoking the local high-rate replay tool from §7.4.5.
 
 </details>
@@ -1164,7 +1164,7 @@ Keep $T_a = 200$ fixed in the numerator while the denominator grows by the compe
 | $500$ | $0.1381$ | $0.0108$ |
 
 - **Common pitfall**: Confusing chain-averaged attention $\bar{A}_{\mathrm{aud}}$ with final-step attention $A_{\mathrm{aud}}$—at $L = 500$ the chain average is still `13.81%`, yet the decisive final step allocates only `1.08%` to audio!
-- **Engineering takeaway**: Extending `<think>` floods the context with self-generated text tokens, driving Figure 38(b)'s TSR curve swiftly beneath the `<10%` audio-evidence threshold.
+- **Engineering takeaway.** A falling attention share calls for a test of evidence use. Mask the relevant interval and check whether the answer changes. The 10% line in Figure 38(b) only illustrates the trend.
 
 </details>
 
@@ -1265,7 +1265,7 @@ For any nonzero $\mathbf{v} \in \mathbb{R}^d$, $\mathbf{v}^\top(\tilde{\mathbf{H
 
 **Step 2 · Zero-GPU 12-Layer Probe Results** (verified via `E07-13`):
 
-- **Four attribute peak layers** (1-indexed): low-level acoustics peak at **Layer 2**, prosody at **Layer 6**, phonetics at **Layer 7**, and semantics at **Layer 11** (matching Figure 39(a)).
+- **Four attribute peak layers** (1-indexed): low-level acoustics peak at **Layer 2**, prosody at **Layer 6**, phonetics at **Layer 7**, and semantics at **Layer 11** (the separate illustration in Figure 39(a) peaks at layer 10).
 - **U-shaped speaker re-emergence**: speaker accuracy falls from **`0.8452`** at Layer 1 to **`0.2262`** in linguistic Layer 7, then rebounds at Layer 12 to **`0.6429`** (**`+0.4167`** recovery).
 
 - **Common pitfall**: Assuming a deep nonlinear MLP probe gives a better representation audit—nonlinear probes can compute new features themselves, whereas only a linear probe faithfully measures what the layer already linearly disentangled.

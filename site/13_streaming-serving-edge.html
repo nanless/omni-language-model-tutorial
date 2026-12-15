@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8f183a94afe5">
+<meta name="tutorial-source-digest" content="d86a6c98e5e8">
 <title>第 13 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -401,7 +401,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -858,7 +858,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <li><strong>再看下半 <code>(b)</code> 预告的单卡 SM 切分</strong>：针对 1B～7B 模型无需多卡的场景，单张 H100 的 <code>132</code> 个硬件流多处理器（<code>4 × 33</code> 方阵）被静态划成左区 <code>100 SMs</code> 与右区 <code>32 SMs</code>，顶部再留一条全卡 <code>132 SMs</code> 紧急车道保障尾延迟，使 <code>99% SLO</code> 吞吐相对常规无隔离基线（<code>SGLang-Omni</code> <code>12 req/s</code>）跃升 <code>3.67×</code> 至 <code>44 req/s</code>（详见下节 §13.2.3）。</li>
 <li><strong>最关键的选型分叉</strong>：百亿级双脑大模型走上半 <code>(a)</code> 的跨卡解耦，1B～7B 单卡语音模型走下半 <code>(b)</code> 的单卡 SM 空间切分。</li>
 </ol>
-<p>基于<a class="fig-ref" href="#fig-125">图 125</a> 上半 <code>(a)</code>，当前开源与企业级生态形成了三大跨卡生产引擎：</p>
+<p><a class="fig-ref" href="#fig-125">图 125</a>(a) 把一条请求拆成多个阶段。多机服务还需要决定，同一会话的下一块音频发往哪个副本？<a href="https://github.com/vllm-project/vllm-omni/releases/tag/v0.34.0">vLLM-Omni 0.34.0</a> 支持把双工阶段的副本分散到不同节点，同时让同一会话持续使用同一组副本。下面比较三种引擎。</p>
 <ol>
 <li><strong>核心 <code>vLLM</code> 与 <code>vLLM-Omni</code></strong>（<code>vllm-project/vllm</code>，<code>arXiv:2309.06180</code>）：核心 <code>vLLM</code>（Apache-2.0）依托 PagedAttention 原生承载单阶段音频理解与识别模型（Whisper、Qwen2-Audio、Voxtral、Ultravox 与支持原生音频的 Gemma 4 子集）；<strong><code>vLLM-Omni</code></strong>（<code>vllm-project/vllm-omni</code>）将完整生成流水线解耦为 <strong>Thinker → Talker → Code2Wav / DiT</strong> 三个独立副本池，经 <code>OmniRouter</code> 与 <code>OmniConnector</code> 异步零拷贝传递微块，原生支持 Qwen3-Omni、Qwen2.5-Omni、MiniCPM-o 4.5、Qwen3-TTS（<code>arXiv:2601.15621</code>）、CosyVoice 3 与 Fish Speech。1×A100 长输入压测（<code>2500 in / 900 out</code>）将 Qwen3-Omni 首包从 <code>vLLM-Omni</code> 未优化非流式基线的 <strong><code>426,078 ms</code> 压至 <code>1,164 ms</code>（-99.73%）</strong>、RTF 从 <code>2.08</code> 压至 <strong><code>0.21</code></strong>（$C=10$ 时 RTF 为 <code>0.74</code>），与 HF 离线基线对照则为 <code>336.10 s → 934 ms</code>；1×H200 上 Qwen3-TTS 首包仅 <strong><code>64 ms</code></strong>（RTF <code>0.16</code>，较 HF 离线 <code>15,513 ms</code> 提速 <strong><code>242.39×</code></strong>）。</li>
 <li><strong><code>SGLang-Omni</code></strong>（基于 <code>SGLang</code> <code>arXiv:2312.07104</code>，<code>sgl-project/sglang-omni</code>）：纵向切分<strong>控制面</strong>与<strong>中继数据面（SHM / NCCL / NIXL / Mooncake）</strong>，把 RadixAttention 前缀复用与 WebSocket <code>/v1/realtime</code> 全双工打断取消合为一体。借助静态 CUDA Graph 捕获流匹配（CFM）解码器，在 H200 / RTX 5090 单流上将 RTF 压至 <strong><code>0.0513</code></strong>（理论倒数 <code>19.49×</code>，官方端到端实测 <code>19.65× RT</code>），吞吐较 eager 提升 <code>2.93×</code>。</li>
@@ -892,7 +892,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <li><strong>口径核对（原论文实测 vs. <code>E13-06</code> 消融模型）</strong>：右图 <code>(b)</code> 最左柱 <code>11 / 4 req/s</code> 代表未加优化的朴素串行基线；而在 <code>VoxServe</code> 自身系统内仅关闭 SM 切分的消融中（仍保留异步调度框架），论文实测 90% 吞吐为 <code>42 req/s</code>（<code>116/16</code> 饥饿跌至 <code>34</code>，同步宿主跌至 <code>38 / 30</code>），与本地<a class="eq-ref" href="#eq-13-8">式 (13-8)</a> 解析模型 <code>E13-06</code> 的 <code>42.00 / 30.24</code>（无切分）、<code>27.50</code>（<code>116/16</code>）、<code>48.56 / 44.53</code>（<code>100/32</code>）和 <code>37.87 / 34.73</code>（同步宿主）在瓶颈排序上完全一致。</li>
 </ol>
 <h3 id="sec-13-2-4">13.2.4 四大生产级流式 Serving 引擎核心指标速览</h3>
-<p>下表将四大主流 Serving 引擎的一手实测压缩为 5 个核心选型维度。完整八要素部署参数、启动命令与集群配置脚本统一归档于研究手册 <a href="research/04_serving_edge_and_voice_agents.html"><strong>HB-04（Serving、端侧与 Voice Agent 实战手册）</strong></a>：</p>
+<p>先看模型、硬件、并发和首包的计时起点。下表汇集不同工作负载的历史结果，适合为同条件复测挑选候选引擎。不能从这些行直接给版本或引擎排名。部署配方见 <a href="research/04_serving_edge_and_voice_agents.html">HB-04</a>。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（Serving 引擎与架构 / 测试模型与硬件）"><table>
 <thead>
 <tr>
@@ -949,7 +949,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </tbody>
 </table></div>
 <blockquote>
-<p>注：表中 <code>Higgs Audio v3</code> 权重受 <code>L16</code> 非商/署名约束，仅作引擎延迟基准参考；完整企业级多卡拓扑、Prometheus TTFA 监控探针及可运行 CLI 见 <a href="research/04_serving_edge_and_voice_agents.html">HB-04</a>。</p>
+<p><strong>复测双工会话</strong>。表中 Higgs Audio v3 的权重限制见 HB-06 的 L16。若用 <a href="https://github.com/vllm-project/vllm-omni/releases/tag/v0.34.0">Haru-4B 或 Ming-3.0 系列支持记录</a>选择新模型，应先分清全双工对话、流式合成与识别。以双工模型为例，可交错送入两个会话，只打断其中一个。核对两路历史、缓存归属和实际已播前缀，再分别统计首包和续包迟到率。</p>
 </blockquote>
 <hr />
 <h2 id="sec-13-3">13.3 三子系统异构量化铁律：从均匀量化数学到词义盲点与声码器悬崖</h2>
@@ -983,7 +983,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <p>在分别进入三大子系统前，先按“顶栏看精度梯度 → 纵扫三条绿/红分界虚线 → 盯住底部红线 #4 放行法则”三步读 <strong><a class="fig-ref" href="#fig-126">图 126</a></strong>：</p>
 <ol>
 <li><strong>先看顶部精度梯度条</strong>：自左向右位宽从 <code>FP32 基准 → BF16/FP16 → FP8/INT8 → W4A8/6-bit → 全 W4A4/INT4</code> 依次压缩，越靠右省显存越多、量化台阶越粗。</li>
-<li><strong>再纵向对比三条红色警戒虚线的位置</strong>：子系统 1（Thinker LLM）在 <code>FP8/INT8/W4A16</code> 文本基本无损，但降到 <code>6-bit</code> 就会触发<strong>情感显著下降</strong>的词义盲点；子系统 2（音频编码器）只要把激活守在 8-bit（<code>BF16/W4A8/Dyn INT8</code>）即可保住高峰度 $\kappa$（即偶发极大能量尖峰）的声学动态范围，滑入 <code>W4A4</code> 则噪声 WER 飙升；子系统 3（Codec/声码器）悬崖最靠左，全 4-bit QAT 直接把 PESQ 从 <code>3.21</code> 砸到 <code>2.32</code>，必须把末两层与波形头锁死在 <code>FP32</code>（生产默认建议整块声码器保持 <code>FP16/FP32</code>）。</li>
+<li><strong>分别检验三个子系统</strong>。在本节的 6-bit 骨干实验中，文本分差的置信区间含零，情感分差的区间却不含零。编码器还要测噪声和擦音。解码器的位宽效应需在相同训练步数下比较。例如 T-Mimi 训练 50k 步时，全 4-bit 和全 8-bit 的 PESQ 分别为 <code>2.32</code> 和 <code>2.74</code>，末两层和波形投射头恢复 FP32 后为 <code>2.99</code>。</li>
 <li><strong>记住底部放行准则</strong>：量化验收除了核查文本 WER，必须加测副语言情感、声调 $f_0$ 与 4–8 kHz 擦音三类探针。</li>
 </ol>
 <h3 id="sec-13-3-2">13.3.2 子系统一：LLM 骨干与词义盲点现象（<code>arXiv:2609.26823</code>）</h3>
@@ -1059,7 +1059,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
    直观算一下放大感：当高频周期参数 $\alpha = 5$ 时，哪怕 4-bit 舍入只制造了 $\delta x = 0.05$ 的微小偏移，括号内的 $2\alpha\,\delta x = 0.5\ \mathrm{rad}$ 已经旋转近 $30^\circ$，立刻经 $\sin(2\alpha x)$ 调制激发出刺耳的二倍频杂散与金属尖啸；其二阶导数 $\frac{\mathrm{d}^2}{\mathrm{d}x^2}\mathrm{Snake}_\alpha(x) = 2\alpha\cos(2\alpha x)$ 随 $\alpha$ 线性增长，按泰勒二次项激发出幅值正比于 $\alpha\,\delta x^2$ 的二倍频杂散。</li>
 <li><strong>GAN 判别器窄流形脱轨</strong>：经多周期与多分辨率判别器对抗训练的生成器停留在自然声波的极薄流形上，PTQ 4-bit 扰动会将其输出推离自然声流形，表现为宽带沙沙底噪或硬削波。</li>
 </ol>
-<p>Meta 在 ICASSP 2026 发表的 <strong><code>T-Mimi</code></strong>（Wu et al., <code>arXiv:2601.20094</code>, Table 2–3）在 100 条随机采样 24 kHz 语音重建集上给出了逐层 QAT 量化灵敏度的黄金实证（口径核验见 <a href="../docs/source-authority.md"><code>source-authority.md</code></a>）。该工作把 Mimi 卷积解码器改造为 12 层因果 Transformer（$T_1 \dots T_{12}$）加末级线性波形投射头 $L$，系统逐层释放 FP32 精度（Table 2 为 50k 步中间消融，Table 3 为完整收敛评测）：</p>
+<p>Meta 的 <strong>T-Mimi</strong>（Wu 等，<code>arXiv:2601.20094</code>）采用 12 层因果 Transformer（$T_1 \dots T_{12}$）和线性波形投射头 $L$。研究者随机选取 100 条语音评估重建质量。<a href="https://arxiv.org/pdf/2601.20094v1#page=4">论文表 2</a>固定 50k 步筛选量化配置。完整训练的 PESQ 见 §4.2.2 末段，表 3 另报手机耗时和存储。作者未给出抽样种子，数值比较限于这组样本。另见<a href="../docs/source-authority.md">口径说明</a>。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（T-Mimi 逐层 QAT 量化配置 / 模型体积（MiB / 论文 MB））"><table>
 <thead>
 <tr>
@@ -1078,7 +1078,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <td><strong>3.21</strong></td>
 <td>—</td>
 <td>—</td>
-<td>未量化性能上限参考</td>
+<td>完整训练的未量化参考</td>
 </tr>
 <tr>
 <td><strong>$T_{1\text{–}12}$ 4-bit + $L$ 4-bit</strong>（50k 步）</td>
@@ -1086,7 +1086,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <td><strong>2.32</strong></td>
 <td>0.96</td>
 <td>15.82</td>
-<td><strong>全 4-bit 触发 -0.89 PESQ 断崖崩溃</strong></td>
+<td>同为 50k 步，比全 8-bit 低 0.42，比选定的混合配置低 0.67</td>
 </tr>
 <tr>
 <td><strong>$T_{1\text{–}12}$ 8-bit + $L$ 8-bit</strong>（50k 步）</td>
@@ -1094,7 +1094,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <td>2.74</td>
 <td>0.97</td>
 <td>18.42</td>
-<td>50k 步均匀 8-bit 仍有明显音质损失</td>
+<td>50k 步的全 8-bit 对照</td>
 </tr>
 <tr>
 <td><strong>$T_{1\text{–}12}$ 8-bit + $L$ FP32</strong>（50k 步）</td>
@@ -1116,9 +1116,9 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <td><strong>$T_{1\text{–}10}$ 8-bit + $T_{11\text{–}12}$ FP32 + $L$ FP32</strong>（最终选型）</td>
 <td><strong>65.5（68.7，-58%）</strong></td>
 <td><strong>2.99</strong>（50k）/ <strong>3.16</strong>（收敛）</td>
-<td><strong>0.98</strong></td>
-<td>19.62</td>
-<td><strong>最优帕累托点：体积减 58%，PESQ 仅损 0.05</strong></td>
+<td>0.98（50k）</td>
+<td>19.62（50k）</td>
+<td>完整训练后比 FP32 小约 58%，PESQ 低 0.05。最终 STOI 与 SI-SDR 未报告</td>
 </tr>
 <tr>
 <td><strong>$T_{1\text{–}9}$ 8-bit + $T_{10\text{–}12}$ FP32 + $L$ FP32</strong>（50k 步）</td>
@@ -1130,24 +1130,24 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </tr>
 </tbody>
 </table></div>
-<p><strong>为何把卷积声码器换成 Transformer 后，在手机 CPU 上反而快了将近十倍？</strong> T-Mimi 选型（<code>65.5 MiB = 0.0640 GiB</code>）在 <strong>Samsung Galaxy S22 手机 CPU（XNNPACK）</strong> 上解码一段 <code>80 ms</code> 音频块仅需 <strong><code>4.4 ms</code></strong>（$\mathrm{RTF} = \mathbf{0.055}$，约 <code>18.2×</code> 实时），比原版卷积 CNN-Mimi（<code>42.1 ms</code>）提速 <strong><code>9.6×</code></strong>（<code>E13-10</code> 精确核算 <code>9.57×</code>）。</p>
-<p>核心原因在于移动端推理库 XNNPACK 对密集矩阵乘（GEMM，恰是 Transformer 线性层的主体）做了极致 ARM NEON 向量化优化，而原版多级一维转置卷积访存零散、难以填满 SIMD 寄存器。</p>
+<p><strong>每秒能解码多少音频？</strong> 在 Samsung Galaxy S22 上，T-Mimi 解码器平均用 <code>4.4 ms</code> 生成 <code>80 ms</code> 音频，故 $\mathrm{RTF}=4.4/80=0.055$。CNN-Mimi 在窗口为 5 和 2 时分别用 <code>42.1 ms</code> 和 <code>18.0 ms</code>。以窗口 5 为基线，速度比为 $42.1/4.4\approx9.57$。这是分块解码的平均耗时，不含首包之前的全部工作。</p>
+<p>论文 §4.2.3 说明，受卷积量化库限制，CNN-Mimi 对照没有采用同样的量化感知训练。因此，速度比同时受架构、精度和实现影响。要单独测出算子替换带来的收益，应固定精度、输入长度、线程数和设备温度，再分别计时。</p>
 <p>Kawamura 等人的 <strong><code>BitTTS</code></strong>（<code>arXiv:2506.03515</code>，表 1）在改造的 JETS 系统上采用 1.58-bit 三值量化感知训练和权重索引。声学模型与声码器均量化时，体积从 <code>25.66 MB</code> 降至 <strong><code>4.39 MB</code></strong>，约缩减 83%。同一组自然度听测中，MOS 从 $3.75 \pm 0.09$ 降至 $3.09 \pm 0.11$。另一个缩减通道数的 32-bit 小模型占 <code>12.78 MB</code>，MOS 为 $1.20 \pm 0.04$。</p>
 <blockquote>
 <p><strong>🎧 现场试听对照（组 A · 2.56 s 多音节 WAV，16 kHz，增益 <code>1.0482</code>）</strong>——独立于上表 24 kHz 论文集与 <code>E13-10</code> 0.512 s 玩具核：</p>
 <ul>
 <li><strong>FP32 干净参考</strong>：<a href="../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav">ch13_ref_fp32_speech.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_ref_fp32_speech.wav" src="../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav">请使用上方 WAV 链接下载。</audio>（基准清脆谐波与 4.3–5.7 kHz 擦音）</li>
-<li><strong><code>T-Mimi</code> 混合精度（内 INT8 + 尾 FP32）</strong>：<a href="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav">ch13_vocoder_mixed_int8_fp32tail.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_vocoder_mixed_int8_fp32tail.wav" src="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav">请使用上方 WAV 链接下载。</audio>（SI-SDR <strong><code>38.63 dB</code></strong>，高频杂散 <code>-10.66 dB</code>）</li>
+<li><strong>模拟混合精度（内 INT8 + 尾 FP32）</strong>：<a href="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav">ch13_vocoder_mixed_int8_fp32tail.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_vocoder_mixed_int8_fp32tail.wav" src="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav">请使用上方 WAV 链接下载。</audio>（SI-SDR <strong><code>38.63 dB</code></strong>，高频杂散 <code>-10.66 dB</code>）</li>
 <li><strong>朴素全 INT4 声码器（反例）</strong>：<a href="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav">ch13_vocoder_full_int4_buzz.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_vocoder_full_int4_buzz.wav" src="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav">请使用上方 WAV 链接下载。</audio>（SI-SDR 崩至 <strong><code>10.10 dB</code></strong>，高频杂散飙至 <strong><code>+17.87 dB</code></strong>）</li>
-<li><strong>精确听感锚点</strong>：先听 <strong><code>0.08–0.18 s</code></strong> 与 <strong><code>1.10–1.20 s</code></strong> 处的高频擦音起音，再特别留意末尾 <strong><code>2.12–2.48 s</code></strong> 无擦音纯元音 <code>/o/</code>——全 INT4 段在纯元音背景中仍伴随刺耳的金属滋滋蜂鸣，而 <code>T-Mimi</code> 混合精度几乎与 FP32 无异。</li>
-<li><strong>🧪 动手验证反例 A</strong>：打开 <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><strong>Lab 6 面板 A</strong></a>，保持 Thinker 为 4-bit，只把声码器开关从 <code>FP16/FP32</code> 拨到 <code>INT4</code>，亲自验证“省下不到 6% 权重却毁掉整句听感”的真实后果！</li>
+<li><strong>对照方法</strong>。先比较 <code>0.08～0.18 s</code> 和 <code>1.10～1.20 s</code> 的擦音起音，再听 <code>2.12～2.48 s</code> 的元音 <code>/o/</code>。若在元音中仍能听到蜂鸣，就不能把它都归为原有的高频擦音。三段都是合成探针。</li>
+<li><strong>复算反例</strong>。打开 <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 面板 A</a>，选 7B 模型，主干和编码器均设为 INT8。只将声码器从混合精度切到 INT4，对照并发估算与 50k 步的 PESQ。两种配置的分差应为 <code>2.99 − 2.32 = 0.67</code>。</li>
 </ul>
 </blockquote>
 <figure id="fig-61" class="book-figure"><a class="figure-original" href="../figures/fig61_ch12_hetero_quant_tmimi.png" title="点击查看原尺寸图"><img alt="图61 三子系统异构量化消融：LLM 词义盲点、音频编码器 W4A8/W4A4 与 T-Mimi 逐层混合精度对照" src="../figures/fig61_ch12_hetero_quant_tmimi.png" /></a><figcaption>图61 三子系统异构量化消融：LLM 词义盲点、音频编码器 W4A8/W4A4 与 T-Mimi 逐层混合精度对照</figcaption></figure>
 <p>按“左看 LLM 盲点 → 中看编码器激活红线 → 右看声码器双指标悬崖”三步读 <strong><a class="fig-ref" href="#fig-61">图 61</a></strong>：</p>
 <ol>
 <li><strong>先看左图 <code>(a)</code> LLM 词义盲点</strong>：按本节表格口径，6-bit 精选分配的 FLEURS $\Delta\mathrm{chrF}$ 为 <code>-0.13</code>、7-bit 为 <code>-0.05</code>，两者 95% 区间都跨过 0；而 RAVDESS 情感在 6-bit 为 <strong><code>-3.71 pp</code></strong>（区间不含 0），7-bit 为 <code>-1.17 pp</code>（区间含 0）。可见文本分数无法替代情感探针。</li>
-<li><strong>再看中图 <code>(b)</code> 音频编码器激活悬崖</strong>：绿色安全带内（<code>FP16 → Dyn INT8 → W4A8</code>），无论干净语音（绿实线）还是噪声域（红虚线），WER 曲线都近乎水平；一旦进入右侧 <code>粗糙 NF4</code> 与 <code>W4A4</code>，噪声域 WER 沿陡坡飙升（与 Conformer-L/S 及 <code>E13-09</code> 高频擦音退化走势一致）。</li>
+<li><strong>中图 (b) 是音频编码器的示意曲线</strong>。沿横轴比较同一声学条件下字错率的变化，观察粗量化可能放大噪声影响的位置。<code>E13-09</code> 实际计算的是合成信号的量化误差和擦音变化，不能从该实验得到这两条 WER 曲线。验收时应使用同一批带转写的语音，固定解码和文本归一化规则。</li>
 <li><strong>右图 (c)</strong>。左轴为 24 kHz PESQ-WB，收敛时比较 FP32 与混合精度（3.21 与 3.16），50k 步时比较全 INT8 与全 INT4（2.74 与 2.32）。右轴仅画 <code>E13-10</code> 在 16 kHz、8192 个采样点上的三个模拟结果，依次为 41.54、37.33、12.45 dB。FP32 参考与自身比较无有效误差，故留空。</li>
 </ol>
 <p>由此收束全书的<strong>三子系统异构量化生产配比律</strong>：</p>
@@ -1296,8 +1296,8 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <figure id="fig-63" class="book-figure"><a class="figure-original" href="../figures/fig63_ch12_dynamic_token_pruning.png" title="点击查看原尺寸图"><img alt="图63 时间轴动态 token 剪枝（AudioTETRIS / Triage）与深度轴周期早退（SPAR-K）对照" src="../figures/fig63_ch12_dynamic_token_pruning.png" /></a><figcaption>图63 时间轴动态 token 剪枝（AudioTETRIS / Triage）与深度轴周期早退（SPAR-K）对照</figcaption></figure>
 <p>按“左看时间轴剪枝分叉 → 右看深度轴周期锯齿 → 合看两轴正交叠加”三步读 <strong><a class="fig-ref" href="#fig-63">图 63</a></strong>：</p>
 <ol>
-<li><strong><a class="fig-ref" href="#fig-63">图 63</a>(a)</strong> 在剪枝 75% 处比较代理准确率。三条曲线均从 76.5% 出发。均匀降采样降至 48.2%（下降 28.3 个百分点），Triage 降至 73.9%（下降 2.6 个百分点），AudioTETRIS 降至 74.8%（下降 1.7 个百分点）。</li>
-<li><strong>再看右图 <code>(b)</code> 深度轴 <code>SPAR-K</code> 周期早退（<code>↓ 漂移越低越稳</code>）</strong>：在 120 帧（9.6 秒 @ 12.5 Hz）连续生成中，红虚线（朴素连续早退）的累积声学漂移一路爬升到 <code>0.999</code> 彻底听感崩溃；绿实线（<code>SPAR-K</code> 每 $P=4$ 帧跑一次全深 32 层锚定）则呈现整齐的低幅锯齿，峰值漂移被死死压在 <strong><code>0.1815</code></strong>（压低 <code>5.51×</code>），且仍省下 <code>37.5%</code> 层计算量。</li>
+<li><strong><a class="fig-ref" href="#fig-63">图 63</a>(a)</strong> 在剪枝 75% 处比较示意性的代理准确率。三条曲线均从 76.5% 出发。均匀降采样降至 48.2%（下降 28.3 个百分点），Triage 降至 73.9%（下降 2.6 个百分点），AudioTETRIS 降至 74.8%（下降 1.7 个百分点）。</li>
+<li><strong>右图 (b) 的周期早退</strong>。按 <code>E13-16</code> 的递推式模拟 120 帧，在 12.5 Hz 下对应 9.6 秒。连续早退的漂移达到约 <code>0.999</code>。每 $P=4$ 帧运行一次完整的 32 层后，模拟漂移峰值为 <code>0.1815</code>，累计层执行次数减少 <code>37.5%</code>。层数节约量不能直接换算成墙钟加速，漂移分数也不能替代听评。</li>
 <li><strong>联立两轴</strong>：时间轴剪枝砍长度 $S$、深度轴 <code>SPAR-K</code> 砍层数 $L_{\mathrm{lyr}}$、再叠加 <code>AudioKV</code> 压历史显存，三条路径互不冲突，可按长音频理解或流式语音生成场景灵活组合。</li>
 </ol>
 <blockquote>
@@ -1386,10 +1386,10 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <td><strong>ANE 4-bit 回退</strong>：苹果神经引擎偏好 FP16/INT8，INT4 易静默回落 GPU</td>
 </tr>
 <tr>
-<td><strong>Android / iOS 旗舰手机</strong>（8–16 GiB RAM）</td>
-<td><strong>LiteRT</strong>（Gemma 3n/4）、<strong>ExecuTorch</strong>（XNNPACK/QNN）、<strong>Alibaba MNN</strong>、<code>sherpa-onnx</code></td>
-<td><strong>1.5–3.0 GiB</strong>（超出即被系统强杀）</td>
-<td><strong>DSP 算子缺位</strong>：STFT/Mel 需显式留在 CPU，仅把编码器/LLM 卸载 NPU</td>
+<td><strong>Android / iOS 手机</strong></td>
+<td><strong>LiteRT-LM</strong>、<strong>ExecuTorch</strong>、<strong>MNN</strong>、<code>sherpa-onnx</code></td>
+<td>随芯片、可用内存、模型和上下文长度实测</td>
+<td>核查 STFT、梅尔变换及主干的实际执行后端，计入跨设备拷贝</td>
 </tr>
 <tr>
 <td><strong>树莓派 / Jetson Orin / 工业边缘</strong></td>
@@ -1405,7 +1405,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </tr>
 </tbody>
 </table></div>
-<p>在具体模型锚点上，四类高频端侧代表值得记住：</p>
+<p>同一版本号也可能对应不同的构建产物。例如 <a href="https://github.com/google-ai-edge/LiteRT-LM/releases/tag/v0.20.2">LiteRT-LM 0.20.2</a> 修复了在 Apple Silicon 上从开源代码构建 Gemma 4 时的 Metal 着色器编译问题。部分预编译包在 0.20.1 已包含修复。复现时应记录设备、后端和安装来源，先检查各算子实际落在哪个处理器，再解读时延。</p>
 <ul>
 <li><strong>手机原生多模态标杆</strong>：<strong>Gemma 3n</strong>（E2B/E4B）借 MatFormer 与逐层嵌入 PLE 卸载把活跃内存压到 <code>1.5–3.0 GiB</code>（<code>E13-18</code> 核算 E4B 占 <code>2.726 GiB</code>）；全面 <strong>Apache-2.0</strong> 的 <strong>Gemma 4</strong>（<code>arXiv:2607.02770</code>）须特别留意模态边界——仅 <code>E2B</code>、<code>E4B</code> 与 <code>12B Unified</code> 支持原生音频，<code>26B-A4B / 31B</code> 仅为图文模型。</li>
 <li><strong>超轻量离线 TTS 锚点</strong>：<strong>Kokoro-82M</strong>（Apache-2.0，浏览器 WebGPU 即可跑 24 kHz）、<strong>Kyutai Pocket-TTS</strong>（100M 连续 CALM+LSD，M4 双核 CPU <code>6×</code> 实时、<code>~200 ms</code> TTFA）、<strong>Supertonic-3</strong>（<code>2503.23108</code>，99M 无 G2P 流匹配，M4 Pro <code>167×</code> 实时）与 <strong>KittenTTS v2</strong>（Pico 7M 仅需 <code>38–48 MiB</code>）。</li>
@@ -1488,10 +1488,10 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <td>百亿集群走 <code>vLLM-Omni</code>/<code>SGLang-Omni</code> 跨卡解耦；单卡部署采用 <code>VoxServe</code> 平衡 SM 切分（如 100/32 SM）+ 满卡紧急抢占车道</td>
 </tr>
 <tr>
-<td><strong>全模型均匀 INT4 量化与纯文本验收</strong></td>
-<td>仅限纯文本问答 LLM 且不输出波形</td>
-<td>LLM 骨干在 6-bit 即出现文本差异区间含 0、情感跌 <code>-3.71 pp</code> 的词义盲点；音频编码器 <code>W4A4</code> 擦音失真飙升；声码器全 INT4 令 PESQ 从 <code>3.21</code> 崩至 <code>2.32</code> 并爆发金属蜂鸣</td>
-<td>严格遵循三子系统异构量化律：LLM 配副语言探针量化，编码器用 FP16/INT8/<code>W4A8</code>，声码器守 FP16/FP32 或 <code>T-Mimi</code> 末两层+线性头 FP32</td>
+<td><strong>全模型统一低位宽，只测文本</strong></td>
+<td>文本对照只能检验部分能力</td>
+<td>6-bit 骨干实验中情感下降 <code>3.71</code> 个百分点。T-Mimi 在 50k 步时全 4-bit 和混合精度 PESQ 分别为 <code>2.32</code> 与 <code>2.99</code></td>
+<td>分别测副语言、声调、擦音和波形失真，固定训练阶段再比较解码器</td>
 </tr>
 <tr>
 <td><strong>激进 1 步蒸馏与朴素连续早退</strong></td>
@@ -1529,7 +1529,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <td><strong>组 A · §13.3.4</strong>（增益 <code>1.0482</code>）</td>
 <td><a href="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav">ch13_vocoder_mixed_int8_fp32tail.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_vocoder_mixed_int8_fp32tail.wav" src="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>$-14.824$ / $-2.414$</td>
-<td><code>T-Mimi</code> 内 INT8+尾 FP32：SI-SDR <code>38.63 dB</code>，平滑透明</td>
+<td>模拟内层 INT8 与尾层 FP32，SI-SDR <code>38.63 dB</code></td>
 </tr>
 <tr>
 <td><strong>组 A · §13.3.4</strong>（增益 <code>1.0482</code>）</td>
@@ -2213,8 +2213,8 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="12_voice-agent-engineering.html">← 第 12 章 · 端到端 Voice Agent 系统工程与成本经济学</a><a href="14_evaluation-benchmarks-selection.html">第 14 章 · 数据集、定量榜单、评测红线与系统选型验收 →</a></nav>
     <footer class="footer-meta">
-      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>8f183a94afe5</code></div>
+      <div>信息截止：2026-12-15</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
     </footer>
   </main>
 </div>

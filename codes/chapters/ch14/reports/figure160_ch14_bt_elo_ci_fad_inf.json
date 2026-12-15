@@ -4,17 +4,17 @@
   "chapter": "ch14",
   "seed": 2026,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+  "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
   "generator_inputs": {
     "codes/chapters/ch00/cli_runner.py": "955bac51fc4901b5799d78b5fcf1765b0a3db170244ef090868b0db629b427f5",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch14/chapter14_experiments.py": "0dae79aab3f05ce83aec18489d6560c20ab3a80d7da57ccaf439b2b9087db5d1",
-    "codes/chapters/ch14/core/license_and_selection.py": "58bbb37a8d699238a5537d9dbdbda3cf1912ac4b6a581bc59eccc554d57f5d27",
+    "codes/chapters/ch14/core/license_and_selection.py": "cb7908fa4e43a001146a2e692c4b17fddbe8b9d4e7cc0cd02114003a3c160281",
     "codes/chapters/ch14/core/proxy_mos_metrics.py": "594ee0c21666d1eb3c3bbe3b29ef52698106f7362935b89dfcfafa35e183c0f4",
     "codes/chapters/ch14/core/streaming_arena_fad.py": "c5a445e59fa942c60017288537ed6ad515008848de0786d7d12b12e0c12e6317",
     "codes/chapters/ch14/core/text_normalization.py": "423406ca216379a2269ed38b7259fa09223349f3510555961826e0e2320db26e",
     "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-    "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+    "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
     "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
   },
   "metrics": {

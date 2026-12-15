@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8f183a94afe5">
+<meta name="tutorial-source-digest" content="d86a6c98e5e8">
 <title>手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -401,7 +401,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="../index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -608,7 +608,7 @@ def fsq_forward_anatomy(z_e: torch.Tensor, levels: tuple[int, ...] = (4,) * 8):
     token_ids = (digits * strides).sum(dim=-1)           # (B, T)，单流直接输入标准文本 LLM
     return z_q_ste / half_width, token_ids               # 归一化回 [-1, 1] 送入声码器
 </code></pre>
-<p>这段源码直接解释了 FSQ 的两大工程优势：第一，因为不存在距离最近邻检索与可学习码表，<strong>永远不会发生 VQ 码本坍缩</strong>；第二，NeuCodec 中 8 个坐标轴各自独立量化，即使传输链路发生局部比特翻转，也只扰动 8 个坐标中的少数维度，因此天然具备抗误码鲁棒性。</p>
+<p>FSQ 逐轴取整，省去最近邻检索和可学习码表。编码器仍可能把大量样本映到同一格。复现时可在同一批输入上同时统计出现过的码字数和码字熵。这里每个坐标占两位，翻转一位只改变一个坐标。波形失真还取决于该位的权重和解码器对这个坐标的敏感度。</p>
 <p>实际跨库复现时还须盯住两处易踩细节：一是字节序方向——上文 <code>strides = ...flip(0)</code> 一行采用大端步长，而 <code>neucodec</code> 与 <code>vector-quantize-pytorch</code> 均采用小端打包 <code>cumprod([1, *levels[:-1]])</code>，混用大小端解包会把 8 个坐标静默反转；二是偶数级取整偏移——当 <code>L=4</code> 时，<code>torch.round(0 + 1.5)</code> 按“四舍六入五留双”落到 <code>2</code>，会在零点引入半格不对称，复现权重时须沿用 Mentzer 等人的偶数级偏置与收缩约定。</p>
 <h3 id="sec-2-3">2.3 张量轴序桥接与静默转置故障演示（<code>N9</code>）</h3>
 <p>不同开源仓库对离散码本的轴序约定严重分裂。在阅读完整适配器之前，先看一个 10 行故障反例：假设 2.0 s 音频经 Mimi 编码得到 <code>(1, 8, 25)</code>，而下游模块按时间主轴 <code>(B, T, Q)</code> 排布成了 <code>(1, 25, 8)</code>——若不检查就送入期望 <code>(B, Q, T)</code> 的解码器，会发生什么？</p>
@@ -942,7 +942,7 @@ with torch.no_grad():
 <h3 id="sec-4-2">4.2 S3 Tokenizer / CosyVoice 3（25 Hz 有监督 8 维 FSQ）</h3>
 <ul>
 <li><strong>官方仓库</strong>：<a href="https://github.com/FunAudioLLM/CosyVoice"><code>FunAudioLLM/CosyVoice</code></a> · 独立轻量封装：<a href="https://github.com/xingchensong/S3Tokenizer"><code>xingchensong/S3Tokenizer</code></a>（Apache-2.0）</li>
-<li><strong>关键结构与版本演进</strong>：<code>v1</code> 采用 50/25 Hz 单码本 VQ（$V=4096$）；<code>v2</code> 在 SenseVoice-Large 内部插入 8D FSQ（$L=[3]^8 \implies V=6561$，25 Hz）；<code>v3</code>（CosyVoice 3）沿用 25 Hz 8D FSQ 并扩展多任务监督，由块感知因果 OT-CFM + HiFTNet 解码为 24 kHz 语音。</li>
+<li><strong>关键结构与版本演进</strong>：<code>v1</code> 采用 50/25 Hz 单码本 VQ（$V=4096$）；<code>v2</code> 在 SenseVoice-Large 内部插入 8D FSQ（$L=[3]^8 \implies V=6561$，25 Hz）；<code>v3</code>（CosyVoice 3）把 25 Hz 的 8D FSQ 移至 MinMo 语音编码器并扩展多任务监督，由块感知因果 OT-CFM + HiFTNet 解码为 24 kHz 语音。</li>
 </ul>
 <pre><code class="language-bash">git clone --recursive https://github.com/FunAudioLLM/CosyVoice.git
 cd CosyVoice
@@ -1106,7 +1106,7 @@ print(f&quot;[NeuCodec] codes={tuple(fsq_codes.shape)}, 8D FSQ [4]*8 = 800 bps -
 sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 </code></pre>
 <hr />
-<h2 id="sec-5">5. 全景选型与四层开源许可字典（后置参考，核验日期：2026-12-08）</h2>
+<h2 id="sec-5">5. 全景选型与四层开源许可字典（后置参考，资料截止：2026-12-15）</h2>
 <p>在语音与全模态开源生态中，仅看 GitHub 仓库根目录的 <code>LICENSE</code> 徽章容易遗漏商用合规风险。下表按<strong>代码许可 / 权重许可 / 上游数据与教师谱系 / 商业生产判定</strong>四层边界核验 7 个核心复现对象、拓展编解码器及 SSL 编码器（按需查表，不必通背）。</p>
 <h3 id="sec-5-1">5.1 七大核心复现对象（<code>[B-官方文档与论文]</code>）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（模型 / 仓库与主论文 / 采样率与帧率）"><table>
@@ -1132,10 +1132,10 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <tr>
 <td style="text-align: left;"><strong>S3 Tokenizer / CosyVoice 3</strong><br><a href="https://github.com/FunAudioLLM/CosyVoice">FunAudioLLM/CosyVoice</a><br><a href="https://github.com/xingchensong/S3Tokenizer">xingchensong/S3Tokenizer</a><br><code>2407.05407</code> / <code>2412.10117</code> / <code>2505.17589</code></td>
 <td style="text-align: center;">16 kHz 入 /<br>24 kHz 出<br>25 Hz</td>
-<td style="text-align: left;">有监督 SenseVoice 瓶颈<br>v1 VQ-4096 → v2/v3 8D FSQ ($3^8=6561$)，<strong>0.32 kbps</strong></td>
+<td style="text-align: left;">有监督语音编码器瓶颈<br>v1 VQ-4096 → v2/v3 8D FSQ ($3^8=6561$)，<strong>0.32 kbps</strong></td>
 <td style="text-align: left;">块感知因果流匹配<br>~150 ms 首包</td>
 <td style="text-align: left;">代码 Apache-2.0<br>权重 Apache-2.0</td>
-<td style="text-align: left;">SenseVoice-Large 多语语音表征与多任务监督；<strong>商用友好</strong></td>
+<td style="text-align: left;">v2 用 SenseVoice-Large，v3 用 MinMo，见 <a href="https://arxiv.org/html/2505.17589v2">CosyVoice 3 图 2(a)</a></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>X-Codec 2.0</strong><br><a href="https://github.com/zhenye234/X-Codec-2.0">zhenye234/X-Codec-2.0</a><br>Hub: <a href="https://huggingface.co/HKUSTAudio/xcodec2">HKUSTAudio/xcodec2</a><br><code>arXiv:2502.04128</code></td>
@@ -1267,7 +1267,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <td style="text-align: left;"><strong>BigCodec</strong><br><a href="https://github.com/Aria-K-Alethia/BigCodec">Aria-K-Alethia/BigCodec</a></td>
 <td style="text-align: left;"><code>arXiv:2409.05377</code>（<strong>东京大学 &amp; 微软研究院</strong>）；159M 单码本（80 Hz，1.04 kbps）</td>
 <td style="text-align: left;">MIT / MIT</td>
-<td style="text-align: left;"><strong>非因果</strong> BiLSTM 结构，验证大编码器容量可换取单码本高保真</td>
+<td style="text-align: left;"><a href="https://arxiv.org/html/2409.05377v1">编码器</a>含两层单向 LSTM。整机为非因果配置，判断前瞻还需检查卷积和填充</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>SpeechTokenizer / WavTokenizer / DualCodec / MiMo</strong></td>
@@ -1477,8 +1477,8 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     </div>
     
     <footer class="footer-meta">
-      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>8f183a94afe5</code></div>
+      <div>信息截止：2026-12-15</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
     </footer>
   </main>
 </div>

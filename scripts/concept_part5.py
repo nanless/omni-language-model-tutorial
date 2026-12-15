@@ -867,7 +867,7 @@ def make_fig147_concept_masked_otcfm_sway_cfg() -> Path:
 
     # Bottom unified banner
     draw_box(ax, 0.18, 0.14, 13.04, 0.48,
-             "端到端协作：F5-TTS / CosyVoice / MaskGCT 组合三大机理，仅用 8–16 步 ODE 即可实现高保真零样本语音克隆！",
+             "连续流沿速度场积分。图 107 中的 MaskGCT 通过迭代填充离散 token 生成语音。",
              fc=PALETTE["bg"], ec=PALETTE["slate"], lw=1.05, fontsize=8.4, text_color=PALETTE["ink"], rounding=0.06, zorder=4)
 
     return save_concept_png(fig, FIG_DIR / "fig147_concept_masked_otcfm_sway_cfg.png")

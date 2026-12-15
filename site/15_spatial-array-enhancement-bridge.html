@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8f183a94afe5">
+<meta name="tutorial-source-digest" content="d86a6c98e5e8">
 <title>第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -401,7 +401,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -1296,7 +1296,7 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 </tr>
 </tbody>
 </table></div>
-<p>从单声道合成双耳语音时，<strong>BinauralGrad</strong>（<code>2205.14807</code>）分两阶段扩散生成，<strong>BinauralFlow</strong>（<code>2505.22865</code>）用因果网络和条件流匹配支持流式推理。<strong>SpatialSonic</strong>（<code>2410.10676</code>）用方位状态矩阵引导文本生成立体声。<strong>OmniAudio</strong>（<code>2504.14906</code>）从 $360^\circ$ 视频生成四通道 FOA。<strong>Audible World Models</strong>（<code>2609.38444</code>）把声源固定在重建的三维几何上，沿听者轨迹离线渲染空间声。</p>
+<p>从单声道合成双耳语音时，<strong>BinauralGrad</strong>（<code>2205.14807</code>）分两阶段扩散生成，<strong>BinauralFlow</strong>（<code>2505.22865</code>）用因果网络和条件流匹配支持流式推理。<strong>SpatialSonic</strong>（<code>2410.10676</code>）用方位状态矩阵引导文本生成立体声。<strong>OmniAudio</strong>（<code>2504.14906</code>）从 $360^\circ$ 视频生成四通道 FOA。<strong>Audible World Models</strong>（<code>2609.38444</code>）把声源固定在重建的三维几何上，沿听者轨迹离线渲染空间声。 <a href="https://arxiv.org/html/2612.19604v1">MovingListenerBench</a> 分双耳与 FOA、有无反射四种条件。听者右转会让静止声源相对左移，给出文字方位再测试可排查推理错误。</p>
 <h4 id="h4-深度解剖-sing-arxiv-2504-08907-如何用-单麦-物理">深度解剖：SING（<code>arXiv:2504.08907</code>）如何用“单麦 + 物理微结构”实现空间定位？</h4>
 <p>在超轻智能眼镜或胸针上，部署 4～8 支同步麦克风受限于厘米级孔径下限与多路 ADC 功耗。Mishra、Roy 等人提出的可穿戴空间音频大模型 <strong>SING</strong>（<code>arXiv:2504.08907</code>）另辟蹊径：<strong>它只用 1 支单声道麦克风，但在外部包裹一枚 3D 打印的非对称声学微腔壳体</strong>，用无源声学物理直接代替多通道硬件。</p>
 <p>其灵感来自人耳廓 HRTF，物理机制只需一行四分之一波长公式就能看懂：当声波从不同水平方位角 $\phi$ 射入非对称微腔，内部不同长度的亚厘米通道（典型程差 $\Delta L \approx 1\text{–}4\ \mathrm{cm}$）引发角度相关的多径干涉与谐振，在 $f \approx c / (2\Delta L)$ 到 $c / (4\Delta L)$ 对应的中高频段（约 <strong><code>2～7.5 kHz</code></strong>）刻出随方位角唯一漂移的<strong>方向性频谱凹口（Spectral Notches）</strong>：</p>
@@ -1405,9 +1405,9 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 f_{\mathrm{notch}, m} &= \frac{2m + 1}{2\tau_p}, \quad m = 0, 1, 2, \dots, \qquad \Delta f_{\mathrm{comb}} = \frac{1}{\tau_p}, \\
 D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathrm{dB}.
 \end{aligned} \tag{15-27}$$</p>
-<p>代入 $g_d = 1.0, g_p = 0.85$，无论延迟是多少，峰谷深恒为 $20\log_{10}(1.85 / 0.15) = \mathbf{21.82\ \mathrm{dB}}$；而在临界奇异点 $g_p = g_d$ 处，反相点能量完全抵消，凹口深度趋向 $20\log_{10}|g_d - g_p| \to -\infty\ \mathrm{dB}$。</p>
+<p>当 $g_d=1.0$、$g_p=0.85$ 时，理想峰谷深度为 $20\log_{10}(1.85/0.15)=21.82\,\mathrm{dB}$。两路增益趋于相等时，理想反相点的幅度趋于零，谷底电平趋于负无穷，而峰值减谷底所得的深度趋于正无穷。延迟决定相邻凹口的频率间隔。</p>
 <p><strong>为何 <code>5 ms</code>（$\Delta f_{\mathrm{comb}} = 200\ \mathrm{Hz}$）会成为心理声学悬崖？</strong> 在人声核心频段 <code>1～2 kHz</code>，人耳听觉等效矩形带宽（ERB 临界频带）约为 <code>130～240 Hz</code>。</p>
-<p>一旦 $\tau_p \gtrsim 5\text{–}10\ \mathrm{ms}$ 使 $\Delta f_{\mathrm{comb}} \le \mathrm{ERB}$，多道峰谷挤进单个或相邻临界频带，立刻诱发金属染色与周期为 $1/\tau_p$ 的重复音高感；反观 <code>1.5 ms</code>（$\Delta f = 667\ \mathrm{Hz}$），凹口远宽于 ERB，自然融入房间声学。实验 <code>E15-12</code> 核对了各档延迟：</p>
+<p>一旦 $\tau_p \gtrsim 5\text{–}10\ \mathrm{ms}$ 使 $\Delta f_{\mathrm{comb}} \le \mathrm{ERB}$，多道峰谷挤进单个或相邻临界频带，立刻诱发金属染色与频率为 $1/\tau_p$ 的重复音高感；反观 <code>1.5 ms</code>（$\Delta f = 667\ \mathrm{Hz}$），凹口远宽于 ERB，自然融入房间声学。实验 <code>E15-12</code> 核对了各档延迟：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（系统延迟档位 / 对应代表架构）"><table>
 <thead>
 <tr>
@@ -1487,8 +1487,8 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <p><strong>🎧 耳机 A/B 对比试听（Group C：请先调低音量并戴耳机）</strong>：<a href="../codes/chapters/ch15/audio/ch15_08_hearing_aid_comb_12ms_vs_2ms.wav"><strong>ch15_08_hearing_aid_comb_12ms_vs_2ms.wav</strong></a><audio class="audio-sample" controls preload="none" aria-label="ch15_08_hearing_aid_comb_12ms_vs_2ms.wav" src="../codes/chapters/ch15/audio/ch15_08_hearing_aid_comb_12ms_vs_2ms.wav">请使用上方 WAV 链接下载。</audio>（<code>3.20 s</code>、<code>16 kHz</code> 双声道，增益 <code>0.6381</code>），左/右耳有效电平均为 <code>-16.68 dBFS</code>。</p>
 <ul>
 <li><strong>前半段 <code>[0.10, 1.42] s</code>（<code>12 ms</code> 延迟，<code>44</code> 道凹口）</strong>：三个元音音节带着明显“扣在铁皮罐里说话”的空洞金属染色；</li>
-<li><strong>静默停顿 <code>[1.42, 1.78] s</code></strong>（间隔 <code>0.36 s</code>）；</li>
-<li><strong>后半段 <code>[1.78, 3.10] s</code>（<code>2 ms</code> 超低延迟，<code>7</code> 道宽缓起伏）</strong>：完全相同的三音节瞬间变得清澈自然、金属罐感一扫而空！</li>
+<li><strong>过渡段 <code>[1.42, 1.78] s</code></strong>。开头还有前一段的延迟尾音。</li>
+<li><strong>后半段 <code>[1.78, 3.10] s</code></strong>。延迟为 <code>2 ms</code>，有 7 道凹口。两段合成的元音顺序相同，但基频和相位不同。要单独比较延迟，须把同一条干声复制两次再施加处理。</li>
 </ul>
 <p><strong>本小节失效边界</strong>：使用高隔音封闭式耳塞（直达漏声衰减 <code>&gt; 20 dB</code>）时，外部漏声梳状滤波减弱，但佩戴者自身骨传导语音仍会在低频与处理声干涉产生“自身声音梳状染色”，因此封闭式助听器通常仍须将端到端延迟压在 <code>&lt;= 6～8 ms</code>。</p>
 </blockquote>
@@ -1596,7 +1596,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <td><strong>FOA / AmbiX 空间表征</strong></td>
 <td>4 通道同步保相传输，单时频点稀疏主导声源</td>
 <td>将 FOA 混缩为单通道 $W_{\mathrm{FOA}}$ 使方向 Fisher 信息恒为零；独立通道 <code>90°</code> 相位失真凭空制造 <code>0.595</code> 伪扩散度</td>
-<td>向空间大模型显式输入有功声强矢量与扩散度（Spatial-Omni / SAIL），或采用联合保相编码</td>
+<td>向空间大模型显式输入有功声强矢量与扩散度（迁移方案，SAIL 原生输入为双耳信号），或采用联合保相编码</td>
 </tr>
 <tr>
 <td><strong>SING 单麦物理微结构</strong></td>
@@ -2155,8 +2155,8 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="14_evaluation-benchmarks-selection.html">← 第 14 章 · 数据集、定量榜单、评测红线与系统选型验收</a><a href="16_continuous-and-diffusion-audio-lm.html">第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 →</a></nav>
     <footer class="footer-meta">
-      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>8f183a94afe5</code></div>
+      <div>信息截止：2026-12-15</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
     </footer>
   </main>
 </div>

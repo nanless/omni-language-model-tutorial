@@ -2,7 +2,7 @@
 
 [English](#english)
 
-> **收录规模与覆盖范围**：本术语表共收录全书 **151 个**核心专业术语（满足 $\ge 120$ 规范门槛），完整覆盖《全模态与语音语言模型教程》25 篇主文档（导读、入门前哨、第 0～19 章及附录 A/B/C，信息截止 `2026-12-08`）。每条术语统一提供**中文规范译名**、**英文规范全称与简称**、**一句话精确定义**以及**全书首次出现/主讲章节**；跨学科数学符号约定与跨仓库张量轴序桥接请同步查阅[附录 A（第 20 章）](../chapters/20_appendix-symbols-math.md#sec-20-3)。
+> **收录规模与覆盖范围**：本术语表共收录全书 **151 个**核心专业术语（满足 $\ge 120$ 规范门槛），完整覆盖《全模态与语音语言模型教程》25 篇主文档（导读、入门前哨、第 0～19 章及附录 A/B/C，信息截止 `2026-12-15`）。每条术语统一提供**中文规范译名**、**英文规范全称与简称**、**一句话精确定义**以及**全书首次出现/主讲章节**；跨学科数学符号约定与跨仓库张量轴序桥接请同步查阅[附录 A（第 20 章）](../chapters/20_appendix-symbols-math.md#sec-20-3)。
 
 ## 主题分组快速导航
 
@@ -311,7 +311,7 @@
 
 ## English
 
-This bilingual glossary catalogs **151 core technical terms** across all 25 chapters and appendices of *Omni & Speech Language Model Tutorial* (cutoff `2026-12-08`). Each numbered row pairs the canonical Chinese term, official English name and acronym, a one-sentence definition, and the first-appearance or primary chapter section.
+This bilingual glossary catalogs **151 core technical terms** across all 25 chapters and appendices of *Omni & Speech Language Model Tutorial* (cutoff `2026-12-15`). Each numbered row pairs the canonical Chinese term, official English name and acronym, a one-sentence definition, and the first-appearance or primary chapter section.
 
 English readers can jump straight to the [A–Z acronym index](#az-index) for rapid symbol lookup or browse the seven thematic groups: [Group 1](#group-1) (`#001–#030`, Ch 0–2), [Group 2](#group-2) (`#031–#047`, Ch 3), [Group 3](#group-3) (`#048–#078`, Ch 4–8), [Group 4](#group-4) (`#079–#092`, Ch 9–10), [Group 5](#group-5) (`#093–#109`, Ch 11–12), [Group 6](#group-6) (`#110–#124`, Ch 13–14), and [Group 7](#group-7) (`#125–#151`, Ch 15–22).
 

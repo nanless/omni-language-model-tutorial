@@ -12,6 +12,7 @@ It never installs, builds, imports, or executes upstream code, models, or datase
 from __future__ import annotations
 
 import argparse
+from datetime import date
 import hashlib
 import json
 import math
@@ -782,7 +783,7 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 return 2
 
-        verified_date = str(lock_data.get("commit_verified_date") or "2026-12-08")
+        verified_date = date.today().isoformat()
         updated_records: list[dict[str, object]] = []
         for entry in selected:
             url = str(entry["url"])

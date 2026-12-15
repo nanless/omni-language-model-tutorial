@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8f183a94afe5">
+<meta name="tutorial-source-digest" content="d86a6c98e5e8">
 <title>第 19 章 · 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -401,7 +401,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -734,7 +734,7 @@ window.MathJax = {
 <blockquote>
 <p><strong>明确范围边界说明</strong>：本节仅从信号处理、延迟建模与表征编码视角剖析神经/无声语音解码与构音运动学压缩原理，不涉及神经外科电极植入手术方案或临床医疗器械操作规程。</p>
 </blockquote>
-<p>前两条轴处理的仍是空气传播的声压波形。如果发声通道因重度瘫痪或 ALS 受损，或在嘈杂机舱、私密办公区需要“默读无声交互”，输入信号就会发生彻底的物理载体偏移——从声压变成<strong>大脑运动皮层神经电信号（ECoG / 皮层内微电极 / MEG / EEG）</strong>或<strong>面部与颈部构音肌肉的表面肌电（sEMG）</strong>。奇妙的是，理解生物电语音解码的一把关键钥匙，恰恰在于反问一个经典声学问题：<strong>为什么人类语音可以被压缩到远低于原始声学熵的极低码率而不失可懂度？</strong></p>
+<p>把传感器读数转为语音之前，先写清楚模型要预测什么。以 <a href="https://arxiv.org/html/2612.21590v1">Kim 与 Lee 的脑电实验</a> 为例，受试者低声耳语，研究者比较时域和频谱特征对元音存在与否的判别。这项任务给定了发声条件。若要证明可以在完全无声时连续解码任意句子，还需另外设计数据和评测。</p>
 <h3 id="sec-19-2-1">19.2.1 物理与信息论直觉：构音器官的 5～15 Hz 带宽与脑机语音的因果延迟墙</h3>
 <p>声压波形以每秒数万次的高频振荡充满空气，但其背后的物理发声引擎——舌尖、舌面、舌背、上下唇、下颌、软腭与声门——是一套受肌肉质量与惯性严格约束的<strong>低维平滑物理动力学系统</strong>。人类说话时，这些构音器官的机械运动轨迹带宽被天然限制在 <strong>$5\sim 15\ \mathrm{Hz}$</strong> 之内。声学波形的高频细节，本质上只是低频缓慢变化的声道几何形状调制声带激励或湍流噪声所产生的次生结果。</p>
 <blockquote>
@@ -1008,7 +1008,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 </tr>
 </tbody>
 </table></div>
-<p><strong>盲听自测</strong>：对比 <code>ch19_birdsong_fm_chirp.wav</code> 与 <code>ch19_birdsong_aliased_8k.wav</code> 在 <code>0.12 s</code> 与 <code>0.76 s</code> 的音高走向——为什么原本一路向上的鸟鸣在降采样后反而听出“先降后升”的折纸怪声？再听工业轴承对，辨识故障录音中贴在低频轴鸣之上的高频金属哒哒脉冲。</p>
+<p><strong>盲听自测</strong>。比较原始与 8 kHz 混叠版本。第一声从 <code>0.12 s</code> 起上扫，越过 4 kHz 后折返，主峰总体先升后降。第二声从 <code>0.76 s</code> 起是下扫。再听轴承对照，注意低频轴鸣上的短促脉冲。</p>
 </blockquote>
 <h3 id="sec-19-3-4">19.3.4 生物声学与工业异常检测基础模型演进表</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（模型或挑战赛 / 机构与核验出处）"><table>
@@ -1630,8 +1630,8 @@ $$</p>
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="18_embodied-av-avatars-gui-agents.html">← 第 18 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a><a href="20_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱 →</a></nav>
     <footer class="footer-meta">
-      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>8f183a94afe5</code></div>
+      <div>信息截止：2026-12-15</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
     </footer>
   </main>
 </div>

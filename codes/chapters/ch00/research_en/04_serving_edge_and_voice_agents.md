@@ -59,13 +59,13 @@ The repository root `.venv` locks only six zero-GPU packages. Separate cloud PyT
 # Env A: Cloud multi-stage omni serving (vLLM / vLLM-Omni / SGLang-Omni)
 uv venv ~/venvs/omni-serving-cuda --python 3.11
 source ~/venvs/omni-serving-cuda/bin/activate
-uv pip install "vllm" "vllm-omni" "soundfile" "optimum-quanto" "requests"
+uv pip install "vllm==0.34.0" "vllm-omni==0.34.0" "soxr" "librosa" "soundfile" "optimum-quanto" "requests"
 
 # Env B: Real-time WebRTC Voice Agent + MCP (LiveKit / Pipecat + Smart-Turn v3 + MCP SDK)
 uv venv ~/venvs/omni-voice-agent --python 3.11
 source ~/venvs/omni-voice-agent/bin/activate
-uv pip install "livekit-agents[silero,turn-detector,openai]~=1.4" \
-               "pipecat-ai[daily,silero,local-smart-turn-v3,deepgram,openai,cartesia]" \
+uv pip install "livekit-agents[openai]==1.9.3" "livekit-plugins-openai==1.9.3" \
+               "pipecat-ai[daily,silero,deepgram,openai,cartesia]==1.18.0" \
                "mcp" "pytest" "pytest-asyncio" "python-dotenv"
 ```
 
@@ -75,7 +75,7 @@ These seven flags account for the most common production outages across serving,
 
 | Flag / Contract | Why Set It | What Breaks When Misconfigured |
 | :--- | :--- | :--- |
-| **`--max-model-len` (`vLLM` / `vLLM-Omni`)** | Bounds per-session AV context window and upfront KV-cache VRAM reservation | Too small truncates dialogue history; leaving huge defaults (32k/128k) reserves all VRAM at startup and OOMs single GPUs |
+| **`--max-model-len`** | Bound the prompt and output length of a request. Count expanded audio and image tokens as well as the generation budget | A context beyond cache capacity can prevent startup. Check per-stage memory allocation, concurrency and actual KV usage |
 | **`exclude=["layers.10*", "layers.11*", "output_proj"]`** | Enforces the `T-Mimi` heterogeneous quantization rule keeping final two vocoder layers and waveform head in FP32 | Quantizing straight to the waveform projection head in INT4/INT8 injects harsh metallic hiss (hear Ch. 13 failure WAVs) |
 | **`llama_memory_seq_add(..., -n_discard)`** | Shifts surviving suffix RoPE positions left after `llama.cpp-omni` evicts stale KV history | Omitting this call leaves a position gap in KV space; after ~40 s of dialogue, broken relative offsets produce garbled output |
 | **`VADParams(stop_secs=0.2)` + `Smart-Turn v3`** | Lets Pipecat's Silero VAD cut short pause candidates fast, delegating true turn-end to the semantic analyzer | Keeping a legacy 0.8 s VAD tail adds 600 ms of dead air before semantic turn detection even runs (see Schmitt hysteresis bounds in [`fig159`](../../../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png)) |
@@ -325,34 +325,34 @@ Beyond 1 Hz unit-slicing, 2025–2026 neural full-duplex models and acoustic fro
 
 ## 5. Cloud Serving Engines, Flow Distillation & Heterogeneous Quantization CLI (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
-Roofline bandwidth modeling and SQNR theory live in Chapter 13 `§13.1–13.4` and [Handbook 06](06_benchmarks_errata_and_licenses.md). This section concentrates on five cloud serving engines, runnable launch and quantization commands, and few-step flow distillation pointers.
+**Version check, 2026-12-15.** [vLLM 0.35.0](https://github.com/vllm-project/vllm/releases/tag/v0.35.0) is a final release. The corresponding [vLLM-Omni 0.35.0rc1](https://github.com/vllm-project/vllm-omni/releases/tag/v0.35.0rc1) shipped on December 12 as a release candidate. The recipes below pin both projects to 0.34.0. Record resolved dependencies and GPU drivers, then test upgrades in isolation. Chapter 13 gives historical benchmarks. Those numbers do not measure these releases.
 
 ### 5.1 Five Production Cloud Serving Engines & Launch Recipes (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
 | Engine & Official Repo | Core Architecture & Multimodal Support | Latency / Concurrency Profile (see Ch. 13 & HB-06) | Best Fit |
 | :--- | :--- | :--- | :--- |
-| **[vllm-project/vllm](https://github.com/vllm-project/vllm)** (Apache-2.0) | Core high-throughput engine with native multimodal audio inputs and `/v1/audio/transcriptions` | Natively serves `Whisper`, `Qwen2-Audio`, `Voxtral-Mini-4B-Realtime`, `Ultravox`, and `Gemma` audio-language models | Single-stage audio understanding, streaming ASR, and standard OpenAI audio APIs |
-| **[vllm-project/vllm-omni](https://github.com/vllm-project/vllm-omni)** (Apache-2.0) | Disaggregated multi-stage pipeline (`OmniRouter` + async `OmniConnector`), elastic pools, per-stage CUDA Graph | Decouples Thinker / Talker / vocoder; on 1×A100 Qwen3-Omni cuts its own unoptimized non-streaming baseline `426,078 ms → 1,164 ms` (`-99.73%`, vs. HF offline `336.10 s → 934 ms`), and on 1×H200 Qwen3-TTS cuts HF `15,513 ms → 64 ms` (`242.39×`) |
-| **[sgl-project/sglang-omni](https://github.com/sgl-project/sglang-omni)** (Apache-2.0) | Decoupled control/data relay planes (SHM/NCCL/NIXL/Mooncake), RadixAttention prefix reuse, `/v1/realtime` | Zero recomputation on shared multi-turn AV prefixes; CUDA-Graph streaming CFM Talker throughput | Long-context multi-turn AV dialogue with aggressive prefix sharing |
+| **[vllm-project/vllm](https://github.com/vllm-project/vllm)** (Apache-2.0) | Core high-throughput engine with native multimodal audio inputs and `/v1/audio/transcriptions` | Natively serves `Whisper`, `Qwen2-Audio`, [`Voxtral-Mini-4B-Realtime`](https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602), `Ultravox`, and `Gemma` audio-language models | Single-stage audio understanding, streaming ASR, and standard OpenAI audio APIs |
+| **[vllm-project/vllm-omni](https://github.com/vllm-project/vllm-omni/releases/tag/v0.34.0)** (Apache-2.0) | Independent stages with duplex sessions pinned to a replica group across nodes | Test interruption and resumption with Haru-4B. Measure Ming-3.0-TTS Tiny streaming synthesis separately | Multistage serving and duplex session scaling |
+| **[sgl-project/sglang-omni](https://github.com/sgl-project/sglang-omni)** (Apache-2.0) | Separate scheduling and transport with stage-specific backends | Track reusable prefix length and hit rate. Check session history after interruption | Multi-turn audiovisual dialogue and streaming speech generation |
 | **[vox-serve/vox-serve](https://github.com/vox-serve/vox-serve)**<br>`arXiv:2602.00269` | Spatial GPU **SM partitioning** + **three-urgency async lanes** protecting first packets and playback deadlines | High-density single-H100 serving under strict 200 ms TTFA SLO and zero playback stalls | Single-GPU or small-cluster SpeechLM serving with tight TTFA SLOs |
 | **[NVIDIA/TensorRT-LLM](https://github.com/NVIDIA/TensorRT-LLM) + Triton** | Compiled C++/CUDA kernel fusion + Triton Decoupled gRPC and BLS zero-copy GPU handoffs | Ultra-high Whisper-v3-turbo batch RTFx; low first-packet latency on CosyVoice 2 with `use_spk2info_cache` | Latency-critical private enterprise deployments of fixed ASR/TTS models |
 
 ```bash
-# Recipe 1: Core vLLM serving FP8 quantized real-time audio transcription (explicit max-model-len caps KV VRAM)
-CUDA_VISIBLE_DEVICES=0 vllm serve mistralai/Voxtral-Mini-4B-Realtime-2602 \
-  --quantization fp8 --max-model-len 4096 --port 8090 --tokenizer-mode mistral
+# Run the two recipes separately in environment A. Check versions before starting a service.
+python -c "from importlib.metadata import version as v; print(v('vllm'), v('vllm-omni'))"
+CUDA_VISIBLE_DEVICES=0 VLLM_DISABLE_COMPILE_CACHE=1 vllm serve mistralai/Voxtral-Mini-4B-Realtime-2602 --compilation_config '{"cudagraph_mode":"PIECEWISE"}' --port 8090
 
-# Recipe 2: vLLM-Omni 2-GPU disaggregated Qwen3-Omni-30B-A3B (Stage 0 Thinker + Stage 1 Talker)
-CUDA_VISIBLE_DEVICES=0 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
-  --omni --port 8091 --stage-id 0 --max-model-len 8192 \
-  --omni-master-address 127.0.0.1 --omni-master-port 26000 &
+# Recipe 2 uses the bundled two-GPU CUDA profile on one host. One command launches all three stages.
+CUDA_VISIBLE_DEVICES=0,1 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
+  --omni --port 8091
 
-CUDA_VISIBLE_DEVICES=1 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
-  --omni --stage-id 1 --headless \
-  --omni-master-address 127.0.0.1 --omni-master-port 26000
+# In a second terminal, probe reachability and model registration. Neither probe measures time to first audio.
+curl --fail --silent --show-error http://127.0.0.1:8091/health
+curl --fail --silent --show-error http://127.0.0.1:8091/v1/models
+# Use a controlled development environment for both service ports.
 ```
 
-> **VRAM Sizing & `OmniConnector` Note**: `Qwen3-Omni-30B-A3B` Stage 0 BF16 weights alone occupy ~61 GiB, requiring `>= 80 GiB` VRAM per GPU unless you add `--quantization fp8` or shard with tensor parallelism. Production disaggregated deployments should also pin `OmniConnector` transport explicitly via `--stage-configs-path` (SHM intra-node vs. NCCL inter-node) and warm up Talker CUDA Graphs before admitting live sessions.
+> Follow the [0.34.0 launch example](https://docs.vllm.ai/projects/vllm-omni/en/v0.34.0/user_guide/examples/online_serving/qwen3_omni/). Check the [device map](https://github.com/vllm-project/vllm-omni/blob/v0.34.0/vllm_omni/deploy/qwen3_omni_moe.yaml) for stage 0 on device 0 and stages 1 and 2 on device 1. Platform overrides can change placement. Use `--deploy-config` for custom deployments. Check the [resolved profile](https://docs.vllm.ai/projects/vllm-omni/en/v0.34.0/configuration/stage_configs/). Any `model_runner: v1` stage prevents startup. Time a real request and distinguish the first decodable audio chunk from actual playback.
 
 ### 5.2 Heterogeneous Quantization Rules, CLI Recipes & Few-Step Flow Distillation Anchors (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
@@ -477,9 +477,9 @@ if __name__ == "__main__":
 
 ---
 
-## 6. Postponed Reference Catalog: On-Device & Mobile Speech/Omni Runtimes (Verified: 2026-12-08)
+## 6. Postponed Reference Catalog: On-Device & Mobile Speech/Omni Runtimes (As of 2026-12-15)
 
-When zero cloud round-trip latency, offline privacy, or unit cost dictate on-device execution, match the runtime to target silicon across native C++, Apple Silicon, mobile NPU, and browser WebGPU stacks:
+The table retains the December 8 selection baseline. **December 9 update.** [LiteRT-LM 0.20.2](https://github.com/google-ai-edge/LiteRT-LM/releases/tag/v0.20.2) fixed excess Metal buffer bindings during GPU subgraph partitioning in open-source Bazel builds. If Gemma 4 E2B fails shader compilation on Apple Silicon, check whether the runtime came from source or a binary distribution. The 0.20.1 Swift XCFramework and C API archives already contained the fix.
 
 | Edge Runtime & Repo | Backend & Quantization Traits | Verified Models & Measured Performance | Engineering & Silicon / License Traps |
 | :--- | :--- | :--- | :--- |
@@ -520,17 +520,17 @@ Half of Voice Agent reliability sits outside the neural model—in transport, se
 Check turn-detector and framework licenses together before selecting an orchestrator:
 
 - **`livekit/agents`** is Apache-2.0, but **`livekit/turn-detector`** uses the **LiveKit Model License**, which restricts execution to inside LiveKit Agents and prohibits extraction into third-party frameworks.
-- **`pipecat-ai/pipecat`** and the acoustic-semantic endpoint model **`pipecat-ai/smart-turn` (v3, ~8 MB ONNX CPU)** are pure **BSD-2-Clause**; paired with MIT-licensed **`snakers4/silero-vad`**, they form a 100% unencumbered commercial stack.
+- Check the framework, endpoint detector and hosted services separately. Open-source terms for Pipecat and Smart-Turn do not cover Daily, Deepgram, OpenAI or Cartesia services.
 - **`TEN-framework` / `TEN-VAD`** adds **non-OSI restrictions** atop Apache-2.0 (barring end-user device deployment and Agora competitive use); clear with legal counsel or use `silero-vad` (MIT).
 
-#### Blueprint A: LiveKit Agents v1.4+ Full-Duplex Semantic Turn Detection
+#### Blueprint A. LiveKit Agents 1.9.3 with server-side turn detection
 
 ```python
 from dotenv import load_dotenv
 from livekit import agents
 from livekit.agents import Agent, AgentServer, AgentSession, TurnHandlingOptions
-from livekit.plugins import openai, silero
-from livekit.plugins.turn_detector.multilingual import MultilingualModel
+from livekit.plugins import openai
+# Set LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET and OPENAI_API_KEY in the environment.
 
 load_dotenv()
 server = AgentServer()
@@ -540,13 +540,13 @@ server = AgentServer()
 async def entrypoint(ctx: agents.JobContext):
     await ctx.connect()
     session = AgentSession(
-        vad=silero.VAD.load(),
-        llm=openai.realtime.RealtimeModel(),  # Or swap in cascaded STT + LLM + TTS plugins
-        turn_handling=TurnHandlingOptions(turn_detection=MultilingualModel()),
+        llm=openai.realtime.RealtimeModel(model="gpt-realtime-2.1"),
+        turn_handling=TurnHandlingOptions(turn_detection="realtime_llm"),
+        # The realtime model alone commits turns.
     )
     await session.start(
         room=ctx.room,
-        agent=Agent(instructions="You are a concise, natural full-duplex voice assistant."),
+        agent=Agent(instructions="You are a concise voice assistant."),
     )
     await session.generate_reply(instructions="Greet the user warmly.")
 
@@ -555,11 +555,11 @@ if __name__ == "__main__":
     agents.cli.run_app(server)
 ```
 
-> **Competing Turn-Detector Warning**: `openai.realtime.RealtimeModel()` enables server-side audio VAD by default, whereas `MultilingualModel()` is a **text-based** EOT detector that requires live STT transcripts. Combining both without coordinating `RealtimeModel(turn_detection=...)` or enabling `input_audio_transcription` causes competing triggers or silent fallback to raw VAD; pair `MultilingualModel()` with a cascaded STT+LLM+TTS pipeline, or explicitly configure server-side `turn_detection` on `RealtimeModel`.
+> [LiveKit Agents 1.9.3](https://github.com/livekit/agents/releases/tag/livekit-agents@1.9.3) shipped on December 14. These [turn options](https://docs.livekit.io/reference/agents/turn-handling-options/) select the realtime model’s own detector. A text-based replacement requires streaming transcripts and coordination with automatic server replies. Test a sentence with a pause and verify that the user turn commits once. Preserve separate test tracks before multichannel input is mixed into a mono STT or VAD stream.
 
-#### Blueprint B: 100% Permissive (BSD-2-Clause + MIT) Pipecat + Smart-Turn v3
+#### Blueprint B. Pipecat 1.18.0 and Smart-Turn v3
 
-The frame flow below follows seven clear stages: `WebRTC input -> fast Silero silence candidate (0.2 s) -> Deepgram STT -> user_agg + Smart-Turn v3 semantic stop -> LLM -> Cartesia TTS -> WebRTC output -> assistant_agg`:
+Configure VAD and turn-end strategies on the [Pipecat 1.18.0 user aggregator](https://github.com/pipecat-ai/pipecat/blob/v1.18.0/src/pipecat/processors/aggregators/llm_response_universal.py#L138-L203). Short silences are candidates for Smart-Turn to evaluate. [PipelineWorker](https://github.com/pipecat-ai/pipecat/blob/v1.18.0/src/pipecat/pipeline/worker.py) and [WorkerRunner](https://github.com/pipecat-ai/pipecat/blob/v1.18.0/src/pipecat/workers/runner.py) manage the pipeline.
 
 ```python
 import asyncio
@@ -569,8 +569,8 @@ from pipecat.audio.turn.smart_turn.local_smart_turn_v3 import LocalSmartTurnAnal
 from pipecat.audio.vad.silero import SileroVADAnalyzer
 from pipecat.audio.vad.vad_analyzer import VADParams
 from pipecat.pipeline.pipeline import Pipeline
-from pipecat.pipeline.runner import PipelineRunner
-from pipecat.pipeline.task import PipelineParams, PipelineTask
+from pipecat.workers.runner import WorkerRunner
+from pipecat.pipeline.worker import PipelineParams, PipelineWorker
 from pipecat.processors.aggregators.llm_context import LLMContext
 from pipecat.processors.aggregators.llm_response_universal import (
     LLMContextAggregatorPair,
@@ -587,7 +587,7 @@ load_dotenv(override=True)
 
 
 async def main(room_url: str, token: str):
-    # 1) Set a short 0.2 s VAD tail: flag pause candidates fast and let Smart-Turn v3 decide turn-end
+    # The transport supplies audio. The user aggregator detects turn endings.
     transport = DailyTransport(
         room_url,
         token,
@@ -595,7 +595,7 @@ async def main(room_url: str, token: str):
         DailyParams(
             audio_in_enabled=True,
             audio_out_enabled=True,
-            vad_analyzer=SileroVADAnalyzer(params=VADParams(stop_secs=0.2)),
+            # Configure VAD downstream in the user aggregator.
         ),
     )
     # 2) Local 8 MB ONNX semantic analyzer separates thinking pauses from true utterance completion
@@ -603,27 +603,27 @@ async def main(room_url: str, token: str):
         stop=[TurnAnalyzerUserTurnStopStrategy(turn_analyzer=LocalSmartTurnAnalyzerV3())]
     )
     context = LLMContext(messages=[{"role": "system", "content": "Be helpful and concise."}])
-    agg = LLMContextAggregatorPair(context, user_params=LLMUserAggregatorParams(strategies=strategies))
-
+    params = LLMUserAggregatorParams(user_turn_strategies=strategies, vad_analyzer=SileroVADAnalyzer(params=VADParams(stop_secs=0.2)))
+    agg = LLMContextAggregatorPair(context, user_params=params)
     # 3) Wire the unidirectional async frame pipeline across 7 processor nodes
     pipeline = Pipeline([
-        transport.input(),     # Ingest WebRTC user audio and emit Silero VAD frames
+        transport.input(),
         DeepgramSTTService(api_key=os.getenv("DEEPGRAM_API_KEY")),
         agg.user(),            # Aggregate user transcript + Smart-Turn v3 commit decision
-        OpenAILLMService(api_key=os.getenv("OPENAI_API_KEY"), model="gpt-4o-mini"),
-        CartesiaTTSService(api_key=os.getenv("CARTESIA_API_KEY"), voice_id="79a125e8-cd45-4c13-8a67-188112f4dd22"),
-        transport.output(),    # Stream 20 ms audio frames over WebRTC (flushes instantly on barge-in)
+        OpenAILLMService(api_key=os.environ["OPENAI_API_KEY"], settings=OpenAILLMService.Settings(model=os.environ["OPENAI_MODEL"])),
+        CartesiaTTSService(api_key=os.environ["CARTESIA_API_KEY"], settings=CartesiaTTSService.Settings(voice=os.environ["CARTESIA_VOICE_ID"])),
+        transport.output(),
         agg.assistant(),       # Log assistant turns downstream; pair with client played_ms rollback to avoid phantom context
     ])
-    task = PipelineTask(pipeline, PipelineParams(allow_interruptions=True, enable_metrics=True))
-    await PipelineRunner().run(task)
+    worker = PipelineWorker(pipeline, params=PipelineParams(enable_metrics=True))
+    await WorkerRunner().run(worker)
 
 
 if __name__ == "__main__":
     asyncio.run(main(os.environ["DAILY_ROOM_URL"], os.environ["DAILY_TOKEN"]))
 ```
 
-> **Phantom-Context Boundary**: At fast TTS synthesis speeds (`RTF ~ 0.1`), placing `agg.assistant()` after `transport.output()` alone does not eliminate phantom context because outbound WebRTC playout queues still buffer 1–3 s of unplayed audio frames. Pair it with client-reported `played_ms` truncation and generation fencing as detailed in [`HB-07`](07_capstone_voice_agent_and_omni_sft.md) §2.2–§2.3.
+> **Run and verify.** Supply a Daily room URL and token, along with credentials for Deepgram, OpenAI and Cartesia. Set `OPENAI_MODEL` and `CARTESIA_VOICE_ID` to resources available to your account. Interrupt a reply and compare the `agg.assistant()` record with client-reported `played_ms`. An empty output queue can still leave audio on the device. Roll back to the played prefix and isolate late results from the previous turn, as in [HB-07](07_capstone_voice_agent_and_omni_sft.md) §§2.2–2.3.
 
 #### Blueprint C: `Kyutai Unmute` (Low-Latency Voice Shell for Any Text LLM)
 

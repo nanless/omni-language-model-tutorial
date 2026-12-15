@@ -285,6 +285,25 @@ class TestCh13LicenseAndParetoSelector(unittest.TestCase):
         self.assertEqual(r_ncsa["overall_verdict"], "PASS")
         self.assertTrue(r_ncsa["shippable"])
 
+        # A JSON null is missing evidence. Only a dependency may explicitly declare "None".
+        cleared = dict(name="toy", code="MIT", weight="MIT", data="MIT", dep="None")
+        for layer in ("code", "weight", "data", "dep"):
+            for invalid in (None, "", "  ", False, ["MIT"]):
+                with self.subTest(layer=layer, invalid=invalid):
+                    result = evaluate_four_layer_license([{**cleared, layer: invalid}], pol)
+                    self.assertEqual(result["overall_verdict"], "BLOCK")
+                    self.assertFalse(result["shippable"])
+            if layer != "dep":
+                self.assertFalse(evaluate_four_layer_license([{**cleared, layer: "None"}], pol)["shippable"])
+        for override in ({}, {"weight": None}, {"weight": "Unknown"}):
+            stack = [{"name": "Qwen2.5-Omni-3B", **override}]
+            self.assertFalse(evaluate_four_layer_license(stack, pol)["shippable"])
+        self.assertFalse(evaluate_four_layer_license([dict(name="toy", code="MIT", weight="MIT", data="MIT")], pol)["shippable"])
+        for flag in ("commercial", "on_device_edge", "allow_custom_aup",
+                     "allow_strong_copyleft", "baichuan_written_license"):
+            with self.subTest(flag=flag), self.assertRaises(ValueError):
+                evaluate_four_layer_license([cleared], {flag: "false"})
+
     def test_pareto_frontier_dominance_invariants(self):
         scenarios = build_selection_scenarios()
         for name, sc in scenarios.items():
@@ -303,6 +322,19 @@ class TestCh13LicenseAndParetoSelector(unittest.TestCase):
             # Every rejected candidate must have >= 1 reason
             for rej in res["rejected"]:
                 self.assertGreaterEqual(len(rej["reasons"]), 1, msg=name)
+
+        for required in (True, False):
+            candidates = [
+                dict(name="match", ok=required, score=1), dict(name="opposite", ok=not required, score=2),
+                dict(name="missing", score=3), dict(name="null", ok=None, score=4),
+                dict(name="text", ok="false", score=5), dict(name="int", ok=int(required), score=6),
+            ]
+            result = pareto_frontier_select(candidates, {"require_ok": required}, [("score", "max")])
+            self.assertEqual(result["pareto_names"], ["match"])
+            self.assertEqual(result["pending_constraints"], {"missing": ["ok"], "null": ["ok"]})
+            self.assertEqual({r["name"] for r in result["rejected"]}, {"opposite", "text", "int"})
+        with self.assertRaises(ValueError):
+            pareto_frontier_select([], {"require_ok": "false"}, [("score", "max")])
 
     def test_e13_experiments_determinism_and_runtime_budget(self):
         t0 = time.perf_counter()

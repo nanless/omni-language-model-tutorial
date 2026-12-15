@@ -196,7 +196,7 @@ FIGURE_CONTRACTS: tuple[FigureContract, ...] = (
     FigureContract(31, 'fig31_ch06_otcfm_nfe_tradeoff.png', 'quant', 'scripts/make_quant_part1.py', 'ch06', 'codes/chapters/ch06/reports/figure31_ch06_otcfm_nfe_tradeoff.json', None, PART1_INPUTS),
     FigureContract(32, 'fig32_ch06_cfg_formant_overshoot.png', 'quant', 'scripts/make_quant_part1.py', 'ch06', 'codes/chapters/ch06/reports/figure32_ch06_cfg_formant_overshoot.json', None, PART1_INPUTS),
     FigureContract(33, 'fig33_ch06_seed_tts_frontier.png', 'quant', 'scripts/make_quant_part1.py', 'ch06', 'codes/chapters/ch06/reports/figure33_ch06_seed_tts_frontier.json', None, PART1_INPUTS),
-    FigureContract(34, 'fig34_ch06_capt_gop_scoring.png', 'quant', 'scripts/make_quant_part1.py', 'ch06', 'codes/chapters/ch06/reports/figure34_ch06_capt_gop_scoring.json', None, PART1_INPUTS),
+    FigureContract(34, 'fig34_ch06_capt_gop_scoring.png', 'quant', 'scripts/make_quant_part1.py', 'ch06', 'codes/chapters/ch06/reports/figure34_ch06_capt_gop_scoring.json', None, tuple(sorted((*PART1_INPUTS, 'codes/chapters/ch06/core/tts_align_prosody.py')))),
     FigureContract(35, 'fig35_ch07_clap_infonce_matrix.png', 'quant', 'scripts/make_quant_part1.py', 'ch07', 'codes/chapters/ch07/reports/figure35_ch07_clap_infonce_matrix.json', None, PART1_INPUTS),
     FigureContract(36, 'fig36_ch07_mmau_mmar_leaderboard.png', 'quant', 'scripts/make_quant_part1.py', 'ch07', 'codes/chapters/ch07/reports/figure36_ch07_mmau_mmar_leaderboard.json', None, PART1_INPUTS),
     FigureContract(37, 'fig37_ch07_ser_prosody_confusion.png', 'quant', 'scripts/make_quant_part1.py', 'ch07', 'codes/chapters/ch07/reports/figure37_ch07_ser_prosody_confusion.json', 2026, PART1_INPUTS),
@@ -964,7 +964,7 @@ def _oracle_fig65(m: dict[str, Any], _root: Path) -> None:
 
 
 def _oracle_fig67(m: dict[str, Any], root: Path) -> None:
-    _close(m["snapshot_date"], "2026-12-08", "fig67/snapshot_date")
+    _close(m["snapshot_date"], "2026-12-15", "fig67/snapshot_date")
     _close(m["asr_count"], 6, "fig67/asr_count")
     _close(m["understanding_count"], 11, "fig67/understanding_count")
     _close(m["tts_count"], 10, "fig67/tts_count")
@@ -2521,8 +2521,8 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
     """,
     34: """
         f:/alarm_threshold_nats
-        f:/phoneme_gop_scores/*/gop_sf_nats
-        f:/phoneme_gop_scores/*/gop_shift1_nats
+        f:/vowel_gop_scores/*/gop_sf_nats
+        f:/vowel_gop_scores/*/gop_fa_nats
     """,
     35: """
         f:/diag_sim_mean

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7f712310fb59">
+<meta name="tutorial-source-digest" content="1e98c989992c">
 <title>Source &amp; GPU Reproduction Handbooks Index · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -407,7 +407,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="../index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -507,7 +507,7 @@ window.MathJax = {
       <h1>Layer-2 Source Analysis &amp; GPU Reproduction Handbooks Index (HB-00)</h1>
 <p>This directory hosts all <strong>8 Layer-2 source-code and engineering reproduction handbooks</strong>, accompanying the book's <strong>25 core chapters, 169 bilingual architecture figures, 99 quantitative JSON reports (729 paths / 53 oracles), 338 runnable exercises, 610 unit tests, 112 listening WAV clips (spanning 18 chapters), 9 LibriVox real-voice clips, 6 browser labs, and 36 pure-NumPy kernels</strong>. Layer-1 chapters focus on durable theory and zero-GPU deterministic experiments, whereas Layer-2 handbooks cover upstream source anatomies, GPU training and serving recipes, four-layer license audits, and end-to-end delivery.</p>
 <blockquote>
-<p><strong>Information Cutoff: 2026-12-08</strong>. This tutorial incorporates only papers, models, benchmarks, pinned repository snapshots, and commercial pricing published on or before 2026-12-08; releases, API changes, or price updates after this date are not covered.</p>
+<p><strong>Information cutoff: 2026-12-15</strong>. This edition adds 22 papers and technical reports from December 2026 plus an earlier analysis of binary gradient estimators. Check the model version, split and measurement conditions before reusing a benchmark or cost estimate.</p>
 <p><strong>Beginner Reading Convention</strong>: <a href="01_codecs_and_tokenizers.html"><code>HB-01</code></a>–<a href="04_serving_edge_and_voice_agents.html"><code>HB-04</code></a> follow a uniform <strong>four-step progressive structure</strong>: start with a <strong>20-line minimal runnable Hello-World</strong>, walk through a <strong>line-by-line core upstream source anatomy</strong>, review a <strong>critical flag red-line table</strong> (why each flag exists and what breaks when misconfigured), and keep full model-selection and license catalogs at the end as lookup dictionaries so beginners never hit a wall of tables up front.</p>
 </blockquote>
 <hr />
@@ -709,7 +709,7 @@ source ~/venvs/omni-layer2/bin/activate
 <li><strong><code>[D-Indexed Only]</code></strong>: Registered in <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> without local compilation or weight download.</li>
 </ul>
 <blockquote>
-<p><strong>Primary-Source Provenance &amp; Single Source of Truth</strong>: Across all 25 core chapters and 8 handbooks, all <strong>890</strong> in-repo unique arXiv identifiers (<strong>869</strong> active indexed plus <strong>21</strong> denylisted guard entries) are live-verified against <code>arxiv.org</code>, paired with <strong>840</strong> passage-level rows in <code>paper_readings.tsv</code>; inspect them offline via <a href="../../scripts/review_evidence.py"><code>scripts/review_evidence.py</code></a> and the <a href="../../docs/evidence-review.md#english">evidence review guide</a>. <a href="../../scripts/book_manifest.json"><code>scripts/book_manifest.json</code></a> and <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> jointly enforce the 21-ID denylist and 6 retired-acronym hard gates. Date-stamped benchmarks live in <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>, and full corpora, benchmark, and four-layer license ledgers live in <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a> (<code>HB-06</code>).</p>
+<p><strong>How do I check a claim?</strong> The <a href="../../reports/reference_titles.json">title index</a> lists 892 active arXiv IDs. The <a href="../../reports/claim_readings.json">claim ledger</a> covers 29 papers and <a href="../../reports/paper_readings.tsv">bilingual passage readings</a> cover the other 863. See the <a href="../../docs/evidence-review.md#english">evidence guide</a> for scope and <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> for benchmarks, licenses and corrections.</p>
 </blockquote>
 <ul>
 <li><strong>Maintainer &amp; Contributor Entry Points</strong>: See <code>docs/README.md</code> for the companion documentation index, and <code>.agents/skills/</code> for the 6 workspace skills (<code>omni-figure-pipeline</code>, <code>omni-chapter-evidence-sync</code>, <code>omni-release-and-ci</code>, <code>omni-audio-lab-authoring</code>, <code>omni-exercises-and-kernels</code>, and <code>omni-upstream-and-benchmarks</code>).</li>
@@ -717,8 +717,8 @@ source ~/venvs/omni-layer2/bin/activate
     </div>
     
     <footer class="footer-meta">
-      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>7f712310fb59</code></div>
+      <div>Information cutoff: 2026-12-15</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
     </footer>
   </main>
 </div>

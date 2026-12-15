@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](README_EN.md)
 
-[![Cutoff: 2026-12-08](https://img.shields.io/badge/Cutoff-2026--12--08-1F5A92)](reports/snapshots/2026-12.json) [![Code: MIT](https://img.shields.io/badge/Code-MIT-237263)](LICENSE) [![Docs: CC BY-NC-SA 4.0](https://img.shields.io/badge/Docs-CC%20BY--NC--SA%204.0-5A554D)](LICENSE-DOCS)
+[![Cutoff: 2026-12-15](https://img.shields.io/badge/Cutoff-2026--12--15-1F5A92)](reports/snapshots/2026-12.json) [![Code: MIT](https://img.shields.io/badge/Code-MIT-237263)](LICENSE) [![Docs: CC BY-NC-SA 4.0](https://img.shields.io/badge/Docs-CC%20BY--NC--SA%204.0-5A554D)](LICENSE-DOCS)
 
 一套面向初学者、算法研究者与实时语音系统工程师的双语开源系统教材、零 GPU 实验台与交互式课程站，承袭《麦克风阵列信号处理》由浅入深、公式零跳步的写作体例。初学语音与全模态大模型时，你可以先在浏览器里亲耳听一听低码率压缩怎样抹平普通话四声、比较实验室 4 中级联与全双工的模拟首响时间（1,150 ms 和 320 ms，相差 830 ms），再用 **15 分钟入门前哨**在普通笔记本上跑通第一个纯 NumPy 实验。
 
@@ -12,9 +12,11 @@
 
 **25 篇中英双语主文档 · 8 篇源码与实战手册 · 36 套零 GPU 纯 NumPy 算法内核（58 个源码文件） · 338 道可运行练习 · 169 张双语原理图 · 112 段确定性试听 WAV · 6 个免安装双语浏览器实验室**
 
-代码采用 [MIT 许可证](LICENSE)，原创正文、实战手册与教学插图采用 [CC BY-NC-SA 4.0 许可证](LICENSE-DOCS)。克隆仓库后，本地双语静态课程站 [`site/index.html`](site/index.html) / [`site_en/index.html`](site_en/index.html) 与合订本 PDF [`dist/omni-lm-tutorial.pdf`](dist/omni-lm-tutorial.pdf) / [`dist/omni-lm-tutorial-en.pdf`](dist/omni-lm-tutorial-en.pdf) 均内置离线 MathJax SVG 排版且零 CDN 依赖，直接打开即可完全离线阅读正文、公式并试听音频。
+代码采用 [MIT 许可证](LICENSE)，原创正文、实战手册与教学插图采用 [CC BY-NC-SA 4.0 许可证](LICENSE-DOCS)。本地[中文站](site/index.html)和[英文站](site_en/index.html)使用离线 MathJax 和随仓 WAV，零 CDN 依赖。[中文 PDF](dist/omni-lm-tutorial.pdf) 和[英文 PDF](dist/omni-lm-tutorial-en.pdf) 可离线阅读，音频与实验室链接需联网。
 
-> **信息截止日期：2026-12-08**。本书仅采用 2026-12-08 及之前公开发布的论文、模型、基准、代码快照与商业价格信息；该日期之后的模型发布、接口变更或价格调整不在覆盖范围内。
+[按章节查看新增研究](docs/evidence-review.md#dec-2026) · [模型与 API 变更](codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)
+
+> **信息截止日期：2026-12-15**。本版新增 22 篇 12 月论文与技术报告，补入一篇二元梯度估计的理论依据。语音模型的接口状态、实验版本和实际测量日期分开标注。引用榜单或估算成本前，请核对对应的数据划分与输入条件。
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/course-cover-still.svg">
@@ -39,10 +41,10 @@
 |---|---|---|---|
 | **Lab 1** | [▶ 压缩码率与失真](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html) | [`lab01_mel_rvq_codec.html`](assets/readme/lab/lab01_mel_rvq_codec.html) | 拖动码本层数 $Q=1\sim 8$，听清语音压缩越狠为什么越发糊；**反例**：极低码率抹平普通话四声 |
 | **Lab 2** | [▶ 多流排布与时空对齐](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab02_delay_pattern_tmrope.html) | [`lab02_delay_pattern_tmrope.html`](assets/readme/lab/lab02_delay_pattern_tmrope.html) | 步进对比展平、并行、斜梯延迟（Delay Pattern）与 3D 时钟排布；**反例**：10 分钟多码本展平撑爆显存 |
-| **Lab 3** | [▶ 噪声雕琢人声与流匹配](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab03_flow_matching_ode.html) | [`lab03_flow_matching_ode.html`](assets/readme/lab/lab03_flow_matching_ode.html) | 听辨直线流匹配（OT-CFM）为何比弯曲扩散快 10 倍；**反例**：引导旋钮拧过头出现金属破音 |
-| **Lab 4** | [▶ 对讲机等待与电话抢话](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html) | [`lab04_duplex_latency_bargein.html`](assets/readme/lab/lab04_duplex_latency_bargein.html) | 体会 1150 ms 级联冷场与 320 ms 全双工实时接话及插话回滚；**反例**：咖啡馆说“嗯”触发误打断 |
-| **Lab 5** | [▶ 音频强化学习防“机器人腔”](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab05_grpo_diffro_alignment.html) | [`lab05_grpo_diffro_alignment.html`](assets/readme/lab/lab05_grpo_diffro_alignment.html) | 观察组内奖励全同导致梯度归零，以及单盯字错率如何毁掉韵律；**反例**：单指标 reward hacking 变平调机械音 |
-| **Lab 6** | [▶ 单卡省显存与 3D 声场罗盘](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab06_quantization_vram_spatial.html) | [`lab06_quantization_vram_spatial.html`](assets/readme/lab/lab06_quantization_vram_spatial.html) | 核算不同位宽下的 GPU 并发路数，戴耳机拖拽声源感受 3D 方位；**反例**：声码器 INT4 蜂鸣与单声道方向坍缩 |
+| **Lab 3** | [▶ 噪声雕琢人声与流匹配](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab03_flow_matching_ode.html) | [`lab03_flow_matching_ode.html`](assets/readme/lab/lab03_flow_matching_ode.html) | 固定步数，比较直线流与弯曲轨迹的误差。再增大引导强度，听辨过冲。 |
+| **Lab 4** | [▶ 对讲机等待与电话抢话](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html) | [`lab04_duplex_latency_bargein.html`](assets/readme/lab/lab04_duplex_latency_bargein.html) | 比较模拟首响 1,150 ms 与 320 ms。测试咖啡馆噪声中的附和、打断与回滚。 |
+| **Lab 5** | [▶ 音频强化学习防“机器人腔”](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab05_grpo_diffro_alignment.html) | [`lab05_grpo_diffro_alignment.html`](assets/readme/lab/lab05_grpo_diffro_alignment.html) | 看组内同分如何让相对优势归零，再比较模拟词错率与韵律的变化。 |
+| **Lab 6** | [▶ 单卡省显存与 3D 声场罗盘](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab06_quantization_vram_spatial.html) | [`lab06_quantization_vram_spatial.html`](assets/readme/lab/lab06_quantization_vram_spatial.html) | 比较同为 50k 步的量化结果，估算并发容量。用耳机比较空间声与单声道。 |
 
 ---
 

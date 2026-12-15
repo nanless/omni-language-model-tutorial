@@ -477,9 +477,9 @@ print(requests.post("http://localhost:8000/v1/chat/completions", json=payload, t
 
 ---
 
-## 5. Postponed Reference Catalog: 2026 Flagship Four-Layer License & Architecture Taxonomy (Verified: 2026-12-08)
+## 5. Postponed Reference Catalog: 2026 Flagship Four-Layer License & Architecture Taxonomy (As of 2026-12-15)
 
-Before deploying any speech or omni model, verify all four license boundaries together: **code license, weight license, upstream data or teacher lineage, and commercial admission**. Use these three lookup tables on demand across task tracks while avoiding common license and version misconceptions.
+Match the language before the device and precision. [TranscribePsy2](https://huggingface.co/blog/qvac/transcribepsy2) covers 25 European languages in its 0.6B version and eight in 250M-EU-sub. Compare latency and word error rate on their shared languages and the same device, then account for missing coverage. [Phonon](https://huggingface.co/blog/phonon-15-languages) now supports 15 languages for on-device synthesis. Round-trip ASR errors probe intelligibility. Use paired listening to judge expression.
 
 ### 5.1 Open ASR 2026 Pareto Frontier & Speaker Diarization (Ch. 5, `[B-Official Docs & Paper]`)
 

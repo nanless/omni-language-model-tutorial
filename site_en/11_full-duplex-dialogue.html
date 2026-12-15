@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7f712310fb59">
+<meta name="tutorial-source-digest" content="1e98c989992c">
 <title>Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -407,7 +407,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -609,7 +609,7 @@ window.MathJax = {
 <p><strong>How to read <a class="fig-ref" href="#fig-45">Figure 45</a> in three steps</strong>:</p>
 <ol>
 <li><strong>Start with panel <code>(a)</code>'s histogram and four vertical markers</strong>: Human gaps peak sharply at <code>190 ms</code> (solid blue), <code>0–400 ms</code> captures <code>77.0%</code> of turns, and <code>13.0%</code> sit in green early overlap. Moving right across architectures, <code>L2 Native Dual (265 ms)</code> hugs the human peak, <code>L1 Sidecar (520 ms)</code> drifts into the tail, and <code>L0 Cascade (1050 ms)</code> lands completely outside natural distribution.</li>
-<li><strong>Next align panel <code>(b)</code> along the $t = 0$ user-stop line</strong>: Human dialogue and <code>L3 / L2 PersonaPlex</code> hide green pre-planning or dual-stream sync inside $t \lt  0$ while the user is still speaking, exposing only <code>+200 ms</code>, <code>+150 ms</code>, or <code>+70 ms</code> of blue reply onset. By contrast, <code>L1 Freeze-Omni</code> (<code>520 ms</code> sidecar + blue <code>Speech/TTS</code>) and <code>L0 External VAD</code> (<code>VAD</code> + <code>1080 ms</code> serial cascade) start only after $t > 0$.</li>
+<li><strong>Next align panel <code>(b)</code> along the $t = 0$ user-stop line</strong>: Human dialogue and <code>L3 / L2 PersonaPlex experimental</code> hide green pre-planning or dual-stream sync inside $t \lt  0$ while the user is still speaking, exposing only <code>+200 ms</code>, <code>+150 ms</code>, or <code>+70 ms</code> of blue reply onset. By contrast, <code>L1 Freeze-Omni</code> (<code>520 ms</code> sidecar + blue <code>Speech/TTS</code>) and <code>L0 External VAD</code> (<code>VAD</code> + <code>1080 ms</code> serial cascade) start only after $t > 0$.</li>
 <li><strong>Watch the <code>1000 ms Drop-Call Doubt Line</code> on the far right</strong>: Once dead air crosses one second, callers instinctively suspect a dropped line and ask "Hello? Are you there?", colliding head-on with the delayed model reply.</li>
 </ol>
 <p>In face-to-face dialogue, speakers couple vocal TRPs with gaze shifts, head nods, and facial motion. Meta's <strong>Seamless Interaction</strong> (<code>arXiv:2506.22554</code>, over <code>4,000</code> hours of dyadic audiovisual capture and modeling) quantifies these cross-modal cues; visual driving and avatar interaction continue in <a href="18_embodied-av-avatars-gui-agents.html">Chapter 18</a>.</p>
@@ -995,7 +995,7 @@ window.MathJax = {
 </ul>
 <p><strong>Here lies the ceiling of acoustic silence timers</strong>: acoustic VAD is blind to syntax and intonation. A $400\ \mathrm{ms}$ pause after "What's the weather in Seattle today?" (complete—answer immediately) looks physically identical to a $400\ \mathrm{ms}$ pause after "I want to book next Tuesday, uh..." (incomplete—keep waiting).</p>
 <h3 id="sec-11-2-2">11.2.2 Semantic &amp; Prosodic EOT Taxonomy and Adaptive Timeout Derivation</h3>
-<p>To break the deadlock between premature cut-ins and sluggish dead air, modern voice agents layer <strong>Semantic and Prosodic End-of-Turn (EOT)</strong> detection above fast acoustic VAD. First examine how a single EOT controller works mathematically, then survey the eight-system ecosystem.</p>
+<p>After “I need a Friday … evening bus,” should the assistant have spoken during the pause? Acoustic detection finds silence. <strong>End-of-turn (EOT) detection</strong> asks whether the user has finished. <a href="https://arxiv.org/html/2612.21921v1">Fish Audio ATD</a> consumes 320 ms of user audio at a time with a token indicating whether the assistant is speaking. It can trigger a revocable draft and distinguish backchannels from interruptions during playback. Report chunk duration, processing time and the user’s wait for audio separately.</p>
 <h4 id="h4-adaptive-semantic-prosodic-eot-timeo">Adaptive Semantic-Prosodic EOT Timeout &amp; Speculative Prefill Derivation</h4>
 <p>The moment acoustic VAD spots a pause, the EOT head inspects recent streaming waveform prosody (pitch fall, final lengthening $\to p_{\mathrm{pros}} \in [0, 1]$) or streaming ASR text (grammatical closure $\to p_{\mathrm{sem}} \in [0, 1]$), fusing them into $p_{\mathrm{eot}} = w_{\mathrm{sem}} p_{\mathrm{sem}} + w_{\mathrm{pros}} p_{\mathrm{pros}}$ (e.g., $w_{\mathrm{sem}} = 0.65,\ w_{\mathrm{pros}} = 0.35$).</p>
 <p>Instead of a rigid silence cutoff, substitute $p_{\mathrm{eot}}$ into a monotonically decreasing <strong>adaptive endpoint wait window</strong>:</p>
@@ -1277,7 +1277,7 @@ window.MathJax = {
 <li><strong>A <code>440 Hz</code> tone on the user channel</strong>. The paper replaces user audio during prompting with a <code>440 Hz</code> sine wave for stable conditioning. During batched prefill, the program specifies all input streams and skips free response generation. This setup alone cannot quantify any reduction in premature speech attributable to the tone.</li>
 <li><strong>KV-cache pinning</strong>. <a href="https://github.com/NVIDIA/personaplex#endless-conversations">NVIDIA’s implementation notes</a> describe how the server pins the prompt prefix by default. With window capacity $W$ and $0\lt S_p\lt W$, the remaining $W-S_p$ slots hold recent dialogue. The prompt stays visible. The model can still assign it very little attention.</li>
 </ol>
-<p>PersonaPlex fine-tunes Moshi-7B on <strong>1,217 hours of real full-duplex calls</strong> (7,303 Fisher English calls augmented with silence and negative-offset perturbations) blended with LLM+TTS role-play dialogues at learning rates <code>LR = 2e-6 / 4e-6</code> (<code>2602.06053</code> Appendix Table 6). On Full-Duplex-Bench v1, its pure-synthetic variant hits <strong><code>70 ms</code></strong> smooth turn latency (<code>Smooth TOR = 0.992</code>), while the open Fisher-mixed release (<code>personaplex-7b-v1</code>) measures <strong><code>170 ms</code></strong> (<code>Smooth TOR = 0.908</code>), <strong><code>1.000</code></strong> interruption yielding, and <strong><code>4.210</code></strong> post-barge-in GPT-4o coherence (up from Moshi's <code>0.765</code>).</p>
+<p><strong>Choose the checkpoint before reading scores.</strong> <a href="https://arxiv.org/html/2602.06053v1">PersonaPlex Tables 2 and 6 and Appendix A</a> distinguish the experimental checkpoint from <code>personaplex-7b-v1</code>. The release adds 7,303 Fisher calls (1,217 hours) and changes the synthetic voice pipeline. Smooth turn-taking rate and latency are <code>0.992 / 70 ms</code> for the experiment and <code>0.908 / 170 ms</code> for the release. The release scores <code>0.950</code> on interruption yielding and <code>4.290</code> from GPT-4o after interruption. Multiple training changes prevent isolating the effect of real calls.</p>
 <p><strong>🎧 PersonaPlex <code>440 Hz</code> sentinel demo (<code>Group A</code> clip 5, <code>3.20 s</code> stereo, shared gain <code>1.0667</code>)</strong>. Lower the volume before listening. Follow the tone in the left channel for the first <code>1.50 s</code>, then measure the gap between the question and reply. The synthesizer sets the timing in advance.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Stereo Demo Link (Ch0 Left User / Ch1 Right System) / Timestamped Listening Cues)"><table>
 <thead>
@@ -1332,7 +1332,7 @@ window.MathJax = {
 <p><strong>How to read <a class="fig-ref" href="#fig-48">Figure 48</a> in three steps</strong>:</p>
 <ol>
 <li><strong>Panel (a)</strong>. Dialogue time starts after the prompt. With $W=2048,S_p=300$ at 12.5 Hz, eviction spans $(2048-300)/12.5=139.84$ to $2048/12.5=163.84$ seconds in continuous time. Shading denotes eviction. Timbre and persona curves are illustrative simulations.</li>
-<li><strong>Read panel <code>(b)</code>'s dual y-axis bars</strong> (blue left bars = Smooth Turn Latency $\downarrow$; hatched green right bars = Smooth TOR $\uparrow$): <code>PersonaPlex</code> synthetic hits <strong><code>70 ms / 0.99</code></strong> and the open Fisher-mixed checkpoint hits <strong><code>170 ms / 0.91</code></strong> (both beneath the <code>200 ms</code> human pause line), outpacing <code>Freeze-Omni</code> (<code>953 ms / 0.34</code>) and <code>Gemini Live v1</code> (<code>1301 ms / 0.66</code>).</li>
+<li><strong>Panel (b)</strong>. Blue bars show smooth-turn latency and hatched green bars show smooth turn-taking rate. The experimental checkpoint scores <code>70 ms / 0.99</code> and the release scores <code>170 ms / 0.91</code>. Both blue bars fall below the <code>200 ms</code> reference. The plot gives no distribution over repeated turns with the same user.</li>
 <li><strong>Engineering takeaway</strong>. Test prompt visibility, timbre retention and turn latency separately.</li>
 </ol>
 <blockquote>
@@ -1368,22 +1368,22 @@ window.MathJax = {
 <p><strong>Section Failure Boundary</strong>: In rapid-fire voice-only dialogue demanding <code>&lt;200 ms</code> barge-in and tight backchannel overlap, relying purely on <code>1 Hz</code> macro-slice gating without sub-slice interrupt hooks introduces up to <code>1.0 s</code> quantization lag, causing noticeable speech overrun.</p>
 </blockquote>
 <h3 id="sec-11-3-5">11.3.5 SyncLLM, Freeze-Omni, SALMONN-omni &amp; NemotronLabs VoiceChat</h3>
-<p>Four specialized architectures complement the three mainlines above by tackling <strong>WAN RTT jitter</strong>, <strong>LLM catastrophic forgetting</strong>, <strong>discrete codec loss</strong>, and <strong>parallel tool calling</strong>:</p>
+<p>A caller revises a request while the system is speaking. Which computations can continue, and which outputs should pause? Examine the network buffer, frozen backbone, continuous speech representation and tool interface in turn.</p>
 <ol>
 <li><strong>SyncLLM (<code>arXiv:2409.15594</code>, Meta AI &amp; UW, EMNLP 2024) — Wall-Clock Sync Chunks &amp; RTT Absorption</strong>:
    Converts Llama-3-8B into a duplex dialogue model by inserting wall-clock sync tokens every $T_c \in [160, 240]\ \mathrm{ms}$ (<code>212k</code> h synthetic + <code>2k</code> h real calls) to <strong>jointly predict $L_a$ future chunks for both speakers</strong>. Avoiding WAN underruns requires lookahead budget $L_a T_c$ to cover one-way transit plus per-chunk inference:
    <span id="eq-11-20" class="equation-anchor">$$L_a \cdot T_c \ge \frac{\mathrm{RTT}}{2} + T_{\mathrm{infer}} \implies \mathrm{RTT}_{\max} = 2\big(L_a T_c - T_{\mathrm{infer}}\big) \tag{11-20}$$</span>
    In <code>E11-14</code> ($T_c = 200\ \mathrm{ms}$, $T_{\mathrm{infer}} = 45\ \mathrm{ms}$), $L_a = 1$ handles up to <strong><code>310.0 ms</code></strong> RTT smoothly, whereas <code>420.0 ms</code> intercontinental RTT triggers a <strong><code>55.0 ms</code></strong> stall; raising $L_a = 2$ pushes stall-free RTT to <strong><code>710.0 ms</code></strong> at the cost of one extra chunk of lag.</li>
 <li><strong>Freeze-Omni (<code>arXiv:2411.00774</code>, Tencent / VITA-MLLM) — L1 Frozen-Backbone Sidecar</strong>:
-   End-to-end dual-stream tuning often incurs the "voice tax" of text-reasoning decay (Chapter 1). Freeze-Omni keeps Qwen2 <strong>strictly frozen</strong> ($\nabla_{\theta_{\mathrm{LLM}}}\mathcal{L} = \mathbf{0}$), training only a chunk encoder, TiCodec speech decoder, and an L1 3-state sidecar head. Experiment <code>E11-15</code> verifies exact <code>0.0</code> backbone gradient norm; on FDB v1 it achieves <code>3.615/5</code> post-barge-in coherence (well ahead of Moshi's <code>0.765</code>), trading off <code>0.953 s</code> smooth-turn delay.</li>
+   <a href="https://arxiv.org/html/2411.00774v1">Freeze-Omni</a> freezes the language backbone during speech input and output training. <code>E11-15</code> illustrates the update boundary with a three-state head and sets the gradient passed back to the backbone to zero ($\nabla_{\theta_{\mathrm{LLM}}}\mathcal{L} = \mathbf{0}$). Even with identical language weights, a misheard input can change the answer. Hold the question and scoring rule fixed and test text, clean speech and noisy speech separately.</li>
 <li><strong>SALMONN-omni (<code>arXiv:2505.17060</code>, ByteDance / Tsinghua, NeurIPS 2025) — Codec-Free Continuous Streaming</strong>:
    Drops discrete audio tokens entirely, feeding continuous streaming speech embeddings into Llama-3-8B and driving a continuous speech synthesizer directly. A learnable dynamic <code>thinking</code> state transitions smoothly across listening, thinking, and speaking to unify turn-taking, backchannels, echo suppression, and barge-in.</li>
 <li><strong>NemotronLabs VoiceChat (11B, <code>arXiv:2609.21967</code>, NVIDIA) — Isolated Parallel Tool-Calling Channel</strong>:
-   Splicing JSON function calls inline into clock-locked speech streams causes dead air or malformed syntax. VoiceChat pairs a streaming Fast Conformer with a hybrid Mamba/Transformer <code>Nemotron-Nano-9B</code> backbone and splits outputs across <strong>three dedicated parallel tracks</strong>: incremental RNN-T transcripts, continuous TTS decoding, and an <strong>isolated tool-calling output channel</strong>. While an API call takes $T_{\mathrm{tool}}$, the speech track starts after its TTS time-to-first-packet delay $T_{\mathrm{TTFP}}$ and speaks natural holding filler of duration $T_{\mathrm{hold}}$, compressing exposed dead air to:
+   In <a href="https://arxiv.org/html/2609.21967v2#S2.SS1">VoiceChat §2.1</a>, a streaming FastConformer feeds an auxiliary RNN-T transcription branch and the Nemotron-Nano-9B-v2-Base language backbone. The backbone receives acoustic representations directly and predicts assistant text and function calls in parallel. For the timing example, wait $T_{\mathrm{TTFP}}$ for the first packet, then start both a holding phrase of duration $T_{\mathrm{hold}}$ and a query lasting $T_{\mathrm{tool}}$. Assume result playback starts as soon as both finish.
    <span id="eq-11-21" class="equation-anchor">$$\Delta_{\mathrm{dead\text{-}air}}^{\mathrm{parallel}} = T_{\mathrm{TTFP}} + \max\!\big(0,\; T_{\mathrm{tool}} - T_{\mathrm{hold}}\big) \tag{11-21}$$</span>
-   In <code>E11-15</code> ($T_{\mathrm{tool}} = 1{,}400\ \mathrm{ms}$, $T_{\mathrm{TTFP}} = 180\ \mathrm{ms}$, $T_{\mathrm{hold}} = 1{,}100\ \mathrm{ms}$), serial blocking exposes <strong><code>1,580.0 ms</code></strong> of dead air, whereas parallel filler slashes it to <strong><code>480.0 ms</code></strong> (<strong><code>69.62%</code></strong> saved). On Full-Duplex-Bench, VoiceChat-11B sets open-source SOTA: synthetic Pause TOR <strong><code>0.153</code></strong> (CANDOR <strong><code>0.255</code></strong>), Interruption TOR <strong><code>100%</code></strong>, GPT-4o coherence <strong><code>4.330/5</code></strong>, and FDB v1.5 backchannel resumption <strong><code>93.0%</code></strong>. Audit its license carefully: weights ship under <strong><code>OpenMDW License Agreement v1.1</code></strong> (research-oriented open weights, distinct from PersonaPlex-7B's NVIDIA Open Model License).</li>
+   With $T_{\mathrm{tool}} = 1{,}400\ \mathrm{ms}$, $T_{\mathrm{TTFP}} = 180\ \mathrm{ms}$ and $T_{\mathrm{hold}} = 1{,}100\ \mathrm{ms}$, <code>E11-15</code> gives <code>1,580 ms</code> of serial silence and <code>180 + 300 = 480 ms</code> under <a class="eq-ref" href="#eq-11-21">Eq. (11-21)</a>. If the query starts at the beginning of the first-packet wait, only <code>1,400 − 180 − 1,100 = 120 ms</code> remains after the phrase, giving <code>300 ms</code> of total silence. Locate the actual dispatch time in the trace.</li>
 </ol>
-<p><strong>Closing the landscape: compact grouped landmark tables</strong>. Rather than a 20-row wall, the two <code>≤ 5</code>-column tables below anchor the major paradigms; the exhaustive 20-system archive—including <code>LSLM</code>, <code>OmniFlatten</code>, <code>Mini-Omni2</code>, <code>VITA-1.5</code>, <code>Hibiki</code>, <code>MoshiVis</code>, <code>Voila</code>, <code>Stream-Omni</code>, and <code>DuplexMamba</code>—lives in Layer-2 Handbooks <a href="research/02_asr_tts_and_omni_models.html"><code>HB-02</code></a> and <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>:</p>
+<p><strong>When has “Check Saturday instead of Friday” actually taken effect?</strong> <a href="https://arxiv.org/html/2612.14829v1">X-Live Dual</a> (<code>2612.14829v1</code>, §§3.1–3.3) shares 44 frozen layers, then uses separate dialogue and tool adapters in the final four. An action gate activates the tool branch when needed. The branches share an input prefix but cannot read each other's newly generated tokens during parallel decoding. Hearing “I'll check Saturday” confirms a spoken response. Check the date in the update request, backend receipt and final result as well.</p>
 <p><strong>Table 11-1a: L1 Hidden-State Sidecars &amp; L2 Codec-Free Continuous Block Streams</strong></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Model (Source) / Level &amp; Backbone)"><table>
 <thead>
@@ -1400,7 +1400,7 @@ window.MathJax = {
 <td><strong>Freeze-Omni</strong> (<code>2411.00774</code>)</td>
 <td>L1 · Frozen Qwen2 + TiCodec</td>
 <td>Hidden-state 3-way sidecar ($\nabla_{\theta_{\mathrm{LLM}}}\mathcal{L}=\mathbf{0}$)</td>
-<td>Zero text forgetting; barge-in <code>3.62/5</code></td>
+<td>Post-interruption <code>3.62/5</code></td>
 <td>Research open (NC weights)</td>
 </tr>
 <tr>
@@ -1456,7 +1456,7 @@ window.MathJax = {
 <td><strong>PersonaPlex-7B</strong> (<code>2602.06053</code>)</td>
 <td><code>12.5 Hz</code> dual-stream 7B + Mimi</td>
 <td>Hybrid prompt + KV pin ($W=2048$) + <code>440 Hz</code></td>
-<td>Open mixed <strong><code>170 ms</code></strong> (synth <code>70 ms</code>)</td>
+<td>Release <strong><code>170 ms</code></strong> (experiment <code>70 ms</code>)</td>
 <td><code>MIT</code> + NVIDIA Open</td>
 </tr>
 <tr>
@@ -1539,7 +1539,7 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 <p>Full multi-turn streaming examiner <strong>Full-Duplex-Bench v2</strong> (<code>arXiv:2510.07838</code>, ACL 2026) and hesitant multi-step tool-use <strong>Full-Duplex-Bench v3</strong> (<code>arXiv:2604.04847</code>) matrices reside in <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a> and <a href="14_evaluation-benchmarks-selection.html">Chapter 14</a>.</p>
 <ul>
 <li><strong>Splits &amp; Protocol</strong>: FDB v1 evaluates 4 single-turn axes (synthetic and CANDOR human pauses, backchannels, smooth turns, user interruptions); FDB v1.5 adds overlap stress tests (<code>BC-Through</code> / <code>BC Resumption</code>, <code>Int. Ans.</code>), with the full FDB v1–v3 archive in <a href="14_evaluation-benchmarks-selection.html">Chapter 14</a>.</li>
-<li><strong>How to read the split <code>≤ 6</code>-column tables</strong>: Check <strong>Table 11-2a</strong> first for pause restraint and backchannel fluency, then <strong>Table 11-2b</strong> for handoff speed and post-barge-in quality.</li>
+<li><strong>Separate checkpoints and tasks.</strong> Tables 11-2a and 11-2b each include both PersonaPlex checkpoints. Check the report and evaluation run for each comparison. FDB v1 backchannel takeover measures whether the assistant takes the floor. The v1.5 resume rate measures whether it continues its own utterance after a brief user acknowledgment.</li>
 </ul>
 <p><strong>Table 11-2a: Pause Restraint &amp; Backchannel Naturalness (Lower TOR/JSD, Higher Pass-Through)</strong></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Model / Primary Source &amp; Version)"><table>
@@ -1587,28 +1587,28 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 <td>—</td>
 </tr>
 <tr>
-<td><strong>NVIDIA PersonaPlex-7B</strong></td>
-<td><code>2602.06053</code> Tab. 2 + v1.5</td>
+<td><strong>PersonaPlex experimental</strong></td>
+<td><a href="https://arxiv.org/html/2602.06053v1#S3.T2">Table 2</a></td>
 <td><code>0.584</code></td>
 <td><code>0.662</code></td>
-<td><code>0.327</code> / <strong><code>0.649</code></strong></td>
-<td>BC-through <strong><code>41.8%</code></strong></td>
+<td><code>0.327</code> / <code>0.649</code></td>
+<td>—</td>
 </tr>
 <tr>
 <td><strong>NemotronLabs VoiceChat (11B)</strong></td>
-<td><code>2609.21967</code> (H100)</td>
+<td><a href="https://arxiv.org/html/2609.21967v2">Tables 1–2</a></td>
 <td><strong><code>0.153</code></strong></td>
 <td><strong><code>0.255</code></strong></td>
 <td>— / —</td>
 <td>BC Resumption <strong><code>93.0%</code></strong></td>
 </tr>
 <tr>
-<td><strong>MiniCPM-o 4.5 (9B)</strong></td>
-<td>FDB v1.5 (third-party)</td>
+<td><strong>PersonaPlex released</strong></td>
+<td><a href="https://arxiv.org/html/2602.06053v1">Table 6</a></td>
+<td><code>0.358</code></td>
+<td><code>0.431</code></td>
+<td><code>0.273</code> / <code>0.662</code></td>
 <td>—</td>
-<td>—</td>
-<td>— / —</td>
-<td>BC-through <strong><code>52.0%</code></strong></td>
 </tr>
 </tbody>
 </table></div>
@@ -1621,7 +1621,7 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 <th scope="col">Smooth Lat. (s) $\downarrow$</th>
 <th scope="col">Int. TOR $\uparrow$</th>
 <th scope="col">Int. GPT-4o (0–5) $\uparrow$</th>
-<th scope="col">Int. Lat. (s) $\downarrow$ / v1.5</th>
+<th scope="col">Int. Lat. (s) $\downarrow$</th>
 </tr>
 </thead>
 <tbody>
@@ -1658,12 +1658,12 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 <td><code>1.183</code></td>
 </tr>
 <tr>
-<td><strong>NVIDIA PersonaPlex-7B</strong></td>
-<td><strong><code>0.992</code></strong></td>
-<td><strong><code>0.070</code></strong></td>
-<td><strong><code>1.000</code></strong></td>
+<td><strong>PersonaPlex experimental</strong></td>
+<td><code>0.992</code></td>
+<td><code>0.070</code></td>
+<td><code>1.000</code></td>
 <td><code>4.210</code></td>
-<td><code>0.400</code> / Int. Ans. <code>71.0%</code></td>
+<td><code>0.400</code></td>
 </tr>
 <tr>
 <td><strong>NemotronLabs VoiceChat (11B)</strong></td>
@@ -1674,22 +1674,22 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 <td><code>0.480</code></td>
 </tr>
 <tr>
-<td><strong>MiniCPM-o 4.5 (9B)</strong></td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
-<td>Int. Ans. <code>66.0%</code></td>
+<td><strong>PersonaPlex released</strong></td>
+<td><code>0.908</code></td>
+<td><code>0.170</code></td>
+<td><code>0.950</code></td>
+<td><code>4.290</code></td>
+<td><code>0.240</code></td>
 </tr>
 </tbody>
 </table></div>
-<p>The <a href="https://arxiv.org/html/2609.21967v1">VoiceChat report, Table 1</a> gives 81.5% for smooth turn-taking, or 0.815. <a class="fig-ref" href="#fig-49">Figure 49</a> uses the snapshot rounded to 0.82. The same report measures PersonaPlex at 90.8% and 170 ms. The PersonaPlex row above comes from a different evaluation. Use figures from the same table for a direct comparison.</p>
+<p><a href="https://arxiv.org/html/2609.21967v2">VoiceChat Tables 1 and 2</a> use the authors' evaluation of the PersonaPlex release, with <code>90.8%</code> smooth takeover and <code>170 ms</code> latency. VoiceChat reports <code>81.5%</code> and <code>448 ms</code>. <a class="fig-ref" href="#fig-49">Figure 49</a> and <code>E11-16</code> retain the <strong>experimental</strong> PersonaPlex checkpoint from the earlier compilation. The plot also rounds VoiceChat's <code>0.815</code> to <code>0.82</code>. GPT-4o supplied the quality scores after interruption. Listener judgments require a separate evaluation.</p>
 <figure id="fig-49" class="book-figure"><a class="figure-original" href="../figures_en/fig49_ch09_fullduplex_bench_frontier.png" title="Open full-size figure"><img alt="Figure 49 Full-Duplex-Bench Pareto frontier across turn latency, pause restraint (Pause TOR), and interruption response" src="../figures_en/fig49_ch09_fullduplex_bench_frontier.png" /></a><figcaption>Figure 49 Full-Duplex-Bench Pareto frontier across turn latency, pause restraint (Pause TOR), and interruption response</figcaption></figure>
 <p><strong>How to read <a class="fig-ref" href="#fig-49">Figure 49</a> in three steps</strong>:</p>
 <ol>
-<li><strong>Read panel <code>(a)</code>'s speed-vs.-restraint Pareto bubble chart (<code>↖ Upper-left + big bubble</code>)</strong>: Moving left cuts turn latency (green band marks <code>&lt;300 ms Human</code>), moving up improves pause restraint ($1 - \mathrm{Pause\ TOR}$), and larger bubbles denote higher post-barge-in quality. The dashed green <code>2026 Pareto Frontier</code> connects <strong><code>PersonaPlex</code></strong> (<code>&lt;300 ms</code> human band, <code>4.21/5</code>) and <strong><code>NemotronLabs VoiceChat</code></strong> (<code>0.85</code> restraint, <code>4.33/5</code>), leaving early <code>Moshi (7B)</code> (<code>0.77/5</code>) and sluggish <code>Freeze-Omni</code>/<code>Gemini Live v1</code> strictly dominated.</li>
+<li><strong>Read the axes of panel (a).</strong> Moving left reduces smooth-turn latency. Moving up increases one minus the synthetic pause takeover rate, so the assistant interrupts fewer pauses. Bubble size separately represents answer quality after an interruption. The green dashed line joins points that are nondominated on the two axes.</li>
 <li><strong>Compare the six groups in panel <code>(b)</code>.</strong> Each group represents one model, with <code>NemotronLabs VoiceChat</code> at the far right. From left to right, gold shows one minus CANDOR Pause TOR, blue shows Smooth TOR, green shows Interrupt TOR, and red shows post-interruption semantic quality divided by 5. For <code>dGSLM</code> and <code>Moshi 7B</code>, the blue and green bars are high but the gold and red bars are low. Compare all four measures for <code>PersonaPlex</code> and <code>NemotronLabs VoiceChat</code> as well.</li>
-<li><strong>Apply <code>E11-16</code>'s Pareto takeaway</strong>: No single model wins every axis—choose <code>PersonaPlex-7B</code> for sub-100 ms responsiveness, or <code>NemotronLabs VoiceChat-11B</code> for maximal pause restraint and <code>93.0%</code> backchannel resumption.</li>
+<li><strong>Swap checkpoints and recalculate.</strong> Replace the PersonaPlex values in <code>E11-16</code> (<code>70 ms</code> and <code>0.584</code>) with the release values (<code>170 ms</code> and <code>0.358</code>). It still takes the floor faster than VoiceChat but interrupts more user pauses. A smooth-turn latency requirement below <code>100 ms</code> now rules out that checkpoint.</li>
 </ol>
 <p>When reading the two tables and <strong><a class="fig-ref" href="#fig-49">Figure 49</a></strong>, consider the <strong>Realization Gap</strong> alongside the work of Lu et al. (<code>2606.19453</code>). Distinguish system benchmarks from training-data analyses. ICASSP HumDial (<code>arXiv:2604.21406</code>) evaluates overlaps and interruptions in real dual-channel conversations. <em>ConversationalVoice</em> (<code>arXiv:2609.08147</code>) evaluates data properties after separation, reconstruction and expansion. Its downstream training effects remain untested.</p>
 <p>To close that gap, <strong>Talking Turns</strong> (<code>arXiv:2503.01174</code>) scores turn transitions and awkward silences via a supervised judge, while <strong>WildTurn</strong> (<code>arXiv:2608.28630</code>) releases ~<code>2,981</code> hours of real stereo dialogues plus a proactive turn controller.</p>
@@ -2328,7 +2328,7 @@ $$</p>
 </ol>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
-<p>Because filler speech and tool execution run in parallel, exposed silence equals only $T_{\mathrm{TTFP}}$ plus any leftover tool tail $\max(0, T_{\mathrm{tool}} - T_{\mathrm{hold}})$.</p>
+<p>The query and holding phrase both start when the first packet arrives. Exposed silence equals $T_{\mathrm{TTFP}}$ plus any leftover tool tail $\max(0, T_{\mathrm{tool}} - T_{\mathrm{hold}})$.</p>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
@@ -2356,7 +2356,7 @@ $$</p>
 <p>Complete a two-part evaluation via <code>compute_fdb_metrics</code> and <code>jensen_shannon_divergence</code>:</p>
 <ol>
 <li>Score a 10-trial toy set: <code>2/10</code> pause takeovers, <code>1/10</code> BC takeover, emitted vs. human BC histograms $P = (0.10, 0.35, 0.35, 0.15, 0.05)$ vs. $Q = (0.12, 0.38, 0.30, 0.14, 0.06)$, <code>9/10</code> smooth turns (<code>0.2022 s</code> mean), <code>10/10</code> interruptions (<code>0.37 s</code> mean), <code>9/10</code> v1.5 BC resumptions, and verify zero self-JSD.</li>
-<li>Extract the 2D Pareto frontier minimizing both Pause TOR and Smooth Turn Latency across five models: Moshi-7B (<code>0.985, 0.265 s</code>), Freeze-Omni (<code>0.642, 0.953 s</code>), Gemini-Live-v1 (<code>0.255, 1.301 s</code>), PersonaPlex-7B (<code>0.584, 0.070 s</code>), and NemotronLabs-VoiceChat-11B (<code>0.153, 0.448 s</code>).</li>
+<li>Extract the 2D Pareto frontier minimizing both Pause TOR and Smooth Turn Latency across five entries from <a class="fig-ref" href="#fig-49">Figure 49</a>, using the experimental PersonaPlex checkpoint: Moshi-7B (<code>0.985, 0.265 s</code>), Freeze-Omni (<code>0.642, 0.953 s</code>), Gemini-Live-v1 (<code>0.255, 1.301 s</code>), PersonaPlex-7B (<code>0.584, 0.070 s</code>), and NemotronLabs-VoiceChat-11B (<code>0.153, 0.448 s</code>).</li>
 </ol>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
@@ -2513,8 +2513,8 @@ $$</p>
     </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="10_sft-preference-and-audio-rl.html">← Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL</a><a href="12_voice-agent-engineering.html">Chapter 12: End-to-End Voice Agent Engineering &amp; Economics →</a></nav>
     <footer class="footer-meta">
-      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>7f712310fb59</code></div>
+      <div>Information cutoff: 2026-12-15</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
     </footer>
   </main>
 </div>

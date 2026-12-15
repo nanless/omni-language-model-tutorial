@@ -1065,8 +1065,8 @@ def make_fig51_ch10_plc_hfp_spectrum_loss() -> tuple[Path, dict[str, Any]]:
     ax.axvline(3.4, color=PALETTE["rust"], linestyle=":", linewidth=1.5)
     ax.text(3.48, -6.0, "3.4 kHz 窄带砖墙", ha="left", va="top", fontsize=8.1, fontweight="bold",
             color=PALETTE["rust"], bbox={"boxstyle": "round,pad=0.15", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.6})
-    ax.annotate("3.4 kHz 窄带截断\n擦音能量留存 0.0%\n(-112.8 dB 衰减)",
-                xy=(5.4, -108), xytext=(1.65, -104), ha="center", fontsize=8.2, color=PALETTE["rust"],
+    ax.annotate("窄带传递曲线示意\n4.5–6.6 kHz\n功率变化约 −95 dB",
+                xy=(5.4, -115), xytext=(1.65, -104), ha="center", fontsize=8.2, color=PALETTE["rust"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
     ax.set_xlim(0.0, 8.0)
@@ -1812,9 +1812,9 @@ def make_fig57_ch11_diffro_gumbel_temp() -> tuple[Path, dict[str, Any]]:
 def make_fig58_ch11_duplexpo_fcdr_pareto() -> tuple[Path, dict[str, Any]]:
     fig, axes = plt.subplots(1, 2, figsize=(13.2, 4.9))
     fig.subplots_adjust(wspace=0.30, top=0.82)
-    add_takeaway_suptitle(fig, "DuplexPO 仅在 8 帧关键打断窗更新梯度，99.4% 退让率下几乎零推理损耗")
+    add_takeaway_suptitle(fig, "DuplexPO 教学模拟：打断奖励只在 8 帧窗口内直接计入损失")
 
-    # (a) DuplexPO FCDR vs Naive Global RL Pareto trajectory (E10-15 & arXiv:2607.07148)
+    # (a) Illustrative coordinates independent of the paper and the E10-15 toy gradients.
     ax = axes[0]
     global_tor = np.array([76.0, 84.5, 91.2, 95.4, 97.09])
     global_reas = np.array([78.4, 75.8, 73.1, 70.6, 69.08])
@@ -1823,9 +1823,9 @@ def make_fig58_ch11_duplexpo_fcdr_pareto() -> tuple[Path, dict[str, Any]]:
     fcdr_reas = np.array([78.4, 78.35, 78.28, 78.18, 78.12])
 
     ax.plot(global_tor, global_reas, marker="s", linewidth=2.3, linestyle="--", color=PALETTE["rust"],
-            label="朴素全局全序列 RL（以智换速滑坡）")
+            label="全序列 RL")
     ax.plot(fcdr_tor, fcdr_reas, marker="o", linewidth=2.5, color=PALETTE["teal"],
-            label="DuplexPO 关键窗口 FCDR（几乎零推理损耗）")
+            label="DuplexPO 关键窗口 FCDR")
     ax.scatter([76.0], [78.4], color=PALETTE["slate"], s=92, edgecolor="#111111", zorder=6)
     ax.annotate("SFT 起点\n(76.0%, 78.4%)", xy=(76.0, 78.4), xytext=(76.8, 73.6), fontsize=8.2, color=PALETTE["slate"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["slate"], "lw": 0.9})
@@ -1833,7 +1833,7 @@ def make_fig58_ch11_duplexpo_fcdr_pareto() -> tuple[Path, dict[str, Any]]:
                 xy=(97.09, 69.08), xytext=(78.0, 69.8), fontsize=8.1, color=PALETTE["rust"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 0.9},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
-    ax.annotate("DuplexPO 帕累托最优\n退让 99.4% ｜ 推理保持 78.1%",
+    ax.annotate("窗口模拟终点\n退让 99.4% ｜ 推理 78.1%",
                 xy=(99.38, 78.12), xytext=(80.8, 80.8), fontsize=8.2, fontweight="bold", color=PALETTE["teal"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.0},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#F2FAF8", "edgecolor": PALETTE["teal"], "lw": 0.7})
@@ -1841,9 +1841,9 @@ def make_fig58_ch11_duplexpo_fcdr_pareto() -> tuple[Path, dict[str, Any]]:
     add_better_corner(ax, "up-right", "↗ 右上更优", xy=(0.97, 0.96))
     ax.set_xlim(74, 101.4)
     ax.set_ylim(64.5, 85.2)
-    ax.set_xlabel("用户打断退让率 Barge-In TOR（%，越高越好）")
-    ax.set_ylabel("语义推理得分 OpenBookQA / MMSU（%，越高越好）")
-    ax.set_title("(a) DuplexPO FCDR vs. 朴素全局 RL 的打断-推理帕累托前沿", fontsize=10.1, pad=8)
+    ax.set_xlabel("模拟打断退让率（%）")
+    ax.set_ylabel("模拟推理得分（%）")
+    ax.set_title("(a) 退让率与推理得分（独立模拟）", fontsize=10.1, pad=8)
     ax.grid(True, alpha=0.55)
     ax.legend(loc="lower left", fontsize=8.0, frameon=True)
 
@@ -1854,21 +1854,21 @@ def make_fig58_ch11_duplexpo_fcdr_pareto() -> tuple[Path, dict[str, Any]]:
     grad_global = np.full_like(t_s, 0.85) + 0.12 * np.sin(0.5 * t_frames)
     grad_fcdr = np.where((t_frames >= 29) & (t_frames <= 36), 1.0, 0.0)
 
-    ax.fill_between(t_s, 0, grad_global, color=PALETTE["rust"], alpha=0.18, label="全局 RL：全程 60 帧均受策略梯度扰动")
+    ax.fill_between(t_s, 0, grad_global, color=PALETTE["rust"], alpha=0.18, label="全局 RL：60 帧均计入损失")
     ax.plot(t_s, grad_global, color=PALETTE["rust"], linestyle="--", linewidth=1.7)
     ax.bar(t_s, grad_fcdr, width=0.068, color=PALETTE["teal"], edgecolor="#222222", linewidth=0.5, alpha=0.88,
            label="DuplexPO FCDR：仅激活关键窗 $W_i$ (8 帧 / 640 ms)")
     ax.axvline(2.56, color="#111111", linestyle=":", linewidth=1.4)
     ax.annotate("用户抢话起始\n($t=2.56$ s)", xy=(2.56, 1.02), xytext=(3.30, 1.12), fontsize=8.2, color=INK_DARK,
                 arrowprops={"arrowstyle": "->", "color": INK_DARK, "lw": 0.9})
-    ax.text(1.12, 0.44, "普通回答正文 token\nFCDR 梯度严格为 0\n(保护“说什么”)", ha="center", fontsize=8.2, color=PALETTE["blue"],
+    ax.text(1.12, 0.44, "窗外直接权重为零\n共享参数仍可变化", ha="center", fontsize=8.2, color=PALETTE["blue"],
             bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FFFFFF", "edgecolor": PALETTE["blue"], "lw": 0.7})
     ax.set_xlim(0, 4.8)
     ax.set_ylim(0, 1.44)
     ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax.set_xlabel("对话帧时间轴（秒，12.5 Hz 双流步进）")
-    ax.set_ylabel("token 级 RL 梯度权重掩码")
-    ax.set_title("(b) 动态关键窗口掩码解耦“何时说”与“说什么”", fontsize=10.1, pad=8)
+    ax.set_ylabel("打断损失的逐帧权重")
+    ax.set_title("(b) 关键窗限制打断损失的直接贡献", fontsize=10.1, pad=8)
     ax.grid(True, alpha=0.55)
     ax.legend(loc="upper left", fontsize=8.0, frameon=True)
 
@@ -1876,6 +1876,7 @@ def make_fig58_ch11_duplexpo_fcdr_pareto() -> tuple[Path, dict[str, Any]]:
         fig,
         FIG_DIR / "fig58_ch11_duplexpo_fcdr_pareto.png",
         {
+            "scope": "Independent teaching simulation",
             "base_tor_pct": 76.0,
             "global_rl_tor_pct": 97.09,
             "global_rl_reasoning_pct": 69.08,
@@ -2205,26 +2206,20 @@ def make_fig63_ch12_dynamic_token_pruning() -> tuple[Path, dict[str, Any]]:
 
     # (b) Depth-axis SPAR-K periodic early exit drift clamping (E13-16: L=32, L_exit=16, P=4, 120 frames)
     ax = axes[1]
-    frames = np.arange(0, 120)
-    drift_naive = 1.0 - np.exp(-frames / 16.5) * 0.96
-    drift_naive = drift_naive / float(np.max(drift_naive)) * 0.9994
-    drift_spark = np.zeros_like(frames, dtype=float)
-    d_cur = 0.0
-    for i in range(len(frames)):
-        if i % 4 == 0:
-            d_cur = 0.025
-        else:
-            d_cur = d_cur + 0.0522
-        drift_spark[i] = d_cur
-    drift_spark = drift_spark / float(np.max(drift_spark)) * 0.1815
+    from codes.chapters.ch13.core.consistency_pruning_toy import spark_periodic_early_exit_sim
+
+    simulation = spark_periodic_early_exit_sim(n_frames=120, refresh_period=4, return_traces=True)
+    drift_naive = simulation["naive_drift"]
+    drift_spark = simulation["spark_drift"]
+    frames = np.arange(len(drift_spark))
 
     ax.plot(frames, drift_naive, color=PALETTE["rust"], linewidth=2.3, linestyle="--",
-            label="朴素连续早退（峰值漂移 0.999，听感崩溃）")
+            label="连续早退（模拟漂移峰值 0.999）")
     ax.plot(frames, drift_spark, color=PALETTE["teal"], linewidth=2.1,
             label="SPAR-K 周期刷新（$P=4$，峰值钳位 0.1815）")
     ax.axhline(0.1815, color=PALETTE["teal"], linestyle=":", linewidth=1.3)
     ax.annotate("SPAR-K 周期全深锚定：\n峰值漂移压低 5.51×\n仍省 37.5% 层计算量",
-                xy=(64, 0.1815), xytext=(44, 0.45), fontsize=8.2, color=PALETTE["teal"],
+                xy=(63, drift_spark[63]), xytext=(44, 0.45), fontsize=8.2, color=PALETTE["teal"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.0},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#F2FAF8", "edgecolor": PALETTE["teal"], "lw": 0.7})
     add_better_corner(ax, "down", "↓ 漂移越低越稳", xy=(0.97, 0.36))
@@ -2245,7 +2240,7 @@ def make_fig63_ch12_dynamic_token_pruning() -> tuple[Path, dict[str, Any]]:
             "naive_early_exit_peak_drift": round(float(np.max(drift_naive)), 4),
             "spark_peak_drift": round(float(np.max(drift_spark)), 4),
             "spark_drift_reduction_x": round(float(np.max(drift_naive) / np.max(drift_spark)), 2),
-            "spark_compute_saving_pct": 37.5,
+            "spark_compute_saving_pct": simulation["spark_compute_saving_pct"],
         },
         seed=None,
     )
@@ -3391,7 +3386,7 @@ def make_fig72_ch15_sigma_vae_posterior() -> tuple[Path, dict[str, Any]]:
 
 
 def make_fig73_ch15_masked_diffusion_steps() -> tuple[Path, dict[str, Any]]:
-    from codes.chapters.ch16.core.discrete_diffusion_toy import absorbing_mask_schedule
+    from codes.chapters.ch16.core.discrete_diffusion_toy import absorbing_mask_schedule, discrete_diffusion_iterative_unmask
 
     fig, axes = plt.subplots(1, 2, figsize=(13.4, 5.0))
     fig.subplots_adjust(wspace=0.35, top=0.82)
@@ -3400,9 +3395,20 @@ def make_fig73_ch15_masked_diffusion_steps() -> tuple[Path, dict[str, Any]]:
     # (a) Parallel unmasking steps S = 1..16 (E16-09 exact numbers)
     ax = axes[0]
     steps = np.array([1, 2, 4, 8, 16], dtype=float)
-    acc_conf = np.array([47.79, 72.40, 99.09, 99.61, 100.00])
-    acc_ent = np.array([47.79, 64.80, 78.90, 85.03, 94.60])
-    acc_rand = np.array([47.79, 55.20, 62.50, 69.01, 82.40])
+    target = np.rint(4.0 + 3.5 * np.sin(np.linspace(0, 3 * np.pi, 64))).astype(np.int64) % 12
+
+    def accuracy_curve(strategy):
+        def accuracy(step, seed):
+            return discrete_diffusion_iterative_unmask(
+                target, 12, 12, n_steps=int(step), schedule="cosine", strategy=strategy, seed=seed
+            )["token_accuracy"]
+
+        return [round(100 * float(np.mean([accuracy(step, seed) for seed in range(1509, 1521)])), 2)
+                for step in steps]
+
+    acc_conf = accuracy_curve("confidence")
+    acc_ent = accuracy_curve("entropy")
+    acc_rand = accuracy_curve("random")
 
     ax.plot(steps, acc_conf, marker="o", linewidth=2.5, color=PALETTE["teal"], label="置信度优先解蔽（Confidence）")
     ax.plot(steps, acc_ent, marker="s", linewidth=2.2, linestyle="--", color=PALETTE["blue"], label="负熵优先解蔽（Neg-Entropy）")
@@ -3478,8 +3484,8 @@ def make_fig73_ch15_masked_diffusion_steps() -> tuple[Path, dict[str, Any]]:
         FIG_DIR / "fig73_ch15_masked_diffusion_steps.png",
         {
             "confidence_acc_steps": {str(int(s)): float(a) for s, a in zip(steps, acc_conf)},
-            "s8_neg_entropy_acc": 85.03,
-            "s8_random_acc": 69.01,
+            "s8_neg_entropy_acc": acc_ent[3],
+            "s8_random_acc": acc_rand[3],
         },
         seed=None,
     )
@@ -3736,10 +3742,10 @@ def make_fig76_ch16_partial_spoof_tfl_iou() -> tuple[Path, dict[str, Any]]:
     fig.subplots_adjust(wspace=0.30, top=0.82)
     add_takeaway_suptitle(fig, "低帧级 EER 会掩盖局部篡改定位的跨域崩溃，双门限迟滞 FSM 可消除碎裂抖动")
 
-    # (a) Whole-utterance EER vs PartialSpoof TFL Frame-IoU & Segment-F1 (exact E17-06)
+    # (a) Frame EER before postprocessing vs localization metrics (E17-06)
     ax = axes[0]
     regimes = ["域内捷径检测器\n(In-Domain)", "跨域捷径检测器\n(OOD 固定阈值)", "模拟 SAL + FSM\n定位（16 句）"]
-    eer_pct = [id_eer, ood_eer, ood_eer]
+    eer_pct = [id_eer, ood_eer, round(float(tfl_cd["ood_sal_eer"]) * 100.0, 2)]
     frame_iou = [id_iou, ood_fix_iou, ood_sal_iou]
     seg_f1 = [id_f1, ood_fix_f1, ood_sal_f1]
     x = np.arange(len(regimes))
@@ -3747,11 +3753,11 @@ def make_fig76_ch16_partial_spoof_tfl_iou() -> tuple[Path, dict[str, Any]]:
     b1 = ax.bar(x - w, frame_iou, width=w, color=PALETTE["blue"], edgecolor="#222222", lw=0.6, label="Frame-IoU（% ↑ 越高越准）")
     b2 = ax.bar(x, seg_f1, width=w, color=PALETTE["teal"], edgecolor="#222222", lw=0.6, label="Seg-F1@0.5（% ↑ 越高越准）")
     b3 = ax.bar(x + w, eer_pct, width=w, color=PALETTE["rust"], edgecolor="#222222", lw=0.6, hatch="//", alpha=0.84,
-                label="帧级 EER（% ↓ 越低越准）")
+                label="帧级 EER（%，FSM 前）")
     for bars_g, col in [(b1, PALETTE["blue"]), (b2, PALETTE["teal"]), (b3, PALETTE["rust"])]:
         for bar in bars_g:
             v = bar.get_height()
-            ax.text(bar.get_x() + bar.get_width() / 2, v + 2.0, f"{v:.1f}", ha="center", fontsize=8.0, fontweight="bold", color=col)
+            ax.text(bar.get_x() + bar.get_width() / 2, v + 2.0, f"{v:.2f}" if bars_g is b3 else f"{v:.1f}", ha="center", fontsize=8.0, fontweight="bold", color=col)
 
     ax.annotate(f"跨域陷阱 (E17-06)：\nEER 看似仅 {ood_eer:.2f}%，但 Seg-F1 崩至 {ood_fix_f1:.1f}%!\n另测原分数（4 句校准 / 12 句留出）\nECE: {ece_before:.4f}→{ece_after:.4f}",
                 xy=(1.0, 14.0), xytext=(0.45, 56.0), fontsize=8.0, color=PALETTE["rust"],

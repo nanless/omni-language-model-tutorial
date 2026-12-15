@@ -14,7 +14,7 @@ This directory indexes all **15 active companion documents** for *Omni & Speech 
 | [learning-path.md](learning-path.md) | 简体中文 / ZH | 四站零 GPU 交互自测路线（配 `scripts/learning_path.py`）/ Four-checkpoint interactive practice guide (ZH). |
 | [learning-path-en.md](learning-path-en.md) | English / EN | English companion to the four-checkpoint interactive practice guide. |
 | [audio-listening.md](audio-listening.md) | 中英双语 / Bilingual | 112 段合成 WAV + 9 段真人锚点核验与离线配对盲听协议 / Audio inventory verification and offline paired listening protocol. |
-| [evidence-review.md](evidence-review.md) | 中英双语 / Bilingual | 251 锁定仓、869 条 arXiv 题录与命题级原始依据检索指南 / Upstream lockfile, arXiv reference, and claim-level provenance guide. |
+| [evidence-review.md](evidence-review.md) | 中英双语 / Bilingual | 251 锁定仓、892 条 arXiv 题录与命题级原始依据检索指南 / Upstream lockfile, arXiv reference, and claim-level provenance guide. |
 | [replay-duplex.md](replay-duplex.md) | 中英双语 / Bilingual | 双声道静音回放验证与硬件/真人/辅助技术分层登记表 / Stereo mute replay verification and layered field-test ledger. |
 
 ## 2. 单一事实源与证据总账 · SSOT & Evidence Ledgers
@@ -46,14 +46,14 @@ The `reports/` directory holds **13 machine-readable ledgers and snapshots** bac
 |---|---|---|
 | [`quant_part1_data.json`](../reports/quant_part1_data.json) | `scripts/make_quant_part1.py` | 第一组 44 张定量图（Ch 0–8）聚合数值与源码摘要 / Grouped numerical summary and source digest for 44 Part-1 quant figures (Ch 0–8). |
 | [`quant_part2_data.json`](../reports/quant_part2_data.json) | `scripts/make_quant_part2.py` | 第二组 55 张定量图（Ch 9–App C）聚合数值与源码摘要 / Grouped numerical summary and source digest for 55 Part-2 quant figures (Ch 9–App C). |
-| [`snapshots/2026-12.json`](../reports/snapshots/2026-12.json) | `scripts/benchmark_evidence.py`、`make_quant_part2.py`、`portable_figure_report_checks.py`、`stage_pages.py` | `2026-12` 冻结基准快照（七组 SOTA 矩阵与 88/88 目录） / Date-stamped `2026-12` benchmark snapshot (7 SOTA matrices, 88/88 catalogs). |
+| [`snapshots/2026-12.json`](../reports/snapshots/2026-12.json) | `scripts/benchmark_evidence.py`、`make_quant_part2.py`、`portable_figure_report_checks.py`、`stage_pages.py` | `2026-12` 基准快照（七组矩阵，目录核读另表） / Seven benchmark matrices. Catalog readings are separate. |
 | [`benchmark_sources.json`](../reports/benchmark_sources.json) | `scripts/benchmark_evidence.py`、`asr_plot_data.py`、`portable_figure_report_checks.py`、`stage_pages.py` | 1,154 项快照字段的原表出处、定位与校验状态 / Primary-table provenance, locators, and check status for 1,154 snapshot cells. |
 | [`benchmark_followup.tsv`](../reports/benchmark_followup.tsv) | `scripts/review_benchmark_cells.py`、`stage_pages.py` | `not_listed` 与 `unmatched` 字段的补查与异口径隔离记录 / Follow-up readings isolating `not_listed` and `unmatched` benchmark cells. |
 | [`catalog_readings.tsv`](../reports/catalog_readings.tsv) | `scripts/review_benchmark_cells.py`、`stage_pages.py` | `HB-06` 88 语料（`D01–D88`）与 88 基准（`B01–B88`）逐行核读 / Row-by-row primary-source readings for `HB-06` `D01–D88` and `B01–B88`. |
 | [`claim_readings.json`](../reports/claim_readings.json) | `scripts/review_evidence.py`、`evidence_search.py`、`stage_pages.py` | 命题级原始依据及双语原句 SHA-256 / `reading_sha256` 绑定 / Claim-level primary provenance bound to bilingual line and reading SHA-256 digests. |
-| [`paper_readings.tsv`](../reports/paper_readings.tsv) | `scripts/paper_readings.py`、`stage_pages.py` | 命题台账外 840 条 arXiv 编号的代表双语语境与核读判定 / Representative bilingual passages and verdicts for 840 arXiv IDs outside `claim_readings.json`. |
-| [`reference_titles.json`](../reports/reference_titles.json) | `scripts/review_evidence.py`、`evidence_search.py`、`stage_pages.py` | 全书 869 条可用 arXiv 编号离线题名索引 / Offline title index for all 869 active arXiv IDs powering course-site search. |
-| [`upstream_readings.json`](../reports/upstream_readings.json) | `scripts/review_evidence.py`、`evidence_search.py`、`stage_pages.py` | 251 锁定仓的提交级源码摘读与复现实验登记 / Commit-pinned source passage readings and reproduction logs for 251 locked repos. |
+| [`paper_readings.tsv`](../reports/paper_readings.tsv) | `scripts/paper_readings.py`、`stage_pages.py` | 命题台账外 863 条 arXiv 编号的代表双语语境与核读判定 / Representative bilingual passages and verdicts for 863 arXiv IDs outside `claim_readings.json`. |
+| [`reference_titles.json`](../reports/reference_titles.json) | `scripts/review_evidence.py`、`evidence_search.py`、`stage_pages.py` | 全书 892 条可用 arXiv 编号离线题名索引 / Offline title index for all 892 active arXiv IDs powering course-site search. |
+| [`upstream_readings.json`](../reports/upstream_readings.json) | `scripts/review_evidence.py`、`evidence_search.py`、`stage_pages.py` | 251 仓锁定版本中，29 仓有 49 个文件的选段核读，未登记模型复跑 / Selected passages in 49 files from 29 of 251 pinned repositories. No model reproduction is logged. |
 | [`bilingual_readings.json`](../reports/bilingual_readings.json) | `scripts/bilingual_triage.py` | 33 篇文档 209 对二级节与 27 对异形显示式双语核读 / Bilingual reading records for 209 section pairs and 27 non-identical display equations. |
 | [`bilingual_conditions.tsv`](../reports/bilingual_conditions.tsv) | `scripts/bilingual_triage.py`（核读归档） | 1,912 条双语条件与方向线索的逐项判定与修订行号 / Itemized verdicts and edited lines for 1,912 bilingual condition and direction cues. |
 | [`replay_duplex.json`](../reports/replay_duplex.json) | `scripts/replay_duplex.py`、`run_portable_ci.py`、`stage_pages.py` | 第 11 章 10 段双声道静音无头浏览器回放 20 项摘要存档 / Archived 20-digest headless-browser stereo mute replay record for Ch 11 audio. |

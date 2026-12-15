@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0.0",
-  "snapshot_date": "2026-12-08",
+  "snapshot_date": "2026-12-15",
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_digest": "8b34db5bdd8642b2",
-  "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+  "source_script_digest": "5ffbf00d6736ff2f",
+  "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
   "figure_count": 55,
-  "total_bytes": 5697527,
-  "total_mib": 5.434,
+  "total_bytes": 5682472,
+  "total_mib": 5.419,
   "figures": [
     {
       "figure": "fig45_ch09_trp_human_gap_hist.png",
@@ -15,16 +15,16 @@
       "path": "figures/fig45_ch09_trp_human_gap_hist.png",
       "size_bytes": 79330,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch11/reports/figure45_ch09_trp_human_gap_hist.json",
-      "numerical_report_digest": "458d526c744df1bc868b1fe5ca3a2ec40b46e9b2e53a3b4e998900383a2f56c1",
+      "numerical_report_digest": "066a39995b0ffcf915ead2902dd1c1f40f639209a6fd33623d44854d5fd441fa",
       "generator_inputs": {
         "codes/chapters/ch00/core/math_foundations.py": "07e9be324442f51d9a759ce168288ca998c44d294af31beb9d01e55decb7e700",
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch11/core/duplex_state_machine.py": "a3e5c3588074015743ea2f6d18fdaaac4ea755eaaf73283882d1d4778d669a1a",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -42,14 +42,14 @@
       "path": "figures/fig46_ch09_duplex_fsm_timeline.png",
       "size_bytes": 75569,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch11/reports/figure46_ch09_duplex_fsm_timeline.json",
-      "numerical_report_digest": "f0f6fc24c8f1527383c856f33e684268bdb693c7ba3a7fbe4a91a4153c290f7b",
+      "numerical_report_digest": "93939d32f56f18f56d4ded26aa4872b20bb9399da792b5c3c5d604a3f6c44d59",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -73,15 +73,15 @@
       "path": "figures/fig47_ch09_vad_vs_eot_roc.png",
       "size_bytes": 89636,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch11/reports/figure47_ch09_vad_vs_eot_roc.json",
-      "numerical_report_digest": "53f3126e420c30fa6281f67627d857abb4040478ef3488bb72238be0b882da2d",
+      "numerical_report_digest": "2e392f33295e8608fc65fee77d64393487162a07bf0c4d6566a3643e7bbb16d6",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch11/core/vad_eot_hangover.py": "183d7f6f6dcf8ca049c5f3b3b9089b2a4ca272d41cd73272dddd6234341ac77e",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -99,14 +99,14 @@
       "path": "figures/fig48_ch09_personaplex_kv_prefill.png",
       "size_bytes": 89653,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch11/reports/figure48_ch09_personaplex_kv_prefill.json",
-      "numerical_report_digest": "421d5b3a8e5837e0154f72b07e9ac08abbdf9bfcb421cedfd2caecf05aa0bb9b",
+      "numerical_report_digest": "5b57c5721d8397a8e3e96883ef10bd6eb282ba13973224d534fffacad65fb745",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -125,15 +125,15 @@
       "path": "figures/fig49_ch09_fullduplex_bench_frontier.png",
       "size_bytes": 72584,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch11/reports/figure49_ch09_fullduplex_bench_frontier.json",
-      "numerical_report_digest": "316933a6f1cb0fe08e0bb367f816236d5bd798d6218c403e8fc380f99536533c",
+      "numerical_report_digest": "b9eb7715f0f9bbd257d7848ad8e5205ebc1931f4eee9dc22672b084de859b17d",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
-        "reports/snapshots/2026-12.json": "ba36586df0559b5e479068ba500de090e7daa9c9b35b618255edad8144c3384b",
+        "reports/snapshots/2026-12.json": "db372ff2212225e25bc48507ef6ef1e3c00292ba576186784986c63c16dc3073",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -192,15 +192,15 @@
       "path": "figures/fig50_ch10_v2v_latency_waterfall.png",
       "size_bytes": 80775,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch12/reports/figure50_ch10_v2v_latency_waterfall.json",
-      "numerical_report_digest": "014fd586a57eb0e849baff7c7f58259404321b2097cedeb2ecf9b80deadb466d",
+      "numerical_report_digest": "3c50fea270a918c236bfc3125d55fd393ea2b4749882599528982a6ce1a47a0e",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch12/core/latency_simulator.py": "1883f4e424cc070b68574f916b10c7d857539368ed6c255cb49658280e7e5601",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -217,16 +217,16 @@
       "chapter": "ch12",
       "seed": null,
       "path": "figures/fig51_ch10_plc_hfp_spectrum_loss.png",
-      "size_bytes": 261392,
+      "size_bytes": 261095,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch12/reports/figure51_ch10_plc_hfp_spectrum_loss.json",
-      "numerical_report_digest": "01fa77e2cc8443b635aa5c765e228ca0a4e79163fab4b861764562b86e198ab1",
+      "numerical_report_digest": "14d2c99ce89539ca0426d2d20c0f09968ebbb2abd8a572a7726d78bb4ecb1087",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -243,16 +243,16 @@
       "path": "figures/fig52_ch10_quadratic_billing_curves.png",
       "size_bytes": 92830,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch12/reports/figure52_ch10_quadratic_billing_curves.json",
-      "numerical_report_digest": "186729664749069ad5d1baf423ef6e317b61b5a0715a0f9fe529a834e9d2881e",
+      "numerical_report_digest": "9c8395341a58c5d7ab10b49ddc72212c4141b8531ce22b0a1e70aa5944935974",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch12/core/latency_simulator.py": "1883f4e424cc070b68574f916b10c7d857539368ed6c255cb49658280e7e5601",
-        "reports/snapshots/2026-12.json": "ba36586df0559b5e479068ba500de090e7daa9c9b35b618255edad8144c3384b",
+        "reports/snapshots/2026-12.json": "db372ff2212225e25bc48507ef6ef1e3c00292ba576186784986c63c16dc3073",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -289,16 +289,16 @@
       "path": "figures/fig53_ch10_selfhost_breakeven_scale.png",
       "size_bytes": 90970,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch12/reports/figure53_ch10_selfhost_breakeven_scale.json",
-      "numerical_report_digest": "b81ec5348ff5603cc53e372f778e72ef20741ce3b04fa194cbdcff01f92d1c1b",
+      "numerical_report_digest": "a5e05abadb236bd698e84e681fed1b241db5c948f8e581b0209e9a3ca7591128",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch12/core/latency_simulator.py": "1883f4e424cc070b68574f916b10c7d857539368ed6c255cb49658280e7e5601",
-        "reports/snapshots/2026-12.json": "ba36586df0559b5e479068ba500de090e7daa9c9b35b618255edad8144c3384b",
+        "reports/snapshots/2026-12.json": "db372ff2212225e25bc48507ef6ef1e3c00292ba576186784986c63c16dc3073",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -315,15 +315,15 @@
       "path": "figures/fig55_ch11_multistage_curriculum_mix.png",
       "size_bytes": 97334,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch09/reports/figure55_ch11_multistage_curriculum_mix.json",
-      "numerical_report_digest": "c5e1e554bae131c55631ea3164650701cbfcde4bbb049a17763bf8c6bc4e0f50",
+      "numerical_report_digest": "88c07dba8e5d855f79842576a57f21b7198026c6509c6966b7144c224c826811",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch10/core/data_curriculum_mixer.py": "ae4cdc89e0f5ee66a581f89c0753f74babda10a7c03bf7c4abb52812946939fe",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -339,15 +339,15 @@
       "path": "figures/fig54_ch11_emilia_data_funnel.png",
       "size_bytes": 83127,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch09/reports/figure54_ch11_emilia_data_funnel.json",
-      "numerical_report_digest": "ad2076deaa9fe82eceb3edf73c253a10dbd30ee1cb9ba227deb7a220ce6f47c1",
+      "numerical_report_digest": "a1d17d712e00a25c15f6a511ae49e38069549e90c2f5544817d18b1669ed3a52",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch10/core/data_curriculum_mixer.py": "ae4cdc89e0f5ee66a581f89c0753f74babda10a7c03bf7c4abb52812946939fe",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -527,15 +527,15 @@
       "path": "figures/fig56_ch11_grpo_zero_variance_collapse.png",
       "size_bytes": 102132,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch10/reports/figure56_ch11_grpo_zero_variance_collapse.json",
-      "numerical_report_digest": "54e055aeca555396adff6601cb030580dd0b4a5a7c4eb02fb9d443a24aa9bed9",
+      "numerical_report_digest": "f22efba32abedfbf65aa487ea1556f4c621e6171f65816e39020361ed9e73a1b",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch10/core/grpo_dpo_diffro_toy.py": "cf479e489df3c677a5ae1af5e0261db6d6dfbc8b4286a51ea9ef3f12bdc2f911",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -552,10 +552,10 @@
       "path": "figures/fig57_ch11_diffro_gumbel_temp.png",
       "size_bytes": 116263,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch10/reports/figure57_ch11_diffro_gumbel_temp.json",
-      "numerical_report_digest": "16ff82f865db0d48c4f69966a95990a90c3266e0c9c423eb1bf1d1c04b7651bd",
+      "numerical_report_digest": "6893a08d7d5d0f7673351f84bc4444a07be6c2bfce3727448167f0a5a935e544",
       "generator_inputs": {
         "codes/chapters/ch00/cli_runner.py": "955bac51fc4901b5799d78b5fcf1765b0a3db170244ef090868b0db629b427f5",
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
@@ -563,7 +563,7 @@
         "codes/chapters/ch10/core/data_curriculum_mixer.py": "ae4cdc89e0f5ee66a581f89c0753f74babda10a7c03bf7c4abb52812946939fe",
         "codes/chapters/ch10/core/grpo_dpo_diffro_toy.py": "cf479e489df3c677a5ae1af5e0261db6d6dfbc8b4286a51ea9ef3f12bdc2f911",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -581,19 +581,20 @@
       "chapter": "ch10",
       "seed": null,
       "path": "figures/fig58_ch11_duplexpo_fcdr_pareto.png",
-      "size_bytes": 88399,
+      "size_bytes": 74586,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch10/reports/figure58_ch11_duplexpo_fcdr_pareto.json",
-      "numerical_report_digest": "2043bcc66ab607c6760420a07d4f0064f175e0e4f86771b36566a56ad636b877",
+      "numerical_report_digest": "28cae9055668b19953c4671c0b4a177e98c700e518c1e2a7cb097cac3a5a3b53",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
+        "scope": "Independent teaching simulation",
         "base_tor_pct": 76.0,
         "global_rl_tor_pct": 97.09,
         "global_rl_reasoning_pct": 69.08,
@@ -608,16 +609,16 @@
       "path": "figures/fig59_ch12_prefill_decode_roofline.png",
       "size_bytes": 107068,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch13/reports/figure59_ch12_prefill_decode_roofline.json",
-      "numerical_report_digest": "0be8fc1c53137df5edd495548fb0645255b88a52c9706a329640a83a0335b1ac",
+      "numerical_report_digest": "708122314de27b6ffcf4d2635a2ae5807d279fe7c49f6591522ff88b12682f37",
       "generator_inputs": {
         "codes/chapters/ch00/core/math_foundations.py": "07e9be324442f51d9a759ce168288ca998c44d294af31beb9d01e55decb7e700",
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch13/core/kv_cache_vram.py": "666b6d3856b04f27752b773da0fd63f0ba70f07a9e15a7b689fbe87b0d04dccb",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -633,14 +634,14 @@
       "path": "figures/fig60_ch12_voxserve_sm_partition.png",
       "size_bytes": 84124,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch13/reports/figure60_ch12_voxserve_sm_partition.json",
-      "numerical_report_digest": "43961d5d819baaa68dea59f8044ca1ee9218a788f86dfef6af3b83a81af62dd6",
+      "numerical_report_digest": "924927b84a8e7fee51f33821703e13ab194415dc4b7b5650340495f7eba32a41",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -658,14 +659,14 @@
       "path": "figures/fig62_ch12_fewstep_distill_nfe.png",
       "size_bytes": 81436,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch13/reports/figure62_ch12_fewstep_distill_nfe.json",
-      "numerical_report_digest": "2f5ffd3629bce565a85415198b722683325aa35f6357cf684406049310e1318a",
+      "numerical_report_digest": "490ee31d36d3e10c5e9e6a3bd9b175ad3db0213c32e15addc04d37a72c18a974",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -700,16 +701,17 @@
       "chapter": "ch13",
       "seed": null,
       "path": "figures/fig63_ch12_dynamic_token_pruning.png",
-      "size_bytes": 100876,
+      "size_bytes": 100422,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch13/reports/figure63_ch12_dynamic_token_pruning.json",
-      "numerical_report_digest": "97aab225633fb81cc462fc31e4f083b6c5d5a2b38d07b01675427ddd192c967b",
+      "numerical_report_digest": "33647763ff1060932c40468d560d11d482274b130285b35ebe85aec66e6f7a19",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+        "codes/chapters/ch13/core/consistency_pruning_toy.py": "478c1594a9e2a7f1ef9f352ec87a5dfc3e6212b514f5694d017cef65f65fe5ca",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -727,20 +729,20 @@
       "path": "figures/fig61_ch12_hetero_quant_tmimi.png",
       "size_bytes": 88005,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch13/reports/figure61_ch12_hetero_quant_tmimi.json",
-      "numerical_report_digest": "470cba2bc455e37aff7fa128313425691d8f825fe207b599b72f344d3b85a375",
+      "numerical_report_digest": "ed670198065b008b63caae321bd0fedabc7ab7f2ddd170fa5b1a6ec97d26e17f",
       "generator_inputs": {
         "codes/chapters/ch00/cli_runner.py": "955bac51fc4901b5799d78b5fcf1765b0a3db170244ef090868b0db629b427f5",
         "codes/chapters/ch00/core/math_foundations.py": "07e9be324442f51d9a759ce168288ca998c44d294af31beb9d01e55decb7e700",
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch13/chapter13_experiments.py": "b90b9410c7d8750491e5c543112f3bda054fc11d1552967bca299ef70549c2ac",
-        "codes/chapters/ch13/core/consistency_pruning_toy.py": "8399cf955b9e87e0d2b3cea0b8148278052550151d76209b53cd46de05b64424",
+        "codes/chapters/ch13/core/consistency_pruning_toy.py": "478c1594a9e2a7f1ef9f352ec87a5dfc3e6212b514f5694d017cef65f65fe5ca",
         "codes/chapters/ch13/core/hetero_quantization.py": "0ada07919a611a46802597c907fd806e21ee9488edae3cddc50e20fc30e6ced0",
         "codes/chapters/ch13/core/kv_cache_vram.py": "666b6d3856b04f27752b773da0fd63f0ba70f07a9e15a7b689fbe87b0d04dccb",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -765,14 +767,14 @@
       "path": "figures/fig64_ch12_edge_llamacpp_ram_latency.png",
       "size_bytes": 107421,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch13/reports/figure64_ch12_edge_llamacpp_ram_latency.json",
-      "numerical_report_digest": "b7c67d16fe5db04879ede13641e950fe3a79662a2097f4c4db8380d95c32d1bc",
+      "numerical_report_digest": "a2f07edc1b0c0aded3875c08cf545068480fb82f4b61c551823e20bcb9b4f105",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -826,15 +828,15 @@
       "path": "figures/fig65_ch13_wer_normalizer_bias.png",
       "size_bytes": 68233,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch14/reports/figure65_ch13_wer_normalizer_bias.json",
-      "numerical_report_digest": "5aa099b87c8fd8c3c82c29825b253165846586c3b343d8639e0bd05f8ecc29a2",
+      "numerical_report_digest": "31a0a610e9dc30f25947618a9647e4a3deab1b7dfdbc761d3eb0f05bf87c2b7e",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch14/core/text_normalization.py": "423406ca216379a2269ed38b7259fa09223349f3510555961826e0e2320db26e",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -893,14 +895,14 @@
       "path": "figures/fig66_ch13_proxy_vs_human_mos.png",
       "size_bytes": 101002,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch14/reports/figure66_ch13_proxy_vs_human_mos.json",
-      "numerical_report_digest": "be622398a52234cd73b6545127aeb25190db72ff13cab526318a3fd5debce304",
+      "numerical_report_digest": "dad6d22fc43f4087ef4dabe4813947e3b98d538f261402e3d24cc46d75e41f24",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -918,23 +920,23 @@
       "path": "figures/fig67_ch13_sota_pareto_2026_12.png",
       "size_bytes": 175354,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch14/reports/figure67_ch13_sota_pareto_2026_12.json",
-      "numerical_report_digest": "f52d4176fa0e27ae9a514538d8da6878be3f451bb13e004fab80a8c49bfd2146",
+      "numerical_report_digest": "a9c2801b84c9e2ea8fdc2798e65da64a213b975a4bbcd03a253fee8dc67e2ae2",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
-        "reports/benchmark_sources.json": "76b615b190ab125cc63cd6eeb9743e8cc06fd90b18a360be3b441654485abe4d",
-        "reports/snapshots/2026-12.json": "ba36586df0559b5e479068ba500de090e7daa9c9b35b618255edad8144c3384b",
+        "reports/benchmark_sources.json": "d26793c7e14936ea48e9a9dd04517b108292b9de50bbf373167538b0a06090a0",
+        "reports/snapshots/2026-12.json": "db372ff2212225e25bc48507ef6ef1e3c00292ba576186784986c63c16dc3073",
         "scripts/asr_plot_data.py": "df776084fc1316638b0626e95789a5ee05e607ea982a72b523fcfa63137ed7cd",
         "scripts/benchmark_evidence.py": "f93fe76920d008a1b1493e890804765c5572dacb46edcb4f865c188a8b6b92ec",
         "scripts/book_manifest.json": "935ddf0be75cec661ca4dee67a632e3cfb137533fa92307b0f641580cbfc35c6",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
-        "snapshot_date": "2026-12-08",
+        "snapshot_date": "2026-12-15",
         "asr_count": 6,
         "asr_pairs": [
           {
@@ -980,15 +982,15 @@
       "path": "figures/fig68_ch13_license_4layer_risk.png",
       "size_bytes": 83384,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch14/reports/figure68_ch13_license_4layer_risk.json",
-      "numerical_report_digest": "fab31874e7009fe5e5f6fa597606604731ac3ffbfa087382863a70717110fb1c",
+      "numerical_report_digest": "ebf07db65dc8f599ca139bf234211f09fd77e115932556b9d6068aded0db8d12",
       "generator_inputs": {
-        "codes/chapters/ch00/SOURCES.lock.json": "11451d5bb8ddee624f8e2164e1f32906af76f8786be7a881ff18a7a4cbb396bd",
+        "codes/chapters/ch00/SOURCES.lock.json": "736f1045f0f5948f5f6b8bccca34951cab64ebab5bc5c9682101af63efe50b08",
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1009,10 +1011,10 @@
       "path": "figures/fig69_ch14_se_asr_opd_oa.png",
       "size_bytes": 90044,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch15/reports/figure69_ch14_se_asr_opd_oa.json",
-      "numerical_report_digest": "c3aeeaaff4707f22ed0f5398824b59a318c1eea6514f73ecc005e46c731a7e98",
+      "numerical_report_digest": "c21b047bc3908862bdcd93ab188191670f1a24b04e2c961aa05ce2036160c105",
       "generator_inputs": {
         "codes/chapters/ch00/cli_runner.py": "955bac51fc4901b5799d78b5fcf1765b0a3db170244ef090868b0db629b427f5",
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
@@ -1022,7 +1024,7 @@
         "codes/chapters/ch15/core/hearing_aid_comb.py": "ddb2c8ef1acae4fcfb2ef3186feb56e9a353dcccb690fd7a72afdc77836f1f98",
         "codes/chapters/ch15/core/spatial_foa_bridge.py": "819948f39addb2de40f74433defa427db26a8fd7a0988c3bfaad93d6886bb797",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1042,14 +1044,14 @@
       "path": "figures/fig70_ch14_foa_spatial_collapse.png",
       "size_bytes": 85799,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch15/reports/figure70_ch14_foa_spatial_collapse.json",
-      "numerical_report_digest": "82da91115ed8ef6da8be5dc2c53d0a85003d7f40cbd2484c01cdf752e2067b8a",
+      "numerical_report_digest": "e707fa3ad67af67090e97cb45388ccc91190bc57dd7eb5091748c47949ba4611",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1071,10 +1073,10 @@
       "path": "figures/fig71_ch14_hearing_aid_comb_wall.png",
       "size_bytes": 350913,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch15/reports/figure71_ch14_hearing_aid_comb_wall.json",
-      "numerical_report_digest": "f240edad7db2599cf913b81b48728eeb30c8f112f6ad8e6849b339c508ce5018",
+      "numerical_report_digest": "38729e3230370909e1522ccd6c54623ee6d0601a61edfe20999561ce0f5994ef",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch15/core/beamforming_oa.py": "7aaf03c543231802d6739f96c8903bcb3370274f7305213598ece26c7d3fba31",
@@ -1082,7 +1084,7 @@
         "codes/chapters/ch15/core/hearing_aid_comb.py": "ddb2c8ef1acae4fcfb2ef3186feb56e9a353dcccb690fd7a72afdc77836f1f98",
         "codes/chapters/ch15/core/spatial_foa_bridge.py": "819948f39addb2de40f74433defa427db26a8fd7a0988c3bfaad93d6886bb797",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1100,10 +1102,10 @@
       "path": "figures/fig72_ch15_sigma_vae_posterior.png",
       "size_bytes": 97223,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch16/reports/figure72_ch15_sigma_vae_posterior.json",
-      "numerical_report_digest": "6b48afb1965c615ff0592a787bd6d8c5175a7aef0724f9a126aea668f140ee32",
+      "numerical_report_digest": "2b9a2f78074e9378cead809e1e7cb795f130ac0bf33d07d6214bacff203cdf72",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch16/core/absorbing_mdlm_block.py": "650496f9acf415dfd1ae40d36e8b392098be05724125d59a850794d836bf0c3c",
@@ -1111,7 +1113,7 @@
         "codes/chapters/ch16/core/discrete_diffusion_toy.py": "376361b496de3e695e5c58f034828bb8821732865234ea110dab7c3a2446cbe6",
         "codes/chapters/ch16/core/vrpo_antithetic.py": "c34481202cb5aa39b1f7ea56b8d17fe18ad9be6276f2fecec052d72f83b01850",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1126,12 +1128,12 @@
       "chapter": "ch16",
       "seed": null,
       "path": "figures/fig73_ch15_masked_diffusion_steps.png",
-      "size_bytes": 103887,
+      "size_bytes": 103364,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch16/reports/figure73_ch15_masked_diffusion_steps.json",
-      "numerical_report_digest": "852b156420930e75cdee3054117eec831c4f65fbf00b13e2c2e65935da8b4bbc",
+      "numerical_report_digest": "67c08542490267f4cdb8043240222cddddbdfdd6c48d7b25dcec138b983c1a3c",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch16/core/absorbing_mdlm_block.py": "650496f9acf415dfd1ae40d36e8b392098be05724125d59a850794d836bf0c3c",
@@ -1139,7 +1141,7 @@
         "codes/chapters/ch16/core/discrete_diffusion_toy.py": "376361b496de3e695e5c58f034828bb8821732865234ea110dab7c3a2446cbe6",
         "codes/chapters/ch16/core/vrpo_antithetic.py": "c34481202cb5aa39b1f7ea56b8d17fe18ad9be6276f2fecec052d72f83b01850",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1161,10 +1163,10 @@
       "path": "figures/fig74_ch15_vrpo_block_diffusion.png",
       "size_bytes": 88398,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch16/reports/figure74_ch15_vrpo_block_diffusion.json",
-      "numerical_report_digest": "7cb387bd4c720981aae76d648dae670322cad62dcf7cad54a78e2b58db0fcd33",
+      "numerical_report_digest": "55218f9fc695729f6e994549223653917ca19ba7237a8765fc79f62add5b4807",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch16/core/absorbing_mdlm_block.py": "650496f9acf415dfd1ae40d36e8b392098be05724125d59a850794d836bf0c3c",
@@ -1172,7 +1174,7 @@
         "codes/chapters/ch16/core/discrete_diffusion_toy.py": "376361b496de3e695e5c58f034828bb8821732865234ea110dab7c3a2446cbe6",
         "codes/chapters/ch16/core/vrpo_antithetic.py": "c34481202cb5aa39b1f7ea56b8d17fe18ad9be6276f2fecec052d72f83b01850",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1188,10 +1190,10 @@
       "path": "figures/fig75_ch16_voice_jailbreak_asr.png",
       "size_bytes": 81989,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch17/reports/figure75_ch16_voice_jailbreak_asr.json",
-      "numerical_report_digest": "929dc27f159869f718a7e81634ab3e946524ee5a5a7951956657bfdbcf112de0",
+      "numerical_report_digest": "7791cdcfb2aac3f48c3d579c11e6320f2f79b74146707a67a1da3023042c20b9",
       "generator_inputs": {
         "codes/chapters/ch00/core/math_foundations.py": "07e9be324442f51d9a759ce168288ca998c44d294af31beb9d01e55decb7e700",
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
@@ -1201,7 +1203,7 @@
         "codes/chapters/ch17/core/spoof_tdcf_hysteresis.py": "8a14e5e2e6715871126354d1ed5cfdacaed5cfce31f98a55c5e414f9bb34a53a",
         "codes/chapters/ch17/core/watermark_forgery_toy.py": "94b636de072ecdaaf12428357c915517b5356ee51a402af896d9e723190dbe90",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1225,12 +1227,12 @@
       "chapter": "ch17",
       "seed": 1606,
       "path": "figures/fig76_ch16_partial_spoof_tfl_iou.png",
-      "size_bytes": 85726,
+      "size_bytes": 85758,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch17/reports/figure76_ch16_partial_spoof_tfl_iou.json",
-      "numerical_report_digest": "389c5eda05036d7c1687fa33f09a950127a962b25892818bbc5073a406115ee9",
+      "numerical_report_digest": "320ec8a8a817a270f22f91e83529bd8c2058b84af52998814ed80ec9b9b172ee",
       "generator_inputs": {
         "codes/chapters/ch00/core/math_foundations.py": "07e9be324442f51d9a759ce168288ca998c44d294af31beb9d01e55decb7e700",
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
@@ -1240,7 +1242,7 @@
         "codes/chapters/ch17/core/spoof_tdcf_hysteresis.py": "8a14e5e2e6715871126354d1ed5cfdacaed5cfce31f98a55c5e414f9bb34a53a",
         "codes/chapters/ch17/core/watermark_forgery_toy.py": "94b636de072ecdaaf12428357c915517b5356ee51a402af896d9e723190dbe90",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1259,10 +1261,10 @@
       "path": "figures/fig77_ch16_watermark_codec_survival.png",
       "size_bytes": 94259,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch17/reports/figure77_ch16_watermark_codec_survival.json",
-      "numerical_report_digest": "7ee9c6249d437caffd9e8106053e33346a9176d36df12f4398ae676dad22fa3c",
+      "numerical_report_digest": "228be037a768e4f4defd94d9728c5df43504979ab443a6c81d6a1bca9b388177",
       "generator_inputs": {
         "codes/chapters/ch00/core/math_foundations.py": "07e9be324442f51d9a759ce168288ca998c44d294af31beb9d01e55decb7e700",
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
@@ -1272,7 +1274,7 @@
         "codes/chapters/ch17/core/spoof_tdcf_hysteresis.py": "8a14e5e2e6715871126354d1ed5cfdacaed5cfce31f98a55c5e414f9bb34a53a",
         "codes/chapters/ch17/core/watermark_forgery_toy.py": "94b636de072ecdaaf12428357c915517b5356ee51a402af896d9e723190dbe90",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1291,14 +1293,14 @@
       "path": "figures/fig78_ch17_lipsync_itu_bt1359.png",
       "size_bytes": 105504,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch18/reports/figure78_ch17_lipsync_itu_bt1359.json",
-      "numerical_report_digest": "eb952067109e2b993410c453943b3917609e073cce3393d7e129d9033bdc1b31",
+      "numerical_report_digest": "7ebdd350e5d9678721970e09326ff5155090fc34268502a72eba3e9da52e38df",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1324,10 +1326,10 @@
       "path": "figures/fig79_ch17_audiovla_multiclock_control.png",
       "size_bytes": 105579,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch18/reports/figure79_ch17_audiovla_multiclock_control.json",
-      "numerical_report_digest": "fb5d06b0b7c8ada9077ba2afa25b0e3f9982e7b6e6f7c1bce9f84ff824995c27",
+      "numerical_report_digest": "09a66ec2c60e0a6b4f302ba93e2b3e2d53388723ba7b550c5aa68260b2199791",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch18/core/avatar_rendering.py": "67939c931f9c2db49db0409c926c31d05ac152348589707df9f705ac6365e358",
@@ -1335,7 +1337,7 @@
         "codes/chapters/ch18/core/multiclock_avatar_vla.py": "6238d3097dc373cebdac2387d86250a47c76e43544d71913dddb23920f370ddb",
         "codes/chapters/ch18/core/multiclock_sync.py": "5d03317d83e1317162315c5ef0132562311f9204a4a17cb4dd537f16d3d72023",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1353,10 +1355,10 @@
       "path": "figures/fig80_ch18_tonal_f0_collapse.png",
       "size_bytes": 82588,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch03/reports/figure80_ch18_tonal_f0_collapse.json",
-      "numerical_report_digest": "af8bc5a461992edb3c047359e63ee846b35977a3afc357ff5802e21fedee4637",
+      "numerical_report_digest": "38b2ab17213c1ffbb02f3fb1581a5459adc9b89a73010b39c5eb25019498aa22",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch19/core/clinical_stutter_respiratory.py": "ecc7407e800a02f8264d9b259f07901311cbb98b1af1203bef7cd90e2871b0c7",
@@ -1364,7 +1366,7 @@
         "codes/chapters/ch19/core/tonal_clinical_bio_toy.py": "2b4158ed10ec33fedd00cf0e3a72497c31255cffe95b869fbc898a9bc2a8f016",
         "codes/chapters/ch19/core/tonal_codeswitch.py": "e368c433d8a2a4c6b3df5bd93ea8c4c671a26d59c7f1baf7c8674d15f0292f41",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1387,10 +1389,10 @@
       "path": "figures/fig80b_ch18_codeswitch_bpe_lal.png",
       "size_bytes": 65104,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch05/reports/figure80b_ch18_codeswitch_bpe_lal.json",
-      "numerical_report_digest": "1928c647addbdacec0920f4ec0250660e2dcdcbac37a6e3304f46d72e5f7c55f",
+      "numerical_report_digest": "8c5baa10bb0681c4ec5544b3a9303822b46bb0eddeab0fe9f0e3f4ed8961f424",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch19/core/clinical_stutter_respiratory.py": "ecc7407e800a02f8264d9b259f07901311cbb98b1af1203bef7cd90e2871b0c7",
@@ -1398,7 +1400,7 @@
         "codes/chapters/ch19/core/tonal_clinical_bio_toy.py": "2b4158ed10ec33fedd00cf0e3a72497c31255cffe95b869fbc898a9bc2a8f016",
         "codes/chapters/ch19/core/tonal_codeswitch.py": "e368c433d8a2a4c6b3df5bd93ea8c4c671a26d59c7f1baf7c8674d15f0292f41",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1420,10 +1422,10 @@
       "path": "figures/fig81_ch18_stutter_vad_and_clinical_confound.png",
       "size_bytes": 93863,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch19/reports/figure81_ch18_stutter_vad_and_clinical_confound.json",
-      "numerical_report_digest": "b5dc0830b2ffcf37d3f56755ed56b3bf6974d8b2b196dbb6f5d46155c659d12c",
+      "numerical_report_digest": "352c16500523e92f93977f4e8d2cde72e2c0be8b1da5808ace3947a3453b91be",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch19/core/clinical_stutter_respiratory.py": "ecc7407e800a02f8264d9b259f07901311cbb98b1af1203bef7cd90e2871b0c7",
@@ -1431,7 +1433,7 @@
         "codes/chapters/ch19/core/tonal_clinical_bio_toy.py": "2b4158ed10ec33fedd00cf0e3a72497c31255cffe95b869fbc898a9bc2a8f016",
         "codes/chapters/ch19/core/tonal_codeswitch.py": "e368c433d8a2a4c6b3df5bd93ea8c4c671a26d59c7f1baf7c8674d15f0292f41",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1463,10 +1465,10 @@
       "path": "figures/fig82_ch18_neuro_bio_domain_shift.png",
       "size_bytes": 74627,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch19/reports/figure82_ch18_neuro_bio_domain_shift.json",
-      "numerical_report_digest": "b31083a9cdfafb30e4d7d7f383747698374b1f87d2e83dc829a02da6814d9cfc",
+      "numerical_report_digest": "0928298fbf4a8a955a7e326be4ba19a3f79fcc6d3bb472db427759c211e550a8",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch19/core/clinical_stutter_respiratory.py": "ecc7407e800a02f8264d9b259f07901311cbb98b1af1203bef7cd90e2871b0c7",
@@ -1474,7 +1476,7 @@
         "codes/chapters/ch19/core/tonal_clinical_bio_toy.py": "2b4158ed10ec33fedd00cf0e3a72497c31255cffe95b869fbc898a9bc2a8f016",
         "codes/chapters/ch19/core/tonal_codeswitch.py": "e368c433d8a2a4c6b3df5bd93ea8c4c671a26d59c7f1baf7c8674d15f0292f41",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1495,10 +1497,10 @@
       "path": "figures/fig82b_ch18_industrial_dcase_shift.png",
       "size_bytes": 58228,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch19/reports/figure82b_ch18_industrial_dcase_shift.json",
-      "numerical_report_digest": "a74937bba43cb851855def7a0403c578f77de7f2019bb6271f03568e0abd1f75",
+      "numerical_report_digest": "c3fce10845dbb0841148cfced5375411717ada47776ad07ae73201b20a678179",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch19/core/clinical_stutter_respiratory.py": "ecc7407e800a02f8264d9b259f07901311cbb98b1af1203bef7cd90e2871b0c7",
@@ -1506,7 +1508,7 @@
         "codes/chapters/ch19/core/tonal_clinical_bio_toy.py": "2b4158ed10ec33fedd00cf0e3a72497c31255cffe95b869fbc898a9bc2a8f016",
         "codes/chapters/ch19/core/tonal_codeswitch.py": "e368c433d8a2a4c6b3df5bd93ea8c4c671a26d59c7f1baf7c8674d15f0292f41",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1527,14 +1529,14 @@
       "path": "figures/fig83_appa_numerical_traps_error.png",
       "size_bytes": 109283,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/appendix_a/reports/figure83_appa_numerical_traps_error.json",
-      "numerical_report_digest": "4a1afa20ddebe8add9716591a61d36b4849dedae722afcc902ad179116b29faa",
+      "numerical_report_digest": "63205841027c1b48341352eabcce20a27f680fdd340773a46f3b26fa44a66f37",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1553,15 +1555,15 @@
       "path": "figures/fig84_appb_fault_triage_latency_budget.png",
       "size_bytes": 218227,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/appendix_b/reports/figure84_appb_fault_triage_latency_budget.json",
-      "numerical_report_digest": "2ab77f3110d150f55aeb6b14b8e531fd864f094ca442acbacf14ff00781f7399",
+      "numerical_report_digest": "653cb5e472836e5f0527c0f4f24daa7123bee4e4403e0d3e195e30913c1a669d",
       "generator_inputs": {
         "codes/chapters/appendix_b/core/cascade_triage.py": "8afc699912ae78406c13fc6eba83decbb62ab1fc6a0f6f63573c68a1b1cc3b33",
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1581,14 +1583,14 @@
       "path": "figures/fig85_appc_grpo_gspo_ratio_variance.png",
       "size_bytes": 86131,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/appendix_c/reports/figure85_appc_grpo_gspo_ratio_variance.json",
-      "numerical_report_digest": "4eee3e006689df6e5e274f23a6cd684d4e936b89bfa12bcb546bf80baa8b5bbd",
+      "numerical_report_digest": "d62387fc6fff5d432f0aae4ed380baceb7e0d8921da911729b0344f6221f01e8",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1609,14 +1611,14 @@
       "path": "figures/fig86_appc_ctmc_gg1_tail_latency.png",
       "size_bytes": 101875,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/appendix_c/reports/figure86_appc_ctmc_gg1_tail_latency.json",
-      "numerical_report_digest": "b072dcee221befbbea383856e56c053a6c52020debb4ed34427db41fef06e00c",
+      "numerical_report_digest": "ef6c3bde7b08a08e9e134807fe3d5cbfd1de4da7e59c554672f08b5c5654b922",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1634,16 +1636,16 @@
       "path": "figures/fig87_appc_hessian_quant_sensitivity.png",
       "size_bytes": 96134,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/appendix_c/reports/figure87_appc_hessian_quant_sensitivity.json",
-      "numerical_report_digest": "4f4fbcc89d5447b3b293e48a1ff5c7a61715a681b4323cd0143ed6b5688a248e",
+      "numerical_report_digest": "4204615383dabb117ff5889809b9ad997dcad82d8a27ecb036412006dc146123",
       "generator_inputs": {
         "codes/chapters/appendix_c/verify_gate3.py": "910229058f6ca526e64c4b83ee0c4fea5429389e6c69152d46a496d106c52518",
         "codes/chapters/ch00/cli_runner.py": "955bac51fc4901b5799d78b5fcf1765b0a3db170244ef090868b0db629b427f5",
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1694,15 +1696,15 @@
       "path": "figures/fig155_ch09_scaling_laws_bit_penalty.png",
       "size_bytes": 108519,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch09/reports/figure155_ch09_scaling_laws_bit_penalty.json",
-      "numerical_report_digest": "3a65ec9815a917fdfbbd97de2f47389e3531f6bae6a8ea427ccdfc273596cddc",
+      "numerical_report_digest": "5e23178fc6796bd85df9752192dacf3ca1d2eef32df903fbbdf5dc0c30ef0187",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch09/core/data_pretraining.py": "e2d439079e53edd23f097bbc5498ba04544d1475ee26996bbed84a4bf60263d5",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1743,15 +1745,15 @@
       "path": "figures/fig156_ch09_lsh_scurve_synthetic_collapse.png",
       "size_bytes": 92139,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch09/reports/figure156_ch09_lsh_scurve_synthetic_collapse.json",
-      "numerical_report_digest": "aa55ec0bcfe7d17f1179f2ae48526b47edc2f59b476177f1dca72269f068ee26",
+      "numerical_report_digest": "583b868b8fa918ce447ab0e2b8f41ded5e323aa9d2ccfc133a2656231be970cf",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch09/core/data_pretraining.py": "e2d439079e53edd23f097bbc5498ba04544d1475ee26996bbed84a4bf60263d5",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1774,15 +1776,15 @@
       "path": "figures/fig157_ch10_dpo_duration_bias_simpo_kto.png",
       "size_bytes": 81990,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch10/reports/figure157_ch10_dpo_duration_bias_simpo_kto.json",
-      "numerical_report_digest": "23bab661a82cc752d003be45cbfe1b07f7ad86a8ae1784512a53362609f2ad9d",
+      "numerical_report_digest": "dfafb6b2db5b13939143f7ba43d785ee83df8bce0fedfd7129b78886142819f7",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch10/core/grpo_dpo_diffro_toy.py": "cf479e489df3c677a5ae1af5e0261db6d6dfbc8b4286a51ea9ef3f12bdc2f911",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1802,14 +1804,14 @@
       "path": "figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png",
       "size_bytes": 84889,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch10/reports/figure158_ch10_rl_gate_dapo_sapo_cispo.json",
-      "numerical_report_digest": "b57d20165c9b30227c26f24a33da919044fc6d665faa987691a9bdeb2d7b0a17",
+      "numerical_report_digest": "4933b65ede4df9f996be305d8dbd87e1800de9fba32caa4b453b9c9478800a8e",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1829,14 +1831,14 @@
       "path": "figures/fig159_ch11_vad_schmitt_empty_feasible.png",
       "size_bytes": 74467,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch11/reports/figure159_ch11_vad_schmitt_empty_feasible.json",
-      "numerical_report_digest": "854e52c5ee834972aa62d01acbc32721eab94a0f5b4e41c843e0fba20b5dde55",
+      "numerical_report_digest": "7005fcc692cfacbf33e30e9a0c1ce870a8f85eb91a8467cf25b32b70aaf7cc3a",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1857,20 +1859,20 @@
       "path": "figures/fig160_ch14_bt_elo_ci_fad_inf.png",
       "size_bytes": 82555,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch14/reports/figure160_ch14_bt_elo_ci_fad_inf.json",
-      "numerical_report_digest": "485c4a718347b525cd00250af3aa3106cc6ddb45e4d68baab44c9329b165b6b9",
+      "numerical_report_digest": "0ded2d6aac60dd9bea2e4f8022262bba01d32e669f311e3f9eb7decf81d674d9",
       "generator_inputs": {
         "codes/chapters/ch00/cli_runner.py": "955bac51fc4901b5799d78b5fcf1765b0a3db170244ef090868b0db629b427f5",
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch14/chapter14_experiments.py": "0dae79aab3f05ce83aec18489d6560c20ab3a80d7da57ccaf439b2b9087db5d1",
-        "codes/chapters/ch14/core/license_and_selection.py": "58bbb37a8d699238a5537d9dbdbda3cf1912ac4b6a581bc59eccc554d57f5d27",
+        "codes/chapters/ch14/core/license_and_selection.py": "cb7908fa4e43a001146a2e692c4b17fddbe8b9d4e7cc0cd02114003a3c160281",
         "codes/chapters/ch14/core/proxy_mos_metrics.py": "594ee0c21666d1eb3c3bbe3b29ef52698106f7362935b89dfcfafa35e183c0f4",
         "codes/chapters/ch14/core/streaming_arena_fad.py": "c5a445e59fa942c60017288537ed6ad515008848de0786d7d12b12e0c12e6317",
         "codes/chapters/ch14/core/text_normalization.py": "423406ca216379a2269ed38b7259fa09223349f3510555961826e0e2320db26e",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1908,17 +1910,17 @@
       "path": "figures/fig161_ch07_event_counting_polyphonic_blindspot.png",
       "size_bytes": 199306,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch07/reports/figure161_ch07_event_counting_polyphonic_blindspot.json",
-      "numerical_report_digest": "8a21e4d226a4a13b51204af89eca3e54cf3d7a765dae39bf5d5896f1364be90c",
+      "numerical_report_digest": "4ab454289edc1be75f6b0367e782e5300d5cde11be4acae9f88946faeaec0b38",
       "generator_inputs": {
         "codes/chapters/ch00/core/math_foundations.py": "07e9be324442f51d9a759ce168288ca998c44d294af31beb9d01e55decb7e700",
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch02/core/stft_mel.py": "66dd1d08ae355b1cf0571e8bff1c1f2c00d13c38d1044fd90bca2eaa86d18f6e",
         "codes/chapters/ch07/core/clap_infonce_ser.py": "1ee404ecef0286e2615f156cb536e7271dddb0f42270829cf7db978e9141ded3",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -1940,15 +1942,15 @@
       "path": "figures/fig162_ch15_gen_se_hallucination_urgent.png",
       "size_bytes": 88122,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch15/reports/figure162_ch15_gen_se_hallucination_urgent.json",
-      "numerical_report_digest": "fe4cf93b2833fd21d205d9b304478ce303b3a3aa1c0f33eb8373956a7de81f5f",
+      "numerical_report_digest": "028b2dd51301b94b22b5e1557c59dabd400add00203769c4144bccfdb6e3a593",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "codes/chapters/ch15/core/beamforming_oa.py": "7aaf03c543231802d6739f96c8903bcb3370274f7305213598ece26c7d3fba31",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -2008,14 +2010,14 @@
       "path": "figures/fig163_ch17_mcadams_zplane_privacy_pareto.png",
       "size_bytes": 95989,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch17/reports/figure163_ch17_mcadams_zplane_privacy_pareto.json",
-      "numerical_report_digest": "e37e119f8693ad596c140a3f9982d3cffa931bc693e080a97dca63b7f86266d7",
+      "numerical_report_digest": "c7b037c53aa0954915b3ea4505a1e54f628863c84a8a09f4755c08fe7cb415ec",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {
@@ -2036,14 +2038,14 @@
       "path": "figures/fig164_ch18_avatar_drift_and_paradigms.png",
       "size_bytes": 97273,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "8b34db5bdd8642b2",
-      "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+      "source_script_digest": "5ffbf00d6736ff2f",
+      "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
       "numerical_report": "codes/chapters/ch18/reports/figure164_ch18_avatar_drift_and_paradigms.json",
-      "numerical_report_digest": "5bf73e3af2a86f11f489e76c3f2c0131f26729d2db72322e7f61d98f6c724b5a",
+      "numerical_report_digest": "24a8e9dbd68e59857a1477cef2807661b48ded1320d5804c92ff785d19e6bb7b",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-        "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+        "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
         "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
       },
       "metrics": {

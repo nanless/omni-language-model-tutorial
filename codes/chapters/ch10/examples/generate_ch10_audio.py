@@ -1,12 +1,12 @@
 """Generate 4 deterministic Chapter 10 audio demonstrations + MANIFEST.json (zero GPU).
 
 Group A (wer_reward_hacking_vs_kl_guardrail, shared export gain):
-    - ch10_wer_reward_hacking_robotic.wav   : Ultra-slow stretched syllables, flat 142 Hz robotic pitch, exaggerated pauses (frozen ASR 1-WER hacking, 3.20 s)
-    - ch10_prosody_kl_guarded_natural.wav   : Crisp intelligible speech with natural prosodic arc & natural pacing under Prosody+KL guardrail (2.20 s)
+    - ch10_wer_reward_hacking_robotic.wav   : Synthetic drawl with pitch near 142 Hz and 240 ms pauses (3.20 s).
+    - ch10_prosody_kl_guarded_natural.wav   : Synthetic control with varying pitch and 60 ms pauses (2.20 s).
 
 Group B (grpo_high_temp_jitter_vs_gspo_smooth, shared export gain):
-    - ch10_grpo_collapse_high_temp_jitter.wav : Unstable formant/pitch warble & rhythmic stutter from unguarded token-level RL / DiffRO T_g drift (2.56 s)
-    - ch10_gspo_aligned_smooth_speech.wav     : Clean, steady, smooth natural speech under sequence-level GSPO + tuned T_g (2.56 s)
+    - ch10_grpo_collapse_high_temp_jitter.wav : Scripted pitch jumps, formant changes and repeated segments (2.56 s).
+    - ch10_gspo_aligned_smooth_speech.wav     : Smooth synthetic control (2.56 s). Neither clip uses a trained policy.
 
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio
@@ -115,7 +115,7 @@ def _synth_formant_vowel_dynamic(
 def _synthesize_wer_hacking_pair(
     sample_rate: int = SAMPLE_RATE,
 ) -> tuple[np.ndarray, np.ndarray, dict[str, float]]:
-    """Pair A: Frozen-ASR WER reward hacking (3.20 s slow robotic drawl) vs Prosody+KL guardrail (2.20 s natural)."""
+    """Use two synthetic timing and pitch patterns to illustrate the reward-hacking example."""
     rng = np.random.default_rng(SEED + 1)
 
     syll_phonemes = [
@@ -125,9 +125,9 @@ def _synthesize_wer_hacking_pair(
         (5350.0, 1080.0, True, [(545.0, 82.0, 1.0), (910.0, 104.0, 0.85), (2420.0, 158.0, 0.52)]),   # /so/
     ]
 
-    # 1. WER-reward-hacked robotic speech (3.20 s):
+    # 1. Synthetic slow delivery (3.20 s).
     #    4 ultra-slow stretched 520 ms syllables separated by exaggerated 240 ms mechanical silence gaps
-    #    Dead-flat 142 Hz monotone f0, hyper-articulated uniform plateau energy
+    #    Nearly constant pitch with a uniform plateau envelope.
     n_hack = int(round(3.20 * sample_rate))  # 51200
     hack_sig = 0.0008 * rng.standard_normal(n_hack)
     hack_onsets = (0.12, 0.88, 1.64, 2.40)
@@ -144,7 +144,7 @@ def _synthesize_wer_hacking_pair(
         v0 = s0 + (int(round(0.095 * sample_rate)) if is_fric else int(round(0.022 * sample_rate)))
         vn = s1 - v0
         if vn > 0:
-            # Dead-flat 142 Hz monotone (std ~ 0.6 Hz)
+            # Pitch ranges from 142 to 142.8 Hz in each voiced segment.
             f0_flat = 142.0 + 0.8 * np.sin(math.pi * np.linspace(0.0, 1.0, vn))
             hack_f0_list.append(f0_flat)
             f_traj = [(np.full(vn, fc, dtype=np.float64), bw, g) for fc, bw, g in formants]
@@ -153,8 +153,8 @@ def _synthesize_wer_hacking_pair(
             )
             hack_sig[v0:s1] += 0.78 * v_seg
 
-    # 2. Prosody + KL guarded natural speech (2.20 s):
-    #    Natural connected rhythm (60 ms soft transitions, varied syllable durations), rich 128-218 Hz pitch arc
+    # 2. Synthetic connected speech (2.20 s).
+    #    Vary syllable duration and pitch with 60 ms between syllables.
     n_guard = int(round(2.20 * sample_rate))  # 35200
     guard_sig = 0.0008 * rng.standard_normal(n_guard)
     guard_specs = [
@@ -184,7 +184,7 @@ def _synthesize_wer_hacking_pair(
             )
             guard_sig[v0:s1] += amp_w * 0.80 * v_seg
 
-    # Keep balanced RMS between robotic hacked clip and natural guarded clip
+    # Balance RMS within the synthetic pair before applying the shared export gain.
     rms_h = float(np.sqrt(np.mean(hack_sig ** 2))) + 1e-12
     rms_g = float(np.sqrt(np.mean(guard_sig ** 2))) + 1e-12
     hack_sig *= (rms_g / rms_h) * 0.96
@@ -206,7 +206,7 @@ def _synthesize_wer_hacking_pair(
 def _synthesize_grpo_jitter_vs_gspo_pair(
     sample_rate: int = SAMPLE_RATE,
 ) -> tuple[np.ndarray, np.ndarray, dict[str, float]]:
-    """Pair B: Unguarded GRPO/DiffRO high-temp pitch+formant warble & stutter vs smooth GSPO speech (2.56 s)."""
+    """Pair B compares scripted pitch jumps and repeated segments with a smooth control."""
     rng = np.random.default_rng(SEED + 2)
     n_samples = int(round(2.56 * sample_rate))  # 40960
 
@@ -240,7 +240,7 @@ def _synthesize_grpo_jitter_vs_gspo_pair(
             continue
 
         u = np.linspace(0.0, 1.0, vn, dtype=np.float64)
-        # Clean GSPO smooth pitch contour
+        # Smooth reference pitch contour.
         f0_smooth = f_start + (f_end - f_start) * (0.5 * (1.0 - np.cos(math.pi * u))) + 4.5 * np.sin(math.pi * u)
         f_traj_smooth = [(np.full(vn, fc, dtype=np.float64), bw, g) for fc, bw, g in formants]
         v_smooth = _synth_formant_vowel_dynamic(f0_smooth, f_traj_smooth, sample_rate, breathiness=0.015, rng=rng)
@@ -251,7 +251,7 @@ def _synthesize_grpo_jitter_vs_gspo_pair(
         if sm_frames.size > 1:
             smooth_frame_deltas.extend(np.abs(np.diff(sm_frames)).tolist())
 
-        # Unguarded GRPO / high-temp DiffRO jitter:
+        # Scripted pitch and formant variation.
         # Violent frame-stepped pitch warble (+/- 18..44 Hz alternating polarity every 40 ms) + formant jumps
         n_tok = max(2, int(math.ceil(vn / frame_step)))
         tok_pitch_jump = rng.uniform(18.0, 44.0, size=n_tok) * np.where(np.arange(n_tok) % 2 == 0, 1.0, -1.0)
@@ -280,7 +280,7 @@ def _synthesize_grpo_jitter_vs_gspo_pair(
         jitter_sig[v0:s1] += 0.80 * v_jitter * amp_flutter
 
     # Inject two unmistakable rhythmic token-repeat stutters into jitter_sig:
-    # Glitch 1 at [0.86, 1.06] s (repeated 65 ms choppy syllable loop) and Glitch 2 at [1.62, 1.82] s
+    # Repeat a 64 ms excerpt within each 200 ms window.
     stutter_windows = [(0.86, 1.06), (1.62, 1.82)]
     for t_st, t_en in stutter_windows:
         g0 = int(round(t_st * sample_rate))
@@ -355,22 +355,22 @@ def synthesize_all_ch11_assets() -> tuple[dict[str, bytes], dict]:
         "ch10_wer_reward_hacking_robotic.wav": (
             "wer_reward_hacking_vs_kl_guardrail",
             gain_a,
-            "Frozen-ASR 1-WER reward hacking: ultra-slow stretched syllables, dead-flat 142 Hz robotic pitch, and exaggerated 240 ms mechanical pauses",
+            "Synthetic drawl with pitch near 142 Hz and 240 ms pauses. The generator sets these values directly and measures no ASR error rate.",
         ),
         "ch10_prosody_kl_guarded_natural.wav": (
             "wer_reward_hacking_vs_kl_guardrail",
             gain_a,
-            "Prosody+KL guarded speech: crisp intelligible consonants with natural connected pacing (2.20 s) and expressive 122-222 Hz intonation",
+            "Synthetic connected delivery with 60 ms gaps and a varying pitch contour. The generator applies no reward or KL optimization.",
         ),
         "ch10_grpo_collapse_high_temp_jitter.wav": (
             "grpo_high_temp_jitter_vs_gspo_smooth",
             gain_b,
-            "Unguarded token-level GRPO / DiffRO T_g instability: violent frame-to-frame pitch/formant warble and rhythmic stutter glitches (0.86-1.06 s, 1.62-1.82 s)",
+            "Synthetic pitch and formant jumps with 64 ms repeats starting at 0.86 and 1.62 s. The pitch statistic uses the contour before editing.",
         ),
         "ch10_gspo_aligned_smooth_speech.wav": (
             "grpo_high_temp_jitter_vs_gspo_smooth",
             gain_b,
-            "Sequence-level GSPO + tuned DiffRO T_g aligned speech: smooth steady f0 trajectory, clean stable formants, zero stutter or warble",
+            "Synthetic control with smooth pitch and formants. GRPO and GSPO in the filenames label a discussion topic. Neither policy produced the audio.",
         ),
     }
 
@@ -464,22 +464,22 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
 
 
 def format_listening_guide() -> str:
-    """Return concise 3-sentence blind-listening instructions for both Chapter 10 pairs."""
+    """Return a three-step listening guide for each synthetic comparison."""
     return "\n".join(
         [
-            "=== Chapter 10 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz) ===",
+            "=== Chapter 10 Listening Guide (16 kHz, shared gain per pair) | Lower playback volume first ===",
             "",
-            "[Pair A: Frozen-ASR WER Reward Hacking vs. Prosody+KL Guardrail]",
+            "[Pair A: Synthetic drawl and connected delivery]",
             "  Files: ch10_wer_reward_hacking_robotic.wav -> ch10_prosody_kl_guarded_natural.wav",
             "  1. Play ch10_wer_reward_hacking_robotic.wav (3.20 s, syllables at 0.12, 0.88, 1.64, 2.40 s) first, then play ch10_prosody_kl_guarded_natural.wav (2.20 s, syllables at 0.10, 0.56, 1.06, 1.54 s).",
-            "  2. Contrast the painfully slow robotic 142 Hz monotone separated by wide 240 ms mechanical pauses against the lively, naturally paced 122-222 Hz phrase that remains just as crisp and intelligible.",
-            "  3. Optimizing solely for frozen-ASR (1-WER) invites Goodhart's Law reward hacking that destroys human naturalness, which is why audio RL requires explicit prosody rewards and KL regularization.",
+            "  2. Compare the first track’s nearly constant 142 Hz pitch and 240 ms pauses with the second track’s changing pitch and 60 ms pauses.",
+            "  3. The script sets these differences directly. This exercise provides no measured WER, listener ratings or evidence of a trained policy’s performance.",
             "",
-            "[Pair B: Unguarded High-Variance RL / DiffRO Jitter vs. Sequence-Level GSPO]",
+            "[Pair B: Scripted jitter and a smooth control]",
             "  Files: ch10_grpo_collapse_high_temp_jitter.wav -> ch10_gspo_aligned_smooth_speech.wav",
             "  1. Play ch10_grpo_collapse_high_temp_jitter.wav first, listening closely to the choppy stutter repeats at 0.86-1.06 s and 1.62-1.82 s, then play ch10_gspo_aligned_smooth_speech.wav.",
-            "  2. Notice how the unstable policy suffers harsh frame-by-frame pitch/formant warble and metallic stuttering, whereas the GSPO-aligned clip glides smoothly across all four syllables with steady vocal resonance.",
-            "  3. Token-level importance spikes in MoE GRPO and overly sharp DiffRO Gumbel-Softmax temperatures destabilize acoustic trajectories, motivating sequence-level GSPO clipping and calibrated temperature schedules.",
+            "  2. Listen for three consecutive copies of a 64 ms excerpt at each edit. Compare the same intervals in the smooth control.",
+            "  3. Pitch jumps are measured before the edits. The clips cannot identify a training temperature or establish an advantage for GRPO or GSPO.",
         ]
     )
 
@@ -487,7 +487,7 @@ def format_listening_guide() -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
-    parser.add_argument("--guide", action="store_true", help="Print concise 3-sentence blind-listening instructions")
+    parser.add_argument("--guide", action="store_true", help="Print the three-step listening guide for each pair")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
 
@@ -508,9 +508,9 @@ def main(argv: list[str] | None = None) -> int:
     diag = manifest["physical_diagnostics"]
     print(f"[OK] Generated {len(manifest['files'])} WAV files + {MANIFEST_NAME} in {args.output_dir}")
     print(
-        f"  WER-Hack: dur={diag['hacked_duration_s']}s vs {diag['guarded_duration_s']}s"
+        f"  Synthetic pacing: dur={diag['hacked_duration_s']}s vs {diag['guarded_duration_s']}s"
         f" (f0 std {diag['hacked_f0_std_hz']}->{diag['guarded_f0_std_hz']} Hz)"
-        f" | GSPO vs Jitter: |df0|_rms {diag['jitter_frame_f0_delta_rms_hz']}->{diag['smooth_frame_f0_delta_rms_hz']} Hz"
+        f" | Jitter vs smooth control: |df0|_rms {diag['jitter_frame_f0_delta_rms_hz']}->{diag['smooth_frame_f0_delta_rms_hz']} Hz"
         f" ({diag['pitch_roughness_inflation_x']:.1f}x)"
     )
     for item in manifest["files"]:

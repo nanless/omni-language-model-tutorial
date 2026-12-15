@@ -160,7 +160,7 @@
     <div class="guide-grid">
       <div class="guide-step">
         <strong><span class="gnum">①</span><span data-i18n="g1Head">点这里 · 揭穿“声码器 INT4”陷阱</span></strong>
-        <span data-i18n="g1Body">在 6A 选择 7B、主干与编码器 INT8，目标设为 141 路。比较 T-Mimi 和声码器全 INT4 的上限与模拟音质分。</span>
+        <span data-i18n="g1Body">在 6A 选择 7B、主干与编码器 INT8，目标设为 141 路。切换混合精度和 INT4，对照并发估算与论文的 50k 步结果。</span>
       </div>
       <div class="guide-step">
         <strong><span class="gnum">②</span><span data-i18n="g2Head">拖这里 · 亲手拉爆峰度 κ 与空间坍缩</span></strong>
@@ -168,14 +168,14 @@
       </div>
       <div class="guide-step">
         <strong><span class="gnum">③</span><span data-i18n="g3Head">推广到真实部署与空间音频大模型</span></strong>
-        <span data-i18n="g3Body">生产部署黄金法则：LLM 压 INT8/FP8 省显存、声码器末层保留 FP32（T-Mimi）、且空间全模态模型前端严禁把多通道混缩成单声道！</span>
+        <span data-i18n="g3Body">换成目标设备后，实测并发、延迟和音质。做方位估计时，先确认通道顺序，再测试混缩的影响。</span>
       </div>
     </div>
   </div>
 
   <!-- One-Click Key Counterexamples (AUTO-SWITCH to 6A / 6B!) -->
   <div class="ce-bar" role="group" aria-label="一键关键反例触发器" id="ceGroup">
-    <button type="button" id="ceABtn" class="ce-btn" aria-pressed="false" data-i18n="ceABtn">⚡ 反例 A：声码器全 INT4（自动切 6A · +0 并发却触发金属蜂鸣）</button>
+    <button type="button" id="ceABtn" class="ce-btn" aria-pressed="false" data-i18n="ceABtn">⚡ 反例 A · 全 INT4 声码器与合成蜂鸣（6A）</button>
     <button type="button" id="ceBBtn" class="ce-btn" aria-pressed="false" data-i18n="ceBBtn">⚡ 反例 B：单声道混缩（自动切 6B · 有功声强归零、3D 坍缩正中）</button>
     <button type="button" id="resetBtn" data-i18n="btnReset">↺ 恢复推荐异构配置</button>
   </div>
@@ -201,7 +201,7 @@
       <span class="badge" id="paBadge">—</span>
     </div>
 
-    <!-- Killer Engineering Takeaway Banner -->
+    <!-- Separate capacity estimates from published quality metrics. -->
     <div id="vocPunchline" class="punchline" aria-live="polite"></div>
 
     <div class="grid-two">
@@ -217,7 +217,7 @@
           </div>
           <div class="actions" role="group" aria-label="LLM 精度" id="llmPrecGroup">
             <button type="button" class="chip" data-llm="fp16" aria-pressed="false">FP16</button>
-            <button type="button" class="chip" data-llm="int8" aria-pressed="true">INT8 / FP8</button>
+            <button type="button" class="chip" data-llm="int8" aria-pressed="true">INT8</button>
             <button type="button" class="chip" data-llm="int4" aria-pressed="false">INT4</button>
           </div>
         </div>
@@ -229,20 +229,20 @@
           </div>
           <div class="actions" role="group" aria-label="音频编码器精度" id="encPrecGroup">
             <button type="button" class="chip" data-enc="fp16" aria-pressed="false">FP16</button>
-            <button type="button" class="chip" data-enc="int8" aria-pressed="true">INT8 / FP8</button>
+            <button type="button" class="chip" data-enc="int8" aria-pressed="true">INT8</button>
             <button type="button" class="chip" data-enc="int4" aria-pressed="false">INT4 (W4A4)</button>
           </div>
         </div>
 
         <div class="subsys-box">
           <div class="subsys-head">
-            <span data-i18n="vocHead">3. 神经编解码器与声码器精度（T-Mimi / Code2Wav）</span>
+            <span data-i18n="vocHead">3. 声码器精度与 T-Mimi 对照</span>
             <span class="tag" id="vocTag">0.20B · 1.6% wt</span>
           </div>
           <div class="actions" role="group" aria-label="声码器精度" id="vocPrecGroup">
             <button type="button" class="chip" data-voc="fp16" aria-pressed="false">FP16</button>
             <button type="button" class="chip" data-voc="tmimi" aria-pressed="true" data-i18n="btnTmimi">T-Mimi Mixed (INT8+FP32尾)</button>
-            <button type="button" class="chip" data-voc="int8" aria-pressed="false">INT8 / FP8</button>
+            <button type="button" class="chip" data-voc="int8" aria-pressed="false">INT8</button>
             <button type="button" class="chip" data-voc="int4" aria-pressed="false">INT4 (Full)</button>
           </div>
         </div>
@@ -252,7 +252,7 @@
           <input type="range" id="targetRange" min="1" max="256" step="1" value="140">
           <output for="targetRange" id="outTarget"></output>
         </div>
-        <div class="vol-warn" data-i18n="volWarnA">🔊 声码器量化试听安全提示：请先调低音量再播放。禁止自动播放，所有声码器精度共用固定导出增益（0.24）。仅切换声码器精度会刷新下方音频，拖动峰度或切换 LLM 不会打断试听。</div>
+        <div class="vol-warn" data-i18n="volWarnA">🔊 请先调低音量。播放器使用 16 kHz 合成音，统一增益 0.24。INT4 示例人为加入高频蜂鸣，论文指标来自另一组音频。</div>
         <audio id="vocPlayer" controls preload="metadata" aria-label="声码器量化试听播放器"></audio>
       </div>
 
@@ -262,7 +262,7 @@
             <p class="k" data-i18n="mVram">总运行显存 (1 路)</p>
             <p class="v" id="outVram">—</p>
             <p class="s" id="subVram">单卡 80 GiB 内</p>
-            <p class="gloss" data-i18n="gVram">常驻权重 + 10 分钟 KV 缓存；声码器仅占极小零头。</p>
+            <p class="gloss" data-i18n="gVram">权重、运行开销和单路 8192 个 token 的 KV 缓存之和。</p>
           </div>
           <div class="kpi-card good" id="cardStreams">
             <p class="k" data-i18n="mStreams">H100 并发估算上限</p>
@@ -271,38 +271,38 @@
             <p class="gloss" data-i18n="gStreams">只读结果取显存、带宽两种上限的较小值。实际并发还受算力、调度与响应时限约束。</p>
           </div>
           <div class="kpi-card good" id="cardPesq">
-            <p class="k" data-i18n="mPesq">声码器 PESQ-WB</p>
-            <p class="v" id="outPesq">3.16</p>
-            <p class="s" id="subPesq">SI-SDR 41.5 dB</p>
-            <p class="gloss" data-i18n="gPesq">满分 4.5；&gt;3.1 清晰自然，2.3 像破旧对讲机伴金属滋滋声。</p>
+            <p class="k" data-i18n="mPesq">T-Mimi · 50k 步 PESQ-WB</p>
+            <p class="v" id="outPesq">2.99</p>
+            <p class="s" id="subPesq">SI-SDR 19.62 dB</p>
+            <p class="gloss" data-i18n="gPesq">论文表 2 的重建指标，越高越好。FP16 仅估算资源。</p>
           </div>
         </div>
 
         <div class="kpi-grid">
           <div class="kpi-card" id="cardLex">
-            <p class="k" data-i18n="kLex">LLM 词义 ΔchrF</p>
-            <p class="v" id="valLex">+0.00</p>
-            <p class="s" id="subLex">arXiv:2609.26823v2</p>
-            <p class="gloss" data-i18n="gLex">6/7-bit 翻译 CI 均含零，看似无损却易掩盖副语言情感下滑！</p>
+            <p class="k" data-i18n="kLex">模拟词义准确率</p>
+            <p class="v" id="valLex">100.0%</p>
+            <p class="s" id="subLex">INT8</p>
+            <p class="gloss" data-i18n="gLex">E13-08 的 500 个合成样本，种子 1208，另加 INT8 对照。</p>
           </div>
           <div class="kpi-card" id="cardSer">
-            <p class="k" data-i18n="mSer">LLM 情感 ΔSER</p>
-            <p class="v" id="outSer">0.00 pp</p>
-            <p class="s" id="subSer">副语言保真</p>
-            <p class="gloss" data-i18n="gSer">听懂说话人喜怒哀乐的准确率；INT4 会暴跌 -10.0 pp。</p>
+            <p class="k" data-i18n="mSer">模拟情感准确率</p>
+            <p class="v" id="outSer">89.0%</p>
+            <p class="s" id="subSer">INT8</p>
+            <p class="gloss" data-i18n="gSer">同一批样本。4-bit 权重搭配 6-bit 激活，比较两项任务对精度的敏感度。</p>
           </div>
           <div class="kpi-card" id="cardFric">
-            <p class="k" data-i18n="kFric">编码器噪声 ΔWER</p>
-            <p class="v" id="valFric">+0.0 pp</p>
-            <p class="s" id="subFric">擦音完好</p>
-            <p class="gloss" data-i18n="gFric">W4A4 会压碎 4–7 kHz 清擦音 (/s/, /f/)，令错词涨 +3.6 pp。</p>
+            <p class="k" data-i18n="kFric">模拟擦音误差</p>
+            <p class="v" id="valFric">—</p>
+            <p class="s" id="subFric">INT8</p>
+            <p class="gloss" data-i18n="gFric">E13-09 中，8 dB 噪声下 W4A8 误差为 −18.84 dB。选择 W4A4 对比，越低越好。</p>
           </div>
         </div>
 
         <div class="metric-row">
-          <span data-i18n="mSisdr">声码器 SI-SDR 保真</span>
-          <div class="meter ochre"><span id="barSisdr" style="width:92%"></span></div>
-          <output class="val" id="outSisdr">38.6 dB</output>
+          <span data-i18n="mSisdr">50k 步 SI-SDR</span>
+          <div class="meter ochre"><span id="barSisdr" style="width:78.48%"></span></div>
+          <output class="val" id="outSisdr">19.62 dB</output>
         </div>
 
         <div id="paExplain" class="note-box" aria-live="polite"></div>
@@ -311,12 +311,12 @@
 
     <div class="viz-grid">
       <div class="viz-wrap">
-        <p class="viz-cap" data-i18n="capVram">(a1) 二进制 GiB 显存构成（声码器仅 1%–6%）与 H100 并发上限对比</p>
+        <p class="viz-cap" data-i18n="capVram">(a1) 单路显存（GiB）与 H100 并发上限估算</p>
         <canvas id="vramCanvas" width="520" height="252" role="img" aria-label="H100 显存分量分解与并发路数对比"></canvas>
       </div>
       <div class="viz-wrap">
-        <p class="viz-cap" data-i18n="capQuant">(a2) LLM 词义盲点 (arXiv:2609.26823) 与 T-Mimi 声码器 PESQ 断崖</p>
-        <canvas id="quantCanvas" width="520" height="252" role="img" aria-label="LLM 词义盲点与声码器 PESQ 量化悬崖"></canvas>
+        <p class="viz-cap" data-i18n="capQuant">(a2) E13-08 词义与情感模拟准确率，以及 T-Mimi 表 2 同为 50k 步的 PESQ-WB</p>
+        <canvas id="quantCanvas" width="520" height="252" role="img" aria-label="模拟准确率和 T-Mimi 50k 步 PESQ-WB"></canvas>
       </div>
     </div>
 
@@ -535,7 +535,22 @@ const Lab6 = (function () {
     return 2.0;
   }
 
-  // Panel 6A: Three-Subsystem Heterogeneous Quantization & VRAM + H100 Streams (Ch 13 Eqs 13-3, 13-4, §13.3)
+  // E13-08 plus an 8-bit control, simulate_llm_lexical_blindspot((16, 8, 6, 4), 500, 1208).
+  // The high-precision control skips quantization. Four-bit weights use six-bit activations.
+  const TOY_ACCURACY = {
+    fp16: { lexical: 100, emotion: 89 },
+    int8: { lexical: 100, emotion: 89 },
+    int6: { lexical: 100, emotion: 85.4 },
+    int4: { lexical: 100, emotion: 55 }
+  };
+  // Wu et al., arXiv:2601.20094, Table 2. All rows use 50k QAT steps.
+  const TMIMI_50K = {
+    tmimi: { pesq: 2.99, sisdr: 19.62 },
+    int8: { pesq: 2.74, sisdr: 18.42 },
+    int4: { pesq: 2.32, sisdr: 15.82 }
+  };
+
+  // The memory model uses hypothetical subsystem sizes, independent of the quality studies.
   function computeQuantSystem(modelKey, llmPrec, encPrec, vocPrec) {
     const m = MODELS[modelKey] || MODELS["7b"];
     const bLlm = bytesPerParam(llmPrec, false);
@@ -563,24 +578,10 @@ const Lab6 = (function () {
     const h100Streams = Math.min(cMaxVram, cMaxBw);
     const bottleneck = cMaxVram <= cMaxBw ? "VRAM" : "HBM-BW";
 
-    const llmMetrics = {
-      fp16: { lexDelta: 0.00, serDelta: 0.00, serAcc: 70.12 },
-      int8: { lexDelta: 0.00, serDelta: 0.00, serAcc: 70.12 },
-      int4: { lexDelta: -0.65, serDelta: -10.00, serAcc: 60.12 }
-    }[llmPrec] || { lexDelta: 0.0, serDelta: 0.0, serAcc: 70.12 };
-
-    const encMetrics = {
-      fp16: { werDelta: 0.0, fricErrDb: -26.4 },
-      int8: { werDelta: 0.0, fricErrDb: -18.8 },
-      int4: { werDelta: 3.6, fricErrDb: -2.1 }
-    }[encPrec] || { werDelta: 0.0, fricErrDb: -26.4 };
-
-    const vocMetrics = {
-      fp16:  { pesq: 3.21, sisdr: 44.2, buzzLevel: 0.00, sizeMb: 163.2 },
-      tmimi: { pesq: 3.16, sisdr: 41.5, buzzLevel: 0.04, sizeMb: 68.7 },
-      int8:  { pesq: 2.74, sisdr: 37.3, buzzLevel: 0.30, sizeMb: 40.8 },
-      int4:  { pesq: 2.32, sisdr: 12.4, buzzLevel: 1.00, sizeMb: 20.4 }
-    }[vocPrec] || { pesq: 3.21, sisdr: 44.2, buzzLevel: 0.0, sizeMb: 163.2 };
+    const llmMetrics = TOY_ACCURACY[llmPrec];
+    // E13-09 compares W4A4 with W4A8, not an all-INT8 encoder.
+    const encMetrics = { fricErrDb: encPrec === "int4" ? -2.06 : null };
+    const vocMetrics = TMIMI_50K[vocPrec] ?? null;
 
     return {
       modelKey,
@@ -1017,7 +1018,7 @@ const Lab6 = (function () {
   }
 
   return {
-    FS, EXPORT_GAIN, GIB, H100_VRAM_GIB,
+    FS, EXPORT_GAIN, GIB, H100_VRAM_GIB, TOY_ACCURACY, TMIMI_50K,
     computeQuantSystem, computeUniformQuantSqnr, computeHeavyTailSqnr, computeFOA,
     estimateBinauralRms, synthesizeVocoderAudio, synthesizeBinauralFOA, encodeWav16Bytes
   };
@@ -1080,7 +1081,7 @@ const Lab6 = (function () {
       azPresetLabel: "方位角快捷预设",
       foaPlayerLabel: "双耳立体声 FOA 试听播放器",
       vramAria: "H100 显存分量分解与并发路数对比",
-      quantAria: "LLM 词义盲点与声码器 PESQ 量化悬崖",
+      quantAria: "词义与情感模拟准确率，以及 T-Mimi 训练 50k 步时的 PESQ-WB",
       kurtAria: "激活重尾峰度与 2 至 8 比特均匀量化 SQNR 曲线",
       compassAria: "可拖拽 2D 方位角罗盘与有功声强矢量",
       bfmtAria: "AmbiX 四通道幅值与左右耳双耳电平对比",
@@ -1092,12 +1093,12 @@ const Lab6 = (function () {
       intro: "关联第 13 章、第 15 章与附录 C（§22.6）。已清晰拆分为 6A / 6B 两个独立页签：点击上方任意关键反例会自动切到对应面板，绝不在屏外静默变化！",
       guideTitle: "🧭 新手 3 步探索指南（先听反例 → 再拖峰度与罗盘 → 推广到大模型）",
       g1Head: "点这里 · 揭穿“声码器 INT4”陷阱",
-      g1Body: "在 6A 选择 7B、主干与编码器 INT8，目标设为 141 路。比较 T-Mimi 和声码器全 INT4 的上限与模拟音质分。",
+      g1Body: "在 6A 选择 7B、主干与编码器 INT8，目标设为 141 路。切换混合精度和 INT4，对照并发估算与论文的 50k 步结果。",
       g2Head: "拖这里 · 亲手拉爆峰度 κ 与空间坍缩",
       g2Body: "拖动 6A 下方的“重尾离群峰度 κ”滑块看 4-bit SQNR 骤跌 >12 dB；再点“反例 B”（自动切 6B）戴耳机听 3D 声像瞬间塌陷正中！",
       g3Head: "推广到真实部署与空间音频大模型",
-      g3Body: "生产部署黄金法则：LLM 压 INT8/FP8 省显存、声码器末层保留 FP32（T-Mimi）、且空间全模态模型前端严禁把多通道混缩成单声道！",
-      ceABtn: "⚡ 反例 A：声码器全 INT4（自动切 6A · +0 并发却触发金属蜂鸣）",
+      g3Body: "换成目标设备后，实测并发、延迟和音质。做方位估计时，先确认通道顺序，再测试混缩的影响。",
+      ceABtn: "⚡ 反例 A · 全 INT4 声码器与合成蜂鸣（6A）",
       ceBBtn: "⚡ 反例 B：单声道混缩（自动切 6B · 有功声强归零、3D 坍缩正中）",
       btnReset: "↺ 恢复推荐异构配置",
       tab6aK: "TAB 6A · 第 13 章 & 附录 C（默认）",
@@ -1109,24 +1110,24 @@ const Lab6 = (function () {
       m7b: "7B 稠密 (7.6B Active)",
       m30b: "30B-A3B MoE (3.3B Active)",
       encHead: "2. 连续音频编码器精度（Conformer / AuT）",
-      vocHead: "3. 神经编解码器与声码器精度（T-Mimi / Code2Wav）",
+      vocHead: "3. 声码器精度与 T-Mimi 对照",
       btnTmimi: "T-Mimi Mixed (INT8+FP32尾)",
-      volWarnA: "🔊 声码器量化试听安全提示：请先调低音量再播放。禁止自动播放，所有声码器精度共用固定导出增益（0.24）。仅切换声码器精度会刷新下方音频，拖动峰度或切换 LLM 不会打断试听。",
+      volWarnA: "🔊 请先调低音量。播放器使用 16 kHz 合成音，统一增益 0.24。INT4 示例人为加入高频蜂鸣，论文指标来自另一组音频。",
       mVram: "总运行显存 (1 路)",
-      gVram: "常驻权重 + 10 分钟 KV 缓存；声码器仅占极小零头。",
+      gVram: "权重、运行开销和单路 8192 个 token 的 KV 缓存之和。",
       mStreams: "H100 并发估算上限",
       gStreams: "只读结果取显存、带宽两种上限的较小值。实际并发还受算力、调度与响应时限约束。",
-      mPesq: "声码器 PESQ-WB",
-      gPesq: "满分 4.5；>3.1 清晰自然，2.3 像破旧对讲机伴金属滋滋声。",
-      kLex: "LLM 词义 ΔchrF",
-      gLex: "纯翻译/字面分；INT4 时看似没掉，易掩盖情感失明！",
-      mSer: "LLM 情感 ΔSER",
-      gSer: "听懂说话人喜怒哀乐的准确率；INT4 会暴跌 -10.0 pp。",
-      kFric: "编码器噪声 ΔWER",
-      gFric: "W4A4 会压碎 4–7 kHz 清擦音 (/s/, /f/)，令错词涨 +3.6 pp。",
-      mSisdr: "声码器 SI-SDR 保真",
-      capVram: "(a1) 二进制 GiB 显存构成（声码器仅 1%–6%）与 H100 并发上限对比",
-      capQuant: "(a2) LLM 词义盲点 (arXiv:2609.26823) 与 T-Mimi 声码器 PESQ 断崖",
+      mPesq: "T-Mimi · 50k 步 PESQ-WB",
+      gPesq: "论文表 2 的重建指标，越高越好。FP16 仅估算资源。",
+      kLex: "模拟词义准确率",
+      gLex: "E13-08 的 500 个合成样本，种子 1208，另加 INT8 对照。",
+      mSer: "模拟情感准确率",
+      gSer: "同一批样本。4-bit 权重搭配 6-bit 激活，比较两项任务对精度的敏感度。",
+      kFric: "模拟擦音误差",
+      gFric: "E13-09 中，8 dB 噪声下 W4A8 误差为 −18.84 dB。选择 W4A4 对比，越低越好。",
+      mSisdr: "50k 步 SI-SDR",
+      capVram: "(a1) 单路显存（GiB）与 H100 并发上限估算",
+      capQuant: "(a2) E13-08 词义与情感模拟准确率，以及 T-Mimi 表 2 同为 50k 步的 PESQ-WB",
       kurtTitle: "🔬 附录 C（图 87）显微镜：拖动激活重尾峰度 κ，亲眼看 4-bit SQNR 断崖崩塌！",
       lblKurt: "激活离群尖刺放大倍数 α（1% 重尾通道，映射实时峰度 κ）",
       kpGauss: "α=1 高斯 (κ≈3)",
@@ -1178,7 +1179,7 @@ const Lab6 = (function () {
       azPresetLabel: "Azimuth angle presets",
       foaPlayerLabel: "Binaural FOA stereo audio player",
       vramAria: "H100 binary VRAM breakdown and concurrent stream comparison",
-      quantAria: "LLM lexical blindspot and T-Mimi vocoder PESQ cliff",
+      quantAria: "Toy lexical and emotion accuracies and T-Mimi PESQ-WB after 50k steps",
       kurtAria: "Activation heavy-tail kurtosis vs 2 to 8 bit uniform quantization SQNR curves",
       compassAria: "Draggable 2D azimuth compass with active intensity vector",
       bfmtAria: "AmbiX four-channel gains and binaural left right ear levels",
@@ -1190,12 +1191,12 @@ const Lab6 = (function () {
       intro: "Bridging Chapter 13, Chapter 15 & Appendix C (§22.6). Split cleanly into Tabs 6A and 6B: clicking either counterexample automatically switches to the matching tab—zero off-screen surprises!",
       guideTitle: "🧭 3-Step Guided Discovery (Hear Counterexample → Drag Kurtosis & Compass → Scale to Production)",
       g1Head: "Click Here · Expose the Vocoder INT4 Trap",
-      g1Body: "In 6A select 7B, INT8 backbone and INT8 encoder. Set a target of 141 streams. Compare estimated limits and simulated quality for T-Mimi and full INT4 vocoders.",
+      g1Body: "In 6A, choose 7B, INT8 backbone and encoder, and 141 streams. Compare the capacity estimates and published 50k-step results for mixed and INT4 vocoders.",
       g2Head: "Drag Here · Crash 4-bit SQNR & Collapse 3D Space",
       g2Body: "Drag the Kurtosis κ slider in 6A to watch 4-bit SQNR drop >12 dB; then click Counterexample B (auto-opens 6B) on headphones to hear 3D audio snap dead-center!",
       g3Head: "Generalize to Production Omni Systems",
-      g3Body: "Golden serving rules: quantize LLM to INT8/FP8, protect the tiny Vocoder tail in FP32 (T-Mimi), and never collapse spatial FOA/stereo inputs to mono!",
-      ceABtn: "⚡ Counterexample A: Vocoder Full INT4 (Opens 6A · +0 Streams Yet Metallic Buzz)",
+      g3Body: "Measure concurrency, latency and audio quality on the target device. Check channel order before testing how downmixing affects localization.",
+      ceABtn: "⚡ Example A · INT4 vocoder and simulated buzz (6A)",
       ceBBtn: "⚡ Counterexample B: Mono Downmix (Opens 6B · Intensity Vanishes & Center Collapse)",
       btnReset: "↺ Reset Recommended Hetero Mix",
       tab6aK: "TAB 6A · CH. 13 & APP. C (DEFAULT)",
@@ -1207,24 +1208,24 @@ const Lab6 = (function () {
       m7b: "7B Dense (7.6B Active)",
       m30b: "30B-A3B MoE (3.3B Active)",
       encHead: "2. Continuous Audio Encoder Precision (Conformer / AuT)",
-      vocHead: "3. Neural Codec / Vocoder Precision (T-Mimi / Code2Wav)",
+      vocHead: "3. Vocoder precision and T-Mimi comparison",
       btnTmimi: "T-Mimi Mixed (INT8+FP32 Tail)",
-      volWarnA: "🔊 Vocoder Safety Notice: Lower your volume before playing. Autoplay is disabled and all vocoder modes share a fixed export gain (0.24). Only vocoder precision changes refresh audio—kurtosis/LLM tweaks never interrupt playback.",
+      volWarnA: "🔊 Lower the volume first. The player synthesizes 16 kHz audio at a fixed gain of 0.24 and adds buzz in INT4 mode. Paper scores come from separate recordings.",
       mVram: "Total VRAM (1 Stream)",
-      gVram: "Resident weights + 10-min KV cache; vocoder is a tiny sliver.",
+      gVram: "Weights, runtime overhead and an 8,192-token KV cache for one stream.",
       mStreams: "H100 stream estimate",
       gStreams: "Read-only minimum of VRAM and bandwidth limits. Compute, scheduling and deadlines can reduce actual concurrency.",
-      mPesq: "Vocoder PESQ-WB",
-      gPesq: "Scale up to 4.5; >3.1 sounds crisp, 2.3 sounds like a buzzy walkie-talkie.",
-      kLex: "LLM Lexical ΔchrF",
-      gLex: "Text translation score; stays flat at INT4, hiding paralinguistic blindness!",
-      mSer: "LLM Emotion ΔSER",
-      gSer: "Speech emotion accuracy; INT4 crashes it by -10.0 pp.",
-      kFric: "Encoder Noise ΔWER",
-      gFric: "W4A4 crushes weak 4–7 kHz fricatives (/s/, /f/), spiking WER +3.6 pp.",
-      mSisdr: "Vocoder SI-SDR Fidelity",
-      capVram: "(a1) Binary GiB VRAM Breakdown (Vocoder is only 1–6%) & H100 Concurrent Streams",
-      capQuant: "(a2) LLM Lexical Blindspot (arXiv:2609.26823) & T-Mimi Vocoder PESQ Cliff",
+      mPesq: "T-Mimi · 50k PESQ-WB",
+      gPesq: "Table 2 reconstruction scores, higher is better. FP16 is for capacity estimates only.",
+      kLex: "Toy lexical accuracy",
+      gLex: "E13-08 uses 500 synthetic samples and seed 1208. This lab adds an INT8 run.",
+      mSer: "Toy emotion accuracy",
+      gSer: "Same samples. The 4-bit run uses 6-bit activations. Compare sensitivity across tasks.",
+      kFric: "Toy fricative error",
+      gFric: "At 8 dB SNR, E13-09 gives −18.84 dB for W4A8. Choose W4A4 to compare. Lower is better.",
+      mSisdr: "50k SI-SDR",
+      capVram: "(a1) VRAM per stream (GiB) and estimated H100 capacity",
+      capQuant: "(a2) E13-08 simulated accuracies and T-Mimi Table 2 PESQ-WB after 50k steps",
       kurtTitle: "🔬 Appendix C (Fig. 87) Microscope: Drag Activation Kurtosis κ to Watch 4-bit SQNR Collapse!",
       lblKurt: "Outlier Channel Scale α (1% heavy-tail activations → live kurtosis κ)",
       kpGauss: "α=1 Gaussian (κ≈3)",
@@ -1341,16 +1342,16 @@ const Lab6 = (function () {
 
     const compY0 = 112;
     ctx.fillStyle = "#181B1F"; ctx.font = "bold 11px sans-serif";
-    ctx.fillText(zh ? "单卡 H100 80G 并发路数（注意 T-Mimi vs 声码器 INT4 几乎无差！）" : "H100 80G Streams (T-Mimi vs Vocoder INT4 = ~0 Gain!)", padL, compY0);
+    ctx.fillText(zh ? "H100 并发估算（末两行仅切换声码器）" : "Estimated H100 streams (last two rows vary the vocoder only)", padL, compY0);
 
     const fp16Ref = Lab6.computeQuantSystem(state.model, "fp16", "fp16", "fp16");
-    const recRef = Lab6.computeQuantSystem(state.model, "int8", "int8", "tmimi");
-    const voc4Ref = Lab6.computeQuantSystem(state.model, "int8", "int8", "int4");
+    const recRef = Lab6.computeQuantSystem(state.model, state.llmPrec, state.encPrec, "tmimi");
+    const voc4Ref = Lab6.computeQuantSystem(state.model, state.llmPrec, state.encPrec, "int4");
     const rows = [
       { lbl: zh ? "当前配置" : "Current", val: sys.h100Streams, col: "#1F5A92", sub: `${sys.bottleneck}` },
       { lbl: zh ? "全 FP16 基线" : "All FP16", val: fp16Ref.h100Streams, col: "#7C8794", sub: `${fp16Ref.totalVram1StreamGib.toFixed(1)}G` },
-      { lbl: zh ? "推荐(T-Mimi)" : "Rec(T-Mimi)", val: recRef.h100Streams, col: "#237263", sub: "PESQ 3.16" },
-      { lbl: zh ? "声码器 INT4!" : "Voc INT4 (!)", val: voc4Ref.h100Streams, col: "#B84A2E", sub: "PESQ 2.32" }
+      { lbl: zh ? "混合精度" : "Mixed", val: recRef.h100Streams, col: "#237263", sub: `${recRef.totalVram1StreamGib.toFixed(1)}G` },
+      { lbl: zh ? "声码器 INT4" : "Voc INT4", val: voc4Ref.h100Streams, col: "#B84A2E", sub: `${voc4Ref.totalVram1StreamGib.toFixed(1)}G` }
     ];
     const maxS = Math.max(50, ...rows.map(r => r.val)) * 1.15;
     rows.forEach((r, idx) => {
@@ -1381,24 +1382,22 @@ const Lab6 = (function () {
     ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
 
     ctx.fillStyle = "#181B1F"; ctx.font = "bold 10.5px sans-serif";
-    ctx.fillText(zh ? "LLM 词义盲点 (arXiv:2609.26823)" : "LLM Lexical Blindspot (2609.26823)", 10, 16);
-
-    const lPadL = 32, lPadR = 10, lTop = 32, lBot = H - 30;
+    ctx.fillText(zh ? "E13-08 · 模拟准确率 (%)" : "E13-08 · Toy accuracy (%)", 10, 16);
+    const lPadL = 32, lPadR = 10, lTop = 47, lBot = H - 30;
     const lw = midX - lPadL - lPadR;
-    const yZero = lTop + (lBot - lTop) * 0.28;
-    const toLY = val => yZero - (val / 12.0) * (lBot - yZero);
-
-    ctx.strokeStyle = "#9A9386"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(lPadL, yZero); ctx.lineTo(midX - lPadR, yZero); ctx.stroke();
+    const yZero = lBot;
+    const toLY = val => lBot - (val / 100) * (lBot - lTop);
+    ctx.strokeStyle = "#DDD7CB";
     ctx.fillStyle = "#7A746A"; ctx.font = "9px monospace";
-    [3, 0, -4, -10].forEach(v => ctx.fillText(`${v > 0 ? "+" : ""}${v}`, 4, toLY(v) + 3));
-
-    const llmPts = [
-      { k: "fp16", lbl: "FP16", lex: 0.0, ser: 0.0 },
-      { k: "int7", lbl: "7-bit", lex: -0.05, ser: -1.17 },
-      { k: "int6", lbl: "6-bit", lex: -0.13, ser: -3.71 },
-      { k: "int4", lbl: "4b-ext", lex: -0.65, ser: -10.0 }
-    ];
+    for (const tick of [0, 25, 50, 75, 100]) {
+      const y = toLY(tick);
+      ctx.beginPath(); ctx.moveTo(lPadL, y); ctx.lineTo(midX - lPadR, y); ctx.stroke();
+      ctx.fillText(String(tick), 4, y + 3);
+    }
+    const llmPts = Object.entries(Lab6.TOY_ACCURACY).map(([k, row]) => ({
+      k, lbl: k === "fp16" ? (zh ? "参考" : "Ref") : k.toUpperCase(),
+      lex: row.lexical, ser: row.emotion
+    }));
     const step = lw / llmPts.length;
     llmPts.forEach((pt, idx) => {
       const cx = lPadL + idx * step + step * 0.5;
@@ -1418,16 +1417,16 @@ const Lab6 = (function () {
       ctx.fillText(pt.lbl, cx - 14, H - 10);
     });
     ctx.fillStyle = "#237263"; ctx.font = "9.5px sans-serif";
-    ctx.fillText(zh ? "■ 翻译ΔchrF" : "■ Lex ΔchrF", lPadL, lTop - 3);
+    ctx.fillText(zh ? "■ 词义" : "■ Lexical", lPadL, lTop - 13);
     ctx.fillStyle = "#B84A2E";
-    ctx.fillText(zh ? "■ 情感ΔSER(pp)" : "■ SER Δ(pp)", lPadL + 84, lTop - 3);
+    ctx.fillText(zh ? "■ 情感" : "■ Emotion", lPadL + 84, lTop - 13);
 
     const rL = midX + 34, rR = 10, rTop = 32, rBot = H - 30;
     const rw = W - rL - rR;
     const toRY = pesq => rBot - ((pesq - 2.0) / (3.4 - 2.0)) * (rBot - rTop);
 
     ctx.fillStyle = "#181B1F"; ctx.font = "bold 10.5px sans-serif";
-    ctx.fillText(zh ? "T-Mimi 声码器 PESQ-WB 悬崖" : "T-Mimi Vocoder PESQ-WB Cliff", midX + 10, 16);
+    ctx.fillText(zh ? "T-Mimi · 50k 步 PESQ-WB" : "T-Mimi · 50k-step PESQ-WB", midX + 10, 16);
 
     ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
     [2.2, 2.6, 3.0, 3.2].forEach(pv => {
@@ -1438,11 +1437,10 @@ const Lab6 = (function () {
     });
 
     const vocPts = [
-      { k: "fp16",  lbl: "FP16",   pesq: 3.21, col: "#1F5A92" },
-      { k: "tmimi", lbl: "T-Mimi", pesq: 3.16, col: "#237263" },
-      { k: "int8",  lbl: "INT8",   pesq: 2.74, col: "#B88428" },
-      { k: "int4",  lbl: "INT4",   pesq: 2.32, col: "#B84A2E" }
-    ];
+      { k: "tmimi", lbl: zh ? "混合" : "Mixed", col: "#237263" },
+      { k: "int8", lbl: "INT8", col: "#B88428" },
+      { k: "int4", lbl: "INT4", col: "#B84A2E" }
+    ].map(pt => ({ ...pt, pesq: Lab6.TMIMI_50K[pt.k].pesq }));
     const vStep = rw / vocPts.length;
     vocPts.forEach((pt, idx) => {
       const cx = rL + idx * vStep + vStep * 0.5;
@@ -1803,7 +1801,6 @@ const Lab6 = (function () {
     const sys = Lab6.computeQuantSystem(state.model, state.llmPrec, state.encPrec, state.vocPrec);
     const refTmimi = Lab6.computeQuantSystem(state.model, state.llmPrec, state.encPrec, "tmimi");
     const refVoc4 = Lab6.computeQuantSystem(state.model, state.llmPrec, state.encPrec, "int4");
-    const streamGain = refVoc4.h100Streams - refTmimi.h100Streams;
     document.getElementById("targetRange").value = String(state.target);
     document.getElementById("targetLabel").textContent = zh ? "目标并发（路）" : "Target streams";
     document.getElementById("outTarget").textContent = state.target +
@@ -1811,11 +1808,10 @@ const Lab6 = (function () {
         ? (zh ? " 路，超出估算上限" : " exceeds the estimated limit")
         : (zh ? " 路，在估算上限内" : " within the estimated limit"));
 
-    // Killer Engineering Takeaway Banner
     const punchEl = document.getElementById("vocPunchline");
-    punchEl.innerHTML = zh
-      ? `<strong>⚡ 核心工程结论（为何严禁声码器 INT4）：</strong>在当前 ${sys.modelLabel} 配置下，把声码器从 <code>T-Mimi Mixed</code> 强压到 <code>全 INT4</code>，单卡 H100 并发仅从 <strong>${refTmimi.h100Streams} 路 → ${refVoc4.h100Streams} 路（+${streamGain} 路，几乎零并发收益！）</strong>，因为声码器只占总权重的 <strong>${refTmimi.vocWeightSharePct.toFixed(1)}%</strong>——却让音质 <strong>PESQ-WB 3.16 → 2.32</strong>、<strong>SI-SDR 41.5 → 12.4 dB</strong> 断崖暴跌！`
-      : `<strong>⚡ Killer Engineering Takeaway (Never INT4 Your Vocoder):</strong> On ${sys.modelLabel}, squeezing the vocoder from <code>T-Mimi Mixed</code> to <code>Full INT4</code> moves H100 concurrency from <strong>${refTmimi.h100Streams} → ${refVoc4.h100Streams} streams (+${streamGain}, near-zero gain!)</strong> because the vocoder is only <strong>${refTmimi.vocWeightSharePct.toFixed(1)}%</strong> of weights—yet crashes <strong>PESQ-WB 3.16 → 2.32</strong> and <strong>SI-SDR 41.5 → 12.4 dB</strong>!`;
+    punchEl.textContent = zh
+      ? `保持主干和编码器不变，声码器从混合精度切到全 INT4，并发估算从 ${refTmimi.h100Streams} 路变为 ${refVoc4.h100Streams} 路。T-Mimi（arXiv:2601.20094）表 2 在 50k 步比较两者，PESQ-WB 从 2.99 降至 2.32。另据 §4.2.2，完整训练后 FP32 与混合精度分别为 3.21 和 3.16。`
+      : `With the same backbone and encoder, switching the vocoder from mixed precision to INT4 changes estimated capacity from ${refTmimi.h100Streams} to ${refVoc4.h100Streams} streams. At 50k steps, T-Mimi (arXiv:2601.20094), Table 2 reports PESQ-WB of 2.99 and 2.32. After full training, §4.2.2 reports FP32 at 3.21 and mixed precision at 3.16.`;
 
     document.querySelectorAll("button[data-model]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.model === state.model)));
     document.querySelectorAll("button[data-llm]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.llm === state.llmPrec)));
@@ -1836,50 +1832,36 @@ const Lab6 = (function () {
       : `${sys.bottleneck}-bound (VRAM ${sys.cMaxVram} · BW ${sys.cMaxBw})`;
     document.getElementById("cardStreams").className = sys.h100Streams < 20 ? "kpi-card danger" : "kpi-card good";
 
-    const vocBad = state.vocPrec === "int4" || state.vocPrec === "int8";
-    document.getElementById("outPesq").textContent = sys.vocMetrics.pesq.toFixed(2);
-    document.getElementById("subPesq").textContent = `SI-SDR ${sys.vocMetrics.sisdr.toFixed(1)} dB`;
-    document.getElementById("cardPesq").className = state.vocPrec === "int4" ? "kpi-card danger" : (state.vocPrec === "int8" ? "kpi-card" : "kpi-card good");
+    const score = sys.vocMetrics;
+    const vocName = state.vocPrec === "tmimi" ? (zh ? "混合精度" : "Mixed") : state.vocPrec.toUpperCase();
+    const sisdr = score ? `${score.sisdr.toFixed(2)} dB` : "—";
+    document.getElementById("outPesq").textContent = score ? score.pesq.toFixed(2) : "—";
+    document.getElementById("subPesq").textContent = vocName;
+    document.getElementById("cardPesq").className = state.vocPrec === "int4" ? "kpi-card danger" : "kpi-card";
+    document.getElementById("outSisdr").textContent = sisdr;
+    document.getElementById("barSisdr").style.width = score ? `${100 * score.sisdr / 25}%` : "0%";
 
-    document.getElementById("outSisdr").textContent = `${sys.vocMetrics.sisdr.toFixed(1)} dB`;
-    document.getElementById("barSisdr").style.width = `${Math.min(100, (sys.vocMetrics.sisdr / 42) * 100)}%`;
+    const control = state.llmPrec === "fp16";
+    const head = control ? (zh ? "未量化参考" : "Unquantized ref.") : state.llmPrec.toUpperCase();
+    document.getElementById("valLex").textContent = `${sys.llmMetrics.lexical.toFixed(1)}%`;
+    document.getElementById("subLex").textContent = head;
+    document.getElementById("outSer").textContent = `${sys.llmMetrics.emotion.toFixed(1)}%`;
+    document.getElementById("subSer").textContent = head;
+    document.getElementById("cardSer").className = state.llmPrec === "int4" ? "kpi-card danger" : "kpi-card";
 
-    const blindspot = state.llmPrec === "int4";
-    document.getElementById("valLex").textContent = `${sys.llmMetrics.lexDelta >= 0 ? "+" : ""}${sys.llmMetrics.lexDelta.toFixed(2)}`;
-    document.getElementById("subLex").textContent = blindspot ? (zh ? "词义盲点！表面无伤" : "Blindspot! Looks flat") : "arXiv:2609.26823";
-    document.getElementById("cardLex").className = blindspot ? "kpi-card danger" : "kpi-card";
-
-    document.getElementById("outSer").textContent = `${sys.llmMetrics.serDelta.toFixed(2)} pp`;
-    document.getElementById("subSer").textContent = blindspot ? (zh ? "情绪识别暴跌！" : "Emotion crashed!") : (zh ? "副语言保真" : "Prosody intact");
-    document.getElementById("cardSer").className = blindspot ? "kpi-card danger" : "kpi-card good";
-
-    const encBad = state.encPrec === "int4";
-    document.getElementById("valFric").textContent = `+${sys.encMetrics.werDelta.toFixed(1)} pp`;
-    document.getElementById("subFric").textContent = encBad ? (zh ? "高频擦音受损！" : "Fricatives crushed!") : (zh ? "擦音完好" : "Clean fricatives");
-    document.getElementById("cardFric").className = encBad ? "kpi-card danger" : "kpi-card";
+    const error = sys.encMetrics.fricErrDb;
+    document.getElementById("valFric").textContent = error === null ? "—" : `${error.toFixed(2)} dB`;
+    document.getElementById("subFric").textContent = error === null ? (zh ? "该配置未测" : "Unmeasured") : "W4A4";
+    document.getElementById("cardFric").className = error === null ? "kpi-card" : "kpi-card danger";
 
     const box = document.getElementById("paExplain");
-    if (state.vocPrec === "int4") {
-      box.className = "note-box alert";
-      box.textContent = zh
-        ? `反例 A 激活（声码器全 INT4 断崖·请点左侧播放器听金属蜂鸣！）：声码器仅占权重 ${sys.vocWeightSharePct.toFixed(1)}%，强压 INT4 并发仅增 +${streamGain} 路，却令 T-Mimi PESQ 从 3.21 跌至 2.32（E13-10 玩具核 SI-SDR 12.45 dB；论文 50k 步 15.82 dB），激发出刺耳高频金属滋滋声！切回“T-Mimi Mixed”立复 3.16 PESQ。`
-        : `Counterexample A Active (Vocoder Full INT4 Cliff — press Play to hear metallic buzz!): The vocoder is just ${sys.vocWeightSharePct.toFixed(1)}% of weights (+${streamGain} streams gained!), yet INT4 crashes PESQ 3.21 → 2.32 (E13-10 toy SI-SDR 12.45 dB; paper 50k-step 15.82 dB) with harsh metallic Snake buzzing. Switch to T-Mimi Mixed to recover 3.16 PESQ!`;
-    } else if (blindspot) {
-      box.className = "note-box alert";
-      box.textContent = zh
-        ? `LLM 词义盲点警告（arXiv:2609.26823v2 + E13-08 外推）：论文证实 6-bit 翻译 ΔchrF=-0.13 (CI 含零) 时 RAVDESS 情感已显著跌 -3.71 pp (p=0.0148)；激进压至 4-bit 外推下词义仅微降 (-0.65) 而情感可跌约 -10.0 pp！情绪语音代理务必保持 FP8/INT8 或加跑副语言探针。`
-        : `LLM Lexical Blindspot Warning (arXiv:2609.26823v2 + E13-08 extrap.): At 6 bits FLEURS ΔchrF is -0.13 (95% CI includes 0) while RAVDESS SER already drops -3.71 pp (p=0.0148); pushing to 4-bit extrap. barely shifts ΔchrF (-0.65) while SER plunges ~-10.0 pp! Keep FP8/INT8 for expressive voice agents.`;
-    } else if (encBad) {
-      box.className = "note-box alert";
-      box.textContent = zh
-        ? `音频编码器 W4A4 擦音受损警告：4-bit 激活碾碎 4–7 kHz 弱能量清擦音（/s/, /f/），噪声集 WER 飙升 +3.6 pp，建议编码器保持 FP16 或动态 INT8。`
-        : `Audio Encoder W4A4 Warning: 4-bit activations crush weak 4–7 kHz fricatives (/s/, /f/), spiking noisy WER by +3.6 pp. Keep the continuous audio encoder at FP16 or dynamic INT8.`;
-    } else {
-      box.className = "note-box";
-      box.textContent = zh
-        ? `健康异构量化配比：单路显存 ${sys.totalVram1StreamGib.toFixed(2)} GiB，单张 H100 80 GiB 估算上限为 ${sys.h100Streams} 路（受限于 ${sys.bottleneck}）；声码器仅占 ${sys.vocWeightSharePct.toFixed(1)}% 权重，保留 ${state.vocPrec === "tmimi" ? "T-Mimi 末两层+线性头 FP32（PESQ 3.16，体积比 FP32 减 58%）" : "FP16（PESQ 3.21）"} 守住高保真波形。`
-        : `Healthy Heterogeneous Mix: 1-stream VRAM is ${sys.totalVram1StreamGib.toFixed(2)} GiB, with an estimated upper bound of ${sys.h100Streams} streams on 1×H100 80 GiB (${sys.bottleneck}-bound). Keeping ${state.vocPrec === "tmimi" ? "T-Mimi INT8+FP32 tail (PESQ 3.16, -58% size)" : "FP16 (PESQ 3.21)"} protects waveform quality at tiny weight cost.`;
-    }
+    box.className = state.vocPrec === "int4" ? "note-box alert" : "note-box";
+    box.textContent = score
+      ? (zh
+        ? `${vocName} · T-Mimi 50k 步重建实验（表 2，100 条语音）得到 PESQ-WB ${score.pesq.toFixed(2)}、SI-SDR ${sisdr}。这里的分数与 E13-10 的 16 kHz 模拟结果分开记录。`
+        : `${vocName} · T-Mimi Table 2 reports PESQ-WB ${score.pesq.toFixed(2)} and SI-SDR ${sisdr} at 50k steps on 100 speech samples. E13-10 uses a separate 16 kHz simulation.`)
+      : (zh ? "FP16 · 论文表 2 未报告该配置的重建分数。完整训练的参考模型使用 FP32。"
+            : "FP16 · Table 2 gives no reconstruction scores for this setting. The fully trained reference uses FP32.");
 
     // Update Interactive Kurtosis Microscope (App C fig87) — cached by kurtScale for 60fps!
     const htKey = state.kurtScale.toFixed(1);
@@ -2017,10 +1999,10 @@ const Lab6 = (function () {
     const sqClean = SQ_CLEAN_REF;
     const sqOutlier = SQ_OUTLIER_REF;
     document.getElementById("mathBody").innerHTML = zh
-      ? `<p>• <b>Tab 6A · 双流显存账本与 H100 并发（式 13-3～13-4）</b>：统一采用二进制 <code>GiB = 2³⁰ B</code>；<code>C_max = min(⌊(80 - M_static)/M_KV1⌋, ⌊(η_bw·B_HBM/f_r - W_act)/(S·K_tok)⌋)</code>。声码器仅占 <code>1%～6%</code> 权重，强压 INT4 几乎零并发收益却毁音质。</p>
+      ? `<p>• <b>Tab 6A · 双流显存账本与 H100 并发（式 13-3～13-4）</b>：统一采用二进制 <code>GiB = 2³⁰ B</code>；<code>C_max = min(⌊(80 - M_static)/M_KV1⌋, ⌊(η_bw·B_HBM/f_r - W_act)/(S·K_tok)⌋)</code>。假设可用显存 80 GiB、带宽 3.35 TB/s、带宽利用率 75%、帧率 12.5 Hz。</p>
          <p>• <b>Tab 6A · 重尾离群峰度 κ 与 4-bit SQNR 塌陷（附录 C 图 87，E13-07）</b>：1% 离群激活放大 <code>α</code> 倍把等方差峰度推高至 <code>κ=${ht.kurtosisHeavy.toFixed(1)}</code>，令 4-bit 逐张量 SQNR 由 <code>${ht.sqnr4GaussDb.toFixed(1)} dB</code> 骤跌至 <code>${ht.sqnr4HeavyDb.toFixed(1)} dB</code>（<code>-${ht.drop4Db.toFixed(1)} dB</code>）；在 E13-07 32×64 矩阵（<code>12×</code> 离群通道，超额峰度 <code>${sqOutlier.excessKurtosis.toFixed(1)}</code>）上，逐通道缩放立即挽回 <code>+${sqOutlier.perChannelGainDb.toFixed(2)} dB</code>（相对纯净 <code>${sqClean.sqnrPerTensorDb.toFixed(2)} dB</code>）。</p>
          <p>• <b>Tab 6B · AmbiX FOA 有功声强与单声道零 Fisher 信息（式 15-12～15-16）</b>：<code>[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ·s[n]</code>，<code>I_a = Re(W_FOA* · [X, Y, Z]ᵀ)</code>，<code>φ̂ = atan2(I_y, I_x)</code>，<code>ψ = 1 - ||I_a|| / E</code>；单声道混缩置 <code>Y=Z=X=0 ⇒ I_a ≡ 0</code> 且方向 Fisher 信息恒为零。</p>`
-      : `<p>• <b>Tab 6A · Omni VRAM Ledger &amp; H100 Streams (Eqs. 13-3–13-4)</b>: Binary <code>GiB = 2³⁰ B</code>; <code>C_max = min(C_max^VRAM, C_max^BW)</code> under H100 80 GiB &amp; 3.35 TB/s HBM3 at 12.5 Hz. Vocoder weights are only <code>1–6%</code>—INT4 gains ~0 streams while destroying audio.</p>
+      : `<p>• <b>Tab 6A · Omni VRAM Ledger &amp; H100 Streams (Eqs. 13-3–13-4)</b>: Binary <code>GiB = 2³⁰ B</code>; <code>C_max = min(C_max^VRAM, C_max^BW)</code> under H100 80 GiB &amp; 3.35 TB/s HBM3 at 12.5 Hz. The bandwidth estimate assumes 75% utilization.</p>
          <p>• <b>Tab 6A · Heavy-Tail Kurtosis κ &amp; 4-Bit SQNR Collapse (App. C Fig. 87, E13-07)</b>: Scaling 1% outlier activations by <code>α=${state.kurtScale.toFixed(1)}×</code> raises kurtosis to <code>κ=${ht.kurtosisHeavy.toFixed(1)}</code>, dropping 4-bit per-tensor SQNR from <code>${ht.sqnr4GaussDb.toFixed(1)} dB</code> to <code>${ht.sqnr4HeavyDb.toFixed(1)} dB</code> (<code>-${ht.drop4Db.toFixed(1)} dB</code>); on E13-07's 32×64 matrix (12× channel, excess kurtosis <code>${sqOutlier.excessKurtosis.toFixed(1)}</code>), per-channel scaling recovers <code>+${sqOutlier.perChannelGainDb.toFixed(2)} dB</code> (vs clean <code>${sqClean.sqnrPerTensorDb.toFixed(2)} dB</code>).</p>
          <p>• <b>Tab 6B · AmbiX FOA Active Intensity &amp; Zero-Fisher Mono Collapse (Eqs. 15-12–15-16)</b>: <code>[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ s[n]</code>, <code>I_a = Re(W_FOA* v)</code>, <code>φ̂ = atan2(I_y, I_x)</code>, <code>ψ = 1 - ||I_a||/E</code>; mono downmix sets <code>Y=Z=X=0 ⇒ I_a = 0</code> and zero Fisher information.</p>`;
   }

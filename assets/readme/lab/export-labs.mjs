@@ -748,6 +748,10 @@ function verifyBilingualDomAndInteractions(lab, html, scripts) {
       assert.equal(panels[i].hidden, true, `lab05: panel-${tabIds[i]} must start hidden`);
     }
 
+    const paretoLabels = dom.canvasLogs.filter(x => x.canvasId === "paretoCanvas").map(x => x.text);
+    assert.ok(paretoLabels.some(t => t.includes("Simulated WER")));
+    assert.ok(!paretoLabels.some(t => /MOS/.test(t)));
+
     // Click through all 4 tabs and verify ARIA states, zero CJK, and non-killing audio
     const blobsBeforeTabs = dom.createdBlobs.length;
     for (let i = 0; i < 4; i++) {
@@ -807,6 +811,11 @@ function verifyBilingualDomAndInteractions(lab, html, scripts) {
     assert.equal(panel6a.hidden, false, "lab06: panel-6a must be visible by default");
     assert.equal(tab6b.getAttribute("aria-selected"), "false", "lab06: Tab 6B must start inactive");
     assert.equal(panel6b.hidden, true, "lab06: panel-6b must start hidden");
+
+    const chartText = dom.canvasLogs.filter(x => x.canvasId === "quantCanvas").map(x => x.text);
+    assert.ok(chartText.some(t => t.includes("50k")));
+    for (const label of ["2.99", "2.74", "2.32"]) assert.ok(chartText.includes(label));
+    for (const label of ["3.21", "3.16", "4b-ext"]) assert.ok(!chartText.includes(label));
 
     // Exercise Tab 6A controls + interactive kurtosis slider (must NOT rebuild audio!)
     const blobsBefore6aNonAudio = dom.createdBlobs.length;
@@ -1090,12 +1099,18 @@ function verifyLabModelInvariants(lab, modelScript) {
     const dupMask = M.computeDuplexPO(1.0, true);
     const dupGlob = M.computeDuplexPO(1.0, false);
     assert.equal(dupMask.gradLeak, 0);
-    assert.ok(dupMask.semanticScore > 77.5 && dupGlob.semanticScore < 72.0 && dupGlob.gradLeak > 0.1);
+    assert.equal(dupGlob.gradLeak, 1 / 10);
+    assert.equal(M.computeDuplexPO(2, false).gradLeak, 2 / 10);
+    assert.equal(M.computeDuplexPO(0, false).gradLeak, 0);
+    assert.equal(dupMask.semanticScore.toFixed(2), "78.12");
+    assert.equal(dupMask.yieldRate, dupGlob.yieldRate);
     // 5. WER-vs-Prosody Goodhart reward hacking + audible F0 collapse & WAV
     const hack = M.simulateWerProsody(0.0, 0.001);
     const guard = M.simulateWerProsody(0.8, 0.025);
+    assert.equal(M.simulateWerProsody(0.8).finalWer.toFixed(2), "4.36");
+    assert.equal(M.simulateWerProsody(0).finalWer.toFixed(2), "2.87");
     assert.ok(hack.finalWer < guard.finalWer, "lab05: pure WER hacking should push proxy WER lower");
-    assert.ok(hack.mosDrop > 0.6 && hack.finalMos < guard.finalMos - 0.5 && hack.finalUd > 1.2, "lab05: WER hacking must crash true MOS");
+    assert.ok(hack.mosDrop > 0.6 && hack.finalMos < guard.finalMos - 0.5 && hack.finalUd > 1.2, "lab05: expected a drop in the simulated naturalness score");
     const audNat = M.synthesizeProsodyAudio(guard, true);
     const audHack = M.synthesizeProsodyAudio(hack, false);
     const f0Std = trace => {
@@ -1105,7 +1120,7 @@ function verifyLabModelInvariants(lab, modelScript) {
     assert.ok(f0Std(audNat.f0Trace) > 18.0 && f0Std(audHack.f0Trace) < 2.0, "lab05: WER hacking must flatten synthesized F0 into robotic monotone");
     assert.ok(peakAbs(audNat.pcm) < 0.95 && peakAbs(audHack.pcm) < 0.95, "lab05: synthesized audio clipped");
     assertWavHeaderAndBounds(M.encodeWav16MonoBytes(audHack.pcm), 16000, 1, "lab05");
-    return `GRPO CE-A Â=0, GSPO=${gspo.stdSuppression.toFixed(1)}x std (${Math.round(gspo.varSuppression)}x var, i.i.d.), DiffRO(1.0) Soft=${dSweet.softVarRedVsRf.toFixed(2)}x/ST=${dSweet.stVarRedVsRf.toFixed(2)}x, WER-hack ΔMOS=-${hack.mosDrop.toFixed(2)}`;
+    return `GRPO CE-A Â=0, GSPO=${gspo.stdSuppression.toFixed(1)}x std (${Math.round(gspo.varSuppression)}x var, i.i.d.), DiffRO(1.0) Soft=${dSweet.softVarRedVsRf.toFixed(2)}x/ST=${dSweet.stVarRedVsRf.toFixed(2)}x, WER-hack ΔS=-${hack.mosDrop.toFixed(2)}`;
   }
 
   if (lab.id === "lab06") {
@@ -1137,10 +1152,17 @@ function verifyLabModelInvariants(lab, modelScript) {
     assert.ok(rec.h100Streams > fp16.h100Streams, "lab06: hetero int8+tmimi must increase H100 streams over FP16");
     assert.ok(ceA.h100Streams - rec.h100Streams <= 1, `lab06: vocoder INT4 should yield ~0 stream gain over T-Mimi (${rec.h100Streams} -> ${ceA.h100Streams})`);
     assert.ok(rec.vocWeightSharePct < 6.0, `lab06: vocoder weight share should be <6%, got ${rec.vocWeightSharePct.toFixed(2)}%`);
-    assert.equal(fp16.vocMetrics.pesq, 3.21);
-    assert.equal(rec.vocMetrics.pesq, 3.16);
-    assert.equal(ceA.vocMetrics.pesq, 2.32);
-    assert.equal(llm4.llmMetrics.serDelta, -10.0);
+    // Table 2 contains no FP16 row. The 3.16 score comes from a later training stage.
+    assert.equal(fp16.vocMetrics, null);
+    for (const [mode, pesq, sisdr] of [["tmimi", 2.99, 19.62], ["int8", 2.74, 18.42], ["int4", 2.32, 15.82]]) {
+      const row = M.computeQuantSystem("7b", "int8", "int8", mode).vocMetrics;
+      assert.equal(row.pesq, pesq);
+      assert.equal(row.sisdr, sisdr);
+    }
+    assert.equal(llm4.llmMetrics.emotion - fp16.llmMetrics.emotion, -34);
+    assert.equal(llm4.llmMetrics.lexical, fp16.llmMetrics.lexical);
+    assert.equal(rec.encMetrics.fricErrDb, null);
+    assert.equal(M.computeQuantSystem("7b", "int8", "int4", "tmimi").encMetrics.fricErrDb, -2.06);
     // 3. Vocoder audio shared gain & non-clipping WAV
     for (const vp of ["fp16", "tmimi", "int8", "int4"]) {
       const pcm = M.synthesizeVocoderAudio(vp);
@@ -1174,7 +1196,7 @@ function verifyLabModelInvariants(lab, modelScript) {
     }
     assert.ok(peakAbs(binFoa.left) < 0.95 && peakAbs(binFoa.right) < 0.95 && peakAbs(binMono.left) < 0.95);
     assertWavHeaderAndBounds(M.encodeWav16Bytes([binFoa.left, binFoa.right]), 16000, 2, "lab06:foa");
-    return `HeavyTail(κ=${ht7.kurtosisHeavy.toFixed(1)}): -${ht7.drop4Db.toFixed(1)} dB 4b SQNR, Voc INT4 +${ceA.h100Streams - rec.h100Streams} streams & PESQ 3.16→2.32, FOA +45°→Mono L===R`;
+    return `HeavyTail(κ=${ht7.kurtosisHeavy.toFixed(1)}): -${ht7.drop4Db.toFixed(1)} dB 4b SQNR, Voc INT4 +${ceA.h100Streams - rec.h100Streams} streams & 50k PESQ 2.99→2.32, FOA +45°→Mono L===R`;
   }
 
   throw new Error(`Unknown lab ${lab.id}`);

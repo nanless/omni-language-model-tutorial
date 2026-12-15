@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7f712310fb59">
+<meta name="tutorial-source-digest" content="1e98c989992c">
 <title>HB-01 · Neural Audio Codecs &amp; Speech Tokenizers · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -407,7 +407,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="../index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -614,7 +614,7 @@ def fsq_forward_anatomy(z_e: torch.Tensor, levels: tuple[int, ...] = (4,) * 8):
     token_ids = (digits * strides).sum(dim=-1)           # (B, T), single stream for any text LLM
     return z_q_ste / half_width, token_ids               # normalized back to [-1, 1] for vocoder
 </code></pre>
-<p>This 15-line kernel explains two major engineering advantages of FSQ: first, with no nearest-neighbor lookup or learned embeddings, <strong>VQ codebook collapse is impossible</strong>; second, because NeuCodec's eight axes quantize independently, single-bit channel errors perturb only a subset of coordinates, conferring natural transmission robustness.</p>
+<p>FSQ rounds each axis independently, avoiding nearest-neighbor search and a learned codebook. Many inputs can still map to one cell. Measure both the number of active codes and their entropy on the same batch. Here each coordinate occupies two bits, so a single bit flip affects one coordinate. Waveform distortion depends on the bit position and the sensitivity of the decoder to that coordinate.</p>
 <p>Watch two subtle implementation details when bridging across repos: first, the <code>strides = ...flip(0)</code> line packs digits big-endian, whereas <code>neucodec</code> and <code>vector-quantize-pytorch</code> pack <strong>little-endian</strong> via <code>cumprod([1, *levels[:-1]])</code>—unpacking NeuCodec IDs with a big-endian stride silently reverses all eight coordinates. Second, for even <code>L=4</code>, <code>torch.round(0 + 1.5)</code> applies round-half-to-even (<code>-&gt; 2</code>), creating a zero-point asymmetry unless you match the Mentzer et al. even-level offset and contraction convention.</p>
 <h3 id="sec-2-3">2.3 Cross-Repo Tensor Axis Bridging &amp; Silent Transposition Failure Demo (<code>N9</code>)</h3>
 <p>Open-source repositories split sharply on discrete codebook axis order. Before looking at the full adapter, examine a 10-line failure demo: a 2.0 s clip encoded by Mimi produces <code>(1, 8, 25)</code>, whereas a downstream consumer expects time-major <code>(B, T, Q)</code> and transposes it to <code>(1, 25, 8)</code>—passing it back unchecked into a <code>(B, Q, T)</code> decoder silently corrupts the audio:</p>
@@ -950,7 +950,7 @@ with torch.no_grad():
 <h3 id="sec-4-2">4.2 S3 Tokenizer / CosyVoice 3 (25 Hz Supervised 8D FSQ)</h3>
 <ul>
 <li><strong>Official Repo</strong>: <a href="https://github.com/FunAudioLLM/CosyVoice"><code>FunAudioLLM/CosyVoice</code></a> · Standalone lightweight wrapper: <a href="https://github.com/xingchensong/S3Tokenizer"><code>xingchensong/S3Tokenizer</code></a> (Apache-2.0)</li>
-<li><strong>Core Architecture &amp; Versioning</strong>: <code>v1</code> uses 50/25 Hz single-codebook VQ ($V=4096$); <code>v2</code> inserts an 8D FSQ bottleneck ($L=[3]^8 \implies V=6561$, 25 Hz) inside SenseVoice-Large; <code>v3</code> (CosyVoice 3) retains 25 Hz 8D FSQ with expanded multi-task supervision, decoded to 24 kHz via chunk-aware causal OT-CFM + HiFTNet.</li>
+<li><strong>Core Architecture &amp; Versioning</strong>: <code>v1</code> uses 50/25 Hz single-codebook VQ ($V=4096$); <code>v2</code> inserts an 8D FSQ bottleneck ($L=[3]^8 \implies V=6561$, 25 Hz) inside SenseVoice-Large; <code>v3</code> (CosyVoice 3) places the 25 Hz 8D FSQ module inside the MinMo speech encoder and expands multi-task supervision, decoded to 24 kHz via chunk-aware causal OT-CFM + HiFTNet.</li>
 </ul>
 <pre><code class="language-bash">git clone --recursive https://github.com/FunAudioLLM/CosyVoice.git
 cd CosyVoice
@@ -1114,7 +1114,7 @@ print(f&quot;[NeuCodec] codes={tuple(fsq_codes.shape)}, 8D FSQ [4]*8 = 800 bps -
 sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 </code></pre>
 <hr />
-<h2 id="sec-5">5. Postponed Reference Catalog: Flagship Selection &amp; Four-Layer License Audit (Verified: 2026-12-08)</h2>
+<h2 id="sec-5">5. Postponed Reference Catalog: Flagship Selection &amp; Four-Layer License Audit (As of 2026-12-15)</h2>
 <p>In open-source speech and omni audio, inspecting only a GitHub root <code>LICENSE</code> badge misses major commercial risks. Use these lookup tables on demand to audit <strong>code license, weight license, upstream data/teacher lineage, and commercial verdict</strong> across seven core targets, extended codecs, continuous VAEs, and SSL encoders.</p>
 <h3 id="sec-5-1">5.1 Seven Core Reproduction Targets (<code>[B-Official Docs &amp; Paper]</code>)</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Model / Repo &amp; Primary Paper / Sample &amp; Frame Rate)"><table>
@@ -1140,10 +1140,10 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <tr>
 <td style="text-align: left;"><strong>S3 Tokenizer / CosyVoice 3</strong><br><a href="https://github.com/FunAudioLLM/CosyVoice">FunAudioLLM/CosyVoice</a><br><a href="https://github.com/xingchensong/S3Tokenizer">xingchensong/S3Tokenizer</a><br><code>2407.05407</code> / <code>2412.10117</code> / <code>2505.17589</code></td>
 <td style="text-align: center;">16 kHz in /<br>24 kHz out<br>25 Hz</td>
-<td style="text-align: left;">Supervised SenseVoice bottleneck<br>v1 VQ-4096 → v2/v3 8D FSQ ($3^8=6561$), <strong>0.32 kbps</strong></td>
+<td style="text-align: left;">Supervised speech encoder bottleneck<br>v1 VQ-4096 → v2/v3 8D FSQ ($3^8=6561$), <strong>0.32 kbps</strong></td>
 <td style="text-align: left;">Chunk-aware causal flow matching<br>~150 ms TTFA</td>
 <td style="text-align: left;">Code Apache-2.0<br>Weights Apache-2.0</td>
-<td style="text-align: left;">SenseVoice-Large multilingual features and multi-task supervision; <strong>commercial-friendly</strong></td>
+<td style="text-align: left;">v2 uses SenseVoice-Large and v3 uses MinMo. See <a href="https://arxiv.org/html/2505.17589v2">CosyVoice 3 Figure 2(a)</a></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>X-Codec 2.0</strong><br><a href="https://github.com/zhenye234/X-Codec-2.0">zhenye234/X-Codec-2.0</a><br>Hub: <a href="https://huggingface.co/HKUSTAudio/xcodec2">HKUSTAudio/xcodec2</a><br><code>arXiv:2502.04128</code></td>
@@ -1275,7 +1275,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <td style="text-align: left;"><strong>BigCodec</strong><br><a href="https://github.com/Aria-K-Alethia/BigCodec">Aria-K-Alethia/BigCodec</a></td>
 <td style="text-align: left;"><code>arXiv:2409.05377</code> (<strong>Univ. of Tokyo &amp; Microsoft Research</strong>); 159M single-codebook (80 Hz, 1.04 kbps)</td>
 <td style="text-align: left;">MIT / MIT</td>
-<td style="text-align: left;"><strong>Non-causal</strong> BiLSTM proving encoder capacity can trade for single-codebook quality</td>
+<td style="text-align: left;">The <a href="https://arxiv.org/html/2409.05377v1">encoder</a> has two unidirectional LSTM layers. The full configuration is noncausal. Check convolutions and padding when assessing lookahead.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>SpeechTokenizer / WavTokenizer / DualCodec / MiMo</strong></td>
@@ -1485,8 +1485,8 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     </div>
     
     <footer class="footer-meta">
-      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>7f712310fb59</code></div>
+      <div>Information cutoff: 2026-12-15</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
     </footer>
   </main>
 </div>

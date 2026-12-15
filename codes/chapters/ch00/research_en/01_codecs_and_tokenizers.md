@@ -135,7 +135,7 @@ def fsq_forward_anatomy(z_e: torch.Tensor, levels: tuple[int, ...] = (4,) * 8):
     return z_q_ste / half_width, token_ids               # normalized back to [-1, 1] for vocoder
 ```
 
-This 15-line kernel explains two major engineering advantages of FSQ: first, with no nearest-neighbor lookup or learned embeddings, **VQ codebook collapse is impossible**; second, because NeuCodec's eight axes quantize independently, single-bit channel errors perturb only a subset of coordinates, conferring natural transmission robustness.
+FSQ rounds each axis independently, avoiding nearest-neighbor search and a learned codebook. Many inputs can still map to one cell. Measure both the number of active codes and their entropy on the same batch. Here each coordinate occupies two bits, so a single bit flip affects one coordinate. Waveform distortion depends on the bit position and the sensitivity of the decoder to that coordinate.
 
 Watch two subtle implementation details when bridging across repos: first, the `strides = ...flip(0)` line packs digits big-endian, whereas `neucodec` and `vector-quantize-pytorch` pack **little-endian** via `cumprod([1, *levels[:-1]])`—unpacking NeuCodec IDs with a big-endian stride silently reverses all eight coordinates. Second, for even `L=4`, `torch.round(0 + 1.5)` applies round-half-to-even (`-> 2`), creating a zero-point asymmetry unless you match the Mentzer et al. even-level offset and contraction convention.
 
@@ -354,7 +354,7 @@ with torch.no_grad():
 ### 4.2 S3 Tokenizer / CosyVoice 3 (25 Hz Supervised 8D FSQ)
 
 - **Official Repo**: [`FunAudioLLM/CosyVoice`](https://github.com/FunAudioLLM/CosyVoice) · Standalone lightweight wrapper: [`xingchensong/S3Tokenizer`](https://github.com/xingchensong/S3Tokenizer) (Apache-2.0)
-- **Core Architecture & Versioning**: `v1` uses 50/25 Hz single-codebook VQ ($V=4096$); `v2` inserts an 8D FSQ bottleneck ($L=[3]^8 \implies V=6561$, 25 Hz) inside SenseVoice-Large; `v3` (CosyVoice 3) retains 25 Hz 8D FSQ with expanded multi-task supervision, decoded to 24 kHz via chunk-aware causal OT-CFM + HiFTNet.
+- **Core Architecture & Versioning**: `v1` uses 50/25 Hz single-codebook VQ ($V=4096$); `v2` inserts an 8D FSQ bottleneck ($L=[3]^8 \implies V=6561$, 25 Hz) inside SenseVoice-Large; `v3` (CosyVoice 3) places the 25 Hz 8D FSQ module inside the MinMo speech encoder and expands multi-task supervision, decoded to 24 kHz via chunk-aware causal OT-CFM + HiFTNet.
 
 ```bash
 git clone --recursive https://github.com/FunAudioLLM/CosyVoice.git
@@ -543,7 +543,7 @@ sf.write("out_neucodec_24k.wav", recon_24k, 24000)
 
 ---
 
-## 5. Postponed Reference Catalog: Flagship Selection & Four-Layer License Audit (Verified: 2026-12-08)
+## 5. Postponed Reference Catalog: Flagship Selection & Four-Layer License Audit (As of 2026-12-15)
 
 In open-source speech and omni audio, inspecting only a GitHub root `LICENSE` badge misses major commercial risks. Use these lookup tables on demand to audit **code license, weight license, upstream data/teacher lineage, and commercial verdict** across seven core targets, extended codecs, continuous VAEs, and SSL encoders.
 
@@ -552,7 +552,7 @@ In open-source speech and omni audio, inspecting only a GitHub root `LICENSE` ba
 | Model / Repo & Primary Paper | Sample & Frame Rate | Quantizer ($Q \times V$) & Bitrate | Streaming & Algo Delay | Code / Weight License | Upstream Lineage & Commercial Verdict |
 | :--- | :---: | :--- | :--- | :--- | :--- |
 | **Mimi**<br>[kyutai-labs/moshi](https://github.com/kyutai-labs/moshi)<br>`arXiv:2410.00037` | 24 kHz<br>12.5 Hz | Split-RVQ: 1 semantic + 7–31 acoustic<br>$V=2048$; default 8-cb = **1.10 kbps** | Strictly causal<br>**80 ms** frame (25 Hz 250-frame window = **10 s**) | MIT (Py) / Apache-2.0 (Rust)<br>Weights **CC-BY-4.0** | WavLM-Large L6 distillation; no NC taint; **commercial OK (attribution required)** |
-| **S3 Tokenizer / CosyVoice 3**<br>[FunAudioLLM/CosyVoice](https://github.com/FunAudioLLM/CosyVoice)<br>[xingchensong/S3Tokenizer](https://github.com/xingchensong/S3Tokenizer)<br>`2407.05407` / `2412.10117` / `2505.17589` | 16 kHz in /<br>24 kHz out<br>25 Hz | Supervised SenseVoice bottleneck<br>v1 VQ-4096 → v2/v3 8D FSQ ($3^8=6561$), **0.32 kbps** | Chunk-aware causal flow matching<br>~150 ms TTFA | Code Apache-2.0<br>Weights Apache-2.0 | SenseVoice-Large multilingual features and multi-task supervision; **commercial-friendly** |
+| **S3 Tokenizer / CosyVoice 3**<br>[FunAudioLLM/CosyVoice](https://github.com/FunAudioLLM/CosyVoice)<br>[xingchensong/S3Tokenizer](https://github.com/xingchensong/S3Tokenizer)<br>`2407.05407` / `2412.10117` / `2505.17589` | 16 kHz in /<br>24 kHz out<br>25 Hz | Supervised speech encoder bottleneck<br>v1 VQ-4096 → v2/v3 8D FSQ ($3^8=6561$), **0.32 kbps** | Chunk-aware causal flow matching<br>~150 ms TTFA | Code Apache-2.0<br>Weights Apache-2.0 | v2 uses SenseVoice-Large and v3 uses MinMo. See [CosyVoice 3 Figure 2(a)](https://arxiv.org/html/2505.17589v2) |
 | **X-Codec 2.0**<br>[zhenye234/X-Codec-2.0](https://github.com/zhenye234/X-Codec-2.0)<br>Hub: [HKUSTAudio/xcodec2](https://huggingface.co/HKUSTAudio/xcodec2)<br>`arXiv:2502.04128` | 16 kHz<br>50 Hz | Single-layer 8D FSQ `(4,4,4,4,4,4,4,4)`<br>$4^8=65{,}536$, **0.80 kbps** | Non-streaming offline<br>(w2v-BERT2 + Vocos) | Code MIT<br>Weights **CC-BY-NC-4.0** | Inherits public speech + Emilia NC restriction; **academic research only** (use NeuCodec commercially) |
 | **Qwen-TTS-Tokenizer-12Hz**<br>[QwenLM/Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)<br>`arXiv:2601.15621`, `2509.17765` | 24 kHz<br>12.5 Hz | 16-level multi-codebook (1 semantic + 15 residual)<br>$V=2048$, **2.20 kbps** + Code2Wav | Strictly causal conv<br>80 ms frame (~97 ms TTS) | Code Apache-2.0<br>Weights Apache-2.0 | Qwen multilingual speech pipeline, end-to-end causal decoder; **commercial-friendly** |
 | **FocalCodec / -Stream**<br>[lucadellalib/focalcodec](https://github.com/lucadellalib/focalcodec)<br>`arXiv:2502.04465`, `2509.16195` | 16 kHz<br>50 / 25 / 12.5 Hz | Single-codebook BSQ<br>$V=2^{13}=8192$ / $2^{16}=65536$, **0.16–0.80 kbps** | Offline / causal Stream<br>**80 ms** delay | Code Apache-2.0<br>Weights Apache-2.0 | WavLM extraction and multi-stage causal distillation; **commercial-friendly** (check WavLM terms) |
@@ -577,7 +577,7 @@ Beyond the seven core reproduction scripts, production selection benefits from t
 | **XY-Tokenizer / FireRedTTS-2** | `arXiv:2506.23325` (12.5 Hz 8-RVQ 1.00 kbps); `arXiv:2509.02020` (12.5 Hz 16-RVQ 2.20 kbps) | Verify repo root licenses | `XY-Tokenizer` (LibriSpeech unified `PESQ-WB 2.41` / `SIM 0.83`, author subset `2.49`; Seed-EN/ZH `2.14/2.24`) mitigates semantic-acoustic conflict; `FireRedTTS-2` streams at ~140 ms TTFA |
 | **DAC**<br>[descriptinc/descript-audio-codec](https://github.com/descriptinc/descript-audio-codec) | `arXiv:2306.06546`; 44.1 kHz high-fidelity general audio & music baseline (9-RVQ, ~8 kbps) | MIT / MIT | Non-causal default; Snake activations and factorized $\ell_2$-normalized codebooks |
 | **EnCodec**<br>[facebookresearch/encodec](https://github.com/facebookresearch/encodec) | `arXiv:2210.13438`; 24 kHz mono (75 Hz, **causal**) / 48 kHz stereo (150 Hz, **non-causal**) | MIT / **CC-BY-NC-4.0** | Encoder strides are **`(2, 4, 5, 8)`** (decoder reversed `(8, 5, 4, 2)`); weights are non-commercial |
-| **BigCodec**<br>[Aria-K-Alethia/BigCodec](https://github.com/Aria-K-Alethia/BigCodec) | `arXiv:2409.05377` (**Univ. of Tokyo & Microsoft Research**); 159M single-codebook (80 Hz, 1.04 kbps) | MIT / MIT | **Non-causal** BiLSTM proving encoder capacity can trade for single-codebook quality |
+| **BigCodec**<br>[Aria-K-Alethia/BigCodec](https://github.com/Aria-K-Alethia/BigCodec) | `arXiv:2409.05377` (**Univ. of Tokyo & Microsoft Research**); 159M single-codebook (80 Hz, 1.04 kbps) | MIT / MIT | The [encoder](https://arxiv.org/html/2409.05377v1) has two unidirectional LSTM layers. The full configuration is noncausal. Check convolutions and padding when assessing lookahead. |
 | **SpeechTokenizer / WavTokenizer / DualCodec / MiMo** | `SpeechTokenizer` (50 Hz 8-RVQ); `WavTokenizer` (single-codebook iSTFT); `DualCodec` (`Amphion`); `MiMo-Audio-Tokenizer` (1.2B 25 Hz) | Apache-2.0 / MIT (watch `DualCodec` Emilia NC) | `MiMo-Audio-Tokenizer` pairs with 4× patch aggregation (6.25 Hz) in MiMo-Audio-7B |
 | **Codec-SUPERB, DASB & VQ Library** | `Codec-SUPERB` (`arXiv:2402.13071`); `DASB` (`arXiv:2406.14294`); [`vector-quantize-pytorch`](https://github.com/lucidrains/vector-quantize-pytorch) | Apache-2.0 / MIT | Multi-task codec evaluation suites beyond raw LibriSpeech PESQ plus pure-PyTorch quantization reference code |
 

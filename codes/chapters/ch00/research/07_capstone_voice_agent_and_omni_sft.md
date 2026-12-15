@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../research_en/07_capstone_voice_agent_and_omni_sft.md)
 
-> **手册定位**：本手册串联全书 25 章（`Ch 00–22`），以两套可运行生产工坊打通实时语音交互与全模态微调闭环：实战一构建亚 400 ms WebRTC Voice Agent 与非阻塞 Remote MCP；实战二完成 500 条双语清洗去重、`ms-swift` LoRA 微调、四条红线审计与云边量化部署。
+> **手册定位**。两套工坊串联全书的语音交互与全模态微调。实战一以首响低于 400 ms 为目标，搭建 WebRTC Voice Agent 并接入非阻塞 Remote MCP。实战二以筛出 500 条中英文音频为目标，演练 `ms-swift` LoRA 微调、四条红线审计与云边量化部署。
 >
 > **环境与证据**：命令均在独立 `uv` 环境中运行，不改根目录零 GPU `.venv`。徽章按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`**、**`[C-隔离环境复现配方]`**；许可同步 [`SOURCES.lock.json`](../SOURCES.lock.json)。
 
@@ -892,18 +892,18 @@ if __name__ == "__main__":
 >   - §3.2 双语 MER 留存：`base_mer = 0.2105` 降至 `sft_mer = 0.0`，`text_drop_pp = 0.8`（`<= 1.5 pp`），`sft_passed = true`；
 >   - §3.3 四红线 + 第五门禁：`passing_candidate.approved = true`（`rtf_hop = 0.525`、`ser_drop_pp = 1.2`、`si_sdr_drop_db = 0.8`），`blocked_candidate.approved = false`（精准拦下 `rl4_artifact_probes` 与 `gate5_compliance`）。
 
-本工坊示范从 500 条中英双语录音出发，用 100% 商用合规栈完成清洗去重、`ms-swift` LoRA 微调、四条红线审计与云边量化部署。
+本工坊以清洗、去重和授权核验后保留 500 条中英文音频为目标。原始候选要留出筛除余量。下例只用 6 条模拟记录演示筛选，其中 2 条通过。`limit=500` 只限制最多写入的条数。进入 §3.2 前，请用自己的已审核数据另备两份训练清单，核对条数及音频路径。
 
-### 3.1 500 条双语清洗、声学 MinHash 去重与四层许可门禁（`[C-隔离环境复现配方]`）
+### 3.1 双语音频筛选、声学 MinHash 去重与四层许可预检（目标保留 500 条，`[C-隔离环境复现配方]`）
 
-参照 `Ch 9`（[`09_data-engineering-and-multimodal-pretraining.md`](../../../../chapters/09_data-engineering-and-multimodal-pretraining.md)）与第 10 章 `E10-04`/`E10-05`，入库执行五道过滤：
+参照 `Ch 9`（[`09_data-engineering-and-multimodal-pretraining.md`](../../../../chapters/09_data-engineering-and-multimodal-pretraining.md)）与第 10 章 `E10-04`/`E10-05`，逐条准备和检查待入库数据。
 
 - **切片**：统一 16/24 kHz WAV，以 `silero-vad`（MIT）配 `pyannote/speaker-diarization-3.1`（MIT）或 `Streaming Sortformer v2`（CC-BY-4.0，`arXiv:2507.18446`）切 3～30 s 单人段。
 - **对齐**：用 `Qwen3-ASR-1.7B`（Apache-2.0，`arXiv:2601.21337`）或 `faster-whisper`（MIT）转写并滤掉复读。
 - **质量**：卡死 `DNSMOS OVRL >= 3.0`、`SNR >= 15 dB` 与削波 `< 0.1%`。
 - **候选检索**。对 4-gram 用 16 带、每带 8 行的 MinHash 提名候选。两侧记录 tokenizer 版本、划分校验值与哈希配置。此处锁定示例整数序列、BLAKE2b-64、下方乘数及小端带键。`build_index` 保留原集合，候选精确 Jaccard 达 0.75 才剔除。约 0.71 的拐点无法保证召回，LSH S 曲线与递归塌缩见 [`fig156`](../../../../figures/fig156_ch09_lsh_scurve_synthetic_collapse.png)。
 - **覆盖检查**。对小型标注集穷举。两个精确相似度均为 6/8 的探针中，尾项 88 命中，101 漏检。各留出集须分别报告漏检。单声道 PCM16 削波以调整增益前取到 −32768 或 32767 的样点数除以全部样点数，缺计数不通过质量筛选。
-- **四层许可**：隔离商用 **`Emilia-YODAS`**（CC-BY-4.0，`arXiv:2501.15907`）与非商用 `Emilia`/`WenetSpeech`/`Qwen2.5-Omni-3B`，封禁 **`GPL-3.0`**（如 `Seed-VC`，`arXiv:2411.09943`）。
+- **入库预检与依赖审查**。隔离 `Emilia-YODAS`（`arXiv:2501.15907`）与原版 `Emilia`。按 §9.2.3 用已核对的台账比对四项元数据。下面仅登记一个虚构授权编号及其对应字段。实际入库要逐条核实授权用途、有效期和撤回状态。`Seed-VC`（`arXiv:2411.09943`）等代码依赖另在 §3.3 的 SBOM 中审查。示例只写 JSONL。
 
 ```python
 """Workshop 2: Acoustic MinHash dedup, eval-leak block & 4-layer license gate."""
@@ -912,17 +912,16 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-import re
 import tempfile
 from typing import Any
 
 import numpy as np
 
-# Match strong-copyleft (GPL/AGPL) and non-commercial tokens on SPDX boundaries
-# so weak-copyleft LGPL-3.0 is never falsely blocked.
-BANNED_LICENSE_RE = re.compile(
-    r"(?<![A-Z0-9-])(?:A?GPL(?:V?|-)(?:2(?:\.0)?|3(?:\.0)?)|CC-BY-NC(?:-[A-Z0-9.]+)*|CPML-NC|NON-?COMMERCIAL)(?![A-Z0-9])"
-)
+# Fictional reviewed record for this dry run only. Load a trusted register in production.
+REVIEWED = {
+    "demo-consent-001": {"code": "Apache-2.0", "teacher_weights": "Apache-2.0",
+                         "raw_audio_split": "CC-BY-4.0"},
+}
 
 
 def grams(tokens):
@@ -984,12 +983,16 @@ def recall_probe(reference, probes):
     return {"actual": actual, "missed": missed}
 
 
-def license_violations(layers: dict[str, str]) -> list[str]:
-    bad: list[str] = []
-    for layer_name in ("code", "weights", "upstream_data", "embedded_deps"):
-        val = layers.get(layer_name, "UNKNOWN").upper().strip()
-        if not val or val == "UNKNOWN" or BANNED_LICENSE_RE.search(val):
-            bad.append(f"{layer_name}={val or 'UNKNOWN'}")
+def license_violations(layers: object) -> list[str]:
+    if not isinstance(layers, dict):
+        return ["license_layers"]
+    proof = layers.get("consent_proof")
+    if not isinstance(proof, str) or proof not in REVIEWED:
+        return ["consent_proof"]
+    expected = REVIEWED[proof]
+    bad = [key for key, value in expected.items() if layers.get(key) != value]
+    if layers.keys() - expected.keys() - {"consent_proof"}:
+        bad.append("unexpected field")
     return bad
 
 
@@ -1013,7 +1016,7 @@ def curate_manifest(
         if not quality_ok or not clip_ok(rec):
             stats["quality"] += 1
             continue
-        if license_violations(rec["license_layers"]):
+        if license_violations(rec.get("license_layers")):
             stats["license"] += 1
             continue
         keys = lsh_keys(minhash_sig(rec["acoustic_tokens"]))
@@ -1034,7 +1037,8 @@ def curate_manifest(
                         {"role": "assistant", "content": rec["transcript"]},
                     ],
                     "audios": [rec["wav_path"]],
-                    "meta": {"clip_id": rec["clip_id"], "lang": rec["lang"]},
+                    "meta": {"clip_id": rec["clip_id"], "lang": rec["lang"],
+                             "license_layers": rec["license_layers"]},
                 },
                 ensure_ascii=False,
             )
@@ -1048,11 +1052,11 @@ def curate_manifest(
 if __name__ == "__main__":
     clean_lic = {
         "code": "Apache-2.0",
-        "weights": "Apache-2.0",
-        "upstream_data": "CC-BY-4.0",
-        "embedded_deps": "MIT",
+        "teacher_weights": "Apache-2.0",
+        "raw_audio_split": "CC-BY-4.0",
+        "consent_proof": "demo-consent-001",
     }
-    nc_lic = dict(clean_lic, upstream_data="CC-BY-NC-4.0")
+    nc_lic = dict(clean_lic, raw_audio_split="CC-BY-NC-4.0")
     eval_tokens = [901, 902, 903, 904, 905, 906, 907, 908]
     eval_index = build_index([eval_tokens])
     a = [12, 45, 7, 99, 3, 18, 42, 7, 55, 11]
@@ -1112,7 +1116,7 @@ if __name__ == "__main__":
 
 ### 3.2 `ms-swift` 多阶段 LoRA SFT 与文本回放防遗忘（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
 
-纯音频微调（$\rho_{\mathrm{txt}}=0$）会诱发 `E10-02` 语音税滑坡。依据 `Ch 9`/`Ch 10` 的 `ρ_txt` 帕累托膝点（0.45～0.55）与多流 SFT 防遗忘掩码 [`fig166`](../../../../figures/fig166_concept_multistream_sft_mask_antiforget.png)，将 500 条音频与 500 条商用文本指令按 `1:1`（$\rho_{\mathrm{txt}}=0.50$）混合，在 Apache-2.0 的 **`Qwen/Qwen2.5-Omni-7B`**（`arXiv:2503.20215`）上分两阶段微调：Stage 1 先 warmup 音频投影器并输出至 `output/stage1_aligner`，Stage 2 直接加载该 checkpoint 进行联合 LoRA 微调。
+沿用 `E10-02` 的回放算例与多流 SFT 防遗忘掩码 [图 166](../../../../figures/fig166_concept_multistream_sft_mask_antiforget.png)，将 500 条筛选后的音频与 500 条已获授权的文本指令按条数配成 `1:1`。等概率抽样时，预期文本样本占比 $\rho_{\mathrm{txt}}=0.50$。两类样本长度可能不同，须另计有效 token 占比。在 **`Qwen/Qwen2.5-Omni-7B`**（`arXiv:2503.20215`）上分两阶段微调。Stage 1 预热音频投影器并输出到 `output/stage1_aligner`。Stage 2 加载该检查点进行联合 LoRA 微调。
 
 若偏向 ASR 或纯语音对话，可换为 Apache-2.0 的 `Qwen/Qwen3-ASR-1.7B` 或 `FunAudioLLM/Fun-Audio-Chat-8B`（`arXiv:2512.20156`）。单卡 24 GiB 或 ZeRO-3 须按 [HB-03](03_training_sft_and_rl_recipes.md) §2.4 设 `ENABLE_AUDIO_OUTPUT=0` 跳过 Talker 防死锁。
 
@@ -1411,10 +1415,10 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 >
 > | 若出现以下现象（If X Fails） | 优先排查项与立即修复动作（Check Y） |
 > | :--- | :--- |
-> | 合法语料被 `curate_manifest` 批量以 `license` 拒收 | 检查每条样本的 `license_layers` 是否齐全写入四键（`code`/`weights`/`upstream_data`/`embedded_deps`），任一缺键均按 `UNKNOWN` 阻断 |
+> | `curate_manifest` 把样本计入 `license` 拒收项 | 逐项比对 `code`、`teacher_weights`、`raw_audio_split` 和 `consent_proof` 与台账记录。仓库审查的 `embedded_deps` 等字段单独保存。 |
 > | ZeRO-3 多卡微调首步死锁或参数梯度挂起 | 确认命令行前已显式导出 `ENABLE_AUDIO_OUTPUT=0` 跳过未训 Talker 分支（原理见 [HB-03](03_training_sft_and_rl_recipes.md) §2.4） |
 > | Stage 2 训练完成后音频投影器对齐收益归零 | 核对 YAML 中 `model:` 是否指向 `output/stage1_aligner`，避免错指回原始基座导致 Stage 1 权重被静默覆盖 |
-> | 微调后双语 MER 改善但纯文本逻辑退化超 `1.5 pp` | 检查 `dataset` 是否漏配 `commercial_text_replay_500.jsonl`，确保文本回放比例稳定在 $\rho_{\mathrm{txt}} \approx 0.50$ 帕累托膝点 |
+> | 微调后双语 MER 改善但纯文本逻辑退化超 `1.5 pp` | 检查 `dataset` 是否包含 `commercial_text_replay_500.jsonl`，核对实际抽样比例和有效 token 占比，再用留出集调节回放比例 |
 > | 红线 4 亮红灯（`ser_drop_pp > 2.0` 或声码器蜂鸣） | 核对量化范围是否误将声码器末层压至 `INT4`（须保 `FP16`/`FP32`）或对连续音频编码器启了 `W4A4`（可用 Lab 6 面板 `6A` 对照） |
 > | `swift export` 找不到 `checkpoint-best` 或 `vllm serve --omni` 缺 Talker 报错 | 先解析 `ms-swift` 版本子目录 `v0-*/checkpoint-N` 并建软链；因训练期设 `ENABLE_AUDIO_OUTPUT=0` 仅导出了 Thinker，须回拼原基座 Talker/Token2Wav 分片或切回纯 Thinker 文本模式 |
 > | 云端 `vllm serve` OOM 或 `TTFA p95 > 400 ms` | 检查是否漏传 `--quantization fp8 --kv-cache-dtype fp8 --enable-prefix-caching`，或并发路数超出单卡 HBM 容量墙 |

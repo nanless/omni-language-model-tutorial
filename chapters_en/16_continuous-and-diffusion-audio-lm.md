@@ -58,14 +58,14 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 
 Without adding a single LLM step or multi-codebook delay, one 32-dim continuous latent vector already carries $1.211\times$ the capacity of 8-codebook RVQ while keeping end-to-end differentiable manifold geometry intact.
 
-> **🎧 Listen-as-You-Learn 16-A: Hear "Smooth Continuous Contour vs. Low-Bitrate Discrete Quantization Buzz" (Shared export gain `1.3255`; lower volume first)**
+> **🎧 Listening exercise 16-A. Continuous trajectory and coarse quantization with added buzz (shared gain `1.3255`, lower the volume first)**
 >
-> Both $2.56\ \mathrm{s}$ clips share the exact same `/a/-/i/-/e/-/u/-/o/` five-syllable formant trajectory (syllables at `0.08–0.52`, `0.58–1.02`, `1.08–1.52`, `1.58–2.02`, and `2.08–2.48 s`), revealing the audible cost of coarse single-codebook quantization:
+> Both $2.56\ \mathrm{s}$ clips start from the same five-vowel trajectory. The second selects a coarse code every `80 ms`. Consecutive selections can repeat. To make the buzz audible, the synthesizer also rounds waveform amplitudes and mixes in the 26th and 31st harmonics. The audible difference includes these effects, so the pair cannot isolate bitrate alone.
 >
 > | Audition Clip | Key Timestamps & Listening Cue | Log-Mel RMSE | Physical Takeaway |
 > |---|---|---:|---|
 > | [`ch16_ref_clean_phrase.wav`](../codes/chapters/ch16/audio/ch16_ref_clean_phrase.wav) | Smooth five-syllable glide across `0.08–2.48 s` | $0.0000$ | Clean continuous reference anchor: pitch and formants glide smoothly without staircase artifacts |
-> | [`ch16_discrete_low_bitrate_buzz.wav`](../codes/chapters/ch16/audio/ch16_discrete_low_bitrate_buzz.wav) | Listen during `0.58–2.02 s` for staircase pitch steps every `80 ms` | $5.4270$ | Coarse `12.5 Hz`, 4-centroid single-codebook VQ chops smooth formants into steps with metallic buzz |
+> | [`ch16_discrete_low_bitrate_buzz.wav`](../codes/chapters/ch16/audio/ch16_discrete_low_bitrate_buzz.wav) | Listen for pitch changes and high-frequency buzz at `0.58–2.02 s` | $5.4270$ | At `12.5 Hz` with four centroids, the code changes only three times in 32 selections |
 
 <a name="sec-16-1-2"></a>
 
@@ -181,7 +181,7 @@ With equal coefficients, this increases the relative weight of flux by $T/(T-1)$
 
 On a $24 \times 16$ evolving spectrogram in `E16-02` ($T = 24$, per-frame means), stagnant frame copying gives $\mathcal{L}_{\mathrm{flux}} = 0.0$ and total loss **`8.2835`**, whereas dynamic tracking drives $\mathcal{L}_{\mathrm{flux}}$ down to **`-3.4561`** (per-frame mean, exact `-3.456075`; times $T-1 = 23$ this is the paper-scale `-79.4897`) and total loss to **`0.6200`** (exact `0.620042`), strongly propelling autoregressive progression.
 
-While MELLE proved VQ-free synthesis works, unimodal diagonal Gaussians still struggle to fit complex multimodal acoustic posteriors. Two rapid architectural bridges soon connected MELLE to modern continuous speech LMs:
+How can a model separate frame prediction from deciding when to stop? Hojo-TTS-Light V2 (`arXiv:2612.20795v1`, §§2.1–2.2) encodes a 24 kHz waveform using framewise posterior means from a frozen variational autoencoder. The autoregressive backbone supplies hidden states to a stop predictor and a flow-matching head. The latter also uses the preceding latent frame to generate the next one. Deterministic encoding still permits stochastic generation. Two related designs illustrate how to organize prediction.
 
 - **Per-token flow matching**: MELLE's direct successor **FELLE** (`arXiv:2502.11128`) replaces the Gaussian head with token-wise coarse-to-fine flow matching; in parallel, latent diffusion matured via **DiffVoice** (`arXiv:2304.11750`) and alignment-free **DiTTo-TTS** (`arXiv:2406.11427`, ICLR 2025).
 - **Combining autoregression and diffusion.** SALAD (`arXiv:2410.16048`) predicts the next continuous speech representation through per-token diffusion. DiTAR (`arXiv:2502.03930`) processes patch embeddings with a language model and conditions a diffusion Transformer on the context $\mathbf{h}_m$ to generate the next patch. Transfusion (`arXiv:2408.11039`) jointly trains a single Transformer for next-token text prediction and image diffusion.
@@ -252,7 +252,7 @@ Read **Figure 72** from `(a)` to `(b)` in three steps:
 
 > **🎧 Listen-as-You-Learn 16-B: Hear Exposure Bias Erupt After `1.28 s` and How $\sigma$-VAE Locks Stability (Shared gain `1.3255`)**
 >
-> Both clips share the same `2.56 s` five-vowel latent trajectory and initial step noise, differing only in whether $\sigma=0.40$ noise injection is enabled during training:
+> Both clips share the same `2.56 s` five-vowel latent trajectory and initial step noise. In addition to varying $\sigma$ between 0 and 0.40, the synthesizer clips the drifting trajectory and uses different thresholds and random seeds for the roughness effect. The error ratio compares the complete synthesis settings and cannot isolate the contribution of training noise.
 >
 > | Audition Clip | Key Timestamps & Audible Shift | First- / Second-Half RMSE | Physical Takeaway |
 > |---|---|---:|---|
@@ -324,7 +324,7 @@ Once distilled across both diagonal boundary conditions ($\tau_{\mathrm{src}} = 
 
 $$\hat{\mathbf{z}}_t = f_\phi\bigl(\boldsymbol{\epsilon}',\; \tau_{\mathrm{src}} = 0,\; \tau_{\mathrm{dst}} = 1,\; \mathbf{h}_t\bigr), \qquad \boldsymbol{\epsilon}' \sim \mathcal{N}\!\bigl(\mathbf{0},\; T_{\mathrm{temp}}\,\mathbf{I}\bigr) \tag{16-11}$$
 
-**Degenerate Limits & Verification**: Setting $\tau_{\mathrm{mid}} = \tau_{\mathrm{src}}$ in Eq. `(16-10)` holds identically via $f_\phi(\mathbf{x}, \tau, \tau, \mathbf{h}_t) = \mathbf{x}$. Letting $T_{\mathrm{temp}} \to 0$ collapses Eq. `(16-11)` to the deterministic conditional mode; Pocket-TTS typically uses $T_{\mathrm{temp}} = 0.7$ ($\sqrt{0.7} \approx 0.8367$) plus latent CFG for crisp voice clarity.
+**Limiting cases.** In Eq. (16-10), setting $\tau_{\mathrm{mid}}=\tau_{\mathrm{src}}$ makes the first map the identity. At $T_{\mathrm{temp}}=0.7$ in Eq. (16-11), each prior coordinate has standard deviation $\sqrt{0.7}\approx0.8367$. With fixed conditioning and a continuous flow head, the output converges in probability to $f_\phi(\mathbf{0},0,1,\mathbf{h}_t)$ as temperature tends to zero. A nonlinear map can change local density, so this deterministic value need not be a mode of the original conditional distribution.
 
 Experiments `E16-05` and `E16-06` verify both accuracy and speed: on the curved spiral flow, LSD achieves `0.0` semigroup error, `1.41e-10` central-difference Lagrangian PDE residual, and exact `0.0` 1-step endpoint error.
 
@@ -477,7 +477,7 @@ On a 64-frame locally coupled sequence in `E16-09`, confidence unmasking jumps s
 
 Read **Figure 73** from `(a)` to `(b)` in three steps:
 
-1. **Left panel `(a)` ($S = 1 \to 16$ phase transition)**: All three strategies start pinned at `47.8%` for $S = 1$. Between $S = 2$ and $S = 4$, `Confidence-First Unmasking` (teal solid) leaps to `99.1%` (`99.6%` at 8 steps, `100.0%` at 16), decisively beating `Neg-Entropy-First` (blue dashed) and `Random Parallel` (red dotted).
+1. **Compare equal step counts in panel (a).** The plot uses the 64-frame sequence from `E16-09` and averages token accuracy over 12 seeds. At four steps, confidence-first, negative-entropy-first and random unmasking reach `99.09%`, `72.40%` and `67.06%`, respectively. At eight steps they reach `99.61%`, `85.03%` and `69.01%`. The listening example below uses a different five-vowel sequence.
 2. **Right panel `(b)` (direction note)**: The x-axis plots forward corruption $\tau: 0.0 \to 1.0$ left-to-right (clean to masked), so **read reverse generation right-to-left ($\tau: 1.0 \to 0.0$)**. Teal/blue curves read the left axis ($\bar{\alpha}(\tau)$); red/ochre curves read the right axis ($w(\tau)$).
 3. **Green low-noise tail ($\tau < 0.25$)**: Cosine survival (teal solid) stays flatter than linear (blue dashed) while cosine ELBO weight (red dash-dot) rises higher, concentrating fine unmasking steps on final acoustic polishing.
 
@@ -776,7 +776,7 @@ The table below consolidates operating sweet spots, one-sentence falsifiable fai
 | Audition File & Subsection | RMS / Peak (dBFS) | Log-Mel RMSE | Timestamp Cue & Core Diagnosis |
 |---|---:|---:|---|
 | [`ch16_ref_clean_phrase.wav`](../codes/chapters/ch16/audio/ch16_ref_clean_phrase.wav) (§16.1.1) | $-19.13$ / $-6.67$ | $0.0000$ | `0.08–2.48 s` clean anchor: smooth five-syllable formant glides |
-| [`ch16_discrete_low_bitrate_buzz.wav`](../codes/chapters/ch16/audio/ch16_discrete_low_bitrate_buzz.wav) (§16.1.1) | $-18.18$ / $-6.01$ | $5.4270$ | `0.58–2.02 s` `80 ms` staircase pitch steps and high-frequency buzz |
+| [`ch16_discrete_low_bitrate_buzz.wav`](../codes/chapters/ch16/audio/ch16_discrete_low_bitrate_buzz.wav) (§16.1.1) | $-18.18$ / $-6.01$ | $5.4270$ | `0.58–2.02 s` sustained coarse codes and added high-frequency buzz |
 | [`ch16_cont_ar_drift_no_sigma.wav`](../codes/chapters/ch16/audio/ch16_cont_ar_drift_no_sigma.wav) (§16.2.2) | $-17.43$ / $-1.41$ | $5.8186$ | `0.00–1.28 s` legible → `1.28–2.56 s` surges to **`7.5300`** metallic screech |
 | [`ch16_cont_ar_sigma_vae_stable.wav`](../codes/chapters/ch16/audio/ch16_cont_ar_sigma_vae_stable.wav) (§16.2.2) | $-19.21$ / $-6.77$ | **$0.6136$** | `1.28–2.56 s` second-half RMSE **`0.5933`** (`12.7×` lower), tightly locked formants |
 | [`ch16_discrete_diff_2step.wav`](../codes/chapters/ch16/audio/ch16_discrete_diff_2step.wav) (§16.3.1) | $-18.93$ / $-6.86$ | $1.2671$ | `0.58–2.02 s` `56.25%` token / `42.86%` transition acc.; abrupt seam pops |

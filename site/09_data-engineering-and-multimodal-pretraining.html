@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8f183a94afe5">
+<meta name="tutorial-source-digest" content="d86a6c98e5e8">
 <title>第 9 章 · 音频数据工程、数据集治理与多模态预训练 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -401,7 +401,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -900,21 +900,21 @@ $$</p>
 <li><strong>第一层（清洗与训练代码许可）</strong>：如 <code>Emilia-Pipe</code>（MIT）、<code>ms-swift</code>（Apache-2.0）、<code>Lhotse</code>（Apache-2.0）。工具链宽松不代表产出语料可商用。</li>
 <li><strong>第二层（教师伪标与预处理模型权重许可）</strong>：若在数据清洗管线中使用了非商用的语音分离、ASR 或打分模型生成伪标签，须核查该模型卡是否对“合成输出用于商业训练”施加限制。例如 <code>Streaming Sortformer v2</code>（<code>arXiv:2507.18446</code>）为 <strong>CC-BY-4.0</strong>（<code>v2.1</code> 为 NVIDIA Open Model License），<code>pyannote/speaker-diarization-3.1</code> 为 <strong>MIT</strong>（<code>community-1</code> 为 CC-BY-4.0），均满足商业合规；而早期离线 <code>Sortformer v1</code> 则为非商用。</li>
 <li><strong>第三层（上游原始音频与标注分片许可）</strong>：这是最频繁的污染源。原版 <code>Emilia</code>（CC-BY-NC-4.0）传染了 <code>F5-TTS</code> 与 <code>X-Codec 2.0</code> 的预训练权重（<code>L05</code>）；Meta <code>EARS</code>（<code>arXiv:2406.06185</code>，CC-BY-NC-4.0）直接导致 <code>Voxtral-4B-TTS-2603</code> 落入非商用协议；<code>WavCaps</code> 混入的 BBC Sound Effects 与 <code>LibriMix</code> 混入的 WHAM! 噪声均携带 NC 传染风险（<code>L17</code>）。</li>
-<li><strong>第四层（说话人声音肖像权、知情同意与地区法规）</strong>：声音属于生物识别与人格权敏感资产。商用零样本克隆或全双工数字人语料必须在元数据中记录<strong>可审计的授权来源</strong>（公域 CC0、可商用 CC-BY 署名清单、或签署明确 AI 合成授权的商业棚录合同），并为删除权（如 GDPR / 声音撤回请求）保留说话人哈希索引，杜绝未经授权抓取特定个人播客用于声纹克隆。</li>
+<li><strong>第四层（说话人授权与撤回）</strong>。逐项核对录音来源、说话人授权范围和拟用于训练或合成的具体用途。为每条记录保留可回查的证明编号和撤回索引。音频文件上的许可标签本身无法证明说话人同意复刻其声音。仓库审查另查第三方依赖 <code>embedded_deps</code>，不能用这个字段替代声音授权。</li>
 </ol>
 <blockquote>
-<p><strong>商用数据入库硬门禁</strong>：任何未填清 <code>code</code>、<code>teacher_weights</code>、<code>raw_audio_split</code>、<code>consent_proof</code> 四层字段的语料分片，或命中 <code>NC</code> / <code>ND</code> / <code>GPL-3.0</code> / <code>AGPL-3.0</code> / <code>LDC-Academic</code> 的记录，都应在构建 <code>.tar</code> 分片前由自动化脚本硬拦截（可运行门禁源码见 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 工作坊 2 §3.1</a>）。</p>
+<p><strong>入库预检</strong>。本例按项目的保守筛选规则，在打包前核对 <code>license_layers</code> 下的 <code>code</code>、<code>teacher_weights</code>、<code>raw_audio_split</code> 和 <code>consent_proof</code>。缺项、未知值或记录冲突均暂停入库。<code>NC</code>、<code>ND</code>、<code>GPL-3.0</code>、<code>AGPL-3.0</code> 和 <code>LDC-Academic</code> 均不在本例放行范围内。参见 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 工作坊 2 §3.1</a>。</p>
 </blockquote>
-<p>一条合规的入库分片元数据在磁盘上应当至少携带如下四层可审计字段（缺一即由 CI 门禁拒收）：</p>
-<pre><code class="language-json">{
-  &quot;shard_id&quot;: &quot;emilia_yodas_en_00042.tar&quot;,
-  &quot;l1_code_license&quot;: &quot;MIT (Emilia-Pipe) + Apache-2.0 (Lhotse)&quot;,
-  &quot;l2_teacher_weights&quot;: &quot;CC-BY-4.0 (Sortformer-v2) + MIT (WhisperX)&quot;,
-  &quot;l3_raw_audio_split&quot;: &quot;CC-BY-4.0 (amphion/Emilia-Dataset/Emilia-YODAS/ ONLY)&quot;,
-  &quot;l4_consent_proof&quot;: &quot;Public CC-BY attribution ledger + spk_hash_optout_index&quot;
+<p>下面是可直接用于手册示例的四项记录。授权编号仅用于本地演示。实际入库时应向独立台账核对分片、版本、用途与当前授权状态，另查依赖清单。</p>
+<pre><code class="language-json">{&quot;license_layers&quot;: {
+    &quot;code&quot;: &quot;Apache-2.0&quot;,
+    &quot;teacher_weights&quot;: &quot;Apache-2.0&quot;,
+    &quot;raw_audio_split&quot;: &quot;CC-BY-4.0&quot;,
+    &quot;consent_proof&quot;: &quot;demo-consent-001&quot;
+  }
 }
 </code></pre>
-<p>为了把四层许可门禁从纸面条款落到具体账本，请看<strong>一起典型的商用权重传染审计案例</strong>：某初创团队用 <code>MIT</code> 的清洗代码和 <code>Apache-2.0</code> 的训练框架，一口气拉取了 6 套社区常见的音频语料子集（合计 <code>127,922.3 h</code>）直接混训。看似第一、二层代码全绿，四层硬门禁逐源扫描后的真实结果却令人警醒：</p>
+<p>以六个来源的 <code>127,922.3 h</code> 音频为例，假设代码与教师权重已经核验。下表和 <code>E09-04</code> 均按题设筛选结果计算可用时长。该计算本身无法核验授权文件。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（语料来源 / 原始时长（h））"><table>
 <thead>
 <tr>
@@ -984,10 +984,10 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><strong>审计结论</strong>：许可传染遵循<strong>逻辑与（Conjunctive）短板律</strong>——哪怕 6 个源里只有 1 个未过滤的非商用分片，直接混训出的模型权重整包都会丧失商用合法性。在原始 <code>127,922.3 h</code> 中，经四层硬门禁严格过滤后，真正可商用的洁净时长仅有 <strong><code>444.474 h</code></strong>（占比 <strong><code>0.35%</code></strong>），其余 <code>127,477.826 h</code> 必须被拦截替换！后续练习 <code>E09-04</code> 将 LibriSpeech 从 <code>360.0 h</code> 扩至全量 <code>960 h</code>（总原始 <code>128,522.3 h</code>），洁净商用时长相应变为 <code>1,044.474 h</code>（占比 <code>0.81%</code>）。</p>
+<p><strong>按题设核算</strong>。六个来源全部通过才能直接混训。按表中预设的逐项筛选结果，<code>127,922.3 h</code> 中可保留 <code>360 + 108.3 × 0.78 = 444.474 h</code>，约占 <code>0.35%</code>，另有 <code>127,477.826 h</code> 需要隔离。练习 <code>E09-04</code> 把 LibriSpeech 增至 <code>960 h</code>，总量变为 <code>128,522.3 h</code>，可保留 <code>1,044.474 h</code>，约占 <code>0.81%</code>。</p>
 <blockquote>
-<p><strong>新手起步选型卡：1,000 小时 100% 商用洁净栈 vs. 学术对照栈</strong></p>
-<p>若你只有单卡或小集群，想用最短路径搭出第一个可商用语音/对话原型，无需在 88 项清单里迷路，直接组合以下三套洁净分片即可起步：① <strong>基础英文与长上下文</strong>：<code>LibriHeavy</code>（CC-BY-4.0）或 <code>LibriSpeech train-960</code>（CC-BY-4.0）；② <strong>多语自发口语</strong>：隔离路径 <code>Emilia-YODAS/</code>（CC-BY-4.0）+ <code>Mozilla Common Voice</code>（CC0-1.0）+ <code>Granary</code>（CC-BY-4.0）；③ <strong>口语指令与风格 SFT</strong>：<code>UltraVoice</code>（MIT）+ <code>VoiceAssistant-400K</code>（Apache-2.0）。注意 <code>DuplexChat</code> 仅以 MIT 分发时间戳清单而不分发音频（底层播客版权未清洗，不可直接混入商用栈）；<code>Emilia2</code>、<code>WenetSpeech</code>、<code>AudioSkills-XL</code> 与 <code>Seamless Interaction</code> 仅限明确标明非商用权重的学术实验。</p>
+<p><strong>起步选型时，先按用途列候选分片</strong></p>
+<p>下面按三种用途列出候选来源。每个分片都要单独核实授权后再入库。① <strong>基础英文与长上下文</strong>：<code>LibriHeavy</code>（CC-BY-4.0）或 <code>LibriSpeech train-960</code>（CC-BY-4.0）；② <strong>多语自发口语</strong>：隔离路径 <code>Emilia-YODAS/</code>（CC-BY-4.0）+ <code>Mozilla Common Voice</code>（CC0-1.0）+ <code>Granary</code>（CC-BY-4.0）；③ <strong>口语指令与风格 SFT</strong>：<code>UltraVoice</code>（MIT）+ <code>VoiceAssistant-400K</code>（Apache-2.0）。注意 <code>DuplexChat</code> 仅以 MIT 分发时间戳清单而不分发音频（底层播客版权未清洗，不可直接混入商用栈）；<code>Emilia2</code>、<code>WenetSpeech</code>、<code>AudioSkills-XL</code> 与 <code>Seamless Interaction</code> 仅限明确标明非商用权重的学术实验。</p>
 </blockquote>
 <hr />
 <h2 id="sec-9-3">9.3 工业级野生音频清洗漏斗与流式打包基础设施</h2>
@@ -1155,8 +1155,8 @@ H_{\mathrm{clean}} = H_0 \prod_{k=1}^{6} r_k, \qquad
 $$</p>
 <p><a class="eq-ref" href="#eq-9-3">式 (9-3)</a> 说明级联漏斗的产出呈乘性衰减：即使每一级保留 85%，六级串联后也会落到 $0.85^6 \approx 37.7\%$。上面 10 片段算例逐级条件通过比为 $r_1 = 165/180 = 0.9167$、$r_2 = 149/165 = 0.9030$、$r_3 = 127/149 = 0.8523$、$r_4 = 125/127 = 0.9843$、$r_5 = 85/125 = 0.6800$、$r_6 = 65/85 = 0.7647$，连乘恰好精确等于 <code>0.361111</code>（<code>65.0 / 180.0</code>）。</p>
 <p>举例来说，生产时可先用 DNSMOS 与 SNR 筛选，再运行开销较大的 ASR。<a class="fig-ref" href="#fig-54">图 54</a> 与 <code>E10-04</code>、<code>E10-05</code> 的教学模拟先做 ASR，再扫描声学门槛。仅当每段输入及各自判据固定，两个通过集合的交集才与顺序无关。中间留存与开销仍会变化。</p>
-<h4 id="h4-对比试听组-1-野生配乐削波音轨-vs-emilia-s1-s6-精洗人">🎧 对比试听组 1：野生配乐削波音轨 vs. Emilia <code>S1–S6</code> 精洗人声</h4>
-<p>下表提供由 <a href="../codes/chapters/ch09/examples/generate_ch09_audio.py"><code>generate_ch09_audio.py</code></a> 确定性合成的两段 16 kHz 单声道试听音频（完整元数据与声学诊断见 <a href="../codes/chapters/ch09/audio/MANIFEST.json"><code>MANIFEST.json</code></a>）。两段音频严格共用同一导出增益 <strong><code>1.465517</code></strong>，不做逐文件峰值归一化，以如实呈现清洗前后的信噪比与响度差异（<strong>试听安全提示：试听前请先将耳机或音箱音量调至适中位置，避免原始野生音轨中的硬削波毛刺造成耳部不适</strong>）：</p>
+<h4 id="h4-对比试听组-1-合成的含噪片段与干净参考">🎧 对比试听组 1　合成的含噪片段与干净参考</h4>
+<p><strong>试听前请调低音量</strong>，含噪片段有硬削波。<a href="../codes/chapters/ch09/examples/generate_ch09_audio.py">合成脚本</a> 先构造干净人声，在一路加入轻微底噪作为参考，另一路加入配乐、嗡声和房间噪声后削波。两段 16 kHz 单声道音频共用导出增益 <code>1.465517</code>，仅演示清洗希望消除的干扰。脚本没有运行 Emilia <code>S1–S6</code>，两段的信噪比差不能当作算法增益。详见 <a href="../codes/chapters/ch09/audio/MANIFEST.json"><code>MANIFEST.json</code></a>。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（试听音频链接（16 kHz 单声道，共享增益 1.465517） / 时长）"><table>
 <thead>
 <tr>
@@ -1171,13 +1171,13 @@ $$</p>
 <td><a href="../codes/chapters/ch09/audio/ch09_wild_noisy_bgm_clipped.wav">ch09_wild_noisy_bgm_clipped.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch09_wild_noisy_bgm_clipped.wav" src="../codes/chapters/ch09/audio/ch09_wild_noisy_bgm_clipped.wav">请使用上方 WAV 链接下载。</audio></td>
 <td style="text-align: right;"><code>3.20 s</code></td>
 <td><code>-9.796</code> / <code>-1.412</code></td>
-<td><strong><code>0.00–2.08 s</code></strong>：人声深埋在强节拍 BGM 与 60 Hz 交流哼声中，伴随 <code>2.71%</code> 硬削波刺耳破音（人声对 BGM 信噪比仅 <strong><code>2.88 dB</code></strong>）；<strong><code>2.08–3.20 s</code></strong>：长达 <strong><code>1.12 s</code></strong> 拖尾空白死气（dead air）</td>
+<td><strong><code>0.00–2.08 s</code></strong> 关注被配乐和 60 Hz 嗡声掩蔽的人声。削波前有效段的人声对总干扰信噪比为 <code>2.88 dB</code>，全段 <code>2.71%</code> 的采样触及削波门槛。<strong><code>2.08–3.20 s</code></strong> 人声结束，仍有背景声。</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch09/audio/ch09_emilia_cleaned_speech.wav">ch09_emilia_cleaned_speech.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch09_emilia_cleaned_speech.wav" src="../codes/chapters/ch09/audio/ch09_emilia_cleaned_speech.wav">请使用上方 WAV 链接下载。</audio></td>
 <td style="text-align: right;"><code>1.92 s</code></td>
 <td><code>-12.214</code> / <code>-1.415</code></td>
-<td><strong><code>0.00–1.92 s</code></strong>：经 <code>S1</code> 去削波、<code>S2</code> 源分离与 <code>S4</code> VAD 裁切后（净剪去 <strong><code>1.28 s</code></strong> 冗余拖尾），背景音乐与 60 Hz 嗡声彻底消失，洁净人声信噪比跃升至 <strong><code>46.9 dB</code></strong>，共振峰与辅音边缘清晰可辨</td>
+<td><strong><code>0.00–1.92 s</code></strong> 参考轨仅在合成人声上加入底噪，信噪比为 <code>46.9 dB</code>。两轨总时长相差 <code>1.28 s</code>，可比较辅音起始与元音共振峰。</td>
 </tr>
 </tbody>
 </table></div>
@@ -1253,8 +1253,8 @@ $$</p>
 <ol>
 <li><strong>第一步：把音频 token 流切成 4-gram 集合并算 Jaccard 相似度</strong>。设原音频语义序列 $A = (12, 45, 7, 99, 3, 18, 42, 7, 55, 11)$，跨平台重编码后仅末尾 1 个 token 漂移为 $B = (12, 45, 7, 99, 3, 18, 42, 7, 55, 88)$，无关语音为 $C = (91, 4, 62, 18, 42, 7, 55, 33, 8, 19)$。$C$ 与 $A$ 仅共享 1 个 4-gram <code>(18, 42, 7, 55)</code>，故 $|A \cap C| = 1$ 且 $|A \cup C| = 7 + 7 - 1 = 13$。滑窗取连续 4 个 token，可以亲眼数出 $A$ 与 $B$ 的重合度：</li>
 </ol>
-<pre><code class="language-text">A 的 7 个 4-gram: (12,45,7,99) (45,7,99,3) (7,99,3,18) (99,3,18,42) (3,18,42,7) (18,42,7,55) [7,55,11]
-B 的 7 个 4-gram: (12,45,7,99) (45,7,99,3) (7,99,3,18) (99,3,18,42) (3,18,42,7) (18,42,7,55) [7,55,88]
+<pre><code class="language-text">A 的 7 个 4-gram: (12,45,7,99) (45,7,99,3) (7,99,3,18) (99,3,18,42) (3,18,42,7) (18,42,7,55) [42,7,55,11]
+B 的 7 个 4-gram: (12,45,7,99) (45,7,99,3) (7,99,3,18) (99,3,18,42) (3,18,42,7) (18,42,7,55) [42,7,55,88]
                    ^^^^^^^^^^^^^^^^^^^^^^^^ 前 6 个完全重合（交集=6），仅末位 1 个不同（并集=8） ^^^^^^^^
 </code></pre>
 <p>于是两者精确 Jaccard 相似度为：</p>
@@ -1365,7 +1365,7 @@ $$</p>
 </tbody>
 </table></div>
 <p>请重点观察最后一行：离屏画外旁白的随机最高噪点恰好落在 <code>+80 ms</code> 窗口内，若不校验 $\mathrm{SyncMargin}$（<code>0.0205 &lt; 0.20</code>）就会把它误放进强同步音视频训练集；加入边距门控后，系统干净利落地将其路由至纯音频分片。<strong>失效边界</strong>：对话镜头切到沉默倾听者（有效人声被分出强同步集）或强周期打击乐/固定节拍音乐（等高多峰压扁 <code>SyncMargin</code>）都会触发误路由，需结合人脸说话检测复核。</p>
-<p>在通用环境声与音效分片上，还须直面 <strong><code>AudioSet</code> 链接衰减与弱标签噪声</strong>。原始 <code>AudioSet</code> 的 YouTube 音源在 2026 年已有逾 15%～25% 失效，且粗粒度本体标签缺少声学事件顺序与空间细节。现代方案采用<strong>强多模态字幕模型再标注 + CLAP 跨模态一致性核验</strong>，代表路线包括 <code>AudioSetCaps</code>（<code>arXiv:2411.18953</code>）与 <code>Qwen3-Omni-Captioner</code>，并同步过滤视觉诱导幻觉，避免仅凭画面物体臆造音轨中不存在的声响。</p>
+<p>环境声再标注可从 <code>AudioSetCaps</code>（<code>arXiv:2411.18953</code>）和 <code>Qwen3-Omni-Captioner</code> 的片段描述入手。长录音还要解决跨窗重复。<a href="https://arxiv.org/html/2612.14740v1">Qwen-Audio-3.1-Captioner</a> 将语音、声事件和背景独立分段，共用 160 ms 刻度。跨窗事件只记在结束所在窗。例如第二窗从 60 s 开始，局部区间 <code>[−0.32, 0.48] s</code> 平移后得 <code>[59.68, 60.48] s</code>。若把负起点截为零，就丢了前 0.32 s。标注刻度不能保证定位误差小于一格。</p>
 <h3 id="sec-9-4-3">9.4.3 递归合成数据模型塌缩与韵律同质化防线</h3>
 <p>由于真实世界缺乏大规模“语音助手多轮问答”与“自然打断恢复”录音，2024～2026 年的 SFT 与持续预训练广泛引入 TTS 合成语音，如 <code>VoiceAssistant-400K</code>、Moshi 2 万小时合成对话与 <code>GLM-4-Voice</code> 语音 token 合成流。但 Shumailov 等人（<em>Nature</em> 2024, DOI <code>10.1038/s41586-024-07566-y</code>）关于<strong>递归合成数据模型塌缩（Model Collapse）</strong>的理论与实证，在音频领域表现得尤为尖锐。</p>
 <p>用解码因子 $\gamma_{\mathrm{dec}}\in(0,1)$ 模拟语速、气口等韵律变化的收缩。对 $n>1$ 个独立同分布样本，离均差平方和的期望是 $n\sigma^2-n\operatorname{Var}(\bar X)=(n-1)\sigma^2$。分母取 $n$ 才有 $1-1/n$ 的收缩，取 $n-1$ 则无偏。用有效样本量 $n_{\mathrm{eff}}$ 替代 $n$ 是建模假设。</p>
@@ -1443,8 +1443,8 @@ $$</p>
 <li><strong>纯合成闭环必致韵律归零（$\rho_{\mathrm{real}} = 0$）</strong>：$\mathbb{E}[\sigma_g^2] = \alpha^g \sigma_0^2 \to 0$，其塌缩半衰期为 $g_{1/2} = \ln(1/2)/\ln\alpha$。在 $\alpha = 0.8415$ 下 $g_{1/2} = \mathbf{4.02}$ 代（方差每 4 代减半：Gen 0 <code>1.00</code> → Gen 4 <code>0.50</code> → Gen 8 <code>0.251</code>），迭代 10 代跌至 <code>17.8%</code>。即便样本量 $n_{\mathrm{eff}} \to \infty$，低温或 top-$p$ TTS 解码收缩（$\gamma_{\mathrm{dec}} = 0.85$ 对比 $0.99$）仍贡献约 <strong><code>94%</code></strong> 的单代衰减，照样将韵律推向归零。</li>
 <li><strong>混入真人语音的凹性杠杆与边界</strong>：在两组均值相同且 $0 \lt  \alpha \lt  1$ 的模型中，固定 $\rho_{\mathrm{real}} > 0$ 时不动点严格为正且呈强凹杠杆——仅混入前 <strong><code>25%</code></strong> 真人语音就能把 $\sigma_\infty^2$ 从 <code>0%</code> 抬升至 <strong><code>67.8%</code></strong>（第 10 代 <code>0.6810</code>，稳态 <code>0.6777</code>）。但总方差为正不能保证罕见情绪或方言韵律不被抹平。</li>
 </ul>
-<h4 id="h4-对比试听组-2-gen-0-真人自然韵律-vs-gen-8-递归合成塌缩">🎧 对比试听组 2：Gen 0 真人自然韵律 vs. Gen 8 递归合成塌缩单调平声</h4>
-<p>下面两段 16 kHz 单声道试听音频共用同一显式导出增益 <strong><code>0.959805</code></strong>（元数据见 <a href="../codes/chapters/ch09/audio/MANIFEST.json"><code>MANIFEST.json</code></a>），直观复现纯合成闭环迭代 8 代后基频方差塌缩与高频辅音锐度消失的听觉灾难（试听前请将音量调至适中）：</p>
+<h4 id="h4-对比试听组-2-两条合成基频轨迹">🎧 对比试听组 2　两条合成基频轨迹</h4>
+<p><strong>试听前请调低音量</strong>。两段 16 kHz 单声道音频共用导出增益 <code>0.959805</code>，见 <a href="../codes/chapters/ch09/audio/MANIFEST.json"><code>MANIFEST.json</code></a>。<code>Gen 0</code> 与 <code>Gen 8</code> 是两种合成情景的文件标签，两段都由脚本独立设计，没有真人录音或八轮训练。为方便听辨，脚本特意压平第二条基频轨迹并削弱高频。按轨迹标准差复算，方差留存约为 $(1.44/33.57)^2 \approx 0.184\%$，与<a class="fig-ref" href="#fig-156">图 156</a> 的模型预测分开读。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（试听音频链接（16 kHz 单声道，共享增益 0.959805） / 时长）"><table>
 <thead>
 <tr>
@@ -1470,7 +1470,7 @@ $$</p>
 </tbody>
 </table></div>
 <figure id="fig-156" class="book-figure"><a class="figure-original" href="../figures/fig156_ch09_lsh_scurve_synthetic_collapse.png" title="点击查看原尺寸图"><img alt="图156 声学 MinHash LSH 碰撞 S 曲线阈值拐点与纯合成迭代 8 代基频方差塌缩及真人锚点稳态曲线" src="../figures/fig156_ch09_lsh_scurve_synthetic_collapse.png" /></a><figcaption>图156 声学 MinHash LSH 碰撞 S 曲线阈值拐点与纯合成迭代 8 代基频方差塌缩及真人锚点稳态曲线</figcaption></figure>
-<p><a class="fig-ref" href="#fig-156">图 156</a> 将本节两道数据防线同屏量化：左栏 <code>(a)</code> 表明在 $b=16, r=8$ 配置下，近似阈值 $s^* = 0.7071$ 处的碰撞召回率仅为 <strong><code>64.39%</code></strong>（仍漏放超三分之一近重复片段），须按目标召回率前移阈值而非盲信近似公式。右栏 <code>(b)</code> 追踪 $g=0\dots 8$ 代递归合成退化：纯合成闭环下第 8 代方差跌至 <strong><code>25.14%</code></strong>（$2\sigma$ 尾部表现力留存仅 <code>0.15%</code>），而混入 <code>20%</code> 或 <code>50%</code> 真人语音锚点即可分别锁定 <strong><code>61.2%</code></strong> 与 <strong><code>86.32%</code></strong> 的稳态方差下界。</p>
+<p><a class="fig-ref" href="#fig-156">图 156</a> 将本节两道数据防线同屏量化：左栏 <code>(a)</code> 表明在 $b=16, r=8$ 配置下，近似阈值 $s^* = 0.7071$ 处的碰撞召回率仅为 <strong><code>64.39%</code></strong>（仍漏放超三分之一近重复片段），须按目标召回率前移阈值而非盲信近似公式。右栏 <code>(b)</code> 按<a class="eq-ref" href="#eq-9-7">式 (9-7)</a> 的模型追踪 $g=0\dots 8$ 代递归合成退化：纯合成闭环下第 8 代方差跌至 <strong><code>25.14%</code></strong>（$2\sigma$ 尾部表现力留存仅 <code>0.15%</code>），而混入 <code>20%</code> 或 <code>50%</code> 真人语音锚点即可分别锁定 <strong><code>61.2%</code></strong> 与 <strong><code>86.32%</code></strong> 的稳态方差下界。</p>
 <hr />
 <h2 id="sec-9-5">9.5 四模态（图文音视）全模态联合预训练与防遗忘调度</h2>
 <p>完成数据清洗、去重防污与许可门禁后，下一个决定性问题是<strong>训练课程与多模态梯度编排</strong>：如何在同一主干中同时接入文本、图像、音频与视频四类速率相差两个数量级的流，使模型既涌现跨模态理解与发声，又守住原生文本数学与代码能力。</p>
@@ -2009,7 +2009,7 @@ $$</p>
 <ol start="2">
 <li><strong><a class="eq-ref" href="#eq-9-5">式 (9-5)</a> 分带曲线对照</strong>：<ul>
 <li><strong>配置 A（$b=16, r=8$）</strong>：拐点 $s^* = \mathbf{0.707107}$；$P_{\mathrm{hit}}(0.85) = \mathbf{99.3842\%}$、$P_{\mathrm{hit}}(0.80) = \mathbf{94.7049\%}$、$P_{\mathrm{hit}}(0.75) = \mathbf{81.5070\%}$，而无关语音 $s = 0.30$ 的误碰撞仅 <strong><code>0.1049%</code></strong>。</li>
-<li><strong>配置 B（$b=32, r=4$）</strong>：拐点跌至 $s^* = \mathbf{0.420448}$，无关语音 $s = 0.30$ 的误碰撞率飙升至 <strong><code>22.9145%</code></strong>（超过两成正常语料遭误杀），故常规去重首选配置 A。</li>
+<li><strong>配置 B（$b=32, r=4$）</strong>。近似阈值 $s^*=0.420448$。将 $s=0.85,0.80,0.75,0.30$ 依次代入 $1-(1-s^4)^{32}$，碰撞概率约为 <code>0.999999999945</code>、<code>0.9999999525</code>、<code>0.9999948294</code>、<code>0.22914536</code>。低相似度片段的误碰撞率升至 <code>22.9145%</code>，适合先召回候选再逐对复核。</li>
 </ul>
 </li>
 </ol>
@@ -2125,7 +2125,7 @@ $$</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
 <ol start="2">
-<li><strong>闭式核验与例题 3(b)</strong>：闭式解与逐代递推最大误差仅 <strong><code>1.11e-16</code></strong>（浮点机器精度）；工作例题 3(b) 核验与 §9.6.1 一致，$\rho = 0$ 第 8 代为 <strong><code>20.4414%</code></strong>、$\rho = 0.30$ 稳态为 <strong><code>70.4225%</code></strong>，可通过 <code>--trace</code> 对照。配合 §9.4.3 对比试听组 2 可亲耳验证 Gen 8 基频方差塌缩 <code>99.82%</code> 的单调听感。</li>
+<li><strong>闭式核验与例题 3(b)</strong>：闭式解与逐代递推最大误差仅 <strong><code>1.11e-16</code></strong>（浮点机器精度）；工作例题 3(b) 核验与 §9.6.1 一致，$\rho = 0$ 第 8 代为 <strong><code>20.4414%</code></strong>、$\rho = 0.30$ 稳态为 <strong><code>70.4225%</code></strong>，可通过 <code>--trace</code> 对照。§9.4.3 试听组 2 单独设计了方差降低 <code>99.82%</code> 的合成对照，用于听辨平调。</li>
 </ol>
 </details>
 <p><a id="e09-07"></a></p>
@@ -2219,8 +2219,8 @@ $$</p>
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="08_music-sfx-av-generation.html">← 第 8 章 · 音乐、音效、原生音视频生成与指令分离</a><a href="10_sft-preference-and-audio-rl.html">第 10 章 · 多模态微调、偏好优化与音频强化学习 →</a></nav>
     <footer class="footer-meta">
-      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>8f183a94afe5</code></div>
+      <div>信息截止：2026-12-15</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
     </footer>
   </main>
 </div>

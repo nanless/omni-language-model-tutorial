@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7f712310fb59">
+<meta name="tutorial-source-digest" content="1e98c989992c">
 <title>Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -407,7 +407,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -1305,7 +1305,7 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 </tr>
 </tbody>
 </table></div>
-<p>For mono-to-binaural synthesis, <strong>BinauralGrad</strong> (<code>arXiv:2205.14807</code>) uses two diffusion stages. <strong>BinauralFlow</strong> (<code>arXiv:2505.22865</code>) combines a causal network with conditional flow matching for streaming inference. <strong>SpatialSonic</strong> (<code>arXiv:2410.10676</code>) uses azimuth state matrices to guide text-to-stereo generation. <strong>OmniAudio</strong> (<code>arXiv:2504.14906</code>) generates four-channel FOA from $360^\circ$ video. <strong>Audible World Models</strong> (<code>arXiv:2609.38444</code>) anchors sources to reconstructed geometry and renders spatial audio offline along a listener trajectory.</p>
+<p>For mono-to-binaural synthesis, <strong>BinauralGrad</strong> (<code>arXiv:2205.14807</code>) uses two diffusion stages. <strong>BinauralFlow</strong> (<code>arXiv:2505.22865</code>) combines a causal network with conditional flow matching for streaming inference. <strong>SpatialSonic</strong> (<code>arXiv:2410.10676</code>) uses azimuth state matrices to guide text-to-stereo generation. <strong>OmniAudio</strong> (<code>arXiv:2504.14906</code>) generates four-channel FOA from $360^\circ$ video. <strong>Audible World Models</strong> (<code>arXiv:2609.38444</code>) anchors sources to reconstructed geometry and renders spatial audio offline along a listener trajectory. <a href="https://arxiv.org/html/2612.19604v1">MovingListenerBench</a> tests binaural and FOA scenes with and without reflections. A rightward head turn shifts a stationary source left in listener coordinates. Compare against text descriptions to isolate reasoning errors.</p>
 <h4 id="h4-deep-dive-how-sing-arxiv-2504-08907-">Deep Dive: How SING (<code>arXiv:2504.08907</code>) Achieves Spatial Localization with a Single Monaural Mic + Physical Microstructure</h4>
 <p>Fitting a 4–8 microphone synchronized array onto ultra-light glasses or wearable pins hits centimeter-aperture limits and multi-ADC power budgets. Mishra, Roy, et al.'s wearable spatial LLM <strong>SING</strong> (<code>arXiv:2504.08907</code>) takes a radically different approach: <strong>it uses a single monaural microphone enclosed inside a 3D-printed asymmetric acoustic micro-cavity shell</strong>, replacing multi-channel hardware with passive wave physics.</p>
 <p>Inspired by the human pinna, its mechanism reduces to one quarter-wavelength relation. Sound waves arriving from horizontal azimuth $\phi$ enter asymmetric sub-centimeter cavity paths (typical path differences $\Delta L \approx 1\text{–}4\ \mathrm{cm}$), triggering angle-dependent multipath interference and resonances around $f \approx c/(2\Delta L)$ to $c/(4\Delta L)$ across mid-to-high frequencies (<strong><code>2–7.5 kHz</code></strong>) that imprint unique <strong>directional spectral notches</strong> onto the mono spectrum:</p>
@@ -1417,7 +1417,7 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 f_{\mathrm{notch}, m} &= \frac{2m + 1}{2\tau_p}, \quad m = 0, 1, 2, \dots, \qquad \Delta f_{\mathrm{comb}} = \frac{1}{\tau_p}, \\
 D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathrm{dB}.
 \end{aligned} \tag{15-27}$$</p>
-<p>For $g_d = 1.0, g_p = 0.85$, peak-to-valley depth stays fixed at $20\log_{10}(1.85 / 0.15) = \mathbf{21.82\ \mathrm{dB}}$ regardless of delay, whereas the singular point $g_p = g_d$ creates complete cancellation notches down to $20\log_{10}|g_d - g_p| \to -\infty\ \mathrm{dB}$.</p>
+<p>For $g_d=1.0$ and $g_p=0.85$, the ideal peak-to-valley depth is $20\log_{10}(1.85/0.15)=21.82\,\mathrm{dB}$. As the gains approach equality, the amplitude at a cancellation frequency approaches zero. The valley level tends to negative infinity while peak minus valley tends to positive infinity. Delay determines the frequency spacing between notches.</p>
 <p><strong>Why is <code>5 ms</code> ($\Delta f_{\mathrm{comb}} = 200\ \mathrm{Hz}$) the perceptual cliff?</strong> Across core speech frequencies <code>1–2 kHz</code>, the human auditory critical bandwidth (ERB) is roughly <code>130–240 Hz</code>. Once $\tau_p \gtrsim 5\text{–}10\ \mathrm{ms}$ shrinks notch spacing to $\Delta f_{\mathrm{comb}} \le \mathrm{ERB}$, multiple peaks and troughs fall inside single or adjacent critical bands, triggering harsh metallic coloration and a repetition pitch at $1/\tau_p$. At <code>1.5 ms</code> ($\Delta f = 667\ \mathrm{Hz}$), ripples remain far wider than an ERB and blend with natural room acoustics. Experiment <code>E15-12</code> audits six latency tiers:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Processing Delay / Representative Architecture)"><table>
 <thead>
@@ -1498,8 +1498,8 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <p><strong>🎧 Headphone A/B Audition (Group C — Lower Volume &amp; Wear Headphones)</strong>: <a href="../codes/chapters/ch15/audio/ch15_08_hearing_aid_comb_12ms_vs_2ms.wav"><strong>ch15_08_hearing_aid_comb_12ms_vs_2ms.wav</strong></a><audio class="audio-sample" controls preload="none" aria-label="ch15_08_hearing_aid_comb_12ms_vs_2ms.wav" src="../codes/chapters/ch15/audio/ch15_08_hearing_aid_comb_12ms_vs_2ms.wav">Use the WAV link above to download.</audio> (<code>3.20 s</code>, <code>16 kHz</code> stereo, fixed gain <code>0.6381</code>, L/R RMS <code>-16.68 dBFS</code>).</p>
 <ul>
 <li><strong>First half <code>[0.10, 1.42] s</code> (<code>12 ms</code> delay, <code>44</code> notches)</strong>: Three vowel syllables carry an unmistakable hollow "speaking inside a tin can" metallic coloration.</li>
-<li><strong>Silent pause <code>[1.42, 1.78] s</code></strong> (<code>0.36 s</code> gap).</li>
-<li><strong>Second half <code>[1.78, 3.10] s</code> (<code>2 ms</code> ultra-low latency, <code>7</code> mild ripples)</strong>: The exact same three syllables instantly sound crisp and transparent with the metallic hollowness completely gone!</li>
+<li><strong>Gap <code>[1.42, 1.78] s</code></strong>. The preceding delayed signal extends into the start of the gap.</li>
+<li><strong>Second half <code>[1.78, 3.10] s</code></strong>. The <code>2 ms</code> delay gives 7 notches. Both clips synthesize the same vowel sequence, but pitch and phase differ. To isolate delay, process two copies of the same dry waveform.</li>
 </ul>
 <p><strong>Subsection Failure Boundary</strong>: Sealed occluding ear tips attenuate external leakage ($g_d \ll g_p$, <code>&gt; 20 dB</code> isolation), weakening external comb filtering. However, bone-conducted self-voice still interferes with delayed processed speech at low frequencies ("own-voice comb coloration"), so even closed-fit hearing aids must generally cap end-to-end latency at <code>&lt;= 6–8 ms</code>.</p>
 </blockquote>
@@ -1609,7 +1609,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <td><strong>FOA / AmbiX spatial coding</strong></td>
 <td>4-channel phase-coherent transport; sparse dominant sources per bin</td>
 <td>Mono $W_{\mathrm{FOA}}$ downmixing sets directional Fisher information to exact zero; <code>90°</code> per-channel phase jitter fabricates <code>0.595</code> artificial diffuseness</td>
-<td>Feed explicit active-intensity and diffuseness vectors (Spatial-Omni / SAIL) or use joint phase-coherent coding</td>
+<td>Feed explicit active-intensity and diffuseness vectors (a proposed adaptation, as SAIL takes binaural input) or use joint phase-coherent coding</td>
 </tr>
 <tr>
 <td><strong>SING monaural microstructure</strong></td>
@@ -2165,8 +2165,8 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
     </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="14_evaluation-benchmarks-selection.html">← Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a><a href="16_continuous-and-diffusion-audio-lm.html">Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs →</a></nav>
     <footer class="footer-meta">
-      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>7f712310fb59</code></div>
+      <div>Information cutoff: 2026-12-15</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
     </footer>
   </main>
 </div>

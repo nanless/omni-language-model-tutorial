@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8f183a94afe5">
+<meta name="tutorial-source-digest" content="d86a6c98e5e8">
 <title>第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -401,7 +401,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -608,8 +608,8 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 \end{aligned} \tag{16-1}$$</p>
 <p>在不增加语言模型步数、也不引入多码本延迟的前提下，单个 $32$ 维连续潜向量已拥有 $1.211\times$ 于 8 码本 RVQ 的信息容量，并且保留了端到端可微的平滑流形几何。</p>
 <blockquote>
-<p><strong>🎧 即学即听 16-A：亲耳对比“连续平滑轨迹 vs. 低码率离散量化蜂鸣”（共享导出增益 <code>1.3255</code>，请先调低音量）</strong></p>
-<p>两段 $2.56\ \mathrm{s}$ 音频由同一条 <code>/a/-/i/-/e/-/u/-/o/</code> 五音节共振峰轨迹合成，五个音节分别位于 <code>0.08–0.52</code>、<code>0.58–1.02</code>、<code>1.08–1.52</code>、<code>1.58–2.02</code> 与 <code>2.08–2.48 s</code>，直观展示低码率单码本离散化的听觉代价：</p>
+<p><strong>🎧 即学即听 16-A　连续轨迹与叠加蜂鸣的粗量化轨迹（共享导出增益 <code>1.3255</code>，请先调低音量）</strong></p>
+<p>两段 $2.56\ \mathrm{s}$ 音频都从同一条五元音轨迹合成。第二段每 <code>80 ms</code> 选一次粗码，连续几次可能选中同一码字。为了让蜂鸣更容易辨认，合成器另对波形幅度取整并混入第 26 和第 31 次谐波。试听差异包含这些人为处理，不能单独归因于码率。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（试听音频 / 关键时间戳与听觉定位）"><table>
 <thead>
 <tr>
@@ -628,9 +628,9 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch16/audio/ch16_discrete_low_bitrate_buzz.wav"><code>ch16_discrete_low_bitrate_buzz.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch16_discrete_low_bitrate_buzz.wav" src="../codes/chapters/ch16/audio/ch16_discrete_low_bitrate_buzz.wav">请使用上方 WAV 链接下载。</audio></td>
-<td>留意 <code>0.58–2.02 s</code> 每隔 <code>80 ms</code> 的音高阶梯跳变</td>
+<td>听 <code>0.58–2.02 s</code> 音节间的音高变化和高频蜂鸣</td>
 <td style="text-align: right;">$5.4270$</td>
-<td><code>12.5 Hz</code> 粗糙 4 质心单码本强制把平滑共振峰切碎成台阶，伴随明显高频蜂鸣</td>
+<td><code>12.5 Hz</code>、4 个质心。全段 32 次选码，码字只改变 3 次</td>
 </tr>
 </tbody>
 </table></div>
@@ -762,7 +762,7 @@ D_{\mathrm{KL}}\!\bigl(q_\theta \,\|\, p\bigr) &= \frac{1}{2}\sum_{d=1}^{D}\left
 <p>$$L_{\mathrm{demo}}=\frac{R+\lambda_{\mathrm{KL}}K}{T}+\lambda_{\mathrm{flux}}\frac{F}{T-1},\qquad T L_{\mathrm{demo}}=R+\lambda_{\mathrm{KL}}K+\frac{T}{T-1}\lambda_{\mathrm{flux}}F.$$</p>
 <p>同系数下通量的相对权重因此多乘 $T/(T-1)$，两帧时恰好加倍。<code>E16-02</code> 用 $\lambda_{\mathrm{KL}}=0.01$、$\lambda_{\mathrm{flux}}=0.5$ 且不传停止标签，与上面的训练配置分开读。</p>
 <p>实验 <code>E16-02</code> 在 $24\times 16$ 正弦演化频谱上实测（$T = 24$，逐帧平均口径）：停滞抄写策略的 $\mathcal{L}_{\mathrm{flux}} = 0.0$、总损失高达 <strong><code>8.2835</code></strong>，而动态轨迹预测将 $\mathcal{L}_{\mathrm{flux}}$ 拉低至 <strong><code>-3.4561</code></strong>（逐帧平均，精确 <code>-3.456075</code>；乘 $T-1 = 23$ 即论文原始量级的 <code>-79.4897</code>）、总损失降至 <strong><code>0.6200</code></strong>（精确 <code>0.620042</code>），强力驱动自回归步向前演进。</p>
-<p>尽管 MELLE 证明了无 VQ 语音合成的可行性，单峰对角高斯仍难以拟合复杂多峰声学后验。随后的演化沿两条桥梁迅速通向现代连续大模型：</p>
+<p>怎样把下一帧预测和停止判断分开？Hojo-TTS-Light V2（<code>arXiv:2612.20795v1</code>，§2.1～§2.2）用冻结的变分自编码器将 24 kHz 波形编码为逐帧后验均值。自回归主干输出隐状态，停止预测器据此决定何时收尾，流匹配头据此和前一潜帧生成下一帧。编码时省去随机采样，生成时仍可引入随机性。再看两种组织预测任务的方式。</p>
 <ul>
 <li><strong>单帧升级为流匹配</strong>：MELLE 继任者 <strong>FELLE</strong>（<code>arXiv:2502.11128</code>）把高斯头换为逐 token 粗到细流匹配；同期潜扩散路线诞生了 <strong>DiffVoice</strong>（<code>arXiv:2304.11750</code>）与零对齐 <strong>DiTTo-TTS</strong>（<code>arXiv:2406.11427</code>）。</li>
 <li><strong>自回归与扩散的分工</strong>。SALAD（<code>arXiv:2410.16048</code>）通过逐 token 扩散预测下一时刻的连续语音表示。DiTAR（<code>arXiv:2502.03930</code>）先由语言模型处理块嵌入，再由扩散 Transformer 根据上下文 $\mathbf{h}_m$ 生成下一块。跨模态的 Transfusion（<code>arXiv:2408.11039</code>）在同一 Transformer 中联合训练文本下一词预测与图像扩散。</li>
@@ -811,7 +811,7 @@ D_{\mathrm{KL}}\!\bigl(q_\theta \,\|\, p\bigr) &= \frac{1}{2}\sum_{d=1}^{D}\left
 </ol>
 <blockquote>
 <p><strong>🎧 即学即听 16-B：听见暴露偏差在 <code>1.28 s</code> 后如何爆发，以及 $\sigma$-VAE 如何一键稳场（共享增益 <code>1.3255</code>）</strong></p>
-<p>两段音频共享同一 <code>2.56 s</code> 五元音潜轨迹与初始步噪，唯一差异是训练期是否开启 $\sigma=0.40$ 噪声注入：</p>
+<p>两段音频共享同一 <code>2.56 s</code> 五元音潜轨迹与初始步噪。比较 $\sigma=0$ 和 $\sigma=0.40$ 的轨迹时，合成器还对漂移轨迹限幅，并给两组设置不同的粗糙噪声触发阈值与随机种子。下表的误差比反映两套完整合成设置，无法单独估计训练噪声的贡献。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（试听音频 / 关键时间戳与听觉变化）"><table>
 <thead>
 <tr>
@@ -870,7 +870,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 \end{aligned} \tag{16-10}$$</p>
 <p>以流映射自蒸馏目标联合优化瞬时边界（$\tau_{\mathrm{src}} = \tau_{\mathrm{dst}}$ 时还原瞬时速度场）与跨步一致性后，推理阶段只需把条件隐状态 $\mathbf{h}_t$ 与一次先验采样送入 MLP 流头，即可 <strong>1 步直接输出连续声学潜帧</strong>：</p>
 <p id="eq-16-11" class="equation-anchor">$$\hat{\mathbf{z}}_t = f_\phi\bigl(\boldsymbol{\epsilon}',\; \tau_{\mathrm{src}} = 0,\; \tau_{\mathrm{dst}} = 1,\; \mathbf{h}_t\bigr), \qquad \boldsymbol{\epsilon}' \sim \mathcal{N}\!\bigl(\mathbf{0},\; T_{\mathrm{temp}}\,\mathbf{I}\bigr) \tag{16-11}$$</p>
-<p><strong>退化极限与数值验算</strong>：在<a class="eq-ref" href="#eq-16-10">式 (16-10)</a> 中令 $\tau_{\mathrm{mid}} = \tau_{\mathrm{src}}$，由边界恒等 $f_\phi(\mathbf{x}, \tau, \tau, \mathbf{h}_t) = \mathbf{x}$ 左右两端严格相等。在<a class="eq-ref" href="#eq-16-11">式 (16-11)</a> 中令温度 $T_{\mathrm{temp}} \to 0$，输出退化为确定性条件众数；Pocket-TTS 实践常取 $T_{\mathrm{temp}} = 0.7$（标准差 $\sqrt{0.7} \approx 0.8367$），并辅以潜空间 CFG 增强音色清晰度。</p>
+<p><strong>退化极限与数值验算</strong>。在<a class="eq-ref" href="#eq-16-10">式 (16-10)</a> 中令 $\tau_{\mathrm{mid}}=\tau_{\mathrm{src}}$，首段映射为恒等映射。<a class="eq-ref" href="#eq-16-11">式 (16-11)</a> 中若 $T_{\mathrm{temp}}=0.7$，每维先验标准差为 $\sqrt{0.7}\approx0.8367$。固定条件且流头连续时，温度趋于零，输出依概率收敛到 $f_\phi(\mathbf{0},0,1,\mathbf{h}_t)$。非线性映射能改变局部概率密度，这个确定值未必是原条件分布的众数。</p>
 <p>实验 <code>E16-05</code> 与 <code>E16-06</code> 量化了这套单步机制的精度与速度红利。在弯曲螺线流上，LSD 半群自洽误差为 <code>0.0</code>，中心差分拉格朗日 PDE 残差仅 <code>1.41e-10</code>，单步端点误差精确为 <code>0.0</code>。</p>
 <p>按 $12.5\ \mathrm{Hz}$（$80\ \mathrm{ms}$/帧）CPU 延迟账本核算：设骨干每帧耗时 $11\ \mathrm{ms}$、流头单次前向 $2\ \mathrm{ms}$，16 步 CFG 流匹配（$32$ NFE）的实时因子达 $\mathrm{RTF} = 0.9375$；切换 LSD 单步头后骤降至 $\mathrm{RTF} = 0.1625$（<strong><code>6.154×</code> 实时</strong>，提速 <strong><code>5.769×</code></strong>）。这正是 ~100M 参数 <strong>Pocket-TTS</strong>（MIT 许可）在笔记本 CPU 上实现约 <code>6×</code> 实时流式合成的底层原因。</p>
 <h3 id="sec-16-2-4">16.2.4 OpenBMB VoxCPM2：非对称 16 kHz→48 kHz AudioVAE V2 与 LocDiT（<code>arXiv:2606.06928</code>）</h3>
@@ -1106,7 +1106,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <figure id="fig-73" class="book-figure"><a class="figure-original" href="../figures/fig73_ch15_masked_diffusion_steps.png" title="点击查看原尺寸图"><img alt="图73 吸收掩码离散扩散步数相变与调度剖面：左图对比 1～16 步置信度、负熵与随机解蔽准确率（置信度 4 步即达 99.1%），右图对比线性与余弦留存概率及 ELBO 权重剖面" src="../figures/fig73_ch15_masked_diffusion_steps.png" /></a><figcaption>图73 吸收掩码离散扩散步数相变与调度剖面：左图对比 1～16 步置信度、负熵与随机解蔽准确率（置信度 4 步即达 99.1%），右图对比线性与余弦留存概率及 ELBO 权重剖面</figcaption></figure>
 <p>读<strong><a class="fig-ref" href="#fig-73">图 73</a></strong> 请按 <code>(a) → (b)</code> 三步把握并行解蔽的步数门槛与调度设计：</p>
 <ol>
-<li><strong>先看左图 <code>(a)</code>（$S = 1 \to 16$ 步数相变）</strong>：三条曲线在 $S=1$ 全被锁在 <code>47.8%</code>；随着步数增至 $S=2 \to 4$，绿色置信度优先曲线爆发陡峭相变，仅 4 步就跃升至 <code>99.1%</code>（8 步 <code>99.6%</code>、16 步 <code>100.0%</code>），显著领先蓝色负熵与红色随机解蔽。</li>
+<li><strong>比较左图 (a) 的同一步数。</strong> 沿用 <code>E16-09</code> 的 64 帧序列，取 12 个种子的平均 token 准确率。四步时，置信度优先为 <code>99.09%</code>，负熵优先为 <code>72.40%</code>，随机解蔽为 <code>67.06%</code>。八步时三者依次为 <code>99.61%</code>、<code>85.03%</code> 和 <code>69.01%</code>。下方试听采用另一条五元音序列。</li>
 <li><strong>再看右图 <code>(b)</code> 的阅读方向提示</strong>：横轴 $\tau$ 从左到右画的是前向加噪 <code>0.0 → 1.0</code>（洁净到全掩码），因此<strong>反向生成推理时请从右往左看（$\tau: 1.0 \to 0.0$）</strong>；左侧青蓝纵轴画留存率 $\bar{\alpha}(\tau)$，右侧棕红纵轴画 ELBO 权重 $w(\tau)$。</li>
 <li><strong>聚焦最左绿色阴影带（$\tau \lt  0.25$ 低噪声收尾区）</strong>：余弦留存曲线（绿实线）在此段比线性（蓝虚线）更平缓、ELBO 权重（红点划线）抬得更高，把更多精修步数留给最后的声学细节打磨。</li>
 </ol>
@@ -1498,7 +1498,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <td><a href="../codes/chapters/ch16/audio/ch16_discrete_low_bitrate_buzz.wav"><code>ch16_discrete_low_bitrate_buzz.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch16_discrete_low_bitrate_buzz.wav" src="../codes/chapters/ch16/audio/ch16_discrete_low_bitrate_buzz.wav">请使用上方 WAV 链接下载。</audio>（§16.1.1）</td>
 <td style="text-align: right;">$-18.18$ / $-6.01$</td>
 <td style="text-align: right;">$5.4270$</td>
-<td><code>0.58–2.02 s</code> 每 <code>80 ms</code> 呈阶梯音高跳变与高频蜂鸣</td>
+<td><code>0.58–2.02 s</code> 注意粗码保持段和人为叠加的高频蜂鸣</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch16/audio/ch16_cont_ar_drift_no_sigma.wav"><code>ch16_cont_ar_drift_no_sigma.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch16_cont_ar_drift_no_sigma.wav" src="../codes/chapters/ch16/audio/ch16_cont_ar_drift_no_sigma.wav">请使用上方 WAV 链接下载。</audio>（§16.2.2）</td>
@@ -2098,8 +2098,8 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="15_spatial-array-enhancement-bridge.html">← 第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a><a href="17_safety-watermarking-privacy.html">第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理 →</a></nav>
     <footer class="footer-meta">
-      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>8f183a94afe5</code></div>
+      <div>信息截止：2026-12-15</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
     </footer>
   </main>
 </div>

@@ -550,7 +550,7 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
 
 ### 5.2 九大开源语音与全模态训练框架横评（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-除 `ms-swift` 与 `verl-omni` 之外，开源训练生态在语音全栈（`ESPnet`、`WeNet`、`NeMo`）、轻量微调与编解码（`SLAM-LLM`、`Amphion`、`LLaMA-Factory`、`Unsloth`）及通用后训练对齐（**`TRL`**、**`OpenRLHF`**）三条主线上分工清晰（许可边界核验自 `SOURCES.lock.json` Cat 4，核验日期：`2026-12-08`）：
+除 `ms-swift` 与 `verl-omni` 之外，开源训练生态在语音全栈（`ESPnet`、`WeNet`、`NeMo`）、轻量微调与编解码（`SLAM-LLM`、`Amphion`、`LLaMA-Factory`、`Unsloth`）及通用后训练对齐（**`TRL`**、**`OpenRLHF`**）三条主线上分工清晰（许可边界核验自 `SOURCES.lock.json` Cat 4，资料截止 `2026-12-15`）：
 
 | 框架与官方仓库 | 核心定位与代表模型 | 数据与分布式能力 | 许可与商业合规提醒 | 适用场景建议 |
 | :--- | :--- | :--- | :--- | :--- |

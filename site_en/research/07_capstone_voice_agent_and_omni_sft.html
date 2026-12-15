@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7f712310fb59">
+<meta name="tutorial-source-digest" content="1e98c989992c">
 <title>HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -407,7 +407,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="../index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -506,7 +506,7 @@ window.MathJax = {
     <div class="content">
       <h1>Handbook 07: End-to-End Full-Duplex Voice Agent &amp; Omni SFT Capstone (HB-07)</h1>
 <blockquote>
-<p><strong>Handbook Scope</strong>: Ties together all 25 chapters (<code>Ch 00–22</code>) via two runnable production builds: Workshop 1 builds a sub-400 ms WebRTC Voice Agent with non-blocking Remote MCP; Workshop 2 runs 500-clip bilingual curation, <code>ms-swift</code> LoRA SFT, Four Red Lines auditing, and cloud/edge quantized serving.</p>
+<p><strong>Handbook scope</strong>. Workshop 1 builds a WebRTC Voice Agent with non-blocking Remote MCP and targets a first response under 400 ms. Workshop 2 aims to retain 500 Mandarin and English clips for <code>ms-swift</code> LoRA tuning, the Four Red Lines audit and quantized deployment in the cloud and at the edge.</p>
 <p><strong>Environment &amp; Evidence</strong>: Run commands inside isolated <code>uv</code> envs without modifying root zero-GPU <code>.venv</code>. Badges follow <a href="index.html"><code>README.md</code></a> (<code>[A-Source Verified]</code>, <code>[B-Official Docs &amp; Paper]</code>, <code>[C-Isolated GPU Recipe]</code>); licenses align with <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>.</p>
 </blockquote>
 <hr />
@@ -1450,16 +1450,16 @@ if __name__ == &quot;__main__&quot;:
 <li>§3.3 Four Red Lines + Gate 5: <code>passing_candidate.approved = true</code> (<code>rtf_hop = 0.525</code>, <code>ser_drop_pp = 1.2</code>, <code>si_sdr_drop_db = 0.8</code>), <code>blocked_candidate.approved = false</code> (flags <code>rl4_artifact_probes</code> and <code>gate5_compliance</code>).</li>
 </ul>
 </blockquote>
-<p>This workshop starts from 500 raw ZH/EN clips and walks through commercial-safe curation, contamination blocking, <code>ms-swift</code> LoRA SFT, the Four Red Lines audit, and cloud/edge quantized deployment.</p>
-<h3 id="sec-3-1">3.1 500-Clip Bilingual Curation, Acoustic MinHash &amp; 4-Layer License Gate (<code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Following <code>Ch 9</code> (<a href="../09_data-engineering-and-multimodal-pretraining.html"><code>09_data-engineering-and-multimodal-pretraining.md</code></a>) and Ch 10 <code>E10-04</code>/<code>E10-05</code>, apply five consecutive gates:</p>
+<p>The goal is to retain 500 Mandarin and English clips after cleaning, deduplication and authorization checks. Allow for rejections when preparing candidates. The example uses six simulated records and keeps two. The <code>limit=500</code> argument caps the output count. Before §3.2, prepare both training manifests from independently reviewed data and verify the counts and audio paths.</p>
+<h3 id="sec-3-1">3.1 Bilingual Curation, Acoustic MinHash and Four-Layer License Checks (Target of 500 Retained Clips, <code>[C-Isolated GPU Recipe]</code>)</h3>
+<p>Following <code>Ch 9</code> (<a href="../09_data-engineering-and-multimodal-pretraining.html"><code>09_data-engineering-and-multimodal-pretraining.md</code></a>) and Ch 10 <code>E10-04</code>/<code>E10-05</code>, prepare and check each record as follows.</p>
 <ul>
 <li><strong>Segmentation</strong>: 16/24 kHz mono WAV; slice 3–30 s single-speaker spans via <code>silero-vad</code> (MIT) plus <code>pyannote/speaker-diarization-3.1</code> (MIT) or <code>Streaming Sortformer v2</code> (CC-BY-4.0, <code>arXiv:2507.18446</code>).</li>
 <li><strong>ASR Alignment</strong>: Transcribe with <code>Qwen3-ASR-1.7B</code> (Apache-2.0, <code>arXiv:2601.21337</code>) or <code>faster-whisper</code> (MIT), dropping repetition loops.</li>
 <li><strong>Quality Gate</strong>: Enforce <code>DNSMOS OVRL &gt;= 3.0</code>, <code>SNR &gt;= 15 dB</code>, and clipping <code>&lt; 0.1%</code>.</li>
 <li><strong>Candidate retrieval</strong>. Use 4-gram MinHash (16 bands of 8) to propose pairs. Record tokenizer revision, split checksum and hash configuration for both sources. This fixed integer fixture uses the listed tokens, BLAKE2b-64, the multipliers below and little-endian keys. Store the original sets with <code>build_index</code>. Confirm a candidate at exact Jaccard ≥0.75. The approximate knee of 0.71 cannot guarantee recall; see LSH S-curve and collapse in <a href="../../figures_en/fig156_ch09_lsh_scurve_synthetic_collapse.png"><code>fig156</code></a>.</li>
 <li><strong>Coverage</strong>. Compare every pair in a small labeled fixture. Of two probes with exact similarity 6/8, only the one ending in 88 matches. The one ending in 101 is missed. Report misses separately for each held-out suite. For 16-bit mono PCM count both rails (−32768 and 32767) over all original samples before gain changes. Missing counts fail quality screening.</li>
-<li><strong>4-Layer License Gate</strong>: Isolate commercial <strong><code>Emilia-YODAS</code></strong> (CC-BY-4.0, <code>arXiv:2501.15907</code>) from NC <code>Emilia</code>/<code>WenetSpeech</code>/<code>Qwen2.5-Omni-3B</code> and reject <strong><code>GPL-3.0</code></strong> deps like <code>Seed-VC</code> (<code>arXiv:2411.09943</code>).</li>
+<li><strong>Ingestion and dependency checks</strong>. Keep <code>Emilia-YODAS</code> (<code>arXiv:2501.15907</code>) separate from original <code>Emilia</code>. Check the four fields from §9.2.3 against a reviewed record. The fixture below recognizes one fictitious permission ID and one matching set of metadata. For actual data, check scope, expiry and withdrawal for each clip independently. Audit code dependencies such as <code>Seed-VC</code> (<code>arXiv:2411.09943</code>) separately in the §3.3 SBOM. The example writes JSONL only.</li>
 </ul>
 <pre><code class="language-python">&quot;&quot;&quot;Workshop 2: Acoustic MinHash dedup, eval-leak block &amp; 4-layer license gate.&quot;&quot;&quot;
 from __future__ import annotations
@@ -1467,17 +1467,16 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-import re
 import tempfile
 from typing import Any
 
 import numpy as np
 
-# Match strong-copyleft (GPL/AGPL) and non-commercial tokens on SPDX boundaries
-# so weak-copyleft LGPL-3.0 is never falsely blocked.
-BANNED_LICENSE_RE = re.compile(
-    r&quot;(?&lt;![A-Z0-9-])(?:A?GPL(?:V?|-)(?:2(?:\.0)?|3(?:\.0)?)|CC-BY-NC(?:-[A-Z0-9.]+)*|CPML-NC|NON-?COMMERCIAL)(?![A-Z0-9])&quot;
-)
+# Fictional reviewed record for this dry run only. Load a trusted register in production.
+REVIEWED = {
+    &quot;demo-consent-001&quot;: {&quot;code&quot;: &quot;Apache-2.0&quot;, &quot;teacher_weights&quot;: &quot;Apache-2.0&quot;,
+                         &quot;raw_audio_split&quot;: &quot;CC-BY-4.0&quot;},
+}
 
 
 def grams(tokens):
@@ -1539,12 +1538,16 @@ def recall_probe(reference, probes):
     return {&quot;actual&quot;: actual, &quot;missed&quot;: missed}
 
 
-def license_violations(layers: dict[str, str]) -&gt; list[str]:
-    bad: list[str] = []
-    for layer_name in (&quot;code&quot;, &quot;weights&quot;, &quot;upstream_data&quot;, &quot;embedded_deps&quot;):
-        val = layers.get(layer_name, &quot;UNKNOWN&quot;).upper().strip()
-        if not val or val == &quot;UNKNOWN&quot; or BANNED_LICENSE_RE.search(val):
-            bad.append(f&quot;{layer_name}={val or 'UNKNOWN'}&quot;)
+def license_violations(layers: object) -&gt; list[str]:
+    if not isinstance(layers, dict):
+        return [&quot;license_layers&quot;]
+    proof = layers.get(&quot;consent_proof&quot;)
+    if not isinstance(proof, str) or proof not in REVIEWED:
+        return [&quot;consent_proof&quot;]
+    expected = REVIEWED[proof]
+    bad = [key for key, value in expected.items() if layers.get(key) != value]
+    if layers.keys() - expected.keys() - {&quot;consent_proof&quot;}:
+        bad.append(&quot;unexpected field&quot;)
     return bad
 
 
@@ -1568,7 +1571,7 @@ def curate_manifest(
         if not quality_ok or not clip_ok(rec):
             stats[&quot;quality&quot;] += 1
             continue
-        if license_violations(rec[&quot;license_layers&quot;]):
+        if license_violations(rec.get(&quot;license_layers&quot;)):
             stats[&quot;license&quot;] += 1
             continue
         keys = lsh_keys(minhash_sig(rec[&quot;acoustic_tokens&quot;]))
@@ -1589,7 +1592,8 @@ def curate_manifest(
                         {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: rec[&quot;transcript&quot;]},
                     ],
                     &quot;audios&quot;: [rec[&quot;wav_path&quot;]],
-                    &quot;meta&quot;: {&quot;clip_id&quot;: rec[&quot;clip_id&quot;], &quot;lang&quot;: rec[&quot;lang&quot;]},
+                    &quot;meta&quot;: {&quot;clip_id&quot;: rec[&quot;clip_id&quot;], &quot;lang&quot;: rec[&quot;lang&quot;],
+                             &quot;license_layers&quot;: rec[&quot;license_layers&quot;]},
                 },
                 ensure_ascii=False,
             )
@@ -1603,11 +1607,11 @@ def curate_manifest(
 if __name__ == &quot;__main__&quot;:
     clean_lic = {
         &quot;code&quot;: &quot;Apache-2.0&quot;,
-        &quot;weights&quot;: &quot;Apache-2.0&quot;,
-        &quot;upstream_data&quot;: &quot;CC-BY-4.0&quot;,
-        &quot;embedded_deps&quot;: &quot;MIT&quot;,
+        &quot;teacher_weights&quot;: &quot;Apache-2.0&quot;,
+        &quot;raw_audio_split&quot;: &quot;CC-BY-4.0&quot;,
+        &quot;consent_proof&quot;: &quot;demo-consent-001&quot;,
     }
-    nc_lic = dict(clean_lic, upstream_data=&quot;CC-BY-NC-4.0&quot;)
+    nc_lic = dict(clean_lic, raw_audio_split=&quot;CC-BY-NC-4.0&quot;)
     eval_tokens = [901, 902, 903, 904, 905, 906, 907, 908]
     eval_index = build_index([eval_tokens])
     a = [12, 45, 7, 99, 3, 18, 42, 7, 55, 11]
@@ -1665,7 +1669,7 @@ if __name__ == &quot;__main__&quot;:
         print(json.dumps({&quot;recall_probe&quot;: probe, &quot;curation_stats&quot;: summary, &quot;jsonl_lines&quot;: len(out_path.read_text(encoding=&quot;utf-8&quot;).splitlines())}, indent=2))
 </code></pre>
 <h3 id="sec-3-2">3.2 Multi-Stage <code>ms-swift</code> LoRA SFT &amp; Anti-Forgetting Text Replay (<code>[A-Source Verified]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Audio-only tuning ($\rho_{\mathrm{txt}}=0$) triggers <code>E10-02</code> voice-tax forgetting. Matching the <code>Ch 9</code>/<code>Ch 10</code> Pareto knee ($\rho_{\mathrm{txt}} \in [0.45, 0.55]$) and the multi-stream SFT anti-forgetting mask in <a href="../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>, mix 500 curated clips 1:1 with 500 commercial text replay items ($\rho_{\mathrm{txt}}=0.50$).</p>
+<p>Following the replay example in <code>E10-02</code> and the multi-stream SFT mask in <a href="../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png">Figure 166</a>, combine 500 retained clips with 500 authorized text instructions. Uniform sampling gives an expected text example fraction of $\rho_{\mathrm{txt}}=0.50$. Track the fraction of effective tokens separately because examples can differ in length.</p>
 <p>On Apache-2.0 <strong><code>Qwen/Qwen2.5-Omni-7B</code></strong> (<code>arXiv:2503.20215</code>), Stage 1 warms up the audio aligner into <code>output/stage1_aligner</code>, and Stage 2 loads that checkpoint directly for joint LoRA SFT.</p>
 <p>For ASR or voice-chat scopes, swap <code>--model</code> to Apache-2.0 <code>Qwen/Qwen3-ASR-1.7B</code> or <code>FunAudioLLM/Fun-Audio-Chat-8B</code> (<code>arXiv:2512.20156</code>). On 24 GiB GPUs or ZeRO-3, set <code>ENABLE_AUDIO_OUTPUT=0</code> per <a href="03_training_sft_and_rl_recipes.html">HB-03</a> §2.4 to bypass the unused Talker and prevent deadlocks.</p>
 <pre><code class="language-yaml"># ~/omni-capstone/ws2/qwen25_omni_bilingual_lora.yaml
@@ -1983,8 +1987,8 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Valid corpora rejected in bulk under <code>license</code> by <code>curate_manifest</code></td>
-<td style="text-align: left;">Confirm every record populates all four <code>license_layers</code> keys (<code>code</code>/<code>weights</code>/<code>upstream_data</code>/<code>embedded_deps</code>); any missing key triggers <code>UNKNOWN</code> rejection</td>
+<td style="text-align: left;"><code>curate_manifest</code> rejects a clip under <code>license</code></td>
+<td style="text-align: left;">Check the four fields <code>code</code>, <code>teacher_weights</code>, <code>raw_audio_split</code> and <code>consent_proof</code> against the reviewed entry. Keep repository metadata such as <code>embedded_deps</code> outside this object.</td>
 </tr>
 <tr>
 <td style="text-align: left;">ZeRO-3 multi-GPU SFT deadlocks or hangs on step 1</td>
@@ -1996,7 +2000,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 </tr>
 <tr>
 <td style="text-align: left;">Bilingual MER improves but pure-text logic drops <code>&gt; 1.5 pp</code></td>
-<td style="text-align: left;">Confirm <code>commercial_text_replay_500.jsonl</code> is included in <code>dataset</code> so text replay holds the $\rho_{\mathrm{txt}} \approx 0.50$ Pareto knee</td>
+<td style="text-align: left;">Check that <code>dataset</code> includes <code>commercial_text_replay_500.jsonl</code>. Inspect the sampled example mix and effective token counts, then tune replay on held-out data</td>
 </tr>
 <tr>
 <td style="text-align: left;">Red Line 4 fails (<code>ser_drop_pp &gt; 2.0</code> or metallic vocoder buzz)</td>
@@ -2082,8 +2086,8 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
     </div>
     
     <footer class="footer-meta">
-      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>7f712310fb59</code></div>
+      <div>Information cutoff: 2026-12-15</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
     </footer>
   </main>
 </div>

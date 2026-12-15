@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7f712310fb59">
+<meta name="tutorial-source-digest" content="1e98c989992c">
 <title>Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -407,7 +407,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -708,7 +708,7 @@ window.MathJax = {
 <p><strong>Red Line 1: Never compare absolute MOS across different listening panels</strong>. Under ITU-T P.800 / P.808 Absolute Category Rating (ACR, 1–5), human raters do not apply a fixed ruler; they exhibit strong <strong>context-relative anchoring (Range-Equalizing Bias)</strong>. Placing the exact same TTS model among weak baselines pushes raters near 4.0, whereas placing the identical audio inside a near-human panel depresses it toward 3.0.</p>
 <p>In experiment <code>E14-05</code>, placing a system with true quality 3.6 into a weak-anchor panel versus a strong-anchor panel (30 raters each) yields absolute MOS scores of <strong><code>3.818</code></strong> and <strong><code>2.989</code></strong>—a <strong><code>+0.830</code>-point phantom gap</strong> caused purely by panel composition. By contrast, within-panel side-by-side Comparative MOS (CMOS, $-3$ to $+3$) or <strong>MUSHRA</strong> (ITU-R BS.1534, 0–100 continuous scale with hidden reference and low-pass anchors that auto-screen unreliable raters) tightens paired 95% CI half-width to <strong><code>0.091</code></strong> and faithfully recovers true ordering.</p>
 <p>A one-line variance calculation explains why pairing works. Model listener $u$'s rating on system $s$ as $Y_{u,s} = q_s + b_u + \epsilon_{u,s}$, where $b_u \sim (0, \sigma_b^2)$ is the listener-and-panel offset and $\epsilon_{u,s} \sim (0, \sigma_\epsilon^2)$ is independent noise. Subtracting unpaired ratings $Y_{u,A} - Y_{v,B}$ across two panels leaves variance $2\sigma_b^2 + 2\sigma_\epsilon^2$ plus any non-zero panel bias, whereas pairing the same listener $u$ gives $Y_{u,A} - Y_{u,B} = (q_A - q_B) + (\epsilon_{u,A} - \epsilon_{u,B})$, canceling $b_u$ and collapsing variance from $2\sigma_b^2 + 2\sigma_\epsilon^2$ to $2\sigma_\epsilon^2$.</p>
-<p><strong>Red Line 2: Proxy metrics and Audio-LLM judges are not human blind listening</strong>. Reference-free neural MOS predictors (UTMOS), distribution distances (VGGish-FAD), speaker similarity scores, and multimodal LLM judges each harbor systematic blind zones:</p>
+<p><strong>Red Line 2. Compare proxy judgments with human listening.</strong> <a href="https://arxiv.org/html/2612.18832v1">VoiceJudge</a> pairs Chinese synthetic utterances with the same text and reference voice. On internal naturalness pairs, agreement with listeners was higher across systems than within a system. For reranking samples from one synthesizer, report within-system agreement separately and reserve an independent listening set.</p>
 <ul>
 <li><strong>UTMOS ceiling compression</strong>: Once TTS approaches human quality (MOS $> 4.1$), UTMOS rewards overly smooth, flat prosody while penalizing natural human recordings with breathiness, laughter, or vivid pitch contours (<code>E14-15</code> shows UTMOS rank correlation inverting to <code>-1.0</code> among the top 4 systems).</li>
 <li><strong>VGGish-FAD high-frequency deafness &amp; small-sample positive bias</strong>: Legacy FAD uses a 16 kHz mono VGGish encoder completely blind above 8 kHz (missing sibilants and cymbal air), and suffers steep positive bias at small $N$ (switch to <code>fadtk</code> CLAP/EnCodec embeddings with $\mathrm{FAD}_\infty$ extrapolation).</li>
@@ -907,7 +907,7 @@ $$</p>
 <li><strong>Panel <code>(c)</code> Red Line 2 (Proxy Distortion: <code>SIM-o</code> vs. <code>SIM-r</code> Rank Inversion)</strong>: Solid green <code>SIM-o</code> clearly shows faithful Codec A (<code>0.7867</code>) beating colored Codec B (<code>0.6019</code>). Switching to hatched red <code>SIM-r</code> injects <code>+0.26</code> shared coloration, vaulting Codec B to <strong><code>0.8609</code></strong> ahead of Codec A (<code>0.7911</code>)—a complete rank inversion.</li>
 </ol>
 <blockquote>
-<p><strong>Failure Boundary</strong>: Stitching WER or similarity numbers across papers without verifying text-normalization rules and <code>SIM-o</code>/<code>SIM-r</code> reference sources can manufacture over 5 percentage points of fake WER gaps and invert speaker-similarity rankings outright.</p>
+<p><strong>Change the reference language as a control.</strong> The <a href="https://arxiv.org/html/2612.14337v2">cross-lingual voice preservation study</a> uses Mandarin–English EMIME. A language mismatch can reverse the ranking of two outputs. Hold the candidates and evaluator fixed, then switch the language of the same reference speaker. Report pairwise agreement with listeners separately from agreement with a target-language reference score. The latter is a proxy.</p>
 </blockquote>
 <h3 id="sec-14-3-4">14.3.4 Full-Stack Objective Evaluation Metric Reference (With Beginner Intuitive Scales)</h3>
 <p>Beyond edit distance and speaker similarity, audio and omni evaluation spans four major metric families. The table below pairs each family with a <strong>beginner intuitive ruler</strong> (full distributional derivations in §14.7 and Appendix C §22.3):</p>
@@ -1132,7 +1132,7 @@ $$</p>
 </table></div>
 <p>Because clean read TTS now beats human WER and nears saturation, pair sign-off with four stress benchmarks: <strong><code>CV3-Eval</code></strong> (9+ languages and dialects), <strong><code>EmergentTTS-Eval</code></strong> (1,645 expressive/syntax stress prompts), <strong><code>InstructTTSEval</code></strong> (instruction control), plus distributional <strong><code>TTSDS2</code></strong> (5-factor $\rho = 0.67$) and <strong><code>Meta Audiobox-Aesthetics</code></strong> (4-axis CE/CU/PC/PQ).</p>
 <h3 id="sec-14-4-3">14.4.3 Matrix 3: Apples-to-Apples Neural Audio Codec Reconstruction Anchors</h3>
-<p>Locked to <strong>LibriSpeech <code>test-clean</code></strong> (2,620 utterances) with explicit causality and bitrate; see <a href="../docs/source-authority.md#english"><code>source-authority.md</code></a> for primary-source rules, and Chapter 3 plus <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §2.3</code></a> for all 17 codecs:</p>
+<p>Locked to <strong>LibriSpeech <code>test-clean</code></strong> (2,620 utterances) with explicit causality and bitrate; see <a href="../docs/source-authority.md#english"><code>source-authority.md</code></a> for primary-source rules, and Figure 17 in Chapter 3 for 17 configurations. See <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §2.3</code></a> for selected rows.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Codec (Causal Frame) / Rate / Bitrate)"><table>
 <thead>
 <tr>
@@ -1190,13 +1190,13 @@ $$</p>
 <td><code>6.25 / 50 Hz</code> · <strong><code>0.80</code></strong></td>
 <td style="text-align: right;">N/A (phase-free)</td>
 <td style="text-align: right;">N/A</td>
-<td style="text-align: right;"><code>3.89/N/A</code> · <code>3.85/0.97</code></td>
+<td style="text-align: right;"><code>3.89/0.98</code> · <code>3.85/0.97</code></td>
 <td>dWER <code>2.83% / 3.68%</code>; ultra-low BR</td>
 </tr>
 </tbody>
 </table></div>
 <p>For a paired comparison, <a href="https://arxiv.org/pdf/2602.10934#page=8">MOSS Table 2</a> reports English PESQ-WB of 3.41 and 3.19 for the 16-level MOSS tokenizer and Qwen respectively. The gap is 0.22. The corresponding Chinese scores are 2.96 and 2.62.</p>
-<p>Also note two specialized extremes: <strong>NeuCodec</strong> (<code>2509.09550</code>, Apache-2.0, 50 Hz / 0.80 kbps FSQ, RTF <code>0.003</code>) and <strong>TaDiCodec</strong> (<code>2508.16790</code>, 6.25 Hz text-aware diffusion down to <code>87.5 bps</code>).</p>
+<p>Two quantities need their own labels. <strong>Distill-NeuCodec</strong> (<code>2509.09550</code>) reports an encoding RTF of <code>0.003</code> for the 42M variant. This value does not characterize the 635M model or the full reconstruction path. <strong>TaDiCodec</strong> (<code>2508.16790</code>) reports <code>87.5 bps</code> for its text-aware diffusion configuration.</p>
 <h3 id="sec-14-4-4">14.4.4 Matrix 4: General Audio Understanding, Paralinguistics, and Acoustic Reasoning</h3>
 <p>Record the MMAU scorer version and separate coverage from accuracy on evaluated items. Missing prediction keys and empty strings change the denominator differently. <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §1B.1</a> shows a two-question check.</p>
 <p>Focused on <strong>MMAU</strong> (original vs. <code>v05.15.25</code> shifts <code>5–6 pp</code>), <strong>MMAU-Pro</strong> (49 skills), <strong>MMAR</strong> (4-tier reasoning), and <strong>VoiceBench</strong> (audit for TTS text contamination) in 6 columns. All ten specialized reasoning and hallucination benchmarks (<code>SAKURA</code>, <code>HalluAudio</code>, <code>WildSpeech-Bench</code>, <code>IFEval-Audio</code>, etc.) are cataloged in <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §1B</code></a>:</p>
@@ -1218,7 +1218,7 @@ $$</p>
 <td style="text-align: right;">N/A</td>
 <td style="text-align: right;"><code>80.0</code></td>
 <td style="text-align: right;"><strong><code>93.1</code></strong></td>
-<td>3:1 GDN MoE; MMSU <code>82.8</code></td>
+<td>Hybrid-attention MoE; MMSU <code>82.8</code></td>
 </tr>
 <tr>
 <td><strong>Gemini 3.1 Pro</strong> (Closed API)</td>
@@ -1326,7 +1326,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>In the single-tool setting of <a href="https://arxiv.org/html/2510.07978v1">VoiceAgentBench Table 3</a>, Qwen2.5-Omni 7B scores 99.75% on tool selection and 1.25% on parameter filling. The latter evaluates argument content too. The three-task mean for parameter filling is 0.51%. Estimating success conditional on correct selection requires joint outcomes for the same queries.</p>
+<p>In the single-tool setting of <a href="https://arxiv.org/html/2510.07978v1">VoiceAgentBench Table 3</a>, Qwen2.5-Omni 7B scores 99.75% on tool selection and 1.25% on parameter filling. The latter evaluates argument content too. The three-task mean for parameter filling is 0.51%. Estimating success conditional on correct selection requires joint outcomes for the same queries. <a href="https://arxiv.org/html/2612.12131v1">Cekura Bench</a> schedules interruptions and noise relative to caller lines. Each of three independent calls must pass outcome, mock tool argument and infrastructure checks.</p>
 <h3 id="sec-14-4-6">14.4.6 Matrix 6: Tri-Modal Audio-Visual, Hour-Scale Audio, and Multi-Turn Spoken Memory</h3>
 <p>The 5-column table below anchors tri-modal AV leaders (<strong>Video-MME</strong> always tags <code>w/ audio</code> or <code>w/o sub</code>, never mixed with <code>w/ sub</code>; full multi-split ledger in <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §2.3</code></a>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Omni Model (Scale) / WorldSense)"><table>
@@ -1835,7 +1835,7 @@ $$</p>
 $$</p>
 <p>Evaluating <a class="eq-ref" href="#eq-14-16">Eq. (14-16)</a> naively triggers two traps. First is <strong>non-PSD matrix square-root complex pollution</strong>: whenever $\boldsymbol{\Sigma}_r \succ \mathbf{0}$, the similarity identity $\boldsymbol{\Sigma}_r \boldsymbol{\Sigma}_g = \boldsymbol{\Sigma}_r^{1/2}\mathbf{M}\boldsymbol{\Sigma}_r^{-1/2}$ with symmetric PSD $\mathbf{M} = \boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}$ guarantees identical non-negative real eigenvalues (extending by continuity to singular $\boldsymbol{\Sigma}_r \succeq \mathbf{0}$). Yet under rank deficiency ($n \le d$) or roundoff, taking a direct asymmetric square root of $\boldsymbol{\Sigma}_r \boldsymbol{\Sigma}_g$ still produces $-10^{-16}$ negative eigenvalues and spurious imaginary parts.</p>
 <p>The numerically sound remedy computes symmetric eigendecomposition for $\boldsymbol{\Sigma}_r^{1/2}$, forms $\mathbf{A} = \boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}$, explicitly symmetrizes $\mathbf{M} = \frac{1}{2}(\mathbf{A} + \mathbf{A}^\top)$, and clips eigenvalues $\lambda_k^+ = \max(\lambda_k, 0)$ to replace the naive trace with $\sum_{k=1}^d \sqrt{\lambda_k^+}$ (Appendix C §22.3).</p>
-<p>Second is <strong>finite-sample $+O(1/n)$ positive bias</strong>, which arises from two sources. First, empirical means satisfy $\mathbb{E}[\|\hat{\boldsymbol{\mu}}_r - \hat{\boldsymbol{\mu}}_g\|_2^2] = \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \frac{1}{n}\operatorname{Tr}(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g)$, adding an exact $+O(d/n)$ term; in <code>E14-16</code> ($d = 12$, $\operatorname{Tr}(\boldsymbol{\Sigma}_r) = 12$, $\operatorname{Tr}(\boldsymbol{\Sigma}_g) = 14.25$), this mean term alone contributes $26.25/40 = \mathbf{+0.656}$ at $n = 40$. Second, because $\mathbf{X} \mapsto \operatorname{Tr}(\mathbf{X}^{1/2})$ is strictly concave on PSD matrices, finite-sample eigenvalue dispersion depresses $\mathbb{E}[\operatorname{Tr}((\hat{\boldsymbol{\Sigma}}_r\hat{\boldsymbol{\Sigma}}_g)^{1/2})]$ below $\operatorname{Tr}((\boldsymbol{\Sigma}_r\boldsymbol{\Sigma}_g)^{1/2})$ by Jensen's inequality, injecting a larger $+O(d^2/n)$ bias into $-2\operatorname{Tr}(\cdot)$ (accounting for the remaining <code>+2.019</code> bias at $n = 40$). Following <code>fadtk</code> (<code>arXiv:2311.01616</code>), fitting FAD linearly against $1/n$ across multiple sample sizes uses the intercept to reduce finite-sample bias, though neither the raw nor zero-clipped intercept is strictly unbiased:</p>
+<p>Second, <strong>finite samples bias the estimate</strong>. For two independent pools of equal size $n$, the expected excess of the squared mean distance is $\operatorname{Tr}(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g)/n$. In E14-16 it is $(12+14.25)/40=0.65625$. A finite run need not realize that expectation. Across eight disjoint blocks, the mean and covariance terms average 1.630385 and 2.294795. Subtracting their population values of 1 and 0.25 gives 0.630385 and 2.044795. Following <code>fadtk</code> (<code>arXiv:2311.01616</code>), fit FAD against $1/n$. Neither the raw nor the clipped intercept guarantees an unbiased estimate.</p>
 <p id="eq-14-17" class="equation-anchor">$$
 \widehat{\mathrm{FAD}}(n) \approx \mathrm{FAD}_\infty + \frac{c}{n}
 \tag{14-17}
@@ -2270,8 +2270,8 @@ $$</p>
     </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="13_streaming-serving-edge.html">← Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge</a><a href="15_spatial-array-enhancement-bridge.html">Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE →</a></nav>
     <footer class="footer-meta">
-      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>7f712310fb59</code></div>
+      <div>Information cutoff: 2026-12-15</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
     </footer>
   </main>
 </div>

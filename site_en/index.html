@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7f712310fb59">
+<meta name="tutorial-source-digest" content="1e98c989992c">
 <title>Overview &amp; Navigation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -827,7 +827,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -965,7 +965,7 @@ window.MathJax = {
 
   <section class="course-hero course-width" aria-labelledby="course-title">
     <div class="course-intro">
-      <p class="course-kicker" style="display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .55rem;"><span>Open Technical Monograph · 15-Min Quickstart × 4-Gate Math Ladder × Zero-GPU NumPy</span><span class="course-cutoff-pill" style="display:inline-block;padding:1px 9px;border-radius:999px;background:#16436E;color:#FFFFFF;font-size:.82em;letter-spacing:.03em;vertical-align:middle;text-transform:none;">Cutoff: 2026-12-08</span></p>
+      <p class="course-kicker" style="display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .55rem;"><span>Open Technical Monograph · 15-Min Quickstart × 4-Gate Math Ladder × Zero-GPU NumPy</span><span class="course-cutoff-pill" style="display:inline-block;padding:1px 9px;border-radius:999px;background:#16436E;color:#FFFFFF;font-size:.82em;letter-spacing:.03em;vertical-align:middle;text-transform:none;">Cutoff: 2026-12-15</span></p>
       <h1 id="course-title" tabindex="-1">Omni &amp; Speech Language Model Tutorial<br> <span>From Foundations to Voice Agents</span></h1>
       <p class="course-online-note">This portable single-file edition embeds the interactive mechanism workbench directly. Chapter links, the 6 browser labs, and the 4 audition WAV pairs require internet access; for full offline use, clone the repository and open <code>site_en/index.html</code>.</p>
       <p class="course-deck">Raw microphones deliver 16,000 to 48,000 samples per second, while spoken human meaning flows at just 3 to 5 text tokens per second. Starting from this three-order-of-magnitude rate gap, this textbook guides you step by step through neural codecs, multi-stream omni backbones, speech generation, full-duplex barge-in, audio RL, and low-VRAM streaming serving.</p>
@@ -981,7 +981,7 @@ window.MathJax = {
         <div><strong>112 Audio Demos + 6 Browser Labs</strong><span>Shared-gain failure contrasts + offline WebAudio</span></div>
         <div><strong>169 Bilingual Figs · 100% Offline</strong><span>Self-contained bilingual static sites &amp; tagged A4 PDFs</span></div>
       </div>
-      <p class="course-note">25 bilingual chapters · 8 source &amp; capstone handbooks · 169 bilingual figures · 112 audition WAVs · 6 offline browser labs<br><span style="color:#2C2F33;"><strong style="color:#181B1F;">Information cutoff: 2026-12-08</strong>. This tutorial incorporates only papers, models, benchmarks, pinned repository snapshots, and pricing published on or before 2026-12-08; releases, API changes, or price updates after this date are not included.</span></p>
+      <p class="course-note">25 bilingual chapters · 8 source &amp; capstone handbooks · 169 bilingual figures · 112 audition WAVs · 6 offline browser labs<br><span style="color:#2C2F33;"><strong style="color:#181B1F;">Information cutoff: 2026-12-15</strong>. Research and API updates reflect this edition. Benchmark results and cost examples retain their original conditions.</span></p>
     </div>
 
     <figure class="course-demo" data-mode="duplex">
@@ -1661,7 +1661,7 @@ window.MathJax = {
         <a href="research/04_serving_edge_and_voice_agents.html">HB-04 Handbook · Streaming Serving, Edge Deployment &amp; Voice Agent Stacks →</a>
         <a class="course-bridge-down" href="#main-content">↓ Continue Reading: Full 25-Chapter Roadmap, Figure Map &amp; 112-WAV Audio Guide</a>
       </div>
-      <p class="course-cutoff-note" style="margin:14px 0 0;padding-top:12px;border-top:1px dashed #353B43;font-size:.86rem;color:#E5E0D5;"><strong style="color:#F0C684;">Information cutoff: 2026-12-08</strong> · All content, benchmarks, pinned repository snapshots, and pricing reflect only information published on or before 2026-12-08; releases, API changes, or price updates after this date are not included.</p>
+      <p class="course-cutoff-note" style="margin:14px 0 0;padding-top:12px;border-top:1px dashed #353B43;font-size:.86rem;color:#E5E0D5;"><strong style="color:#F0C684;">Information cutoff: 2026-12-15</strong> · Check the provider documentation for changes before deploying.</p>
     </div>
   </section>
 </div>
@@ -1679,11 +1679,11 @@ window.MathJax = {
 <p>Starting from basic one-dimensional audio sampling, this tutorial guides you step by step through the math, training and reinforcement learning methods, and real-time systems engineering of speech, general-audio, and omni-modal language models.</p>
 <ul>
 <li><strong>First-time readers</strong>: Open the zero-install <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Browser Lab 1 (Compression &amp; Distortion)</a> and <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Browser Lab 4 (Full-Duplex Barge-In &amp; Latency)</a> first to hear ultra-low bitrates flatten Mandarin tones and feel the one-second conversational pause. Browse all six labs in the <a href="../assets/readme/lab/README_EN.md">Browser Labs Index</a>, then spend 15 minutes running the pure-NumPy <a href="00a_quickstart.html">Quickstart</a> on your laptop.</li>
-<li><strong>Entering by background</strong>: The minimum prerequisites are undergraduate calculus, basic real linear algebra, elementary probability, and basic NumPy. Chapter 0 builds signal processing, Transformers, quantization, and flow matching linearly across Gates 1A, 1B, 2a, and 2b; readers with DSP or text-LLM backgrounds can follow <strong>Track C</strong> in Section 3 to skip familiar sections.</li>
+<li><strong>Choose an entry point.</strong> Chapter 0 covers the signal, linear algebra and probability foundations for Gates 1A and 1B. Chapters 3–6 introduce Gates 2a and 2b alongside coding and generation. Readers with DSP or text model experience can use <strong>Track C</strong> in Section 3.</li>
 <li><strong>Engineering and reproduction</strong>: When ready for multi-GPU fine-tuning or live production deployment, pair the main chapters with the <strong><a href="research/index.html">8 Source &amp; Capstone Handbooks</a></strong>—including the <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 End-to-End Capstone</a>—and the <a href="../codes/chapters/ch00/upstream/README_EN.md">Upstream Repository Guide</a>.</li>
 </ul>
 <blockquote>
-<p><strong>Information Cutoff: 2026-12-08</strong>. This tutorial incorporates only papers, models, benchmarks, pinned repository snapshots, and pricing published on or before 2026-12-08; releases, API changes, or price updates after this date are not included.</p>
+<p><strong>Information cutoff: 2026-12-15</strong>. This edition adds 22 papers and technical reports from December 2026 plus an earlier analysis of binary gradient estimators. Check the model version, split and measurement conditions before reusing a benchmark or cost estimate.</p>
 </blockquote>
 <h3 id="h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Chapter Highlight / Equations)"><table>
@@ -1798,7 +1798,7 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><strong>Classic Unoptimized Cascade</strong></td>
-<td><code>1,150 ms</code> (prod median ~<code>785 ms</code>)</td>
+<td><code>1,150 ms</code> (sum of stage medians in a separate simulation: <code>785 ms</code>)</td>
 <td>Walkie-talkie feel: conservative silence wait plus serial ASR/LLM/TTS</td>
 <td><a class="fig-ref" href="#fig-0">Fig. 0</a>, <code>00a</code>, Ch. 1, 12</td>
 </tr>
@@ -2597,8 +2597,8 @@ window.MathJax = {
     </div>
     
     <footer class="footer-meta">
-      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>7f712310fb59</code></div>
+      <div>Information cutoff: 2026-12-15</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
     </footer>
   </main>
 </div>

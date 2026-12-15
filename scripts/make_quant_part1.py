@@ -172,6 +172,9 @@ def save_with_provenance(
     if out_path.name.startswith("fig26_"):
         from scripts.asr_plot_data import INPUTS
         gen_inputs.update({rel: hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() for rel in INPUTS})
+    if out_path.name.startswith("fig34_"):
+        rel = "codes/chapters/ch06/core/tts_align_prosody.py"
+        gen_inputs[rel] = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
     script_sha256 = gen_inputs[script_rel]
     script_digest16 = script_sha256[:16]
 
@@ -2015,7 +2018,7 @@ def make_fig21_ch04_tmrope_40ms_timeline() -> Path:
     ax.axvspan(0, 50, color=PALETTE["teal"], alpha=0.07, label=r"2 s 流式交错块 #1 ($p_t \in [0, 50)$)")
     ax.axvspan(50, 100, color=PALETTE["ochre"], alpha=0.09, label=r"2 s 流式交错块 #2 ($p_t \in [50, 100)$)")
     ax.scatter(aud25_t[::2], np.full_like(aud25_t[::2], 3.0, dtype=float), marker="|", s=90, color=PALETTE["blue"],
-               label=r"25 Hz 音频 (Qwen2.5, $\Delta p_t=1$)")
+               label=r"25 Hz 音频（隔点绘制，$\Delta p_t=1$）")
     ax.scatter(aud12_t, np.full_like(aud12_t, 2.0, dtype=float), marker="o", s=16, color=PALETTE["teal"],
                label=r"12.5 Hz 音频对照 ($\Delta p_t=2$ @ 40 ms 钟)")
     ax.scatter(vid2_t, np.full_like(vid2_t, 1.0, dtype=float), marker="s", s=54, color=PALETTE["rust"], edgecolor="#111111",
@@ -2030,7 +2033,7 @@ def make_fig21_ch04_tmrope_40ms_timeline() -> Path:
 
     ax.set_yticks([0, 1, 2, 3])
     ax.set_yticklabels([r"文本 $(n,n,n)$", r"视频 $(p_t,r,c)$", "12.5 Hz 音频", "25 Hz 音频"], fontsize=8.8)
-    ax.set_xlabel(r"统一 40 ms 物理时钟坐标 $p_t = \lfloor t_{\mathrm{c}} / 40\,\mathrm{ms} \rfloor$（0～100 对应 0～4.0 s）")
+    ax.set_xlabel(r"40 ms 时钟刻度（视频取最近整数，半刻度取偶）")
     ax.set_xlim(-2, 102)
     ax.set_ylim(-0.6, 3.98)
     ax.set_title("(a) Qwen2.5-Omni 40 ms 物理时钟四轨对齐基准", fontsize=10.1, pad=8)
@@ -2372,7 +2375,7 @@ def make_fig25_ch05_ctc_vs_aed_wer() -> Path:
     ax.legend(loc="upper right", fontsize=8.1, frameon=True)
 
     ax = axes[1]
-    sil_sec = np.linspace(0.0, 25.0, 100)
+    sil_sec = np.linspace(0.0, 25.0, 101)  # sample 60 is exactly 15 s
     p_halluc_aed = 1.0 - np.exp(-0.0085 * (sil_sec ** 1.65))
     p_halluc_llm_novad = 1.0 - np.exp(-0.0045 * (sil_sec ** 1.55))
     p_halluc_ctc = 0.015 * (1.0 - np.exp(-0.08 * sil_sec))
@@ -2822,7 +2825,7 @@ def make_fig30_ch06_ar_tts_entropy_loop() -> Path:
     ax.legend(loc="upper right", fontsize=8.0, frameon=True)
 
     ax = axes[1]
-    temps = np.linspace(0.2, 1.4, 60)
+    temps = np.linspace(0.2, 1.4, 61)  # include the reported operating point 0.8
 
     def fail_rate(t_arr: np.ndarray, rate_mult: float) -> np.ndarray:
         rep = 0.28 * np.exp(-((t_arr - 0.15) / 0.24) ** 2)
@@ -3054,7 +3057,7 @@ def make_fig33_ch06_seed_tts_frontier() -> Path:
     ax = axes[0]
     pts_a = [
         ("Qwen3-TTS-12Hz-1.7B", 1.24, 0.77, True, (36, -22)),
-        ("CosyVoice 3 (1.5B)", 1.45, 0.71, True, (-42, 22)),
+        ("CosyVoice 3 (1.5B, RL)", 1.45, 0.71, True, (-42, 22)),
         ("MiniMax-Speech", 1.65, 0.83, False, (-78, 4)),
         ("VoxCPM2 (48k)", 1.84, 0.97, True, (12, -16)),
         ("F5-TTS", 1.83, 1.56, True, (12, -4)),
@@ -3098,13 +3101,13 @@ def make_fig33_ch06_seed_tts_frontier() -> Path:
         ("Seed-TTS", 1.12, 0.796, False, (-68, 6)),
         ("VoxCPM2", 0.97, 0.795, True, (12, 6)),
         ("MiniMax", 0.83, 0.783, False, (-62, -16)),
-        ("CosyVoice 3 (1.5B)", 1.12, 0.781, True, (-116, -8)),
+        ("CosyVoice 3 (1.5B, base)", 1.12, 0.781, True, (-116, -8)),
         ("MaskGCT", 2.27, 0.774, True, (12, 8)),
         ("IndexTTS 2", 1.03, 0.765, True, (12, -2)),
         ("CosyVoice 2", 1.45, 0.757, True, (-82, 10)),
         ("Human Ref", 1.26, 0.755, None, (-28, -46)),
         ("VibeVoice-1.5B", 1.16, 0.744, True, (14, -14)),
-        ("F5-TTS", 1.52, 0.741, True, (-56, -14)),
+        ("F5-TTS", 1.56, 0.741, True, (-56, -14)),
         ("Spark-TTS", 1.20, 0.660, True, (12, 4)),
     ]
     for name, cer, sim, is_open, offs in pts_b:
@@ -3129,7 +3132,7 @@ def make_fig33_ch06_seed_tts_frontier() -> Path:
     ax.grid(True)
 
     fig.text(0.5, 0.01,
-             "注：数值取自 Qwen3-TTS、VoxCPM2 与 ModelScope 官方表（2026-12）；Qwen3-TTS 另在 10 语表报 SIM，故右图仅列同口径 SIM-o 机型。",
+             "来源含 CosyVoice 3 表 4、Qwen3-TTS 与 VoxCPM2。CosyVoice 3 左图为 RL 版，右图为原版。",
              ha="center", fontsize=8.0, color="#5A554D")
 
     metrics = {
@@ -3146,81 +3149,68 @@ def make_fig33_ch06_seed_tts_frontier() -> Path:
 
 
 def make_fig34_ch06_capt_gop_scoring() -> Path:
-    """CAPT Goodness of Pronunciation (GOP) & Segmentation-Free CTC GOP (arXiv:2507.16838) numerical example."""
+    """Compare the two scores for /ae/ on the six-frame E06-17 cases."""
+    from codes.chapters.ch06.core.tts_align_prosody import (
+        classical_forced_alignment_gop, ctc_gop_segmentation_free,
+    )
+
+    # E06-17 weights in the order blank, /k/, /ae/, /t/, /e/.
+    clean = np.array([
+        [8, 86, 2, 2, 2], [10, 84, 2, 2, 2],
+        [8, 2, 86, 2, 2], [10, 2, 84, 2, 2],
+        [8, 2, 2, 86, 2], [12, 2, 2, 82, 2],
+    ], dtype=float) / 100
+    misread = clean.copy()
+    misread[2:4] = [[.08, .02, .03, .02, .85], [.10, .02, .03, .02, .83]]
+    shifted = clean.copy()
+    shifted[2:] = [[.10, .82, .04, .02, .02], clean[2], clean[2], [.10, .02, .02, .84, .02]]
+    cases = ("干净", "错音", "偏移")
+    scores = []
+    for case, post in zip(cases, (clean, misread, shifted)):
+        lp = np.log(post)
+        sf = ctc_gop_segmentation_free(lp, [1, 2, 3])["per_phoneme"][1]["gop_sf"]
+        fa = classical_forced_alignment_gop(lp, [(2, 2, 4)], exclude_blank=True)[0]["gop_fa"]
+        scores.append({"case": case, "gop_sf_nats": sf, "gop_fa_nats": fa})
+
     fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.9))
     fig.subplots_adjust(wspace=0.32, top=0.81)
-    add_takeaway_suptitle(fig, "无切分 CTC-GOP 精准定位元音误读，避免强对齐偏移 1 帧造成的假阳性误报")
-
+    add_takeaway_suptitle(fig, "元音后移一帧时，固定窗误报，CTC 路径求和仍能识别正确发音")
     ax = axes[0]
-    phones = [r"$\varepsilon$ (blank / $\varnothing$)", "/s/", "/p/", "/i:/ (目标)", "/I/ (误读)", "/tʃ/"]
-    n_t = 16
-    post = np.full((len(phones), n_t), 0.02, dtype=np.float64)
-    post[0, [0, 3, 6, 11, 15]] = 0.80
-    post[1, [1, 2]] = [0.85, 0.82]
-    post[2, [4, 5]] = [0.88, 0.84]
-    post[4, [7, 8, 9, 10]] = [0.76, 0.84, 0.81, 0.72]
-    post[3, [7, 8, 9, 10]] = [0.10, 0.06, 0.08, 0.11]
-    post[5, [12, 13, 14]] = [0.86, 0.89, 0.80]
-    post /= post.sum(axis=0, keepdims=True)
-
-    im = ax.imshow(post, origin="lower", aspect="auto", cmap="YlGnBu", vmin=0.0, vmax=0.92)
-    ax.axvline(6.5, color=PALETTE["rust"], linestyle="--", linewidth=1.4)
-    ax.axvline(10.5, color=PALETTE["rust"], linestyle="--", linewidth=1.4)
-    ax.text(8.5, 4.65, "元音误读段 (/i:/ → /I/)", ha="center", va="center", fontsize=8.4, color="#FFFFFF",
-            bbox={"boxstyle": "round,pad=0.20", "facecolor": PALETTE["rust"], "edgecolor": "none"})
-    ax.set_yticks(range(len(phones)))
-    ax.set_yticklabels(phones, fontsize=8.4)
-    ax.set_xticks(range(0, n_t, 2))
-    ax.set_xticklabels([f"$t={t}$" for t in range(0, n_t, 2)], fontsize=8.4)
-    ax.set_xlabel(r"声学帧索引 $t$（20 ms/帧，示例词 “speech”）")
-    ax.set_title(r"(a) 音素帧后验矩阵 $P(q \mid \mathbf{o}_t)$ 与误读定位", fontsize=10.1, pad=8)
-    cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
-    cbar.set_label("后验概率", fontsize=8.5)
+    im = ax.imshow(shifted.T, origin="lower", aspect="auto", cmap="YlGnBu", vmin=0, vmax=1)
+    for boundary in (1.5, 3.5):
+        ax.axvline(boundary, color=PALETTE["rust"], linestyle="--", linewidth=1.6)
+    for t, frame in enumerate(shifted):
+        for phone, prob in enumerate(frame):
+            ax.text(t, phone, f"{prob:.2f}", ha="center", va="center", fontsize=8.6,
+                    color="#FFFFFF" if prob > .5 else "#222222")
+    ax.set_yticks(range(5), ["blank", "/k/", "/ae/", "/t/", "/e/"])
+    ax.set_xticks(range(6))
+    ax.set_xlabel("帧索引（虚线间为固定窗 [2, 4)，元音实际占 [3, 5)）")
+    ax.set_title("(a) 偏移组的帧后验概率", fontsize=10.1, pad=8)
+    fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
 
     ax = axes[1]
-    canon_segs = [("/s/", 1, slice(1, 3)), ("/p/", 2, slice(4, 6)), ("/i:/ (误读)", 3, slice(7, 11)), ("/tʃ/", 5, slice(12, 15))]
-    gop_exact = []
-    gop_misalign = []
-    for _, idx, sl in canon_segs:
-        p_t = post[idx, sl]
-        m_t = np.max(post[:, sl], axis=0)
-        gop_exact.append(float(np.mean(np.log(p_t / m_t))))
-        sl_shift = slice(sl.start + 1, min(n_t, sl.stop + 1))
-        p_s = post[idx, sl_shift]
-        m_s = np.max(post[:, sl_shift], axis=0)
-        gop_misalign.append(float(np.mean(np.log(p_s / m_s))))
-
-    x_p = np.arange(len(canon_segs))
-    w_b = 0.35
-    b1 = ax.bar(x_p - w_b / 2, gop_exact, width=w_b, color=PALETTE["teal"], edgecolor="#222222", linewidth=0.65,
-                label="无切分 CTC 网格边缘化 (GOP-SF)")
-    b2 = ax.bar(x_p + w_b / 2, gop_misalign, width=w_b, color=PALETTE["ochre"], edgecolor="#222222", linewidth=0.65,
-                hatch="///", label="强对齐边界偏移 +1 帧 (误报/假阳性漂移)")
-    for b, v in zip(b1, gop_exact):
-        ax.text(b.get_x() + b.get_width() / 2, v - 0.14, f"{v:.2f}", ha="center", va="top", fontsize=8.2)
-    for b, v in zip(b2, gop_misalign):
-        ax.text(b.get_x() + b.get_width() / 2, v - 0.14, f"{v:.2f}", ha="center", va="top", fontsize=8.2)
-    ax.axhline(-1.0, color=PALETTE["rust"], linestyle=":", linewidth=1.35)
-    ax.annotate("发音报警阈值\n" + r"($\mathrm{GOP} < -1.0\,\mathrm{nats}$)", xy=(2.95, -1.0), xytext=(2.92, -2.35),
-                ha="center", fontsize=8.1, color=PALETTE["rust"],
-                arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0},
-                bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FFFDF8", "edgecolor": PALETTE["rust"], "lw": 0.7})
-    add_better_corner(ax, "up-right", "↑ 越近 0 发音越准")
-    ax.set_xticks(x_p)
-    ax.set_xticklabels([c[0] for c in canon_segs], fontsize=8.8)
-    ax.set_ylim(-3.25, 0.52)
-    ax.set_ylabel("音素发音优良度 GOP（nats，越近 0 越准）")
-    ax.set_title("(b) 音素级 GOP 诊断分与强对齐偏移误差对比", fontsize=10.1, pad=8)
+    x = np.arange(len(cases))
+    for key, shift, color, hatch, label in [
+        ("gop_sf_nats", -.18, "teal", "", "无切分 CTC 网格边缘化 (GOP-SF)"),
+        ("gop_fa_nats", .18, "ochre", "///", "固定窗 [2, 4) (GOP-FA)"),
+    ]:
+        bars = ax.bar(x + shift, [d[key] for d in scores], width=.35, color=PALETTE[color],
+                      edgecolor="#222222", linewidth=.65, hatch=hatch, label=label)
+        for bar in bars:
+            v = bar.get_height()
+            ax.text(bar.get_x() + bar.get_width()/2, v - .12, f"{v:.5f}" if abs(v) < .02 else f"{v:.4f}",
+                    ha="center", va="top", fontsize=8.4)
+    threshold = -1.0
+    ax.axhline(threshold, color=PALETTE["rust"], linestyle=":", linewidth=1.35,
+               label="示意报警线 (GOP < −1)")
+    ax.set_xticks(x, cases)
+    ax.set_ylim(-7.0, .5)
+    ax.set_ylabel("元音 /ae/ 发音优度（nats）")
+    ax.set_title("(b) 同一目标元音的三组对照", fontsize=10.1, pad=8)
     ax.grid(True, axis="y")
-    ax.legend(loc="lower left", fontsize=8.0, frameon=True)
-
-    metrics = {
-        "alarm_threshold_nats": -1.0,
-        "phoneme_gop_scores": [
-            {"phoneme": c[0], "gop_sf_nats": g1, "gop_shift1_nats": g2}
-            for c, g1, g2 in zip(canon_segs, gop_exact, gop_misalign)
-        ],
-    }
+    ax.legend(loc="lower left", fontsize=8.0, frameon=True, borderpad=.4)
+    metrics = {"alarm_threshold_nats": threshold, "vowel_gop_scores": scores}
     return save_with_provenance(fig, FIG_DIR / "fig34_ch06_capt_gop_scoring.png", metrics)
 
 
@@ -3287,22 +3277,22 @@ def make_fig35_ch07_clap_infonce_matrix() -> Path:
         [0.22, 0.19, 0.35, 0.23, 0.18, 0.54],
     ], dtype=np.float64)
 
+    def symmetric_loss(logits: np.ndarray) -> float:
+        normalizers = [np.logaddexp.reduce(logits, axis=i) for i in (0, 1)]
+        return float(np.mean(0.5 * (normalizers[0] + normalizers[1]) - np.diag(logits)))
+
     losses_mid, grad_mid = [], []
     losses_late, grad_late = [], []
     for tau in taus:
         logits_m = sim_mid / tau
-        l_a2t_m = -np.mean(np.diag(logits_m) - np.log(np.sum(np.exp(logits_m), axis=1)))
-        l_t2a_m = -np.mean(np.diag(logits_m) - np.log(np.sum(np.exp(logits_m), axis=0)))
-        losses_mid.append(float(0.5 * (l_a2t_m + l_t2a_m)))
+        losses_mid.append(symmetric_loss(logits_m))
         row_m = logits_m[2]
         probs_m = np.exp(row_m - np.max(row_m))
         probs_m /= probs_m.sum()
         grad_mid.append(float(probs_m[5] / tau))
 
         logits_l = sim / tau
-        l_a2t_l = -np.mean(np.diag(logits_l) - np.log(np.sum(np.exp(logits_l), axis=1)))
-        l_t2a_l = -np.mean(np.diag(logits_l) - np.log(np.sum(np.exp(logits_l), axis=0)))
-        losses_late.append(float(0.5 * (l_a2t_l + l_t2a_l)))
+        losses_late.append(symmetric_loss(logits_l))
         row_l = logits_l[2]
         probs_l = np.exp(row_l - np.max(row_l))
         probs_l /= probs_l.sum()
@@ -3313,12 +3303,12 @@ def make_fig35_ch07_clap_infonce_matrix() -> Path:
     ax.plot(taus, losses_mid, color=PALETTE["blue"], linewidth=2.2,
             label="训练中段 InfoNCE 损失 (pos=0.55, 左轴)")
     ax.plot(taus, losses_late, color=PALETTE["blue"], linewidth=1.5, linestyle="--", alpha=0.50,
-            label="收敛后期损失 (pos=0.88, 左轴)")
+            label="收敛后期对称损失 (左轴)")
     ax_r = ax.twinx()
     ax_r.plot(taus, grad_mid, color=PALETTE["rust"], linewidth=2.3,
               label="训练中段难负例梯度 (0.55 vs 0.35, 右轴)")
     ax_r.plot(taus, grad_late, color=PALETTE["rust"], linewidth=1.5, linestyle="--", alpha=0.50,
-              label="收敛后期难负例梯度 (0.88 vs 0.34, 右轴)")
+              label="收敛后期难负例梯度 (0.85 vs 0.34, 右轴)")
 
     peak_idx = int(np.argmax(grad_mid))
     ax_r.scatter([taus[peak_idx]], [grad_mid[peak_idx]], color=PALETTE["rust"], s=65, edgecolor="#111111", zorder=6)
@@ -3353,7 +3343,7 @@ def make_fig35_ch07_clap_infonce_matrix() -> Path:
         "hard_neg_grad_peak_tau": float(taus[peak_idx]),
         "hard_neg_grad_peak_val": float(grad_mid[peak_idx]),
         "sample_losses": {
-            f"tau_{t:.2f}": float(losses_mid[int(np.argmin(np.abs(taus - t)))])
+            f"tau_{t:.2f}": symmetric_loss(sim_mid / t)
             for t in (0.05, 0.07, 0.20, 0.50)
         },
     }
@@ -3557,7 +3547,7 @@ def make_fig38_ch07_audio_cot_inverted_scaling() -> Path:
     ax.legend(loc="upper left", fontsize=8.0, frameon=True)
 
     ax = axes[1]
-    t_gen = np.linspace(0, 600, 120)
+    t_gen = np.arange(601)
     n_aud = 125.0
     attn_stt = (n_aud * np.exp(-t_gen / 140.0)) / (n_aud * np.exp(-t_gen / 140.0) + 1.8 * t_gen + 30.0)
     attn_att = (n_aud * (0.45 + 0.55 * np.exp(-t_gen / 320.0))) / (
@@ -3585,7 +3575,7 @@ def make_fig38_ch07_audio_cot_inverted_scaling() -> Path:
         "acc_short_cot_pct": acc_short.tolist(),
         "audio_attn_share_pct": {
             f"t_{int(t_gen[i])}": {"att": float(attn_att[i] * 100), "stt": float(attn_stt[i] * 100)}
-            for i in (0, 20, 60, 119)
+            for i in (0, 100, 302, 600)
         },
     }
     return save_with_provenance(fig, FIG_DIR / "fig38_ch07_audio_cot_inverted_scaling.png", metrics)
@@ -3623,9 +3613,9 @@ def make_fig39_ch07_mech_interp_probing_sae() -> Path:
     gamma = np.linspace(0.0, 2.5, 51)
     halluc_rate = 100.0 * (0.18 + 0.82 * np.exp(-1.55 * gamma))
     wer_shift = 0.04 * (np.exp(1.65 * np.maximum(0.0, gamma - 1.15)) - 1.0)
-    op_alpha = 1.25
-    op_halluc = float(100.0 * (0.18 + 0.82 * np.exp(-1.55 * op_alpha)))
-    op_wer = float(0.04 * (np.exp(1.65 * max(0.0, op_alpha - 1.15)) - 1.0))
+    op_gamma = 1.25
+    op_halluc = float(100.0 * (0.18 + 0.82 * np.exp(-1.55 * op_gamma)))
+    op_wer = float(0.04 * (np.exp(1.65 * max(0.0, op_gamma - 1.15)) - 1.0))
 
     ax.plot(gamma, halluc_rate, color=PALETTE["teal"], linewidth=2.3, label="非语音幻觉残留率（% 相对基线，左轴）")
     ax_r = ax.twinx()
@@ -3634,9 +3624,9 @@ def make_fig39_ch07_mech_interp_probing_sae() -> Path:
     ax.axvspan(0.95, 1.45, color=PALETTE["teal"], alpha=0.11)
     ax.axvline(1.0, color=PALETTE["slate"], linestyle=":", linewidth=1.1)
     ax.text(0.96, 86.0, "硬置零\n(α=0)", ha="right", va="top", fontsize=8.0, color=PALETTE["slate"])
-    ax.scatter([op_alpha], [op_halluc], color=PALETTE["teal"], s=70, edgecolor="#111111", zorder=6)
+    ax.scatter([op_gamma], [op_halluc], color=PALETTE["teal"], s=70, edgecolor="#111111", zorder=6)
     ax.annotate("工作点 γ=1.25 (式7-18 α=-0.25)：\n抵消式(7-17) L1 收缩残余\n幻觉直降 ≈70%，WER 几乎无损",
-                xy=(op_alpha, op_halluc), xytext=(1.06, 55.5),
+                xy=(op_gamma, op_halluc), xytext=(1.06, 55.5),
                 fontsize=8.0, color=PALETTE["teal"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.0},
                 bbox={"boxstyle": "round,pad=0.20", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.7})
@@ -3660,7 +3650,7 @@ def make_fig39_ch07_mech_interp_probing_sae() -> Path:
         "p_phonetic": p_phonetic.tolist(),
         "p_semantic": p_semantic.tolist(),
         "sae_operating_point": {
-            "alpha": op_alpha,
+            "alpha": 1.0 - op_gamma,
             "halluc_remaining_pct": op_halluc,
             "halluc_drop_pct": 100.0 - op_halluc,
             "clean_delta_wer_pp": op_wer,
@@ -3861,7 +3851,7 @@ def make_fig42_ch08_music_longform_drift() -> Path:
     add_takeaway_suptitle(fig, "全局规划与时序锚点抑制长曲漂移并召回副歌（机理仿真）")
 
     ax = axes[0]
-    t_s = np.linspace(0.0, 240.0, 120)
+    t_s = np.linspace(0.0, 240.0, 121)
     coh_ar = 0.94 * np.exp(-t_s / 105.0) + 0.04 * np.sin(t_s / 15.0)
     coh_dit_timing = 0.88 - 0.0007 * t_s + 0.03 * np.cos(t_s / 24.0)
     coh_hybrid = 0.93 - 0.00028 * t_s + 0.025 * np.sin(t_s / 30.0)
@@ -3876,7 +3866,7 @@ def make_fig42_ch08_music_longform_drift() -> Path:
     ax.set_xlabel("完整歌曲时间轴（秒，4 分钟曲式）")
     ax.set_ylabel("调性/节拍结构一致性（余弦代理分）")
     ax.set_xlim(0, 248)
-    ax.set_ylim(0.10, 1.16)
+    ax.set_ylim(0.0, 1.16)
     ax.set_title("(a) 四分钟长曲调性/节拍一致性演进（机理仿真）", fontsize=10.0, pad=8)
     ax.grid(True, axis="y")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=1, fontsize=8.0, frameon=True)

@@ -198,7 +198,6 @@ _VERIFIED_PERMISSIVE_TAGS = frozenset(
         "Unlicense",
         "Clean-Commercial",
         "Permissive-Synthetic",
-        "None",
     }
 )
 
@@ -263,7 +262,7 @@ def _audit_single_layer(
     if "CC-BY-4.0" in tag:
         return "WARN", f"{layer_name}={tag} requires commercial attribution notice"
 
-    if tag in _VERIFIED_PERMISSIVE_TAGS:
+    if tag in _VERIFIED_PERMISSIVE_TAGS or (layer_name == "dep" and tag == "None"):
         return "PASS", "Permissive / cleared"
 
     if commercial:
@@ -279,8 +278,14 @@ def evaluate_four_layer_license(
 
     Anchors: Chapter 14 §14.5.1, Eq. (14-9) strictest-layer veto propagation.
     Each component dict may pass explicit {'name', 'code', 'weight', 'data', 'dep'}
-    or inherit defaults by 'name' from DEFAULT_LICENSE_CATALOG.
+    or inherit omitted fields by 'name' from DEFAULT_LICENSE_CATALOG. A null
+    override means unknown. Only dep="None" explicitly declares no dependency.
+    Supply actual booleans for policy switches.
     """
+    for flag in ("commercial", "on_device_edge", "allow_custom_aup",
+                 "allow_strong_copyleft", "baichuan_written_license"):
+        if flag in policy and not isinstance(policy[flag], bool):
+            raise ValueError(f"{flag} must be a boolean")
     severity_rank = {"PASS": 0, "WARN": 1, "BLOCK": 2}
     inv_rank = {0: "PASS", 1: "WARN", 2: "BLOCK"}
 
@@ -292,15 +297,11 @@ def evaluate_four_layer_license(
     for item in components:
         name = str(item["name"])
         base = DEFAULT_LICENSE_CATALOG.get(name, {})
-        layers = {
-            "code": str(item.get("code", base.get("code", "Unknown"))),
-            "weight": str(item.get("weight", base.get("weight", "Unknown"))),
-            "data": str(item.get("data", base.get("data", "Unknown"))),
-            "dep": str(item.get("dep", base.get("dep", "None"))),
-        }
         layer_verdicts: dict[str, dict[str, str]] = {}
         comp_rank = 0
-        for lname, ltag in layers.items():
+        for lname in ("code", "weight", "data", "dep"):
+            raw = item.get(lname, base.get(lname))
+            ltag = raw.strip() if isinstance(raw, str) and raw.strip() else "Unknown"
             verdict, reason = _audit_single_layer(lname, ltag, policy)
             layer_verdicts[lname] = {"license": ltag, "verdict": verdict, "reason": reason}
             r = severity_rank[verdict]
@@ -348,9 +349,13 @@ def pareto_frontier_select(
         constraints: dict with optional keys:
             - max_<field>: upper bound (candidate[field] <= bound)
             - min_<field>: lower bound (candidate[field] >= bound)
-            - require_<field>: exact boolean match (bool(candidate[field]) == val)
+            - require_<field>: exact boolean match. Missing or null values are
+              pending. Other non-boolean candidate values are rejected.
         objectives: list of (field_name, direction) where direction is 'min' or 'max'.
     """
+    for key, required in constraints.items():
+        if key.startswith("require_") and not isinstance(required, bool):
+            raise ValueError(f"{key} must be a boolean")
     feasible: list[dict[str, Any]] = []
     rejected: list[dict[str, Any]] = []
     pending = {}
@@ -378,8 +383,13 @@ def pareto_frontier_select(
                     reasons.append(f"{field}={cand[field]} < min {cval}")
             elif ckey.startswith("require_"):
                 field = ckey[8:]
-                if bool(cand[field]) != bool(cval):
-                    reasons.append(f"{field}={cand[field]} != required {cval}")
+                value = cand.get(field)
+                if value is None:
+                    unknown.append(field)
+                elif not isinstance(value, bool):
+                    reasons.append(f"{field} must be a boolean")
+                elif value != cval:
+                    reasons.append(f"{field}={value} != required {cval}")
             else:
                 raise ValueError(f"Unknown constraint key: {ckey}")
         if reasons:

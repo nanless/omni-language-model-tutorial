@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8f183a94afe5">
+<meta name="tutorial-source-digest" content="d86a6c98e5e8">
 <title>第 18 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -401,7 +401,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -1262,7 +1262,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<p><code>ListenVLA</code>（<code>2610.16313</code>）与 <code>Audio-VLA</code>（<code>2511.09958</code>）共同印证了一项与第 2 章、第 19 章一脉相承的声学规律：<strong>压缩到极低帧率的纯语义语音编码器会抹去高频微瞬态</strong>。要让机械臂听出“卡扣落位”或“杯壁打滑”，声学前端必须保留 $2\sim 8\ \mathrm{kHz}$ 高频波形或短帧谱流特征，并以 $50\sim 200\ \mathrm{Hz}$ 的高节拍直连底层控制器。</p>
+<p><strong>怎样检验边说边做？</strong> <a href="https://arxiv.org/html/2612.11226v1">ELLSA-Bench</a> 把口语、手势、视线所指物体和动作放在同一个仿真闭环。可以在回答开始后更改目标，分别记录机器人是否听到新指令、说对新目标、停止旧动作并恢复任务。只检查最终对话文本会漏掉执行顺序，仿真通过也不能代替实机验证。</p>
 <p>此外，在房间级具身音视频导航（Embodied Audio-Visual Navigation）场景中，<strong>SoundSpaces 2.0</strong>（Meta AI / UT Austin，<code>arXiv:2206.08312</code>，NeurIPS 2022）奠定了连续三维几何混响脉冲响应（RIR）实时仿真基准；智能体借助远场声源定位与几何 RIR 线索寻找视野之外的发声目标（如鸣响闹钟或呼救者），其麦克风阵列 DOA、SELD 与空间声学底座详见<a href="15_spatial-array-enhancement-bridge.html">第 15 章</a>。</p>
 <h3 id="sec-18-5-2">18.5.2 接触声学微瞬态感知：听见卡扣、打滑与液位</h3>
 <p>在机械臂夹爪指腹或腕部安装压电接触麦克风，代表工作包括 <strong>ManiWAV</strong>（<code>2406.19464</code>）的掌中耳方案与 Duke 团队在 CoRL 2024 提出的四指指尖声学触觉手 <strong>SonicSense</strong>——后者可在完全视觉遮挡下借指尖接触振动判别材质、液位与三维形状。这类传感器捕获的三类物理事件极难被纯视觉观测：装配卡扣或旋盖落位时的<strong>短促高频撞击脉冲</strong>、夹持力不足引发的<strong>持续宽带黏滑摩擦</strong>，以及向不透明容器注水时因空气柱缩短而持续升高的<strong>共振峰液位音高爬升</strong>。</p>
@@ -2145,8 +2145,8 @@ $$</p>
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="17_safety-watermarking-privacy.html">← 第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a><a href="19_clinical-neuro-and-scientific-acoustics.html">第 19 章 · 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 →</a></nav>
     <footer class="footer-meta">
-      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>8f183a94afe5</code></div>
+      <div>信息截止：2026-12-15</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
     </footer>
   </main>
 </div>

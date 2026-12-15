@@ -124,7 +124,7 @@
 | **音视频全模态** | `OmniBench`、`WorldSense`、`OVO-Bench` | 跨模态准确率↑、在线记忆↑ | 筛除仅看画面可猜的伪多模态题 |
 | **安全与生物声学** | `ASVspoof 5`、`PartialSpoof`、`BEANS-Next` | EER↓、tIoU↑、ASR↓、水印 BER↓ | 局部篡改报 tIoU；测重编码水印存活 |
 
-> **高频指标一句通**：`PESQ/STOI/UTMOS` 测语音质量与可懂度，`dWER` 测重建语音经 ASR 的错词增幅；`DER` 衡量说话人日志错误，[`cpWER`](05_asr-translation-speaker.md#sec-5-4-3) 将参考和假设分别按说话人拼接，遍历一一配对后取最小总编辑数，除以参考总词数；`SIM-o` 测相对原声的音色余弦相似，`DeSync/SI-SDRi` 测音画同步与分离增益；`TOR/BC` 测全双工轮次接管与短回馈穿越；`EER/tIoU/BER` 测伪造等错率、篡改定位交并比与水印误码率。
+> **高频指标一句通**：`PESQ/STOI/UTMOS` 测语音质量与可懂度，`dWER` 需说明参照转写（如 ZipCodec 对照原音与重建音的识别结果）；`DER` 衡量说话人日志错误，[`cpWER`](05_asr-translation-speaker.md#sec-5-4-3) 将参考和假设分别按说话人拼接，遍历一一配对后取最小总编辑数，除以参考总词数；`SIM-o` 测相对原声的音色余弦相似，`DeSync/SI-SDRi` 测音画同步与分离增益；`TOR/BC` 测全双工轮次接管与短回馈穿越；`EER/tIoU/BER` 测伪造等错率、篡改定位交并比与水印误码率。
 
 <a name="sec-21-2-3"></a>
 
@@ -137,7 +137,7 @@
 | **浪潮一：自监督表征与弱监督规模化** | `2020–2022` | 掩码预测与对比学习摆脱强标注瓶颈；68 万小时弱监督统一多语 ASR/翻译编码器 | wav2vec 2.0、HuBERT、WavLM、BEATs、Whisper、EnCodec（RVQ 神经音频编解码器起点） |
 | **浪潮二：离散音频语言模型与非 AR 流匹配** | `2023–2024` | 音频 Tokenization 接入自回归 LM 实现零样本语音/音乐生成；OT-CFM 直线路径取代百步弯曲扩散；跨模态适配器兴起 | VALL-E、AudioLM、MusicGen（延迟模式）、DAC、SALMONN、Qwen2-Audio、SpeechTokenizer、F5-TTS、Matcha-TTS、Emilia 数据管线 |
 | **浪潮三：原生全双工与解耦 Thinker–Talker** | `2024.05–2025` | 端到端全双工突破 300 ms 交互红线；Thinker–Talker 解耦与 3D TMRoPE 成为全模态主流；开源低帧率语义-声学编解码成熟 | GPT-4o、Moshi 与 Mimi（12.5 Hz Split-RVQ）、SyncLLM、GLM-4-Voice、CosyVoice 2、Qwen2.5-Omni、Phi-4-Multimodal、Kimi-Audio、Audio Flamingo 3、SAM Audio、Qwen3-Omni（30B-A3B + Code2Wav + GSPO） |
-| **浪潮四：超低帧率、音频 RL、无 token 连续/扩散与双脑智能体** | `2025.11–2026.12` | 6.25–12.5 Hz 因果 token 与亿小时预训练涌现音频 ICL；音频 RL 根治声学推理倒置与全双工时机耦合；无 token 连续潜空间与吸收态离散扩散并行突破；小脑-大脑语音智能体与三子系统异构量化全面工程化 | Step-Audio-R1（MGRD）、MiMo-Audio、Qwen-TTS-12Hz、ZipCodec、PersonaPlex-7B、MiniCPM-o 4.5（1 Hz TDM）、Qwen3.5/3.8-Omni、Gemma 4、T-Mimi、vLLM-Omni / VoxServe、VibeVoice / Pocket TTS / DIFFA-2、Gander（小脑-大脑代际围栏）、DuplexPO、AudioSAE、`gpt-live-1.1`、`gemini-4-live` |
+| **浪潮四：超低帧率、音频 RL、无 token 连续/扩散与双脑智能体** | `2025.11–2026.12` | 6.25–12.5 Hz 因果 token 与亿小时预训练涌现音频 ICL；音频 RL 分别考查推理准确度与对话时机；无 token 连续潜空间与吸收态离散扩散并行突破；小脑-大脑语音智能体与三子系统异构量化全面工程化 | Step-Audio-R1（MGRD）、MiMo-Audio、Qwen-TTS-12Hz、ZipCodec、PersonaPlex-7B、MiniCPM-o 4.5（1 Hz TDM）、Qwen3.5/3.8-Omni、Gemma 4、T-Mimi、vLLM-Omni / VoxServe、VibeVoice / Pocket TTS / DIFFA-2、Gander（小脑-大脑代际围栏）、DuplexPO、AudioSAE、`gpt-live-1.1`、`gemini-4-live` |
 
 <a name="sec-21-2-4"></a>
 
@@ -240,7 +240,7 @@ $$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\math
 | 全书 V2V 基准工况 | 对应章节与实验 | 代表延迟数值 | 建模假设与工程适用场景 |
 |---|---|---|---|
 | **工况一：五段教学粗算基准** | [入门前哨](00a_quickstart.md)、[第 1 章](01_problem-definition.md) | 级联 **`1,150 ms`** vs. 全双工 **`320 ms`** | 无流式阶段重叠的五段静态加和，用于零门槛建立代差直觉 |
-| **工况二：八跳生产中位基准** | [第 12 章](12_voice-agent-engineering.md) `E12-01/02` | 中位 **`785.0 ms`**（`p95 = 927.6 ms`） | 计入真实八跳链路与跨阶段流式并发重叠掩盖 $\Delta_{\mathrm{ovl}}$ 的稳态生产中位线 |
+| **工况二：八跳串行模拟** | [第 12 章](12_voice-agent-engineering.md) `E12-01/02` | 各段中位数之和 `785.0 ms` | 不扣重叠。6,000 次仿真的端到端中位数为 `802.8 ms`，`p95 = 927.6 ms` |
 | **工况三：重尾抖动排障基准** | 本附录 `E21-10`、`cascade_triage.py` | 级联 `p50/p95 = 1025.7/1297.0 ms`，全双工 `p50/p95 = 322.8/363.3 ms` | 加入对数正态抖动。级联各阶段的中位数之和为 `1001.8 ms` |
 
 <a name="sec-21-3-2"></a>

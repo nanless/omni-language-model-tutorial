@@ -165,7 +165,7 @@ Between 2024 and 2025, masked autoencoders (MAEs), contrastive self-supervision,
 
 > **Explicit Scope Boundary**: This section examines neural/silent speech decoding and articulatory kinematic compression strictly from signal-processing, latency-budgeting, and representation-coding viewpoints; it does not cover neurosurgical electrode implantation or clinical medical device procedures.
 
-The first two axes still operate on airborne acoustic pressure waves. When severe paralysis or ALS disrupts vocalization—or when noisy cockpits and quiet offices demand silent speech—the physical signal carrier shifts completely to **cortical bioelectric potentials (ECoG, intracortical microelectrodes, MEG, EEG)** or **facial/neck surface electromyography (sEMG)**. Remarkably, unlocking bioelectric speech decoding connects directly to a classic coding question: **why can speech be compressed far below raw acoustic entropy without losing intelligibility?**
+Before mapping a sensor recording to speech, specify the prediction target. [Kim and Lee](https://arxiv.org/html/2612.21590v1) compare time-domain and spectral EEG features for detecting the presence of vowels during whispered speech. The task assumes a particular speaking condition. Decoding unrestricted sentences continuously without any vocalization would require different data and evaluation.
 
 <a name="sec-19-2-1"></a>
 
@@ -407,7 +407,7 @@ Adapting with 16 target-normal clips restores Mahalanobis $\mathrm{pAUC}_{0.1}$ 
 > | [`ch19_bearing_healthy.wav`](../codes/chapters/ch19/audio/ch19_bearing_healthy.wav) | Axis 4 Bearing (`0.5847`) | $-17.86$ / $-7.88$ | Across `0.00–2.56 s`: smooth $30\ \mathrm{Hz}$ shaft harmonics and steady floor; envelope BPFO SNR $7.05\ \mathrm{dB}$, excess kurtosis $-0.47$ |
 > | [`ch19_bearing_fault_bpfo.wav`](../codes/chapters/ch19/audio/ch19_bearing_fault_bpfo.wav) | Axis 4 Bearing (`0.5847`) | $-16.16$ / $-1.41$ | Across `0.00–2.56 s`: metallic periodic ticking ($107.325\ \mathrm{Hz}$ ringing $3.4\ \mathrm{kHz}$ resonance); envelope BPFO SNR jumps to **$37.99\ \mathrm{dB}$** |
 >
-> **Blind Listening Self-Check**: Compare `ch19_birdsong_fm_chirp.wav` and `ch19_birdsong_aliased_8k.wav` at `0.12 s` and `0.76 s`—why does a smoothly rising bird chirp turn into a dipped-then-rising origami artifact after downsampling? Then listen to the bearing pair to pick out the crisp metallic clicking riding atop the low shaft hum.
+> **Listening check.** Compare the original with the 8 kHz aliased version. The first chirp starts at `0.12 s` and sweeps upward. Its aliased peak rises and then falls after crossing 4 kHz. The second chirp starts at `0.76 s` and originally sweeps downward. In the bearing pair, listen for short impulses over the low hum.
 
 <a name="sec-19-3-4"></a>
 

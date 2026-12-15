@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import re
 from types import SimpleNamespace
+from tempfile import TemporaryDirectory
 import unittest
 
 import numpy as np
@@ -142,6 +143,30 @@ class TestCapstone(unittest.TestCase):
             self.assertEqual(result["recall_probe"], {"actual": 2, "missed": [1]})
             self.assertEqual(result["curation_stats"],
                              dict(kept=2, quality=1, license=1, eval_leak=1, dup=1))
+            # Feed the published chapter example directly into the handbook.
+            directory = "chapters_en" if guide.name == "research_en" else "chapters"
+            chapter = next((ROOT / directory).glob("09_*.md")).read_text(encoding="utf8")
+            block = next(b for b in re.findall(r"(?ms)^`{3}json\n(.*?)^`{3}", chapter)
+                         if '"license_layers"' in b)
+            valid = json.loads(block)["license_layers"]
+            self.assertEqual(set(valid), {"code", "teacher_weights", "raw_audio_split", "consent_proof"})
+            invalid = [None, "UNKNOWN", {}, dict(valid, embedded_deps="MIT"),
+                       dict(valid, upstream_data="CC-BY-NC-4.0"), dict(valid, consent_proof="unverified")]
+            for field in valid:
+                invalid.append({k: v for k, v in valid.items() if k != field})
+                for tag in (None, False, [], "", " ", "UNKNOWN", "NC", "ND", "CC-BY-NC-4.0",
+                            "CC-BY-ND-4.0", "GPL-3.0", "AGPL-3.0", "LDC-Academic"):
+                    invalid.append(dict(valid, **{field: tag}))
+            with TemporaryDirectory() as work:
+                out = Path(work) / "kept.jsonl"
+                clip = ns["demo_records"][0].copy()
+                del clip["license_layers"]
+                rows = [clip] + [dict(clip, license_layers=entry) for entry in invalid]
+                rows.append(dict(clip, license_layers=valid))
+                stats = ns["curate_manifest"](rows, {}, out)
+                self.assertEqual(stats["license"], len(invalid) + 1)
+                self.assertEqual(stats["kept"], 1)
+                self.assertEqual(json.loads(out.read_text(encoding="utf8"))["meta"]["license_layers"], valid)
             for count, ok in ((99, True), (100, False), (101, False), (-1, False), (None, False)):
                 self.assertEqual(ns["clip_ok"](dict(clipped_count=count, sample_count=100000)), ok)
             self.assertFalse(ns["clip_ok"]({}))

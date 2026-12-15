@@ -17,11 +17,49 @@
 .venv/bin/python scripts/review_evidence.py --claim rt-cap
 ```
 
+<a id="dec-2026"></a>
+
+## 2026-12-15 新增研究导读 · New readings
+
+本版新增 22 篇 2026 年 12 月的论文和技术报告，以及一篇解释直通梯度方差的早期论文。点击章号进入教材，点击研究名称查阅指定版本的原文。论文与技术报告的结果均保留各自的实验条件。比较模型时，先明确哪一个变量发生了变化。
+
+This edition adds 22 December 2026 papers and reports plus an earlier paper on straight-through gradient variance. Use the chapter links to find the discussion and the study links to open the cited revisions. Identify what changed between experiments before comparing their results.
+
+| 章节 / Chapter | 原文 / Source | 阅读时核对 | Question to check |
+|---|---|---|---|
+| [1 中](../chapters/01_problem-definition.md#sec-1-1-2) · [EN](../chapters_en/01_problem-definition.md#sec-1-1-2) | [DuplexWorld-Omni](https://arxiv.org/html/2612.14354v1) | 环境在回复时改变，助手能否根据新线索继续完成任务？ | Does the agent act on scene changes that occur while it speaks? |
+| [2 中](../chapters/02_acoustic-frontends-ssl.md#sec-2-4-1) · [EN](../chapters_en/02_acoustic-frontends-ssl.md#sec-2-4-1) | [Mid-Layer Speech Alignment](https://arxiv.org/html/2612.14970v1) | 固定映射和数据，向冻结主干的哪一层注入语音？ | Which layer should receive speech features if the data and mapping stay fixed? |
+| [3 中](../chapters/03_neural-codecs-tokenizers.md#sec-3-3-3) · [EN](../chapters_en/03_neural-codecs-tokenizers.md#sec-3-3-3) | [Writability](https://arxiv.org/html/2612.14317v1) | 同一表示重建得准，生成器就一定容易学吗？ | Does faithful reconstruction imply an easy learning target? |
+| [4 中](../chapters/04_multistream-omni-architectures.md#sec-4-5-1) · [EN](../chapters_en/04_multistream-omni-architectures.md#sec-4-5-1) | [Sophon-Realtime v2](https://arxiv.org/html/2612.12517v1) | 首声出现时，哪些内容已经有足够证据说出口？ | Which claims can the system support when it starts speaking? |
+| [5 中](../chapters/05_asr-translation-speaker.md#sec-5-1-5) · [EN](../chapters_en/05_asr-translation-speaker.md#sec-5-1-5) | [Cohere Transcribe 2.0](https://arxiv.org/html/2612.19230v1) | 边界时间网格变细，实际误差也一定变小吗？ | How does timestamp resolution differ from measured error? |
+| [6 中](../chapters/06_tts-speech-generation.md#sec-6-1-5) · [EN](../chapters_en/06_tts-speech-generation.md#sec-6-1-5) | [AFTER](https://arxiv.org/html/2612.21839v1) | 合成器读到哪一个词，和用户已经听到哪个词有何区别？ | How does synthesis progress differ from the client playback cursor? |
+| [7 中](../chapters/07_audio-understanding-reasoning.md#sec-7-4-5) · [EN](../chapters_en/07_audio-understanding-reasoning.md#sec-7-4-5) | [Not All Audio Counts](https://arxiv.org/html/2612.13543v1) | 移除音频以后，适配带来的增益还剩多少？ | How much of an adaptation gain survives audio ablation? |
+| [8 中](../chapters/08_music-sfx-av-generation.md#sec-8-3-2) · [EN](../chapters_en/08_music-sfx-av-generation.md#sec-8-3-2) | [StemCue](https://arxiv.org/html/2612.17710v1) | 剪辑师如何分别限制对白、音乐和音效的起止？ | How can an editor control individual audio stems over time? |
+| [8 中](../chapters/08_music-sfx-av-generation.md#sec-8-4-3) · [EN](../chapters_en/08_music-sfx-av-generation.md#sec-8-4-3) | [Language-queried separation](https://arxiv.org/html/2612.22063v1) | 分离质量与提示相关性需要哪些独立听测？ | How can listeners score separation quality and prompt relevance separately? |
+| [9 中](../chapters/09_data-engineering-and-multimodal-pretraining.md#sec-9-4-2) · [EN](../chapters_en/09_data-engineering-and-multimodal-pretraining.md#sec-9-4-2) | [Qwen-Audio-3.1-Captioner](https://arxiv.org/html/2612.14740v1) | 事件从前一个窗口开始，当前窗口的时间坐标怎么写？ | How should a captioner time an event that began in a previous window? |
+| [10 中](../chapters/10_sft-preference-and-audio-rl.md#sec-10-4-1) · [EN](../chapters_en/10_sft-preference-and-audio-rl.md#sec-10-4-1) | [WaveRL](https://arxiv.org/html/2612.18324v1) | 师生词表不同时，如何通过波形评分？ | Can a teacher score speech from a different tokenizer? |
+| [10 中](../chapters/10_sft-preference-and-audio-rl.md#sec-10-4-3) · [EN](../chapters_en/10_sft-preference-and-audio-rl.md#sec-10-4-3) | [Binary gradient estimators](https://arxiv.org/pdf/2110.03549v2#page=7) | 低温时出现大梯度的概率怎样影响方差？ | How does the frequency of large gradients affect low-temperature variance? |
+| [11 中](../chapters/11_full-duplex-dialogue.md#sec-11-2-2) · [EN](../chapters_en/11_full-duplex-dialogue.md#sec-11-2-2) | [Fish Audio ATD](https://arxiv.org/html/2612.21921v1) | 怎样分别测量轮次预测、可撤回起草和真正发声？ | How do we time turn prediction, revocable drafting and audible output separately? |
+| [11 中](../chapters/11_full-duplex-dialogue.md#sec-11-3-5) · [EN](../chapters_en/11_full-duplex-dialogue.md#sec-11-3-5) | [X-Live](https://arxiv.org/html/2612.14829v1) | 说话与工具请求并发时，何时才能确认结果？ | When can a speaking agent confirm a concurrent action? |
+| [14 中](../chapters/14_evaluation-benchmarks-selection.md#sec-14-2-2) · [EN](../chapters_en/14_evaluation-benchmarks-selection.md#sec-14-2-2) | [VoiceJudge](https://arxiv.org/html/2612.18832v1) | 跨系统表现好的裁判能挑出同一系统的最佳候选吗？ | Can a cross-system judge rank takes from just one system? |
+| [14 中](../chapters/14_evaluation-benchmarks-selection.md#sec-14-3-3) · [EN](../chapters_en/14_evaluation-benchmarks-selection.md#sec-14-3-3) | [S2ST-VoiceEval](https://arxiv.org/html/2612.14337v2) | 换一种参照语言，音色相似度排序是否反转？ | Can changing the reference language reverse a speaker ranking? |
+| [14 中](../chapters/14_evaluation-benchmarks-selection.md#sec-14-4-5) · [EN](../chapters_en/14_evaluation-benchmarks-selection.md#sec-14-4-5) | [Cekura Bench](https://arxiv.org/html/2612.12131v1) | 让干扰跟随对话节点，怎样检查每次写入的工具参数？ | How can we align interruptions and check the exact tool arguments on each call? |
+| [15 中](../chapters/15_spatial-array-enhancement-bridge.md#sec-15-3-3) · [EN](../chapters_en/15_spatial-array-enhancement-bridge.md#sec-15-3-3) | [MovingListenerBench](https://arxiv.org/html/2612.19604v1) | 声源和听者分别移动时，模型能区分两者吗？ | Can a model distinguish listener motion from source motion? |
+| [16 中](../chapters/16_continuous-and-diffusion-audio-lm.md#sec-16-2-1) · [EN](../chapters_en/16_continuous-and-diffusion-audio-lm.md#sec-16-2-1) | [Hojo-TTS-Light V2](https://arxiv.org/html/2612.20795v1) | 连续潜帧预测和停止判断怎样分工？ | How does the model separate frame prediction from stopping? |
+| [17 中](../chapters/17_safety-watermarking-privacy.md#sec-17-2-4) · [EN](../chapters_en/17_safety-watermarking-privacy.md#sec-17-2-4) | [Tracing Shortcut Cues](https://arxiv.org/html/2612.15342v1) | 模型依赖的是原始语料，还是训练时裁剪出来的线索？ | Does the detector rely on cues introduced by preprocessing? |
+| [17 中](../chapters/17_safety-watermarking-privacy.md#sec-17-2-4) · [EN](../chapters_en/17_safety-watermarking-privacy.md#sec-17-2-4) | [SRDF](https://arxiv.org/html/2612.17016v1) | 语音内容真实，声道间的空间关系也真实吗？ | Can genuine speech contain reconstructed spatial cues? |
+| [18 中](../chapters/18_embodied-av-avatars-gui-agents.md#sec-18-5-1) · [EN](../chapters_en/18_embodied-av-avatars-gui-agents.md#sec-18-5-1) | [ELLSA-Bench](https://arxiv.org/html/2612.11226v1) | 哪些动作时序错误不会出现在最终文字记录中？ | Which errors in action timing are invisible in a final transcript? |
+| [19 中](../chapters/19_clinical-neuro-and-scientific-acoustics.md#sec-19-2) · [EN](../chapters_en/19_clinical-neuro-and-scientific-acoustics.md#sec-19-2) | [EEG vowel detection](https://arxiv.org/html/2612.21590v1) | 耳语条件下的元音检测能证明什么？ | What can vowel detection during whispered speech establish? |
+
+**上游版本。** 2026-12-15 逐项查询了 244 个 GitHub 仓库与 7 个 Hugging Face 项目的固定提交。全部 251 个提交可解析，其中 54 项与查询时的默认分支版本不同。复现教材先按锁表取版本，再单独评估升级影响。查询提交不涉及运行上游代码、复测模型或重新审定许可证。
+
+**Pinned revisions.** On 2026-12-15 all 244 GitHub and 7 Hugging Face pins resolved. In 54 cases the default revision differed. Reproduce the pinned revision first, then evaluate upgrades separately. The metadata check did not run upstream software, reproduce scores or reassess licenses.
+
 ## 从论文到具体命题
 
 离线课程站的“查找原始依据”入口支持输入 `2510.07978`、`B46`、`WorldSense` 或 `rt-cap`。用空格组合多个检索词。离线检索不请求外部网站，打开论文或项目链接需要联网。
 
-原有命题记录涉及 29 个 arXiv 基础编号。[补充核读表](../reports/paper_readings.tsv)为其余 840 个编号各选一处中英文语境，列出原文版本、段落位置、可支持的命题和适用边界。摘要只能支持其实际披露的内容。查找指定版本时，其他版本的摘记不会自动并入。
+原有命题记录涉及 29 个 arXiv 基础编号。[补充核读表](../reports/paper_readings.tsv)为其余 863 个编号各选一处中英文语境，列出原文版本、段落位置、可支持的命题和适用边界。摘要只能支持其实际披露的内容。查找指定版本时，其他版本的摘记不会自动并入。
 
 `verdict_at_review` 表示核读时的判定。`supported` 限于所列命题，`limited` 表示仅有部分支持，`contradicted` 表示与核读时的稿件冲突，`bibliography` 仅记录书目主题。`passage` 标明这段教材相对 `c4af676` 有无改动。改动标志无法证明同一文献在全书的每处引用均正确。一段也可能引用多篇论文，改动未必针对某个特定编号。
 
@@ -89,7 +127,7 @@
 
 ## English
 
-Use **Source finder** in the offline course to search by model, ID, paper revision or exercise. Combine terms with spaces. Only the source links require a network connection. The [additional readings](../reports/paper_readings.tsv) cover one bilingual passage for each of the 840 IDs outside the 29 arXiv papers represented in the claim ledger. The evidence and scope notes are in Chinese. Search results also include the paper title and source location.
+Use **Source finder** in the offline course to search by model, ID, paper revision or exercise. Combine terms with spaces. Only the source links require a network connection. The [additional readings](../reports/paper_readings.tsv) cover one bilingual passage for each of the 863 IDs outside the 29 arXiv papers represented in the claim ledger. The evidence and scope notes are in Chinese. Search results also include the paper title and source location.
 
 Read `verdict_at_review` against the passage at review time. A record can support a narrow assertion, limit it, contradict the earlier text, or describe a bibliography entry only. The `passage` flag describes a textual change since `c4af676`. Check the source before extending any conclusion to other passages. For benchmark conditions, see the [catalog](../reports/catalog_readings.tsv) and [matrix guide](benchmark-sources.md#english).
 

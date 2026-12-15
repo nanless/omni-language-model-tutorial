@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8f183a94afe5">
+<meta name="tutorial-source-digest" content="d86a6c98e5e8">
 <title>手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -401,7 +401,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="../index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -786,7 +786,7 @@ pip install -r requirements.txt
 <td style="text-align: center;"><code>E18-01</code>～<code>E18-12</code><br><strong>12 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch18.chapter18_experiments</code></td>
 <td style="text-align: left;"><code>ch18/core/{multiclock_sync, avatar_rendering, gui_and_audiovla}.py</code></td>
-<td style="text-align: left;">24 kHz 音频主时钟 × 25–30 fps 动作 × 10 Hz 机器人同步、EBU R37 <code>[-60,+40] ms</code> / ITU-R BT.1359-1 口型窗与 VoiceGuard &lt;100 ms 急停</td>
+<td style="text-align: left;">24 kHz 音频主时钟 × 25–30 fps 动作 × 10 Hz 机器人同步、EBU R37 <code>[-60,+40] ms</code> / ITU-R BT.1359-1 口型窗与 VoiceGuard 停止时延。原型 20 次试验从口令结束至最后一次关节运动的中位数为 210 ms。E18-10 假设的 65 ms 仅计到开始制动</td>
 </tr>
 <tr>
 <td style="text-align: left;"><a href="../19_clinical-neuro-and-scientific-acoustics.html"><code>19_clinical-neuro-and-scientific-acoustics.md</code></a><br>第 19 章 · 临床、神经与生物工业声学</td>
@@ -848,7 +848,7 @@ pip install -r requirements.txt
 <td style="text-align: left;"><code>ch03/audio/</code></td>
 <td style="text-align: center;"><strong>8</strong></td>
 <td style="text-align: left;"><code>ch03/examples/generate_ch03_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">参考音 vs RVQ <code>Q=1/2/4</code>（50～200 bps）渐进清晰、FSQ 3 级 vs 8 级网格、硬切块爆音 vs OLA 平滑拼接</td>
+<td style="text-align: left;">参考音 vs RVQ <code>Q=1/2/4</code>（索引 50～200 bps，重建另用参考相位及不同强度的相位扰动）、FSQ 3 级 vs 8 级网格、硬切块爆音 vs OLA 平滑拼接</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>ch04/audio/</code></strong></td>
@@ -860,7 +860,7 @@ pip install -r requirements.txt
 <td style="text-align: left;"><code>ch05/audio/</code></td>
 <td style="text-align: center;"><strong>6</strong></td>
 <td style="text-align: left;"><code>ch05/examples/generate_ch05_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">干净语音、5 dB 低信噪比、静音幻觉诱发段、说话人 A/B 参考与双讲重叠混音</td>
+<td style="text-align: left;">干净语音、全段信噪比 5 dB、静音幻觉诱发段、说话人 A/B 参考与双讲重叠混音</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch06/audio/</code></td>
@@ -872,7 +872,7 @@ pip install -r requirements.txt
 <td style="text-align: left;"><code>ch07/audio/</code></td>
 <td style="text-align: center;"><strong>6</strong></td>
 <td style="text-align: left;"><code>ch07/examples/generate_ch07_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">兴奋/平静/迟疑副语言情绪、警报+人声与雨声+风铃声学场景、事件先后时序 <code>A→B</code> vs <code>B→A</code></td>
+<td style="text-align: left;">兴奋/平静/迟疑副语言情绪、警报+人声与雨声+风铃声学场景（两段分别设定峰值，不能直接比响度）、事件先后时序 <code>A→B</code> vs <code>B→A</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch08/audio/</code></td>
@@ -884,13 +884,13 @@ pip install -r requirements.txt
 <td style="text-align: left;"><strong><code>ch09/audio/</code></strong></td>
 <td style="text-align: center;"><strong>4</strong></td>
 <td style="text-align: left;"><code>ch09/examples/generate_ch09_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;"><strong>新增数据清洗与塌缩对照</strong>：<code>ch09_wild_noisy_bgm_clipped.wav</code>（2.88 dB SNR + 60 Hz 嗡声 + 2.71% 削波）vs <code>ch09_emilia_cleaned_speech.wav</code>（46.9 dB 清洗语音）；<code>ch09_collapse_gen0_natural_prosody.wav</code>（$f_0$ 标准差为 33.57 Hz）vs <code>ch09_collapse_gen8_monotone.wav</code>（第 8 代标准差为 1.44 Hz，方差降 99.82%）</td>
+<td style="text-align: left;"><strong>合成示例</strong>。由干净参考添加干扰，两条音高轨迹独立设定，未做递归训练。<code>ch09_wild_noisy_bgm_clipped.wav</code>（2.88 dB SNR + 60 Hz 嗡声 + 2.71% 削波）vs <code>ch09_emilia_cleaned_speech.wav</code>（干净参考）；<code>ch09_collapse_gen0_natural_prosody.wav</code>（$f_0$ 标准差为 33.57 Hz）vs <code>ch09_collapse_gen8_monotone.wav</code>（模拟平调标准差为 1.44 Hz，方差降 99.82%）</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>ch10/audio/</code></strong></td>
 <td style="text-align: center;"><strong>4</strong></td>
 <td style="text-align: left;"><code>ch10/examples/generate_ch10_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;"><strong>新增音频 RL 对齐对照</strong>：<code>ch10_wer_reward_hacking_robotic.wav</code>（3.20 s 机械平调 142 Hz + 240 ms 顿读）vs <code>ch10_prosody_kl_guarded_natural.wav</code>（2.20 s 自然韵律）；<code>ch10_grpo_collapse_high_temp_jitter.wav</code>（帧间跳变 63.31 Hz + 卡顿毛刺）vs <code>ch10_gspo_aligned_smooth_speech.wav</code>（3.50 Hz 顺滑基频）</td>
+<td style="text-align: left;"><strong>合成音频对照</strong>。脚本设定基频并插入卡顿。数值取自合成器轨迹，不能用于比较训练算法。<code>ch10_wer_reward_hacking_robotic.wav</code>（3.20 s 机械平调 142 Hz + 240 ms 顿读）vs <code>ch10_prosody_kl_guarded_natural.wav</code>（2.20 s 自然韵律）；<code>ch10_grpo_collapse_high_temp_jitter.wav</code>（帧间跳变 63.31 Hz + 卡顿毛刺）vs <code>ch10_gspo_aligned_smooth_speech.wav</code>（3.50 Hz 顺滑基频）</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch11/audio/</code></td>
@@ -914,19 +914,19 @@ pip install -r requirements.txt
 <td style="text-align: left;"><code>ch15/audio/</code></td>
 <td style="text-align: center;"><strong>8</strong></td>
 <td style="text-align: left;"><code>ch15/examples/generate_ch15_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">带噪混响输入、激进降噪音乐噪声、观测叠加平衡、生成式重建、FOA 左右 $\pm 45^\circ$ 双耳渲染 vs 单声道空间坍缩、助听器 12 ms vs 2 ms 梳状滤波</td>
+<td style="text-align: left;">带噪混响输入、激进降噪音乐噪声、观测叠加平衡、干净合成参考、FOA 左右 $\pm 45^\circ$ 双耳渲染 vs 单声道空间坍缩、助听器 12 ms vs 2 ms 梳状滤波</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch16/audio/</code></td>
 <td style="text-align: center;"><strong>6</strong></td>
 <td style="text-align: left;"><code>ch16/examples/generate_ch16_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">参考短语、低码率离散蜂鸣、无 $\sigma$-VAE 连续自回归漂移 vs $\sigma$-VAE 稳定生成、离散扩散 2 步 vs 8 步并行解掩</td>
+<td style="text-align: left;">参考短语、低码率离散化与人工添加的蜂鸣、无 $\sigma$-VAE 连续自回归漂移 vs $\sigma$-VAE 稳定生成、离散扩散 2 步 vs 8 步并行解掩</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch17/audio/</code></td>
 <td style="text-align: center;"><strong>8</strong></td>
 <td style="text-align: left;"><code>ch17/examples/generate_ch17_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">真实参考、局部拼接篡改、高频对抗扰动、环境音提示注入、波形水印洁净 vs RVQ 重编码被洗掉 vs 潜空间水印存活、McAdams 声纹匿名</td>
+<td style="text-align: left;">合成参考、局部拼接篡改、高频对抗扰动、环境音提示注入、波形水印洁净 vs RVQ 重编码被洗掉 vs 潜空间水印存活、McAdams 声纹匿名</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch18/audio/</code></td>
@@ -1012,8 +1012,8 @@ pip install -r requirements.txt
 <td style="text-align: left;"><strong>Lab 5</strong><br><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html"><code>lab05_grpo_diffro_alignment.html</code></a></td>
 <td style="text-align: center;"><code>★★★ 算法深潜</code><br><strong>4 个聚焦标签页</strong></td>
 <td style="text-align: center;">第 10 章、附录 C</td>
-<td style="text-align: left;"><strong>Tab 1</strong> WER 奖励投机 A/B 试听与 DuplexPO 掩码 · <strong>Tab 2</strong> GRPO 零方差 · <strong>Tab 3</strong> GSPO 与 GRPO 的路由稳定性 · <strong>Tab 4</strong> DiffRO 温度与直通方差</td>
-<td style="text-align: left;"><strong>双反例</strong>：A. <strong>全相同奖励组零方差坍塌</strong>（$\sigma_R=0 \Rightarrow \hat{A}_j \equiv 0$）；B. <strong>单指标 WER reward hacking</strong>（实听平调机械腔）</td>
+<td style="text-align: left;"><strong>Tab 1</strong> WER 与模拟自然度、DuplexPO 窗口掩码 · <strong>Tab 2</strong> GRPO 零方差 · <strong>Tab 3</strong> GSPO 与 GRPO 路由稳定性 · <strong>Tab 4</strong> DiffRO 温度与直通方差</td>
+<td style="text-align: left;">A. 同分组优势归零。B. 代理 WER 降低，合成音调变平。掩码只隔离局部偏导，共享参数仍能影响窗外。模拟推理分与论文表 4 分开列出。</td>
 <td style="text-align: left;"><code>ch10/core/grpo_dpo_diffro_toy.py</code></td>
 </tr>
 <tr>
@@ -1021,7 +1021,7 @@ pip install -r requirements.txt
 <td style="text-align: center;"><code>★★★ 部署深潜</code><br><strong>2 个聚焦标签页（<code>6A / 6B</code>）</strong></td>
 <td style="text-align: center;">第 13、15 章、附录 C</td>
 <td style="text-align: left;">拆分为 <strong><code>6A / 6B</code> 双聚焦标签页</strong>：<strong><code>6A</code>（第 13 章）</strong> 7B / 30B-A3B 三子系统独立精度、H100 显存并发计算器与激活峰度 $\kappa$ 滑块；<strong><code>6B</code>（第 15 章）</strong> 可拖拽 2D 方位角罗盘、AmbiX FOA 有功声强与双耳试听</td>
-<td style="text-align: left;"><strong>双反例</strong>：A（<code>6A</code>）. <strong>声码器全 INT4 量化</strong>（PESQ 跌至 2.32 并实听金属电流底噪）；B（<code>6B</code>）. <strong>FOA 单声道混缩</strong>（有功声强归零、声像坍缩正中）</td>
+<td style="text-align: left;">A. T-Mimi 表 2 的 50k 步 PESQ-WB 依次为混合精度 2.99、全 INT8 2.74、全 INT4 2.32。蜂鸣由网页合成。B. 单声道混缩时有功声强归零。</td>
 <td style="text-align: left;"><code>ch13/core/kv_cache_vram.py</code><br><code>ch13/core/hetero_quantization.py</code><br><code>ch15/core/spatial_foa_bridge.py</code></td>
 </tr>
 </tbody>
@@ -1030,7 +1030,7 @@ pip install -r requirements.txt
 <p>全部 <strong>6 个实验室（<code>lab01</code>～<code>lab06</code>）</strong>均将纯数学与 DSP 逻辑完整隔离在 <code>&lt;script id="lab-model"&gt;</code> 代码块中，分别导出确定性模型对象 <strong><code>Lab1</code>～<code>Lab6</code></strong>。零外部依赖验证脚本 <a href="../../assets/readme/lab/export-labs.mjs"><code>assets/readme/lab/export-labs.mjs</code></a> 在沙盒 <code>vm.Context</code> 与轻量级 DOM/Canvas/AudioContext 模拟环境中一次性完成三类验收：</p>
 <ol>
 <li><strong>离线与听觉安全门禁</strong>：校验 0 外链 CDN、0 自动播放或初始化期自动发声，且全部 5 个含音频实验室均展示音量安全提示并守住固定共享导出增益；</li>
-<li><strong>数值与声学不变量</strong>：直接执行 <code>Lab1</code>～<code>Lab6</code> 核验 RVQ SNR 阶梯、Delay Pattern 与 10 min Flatten 步数/KV 显存、OT-CFM/CFG 削波率、1150 ms vs 320 ms 打断状态机、GRPO 零方差与 GSPO 方差压缩、T-Mimi PESQ 与 FOA 单声道坍缩；</li>
+<li><strong>数值与声学不变量</strong>。脚本检查预设 SNR、Delay Pattern 步数、KV 缓存、CFG 削波估计、打断状态机、GRPO 同分组和 GSPO 方差。另核对模拟自然度、局部掩码偏导、T-Mimi 表 2 的 50k 步指标和 FOA 单声道混缩。</li>
 <li><strong>双语零泄漏验收</strong>：以 <code>?lang=en</code> 遍历全部模式与反例开关，断言标题、DOM、<code>aria-label</code> 与所有 Canvas <code>fillText/strokeText</code> 输出均为 <strong>0 残留 CJK 字符</strong>。</li>
 </ol>
 <pre><code class="language-bash"># 规范一键全量核验 6 个实验室（含详细数值与 ?lang=en 零 CJK 报告）
@@ -1074,13 +1074,13 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 <p><strong>面向贡献者与审校人员</strong>：普通学习者完成 §1～§5 即可覆盖全部学习与实验内容；仅在修改核心算法、重绘 169 张插图或新增 WAV 资产时，须按本节契约执行全量门禁。</p>
 </blockquote>
 <h3 id="sec-6-1">6.1 同组共享导出增益与 <code>io_contracts.py</code> 五项铁律</h3>
-<p>直接核验 <code>codes/chapters/ch00/examples/generate_ch00_audio.py</code> 与 <a href="../../codes/chapters/ch00/io_contracts.py"><code>codes/chapters/ch00/io_contracts.py</code></a>，全仓音频与报告资产严格执行五项铁律：</p>
+<p>检查各章的音频生成器时，可从 <code>codes/chapters/ch00/examples/generate_ch00_audio.py</code> 与 <a href="../../codes/chapters/ch00/io_contracts.py"><code>io_contracts.py</code></a> 入手。第 0 章记录了输入文件摘要。其余章节的复现范围见下文。</p>
 <ol>
-<li><strong>同组共享显式导出增益（<code>shared_group_gain_no_per_file_peak_norm</code>）</strong>：同一对照实验组内所有 WAV 乘以相同 <code>export_gain</code>，不做逐文件峰值归一化；编码前校验 <code>peak_linear &lt;= 0.999</code> 并施加 20 ms 平方正弦淡入淡出消除首尾爆音。</li>
-<li><strong>bit 级确定性 PCM16 编码</strong>：使用双精度 <code>float64</code> 合成，经 <code>np.rint(scaled * 32768.0)</code>（向偶舍入、无抖动）裁剪至 <code>[-32768, 32767]</code> 后写入小端 16-bit WAV，确保跨平台逐字节一致的 SHA-256 摘要。</li>
+<li><strong>同组导出增益</strong>。同组 WAV 共用导出倍数。另查生成阶段有无单独调平，例如第 7 章两条场景音在导出前各设峰值。第 0 章采用 20 ms 平方正弦淡入淡出，其余各章需单独检查端点。</li>
+<li><strong>PCM16 编码</strong>。第 0 章用 <code>np.rint(scaled * 32768.0)</code> 向偶舍入并限制到 <code>[-32768, 32767]</code>，其余 17 套以 32767 为倍数取整。各章均写入小端有符号 16 位 PCM，逐字节核对时要使用对应的倍数。</li>
 <li><strong>安全听觉前端规范</strong>：所有 HTML <code>&lt;audio&gt;</code> 标签禁用自动播放并默认附音量安全提示。</li>
 <li><strong><code>io_contracts.py</code> 六大文件与 JSON 前置契约</strong>：<code>validate_parent_chain</code> 阻断父路径穿越与符号链接异常；<code>validate_asset_directory</code> 校验目录成员完整集合；<code>strict_json_loads</code> 拒绝重复键及 <code>NaN</code>/<code>Infinity</code>；<code>same_metadata</code> 递归校验类型与值；<code>validate_report_destination</code> 与 <code>write_json_report</code> 经同目录临时文件 <code>os.replace</code> 原子落盘。</li>
-<li><strong>只读 <code>--check</code> 校验协议</strong>：运行 <code>generate_chXX_audio --check</code> 时在内存中重算全部 WAV，比对生成器 SHA-256、<code>MANIFEST.json</code> 与磁盘字节，全程零写入、零修改。</li>
+<li><strong>只读核验</strong>。18 套生成器的 <code>--check</code> 都在内存中重算 WAV，再核对清单与磁盘字节。只有第 0 章清单的 <code>generator_inputs</code> 另存生成器、数学核与 I/O 模块的 SHA-256。其余 17 套验证产物一致性，不能据此断定源码未变。</li>
 </ol>
 <h3 id="sec-6-2">6.2 全仓非循环单元测试与便携 CI 门禁命令</h3>
 <p>单元测试遵循<strong>非循环验证原则</strong>：所有数值断言均来自纸笔闭式解析解（Nyquist 混叠频率、SQNR 理论值、CTC 6 路径穷举和）、中心有限差分梯度核对（STE、CTC、DPO、SimPO、GRPO、DiffRO 相对误差 <code>&lt; 1e-6</code>）或物理守恒律（Parseval 能量守恒、CTMC 概率守恒与 $\mathrm{SO}(3)$ 等变性），不以被测函数自身的输出作为期望值。</p>
@@ -1114,8 +1114,8 @@ node assets/readme/lab/check-labs-browser.mjs
     </div>
     
     <footer class="footer-meta">
-      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>8f183a94afe5</code></div>
+      <div>信息截止：2026-12-15</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
     </footer>
   </main>
 </div>

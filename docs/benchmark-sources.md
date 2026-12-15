@@ -2,7 +2,7 @@
 
 [English](#english)
 
-[历史快照](../reports/snapshots/2026-12.json)保留 2026-12-08 的记录，[独立摘录](../reports/benchmark_sources.json)按版本、子表、模型、原表行名和列名给出复核依据。读者引用数字时先看 `review`、`reviewed_metric`、`reviewed_value` 和 `locator`。快照的 `metric` 与 `value` 用于追溯旧记录。两套值保留在同一行，原始路径仍能定位。
+[2026-12-15 版快照](../reports/snapshots/2026-12.json)保留各来源原始测量值，[独立摘录](../reports/benchmark_sources.json)按版本、子表、模型、原表行名和列名给出复核依据。读者引用数字时先看 `review`、`reviewed_metric`、`reviewed_value` 和 `locator`。快照的 `metric` 与 `value` 用于追溯旧记录。两套值保留在同一行，原始路径仍能定位。
 
 在仓库根目录运行以下命令。命令仅读取本地资料，导出时请选择新的文件名。
 

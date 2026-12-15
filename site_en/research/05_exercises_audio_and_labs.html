@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7f712310fb59">
+<meta name="tutorial-source-digest" content="1e98c989992c">
 <title>HB-05 · 338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -407,7 +407,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="../index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-15</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -791,7 +791,7 @@ pip install -r requirements.txt
 <td style="text-align: center;"><code>E18-01</code>–<code>E18-12</code><br><strong>12 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch18.chapter18_experiments</code></td>
 <td style="text-align: left;"><code>ch18/core/{multiclock_sync, avatar_rendering, gui_and_audiovla}.py</code></td>
-<td style="text-align: left;">24 kHz audio master clock x 25–30 fps motion x 10 Hz robot sync, EBU R37 <code>[-60,+40] ms</code> / ITU-R BT.1359-1 lip-sync windows, &lt;100 ms VoiceGuard e-stop</td>
+<td style="text-align: left;">24 kHz audio master clock x 25–30 fps motion x 10 Hz robot sync, EBU R37 <code>[-60,+40] ms</code> / ITU-R BT.1359-1 lip-sync windows, VoiceGuard stop latency. In 20 prototype trials the median from command end to last joint motion was 210 ms. E18-10 assumes 65 ms to braking onset</td>
 </tr>
 <tr>
 <td style="text-align: left;"><a href="../19_clinical-neuro-and-scientific-acoustics.html"><code>19_clinical-neuro-and-scientific-acoustics.md</code></a><br>Ch. 19: Clinical, Neural, Bio &amp; Industrial</td>
@@ -853,7 +853,7 @@ pip install -r requirements.txt
 <td style="text-align: left;"><code>ch03/audio/</code></td>
 <td style="text-align: center;"><strong>8</strong></td>
 <td style="text-align: left;"><code>ch03/examples/generate_ch03_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;">Reference vs. RVQ <code>Q=1/2/4</code> (50–200 bps) progression, 3-level vs. 8-level FSQ grid, hard-cut clicks vs. OLA</td>
+<td style="text-align: left;">Reference vs. RVQ <code>Q=1/2/4</code> (50–200 bps for indices, plus reference phase with varying jitter for reconstruction), 3-level vs. 8-level FSQ grid, hard-cut clicks vs. OLA</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>ch04/audio/</code></strong></td>
@@ -865,7 +865,7 @@ pip install -r requirements.txt
 <td style="text-align: left;"><code>ch05/audio/</code></td>
 <td style="text-align: center;"><strong>6</strong></td>
 <td style="text-align: left;"><code>ch05/examples/generate_ch05_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;">Clean speech, 5 dB noisy speech, silence hallucination trigger, speakers A/B, double-talk overlap mix</td>
+<td style="text-align: left;">Clean speech, 5 dB SNR over the whole clip, silence hallucination trigger, speakers A/B, double-talk overlap mix</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch06/audio/</code></td>
@@ -877,7 +877,7 @@ pip install -r requirements.txt
 <td style="text-align: left;"><code>ch07/audio/</code></td>
 <td style="text-align: center;"><strong>6</strong></td>
 <td style="text-align: left;"><code>ch07/examples/generate_ch07_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;">Excited/calm/hesitant paralinguistics, alarm+voice and rain+chimes scenes, temporal order <code>A-&gt;B</code> vs. <code>B-&gt;A</code></td>
+<td style="text-align: left;">Excited/calm/hesitant paralinguistics, alarm+voice and rain+chimes scenes (separately set peaks preclude loudness comparisons), temporal order <code>A-&gt;B</code> vs. <code>B-&gt;A</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch08/audio/</code></td>
@@ -889,13 +889,13 @@ pip install -r requirements.txt
 <td style="text-align: left;"><strong><code>ch09/audio/</code></strong></td>
 <td style="text-align: center;"><strong>4</strong></td>
 <td style="text-align: left;"><code>ch09/examples/generate_ch09_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;"><strong>New curation &amp; collapse contrasts</strong>: <code>ch09_wild_noisy_bgm_clipped.wav</code> (2.88 dB SNR + 60 Hz hum + 2.71% clipping) vs. <code>ch09_emilia_cleaned_speech.wav</code> (46.9 dB cleaned); <code>ch09_collapse_gen0_natural_prosody.wav</code> (standard deviation of $f_0$ at 33.57 Hz) vs. <code>ch09_collapse_gen8_monotone.wav</code> (generation 8 standard deviation of 1.44 Hz, variance down 99.82%)</td>
+<td style="text-align: left;"><strong>Synthetic examples.</strong> The generator adds interference to a clean reference and sets two pitch contours independently, without recursive training.  <code>ch09_wild_noisy_bgm_clipped.wav</code> (2.88 dB SNR + 60 Hz hum + 2.71% clipping) vs. <code>ch09_emilia_cleaned_speech.wav</code> (clean reference); <code>ch09_collapse_gen0_natural_prosody.wav</code> (standard deviation of $f_0$ at 33.57 Hz) vs. <code>ch09_collapse_gen8_monotone.wav</code> (simulated monotone standard deviation of 1.44 Hz, variance down 99.82%)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>ch10/audio/</code></strong></td>
 <td style="text-align: center;"><strong>4</strong></td>
 <td style="text-align: left;"><code>ch10/examples/generate_ch10_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;"><strong>New audio-RL alignment contrasts</strong>: <code>ch10_wer_reward_hacking_robotic.wav</code> (3.20 s flat 142 Hz + 240 ms robotic pauses) vs. <code>ch10_prosody_kl_guarded_natural.wav</code> (2.20 s natural prosody); <code>ch10_grpo_collapse_high_temp_jitter.wav</code> (63.31 Hz frame jump + stutter) vs. <code>ch10_gspo_aligned_smooth_speech.wav</code> (3.50 Hz smooth pitch)</td>
+<td style="text-align: left;"><strong>Synthetic contrasts.</strong> The generator sets the pitch trajectories and inserts stutters. The values describe the control trajectories and cannot establish a difference between training algorithms.  <code>ch10_wer_reward_hacking_robotic.wav</code> (3.20 s flat 142 Hz + 240 ms robotic pauses) vs. <code>ch10_prosody_kl_guarded_natural.wav</code> (2.20 s natural prosody); <code>ch10_grpo_collapse_high_temp_jitter.wav</code> (63.31 Hz frame jump + stutter) vs. <code>ch10_gspo_aligned_smooth_speech.wav</code> (3.50 Hz smooth pitch)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch11/audio/</code></td>
@@ -919,19 +919,19 @@ pip install -r requirements.txt
 <td style="text-align: left;"><code>ch15/audio/</code></td>
 <td style="text-align: center;"><strong>8</strong></td>
 <td style="text-align: left;"><code>ch15/examples/generate_ch15_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;">Noisy/reverberant input, aggressive musical noise, observation-addition balance, generative rebuild, FOA $\pm 45^\circ$ binaural vs. mono collapse, 12 ms vs. 2 ms hearing-aid comb</td>
+<td style="text-align: left;">Noisy/reverberant input, aggressive musical noise, observation-addition balance, clean synthetic reference, FOA $\pm 45^\circ$ binaural vs. mono collapse, 12 ms vs. 2 ms hearing-aid comb</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch16/audio/</code></td>
 <td style="text-align: center;"><strong>6</strong></td>
 <td style="text-align: left;"><code>ch16/examples/generate_ch16_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;">Reference phrase, low-rate discrete buzz, continuous AR drift without $\sigma$-VAE vs. stable $\sigma$-VAE, 2-step vs. 8-step parallel discrete unmasking</td>
+<td style="text-align: left;">Reference phrase, coarse quantization with added synthetic buzz, continuous AR drift without $\sigma$-VAE vs. stable $\sigma$-VAE, 2-step vs. 8-step parallel discrete unmasking</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch17/audio/</code></td>
 <td style="text-align: center;"><strong>8</strong></td>
 <td style="text-align: left;"><code>ch17/examples/generate_ch17_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;">Real ref, partial splice tamper, high-freq adversarial perturbation, ambient prompt injection, waveform watermark clean vs. washed by RVQ vs. latent survival, McAdams anonymization</td>
+<td style="text-align: left;">Synthetic reference, partial splice tamper, high-freq adversarial perturbation, ambient prompt injection, waveform watermark clean vs. washed by RVQ vs. latent survival, McAdams anonymization</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch18/audio/</code></td>
@@ -1017,8 +1017,8 @@ pip install -r requirements.txt
 <td style="text-align: left;"><strong>Lab 5</strong><br><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en"><code>lab05_grpo_diffro_alignment.html</code></a></td>
 <td style="text-align: center;"><code>★★★ Deep Dive</code><br><strong>4 Focused Tabs</strong></td>
 <td style="text-align: center;">Ch. 10, App. C</td>
-<td style="text-align: left;"><strong>Tab 1</strong> WER reward hacking A/B listening and DuplexPO masking · <strong>Tab 2</strong> GRPO zero variance · <strong>Tab 3</strong> GSPO and GRPO routing stability · <strong>Tab 4</strong> DiffRO temperature and straight-through variance</td>
-<td style="text-align: left;"><strong>Dual counterexamples</strong>: A. <strong>All-identical reward group zero-variance collapse</strong> ($\sigma_R=0 \Rightarrow \hat{A}_j \equiv 0$); B. <strong>Single-metric WER reward hacking</strong> (audible flat robotic monotone)</td>
+<td style="text-align: left;"><strong>Tab 1</strong> WER, simulated naturalness and DuplexPO masking · <strong>Tab 2</strong> GRPO zero variance · <strong>Tab 3</strong> GSPO and GRPO routing stability · <strong>Tab 4</strong> DiffRO temperature and straight-through variance</td>
+<td style="text-align: left;">A. Tied rewards give zero advantages. B. Proxy WER falls while synthesized pitch flattens. Masking affects local derivatives. Shared weights can still affect outside positions. Simulated reasoning scores are separate from Table 4.</td>
 <td style="text-align: left;"><code>ch10/core/grpo_dpo_diffro_toy.py</code></td>
 </tr>
 <tr>
@@ -1026,7 +1026,7 @@ pip install -r requirements.txt
 <td style="text-align: center;"><code>★★★ Serving Deep Dive</code><br><strong>2 Focused Tabs (<code>6A / 6B</code>)</strong></td>
 <td style="text-align: center;">Ch. 13, 15, App. C</td>
 <td style="text-align: left;"><strong><code>6A / 6B</code> split tabs</strong>: <strong><code>6A</code> (Ch. 13)</strong> 7B / 30B-A3B per-subsystem precision &amp; H100 VRAM concurrency calculator + activation kurtosis slider; <strong><code>6B</code> (Ch. 15)</strong> draggable 2D azimuth compass, AmbiX FOA active intensity, and binaural stereo playback</td>
-<td style="text-align: left;"><strong>Dual counterexamples</strong>: A (<code>6A</code>). <strong>All-INT4 vocoder</strong> (PESQ plunges to 2.32 with audible metallic buzz); B (<code>6B</code>). <strong>FOA mono downmix</strong> (active intensity collapses to zero; azimuth vanishes)</td>
+<td style="text-align: left;">A. At 50k steps, T-Mimi Table 2 gives PESQ-WB of 2.99 for mixed precision, 2.74 for all INT8 and 2.32 for all INT4. The page synthesizes the buzz. B. Mono downmix removes active intensity.</td>
 <td style="text-align: left;"><code>ch13/core/kv_cache_vram.py</code><br><code>ch13/core/hetero_quantization.py</code><br><code>ch15/core/spatial_foa_bridge.py</code></td>
 </tr>
 </tbody>
@@ -1035,7 +1035,7 @@ pip install -r requirements.txt
 <p>All <strong>6 browser labs (<code>lab01</code>–<code>lab06</code>)</strong> isolate pure math and DSP inside a <code>&lt;script id="lab-model"&gt;</code> block exporting <strong><code>Lab1</code>–<code>Lab6</code></strong>. The zero-dependency Node.js verifier <a href="../../assets/readme/lab/export-labs.mjs"><code>assets/readme/lab/export-labs.mjs</code></a> executes every model inside a <code>vm.Context</code> sandbox to enforce three gates:</p>
 <ol>
 <li><strong>Offline &amp; audio-safety policy</strong>: Asserts zero external CDN links, zero autoplay or init-time audio calls, and visible volume-safety notices with fixed shared export gain across all five audio labs;</li>
-<li><strong>Numerical &amp; acoustic invariants</strong>: Exercises <code>Lab1</code>–<code>Lab6</code> directly to assert RVQ SNR progression, Delay Pattern and 10 min Flatten step/KV totals, OT-CFM/CFG clipping, 1150 ms vs. 320 ms barge-in transitions, GRPO zero-variance and GSPO variance compression, T-Mimi PESQ, and FOA mono collapse;</li>
+<li><strong>Numerical and acoustic checks.</strong> The script checks preset SNR, delay schedules, KV memory, estimated CFG clipping, interruption states, tied GRPO rewards and GSPO variance. It also verifies simulated naturalness, local masked derivatives, T-Mimi Table 2 metrics at 50k steps and FOA mono downmixing.</li>
 <li><strong>Zero-CJK <code>?lang=en</code> bilingual check</strong>: Traverses every mode and counterexample under <code>?lang=en</code>, asserting <strong>0 stray CJK characters</strong> across <code>document.title</code>, <code>aria-label</code>s, DOM text/HTML, and every Canvas <code>fillText</code>/<code>strokeText</code> call.</li>
 </ol>
 <pre><code class="language-bash"># Canonical one-command verification of all 6 labs (verbose numerical &amp; ?lang=en 0-CJK report)
@@ -1079,13 +1079,13 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 <p><strong>For Contributors &amp; Reviewers</strong>: Regular learners get every exercise, audio contrast, and browser lab in §1–§5. Run the full verification gates below only when modifying core kernels, regenerating the 169 figures, or adding WAV assets.</p>
 </blockquote>
 <h3 id="sec-6-1">6.1 Shared Export Gain &amp; Five Iron Laws of <code>io_contracts.py</code></h3>
-<p>Auditing <code>codes/chapters/ch00/examples/generate_ch00_audio.py</code> and <a href="../../codes/chapters/ch00/io_contracts.py"><code>codes/chapters/ch00/io_contracts.py</code></a> confirms five invariant rules across all repository audio and report assets:</p>
+<p>Start with <code>codes/chapters/ch00/examples/generate_ch00_audio.py</code> and <a href="../../codes/chapters/ch00/io_contracts.py"><code>io_contracts.py</code></a>. Chapter 0 records input file digests. The checks below distinguish its format from those used by the other chapters.</p>
 <ol>
-<li><strong>Shared group export gain (<code>shared_group_gain_no_per_file_peak_norm</code>)</strong>: Every WAV in a comparison group multiplies by the exact same <code>export_gain</code> with zero per-file peak normalization, asserting <code>peak_linear &lt;= 0.999</code> and applying a 20 ms raised-sine fade-in/out to eliminate endpoint clicks.</li>
-<li><strong>Bit-exact PCM16 encoding</strong>: Waveforms are synthesized in <code>float64</code>, rounded via <code>np.rint(scaled * 32768.0)</code> (round-to-even, no dither), clipped to <code>[-32768, 32767]</code>, and written as little-endian signed 16-bit WAV for identical cross-platform SHA-256 digests.</li>
+<li><strong>Group gain.</strong> WAVs in a group share an export multiplier. Check for earlier level adjustments, such as the two independently scaled Chapter 7 scenes. Chapter 0 applies 20 ms squared-sine fades. Inspect other chapters’ endpoints separately.</li>
+<li><strong>PCM16 encoding.</strong> Chapter 0 uses <code>np.rint(scaled * 32768.0)</code> and clips to <code>[-32768, 32767]</code>. The other 17 suites round after scaling by 32767. All write signed little-endian PCM16. Use the appropriate multiplier for byte comparisons.</li>
 <li><strong>Safe playback markup</strong>: All HTML <code>&lt;audio&gt;</code> players disable autoplay and display a volume safety notice by default.</li>
 <li><strong>Six filesystem &amp; JSON contracts in <code>io_contracts.py</code></strong>: <code>validate_parent_chain</code> blocks path traversal and symlinks; <code>validate_asset_directory</code> enforces exact directory membership; <code>strict_json_loads</code> rejects duplicate keys and <code>NaN</code>/<code>Infinity</code>; <code>same_metadata</code> verifies recursive type/value equality; <code>validate_report_destination</code> and <code>write_json_report</code> publish atomically via same-directory temp files plus <code>os.replace</code>.</li>
-<li><strong>Read-only <code>--check</code> protocol</strong>: Running <code>generate_chXX_audio --check</code> re-synthesizes every WAV in RAM and compares generator SHA-256, <code>MANIFEST.json</code>, and on-disk bytes with zero writes.</li>
+<li><strong>Read-only checks.</strong> All 18 generators support <code>--check</code> to reproduce WAVs in memory and compare manifests and on-disk bytes. Only Chapter 0 includes <code>generator_inputs</code> with SHA-256 digests for the generator, math kernel and I/O module. Matching output in the other 17 suites cannot prove source identity.</li>
 </ol>
 <h3 id="sec-6-2">6.2 Non-Circular Unit Tests &amp; Portable CI Gate Commands</h3>
 <p>Unit tests enforce <strong>non-circular verification</strong>: every numerical assertion comes from closed-form analytic formulas (Nyquist folds, theoretical SQNR, 6-path CTC sums), central finite-difference gradient checks (STE, CTC, DPO, SimPO, GRPO, DiffRO relative error <code>&lt; 1e-6</code>), or physical conservation laws (Parseval energy, CTMC probability conservation, $\mathrm{SO}(3)$ equivariance)—never from comparing a function to itself.</p>
@@ -1119,8 +1119,8 @@ node assets/readme/lab/check-labs-browser.mjs
     </div>
     
     <footer class="footer-meta">
-      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>7f712310fb59</code></div>
+      <div>Information cutoff: 2026-12-15</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
     </footer>
   </main>
 </div>

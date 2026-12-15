@@ -52,10 +52,10 @@
 回到那通“改签明天上午十点航班”的客服来电——站在架构师位置，第一道决策就是选哪种拓扑来接这通电话。三种范式分别对应第 11 章 Lu 等人（2026，`arXiv:2606.19453`）全双工分级中的 L0 外置控制、L2/L3 原生双流与混合双脑，在**自然度、合规确定性、可观测性与单价**四维各自占优；详细商业 SKU 发布日程归档于 [`HB-04`](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md) 与 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)，此处聚焦三大恒久原型：
 
 1. **级联管线（`VAD/EOT → ASR → LLM → Chunker → TTS`）**：用显式文本边界把听、想、说完全解耦。比如旅客报出身份证号或机票订单号，文本边界天然适合做正则脱敏（**PII 个人敏感信息掩码**）和精确 JSON 函数调用，且每分钟文本推理极便宜。代价则是信息加工瓶颈导致笑声、焦急语调在转写后流失，且多跳串联带来较高延迟（典型 `510～850 ms`，投机优化后 `270～480 ms`；首音延迟简称 **TTFA**）。
-2. **原生语音到语音（Native S2S）**：以单一端到端模型直接吞吐音频流，省掉中间文本转写。**GPT-4o**（`arXiv:2410.21276`）率先以此替代 `2.8～5.4 s` 三段级联；当前闭源接口收敛出两类路线：一是**按 token 计费的单体实时线**，代表如 `gpt-realtime-2.1`、`gemini-3.8/4-live` 与 `Nova 2.5 Sonic`，支持非阻塞工具与远程标准协议 **Remote MCP**；二是**按分钟与双层分计的解耦全双工线**，代表如双层账单的 `gpt-live-1.1`（前端语音 `$0.05/min` + 后端推理模型 token 另计）与单一定额的 `Grok Voice 3.0`（`$0.08/min`），常内置电话按键 **DTMF** 与零留存 **ZDR** 合规选项。开源阵营则以 **Moshi**、**PersonaPlex-7B** 与 **Qwen3-Omni** 为锚点（详见第 4、11 章）。
+2. **原生语音到语音（Native S2S）**。模型可以直接接收并生成音频，例如 GPT-4o（`arXiv:2410.21276`）。选型时先问谁负责推理和工具调用。[GPT-Realtime-2.1](https://developers.openai.com/api/docs/models/gpt-realtime-2.1) 支持调节推理强度，可在语音交互中调用工具。[GPT-Live-1.1](https://developers.openai.com/api/docs/models/gpt-live-1.1) 可以边说边听，把复杂推理或工具任务委托给后端。前者按 token 计费，后者还要分别核算语音会话时长和后端用量。Moshi、PersonaPlex 与 Qwen3-Omni 的架构分别见第 11、4 章。
 3. **混合双脑架构（Hybrid Dual-Brain）**：面对“既要像真人般 `200 ms` 自然打断，又要稳准调用航空改签 API”的复杂业务，这是当前最实用的折中路线——把实时听觉、打断与安抚垫话交给轻量**语音前脑**，把多步查库、合规校验与长程规划异步外派给强推理**文本后脑**。常见三种落地形态：前脑-主管委托（Chat-Supervisor）、原生听觉 + 文本护栏 + 流式 TTS，以及像 NVIDIA `NemotronLabs VoiceChat` 或下文深剖的 **`Gander`**（`arXiv:2609.08977`）那样原生分离快慢通道。
 
-下表从六个生产维度汇总三大范式的核心工程权衡。实验 `E12-01` 给出了三类典型拓扑的逐跳中位延迟基准：`785.0 ms` vs. `370.0 ms` vs. `295.0 ms`，原生 S2S 较常规级联削减 `62.42%`：
+`E12-01` 在三个教学配置中分别累加各跳中位数，得到 `785.0 ms`、`370.0 ms` 和 `295.0 ms`。最后一种配置的延迟预算比第一种低 `62.42%`。实际会话的中位数需要对每轮端到端延迟取分位数，计算方法见 §12.2。
 
 | 工程维度 | 常规 / 优化级联管线 | 原生语音到语音（Native S2S） | 混合双脑（前脑 + 异步后脑） |
 |---|---|---|---|
@@ -66,7 +66,7 @@
 | **全链路可观测与排障** | 透明（逐段文字与音频快照齐全） | 黑箱较重（需同步保存双声道音频） | 分层清晰（前脑时间线 + 后脑任务账本） |
 | **典型适用业务** | 金融医疗强合规客服、低价外呼 | 陪伴、口语教学、情绪敏感闲聊 | 实时协作助手、电脑操作、复杂排程工单 |
 
-2026 年语音工具调用实证基准进一步印证了“单体 vs. 模块化”的务实分工。在企业政策客服基准 **`τ-Voice` / `τ³-Voice`**（`arXiv:2603.13686`）上，Avartha 推出的模块化编排器 **`Ava Zero`**（组合 `Qwen-ASR` + `DeepSeek-V4.1-Flash` + `Fish Audio` TTS）在英文三域取得 **`91.0%`** Pass@1（六语种划分 **`86.0%`**），显著高于单体 `gpt-live-1`（`81.7%`）、`gemini-4-live`（`79.6%` Tau Voice v2）与 `grok-voice-think-fast-1.0`（`67.3%`）。
+在企业政策客服基准 **τ-Voice**（`arXiv:2603.13686`）上，任务成功取决于用户是否说清意图、系统是否遵守流程，以及工具是否更新了正确的业务状态。比较级联和原生系统时，应固定语言、任务域、用户模拟器和工具权限。只要其中一项不同，两个 Pass@1 分数就不足以判断哪种架构更好。
 
 **VoiceAgentBench**（`arXiv:2510.07978`）分别评估工具选择、调用结构及参数内容。面向设备控制的 **Audio2Tool**（`arXiv:2604.22821`）可用于测试带噪语音指令。对流式调用还要追问，用户说到一半改了参数，系统能否在执行前取消原请求？[Real-Time Audio Tool Bench 撤回稿](https://openreview.net/forum?id=Ik1wWn6iIr) 提供了这类测试的设计示例，本书不据此比较接口得分。
 
@@ -78,8 +78,8 @@
 
 工程选型时不必迷失在具体 SDK 样板里（代码配方详见 [HB-04](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md)），而要盯紧决定线上稳定性的 **四项架构不变量**：**媒体传输拓扑**、**帧流与背压语义**、**打断冲洗一致性** 以及 **开源许可边界**。
 
-- **LiveKit Agents（房间参与模型与 SFU/SIP 一体化）**：核心抽象是把语音智能体本身视为 WebRTC 房间里的一名普通与会者（`AgentSession` 挂载到 LiveKit SFU 与 LiveKit SIP 网关）。这种设计天然统一了浏览器 WebRTC、移动端和运营商电话接入，并具备三项关键不变量：其一，内置播放进度对齐的上下文截断机制；其二，区分基于波形起音韵律的 **自适应打断模式** 与配合 `false_interruption_timeout` / `resume_false_interruption` 恢复的 VAD 模式；其三，支持 `EagerEndOfTurn` 预生成与房间内多智能体无缝热切换（保留对话上下文 `chat_ctx`）。需注意，其专用文本轮次检测权重 `livekit/turn-detector` 许可限定于 LiveKit 生态内使用。
-- **Pipecat（Daily 维护的不可变帧流管道）**：核心抽象是传输无关的 **有向帧处理器管道（Frame Pipeline）**，可任意对接 Daily WebRTC、LiveKit、原生 WebSocket 或 Twilio 电话流。音频块、转写文本、大模型 token 与控制信号统一封装为带优先级的帧沿管线流动。当可插拔的 `UserTurnStartStrategy`（支持接入 8 MiB BSD-2 开源的音频原生 `Smart-Turn v3` 或 Krisp 打断预测）确认真实插话时，高优先级 `InterruptionFrame` 逆向/顺向穿透全部处理器，原子级清空下游 TTS 队列并取消在途推理流。对于需要严格业务流程树的企业场景，**Pipecat Flows** 将确定性有限状态机节点与节点内自由大模型对话融为一体。
+- **LiveKit Agents** 把智能体作为 WebRTC 房间的参与者。浏览器、移动端和 SIP 来电可以接入同一个 `AgentSession`。轮次边界可交给实时模型或由应用检测，须明确谁负责提交回复。[1.9.3 版本说明](https://github.com/livekit/agents/releases/tag/livekit-agents@1.9.3)还改变了声道处理。若语音识别或语音活动检测器接收单声道流，框架会把多声道输入混成单声道。需要区分用户和助手时，应在混音前保留独立音轨。
+- **Pipecat** 把音频、转写、模型输出和控制信号组成有向帧流。确认插话时，处理器按[帧的 `interruptible` 属性](https://github.com/pipecat-ai/pipecat/blob/v1.18.0/src/pipecat/frames/frames.py#L85-L108)判断哪些帧可丢弃。打断时要分别核实队列清理、在途模型请求取消和设备停播。把 Smart-Turn 放在[轮次结束判定](https://docs.pipecat.ai/pipecat/learn/speech-input)环节，可以减少把思考停顿误判为说完的情况。
 - **TEN Framework（有向扩展图与超低微跳检测）**：以 C++、Go、Python 混合有向图运行时衔接实时音视频传输网（SD-RTN / WebRTC / SIP），擅长将低延迟音频流、视频流与数字人驱动扩展拼装进统一图谱，并配套超轻量 `10 ms / 16 ms` 微跳的 **TEN VAD** 与三态（`finished / wait / unfinished`）轮次检测器。**架构许可提醒**：采用前务必核查 TEN 相关组件的非竞争附加许可条款，避免与自身云通信业务冲突。
 
 下表补充了 2025～2026 年主流框架的工程定位对照，便于按团队栈快速缩小选型范围：
@@ -224,7 +224,7 @@ $$\mathcal{A}(e; \mathcal{S}_j) = \mathbb{I}\!\left[\sigma_j \notin \{\mathrm{ca
 
 企业外呼与客服系统无法回避存在了六十余年的公共交换电话网，上线前须落实四项协议级工程设计：
 
-1. **接入桥接对比（Twilio Media Streams vs LiveKit SIP Trunking）**：Twilio Media Streams 通过 WebSocket 推送 Base64 编码的 8 kHz $\mu$-law 音频，业务后端须手写 $\mu$-law $\leftrightarrow$ PCM16 转码，并用 `clear` + `mark` JSON 显式清空 Twilio 1～3 秒的下行播放缓冲；LiveKit SIP Trunking 则在边缘媒体网关终结运营商 SIP/RTP 并直接映射为 WebRTC 房间成员，自动完成 G.711 $\leftrightarrow$ Opus 转码与房间级打断冲刷，还省去了每分钟 `$0.0040` 的 Media Streams 附加费。
+1. **电话接入**。[Twilio Media Streams](https://www.twilio.com/docs/voice/media-streams/websocket-messages) 用 WebSocket 传送 Base64 编码的 8 kHz $\mu$-law 音频。若下游使用 PCM16，桥接端要先解码。双向流还要区分发往网关和实际播出的数据，详见 §12.3.2。LiveKit SIP 把来电接入房间，选型时应分别核算中继、转码与媒体流费用。
 2. **带外按键信号（RFC 4733 DTMF）**：采集银行卡号、密码或身份证尾号时，务必协商 **RFC 4733**（取代早期 RFC 2833）带外 RTP 电话事件包，而非依赖带内音频 Goertzel 音调检测——蜂窝编码与丢包极易摧毁带内双音多频。同时将按键数字直接路由至安全校验接口，避免敏感信息落入语音录音与大模型提示词。
 3. **答录机检测（AMD）延迟-准确率权衡**：外呼智能体需区分真人接听（约 `0.4～0.8 s` 短促“喂？”后静默）与运营商语音信箱（`3～15 s` 连续播报加提示音）。若干等 `2.5～4.0 s` 才开口，真人早已挂断；若在 `800 ms` 内草率开讲，又会与信箱提示音撞车。生产拨号器采用 **异步流式 AMD**：在约 `600 ms` 先播极短真人问候，同时后台分类器持续监听长句语速与信箱套话，一旦侦测到语音信箱与“嘀”声立刻切换为留言模式。
 4. **冷转接与热转接（SIP `REFER`）**：冷转接直接发 `SIP REFER` 移交号码并断连，人工坐席毫无上下文；热转接则先播放等待音乐、另起一路 SIP 接通人工坐席并做 5 秒口头摘要（或借自定义 SIP 头推送工单摘要 ID），再通过带 `Replaces` 头的 `SIP REFER` 或背靠背用户代理（B2BUA）将双方无缝桥接。
@@ -249,7 +249,7 @@ $$\mathcal{A}(e; \mathcal{S}_j) = \mathbb{I}\!\left[\sigma_j \notin \{\mathrm{ca
 | **8. 网络下行 + 抖动缓冲** | SFU $\to$ 客户端 UDP + 自适应抖动缓冲 + 声卡渲染 | `40～80` | `30～50` | 下行 WebRTC + 渲染：`30～50`（典型 `40～70`） |
 | **端到端 V2V 总计** | **用户末音素 $\to$ 智能体首可听音素** | **`510～850`**（无重叠行和 `580～1100`） | **`270～480`**（无重叠行和 `320～600`） | **`200～360`**（典型 `320～520`） |
 
-> 注：表中总计栏较第 1～8 行直接相加收窄的差额，对应下文式 `(12-4)` 中的跨阶段流式并发重叠掩盖时长 $\Delta_{\mathrm{ovl}}$。全书三处 V2V 基准口径严格对应不同工况：[入门前哨](00a_quickstart.md)的 `1,150 ms` 为五段教学粗算值；本章 `E12-01`/`E12-02` 的 `785.0 ms`（`P95 = 927.6 ms`）为八跳生产中位基准；[附录 B](21_appendix-guide.md) `E21-10` 的 `1,001.8 ms`（`P95 = 1,297 ms`）则模拟叠加网络与队列抖动后的重尾排障工况。
+> 表中范围允许阶段重叠，式 (12-4) 用 $\Delta_{\mathrm{ovl}}$ 记录重叠时长。[入门前哨](00a_quickstart.md) 的 `1,150 ms` 是五段粗算。`E12-01` 取零重叠，八跳中位数相加为 `785.0 ms`。`E12-02` 模拟各跳波动后，端到端 P50 为 `802.8 ms`，P95 为 `927.6 ms`。[附录 B](21_appendix-guide.md) 的 `E21-10` 另设网络与排队抖动。
 
 很多团队在做容量评审时，习惯把各厂商文档宣传的“中位延迟”直接相加，据此拍板能满足 800 ms 服务等级协议（SLA），上线后却发现高分位超时率惨不忍睹。以下定量推导 **串联管线的右偏尾部放大（Tail Amplification）机制**（高并发排队与 $p_{99}$ 长尾的数学收敛定理详见附录 C §22.5）。
 
@@ -289,7 +289,7 @@ $$P(\text{at least one tail hop}) = 1 - (1 - \alpha)^M \tag{12-5}$$
 
 在实验 `E12-02`（6,000 次固定种子蒙特卡洛仿真）中，8 跳典型级联的闭式均值 `810.0 ms` 与仿真均值 `809.5 ms` 吻合。
 
-更关键的是，$\sum\mathrm{P50}_i$ 与 $\sum\mathrm{P95}_i$ **两端都会失真**：实测排序满足 $\sum\mathrm{P50}_i(785.0) < \mathrm{P50}(802.8) < \mathbb{E}(810.0) < \mathrm{P95}(927.6) < \sum\mathrm{P95}_i(\mathbf{1{,}090.6\ \mathrm{ms}})$——各跳独立同撞 `P95` 的概率仅 $0.05^8 \approx 3.9\times 10^{-11}$，唯有完全同向拥塞时 `P95` 才直接相加。
+更关键的是，$\sum\mathrm{P50}_i$ 与 $\sum\mathrm{P95}_i$ **两端都会失真**：本次模拟得到 $\sum\mathrm{P50}_i(785.0) < \mathrm{P50}(802.8) < \mathbb{E}(810.0) < \mathrm{P95}(927.6) < \sum\mathrm{P95}_i(\mathbf{1{,}090.6\ \mathrm{ms}})$——各跳独立且同时超出各自 `P95` 的概率仅 $0.05^8 \approx 3.9\times 10^{-11}$，各跳完全同向变化是分位数可加的充分条件。
 
 - **典型 8 跳级联**：`P50 = 802.8 ms`、`P95 = 927.6 ms`（中位和的 **`1.182×`**）、`P99 = 995.8 ms`，800 ms SLA 通过率骤降至 **`48.25%`**；按方差贡献占比 $s_m^{\mathrm{var}} = \operatorname{Var}(L_m)/\operatorname{Var}(L_{\mathrm{V2V}})$ 归因，`llm_ttft` 独占 **`47.1%`**，其次为 `asr_finalize` `19.2%`、`vad_semantic_eot` `16.7%` 与 `tts_ttfb` `12.3%`。
 - **深度优化 7 跳级联**：合并对话语音识别（CSR）端点并引入投机预生成后，`P95` 压至 **`421.4 ms`**。
@@ -300,8 +300,8 @@ $$P(\text{at least one tail hop}) = 1 - (1 - \alpha)^M \tag{12-5}$$
 
 **三步读懂图 50**：
 
-1. **先看左栏 `(a)` 三类实测架构的水平延迟瀑布条（`← 越左延迟越低`，每段严格相加等于总计）**：`传统级联` 把前表 8 跳（`30+40+160+135+190+55+120+55`）按 `1+2、3、4、5+6、7+8` 归并为五段共 **`785 ms`**（`70+160+135+245+175`），远超 `200 ms` 人类线；`优化级联` 降至 **`370 ms`**（`45+90+125+110`）；`原生 S2S` 仅剩 **`295 ms`**（`45+60+150+40`，`Gander` 采 `1 s` 因果单元故不混轴）。
-2. **再看右栏 `(b)` 6,000 次蒙特卡洛实测分布与三条 `p95` 竖虚线**：传统级联虽然中位和看似 `785 ms`，但右偏分布把实测 `p50` 推到 `803 ms`、**`p95` 推至 `928 ms`**、`p99` 紧咬右侧黑色 **`1000 ms 交互卡顿线`**（`996 ms`）；反观 `优化级联 p95 = 421 ms` 与 `原生 S2S p95 = 344 ms` 全程安稳缩在左半区。
+1. **先看左栏 `(a)` 三组教学预算的水平延迟瀑布条（`← 越左延迟越低`，每段严格相加等于总计）**：`传统级联` 把前表 8 跳（`30+40+160+135+190+55+120+55`）按 `1+2、3、4、5+6、7+8` 归并为五段共 **`785 ms`**（`70+160+135+245+175`），远超 `200 ms` 人类线；`优化级联` 降至 **`370 ms`**（`45+90+125+110`）；`原生 S2S` 仅剩 **`295 ms`**（`45+60+150+40`，`Gander` 采 `1 s` 因果单元故不混轴）。
+2. **再看右栏 `(b)` 6,000 次蒙特卡洛仿真分布与三条 `p95` 竖虚线**：传统级联虽然中位和看似 `785 ms`，但右偏分布把模拟 `p50` 推到 `803 ms`、**`p95` 推至 `928 ms`**、`p99` 紧咬右侧黑色 **`1000 ms 交互卡顿线`**（`996 ms`）；反观 `优化级联 p95 = 421 ms` 与 `原生 S2S p95 = 344 ms` 全程安稳缩在左半区。
 3. **最关键的优化抓手**：砍掉串联跳数 $M$（消除模块间序列化等待）和收紧单跳长尾方差 $\sigma_i$，远比死抠某一跳的 `10 ms` 中位数更有体感收益。
 
 > **本节失效边界**。若各跳受同一拥塞源影响，式 (12-4) 第二行右侧还须加上 $2\sum_{i<j}\operatorname{Cov}(L_i,L_j)$。正的协方差会增加总方差，P99 的变化仍须结合联合分布或端到端样本判断。若重叠时长会使结果截零，也不能直接使用第一行的均值公式。
@@ -367,7 +367,7 @@ $$F(x) = \operatorname{sgn}(x)\frac{\ln(1 + \mu |x|)}{\ln(1 + \mu)}, \qquad \hat
 
 然而，$\mu$-law 救得了动态范围，却救不了 **`3400 Hz` 奈奎斯特砖墙截断**。英语与汉语中区分清擦音 `/s/`、`/f/`、`/θ/`、`/ʃ/` 的核心声学能量集中在 **`4.0～8.0 kHz`** 频带，同时承载着说话人嗓音明亮度与紧张度等副语言线索。
 
-实验 `E12-06` 在含 `4.5～6.6 kHz` 擦音（占总能量 `18.86%`）的 16 kHz 宽带语音上实测：16 kHz HFP mSBC（`7 kHz` 截止）保住了 **`100.0%`** 擦音能量，而 PSTN G.711 与蓝牙 HFP 1.5 CVSD（`3.4 kHz` 截止）的擦音频带能量留存率直接归零（**`0.0%`**，衰减 `-112.76 dB`）。
+`E12-06` 在 16 kHz 合成信号中加入 4.5～6.6 kHz 的擦音，用 3.8～7.6 kHz 频带的能量占比作探针。原始占比为 `18.86%`。理想低通截止于 7 kHz 时，相对留存率约为 `100.0%`。截止于 3.4 kHz 时，留存率舍入为 `0.0%`。代码将能量占比下限设为万亿分之一，故报告 `-112.76 dB`。这个下限来自计算约定，实际手机和电话链路需另测。
 
 这正是电话客服中 `"F"` 与 `"S"`、`"fifteen"` 与 `"sixteen"`、`"fifty"` 与 `"sixty"` 反复混淆的物理元凶。工程上必须选用经 8 kHz 电话语料强化的 ASR 模型、对拼读编号强制语音复核，并在运营商支持高清语音时优先协商宽带 **G.722 / AMR-WB / Opus**。
 
@@ -376,7 +376,7 @@ $$F(x) = \operatorname{sgn}(x)\frac{\ln(1 + \mu |x|)}{\ln(1 + \mu)}, \qquad \hat
 **三步读懂图 51**：
 
 1. **先破解左栏 `(a)` `0%` 丢包起点的“反直觉小谜题”（`↑ PESQ 越高越清晰`）**：为什么零丢包时红三角“无 PLC 静音插空”起点（`4.40`）反而略高于绿圆点“Opus DRED”（`4.25`）？图内注释盒给出答案——前者在 `0%` 丢包时是**未压缩原始 PCM 基线**，后者则带有**有损 Opus 编码基线损耗**。可一旦进入浅黄阴影 **`1%–5%` 典型移动弱网区**，无 PLC 曲线立刻垂直俯冲，在 `5%` 处跌破 `PESQ = 3.0` 可懂警戒线；蓝方块传统帧复制撑到 `15%` 失守；唯有绿实线 **Opus DRED / 神经 PLC** 哪怕在 `20%` 极端丢包下仍牢牢稳在 `3.25` 以上！
-2. **再看右栏 `(b)` 的频率-功率谱密度图**：绿实线 `WebRTC Opus 24 kHz` 宽带与蓝虚线 `蓝牙 HFP 16 kHz mSBC`（`7 kHz` 截断）均完整托住粉色带 **`4.5–6.6 kHz` 清擦音能量峰**；唯独红棕色实线 `PSTN G.711 / 蓝牙 CVSD` 撞上红色竖点线 **`3.4 kHz 窄带砖墙`** 后垂直跌落 `-112.8 dB`，右侧擦音能量留存归 **`0.0%`**。
+2. **右图 (b) 的频带功率**。粉色带只覆盖 4.5～6.6 kHz。图中宽带及 mSBC 示意曲线保留了该带，PSTN 和 CVSD 的示意曲线在 3.4 kHz 以上衰减，带内功率变化为 `-95 dB`。这里用的是示意传递曲线，与 `E12-06` 的积分频带和数值下限均不同。
 3. **最关键的排障启示**：网络丢包靠 Opus DRED 补得回来，但被 `3.4 kHz` 硬件/电话网砖墙切碎的高频清擦音无法凭空还原，必须靠电话域 ASR 适配或宽带协商从源头防损。
 
 ---
@@ -443,8 +443,8 @@ $$\begin{aligned}
 
 两种回滚粒度精准对应工业界两大协议实践：
 
-- **词/毫秒级精确截断（`conversation.item.truncate` 与播放对齐）**：OpenAI Realtime 的 WebRTC/SIP 模式以及 LiveKit/Pipecat 均由媒体端自动跟踪播放时钟；裸 WebSocket 模式下客户端须在打断瞬间上报精确 `audio_end_ms`，调用 `conversation.item.truncate` 同步裁剪服务端存储的音频张量与对应文本历史。
-- **块级标记确认（Twilio Media Streams `clear` + `mark`）**：服务端每推送一小块音频附带一个 `mark` 标记，打断时下发 `clear` 清空电话网关缓冲，并仅保留此前已收到 Twilio 回执确认播完的 `mark` 对应文本（对应式 `(12-10)` 第二行）。
+- **按播放时钟截断**。使用 [OpenAI Realtime](https://developers.openai.com/api/docs/guides/realtime-conversations) 的 WebSocket 接口时，客户端先停播，再按该条回复实际播放的时长发送 `conversation.item.truncate`，用 `audio_end_ms` 指定截点。服务端移除未播部分的转写信息，但不会返回精确对齐的已播文本。WebRTC 和 SIP 由服务端管理输出缓冲。若业务要保留完整词，仍需独立的词级时间戳。
+- **按块确认**。在 [Twilio Media Streams](https://www.twilio.com/docs/voice/media-streams/websocket-messages) 中，每块音频附带一个唯一的 `mark`。打断时先记下已确认播放的连续前缀，再发 `clear`。网关清空缓冲后也会回送待处理的标记，因此不能把随后收到的回执都计入式 `(12-10)` 的已播集合。
 
 同步地，快于实时合成还埋下了一笔容易被财务忽略的隐性支出——**打断 TTS 浪费比（Barge-In TTS Waste）**：
 
@@ -454,7 +454,7 @@ $$\eta_{\mathrm{waste}} = \frac{C_{\mathrm{synth}} - C_{\mathrm{heard}}}{C_{\mat
 
 退化极限下，当 $\mathrm{RTF}\to 1$ 或设预取上限 $T_{\mathrm{prefetch}}$ 时，浪费被压至 $\le T_{\mathrm{prefetch}}/t_{\mathrm{play}}$；而当 $\theta_{\mathrm{cov}}\to 1$ 时仅保留完整播完之词。
 
-在实验 `E12-09`（24 词、`7999.2 ms`、`1199.9 ms` 算完）中，`2150.0 ms` 打断时仍有 `5849.2 ms` 滞留缓冲。朴素不回滚遗留 **`75.0%`** 幻影 token；OpenAI `audio_end_ms` 留 **`6` 词**、Twilio `mark` 留 **`4` 词**（未观测真实写回时泄漏数未知）。该轮浪费比达 `223.53%`，折算整通客服常拉高 TTS 账单 **`15%～35%`**；神经侧对偶 **Self-Listening**（`arXiv:2609.05592`）见[第 11 章 §11.2.3](11_full-duplex-dialogue.md#sec-11-2-3)。
+`E12-09` 模拟 24 词回复，合成 `7999.2 ms` 的音频耗时 `1199.9 ms`。播至 `2150.0 ms` 时，缓冲中还有 `5849.2 ms`。按词覆盖率规则保留 6 词，按整块确认保留 4 词。若直接写入全部 24 词，按前一种规则有 `75.0%` 的词尚未达到门槛。本次模拟的字符浪费比为 `223.53%`。真实系统还需核对历史写回记录。神经模型的 **Self-Listening**（`arXiv:2609.05592`）见[第 11 章 §11.2.3](11_full-duplex-dialogue.md#sec-11-2-3)。
 
 > **本节失效边界**：若所用 TTS 接口不返回精确词级时间戳，只能按字符比例粗略插值反推播放边界，语速起伏与句末停顿会把确认码时间戳拉偏 `150～300 ms`，导致关键数字被误删或漏删。
 
@@ -550,7 +550,7 @@ $$e[n] = d[n] - \mathbf{w}^\top[n]\,\mathbf{x}[n], \qquad \mathbf{w}[n+1] = \mat
 
 学术论文几乎只关心字错率、主观音质与单轮延迟，却普遍忽略决定语音产品生死的两大经济物理规律：**非对称模态计费**（按开口字符计费的 TTS vs. 按连接时长含静音计费的 STT vs. 按高频音频 token 计费的 S2S）以及 **有状态原生模型的二次方上下文复利**。
 
-> **日期戳价格快照声明（核验基准日：2026-12-08）**：本节推导的级联单位成本方程、$O(K^2)$ 二次方上下文增长律、HBM 带宽并发天花板与自建盈亏平衡公式属于恒久物理与数学定律；具体商业 API 挂牌单价均为 **2026-12-08 一手官方核验快照**（各厂商完整 SKU 明细与历史价格档位归档于 [`HB-04`](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md) 与 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）。另注：Hume AI 的 EVI 与 Octave TTS API 已于 2026-11-13 永久停服，不再列入在役选型表。
+> **成本快照截至 2026-12-15**。预算示例固定通话时长和缓存假设，真实账单还要区分连接时长、活跃语音时长、缓存命中与后端工具费用。只有每轮新增内容近似固定、每轮按完整历史重复计费时，历史用量才按 $O(K^2)$ 增长。固定总时长的反例见 §12.4.2。
 
 <a name="sec-12-4-1"></a>
 
@@ -571,7 +571,7 @@ c_{\mathrm{casc}} &= c_{\mathrm{STT}} + \frac{I_{\mathrm{unc}}\, p_{\mathrm{in}}
 
 其中 $T_{\mathrm{call}}$ 为通话时长（分钟），$\rho_{\mathrm{talk}} = 0.40$ 为智能体发声占比，$R_{\mathrm{char}} = 850\ \mathrm{chars/min}$ 为播音字符速率，$\eta_{\mathrm{waste}} \in [0.15, 0.35]$ 为打断预缓冲浪费率，$c_{\mathrm{STT}}$ 按连接总时长（含静音）计费，$c_{\mathrm{trans}}$ 为传输/电话通道费。
 
-在实验 `E12-12` 中，我们按 `2026-12-08` 官方费率复算了两套极具代表性的级联生产栈。先直接打印 **经济型 WebRTC 级联 5 分钟通话小票**，用四行明细把账单结构看穿：
+在实验 `E12-12` 中，我们按 `2026-12-15` 版的预算假设复算两套级联示例。先直接打印 **经济型 WebRTC 级联 5 分钟通话小票**，用四行明细把账单结构看穿：
 
 | 账单明细项 | 5 分钟通话消耗量 × 单价 | 5 分钟小计 | 折合单分钟（占比） |
 |---|---|---:|---:|
@@ -597,7 +597,7 @@ c_{\mathrm{casc}} &= c_{\mathrm{STT}} + \frac{I_{\mathrm{unc}}\, p_{\mathrm{in}}
 假设平台对每轮保留的全部音频历史计费。若每轮新增的 token 数固定，历史也不截断，$K$ 轮累计计费的历史量按 $O(K^2)$ 增长。这是用量模型。服务端可能复用已经算好的键和值，对缓存命中部分另定单价，或限制历史窗口。
 
 
-按 `2026-12-08` 快照，取 OpenAI [`gpt-realtime-2.1` 的单价](https://developers.openai.com/api/docs/models/gpt-realtime-2.1)作预算示例。每百万音频 token 的输入、缓存输入和输出单价分别为 `$32.00`、`$0.40` 和 `$64.00`，对应的文本单价为 `$4.00`、`$0.40` 和 `$24.00`。本例按每秒输入 10 个、输出 20 个音频 token 估算。实际账单应读取各轮用量。
+按 `2026-12-15` 快照，取 OpenAI [`gpt-realtime-2.1` 的单价](https://developers.openai.com/api/docs/models/gpt-realtime-2.1)作预算示例。每百万音频 token 的输入、缓存输入和输出单价分别为 `$32.00`、`$0.40` 和 `$64.00`，对应的文本单价为 `$4.00`、`$0.40` 和 `$24.00`。本例按每秒输入 10 个、输出 20 个音频 token 估算。实际账单应读取各轮用量。
 
 代入标准 5 分钟 10 轮通话：每轮新入 $\delta_{\mathrm{in}} = 120$、新出 $\delta_{\mathrm{out}} = 240$，每轮净增历史 $\Delta_{\mathrm{hist}} = 360$ 音频 token。把前 3 轮与第 10 轮排成等差三角表，一眼看清 **`16,200` 历史重送 token** 从何而来：
 
@@ -639,9 +639,9 @@ $$I_{\mathrm{hist}}^{\mathrm{comp}}(K) \le \frac{K_c(K_c-1)}{2}\,\Delta_{\mathrm
 1. **固定通话总量再分轮（`E12-13`）**。把 3,600 个音频 token 均分成 $K$ 轮，重送量为 $K(K-1)(3{,}600/K)/2=1{,}800(K-1)$，随轮数线性增长。分为 25 轮时，每轮音频输入 48、输出 96，另输出 16 个文本 token。缓存全失效时，历史 43,200 个 token 花费 `$1.3824`。加新增音频 `$0.1920` 和文本 `$0.1096`，除以 5 分钟得 `$0.3368/min`。与 10 轮命中相比的 `7.81×` 同时改变了轮数和缓存条件。两边都失效时，倍率为 `0.3368 / 0.1520 ≈ 2.22`。另一个 `gpt-live-1.1` 算例将前端时长费与后端文本费相加。
 2. **无缓存 S2S 同口径对齐、滑窗压缩与视频附加税（`E12-14`）**：在无显式前缀缓存的接口上——`gemini-4-live` 与 `gemini-3.8-live` 官方音频费率完全相同（同 `Nova 2.5 Sonic`，音频 `$3/$12` 每百万 token，`25 tok/s`）——本例每轮 30 秒，首轮无历史时为 `$0.01392/min`；对齐到标准 **5 分钟 10 轮同口径负载**时，两者无压缩均为 **`$0.0423/min`**（紧凑滑窗压缩约 **`$0.029/min`**），拉长到 40 轮 20 分钟无压缩则涨至 **`$0.1368/min`**，开启 `contextWindowCompression`（`trigger=25,000, window=8,000`）立刻压回 **`$0.0930/min`**（直省 **`31.98%`**）。叠加 `1 FPS` 低清视频流时，官方 `Video (General) low/medium` 为 **`70 tokens/frame`**（每 `30 s` 轮次 `2,100` 视频 token），10 轮累计新增与历史重送 `115,500` token（`$0.1155`），额外附加税为 **`+$0.0231/min`**。
 
-下表浓缩 `2026-12-08` 五大架构/计费原型在 5 分钟 10 轮基准下的单价标尺（`≤ 5` 列速查；全量商业厂商逐 SKU 价目清单详见 [`HB-04`](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md) 与 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）：
+下表按 `2026-12-15` 的假设比较五种计费方式，通话均为 5 分钟、10 轮。部署方式见 [HB-04](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md)，评测口径与许可见 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
 
-| 架构与计费原型（`2026-12-08` 快照） | 代表栈 / 传输 | 5 分钟总价 | 单分钟成本（USD/min） | 核心成本驱动与风控杠杆 |
+| 架构与计费原型（`2026-12-15` 快照） | 代表栈 / 传输 | 5 分钟总价 | 单分钟成本（USD/min） | 核心成本驱动与风控杠杆 |
 |---|---|---|---|---|
 | **经济 WebRTC 级联** | Nova-3 + 4o-mini + Aura-2 | `$0.080～$0.100` | **`$0.016～$0.020`** | TTS（`~65%`）；压紧预缓冲 |
 | **标准 PSTN 级联** | Flux + GPT-5-mini + Sonic + Twilio | `$0.175～$0.230` | **`$0.035～$0.046`** | TTS（`~45%`）+ PSTN（`~30%`） |
@@ -1065,7 +1065,7 @@ $$
 
 2. **两类信道截断对比**：
    - **蓝牙 HFP 1.6 mSBC（`7 kHz` 宽带）**：通带完整涵盖擦音爆发区，留存率 **`100.0%`**；
-   - **PSTN G.711 与蓝牙 HFP 1.5 CVSD（`3.4 kHz` 窄带）**：砖墙低通截断在 `3.4 kHz`，擦音能量留存归 **`0.0%`**，相对衰减高达 **`-112.76 dB`**。
+   - **PSTN G.711 与蓝牙 HFP 1.5 CVSD（`3.4 kHz` 窄带）**：砖墙低通截断在 `3.4 kHz`，擦音能量留存归 **`0.0%`**，按数值下限记录为 **`-112.76 dB`**。
 
 </details>
 
@@ -1493,7 +1493,7 @@ $$
 23. Chromium Project. *Issue 687574: WebAudio Output Played Directly to `AudioContext.destination` Bypasses `getUserMedia` Acoustic Echo Cancellation (AEC)*.
 24. Model Context Protocol (`modelcontextprotocol/python-sdk`, MIT) & Kyutai Labs (`kyutai-labs/unmute`, MIT code / CC-BY-4.0 weights) Official Documentation (2025–2026).
 25. OpenAI (2026). *Realtime API (`gpt-realtime-2.1`, Remote MCP & `conversation.item.truncate`) and Full-Duplex `gpt-live-1.1` / `Quip` Documentation & Pricing* (Verified 2026-12-07).
-26. Google DeepMind (2026). *Gemini Live API (`gemini-4-live` & `gemini-3.8-live`), `BLOCKING` vs. `NON_BLOCKING` Function Calling, `thinking_level` / `interaction_status`, and `contextWindowCompression` Best Practices* (Verified 2026-12-08).
+26. Google DeepMind (2026). *Gemini Live API (`gemini-4-live` & `gemini-3.8-live`), `BLOCKING` vs. `NON_BLOCKING` Function Calling, `thinking_level` / `interaction_status`, and `contextWindowCompression` Best Practices* (Verified 2026-12-15).
 27. Amazon Web Services (2026). *Amazon Bedrock Nova 2 / 2.5 Sonic Bidirectional Streaming Speech-to-Speech Documentation & Pricing* (Verified 2026-12-07); xAI (2026). *Grok Voice 3.0 Realtime API*; Mistral AI (2026). *Voxtral 3 Enterprise Voice Stack*.
 28. LiveKit (2025–2026). *LiveKit Agents v1.x Architecture, SIP Trunking, Native MCP, Adaptive Interruption, and `AgentSession` Testing Harness*.
 29. Daily / Pipecat (2025–2026). *Pipecat Frame Pipeline Architecture, Smart-Turn v3 (BSD-2), `pipecat-ai-mcp-server`, and Pipecat Evals*.
