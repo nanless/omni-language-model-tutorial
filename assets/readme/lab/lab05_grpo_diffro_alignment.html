@@ -135,7 +135,7 @@
 
   <header>
     <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · 零安装互动实验室 05</p>
-    <h1 data-i18n="title">音频强化学习为何会学会“机器人腔”、梯度归零或方差爆炸？</h1>
+    <h1 data-i18n="title">音频强化学习中的韵律、组内优势与梯度方差</h1>
     <p class="sub" data-i18n="intro">关联第 10 章与附录 C（§22.1）。已拆分为 4 个聚焦实验页签：先用耳朵听懂 WER Reward Hacking，再逐一拆解 GRPO 零方差坍塌、GSPO 独立 MoE 路由方差压缩，以及 DiffRO 纯软 vs 直通（ST）温度权衡。</p>
   </header>
 
@@ -152,7 +152,7 @@
       </div>
       <div class="guide-step">
         <strong><span class="gnum">②</span><span data-i18n="g2Head">拖这里 · 亲手制造 3 类 RL 故障</span></strong>
-        <span data-i18n="g2Body">切 Tab 2 把通过率 p 拖到 0/1 看 GRPO 梯度归零；切 Tab 3 对比 MoE 路由尖峰；切 Tab 4 把温度 T_g 拖到 0.1 看 ST 方差爆冲 16×！</span>
+        <span data-i18n="g2Body">在 Tab 2 把奖励分散度调至零，再改变通过率。Tab 3 对比两种比率。Tab 4 观察温度如何影响方差和偏差。</span>
       </div>
       <div class="guide-step">
         <strong><span class="gnum">③</span><span data-i18n="g3Head">推广到真实全模态大模型</span></strong>
@@ -296,8 +296,8 @@
   <!-- TAB 2: GRPO ZERO-VARIANCE U-WALL                                       -->
   <!-- ====================================================================== -->
   <section id="panel-grpo" class="card tab-panel" role="tabpanel" aria-labelledby="tab-grpo" hidden style="display:none">
-    <h2 data-i18n="t2Head">Tab 2 / GRPO 零方差 U 形墙：为什么题目太简单或太难，算力会全部白烧？</h2>
-    <div class="analogy" data-i18n="t2Analogy">💡 课堂类比：GRPO 省掉了昂贵的评论家网络，改靠“组内相对排名”算优势 Â_j = (r_j - μ_R) / σ_R。但如果全班 G=8 份作业全考 100 分（或全 0 分），标准差 σ_R = 0，老师分不出谁更好，整组梯度精确归零！</div>
+    <h2 data-i18n="t2Head">Tab 2 / GRPO · 一组回答同分的概率有多大？</h2>
+    <div class="analogy" data-i18n="t2Analogy">左图用一组构造的连续奖励算优势。右图假设每条回答独立，只有通过和未通过两种结果。把分散度调到零，观察左图中的同分组，再看右图的理论概率是否改变。</div>
 
     <div class="grid-two">
       <div>
@@ -315,45 +315,45 @@
             <output id="pVal">0.50</output>
           </div>
           <input id="pRange" type="range" min="0.00" max="1.00" step="0.05" value="0.50">
-          <p class="slider-hint" data-i18n="hintP">p ≈ 0.5 区分度最大；p → 0（太难）或 p → 1（太易）会撞上 U 形墙两侧！</p>
+          <p class="slider-hint" data-i18n="hintP">对给定的 G，同分概率在 p=0.5 时最低，在 p=0 或 1 时达到 100%。</p>
         </div>
 
         <div class="slider-block">
           <div class="slider-head">
-            <label for="sigRange" data-i18n="lblSig">组内连续奖励分散度 σ_R</label>
+            <label for="sigRange" data-i18n="lblSig">示例奖励的目标分散度</label>
             <output id="sigVal">0.24</output>
           </div>
           <input id="sigRange" type="range" min="0.00" max="0.50" step="0.02" value="0.24">
-          <p class="slider-hint" data-i18n="hintSig">拉到 0.00 立即模拟“全组同分”零方差坍塌（所有 Â_j ≡ 0）。</p>
+          <p class="slider-hint" data-i18n="hintSig">连续分数限制在 [0, 1] 内，实际标准差可能更小。设为零可构造同分组。</p>
         </div>
       </div>
 
       <div>
         <div class="kpi-grid">
           <div class="kpi-card" id="cardCol">
-            <p class="k" data-i18n="kCol">零方差坍塌概率</p>
-            <p class="v" id="outCol">0.78%</p>
-            <p class="s" id="subCol">安全区间</p>
-            <p class="gloss" data-i18n="gCol">p^G + (1-p)^G；越高代表越多采样算力白白变成 0 梯度。</p>
+            <p class="k" data-i18n="kCol">理论同分概率</p>
+            <p class="v" id="outCol">0.78125%</p>
+            <p class="s" id="subCol">全对或全错</p>
+            <p class="gloss" data-i18n="gCol">独立二元奖励下，全对或全错的概率为 p^G + (1−p)^G。</p>
           </div>
           <div class="kpi-card good" id="cardAdv">
-            <p class="k" data-i18n="kAdv">有效组优势梯度</p>
+            <p class="k" data-i18n="kAdv">示例优势均方根</p>
             <p class="v" id="outAdv">1.000</p>
-            <p class="s" id="subAdv">满载信号</p>
-            <p class="gloss" data-i18n="gAdv">优势向量均方根；1.000 = 正常学习，0.000 = 梯度彻底卡死。</p>
+            <p class="s" id="subAdv">σ_R = 0.240</p>
+            <p class="gloss" data-i18n="gAdv">同分时优势为零。这个量不衡量参数梯度，独立的 KL 正则项仍可能贡献梯度。</p>
           </div>
           <div class="kpi-card" id="cardEff">
-            <p class="k" data-i18n="kEff">有效样本利用率</p>
-            <p class="v" id="outEff">99.2%</p>
-            <p class="s" id="subEff">几乎零浪费</p>
-            <p class="gloss" data-i18n="gEff">1 - P_collapse；DAPO 靠动态过滤掉全对/全错题来守住它。</p>
+            <p class="k" data-i18n="kEff">理论异分概率</p>
+            <p class="v" id="outEff">99.21875%</p>
+            <p class="s" id="subEff">至少一对一错</p>
+            <p class="gloss" data-i18n="gEff">1 − P_collapse 表示一组中既有通过也有未通过的概率。</p>
           </div>
         </div>
 
         <div class="metric-row">
-          <span data-i18n="mColBar">坍塌风险指数</span>
-          <div class="meter warn"><span id="barCol" style="width:1%"></span></div>
-          <output class="val" id="outColBar">0.78%</output>
+          <span data-i18n="mColBar">理论同分概率</span>
+          <div class="meter warn"><span id="barCol" style="width:0.78125%"></span></div>
+          <output class="val" id="outColBar">0.78125%</output>
         </div>
         <div id="explainGrpo" class="note-box" aria-live="polite"></div>
       </div>
@@ -361,8 +361,8 @@
 
     <div class="viz-wrap">
       <div class="viz-head">
-        <p class="viz-cap" data-i18n="capGrpo">(2a) 当前组内 G 条样本相对优势 Â_j 分布 与 (2b) 零方差坍塌 U 形墙 P_collapse = p^G + (1-p)^G</p>
-        <span class="badge" id="badgeGrpo">G=8 · p=0.50 · P_col=0.78%</span>
+        <p class="viz-cap" data-i18n="capGrpo">(2a) 当前示例的组内优势 (2b) 独立二元奖励下的理论同分概率</p>
+        <span class="badge" id="badgeGrpo">G=8 · p=0.50 · P_col=0.78125%</span>
       </div>
       <canvas id="grpoCanvas" width="640" height="280" role="img" aria-label="GRPO 组相对优势与零方差 U 形坍塌墙"></canvas>
     </div>
@@ -413,7 +413,7 @@
           <div class="kpi-card" id="cardMaxSpike">
             <p class="k" data-i18n="kMaxSpike">样本最大比率</p>
             <p class="v" id="outMaxSpike">1.079×</p>
-            <p class="s" id="subMaxSpike">Token 飙 44.2×</p>
+            <p class="s" id="subMaxSpike">Token 最大 44.2×</p>
             <p class="gloss" data-i18n="gMaxSpike">若比率超过上界，正优势时裁剪分支的局部导数为零，负优势时仍取原分支。</p>
           </div>
           <div class="kpi-card good" id="cardBand">
@@ -426,7 +426,7 @@
 
         <div class="metric-row">
           <span data-i18n="mGspoBar">区间内占比</span>
-          <div class="meter ok"><span id="barGspo" style="width:94%"></span></div>
+          <div class="meter ok"><span id="barGspo" style="width:100%"></span></div>
           <output class="val" id="outGspoBar">100.0%</output>
         </div>
         <p id="gspoTheory" class="slider-hint"></p>
@@ -447,14 +447,14 @@
   <!-- TAB 4: DIFFRO GUMBEL-SOFTMAX & ST VARIANCE                            -->
   <!-- ====================================================================== -->
   <section id="panel-diffro" class="card tab-panel" role="tabpanel" aria-labelledby="tab-diffro" hidden style="display:none">
-    <h2 data-i18n="t4Head">Tab 4 / DiffRO 温度与直通（ST）方差：纯软松弛（5.2×）vs 直通 ST（1.4×）的偏差-方差权衡</h2>
-    <div class="analogy" data-i18n="t4Analogy">💡 可微松弛直觉（对应第 10 章 E10-14 与图 57）：离散语音 token 像楼梯无法直接求导，DiffRO 用 Gumbel-Softmax 斜坡近似回传梯度。在非线性奖励模型（MTR 嵌入二次损失）下，两条分支表现截然不同：纯软松弛（y_soft 前向）在 T_g=1.0 降噪 ~5.2×，而真实离散输入必须走直通 ST（y_hard 前向 + 软反向），方差压缩约 ~1.4× 并保持 0.978 梯度方向一致。</div>
+    <h2 data-i18n="t4Head">Tab 4 / DiffRO · 温度如何影响软采样与直通估计的方差和偏差？</h2>
+    <div class="analogy" data-i18n="t4Analogy">本实验用二次损失比较两种估计。纯软分支对连续的概率向量计算损失。直通分支前向选择一个离散 token，反向用软采样的雅可比矩阵。改变温度后，要同时比较方差、偏差和方向。</div>
 
     <div class="grid-two">
       <div>
         <div class="slider-block">
           <div class="slider-head">
-            <label for="tgRange" data-i18n="lblTg">Gumbel-Softmax 温度旋钮 T_g（越低越陡越抖，越高越平越偏）</label>
+            <label for="tgRange" data-i18n="lblTg">Gumbel-Softmax 温度 T_g</label>
             <output id="tgVal">1.00</output>
           </div>
           <input id="tgRange" type="range" min="0.05" max="3.00" step="0.05" value="1.00">
@@ -463,27 +463,27 @@
             <button type="button" class="chip" data-tg="0.10" aria-pressed="false">0.1 (爆抖)</button>
             <button type="button" class="chip" data-tg="0.30" aria-pressed="false">0.3</button>
             <button type="button" class="chip" data-tg="0.50" aria-pressed="false">0.5</button>
-            <button type="button" class="chip" data-tg="1.00" aria-pressed="true">1.0 (推荐)</button>
+            <button type="button" class="chip" data-tg="1.00" aria-pressed="true">1.0 (默认)</button>
             <button type="button" class="chip" data-tg="2.00" aria-pressed="false">2.0</button>
             <button type="button" class="chip" data-tg="3.00" aria-pressed="false">3.0 (高偏)</button>
           </div>
-          <p class="slider-hint" data-i18n="hintTg">工程甜蜜区 T_g ∈ [0.5, 1.0]：T_g=0.1 时 ST 方差反超 REINFORCE 16×，T_g=3.0 时梯度严重走偏。</p>
+          <p class="slider-hint" data-i18n="hintTg">在本次模拟中，对比 0.5 与 1.0。哪个温度下 ST 方差更小？偏差是否也更小？</p>
         </div>
       </div>
 
       <div>
         <div class="kpi-grid">
           <div class="kpi-card good" id="cardStVar">
-            <p class="k" data-i18n="kStVar">直通 ST 方差压缩</p>
-            <p class="v" id="outDiff">1.37× 降噪</p>
+            <p class="k" data-i18n="kStVar">方差比 RF / ST</p>
+            <p class="v" id="outDiff">1.37×</p>
             <p class="s" id="subStVar">0.73× RF 方差</p>
-            <p class="gloss" data-i18n="gStVar">&gt;1× 代表比 REINFORCE 更稳；&lt;1× 代表方差反超恶化！</p>
+            <p class="gloss" data-i18n="gStVar">RF 表示 REINFORCE。比值大于 1 时，ST 方差较低。</p>
           </div>
           <div class="kpi-card" id="cardSoftVar">
-            <p class="k" data-i18n="kSoftVar">纯软分支方差压缩</p>
-            <p class="v" id="outSoftVar">5.18× 降噪</p>
-            <p class="s" id="subSoftVar">纯软下界参考</p>
-            <p class="gloss" data-i18n="gSoftVar">纯软因无硬 argmax 跳变而更平滑，但不能直接喂给离散 MTR。</p>
+            <p class="k" data-i18n="kSoftVar">方差比 RF / 纯软</p>
+            <p class="v" id="outSoftVar">5.18×</p>
+            <p class="s" id="subSoftVar">纯软模拟</p>
+            <p class="gloss" data-i18n="gSoftVar">比值小于 1 时，纯软分支的方差高于 RF。</p>
           </div>
           <div class="kpi-card" id="cardBias">
             <p class="k" data-i18n="kBias">直通 L₂ 偏差 / 余弦</p>
@@ -494,9 +494,9 @@
         </div>
 
         <div class="metric-row">
-          <span data-i18n="mDiffBar">ST 相对 REINFORCE 稳定性</span>
-          <div class="meter plum"><span id="barDiff" style="width:62%"></span></div>
-          <output class="val" id="outDiffBar">ST=0.381</output>
+          <span data-i18n="mDiffBar">RF 方差占两者之和</span>
+          <div class="meter plum"><span id="barDiff" style="width:57.9%"></span></div>
+          <output class="val" id="outDiffBar">57.9%</output>
         </div>
         <p id="diffroRuns" class="slider-hint"></p>
         <div id="explainDiffro" class="note-box" aria-live="polite"></div>
@@ -1096,13 +1096,13 @@ const Lab5 = (function () {
       backHome: "← 中文课程站",
       backCh11: "返回第 10 章正文 →",
       kicker: "全模态与语音语言模型 · 零安装互动实验室 05",
-      title: "音频强化学习为何会学会“机器人腔”、梯度归零或方差爆炸？",
+      title: "音频强化学习中的韵律、组内优势与梯度方差",
       intro: "关联第 10 章与附录 C（§22.1）。已拆分为 4 个聚焦实验页签：先用耳朵听懂 WER Reward Hacking，再逐一拆解 GRPO 零方差坍塌、GSPO 独立 MoE 路由方差压缩，以及 DiffRO 纯软 vs 直通（ST）温度权衡。",
       guideTitle: "🧭 新手 3 步探索指南（先听现象 → 再动滑块 → 推广到大模型）",
       g1Head: "点这里 · 先用耳朵听反差",
       g1Body: "在默认 Tab 1 点击下方“自然表现力参考音”听完，再点“反例 B”听关闭韵律护栏后语音如何退化成 142 Hz 机器人平调。",
       g2Head: "拖这里 · 亲手制造 3 类 RL 故障",
-      g2Body: "切 Tab 2 把通过率 p 拖到 0/1 看 GRPO 梯度归零；切 Tab 3 对比 MoE 路由尖峰；切 Tab 4 把温度 T_g 拖到 0.1 看 ST 方差爆冲 16×！",
+      g2Body: "在 Tab 2 把奖励分散度调至零，再改变通过率。Tab 3 对比两种比率。Tab 4 观察温度如何影响方差和偏差。",
       g3Head: "推广到真实全模态大模型",
       g3Body: "把这些小实验带回实际任务时，分别核对奖励是否可靠、同组样本能否拉开差距，以及模型更新是否稳定。",
       ceBBtn: "⚡ 反例 B：WER Reward Hacking 机器人平调（自动切 Tab 1 · 可试听）",
@@ -1138,21 +1138,21 @@ const Lab5 = (function () {
       gFcdr: "推理分和退让率由预设曲线算出。论文表 4 另报 DuplexPO 的 OpenBookQA 73.7% 和 MMSU 56.2%。",
       kLeak: "窗外局部偏导绝对值",
       gLeak: "仅针对策略代理项对该位置对数概率的偏导。共享参数和全局 KL 仍可影响窗外输出。",
-      t2Head: "Tab 2 / GRPO 零方差 U 形墙：为什么题目太简单或太难，算力会全部白烧？",
-      t2Analogy: "💡 课堂类比：GRPO 省掉了昂贵的评论家网络，改靠“组内相对排名”算优势 Â_j = (r_j - μ_R) / σ_R。但如果全班 G=8 份作业全考 100 分（或全 0 分），标准差 σ_R = 0，老师分不出谁更好，整组梯度精确归零！",
+      t2Head: "Tab 2 / GRPO · 一组回答同分的概率有多大？",
+      t2Analogy: "左图用一组构造的连续奖励算优势。右图假设每条回答独立，只有通过和未通过两种结果。把分散度调到零，观察左图中的同分组，再看右图的理论概率是否改变。",
       lblG: "组内采样条数 G：",
       lblP: "单条回答通过率 p（二元奖励命中概率）",
-      hintP: "p ≈ 0.5 区分度最大；p → 0（太难）或 p → 1（太易）会撞上 U 形墙两侧！",
-      lblSig: "组内连续奖励分散度 σ_R",
-      hintSig: "拉到 0.00 立即模拟“全组同分”零方差坍塌（所有 Â_j ≡ 0）。",
-      kCol: "零方差坍塌概率",
-      gCol: "p^G + (1-p)^G；越高代表越多采样算力白白变成 0 梯度。",
-      kAdv: "有效组优势梯度",
-      gAdv: "优势向量均方根；1.000 = 正常学习，0.000 = 梯度彻底卡死。",
-      kEff: "有效样本利用率",
-      gEff: "1 - P_collapse；DAPO 靠动态过滤掉全对/全错题来守住它。",
-      mColBar: "坍塌风险指数",
-      capGrpo: "(2a) 当前组内 G 条样本相对优势 Â_j 分布 与 (2b) 零方差坍塌 U 形墙 P_collapse = p^G + (1-p)^G",
+      hintP: "对给定的 G，同分概率在 p=0.5 时最低，在 p=0 或 1 时达到 100%。",
+      lblSig: "示例奖励的目标分散度",
+      hintSig: "连续分数限制在 [0, 1] 内，实际标准差可能更小。设为零可构造同分组。",
+      kCol: "理论同分概率",
+      gCol: "独立二元奖励下，全对或全错的概率为 p^G + (1−p)^G。",
+      kAdv: "示例优势均方根",
+      gAdv: "同分时优势为零。这个量不衡量参数梯度，独立的 KL 正则项仍可能贡献梯度。",
+      kEff: "理论异分概率",
+      gEff: "1 − P_collapse 表示一组中既有通过也有未通过的概率。",
+      mColBar: "理论同分概率",
+      capGrpo: "(2a) 当前示例的组内优势 (2b) 独立二元奖励下的理论同分概率",
       t3Head: "Tab 3 / GSPO vs GRPO 路由稳定性：稀疏 MoE 专家跳变如何被整句几何均值压平？",
       t3Analogy: "本实验模拟独立的对数比扰动。每个 token 的基础漂移标准差设为 0.00025，并以概率 p_flip 叠加标准差为 1.15 的零均值扰动。默认概率为 10%。这些参数由实验设定，不能据此推断真实模型的权重更新幅度或专家切换率。",
       lblClip: "算法视图：",
@@ -1169,21 +1169,21 @@ const Lab5 = (function () {
       gBand: "两个视图共用该区间作比较。越界率与实际裁剪率不同，后者还取决于优势符号。",
       mGspoBar: "区间内占比",
       capGspo: "(3a) 第一条序列的 token 比率与整句几何均值 (3b) 全部模拟样本的比率分布，纵轴取对数",
-      t4Head: "Tab 4 / DiffRO 温度与直通（ST）方差：纯软松弛（5.2×）vs 直通 ST（1.4×）的偏差-方差权衡",
-      t4Analogy: "💡 可微松弛直觉（对应第 10 章 E10-14 与图 57）：离散语音 token 像楼梯无法直接求导，DiffRO 用 Gumbel-Softmax 斜坡近似回传梯度。在非线性奖励模型（MTR 嵌入二次损失）下，两条分支表现截然不同：纯软松弛（y_soft 前向）在 T_g=1.0 降噪 ~5.2×，而真实离散输入必须走直通 ST（y_hard 前向 + 软反向），方差压缩约 ~1.4× 并保持 0.978 梯度方向一致。",
-      lblTg: "Gumbel-Softmax 温度旋钮 T_g（越低越陡越抖，越高越平越偏）",
-      hintTg: "工程甜蜜区 T_g ∈ [0.5, 1.0]：T_g=0.1 时 ST 方差反超 REINFORCE 16×，T_g=3.0 时梯度严重走偏。",
-      kStVar: "直通 ST 方差压缩",
-      gStVar: ">1× 代表比 REINFORCE 更稳；<1× 代表方差反超恶化！",
-      kSoftVar: "纯软分支方差压缩",
-      gSoftVar: "纯软因无硬 argmax 跳变而更平滑，但不能直接喂给离散 MTR。",
+      t4Head: "Tab 4 / DiffRO · 温度如何影响软采样与直通估计的方差和偏差？",
+      t4Analogy: "本实验用二次损失比较两种估计。纯软分支对连续的概率向量计算损失。直通分支前向选择一个离散 token，反向用软采样的雅可比矩阵。改变温度后，要同时比较方差、偏差和方向。",
+      lblTg: "Gumbel-Softmax 温度 T_g",
+      hintTg: "在本次模拟中，对比 0.5 与 1.0。哪个温度下 ST 方差更小？偏差是否也更小？",
+      kStVar: "方差比 RF / ST",
+      gStVar: "RF 表示 REINFORCE。比值大于 1 时，ST 方差较低。",
+      kSoftVar: "方差比 RF / 纯软",
+      gSoftVar: "比值小于 1 时，纯软分支的方差高于 RF。",
       kBias: "直通 L₂ 偏差 / 余弦",
       gBias: "偏差↓越准、余弦↑越接近 1.0 表示更新方向几乎不跑偏。",
-      mDiffBar: "ST 相对 REINFORCE 稳定性",
+      mDiffBar: "RF 方差占两者之和",
       capDiffro: "(4a) 纯软 vs 直通 ST 梯度方差与 L₂ 偏差扫描（图 57a）与 (4b) 相对 REINFORCE 方差压缩倍率（图 57b）",
       mathSum: "展开查看第 10 章 & 附录 C（§22.1）全部核心公式与数学校验口径",
       tg01: "0.1 (爆抖)",
-      tg10: "1.0 (推荐)",
+      tg10: "1.0 (默认)",
       tg30: "3.0 (高偏)"
     },
     en: {
@@ -1203,13 +1203,13 @@ const Lab5 = (function () {
       backHome: "← English Site",
       backCh11: "Chapter 10 Text →",
       kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 05",
-      title: "Why Does Audio RL Sound Robotic, Collapse to Zero Gradient, or Explode in Variance?",
+      title: "Prosody, group advantages and gradient variance in audio RL",
       intro: "Linked to Chapter 10 & Appendix C (§22.1). Organized into 4 focused tabs: hear WER Reward Hacking first, then explore GRPO's zero-variance U-wall, independent-flip GSPO MoE stability, and DiffRO's Pure-Soft vs. Straight-Through (ST) variance physics.",
       guideTitle: "🧭 3-Step Guided Discovery (Hear First → Break with Sliders → Scale to Production LLMs)",
       g1Head: "Click Here · Hear the Contrast First",
       g1Body: "In Tab 1, play 'Natural Expressive Reference', then click Counterexample B to hear prosody flatten into a 142 Hz robotic monotone.",
       g2Head: "Drag Here · Trigger All 3 RL Failure Modes",
-      g2Body: "Tab 2: drag pass rate p to 0 or 1 to zero GRPO gradients; Tab 3: compare MoE ratio spikes; Tab 4: set T_g = 0.1 to watch ST variance blow up 16×!",
+      g2Body: "In Tab 2, set reward spread to zero and vary the pass rate. Compare ratios in Tab 3. Explore how temperature affects variance and bias in Tab 4.",
       g3Head: "Generalize to Production Omni Models",
       g3Body: "On a real task, check the reward against listening tests, look for differences within each group, and measure how stable the updates are.",
       ceBBtn: "⚡ Counterexample B: WER Reward Hacking Monotone (Opens Tab 1 · Audible)",
@@ -1245,21 +1245,21 @@ const Lab5 = (function () {
       gFcdr: "Preset curves generate the reasoning and yield scores. DuplexPO Table 4 separately reports OpenBookQA at 73.7% and MMSU at 56.2%.",
       kLeak: "Outside |local derivative|",
       gLeak: "This measures the policy surrogate derivative with respect to one token log probability. Shared weights and global KL can still affect other outputs.",
-      t2Head: "Tab 2 / GRPO Zero-Variance U-Wall: Why Too-Easy or Too-Hard Prompts Waste Compute",
-      t2Analogy: "💡 Classroom analogy: GRPO drops the critic network and grades each rollout relative to its group: Â_j = (r_j - μ_R) / σ_R. If all G=8 answers score 100% (or all 0%), σ_R = 0—the teacher cannot rank anyone, so every gradient vanishes!",
+      t2Head: "Tab 2 / GRPO · How likely is a group of tied answers?",
+      t2Analogy: "The left plot uses one constructed group of continuous rewards. The right plot assumes independent pass or fail outcomes. Set spread to zero to produce a tie on the left and check what happens to the theoretical probability on the right.",
       lblG: "Group Rollout Size G:",
       lblP: "Single-Rollout Pass Rate p (Binary Reward Probability)",
-      hintP: "p ≈ 0.5 gives peak learning signal; p → 0 (too hard) or p → 1 (too easy) hits the U-wall!",
-      lblSig: "Within-Group Continuous Reward Spread σ_R",
-      hintSig: "Set to 0.00 to trigger an identical-reward tie group (all Â_j ≡ 0).",
-      kCol: "Zero-Variance Collapse",
-      gCol: "p^G + (1-p)^G; fraction of rollouts wasted with identically zero gradient.",
-      kAdv: "Effective Adv Gradient",
-      gAdv: "RMS of advantages; 1.000 = full signal, 0.000 = learning completely stalled.",
-      kEff: "Compute Utilization",
-      gEff: "1 - P_collapse; DAPO dynamically filters all-pass/all-fail prompts to keep this high.",
-      mColBar: "Collapse Risk Index",
-      capGrpo: "(2a) Within-Group Advantages Â_j (G rollouts) & (2b) Zero-Variance Collapse U-Wall p^G + (1-p)^G",
+      hintP: "For a fixed G, the tie probability is lowest at p=0.5 and reaches 100% at either endpoint.",
+      lblSig: "Target spread of the example rewards",
+      hintSig: "Clamping scores to [0, 1] can reduce the observed SD. Set the spread to zero for a tie.",
+      kCol: "Theoretical tie probability",
+      gCol: "For independent binary rewards, the chance of all passing or all failing is p^G + (1−p)^G.",
+      kAdv: "Example advantage RMS",
+      gAdv: "Tied rewards give zero advantages. This RMS does not measure parameter gradients. A separate KL term may still contribute a gradient.",
+      kEff: "Theoretical mixed probability",
+      gEff: "1 − P_collapse is the probability that the group contains both passes and failures.",
+      mColBar: "Theoretical tie probability",
+      capGrpo: "(2a) Advantages in the constructed example. (2b) Tie probability under independent binary rewards.",
       t3Head: "Tab 3 / GSPO vs GRPO MoE Routing: Sequence Geometric Mean Suppresses Independent Expert Flips",
       t3Analogy: "The simulation adds independent noise to each token log ratio. Baseline drift has SD 0.00025. With probability p_flip (default 10%), an extra zero-mean perturbation with SD 1.15 is added. These assumptions do not measure weight updates or expert switching in a trained model.",
       lblClip: "Algorithm View:",
@@ -1276,21 +1276,21 @@ const Lab5 = (function () {
       gBand: "Both views use the same reference band. Actual clipping also depends on the sign of the advantage.",
       mGspoBar: "Share in band",
       capGspo: "(3a) Token ratios and geometric mean for the first sequence. (3b) Ratio distribution across all simulated samples on a log density scale.",
-      t4Head: "Tab 4 / DiffRO Temperature & ST Variance: Pure-Soft (5.2×) vs. Straight-Through (1.4×)",
-      t4Analogy: "💡 Differentiable relaxation intuition (Ch. 10 E10-14 & Fig. 57): discrete speech tokens are non-differentiable stairs, so DiffRO backpropagates through a Gumbel-Softmax ramp. Under a nonlinear MTR embedding loss, Pure-Soft (y_soft forward) cuts variance ~5.2× at T_g=1.0, whereas Straight-Through (y_hard forward, soft backward) cuts variance ~1.4× while keeping 0.978 cosine alignment.",
-      lblTg: "Gumbel-Softmax Temperature T_g (colder = noisier, hotter = more biased)",
-      hintTg: "Sweet spot T_g ∈ [0.5, 1.0]: at T_g=0.1 ST variance explodes 16× above REINFORCE; at T_g=3.0 bias surges.",
-      kStVar: "ST Variance Reduction",
-      gStVar: ">1× beats REINFORCE variance; <1× means variance exploded worse than REINFORCE!",
-      kSoftVar: "Pure-Soft Var Reduction",
-      gSoftVar: "Smoother because it skips hard argmax jumps, but cannot directly feed discrete MTR.",
+      t4Head: "Tab 4 / DiffRO · Temperature, variance and bias in soft and straight-through estimates",
+      t4Analogy: "Both estimators use a quadratic loss. The soft estimator evaluates it on a continuous probability vector. Straight-through (ST) uses one discrete token on the forward pass and a soft Jacobian on the backward pass. Compare variance, bias and direction as you vary temperature.",
+      lblTg: "Gumbel-Softmax temperature T_g",
+      hintTg: "Compare 0.5 and 1.0 in this simulation. Which gives lower ST variance? Does it also give lower bias?",
+      kStVar: "Variance ratio RF / ST",
+      gStVar: "RF denotes REINFORCE. A ratio above 1 means ST has lower variance.",
+      kSoftVar: "Variance ratio RF / soft",
+      gSoftVar: "A ratio below 1 means the soft estimator has higher variance than RF.",
       kBias: "ST L₂ Bias / Cosine",
       gBias: "Lower bias = more faithful; cosine near 1.0 = accurate update direction.",
-      mDiffBar: "ST Stability vs REINFORCE",
+      mDiffBar: "RF share of summed variances",
       capDiffro: "(4a) Pure-Soft vs. ST Gradient Variance & L₂ Bias (Fig. 57a) & (4b) Variance Reduction vs. REINFORCE (Fig. 57b)",
       mathSum: "Expand Exact Ch. 10 & Appendix C (§22.1) Equations & Numerical Contracts",
       tg01: "0.1 (Noisy)",
-      tg10: "1.0 (Sweet)",
+      tg10: "1.0 (Default)",
       tg30: "3.0 (Biased)"
     }
   };
@@ -1453,6 +1453,12 @@ const Lab5 = (function () {
   }
 
   // ---- Canvas 2: GRPO Advantages & Zero-Variance U-Wall ----
+  // Preserve small nonzero probabilities such as 2^-15 (G=16, p=0.5).
+  function probabilityText(p) {
+    const digits = p > 0 && p < 1 && (p < 0.01 || p > 0.99) ? 5 : 2;
+    return (100 * p).toFixed(digits) + "%";
+  }
+
   function drawGrpoWall(grpo) {
     const canvas = document.getElementById("grpoCanvas");
     const ctx = canvas.getContext("2d");
@@ -1470,7 +1476,8 @@ const Lab5 = (function () {
     const padL = 36, padR = 14, padT = 30, padB = 30;
     const lw = midX - padL - padR;
     const zeroY = padT + (H - padT - padB) * 0.50;
-    const scaleY = (H - padT - padB) * 0.42;
+    const scaleY = (H - padT - padB) * 0.5;
+    const maxAdv = Math.max(2, Math.ceil(Math.max(...grpo.advantages.map(Math.abs))));
 
     ctx.fillStyle = "#181B1F"; ctx.font = "bold 11.5px sans-serif";
     ctx.fillText(zh ? `(2a) 组内相对优势 Â_j (G=${grpo.G})` : `(2a) Group Advantages Â_j (G=${grpo.G})`, 12, 18);
@@ -1478,17 +1485,16 @@ const Lab5 = (function () {
     ctx.strokeStyle = "#9A9386"; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(padL, zeroY); ctx.lineTo(midX - padR, zeroY); ctx.stroke();
     ctx.fillStyle = "#6E685F"; ctx.font = "10px monospace";
-    ctx.fillText("+2", 8, padT + 6);
+    ctx.fillText("+" + maxAdv, 8, padT + 6);
     ctx.fillText(" 0", 8, zeroY + 3);
-    ctx.fillText("-2", 8, H - padB);
+    ctx.fillText("-" + maxAdv, 8, H - padB);
 
     const barGap = 5;
     const bw = Math.max(8, (lw - barGap * (grpo.G - 1)) / grpo.G);
     for (let j = 0; j < grpo.G; j++) {
       const a = grpo.advantages[j];
-      const clamped = Math.max(-2.1, Math.min(2.1, a));
       const x = padL + j * (bw + barGap);
-      const bh = (clamped / 2.1) * scaleY;
+      const bh = (a / maxAdv) * scaleY;
       ctx.fillStyle = grpo.isCollapsed ? "#B84A2E" : (a >= 0 ? "#237263" : "#B84A2E");
       if (Math.abs(bh) < 1.5) {
         ctx.fillRect(x, zeroY - 1.5, bw, 3);
@@ -1509,7 +1515,7 @@ const Lab5 = (function () {
       ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 1.4;
       ctx.strokeRect(padL, zeroY - 24, lw, 48);
       ctx.fillStyle = "#B84A2E"; ctx.font = "bold 10.5px sans-serif";
-      const alertTxt = zh ? "σ_R = 0 ⇒ 全部 Â_j ≡ 0（零梯度坍塌！）" : "σ_R = 0 ⇒ All Â_j ≡ 0 (Zero Gradient!)";
+      const alertTxt = zh ? "示例同分：σ_R = 0 ⇒ 全部 Â_j = 0" : "Tied example: σ_R = 0 ⇒ all Â_j = 0";
       const tw = Math.min(lw - 16, ctx.measureText(alertTxt).width);
       ctx.fillText(alertTxt, padL + (lw - tw) / 2, zeroY + 4, lw - 16);
     }
@@ -1585,7 +1591,7 @@ const Lab5 = (function () {
     ctx.fillText("p=1.0", toX(1.0) - 28, H - 17);
     ctx.fillStyle = grpo.pCollapse > 0.35 ? "#B84A2E" : "#1F5A92";
     ctx.font = "bold 10px monospace";
-    ctx.fillText(`G=${grpo.G}, p=${grpo.p.toFixed(2)} -> ${(grpo.pCollapse * 100).toFixed(2)}%`, toX(0.24), H - 4);
+    ctx.fillText(`G=${grpo.G}, p=${grpo.p.toFixed(2)} -> ${probabilityText(grpo.pCollapse)}`, toX(0.24), H - 4);
   }
 
   // ---- Canvas 3: GSPO Sequence Ratio vs Token Spikes + Log-Density Histogram (fig151 + fig85a) ----
@@ -1755,7 +1761,7 @@ const Lab5 = (function () {
     ctx.fillStyle = "#181B1F"; ctx.font = "bold 11.5px sans-serif";
     ctx.fillText(zh ? "(4a) 纯软 vs 直通 ST 方差与偏差" : "(4a) Pure-Soft vs. ST Var & Bias", 10, 18);
 
-    // Sweet spot [0.5, 1.0]
+    // Highlight the comparison interval in the exercise.
     ctx.fillStyle = "rgba(35, 114, 99, 0.12)";
     ctx.fillRect(toX(0.5), padT, toX(1.0) - toX(0.5), ph);
 
@@ -1839,7 +1845,7 @@ const Lab5 = (function () {
     const rL = midX + 46, rR = 14, rT = 30, rB = H - 34;
     const rw = W - rL - rR, rh = rB - rT;
     const rx = tg => rL + ((tg - 0.05) / 2.95) * rw;
-    const rMin = -1.4, rMax = 2.4; // 0.04x .. 250x
+    const rMin = -1.6, rMax = 2.4; // 0.025x .. 250x
     const ry = ratio => rB - ((Math.max(rMin, Math.min(rMax, Math.log10(Math.max(0.03, ratio)))) - rMin) / (rMax - rMin)) * rh;
 
     ctx.fillStyle = "#181B1F"; ctx.font = "bold 11.5px sans-serif";
@@ -1896,7 +1902,7 @@ const Lab5 = (function () {
     ctx.fillStyle = "#5A554D"; ctx.font = "9.5px monospace";
     [0.05, 1.0, 2.0, 3.0].forEach(tv => ctx.fillText(tv.toFixed(tv < 0.1 ? 2 : 1), rx(tv) - 9, H - 17));
     ctx.fillStyle = "#6E685F"; ctx.font = "9.5px sans-serif";
-    ctx.fillText(zh ? "↑ 压缩倍数越高越稳" : "↑ Higher = More Stable", rL + 36, H - 4);
+    ctx.fillText(zh ? "↑ 比值越大，方差越低" : "↑ Higher = Lower variance", rL + 36, H - 4);
   }
 
   function update(rebuildAudio) {
@@ -1994,39 +2000,26 @@ const Lab5 = (function () {
     }
 
     // ---- Tab 2 Metrics (GRPO) ----
-    const colPct = grpo.isCollapsed ? 100.0 : grpo.pCollapse * 100.0;
-    document.getElementById("outCol").textContent = `${colPct.toFixed(2)}%`;
-    document.getElementById("subCol").textContent = colPct > 35 ? (zh ? "高危坍塌区！" : "Collapse danger!") : (zh ? "低风险区" : "Safe zone");
-    document.getElementById("cardCol").className = colPct > 35 ? "kpi-card danger" : "kpi-card";
-    document.getElementById("barCol").style.width = `${Math.min(100, Math.max(1, colPct))}%`;
-    document.getElementById("outColBar").textContent = `${colPct.toFixed(2)}%`;
-
+    const tie = probabilityText(grpo.pCollapse);
+    const minimum = probabilityText(2 ** (1 - grpo.G));
+    document.getElementById("outCol").textContent = tie;
+    document.getElementById("subCol").textContent = zh ? "全对或全错" : "All pass or all fail";
+    document.getElementById("barCol").style.width = `${100 * grpo.pCollapse}%`;
+    document.getElementById("outColBar").textContent = tie;
     document.getElementById("outAdv").textContent = grpo.advNorm.toFixed(3);
-    document.getElementById("subAdv").textContent = grpo.isCollapsed ? (zh ? "梯度彻底归零！" : "Zero gradient!") : (zh ? "满载有效信号" : "Full gradient");
-    document.getElementById("cardAdv").className = grpo.isCollapsed ? "kpi-card danger" : "kpi-card good";
-
-    const effPct = grpo.isCollapsed ? 0.0 : grpo.uEff * 100.0;
-    document.getElementById("outEff").textContent = `${effPct.toFixed(1)}%`;
-    document.getElementById("subEff").textContent = effPct < 60 ? (zh ? "算力大量浪费" : "Compute wasted") : (zh ? "高效采样" : "Efficient");
-    document.getElementById("badgeGrpo").textContent = `G=${grpo.G} · p=${grpo.p.toFixed(2)} · P_col=${colPct.toFixed(2)}%`;
+    document.getElementById("subAdv").textContent = grpo.isCollapsed
+      ? (zh ? "本组同分" : "Tied example")
+      : `σ_R = ${grpo.sigma.toFixed(3)}`;
+    document.getElementById("cardAdv").className = grpo.isCollapsed ? "kpi-card danger" : "kpi-card";
+    document.getElementById("outEff").textContent = probabilityText(grpo.uEff);
+    document.getElementById("subEff").textContent = zh ? "至少一对一错" : "At least one of each";
+    document.getElementById("badgeGrpo").textContent = `G=${grpo.G} · p=${grpo.p.toFixed(2)} · P_col=${tie}`;
 
     const exGrpo = document.getElementById("explainGrpo");
-    if (grpo.isCollapsed) {
-      exGrpo.className = "note-box alert";
-      exGrpo.textContent = zh
-        ? `反例 A 激活（GRPO 零方差坍塌）：组内 G=${grpo.G} 条候选得分完全一致，σ_R = 0，全部相对优势 Â_j 精确归零（有效梯度 0.000）。实际训练必须靠难度课程筛选或 DAPO 动态过滤，跳过 p≈0/1 的全错/全对样本！`
-        : `Counterexample A Active (GRPO Zero-Variance Collapse): All G=${grpo.G} rollouts tie, so σ_R = 0 and every Â_j vanishes identically (grad 0.000). Real systems apply curriculum filtering or DAPO dynamic sampling to skip p≈0/1 batches!`;
-    } else if (colPct > 25) {
-      exGrpo.className = "note-box alert";
-      exGrpo.textContent = zh
-        ? `警戒：当前 G=${grpo.G}、p=${grpo.p.toFixed(2)} 下，仍有 ${colPct.toFixed(1)}% 概率撞上全同分组。增大 G（如从 2→8）或把题目难度调回 p≈0.5 可立刻把坍塌率压到 1% 以下！`
-        : `Warning: At G=${grpo.G}, p=${grpo.p.toFixed(2)}, ${colPct.toFixed(1)}% of batches still collapse into identical-reward ties. Increase G (e.g. 2→8) or filter prompts toward p≈0.5 to drop collapse below 1%!`;
-    } else {
-      exGrpo.className = "note-box";
-      exGrpo.textContent = zh
-        ? `健康学习带：G=${grpo.G}、p=${grpo.p.toFixed(2)} 时坍塌概率仅 ${colPct.toFixed(2)}%，组内清晰分出正优势（绿柱，鼓励）与负优势（红柱，抑制）。试着点“反例 A”或把 p 拖到 0.95/1.00 观察坍塌。`
-        : `Healthy GRPO regime: At G=${grpo.G}, p=${grpo.p.toFixed(2)}, collapse probability is only ${colPct.toFixed(2)}%, cleanly separating positive (green) and negative (red) advantages. Try Counterexample A or drag p to 0.95/1.00.`;
-    }
+    exGrpo.className = grpo.isCollapsed ? "note-box alert" : "note-box";
+    exGrpo.textContent = zh
+      ? `当前示例的奖励标准差为 ${grpo.sigma.toFixed(3)}，优势均方根为 ${grpo.advNorm.toFixed(3)}。独立二元模型在 G=${grpo.G} 时的最低同分概率为 2^(1−G) = ${minimum}，在 p=0.5 时达到。`
+      : `The example has reward SD ${grpo.sigma.toFixed(3)} and advantage RMS ${grpo.advNorm.toFixed(3)}. For G=${grpo.G}, the independent binary model reaches its minimum tie probability of 2^(1−G) = ${minimum} at p=0.5.`;
 
     // ---- Tab 3 Metrics (GSPO Independent MoE Flips) ----
     const isGspo = state.clipMode === "gspo";
@@ -2090,34 +2083,23 @@ const Lab5 = (function () {
     document.getElementById("subBias").textContent = `cos = ${diff.cosSim.toFixed(3)}`;
     document.getElementById("cardBias").className = hotBiased ? "kpi-card danger" : "kpi-card";
 
-    document.getElementById("barDiff").style.width = `${Math.min(100, Math.max(6, (diff.stVarRedVsRf / (1 + diff.stVarRedVsRf)) * 100))}%`;
-    document.getElementById("outDiffBar").textContent = `ST=${diff.stVar.toFixed(3)}`;
+    const rfShare = 100 * diff.reinforceVar / (diff.reinforceVar + diff.stVar);
+    document.getElementById("barDiff").style.width = `${rfShare}%`;
+    document.getElementById("outDiffBar").textContent = `${rfShare.toFixed(1)}%`;
     document.getElementById("badgeDiffro").textContent = `T_g=${diff.Tg.toFixed(2)} · Soft ${diff.softVarRedVsRf.toFixed(2)}× · ST ${diff.stVarRedVsRf.toFixed(2)}×`;
 
     const exDiff = document.getElementById("explainDiffro");
-    if (stExploded) {
-      exDiff.className = "note-box alert";
-      exDiff.textContent = zh
-        ? `低温方差爆炸警戒（T_g=${diff.Tg.toFixed(2)}）：反向雅可比 1/T_g 因子让直通 ST 方差飙升至 ${diff.stVar.toFixed(2)}（REINFORCE 的 ${diff.stVarRatioToReinforce.toFixed(2)}×，压缩比跌破 1× 仅 ${diff.stVarRedVsRf.toFixed(2)}×！），即便纯软分支也有 ${diff.softVar.toFixed(2)}。请将 T_g 调回 [0.5, 1.0] 甜蜜带。`
-        : `Low-Temperature Variance Explosion (T_g=${diff.Tg.toFixed(2)}): The 1/T_g Jacobian blows ST variance up to ${diff.stVar.toFixed(2)} (${diff.stVarRatioToReinforce.toFixed(2)}× REINFORCE; reduction drops below 1× to ${diff.stVarRedVsRf.toFixed(2)}×!). Keep T_g annealed inside the [0.5, 1.0] sweet spot.`;
-    } else if (hotBiased) {
-      exDiff.className = "note-box alert";
-      exDiff.textContent = zh
-        ? `高温偏差抬头（T_g=${diff.Tg.toFixed(2)}）：虽然 ST 方差降到了 REINFORCE 的 1/${diff.stVarRedVsRf.toFixed(1)}，但软分布过于平坦，直通 L₂ 偏差已攀升至 ${diff.stBiasL2.toFixed(3)}（余弦降至 ${diff.cosSim.toFixed(3)}），会推歪离散词表更新方向！`
-        : `High-Temperature Bias Drift (T_g=${diff.Tg.toFixed(2)}): Variance drops ${diff.stVarRedVsRf.toFixed(1)}× below REINFORCE, yet the overly flat softmax pushes ST L₂ bias up to ${diff.stBiasL2.toFixed(3)} (cos=${diff.cosSim.toFixed(3)}), distorting discrete token updates!`;
-    } else {
-      exDiff.className = "note-box";
-      exDiff.textContent = zh
-        ? `DiffRO 工程甜蜜带（T_g=${diff.Tg.toFixed(2)}）：在非线性 MTR 嵌入损失下，纯软分支降噪 ${diff.softVarRedVsRf.toFixed(2)}×，而前向喂入离散 one-hot 的直通 ST 降噪 ${diff.stVarRedVsRf.toFixed(2)}×（对应第 10 章 E10-14 与图 57），梯度方向余弦高达 ${diff.cosSim.toFixed(3)}！`
-        : `DiffRO Sweet Spot (T_g=${diff.Tg.toFixed(2)}): Under the nonlinear MTR quadratic embedding loss, Pure-Soft cuts variance ${diff.softVarRedVsRf.toFixed(2)}× while discrete-forward Straight-Through (ST) cuts variance ${diff.stVarRedVsRf.toFixed(2)}× (Ch. 10 E10-14 & Fig. 57) with ${diff.cosSim.toFixed(3)} cosine alignment!`;
-    }
+    exDiff.className = stExploded ? "note-box alert" : "note-box";
+    exDiff.textContent = zh
+      ? `本次模拟 T_g=${diff.Tg.toFixed(2)}。直通估计的方差是 REINFORCE 的 ${diff.stVarRatioToReinforce.toFixed(2)} 倍，纯软估计为 ${diff.softVarRatioToReinforce.toFixed(2)} 倍。直通估计的 L₂ 偏差为 ${diff.stBiasL2.toFixed(3)}。方差较低时，仍要检查偏差。`
+      : `At T_g=${diff.Tg.toFixed(2)}, the simulated ST variance is ${diff.stVarRatioToReinforce.toFixed(2)} times the REINFORCE variance. The soft estimate gives ${diff.softVarRatioToReinforce.toFixed(2)} times that variance. ST bias has L₂ norm ${diff.stBiasL2.toFixed(3)}. Check bias even when variance falls.`;
 
     // Math details drawer
     document.getElementById("mathBody").innerHTML = zh
       ? `<p>• <b>Tab 1 · 模拟自然度（式 10-16，E10-12）</b>。<code>S = clip(2.65 + 1.85 R_pro + 0.50 (0.20 − WER), 1, 5)</code>，WER 用小数表示。滑块联动 <code>β_KL = 0.001 + 0.03 w_pro</code>。</p>
          <p>• <b>Tab 2 · GRPO 组相对优势与坍塌律（式 10-14～10-15）</b>：<code>Â_j = (r_j - μ_R) / (σ_R + δ)</code>；二元奖励坍塌率 <code>P_collapse(p, G) = p^G + (1 - p)^G</code>，全对/全错时 <code>σ_R = 0 ⇒ Â_j ≡ 0</code>。</p>
          <p>• <b>Tab 3 · GSPO 序列比率（式 10-17～10-18）</b>。<code>s_i = exp(Σ_t ln r_{i,t} / L)</code>。若各步对数比独立且标准差均为 σ，对数比均值的标准差为 σ/√L。取指数后，原比率的标准差之比需另算。</p>
-         <p>• <b>Tab 4 · DiffRO 纯软 vs 直通 ST Gumbel-Softmax（式 10-19～10-20，E10-14，图 57）</b>：非线性冻结 MTR 损失 <code>L(y) = ½‖yᵀE_MTR - e_tgt‖²</code>；纯软前向用 <code>y_soft</code>，直通 ST 前向用离散 <code>y_hard</code>、反向沿 <code>∂y_soft/∂z = (1/T_g) y_soft(I - y_softᵀ)</code> 回传。<code>T_g=1.0</code> 时纯软降噪 <code>~5.2×</code>、直通 ST 降噪 <code>~1.4×</code>。</p>`
+         <p>• <b>Tab 4 · DiffRO 纯软 vs 直通 ST Gumbel-Softmax（式 10-19～10-20，E10-14，图 57）</b>：非线性冻结 MTR 损失 <code>L(y) = ½‖yᵀE_MTR - e_tgt‖²</code>；纯软前向用 <code>y_soft</code>，直通 ST 前向用离散 <code>y_hard</code>、反向沿 <code>∂y_soft/∂z = (diag(y_soft) − y_soft y_softᵀ) / T_g</code> 回传。<code>T_g=1.0</code> 时纯软降噪 <code>~5.2×</code>、直通 ST 降噪 <code>~1.4×</code>。</p>`
       : `<p>• <b>Tab 1 · Simulated naturalness (Eq. 10-16, E10-12)</b>. <code>S = clip(2.65 + 1.85 R_pro + 0.50 (0.20 − WER), 1, 5)</code> with WER as a fraction. The slider sets <code>β_KL = 0.001 + 0.03 w_pro</code>.</p>
          <p>• <b>Tab 2 · GRPO Advantages &amp; Collapse U-Wall (Eqs. 10-14–10-15)</b>: <code>Â_j = (r_j - μ_R)/(σ_R + δ)</code>; for Bernoulli(p) rewards, <code>P_collapse(p, G) = p^G + (1 - p)^G</code>; identical ties force <code>σ_R = 0 ⇒ Â_j ≡ 0</code>.</p>
          <p>• <b>Tab 3 · GSPO sequence ratio (Eqs. 10-17–10-18)</b>. <code>s_i = exp(Σ_t ln r_{i,t} / L)</code>. Independent log ratios with common SD σ give the mean log ratio SD σ/√L. Compute the SDs of the exponentiated ratios separately.</p>
@@ -2186,7 +2168,7 @@ const Lab5 = (function () {
   });
   document.getElementById("sigRange").addEventListener("input", e => {
     state.sigmaR = Number(e.target.value);
-    state.ceA = state.sigmaR <= 1e-9;
+    state.ceA = (state.sigmaR <= 1e-9 || state.p <= 1e-9 || state.p >= 1.0 - 1e-9);
     update(false);
   });
 

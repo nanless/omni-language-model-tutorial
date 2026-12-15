@@ -765,6 +765,11 @@ function verifyBilingualDomAndInteractions(lab, html, scripts) {
 
     // Exercise controls in Tabs 2, 3, 4 and verify non-killing audio
     tabs[1].click();
+    setRange("sigRange", [0]);
+    assert.equal(dom.byId.get("outCol").textContent, "0.78125%");
+    assert.equal(dom.byId.get("outEff").textContent, "99.21875%");
+    assert.equal(dom.byId.get("outAdv").textContent, "0.000");
+    assert.ok(dom.canvasLogs.some(x => x.canvasId === "grpoCanvas" && x.text.includes("0.78125%")));
     clickAll("button[data-g]");
     setRange("pRange", [0.0, 0.5, 1.0]);
     setRange("sigRange", [0.0, 0.24]);
@@ -1056,6 +1061,15 @@ function verifyLabModelInvariants(lab, modelScript) {
     const gBal = M.computeGrpoGroup(8, 0.5, 0.24, false);
     const gCol = M.computeGrpoGroup(8, 1.0, 0.0, true);
     assert.ok(Math.abs(gBal.pCollapse - 1 / 128) < 1e-12, "lab05: pCollapse(p=0.5,G=8) must be 1/128");
+    for (const [G, tie] of [[2, 1 / 2], [4, 1 / 8], [8, 1 / 128], [16, 1 / 32768]]) {
+      for (const spread of [0, 0.24, 0.5]) {
+        const group = M.computeGrpoGroup(G, 0.5, spread, false);
+        assert.equal(group.pCollapse, tie);
+        assert.equal(group.uEff, 1 - tie);
+        assert.equal(group.isCollapsed, spread === 0);
+        assert.equal(group.advNorm === 0, spread === 0);
+      }
+    }
     assert.equal(gBal.isCollapsed, false);
     assert.ok(gBal.advNorm > 0.99);
     assert.equal(gCol.isCollapsed, true);
