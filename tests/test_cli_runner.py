@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import ast
 import contextlib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 import io
 import json
@@ -442,6 +442,14 @@ class TestChapterCLIFlags(unittest.TestCase):
         self.assertEqual(self.call_log, [("E03-04", True, "en")])
         self.assertIn("Trace:", out_en)
         self.assertIn("EMA reset active codes", out_en)
+
+    def test_json_rejects_nonfinite_numbers_before_writing(self) -> None:
+        for value in (np.nan, np.inf, -np.inf, complex(0, np.inf)):
+            spec = replace(self.specs[0], fn=lambda: {"score": np.array([value])})
+            out = io.StringIO()
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, r"E03-01\.score\[0\]"):
+                run_chapter_cli("ch03", self.title_zh, self.title_en, [spec], argv=["--json"], stream=out)
+            self.assertEqual(out.getvalue(), "")
 
     def test_json_deterministic_and_numpy_safe(self) -> None:
         res1, out1, err1 = self._run(["--json"])

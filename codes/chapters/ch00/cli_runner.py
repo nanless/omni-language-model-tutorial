@@ -137,7 +137,7 @@ def _coerce_json_key(key: Any) -> str | int | float | bool | None:
     return str(key)
 
 
-def to_jsonable(obj: Any) -> Any:
+def to_jsonable(obj: Any, *, _path: str = "$") -> Any:
     """Recursively convert arbitrary exercise results into deterministic JSON-native values.
 
     Handles Python builtins, NumPy scalars/ndarrays (via duck-typing), dataclasses,
@@ -146,26 +146,28 @@ def to_jsonable(obj: Any) -> Any:
     if obj is None:
         return None
     if _is_numpy_scalar(obj):
-        return to_jsonable(obj.item())
+        return to_jsonable(obj.item(), _path=_path)
     if _is_numpy_array(obj):
-        return to_jsonable(obj.tolist())
+        return to_jsonable(obj.tolist(), _path=_path)
     if isinstance(obj, Enum):
-        return to_jsonable(obj.value)
+        return to_jsonable(obj.value, _path=_path)
+    if isinstance(obj, float) and not math.isfinite(obj):
+        raise ValueError(f"Non-finite JSON number at {_path}")
     if isinstance(obj, (bool, int, float, str)):
         return obj
     if isinstance(obj, complex):
-        return {"real": float(obj.real), "imag": float(obj.imag)}
+        return to_jsonable({"real": obj.real, "imag": obj.imag}, _path=_path)
     if isinstance(obj, PurePath):
         return obj.as_posix()
     if is_dataclass(obj) and not isinstance(obj, type):
-        return {f.name: to_jsonable(getattr(obj, f.name)) for f in fields(obj)}
+        return {f.name: to_jsonable(getattr(obj, f.name), _path=f"{_path}.{f.name}") for f in fields(obj)}
     if isinstance(obj, Mapping):
-        return {_coerce_json_key(k): to_jsonable(v) for k, v in obj.items()}
+        return {_coerce_json_key(k): to_jsonable(v, _path=f"{_path}.{k}") for k, v in obj.items()}
     if isinstance(obj, (list, tuple)):
-        return [to_jsonable(v) for v in obj]
+        return [to_jsonable(v, _path=f"{_path}[{i}]") for i, v in enumerate(obj)]
     if isinstance(obj, (set, frozenset)):
         ordered = sorted(obj, key=lambda item: (type(item).__name__, str(item)))
-        return [to_jsonable(v) for v in ordered]
+        return [to_jsonable(v, _path=f"{_path}[{i}]") for i, v in enumerate(ordered)]
     if isinstance(obj, (bytes, bytearray)):
         return list(obj)
     return obj
@@ -1035,7 +1037,7 @@ class ChapterCLI:
             if not args.quiet:
                 if args.as_json:
                     payload = self._format_list_json(lang, selected)
-                    out.write(json.dumps(to_jsonable(payload), cls=ExerciseJSONEncoder, indent=2, ensure_ascii=False) + "\n")
+                    out.write(json.dumps(to_jsonable(payload), cls=ExerciseJSONEncoder, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
                 else:
                     out.write(self.format_list(lang=lang, specs=selected) + "\n")
             return {}
@@ -1055,6 +1057,7 @@ class ChapterCLI:
                 json.dumps(
                     to_jsonable(results),
                     cls=ExerciseJSONEncoder,
+                    allow_nan=False,
                     indent=2,
                     ensure_ascii=False,
                 )

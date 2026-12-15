@@ -81,8 +81,15 @@ def cross_entropy(logits: np.ndarray, target_index: int) -> float:
         raise ValueError("target_index out of bounds")
     # Log-Sum-Exp trick avoids computing exp(x) directly (which overflows float64 above ~709.78).
     m = float(np.max(x))
-    log_z = m + math.log(float(np.sum(np.exp(x - m))))
-    return float(log_z - x[target_index])
+    if not np.all(np.isfinite(x)):
+        raise ValueError("logits must be finite")
+    # Cancel the common offset before adding the small log-normalizer.
+    with np.errstate(over="ignore", under="ignore"):
+        shifted = x - m
+        loss = math.log(float(np.sum(np.exp(shifted)))) - float(shifted[target_index])
+    if not math.isfinite(loss):
+        raise OverflowError("cross-entropy exceeds the float64 range")
+    return loss
 
 
 def kl_divergence(p: np.ndarray, q: np.ndarray) -> float:
@@ -101,7 +108,7 @@ def kl_divergence(p: np.ndarray, q: np.ndarray) -> float:
     mask = p_arr > 0.0
     if np.any(q_arr[mask] <= 0.0):
         raise ValueError("q must be strictly positive wherever p > 0")
-    return float(np.sum(p_arr[mask] * np.log(p_arr[mask] / q_arr[mask])))
+    return float(np.sum(p_arr[mask] * (np.log(p_arr[mask]) - np.log(q_arr[mask]))))
 
 
 def perplexity(mean_nll_nats: float) -> float:

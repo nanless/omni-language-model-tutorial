@@ -53,6 +53,10 @@ class TestChapter00Core(unittest.TestCase):
         self.assertAlmostEqual(kl_divergence(p, p), 0.0, places=12)
         self.assertGreater(kl_divergence(p, np.array([0.5, 0.5])), 0.0)
         self.assertAlmostEqual(cross_entropy(np.array([0.0, 0.0]), 0), math.log(2.0), places=12)
+        self.assertAlmostEqual(cross_entropy([1e16, 1e16], 0), math.log(2))
+        self.assertAlmostEqual(kl_divergence([1, 0], [1e-320, 1]), -math.log(1e-320))
+        with self.assertRaises(ValueError):
+            cross_entropy([0, math.nan], 0)
 
     def test_stft_istft_cola_identity(self):
         n = 400 + 10 * 160
