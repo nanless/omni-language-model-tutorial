@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="78d4780d5498">
+<meta name="tutorial-source-digest" content="05b8cb03c9ef">
 <title>第 10 章 · 多模态微调、偏好优化与音频强化学习 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1253,7 +1253,7 @@ $$</p>
 <p>由带温度 Softmax 雅可比 $\frac{\partial \tilde{y}_{t,v}}{\partial z_{t,k}} = \frac{1}{T_g}\tilde{y}_{t,k}(\delta_{vk} - \tilde{y}_{t,v})$（$\delta_{vk}$ 为克罗内克符号）代入链式法则，导出<a class="eq-ref" href="#eq-10-20">式 (10-20)</a> 第二行并满足 $\sum_{k=1}^{V}\frac{\partial\mathcal{L}_{\mathrm{MTR}}}{\partial z_{t,k}} = 0$（对数几率平移不变性）。</p>
 <p><a class="eq-ref" href="#eq-10-20">式 (10-20)</a> 清楚揭示了 <strong>Gumbel 温度 $T_g$ 掌控的经典偏差-方差权衡</strong>（重参数化与得分函数方差推导见附录 C §22.1）：</p>
 <ul>
-<li><strong>低温极限</strong>。令 $T_g\to0^+$，大多数样本的软分布接近独热向量，雅可比趋于零。两个加噪分数相差不到 $T_g$ 时，梯度才可能很大。若分差在零附近有光滑正密度，这种近乎平局的概率与 $T_g$ 同阶。将它乘以 $1/T_g^2$ 量级的梯度平方，得到 $1/T_g$ 量级的贡献。二元直通估计器的推导见 <a href="https://arxiv.org/pdf/2110.03549v2#page=7">Shekhovtsov，<code>arXiv:2110.03549v2</code>，命题 5</a>。</li>
+<li><strong>低温极限</strong>。令 $T_g\to0^+$，大多数样本的软分布接近独热向量，雅可比趋于零。两个加噪分数之差与 $T_g$ 同阶时，梯度可能很大。若分差在零附近有光滑正密度，这种近乎平局的概率与 $T_g$ 同阶。将它乘以 $1/T_g^2$ 量级的梯度平方，得到 $1/T_g$ 量级的贡献。二元直通估计器的推导见 <a href="https://arxiv.org/pdf/2110.03549v2#page=7">Shekhovtsov，<code>arXiv:2110.03549v2</code>，命题 5</a>。</li>
 <li><strong>高温极限</strong>。当 $T_g\to\infty$，软分布趋于均匀。若上游导数有界，反向雅可比与梯度趋于零。只要真实离散期望梯度非零，此时的梯度估计就有偏。比较不同温度时，要同时检查方差、偏差与方向。</li>
 </ul>
 <p>在 <code>E10-14</code> 的六项词表上，可以枚举离散期望梯度。先对含 MTR 与 KL 的纯软分支做中心有限差分检验，最大逐元素误差为 <code>1.03e-10</code>。再用 350 次抽样，分别计算纯软松弛（Soft）、直通估计器（ST）和 REINFORCE 的梯度方差。表中方差取各分量方差之和，REINFORCE 的样本估计为 0.51733。</p>
@@ -2410,7 +2410,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<p>$T_g = 0.1$ 时 $1/T_g$ 缩放令软分支与直通方差分别冲至 $5.70$ 与 $12.08$；$T_g = 1.0$ 处纯软分支方差降至 REINFORCE 的 $1/5.11$，而前向硬独热的直通估计器则降至 REINFORCE 的 $1/1.31$（到 $T_g = 2.0$ 达 $5.95\times$），且保持 $> 0.97$ 梯度余弦。</p>
+<p>在这组样本中，$T_g=0.1$ 时软分支与直通估计器的方差分别为 5.70 和 12.08。以 REINFORCE 方差为分子，$T_g=1.0$ 时两种估计器的方差缩减倍数分别为 5.11 和 1.31，直通梯度与参考梯度的余弦为 0.9707。升到 $T_g=2.0$ 时，直通分支的缩减倍数增至 5.95，余弦降至 0.9558。</p>
 </details>
 <p><a id="e10-15"></a></p>
 <h4 id="e10-15-heading">E10-15：<code>[T4 前沿]</code> ★ DuplexPO 关键窗口 FCDR 零语义泄漏与帕累托前沿</h4>
@@ -2553,7 +2553,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="09_data-engineering-and-multimodal-pretraining.html">← 第 9 章 · 音频数据工程、数据集治理与多模态预训练</a><a href="11_full-duplex-dialogue.html">第 11 章 · 全双工对话、轮次预测与自然打断 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>78d4780d5498</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>05b8cb03c9ef</code></div>
     </footer>
   </main>
 </div>

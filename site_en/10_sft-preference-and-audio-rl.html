@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f7a4a9181b3c">
+<meta name="tutorial-source-digest" content="43bba37fa64d">
 <title>Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1250,7 +1250,7 @@ $$</p>
 $$</p>
 <p>Applying the scaled Softmax Jacobian $\frac{\partial \tilde{y}_{t,v}}{\partial z_{t,k}} = \frac{1}{T_g}\tilde{y}_{t,k}(\delta_{vk} - \tilde{y}_{t,v})$ (with Kronecker delta $\delta_{vk}$) directly inside the chain rule yields the second line of <a class="eq-ref" href="#eq-10-20">Eq. (10-20)</a> and guarantees logit shift invariance $\sum_{k=1}^{V}\frac{\partial\mathcal{L}_{\mathrm{MTR}}}{\partial z_{t,k}} = 0$. <a class="eq-ref" href="#eq-10-20">Equation (10-20)</a> exposes the classic <strong>bias–variance trade-off controlled by $T_g$</strong> (reparameterization vs. score-function variance proofs appear in Appendix C §22.1):</p>
 <ul>
-<li><strong>Cold limit.</strong> As $T_g\to0^+$, most samples approach one-hot vectors with a vanishing Jacobian. In a binary example, a noisy score gap within $T_g$ of zero can produce a large gradient. With a smooth positive gap density near zero, such ties have probability of order $T_g$. Multiplying by a squared gradient of order $1/T_g^2$ gives a contribution of order $1/T_g$. See <a href="https://arxiv.org/pdf/2110.03549v2#page=7">Shekhovtsov, <code>arXiv:2110.03549v2</code>, Proposition 5</a>.</li>
+<li><strong>Cold limit.</strong> As $T_g\to0^+$, most samples approach one-hot vectors with a vanishing Jacobian. In a binary example, a noisy score gap of order $T_g$ can produce a large gradient. With a smooth positive gap density near zero, such ties have probability of order $T_g$. Multiplying by a squared gradient of order $1/T_g^2$ gives a contribution of order $1/T_g$. See <a href="https://arxiv.org/pdf/2110.03549v2#page=7">Shekhovtsov, <code>arXiv:2110.03549v2</code>, Proposition 5</a>.</li>
 <li><strong>Hot limit.</strong> As $T_g\to\infty$, the soft distribution approaches uniform. With bounded upstream derivatives, the Jacobian and gradient vanish. This produces bias whenever the true discrete expected gradient is nonzero. Compare variance, bias, and direction together.</li>
 </ul>
 <p>With the six-token vocabulary in <code>E10-14</code>, enumeration gives the exact discrete expected gradient. Central finite differences on the smooth MTR and KL loss give a maximum elementwise gradient error of <code>1.03e-10</code>. Then 350 draws compare pure soft relaxation (Soft), straight-through estimation (ST), and REINFORCE. Variance here sums the component variances. The REINFORCE sample estimate is 0.51733.</p>
@@ -2396,7 +2396,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<p>Very low temperature ($0.1$) explodes Jacobian variance via $1/T_g$ (<code>5.70</code> soft, <code>12.08</code> ST); at $T_g = 1.0$, pure soft relaxation cuts variance $5.11\times$ relative to REINFORCE while hard-forward ST cuts variance $1.31\times$ (<code>5.95×</code> at $T_g = 2.0$) with $> 0.97$ cosine alignment.</p>
+<p>In this sample, the soft and straight-through estimators have variances of 5.70 and 12.08 at $T_g=0.1$. At $T_g=1.0$, dividing REINFORCE variance by each variance gives 5.11 and 1.31, respectively. The straight-through gradient has cosine similarity 0.9707 with the reference. At $T_g=2.0$, its variance reduction factor rises to 5.95 while the cosine falls to 0.9558.</p>
 </details>
 <p><a id="e10-15"></a></p>
 <h4 id="e10-15-heading">E10-15: <code>[T4 Frontier]</code> ★ DuplexPO Critical-Window FCDR and Zero Semantic Gradient Leakage</h4>
@@ -2538,7 +2538,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="09_data-engineering-and-multimodal-pretraining.html">← Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a><a href="11_full-duplex-dialogue.html">Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f7a4a9181b3c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>43bba37fa64d</code></div>
     </footer>
   </main>
 </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="78d4780d5498">
+<meta name="tutorial-source-digest" content="05b8cb03c9ef">
 <title>第 8 章 · 音乐、音效、原生音视频生成与指令分离 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -823,8 +823,8 @@ window.MathJax = {
 <p>读<strong><a class="fig-ref" href="#fig-42">图 42</a></strong>（机理仿真，不对应单一商业/开源模型实测曲线）时，通过左右两栏把“不漂移”和“记得住副歌”这两个长曲核心判据一次看懂：</p>
 <ol>
 <li><strong>左图 (a) 的三条曲线均由公式设定。</strong> 在 0～240 秒内每隔 2 秒取一点，共 121 点。八小节时序锚点的蓝虚线介于 0.687～0.910，全局规划与块流匹配的绿实线介于 0.864～0.943。局部自回归的红点线在第 240 秒降到 0.084。这些数表示调性与节拍一致性的代理分，越高越稳。式 8-11 的毫秒漂移另见 E08-08。</li>
-<li><strong>右图 (b) 学会读懂全曲自相似矩阵（SSM）</strong>：横纵两轴均为全曲六大乐段，色块越蓝表示两段小节的声学余弦相似度越高。除了每段与自身重合的主对角深蓝带，请紧盯箭头指向的<strong>高亮副对角深蓝方块 <code>(C1, C2)</code> 与 <code>(C2, C1)</code></strong>（以及 <code>(V1, V2)</code> 与 <code>(Intro, Outro)</code>）——这证明跨过一分多钟主歌之后，第二次副歌 <code>C2</code> 精准召回了第一次副歌 <code>C1</code> 的旋律与和声动机，没有演变成另一首陌生的歌。</li>
-<li><strong>由点入面的架构启示</strong>：要把右图的副对角亮块稳定画出来，靠纯自回归局部滑窗极难做到，必须在音频渲染之前先引入全局结构规划层——这正是下一节音乐生成架构大收敛的物理根源。</li>
+<li><strong>右图 (b) 展示全曲自相似矩阵。</strong> 横纵轴都按六个乐段排列，每段有四个小节。两段副歌 C1、C2 共用同一个特征向量原型。给每个小节加入独立噪声并归一化，再计算小节间的余弦相似度。因此除主对角线外，矩阵中还会出现一对互为转置的深蓝色块 (C1, C2) 和 (C2, C1)。</li>
+<li><strong>怎样检验规划层的作用？</strong> 这里的重复结构来自预设原型。若要判断某个生成器能否召回副歌，可以固定提示词、时长和采样条件，分别启用和关闭规划层。对两组输出计算相同的矩阵，并盲听副歌的旋律与和声。</li>
 </ol>
 <h3 id="sec-8-2-2">8.2.2 第一代器乐模型与全曲人声+伴奏架构大收敛</h3>
 <p>音乐生成在 2023～2026 年间完成了从“纯器乐短片段”到“全曲人声+伴奏双轨协同”的代际跨越。</p>
@@ -2048,7 +2048,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="07_audio-understanding-reasoning.html">← 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a><a href="09_data-engineering-and-multimodal-pretraining.html">第 9 章 · 音频数据工程、数据集治理与多模态预训练 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>78d4780d5498</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>05b8cb03c9ef</code></div>
     </footer>
   </main>
 </div>

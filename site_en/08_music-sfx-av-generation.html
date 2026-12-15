@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f7a4a9181b3c">
+<meta name="tutorial-source-digest" content="43bba37fa64d">
 <title>Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -822,8 +822,8 @@ window.MathJax = {
 <p>Read <strong><a class="fig-ref" href="#fig-42">Figure 42</a></strong> (mechanistic simulation, not an empirical curve of any single commercial or open-source model) across its two panels to capture both requirements of full-length songs—holding tempo steady and recalling the chorus:</p>
 <ol>
 <li><strong>Panel (a) plots three prescribed curves.</strong> Sample every two seconds from 0 to 240 s for 121 points. The dashed blue eight-bar timing curve spans 0.687–0.910. The solid green global planner with chunk flow matching spans 0.864–0.943. The dotted red local autoregressive curve ends at 0.084. Higher scores indicate more consistent key and tempo in this simulation. See E08-08 for the separate drift calculation in milliseconds from Eq. 8-11.</li>
-<li><strong>Right panel (b) — reading the full-song Self-Similarity Matrix (SSM)</strong>: Both axes list the six macro sections, with darker blue indicating higher bar-to-bar cosine similarity. Beyond the main diagonal, focus on the bright off-diagonal dark-blue squares <strong><code>(C1, C2)</code> and <code>(C2, C1)</code></strong> (plus <code>(V1, V2)</code> and <code>(Intro, Outro)</code>)—confirming Chorus 2 faithfully recalls Chorus 1's melodic and harmonic hook across minutes instead of wandering into an unrelated song.</li>
-<li><strong>Architectural takeaway</strong>: Local AR windows struggle to reproduce these off-diagonal chorus blocks reliably; inserting a global structural planner before audio rendering directly motivates the hybrid convergence below.</li>
+<li><strong>Panel (b) shows a self-similarity matrix.</strong> Both axes follow six sections of four bars each. Choruses C1 and C2 share a feature prototype. Add independent noise to each bar, normalize the vectors and compute pairwise cosine similarities. The repeated prototype produces matching dark blocks at (C1, C2) and (C2, C1) away from the main diagonal.</li>
+<li><strong>How could we test a planner?</strong> This example builds repetition into the inputs. To assess a generator, keep prompts, duration and sampling conditions fixed and compare outputs with the planner enabled and disabled. Compute the same matrix for both groups and compare the melodies and harmonies in a blind listening test.</li>
 </ol>
 <h3 id="sec-8-2-2">8.2.2 First-Generation Instrumental Models and the Convergence of Full-Song Vocal + Accompaniment Architectures</h3>
 <p>Music generation crossed a generational divide from short instrumental loops to full-length stereo vocal-plus-accompaniment productions.</p>
@@ -2043,7 +2043,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="07_audio-understanding-reasoning.html">← Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a><a href="09_data-engineering-and-multimodal-pretraining.html">Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f7a4a9181b3c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>43bba37fa64d</code></div>
     </footer>
   </main>
 </div>
