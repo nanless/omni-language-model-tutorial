@@ -184,6 +184,9 @@ class TestChapter12RooflineKvServingCore(unittest.TestCase):
         v_no = voxserve_sm_partition_eval(132, 0, urgent_preemption=True, async_host_loop=True)
         v_starve = voxserve_sm_partition_eval(116, 16, urgent_preemption=True, async_host_loop=True)
         v_sync = voxserve_sm_partition_eval(100, 32, urgent_preemption=True, async_host_loop=False)
+        # Hand calculation for Eq. (13-8), before applying the codec bottleneck.
+        self.assertAlmostEqual(v_starve["lm_partition_cap_rps"], 54.77, places=2)
+        self.assertAlmostEqual(v_opt["lm_partition_cap_rps"], 50.47, places=2)
         self.assertGreater(v_opt["slo_90_rps"], v_no["slo_90_rps"])
         self.assertGreater(v_opt["slo_99_rps"], v_no["slo_99_rps"])
         self.assertGreater(v_opt["slo_90_rps"], v_starve["slo_90_rps"])

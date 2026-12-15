@@ -456,10 +456,12 @@ class GanderTaskLedger:
         }
 
     def request_permission(self, task_id: str, prompt: str, *, run_generation: int | None = None) -> str:
-        """Issue a new permission ID. Async callers should supply the originating generation."""
+        """Bind the request to its originating generation, implicit only before the first redirect."""
         rec = self.tasks[task_id]
         if rec.status in {"cancelled", "completed"}:
             raise RuntimeError("cannot request permission for a terminal task")
+        if run_generation is None and rec.current_generation != 1:
+            raise RuntimeError("run_generation is required after a redirect")
         if run_generation is not None and run_generation != rec.current_generation:
             raise RuntimeError("cannot request permission for a stale generation")
         rec.permission_count += 1

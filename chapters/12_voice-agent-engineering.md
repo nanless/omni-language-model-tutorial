@@ -112,7 +112,7 @@
 
 #### 2. 流式小脑的 1 秒因果单元与三段式 chunk 解码
 
-为了在连续多模态流上做到确定性低延迟调度，Gander 小脑将连续输入拍平为严格的 **1 秒因果单元（1-second causal unit）**：
+本章与配套练习采用 [Gander 论文 §3.2.1 和 §3.3.2](https://arxiv.org/html/2609.08977v3) 的定义。小脑把连续音视频流划分成**每段 1 秒的因果单元**。发布版代码使用的控制值和语音对齐约定另见 [HB-04 §4.1](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md)。
 
 $$\underbrace{[\mathrm{audio}_t]\;[\mathrm{video}_t]}_{\text{1 s perceptual tokens}}\;\underbrace{[\mathrm{control}_t]}_{\in\{\mathrm{listen},\,\mathrm{speak},\,\mathrm{interrupt}\}}\;\underbrace{[\mathrm{text}_{t,1}]\cdots[\mathrm{text}_{t,N_t}]}_{N_t\ \text{model-chosen, may be }0} \tag{12-1}$$
 
@@ -149,7 +149,7 @@ $$\underbrace{[\mathrm{audio}_t]\;[\mathrm{video}_t]}_{\text{1 s perceptual toke
 
 $$\mathcal{A}(e; \mathcal{S}_j) = \mathbb{I}\!\left[\sigma_j \notin \{\mathrm{cancelled}\}\right] \cdot \Big(\, b_{\mathrm{fork}} + (1 - b_{\mathrm{fork}})\,\mathbb{I}\!\left[r = g_j\right] \Big) \in \{0, 1\} \tag{12-2}$$
 
-式 `(12-2)` 允许主路进入 `completed` 后，先前发出的只读旁路（$b_{\mathrm{fork}}=1$，如查行李额）继续返回结果。教学账本另行拦截重复终态，并按任务号、运行号和事件号去重。进度消息缺少事件号时无法可靠去重。等待审批时暂停接收主路结果，主路改向即撤销旧问题。审批回复携带绑定任务、代际和本次请求的标识，只有该指代范围内的首次请求可省略标识。
+式 `(12-2)` 允许主路进入 `completed` 后，先前发出的只读旁路（$b_{\mathrm{fork}}=1$，如查行李额）继续返回结果。教学账本拦截重复终态，按任务号、运行号和事件号对进度消息去重。缺少事件号时无法可靠去重。等待审批时暂停接收主路结果。主路改向即撤销旧问题，此后的审批申请须注明发起运行的代际，且与当前代际一致。审批回复携带绑定任务、代际和本次请求的标识，只有该指代范围内的首次请求可省略标识。
 
 为了把式 `(12-2)` 的布尔逻辑一眼看透，直接核对下表四种典型异步回包真值（对应旅客连续两次改口至“周四早班直飞”并顺带查行李额的场景，$g_j = 3$）：
 

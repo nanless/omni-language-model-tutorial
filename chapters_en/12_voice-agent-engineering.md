@@ -112,7 +112,7 @@ Every live request flows along one causal timeline. The client streams source-ti
 
 #### 2. The Streaming Cerebellum's 1-Second Causal Unit & Three-Segment Chunk Decoding
 
-To guarantee deterministic scheduling over continuous audiovisual input, Gander's cerebellum flattens input streams into strict **1-second causal units**:
+This chapter and its exercises follow [Gander §§3.2.1 and 3.3.2](https://arxiv.org/html/2609.08977v3). The model processes **one-second causal units**. For the released implementation’s control vocabulary and speech alignment, see [HB-04 §4.1](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md).
 
 $$\underbrace{[\mathrm{audio}_t]\;[\mathrm{video}_t]}_{\text{1 s perceptual tokens}}\;\underbrace{[\mathrm{control}_t]}_{\in\{\mathrm{listen},\,\mathrm{speak},\,\mathrm{interrupt}\}}\;\underbrace{[\mathrm{text}_{t,1}]\cdots[\mathrm{text}_{t,N_t}]}_{N_t\ \text{model-chosen, may be }0} \tag{12-1}$$
 
@@ -149,7 +149,7 @@ For any async back-brain event $e = (j, r, b_{\mathrm{fork}}, \mathrm{payload})$
 
 $$\mathcal{A}(e; \mathcal{S}_j) = \mathbb{I}\!\left[\sigma_j \notin \{\mathrm{cancelled}\}\right] \cdot \Big(\, b_{\mathrm{fork}} + (1 - b_{\mathrm{fork}})\,\mathbb{I}\!\left[r = g_j\right] \Big) \in \{0, 1\} \tag{12-2}$$
 
-Equation `(12-2)` allows an earlier read-only `fork` ($b_{\mathrm{fork}}=1$, e.g., a baggage lookup) to finish after the main run reaches `completed`. The teaching ledger also rejects repeat final results and deduplicates events by task, run and event ID. Progress without event IDs cannot be reliably deduplicated. While permission is pending, it blocks main results. Steering the main run revokes the prompt. Replies carry an ID identifying the task, generation and request. Only the first request in the reference scope permits an implicit ID.
+Equation `(12-2)` allows an earlier read-only `fork` ($b_{\mathrm{fork}}=1$) to finish after the main run reaches `completed`. The teaching ledger rejects repeat final results and deduplicates progress by task, run and event ID. Without event IDs, retries are ambiguous. Pending approval blocks main results. A redirect revokes the prompt. Subsequent approval requests must specify the originating generation and match the current one. A reply identifies the task, generation and request. Only the first request in the reference scope allows an implicit ID.
 
 To inspect the Boolean logic of Eq. `(12-2)` at a glance, check all four live callback cases after our caller's two redirects to "Thursday morning nonstop" ($g_j = 3$) plus baggage check:
 

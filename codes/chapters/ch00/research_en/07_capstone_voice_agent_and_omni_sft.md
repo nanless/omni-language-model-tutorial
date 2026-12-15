@@ -73,7 +73,7 @@ EOF
 
 External APIs often take 1–4 s. Below, `voice_agent_mcp.py` wires WebRTC, `Silero VAD v5`, `Smart-Turn v3`, §2.3's `PhantomRollbackController`, and async Remote MCP.
 
-Use HB-04 §7.2's local order fixture. Check the 18-minute mock reply before opening audio. The first filler is due at 350 ms, then every 3 s until completion, timeout or interruption. Never speak a superseded result. Pass it to the accounting callback only. The sink must check the generation again before playback.
+Use HB-04 §7.2's local order fixture. Check the 18-minute mock reply before opening audio. The first filler is due at 350 ms, then every 3 s until completion, timeout or interruption. Never speak a superseded result. Pass it to the accounting callback only. The sink must check the generation again before playback. If you extend this read-only lookup to request approval, follow HB-04 §4.2. After a redirect, supply the task generation saved at dispatch. The playback counter tracks a different event.
 
 The integration sketch requires an adapter. Assign one unique `item_id` when generating each reply. Store it on the assistant context message and the matching whole-reply TTS frame. Supply that same ID and client `played_ms` on the interruption frame. Reject stale `filler_generation` values at playback too. A trusted interruption always invalidates pending tools, even before playback. Missing or ambiguous IDs prevent context edits. Elapsed time is only an estimate. Remote truncation still requires explicit event delivery and acknowledgment. Verify frame routing, SDK compatibility and device behavior on the target system.
 

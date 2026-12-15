@@ -237,14 +237,14 @@ Running multi-step coding or external API calls inside an end-to-end speech mode
 
 ### 4.1 1-Second Causal Cerebellum & Detached Thinker–Talker (`[A-Source Verified]`)
 
-Built atop `MiniCPM-o 4.5`, `minicpm_ft/mcpmft/` flattens real-time AV perception and dialogue control into strict 1-second causal units:
+The [release README](https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent/blob/847ad12f7c6d4d0f1768fcd5b89a9628576d5f24/README.md#L88-L106) describes the one-second units used by `minicpm_ft/mcpmft/`, built on `MiniCPM-o 4.5`. The [paper’s §§3.2.1 and 3.3.2](https://arxiv.org/html/2609.08977v3) and the Chapter 12 teaching kernel use three control values, wrap tool calls in special tokens and let text length $N_t$ vary by chunk, including zero. The release uses the following conventions.
 
 1. **1-second causal input**: Concatenate 1 s video frame, 1 s audio chunk, and optional active task context.
 2. **Control-first token**: Emit the gating primitive first (`listen`, `speak`, `interrupt`, or `tool`).
-3. **Conditional payload**: Follow with spoken text (8 tok/s) or a structured three-primitive tool call.
+3. **Conditional payload.** A `speak` unit aligns eight text tokens with 50 S3 speech tokens. A `tool` unit carries a structured task operation.
 
-- **Control-first decoding**: Predicts one of four action primitives (`listen`, `speak`, `interrupt`, `tool`) before generating spoken words or tool calls, sharply cutting state confusion during overlap.
-- **Two-stage decoupled deployment (`detached_talker.py`, `freeze.py`, `s3_target.py`)**: Stage 1 trains only the LLM and audio projector (freezing vision, Resampler, and TTS) with **1.5× cross-entropy weighting** on control tokens, emitting **8 text tokens/s**. Stage 2 freezes Thinker and trains the TTS projector/decoder to emit **50 S3 speech tokens/s** (strict **8:50 alignment**) into causal Token2Wav. Production runs on **3 isolated GPUs**—GPU 0 Thinker, GPU 1 detached Talker, GPU 2 managed `faster-whisper-large-v3`—so perception never blocks on synthesis.
+- **Control-first decoding.** Count `tool` as a control value when inspecting a release trace. For the Chapter 12 exercise, count only `listen`, `speak` and `interrupt`, and record tool calls separately.
+- **Two-stage training and deployment (`detached_talker.py`, `freeze.py`, `s3_target.py`).** Train the LLM and audio projector first, weighting the interaction-control loss by **1.5**. Then freeze the Thinker and train the TTS projector and decoder on aligned S3 targets. The release template assigns GPU 0 to the Thinker, GPU 1 to the detached Talker and GPU 2 to managed `faster-whisper-large-v3` ASR.
 - **Zero-external-memory task slate (`context_slate`)**: Retains up to **128 history units** and **1,500 prior context tokens** (16,384-token training filter without truncation), maintaining active background task summaries directly on the live context slate without calling an external memory LM.
 
 ### 4.2 Three-Primitive Forebrain Contract, `TaskLedger` Fencing Anatomy & Stdio MCP (`[A-Source Verified]`)
@@ -283,7 +283,7 @@ class TaskLedgerAnatomy:
         return spoken_text
 ```
 
-In production, `TaskLedger` guards delivery not only with `generation` equality, but also with missing-key and terminal tombstone checks (`status != "running"`) so late callbacks from cancelled or resolved tasks can never leak into live speech.
+This sketch checks the main generation only. Also check the task key and terminal state before delivery. In Chapter 12’s teaching `GanderTaskLedger`, save the generation at dispatch. After a redirect, call `request_permission(tid, prompt, run_generation=event_gen)` with that saved value. Missing and stale generations both fail. Pass the returned ID to `task_resolve` as `request_id`.
 
 Responsibilities across the 26 Python runtime modules split cleanly as follows:
 

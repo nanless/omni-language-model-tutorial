@@ -326,8 +326,8 @@ def _run_e18_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     vla_chunk_avg = voiceguard_brake_distance_budget(v0_mps=0.35, a_brake_mps2=2.5, t_audio_frame_ms=20.0, t_detect_ms=35.0, t_bus_ms=10.0, t_llm_ms=320.0, t_action_chunk_residual_ms=500.0, safety_clearance_m=0.15)
     vla_chunk_worst = voiceguard_brake_distance_budget(v0_mps=0.35, a_brake_mps2=2.5, t_audio_frame_ms=20.0, t_detect_ms=35.0, t_bus_ms=10.0, t_llm_ms=320.0, t_action_chunk_residual_ms=1000.0, safety_clearance_m=0.15)
     if trace:
-        print(format_trace_step(1, "Decoupled local VoiceGuard", f"t_react={vg_local['t_react_ms']:.0f} ms, d_stop={vg_local['d_stop_m']*100:.2f} cm <= 15 cm (safe={vg_local['safe']}, v_max={vg_local['v_max_safe_mps']:.3f} m/s)"))
-        print(format_trace_step(2, "Cloud LLM + 1.0 s action-chunk VLA", f"avg d_stop={vla_chunk_avg['d_stop_m']*100:.2f} cm (safe={vla_chunk_avg['safe']}), worst={vla_chunk_worst['d_stop_m']*100:.2f} cm"))
+        print(format_trace_step(1, "Assumed local reaction budget", f"t_react={vg_local['t_react_ms']:.0f} ms, d_stop={vg_local['d_stop_m']*100:.2f} cm <= 15 cm (within illustrative clearance={vg_local['safe']}, v_max={vg_local['v_max_safe_mps']:.3f} m/s)"))
+        print(format_trace_step(2, "Assumed cloud LLM + 1.0 s action-chunk VLA budget", f"avg d_stop={vla_chunk_avg['d_stop_m']*100:.2f} cm (within illustrative clearance={vla_chunk_avg['safe']}), worst={vla_chunk_worst['d_stop_m']*100:.2f} cm"))
     return {
         "local_t_react_ms": vg_local["t_react_ms"],
         "local_d_stop_cm": round(vg_local["d_stop_m"] * 100.0, 2),

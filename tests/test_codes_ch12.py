@@ -281,14 +281,20 @@ class TestChapter10RollbackGanderMemoryAndQA(unittest.TestCase):
         ledger.task_send("flight", "Wednesday")
         self.assertEqual((rec.status, rec.pending_permission, rec.pending_permission_id), ("running", None, None))
         self.assertEqual(ledger.task_resolve("flight", resolution="approve")["status"], "no_pending_permission")
+        with self.assertRaisesRegex(RuntimeError, "run_generation"):
+            ledger.request_permission(tid, "Book Tuesday?")
         with self.assertRaises(RuntimeError):
             ledger.request_permission(tid, "Book Tuesday?", run_generation=1)
+        self.assertEqual((rec.status, rec.pending_permission, rec.permission_count), ("running", None, 1))
         new = ledger.request_permission(tid, "Book Wednesday?", run_generation=2)
+        with self.assertRaisesRegex(RuntimeError, "run_generation"):
+            ledger.request_permission(tid, "Late Tuesday retry")
+        self.assertEqual((rec.pending_permission, rec.pending_permission_id), ("Book Wednesday?", new))
         self.assertEqual(ledger.task_resolve("flight", resolution="deny", request_id=old)["status"], "stale_permission")
         self.assertEqual(ledger.task_resolve("flight", resolution="approve")["status"], "request_id_required")
         self.assertEqual(ledger.task_resolve("flight", resolution="approve", request_id=new)["status"], "approved")
         self.assertEqual(ledger.task_resolve("flight", resolution="deny", request_id=new)["status"], "no_pending_permission")
-        later = ledger.request_permission(tid, "Add bags?")
+        later = ledger.request_permission(tid, "Add bags?", run_generation=2)
         self.assertEqual(ledger.task_resolve("flight", resolution="approve", request_id=new)["status"], "stale_permission")
         self.assertEqual(ledger.task_resolve("flight", resolution="deny", request_id=later)["status"], "denied_and_cancelled")
 
@@ -374,7 +380,10 @@ class TestChapter10RollbackGanderMemoryAndQA(unittest.TestCase):
         self.assertFalse(ledger.deliver_worker_result(tid, 1, "v1 done")["accepted"])
         self.assertTrue(ledger.deliver_worker_result(tid, 1, "cluster green", is_final=False, is_fork=True)["accepted"])
         # Permission gate + cancel fence
-        ledger.request_permission(tid, "Approve prod rollout?")
+        with self.assertRaisesRegex(RuntimeError, "run_generation"):
+            ledger.request_permission(tid, "Approve v1?")
+        self.assertEqual(ledger.task_resolve("deploy", resolution="approve")["status"], "no_pending_permission")
+        ledger.request_permission(tid, "Approve prod rollout?", run_generation=m["generation"])
         self.assertEqual(ledger.task_resolve("deploy", resolution="approve")["status"], "approved")
         self.assertEqual(ledger.task_resolve("deploy", resolution="cancel")["status"], "cancelled")
         # Late gen=2 result after cancel MUST also be fenced

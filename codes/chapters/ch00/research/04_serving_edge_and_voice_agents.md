@@ -237,14 +237,14 @@ cmake --build build --target llama-omni-cli --target llama-omni-server --target 
 
 ### 4.1 1 秒因果小脑与解耦 Thinker–Talker（`[A-一手源码核验]`）
 
-`minicpm_ft/mcpmft/` 基于 `MiniCPM-o 4.5` 构建，把实时音视频感知与对话控制展平为严格 1 秒因果单元：
+以下按[发布版 README](https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent/blob/847ad12f7c6d4d0f1768fcd5b89a9628576d5f24/README.md#L88-L106) 说明基于 `MiniCPM-o 4.5` 的 `minicpm_ft/mcpmft/` 如何处理每秒输入。[论文 §3.2.1 和 §3.3.2](https://arxiv.org/html/2609.08977v3) 与第 12 章教学核只用三种控制值，工具调用由专用标记包裹，每段文本长度 $N_t$ 可变且可为零。发布版按以下约定处理。
 
 1. **每 1 秒因果输入**：拼入 1 秒视频帧、1 秒音频块与可选活跃任务上下文。
 2. **控制原语先行**：先输出控制 token（`listen`、`speak`、`interrupt` 或 `tool`）。
-3. **条件载荷生成**：按决策生成口语文本（8 tok/s）或结构化三原语工具调用。
+3. **条件载荷生成**。`speak` 单元将 8 个文本 token 与 50 个 S3 语音 token 对齐。`tool` 单元传递结构化任务操作。
 
-- **控制优先解码（Control-First Decoding）**：先在 `listen`、`speak`、`interrupt`、`tool` 四类原语上做出“是否行动”的决策，再生成具体文本或工具指令，显著降低边听边说时的状态混淆。
-- **两阶段解耦部署（`detached_talker.py`、`freeze.py` 与 `s3_target.py`）**：Stage 1 仅训练 LLM 与音频投影器（冻结视觉、Resampler 与 TTS），对交互控制 token 施加 **1.5× 交叉熵加权**，每秒输出 **8 个文本 token**；Stage 2 冻结 Thinker，单独训练 TTS 投影器与解码器输出 **50 个 S3 语音 token/秒**（严格 **8:50 对齐**），再由因果流匹配 Token2Wav 合成。生产推荐 **3 卡隔离部署**——GPU 0 跑 Thinker、GPU 1 跑解耦 Talker、GPU 2 跑受管 `faster-whisper-large-v3` ASR——确保视觉听觉感知永不被语音合成阻塞。
+- **控制先行解码**。核对发布版轨迹时，把 `tool` 计入控制值。复算第 12 章练习时，只统计 `listen`、`speak`、`interrupt`，另记工具调用。
+- **两阶段训练与解耦部署（`detached_talker.py`、`freeze.py`、`s3_target.py`）**。第一阶段仅训练 LLM 与音频投影器，交互控制损失的权重为 **1.5**。第二阶段冻结 Thinker，用对齐的 S3 目标训练 TTS 投影器与解码器。发布版部署模板用 GPU 0 跑 Thinker，GPU 1 跑解耦的 Talker，GPU 2 跑受管 `faster-whisper-large-v3` ASR。
 - **无外置记忆模型的任务板上下文（`context_slate`）**：小脑保留最多 **128 个历史单元**与 **1,500 个前序上下文 token**（训练过滤上限 16,384 token 且不截断），默认运行在 `context_slate` 模式，将当前活跃后台任务摘要直接维护在实时上下文板中，无需额外调用外部记忆 LM。
 
 ### 4.2 三原语前脑契约、`TaskLedger` 代际围栏源码解剖与 Stdio MCP（`[A-一手源码核验]`）
@@ -283,7 +283,7 @@ class TaskLedgerAnatomy:
         return spoken_text
 ```
 
-生产环境中的 `TaskLedger` 在投递前不仅核对 `generation` 相等，还会同步检查任务键是否存在以及终态墓碑标记 `status != "running"`，防止已取消或已结案任务的延迟回调越权触发播报。
+上例只检查主路代际。投递前还须核对任务键和终态。以第 12 章教学账本 `GanderTaskLedger` 为例，派发任务时记下代际 `event_gen`。改向后用 `request_permission(tid, prompt, run_generation=event_gen)` 申请审批，缺少代际或沿用旧代际都会被拒绝。回复时把返回的请求标识传给 `task_resolve` 的 `request_id` 参数。
 
 26 个 Python 模块的职责分工汇总如下：
 

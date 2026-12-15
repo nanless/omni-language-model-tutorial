@@ -284,8 +284,8 @@ $$R_{\mathrm{cap}}(S_{\mathrm{LM}}, S_{\mathrm{cod}}) = \eta_{\mathrm{host}}\, \
 
 **Hand-worked check of the sweet spot**: Substituting `E13-06` parameters $R_{\mathrm{LM}}^0 = 58.8$, $R_{\mathrm{cod}}^0 = 160.0$, $\eta_{\mathrm{host}} = 1.0$, and $\eta_{\mathrm{urg}} = 0.97$ compares two splits directly:
 
-- **Imbalanced `116/16 SM` split**: LM capacity hits $58.8 \times (116/132)^{0.55} = 54.78\ \mathrm{req/s}$, but the 16-SM vocoder plunges to $160.0 \times (16/132)^{0.82} = 28.35\ \mathrm{req/s}$; multiplying the bottleneck by $0.97$ caps the whole GPU at **`27.50 req/s`** (codec starvation).
-- **Balanced `100/32 SM` split**: LM capacity eases to $58.8 \times (100/132)^{0.55} = 50.45\ \mathrm{req/s}$ while vocoder capacity climbs to $160.0 \times (32/132)^{0.82} = 50.06\ \mathrm{req/s}$. Both lanes meet at `~50 req/s`, giving **`48.56 req/s`** at 90% SLO and $48.56 \times 0.917 = \mathbf{44.53\ \mathrm{req/s}}$ at 99% SLO.
+- **Imbalanced `116/16 SM` split**: LM capacity hits $58.8 \times (116/132)^{0.55} = 54.77\ \mathrm{req/s}$, but the 16-SM vocoder plunges to $160.0 \times (16/132)^{0.82} = 28.35\ \mathrm{req/s}$; multiplying the bottleneck by $0.97$ caps the whole GPU at **`27.50 req/s`** (codec starvation).
+- **Balanced `100/32 SM` split**: LM capacity eases to $58.8 \times (100/132)^{0.55} = 50.47\ \mathrm{req/s}$ while vocoder capacity climbs to $160.0 \times (32/132)^{0.82} = 50.06\ \mathrm{req/s}$. Both lanes meet at `~50 req/s`, giving **`48.56 req/s`** at 90% SLO and $48.56 \times 0.917 = \mathbf{44.53\ \mathrm{req/s}}$ at 99% SLO.
 
 The scissor-crossing optimum occurs where the two partition curves intersect: $R_{\mathrm{LM}}^0(S_{\mathrm{LM}}/S_{\mathrm{tot}})^{\beta_{\mathrm{LM}}} = R_{\mathrm{cod}}^0\bigl((S_{\mathrm{tot}}-S_{\mathrm{LM}})/S_{\mathrm{tot}}\bigr)^{\beta_{\mathrm{cod}}}$. In the degenerate limits $S_{\mathrm{cod}} \to 0$ or $S_{\mathrm{LM}} \to 0$, the starved partition drives $R_{\mathrm{cap}} \to 0$.
 
@@ -966,8 +966,8 @@ Set host factor $\eta_{\mathrm{host}} = 1.0$ (async) or $0.78$ (sync); under urg
 <summary>🔑 Key Step</summary>
 
 - **Unpartitioned serial (`132/0`)**: $90\% = 50.0 \times 0.84 = \mathbf{42.00\ \mathrm{req/s}}$; $99\% = 42.00 \times 0.72 = \mathbf{30.24\ \mathrm{req/s}}$ (HoL blocking hits p99 hard).
-- **Imbalanced split (`116/16`)**: $R_{\mathrm{LM}} = 58.8(116/132)^{0.55} = 54.78$, $R_{\mathrm{cod}} = 160.0(16/132)^{0.82} = 28.35$ (bottleneck); $90\% = 28.35 \times 0.97 = \mathbf{27.50\ \mathrm{req/s}}$ (vocoder starvation).
-- **Balanced + async host (`100/32`)**: $R_{\mathrm{LM}} = 50.45$, $R_{\mathrm{cod}} = 50.06$; $90\% = 50.06 \times 0.97 = \mathbf{48.56\ \mathrm{req/s}}$; $99\% = 48.56 \times 0.917 = \mathbf{44.53\ \mathrm{req/s}}$.
+- **Imbalanced split (`116/16`)**: $R_{\mathrm{LM}} = 58.8(116/132)^{0.55} = 54.77$, $R_{\mathrm{cod}} = 160.0(16/132)^{0.82} = 28.35$ (bottleneck); $90\% = 28.35 \times 0.97 = \mathbf{27.50\ \mathrm{req/s}}$ (vocoder starvation).
+- **Balanced + async host (`100/32`)**: $R_{\mathrm{LM}} = 50.47$, $R_{\mathrm{cod}} = 50.06$; $90\% = 50.06 \times 0.97 = \mathbf{48.56\ \mathrm{req/s}}$; $99\% = 48.56 \times 0.917 = \mathbf{44.53\ \mathrm{req/s}}$.
 - **Balanced + sync host (`100/32`)**: Scaling by $\eta_{\mathrm{host}} = 0.78$ drops goodput to $90\% = \mathbf{37.87\ \mathrm{req/s}}$ and $99\% = \mathbf{34.73\ \mathrm{req/s}}$ (`22%` host-sync loss).
 
 </details>
