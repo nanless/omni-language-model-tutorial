@@ -411,6 +411,26 @@ class TestCh11OnlineRLDiffRODuplexMGRD(unittest.TestCase):
         self.assertGreater(dp["window_grad_norm"], 0.0)
         self.assertTrue(np.all(np.abs(dp["advantages_clipped"]) <= 5.0))
 
+        # A large log ratio outside the window must never enter exp.
+        a = np.array([0., 1.])
+        z = np.zeros(2)
+        window = np.array([[1., 0.], [1., 0.]])
+        lp = np.full((2, 2), -1.)
+        old = lp.copy()
+        old[1, 1] = -1000.
+        with np.errstate(over="raise", invalid="raise"):
+            masked = duplexpo_fcdr_windowed_update(a, z, z, z, (1, 0, 1), lp, old, window)
+        self.assertAlmostEqual(masked["loss"], 0., places=12)
+        self.assertEqual(masked["semantic_grad_leakage"], 0.)
+        np.testing.assert_allclose(masked["grad_loss"], [[-.25, 0.], [.25, 0.]], atol=1e-7)
+        full = np.ones_like(window)
+        empty = duplexpo_fcdr_windowed_update(a, z, z, z, (1, 0, 1), lp, lp, full)
+        self.assertIsNone(empty["semantic_grad_leakage"])
+        fixed = duplexpo_fcdr_windowed_update(
+            a, z, z, z, (1, 0, 1), lp, lp, full, semantic_eval_mask=(window == 0),
+        )
+        self.assertAlmostEqual(fixed["semantic_grad_leakage"], .25, places=7)
+
         par = duplexpo_pareto_sim(n_steps=50)
         self.assertGreaterEqual(par["final_yield_duplexpo"], 0.987)
         self.assertGreater(par["reasoning_saved_pp"], 5.0)

@@ -813,9 +813,16 @@ def duplexpo_fcdr_windowed_update(
     lp_new = np.asarray(token_logp_new, dtype=np.float64)
     lp_old = np.asarray(token_logp_old, dtype=np.float64)
     win_mask = np.asarray(critical_window_mask, dtype=np.float64)
+    if lp_new.ndim != 2 or lp_old.shape != lp_new.shape or win_mask.shape != lp_new.shape:
+        raise ValueError("log-probabilities and critical_window_mask must share shape (G, T)")
+    if not np.all((win_mask == 0.) | (win_mask == 1.)):
+        raise ValueError("critical_window_mask must be binary")
     g_size, t_len = lp_new.shape
 
-    rho = np.exp(lp_new - lp_old)
+    # Skip excluded positions before subtraction and exp. Multiplying an
+    # overflowing ratio by a zero mask afterward would yield NaN.
+    log_ratio = np.subtract(lp_new, lp_old, out=np.zeros_like(lp_new), where=win_mask.astype(bool))
+    rho = np.exp(log_ratio)
     rho_c = np.clip(rho, 1.0 - eps_clip, 1.0 + eps_clip)
     adv_2d = adv_clipped[:, None]
     surr = np.minimum(rho * adv_2d, rho_c * adv_2d)

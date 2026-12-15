@@ -1524,7 +1524,7 @@ At $T_g = 0.8$, the soft-branch analytical gradient agrees with finite differenc
 <details>
 <summary>✅ Final Answer</summary>
 
-Very low temperature ($0.1$) explodes Jacobian variance via $1/T_g$ (`5.70` soft, `12.08` ST); at $T_g = 1.0$, pure soft relaxation cuts variance $5.11\times$ relative to REINFORCE while hard-forward ST cuts variance $1.31\times$ (`5.95×` at $T_g = 2.0$) with $> 0.97$ cosine alignment.
+In this sample, the soft and straight-through estimators have variances of 5.70 and 12.08 at $T_g=0.1$. At $T_g=1.0$, dividing REINFORCE variance by each variance gives 5.11 and 1.31, respectively. The straight-through gradient has cosine similarity 0.9707 with the reference. At $T_g=2.0$, its variance reduction factor rises to 5.95 while the cosine falls to 0.9558.
 
 </details>
 

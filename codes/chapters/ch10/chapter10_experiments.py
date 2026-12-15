@@ -630,11 +630,15 @@ def _run_e11_15(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "reasoning_saved_pp": round(dp_par["reasoning_saved_pp"], 2),
     }
     if trace:
+        def show_max(value: float | None) -> str:
+            return "N/A" if value is None else f"{value:.6f}"
+
         print(
             format_trace_step(
                 1,
-                "FCDR 关键窗口掩码梯度精确解耦" if lang == "zh" else "Exact FCDR critical-window gradient decoupling",
-                f"r_fcd={res['r_fcd']} | semantic_grad_leakage={res['semantic_grad_leakage']:.1f} (local surrogate), global={res['global_semantic_grad_max']:.6f}, window_grad_norm={res['window_grad_norm']:.5f}",
+                "FCDR 关键窗口的局部代理项偏导" if lang == "zh" else "Local FCDR surrogate derivatives",
+                f"r_fcd={res['r_fcd']} | semantic_grad_leakage={show_max(res['semantic_grad_leakage'])} "
+                f"(local surrogate), global={show_max(res['global_semantic_grad_max'])}, window_grad_norm={res['window_grad_norm']:.5f}",
             )
         )
         print(
@@ -926,8 +930,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e11_15,
         section="§10.5.1",
         kernel="duplexpo_fcdr_windowed_update, duplexpo_pareto_sim",
-        try_it_zh="尝试把 critical_window_mask 设为全 1（朴素全局 RL），观察语义 token 梯度不再为零的现象。",
-        try_it_en="Set critical_window_mask to all-ones (naive global RL) and verify semantic gradient leakage appears.",
+        try_it_zh="保留原 w_mask，固定 semantic_eval_mask=(w_mask == 0)，再将 critical_window_mask 设为全 1。比较原窗外位置的偏导。若不固定评估位置，补集为空，结果为 None。",
+        try_it_en="Keep the original w_mask and fix semantic_eval_mask=(w_mask == 0). Set critical_window_mask to all ones and compare derivatives at the original outside positions. Without the fixed mask the complement is empty, giving None.",
     ),
     ExerciseSpec(
         id="E10-16",
