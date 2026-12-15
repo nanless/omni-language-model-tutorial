@@ -21,7 +21,7 @@ Local on-demand checkouts live under `_downloads/` inside this directory. Becaus
 
 In speech and omni-modal ecosystems, reading only a root GitHub `LICENSE` file misses weight, corpus, and dependency restrictions.
 
-[`SOURCES.lock.json`](../SOURCES.lock.json) audits every repo across **four compliance layers** (code x weights x corpus inheritance x dependencies) and defines five license tiers:
+[`SOURCES.lock.json`](../SOURCES.lock.json) lists code and weight licenses separately. Data and dependency notes share `data_or_dep_notes`. The access date tracks link availability only. Check all four layers against the original terms for the exact version and leave unresolved rights unknown. Use the five tiers below for initial screening.
 
 | License Tier | Scope & Typical Terms | Count | Representative Entries | Isolation & Commercial Audit Guidance |
 |---|---|---:|---|---|

@@ -334,6 +334,13 @@ class TestChapter04Experiments(unittest.TestCase):
         self.assertEqual(feasible_omni_models(catalog, require_speech=True, **limits), ["exact"])
         self.assertEqual(feasible_omni_models(catalog, require_speech=False, **limits), ["exact", "audio_out"])
 
+        for key in ("commercial_open", "audio_out"):
+            for invalid in ("false", 1, None):
+                self.assertEqual(feasible_omni_models(
+                    [dict(model, **{key: invalid})], require_speech=True, **limits), [])
+        with self.assertRaises(ValueError):
+            feasible_omni_models(catalog, require_speech="false", **limits)
+
     def test_all_18_experiments_and_runtime_budget(self):
         t0 = time.perf_counter()
         res = run_all_experiments()

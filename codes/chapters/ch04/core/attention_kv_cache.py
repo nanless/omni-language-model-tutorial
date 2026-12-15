@@ -432,11 +432,13 @@ def feasible_omni_models(
     """E04-18. Return the intersection of all requirements in catalog order."""
     if not all(math.isfinite(v) and v >= 0 for v in (vram_gib, ttfa_ms, audio_hours)):
         raise ValueError("resource constraints must be finite and nonnegative")
+    if not isinstance(require_open, bool) or not isinstance(require_speech, bool):
+        raise ValueError("model requirements must be booleans")
     return [
         m["model"] for m in catalog
         if 0 <= m["vram_gib"] <= vram_gib
         and 0 <= m["ttfa_ms"] <= ttfa_ms
-        and m["max_audio_hours"] >= audio_hours
-        and (not require_open or m["commercial_open"])
-        and (not require_speech or m["audio_out"])
+        and math.isfinite(m["max_audio_hours"]) and m["max_audio_hours"] >= audio_hours
+        and (not require_open or m["commercial_open"] is True)
+        and (not require_speech or m["audio_out"] is True)
     ]

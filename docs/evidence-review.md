@@ -57,7 +57,7 @@ This edition adds 22 December 2026 papers and reports plus an earlier paper on s
 
 ## 从论文到具体命题
 
-离线课程站的“查找原始依据”入口支持输入 `2510.07978`、`B46`、`WorldSense` 或 `rt-cap`。用空格组合多个检索词。离线检索不请求外部网站，打开论文或项目链接需要联网。
+`scripts/stage_pages.py` 打包时加入的“查找原始依据”入口支持输入 `2510.07978`、`B46`、`WorldSense` 或 `rt-cap`。用空格组合多个检索词。离线检索不请求外部网站，打开论文或项目链接需要联网。
 
 原有命题记录涉及 29 个 arXiv 基础编号。[补充核读表](../reports/paper_readings.tsv)为其余 863 个编号各选一处中英文语境，列出原文版本、段落位置、可支持的命题和适用边界。摘要只能支持其实际披露的内容。查找指定版本时，其他版本的摘记不会自动并入。
 
@@ -127,7 +127,7 @@ This edition adds 22 December 2026 papers and reports plus an earlier paper on s
 
 ## English
 
-Use **Source finder** in the offline course to search by model, ID, paper revision or exercise. Combine terms with spaces. Only the source links require a network connection. The [additional readings](../reports/paper_readings.tsv) cover one bilingual passage for each of the 863 IDs outside the 29 arXiv papers represented in the claim ledger. The evidence and scope notes are in Chinese. Search results also include the paper title and source location.
+Use **Source finder** in the offline course packaged by `scripts/stage_pages.py` to search by model, ID, paper revision or exercise. Combine terms with spaces. Only the source links require a network connection. The [additional readings](../reports/paper_readings.tsv) cover one bilingual passage for each of the 863 IDs outside the 29 arXiv papers represented in the claim ledger. The evidence and scope notes are in Chinese. Search results also include the paper title and source location.
 
 Read `verdict_at_review` against the passage at review time. A record can support a narrow assertion, limit it, contradict the earlier text, or describe a bibliography entry only. The `passage` flag describes a textual change since `c4af676`. Check the source before extending any conclusion to other passages. For benchmark conditions, see the [catalog](../reports/catalog_readings.tsv) and [matrix guide](benchmark-sources.md#english).
 
