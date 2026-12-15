@@ -670,6 +670,10 @@ def _check_and_fix_layout(
     layout_violations: list[tuple[str, str, str]],
 ) -> None:
     """Renderer-based enclosing-patch containment auto-shrink + post-shrink overflow & tick-overlap audit."""
+    from scripts.quant_style import apply_print_font_floor
+
+    min_pt = apply_print_font_floor(fig, english=True)
+    fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
     fig_width_px = float(fig.bbox.width)
     excluded_text_ids = _collect_layout_excluded_text_ids(fig)
@@ -707,7 +711,7 @@ def _check_and_fix_layout(
             cur_sz = float(obj.get_fontsize())
             if do_shrink:
                 if 0.0 < ratio < 0.99:
-                    new_sz = max(min(cur_sz, 5.5), cur_sz * ratio)
+                    new_sz = max(min_pt, cur_sz * ratio)
                     if new_sz < cur_sz - 0.05:
                         obj.set_fontsize(new_sz)
                         shrunk = True
@@ -738,7 +742,7 @@ def _check_and_fix_layout(
             if not ticks:
                 continue
             cur_sz = min(float(t.get_fontsize()) for t in ticks)
-            new_sz = max(min(cur_sz, 6.6), cur_sz * needed)
+            new_sz = max(min_pt, cur_sz * needed)
             if new_sz < cur_sz - 0.05:
                 for t in ticks:
                     t.set_fontsize(new_sz)
@@ -1019,6 +1023,8 @@ def generate_all(
 
             if check_layout or strict_layout:
                 _check_and_fix_layout(self, fig_name, is_concept, layout_violations)
+            else:
+                quant_style.apply_print_font_floor(self, english=True)
 
             # 5. Final savefig with STRICT zero-missing-glyph verification
             if extract_missing is not None:

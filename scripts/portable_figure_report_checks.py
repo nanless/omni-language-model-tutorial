@@ -338,7 +338,9 @@ from scripts.figure_dependencies import chart_inputs
 
 FIGURE_CONTRACTS = tuple(
     replace(c, expected_inputs=tuple(sorted(set(c.expected_inputs) | set(chart_inputs(ROOT, c.filename)))))
-    if c.source_script == "scripts/make_quant_part2.py" else c
+    if c.source_script == "scripts/make_quant_part2.py" else
+    replace(c, expected_inputs=(*c.expected_inputs, "scripts/quant_style.py"))
+    if c.kind == "concept" else c
     for c in FIGURE_CONTRACTS
 )
 QUANT_CONTRACTS: tuple[FigureContract, ...] = tuple(

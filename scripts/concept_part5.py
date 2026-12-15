@@ -69,13 +69,17 @@ def configure_fonts() -> None:
 
 def save_concept_png(fig: plt.Figure, out_path: Path, script_rel: str = SCRIPT_REL) -> Path:
     """Save figure with 256-color adaptive palette quantization + full provenance metadata."""
+    from scripts.quant_style import prepare_print_layout
+
     FIG_DIR.mkdir(parents=True, exist_ok=True)
+    prepare_print_layout(fig, concept=True)
     fig.savefig(out_path, dpi=160, bbox_inches="tight", pad_inches=0.10, facecolor="#FFFFFF")
     plt.close(fig)
     script_bytes = (ROOT / script_rel).read_bytes()
     script_sha256 = hashlib.sha256(script_bytes).hexdigest()
     digest16 = script_sha256[:16]
-    gen_inputs = {script_rel: script_sha256}
+    style = "scripts/quant_style.py"
+    gen_inputs = {script_rel: script_sha256, style: hashlib.sha256((ROOT / style).read_bytes()).hexdigest()}
     with Image.open(out_path) as img:
         quantized = img.convert("RGB").convert("P", palette=Image.Palette.ADAPTIVE, colors=256)
         meta = PngImagePlugin.PngInfo()

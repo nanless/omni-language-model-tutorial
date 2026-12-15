@@ -482,7 +482,7 @@ $$
 
 1. **左上 (a)** 横轴为对数 RTFx，纵轴为反向 WER。只比较有同口径八集记录的六款模型。Canary 与 Parakeet v2 构成这六款的前沿。Qwen3-ASR 不参加这项比较。
 2. **右上 `(b)` 通用音频理解与口语交互**：横轴 `MMAU`、纵轴 `VoiceBench`。闭源 `Qwen3.5-Omni-Plus` 与 `Gemini 3.1 Pro` 占据右上顶峰；开源 **`Qwen3-Omni-30B-A3B-Thinking`** 在 `VoiceBench` 达 `88.8` 紧逼闭源 `Gemini 2.5 Pro`（`89.6`），并与 `Instruct`（`77.5%, 85.5`）构成直觉听觉与多步交互的开源双锚点（闭源 `Flash` 报 `77.6% / 89.5`）。
-3. **左下 `(c)` `Seed-TTS-Eval` 零样本克隆双语前沿**：横纵双轴均反序（越右上错率越低）。留意带星标的 **`Human 真人`** 参考点与绿色箭头标注——**开源零样本克隆已反超人类朗读基线**，由最右上方的 Apache-2.0 双雄 `Qwen3-TTS-12Hz-1.7B` 与 `CosyVoice 3` 领跑前沿。
+3. **左下 (c) 对照 Seed-TTS-Eval 上的中英文识别错率。** 两轴均反向，越靠右上错率越低。Qwen3-TTS-12Hz-1.7B 和 CosyVoice 3 的两项错率都低于星标真人参考。这个结果只描述识别器转写的难度。自然度与说话人相似度需要另行评估。
 4. **右下图 (d)** 的码率轴向右递减。先跟踪 Mimi 的三档设置，再比较给定重建分数下需要的带宽。矩阵 3 另列 MOSS-Audio-Tokenizer 供查阅，图中没有该点。
 
 > **七项已饱和基线速查盒（仅作健全性检查，勿作核心 SOTA 唯一依据；全 88 项见 [`HB-06 §1B/1C`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）**

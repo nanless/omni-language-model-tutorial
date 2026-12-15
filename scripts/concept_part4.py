@@ -68,13 +68,17 @@ def configure_fonts() -> None:
 
 def save_concept_png(fig: plt.Figure, out_path: Path, script_rel: str = SCRIPT_REL) -> Path:
     """Save figure with 256-color adaptive palette quantization + full sister-repo provenance metadata."""
+    from scripts.quant_style import prepare_print_layout
+
     FIG_DIR.mkdir(parents=True, exist_ok=True)
+    prepare_print_layout(fig, concept=True)
     fig.savefig(out_path, dpi=160, bbox_inches="tight", pad_inches=0.10, facecolor="#FFFFFF")
     plt.close(fig)
     script_bytes = (ROOT / script_rel).read_bytes()
     script_sha256 = hashlib.sha256(script_bytes).hexdigest()
     digest16 = script_sha256[:16]
-    gen_inputs = {script_rel: script_sha256}
+    style = "scripts/quant_style.py"
+    gen_inputs = {script_rel: script_sha256, style: hashlib.sha256((ROOT / style).read_bytes()).hexdigest()}
     with Image.open(out_path) as img:
         quantized = img.convert("RGB").convert("P", palette=Image.Palette.ADAPTIVE, colors=256)
         meta = PngImagePlugin.PngInfo()
@@ -323,10 +327,10 @@ def make_fig130_concept_array_to_omni_bridge() -> Path:
     ax.plot(f_x, 0.29 + 0.28 * mag_2, color=PALETTE["teal"], lw=1.25, ls="--", zorder=5)
     ax.text(1.79, 0.76, "梳状滤波: 10 ms(红) vs 2 ms(绿)", ha="center", va="center", fontsize=7.5, color=PALETTE["ink"], zorder=6)
 
-    ax.text(3.42, 0.72, "物理延迟红线 · 助听器 < 5 ms 梳状滤波墙（详见 §15.4）：",
+    ax.text(3.42, 0.72, "助听器示例预算 5 ms（见 §15.4）",
             ha="left", va="center", fontsize=8.0, fontweight=600, color=PALETTE["rust"], zorder=5)
     ax.text(3.42, 0.37,
-            "直达/放大声差 > 5 ms 诱发剧烈金属陷波 → 80 ms Codec 仅异步旁路，耳内驻留亚 5 ms 因果前端。",
+            "两路延迟差越大，凹口越密。将 80 ms 编解码器放在旁路，直通前端留出余量。",
             ha="left", va="center", fontsize=7.75, color=PALETTE["ink"], zorder=5)
 
     return save_concept_png(fig, FIG_DIR / "fig130_concept_array_to_omni_bridge.png")
@@ -1432,7 +1436,7 @@ def make_fig139_concept_neuro_sparc_bioacoustics() -> Path:
     ax.add_patch(Rectangle((0.62, 0.90), 0.46, 0.20, facecolor=PALETTE["teal"], edgecolor="none", zorder=5))
     ax.text(1.18, 1.00, "ECoG 80 ms 步进 → ~210 ms 首包 (<1 s 对话窗，17×)", ha="left", va="center", fontsize=7.5, color=PALETTE["teal"], fontweight=600, zorder=5)
     ax.add_patch(Rectangle((0.62, 0.58), 0.08, 0.20, facecolor=PALETTE["rust"], edgecolor="none", zorder=5))
-    ax.text(0.80, 0.68, "助听器 <5 ms 声学反馈墙（相差 ~42×，属不同闭环）", ha="left", va="center", fontsize=7.5, color=PALETTE["rust"], fontweight=600, zorder=5)
+    ax.text(0.80, 0.68, "助听器示例预算 5 ms（不同控制回路）", ha="left", va="center", fontsize=7.5, color=PALETTE["rust"], fontweight=600, zorder=5)
 
     # ---- Right Panel (b): Bioacoustics & Industrial Acoustics ----
     draw_box(ax, 7.00, 0.20, 6.42, 5.72, "", fc=PALETTE["bg"], ec=PALETTE["teal"], lw=1.35, rounding=0.10)

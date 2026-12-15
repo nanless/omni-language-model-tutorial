@@ -4,9 +4,9 @@
   "chapter": "ch15",
   "seed": 1403,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
+  "source_script_sha256": "d44fa2d3fce15673574b5a8b7adbac025a9215914aee64ba12d60f0652311fe0",
   "generator_inputs": {
-    "codes/chapters/ch00/cli_runner.py": "955bac51fc4901b5799d78b5fcf1765b0a3db170244ef090868b0db629b427f5",
+    "codes/chapters/ch00/cli_runner.py": "cbd6553c08e5b108204c0939a25c06f6634ff64e9c58215059c1ad274b2b01b1",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch15/chapter15_experiments.py": "f55d164a5bd580a71e7373828ad2bfac9665661fc744b03ad29e24782de81694",
     "codes/chapters/ch15/core/beamforming_oa.py": "7aaf03c543231802d6739f96c8903bcb3370274f7305213598ece26c7d3fba31",
@@ -14,8 +14,8 @@
     "codes/chapters/ch15/core/hearing_aid_comb.py": "ddb2c8ef1acae4fcfb2ef3186feb56e9a353dcccb690fd7a72afdc77836f1f98",
     "codes/chapters/ch15/core/spatial_foa_bridge.py": "819948f39addb2de40f74433defa427db26a8fd7a0988c3bfaad93d6886bb797",
     "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-    "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
-    "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
+    "scripts/make_quant_part2.py": "d44fa2d3fce15673574b5a8b7adbac025a9215914aee64ba12d60f0652311fe0",
+    "scripts/quant_style.py": "3907701bcc06dd3a89918b0fc7143033ee4a63f5089d3a35151b21b665ecdfb6"
   },
   "metrics": {
     "raw_sdr_db": 3.07,

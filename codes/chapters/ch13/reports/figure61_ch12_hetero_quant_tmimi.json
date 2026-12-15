@@ -4,18 +4,18 @@
   "chapter": "ch13",
   "seed": null,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
+  "source_script_sha256": "d44fa2d3fce15673574b5a8b7adbac025a9215914aee64ba12d60f0652311fe0",
   "generator_inputs": {
-    "codes/chapters/ch00/cli_runner.py": "955bac51fc4901b5799d78b5fcf1765b0a3db170244ef090868b0db629b427f5",
-    "codes/chapters/ch00/core/math_foundations.py": "07e9be324442f51d9a759ce168288ca998c44d294af31beb9d01e55decb7e700",
+    "codes/chapters/ch00/cli_runner.py": "cbd6553c08e5b108204c0939a25c06f6634ff64e9c58215059c1ad274b2b01b1",
+    "codes/chapters/ch00/core/math_foundations.py": "4f002fc35de87d7baac062c18e91ccd3384472d37fd4b5cb964f97c8ae048ba0",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch13/chapter13_experiments.py": "b90b9410c7d8750491e5c543112f3bda054fc11d1552967bca299ef70549c2ac",
-    "codes/chapters/ch13/core/consistency_pruning_toy.py": "478c1594a9e2a7f1ef9f352ec87a5dfc3e6212b514f5694d017cef65f65fe5ca",
-    "codes/chapters/ch13/core/hetero_quantization.py": "0ada07919a611a46802597c907fd806e21ee9488edae3cddc50e20fc30e6ced0",
-    "codes/chapters/ch13/core/kv_cache_vram.py": "666b6d3856b04f27752b773da0fd63f0ba70f07a9e15a7b689fbe87b0d04dccb",
+    "codes/chapters/ch13/core/consistency_pruning_toy.py": "14ea5630b33782fb56d2b4fb51f58808bd41977154a371c9798287a6dfa8fe4c",
+    "codes/chapters/ch13/core/hetero_quantization.py": "d0d3a5845735070d9975e6754463cd4db1e00c5993a5bac97ad593ca5a5a94d5",
+    "codes/chapters/ch13/core/kv_cache_vram.py": "757e6a1f6e0eb3ff7f17fcd5076568a08a2327506a7e7967d2088c6a086d5c6f",
     "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-    "scripts/make_quant_part2.py": "5ffbf00d6736ff2f6641eb5a60b6b9aa41445bda5b945232e95529612065e225",
-    "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
+    "scripts/make_quant_part2.py": "d44fa2d3fce15673574b5a8b7adbac025a9215914aee64ba12d60f0652311fe0",
+    "scripts/quant_style.py": "3907701bcc06dd3a89918b0fc7143033ee4a63f5089d3a35151b21b665ecdfb6"
   },
   "metrics": {
     "llm_6bit_ser_delta_pp": -3.71,

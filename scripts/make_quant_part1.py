@@ -68,6 +68,7 @@ from scripts.quant_style import (
     audit_figure_typography,
     configure_quant_rcparams,
     finalize_figure,
+    prepare_print_layout,
     save_figure_png,
     style_dual_axis,
 )
@@ -207,6 +208,7 @@ def save_with_provenance(
         "NumericalReport": report_rel,
         "NumericalReportDigest": report_digest,
     }
+    prepare_print_layout(fig, concept=False)
     save_figure_png(
         fig,
         out_path,
@@ -293,12 +295,12 @@ def make_fig00_overview() -> Path:
         left += val
     dup_total = left
     speedup = cas_total / dup_total
-    ax.annotate("网络 80", xy=(1110, 0.21), xytext=(1110, 0.48), ha="center", va="center",
+    ax.annotate("网络 80", xy=(1110, 0.21), xytext=(1190, 0.44), ha="center", va="center",
                 fontsize=8.0, color=PALETTE["plum"],
                 arrowprops={"arrowstyle": "-", "color": PALETTE["plum"], "lw": 0.9})
     ax.text(355, 1, f"320 ms（快 {speedup:.2f}×）", va="center", fontsize=8.8, color=PALETTE["teal"])
     ax.axvline(200, color=PALETTE["rust"], linestyle=":", linewidth=1.3)
-    ax.text(235, 0.50, "人类自然对话停顿 ≈200 ms", va="center", fontsize=8.3, color=PALETTE["rust"],
+    ax.text(235, 0.57, "人类停顿约 200 ms", va="center", fontsize=8.3, color=PALETTE["rust"],
             bbox={"boxstyle": "round,pad=0.25", "facecolor": "#FFFDF8", "edgecolor": PALETTE["rust"], "linewidth": 0.7})
     dup_handles = [
         Patch(facecolor=col, edgecolor="#222222", linewidth=0.55, label=f"{name} {val}")
@@ -312,7 +314,7 @@ def make_fig00_overview() -> Path:
     ax.set_xlabel("端到端语音延迟 V2V（ms）", fontsize=9.6)
     ax.set_title("(c) 级联 vs. 原生全双工延迟分解", fontsize=10.5, pad=8)
     ax.grid(True, axis="x")
-    add_better_corner(ax, "left", "← 越左延迟越低", xy=(0.015, 0.97))
+    add_better_corner(ax, "left", "← 更低", xy=(0.018, 0.82))
 
     metrics = {
         "modality_ladder_rates_hz": dict(zip(["pcm_24k", "log_mel", "ssl", "neural_codec", "spoken_text"], rates)),
@@ -1562,7 +1564,7 @@ def make_fig15_ch03_codebook_collapse_vs_fsq() -> Path:
 
 
 def make_fig16_ch03_mimi_three_bitrates() -> Path:
-    """Exact verified r2_02 Matrix 1A numbers comparing Mimi 6/8/16-cb and Qwen-TTS-12Hz."""
+    """Snapshot of Mimi 6/8/16-cb and Qwen-TTS-12Hz. The 8-cb PESQ still needs verification."""
     fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.9))
     fig.subplots_adjust(wspace=0.35, top=0.81)
     add_takeaway_suptitle(fig, "截断 Mimi 码本会同步改变码率与 token 速率，横向比较须严格对齐同口径")
@@ -1591,7 +1593,7 @@ def make_fig16_ch03_mimi_three_bitrates() -> Path:
     ax.set_xticklabels(configs, fontsize=8.4)
     ax.set_ylim(0, 5.55)
     ax.set_ylabel("分数（PESQ ≤ 4.64 ｜ UTMOS ≤ 5.0）")
-    ax.set_title("(a) Mimi 三档截断码率 vs. Qwen-TTS-12Hz 同码率对比", fontsize=10.2, pad=8)
+    ax.set_title("(a) Mimi 与 Qwen-TTS（8 码本 2.26 为待核快照值）", fontsize=10.2, pad=8)
     ax.grid(True, axis="y")
     ax.legend(loc="upper left", fontsize=8.0, frameon=True)
 
@@ -1646,7 +1648,7 @@ def _codec_pareto_frontier(pairs):
 
 
 def make_fig17_ch03_codec_bitrate_pesq_pareto() -> Path:
-    """Exact verified Table 3-1 LibriSpeech test-clean Bitrate vs PESQ-WB Pareto."""
+    """LibriSpeech test-clean bitrate vs PESQ-WB frontier over the displayed snapshot."""
     fig, ax = plt.subplots(figsize=(11.8, 5.6))
     fig.subplots_adjust(top=0.84)
     add_takeaway_suptitle(fig, "按图中 17 个配置筛选，码率与 PESQ-WB 的前沿包含 4 个点")
@@ -1678,7 +1680,7 @@ def make_fig17_ch03_codec_bitrate_pesq_pareto() -> Path:
             label="LibriSpeech test-clean 码率–PESQ 帕累托前沿", zorder=2)
 
     ax.plot([0.83, 1.10, 2.20], [1.99, 2.26, 2.88], color=PALETTE["blue"], linestyle=":", linewidth=1.7,
-            label="Mimi 同模型截断码本 (6 / 8 / 16 cb，蓝方)", zorder=2)
+            label="Mimi 截断（8 码本 2.26 为待核快照值）", zorder=2)
 
     for name, br, pesq, causal, offs, col in points:
         mk = "s" if causal else "o"
@@ -3052,7 +3054,7 @@ def make_fig33_ch06_seed_tts_frontier() -> Path:
     """Verified Seed-TTS-Eval Zero-Shot Voice Cloning Frontier (r2_02 Table 5B exact verified numbers)."""
     fig, axes = plt.subplots(1, 2, figsize=(13.0, 5.25))
     fig.subplots_adjust(wspace=0.30, top=0.81, bottom=0.14)
-    add_takeaway_suptitle(fig, "开源零样本语音克隆在中英可懂度与说话人相似度上均已逼近甚至超越真人参考")
+    add_takeaway_suptitle(fig, "零样本克隆的识别错率和说话人相似度须分开比较")
 
     ax = axes[0]
     pts_a = [
@@ -3313,7 +3315,7 @@ def make_fig35_ch07_clap_infonce_matrix() -> Path:
     peak_idx = int(np.argmax(grad_mid))
     ax_r.scatter([taus[peak_idx]], [grad_mid[peak_idx]], color=PALETTE["rust"], s=65, edgecolor="#111111", zorder=6)
     ax_r.annotate(f"中段梯度峰 T≈{taus[peak_idx]:.2f}\nCLAP 常用温标 0.05～0.07\n正落于高梯度驱动区",
-                  xy=(taus[peak_idx], grad_mid[peak_idx]), xytext=(0.160, 1.18),
+                  xy=(taus[peak_idx], grad_mid[peak_idx]), xytext=(0.133, 1.24),
                   fontsize=8.0, color=PALETTE["teal"],
                   arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.0},
                   bbox={"boxstyle": "round,pad=0.20", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.7})
@@ -3856,7 +3858,7 @@ def make_fig42_ch08_music_longform_drift() -> Path:
     coh_dit_timing = 0.88 - 0.0007 * t_s + 0.03 * np.cos(t_s / 24.0)
     coh_hybrid = 0.93 - 0.00028 * t_s + 0.025 * np.sin(t_s / 30.0)
 
-    ax.plot(t_s, coh_hybrid, color=PALETTE["teal"], linewidth=2.3, label="全局结构规划 + 块流匹配（蒙特卡洛机理仿真）")
+    ax.plot(t_s, coh_hybrid, color=PALETTE["teal"], linewidth=2.3, label="全局结构规划 + 块流匹配（示意曲线）")
     ax.plot(t_s, coh_dit_timing, color=PALETTE["blue"], linewidth=2.1, linestyle="--", label="8 小节周期时序锚点流匹配（机理仿真）")
     ax.plot(t_s, coh_ar, color=PALETTE["rust"], linewidth=2.1, linestyle=":", label="开环局部自回归滑窗（60 s 后调性/节拍漂移）")
     for xpos, lbl in [(15, "Intro"), (55, "Verse 1"), (105, "Chorus 1"), (155, "Verse 2"), (200, "Chorus 2"), (231, "Outro")]:

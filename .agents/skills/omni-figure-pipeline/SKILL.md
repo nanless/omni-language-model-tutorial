@@ -9,7 +9,7 @@ description: >-
 
 # Omni Figure Pipeline Runbook
 
-Ground truth: **169 + 169** bilingual PNGs (**99** quant: 44 Part 1 + 55 Part 2; **70** concept; **12** 24-bit RGB heatmaps `fig02/16/32/34/35/37/40/42/51/71/84/161`), **99** JSON reports (**729** numeric schema paths, **53** domain oracles, **2,787** SHA-256 digests), **3,377** exact EN translation keys + **14** figure-specific overrides across **2** figures (`fig133`: 12, `fig153`: 2), and **6** README SVGs.
+Ground truth: **169 + 169** bilingual PNGs (**99** quant: 44 Part 1 + 55 Part 2; **70** concept; **12** 24-bit RGB heatmaps `fig02/16/32/34/35/37/40/42/51/71/84/161`), **99** JSON reports (**729** numeric schema paths, **53** domain oracles, **2,927** SHA-256 digests), **3,396** exact EN translation keys + **14** figure-specific overrides across **2** figures (`fig133`: 12, `fig153`: 2), and **6** README SVGs.
 
 ## 1. Styling & Raster Format Contract
 
@@ -42,6 +42,8 @@ Ground truth: **169 + 169** bilingual PNGs (**99** quant: 44 Part 1 + 55 Part 2;
    - `scripts/make_quant_part2.py`: `CHAPTER_BY_TAG` retains pre-renumbering legacy mappings (`"ch09": "ch11"`, `"ch10": "ch12"`, `"ch11": "ch10"`, etc.). Any new Part-2 figure using modern chapter tags MUST register its prefix in `FIGURE_CHAPTER_OVERRIDES`, or its JSON report silently routes to the wrong chapter.
    - `scripts/quant_style.py`: both `make_quant_part1.py` and `make_quant_part2.py` enforce `8.0 pt` (`DEFAULT_MIN_FONT_PT`) via `audit_figure_typography(fig)`, which requires non-empty `fig._suptitle`, font floor compliance, and `style_dual_axis()` for `twinx`. On macOS `PingFang SC`, bold uses weight `600` via `configure_quant_rcparams()` / `_resolve_bold_weight()`, auto-restored to `"bold"` in EN by `make_figures_en.py`.
 
+   - Call `prepare_print_layout` before saving the Chinese canvas. Reapply `apply_print_font_floor` after English labels are fitted. The target is 5.22 pt at 180 × 220 mm, with an independent check of both canvas and tight crop dimensions. A change to `quant_style.py` invalidates all 169 pairs including the 70 concept pairs.
+
 ## 3. Safe Runtime-Instrumented Pruning of `figure_en_translations.json`
 
 NEVER prune `scripts/figure_en_translations.json` with static regex/grep—many labels are dynamically assembled via f-strings or helpers and static scans delete live keys.
@@ -54,7 +56,7 @@ NEVER prune `scripts/figure_en_translations.json` with static regex/grep—many 
 
 Run automated layout checks. Use `--only <figID> --errors-only` for fast single-figure checks, full `--lang both --fail-on-error` before commit, and `--strict-font-floor` when enforcing hard A4 effective-pt gating instead of the default `WARN` severity:
 ```bash
-.venv/bin/python scripts/audit_figure_layout.py --lang both --fail-on-error
+.venv/bin/python scripts/audit_figure_layout.py --lang both --fail-on-error --strict-font-floor
 ```
 
 Visually inspect every added/edited pair (`figures/fig*.png` AND `figures_en/fig*.png`):
@@ -96,7 +98,7 @@ When adding, renumbering, or deleting any figure, update ALL 8 locations atomica
 ```bash
 .venv/bin/python scripts/portable_figure_report_checks.py
 .venv/bin/python scripts/figure_evidence.py
-.venv/bin/python scripts/audit_figure_layout.py --lang both --fail-on-error
+.venv/bin/python scripts/audit_figure_layout.py --lang both --fail-on-error --strict-font-floor
 .venv/bin/python scripts/generate_readme_svgs.py --check
 .venv/bin/python -m unittest tests/test_revision_a.py tests/test_quality_gates_adversarial.py tests/test_pedagogical_guardrails.py tests/test_quant_style.py
 ```

@@ -67,13 +67,17 @@ def configure_fonts() -> None:
 
 def save_concept_png(fig: plt.Figure, out_path: Path, script_rel: str = SCRIPT_REL) -> Path:
     """Save figure with 256-color adaptive palette quantization + full provenance metadata."""
+    from scripts.quant_style import prepare_print_layout
+
     FIG_DIR.mkdir(parents=True, exist_ok=True)
+    prepare_print_layout(fig, concept=True)
     fig.savefig(out_path, dpi=160, bbox_inches="tight", facecolor="#FFFFFF")
     plt.close(fig)
     script_bytes = (ROOT / script_rel).read_bytes()
     script_sha256 = hashlib.sha256(script_bytes).hexdigest()
     digest16 = script_sha256[:16]
-    gen_inputs = {script_rel: script_sha256}
+    style = "scripts/quant_style.py"
+    gen_inputs = {script_rel: script_sha256, style: hashlib.sha256((ROOT / style).read_bytes()).hexdigest()}
     with Image.open(out_path) as img:
         quantized = img.convert("RGB").convert("P", palette=Image.Palette.ADAPTIVE, colors=256)
         meta = PngImagePlugin.PngInfo()
@@ -317,9 +321,9 @@ def make_fig104_concept_llm_asr_pipeline() -> Path:
     # Stage ②: Audio Encoder
     draw_header_card(ax, 2.82, 1.66, 2.30, 3.24, "② 连续语音编码器", ec=PALETTE["blue"], fc=TINTS["blue"], title_fs=8.3)
     draw_box(ax, 2.92, 3.38, 2.10, 0.92,
-             "• Whisper / SenseVoice (50 Hz)\n• FastConformer (50 Hz)\n• AuT (原生 12.5 Hz 直出)",
+             "• Whisper / SenseVoice\n• FastConformer\n• AuT (12.5 Hz)",
              fc="#FFFFFF", ec=PALETTE["blue"], lw=0.85, fontsize=7.0, ha="left", pad_x=0.07, zorder=4)
-    ax.text(3.97, 3.12, "常规 2× (50 Hz) · AuT 原生 12.5 Hz", ha="center", va="center", fontsize=6.85, color=PALETTE["blue"], zorder=5)
+    ax.text(3.97, 3.12, "示例 50 Hz · AuT 12.5 Hz", ha="center", va="center", fontsize=6.85, color=PALETTE["blue"], zorder=5)
     draw_frame_strip(ax, 3.00, 2.64, 1.94, 0.28, 8, "#C7DCF0", PALETTE["blue"], gap=0.03, zorder=5)
     draw_box(ax, 2.96, 1.82, 2.02, 0.64, "[B, 250, 1280] (50 Hz)\n冻结或低 lr 微调",
              fc="#FFFFFF", ec=PALETTE["line"], lw=0.85, fontsize=7.5, zorder=4)
@@ -638,10 +642,10 @@ def make_fig107_concept_ar_vs_cfm_maskgct() -> Path:
     # Column ①: AR Semantic LM + Causal CFM (Sequential Drift Contrast)
     draw_header_card(
         ax, 0.20, 0.22, 4.18, 4.70,
-        "① 串行 AR 语义 LM + 因果流\nCosyVoice 2/3 · Qwen3-TTS",
+        "① 串行自回归预测\nCosyVoice 2/3 · Qwen3-TTS",
         ec=PALETTE["blue"], fc=TINTS["blue"], header_h=0.56, title_fs=8.1, rounding=0.12,
     )
-    draw_box(ax, 0.38, 3.74, 3.82, 0.44, "25 / 12.5 Hz 离散语义码逐帧预测",
+    draw_box(ax, 0.38, 3.74, 3.82, 0.44, "逐帧预测离散码",
              fc="#FFFFFF", ec=PALETTE["blue"], lw=0.9, fontsize=7.7, zorder=4)
     draw_arrow(ax, (2.29, 3.71), (2.29, 3.48), color=PALETTE["blue"], lw=1.45)
 
@@ -676,7 +680,7 @@ def make_fig107_concept_ar_vs_cfm_maskgct() -> Path:
 
     draw_arrow(ax, (2.29, 1.99), (2.29, 1.76), color=PALETTE["blue"], lw=1.45)
     draw_box(ax, 0.38, 1.14, 3.82, 0.58,
-             "因果 OT-CFM / Code2Wav\n首包极快 TTFA ≈ 97–150 ms",
+             "Qwen3-TTS-25Hz：分块流匹配\n12Hz 版：12.5 Hz 因果卷积",
              fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.95, fontsize=7.7, zorder=4)
     draw_box(ax, 0.38, 0.34, 3.82, 0.70,
              "优势：韵律自然、极低延迟流式\n风险：暴露偏差致复读/漏字，需 RAS/RL",
@@ -705,7 +709,7 @@ def make_fig107_concept_ar_vs_cfm_maskgct() -> Path:
 
     draw_arrow(ax, (6.80, 1.99), (6.80, 1.76), color=PALETTE["teal"], lw=1.45)
     draw_box(ax, 4.89, 1.14, 3.82, 0.58,
-             "Sway + CFG → Vocos / BigVGAN\nZipVoice 蒸馏并行提速 30×",
+             "ZipVoice-Distill 4 NFE，F5-TTS 32 NFE\nH20 上前者快 23.7 倍",
              fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=0.95, fontsize=7.7, zorder=4)
     draw_box(ax, 4.89, 0.34, 3.82, 0.70,
              "优势：零自回归漂移、整句并行极快\n风险：须预估总时长；流式切块难",

@@ -59,6 +59,8 @@ __all__ = [
     "configure_quant_rcparams",
     "figure_has_continuous_raster",
     "finalize_figure",
+    "prepare_print_layout",
+    "apply_print_font_floor",
     "save_figure_png",
     "style_dual_axis",
 ]
@@ -455,6 +457,48 @@ def _enforce_axis_tick_font_floor(ax: maxes.Axes, min_font_pt: float) -> None:
                 continue
             if cur_pt < min_font_pt - 1e-6:
                 axis.set_tick_params(which=which, labelsize=min_font_pt)
+
+
+def apply_print_font_floor(fig: plt.Figure, *, english: bool = False) -> float:
+    """Preserve at least 5.2 pt after fitting the illustration to the A4 text area.
+
+    A small margin absorbs rounding to device pixels. Set future tick defaults
+    as well as existing text, including manually positioned diagram labels.
+    Apply again after translation, since fitting English text may reduce sizes.
+    """
+    width, height = fig.get_size_inches()
+    floor = 5.22 * max(width / (180 / 25.4), height / (220 / 25.4))
+    for ax in fig.axes:
+        _enforce_axis_tick_font_floor(ax, floor)
+    for artist in fig.findobj(mtext.Text):
+        if english:
+            # Mathtext cannot use a fallback face for symbols outside the math span.
+            mixed = "$" in artist.get_text() and re.search(r"[①-⑳]", artist.get_text())
+            artist.set_fontfamily(["DejaVu Sans"] if mixed else _PRINT_SANS)
+        if artist.get_fontsize() < floor:
+            artist.set_fontsize(floor)
+    return float(floor)
+
+
+# Use an installed narrow face for long English labels. DejaVu Sans ships
+# with Matplotlib and covers symbols missing from the primary family.
+_INSTALLED_FACES = {face.name for face in fm.fontManager.ttflist}
+_PRINT_SANS = [face for face in ("Arial Narrow", "Liberation Sans Narrow",
+                                "Roboto Condensed", "Arial") if face in _INSTALLED_FACES] + ["DejaVu Sans"]
+
+
+def prepare_print_layout(fig: plt.Figure, *, concept: bool) -> None:
+    """Allocate room for labels before rasterization. Keep the data limits intact."""
+    width, height = fig.get_size_inches()
+    # Protect the aspect ratio of tall figures. Most diagrams are wide and
+    # have one axis with no tick labels, leaving large unused side margins.
+    fig.set_size_inches(width, max(height, min(height * (1.34 if concept else 1.21), width * 1.13)))
+    if concept and len(fig.axes) == 1:
+        ax = fig.axes[0]
+        box = ax.get_position()
+        if box.width < 0.90:
+            ax.set_position([0.027, box.y0, 0.946, box.height])
+    apply_print_font_floor(fig)
 
 
 def _find_dual_axis_pairs(fig: plt.Figure) -> list[tuple[maxes.Axes, maxes.Axes]]:

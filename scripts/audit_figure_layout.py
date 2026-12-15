@@ -651,7 +651,12 @@ def _check_effective_font_floor(
     """Check (d): Effective A4 PDF Print Font Size Floor (< 4.5pt WARN or ERROR if strict, < 5.2pt WARN)."""
     findings: list[LayoutFinding] = []
     fig_w_in, fig_h_in = fig.get_size_inches()
-    scale = min(A4_MAX_W_IN / float(fig_w_in), A4_MAX_H_IN / float(fig_h_in))
+    # All numbered figures use a tight crop. Legends and annotations can
+    # extend past the canvas. Require both dimensions to pass independently.
+    tight = fig.get_tightbbox(fig.canvas.get_renderer())
+    pad = 2 * max(0.10, float(plt.rcParams["savefig.pad_inches"]))
+    scale = min(A4_MAX_W_IN / max(float(fig_w_in), tight.width + pad),
+                A4_MAX_H_IN / max(float(fig_h_in), tight.height + pad))
 
     err_items: list[tuple[float, _TextItem]] = []
     warn_items: list[tuple[float, _TextItem]] = []

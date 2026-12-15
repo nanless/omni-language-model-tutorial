@@ -67,13 +67,17 @@ def configure_fonts() -> None:
 
 def save_concept_png(fig: plt.Figure, out_path: Path, script_rel: str = SCRIPT_REL) -> Path:
     """Save figure with 256-color adaptive palette quantization + full provenance metadata."""
+    from scripts.quant_style import prepare_print_layout
+
     FIG_DIR.mkdir(parents=True, exist_ok=True)
+    prepare_print_layout(fig, concept=True)
     fig.savefig(out_path, dpi=160, bbox_inches="tight", facecolor="#FFFFFF")
     plt.close(fig)
     script_bytes = (ROOT / script_rel).read_bytes()
     script_sha256 = hashlib.sha256(script_bytes).hexdigest()
     digest16 = script_sha256[:16]
-    gen_inputs = {script_rel: script_sha256}
+    style = "scripts/quant_style.py"
+    gen_inputs = {script_rel: script_sha256, style: hashlib.sha256((ROOT / style).read_bytes()).hexdigest()}
     with Image.open(out_path) as img:
         quantized = img.convert("RGB").convert("P", palette=Image.Palette.ADAPTIVE, colors=256)
         meta = PngImagePlugin.PngInfo()
@@ -332,7 +336,7 @@ def make_fig88_concept_gate_roadmap() -> Path:
             "⑤ 阶段 3 · 后训练与前沿工具箱",
             "关卡 3 · 附录 C §22",
             "后训练与前沿工具箱",
-            "• RL：GRPO / GSPO / DiffRO\n• 离散掩码扩散与 CTMC\n• FOA 空间球谐与阵列\n• Hessian 量化与 Roofline",
+            "• GRPO、GSPO、DiffRO\n• 离散掩码扩散与 CTMC\n• FOA 空间球谐与阵列\n• 海森量化与 Roofline",
             "支撑：第 10～16 章进阶推导",
             TINTS["plum"],
             PALETTE["plum"],
@@ -1518,7 +1522,7 @@ def make_fig97_concept_five_adapters() -> Path:
             "① 帧拼接 MLP",
             "Frame-Stack",
             "相邻 $r=4$ 帧拼接\n$(B,500,d_a) \\to (B,125,d)$\n125 token (12.5 Hz)",
-            "SLAM-ASR / Voxtral RT\n定速率 · 实现最简",
+            "图示为四帧拼接\nSLAM-ASR 采用五帧",
             TINTS["blue"],
             PALETTE["blue"],
         ),
