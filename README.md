@@ -28,7 +28,7 @@
 不装 Python 也不下载模型权重，直接在浏览器里先用耳朵听懂语音与全模态大模型最常遇到的物理瓶颈：
 
 - **[🔊 首页 4 组精选 A/B 失效对照（8 段共享增益 WAV）](https://nanless.github.io/omni-language-model-tutorial/site/#course-cases)**。请先调低音量。依次比较[分块接缝（第 3 章）](chapters/03_neural-codecs-tokenizers.md#sec-3-5)、[附和与打断的预设响应（第 11 章）](chapters/11_full-duplex-dialogue.md#sec-11-2)、[声码器内部与尾段位宽从 4/4 变为 8/32 位（第 13 章）](chapters/13_streaming-serving-edge.md#sec-13-3)、[普通话四声与 192 Hz 固定基频（第 3 章）](chapters/03_neural-codecs-tokenizers.md#sec-3-3-4)。
-- **全书 18 章 112 段确定性合成试听 + 9 段随仓真人语音切片**：除首页 4 组精选外，其余 104 段对照 WAV 按主题内嵌在各章正文中，覆盖多流错位、数据清洗与塌缩、WER reward hacking、过高引导权重金属削波、咖啡馆回馈词误打断、蓝牙窄带擦音消失、立体声混缩空间坍缩与病理/生物声学；另随仓附带 9 段 LibriVox 公有领域真人朗读切片，位于 [`assets/audio/real_voice/`](assets/audio/real_voice/MANIFEST.json)。按失效现象分类的总索引见[导读音频地图](chapters/00_overview.md#audio-assets)与 [HB-05 音频与练习手册](codes/chapters/ch00/research/05_exercises_audio_and_labs.md)。
+- **全书 18 章 112 段确定性合成试听 + 9 段随仓真人语音切片**：全部 112 段共享增益合成 WAV（含首页 4 组精选的 8 段）均按主题内嵌在各章正文中，静态站点共渲染 153 个 `<audio>` 播放器（145 处正文内嵌 + 8 处首页精选），覆盖多流错位、数据清洗与塌缩、WER reward hacking、过高引导权重金属削波、咖啡馆回馈词误打断、蓝牙窄带擦音消失、立体声混缩空间坍缩与病理/生物声学；另随仓附带 9 段 LibriVox 公有领域真人朗读切片，位于 [`assets/audio/real_voice/`](assets/audio/real_voice/MANIFEST.json)。按失效现象分类的总索引见[导读音频地图](chapters/00_overview.md#audio-assets)与 [HB-05 音频与练习手册](codes/chapters/ch00/research/05_exercises_audio_and_labs.md)。
 - **半双工级联（1150 ms）vs. 原生全双工（320 ms，快 3.59×）时序机制一览**（配套 [Lab 4](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html) 与[第 11～12 章](chapters/11_full-duplex-dialogue.md)）：
 
 ![半双工级联管线（1150 ms 串行静默墙与重叠截断）与原生全双工双流（用户音频、内心独白与系统音频三轨同步，320 ms 首响、快 3.59 倍，支持回馈词保持与真实打断 KV 回滚）时序对比](assets/readme/duplex-compare.svg)

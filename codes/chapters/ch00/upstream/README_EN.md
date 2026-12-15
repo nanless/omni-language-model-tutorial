@@ -78,7 +78,7 @@ Former dead or unverified entries are resolved cleanly: `C2-14` migrated to `mis
 .venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --dry-run --tier permissive
 .venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --dry-run --ids C1-01,C1-02
 
-# 4. Strong-copyleft (GPL-3.0) and non-commercial repos require explicit opt-in flags
+# 4. Strong-copyleft (GPL-3.0/AGPL-3.0) and non-commercial repos require explicit opt-in flags
 .venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --dry-run --ids C9-08 --allow-copyleft
 .venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --dry-run --ids C1-03 --allow-non-commercial
 

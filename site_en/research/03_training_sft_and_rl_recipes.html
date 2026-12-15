@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d370afbf8247">
+<meta name="tutorial-source-digest" content="9889b376077d">
 <title>HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni) · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -506,7 +506,7 @@ window.MathJax = {
     <div class="content">
       <h1>Handbook 03: Pre-Training, Multimodal SFT &amp; Audio RL Recipes (HB-03)</h1>
 <blockquote>
-<p><strong>Handbook Scope</strong>: Companion to <a href="../09_data-engineering-and-multimodal-pretraining.html">Chapter 9</a> (audio data engineering and multimodal pre-training), Chapter 10 (alignment and audio RL), and Appendix C <code>§22.1</code>. Structured in four progressive steps—<strong>20-line Hello-World &amp; flag red lines → core <code>ms-swift</code> source anatomy → production SFT, <code>verl-omni</code> RL &amp; data-engineering recipes → postponed reference catalog &amp; troubleshooting matrix</strong>—so beginners validate the full pipeline on three clips before scaling to multi-GPU MoE and RL.</p>
+<p><strong>Handbook Scope</strong>: Companion to <a href="../09_data-engineering-and-multimodal-pretraining.html">Chapter 9</a> (audio data engineering and multimodal pre-training), <a href="../10_sft-preference-and-audio-rl.html">Chapter 10</a> (alignment and audio RL), and <a href="../22_appendix-advanced-math.html">Appendix C</a> <code>§22.1</code>. Structured in four progressive steps—<strong>20-line Hello-World &amp; flag red lines → core <code>ms-swift</code> source anatomy → production SFT, <code>verl-omni</code> RL &amp; data-engineering recipes → postponed reference catalog &amp; troubleshooting matrix</strong>—so beginners validate the full pipeline on three clips before scaling to multi-GPU MoE and RL.</p>
 <p><strong>Evidence Badges</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong>, <strong><code>[B-Official Docs &amp; Paper]</code></strong>, and <strong><code>[C-Isolated GPU Recipe]</code></strong>; all upstream repository URLs and four-layer licenses align with <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>. For an end-to-end bilingual LoRA capstone, see <a href="07_capstone_voice_agent_and_omni_sft.html">Handbook 07: Workshop 2</a>.</p>
 </blockquote>
 <hr />
@@ -671,7 +671,7 @@ uv pip install -e ~/src/verl-omni --no-deps
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Text replay ratio $\rho_{\mathrm{txt}} \approx 0.5$</strong></td>
-<td style="text-align: left;">Mixes 30%–50% pure-text instruction replay into audio SFT batches</td>
+<td style="text-align: left;">Mixes 30%–50% pure-text instruction replay into audio SFT batches (see <a href="../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a> and <a href="../10_sft-preference-and-audio-rl.html">Chapter 10</a>)</td>
 <td style="text-align: left;">Audio-only fine-tuning triggers "speech tax" forgetting, degrading reasoning, coding, and multi-turn instruction following</td>
 </tr>
 <tr>
@@ -902,15 +902,12 @@ swift rlhf \
 </blockquote>
 <h4 id="h4-recipe-b-grpo-family-evolution-polic">Recipe B: GRPO Family Evolution &amp; Policy Switch Map (<code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h4>
 <p>Seeing six RL acronyms in a row can intimidate beginners, yet every variant patches <strong>one specific piece</strong> of standard GRPO in response to <strong>three concrete audio/MoE failure symptoms</strong>:</p>
-<pre><code class="language-text">Three Failure Modes of Standard GRPO on Speech MoE Models:
-  ├─ Symptom 1: MoE routing jitter causes token-level IS ratio products to explode
-  │             ──► GSPO (sequence geometric-mean ratio) / SAPO (smooth soft gating)
-  ├─ Symptom 2: All-pass/all-fail groups have std=0 (zero gradient) + long-reply bias
-  │             ──► DAPO (dynamic group filtering + Clip-Higher + token-mean loss)
-  └─ Symptom 3: Length/std divisor biases dilute hard items / hard clips kill rare tokens
-                ──► Dr. GRPO (remove length &amp; std biases) / CISPO (clip IS weights directly)
-</code></pre>
-<p>The table below maps each variant to its exact flags across <code>ms-swift</code>, <code>verl</code>, and <code>TRL</code> (full derivations live in Chapter 10 <code>§10.4</code> and Appendix C <code>§22.1</code>):</p>
+<ol>
+<li><strong>Symptom 1 (MoE routing jitter explodes token-level IS ratio products)</strong>: Subtle expert switches compound across long completions → use <strong>GSPO</strong> (sequence geometric-mean ratio) or <strong>SAPO</strong> (smooth soft gating); see <a href="../../figures_en/fig151_concept_grpo_vs_gspo_moe_routing.png"><code>fig151</code></a> and <a href="../../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png"><code>fig158</code></a>.</li>
+<li><strong>Symptom 2 (All-pass/all-fail groups have $\sigma_r = 0$ plus long-reply bias)</strong>: Constant group rewards zero out policy gradients and inflate verbose replies → use <strong>DAPO</strong> (dynamic group filtering + Clip-Higher + <code>token-mean</code> loss); see <a href="../../figures_en/fig56_ch11_grpo_zero_variance_collapse.png"><code>fig56</code></a> and <a href="../../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png"><code>fig158</code></a>.</li>
+<li><strong>Symptom 3 (Length/std divisor biases dilute hard items; hard clips kill rare tokens)</strong>: Denominator scaling skews difficulty weights → use <strong>Dr. GRPO</strong> (removes length and std biases) or <strong>CISPO</strong> (clips IS weights directly); see <a href="../../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png"><code>fig158</code></a> and preference baselines in <a href="../../figures_en/fig157_ch10_dpo_duration_bias_simpo_kto.png"><code>fig157</code></a>.</li>
+</ol>
+<p>The table below maps each variant to its exact flags across <code>ms-swift</code>, <code>verl</code>, and <code>TRL</code> (taxonomy in <a href="../../figures_en/fig123_concept_audio_rl_taxonomy.png"><code>fig123</code></a>; full derivations live in <a href="../10_sft-preference-and-audio-rl.html">Chapter 10</a> <code>§10.4</code> and <a href="../22_appendix-advanced-math.html">Appendix C</a> <code>§22.1</code>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Algorithm &amp; Reference / Core Algorithmic Fix)"><table>
 <thead>
 <tr>
@@ -991,7 +988,7 @@ python3 -m verl_omni.trainer.main_omni \
   trainer.default_local_dir=&quot;./checkpoints/qwen3_omni_rlvr&quot;
 </code></pre>
 <h3 id="sec-3-2">3.2 Hybrid RLVR + Generative Rubric RLHF Reward Plugins (<code>[B-Official Docs &amp; Paper]</code>)</h3>
-<p>Relying solely on coarse rule-based rewards can lead to inverted scaling (<code>Step-Audio-R1</code> <code>arXiv:2511.15848</code>) and the Verifiable Reward Trap (<code>Step-Audio-R1.5</code> <code>arXiv:2604.25719</code>). Combine verifiable rules, generative rubric judges, and differentiable acoustic rewards (<code>DiffRO</code>) in <code>ms-swift</code> <code>--external_plugins</code> or <code>verl-omni</code> <code>reward_manager</code>:</p>
+<p>Relying solely on coarse rule-based rewards can lead to inverted scaling (<code>Step-Audio-R1</code> <code>arXiv:2511.15848</code>) and the Verifiable Reward Trap (<code>Step-Audio-R1.5</code> <code>arXiv:2604.25719</code>). Visual summaries of the audio-RL taxonomy, preference duration bias, RL gating, and DuplexPO/MGRD critical windows appear in <a href="../../figures_en/fig123_concept_audio_rl_taxonomy.png"><code>fig123</code></a>, <a href="../../figures_en/fig124_concept_duplexpo_mgrd_windows.png"><code>fig124</code></a>, <a href="../../figures_en/fig157_ch10_dpo_duration_bias_simpo_kto.png"><code>fig157</code></a>, and <a href="../../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png"><code>fig158</code></a>. Combine verifiable rules, generative rubric judges, and differentiable acoustic rewards (<code>DiffRO</code>) in <code>ms-swift</code> <code>--external_plugins</code> or <code>verl-omni</code> <code>reward_manager</code>:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Task Family / Primary Verifiable Accuracy Reward)"><table>
 <thead>
 <tr>
@@ -1067,7 +1064,7 @@ if __name__ == &quot;__main__&quot;:
 </code></pre>
 <hr />
 <h2 id="sec-4">4. Large-Scale Audio Data Engineering: <code>Emilia-Pipe</code>, <code>Lhotse</code> &amp; <code>varlen</code> Packing (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
-<p>Speech LM scaling laws (<code>arXiv:2404.00685</code>, Cuervo &amp; Marxer) show textless SLMs scale up to three orders of magnitude slower than text LLMs, motivating text-LLM initialization (<code>TWIST</code> <code>2305.13009</code>, <code>AudioPaLM</code> <code>2306.12925</code>). See <a href="../09_data-engineering-and-multimodal-pretraining.html">Chapter 9</a> for curation theory, MinHash dedup, and four-modal mixing; this section gives runnable CLI and loader recipes.</p>
+<p>Speech LM scaling laws (<code>arXiv:2404.00685</code>, Cuervo &amp; Marxer) show textless SLMs scale up to three orders of magnitude slower than text LLMs, motivating text-LLM initialization (<code>TWIST</code> <code>2305.13009</code>, <code>AudioPaLM</code> <code>2306.12925</code>). See <a href="../09_data-engineering-and-multimodal-pretraining.html">Chapter 9</a> for scaling-law bit penalties (<a href="../../figures_en/fig155_ch09_scaling_laws_bit_penalty.png"><code>fig155</code></a>), LSH dedup and synthetic collapse (<a href="../../figures_en/fig156_ch09_lsh_scurve_synthetic_collapse.png"><code>fig156</code></a>), the Emilia curation funnel (<a href="../../figures_en/fig54_ch11_emilia_data_funnel.png"><code>fig54</code></a>), and the five-stage training roadmap (<a href="../../figures_en/fig122_concept_five_stage_training.png"><code>fig122</code></a>); this section gives runnable CLI and loader recipes.</p>
 <h3 id="sec-4-1">4.1 <code>Emilia-Pipe</code> CLI Recipe &amp; Commercial-Clean <code>Emilia-YODAS</code> Isolation (<code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Amphion's <code>Emilia-Pipe</code> (<code>arXiv:2407.05361</code>, <code>open-mmlab/Amphion/tree/main/preprocessors/Emilia</code>, 24 kHz cleaning) and long-dialogue <code>Emilia2</code> (<code>arXiv:2611.13614</code>, 229k h, dropping <code>&lt;24 kHz</code> sources and standardizing on <strong>44.1 kHz mono float32</strong>) define wild-audio curation. Enforce the license boundary strictly: original <code>Emilia</code> (101k h) and <code>Emilia2</code> are <strong>CC-BY-NC-4.0</strong>, whereas isolated <strong><code>Emilia-YODAS</code> (<code>arXiv:2501.15907</code>, 114k+ h) is CC-BY-4.0</strong>:</p>
 <pre><code class="language-bash"># Recipe 1: Run Emilia-Pipe on owned licensed or CC0/CC-BY raw audio (MIT toolchain)
@@ -1122,7 +1119,7 @@ print(next(iter(ds[&quot;train&quot;])).keys())
 <ul>
 <li><strong>Sequential sharded storage (<code>WebDataset</code> / <code>Lhotse Shar</code>)</strong>: Packs millions of short clips, transcripts, and speaker metadata into contiguous 256 MiB–1 GiB <code>.tar</code> shards streamed sequentially from object storage or local NVMe, eliminating random seek overhead.</li>
 <li><strong>Duration-aware dynamic bucketing (<code>Lhotse</code> <code>DynamicCutSampler</code>)</strong>: Groups similar durations and bounds each batch by total seconds (<code>max_duration</code>, e.g., 180–300 s) instead of fixed <code>batch_size</code>, driving padding below 5% with stateful resumable distributed sharding.</li>
-<li><strong>Padding-free sequence packing (FlashAttention-2 <code>varlen</code> / <code>cu_seqlens</code>)</strong>: During Stage 2 long-context multimodal pre-training (8k–32k tokens), concatenates independent audio+text samples end-to-end with zero cross-sample leakage or pad compute.</li>
+<li><strong>Padding-free sequence packing (FlashAttention-2 <code>varlen</code> / <code>cu_seqlens</code>)</strong>: During Stage 2 long-context multimodal pre-training (8k–32k tokens), concatenates independent audio+text samples end-to-end under block-diagonal causal masks (see <a href="../../figures_en/fig148_concept_packing_block_diag_mask.png"><code>fig148</code></a>) with zero cross-sample leakage or pad compute.</li>
 </ul>
 <pre><code class="language-python"># Isolated minimal recipe: Lhotse Shar + DynamicCutSampler + FlashAttention varlen boundaries
 from lhotse import CutSet
@@ -1345,7 +1342,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
   --zero_stage 2 --bf16 --save_path ./checkpoints/openrlhf_audio_grpo
 </code></pre>
 <h3 id="sec-5-3">5.3 Anti-Forgetting Config Diffs &amp; Multi-GPU Troubleshooting Matrix (<code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Theoretical analyses of the five anti-forgetting mechanisms (MoLoRA, SALMONN Activation Tuning, DiVA/DeSTA2.5 self-distillation, text replay, and Thinker–Talker decoupling) live in <a href="../09_data-engineering-and-multimodal-pretraining.html">Chapter 9</a> <code>§9.5</code> and Chapter 10 <code>§10.1–10.2</code>. The two tables below provide ready-to-apply CLI diffs and a multi-GPU diagnostic matrix:</p>
+<p>Theoretical analyses of the five anti-forgetting mechanisms (MoLoRA, SALMONN Activation Tuning, DiVA/DeSTA2.5 self-distillation, text replay, and Thinker–Talker decoupling) live in <a href="../09_data-engineering-and-multimodal-pretraining.html">Chapter 9</a> <code>§9.5</code>, <a href="../10_sft-preference-and-audio-rl.html">Chapter 10</a> <code>§10.1–10.2</code>, and <a href="../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>. The two tables below provide ready-to-apply CLI diffs and a multi-GPU diagnostic matrix:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Engineering Goal / Mechanism &amp; Reference)"><table>
 <thead>
 <tr>
@@ -1446,7 +1443,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
 <h2 id="h2-further-navigation">Further Navigation</h2>
 <ul>
 <li>Speech scaling laws, curation funnels, MinHash deduplication, and 4-modal pre-training: see <a href="../09_data-engineering-and-multimodal-pretraining.html">Chapter 9: Audio Data Engineering &amp; Multimodal Pre-Training</a>.</li>
-<li>Alignment math, post-RLVR Audio RLHF, and derivations: see Chapter 10 and Appendix C <code>§22.1</code>.</li>
+<li>Alignment math, post-RLVR Audio RLHF, and derivations: see <a href="../10_sft-preference-and-audio-rl.html">Chapter 10: Multimodal SFT, Preference Alignment &amp; Audio RL</a> and <a href="../22_appendix-advanced-math.html">Appendix C</a> <code>§22.1</code> (figures <a href="../../figures_en/fig123_concept_audio_rl_taxonomy.png"><code>fig123</code></a>, <a href="../../figures_en/fig124_concept_duplexpo_mgrd_windows.png"><code>fig124</code></a>, <a href="../../figures_en/fig157_ch10_dpo_duration_bias_simpo_kto.png"><code>fig157</code></a>, <a href="../../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png"><code>fig158</code></a>, and <a href="../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>).</li>
 <li>End-to-end bilingual Omni LoRA fine-tuning, evaluation, and quantized serving: see <a href="07_capstone_voice_agent_and_omni_sft.html">Handbook 07: Workshop 2</a>.</li>
 <li>Zero-GPU reproduction of GRPO, GSPO, and DiffRO gradients: see <a href="05_exercises_audio_and_labs.html">Handbook 05</a> exercises <code>E10-01</code>–<code>E10-18</code> and Lab 5.</li>
 <li>Upstream training framework and license ledger: see <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> and <a href="06_benchmarks_errata_and_licenses.html">Handbook 06</a>.</li>
@@ -1455,7 +1452,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d370afbf8247</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>9889b376077d</code></div>
     </footer>
   </main>
 </div>

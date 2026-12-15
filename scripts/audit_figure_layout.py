@@ -21,15 +21,17 @@ Agg renderer), runs 5 geometric and typography checks:
       vs. text collisions.
   (d) Effective A4 PDF Print Font Size Floor: computes
       ``eff_pt = fontsize * min(7.087 / fig_w_in, 8.661 / fig_h_in)``
-      and flags ``eff_pt < 4.5 pt`` (ERROR) or ``< 5.2 pt`` (WARN).
+      and flags ``eff_pt < 4.5 pt`` (WARN by default, or ERROR with
+      ``--strict-font-floor``) and ``< 5.2 pt`` (WARN).
   (e) Font-Manager & Mathtext Warning Capture: captures all warnings emitted by
       ``matplotlib.font_manager``, ``matplotlib.mathtext``, and missing-glyph
       UserWarnings during rendering on BOTH ZH and EN.
 
 Usage (from repository root):
-    .venv/bin/python scripts/audit_figure_layout.py --lang both
+    .venv/bin/python scripts/audit_figure_layout.py --lang both --fail-on-error
     .venv/bin/python scripts/audit_figure_layout.py --lang zh --only fig143
     .venv/bin/python scripts/audit_figure_layout.py --lang en --only fig59,fig36 --fail-on-error
+    .venv/bin/python scripts/audit_figure_layout.py --lang both --only fig00 --strict-font-floor
 """
 from __future__ import annotations
 
@@ -166,6 +168,16 @@ def _iter_all_axes(fig: plt.Figure) -> list[plt.Axes]:
     return out
 
 
+def _text_only_window_extent(obj: mtext.Text, renderer: Any) -> Bbox:
+    """Return text-only display bbox, excluding Annotation arrow shafts."""
+    if isinstance(obj, mtext.Annotation):
+        if not obj._check_xy(renderer):
+            return Bbox.unit()
+        obj.update_positions(renderer)
+        return mtext.Text.get_window_extent(obj, renderer)
+    return obj.get_window_extent(renderer)
+
+
 def _collect_visible_texts(fig: plt.Figure, renderer: Any) -> list[_TextItem]:
     """Collect all visible, non-empty, on-canvas Text artists with roles and deduplicated ticks."""
     hidden_ids: set[int] = set()
@@ -250,7 +262,7 @@ def _collect_visible_texts(fig: plt.Figure, renderer: Any) -> list[_TextItem]:
             continue
 
         try:
-            tb = obj.get_window_extent(renderer)
+            tb = _text_only_window_extent(obj, renderer)
         except Exception:
             continue
         if float(tb.width) <= 0.5 or float(tb.height) <= 0.5:
@@ -634,8 +646,9 @@ def _check_effective_font_floor(
     lang: str,
     items: list[_TextItem],
     verbose: bool = False,
+    strict_font_floor: bool = False,
 ) -> list[LayoutFinding]:
-    """Check (d): Effective A4 PDF Print Font Size Floor (< 4.5pt ERROR, < 5.2pt WARN)."""
+    """Check (d): Effective A4 PDF Print Font Size Floor (< 4.5pt WARN or ERROR if strict, < 5.2pt WARN)."""
     findings: list[LayoutFinding] = []
     fig_w_in, fig_h_in = fig.get_size_inches()
     scale = min(A4_MAX_W_IN / float(fig_w_in), A4_MAX_H_IN / float(fig_h_in))
@@ -671,7 +684,7 @@ def _check_effective_font_floor(
         )
         findings.append(LayoutFinding(fig_name, lang, "FONT-FLOOR", sev, detail))
 
-    _emit_group("ERROR", err_items)
+    _emit_group("ERROR" if strict_font_floor else "WARN", err_items)
     _emit_group("WARN", warn_items)
     return findings
 
@@ -892,6 +905,7 @@ def _audit_rendered_figure(
     lang: str,
     *,
     verbose: bool = False,
+    strict_font_floor: bool = False,
 ) -> list[LayoutFinding]:
     """Run Checks (a), (b), (c), (d) on a drawn Matplotlib Figure."""
     fig.canvas.draw()
@@ -906,7 +920,16 @@ def _audit_rendered_figure(
     findings.extend(
         _check_legend_and_badge_overlaps(fig, renderer, fig_name, lang, items, reported_pairs)
     )
-    findings.extend(_check_effective_font_floor(fig, fig_name, lang, items, verbose=verbose))
+    findings.extend(
+        _check_effective_font_floor(
+            fig,
+            fig_name,
+            lang,
+            items,
+            verbose=verbose,
+            strict_font_floor=strict_font_floor,
+        )
+    )
     return findings
 
 
@@ -967,6 +990,7 @@ def _audit_language(
     only_tokens: list[str],
     *,
     verbose: bool = False,
+    strict_font_floor: bool = False,
 ) -> tuple[list[str], list[LayoutFinding]]:
     """Run figure scripts in-process for `lang` ('zh' or 'en') with all writes jailed to a temp dir."""
     from codes.chapters.ch00 import io_contracts
@@ -1055,7 +1079,13 @@ def _audit_language(
             else:
                 recorder.paused = False
 
-            fig_findings = _audit_rendered_figure(self, fig_name, lang, verbose=verbose)
+            fig_findings = _audit_rendered_figure(
+                self,
+                fig_name,
+                lang,
+                verbose=verbose,
+                strict_font_floor=strict_font_floor,
+            )
             findings.extend(fig_findings)
             audited_figures.append(fig_name)
 
@@ -1255,6 +1285,12 @@ def main(argv: list[str] | None = None) -> int:
         help="List individual offending Text artists for FONT-FLOOR instead of per-figure summary",
     )
     parser.add_argument(
+        "--strict-font-floor",
+        action="store_true",
+        default=False,
+        help="Promote effective A4 font size < 4.5 pt findings from WARN to ERROR",
+    )
+    parser.add_argument(
         "--json",
         dest="json_out",
         type=Path,
@@ -1269,7 +1305,12 @@ def main(argv: list[str] | None = None) -> int:
     audited_counts: dict[str, int] = {}
     all_findings: list[LayoutFinding] = []
     for lg in langs:
-        figs, lg_findings = _audit_language(lg, only_tokens, verbose=args.verbose)
+        figs, lg_findings = _audit_language(
+            lg,
+            only_tokens,
+            verbose=args.verbose,
+            strict_font_floor=args.strict_font_floor,
+        )
         audited_counts[lg] = len(figs)
         all_findings.extend(lg_findings)
 

@@ -56,13 +56,19 @@ Never invert stages—downstream digests (`MANIFEST.json`, PNG `tEXt`, HTML asse
    .venv/bin/python scripts/build_pdf_both.py --build-date YYYY-MM-DD
    ```
 
-## 2. Non-Negotiable Release Traps
+## 2. Digest Invalidation Map & Release Traps
 
-- **NEVER pass `--fast` for a release PDF**: `--fast` is draft-only—it skips PDF/UA-1 structure tagging, deep layout/CTM checks, and lossless `/Indexed` 8-bit optimization.
-- **NEVER mutate inputs while `build_pdf_both.py` is running**: concurrent edits to chapters, figures, manifests, or HTML invalidate `/SourceDigest` and `/HTMLInputSHA256` and cause publication-lock rollback or stale-digest CI failure.
-- **Keep `dist/` clean**: only `dist/omni-lm-tutorial.pdf` and `dist/omni-lm-tutorial-en.pdf` belong in Git. Never commit `dist/combined*.html`, `printed-*.pdf`, `validated-*.pdf`, or `draft-*.pdf`.
+| Modified Paths | Invalidated Outputs |
+|---|---|
+| `scripts/vendor/mathjax-3.2.2/**` (EVERY non-dotfile, incl. `README*.md`), `scripts/publication_inputs.py`, `chapters{,_en}/*.md`, `figures{,_en}/*.png`, `scripts/book_manifest.json`, `scripts/build_site.py`, `scripts/build_markdown_helpers.py`, `scripts/inline_layout.js` | **BOTH `site{,_en}/` AND `dist/*.pdf`** |
+| `codes/chapters/ch00/research{,_en}/*.md` (ALL 8 handbooks, incl. `research{,_en}/README.md` / `hb00`), `scripts/course_home{,_en}/*` | **ONLY `site{,_en}/`** (no PDF rebuild required) |
+| `docs/*.md`, `README*.md`, `AGENTS*.md`, `COVERAGE*.md`, `THIRD_PARTY*.md`, `.agents/skills/*`, `.github/workflows/*` | **NEITHER** site NOR PDF digests |
+
+- **NEVER pass `--fast` for a release PDF**: `--fast` is draft-only—it skips PDF/UA-1 tagging, deep CTM checks, and lossless `/Indexed` 8-bit optimization.
+- **NEVER mutate inputs while `build_pdf_both.py` is running**: concurrent edits invalidate `/SourceDigest` and `/HTMLInputSHA256` and trigger publication-lock rollback or stale-digest CI failure.
+- **Keep `dist/` clean & MathJax untouched**: only `dist/omni-lm-tutorial.pdf` and `dist/omni-lm-tutorial-en.pdf` belong in Git (never commit `dist/combined*.html`, `printed-*.pdf`, `validated-*.pdf`, or `draft-*.pdf`); keep `scripts/vendor/mathjax-3.2.2/` byte-identical and never drop stray files inside it.
 - **PDF hard gates**: size `< 50 MiB`, `min_CTM >= 0.74`, `/DisplayDocTitle=true`, valid `/SourceDigest`, `/HTMLInputSHA256`, and `/BuildDate`.
-- **Keep `scripts/vendor/mathjax-3.2.2/` byte-identical** (Apache-2.0 untouched).
+- **Operational gotchas**: `scripts/run_portable_ci.py` skips `export-labs.mjs --check` locally if `node` is absent from `PATH` (hard-fails only when `CI` is set), so always run Tier 3 explicitly; `scripts/stage_pages.py` compiles 6 reader guides from `docs/*.md` (`glossary`, `learning-path`, `learning-path-en`, `audio-listening`, `evidence-review`, `replay-duplex`) and verifies every local `href`/`src`/`poster`/`meta refresh` URL and `#fragment` resolves inside the staged bundle; `scripts/release_record.py --create` opens its target with mode `"x"` and fails if the file already exists.
 
 ## 3. Full Release Gate Stack
 

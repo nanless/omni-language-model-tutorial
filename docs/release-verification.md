@@ -1,5 +1,7 @@
 # 双语课程发布与回退
 
+[English](#english)
+
 教材构建要保留三种独立证据。教学数值由手算、外部原表或独立算法核对。站点和合订本的输入摘要用来判断材料是否同步。发布目录里的逐文件 SHA-256 用来确认传输后交付的整套文件。即使文件字节相同，也仍须单独检查内容是否正确。
 
 当前全量验收规模：**169 对双语插图**（99 定量 + 70 概念）、**99 份 JSON 数值报告**（729 条数值路径与 53 项领域预言机）、**600 项单元测试**，以及 **1,233 页中文版 / 1,284 页英文版**合订本 PDF（视觉与读屏核对见[合订本阅读验收记录](pdf-reading-check.md)与 [Reading checks for the bound editions](pdf-reading-check-en.md)）。
@@ -27,6 +29,7 @@
 - 评测快照逐格索引可加 --tsv 与文件名导出。table_checked 表示该列有独立表格校对值，protocol_only 表示只有协议或来源线索，missing 表示原始字段为空。数量含参数和空值字段。不同面板、预算或版本的分数不得自动排序。
 - 首包时间按模型、并发和阶段登记。[Qwen3-TTS 表 2](https://arxiv.org/html/2601.15621v1) 的 12 Hz 1.7B 分别为 97+4、190+5、328+5 ms。图 19 第一柱是分解示意。图 66 中图的七点是示意序列，图旁的相关系数来自另一项评测，不能用来校准练习中的八个观测。
 - 每次上游变更都应重看接口、模型与相应授权材料。未执行的模型标为未运行。实机与听测按[独立记录表](audio-listening.md)处理，未得到实测结果时只说明演示行为。
+- 排版审计默认以 `--fail-on-error` 校验版面与重叠；加可选参数 `--strict-font-floor` 可对 A4 有效打印字号底线（`< 4.5 pt`）严格报错，单图排查可加 `--only <figID> --errors-only`。
 
 ## 2　按实际消费关系重建
 
@@ -41,7 +44,7 @@
 .venv/bin/python scripts/release_record.py /path/to/empty-candidate /path/to/candidate.json --create
 ~~~
 
-第一条命令任何一步失败都要保留实际退出码。区分计算精度失败和主机忙时的墙钟超时。复测性能时记录设备、进程用时、墙钟与并行任务。不得删除耗时断言、缩小数据量或用 CPU 时间替换墙钟来让失败消失。
+`build_pdf_both.py` 与 `run_portable_ci.py`（前两条命令）任何一步失败都要保留实际非零退出码。执行 `run_portable_ci.py` 时须区分数值精度失败与主机高负载时的墙钟超时。复测性能时记录设备、进程用时、墙钟与并行任务，不得删除耗时断言、缩小数据量或用 CPU 时间替换墙钟来让失败消失。
 
 ## 3　发布与回退演练
 
@@ -53,3 +56,17 @@ Pages 只上传暂存目录。工作流在上传前按文件和片段检查内�
 ~~~
 
 恢复到独立目录并与上一版记录比对。先注入缺失的英文 PDF，再换上一份内容不同的同名文件，最后加入多余文件。三次都应失败。恢复全套后验证文件集合及哈希，抽查音频、书签和语言切换，通过后才能按发布权限切换。不要把旧图和新 PDF 拼成一个版本。回退无需改写提交历史。
+
+## English
+
+Each release relies on three independent checks: hand- or source-verified instructional numbers, input digests confirming synced sites and bound PDFs, and per-file SHA-256 manifests for the staged bundle. Identical bytes still require content review.
+
+Before rebuilding, run the local verification scripts in Section 1 from the repository root. The suite covers 169 bilingual figure pairs, 99 JSON numerical reports (729 paths and 53 domain oracles), 600 unit tests, and the bound editions (1,233 ZH / 1,284 EN pages).
+
+For figure layout audits, `scripts/audit_figure_layout.py --lang both --fail-on-error` is the baseline gate. Pass `--strict-font-floor` optionally for strict `< 4.5 pt` A4 effective print font checks, or `--only <figID> --errors-only` for a single figure.
+
+Rebuild upstream assets before both static sites, portable intros, and official bound PDFs (`build_pdf_both.py --build-date YYYY-MM-DD`; `--fast` is draft-only). Both `build_pdf_both.py` and `run_portable_ci.py` must preserve actual non-zero exit codes.
+
+When `run_portable_ci.py` fails, separate numerical accuracy regressions from wall-clock timeouts under host load. Record hardware, process time, wall clock, and concurrent load on reruns instead of dropping timing assertions or shrinking inputs.
+
+Stage only the candidate bundle to GitHub Pages and archive its `release_record.py` manifest separately from the previous release. Verify rollback in an isolated directory with missing, modified, and extra file drills before switching live deployments.

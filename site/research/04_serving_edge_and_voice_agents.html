@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b670ffbb8d3a">
+<meta name="tutorial-source-digest" content="92e8be227e0b">
 <title>手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -950,7 +950,7 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 </blockquote>
 <hr />
 <h2 id="sec-5">5. 云端高并发 Serving、少步流蒸馏与异构量化 CLI（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
-<p>云端 Serving 与量化异构性的 Roofline 与 SQNR 原理推导由正文第 13 章 <code>§13.1–13.4</code> 托管，本节聚焦五大引擎的工程定位对照、直接可执行的启动/量化命令与少步流蒸馏索引。</p>
+<p>云端 Serving 与量化异构性的 Roofline 与 SQNR 原理推导由正文第 13 章 <code>§13.1–13.4</code> 与 <a href="06_benchmarks_errata_and_licenses.html">手册 06</a> 托管，本节聚焦五大引擎的工程定位对照、直接可执行的启动/量化命令与少步流蒸馏索引。</p>
 <h3 id="sec-5-1">5.1 五大云端 Serving 引擎架构对照与启动配方（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（引擎与官方仓库 / 核心架构与多模态机制）"><table>
 <thead>
@@ -1445,9 +1445,9 @@ async def test_barge_in_backchannel_and_generation_fence():
 <hr />
 <h2 id="h2-延伸与关联导航">延伸与关联导航</h2>
 <ul>
-<li>全双工五态机、回馈词与 2026 神经全双工方程推导：详见正文第 11 章（<code>11_full-duplex-dialogue.md</code>）。</li>
-<li>Voice Agent 延迟瀑布、客户端声学陷阱、成本经济学与四层 QA 规范：详见正文第 12 章（<code>12_voice-agent-engineering.md</code>）与 <a href="06_benchmarks_errata_and_licenses.html">手册 06 · 基准、勘误与许可审计</a>。</li>
-<li>流式 Serving Roofline、少步流蒸馏与异构量化推导：详见正文第 13 章（<code>13_streaming-serving-edge.md</code>）。</li>
+<li>全双工五态机、回馈词与 2026 神经全双工方程推导：详见正文第 11 章（<a href="../11_full-duplex-dialogue.html"><code>11_full-duplex-dialogue.md</code></a>）。</li>
+<li>Voice Agent 延迟瀑布、客户端声学陷阱、成本经济学与四层 QA 规范：详见正文第 12 章（<a href="../12_voice-agent-engineering.html"><code>12_voice-agent-engineering.md</code></a>）与 <a href="06_benchmarks_errata_and_licenses.html">手册 06 · 基准、勘误与许可审计</a>。</li>
+<li>流式 Serving Roofline、少步流蒸馏与异构量化推导：详见正文第 13 章（<a href="../13_streaming-serving-edge.html"><code>13_streaming-serving-edge.md</code></a>）。</li>
 <li>从零搭建亚 400 ms WebRTC + MCP + 双声道取证生产智能体：详见 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 工作坊 1</a>。</li>
 <li>零 GPU 交互体验打断与异构量化：详见 <a href="05_exercises_audio_and_labs.html">手册 05 · 练习、音频与实验室指南</a> 中的 Lab 4、Lab 6 及 <code>E11</code>、<code>E12</code>、<code>E13</code> 练习组。</li>
 </ul>
@@ -1455,7 +1455,7 @@ async def test_barge_in_backchannel_and_generation_fence():
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b670ffbb8d3a</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>92e8be227e0b</code></div>
     </footer>
   </main>
 </div>

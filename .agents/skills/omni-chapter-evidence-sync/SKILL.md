@@ -14,9 +14,10 @@ Ground truth: **25 + 25** chapters, **8 + 8** Layer-2 handbooks, **84** language
 ## 1. 1:1 Bilingual Structural Parity Contracts
 
 Every edit to `chapters/*.md` MUST be mirrored in `chapters_en/*.md` (and `codes/chapters/ch00/research/*.md` <-> `codes/chapters/ch00/research_en/*.md`):
+
 - **Display math (`681`) & tags (`544`)**: maintain exact 1:1 `$$` block counts and monotonic chapter-prefixed `\tag{c-k}` numbering across ZH and EN.
-- **H2 sections (`209`)**: tracked in `reports/bilingual_readings.json` (plus `reports/bilingual_conditions.tsv`). Adding, splitting, or renaming an H2 requires updating both editions and `reports/bilingual_readings.json`.
-- **EN lab links & TeX CJK**: every EN Markdown link to `assets/readme/lab/lab0*.html` MUST include `?lang=en`; every ZH `\text{...}` containing CJK inside math MUST be registered in `scripts/pdf_math.js`.
+- **H2 sections (`209`) & equation notes (`27`)**: `reports/bilingual_readings.json` tracks BOTH the `209` H2 sections across 33 docs (exact ZH/EN titles, `claim`, `boundary`) AND `27` SHA-256-keyed `display_differences` equation notes across `8` docs. Editing a covered `$$` block invalidates its SHA-256. Note that `reports/bilingual_conditions.tsv` (`1,912` rows) is an archival snapshot from commit `061d576`, NOT a live sync target.
+- **EN lab links & TeX CJK**: every EN Markdown link to `assets/readme/lab/lab0*.html` MUST include `?lang=en`; `scripts/pdf_math.js:englishLabels` checks EVERY Han phrase emitted by SRE inside any ZH TeX formula, not only `\text{...}`.
 - **Single-chapter budget**: soft target `<= 235 KB`, CI hard ceiling **`250 KB`**.
 
 ## 2. Cryptographic Evidence Ledgers
@@ -27,15 +28,15 @@ Editing text near citations, claims, or benchmarks invalidates SHA-256 digests o
    - The active arXiv ID set extracted from ZH (`chapters/` + `research/`) MUST match the EN set AND `reports/reference_titles.json` with zero drift.
    - Never introduce any of the **21** `denylisted_arxiv_ids` or **6** `retired_acronyms` in `scripts/book_manifest.json`.
    - Adding/removing an arXiv ID requires updating BOTH ZH & EN, `reports/reference_titles.json`, and `reports/paper_readings.tsv`.
-2. **Claim Ledger (`reports/claim_readings.json` — `92` claims)**:
-   - Each record pins `document`, `same_line` substring anchor, `text_sha256` (exact line/passage hash), and `reading_sha256` (review digest).
-   - Inspect a specific claim with `.venv/bin/python scripts/review_evidence.py --claim <ID>`. If you edit a tracked line, verify `same_line` matches uniquely, re-verify the claim against the primary source, and recompute `text_sha256` and `reading_sha256`.
+2. **Claim & Upstream Ledgers (`reports/claim_readings.json` — `92` claims; `reports/upstream_readings.json` — `29` repos / `49` files)**:
+   - Each claim record pins `document`, `same_line` (a list of substring tokens), `text_sha256` (a bilingual dict `{"zh": ..., "en": ...}`), and `reading_sha256` (computed via `scripts/review_evidence.py:reading_digest(row)`).
+   - Inspect a specific claim with `.venv/bin/python scripts/review_evidence.py --claim <ID>`. `review_evidence.py --check` validates BOTH `claim_readings.json` AND commit-pinned `reports/upstream_readings.json`. If you edit a tracked line, verify `same_line` matches uniquely, re-verify against the primary source, and recompute `text_sha256` and `reading_sha256`.
 3. **Paper Readings (`reports/paper_readings.tsv` — `840` rows)**:
    - Columns `zh` and `en` pin `path:LINE` or `path:START-END` spans (same logical document, `end - start <= 8`, must contain the base arXiv ID), `source` requires a versioned arXiv URL (`...vN`), `verdict_at_review` in `{supported, limited, contradicted, bibliography}`, `passage` in `{unchanged, edited}`.
    - Inserting/deleting lines above a cited passage shifts line numbers: relocate `zh`/`en` spans in `reports/paper_readings.tsv` and recompute `reading_sha256` via `scripts/paper_readings.py:record_digest(row, spans)`.
    - Never blindly re-hash after changing a factual claim—re-read the cited primary passage first.
-4. **Benchmark & Catalog Ledgers (`176` rows / `1,154` fields)**:
-   - Keep `reports/benchmark_sources.json`, `reports/benchmark_followup.tsv`, and `reports/catalog_readings.tsv` synchronized with Ch. 14 SOTA tables and `HB-06` (inspect single cells with `benchmark_evidence.py --pointer` or `review_benchmark_cells.py --catalog D11`).
+4. **Upstreams, Snapshots & Benchmark Catalogs (`176` rows / `1,154` fields)**:
+   - Follow [`omni-upstream-and-benchmarks`](../omni-upstream-and-benchmarks/SKILL.md) for `SOURCES.lock.json`, `reports/snapshots/2026-12.json`, `reports/benchmark_sources.json`, `reports/benchmark_followup.tsv`, and the fragile `reports/catalog_readings.tsv` exact-line (`L56–L317`) + exact-raw-text SHA-256 pin on `HB-06`—never shift lines above `L592` in `HB-06` without re-sealing both `catalog_readings.tsv` and `paper_readings.tsv`.
 
 ## 3. Editorial, Notation & Markdown Traps
 

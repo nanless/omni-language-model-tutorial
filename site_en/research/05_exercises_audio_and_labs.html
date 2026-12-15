@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d370afbf8247">
+<meta name="tutorial-source-digest" content="9889b376077d">
 <title>HB-05 · 338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -966,7 +966,7 @@ pip install -r requirements.txt
 </ol>
 <hr />
 <h2 id="sec-5">5. Six Upgraded Zero-Install Offline Browser Labs &amp; Verification Guide (<code>[A-Source Verified]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
-<p><code>assets/readme/lab/</code> ships <strong>6 single-file, zero-build, zero-CDN bilingual offline browser labs</strong>: <strong>5 WebAudio/audio labs</strong> (<code>lab01</code>, <code>lab03</code>–<code>lab06</code>) plus <strong>1 visual scheduling lab</strong> (<code>lab02</code>), all verified by <code>node assets/readme/lab/export-labs.mjs --check --verbose</code>.</p>
+<p><code>assets/readme/lab/</code> ships <strong>6 single-file, zero-build, zero-CDN bilingual offline browser labs</strong>: <strong>1 WebAudio <code>AudioContext</code> lab, 4 PCM16 WAV-Blob labs, and 1 visual Canvas lab (<code>lab02</code>)</strong>, all verified by <code>node assets/readme/lab/export-labs.mjs --check --verbose</code>.</p>
 <p>All six labs share four engineering guarantees: accessible warm high-contrast styling, live <code>?lang=zh|en</code> switching over <code>file://</code>, autoplay disabled with locked shared export gain and volume notices, and at least one one-click <strong>"Critical Counterexample"</strong> toggle. To prevent cognitive overload, <strong>Lab 5</strong> organizes the four audio-RL algorithms into <strong>4 focused tabs</strong>, and <strong>Lab 6</strong> splits Chapter 13 heterogeneous quantization VRAM (<code>6A</code>) from Chapter 15 FOA spatial acoustics (<code>6B</code>) across <strong>2 focused tabs</strong>.</p>
 <h3 id="sec-5-1">5.1 Complete Matrix of 6 Browser Labs &amp; Critical Counterexamples</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (ID &amp; File Path / Level &amp; Tab Layout)"><table>
@@ -1040,7 +1040,10 @@ pip install -r requirements.txt
 </ol>
 <pre><code class="language-bash"># Canonical one-command verification of all 6 labs (verbose numerical &amp; ?lang=en 0-CJK report)
 node assets/readme/lab/export-labs.mjs --check --verbose
+# Optional headless Chrome/Chromium CDP browser smoke test (zero npm deps)
+node assets/readme/lab/check-labs-browser.mjs
 </code></pre>
+<p>To verify Canvas rendering, audio safety notices, and <code>?lang=en</code> switching inside a real headless browser, run the zero-npm CDP smoke runner <a href="../../assets/readme/lab/check-labs-browser.mjs"><code>assets/readme/lab/check-labs-browser.mjs</code></a>.</p>
 <p>To run a standalone Node.js ↔ Python cross-check on one pure math kernel, extract <code>Lab2</code> from <code>&lt;script id="lab-model"&gt;</code> and assert exact parity against <code>generalized_delay_schedule</code> in <code>ch04/core/delay_pattern.py</code>:</p>
 <pre><code class="language-bash"># Extract Lab2 metrics in Node.js and verify exact parity in .venv/bin/python
 node --input-type=module -e '
@@ -1086,15 +1089,20 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 </ol>
 <h3 id="sec-6-2">6.2 Non-Circular Unit Tests &amp; Portable CI Gate Commands</h3>
 <p>Unit tests enforce <strong>non-circular verification</strong>: every numerical assertion comes from closed-form analytic formulas (Nyquist folds, theoretical SQNR, 6-path CTC sums), central finite-difference gradient checks (STE, CTC, DPO, SimPO, GRPO, DiffRO relative error <code>&lt; 1e-6</code>), or physical conservation laws (Parseval energy, CTMC probability conservation, $\mathrm{SO}(3)$ equivariance)—never from comparing a function to itself.</p>
-<pre><code class="language-bash"># 1. Run all 330+ unit tests (ch00-ch19, 3 appendices, and adversarial gates)
+<pre><code class="language-bash"># 1. Run all 600 unit tests (ch00-ch19, 3 appendices, and adversarial gates)
 .venv/bin/python -m unittest discover -s tests -v
 
-# 2. Run audio, 99-report (169 figures), 6-lab, language-bar, style, and bilingual CI gates
+# 2. Run audio, 99 per-figure JSON reports (729 numeric schema paths + 53 domain oracles across 169 bilingual figures), 6 labs, layout/evidence audits, and bilingual CI gates
 .venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --check
 .venv/bin/python scripts/portable_figure_report_checks.py
 node assets/readme/lab/export-labs.mjs --check
+# Optional headless Chrome/Chromium CDP smoke test
+node assets/readme/lab/check-labs-browser.mjs
 .venv/bin/python scripts/language_bars.py --check
 .venv/bin/python scripts/style_lint.py --strict
+.venv/bin/python scripts/style_lint.py --strict --en
+.venv/bin/python scripts/audit_figure_layout.py --lang both --fail-on-error
+.venv/bin/python scripts/figure_evidence.py
 .venv/bin/python scripts/quality_check.py
 .venv/bin/python scripts/quality_check_en.py
 .venv/bin/python scripts/run_portable_ci.py
@@ -1103,7 +1111,7 @@ node assets/readme/lab/export-labs.mjs --check
 <h2 id="h2-further-navigation">Further Navigation</h2>
 <ul>
 <li>Advance from zero-GPU exercises to end-to-end production capstones (Workshop 1: sub-400 ms WebRTC + MCP Voice Agent; Workshop 2: bilingual Omni LoRA fine-tuning and quantized serving): see <a href="07_capstone_voice_agent_and_omni_sft.html">Handbook 07: End-to-End Voice Agent &amp; Omni SFT Capstone</a>.</li>
-<li>Single-source manifest for all 25 chapters, 8 handbooks, 169 bilingual figures, and 99 quantitative reports: see <a href="../../scripts/book_manifest.json"><code>scripts/book_manifest.json</code></a> and <a href="../../codes/chapters/ch00/COVERAGE_EN.md"><code>COVERAGE_EN.md</code></a>.</li>
+<li>Single-source manifest for all 25 chapters, 8 handbooks, 169 bilingual figures, and 99 quantitative reports: see <a href="../../scripts/book_manifest.json"><code>scripts/book_manifest.json</code></a> and <a href="../../codes/chapters/ch00/COVERAGE_EN.md"><code>COVERAGE_EN.md</code></a>; companion maintainer docs live in <code>docs/figure-evidence.md</code> and <code>docs/README.md</code>, with workspace skills at <code>.agents/skills/omni-audio-lab-authoring/SKILL.md</code>, <code>.agents/skills/omni-figure-pipeline/SKILL.md</code>, and <code>.agents/skills/omni-exercises-and-kernels/SKILL.md</code>.</li>
 <li>Third-party components and real short speech anchor licenses: see <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>.</li>
 <li>Evaluation red lines, 60-second beginner quick-card, quantitative snapshots, and four-layer license audit: see <a href="06_benchmarks_errata_and_licenses.html">Handbook 06: Corpora, Benchmarks, Licenses &amp; Errata</a>.</li>
 </ul>
@@ -1111,7 +1119,7 @@ node assets/readme/lab/export-labs.mjs --check
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d370afbf8247</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>9889b376077d</code></div>
     </footer>
   </main>
 </div>

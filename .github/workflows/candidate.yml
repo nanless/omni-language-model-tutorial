@@ -20,6 +20,8 @@ jobs:
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
+      - name: Preserve source bytes during checkout
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
@@ -34,6 +36,26 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Check source parity and terminology before printing
         run: |
+          python scripts/chapter_anchors.py --check
+          python scripts/language_bars.py --check
+          python scripts/style_lint.py --strict \
+            chapters \
+            codes/chapters/ch00/research \
+            codes/chapters/ch00/COVERAGE.md \
+            codes/chapters/ch00/THIRD_PARTY.md \
+            README.md \
+            scripts/README.md \
+            codes/chapters/README.md \
+            codes/chapters/ch00/upstream/README.md
+          python scripts/style_lint.py --strict --en \
+            chapters_en \
+            codes/chapters/ch00/research_en \
+            codes/chapters/ch00/COVERAGE_EN.md \
+            codes/chapters/ch00/THIRD_PARTY_EN.md \
+            README_EN.md \
+            scripts/README_EN.md \
+            codes/chapters/README_EN.md \
+            codes/chapters/ch00/upstream/README_EN.md
           python - <<'PY'
           from scripts.manifest_utils import load_manifest
           from scripts.quality_check import check_chapters

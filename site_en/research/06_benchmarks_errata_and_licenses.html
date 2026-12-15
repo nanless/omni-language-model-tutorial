@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d370afbf8247">
+<meta name="tutorial-source-digest" content="9889b376077d">
 <title>HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 251-Repo Licenses · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -3366,7 +3366,7 @@ window.MathJax = {
 </table></div>
 <hr />
 <h2 id="sec-4">4. Forensic Citation Errata &amp; Permanent CI Denylist Ledger (<code>[B-Official Docs &amp; Paper]</code>)</h2>
-<p>On <code>2026-12-08</code>, all 901 unique arXiv identifiers across the repository and audit reports were live-verified against official <code>arxiv.org/abs</code> records. The tables below list only <strong>verified canonical citations</strong>.</p>
+<p>On <code>2026-12-08</code>, the historical audit of 901 unique arXiv identifiers (including external review reports) was live-verified against official <code>arxiv.org/abs</code> records, while the live in-repo corpus holds <strong>890</strong> unique IDs (<strong>869</strong> active plus <strong>21</strong> denylisted, matching <code>HB-00</code>). The tables below list only <strong>verified canonical citations</strong>.</p>
 <p>All 21 denylisted IDs and 6 retired/phantom acronyms are quarantined inside the fenced JSON block in §4.3 so <a href="../../scripts/quality_check.py"><code>scripts/quality_check.py</code></a> and <a href="../../scripts/style_lint.py"><code>scripts/style_lint.py</code></a> enforce zero prose leakage.</p>
 <h3 id="sec-4-1">4.1 High-Confusion arXiv IDs, Mis-Mapped Papers &amp; Canonical Benchmark Names</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 27 (Target / Verified Canonical Citation / Name)"><table>
@@ -3602,12 +3602,13 @@ window.MathJax = {
 <li>Evaluation mathematics, four audio red lines, Pareto selection anchors, and decision tree: see Chapter 14 <a href="../14_evaluation-benchmarks-selection.html"><code>14_evaluation-benchmarks-selection.md</code></a>.</li>
 <li>Safety attacks/defenses, partial forgery localization, latent watermarks, and late-2026 regulations: see Chapter 17 <a href="../17_safety-watermarking-privacy.html"><code>17_safety-watermarking-privacy.md</code></a>.</li>
 <li>Machine-readable snapshots and lockfiles: <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>, <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>codes/chapters/ch00/SOURCES.lock.json</code></a>, and <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>codes/chapters/ch00/THIRD_PARTY_EN.md</code></a>.</li>
+<li>Companion benchmark provenance, authority ledger, and evidence review guides: <a href="../../docs/benchmark-sources.md#english"><code>docs/benchmark-sources.md</code></a>, <a href="../../docs/source-authority.md#english"><code>docs/source-authority.md</code></a>, and <a href="../../docs/evidence-review.md#english"><code>docs/evidence-review.md</code></a>.</li>
 </ul>
     </div>
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d370afbf8247</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>9889b376077d</code></div>
     </footer>
   </main>
 </div>

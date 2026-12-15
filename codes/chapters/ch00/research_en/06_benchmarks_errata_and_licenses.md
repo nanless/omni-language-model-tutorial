@@ -546,7 +546,7 @@ Use the verified canonical URLs on the right in all documentation and automation
 
 ## 4. Forensic Citation Errata & Permanent CI Denylist Ledger (`[B-Official Docs & Paper]`)
 
-On `2026-12-08`, all 901 unique arXiv identifiers across the repository and audit reports were live-verified against official `arxiv.org/abs` records. The tables below list only **verified canonical citations**.
+On `2026-12-08`, the historical audit of 901 unique arXiv identifiers (including external review reports) was live-verified against official `arxiv.org/abs` records, while the live in-repo corpus holds **890** unique IDs (**869** active plus **21** denylisted, matching `HB-00`). The tables below list only **verified canonical citations**.
 
 All 21 denylisted IDs and 6 retired/phantom acronyms are quarantined inside the fenced JSON block in §4.3 so [`scripts/quality_check.py`](../../../../scripts/quality_check.py) and [`scripts/style_lint.py`](../../../../scripts/style_lint.py) enforce zero prose leakage.
 
@@ -644,3 +644,4 @@ The machine-readable JSON block below documents all **21 denylisted arXiv IDs** 
 - Evaluation mathematics, four audio red lines, Pareto selection anchors, and decision tree: see Chapter 14 [`14_evaluation-benchmarks-selection.md`](../../../../chapters_en/14_evaluation-benchmarks-selection.md).
 - Safety attacks/defenses, partial forgery localization, latent watermarks, and late-2026 regulations: see Chapter 17 [`17_safety-watermarking-privacy.md`](../../../../chapters_en/17_safety-watermarking-privacy.md).
 - Machine-readable snapshots and lockfiles: [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json), [`codes/chapters/ch00/SOURCES.lock.json`](../SOURCES.lock.json), and [`codes/chapters/ch00/THIRD_PARTY_EN.md`](../THIRD_PARTY_EN.md).
+- Companion benchmark provenance, authority ledger, and evidence review guides: [`docs/benchmark-sources.md`](../../../../docs/benchmark-sources.md#english), [`docs/source-authority.md`](../../../../docs/source-authority.md#english), and [`docs/evidence-review.md`](../../../../docs/evidence-review.md#english).

@@ -68,8 +68,8 @@
 | [`asr_plot_data.py`](asr_plot_data.py) | 供 `fig26` 与 `fig67` 复用的 Open ASR Table 3 六模型固定子集数据表 | 供 `make_quant_part1.py`、`make_quant_part2.py` 导入 |
 | [`figure_dependencies.py`](figure_dependencies.py) | 静态 AST 解析单图函数的本地 Python 源码依赖，无需导入执行 | 供 [`make_quant_part2.py`](make_quant_part2.py) 与 [`portable_figure_report_checks.py`](portable_figure_report_checks.py) 调用 |
 | [`make_figures_en.py`](make_figures_en.py) | 无损英文插图流水线：在进程内运行全部 7 个绘图脚本并将输出重定向至 `figures_en/`，将报告隔离至临时目录，校验零残留中文/全角字符并执行版面溢出检测 | 可指定子脚本；支持 `--check-layout`、`--strict-layout`、`--extract-missing` |
-| [`figure_en_translations.json`](figure_en_translations.json) | 全部 169 张英文图的图题、图例、轴标与注释词表（含 `3,336` 条 `exact` 词条与 `2` 项 `figure_overrides`）；其摘要作为 `TranslationTableDigest` 写入每张英文 PNG | 修改后须全量重跑 `make_figures_en.py` |
-| [`audit_figure_layout.py`](audit_figure_layout.py) | 只读中英双语插图版面与排版审计器：在临时目录复跑 7 个制图脚本，核查二维框溢出、文字与图例重叠、A4 有效打印字号下限及缺字告警 | `--lang both|zh|en`、`--only`、`--fail-on-error` |
+| [`figure_en_translations.json`](figure_en_translations.json) | 全部 169 张英文图的图题、图例、轴标与注释词表，含 `3,336` 条 `exact` 词条与 `14` 条 `figure_overrides`（覆盖 2 张图）；其摘要作为 `TranslationTableDigest` 写入每张英文 PNG | 修改后须全量重跑 `make_figures_en.py` |
+| [`audit_figure_layout.py`](audit_figure_layout.py) | 只读中英双语插图版面与排版审计器：在临时目录复跑 7 个制图脚本，核查二维框溢出、文字与图例重叠、A4 有效打印字号下限及缺字告警 | `--lang both|zh|en`、`--only`、`--fail-on-error`、可选 `--strict-font-floor` |
 | [`generate_readme_svgs.py`](generate_readme_svgs.py) | 确定性生成并校验 6 张主页架构 SVG（中英动静封面图 4 张 + 双工时序对比图 2 张），支持 `prefers-reduced-motion` | 无参重建；`--check` 只读逐字节比对 |
 
 ### 3. 课程首页、静态站点与标签化 PDF 构建器
@@ -84,7 +84,7 @@
 | [`pdf_optimize.py`](pdf_optimize.py) | 无损 PDF 体积优化：`/Indexed` 8-bit 调色板重压、PNG Up 预测器压缩、MathJax SVG 重复字形 Form XObject 去重与 ISO 32000-1 `/ObjStm` 对象流压缩，保留 `/Formula`、`/ActualText`、`/LBody` 与 XMP PDF/UA-1 标签结构 | 中文 `~37.5 MiB`（`1,233` 页）/ 英文 `~35.6 MiB`（`1,284` 页），均远低于 50 MiB 上限 |
 | [`compare_pdf_editions.py`](compare_pdf_editions.py) | 对比同一语种两份构建版 PDF 的字节差异与关键阅读性指标，供跨宿主机重印复核 | 输出对比摘要报告 |
 | [`stage_pages.py`](stage_pages.py)、[`release_record.py`](release_record.py) | 按 GitHub Pages 发布口径组装离线站点包并核对站内相对链接，生成不可变发布清单与校验记录 | `_pages/` 暂存包、`release-record.json` |
-| [`evidence_search.py`](evidence_search.py)（配 [`evidence_search.html`](evidence_search.html)） | 将已登记的一手阅读证据索引渲染为离线课程站自包含检索页 | 供离线静态站打包集成 |
+| [`evidence_search.py`](evidence_search.py)（配 [`evidence_search.html`](evidence_search.html)） | 将已登记的一手阅读证据索引渲染为离线自包含检索页，由 `stage_pages.py` 打包入 `_pages/`（不由 `build_site*.py` 写入 `site/` 或 `site_en/`） | 供 `stage_pages.py` 打包入 `_pages/` |
 | [`inline_layout.js`](inline_layout.js)、[`pdf_math.js`](pdf_math.js) | 行内公式与练习编号防断行脚本；合订本公式 TeX 摘要绑定、MathML→SRE 英文语义校验与中文标注词表翻译 | 嵌入静态页与合订 HTML 并计入源摘要 |
 | [`vendor/mathjax-3.2.2/`](vendor/mathjax-3.2.2/README.md) | 固化的 Apache-2.0 MathJax 3.2.2 SVG、WOFF 度量字体与 SRE 4.0.6 英文规则，提供离线公式排版与无障碍文本 | 由站点与 PDF 构建器直接加载并核对 SHA-256 |
 
@@ -95,16 +95,16 @@
 | [`portable_figure_report_checks.py`](portable_figure_report_checks.py) | 独立硬编码基线核验全部 169 张中文图、169 张英文图与 99 份分图 JSON 报告（覆盖 `729` 条数值模式路径、`53` 项物理/领域断言与 `2,781` 项 SHA-256 摘要） | PNG 溯源摘要或翻译表摘要陈旧、英文图残留 CJK、概念图超 256 色、JSON 重复键/非有限浮点或断言漂移 |
 | [`fetch_upstreams.py`](../codes/chapters/ch00/upstream/fetch_upstreams.py)（`--verify --report`） | 离线核验 `SOURCES.lock.json` 的 251 个上游项目（9 大领域、5 级许可含 `strong_copyleft`，188 默认可拉取 + 63 显式授权）、100% 锁定 40 位提交 SHA、四层许可字段与本地 `_downloads/` 检出状态 | 锁表 JSON 损坏、仓库总数/锁定数低于基线、缺失必需许可字段或本地检出提交漂移 |
 | [`export-labs.mjs`](../assets/readme/lab/export-labs.mjs)（`node ... --check`）与 [`check-labs-browser.mjs`](../assets/readme/lab/check-labs-browser.mjs) | 零依赖 Node 契约核验 6 个双语浏览器实验室（离线策略、零自动播放、VM 数值/WAV 不变量及 `?lang=en` DOM/Canvas 文本）；`check-labs-browser.mjs` 另提供 Node 22+ 无头 Chrome 真实浏览器渲染核验 | 外部 CDN 链接、自动播放属性、缺失音量提示、数值/音频不变量失配、英文界面/Canvas 残留 CJK 或无头渲染异常 |
-| [`quality_check.py`](quality_check.py) | 中文主发布门禁：25 篇正文 + 8 篇研究手册、`\tag{c-k}` 单调性、相对链接、169 张中文图与 99 份报告、6 个实验室、251 仓 `SOURCES.lock.json`、33 个 `site/` 页面与中文 PDF/UA-1 | 断链、非单调公式号、陈旧图/站摘要、自动播放、缺失 `/StructTreeRoot` / `/Formula` / `/ActualText` / `/LBody` / XMP、CTM `< 0.74`、PDF 超 50 MiB |
-| [`quality_check_en.py`](quality_check_en.py) | 英文与双语发布门禁：84 份双语顶栏、25 篇英文正文 + 8 篇英文手册、中英 `\tag` 与练习锚点一致、169 张英文图、33 个 `site_en/` 页面与英文 PDF/UA-1 | 顶栏漂移、残留 CJK、误引 `../figures/`、断链、陈旧翻译表摘要、缺失 `/Formula` / `/ActualText` / `/LBody` / XMP 或 CTM `< 0.74` |
-| [`run_portable_ci.py`](run_portable_ci.py) | 全仓跨平台便携 CI 单入口：串联锚点、84 份顶栏、双语文风、首页/SVG、浏览器实验室、251 仓锁表、证据/榜单/双语分诊/音频/双工回放/习题核验、169 图/99 份报告、全部零 GPU 实验、18 套音频 `--check`、全套单测与中英发布门禁 | 任一子步骤返回非零退出码即中止，并报告精确耗时与失败步骤名 |
+| [`quality_check.py`](quality_check.py) | 中文主发布门禁：25 篇正文 + 8 篇研究手册、544 条 `\tag{c-k}` 单调性、相对链接、169 张中文图与 99 份报告、6 个实验室、251 仓 `SOURCES.lock.json`、33 个 `site/` 页面（153 个 `<audio>` 播放器：145 内嵌 + 8 首页）与中文 PDF/UA-1 | 断链、非单调公式号、陈旧图/站摘要、自动播放、缺失 `/StructTreeRoot` / `/Formula` / `/ActualText` / `/LBody` / XMP、CTM `< 0.74`、PDF 超 50 MiB |
+| [`quality_check_en.py`](quality_check_en.py) | 英文与双语发布门禁：84 份双语顶栏、25 篇英文正文 + 8 篇英文手册、中英 544 条 `\tag` 与练习锚点一致、169 张英文图、33 个 `site_en/` 页面（153 个 `<audio>` 播放器：145 内嵌 + 8 首页）与英文 PDF/UA-1 | 顶栏漂移、残留 CJK、误引 `../figures/`、断链、陈旧翻译表摘要、缺失 `/Formula` / `/ActualText` / `/LBody` / XMP 或 CTM `< 0.74` |
+| [`run_portable_ci.py`](run_portable_ci.py) | 全仓跨平台便携 CI 单入口：串联锚点、84 份顶栏、双语文风、首页/SVG、浏览器实验室、251 仓锁表、证据/榜单/双语分诊/音频/双工回放/习题核验、169 图/99 份报告、全部零 GPU 实验、18 套音频 `--check`、600 项单元测试与中英发布门禁 | 任一子步骤返回非零退出码即中止，并报告精确耗时与失败步骤名 |
 
 除主发布门禁外，以下专项脚本负责插图证据、练习复核、一手文献、基准核验、双语审校与音频回放（标注“CI”者已接入 `run_portable_ci.py`）：
 
 | 脚本 | 接入范围与核验内容 | 常用参数 / 配套模块 |
 |---|---|---|
 | [`figure_evidence.py`](figure_evidence.py) | **CI**：无需重绘即可核验双语插图源码依赖、99 份报告、PNG 可读性线索与主页 SVG | 默认只读核验 |
-| [`check_exercise_catalog.py`](check_exercise_catalog.py)、[`review_exercises.py`](review_exercises.py) | **CI**（目录核验）+ 独立复核：对照双语正文与合并卡片校验全部 338 题 CLI 注册表，并按需生成双语练习阅读清单与独立数值/迁移抽检 | `--run`；配套 [`exercise_numeric_checks.py`](exercise_numeric_checks.py)、[`exercise_source_map.py`](exercise_source_map.py)、[`exercise_transfer_checks.py`](exercise_transfer_checks.py) |
+| [`check_exercise_catalog.py`](check_exercise_catalog.py)、[`review_exercises.py`](review_exercises.py) | **CI**（目录核验）+ 独立复核：对照双语正文与合并卡片校验全部 342 条目录记录（338 道正文稳定编号题 + 4 道仅 CLI 扩展 `E09-09`～`E09-12`），并按需生成双语练习阅读清单与独立数值/迁移抽检 | `check_exercise_catalog.py --run`；`review_exercises.py --verify` / `--transfer` / `--json` / `--id`；配套 [`exercise_numeric_checks.py`](exercise_numeric_checks.py)、[`exercise_source_map.py`](exercise_source_map.py)、[`exercise_transfer_checks.py`](exercise_transfer_checks.py) |
 | [`review_evidence.py`](review_evidence.py)、[`paper_readings.py`](paper_readings.py) | **CI**（`--check`）+ 独立核验：离线关联锁定上游提交、段落级论文阅读笔记与双语引用位置 | `--check`、`--upstream ID` |
 | [`benchmark_evidence.py`](benchmark_evidence.py)、[`review_benchmark_cells.py`](review_benchmark_cells.py) | **CI**：将冻结基准单元格与独立版本化源账本比对，并关联后续复核记录（不跨口径排榜） | 默认只读核验 |
 | [`bilingual_triage.py`](bilingual_triage.py)、[`review_bilingual.py`](review_bilingual.py) | **CI**（分诊）+ 独立审校：定位中英成对章节、公式与表格并路由双语审校提示，防止词面匹配冒充终审定稿 | 默认只读核验 |

@@ -28,7 +28,7 @@ Mandatory synthesis & manifest contracts:
 
 ## 2. Real Human Voice Clips & Planned Anchors
 
-- `assets/audio/real_voice/` holds **9** LibriVox Public Domain / CC0 clips (`rv_001..003_{20,50,80}.wav`, `0.66 MiB`) indexed by `assets/audio/real_voice/MANIFEST.json`; **16** additional real-anchor specifications (CC0/CC-BY-4.0) are tracked separately.
+- `assets/audio/real_voice/` holds **9** LibriVox Public Domain Mark 1.0 clips (`rv_001..003_{20,50,80}.wav`, `0.66 MiB`) indexed by `assets/audio/real_voice/MANIFEST.json`; **16** additional real-anchor specifications (CC0/CC-BY-4.0) are tracked separately.
 - Never re-license third-party audio or strip provenance fields from `MANIFEST.json`.
 - Audit synthetic PCM + recorded speech inventory (tone/artifact probes; pass `--source-dir` to compare archived MP3s with FFmpeg):
   ```bash

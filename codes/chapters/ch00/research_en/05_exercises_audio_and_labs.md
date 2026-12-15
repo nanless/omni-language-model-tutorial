@@ -164,7 +164,7 @@ Under [`THIRD_PARTY_EN.md`](../THIRD_PARTY_EN.md), each planned real short speec
 
 ## 5. Six Upgraded Zero-Install Offline Browser Labs & Verification Guide (`[A-Source Verified]` / `[C-Isolated GPU Recipe]`)
 
-`assets/readme/lab/` ships **6 single-file, zero-build, zero-CDN bilingual offline browser labs**: **5 WebAudio/audio labs** (`lab01`, `lab03`–`lab06`) plus **1 visual scheduling lab** (`lab02`), all verified by `node assets/readme/lab/export-labs.mjs --check --verbose`.
+`assets/readme/lab/` ships **6 single-file, zero-build, zero-CDN bilingual offline browser labs**: **1 WebAudio `AudioContext` lab, 4 PCM16 WAV-Blob labs, and 1 visual Canvas lab (`lab02`)**, all verified by `node assets/readme/lab/export-labs.mjs --check --verbose`.
 
 All six labs share four engineering guarantees: accessible warm high-contrast styling, live `?lang=zh|en` switching over `file://`, autoplay disabled with locked shared export gain and volume notices, and at least one one-click **"Critical Counterexample"** toggle. To prevent cognitive overload, **Lab 5** organizes the four audio-RL algorithms into **4 focused tabs**, and **Lab 6** splits Chapter 13 heterogeneous quantization VRAM (`6A`) from Chapter 15 FOA spatial acoustics (`6B`) across **2 focused tabs**.
 
@@ -190,7 +190,11 @@ All **6 browser labs (`lab01`–`lab06`)** isolate pure math and DSP inside a `<
 ```bash
 # Canonical one-command verification of all 6 labs (verbose numerical & ?lang=en 0-CJK report)
 node assets/readme/lab/export-labs.mjs --check --verbose
+# Optional headless Chrome/Chromium CDP browser smoke test (zero npm deps)
+node assets/readme/lab/check-labs-browser.mjs
 ```
+
+To verify Canvas rendering, audio safety notices, and `?lang=en` switching inside a real headless browser, run the zero-npm CDP smoke runner [`assets/readme/lab/check-labs-browser.mjs`](../../../../assets/readme/lab/check-labs-browser.mjs).
 
 To run a standalone Node.js ↔ Python cross-check on one pure math kernel, extract `Lab2` from `<script id="lab-model">` and assert exact parity against `generalized_delay_schedule` in `ch04/core/delay_pattern.py`:
 
@@ -245,15 +249,20 @@ Auditing `codes/chapters/ch00/examples/generate_ch00_audio.py` and [`codes/chapt
 Unit tests enforce **non-circular verification**: every numerical assertion comes from closed-form analytic formulas (Nyquist folds, theoretical SQNR, 6-path CTC sums), central finite-difference gradient checks (STE, CTC, DPO, SimPO, GRPO, DiffRO relative error `< 1e-6`), or physical conservation laws (Parseval energy, CTMC probability conservation, $\mathrm{SO}(3)$ equivariance)—never from comparing a function to itself.
 
 ```bash
-# 1. Run all 330+ unit tests (ch00-ch19, 3 appendices, and adversarial gates)
+# 1. Run all 600 unit tests (ch00-ch19, 3 appendices, and adversarial gates)
 .venv/bin/python -m unittest discover -s tests -v
 
-# 2. Run audio, 99-report (169 figures), 6-lab, language-bar, style, and bilingual CI gates
+# 2. Run audio, 99 per-figure JSON reports (729 numeric schema paths + 53 domain oracles across 169 bilingual figures), 6 labs, layout/evidence audits, and bilingual CI gates
 .venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --check
 .venv/bin/python scripts/portable_figure_report_checks.py
 node assets/readme/lab/export-labs.mjs --check
+# Optional headless Chrome/Chromium CDP smoke test
+node assets/readme/lab/check-labs-browser.mjs
 .venv/bin/python scripts/language_bars.py --check
 .venv/bin/python scripts/style_lint.py --strict
+.venv/bin/python scripts/style_lint.py --strict --en
+.venv/bin/python scripts/audit_figure_layout.py --lang both --fail-on-error
+.venv/bin/python scripts/figure_evidence.py
 .venv/bin/python scripts/quality_check.py
 .venv/bin/python scripts/quality_check_en.py
 .venv/bin/python scripts/run_portable_ci.py
@@ -264,6 +273,6 @@ node assets/readme/lab/export-labs.mjs --check
 ## Further Navigation
 
 - Advance from zero-GPU exercises to end-to-end production capstones (Workshop 1: sub-400 ms WebRTC + MCP Voice Agent; Workshop 2: bilingual Omni LoRA fine-tuning and quantized serving): see [Handbook 07: End-to-End Voice Agent & Omni SFT Capstone](07_capstone_voice_agent_and_omni_sft.md).
-- Single-source manifest for all 25 chapters, 8 handbooks, 169 bilingual figures, and 99 quantitative reports: see [`scripts/book_manifest.json`](../../../../scripts/book_manifest.json) and [`COVERAGE_EN.md`](../COVERAGE_EN.md).
+- Single-source manifest for all 25 chapters, 8 handbooks, 169 bilingual figures, and 99 quantitative reports: see [`scripts/book_manifest.json`](../../../../scripts/book_manifest.json) and [`COVERAGE_EN.md`](../COVERAGE_EN.md); companion maintainer docs live in `docs/figure-evidence.md` and `docs/README.md`, with workspace skills at `.agents/skills/omni-audio-lab-authoring/SKILL.md`, `.agents/skills/omni-figure-pipeline/SKILL.md`, and `.agents/skills/omni-exercises-and-kernels/SKILL.md`.
 - Third-party components and real short speech anchor licenses: see [`THIRD_PARTY_EN.md`](../THIRD_PARTY_EN.md).
 - Evaluation red lines, 60-second beginner quick-card, quantitative snapshots, and four-layer license audit: see [Handbook 06: Corpora, Benchmarks, Licenses & Errata](06_benchmarks_errata_and_licenses.md).

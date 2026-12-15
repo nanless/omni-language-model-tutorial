@@ -4,7 +4,7 @@
 
 **[← Back to Project Home](../../README_EN.md)** · **[Full 25-Doc Overview](../../chapters_en/00_overview.md)** · **[Algorithm Coverage (`COVERAGE_EN.md`)](ch00/COVERAGE_EN.md)** · **[Third-Party Notice (`THIRD_PARTY_EN.md`)](ch00/THIRD_PARTY_EN.md)** · **[8 Layer-2 Research Handbooks](ch00/research_en/README.md)** · **[251-Repo Upstream Guide](ch00/upstream/README_EN.md)**
 
-The 23 runners expose 338 registered keys. Use `--list --json` to inspect each key, its aliases, chapter section, kernel and textbook IDs. Appendix B combines twelve cases into eight cards. For example, run E21-06 for book case E21-10. E09-09 through E09-12 are extensions. In Appendix C, E22-01 selects 22.1.
+The 23 runners expose 338 registered keys, and [`review_exercises.py`](../../scripts/review_exercises.py) verifies 342 catalog rows (338 textbook IDs plus 4 CLI-only extensions `E09-09–E09-12`). Use `--list --json` to inspect each key, its aliases, chapter section, kernel, and textbook IDs. Appendix B combines twelve cases into eight cards—for example, run E21-06 for book case E21-10—and in Appendix C, E22-01 selects 22.1.
 
 ## Chapter runners
 
@@ -36,7 +36,7 @@ The 23 runners expose 338 registered keys. Use `--list --json` to inspect each k
 
 The [15-Minute Quickstart](../../chapters_en/00a_quickstart.md) pairs with `.venv/bin/python -m codes.chapters.ch00.quickstart_demo` (chaining 16 kHz formant synthesis, 100 Hz Log-Mel, 25 Hz RVQ, and 1150 ms cascaded vs. 320 ms full-duplex latency) and `.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav`.
 
-All 99 per-figure JSON reports (backing **169 bilingual figures**) are emitted by [`scripts/make_quant_part1.py`](../../scripts/make_quant_part1.py) (`figure00`–`figure44`, excl. retired `figure05`) and [`scripts/make_quant_part2.py`](../../scripts/make_quant_part2.py) (`figure45`–`figure87` incl. `80b`/`82b`, excl. retired `figure57b`, plus `figure155`–`figure164`).
+All 99 per-figure JSON reports (backing **169 bilingual figures**) are emitted by [`scripts/make_quant_part1.py`](../../scripts/make_quant_part1.py) (44 reports: `figure00`–`figure44`, excl. retired `figure05`) and [`scripts/make_quant_part2.py`](../../scripts/make_quant_part2.py) (55 reports: `figure45`–`figure87` incl. `80b`/`82b`, excl. retired `figure57b`, plus `figure155`–`figure164`).
 
 
 ## Unified CLI Quickstart and Full Zero-GPU Verification
@@ -58,11 +58,8 @@ After installing [`requirements.txt`](../../requirements.txt) in `.venv` from th
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-03 --json --lang en
 
 # 3. Blind audio audition guide (--guide), exercise catalog/review, 600 unit tests, and portable CI gate
-# The generator prints its listening guide in Chinese. Follow the English notes below.
 .venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide
-# The generator prints its listening guide in Chinese. Follow the English notes below.
 .venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide
-# The generator prints its listening guide in Chinese. Follow the English notes below.
 .venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide
 .venv/bin/python scripts/check_exercise_catalog.py --run
 .venv/bin/python scripts/review_exercises.py
@@ -100,6 +97,8 @@ Every generator enforces five contracts: shared per-group export gain (no per-fi
 | [`ch17/audio`](ch17/audio/MANIFEST.json) | 8 | `codes.chapters.ch17.examples.generate_ch17_audio --check` / `--guide` | Authentic clip, partial splice, HF adversarial & prompt injection, waveform vs. latent watermark, McAdams |
 | [`ch18/audio`](ch18/audio/MANIFEST.json) | 4 | `codes.chapters.ch18.examples.generate_ch18_audio --check` / `--guide` | Lip-sync anchor vs. 120 ms lag, robotic contact slip/impact, and VoiceGuard emergency stop in noise |
 | [`ch19/audio`](ch19/audio/MANIFEST.json) | 10 | `codes.chapters.ch19.examples.generate_ch19_audio --check` / `--guide` | Mandarin four-tone collapse, stutter & dysarthria, cough/wheeze, bird chirp aliasing, bearing BPFO |
+
+Note: Sixteen of the 18 audio suites print `--guide` listening notes in English; only `ch05` and `ch06` emit Chinese `--guide` text.
 
 Alongside these 112 synthetic WAV clips, the repository already bundles 9 real human voice clips from LibriVox under [`assets/audio/real_voice/`](../../assets/audio/real_voice/MANIFEST.json) (`0.66 MiB`, Public Domain Mark 1.0, audited offline by [`scripts/audit_audio_inventory.py`](../../scripts/audit_audio_inventory.py)). In addition, [`ch00/THIRD_PARTY_EN.md`](ch00/THIRD_PARTY_EN.md) and [HB-05](ch00/research_en/05_exercises_audio_and_labs.md) define the six-field provenance contract for 16 planned CC0 / CC-BY-4.0 real speech short anchors.
 

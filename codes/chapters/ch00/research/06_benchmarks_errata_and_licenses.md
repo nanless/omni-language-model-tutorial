@@ -544,7 +544,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 
 ## 4. 全书取证级引用勘误与永久 CI 禁用门禁总账（`[B-官方文档与论文]`）
 
-全书经 `2026-12-08` 对全仓与审校报告共计 901 个唯一 arXiv 编号实施 100% 官方页面直连核验，确立零容忍 CI 引用门禁。以下正文与表格仅列**经一手源核验的唯一权威正解**；全部 21 项禁用编号与 6 项退役/虚构缩写按 [`scripts/quality_check.py`](../../../../scripts/quality_check.py) 门禁规则单独收录于 §4.3 机器可读围栏块中，确保正文中零触发。
+全书经 `2026-12-08` 对含外部审校报告在内的历史 901 个唯一 arXiv 编号实施 100% 官方页面直连核验，当前仓内正文与手册共登记 **890** 个唯一编号（**869** 项活跃索引 + **21** 项禁用清单，与 `HB-00` 一致）。以下正文与表格仅列**经一手源核验的权威正解**；全部 21 项禁用编号与 6 项退役/虚构缩写由 [`scripts/quality_check.py`](../../../../scripts/quality_check.py) 与 [`scripts/style_lint.py`](../../../../scripts/style_lint.py) 门禁隔离收录于 §4.3 围栏块中，确保正文零触发。
 
 ### 4.1 高易错论文编号、误映射真实论文与规范基准名权威正解表
 
@@ -638,3 +638,4 @@ def coverage_diagnostic(item_ids, predictions, correct):
 - 评测数学原理、四条音频红线、Pareto 选型锚点与决策树：详见正文第 14 章 [`14_evaluation-benchmarks-selection.md`](../../../../chapters/14_evaluation-benchmarks-selection.md)。
 - 安全攻防、局部篡改定位、潜空间水印与 2026 年底法规实况：详见正文第 17 章 [`17_safety-watermarking-privacy.md`](../../../../chapters/17_safety-watermarking-privacy.md)。
 - 机器可读原始快照与锁表：[`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)、[`codes/chapters/ch00/SOURCES.lock.json`](../SOURCES.lock.json) 与 [`codes/chapters/ch00/THIRD_PARTY.md`](../THIRD_PARTY.md)。
+- 配套基准口径、权威真值与证据审校指引：[`docs/benchmark-sources.md`](../../../../docs/benchmark-sources.md)、[`docs/source-authority.md`](../../../../docs/source-authority.md) 与 [`docs/evidence-review.md`](../../../../docs/evidence-review.md)。

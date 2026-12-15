@@ -345,7 +345,7 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 
 ## 5. 云端高并发 Serving、少步流蒸馏与异构量化 CLI（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-云端 Serving 与量化异构性的 Roofline 与 SQNR 原理推导由正文第 13 章 `§13.1–13.4` 托管，本节聚焦五大引擎的工程定位对照、直接可执行的启动/量化命令与少步流蒸馏索引。
+云端 Serving 与量化异构性的 Roofline 与 SQNR 原理推导由正文第 13 章 `§13.1–13.4` 与 [手册 06](06_benchmarks_errata_and_licenses.md) 托管，本节聚焦五大引擎的工程定位对照、直接可执行的启动/量化命令与少步流蒸馏索引。
 
 ### 5.1 五大云端 Serving 引擎架构对照与启动配方（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
@@ -791,8 +791,8 @@ async def test_barge_in_backchannel_and_generation_fence():
 
 ## 延伸与关联导航
 
-- 全双工五态机、回馈词与 2026 神经全双工方程推导：详见正文第 11 章（`11_full-duplex-dialogue.md`）。
-- Voice Agent 延迟瀑布、客户端声学陷阱、成本经济学与四层 QA 规范：详见正文第 12 章（`12_voice-agent-engineering.md`）与 [手册 06 · 基准、勘误与许可审计](06_benchmarks_errata_and_licenses.md)。
-- 流式 Serving Roofline、少步流蒸馏与异构量化推导：详见正文第 13 章（`13_streaming-serving-edge.md`）。
+- 全双工五态机、回馈词与 2026 神经全双工方程推导：详见正文第 11 章（[`11_full-duplex-dialogue.md`](../../../../chapters/11_full-duplex-dialogue.md)）。
+- Voice Agent 延迟瀑布、客户端声学陷阱、成本经济学与四层 QA 规范：详见正文第 12 章（[`12_voice-agent-engineering.md`](../../../../chapters/12_voice-agent-engineering.md)）与 [手册 06 · 基准、勘误与许可审计](06_benchmarks_errata_and_licenses.md)。
+- 流式 Serving Roofline、少步流蒸馏与异构量化推导：详见正文第 13 章（[`13_streaming-serving-edge.md`](../../../../chapters/13_streaming-serving-edge.md)）。
 - 从零搭建亚 400 ms WebRTC + MCP + 双声道取证生产智能体：详见 [手册 07 · 工作坊 1](07_capstone_voice_agent_and_omni_sft.md)。
 - 零 GPU 交互体验打断与异构量化：详见 [手册 05 · 练习、音频与实验室指南](05_exercises_audio_and_labs.md) 中的 Lab 4、Lab 6 及 `E11`、`E12`、`E13` 练习组。

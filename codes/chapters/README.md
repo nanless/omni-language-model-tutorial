@@ -4,7 +4,7 @@
 
 **[← 返回项目主页](../../README.md)** · **[全书 25 篇导读目录](../../chapters/00_overview.md)** · **[算法覆盖表 COVERAGE.md](ch00/COVERAGE.md)** · **[第三方许可 THIRD_PARTY.md](ch00/THIRD_PARTY.md)** · **[8 篇 Layer-2 源码手册](ch00/research/README.md)** · **[251 仓上游参考索引](ch00/upstream/README.md)**
 
-23 套入口共有 338 个注册键。用 `--list --json` 查看每项的别名、章节、算法核和正文题号。附录 B 把 12 题合成 8 张卡，例如正文 E21-10 运行 E21-06。E09-09～E09-12 是程序扩展题。附录 C 的 E22-01 与 22.1 对应同一验证器。
+23 套入口共有 338 个注册键，[`review_exercises.py`](../../scripts/review_exercises.py) 共核验 342 条目录记录（含 338 道正文稳定编号练习与 4 道仅 CLI 扩展题 `E09-09`～`E09-12`）。用 `--list --json` 查看每项的别名、章节、算法核和正文题号。附录 B 把 12 题合成 8 张卡，例如正文 E21-10 运行 E21-06。附录 C 的 E22-01 与 22.1 对应同一验证器。
 
 ## 按章运行
 
@@ -95,6 +95,8 @@
 | [`ch17/audio`](ch17/audio/MANIFEST.json) | 8 | `codes.chapters.ch17.examples.generate_ch17_audio --check` / `--guide` | 合成参考、局部拼接篡改、高频对抗与提示注入、波形 vs 潜空间水印与声纹匿名 |
 | [`ch18/audio`](ch18/audio/MANIFEST.json) | 4 | `codes.chapters.ch18.examples.generate_ch18_audio --check` / `--guide` | 数字人口型同步 vs 120 ms 滞后、机械臂接触撞击声与车间噪声下 VoiceGuard 急停 |
 | [`ch19/audio`](ch19/audio/MANIFEST.json) | 10 | `codes.chapters.ch19.examples.generate_ch19_audio --check` / `--guide` | 普通话四声低码率坍塌、口吃与构音障碍、干咳/哮鸣、鸟鸣混叠与轴承 BPFO 故障 |
+
+注：18 套音频生成器中，16 套的 `--guide` 导听文本输出英文，仅 `ch05` 与 `ch06` 输出中文导听。
 
 除上述 112 段确定性合成音频外，仓库已在 [`assets/audio/real_voice/`](../../assets/audio/real_voice/MANIFEST.json) 随仓打包 9 段 LibriVox 真实真人语音切片，合计 `0.66 MiB`，采用 Public Domain Mark 1.0 许可，并由 [`scripts/audit_audio_inventory.py`](../../scripts/audit_audio_inventory.py) 离线审计。在此基础上，[`ch00/THIRD_PARTY.md`](ch00/THIRD_PARTY.md) 与 [手册 05](ch00/research/05_exercises_audio_and_labs.md) 还定义了 16 段计划入库的 CC0 / CC-BY-4.0 真实短语音锚点六字段溯源准入规范。
 

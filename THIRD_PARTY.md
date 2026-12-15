@@ -12,7 +12,7 @@
 
 | 资产路径 | 上游项目与版本 | 原始许可证 | 用途与校验方式 |
 |---|---|---|---|
-| `scripts/vendor/mathjax-3.2.2/` | MathJax 3.2.2（SVG + WOFF 字体） | **Apache-2.0** | 离线站点与 PDF 数学公式排版；由 `scripts/build_pdf.py` 逐字节校验 SHA-256 并保留原始 `LICENSE` |
+| `scripts/vendor/mathjax-3.2.2/` | MathJax 3.2.2（SVG + WOFF 字体） | **Apache-2.0** | 离线站点与 PDF 数学公式排版；`scripts/build_pdf.py` 对 7 个活跃 SVG/SRE/度量字体文件逐字节校验 SHA-256，对原始 `LICENSE` 与 22 个旧版 WOFF 字体做存在性与非空校验 |
 | `scripts/vendor/mathjax-3.2.2/a11y/sre.js`、`sre/mathmaps/` | Speech Rule Engine (SRE) 4.0.6 | **Apache-2.0** | PDF/UA-1 公式无障碍英文朗读语义树；保留原始 `SRE-LICENSE` |
 
 ## 1.1 随仓打包的公有领域真人语音切片（`assets/audio/real_voice/`）

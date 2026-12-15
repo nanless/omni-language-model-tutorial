@@ -1,5 +1,7 @@
 # 试听资产核对与配对盲听记录
 
+[English](#english)
+
 ## 先核对信号
 
 在仓库根目录运行以下命令。无须声卡或网络，脚本只读文件。试听前请调低设备音量。没有音频设备时，可按每段的文字说明、时间窗和信号测量复算。
@@ -83,3 +85,17 @@
 | 每对匿名评分、故障次数、声调与擦音等伪影描述 | 未采集 |
 | 统计单位、配对差、95% 置信区间 | 未估计 |
 | 等效文字提示、键盘与屏幕阅读器验证 | 未验证 |
+
+## English
+
+Run `.venv/bin/python scripts/audit_audio_inventory.py` (or `--json`) from the repository root with no sound card or network required. Lower device volume before playback; without audio hardware, verify every contrast from the waveform measurements and time windows above.
+
+The repository ships **121 files** (16 kHz, 16-bit PCM): 112 synthetic WAVs across 18 chapter manifests (36 shared-gain groups; check pre-export scaling via `--check` and `--guide`) plus 9 individually leveled LibriVox clips (`assets/audio/real_voice/MANIFEST.json`, Public Domain Mark 1.0). The 16 planned anchors in `HB-05` are listed separately.
+
+Without listening, the audit checks four PCM cues: Ch 3 splice jump (`1.058` hard cut vs `0.123` OLA at frame 7680), Ch 9 low-RMS blocks (`22/128` vs `23/128`) and clipping, Ch 12 `>4 kHz` fricative share (`18.39%` wideband vs `<0.001%` HFP/PSTN), and Ch 19 tones (Tone 2 `182–225 Hz`, Tone 4 `213–148 Hz`, flat `~193 Hz`).
+
+Real-voice provenance was verified on `2026-12-13` against Internet Archive `sestinas_1808_librivox` (3 source MP3s with locked SHA-256). With FFmpeg installed, `--source-dir ../sestinas --json` checks all nine 2.4 s windows (at 20, 50, and 80 s), giving zero-lag Pearson correlations between `0.999875` and `0.999987`.
+
+For offline paired listening, `scripts/listening_panel.py` prepares anonymized AB/BA panels for `plc`, `rvq`, or `tone` while preserving shared export gains and inserting one identical-PCM Ch 2 sanity pair. Rehearse with `--mode rehearsal` outside the repository and keep `key.json` separate from listener folders.
+
+Real-listener sessions require `--mode panel`, documented informed consent, withdrawal and deletion procedures, and `--consent-confirmed` during analysis (10,000-resample listener-level bootstrap 95% CI). **No live human listening scores or preference rankings are recorded here yet**; never relabel rehearsal data as human results.

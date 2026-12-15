@@ -19,6 +19,20 @@ license-files = [
 authors = [
   {name = "Omni-LM Tutorial Contributors"}
 ]
+# License Trove classifiers are omitted because SPDX `license` above supersedes them per PEP 639
+# (dual-licensed MIT for code/scripts and CC-BY-NC-SA-4.0 for textbook/docs/figures).
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Education",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Education",
+  "Topic :: Multimedia :: Sound/Audio :: Speech",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
   "numpy==2.5.3",
   "matplotlib==3.11.2",
@@ -28,6 +42,11 @@ dependencies = [
   "fonttools==4.65.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/nanless/omni-language-model-tutorial"
+Repository = "https://github.com/nanless/omni-language-model-tutorial"
+Issues = "https://github.com/nanless/omni-language-model-tutorial/issues"
+
 [project.scripts]
 first-omni-lab = "codes.chapters.ch00.first_omni_lab:main"
 ch00-exercises = "codes.chapters.ch00.chapter00_exercises:main"
@@ -35,3 +54,15 @@ ch00-exercises = "codes.chapters.ch00.chapter00_exercises:main"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["codes*", "scripts*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+scripts = [
+  "book_manifest.json",
+  "inline_layout.js",
+  "pdf_math.js",
+  "evidence_search.html",
+  "figure_en_translations.json",
+  "course_home/*",
+  "course_home_en/*",
+]

@@ -2,7 +2,7 @@
 
 本页按图号连接中英正文、图像、绘图函数和数值报告。每行最后一栏是人工整理的读图条件。先看两组数能否比较，再沿连线核对信息或时间方向。插图文件名中的旧章号只用来定位文件，所属章节以正文中的实际插图为准。
 
-打印或缩小后难以分辨线条时，可查[十张图的灰度读法](figure-grayscale.md)。[English summary](#english) · [Reading ten figures in grayscale](figure-grayscale.md#english).
+打印或缩小后难以分辨线条时，可查[十四张图的灰度读法](figure-grayscale.md)。[English summary](#english) · [Reading 14 figures in grayscale](figure-grayscale.md#english).
 
 ## 怎样复查
 
@@ -20,7 +20,7 @@
 - 概念图的连线可能表示先修、数据传递、计算次序、条件转移或比较关系。`arrows` 标注显式箭头调用，辅助函数内部的路径须连同函数定义阅读。只看箭头不能推出因果效应。
 - 图面检查逐文件验证 160 DPI、不透明和色彩模式。连续色块和显式保留的频谱图采用 RGB，其余使用 P 调色板。`axes` 给出源码中显式的轴名、范围、刻度和图例调用。自动刻度需要看成图。`style_cues` 记录点型、线型或填充纹理，缺失时检查是否另有文字、位置或形状提示。
 - `audit_figure_layout.py --lang both --fail-on-error` 在临时目录内用实时 Agg 渲染器重绘全部 `169` 对双语图（不改仓内文件），执行 5 项核验：(a) 二维容器防溢出（横纵溢出 `> 2 px`）；(b) 去重文本碰撞：合并双轴刻度后检出 `ox/oy > 4 px`、重叠比 `> 15%` 及标题碰撞 `> 2 px`；(c) 图例与徽章遮挡（重叠 `> 2 px`）。
-- 同一脚本同时核查：(d) A4 有效打印字号底线（按 `180 × 220 mm` 折算，`< 4.5 pt` 报错、`< 5.2 pt` 告警）；(e) 双语字体与数学排版告警（`font_manager`、`mathtext` 与缺字告警）。
+- 同一脚本同时核查：(d) A4 有效打印字号底线，按 `180 × 220 mm` 折算默认告警，加 `--strict-font-floor` 可对 `< 4.5 pt` 严格报错；(e) 双语字体与数学排版告警（`font_manager`、`mathtext` 与缺字告警）。单图定向排查可加 `--only <figID> --errors-only`。
 - `estimated_literal_font_px_by_width` 以最小显式字号、DPI 和图片宽度估算整图缩至 375 或 960 像素时的字高。它不含最终字体替换、排版调整和浏览器缩放。缩小后先检查两端刻度、重叠标签和虚实线，必要时通过原图链接放大。脚本不判定翻译自然度、灰度可辨性或真实阅读体验。
 
 ## 入口 SVG
@@ -218,10 +218,10 @@
 
 This index maps all **169 bilingual PNG pairs** (`99` quant + `70` concept; `12` RGB heatmaps + `157` palette-`P` per language), **99 JSON reports** (`729` numeric paths, `53` domain oracles), and **6 entry SVGs** to chapters, source functions, and reading boundaries.
 
-For print or grayscale reading, see [Reading ten figures in grayscale](figure-grayscale.md#english). Run the four verification commands above from the repository root:
+For print or grayscale reading, see [Reading 14 figures in grayscale](figure-grayscale.md#english). Run the four verification commands above from the repository root:
 
 - `scripts/figure_evidence.py` checks all 169 index rows, captions, 160 DPI PNG modes, SVG accessibility, and static provenance (use `--figure 80b` or `--json`).
 - `scripts/portable_figure_report_checks.py` verifies embedded PNG SHA-256 digests, all 99 report schemas (`729` paths), and all `53` domain oracles.
-- `scripts/audit_figure_layout.py --lang both --fail-on-error` re-renders all 169 bilingual pairs in a temp dir and checks 2D box overflow, text/legend/badge overlaps, A4 print font floor, and ZH/EN font warnings.
+- `scripts/audit_figure_layout.py --lang both --fail-on-error` re-renders all 169 bilingual pairs in a temp dir and checks 2D box overflow, text/legend/badge overlaps, A4 print font floor (optional `--strict-font-floor` for strict `<4.5 pt` checks; `--only <figID> --errors-only` for single-figure checks), and ZH/EN font warnings.
 
 Static and geometric checks verify provenance and legibility, but do not replace human review of translation phrasing, grayscale contrast, or physical print readability.

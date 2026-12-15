@@ -6,7 +6,10 @@ on:
     paths:
       - '.github/workflows/pages.yml'
       - 'scripts/__init__.py'
+      - 'scripts/build_markdown_helpers.py'
       - 'scripts/build_site.py'
+      - 'scripts/manifest_utils.py'
+      - 'scripts/publication_inputs.py'
       - 'scripts/run_portable_ci.py'
       - 'scripts/stage_pages.py'
       - 'scripts/release_record.py'
@@ -22,6 +25,7 @@ on:
       - 'reports/bilingual_conditions.tsv'
       - 'docs/glossary.md'
       - 'docs/evidence-review.md'
+      - 'docs/figure-evidence.md'
       - 'docs/benchmark-sources.md'
       - 'chapters/*.md'
       - 'chapters_en/*.md'
@@ -82,7 +86,7 @@ jobs:
         with:
           node-version: '22'
       - name: Install locked zero-GPU Python dependencies
-        run: pip install -r requirements.txt
+        run: python -m pip install -r requirements.txt
       - name: Verify exact workspace before staging
         env:
           PYTHONUTF8: "1"

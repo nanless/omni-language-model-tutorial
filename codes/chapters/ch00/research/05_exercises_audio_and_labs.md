@@ -165,7 +165,7 @@ pip install -r requirements.txt
 
 ## 5. 六个升级版免安装离线浏览器互动实验室与校验指南（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
 
-`assets/readme/lab/` 目录已完整发布 **6 个单文件、零构建、零 CDN、可双击离线运行的双语浏览器互动实验室**：含 **5 个音频/WebAudio 实验室**（`lab01`、`lab03`、`lab04`、`lab05`、`lab06`）与 **1 个纯视觉多流调度实验室**（`lab02`），全部通过 `node assets/readme/lab/export-labs.mjs --check --verbose` 验证。
+`assets/readme/lab/` 目录已完整发布 **6 个单文件、零构建、零 CDN、可双击离线运行的双语浏览器互动实验室**：含 **1 个 WebAudio `AudioContext`、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 视觉实验室**（`lab02`），全部通过 `node assets/readme/lab/export-labs.mjs --check --verbose` 验证。
 
 六个实验室共享四项工程约束：暖色高对比度无障碍配色、兼容 `file://` 的 `?lang=zh|en` 实时双语切换、全部含音频实验禁用自动播放并锁定固定导出增益（附音量安全提示），以及至少一个一键触发的**“关键反例”**开关。其中 **Lab 5** 与 **Lab 6** 进一步面向初学者采用聚焦分页组织：**Lab 5** 划分为 **4 个聚焦标签页**逐一拆解音频强化学习四大算法，**Lab 6** 划分为 **`6A / 6B` 2 个聚焦标签页**分别承载第 13 章异构量化显存与第 15 章 FOA 空间声场，避免多算法同屏堆叠造成过载。
 
@@ -191,7 +191,11 @@ pip install -r requirements.txt
 ```bash
 # 规范一键全量核验 6 个实验室（含详细数值与 ?lang=en 零 CJK 报告）
 node assets/readme/lab/export-labs.mjs --check --verbose
+# 可选：本机 Chrome/Chromium 无头 CDP 浏览器烟测（零 npm 依赖）
+node assets/readme/lab/check-labs-browser.mjs
 ```
+
+如需在真实无头浏览器中检验 Canvas 渲染、音频安全提示与 `?lang=en` 切换，可直接运行零 npm 依赖的 CDP 烟测脚本 [`assets/readme/lab/check-labs-browser.mjs`](../../../../assets/readme/lab/check-labs-browser.mjs)。
 
 如需针对单个纯数学核执行独立的 Node.js ↔ Python 跨语言逐项对拍，可直接抽取 `<script id="lab-model">` 中的 `Lab2` 并与 `ch04/core/delay_pattern.py` 中的 `generalized_delay_schedule` 实时比对：
 
@@ -246,15 +250,20 @@ print("Node Lab2 <-> Python generalized_delay_schedule parity OK:", grid.shape)
 单元测试遵循**非循环验证原则**：所有数值断言均来自纸笔闭式解析解（Nyquist 混叠频率、SQNR 理论值、CTC 6 路径穷举和）、中心有限差分梯度核对（STE、CTC、DPO、SimPO、GRPO、DiffRO 相对误差 `< 1e-6`）或物理守恒律（Parseval 能量守恒、CTMC 概率守恒与 $\mathrm{SO}(3)$ 等变性），不以被测函数自身的输出作为期望值。
 
 ```bash
-# 1. 运行全书 330+ 项单元测试（覆盖 ch00-ch19、三篇附录与对抗门禁）
+# 1. 运行全书 600 项单元测试（覆盖 ch00-ch19、三篇附录与对抗门禁）
 .venv/bin/python -m unittest discover -s tests -v
 
-# 2. 执行音频、99 份分图报告（169 张插图）、6 个实验室、语言栏、文风与双语质量门禁
+# 2. 执行音频、99 份分图 JSON 报告（729 条数值路径 + 53 项领域预言机，覆盖 169 张双语插图）、6 个实验室、版面/证据审计与双语 CI 门禁
 .venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --check
 .venv/bin/python scripts/portable_figure_report_checks.py
 node assets/readme/lab/export-labs.mjs --check
+# 可选：无头 Chrome/Chromium CDP 浏览器烟测
+node assets/readme/lab/check-labs-browser.mjs
 .venv/bin/python scripts/language_bars.py --check
 .venv/bin/python scripts/style_lint.py --strict
+.venv/bin/python scripts/style_lint.py --strict --en
+.venv/bin/python scripts/audit_figure_layout.py --lang both --fail-on-error
+.venv/bin/python scripts/figure_evidence.py
 .venv/bin/python scripts/quality_check.py
 .venv/bin/python scripts/quality_check_en.py
 .venv/bin/python scripts/run_portable_ci.py
@@ -265,6 +274,6 @@ node assets/readme/lab/export-labs.mjs --check
 ## 延伸与关联导航
 
 - 从零 GPU 练习进阶到端到端生产实战（工作坊 1：亚 400 ms WebRTC + MCP 语音智能体；工作坊 2：双语 Omni LoRA 微调与量化部署）：详见 [手册 07 · 端到端 Voice Agent 与 Omni 微调综合实战](07_capstone_voice_agent_and_omni_sft.md)。
-- 全书 25 章、8 篇手册、169 张双语插图与 99 份量化报告权威总清单：详见 [`scripts/book_manifest.json`](../../../../scripts/book_manifest.json) 与 [`COVERAGE.md`](../COVERAGE.md)。
+- 全书 25 章、8 篇手册、169 张双语插图与 99 份量化报告权威总清单：详见 [`scripts/book_manifest.json`](../../../../scripts/book_manifest.json) 与 [`COVERAGE.md`](../COVERAGE.md)；配套维护文档见 `docs/figure-evidence.md` 与 `docs/README.md`，工作区协作技能见 `.agents/skills/omni-audio-lab-authoring/SKILL.md`、`.agents/skills/omni-figure-pipeline/SKILL.md` 与 `.agents/skills/omni-exercises-and-kernels/SKILL.md`。
 - 第三方组件与真实短语音锚点许可登记：详见 [`THIRD_PARTY.md`](../THIRD_PARTY.md)。
 - 评测红线、初学者 Top-10 速查卡、定量榜单快照与四层许可审计：详见 [手册 06 · 语料、榜单、许可与勘误总账](06_benchmarks_errata_and_licenses.md)。

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b670ffbb8d3a">
+<meta name="tutorial-source-digest" content="92e8be227e0b">
 <title>手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -500,7 +500,7 @@ window.MathJax = {
     <div class="content">
       <h1>手册 03 · 预训练、多模态 SFT 与音频 RL 源码实录（HB-03）</h1>
 <blockquote>
-<p><strong>手册定位</strong>：本手册对应正文 <a href="../09_data-engineering-and-multimodal-pretraining.html">第 9 章</a>（音频数据工程与全模态预训练）、第 10 章（对齐与音频 RL）及附录 C <code>§22.1</code>，按<strong>“20 行 Hello-World + 参数红线 → 核心源码解剖（<code>ms-swift</code>）→ 工业级 SFT / <code>verl-omni</code> RL / 数据工程配方 → 后置参考字典与排障矩阵”</strong>四步展开，帮助初学者先在 3 条样本上验证全链路无误，再平滑扩展至多卡 MoE 与强化学习。</p>
+<p><strong>手册定位</strong>：本手册对应正文 <a href="../09_data-engineering-and-multimodal-pretraining.html">第 9 章</a>（音频数据工程与全模态预训练）、<a href="../10_sft-preference-and-audio-rl.html">第 10 章</a>（对齐与音频 RL）及 <a href="../22_appendix-advanced-math.html">附录 C</a> <code>§22.1</code>，按<strong>“20 行 Hello-World + 参数红线 → 核心源码解剖（<code>ms-swift</code>）→ 工业级 SFT / <code>verl-omni</code> RL / 数据工程配方 → 后置参考字典与排障矩阵”</strong>四步展开，帮助初学者先在 3 条样本上验证全链路无误，再平滑扩展至多卡 MoE 与强化学习。</p>
 <p><strong>证据徽章</strong>：本页按 <a href="index.html"><code>README.md</code></a> 约定标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；全部上游仓库 URL 与四层许可均与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 对齐。端到端双语 LoRA 综合实战详见 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 工作坊 2</a>。</p>
 </blockquote>
 <hr />
@@ -665,7 +665,7 @@ uv pip install -e ~/src/verl-omni --no-deps
 </tr>
 <tr>
 <td style="text-align: left;"><strong>文本回放比例 $\rho_{\mathrm{txt}} \approx 0.5$</strong></td>
-<td style="text-align: left;">在音频指令微调中按 30%～50% 混入纯文本指令回放样本</td>
+<td style="text-align: left;">在音频指令微调中按 30%～50% 混入纯文本指令回放样本（多流 SFT 掩码与抗遗忘机理见 <a href="../../figures/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a> 与 <a href="../10_sft-preference-and-audio-rl.html">第 10 章</a>）</td>
 <td style="text-align: left;">纯音频单任务微调不加回放会触发“语音税”遗忘，逻辑推理、代码与多轮遵循能力大幅滑坡</td>
 </tr>
 <tr>
@@ -896,12 +896,12 @@ swift rlhf \
 </blockquote>
 <h4 id="h4-配方-b-一句话看懂-grpo-家族演进与策略开关对照-a-一手源码核验">配方 B：一句话看懂 GRPO 家族演进与策略开关对照（<code>[A-一手源码核验]</code> / <code>[B-官方文档与论文]</code>）</h4>
 <p>初学者看到 6 个缩写连珠炮般出现容易发怵。其实它们全部源自标准 GRPO 在语音与 MoE 上暴露出的<strong>三个具体现象</strong>，每个改进算法只改了目标函数里的<strong>一小块</strong>：</p>
-<pre><code class="language-text">标准 GRPO 在语音 MoE 上常见的三大故障:
-  ├─ 现象 1：MoE 每次前向路由微抖，token 级比率乘积爆炸 ──► GSPO（改序列级几何平均）/ SAPO（改软门控）
-  ├─ 现象 2：全对/全错组 std=0 梯度归零 + 难长回复被拉长 ──► DAPO（动态重采样 + Clip-Higher + token-mean）
-  └─ 现象 3：除数偏置稀释难题 / 硬裁剪扼杀反思 token    ──► Dr. GRPO（去长度与 std 偏置）/ CISPO（裁剪 IS 权重）
-</code></pre>
-<p>下表列出各算法在 <code>ms-swift</code>、<code>verl</code> 与 <code>TRL</code> 中的精确配置开关（完整数学推导见正文第 10 章 <code>§10.4</code> 与附录 C <code>§22.1</code>）：</p>
+<ol>
+<li><strong>现象 1（MoE 路由抖动致 token 级比率乘积爆炸）</strong>：路由微抖叠加长序列放大方差 → 改用 <strong>GSPO</strong>（序列级几何平均）或 <strong>SAPO</strong>（温度可控软门控），机理与门控曲线详见 <a href="../../figures/fig151_concept_grpo_vs_gspo_moe_routing.png"><code>fig151</code></a> 与 <a href="../../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png"><code>fig158</code></a>。</li>
+<li><strong>现象 2（全对/全错组 $\sigma_r = 0$ 梯度归零与长回复偏置）</strong>：同组奖励退化为常数并诱发冗余扩写 → 改用 <strong>DAPO</strong>（动态重采样 + Clip-Higher + <code>token-mean</code>），零方差坍塌定量曲线见 <a href="../../figures/fig56_ch11_grpo_zero_variance_collapse.png"><code>fig56</code></a> 与 <a href="../../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png"><code>fig158</code></a>。</li>
+<li><strong>现象 3（除数偏置稀释难题与硬裁剪扼杀反思 token）</strong>：长度与标准差归一化扭曲梯度权重 → 改用 <strong>Dr. GRPO</strong>（去长度与标准差除数偏置）或 <strong>CISPO</strong>（直接裁剪重要性权重），门控对比与偏好基线见 <a href="../../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png"><code>fig158</code></a> 与 <a href="../../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png"><code>fig157</code></a>。</li>
+</ol>
+<p>下表列出各算法在 <code>ms-swift</code>、<code>verl</code> 与 <code>TRL</code> 中的精确配置开关；完整音频 RL 谱系图见 <a href="../../figures/fig123_concept_audio_rl_taxonomy.png"><code>fig123</code></a>，数学推导见正文 <a href="../10_sft-preference-and-audio-rl.html">第 10 章</a> <code>§10.4</code> 与 <a href="../22_appendix-advanced-math.html">附录 C</a> <code>§22.1</code>：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（策略算法与出处 / 核心机制修正）"><table>
 <thead>
 <tr>
@@ -982,7 +982,7 @@ python3 -m verl_omni.trainer.main_omni \
   trainer.default_local_dir=&quot;./checkpoints/qwen3_omni_rlvr&quot;
 </code></pre>
 <h3 id="sec-3-2">3.2 面向音频任务的“RLVR + 生成式 Rubric RLHF”混合奖励插件（<code>[B-官方文档与论文]</code>）</h3>
-<p>正文第 10 章指出，音频推理模型若仅靠粗放规则奖励容易触发“文本代理倒置扩展”（<code>Step-Audio-R1</code> <code>arXiv:2511.15848</code>）与“可验证奖励陷阱”（<code>Step-Audio-R1.5</code> <code>arXiv:2604.25719</code>）。在 <code>ms-swift</code> <code>--external_plugins</code> 或 <code>verl-omni</code> <code>reward_manager</code> 中，建议按<strong>三元协同原则</strong>组合可验证规则信号、Rubric 生成式裁判与可微声学奖励（<code>DiffRO</code>）：</p>
+<p>正文 <a href="../10_sft-preference-and-audio-rl.html">第 10 章</a> 指出，音频推理模型若仅靠粗放规则奖励容易触发“文本代理倒置扩展”（<code>Step-Audio-R1</code> <code>arXiv:2511.15848</code>）与“可验证奖励陷阱”（<code>Step-Audio-R1.5</code> <code>arXiv:2604.25719</code>）。音频偏好/RL 谱系、时长偏置与 DuplexPO/MGRD 关键窗口机理详见 <a href="../../figures/fig123_concept_audio_rl_taxonomy.png"><code>fig123</code></a>、<a href="../../figures/fig124_concept_duplexpo_mgrd_windows.png"><code>fig124</code></a>、<a href="../../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png"><code>fig157</code></a> 与 <a href="../../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png"><code>fig158</code></a>。在 <code>ms-swift</code> <code>--external_plugins</code> 或 <code>verl-omni</code> <code>reward_manager</code> 中，建议按<strong>三元协同原则</strong>组合可验证规则信号、Rubric 生成式裁判与可微声学奖励（<code>DiffRO</code>）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（任务类别 / 主可验证准确率奖励）"><table>
 <thead>
 <tr>
@@ -1058,7 +1058,7 @@ if __name__ == &quot;__main__&quot;:
 </code></pre>
 <hr />
 <h2 id="sec-4">4. 大规模音频数据工程：<code>Emilia-Pipe</code>、<code>Lhotse</code> 与 <code>varlen</code> 打包（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
-<p>语音预训练的缩放律研究（Cuervo &amp; Marxer <code>arXiv:2404.00685</code>）证实纯无文本语音 LM 的语言能力随算力扩展比文本 LLM 慢达 3 个数量级，而 <code>TWIST</code>（<code>arXiv:2305.13009</code>）与 <code>AudioPaLM</code>（<code>arXiv:2306.12925</code>）奠定了从预训练文本 LLM 初始化并融合语音词表的工程范式。关于六阶段清洗原理、MinHash/声学指纹去重防污染、音画同步过滤与四模态配比推导，统一由正文 <a href="../09_data-engineering-and-multimodal-pretraining.html">第 9 章</a> 托管，本节聚焦可直接执行的 CLI 与加载器配方。</p>
+<p>语音预训练的缩放律研究（Cuervo &amp; Marxer <code>arXiv:2404.00685</code>）证实纯无文本语音 LM 的语言能力随算力扩展比文本 LLM 慢达 3 个数量级，而 <code>TWIST</code>（<code>arXiv:2305.13009</code>）与 <code>AudioPaLM</code>（<code>arXiv:2306.12925</code>）奠定了从预训练文本 LLM 初始化并融合语音词表的工程范式。关于比特惩罚缩放律（<a href="../../figures/fig155_ch09_scaling_laws_bit_penalty.png"><code>fig155</code></a>）、LSH 去重 S 曲线与合成数据退化（<a href="../../figures/fig156_ch09_lsh_scurve_synthetic_collapse.png"><code>fig156</code></a>）、Emilia 清洗漏斗（<a href="../../figures/fig54_ch11_emilia_data_funnel.png"><code>fig54</code></a>）及五阶段预训练全景（<a href="../../figures/fig122_concept_five_stage_training.png"><code>fig122</code></a>），统一由正文 <a href="../09_data-engineering-and-multimodal-pretraining.html">第 9 章</a> 托管，本节聚焦可直接执行的 CLI 与加载器配方。</p>
 <h3 id="sec-4-1">4.1 <code>Emilia-Pipe</code> 清洗运行配方与 <code>Emilia-YODAS</code> 商用子集隔离（<code>[C-隔离环境复现配方]</code>）</h3>
 <p>Amphion 开源的 <code>Emilia-Pipe</code>（<code>arXiv:2407.05361</code>）源码位于 <code>open-mmlab/Amphion/tree/main/preprocessors/Emilia</code>（24 kHz 清洗），长对话演进版 <code>Emilia2</code>（<code>arXiv:2611.13614</code>，229k h）则剔除 <code>&lt;24 kHz</code> 源并解码为 <strong>44.1 kHz 单声道 float32</strong>。</p>
 <p>启动清洗或拉取公开分片时须区分三套许可：原始 <code>Emilia</code>（101k h）与 <code>Emilia2</code> 均为 <strong>CC-BY-NC-4.0</strong>，仅 <code>Emilia-Large</code> 中的 <strong><code>Emilia-YODAS</code> 子集</strong>（<code>arXiv:2501.15907</code>，114k+ h，<strong>CC-BY-4.0</strong>）在隔离加载时满足商业洁净要求：</p>
@@ -1114,7 +1114,7 @@ print(next(iter(ds[&quot;train&quot;])).keys())
 <ul>
 <li><strong>顺序分片存储（<code>WebDataset</code> / <code>Lhotse Shar</code>）</strong>：将数百万条短音频、转写 JSON 与说话人元数据打包为 256 MiB～1 GiB 连续 <code>.tar</code> 分片，通过对象存储或本地 NVMe 顺序流式读取，彻底消除随机寻道瓶颈。</li>
 <li><strong>时长感知动态分桶（<code>Lhotse</code> <code>DynamicCutSampler</code>）</strong>：按音频时长排序分桶，以每批总时长上限 <code>max_duration</code>（如 180 s～300 s）取代固定 <code>batch_size</code>，把同批填充率压低至 5% 以下；同时原生支持分布式 rank 切分与可断点续训的状态化采样器。</li>
-<li><strong>无填充序列打包（FlashAttention-2 <code>varlen</code> / <code>cu_seqlens</code>）</strong>：在 Stage 2 长上下文多模态预训练（8k～32k token）中，把多段独立的“音频 token + 文本 token”样本首尾拼接成满载序列，既杜绝跨样本注意力泄漏，又消除填充位计算。</li>
+<li><strong>无填充序列打包（FlashAttention-2 <code>varlen</code> / <code>cu_seqlens</code>）</strong>：在 Stage 2 长上下文多模态预训练（8k～32k token）中，把多段独立的“音频 token + 文本 token”样本首尾拼接成满载序列，并施加块对角因果掩码（示意图见 <a href="../../figures/fig148_concept_packing_block_diag_mask.png"><code>fig148</code></a>），既杜绝跨样本注意力泄漏，又消除填充位计算。</li>
 </ul>
 <pre><code class="language-python"># 隔离环境最小配方：Lhotse Shar + DynamicCutSampler + FlashAttention varlen 边界组装
 from lhotse import CutSet
@@ -1337,7 +1337,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
   --zero_stage 2 --bf16 --save_path ./checkpoints/openrlhf_audio_grpo
 </code></pre>
 <h3 id="sec-5-3">5.3 抗遗忘配置增量与多卡排障矩阵（<code>[C-隔离环境复现配方]</code>）</h3>
-<p>五大抗遗忘机制的理论推导（MoLoRA、SALMONN 激活调优、DiVA/DeSTA2.5 蒸馏、文本回放与 Thinker–Talker 解耦）详见正文 <a href="../09_data-engineering-and-multimodal-pretraining.html">第 9 章</a> <code>§9.5</code> 与第 10 章 <code>§10.1–10.2</code>。下表给出可直接套入命令行的配置差分与高频故障定位矩阵：</p>
+<p>五大抗遗忘机制的理论推导（MoLoRA、SALMONN 激活调优、DiVA/DeSTA2.5 蒸馏、文本回放与 Thinker–Talker 解耦）详见正文 <a href="../09_data-engineering-and-multimodal-pretraining.html">第 9 章</a> <code>§9.5</code>、<a href="../10_sft-preference-and-audio-rl.html">第 10 章</a> <code>§10.1–10.2</code> 及多流 SFT 掩码图 <a href="../../figures/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>。下表给出可直接套入命令行的配置差分与高频故障定位矩阵：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（工程目标 / 对应机制与论文）"><table>
 <thead>
 <tr>
@@ -1438,7 +1438,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
 <h2 id="h2-延伸与关联导航">延伸与关联导航</h2>
 <ul>
 <li>语音缩放律、工业清洗、去重防污染与四模态预训练：详见正文 <a href="../09_data-engineering-and-multimodal-pretraining.html">第 9 章 · 音频数据工程与四模态全模态预训练</a>。</li>
-<li>对齐算法数学原理、后 RLVR 音频 RLHF 与完整推导：详见正文第 10 章与附录 C <code>§22.1</code>。</li>
+<li>对齐算法数学原理、后 RLVR 音频 RLHF 与完整推导：详见正文 <a href="../10_sft-preference-and-audio-rl.html">第 10 章 · 多模态 SFT、偏好对齐与音频强化学习</a> 与 <a href="../22_appendix-advanced-math.html">附录 C</a> <code>§22.1</code>（配套图 <a href="../../figures/fig123_concept_audio_rl_taxonomy.png"><code>fig123</code></a>、<a href="../../figures/fig124_concept_duplexpo_mgrd_windows.png"><code>fig124</code></a>、<a href="../../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png"><code>fig157</code></a>、<a href="../../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png"><code>fig158</code></a> 与 <a href="../../figures/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>）。</li>
 <li>端到端双语 Omni LoRA 微调与评测部署综合实战：详见 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 工作坊 2</a>。</li>
 <li>零 GPU 复现 GRPO、GSPO 与 DiffRO 梯度：详见 <a href="05_exercises_audio_and_labs.html">手册 05</a> 中的 <code>E10-01</code>～<code>E10-18</code> 与 Lab 5。</li>
 <li>上游训练框架与许可台账：详见 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 与 <a href="06_benchmarks_errata_and_licenses.html">手册 06</a>。</li>
@@ -1447,7 +1447,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b670ffbb8d3a</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>92e8be227e0b</code></div>
     </footer>
   </main>
 </div>

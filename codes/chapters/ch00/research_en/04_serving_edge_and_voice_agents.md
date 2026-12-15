@@ -795,8 +795,8 @@ async def test_barge_in_backchannel_and_generation_fence():
 
 ## Further Navigation
 
-- Full-duplex five-state machine, backchannel dynamics, and 2026 neural duplex equations: see Chapter 11 (`11_full-duplex-dialogue.md`).
-- Voice Agent latency waterfalls, client acoustic traps, cost economics, and 4-tier QA specs: see Chapter 12 (`12_voice-agent-engineering.md`) and [Handbook 06: Benchmarks, Errata & Licenses](06_benchmarks_errata_and_licenses.md).
-- Streaming Serving Roofline, few-step flow distillation, and heterogeneous quantization proofs: see Chapter 13 (`13_streaming-serving-edge.md`).
+- Full-duplex five-state machine, backchannel dynamics, and 2026 neural duplex equations: see Chapter 11 ([`11_full-duplex-dialogue.md`](../../../../chapters_en/11_full-duplex-dialogue.md)).
+- Voice Agent latency waterfalls, client acoustic traps, cost economics, and 4-tier QA specs: see Chapter 12 ([`12_voice-agent-engineering.md`](../../../../chapters_en/12_voice-agent-engineering.md)) and [Handbook 06: Benchmarks, Errata & Licenses](06_benchmarks_errata_and_licenses.md).
+- Streaming Serving Roofline, few-step flow distillation, and heterogeneous quantization proofs: see Chapter 13 ([`13_streaming-serving-edge.md`](../../../../chapters_en/13_streaming-serving-edge.md)).
 - End-to-end sub-400 ms WebRTC + MCP + dual-channel forensics build: see [Handbook 07: Workshop 1](07_capstone_voice_agent_and_omni_sft.md).
 - Zero-GPU interactive barge-in and heterogeneous quantization labs: see [Handbook 05: Exercises, Audio & Labs](05_exercises_audio_and_labs.md) (Labs 4 and 6; exercise sets `E11`, `E12`, `E13`).

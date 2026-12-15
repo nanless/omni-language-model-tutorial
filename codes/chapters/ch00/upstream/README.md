@@ -50,7 +50,7 @@
 
 1. **离线优先与零外部依赖**：所有 Layer-1 练习、单元测试、双语站点构建与便携 CI 均完全离线运行，不要求本地存在 `_downloads/` 缓存，也不会在默认测试中联网拉取仓库。
 2. **强制禁用 Git LFS 展开**：本地按需检出第三方源码时，始终导出环境变量 `GIT_LFS_SKIP_SMUDGE=1`，并省略子模块递归拉取（`--no-recurse-submodules`），同时清理外层仓库 Git 环境变量，防止误改本教材工作区。
-3. **稀疏排除巨型权重与语料二进制**：按需读码由 [`fetch_upstreams.py`](fetch_upstreams.py) 自动写入 **42 条稀疏排除规则**，仅检出源码、配置、构建定义及 `LICENSE`/`NOTICE` 文本，跳过权重（如 `*.safetensors`、`*.pt`、`*.ckpt`、`*.onnx`、`*.gguf`）、媒体（如 `*.wav`、`*.flac`、`*.mp3`、`*.mp4`）、动态库（如 `*.so`、`*.dylib`、`*.dll`）与大归档（如 `*.tar.*`、`*.zip`、`*.parquet`、`*.arrow`、`*.h5`、`*.npz`）。稀疏排除属于工程防护措施，不替代逐仓许可核验。
+3. **稀疏排除巨型权重与语料二进制**：按需读码由 [`fetch_upstreams.py`](fetch_upstreams.py) 自动写入 **42 条稀疏排除规则**，仅检出源码、配置、构建定义及 `LICENSE`/`NOTICE` 文本，跳过 `*.safetensors`、`*.bin`、`*.pt`、`*.pth`、`*.ckpt`、`*.onnx`、`*.gguf` 等权重文件、媒体（如 `*.wav`、`*.flac`、`*.mp3`、`*.mp4`）、动态库（如 `*.so`、`*.dylib`、`*.dll`）与大归档（如 `*.tar.*`、`*.zip`、`*.parquet`、`*.arrow`、`*.h5`、`*.npz`）。稀疏排除属于工程防护措施，不替代逐仓许可核验。
 4. **独立虚拟环境隔离**：检出上游源码不会向主 `.venv` 安装 PyTorch、CUDA、Rust 或 C++ 依赖，也不代表上游项目已编译、执行或复现论文指标；如需运行重型配方，请按 [Layer-2 手册](../research/README.md) 在仓外独立环境中操作。
 
 ## 只读核验与按需稀疏拉取工作流（`fetch_upstreams.py`）
@@ -72,7 +72,7 @@
 .venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --dry-run --tier permissive
 .venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --dry-run --ids C1-01,C1-02
 
-# 4. 强著佐权（GPL-3.0）与非商用科研仓库须显式确认对应标志才允许演练或拉取
+# 4. 强著佐权（GPL-3.0/AGPL-3.0）与非商用科研仓库须显式确认对应标志才允许演练或拉取
 .venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --dry-run --ids C9-08 --allow-copyleft
 .venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --dry-run --ids C1-03 --allow-non-commercial
 

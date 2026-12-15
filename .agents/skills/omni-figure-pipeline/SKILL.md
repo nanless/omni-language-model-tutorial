@@ -9,7 +9,7 @@ description: >-
 
 # Omni Figure Pipeline Runbook
 
-Ground truth: **169 + 169** bilingual PNGs (**99** quant: 44 Part 1 + 55 Part 2; **70** concept; **12** 24-bit RGB heatmaps `fig02/16/32/34/35/37/40/42/51/71/84/161`), **99** JSON reports (**729** numeric schema paths, **53** domain oracles, **2,781** SHA-256 digests), **3,336** exact EN translation keys + **2** figure overrides, and **6** README SVGs.
+Ground truth: **169 + 169** bilingual PNGs (**99** quant: 44 Part 1 + 55 Part 2; **70** concept; **12** 24-bit RGB heatmaps `fig02/16/32/34/35/37/40/42/51/71/84/161`), **99** JSON reports (**729** numeric schema paths, **53** domain oracles, **2,781** SHA-256 digests), **3,336** exact EN translation keys + **14** figure-specific overrides across **2** figures (`fig133`: 12, `fig153`: 2), and **6** README SVGs.
 
 ## 1. Styling & Raster Format Contract
 
@@ -30,13 +30,17 @@ Ground truth: **169 + 169** bilingual PNGs (**99** quant: 44 Part 1 + 55 Part 2;
    ```
 3. Extract any new untranslated CJK strings into a staging JSON and add exact EN entries to `scripts/figure_en_translations.json`:
    ```bash
-   .venv/bin/python scripts/make_figures_en.py --extract-missing /tmp/missing_en.json
+   .venv/bin/python scripts/make_figures_en.py scripts/make_quant_part2.py --extract-missing /tmp/missing_en.json
    ```
+   > `--extract-missing` ALSO writes PNGs into `figures_en/`. Pass only the touched generator script during extraction, then always run `.venv/bin/python scripts/make_figures_en.py --strict-layout` after adding translations.
 4. Regenerate EN figures with strict overflow/tick-overlap enforcement:
    ```bash
    .venv/bin/python scripts/make_figures_en.py --strict-layout
    ```
    > Pass specific script names only when `scripts/figure_en_translations.json` did NOT change. Any edit to `figure_en_translations.json` or `make_figures_en.py` invalidates `TranslationTableDigest` / `TranslationScriptDigest` on ALL 169 `figures_en/*.png` and requires a full run with no subset filter.
+5. **Generator typography & routing gotchas**:
+   - `scripts/make_quant_part2.py`: `CHAPTER_BY_TAG` retains pre-renumbering legacy mappings (`"ch09": "ch11"`, `"ch10": "ch12"`, `"ch11": "ch10"`, etc.). Any new Part-2 figure using modern chapter tags MUST register its prefix in `FIGURE_CHAPTER_OVERRIDES`, or its JSON report silently routes to the wrong chapter.
+   - `scripts/quant_style.py`: both `make_quant_part1.py` and `make_quant_part2.py` enforce `8.0 pt` (`DEFAULT_MIN_FONT_PT`) via `audit_figure_typography(fig)`, which requires non-empty `fig._suptitle`, font floor compliance, and `style_dual_axis()` for `twinx`. On macOS `PingFang SC`, bold uses weight `600` via `configure_quant_rcparams()` / `_resolve_bold_weight()`, auto-restored to `"bold"` in EN by `make_figures_en.py`.
 
 ## 3. Safe Runtime-Instrumented Pruning of `figure_en_translations.json`
 
@@ -48,7 +52,7 @@ NEVER prune `scripts/figure_en_translations.json` with static regex/grep—many 
 
 ## 4. Layout Audit & Multimodal PNG QA Checklist
 
-Run automated layout checks (use `--only fig143` during fast iteration, full `--lang both` before commit):
+Run automated layout checks. Use `--only <figID> --errors-only` for fast single-figure checks, full `--lang both --fail-on-error` before commit, and `--strict-font-floor` when enforcing hard A4 effective-pt gating instead of the default `WARN` severity:
 ```bash
 .venv/bin/python scripts/audit_figure_layout.py --lang both --fail-on-error
 ```
@@ -76,8 +80,13 @@ When adding, renumbering, or deleting any figure, update ALL 8 locations atomica
 | Modified Upstream File | Invalidated Figures / Digests | Required Rebuild |
 |---|---|---|
 | `scripts/book_manifest.json` | `fig26` (Part 1), `fig67` (Part 2) via `ASR_TABLE_INPUTS` | `make_quant_part1.py`, `make_quant_part2.py`, `make_figures_en.py` |
+| `reports/benchmark_sources.json`, `scripts/asr_plot_data.py`, `scripts/benchmark_evidence.py` | `fig26` (Part 1), `fig67` (Part 2) via `ASR_TABLE_INPUTS` | `make_quant_part1.py`, `make_quant_part2.py`, `make_figures_en.py` |
 | `codes/chapters/ch00/SOURCES.lock.json` | `fig68` (Part 2) via `PART2_LOCKFILE_INPUTS` | `make_quant_part2.py`, `make_figures_en.py` |
 | `reports/snapshots/2026-12.json` | `fig26`, `fig49`, `fig52`, `fig53`, `fig67` | `make_quant_part1.py`, `make_quant_part2.py`, `make_figures_en.py` |
+| `codes/chapters/ch00/io_contracts.py` | All 99 quant PNGs (Part 1 + Part 2) + EN twins | `make_quant_part{1,2}.py` + `make_figures_en.py` |
+| `codes/chapters/ch00/core/math_foundations.py` or `ch00/quickstart_demo.py` | All 44 Part 1 quant PNGs + EN twins | `make_quant_part1.py` + `make_figures_en.py` |
+| `scripts/figure_dependencies.py` | All 55 Part 2 quant PNGs + EN twins | `make_quant_part2.py` + `make_figures_en.py` |
+| `codes/chapters/ch10/core/data_curriculum_mixer.py` | `fig54` (`ch09`, explicit dep in `portable_figure_report_checks.py`) | `make_quant_part2.py` + `make_figures_en.py` |
 | `codes/chapters/**/core/*.py` (imported by Part 2) | Auto-tracked per chart via `scripts/figure_dependencies.py` | `make_quant_part2.py` + `make_figures_en.py` |
 | `scripts/quant_style.py` | All 99 quant PNGs (`SourceScriptDigest`) + EN twins | `make_quant_part{1,2}.py` + `make_figures_en.py` |
 | `scripts/figure_en_translations.json` / `make_figures_en.py` | All 169 `figures_en/*.png` (`TranslationTableDigest` / `TranslationScriptDigest`) | Full `make_figures_en.py --strict-layout` |

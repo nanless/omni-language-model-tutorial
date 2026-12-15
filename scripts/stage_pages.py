@@ -155,8 +155,7 @@ def stage(directory: Path) -> None:
         body = re.sub(r'href="\.\./chapters/([^"#]+)\.md', r'href="../site/\1.html', body)
         body = re.sub(r'href="\.\./codes/chapters/ch00/research/([^"#]+)\.md',
                       r'href="../site/research/\1.html', body)
-        if stem in {"replay-duplex", "evidence-review"}:
-            body = body.replace("<h2>English</h2>", '<h2 id="english">English</h2>')
+        body = body.replace("<h2>English</h2>", '<h2 id="english">English</h2>')
         if stem == "evidence-review":
             from scripts.evidence_search import index_rows, render_search
             body = render_search(index_rows()) + body
