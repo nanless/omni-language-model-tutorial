@@ -1,8 +1,8 @@
 # 文档索引 · Documentation Index
 
-本目录收录《全模态与语音语言模型教程》的 **15 份活跃配套文档**，分为读者指南（随 GitHub Pages 同步发布为离线 HTML）、单一事实源与证据总账、以及维护者质检与发布手册三类。面向编程代理的自动化操作规程（Agent Operational Runbooks）请参见仓库根目录下的 `.agents/skills/`。
+本目录收录《全模态与语音语言模型教程》的 **16 份活跃配套文档**，分为读者指南（随 GitHub Pages 同步发布为离线 HTML）、单一事实源与证据总账、以及维护者质检与发布手册三类。面向编程代理的自动化操作规程（Agent Operational Runbooks）请参见仓库根目录下的 `.agents/skills/`。
 
-This directory indexes all **15 active companion documents** for *Omni & Speech Language Model Tutorial*, grouped into reader-facing guides (staged as HTML on GitHub Pages), single-source-of-truth (SSOT) evidence ledgers, and maintainer QA & release playbooks. For agent operational runbooks, see `.agents/skills/` at the repository root.
+This directory indexes all **16 active companion documents** for *Omni & Speech Language Model Tutorial*, grouped into reader-facing guides (staged as HTML on GitHub Pages), single-source-of-truth (SSOT) evidence ledgers, and maintainer QA & release playbooks. For agent operational runbooks, see `.agents/skills/` at the repository root.
 
 ## 1. 读者指南 · Reader-Facing Guides (Staged to GitHub Pages HTML)
 
@@ -34,6 +34,7 @@ This directory indexes all **15 active companion documents** for *Omni & Speech 
 | [exercise-checks.md](exercise-checks.md) | 中英双语 / Bilingual | 338 道正文练习 + 4 道 CLI 扩展（751 数值项与 57 迁移对照）核验说明 / Verification manual for 342 exercise mappings, 751 numeric checks, and 57 transfer controls. |
 | [pdf-reading-check.md](pdf-reading-check.md) | 简体中文 / ZH | 合订本 PDF 构建比对方法与每版视觉/读屏抽查表（中文主本）/ Bound PDF build comparison and per-release visual/screen-reader checklist (ZH). |
 | [pdf-reading-check-en.md](pdf-reading-check-en.md) | English / EN | English companion for bound PDF build comparison and per-release reading checks. |
+| [errata-2026-12-15.md](errata-2026-12-15.md) | 中英双语 / Bilingual | 本版 49 组修订的复算入口与适用条件 / Reproduction notes for the 49 correction groups. |
 | [release-verification.md](release-verification.md) | 中英双语 / Bilingual | 全量离线质检、正式双册 PDF 构建、Pages 暂存发布与回退演练手册 / End-to-end release verification, bound PDF build, staging, and rollback playbook. |
 
 ## 4. `reports/` 机器可读证据台账（13 份） · Machine-Readable Evidence Ledgers
