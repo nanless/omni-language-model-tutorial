@@ -304,7 +304,7 @@ const Lab2 = (function () {
       txtTok = Math.round(durSec * 3.5);
       steps = audTok + vidTok + txtTok;
       unmergedAvSteps = Math.round(durSec * 25.0) + Math.round(durSec * 2.0) * 256 + txtTok;
-      firstPktMs = 234.0;      // Preserves benchmark reference latency contract
+      firstPktMs = null;       // Position indices alone do not determine latency.
       previewMaxStep = 20;     // 4 seconds in 0.2 s increments (40 ms ticks 0..100)
     } else if (mode === "tmrope80") {
       // Qwen3-Omni 80 ms interleaved [24, 20, 20] (12.5 Hz AuT Delta p_t = 1 + SigLIP2 dynamic patches, no 2 s fixed chunks)
@@ -313,7 +313,7 @@ const Lab2 = (function () {
       txtTok = Math.round(durSec * 3.5);
       steps = audTok + vidTok + txtTok;
       unmergedAvSteps = Math.round(durSec * 25.0) + Math.round(durSec * 2.0) * 256 + txtTok;
-      firstPktMs = 234.0;      // Qwen3-Omni verified cold-start first-packet latency (arXiv:2509.17765)
+      firstPktMs = 234.0;      // Qwen3-Omni, Table 2, audio input, concurrency 1.
       previewMaxStep = 20;     // 4 seconds in 0.2 s increments (80 ms ticks 0..50)
     }
 
@@ -891,8 +891,15 @@ const Lab2 = (function () {
         : `Modal breakdown: ${m.audTok.toLocaleString()} audio + ${m.vidTok.toLocaleString()} video (64p/f) + ${m.txtTok.toLocaleString()} text (${(m.unmergedAvSteps / m.steps).toFixed(1)}x shorter than unmerged 256p AV).`)
       : I18N[state.lang].gSteps;
 
-    document.getElementById("outLatency").textContent = `${Math.round(m.firstPktMs)} ms`;
-    document.getElementById("barLatency").style.width = `${Math.min(100, (m.firstPktMs / 700) * 100)}%`;
+    const missing = m.firstPktMs === null;
+    document.querySelector('[data-i18n="mLatency"]').textContent = isTmrope
+      ? (zh ? "音频首包参考" : "Audio reference") : I18N[state.lang].mLatency;
+    document.querySelector('[data-i18n="gLatency"]').textContent = !isTmrope ? I18N[state.lang].gLatency
+      : missing ? (zh ? "40 ms 是位置编码的时间单位，无法据此推算首包延迟。" : "The 40 ms position tick alone gives no first-packet latency.")
+      : (zh ? "Qwen3-Omni 报告表 2 的单路冷启动理论值。音频输入为 234 ms，视频输入为 547 ms。此处未测量模拟序列的耗时。"
+            : "Qwen3-Omni Table 2 estimates cold starts at concurrency one. Audio input takes 234 ms and video input 547 ms. This lab does not time the animated sequence.");
+    document.getElementById("outLatency").textContent = missing ? (zh ? "未给定" : "N/A") : `${Math.round(m.firstPktMs)} ms`;
+    document.getElementById("barLatency").style.width = missing ? "0%" : `${Math.min(100, (m.firstPktMs / 700) * 100)}%`;
 
     document.getElementById("outKv").textContent = fmtMem(m.kvMiB);
     document.getElementById("barKv").style.width = `${Math.min(100, (m.kvMiB / 8192) * 100)}%`;
@@ -974,8 +981,8 @@ const Lab2 = (function () {
     } else {
       box.className = "note-box";
       box.textContent = zh
-        ? `Qwen3-Omni 80 ms 交错预设（arXiv:2509.17765）：升级为频段交错 [24, 20, 20]、每时间单位 80 ms（与 12.5 Hz AuT Δp_t=1 严丝合缝，废除固定 2 秒分块），视觉换用 SigLIP2-So400m（~543M），MoE Talker 仅消费离散文本 token 并直连底层多模态特征，Code2Wav 冷启首包 234 ms；${durEff} s 总 token ${m.steps.toLocaleString()}（${m.audTok} 音 + ${m.vidTok} 视 + ${m.txtTok} 文）！`
-        : `Qwen3-Omni 80 ms Interleaved Preset (arXiv:2509.17765): Frequency-interleaved [24, 20, 20] at 80 ms/tick (1:1 with 12.5 Hz AuT Delta p_t=1, no fixed 2 s chunks) + SigLIP2-So400m (~543M) vision; MoE Talker consumes discrete text tokens + direct bottom multimodal features with 234 ms Code2Wav cold-start lag (${m.steps.toLocaleString()} tokens: ${m.audTok} aud + ${m.vidTok} vid + ${m.txtTok} txt)!`;
+        ? `Qwen3-Omni 80 ms 交错预设（arXiv:2509.17765）：升级为频段交错 [24, 20, 20]、每时间单位 80 ms（与 12.5 Hz AuT Δp_t=1 严丝合缝，废除固定 2 秒分块），视觉换用 SigLIP2-So400m（~543M），MoE Talker 仅消费离散文本 token 并直连底层多模态特征，单路音频输入的 234 ms 总估计中，Code2Wav 占 3 ms。${durEff} s 总 token ${m.steps.toLocaleString()}（${m.audTok} 音 + ${m.vidTok} 视 + ${m.txtTok} 文）！`
+        : `Qwen3-Omni 80 ms Interleaved Preset (arXiv:2509.17765): Frequency-interleaved [24, 20, 20] at 80 ms/tick (1:1 with 12.5 Hz AuT Delta p_t=1, no fixed 2 s chunks) + SigLIP2-So400m (~543M) vision; MoE Talker consumes discrete text tokens + direct bottom multimodal features and the Code2Wav stage accounts for 3 ms of the estimated 234 ms audio cold start (${m.steps.toLocaleString()} tokens: ${m.audTok} aud + ${m.vidTok} vid + ${m.txtTok} txt)!`;
     }
 
     // Exact math details drawer

@@ -139,10 +139,12 @@ async function replay(n, lang) {
     state("step", { stepBadge: "Step 6 / 11" });
     click("#ceToggle");
     state("flatten-600s", { outSteps: /^360,?000 /, outKv: /43\.95 GiB/, sameDuration: /360000 .*45007 / });
-    click("#ceToggle"); click('[data-mode="tmrope80"]');
-    state("TM-RoPE80", { outSteps: /^4,?320 / });
+    click("#ceToggle"); click('[data-mode="tmrope"]');
+    state("TM-RoPE40", { outLatency: /^(未给定|N\/A)$/ });
+    click('[data-mode="tmrope80"]');
+    state("TM-RoPE80", { outLatency: "234 ms", outSteps: /^4,?320 / });
     click('[data-mode="flatten"]'); click('[data-dur="120"]');
-    state("fixed-flat", { outSteps: /^12,?000 / });
+    state("fixed-flat", { outLatency: "150 ms", outSteps: /^12,?000 / });
     click('[data-mode="delay"]');
     state("fixed-delay", { outSteps: /^1,?507 / });
     click("#resetBtn");

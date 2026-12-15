@@ -975,7 +975,8 @@ function verifyLabModelInvariants(lab, modelScript) {
     assert.equal(M.tmropeTick(80), 2, "lab02: 12.5 Hz (80 ms) audio frame must span 2 TMRoPE ticks");
     assert.equal(M.tmropeTick(2000), 50, "lab02: 2 s interleaved chunk must span 50 TMRoPE ticks");
     assert.deepEqual(Array.from(M.MROPE_SECTION), [16, 24, 24]);
-    assert.equal(M.computeMetrics("tmrope", 30, false).firstPktMs, 234);
+    assert.equal(M.computeMetrics("tmrope", 30, false).firstPktMs, null);
+    assert.equal(M.computeMetrics("tmrope80", 30, false).firstPktMs, 234);
     // 4. Key Counterexample: 75 Hz x 8 flattened at 10 min
     const ce = M.computeMetrics("flatten", 600, true);
     assert.equal(ce.steps, 360000);
