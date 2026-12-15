@@ -432,12 +432,12 @@ R_{\mathrm{Mimi}}(Q=8) &= 12.5 \times 8 \times 11 = \mathbf{1{,}100\ \mathrm{bps
 R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{bps}}\ (2.20\ \mathrm{kbps},\ 200\ \mathrm{tok/s},\ \text{Qwen-TTS matched})
 \end{aligned} \tag{3-21}$$
 
-![Figure 16: Quality, intelligibility, and token-rate comparison across Mimi's three truncated bitrates and matched-bitrate Qwen-TTS-12Hz](../figures_en/fig16_ch03_mimi_three_bitrates.png)
+![Figure 16. Mimi at three codebook depths and Qwen-TTS-12Hz. The Mimi 8-codebook scores are unverified historical values.](../figures_en/fig16_ch03_mimi_three_bitrates.png)
 
 **Three Steps to Read Figure 16**:
 
-1. **See the swing inside one model in panel (a)**: Using the exact same Mimi weights, opening truncation from 6-cb to 16-cb lifts `PESQ-WB` (blue bars, cap $4.64$) from `1.99` to `2.88` and `UTMOS` (hatched green, cap $5.0$) from `3.43` to `3.87`; rightmost `Qwen-TTS-12Hz` hits `4.16` `UTMOS`, edging above the `4.09` reference line.
-2. **Use dual y-axes in panel (b)**: Blue-gray bars (left axis) track total discrete token rate jumping `75 → 100 → 200 tok/s`, while brick-red diamonds (right axis) track `STOI` rising steadily from `0.89` to `0.96`.
+1. **Check the sources in panel (a).** The six-codebook Mimi scores of 1.99 PESQ-WB and 3.43 UTMOS come from [DualCodec Table 3, E5](https://arxiv.org/html/2505.13000v1). The 16-codebook scores of 2.88 and 3.87 come from [Qwen3-TTS Table 4](https://arxiv.org/html/2601.15621v1). The eight-codebook scores are unverified historical values. These three columns come from different evaluations.
+2. **Read both axes in panel (b).** Multiply 12.5 frames per second by 6, 8 or 16 codebooks to get 75, 100 or 200 tokens per second. STOI requires reconstructed speech and cannot be inferred from token counts.
 3. **Check the matched-rate callout**: Only across the rightmost two columns at matched `2.20 kbps / 200 tok/s` can we confirm that `Qwen-TTS-12Hz` genuinely leads Mimi 16-cb by **`+0.33 PESQ`**.
 
 <a name="sec-3-3-2"></a>
@@ -471,7 +471,7 @@ Figure 17 plots 17 operating points. A single codec can contribute several point
 | **MOSS-Audio-Tokenizer** (CAT) | **Causal** / 12.5 Hz | $2.00$ | **$3.41$** | **$0.96$** / — | 1.6B pure causal Transformer frontier |
 | **Qwen-TTS-12Hz** (16-cb RVQ) | **Causal** / 12.5 Hz | $2.20$ | $3.21$ (MOSS Tab. 2: $3.19$) | **$0.96$** / **$4.16$** | Causal streaming anchor, 97 ms TTS |
 | **Higgs Audio v2** (8-cb RVQ) | Non-stream / 25.0 Hz | $2.00$ | $3.11$ | $0.85$ / — | Unified speech + music + SFX (comm. lic.) |
-| **Mimi 16-cb / 8-cb** (Split-RVQ) | **Causal** / 12.5 Hz | $2.20$ / $1.10$ | $2.88$ / $2.26$ | $0.94$ / $3.87$ (16-cb) | 80 ms streaming baseline; 8-cb Moshi default |
+| **Mimi 16 / 8 codebooks** (Split-RVQ) | **Causal** / 12.5 Hz | $2.20$ / $1.10$ | $2.88$ / $2.25$ | $0.94$ / $3.87$ (16 codebooks) | The 8-codebook result uses the Mini row in [Llasa Table 1](https://arxiv.org/html/2502.04128v1). See below. |
 | **DualCodec** (G5, six codebooks, 16,384 entries in the first and 4,096 in each remaining layer) | Non-stream / 12.5 Hz | $0.93$ | $2.54$ | $0.92$ / $4.11$ | Sub-kbps low-rate intelligibility frontier |
 | **X-Codec 2.0** (1-cb FSQ $4^8$) | Non-stream / 50.0 Hz | $0.80$ | $2.43$ | $0.92$ / $4.13$ | Flat single stream for plain LLMs (WER $2.47\%$) |
 | **BigCodec** (159M single-cb) | Non-causal / 80.0 Hz | $1.04$ | $2.68$ | $0.93$ / — | Offline high-fidelity 1-cb (MUSHRA $92.3$) |
@@ -482,7 +482,7 @@ Figure 17 plots 17 operating points. A single codec can contribute several point
 **Three Steps to Read Figure 17** (follow the top-left badge `↖ Upper-left (low bitrate + high quality)`):
 
 1. **Trace the dashed teal line.** Sort all 17 points by increasing kbps, breaking ties by decreasing PESQ-WB. Keep only strict score improvements. The survivors are `X-Codec 2.0 (0.80, 2.43)`, `DualCodec (0.93, 2.54)`, `X-Codec (1.00, 2.68)` and `MOSS-Audio-Tokenizer (2.00, 3.41)`. The short table omits X-Codec, which matches BigCodec at 2.68 using 0.04 kbps less. This comparison uses the displayed scores and ignores streaming constraints and listener ratings.
-2. **Trace Mimi's dotted blue truncation trajectory**: Three blue squares step from `6-cb (0.83, 1.99)` to `8-cb (1.10, 2.26)` to `16-cb (2.20, 2.88)`, illustrating why mismatched truncation depths invalidate comparisons; isolated `DAC-1k (1.00, 1.25)` at the bottom highlights pure-acoustic collapse at low bitrate.
+2. **Distinguish the historical point from the retest.** The blue square for Mimi with eight codebooks, `(1.10, 2.26)`, preserves an unverified historical PESQ-WB score. [Moshi Tables 3 and 4](https://arxiv.org/html/2410.00037v1) report ViSQOL, MOSNet and MUSHRA. Table 3-1 uses 2.25 from the Llasa retest. Section 3.1.2 of that paper attributes the Mini entry to Défossez et al.
 3. **Separate reconstruction from generation.** The open ring marks nearby SpeechTokenizer and DAC-4k points. To test how easily a generator predicts a representation, Jin et al. (`arXiv:2612.14317v1`, §3) fix the training data, architecture and steps. For each language, subtract the character error rate of reconstructed recordings from that of speech generated from text. For example, 5% minus 2% gives 3 percentage points. Reconstruction error need not be a lower bound. Evaluate timbre and prosody separately.
 
 ---

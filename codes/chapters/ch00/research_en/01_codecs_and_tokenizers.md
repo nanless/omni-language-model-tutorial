@@ -596,9 +596,9 @@ Complementing Chapter 2's speech SSL coverage (`HuBERT`, `WavLM`, `Whisper`), th
 
 ## 6. Reproduction Pareto Anchors & Canonical Benchmark Pointer (`[B-Official Docs & Paper]`)
 
-Exhaustive codec comparisons live canonically in [`docs/source-authority.md`](../../../../docs/source-authority.md#english), [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) (**Matrix 3**) and [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) (`HB-06`). This section retains only the core Pareto anchors matching §4 recipes, separated by evaluation protocol and condensing `FocalCodec` to two Pareto points.
+Check the paper and configuration in the [metric ledger](../../../../docs/source-authority.md#english) and [HB-06](06_benchmarks_errata_and_licenses.md). The [Matrix 3 snapshot](../../../../reports/snapshots/2026-12.json) preserves historical values. The source of the Mimi 8-codebook score of 2.26 in Figures 16 and 17 remains unverified. [Moshi](https://arxiv.org/html/2410.00037v1) reports ViSQOL, MOSNet and MUSHRA. The 8-codebook row below uses the Llasa retest throughout.
 
-### 6.1 LibriSpeech `test-clean` Signal & Perceptual Anchors (Synced to `2026-12.json` Matrix 3)
+### 6.1 LibriSpeech `test-clean` Signal & Perceptual Anchors (Compare with `2026-12.json` Matrix 3)
 
 | Codec & Primary Source Table | Streaming Rate / Codebook Config & Bitrate | PESQ-WB $\uparrow$ | STOI $\uparrow$ | UTMOS $\uparrow$ | SIM $\uparrow$ |
 | :--- | :--- | :---: | :---: | :---: | :---: |
@@ -609,7 +609,7 @@ Exhaustive codec comparisons live canonically in [`docs/source-authority.md`](..
 | **MOSS-Audio-Tokenizer (8-cb)**<br>`arXiv:2602.10934` Tab. 2 | Causal 12.5 Hz · $8 \times 1024$ RVQ · **1.00 kbps** | 2.87 | 0.94 | N/A | 0.88 |
 | **X-Codec 2.0** *(NC weights)*<br>`2502.04128` / Qwen3-TTS Tab. 4 | Non-streaming 50.0 Hz · 8D FSQ `[4]*8` · **0.80 kbps** | 2.43 | 0.92 | 4.13 | 0.82 |
 | **XY-Tokenizer**<br>`2506.23325` / Qwen3-TTS Tab. 4 | Non-streaming 12.5 Hz · 8-RVQ ($V=1024$) · **1.00 kbps** | 2.41 | 0.91 | 3.98 | 0.83 |
-| **Mimi (8-cb Default)**<br>Moshi (`2410.00037`) | Causal 12.5 Hz · $8 \times 2048$ RVQ · **1.10 kbps** | 2.26 | 0.90 | 3.50 | 0.70 |
+| **Mimi (8 codebooks)**<br>[Llasa Table 1](https://arxiv.org/html/2502.04128v1) labels it Mini and cites Défossez et al. (`2410.00037`) in §3.1.2 | Causal 12.5 Hz · $8 \times 2048$ RVQ · **1.10 kbps** | 2.25 | 0.91 | 3.56 | 0.73 |
 
 > **NeuCodec Separate Protocol Note (`arXiv:2509.09550` Tab. 2)**: The paper reports clean reconstruction on a **CMU-Arctic subset**—`NeuCodec` (635M, 24 kHz decode) scores STOI `0.90`, PESQ `2.04`, WER `2.6%`, `encRTF = 0.018`, while `Distill-NeuCodec` (42M, 24 kHz) achieves STOI `0.91`, PESQ `2.12`, WER `2.8%`, `encRTF = 0.003`. LibriSpeech `test-clean` is evaluated under 10%–20% bit-flip channel noise; keep protocols separate from clean LibriSpeech rows.
 

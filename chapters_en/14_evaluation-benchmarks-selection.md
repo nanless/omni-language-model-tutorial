@@ -142,7 +142,7 @@ Its true $\mathrm{RTF}_{\mathrm{hop}} = \mathbf{1.1375} > 1$ guarantees playback
 
 Formally, the algorithmic framing latency of a chunked model with $L_{\mathrm{la}}$ lookahead frames is $L_{\mathrm{algo}} = D_{\mathrm{hop}}(1 + L_{\mathrm{la}})$—one hop to acquire the current chunk plus $L_{\mathrm{la}}$ future hops (giving `240 ms` at $D_{\mathrm{hop}} = 80\ \mathrm{ms}, L_{\mathrm{la}} = 2$). Whenever $T_{\mathrm{compute}} > D_{\mathrm{hop}}$, each hop incurs net compute debt $T_{\mathrm{compute}} - D_{\mathrm{hop}}$, so queue backlog grows at rate $(\mathrm{RTF}_{\mathrm{hop}} - 1)$ per real-time second: at $91.0\ \mathrm{ms}$ over an $80\ \mathrm{ms}$ hop, lag accumulates at $(91.0 - 80.0)/0.080 = \mathbf{+137.5\ \mathrm{ms/s}}$ (`8.25 s` per minute) until playback underruns.
 
-**Red Line 4: Mandatory artifact-probe release gate**. For speech enhancement, quantization, or ultra-low-bitrate codecs, watching WER or translation scores alone misses severe perceptual damage (see Chapter 13 §13.3.2 & §13.3.4). Geng et al. (`arXiv:2609.26823v2`) showed 6-bit mixed-precision PTQ on Qwen2-Audio leaves FLEURS translation virtually unchanged (`-0.13 chrF`, 95% CI `[-0.41, 0.10]` including zero) while significantly degrading RAVDESS speaker-independent emotion accuracy from `70.12%` to `66.41%` (**`-3.71 pp`**, `[-6.05, -1.37]`, $p = 0.0148$; 7-bit gives `-0.05 chrF` and `-1.17 pp`).
+**Red Line 4. Probe for artifacts.** Check emotional cues after enhancement, quantization or low-bitrate coding. Geng et al. (`arXiv:2609.26823v2`) compared Qwen2-Audio with FP16. The selected 6-bit allocation changed FLEURS by `-0.13 chrF` (95% interval `[-0.41, 0.10]`). RAVDESS accuracy fell from `70.12%` to `66.41%`, a **`-3.71 pp`** difference (95% speaker interval `[-6.05, -1.37]` pp, two-sided sign-flip $p=0.0148$). At 7 bits the differences were `-0.05 chrF` and `-1.17 pp`. The latter interval `[-2.73, 0.20]` pp includes zero.
 
 > **🎧 Hear Red Line 4 Yourself (Direct Cross-Link to Chapter 13 Probe Audios)**: Why does "unchanged WER" not prove "unharmed audio"? Listen to Chapter 13's two counterexamples—[Full-INT4 Vocoder Metallic Buzz](../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav) (vs. [FP32 Clean Reference](../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav)) and [Encoder W4A4 Smeared Fricatives](../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav) (vs. [Safe W4A8](../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav))—to lock in instant auditory intuition.
 
@@ -382,7 +382,7 @@ The five-column table below summarizes **Seed-TTS-Eval** (`2406.02430`) using `W
 | Model (Scale) | Core Paradigm | EN (WER $\downarrow$ / SIM-o $\uparrow$) | ZH (CER $\downarrow$ / SIM-o $\uparrow$) | `test-hard` $\downarrow$ & License Boundary |
 |---|---|---:|---:|---|
 | **Human (Ground Truth)** | Real speech | `2.14` / `0.734` | `1.26` / `0.755` | N/A; includes natural reading slips |
-| **Seed-TTS / MiniMax-Speech** | Closed ref | `2.25/0.762` · `1.65/0.692` | `1.12/0.796` · `0.83/0.783` | `7.59` / N/A; closed commercial baselines |
+| **Seed-TTS / MiniMax-Speech** | Closed ref | `2.25/0.762` · `1.65/0.692` | `1.12/0.796` · `0.83/0.783` | `7.59` / N/A. Chinese CER follows [VoxCPM2 Table 3](https://arxiv.org/html/2606.06928v1). MiniMax originally labeled the column WER |
 | **Qwen3-TTS-12Hz-1.7B** | 12.5 Hz dual-track | **`1.24`** / N/A | `0.77` / N/A | N/A; **Apache-2.0**, [101 ms](https://arxiv.org/html/2601.15621v1) TTFA (1 request, 97 + 4 ms), 195/333 ms at concurrency 3/6 |
 | **CosyVoice 3 (RL, 1.5B)** | LLM+CFM+DiffRO | `1.45` / `0.695` | **`0.71`** / `0.775` | **`5.66`**; **Apache-2.0** (`2505.17589`) |
 | **F5-TTS / Voxtral-4B-TTS** | NAR-CFM / AR+FM | `1.83/0.647` · **`1.23`**/`0.628` | `1.56/0.741` · N/A | `8.67` / N/A; **blocked by `L05/L03` NC** |
@@ -397,10 +397,10 @@ Locked to **LibriSpeech `test-clean`** (2,620 utterances) with explicit causalit
 
 | Codec (Causal Frame) | Rate / Bitrate | PESQ-WB $\uparrow$ | STOI $\uparrow$ | UTMOS / SIM $\uparrow$ | License & Role |
 |---|---|---:|---:|---:|---|
-| **Ground Truth** | — / — | `4.64` | `1.00` | `4.09` / `1.00` | MUSHRA `91.84` ceiling |
+| **Ground Truth** | — / — | `4.64` | `1.00` | `4.09` / `1.00` | Mean MUSHRA for the original audio in [BigCodec Table I](https://arxiv.org/html/2409.05377v1) `91.84 ± 1.31` |
 | **MOSS-Audio-Tokenizer** (Causal 80 ms) | `12.5 Hz` / `2.00 kbps` | **`3.41`** | **`0.96`** | N/A / **`0.95`** | **Apache-2.0** (`2602.10934`) |
 | **Qwen-TTS-Tokenizer-12Hz** (Causal 80 ms) | `12.5 Hz` / `2.20 kbps` | [3.21](https://arxiv.org/html/2601.15621v1) (self-report) | **`0.96`** | **`4.16`** / **`0.95`** | **Apache-2.0** causal anchor |
-| **Mimi (16 / 8 / 6 cb)** (Causal 80 ms) | `12.5 Hz` / `2.20→0.83` | `2.88 / 2.26 / 1.99` | `0.94→0.89` | `3.87→3.43` / `0.87` | **CC-BY-4.0**; 8-cb Moshi default |
+| **Mimi (16 / 8 / 6 codebooks)** (causal 80 ms) | `12.5 Hz` / `2.20 · 1.10 · 0.83 kbps` | `2.88 / 2.25 / 1.99` | `0.94 / 0.91 / 0.89` | `3.87 · 3.56 · 3.43` / `0.87 · 0.73 · —` | **CC-BY-4.0**. Eight codebooks use [Llasa Table 1](https://arxiv.org/html/2502.04128v1). Figure 17 retains the unverified historical 2.26. |
 | **DualCodec / X-Codec2** (Non-causal) | `12.5 / 50 Hz` · `0.93/0.80` | `2.54 / 2.43` | `0.92` | `4.11/N/A` · `4.13/0.82` | X-Codec2 carries `L05` NC taint |
 | **ZipCodec / FocalCodec-S** (Gen Causal) | `6.25 / 50 Hz` · **`0.80`** | N/A (phase-free) | N/A | `3.89/0.98` · `3.85/0.97` | dWER `2.83% / 3.68%`; ultra-low BR |
 
@@ -451,7 +451,7 @@ The 5-column table below anchors tri-modal AV leaders (**Video-MME** always tags
 
 | Omni Model (Scale) | WorldSense $\uparrow$ | Daily-Omni $\uparrow$ | Video-MME $\uparrow$ (Mode Tagged) | Positioning & Long-Audio Context |
 |---|---:|---:|---|---|
-| **Qwen3.5-Omni-Plus** (Closed) | `62.8` | `84.68` | **`83.7`** (`w/ audio`) | [Daily-Omni](https://lliar-liar.github.io/Daily-Omni/) uses 1,175 valid answers out of 1,197 items |
+| **Qwen3.5-Omni-Plus** (Closed) | `62.8` | `84.68` | **`83.7`** (`w/ audio`) | [Daily-Omni](https://lliar-liar.github.io/Daily-Omni/) uses 1,175 valid answers out of 1,197 items. Request-size limits excluded 13 and content filtering excluded 9 |
 | **Gemini 3.1 / 3 Pro** (Closed) | **`65.5`** | `82.79` | **`88.6`** (3 Pro `w/o sub`) | Native audiovisual closed leader |
 | **MiniCPM-o 4.5** (Open 9B) | `55.7` | **`80.2`** | [84.7](https://arxiv.org/html/2604.27393v1) (Short, simplex `w/ audio`) | Cost-effective 9B on-device duplex anchor |
 | **Qwen3-Omni-30B-A3B** (Open) | Think —, Inst `54.0` | `73.60` (Inst `71.85`) | Think 69.7, Inst 70.5 (w/o sub) | The 54.1 in [Table 11](https://arxiv.org/html/2509.17765v1) belongs to Flash-Instruct |

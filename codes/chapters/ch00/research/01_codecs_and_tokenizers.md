@@ -595,9 +595,9 @@ sf.write("out_neucodec_24k.wav", recon_24k, 24000)
 
 ## 6. 复现对象 Pareto 锚点速览与权威榜单指针（`[B-官方文档与论文]`）
 
-完整的多模型编解码器评测矩阵以 [`docs/source-authority.md`](../../../../docs/source-authority.md)、[`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)（**Matrix 3**）及 [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md)（`HB-06`）为唯一权威来源。本节仅保留与 §4 复现配方一一对应的核心 Pareto 锚点，按评测协议拆分且将 `FocalCodec` 精简为 2 个 Pareto 锚点。
+评测前先在[指标来源表](../../../../docs/source-authority.md)与 [HB-06](06_benchmarks_errata_and_licenses.md) 中核对论文和配置。[历史快照 Matrix 3](../../../../reports/snapshots/2026-12.json) 保留早期摘录。本节按原表选读。图 16、17 中 Mimi 8 层的 2.26 来源未核实，[Moshi](https://arxiv.org/html/2410.00037v1) 的重建对照列为 ViSQOL、MOSNet 与 MUSHRA。下表 8 层一行全部使用 Llasa 复测结果。
 
-### 6.1 LibriSpeech `test-clean` 信号级与感知锚点（对应 `2026-12.json` Matrix 3）
+### 6.1 LibriSpeech `test-clean` 信号级与感知锚点（对照 `2026-12.json` Matrix 3）
 
 | Codec 与来源主表 | 流式帧率 / 码本配置与码率 | PESQ-WB $\uparrow$ | STOI $\uparrow$ | UTMOS $\uparrow$ | SIM $\uparrow$ |
 | :--- | :--- | :---: | :---: | :---: | :---: |
@@ -608,7 +608,7 @@ sf.write("out_neucodec_24k.wav", recon_24k, 24000)
 | **MOSS-Audio-Tokenizer (8-cb)**<br>`arXiv:2602.10934` Tab. 2 | 因果 12.5 Hz · $8 \times 1024$ RVQ · **1.00 kbps** | 2.87 | 0.94 | N/A | 0.88 |
 | **X-Codec 2.0** *(NC 权重)*<br>`2502.04128` / Qwen3-TTS Tab. 4 | 非流式 50.0 Hz · 8D FSQ `[4]*8` · **0.80 kbps** | 2.43 | 0.92 | 4.13 | 0.82 |
 | **XY-Tokenizer**<br>`2506.23325` / Qwen3-TTS Tab. 4 | 非流式 12.5 Hz · 8-RVQ ($V=1024$) · **1.00 kbps** | 2.41 | 0.91 | 3.98 | 0.83 |
-| **Mimi (8-cb 默认)**<br>Moshi (`2410.00037`) | 因果 12.5 Hz · $8 \times 2048$ RVQ · **1.10 kbps** | 2.26 | 0.90 | 3.50 | 0.70 |
+| **Mimi（8 层）**<br>[Llasa 表 1](https://arxiv.org/html/2502.04128v1) 的 Mini 行，§3.1.2 引 Défossez 等（`2410.00037`） | 因果 12.5 Hz · $8 \times 2048$ RVQ · **1.10 kbps** | 2.25 | 0.91 | 3.56 | 0.73 |
 
 > **NeuCodec 独立评测协议备注（`arXiv:2509.09550` Tab. 2）**：原论文在 **CMU-Arctic 子集**报告干净重建锚点——`NeuCodec`（635M，24 kHz 解码）STOI `0.90`、PESQ `2.04`、WER `2.6%`、`encRTF = 0.018`；`Distill-NeuCodec`（42M，24 kHz 解码）STOI `0.91`、PESQ `2.12`、WER `2.8%`、`encRTF = 0.003`；在 LibriSpeech `test-clean` 上重点评估 10%～20% 比特翻转噪声下的抗误码鲁棒性。因测试集不同，不与上表混排。
 

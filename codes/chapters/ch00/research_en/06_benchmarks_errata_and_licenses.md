@@ -243,7 +243,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | **B39** | **HumDial-FDBench** | `arXiv:2604.21406` | Human-recorded bilingual duplex challenge; **ZH & EN** | Real human acoustic overlaps, laughter, backchannels & barge-ins (zero TTS stitching) | Open challenge terms | `AdaptDuplex` reaches `69.6–72.9` Final score; removes FDB v1 synthetic-audio gap |
 | **B40** | **DuplexSLA-Bench** | `arXiv:2605.20755` | **2,100** cases (1,200 turn-taking + 900 live tool calls); EN / ZH | Concurrent speech + single/multi-action & backchannel-triggered tool execution | Open research | Benchmarks non-blocking live tools (`DuplexSLA` 85.56% @ 0.64 s vs cascade 91.33% @ 2.77 s) |
 | **B41** | **AnchorSpeech** | `arXiv:2609.05592` | Ordered-sequence barge-in splits; EN | Post-interruption exact playback-boundary memory ("what did the user actually hear?") | Open research | Exposes phantom-context blindness (`Self-Listening` lifts accuracy from **7.8% to 73.0%**) |
-| **B42** | **TickTock-Bench** | `arXiv:2611.06982` | **8** chunk-interleaved duplex tasks; EN | Chunk-level speedup, decoding delay (ms), and max real-time lag under silence pre-drafting | Open research | Validates `Speculative Listening` (2.6–2.8x speak speedup, 23.4x tool speedup, -73% delay) |
+| **B42** | **TickTock-Bench** | `arXiv:2611.06982` | **8** chunk-interleaved duplex tasks; EN | Chunk-level speedup, decoding delay (ms), and max real-time lag under silence pre-drafting | Open research | Four models averaged 2.6–2.8× speedups for speech chunks. Tool-call chunks reached up to 23.4×. Decoding delay before response onset fell by 73% on average. |
 | **B43** | **VoiceAgentBench** | `arXiv:2510.07978` (Krutrim AI Labs) | **>6,000** spoken queries; **EN + 6 Indic langs** | Single/multi-turn Tool Selection (TS), Structure (TCS), **Parameter Filling (PF %)** & refusal | Open research | Qwen2.5-Omni 7B scores 99.75% TS and 1.25% PF on single-tool calls. Mean PF across three tasks is 0.51%. |
 | **B44** | **$\tau$-Voice / $\tau^3$-Voice** | `arXiv:2603.13686` (Sierra AI / Princeton; lineage `2406.12045`/`2506.07982`); `taubench.com` | 278 tasks across retail, airline and telecom in the original paper | Measure single-attempt task success with `pass@1` and report voice interaction quality separately | Code **MIT** | Distinguish the paper’s $\tau$-Voice from the $\tau^3$-Voice leaderboard. Check tasks and languages for each version |
 | **B45** | **Audio2Tool** | `arXiv:2604.22821` (Interspeech); HF `RVtech/Audio2Tool` | **~30,000** spoken tool queries (8 complexity tiers); EN edge domains | Audio-native function calling across Smart Car, Smart Home & Wearables w/ noise/overlap | **CC-BY-4.0** | Edge/IoT counterpart to enterprise `τ-Voice`; uses synthetic cloned reference voices |
@@ -358,7 +358,7 @@ The [snapshot](../../../../reports/snapshots/2026-12.json) has a **2026-12-15** 
 3. **`DuplexSLA` (`arXiv:2605.20755`)**: Single ~7B LLM backbone running a **160 ms shared-clock 3-channel formulation** (continuous user audio, discrete assistant audio, and a $\le 10$ tokens/chunk text action channel with zero external VAD). On 2,100-case `DuplexSLA-Bench`, achieves **`85.56%`** live tool accuracy at **`0.64 s`** latency (**4.3x faster** than cascaded `2.77 s`) and **`98.33%`** backchannel accuracy.
 4. **`AdaptDuplex` (`arXiv:2609.29217`)**: Adds explicit duplex protocol tokens to open-weight `Qwen3-Omni`, enabling **training-free runtime logit-bias control** along the latency-interruption frontier. Reaches **`0.985` TOR @ `0.131 s`** on FDB v1 interruption and **`69.6–72.9`** Final score on bilingual human `HumDial-FDBench`.
 5. **`Self-Listening` (`arXiv:2609.05592`)**: Feeds **only the actually played output waveform** back into the speech input stream on a playback-causal timeline, closing the neural asynchronous-playback anchoring gap. Lifts `AnchorSpeech` post-barge-in accuracy from **`7.8%` to `73.0%`** (+65.2 pp), beating `GPT-Realtime-2.1` by >29 pp.
-6. **`Speculative Listening` (`arXiv:2611.06982`)**: Audits the "Silence Hypothesis" in chunk-interleaved duplex SLMs: **`95.3%`** of incoming chunks leave target outputs unchanged, and **`88%`** of divergences appear on the very first token. Training-free lossless silence pre-drafting plus a cross-chunk hypothesis pool delivers **`2.6x–2.8x`** speak speedup, up to **`23.4x`** tool-call speedup, and **`-73%`** decoding delay (74–241 ms) on `TickTock-Bench`.
+6. **`Speculative Listening` (`arXiv:2611.06982`)**. Pooled across four models, **`95.3%`** of chunks gave identical token sequences when silence replaced the incoming audio. Of the divergences, **`88%`** began at the first token. The system drafts chunks during idle time under a silence hypothesis and verifies them when audio arrives. [Table 5](https://arxiv.org/html/2611.06982v1) reports a 73% average reduction in decoding delay before response onset, to 74–241 ms. See B42 for chunk speedups.
 7. **`Ava Zero` ($\tau^3$-Voice Split Reconciliation & Modular Evidence)**: Built by Avartha as a specialized modular voice agent (**`Qwen-ASR` + `DeepSeek-V4.1-Flash` + `Fish Audio` TTS**), showing that tightly orchestrated modular stacks can surpass monolithic S2S APIs on policy-strict enterprise tool chains. Official splits reconcile cleanly: **`91.0%`** on the **English 3-domain standard split** (Retail 83.3 / Airline 94.0 / Telecom 95.6) vs **`86.0%`** on the **6-language multilingual split**.
 
 ### 2.3 Core Like-for-Like SOTA Matrices (`reports/snapshots/2026-12.json`)
@@ -402,7 +402,7 @@ Both tables below consolidate former 8-column layouts into compact 5- to 6-colum
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **MOSS-Audio-Tokenizer (16-cb)** (Causal 80 ms) | 12.5 Hz / 2.00 kbps | **3.41** | **0.96** | — / **0.95** | — (Apache-2.0, `2602.10934`) |
 | **Qwen-TTS-Tokenizer-12Hz (16-cb)** (Causal) | 12.5 Hz / 2.20 kbps | 3.21 self-report, [3.19 in MOSS Table 2](https://arxiv.org/pdf/2602.10934#page=8) | **0.96** | **4.16** / **0.95** | — (Apache-2.0) |
-| **Mimi (16 / 8 / 6-cb)** (Causal) | 12.5 Hz / 2.20 · 1.10 · 0.83 kbps | 2.88 / 2.26 / 1.99 | 0.94 / 0.90 / 0.89 | 3.87·3.50·3.43 / 0.87·0.70·— | — / 6.91 / — (CC-BY-4.0) |
+| **Mimi (16 / 8 / 6 codebooks)** (causal) | 12.5 Hz / 2.20 · 1.10 · 0.83 kbps | 2.88 / 2.25 / 1.99 | 0.94 / 0.91 / 0.89 | 3.87·3.56·3.43 / 0.87·0.73·— | 8-codebook retest in [Llasa Table 1](https://arxiv.org/html/2502.04128v1), HuBERT-Large WER 2.96%. The historical 6.91% remains unverified. CC-BY-4.0 |
 | **X-Codec 2.0 (FSQ 65536)** (Non-causal) | 50.0 Hz / 0.80 kbps | 2.43 | 0.92 | 4.13 / 0.82 | WER 2.47 (HuBERT-L; NC weights `L05`) |
 | **XY-Tokenizer (8-RVQ)** (Non-causal) | 12.5 Hz / 1.00 kbps | 2.41 | 0.91 | 3.98 / 0.83 | Author subset `2.49`; Seed-EN/ZH `2.14/2.24` (`source-authority.md`) |
 | **FocalCodec-S@50-65k** (Causal 80 ms) | 50.0 Hz / 0.80 kbps | — (omitted) | — | 3.85 / **0.970** | 3.68 (Whisper-s) |
@@ -414,7 +414,7 @@ The table below slims the former 9-column grid to 6 readable columns while retai
 
 | Model (Open Status) | MMAU / MMAR (%) | VoiceBench / BB-Audio (S2T) | WorldSense (%) | Daily-Omni (%) | Video-MME (Explicit Mode) & Extra Anchors |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **Qwen3.5-Omni-Plus** (Closed) | **82.2** / 80.0 | **93.1** / — | 62.8 | 84.68 (1,175 valid responses to 1,197 items) | 83.7 (w/ audio); MMSU 82.8 |
+| **Qwen3.5-Omni-Plus** (Closed) | **82.2** / 80.0 | **93.1** / — | 62.8 | 84.68 ([1,175 valid responses to 1,197 items](https://lliar-liar.github.io/Daily-Omni/), with 13 excluded by request-size limits and 9 by filtering) | 83.7 (w/ audio); MMSU 82.8 |
 | **Gemini 3.1 Pro (Preview)** (Closed) | 81.1 / **83.7** | 88.9 / — | **65.5** | 82.79 | — (Gemini 3 Pro: **88.6** w/o sub) |
 | **Step-Audio-R1.5 (32B)** (Closed) | 77.9 / — | — / **98.30** | — | — | 8-bench avg 77.97; Audio MC 41.15; MMSU **79.03** |
 | **Step-Audio-R1** (Open) | 77.7 / — | — / **98.7** | — | — | Early open audio-reasoning anchor |
@@ -548,7 +548,7 @@ Use the verified canonical URLs on the right in all documentation and automation
 
 This edition indexes 892 active arXiv IDs. The [manifest](../../../../scripts/book_manifest.json) separately tracks 21 excluded IDs and six retired names, discussed in §4.3. Match the revision before checking whether a passage supports a particular claim.
 
-All 21 denylisted IDs and 6 retired/phantom acronyms are quarantined inside the fenced JSON block in §4.3 so [`scripts/quality_check.py`](../../../../scripts/quality_check.py) and [`scripts/style_lint.py`](../../../../scripts/style_lint.py) enforce zero prose leakage.
+All 21 denylisted IDs and 6 retired/phantom acronyms are quarantined inside the fenced JSON block in §4.3 so `scripts/quality_check.py` and [`scripts/style_lint.py`](../../../../scripts/style_lint.py) enforce zero prose leakage.
 
 ### 4.1 High-Confusion arXiv IDs, Mis-Mapped Papers & Canonical Benchmark Names
 

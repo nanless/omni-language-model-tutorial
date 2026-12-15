@@ -142,7 +142,7 @@ $$
 
 当 $T_{\mathrm{compute}} > D_{\mathrm{hop}}$ 时，每步净欠算力 $T_{\mathrm{compute}} - D_{\mathrm{hop}}$，单位实时时间内的队列积压增速为 $(\mathrm{RTF}_{\mathrm{hop}} - 1)$。代入 $91.0\ \mathrm{ms}$ 与 $80\ \mathrm{ms}$，每秒净增积压 $(91.0 - 80.0)/0.080 = \mathbf{+137.5\ \mathrm{ms/s}}$（每分钟滞后达 `8.25 s`），必然播放断流。
 
-**红线四：伪影探针强制放行**。面向语音增强、模型量化或超低码率编解码的评测，只看词错率或翻译分极易漏掉严重听觉退化（见第 13 章 §13.3.2 与 §13.3.4）。Geng 等人（`arXiv:2609.26823v2`）对 Qwen2-Audio 实施混合精度量化时发现，6-bit 精选配置下 FLEURS 翻译仅变 `-0.13 chrF`（95% CI `[-0.41, 0.10]` 含零），而 RAVDESS 情感识别已从 `70.12%` 显著跌至 `66.41%`，即 **`-3.71 pp`**（$p = 0.0148$；7-bit 为 `-0.05 chrF` 与 `-1.17 pp`）。
+**红线四：伪影探针强制放行**。语音增强、量化和低码率编解码还要检查情感等副语言线索。Geng 等人（`arXiv:2609.26823v2`）以 FP16 为基线，Qwen2-Audio 精选 6 位配置的 FLEURS 翻译分差为 `-0.13 chrF`，95% 区间 `[-0.41, 0.10]` 包含零。RAVDESS 情感识别从 `70.12%` 降至 `66.41%`，相差 **`-3.71 pp`**，按说话人计算的 95% 区间为 `[-6.05, -1.37]` 个百分点，双侧符号翻转检验 $p=0.0148$。7 位配置的两项差值分别为 `-0.05 chrF` 和 `-1.17 pp`，后者的 95% 区间 `[-2.73, 0.20]` 包含零。
 
 > **🎧 用耳朵验证红线四（跨章直连第 13 章探针音频）**：为何“转写 WER 没变”不等于“声音没坏”？直接点听第 13 章的两组反例——[声码器全 INT4 金属蜂鸣](../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav)（对照 [FP32 参考](../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav)）与 [编码器 W4A4 高频擦音糊化](../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav)（对照 [W4A8 安全档](../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav)），几秒钟就能建立不可替代的听觉直觉。
 
@@ -386,7 +386,7 @@ $$
 | 模型名称（规模） | 核心路线 | EN（WER $\downarrow$ / SIM-o $\uparrow$） | ZH（CER $\downarrow$ / SIM-o $\uparrow$） | `test-hard` $\downarrow$ 与许可边界 |
 |---|---|---:|---:|---|
 | **Human（真值参考）** | 真实人声 | `2.14` / `0.734` | `1.26` / `0.755` | N/A；人类朗读含自然口误 |
-| **Seed-TTS / MiniMax-Speech** | 闭源参照 | `2.25/0.762` · `1.65/0.692` | `1.12/0.796` · `0.83/0.783` | `7.59` / N/A；闭源商用基线 |
+| **Seed-TTS / MiniMax-Speech** | 闭源参照 | `2.25/0.762` · `1.65/0.692` | `1.12/0.796` · `0.83/0.783` | `7.59` / N/A。中文列沿用 [VoxCPM2 表 3](https://arxiv.org/html/2606.06928v1) 的 CER 标法，MiniMax 原表记作 WER |
 | **Qwen3-TTS-12Hz-1.7B** | 12.5 Hz 双轨 | **`1.24`** / N/A | `0.77` / N/A | N/A；**Apache-2.0**，[101 ms](https://arxiv.org/html/2601.15621v1) 首包（单并发，97 + 4 ms），并发 3/6 时为 195/333 ms |
 | **CosyVoice 3（RL, 1.5B）** | LLM+CFM+DiffRO | `1.45` / `0.695` | **`0.71`** / `0.775` | **`5.66`**；**Apache-2.0**（`2505.17589`） |
 | **F5-TTS / Voxtral-4B-TTS** | NAR-CFM / AR+FM | `1.83/0.647` · **`1.23`**/`0.628` | `1.56/0.741` · N/A | `8.67` / N/A；**受 `L05/L03` NC 限制** |
@@ -401,10 +401,10 @@ $$
 
 | 编解码器（因果帧长） | 帧率 / 码率 | PESQ-WB $\uparrow$ | STOI $\uparrow$ | UTMOS / SIM $\uparrow$ | 许可与适用定位 |
 |---|---|---:|---:|---:|---|
-| **Ground Truth（真值）** | — / — | `4.64` | `1.00` | `4.09` / `1.00` | MUSHRA `91.84` 上限 |
+| **Ground Truth（真值）** | — / — | `4.64` | `1.00` | `4.09` / `1.00` | [BigCodec 表 I](https://arxiv.org/html/2409.05377v1) 同组原音 MUSHRA 均值 `91.84 ± 1.31` |
 | **MOSS-Audio-Tokenizer**（因果 80 ms） | `12.5 Hz` / `2.00 kbps` | **`3.41`** | **`0.96`** | N/A / **`0.95`** | **Apache-2.0**（`2602.10934`） |
 | **Qwen-TTS-Tokenizer-12Hz**（因果 80 ms） | `12.5 Hz` / `2.20 kbps` | [3.21](https://arxiv.org/html/2601.15621v1) （自报） | **`0.96`** | **`4.16`** / **`0.95`** | **Apache-2.0** 因果标杆 |
-| **Mimi（16 / 8 / 6 码本）**（因果 80 ms） | `12.5 Hz` / `2.20→0.83` | `2.88 / 2.26 / 1.99` | `0.94→0.89` | `3.87→3.43` / `0.87` | **CC-BY-4.0**；8-cb 为 Moshi 默认 |
+| **Mimi（16 / 8 / 6 层）**（因果 80 ms） | `12.5 Hz` / `2.20 · 1.10 · 0.83 kbps` | `2.88 / 2.25 / 1.99` | `0.94 / 0.91 / 0.89` | `3.87 · 3.56 · 3.43` / `0.87 · 0.73 · —` | **CC-BY-4.0**。8 层取 [Llasa 表 1](https://arxiv.org/html/2502.04128v1)。图 17 的 2.26 为来源未核实的历史值 |
 | **DualCodec / X-Codec2**（非因果） | `12.5 / 50 Hz` · `0.93/0.80` | `2.54 / 2.43` | `0.92` | `4.11/N/A` · `4.13/0.82` | X-Codec2 受 `L05` NC 限制 |
 | **ZipCodec / FocalCodec-S**（生成式因果） | `6.25 / 50 Hz` · **`0.80`** | N/A（免相位） | N/A | `3.89/0.98` · `3.85/0.97` | dWER `2.83% / 3.68%`；超低码率 |
 
@@ -455,7 +455,7 @@ $$
 
 | 全模态模型（规模） | WorldSense $\uparrow$ | Daily-Omni $\uparrow$ | Video-MME $\uparrow$（标明模式） | 定位与互补长音频基准 |
 |---|---:|---:|---|---|
-| **Qwen3.5-Omni-Plus**（闭源） | `62.8` | `84.68` | **`83.7`**（`w/ audio`） | [Daily-Omni](https://lliar-liar.github.io/Daily-Omni/) 按 1,197 题中的 1,175 个有效回答计分 |
+| **Qwen3.5-Omni-Plus**（闭源） | `62.8` | `84.68` | **`83.7`**（`w/ audio`） | [Daily-Omni](https://lliar-liar.github.io/Daily-Omni/) 按 1,197 题中的 1,175 个有效回答计分，13 题受请求大小限制，9 题被内容过滤 |
 | **Gemini 3.1 / 3 Pro**（闭源） | **`65.5`** | `82.79` | **`88.6`**（3 Pro `w/o sub`） | 原生音画理解闭源标杆 |
 | **MiniCPM-o 4.5**（开源 9B） | `55.7` | **`80.2`** | [84.7](https://arxiv.org/html/2604.27393v1)（Short, simplex `w/ audio`） | 端侧 9B 级全双工高性价比标杆 |
 | **Qwen3-Omni-30B-A3B**（开源） | Think —，Inst `54.0` | `73.60`（Inst `71.85`） | Think 69.7，Inst 70.5（w/o sub） | [表 11](https://arxiv.org/html/2509.17765v1) 中的 54.1 属于 Flash-Instruct |

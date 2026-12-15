@@ -648,8 +648,9 @@
       "document": "ch03",
       "same_line": [
         "Mimi",
-        "16-cb / 8-cb",
+        "12.5",
         "2.88",
+        "2.25",
         "3.87"
       ],
       "reference": "2601.15621v1",
@@ -660,10 +661,10 @@
       "boundary": "仅核该表的 16 层重建结果，UTMOS 仍为代理指标。",
       "ordered": true,
       "text_sha256": {
-        "zh": "f41956071dae76335cd227545958bff4e4be72d0f7c0d40120a2614f0be7c605",
-        "en": "6595b7e342c2c8f4f3330a0d3f1924fbeca8454f5bc5fc69660b637595b80449"
+        "zh": "1fee71674ce8d90fc17b5fc6e516fc3f540474daf0ba8e11a0dd43c9dadfe94e",
+        "en": "2708e6a9f7ad8ade6ea8c5228c04cbf6a1b52b3d4f6ab4053dee2a0feb08deb6"
       },
-      "reading_sha256": "b6d03cd1e46751dc50d2069941dc7422e2079278e670ab65d0d72cc2abb58220"
+      "reading_sha256": "df35b07c15d562a35b35d27ff7b2465ed60bc5fddd8d9c53bc6c3dce6cfca852"
     },
     {
       "id": "moshi-delay",
@@ -1775,10 +1776,10 @@
       "statement": "v05.15.25 的 Test-mini，Sound 为 81.68%，Avg 为 74.70%。",
       "boundary": "该榜单标识为 MiMo-Audio、7B，未注明 Instruct 后缀。不能据此确认完整检查点或解码方式。",
       "text_sha256": {
-        "zh": "29bc23aaef0ad9072b3d1cf2dc1e87ad8115c86f9df54a5df1091f11ade226d5",
-        "en": "87aadacaa73f286b25a7b8bc4118ed32a150f05c18b1923abf84cd08bc73c14c"
+        "zh": "269280c9ab0b400300d2387c8c1c79fe16fe7567cb82fb61ecaa3394fd8cee6d",
+        "en": "2f496d4dde66c040785ea0a90ab2517fdedf82213714144cea439390afb32588"
       },
-      "reading_sha256": "8268a0894ec629f4843e6dafded814dea6b73c117db69f58ac631d77ab2f8557"
+      "reading_sha256": "013ee8a71da5cad3c96fe5fd4699e5886c9e1b00569be218e427c64a87ecf01e"
     },
     {
       "id": "mmau-handbook",
@@ -1805,10 +1806,9 @@
       "id": "mimo-report",
       "document": "ch07",
       "same_line": [
-        "MiMo-Audio",
-        "v05.15.25",
-        "81.68",
-        "74.70"
+        "MiMo-Audio-7B-Instruct",
+        "82.58",
+        "74.90"
       ],
       "reference": "2512.23808v1",
       "source": "https://arxiv.org/html/2512.23808v1",
@@ -1817,10 +1817,10 @@
       "statement": "论文表 8 在 MMAU 报告 Sound 82.58 和 Overall 74.90。",
       "boundary": "这项记录用于区分论文和榜单。论文表 8 不支持榜单 81.68 与 74.70 两数，不能根据相近名称对齐两个检查点。",
       "text_sha256": {
-        "zh": "29bc23aaef0ad9072b3d1cf2dc1e87ad8115c86f9df54a5df1091f11ade226d5",
-        "en": "87aadacaa73f286b25a7b8bc4118ed32a150f05c18b1923abf84cd08bc73c14c"
+        "zh": "269280c9ab0b400300d2387c8c1c79fe16fe7567cb82fb61ecaa3394fd8cee6d",
+        "en": "2f496d4dde66c040785ea0a90ab2517fdedf82213714144cea439390afb32588"
       },
-      "reading_sha256": "f256b3f65b0076089bc725ce836e5fb1b8fcb40fecc0411b99d0555de7644b5c"
+      "reading_sha256": "f9da3a753548e007339395f09a235f26b7237bc3c7d47c6c2cc5065a4543da1e"
     },
     {
       "id": "daily-denominator",
@@ -1839,10 +1839,10 @@
       "statement": "Qwen3.5-Omni-Plus 的 84.68 只用 1,197 题中的 1,175 个有效回答。",
       "boundary": "重复请求后 13 项因请求大小受限、9 项因内容过滤未计。不能把分数当作全题集命中率。",
       "text_sha256": {
-        "zh": "41cad78e51913eebe6520e46f41e7331f7a475364b03f57f06795b6740999384",
-        "en": "28fd8e40c56adbf47fade7f5e1f65341118022ccb45ed8c11308a6f1e1c38a91"
+        "zh": "e7c813b5719780ea6d602f1c0d6fc154a60125bc2b2d705733b2d2f69d55f1ff",
+        "en": "d1ced0d3a5d4650a64e1b483913296681559b293628a8fd23a3f6785540ca034"
       },
-      "reading_sha256": "43439b12799841e67fa7fea85de284a732359927b767e969f1f7d42f72a2ae7d"
+      "reading_sha256": "c8a47b637661ac5b19d288d777aeea4e76d5ffee8742a164112468e8bc0c78eb"
     },
     {
       "id": "qwen-worldsense",
