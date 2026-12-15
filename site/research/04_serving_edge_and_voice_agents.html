@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="92e8be227e0b">
+<meta name="tutorial-source-digest" content="fb1a1b4ab0dc">
 <title>手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -578,7 +578,7 @@ uv pip install &quot;livekit-agents[silero,turn-detector,openai]~=1.4&quot; \
 <tr>
 <td style="text-align: left;"><strong><code>VADParams(stop_secs=0.2)</code> 配 <code>Smart-Turn v3</code></strong></td>
 <td style="text-align: left;">在 Pipecat 中让 Silero VAD 快速切出短静音候选，再交由语义模型判定轮次结束</td>
-<td style="text-align: left;">若沿用传统 0.8 s VAD 拖尾，会在语义等待之前平白叠加 600 ms 无效静音延迟</td>
+<td style="text-align: left;">若沿用传统 0.8 s VAD 拖尾，会在语义等待之前平白叠加 600 ms 无效静音延迟（施密特滞回空可行域见 <a href="../../figures/fig159_ch11_vad_schmitt_empty_feasible.png"><code>fig159</code></a>）</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>listen_prob_scale</code> / <code>force_listen_count</code></strong></td>
@@ -650,14 +650,12 @@ uv pip install &quot;livekit-agents[silero,turn-detector,openai]~=1.4&quot; \
 </table></div>
 <h3 id="sec-2-2">2.2 流式音频编码、1 秒全双工循环与热切换源码解剖（<code>[A-一手源码核验]</code>）</h3>
 <p>逐行审读 <code>MiniCPMO45/modeling_minicpmo.py</code>（4,944 行）、<code>modeling_minicpmo_unified.py</code> 与 <code>utils.py</code>（2,222 行），先通过一秒时间轴走查图看清单个 1 Hz 全双工单元的运转节奏：</p>
-<pre><code class="language-text">t = k 秒单元 (&lt;unit&gt; ... &lt;/unit&gt;):
-  [1s 麦克风音频 + 1 帧视频] ─► Whisper KV 编码 + AvgPool1d(5) ─► duplex_prefill()
-        └─► 首步决策 logits 缩放 (listen_prob_scale) ─► 采样 &lt;|listen|&gt; 或 &lt;|speak|&gt;
-              ├─ 若为 &lt;|listen|&gt; : 直接追加 &lt;/unit&gt;，静默等待下一秒切片
-              └─ 若为 &lt;|speak|&gt;  : 最多生成 20 个文本 token (屏蔽 Markdown forbidden_tokens)
-                                   ─► 隐态直传 20L TTS LM (25+1=26 语音码) ─► Token2Wav 24 kHz 波形
-                                   ─► 追加 &lt;/unit&gt; ─► enforce_window() + _realign_rotary_suffix()
-</code></pre>
+<ol>
+<li><strong>输入与编码（<code>&lt;unit&gt;</code> 起点）</strong>：接收 1 秒麦克风音频与 1 帧视频，经流式 Whisper KV 编码与 <code>AvgPool1d(5)</code> 下采样后送入 <code>duplex_prefill()</code>。</li>
+<li><strong>首步决策</strong>：对首步 logits 施加 <code>listen_prob_scale</code> 缩放，再采样 <code>&lt;|listen|&gt;</code> 或 <code>&lt;|speak|&gt;</code>。</li>
+<li><strong>静默分支（<code>&lt;|listen|&gt;</code>）</strong>：直接追加 <code>&lt;/unit&gt;</code>，保持静默并等待下一秒切片。</li>
+<li><strong>发声分支（<code>&lt;|speak|&gt;</code>）</strong>：最多生成 20 个文本 token（通过 <code>forbidden_tokens</code> 屏蔽 Markdown 符号），将隐态直传 20 层 TTS LM 产出 <code>25 + 1 = 26</code> 个语音码，经 Token2Wav 合成 24 kHz 波形，最后追加 <code>&lt;/unit&gt;</code> 并调用 <code>enforce_window()</code> 与 <code>_realign_rotary_suffix()</code>。</li>
+</ol>
 <p>下面 25 行精简控制流还原了 <code>modeling_minicpmo.py</code>（L533–L649、L1477、L3014–L3268）与 <code>modeling_minicpmo_unified.py</code>（L1623、L1725）的真实执行骨架：</p>
 <pre><code class="language-python"># 源码解剖：MiniCPMO45/modeling_minicpmo.py (L533-L649, L1477, L3014-L3268) &amp; utils.py
 def run_one_second_duplex_unit(model, audio_1s, video_frame, kv_cache, cfg):
@@ -692,16 +690,11 @@ def run_one_second_duplex_unit(model, audio_1s, video_frame, kv_cache, cfg):
 <p>在单卡部署形态上，<code>modeling_minicpmo_unified.py</code> 中的统一入口 <code>MiniCPMO</code> 组合 <code>DuplexCapability</code>，在单张 GPU（约 21.5 GiB 显存；A100 编译后约 <code>0.5 s/unit</code>）上支持单工对话、半双工、全模态全双工与纯音频全双工的 <strong>&lt; 0.1 ms 热切换</strong>。<code>HalfDuplexView</code> 另通过 <code>save_speculative_snapshot</code>（L1623）与 <code>restore_speculative_snapshot</code>（L1725）实现投机 KV 快照与回滚，高效处理半双工误触发打断。</p>
 <h3 id="sec-2-3">2.3 Gateway / Worker / Backend 三层生产服务拓扑（<code>[A-一手源码核验]</code>）</h3>
 <p><a href="https://github.com/OpenBMB/MiniCPM-o-Demo"><code>OpenBMB/MiniCPM-o-Demo</code></a> 将高并发会话路由与重型 GPU 计算彻底分层：</p>
-<pre><code class="language-text">[Browser WebRTC/WS] ──► [gateway.py (1,574L, 无状态 FastAPI/WSS 路由)]
-                            ├─ LRU KV-Cache 会话亲和调度 (worker_pool.py)
-                            ├─ FIFO 等待队列上限 1000 + EMA 等待时间预估
-                            └─ 参考音色登记与会话录制 (ref_audio_registry / session_recording)
-                                          │
-                                          ▼
-                        [worker.py + runtime/{session,events,protocol}.py]
-                            ├─ 路径 A：py_backend/server.py (UnifiedProcessor + SileroVAD)
-                            └─ 路径 B：C++ llama-omni-server (零 Python GIL 端侧/高密度后端)
-</code></pre>
+<ol>
+<li><strong>客户端接入</strong>：浏览器通过 WebRTC / WebSocket 接入无状态 FastAPI/WSS 路由器 <code>gateway.py</code>（1,574 行）。</li>
+<li><strong>网关调度与状态服务</strong>：由 <code>worker_pool.py</code> 维护 LRU KV-Cache 会话亲和调度；FIFO 等待队列上限设为 <code>1000</code> 并配 EMA 等待时间预估；同步提供 <code>ref_audio_registry</code> 参考音色登记与 <code>session_recording</code> 会话录制。</li>
+<li><strong>工作节点与双后端</strong>：网关将请求下发至 <code>worker.py</code> 与 <code>runtime/{session,events,protocol}.py</code>，并支持两条推理后端——<strong>路径 A</strong> 为 <code>py_backend/server.py</code>（<code>UnifiedProcessor</code> + <code>SileroVAD</code>），<strong>路径 B</strong> 为 C++ <code>llama-omni-server</code>（零 Python GIL 端侧与高密度后端）。</li>
+</ol>
 <hr />
 <h2 id="sec-3">3. <code>llama.cpp-omni</code>：15k 行 C++ 端侧全模态运行时剖析（<code>[A-一手源码核验]</code>）</h2>
 <p>本地 <code>llama.cpp-omni/tools/omni/</code>（锁定提交 <code>OpenBMB/llama.cpp-omni @ a64932ec61</code>，<code>C5-09</code>）将完整的 MiniCPM-o 4.5 实时音视频全双工链路重写为约 15,000 行无 Python 依赖的 C++/ggml 引擎，可在配备 16 GiB+ 统一内存的 Apple Silicon 笔记本或单张 RTX 4090 上达成亚秒级端到端交互。</p>
@@ -763,13 +756,11 @@ def run_one_second_duplex_unit(model, audio_1s, video_frame, kv_cache, cfg):
 <li><strong><code>t2w_thread</code>（<code>T2WThreadInfo</code>）</strong>：逐块取出携带 <code>is_chunk_end</code>、<code>is_final</code> 与 <code>round_idx</code> 标记的 <code>T2WOut*</code> 数据包，调用因果流匹配与 HiFT 声码器渲染 24 kHz 音频流。</li>
 </ul>
 <p>在长时连续通话下，<code>omni.cpp</code> 通过<strong>高水位 4,000 token / 低水位 3,500 token 双阈值迟滞滑窗</strong>（避免每新增 1 个单元就频繁搬移内存）与 <strong>RoPE 位置左移</strong>防止上下文溢出。先看驱逐前后的 KV 槽位变化图：</p>
-<pre><code class="language-text">驱逐前 (总长突破高水位 4000 token):
-  [0 .. n_keep-1: 系统提示(永不删)] [n_keep .. del_end-1: 最旧历史 500 tok] [del_end .. 4000: 近期上下文]
-                                    └───────── llama_memory_seq_rm() 删空 ─────────┘
-                                                                             └── 若不左移，位置出现 500 槽空洞！
-驱逐后 (压回低水位 3500 token):
-  [0 .. n_keep-1: 系统提示] [n_keep .. 3500: 近期上下文，经 llama_memory_seq_add(-500) 连续左移]
-</code></pre>
+<ol>
+<li><strong>驱逐前（突破高水位 4,000 token）</strong>：KV 序列依次由 <code>[0 .. n_keep - 1]</code> 永不删除的系统提示、<code>[n_keep .. del_end - 1]</code> 最旧的 500 个历史 token 与 <code>[del_end .. 4000]</code> 近期上下文三段组成。</li>
+<li><strong>删除与空洞风险</strong>：<code>llama_memory_seq_rm()</code> 清除中间 500 个旧历史槽位；若不执行位置平移，近期上下文与系统提示之间将残留 500 槽 RoPE 空洞。</li>
+<li><strong>驱逐后（压回低水位 3,500 token）</strong>：调用 <code>llama_memory_seq_add(-500)</code> 将近期上下文连续左移至 <code>[n_keep .. 3500]</code>，紧贴 <code>[0 .. n_keep - 1]</code> 系统提示。</li>
+</ol>
 <p>下面精简对照 <code>omni.cpp</code> 中 <code>llama_memory_seq_rm</code> / <code>llama_memory_seq_add</code> 与全双工迟滞滑窗 <code>sliding_window_enforce @ a64932ec61</code> (L3525–L3806) 的核心 C++ 逻辑：</p>
 <pre><code class="language-cpp">// 源码解剖：llama.cpp-omni/tools/omni/omni.cpp — sliding_window_enforce @ a64932ec61 (L3525-L3806)
 void kv_cache_slide_window_anatomy(llama_memory_t mem, int n_keep, int &amp;n_past, int n_discard) {
@@ -808,10 +799,11 @@ cmake --build build --target llama-omni-cli --target llama-omni-server --target 
 <p>常规端到端语音模型若直接承担复杂代码检索、网页操作或多步外部 API 编排，长耗时工具调用会卡死实时听觉循环；反之，纯级联架构又缺乏原生看听打断直觉。公开仓库 <a href="https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent"><code>Omni-Interaction-Gander/Omni-Interaction-Agent</code></a>（Apache-2.0，<code>arXiv:2609.08977</code>）给出了开源社区最清晰的 <strong>Cerebellum–Cerebrum（小脑-大脑）双系统分离式</strong>参考实现，由 <code>minicpm_ft/mcpmft/</code>（流式小脑）与 <code>gander_runtime/gander_runtime/</code>（26 模块编排运行时）组成。</p>
 <h3 id="sec-4-1">4.1 1 秒因果小脑与解耦 Thinker–Talker（<code>[A-一手源码核验]</code>）</h3>
 <p><code>minicpm_ft/mcpmft/</code> 基于 <code>MiniCPM-o 4.5</code> 构建，把实时音视频感知与对话控制展平为严格 1 秒因果单元：</p>
-<pre><code class="language-text">[1s Video Frame] + [1s Audio Chunk] + [Optional Active Task Context]
-        ──► [Control-First Token: listen | speak | interrupt | tool]
-        ──► [Spoken Text (8 tok/s) OR Structured 3-Primitive Tool Call]
-</code></pre>
+<ol>
+<li><strong>每 1 秒因果输入</strong>：拼入 1 秒视频帧、1 秒音频块与可选活跃任务上下文。</li>
+<li><strong>控制原语先行</strong>：先输出控制 token（<code>listen</code>、<code>speak</code>、<code>interrupt</code> 或 <code>tool</code>）。</li>
+<li><strong>条件载荷生成</strong>：按决策生成口语文本（8 tok/s）或结构化三原语工具调用。</li>
+</ol>
 <ul>
 <li><strong>控制优先解码（Control-First Decoding）</strong>：先在 <code>listen</code>、<code>speak</code>、<code>interrupt</code>、<code>tool</code> 四类原语上做出“是否行动”的决策，再生成具体文本或工具指令，显著降低边听边说时的状态混淆。</li>
 <li><strong>两阶段解耦部署（<code>detached_talker.py</code>、<code>freeze.py</code> 与 <code>s3_target.py</code>）</strong>：Stage 1 仅训练 LLM 与音频投影器（冻结视觉、Resampler 与 TTS），对交互控制 token 施加 <strong>1.5× 交叉熵加权</strong>，每秒输出 <strong>8 个文本 token</strong>；Stage 2 冻结 Thinker，单独训练 TTS 投影器与解码器输出 <strong>50 个 S3 语音 token/秒</strong>（严格 <strong>8:50 对齐</strong>），再由因果流匹配 Token2Wav 合成。生产推荐 <strong>3 卡隔离部署</strong>——GPU 0 跑 Thinker、GPU 1 跑解耦 Talker、GPU 2 跑受管 <code>faster-whisper-large-v3</code> ASR——确保视觉听觉感知永不被语音合成阻塞。</li>
@@ -941,7 +933,7 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 <td style="text-align: left;"><strong>DTLN-aec</strong> &amp; <strong>DeepFilterNet 3</strong><br><code>2010.14337</code> / <code>2305.08227</code></td>
 <td style="text-align: left;"><a href="https://github.com/breizhn/DTLN-aec"><code>breizhn/DTLN-aec</code></a>（<strong>MIT</strong>）；<a href="https://github.com/Rikorose/DeepFilterNet"><code>Rikorose/DeepFilterNet</code></a>（MIT/Apache）</td>
 <td style="text-align: left;"><code>DTLN-aec</code> 为双信号 LSTM 轻量神经回声消除；<code>DeepFilterNet 3</code> 提供超低延迟 ERB 深度滤波降噪</td>
-<td style="text-align: left;">可直接与 WebRTC AEC3 级联，在树莓派或笔记本 CPU 上实时运行</td>
+<td style="text-align: left;">可直接与 WebRTC AEC3 级联，在树莓派或笔记本 CPU 上实时运行（生成式降噪幻觉边界见 <a href="../../figures/fig162_ch15_gen_se_hallucination_urgent.png"><code>fig162</code></a>）</td>
 </tr>
 </tbody>
 </table></div>
@@ -1178,7 +1170,7 @@ if __name__ == &quot;__main__&quot;:
 <tr>
 <td style="text-align: left;"><strong><a href="https://github.com/alibaba/MNN">alibaba/MNN</a></strong>（Apache-2.0）</td>
 <td style="text-align: left;">超轻量 C++ 移动端推理框架（<code>MNN-LLM</code> / <code>MNN-Chat</code>）</td>
-<td style="text-align: left;">原生支持手机端运行 Qwen2.5-Omni、Qwen3-Omni、Qwen2-Audio、CosyVoice 与 TaoAvatar</td>
+<td style="text-align: left;">原生支持手机端运行 Qwen2.5-Omni、Qwen3-Omni、Qwen2-Audio、CosyVoice 与 TaoAvatar（虚拟人音画漂移见 <a href="../../figures/fig164_ch18_avatar_drift_and_paradigms.png"><code>fig164</code></a>）</td>
 <td style="text-align: left;">适合安卓/iOS 端到端离线音视频助手深度裁剪</td>
 </tr>
 <tr>
@@ -1377,7 +1369,7 @@ if __name__ == &quot;__main__&quot;:
     mcp_srv.run(transport=&quot;streamable-http&quot;)
 </code></pre>
 <h3 id="sec-7-3">7.3 客户端 AEC 修复、Voice/Audio RAG 与自动化 QA 夹具（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
-<p>客户端五类音频失效机理——涵盖 <code>AudioWorklet</code> + <code>SharedArrayBuffer</code>、Chromium Bug 687574、蓝牙 HFP 8 kHz 断崖、iOS <code>VoiceProcessingIO</code> 与 PSTN G.711/RFC 4733 DTMF——详见正文第 12 章 <code>§12.3.3</code>。下面保留浏览器端修复 Chromium Bug 687574 的可直接复用脚本，边缘 CPU 需叠加神经回声消除时可串联 <code>§4.3</code> 的 <code>DTLN-aec</code> 与 <code>DeepFilterNet 3</code>：</p>
+<p>客户端五类音频失效机理——涵盖 <code>AudioWorklet</code> + <code>SharedArrayBuffer</code>、Chromium Bug 687574、蓝牙 HFP 8 kHz 断崖、iOS <code>VoiceProcessingIO</code> 与 PSTN G.711/RFC 4733 DTMF——详见正文第 12 章 <code>§12.3.3</code>。下面保留浏览器端修复 Chromium Bug 687574 的可直接复用脚本，边缘 CPU 需叠加神经回声消除时可串联 <code>§4.3</code> 的 <code>DTLN-aec</code> 与 <code>DeepFilterNet 3</code>（生成式降噪与急迫语音幻觉边界见 <a href="../../figures/fig162_ch15_gen_se_hallucination_urgent.png"><code>fig162</code></a>）：</p>
 <pre><code class="language-javascript">// Chromium Bug 687574 生产修复：桥接 WebAudio 至 libwebrtc AEC3 参考链路
 async function bindAecSafePlayback(audioCtx, workletOutNode) {
   // 须在用户点击“开始通话”手势回调内同步唤醒，避免 iOS Safari 静默挂起
@@ -1445,9 +1437,11 @@ async def test_barge_in_backchannel_and_generation_fence():
 <hr />
 <h2 id="h2-延伸与关联导航">延伸与关联导航</h2>
 <ul>
-<li>全双工五态机、回馈词与 2026 神经全双工方程推导：详见正文第 11 章（<a href="../11_full-duplex-dialogue.html"><code>11_full-duplex-dialogue.md</code></a>）。</li>
+<li>全双工五态机、回馈词与 2026 神经全双工方程推导：详见正文第 11 章（<a href="../11_full-duplex-dialogue.html"><code>11_full-duplex-dialogue.md</code></a>）与 VAD 施密特滞回边界 <a href="../../figures/fig159_ch11_vad_schmitt_empty_feasible.png"><code>fig159</code></a>。</li>
 <li>Voice Agent 延迟瀑布、客户端声学陷阱、成本经济学与四层 QA 规范：详见正文第 12 章（<a href="../12_voice-agent-engineering.html"><code>12_voice-agent-engineering.md</code></a>）与 <a href="06_benchmarks_errata_and_licenses.html">手册 06 · 基准、勘误与许可审计</a>。</li>
 <li>流式 Serving Roofline、少步流蒸馏与异构量化推导：详见正文第 13 章（<a href="../13_streaming-serving-edge.html"><code>13_streaming-serving-edge.md</code></a>）。</li>
+<li>前端阵列增强与生成式降噪幻觉边界：详见正文第 15 章（<a href="../15_spatial-array-enhancement-bridge.html"><code>15_spatial-array-enhancement-bridge.md</code></a>）与 <a href="../../figures/fig162_ch15_gen_se_hallucination_urgent.png"><code>fig162</code></a>。</li>
+<li>具身音视频虚拟人同步漂移与端侧范式：详见正文第 18 章（<a href="../18_embodied-av-avatars-gui-agents.html"><code>18_embodied-av-avatars-gui-agents.md</code></a>）与 <a href="../../figures/fig164_ch18_avatar_drift_and_paradigms.png"><code>fig164</code></a>。</li>
 <li>从零搭建亚 400 ms WebRTC + MCP + 双声道取证生产智能体：详见 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 工作坊 1</a>。</li>
 <li>零 GPU 交互体验打断与异构量化：详见 <a href="05_exercises_audio_and_labs.html">手册 05 · 练习、音频与实验室指南</a> 中的 Lab 4、Lab 6 及 <code>E11</code>、<code>E12</code>、<code>E13</code> 练习组。</li>
 </ul>
@@ -1455,7 +1449,7 @@ async def test_barge_in_backchannel_and_generation_fence():
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>92e8be227e0b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>fb1a1b4ab0dc</code></div>
     </footer>
   </main>
 </div>

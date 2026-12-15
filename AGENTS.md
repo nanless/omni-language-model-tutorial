@@ -30,13 +30,13 @@
 |---|---|---|---|
 | **全书清单 SSOT** | `scripts/book_manifest.json` | 唯一权威章节（25 篇）、手册（8 篇含 `HB-07`）、实验室、169 图、21 禁用 arXiv ID、6 退役简称与容量上限配置 | 新增/完工章节或图表时同步更新 `authored` 标记，由构建器与门禁共同读取 |
 | **正文源** | `chapters/*.md` 与 `chapters_en/*.md` | 25 + 25 篇双语主文档（含第 9 章音频数据工程与多模态预训练、重聚焦后训练 RL 的第 10 章） | 单章软目标 `<= 235 KB`，**CI 硬上限 `250 KB`**；核对跨章链接、标题层级与中英 `\tag{c-k}` 一致性 |
-| **零 GPU 教学代码核** | `codes/chapters/{ch00..ch19,appendix_a..c}/` | 36 个逻辑核（58 个 `core/*.py` 模块）、23 套统一 `cli_runner.py` 入口、338 道正文稳定编号练习（含 `ch09/core/data_pretraining.py`）另附 4 道仅 CLI 扩展 `E09-09`–`E09-12` 与 `io_contracts.py` | 只改唯一真实实现，单章练习执行 `<= 0.6 s`，全量 600 项单测与便携 CI 离线 CPU 运行，测试期望不得循环自产自验 |
+| **零 GPU 教学代码核** | `codes/chapters/{ch00..ch19,appendix_a..c}/` | 36 个逻辑核（58 个 `core/*.py` 模块）、23 套统一 `cli_runner.py` 入口、338 道正文稳定编号练习（含 `codes/chapters/ch09/core/data_pretraining.py`）另附 4 道仅 CLI 扩展 `E09-09`–`E09-12` 与 `io_contracts.py` | 只改唯一真实实现，单章练习执行 `<= 0.6 s`，全量 610 项单测与便携 CI 离线 CPU 运行，测试期望不得循环自产自验 |
 | **试听音频资产** | `codes/chapters/ch00/audio/MANIFEST.json`、各章 `audio/` 与 `assets/audio/real_voice/` | 112 段确定性纯 NumPy 合成 WAV（18 套，均支持 `--guide`）+ 9 段随仓 LibriVox 真人语音切片（Public Domain Mark 1.0，`0.66 MiB`）+ 16 段规划中 CC0/CC-BY 真实短锚点规范 | 同组共用显式导出增益，禁止逐文件峰值归一化；HTML `<audio>` 禁用自动播放并提示调低音量 |
 | **Layer-2 源码手册与锁表** | `codes/chapters/ch00/research/*.md`、`research_en/*.md`、`SOURCES.lock.json`、`COVERAGE{,_EN}.md`、`THIRD_PARTY{,_EN}.md`、根目录 `THIRD_PARTY.md`、`docs/`（`docs/README.md`）与 `reports/`（含 `reports/snapshots/*.json`） | 8 + 8 篇源码与实战手册（含 `HB-07`）、251 仓 100% 锁定五级四层许可锁表（9 领域含 `strong_copyleft`、`L01–L25`）、88 语料/88 基准/17 闭源系统/7 组 SOTA 矩阵，以及 `docs/` 评审指引与 `reports/` 证据台账 | 仅记录一手官方源与四层许可（代码/权重/数据/依赖）；商业价格与榜单以日期戳隔离，不直接混作恒久正文 |
 | **绘图脚本与编号插图** | `scripts/make_quant_part{1,2}.py`、`scripts/quant_style.py`、`scripts/concept_part{1..5}.py`、`scripts/make_figures_en.py` → `figures/` 与 `figures_en/` | 169 + 169 张双语确定性编号 PNG 与 99 份 JSON 报告。每语种含 99 张 160 DPI 不透明定量图与 70 张不透明 256 色 `P` 模式概念图；折线/柱状/散点定量图用无抖动 256 色 `P` 模式，含 `imshow`/`pcolormesh`/`contourf` 的连续频谱热力图如 `fig02/16/32/34/35/37/40/42/51/71/84/161` 保持 24-bit `RGB` 防色带 | 统一经 `quant_style.save_figure_png(..., palette_quantize="auto")` 保留 160 DPI（`pHYs`）并嵌入 `SourceScript`/`SourceScriptDigest`、`NumericalReportDigest` 与 `TranslationTableDigest`；`pdf_optimize.py` 将 `<= 256` 色光栅图无损转为 PDF `/Indexed` 8-bit；不得手改 PNG 或烘焙审计术语 |
 | **交互式浏览器实验室** | `assets/readme/lab/lab01..lab06_*.html`、`export-labs.mjs`、`check-labs-browser.mjs` | 6 个零安装离线双语浏览器互动实验室，含 1 个 WebAudio `AudioContext`、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 可视化 | 每实验室必配“关键反例”开关与共享增益合成；与对应 Python 核交叉验证，经 `export-labs.mjs` 离线校验并由 `check-labs-browser.mjs` 做浏览器烟测 |
 | **构建与发布门禁** | `scripts/build_{site,pdf}{,_en}.py`、`build_pdf_both.py`、`pdf_optimize.py`、`quality_check.py`、`quality_check_en.py`、`portable_figure_report_checks.py`、`style_lint.py`、`chapter_anchors.py`、`language_bars.py`、`audit_figure_layout.py`、`figure_evidence.py`、`review_exercises.py`、`check_exercise_catalog.py`、`review_evidence.py`、`benchmark_evidence.py`、`bilingual_triage.py`、`run_portable_ci.py`、`scripts/vendor/mathjax-3.2.2/` | 33 活页/站（+14 重定向页）中英静态课程站、84 份语言切换顶栏同步、离线 MathJax SVG 标签化 PDF/UA 合订本与自动化门禁 | `scripts/vendor/mathjax-3.2.2/` 保持原字节与 Apache-2.0；PDF 强制 `< 50 MiB`、CTM `>= 0.74` |
-| **工作区任务技能** | `.agents/skills/omni-{figure-pipeline,chapter-evidence-sync,release-and-ci,audio-lab-authoring,exercises-and-kernels,upstream-and-benchmarks}/SKILL.md` | 6 套标准化工作流技能，覆盖制图审计、章节证据同步、发布 CI 门禁、音频/浏览器实验室、零 GPU 代码核练习与上游锁表/基准核验 | 涉及对应流程时先按 `SKILL.md` 核对步骤与门禁；变更脚本接口时同步更新技能文档 |
+| **工作区任务技能** | [`omni-figure-pipeline`](.agents/skills/omni-figure-pipeline/SKILL.md)、[`omni-chapter-evidence-sync`](.agents/skills/omni-chapter-evidence-sync/SKILL.md)、[`omni-release-and-ci`](.agents/skills/omni-release-and-ci/SKILL.md)、[`omni-audio-lab-authoring`](.agents/skills/omni-audio-lab-authoring/SKILL.md)、[`omni-exercises-and-kernels`](.agents/skills/omni-exercises-and-kernels/SKILL.md)、[`omni-upstream-and-benchmarks`](.agents/skills/omni-upstream-and-benchmarks/SKILL.md) | 6 套标准化工作流技能，覆盖制图审计、章节证据同步、发布 CI 门禁、音频/浏览器实验室、零 GPU 代码核练习与上游锁表/基准核验 | 涉及对应流程时先按 `SKILL.md` 核对步骤与门禁；变更脚本接口时同步更新技能文档 |
 | **编译产物** | `site/**`、`site_en/**`、`dist/combined*.html`、`dist/omni-lm-tutorial.pdf`、`dist/omni-lm-tutorial-en.pdf` | 衍生生成物 | 禁止手改；`combined*.html` 不入 Git，中英正式 PDF 入库并写 `/SourceDigest`、`/HTMLInputSHA256`、`/BuildDate` |
 
 ### 1.3 高频构建与核验命令
@@ -75,19 +75,6 @@
 # 5. 可选：浏览器实验室无头烟测（需本机 Node.js 22+ 与 Chrome/Chromium，基于 CDP 零 npm 依赖）
 node assets/readme/lab/check-labs-browser.mjs
 ```
-
-#### 工作区任务技能（Workspace Skills）
-
-仓库在 `.agents/skills/` 提供 6 套面向常见维护任务的技能说明，涉及对应改动时按技能清单执行：
-
-| 技能 | 入口文件 | 适用场景 |
-|---|---|---|
-| **制图与图表审计** | [`omni-figure-pipeline`](.agents/skills/omni-figure-pipeline/SKILL.md) | 增改定量/概念图脚本、同步中英图与 JSON 报告、排查版面拥挤与证据链接 |
-| **章节与证据同步** | [`omni-chapter-evidence-sync`](.agents/skills/omni-chapter-evidence-sync/SKILL.md) | 增改双语章节正文、同步公式编号与锚点、核验引用与基准证据台账 |
-| **发布构建与 CI 门禁** | [`omni-release-and-ci`](.agents/skills/omni-release-and-ci/SKILL.md) | 构建双语静态站点与 PDF/UA 合订本、运行质量门禁与便携 CI 回归 |
-| **音频与浏览器实验室** | [`omni-audio-lab-authoring`](.agents/skills/omni-audio-lab-authoring/SKILL.md) | 编写共享增益试听 WAV、维护真人语音锚点与离线校验/测试双语浏览器实验室 |
-| **零 GPU 代码核与练习** | [`omni-exercises-and-kernels`](.agents/skills/omni-exercises-and-kernels/SKILL.md) | 增改 36 个纯 NumPy 代码核、23 套 CLI 练习入口与独立非循环数值/迁移核验 |
-| **上游锁表与基准台账** | [`omni-upstream-and-benchmarks`](.agents/skills/omni-upstream-and-benchmarks/SKILL.md) | 维护 251 仓四层许可锁表、上游提交摘录、日期快照、SOTA 矩阵与 `HB-06` 目录 |
 
 ## 2. 规则优先级、单源归属与变更边界
 

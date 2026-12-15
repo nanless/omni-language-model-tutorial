@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../research/02_asr_tts_and_omni_models.md) ｜ **English**
 
-> **Handbook Scope**: Companion to Chapters 5–8, structured in four progressive steps—**20-line CPU Hello-World → line-by-line streaming ASR, projector & Thinker–Talker source anatomy → critical flag red-line table → hardware-tiered eight-task recipes & postponed model-lineage dictionary**—so beginners run a faster-than-real-time speech model on a laptop before scaling up to single-24 GiB and multi-80 GiB omni inference.
+> **Handbook Scope**: Companion to [Chapter 5](../../../../chapters_en/05_asr-translation-speaker.md), [Chapter 6](../../../../chapters_en/06_tts-speech-generation.md), [Chapter 7](../../../../chapters_en/07_audio-understanding-reasoning.md), and [Chapter 8](../../../../chapters_en/08_music-sfx-av-generation.md), structured in four progressive steps—**20-line CPU Hello-World → line-by-line streaming ASR, projector & Thinker–Talker source anatomy → critical flag red-line table → hardware-tiered eight-task recipes & postponed model-lineage dictionary**—so beginners run a faster-than-real-time speech model on a laptop before scaling up to single-24 GiB and multi-80 GiB omni inference.
 >
 > **Evidence Badges & Canonical Sources**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**; upstream licenses align with [`SOURCES.lock.json`](../SOURCES.lock.json), while exhaustive quantitative matrices live canonically in [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) (`HB-06`).
 
@@ -155,7 +155,7 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
     return cross_attn(q, x_win, x_win).reshape(b, n_win, q.shape[-1])
 ```
 
-Four locally source-verified streaming ASR codebases (contrasted with adaptive wait-when-uncertain `X2Streaming-ASR`, `arXiv:2609.08672`) are distilled below alongside Chapter 5 Figures 28 and 105:
+Four locally source-verified streaming ASR codebases (contrasted with adaptive wait-when-uncertain `X2Streaming-ASR`, `arXiv:2609.08672`) are distilled below alongside Chapter 5 [Figure 28](../../../../figures_en/fig28_ch05_post_asr_stabilizer.png) and [Figure 105](../../../../figures_en/fig105_concept_rnnt_lattice_stabilizer.png):
 
 | Local Repo | Paradigm & Key Source Files | Chunking, Endpointing & Anti-Flicker Mechanisms | Measured Latency & Accuracy Profile |
 | :--- | :--- | :--- | :--- |
@@ -534,8 +534,14 @@ When comparing reproduction runs against those canonical tables, enforce four 20
 
 1. **Open ASR Dual-Suite Split & 2026 Pareto Frontier**: Keep the legacy 8-dataset English average separate from the revised 2026 suite including noisy **URGENT24**. `IBM Granite Speech 5.0 TurboCTC` (`2609.20104`, paper 7-Set 5.72% / 2026 9-Set 7.41% WER @ 21,435× RTFx) and `Cohere Transcribe 2` (4.39%–4.97% WER) now define the open accuracy-throughput frontier.
 2. **CosyVoice 3 Cross-Harness Separation**: `Qwen3-TTS` (`2601.15621`) Tab. 5 reports `CosyVoice 3` RL at `1.45% EN / 0.71% ZH`, whereas the `VoxCPM` 1.5B harness reports `2.22% EN / 1.12% ZH / SIM-o 0.781`. Never merge metrics across different checkpoints (`0.5B` vs `1.5B`) or text normalizers on one row.
-3. **MMAU Split Versioning & 2026 Reasoning Baselines**: Original `test-mini` and revised `v05.15.25` diverge by 5–6 pp on identical checkpoints; lock split labels when comparing `Audio Flamingo Next` (MMAU 75.76% / MMAR 63.0% / MMAU-Pro 58.7%), `Fun-Audio-Chat-30B-A3B` (MMAU 77.9% / MMAU-Pro 59.9%), `MiDashengLM-7B`, `Qwen3.5/3.8-Omni`, and `StepAudio 3`.
+3. **MMAU Split Versioning & 2026 Reasoning Baselines**: Original `test-mini` and revised `v05.15.25` diverge by 5–6 pp on identical checkpoints; lock split labels when comparing `Audio Flamingo Next` (MMAU 75.76% / MMAR 63.0% / MMAU-Pro 58.7%), `Fun-Audio-Chat-30B-A3B` (MMAU 77.9% / MMAU-Pro 59.9%), `MiDashengLM-7B`, `Qwen3.5/3.8-Omni`, and `StepAudio 3`; polyphonic event-counting blind spots are analyzed in [`fig161`](../../../../figures_en/fig161_ch07_event_counting_polyphonic_blindspot.png).
 4. **Audio/Music Proxy Metric Red Line**: For V2A Foley (`MMAudio`, `ThinkSound`, `Kling-Foley`) and full-song generation (`YuE2`, `ACE-Step 1.5`, `DiffRhythm 2`), proxy metrics (`FAD`, `CLAP`, `DeSync`) never replace human blind listening or end-to-end AV offset audits.
+
+### Further Navigation
+
+- **[Chapter 4: Multi-Stream Omni-Modal Architectures](../../../../chapters_en/04_multistream-omni-architectures.md)** & **[Chapter 5: Streaming ASR, Speech Translation & Diarization](../../../../chapters_en/05_asr-translation-speaker.md)**: Thinker–Talker and streaming ASR stabilizer alignment appear in [`fig28`](../../../../figures_en/fig28_ch05_post_asr_stabilizer.png) and [`fig105`](../../../../figures_en/fig105_concept_rnnt_lattice_stabilizer.png).
+- **[Chapter 6: Neural TTS, Zero-Shot Cloning & Flow Matching](../../../../chapters_en/06_tts-speech-generation.md)** & **[Chapter 8: Music, SFX, AV Generation & Separation](../../../../chapters_en/08_music-sfx-av-generation.md)**: Masked OT-CFM and Sway-CFG sampling paths are illustrated in [`fig147`](../../../../figures_en/fig147_concept_masked_otcfm_sway_cfg.png).
+- **[Chapter 7: General Audio Understanding, Reasoning & Event Grounding](../../../../chapters_en/07_audio-understanding-reasoning.md)** & **[Chapter 16: Continuous Latent & Block-Diffusion Audio LMs](../../../../chapters_en/16_continuous-and-diffusion-audio-lm.md)**: Inverted scaling and MGRD appear in [`fig111`](../../../../figures_en/fig111_concept_inverted_scaling_mgrd.png), polyphonic counting blind spots in [`fig161`](../../../../figures_en/fig161_ch07_event_counting_polyphonic_blindspot.png), and block-diffusion KV masks in [`fig167`](../../../../figures_en/fig167_concept_block_diffusion_kv_masks.png).
 
 ---
 

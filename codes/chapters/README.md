@@ -6,6 +6,8 @@
 
 23 套入口共有 338 个注册键，[`review_exercises.py`](../../scripts/review_exercises.py) 共核验 342 条目录记录（含 338 道正文稳定编号练习与 4 道仅 CLI 扩展题 `E09-09`～`E09-12`）。用 `--list --json` 查看每项的别名、章节、算法核和正文题号。附录 B 把 12 题合成 8 张卡，例如正文 E21-10 运行 E21-06。附录 C 的 E22-01 与 22.1 对应同一验证器。
 
+下表共索引 **58 个 `core/*.py` 模块**：含 36 个 Track B 之前规划的逻辑核、2 个 Track B 新增模块——即 `ch03/core/tonal_pitch_collapse.py` 与 `ch05/core/codeswitch_lal.py`——以及 `ch14`～`ch19` 拆分的 20 个子模块；另在 [`ch00/handbook_inputs.py`](ch00/handbook_inputs.py) 提供面向 HB-01 的可选 Torch 音频适配器（由 `tests/test_revision_handbooks.py` 覆盖测试）。
+
 ## 按章运行
 
 | 章节 | 核心源文件 | 程序主键 | WAV | 分图报告 | 运行命令 |
@@ -57,7 +59,7 @@
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-03 --json
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --list --lang en
 
-# 3. 音频盲听导览（--guide）、338 题目录复核、600 项单元测试与便携 CI 门禁
+# 3. 音频盲听导览（--guide）、338 题目录复核、610 项单元测试与便携 CI 门禁
 .venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide
 .venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide
 .venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide

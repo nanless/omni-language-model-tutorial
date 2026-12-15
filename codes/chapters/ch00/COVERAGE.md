@@ -9,7 +9,7 @@
 | 数学与深度学习预备 | 采样/SQNR、dB、Softmax/CE/KL、STFT/Mel、Conv1D 感受野、自/交叉注意力与 GQA、1D RoPE（另索引第 3～6 章关卡 2a/2b） | 第 0 章 | `本仓库可运行基线` | `ch00/core/math_foundations.py`（`E00-01`～`E00-08`）+ HB-05 |
 | 问题定义、速率失配与六大范式 | 采样率→token 速率阶梯、$O(T^2)$ 算力膨胀、六范式架构与成本预算、语音税 | 第 1 章 | `本仓库可运行基线` + `原理与选型` | 已实现 `ch01/core/`（`E01-01`～`E01-12`）+ HB-05 |
 | 听觉前端与 SSL | STFT/Mel、wav2vec 2.0、HuBERT、WavLM、Whisper 编码器、BEATs/EAT/Dasheng/AuT、5 类投影器 | 第 2 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch02/core/` + Lab 1 + `SOURCES.lock.json` Cat 1 |
-| 神经编解码器与声码器 | EnCodec、DAC、Mimi、SpeechTokenizer、X-Codec 2.0、NeuCodec、MOSS-Audio-Tokenizer、FocalCodec/ZipCodec、Qwen-TTS-12Hz、MingTok-Audio、Code2Wav | 第 3 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch03/core/` + Lab 1 + HB-01 + `SOURCES.lock.json` `C1-17` |
+| 神经编解码器与声码器 | EnCodec、DAC、Mimi、SpeechTokenizer、X-Codec 2.0、NeuCodec、MOSS-Audio-Tokenizer、FocalCodec/ZipCodec、Qwen-TTS-12Hz、MingTok-Audio、Code2Wav | 第 3 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch03/core/` + Lab 1 + HB-01 + `SOURCES.lock.json` Cat 1（含 `C1-17`） |
 | 多流与全模态主干 | Delay Pattern、RQ-Transformer、Thinker–Talker、3D TMRoPE、Qwen2.5/3/3.5/3.8-Omni、Fun-Audio-Chat、MiMo-Audio、GLM-4-Voice、Gemma 4 | 第 4 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch04/core/` + Lab 2 + HB-02 |
 | 语音识别、同传与说话人 | CTC/RNN-T/TDT/AED/LLM-ASR、Granite 5.0 TurboCTC、Cohere Transcribe 2、后 ASR 文本层、Hibiki/Wait-k、ECAPA-TDNN/Pyannote/Sortformer v2.1 | 第 5 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch05/core/` + HB-02 |
 | 语音合成、编辑变声与发声 | VALL-E、CosyVoice 2/3、Qwen3-TTS、Pocket-TTS、Higgs Audio、F5-TTS、Step-Audio-EditX、Seed-VC、前 TTS 文本卫生、CAPT 发音评测 | 第 6 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch06/core/` + Lab 3 + HB-02 + Cat 9 |

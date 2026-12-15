@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="92e8be227e0b">
+<meta name="tutorial-source-digest" content="fb1a1b4ab0dc">
 <title>手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -587,13 +587,13 @@ pip install -r requirements.txt
 <ol>
 <li><strong>第 0～10 分钟（免安装双实验室）</strong>：浏览器双击打开 <a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1</a> 拖动 <code>Q=1→8</code> 并勾选“普通话四声反例”；再打开 <a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4</a> 勾选“咖啡馆噪声回馈词”，亲眼看清级联 1150 ms 误切与全双工 320 ms 续说。</li>
 <li><strong>第 10～20 分钟</strong>。按 <code>--guide</code> 提示试听 <code>ch04</code> 多流错位回声、<code>ch09</code> 递归塌缩、<code>ch10</code> 冻结 ASR 诱发的机械顿读与 <code>ch13</code> 声码器蜂鸣。</li>
-<li><strong>第 20～30 分钟（单题 <code>--trace</code> 亲手对拍）</strong>：执行 <code>chapter09_experiments --exercise E09-01 --trace</code> 与 <code>quickstart_demo</code>，把终端逐步打印的形状和分贝值与正文公式逐项对应。</li>
+<li><strong>第 20～30 分钟（单题 <code>--trace</code> 亲手对拍）</strong>：执行 <code>chapter09_experiments --exercise E09-01 --trace</code> 与 <code>quickstart_demo</code>（入门流水线全景见 <a href="../../figures/fig165_concept_quickstart_lab_pipeline.png"><code>fig165</code></a>），把终端逐步打印的形状和分贝值与正文公式逐项对应。</li>
 </ol>
 <hr />
 <h2 id="sec-2">2. 全书 25 章 338 道零 GPU 练习与 36 个纯 NumPy 内核映射表（<code>[A-一手源码核验]</code>）</h2>
 <p>下表按正文题号计数。正文题号与 CLI 主键各有 338 个，映射并非逐个同名。第 9 章有 8 道正文题，另有 4 个仅供命令行运行的扩展 <code>E09-09</code>～<code>E09-12</code>。附录 B 的 CLI 主键 <code>E21-01</code>～<code>E21-04</code> 依次对应正文 01～02、03～04、05～06、07～08 四组题，主键 05～08 依次对应正文 09～12。</p>
 <p>复现正文回滚题 <code>E21-09</code> 时，运行 <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E21-05</code>。附录 C 的 <code>E22-01</code>～<code>E22-06</code> 对应主键 <code>22.1</code>～<code>22.6</code>。在仓库根目录运行 <code>.venv/bin/python scripts/check_exercise_catalog.py</code> 核对双语映射。</p>
-<p>全套套件共包含 <strong>1 个基础练习脚本 + 19 个章级实验脚本 + 3 个附录验证器</strong>（合计 <strong>23 套</strong>），底层共享 <strong>36 个唯一实现的纯 NumPy 算法核</strong>（跨章仅引用不重复复制，其中 <code>ch14</code>–<code>ch19</code> 6 个门面模块拆分为 20 个 <code>&lt;= 550</code> 行聚焦子模块）。</p>
+<p>全套套件共包含 <strong>1 个基础练习脚本 + 19 个章级实验脚本 + 3 个附录验证器</strong>（合计 <strong>23 套</strong>），底层共享 <strong>36 个唯一实现的纯 NumPy 算法核</strong>（跨章仅引用不重复复制，其中 <code>ch14</code>–<code>ch19</code> 6 个门面模块拆分为 20 个 <code>&lt;= 570</code> 行聚焦子模块）。</p>
 <h3 id="sec-2-1">2.1 导读、数学预备与底层核心架构（第 0～4 章，共 74 题）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（章节文件与主题 / 练习编号与题数）"><table>
 <thead>
@@ -607,42 +607,42 @@ pip install -r requirements.txt
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>00a_quickstart.md</code><br>15 分钟入门前哨</td>
+<td style="text-align: left;"><a href="../00a_quickstart.html"><code>00a_quickstart.md</code></a><br>15 分钟入门前哨</td>
 <td style="text-align: center;">演示脚本</td>
 <td style="text-align: left;"><code>codes.chapters.ch00.quickstart_demo</code></td>
 <td style="text-align: left;">复用 <code>ch00/core/math_foundations.py</code></td>
-<td style="text-align: left;">4 步串联波形→Mel→RVQ→V2V 延迟直觉</td>
+<td style="text-align: left;">4 步串联波形→Mel→RVQ→V2V 延迟直觉（全景见 <a href="../../figures/fig165_concept_quickstart_lab_pipeline.png"><code>fig165</code></a>）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>00_math-foundations.md</code><br>第 0 章 · 数学与深度学习预备</td>
+<td style="text-align: left;"><a href="../00_math-foundations.html"><code>00_math-foundations.md</code></a><br>第 0 章 · 数学与深度学习预备</td>
 <td style="text-align: center;"><code>E00-01</code>～<code>E00-08</code><br><strong>8 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch00.chapter00_exercises</code></td>
 <td style="text-align: left;"><code>ch00/core/math_foundations.py</code></td>
 <td style="text-align: left;">PCM SQNR, softmax, KL, STFT/WOLA, Log-Mel, DAC, Mimi, RoPE</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>01_problem-definition.md</code><br>第 1 章 · 问题定义与六大范式</td>
+<td style="text-align: left;"><a href="../01_problem-definition.html"><code>01_problem-definition.md</code></a><br>第 1 章 · 问题定义与六大范式</td>
 <td style="text-align: center;"><code>E01-01</code>～<code>E01-12</code><br><strong>12 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch01.chapter01_experiments</code></td>
 <td style="text-align: left;"><code>ch01/core/rate_mismatch.py</code></td>
 <td style="text-align: left;">采样率→token 速率阶梯、$O(T^2)$ 算力膨胀、六范式预算与语音税剖析</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>02_acoustic-frontends-ssl.md</code><br>第 2 章 · 听觉前端、SSL 与投影</td>
+<td style="text-align: left;"><a href="../02_acoustic-frontends-ssl.html"><code>02_acoustic-frontends-ssl.md</code></a><br>第 2 章 · 听觉前端、SSL 与投影</td>
 <td style="text-align: center;"><code>E02-01</code>～<code>E02-16</code><br><strong>16 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch02.chapter02_experiments</code></td>
 <td style="text-align: left;"><code>ch02/core/stft_mel.py</code><br><code>ch02/core/receptive_field.py</code><br><code>ch02/core/ssl_kmeans_projector.py</code></td>
 <td style="text-align: left;">COLA 完美重建、HTK vs Slaney Mel、因果卷积感受野、k-means 离散单元与 5 类投影器</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>03_neural-codecs-tokenizers.md</code><br>第 3 章 · 神经编解码器与声码器</td>
+<td style="text-align: left;"><a href="../03_neural-codecs-tokenizers.html"><code>03_neural-codecs-tokenizers.md</code></a><br>第 3 章 · 神经编解码器与声码器</td>
 <td style="text-align: center;"><code>E03-01</code>～<code>E03-20</code><br><strong>20 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch03.chapter03_experiments</code></td>
-<td style="text-align: left;"><code>ch03/core/vq_rvq_fsq.py</code><br><code>ch03/core/vocoder_gan_flow.py</code></td>
-<td style="text-align: left;">STE 有限差分梯度、EMA 死码复活、RVQ 残差衰减、<strong><code>E03-09</code> FSQ 满利用率与 NeuCodec 8D <code>[4]*8</code>（800 bps @ 50 Hz，<code>2509.09550</code>）</strong>、棋盘格伪影与 OLA 消爆音</td>
+<td style="text-align: left;"><code>ch03/core/vq_rvq_fsq.py</code><br><code>ch03/core/vocoder_gan_flow.py</code><br><code>ch03/core/tonal_pitch_collapse.py</code></td>
+<td style="text-align: left;">STE 有限差分梯度、EMA 死码复活、RVQ 残差衰减、<strong><code>E03-09</code> FSQ 满利用率与 NeuCodec 8D <code>[4]*8</code>（800 bps @ 50 Hz，<code>2509.09550</code>）</strong>、声调基频坍塌、棋盘格伪影与 OLA 消爆音</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>04_multistream-omni-architectures.md</code><br>第 4 章 · 多流自回归与全模态主干</td>
+<td style="text-align: left;"><a href="../04_multistream-omni-architectures.html"><code>04_multistream-omni-architectures.md</code></a><br>第 4 章 · 多流自回归与全模态主干</td>
 <td style="text-align: center;"><code>E04-01</code>～<code>E04-18</code><br><strong>18 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch04.chapter04_experiments</code></td>
 <td style="text-align: left;"><code>ch04/core/delay_pattern.py</code><br><code>ch04/core/rope_tmrope.py</code><br><code>ch04/core/attention_kv_cache.py</code></td>
@@ -663,28 +663,28 @@ pip install -r requirements.txt
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>05_asr-translation-speaker.md</code><br>第 5 章 · ASR、同传与说话人</td>
+<td style="text-align: left;"><a href="../05_asr-translation-speaker.html"><code>05_asr-translation-speaker.md</code></a><br>第 5 章 · ASR、同传与说话人</td>
 <td style="text-align: center;"><code>E05-01</code>～<code>E05-20</code><br><strong>20 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch05.chapter05_experiments</code></td>
-<td style="text-align: left;"><code>ch05/core/ctc_rnnt_beam.py</code><br><code>ch05/core/s2st_waitk_diarize.py</code></td>
-<td style="text-align: left;">对数域 CTC/RNN-T 前后向梯度、前缀束搜索反例、LCP 去闪烁稳定器、Wait-$k$ LAAL 与 DER/cpWER</td>
+<td style="text-align: left;"><code>ch05/core/ctc_rnnt_beam.py</code><br><code>ch05/core/s2st_waitk_diarize.py</code><br><code>ch05/core/codeswitch_lal.py</code></td>
+<td style="text-align: left;">对数域 CTC/RNN-T 前后向梯度、前缀束搜索反例、LCP 去闪烁稳定器、语码转换 LAL、Wait-$k$ LAAL 与 DER/cpWER</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>06_tts-speech-generation.md</code><br>第 6 章 · 语音合成与对话发声</td>
+<td style="text-align: left;"><a href="../06_tts-speech-generation.html"><code>06_tts-speech-generation.md</code></a><br>第 6 章 · 语音合成与对话发声</td>
 <td style="text-align: center;"><code>E06-01</code>～<code>E06-18</code><br><strong>18 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch06.chapter06_experiments</code></td>
 <td style="text-align: left;"><code>ch06/core/tts_align_prosody.py</code><br><code>ch06/core/tts_flow_g2p.py</code></td>
 <td style="text-align: left;">AR 重复/跳词熵警报、单调时长展开、块感知流匹配、前 TTS 清洗、G2P 与无切分 CTC-GOP</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>07_audio-understanding-reasoning.md</code><br>第 7 章 · 理解、情感、推理与可解释性</td>
+<td style="text-align: left;"><a href="../07_audio-understanding-reasoning.html"><code>07_audio-understanding-reasoning.md</code></a><br>第 7 章 · 理解、情感、推理与可解释性</td>
 <td style="text-align: center;"><code>E07-01</code>～<code>E07-16</code><br><strong>16 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch07.chapter07_experiments</code></td>
 <td style="text-align: left;"><code>ch07/core/clap_infonce_ser.py</code><br><code>ch07/core/interp_probing_patching.py</code></td>
 <td style="text-align: left;">对称 InfoNCE 梯度、声学韵律 SER 分类、倒置扩展模拟、逐层探针、因果激活修补与稀疏自编码器</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>08_music-sfx-av-generation.md</code><br>第 8 章 · 音乐、音效、原生 AV 与分离</td>
+<td style="text-align: left;"><a href="../08_music-sfx-av-generation.html"><code>08_music-sfx-av-generation.md</code></a><br>第 8 章 · 音乐、音效、原生 AV 与分离</td>
 <td style="text-align: center;"><code>E08-01</code>～<code>E08-16</code><br><strong>16 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch08.chapter08_experiments</code></td>
 <td style="text-align: left;"><code>ch08/core/flow_matching_dit.py</code><br><code>ch08/core/av_sync_sam_audio.py</code></td>
@@ -705,42 +705,42 @@ pip install -r requirements.txt
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>09_data-engineering-and-multimodal-pretraining.md</code><br>第 9 章 · 音频数据工程与全模态预训练</td>
+<td style="text-align: left;"><a href="../09_data-engineering-and-multimodal-pretraining.html"><code>09_data-engineering-and-multimodal-pretraining.md</code></a><br>第 9 章 · 音频数据工程与全模态预训练</td>
 <td style="text-align: center;"><strong><code>E09-01</code>～<code>E09-08</code></strong><br><strong>8 题</strong>（含 3 工作例题）</td>
 <td style="text-align: left;"><code>codes.chapters.ch09.chapter09_experiments</code></td>
 <td style="text-align: left;"><code>ch09/core/data_pretraining.py</code></td>
 <td style="text-align: left;">SALAD 缩放律与前向 KL、10 片段 Emilia <code>S1–S6</code> 清洗漏斗、4-gram MinHash LSH、六源四层许可防污、Synchformer 5 时延对齐、Gen 0→10 递归塌缩、四模态损失重加权与 ARIA/WebDataset 吞吐（支持全套统一 CLI）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>10_sft-preference-and-audio-rl.md</code><br>第 10 章 · 多阶段对齐与音频 RL</td>
+<td style="text-align: left;"><a href="../10_sft-preference-and-audio-rl.html"><code>10_sft-preference-and-audio-rl.md</code></a><br>第 10 章 · 多阶段对齐与音频 RL</td>
 <td style="text-align: center;"><code>E10-01</code>～<code>E10-18</code><br><strong>18 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch10.chapter10_experiments</code></td>
 <td style="text-align: left;"><code>ch10/core/data_curriculum_mixer.py</code><br><code>ch10/core/grpo_dpo_diffro_toy.py</code></td>
 <td style="text-align: left;">温度采样与文本回放遗忘曲线、DPO/SimPO 梯度、GRPO 零方差坍塌、GSPO 序列比率与 DiffRO Gumbel 梯度</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>11_full-duplex-dialogue.md</code><br>第 11 章 · 全双工对话与自然打断</td>
+<td style="text-align: left;"><a href="../11_full-duplex-dialogue.html"><code>11_full-duplex-dialogue.md</code></a><br>第 11 章 · 全双工对话与自然打断</td>
 <td style="text-align: center;"><code>E11-01</code>～<code>E11-18</code><br><strong>18 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch11.chapter11_experiments</code></td>
 <td style="text-align: left;"><code>ch11/core/duplex_state_machine.py</code><br><code>ch11/core/vad_eot_hangover.py</code></td>
 <td style="text-align: left;">五态机全双工轨迹、回馈词与真打断判别、VAD 拖尾 ROC 曲线、440 Hz Prefill 锚定防抢话</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>12_voice-agent-engineering.md</code><br>第 12 章 · Voice Agent 工程与经济学</td>
+<td style="text-align: left;"><a href="../12_voice-agent-engineering.html"><code>12_voice-agent-engineering.md</code></a><br>第 12 章 · Voice Agent 工程与经济学</td>
 <td style="text-align: center;"><code>E12-01</code>～<code>E12-18</code><br><strong>18 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch12.chapter12_experiments</code></td>
 <td style="text-align: left;"><code>ch12/core/latency_simulator.py</code><br><code>ch12/core/turn_rollback_memory.py</code></td>
 <td style="text-align: left;">蒙特卡洛 5 级 $p95/p99$ 尾延迟、打断毫秒截断防幻影上下文、代际围栏、$O(K^2)$ 缓存失效计费与盈亏平衡</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>13_streaming-serving-edge.md</code><br>第 13 章 · 流式推理、蒸馏与端侧</td>
+<td style="text-align: left;"><a href="../13_streaming-serving-edge.html"><code>13_streaming-serving-edge.md</code></a><br>第 13 章 · 流式推理、蒸馏与端侧</td>
 <td style="text-align: center;"><code>E13-01</code>～<code>E13-18</code><br><strong>18 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch13.chapter13_experiments</code></td>
 <td style="text-align: left;"><code>ch13/core/kv_cache_vram.py</code><br><code>ch13/core/hetero_quantization.py</code><br><code>ch13/core/consistency_pruning_toy.py</code></td>
 <td style="text-align: left;">多流 KV 显存与 Roofline 带宽模型、按帧移归一化 RTF、三子系统异构量化 SQNR 与少步 MeanFlow/动态剪枝</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>14_evaluation-benchmarks-selection.md</code><br>第 14 章 · 数据集、榜单与选型验收</td>
+<td style="text-align: left;"><a href="../14_evaluation-benchmarks-selection.html"><code>14_evaluation-benchmarks-selection.md</code></a><br>第 14 章 · 数据集、榜单与选型验收</td>
 <td style="text-align: center;"><code>E14-01</code>～<code>E14-16</code><br><strong>16 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch14.chapter14_experiments</code></td>
 <td style="text-align: left;"><code>ch14/core/wer_normalizer_traps.py</code></td>
@@ -761,56 +761,56 @@ pip install -r requirements.txt
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>15_spatial-array-enhancement-bridge.md</code><br>第 15 章 · 空间音频与阵列前端衔接</td>
+<td style="text-align: left;"><a href="../15_spatial-array-enhancement-bridge.html"><code>15_spatial-array-enhancement-bridge.md</code></a><br>第 15 章 · 空间音频与阵列前端衔接</td>
 <td style="text-align: center;"><code>E15-01</code>～<code>E15-14</code><br><strong>14 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch15.chapter15_experiments</code></td>
 <td style="text-align: left;"><code>ch15/core/spatial_foa_bridge.py</code></td>
 <td style="text-align: left;">AmbiX FOA 主动声强 DOA 与扩散度、单声道 RVQ 空间坍缩、OPD 伪影观测叠加与助听器 &lt;5 ms 梳状墙</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>16_continuous-and-diffusion-audio-lm.md</code><br>第 16 章 · 连续潜空间与离散扩散 LM</td>
+<td style="text-align: left;"><a href="../16_continuous-and-diffusion-audio-lm.html"><code>16_continuous-and-diffusion-audio-lm.md</code></a><br>第 16 章 · 连续潜空间与离散扩散 LM</td>
 <td style="text-align: center;"><code>E16-01</code>～<code>E16-14</code><br><strong>14 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch16.chapter16_experiments</code></td>
 <td style="text-align: left;"><code>ch16/core/discrete_diffusion_toy.py</code></td>
 <td style="text-align: left;">$\sigma$-VAE 防连续漂移、吸收掩码前向转移、连续时间 ELBO 权重、置信度并行解掩与 VRPO 反向方差缩减</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>17_safety-watermarking-privacy.md</code><br>第 17 章 · 安全、伪造定位、水印与合规</td>
+<td style="text-align: left;"><a href="../17_safety-watermarking-privacy.html"><code>17_safety-watermarking-privacy.md</code></a><br>第 17 章 · 安全、伪造定位、水印与合规</td>
 <td style="text-align: center;"><code>E17-01</code>～<code>E17-14</code><br><strong>14 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch17.chapter17_experiments</code></td>
 <td style="text-align: left;"><code>ch17/core/{adversarial_pgd, spoof_tdcf_hysteresis, latent_watermarks, privacy_fingerprint}.py</code></td>
 <td style="text-align: left;">样本级/潜空间水印抗 RVQ 重编码、PartialSpoof 帧级定位、min-tDCF/EER、McAdams 匿名与 <code>SB 942 / AB 853</code> 合规审计</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>18_embodied-av-avatars-gui-agents.md</code><br>第 18 章 · 数字人、GUI 与 Audio-VLA</td>
+<td style="text-align: left;"><a href="../18_embodied-av-avatars-gui-agents.html"><code>18_embodied-av-avatars-gui-agents.md</code></a><br>第 18 章 · 数字人、GUI 与 Audio-VLA</td>
 <td style="text-align: center;"><code>E18-01</code>～<code>E18-12</code><br><strong>12 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch18.chapter18_experiments</code></td>
 <td style="text-align: left;"><code>ch18/core/{multiclock_sync, avatar_rendering, gui_and_audiovla}.py</code></td>
 <td style="text-align: left;">24 kHz 音频主时钟 × 25–30 fps 动作 × 10 Hz 机器人同步、EBU R37 <code>[-60,+40] ms</code> / ITU-R BT.1359-1 口型窗与 VoiceGuard &lt;100 ms 急停</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>19_clinical-neuro-and-scientific-acoustics.md</code><br>第 19 章 · 临床、神经与生物工业声学</td>
+<td style="text-align: left;"><a href="../19_clinical-neuro-and-scientific-acoustics.html"><code>19_clinical-neuro-and-scientific-acoustics.md</code></a><br>第 19 章 · 临床、神经与生物工业声学</td>
 <td style="text-align: center;"><code>E19-01</code>～<code>E19-11</code><br><strong>11 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch19.chapter19_experiments</code></td>
 <td style="text-align: left;"><code>ch19/core/tonal_clinical_bio_toy.py</code></td>
 <td style="text-align: left;">口吃误截、临床混杂因素偏移、80 ms ECoG 解码与轴承 BPFO 故障频谱</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>20_appendix-symbols-math.md</code><br>附录 A（查阅型）· 全局符号与数值陷阱</td>
+<td style="text-align: left;"><a href="../20_appendix-symbols-math.html"><code>20_appendix-symbols-math.md</code></a><br>附录 A（查阅型）· 全局符号与数值陷阱</td>
 <td style="text-align: center;"><code>E20-01</code>～<code>E20-15</code><br><strong>15 张核对卡</strong></td>
 <td style="text-align: left;"><code>codes.chapters.appendix_a.verify_appendix_a</code></td>
 <td style="text-align: left;"><code>appendix_a/core/numerical_traps.py</code></td>
 <td style="text-align: left;">15 项跨仓真实数值陷阱复现：Softmax 溢出、Log-Mel 欠流、HTK/Slaney 混用、偶数 FSQ 预平移、<code>(B,Q,T)</code> 转置、帧移 RTF、CTC 空白折叠与归一化虚降 WER</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>21_appendix-guide.md</code><br>附录 B（查阅型）· 排障树与值班诊断</td>
+<td style="text-align: left;"><a href="../21_appendix-guide.html"><code>21_appendix-guide.md</code></a><br>附录 B（查阅型）· 排障树与值班诊断</td>
 <td style="text-align: center;"><code>E21-01</code>～<code>E21-12</code><br><strong>12 张排障卡</strong></td>
 <td style="text-align: left;"><code>codes.chapters.appendix_b.verify_appendix_b</code></td>
 <td style="text-align: left;"><code>appendix_b/core/cascade_triage.py</code></td>
 <td style="text-align: left;">六级 Voice Agent 故障归因树（L1–L6 上游物理优先）、端到端系统验收打分与瓶颈根因定量定位</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>22_appendix-advanced-math.md</code><br>附录 C（证明型）· 关卡 3 进阶数学工具箱</td>
+<td style="text-align: left;"><a href="../22_appendix-advanced-math.html"><code>22_appendix-advanced-math.md</code></a><br>附录 C（证明型）· 关卡 3 进阶数学工具箱</td>
 <td style="text-align: center;"><code>E22-01</code>～<code>E22-06</code><br><strong>6 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.appendix_c.verify_gate3</code></td>
 <td style="text-align: left;"><code>appendix_c/verify_gate3.py</code>（含缩放平方 <code>expm</code> 与 PSD 安全 Bures FAD）</td>
@@ -1084,7 +1084,7 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 </ol>
 <h3 id="sec-6-2">6.2 全仓非循环单元测试与便携 CI 门禁命令</h3>
 <p>单元测试遵循<strong>非循环验证原则</strong>：所有数值断言均来自纸笔闭式解析解（Nyquist 混叠频率、SQNR 理论值、CTC 6 路径穷举和）、中心有限差分梯度核对（STE、CTC、DPO、SimPO、GRPO、DiffRO 相对误差 <code>&lt; 1e-6</code>）或物理守恒律（Parseval 能量守恒、CTMC 概率守恒与 $\mathrm{SO}(3)$ 等变性），不以被测函数自身的输出作为期望值。</p>
-<pre><code class="language-bash"># 1. 运行全书 600 项单元测试（覆盖 ch00-ch19、三篇附录与对抗门禁）
+<pre><code class="language-bash"># 1. 运行全书 610 项单元测试（覆盖 ch00-ch19、三篇附录与对抗门禁）
 .venv/bin/python -m unittest discover -s tests -v
 
 # 2. 执行音频、99 份分图 JSON 报告（729 条数值路径 + 53 项领域预言机，覆盖 169 张双语插图）、6 个实验室、版面/证据审计与双语 CI 门禁
@@ -1105,6 +1105,7 @@ node assets/readme/lab/check-labs-browser.mjs
 <hr />
 <h2 id="h2-延伸与关联导航">延伸与关联导航</h2>
 <ul>
+<li>15 分钟入门流水线与零 GPU 实验路径总览：详见 <a href="../00a_quickstart.html"><code>00a_quickstart.md</code></a> 与 <a href="../../figures/fig165_concept_quickstart_lab_pipeline.png"><code>fig165</code></a>。</li>
 <li>从零 GPU 练习进阶到端到端生产实战（工作坊 1：亚 400 ms WebRTC + MCP 语音智能体；工作坊 2：双语 Omni LoRA 微调与量化部署）：详见 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端 Voice Agent 与 Omni 微调综合实战</a>。</li>
 <li>全书 25 章、8 篇手册、169 张双语插图与 99 份量化报告权威总清单：详见 <a href="../../scripts/book_manifest.json"><code>scripts/book_manifest.json</code></a> 与 <a href="../../codes/chapters/ch00/COVERAGE.md"><code>COVERAGE.md</code></a>；配套维护文档见 <code>docs/figure-evidence.md</code> 与 <code>docs/README.md</code>，工作区协作技能见 <code>.agents/skills/omni-audio-lab-authoring/SKILL.md</code>、<code>.agents/skills/omni-figure-pipeline/SKILL.md</code> 与 <code>.agents/skills/omni-exercises-and-kernels/SKILL.md</code>。</li>
 <li>第三方组件与真实短语音锚点许可登记：详见 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a>。</li>
@@ -1114,7 +1115,7 @@ node assets/readme/lab/check-labs-browser.mjs
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>92e8be227e0b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>fb1a1b4ab0dc</code></div>
     </footer>
   </main>
 </div>

@@ -15,9 +15,11 @@ model according to content type:
      upstream research & engineering manuals (`codes/chapters/ch00/research/`,
      `codes/chapters/ch00/research_en/`), generated pedagogical figures and
      diagrams (`figures/`, `figures_en/`, `assets/readme/*.svg`), compiled HTML
-     course editions (`site/`, `site_en/`), compiled A4 monograph PDFs
-     (`dist/*.pdf`), and repository documentation (`README*.md`, `AGENTS*.md`,
-     `COVERAGE*.md`).
+     course editions (`site/`, `site_en/`, `assets/readme/course-intro*.html`),
+     compiled A4 monograph PDFs (`dist/*.pdf`), companion documentation,
+     evidence ledgers, and workspace skill guides (`docs/`, `reports/`,
+     `.agents/skills/`), and repository notices (`README*.md`, `AGENTS*.md`,
+     `COVERAGE*.md`, `THIRD_PARTY.md`, `codes/chapters/ch00/THIRD_PARTY*.md`).
    - License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0
      International (CC BY-NC-SA 4.0). See `LICENSE-DOCS` for the full legal
      code and summary, or visit:

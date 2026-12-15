@@ -88,9 +88,20 @@ def check_bundle(directory: Path) -> int:
 def guide_links(html: str) -> str:
     """Link rendered guides, including links from a handbook one level deeper."""
     for stem in GUIDES:
-        html = re.sub(r'(href="(?:(?:\.\./)+docs/)?' + re.escape(stem) + r')\.md(?=["?#])',
+        html = re.sub(r'(href="(?:(?:\.\./)*docs/)?' + re.escape(stem) + r')\.md(?=["?#])',
                       r'\1.html', html)
     return html
+
+
+def rewrite_guide_body(body: str) -> str:
+    """Rewrite relative chapter/handbook links and inject the English anchor in rendered guides."""
+    body = re.sub(r'href="\.\./chapters/([^"#]+)\.md', r'href="../site/\1.html', body)
+    body = re.sub(r'href="\.\./codes/chapters/ch00/research/([^"#]+)\.md',
+                  r'href="../site/research/\1.html', body)
+    body = re.sub(r'href="\.\./chapters_en/([^"#]+)\.md', r'href="../site_en/\1.html', body)
+    body = re.sub(r'href="\.\./codes/chapters/ch00/research_en/([^"#]+)\.md',
+                  r'href="../site_en/research/\1.html', body)
+    return body.replace("<h2>English</h2>", '<h2 id="english">English</h2>')
 
 
 def stage(directory: Path) -> None:
@@ -152,10 +163,7 @@ def stage(directory: Path) -> None:
     from scripts.build_site import SITE_CSS, render_markdown
     for stem, (language, title) in GUIDES.items():
         body = render_markdown((directory / "docs" / (stem + ".md")).read_text(encoding="utf-8"))
-        body = re.sub(r'href="\.\./chapters/([^"#]+)\.md', r'href="../site/\1.html', body)
-        body = re.sub(r'href="\.\./codes/chapters/ch00/research/([^"#]+)\.md',
-                      r'href="../site/research/\1.html', body)
-        body = body.replace("<h2>English</h2>", '<h2 id="english">English</h2>')
+        body = rewrite_guide_body(body)
         if stem == "evidence-review":
             from scripts.evidence_search import index_rows, render_search
             body = render_search(index_rows()) + body

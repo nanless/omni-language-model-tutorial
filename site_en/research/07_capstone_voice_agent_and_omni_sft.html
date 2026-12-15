@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9889b376077d">
+<meta name="tutorial-source-digest" content="629429cfc8c2">
 <title>HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1424,7 +1424,7 @@ if __name__ == &quot;__main__&quot;:
 </tr>
 <tr>
 <td style="text-align: left;"><code>backchannel_fir &gt;= 0.05</code> ("uh-huh" stops playback)</td>
-<td style="text-align: left;">Check whether <code>SileroVADAnalyzer</code> <code>stop_secs</code> was tuned too high or <code>LocalSmartTurnAnalyzerV3</code> semantic turn-stop strategy was omitted</td>
+<td style="text-align: left;">Check whether <code>SileroVADAnalyzer</code> <code>stop_secs</code> was tuned too high or <code>LocalSmartTurnAnalyzerV3</code> semantic turn-stop strategy was omitted; see Schmitt hysteresis bounds in <a href="../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png"><code>fig159</code></a></td>
 </tr>
 <tr>
 <td style="text-align: left;">Next turn claims unspoken text or plays stale MCP output</td>
@@ -1452,12 +1452,12 @@ if __name__ == &quot;__main__&quot;:
 </blockquote>
 <p>This workshop starts from 500 raw ZH/EN clips and walks through commercial-safe curation, contamination blocking, <code>ms-swift</code> LoRA SFT, the Four Red Lines audit, and cloud/edge quantized deployment.</p>
 <h3 id="sec-3-1">3.1 500-Clip Bilingual Curation, Acoustic MinHash &amp; 4-Layer License Gate (<code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Following <code>Ch 9</code> (<code>09_data-engineering-and-multimodal-pretraining.md</code>) and Ch 10 <code>E10-04</code>/<code>E10-05</code>, apply five consecutive gates:</p>
+<p>Following <code>Ch 9</code> (<a href="../09_data-engineering-and-multimodal-pretraining.html"><code>09_data-engineering-and-multimodal-pretraining.md</code></a>) and Ch 10 <code>E10-04</code>/<code>E10-05</code>, apply five consecutive gates:</p>
 <ul>
 <li><strong>Segmentation</strong>: 16/24 kHz mono WAV; slice 3–30 s single-speaker spans via <code>silero-vad</code> (MIT) plus <code>pyannote/speaker-diarization-3.1</code> (MIT) or <code>Streaming Sortformer v2</code> (CC-BY-4.0, <code>arXiv:2507.18446</code>).</li>
 <li><strong>ASR Alignment</strong>: Transcribe with <code>Qwen3-ASR-1.7B</code> (Apache-2.0, <code>arXiv:2601.21337</code>) or <code>faster-whisper</code> (MIT), dropping repetition loops.</li>
 <li><strong>Quality Gate</strong>: Enforce <code>DNSMOS OVRL &gt;= 3.0</code>, <code>SNR &gt;= 15 dB</code>, and clipping <code>&lt; 0.1%</code>.</li>
-<li><strong>Candidate retrieval</strong>. Use 4-gram MinHash (16 bands of 8) to propose pairs. Record tokenizer revision, split checksum and hash configuration for both sources. This fixed integer fixture uses the listed tokens, BLAKE2b-64, the multipliers below and little-endian keys. Store the original sets with <code>build_index</code>. Confirm a candidate at exact Jaccard ≥0.75. The approximate knee of 0.71 cannot guarantee recall.</li>
+<li><strong>Candidate retrieval</strong>. Use 4-gram MinHash (16 bands of 8) to propose pairs. Record tokenizer revision, split checksum and hash configuration for both sources. This fixed integer fixture uses the listed tokens, BLAKE2b-64, the multipliers below and little-endian keys. Store the original sets with <code>build_index</code>. Confirm a candidate at exact Jaccard ≥0.75. The approximate knee of 0.71 cannot guarantee recall; see LSH S-curve and collapse in <a href="../../figures_en/fig156_ch09_lsh_scurve_synthetic_collapse.png"><code>fig156</code></a>.</li>
 <li><strong>Coverage</strong>. Compare every pair in a small labeled fixture. Of two probes with exact similarity 6/8, only the one ending in 88 matches. The one ending in 101 is missed. Report misses separately for each held-out suite. For 16-bit mono PCM count both rails (−32768 and 32767) over all original samples before gain changes. Missing counts fail quality screening.</li>
 <li><strong>4-Layer License Gate</strong>: Isolate commercial <strong><code>Emilia-YODAS</code></strong> (CC-BY-4.0, <code>arXiv:2501.15907</code>) from NC <code>Emilia</code>/<code>WenetSpeech</code>/<code>Qwen2.5-Omni-3B</code> and reject <strong><code>GPL-3.0</code></strong> deps like <code>Seed-VC</code> (<code>arXiv:2411.09943</code>).</li>
 </ul>
@@ -1665,7 +1665,7 @@ if __name__ == &quot;__main__&quot;:
         print(json.dumps({&quot;recall_probe&quot;: probe, &quot;curation_stats&quot;: summary, &quot;jsonl_lines&quot;: len(out_path.read_text(encoding=&quot;utf-8&quot;).splitlines())}, indent=2))
 </code></pre>
 <h3 id="sec-3-2">3.2 Multi-Stage <code>ms-swift</code> LoRA SFT &amp; Anti-Forgetting Text Replay (<code>[A-Source Verified]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Audio-only tuning ($\rho_{\mathrm{txt}}=0$) triggers <code>E10-02</code> voice-tax forgetting. Matching the <code>Ch 9</code>/<code>Ch 10</code> Pareto knee ($\rho_{\mathrm{txt}} \in [0.45, 0.55]$), mix 500 curated clips 1:1 with 500 commercial text replay items ($\rho_{\mathrm{txt}}=0.50$).</p>
+<p>Audio-only tuning ($\rho_{\mathrm{txt}}=0$) triggers <code>E10-02</code> voice-tax forgetting. Matching the <code>Ch 9</code>/<code>Ch 10</code> Pareto knee ($\rho_{\mathrm{txt}} \in [0.45, 0.55]$) and the multi-stream SFT anti-forgetting mask in <a href="../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>, mix 500 curated clips 1:1 with 500 commercial text replay items ($\rho_{\mathrm{txt}}=0.50$).</p>
 <p>On Apache-2.0 <strong><code>Qwen/Qwen2.5-Omni-7B</code></strong> (<code>arXiv:2503.20215</code>), Stage 1 warms up the audio aligner into <code>output/stage1_aligner</code>, and Stage 2 loads that checkpoint directly for joint LoRA SFT.</p>
 <p>For ASR or voice-chat scopes, swap <code>--model</code> to Apache-2.0 <code>Qwen/Qwen3-ASR-1.7B</code> or <code>FunAudioLLM/Fun-Audio-Chat-8B</code> (<code>arXiv:2512.20156</code>). On 24 GiB GPUs or ZeRO-3, set <code>ENABLE_AUDIO_OUTPUT=0</code> per <a href="03_training_sft_and_rl_recipes.html">HB-03</a> §2.4 to bypass the unused Talker and prevent deadlocks.</p>
 <pre><code class="language-yaml"># ~/omni-capstone/ws2/qwen25_omni_bilingual_lora.yaml
@@ -1815,7 +1815,7 @@ if __name__ == &quot;__main__&quot;:
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Red Line 4 · Quantization &amp; Artifact Probes</strong> (<code>rl4_artifact_probes</code>)</td>
-<td style="text-align: left;">Per lexical-blindspot (<code>2609.26823</code>) and <code>T-Mimi</code> (<code>2601.20094</code>), check INT4/INT8 SI-SDR, SER, and fricatives</td>
+<td style="text-align: left;">Per lexical-blindspot (<code>2609.26823</code>), <code>T-Mimi</code> (<code>2601.20094</code>), and generative SE artifact bounds <a href="../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png"><code>fig162</code></a>, check INT4/INT8 SI-SDR, SER, and fricatives</td>
 <td style="text-align: left;"><code>ser_drop &lt;= 2.0 pp</code>, <code>si_sdr_drop &lt;= 1.5 dB</code>, fricatives <code>&gt;= 90%</code>, FP16/FP32 tail</td>
 </tr>
 <tr>
@@ -2016,7 +2016,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 <hr />
 <h2 id="sec-4">4. Troubleshooting Playbook &amp; Extension Challenges</h2>
 <h3 id="sec-4-1">4.1 Workshop Failure Modes → Appendix B Triage Layers (<code>L0–L5</code>)</h3>
-<p>Zero-indexed operational layers <code>L0–L5</code> map 1-to-1 to Appendix B (<code>21_appendix-guide.md</code> §21.3.2) <code>Layer 1–6</code> fault codes under the upstream-physics-first rule:</p>
+<p>Zero-indexed operational layers <code>L0–L5</code> map 1-to-1 to Appendix B (<a href="../21_appendix-guide.html"><code>21_appendix-guide.md</code></a> §21.3.2) <code>Layer 1–6</code> fault codes under the upstream-physics-first rule:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Triage Layer (L0–L5 ↔ App. B) / Observed Capstone Failure)"><table>
 <thead>
 <tr>
@@ -2069,7 +2069,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 <ol>
 <li><strong>Dual-Brain Upgrade</strong>: Move Workshop 1 to a <code>Gander</code>-style (<code>arXiv:2609.08977</code>) 1 s cerebellum + <code>faster-whisper</code> + 3-primitive MCP (<code>context_fetch</code>, <code>memory_search</code>, <code>share</code>).</li>
 <li><strong>Post-SFT Audio RL</strong>: Run <code>verl-omni</code>/<code>ms-swift</code> (<code>DAPO</code>, <code>DiffRO</code>, <code>DuplexPO</code> per <a href="03_training_sft_and_rl_recipes.html">HB-03</a>) on merged Workshop 2 weights with difficulty filtering and prosody rewards.</li>
-<li><strong>Live AV &amp; Lip-Sync</strong>: Add camera and avatar streams (Ch 18), align TMRoPE to your backbone clock (<code>round(t_ms / 40)</code> for Qwen2.5-Omni; <code>round(t_ms / 80)</code> interleaved <code>[24,20,20]</code> for Qwen3-Omni), and hold audio-lead ($\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$) ITU-R BT.1359 <code>[-125, +45] ms</code> and EBU R37 tight lip-sync <code>[-60, +40] ms</code>.</li>
+<li><strong>Live AV &amp; Lip-Sync</strong>: Add camera and avatar streams (Ch 18), align TMRoPE to your backbone clock (<code>round(t_ms / 40)</code> for Qwen2.5-Omni; <code>round(t_ms / 80)</code> interleaved <code>[24,20,20]</code> for Qwen3-Omni), and following avatar drift bounds in <a href="../../figures_en/fig164_ch18_avatar_drift_and_paradigms.png"><code>fig164</code></a>, hold audio-lead ($\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$) ITU-R BT.1359 <code>[-125, +45] ms</code> and EBU R37 tight lip-sync <code>[-60, +40] ms</code>.</li>
 <li><strong>Anti-Spoofing &amp; Watermarks</strong>: Embed <code>WavMark</code>/<code>SilentCipher</code> (MIT) downlink, test BER after 24 kbps Opus transcoding, and gate uplink with <code>AASIST</code>.</li>
 </ol>
 <hr />
@@ -2077,12 +2077,13 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 <ul>
 <li>Training recipes, ZeRO-3 internals, and <code>verl-omni</code>: <a href="03_training_sft_and_rl_recipes.html">HB-03</a>; serving, edge runtimes, and AEC fixes: <a href="04_serving_edge_and_voice_agents.html">HB-04</a>; 338 zero-GPU exercises and Labs 1–6: <a href="05_exercises_audio_and_labs.html">HB-05</a>; benchmarks and 4-layer license ledger: <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> and <a href="index.html">HB-00</a>.</li>
 <li>Companion core chapters: <a href="../12_voice-agent-engineering.html"><code>12_voice-agent-engineering.md</code></a>, <a href="../09_data-engineering-and-multimodal-pretraining.html"><code>09_data-engineering-and-multimodal-pretraining.md</code></a>, <a href="../10_sft-preference-and-audio-rl.html"><code>10_sft-preference-and-audio-rl.md</code></a>, <a href="../13_streaming-serving-edge.html"><code>13_streaming-serving-edge.md</code></a>, <a href="../14_evaluation-benchmarks-selection.html"><code>14_evaluation-benchmarks-selection.md</code></a>, and <a href="../21_appendix-guide.html"><code>21_appendix-guide.md</code></a>; duplex replay logs live in <a href="../../docs/replay-duplex.md#english"><code>docs/replay-duplex.md</code></a>.</li>
+<li>Core acceptance figures: VAD Schmitt hysteresis bounds <a href="../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png"><code>fig159</code></a>, multi-stream SFT mask and anti-forgetting <a href="../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>, and generative SE artifact bounds <a href="../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png"><code>fig162</code></a>.</li>
 </ul>
     </div>
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>9889b376077d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>629429cfc8c2</code></div>
     </footer>
   </main>
 </div>

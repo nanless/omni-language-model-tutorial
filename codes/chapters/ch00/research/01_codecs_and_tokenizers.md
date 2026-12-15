@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../research_en/01_codecs_and_tokenizers.md)
 
-> **手册定位**：本手册对应正文第 2 章与第 3 章，按**“20 行最小可运行实例 → 核心源码逐行解剖 → 关键参数红线表 → 后置全景选型与许可字典”**四步展开，帮助初学者先在普通笔记本上亲手把 24 kHz 波形压成 `(1, 8, 25)` 离散码矩阵，再由点及面掌握 7 个旗舰编解码器、跨仓张量桥接与 SSL 编码器谱系。
+> **手册定位**：本手册对应正文[第 2 章](../../../../chapters/02_acoustic-frontends-ssl.md)与[第 3 章](../../../../chapters/03_neural-codecs-tokenizers.md)，按**“20 行最小可运行实例 → 核心源码逐行解剖 → 关键参数红线表 → 后置全景选型与许可字典”**四步展开，帮助初学者先在普通笔记本上亲手把 24 kHz 波形压成 `(1, 8, 25)` 离散码矩阵，再由点及面掌握 7 个旗舰编解码器、跨仓张量桥接与 SSL 编码器谱系。
 >
 > **证据徽章与权威口径**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；所有源码仓与许可条款对齐 [`SOURCES.lock.json`](../SOURCES.lock.json)，完整定量榜单以 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) Matrix 3 为唯一数值来源。
 
@@ -299,7 +299,7 @@ def bqt_to_btq(codes_bqt: torch.Tensor) -> torch.Tensor:
 | **`num_quantizers` 显式声明（`6`/`8`/`16`/`32`）** | Mimi 与 MOSS-CAT 单个权重支持推理期自由截断码本层数 | 未记录实际码本层数会导致横向对比口径漂移，例如误把 6 码本 0.83 kbps 与 2.20 kbps 竞品直接比拼 PESQ |
 | **`src_layout` 显式传参** | 不同仓库混用 `(B, Q, T)`、`(B, T, Q)` 与 `(Q, B, T)` | 遇到 `T == Q` 方形张量时无法靠维度长度区分轴序，静默转置后会把码本轴当时间轴解码为无意义噪声 |
 | **Mimi 250 帧滑窗时钟基准（`25 Hz`）** | Mimi 的 `encoder_transformer` 位于步长 2 下采样之前，运行在 25 Hz | 误按 12.5 Hz 推算会把实际 **`10.0 s`** 滑窗高估为 20 s，长音频流式缓存管理出错 |
-| **梅尔滤波器标度（`Slaney` vs `HTK`）** | 提取 S3 Tokenizer 128 维 Log-Mel 或自训声码器须与训练前端完全一致 | 前端 `librosa` 等面积 Slaney 与等峰高 HTK 混用，高频通道将出现超过 10 dB 能量倾斜（见第 2 章图 9） |
+| **梅尔滤波器标度（`Slaney` vs `HTK`）** | 提取 S3 Tokenizer 128 维 Log-Mel 或自训声码器须与训练前端完全一致 | 前端 `librosa` 等面积 Slaney 与等峰高 HTK 混用，高频通道将出现超过 10 dB 能量倾斜（见[第 2 章图 9](../../../../figures/fig09_ch02_htk_vs_slaney_mel.png)） |
 | **权重非商用隔离（`X-Codec 2.0` / `EnCodec`）** | 二者代码为 MIT，但官方预训练权重为 **CC-BY-NC-4.0** | 商业产品误用预训练权重将触发合规阻断；商用单码本应直接改用 Apache-2.0 且无 NC 污染的 **NeuCodec** |
 
 > **EnCodec 与 Mimi 步长速查备忘**：`EnCodec` 24 kHz 单声道因果编码器下采样步长为 `(2, 4, 5, 8)`（解码器逆序 `(8, 5, 4, 2)`），且其 48 kHz 立体声版为**非因果**模式；`Mimi` 编码器下采样步长为 `(4, 5, 6, 8)` 加 Transformer 后置步长 `2`，总下采样率 `1920×`。
@@ -630,6 +630,11 @@ sf.write("out_neucodec_24k.wav", recon_24k, 24000)
 - **需要严格全双工低延迟与端到端因果直解**：首选 **MOSS-Audio-Tokenizer**（Apache-2.0，12.5 Hz 无卷积纯因果，统一语音+音效+音乐且可变码率）、**Qwen-TTS-Tokenizer-12Hz**（Apache-2.0，2.20 kbps，97 ms TTS 首包）、**LongCat-Audio-Codec**（MIT，16.67 Hz，~100 ms）或 **Mimi**（CC-BY-4.0，80 ms 帧，1.10 kbps）。
 - **需要单码本平坦词表直接接入标准文本 LLM**：商业合规优先 **NeuCodec**（Apache-2.0，8D FSQ `[4]*8`，零 NC 数据污染）、**S3 Tokenizer / CosyVoice 3**（Apache-2.0，配合因果流匹配）或 **FocalCodec**（Apache-2.0）；纯学术复现 LLaSA 体系可选 **X-Codec 2.0**（权重 CC-BY-NC-4.0）。
 - **需要同时编码音乐、多声部歌声、复杂音效或走连续潜空间**：可选 **MOSS-Audio-Tokenizer v2 (48 kHz)**、**DAC (44.1 kHz)**、**FlowDec (48 kHz)**、**MingTok-Audio (50 Hz 因果连续 VAE)** 或 **Stable Audio Open Oobleck VAE (44.1 kHz 立体声)**（注意营收许可边界）。
+
+### 延伸与关联导航
+
+- **[第 2 章：声学前端、流式梅尔谱与语音 SSL](../../../../chapters/02_acoustic-frontends-ssl.md)**：前端 HTK 与 Slaney 标度增益差异见 [`fig09`](../../../../figures/fig09_ch02_htk_vs_slaney_mel.png)。
+- **[第 3 章：神经音频编解码器、离散 Tokenizer 与流式声码器](../../../../chapters/03_neural-codecs-tokenizers.md)**：码本坍塌与 FSQ 对比见 [`fig15`](../../../../figures/fig15_ch03_codebook_collapse_vs_fsq.png)，Mimi 三档码率权衡见 [`fig16`](../../../../figures/fig16_ch03_mimi_three_bitrates.png)，因果分块声码器 OLA 重叠相加见 [`fig18`](../../../../figures/fig18_ch03_vocoder_streaming_ola.png)。
 
 ---
 

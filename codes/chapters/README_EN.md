@@ -6,6 +6,8 @@
 
 The 23 runners expose 338 registered keys, and [`review_exercises.py`](../../scripts/review_exercises.py) verifies 342 catalog rows (338 textbook IDs plus 4 CLI-only extensions `E09-09–E09-12`). Use `--list --json` to inspect each key, its aliases, chapter section, kernel, and textbook IDs. Appendix B combines twelve cases into eight cards—for example, run E21-06 for book case E21-10—and in Appendix C, E22-01 selects 22.1.
 
+The table below indexes all **58 `core/*.py` modules**: 36 pre-Track-B logical modules, plus 2 Track-B additions (`ch03/core/tonal_pitch_collapse.py` and `ch05/core/codeswitch_lal.py`), plus 20 split submodules across `ch14–ch19`. Separately, [`ch00/handbook_inputs.py`](ch00/handbook_inputs.py) provides the HB-01 optional Torch audio adapter tested by `tests/test_revision_handbooks.py`.
+
 ## Chapter runners
 
 | Chapter | Core files | CLI keys | WAV | JSON reports | Command |
@@ -57,7 +59,7 @@ After installing [`requirements.txt`](../../requirements.txt) in `.venv` from th
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --tier 1 --trace --lang en
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-03 --json --lang en
 
-# 3. Blind audio audition guide (--guide), exercise catalog/review, 600 unit tests, and portable CI gate
+# 3. Blind audio audition guide (--guide), exercise catalog/review, 610 unit tests, and portable CI gate
 .venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide
 .venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide
 .venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide

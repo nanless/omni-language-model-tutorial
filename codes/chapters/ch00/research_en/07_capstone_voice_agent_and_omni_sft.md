@@ -884,7 +884,7 @@ if __name__ == "__main__":
 > | :--- | :--- |
 > | MCP connection refused or returns `"timeout"` | Verify Terminal 1 is running the local MCP server and `MCP_SERVER_URL` in `.env` includes the `/mcp` suffix; probe with `curl` before raising `timeout` |
 > | Assistant self-interrupts at 200 ms with `erle_db < 20 dB` | Browser WebAudio bypassed AEC3 (Chromium Bug 687574); add the hidden `<audio>` sink per [HB-04](04_serving_edge_and_voice_agents.md) §7.3, or test on headphones first |
-> | `backchannel_fir >= 0.05` ("uh-huh" stops playback) | Check whether `SileroVADAnalyzer` `stop_secs` was tuned too high or `LocalSmartTurnAnalyzerV3` semantic turn-stop strategy was omitted |
+> | `backchannel_fir >= 0.05` ("uh-huh" stops playback) | Check whether `SileroVADAnalyzer` `stop_secs` was tuned too high or `LocalSmartTurnAnalyzerV3` semantic turn-stop strategy was omitted; see Schmitt hysteresis bounds in [`fig159`](../../../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png) |
 > | Next turn claims unspoken text or plays stale MCP output | Confirm `BargeInFenceProcessor` and a downstream `LLMTextFrame` response assembler bind matching `item_id`s, pass client `played_ms` (or word-level TTS timestamps) to `on_user_barge_in`, and increment `fence.gen` |
 > | Multi-turn bill spikes with `cache_hit_ratio < 0.80` | Check whether `STATIC_PROMPT` interpolates timestamps or dynamic state per turn, busting prefix caching into $O(K^2)$ full-price re-billing |
 
@@ -905,12 +905,12 @@ This workshop starts from 500 raw ZH/EN clips and walks through commercial-safe 
 
 ### 3.1 500-Clip Bilingual Curation, Acoustic MinHash & 4-Layer License Gate (`[C-Isolated GPU Recipe]`)
 
-Following `Ch 9` (`09_data-engineering-and-multimodal-pretraining.md`) and Ch 10 `E10-04`/`E10-05`, apply five consecutive gates:
+Following `Ch 9` ([`09_data-engineering-and-multimodal-pretraining.md`](../../../../chapters_en/09_data-engineering-and-multimodal-pretraining.md)) and Ch 10 `E10-04`/`E10-05`, apply five consecutive gates:
 
 - **Segmentation**: 16/24 kHz mono WAV; slice 3–30 s single-speaker spans via `silero-vad` (MIT) plus `pyannote/speaker-diarization-3.1` (MIT) or `Streaming Sortformer v2` (CC-BY-4.0, `arXiv:2507.18446`).
 - **ASR Alignment**: Transcribe with `Qwen3-ASR-1.7B` (Apache-2.0, `arXiv:2601.21337`) or `faster-whisper` (MIT), dropping repetition loops.
 - **Quality Gate**: Enforce `DNSMOS OVRL >= 3.0`, `SNR >= 15 dB`, and clipping `< 0.1%`.
-- **Candidate retrieval**. Use 4-gram MinHash (16 bands of 8) to propose pairs. Record tokenizer revision, split checksum and hash configuration for both sources. This fixed integer fixture uses the listed tokens, BLAKE2b-64, the multipliers below and little-endian keys. Store the original sets with `build_index`. Confirm a candidate at exact Jaccard ≥0.75. The approximate knee of 0.71 cannot guarantee recall.
+- **Candidate retrieval**. Use 4-gram MinHash (16 bands of 8) to propose pairs. Record tokenizer revision, split checksum and hash configuration for both sources. This fixed integer fixture uses the listed tokens, BLAKE2b-64, the multipliers below and little-endian keys. Store the original sets with `build_index`. Confirm a candidate at exact Jaccard ≥0.75. The approximate knee of 0.71 cannot guarantee recall; see LSH S-curve and collapse in [`fig156`](../../../../figures_en/fig156_ch09_lsh_scurve_synthetic_collapse.png).
 - **Coverage**. Compare every pair in a small labeled fixture. Of two probes with exact similarity 6/8, only the one ending in 88 matches. The one ending in 101 is missed. Report misses separately for each held-out suite. For 16-bit mono PCM count both rails (−32768 and 32767) over all original samples before gain changes. Missing counts fail quality screening.
 - **4-Layer License Gate**: Isolate commercial **`Emilia-YODAS`** (CC-BY-4.0, `arXiv:2501.15907`) from NC `Emilia`/`WenetSpeech`/`Qwen2.5-Omni-3B` and reject **`GPL-3.0`** deps like `Seed-VC` (`arXiv:2411.09943`).
 
@@ -1121,7 +1121,7 @@ if __name__ == "__main__":
 
 ### 3.2 Multi-Stage `ms-swift` LoRA SFT & Anti-Forgetting Text Replay (`[A-Source Verified]` / `[C-Isolated GPU Recipe]`)
 
-Audio-only tuning ($\rho_{\mathrm{txt}}=0$) triggers `E10-02` voice-tax forgetting. Matching the `Ch 9`/`Ch 10` Pareto knee ($\rho_{\mathrm{txt}} \in [0.45, 0.55]$), mix 500 curated clips 1:1 with 500 commercial text replay items ($\rho_{\mathrm{txt}}=0.50$).
+Audio-only tuning ($\rho_{\mathrm{txt}}=0$) triggers `E10-02` voice-tax forgetting. Matching the `Ch 9`/`Ch 10` Pareto knee ($\rho_{\mathrm{txt}} \in [0.45, 0.55]$) and the multi-stream SFT anti-forgetting mask in [`fig166`](../../../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png), mix 500 curated clips 1:1 with 500 commercial text replay items ($\rho_{\mathrm{txt}}=0.50$).
 
 On Apache-2.0 **`Qwen/Qwen2.5-Omni-7B`** (`arXiv:2503.20215`), Stage 1 warms up the audio aligner into `output/stage1_aligner`, and Stage 2 loads that checkpoint directly for joint LoRA SFT.
 
@@ -1262,7 +1262,7 @@ Supply the unrounded `retention` object from §3.2 to `four_red_lines_audit`. Pi
 | **Red Line 1 · Blind Paired CMOS** (`rl1_blind_cmos`) | Reject cross-panel MOS; same-panel blind paired CMOS lower 95% CI | `same_panel_blind == True` and `cmos_ci_low >= -0.05` |
 | **Red Line 2 · Proxy / ASR / MER / Tonal & `SIM-o`** (`rl2_proxy_mer_sim_o`) | Pinned normalizer bilingual MER, Mandarin 4-tone $f_0$, raw `SIM-o` (never `SIM-r`), and judge flip | `mer_pct <= 8.0` with ≥1 pp gain and ≤1.5 pp text loss, $f_0 < 50\ \mathrm{cents}$, `sim_o >= 0.75`, `judge_flip <= 0.15` |
 | **Red Line 3 · Hop Streaming RTF & Tail** (`rl3_streaming_rtf`) | Separate causal/streaming; hop-normalized $\mathrm{RTF}_{\mathrm{hop}}$ and edge $p95$ TTFA | $\mathrm{RTF}_{\mathrm{hop}} < 0.70$ and `ttfa_p95_ms <= 400.0` |
-| **Red Line 4 · Quantization & Artifact Probes** (`rl4_artifact_probes`) | Per lexical-blindspot (`2609.26823`) and `T-Mimi` (`2601.20094`), check INT4/INT8 SI-SDR, SER, and fricatives | `ser_drop <= 2.0 pp`, `si_sdr_drop <= 1.5 dB`, fricatives `>= 90%`, FP16/FP32 tail |
+| **Red Line 4 · Quantization & Artifact Probes** (`rl4_artifact_probes`) | Per lexical-blindspot (`2609.26823`), `T-Mimi` (`2601.20094`), and generative SE artifact bounds [`fig162`](../../../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png), check INT4/INT8 SI-SDR, SER, and fricatives | `ser_drop <= 2.0 pp`, `si_sdr_drop <= 1.5 dB`, fricatives `>= 90%`, FP16/FP32 tail |
 | **Gate 5 · 4-Layer License & Watermark** (`gate5_compliance`) | Four-layer transitive license SBOM (zero `NC`/`GPL-3.0`) + MIT watermark (`WavMark`/`SilentCipher`) survival | `sbom_violations == []` and watermark survives transcoding (EU AI Act Art. 50 / GB 45438-2025) |
 
 ```python
@@ -1436,7 +1436,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 
 ### 4.1 Workshop Failure Modes → Appendix B Triage Layers (`L0–L5`)
 
-Zero-indexed operational layers `L0–L5` map 1-to-1 to Appendix B (`21_appendix-guide.md` §21.3.2) `Layer 1–6` fault codes under the upstream-physics-first rule:
+Zero-indexed operational layers `L0–L5` map 1-to-1 to Appendix B ([`21_appendix-guide.md`](../../../../chapters_en/21_appendix-guide.md) §21.3.2) `Layer 1–6` fault codes under the upstream-physics-first rule:
 
 | Triage Layer (`L0–L5` ↔ App. B) | Observed Capstone Failure | Appendix B Fault Code | Minimal Probe & Immediate Fix |
 | :--- | :--- | :--- | :--- |
@@ -1451,7 +1451,7 @@ Zero-indexed operational layers `L0–L5` map 1-to-1 to Appendix B (`21_appendix
 
 1. **Dual-Brain Upgrade**: Move Workshop 1 to a `Gander`-style (`arXiv:2609.08977`) 1 s cerebellum + `faster-whisper` + 3-primitive MCP (`context_fetch`, `memory_search`, `share`).
 2. **Post-SFT Audio RL**: Run `verl-omni`/`ms-swift` (`DAPO`, `DiffRO`, `DuplexPO` per [HB-03](03_training_sft_and_rl_recipes.md)) on merged Workshop 2 weights with difficulty filtering and prosody rewards.
-3. **Live AV & Lip-Sync**: Add camera and avatar streams (Ch 18), align TMRoPE to your backbone clock (`round(t_ms / 40)` for Qwen2.5-Omni; `round(t_ms / 80)` interleaved `[24,20,20]` for Qwen3-Omni), and hold audio-lead ($\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$) ITU-R BT.1359 `[-125, +45] ms` and EBU R37 tight lip-sync `[-60, +40] ms`.
+3. **Live AV & Lip-Sync**: Add camera and avatar streams (Ch 18), align TMRoPE to your backbone clock (`round(t_ms / 40)` for Qwen2.5-Omni; `round(t_ms / 80)` interleaved `[24,20,20]` for Qwen3-Omni), and following avatar drift bounds in [`fig164`](../../../../figures_en/fig164_ch18_avatar_drift_and_paradigms.png), hold audio-lead ($\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$) ITU-R BT.1359 `[-125, +45] ms` and EBU R37 tight lip-sync `[-60, +40] ms`.
 4. **Anti-Spoofing & Watermarks**: Embed `WavMark`/`SilentCipher` (MIT) downlink, test BER after 24 kbps Opus transcoding, and gate uplink with `AASIST`.
 
 ---
@@ -1460,3 +1460,4 @@ Zero-indexed operational layers `L0–L5` map 1-to-1 to Appendix B (`21_appendix
 
 - Training recipes, ZeRO-3 internals, and `verl-omni`: [HB-03](03_training_sft_and_rl_recipes.md); serving, edge runtimes, and AEC fixes: [HB-04](04_serving_edge_and_voice_agents.md); 338 zero-GPU exercises and Labs 1–6: [HB-05](05_exercises_audio_and_labs.md); benchmarks and 4-layer license ledger: [HB-06](06_benchmarks_errata_and_licenses.md) and [HB-00](README.md).
 - Companion core chapters: [`12_voice-agent-engineering.md`](../../../../chapters_en/12_voice-agent-engineering.md), [`09_data-engineering-and-multimodal-pretraining.md`](../../../../chapters_en/09_data-engineering-and-multimodal-pretraining.md), [`10_sft-preference-and-audio-rl.md`](../../../../chapters_en/10_sft-preference-and-audio-rl.md), [`13_streaming-serving-edge.md`](../../../../chapters_en/13_streaming-serving-edge.md), [`14_evaluation-benchmarks-selection.md`](../../../../chapters_en/14_evaluation-benchmarks-selection.md), and [`21_appendix-guide.md`](../../../../chapters_en/21_appendix-guide.md); duplex replay logs live in [`docs/replay-duplex.md`](../../../../docs/replay-duplex.md#english).
+- Core acceptance figures: VAD Schmitt hysteresis bounds [`fig159`](../../../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png), multi-stream SFT mask and anti-forgetting [`fig166`](../../../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png), and generative SE artifact bounds [`fig162`](../../../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png).

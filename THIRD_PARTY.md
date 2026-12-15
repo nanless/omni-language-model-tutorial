@@ -1,5 +1,7 @@
 # 第三方组件、公开数据与四层许可边界声明（THIRD_PARTY.md）
 
+[English](#english)
+
 本仓库采用双许可发布原创资产，并严格隔离随仓第三方组件与按需稀疏检出的上游开源项目：
 
 - **原创代码、纯 NumPy 教学内核、构建脚本与测试套件**：采用 **MIT License**（见根目录 [`LICENSE`](LICENSE)）。
@@ -34,3 +36,13 @@
 - **100% 提交锚定与零随仓分发**：全部 251 个条目均锁定实测 40 位 Git 提交 SHA（0 仓 `unverified_upstream`），本仓库不随 Git 树打包任何第三方上游源码、预训练权重或训练语料。
 - **四层合规审计与五级门禁**：按“代码许可 × 权重许可 × 训练语料遗传条款 × 内嵌第三方依赖”四层记录，由 [`codes/chapters/ch00/upstream/fetch_upstreams.py`](codes/chapters/ch00/upstream/fetch_upstreams.py) 执行五级门禁。默认仅允许稀疏拉取 `permissive`（184 仓）与 `weak_copyleft`（4 仓），合计 188 仓；默认拒绝 `strong_copyleft` 2 仓与 `non_commercial_research` 61 仓，合计 63 仓显式授权。其中 `strong_copyleft` 独立隔离 `C9-08 Plachtaa/seed-vc`（GPL-3.0）与 `C4-07 unslothai/unsloth`（AGPL-3.0 Studio/CLI），须显式传 `--allow-copyleft`，非商研究仓须显式传 `--allow-non-commercial`；检出时自动注入 `GIT_LFS_SKIP_SMUDGE=1` 与 42 条二进制排除规则。
 - **商业化前置核查**：商业部署前请对照 [`codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md`](codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 中 `L01`–`L25` 条款逐层核验上游仓库根目录 `LICENSE`、模型卡权重协议与训练数据遗传限制。
+
+## English
+
+This repository publishes original assets under a dual license while isolating bundled third-party runtimes, public-domain voice clips, and opt-in upstream references.
+
+- **Dual-License Split**: Original software, pure-NumPy kernels, build scripts, and tests use the **MIT License** ([`LICENSE`](LICENSE)). Original bilingual chapters, research handbooks, and instructional figures use **CC BY-NC-SA 4.0** ([`LICENSE-DOCS`](LICENSE-DOCS)).
+- **Vendored MathJax 3.2.2 & SRE 4.0.6**: Offline equation rendering assets under `scripts/vendor/mathjax-3.2.2/` retain **Apache-2.0** (`LICENSE` and `SRE-LICENSE`), with SHA-256 verification on active SVG, SRE, and metric-font files.
+- **Bundled Real Voice Clips**: Nine 2.4-second LibriVox excerpts in [`assets/audio/real_voice/`](assets/audio/real_voice/MANIFEST.json) (`0.66 MiB`) carry **Public Domain Mark 1.0**; 16 planned short real-speech anchors require CC0 or CC-BY-4.0 provenance.
+- **251 Pinned Upstreams (5 License Tiers)**: [`codes/chapters/ch00/SOURCES.lock.json`](codes/chapters/ch00/SOURCES.lock.json) pins 251 repositories across 9 categories without bundling upstream code or weights in Git. [`fetch_upstreams.py`](codes/chapters/ch00/upstream/fetch_upstreams.py) permits 188 default repositories (184 `permissive`, 4 `weak_copyleft`) and gates 63 opt-in entries (2 `strong_copyleft` via `--allow-copyleft`, 61 `non_commercial_research` via `--allow-non-commercial`).
+- **Canonical English Notices**: For full third-party details, sparse-checkout rules, and `L01`–`L25` four-layer commercial checks, see [`codes/chapters/ch00/THIRD_PARTY_EN.md`](codes/chapters/ch00/THIRD_PARTY_EN.md), [`codes/chapters/ch00/upstream/README_EN.md`](codes/chapters/ch00/upstream/README_EN.md), and [HB-06](codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md).

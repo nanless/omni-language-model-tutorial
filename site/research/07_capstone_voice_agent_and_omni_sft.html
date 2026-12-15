@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="92e8be227e0b">
+<meta name="tutorial-source-digest" content="fb1a1b4ab0dc">
 <title>手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1408,7 +1408,7 @@ if __name__ == &quot;__main__&quot;:
 </tr>
 <tr>
 <td style="text-align: left;"><code>backchannel_fir &gt;= 0.05</code>（说“嗯/对”即误停播）</td>
-<td style="text-align: left;">检查 <code>SileroVADAnalyzer</code> 是否把 <code>stop_secs</code> 调过大或遗漏挂载 <code>LocalSmartTurnAnalyzerV3</code> 语义轮次停止策略</td>
+<td style="text-align: left;">检查 <code>SileroVADAnalyzer</code> 是否把 <code>stop_secs</code> 调过大或遗漏挂载 <code>LocalSmartTurnAnalyzerV3</code> 语义轮次停止策略，施密特滞回边界见 <a href="../../figures/fig159_ch11_vad_schmitt_empty_feasible.png"><code>fig159</code></a></td>
 </tr>
 <tr>
 <td style="text-align: left;">打断后下一轮助手坚称念完或旧 MCP 结果插播</td>
@@ -1436,12 +1436,12 @@ if __name__ == &quot;__main__&quot;:
 </blockquote>
 <p>本工坊示范从 500 条中英双语录音出发，用 100% 商用合规栈完成清洗去重、<code>ms-swift</code> LoRA 微调、四条红线审计与云边量化部署。</p>
 <h3 id="sec-3-1">3.1 500 条双语清洗、声学 MinHash 去重与四层许可门禁（<code>[C-隔离环境复现配方]</code>）</h3>
-<p>参照 <code>Ch 9</code>（<code>09_data-engineering-and-multimodal-pretraining.md</code>）与第 10 章 <code>E10-04</code>/<code>E10-05</code>，入库执行五道过滤：</p>
+<p>参照 <code>Ch 9</code>（<a href="../09_data-engineering-and-multimodal-pretraining.html"><code>09_data-engineering-and-multimodal-pretraining.md</code></a>）与第 10 章 <code>E10-04</code>/<code>E10-05</code>，入库执行五道过滤：</p>
 <ul>
 <li><strong>切片</strong>：统一 16/24 kHz WAV，以 <code>silero-vad</code>（MIT）配 <code>pyannote/speaker-diarization-3.1</code>（MIT）或 <code>Streaming Sortformer v2</code>（CC-BY-4.0，<code>arXiv:2507.18446</code>）切 3～30 s 单人段。</li>
 <li><strong>对齐</strong>：用 <code>Qwen3-ASR-1.7B</code>（Apache-2.0，<code>arXiv:2601.21337</code>）或 <code>faster-whisper</code>（MIT）转写并滤掉复读。</li>
 <li><strong>质量</strong>：卡死 <code>DNSMOS OVRL &gt;= 3.0</code>、<code>SNR &gt;= 15 dB</code> 与削波 <code>&lt; 0.1%</code>。</li>
-<li><strong>候选检索</strong>。对 4-gram 用 16 带、每带 8 行的 MinHash 提名候选。两侧记录 tokenizer 版本、划分校验值与哈希配置。此处锁定示例整数序列、BLAKE2b-64、下方乘数及小端带键。<code>build_index</code> 保留原集合，候选精确 Jaccard 达 0.75 才剔除。约 0.71 的拐点无法保证召回。</li>
+<li><strong>候选检索</strong>。对 4-gram 用 16 带、每带 8 行的 MinHash 提名候选。两侧记录 tokenizer 版本、划分校验值与哈希配置。此处锁定示例整数序列、BLAKE2b-64、下方乘数及小端带键。<code>build_index</code> 保留原集合，候选精确 Jaccard 达 0.75 才剔除。约 0.71 的拐点无法保证召回，LSH S 曲线与递归塌缩见 <a href="../../figures/fig156_ch09_lsh_scurve_synthetic_collapse.png"><code>fig156</code></a>。</li>
 <li><strong>覆盖检查</strong>。对小型标注集穷举。两个精确相似度均为 6/8 的探针中，尾项 88 命中，101 漏检。各留出集须分别报告漏检。单声道 PCM16 削波以调整增益前取到 −32768 或 32767 的样点数除以全部样点数，缺计数不通过质量筛选。</li>
 <li><strong>四层许可</strong>：隔离商用 <strong><code>Emilia-YODAS</code></strong>（CC-BY-4.0，<code>arXiv:2501.15907</code>）与非商用 <code>Emilia</code>/<code>WenetSpeech</code>/<code>Qwen2.5-Omni-3B</code>，封禁 <strong><code>GPL-3.0</code></strong>（如 <code>Seed-VC</code>，<code>arXiv:2411.09943</code>）。</li>
 </ul>
@@ -1649,7 +1649,7 @@ if __name__ == &quot;__main__&quot;:
         print(json.dumps({&quot;recall_probe&quot;: probe, &quot;curation_stats&quot;: summary, &quot;jsonl_lines&quot;: len(out_path.read_text(encoding=&quot;utf-8&quot;).splitlines())}, indent=2))
 </code></pre>
 <h3 id="sec-3-2">3.2 <code>ms-swift</code> 多阶段 LoRA SFT 与文本回放防遗忘（<code>[A-一手源码核验]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
-<p>纯音频微调（$\rho_{\mathrm{txt}}=0$）会诱发 <code>E10-02</code> 语音税滑坡。依据 <code>Ch 9</code>/<code>Ch 10</code> 的 <code>ρ_txt</code> 帕累托膝点（0.45～0.55），将 500 条音频与 500 条商用文本指令按 <code>1:1</code>（$\rho_{\mathrm{txt}}=0.50$）混合，在 Apache-2.0 的 <strong><code>Qwen/Qwen2.5-Omni-7B</code></strong>（<code>arXiv:2503.20215</code>）上分两阶段微调：Stage 1 先 warmup 音频投影器并输出至 <code>output/stage1_aligner</code>，Stage 2 直接加载该 checkpoint 进行联合 LoRA 微调。</p>
+<p>纯音频微调（$\rho_{\mathrm{txt}}=0$）会诱发 <code>E10-02</code> 语音税滑坡。依据 <code>Ch 9</code>/<code>Ch 10</code> 的 <code>ρ_txt</code> 帕累托膝点（0.45～0.55）与多流 SFT 防遗忘掩码 <a href="../../figures/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>，将 500 条音频与 500 条商用文本指令按 <code>1:1</code>（$\rho_{\mathrm{txt}}=0.50$）混合，在 Apache-2.0 的 <strong><code>Qwen/Qwen2.5-Omni-7B</code></strong>（<code>arXiv:2503.20215</code>）上分两阶段微调：Stage 1 先 warmup 音频投影器并输出至 <code>output/stage1_aligner</code>，Stage 2 直接加载该 checkpoint 进行联合 LoRA 微调。</p>
 <p>若偏向 ASR 或纯语音对话，可换为 Apache-2.0 的 <code>Qwen/Qwen3-ASR-1.7B</code> 或 <code>FunAudioLLM/Fun-Audio-Chat-8B</code>（<code>arXiv:2512.20156</code>）。单卡 24 GiB 或 ZeRO-3 须按 <a href="03_training_sft_and_rl_recipes.html">HB-03</a> §2.4 设 <code>ENABLE_AUDIO_OUTPUT=0</code> 跳过 Talker 防死锁。</p>
 <pre><code class="language-yaml"># ~/omni-capstone/ws2/qwen25_omni_bilingual_lora.yaml
 # Stage 2 必须直接加载 Stage 1 投影器 warmup 输出目录，而非重新加载原始基座
@@ -1798,7 +1798,7 @@ if __name__ == &quot;__main__&quot;:
 </tr>
 <tr>
 <td style="text-align: left;"><strong>红线 4 · 量化与伪影探针</strong> (<code>rl4_artifact_probes</code>)</td>
-<td style="text-align: left;">对照词义盲点（<code>2609.26823</code>）与 <code>T-Mimi</code>（<code>2601.20094</code>）核查声码器/LM INT4/INT8 量化 SI-SDR、SER 与擦音</td>
+<td style="text-align: left;">对照词义盲点（<code>2609.26823</code>）、<code>T-Mimi</code>（<code>2601.20094</code>）与生成式降噪伪影边界 <a href="../../figures/fig162_ch15_gen_se_hallucination_urgent.png"><code>fig162</code></a> 核查声码器/LM INT4/INT8 量化 SI-SDR、SER 与擦音</td>
 <td style="text-align: left;"><code>ser_drop &lt;= 2.0 pp</code>、<code>si_sdr_drop &lt;= 1.5 dB</code>、擦音 <code>&gt;= 90%</code>、末层 FP16/FP32</td>
 </tr>
 <tr>
@@ -1999,7 +1999,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 <hr />
 <h2 id="sec-4">4. 故障排查手册与进阶扩展挑战</h2>
 <h3 id="sec-4-1">4.1 实战高频故障 → 附录 B 六级排障层映射</h3>
-<p>下表将零基排障层 <code>L0–L5</code> 一一映射至附录 B（<code>21_appendix-guide.md</code> §21.3.2）<code>Layer 1–6</code> 故障码，严格按“上游物理优先”归因：</p>
+<p>下表将零基排障层 <code>L0–L5</code> 一一映射至附录 B（<a href="../21_appendix-guide.html"><code>21_appendix-guide.md</code></a> §21.3.2）<code>Layer 1–6</code> 故障码，严格按“上游物理优先”归因：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（排障层（L0–L5 ↔ 附录 B） / 实战症状）"><table>
 <thead>
 <tr>
@@ -2052,7 +2052,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 <ol>
 <li><strong>双系统升级</strong>：升级实战一为 <code>Gander</code>（<code>arXiv:2609.08977</code>）式 1 s 小脑 + <code>faster-whisper</code> + 三原语 MCP（<code>context_fetch</code>/<code>memory_search</code>/<code>share</code>）。</li>
 <li><strong>音频偏好对齐</strong>：按 <a href="03_training_sft_and_rl_recipes.html">HB-03</a> 用 <code>verl-omni</code>/<code>ms-swift</code> 对实战二权重跑 <code>DAPO</code>/<code>DiffRO</code>/<code>DuplexPO</code>，验证难度过滤与韵律奖励。</li>
-<li><strong>音视频口型同步</strong>：接摄像头与数字人（第 18 章），按所用基座对齐物理时钟：Qwen2.5-Omni 用 <code>round(t_ms / 40)</code>，Qwen3-Omni 用 <code>round(t_ms / 80)</code> 交错 <code>[24,20,20]</code>；按音频超前为正 $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ 守住 ITU-R BT.1359 广播窗 <code>[-125, +45] ms</code> 与 EBU R37 紧口型窗 <code>[-60, +40] ms</code>。</li>
+<li><strong>音视频口型同步</strong>：接摄像头与数字人（第 18 章），按所用基座对齐物理时钟：Qwen2.5-Omni 用 <code>round(t_ms / 40)</code>，Qwen3-Omni 用 <code>round(t_ms / 80)</code> 交错 <code>[24,20,20]</code>；参照虚拟人漂移分析 <a href="../../figures/fig164_ch18_avatar_drift_and_paradigms.png"><code>fig164</code></a>，按音频超前为正 $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ 守住 ITU-R BT.1359 广播窗 <code>[-125, +45] ms</code> 与 EBU R37 紧口型窗 <code>[-60, +40] ms</code>。</li>
 <li><strong>反伪造与水印压测</strong>：嵌入 <code>WavMark</code>/<code>SilentCipher</code>（MIT），经 24 kbps Opus 重编码测 BER，上行串联 <code>AASIST</code> 反伪造门禁。</li>
 </ol>
 <hr />
@@ -2060,12 +2060,13 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 <ul>
 <li>训练与 RL 源码见 <a href="03_training_sft_and_rl_recipes.html">HB-03</a>；Serving、端侧与 AEC 修复见 <a href="04_serving_edge_and_voice_agents.html">HB-04</a>；零 GPU 练习与 Lab 1～6 见 <a href="05_exercises_audio_and_labs.html">HB-05</a>；榜单与许可总账见 <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> 及 <a href="index.html">HB-00</a>。</li>
 <li>对应正文：<a href="../12_voice-agent-engineering.html"><code>12_voice-agent-engineering.md</code></a>、<a href="../09_data-engineering-and-multimodal-pretraining.html"><code>09_data-engineering-and-multimodal-pretraining.md</code></a>、<a href="../10_sft-preference-and-audio-rl.html"><code>10_sft-preference-and-audio-rl.md</code></a>、<a href="../13_streaming-serving-edge.html"><code>13_streaming-serving-edge.md</code></a>、<a href="../14_evaluation-benchmarks-selection.html"><code>14_evaluation-benchmarks-selection.md</code></a>、<a href="../21_appendix-guide.html"><code>21_appendix-guide.md</code></a>；双工回放与复跑记录见 <a href="../../docs/replay-duplex.md"><code>docs/replay-duplex.md</code></a>。</li>
+<li>核心验收原理图：VAD 施密特滞回边界 <a href="../../figures/fig159_ch11_vad_schmitt_empty_feasible.png"><code>fig159</code></a>、多流 SFT 掩码与防遗忘 <a href="../../figures/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>、生成式降噪伪影边界 <a href="../../figures/fig162_ch15_gen_se_hallucination_urgent.png"><code>fig162</code></a>。</li>
 </ul>
     </div>
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>92e8be227e0b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>fb1a1b4ab0dc</code></div>
     </footer>
   </main>
 </div>

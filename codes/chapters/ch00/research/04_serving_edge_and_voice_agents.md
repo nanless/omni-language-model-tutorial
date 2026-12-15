@@ -78,7 +78,7 @@ uv pip install "livekit-agents[silero,turn-detector,openai]~=1.4" \
 | **`--max-model-len`（`vLLM` / `vLLM-Omni`）** | 控制单会话音视频上下文窗口与 KV 缓存显存预分配上限 | 设得过小会截断多轮历史；设得过大（如默认 32k/128k）会一次性预占全部显存，在单卡上直接 OOM |
 | **`exclude=["layers.10*", "layers.11*", "output_proj"]`** | 遵循 `T-Mimi` 异构量化守则，将声码器末两层与波形输出头锁在 FP32 | 全层 INT4/INT8 量化直抵波形线性头，重建语音出现刺耳金属底噪与嘶嘶电流声（试听第 13 章反例 WAV） |
 | **`llama_memory_seq_add(..., -n_discard)`** | `llama.cpp-omni` 驱逐滑窗旧 KV 后，把存活后缀的 RoPE 位置统一左移 | 漏调该行会在 KV 位置编码中留下空洞，长通话约 40 秒后位置错位导致模型突然输出乱码 |
-| **`VADParams(stop_secs=0.2)` 配 `Smart-Turn v3`** | 在 Pipecat 中让 Silero VAD 快速切出短静音候选，再交由语义模型判定轮次结束 | 若沿用传统 0.8 s VAD 拖尾，会在语义等待之前平白叠加 600 ms 无效静音延迟 |
+| **`VADParams(stop_secs=0.2)` 配 `Smart-Turn v3`** | 在 Pipecat 中让 Silero VAD 快速切出短静音候选，再交由语义模型判定轮次结束 | 若沿用传统 0.8 s VAD 拖尾，会在语义等待之前平白叠加 600 ms 无效静音延迟（施密特滞回空可行域见 [`fig159`](../../../../figures/fig159_ch11_vad_schmitt_empty_feasible.png)） |
 | **`listen_prob_scale` / `force_listen_count`** | 调节 `MiniCPM-o 4.5` 在 1 Hz 切片首步采样 `<\|listen\|>` 与 `<\|speak\|>` 的保守度 | 设得过低会导致模型频繁误抢话打断用户；设得过高则会让用户说完后陷入漫长冷场 |
 | **`audioEl.muted = false`（Chromium Bug 687574）** | 将 WebAudio 输出经 `MediaStreamDestination` 桥接至隐藏 `<audio>` 以激活 AEC3 参考 | 设 `muted=true` 或直连 `audioCtx.destination` 会切断回声消除参考支路，触发剧烈啸叫与自打断 |
 | **`generation_id` 代际围栏（`Gander`）** | 每次用户打断改向立即递增任务代际号，拦截旧后台任务的迟到回调 | 缺失围栏会导致旧工具调用在话题切换后异步返回，向用户播报早已过期的错误结果 |
@@ -107,15 +107,10 @@ uv pip install "livekit-agents[silero,turn-detector,openai]~=1.4" \
 
 逐行审读 `MiniCPMO45/modeling_minicpmo.py`（4,944 行）、`modeling_minicpmo_unified.py` 与 `utils.py`（2,222 行），先通过一秒时间轴走查图看清单个 1 Hz 全双工单元的运转节奏：
 
-```text
-t = k 秒单元 (<unit> ... </unit>):
-  [1s 麦克风音频 + 1 帧视频] ─► Whisper KV 编码 + AvgPool1d(5) ─► duplex_prefill()
-        └─► 首步决策 logits 缩放 (listen_prob_scale) ─► 采样 <|listen|> 或 <|speak|>
-              ├─ 若为 <|listen|> : 直接追加 </unit>，静默等待下一秒切片
-              └─ 若为 <|speak|>  : 最多生成 20 个文本 token (屏蔽 Markdown forbidden_tokens)
-                                   ─► 隐态直传 20L TTS LM (25+1=26 语音码) ─► Token2Wav 24 kHz 波形
-                                   ─► 追加 </unit> ─► enforce_window() + _realign_rotary_suffix()
-```
+1. **输入与编码（`<unit>` 起点）**：接收 1 秒麦克风音频与 1 帧视频，经流式 Whisper KV 编码与 `AvgPool1d(5)` 下采样后送入 `duplex_prefill()`。
+2. **首步决策**：对首步 logits 施加 `listen_prob_scale` 缩放，再采样 `<|listen|>` 或 `<|speak|>`。
+3. **静默分支（`<|listen|>`）**：直接追加 `</unit>`，保持静默并等待下一秒切片。
+4. **发声分支（`<|speak|>`）**：最多生成 20 个文本 token（通过 `forbidden_tokens` 屏蔽 Markdown 符号），将隐态直传 20 层 TTS LM 产出 `25 + 1 = 26` 个语音码，经 Token2Wav 合成 24 kHz 波形，最后追加 `</unit>` 并调用 `enforce_window()` 与 `_realign_rotary_suffix()`。
 
 下面 25 行精简控制流还原了 `modeling_minicpmo.py`（L533–L649、L1477、L3014–L3268）与 `modeling_minicpmo_unified.py`（L1623、L1725）的真实执行骨架：
 
@@ -157,17 +152,9 @@ def run_one_second_duplex_unit(model, audio_1s, video_frame, kv_cache, cfg):
 
 [`OpenBMB/MiniCPM-o-Demo`](https://github.com/OpenBMB/MiniCPM-o-Demo) 将高并发会话路由与重型 GPU 计算彻底分层：
 
-```text
-[Browser WebRTC/WS] ──► [gateway.py (1,574L, 无状态 FastAPI/WSS 路由)]
-                            ├─ LRU KV-Cache 会话亲和调度 (worker_pool.py)
-                            ├─ FIFO 等待队列上限 1000 + EMA 等待时间预估
-                            └─ 参考音色登记与会话录制 (ref_audio_registry / session_recording)
-                                          │
-                                          ▼
-                        [worker.py + runtime/{session,events,protocol}.py]
-                            ├─ 路径 A：py_backend/server.py (UnifiedProcessor + SileroVAD)
-                            └─ 路径 B：C++ llama-omni-server (零 Python GIL 端侧/高密度后端)
-```
+1. **客户端接入**：浏览器通过 WebRTC / WebSocket 接入无状态 FastAPI/WSS 路由器 `gateway.py`（1,574 行）。
+2. **网关调度与状态服务**：由 `worker_pool.py` 维护 LRU KV-Cache 会话亲和调度；FIFO 等待队列上限设为 `1000` 并配 EMA 等待时间预估；同步提供 `ref_audio_registry` 参考音色登记与 `session_recording` 会话录制。
+3. **工作节点与双后端**：网关将请求下发至 `worker.py` 与 `runtime/{session,events,protocol}.py`，并支持两条推理后端——**路径 A** 为 `py_backend/server.py`（`UnifiedProcessor` + `SileroVAD`），**路径 B** 为 C++ `llama-omni-server`（零 Python GIL 端侧与高密度后端）。
 
 ---
 
@@ -198,14 +185,9 @@ def run_one_second_duplex_unit(model, audio_1s, video_frame, kv_cache, cfg):
 
 在长时连续通话下，`omni.cpp` 通过**高水位 4,000 token / 低水位 3,500 token 双阈值迟滞滑窗**（避免每新增 1 个单元就频繁搬移内存）与 **RoPE 位置左移**防止上下文溢出。先看驱逐前后的 KV 槽位变化图：
 
-```text
-驱逐前 (总长突破高水位 4000 token):
-  [0 .. n_keep-1: 系统提示(永不删)] [n_keep .. del_end-1: 最旧历史 500 tok] [del_end .. 4000: 近期上下文]
-                                    └───────── llama_memory_seq_rm() 删空 ─────────┘
-                                                                             └── 若不左移，位置出现 500 槽空洞！
-驱逐后 (压回低水位 3500 token):
-  [0 .. n_keep-1: 系统提示] [n_keep .. 3500: 近期上下文，经 llama_memory_seq_add(-500) 连续左移]
-```
+1. **驱逐前（突破高水位 4,000 token）**：KV 序列依次由 `[0 .. n_keep - 1]` 永不删除的系统提示、`[n_keep .. del_end - 1]` 最旧的 500 个历史 token 与 `[del_end .. 4000]` 近期上下文三段组成。
+2. **删除与空洞风险**：`llama_memory_seq_rm()` 清除中间 500 个旧历史槽位；若不执行位置平移，近期上下文与系统提示之间将残留 500 槽 RoPE 空洞。
+3. **驱逐后（压回低水位 3,500 token）**：调用 `llama_memory_seq_add(-500)` 将近期上下文连续左移至 `[n_keep .. 3500]`，紧贴 `[0 .. n_keep - 1]` 系统提示。
 
 下面精简对照 `omni.cpp` 中 `llama_memory_seq_rm` / `llama_memory_seq_add` 与全双工迟滞滑窗 `sliding_window_enforce @ a64932ec61` (L3525–L3806) 的核心 C++ 逻辑：
 
@@ -257,11 +239,9 @@ cmake --build build --target llama-omni-cli --target llama-omni-server --target 
 
 `minicpm_ft/mcpmft/` 基于 `MiniCPM-o 4.5` 构建，把实时音视频感知与对话控制展平为严格 1 秒因果单元：
 
-```text
-[1s Video Frame] + [1s Audio Chunk] + [Optional Active Task Context]
-        ──► [Control-First Token: listen | speak | interrupt | tool]
-        ──► [Spoken Text (8 tok/s) OR Structured 3-Primitive Tool Call]
-```
+1. **每 1 秒因果输入**：拼入 1 秒视频帧、1 秒音频块与可选活跃任务上下文。
+2. **控制原语先行**：先输出控制 token（`listen`、`speak`、`interrupt` 或 `tool`）。
+3. **条件载荷生成**：按决策生成口语文本（8 tok/s）或结构化三原语工具调用。
 
 - **控制优先解码（Control-First Decoding）**：先在 `listen`、`speak`、`interrupt`、`tool` 四类原语上做出“是否行动”的决策，再生成具体文本或工具指令，显著降低边听边说时的状态混淆。
 - **两阶段解耦部署（`detached_talker.py`、`freeze.py` 与 `s3_target.py`）**：Stage 1 仅训练 LLM 与音频投影器（冻结视觉、Resampler 与 TTS），对交互控制 token 施加 **1.5× 交叉熵加权**，每秒输出 **8 个文本 token**；Stage 2 冻结 Thinker，单独训练 TTS 投影器与解码器输出 **50 个 S3 语音 token/秒**（严格 **8:50 对齐**），再由因果流匹配 Token2Wav 合成。生产推荐 **3 卡隔离部署**——GPU 0 跑 Thinker、GPU 1 跑解耦 Talker、GPU 2 跑受管 `faster-whisper-large-v3` ASR——确保视觉听觉感知永不被语音合成阻塞。
@@ -337,7 +317,7 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 | **AdaptDuplex**<br>`arXiv:2609.29217` | 论文方案（扩展 `Qwen3-Omni`） | 将听/说/回馈/非阻塞推理外显为决策 token，支持**免训练运行期 Logit Bias 偏置调度** | FDB-v1 打断接管率 **0.985 @ 0.131 s**；HumDial-FDBench 达 **69.6～72.9** |
 | **Self-Listening**<br>`arXiv:2609.05592` | `LoopSpeech` 生态（基于 `Qwen2.5-Omni-7B`） | 将模型**实际已播放**的波形回灌输入侧，以神经方式对齐播放时间轴 | 消除异步“幻影上下文”锚定差，`AnchorSpeech` 从 **7.8% 跃升至 73.0%** |
 | **Speculative Listening**<br>`arXiv:2611.06982` | 论文方案（CUHK-SZ / Amphion） | 利用“静默假设”（**95.3%** 分块输出不被新音频改变，88% 分歧发生在首 token）在聆听空窗预草拟 + 跨块次优候选池无损校验 | 零重训实现发声块 **2.6×～2.8×**、工具块最高 **23.4×** 加速，解码延迟 **-73%**（74～241 ms） |
-| **DTLN-aec** & **DeepFilterNet 3**<br>`2010.14337` / `2305.08227` | [`breizhn/DTLN-aec`](https://github.com/breizhn/DTLN-aec)（**MIT**）；[`Rikorose/DeepFilterNet`](https://github.com/Rikorose/DeepFilterNet)（MIT/Apache） | `DTLN-aec` 为双信号 LSTM 轻量神经回声消除；`DeepFilterNet 3` 提供超低延迟 ERB 深度滤波降噪 | 可直接与 WebRTC AEC3 级联，在树莓派或笔记本 CPU 上实时运行 |
+| **DTLN-aec** & **DeepFilterNet 3**<br>`2010.14337` / `2305.08227` | [`breizhn/DTLN-aec`](https://github.com/breizhn/DTLN-aec)（**MIT**）；[`Rikorose/DeepFilterNet`](https://github.com/Rikorose/DeepFilterNet)（MIT/Apache） | `DTLN-aec` 为双信号 LSTM 轻量神经回声消除；`DeepFilterNet 3` 提供超低延迟 ERB 深度滤波降噪 | 可直接与 WebRTC AEC3 级联，在树莓派或笔记本 CPU 上实时运行（生成式降噪幻觉边界见 [`fig162`](../../../../figures/fig162_ch15_gen_se_hallucination_urgent.png)） |
 
 > **许可提醒（全双工开源权重边界）**：`NVIDIA NemotronLabs VoiceChat (11B)`（`arXiv:2609.21967`）采用 **OpenMDW License Agreement v1.1**，与 `PersonaPlex` 的 NVIDIA Open Model License 属于不同条款体系，商业部署前须分别完成法务核验。
 
@@ -506,7 +486,7 @@ if __name__ == "__main__":
 | **[google-ai-edge/LiteRT](https://github.com/google-ai-edge/LiteRT)**（Apache-2.0） | 原 TFLite 演进版（含 `LiteRT-LM`），支持 Android/iOS CPU/GPU/NPU | **Gemma 3n（E2B/E4B）** 与 **Gemma 4（仅 `E2B/E4B/12B Unified` 支持原生音频，Apache-2.0）**：活跃内存压至 1.5～3.0 GiB | Gemma 3n 受 Gemma Terms of Use 约束；商业无附加条款优先选 **Gemma 4** 音频子集 |
 | **[k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)**（Apache-2.0） | C++ ONNX Runtime 核 + 12 种语言绑定（含 iOS/Android/RPi/RISC-V） | 流式 Zipformer（X-ASR）、SenseVoice-Small、Parakeet、Kokoro-82M、Matcha-TTS、Silero VAD 与日志 | 运行时为 Apache-2.0，但须逐一核查每个导出 ONNX 权重本身的许可 |
 | **[pytorch/executorch](https://github.com/pytorch/executorch)**（BSD-3-Clause） | `torch.export` 直出 + XNNPACK / CoreML / Qualcomm QNN / Vulkan | 官方提供 Whisper、Gemma 3n、Voxtral、Parakeet 与轻量化 TTS 端侧运行器 | Qualcomm Hexagon NPU 常缺原生 STFT/梅尔算子，须拆分为 CPU 前端 + NPU 主干 |
-| **[alibaba/MNN](https://github.com/alibaba/MNN)**（Apache-2.0） | 超轻量 C++ 移动端推理框架（`MNN-LLM` / `MNN-Chat`） | 原生支持手机端运行 Qwen2.5-Omni、Qwen3-Omni、Qwen2-Audio、CosyVoice 与 TaoAvatar | 适合安卓/iOS 端到端离线音视频助手深度裁剪 |
+| **[alibaba/MNN](https://github.com/alibaba/MNN)**（Apache-2.0） | 超轻量 C++ 移动端推理框架（`MNN-LLM` / `MNN-Chat`） | 原生支持手机端运行 Qwen2.5-Omni、Qwen3-Omni、Qwen2-Audio、CosyVoice 与 TaoAvatar（虚拟人音画漂移见 [`fig164`](../../../../figures/fig164_ch18_avatar_drift_and_paradigms.png)） | 适合安卓/iOS 端到端离线音视频助手深度裁剪 |
 | **[huggingface/transformers.js](https://github.com/huggingface/transformers.js)**（Apache-2.0） | ONNX Runtime Web + **WebGPU** 着色器 + IndexedDB 离线缓存 | 浏览器零服务端运行 **Kokoro-82M**（24 kHz TTS）、Whisper、Moonshine（27M, ~50 ms TTFT）与 Silero VAD | 首次加载需提示缓存体积，并配合 `AudioWorklet` 避免阻塞 UI 主线程 |
 
 > **端侧 TTS 商业许可警示（对应手册 06 四层审计 `L16`）**：选型轻量 TTS 权重时，务必区分代码许可与权重许可——**`Boson AI Higgs Audio v2/v3`**（`boson-ai/higgs-audio`）权重附带 **Non-Commercial / Creator Use Grant**，未经单独授权不得商用托管或嵌入产品；**`KittenTTS v2`**（`KittenML/KittenTTS`）虽为 Apache-2.0 代码，但 v2 权重受 **Stellon Labs Community License**（营收/注册限制）约束；**`Kyutai Pocket-TTS`**（`kyutai-labs/pocket-tts`）代码为 MIT，但权重为**门控 CC-BY-4.0**（需保留署名并通过 HF 审批）。
@@ -716,7 +696,7 @@ if __name__ == "__main__":
 
 ### 7.3 客户端 AEC 修复、Voice/Audio RAG 与自动化 QA 夹具（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-客户端五类音频失效机理——涵盖 `AudioWorklet` + `SharedArrayBuffer`、Chromium Bug 687574、蓝牙 HFP 8 kHz 断崖、iOS `VoiceProcessingIO` 与 PSTN G.711/RFC 4733 DTMF——详见正文第 12 章 `§12.3.3`。下面保留浏览器端修复 Chromium Bug 687574 的可直接复用脚本，边缘 CPU 需叠加神经回声消除时可串联 `§4.3` 的 `DTLN-aec` 与 `DeepFilterNet 3`：
+客户端五类音频失效机理——涵盖 `AudioWorklet` + `SharedArrayBuffer`、Chromium Bug 687574、蓝牙 HFP 8 kHz 断崖、iOS `VoiceProcessingIO` 与 PSTN G.711/RFC 4733 DTMF——详见正文第 12 章 `§12.3.3`。下面保留浏览器端修复 Chromium Bug 687574 的可直接复用脚本，边缘 CPU 需叠加神经回声消除时可串联 `§4.3` 的 `DTLN-aec` 与 `DeepFilterNet 3`（生成式降噪与急迫语音幻觉边界见 [`fig162`](../../../../figures/fig162_ch15_gen_se_hallucination_urgent.png)）：
 
 ```javascript
 // Chromium Bug 687574 生产修复：桥接 WebAudio 至 libwebrtc AEC3 参考链路
@@ -791,8 +771,10 @@ async def test_barge_in_backchannel_and_generation_fence():
 
 ## 延伸与关联导航
 
-- 全双工五态机、回馈词与 2026 神经全双工方程推导：详见正文第 11 章（[`11_full-duplex-dialogue.md`](../../../../chapters/11_full-duplex-dialogue.md)）。
+- 全双工五态机、回馈词与 2026 神经全双工方程推导：详见正文第 11 章（[`11_full-duplex-dialogue.md`](../../../../chapters/11_full-duplex-dialogue.md)）与 VAD 施密特滞回边界 [`fig159`](../../../../figures/fig159_ch11_vad_schmitt_empty_feasible.png)。
 - Voice Agent 延迟瀑布、客户端声学陷阱、成本经济学与四层 QA 规范：详见正文第 12 章（[`12_voice-agent-engineering.md`](../../../../chapters/12_voice-agent-engineering.md)）与 [手册 06 · 基准、勘误与许可审计](06_benchmarks_errata_and_licenses.md)。
 - 流式 Serving Roofline、少步流蒸馏与异构量化推导：详见正文第 13 章（[`13_streaming-serving-edge.md`](../../../../chapters/13_streaming-serving-edge.md)）。
+- 前端阵列增强与生成式降噪幻觉边界：详见正文第 15 章（[`15_spatial-array-enhancement-bridge.md`](../../../../chapters/15_spatial-array-enhancement-bridge.md)）与 [`fig162`](../../../../figures/fig162_ch15_gen_se_hallucination_urgent.png)。
+- 具身音视频虚拟人同步漂移与端侧范式：详见正文第 18 章（[`18_embodied-av-avatars-gui-agents.md`](../../../../chapters/18_embodied-av-avatars-gui-agents.md)）与 [`fig164`](../../../../figures/fig164_ch18_avatar_drift_and_paradigms.png)。
 - 从零搭建亚 400 ms WebRTC + MCP + 双声道取证生产智能体：详见 [手册 07 · 工作坊 1](07_capstone_voice_agent_and_omni_sft.md)。
 - 零 GPU 交互体验打断与异构量化：详见 [手册 05 · 练习、音频与实验室指南](05_exercises_audio_and_labs.md) 中的 Lab 4、Lab 6 及 `E11`、`E12`、`E13` 练习组。

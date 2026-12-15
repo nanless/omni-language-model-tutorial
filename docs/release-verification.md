@@ -4,7 +4,7 @@
 
 教材构建要保留三种独立证据。教学数值由手算、外部原表或独立算法核对。站点和合订本的输入摘要用来判断材料是否同步。发布目录里的逐文件 SHA-256 用来确认传输后交付的整套文件。即使文件字节相同，也仍须单独检查内容是否正确。
 
-当前全量验收规模：**169 对双语插图**（99 定量 + 70 概念）、**99 份 JSON 数值报告**（729 条数值路径与 53 项领域预言机）、**600 项单元测试**，以及 **1,233 页中文版 / 1,284 页英文版**合订本 PDF（视觉与读屏核对见[合订本阅读验收记录](pdf-reading-check.md)与 [Reading checks for the bound editions](pdf-reading-check-en.md)）。
+当前全量验收规模：**169 对双语插图**（99 定量 + 70 概念）、**99 份 JSON 数值报告**（729 条数值路径与 53 项领域预言机）、**610 项单元测试**，以及 **1,233 页中文版 / 1,284 页英文版**合订本 PDF（视觉与读屏核对见[合订本阅读验收记录](pdf-reading-check.md)与 [Reading checks for the bound editions](pdf-reading-check-en.md)）。
 
 ## 1　修订前确定来源，分开实测与示例
 
@@ -61,11 +61,11 @@ Pages 只上传暂存目录。工作流在上传前按文件和片段检查内�
 
 Each release relies on three independent checks: hand- or source-verified instructional numbers, input digests confirming synced sites and bound PDFs, and per-file SHA-256 manifests for the staged bundle. Identical bytes still require content review.
 
-Before rebuilding, run the local verification scripts in Section 1 from the repository root. The suite covers 169 bilingual figure pairs, 99 JSON numerical reports (729 paths and 53 domain oracles), 600 unit tests, and the bound editions (1,233 ZH / 1,284 EN pages).
+Before rebuilding, run the local verification scripts in Section 1 from the repository root. The suite covers 169 bilingual figure pairs, 99 JSON numerical reports (729 paths and 53 domain oracles), 610 unit tests, and the bound editions (1,233 ZH / 1,284 EN pages). Log live hardware or listening checks separately in [audio-listening.md](audio-listening.md#english).
 
 For figure layout audits, `scripts/audit_figure_layout.py --lang both --fail-on-error` is the baseline gate. Pass `--strict-font-floor` optionally for strict `< 4.5 pt` A4 effective print font checks, or `--only <figID> --errors-only` for a single figure.
 
-Rebuild upstream assets before both static sites, portable intros, and official bound PDFs (`build_pdf_both.py --build-date YYYY-MM-DD`; `--fast` is draft-only). Both `build_pdf_both.py` and `run_portable_ci.py` must preserve actual non-zero exit codes.
+Rebuild upstream assets before both static sites, portable intros, and official bound PDFs (`build_pdf_both.py --build-date YYYY-MM-DD`; `--fast` is draft-only), then record visual and screen-reader checks in [pdf-reading-check-en.md](pdf-reading-check-en.md). Both `build_pdf_both.py` and `run_portable_ci.py` must preserve actual non-zero exit codes.
 
 When `run_portable_ci.py` fails, separate numerical accuracy regressions from wall-clock timeouts under host load. Record hardware, process time, wall clock, and concurrent load on reruns instead of dropping timing assertions or shrinking inputs.
 

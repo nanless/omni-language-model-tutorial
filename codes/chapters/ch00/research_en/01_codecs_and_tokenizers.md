@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../research/01_codecs_and_tokenizers.md) ｜ **English**
 
-> **Handbook Scope**: Companion to Chapters 2 and 3, organized in a four-step progressive arc—**20-line minimal runnable Hello-World → line-by-line core upstream source anatomy → critical flag red-line table → postponed flagship selection & license dictionary**—so beginners first compress a 24 kHz waveform into a `(1, 8, 25)` discrete code matrix on an everyday laptop before mastering seven flagship codecs, cross-repo tensor bridging, and SSL encoder lineages.
+> **Handbook Scope**: Companion to [Chapter 2](../../../../chapters_en/02_acoustic-frontends-ssl.md) and [Chapter 3](../../../../chapters_en/03_neural-codecs-tokenizers.md), organized in a four-step progressive arc—**20-line minimal runnable Hello-World → line-by-line core upstream source anatomy → critical flag red-line table → postponed flagship selection & license dictionary**—so beginners first compress a 24 kHz waveform into a `(1, 8, 25)` discrete code matrix on an everyday laptop before mastering seven flagship codecs, cross-repo tensor bridging, and SSL encoder lineages.
 >
 > **Evidence Badges & Canonical Sources**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**; all repositories and licenses match [`SOURCES.lock.json`](../SOURCES.lock.json), and [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) Matrix 3 serves as the sole canonical numeric baseline.
 
@@ -300,7 +300,7 @@ Over half of auditory reproduction failures—pitch shifts, wrong playback speed
 | **Explicit `num_quantizers` (`6`/`8`/`16`/`32`)** | Single Mimi and MOSS-CAT checkpoints truncate codebooks freely at inference | Omitting active depth causes benchmark drift—e.g., comparing 6-codebook 0.83 kbps runs against 2.20 kbps competitors on PESQ |
 | **Explicit `src_layout` argument** | Upstream repos mix `(B, Q, T)`, `(B, T, Q)`, and `(Q, B, T)` conventions | On square `T == Q` tensors, dimension length cannot separate axes; silent transposition decodes codebook axes as noise |
 | **Mimi 250-frame window clock (`25 Hz`)** | Mimi's `encoder_transformer` sits before stride-2 downsampling and runs at 25 Hz | Computing window duration at 12.5 Hz overstates the real **`10.0 s`** sliding window as 20 s, breaking streaming ring-buffer state |
-| **Mel filterbank scale (`Slaney` vs `HTK`)** | S3 Tokenizer 128-bin Log-Mel features and custom vocoders must match training | Mixing `librosa` equal-area Slaney with equal-peak HTK creates >10 dB high-frequency spectral tilt (see Chapter 2, Figure 9) |
+| **Mel filterbank scale (`Slaney` vs `HTK`)** | S3 Tokenizer 128-bin Log-Mel features and custom vocoders must match training | Mixing `librosa` equal-area Slaney with equal-peak HTK creates >10 dB high-frequency spectral tilt (see [Chapter 2, Figure 9](../../../../figures_en/fig09_ch02_htk_vs_slaney_mel.png)) |
 | **Non-commercial weight isolation (`X-Codec 2.0` / `EnCodec`)** | Both ship MIT code, yet official pretrained weights are **CC-BY-NC-4.0** | Commercial deployment of pretrained weights blocks compliance; use Apache-2.0 NC-free **NeuCodec** for commercial single-codebook setups |
 
 > **EnCodec vs. Mimi Stride Cheat Sheet**: `EnCodec` 24 kHz mono causal encoder downsamples by strides `(2, 4, 5, 8)` (decoder reversed `(8, 5, 4, 2)`), and its 48 kHz stereo checkpoint is **non-causal**. `Mimi` downsamples by `(4, 5, 6, 8)` plus a post-Transformer stride `2` for `1920×` total compression.
@@ -596,7 +596,7 @@ Complementing Chapter 2's speech SSL coverage (`HuBERT`, `WavLM`, `Whisper`), th
 
 ## 6. Reproduction Pareto Anchors & Canonical Benchmark Pointer (`[B-Official Docs & Paper]`)
 
-Exhaustive codec comparisons live canonically in [`docs/source-authority.md`](../../../../docs/source-authority.md), [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) (**Matrix 3**) and [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) (`HB-06`). This section retains only the core Pareto anchors matching §4 recipes, separated by evaluation protocol and condensing `FocalCodec` to two Pareto points.
+Exhaustive codec comparisons live canonically in [`docs/source-authority.md`](../../../../docs/source-authority.md#english), [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) (**Matrix 3**) and [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) (`HB-06`). This section retains only the core Pareto anchors matching §4 recipes, separated by evaluation protocol and condensing `FocalCodec` to two Pareto points.
 
 ### 6.1 LibriSpeech `test-clean` Signal & Perceptual Anchors (Synced to `2026-12.json` Matrix 3)
 
@@ -631,6 +631,11 @@ Filter candidates top-down by hard product constraints rather than chasing a sin
 - **Strict full-duplex low latency with end-to-end causal decoding**: Prefer **MOSS-Audio-Tokenizer** (Apache-2.0, 12.5 Hz CNN-free causal, unified speech + SFX + music with variable bitrate), **Qwen-TTS-Tokenizer-12Hz** (Apache-2.0, 2.20 kbps, 97 ms TTS TTFA), **LongCat-Audio-Codec** (MIT, 16.67 Hz, ~100 ms), or **Mimi** (CC-BY-4.0, 80 ms frame, 1.10 kbps).
 - **Single-codebook flat vocabulary plugged directly into a standard text LLM**: For commercial compliance, choose **NeuCodec** (Apache-2.0, 8D FSQ `[4]*8`, zero NC data taint), **S3 Tokenizer / CosyVoice 3** (Apache-2.0 with causal flow matching), or **FocalCodec** (Apache-2.0). For academic LLaSA reproduction, **X-Codec 2.0** remains available (CC-BY-NC-4.0 weights).
 - **Music, polyphonic vocals, complex SFX, or continuous latents**: Switch to **MOSS-Audio-Tokenizer v2 (48 kHz)**, **DAC (44.1 kHz)**, **FlowDec (48 kHz)**, **MingTok-Audio (50 Hz causal continuous VAE)**, or **Stable Audio Open Oobleck VAE (44.1 kHz stereo)** (respecting ARR license terms).
+
+### Further Navigation
+
+- **[Chapter 2: Acoustic Front-Ends, Streaming Mel Spectrograms & Speech SSL](../../../../chapters_en/02_acoustic-frontends-ssl.md)**: HTK vs. Slaney filterbank gain tilt is shown in [`fig09`](../../../../figures_en/fig09_ch02_htk_vs_slaney_mel.png).
+- **[Chapter 3: Neural Audio Codecs, Discrete Tokenizers & Vocoders](../../../../chapters_en/03_neural-codecs-tokenizers.md)**: Codebook collapse vs. FSQ appears in [`fig15`](../../../../figures_en/fig15_ch03_codebook_collapse_vs_fsq.png), Mimi three-bitrate trade-offs in [`fig16`](../../../../figures_en/fig16_ch03_mimi_three_bitrates.png), and causal streaming vocoder OLA in [`fig18`](../../../../figures_en/fig18_ch03_vocoder_streaming_ola.png).
 
 ---
 

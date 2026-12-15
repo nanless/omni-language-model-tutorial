@@ -78,7 +78,7 @@ These seven flags account for the most common production outages across serving,
 | **`--max-model-len` (`vLLM` / `vLLM-Omni`)** | Bounds per-session AV context window and upfront KV-cache VRAM reservation | Too small truncates dialogue history; leaving huge defaults (32k/128k) reserves all VRAM at startup and OOMs single GPUs |
 | **`exclude=["layers.10*", "layers.11*", "output_proj"]`** | Enforces the `T-Mimi` heterogeneous quantization rule keeping final two vocoder layers and waveform head in FP32 | Quantizing straight to the waveform projection head in INT4/INT8 injects harsh metallic hiss (hear Ch. 13 failure WAVs) |
 | **`llama_memory_seq_add(..., -n_discard)`** | Shifts surviving suffix RoPE positions left after `llama.cpp-omni` evicts stale KV history | Omitting this call leaves a position gap in KV space; after ~40 s of dialogue, broken relative offsets produce garbled output |
-| **`VADParams(stop_secs=0.2)` + `Smart-Turn v3`** | Lets Pipecat's Silero VAD cut short pause candidates fast, delegating true turn-end to the semantic analyzer | Keeping a legacy 0.8 s VAD tail adds 600 ms of dead air before semantic turn detection even runs |
+| **`VADParams(stop_secs=0.2)` + `Smart-Turn v3`** | Lets Pipecat's Silero VAD cut short pause candidates fast, delegating true turn-end to the semantic analyzer | Keeping a legacy 0.8 s VAD tail adds 600 ms of dead air before semantic turn detection even runs (see Schmitt hysteresis bounds in [`fig159`](../../../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png)) |
 | **`listen_prob_scale` / `force_listen_count`** | Tunes how conservatively `MiniCPM-o 4.5` samples `<\|listen\|>` vs `<\|speak\|>` on step 1 of each 1 s slice | Setting too low triggers constant premature interruptions; setting too high creates awkward silent stalls after user speech |
 | **`audioEl.muted = false` (Chromium Bug 687574)** | Bridges WebAudio through `MediaStreamDestination` into a hidden `<audio>` element to activate AEC3 reference | Setting `muted=true` or wiring straight to `audioCtx.destination` breaks echo cancellation, causing howling and self-barge-in |
 | **`generation_id` fencing (`Gander`)** | Increments the task generation token on every user barge-in redirect to invalidate stale background callbacks | Without fencing, late async tool results from an abandoned turn speak outdated facts over the new topic |
@@ -107,15 +107,10 @@ Auditing `MiniCPMO45/added_tokens.json` confirms that full-duplex turn control l
 
 Auditing `MiniCPMO45/modeling_minicpmo.py` (4,944 lines), `modeling_minicpmo_unified.py`, and `utils.py` (2,222 lines) yields the exact 1-second unit timeline below:
 
-```text
-t = k second unit (<unit> ... </unit>):
-  [1s Mic Audio + 1 Video Frame] ─► Whisper KV encode + AvgPool1d(5) ─► duplex_prefill()
-        └─► Step-1 logit scaling (listen_prob_scale) ─► sample <|listen|> or <|speak|>
-              ├─ If <|listen|> : append </unit>, stay silent until next 1 s slice
-              └─ If <|speak|>  : generate <= 20 text tokens (masking Markdown forbidden_tokens)
-                                 ─► pass hidden states to 20L TTS LM (25+1=26 speech codes) ─► Token2Wav 24 kHz
-                                 ─► append </unit> ─► enforce_window() + _realign_rotary_suffix()
-```
+1. **Ingest & encode (`<unit>` start)**: Feed 1 s of microphone audio plus 1 video frame through streaming Whisper KV encoding and `AvgPool1d(5)` into `duplex_prefill()`.
+2. **Step-1 action gate**: Scale step-1 logits with `listen_prob_scale`, then sample `<|listen|>` or `<|speak|>`.
+3. **Listen branch (`<|listen|>`)**: Append `</unit>` directly and stay silent until the next 1 s slice.
+4. **Speak branch (`<|speak|>`)**: Generate up to 20 text tokens while masking Markdown via `forbidden_tokens`, pass hidden states to the 20-layer TTS LM for `25 + 1 = 26` speech codes and Token2Wav 24 kHz synthesis, then append `</unit>` and run `enforce_window()` plus `_realign_rotary_suffix()`.
 
 The condensed 25-line control flow below reconstructs `modeling_minicpmo.py` (L533–L649, L1477, L3014–L3268) and `modeling_minicpmo_unified.py` (L1623, L1725):
 
@@ -157,17 +152,9 @@ For single-GPU deployment, `MiniCPMO` in `modeling_minicpmo_unified.py` composes
 
 [`OpenBMB/MiniCPM-o-Demo`](https://github.com/OpenBMB/MiniCPM-o-Demo) cleanly decouples high-concurrency session routing from heavy GPU inference:
 
-```text
-[Browser WebRTC/WS] ──► [gateway.py (1,574L, stateless FastAPI/WSS router)]
-                            ├─ LRU KV-Cache session affinity (worker_pool.py)
-                            ├─ FIFO wait queue capped at 1000 + EMA wait estimator
-                            └─ Reference voice registry & recording (ref_audio_registry / session_recording)
-                                          │
-                                          ▼
-                        [worker.py + runtime/{session,events,protocol}.py]
-                            ├─ Path A: py_backend/server.py (UnifiedProcessor + SileroVAD)
-                            └─ Path B: C++ llama-omni-server (zero-GIL edge / high-density backend)
-```
+1. **Client ingress**: Browser WebRTC / WebSocket clients connect to the stateless FastAPI/WSS router `gateway.py` (1,574 lines).
+2. **Gateway scheduling & services**: `worker_pool.py` enforces LRU KV-Cache session affinity; a FIFO wait queue capped at `1000` tracks wait time with an EMA estimator; `ref_audio_registry` and `session_recording` handle voice prompts and capture.
+3. **Worker & dual backends**: Requests dispatch to `worker.py` and `runtime/{session,events,protocol}.py`, targeting either **Path A** (`py_backend/server.py` with `UnifiedProcessor` + `SileroVAD`) or **Path B** (C++ `llama-omni-server`, a zero-GIL edge and high-density backend).
 
 ---
 
@@ -198,14 +185,9 @@ To keep vocoding or vision encoding from blocking LLM decoding, `tools/omni/omni
 
 During long continuous calls, `omni.cpp` prevents context overflow via a **4,000-token high watermark / 3,500-token low watermark hysteresis window** (avoiding thrashing on every unit) combined with **RoPE left-shifting**:
 
-```text
-Before eviction (length crosses 4,000-token high watermark):
-  [0 .. n_keep-1: System Prompt (pinned)] [n_keep .. del_end-1: Oldest 500 tok] [del_end .. 4000: Recent Context]
-                                          └────── llama_memory_seq_rm() clears ─────┘
-                                                                               └── Without shift: 500-slot RoPE gap!
-After eviction (trimmed back to 3,500-token low watermark):
-  [0 .. n_keep-1: System Prompt] [n_keep .. 3500: Recent Context shifted continuously via llama_memory_seq_add(-500)]
-```
+1. **Before eviction (crossing the 4,000-token high watermark)**: KV storage holds three spans—pinned system prompt `[0 .. n_keep - 1]`, oldest 500 history tokens `[n_keep .. del_end - 1]`, and recent context `[del_end .. 4000]`.
+2. **Eviction and gap risk**: `llama_memory_seq_rm()` clears the middle 500-token span; without shifting positions, a 500-slot RoPE gap remains between system prompt and recent context.
+3. **After eviction (trimmed to the 3,500-token low watermark)**: `llama_memory_seq_add(-500)` shifts the surviving recent context left into `[n_keep .. 3500]`, contiguous with `[0 .. n_keep - 1]`.
 
 The condensed C++ anatomy below captures `llama_memory_seq_rm` / `llama_memory_seq_add` and unit-granular hysteresis eviction (`sliding_window_enforce @ a64932ec61`, L3525–L3806) in `omni.cpp`:
 
@@ -257,11 +239,9 @@ Running multi-step coding or external API calls inside an end-to-end speech mode
 
 Built atop `MiniCPM-o 4.5`, `minicpm_ft/mcpmft/` flattens real-time AV perception and dialogue control into strict 1-second causal units:
 
-```text
-[1s Video Frame] + [1s Audio Chunk] + [Optional Active Task Context]
-        ──► [Control-First Token: listen | speak | interrupt | tool]
-        ──► [Spoken Text (8 tok/s) OR Structured 3-Primitive Tool Call]
-```
+1. **1-second causal input**: Concatenate 1 s video frame, 1 s audio chunk, and optional active task context.
+2. **Control-first token**: Emit the gating primitive first (`listen`, `speak`, `interrupt`, or `tool`).
+3. **Conditional payload**: Follow with spoken text (8 tok/s) or a structured three-primitive tool call.
 
 - **Control-first decoding**: Predicts one of four action primitives (`listen`, `speak`, `interrupt`, `tool`) before generating spoken words or tool calls, sharply cutting state confusion during overlap.
 - **Two-stage decoupled deployment (`detached_talker.py`, `freeze.py`, `s3_target.py`)**: Stage 1 trains only the LLM and audio projector (freezing vision, Resampler, and TTS) with **1.5× cross-entropy weighting** on control tokens, emitting **8 text tokens/s**. Stage 2 freezes Thinker and trains the TTS projector/decoder to emit **50 S3 speech tokens/s** (strict **8:50 alignment**) into causal Token2Wav. Production runs on **3 isolated GPUs**—GPU 0 Thinker, GPU 1 detached Talker, GPU 2 managed `faster-whisper-large-v3`—so perception never blocks on synthesis.
@@ -337,7 +317,7 @@ Beyond 1 Hz unit-slicing, 2025–2026 neural full-duplex models and acoustic fro
 | **AdaptDuplex**<br>`arXiv:2609.29217` | Research design (extends `Qwen3-Omni`) | Exposes listen/speak/backchannel/reasoning actions as protocol tokens for **training-free runtime logit-bias steering** | FDB-v1 interruption TOR **0.985 @ 0.131 s**; HumDial-FDBench **69.6–72.9** |
 | **Self-Listening**<br>`arXiv:2609.05592` | `LoopSpeech` ecosystem (`Qwen2.5-Omni-7B` base) | Feeds the model's **actually played** audio waveform back into its input timeline | Closes the asynchronous anchoring gap natively: `AnchorSpeech` rises **7.8% → 73.0%** |
 | **Speculative Listening**<br>`arXiv:2611.06982` | Research design (CUHK-SZ / Amphion) | Exploits the Silence Hypothesis (new audio leaves **95.3%** of chunk outputs unchanged, and 88% of divergences occur at the first token) to pre-draft during listen slots with cross-chunk runner-up verification | Zero-retraining **2.6×–2.8×** speak-chunk and up to **23.4×** tool-chunk speedup; **-73%** decode delay (74–241 ms) |
-| **DTLN-aec** & **DeepFilterNet 3**<br>`2010.14337` / `2305.08227` | [`breizhn/DTLN-aec`](https://github.com/breizhn/DTLN-aec) (**MIT**); [`Rikorose/DeepFilterNet`](https://github.com/Rikorose/DeepFilterNet) (MIT/Apache) | `DTLN-aec`: dual-signal LSTM neural AEC; `DeepFilterNet 3`: ultra-low-latency ERB perceptual deep-filtering denoiser | Cascades cleanly with WebRTC AEC3 in real time on Raspberry Pi or laptop CPUs |
+| **DTLN-aec** & **DeepFilterNet 3**<br>`2010.14337` / `2305.08227` | [`breizhn/DTLN-aec`](https://github.com/breizhn/DTLN-aec) (**MIT**); [`Rikorose/DeepFilterNet`](https://github.com/Rikorose/DeepFilterNet) (MIT/Apache) | `DTLN-aec`: dual-signal LSTM neural AEC; `DeepFilterNet 3`: ultra-low-latency ERB perceptual deep-filtering denoiser | Cascades cleanly with WebRTC AEC3 in real time on Raspberry Pi or laptop CPUs (see generative SE hallucination bounds in [`fig162`](../../../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png)) |
 
 > **License Alert (Open Full-Duplex Weights)**: `NVIDIA NemotronLabs VoiceChat (11B)` (`arXiv:2609.21967`) uses the **OpenMDW License Agreement v1.1**, which is distinct from `PersonaPlex`'s NVIDIA Open Model License; review terms separately prior to commercial deployment.
 
@@ -510,7 +490,7 @@ When zero cloud round-trip latency, offline privacy, or unit cost dictate on-dev
 | **[google-ai-edge/LiteRT](https://github.com/google-ai-edge/LiteRT)** (Apache-2.0) | Successor to TFLite (`LiteRT-LM`) for Android/iOS CPU/GPU/NPU | **Gemma 3n (E2B/E4B)** & **Gemma 4 (only `E2B/E4B/12B Unified` have native audio, Apache-2.0)**: active RAM capped at 1.5–3.0 GiB | Gemma 3n carries Gemma Terms of Use; upgrade to **Gemma 4** audio-capable sizes for pure Apache-2.0 |
 | **[k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)** (Apache-2.0) | C++ ONNX Runtime core + 12 language bindings (iOS/Android/RPi/RISC-V) | Streaming Zipformer (X-ASR), SenseVoice-Small, Parakeet, Kokoro-82M, Matcha-TTS, Silero VAD, diarization | Runtime is Apache-2.0, but audit the license of every exported ONNX model weight individually |
 | **[pytorch/executorch](https://github.com/pytorch/executorch)** (BSD-3-Clause) | Direct `torch.export` targeting XNNPACK, CoreML, Qualcomm QNN, and Vulkan | Official runners for Whisper, Gemma 3n, Voxtral, Parakeet, and compact edge TTS | Qualcomm Hexagon NPU often lacks native STFT/Mel ops; split into CPU front-end + NPU backbone |
-| **[alibaba/MNN](https://github.com/alibaba/MNN)** (Apache-2.0) | Ultra-lightweight C++ mobile engine (`MNN-LLM` / `MNN-Chat`) | Runs Qwen2.5-Omni, Qwen3-Omni, Qwen2-Audio, CosyVoice, and TaoAvatar natively on mobile devices | Strong option for deeply customized offline Android/iOS audio-visual assistants |
+| **[alibaba/MNN](https://github.com/alibaba/MNN)** (Apache-2.0) | Ultra-lightweight C++ mobile engine (`MNN-LLM` / `MNN-Chat`) | Runs Qwen2.5-Omni, Qwen3-Omni, Qwen2-Audio, CosyVoice, and TaoAvatar natively on mobile devices (avatar sync drift in [`fig164`](../../../../figures_en/fig164_ch18_avatar_drift_and_paradigms.png)) | Strong option for deeply customized offline Android/iOS audio-visual assistants |
 | **[huggingface/transformers.js](https://github.com/huggingface/transformers.js)** (Apache-2.0) | ONNX Runtime Web + **WebGPU** shaders + IndexedDB offline cache | Zero-server browser execution of **Kokoro-82M** (24 kHz TTS), Whisper, Moonshine (27M, ~50 ms TTFT), and Silero VAD | Warn users of initial weight cache size and isolate audio I/O inside `AudioWorklet` off the UI thread |
 
 > **Edge TTS Commercial License Warnings (Handbook 06 Four-Layer Audit `L16`)**: Always separate code and weight licenses—**`Boson AI Higgs Audio v2/v3`** (`boson-ai/higgs-audio`) weights carry a **Non-Commercial / Creator Use Grant** prohibiting commercial API hosting or product embedding without a separate license; **`KittenTTS v2`** (`KittenML/KittenTTS`) uses Apache-2.0 code but **Stellon Labs Community License** weights (revenue/registration limits); **`Kyutai Pocket-TTS`** (`kyutai-labs/pocket-tts`) uses MIT code with **gated CC-BY-4.0** weights.
@@ -720,7 +700,7 @@ if __name__ == "__main__":
 
 ### 7.3 Client AEC Fix, Voice/Audio RAG & Automated QA Harness (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
-Root-cause tables for the five client traps (`AudioWorklet` + `SharedArrayBuffer`, Chromium Bug 687574, Bluetooth HFP 8 kHz cliff, iOS `VoiceProcessingIO`, PSTN G.711 / RFC 4733 DTMF) live in Chapter 12 `§12.3.3`. The script below addresses browser Bug 687574. If you also need neural echo cancellation on an edge CPU, you can chain `DTLN-aec` and `DeepFilterNet 3` from `§4.3`.
+Root-cause tables for the five client traps (`AudioWorklet` + `SharedArrayBuffer`, Chromium Bug 687574, Bluetooth HFP 8 kHz cliff, iOS `VoiceProcessingIO`, PSTN G.711 / RFC 4733 DTMF) live in Chapter 12 `§12.3.3`. The script below addresses browser Bug 687574. If you also need neural echo cancellation on an edge CPU, you can chain `DTLN-aec` and `DeepFilterNet 3` from `§4.3` (see generative SE hallucination limits in [`fig162`](../../../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png)).
 
 ```javascript
 // Production fix for Chromium Bug 687574: bridge WebAudio into libwebrtc AEC3 reference path
@@ -795,8 +775,10 @@ async def test_barge_in_backchannel_and_generation_fence():
 
 ## Further Navigation
 
-- Full-duplex five-state machine, backchannel dynamics, and 2026 neural duplex equations: see Chapter 11 ([`11_full-duplex-dialogue.md`](../../../../chapters_en/11_full-duplex-dialogue.md)).
+- Full-duplex five-state machine, backchannel dynamics, and 2026 neural duplex equations: see Chapter 11 ([`11_full-duplex-dialogue.md`](../../../../chapters_en/11_full-duplex-dialogue.md)) and VAD Schmitt hysteresis bounds [`fig159`](../../../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png).
 - Voice Agent latency waterfalls, client acoustic traps, cost economics, and 4-tier QA specs: see Chapter 12 ([`12_voice-agent-engineering.md`](../../../../chapters_en/12_voice-agent-engineering.md)) and [Handbook 06: Benchmarks, Errata & Licenses](06_benchmarks_errata_and_licenses.md).
 - Streaming Serving Roofline, few-step flow distillation, and heterogeneous quantization proofs: see Chapter 13 ([`13_streaming-serving-edge.md`](../../../../chapters_en/13_streaming-serving-edge.md)).
+- Array enhancement and generative SE hallucination boundaries: see Chapter 15 ([`15_spatial-array-enhancement-bridge.md`](../../../../chapters_en/15_spatial-array-enhancement-bridge.md)) and [`fig162`](../../../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png).
+- Embodied audio-visual avatar sync drift and edge paradigms: see Chapter 18 ([`18_embodied-av-avatars-gui-agents.md`](../../../../chapters_en/18_embodied-av-avatars-gui-agents.md)) and [`fig164`](../../../../figures_en/fig164_ch18_avatar_drift_and_paradigms.png).
 - End-to-end sub-400 ms WebRTC + MCP + dual-channel forensics build: see [Handbook 07: Workshop 1](07_capstone_voice_agent_and_omni_sft.md).
 - Zero-GPU interactive barge-in and heterogeneous quantization labs: see [Handbook 05: Exercises, Audio & Labs](05_exercises_audio_and_labs.md) (Labs 4 and 6; exercise sets `E11`, `E12`, `E13`).

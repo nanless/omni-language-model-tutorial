@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9889b376077d">
+<meta name="tutorial-source-digest" content="629429cfc8c2">
 <title>HB-01 · Neural Audio Codecs &amp; Speech Tokenizers · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -506,7 +506,7 @@ window.MathJax = {
     <div class="content">
       <h1>Handbook 01: Neural Audio Codecs &amp; Speech Tokenizer Reproduction (HB-01)</h1>
 <blockquote>
-<p><strong>Handbook Scope</strong>: Companion to Chapters 2 and 3, organized in a four-step progressive arc—<strong>20-line minimal runnable Hello-World → line-by-line core upstream source anatomy → critical flag red-line table → postponed flagship selection &amp; license dictionary</strong>—so beginners first compress a 24 kHz waveform into a <code>(1, 8, 25)</code> discrete code matrix on an everyday laptop before mastering seven flagship codecs, cross-repo tensor bridging, and SSL encoder lineages.</p>
+<p><strong>Handbook Scope</strong>: Companion to <a href="../02_acoustic-frontends-ssl.html">Chapter 2</a> and <a href="../03_neural-codecs-tokenizers.html">Chapter 3</a>, organized in a four-step progressive arc—<strong>20-line minimal runnable Hello-World → line-by-line core upstream source anatomy → critical flag red-line table → postponed flagship selection &amp; license dictionary</strong>—so beginners first compress a 24 kHz waveform into a <code>(1, 8, 25)</code> discrete code matrix on an everyday laptop before mastering seven flagship codecs, cross-repo tensor bridging, and SSL encoder lineages.</p>
 <p><strong>Evidence Badges &amp; Canonical Sources</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong>, <strong><code>[B-Official Docs &amp; Paper]</code></strong>, and <strong><code>[C-Isolated GPU Recipe]</code></strong>; all repositories and licenses match <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>, and <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> Matrix 3 serves as the sole canonical numeric baseline.</p>
 </blockquote>
 <hr />
@@ -895,7 +895,7 @@ def bqt_to_btq(codes_bqt: torch.Tensor) -&gt; torch.Tensor:
 <tr>
 <td style="text-align: left;"><strong>Mel filterbank scale (<code>Slaney</code> vs <code>HTK</code>)</strong></td>
 <td style="text-align: left;">S3 Tokenizer 128-bin Log-Mel features and custom vocoders must match training</td>
-<td style="text-align: left;">Mixing <code>librosa</code> equal-area Slaney with equal-peak HTK creates &gt;10 dB high-frequency spectral tilt (see Chapter 2, Figure 9)</td>
+<td style="text-align: left;">Mixing <code>librosa</code> equal-area Slaney with equal-peak HTK creates &gt;10 dB high-frequency spectral tilt (see <a href="../../figures_en/fig09_ch02_htk_vs_slaney_mel.png">Chapter 2, Figure 9</a>)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Non-commercial weight isolation (<code>X-Codec 2.0</code> / <code>EnCodec</code>)</strong></td>
@@ -1331,7 +1331,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 </table></div>
 <hr />
 <h2 id="sec-6">6. Reproduction Pareto Anchors &amp; Canonical Benchmark Pointer (<code>[B-Official Docs &amp; Paper]</code>)</h2>
-<p>Exhaustive codec comparisons live canonically in <a href="../../docs/source-authority.md"><code>docs/source-authority.md</code></a>, <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> (<strong>Matrix 3</strong>) and <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a> (<code>HB-06</code>). This section retains only the core Pareto anchors matching §4 recipes, separated by evaluation protocol and condensing <code>FocalCodec</code> to two Pareto points.</p>
+<p>Exhaustive codec comparisons live canonically in <a href="../../docs/source-authority.md#english"><code>docs/source-authority.md</code></a>, <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> (<strong>Matrix 3</strong>) and <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a> (<code>HB-06</code>). This section retains only the core Pareto anchors matching §4 recipes, separated by evaluation protocol and condensing <code>FocalCodec</code> to two Pareto points.</p>
 <h3 id="sec-6-1">6.1 LibriSpeech <code>test-clean</code> Signal &amp; Perceptual Anchors (Synced to <code>2026-12.json</code> Matrix 3)</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Codec &amp; Primary Source Table / Streaming Rate / Codebook Config &amp; Bitrate)"><table>
 <thead>
@@ -1454,6 +1454,11 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <li><strong>Single-codebook flat vocabulary plugged directly into a standard text LLM</strong>: For commercial compliance, choose <strong>NeuCodec</strong> (Apache-2.0, 8D FSQ <code>[4]*8</code>, zero NC data taint), <strong>S3 Tokenizer / CosyVoice 3</strong> (Apache-2.0 with causal flow matching), or <strong>FocalCodec</strong> (Apache-2.0). For academic LLaSA reproduction, <strong>X-Codec 2.0</strong> remains available (CC-BY-NC-4.0 weights).</li>
 <li><strong>Music, polyphonic vocals, complex SFX, or continuous latents</strong>: Switch to <strong>MOSS-Audio-Tokenizer v2 (48 kHz)</strong>, <strong>DAC (44.1 kHz)</strong>, <strong>FlowDec (48 kHz)</strong>, <strong>MingTok-Audio (50 Hz causal continuous VAE)</strong>, or <strong>Stable Audio Open Oobleck VAE (44.1 kHz stereo)</strong> (respecting ARR license terms).</li>
 </ul>
+<h3 id="h3-further-navigation">Further Navigation</h3>
+<ul>
+<li><strong><a href="../02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, Streaming Mel Spectrograms &amp; Speech SSL</a></strong>: HTK vs. Slaney filterbank gain tilt is shown in <a href="../../figures_en/fig09_ch02_htk_vs_slaney_mel.png"><code>fig09</code></a>.</li>
+<li><strong><a href="../03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Discrete Tokenizers &amp; Vocoders</a></strong>: Codebook collapse vs. FSQ appears in <a href="../../figures_en/fig15_ch03_codebook_collapse_vs_fsq.png"><code>fig15</code></a>, Mimi three-bitrate trade-offs in <a href="../../figures_en/fig16_ch03_mimi_three_bitrates.png"><code>fig16</code></a>, and causal streaming vocoder OLA in <a href="../../figures_en/fig18_ch03_vocoder_streaming_ola.png"><code>fig18</code></a>.</li>
+</ul>
 <hr />
 <h2 id="h2-references">References</h2>
 <ol>
@@ -1481,7 +1486,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>9889b376077d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>629429cfc8c2</code></div>
     </footer>
   </main>
 </div>

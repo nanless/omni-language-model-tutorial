@@ -875,7 +875,7 @@ if __name__ == "__main__":
 > | :--- | :--- |
 > | MCP 报连接拒绝或返回 `"timeout"` | 确认终端 1 已启动本地 MCP Server 且 `.env` 中 `MCP_SERVER_URL` 包含完整 `/mcp` 路径后缀，放宽 `timeout` 前先用 `curl` 探活 |
 > | 助手播音 200 ms 即自打断，且 `erle_db < 20 dB` | 浏览器直接输出 WebAudio 绕过了 AEC3（Chromium Bug 687574）；按 [HB-04](04_serving_edge_and_voice_agents.md) §7.3 补隐藏 `<audio>` 路由，或先戴耳机隔离验证 |
-> | `backchannel_fir >= 0.05`（说“嗯/对”即误停播） | 检查 `SileroVADAnalyzer` 是否把 `stop_secs` 调过大或遗漏挂载 `LocalSmartTurnAnalyzerV3` 语义轮次停止策略 |
+> | `backchannel_fir >= 0.05`（说“嗯/对”即误停播） | 检查 `SileroVADAnalyzer` 是否把 `stop_secs` 调过大或遗漏挂载 `LocalSmartTurnAnalyzerV3` 语义轮次停止策略，施密特滞回边界见 [`fig159`](../../../../figures/fig159_ch11_vad_schmitt_empty_feasible.png) |
 > | 打断后下一轮助手坚称念完或旧 MCP 结果插播 | 核对 `BargeInFenceProcessor` 拦截与 `llm` 下游回复组装器是否正确绑定 `item_id`、是否把客户端 `played_ms` 或 TTS 词级时间戳传入 `on_user_barge_in` 并同步递增 `fence.gen` |
 > | 多轮账单飙升且 `cache_hit_ratio < 0.80` | 检查 `STATIC_PROMPT` 是否在每轮动态拼入当前时间或临时状态，导致前缀缓存连续击穿并诱发 $O(K^2)$ 全价重算 |
 
@@ -896,12 +896,12 @@ if __name__ == "__main__":
 
 ### 3.1 500 条双语清洗、声学 MinHash 去重与四层许可门禁（`[C-隔离环境复现配方]`）
 
-参照 `Ch 9`（`09_data-engineering-and-multimodal-pretraining.md`）与第 10 章 `E10-04`/`E10-05`，入库执行五道过滤：
+参照 `Ch 9`（[`09_data-engineering-and-multimodal-pretraining.md`](../../../../chapters/09_data-engineering-and-multimodal-pretraining.md)）与第 10 章 `E10-04`/`E10-05`，入库执行五道过滤：
 
 - **切片**：统一 16/24 kHz WAV，以 `silero-vad`（MIT）配 `pyannote/speaker-diarization-3.1`（MIT）或 `Streaming Sortformer v2`（CC-BY-4.0，`arXiv:2507.18446`）切 3～30 s 单人段。
 - **对齐**：用 `Qwen3-ASR-1.7B`（Apache-2.0，`arXiv:2601.21337`）或 `faster-whisper`（MIT）转写并滤掉复读。
 - **质量**：卡死 `DNSMOS OVRL >= 3.0`、`SNR >= 15 dB` 与削波 `< 0.1%`。
-- **候选检索**。对 4-gram 用 16 带、每带 8 行的 MinHash 提名候选。两侧记录 tokenizer 版本、划分校验值与哈希配置。此处锁定示例整数序列、BLAKE2b-64、下方乘数及小端带键。`build_index` 保留原集合，候选精确 Jaccard 达 0.75 才剔除。约 0.71 的拐点无法保证召回。
+- **候选检索**。对 4-gram 用 16 带、每带 8 行的 MinHash 提名候选。两侧记录 tokenizer 版本、划分校验值与哈希配置。此处锁定示例整数序列、BLAKE2b-64、下方乘数及小端带键。`build_index` 保留原集合，候选精确 Jaccard 达 0.75 才剔除。约 0.71 的拐点无法保证召回，LSH S 曲线与递归塌缩见 [`fig156`](../../../../figures/fig156_ch09_lsh_scurve_synthetic_collapse.png)。
 - **覆盖检查**。对小型标注集穷举。两个精确相似度均为 6/8 的探针中，尾项 88 命中，101 漏检。各留出集须分别报告漏检。单声道 PCM16 削波以调整增益前取到 −32768 或 32767 的样点数除以全部样点数，缺计数不通过质量筛选。
 - **四层许可**：隔离商用 **`Emilia-YODAS`**（CC-BY-4.0，`arXiv:2501.15907`）与非商用 `Emilia`/`WenetSpeech`/`Qwen2.5-Omni-3B`，封禁 **`GPL-3.0`**（如 `Seed-VC`，`arXiv:2411.09943`）。
 
@@ -1112,7 +1112,7 @@ if __name__ == "__main__":
 
 ### 3.2 `ms-swift` 多阶段 LoRA SFT 与文本回放防遗忘（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
 
-纯音频微调（$\rho_{\mathrm{txt}}=0$）会诱发 `E10-02` 语音税滑坡。依据 `Ch 9`/`Ch 10` 的 `ρ_txt` 帕累托膝点（0.45～0.55），将 500 条音频与 500 条商用文本指令按 `1:1`（$\rho_{\mathrm{txt}}=0.50$）混合，在 Apache-2.0 的 **`Qwen/Qwen2.5-Omni-7B`**（`arXiv:2503.20215`）上分两阶段微调：Stage 1 先 warmup 音频投影器并输出至 `output/stage1_aligner`，Stage 2 直接加载该 checkpoint 进行联合 LoRA 微调。
+纯音频微调（$\rho_{\mathrm{txt}}=0$）会诱发 `E10-02` 语音税滑坡。依据 `Ch 9`/`Ch 10` 的 `ρ_txt` 帕累托膝点（0.45～0.55）与多流 SFT 防遗忘掩码 [`fig166`](../../../../figures/fig166_concept_multistream_sft_mask_antiforget.png)，将 500 条音频与 500 条商用文本指令按 `1:1`（$\rho_{\mathrm{txt}}=0.50$）混合，在 Apache-2.0 的 **`Qwen/Qwen2.5-Omni-7B`**（`arXiv:2503.20215`）上分两阶段微调：Stage 1 先 warmup 音频投影器并输出至 `output/stage1_aligner`，Stage 2 直接加载该 checkpoint 进行联合 LoRA 微调。
 
 若偏向 ASR 或纯语音对话，可换为 Apache-2.0 的 `Qwen/Qwen3-ASR-1.7B` 或 `FunAudioLLM/Fun-Audio-Chat-8B`（`arXiv:2512.20156`）。单卡 24 GiB 或 ZeRO-3 须按 [HB-03](03_training_sft_and_rl_recipes.md) §2.4 设 `ENABLE_AUDIO_OUTPUT=0` 跳过 Talker 防死锁。
 
@@ -1251,7 +1251,7 @@ if __name__ == "__main__":
 | **红线 1 · 配对盲听 CMOS** (`rl1_blind_cmos`) | 禁止跨面板拼凑绝对 MOS；同面板盲听配对 CMOS 95% 下界 | `same_panel_blind == True` 且 `cmos_ci_low >= -0.05` |
 | **红线 2 · 代理/ASR/MER/声调与 `SIM-o`** (`rl2_proxy_mer_sim_o`) | 锁定双边归一化器测双语 MER、四声 $f_0$、原始 `SIM-o`（非 `SIM-r`）与裁判翻转率 | `mer_pct <= 8.0` 且改善至少 1 个百分点、文本退化至多 1.5 个百分点、$f_0 < 50\ \mathrm{cents}$、`sim_o >= 0.75`、`judge_flip <= 0.15` |
 | **红线 3 · 帧移流式实时率与尾延迟** (`rl3_streaming_rtf`) | 严格区分因果/流式，按新增帧移归一化 $\mathrm{RTF}_{\mathrm{hop}}$ 与边缘 $p95$ TTFA | $\mathrm{RTF}_{\mathrm{hop}} < 0.70$ 且 `ttfa_p95_ms <= 400.0` |
-| **红线 4 · 量化与伪影探针** (`rl4_artifact_probes`) | 对照词义盲点（`2609.26823`）与 `T-Mimi`（`2601.20094`）核查声码器/LM INT4/INT8 量化 SI-SDR、SER 与擦音 | `ser_drop <= 2.0 pp`、`si_sdr_drop <= 1.5 dB`、擦音 `>= 90%`、末层 FP16/FP32 |
+| **红线 4 · 量化与伪影探针** (`rl4_artifact_probes`) | 对照词义盲点（`2609.26823`）、`T-Mimi`（`2601.20094`）与生成式降噪伪影边界 [`fig162`](../../../../figures/fig162_ch15_gen_se_hallucination_urgent.png) 核查声码器/LM INT4/INT8 量化 SI-SDR、SER 与擦音 | `ser_drop <= 2.0 pp`、`si_sdr_drop <= 1.5 dB`、擦音 `>= 90%`、末层 FP16/FP32 |
 | **第五门禁 · 四层许可与水印存活** (`gate5_compliance`) | 四层传递许可 SBOM 审计（零 `NC`/`GPL-3.0`）+ 内生 MIT 水印（`WavMark`/`SilentCipher`）重编码存活 | `sbom_violations == []` 且重编码后水印存活（EU AI Act 第 50 条 / GB 45438-2025） |
 
 ```python
@@ -1425,7 +1425,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 
 ### 4.1 实战高频故障 → 附录 B 六级排障层映射
 
-下表将零基排障层 `L0–L5` 一一映射至附录 B（`21_appendix-guide.md` §21.3.2）`Layer 1–6` 故障码，严格按“上游物理优先”归因：
+下表将零基排障层 `L0–L5` 一一映射至附录 B（[`21_appendix-guide.md`](../../../../chapters/21_appendix-guide.md) §21.3.2）`Layer 1–6` 故障码，严格按“上游物理优先”归因：
 
 | 排障层（`L0–L5` ↔ 附录 B） | 实战症状 | 附录 B 故障码 | 探针与修复 |
 | :--- | :--- | :--- | :--- |
@@ -1440,7 +1440,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 
 1. **双系统升级**：升级实战一为 `Gander`（`arXiv:2609.08977`）式 1 s 小脑 + `faster-whisper` + 三原语 MCP（`context_fetch`/`memory_search`/`share`）。
 2. **音频偏好对齐**：按 [HB-03](03_training_sft_and_rl_recipes.md) 用 `verl-omni`/`ms-swift` 对实战二权重跑 `DAPO`/`DiffRO`/`DuplexPO`，验证难度过滤与韵律奖励。
-3. **音视频口型同步**：接摄像头与数字人（第 18 章），按所用基座对齐物理时钟：Qwen2.5-Omni 用 `round(t_ms / 40)`，Qwen3-Omni 用 `round(t_ms / 80)` 交错 `[24,20,20]`；按音频超前为正 $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ 守住 ITU-R BT.1359 广播窗 `[-125, +45] ms` 与 EBU R37 紧口型窗 `[-60, +40] ms`。
+3. **音视频口型同步**：接摄像头与数字人（第 18 章），按所用基座对齐物理时钟：Qwen2.5-Omni 用 `round(t_ms / 40)`，Qwen3-Omni 用 `round(t_ms / 80)` 交错 `[24,20,20]`；参照虚拟人漂移分析 [`fig164`](../../../../figures/fig164_ch18_avatar_drift_and_paradigms.png)，按音频超前为正 $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ 守住 ITU-R BT.1359 广播窗 `[-125, +45] ms` 与 EBU R37 紧口型窗 `[-60, +40] ms`。
 4. **反伪造与水印压测**：嵌入 `WavMark`/`SilentCipher`（MIT），经 24 kbps Opus 重编码测 BER，上行串联 `AASIST` 反伪造门禁。
 
 ---
@@ -1449,3 +1449,4 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 
 - 训练与 RL 源码见 [HB-03](03_training_sft_and_rl_recipes.md)；Serving、端侧与 AEC 修复见 [HB-04](04_serving_edge_and_voice_agents.md)；零 GPU 练习与 Lab 1～6 见 [HB-05](05_exercises_audio_and_labs.md)；榜单与许可总账见 [HB-06](06_benchmarks_errata_and_licenses.md) 及 [HB-00](README.md)。
 - 对应正文：[`12_voice-agent-engineering.md`](../../../../chapters/12_voice-agent-engineering.md)、[`09_data-engineering-and-multimodal-pretraining.md`](../../../../chapters/09_data-engineering-and-multimodal-pretraining.md)、[`10_sft-preference-and-audio-rl.md`](../../../../chapters/10_sft-preference-and-audio-rl.md)、[`13_streaming-serving-edge.md`](../../../../chapters/13_streaming-serving-edge.md)、[`14_evaluation-benchmarks-selection.md`](../../../../chapters/14_evaluation-benchmarks-selection.md)、[`21_appendix-guide.md`](../../../../chapters/21_appendix-guide.md)；双工回放与复跑记录见 [`docs/replay-duplex.md`](../../../../docs/replay-duplex.md)。
+- 核心验收原理图：VAD 施密特滞回边界 [`fig159`](../../../../figures/fig159_ch11_vad_schmitt_empty_feasible.png)、多流 SFT 掩码与防遗忘 [`fig166`](../../../../figures/fig166_concept_multistream_sft_mask_antiforget.png)、生成式降噪伪影边界 [`fig162`](../../../../figures/fig162_ch15_gen_se_hallucination_urgent.png)。

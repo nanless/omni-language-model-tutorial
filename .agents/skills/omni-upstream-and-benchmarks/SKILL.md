@@ -17,14 +17,14 @@ Ground truth: **251** locked upstream repos (`codes/chapters/ch00/SOURCES.lock.j
 - **Lockfile & fetcher**: `codes/chapters/ch00/SOURCES.lock.json` and `codes/chapters/ch00/upstream/fetch_upstreams.py` (exact filename—NOT `fetch_sources.py`).
 - **5 license tiers across 251 repos**: **184** `permissive` + **4** `weak_copyleft` = **188** default fetchable; **2** `strong_copyleft` (`C9-08`, `C4-07`) + **61** `non_commercial_research` = **63** opt-in only; **0** `closed_api_metadata_only` fetchable.
 - **Compliance & coverage mirrors**: `codes/chapters/ch00/COVERAGE{,_EN}.md`, `codes/chapters/ch00/THIRD_PARTY{,_EN}.md`, and root `THIRD_PARTY.md`.
-- **Snapshots & benchmark ledgers**: `reports/snapshots/2026-12.json` (volatile pricing/leaderboards), `reports/benchmark_sources.json`, `reports/benchmark_followup.tsv`, `reports/catalog_readings.tsv`, and `scripts/evidence_search.py` (renders the offline searchable evidence index from all ledgers).
+- **Snapshots & benchmark ledgers**: `reports/snapshots/2026-12.json` (volatile pricing/leaderboards), `reports/benchmark_sources.json`, `reports/benchmark_followup.tsv`, `reports/catalog_readings.tsv`, and `scripts/evidence_search.py` (import-only helper invoked by `scripts/stage_pages.py` with `scripts/evidence_search.html`, not a standalone CLI).
 
 ## 2. Lockfile & Four-Layer Licensing Rules
 
 Every upstream entry tracks four distinct license layers: **code**, **weights**, **data**, and **dependencies**:
 
 - `strong_copyleft`, `non_commercial_research`, and `closed_api_metadata_only` entries MUST keep `fetch_enabled: false`.
-- Fetching `strong_copyleft` repos requires explicit opt-in via `--allow-copyleft`; never enable them by default.
+- Fetching opt-in tiers requires explicit CLI flags: `--allow-copyleft` for the **2** `strong_copyleft` repos and `--allow-non-commercial` for the **61** `non_commercial_research` repos; `closed_api_metadata_only` entries are unconditionally refused and never fetchable.
 - `fetch_upstreams.py` performs source-only sparse checkouts into `codes/chapters/ch00/upstream/_downloads/`. NEVER install, import, build, or execute `_downloads/`, and NEVER re-license upstream or vendored files.
 
 ## 3. Fragile Pin Traps
@@ -35,12 +35,8 @@ Every upstream entry tracks four distinct license layers: **code**, **weights**,
 
 ## 4. Cross-Pipeline Blast Radius
 
-| Modified Upstream / Benchmark File | Invalidated Downstream Outputs | Required Follow-Up |
-|---|---|---|
-| `codes/chapters/ch00/SOURCES.lock.json` | `fig68` (`PART2_LOCKFILE_INPUTS`) + EN twin | Rebuild Part 2 + EN figures |
-| `reports/snapshots/2026-12.json` | `fig26`, `fig49`, `fig52`, `fig53`, `fig67` + EN twins | Rebuild Part 1/2 + EN figures |
-| `reports/benchmark_sources.json` | `fig26`, `fig67` (`ASR_TABLE_INPUTS`) + EN twins | Rebuild Part 1/2 + EN figures |
-| `codes/chapters/ch00/research{,_en}/06_*.md` (`HB-06`) | `site/` and `site_en/` digests (PDFs unaffected) | Rebuild `build_site.py` & `build_site_en.py` |
+- **Quantitative figures** (see [`omni-figure-pipeline`](../omni-figure-pipeline/SKILL.md) §6): `codes/chapters/ch00/SOURCES.lock.json` invalidates `fig68`; `reports/snapshots/2026-12.json` invalidates `fig26/49/52/53/67`; `reports/benchmark_sources.json` invalidates `fig26/67` (plus EN twins).
+- **Static course sites** (see [`omni-release-and-ci`](../omni-release-and-ci/SKILL.md) §2): edits to `codes/chapters/ch00/research{,_en}/06_benchmarks_errata_and_licenses.md` (`HB-06`) invalidate `site/` and `site_en/` digests only (PDFs unaffected).
 
 ## 5. Verification Commands
 
@@ -48,7 +44,7 @@ Every upstream entry tracks four distinct license layers: **code**, **weights**,
 # 1. Verify 251-repo lockfile schema, tiers & offline metadata report
 .venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --verify --report
 
-# 2. Verify claim_readings.json + upstream_readings.json + paper_readings.tsv
+# 2. Verify claim_readings.json + upstream_readings.json + paper_readings.tsv + reference_titles.json
 .venv/bin/python scripts/review_evidence.py --check
 
 # 3. Verify 7 SOTA matrices, 360 follow-up rows & 176 HB-06 catalog pins
@@ -56,5 +52,5 @@ Every upstream entry tracks four distinct license layers: **code**, **weights**,
 .venv/bin/python scripts/review_benchmark_cells.py
 
 # 4. Run lockfile, benchmark & paper-reading unit tests
-.venv/bin/python -m unittest tests/test_upstream_lockfile.py tests/test_benchmark_followup.py tests/test_paper_readings.py
+.venv/bin/python -m unittest tests/test_codes_ch00.py tests/test_quality_gates_adversarial.py tests/test_benchmark_sources.py tests/test_claim_evidence.py tests/test_benchmark_followup.py tests/test_paper_readings.py
 ```

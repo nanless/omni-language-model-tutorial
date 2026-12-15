@@ -1,5 +1,7 @@
 # 全模态与语音语言模型术语表（Bilingual Technical Glossary）
 
+[English](#english)
+
 > **收录规模与覆盖范围**：本术语表共收录全书 **151 个**核心专业术语（满足 $\ge 120$ 规范门槛），完整覆盖《全模态与语音语言模型教程》25 篇主文档（导读、入门前哨、第 0～19 章及附录 A/B/C，信息截止 `2026-12-08`）。每条术语统一提供**中文规范译名**、**英文规范全称与简称**、**一句话精确定义**以及**全书首次出现/主讲章节**；跨学科数学符号约定与跨仓库张量轴序桥接请同步查阅[附录 A（第 20 章）](../chapters/20_appendix-symbols-math.md#sec-20-3)。
 
 ## 主题分组快速导航
@@ -32,7 +34,7 @@
 | **`CFG`** | 无分类器引导 | `Ch 6 §6.2` | [跳转分组](#group-3) |
 | **`CIF`** | 连续积分激发机制 | `Ch 2 §2.4` | [跳转分组](#group-1) |
 | **`CLAP`** | 对比语言-音频预训练 | `Ch 7 §7.1` | [跳转分组](#group-3) |
-| **`CMVN`** | 倒谱均值方差归一化 | `Ch 2 §2.1` | [跳转分组](#group-1) |
+| **`CMVN`** | 倒谱均值方差归一化 | `App A §20.3 / App B §21.3` | [跳转分组](#group-1) |
 | **`COLA`** | 恒定重叠相加条件 | `Ch 0 §0.2` | [跳转分组](#group-1) |
 | **`cpWER`** | 多说话人拼接最小置换词错率 | `Ch 14 §14.3` | [跳转分组](#group-6) |
 | **`CTC`** | 连接主义时序分类 | `Ch 5 §5.1` | [跳转分组](#group-3) |
@@ -40,22 +42,23 @@
 | **`DiffRO`** | 可微奖励直通优化 | `Ch 10 §10.4` | [跳转分组](#group-4) |
 | **`DiT`** | 自适应层归一化零门控扩散变换器 | `Ch 8 §8.1` | [跳转分组](#group-3) |
 | **`DPO`** | 直接偏好优化 | `Ch 10 §10.3` | [跳转分组](#group-4) |
-| **`Dual-CFG`** | 双条件无分类器引导 | `Ch 8 §8.3` | [跳转分组](#group-3) |
+| **`Dual-CFG`** | 双条件无分类器引导 | `Ch 8 §8.1` | [跳转分组](#group-3) |
 | **`DuplexPO`** | 关键窗口因子化全双工策略优化 | `Ch 10 §10.5` | [跳转分组](#group-4) |
 | **`EOT`** | 语义轮次结束预测 | `Ch 11 §11.2` | [跳转分组](#group-5) |
-| **`FAD-inf`** | 无偏渐近弗雷歇音频距离 | `Ch 14 §14.4` | [跳转分组](#group-6) |
-| **`FOA`** | 一阶全景声（AmbiX 标准） | `Ch 15 §15.2` | [跳转分组](#group-7) |
+| **`FAD-inf`** | 无偏渐近弗雷歇音频距离 | `Ch 14 §14.7 (§14.3)` | [跳转分组](#group-6) |
+| **`FOA`** | 一阶全景声（AmbiX 标准） | `Ch 15 §15.3` | [跳转分组](#group-7) |
 | **`FSQ`** | 有限标量量化 | `Ch 3 §3.2` | [跳转分组](#group-2) |
 | **`G2P`** | 字素到音素转换 | `Ch 6 §6.3` | [跳转分组](#group-3) |
 | **`GOP-SF`** | 无强制切分发音优度 | `Ch 6 §6.4` | [跳转分组](#group-3) |
-| **`GQA`** | 分组查询注意力 | `Ch 4 §4.1` | [跳转分组](#group-3) |
+| **`GQA`** | 分组查询注意力 | `Ch 0 §0.2 / Ch 4 §4.4` | [跳转分组](#group-3) |
 | **`GRPO`** | 群体相对策略优化 | `Ch 10 §10.4` | [跳转分组](#group-4) |
 | **`GSPO`** | 群体序列策略优化 | `Ch 10 §10.4` | [跳转分组](#group-4) |
 | **`HFP`** | 蓝牙免提窄带降级陷阱 | `Ch 12 §12.2` | [跳转分组](#group-5) |
-| **`ITD/ILD`** | 双耳时间差与双耳声级差 | `Ch 15 §15.1` | [跳转分组](#group-7) |
+| **`ITD/ILD`** | 双耳时间差与双耳声级差 | `Ch 15 §15.3` | [跳转分组](#group-7) |
 | **`ITN`** | 逆文本归一化 | `Ch 5 §5.2` | [跳转分组](#group-3) |
 | **`JB/PLC`** | 自适应抖动缓冲与丢包隐藏 | `Ch 12 §12.2` | [跳转分组](#group-5) |
 | **`KL`** | Kullback–Leibler 散度 | `Ch 0 §0.1` | [跳转分组](#group-1) |
+| **`L1–L4`** | 四层商用许可传染门禁 | `Ch 9 §9.2` | [跳转分组](#group-4) |
 | **`LFQ`** | 无查表二值量化 | `Ch 3 §3.2` | [跳转分组](#group-2) |
 | **`MDLM`** | 吸收态掩码离散扩散音频语言模型 | `Ch 16 §16.3` | [跳转分组](#group-7) |
 | **`MER`** | 中英混说语码转换与混合错误率 | `Ch 5 §5.2` | [跳转分组](#group-3) |
@@ -66,8 +69,9 @@
 | **`MoLoRA`** | 模态隔离混合低秩专家 | `Ch 10 §10.1` | [跳转分组](#group-4) |
 | **`MPD/MSD`** | 多周期/多尺度判别器 | `Ch 3 §3.1` | [跳转分组](#group-2) |
 | **`MR-STFT`** | 多分辨率短时谱损失 | `Ch 3 §3.1` | [跳转分组](#group-2) |
+| **`N1–N9`** | 全局符号与张量轴序消歧基准 | `App A §20.1` | [跳转分组](#group-7) |
 | **`NOLA`** | 非零重叠相加条件 | `Ch 0 §0.2` | [跳转分组](#group-1) |
-| **`OA`** | 增强-识别失配与观测叠加 | `Ch 15 §15.4` | [跳转分组](#group-7) |
+| **`OA`** | 增强-识别失配与观测叠加 | `Ch 15 §15.1` | [跳转分组](#group-7) |
 | **`OLM`** | 全模态语言模型 | `Ch 1 §1.1` | [跳转分组](#group-1) |
 | **`OT-CFM`** | 最优传输条件流匹配 | `Ch 6 §6.2` | [跳转分组](#group-3) |
 | **`PAM/ASD`** | 被动声学监测与工业异常声检测 | `Ch 19 §19.3` | [跳转分组](#group-7) |
@@ -95,7 +99,7 @@
 | **`TDM`** | 时分复用单流全双工 | `Ch 11 §11.3` | [跳转分组](#group-5) |
 | **`TDT`** | 词与时长联合换能器 | `Ch 5 §5.1` | [跳转分组](#group-3) |
 | **`TMRoPE`** | 三维时间对齐旋转位置编码 | `Ch 4 §4.3` | [跳转分组](#group-3) |
-| **`TOR/BAR`** | 停顿误接管率与回馈恢复率 | `Ch 14 §14.5` | [跳转分组](#group-6) |
+| **`TOR/BAR`** | 停顿误接管率与回馈恢复率 | `Ch 14 §14.3 / Ch 11 §11.1` | [跳转分组](#group-6) |
 | **`TTFA`** | 首音频帧抵达时间 | `Ch 13 §13.1` | [跳转分组](#group-6) |
 | **`V2V`** | 端到端语音往返延迟 | `Ch 1 §1.4` | [跳转分组](#group-1) |
 | **`VAD`** | 声学语音活动检测 | `Ch 11 §11.2` | [跳转分组](#group-5) |
@@ -130,12 +134,12 @@
 | `017` | **口语对话模型** | Spoken Dialogue Model (SDM) | 面向实时双向口语轮次、停顿、插话与副语言线索建模的端到端交互式对话模型。 | `Ch 1 §1.1` |
 | `018` | **全模态语言模型** | Omni Language Model (OLM) | 在单一统一主干内原生对齐并实时生成文本、语音、通用音频、图像与视频流的任意到任意模型。 | `Ch 1 §1.1` |
 | `019` | **模态速率鸿沟** | Modality Rate Mismatch | 原始波形（上万 Hz）、声学帧（$12.5\sim 100\ \mathrm{Hz}$）与文本（$2\sim 5\ \mathrm{tok/s}$）之间跨越数个数量级的序列密度落差。 | `Ch 1 §1.2` |
-| `020` | **实时率** | Real-Time Factor (RTF) | 模型生成或处理一段音频所耗费的物理挂钟时间与该段音频自身物理时长之比（流式服务要求 $\mathrm{RTF} < 1$）。 | `Ch 1 §1.4` |
+| `020` | **实时率** | Real-Time Factor (RTF) | 模型生成或处理一段音频所耗费的物理挂钟时间与该段音频自身物理时长之比（流式按新增帧移时长 $T_{\mathrm{hop}}$ 归一化，服务要求 $\mathrm{RTF} < 1$）。 | `Ch 1 §1.4` |
 | `021` | **端到端语音往返延迟** | Voice-to-Voice Latency (V2V) | 从用户说完最后一个音节到听见系统回复首个可感知语音样本之间的端到端物理等待时间。 | `Ch 1 §1.4` |
 | `022` | **语音税** | Voice Tax | 同一多模态基座在口语音频输入下的逻辑推理与指令遵循准确率显著低于等价纯文本输入的退化差值。 | `Ch 1 §1.4` |
-| `023` | **倒谱均值方差归一化** | Cepstral Mean and Variance Normalization (CMVN) | 沿时间帧对声学特征减去均值并除以标准差以抵消麦克风增益和稳态信道失真的前端标准化操作。 | `Ch 2 §2.1` |
+| `023` | **倒谱均值方差归一化** | Cepstral Mean and Variance Normalization (CMVN) | 沿时间帧对声学特征减去均值并除以标准差以抵消麦克风增益和稳态信道失真的前端标准化操作。 | `App A §20.3 / App B §21.3` |
 | `024` | **梅尔频率倒谱系数** | Mel-Frequency Cepstral Coefficients (MFCC) | 对对数梅尔谱施加正交离散余弦变换（DCT-II）去相关后截取低阶包络分量的紧凑声学特征。 | `Ch 2 §2.1` |
-| `025` | **频谱增强掩码（频谱增强）** | SpecAugment | 在训练期随机遮蔽对数梅尔谱连续时间帧条带与连续频率通道条带的正则化数据增广方法。 | `Ch 2 §2.2` |
+| `025` | **频谱增强掩码（频谱增强）** | SpecAugment | 在训练期随机遮蔽对数梅尔谱连续时间帧条带与连续频率通道条带的正则化数据增广方法。 | `App A §20.3` |
 | `026` | **自监督语音表征学习** | Self-Supervised Speech Representation Learning (Speech SSL) | 无需人工转写标签、依靠掩码帧预测或聚类伪标签从海量无标注语音中学习音素与语义结构的预训练范式。 | `Ch 2 §2.3` |
 | `027` | **二维卷积下采样前端** | 2D Convolutional Subsampling Front-End | 沿梅尔谱时间轴与频率轴同步跨步卷积降采样，将 $100\ \mathrm{Hz}$ 帧流压缩至 $25\sim 6.25\ \mathrm{Hz}$ 的编码器入口模块。 | `Ch 2 §2.2` |
 | `028` | **跨模态投影适配器** | Cross-Modal Audio Adapter / Projector | 通过帧堆叠线性映射、卷积或交叉注意力将声学编码器特征下采样并对齐至语言模型隐空间的桥接层。 | `Ch 2 §2.4` |
@@ -162,7 +166,7 @@
 | `042` | **分裂残差向量量化** | Split Residual Vector Quantization (Split-RVQ) | 将首层语义蒸馏码本与并行多级声学残差码本在梯度路径上解耦，兼顾语言建模友好度与音质的架构。 | `Ch 3 §3.3` |
 | `043` | **语义-声学解耦蒸馏** | Semantic-Acoustic Distillation | 使用 WavLM 等自监督教师约束首层码本聚焦语义内容，释放后续码本编码音色、韵律与环境的训练机制。 | `Ch 3 §3.3` |
 | `044` | **极低码率声调基频坍塌** | Ultra-Low-Bitrate Tonal $f_0$ Collapse | 码率过度下探时语义瓶颈抹平基频斜率与拐点，导致汉语等声调语言四声混淆产生词义反转的失真陷阱。 | `Ch 3 §3.3` |
-| `045` | **棋盘格上采样伪影** | Checkerboard Upsampling Artifact | 转置卷积核宽不能被步幅整除时因重叠覆盖不均引入周期性高频金属谐波杂音的声码器伪影。 | `Ch 3 §3.5` |
+| `045` | **棋盘格上采样伪影** | Checkerboard Upsampling Artifact | 转置卷积核宽不能被步幅整除时因重叠覆盖不均引入周期性高频金属谐波杂音的声码器伪影。 | `Ch 13 §13.3 / App A §20.3` |
 | `046` | **蛇形周期激活函数** | Snake Periodic Activation | 在单调线性趋势上叠加可学习正弦平方项以赋予声码器基频谐波外推归纳偏置的激活函数。 | `Ch 3 §3.5` |
 | `047` | **互补重叠相加流式解码** | Complementary Overlap-Add Streaming Decoding | 流式分块声码器在相邻块交叠区施加和为 1 的淡入淡出窗以消除块边界相位跳变咔嗒声的拼接协议。 | `Ch 3 §3.5` |
 
@@ -172,11 +176,11 @@
 
 | # | 中文规范术语 | 英文规范术语（含简称） | 一句话定义 | 首次出现章节 |
 |---:|---|---|---|---|
-| `048` | **分组查询注意力** | Grouped-Query Attention (GQA) | 令多个查询头共享同一组键值投影头，在保持推理精度的同时成倍削减流式 KV 缓存容量与访存带宽。 | `Ch 4 §4.1` |
+| `048` | **分组查询注意力** | Grouped-Query Attention (GQA) | 令多个查询头共享同一组键值投影头，在保持推理精度的同时成倍削减流式 KV 缓存容量与访存带宽。 | `Ch 0 §0.2 / Ch 4 §4.4` |
 | `049` | **多流展平交错模式** | Flattened Multi-Codebook Interleaving | 将每帧 $Q$ 层音频码本展开为单条长度为 $T\cdot Q$ 的一维因果序列，代价是注意力复杂度膨胀 $Q^2$ 倍。 | `Ch 4 §4.1` |
 | `050` | **多码本延迟排布模式** | Multi-Stream Delay Pattern | 令第 $q$ 层声学码本相对第 1 层顺延 $q-1$ 个时间步并行输出，在不拉长主干步数的前提下保留层间条件依赖。 | `Ch 4 §4.1` |
 | `051` | **层次时间-深度变换器** | RQ-Transformer (Temporal + Depth Transformer) | 用慢速时间主干建模跨帧上下文、再用轻量深度变换器在单帧内自回归展开 $Q$ 层码本的双级架构。 | `Ch 4 §4.1` |
-| `052` | **内部独白文本前缀** | Inner Monologue Text Prefix | 在同一时间步先预测对齐的文本 token 再以此为条件生成语义与声学音频 token，锚定长程语义连贯性。 | `Ch 4 §4.2` |
+| `052` | **内部独白文本前缀** | Inner Monologue Text Prefix | 在同一时间步先预测对齐的文本 token 再以此为条件生成语义与声学音频 token，锚定长程语义连贯性。 | `Ch 4 §4.1 / Ch 11 §11.3` |
 | `053` | **思考者-发声者解耦架构** | Thinker–Talker Decoupled Architecture | 将负责跨模态推理与文本生成的重型主干（Thinker）同负责低延迟流式声学合成的轻量模块（Talker）解耦。 | `Ch 4 §4.3` |
 | `054` | **三维时间对齐旋转位置编码** | Time-Aligned Multimodal RoPE (TMRoPE) | 把位置通道拆分为绝对物理时间轴与画面高宽三维并按真实毫秒时钟同步文本、音频与视频的旋转位置编码。 | `Ch 4 §4.3` |
 | `055` | **稀疏混合专家路由** | Sparse Mixture-of-Experts (MoE) | 每步仅由门控网络激活 Top-$k$ 个前馈专家子网，以恒定单步激活算力换取数倍模型参数容量的稀疏架构。 | `Ch 4 §4.4` |
@@ -201,7 +205,7 @@
 | `074` | **音频稀疏自编码器** | Audio Sparse Autoencoder (AudioSAE) | 将混叠的多义隐藏层激活分解为过完备单义稀疏字典特征，用于幻觉诊断与免重训概念钳制的机理工具。 | `Ch 7 §7.5` |
 | `075` | **正交安全拒绝投影** | Orthogonal Safety Refusal Steering (SARSteer) | 从拒绝引导向量中投影剔除良性音频任务子空间分量，在不误伤正常语音识别的前提下阻断越狱的干预法。 | `Ch 7 §7.5` |
 | `076` | **自适应层归一化零门控扩散变换器** | Diffusion Transformer with AdaLN-Zero (DiT) | 以时间步与条件嵌入回归层归一化缩放偏置并将残差门控初始化为零的大规模连续音频/音视频生成主干。 | `Ch 8 §8.1` |
-| `077` | **双条件无分类器引导** | Dual Classifier-Free Guidance (Dual-CFG) | 分别赋予文本语义条件与视频/参考音频同步条件独立引导系数，精细平衡语义遵循度与视听卡点精度的机制。 | `Ch 8 §8.3` |
+| `077` | **双条件无分类器引导** | Dual Classifier-Free Guidance (Dual-CFG) | 分别赋予文本语义条件与视频/参考音频同步条件独立引导系数，精细平衡语义遵循度与视听卡点精度的机制。 | `Ch 8 §8.1` |
 | `078` | **提示驱动通用声源分离** | Promptable Universal Audio Separation | 支持通过自然语言描述、视频目标掩码或时间锚点提示从复杂混音中任意提取目标声源的通用分离范式。 | `Ch 8 §8.4` |
 
 <a id="group-4"></a>
@@ -211,9 +215,9 @@
 | # | 中文规范术语 | 英文规范术语（含简称） | 一句话定义 | 首次出现章节 |
 |---:|---|---|---|---|
 | `079` | **四层商用许可传染门禁** | Four-Layer Commercial License Gate (L1–L4) | 逐层核查代码、权重、原始音频分片与第四层合规边界（入库审说话人知情同意 `consent_proof`，仓审审第三方依赖 `embedded_deps`），遵循最短板逻辑与拦截污染的合规体系。 | `Ch 9 §9.2` |
-| `080` | **声学 MinHash 近似去重与 LSH** | Acoustic MinHash Near-Deduplication & LSH | 提取梅尔指纹近似 Jaccard 相似度并经局部敏感哈希分桶碰撞，在线性时间内剔除百万小时重复音频片段的算法。 | `Ch 9 §9.3` |
+| `080` | **声学 MinHash 近似去重与 LSH** | Acoustic MinHash Near-Deduplication & LSH | 提取梅尔指纹近似 Jaccard 相似度并经局部敏感哈希分桶碰撞，在线性时间内剔除百万小时重复音频片段的算法。 | `Ch 9 §9.4` |
 | `081` | **零填充变长序列打包** | Zero-Padding Variable-Length Sequence Packing | 将多条不等长音频-文本样本紧凑拼接进定长上下文窗并用块对角因果掩码严格阻断跨样本注意力泄漏的加载层。 | `Ch 9 §9.3` |
-| `082` | **温度缩放多域混合采样** | Temperature-Scaled Multi-Domain Mixing | 按各语料域规模的 $1/T_{\mathrm{mix}}$ 次幂重标采样概率，兼顾头部语料吞吐效率与稀缺语种不过拟合的配比法则。 | `Ch 9 §9.4` |
+| `082` | **温度缩放多域混合采样** | Temperature-Scaled Multi-Domain Mixing | 按各语料域规模的 $1/T_{\mathrm{mix}}$ 次幂重标采样概率，兼顾头部语料吞吐效率与稀缺语种不过拟合的配比法则。 | `Ch 9 §9.5` |
 | `083` | **灾难性遗忘与文本回放锚定** | Catastrophic Forgetting & Text Replay Anchoring | 接入声学模态训练时按比例混入高质量纯文本指令与预训练语料，锁住基座语言推理能力的防退化策略。 | `Ch 9 §9.5` |
 | `084` | **模态隔离混合低秩专家** | Modality-Routed Mixture of LoRA Experts (MoLoRA) | 冻结预训练文本主干权重，仅为音频与跨模态通路挂载独立低秩增量旁路以根除梯度冲突的参数高效架构。 | `Ch 10 §10.1` |
 | `085` | **直接偏好优化** | Direct Preference Optimization (DPO) | 利用最优策略与奖励函数的闭式映射消去配分函数，直接在胜负成对语音样本上以二元交叉熵对齐偏好的算法。 | `Ch 10 §10.3` |
@@ -260,15 +264,15 @@
 | `112` | **分块间抖动延迟** | Inter-Chunk Audio Jitter / Time-Between-Chunks | 流式合成连续音频块之间的生成间隔波动，一旦超过单块物理播放时长即引发客户端缓冲区欠载断音。 | `Ch 13 §13.1` |
 | `113` | **解耦服务与流多处理器空间切分** | Disaggregated Serving & SM Spatial Partitioning | 将重 Prefill 的思考主干与高节拍声码模块拆分至独立设备或独立 GPU SM 分区以消除队头阻塞的服务架构。 | `Ch 13 §13.2` |
 | `114` | **三子系统异构混合精度量化** | Three-Subsystem Heterogeneous Mixed-Precision Quantization | 依据听觉编码器、语言主干与声码器二阶曲率敏感度差异分配 `FP16 / INT4–8 / W8A16` 异构位宽的压缩策略。 | `Ch 13 §13.3` |
-| `115` | **激活异常值平滑量化** | Activation-Weight SmoothQuant Equalization | 按通道几何均值缩放因子将激活尖峰平滑转移至静态权重，实现低损 `W8A8` 整数量化的等价重参数化技术。 | `Ch 13 §13.3` |
+| `115` | **激活异常值平滑量化** | Activation-Weight SmoothQuant Equalization | 按通道几何均值缩放因子将激活尖峰平滑转移至静态权重，实现低损 `W8A8` 整数量化的等价重参数化技术。 | `App C §22.6` |
 | `116` | **量化词义盲点** | Quantization Lexical Blindspot | 激进低比特量化下转写词错率（WER）保持平稳，但音高声调、情绪起伏与音色相似度已严重塌缩的评测盲区。 | `Ch 13 §13.3` |
 | `117` | **均值流少步蒸馏** | MeanFlow / Consistency Few-Step Distillation | 直接学习时间区间上的平均速度场积分算子，将数十步流匹配 ODE 推理无损折叠为 `1～4` 步的实时加速技术。 | `Ch 13 §13.4` |
 | `118` | **注意力沉降锚点与滑窗 KV 淘汰** | Attention Sink & Sliding-Window KV Eviction | 淘汰陈旧中间 KV 缓存时永久保留起始数个沉降锚点并同步重对齐剩余缓存 RoPE 相角的无限流式推理机制。 | `Ch 13 §13.5` |
 | `119` | **词错率 / 字错率** | Word Error Rate / Character Error Rate (WER/CER) | 基于动态规划最小编辑距离统计替换、删除与插入操作总数并除以参考序列长度的标准转写误差指标。 | `Ch 14 §14.3` |
 | `120` | **多说话人拼接最小置换词错率** | Concatenated Minimum-Permutation WER (cpWER) | 遍历预测说话人与真实说话人的全部一一配对并在最优置换下汇总拼接文本计算编辑距离的多人识别指标。 | `Ch 14 §14.3` |
 | `121` | **编解码染色相似度偏置** | Codec Coloration Similarity Bias (SIM-o vs. SIM-r) | 用重合成参考语音（`SIM-r`）代替原始录音（`SIM-o`）评测音色克隆时因共享编解码器伪影导致劣质模型反超的偏置。 | `Ch 14 §14.3` |
-| `122` | **无偏渐近弗雷歇音频距离** | Unbiased Asymptotic Fréchet Audio Distance (FAD-inf) | 沿样本量倒数 $1/n \to 0$ 做线性回归外推，消除有限测试集样本协方差迹估计正偏置的生成音质评估指标。 | `Ch 14 §14.4` |
-| `123` | **停顿误接管率与回馈恢复率** | Pause Take-Over Rate & Backchannel Resumption Rate (TOR/BAR) | 分别量化全双工系统在用户句中换气时误抢话频率（越低越好）及发出附和词后不打断用户的礼仪指标。 | `Ch 14 §14.5` |
+| `122` | **无偏渐近弗雷歇音频距离** | Unbiased Asymptotic Fréchet Audio Distance (FAD-inf) | 沿样本量倒数 $1/n \to 0$ 做线性回归外推，消除有限测试集样本协方差迹估计正偏置的生成音质评估指标。 | `Ch 14 §14.7 (§14.3)` |
+| `123` | **停顿误接管率与回馈恢复率** | Pause Take-Over Rate & Backchannel Resumption Rate (TOR/BAR) | 分别量化全双工系统在用户句中换气时误抢话频率（越低越好）及发出附和词后不打断用户的礼仪指标。 | `Ch 14 §14.3 / Ch 11 §11.1` |
 | `124` | **Bradley–Terry 成对竞技场等级分** | Bradley–Terry Pairwise Arena Rating | 由盲测成对胜负矩阵经极大似然拟合模型潜在实力对数几率并给出置信区间的众包主观评测统计模型。 | `Ch 14 §14.7` |
 
 <a id="group-7"></a>
@@ -277,12 +281,12 @@
 
 | # | 中文规范术语 | 英文规范术语（含简称） | 一句话定义 | 首次出现章节 |
 |---:|---|---|---|---|
-| `125` | **双耳时间差与双耳声级差** | Interaural Time & Level Difference (ITD/ILD) | 声波抵达左右耳的微秒级传播时差（低频主导）与头影遮挡幅度差（高频主导），构成双耳空间定位物理线索。 | `Ch 15 §15.1` |
-| `126` | **前后锥混淆** | Cone of Confusion (Front–Back Ambiguity) | 刚性球或双麦克风轴对称几何下前向角 $\theta$ 与后向角 $\pi - \theta$ 产生完全相同双耳时差导致的方位模糊。 | `Ch 15 §15.1` |
-| `127` | **一阶全景声（AmbiX 标准）** | First-Order Ambisonics (FOA) | 利用全向声压通道 $W_{\mathrm{FOA}}$ 与三个正交偶极梯度通道 $(Y, Z, X)$ 表征完整三维球谐声场的四通道编码标准。 | `Ch 15 §15.2` |
-| `128` | **有功声强向量与声场扩散度** | Active Sound Intensity Vector & Diffuseness | 由全向声压与偶极通道共轭互谱实部导出的三维能量传播方向向量及衡量混响各向同性程度的无量纲比例。 | `Ch 15 §15.2` |
+| `125` | **双耳时间差与双耳声级差** | Interaural Time & Level Difference (ITD/ILD) | 声波抵达左右耳的微秒级传播时差（低频主导）与头影遮挡幅度差（高频主导），构成双耳空间定位物理线索。 | `Ch 15 §15.3` |
+| `126` | **前后锥混淆** | Cone of Confusion (Front–Back Ambiguity) | 刚性球或双麦克风轴对称几何下前向角 $\theta$ 与后向角 $\pi - \theta$ 产生完全相同双耳时差导致的方位模糊。 | `Ch 15 §15.3` |
+| `127` | **一阶全景声（AmbiX 标准）** | First-Order Ambisonics (FOA) | 利用全向声压通道 $W_{\mathrm{FOA}}$ 与三个正交偶极梯度通道 $(Y, Z, X)$ 表征完整三维球谐声场的四通道编码标准。 | `Ch 15 §15.3` |
+| `128` | **有功声强向量与声场扩散度** | Active Sound Intensity Vector & Diffuseness | 由全向声压与偶极通道共轭互谱实部导出的三维能量传播方向向量及衡量混响各向同性程度的无量纲比例。 | `Ch 15 §15.3` |
 | `129` | **空间声源定位与事件检测** | Sound Event Localization and Detection (SELD) | 在多通道空间音频中同步识别活跃声音事件类别并连续追踪其三维方位角与俯仰角轨迹的空间听觉任务。 | `Ch 15 §15.3` |
-| `130` | **增强-识别失配与观测叠加** | SE–ASR Mismatch & Observation Adding (OA) | 针对单通道激进降噪非线性伪影恶化下游识别的问题，按比例线性混回原始带噪语音以恢复识别鲁棒性的桥接技术。 | `Ch 15 §15.4` |
+| `130` | **增强-识别失配与观测叠加** | SE–ASR Mismatch & Observation Adding (OA) | 针对单通道激进降噪非线性伪影恶化下游识别的问题，按比例线性混回原始带噪语音以恢复识别鲁棒性的桥接技术。 | `Ch 15 §15.1` |
 | `131` | **无离散分词连续自回归音频语言模型** | Tokenizer-Free Continuous Latent Audio LM (CALM) | 摒弃离散码本瓶颈，由因果主干直接配合局部流匹配或高斯采样头逐帧自回归生成连续声学潜向量的范式。 | `Ch 16 §16.2` |
 | `132` | **吸收态掩码离散扩散音频语言模型** | Absorbing-Mask Discrete Diffusion Audio LM (MDLM) | 从全吸收态 `[MASK]` 序列出发经多步并行置信度去掩码双向生成离散音频 token 的非自回归语言模型。 | `Ch 16 §16.3` |
 | `133` | **对偶采样方差缩减偏好优化** | Variance-Reduced Preference Optimization (VRPO) | 在离散扩散偏好对齐中令胜负样本共享掩码时间步并配对对偶均匀随机数 $(u, 1-u)$ 以数量级压缩梯度方差的算法。 | `Ch 16 §16.3` |
@@ -290,10 +294,10 @@
 | `135` | **综合检测代价函数与对数似然比代价** | Detection Cost Function & Log-Likelihood-Ratio Cost (minDCF) | 结合先验攻击率与误报/漏报商业罚金评估鉴伪系统阈值校准质量的贝叶斯决策与信息论严格评分规则。 | `Ch 17 §17.2` |
 | `136` | **局部伪造篡改时间定位** | Partial-Spoof Temporal Forgery Localization | 配合双阈值滞回状态机在真实长录音中帧级与段级精确定位被剪接替换伪造片段起止边界的鉴伪任务。 | `Ch 17 §17.2` |
 | `137` | **潜空间内生音频水印** | Codec-Latent / Token-Intrinsic Audio Watermarking | 在声码器潜特征或离散采样分布内原生嵌入抗重压缩、抗裁剪且听觉透明的加密比特溯源签名的防护技术。 | `Ch 17 §17.3` |
-| `138` | **说话人声纹匿名化** | Speaker Anonymization | 在完整保留语音语义内容与自然韵律的前提下不可逆抹除并替换原始说话人生物声纹身份特征的隐私保护技术。 | `Ch 17 §17.4` |
-| `139` | **视听唇音同步偏移窗口** | Audio-Visual Lip-Sync Asynchrony Window | 人类视听感知对画面口型与语音包络时间错位的不对称容忍区间（音频超前严于音频滞后）及同步判别准则。 | `Ch 18 §18.1` |
+| `138` | **说话人声纹匿名化** | Speaker Anonymization | 在完整保留语音语义内容与自然韵律的前提下不可逆抹除并替换原始说话人生物声纹身份特征的隐私保护技术。 | `Ch 17 §17.5` |
+| `139` | **视听唇音同步偏移窗口** | Audio-Visual Lip-Sync Asynchrony Window | 人类视听感知对画面口型与语音包络时间错位的不对称容忍区间（音频超前严于音频滞后）及同步判别准则。 | `Ch 18 §18.2` |
 | `140` | **流式音频驱动数字人** | Streaming Audio-Driven Talking Avatar | 在百毫秒因果前瞻预算内由实时语音流同步驱动三维高斯或扩散人脸口型、头部姿态与倾听微表情的生成系统。 | `Ch 18 §18.2` |
-| `141` | **多时钟漂移重采样同步** | Multi-Clock Drift Compensation & Resampling | 消除声卡晶振、摄像头帧钟与网络包时钟微小频偏长期累积失步的自适应滑窗相位锁相与分数阶重采样机制。 | `Ch 18 §18.3` |
+| `141` | **多时钟漂移重采样同步** | Multi-Clock Drift Compensation & Resampling | 消除声卡晶振、摄像头帧钟与网络包时钟微小频偏长期累积失步的自适应滑窗相位锁相与分数阶重采样机制。 | `Ch 18 §18.1` |
 | `142` | **语音驱动图形界面与代码智能体** | Voice-Driven GUI & Software Engineering Agent | 将口语指代与屏幕视觉接地、浏览器 DOM 树或终端工具闭环结合并配备高危写操作语音确认闸门的智能体。 | `Ch 18 §18.4` |
 | `143` | **具身听觉-视觉-语言-动作策略** | Embodied Audio-Vision-Language-Action Policy (Audio-VLA) | 融合接触碰撞声、摩擦纹理声与视觉观测以弥补遮挡盲区并指导机器人精细力控操作的具身多模态模型。 | `Ch 18 §18.5` |
 | `144` | **元音空间三角形面积** | Vowel Space Area (VSA) | 由极限角元音 `/a/, /i/, /u/` 在第一、第二共振峰 $(F_1, F_2)$ 平面围成的三角形面积，定量表征构音障碍清晰度塌缩。 | `Ch 19 §19.1` |
@@ -304,3 +308,11 @@
 | `149` | **值班线上故障症状分诊卡** | On-Call Production Symptom Triage Playbook | 从首音超时、相位爆音、声调反转或打断串台等线上表象逆向锁定最小数学根因与修复开关的排障指南。 | `App B §21.3` |
 | `150` | **Pollaczek–Khinchine 排队尾延迟定律** | Pollaczek–Khinchine M/G/1 Queueing Waiting Law | 揭示流式推理排队等待与服务耗时方差线性正相关、证明消除内核抖动可直接砍半排队延迟的排队论定理。 | `App C §22.5` |
 | `151` | **海森迹拉格朗日最优位宽分配律** | Hessian-Trace KKT Optimal Bit-Allocation Law | 证明最小化二阶扰动损失下各子系统最优量化位宽差与海森曲率迹灵敏度对数成正比的混合精度分配定理。 | `App C §22.6` |
+
+## English
+
+This bilingual glossary catalogs **151 core technical terms** across all 25 chapters and appendices of *Omni & Speech Language Model Tutorial* (cutoff `2026-12-08`). Each numbered row pairs the canonical Chinese term, official English name and acronym, a one-sentence definition, and the first-appearance or primary chapter section.
+
+English readers can jump straight to the [A–Z acronym index](#az-index) for rapid symbol lookup or browse the seven thematic groups: [Group 1](#group-1) (`#001–#030`, Ch 0–2), [Group 2](#group-2) (`#031–#047`, Ch 3), [Group 3](#group-3) (`#048–#078`, Ch 4–8), [Group 4](#group-4) (`#079–#092`, Ch 9–10), [Group 5](#group-5) (`#093–#109`, Ch 11–12), [Group 6](#group-6) (`#110–#124`, Ch 13–14), and [Group 7](#group-7) (`#125–#151`, Ch 15–22).
+
+For English intuition cards, the nine global notation disambiguation rules (`N1–N9`), and cross-repository tensor axis conversion tables, see [Appendix A §20.3](../chapters_en/20_appendix-symbols-math.md#sec-20-3).

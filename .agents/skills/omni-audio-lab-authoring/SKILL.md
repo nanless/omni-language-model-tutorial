@@ -25,6 +25,9 @@ Mandatory synthesis & manifest contracts:
   - `--check`: read-only check of `INPUTS` digests, `MANIFEST.json` metadata, and exact WAV bytes (must never create or modify files).
   - `--guide`: print structured listening walkthrough (enforced across all 18 generators by `tests/test_pedagogical_guardrails.py`).
 - **Overview table sync**: whenever clip counts, filenames, or suites change, update the 18-row listening map in BOTH `chapters/00_overview.md` and `chapters_en/00_overview.md` (`§7`).
+- **Downstream filename & digest pins**:
+  - `scripts/replay_duplex.py --check reports/replay_duplex.json` pins all **10** `ch11` stereo WAVs (`codes/chapters/ch11/audio/ch11_01..10_*.wav` and `codes/chapters/ch11/audio/MANIFEST.json`).
+  - `scripts/listening_panel.py` hardcodes **8** paired WAV filenames across `ch02`/`ch03`/`ch12`/`ch19`: `ch02_vowel_clean.wav`, `ch02_stft_cola_recon.wav`, `ch03_rvq_q1_50bps.wav`, `ch03_rvq_q4_200bps.wav`, `ch12_loss5_zerofill.wav`, `ch12_loss5_linear_plc.wav`, `ch19_mandarin_4tones_collapsed.wav`, and `ch19_mandarin_4tones_clean.wav`.
 
 ## 2. Real Human Voice Clips & Planned Anchors
 
@@ -41,7 +44,7 @@ Mandatory synthesis & manifest contracts:
 | Lab File | Audio Mode | Primary Cross-Checked Mechanism |
 |---|---|---|
 | `lab01_mel_rvq_codec.html` | PCM16 WAV-Blob (`blob:`) | Mel filterbank & RVQ codebook quantization |
-| `lab02_delay_pattern_tmrope.html` | Pure Canvas (`hasAudio: false`) | Delay pattern & TMRoPE timeline |
+| `lab02_delay_pattern_tmrope.html` | Pure Canvas (`hasAudio: false` in `assets/readme/lab/export-labs.mjs`) | Delay pattern & TMRoPE timeline |
 | `lab03_flow_matching_ode.html` | PCM16 WAV-Blob (`blob:`) | OT-CFM NFE & CFG formant overshoot |
 | `lab04_duplex_latency_bargein.html` | WebAudio `AudioContext` (`BEEP_GAIN <= 0.1`) | Cascaded (1150 ms) vs duplex (320 ms) barge-in |
 | `lab05_grpo_diffro_alignment.html` | PCM16 WAV-Blob (`blob:`) | GRPO collapse, GSPO, DiffRO $T_g$, WER reward hacking |
@@ -65,8 +68,9 @@ for s in codes/chapters/ch*/examples/generate_ch*_audio.py; do
   .venv/bin/python -m "$mod" --guide >/dev/null
 done
 
-# 2. Audit synthetic PCM + 9 LibriVox recorded clips
+# 2. Audit synthetic PCM + 9 LibriVox recorded clips & ch11 duplex replay pins
 .venv/bin/python scripts/audit_audio_inventory.py
+.venv/bin/python scripts/replay_duplex.py --check reports/replay_duplex.json
 
 # 3. Verify all 6 labs in Node 22+ static/VM harness (0 CDN, 0 autoplay, oracles, 0 EN CJK)
 node assets/readme/lab/export-labs.mjs --check --verbose
@@ -74,6 +78,6 @@ node assets/readme/lab/export-labs.mjs --check --verbose
 # 4. Run headless Chrome CDP integration test (24 muted offline runs; set CHROME_BIN if needed)
 node assets/readme/lab/check-labs-browser.mjs
 
-# 5. Run audio, listening-panel & guardrail unit tests
-.venv/bin/python -m unittest tests/test_revision_audio_inventory.py tests/test_listening_panel.py tests/test_pedagogical_guardrails.py
+# 5. Run audio, duplex-replay, listening-panel & guardrail unit tests
+.venv/bin/python -m unittest tests/test_revision_audio_inventory.py tests/test_replay_duplex.py tests/test_listening_panel.py tests/test_pedagogical_guardrails.py
 ```

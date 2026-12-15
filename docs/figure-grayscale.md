@@ -23,7 +23,7 @@
 
 ## English
 
-[All figures](figure-evidence.md)
+[All figures](figure-evidence.md#english)
 
 When adjacent bars or crossing lines look alike, start at a labeled value or a distinctive shape and trace the series from there. Figure numbers open the English images. The source gives drawing order, and the reports provide selected values. Figures 103, 112 and 154 use illustrative coordinates from the drawing scripts.
 

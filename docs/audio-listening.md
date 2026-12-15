@@ -90,7 +90,7 @@
 
 Run `.venv/bin/python scripts/audit_audio_inventory.py` (or `--json`) from the repository root with no sound card or network required. Lower device volume before playback; without audio hardware, verify every contrast from the waveform measurements and time windows above.
 
-The repository ships **121 files** (16 kHz, 16-bit PCM): 112 synthetic WAVs across 18 chapter manifests (36 shared-gain groups; check pre-export scaling via `--check` and `--guide`) plus 9 individually leveled LibriVox clips (`assets/audio/real_voice/MANIFEST.json`, Public Domain Mark 1.0). The 16 planned anchors in `HB-05` are listed separately.
+The repository ships **121 files** (16 kHz, 16-bit PCM): 112 synthetic WAVs across 18 chapter manifests (36 shared-gain groups; check pre-export scaling via `--check` and `--guide`) plus 9 individually leveled LibriVox clips (`assets/audio/real_voice/MANIFEST.json`, Public Domain Mark 1.0). The 16 planned anchors in [HB-05](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md) are listed separately.
 
 Without listening, the audit checks four PCM cues: Ch 3 splice jump (`1.058` hard cut vs `0.123` OLA at frame 7680), Ch 9 low-RMS blocks (`22/128` vs `23/128`) and clipping, Ch 12 `>4 kHz` fricative share (`18.39%` wideband vs `<0.001%` HFP/PSTN), and Ch 19 tones (Tone 2 `182–225 Hz`, Tone 4 `213–148 Hz`, flat `~193 Hz`).
 

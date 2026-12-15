@@ -8,6 +8,8 @@
 
 当前全书包含 **169 对中英双语 PNG**（`99` 张定量图 + `70` 张概念图；单语含 `12` 张 `RGB` 热力图与 `157` 张 `P` 调色板图）、**99 份 JSON 数值报告**（`729` 条数值模式路径与 `53` 项领域真值预言机）以及 **6 张入口 SVG**（3 组中英文）。在仓库根目录运行以下命令：第一条做全量静态结构与链接核验，第二条展开图 81 的数据来源，第三条独立核对 PNG 来源摘要与数值报告，第四条以实时 Agg 渲染器审计全部 169 对图的排版与字号。
 
+除逐图 JSON 报告外，[`reports/quant_part1_data.json`](../reports/quant_part1_data.json)（`44` 张）与 [`reports/quant_part2_data.json`](../reports/quant_part2_data.json)（`55` 张）按组归档全部 `99` 张定量图的聚合数值汇总与源码摘要。
+
 ```bash
 .venv/bin/python scripts/figure_evidence.py
 .venv/bin/python scripts/figure_evidence.py --figure 81
@@ -217,6 +219,8 @@
 ## English
 
 This index maps all **169 bilingual PNG pairs** (`99` quant + `70` concept; `12` RGB heatmaps + `157` palette-`P` per language), **99 JSON reports** (`729` numeric paths, `53` domain oracles), and **6 entry SVGs** to chapters, source functions, and reading boundaries.
+
+Alongside the 99 per-figure JSON reports, [`reports/quant_part1_data.json`](../reports/quant_part1_data.json) (`44` figures) and [`reports/quant_part2_data.json`](../reports/quant_part2_data.json) (`55` figures) store the grouped quantitative data summaries.
 
 For print or grayscale reading, see [Reading 14 figures in grayscale](figure-grayscale.md#english). Run the four verification commands above from the repository root:
 

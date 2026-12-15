@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="92e8be227e0b">
+<meta name="tutorial-source-digest" content="fb1a1b4ab0dc">
 <title>手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -500,7 +500,7 @@ window.MathJax = {
     <div class="content">
       <h1>手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现（HB-01）</h1>
 <blockquote>
-<p><strong>手册定位</strong>：本手册对应正文第 2 章与第 3 章，按<strong>“20 行最小可运行实例 → 核心源码逐行解剖 → 关键参数红线表 → 后置全景选型与许可字典”</strong>四步展开，帮助初学者先在普通笔记本上亲手把 24 kHz 波形压成 <code>(1, 8, 25)</code> 离散码矩阵，再由点及面掌握 7 个旗舰编解码器、跨仓张量桥接与 SSL 编码器谱系。</p>
+<p><strong>手册定位</strong>：本手册对应正文<a href="../02_acoustic-frontends-ssl.html">第 2 章</a>与<a href="../03_neural-codecs-tokenizers.html">第 3 章</a>，按<strong>“20 行最小可运行实例 → 核心源码逐行解剖 → 关键参数红线表 → 后置全景选型与许可字典”</strong>四步展开，帮助初学者先在普通笔记本上亲手把 24 kHz 波形压成 <code>(1, 8, 25)</code> 离散码矩阵，再由点及面掌握 7 个旗舰编解码器、跨仓张量桥接与 SSL 编码器谱系。</p>
 <p><strong>证据徽章与权威口径</strong>：本页按 <a href="index.html"><code>README.md</code></a> 标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；所有源码仓与许可条款对齐 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>，完整定量榜单以 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> Matrix 3 为唯一数值来源。</p>
 </blockquote>
 <hr />
@@ -887,7 +887,7 @@ def bqt_to_btq(codes_bqt: torch.Tensor) -&gt; torch.Tensor:
 <tr>
 <td style="text-align: left;"><strong>梅尔滤波器标度（<code>Slaney</code> vs <code>HTK</code>）</strong></td>
 <td style="text-align: left;">提取 S3 Tokenizer 128 维 Log-Mel 或自训声码器须与训练前端完全一致</td>
-<td style="text-align: left;">前端 <code>librosa</code> 等面积 Slaney 与等峰高 HTK 混用，高频通道将出现超过 10 dB 能量倾斜（见第 2 章图 9）</td>
+<td style="text-align: left;">前端 <code>librosa</code> 等面积 Slaney 与等峰高 HTK 混用，高频通道将出现超过 10 dB 能量倾斜（见<a href="../../figures/fig09_ch02_htk_vs_slaney_mel.png">第 2 章图 9</a>）</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>权重非商用隔离（<code>X-Codec 2.0</code> / <code>EnCodec</code>）</strong></td>
@@ -1446,6 +1446,11 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <li><strong>需要单码本平坦词表直接接入标准文本 LLM</strong>：商业合规优先 <strong>NeuCodec</strong>（Apache-2.0，8D FSQ <code>[4]*8</code>，零 NC 数据污染）、<strong>S3 Tokenizer / CosyVoice 3</strong>（Apache-2.0，配合因果流匹配）或 <strong>FocalCodec</strong>（Apache-2.0）；纯学术复现 LLaSA 体系可选 <strong>X-Codec 2.0</strong>（权重 CC-BY-NC-4.0）。</li>
 <li><strong>需要同时编码音乐、多声部歌声、复杂音效或走连续潜空间</strong>：可选 <strong>MOSS-Audio-Tokenizer v2 (48 kHz)</strong>、<strong>DAC (44.1 kHz)</strong>、<strong>FlowDec (48 kHz)</strong>、<strong>MingTok-Audio (50 Hz 因果连续 VAE)</strong> 或 <strong>Stable Audio Open Oobleck VAE (44.1 kHz 立体声)</strong>（注意营收许可边界）。</li>
 </ul>
+<h3 id="h3-延伸与关联导航">延伸与关联导航</h3>
+<ul>
+<li><strong><a href="../02_acoustic-frontends-ssl.html">第 2 章：声学前端、流式梅尔谱与语音 SSL</a></strong>：前端 HTK 与 Slaney 标度增益差异见 <a href="../../figures/fig09_ch02_htk_vs_slaney_mel.png"><code>fig09</code></a>。</li>
+<li><strong><a href="../03_neural-codecs-tokenizers.html">第 3 章：神经音频编解码器、离散 Tokenizer 与流式声码器</a></strong>：码本坍塌与 FSQ 对比见 <a href="../../figures/fig15_ch03_codebook_collapse_vs_fsq.png"><code>fig15</code></a>，Mimi 三档码率权衡见 <a href="../../figures/fig16_ch03_mimi_three_bitrates.png"><code>fig16</code></a>，因果分块声码器 OLA 重叠相加见 <a href="../../figures/fig18_ch03_vocoder_streaming_ola.png"><code>fig18</code></a>。</li>
+</ul>
 <hr />
 <h2 id="h2-参考文献">参考文献</h2>
 <ol>
@@ -1473,7 +1478,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>92e8be227e0b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>fb1a1b4ab0dc</code></div>
     </footer>
   </main>
 </div>

@@ -9,7 +9,7 @@ description: >-
 
 # Omni Release & CI Runbook
 
-Ground truth: **33** live HTML pages + **14** redirects per site (`site/`, `site_en/`), **2** portable course intros, **2** tagged PDF/UA-1 volumes (`dist/omni-lm-tutorial.pdf` `1,233 pp / 37.5 MiB`, `dist/omni-lm-tutorial-en.pdf` `1,284 pp / 35.6 MiB`; hard limits `< 50 MiB`, `min_CTM >= 0.74`), and **600** unit tests.
+Ground truth: **33** live HTML pages + **14** redirects per site (`site/`, `site_en/`), **2** portable course intros, **2** tagged PDF/UA-1 volumes (`dist/omni-lm-tutorial.pdf` `1,233 pp / 37.52 MiB`, `dist/omni-lm-tutorial-en.pdf` `1,284 pp / 35.59 MiB`; hard limits `< 50 MiB`, `min_CTM >= 0.74`), and **610** unit tests.
 
 ## 1. Strict Upstream-to-Downstream Rebuild Order
 
@@ -61,13 +61,18 @@ Never invert stages—downstream digests (`MANIFEST.json`, PNG `tEXt`, HTML asse
 | Modified Paths | Invalidated Outputs |
 |---|---|
 | `scripts/vendor/mathjax-3.2.2/**` (EVERY non-dotfile, incl. `README*.md`), `scripts/publication_inputs.py`, `chapters{,_en}/*.md`, `figures{,_en}/*.png`, `scripts/book_manifest.json`, `scripts/build_site.py`, `scripts/build_markdown_helpers.py`, `scripts/inline_layout.js` | **BOTH `site{,_en}/` AND `dist/*.pdf`** |
-| `codes/chapters/ch00/research{,_en}/*.md` (ALL 8 handbooks, incl. `research{,_en}/README.md` / `hb00`), `scripts/course_home{,_en}/*` | **ONLY `site{,_en}/`** (no PDF rebuild required) |
+| `scripts/build_pdf.py`, `scripts/build_pdf_en.py`, `scripts/pdf_optimize.py`, `scripts/pdf_input_identity.py`, `scripts/pdf_math.js` | **ONLY `dist/*.pdf`** (no site rebuild) |
+| `scripts/build_site_en.py` | **ONLY `site_en/`** (no `site/` or PDF rebuild) |
+| `codes/chapters/ch00/research{,_en}/*.md` (ALL 8 handbooks, incl. `research{,_en}/README.md` / `hb00`) | **ONLY `site{,_en}/`** (no PDF rebuild required) |
+| `scripts/course_home{,_en}/{index.html,home.css,home.js}` | **BOTH `site{,_en}/` AND portable course intros (`assets/readme/course-intro{,-en}.html`)** checked by `export_portable.py --check` |
 | `docs/*.md`, `README*.md`, `AGENTS*.md`, `COVERAGE*.md`, `THIRD_PARTY*.md`, `.agents/skills/*`, `.github/workflows/*` | **NEITHER** site NOR PDF digests |
 
 - **NEVER pass `--fast` for a release PDF**: `--fast` is draft-only—it skips PDF/UA-1 tagging, deep CTM checks, and lossless `/Indexed` 8-bit optimization.
 - **NEVER mutate inputs while `build_pdf_both.py` is running**: concurrent edits invalidate `/SourceDigest` and `/HTMLInputSHA256` and trigger publication-lock rollback or stale-digest CI failure.
 - **Keep `dist/` clean & MathJax untouched**: only `dist/omni-lm-tutorial.pdf` and `dist/omni-lm-tutorial-en.pdf` belong in Git (never commit `dist/combined*.html`, `printed-*.pdf`, `validated-*.pdf`, or `draft-*.pdf`); keep `scripts/vendor/mathjax-3.2.2/` byte-identical and never drop stray files inside it.
 - **PDF hard gates**: size `< 50 MiB`, `min_CTM >= 0.74`, `/DisplayDocTitle=true`, valid `/SourceDigest`, `/HTMLInputSHA256`, and `/BuildDate`.
+- **Portable home authoring**: edit `scripts/course_home{,_en}/{index.html,home.css,home.js}` and validate via `export_portable.py --check` (zero autoplay, valid `site/` links, zero EN CJK outside the `简体中文` switcher).
+- **PDF regression diffing**: run `scripts/compare_pdf_editions.py` after changing `scripts/pdf_math.js` or `scripts/pdf_optimize.py`, and verify visual checklists in `docs/pdf-reading-check.md` and `docs/pdf-reading-check-en.md`.
 - **Operational gotchas**: `scripts/run_portable_ci.py` skips `export-labs.mjs --check` locally if `node` is absent from `PATH` (hard-fails only when `CI` is set), so always run Tier 3 explicitly; `scripts/stage_pages.py` compiles 6 reader guides from `docs/*.md` (`glossary`, `learning-path`, `learning-path-en`, `audio-listening`, `evidence-review`, `replay-duplex`) and verifies every local `href`/`src`/`poster`/`meta refresh` URL and `#fragment` resolves inside the staged bundle; `scripts/release_record.py --create` opens its target with mode `"x"` and fails if the file already exists.
 
 ## 3. Full Release Gate Stack
@@ -79,7 +84,7 @@ Run ALL four verification tiers after the downstream build completes:
 #    portable course homes, README SVGs, export-labs --check, 251-repo lockfile,
 #    benchmark/bilingual/figure/duplex/audio/evidence/exercise gates, 99 reports,
 #    quickstart + ch00 + 19 experiments + 3 appendices + 18 audio --check,
-#    600 unit tests, ZH/EN quality_check)
+#    610 unit tests, ZH/EN quality_check)
 .venv/bin/python scripts/run_portable_ci.py
 
 # 2. Deep exercise field verification & independent transfer probes

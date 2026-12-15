@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../research_en/02_asr_tts_and_omni_models.md)
 
-> **手册定位**：本手册对应正文第 5～8 章，按**“20 行纯 CPU Hello-World → 流式 ASR / 投影器 / Thinker–Talker 源码逐行解剖 → 关键参数红线表 → 按硬件阶梯编排的八大任务配方与后置模型谱系字典”**四步展开，帮助初学者先在普通笔记本上跑通第一个超实时语音模型，再平滑过渡到单卡 24 GiB 与多卡 80 GiB 全模态推理。
+> **手册定位**：本手册对应正文[第 5 章](../../../../chapters/05_asr-translation-speaker.md)、[第 6 章](../../../../chapters/06_tts-speech-generation.md)、[第 7 章](../../../../chapters/07_audio-understanding-reasoning.md)与[第 8 章](../../../../chapters/08_music-sfx-av-generation.md)，按**“20 行纯 CPU Hello-World → 流式 ASR / 投影器 / Thinker–Talker 源码逐行解剖 → 关键参数红线表 → 按硬件阶梯编排的八大任务配方与后置模型谱系字典”**四步展开，帮助初学者先在普通笔记本上跑通第一个超实时语音模型，再平滑过渡到单卡 24 GiB 与多卡 80 GiB 全模态推理。
 >
 > **证据徽章与权威口径**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；上游仓库许可与 [`SOURCES.lock.json`](../SOURCES.lock.json) 对齐，完整定量榜单统一归口 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md)（`HB-06`）。
 
@@ -155,7 +155,7 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
     return cross_attn(q, x_win, x_win).reshape(b, n_win, q.shape[-1])
 ```
 
-四套本地源码核验流式 ASR 仓库（含 2026 流式不确定等待策略 `X2Streaming-ASR` `arXiv:2609.08672` 对照）的架构特征汇总如下（详见第 5 章图 28 与图 105）：
+四套本地源码核验流式 ASR 仓库（含 2026 流式不确定等待策略 `X2Streaming-ASR` `arXiv:2609.08672` 对照）的架构特征汇总如下（详见[第 5 章图 28](../../../../figures/fig28_ch05_post_asr_stabilizer.png)与[图 105](../../../../figures/fig105_concept_rnnt_lattice_stabilizer.png)）：
 
 | 本地仓库 | 范式与核心源码文件 | 流式分块、端点与防闪烁机制 | 实测延迟与精度特征 |
 | :--- | :--- | :--- | :--- |
@@ -534,8 +534,14 @@ print(requests.post("http://localhost:8000/v1/chat/completions", json=payload, t
 
 1. **Open ASR 2026 双协议与 Pareto 跃迁**：传统 8 数据集英文宏平均（LibriSpeech 等已趋饱和）与 2026 修订含噪声 **URGENT24** 套件不可混比；`IBM Granite Speech 5.0 TurboCTC`（`2609.20104`）在论文 7-Set 达 5.72% WER、2026 9-Set 达 7.41% WER（21,435× RTFx），协同 `Cohere Transcribe 2`（4.39%～4.97% WER）已重塑 2026 开源 ASR 精度-吞吐 Pareto 前沿。
 2. **CosyVoice 3 评测口径严格分离**：`Qwen3-TTS`（`2601.15621`）Tab. 5 报告 `CosyVoice 3` RL 版 `1.45% EN / 0.71% ZH`，而 `VoxCPM` 仓库 1.5B 同套件口径报 `2.22% EN / 1.12% ZH / SIM-o 0.781`；两套文本归一化器与 checkpoint（0.5B vs 1.5B）不可拼在同一行比较。
-3. **MMAU 版本与 2026 推理新基线**：MMAU 原始 `test-mini` 与修订 `v05.15.25` 在同一 checkpoint 上可相差 5～6 个百分点；同时对照 `Audio Flamingo Next`（MMAU 75.76% / MMAR 63.0% / MMAU-Pro 58.7%）、`Fun-Audio-Chat-30B-A3B`（MMAU 77.9% / MMAU-Pro 59.9%）、`MiDashengLM-7B`、`Qwen3.5/3.8-Omni` 与 `StepAudio 3` 时须锁定对应子表口径。
+3. **MMAU 版本与 2026 推理新基线**：MMAU 原始 `test-mini` 与修订 `v05.15.25` 在同一 checkpoint 上可相差 5～6 个百分点；同时对照 `Audio Flamingo Next`（MMAU 75.76% / MMAR 63.0% / MMAU-Pro 58.7%）、`Fun-Audio-Chat-30B-A3B`（MMAU 77.9% / MMAU-Pro 59.9%）、`MiDashengLM-7B`、`Qwen3.5/3.8-Omni` 与 `StepAudio 3` 时须锁定对应子表口径；多声部事件计数盲区机制见 [`fig161`](../../../../figures/fig161_ch07_event_counting_polyphonic_blindspot.png)。
 4. **音视频与音乐生成代理指标红线**：V2A 拟音（`MMAudio`、`ThinkSound`、`Kling-Foley`）与整曲生成（`YuE2`、`ACE-Step 1.5`、`DiffRhythm 2`）评测中，`FAD`、`CLAP` 分数与 `DeSync` 同步误差均不能替代真人盲听与端到端音画偏移核验。
+
+### 延伸与关联导航
+
+- **[第 4 章：多流全模态统一架构](../../../../chapters/04_multistream-omni-architectures.md)**与**[第 5 章：流式 ASR、语音翻译与说话人日志](../../../../chapters/05_asr-translation-speaker.md)**：Thinker–Talker 与流式前端投影/稳定器衔接详见 [`fig28`](../../../../figures/fig28_ch05_post_asr_stabilizer.png) 与 [`fig105`](../../../../figures/fig105_concept_rnnt_lattice_stabilizer.png)。
+- **[第 6 章：神经 TTS、零样本克隆与流匹配](../../../../chapters/06_tts-speech-generation.md)**与**[第 8 章：音乐、音效与音视频生成及分离](../../../../chapters/08_music-sfx-av-generation.md)**：掩码 OT-CFM 与 Sway-CFG 采样路径见 [`fig147`](../../../../figures/fig147_concept_masked_otcfm_sway_cfg.png)。
+- **[第 7 章：通用音频理解、推理与声音事件定位](../../../../chapters/07_audio-understanding-reasoning.md)**与**[第 16 章：连续潜空间与块扩散音频语言模型](../../../../chapters/16_continuous-and-diffusion-audio-lm.md)**：倒置扩展与 MGRD 见 [`fig111`](../../../../figures/fig111_concept_inverted_scaling_mgrd.png)，多声部计数盲区见 [`fig161`](../../../../figures/fig161_ch07_event_counting_polyphonic_blindspot.png)，块扩散 KV 掩码见 [`fig167`](../../../../figures/fig167_concept_block_diffusion_kv_masks.png)。
 
 ---
 

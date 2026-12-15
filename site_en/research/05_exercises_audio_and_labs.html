@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9889b376077d">
+<meta name="tutorial-source-digest" content="629429cfc8c2">
 <title>HB-05 · 338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -592,13 +592,13 @@ pip install -r requirements.txt
 <ol>
 <li><strong>Minutes 0–10 (Two Zero-Install Browser Labs)</strong>: Double-click <a href="../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a>, sweep <code>Q=1-&gt;8</code>, and toggle the Mandarin four-tone counterexample; then open <a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a> and toggle cafe-noise backchanneling to see 1150 ms cascade cutoff vs. 320 ms full-duplex continuation.</li>
 <li><strong>Minutes 10–20</strong>. Follow <code>--guide</code> for <code>ch04</code> delayed echo, <code>ch09</code> recursive collapse, <code>ch10</code> frozen-ASR artifacts and <code>ch13</code> vocoder buzz.</li>
-<li><strong>Minutes 20–30 (Single-Exercise <code>--trace</code> Check)</strong>: Run <code>chapter09_experiments --exercise E09-01 --trace --lang en</code> and <code>quickstart_demo</code>, matching every printed shape and decibel readout against the textbook equations.</li>
+<li><strong>Minutes 20–30 (Single-Exercise <code>--trace</code> Check)</strong>: Run <code>chapter09_experiments --exercise E09-01 --trace --lang en</code> and <code>quickstart_demo</code> (pipeline map in <a href="../../figures_en/fig165_concept_quickstart_lab_pipeline.png"><code>fig165</code></a>), matching every printed shape and decibel readout against the textbook equations.</li>
 </ol>
 <hr />
 <h2 id="sec-2">2. Canonical Map of 25 Chapters, 338 Exercises &amp; 36 Pure-NumPy Kernels (<code>[A-Source Verified]</code>)</h2>
 <p>The table counts textbook IDs. There are 338 IDs and 338 CLI keys, with different mappings. Chapter 9 has eight numbered exercises and four CLI-only extensions <code>E09-09</code> through <code>E09-12</code>. In Appendix B, CLI keys <code>E21-01</code> through <code>E21-04</code> cover consecutive textbook pairs 01–02, 03–04, 05–06 and 07–08 respectively. Keys 05–08 cover textbook 09–12 in order.</p>
 <p>For the rollback exercise <code>E21-09</code>, run <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E21-05</code>. Appendix C maps <code>E22-01</code> through <code>E22-06</code> to <code>22.1</code> through <code>22.6</code>. Verify both editions with <code>.venv/bin/python scripts/check_exercise_catalog.py</code>.</p>
-<p>The complete workbench spans <strong>1 foundational script + 19 chapter runners + 3 appendix verifiers</strong> (<strong>23 suites total</strong>), backed by <strong>36 unique pure-NumPy logical kernels</strong> (imported across chapters without duplication; the 6 facade modules in <code>ch14</code>–<code>ch19</code> are factored into 20 focused <code>&lt;= 550</code>-line sub-modules).</p>
+<p>The complete workbench spans <strong>1 foundational script + 19 chapter runners + 3 appendix verifiers</strong> (<strong>23 suites total</strong>), backed by <strong>36 unique pure-NumPy logical kernels</strong> (imported across chapters without duplication; the 6 facade modules in <code>ch14</code>–<code>ch19</code> are factored into 20 focused <code>&lt;= 570</code>-line sub-modules).</p>
 <h3 id="sec-2-1">2.1 Overview, Math Foundations &amp; Core Architectures (Chapters 0–4: 74 Exercises)</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Chapter File &amp; Topic / Exercise IDs &amp; Count)"><table>
 <thead>
@@ -612,42 +612,42 @@ pip install -r requirements.txt
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>00a_quickstart.md</code><br>15-Minute Quickstart</td>
+<td style="text-align: left;"><a href="../00a_quickstart.html"><code>00a_quickstart.md</code></a><br>15-Minute Quickstart</td>
 <td style="text-align: center;">Demo script</td>
 <td style="text-align: left;"><code>codes.chapters.ch00.quickstart_demo</code></td>
 <td style="text-align: left;">Reuses <code>ch00/core/math_foundations.py</code></td>
-<td style="text-align: left;">4-step chain: waveform → Mel → RVQ → V2V latency intuition</td>
+<td style="text-align: left;">4-step chain: waveform → Mel → RVQ → V2V latency intuition (overview in <a href="../../figures_en/fig165_concept_quickstart_lab_pipeline.png"><code>fig165</code></a>)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>00_math-foundations.md</code><br>Ch. 0: Math &amp; DL Foundations</td>
+<td style="text-align: left;"><a href="../00_math-foundations.html"><code>00_math-foundations.md</code></a><br>Ch. 0: Math &amp; DL Foundations</td>
 <td style="text-align: center;"><code>E00-01</code>–<code>E00-08</code><br><strong>8 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch00.chapter00_exercises</code></td>
 <td style="text-align: left;"><code>ch00/core/math_foundations.py</code></td>
 <td style="text-align: left;">PCM SQNR, softmax, KL, STFT/WOLA, Log-Mel, DAC, Mimi, RoPE</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>01_problem-definition.md</code><br>Ch. 1: Problem &amp; Six Paradigms</td>
+<td style="text-align: left;"><a href="../01_problem-definition.html"><code>01_problem-definition.md</code></a><br>Ch. 1: Problem &amp; Six Paradigms</td>
 <td style="text-align: center;"><code>E01-01</code>–<code>E01-12</code><br><strong>12 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch01.chapter01_experiments</code></td>
 <td style="text-align: left;"><code>ch01/core/rate_mismatch.py</code></td>
 <td style="text-align: left;">Sample-to-token rate ladder, $O(T^2)$ compute blowup, six-paradigm budgets, speech tax</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>02_acoustic-frontends-ssl.md</code><br>Ch. 2: Front-Ends, SSL &amp; Projectors</td>
+<td style="text-align: left;"><a href="../02_acoustic-frontends-ssl.html"><code>02_acoustic-frontends-ssl.md</code></a><br>Ch. 2: Front-Ends, SSL &amp; Projectors</td>
 <td style="text-align: center;"><code>E02-01</code>–<code>E02-16</code><br><strong>16 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch02.chapter02_experiments</code></td>
 <td style="text-align: left;"><code>ch02/core/stft_mel.py</code><br><code>ch02/core/receptive_field.py</code><br><code>ch02/core/ssl_kmeans_projector.py</code></td>
 <td style="text-align: left;">COLA perfect reconstruction, HTK vs. Slaney Mel, causal conv receptive fields, k-means units, 5 projector types</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>03_neural-codecs-tokenizers.md</code><br>Ch. 3: Neural Codecs &amp; Vocoders</td>
+<td style="text-align: left;"><a href="../03_neural-codecs-tokenizers.html"><code>03_neural-codecs-tokenizers.md</code></a><br>Ch. 3: Neural Codecs &amp; Vocoders</td>
 <td style="text-align: center;"><code>E03-01</code>–<code>E03-20</code><br><strong>20 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch03.chapter03_experiments</code></td>
-<td style="text-align: left;"><code>ch03/core/vq_rvq_fsq.py</code><br><code>ch03/core/vocoder_gan_flow.py</code></td>
-<td style="text-align: left;">STE finite-diff gradients, EMA dead-code revival, RVQ residual decay, <strong><code>E03-09</code> full FSQ utilization &amp; NeuCodec 8D <code>[4]*8</code> (800 bps @ 50 Hz, <code>2509.09550</code>)</strong>, checkerboard artifacts, OLA de-clicking</td>
+<td style="text-align: left;"><code>ch03/core/vq_rvq_fsq.py</code><br><code>ch03/core/vocoder_gan_flow.py</code><br><code>ch03/core/tonal_pitch_collapse.py</code></td>
+<td style="text-align: left;">STE finite-diff gradients, EMA dead-code revival, RVQ residual decay, <strong><code>E03-09</code> full FSQ utilization &amp; NeuCodec 8D <code>[4]*8</code> (800 bps @ 50 Hz, <code>2509.09550</code>)</strong>, tonal pitch collapse, checkerboard artifacts, OLA de-clicking</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>04_multistream-omni-architectures.md</code><br>Ch. 4: Multi-Stream &amp; Omni Backbones</td>
+<td style="text-align: left;"><a href="../04_multistream-omni-architectures.html"><code>04_multistream-omni-architectures.md</code></a><br>Ch. 4: Multi-Stream &amp; Omni Backbones</td>
 <td style="text-align: center;"><code>E04-01</code>–<code>E04-18</code><br><strong>18 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch04.chapter04_experiments</code></td>
 <td style="text-align: left;"><code>ch04/core/delay_pattern.py</code><br><code>ch04/core/rope_tmrope.py</code><br><code>ch04/core/attention_kv_cache.py</code></td>
@@ -668,28 +668,28 @@ pip install -r requirements.txt
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>05_asr-translation-speaker.md</code><br>Ch. 5: ASR, Translation &amp; Speaker</td>
+<td style="text-align: left;"><a href="../05_asr-translation-speaker.html"><code>05_asr-translation-speaker.md</code></a><br>Ch. 5: ASR, Translation &amp; Speaker</td>
 <td style="text-align: center;"><code>E05-01</code>–<code>E05-20</code><br><strong>20 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch05.chapter05_experiments</code></td>
-<td style="text-align: left;"><code>ch05/core/ctc_rnnt_beam.py</code><br><code>ch05/core/s2st_waitk_diarize.py</code></td>
-<td style="text-align: left;">Log-domain CTC/RNN-T forward-backward gradients, prefix beam counterexample, LCP anti-flicker, Wait-$k$ LAAL, DER/cpWER</td>
+<td style="text-align: left;"><code>ch05/core/ctc_rnnt_beam.py</code><br><code>ch05/core/s2st_waitk_diarize.py</code><br><code>ch05/core/codeswitch_lal.py</code></td>
+<td style="text-align: left;">Log-domain CTC/RNN-T forward-backward gradients, prefix beam counterexample, LCP anti-flicker, code-switch LAL, Wait-$k$ LAAL, DER/cpWER</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>06_tts-speech-generation.md</code><br>Ch. 6: TTS &amp; Conversational Speech</td>
+<td style="text-align: left;"><a href="../06_tts-speech-generation.html"><code>06_tts-speech-generation.md</code></a><br>Ch. 6: TTS &amp; Conversational Speech</td>
 <td style="text-align: center;"><code>E06-01</code>–<code>E06-18</code><br><strong>18 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch06.chapter06_experiments</code></td>
 <td style="text-align: left;"><code>ch06/core/tts_align_prosody.py</code><br><code>ch06/core/tts_flow_g2p.py</code></td>
 <td style="text-align: left;">AR loop/skip entropy alarm, monotonic duration expansion, chunk-aware flow matching, pre-TTS hygiene, G2P, alignment-free CTC-GOP</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>07_audio-understanding-reasoning.md</code><br>Ch. 7: Understanding, SER &amp; Reasoning</td>
+<td style="text-align: left;"><a href="../07_audio-understanding-reasoning.html"><code>07_audio-understanding-reasoning.md</code></a><br>Ch. 7: Understanding, SER &amp; Reasoning</td>
 <td style="text-align: center;"><code>E07-01</code>–<code>E07-16</code><br><strong>16 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch07.chapter07_experiments</code></td>
 <td style="text-align: left;"><code>ch07/core/clap_infonce_ser.py</code><br><code>ch07/core/interp_probing_patching.py</code></td>
 <td style="text-align: left;">Symmetric InfoNCE gradients, acoustic-prosodic SER, inverted scaling toy, layer probing, causal activation patching, sparse autoencoder</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>08_music-sfx-av-generation.md</code><br>Ch. 8: Music, SFX, Native AV &amp; Separation</td>
+<td style="text-align: left;"><a href="../08_music-sfx-av-generation.html"><code>08_music-sfx-av-generation.md</code></a><br>Ch. 8: Music, SFX, Native AV &amp; Separation</td>
 <td style="text-align: center;"><code>E08-01</code>–<code>E08-16</code><br><strong>16 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch08.chapter08_experiments</code></td>
 <td style="text-align: left;"><code>ch08/core/flow_matching_dit.py</code><br><code>ch08/core/av_sync_sam_audio.py</code></td>
@@ -710,42 +710,42 @@ pip install -r requirements.txt
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>09_data-engineering-and-multimodal-pretraining.md</code><br>Ch. 9: Audio Data &amp; Multimodal Pretraining</td>
+<td style="text-align: left;"><a href="../09_data-engineering-and-multimodal-pretraining.html"><code>09_data-engineering-and-multimodal-pretraining.md</code></a><br>Ch. 9: Audio Data &amp; Multimodal Pretraining</td>
 <td style="text-align: center;"><strong><code>E09-01</code>–<code>E09-08</code></strong><br><strong>8 items</strong> (incl. 3 worked examples)</td>
 <td style="text-align: left;"><code>codes.chapters.ch09.chapter09_experiments</code></td>
 <td style="text-align: left;"><code>ch09/core/data_pretraining.py</code></td>
 <td style="text-align: left;">SALAD scaling laws &amp; forward KL, 10-clip Emilia <code>S1–S6</code> cleaning funnel, 4-gram MinHash LSH, 6-source 4-layer licensing &amp; contamination audit, Synchformer 5-lag AV sync, Gen 0→10 model collapse, 4-modal loss reweighting, ARIA/WebDataset throughput (full unified CLI)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>10_sft-preference-and-audio-rl.md</code><br>Ch. 10: Alignment &amp; Audio RL</td>
+<td style="text-align: left;"><a href="../10_sft-preference-and-audio-rl.html"><code>10_sft-preference-and-audio-rl.md</code></a><br>Ch. 10: Alignment &amp; Audio RL</td>
 <td style="text-align: center;"><code>E10-01</code>–<code>E10-18</code><br><strong>18 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch10.chapter10_experiments</code></td>
 <td style="text-align: left;"><code>ch10/core/data_curriculum_mixer.py</code><br><code>ch10/core/grpo_dpo_diffro_toy.py</code></td>
 <td style="text-align: left;">Temperature sampling &amp; text-replay forgetting curves, DPO/SimPO gradients, GRPO zero-variance collapse, GSPO ratios, DiffRO Gumbel</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>11_full-duplex-dialogue.md</code><br>Ch. 11: Full-Duplex Dialogue &amp; Barge-In</td>
+<td style="text-align: left;"><a href="../11_full-duplex-dialogue.html"><code>11_full-duplex-dialogue.md</code></a><br>Ch. 11: Full-Duplex Dialogue &amp; Barge-In</td>
 <td style="text-align: center;"><code>E11-01</code>–<code>E11-18</code><br><strong>18 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch11.chapter11_experiments</code></td>
 <td style="text-align: left;"><code>ch11/core/duplex_state_machine.py</code><br><code>ch11/core/vad_eot_hangover.py</code></td>
 <td style="text-align: left;">Five-state duplex trajectories, backchannel vs. true barge-in discrimination, VAD hangover ROC, 440 Hz prefill anchoring</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>12_voice-agent-engineering.md</code><br>Ch. 12: Voice Agent Systems &amp; Economics</td>
+<td style="text-align: left;"><a href="../12_voice-agent-engineering.html"><code>12_voice-agent-engineering.md</code></a><br>Ch. 12: Voice Agent Systems &amp; Economics</td>
 <td style="text-align: center;"><code>E12-01</code>–<code>E12-18</code><br><strong>18 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch12.chapter12_experiments</code></td>
 <td style="text-align: left;"><code>ch12/core/latency_simulator.py</code><br><code>ch12/core/turn_rollback_memory.py</code></td>
 <td style="text-align: left;">Monte Carlo 5-stage $p95/p99$ latency, ms-aligned playback truncation, generation fencing, $O(K^2)$ cache-miss billing, breakeven</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>13_streaming-serving-edge.md</code><br>Ch. 13: Serving, Distillation &amp; Edge</td>
+<td style="text-align: left;"><a href="../13_streaming-serving-edge.html"><code>13_streaming-serving-edge.md</code></a><br>Ch. 13: Serving, Distillation &amp; Edge</td>
 <td style="text-align: center;"><code>E13-01</code>–<code>E13-18</code><br><strong>18 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch13.chapter13_experiments</code></td>
 <td style="text-align: left;"><code>ch13/core/kv_cache_vram.py</code><br><code>ch13/core/hetero_quantization.py</code><br><code>ch13/core/consistency_pruning_toy.py</code></td>
 <td style="text-align: left;">Multi-stream KV VRAM &amp; Roofline model, frame-hop RTF, three-subsystem heterogeneous quantization SQNR, few-step MeanFlow &amp; pruning</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>14_evaluation-benchmarks-selection.md</code><br>Ch. 14: Benchmarks, Red Lines &amp; Selection</td>
+<td style="text-align: left;"><a href="../14_evaluation-benchmarks-selection.html"><code>14_evaluation-benchmarks-selection.md</code></a><br>Ch. 14: Benchmarks, Red Lines &amp; Selection</td>
 <td style="text-align: center;"><code>E14-01</code>–<code>E14-16</code><br><strong>16 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch14.chapter14_experiments</code></td>
 <td style="text-align: left;"><code>ch14/core/wer_normalizer_traps.py</code></td>
@@ -766,56 +766,56 @@ pip install -r requirements.txt
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>15_spatial-array-enhancement-bridge.md</code><br>Ch. 15: Spatial Audio &amp; Array Bridge</td>
+<td style="text-align: left;"><a href="../15_spatial-array-enhancement-bridge.html"><code>15_spatial-array-enhancement-bridge.md</code></a><br>Ch. 15: Spatial Audio &amp; Array Bridge</td>
 <td style="text-align: center;"><code>E15-01</code>–<code>E15-14</code><br><strong>14 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch15.chapter15_experiments</code></td>
 <td style="text-align: left;"><code>ch15/core/spatial_foa_bridge.py</code></td>
 <td style="text-align: left;">AmbiX FOA active-intensity DOA &amp; diffuseness, mono RVQ spatial collapse, OPD observation addition, &lt;5 ms hearing-aid comb wall</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>16_continuous-and-diffusion-audio-lm.md</code><br>Ch. 16: Continuous &amp; Diffusion Audio LMs</td>
+<td style="text-align: left;"><a href="../16_continuous-and-diffusion-audio-lm.html"><code>16_continuous-and-diffusion-audio-lm.md</code></a><br>Ch. 16: Continuous &amp; Diffusion Audio LMs</td>
 <td style="text-align: center;"><code>E16-01</code>–<code>E16-14</code><br><strong>14 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch16.chapter16_experiments</code></td>
 <td style="text-align: left;"><code>ch16/core/discrete_diffusion_toy.py</code></td>
 <td style="text-align: left;">$\sigma$-VAE drift suppression, absorbing-mask forward transitions, continuous-time ELBO weights, parallel unmasking, VRPO variance reduction</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>17_safety-watermarking-privacy.md</code><br>Ch. 17: Safety, Spoof, Watermarks &amp; Law</td>
+<td style="text-align: left;"><a href="../17_safety-watermarking-privacy.html"><code>17_safety-watermarking-privacy.md</code></a><br>Ch. 17: Safety, Spoof, Watermarks &amp; Law</td>
 <td style="text-align: center;"><code>E17-01</code>–<code>E17-14</code><br><strong>14 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch17.chapter17_experiments</code></td>
 <td style="text-align: left;"><code>ch17/core/{adversarial_pgd, spoof_tdcf_hysteresis, latent_watermarks, privacy_fingerprint}.py</code></td>
 <td style="text-align: left;">Waveform vs. latent watermark survival through RVQ re-encoding, PartialSpoof localization, min-tDCF/EER, McAdams anonymization &amp; <code>SB 942 / AB 853</code> audit</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>18_embodied-av-avatars-gui-agents.md</code><br>Ch. 18: Avatars, GUI &amp; Audio-VLA</td>
+<td style="text-align: left;"><a href="../18_embodied-av-avatars-gui-agents.html"><code>18_embodied-av-avatars-gui-agents.md</code></a><br>Ch. 18: Avatars, GUI &amp; Audio-VLA</td>
 <td style="text-align: center;"><code>E18-01</code>–<code>E18-12</code><br><strong>12 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch18.chapter18_experiments</code></td>
 <td style="text-align: left;"><code>ch18/core/{multiclock_sync, avatar_rendering, gui_and_audiovla}.py</code></td>
 <td style="text-align: left;">24 kHz audio master clock x 25–30 fps motion x 10 Hz robot sync, EBU R37 <code>[-60,+40] ms</code> / ITU-R BT.1359-1 lip-sync windows, &lt;100 ms VoiceGuard e-stop</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>19_clinical-neuro-and-scientific-acoustics.md</code><br>Ch. 19: Clinical, Neural, Bio &amp; Industrial</td>
+<td style="text-align: left;"><a href="../19_clinical-neuro-and-scientific-acoustics.html"><code>19_clinical-neuro-and-scientific-acoustics.md</code></a><br>Ch. 19: Clinical, Neural, Bio &amp; Industrial</td>
 <td style="text-align: center;"><code>E19-01</code>–<code>E19-11</code><br><strong>11 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch19.chapter19_experiments</code></td>
 <td style="text-align: left;"><code>ch19/core/tonal_clinical_bio_toy.py</code></td>
 <td style="text-align: left;">Stuttering truncation, clinical confounders, 80 ms ECoG, bearing BPFO fault spectra</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>20_appendix-symbols-math.md</code><br>App. A (Reference): Notation, Axes &amp; Traps</td>
+<td style="text-align: left;"><a href="../20_appendix-symbols-math.html"><code>20_appendix-symbols-math.md</code></a><br>App. A (Reference): Notation, Axes &amp; Traps</td>
 <td style="text-align: center;"><code>E20-01</code>–<code>E20-15</code><br><strong>15 lookup cards</strong></td>
 <td style="text-align: left;"><code>codes.chapters.appendix_a.verify_appendix_a</code></td>
 <td style="text-align: left;"><code>appendix_a/core/numerical_traps.py</code></td>
 <td style="text-align: left;">15 verified cross-repo numerical traps (Softmax overflow, Log-Mel floor underflow, HTK/Slaney mismatch, even-FSQ pre-shift, <code>(B,Q,T)</code> axis swap, hop RTF, CTC blank collapse, Whisper WER normalizer)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>21_appendix-guide.md</code><br>App. B (Reference): Triage &amp; Capstones</td>
+<td style="text-align: left;"><a href="../21_appendix-guide.html"><code>21_appendix-guide.md</code></a><br>App. B (Reference): Triage &amp; Capstones</td>
 <td style="text-align: center;"><code>E21-01</code>–<code>E21-12</code><br><strong>12 triage cards</strong></td>
 <td style="text-align: left;"><code>codes.chapters.appendix_b.verify_appendix_b</code></td>
 <td style="text-align: left;"><code>appendix_b/core/cascade_triage.py</code></td>
 <td style="text-align: left;">Six-level Voice Agent fault triage tree (L1–L6 upstream-physics-first), end-to-end acceptance scoring, quantitative root-cause localization</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>22_appendix-advanced-math.md</code><br>App. C (Proofs): Gate 3 Math Toolbox</td>
+<td style="text-align: left;"><a href="../22_appendix-advanced-math.html"><code>22_appendix-advanced-math.md</code></a><br>App. C (Proofs): Gate 3 Math Toolbox</td>
 <td style="text-align: center;"><code>E22-01</code>–<code>E22-06</code><br><strong>6 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.appendix_c.verify_gate3</code></td>
 <td style="text-align: left;"><code>appendix_c/verify_gate3.py</code> (scaling-and-squaring Taylor <code>expm</code> &amp; PSD-safe Bures FAD)</td>
@@ -953,7 +953,7 @@ pip install -r requirements.txt
 <hr />
 <h2 id="sec-4">4. Governance Rules for 16 CC0 / CC-BY-4.0 Real Short Speech Anchors (<code>[A-Source Verified]</code>)</h2>
 <blockquote>
-<p><strong>Inventory.</strong> The <a href="../../assets/audio/real_voice/MANIFEST.json">real-voice manifest</a> records nine LibriVox excerpts marked Public Domain Mark 1.0. These are separate from the 112 synthetic WAVs. The following 16-excerpt plan describes admission rules, not additional files. See the <a href="../../docs/audio-listening.md">listening protocol</a>.</p>
+<p><strong>Inventory.</strong> The <a href="../../assets/audio/real_voice/MANIFEST.json">real-voice manifest</a> records nine LibriVox excerpts marked Public Domain Mark 1.0. These are separate from the 112 synthetic WAVs. The following 16-excerpt plan describes admission rules, not additional files. See the <a href="../../docs/audio-listening.md#english">listening protocol</a>.</p>
 </blockquote>
 <p>Under <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>, each planned real short speech anchor (2–4 s, covering clean read speech, Mandarin tones, code-switching, noise, backchannels, and mild reverb) must satisfy six hard admission gates before merge:</p>
 <ol>
@@ -1089,7 +1089,7 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 </ol>
 <h3 id="sec-6-2">6.2 Non-Circular Unit Tests &amp; Portable CI Gate Commands</h3>
 <p>Unit tests enforce <strong>non-circular verification</strong>: every numerical assertion comes from closed-form analytic formulas (Nyquist folds, theoretical SQNR, 6-path CTC sums), central finite-difference gradient checks (STE, CTC, DPO, SimPO, GRPO, DiffRO relative error <code>&lt; 1e-6</code>), or physical conservation laws (Parseval energy, CTMC probability conservation, $\mathrm{SO}(3)$ equivariance)—never from comparing a function to itself.</p>
-<pre><code class="language-bash"># 1. Run all 600 unit tests (ch00-ch19, 3 appendices, and adversarial gates)
+<pre><code class="language-bash"># 1. Run all 610 unit tests (ch00-ch19, 3 appendices, and adversarial gates)
 .venv/bin/python -m unittest discover -s tests -v
 
 # 2. Run audio, 99 per-figure JSON reports (729 numeric schema paths + 53 domain oracles across 169 bilingual figures), 6 labs, layout/evidence audits, and bilingual CI gates
@@ -1110,6 +1110,7 @@ node assets/readme/lab/check-labs-browser.mjs
 <hr />
 <h2 id="h2-further-navigation">Further Navigation</h2>
 <ul>
+<li>15-minute quickstart pipeline and zero-GPU lab roadmap: see <a href="../00a_quickstart.html"><code>00a_quickstart.md</code></a> and <a href="../../figures_en/fig165_concept_quickstart_lab_pipeline.png"><code>fig165</code></a>.</li>
 <li>Advance from zero-GPU exercises to end-to-end production capstones (Workshop 1: sub-400 ms WebRTC + MCP Voice Agent; Workshop 2: bilingual Omni LoRA fine-tuning and quantized serving): see <a href="07_capstone_voice_agent_and_omni_sft.html">Handbook 07: End-to-End Voice Agent &amp; Omni SFT Capstone</a>.</li>
 <li>Single-source manifest for all 25 chapters, 8 handbooks, 169 bilingual figures, and 99 quantitative reports: see <a href="../../scripts/book_manifest.json"><code>scripts/book_manifest.json</code></a> and <a href="../../codes/chapters/ch00/COVERAGE_EN.md"><code>COVERAGE_EN.md</code></a>; companion maintainer docs live in <code>docs/figure-evidence.md</code> and <code>docs/README.md</code>, with workspace skills at <code>.agents/skills/omni-audio-lab-authoring/SKILL.md</code>, <code>.agents/skills/omni-figure-pipeline/SKILL.md</code>, and <code>.agents/skills/omni-exercises-and-kernels/SKILL.md</code>.</li>
 <li>Third-party components and real short speech anchor licenses: see <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>.</li>
@@ -1119,7 +1120,7 @@ node assets/readme/lab/check-labs-browser.mjs
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>9889b376077d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>629429cfc8c2</code></div>
     </footer>
   </main>
 </div>
