@@ -1116,7 +1116,10 @@ def generate_all(
                 current_script = sc
                 print(f"[EN-FIG] Running {sc}...", flush=True)
                 try:
-                    runpy.run_path(str(ROOT / sc), run_name="__main__")
+                    # Quantitative generators change tick and spine defaults.
+                    # Give each concept generator the same inputs in full and partial runs.
+                    with plt.rc_context():
+                        runpy.run_path(str(ROOT / sc), run_name="__main__")
                 except SystemExit as exc:
                     if exc.code not in (0, None):
                         raise

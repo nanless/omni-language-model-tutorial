@@ -8,9 +8,9 @@
   "generator_inputs": {
     "codes/chapters/ch00/cli_runner.py": "cbd6553c08e5b108204c0939a25c06f6634ff64e9c58215059c1ad274b2b01b1",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
-    "codes/chapters/ch10/chapter10_experiments.py": "b7354ffab5c6fdb812a3f1e72d673bce1cdd6f4e3535ee64d5395eeaed4b8338",
+    "codes/chapters/ch10/chapter10_experiments.py": "06ec92bda9577ddc114a33bea30f3e503b27f26f5d4810a2abb568ebf50d59c8",
     "codes/chapters/ch10/core/data_curriculum_mixer.py": "c1e6476b35e4ce21d51a610040307b449184169f27c9db4083f90abc6de04296",
-    "codes/chapters/ch10/core/grpo_dpo_diffro_toy.py": "a416be23be96e2d4145c2d566dff76240bb05a8bc8e5d40b4a883c8027e02cde",
+    "codes/chapters/ch10/core/grpo_dpo_diffro_toy.py": "720e9996f894f86ba53f3ebb07b39210333579e93219f175c440111465486541",
     "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
     "scripts/make_quant_part2.py": "d44fa2d3fce15673574b5a8b7adbac025a9215914aee64ba12d60f0652311fe0",
     "scripts/quant_style.py": "3907701bcc06dd3a89918b0fc7143033ee4a63f5089d3a35151b21b665ecdfb6"

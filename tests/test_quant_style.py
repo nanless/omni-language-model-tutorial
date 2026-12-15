@@ -494,6 +494,22 @@ class TestSaveFigurePng(unittest.TestCase):
         self.assertEqual(calls[-1], ("pil_save", "hooked.png", (160, 160), True))
         self.assertLess(calls.index(("open", "hooked.png")), len(calls) - 1)
 
+        # Each script must see the same style as when rendered on its own.
+        from unittest.mock import patch
+        from scripts import make_figures_en as en
+
+        initial = plt.rcParams["axes.linewidth"]
+        seen = []
+
+        def simulate_generator(path, run_name):
+            seen.append(plt.rcParams["axes.linewidth"])
+            plt.rcParams.update({"axes.linewidth": initial + 1.0})
+
+        with patch.object(en.runpy, "run_path", side_effect=simulate_generator):
+            self.assertEqual(en.generate_all(["quant.py", "concept.py"]), 0)
+        self.assertEqual(seen, [initial, initial])
+        self.assertEqual(plt.rcParams["axes.linewidth"], initial)
+
     def test_opaque_and_transparent_rgba_save_as_compact_rgb_with_dpi_and_text_keys(self) -> None:
         fig, ax = plt.subplots(figsize=(6.4, 3.6))
         ax.plot([0, 1, 2, 3], [0.2, 0.8, 0.4, 0.9], color=qs.PALETTE["teal"], linewidth=2.4)
