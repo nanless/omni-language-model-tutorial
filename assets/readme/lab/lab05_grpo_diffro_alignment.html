@@ -373,7 +373,7 @@
   <!-- ====================================================================== -->
   <section id="panel-gspo" class="card tab-panel" role="tabpanel" aria-labelledby="tab-gspo" hidden style="display:none">
     <h2 data-i18n="t3Head">Tab 3 / GSPO vs GRPO 路由稳定性：稀疏 MoE 专家跳变如何被整句几何均值压平？</h2>
-    <div class="analogy" data-i18n="t3Analogy">💡 稀疏 MoE 独立翻转直觉：在 30B-A3B 等稀疏 MoE 中，哪怕参数只微调 0.025%，约 10% 的 token 也会因门控切换专家而产生独立大尖峰（r_t 飙至 10×–40×）。GSPO 取整句几何均值 s_i = (∏ r_{i,t})^(1/L)，按中心极限定理 1/√L 将标准差压缩 ~31×（方差压缩 ~980×），与第 10 章 E10-13 及图 85/151 一致。</div>
+    <div class="analogy" data-i18n="t3Analogy">本实验模拟独立的对数比扰动。每个 token 的基础漂移标准差设为 0.00025，并以概率 p_flip 叠加标准差为 1.15 的零均值扰动。默认概率为 10%。这些参数由实验设定，不能据此推断真实模型的权重更新幅度或专家切换率。</div>
 
     <div class="grid-two">
       <div>
@@ -384,7 +384,7 @@
         </div>
 
         <div class="ctrl-row" role="group" aria-label="序列长度 L 选择" id="seqLenGroup">
-          <span class="lbl" data-i18n="lblSeqLen">序列长度 L（看 1/√L 压缩律）：</span>
+          <span class="lbl" data-i18n="lblSeqLen">序列长度 L（观察对数比均值的波动）</span>
           <button type="button" class="chip" data-seqlen="32" aria-pressed="false">L=32</button>
           <button type="button" class="chip" data-seqlen="64" aria-pressed="false">L=64</button>
           <button type="button" class="chip" data-seqlen="128" aria-pressed="true">L=128</button>
@@ -394,7 +394,7 @@
 
         <div class="slider-block">
           <div class="slider-head">
-            <label for="jitRange" data-i18n="lblJit">独立 MoE 路由翻转比例 p_flip（各 token 独立采样）</label>
+            <label for="jitRange" data-i18n="lblJit">模拟路由跳变概率 p_flip</label>
             <output id="jitVal">10%</output>
           </div>
           <input id="jitRange" type="range" min="2" max="25" step="1" value="10">
@@ -405,29 +405,29 @@
       <div>
         <div class="kpi-grid">
           <div class="kpi-card good" id="cardStdRed">
-            <p class="k" data-i18n="kStdRed">标准差压缩倍数</p>
+            <p class="k" data-i18n="kStdRed">模拟标准差之比</p>
             <p class="v" id="outGspo">31.3×</p>
             <p class="s" id="subGspo">方差压 ~980×</p>
-            <p class="gloss" data-i18n="gStdRed">Std(r_t)/Std(s_i)；独立翻转下遵循中心极限定理 1/√L 标度律（L=128 时约 31×）。</p>
+            <p class="gloss" data-i18n="gStdRed">以 token 比率的标准差为基准。默认样本中 Std(r_t)/Std(s_i) 约为 31.3，换一批样本会改变结果。</p>
           </div>
           <div class="kpi-card" id="cardMaxSpike">
-            <p class="k" data-i18n="kMaxSpike">最大比率尖峰</p>
-            <p class="v" id="outMaxSpike">1.10×</p>
+            <p class="k" data-i18n="kMaxSpike">样本最大比率</p>
+            <p class="v" id="outMaxSpike">1.079×</p>
             <p class="s" id="subMaxSpike">Token 飙 44.2×</p>
-            <p class="gloss" data-i18n="gMaxSpike">越靠近 1.00× 越稳；Token 级尖峰超 3× 即易引爆梯度。</p>
+            <p class="gloss" data-i18n="gMaxSpike">若比率超过上界，正优势时裁剪分支的局部导数为零，负优势时仍取原分支。</p>
           </div>
           <div class="kpi-card good" id="cardBand">
-            <p class="k" data-i18n="kBand">[0.8, 1.2] 安全带占比</p>
+            <p class="k" data-i18n="kBand">落在 [0.8, 1.2] 的比例</p>
             <p class="v" id="outBand">100.0%</p>
             <p class="s" id="subBand">Token 越界 8.6%</p>
-            <p class="gloss" data-i18n="gBand">GSPO 几乎 100% 稳居安全带内；ε_GSPO≈4e-4 防止 500 token 累积漂移。</p>
+            <p class="gloss" data-i18n="gBand">两个视图共用该区间作比较。越界率与实际裁剪率不同，后者还取决于优势符号。</p>
           </div>
         </div>
 
         <div class="metric-row">
-          <span data-i18n="mGspoBar">比率稳定性对比</span>
+          <span data-i18n="mGspoBar">区间内占比</span>
           <div class="meter ok"><span id="barGspo" style="width:94%"></span></div>
-          <output class="val" id="outGspoBar">σ_s=0.030</output>
+          <output class="val" id="outGspoBar">100.0%</output>
         </div>
         <p id="gspoTheory" class="slider-hint"></p>
         <div id="explainGspo" class="note-box" aria-live="polite"></div>
@@ -436,7 +436,7 @@
 
     <div class="viz-wrap">
       <div class="viz-head">
-        <p class="viz-cap" data-i18n="capGspo">(3a) 单条序列 Token 比率尖峰 r_{i,t} vs GSPO 几何均值 s_i（图 151）与 (3b) 对数密度分布（图 85a，暴露 3.2+ 重尾）</p>
+        <p class="viz-cap" data-i18n="capGspo">(3a) 第一条序列的 token 比率与整句几何均值 (3b) 全部模拟样本的比率分布，纵轴取对数</p>
         <span class="badge" id="badgeGspo">L=128 · p_flip=10% · Std 31.3×</span>
       </div>
       <canvas id="gspoCanvas" width="640" height="280" role="img" aria-label="GSPO 序列级几何均值与 GRPO Token 尖峰及对数密度直方图"></canvas>
@@ -609,14 +609,14 @@ const Lab5 = (function () {
     const epsGspo = 4e-4;
     let tokOutOfBand = 0;
     let seqOutOfBand = 0;
-    let seqTightClipped = 0;
-    let maxTokRatio = 1.0;
-    let maxSeqRatio = 1.0;
+    let seqTightOutside = 0;
+    let maxTokRatio = 0.0;
+    let maxSeqRatio = 0.0;
 
     for (let i = 0; i < nSeq; i++) {
       let sumDelta = 0.0;
       for (let t = 0; t < seqLen; t++) {
-        // Independent small genuine policy step + independent zero-mean sparse MoE expert routing flip
+        // Simulated independent log-ratio drift plus an optional zero-mean jump.
         const drift = randn(rand) * baseDriftStd;
         const flip = rand() < jitterProb ? randn(rand) * jitterLogStd : 0.0;
         const d = drift + flip;
@@ -628,9 +628,9 @@ const Lab5 = (function () {
       }
       const sj = Math.exp(sumDelta / seqLen);
       seqRatios.push(sj);
-      if (Math.abs(sj - 1.0) > Math.abs(maxSeqRatio - 1.0)) maxSeqRatio = sj;
+      maxSeqRatio = Math.max(maxSeqRatio, sj);
       if (sj < 1.0 - epsTok || sj > 1.0 + epsTok) seqOutOfBand++;
-      if (sj < 1.0 - epsGspo || sj > 1.0 + epsGspo) seqTightClipped++;
+      if (sj < 1.0 - epsGspo || sj > 1.0 + epsGspo) seqTightOutside++;
     }
 
     const mean = arr => arr.reduce((a, b) => a + b, 0) / arr.length;
@@ -664,10 +664,9 @@ const Lab5 = (function () {
       cltTheoryStd,
       maxTokRatio,
       maxSeqRatio,
-      tokClipPct: (tokOutOfBand / tokenRatios.length) * 100.0,
       tokOutOfBandPct: (tokOutOfBand / tokenRatios.length) * 100.0,
       seqOutOfBandPct: (seqOutOfBand / seqRatios.length) * 100.0,
-      seqTightClipPct: (seqTightClipped / seqRatios.length) * 100.0,
+      seqTightOutsidePct: (seqTightOutside / seqRatios.length) * 100.0,
       stdSuppression,
       varSuppression,
       suppression: stdSuppression
@@ -1155,21 +1154,21 @@ const Lab5 = (function () {
       mColBar: "坍塌风险指数",
       capGrpo: "(2a) 当前组内 G 条样本相对优势 Â_j 分布 与 (2b) 零方差坍塌 U 形墙 P_collapse = p^G + (1-p)^G",
       t3Head: "Tab 3 / GSPO vs GRPO 路由稳定性：稀疏 MoE 专家跳变如何被整句几何均值压平？",
-      t3Analogy: "💡 稀疏 MoE 独立翻转直觉：在 30B-A3B 等稀疏 MoE 中，哪怕参数只微调 0.025%，约 10% 的 token 也会因门控切换专家而产生独立大尖峰（r_t 飙至 10×–40×）。GSPO 取整句几何均值 s_i = (∏ r_{i,t})^(1/L)，按中心极限定理 1/√L 将标准差压缩 ~31×（方差压缩 ~980×），与第 10 章 E10-13 及图 85/151 一致。",
+      t3Analogy: "本实验模拟独立的对数比扰动。每个 token 的基础漂移标准差设为 0.00025，并以概率 p_flip 叠加标准差为 1.15 的零均值扰动。默认概率为 10%。这些参数由实验设定，不能据此推断真实模型的权重更新幅度或专家切换率。",
       lblClip: "算法视图：",
       btnTok: "Token 级 GRPO (ε=0.2)",
       btnGspo: "序列级 GSPO (ε=4e-4)",
-      lblSeqLen: "序列长度 L（看 1/√L 压缩律）：",
-      lblJit: "独立 MoE 路由翻转比例 p_flip（各 token 独立采样）",
+      lblSeqLen: "序列长度 L（观察对数比均值的波动）",
+      lblJit: "模拟路由跳变概率 p_flip",
       hintJit: "E10-13 默认 L=128, p_flip=10%；附录 C 图 85 采用 L=64, p_flip=15%。",
-      kStdRed: "标准差压缩倍数",
-      gStdRed: "Std(r_t)/Std(s_i)；独立翻转下遵循中心极限定理 1/√L 标度律（L=128 时约 31×）。",
-      kMaxSpike: "最大比率尖峰",
-      gMaxSpike: "越靠近 1.00× 越稳；Token 级尖峰超 3× 即易引爆梯度。",
-      kBand: "[0.8, 1.2] 安全带占比",
-      gBand: "GSPO 几乎 100% 稳居安全带内；ε_GSPO≈4e-4 防止 500 token 累积漂移。",
-      mGspoBar: "比率稳定性对比",
-      capGspo: "(3a) 单条序列 Token 比率尖峰 r_{i,t} vs GSPO 几何均值 s_i（图 151）与 (3b) 对数密度分布（图 85a，暴露 3.2+ 重尾）",
+      kStdRed: "模拟标准差之比",
+      gStdRed: "以 token 比率的标准差为基准。默认样本中 Std(r_t)/Std(s_i) 约为 31.3，换一批样本会改变结果。",
+      kMaxSpike: "样本最大比率",
+      gMaxSpike: "若比率超过上界，正优势时裁剪分支的局部导数为零，负优势时仍取原分支。",
+      kBand: "落在 [0.8, 1.2] 的比例",
+      gBand: "两个视图共用该区间作比较。越界率与实际裁剪率不同，后者还取决于优势符号。",
+      mGspoBar: "区间内占比",
+      capGspo: "(3a) 第一条序列的 token 比率与整句几何均值 (3b) 全部模拟样本的比率分布，纵轴取对数",
       t4Head: "Tab 4 / DiffRO 温度与直通（ST）方差：纯软松弛（5.2×）vs 直通 ST（1.4×）的偏差-方差权衡",
       t4Analogy: "💡 可微松弛直觉（对应第 10 章 E10-14 与图 57）：离散语音 token 像楼梯无法直接求导，DiffRO 用 Gumbel-Softmax 斜坡近似回传梯度。在非线性奖励模型（MTR 嵌入二次损失）下，两条分支表现截然不同：纯软松弛（y_soft 前向）在 T_g=1.0 降噪 ~5.2×，而真实离散输入必须走直通 ST（y_hard 前向 + 软反向），方差压缩约 ~1.4× 并保持 0.978 梯度方向一致。",
       lblTg: "Gumbel-Softmax 温度旋钮 T_g（越低越陡越抖，越高越平越偏）",
@@ -1262,21 +1261,21 @@ const Lab5 = (function () {
       mColBar: "Collapse Risk Index",
       capGrpo: "(2a) Within-Group Advantages Â_j (G rollouts) & (2b) Zero-Variance Collapse U-Wall p^G + (1-p)^G",
       t3Head: "Tab 3 / GSPO vs GRPO MoE Routing: Sequence Geometric Mean Suppresses Independent Expert Flips",
-      t3Analogy: "💡 Sparse MoE routing physics: in Sparse MoE models (e.g., 30B-A3B), even a 0.025% weight update flips ~10% of tokens to different experts, triggering independent 10×–40× token ratio spikes. GSPO's sequence geometric mean s_i = (∏ r_{i,t})^(1/L) compresses std by ~31× (~980× variance) via the 1/√L Central Limit Theorem, matching Ch. 10 E10-13 & Figs. 85/151.",
+      t3Analogy: "The simulation adds independent noise to each token log ratio. Baseline drift has SD 0.00025. With probability p_flip (default 10%), an extra zero-mean perturbation with SD 1.15 is added. These assumptions do not measure weight updates or expert switching in a trained model.",
       lblClip: "Algorithm View:",
       btnTok: "Token-level GRPO (ε=0.2)",
       btnGspo: "Sequence-level GSPO (ε=4e-4)",
-      lblSeqLen: "Sequence Length L (watch 1/√L scaling):",
-      lblJit: "Independent MoE Flip Rate p_flip (i.i.d. per token)",
+      lblSeqLen: "Sequence length L (watch the mean log ratio)",
+      lblJit: "Simulated routing jump probability p_flip",
       hintJit: "Ch. 10 E10-13 uses L=128, p_flip=10%; Appendix C Fig. 85 uses L=64, p_flip=15%.",
-      kStdRed: "Std Compression Factor",
-      gStdRed: "Std(r_t)/Std(s_i); follows the 1/√L CLT scaling law (~31× at L=128).",
-      kMaxSpike: "Peak Ratio Excursion",
-      gMaxSpike: "Closer to 1.00× is calmer; token spikes >3× trigger clipping and gradient bursts.",
-      kBand: "Inside [0.8, 1.2] Band",
-      gBand: "Nearly 100% of GSPO ratios stay safe; ε_GSPO≈4e-4 prevents 500-token cumulative drift.",
-      mGspoBar: "Ratio Stability Score",
-      capGspo: "(3a) Per-Token Spikes r_{i,t} vs. GSPO Geometric Mean s_i (Fig. 151) & (3b) Log-Density Tail (Fig. 85a)",
+      kStdRed: "Simulated SD ratio",
+      gStdRed: "The token ratio SD is the baseline. In the default sample, Std(r_t)/Std(s_i) is about 31.3. Another sample can give a different value.",
+      kMaxSpike: "Sample maximum ratio",
+      gMaxSpike: "Above the upper bound, a positive advantage gives zero local derivative. A negative advantage keeps the original branch.",
+      kBand: "Share in [0.8, 1.2]",
+      gBand: "Both views use the same reference band. Actual clipping also depends on the sign of the advantage.",
+      mGspoBar: "Share in band",
+      capGspo: "(3a) Token ratios and geometric mean for the first sequence. (3b) Ratio distribution across all simulated samples on a log density scale.",
       t4Head: "Tab 4 / DiffRO Temperature & ST Variance: Pure-Soft (5.2×) vs. Straight-Through (1.4×)",
       t4Analogy: "💡 Differentiable relaxation intuition (Ch. 10 E10-14 & Fig. 57): discrete speech tokens are non-differentiable stairs, so DiffRO backpropagates through a Gumbel-Softmax ramp. Under a nonlinear MTR embedding loss, Pure-Soft (y_soft forward) cuts variance ~5.2× at T_g=1.0, whereas Straight-Through (y_hard forward, soft backward) cuts variance ~1.4× while keeping 0.978 cosine alignment.",
       lblTg: "Gumbel-Softmax Temperature T_g (colder = noisier, hotter = more biased)",
@@ -1652,12 +1651,12 @@ const Lab5 = (function () {
     ctx.font = "bold 10px monospace";
     ctx.fillText(
       state.clipMode === "gspo"
-        ? `s_1 = ${s0.toFixed(4)} (in [0.8, 1.2])`
+        ? `s_1 = ${s0.toFixed(4)} (L=${gspo.seqLen})`
         : `max r_t = ${gspo.maxTokRatio.toFixed(1)}× · out = ${gspo.tokOutOfBandPct.toFixed(1)}%`,
       padL + 4, H - 14
     );
     ctx.fillStyle = "#6E685F"; ctx.font = "9.5px sans-serif";
-    ctx.fillText(zh ? "前 64 token 轨迹（绿带=[0.8,1.2]）" : "First 64 tokens (green=[0.8,1.2])", padL + 4, H - 3);
+    ctx.fillText(zh ? `前 ${tokArr.length} 个 token（绿带=[0.8,1.2]）` : `First ${tokArr.length} tokens (green=[0.8,1.2])`, padL + 4, H - 3);
 
     // RIGHT: Log-Density Histogram exposing 3.2+ Heavy Tail (Fig 85a style!)
     const rL = midX + 42, rR = 14, rT = 30, rB = H - 34;
@@ -1720,7 +1719,7 @@ const Lab5 = (function () {
     ctx.fillStyle = "#B84A2E"; ctx.font = "bold 9.5px sans-serif";
     ctx.fillText(zh ? "红柱：GRPO 重尾 →" : "Red: GRPO Tail →", toDX(1.65), rT + 18);
     ctx.fillStyle = "#1E6356";
-    ctx.fillText(zh ? "绿柱：GSPO 锁窗内" : "Teal: GSPO Locked", toDX(1.30), rT + 33);
+    ctx.fillText(zh ? "绿柱：序列比率" : "Teal: Sequence ratios", toDX(1.30), rT + 33);
 
     ctx.fillStyle = "#5A554D"; ctx.font = "10px monospace";
     [0.5, 1.0, 2.0, 3.2].forEach(xv => {
@@ -2039,8 +2038,8 @@ const Lab5 = (function () {
 
     document.getElementById("outMaxSpike").textContent = isGspo ? `${gspo.maxSeqRatio.toFixed(3)}×` : `${gspo.maxTokRatio.toFixed(1)}×`;
     document.getElementById("subMaxSpike").textContent = isGspo
-      ? (zh ? `Token 尖峰 ${gspo.maxTokRatio.toFixed(1)}×` : `Token spike ${gspo.maxTokRatio.toFixed(1)}×`)
-      : (zh ? `GSPO 仅 ${gspo.maxSeqRatio.toFixed(3)}×` : `GSPO only ${gspo.maxSeqRatio.toFixed(3)}×`);
+      ? (zh ? `Token 最大 ${gspo.maxTokRatio.toFixed(1)}×` : `Token max ${gspo.maxTokRatio.toFixed(1)}×`)
+      : (zh ? `GSPO 最大 ${gspo.maxSeqRatio.toFixed(3)}×` : `GSPO max ${gspo.maxSeqRatio.toFixed(3)}×`);
     document.getElementById("cardMaxSpike").className = isGspo ? "kpi-card" : "kpi-card danger";
 
     const inBandPct = isGspo ? (100.0 - gspo.seqOutOfBandPct) : (100.0 - gspo.tokOutOfBandPct);
@@ -2050,9 +2049,9 @@ const Lab5 = (function () {
       : (zh ? `GSPO 越界 ${gspo.seqOutOfBandPct.toFixed(1)}%` : `GSPO out ${gspo.seqOutOfBandPct.toFixed(1)}%`);
     document.getElementById("cardBand").className = isGspo ? "kpi-card good" : "kpi-card danger";
 
-    document.getElementById("barGspo").style.width = isGspo ? `${Math.min(98, 50 + gspo.stdSuppression * 1.4)}%` : "16%";
-    document.getElementById("outGspoBar").textContent = isGspo ? `σ_s=${gspo.stdSeq.toFixed(3)}` : `σ_r=${gspo.stdTok.toFixed(2)}`;
-    document.getElementById("badgeGspo").textContent = `L=${gspo.seqLen} · p_flip=${Math.round(gspo.jitterProb * 100)}% · Std ${gspo.stdSuppression.toFixed(1)}×`;
+    document.getElementById("barGspo").style.width = `${inBandPct}%`;
+    document.getElementById("outGspoBar").textContent = `${inBandPct.toFixed(1)}%`;
+    document.getElementById("badgeGspo").textContent = `L=${gspo.seqLen} · p_flip=${Math.round(gspo.jitterProb * 100)}% · SD(r)/SD(s) ${gspo.stdSuppression.toFixed(1)}×`;
 
     document.getElementById("gspoTheory").textContent =
       (zh ? "独立扰动下，对数比均值的理论标准差 " : "Independent noise gives theoretical SD of mean log ratio ") +
@@ -2064,17 +2063,14 @@ const Lab5 = (function () {
       (zh ? "。网页各温度共用种子 20261114 的 400 次抽样。Python 练习取种子 2026，每温度 350 次，温度表不同。"
           : ". Browser seed 20261114, 400 draws shared across temperatures. Python exercise seed 2026, 350 draws with a different temperature grid.");
     const exGspo = document.getElementById("explainGspo");
-    if (!isGspo) {
-      exGspo.className = "note-box alert";
-      exGspo.textContent = zh
-        ? `Token 级 GRPO 受 MoE 路由尖峰冲击：${Math.round(gspo.jitterProb * 100)}% 独立翻转导致单 token 比率飙升至 ${gspo.maxTokRatio.toFixed(1)}×（${gspo.tokOutOfBandPct.toFixed(1)}% 越出 [0.8,1.2] 安全带，对数密度图右侧出现明显 3.2+ 红色重尾）。切换“序列级 GSPO”即可通过 1/√L 独立平均将标准差压低 ${gspo.stdSuppression.toFixed(1)}×！`
-        : `Token-level GRPO hit by independent MoE routing spikes: ${Math.round(gspo.jitterProb * 100)}% flips drive ratios up to ${gspo.maxTokRatio.toFixed(1)}× (${gspo.tokOutOfBandPct.toFixed(1)}% outside [0.8,1.2], creating the red 3.2+ tail in the log-density plot). Switch to Sequence-level GSPO for ${gspo.stdSuppression.toFixed(1)}× std compression via 1/√L averaging!`;
-    } else {
-      exGspo.className = "note-box";
-      exGspo.textContent = zh
-        ? `GSPO 序列级几何均值稳健滤波：在 L=${gspo.seqLen}、独立翻转 ${Math.round(gspo.jitterProb * 100)}% 下，标准差从 σ_r=${gspo.stdTok.toFixed(3)} 压缩至 σ_s=${gspo.stdSeq.toFixed(4)}（对数均值理论标准差≈${gspo.cltTheoryStd.toFixed(4)}，标准差降 ${gspo.stdSuppression.toFixed(1)}×，方差降 ${Math.round(gspo.varSuppression)}×）。为何裁剪阈值需收紧至 ε≈4e-4？因为 500 个 token 每步仅偏 +0.001，整句似然比已是 e^0.5=1.65×！`
-        : `GSPO Sequence Geometric Mean Active: At L=${gspo.seqLen} with ${Math.round(gspo.jitterProb * 100)}% i.i.d. flips, std drops from σ_r=${gspo.stdTok.toFixed(3)} to σ_s=${gspo.stdSeq.toFixed(4)} (theoretical std of mean log ratio ≈${gspo.cltTheoryStd.toFixed(4)}; ${gspo.stdSuppression.toFixed(1)}× std / ${Math.round(gspo.varSuppression)}× var reduction). Why tighten ε to ~4e-4? A +0.001 per-token shift across 500 tokens already shifts whole-sequence likelihood by e^0.5 = 1.65×!`;
-    }
+    const sdPair = `SD(r)=${gspo.stdTok.toFixed(4)}, SD(s)=${gspo.stdSeq.toFixed(4)}`;
+    exGspo.textContent = isGspo
+      ? (zh
+        ? `本次模拟得到 ${sdPair}。几何均值 s 落在宽区间内，仍可能超出更窄的范围。若 ε=0.0004，序列比率中有 ${gspo.seqTightOutsidePct.toFixed(1)}% 落在 [0.9996, 1.0004] 外。`
+        : `This simulation gives ${sdPair}. Even a geometric mean s inside the wide band can exceed tighter bounds. With ε=0.0004, ${gspo.seqTightOutsidePct.toFixed(1)}% of sequence ratios lie outside [0.9996, 1.0004].`)
+      : (zh
+        ? `本次模拟得到 ${sdPair}。其中 ${gspo.tokOutOfBandPct.toFixed(1)}% 的 token 比率落在 [0.8, 1.2] 外。这个实验没有采样优势值，无法计算实际裁剪比例。`
+        : `This simulation gives ${sdPair}. Of all token ratios, ${gspo.tokOutOfBandPct.toFixed(1)}% fall outside [0.8, 1.2]. The simulation samples no advantages, so it cannot measure actual clipping frequency.`);
 
     // ---- Tab 4 Metrics (DiffRO Pure-Soft vs ST) ----
     const stExploded = diff.stVarRedVsRf < 1.0;
@@ -2120,11 +2116,11 @@ const Lab5 = (function () {
     document.getElementById("mathBody").innerHTML = zh
       ? `<p>• <b>Tab 1 · 模拟自然度（式 10-16，E10-12）</b>。<code>S = clip(2.65 + 1.85 R_pro + 0.50 (0.20 − WER), 1, 5)</code>，WER 用小数表示。滑块联动 <code>β_KL = 0.001 + 0.03 w_pro</code>。</p>
          <p>• <b>Tab 2 · GRPO 组相对优势与坍塌律（式 10-14～10-15）</b>：<code>Â_j = (r_j - μ_R) / (σ_R + δ)</code>；二元奖励坍塌率 <code>P_collapse(p, G) = p^G + (1 - p)^G</code>，全对/全错时 <code>σ_R = 0 ⇒ Â_j ≡ 0</code>。</p>
-         <p>• <b>Tab 3 · GSPO 独立翻转序列级几何均值（式 10-17～10-18，E10-13，图 85/151）</b>：<code>s_i(θ) = (∏_{t=1}^L r_{i,t})^{1/L} = exp((1/L) Σ_t Δln π_{i,t})</code>；在 <code>L=128</code>、独立 <code>10%</code> MoE 路由翻转下按 <code>1/√L</code> 将标准差压低约 <code>~31×</code>，信任域裁剪需收紧至 <code>ε_GSPO ≈ 4×10⁻⁴</code>。</p>
+         <p>• <b>Tab 3 · GSPO 序列比率（式 10-17～10-18）</b>。<code>s_i = exp(Σ_t ln r_{i,t} / L)</code>。若各步对数比独立且标准差均为 σ，对数比均值的标准差为 σ/√L。取指数后，原比率的标准差之比需另算。</p>
          <p>• <b>Tab 4 · DiffRO 纯软 vs 直通 ST Gumbel-Softmax（式 10-19～10-20，E10-14，图 57）</b>：非线性冻结 MTR 损失 <code>L(y) = ½‖yᵀE_MTR - e_tgt‖²</code>；纯软前向用 <code>y_soft</code>，直通 ST 前向用离散 <code>y_hard</code>、反向沿 <code>∂y_soft/∂z = (1/T_g) y_soft(I - y_softᵀ)</code> 回传。<code>T_g=1.0</code> 时纯软降噪 <code>~5.2×</code>、直通 ST 降噪 <code>~1.4×</code>。</p>`
       : `<p>• <b>Tab 1 · Simulated naturalness (Eq. 10-16, E10-12)</b>. <code>S = clip(2.65 + 1.85 R_pro + 0.50 (0.20 − WER), 1, 5)</code> with WER as a fraction. The slider sets <code>β_KL = 0.001 + 0.03 w_pro</code>.</p>
          <p>• <b>Tab 2 · GRPO Advantages &amp; Collapse U-Wall (Eqs. 10-14–10-15)</b>: <code>Â_j = (r_j - μ_R)/(σ_R + δ)</code>; for Bernoulli(p) rewards, <code>P_collapse(p, G) = p^G + (1 - p)^G</code>; identical ties force <code>σ_R = 0 ⇒ Â_j ≡ 0</code>.</p>
-         <p>• <b>Tab 3 · GSPO Independent-Flip Sequence Ratio (Eqs. 10-17–10-18, E10-13, Figs. 85/151)</b>: <code>s_i(θ) = (∏_{t=1}^L r_{i,t})^{1/L}</code>; under i.i.d. 10% MoE flips at <code>L=128</code>, CLT <code>1/√L</code> reduces ratio std by <code>~31×</code>; clip range tightens to <code>ε_GSPO ≈ 4×10⁻⁴</code>.</p>
+         <p>• <b>Tab 3 · GSPO sequence ratio (Eqs. 10-17–10-18)</b>. <code>s_i = exp(Σ_t ln r_{i,t} / L)</code>. Independent log ratios with common SD σ give the mean log ratio SD σ/√L. Compute the SDs of the exponentiated ratios separately.</p>
          <p>• <b>Tab 4 · DiffRO Pure-Soft vs. Straight-Through Gumbel-Softmax (Eqs. 10-19–10-20, E10-14, Fig. 57)</b>: Under nonlinear frozen MTR loss <code>L(y) = ½‖yᵀE_MTR - e_tgt‖²</code>, Pure-Soft uses <code>y_soft</code> forward (~5.2× var reduction at <code>T_g=1.0</code>) while true ST uses discrete <code>y_hard</code> forward + soft Jacobian backward (~1.4× var reduction, high cosine alignment).</p>`;
 
     drawParetoAndF0(werSim, f0Trace);

@@ -1067,16 +1067,23 @@ function verifyLabModelInvariants(lab, modelScript) {
     const gspoShort = M.computeGspoStats("gspo", 8, { seqLen: 32 });
     const gspoLong = M.computeGspoStats("gspo", 8, { seqLen: 256 });
     const gspo512 = M.computeGspoStats("gspo", 8, { seqLen: 512 });
+    // The largest ratio can differ from the one farthest from 1, including at L=128.
+    for (const sample of [gspoShort, gspo, gspoLong, gspo512]) {
+      assert.equal(sample.maxSeqRatio, Math.max(...sample.allSeqRatios));
+      assert.equal(sample.maxTokRatio, Math.max(...sample.allTokenRatios));
+      const outside = sample.allSeqRatios.filter(r => r < 0.9996 || r > 1.0004);
+      assert.equal(sample.seqTightOutsidePct, outside.length / sample.allSeqRatios.length * 100);
+    }
     assert.equal(gspo512.allTokenRatios.length, 48 * 512);
     assert.equal(gspo512.cltTheoryStd, gspo.cltTheoryStd / 2);
     assert.ok(Math.abs(gspo512.cltTheoryStd ** 2 - (0.1 * 1.15 ** 2 + 0.00025 ** 2) / 512) < 1e-15);
     assert.equal(gspo.pairedCancellation, false, "lab05: GSPO must use independent MoE flips without paired cancellation");
     assert.ok(gspo.stdSuppression > 15.0 && gspo.stdSuppression < 80.0,
-      `lab05: GSPO honest CLT std suppression at L=128 expected in (15x, 80x), got ${gspo.stdSuppression.toFixed(1)}x`);
+      `lab05: simulated ratio SD comparison at L=128 expected in (15x, 80x), got ${gspo.stdSuppression.toFixed(1)}x`);
     assert.ok(gspo.varSuppression > 300.0, `lab05: GSPO variance suppression expected >300x, got ${gspo.varSuppression.toFixed(1)}x`);
-    assert.ok(gspoLong.stdSeq < gspoShort.stdSeq, "lab05: GSPO sequence std must shrink with 1/sqrt(L)");
+    assert.ok(gspoLong.stdSeq < gspoShort.stdSeq, "lab05: seeded sequence ratio SD should be smaller in this longer run");
     assert.ok(gspo.seqOutOfBandPct < 5.0, `lab05: GSPO sequence ratios should stay inside [0.8,1.2] (got ${gspo.seqOutOfBandPct}% out)`);
-    assert.ok(gspo.tokOutOfBandPct > 5.0 && gspo.maxTokRatio > 5.0, "lab05: token ratios must exhibit real MoE spikes");
+    assert.ok(gspo.tokOutOfBandPct > 5.0 && gspo.maxTokRatio > 5.0, "lab05: expected large token ratios in this simulation");
     // 3. FIXED DiffRO nonlinear MTR Pure-Soft vs Straight-Through (ST) bias-variance tradeoff (Ch 10 E10-14 / fig57)
     const dCold = M.computeDiffRO(0.10);
     const dMin = M.computeDiffRO(0.05);

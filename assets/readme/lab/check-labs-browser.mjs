@@ -190,7 +190,12 @@ async function replay(n, lang) {
     click("#duplexDetails summary");
     const sigma = L => Math.sqrt((0.1 * 1.15 ** 2 + 0.00025 ** 2) / L).toFixed(6);
     click("#tab-gspo"); tab("gspo");
-    state("gspo", { gspoTheory: new RegExp(sigma(128)) });
+    state("gspo", { gspoTheory: new RegExp(sigma(128)), outMaxSpike: "1.079×", outGspo: "31.3×" });
+    require(/0\.00025.*10%/.test(label("t3Analogy")), "Missing simulation settings");
+    require(/正优势.*负优势|positive advantage.*negative advantage/i.test(label("gMaxSpike")), "Clipping sign missing");
+    click('[data-clip="token"]');
+    state("token-max", { outMaxSpike: "44.2×", subMaxSpike: /1\.079×/ });
+    click('[data-clip="gspo"]');
     click('[data-seqlen="512"]');
     state("L512", { gspoTheory: new RegExp(sigma(512)), badgeGspo: /L=512/ });
     click("#tab-diffro"); tab("diffro"); state("diffro", { tgVal: "1.00" });
