@@ -743,7 +743,7 @@ Wire this auditor into a 4-tier QA pyramid:
 
 Without paid cloud keys (Daily, Deepgram, OpenAI, or Cartesia), save `tier0_ws1_dry_run.py` below and run `.venv/bin/python tier0_ws1_dry_run.py` on CPU.
 
-This CPU fixture covers mock heartbeats, rollback at 900 ms and generation fencing. Run §2.4 separately for stereo QA.
+This CPU fixture covers mock heartbeats, rollback at 900 ms and generation fencing. Run §2.4 separately for stereo QA. The fixture expects one event per interruption. Deduplicate retries by event ID before calling the handler. A second call advances the generation even when the history has already been truncated.
 
 ```python
 """Workshop 1 Tier-0 Zero-API-Key Local Dry-Run Harness (CPU-only, stdlib + NumPy)."""

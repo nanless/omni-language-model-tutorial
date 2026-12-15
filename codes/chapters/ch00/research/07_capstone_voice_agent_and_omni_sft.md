@@ -734,7 +734,7 @@ if __name__ == "__main__":
 
 ### 2.5 Tier-0 零 API Key 本地干跑闭环（Workshop 1 Local Dry-Run Harness）
 
-将下方代码保存为 `tier0_ws1_dry_run.py`，在根 `.venv` 中用 CPU 运行。此例只检查模拟心跳、900 ms 已播回滚和过期回复隔离。双声道验收须另跑 §2.4。
+将下方代码保存为 `tier0_ws1_dry_run.py`，在根 `.venv` 中用 CPU 运行。此例只检查模拟心跳、900 ms 已播回滚和过期回复隔离。双声道验收须另跑 §2.4。 此例要求每次打断只传入一次。若上游重试，须在调用前按事件号去重。即使历史已截断，重复调用仍会递增代际。
 
 ```python
 """Workshop 1 Tier-0 Zero-API-Key Local Dry-Run Harness (CPU-only, stdlib + NumPy)."""

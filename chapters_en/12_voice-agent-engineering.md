@@ -135,7 +135,7 @@ Exposing dozens of complex external JSON schemas directly to a real-time speech 
 | `task_send` (`mode=fork`) | Runs a read-only side query (e.g., checking baggage allowance) | Spawns read-only branch; **main generation $g$ stays unchanged** without halting main run |
 | `task_resolve` | Cancels task, or answers pending permission / clarification | Approval resumes main run; cancel/reject marks terminal state and bumps generation to fence late callbacks |
 
-When the user says "stop that last one" or "switch it to Wednesday nonstop," the runtime does not guess targets via an LLM; it runs a **deterministic target resolver** (implemented in [`turn_rollback_memory.py`](../codes/chapters/ch12/core/turn_rollback_memory.py)). Named references search active tasks before recently completed tasks; unnamed references bind only when exactly one active task exists, returning an ambiguity prompt with candidate names otherwise; "all" targets every active task.
+When the user says "stop that last one" or "switch it to Wednesday nonstop," the runtime does not guess targets via an LLM; it runs a **deterministic target resolver** (implemented in [`turn_rollback_memory.py`](../codes/chapters/ch12/core/turn_rollback_memory.py)). Named references search active tasks before recently completed tasks; unnamed references bind only when exactly one active task exists, returning an ambiguity prompt with candidate names otherwise. In the teaching ledger, "all" applies to cancellations only. Resolve permission requests individually.
 
 Below we formalize Gander's core concurrency safety invariant preventing stale async callbacks from corrupting live speech: **Execution-Generation Fencing**.
 
@@ -145,11 +145,11 @@ Tracing a minimal three-generation hand-worked run, task `task_1` (`flight_searc
 
 Formally, denote task $j$'s ledger state by $\mathcal{S}_j = (\sigma_j,\, g_j,\, \mathcal{F}_j)$, where $\sigma_j \in \{\mathrm{running},\,\mathrm{awaiting\_permission},\,\mathrm{completed},\,\mathrm{cancelled}\}$ tracks lifecycle state, $g_j \in \mathbb{Z}_{+}$ is the monotonically increasing main generation, and $\mathcal{F}_j$ tracks read-only forks.
 
-For any async back-brain event $e = (j, r, b_{\mathrm{fork}}, \mathrm{payload})$ tagged with run generation $r$ and fork flag $b_{\mathrm{fork}} \in \{0, 1\}$, the delivery admission gate $\mathcal{A}(e; \mathcal{S}_j)$ is:
+For any async back-brain event $e = (j, r, b_{\mathrm{fork}}, \mathrm{payload})$ tagged with run generation $r$ and fork flag $b_{\mathrm{fork}} \in \{0, 1\}$, the initial generation and cancellation check $\mathcal{A}(e; \mathcal{S}_j)$ is:
 
 $$\mathcal{A}(e; \mathcal{S}_j) = \mathbb{I}\!\left[\sigma_j \notin \{\mathrm{cancelled}\}\right] \cdot \Big(\, b_{\mathrm{fork}} + (1 - b_{\mathrm{fork}})\,\mathbb{I}\!\left[r = g_j\right] \Big) \in \{0, 1\} \tag{12-2}$$
 
-Why does Eq. `(12-2)` test $\sigma_j \notin \{\mathrm{cancelled}\}$ instead of $\sigma_j = \mathrm{running}$? A read-only `fork` ($b_{\mathrm{fork}}=1$, e.g., baggage lookup) launched before the main run reached `completed` stays deliverable unless the caller explicitly cancelled, whereas duplicate main finals are blocked by the completed-run ledger. Events are further checked against the task/run registry and deduplicated by run and event ID (progress without event IDs cannot be reliably deduplicated).
+Equation `(12-2)` allows an earlier read-only `fork` ($b_{\mathrm{fork}}=1$, e.g., a baggage lookup) to finish after the main run reaches `completed`. The teaching ledger also rejects repeat final results and deduplicates events by task, run and event ID. Progress without event IDs cannot be reliably deduplicated. While permission is pending, it blocks main results. Steering the main run revokes the prompt. Replies carry an ID identifying the task, generation and request. Only the first request in the reference scope permits an implicit ID.
 
 To inspect the Boolean logic of Eq. `(12-2)` at a glance, check all four live callback cases after our caller's two redirects to "Thursday morning nonstop" ($g_j = 3$) plus baggage check:
 
@@ -160,7 +160,7 @@ To inspect the Boolean logic of Eq. `(12-2)` at a glance, check all four live ca
 | `running` | `1` (side `fork`) | $r = 1 \ne g_j = 3$ | **`1` (Admitted)** | Read-only baggage allowance query is orthogonal to main epoch and delivers |
 | `cancelled` | `1` or `0` (any) | Any | **`0` (All Blocked)** | Caller cancelled the entire task; both main and forked callbacks drop |
 
-**Degenerate-limit & safety check**: First, without redirection or cancellation, $r = g_j = 1$ and $\sigma_j = \mathrm{running}$, so Eq. `(12-2)` evaluates identically to $1$, recovering standard async delivery. Second, any `task_send(main)` increments $g_j \leftarrow g_j + 1$, forcing $r < g_j$ and $\mathcal{A} = 0$ for every older main run—mathematically eliminating stale overrides. Third, `task_resolve(cancel)` zeroes the leading indicator, blocking both main runs and forks.
+**Degenerate-limit & safety check**: First, while the original main run is still running and has never been redirected, $r = g_j = 1$ and $\sigma_j = \mathrm{running}$, so Eq. `(12-2)` evaluates identically to $1$, recovering standard async delivery. Second, any `task_send(main)` increments $g_j \leftarrow g_j + 1$, forcing $r < g_j$ and $\mathcal{A} = 0$ for every older main run—mathematically eliminating stale overrides. Third, `task_resolve(cancel)` zeroes the leading indicator, blocking both main runs and forks.
 
 **Figure 119** connects the full cerebellum–cerebrum contract and back-brain tool surface: the cerebellum issues just 3 narrow primitives, the cerebrum pushes verified progress via `context_fetch`, `memory_search`, and `share`, and permission approvals or clarifications pause and resume cleanly via `task_resolve`.
 
@@ -387,7 +387,7 @@ Waiting `2.5 s` for a flight database query feels harmless in text chat; on a ph
 
 > `t = 0 ms` fires async `search_flight("tomorrow 10 AM")` $\to$ `t = 350 ms` speaks a Tier-1 filler ("Sure, checking tomorrow's 10 AM flights") $\to$ `t = 2.0 s` if still pending, plays a Tier-2 heartbeat ("Just a moment, verifying open seats") $\to$ `t = 2.6 s` API returns tagged `WHEN_IDLE`, letting the reassurance finish naturally before announcing available fares!
 
-Production voice agents rely on these two coordinated mechanisms to abolish tool dead air:
+The example combines two ways to keep the conversation going. Its scheduler accepts one result per unique `call_id`. After a barge-in clears the queue, a retry cannot put a discarded announcement back.
 
 1. **Native Non-Blocking Tool Scheduling (`NON_BLOCKING`)**: Supported by `gemini-3.8/4-live`, Amazon **`Nova 2.5 Sonic`** (via AWS Strands Bidi Agents), and NemotronLabs VoiceChat, tool calls run asynchronously without freezing dialogue. On the Gemini Live API, **standard fast mode** and **extended-thinking mode** enforce distinct contracts across synchronous/asynchronous tool declarations, response scheduling, and lifecycle signals (table below); in standard non-blocking mode where response scheduling is enabled, each `FunctionResponse` attaches one of three directives:
    - **`INTERRUPT`**: Highest priority—cuts off current agent speech immediately for urgent updates (e.g., fraud freeze alerts).
@@ -436,7 +436,7 @@ These two rollback granularities map directly onto two industry protocols:
 - **Truncation by playback time.** With [OpenAI Realtime](https://developers.openai.com/api/docs/guides/realtime-conversations) over WebSocket, stop playback and send `conversation.item.truncate` with `audio_end_ms` set to the duration played for that item. The server removes transcript information for unplayed audio but does not return a precisely aligned text prefix. WebRTC and SIP use server-managed output buffers. Keep separate word timestamps if the application must retain whole words.
 - **Chunk acknowledgments.** With [Twilio Media Streams](https://www.twilio.com/docs/voice/media-streams/websocket-messages), follow each audio chunk with a unique `mark`. At interruption, record the contiguous prefix already acknowledged as played before sending `clear`. Twilio also returns pending marks when it empties the buffer. Counting every later acknowledgment as playback can overstate the prefix in Eq. `(12-10)`.
 
-Faster-than-real-time synthesis also introduces an overlooked billing drain—**Barge-In TTS Waste**:
+The **Barge-In TTS Waste** ratio measures discarded characters per character heard. If the listener heard zero characters, keep the counts and report the ratio as undefined (`null` in JSON). Otherwise use
 
 $$\eta_{\mathrm{waste}} = \frac{C_{\mathrm{synth}} - C_{\mathrm{heard}}}{C_{\mathrm{heard}}} \tag{12-11}$$
 

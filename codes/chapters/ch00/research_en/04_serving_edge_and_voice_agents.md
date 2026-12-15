@@ -728,7 +728,7 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
 - **Dual-Agent Speculative Voice RAG (`VoiceAgentRAG`, `arXiv:2603.02206`)**. The background *Slow Thinker* predicts follow-up topics and prefetches chunks. The foreground *Fast Talker* checks the semantic cache. A hit bypasses the vector store. A miss triggers a synchronous search and a cache update.
 - **ASR-Free Native Audio RAG (`WavRAG` `arXiv:2502.14727` / `SpeechRAG` `arXiv:2412.16500`)**: `SpeechRAG` aligns speech embeddings directly to a frozen LLM retriever, while `WavRAG` introduces `WavRetriever` to embed raw audio into shared retrieval space without ASR latency or transcription-error cascades (`Step-Audio 2` `arXiv:2507.16632` likewise integrates native audio RAG and timbre search).
 
-**Tier 1/2 State-Machine Regression QA Fixture (Full 4-Tier QA Pyramid & Stereo Forensics in Chapter 12 `§12.5.2`)**: Save the script below as `test_duplex_qa.py` and run `pytest -q test_duplex_qa.py` to regress three production invariants at once—backchannel continuity, millisecond barge-in truncation, and generation fencing against stale MCP tool callbacks:
+**Tier 1/2 state-machine regression fixture** (see Chapter 12 `§12.5.2` for all four tiers and stereo checks). Save the script as `test_duplex_qa.py` and run `pytest -q test_duplex_qa.py` to check backchannel continuity, playback truncation and stale callbacks. Deliver each barge-in once. Deduplicate retries by event ID before calling the controller or one interruption will advance the generation twice.
 
 ```python
 # Isolated QA fixture: explicit state-machine check for backchannel, barge-in truncation & generation fencing

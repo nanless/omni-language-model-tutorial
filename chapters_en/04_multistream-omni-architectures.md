@@ -1327,7 +1327,7 @@ Enforcing $(N_{\mathrm{sp}} + 1)/N_{\mathrm{txt}} \le R_{\mathrm{global}}$ step 
 
 #### E04-18: ★ Multi-Constraint Omni Architecture Selection Audit
 
-**Problem** `[hand math + system audit]`: Apply Eq. (4-33)'s feasibility filter to the five candidate models below across four deployment profiles:
+**Problem** `[hand math + system audit]`. Apply Eq. (4-33) to four deployment profiles. The five rows below use assumed values for the exercise. For deployment, verify memory use and first-audio latency on the target hardware at the intended concurrency, then check the exact model version and license.
 
 | Candidate Model | VRAM $V$ (GiB) | TTFA (ms) | Max Audio $H_{\mathrm{aud}}$ (h) | Commercial Open | Audio Out |
 |---|---:|---:|---:|:---:|:---:|

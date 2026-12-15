@@ -126,9 +126,9 @@ $$\rho_{\mathrm{len}} = \frac{\int_0^1 \|\dot{\mathbf{z}}_\tau\|_2\,\mathrm{d}\t
 
 对式 (8-3) 的三角插值再求一次导数，得到 $\ddot{\mathbf{z}}_\tau = -(\frac{\pi}{2})^2\mathbf{z}_\tau$，加速度模长约为 $2.467\|\mathbf{z}_\tau\|_2$。若端点是二维正交单位向量 $\mathbf{z}_0=(1,0)$、$\mathbf{z}_1=(0,1)$，则弧长为 $\pi/2$，弦长为 $\sqrt{2}$，曲折度为 $\pi/(2\sqrt{2}) \approx 1.1107$。
 
-反观直连 OT-CFM，其 $\dot{\mathbf{z}}_\tau \equiv \mathbf{z}_1 - \mathbf{z}_0$ 且 $\ddot{\mathbf{z}}_\tau \equiv \mathbf{0}$，令 $\rho_{\mathrm{len}}=1$、$S_{\mathrm{curv}}=0$，一切高阶截断误差归零，单步 Euler 即可精确到站。
+对于端点不同的匀速 OT-CFM 直线插值，其 $\dot{\mathbf{z}}_\tau \equiv \mathbf{z}_1 - \mathbf{z}_0$ 且 $\ddot{\mathbf{z}}_\tau \equiv \mathbf{0}$，令 $\rho_{\mathrm{len}}=1$、$S_{\mathrm{curv}}=0$，一切高阶截断误差归零，单步 Euler 即可精确到站。
 
-但为何真实音频 OT-CFM 仍常需 $10\sim 25$ 步积分？关键在于**条件速度与边缘速度的交叉差异**：单对 $(\mathbf{z}_0,\mathbf{z}_1)$ 连线虽直，但随机独立配对的无数直线会在潜空间中相互交叉，网络实际拟合的边缘速度 $\mathbf{v}_\theta(\mathbf{z}_\tau,\tau)=\mathbb{E}[\mathbf{z}_1-\mathbf{z}_0\mid \mathbf{z}_\tau]$ 在交叉处发生折弯，唯有配合多步积分或后续 Rectified Flow 重拉直与第 13 章 §13.4 的 MeanFlow 蒸馏才能继续压至 $1\sim 4$ 步。
+为何真实模型仍可能需要多步积分？式 (8-5) 给定一对端点，网络却只能看到当前位置、时间与条件。平方损失下，最优速度为 $\mathbb{E}[\mathbf{z}_1-\mathbf{z}_0\mid\mathbf{z}_\tau,\tau,\mathbf{c}]$。若多条线在这里相交，它会按条件分布对速度求平均。沿这个速度场走，方向可能随位置而变，一步 Euler 就未必能抵达目标。第 13 章 §13.4 再讨论如何用 MeanFlow 减少步数。
 
 实验 `E08-03` 在四维潜向量上验证了上述阶数律：OT-CFM 曲率为 $0.0$、1 步 Euler 误差为 $0.0$；弯曲 VP 轨迹在 4 步 Euler 下误差达 $0.2895$，换 4 步中点法降至 $0.0204$，步数增 $4\times$ 到 16 步中点法再压 $14.6\times \approx 4^2$ 至 $0.0014$（二维几何见后文图 41(a)）。
 

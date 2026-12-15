@@ -194,7 +194,7 @@ E_{\mathrm{dB}}[\ell] = 20 \log_{10}\!\left(\max\!\left(E_{\mathrm{rms}}[\ell],\
 \tag{2-9}
 $$
 
-**Probe 2: Normalized autocorrelation $f_0$ estimation**. Voiced vowels are driven by periodic vocal-fold vibration, whose fundamental frequency $f_0$ governs intonation, emotion, and lexical tones (~$80\text{–}180\ \mathrm{Hz}$ for adult males; ~$165\text{–}255\ \mathrm{Hz}$ for adult females). On zero-mean frame $\tilde{x}_\ell[n] = x[\ell H + n] - \bar{x}_\ell$, we compute normalized autocorrelation across lags $m \in [\lfloor f_s / f_{0,\max} \rfloor,\; \lceil f_s / f_{0,\min} \rceil]$ and apply three-point parabolic interpolation around peak $m^*$ for sub-sample precision:
+**Probe 2: Normalized autocorrelation $f_0$ estimation**. Voiced vowels are driven by periodic vocal-fold vibration, whose fundamental frequency $f_0$ governs intonation, emotion, and lexical tones (~$80\text{–}180\ \mathrm{Hz}$ for adult males; ~$165\text{–}255\ \mathrm{Hz}$ for adult females). On zero-mean frame $\tilde{x}_\ell[n] = x[\ell H + n] - \bar{x}_\ell$, we compute normalized autocorrelation across lags $m \in [\lceil f_s / f_{0,\max}-0.5 \rceil,\; \lfloor f_s / f_{0,\min}+0.5 \rfloor]$ and apply three-point parabolic interpolation around peak $m^*$ for sub-sample precision:
 
 $$
 r_\ell[m] = \frac{\sum_{n=0}^{N_{\mathrm{win}}-1-m} \tilde{x}_\ell[n]\,\tilde{x}_\ell[n+m]}{\sqrt{\sum_{n=0}^{N_{\mathrm{win}}-1-m}\tilde{x}_\ell[n]^2 \cdot \sum_{n=0}^{N_{\mathrm{win}}-1-m}\tilde{x}_\ell[n+m]^2} + \epsilon}, \qquad
@@ -204,7 +204,7 @@ $$
 
 Here the parabolic peak offset $\delta_{\mathrm{parab}} = \frac{r_\ell[m^*-1] - r_\ell[m^*+1]}{2(r_\ell[m^*-1] - 2r_\ell[m^*] + r_\ell[m^*+1])}$ is the vertex $\delta_{\mathrm{parab}} = -b/(2a)$ of the quadratic $a\delta^2 + b\delta + c$ fitted through $(-1, y_-)$, $(0, y_0)$, and $(+1, y_+)$.
 
-A classic pitfall is **octave halving**: a periodic signal peaks strongly at both its true period $T_0$ and the double period $2T_0$, and noise often nudges $2T_0$ slightly higher, misreporting $f_0 / 2$. In `estimate_f0_autocorr` inside `stft_mel.py`, selecting the **earliest local maximum** with $r_\ell[m] \ge 0.92 \max r_\ell$ eliminates half-frequency jumps, achieving $0.092\ \mathrm{Hz}$ mean absolute error in `E02-04`.
+A periodic signal can peak at both $T_0$ and $2T_0$. When the second peak is higher, taking the maximum can halve the pitch estimate. `estimate_f0_autocorr` prefers the earliest local peak with $r_\ell[m]\ge0.92\max r_\ell$. One extra neighbor at each end serves only for peak detection and interpolation. At 16 kHz, a 399 Hz period spans 40.10 samples. Skipping lag 40 at the 400 Hz limit can select lag 80 instead. Mean absolute error on the synthetic `E02-04` signal is about $0.092\ \mathrm{Hz}$.
 
 **Probe 3: Mel pseudoinverse and Griffin-Lim phase reconstruction**. Inferring power in $201$ linear bins from $80$ Mel bands $\mathbf{P}_{\mathrm{mel}} = \mathbf{W}_{\mathrm{mel}} |\mathbf{X}|^2$ is underdetermined. The **damped right pseudoinverse** in Eq. (2-11) solves least squares per frame with a squared norm penalty. For unit weight and unit observation, minimizing $(z-1)^2+\lambda z^2$ gives $z=1/(1+\lambda)$. Positive damping $\lambda>0$ shrinks the solution. The limit $\lambda\to0^+$ recovers the original minimum-norm least-squares solution. The code separately clips negative powers to zero and takes square roots before the **four-step Griffin-Lim loop**.
 
@@ -894,7 +894,7 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 <details>
 <summary>💡 Hint</summary>
 
-1. Pitch sweeps $125\text{–}175\ \mathrm{Hz}$, corresponding to lags $m \in [91, 128]$ samples at $16\ \mathrm{kHz}$; pick the **earliest local peak** satisfying $r_\ell[m] \ge 0.92\max r_\ell$ to prevent octave halving.
+1. Pitch sweeps $125\text{–}175\ \mathrm{Hz}$, corresponding to lags $m \in [91, 128]$ samples at $16\ \mathrm{kHz}$; pick the **earliest local peak** satisfying $r_\ell[m] \ge 0.92\max r_\ell$ to reduce the risk of octave halving.
 2. **Common pitfall**: Pad silent frames on both sides of the magnitude spectrogram before Griffin-Lim and crop back afterward, preventing near-zero Hann boundary weights from blowing up.
 
 </details>

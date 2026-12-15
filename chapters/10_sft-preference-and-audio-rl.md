@@ -397,7 +397,7 @@ $$
 
 在实验 `E10-09` 中，对同一组时长相差两倍的音色对（160 token 胜出 vs 80 token 落败），取 $\beta_{\mathrm{SimPO}}=2.0, \gamma=0.3$ 时，SimPO 归一化奖励分别为 `-2.20` 与 `-2.70`，准确给出正向边距 `+0.20`（损失 `0.598139`）；将两段长度与对数似然同步放大两倍时，SimPO 损失变化误差为精确 **`0.0`**，严格满足长度缩放不变性。
 
-> **关键术语辨析（SimPO vs. `SimPOTrans`）**：请将偏好优化算法 **SimPO**（`arXiv:2405.14734`）与 2026 年的语音同声传译论文 **`SimPOTrans`**（Tan et al., `arXiv:2610.35042`）严格区分。后者针对离线到流式同声传译自适应提出两阶段强化学习策略优化，名称里的 `Sim` 源自同声传译（Simultaneous Translation），**并非**基于无参考长度归一化偏好损失 SimPO。
+> **SimPO 与同传论文的名称。** SimPO（`arXiv:2405.14734`）是一种无参考模型的偏好优化方法。Tan 等人的同声传译论文第一版称为 [SimPOTrans](https://arxiv.org/abs/2610.35042v1)，[第二版](https://arxiv.org/abs/2610.35042v2)改名为 **SimEvolve**。该文通过两阶段强化学习将离线翻译模型适配到同传，详见第 5 章 §5.3.4。
 
 另一类音频工业痛点在于**成对偏好难以齐备**。线上语音客服或 TTS 生产日志里，工程师拥有海量单条二元反馈（例如用户点踩的错读音频或高分留存录音），却很难针对同一句话凑齐胜负两版音频。
 
@@ -1037,7 +1037,7 @@ $$
 |---|---|---|---|
 | **零文本掉分语音理解与 SFT（小中算力）** | 冻结 LLM + MoLoRA（Phi-4-Multimodal）或自蒸馏（DiVA / DeSTA2.5 / SALAD） | 文本通路严格绕过音频适配器；用 `IFEval-Audio`/`Speech-IFEval` 审计遗忘 | 第 9 章 §9.1；`HB-03`；`HB-07` 工作坊 2 |
 | **原生全模态预训练与野生数据治理** | 五阶段课程 + 四层许可 CI 门禁 + 声学 MinHash + ~50% 纯文本回放 | 完整缩放律、清洗漏斗、音画同步与防合成塌缩规则统一归口第 9 章 | **第 9 章（全章）**；`HB-06 §1A` |
-| **离线 TTS 与风格对话偏好对齐** | SimPO（长短差异大/省显存）、KTO/TKTO（非成对日志）或 `UltraVoice` 风格对齐 | 核对时长分布避免加速抢读；注意区分 SimPO 与同传强化学习 `SimPOTrans` | 第 6 章四维奖励接口 |
+| **离线 TTS 与风格对话偏好对齐** | SimPO（长短差异大/省显存）、KTO/TKTO（非成对日志）或 `UltraVoice` 风格对齐 | 核对时长分布避免加速抢读；注意区分 SimPO 与同传强化学习 `SimEvolve`（初版名 `SimPOTrans`） | 第 6 章四维奖励接口 |
 | **离散/连续流匹配 TTS 在线强化对齐** | 离散 token 选 **DiffRO**；连续流匹配选 **Flow-GRPO / DanceGRPO / DMOSpeech 2** | DiffRO 守 $T_g \in [0.5, 1.0]$；Flow-GRPO 控 SDE 噪声；抽检真实声码器防对抗 | 第 3 章 FSQ/RVQ；第 6 章 CFM；[附录 C §22.1](22_appendix-advanced-math.md#sec-22-1) |
 | **稠密/MoE 声学推理与全双工交互 RL** | 稠密用 **GRPO / DAPO / Dr. GRPO**；MoE 用 **GSPO / SAPO / CISPO**；长思考配 **MGRD**；全双工配 **DuplexPO** | GSPO 裁剪 $\varepsilon \approx 4\times 10^{-4}$；DAPO 开动态过滤与 Clip-Higher；DuplexPO 锁 $W_i$ | 第 7 章倒置扩展；[第 11 章](11_full-duplex-dialogue.md) 全双工；[HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) |
 | **开放式多轮自然语音对话后训练** | **三元混合后训练**：RLVR 守客观精度 + **Rubric 生成式 RM 音频 RLHF**（`Step-Audio-R1.5` / `StepAudio 2.5`） | 避开纯客观题“答题机”退化；以 `Audio MultiChallenge` 验收多轮对话连贯度 | [HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) §2.6/§3.2；`TRL`/`OpenRLHF` |
@@ -1374,7 +1374,7 @@ $$
 <summary>💡 提示</summary>
 
 1. **先除长度再乘 $\beta_{\mathrm{SimPO}}$**：注意式 `(10-11)` 是对每条回复除以**各自**长度 $|y_w|$ 和 $|y_l|$，然后统一减去目标边距 $\gamma$。
-2. **术语防混**：本算法是无参考偏好优化 `SimPO`，区别于同声传译强化学习 `SimPOTrans`。
+2. **术语防混**：本算法是无参考偏好优化 `SimPO`，区别于同声传译强化学习 `SimEvolve`（初版名 `SimPOTrans`）。
 
 </details>
 

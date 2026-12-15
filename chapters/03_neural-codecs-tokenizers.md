@@ -325,9 +325,9 @@ $$\mathcal{L}_{\mathrm{ent}} = \underbrace{\mathbb{E}_{\mathbf{z}}\!\left[H\!\le
 
 #### 3. 二值球面量化（BSQ，`arXiv:2406.07548`）与单位圆最坏角直觉
 
-LFQ 连续输入模长无界可能令量化误差失控。**BSQ** 先把特征拉到单位球面 $\mathbf{u} = \mathbf{z}/\|\mathbf{z}\|_2$，再取符号缩放至内接超立方顶点 $\hat{\mathbf{u}} = \frac{1}{\sqrt{d}}\operatorname{sign}(\mathbf{u})$。
+LFQ 连续输入模长无界可能令量化误差失控。**BSQ** 先把特征拉到单位球面 $\mathbf{u} = \mathbf{z}/\|\mathbf{z}\|_2$，再取符号缩放至内接超立方顶点 $\hat{\mathbf{u}} = \frac{1}{\sqrt{d}}\operatorname{sign}(\mathbf{u})$。 零向量没有方向。教学代码默认拒绝范数小于 $10^{-8}$ 的输入。若直接用这个阈值代替分母，投影结果可能不再是单位向量，下面的误差界就不适用。单个坐标恰为零时，本例取正号。
 
-用二维单位圆看最坏情形：当 $\mathbf{u} = (1, 0)$ 落在正东坐标轴上，距最近四角顶点 $(\pm\frac{1}{\sqrt{2}}, \pm\frac{1}{\sqrt{2}})$ 夹角恰为 $45^\circ$，此时 $\|\mathbf{u}\|_1 = 1$ 取最小。由范数不等式 $\|\mathbf{u}\|_1 \ge \|\mathbf{u}\|_2 = 1$ 推出严格误差上界：
+用二维单位圆看最坏情形：当 $\mathbf{u} = (1, 0)$ 落在正东坐标轴上，距最近四角顶点 $(\pm\frac{1}{\sqrt{2}}, \pm\frac{1}{\sqrt{2}})$ 夹角恰为 $45^\circ$，此时 $\|\mathbf{u}\|_1 = 1$ 取最小。由范数不等式 $\|\mathbf{u}\|_1 \ge \|\mathbf{u}\|_2 = 1$ 推出可取等的误差上界：
 
 $$\hat{\mathbf{u}} = \frac{1}{\sqrt{d}}\operatorname{sign}\!\left(\frac{\mathbf{z}}{\|\mathbf{z}\|_2}\right), \qquad \|\mathbf{u} - \hat{\mathbf{u}}\|_2^2 = 2 - 2\langle \mathbf{u}, \hat{\mathbf{u}} \rangle = 2 - \frac{2}{\sqrt{d}}\|\mathbf{u}\|_1 \le 2\left(1 - \frac{1}{\sqrt{d}}\right) \tag{3-17}$$
 
@@ -364,7 +364,7 @@ $d = 1$ 时上界归零；$d = 13$（FocalCodec，$V = 8{,}192$）时理论上�
 | [`ch03_fsq_3level.wav`](../codes/chapters/ch03/audio/ch03_fsq_3level.wav) | $-18.12$ / $-1.41$ | $1.0672$ | 元音过渡处 | 25 Hz FSQ $[3]^6$（$V=729$）：3 档粗格点在滑音处产生跃变台阶 |
 | [`ch03_fsq_8level.wav`](../codes/chapters/ch03/audio/ch03_fsq_8level.wav) | $-20.34$ / $-4.85$ | $0.7873$ | 全段对比 | 25 Hz FSQ $[8]^6$（$V=262{,}144$）：细格点平滑自然、本组损失最低 |
 
-> **由点及面听觉启示**：按顺序试听 `q1 → q2 → q4`，能亲耳验证图 14 的边际递减——从 $Q=1$ 升到 $Q=2$ 改善最剧烈，往后精修高频细节；对比 `fsq_3level` 与 `fsq_8level`，则直观说明单码本无查表方案靠加密每维刻度即可消除台阶、免去多层残差堆叠。
+> **如何归因**。RVQ 的 50、100 和 200 bps 只计索引。生成器用这条语音拟合码本和 FSQ 投影，重建时借用参考相位。RVQ 三档相位扰动上限分别为 0.65、0.35、0.12 rad，FSQ 两档为 0.42、0.06 rad。听到的改善同时包含量化与相位变化。
 
 ---
 

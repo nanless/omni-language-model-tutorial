@@ -197,7 +197,7 @@ Full backbone architectures for **Kimi-Audio**, **Mistral Voxtral** (40-min wind
 
 ### 7.2.2 General Audio Understanding and Reasoning Leaderboards (2025–2026 Snapshot)
 
-Check the version, column and decoding mode of each MMAU score (`arXiv:2410.19168`). The [MMAU leaderboard](https://sakshi113.github.io/mmau_homepage/) lists MiMo-Audio (7B) at 81.68% on Sound and 74.70% overall for `v05.15.25` test-mini. A subscore cannot establish overall improvement. Keep direct decoding and `+Think` results separate.
+Check the checkpoint, split and decoding mode for MMAU (`arXiv:2410.19168`). The [leaderboard](https://sakshi113.github.io/mmau_homepage/) lists MiMo-Audio (7B) at 81.68% on Sound and 74.70% overall for `v05.15.25` test-mini. [Table 8 of the report](https://arxiv.org/html/2512.23808v1) gives 82.58% on Sound and 74.90% overall for MiMo-Audio-7B-Instruct. The board omits the Instruct suffix. The names alone cannot establish checkpoint identity. Keep direct decoding and `+Think` separate too.
 
 The table below distills 7 Pareto anchors from our December 2026 snapshot. Full 20-model breakdowns, AudioBench/AIR-Bench sub-scores, and license checks reside in [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json) `matrix_4`, Chapter 14 §14.4–§14.5, and [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md):
 
@@ -244,12 +244,12 @@ Two frames per inter-onset interval $\Delta t=110\ \mathrm{ms}$ give a rule of t
 
 3. **Polyphonic Superposition and Hallucination**. Unlike visual scenes where foreground objects occlude background pixels, sound waves **superpose linearly** on the microphone diaphragm: $x(t) = \sum_m s_m(t)$. When speech overlaps an alarm or rain overlaps wind chimes, coarse adapters and strong text priors either drop the background source or hallucinate thunder and car horns out of broadband rain noise.
 
-Lower the volume before listening. All three clips share an export gain of 0.55. Synthesis first sets the alarm and voice mix to a peak of 0.92 and the rain and chime mix to 0.88. Identify overlapping events within each scene, then compare $A\to B$ with $B\to A$ in the third clip. The separate peak settings preclude inferring real-world level differences between scenes.
+Lower the volume before playback. The three clips share an export gain of 0.55 without per-file peak scaling of the mixes. Identify overlapping events in each scene, then compare the two event orders in the third clip. These synthetic scenes cannot establish real-world sound levels.
 
 | Listening Clip (2.400 s, 16 kHz) | RMS / Peak Level (dBFS) | Listening Timestamps & Focus Cues | Physical Mechanism & Takeaway |
 |---|---|---|---|
-| [ch07_scene_alarm_plus_voice.wav](../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav) | $-20.43$ / $-5.92$ | 5 sharp dual-tone alarms at `0.20 / 0.62 / 1.04 / 1.46 / 1.88 s` over `0.25–2.20 s` speech | Linear superposition without occlusion; low-rate front-ends miss high-frequency pulses |
-| [ch07_scene_rain_plus_chime.wav](../codes/chapters/ch07/audio/ch07_scene_rain_plus_chime.wav) | $-20.12$ / $-6.30$ | 4 ascending wind chimes at `0.22 / 0.78 / 1.34 / 1.86 s` inside steady broadband rain | Broadband noise floor invites language priors to hallucinate non-existent thunder |
+| [ch07_scene_alarm_plus_voice.wav](../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav) | $-20.84$ / $-6.33$ | 5 sharp dual-tone alarms at `0.20 / 0.62 / 1.04 / 1.46 / 1.88 s` over `0.25–2.20 s` speech | Linear superposition without occlusion; low-rate front-ends miss high-frequency pulses |
+| [ch07_scene_rain_plus_chime.wav](../codes/chapters/ch07/audio/ch07_scene_rain_plus_chime.wav) | $-23.32$ / $-9.51$ | 4 ascending wind chimes at `0.22 / 0.78 / 1.34 / 1.86 s` inside steady broadband rain | Broadband noise floor invites language priors to hallucinate non-existent thunder |
 | [ch07_temporal_order_ab_vs_ba.wav](../codes/chapters/ch07/audio/ch07_temporal_order_ab_vs_ba.wav) | $-19.11$ / $-7.06$ | Half 1: `0.14 s` alarm → `0.60 s` chime; Half 2: `1.34 s` chime → `1.94 s` alarm | Exact opposite event orders, yet global mean-pooled cosine equals `1.0` |
 
 > **Failure Boundary**: Whenever an LALM uses pooling or windowed adapters wider than inter-event gaps, even fluent clip-level captioning cannot prevent systematic errors on rapid repetition counting ($f_r < 2 / \Delta t_{\mathrm{event}}$) and sub-second temporal ordering.
@@ -902,7 +902,7 @@ Consider 6 clips of 40 frames each (240 frames total). Clips 0–3 contain singl
 <details>
 <summary>💡 Hint</summary>
 
-Broadcasting the clip-level max score back across all 40 frames marks every single frame in a positive clip as active—exploding false positives (`FP`) without changing clip-level ranking at all.
+Lower the threshold through distinct scores, admitting ties together. Average precision (AP) sums the precision at each step times the increase in recall. For one positive and one negative with equal scores, the only step has precision $1/2$ and recall rises from 0 to 1, so AP is $0.5$. Broadcasting the maximum leaves clip ranking unchanged but can label inactive frames as positive.
 
 </details>
 

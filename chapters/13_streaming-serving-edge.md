@@ -413,11 +413,11 @@ Geng 等人在 *Text Scores Do Not Establish Performance on Lexically Non-Diagno
 1. **Conformer QAT 消融（Ding 等，Google，`arXiv:2203.15952`，表 1）**。按 LibriSpeech `test-clean / test-other` 顺序，Conformer-L 的 FP32 基线 WER 为 `2.0% / 4.4%`。权重 INT4、激活 INT8（`W4A8 / I4WI8A`）得到 `2.1% / 4.4%`，仅清洁集上升 0.1 个百分点。激活也改为 INT4（`W4A4 / I4WA`）后为 `3.1% / 8.2%`，`test-other` 较基线上升 **3.8 个百分点**。Conformer-S 同一划分从 `6.1%` 升至 `12.1%`。
 2. **Whisper-small PTQ 消融（Söhler et al., `arXiv:2511.08093`, Table 2）**：相对 FP32 基线（`test-clean 3.48% / test-other 11.88%`），GPU **动态 INT8**（Optimum-Quanto）在体积减半（`-57%`）的同时将 `test-other` 控制在 **`10.65%`**（优于静态 PTQ 在 LayerNorm/Softmax 处的漂移）；但粗糙的 4-bit 量化（GPU bitsandbytes NF4 与 CPU HQQ INT4）虽减容约 70%，却在噪声集上推高 WER **`+1.61～+2.21 pp`**（升至 `13.49% / 14.09%`）。
 
-实验 `E13-09` 在 $8\ \mathrm{dB}$ 信噪比、含 4.5～6.5 kHz 高频擦音的合成语音上直接复现了这一分水岭：`W4A8` 的编码激活 SQNR 达 **`26.71 dB`**、重建 SI-SDR 为 **`26.57 dB`**、擦音频带误差低至 **`-18.84 dB`**；切换 `W4A4` 后，16 级粗糙激活台阶直接抹平弱能量擦音，激活 SQNR 暴跌至 **`8.59 dB`**，重建 SI-SDR 跌至 **`9.89 dB`**，高频擦音失真飙升 `+16.78 dB` 至 **`-2.06 dB`**。
+实验 `E13-09` 在 $8\ \mathrm{dB}$ 信噪比、含 4.5～6.5 kHz 高频擦音的合成语音上直接复现了这一分水岭：`W4A8` 的编码激活 SQNR 达 **`26.71 dB`**、重建 SI-SDR 为 **`26.57 dB`**、擦音频带误差低至 **`-18.84 dB`**；切换 `W4A4` 后，从 −7 到 +7 的 15 级对称激活台阶直接抹平弱能量擦音，激活 SQNR 暴跌至 **`8.59 dB`**，重建 SI-SDR 跌至 **`9.89 dB`**，高频擦音失真飙升 `+16.78 dB` 至 **`-2.06 dB`**。
 
 > **🎧 现场试听对照（组 B · 编码器 `W4A8` vs. `W4A4` 擦音退化，16 kHz，共享增益 `0.9892`）**
 >
-> - **安全档 `W4A8`**：[ch13_encoder_w4a8_fricative_clean.wav](../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav)（WAV SI-SDR **`24.03 dB`**，核 `26.57 dB`；擦音误差 `-15.94 dB`）
+> - **安全档 `W4A8`**：[ch13_encoder_w4a8_fricative_clean.wav](../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav)（加试听淡变前的 SI-SDR **`24.03 dB`**，核 `26.57 dB`；擦音误差 `-15.94 dB`）
 > - **崩塌档 `W4A4`**：[ch13_encoder_w4a4_fricative_degraded.wav](../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav)（SI-SDR 跌至 **`8.86 dB`**，擦音误差恶化至 **`-1.01 dB`**）
 > - **精确听感锚点**：全段共 5 个含噪（8 dB SNR）音节，重点盯住 **`0.08–0.18 s`**（5.8 kHz `/s/`）、**`1.08–1.18 s`**（5.9 kHz）与 **`2.10–2.20 s`**（5.6 kHz）三处 95 ms 高频擦音起音——`W4A8` 齿音清晰锐利，切换 `W4A4` 后高频起音瞬间糊成一团粗糙的沙粒底噪。
 
@@ -519,7 +519,7 @@ Kawamura 等人的 **`BitTTS`**（`arXiv:2506.03515`，表 1）在改造的 JETS
    工程实现通过边界参数化 $f_\theta(\mathbf{z}_\tau,\tau) = c_{\mathrm{skip}}(\tau)\mathbf{z}_\tau + c_{\mathrm{out}}(\tau)F_\theta(\mathbf{z}_\tau,\tau)$（满足 $c_{\mathrm{skip}}(1)=1, c_{\mathrm{out}}(1)=0$）严格锁死端点恒等，并用指数滑动平均（EMA）目标网络 $\theta^-$ 稳定自洽训练。FlashSpeech 将潜在一致性训练与对抗损失结合，把零样本语音合成压至 **1～2 步**（较基线扩散提速约 $20\times$）。
 2. **Rectified Flow 拉直与 CFG 消除蒸馏（如 VoiceFlow `2309.05027`、ZipVoice `2506.13053`）**：先通过重流配对 $(\mathbf{z}_0, \mathbf{z}_1)$ 把弯曲轨迹拉直，再按全局符号 `N5` 的形式 A（$w_{\mathrm{cfg}} \ge 1$，$w_{\mathrm{cfg}} = 1$ 退化为无引导条件速度）把教师网络两路前向算出的引导速度直接蒸馏进单路学生网络 $\mathbf{v}_\phi(\mathbf{z}_\tau, \tau, \mathbf{c}, w_{\mathrm{cfg}})$：
    $$\mathbf{v}_{\mathrm{cfg}}(\mathbf{z}_\tau, \tau, \mathbf{c}) = w_{\mathrm{cfg}}\,\mathbf{v}_{\mathrm{teach}}(\mathbf{z}_\tau, \tau, \mathbf{c}) - (w_{\mathrm{cfg}} - 1)\,\mathbf{v}_{\mathrm{teach}}(\mathbf{z}_\tau, \tau, \varnothing) \tag{13-15}$$
-   结合轻量 Zipformer 主干，**ZipVoice-Distill** 彻底消除了 $2\times$ CFG 推理税，相比 DiT 流匹配基线取得高达 **$30\times$ 提速**。
+   [ZipVoice 表 II](https://arxiv.org/html/2506.13053v3)用 3 s 提示合成 10 s 语音。比较 F5-TTS（32 NFE）与 123M 的 ZipVoice-Distill（4 NFE），在 NVIDIA H20 上将两者的 RTF 相除，得到 $0.2958/0.0125\approx23.7$ 倍。换成 Xeon Platinum 8457C 单线程，表中数据给出 $37.284/1.2202\approx30.56$ 倍。论文相邻段写 32.6 倍，此处按表值复算。
 3. **Shortcut 模型（Frans et al., `arXiv:2410.12557`）**：让速度场同时以当前流时刻 $\tau$ 与步长 $\delta$ 为条件，记作 $\mathbf{s}_\theta(\mathbf{z}_\tau, \tau, \delta)$。步长 $\delta \to 0$ 时退化为标准瞬时流匹配速度 $\mathbf{v}_\theta$；对有限步长 $\delta > 0$，施加一条极其简洁的**二元步长自洽约束**——跨一步 $2\delta$ 的平均速度等于连续两步 $\delta$ 的速度均值：
    $$\mathbf{s}_\theta(\mathbf{z}_\tau, \tau, 2\delta) = \frac{1}{2}\Bigl[\mathbf{s}_\theta(\mathbf{z}_\tau, \tau, \delta) + \mathbf{s}_\theta\!\bigl(\mathbf{z}_\tau + \delta\,\mathbf{s}_\theta(\mathbf{z}_\tau, \tau, \delta),\; \tau + \delta,\; \delta\bigr)\Bigr] \tag{13-16}$$
    实验 `E13-13` 验证精确流场满足式 `(13-16)` 的残差严格为 **`0.0`**。
@@ -543,8 +543,8 @@ Kawamura 等人的 **`BitTTS`**（`arXiv:2506.03515`，表 1）在改造的 JETS
 |---|---|---|---|---|
 | **CoMoSpeech / FlashSpeech** | `2305.06908` / `2404.14700` | 一致性蒸馏 / 潜在一致性 + 对抗训练 | 1～2 步 | 较扩散基线提速 `20×～150×` |
 | **Consistency FM / Align Your Flow** | `2407.02398` / `2506.14603` | 直线流速度一致与连续时间流映射蒸馏 | 1～4 步 | 理论统一流拉直与跨步连续流映射 |
-| **ZipVoice-Distill** | `arXiv:2506.13053` | Zipformer 向量场 + CFG 消除流蒸馏 | 4～8 步（单路） | 消除 $2\times$ CFG 税，较 DiT 流匹配提速 **`30×`** |
-| **DMD2 → DMOSpeech 1 / 2** | `2405.14867` / `2507.14988` | 分布匹配蒸馏 + 直接指标优化 / GRPO 时长 | 2～4 步 | 少步零样本 TTS 质量反超多步扩散教师 |
+| **ZipVoice-Distill** | `arXiv:2506.13053` | Zipformer 向量场与 CFG 蒸馏 | 4 NFE | 相对 F5-TTS 的 32 NFE，H20 加速约 23.7 倍，单线程 Xeon 约 30.56 倍（表 II） |
+| **DMD2 → DMOSpeech 1 / 2** | `2405.14867` / `2507.14988` | 分布匹配蒸馏，第二版用 GRPO 优化时长 | 常规学生 4 步 | [第二版教师引导](https://arxiv.org/html/2507.14988v1)先用教师约 6～14 步，再接学生 2～3 步，计时须覆盖两段 |
 | **IntMeanFlow / Latent MeanFlow** | `2510.07979` / `2606.18072` | 免 JVP 积分均值速度 / 潜空间 1 步声码器 | **1～3 步** | 前者免 JVP，后者的 RTF 相对多步基线最高改善 **`17×`** |
 | **CALM / Pocket-TTS** | `2509.06926` / `2505.18825` | 连续 VAE + 小型 MLP 拉格朗日自蒸馏（LSD） | **1～少步** | 100M 在 M4 双核 CPU 达 **`6×` 实时**、`~200 ms` TTFA |
 
@@ -726,8 +726,8 @@ $$\begin{aligned}
 | **组 A · §13.3.4**（增益 `1.0482`） | [ch13_ref_fp32_speech.wav](../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav) | $-14.836$ / $-2.445$ | FP32 干净基线，谐波与 4.3–5.7 kHz 擦音清脆 |
 | **组 A · §13.3.4**（增益 `1.0482`） | [ch13_vocoder_mixed_int8_fp32tail.wav](../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav) | $-14.824$ / $-2.414$ | 模拟内层 INT8 与尾层 FP32，SI-SDR `38.63 dB` |
 | **组 A · §13.3.4**（增益 `1.0482`） | [ch13_vocoder_full_int4_buzz.wav](../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav) | $-14.534$ / $-1.412$ | 全 INT4 声码器：SI-SDR 跌至 `10.10 dB`，金属蜂鸣 `+17.87 dB` |
-| **组 B · §13.3.3**（增益 `0.9892`） | [ch13_encoder_w4a8_fricative_clean.wav](../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav) | $-15.580$ / $-1.625$ | 编码器 `W4A8`（8 dB SNR）：SI-SDR `24.03 dB`，擦音清晰 |
-| **组 B · §13.3.3**（增益 `0.9892`） | [ch13_encoder_w4a4_fricative_degraded.wav](../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav) | $-15.807$ / $-1.412$ | 编码器 `W4A4`：SI-SDR `8.86 dB`，高频擦音糊成沙噪 |
+| **组 B · §13.3.3**（增益 `0.9892`） | [ch13_encoder_w4a8_fricative_clean.wav](../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav) | $-15.586$ / $-1.625$ | 编码器 `W4A8`（8 dB SNR）：SI-SDR `24.03 dB`，擦音清晰 |
+| **组 B · §13.3.3**（增益 `0.9892`） | [ch13_encoder_w4a4_fricative_degraded.wav](../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav) | $-15.809$ / $-1.412$ | 编码器 `W4A4`：SI-SDR `8.86 dB`，高频擦音糊成沙噪 |
 | **组 C · §13.4.1**（增益 `0.5254`） | [ch13_ode_16step_reference.wav](../codes/chapters/ch13/audio/ch13_ode_16step_reference.wav) | $-15.437$ / $-4.804$ | 16 步中点 ODE 参考，5 音节共振峰过渡清晰 |
 | **组 C · §13.4.1**（增益 `0.5254`） | [ch13_ode_2step_naive_euler_collapse.wav](../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav) | $-11.355$ / $-1.412$ | 朴素 2 步 Euler：SI-SDR `-2.74 dB`，严重发闷走音 |
 | **组 C · §13.4.1**（增益 `0.5254`） | [ch13_ode_2step_meanflow_clean.wav](../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav) | $-15.424$ / $-4.829$ | 2 步 MeanFlow：SI-SDR `43.26 dB`，8× 减步纯净还原 |

@@ -316,9 +316,9 @@ $$\mathcal{L}_{\mathrm{ent}} = \underbrace{\mathbb{E}_{\mathbf{z}}\!\left[H\!\le
 
 #### 3. Binary Spherical Quantization (BSQ, `arXiv:2406.07548`) and Unit-Circle Worst-Angle Intuition
 
-Unbounded LFQ norms can let quantization error blow up. **BSQ** first projects onto the unit sphere $\mathbf{u} = \mathbf{z}/\|\mathbf{z}\|_2$, then signs onto inscribed hypercube corners $\hat{\mathbf{u}} = \frac{1}{\sqrt{d}}\operatorname{sign}(\mathbf{u})$.
+Unbounded LFQ norms can let quantization error blow up. **BSQ** first projects onto the unit sphere $\mathbf{u} = \mathbf{z}/\|\mathbf{z}\|_2$, then signs onto inscribed hypercube corners $\hat{\mathbf{u}} = \frac{1}{\sqrt{d}}\operatorname{sign}(\mathbf{u})$. A zero vector has no direction. The teaching code rejects norms below $10^{-8}$ by default. Clamping the denominator instead could leave the projection inside the sphere and invalidate the bound. For an individual zero coordinate, this example takes the positive sign.
 
-Picture the 2D unit circle's worst case: when $\mathbf{u} = (1, 0)$ points along an axis, it sits $45^\circ$ from the nearest corner $(\pm\frac{1}{\sqrt{2}}, \pm\frac{1}{\sqrt{2}})$, minimizing $\|\mathbf{u}\|_1 = 1$. Since $\|\mathbf{u}\|_1 \ge \|\mathbf{u}\|_2 = 1$, squared error obeys a strict upper bound:
+Picture the 2D unit circle's worst case: when $\mathbf{u} = (1, 0)$ points along an axis, it sits $45^\circ$ from the nearest corner $(\pm\frac{1}{\sqrt{2}}, \pm\frac{1}{\sqrt{2}})$, minimizing $\|\mathbf{u}\|_1 = 1$. Since $\|\mathbf{u}\|_1 \ge \|\mathbf{u}\|_2 = 1$, squared error obeys a tight upper bound:
 
 $$\hat{\mathbf{u}} = \frac{1}{\sqrt{d}}\operatorname{sign}\!\left(\frac{\mathbf{z}}{\|\mathbf{z}\|_2}\right), \qquad \|\mathbf{u} - \hat{\mathbf{u}}\|_2^2 = 2 - 2\langle \mathbf{u}, \hat{\mathbf{u}} \rangle = 2 - \frac{2}{\sqrt{d}}\|\mathbf{u}\|_1 \le 2\left(1 - \frac{1}{\sqrt{d}}\right) \tag{3-17}$$
 
@@ -355,7 +355,7 @@ These $6$ deterministic $16\ \mathrm{kHz}$, $2.56\ \mathrm{s}$ clips come from [
 | [`ch03_fsq_3level.wav`](../codes/chapters/ch03/audio/ch03_fsq_3level.wav) | $-18.12$ / $-1.41$ | $1.0672$ | Vowel transitions | 25 Hz FSQ $[3]^6$ ($V=729$): coarse 3-level grid causes pitch steps |
 | [`ch03_fsq_8level.wav`](../codes/chapters/ch03/audio/ch03_fsq_8level.wav) | $-20.34$ / $-4.85$ | $0.7873$ | Full comparison | 25 Hz FSQ $[8]^6$ ($V=262{,}144$): dense grid sounds smooth, lowest loss |
 
-> **Auditory Takeaway**: Stepping through `q1 → q2 → q4` lets you hear Figure 14's diminishing returns—the biggest leap occurs from $Q=1$ to $Q=2$, with later stages polishing high-frequency detail. Contrasting `fsq_3level` against `fsq_8level` confirms that tightening per-axis grid density eliminates stepping inside a single lookup-free codebook.
+> **Interpreting the comparison.** The RVQ rates of 50, 100 and 200 bps count indices only. The generator fits codebooks and the FSQ projection on this clip and reuses its phase. Phase jitter bounds also vary, from 0.65 to 0.35 to 0.12 rad for RVQ and from 0.42 to 0.06 rad for FSQ. Both quantization and phase affect the sound.
 
 ---
 

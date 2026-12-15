@@ -195,7 +195,7 @@ E_{\mathrm{dB}}[\ell] = 20 \log_{10}\!\left(\max\!\left(E_{\mathrm{rms}}[\ell],\
 \tag{2-9}
 $$
 
-**探针二：归一化自相关基频估计**。浊音元音由声带周期振动驱动，基频 $f_0$ 决定语调、情绪与汉语四声，成年男性约 $80\text{–}180\ \mathrm{Hz}$，成年女性约 $165\text{–}255\ \mathrm{Hz}$。对去均值帧 $\tilde{x}_\ell[n] = x[\ell H + n] - \bar{x}_\ell$，在滞后区间 $m \in [\lfloor f_s / f_{0,\max} \rfloor,\; \lceil f_s / f_{0,\min} \rceil]$ 上计算归一化自相关，并在主峰 $m^*$ 附近做三点抛物线插值获得亚采样点精度：
+**探针二：归一化自相关基频估计**。浊音元音由声带周期振动驱动，基频 $f_0$ 决定语调、情绪与汉语四声，成年男性约 $80\text{–}180\ \mathrm{Hz}$，成年女性约 $165\text{–}255\ \mathrm{Hz}$。对去均值帧 $\tilde{x}_\ell[n] = x[\ell H + n] - \bar{x}_\ell$，在滞后区间 $m \in [\lceil f_s / f_{0,\max}-0.5 \rceil,\; \lfloor f_s / f_{0,\min}+0.5 \rfloor]$ 上计算归一化自相关，并在主峰 $m^*$ 附近做三点抛物线插值获得亚采样点精度：
 
 $$
 r_\ell[m] = \frac{\sum_{n=0}^{N_{\mathrm{win}}-1-m} \tilde{x}_\ell[n]\,\tilde{x}_\ell[n+m]}{\sqrt{\sum_{n=0}^{N_{\mathrm{win}}-1-m}\tilde{x}_\ell[n]^2 \cdot \sum_{n=0}^{N_{\mathrm{win}}-1-m}\tilde{x}_\ell[n+m]^2} + \epsilon}, \qquad
@@ -205,7 +205,7 @@ $$
 
 其中抛物线偏移为 $\delta_{\mathrm{parab}} = \frac{r_\ell[m^*-1] - r_\ell[m^*+1]}{2(r_\ell[m^*-1] - 2r_\ell[m^*] + r_\ell[m^*+1])}$，它通过将二次曲线 $a\delta^2 + b\delta + c$ 拟合到三点 $(-1, y_-)$、$(0, y_0)$ 与 $(+1, y_+)$ 并取顶点 $\delta_{\mathrm{parab}} = -b/(2a)$ 导出。
 
-工程中常见**半倍频误判**：周期信号在真周期 $T_0$ 和倍周期 $2T_0$ 处均有高自相关峰，噪声常让 $2T_0$ 略高而误判为 $f_0 / 2$。在 `stft_mel.py` 的 `estimate_f0_autocorr` 中，选取满足 $r_\ell[m] \ge 0.92 \max r_\ell$ 的**最早局部极大值**即可消除半倍频跳变，在 `E02-04` 上测得平均绝对基频误差仅 $0.092\ \mathrm{Hz}$。
+周期信号在真周期 $T_0$ 和倍周期 $2T_0$ 都可能出现强峰。若后者略高，直接取最大值会把基频估成 $f_0/2$。`estimate_f0_autocorr` 优先选满足 $r_\ell[m]\ge0.92\max r_\ell$ 的最早局部峰。搜索区间两端各多算一个邻点，只用于判峰和插值。例如在 16 kHz 下，399 Hz 的周期约为 40.10 个采样点。漏查 400 Hz 上界对应的滞后 40，就可能误选滞后 80。`E02-04` 的合成信号上，平均绝对误差约为 $0.092\ \mathrm{Hz}$。
 
 **探针三：梅尔伪逆与 Griffin-Lim 相位重建**。从 $80$ 维梅尔功率谱 $\mathbf{P}_{\mathrm{mel}} = \mathbf{W}_{\mathrm{mel}} |\mathbf{X}|^2$ 反推 $201$ 维线性频点功率是欠定问题。式 (2-11) 的**阻尼右伪逆**逐帧求解带二范数平方惩罚的最小二乘问题。以单个单位权重和单位观测为例，最小化 $(z-1)^2+\lambda z^2$ 得 $z=1/(1+\lambda)$。正则强度 $\lambda>0$ 时解会收缩，令 $\lambda\to0^+$ 才得到原问题的最小范数最小二乘解。程序另将负功率截为零，开平方后进入 **Griffin-Lim 四步循环**。
 
@@ -911,7 +911,7 @@ $$
 <details>
 <summary>💡 提示</summary>
 
-1. 基频在 $125\text{–}175\ \mathrm{Hz}$ 波动，对应 $16\ \mathrm{kHz}$ 周期滞后 $m \in [91, 128]$ 采样点；注意寻找满足 $r_\ell[m] \ge 0.92\max r_\ell$ 的**最早局部峰**以防半倍频误判。
+1. 基频在 $125\text{–}175\ \mathrm{Hz}$ 波动，对应 $16\ \mathrm{kHz}$ 周期滞后 $m \in [91, 128]$ 采样点；注意寻找满足 $r_\ell[m] \ge 0.92\max r_\ell$ 的**最早局部峰**以降低半倍频误判风险。
 2. **易错点**：Griffin-Lim 前须在幅度谱两端补静音帧再截回原长，防止 Hann 窗边界平方和趋零触发数值爆炸。
 
 </details>

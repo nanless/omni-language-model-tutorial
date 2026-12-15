@@ -391,7 +391,7 @@ Writing $\Delta_{\mathrm{SimPO}} = \frac{\beta_{\mathrm{SimPO}}}{|y_w|}\ln\pi_\t
 
 In experiment `E10-09`, on the same 2:1 duration pair (`160` vs. `80` tokens, $\beta_{\mathrm{SimPO}}=2.0,\ \gamma=0.3$), SimPO yields normalized rewards `-2.20` vs. `-2.70` and a clean positive margin `+0.20` (loss `0.598139`). Doubling both durations and total log-likelihoods produces exact **`0.0`** loss change, proving strict scale invariance.
 
-> **Critical Disambiguation (`SimPO` vs. `SimPOTrans`)**: Strictly distinguish the preference-optimization algorithm **SimPO** (`arXiv:2405.14734`) from the 2026 simultaneous speech translation paper **`SimPOTrans`** (Tan et al., `arXiv:2610.35042`). `SimPOTrans` introduces a two-stage RL policy-optimization recipe adapting offline models to streaming simultaneous translation; the prefix `Sim` stands for *Simultaneous Translation*, **not** the reference-free SimPO loss.
+> **SimPO and the translation paper.** SimPO (`arXiv:2405.14734`) optimizes preferences without a reference model. Tan et al. called their simultaneous translation method [SimPOTrans](https://arxiv.org/abs/2610.35042v1) in version 1 and **SimEvolve** in [version 2](https://arxiv.org/abs/2610.35042v2). It adapts an offline translation model in two reinforcement learning stages (§5.3.4).
 
 A second industrial hurdle is **missing preference pairs**. Live voice-support and TTS telemetry provide abundant unary thumbs-up/down labels (mispronounced clips or high-satisfaction recordings) without matched winner-loser pairs for the identical utterance.
 
@@ -999,7 +999,7 @@ Before launching multimodal SFT, preference optimization, or audio RL at cluster
 |---|---|---|---|
 | **Zero-regression speech SFT (small/mid GPU)** | Frozen LLM + MoLoRA (Phi-4-Multimodal) or self-distillation (DiVA / DeSTA2.5 / SALAD) | Bypass audio adapters on text paths; audit forgetting via `IFEval-Audio`/`Speech-IFEval` | Ch. 9 §9.1; `HB-03`; `HB-07` Workshop 2 |
 | **Native omni pretraining & wild data curation** | 5-stage curriculum + 4-layer CI license gate + acoustic MinHash + `~50%` text replay | Full scaling laws, curation funnels, A/V sync, and collapse defenses live in Chapter 9 | **Chapter 9 (full)**; `HB-06 §1A` |
-| **Offline TTS & expressive dialogue alignment** | SimPO (wide duration spread / VRAM saving), KTO/TKTO (unpaired logs), or `UltraVoice` | Audit length ratios against rushed speech; distinguish SimPO vs. `SimPOTrans` | Ch. 6 4D reward interface |
+| **Offline TTS & expressive dialogue alignment** | SimPO (wide duration spread / VRAM saving), KTO/TKTO (unpaired logs), or `UltraVoice` | Audit length ratios against rushed speech; distinguish SimPO vs. `SimEvolve` (originally `SimPOTrans`) | Ch. 6 4D reward interface |
 | **Discrete or flow-matching TTS online RL** | Discrete tokens: **DiffRO**; continuous flow: **Flow-GRPO / DanceGRPO / DMOSpeech 2** | Hold DiffRO $T_g \in [0.5, 1.0]$; bound Flow-GRPO SDE noise; audit real vocoder waveforms | Ch. 3 FSQ/RVQ; Ch. 6 CFM; [App. C §22.1](22_appendix-advanced-math.md#sec-22-1) |
 | **Dense/MoE audio reasoning & full-duplex RL** | Dense: **GRPO / DAPO / Dr. GRPO**; MoE: **GSPO / SAPO / CISPO**; CoT: **MGRD**; duplex: **DuplexPO** | GSPO $\varepsilon \approx 4\times 10^{-4}$; DAPO dynamic filter & Clip-Higher; lock DuplexPO $W_i$ | Ch. 7 CoT; [Ch. 11](11_full-duplex-dialogue.md) duplex; [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) |
 | **Open multi-turn natural spoken dialogue** | **Post-RLVR Triad**: RLVR for objective accuracy + **Rubric Gen-RM Audio RLHF** (`Step-Audio-R1.5` / `StepAudio 2.5`) | Avoid closed-form "answering-machine" degradation; audit on `Audio MultiChallenge` | [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) §2.6/§3.2; `TRL`/`OpenRLHF` |
@@ -1336,7 +1336,7 @@ Apply reference-free SimPO (Eq. `(10-11)`, $\beta_{\mathrm{SimPO}} = 2.0$, $\gam
 <summary>💡 Hint</summary>
 
 1. **Divide by individual lengths first**: Eq. `(10-11)` normalizes each utterance by its own token length $|y_w|$ or $|y_l|$ before multiplying by $\beta_{\mathrm{SimPO}}$ and subtracting $\gamma$.
-2. **Terminology check**: Reference-free preference loss `SimPO` is completely distinct from simultaneous speech translation RL `SimPOTrans`.
+2. **Terminology check**: Reference-free preference loss `SimPO` is completely distinct from simultaneous speech translation RL `SimEvolve` (originally `SimPOTrans`).
 
 </details>
 

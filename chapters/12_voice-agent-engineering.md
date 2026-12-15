@@ -135,7 +135,7 @@ $$\underbrace{[\mathrm{audio}_t]\;[\mathrm{video}_t]}_{\text{1 s perceptual toke
 | `task_send`（`mode=fork`） | 发起只读旁路查询（例如顺带问行李额度） | 派生只读分支运行，**主执行代际 $g$ 保持不变**，不打断主任务 |
 | `task_resolve` | 取消任务，或回复待审批权限 / 澄清问题 | 审批通过则恢复主运行；取消或拒绝则置终态并递增代际封锁迟到回调 |
 
-当用户口头说“把刚才那个停掉”或“改成周三直飞”时，运行时不靠大模型猜测目标，而是执行 **确定性目标解析器**（算法核实现见 [`turn_rollback_memory.py`](../codes/chapters/ch12/core/turn_rollback_memory.py)）：带名称指代先查活跃任务板，再查近期完结窗口；省略名称时仅当活跃任务唯一才锁定，存在多个活跃任务则返回歧义提示并列出候选名请小脑反问；遇“全部 / all”则批量作用于活跃任务。
+当用户口头说“把刚才那个停掉”或“改成周三直飞”时，运行时不靠大模型猜测目标，而是执行 **确定性目标解析器**（算法核实现见 [`turn_rollback_memory.py`](../codes/chapters/ch12/core/turn_rollback_memory.py)）：带名称指代先查活跃任务板，再查近期完结窗口；省略名称时仅当活跃任务唯一才锁定，存在多个活跃任务则返回歧义提示并列出候选名请小脑反问；教学账本仅在取消时用“全部 / all”批量处理活跃任务，审批须逐项回复。
 
 下面严格定义 Gander 运行时避免“异步竞态双讲污染”的核心安全不变量——**执行代际围栏（Execution-Generation Fencing）**：
 
@@ -145,11 +145,11 @@ $$\underbrace{[\mathrm{audio}_t]\;[\mathrm{video}_t]}_{\text{1 s perceptual toke
 
 把这一状态转换与围栏规则写成形式化定义：记任务 $j$ 的账本状态为元组 $\mathcal{S}_j = (\sigma_j,\, g_j,\, \mathcal{F}_j)$，其中 $\sigma_j \in \{\mathrm{running},\,\mathrm{awaiting\_permission},\,\mathrm{completed},\,\mathrm{cancelled}\}$ 表示生命周期状态，$g_j \in \mathbb{Z}_{+}$ 为单调递增的主执行代际，$\mathcal{F}_j$ 为只读旁路集合。
 
-对任意来自后台大脑、携带运行代际 $r$ 与分支标记 $b_{\mathrm{fork}} \in \{0, 1\}$ 的异步事件 $e = (j, r, b_{\mathrm{fork}}, \mathrm{payload})$，投递准入函数 $\mathcal{A}(e; \mathcal{S}_j)$ 定义为：
+对任意来自后台大脑、携带运行代际 $r$ 与分支标记 $b_{\mathrm{fork}} \in \{0, 1\}$ 的异步事件 $e = (j, r, b_{\mathrm{fork}}, \mathrm{payload})$，检查取消状态与执行代际的初筛函数 $\mathcal{A}(e; \mathcal{S}_j)$ 定义为：
 
 $$\mathcal{A}(e; \mathcal{S}_j) = \mathbb{I}\!\left[\sigma_j \notin \{\mathrm{cancelled}\}\right] \cdot \Big(\, b_{\mathrm{fork}} + (1 - b_{\mathrm{fork}})\,\mathbb{I}\!\left[r = g_j\right] \Big) \in \{0, 1\} \tag{12-2}$$
 
-式 `(12-2)` 只排除 `cancelled` 而非限定 `running`，是因为在主路刚 `completed` 前发出的只读旁路（$b_{\mathrm{fork}}=1$，如查行李额）只要未被显式取消仍应放行，而重复的主路终态则由已完成运行记录拦截。账本同步按任务号、运行号与事件号去重；同代可连续上报进度，未带事件号的进度无法可靠去重。
+式 `(12-2)` 允许主路进入 `completed` 后，先前发出的只读旁路（$b_{\mathrm{fork}}=1$，如查行李额）继续返回结果。教学账本另行拦截重复终态，并按任务号、运行号和事件号去重。进度消息缺少事件号时无法可靠去重。等待审批时暂停接收主路结果，主路改向即撤销旧问题。审批回复携带绑定任务、代际和本次请求的标识，只有该指代范围内的首次请求可省略标识。
 
 为了把式 `(12-2)` 的布尔逻辑一眼看透，直接核对下表四种典型异步回包真值（对应旅客连续两次改口至“周四早班直飞”并顺带查行李额的场景，$g_j = 3$）：
 
@@ -160,7 +160,7 @@ $$\mathcal{A}(e; \mathcal{S}_j) = \mathbb{I}\!\left[\sigma_j \notin \{\mathrm{ca
 | `running` | `1`（旁路 `fork`） | $r = 1 \ne g_j = 3$ | **`1`（放行）** | 只读行李额度查询不依赖主路代际，照常播报 |
 | `cancelled` | `1` 或 `0`（任意） | 任意 | **`0`（全封锁）** | 旅客已取消整项任务，主路与旁路结果一并拦截 |
 
-**退化极限与安全性质自检**：若任务无中途改口或取消，恒有 $r = g_j = 1$ 且 $\sigma_j = \mathrm{running}$，式 `(12-2)` 恒等于 `1` 退化为普通异步回调；一旦 `task_send(main)` 推进 $g_j \leftarrow g_j + 1$，所有历史主路回调因 $r < g_j$ 严格归零；一旦 `task_resolve(cancel)` 置终态，首因子归零全盘封锁。
+**退化极限与安全性质自检**：若主路仍在运行且未曾改向，则 $r = g_j = 1$ 且 $\sigma_j = \mathrm{running}$，式 `(12-2)` 恒等于 `1` 退化为普通异步回调；一旦 `task_send(main)` 推进 $g_j \leftarrow g_j + 1$，所有历史主路回调因 $r < g_j$ 严格归零；一旦 `task_resolve(cancel)` 置终态，首因子归零全盘封锁。
 
 结合 **图 119** 可以把整套小脑-大脑契约与大脑工具面彻底串通：小脑仅靠 3 个窄原语发令，大脑则靠 `context_fetch`、`memory_search` 与 `share` 主动汇报进展，权限审批与澄清经 `task_resolve` 通道暂停恢复。
 
@@ -395,7 +395,7 @@ $$F(x) = \operatorname{sgn}(x)\frac{\ln(1 + \mu |x|)}{\ln(1 + \mu)}, \qquad \hat
 
 > `t = 0 ms` 异步发起 `search_flight("明早10点")` $\to$ `t = 350 ms` 播第一级垫话“好的，正在查明早十点航班” $\to$ `t = 2.0 s` 若仍未返回则触发第二级心跳“稍等，正在核对余票” $\to$ `t = 2.6 s` 接口返回并带 `WHEN_IDLE` 标记，等当前安抚句自然落地后无缝报出航班价位！
 
-生产级语音智能体正靠这两项协同机制根除工具死寂：
+下例用两种机制缩短等待时的静默。教学调度器对每个唯一的 `call_id` 只接收一次结果。打断清空队列后，重复回包不会让已丢弃的播报重新入队。
 
 1. **原生非阻塞工具协议（`NON_BLOCKING` Scheduling）**：以 `gemini-3.8/4-live`、Amazon **`Nova 2.5 Sonic`**（经 AWS Strands Bidi Agents 异步挂载）与 NemotronLabs VoiceChat 为代表，发起外部调用后对话流不停顿。以 Gemini Live API 为例，**标准实时模式**与**扩展思考模式**在同步/异步工具声明、返回调度及会话生命周期信号上遵循不同契约（见下表）；在支持返回调度的标准异步模式下，客户端随 `FunctionResponse` 附带三选一调度指令：
    - **`INTERRUPT`**：最高优先级，立即中止智能体当前语句并播报紧急结果（例如风控冻结警告）；
@@ -446,7 +446,7 @@ $$\begin{aligned}
 - **按播放时钟截断**。使用 [OpenAI Realtime](https://developers.openai.com/api/docs/guides/realtime-conversations) 的 WebSocket 接口时，客户端先停播，再按该条回复实际播放的时长发送 `conversation.item.truncate`，用 `audio_end_ms` 指定截点。服务端移除未播部分的转写信息，但不会返回精确对齐的已播文本。WebRTC 和 SIP 由服务端管理输出缓冲。若业务要保留完整词，仍需独立的词级时间戳。
 - **按块确认**。在 [Twilio Media Streams](https://www.twilio.com/docs/voice/media-streams/websocket-messages) 中，每块音频附带一个唯一的 `mark`。打断时先记下已确认播放的连续前缀，再发 `clear`。网关清空缓冲后也会回送待处理的标记，因此不能把随后收到的回执都计入式 `(12-10)` 的已播集合。
 
-同步地，快于实时合成还埋下了一笔容易被财务忽略的隐性支出——**打断 TTS 浪费比（Barge-In TTS Waste）**：
+**打断 TTS 浪费比（Barge-In TTS Waste）**衡量每听到一个字符浪费了多少已合成字符。若听到的字符数为零，保留原始计数，比例记为未定义（JSON 中为 `null`）。其余情况按下式计算。
 
 $$\eta_{\mathrm{waste}} = \frac{C_{\mathrm{synth}} - C_{\mathrm{heard}}}{C_{\mathrm{heard}}} \tag{12-11}$$
 

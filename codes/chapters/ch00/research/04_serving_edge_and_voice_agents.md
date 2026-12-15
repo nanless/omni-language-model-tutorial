@@ -724,7 +724,7 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
 - **双智能体投机语音 RAG（`VoiceAgentRAG`，`arXiv:2603.02206`）**：后台 *Slow Thinker* 根据对话预测后续问题，预取相关片段。前台 *Fast Talker* 先查语义缓存。命中时可跳过向量库，未命中时仍需同步检索，并将结果写回缓存。
 - **免 ASR 原生音频检索（`WavRAG` `arXiv:2502.14727` / `SpeechRAG` `arXiv:2412.16500`）**：`SpeechRAG` 将语音嵌入直接对齐至冻结 LLM 检索器；`WavRAG` 通过 `WavRetriever` 将原始音频流直接投影进共享语义检索空间，绕开 ASR 延迟与专有名词转写错误传播；`Step-Audio 2`（`arXiv:2507.16632`）亦在端到端 S2S 中原生集成音频 RAG 与音色检索。
 
-**Tier 1/2 状态机回归 QA 夹具（完整四层 QA 金字塔与双声道取证规范见第 12 章 `§12.5.2`）**：将下方脚本保存为 `test_duplex_qa.py` 并运行 `pytest -q test_duplex_qa.py`，可一次性回归“短回馈词保流 + 真打断毫秒截断 + 代际围栏拦脏回调”三条生产红线：
+**Tier 1/2 状态机回归夹具**（四层 QA 与双声道取证见第 12 章 `§12.5.2`）。将下方脚本保存为 `test_duplex_qa.py`，运行 `pytest -q test_duplex_qa.py`，检查短回馈词保流、打断截断和过期回包拦截。每次打断只传入一次。若上游重试，须在调用前按事件号去重，否则一次打断会让代际递增两次。
 
 ```python
 # 隔离环境 QA 夹具：用显式状态机回归回馈词保流、打断毫秒截断与代际围栏拦截

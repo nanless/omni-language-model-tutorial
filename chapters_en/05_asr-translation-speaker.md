@@ -380,15 +380,15 @@ $$\mathbf{P}_{\perp} = \mathbf{I}_d - \mathbf{U}\mathbf{U}^\top, \qquad \mathbf{
 
 On the paper’s non-speech benchmarks, always-on and gated projection reduced the mean hallucination rate by **$92.21\%$** and **$88.05\%$** relative, respectively. Gating still raised LibriSpeech WER by 0.33–4.39 percentage points. A separate study steers audio encoder representations with sparse autoencoders (`arXiv:2606.07473`, see Chapter 7). In `E05-08` the two components are orthogonal by construction, so projection reduces hallucination-subspace energy from $2.4620$ to `0.0` and preserves **$100.0\%$** of speech energy.
 
-Three deterministic listening clips synthesized by [`generate_ch05_audio.py`](../codes/chapters/ch05/examples/generate_ch05_audio.py) accompany this section, sharing a single export gain of `0.9316` without per-file peak normalization (lower playback volume before listening):
+Three deterministic listening clips synthesized by [`generate_ch05_audio.py`](../codes/chapters/ch05/examples/generate_ch05_audio.py) accompany this section, sharing a single export gain of `0.9308` without per-file peak normalization (lower playback volume before listening):
 
-| Listening Clip (2.56 s, 16 kHz mono, shared gain 0.9316) | RMS / Peak (dBFS) | Exact Timestamp Listening Cues (Headphones Recommended) |
+| Listening Clip (2.56 s, 16 kHz mono, shared gain 0.9308) | RMS / Peak (dBFS) | Exact Timestamp Listening Cues (Headphones Recommended) |
 |---|---|---|
-| [ch05_clean_speech_sim.wav](../codes/chapters/ch05/audio/ch05_clean_speech_sim.wav) | $-16.07$ / $-3.11$ | `0.10–2.46 s`: hear 5 clean low-pitch syllables ($f_0\approx 122\ \mathrm{Hz}$); notice crisp `25 ms` unvoiced plosive onsets and clean inter-syllable silences |
-| [ch05_noisy_snr5_sim.wav](../codes/chapters/ch05/audio/ch05_noisy_snr5_sim.wav) | $-14.85$ / $-1.41$ | Exact $+5.0\ \mathrm{dB}$ SNR band-limited noise floor; focus on `0.52–0.58 s` and `0.98–1.12 s` where noise fills gaps and masks soft consonant bursts |
-| [ch05_silence_halluc_trigger.wav](../codes/chapters/ch05/audio/ch05_silence_halluc_trigger.wav) | $-22.88$ / $-3.05$ | Short phrase at `0.08–0.56 s`, followed by **`0.56–2.56 s` (2.0 s)** of faint 60/120 Hz mains hum (tail `-49.27 dBFS`), reproducing the un-gated AED hallucination zone |
+| [ch05_clean_speech_sim.wav](../codes/chapters/ch05/audio/ch05_clean_speech_sim.wav) | $-16.08$ / $-3.12$ | `0.10–2.46 s`: hear 5 clean low-pitch syllables ($f_0\approx 122\ \mathrm{Hz}$); notice crisp `25 ms` unvoiced plosive onsets and clean inter-syllable silences |
+| [ch05_noisy_snr5_sim.wav](../codes/chapters/ch05/audio/ch05_noisy_snr5_sim.wav) | $-14.86$ / $-1.41$ | Whole-clip $+5.0\ \mathrm{dB}$ SNR band-limited noise floor; focus on `0.52–0.58 s` and `0.98–1.12 s` where noise fills gaps and masks soft consonant bursts |
+| [ch05_silence_halluc_trigger.wav](../codes/chapters/ch05/audio/ch05_silence_halluc_trigger.wav) | $-22.89$ / $-3.05$ | Short phrase at `0.08–0.56 s`, followed by **`0.56–2.56 s` (2.0 s)** of faint 60/120 Hz mains hum (0.70–2.56 s RMS `-49.31 dBFS`), reproducing the un-gated AED hallucination zone |
 
-> **Listening Takeaway**: Human ears perceive the `0.56–2.56 s` tail of `ch05_silence_halluc_trigger.wav` as "dead quiet," yet non-zero hum suffices to push un-gated autoregressive decoders into hallucination loops. Under `+5 dB` noise, masked consonant onsets still trigger overconfident ASR probabilities, requiring front-end VAD paired with confidence temperature calibration.
+> **Recompute SNR.** Subtract the clean waveform from the noisy one to recover the noise. The full 2.56 s gives 5.00 dB. Pooling only the syllable windows at 0.10–0.52, 0.58–0.98, 1.12–1.56, 1.64–2.04 and 2.12–2.46 s gives about 6.00 dB. The faint hum in the third clip tests a possible failure condition. Verify any transcription errors with an actual recognizer.
 
 <a name="sec-5-2-4"></a>
 
@@ -703,9 +703,9 @@ Three deterministic listening clips (shared export gain `1.1333`; lower playback
 |---|---|---|
 | [ch05_speaker_a_ref.wav](../codes/chapters/ch05/audio/ch05_speaker_a_ref.wav) | $-14.74$ / $-1.41$ | `0.12–2.42 s`: 4 low-pitched syllables ($f_0\approx 122\ \mathrm{Hz}$, formant scale $0.95\times$); Mel-envelope cosine with clean utterance A reaches `0.9973` |
 | [ch05_speaker_b_ref.wav](../codes/chapters/ch05/audio/ch05_speaker_b_ref.wav) | $-14.66$ / $-1.41$ | `0.14–2.40 s`: bright higher-pitched speaker ($f_0\approx 232\ \mathrm{Hz}$, formants shifted $1.24\times$); cross-speaker cosine against A drops to `0.6359` |
-| [ch05_overlap_two_talkers.wav](../codes/chapters/ch05/audio/ch05_overlap_two_talkers.wav) | $-16.24$ / $-2.69$ | `0.08–0.92 s` Speaker A solo; **`0.92–1.62 s` (0.70 s overlap zone)** Speaker B barges in, creating a dual-formant mix; `1.62–2.46 s` Speaker B solo |
+| [ch05_overlap_two_talkers.wav](../codes/chapters/ch05/audio/ch05_overlap_two_talkers.wav) | $-16.24$ / $-2.69$ | `0.08–0.92 s` Speaker A solo; **`0.92–1.62 s` (0.70 s span)** Speaker B barges in, creating a dual-formant mix; `1.62–2.46 s` Speaker B solo |
 
-> **Listening Takeaway**: Inside the **`0.92–1.62 s`** middle window of `ch05_overlap_two_talkers.wav`, both fundamental frequencies and formant envelopes collide in a single mono waveform. Single-speaker clustering—which permits at most one label per frame—must drop one talker there, physically motivating Powerset EEND, Sortformer, and SOT in real meetings.
+> **Listening cue.** The overlap spans 0.92–1.62 s. A pauses at 1.10–1.14 s and B at 1.40–1.44 s, leaving about 0.62 s of simultaneous speech. A single-label system must miss one speaker on those double-talk frames.
 
 ---
 
@@ -1128,7 +1128,7 @@ Compare guarded versus naive converters on `REQUIRE-ITN` accuracy, `FORBID-ITN` 
 
 <a id="e05-13"></a>
 
-#### E05-13: `[Advanced Synthesis]` ★ `AL_hyp` and `AL_ref` Negative-Lagging Loopholes Versus `LAAL`
+#### E05-13: `[Advanced Synthesis]` ★ `AL_hyp`, `AL_ref`, `LAAL` and an Early-Burst Counterexample
 
 **Problem**: Let source duration be $|\mathbf{X}| = 10.0\ \mathrm{s}$ and reference translation length $|\mathbf{y}^*| = 10$. Evaluate $\mathrm{AL}_{\mathrm{hyp}}$, $\mathrm{AL}_{\mathrm{ref}}$, and $\mathrm{LAAL}$ (Eq. (5-19)) by hand for: (1) over-generation ($|\mathbf{y}| = 20$, $d(t) = 0.5 t$); (2) under-generation ($|\mathbf{y}| = 5$, $d(t) = t$); (3) matched-length Wait-3 ($|\mathbf{y}| = 10$, $d(t) = \min(t + 2, 10)$).
 
@@ -1155,7 +1155,7 @@ Compare guarded versus naive converters on `REQUIRE-ITN` accuracy, `FORBID-ITN` 
 - **Step 2 (Under-generation $|\mathbf{y}|=5,\ d(t)=t,\ t_{\mathrm{cut}}=5$)**: $\gamma_{\mathrm{hyp}}=0.5,\ \gamma_{\mathrm{ref}}=\gamma^*=1.0$.
   - $\mathrm{AL}_{\mathrm{hyp}} = \frac{1}{5}\sum_{t=1}^{5}(t - 2(t-1)) = \frac{1}{5}(1+0-1-2-3) = \mathbf{-1.00\ \mathrm{s}}$ (spurious negative lag);
   - $\mathrm{LAAL} = \mathrm{AL}_{\mathrm{ref}} = \frac{1}{5}\sum_{t=1}^{5}(t - (t-1)) = \mathbf{+1.00\ \mathrm{s}}$.
-- **Step 3 (Matched Wait-3, $t_{\mathrm{cut}}=8$)**: All three slopes equal $1.0$, and $d(t)-(t-1) \equiv 3$ for $t=1\dots 8$, so all three metrics coincide at **`3.0 s`**.
+- **Step 3 (Matched Wait-3, $t_{\mathrm{cut}}=8$)**: All three slopes equal $1.0$, and $d(t)-(t-1) \equiv 3$ for $t=1\dots 8$, so all three metrics coincide at **`3.0 s`**. Use `--trace` for the five-second example in §5.3.2. Emitting four words at second 1 and the last at second 5 gives `−0.2 s` for all three metrics. Length correction preserves the lead over the uniform schedule.
 
 </details>
 

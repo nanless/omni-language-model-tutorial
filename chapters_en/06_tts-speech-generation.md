@@ -454,7 +454,7 @@ Following our **eight-element reporting standard**, Table 6A streamlines the ful
 |---|---|---|---|---|---|
 | **Human (Ground Truth)** | Real speech | `2.14%` / `0.734` | `1.26%` / `0.755` | `N/A` | Official baseline |
 | **Seed-TTS** (closed) | AR + Diffusion | `2.25%` / **`0.762`** | `1.12%` / **`0.796`** | `7.59%` | `2406.02430` Table 1. Hard split from Table 3 of the VoxCPM2 report below |
-| **MiniMax-Speech** (closed) | AR + Flow-VAE | `1.65%` / `0.692` | `0.83%` / `0.783` | `N/A` | `2505.07916` |
+| **MiniMax-Speech** (closed) | AR + Flow-VAE | `1.65%` / `0.692` | `0.83%` / `0.783` | `N/A` | `2505.07916` [Table 1](https://arxiv.org/html/2505.07916v1) labels Chinese error WER. Figure 33 and this table follow the CER label in [VoxCPM2 Table 3](https://arxiv.org/html/2606.06928v1). Both report 0.83%. |
 | **Voxtral-4B-TTS** (4.0B) | AR sem + Flow | **`1.23%`** / `0.628` | `N/A` | `N/A` | `2603.25551` (**NC `L03`**) |
 | **Qwen3-TTS-12Hz** (1.7B) | 12.5 Hz Dual AR | `1.24%` / `N/A` | `0.77%` / `N/A` | `N/A` | `2601.15621` (**Apache-2.0**) |
 | **CosyVoice 3** (1.5B) | AR + Causal CFM | `2.21%` / `0.720` | `1.12%` / `0.781` | `5.83%` | `2505.17589` (Table 4; **Apache-2.0**); cf. `2601.15621` Table 5 |
@@ -694,7 +694,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 \end{cases}
 \end{aligned} \tag{6-23}$$
 
-The recursion initializes with $\alpha_0(0)=\ell_{0,\varnothing}$, $\alpha_0(1)=\ell_{0,y_0}$, and $\alpha_0(s\ge 2)=-\infty$ at $t=0$, and with $\beta_{T-1}(S-1)=\beta_{T-1}(S-2)=0$ and $\beta_{T-1}(s<S-2)=-\infty$ at $t=T-1$. At every frame $t \in \{0, \dots, T-1\}$, state occupancies satisfy exact normalization $\sum_{s=0}^{S-1}\exp(\alpha_t(s) + \beta_t(s) - \ln P_{\mathrm{CTC}}(\mathbf{y}\mid \mathbf{X})) = 1$, where $\ln P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X}) = \mathrm{logsumexp}(\alpha_{T-1}(S-1), \alpha_{T-1}(S-2))$ marginalizes over **all valid alignments** without locking any frame boundary.
+The recursion initializes with $\alpha_0(0)=\ell_{0,\varnothing}$, $\alpha_0(1)=\ell_{0,y_0}$, and $\alpha_0(s\ge 2)=-\infty$ at $t=0$, and with $\beta_{T-1}(S-1)=\beta_{T-1}(S-2)=0$ and $\beta_{T-1}(s<S-2)=-\infty$ at $t=T-1$. A posterior requires a positive-probability alignment. Two identical labels need a separating blank, so two frames cannot suffice. With a valid path, at every frame $t \in \{0, \dots, T-1\}$, state occupancies satisfy exact normalization $\sum_{s=0}^{S-1}\exp(\alpha_t(s) + \beta_t(s) - \ln P_{\mathrm{CTC}}(\mathbf{y}\mid \mathbf{X})) = 1$, where $\ln P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X}) = \mathrm{logsumexp}(\alpha_{T-1}(S-1), \alpha_{T-1}(S-2))$ marginalizes over **all valid alignments** without locking any frame boundary.
 
 To score slot $u$ in canonical sequence $\mathbf{y} = (y_0, \dots, y_{U-1})$, substitute slot $u$ with every competing non-blank phoneme $q \in \mathcal{V}$ to form $\mathbf{y}_{u \leftarrow q}$, evaluate each exact CTC marginal $P_{\mathrm{CTC}}(\mathbf{y}_{u \leftarrow q} \mid \mathbf{X})$, and define **segmentation-free `GOP-SF`** (and its max-competitor variant `GOP-SF-max`):
 

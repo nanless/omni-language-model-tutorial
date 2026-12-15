@@ -468,7 +468,7 @@ $$\tilde{\mathbf{v}}_\theta = \mathbf{v}_\theta(\varnothing, \varnothing) + w_{\
 |---|---|---|---|---|---|
 | **Human（真人参考）** | 真实录音基线 | `2.14%` / `0.734` | `1.26%` / `0.755` | `N/A` | 官方基线 |
 | **Seed-TTS**（闭源） | AR + Diffusion | `2.25%` / **`0.762`** | `1.12%` / **`0.796`** | `7.59%` | `2406.02430` 表 1，困难集见下方 VoxCPM2 报告表 3 |
-| **MiniMax-Speech**（闭源） | AR + Flow-VAE | `1.65%` / `0.692` | `0.83%` / `0.783` | `N/A` | `2505.07916` |
+| **MiniMax-Speech**（闭源） | AR + Flow-VAE | `1.65%` / `0.692` | `0.83%` / `0.783` | `N/A` | `2505.07916` [表 1](https://arxiv.org/html/2505.07916v1) 将中文列称为 WER，图 33 和本表沿用 [VoxCPM2 表 3](https://arxiv.org/html/2606.06928v1) 的 CER 列名，两表同报 0.83% |
 | **Voxtral-4B-TTS**（4.0B） | AR 语义 + 流匹配 | **`1.23%`** / `0.628` | `N/A` | `N/A` | `2603.25551`（**NC `L03`**） |
 | **Qwen3-TTS-12Hz**（1.7B） | 12.5 Hz 双轨 AR | `1.24%` / `N/A` | `0.77%` / `N/A` | `N/A` | `2601.15621`（**Apache-2.0**） |
 | **CosyVoice 3**（1.5B） | AR + 因果 CFM | `2.21%` / `0.720` | `1.12%` / `0.781` | `5.83%` | `2505.17589`（表 4；**Apache-2.0**）；另见 `2601.15621` 表 5 |
@@ -712,7 +712,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 
 递推初值为前向 $\alpha_0(0)=\ell_{0,\varnothing},\ \alpha_0(1)=\ell_{0,y_0}$ 且 $\alpha_0(s\ge 2)=-\infty$，后向 $\beta_{T-1}(S-1)=\beta_{T-1}(S-2)=0$ 且 $\beta_{T-1}(s<S-2)=-\infty$。
 
-在任意时间帧 $t \in \{0, \dots, T-1\}$，全部状态占据概率满足严格归一化恒等式 $\sum_{s=0}^{S-1}\exp(\alpha_t(s) + \beta_t(s) - \ln P_{\mathrm{CTC}}(\mathbf{y}\mid \mathbf{X})) = 1$，其中 $\ln P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X}) = \mathrm{logsumexp}(\alpha_{T-1}(S-1), \alpha_{T-1}(S-2))$ 对**所有合法对齐路径求和**，完全不锁定任何单一帧边界。
+只有对齐概率为正才有状态后验。连续两个相同标签须用空白隔开，至少需要三帧。对任意帧 $t \in \{0, \dots, T-1\}$，状态占据概率满足 $\sum_{s=0}^{S-1}\exp(\alpha_t(s) + \beta_t(s) - \ln P_{\mathrm{CTC}}(\mathbf{y}\mid \mathbf{X})) = 1$，其中 $\ln P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X}) = \mathrm{logsumexp}(\alpha_{T-1}(S-1), \alpha_{T-1}(S-2))$ 对**所有合法对齐路径求和**。
 
 现在评估标准音素序列 $\mathbf{y} = (y_0, \dots, y_{U-1})$ 中第 $u$ 个槽位的发音质量：将槽位 $u$ 依次替换为非空白词表中的任意竞争音素 $q \in \mathcal{V}$，得到替换序列 $\mathbf{y}_{u \leftarrow q}$。分别用精确 CTC 前向动态规划算出边缘似然 $P_{\mathrm{CTC}}(\mathbf{y}_{u \leftarrow q} \mid \mathbf{X})$，定义**无切分对数后验比 `GOP-SF`**（以及最大竞争变体 `GOP-SF-max`）：
 

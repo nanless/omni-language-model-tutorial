@@ -390,15 +390,15 @@ $$\mathbf{P}_{\perp} = \mathbf{I}_d - \mathbf{U}\mathbf{U}^\top, \qquad \mathbf{
 
 在论文的非语音基准上，全程投影和门控投影分别使平均幻觉率相对下降 **$92.21\%$** 和 **$88.05\%$**。门控投影在 LibriSpeech 上仍使词错率上升 0.33～4.39 个百分点。另一项工作用稀疏自编码器引导音频编码器（`arXiv:2606.07473`，原理见第 7 章）。`E05-08` 的玩具例将两类分量设为正交，因而投影后幻觉子空间能量由 $2.4620$ 降到 `0.0`，语音能量保留率达 **$100.0\%$**。
 
-下面提供本节配套的 3 段确定性合成试听音频，由 [`generate_ch05_audio.py`](../codes/chapters/ch05/examples/generate_ch05_audio.py) 生成，同组共享统一导出增益 `0.9316`（未经逐文件峰值归一化，试听前请先调低设备音量）：
+下面提供本节配套的 3 段确定性合成试听音频，由 [`generate_ch05_audio.py`](../codes/chapters/ch05/examples/generate_ch05_audio.py) 生成，同组共享统一导出增益 `0.9308`（未经逐文件峰值归一化，试听前请先调低设备音量）：
 
-| 试听音频（2.56 s，16 kHz 单声道，共享增益 0.9316） | RMS / Peak（dBFS） | 精确时间戳听辨提示（戴耳机体验更佳） |
+| 试听音频（2.56 s，16 kHz 单声道，共享增益 0.9308） | RMS / Peak（dBFS） | 精确时间戳听辨提示（戴耳机体验更佳） |
 |---|---|---|
-| [ch05_clean_speech_sim.wav](../codes/chapters/ch05/audio/ch05_clean_speech_sim.wav) | $-16.07$ / $-3.11$ | `0.10–2.46 s` 依次听清 5 个低基频音节（$f_0\approx 122\ \mathrm{Hz}$），留意每段起首 `25 ms` 轻微清辅音爆破与音节间干净停顿 |
-| [ch05_noisy_snr5_sim.wav](../codes/chapters/ch05/audio/ch05_noisy_snr5_sim.wav) | $-14.85$ / $-1.41$ | 叠加精确 $+5.0\ \mathrm{dB}$ 带限噪底；重点听 `0.52–0.58 s` 与 `0.98–1.12 s` 间隙如何被底噪填满、轻辅音起音被掩蔽 |
-| [ch05_silence_halluc_trigger.wav](../codes/chapters/ch05/audio/ch05_silence_halluc_trigger.wav) | $-22.88$ / $-3.05$ | 仅 `0.08–0.56 s` 有短音节，随后 **`0.56–2.56 s` 长达 2 秒**仅剩极微弱 60/120 Hz 工频底噪（尾段 `-49.27 dBFS`），模拟无 VAD 时 AED 失锚幻觉区 |
+| [ch05_clean_speech_sim.wav](../codes/chapters/ch05/audio/ch05_clean_speech_sim.wav) | $-16.08$ / $-3.12$ | `0.10–2.46 s` 依次听清 5 个低基频音节（$f_0\approx 122\ \mathrm{Hz}$），留意每段起首 `25 ms` 轻微清辅音爆破与音节间干净停顿 |
+| [ch05_noisy_snr5_sim.wav](../codes/chapters/ch05/audio/ch05_noisy_snr5_sim.wav) | $-14.86$ / $-1.41$ | 全段信噪比 $+5.0\ \mathrm{dB}$ 带限噪底；重点听 `0.52–0.58 s` 与 `0.98–1.12 s` 间隙如何被底噪填满、轻辅音起音被掩蔽 |
+| [ch05_silence_halluc_trigger.wav](../codes/chapters/ch05/audio/ch05_silence_halluc_trigger.wav) | $-22.89$ / $-3.05$ | 仅 `0.08–0.56 s` 有短音节，随后 **`0.56–2.56 s` 长达 2 秒**仅剩极微弱 60/120 Hz 工频底噪（0.70～2.56 s 有效电平 `-49.31 dBFS`），模拟无 VAD 时 AED 失锚幻觉区 |
 
-> **听完带走什么**：人耳会把 `ch05_silence_halluc_trigger.wav` 尾段 `0.56–2.56 s` 当成“完全安静”，但非零工频底噪足以把无 VAD 的自回归解码器推入幻觉循环；而在 `+5 dB` 噪声下，辅音起音被淹没时 ASR 往往依旧报出虚高置信度，因此必须串联“前端 VAD + 置信度温度校准”。
+> **复算信噪比**。把带噪波形减去干净波形得到噪声。全段 2.56 s 的信噪比为 5.00 dB。仅合并 0.10～0.52、0.58～0.98、1.12～1.56、1.64～2.04、2.12～2.46 s 五段音节窗口后约为 6.00 dB。第三段的微弱嗡声用于测试静音幻觉，是否出现错误转写还需运行识别器。
 
 <a name="sec-5-2-4"></a>
 
@@ -721,9 +721,9 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 |---|---|---|
 | [ch05_speaker_a_ref.wav](../codes/chapters/ch05/audio/ch05_speaker_a_ref.wav) | $-14.74$ / $-1.41$ | `0.12–2.42 s` 听辨 4 个低沉音节（$f_0\approx 122\ \mathrm{Hz}$，共振峰 $0.95\times$）；与洁净句 A 的梅尔包络余弦达 `0.9973` |
 | [ch05_speaker_b_ref.wav](../codes/chapters/ch05/audio/ch05_speaker_b_ref.wav) | $-14.66$ / $-1.41$ | `0.14–2.40 s` 对比明亮高基频（$f_0\approx 232\ \mathrm{Hz}$，共振峰整体上移 $1.24\times$）；与说话人 A 跨人余弦骤跌至 `0.6359` |
-| [ch05_overlap_two_talkers.wav](../codes/chapters/ch05/audio/ch05_overlap_two_talkers.wav) | $-16.24$ / $-2.69$ | `0.08–0.92 s` 仅 A 独讲；**`0.92–1.62 s`（0.70 s 重叠带）** B 抢话叠加形成双峰混音；`1.62–2.46 s` 转为仅 B 独讲 |
+| [ch05_overlap_two_talkers.wav](../codes/chapters/ch05/audio/ch05_overlap_two_talkers.wav) | $-16.24$ / $-2.69$ | `0.08–0.92 s` 仅 A 独讲；**`0.92–1.62 s`（跨度 0.70 s）** B 抢话叠加形成双峰混音；`1.62–2.46 s` 转为仅 B 独讲 |
 
-> **听完带走什么**：在 `ch05_overlap_two_talkers.wav` 中段的 **`0.92–1.62 s`**，两个基频与共振峰包络完全交叠在同一条单声道波形里——传统“每帧只贴一个标签”的单人聚类在此段必然丢失一人，这正是 Powerset EEND、Sortformer 与 SOT 在真实会议中不可替代的物理原因。
+> **听辨提示**。两人发声区间的交集从 0.92 s 延伸到 1.62 s。A 在 1.10～1.14 s 停顿，B 在 1.40～1.44 s 停顿，故两人同时发声共约 0.62 s。在这些双讲帧上，每帧只允许一个说话人标签的系统必然漏掉一人。
 
 ---
 
@@ -1145,7 +1145,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 
 <a id="e05-13"></a>
 
-#### E05-13：`[进阶综合]` ★ `AL_hyp`、`AL_ref` 负延迟漏洞与 `LAAL` 双向修复实证
+#### E05-13：`[进阶综合]` ★ `AL_hyp`、`AL_ref` 与 `LAAL` 的长度修正和成批发射反例
 
 **题目**：设源音频长 $|\mathbf{X}| = 10.0\ \mathrm{s}$、参考译文长 $|\mathbf{y}^*| = 10$。依据式 (5-19) 在三种情形下分别手算 $\mathrm{AL}_{\mathrm{hyp}}$、$\mathrm{AL}_{\mathrm{ref}}$ 与 $\mathrm{LAAL}$：（1）过生成 $|\mathbf{y}| = 20$ 且 $d(t) = 0.5 t$；（2）欠生成 $|\mathbf{y}| = 5$ 且 $d(t) = t$；（3）等长 Wait-3（$|\mathbf{y}| = 10$，$d(t) = \min(t + 2, 10)$）。
 
@@ -1172,7 +1172,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 - **Step 2（欠生成 $|\mathbf{y}|=5,\ d(t)=t,\ t_{\mathrm{cut}}=5$）**：$\gamma_{\mathrm{hyp}} = 0.5,\ \gamma_{\mathrm{ref}} = \gamma^* = 1.0$。
   - $\mathrm{AL}_{\mathrm{hyp}} = \frac{1}{5}\sum_{t=1}^{5}(t - 2(t-1)) = \frac{1}{5}(1+0-1-2-3) = \mathbf{-1.00\ \mathrm{s}}$（荒谬负延迟）；
   - $\mathrm{LAAL} = \mathrm{AL}_{\mathrm{ref}} = \frac{1}{5}\sum_{t=1}^{5}(t - (t-1)) = \mathbf{+1.00\ \mathrm{s}}$。
-- **Step 3（等长 Wait-3，$t_{\mathrm{cut}}=8$）**：因 $|\mathbf{y}|=|\mathbf{y}^*|=10$，三斜率均为 $1.0$，对 $t=1\dots 8$ 恒有 $d(t)-(t-1) = (t+2)-(t-1) = 3$，三者严格重合均为 **`3.0 s`**。
+- **Step 3（等长 Wait-3，$t_{\mathrm{cut}}=8$）**：因 $|\mathbf{y}|=|\mathbf{y}^*|=10$，三斜率均为 $1.0$，对 $t=1\dots 8$ 恒有 $d(t)-(t-1) = (t+2)-(t-1) = 3$，三者严格重合均为 **`3.0 s`**。 用 `--trace` 再看 §5.3.2 的五秒反例。若在第 1 秒连发四词，第 5 秒才发末词，三项指标都变成 `−0.2 s`。长度修正保留了相对匀速基准的提前量。
 
 </details>
 
