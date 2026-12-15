@@ -183,7 +183,7 @@ _NON_COMMERCIAL_RE = re.compile(
     r"(?<![A-Za-z0-9])(NC|NonCommercial|Non-Commercial|Research-Only|Academic-Only)(?![A-Za-z0-9])"
 )
 _STRONG_COPYLEFT_RE = re.compile(
-    r"(?<![A-Za-z0-9-])(GPL-3\.0|GPL-2\.0|AGPL-3\.0)(?![A-Za-z0-9-])"
+    r"(?:GPL-3\.0|GPL-2\.0|AGPL-3\.0)(?:-only|-or-later)?"
 )
 _VERIFIED_PERMISSIVE_TAGS = frozenset(
     {
@@ -221,45 +221,45 @@ def _audit_single_layer(
     if commercial and _NON_COMMERCIAL_RE.search(tag):
         return "BLOCK", f"{layer_name}={tag} prohibits commercial deployment"
 
-    if _STRONG_COPYLEFT_RE.search(tag):
+    if _STRONG_COPYLEFT_RE.fullmatch(tag):
         if commercial and not bool(policy.get("allow_strong_copyleft", False)):
             return "BLOCK", f"{layer_name}={tag} triggers strong-copyleft share-alike obligations"
         return "WARN", f"{layer_name}={tag} requires strong-copyleft source disclosure compliance"
 
-    if "Baichuan-Community-1M-DAU" in tag or "Written-Commercial-Approval" in tag:
+    if tag in {"Baichuan-Community-1M-DAU", "Written-Commercial-Approval"}:
         dau = float(policy.get("dau", 0.0))
         if commercial and (dau >= 1_000_000.0 or not bool(policy.get("baichuan_written_license", False))):
             return "BLOCK", f"{layer_name}={tag} requires <1M DAU and formal written commercial approval"
         return "WARN", f"{layer_name}={tag} requires Baichuan Community DAU (<1M) & written-license tracking"
 
-    if "NVIDIA-Open-Model-License" in tag:
+    if tag == "NVIDIA-Open-Model-License":
         if not allow_aup:
             return "BLOCK", f"{layer_name}={tag} rejected by strict OSI-only policy"
         return "WARN", f"{layer_name}={tag} commercial OK under NVIDIA Open Model License terms"
 
-    if "LiveKit-Agents-Only" in tag or "LiveKit-Framework-Lock" in tag:
+    if tag in {"LiveKit-Agents-Only", "LiveKit-Framework-Lock"}:
         if framework != "livekit":
             return "BLOCK", f"{layer_name}={tag} restricted exclusively to LiveKit Agents"
         return "WARN", f"{layer_name}={tag} locked to LiveKit Agents runtime"
 
-    if "NoCompete-NoEdge" in tag or "Agora-Restriction" in tag:
+    if tag in {"NoCompete-NoEdge", "Apache-2.0+NoCompete-NoEdge", "Agora-Restriction"}:
         if on_device:
             return "BLOCK", f"{layer_name}={tag} prohibits end-user device deployment"
         if commercial:
             return "BLOCK", f"{layer_name}={tag} carries non-OSI anti-compete restrictions"
 
-    if "Community-Cap-10M-ARR" in tag:
+    if tag == "Community-Cap-10M-ARR":
         if commercial and arr_usd >= 10_000_000.0:
             return "BLOCK", f"{layer_name}={tag} exceeded ($10M ARR cap)"
         if commercial:
             return "WARN", f"{layer_name}={tag} requires revenue tracking (<$10M ARR)"
 
-    if "Gemma-Terms-AUP" in tag:
+    if tag == "Gemma-Terms-AUP":
         if not allow_aup:
             return "BLOCK", f"{layer_name}={tag} rejected by strict OSI-only policy"
         return "WARN", f"{layer_name}={tag} requires custom AUP compliance"
 
-    if "CC-BY-4.0" in tag:
+    if tag == "CC-BY-4.0":
         return "WARN", f"{layer_name}={tag} requires commercial attribution notice"
 
     if tag in _VERIFIED_PERMISSIVE_TAGS or (layer_name == "dep" and tag == "None"):
@@ -286,6 +286,10 @@ def evaluate_four_layer_license(
                  "allow_strong_copyleft", "baichuan_written_license"):
         if flag in policy and not isinstance(policy[flag], bool):
             raise ValueError(f"{flag} must be a boolean")
+    for key in ("revenue_arr_usd", "dau"):
+        value = policy.get(key, 0)
+        if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+            raise ValueError(f"{key} must be a finite nonnegative number")
     severity_rank = {"PASS": 0, "WARN": 1, "BLOCK": 2}
     inv_rank = {0: "PASS", 1: "WARN", 2: "BLOCK"}
 
@@ -319,6 +323,9 @@ def evaluate_four_layer_license(
             }
         )
 
+    if not component_reports:
+        blockers.append("No components supplied for review")
+        overall_rank = severity_rank["BLOCK"]
     return {
         "overall_verdict": inv_rank[overall_rank],
         "shippable": overall_rank < 2,

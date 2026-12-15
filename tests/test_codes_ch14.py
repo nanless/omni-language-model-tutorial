@@ -318,6 +318,18 @@ class TestCh13LicenseAndParetoSelector(unittest.TestCase):
                     self.assertFalse(result["shippable"])
             if layer != "dep":
                 self.assertFalse(evaluate_four_layer_license([{**cleared, layer: "None"}], pol)["shippable"])
+        self.assertFalse(evaluate_four_layer_license([], pol)["shippable"])
+        for tag in ("Unknown + CC-BY-4.0", "CC-BY-4.0 + GPL-3.0-only",
+                    "Unknown + Gemma-Terms-AUP", "NVIDIA-Open-Model-LicenseX",
+                    "GPL-3.0 OR Unknown", "Unknown + Community-Cap-10M-ARR"):
+            stack = [{"name": "Qwen2.5-Omni-3B", "weight": tag}]
+            with self.subTest(tag=tag):
+                self.assertFalse(evaluate_four_layer_license(
+                    stack, dict(pol, allow_strong_copyleft=True))["shippable"])
+        for key in ("revenue_arr_usd", "dau"):
+            for invalid in (float("nan"), float("inf"), -1, False, None):
+                with self.subTest(key=key, value=invalid), self.assertRaises(ValueError):
+                    evaluate_four_layer_license([cleared], {key: invalid})
         for override in ({}, {"weight": None}, {"weight": "Unknown"}):
             stack = [{"name": "Qwen2.5-Omni-3B", **override}]
             self.assertFalse(evaluate_four_layer_license(stack, pol)["shippable"])
