@@ -63,7 +63,7 @@ $$\mathbb{E}_{y\sim\pi_\theta}\!\left[b(x)\,\nabla_\theta \ln\pi_\theta(y\mid x)
 
 $$\operatorname{Tr}(\operatorname{Cov}(\hat{\mathbf{g}}_b)) = \mathbb{E}\!\left[\|\hat{\mathbf{g}}_b - \nabla_\theta J\|_2^2\right] = \mathbb{E}\!\left[\|\hat{\mathbf{g}}_b\|_2^2\right] - \|\nabla_\theta J\|_2^2,$$
 
-只需对首项 $\mathbb{E}[(r - b)^2 \|\mathbf{s}_\theta\|_2^2]$ 关于标量 $b$ 求一阶驻点条件：
+假定首项有限且 $0<\mathbb{E}[\|\mathbf{s}_\theta\|_2^2]<\infty$。若得分向量几乎处处为零，则任意常数基线都给出同一方差。排除这一退化情形后，对首项 $\mathbb{E}[(r - b)^2 \|\mathbf{s}_\theta\|_2^2]$ 关于标量 $b$ 求一阶驻点条件：
 
 $$\begin{aligned}
 \frac{\partial}{\partial b}\mathbb{E}\!\left[(r - b)^2 \|\mathbf{s}_\theta\|_2^2\right]
@@ -748,7 +748,7 @@ $\hat{I}_{a,x} = \mathbf{-\frac{1}{2}|S|^2 < 0}$：有功声强方向符号反�
 
 ### 22.5.1 Lindley 递推、M/G/1 精确式与 Kingman 重载排队定律
 
-考虑单台实时语音推理服务节点（例如流式 ASR、Thinker 或声码器服务台）。记相邻请求到达间隔为 $A_n$，其均值为 $1/\lambda$、变异系数平方为 $c_a^2 = \operatorname{Var}(A)/\mathbb{E}[A]^2$；记单请求服务耗时为 $S_n$，其均值为 $\mathbb{E}[S] = 1/\mu$、变异系数平方为 $c_s^2 = \operatorname{Var}(S)/\mathbb{E}[S]^2$；定义系统利用率为 $\rho_{\mathrm{util}} = \lambda\mathbb{E}[S] < 1$。
+考虑单台实时语音推理服务节点（例如流式 ASR、Thinker 或声码器服务台）。假设到达间隔和服务耗时各自独立同分布，两个序列相互独立，按到达顺序服务。记相邻请求到达间隔为 $A_n$，其均值为 $1/\lambda$、变异系数平方为 $c_a^2 = \operatorname{Var}(A)/\mathbb{E}[A]^2$；记单请求服务耗时为 $S_n$，其均值为 $\mathbb{E}[S] = 1/\mu$、变异系数平方为 $c_s^2 = \operatorname{Var}(S)/\mathbb{E}[S]^2$；定义系统利用率为 $\rho_{\mathrm{util}} = \lambda\mathbb{E}[S] < 1$。
 
 记第 $n$ 个请求的排队等待时间为 $W_n$，相邻请求满足 **Lindley 递推方程**：
 
@@ -779,8 +779,8 @@ $$W_q^{\mathrm{Kingman}} \approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{u
 式 `(22-47)` 在三组工程基准上具有清晰的可证伪预测：
 
 1. **M/M/1 精确极限**（$c_a^2 = 1, c_s^2 = 1$）：无任何近似误差，$W_q = \frac{\rho_{\mathrm{util}}}{1-\rho_{\mathrm{util}}}\mathbb{E}[S]$。取 $\mathbb{E}[S] = 20\ \mathrm{ms}$、$\rho_{\mathrm{util}} = 0.8$ 得精确 **`80.0 ms`**。
-2. **M/D/1 确定性服务极限**（固定分块声码器 $c_s^2 = 0$）：方差因子精确减半，排队等待减半至 **`40.0 ms`**。这一极限从数学上证明了启用 CUDA Graph 与定长批处理消除服务耗时抖动，可直接削减一半排队等待。
-3. **重载尾延迟悬崖**：将利用率从 `0.50` 推至 `0.95`（并发请求不足两倍），等待放大因子 $\frac{\rho}{1-\rho}$ 却从 $1$ 跃升至 $19$，排队等待暴增 **`19.0×`**。`verify_gate3.py` 的 15,000 步 Lindley 离散事件仿真核验了 $\rho=0.5$ 时理论 `20.0 ms` vs. 仿真 `18.93 ms`（$p95 = 88.30\ \mathrm{ms}$），而 $\rho=0.8$ 时仿真 $p95$ 飙升至 **`237.98 ms`**。
+2. **服务时间的波动有多大影响？** 保持泊松到达、平均服务时间和利用率不变，M/G/1 的平均排队时间为 $40(1+c_s^2)$ ms。若 $c_s^2$ 从 1 降至 0.25，等待由 80 ms 降至 50 ms。只有定长服务（M/D/1，$c_s^2=0$）才降至 **`40.0 ms`**。采用 CUDA Graph 或固定批次后，要重测服务时间的均值和方差。
+3. **区分到达率与系统内请求数。** 在上述 M/M/1 中，利用率由 0.50 升至 0.95，到达率由 25 增至每秒 47.5 次。平均排队时间从 20 ms 增至 380 ms，达到原值的 **`19.0×`**。把正在服务的请求也计入，平均系统内请求数为 $\lambda(W_q+\mathbb{E}[S])$，由 $25\times0.04=1$ 增至 $47.5\times0.40=19$。
 
 <a name="sec-22-5-2"></a>
 
@@ -826,7 +826,7 @@ $$S(t) = \exp\!\left(-\int_0^t \bigl(\lambda_{\mathrm{usr}}(u) + \lambda_{\mathr
 **三步读图 86**：
 
 1. **先看左图 `(a)` 的 `ρ > 0.80` 尾延迟雪崩区与 `19.0×` 标尺**：右侧淡红阴影标出重载雪崩区；在蓝色 M/M/1 理论均值曲线上，GPU 队列利用率由 `0.50` 升至 `0.95` 即令等待时间暴涨 **`19.0×`**（`20 → 380 ms`），红色圆点折线则叠加 Lindley 仿真的 M/M/1 $p_{99}$ 尾延迟，越过 `0.80` 后陡然贴近垂直渐近线。
-2. **再比左图 `(a)` 服务抖动系数 $c_s^2$**：同在 $\rho = 0.8$ 处，定长服务 M/D/1（绿虚线 $c_s^2 = 0$，对应启用 CUDA Graph）将等待由 M/M/1 的 `80 ms` 精确腰斩至 `40 ms`，而突发 G/G/1（土金点划线 $c_a^2 = c_s^2 = 2$）则进一步翻倍。
+2. **比较左图 (a) 的平均等待时间。** 利用率为 0.8 时，M/M/1 为 80 ms，定长服务 M/D/1 为 40 ms。若 $c_a^2=c_s^2=2$，式 (22-47) 对 G/G/1 的近似值为 160 ms，约为 M/M/1 的两倍。
 3. **右图 `(b)` 叠加两组不同的模型**。四条实线来自式 `(22-49)`，允许离开后再回到静默。锈红虚线来自式 `(22-50)` 的另一组速率，只统计首次离开前的存活概率。红点高度为 `0.368`，窗内由系统先接管的概率另算，约为 `44.25%`。
 
 > **本节失效边界**：Kingman 近似在极低负载或强突发相关流量下可能低估队列抖动；齐次常速率 CTMC 隐含停留时间服从无记忆指数分布，而人类真实停顿随犹豫时长呈非单调演化，工程部署需用神经网络输出时变风险率代入非齐次式 `(22-50)`。
@@ -856,7 +856,7 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
 
 #### E22-05：定理证明与退化边界核验（§22.5 · 机器核验 `--exercise E22-05`）
 
-**问题**：某流式声码器平均服务耗时 $\mathbb{E}[S] = 20\ \mathrm{ms}$，在泊松到达（$c_a^2 = 1$）、利用率 $\rho_{\mathrm{util}} = 0.75$ 下运行。启用 CUDA Graph 把服务抖动从指数分布（$c_s^2 = 1$）压成确定性定长（$c_s^2 = 0$）后，平均排队等待 $W_q$ 降为多少？
+**问题**：某流式声码器平均服务耗时 $\mathbb{E}[S] = 20\ \mathrm{ms}$，在泊松到达（$c_a^2 = 1$）、利用率 $\rho_{\mathrm{util}} = 0.75$ 下运行。假定平均耗时不变，启用 CUDA Graph 把服务抖动从指数分布（$c_s^2 = 1$）压成确定性定长（$c_s^2 = 0$）后，平均排队等待 $W_q$ 降为多少？
 
 本节程序另用 $\rho_{\mathrm{util}}=0.8$ 做对照。在相同服务耗时下，对照组的两种平均等待分别为 80 和 40 ms。下列手算全程保持题设的 $\rho_{\mathrm{util}}=0.75$。
 
@@ -877,7 +877,7 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
 <details>
 <summary>✅ 最终答案</summary>
 
-优化前（$c_s^2 = 1$）平均排队等待 $W_q = 3 \times 1 \times 20 = \mathbf{60.0\ \mathrm{ms}}$；启用 CUDA Graph 消除抖动后（$c_s^2 = 0$）精确减半至 **$30.0\ \mathrm{ms}$**。
+优化前（$c_s^2 = 1$）平均排队等待 $W_q = 3 \times 1 \times 20 = \mathbf{60.0\ \mathrm{ms}}$；在题设的定长服务条件下（$c_s^2 = 0$）精确减半至 **$30.0\ \mathrm{ms}$**。
 
 </details>
 

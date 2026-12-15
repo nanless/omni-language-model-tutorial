@@ -124,7 +124,7 @@
 | **音视频全模态** | `OmniBench`、`WorldSense`、`OVO-Bench` | 跨模态准确率↑、在线记忆↑ | 筛除仅看画面可猜的伪多模态题 |
 | **安全与生物声学** | `ASVspoof 5`、`PartialSpoof`、`BEANS-Next` | EER↓、tIoU↑、ASR↓、水印 BER↓ | 局部篡改报 tIoU；测重编码水印存活 |
 
-> **高频指标一句通**：`PESQ/STOI/UTMOS` 测语音质量与可懂度，`dWER` 需说明参照转写（如 ZipCodec 对照原音与重建音的识别结果）；`DER` 衡量说话人日志错误，[`cpWER`](05_asr-translation-speaker.md#sec-5-4-3) 将参考和假设分别按说话人拼接，遍历一一配对后取最小总编辑数，除以参考总词数；`SIM-o` 测相对原声的音色余弦相似，`DeSync/SI-SDRi` 测音画同步与分离增益；`TOR/BC` 测全双工轮次接管与短回馈穿越；`EER/tIoU/BER` 测伪造等错率、篡改定位交并比与水印误码率。
+> **高频指标一句通**：`PESQ/STOI/UTMOS` 测语音质量与可懂度，`dWER` 需说明参照转写（如 ZipCodec 对照原音与重建音的 Whisper-small 转写结果）；`DER` 衡量说话人日志错误，[`cpWER`](05_asr-translation-speaker.md#sec-5-4-3) 将参考和假设分别按说话人拼接，遍历一一配对后取最小总编辑数，除以参考总词数；`SIM-o` 测相对原声的音色余弦相似，`DeSync/SI-SDRi` 测音画同步与分离增益；`TOR/BC` 测全双工轮次接管与短回馈穿越；`EER/tIoU/BER` 测伪造等错率、篡改定位交并比与水印误码率。
 
 <a name="sec-21-2-3"></a>
 

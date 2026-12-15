@@ -63,7 +63,7 @@ Writing the trajectory score vector $\mathbf{s}_\theta(y) = \nabla_\theta \ln\pi
 
 $$\operatorname{Tr}(\operatorname{Cov}(\hat{\mathbf{g}}_b)) = \mathbb{E}\!\left[\|\hat{\mathbf{g}}_b - \nabla_\theta J\|_2^2\right] = \mathbb{E}\!\left[\|\hat{\mathbf{g}}_b\|_2^2\right] - \|\nabla_\theta J\|_2^2,$$
 
-so minimizing variance reduces to differentiating $\mathbb{E}[(r - b)^2 \|\mathbf{s}_\theta\|_2^2]$ with respect to scalar $b$:
+Assume the first term is finite and $0<\mathbb{E}[\|\mathbf{s}_\theta\|_2^2]<\infty$. If the score vanishes almost surely, all constant baselines give the same variance. Outside this degenerate case, differentiate the first term with respect to $b$.
 
 $$\begin{aligned}
 \frac{\partial}{\partial b}\mathbb{E}\!\left[(r - b)^2 \|\mathbf{s}_\theta\|_2^2\right]
@@ -720,7 +720,7 @@ This section derives the continuous-time full-duplex turn dynamics of [Chapter 1
 
 ### 22.5.1 Lindley Recursion, Exact M/G/1 Limit, and Kingman Heavy-Traffic Law
 
-Model a single real-time speech inference node (streaming ASR, Thinker, or vocoder server). Inter-arrival times $A_n$ have mean $1/\lambda$ and squared coefficient of variation $c_a^2 = \operatorname{Var}(A)/\mathbb{E}[A]^2$; service times $S_n$ have mean $\mathbb{E}[S] = 1/\mu$ and squared CV $c_s^2 = \operatorname{Var}(S)/\mathbb{E}[S]^2$; server utilization is $\rho_{\mathrm{util}} = \lambda\mathbb{E}[S] < 1$.
+Model a single real-time speech inference node (streaming ASR, Thinker, or vocoder server). Assume first-come, first-served operation. Inter-arrival times and service times each form an independent, identically distributed sequence. The two sequences are independent of one another. Inter-arrival times $A_n$ have mean $1/\lambda$ and squared coefficient of variation $c_a^2 = \operatorname{Var}(A)/\mathbb{E}[A]^2$; service times $S_n$ have mean $\mathbb{E}[S] = 1/\mu$ and squared CV $c_s^2 = \operatorname{Var}(S)/\mathbb{E}[S]^2$; server utilization is $\rho_{\mathrm{util}} = \lambda\mathbb{E}[S] < 1$.
 
 Queueing waiting times $W_n$ obey **Lindley's recursion**:
 
@@ -749,8 +749,8 @@ $$W_q^{\mathrm{Kingman}} \approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{u
 Eq. `(22-47)` makes three sharp, testable engineering predictions:
 
 1. **Exact M/M/1 limit** ($c_a^2 = 1, c_s^2 = 1$): Exact with zero approximation error: $W_q = \frac{\rho_{\mathrm{util}}}{1-\rho_{\mathrm{util}}}\mathbb{E}[S]$. At $\mathbb{E}[S] = 20\ \mathrm{ms}$ and $\rho_{\mathrm{util}} = 0.8$, waiting time is exactly **`80.0 ms`**.
-2. **Deterministic M/D/1 limit** (fixed-chunk vocoder, $c_s^2 = 0$): The variability factor drops in half, cutting waiting time to **`40.0 ms`**. This proves mathematically why CUDA Graphs and static chunk batching halve queueing delay by suppressing service-time jitter.
-3. **Heavy-traffic latency cliff**: Raising utilization from `0.50` to `0.95` (under $2\times$ traffic) drives $\frac{\rho}{1-\rho}$ from $1$ to $19$—a **`19.0×`** waiting-time surge. A 15,000-step Lindley simulation in `verify_gate3.py` confirms `20.0 ms` theory vs. `18.93 ms` simulated mean at $\rho=0.5$ ($p95 = 88.30\ \mathrm{ms}$), jumping to **`p95 = 237.98 ms`** at $\rho=0.8$.
+2. **How much does service variability matter?** Keep Poisson arrivals, mean service time and utilization fixed. The M/G/1 mean wait is $40(1+c_s^2)$ ms. Reducing $c_s^2$ from 1 to 0.25 lowers it from 80 to 50 ms. Only deterministic service (M/D/1, $c_s^2=0$) reaches **`40.0 ms`**. Remeasure the service mean and variance after enabling CUDA Graphs or fixed batching.
+3. **Distinguish arrivals from occupancy.** In the M/M/1 example, raising utilization from 0.50 to 0.95 changes the arrival rate from 25 to 47.5 requests per second. Mean waiting time rises from 20 to 380 ms, a **`19.0×`** increase. Including the request in service, mean occupancy $\lambda(W_q+\mathbb{E}[S])$ rises from $25\times0.04=1$ to $47.5\times0.40=19$.
 
 <a name="sec-22-5-2"></a>
 
@@ -790,7 +790,7 @@ Take constant hazards $\lambda_{\mathrm{usr}}=1.2\ \mathrm{s}^{-1}$ and $\lambda
 **How to Read Figure 86 in Three Steps**:
 
 1. **Locate the $\rho > 0.80$ overload cliff and the `19.0×` jump in Panel `(a)`**: The pink shaded band marks the tail-latency cliff; on the blue M/M/1 mean-wait curve, raising GPU queue utilization from `0.50` to `0.95` multiplies mean waiting time **`19.0×`** (`20 → 380 ms`), while the red Lindley-simulated M/M/1 $p_{99}$ tail rockets toward the vertical asymptote past `0.80`.
-2. **Compare service-jitter coefficients $c_s^2$ in Panel `(a)`**: At $\rho = 0.8$, deterministic M/D/1 service (dashed green $c_s^2 = 0$, achieved via CUDA Graphs) cuts waiting time exactly in half from M/M/1's `80 ms` to `40 ms`, whereas bursty G/G/1 traffic (gold dash-dot $c_a^2 = c_s^2 = 2$) doubles it again.
+2. **Compare mean waits in panel (a).** At utilization 0.8, M/M/1 gives 80 ms and deterministic M/D/1 gives 40 ms. For $c_a^2=c_s^2=2$, Eq. (22-47) estimates 160 ms for G/G/1, about twice the M/M/1 value.
 3. **Panel (b) overlays two models.** The four solid curves in Eq. `(22-49)` allow returns to silence. The dashed rust curve uses separate rates in Eq. `(22-50)` and counts survival until first exit. The red point has height `0.368`. The separate probability that the system speaks first within this window is about `44.25%`.
 
 > **Section Failure Boundary**: Kingman's approximation can underpredict jitter under ultra-low load or bursty correlated arrivals. Homogeneous CTMCs assume memoryless exponential dwell times, whereas real human pauses evolve non-monotonically; production turn-taking models feed neural time-varying hazards into Eq. `(22-50)`.
@@ -820,7 +820,7 @@ Here $\mu_{\mathrm{eff}} = \ln M_1 - \sigma_{\mathrm{eff}}^2/2$ matches the log-
 
 #### E22-05: Theorem Proof & Degenerate Boundary Check (§22.5 · CLI `--exercise E22-05`)
 
-**Question**: A streaming vocoder has mean service time $\mathbb{E}[S] = 20\ \mathrm{ms}$ under Poisson arrivals ($c_a^2 = 1$) at utilization $\rho_{\mathrm{util}} = 0.75$. Enabling CUDA Graphs turns exponential service jitter ($c_s^2 = 1$) into fixed deterministic runtime ($c_s^2 = 0$). What is the new mean queueing wait $W_q$?
+**Question**: A streaming vocoder has mean service time $\mathbb{E}[S] = 20\ \mathrm{ms}$ under Poisson arrivals ($c_a^2 = 1$) at utilization $\rho_{\mathrm{util}} = 0.75$. Suppose the mean stays fixed and enabling CUDA Graphs turns exponential service jitter ($c_s^2 = 1$) into fixed deterministic runtime ($c_s^2 = 0$). What is the new mean queueing wait $W_q$?
 
 The section verifier uses $\rho_{\mathrm{util}}=0.8$ as a separate control. With the same service time it gives 80 and 40 ms. For the paper calculation below, keep $\rho_{\mathrm{util}}=0.75$ throughout.
 
@@ -841,7 +841,7 @@ Compute the utilization factor $\frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{ut
 <details>
 <summary>✅ Final Answer</summary>
 
-Baseline M/M/1 mean queue wait is **$60.0\ \mathrm{ms}$** ($c_s^2 = 1$); deterministic CUDA Graph execution ($c_s^2 = 0$, M/D/1) cuts $W_q$ in half to **$30.0\ \mathrm{ms}$**.
+Baseline M/M/1 mean queue wait is **$60.0\ \mathrm{ms}$** ($c_s^2 = 1$); the assumed deterministic service ($c_s^2 = 0$, M/D/1) cuts $W_q$ in half to **$30.0\ \mathrm{ms}$**.
 
 </details>
 

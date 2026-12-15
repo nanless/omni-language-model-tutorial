@@ -517,8 +517,8 @@ The first 80 frames provide calibration. Filling an isolated gap requires the ne
 >
 > | Audio Clip | RMS / Peak (dBFS) | Timestamps & Acoustic Calibration | Listening Cue & Physical Takeaway |
 > |---|---:|---|---|
-> | [`ch18_robot_contact_slip_impact.wav`](../codes/chapters/ch18/audio/ch18_robot_contact_slip_impact.wav) | $-12.71$ / $-4.34$ | `0.00–0.80 s` servo hum → **`0.80 s`** snap ($\kappa=11.22$) → **`1.55–2.00 s`** slip ($\kappa=4.34$) | `≥2 kHz` bins give a hum rejection of `38.28 dB`; contrast crisp `0.80 s` click vs. gritty broadband scrape |
-> | [`ch18_voiceguard_estop_workshop.wav`](../codes/chapters/ch18/audio/ch18_voiceguard_estop_workshop.wav) | $-17.27$ / $-1.41$ | `0.00–1.20 s` fan rumble → **`1.20–1.56 s`** `+3.0 dB` E-stop (`/s/` `1.20–1.275 s` + `/o/` `1.285–1.53 s`) | Listen for the stop word at `1.20 s`. This clip contains only the noisy input and cannot establish device response time |
+> | [`ch18_robot_contact_slip_impact.wav`](../codes/chapters/ch18/audio/ch18_robot_contact_slip_impact.wav) | $-12.75$ / $-4.34$ | `0.00–0.80 s` servo hum → **`0.80 s`** snap ($\kappa=11.22$) → **`1.55–2.00 s`** slip ($\kappa=4.34$) | `≥2 kHz` bins give a hum rejection of `38.29 dB`; contrast crisp `0.80 s` click vs. gritty broadband scrape |
+> | [`ch18_voiceguard_estop_workshop.wav`](../codes/chapters/ch18/audio/ch18_voiceguard_estop_workshop.wav) | $-17.30$ / $-1.41$ | `0.00–1.20 s` fan rumble → **`1.20–1.56 s`** `+3.0 dB` E-stop (`/s/` `1.20–1.275 s` + `/o/` `1.285–1.53 s`) | Listen for the stop word at `1.20 s`. This clip contains only the noisy input and cannot establish device response time |
 
 <a name="sec-18-5-3"></a>
 
@@ -788,7 +788,7 @@ which reaches $6\times$ the `-60 ms` close-up lag bound (and $9\times$ the `+40 
 
 Spending one $40.0\ \mathrm{ms}$ source frame of lookahead slashes reconstruction RMSE nearly tenfold relative to ZOH while eliminating FOH tangent overshoot at syllable reversals.
 
-⚠️ **Common Pitfall**: Quoting de-meaned jitter std $T_k/\sqrt{12} \approx 11.55\ \mathrm{ms}$ as total uncompensated lag while omitting the $20.0\ \mathrm{ms}$ half-frame bias.
+**Common pitfall.** At 25 Hz, the jitter standard deviation after subtracting the mean is $T_k/\sqrt{12}\approx11.55\ \mathrm{ms}$. Include the 20 ms mean lag when calculating uncompensated RMS age, $T_k/\sqrt{3}\approx23.09\ \mathrm{ms}$.
 
 🔧 **Engineering Takeaway**: Spend 1 frame of lookahead for smooth high-refresh articulation whenever latency budget allows, and fall back to clamped causal FOH only on tight zero-lookahead edges.
 
@@ -924,7 +924,7 @@ $$\frac{c}{T_{\mathrm{temp}}} = \left(\frac{0.08}{0.18},\ \frac{0.78}{0.18},\ \f
 <details>
 <summary>✅ Final Answer</summary>
 
-Exponentiating $(1.5596,\ 76.1979,\ 2.1767)$ and normalizing by sum $79.9342$ yields softmax weights:
+Exponentiating the unrounded logits gives $(1.5596,\ 76.1979,\ 2.1766)$ to four decimal places. Dividing by their sum $79.9341$ gives the softmax weights:
 
 $$w = (0.0195,\ 0.9533,\ 0.0272).$$
 

@@ -1046,13 +1046,13 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 
 #### E20-13: `[T4 System]` ★ Long-Context RoPE Base Mismatch and High-Frequency Phase Decoherence
 
-**Problem**: In a 64-D attention head over $5\ \mathrm{min}$ of $25\ \mathrm{Hz}$ audio (query position $m = 4{,}000$), evaluate identical semantic vectors $\mathbf{q} = \mathbf{k}$. (1) Compare long-context $\theta_{\mathrm{base}} = 10^6$ versus legacy $\theta_{\mathrm{base}} = 10^4$ at lags $1{,}024$ and $3{,}000$. (2) Compare relative-shift invariance errors between positions $100$ and $500$ under matched vs. mixed bases ($\mathbf{q}$ at $10^6$, cached $\mathbf{k}$ at $10^4$).
+**Problem**: In a 64-D attention head over $5\ \mathrm{min}$ of $25\ \mathrm{Hz}$ audio (query position $m = 4{,}000$), evaluate identical semantic vectors $\mathbf{q} = \mathbf{k}$. Use `q = np.random.default_rng(2026).normal(size=64) / 8` and `k = q.copy()`. Rotate adjacent coordinate pairs and take the unscaled dot product. (1) Compare long-context $\theta_{\mathrm{base}} = 10^6$ versus legacy $\theta_{\mathrm{base}} = 10^4$ at lags $1{,}024$ and $3{,}000$. (2) Compare the absolute differences in zero-lag dot products between positions $100$ and $500$ under matched vs. mixed bases ($\mathbf{q}$ at $10^6$, cached $\mathbf{k}$ at $10^4$).
 
 <details>
 <summary>💡 Hint</summary>
 
 - **Key Hook**: RoPE angular frequencies follow $\omega_i = \theta_{\mathrm{base}}^{-2i/d}$; matching bases cancel absolute position $m$ leaving only relative lag $m - n$, whereas mismatched bases leave an uncanceled phase drift proportional to $m$.
-- **Common Pitfall**: Importing long-context Qwen/Llama weights into a custom serving engine without copying `rope_theta = 1000000`—silently falling back to `10000` passes short prompts yet derails calls after two minutes.
+- **Common pitfall.** Equality of the vectors alone does not determine the scores. Take the first coordinate vector. Its only active pair has angular frequency 1 for both bases, giving $\cos(3000)\approx-0.975682$ at lag 3,000. This input cannot detect a base mismatch.
 
 </details>
 
@@ -1073,7 +1073,7 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 
 (2) Expanding by 2D rotary pairs with $\mathbf{q} = \mathbf{k}$, matched bases satisfy $\langle \mathbf{R}_m\mathbf{q}, \mathbf{R}_n\mathbf{k}\rangle = \sum_{i=0}^{d/2-1}\|\mathbf{q}^{(i)}\|^2\cos(\omega_i(m - n))$, depending solely on relative lag $m - n$ (zero shift error between positions $100$ and $500$), with high-frequency phase-flip decoherence setting in around $\Delta m \gtrsim \frac{\pi}{2}\theta_{\mathrm{base}}^{2i/d}$.
 
-Under mismatched bases, even at $m = n$ each pair evaluates to $\|\mathbf{q}^{(i)}\|^2\cos((\omega_i^{(q)} - \omega_i^{(k)})m)$, leaving an uncanceled absolute-position drift of $0.039195$ between positions $100$ and $500$. Inference engines must pin `rope_theta` identically to the checkpoint config.
+Under mismatched bases, even at $m = n$ each pair evaluates to $\|\mathbf{q}^{(i)}\|^2\cos((\omega_i^{(q)} - \omega_i^{(k)})m)$, so the dot product generally changes with absolute position. At positions $100$ and $500$, the dot products are approximately $0.568470$ and $0.607666$. Taking the absolute difference before rounding gives $0.039195$ to six decimal places. Inference engines must pin `rope_theta` identically to the checkpoint config.
 
 </details>
 

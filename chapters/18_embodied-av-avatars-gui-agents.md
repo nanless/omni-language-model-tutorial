@@ -519,8 +519,8 @@ $$\kappa_{\mathrm{hf}} = \frac{\frac{1}{N}\sum_{n=0}^{N-1} x_{\mathrm{hf}}[n]^4}
 >
 > | 试听音频 | RMS / Peak (dBFS) | 焦点时间戳与声学标定 | 盲听要点与物理 takeaway |
 > |---|---:|---|---|
-> | [`ch18_robot_contact_slip_impact.wav`](../codes/chapters/ch18/audio/ch18_robot_contact_slip_impact.wav) | $-12.71$ / $-4.34$ | `0.00–0.80 s` 电机嗡鸣 → **`0.80 s`** 卡扣冲击（$\kappa=11.22$）→ **`1.55–2.00 s`** 打滑（$\kappa=4.34$） | 保留不低于 `2 kHz` 的频点，抑嗡 `38.28 dB`；亲耳对比 `0.80 s` 清脆高频“咔哒”与后段持续沙沙擦刮 |
-> | [`ch18_voiceguard_estop_workshop.wav`](../codes/chapters/ch18/audio/ch18_voiceguard_estop_workshop.wav) | $-17.27$ / $-1.41$ | `0.00–1.20 s` 车间风扇底噪 → **`1.20–1.56 s`** 突发 `+3.0 dB` 急停词（`/s/` `1.20–1.275 s` + `/o/` `1.285–1.53 s`） | 注意 `1.20 s` 出现的急停词。录音只呈现含噪输入，不能据此测定设备响应时间 |
+> | [`ch18_robot_contact_slip_impact.wav`](../codes/chapters/ch18/audio/ch18_robot_contact_slip_impact.wav) | $-12.75$ / $-4.34$ | `0.00–0.80 s` 电机嗡鸣 → **`0.80 s`** 卡扣冲击（$\kappa=11.22$）→ **`1.55–2.00 s`** 打滑（$\kappa=4.34$） | 保留不低于 `2 kHz` 的频点，抑嗡 `38.29 dB`；亲耳对比 `0.80 s` 清脆高频“咔哒”与后段持续沙沙擦刮 |
+> | [`ch18_voiceguard_estop_workshop.wav`](../codes/chapters/ch18/audio/ch18_voiceguard_estop_workshop.wav) | $-17.30$ / $-1.41$ | `0.00–1.20 s` 车间风扇底噪 → **`1.20–1.56 s`** 突发 `+3.0 dB` 急停词（`/s/` `1.20–1.275 s` + `/o/` `1.285–1.53 s`） | 注意 `1.20 s` 出现的急停词。录音只呈现含噪输入，不能据此测定设备响应时间 |
 
 <a name="sec-18-5-3"></a>
 
@@ -804,7 +804,7 @@ $$
 
 前瞻线性插值将 RMSE 相对 ZOH 压低近 $10$ 倍（$0.12470 \to 0.01253$）、最大帧间跳变从 $0.3090$ 降至 $0.0858$，代价是额外引入 $40.0\ \mathrm{ms}$ 缓冲。
 
-⚠️ **常见错误陷阱**：把方差公式 $T_k / \sqrt{12}$ 直接当成包含半帧系统延迟的“总陈旧度”，从而低估了一倍的口型滞后感。
+⚠️ **常见错误陷阱**：把去均值后的抖动标准差 $T_k/\sqrt{12}\approx11.55\ \mathrm{ms}$ 当作总陈旧度。在 25 Hz 下，半帧平均延迟为 20 ms，未补偿的均方根陈旧度为 $T_k/\sqrt{3}\approx23.09\ \mathrm{ms}$。
 
 🔧 **工程启示**：高刷头显渲染必须依据总延迟预算二选一：预算充裕时优先采用 $1$ 帧前瞻平滑，预算逼近红线时退回因果 FOH 并做波峰限幅。
 
