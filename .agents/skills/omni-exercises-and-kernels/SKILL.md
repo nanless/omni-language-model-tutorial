@@ -26,7 +26,7 @@ Every chapter CLI runner MUST satisfy all five invariants:
 - **Bilingual listing**: `--list` renders ZH cards; `--list --lang en` MUST emit **0 CJK characters** (enforced across all 23 suites by `tests/test_pedagogical_guardrails.py`).
 - **Traced & structured execution**: support `--exercise <ID> --trace` and `--json --lang en`. JSON output MUST preserve the exact registered `specs` key order and serialize strictly with `allow_nan=False` (finite values only).
 - **Zero-GPU & pure scientific stack**: use pure NumPy and the Python standard library only inside `.venv`, with fixed deterministic seeds so outputs are bit-reproducible across CPU platforms.
-- **Per-chapter runtime budget**: each chapter runner MUST finish in **`<= 0.6 s`** on CPU so the full **610**-test suite and portable CI remain fast offline.
+- **Per-chapter runtime budget**: each chapter runner MUST finish in **`<= 0.6 s`** on CPU so the full **634**-test suite and portable CI remain fast offline.
 - **Anchor & catalog parity**: every textbook `<a id="eNN-MM">` anchor in `chapters/*.md` and `chapters_en/*.md` MUST map 1:1 through `spec.textbook_ids` in `scripts/check_exercise_catalog.py`.
 
 ## 3. Non-Circular Independent Verification
@@ -42,7 +42,7 @@ Never copy code output into expected test values or write self-comparing asserti
 Editing any `codes/chapters/**/core/*.py` module or `codes/chapters/ch00/io_contracts.py` transitively invalidates downstream cryptographic digests:
 
 - **Quantitative figures** (see [`omni-figure-pipeline`](../omni-figure-pipeline/SKILL.md) §6 for the full matrix): `codes/chapters/ch00/io_contracts.py` invalidates all 99 quant PNGs; `codes/chapters/ch00/core/math_foundations.py` and `codes/chapters/ch00/quickstart_demo.py` invalidate all 44 Part 1 quant PNGs; per-chart Part 2 `core/*.py` dependencies flow via `scripts/figure_dependencies.py:chart_inputs()` (plus explicit `codes/chapters/ch10/core/data_curriculum_mixer.py` → `fig54`). Verify with `scripts/portable_figure_report_checks.py`.
-- **Synthetic audio manifests** (see [`omni-audio-lab-authoring`](../omni-audio-lab-authoring/SKILL.md)): only ch00 currently lists hashes in `MANIFEST.json` under `generator_inputs`. The other 17 suites use regenerated output comparisons. Check the importing generators even when no input digest is listed. Verify via `.venv/bin/python -m codes.chapters.chNN.examples.generate_chNN_audio --check` (or the 18-suite `--check` loop below). Note that `scripts/audit_audio_inventory.py` is generator-independent and does NOT verify `generator_inputs` hashes against `core/*.py`.
+- **Synthetic audio manifests** (see [`omni-audio-lab-authoring`](../omni-audio-lab-authoring/SKILL.md)): all 18 suites list hashes in `MANIFEST.json` under `generator_inputs`. Check the importing generators and regenerate affected manifests even if WAV bytes remain unchanged. Verify via `.venv/bin/python -m codes.chapters.chNN.examples.generate_chNN_audio --check` (or the 18-suite `--check` loop below). Note that `scripts/audit_audio_inventory.py` is generator-independent and does NOT verify `generator_inputs` hashes against `core/*.py`.
 
 ## 5. Verification Commands
 
@@ -54,7 +54,7 @@ Editing any `codes/chapters/**/core/*.py` module or `codes/chapters/ch00/io_cont
 .venv/bin/python scripts/review_exercises.py --verify
 .venv/bin/python scripts/review_exercises.py --transfer
 
-# 3. Run exercise, CLI, revision, learning-path & guardrail tests (and full 610-test suite)
+# 3. Run exercise, CLI, revision, learning-path & guardrail tests (and full 634-test suite)
 .venv/bin/python -m unittest tests/test_exercise_numeric_checks.py tests/test_cli_runner.py tests/test_revision_review.py tests/test_pedagogical_guardrails.py tests/test_learning_path.py
 .venv/bin/python -m unittest discover -s tests
 

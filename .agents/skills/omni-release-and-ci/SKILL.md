@@ -9,7 +9,7 @@ description: >-
 
 # Omni Release & CI Runbook
 
-Ground truth: **33** live HTML pages + **14** redirects per site (`site/`, `site_en/`), **2** portable course intros, **2** tagged PDF/UA-1 volumes (`dist/omni-lm-tutorial.pdf` `1,231 pp / 37.34 MiB`, `dist/omni-lm-tutorial-en.pdf` `1,282 pp / 35.43 MiB`; hard limits `< 50 MiB`, `min_CTM >= 0.74`), and **610** unit tests.
+Ground truth: **33** live HTML pages + **14** redirects per site (`site/`, `site_en/`), **2** portable course intros, **2** tagged PDF/UA-1 volumes (`dist/omni-lm-tutorial.pdf` `1,231 pp / 37.34 MiB`, `dist/omni-lm-tutorial-en.pdf` `1,282 pp / 35.43 MiB`; hard limits `< 50 MiB`, `min_CTM >= 0.74`), and **634** unit tests.
 
 ## 1. Strict Upstream-to-Downstream Rebuild Order
 
@@ -84,7 +84,7 @@ Run ALL four verification tiers after the downstream build completes:
 #    portable course homes, README SVGs, export-labs --check, 251-repo lockfile,
 #    benchmark/bilingual/figure/duplex/audio/evidence/exercise gates, 99 reports,
 #    quickstart + ch00 + 19 experiments + 3 appendices + 18 audio --check,
-#    610 unit tests, ZH/EN quality_check)
+#    634 unit tests, ZH/EN quality_check)
 .venv/bin/python scripts/run_portable_ci.py
 
 # 2. Deep exercise field verification & independent transfer probes

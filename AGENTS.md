@@ -30,7 +30,7 @@
 |---|---|---|---|
 | **全书清单 SSOT** | `scripts/book_manifest.json` | 唯一权威章节（25 篇）、手册（8 篇含 `HB-07`）、实验室、169 图、21 禁用 arXiv ID、6 退役简称与容量上限配置 | 新增/完工章节或图表时同步更新 `authored` 标记，由构建器与门禁共同读取 |
 | **正文源** | `chapters/*.md` 与 `chapters_en/*.md` | 25 + 25 篇双语主文档（含第 9 章音频数据工程与多模态预训练、重聚焦后训练 RL 的第 10 章） | 单章软目标 `<= 235 KB`，**CI 硬上限 `250 KB`**；核对跨章链接、标题层级与中英 `\tag{c-k}` 一致性 |
-| **零 GPU 教学代码核** | `codes/chapters/{ch00..ch19,appendix_a..c}/` | 36 个逻辑核（58 个 `core/*.py` 模块）、23 套统一 `cli_runner.py` 入口、338 道正文稳定编号练习（含 `codes/chapters/ch09/core/data_pretraining.py`）另附 4 道仅 CLI 扩展 `E09-09`–`E09-12` 与 `io_contracts.py` | 只改唯一真实实现，单章练习执行 `<= 0.6 s`，全量 610 项单测与便携 CI 离线 CPU 运行，测试期望不得循环自产自验 |
+| **零 GPU 教学代码核** | `codes/chapters/{ch00..ch19,appendix_a..c}/` | 36 个逻辑核（58 个 `core/*.py` 模块）、23 套统一 `cli_runner.py` 入口、338 道正文稳定编号练习（含 `codes/chapters/ch09/core/data_pretraining.py`）另附 4 道仅 CLI 扩展 `E09-09`–`E09-12` 与 `io_contracts.py` | 只改唯一真实实现，单章练习执行 `<= 0.6 s`，全量 634 项单测与便携 CI 离线 CPU 运行，测试期望不得循环自产自验 |
 | **试听音频资产** | `codes/chapters/ch00/audio/MANIFEST.json`、各章 `audio/` 与 `assets/audio/real_voice/` | 112 段确定性纯 NumPy 合成 WAV（18 套，均支持 `--guide`）+ 9 段随仓 LibriVox 真人语音切片（Public Domain Mark 1.0，`0.66 MiB`）+ 16 段规划中 CC0/CC-BY 真实短锚点规范 | 同组共用显式导出增益，禁止逐文件峰值归一化；HTML `<audio>` 禁用自动播放并提示调低音量 |
 | **Layer-2 源码手册与锁表** | `codes/chapters/ch00/research/*.md`、`research_en/*.md`、`SOURCES.lock.json`、`COVERAGE{,_EN}.md`、`THIRD_PARTY{,_EN}.md`、根目录 `THIRD_PARTY.md`、`docs/`（`docs/README.md`）与 `reports/`（含 `reports/snapshots/*.json`） | 8 + 8 篇源码与实战手册（含 `HB-07`）、251 仓 100% 锁定五级四层许可锁表（9 领域含 `strong_copyleft`、`L01–L25`）、88 语料/88 基准/17 闭源系统/7 组 SOTA 矩阵，以及 `docs/` 评审指引与 `reports/` 证据台账 | 仅记录一手官方源与四层许可（代码/权重/数据/依赖）；商业价格与榜单以日期戳隔离，不直接混作恒久正文 |
 | **绘图脚本与编号插图** | `scripts/make_quant_part{1,2}.py`、`scripts/quant_style.py`、`scripts/concept_part{1..5}.py`、`scripts/make_figures_en.py` → `figures/` 与 `figures_en/` | 169 + 169 张双语确定性编号 PNG 与 99 份 JSON 报告。每语种含 99 张 160 DPI 不透明定量图与 70 张不透明 256 色 `P` 模式概念图；折线/柱状/散点定量图用无抖动 256 色 `P` 模式，含 `imshow`/`pcolormesh`/`contourf` 的连续频谱热力图如 `fig02/16/32/34/35/37/40/42/51/71/84/161` 保持 24-bit `RGB` 防色带 | 统一经 `quant_style.save_figure_png(..., palette_quantize="auto")` 保留 160 DPI（`pHYs`）并嵌入 `SourceScript`/`SourceScriptDigest`、`NumericalReportDigest` 与 `TranslationTableDigest`；`pdf_optimize.py` 将 `<= 256` 色光栅图无损转为 PDF `/Indexed` 8-bit；不得手改 PNG 或烘焙审计术语 |
@@ -58,8 +58,8 @@
 .venv/bin/python scripts/build_site.py
 .venv/bin/python scripts/build_site_en.py
 # 中英并行（推荐，墙钟约省一半）；--fast 为草稿模式：跳过 UA 标记/深度校验/无损压缩
-.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-14
-.venv/bin/python scripts/build_pdf_both.py --fast --skip-if-unchanged --build-date 2026-12-14
+.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-15
+.venv/bin/python scripts/build_pdf_both.py --fast --skip-if-unchanged --build-date 2026-12-15
 
 # 4. 执行双语文风审计、图表版面与证据核验、发布质量门禁与全量便携 CI
 # 无参调用仅检查 chapters{,_en}/（25 篇）；8 目标全量 CI 调用见 run_portable_ci.py 与 omni-chapter-evidence-sync

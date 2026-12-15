@@ -97,7 +97,7 @@
 | [`export-labs.mjs`](../assets/readme/lab/export-labs.mjs)（`node ... --check`）与 [`check-labs-browser.mjs`](../assets/readme/lab/check-labs-browser.mjs) | 零依赖 Node 契约核验 6 个双语浏览器实验室（离线策略、零自动播放、VM 数值/WAV 不变量及 `?lang=en` DOM/Canvas 文本）；`check-labs-browser.mjs` 另提供 Node 22+ 无头 Chrome 真实浏览器渲染核验 | 外部 CDN 链接、自动播放属性、缺失音量提示、数值/音频不变量失配、英文界面/Canvas 残留 CJK 或无头渲染异常 |
 | [`quality_check.py`](quality_check.py) | 中文主发布门禁：25 篇正文 + 8 篇研究手册、544 条 `\tag{c-k}` 单调性、相对链接、169 张中文图与 99 份报告、6 个实验室、251 仓 `SOURCES.lock.json`、33 个 `site/` 页面（153 个 `<audio>` 播放器：145 内嵌 + 8 首页）与中文 PDF/UA-1 | 断链、非单调公式号、陈旧图/站摘要、自动播放、缺失 `/StructTreeRoot` / `/Formula` / `/ActualText` / `/LBody` / XMP、CTM `< 0.74`、PDF 超 50 MiB |
 | [`quality_check_en.py`](quality_check_en.py) | 英文与双语发布门禁：84 份双语顶栏、25 篇英文正文 + 8 篇英文手册、中英 544 条 `\tag` 与练习锚点一致、169 张英文图、33 个 `site_en/` 页面（153 个 `<audio>` 播放器：145 内嵌 + 8 首页）与英文 PDF/UA-1 | 顶栏漂移、残留 CJK、误引 `../figures/`、断链、陈旧翻译表摘要、缺失 `/Formula` / `/ActualText` / `/LBody` / XMP 或 CTM `< 0.74` |
-| [`run_portable_ci.py`](run_portable_ci.py) | 全仓跨平台便携 CI 单入口：串联锚点、84 份顶栏、双语文风、首页/SVG、浏览器实验室、251 仓锁表、证据/榜单/双语分诊/音频/双工回放/习题核验、169 图/99 份报告、全部零 GPU 实验、18 套音频 `--check`、610 项单元测试（64 个测试套件）与中英发布门禁 | 任一子步骤返回非零退出码即中止，并报告精确耗时与失败步骤名 |
+| [`run_portable_ci.py`](run_portable_ci.py) | 全仓跨平台便携 CI 单入口：串联锚点、84 份顶栏、双语文风、首页/SVG、浏览器实验室、251 仓锁表、证据/榜单/双语分诊/音频/双工回放/习题核验、169 图/99 份报告、全部零 GPU 实验、18 套音频 `--check`、634 项单元测试（64 个测试套件）与中英发布门禁 | 任一子步骤返回非零退出码即中止，并报告精确耗时与失败步骤名 |
 
 除主发布门禁外，以下专项脚本负责插图证据、练习复核、一手文献、基准核验、双语审校与音频回放（标注“CI”者已接入 `run_portable_ci.py`）：
 
@@ -111,7 +111,7 @@
 | [`audit_audio_inventory.py`](audit_audio_inventory.py)、[`replay_duplex.py`](replay_duplex.py) | **CI**：独立于生成器核验全部合成 WAV 与真实真人语音的 PCM16 声学清单，并在内存中回放第 11 章双声道全双工 WAV | `replay_duplex.py --check reports/replay_duplex.json` |
 | [`learning_path.py`](learning_path.py)、[`listening_panel.py`](listening_panel.py) | 独立教学辅助：交互式重演 4 个导学定位案例；准备离线盲听文件夹或分析固定合成对照实验 | 按需从 CLI 调用 |
 
-[`tests/`](../tests/) 目录下的 **64 个 `test_*.py` 套件（共 610 项单元测试）**按四层职责划分：
+[`tests/`](../tests/) 目录下的 **64 个 `test_*.py` 套件（共 634 项单元测试）**按四层职责划分：
 
 | 测试分层 | 套件数 | 代表文件与覆盖范围 |
 |---|---:|---|

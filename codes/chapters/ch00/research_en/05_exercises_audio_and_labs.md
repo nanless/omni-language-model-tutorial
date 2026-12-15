@@ -249,7 +249,7 @@ Chapter 0 lists inputs explicitly. The other 17 suites use [audio_inputs.py](../
 Unit tests enforce **non-circular verification**: every numerical assertion comes from closed-form analytic formulas (Nyquist folds, theoretical SQNR, 6-path CTC sums), central finite-difference gradient checks (STE, CTC, DPO, SimPO, GRPO, DiffRO relative error `< 1e-6`), or physical conservation laws (Parseval energy, CTMC probability conservation, $\mathrm{SO}(3)$ equivariance)—never from comparing a function to itself.
 
 ```bash
-# 1. Run all 610 unit tests (ch00-ch19, 3 appendices, and adversarial gates)
+# 1. Run all 634 unit tests (ch00-ch19, 3 appendices, and adversarial gates)
 .venv/bin/python -m unittest discover -s tests -v
 
 # 2. Run audio, 99 per-figure JSON reports (729 numeric schema paths + 53 domain oracles across 169 bilingual figures), 6 labs, layout/evidence audits, and bilingual CI gates

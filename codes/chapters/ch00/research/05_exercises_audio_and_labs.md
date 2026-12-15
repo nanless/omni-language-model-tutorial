@@ -250,7 +250,7 @@ print("Node Lab2 <-> Python generalized_delay_schedule parity OK:", grid.shape)
 单元测试遵循**非循环验证原则**：所有数值断言均来自纸笔闭式解析解（Nyquist 混叠频率、SQNR 理论值、CTC 6 路径穷举和）、中心有限差分梯度核对（STE、CTC、DPO、SimPO、GRPO、DiffRO 相对误差 `< 1e-6`）或物理守恒律（Parseval 能量守恒、CTMC 概率守恒与 $\mathrm{SO}(3)$ 等变性），不以被测函数自身的输出作为期望值。
 
 ```bash
-# 1. 运行全书 610 项单元测试（覆盖 ch00-ch19、三篇附录与对抗门禁）
+# 1. 运行全书 634 项单元测试（覆盖 ch00-ch19、三篇附录与对抗门禁）
 .venv/bin/python -m unittest discover -s tests -v
 
 # 2. 执行音频、99 份分图 JSON 报告（729 条数值路径 + 53 项领域预言机，覆盖 169 张双语插图）、6 个实验室、版面/证据审计与双语 CI 门禁

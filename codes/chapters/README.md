@@ -59,7 +59,7 @@
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-03 --json
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --list --lang en
 
-# 3. 音频盲听导览（--guide）、338 题目录复核、610 项单元测试与便携 CI 门禁
+# 3. 音频盲听导览（--guide）、338 题目录复核、634 项单元测试与便携 CI 门禁
 .venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide
 .venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide
 .venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide
