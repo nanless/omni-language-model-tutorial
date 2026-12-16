@@ -442,13 +442,13 @@ R_{\mathrm{Mimi}}(Q=8) &= 12.5 \times 8 \times 11 = \mathbf{1{,}100\ \mathrm{bps
 R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{bps}}\ (2.20\ \mathrm{kbps},\ 200\ \mathrm{tok/s},\ \text{Qwen-TTS matched})
 \end{aligned} \tag{3-21}$$
 
-![图16 Mimi 三种码本深度与 Qwen-TTS-12Hz 的码率和重建指标，Mimi 8 层为来源未核实的历史快照](../figures/fig16_ch03_mimi_three_bitrates.png)
+![图16 Mimi 三种码本深度与 Qwen-TTS-12Hz 的码率和重建指标，Mimi 8 层取 SAC 复测结果](../figures/fig16_ch03_mimi_three_bitrates.png)
 
 **三步读懂图 16**：
 
-1. **先查左图 (a) 各列的出处。** Mimi 6 层的 PESQ-WB 1.99 和 UTMOS 3.43 见 [DualCodec 表 3 的 E5 行](https://arxiv.org/html/2505.13000v1)，16 层的 2.88 和 3.87 见 [Qwen3-TTS 表 4](https://arxiv.org/html/2601.15621v1)。图中的 8 层分数来自来源未核实的历史快照。三列并非同一次截断实验。
-2. **再读右图 (b) 的两条纵轴。** 帧率固定为 12.5 Hz，分别乘以 6、8、16 个码本，得到每秒 75、100、200 个 token。STOI 则要用重建语音测量，无法从 token 数推算。
-3. **盯紧右上角同口径标注框**：唯有在最右两列同为 `2.20 kbps / 200 tok/s` 的公平起跑线上比较，才能确认 `Qwen-TTS-12Hz` 真实领先 Mimi 16-cb **`+0.33 PESQ`**。
+1. **先查左图 (a) 各列的出处。** 按 PESQ-WB、UTMOS 的顺序读数。Mimi 6 层在 [DualCodec 表 3 的 E5 行](https://arxiv.org/html/2505.13000v1) 为 1.99、3.43，8 层在 [SAC 表 1](https://aclanthology.org/2026.acl-long.138.pdf#page=6) 为 2.26、3.63，16 层在 [Qwen3-TTS 表 4](https://arxiv.org/html/2601.15621v1) 为 2.88、3.87。三组结果来自独立评测，无法据此分离码本数量的影响。
+2. **再读右图 (b) 的两条纵轴。** 帧率固定为 12.5 Hz，分别乘以 6、8、16 个码本，得到每秒 75、100、200 个 token。Mimi 的原生采样率为 24 kHz。SAC 使用官方检查点，在含 2,620 条 16 kHz 录音的 LibriSpeech test-clean 上测得 8 层 STOI 为 0.91。
+3. **在同一张表内比较。** 右侧两列都来自 Qwen3-TTS 表 4，码率同为 2.20 kbps，速率同为每秒 200 个 token。Qwen-TTS-12Hz 相对 Mimi 16 层的 PESQ-WB 差值为 3.21 − 2.88 = 0.33。
 
 <a name="sec-3-3-2"></a>
 
@@ -492,7 +492,7 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 **三步读懂图 17**（记住左上角角标 `↖ 左上更优：低码率 + 高音质`）：
 
 1. **沿青绿色虚线检查前沿**。将全图 17 个配置按码率从低到高排列，同码率先排 PESQ-WB 更高者，只保留分数严格创新高的点。依次为 `X-Codec 2.0 (0.80, 2.43)`、`DualCodec (0.93, 2.54)`、`X-Codec (1.00, 2.68)`、`MOSS-Audio-Tokenizer (2.00, 3.41)`。精简表省略了 X-Codec，它与 BigCodec 同为 2.68 分，码率却低 0.04 kbps。此处仅按展示精度的两列数据筛选，未计流式约束和真人听评。
-2. **区分图中的历史点与复测值。** Mimi 的 8 层蓝方块 `(1.10, 2.26)` 保留历史快照，PESQ-WB 2.26 的来源尚未核实。[Moshi 表 3、4](https://arxiv.org/html/2410.00037v1) 报告的是 ViSQOL、MOSNet 和 MUSHRA。表 3-1 采用 Llasa 复测的 2.25，该文 §3.1.2 将 Mini 对应到 Défossez 等人的工作。
+2. **同一配置为何有两个分数？** 图中的 Mimi 8 层点 (1.10, 2.26) 取 SAC 表 1。表 3-1 则采用 Llasa 表 1 的 2.25，该文 §3.1.2 把 Mini 对应到 Défossez 等人的工作。两次复测各用自己的评测流程。[Moshi 表 3、4](https://arxiv.org/html/2410.00037v1) 另报 ViSQOL、MOSNet 和 MUSHRA。
 3. **区分重建与生成。** 空心环标出位置相近的 SpeechTokenizer 和 DAC-4k。图中只测重建。若要判断语言模型是否容易生成某种表示，可按 Jin 等人（`arXiv:2612.14317v1`，§3）的方法，固定训练数据、架构和步数，按语种计算文本生成语音的字错率减去录音重建的字错率。若两者分别为 5% 和 2%，差距为 3 个百分点。重建错率并非硬下界，音色和韵律另测。
 
 ---

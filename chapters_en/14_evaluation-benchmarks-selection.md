@@ -400,7 +400,7 @@ Locked to **LibriSpeech `test-clean`** (2,620 utterances) with explicit causalit
 | **Ground Truth** | — / — | `4.64` | `1.00` | `4.09` / `1.00` | Mean MUSHRA for the original audio in [BigCodec Table I](https://arxiv.org/html/2409.05377v1) `91.84 ± 1.31` |
 | **MOSS-Audio-Tokenizer** (Causal 80 ms) | `12.5 Hz` / `2.00 kbps` | **`3.41`** | **`0.96`** | N/A / **`0.95`** | **Apache-2.0** (`2602.10934`) |
 | **Qwen-TTS-Tokenizer-12Hz** (Causal 80 ms) | `12.5 Hz` / `2.20 kbps` | [3.21](https://arxiv.org/html/2601.15621v1) (self-report) | **`0.96`** | **`4.16`** / **`0.95`** | **Apache-2.0** causal anchor |
-| **Mimi (16 / 8 / 6 codebooks)** (causal 80 ms) | `12.5 Hz` / `2.20 · 1.10 · 0.83 kbps` | `2.88 / 2.25 / 1.99` | `0.94 / 0.91 / 0.89` | `3.87 · 3.56 · 3.43` / `0.87 · 0.73 · —` | **CC-BY-4.0**. Eight codebooks use [Llasa Table 1](https://arxiv.org/html/2502.04128v1). Figure 17 retains the unverified historical 2.26. |
+| **Mimi (16 / 8 / 6 codebooks)** (causal 80 ms) | `12.5 Hz` / `2.20 · 1.10 · 0.83 kbps` | `2.88 / 2.25 / 1.99` | `0.94 / 0.91 / 0.89` | `3.87 · 3.56 · 3.43` / `0.87 · 0.73 · —` | **CC-BY-4.0**. Eight codebooks use [Llasa Table 1](https://arxiv.org/html/2502.04128v1). Figures 17 and 67(d) use 2.26 from [SAC Table 1](https://aclanthology.org/2026.acl-long.138.pdf#page=6). |
 | **DualCodec / X-Codec2** (Non-causal) | `12.5 / 50 Hz` · `0.93/0.80` | `2.54 / 2.43` | `0.92` | `4.11/N/A` · `4.13/0.82` | X-Codec2 carries `L05` NC taint |
 | **ZipCodec / FocalCodec-S** (Gen Causal) | `6.25 / 50 Hz` · **`0.80`** | N/A (phase-free) | N/A | `3.89/0.98` · `3.85/0.97` | dWER `2.83% / 3.68%`; ultra-low BR |
 
@@ -479,7 +479,7 @@ Read **Figure 67** with one unified visual rule—**all four panels place better
 1. **Top left (a).** The log RTFx axis runs to the right and the WER axis is inverted. Compare only the six models with matching eight-set results. Canary and Parakeet v2 define their frontier. Qwen3-ASR is outside this comparison.
 2. **Top-right `(b)` Audio understanding & spoken interaction**: `MMAU` (x) vs. `VoiceBench` (y). Closed `Qwen3.5-Omni-Plus` and `Gemini 3.1 Pro` lead top-right; open **`Qwen3-Omni-30B-A3B-Thinking`** reaches `88.8` on `VoiceBench` right beside closed `Gemini 2.5 Pro` (`89.6`), pairing with `Instruct` (`77.5%, 85.5`) across perception vs. reasoning (closed `Flash` reports `77.6% / 89.5`).
 3. **Panel (c) compares Chinese and English recognition errors on Seed-TTS-Eval.** Both axes run in reverse. Qwen3-TTS-12Hz-1.7B and CosyVoice 3 have lower error rates in both languages than the starred human reference. The scores describe how easily the recognizer transcribes the audio. Naturalness and speaker similarity require separate evaluation.
-4. **Panel (d)** reverses the bitrate axis. Follow the three Mimi settings, then compare the bandwidth at a given reconstruction score. Matrix 3 also lists MOSS-Audio-Tokenizer as a separate reference outside this panel.
+4. **Panel (d)** reverses the bitrate axis. The three Mimi points come from separate studies. Check the reconstruction protocols before comparing the bandwidth needed for a given score. Matrix 3 also lists MOSS-Audio-Tokenizer as a separate reference outside this panel.
 
 > **Seven Saturated Legacy Baselines Quick-Box (Sanity Checks Only—Never Sole SOTA Proof; All 88 Rows in [`HB-06 §1B/1C`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md))**
 >

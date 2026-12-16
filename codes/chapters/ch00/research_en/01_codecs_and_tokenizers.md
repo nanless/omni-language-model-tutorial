@@ -596,7 +596,7 @@ Complementing Chapter 2's speech SSL coverage (`HuBERT`, `WavLM`, `Whisper`), th
 
 ## 6. Reproduction Pareto Anchors & Canonical Benchmark Pointer (`[B-Official Docs & Paper]`)
 
-Check the paper and configuration in the [metric ledger](../../../../docs/source-authority.md#english) and [HB-06](06_benchmarks_errata_and_licenses.md). The [Matrix 3 snapshot](../../../../reports/snapshots/2026-12.json) preserves historical values. The source of the Mimi 8-codebook score of 2.26 in Figures 16 and 17 remains unverified. [Moshi](https://arxiv.org/html/2410.00037v1) reports ViSQOL, MOSNet and MUSHRA. The 8-codebook row below uses the Llasa retest throughout.
+Check the paper and configuration in the [metric ledger](../../../../docs/source-authority.md#english) and [HB-06](06_benchmarks_errata_and_licenses.md). The [Matrix 3 snapshot](../../../../reports/snapshots/2026-12.json) preserves historical values. The eight-codebook Mimi PESQ-WB score of 2.26 in Figures 16 and 17 comes from [SAC Table 1](https://aclanthology.org/2026.acl-long.138.pdf#page=6). [Moshi](https://arxiv.org/html/2410.00037v1) reports ViSQOL, MOSNet and MUSHRA. The eight-codebook row below uses the Llasa retest throughout.
 
 ### 6.1 LibriSpeech `test-clean` Signal & Perceptual Anchors (Compare with `2026-12.json` Matrix 3)
 

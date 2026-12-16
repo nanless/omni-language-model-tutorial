@@ -432,13 +432,13 @@ R_{\mathrm{Mimi}}(Q=8) &= 12.5 \times 8 \times 11 = \mathbf{1{,}100\ \mathrm{bps
 R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{bps}}\ (2.20\ \mathrm{kbps},\ 200\ \mathrm{tok/s},\ \text{Qwen-TTS matched})
 \end{aligned} \tag{3-21}$$
 
-![Figure 16. Mimi at three codebook depths and Qwen-TTS-12Hz. The Mimi 8-codebook scores are unverified historical values.](../figures_en/fig16_ch03_mimi_three_bitrates.png)
+![Figure 16. Mimi at three codebook depths and Qwen-TTS-12Hz. SAC supplies the eight-codebook Mimi results.](../figures_en/fig16_ch03_mimi_three_bitrates.png)
 
 **Three Steps to Read Figure 16**:
 
-1. **Check the sources in panel (a).** The six-codebook Mimi scores of 1.99 PESQ-WB and 3.43 UTMOS come from [DualCodec Table 3, E5](https://arxiv.org/html/2505.13000v1). The 16-codebook scores of 2.88 and 3.87 come from [Qwen3-TTS Table 4](https://arxiv.org/html/2601.15621v1). The eight-codebook scores are unverified historical values. These three columns come from different evaluations.
-2. **Read both axes in panel (b).** Multiply 12.5 frames per second by 6, 8 or 16 codebooks to get 75, 100 or 200 tokens per second. STOI requires reconstructed speech and cannot be inferred from token counts.
-3. **Check the matched-rate callout**: Only across the rightmost two columns at matched `2.20 kbps / 200 tok/s` can we confirm that `Qwen-TTS-12Hz` genuinely leads Mimi 16-cb by **`+0.33 PESQ`**.
+1. **Check the sources in panel (a).** Read PESQ-WB first and UTMOS second. Mimi scores 1.99 and 3.43 with six codebooks in [DualCodec Table 3, E5](https://arxiv.org/html/2505.13000v1), 2.26 and 3.63 with eight in [SAC Table 1](https://aclanthology.org/2026.acl-long.138.pdf#page=6), and 2.88 and 3.87 with sixteen in [Qwen3-TTS Table 4](https://arxiv.org/html/2601.15621v1). These independent evaluations cannot isolate the effect of codebook count.
+2. **Read both axes in panel (b).** Multiply 12.5 frames per second by 6, 8 or 16 codebooks to get 75, 100 or 200 tokens per second. Mimi operates natively at 24 kHz. The SAC authors evaluated the official checkpoint on the 2,620 recordings at 16 kHz in LibriSpeech test-clean. Eight codebooks gave a STOI of 0.91.
+3. **Compare within one study.** The rightmost two columns come from Qwen3-TTS Table 4 at 2.20 kbps and 200 tokens per second. The PESQ-WB difference between Qwen-TTS-12Hz and 16-codebook Mimi is 3.21 − 2.88 = 0.33.
 
 <a name="sec-3-3-2"></a>
 
@@ -482,7 +482,7 @@ Figure 17 plots 17 operating points. A single codec can contribute several point
 **Three Steps to Read Figure 17** (follow the top-left badge `↖ Upper-left (low bitrate + high quality)`):
 
 1. **Trace the dashed teal line.** Sort all 17 points by increasing kbps, breaking ties by decreasing PESQ-WB. Keep only strict score improvements. The survivors are `X-Codec 2.0 (0.80, 2.43)`, `DualCodec (0.93, 2.54)`, `X-Codec (1.00, 2.68)` and `MOSS-Audio-Tokenizer (2.00, 3.41)`. The short table omits X-Codec, which matches BigCodec at 2.68 using 0.04 kbps less. This comparison uses the displayed scores and ignores streaming constraints and listener ratings.
-2. **Distinguish the historical point from the retest.** The blue square for Mimi with eight codebooks, `(1.10, 2.26)`, preserves an unverified historical PESQ-WB score. [Moshi Tables 3 and 4](https://arxiv.org/html/2410.00037v1) report ViSQOL, MOSNet and MUSHRA. Table 3-1 uses 2.25 from the Llasa retest. Section 3.1.2 of that paper attributes the Mini entry to Défossez et al.
+2. **Why does one configuration have two scores?** The eight-codebook Mimi point (1.10, 2.26) uses SAC Table 1. Table 3-1 uses 2.25 from Llasa Table 1. Section 3.1.2 of Llasa attributes the Mini entry to Défossez et al. Each study ran its own evaluation. [Moshi Tables 3 and 4](https://arxiv.org/html/2410.00037v1) report ViSQOL, MOSNet and MUSHRA.
 3. **Separate reconstruction from generation.** The open ring marks nearby SpeechTokenizer and DAC-4k points. To test how easily a generator predicts a representation, Jin et al. (`arXiv:2612.14317v1`, §3) fix the training data, architecture and steps. For each language, subtract the character error rate of reconstructed recordings from that of speech generated from text. For example, 5% minus 2% gives 3 percentage points. Reconstruction error need not be a lower bound. Evaluate timbre and prosody separately.
 
 ---

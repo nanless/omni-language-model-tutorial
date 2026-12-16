@@ -595,7 +595,7 @@ sf.write("out_neucodec_24k.wav", recon_24k, 24000)
 
 ## 6. 复现对象 Pareto 锚点速览与权威榜单指针（`[B-官方文档与论文]`）
 
-评测前先在[指标来源表](../../../../docs/source-authority.md)与 [HB-06](06_benchmarks_errata_and_licenses.md) 中核对论文和配置。[历史快照 Matrix 3](../../../../reports/snapshots/2026-12.json) 保留早期摘录。本节按原表选读。图 16、17 中 Mimi 8 层的 2.26 来源未核实，[Moshi](https://arxiv.org/html/2410.00037v1) 的重建对照列为 ViSQOL、MOSNet 与 MUSHRA。下表 8 层一行全部使用 Llasa 复测结果。
+评测前先在[指标来源表](../../../../docs/source-authority.md)与 [HB-06](06_benchmarks_errata_and_licenses.md) 中核对论文和配置。[历史快照 Matrix 3](../../../../reports/snapshots/2026-12.json) 保留早期摘录。本节按原表选读。图 16、17 的 Mimi 8 层 PESQ-WB 2.26 取 [SAC 表 1](https://aclanthology.org/2026.acl-long.138.pdf#page=6)。[Moshi](https://arxiv.org/html/2410.00037v1) 另报 ViSQOL、MOSNet 和 MUSHRA。下表 8 层一行全部使用 Llasa 复测结果。
 
 ### 6.1 LibriSpeech `test-clean` 信号级与感知锚点（对照 `2026-12.json` Matrix 3）
 

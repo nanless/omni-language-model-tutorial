@@ -402,7 +402,7 @@ Both tables below consolidate former 8-column layouts into compact 5- to 6-colum
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **MOSS-Audio-Tokenizer (16-cb)** (Causal 80 ms) | 12.5 Hz / 2.00 kbps | **3.41** | **0.96** | — / **0.95** | — (Apache-2.0, `2602.10934`) |
 | **Qwen-TTS-Tokenizer-12Hz (16-cb)** (Causal) | 12.5 Hz / 2.20 kbps | 3.21 self-report, [3.19 in MOSS Table 2](https://arxiv.org/pdf/2602.10934#page=8) | **0.96** | **4.16** / **0.95** | — (Apache-2.0) |
-| **Mimi (16 / 8 / 6 codebooks)** (causal) | 12.5 Hz / 2.20 · 1.10 · 0.83 kbps | 2.88 / 2.25 / 1.99 | 0.94 / 0.91 / 0.89 | 3.87·3.56·3.43 / 0.87·0.73·— | 8-codebook retest in [Llasa Table 1](https://arxiv.org/html/2502.04128v1), HuBERT-Large WER 2.96%. The historical 6.91% remains unverified. CC-BY-4.0 |
+| **Mimi (16 / 8 / 6 codebooks)** (causal) | 12.5 Hz / 2.20 · 1.10 · 0.83 kbps | 2.88 / 2.25 / 1.99 | 0.94 / 0.91 / 0.89 | 3.87·3.56·3.43 / 0.87·0.73·— | 8-codebook retest in [Llasa Table 1](https://arxiv.org/html/2502.04128v1), HuBERT-Large WER 2.96%. [SAC Table 1](https://aclanthology.org/2026.acl-long.138.pdf#page=6) separately gives 2.26 PESQ-WB and 3.24% WER. The historical 6.91% WER matches [FlowTokenizer Table 8](https://aclanthology.org/2026.findings-acl.1622.pdf#page=13). Table 2 reports LibriSpeech separately. CC-BY-4.0 |
 | **X-Codec 2.0 (FSQ 65536)** (Non-causal) | 50.0 Hz / 0.80 kbps | 2.43 | 0.92 | 4.13 / 0.82 | WER 2.47 (HuBERT-L; NC weights `L05`) |
 | **XY-Tokenizer (8-RVQ)** (Non-causal) | 12.5 Hz / 1.00 kbps | 2.41 | 0.91 | 3.98 / 0.83 | Author subset `2.49`; Seed-EN/ZH `2.14/2.24` (`source-authority.md`) |
 | **FocalCodec-S@50-65k** (Causal 80 ms) | 50.0 Hz / 0.80 kbps | — (omitted) | — | 3.85 / **0.970** | 3.68 (Whisper-s) |

@@ -402,7 +402,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **MOSS-Audio-Tokenizer (16-cb)**（因果 80 ms） | 12.5 Hz / 2.00 kbps | **3.41** | **0.96** | — / **0.95** | —（Apache-2.0，`2602.10934`） |
 | **Qwen-TTS-Tokenizer-12Hz (16-cb)**（因果） | 12.5 Hz / 2.20 kbps | 自报 3.21，[MOSS 表 2 重测 3.19](https://arxiv.org/pdf/2602.10934#page=8) | **0.96** | **4.16** / **0.95** | —（Apache-2.0） |
-| **Mimi（16 / 8 / 6 层）**（因果） | 12.5 Hz / 2.20 · 1.10 · 0.83 kbps | 2.88 / 2.25 / 1.99 | 0.94 / 0.91 / 0.89 | 3.87·3.56·3.43 / 0.87·0.73·— | 8 层按 [Llasa 表 1](https://arxiv.org/html/2502.04128v1) 复测，WER 2.96%（HuBERT-Large）。旧快照 6.91% 来源未核实。CC-BY-4.0 |
+| **Mimi（16 / 8 / 6 层）**（因果） | 12.5 Hz / 2.20 · 1.10 · 0.83 kbps | 2.88 / 2.25 / 1.99 | 0.94 / 0.91 / 0.89 | 3.87·3.56·3.43 / 0.87·0.73·— | 8 层按 [Llasa 表 1](https://arxiv.org/html/2502.04128v1) 复测，WER 2.96%（HuBERT-Large）。[SAC 表 1](https://aclanthology.org/2026.acl-long.138.pdf#page=6) 另测 PESQ-WB 2.26、WER 3.24%。旧快照 WER 6.91% 见 [FlowTokenizer 表 8](https://aclanthology.org/2026.findings-acl.1622.pdf#page=13)，其 LibriSpeech 结果另见表 2。CC-BY-4.0 |
 | **X-Codec 2.0 (FSQ 65536)**（非因果） | 50.0 Hz / 0.80 kbps | 2.43 | 0.92 | 4.13 / 0.82 | WER 2.47（HuBERT-L；权重 NC `L05`） |
 | **XY-Tokenizer (8-RVQ)**（非因果） | 12.5 Hz / 1.00 kbps | 2.41 | 0.91 | 3.98 / 0.83 | 原论文子集 `2.49`；Seed-EN/ZH `2.14/2.24`（见 `source-authority.md`） |
 | **FocalCodec-S@50-65k**（因果 80 ms） | 50.0 Hz / 0.80 kbps | —（作者省略） | — | 3.85 / **0.970** | 3.68（Whisper-s） |
