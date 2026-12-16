@@ -1002,19 +1002,20 @@
       "document": "ch12",
       "same_line": [
         "gpt-realtime-2.1",
+        "0.110/min",
         "0.470/min"
       ],
       "reference": null,
       "source": "https://developers.openai.com/api/docs/models/gpt-realtime-2.1",
-      "locator": "图 52(b) 历史预算条上界",
+      "locator": "第 12 章图 52(b) 读图说明与历史预算上界",
       "review": "pending",
-      "statement": "每分钟 0.470 美元所需的独立逐轮使用记录待查。",
-      "boundary": "原页仅列各类 token 的单价。保留示意边界，不把上界视为实付价格或用于同负载排名。",
+      "statement": "旧缓存命中和失效上界 0.110 与 0.470 美元/分钟缺逐轮用量记录。",
+      "boundary": "型号页给出 token 单价。图中仅绘制按 10 轮算例重算的两个点，旧上界不参与绘图或排序。",
       "text_sha256": {
-        "zh": "3f999db88d5a748d2870ff7d506c916be00116f9fef70962cfd25ad649ce3702",
-        "en": "639aa4506d82280825d682e51194b1c925d05219eb0898df5bbc51f1e3085072"
+        "zh": "28d51ac7fb1b557919f11132e746845a7666f0240caf8e37daeb20b6597bf1fb",
+        "en": "177ab098c742ad954877bb6ee51112990751c305e0d012ffaa3e7753de7e0bde"
       },
-      "reading_sha256": "abd1b7830a61e92e5be08fe2f41292a66ea2b0876418e3206e6810ebc90e7767"
+      "reading_sha256": "08e3c6ae280463841b30e25d9eb9fe1fdde08aeb79d3a20ec3d84dc08eeeee46"
     },
     {
       "id": "rt-truncate",

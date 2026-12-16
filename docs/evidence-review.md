@@ -107,7 +107,7 @@ This edition adds 22 December 2026 papers and reports plus an earlier paper on s
 | --- | --- | --- |
 | `gap-panel` | [论文第 2 页](https://aclanthology.org/2025.acl-long.428.pdf#page=2)说明用户在说话后比较文字回答。 | 不能据此估计语音音质与通话满意度的相关性。 |
 | `card-calibration` | [Card 等的结果](https://www.nejm.org/doi/10.1056/NEJMoa2314132)分别描述首日 50 词、次日追加训练后的 125,000 词和后续交流速度。 | 把三者合并会让读者误以为半小时校准已产生最终表现。 |
-| `rt-hit`、`rt-miss`、`rt-cap` | [型号价目](https://developers.openai.com/api/docs/models/gpt-realtime-2.1)给出每百万 token 的价格。第 12 章在固定用量下分别估算命中和失效时的通话费用。 | 图 52 的每分钟 0.470 美元预算上界缺少逐轮用量记录，保留为 `pending`。 |
+| `rt-hit`、`rt-miss`、`rt-cap` | [型号价目](https://developers.openai.com/api/docs/models/gpt-realtime-2.1)给出每百万 token 的价格。第 12 章在固定用量下分别估算命中和失效时的通话费用。 | 历史上界 0.110 和 0.470 美元/分钟缺少逐轮用量，保留为 `pending`。图 52(b) 仅画出可复算的两个 Realtime 点。 |
 
 另看第 14 章矩阵 5。按 [Full-Duplex-Bench v3 第 4 节、表 2 和表 6](https://arxiv.org/html/2604.04847v1)，脚注中的 `gpt-realtime-1.5` 与 `gemini-3.1-flash-live-preview` 分别对应 GPT-Realtime 与 Gemini Live 3.1。后者的任务完成时间 4.25 秒需与接话率 78% 同读。HB-06 中 4-live 的 0.39 秒、79.6% 和 gpt-live-1 的 81.7% 来自其他记录，不能从这篇文章推断。
 
@@ -143,7 +143,7 @@ The checker validates local records and bilingual text locations. It cannot conf
 
 `other_locations` flags external links, selected standard identifiers and numbered reading-list lines without an arXiv ID. Categories overlap. A line may contain several works or just an installation link. The scan skips fenced code and selected local or example hosts. It misses some unlinked prose references.
 
-For example, the [interaction study](https://aclanthology.org/2025.acl-long.428.pdf#page=2) asked participants to compare written answers. [Card et al.](https://www.nejm.org/doi/10.1056/NEJMoa2314132) reported separate stages of calibration, vocabulary expansion and later conversation. The [model pricing page](https://developers.openai.com/api/docs/models/gpt-realtime-2.1) supplies token prices. Figure 52's upper budget assumption of USD 0.470 per minute remains pending because its per-turn usage is unavailable.
+For example, the [interaction study](https://aclanthology.org/2025.acl-long.428.pdf#page=2) asked participants to compare written answers. [Card et al.](https://www.nejm.org/doi/10.1056/NEJMoa2314132) reported separate stages of calibration, vocabulary expansion and later conversation. The [model pricing page](https://developers.openai.com/api/docs/models/gpt-realtime-2.1) supplies token prices. Figure 52(b) plots the two reproducible Realtime scenarios. The historical upper estimates of USD 0.110 and 0.470 per minute remain pending for lack of per-turn usage records.
 
 In [Full-Duplex-Bench v3](https://arxiv.org/html/2604.04847v1), Section 4 identifies `gpt-realtime-1.5` and `gemini-3.1-flash-live-preview`. Read the latter's 4.25-second task completion time alongside its 78% turn-take rate in Tables 2 and 6. Values in HB-06 for 4-live and gpt-live-1 come from other records.
 

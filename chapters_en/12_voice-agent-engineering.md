@@ -630,17 +630,17 @@ The table compares five billing schemes for the same five-minute, ten-turn call 
 | **Budget WebRTC Cascade** | Nova-3 + 4o-mini + Aura-2 | `$0.080–$0.100` | **`$0.016–$0.020`** | TTS (`~65%`); tighten pre-buffer |
 | **Standard PSTN Cascade** | Flux + GPT-5-mini + Sonic + Twilio | `$0.175–$0.230` | **`$0.035–$0.046`** | TTS (`~45%`) + PSTN (`~30%`) |
 | **Token-billed S2S** | `gpt-realtime-2.1` | Hit `$0.21568` / miss `$0.7600` | Hit `$0.043136` / miss `$0.1520` | Ten turns with fixed new usage and two caching assumptions |
-| **Two-Tier / Uncached Native S2S** | `gpt-live-1.1` / `gemini-3.8/4-live` / Nova | Comp. `~$0.145` / Raw `$0.212` / 2-tier `~$0.290` | Gemini comp. **`~$0.029`**, raw **`$0.0423`**; `gpt-live-1.1` **`~$0.058`** | `$0.050` frontend + backend tokens; compress uncached |
+| **Two-Tier / Uncached Native S2S** | `gpt-live-1.1` / `gemini-3.8/4-live` / Nova | Comp. `~$0.145` / Raw `$0.212` / 2-tier `~$0.290` | Gemini comp. **`~$0.029`**, raw **`$0.0423`**; `gpt-live-1.1` **`~$0.058`** | `$0.050` frontend + assumed `$0.008/min` backend in E12-13; compress uncached |
 | **Self-Hosted H100 FP8 Decoupled (Compute)** | `vLLM-Omni` (`35%` util, ex-labor) | `$0.017–$0.024` (`$0.030` w/ trans.) | **`$0.0033–$0.0048`** (`$0.006` w/ trans.) | Diurnal headroom & monthly volume (§12.4.3) |
 
 
 ![Figure 52 Multi-turn cost curves across cascades, OpenAI Realtime cache hits vs. cache busting, and Gemini Live compression](../figures_en/fig52_ch10_quadratic_billing_curves.png)
 
-**How to read Figure 52 in three steps** (unpacking why an $O(K^2)$ heading plots as a straight line):
+**Reading Figure 52.** Why does an $O(K^2)$ cumulative history cost give a straight line for cost per minute?
 
 1. **Check the time axis in panel (a).** Here each turn lasts 30 seconds and adds the same audio load. The uncompressed history grows quadratically in total, so its cost per minute grows linearly in $K-1$. At 10 turns, a prefix miss costs `$0.1520/min` versus `$0.0431/min` for a hit. The blue Gemini curve reaches `$0.1368/min` at 40 turns. The green curve limits the history window after about 23 turns. This experiment lengthens the call, unlike the fixed five-minute comparison above.
-2. **Read the budget ranges in panel `(b)`.** The budget WebRTC cascade spans `$0.016–$0.020/min`, Gemini with two compression settings spans `$0.029–$0.0423/min`, and the two-tier `gpt-live-1.1` budget spans `$0.058–$0.070/min`. Only the left endpoint of the red `gpt-realtime-2.1` miss bar (`$0.152/min`) follows from the 10-turn example. The `$0.470/min` ceiling is a budget assumption. The per-turn usage needed for a matched comparison is unavailable.
-3. **Wire the production billing alarm**: Promote per-turn `cached_input_tokens` hit rate to a Tier-1 financial alert—pin static prompts and call-setup memory permanently at the prefix, and append dynamic timestamps or live RAG solely to the newest user turn.
+2. **Panel (b) separates scenario budgets from the 10-turn example.** The `gpt-realtime-2.1` points share a workload. A cache hit costs `$0.0431/min` and a miss costs `$0.1520/min`. The historical ceilings of `$0.110/min` and `$0.470/min` lack per-turn usage records and are excluded. Each bar has its own assumptions. For `gpt-live-1.1`, 33,500 backend input tokens include 28,800 eligible for caching. With 1,600 output tokens and assumed rates of USD 2.50, 0.25 and 10 per million fresh, cached and output tokens, the five-minute total including the frontend averages `$0.057–$0.070/min`.
+3. **Check actual usage.** In a Realtime `response.done` event, read [the usage fields](https://developers.openai.com/api/docs/guides/voice-latency-cost?voice-api=realtime) under `response.usage`. Divide `input_token_details.cached_tokens` by `input_tokens` when both counts are available and the denominator is positive. Otherwise leave the fraction undefined. This token fraction differs from a cost saving because text and audio have different prices.
 
 > **Section Failure Boundary**: Sliding-window compression in Eq. `(12-16)` discards earlier raw audio tokens. Whenever a business workflow depends on vocal tone or untranscribed nuance from 20 minutes earlier, overly tight compression induces amnesia and must be backed by the asynchronous structured summaries of §12.5.1.
 
@@ -1260,7 +1260,7 @@ Using `gpt-realtime-2.1` rates (audio in/cached/out `$32 / $0.40 / $64` per 1M t
 
 1. Compare cached vs. cache-busted per-minute cost and surge multiplier over 10 turns;
 2. Repeat with the same total audio split across 25 rapid turns (`48` audio in + `96` audio out + `16` text out per turn) when prefix caching breaks;
-3. Contrast `mini` cached pricing (audio `$10/$0.30/$20`, text `$0.60/$0.06/$2.40`) and two-tier `gpt-live-1.1` (`$0.0500/min` active voice frontend—entering `$0.0200/min` standby only while WebRTC inference is paused—plus `+$0.0080/min` cached backend reasoning LLM tokens).
+3. Contrast `mini` cached pricing (audio `$10/$0.30/$20`, text `$0.60/$0.06/$2.40`) and two-tier `gpt-live-1.1` (`$0.0500/min` active voice frontend—entering `$0.0200/min` standby only while WebRTC inference is paused—plus an assumed `$0.0080/min` for backend tokens).
 
 <details>
 <summary>💡 Hint</summary>
@@ -1282,7 +1282,7 @@ The engine is the triangular sum $\frac{K(K-1)}{2}\Delta_{\mathrm{hist}}$: split
 <summary>✅ Final Answer</summary>
 
 2. **25 rapid turns cache-busted**: $\Delta_{\mathrm{hist}} = 48 + 96 = 144$, so re-sent history jumps to $300 \times 144 = 43{,}200$ tokens ($\$1.3824$) + fresh/out audio $\$0.1920$ + text $\$0.1096$ = $\$1.6840$ $\implies$ **`$0.3368/min`** (**`7.81×`** the cached 10-turn baseline!).
-3. **Economy & two-tier lines**: Cached `mini` drops to **`$0.0134/min`**, while continuous 10-turn `gpt-live-1.1` combines `$0.0500/min` active frontend with `+$0.0080/min` cached backend tokens for **`$0.0580/min`**. The companion script also checks a 10-min, 20-turn head-to-head: Gemini 4 Live runs `$0.0540/min` versus `gpt-live-1.1` at `$0.0563/min` cached and `$0.0755/min` uncached.
+3. **Economy and two-tier examples.** Cached `mini` costs **`$0.0134/min`**, while continuous 10-turn `gpt-live-1.1` combines `$0.0500/min` active frontend with a fixed `$0.0080/min` backend allowance for **`$0.0580/min`**. The 10-minute, 20-turn script example also changes the backend prompt from 2,000 to 1,500 tokens and the output from 160 to 150 tokens per turn. Gemini 4 Live runs `$0.0540/min` versus `gpt-live-1.1` at `$0.0563/min` cached and `$0.0755/min` uncached.
 
 </details>
 
