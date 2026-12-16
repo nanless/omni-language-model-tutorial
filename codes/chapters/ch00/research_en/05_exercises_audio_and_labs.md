@@ -252,7 +252,7 @@ Unit tests enforce **non-circular verification**: every numerical assertion come
 # 1. Run all 634 unit tests (ch00-ch19, 3 appendices, and adversarial gates)
 .venv/bin/python -m unittest discover -s tests -v
 
-# 2. Run audio, 99 per-figure JSON reports (729 numeric schema paths + 53 domain oracles across 169 bilingual figures), 6 labs, layout/evidence audits, and bilingual CI gates
+# 2. Run audio, 99 per-figure JSON reports (729 numeric schema paths + 54 domain oracles across 169 bilingual figures), 6 labs, layout/evidence audits, and bilingual CI gates
 .venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --check
 .venv/bin/python scripts/portable_figure_report_checks.py
 node assets/readme/lab/export-labs.mjs --check

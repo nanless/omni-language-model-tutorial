@@ -1564,18 +1564,18 @@ def make_fig15_ch03_codebook_collapse_vs_fsq() -> Path:
 
 
 def make_fig16_ch03_mimi_three_bitrates() -> Path:
-    """Snapshot of Mimi 6/8/16-cb and Qwen-TTS-12Hz. The 8-cb PESQ still needs verification."""
+    """Mimi results from DualCodec Table 3 E5, SAC Table 1 and Qwen3-TTS Table 4."""
     fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.9))
     fig.subplots_adjust(wspace=0.35, top=0.81)
-    add_takeaway_suptitle(fig, "截断 Mimi 码本会同步改变码率与 token 速率，横向比较须严格对齐同口径")
+    add_takeaway_suptitle(fig, "Mimi 的三档码率来自独立评测，最后两列来自同一张表")
 
     configs = ["Mimi 6-cb\n(0.83 kbps)", "Mimi 8-cb\n(1.10 kbps)", "Mimi 16-cb\n(2.20 kbps)", "Qwen-TTS-12Hz\n(16-cb, 2.20 kbps)"]
     pesq = [1.99, 2.26, 2.88, 3.21]
-    utmos = [3.43, 3.50, 3.87, 4.16]
-    stoi = [0.89, 0.90, 0.94, 0.96]
+    utmos = [3.43, 3.63, 3.87, 4.16]
+    stoi = [0.89, 0.91, 0.94, 0.96]
     tok_s = [75.0, 100.0, 200.0, 200.0]
 
-    # (a) PESQ-WB & UTMOS across matched configurations
+    # Only the final pair was evaluated together. No shared reference level.
     ax = axes[0]
     x = np.arange(len(configs))
     w = 0.36
@@ -1585,15 +1585,12 @@ def make_fig16_ch03_mimi_three_bitrates() -> Path:
         ax.text(b.get_x() + b.get_width() / 2, v + 0.09, f"{v:.2f}", ha="center", fontsize=8.4)
     for b, v in zip(b2, utmos):
         ax.text(b.get_x() + b.get_width() / 2, v + 0.09, f"{v:.2f}", ha="center", fontsize=8.4)
-    ax.axhline(4.09, color=PALETTE["rust"], linestyle=":", linewidth=1.25)
-    ax.text(1.45, 4.22, "Ground Truth UTMOS = 4.09", ha="center", fontsize=8.2, color=PALETTE["rust"],
-            bbox={"boxstyle": "round,pad=0.16", "facecolor": "#FFFDF8", "edgecolor": PALETTE["rust"], "lw": 0.6})
     add_better_corner(ax, "up-right", "↑ 分数越高越好")
     ax.set_xticks(x)
     ax.set_xticklabels(configs, fontsize=8.4)
     ax.set_ylim(0, 5.55)
     ax.set_ylabel("分数（PESQ ≤ 4.64 ｜ UTMOS ≤ 5.0）")
-    ax.set_title("(a) Mimi 与 Qwen-TTS（8 码本 2.26 为待核快照值）", fontsize=10.2, pad=8)
+    ax.set_title("(a) 重建分数（8 码本取 SAC 表 1）", fontsize=10.2, pad=8)
     ax.grid(True, axis="y")
     ax.legend(loc="upper left", fontsize=8.0, frameon=True)
 
@@ -1602,7 +1599,7 @@ def make_fig16_ch03_mimi_three_bitrates() -> Path:
     ax2 = ax.twinx()
     bars = ax.bar(x, tok_s, width=0.48, color=PALETTE["blue"], alpha=0.74, edgecolor="#222222", linewidth=0.7,
                   label="token 速率 (tok/s @ 12.5 Hz，左轴)")
-    ax2.plot(x, stoi, color=PALETTE["rust"], marker="D", linewidth=2.2, markersize=7, zorder=6,
+    ax2.plot(x, stoi, color=PALETTE["rust"], marker="D", linestyle="none", markersize=7, zorder=6,
              label="STOI 可懂度 (0～1，右轴)")
     for b, t in zip(bars, tok_s):
         ax.text(b.get_x() + b.get_width() / 2, t * 0.45, f"{t:.0f}\ntok/s", ha="center", va="center",
@@ -1621,7 +1618,7 @@ def make_fig16_ch03_mimi_three_bitrates() -> Path:
     ax2.set_ylim(0.84, 1.022)
     ax.set_ylabel("离散 token 总速率（tok/s，左轴）", color=PALETTE["blue"])
     ax2.set_ylabel("短时客观可懂度 STOI（↑ 越高越好，右轴）", color=PALETTE["rust"])
-    ax.set_title("(b) 同口径对照：截断码本同步改变码率与 token 量", fontsize=10.2, pad=8)
+    ax.set_title("(b) token 速率由层数决定，STOI 需另测", fontsize=10.2, pad=8)
     ax.grid(True, axis="y")
     style_dual_axis(ax, ax2, PALETTE["blue"], PALETTE["rust"])
     h1, lb1 = ax.get_legend_handles_labels()
@@ -1629,7 +1626,13 @@ def make_fig16_ch03_mimi_three_bitrates() -> Path:
     ax.legend(h1 + h2, lb1 + lb2, loc="upper left", fontsize=8.0, frameon=True)
 
     metrics = {
-        "ground_truth_utmos": 4.09,
+        "matched_pesq_gap": round(pesq[3] - pesq[2], 2),
+        "source_rows": [
+            "https://arxiv.org/html/2505.13000v1",
+            "https://aclanthology.org/2026.acl-long.138.pdf#page=6",
+            "https://arxiv.org/html/2601.15621v1",
+            "https://arxiv.org/html/2601.15621v1",
+        ],
         "configs": [
             {"name": c.replace("\n", " "), "pesq_wb": p, "utmos": u, "stoi": s, "token_rate_hz": t}
             for c, p, u, s, t in zip(configs, pesq, utmos, stoi, tok_s)
@@ -1679,8 +1682,8 @@ def make_fig17_ch03_codec_bitrate_pesq_pareto() -> Path:
     ax.plot(pf_x, pf_y, color=PALETTE["teal"], linestyle="--", linewidth=1.8, alpha=0.85,
             label="LibriSpeech test-clean 码率–PESQ 帕累托前沿", zorder=2)
 
-    ax.plot([0.83, 1.10, 2.20], [1.99, 2.26, 2.88], color=PALETTE["blue"], linestyle=":", linewidth=1.7,
-            label="Mimi 截断（8 码本 2.26 为待核快照值）", zorder=2)
+    ax.scatter([], [], color=PALETTE["blue"], marker="s", edgecolor="#111111", s=65,
+            label="Mimi 各档独立测量（8 码本取 SAC 表 1）", zorder=2)
 
     for name, br, pesq, causal, offs, col in points:
         mk = "s" if causal else "o"

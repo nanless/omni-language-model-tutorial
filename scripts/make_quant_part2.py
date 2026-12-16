@@ -1145,8 +1145,8 @@ def make_fig52_ch10_quadratic_billing_curves() -> tuple[Path, dict[str, Any]]:
     cost_cascade = np.full_like(k_turns, 0.0188, dtype=np.float64)  # E12-12 budget WebRTC cascade
 
     fig, axes = plt.subplots(1, 2, figsize=(13.4, 5.0))
-    fig.subplots_adjust(wspace=0.36, top=0.82)
-    add_takeaway_suptitle(fig, "前缀缓存失效让总账单按轮数平方膨胀，每分钟单价随之线性暴涨")
+    fig.subplots_adjust(wspace=0.43, top=0.82)
+    add_takeaway_suptitle(fig, "固定每轮新增用量时，重算历史的每分钟成本随轮数线性增加")
 
     ax = axes[0]
     ax.fill_between(k_turns, cost_gpt_live_cached, cost_gpt_live_uncached, color=PALETTE["plum"], alpha=0.14)
@@ -1164,7 +1164,7 @@ def make_fig52_ch10_quadratic_billing_curves() -> tuple[Path, dict[str, Any]]:
             label="经济 WebRTC 级联 (\\$0.0188/min)")
 
     # Prominent mathematical intuition badge placed cleanly off both legend and 10-turn box
-    ax.annotate("总账单 ∝ K²\n→ 每分钟均价线性暴涨 ∝ K",
+    ax.annotate("重算历史总量 ∝ K(K−1)\n每分钟历史量 ∝ K−1",
                 xy=(31.0, float(cost_oai_miss[30])), xytext=(31.8, 0.270),
                 ha="center", va="center", fontsize=8.3, fontweight="bold", color=PALETTE["rust"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.1},
@@ -1184,38 +1184,38 @@ def make_fig52_ch10_quadratic_billing_curves() -> tuple[Path, dict[str, Any]]:
     ax.set_ylim(0.0, 0.64)
     ax.set_xlabel("多轮会话轮数 $K$（每轮 30 秒，总长 0.5–20 分钟）")
     ax.set_ylabel("单位通话成本（\\$ / 分钟）")
-    ax.set_title("(a) 缓存失效引发的 $O(K^2)$ 计费爆炸与单分钟线性攀升", fontsize=10.1, pad=8)
+    ax.set_title("(a) 固定每轮 30 秒的成本估算", fontsize=10.1, pad=8)
     ax.grid(True, alpha=0.55)
     ax.legend(loc="upper left", fontsize=8.0, frameon=True)
 
-    # (b) 2026-12 snapshot matched 10-turn reference workload $/min ranges
+    # (b) Scenario budgets. Only the last two points share the same token load.
     ax = axes[1]
+    hit_10, miss_10 = float(cost_oai_hit[9]), float(cost_oai_miss[9])
     rows_b = [
         ("经济 WebRTC 级联", 0.016, 0.020, PALETTE["slate"]),
         ("Nova 2 / 2.5 Sonic", 0.025, 0.042, PALETTE["blue"]),
-        ("Gemini 3.8 / 4 Live (10轮)", round(float(gem_10_tight_comp), 3), 0.0423, PALETTE["teal"]),
+        ("Gemini 3.8 / 4 Live", round(float(gem_10_tight_comp), 3), 0.0423, PALETTE["teal"]),
         ("标准 PSTN 级联", 0.035, 0.046, PALETTE["blue"]),
-        ("gpt-live-1.1 (前端+后端LLM)", round(float(cost_gpt_live_cached[9]), 3), round(float(cost_gpt_live_uncached[9]), 3), PALETTE["plum"]),
-        ("gpt-realtime-2.1 命中", 0.0431, 0.110, PALETTE["ochre"]),
-        ("gpt-realtime-2.1 失效", 0.152, 0.470, PALETTE["rust"]),
+        ("gpt-live-1.1 双层", round(float(cost_gpt_live_cached[9]), 3), round(float(cost_gpt_live_uncached[9]), 3), PALETTE["plum"]),
+        ("gpt-realtime-2.1 命中", hit_10, hit_10, PALETTE["ochre"]),
+        ("gpt-realtime-2.1 失效", miss_10, miss_10, PALETTE["rust"]),
     ]
     yb = np.arange(len(rows_b))[::-1]
     for yi, (lbl, lo, hi, col) in zip(yb, rows_b):
-        mid = 0.5 * (lo + hi)
         if hi > lo:
             ax.barh(yi, hi - lo, left=lo, height=0.48, color=col, alpha=0.35, edgecolor=col, linewidth=1.2)
-            txt = f"\\${lo:.4f}–\\${hi:.3f}" if lo == 0.0431 else (f"\\${lo:.3f}–\\${hi:.4f}" if hi == 0.0423 else f"\\${lo:.3f}–\\${hi:.3f}")
+            txt = f"\\${lo:.3f}–\\${hi:.4f}" if hi == 0.0423 else f"\\${lo:.3f}–\\${hi:.3f}"
         else:
             txt = f"\\${lo:.4f}"
-        ax.scatter([mid], [yi], color=col, s=58, edgecolor="#111111", zorder=5)
+            ax.scatter([lo], [yi], color=col, s=58, edgecolor="#111111", zorder=5)
         ax.text(hi + 0.012, yi, txt, va="center", fontsize=8.2, color=col)
 
-    add_better_corner(ax, "left", "← 越左越省钱", xy=(0.66, 0.96))
+    ax.set_title("(b) 分场景预算（2026-12）", fontsize=10.1, pad=8)
     ax.set_yticks(yb)
     ax.set_yticklabels([r[0] for r in rows_b], fontsize=8.4)
-    ax.set_xlim(0.0, 0.64)
-    ax.set_xlabel("2026-12 实测 10 轮参考负载单价区间（\\$ / 分钟）")
-    ax.set_title("(b) 商业语音栈 2026-12 口径单价区间对照", fontsize=10.1, pad=8)
+    ax.set_xlabel("估算费用（\\$ / 分钟） · 条形为预算区间，圆点为 10 轮算例")
+    ax.set_xlim(0.0, 0.22)
+    ax.set_xticks(np.arange(0.0, 0.21, 0.05))
     ax.grid(True, axis="x", alpha=0.55)
 
     return save_with_provenance(
@@ -2815,8 +2815,7 @@ def make_fig67_ch13_sota_pareto_2026_12() -> tuple[Path, dict[str, Any]]:
         ax.annotate(short, xy=(e["bitrate_kbps"], e["pesq_wb"]),
                     textcoords="offset points", xytext=(dx, dy), fontsize=8.2, color=col,
                     arrowprops={"arrowstyle": "-", "color": col, "lw": 0.6, "alpha": 0.65})
-    ax.plot([0.83, 1.10, 2.20], [1.99, 2.26, 2.88], color=PALETTE["rust"], linestyle=":", linewidth=1.7,
-            label="Mimi（8 码本 2.26 待核）")
+    # Mimi depths were measured independently. Attribute the 8-codebook point in the panel heading.
     ax.scatter([], [], marker="o", s=70, color=PALETTE["teal"], edgecolor="#111111", label="严格因果流式 Codec")
     ax.scatter([], [], marker="s", s=70, color=PALETTE["blue"], edgecolor="#111111", label="非因果离线 Codec")
     add_better_corner(ax, "up-right", "↗ 右上更优")
@@ -2828,7 +2827,7 @@ def make_fig67_ch13_sota_pareto_2026_12() -> tuple[Path, dict[str, Any]]:
     ax.set_ylim(1.00, 3.72)
     ax.set_xlabel("离散码率（kbps，对数反序，越右越省带宽）")
     ax.set_ylabel("LibriSpeech test-clean PESQ-WB（越高越好）")
-    ax.set_title("(d) 神经音频 Codec 码率-重建保真帕累托前沿", fontsize=10.4, pad=8)
+    ax.set_title("(d) 码率与重建分数（Mimi 8 码本取 SAC 表 1）", fontsize=10.4, pad=8)
     ax.grid(True, which="both", alpha=0.45)
     ax.legend(loc="lower left", fontsize=8.1, frameon=True)
 

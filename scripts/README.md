@@ -92,7 +92,7 @@
 
 | 脚本 | 核验范围 | 失败阻断条件 |
 |---|---|---|
-| [`portable_figure_report_checks.py`](portable_figure_report_checks.py) | 独立硬编码基线核验全部 169 张中文图、169 张英文图与 99 份分图 JSON 报告（覆盖 `729` 条数值模式路径、`53` 项物理/领域断言与 `2,927` 项 SHA-256 摘要） | PNG 溯源摘要或翻译表摘要陈旧、英文图残留 CJK、概念图超 256 色、JSON 重复键/非有限浮点或断言漂移 |
+| [`portable_figure_report_checks.py`](portable_figure_report_checks.py) | 独立硬编码基线核验全部 169 张中文图、169 张英文图与 99 份分图 JSON 报告（覆盖 `729` 条数值模式路径、`54` 项物理/领域断言与 `2,927` 项 SHA-256 摘要） | PNG 溯源摘要或翻译表摘要陈旧、英文图残留 CJK、概念图超 256 色、JSON 重复键/非有限浮点或断言漂移 |
 | [`fetch_upstreams.py`](../codes/chapters/ch00/upstream/fetch_upstreams.py)（`--verify --report`） | 离线核验 `SOURCES.lock.json` 的 251 个上游项目（9 大领域、5 级许可含 `strong_copyleft`，188 默认可拉取 + 63 显式授权）、100% 锁定 40 位提交 SHA、四层许可字段与本地 `_downloads/` 检出状态 | 锁表 JSON 损坏、仓库总数/锁定数低于基线、缺失必需许可字段或本地检出提交漂移 |
 | [`export-labs.mjs`](../assets/readme/lab/export-labs.mjs)（`node ... --check`）与 [`check-labs-browser.mjs`](../assets/readme/lab/check-labs-browser.mjs) | 零依赖 Node 契约核验 6 个双语浏览器实验室（离线策略、零自动播放、VM 数值/WAV 不变量及 `?lang=en` DOM/Canvas 文本）；`check-labs-browser.mjs` 另提供 Node 22+ 无头 Chrome 真实浏览器渲染核验 | 外部 CDN 链接、自动播放属性、缺失音量提示、数值/音频不变量失配、英文界面/Canvas 残留 CJK 或无头渲染异常 |
 | [`quality_check.py`](quality_check.py) | 中文主发布门禁：25 篇正文 + 8 篇研究手册、544 条 `\tag{c-k}` 单调性、相对链接、169 张中文图与 99 份报告、6 个实验室、251 仓 `SOURCES.lock.json`、33 个 `site/` 页面（153 个 `<audio>` 播放器：145 内嵌 + 8 首页）与中文 PDF/UA-1 | 断链、非单调公式号、陈旧图/站摘要、自动播放、缺失 `/StructTreeRoot` / `/Formula` / `/ActualText` / `/LBody` / XMP、CTM `< 0.74`、PDF 超 50 MiB |

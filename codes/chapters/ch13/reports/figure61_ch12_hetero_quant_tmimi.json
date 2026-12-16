@@ -4,7 +4,7 @@
   "chapter": "ch13",
   "seed": null,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "d44fa2d3fce15673574b5a8b7adbac025a9215914aee64ba12d60f0652311fe0",
+  "source_script_sha256": "ce7d02de719c584cb76f7eb1de51dbaf85624dd2491b55a26694161eb99fd186",
   "generator_inputs": {
     "codes/chapters/ch00/cli_runner.py": "cbd6553c08e5b108204c0939a25c06f6634ff64e9c58215059c1ad274b2b01b1",
     "codes/chapters/ch00/core/math_foundations.py": "4f002fc35de87d7baac062c18e91ccd3384472d37fd4b5cb964f97c8ae048ba0",
@@ -14,7 +14,7 @@
     "codes/chapters/ch13/core/hetero_quantization.py": "d0d3a5845735070d9975e6754463cd4db1e00c5993a5bac97ad593ca5a5a94d5",
     "codes/chapters/ch13/core/kv_cache_vram.py": "757e6a1f6e0eb3ff7f17fcd5076568a08a2327506a7e7967d2088c6a086d5c6f",
     "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-    "scripts/make_quant_part2.py": "d44fa2d3fce15673574b5a8b7adbac025a9215914aee64ba12d60f0652311fe0",
+    "scripts/make_quant_part2.py": "ce7d02de719c584cb76f7eb1de51dbaf85624dd2491b55a26694161eb99fd186",
     "scripts/quant_style.py": "3907701bcc06dd3a89918b0fc7143033ee4a63f5089d3a35151b21b665ecdfb6"
   },
   "metrics": {

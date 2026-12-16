@@ -9,7 +9,7 @@ description: >-
 
 # Omni Figure Pipeline Runbook
 
-Ground truth: **169 + 169** bilingual PNGs (**99** quant: 44 Part 1 + 55 Part 2; **70** concept; **12** 24-bit RGB heatmaps `fig02/16/32/34/35/37/40/42/51/71/84/161`), **99** JSON reports (**729** numeric schema paths, **53** domain oracles, **2,927** SHA-256 digests), **3,396** exact EN translation keys + **14** figure-specific overrides across **2** figures (`fig133`: 12, `fig153`: 2), and **6** README SVGs.
+Ground truth: **169 + 169** bilingual PNGs (**99** quant: 44 Part 1 + 55 Part 2; **70** concept; **12** 24-bit RGB heatmaps `fig02/16/32/34/35/37/40/42/51/71/84/161`), **99** JSON reports (**729** numeric schema paths, **54** domain oracles, **2,927** SHA-256 digests), **3,396** exact EN translation keys + **14** figure-specific overrides across **2** figures (`fig133`: 12, `fig153`: 2), and **6** README SVGs.
 
 ## 1. Styling & Raster Format Contract
 

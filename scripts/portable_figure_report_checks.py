@@ -14,7 +14,7 @@ Design philosophy (modeled on the sister microphone-array-signal-processing tuto
   live SHA-256 digests of every source script, dependency input, numerical report,
   translation script, and translation table (catching stale PNGs immediately).
 - Independent physics and regression oracles: enforces strict duplicate-key/finite
-  JSON parsing across all 99 reports plus 53 independent domain-invariant math
+  JSON parsing across all 99 reports plus 54 independent domain-invariant math
   and regression assertions spanning every chapter and appendix.
 
 Usage (from repository root):
@@ -30,6 +30,7 @@ from dataclasses import dataclass, replace
 import hashlib
 import json
 import math
+from decimal import Decimal
 from pathlib import Path
 import re
 import stat
@@ -520,7 +521,7 @@ def _check_ordinary_png_directory(
 
 
 # ---------------------------------------------------------------------------
-# Independent Domain-Invariant Physics & Regression Oracles (53 Key Figures)
+# Independent Domain-Invariant Physics & Regression Oracles (54 Key Figures)
 # ---------------------------------------------------------------------------
 
 
@@ -634,6 +635,24 @@ def _oracle_fig15(m: dict[str, Any], _root: Path) -> None:
     fu = m["final_util_pct"]
     _close(fu, {"vanilla": 62.5, "ema_reset": 92.1875, "fsq": 100.0}, "fig15/final_util_pct")
     _require(fu["fsq"] > fu["ema_reset"] > fu["vanilla"], "fig15: FSQ must beat EMA-reset and vanilla")
+
+
+def _oracle_fig16(m: dict[str, Any], _root: Path) -> None:
+    """Check complete source rows so that scores from different protocols cannot be spliced."""
+    expected = [
+        ("Mimi 6-cb", 6, 1.99, 3.43, 0.89, "https://arxiv.org/html/2505.13000v1"),
+        ("Mimi 8-cb", 8, 2.26, 3.63, 0.91, "https://aclanthology.org/2026.acl-long.138.pdf#page=6"),
+        ("Mimi 16-cb", 16, 2.88, 3.87, 0.94, "https://arxiv.org/html/2601.15621v1"),
+        ("Qwen-TTS-12Hz", 16, 3.21, 4.16, 0.96, "https://arxiv.org/html/2601.15621v1"),
+    ]
+    _require(len(m["configs"]) == len(expected), "fig16: expected four configurations")
+    _require(m.get("source_rows") == [r[-1] for r in expected], "fig16/source_rows")
+    for row, (name, depth, pesq, utmos, stoi, _) in zip(m["configs"], expected):
+        _require(row["name"].startswith(name + " "), f"fig16/name/{name}")
+        for key, value in (("pesq_wb", pesq), ("utmos", utmos), ("stoi", stoi),
+                           ("token_rate_hz", 12.5 * depth)):
+            _close(row[key], value, f"fig16/{name}/{key}")
+    _close(m["matched_pesq_gap"], 0.33, "fig16/matched_pesq_gap")
 
 
 def _oracle_fig18(m: dict[str, Any], _root: Path) -> None:
@@ -896,11 +915,17 @@ def _oracle_fig52(m: dict[str, Any], _root: Path) -> None:
     _close(m["gemini_comp_10turn_usd_min"], 0.0423, "fig52/gemini_usd_min")
     _close(m["oai_10turn_cached_usd_min"], 0.0431, "fig52/oai_cached_usd_min")
     _close(m["oai_10turn_busted_usd_min"], 0.152, "fig52/oai_busted_usd_min")
-    if "gpt_live_11_two_tier_note" in m:
-        _require(
-            "frontend $0.0500/min + backend LLM" in m["gpt_live_11_two_tier_note"],
-            "fig52: gpt-live-1.1 two-tier billing note malformed",
-        )
+    # Figure 52 uses a token bill. E12-13 separately assumes a fixed backend charge.
+    # Use cents per million to preserve the exact rounding tie at USD 0.06995/min.
+    cached = Decimal("0.05") + Decimal(4700 * 250 + 28800 * 25 + 1600 * 1000) / 500_000_000
+    uncached = Decimal("0.05") + Decimal(33500 * 250 + 1600 * 1000) / 500_000_000
+    _require(
+        m.get("gpt_live_11_two_tier_note") == (
+            f"frontend $0.0500/min + backend LLM -> cached ${cached:.4f}/min, "
+            f"uncached ${uncached:.4f}/min"
+        ),
+        "fig52: gpt-live-1.1 two-tier billing note malformed",
+    )
     _require(
         m["gemini_comp_10turn_usd_min"]
         < m["oai_10turn_cached_usd_min"]
@@ -1575,6 +1600,7 @@ _REPORT_ORACLES: dict[FigureNumber, Callable[[dict[str, Any], Path], None]] = {
     10: _oracle_fig10,
     14: _oracle_fig14,
     15: _oracle_fig15,
+    16: _oracle_fig16,
     18: _oracle_fig18,
     20: _oracle_fig20,
     22: _oracle_fig22,
@@ -2354,7 +2380,7 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
         f:/configs/*/stoi
         f:/configs/*/token_rate_hz
         f:/configs/*/utmos
-        f:/ground_truth_utmos
+        f:/matched_pesq_gap
     """,
     17: """
         f:/codecs/*/bitrate_kbps

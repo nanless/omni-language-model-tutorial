@@ -2,7 +2,7 @@
 
 Covers:
 1. `scripts/portable_figure_report_checks.py` positive baseline (manifest-driven ZH/EN figures,
-   strict reports, 53 oracles, 729 numeric schema paths) AND negative mutation tests inside `TemporaryDirectory`
+   strict reports, 54 oracles, 729 numeric schema paths) AND negative mutation tests inside `TemporaryDirectory`
    / in-memory copies (NEVER modifying real repository files).
 2. `codes/chapters/ch00/upstream/fetch_upstreams.py` lockfile integrity, tier refusal policy,
    unverified upstream refusal, and sparse binary exclusions + `GIT_LFS_SKIP_SMUDGE=1`.
@@ -86,12 +86,14 @@ class TestPortableFigureReportChecksAdversarial(unittest.TestCase):
         self.assertEqual(verified["en_quant_figures"], expected_quant_figs)
         self.assertEqual(verified["en_concept_figures"], expected_concept_figs)
         self.assertEqual(verified["reports"], expected_quant_figs)
-        self.assertEqual(verified["report_oracles"], 53)
+        self.assertEqual(verified["report_oracles"], 54)
         self.assertEqual(verified["numeric_schema_paths"], 729)
         self.assertGreaterEqual(verified["live_digests_checked"], 2000)
 
     def test_negative_rejects_corrupted_split_fig_and_fig43_oracles(self) -> None:
         cases: tuple[tuple[int | str, str, object, str], ...] = (
+            (16, "matched_pesq_gap", 0.34, r"fig16/matched_pesq_gap"),
+            (52, "oai_10turn_busted_usd_min", 0.47, r"fig52/oai_busted_usd_min"),
             (68, "strong_copyleft", 3, r"fig68/strong_copyleft"),
             (74, "block_vs_full_ttfa_10s_x", 22.97, r"fig74/block_vs_full_ttfa_10s_x"),
             (43, "xcorr_peak_drift_ms", -10.0, r"fig43/xcorr_peak_drift_ms"),
@@ -111,6 +113,27 @@ class TestPortableFigureReportChecksAdversarial(unittest.TestCase):
                 mutated["metrics"][metric_key] = bad_value
                 with self.assertRaisesRegex(ValueError, err_pattern):
                     pfrc.validate_single_report(fig_id, mutated, root=ROOT)
+
+        # The old snapshot had the same PESQ but other metrics from a different evaluation.
+        mimi = strict_json_loads((ROOT / pfrc.CONTRACTS_BY_NUMBER[16].report_path).read_bytes())
+        for field, old in (("utmos", 3.50), ("stoi", 0.90)):
+            with self.subTest(field=field):
+                bad = copy.deepcopy(mimi)
+                bad["metrics"]["configs"][1][field] = old
+                with self.assertRaisesRegex(ValueError, f"fig16/Mimi 8-cb/{field}"):
+                    pfrc.validate_single_report(16, bad, root=ROOT)
+
+        billing = strict_json_loads((ROOT / pfrc.CONTRACTS_BY_NUMBER[52].report_path).read_bytes())
+        key = "gpt_live_11_two_tier_note"
+        for missing in (True, False):
+            with self.subTest(missing=missing):
+                bad = copy.deepcopy(billing)
+                if missing:
+                    del bad["metrics"][key]
+                else:
+                    bad["metrics"][key] = bad["metrics"][key].replace("0.0570", "0.0580")
+                with self.assertRaisesRegex(ValueError, "fig52: gpt-live-1.1"):
+                    pfrc.validate_single_report(52, bad, root=ROOT)
 
         # Also verify schema-diff error formatting for both new int ID (157) and string ID ("80b")
         for fig_id, tag in ((157, "fig157"), ("80b", "fig80b")):
