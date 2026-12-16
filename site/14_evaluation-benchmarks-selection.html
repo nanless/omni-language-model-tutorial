@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="05b8cb03c9ef">
+<meta name="tutorial-source-digest" content="39eaf6579353">
 <title>第 14 章 · 数据集、定量榜单、评测红线与系统选型验收 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1171,7 +1171,7 @@ $$</p>
 <td style="text-align: right;"><code>2.88 / 2.25 / 1.99</code></td>
 <td style="text-align: right;"><code>0.94 / 0.91 / 0.89</code></td>
 <td style="text-align: right;"><code>3.87 · 3.56 · 3.43</code> / <code>0.87 · 0.73 · —</code></td>
-<td><strong>CC-BY-4.0</strong>。8 层取 <a href="https://arxiv.org/html/2502.04128v1">Llasa 表 1</a>。图 17 的 2.26 为来源未核实的历史值</td>
+<td><strong>CC-BY-4.0</strong>。8 层取 <a href="https://arxiv.org/html/2502.04128v1">Llasa 表 1</a>。图 17、<a class="fig-ref" href="#fig-67">67</a>(d) 的 2.26 取 <a href="https://aclanthology.org/2026.acl-long.138.pdf#page=6">SAC 表 1</a></td>
 </tr>
 <tr>
 <td><strong>DualCodec / X-Codec2</strong>（非因果）</td>
@@ -1418,7 +1418,7 @@ $$</p>
 <li><strong>左上 (a)</strong> 横轴为对数 RTFx，纵轴为反向 WER。只比较有同口径八集记录的六款模型。Canary 与 Parakeet v2 构成这六款的前沿。Qwen3-ASR 不参加这项比较。</li>
 <li><strong>右上 <code>(b)</code> 通用音频理解与口语交互</strong>：横轴 <code>MMAU</code>、纵轴 <code>VoiceBench</code>。闭源 <code>Qwen3.5-Omni-Plus</code> 与 <code>Gemini 3.1 Pro</code> 占据右上顶峰；开源 <strong><code>Qwen3-Omni-30B-A3B-Thinking</code></strong> 在 <code>VoiceBench</code> 达 <code>88.8</code> 紧逼闭源 <code>Gemini 2.5 Pro</code>（<code>89.6</code>），并与 <code>Instruct</code>（<code>77.5%, 85.5</code>）构成直觉听觉与多步交互的开源双锚点（闭源 <code>Flash</code> 报 <code>77.6% / 89.5</code>）。</li>
 <li><strong>左下 (c) 对照 Seed-TTS-Eval 上的中英文识别错率。</strong> 两轴均反向，越靠右上错率越低。Qwen3-TTS-12Hz-1.7B 和 CosyVoice 3 的两项错率都低于星标真人参考。这个结果只描述识别器转写的难度。自然度与说话人相似度需要另行评估。</li>
-<li><strong>右下图 (d)</strong> 的码率轴向右递减。先跟踪 Mimi 的三档设置，再比较给定重建分数下需要的带宽。矩阵 3 另列 MOSS-Audio-Tokenizer 供查阅，图中没有该点。</li>
+<li><strong>右下图 (d)</strong> 的码率轴向右递减。Mimi 的三档结果来自不同论文。比较同一分数所需的带宽时，先核对重建协议。矩阵 3 另列 MOSS-Audio-Tokenizer 供查阅，图中没有该点。</li>
 </ol>
 <blockquote>
 <p><strong>七项已饱和基线速查盒（仅作健全性检查，勿作核心 SOTA 唯一依据；全 88 项见 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §1B/1C</code></a>）</strong></p>
@@ -2266,7 +2266,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="13_streaming-serving-edge.html">← 第 13 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a><a href="15_spatial-array-enhancement-bridge.html">第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>05b8cb03c9ef</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>39eaf6579353</code></div>
     </footer>
   </main>
 </div>

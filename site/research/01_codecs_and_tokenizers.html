@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="05b8cb03c9ef">
+<meta name="tutorial-source-digest" content="39eaf6579353">
 <title>手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1323,7 +1323,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 </table></div>
 <hr />
 <h2 id="sec-6">6. 复现对象 Pareto 锚点速览与权威榜单指针（<code>[B-官方文档与论文]</code>）</h2>
-<p>评测前先在<a href="../../docs/source-authority.md">指标来源表</a>与 <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> 中核对论文和配置。<a href="../../reports/snapshots/2026-12.json">历史快照 Matrix 3</a> 保留早期摘录。本节按原表选读。图 16、17 中 Mimi 8 层的 2.26 来源未核实，<a href="https://arxiv.org/html/2410.00037v1">Moshi</a> 的重建对照列为 ViSQOL、MOSNet 与 MUSHRA。下表 8 层一行全部使用 Llasa 复测结果。</p>
+<p>评测前先在<a href="../../docs/source-authority.md">指标来源表</a>与 <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> 中核对论文和配置。<a href="../../reports/snapshots/2026-12.json">历史快照 Matrix 3</a> 保留早期摘录。本节按原表选读。图 16、17 的 Mimi 8 层 PESQ-WB 2.26 取 <a href="https://aclanthology.org/2026.acl-long.138.pdf#page=6">SAC 表 1</a>。<a href="https://arxiv.org/html/2410.00037v1">Moshi</a> 另报 ViSQOL、MOSNet 和 MUSHRA。下表 8 层一行全部使用 Llasa 复测结果。</p>
 <h3 id="sec-6-1">6.1 LibriSpeech <code>test-clean</code> 信号级与感知锚点（对照 <code>2026-12.json</code> Matrix 3）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（Codec 与来源主表 / 流式帧率 / 码本配置与码率）"><table>
 <thead>
@@ -1478,7 +1478,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>05b8cb03c9ef</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>39eaf6579353</code></div>
     </footer>
   </main>
 </div>

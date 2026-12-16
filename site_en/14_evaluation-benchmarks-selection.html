@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="43bba37fa64d">
+<meta name="tutorial-source-digest" content="b1f4e489f247">
 <title>Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1175,7 +1175,7 @@ $$</p>
 <td style="text-align: right;"><code>2.88 / 2.25 / 1.99</code></td>
 <td style="text-align: right;"><code>0.94 / 0.91 / 0.89</code></td>
 <td style="text-align: right;"><code>3.87 · 3.56 · 3.43</code> / <code>0.87 · 0.73 · —</code></td>
-<td><strong>CC-BY-4.0</strong>. Eight codebooks use <a href="https://arxiv.org/html/2502.04128v1">Llasa Table 1</a>. Figure 17 retains the unverified historical 2.26.</td>
+<td><strong>CC-BY-4.0</strong>. Eight codebooks use <a href="https://arxiv.org/html/2502.04128v1">Llasa Table 1</a>. Figures 17 and <a class="fig-ref" href="#fig-67">67</a>(d) use 2.26 from <a href="https://aclanthology.org/2026.acl-long.138.pdf#page=6">SAC Table 1</a>.</td>
 </tr>
 <tr>
 <td><strong>DualCodec / X-Codec2</strong> (Non-causal)</td>
@@ -1422,7 +1422,7 @@ $$</p>
 <li><strong>Top left (a).</strong> The log RTFx axis runs to the right and the WER axis is inverted. Compare only the six models with matching eight-set results. Canary and Parakeet v2 define their frontier. Qwen3-ASR is outside this comparison.</li>
 <li><strong>Top-right <code>(b)</code> Audio understanding &amp; spoken interaction</strong>: <code>MMAU</code> (x) vs. <code>VoiceBench</code> (y). Closed <code>Qwen3.5-Omni-Plus</code> and <code>Gemini 3.1 Pro</code> lead top-right; open <strong><code>Qwen3-Omni-30B-A3B-Thinking</code></strong> reaches <code>88.8</code> on <code>VoiceBench</code> right beside closed <code>Gemini 2.5 Pro</code> (<code>89.6</code>), pairing with <code>Instruct</code> (<code>77.5%, 85.5</code>) across perception vs. reasoning (closed <code>Flash</code> reports <code>77.6% / 89.5</code>).</li>
 <li><strong>Panel (c) compares Chinese and English recognition errors on Seed-TTS-Eval.</strong> Both axes run in reverse. Qwen3-TTS-12Hz-1.7B and CosyVoice 3 have lower error rates in both languages than the starred human reference. The scores describe how easily the recognizer transcribes the audio. Naturalness and speaker similarity require separate evaluation.</li>
-<li><strong>Panel (d)</strong> reverses the bitrate axis. Follow the three Mimi settings, then compare the bandwidth at a given reconstruction score. Matrix 3 also lists MOSS-Audio-Tokenizer as a separate reference outside this panel.</li>
+<li><strong>Panel (d)</strong> reverses the bitrate axis. The three Mimi points come from separate studies. Check the reconstruction protocols before comparing the bandwidth needed for a given score. Matrix 3 also lists MOSS-Audio-Tokenizer as a separate reference outside this panel.</li>
 </ol>
 <blockquote>
 <p><strong>Seven Saturated Legacy Baselines Quick-Box (Sanity Checks Only—Never Sole SOTA Proof; All 88 Rows in <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §1B/1C</code></a>)</strong></p>
@@ -2271,7 +2271,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="13_streaming-serving-edge.html">← Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge</a><a href="15_spatial-array-enhancement-bridge.html">Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>43bba37fa64d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b1f4e489f247</code></div>
     </footer>
   </main>
 </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="43bba37fa64d">
+<meta name="tutorial-source-digest" content="b1f4e489f247">
 <title>Chapter 12: End-to-End Voice Agent Engineering &amp; Economics · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1467,7 +1467,7 @@ c_{\mathrm{casc}} &= c_{\mathrm{STT}} + \frac{I_{\mathrm{unc}}\, p_{\mathrm{in}}
 <td><code>gpt-live-1.1</code> / <code>gemini-3.8/4-live</code> / Nova</td>
 <td>Comp. <code>~$0.145</code> / Raw <code>$0.212</code> / 2-tier <code>~$0.290</code></td>
 <td>Gemini comp. <strong><code>~$0.029</code></strong>, raw <strong><code>$0.0423</code></strong>; <code>gpt-live-1.1</code> <strong><code>~$0.058</code></strong></td>
-<td><code>$0.050</code> frontend + backend tokens; compress uncached</td>
+<td><code>$0.050</code> frontend + assumed <code>$0.008/min</code> backend in E12-13; compress uncached</td>
 </tr>
 <tr>
 <td><strong>Self-Hosted H100 FP8 Decoupled (Compute)</strong></td>
@@ -1479,11 +1479,11 @@ c_{\mathrm{casc}} &= c_{\mathrm{STT}} + \frac{I_{\mathrm{unc}}\, p_{\mathrm{in}}
 </tbody>
 </table></div>
 <figure id="fig-52" class="book-figure"><a class="figure-original" href="../figures_en/fig52_ch10_quadratic_billing_curves.png" title="Open full-size figure"><img alt="Figure 52 Multi-turn cost curves across cascades, OpenAI Realtime cache hits vs. cache busting, and Gemini Live compression" src="../figures_en/fig52_ch10_quadratic_billing_curves.png" /></a><figcaption>Figure 52 Multi-turn cost curves across cascades, OpenAI Realtime cache hits vs. cache busting, and Gemini Live compression</figcaption></figure>
-<p><strong>How to read <a class="fig-ref" href="#fig-52">Figure 52</a> in three steps</strong> (unpacking why an $O(K^2)$ heading plots as a straight line):</p>
+<p><strong>Reading <a class="fig-ref" href="#fig-52">Figure 52</a>.</strong> Why does an $O(K^2)$ cumulative history cost give a straight line for cost per minute?</p>
 <ol>
 <li><strong>Check the time axis in panel (a).</strong> Here each turn lasts 30 seconds and adds the same audio load. The uncompressed history grows quadratically in total, so its cost per minute grows linearly in $K-1$. At 10 turns, a prefix miss costs <code>$0.1520/min</code> versus <code>$0.0431/min</code> for a hit. The blue Gemini curve reaches <code>$0.1368/min</code> at 40 turns. The green curve limits the history window after about 23 turns. This experiment lengthens the call, unlike the fixed five-minute comparison above.</li>
-<li><strong>Read the budget ranges in panel <code>(b)</code>.</strong> The budget WebRTC cascade spans <code>$0.016–$0.020/min</code>, Gemini with two compression settings spans <code>$0.029–$0.0423/min</code>, and the two-tier <code>gpt-live-1.1</code> budget spans <code>$0.058–$0.070/min</code>. Only the left endpoint of the red <code>gpt-realtime-2.1</code> miss bar (<code>$0.152/min</code>) follows from the 10-turn example. The <code>$0.470/min</code> ceiling is a budget assumption. The per-turn usage needed for a matched comparison is unavailable.</li>
-<li><strong>Wire the production billing alarm</strong>: Promote per-turn <code>cached_input_tokens</code> hit rate to a Tier-1 financial alert—pin static prompts and call-setup memory permanently at the prefix, and append dynamic timestamps or live RAG solely to the newest user turn.</li>
+<li><strong>Panel (b) separates scenario budgets from the 10-turn example.</strong> The <code>gpt-realtime-2.1</code> points share a workload. A cache hit costs <code>$0.0431/min</code> and a miss costs <code>$0.1520/min</code>. The historical ceilings of <code>$0.110/min</code> and <code>$0.470/min</code> lack per-turn usage records and are excluded. Each bar has its own assumptions. For <code>gpt-live-1.1</code>, 33,500 backend input tokens include 28,800 eligible for caching. With 1,600 output tokens and assumed rates of USD 2.50, 0.25 and 10 per million fresh, cached and output tokens, the five-minute total including the frontend averages <code>$0.057–$0.070/min</code>.</li>
+<li><strong>Check actual usage.</strong> In a Realtime <code>response.done</code> event, read <a href="https://developers.openai.com/api/docs/guides/voice-latency-cost?voice-api=realtime">the usage fields</a> under <code>response.usage</code>. Divide <code>input_token_details.cached_tokens</code> by <code>input_tokens</code> when both counts are available and the denominator is positive. Otherwise leave the fraction undefined. This token fraction differs from a cost saving because text and audio have different prices.</li>
 </ol>
 <blockquote>
 <p><strong>Section Failure Boundary</strong>: Sliding-window compression in <a class="eq-ref" href="#eq-12-16">Eq. (12-16)</a> discards earlier raw audio tokens. Whenever a business workflow depends on vocal tone or untranscribed nuance from 20 minutes earlier, overly tight compression induces amnesia and must be backed by the asynchronous structured summaries of §12.5.1.</p>
@@ -2192,7 +2192,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 <ol>
 <li>Compare cached vs. cache-busted per-minute cost and surge multiplier over 10 turns;</li>
 <li>Repeat with the same total audio split across 25 rapid turns (<code>48</code> audio in + <code>96</code> audio out + <code>16</code> text out per turn) when prefix caching breaks;</li>
-<li>Contrast <code>mini</code> cached pricing (audio <code>$10/$0.30/$20</code>, text <code>$0.60/$0.06/$2.40</code>) and two-tier <code>gpt-live-1.1</code> (<code>$0.0500/min</code> active voice frontend—entering <code>$0.0200/min</code> standby only while WebRTC inference is paused—plus <code>+$0.0080/min</code> cached backend reasoning LLM tokens).</li>
+<li>Contrast <code>mini</code> cached pricing (audio <code>$10/$0.30/$20</code>, text <code>$0.60/$0.06/$2.40</code>) and two-tier <code>gpt-live-1.1</code> (<code>$0.0500/min</code> active voice frontend—entering <code>$0.0200/min</code> standby only while WebRTC inference is paused—plus an assumed <code>$0.0080/min</code> for backend tokens).</li>
 </ol>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
@@ -2212,7 +2212,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 <summary>✅ Final Answer</summary>
 <ol start="2">
 <li><strong>25 rapid turns cache-busted</strong>: $\Delta_{\mathrm{hist}} = 48 + 96 = 144$, so re-sent history jumps to $300 \times 144 = 43{,}200$ tokens ($\$1.3824$) + fresh/out audio $\$0.1920$ + text $\$0.1096$ = $\$1.6840$ $\implies$ <strong><code>$0.3368/min</code></strong> (<strong><code>7.81×</code></strong> the cached 10-turn baseline!).</li>
-<li><strong>Economy &amp; two-tier lines</strong>: Cached <code>mini</code> drops to <strong><code>$0.0134/min</code></strong>, while continuous 10-turn <code>gpt-live-1.1</code> combines <code>$0.0500/min</code> active frontend with <code>+$0.0080/min</code> cached backend tokens for <strong><code>$0.0580/min</code></strong>. The companion script also checks a 10-min, 20-turn head-to-head: Gemini 4 Live runs <code>$0.0540/min</code> versus <code>gpt-live-1.1</code> at <code>$0.0563/min</code> cached and <code>$0.0755/min</code> uncached.</li>
+<li><strong>Economy and two-tier examples.</strong> Cached <code>mini</code> costs <strong><code>$0.0134/min</code></strong>, while continuous 10-turn <code>gpt-live-1.1</code> combines <code>$0.0500/min</code> active frontend with a fixed <code>$0.0080/min</code> backend allowance for <strong><code>$0.0580/min</code></strong>. The 10-minute, 20-turn script example also changes the backend prompt from 2,000 to 1,500 tokens and the output from 160 to 150 tokens per turn. Gemini 4 Live runs <code>$0.0540/min</code> versus <code>gpt-live-1.1</code> at <code>$0.0563/min</code> cached and <code>$0.0755/min</code> uncached.</li>
 </ol>
 </details>
 <p><a id="e12-14"></a></p>
@@ -2415,7 +2415,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
     <nav class="pager" aria-label="Chapter Pagination"><a href="11_full-duplex-dialogue.html">← Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a><a href="13_streaming-serving-edge.html">Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>43bba37fa64d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b1f4e489f247</code></div>
     </footer>
   </main>
 </div>
