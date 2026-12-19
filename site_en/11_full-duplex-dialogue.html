@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b1f4e489f247">
+<meta name="tutorial-source-digest" content="2e6b55d086d0">
 <title>Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1371,17 +1371,17 @@ window.MathJax = {
 <p>A caller revises a request while the system is speaking. Which computations can continue, and which outputs should pause? Examine the network buffer, frozen backbone, continuous speech representation and tool interface in turn.</p>
 <ol>
 <li><strong>SyncLLM (<code>arXiv:2409.15594</code>, Meta AI &amp; UW, EMNLP 2024) — Wall-Clock Sync Chunks &amp; RTT Absorption</strong>:
-   Converts Llama-3-8B into a duplex dialogue model by inserting wall-clock sync tokens every $T_c \in [160, 240]\ \mathrm{ms}$ (<code>212k</code> h synthetic + <code>2k</code> h real calls) to <strong>jointly predict $L_a$ future chunks for both speakers</strong>. Avoiding WAN underruns requires lookahead budget $L_a T_c$ to cover one-way transit plus per-chunk inference:
-   <span id="eq-11-20" class="equation-anchor">$$L_a \cdot T_c \ge \frac{\mathrm{RTT}}{2} + T_{\mathrm{infer}} \implies \mathrm{RTT}_{\max} = 2\big(L_a T_c - T_{\mathrm{infer}}\big) \tag{11-20}$$</span>
-   In <code>E11-14</code> ($T_c = 200\ \mathrm{ms}$, $T_{\mathrm{infer}} = 45\ \mathrm{ms}$), $L_a = 1$ handles up to <strong><code>310.0 ms</code></strong> RTT smoothly, whereas <code>420.0 ms</code> intercontinental RTT triggers a <strong><code>55.0 ms</code></strong> stall; raising $L_a = 2$ pushes stall-free RTT to <strong><code>710.0 ms</code></strong> at the cost of one extra chunk of lag.</li>
+    Converts Llama-3-8B into a duplex dialogue model by inserting wall-clock sync tokens every $T_c \in [160, 240]\ \mathrm{ms}$ (<code>212k</code> h synthetic + <code>2k</code> h real calls) to <strong>jointly predict $L_a$ future chunks for both speakers</strong>. Avoiding WAN underruns requires lookahead budget $L_a T_c$ to cover one-way transit plus per-chunk inference:
+    <span id="eq-11-20" class="equation-anchor">$$L_a \cdot T_c \ge \frac{\mathrm{RTT}}{2} + T_{\mathrm{infer}} \implies \mathrm{RTT}_{\max} = 2\big(L_a T_c - T_{\mathrm{infer}}\big) \tag{11-20}$$</span>
+    In <code>E11-14</code> ($T_c = 200\ \mathrm{ms}$, $T_{\mathrm{infer}} = 45\ \mathrm{ms}$), $L_a = 1$ handles up to <strong><code>310.0 ms</code></strong> RTT smoothly, whereas <code>420.0 ms</code> intercontinental RTT triggers a <strong><code>55.0 ms</code></strong> stall; raising $L_a = 2$ pushes stall-free RTT to <strong><code>710.0 ms</code></strong> at the cost of one extra chunk of lag.</li>
 <li><strong>Freeze-Omni (<code>arXiv:2411.00774</code>, Tencent / VITA-MLLM) — L1 Frozen-Backbone Sidecar</strong>:
-   <a href="https://arxiv.org/html/2411.00774v1">Freeze-Omni</a> freezes the language backbone during speech input and output training. <code>E11-15</code> illustrates the update boundary with a three-state head and sets the gradient passed back to the backbone to zero ($\nabla_{\theta_{\mathrm{LLM}}}\mathcal{L} = \mathbf{0}$). Even with identical language weights, a misheard input can change the answer. Hold the question and scoring rule fixed and test text, clean speech and noisy speech separately.</li>
+    <a href="https://arxiv.org/html/2411.00774v1">Freeze-Omni</a> freezes the language backbone during speech input and output training. <code>E11-15</code> illustrates the update boundary with a three-state head and sets the gradient passed back to the backbone to zero ($\nabla_{\theta_{\mathrm{LLM}}}\mathcal{L} = \mathbf{0}$). Even with identical language weights, a misheard input can change the answer. Hold the question and scoring rule fixed and test text, clean speech and noisy speech separately.</li>
 <li><strong>SALMONN-omni (<code>arXiv:2505.17060</code>, ByteDance / Tsinghua, NeurIPS 2025) — Codec-Free Continuous Streaming</strong>:
-   Drops discrete audio tokens entirely, feeding continuous streaming speech embeddings into Llama-3-8B and driving a continuous speech synthesizer directly. A learnable dynamic <code>thinking</code> state transitions smoothly across listening, thinking, and speaking to unify turn-taking, backchannels, echo suppression, and barge-in.</li>
+    Drops discrete audio tokens entirely, feeding continuous streaming speech embeddings into Llama-3-8B and driving a continuous speech synthesizer directly. A learnable dynamic <code>thinking</code> state transitions smoothly across listening, thinking, and speaking to unify turn-taking, backchannels, echo suppression, and barge-in.</li>
 <li><strong>NemotronLabs VoiceChat (11B, <code>arXiv:2609.21967</code>, NVIDIA) — Isolated Parallel Tool-Calling Channel</strong>:
-   In <a href="https://arxiv.org/html/2609.21967v2#S2.SS1">VoiceChat §2.1</a>, a streaming FastConformer feeds an auxiliary RNN-T transcription branch and the Nemotron-Nano-9B-v2-Base language backbone. The backbone receives acoustic representations directly and predicts assistant text and function calls in parallel. For the timing example, wait $T_{\mathrm{TTFP}}$ for the first packet, then start both a holding phrase of duration $T_{\mathrm{hold}}$ and a query lasting $T_{\mathrm{tool}}$. Assume result playback starts as soon as both finish.
-   <span id="eq-11-21" class="equation-anchor">$$\Delta_{\mathrm{dead\text{-}air}}^{\mathrm{parallel}} = T_{\mathrm{TTFP}} + \max\!\big(0,\; T_{\mathrm{tool}} - T_{\mathrm{hold}}\big) \tag{11-21}$$</span>
-   With $T_{\mathrm{tool}} = 1{,}400\ \mathrm{ms}$, $T_{\mathrm{TTFP}} = 180\ \mathrm{ms}$ and $T_{\mathrm{hold}} = 1{,}100\ \mathrm{ms}$, <code>E11-15</code> gives <code>1,580 ms</code> of serial silence and <code>180 + 300 = 480 ms</code> under <a class="eq-ref" href="#eq-11-21">Eq. (11-21)</a>. If the query starts at the beginning of the first-packet wait, only <code>1,400 − 180 − 1,100 = 120 ms</code> remains after the phrase, giving <code>300 ms</code> of total silence. Locate the actual dispatch time in the trace.</li>
+    In <a href="https://arxiv.org/html/2609.21967v2#S2.SS1">VoiceChat §2.1</a>, a streaming FastConformer feeds an auxiliary RNN-T transcription branch and the Nemotron-Nano-9B-v2-Base language backbone. The backbone receives acoustic representations directly and predicts assistant text and function calls in parallel. For the timing example, wait $T_{\mathrm{TTFP}}$ for the first packet, then start both a holding phrase of duration $T_{\mathrm{hold}}$ and a query lasting $T_{\mathrm{tool}}$. Assume result playback starts as soon as both finish.
+    <span id="eq-11-21" class="equation-anchor">$$\Delta_{\mathrm{dead\text{-}air}}^{\mathrm{parallel}} = T_{\mathrm{TTFP}} + \max\!\big(0,\; T_{\mathrm{tool}} - T_{\mathrm{hold}}\big) \tag{11-21}$$</span>
+    With $T_{\mathrm{tool}} = 1{,}400\ \mathrm{ms}$, $T_{\mathrm{TTFP}} = 180\ \mathrm{ms}$ and $T_{\mathrm{hold}} = 1{,}100\ \mathrm{ms}$, <code>E11-15</code> gives <code>1,580 ms</code> of serial silence and <code>180 + 300 = 480 ms</code> under <a class="eq-ref" href="#eq-11-21">Eq. (11-21)</a>. If the query starts at the beginning of the first-packet wait, only <code>1,400 − 180 − 1,100 = 120 ms</code> remains after the phrase, giving <code>300 ms</code> of total silence. Locate the actual dispatch time in the trace.</li>
 </ol>
 <p><strong>When has “Check Saturday instead of Friday” actually taken effect?</strong> <a href="https://arxiv.org/html/2612.14829v1">X-Live Dual</a> (<code>2612.14829v1</code>, §§3.1–3.3) shares 44 frozen layers, then uses separate dialogue and tool adapters in the final four. An action gate activates the tool branch when needed. The branches share an input prefix but cannot read each other's newly generated tokens during parallel decoding. Hearing “I'll check Saturday” confirms a spoken response. Check the date in the update request, backend receipt and final result as well.</p>
 <p><strong>Table 11-1a: L1 Hidden-State Sidecars &amp; L2 Codec-Free Continuous Block Streams</strong></p>
@@ -1855,7 +1855,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="3">
+<ol>
 <li><strong>Takeaway &amp; common pitfall</strong>: Fully $66.67\%$ of planning overlaps incoming speech. A common mistake is equating fast voice agents solely with faster LLM token speed while ignoring that passive silence waiting converts <code>400 ms</code> of parallel prep into dead air. <strong>Quick check</strong>: if $T_{\mathrm{plan}}$ rises to <code>800 ms</code>, keeping a <code>200 ms</code> gap pushes the required lead share to <code>75%</code>.</li>
 </ol>
 </details>
@@ -1906,7 +1906,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<ol start="3">
+<ol>
 <li><strong>Common pitfall</strong>: Assuming $N_{\mathrm{hang}} = 12$ bridges a 12-frame pause—frame 12 decrements $h_t$ to <code>0</code> and closes the turn prematurely. Requiring <code>13</code> frames already exceeds the <code>200 ms</code> human cadence on hangover tax alone.</li>
 </ol>
 </details>
@@ -1929,7 +1929,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>Mid-turn hesitation</strong>: $p_{\mathrm{eot}} = 0.65(0.15) + 0.35(0.20) = 0.0975 + 0.0700 = 0.1675$; $1 - p_{\mathrm{eot}} = 0.8325$; $\tau_{\mathrm{end}} = 180 + 1{,}020 \times (0.8325)^{1.5} = 180 + 774.78 = \mathbf{954.78\ \mathrm{ms}}$. Since $420 \lt  954.78\ \mathrm{ms}$, the system holds quietly.</li>
 <li><strong>Zero-GPU benchmark contrast</strong>: Across all <code>400</code> pauses, the fixed <code>400 ms</code> acoustic timer achieves <strong><code>AUC = 0.5895</code></strong> with <strong><code>59.5%</code></strong> false cutoffs, whereas adaptive semantic/prosodic EOT reaches <strong><code>AUC = 0.9918</code></strong> with just <strong><code>3.0%</code></strong> false cutoffs. Mean configured wait across all <code>200</code> true completions is <strong><code>269.69 ms</code></strong>, and <strong><code>261.19 ms</code></strong> across the <code>182</code> triggered true positives.</li>
 </ol>
@@ -1950,7 +1950,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>Two hit-rate regimes</strong>:<ul>
 <li>At $p_{\mathrm{hit}} = 0.78$: expected latency saved is $0.78 \times 180.0 = \mathbf{140.4\ \mathrm{ms}}$, at $(1 - 0.78) \times 20.0\% = \mathbf{4.4\%}$ wasted compute.</li>
 <li>At $p_{\mathrm{hit}} = 0.50$: expected latency saved is $0.50 \times 180.0 = \mathbf{90.0\ \mathrm{ms}}$, at $(1 - 0.50) \times 20.0\% = \mathbf{10.0\%}$ wasted compute.</li>
@@ -1979,7 +1979,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>Naive 2-state VAD failures</strong>: Missing <code>WAIT</code> triggers <strong><code>2</code> premature cut-in frames</strong> during hesitation; missing <code>DUAL</code> causes <strong><code>1</code> false playback halt</strong> on the soft backchannel.</li>
 <li><strong>Parameter check</strong>: Lowering <code>bargein_confirm_frames</code> from <code>2</code> to <code>1</code> in <code>DuplexFSMConfig</code> shaves <code>80 ms</code> off stop time, but lets single-frame clicks or coughs halt playback falsely.</li>
 </ol>
@@ -2044,7 +2044,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<ol start="4">
+<ol>
 <li><strong>Common pitfall</strong>: Plugging the cough's steep <code>22.0</code> onset slope straight into <a class="eq-ref" href="#eq-11-5">Eq. (11-5)</a> inflates its score falsely—harmonicity pre-gating blocks non-speech impulses cheaply.</li>
 </ol>
 </details>
@@ -2064,7 +2064,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>DTD-NLMS AEC rescue</strong>: The 48-tap filter tracks the 18-sample direct path and reflections, reaching <strong><code>27.76 dB</code> ERLE</strong> in the steady echo-only window. False self-interruption frames drop from <code>32</code> to exact <strong><code>0</code></strong>, while real user barge-in stays intact with <strong><code>15</code> detected frames</strong> across <code>[1.09, 1.42] s</code>. <strong>Takeaway &amp; common pitfall</strong>: Every speakerphone endpoint must deploy AEC at the hardware-sync audio boundary; audition <code>ch11_08</code> vs. <code>ch11_09</code> to hear the <code>30 dB</code>-class ERLE gap directly.</li>
 </ol>
 </details>
@@ -2083,7 +2083,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>Played audio cutoff</strong>: Adding flush delay gives $t_{\mathrm{end}} = 2{,}000.0 + 80.0 = \mathbf{2{,}080.0\ \mathrm{ms}}$.</li>
 <li><strong>Word audit &amp; prevented corruption</strong>: Words <code>1–5</code> finish by <code>1,980 ms ≤ 2,080 ms</code> and stay; word <code>6</code> centers at <code>2,090 &gt; 2,080 ms</code>, so all <code>18 - 5 = 13</code> remaining words are unheard phantom text. Rolling back at $t_{\mathrm{end}}$ (<a href="12_voice-agent-engineering.html#sec-12-3-2">Chapter 12 §12.3.2</a> Eq. <code>(12-10)</code>; neural counterpart <a class="eq-ref" href="#eq-11-8">Eq. (11-8)</a>) prevents $13 / 18 = \mathbf{72.22\%}$ context corruption.</li>
 </ol>
@@ -2148,7 +2148,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<ol start="3">
+<ol>
 <li><strong>Takeaway.</strong> The difference in this example includes sequential waits between modules and the fixed silence timeout. Measure each component again if endpointing or network conditions change.</li>
 </ol>
 </details>
@@ -2167,7 +2167,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>Bitrate &amp; concurrent streams</strong>: Single-stream bitrate is $12.5 \times 8 \times 11 = \mathbf{1{,}100\ \mathrm{bps}} = 1.1\ \mathrm{kbps}$; concurrent streams total $1 + 2 \times 8 = \mathbf{17}$.</li>
 <li><strong>Zero-GPU chain-rule audit</strong>: Temporal text log-probability (<code>-5.86064941</code>) plus 8-codebook depth sum (<code>-21.88616320</code>) equals joint log-likelihood (<code>-27.74681261</code>) with exact <strong><code>0.0</code></strong> residual.</li>
 </ol>
@@ -2228,7 +2228,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li>Step 64 leaves 15 prompt slots. Eviction completes at step 79. Pinning 16 slots gives cosines 0.865233 and 0.877110 at steps 80 and 239. Pinning 56 leaves only eight dialogue slots.</li>
 </ol>
 </details>
@@ -2277,7 +2277,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>Limits of the example</strong>. The sine amplitude is $0.5$, so its RMS exceeds $0.15$. This gives $z\approx1.8-4-5.2=-7.4$ and probability <code>0.000611</code>. The noise gives <code>0.845765</code>. Amplitude and spectrum both change, so frequency alone cannot explain the difference. Measuring how often an assistant interrupts requires actual conversations.</li>
 </ol>
 </details>
@@ -2296,7 +2296,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>6-second trace &amp; per-minute growth</strong>: Across <code>3</code> <code>LISTEN</code> and <code>3</code> <code>SPEAK</code> slices, backbone KV totals $3 \times 77 + 3 \times 82 = \mathbf{477}$ tokens and CosyVoice2 emits $3 \times 25 = \mathbf{75}$ FSQ tokens. At <code>50%</code> speaking duty cycle (<code>79.5</code> KV tokens/s), 1-minute growth is $79.5 \times 60 = \mathbf{4{,}770.0}$ tokens/min.</li>
 </ol>
 </details>
@@ -2315,7 +2315,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>$L_a = 2$ (<code>400.0 ms</code> buffer)</strong>: $\mathrm{RTT}_{\max} = 2(400.0 - 45.0) = \mathbf{710.0\ \mathrm{ms}}$; at <code>420 ms</code> RTT, $255.0 \lt  400.0\ \mathrm{ms}$ gives <strong><code>0.0 ms</code></strong> underrun.</li>
 </ol>
 </details>
@@ -2370,7 +2370,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>Pairwise dominance audit</strong>:<ul>
 <li><code>PersonaPlex-7B</code> (<code>0.584, 0.070</code>) strictly beats <code>Moshi-7B</code> (<code>0.985, 0.265</code>) and <code>Freeze-Omni</code> (<code>0.642, 0.953</code>) $\to$ eliminates Moshi and Freeze-Omni.</li>
 <li><code>NemotronLabs-VoiceChat-11B</code> (<code>0.153, 0.448</code>) strictly beats <code>Freeze-Omni</code> and <code>Gemini-Live-v1</code> (<code>0.255, 1.301</code>) $\to$ eliminates Gemini Live v1.</li>
@@ -2440,7 +2440,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<ol start="3">
+<ol>
 <li><strong>Precision &amp; common pitfall</strong>: Max probability conservation error is $3.77\times 10^{-15}$ and centered-difference ODE residual is $1.45\times 10^{-9}$. Never exponentiate $\mathbf{Q}$ entrywise ($e^{t Q_{ij}}$)—only the matrix power series $\sum \frac{t^m}{m!}\mathbf{Q}^m$ preserves stochastic rows summing to <code>1</code>.</li>
 </ol>
 </details>
@@ -2463,7 +2463,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>Four-layer compliance screen</strong>: Excluding <code>TEN-VAD</code> (non-OSI anti-compete rider) and <code>LiveKit-Turn-Detector</code> (single-platform lock-in) leaves four unrestricted commercial components: <strong><code>Silero-VAD</code></strong>, <strong><code>Smart-Turn-v3</code></strong>, <strong><code>PersonaPlex-7B</code></strong>, and <strong><code>MiniCPM-o-4.5</code></strong>.</li>
 </ol>
 </details>
@@ -2514,7 +2514,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="10_sft-preference-and-audio-rl.html">← Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL</a><a href="12_voice-agent-engineering.html">Chapter 12: End-to-End Voice Agent Engineering &amp; Economics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b1f4e489f247</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>2e6b55d086d0</code></div>
     </footer>
   </main>
 </div>

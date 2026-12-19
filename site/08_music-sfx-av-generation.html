@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="39eaf6579353">
+<meta name="tutorial-source-digest" content="0ce76ef92e6d">
 <title>第 8 章 · 音乐、音效、原生音视频生成与指令分离 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -622,11 +622,11 @@ window.MathJax = {
 <p>先通过三个可纸笔复算的微型算例，建立对本节三个核心公式的肌肉记忆（分别对应实验 <code>E08-01</code>、<code>E08-02</code>、<code>E08-05</code>）。</p>
 <ol>
 <li><strong>AdaLN-Zero 零初始化“恒等阀门”手算</strong>：把残差门控 $\boldsymbol{\alpha}$ 想象成装在每层支路出口的水阀——训练第 0 步时把水阀完全拧紧（$\boldsymbol{\alpha}=\mathbf{0}$），输入潜特征直接沿残差主干原封不动流向输出，数十层深网起步零梯度衰减。具体看一个二维向量 $\mathbf{h} = [1.0, 3.0]^\top$：无仿射层归一化先减均值 $2.0$、除标准差 $1.0$ 得 $\bar{\mathbf{h}} = [-1.0, 1.0]^\top$；零初始化下三组参数全为零，支路乘零关闭，整层严格输出 $\mathbf{x}_{\mathrm{out}} = \mathbf{x}$。待训练打开阀门后，若当前流时间给出 $\boldsymbol{\gamma} = [0.5, -0.5]^\top$ 与 $\boldsymbol{\beta} = [2.0, -1.0]^\top$，调制输出为：
-   $$\tilde{\mathbf{h}} = (1 + \boldsymbol{\gamma}) \odot \bar{\mathbf{h}} + \boldsymbol{\beta} = \begin{bmatrix} 1.5 \times (-1.0) + 2.0 \\ 0.5 \times 1.0 + (-1.0) \end{bmatrix} = \begin{bmatrix} 0.5 \\ -0.5 \end{bmatrix}$$</li>
+    $$\tilde{\mathbf{h}} = (1 + \boldsymbol{\gamma}) \odot \bar{\mathbf{h}} + \boldsymbol{\beta} = \begin{bmatrix} 1.5 \times (-1.0) + 2.0 \\ 0.5 \times 1.0 + (-1.0) \end{bmatrix} = \begin{bmatrix} 0.5 \\ -0.5 \end{bmatrix}$$</li>
 <li><strong>低信噪比下的反演</strong>。余弦调度取 $\alpha_\tau=\sin(\pi\tau/2)$、$\sigma_\tau=\cos(\pi\tau/2)$。当 $\tau=0.05$ 时，信噪比约为 $-22.08\ \mathrm{dB}$。固定带噪输入，给噪声预测和速度预测各加 $0.001$，还原信号分别变化约 $-0.012706$ 和 $-0.000997$。这只比较相同扰动对反演的影响。</li>
 <li><strong>Dual-CFG 独立双模态速度矢量加法</strong>：单标量 CFG 只能把视频节拍与文本音色按同一倍数一起拉扯；Dual-CFG 则像二维平面里的矢量分解，给视频节拍增量 $\Delta\mathbf{v}_v$ 和文本音色增量 $\Delta\mathbf{v}_t$ 分别配两只独立旋钮 $(w_v, w_t)$。设无条件速度为 $\mathbf{v}(\varnothing,\varnothing) = [0.2, -0.1]^\top$，仅给视频时为 $[0.8, 0.3]^\top$（故 $\Delta\mathbf{v}_v = [0.6, 0.4]^\top$），再叠加文本时为 $[0.9, 0.8]^\top$（故 $\Delta\mathbf{v}_t = [0.1, 0.5]^\top$）。取 $(w_v, w_t) = (2.0, 3.0)$ 直接相加：
-   $$\tilde{\mathbf{v}} = \begin{bmatrix} 0.2 \\ -0.1 \end{bmatrix} + 2.0\begin{bmatrix} 0.6 \\ 0.4 \end{bmatrix} + 3.0\begin{bmatrix} 0.1 \\ 0.5 \end{bmatrix} = \begin{bmatrix} 1.7 \\ 2.2 \end{bmatrix}$$
-   当 $w_v = w_t = w_{\mathrm{cfg}}$ 时，中间项 $\mathbf{v}(\mathbf{c}_v,\varnothing)$ 正负相消，精确收缩为单条件 CFG。</li>
+    $$\tilde{\mathbf{v}} = \begin{bmatrix} 0.2 \\ -0.1 \end{bmatrix} + 2.0\begin{bmatrix} 0.6 \\ 0.4 \end{bmatrix} + 3.0\begin{bmatrix} 0.1 \\ 0.5 \end{bmatrix} = \begin{bmatrix} 1.7 \\ 2.2 \end{bmatrix}$$
+    当 $w_v = w_t = w_{\mathrm{cfg}}$ 时，中间项 $\mathbf{v}(\mathbf{c}_v,\varnothing)$ 正负相消，精确收缩为单条件 CFG。</li>
 </ol>
 <h3 id="sec-8-1-3">8.1.3 零跳步数学推导：AdaLN-Zero、v-预测 vs. OT-CFM 曲率与 Dual-CFG</h3>
 <h4 id="sec-1">1. DiT 与 AdaLN-Zero 条件调制</h4>
@@ -1153,15 +1153,17 @@ window.MathJax = {
 <p>结合<a class="fig-ref" href="#fig-114">图 114</a>，要把三维视频潜张量（$T_v \times H_v \times W_v$）与一维音频潜序列（$T_a$）放进同一 DiT 共同去噪，必须同时攻克三项底层机制：</p>
 <ol>
 <li><strong>模态隔离的 QKV / AdaLN-Zero 与双路拓扑分工</strong>：面对上述约 54 倍的 token 体量悬殊，主流开源方案分化为两条路线——<strong>统一多模态 DiT（如 <code>LTX-2</code>、<code>JavisDiT++</code>）</strong>在同一联合自注意力层内为视频流与音频流分配独立的 <code>AdaLN-Zero</code> 与 <code>Q/K/V</code> 投影；<strong>对称双塔深缝合（如 <code>Ovi</code>、<code>UniVerse-1</code>）</strong>则复用成熟视频 DiT（如 Wan 2.1/2.2），镜像架设同规格音频 DiT 并在每个块内插入双向交叉注意力，大幅压低从零联合预训练门槛。</li>
-<li><strong>三维视频与一维音频的共享物理时间 RoPE 锁相</strong>：初学者常疑惑“视频每帧有几百个空间 patch、音频每帧只有 1 个向量，二者怎么对齐？”答案很简洁：视频第 $t_v$ 帧里的全部空间块（例如 $16\times 28 = 448$ 个块）<strong>共享同一个时间坐标 $p_v = r_v t_v$</strong>，只在空间通道各自携带 $(h, w)$ 位置；跨模态交互时，音频帧只与视频的时间 RoPE 通道对齐，自然锁定同一秒里正在张合的嘴唇块或碰撞的锤子块。按<a class="eq-ref" href="#eq-8-16">式 (8-16)</a> 缩放音频角频率后，由旋转矩阵正交性 $\mathbf{R}(\phi_v)^\top\mathbf{R}(\phi_a)=\mathbf{R}(\phi_a-\phi_v)$ 可知，时间维旋转内积只取决于真实物理时间差 $\Delta t = t_v - t_a$：</li>
-</ol>
+<li>
+<p><strong>三维视频与一维音频的共享物理时间 RoPE 锁相</strong>：初学者常疑惑“视频每帧有几百个空间 patch、音频每帧只有 1 个向量，二者怎么对齐？”答案很简洁：视频第 $t_v$ 帧里的全部空间块（例如 $16\times 28 = 448$ 个块）<strong>共享同一个时间坐标 $p_v = r_v t_v$</strong>，只在空间通道各自携带 $(h, w)$ 位置；跨模态交互时，音频帧只与视频的时间 RoPE 通道对齐，自然锁定同一秒里正在张合的嘴唇块或碰撞的锤子块。按<a class="eq-ref" href="#eq-8-16">式 (8-16)</a> 缩放音频角频率后，由旋转矩阵正交性 $\mathbf{R}(\phi_v)^\top\mathbf{R}(\phi_a)=\mathbf{R}(\phi_a-\phi_v)$ 可知，时间维旋转内积只取决于真实物理时间差 $\Delta t = t_v - t_a$：</p>
 <p>$$
-\left\langle \mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v t_v\right)\mathbf{q}_{v,t_v},\; \mathbf{R}\!\left(\theta^{(\mathrm{aud})}\,r_a t_a\right)\mathbf{k}_{a,t_a} \right\rangle
-= \mathbf{q}_{v,t_v}^\top\,\mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v (t_a - t_v)\right)\mathbf{k}_{a,t_a}
-$$</p>
+    \left\langle \mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v t_v\right)\mathbf{q}_{v,t_v},\; \mathbf{R}\!\left(\theta^{(\mathrm{aud})}\,r_a t_a\right)\mathbf{k}_{a,t_a} \right\rangle
+    = \mathbf{q}_{v,t_v}^\top\,\mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v (t_a - t_v)\right)\mathbf{k}_{a,t_a}
+    $$</p>
 <p>这一恒等式确保音频帧与对应物理时刻的全部空间像素块保持零相位漂移，无需额外人脸框或光流检测器即可在纯数据驱动下涌现多人自然口型同步与乐器击打对齐。</p>
-<ol start="3">
-<li><strong>异构信噪比噪声调度与流式音频汇聚 token</strong>：三维视频相邻像素高度冗余，在高噪声阶段仍能辨认轮廓；一维高压缩音频潜帧信息密度更高，同噪声水平下信噪比衰减更快。<code>LTX-2</code> 与 <code>Ovi</code> 因此为音视频分配解耦的流时间步偏移或独立速度损失权重；而在实时块因果流式化（<code>OmniForcing</code>）中，则叠加 §8.3.1 的零旋转 <strong>Audio Sink Token</strong> 缓解早期音频块因可见历史过短而出现的注意力过度集中。</li>
+</li>
+<li>
+<p><strong>异构信噪比噪声调度与流式音频汇聚 token</strong>：三维视频相邻像素高度冗余，在高噪声阶段仍能辨认轮廓；一维高压缩音频潜帧信息密度更高，同噪声水平下信噪比衰减更快。<code>LTX-2</code> 与 <code>Ovi</code> 因此为音视频分配解耦的流时间步偏移或独立速度损失权重；而在实时块因果流式化（<code>OmniForcing</code>）中，则叠加 §8.3.1 的零旋转 <strong>Audio Sink Token</strong> 缓解早期音频块因可见历史过短而出现的注意力过度集中。</p>
+</li>
 </ol>
 <h4 id="sec-2-5">2. 2025～2026 商业与开源 JAVG 旗舰谱系</h4>
 <p>下表系统对照商业闭源先驱与开源生产级 JAVG 底座，突出各自架构、同步机制与商用许可边界：</p>
@@ -2048,7 +2050,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="07_audio-understanding-reasoning.html">← 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a><a href="09_data-engineering-and-multimodal-pretraining.html">第 9 章 · 音频数据工程、数据集治理与多模态预训练 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>39eaf6579353</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>0ce76ef92e6d</code></div>
     </footer>
   </main>
 </div>

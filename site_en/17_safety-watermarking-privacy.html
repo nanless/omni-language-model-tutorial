@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b1f4e489f247">
+<meta name="tutorial-source-digest" content="2e6b55d086d0">
 <title>Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1132,20 +1132,22 @@ s_{t-1}, & \text{otherwise},
 <li><strong>Redwing Fiedler greenlist <code>{0, 1}</code></strong>: Smooth eigenvector $\mathbf{v}_2 = \frac{1}{2}[1, 1, -1, -1]^\top$ ($\lambda_2 = 0.2$) keeps <code>0 → 1</code> hops inside green; 1-step retention stays high at $1 - 0.5 \times 0.2 = \mathbf{0.90}$!</li>
 </ul>
 <ol>
-<li><strong>Post-hoc waveform spread-spectrum &amp; exact binomial test</strong>: Map payload $\mathbf{b} \in \{0, 1\}^K$ to bipolar $\tilde{b}_k = 2b_k - 1 \in \{-1, +1\}$, draw pairwise orthogonal unit-norm secret carriers $\{\mathbf{c}_k\}_{k=1}^{K}$ inside masked band $[f_{\mathrm{lo}}, f_{\mathrm{hi}}]$, and modulate by short-time RMS masking envelope $\mathbf{e}[n]$:</li>
-</ol>
+<li>
+<p><strong>Post-hoc waveform spread-spectrum &amp; exact binomial test</strong>: Map payload $\mathbf{b} \in \{0, 1\}^K$ to bipolar $\tilde{b}_k = 2b_k - 1 \in \{-1, +1\}$, draw pairwise orthogonal unit-norm secret carriers $\{\mathbf{c}_k\}_{k=1}^{K}$ inside masked band $[f_{\mathrm{lo}}, f_{\mathrm{hi}}]$, and modulate by short-time RMS masking envelope $\mathbf{e}[n]$:</p>
 <p id="eq-17-13" class="equation-anchor">$$\mathbf{y} = \mathbf{x} + \alpha_{\mathrm{wm}}\,\mathbf{e} \odot \sum_{k=1}^{K}\tilde{b}_k \mathbf{c}_k, \qquad \hat{b}_k = \mathbb{I}\!\left[\langle \mathcal{H}_{\mathrm{bp}}(\mathbf{y}),\, \mathbf{c}_k \rangle \ge 0\right] \tag{17-13}$$</p>
 <p>where $\alpha_{\mathrm{wm}}$ controls the target embedding SNR (in implementation, the envelope-weighted carrier sum is RMS-normalized to match $\|\mathbf{x}\|_2$ so $\alpha_{\mathrm{wm}}$ sets global $\mathrm{SNR} = -20\log_{10}\alpha_{\mathrm{wm}}$ directly) and $\mathcal{H}_{\mathrm{bp}}$ denotes the matching bandpass filter. Counting correct bits $M = \sum_{k=1}^{K}\mathbb{I}[\hat{b}_k = b_k]$, exact one-sided binomial $p$-value and normal $z$-score under $H_0$ are:</p>
 <p id="eq-17-14" class="equation-anchor">$$p_{\mathrm{val}}(M, K) = 2^{-K}\sum_{m=M}^{K}\binom{K}{m}, \qquad z = \frac{M - K/2}{\sqrt{K/4}} \tag{17-14}$$</p>
 <p>Expanding the blind matched-filter inner product in <a class="eq-ref" href="#eq-17-13">Eq. (17-13)</a> yields $\langle \mathcal{H}_{\mathrm{bp}}(\mathbf{y}), \mathbf{c}_k \rangle = \langle \mathcal{H}_{\mathrm{bp}}(\mathbf{x}), \mathbf{c}_k \rangle + \alpha_{\mathrm{wm}}\tilde{b}_k \langle \mathbf{e}\odot\mathbf{c}_k, \mathbf{c}_k \rangle + \sum_{j \ne k}\alpha_{\mathrm{wm}}\tilde{b}_j \langle \mathbf{e}\odot\mathbf{c}_j, \mathbf{c}_k \rangle$. The leading term is uncancelled <strong>host-signal interference</strong>; once audio passes through neural RVQ re-encoding, high-band phases are regenerated anew and drive carrier correlation $\kappa \to 0$ (§17.4.1) regardless of how large $\alpha_{\mathrm{wm}}$ is set.</p>
-<ol start="2">
-<li><strong>Codec-latent dirty-paper embedding (Latent-Mark / DeltaMark principle)</strong>: Extract mid-order block-averaged DCT latents $\mathbf{z} \in \mathbb{R}^L$ inside the codec-preserved low-frequency band ($f \le 3.2\ \mathrm{kHz}$) and form secret zero-mean orthonormal projection matrix $\mathbf{P} \in \mathbb{R}^{K \times L}$ ($\mathbf{P}\mathbf{P}^\top = \mathbf{I}_K$). Following Costa dirty-paper informed embedding, cancel host projection $\mathbf{P}\mathbf{z}$ directly and inject margin $\Delta > 0$:</li>
-</ol>
+</li>
+<li>
+<p><strong>Codec-latent dirty-paper embedding (Latent-Mark / DeltaMark principle)</strong>: Extract mid-order block-averaged DCT latents $\mathbf{z} \in \mathbb{R}^L$ inside the codec-preserved low-frequency band ($f \le 3.2\ \mathrm{kHz}$) and form secret zero-mean orthonormal projection matrix $\mathbf{P} \in \mathbb{R}^{K \times L}$ ($\mathbf{P}\mathbf{P}^\top = \mathbf{I}_K$). Following Costa dirty-paper informed embedding, cancel host projection $\mathbf{P}\mathbf{z}$ directly and inject margin $\Delta > 0$:</p>
 <p id="eq-17-15" class="equation-anchor">$$\mathbf{z}_{\mathrm{wm}} = \mathbf{z} + \mathbf{P}^\top\!\big(\Delta\,\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}\big) \tag{17-15}$$</p>
 <p>Left-multiplying by $\mathbf{P}$ confirms exact host cancellation (zero host interference): $\mathbf{P}\mathbf{z}_{\mathrm{wm}} = \mathbf{P}\mathbf{z} + (\mathbf{P}\mathbf{P}^\top)(\Delta\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}) = \Delta\tilde{\mathbf{b}}$. After passing through an unseen RVQ codec introducing latent error $\boldsymbol{\eta}_{\mathrm{rvq}}$, blind detection evaluates $\operatorname{sign}(\hat{\mathbf{s}})$ on $\hat{\mathbf{s}} = \mathbf{P}\hat{\mathbf{z}} = \Delta\tilde{\mathbf{b}} + \mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}}$, so bit recovery is <strong>100% lossless</strong> whenever every projected quantization error stays inside the Voronoi cell half-width $|(\mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}})_k| \lt  \Delta$.</p>
 <p>For zero-mean noise with covariance $\boldsymbol{\Sigma}$, the projected covariance is $\mathbf{P}\boldsymbol{\Sigma}\mathbf{P}^\top$. White noise with $\boldsymbol{\Sigma}=\sigma^2\mathbf{I}_L$ gives $\sigma^2\mathbf{I}_K$. Expected total energy falls from $L\sigma^2$ to $K\sigma^2$, but each projected coordinate still has variance $\sigma^2$. For colored noise, the projection directions also matter. Assess the margin against the noise distribution and a specified bit-error target.</p>
-<ol start="3">
-<li><strong>Redwing graph-Laplacian discrete token watermark &amp; spectral decay theorem (<code>arXiv:2609.33774</code>)</strong>: Over vocabulary size $V$, collect empirical "token → vocoder → re-encode" replacement frequencies into symmetric non-negative affinity $\mathbf{A} \in \mathbb{R}^{V \times V}$ with degree matrix $\mathbf{D} = \mathrm{diag}(d_1,\dots,d_V)$. Assume a connected graph with positive degrees and no self-loops. Define the symmetric normalized graph Laplacian:</li>
+</li>
+<li>
+<p><strong>Redwing graph-Laplacian discrete token watermark &amp; spectral decay theorem (<code>arXiv:2609.33774</code>)</strong>: Over vocabulary size $V$, collect empirical "token → vocoder → re-encode" replacement frequencies into symmetric non-negative affinity $\mathbf{A} \in \mathbb{R}^{V \times V}$ with degree matrix $\mathbf{D} = \mathrm{diag}(d_1,\dots,d_V)$. Assume a connected graph with positive degrees and no self-loops. Define the symmetric normalized graph Laplacian:</p>
+</li>
 </ol>
 <p id="eq-17-16" class="equation-anchor">$$\mathbf{L}_{\mathrm{sym}} = \mathbf{I}_V - \mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2} \tag{17-16}$$</p>
 <p>Model single-pass retokenization as lazy random walk $\mathbf{P}_{\mathrm{retok}} = (1 - \gamma)\mathbf{I}_V + \gamma\,\mathbf{D}^{-1}\mathbf{A}$ (retention probability $1 - \gamma \in (0, 1)$). Eigendecompose $\mathbf{L}_{\mathrm{sym}}$ into $0 = \lambda_1 \lt  \lambda_2 \le \dots \le \lambda_V \le 2$ with unit eigenvectors $\mathbf{u}_m$, and set $\mathbf{v}_m = \mathbf{D}^{-1/2}\mathbf{u}_m$. Since $\mathbf{D}^{-1}\mathbf{A}\mathbf{v}_m = (1 - \lambda_m)\mathbf{v}_m$, $r$ rounds of retokenization obey the exact <strong>Spectral Decay Theorem</strong>:</p>
@@ -2024,7 +2026,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
     <nav class="pager" aria-label="Chapter Pagination"><a href="16_continuous-and-diffusion-audio-lm.html">← Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a><a href="18_embodied-av-avatars-gui-agents.html">Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b1f4e489f247</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>2e6b55d086d0</code></div>
     </footer>
   </main>
 </div>

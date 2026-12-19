@@ -189,39 +189,39 @@
 
 1. **Layer 1 回声自激判据与高频擦音截断比**：记扬声器参考功率 $P_{\mathrm{ref}}$、回声返回损耗增强 $\mathrm{ERLE}_{\mathrm{dB}}$ 与上行 VAD 触发能量门限 $\theta_{\mathrm{vad}}$；当残余回声功率跨过门限时必然爆发自我打断死循环；记擦音频带 $[f_1, f_2] = [4.0, 7.5]\ \mathrm{kHz}$ 在信道截止频率 $f_c$ 下的保留能量比 $\eta_{\mathrm{fric}}(f_c)$：
 
-$$P_{\mathrm{echo}} = P_{\mathrm{ref}}\,10^{-\mathrm{ERLE}_{\mathrm{dB}}/10} \ge \theta_{\mathrm{vad}}, \qquad \eta_{\mathrm{fric}}(f_c) = \frac{\sum_{f_k \in [f_1, f_2],\, f_k \le f_c} |X[k]|^2}{\sum_{f_k \in [f_1, f_2]} |X[k]|^2} \tag{21-1}$$
+    $$P_{\mathrm{echo}} = P_{\mathrm{ref}}\,10^{-\mathrm{ERLE}_{\mathrm{dB}}/10} \ge \theta_{\mathrm{vad}}, \qquad \eta_{\mathrm{fric}}(f_c) = \frac{\sum_{f_k \in [f_1, f_2],\, f_k \le f_c} |X[k]|^2}{\sum_{f_k \in [f_1, f_2]} |X[k]|^2} \tag{21-1}$$
 
 2. **Layer 2 声调基频音分均方根误差与流式块边界爆音分贝**：人耳音高感知服从对数音分标度（$1200\ \mathrm{cents} = 1$ 个八度），块边界瞬态跳变按相邻采样一阶差分幅值度量。注意式 `(21-1)` 衡量**功率**比用 $10\log_{10}$，而式 `(21-2)` 衡量**幅值**差用 $20\log_{10}$（功率与幅值平方成正比）：
 
-$$\mathrm{RMSE}_{\mathrm{cents}} = \sqrt{\frac{1}{N}\sum_{t=1}^{N}\left(1200\log_2\frac{\hat{f}_0[t]}{f_0[t]}\right)^2}, \qquad \mathrm{Click}_{\mathrm{dB}} = 20\log_{10}\!\big\lvert y[M] - y[M-1]\big\rvert \tag{21-2}$$
+    $$\mathrm{RMSE}_{\mathrm{cents}} = \sqrt{\frac{1}{N}\sum_{t=1}^{N}\left(1200\log_2\frac{\hat{f}_0[t]}{f_0[t]}\right)^2}, \qquad \mathrm{Click}_{\mathrm{dB}} = 20\log_{10}\!\big\lvert y[M] - y[M-1]\big\rvert \tag{21-2}$$
 
 3. **Layer 3 3D TMRoPE 整数截断时钟漂移与全书音画同步统一口径**：若 2 fps 视频（周期 $500\ \mathrm{ms}$）对接 $40\ \mathrm{ms}$ 共享时钟格（精确间距 $12.5$ 格/帧）时被错误向下取整为 $12$ 格/帧（$480\ \mathrm{ms}$），第 $k$ 帧的累积音画偏移随时间线性发散，很快突破 ITU-R BT.1359 / EBU R37 严格口型窗：
 
-$$\Delta t_{\mathrm{skew}}(k) = \big\lvert k\cdot 500 - k\cdot \lfloor 500 / 40 \rfloor \cdot 40 \big\rvert = 20\,k\ \mathrm{ms} \tag{21-3}$$
+    $$\Delta t_{\mathrm{skew}}(k) = \big\lvert k\cdot 500 - k\cdot \lfloor 500 / 40 \rfloor \cdot 40 \big\rvert = 20\,k\ \mathrm{ms} \tag{21-3}$$
 
-   > **全书 ITU-R BT.1359 vs. EBU R37 符号统一对照**：[第 8 章 §8.3](08_music-sfx-av-generation.md#sec-8-3)式 `(8-12)` 与[第 18 章 §18.2.1](18_embodied-av-avatars-gui-agents.md#sec-18-2-1)式 `(18-4)` 及本附录均采用完全一致的 **ITU-R BT.1359 / EBU R37 音频提前量口径** $\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$（负值 = 声滞后、正值 = 声超前），对应可察觉带 $[-125, +45]\ \mathrm{ms}$、EBU R37 数字人严窗 $[-60, +40]\ \mathrm{ms}$；仅脚本滞后量 $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{sync}} \in [-45, +125]\ \mathrm{ms}$ 取相反号，二者描述完全同一的心理声学不对称窗。
+    > **全书 ITU-R BT.1359 vs. EBU R37 符号统一对照**：[第 8 章 §8.3](08_music-sfx-av-generation.md#sec-8-3)式 `(8-12)` 与[第 18 章 §18.2.1](18_embodied-av-avatars-gui-agents.md#sec-18-2-1)式 `(18-4)` 及本附录均采用完全一致的 **ITU-R BT.1359 / EBU R37 音频提前量口径** $\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$（负值 = 声滞后、正值 = 声超前），对应可察觉带 $[-125, +45]\ \mathrm{ms}$、EBU R37 数字人严窗 $[-60, +40]\ \mathrm{ms}$；仅脚本滞后量 $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{sync}} \in [-45, +125]\ \mathrm{ms}$ 取相反号，二者描述完全同一的心理声学不对称窗。
 
 4. **Layer 4 GRPO 零方差坍塌率与声学思维链注意力稀释**：独立采样、二元通过率 $p$、组规模 $G$ 时的组内奖励零方差概率，以及 $N_{\mathrm{aud}}$ 音频 token 面对长度 $L_{\mathrm{cot}}$ 冗长文本思维链时的等权注意力占比。后者是等权假设下的基准值，实际占比可以更低：
 
-$$P_{\mathrm{collapse}}(p, G) = p^G + (1 - p)^G, \qquad \alpha_{\mathrm{aud}}(L_{\mathrm{cot}}) = \frac{N_{\mathrm{aud}}}{N_{\mathrm{aud}} + L_{\mathrm{cot}}} \tag{21-4}$$
+    $$P_{\mathrm{collapse}}(p, G) = p^G + (1 - p)^G, \qquad \alpha_{\mathrm{aud}}(L_{\mathrm{cot}}) = \frac{N_{\mathrm{aud}}}{N_{\mathrm{aud}} + L_{\mathrm{cot}}} \tag{21-4}$$
 
 5. **Layer 5 快于实时合成幻影 token 占比与代际围栏判定**：当流式 TTS 以 $\mathrm{RTF}_{\mathrm{tts}} < 1$ 预先超前生成语音，在挂钟时刻 $t_{\mathrm{barge}}$ 被用户打断时，未真正播入用户耳朵的幻影历史占比高达 $1 - \mathrm{RTF}_{\mathrm{tts}}$；后台异步工具回调 $(j, r, b_{\mathrm{fork}})$ 仅当任务未被取消且属只读旁路或执行代际精确匹配当前账本代际 $g_j$ 时方可准入（与第 12 章式 `(12-2)` 一致）：
 
-$$\begin{aligned}
-\rho_{\mathrm{phantom}} &= \frac{t_{\mathrm{barge}} / \mathrm{RTF}_{\mathrm{tts}} - t_{\mathrm{barge}}}{t_{\mathrm{barge}} / \mathrm{RTF}_{\mathrm{tts}}} = 1 - \mathrm{RTF}_{\mathrm{tts}}, \\
-\mathrm{Accept}(e) &\iff \bigl(\sigma_j \neq \mathrm{cancelled}\bigr) \land \Bigl(\bigl(b_{\mathrm{fork}} = 1\bigr) \lor \bigl(r = g_j\bigr)\Bigr)
-\end{aligned} \tag{21-5}$$
+    $$\begin{aligned}
+    \rho_{\mathrm{phantom}} &= \frac{t_{\mathrm{barge}} / \mathrm{RTF}_{\mathrm{tts}} - t_{\mathrm{barge}}}{t_{\mathrm{barge}} / \mathrm{RTF}_{\mathrm{tts}}} = 1 - \mathrm{RTF}_{\mathrm{tts}}, \\
+    \mathrm{Accept}(e) &\iff \bigl(\sigma_j \neq \mathrm{cancelled}\bigr) \land \Bigl(\bigl(b_{\mathrm{fork}} = 1\bigr) \lor \bigl(r = g_j\bigr)\Bigr)
+    \end{aligned} \tag{21-5}$$
 
 6. **Layer 5 串联多阶段 V2V 方差分解**。独立串行阶段的总时延 $L_{\mathrm{V2V}}=\sum_{m=1}^{M} L_m$ 应先逐次相加，再取分位数。本次样本的总中位数超过各阶段中位数之和。独立且右偏并不保证严格大于。若两阶段各以 $90\%$ 概率取 $1$，否则取 $10$，则总时延以 $81\%$ 概率取 $2$，两种算法都得 $2$。独立且方差有限时，总体方差可加。
 
-$$\operatorname{Var}(L_{\mathrm{V2V}}) = \sum_{m=1}^{M}\operatorname{Var}(L_m), \qquad s_m^{\mathrm{var}} = \frac{\operatorname{Var}(L_m)}{\operatorname{Var}(L_{\mathrm{V2V}})} \tag{21-6}$$
+    $$\operatorname{Var}(L_{\mathrm{V2V}}) = \sum_{m=1}^{M}\operatorname{Var}(L_m), \qquad s_m^{\mathrm{var}} = \frac{\operatorname{Var}(L_m)}{\operatorname{Var}(L_{\mathrm{V2V}})} \tag{21-6}$$
 
 7. **Layer 6 多轮会话前缀缓存失效的 $O(K^2)$ 二次方计费律**：设 $K$ 轮对话每轮新增 $\Delta N$ 音频输入 token、新输入单价 $p_{\mathrm{in}}$、缓存命中单价 $p_{\mathrm{cache}} \ll p_{\mathrm{in}}$。前缀缓存失效时，第 1 轮付 $1$ 份、第 2 轮重付前 $2$ 份……第 $K$ 轮重付 $K$ 份，总输入按 $1 + 2 + \dots + K = \frac{1}{2}K(K+1)$ 呈二次方暴涨（如 $K = 20$ 轮须付 $210$ 份，是线性新输入 $20$ 份的 $10.5\times$）：
 
-$$\begin{aligned}
-C_{\mathrm{miss}} &= \frac{K(K+1)}{2}\,\Delta N\, p_{\mathrm{in}} + K\, N_{\mathrm{out}}\, p_{\mathrm{out}}, \\
-C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\, p_{\mathrm{cache}} + K\, N_{\mathrm{out}}\, p_{\mathrm{out}}
-\end{aligned} \tag{21-7}$$
+    $$\begin{aligned}
+    C_{\mathrm{miss}} &= \frac{K(K+1)}{2}\,\Delta N\, p_{\mathrm{in}} + K\, N_{\mathrm{out}}\, p_{\mathrm{out}}, \\
+    C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\, p_{\mathrm{cache}} + K\, N_{\mathrm{out}}\, p_{\mathrm{out}}
+    \end{aligned} \tag{21-7}$$
 
 8. **Layer 6 商业 API 与自建 GPU 集群月度盈亏平衡通话量**：设商业 API 单分钟价格 $c_{\mathrm{api}}$、自建单分钟边际算力成本 $c_{\mathrm{self}}$、月度固定集群与运维人力支出 $F_{\mathrm{mo}}$，自建方案严格划算的月度分钟数门槛为：
 

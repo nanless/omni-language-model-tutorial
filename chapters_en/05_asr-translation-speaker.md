@@ -297,7 +297,7 @@ Standard Encoder–Projector–LLM pipelines are inherently offline: bidirection
 
    The leftover $0.5 - 0.2 = 0.3$ from frame 3 carries forward into token 2, where frames 4–5 add $0.3 + 0.4 + 0.3 = 1.0$ to fire token 2 ($\tilde{\alpha}_{:,2}=[0, 0, 0.3, 0.4, 0.3]$). This yields the CIF weighted aggregation and quantity loss:
 
-$$\mathbf{c}_i = \sum_{t} \tilde{\alpha}_{t,i}\,\mathbf{h}_t, \qquad \sum_{t} \tilde{\alpha}_{t,i} = 1, \qquad \mathcal{L}_{\mathrm{qua}} = \left|\sum_{t=1}^{T} \alpha_t - U\right| \tag{5-10}$$
+    $$\mathbf{c}_i = \sum_{t} \tilde{\alpha}_{t,i}\,\mathbf{h}_t, \qquad \sum_{t} \tilde{\alpha}_{t,i} = 1, \qquad \mathcal{L}_{\mathrm{qua}} = \left|\sum_{t=1}^{T} \alpha_t - U\right| \tag{5-10}$$
 
 3. **Emission policies and streaming modes.** Early emission can cause caption flicker, while waiting increases latency. A read/write policy can use **Monotonic Chunkwise Attention (MoChA, `arXiv:2601.22779`)** to segment speech dynamically. **F-DSM** (`arXiv:2610.04333`) separates waiting probability from text prediction. **X2Streaming-ASR** (`arXiv:2609.08672`) learns when to commit at each position and leaves committed text unchanged. Test native token streaming, fixed non-overlapping windows and cumulative re-decoding with confirmed prefixes separately. When comparing first-token latency and final error rates, specify whether end-of-utterance revisions are allowed.
 
@@ -334,21 +334,21 @@ General-purpose ASR struggles on long-tail proper nouns—contact names, generic
 1. **LLM contextual prompting**: Inserting hotwords directly into the system prompt (as in Seed-ASR and Fun-ASR) requires zero architecture changes and resolves homophones via context. Beyond $100\text{–}500$ hotwords, however, attention dilutes sharply, inflating time-to-first-token and triggering **spurious hotword hallucinations**.
 2. **Trie-constrained pointers and shallow fusion.** **CLAS** (`arXiv:1808.02480`) attends separately to biasing phrases. **TCPGen** (Sun et al., `arXiv:2109.00627`, graph extension `arXiv:2207.00857`) builds a subword trie. Equation (8) in the paper includes an out-of-list option and discounts its probability mass to obtain the effective pointer weight. Here $p_{\mathrm{gen}} \in [0,1]$ denotes the complementary weight on the base distribution $P_{\mathrm{base}}$. Normalize the pointer probabilities over valid continuations to obtain $P_{\mathrm{ptr}}$. Use the base model alone if no valid mass remains.
 
-$$P(y_u \mid \mathbf{y}_{<u}, \mathbf{X}, \mathcal{T}) = \left(1 - p_{\mathrm{gen}}\right) P_{\mathrm{ptr}}(y_u \mid \mathbf{y}_{<u}, \mathcal{T}) + p_{\mathrm{gen}}\, P_{\mathrm{base}}(y_u \mid \mathbf{y}_{<u}, \mathbf{X}) \tag{5-12}$$
+    $$P(y_u \mid \mathbf{y}_{<u}, \mathbf{X}, \mathcal{T}) = \left(1 - p_{\mathrm{gen}}\right) P_{\mathrm{ptr}}(y_u \mid \mathbf{y}_{<u}, \mathcal{T}) + p_{\mathrm{gen}}\, P_{\mathrm{base}}(y_u \mid \mathbf{y}_{<u}, \mathbf{X}) \tag{5-12}$$
 
-Picture Eq. (5-12) as a two-valve mixing faucet: when $p_{\mathrm{gen}}=0.4$, base probability is $0.15$, and Trie pointer probability is $0.95$, blending at a $4:6$ ratio yields $0.6\times 0.95 + 0.4\times 0.15 = 0.63$—boosting the hotword while preserving exact probability normalization.
+    Picture Eq. (5-12) as a two-valve mixing faucet: when $p_{\mathrm{gen}}=0.4$, base probability is $0.15$, and Trie pointer probability is $0.95$, blending at a $4:6$ ratio yields $0.6\times 0.95 + 0.4\times 0.15 = 0.63$—boosting the hotword while preserving exact probability normalization.
 
-In pure CTC or RNN-T prefix beam search, the zero-parameter lightweight counterpart is **Trie shallow fusion with failure rollback**. Advancing through a Trie prefix adds $+\beta_{\mathrm{hw}}$ per token, but leaving the Trie or ending an utterance with an incomplete prefix must **immediately refund all prepaid bonuses**. Comparing hotword `"par"` against non-hotword `"pan"` at $\beta_{\mathrm{hw}}=0.5$ illustrates the rule:
+    In pure CTC or RNN-T prefix beam search, the zero-parameter lightweight counterpart is **Trie shallow fusion with failure rollback**. Advancing through a Trie prefix adds $+\beta_{\mathrm{hw}}$ per token, but leaving the Trie or ending an utterance with an incomplete prefix must **immediately refund all prepaid bonuses**. Comparing hotword `"par"` against non-hotword `"pan"` at $\beta_{\mathrm{hw}}=0.5$ illustrates the rule:
 
-```text
-Hotword Trie : root ──p(+0.5)──▶ pa(+0.5) ──r(+0.5)──▶ [par hit! keep +1.5]
-Rollback case: root ──p(+0.5)──▶ pa(+0.5) ──n(exits!)─▶ refund -1.0 → net bonus 0.0
-```
+    ```text
+    Hotword Trie : root ──p(+0.5)──▶ pa(+0.5) ──r(+0.5)──▶ [par hit! keep +1.5]
+    Rollback case: root ──p(+0.5)──▶ pa(+0.5) ──n(exits!)─▶ refund -1.0 → net bonus 0.0
+    ```
 
-Experiment `E05-07` exposes the double-edged weight trade-off on a 3-frame toy case:
+    Experiment `E05-07` exposes the double-edged weight trade-off on a 3-frame toy case:
 
-- **Moderate bias $\beta_{\mathrm{hw}}=0.5$**: rescues hotword `"par"` (tokens `[1, 2, 3]`) under ambiguous acoustics while preserving zero false triggers on clearly spoken non-hotword `"bar"` (tokens `[4, 2, 3]`).
-- **Excessive bias $\beta_{\mathrm{hw}}=2.0$**: the cumulative $3 \times 2.0 = 6.0$ bonus overwhelms the acoustic log-likelihood gap $\ln(0.89/0.04) \approx 3.10$, overwriting a clear `"bar"` with false positive `"par"`.
+    - **Moderate bias $\beta_{\mathrm{hw}}=0.5$**: rescues hotword `"par"` (tokens `[1, 2, 3]`) under ambiguous acoustics while preserving zero false triggers on clearly spoken non-hotword `"bar"` (tokens `[4, 2, 3]`).
+    - **Excessive bias $\beta_{\mathrm{hw}}=2.0$**: the cumulative $3 \times 2.0 = 6.0$ bonus overwhelms the acoustic log-likelihood gap $\ln(0.89/0.04) \approx 3.10$, overwriting a clear `"bar"` with false positive `"par"`.
 
 3. **Hotword retrieval and calibration for large vocabularies.** Kong et al. (`arXiv:2512.21828`) retrieve the top $K$ candidates with GLCLAP and place them in the prompt. Their method, labeled GRPO, rewards both hotword matching and overall transcription accuracy. Chapter 10 and Appendix C `§22.1` cover reinforcement learning. **Streaming CTC word spotting** (`arXiv:2605.18222`) instead carries unfinished keyword paths across chunks and commits only stable segments. It works with CTC or RNN-T decoding.
 
@@ -365,12 +365,12 @@ Production and research defenses form three escalating layers:
 1. **Front-end VAD gating and targeted head tuning**: Place a lightweight neural VAD (Silero VAD, FSMN-VAD, or FireRedVAD) ahead of every AED or LLM-ASR model to excise long silence, and disable cross-window history (`condition_on_previous_text=False`) on noisy segments. When single-model deployment is required, Calm-Whisper freezes over $99\%$ of weights and fine-tunes only those 3 aberrant self-attention heads on balanced non-speech data, suppressing silence hallucinations with minimal impact on normal WER.
 2. **Inference-time attention probes and noise confidence calibration**: Waldendorf et al. (Findings ACL 2026) construct lightweight decoding probes from live cross-attention weights—specifically the attention mass on audio keys ($\mathrm{AUDIORATIO}$) and the normalized audio-attention entropy ($\mathrm{AUDIOENTROPY}$):
 
-$$\begin{aligned}
-\mathrm{AUDIORATIO} &= \sum_{j \in \mathcal{A}} w_j, \qquad \tilde{p}_j = \frac{w_j}{\mathrm{AUDIORATIO}}, \\
-\mathrm{AUDIOENTROPY}_{\mathrm{norm}} &= -\frac{1}{\ln |\mathcal{A}|}\sum_{j \in \mathcal{A}} \tilde{p}_j \ln \tilde{p}_j
-\end{aligned} \tag{5-13}$$
+    $$\begin{aligned}
+    \mathrm{AUDIORATIO} &= \sum_{j \in \mathcal{A}} w_j, \qquad \tilde{p}_j = \frac{w_j}{\mathrm{AUDIORATIO}}, \\
+    \mathrm{AUDIOENTROPY}_{\mathrm{norm}} &= -\frac{1}{\ln |\mathcal{A}|}\sum_{j \in \mathcal{A}} \tilde{p}_j \ln \tilde{p}_j
+    \end{aligned} \tag{5-13}$$
 
-During valid speech, attention focuses sharply on matching audio frames (`E05-08`: $\mathrm{AUDIORATIO}=0.84$, normalized entropy $0.7076$). Once silence hallucination begins, attention flees audio and flattens uniformly across audio keys ($\mathrm{AUDIORATIO}$ plunges to $0.12$, normalized entropy hits $1.0000$), letting the probe abort or re-decode in real time. Because end-to-end ASR also outputs overconfident $>0.7$ probabilities on wrong tokens at low SNR, selective temperature scaling is needed to curb expected calibration error (ECE; see **Figure 28(b)** below) before downstream agents trust misrecognized tokens.
+    During valid speech, attention focuses sharply on matching audio frames (`E05-08`: $\mathrm{AUDIORATIO}=0.84$, normalized entropy $0.7076$). Once silence hallucination begins, attention flees audio and flattens uniformly across audio keys ($\mathrm{AUDIORATIO}$ plunges to $0.12$, normalized entropy hits $1.0000$), letting the probe abort or re-decode in real time. Because end-to-end ASR also outputs overconfident $>0.7$ probabilities on wrong tokens at low SNR, selective temperature scaling is needed to curb expected calibration error (ECE; see **Figure 28(b)** below) before downstream agents trust misrecognized tokens.
 
 3. **Training-free representation intervention — Hallucination Space Projection**: Build 2D geometric intuition first—if the $x$-axis is the "silence hallucination direction" $\mathbf{u}=(1,0)^\top$ and the $y$-axis is "true speech," projecting $\mathbf{h}=(3, 4)^\top$ via $\mathbf{h} - (\mathbf{u}^\top\mathbf{h})\mathbf{u} = (3,4)^\top - (3,0)^\top = (0,4)^\top$ erases the hallucination shadow while leaving the speech component untouched. In Whisper (`arXiv:2609.04561`), split non-speech calibration examples by whether they trigger hallucinations or yield correct empty transcripts. Subtract paired decoder states at a selected layer to form a difference matrix $\mathbf{H}_{\mathrm{cal}} \in \mathbb{R}^{N_{\mathrm{cal}} \times d}$, extract top-$r$ right singular vectors via SVD into an orthonormal basis $\mathbf{U} \in \mathbb{R}^{d \times r}$ ($\mathbf{U}^\top \mathbf{U} = \mathbf{I}_r$), and set projection strength to 1 for the following orthogonal projection.
 
@@ -399,19 +399,19 @@ Many production Voice Agent failures arise not inside the acoustic model, but ac
 1. **Semantics-aware Inverse Text Normalization (ITN) and forbidden-span protection**: Acoustic models emit spoken words (`"December seventh, twenty twenty-six, three thirty p.m."`, `"twenty twenty-six dollars"`, `"three point one four"`), whereas tool calls, billing lookups, and captions require written forms (`"2026-12-07 3:30 PM"`, `"$2026"`, `"3.14"`). Traditional WFST engines (WeTextProcessing, NeMo Sparrowhawk) are fast and auditable but struggle with contextual ambiguity. **DF-ASR** (Zhang et al., `arXiv:2609.02901`) formalizes the **`REQUIRE-ITN` vs. `FORBID-ITN` protocol**: objective dates, currencies, percentages, and decimals must convert, whereas idioms (`"one in a million"`, `"back to square one"`), approximate phrases (`"three to five people"`), and quoted titles (`"One Two Three"` in **Figure 104**, or spoken `"twenty twenty-six"` in a brand/title span) must stay verbatim. Without `FORBID-ITN` gating, a naive numeral converter corrupts `"three to five people"` into `"35 people"` (`0%` protection, `3` errors in `E05-11`), whereas guarded ITN hits **`100%`** on both metrics. For streaming pipelines, Read-Tag-Write neural ITN (`arXiv:2610.19492`) performs incremental formatting on the fly.
 2. **Streaming partial-hypothesis stabilizer**. In a queue $\mathcal Q_t$ of at most $W$ partials, $\mathrm{cnt}_W$ counts exact occurrences of each complete string. A string with at least $m_{\mathrm{vote}}$ votes can extend the committed prefix even before the window fills. Only a full window contributes its longest common prefix (LCP), computed character by character including spaces. Choose the longest extension, breaking ties by vote count and then by recency. At $W=m_{\mathrm{vote}}=2$ this gives LocalAgreement-2.
 
-$$\mathbf{c}_t = \arg\max_{\mathbf{p} \in \mathcal{C}_t,\, \mathbf{c}_{t-1} \preceq \mathbf{p}} |\mathbf{p}|, \qquad \mathcal{C}_t = \left\{\mathbf{c}_{t-1}\right\} \cup \left\{\mathbf{s} : \mathrm{cnt}_W(\mathbf{s}) \ge m_{\mathrm{vote}}\right\} \cup \left\{\mathrm{LCP}(\mathcal{Q}_t) : |\mathcal Q_t|=W\right\} \tag{5-15}$$
+    $$\mathbf{c}_t = \arg\max_{\mathbf{p} \in \mathcal{C}_t,\, \mathbf{c}_{t-1} \preceq \mathbf{p}} |\mathbf{p}|, \qquad \mathcal{C}_t = \left\{\mathbf{c}_{t-1}\right\} \cup \left\{\mathbf{s} : \mathrm{cnt}_W(\mathbf{s}) \ge m_{\mathrm{vote}}\right\} \cup \left\{\mathrm{LCP}(\mathcal{Q}_t) : |\mathcal Q_t|=W\right\} \tag{5-15}$$
 
-Here $\preceq$ denotes the prefix relation. Tracing 5 steps of live flicker under `LocalAgreement-2` ($W=2, m_{\mathrm{vote}}=2$) shows why the committed zone never steps backward:
+    Here $\preceq$ denotes the prefix relation. Tracing 5 steps of live flicker under `LocalAgreement-2` ($W=2, m_{\mathrm{vote}}=2$) shows why the committed zone never steps backward:
 
-| Step $t$ | Raw Hypothesis $\mathbf{h}_t$ | Sliding Queue $\mathcal{Q}_t$ ($W=2$) | $\mathrm{LCP}(\mathcal{Q}_t)$ | Committed Prefix $\mathbf{c}_t$ | Editable UI Preview Tail |
-|---|---|---|---|---|---|
-| 1 | `today` | `[today]` | Queue not full | `""` | `today` |
-| 2 | `today the` | `[today, today the]` | `today` | **`today`** | `the` |
-| 3 | `today tea` (flicker!) | `[today the, today tea]` | `today t` | **`today t`** | `ea` |
-| 4 | `today the wea` | `[today tea, today the wea]` | `today t` | **`today t`** | `he wea` |
-| 5 | `today the weather` | `[today the wea, today the weather]` | `today the wea` | **`today the wea`** | `ther` |
+    | Step $t$ | Raw Hypothesis $\mathbf{h}_t$ | Sliding Queue $\mathcal{Q}_t$ ($W=2$) | $\mathrm{LCP}(\mathcal{Q}_t)$ | Committed Prefix $\mathbf{c}_t$ | Editable UI Preview Tail |
+    |---|---|---|---|---|---|
+    | 1 | `today` | `[today]` | Queue not full | `""` | `today` |
+    | 2 | `today the` | `[today, today the]` | `today` | **`today`** | `the` |
+    | 3 | `today tea` (flicker!) | `[today the, today tea]` | `today t` | **`today t`** | `ea` |
+    | 4 | `today the wea` | `[today tea, today the wea]` | `today t` | **`today t`** | `he wea` |
+    | 5 | `today the weather` | `[today the wea, today the weather]` | `today the wea` | **`today the wea`** | `ther` |
 
-Defining step erasure $e_t = |\mathbf{h}_{t-1}| - |\mathrm{LCP}(\mathbf{h}_{t-1}, \mathbf{h}_t)|$ and flicker rate $\frac{1}{T-1}\sum_{t=2}^{T}\mathbb{I}[e_t>0]$, running the $W=4, m_{\mathrm{vote}}=2$ stabilizer in `E05-09` drops raw flicker ($4$ rollbacks, $7$ erased characters) to `0`. Confirmation lag is bounded by $(W-1)\Delta t_{\mathrm{hop}}$ and shrinks whenever $m_{\mathrm{vote}}$ triggers early. Notice rows 3–5 above (`"today t"`, `"today the wea"`): raw character-level LCP can commit broken word fragments, so production space-delimited scripts snap char-LCP back to the preceding whitespace boundary before committing (word-level LocalAgreement-$n$).
+    Defining step erasure $e_t = |\mathbf{h}_{t-1}| - |\mathrm{LCP}(\mathbf{h}_{t-1}, \mathbf{h}_t)|$ and flicker rate $\frac{1}{T-1}\sum_{t=2}^{T}\mathbb{I}[e_t>0]$, running the $W=4, m_{\mathrm{vote}}=2$ stabilizer in `E05-09` drops raw flicker ($4$ rollbacks, $7$ erased characters) to `0`. Confirmation lag is bounded by $(W-1)\Delta t_{\mathrm{hop}}$ and shrinks whenever $m_{\mathrm{vote}}$ triggers early. Notice rows 3–5 above (`"today t"`, `"today the wea"`): raw character-level LCP can commit broken word fragments, so production space-delimited scripts snap char-LCP back to the preceding whitespace boundary before committing (word-level LocalAgreement-$n$).
 
 3. **Punctuation restoration, verbatim fidelity, and chunk-seam stutter cleaning**: Spontaneous speech requires lightweight punctuation restoration for downstream sentence splitting and tool calls. For clinical dictation and pronunciation audits needing verbatim fillers and disfluencies, **CrisperWhisper** (`arXiv:2408.16589`; v2.0 `arXiv:2607.18934`) provides sharp verbatim timestamps—note its **four-layer license split (`L21`)**: **MIT** code versus **Non-Commercial Research** weights. Meanwhile, chunk-boundary seams often emit duplicated syllables (e.g., `"To-to-day-day"` → `"Today"` in **Figure 105(b)**); in CJK streaming pipelines, a `SAFE_REDUPLICATION_CHARS` allowlist collapses illegal seam stutters while preserving valid reduplicated terms (such as kinship and verb-reduplication forms in `E05-10`).
 
@@ -537,12 +537,12 @@ Because fixed Wait-$k$ cannot balance latency and anticipation across divergent 
 
 1. **Training-Free Attention-Guided Policy — AlignAtt (Papi, Turchi, & Negri, `arXiv:2305.11408`)**: Rather than retraining offline speech-translation models from scratch, **AlignAtt** reads the cross-attention weights $\bar{\alpha}_{i,j}$ (averaged over alignment-sensitive heads/layers) of an off-the-shelf AED model (such as Whisper or SeamlessM4T in `SimulSeamless`, `arXiv:2406.14177`) across buffered audio frames $1 \dots J$. It locates the peak attended frame $j^* = \arg\max_{1 \le j \le J} \bar{\alpha}_{i,j}$: if $j^*$ falls inside the last $f$ unfinished audio frames, the policy emits `READ` to await right context; otherwise it emits `WRITE`:
 
-$$\mathrm{Policy}_{\mathrm{AlignAtt}}(i, J;\, f) = \begin{cases}
-\mathrm{READ}, & \text{if } J - \arg\max_{1 \le j \le J} \bar{\alpha}_{i,j} < f, \\
-\mathrm{WRITE}, & \text{otherwise}.
-\end{cases}$$
+    $$\mathrm{Policy}_{\mathrm{AlignAtt}}(i, J;\, f) = \begin{cases}
+    \mathrm{READ}, & \text{if } J - \arg\max_{1 \le j \le J} \bar{\alpha}_{i,j} < f, \\
+    \mathrm{WRITE}, & \text{otherwise}.
+    \end{cases}$$
 
-Two lines of arithmetic make the rule clear: fix boundary window $f = 2$ frames. When $J = 6$ frames have arrived and peak attention sits at $j^* = 5$, $6 - 5 = 1 < 2$ (the target token still leans on the incoming syllable), so the policy chooses **`READ`**. After two more frames ($J = 8$) with peak still anchored at $j^* = 5$, $8 - 5 = 3 \ge 2$ confirms acoustic evidence is settled and immediately fires **`WRITE`**. Tuning $f$ sweeps the full latency–quality Pareto curve from one offline checkpoint at zero retraining cost.
+    Two lines of arithmetic make the rule clear: fix boundary window $f = 2$ frames. When $J = 6$ frames have arrived and peak attention sits at $j^* = 5$, $6 - 5 = 1 < 2$ (the target token still leans on the incoming syllable), so the policy chooses **`READ`**. After two more frames ($J = 8$) with peak still anchored at $j^* = 5$, $8 - 5 = 3 \ge 2$ confirms acoustic evidence is settled and immediately fires **`WRITE`**. Tuning $f$ sweeps the full latency–quality Pareto curve from one offline checkpoint at zero retraining cost.
 
 2. **Fine-Tuned Differentiable Monotonic Attention — MMA and EMMA**: When simultaneous fine-tuning is feasible, **Monotonic Multihead Attention (MMA)** (Ma et al., `arXiv:1909.12406`) predicts a Bernoulli stop probability $p_{i,j} = \sigma(\mathrm{Energy}(\mathbf{s}_{i-1}, \mathbf{h}_j)) \in [0,1]$ per head: at target step $i$ and source step $j$, the head chooses `WRITE` with probability $p_{i,j}$ or `READ`s step $j+1$ with probability $1-p_{i,j}$.
 
@@ -651,9 +651,9 @@ Speaker diarization answers "who spoke when." Before tracing four architectural 
 
 1. **Generation 1: End-to-End Neural Diarization & PIT (EEND / SA-EEND, `1909.05952`, `1909.06247`)**: Models diarization as $T \times S$ framewise binary classification, handling overlaps natively and adding Encoder-Decoder Attractors (EDA) for variable speaker counts. Because tracks A and B have no canonical order—swapping outputs is equally valid—fixed-order cross-entropy feeds destructive gradients to an accurate model. **Permutation-Invariant Training (PIT)** minimizes loss over all $S!$ permutations $\pi \in \mathfrak{S}_S$ (just 2 pairings for $S=2$):
 
-$$\mathcal{L}_{\mathrm{PIT}}(\hat{\mathbf{Y}}, \mathbf{Y}) = \min_{\pi \in \mathfrak{S}_S} \frac{1}{TS} \sum_{t=1}^{T}\sum_{s=1}^{S} \mathrm{BCE}\!\left(\hat{y}_{t, \pi(s)},\; y_{t, s}\right) \tag{5-23}$$
+    $$\mathcal{L}_{\mathrm{PIT}}(\hat{\mathbf{Y}}, \mathbf{Y}) = \min_{\pi \in \mathfrak{S}_S} \frac{1}{TS} \sum_{t=1}^{T}\sum_{s=1}^{S} \mathrm{BCE}\!\left(\hat{y}_{t, \pi(s)},\; y_{t, s}\right) \tag{5-23}$$
 
-In `E05-16`, swapping two accurate channels inflates fixed-order BCE to **$1.915142$**, whereas PIT locks onto permutation `[1, 0]` and restores **$0.083382$**. Because Eq. (5-23) decomposes additively over speaker pairs, the Hungarian algorithm cuts exact permutation search from $O(S!)$ to $O(S^3)$, yet pure EEND still suffers cross-window stitching ambiguity on long meetings.
+    In `E05-16`, swapping two accurate channels inflates fixed-order BCE to **$1.915142$**, whereas PIT locks onto permutation `[1, 0]` and restores **$0.083382$**. Because Eq. (5-23) decomposes additively over speaker pairs, the Hungarian algorithm cuts exact permutation search from $O(S!)$ to $O(S^3)$, yet pure EEND still suffers cross-window stitching ambiguity on long meetings.
 
 2. **Generation 2. Local powerset segmentation and cross-window clustering**. Each frame selects one speaker subset. With $S$ speakers and at most $K_{\max}$ active, there are $\sum_{k=0}^{K_{\max}}\binom{S}{k}$ classes including silence. Two speakers yield silence, A, B and both. [DiariZen §II](https://arxiv.org/html/2409.09408v3) (`arXiv:2409.09408`) uses four speakers with two active at most, giving $1+4+6=11$ classes. WavLM Base+ and four Conformer blocks segment windows. Constrained agglomerative hierarchical clustering (AHC) keeps same-window speakers apart. The [early pyannote.audio paper](https://arxiv.org/abs/1911.01255v1) describes the modules. The [4.0 release notes](https://github.com/pyannote/pyannote-audio/releases/tag/4.0.0) document the switch from AHC to variational Bayesian HMM clustering (VBx) in `community-1`.
 3. **Generation 3: Arrival-Time Deterministic Ordering (NVIDIA Sortformer)**: Instead of enumerating $S!$ permutations, offline **Sortformer v1** (`arXiv:2409.06656`) assigns IDs deterministically by **first-speech arrival time**—in our 4-second clip, Speaker A (`0.0 s`) permanently owns `Track 1` and Speaker B (`1.2 s`) owns `Track 2`—supervised via **Sort Loss**. Online **`Streaming Sortformer v2 / v2.1`** (`arXiv:2507.18446`) adds an arrival-order cache (AOSC + FIFO), surpassing `200× RTFx` and feeding streaming Parakeet ASR. **License check (`L04`)**: only legacy offline v1 used `CC-BY-NC-4.0`; **`v2` (`CC-BY-4.0`)** and **`v2.1` (`NVIDIA Open Model License`)** are **commercial-OK**.

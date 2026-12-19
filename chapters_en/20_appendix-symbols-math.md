@@ -17,7 +17,7 @@ This appendix serves as the **authoritative global notation reference** and cros
 | Nine Conflict-Free Notation Laws (`N1`–`N9`) & Symbol Ledger ([§20.1](#sec-20-1)) | — (Global symbol ledger) | — | [`E20-01`](#e20-01)–[`E20-03`](#e20-03) |
 | Cross-Repo Tensor Axis Order, Flow Direction & FOA Bridge ([§20.2](#sec-20-2)) | Eq. (20-1)–Eq. (20-6) | Fig. 140 | [`E20-04`](#e20-04)–[`E20-10`](#e20-10) |
 | Core Glossary & 151-Term `docs/glossary.md` Master Index ([§20.3](#sec-20-3)) | — | — | `docs/glossary.md` |
-| Four Formula Cheat Cards & 15 Numerical Trap Verifiers ([§20.4–§20.5](#sec-20-4)) | Eq. (20-7)–Eq. (20-18) | Fig. 83 | [`E20-11`](#e20-11)–[`E20-15`](#e20-15) |
+| Four Formula Cheat Cards & 15 Numerical Trap Verifiers ([§20.4](#sec-20-4), [§20.5](#sec-20-5)) | Eq. (20-7)–Eq. (20-18) | Fig. 83 | [`E20-11`](#e20-11)–[`E20-15`](#e20-15) |
 
 ---
 
@@ -233,36 +233,36 @@ Six recurring cross-repository convention mismatches admit exact closed-form con
 
 1. **HTK vs. Slaney Mel-scale conversion**: HTK uses a single logarithmic curve across the full band, whereas the Slaney scale used by Whisper and `librosa` is linear below $1000\ \mathrm{Hz}$, logarithmic above $1000\ \mathrm{Hz}$, and normalizes each triangular filter by area factor $2 / (f_{m+1} - f_{m-1})$:
 
-$$\begin{aligned}
-m_{\mathrm{HTK}}(f) &= 2595 \log_{10}\!\left(1 + \frac{f}{700}\right), \\
-m_{\mathrm{Slaney}}(f) &= \begin{cases}
-\dfrac{3 f}{200}, & f < 1000\ \mathrm{Hz}, \\[6pt]
-15 + \dfrac{27}{\ln 6.4}\ln\!\left(\dfrac{f}{1000}\right), & f \ge 1000\ \mathrm{Hz}.
-\end{cases}
-\end{aligned} \tag{20-1}$$
+    $$\begin{aligned}
+    m_{\mathrm{HTK}}(f) &= 2595 \log_{10}\!\left(1 + \frac{f}{700}\right), \\
+    m_{\mathrm{Slaney}}(f) &= \begin{cases}
+    \dfrac{3 f}{200}, & f < 1000\ \mathrm{Hz}, \\[6pt]
+    15 + \dfrac{27}{\ln 6.4}\ln\!\left(\dfrac{f}{1000}\right), & f \ge 1000\ \mathrm{Hz}.
+    \end{cases}
+    \end{aligned} \tag{20-1}$$
 
 2. **Even-level FSQ pre-shift rounding (Mentzer convention vs. Chapter 3 §3.2.4 convention)**: When a dimension has an even level count $L_j$ (e.g., $L_j = 4$, half-width $h_j = (L_j - 1)/2 = 1.5$), rounding $h_j\tanh(z)$ directly reaches only $\{-1, 0, +1\}$, killing all boundary codes. One must either shift before rounding or apply the Mentzer offset $\delta_j = 0.5$ with $\psi_j = \operatorname{atanh}(\delta_j / \tilde{h}_j)$ (where $1 - \varepsilon$ keeps saturated $\tanh$ values strictly inside rounding bounds and off half-integer cliffs):
 
-$$\begin{aligned}
-d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j\tanh(z) + h_j\bigr),\; 0,\; L_j - 1\right) \in \{0, 1, \dots, L_j - 1\}, \\
-\hat{z}_j^{\mathrm{Mentzer}} &= \operatorname{round}\!\bigl(\tilde{h}_j\tanh(z + \psi_j) - \delta_j\bigr),\qquad \tilde{h}_j = \frac{(L_j - 1)(1 - \varepsilon)}{2}.
-\end{aligned} \tag{20-2}$$
+    $$\begin{aligned}
+    d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j\tanh(z) + h_j\bigr),\; 0,\; L_j - 1\right) \in \{0, 1, \dots, L_j - 1\}, \\
+    \hat{z}_j^{\mathrm{Mentzer}} &= \operatorname{round}\!\bigl(\tilde{h}_j\tanh(z + \psi_j) - \delta_j\bigr),\qquad \tilde{h}_j = \frac{(L_j - 1)(1 - \varepsilon)}{2}.
+    \end{aligned} \tag{20-2}$$
 
 3. **OT-CFM forward time $\tau:0\to 1$ vs. DDPM/Rectified reverse time $s:1\to 0$**: Setting $s = 1 - \tau$ along the path from noise $\mathbf{x}_0$ to data $\mathbf{x}_1$, the two velocity conventions are exact negatives of one another:
 
-$$\mathbf{x}_\tau = (1 - \tau)\mathbf{x}_0 + \tau \mathbf{x}_1, \qquad \frac{\mathrm{d}\mathbf{x}_\tau}{\mathrm{d}\tau} = \mathbf{v}_{\mathrm{OT}}(\mathbf{x}_\tau, \tau) = -\,\mathbf{v}_{\mathrm{rev}}(\mathbf{x}_{1-s}, s) = \mathbf{x}_1 - \mathbf{x}_0 \tag{20-3}$$
+    $$\mathbf{x}_\tau = (1 - \tau)\mathbf{x}_0 + \tau \mathbf{x}_1, \qquad \frac{\mathrm{d}\mathbf{x}_\tau}{\mathrm{d}\tau} = \mathbf{v}_{\mathrm{OT}}(\mathbf{x}_\tau, \tau) = -\,\mathbf{v}_{\mathrm{rev}}(\mathbf{x}_{1-s}, s) = \mathbf{x}_1 - \mathbf{x}_0 \tag{20-3}$$
 
 4. **Two equivalent Classifier-Free Guidance (CFG) parameterizations**: This book uses Form A anchored at the unconditional velocity ($w_{\mathrm{cfg}} = 1$ is unguided). Several diffusion and music codebases use Form B anchored at the conditional velocity ($\alpha_{\mathrm{cfg}} = 0$ is unguided), linked strictly by $\alpha_{\mathrm{cfg}} = w_{\mathrm{cfg}} - 1$:
 
-$$\tilde{\mathbf{v}}_{\mathrm{A}}(w_{\mathrm{cfg}}) = \mathbf{v}_u + w_{\mathrm{cfg}}(\mathbf{v}_c - \mathbf{v}_u) = \mathbf{v}_c + (w_{\mathrm{cfg}} - 1)(\mathbf{v}_c - \mathbf{v}_u) = \tilde{\mathbf{v}}_{\mathrm{B}}(\alpha_{\mathrm{cfg}}) \tag{20-4}$$
+    $$\tilde{\mathbf{v}}_{\mathrm{A}}(w_{\mathrm{cfg}}) = \mathbf{v}_u + w_{\mathrm{cfg}}(\mathbf{v}_c - \mathbf{v}_u) = \mathbf{v}_c + (w_{\mathrm{cfg}} - 1)(\mathbf{v}_c - \mathbf{v}_u) = \tilde{\mathbf{v}}_{\mathrm{B}}(\alpha_{\mathrm{cfg}}) \tag{20-4}$$
 
 5. **Hop-normalized streaming RTF and queue backlog law**: For a streaming module with window duration $D_{\mathrm{win}}$, hop duration $D_{\mathrm{hop}}$, and per-step compute time $T_{\mathrm{comp}}$, the true real-time factor and accumulated queue lag after $T_{\mathrm{stream}}$ seconds satisfy:
 
-$$\mathrm{RTF}_{\mathrm{hop}} = \frac{T_{\mathrm{comp}}}{D_{\mathrm{hop}}} = \frac{D_{\mathrm{win}}}{D_{\mathrm{hop}}}\,\mathrm{RTF}_{\mathrm{win}}, \qquad L_{\mathrm{queue}}(T_{\mathrm{stream}}) = \max\!\left(0,\; \bigl(\mathrm{RTF}_{\mathrm{hop}} - 1\bigr)\,T_{\mathrm{stream}}\right) \tag{20-5}$$
+    $$\mathrm{RTF}_{\mathrm{hop}} = \frac{T_{\mathrm{comp}}}{D_{\mathrm{hop}}} = \frac{D_{\mathrm{win}}}{D_{\mathrm{hop}}}\,\mathrm{RTF}_{\mathrm{win}}, \qquad L_{\mathrm{queue}}(T_{\mathrm{stream}}) = \max\!\left(0,\; \bigl(\mathrm{RTF}_{\mathrm{hop}} - 1\bigr)\,T_{\mathrm{stream}}\right) \tag{20-5}$$
 
 6. **Exact decimal bitrate vs. binary memory conversion ratios**: Memory budgets and audio network budgets must separate powers of $10^3$ from powers of $2^{10}$:
 
-$$\frac{1\ \mathrm{MiB}}{1\ \mathrm{MB}} = \frac{2^{20}}{10^6} \approx 1.048576, \qquad \frac{1\ \mathrm{GiB}}{1\ \mathrm{GB}} = \frac{2^{30}}{10^9} \approx 1.073742, \qquad \frac{1\ \mathrm{KiB/s}}{1\ \mathrm{kbps}} = \frac{8 \times 1024}{1000} = 8.192 \tag{20-6}$$
+    $$\frac{1\ \mathrm{MiB}}{1\ \mathrm{MB}} = \frac{2^{20}}{10^6} \approx 1.048576, \qquad \frac{1\ \mathrm{GiB}}{1\ \mathrm{GB}} = \frac{2^{30}}{10^9} \approx 1.073742, \qquad \frac{1\ \mathrm{KiB/s}}{1\ \mathrm{kbps}} = \frac{8 \times 1024}{1000} = 8.192 \tag{20-6}$$
 
 ---
 
@@ -379,7 +379,7 @@ This section pairs plain-language engineering intuition cards with a direct them
 |---|---|---|---|
 | Acoustic MinHash Near-Deduplication & LSH Banding | Hashes audio clips into compact fingerprints and bucket-matches near-duplicates across millions of hours to stop pre-training memorization | MinHash / LSH | Ch 9 |
 | Temperature-Scaled Multi-Domain Sampling | Samples each corpus proportional to $N_d^{1/T_{\mathrm{mix}}}$ so scarce languages and domains get up-weighted without drowning in web-scale data | — | Ch 9, Ch 10 §10.1 |
-| Catastrophic Forgetting & Text Replay | Heavy speech fine-tuning erodes base text reasoning; mixing back `15–30%` pure text replay preserves core intelligence | — | Ch 9, Ch 10 §10.1 |
+| Catastrophic Forgetting & Text Replay | Heavy speech fine-tuning erodes base text reasoning; mix back `15–30%` pure text replay for balanced SFT, or `~50%` for continual pretraining / heavy-audio LoRA (see [§20.1.3 Table 6](#sec-20-1-3)) | — | Ch 9, Ch 10 §10.1 |
 | Mixture of LoRA Experts | Attaches multiple lightweight low-rank adapters routed by modality or task, keeping frozen base text weights interference-free | MoLoRA | Ch 9, Ch 10 §10.1 |
 | Direct / Simple Preference Optimization | Trains directly on chosen-vs-rejected pairs without a reward model; SimPO also drops $\pi_{\mathrm{ref}}$ and divides by length to prevent short-reply bias | DPO / SimPO | Ch 10 §10.3, App C §22.1 |
 | Group Relative Policy Optimization | Drops the memory-heavy critic network by sampling a group of rollouts per prompt and rewarding those beating the group mean | GRPO | Ch 10 §10.4, App C §22.1 |
@@ -433,23 +433,23 @@ This section condenses the most frequently consulted equations of the monograph 
 
 1. **Nyquist aliasing, PCM quantization SNR, and bitrate arithmetic**: Raw PCM audio at sampling rate $f_s$, bit depth $B_{\mathrm{bit}}$, and $C$ channels compared against $Q$-level discrete audio tokens:
 
-$$\begin{aligned}
-f_{\mathrm{alias}}(f, f_s) &= \left\lvert f - \operatorname{round}\!\left(\frac{f}{f_s}\right) f_s \right\rvert, \qquad
-\mathrm{SQNR}_{\mathrm{dB}} \approx 6.0206\,B_{\mathrm{bit}} + 1.7609\ \mathrm{dB}, \\
-R_{\mathrm{PCM}} &= f_s B_{\mathrm{bit}} C, \qquad
-R_{\mathrm{aud}} = f_r \sum_{q=1}^{Q} \log_2 V_q.
-\end{aligned} \tag{20-7}$$
+    $$\begin{aligned}
+    f_{\mathrm{alias}}(f, f_s) &= \left\lvert f - \operatorname{round}\!\left(\frac{f}{f_s}\right) f_s \right\rvert, \qquad
+    \mathrm{SQNR}_{\mathrm{dB}} \approx 6.0206\,B_{\mathrm{bit}} + 1.7609\ \mathrm{dB}, \\
+    R_{\mathrm{PCM}} &= f_s B_{\mathrm{bit}} C, \qquad
+    R_{\mathrm{aud}} = f_r \sum_{q=1}^{Q} \log_2 V_q.
+    \end{aligned} \tag{20-7}$$
 
 2. **STFT perfect reconstruction (COLA) and stable Log-Mel spectrogram**: A periodic (DFT-even) Hann window at $50\%$ overlap ($H = N_{\mathrm{win}}/2$) satisfies linear COLA $\sum_\ell w_{\mathrm{win}}[n - \ell H] = 1.0$. Under identical analysis and synthesis windows, $\sum_\ell w_{\mathrm{win}}^2[n - \ell H]$ oscillates over $[0.5, 1.0]$ at $50\%$ overlap; squared COLA requires $75\%$ overlap ($25\%$ hop, constant $1.5$) or a root-Hann window at $50\%$ overlap (constant $1.0$). Clamping the energy floor prevents $-\infty$ and exploding gradients in digital silence:
 
-$$\begin{aligned}
-X[k,\ell] &= \sum_{n=0}^{N_{\mathrm{win}}-1} x[\ell H + n]\, w_{\mathrm{win}}[n]\, e^{-\mathrm{j} 2\pi k n / N_{\mathrm{fft}}}, \\
-\mathbf{M}_{\mathrm{mel}} &= \ln\!\left(\max\!\left(\mathbf{W}_{\mathrm{mel}} \lvert \mathbf{X}\rvert^2,\; \varepsilon_{\mathrm{floor}}\right)\right).
-\end{aligned} \tag{20-8}$$
+    $$\begin{aligned}
+    X[k,\ell] &= \sum_{n=0}^{N_{\mathrm{win}}-1} x[\ell H + n]\, w_{\mathrm{win}}[n]\, e^{-\mathrm{j} 2\pi k n / N_{\mathrm{fft}}}, \\
+    \mathbf{M}_{\mathrm{mel}} &= \ln\!\left(\max\!\left(\mathbf{W}_{\mathrm{mel}} \lvert \mathbf{X}\rvert^2,\; \varepsilon_{\mathrm{floor}}\right)\right).
+    \end{aligned} \tag{20-8}$$
 
 3. **Multi-layer 1D conv cumulative stride, receptive field, and causal left padding**: Given $L$ layers with kernel width $k_l$, stride $s_l$, dilation $d_l$, and base $S_0 = 1, R_0 = 1$:
 
-$$S_l = \prod_{j=1}^{l} s_j, \qquad R_l = R_{l-1} + (k_l - 1)\, d_l\, S_{l-1}, \qquad P_{\mathrm{left}}^{(l)} = (k_l - 1)\, d_l, \qquad P_{\mathrm{right}}^{(l)} = 0 \tag{20-9}$$
+    $$S_l = \prod_{j=1}^{l} s_j, \qquad R_l = R_{l-1} + (k_l - 1)\, d_l\, S_{l-1}, \qquad P_{\mathrm{left}}^{(l)} = (k_l - 1)\, d_l, \qquad P_{\mathrm{right}}^{(l)} = 0 \tag{20-9}$$
 
 <a name="sec-20-4-2"></a>
 
@@ -457,23 +457,23 @@ $$S_l = \prod_{j=1}^{l} s_j, \qquad R_l = R_{l-1} + (k_l - 1)\, d_l\, S_{l-1}, \
 
 1. **VQ-VAE straight-through estimator and RVQ residual energy.** For the current residual distribution, each cell’s conditional mean minimizes its squared error, so it does at least as well as zero reconstruction. Weighting by cell probabilities gives the expectation inequality in Eq. `(20-10)`. Including zero among nearest-neighbor candidates also guarantees nonincreasing energy for every sample.
 
-   Consider equiprobable residuals $0.1$ and $1.9$. With the sole centroid $1$, mean squared error falls from $(0.01+3.61)/2=1.81$ to $0.81$, yet the first squared error increases from $0.01$ to $0.81$. Adding a zero codeword keeps the first error at $0.01$.
+    Consider equiprobable residuals $0.1$ and $1.9$. With the sole centroid $1$, mean squared error falls from $(0.01+3.61)/2=1.81$ to $0.81$, yet the first squared error increases from $0.01$ to $0.81$. Adding a zero codeword keeps the first error at $0.01$.
 
-$$\begin{aligned}
-\mathbf{r}_{t,0} &= \mathbf{z}_t, \qquad a_{t,q} = \arg\min_{k} \|\mathbf{r}_{t,q-1} - \mathbf{e}_{q,k}\|_2^2, \qquad \mathbf{r}_{t,q} = \mathbf{r}_{t,q-1} - \mathbf{e}_{q,a_{t,q}}, \\
-\hat{\mathbf{z}}_t &= \mathbf{z}_t + \operatorname{sg}\!\left[\sum_{q=1}^{Q}\mathbf{e}_{q,a_{t,q}} - \mathbf{z}_t\right], \qquad \mathbb{E}\!\left[\|\mathbf{r}_{t,q}\|_2^2\right] \le \mathbb{E}\!\left[\|\mathbf{r}_{t,q-1}\|_2^2\right].
-\end{aligned} \tag{20-10}$$
+    $$\begin{aligned}
+    \mathbf{r}_{t,0} &= \mathbf{z}_t, \qquad a_{t,q} = \arg\min_{k} \|\mathbf{r}_{t,q-1} - \mathbf{e}_{q,k}\|_2^2, \qquad \mathbf{r}_{t,q} = \mathbf{r}_{t,q-1} - \mathbf{e}_{q,a_{t,q}}, \\
+    \hat{\mathbf{z}}_t &= \mathbf{z}_t + \operatorname{sg}\!\left[\sum_{q=1}^{Q}\mathbf{e}_{q,a_{t,q}} - \mathbf{z}_t\right], \qquad \mathbb{E}\!\left[\|\mathbf{r}_{t,q}\|_2^2\right] \le \mathbb{E}\!\left[\|\mathbf{r}_{t,q-1}\|_2^2\right].
+    \end{aligned} \tag{20-10}$$
 
 2. **Multi-stream delay-pattern joint probability and lookahead cost**: With codebook-$q$ delay offset $\Delta_q \in \mathbb{Z}_{\ge 0}$, total rollout steps equal $T + \max_q \Delta_q$ and first-frame full-codebook lookahead equals $\max_q \Delta_q / f_r$:
 
-$$P(\mathbf{a}_{1:T,1:Q}) = \prod_{s=1}^{T + \Delta_{\max}} \prod_{q=1}^{Q} P\!\left(a_{s-\Delta_q,\, q} \,\Big|\, \{a_{s'-\Delta_{q'},\, q'} : s' < s\}\right) \tag{20-11}$$
+    $$P(\mathbf{a}_{1:T,1:Q}) = \prod_{s=1}^{T + \Delta_{\max}} \prod_{q=1}^{Q} P\!\left(a_{s-\Delta_q,\, q} \,\Big|\, \{a_{s'-\Delta_{q'},\, q'} : s' < s\}\right) \tag{20-11}$$
 
 3. **GQA attention, 1D RoPE relative-shift invariance, and KV-cache byte ledger**: With frequencies $\theta_j = \theta_{\mathrm{base}}^{-2(j-1)/d_k}$, text-only 3D TMRoPE at $(t,t,t)$ reduces identically to 1D RoPE:
 
-$$\begin{aligned}
-\mathbf{R}(\theta_j m)^\top \mathbf{R}(\theta_j n) &= \mathbf{R}\!\bigl(\theta_j(n - m)\bigr), \\
-\mathrm{VRAM}_{\mathrm{KV}} &= 2 \cdot L_{\mathrm{lyr}} \cdot B \cdot n_{\mathrm{kv}} \cdot T \cdot d_k \cdot \frac{b_{\mathrm{kv}}}{8}\ \mathrm{bytes}.
-\end{aligned} \tag{20-12}$$
+    $$\begin{aligned}
+    \mathbf{R}(\theta_j m)^\top \mathbf{R}(\theta_j n) &= \mathbf{R}\!\bigl(\theta_j(n - m)\bigr), \\
+    \mathrm{VRAM}_{\mathrm{KV}} &= 2 \cdot L_{\mathrm{lyr}} \cdot B \cdot n_{\mathrm{kv}} \cdot T \cdot d_k \cdot \frac{b_{\mathrm{kv}}}{8}\ \mathrm{bytes}.
+    \end{aligned} \tag{20-12}$$
 
 <a name="sec-20-4-3"></a>
 
@@ -481,28 +481,28 @@ $$\begin{aligned}
 
 1. **CTC path-collapsing likelihood and exact logit gradient**: Over expanded target sequence $\mathbf{y}' = (\varnothing, y_1, \varnothing, \dots, y_U, \varnothing)$, forward–backward summation yields total likelihood and exact gradients:
 
-$$P(\mathbf{y}\mid \mathbf{X}) = \sum_{\boldsymbol{\pi}\in \mathcal{B}^{-1}(\mathbf{y})} \prod_{t=1}^{T} p_{t,\pi_t}, \qquad \frac{\partial \mathcal{L}_{\mathrm{CTC}}}{\partial z_{t,k}} = p_{t,k} - \frac{1}{P(\mathbf{y}\mid \mathbf{X})}\sum_{s:\, y'_s = k} \alpha_t(s)\,\beta_t(s) \tag{20-13}$$
+    $$P(\mathbf{y}\mid \mathbf{X}) = \sum_{\boldsymbol{\pi}\in \mathcal{B}^{-1}(\mathbf{y})} \prod_{t=1}^{T} p_{t,\pi_t}, \qquad \frac{\partial \mathcal{L}_{\mathrm{CTC}}}{\partial z_{t,k}} = p_{t,k} - \frac{1}{P(\mathbf{y}\mid \mathbf{X})}\sum_{s:\, y'_s = k} \alpha_t(s)\,\beta_t(s) \tag{20-13}$$
 
-   Here $\beta_t(s)$ follows Chapter 5's **exclusive** backward convention, excluding the step-$t$ emission $p_{t,y'_s}$ (Graves' inclusive convention divides the sum term by $p_{t,k}$).
+    Here $\beta_t(s)$ follows Chapter 5's **exclusive** backward convention, excluding the step-$t$ emission $p_{t,y'_s}$ (Graves' inclusive convention divides the sum term by $p_{t,k}$).
 
 2. **OT-CFM straight-line flow matching and Dual-CFG**: Under Rule `N2`'s default direction, flow time $\tau \in [0, 1]$ transports Gaussian noise $\mathbf{x}_0$ linearly to target data $\mathbf{x}_1$:
 
-$$\begin{aligned}
-\mathcal{L}_{\mathrm{CFM}}(\theta) &= \mathbb{E}_{\tau,\mathbf{x}_0,\mathbf{x}_1}\!\left[\big\|\mathbf{v}_\theta(\mathbf{x}_\tau,\tau,\mathbf{c}) - (\mathbf{x}_1 - \mathbf{x}_0)\big\|_2^2\right], \\
-\tilde{\mathbf{v}} &= \mathbf{v}(\varnothing,\varnothing) + w_1\bigl(\mathbf{v}(\mathbf{c}_1,\varnothing) - \mathbf{v}(\varnothing,\varnothing)\bigr) + w_2\bigl(\mathbf{v}(\mathbf{c}_1,\mathbf{c}_2) - \mathbf{v}(\mathbf{c}_1,\varnothing)\bigr).
-\end{aligned} \tag{20-14}$$
+    $$\begin{aligned}
+    \mathcal{L}_{\mathrm{CFM}}(\theta) &= \mathbb{E}_{\tau,\mathbf{x}_0,\mathbf{x}_1}\!\left[\big\|\mathbf{v}_\theta(\mathbf{x}_\tau,\tau,\mathbf{c}) - (\mathbf{x}_1 - \mathbf{x}_0)\big\|_2^2\right], \\
+    \tilde{\mathbf{v}} &= \mathbf{v}(\varnothing,\varnothing) + w_1\bigl(\mathbf{v}(\mathbf{c}_1,\varnothing) - \mathbf{v}(\varnothing,\varnothing)\bigr) + w_2\bigl(\mathbf{v}(\mathbf{c}_1,\mathbf{c}_2) - \mathbf{v}(\mathbf{c}_1,\varnothing)\bigr).
+    \end{aligned} \tag{20-14}$$
 
-   **Absorbing-mask discrete diffusion (MDLM) ELBO (Rule `N2` reverse-time conversion)**: Reversing OT-CFM's axis, Chapter 16 §16.3 and Appendix C Eq. `(22-20)` use forward masking time $\tau_{\mathrm{mask}} = 1 - \tau \in [0, 1]$ transporting clean discrete tokens $\mathbf{x}_0$ toward `[M]`. **Note: Chapter 16 and Appendix C §22.2 still write $\tau$ ($0$ clean $\to 1$ fully masked), opposite to OT-CFM**; the continuous-time variational bound is:
+    **Absorbing-mask discrete diffusion (MDLM) ELBO (Rule `N2` reverse-time conversion)**: Reversing OT-CFM's axis, Chapter 16 §16.3 and Appendix C Eq. `(22-20)` use forward masking time $\tau_{\mathrm{mask}} = 1 - \tau \in [0, 1]$ transporting clean discrete tokens $\mathbf{x}_0$ toward `[M]`. **Note: Chapter 16 and Appendix C §22.2 still write $\tau$ ($0$ clean $\to 1$ fully masked), opposite to OT-CFM**; the continuous-time variational bound is:
 
-$$-\ln p_\theta(\mathbf{x}_0) \le \int_0^1 \frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}}\,\mathbb{E}_{q(\mathbf{x}_{\tau_{\mathrm{mask}}}\mid \mathbf{x}_0)}\!\left[\sum_{i:\, x_{\tau_{\mathrm{mask}},i}=\mathrm{[M]}} -\ln p_\theta(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}})\right]\mathrm{d}\tau_{\mathrm{mask}}.$$
+    $$-\ln p_\theta(\mathbf{x}_0) \le \int_0^1 \frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}}\,\mathbb{E}_{q(\mathbf{x}_{\tau_{\mathrm{mask}}}\mid \mathbf{x}_0)}\!\left[\sum_{i:\, x_{\tau_{\mathrm{mask}},i}=\mathrm{[M]}} -\ln p_\theta(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}})\right]\mathrm{d}\tau_{\mathrm{mask}}.$$
 
 3. **Core objectives for DPO, GRPO, GSPO, and DiffRO** (full proofs in Appendix C §22.1):
 
-$$\begin{aligned}
-\mathcal{L}_{\mathrm{DPO}}(\theta) &= -\mathbb{E}\!\left[\ln \sigma\!\left(\beta_{\mathrm{DPO}}\ln\frac{\pi_\theta(y_w\mid x)}{\pi_{\mathrm{ref}}(y_w\mid x)} - \beta_{\mathrm{DPO}}\ln\frac{\pi_\theta(y_l\mid x)}{\pi_{\mathrm{ref}}(y_l\mid x)}\right)\right], \\
-\hat{A}_j &= \frac{r_j - \mu_R}{\sigma_R + \delta}, \qquad s_j(\theta) = \left(\frac{\pi_\theta(y_j\mid x)}{\pi_{\mathrm{old}}(y_j\mid x)}\right)^{1/|y_j|}, \\
-\frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial z_{t,k}} &= \frac{1}{T_g}\,\tilde{y}_{t,k}\!\left(\frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial \tilde{y}_{t,k}} - \sum_{v=1}^{V}\tilde{y}_{t,v}\,\frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial \tilde{y}_{t,v}}\right).
-\end{aligned} \tag{20-15}$$
+    $$\begin{aligned}
+    \mathcal{L}_{\mathrm{DPO}}(\theta) &= -\mathbb{E}\!\left[\ln \sigma\!\left(\beta_{\mathrm{DPO}}\ln\frac{\pi_\theta(y_w\mid x)}{\pi_{\mathrm{ref}}(y_w\mid x)} - \beta_{\mathrm{DPO}}\ln\frac{\pi_\theta(y_l\mid x)}{\pi_{\mathrm{ref}}(y_l\mid x)}\right)\right], \\
+    \hat{A}_j &= \frac{r_j - \mu_R}{\sigma_R + \delta}, \qquad s_j(\theta) = \left(\frac{\pi_\theta(y_j\mid x)}{\pi_{\mathrm{old}}(y_j\mid x)}\right)^{1/|y_j|}, \\
+    \frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial z_{t,k}} &= \frac{1}{T_g}\,\tilde{y}_{t,k}\!\left(\frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial \tilde{y}_{t,k}} - \sum_{v=1}^{V}\tilde{y}_{t,v}\,\frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial \tilde{y}_{t,v}}\right).
+    \end{aligned} \tag{20-15}$$
 
 The last line of Eq. `(20-15)` differentiates the loss at the soft output. The straight-through variant evaluates that derivative at the hard one-hot output and uses the same soft Jacobian. See Appendix C §22.1.6 for a bias counterexample.
 
@@ -512,28 +512,28 @@ The last line of Eq. `(20-15)` differentiates the loss at the soft output. The s
 
 1. **Roofline arithmetic intensity and HBM-bandwidth concurrency ceiling**: With ridge point $I^* = P_{\max}/B_{\mathrm{HBM}}$, bit widths $b_w, b_a$ (converted to bytes via $b_w/8,\ b_a/8$), and context length $S$ per stream at frame rate $f_r$:
 
-$$\begin{aligned}
-I(M, d_{\mathrm{in}}, d_{\mathrm{out}}) &= \frac{2}{\dfrac{b_w / 8}{M} + \dfrac{b_a}{8}\!\left(\dfrac{1}{d_{\mathrm{in}}} + \dfrac{1}{d_{\mathrm{out}}}\right)} \\
-&= \frac{16}{\dfrac{b_w}{M} + b_a\!\left(\dfrac{1}{d_{\mathrm{in}}} + \dfrac{1}{d_{\mathrm{out}}}\right)}, \\
-C_{\max} &= \left\lfloor \frac{\dfrac{\eta_{\mathrm{bw}} B_{\mathrm{HBM}}}{f_r} - W_{\mathrm{bytes}}}{S \cdot K_{\mathrm{tok}}} \right\rfloor
-\end{aligned} \tag{20-16}$$
+    $$\begin{aligned}
+    I(M, d_{\mathrm{in}}, d_{\mathrm{out}}) &= \frac{2}{\dfrac{b_w / 8}{M} + \dfrac{b_a}{8}\!\left(\dfrac{1}{d_{\mathrm{in}}} + \dfrac{1}{d_{\mathrm{out}}}\right)} \\
+    &= \frac{16}{\dfrac{b_w}{M} + b_a\!\left(\dfrac{1}{d_{\mathrm{in}}} + \dfrac{1}{d_{\mathrm{out}}}\right)}, \\
+    C_{\max} &= \left\lfloor \frac{\dfrac{\eta_{\mathrm{bw}} B_{\mathrm{HBM}}}{f_r} - W_{\mathrm{bytes}}}{S \cdot K_{\mathrm{tok}}} \right\rfloor
+    \end{aligned} \tag{20-16}$$
 
-Here $M$ is the batched token count per step, $d_{\mathrm{in}}$ and $d_{\mathrm{out}}$ are linear layer input/output dimensions, $\eta_{\mathrm{bw}}$ is achieved HBM bandwidth efficiency, $W_{\mathrm{bytes}}$ is total model weight footprint in bytes, and $K_{\mathrm{tok}} = 2 L_{\mathrm{lyr}} n_{\mathrm{kv}} d_k (b_{\mathrm{kv}}/8)$ is per-token KV-cache bytes.
+    Here $M$ is the batched token count per step, $d_{\mathrm{in}}$ and $d_{\mathrm{out}}$ are linear layer input/output dimensions, $\eta_{\mathrm{bw}}$ is achieved HBM bandwidth efficiency, $W_{\mathrm{bytes}}$ is total model weight footprint in bytes, and $K_{\mathrm{tok}} = 2 L_{\mathrm{lyr}} n_{\mathrm{kv}} d_k (b_{\mathrm{kv}}/8)$ is per-token KV-cache bytes.
 
 2. **Second-order Hessian quantization bound, KKT optimal bit allocation, and Kingman queueing delay** (full proofs in Appendix C §22.5–§22.6):
 
-$$\begin{aligned}
-\mathbb{E}[\Delta\mathcal{L}_l] &\approx \frac{\Delta_l^2}{24}\operatorname{Tr}(\mathbf{H}_l), \qquad
-B_l^* = \bar{B} + \frac{1}{2}\log_2\!\left(\frac{\rho_l}{\prod_m \rho_m^{N_m / N_{\mathrm{tot}}}}\right), \\
-W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{util}}}\cdot\frac{c_a^2 + c_s^2}{2}\cdot\mathbb{E}[S].
-\end{aligned} \tag{20-17}$$
+    $$\begin{aligned}
+    \mathbb{E}[\Delta\mathcal{L}_l] &\approx \frac{\Delta_l^2}{24}\operatorname{Tr}(\mathbf{H}_l), \qquad
+    B_l^* = \bar{B} + \frac{1}{2}\log_2\!\left(\frac{\rho_l}{\prod_m \rho_m^{N_m / N_{\mathrm{tot}}}}\right), \\
+    W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{util}}}\cdot\frac{c_a^2 + c_s^2}{2}\cdot\mathbb{E}[S].
+    \end{aligned} \tag{20-17}$$
 
 3. **Core audio evaluation definitions and PSD-safe FAD**: Keep original-reference `SIM-o` separate from reconstructed-reference `SIM-r`, and clip tiny negative eigenvalues $\lambda_k^+ = \max(\lambda_k, 0)$ after symmetric eigendecomposition:
 
-$$\begin{aligned}
-\mathrm{WER} &= \frac{N_S + N_D + N_I}{N_{\mathrm{ref}}}, \qquad \mathrm{SIM\text{-}o} = \frac{\mathbf{e}_{\mathrm{gen}}^\top \mathbf{e}_{\mathrm{orig}}}{\|\mathbf{e}_{\mathrm{gen}}\|_2 \|\mathbf{e}_{\mathrm{orig}}\|_2}, \\
-\mathrm{FAD}_{\mathrm{PSD}} &= \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \operatorname{Tr}(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g) - 2\sum_{k=1}^{d}\sqrt{\lambda_k^+\!\left(\boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}\right)}.
-\end{aligned} \tag{20-18}$$
+    $$\begin{aligned}
+    \mathrm{WER} &= \frac{N_S + N_D + N_I}{N_{\mathrm{ref}}}, \qquad \mathrm{SIM\text{-}o} = \frac{\mathbf{e}_{\mathrm{gen}}^\top \mathbf{e}_{\mathrm{orig}}}{\|\mathbf{e}_{\mathrm{gen}}\|_2 \|\mathbf{e}_{\mathrm{orig}}\|_2}, \\
+    \mathrm{FAD}_{\mathrm{PSD}} &= \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \operatorname{Tr}(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g) - 2\sum_{k=1}^{d}\sqrt{\lambda_k^+\!\left(\boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}\right)}.
+    \end{aligned} \tag{20-18}$$
 
 ---
 

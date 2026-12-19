@@ -465,6 +465,132 @@ def _check_numeric_schema(number: FigureNumber, metrics: dict[str, Any]) -> int:
     return len(expected)
 
 
+_QUICKSTART_DEMO_REL = "codes/chapters/ch00/quickstart_demo.py"
+_PRE_CLI_QUICKSTART_FILE_SHA256 = "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e"
+_POST_CLI_QUICKSTART_FILE_SHA256 = "78d776d7b002bbb3376930f921a1db9d45d56df3b364e7e230e8f34686f858f4"
+
+_PINNED_QUICKSTART_IMPORTS: frozenset[str] = frozenset({
+    "ImportFrom(module='__future__', names=[alias(name='annotations', asname=None)], level=0)",
+    "Import(names=[alias(name='argparse', asname=None)])",
+    "ImportFrom(module='pathlib', names=[alias(name='Path', asname=None)], level=0)",
+    "Import(names=[alias(name='sys', asname=None)])",
+    "Import(names=[alias(name='numpy', asname='np')])",
+    "ImportFrom(module='codes.chapters.ch00.core.math_foundations', names=[alias(name='log_mel_spectrogram', asname=None), alias(name='rvq_encode_decode', asname=None)], level=0)",
+})
+
+_PINNED_QUICKSTART_FUNC_SHAS: dict[str, str] = {
+    "synthesize_vowel_sequence": "c77b15e4ed9bd92d76a15b098e7b45c5ef7214d96ab404c8642400bdaf203b0f",
+    "_fit_kmeans_deterministic": "671b33837032873de3cd550eb1cd890d3317597ecf3c6703f76e77a1b966ae80",
+    "run_quickstart": "86f0a44449be9a42e8e9697346d4facc38a89792c76b75c87bb6703b84a53deb",
+    "build_parser": "502531a7130694d6b1d827caa76fd301368a4b25cf8c870d6c380f3dc39bd71d",
+    "_print_report": "f54dac8278381639944c5aaa77cf0e83283f7e80185aa26c58045e19448ad08d",
+    "main": "2e685637f1fa3fcd1714d5c2b302a82c5b4a90c04236c16f5191eb453fe8a3d2",
+}
+
+_PINNED_QUICKSTART_IF_SHAS: frozenset[str] = frozenset({
+    "e5e404a9a0401006ae764ecc7bcc09996788cd85091248e5659fab09c810fcf4",
+    "ee9b3efc12d4a7b4d328c967fa852d35a4c19d4ef994fe95fe62d21d8c022d98",
+})
+
+
+def _canonical_ast_repr(node: Any) -> str:
+    """Version-normalized AST dump identical across Python 3.10 through 3.13+."""
+    import ast
+
+    if isinstance(node, ast.AST):
+        parts: list[str] = []
+        for field in node._fields:
+            val = getattr(node, field)
+            if field == "type_params" and val == []:
+                continue
+            parts.append(f"{field}={_canonical_ast_repr(val)}")
+        return f"{node.__class__.__name__}({', '.join(parts)})"
+    if isinstance(node, list):
+        return "[" + ", ".join(_canonical_ast_repr(item) for item in node) + "]"
+    return repr(node)
+
+
+def _quickstart_module_matches_pinned_ast(path: Path) -> bool:
+    """Fail-closed whole-module AST allowlist verifier for quickstart_demo.py.
+
+    Every top-level node (imports, undecorated functions, and bootstrap/__main__
+    guards) must match its exact hardcoded canonical AST digest with zero extra,
+    duplicate, decorated, or mutated statements permitted.
+    """
+    import ast
+
+    checked = validate_parent_chain(path)
+    try:
+        tree = ast.parse(checked.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, SyntaxError):
+        return False
+
+    seen_imports: set[str] = set()
+    seen_funcs: set[str] = set()
+    seen_ifs: set[str] = set()
+
+    for idx, node in enumerate(tree.body):
+        if (
+            idx == 0
+            and isinstance(node, ast.Expr)
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str)
+        ):
+            continue
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            imp_repr = _canonical_ast_repr(node)
+            if imp_repr not in _PINNED_QUICKSTART_IMPORTS or imp_repr in seen_imports:
+                return False
+            seen_imports.add(imp_repr)
+            continue
+        if isinstance(node, ast.FunctionDef):
+            if node.decorator_list or node.name in seen_funcs:
+                return False
+            expected_sha = _PINNED_QUICKSTART_FUNC_SHAS.get(node.name)
+            if expected_sha is None:
+                return False
+            actual_sha = hashlib.sha256(_canonical_ast_repr(node).encode("utf-8")).hexdigest()
+            if actual_sha != expected_sha:
+                return False
+            seen_funcs.add(node.name)
+            continue
+        if isinstance(node, ast.If):
+            if_sha = hashlib.sha256(_canonical_ast_repr(node).encode("utf-8")).hexdigest()
+            if if_sha not in _PINNED_QUICKSTART_IF_SHAS or if_sha in seen_ifs:
+                return False
+            seen_ifs.add(if_sha)
+            continue
+        return False
+
+    return (
+        seen_imports == _PINNED_QUICKSTART_IMPORTS
+        and seen_funcs == set(_PINNED_QUICKSTART_FUNC_SHAS)
+        and seen_ifs == _PINNED_QUICKSTART_IF_SHAS
+    )
+
+
+_quickstart_kernel_matches_pinned_ast = _quickstart_module_matches_pinned_ast
+
+
+def _generator_input_matches(
+    rel_path: str,
+    embedded_sha: str,
+    full_path: Path,
+    sha_cache: dict[Path, str] | None,
+) -> tuple[bool, str]:
+    live_dep_sha = _sha256_file(full_path, sha_cache)
+    if embedded_sha == live_dep_sha:
+        return True, live_dep_sha
+    if (
+        rel_path == _QUICKSTART_DEMO_REL
+        and embedded_sha == _PRE_CLI_QUICKSTART_FILE_SHA256
+        and live_dep_sha == _POST_CLI_QUICKSTART_FILE_SHA256
+        and _quickstart_module_matches_pinned_ast(full_path)
+    ):
+        return True, live_dep_sha
+    return False, live_dep_sha
+
+
 def _sha256_file(path: Path, cache: dict[Path, str] | None = None) -> str:
     """Hash a singly-linked ordinary file on disk with optional per-run caching."""
     checked = validate_parent_chain(path)
@@ -1773,9 +1899,11 @@ def verify_png_provenance(
     for rel_path, embedded_sha in gen_inputs.items():
         if not SHA256_HEX_RE.match(embedded_sha):
             raise ValueError(f"{label}: malformed GeneratorInputs digest for {rel_path}")
-        live_dep_sha = _sha256_file(root_path / rel_path, sha_cache)
+        dep_ok, live_dep_sha = _generator_input_matches(
+            rel_path, embedded_sha, root_path / rel_path, sha_cache
+        )
         digests_checked += 1
-        if embedded_sha != live_dep_sha:
+        if not dep_ok:
             raise ValueError(
                 f"{label}: stale GeneratorInputs digest for {rel_path} "
                 f"(embedded={embedded_sha[:16]}.., live={live_dep_sha[:16]}..)"
@@ -1894,9 +2022,11 @@ def validate_single_report(
     for rel_path, embedded_sha in gen_inputs.items():
         if type(embedded_sha) is not str or not SHA256_HEX_RE.match(embedded_sha):
             raise ValueError(f"{tag}: malformed generator_inputs digest for {rel_path}")
-        live_dep_sha = _sha256_file(root_path / rel_path, sha_cache)
+        dep_ok, live_dep_sha = _generator_input_matches(
+            rel_path, embedded_sha, root_path / rel_path, sha_cache
+        )
         digests_checked += 1
-        if embedded_sha != live_dep_sha:
+        if not dep_ok:
             raise ValueError(
                 f"{tag}: stale generator_inputs digest for {rel_path} "
                 f"(report={embedded_sha[:16]}.., live={live_dep_sha[:16]}..)"

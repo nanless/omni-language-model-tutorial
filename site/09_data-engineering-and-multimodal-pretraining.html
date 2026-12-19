@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="39eaf6579353">
+<meta name="tutorial-source-digest" content="0ce76ef92e6d">
 <title>第 9 章 · 音频数据工程、数据集治理与多模态预训练 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1257,18 +1257,20 @@ $$</p>
 <p>现代音频管线并行运行两条声学指纹通道：其一面向精确/近似录音搬运，提取低维频谱峰值指纹（如 Chromaprint / 时频局部极大值散列）；其二面向跨语速、跨通道与语义级近重复，将离散 SSL 或神经编解码器首层语义 token（12.5～25 Hz）切分为长度为 $n$ 的重叠 token 切片（$n$-gram shingles，常用 $n = 4$），再施加 <strong>MinHash 局部敏感哈希（LSH）</strong> 分带索引。</p>
 <p>很多初学者初次见到 LSH 公式时会觉得像“天书”。下面我们用三条仅 10 个语义 token 的极小音频流（与练习 <code>E09-03</code> 完全同源），分四步从零推导出<a class="eq-ref" href="#eq-9-5">式 (9-5)</a>：</p>
 <ol>
-<li><strong>第一步：把音频 token 流切成 4-gram 集合并算 Jaccard 相似度</strong>。设原音频语义序列 $A = (12, 45, 7, 99, 3, 18, 42, 7, 55, 11)$，跨平台重编码后仅末尾 1 个 token 漂移为 $B = (12, 45, 7, 99, 3, 18, 42, 7, 55, 88)$，无关语音为 $C = (91, 4, 62, 18, 42, 7, 55, 33, 8, 19)$。$C$ 与 $A$ 仅共享 1 个 4-gram <code>(18, 42, 7, 55)</code>，故 $|A \cap C| = 1$ 且 $|A \cup C| = 7 + 7 - 1 = 13$。滑窗取连续 4 个 token，可以亲眼数出 $A$ 与 $B$ 的重合度：</li>
-</ol>
+<li>
+<p><strong>第一步：把音频 token 流切成 4-gram 集合并算 Jaccard 相似度</strong>。设原音频语义序列 $A = (12, 45, 7, 99, 3, 18, 42, 7, 55, 11)$，跨平台重编码后仅末尾 1 个 token 漂移为 $B = (12, 45, 7, 99, 3, 18, 42, 7, 55, 88)$，无关语音为 $C = (91, 4, 62, 18, 42, 7, 55, 33, 8, 19)$。$C$ 与 $A$ 仅共享 1 个 4-gram <code>(18, 42, 7, 55)</code>，故 $|A \cap C| = 1$ 且 $|A \cup C| = 7 + 7 - 1 = 13$。滑窗取连续 4 个 token，可以亲眼数出 $A$ 与 $B$ 的重合度：</p>
 <pre><code class="language-text">A 的 7 个 4-gram: (12,45,7,99) (45,7,99,3) (7,99,3,18) (99,3,18,42) (3,18,42,7) (18,42,7,55) [42,7,55,11]
 B 的 7 个 4-gram: (12,45,7,99) (45,7,99,3) (7,99,3,18) (99,3,18,42) (3,18,42,7) (18,42,7,55) [42,7,55,88]
                    ^^^^^^^^^^^^^^^^^^^^^^^^ 前 6 个完全重合（交集=6），仅末位 1 个不同（并集=8） ^^^^^^^^
 </code></pre>
 <p>于是两者精确 Jaccard 相似度为：</p>
 <p>$$
-s(A, B) = \frac{|A \cap B|}{|A \cup B|} = \frac{6}{8} = 0.7500, \qquad s(A, C) = \frac{1}{13} \approx 0.0769
-$$</p>
-<ol start="2">
-<li><strong>第二步：为何 1 行 MinHash 签名碰撞概率恰好等于 $s$？</strong> 对全集 $A \cup B$ 中的所有切片施加一次随机哈希排列，取最小值对应的切片作为指纹（即 MinHash）。因为排列完全随机，排在最前面的元素等可能落在 $A \cup B$ 的任意位置；它恰好落在交集 $A \cap B$（从而令 $A$ 与 $B$ 的最小哈希值相等）的概率，精确等于交集占比 $|A \cap B| / |A \cup B| = s$。</li>
+    s(A, B) = \frac{|A \cap B|}{|A \cup B|} = \frac{6}{8} = 0.7500, \qquad s(A, C) = \frac{1}{13} \approx 0.0769
+    $$</p>
+</li>
+<li>
+<p><strong>第二步：为何 1 行 MinHash 签名碰撞概率恰好等于 $s$？</strong> 对全集 $A \cup B$ 中的所有切片施加一次随机哈希排列，取最小值对应的切片作为指纹（即 MinHash）。因为排列完全随机，排在最前面的元素等可能落在 $A \cup B$ 的任意位置；它恰好落在交集 $A \cap B$（从而令 $A$ 与 $B$ 的最小哈希值相等）的概率，精确等于交集占比 $|A \cap B| / |A \cup B| = s$。</p>
+</li>
 <li><strong>第三步：单频带 $r$ 行“逻辑与（AND）”收紧门槛</strong>。把 $K = b \cdot r$ 行独立 MinHash 签名分成 $b$ 个频带，每带含 $r$ 行。要求同一个频带内全部 $r$ 行哈希值同时相等，发生概率为 $s^r$（把低相似度迅速压近于零）。</li>
 <li><strong>第四步：$b$ 个频带“逻辑或（OR）”放大召回</strong>。只要在 $b$ 个频带中<strong>至少有 1 个频带</strong>完全碰撞，就将两段音频判为疑似重复。单带不碰的概率为 $1 - s^r$，全部 $b$ 带都不碰的概率为 $(1 - s^r)^b$，取补集便得到精确碰撞召回概率与 S 形跃迁拐点阈值 $s^*$：</li>
 </ol>
@@ -1867,8 +1869,8 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
 <ol>
-<li><strong>三种语音流信息密度与 1,000 小时序列账（文本基准 <code>12.60M</code> token）</strong>：</li>
-</ol>
+<li>
+<p><strong>三种语音流信息密度与 1,000 小时序列账（文本基准 <code>12.60M</code> token）</strong>：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 20（语音编码流配置 / 码率（bit/s））"><table>
 <thead>
 <tr>
@@ -1903,11 +1905,13 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+</li>
+</ol>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
 <p>从 50 Hz 8 码本压至 12.5 Hz 单码本，等损失算力倍率从 <code>133.33×</code> 骤降至 <code>4.58×</code>（降幅 <strong><code>29.09×</code></strong>）。</p>
-<ol start="2">
+<ol>
 <li><strong>Chinchilla 固定算力 $C = 10^{21}\ \mathrm{FLOPs}$ 最优解</strong>：纯文本最优参数量 $N^* = \mathbf{1.8242\ \mathrm{B}}$、数据量 $D^* = \mathbf{91.3634\ \mathrm{B}}$、最优损失 $L^* = \mathbf{2.32888}$；同算力下 50 Hz 8 码本纯语音受 <code>133.33×</code> 稀释拖累，最优损失滞留在 <strong><code>3.04426</code></strong>（有效语义数据仅 <code>6.244 B</code>）。</li>
 <li><strong>SALAD <a class="eq-ref" href="#eq-9-2">式 (9-2)</a> 梯度验证</strong>：教师软分布熵 <strong><code>2.1541 bit</code></strong>，前向 KL 为 <strong><code>0.17932</code></strong>，监督 CE 为 <strong><code>1.17729</code></strong>，联合总损失 <strong><code>0.47364</code></strong>，解析梯度与中心有限差分绝对误差仅 <strong><code>1.556e-12</code></strong>。</li>
 </ol>
@@ -1980,7 +1984,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<ol start="3">
+<ol>
 <li><strong>工作例题 2 规模核算</strong>：结果精确匹配 §9.6.1 工作例题 2（洁净时长 <strong><code>180,267.52 h</code></strong>，可用 <code>--trace</code> 逐级复核）。</li>
 </ol>
 </details>
@@ -2012,7 +2016,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<ol start="2">
+<ol>
 <li><strong><a class="eq-ref" href="#eq-9-5">式 (9-5)</a> 分带曲线对照</strong>：<ul>
 <li><strong>配置 A（$b=16, r=8$）</strong>：拐点 $s^* = \mathbf{0.707107}$；$P_{\mathrm{hit}}(0.85) = \mathbf{99.3842\%}$、$P_{\mathrm{hit}}(0.80) = \mathbf{94.7049\%}$、$P_{\mathrm{hit}}(0.75) = \mathbf{81.5070\%}$，而无关语音 $s = 0.30$ 的误碰撞仅 <strong><code>0.1049%</code></strong>。</li>
 <li><strong>配置 B（$b=32, r=4$）</strong>。近似阈值 $s^*=0.420448$。将 $s=0.85,0.80,0.75,0.30$ 依次代入 $1-(1-s^4)^{32}$，碰撞概率约为 <code>0.999999999945</code>、<code>0.9999999525</code>、<code>0.9999948294</code>、<code>0.22914536</code>。低相似度片段的误碰撞率升至 <code>22.9145%</code>，适合先召回候选再逐对复核。</li>
@@ -2044,7 +2048,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<ol start="2">
+<ol>
 <li><strong>两级防污染核算</strong>。独立标注认定 6 条中有 2 条泄漏，原始泄漏率为 33.33%。LSH 去掉精确搬运后还剩 1/5，即 20%。余弦门槛取 0.75 时说话人筛查又去掉 1 条，剩下的 4 条中没有泄漏。若把门槛提高到 1，同说话人不同句就会漏过，泄漏率仍为 20%。改变门槛时真值标签保持不变。若没有样本留存，比例无定义。</li>
 </ol>
 </details>
@@ -2072,7 +2076,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<ol start="2">
+<ol>
 <li><strong>离屏画外旁白分流</strong>：虽然其噪声随机假峰碰巧落在 <code>+80 ms</code>，但峰值仅 <code>0.026</code>、中位值 <code>0.005</code>，显著度边距 <strong><code>SyncMargin = 0.0205 &lt; 0.20</code></strong>，门禁准确判定 <code>offscreen_av_sync_pass = False</code>，路由为 <strong><code>ROUTE_AUDIO_ONLY</code></strong>。</li>
 </ol>
 </details>
@@ -2130,7 +2134,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<ol start="2">
+<ol>
 <li><strong>闭式核验与例题 3(b)</strong>：闭式解与逐代递推最大误差仅 <strong><code>1.11e-16</code></strong>（浮点机器精度）；工作例题 3(b) 核验与 §9.6.1 一致，$\rho = 0$ 第 8 代为 <strong><code>20.4414%</code></strong>、$\rho = 0.30$ 稳态为 <strong><code>70.4225%</code></strong>，可通过 <code>--trace</code> 对照。§9.4.3 试听组 2 单独设计了方差降低 <code>99.82%</code> 的合成对照，用于听辨平调。</li>
 </ol>
 </details>
@@ -2163,7 +2167,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<ol start="2">
+<ol>
 <li><strong>阶段 2 文本回放膝点与<a class="eq-ref" href="#eq-9-10">式 (9-10)</a> 漂移上界</strong>：<ul>
 <li>$\rho_{\mathrm{txt}} = 0.00$：文本准确率跌至 <strong><code>34.35%</code></strong>（语音税暴跌 <strong><code>-43.65 pp</code></strong>），漂移上界发散；</li>
 <li>$\rho_{\mathrm{txt}} = 0.10$：漂移上界 <strong><code>1.4445</code></strong>；</li>
@@ -2199,7 +2203,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<ol start="2">
+<ol>
 <li><strong>WebDataset 顺序分片吞吐</strong>：元数据操作次数从 <code>300,000</code> 骤降至 <code>100</code>（减少 <strong><code>3,000×</code></strong>）；有效读取吞吐从 POSIX 的 <strong><code>250.00 MiB/s</code></strong> 跃升至 WebDataset 的 <strong><code>1,197.13 MiB/s</code></strong>（提速 <strong><code>4.7885×</code></strong>）。</li>
 <li><strong>无填充序列打包与零泄漏核验</strong>：<ul>
 <li>4 片段玩具例 <code>[4 s, 6 s, 5 s, 40 s]</code>：朴素补零浪费 <strong><code>65.60%</code></strong>，降序打包 <code>cu_seqlens = [0, 500, 575, 638, 688]</code>，自注意力算力加速 <strong><code>3.8154×</code></strong>。</li>
@@ -2226,7 +2230,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="08_music-sfx-av-generation.html">← 第 8 章 · 音乐、音效、原生音视频生成与指令分离</a><a href="10_sft-preference-and-audio-rl.html">第 10 章 · 多模态微调、偏好优化与音频强化学习 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>39eaf6579353</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>0ce76ef92e6d</code></div>
     </footer>
   </main>
 </div>

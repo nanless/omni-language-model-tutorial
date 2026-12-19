@@ -165,7 +165,7 @@
 ### Track B · 核心算法与 Voice Agent 主线（约 6 周）
 
 - **第 1 周（打底）**：完成[入门前哨](00a_quickstart.md) → 关卡 1A → [第 1 章](01_problem-definition.md) → 关卡 1B → [第 2 章](02_acoustic-frontends-ssl.md)。
-- **第 2～3 周（编解码与任务）**：通关关卡 2a → [第 3 章](03_neural-codecs-tokenizers.md) → 关卡 2b → [第 4～8 章](04_multistream-omni-architectures.md)（首遍跳过 `[★★]` 小节）。
+- **第 2～3 周（编解码与任务）**：随[第 3 章](03_neural-codecs-tokenizers.md)就地通关关卡 2a（VQ/RVQ/FSQ），再随[第 4～6 章](04_multistream-omni-architectures.md)就地通关关卡 2b（Delay Pattern/TMRoPE/CTC/OT-CFM）并读完第 7～8 章（首遍跳过 `[★★]` 小节）。
 - **第 4～5 周（训练、对话、部署与评测）**：依次精读[第 9～10 章](09_data-engineering-and-multimodal-pretraining.md) → [第 11～12 章](11_full-duplex-dialogue.md) → [第 13～14 章](13_streaming-serving-edge.md)，并联动研读[第 3 章 §3.3.4（中文声调）](03_neural-codecs-tokenizers.md#sec-3-3-4)、[第 5 章 §5.2.5（语码转换）](05_asr-translation-speaker.md#sec-5-2-5)与[§5.3（同声传译）](05_asr-translation-speaker.md#sec-5-3)。
 - **第 6 周（实战闭环）**：配合[附录 A/B](20_appendix-symbols-math.md) 巩固排障，按 [HB-07 毕业实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)上线实时 WebRTC Voice Agent 与全模态 LoRA（首遍跳过附录 C）。
 
@@ -371,7 +371,7 @@
 
 **数学或信号处理基础薄弱，从哪一节开始最稳妥？**
 
-不要一上来硬啃第 0 章全篇。先用浏览器听首页 4 组反例、跑通[入门前哨](00a_quickstart.md)，再只读[第 0 章关卡 1A（§0.1）](00_math-foundations.md#sec-0-1)就直接进入[第 1 章](01_problem-definition.md)；准备学第 2 章时再读关卡 1B，准备学第 3 章时再读关卡 2a。每一关都配了小数字手算例，首遍直接跳过[附录 C](22_appendix-advanced-math.md)即可。
+不要一上来硬啃第 0 章全篇。先用浏览器听首页 4 组反例、跑通[入门前哨](00a_quickstart.md)，再只读[第 0 章关卡 1A（§0.1）](00_math-foundations.md#sec-0-1)就直接进入[第 1 章](01_problem-definition.md)；准备学第 2 章时再读关卡 1B（§0.2），进入第 3～6 章时则直接在主讲节就地学习关卡 2a/2b（索引见[第 0 章 §0.3.1](00_math-foundations.md#sec-0-3-1)）。每一关都配了小数字手算例，首遍直接跳过[附录 C](22_appendix-advanced-math.md)即可。
 
 **我只关注工程选型或 Voice Agent 落地，只看哪几章最划算？**
 

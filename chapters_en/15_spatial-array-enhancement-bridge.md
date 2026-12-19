@@ -212,11 +212,11 @@ We prove in four steps why this one-line mix **monotonically raises target SAR a
 1. Since raw observation $\mathbf{y} = \mathbf{s} + \mathbf{n} \in \operatorname{col}(\mathbf{A})$, we have $(\mathbf{I}_N - \mathbf{P}_{sn})\mathbf{y} = \mathbf{0}$—the noisy waveform contains strictly zero nonlinear artifact.
 2. Applying the artifact projector to $\hat{\mathbf{y}}(\alpha)$ scales the artifact vector linearly by $\alpha$:
 
-$$\mathbf{e}_{\mathrm{art}}(\alpha) = (\mathbf{I}_N - \mathbf{P}_{sn})\bigl(\alpha\hat{\mathbf{s}} + (1 - \alpha)\mathbf{y}\bigr) = \alpha\,\mathbf{e}_{\mathrm{art}} \implies \|\mathbf{e}_{\mathrm{art}}(\alpha)\|_2^2 = \alpha^2 \|\mathbf{e}_{\mathrm{art}}\|_2^2. \tag{15-8}$$
+    $$\mathbf{e}_{\mathrm{art}}(\alpha) = (\mathbf{I}_N - \mathbf{P}_{sn})\bigl(\alpha\hat{\mathbf{s}} + (1 - \alpha)\mathbf{y}\bigr) = \alpha\,\mathbf{e}_{\mathrm{art}} \implies \|\mathbf{e}_{\mathrm{art}}(\alpha)\|_2^2 = \alpha^2 \|\mathbf{e}_{\mathrm{art}}\|_2^2. \tag{15-8}$$
 
 3. Define $c=\mathbf{s}^\top\mathbf{n}/\|\mathbf{s}\|_2^2$. Linearity gives $\mathbf P_s\mathbf y=(1+c)\mathbf s$. In the example $c=0.2$, so the target coefficient is $0.5\times0.85+0.5\times1.2=1.025$. Hence AB-SDR is $10\log_{10}(1.025^2/(0.625^2+10\times0.2^2))=1.235$ dB. Orthogonal noise ($c=0$) would yield a coefficient of $0.925$. In general,
 
-$$\mathbf{s}_{\mathrm{target}}(\alpha) = \mathbf{P}_s\bigl(\alpha\hat{\mathbf{s}} + (1 - \alpha)\mathbf{y}\bigr) = \bigl(\alpha\gamma_s + (1 - \alpha)(1+c)\bigr)\,\mathbf{s}. \tag{15-9}$$
+    $$\mathbf{s}_{\mathrm{target}}(\alpha) = \mathbf{P}_s\bigl(\alpha\hat{\mathbf{s}} + (1 - \alpha)\mathbf{y}\bigr) = \bigl(\alpha\gamma_s + (1 - \alpha)(1+c)\bigr)\,\mathbf{s}. \tag{15-9}$$
 
 4. Dividing Eq. `(15-9)` by Eq. `(15-8)` yields the exact closed-form target signal-to-artifact ratio:
 
@@ -409,11 +409,11 @@ Human binaural 3D localization combines three physical cues (see companion book 
 
 1. **Interaural Time Difference (ITD)**: Dominant below `1.5 kHz`. Under Woodworth's spherical-head model, azimuth $\phi$ ($0^\circ$ front, $+90^\circ$ left) maps to lateral angle $\alpha_{\mathrm{lat}} = \arcsin(\sin\phi) \in [-\pi/2, +\pi/2]$, giving:
 
-$$\tau_{\mathrm{ITD}}(\phi) = \frac{a_{\mathrm{head}}}{c}\bigl(\alpha_{\mathrm{lat}} + \sin\alpha_{\mathrm{lat}}\bigr). \tag{15-11}$$
+    $$\tau_{\mathrm{ITD}}(\phi) = \frac{a_{\mathrm{head}}}{c}\bigl(\alpha_{\mathrm{lat}} + \sin\alpha_{\mathrm{lat}}\bigr). \tag{15-11}$$
 
-   **Geometric derivation**: Drop a perpendicular from the sphere center to the ray tangent to the far side of the head. The free-space leg from the near-ear wavefront to that tangent point has length $a_{\mathrm{head}}\sin\alpha_{\mathrm{lat}}$, and the creeping geodesic arc around the skull sweeps central angle $\alpha_{\mathrm{lat}}$ with length $a_{\mathrm{head}}\alpha_{\mathrm{lat}}$; summing both and dividing by $c$ yields Eq. `(15-11)`.
+    **Geometric derivation**: Drop a perpendicular from the sphere center to the ray tangent to the far side of the head. The free-space leg from the near-ear wavefront to that tangent point has length $a_{\mathrm{head}}\sin\alpha_{\mathrm{lat}}$, and the creeping geodesic arc around the skull sweeps central angle $\alpha_{\mathrm{lat}}$ with length $a_{\mathrm{head}}\alpha_{\mathrm{lat}}$; summing both and dividing by $c$ yields Eq. `(15-11)`.
 
-   **Frequency crossover and Duplex Theory**: Woodworth's ray formula holds at high frequencies ($f \gtrsim 1.5\ \mathrm{kHz}$), whereas Kuhn's low-frequency Rayleigh-diffraction limit gives $\tau_{\mathrm{ITD}}^{\mathrm{LF}} \approx 3\frac{a_{\mathrm{head}}}{c}\sin\alpha_{\mathrm{lat}}$ for $f < 500\ \mathrm{Hz}$ ($3/2$ larger small-angle slope). Pure-tone $\pm\pi$ phase ambiguity already begins above `~0.8–1.0 kHz` once $\lambda/2 = c/(2f) < d_{\mathrm{ear}} \approx 17.5\ \mathrm{cm}$, and by `~1.5 kHz` ($\lambda \approx \Delta d_{\max} \approx 22.5\ \mathrm{cm}$) full-cycle $2\pi$ wrapping coincides with neural phase-locking roll-off, handing localization over to head-shadow ILD (**Duplex Theory**).
+    **Frequency crossover and Duplex Theory**: Woodworth's ray formula holds at high frequencies ($f \gtrsim 1.5\ \mathrm{kHz}$), whereas Kuhn's low-frequency Rayleigh-diffraction limit gives $\tau_{\mathrm{ITD}}^{\mathrm{LF}} \approx 3\frac{a_{\mathrm{head}}}{c}\sin\alpha_{\mathrm{lat}}$ for $f < 500\ \mathrm{Hz}$ ($3/2$ larger small-angle slope). Pure-tone $\pm\pi$ phase ambiguity already begins above `~0.8–1.0 kHz` once $\lambda/2 = c/(2f) < d_{\mathrm{ear}} \approx 17.5\ \mathrm{cm}$, and by `~1.5 kHz` ($\lambda \approx \Delta d_{\max} \approx 22.5\ \mathrm{cm}$) full-cycle $2\pi$ wrapping coincides with neural phase-locking roll-off, handing localization over to head-shadow ILD (**Duplex Theory**).
 
 2. **Interaural Level Difference (ILD)**: Above `1.5–2 kHz`, acoustic wavelengths shrink below head diameter and can no longer diffract smoothly around the skull, casting an acoustic **head shadow** that attenuates the far ear by `6–20 dB`.
 3. **Head-Related Transfer Function (HRTF) & SOFA Standard**: Outer-ear (pinna) folds carve elevation- and front/back-dependent high-frequency spectral notches. Cross-platform tools interchange HRTFs, binaural room impulse responses (BRIRs), and spatial RIRs in self-describing **SOFA 2.1 / AES69-2022** NetCDF-4 containers.
@@ -492,9 +492,9 @@ This stark arithmetic translates into three exact **Spatial Collapse** laws:
 
 1. **Extracting mono $W_{\mathrm{FOA}}$ (Zero Fisher Information)**: Assume a free field with source signal and observation noise jointly independent of direction. The noise-free signal on ACN 0 is $W_{\mathrm{FOA}}[n] = s[n]$, whose partial derivatives with respect to azimuth $\phi$ and elevation $\theta$ vanish identically:
 
-$$\frac{\partial W_{\mathrm{FOA}}[n]}{\partial \phi} \equiv 0, \qquad \frac{\partial W_{\mathrm{FOA}}[n]}{\partial \theta} \equiv 0 \implies \mathcal{I}_{\mathrm{Fisher}}(\phi, \theta) = \mathbf{0}_{2\times 2}. \tag{15-16}$$
+    $$\frac{\partial W_{\mathrm{FOA}}[n]}{\partial \phi} \equiv 0, \qquad \frac{\partial W_{\mathrm{FOA}}[n]}{\partial \theta} \equiv 0 \implies \mathcal{I}_{\mathrm{Fisher}}(\phi, \theta) = \mathbf{0}_{2\times 2}. \tag{15-16}$$
 
-The conditional distribution of this channel is the same for all directions, so $I(W_{\mathrm{FOA}}; \phi, \theta) = 0$. By the data-processing inequality, no network using this channel alone can recover direction. For uniform azimuth on the full circle, the expected absolute error along the shorter arc is `90°`. Experiment `E15-08` confirms exact **`0.0`** $L_2$ waveform difference on $W_{\mathrm{FOA}}$ for two sources separated by over $115^\circ$ with opposite elevations.
+    The conditional distribution of this channel is the same for all directions, so $I(W_{\mathrm{FOA}}; \phi, \theta) = 0$. By the data-processing inequality, no network using this channel alone can recover direction. For uniform azimuth on the full circle, the expected absolute error along the shorter arc is `90°`. Experiment `E15-08` confirms exact **`0.0`** $L_2$ waveform difference on $W_{\mathrm{FOA}}$ for two sources separated by over $115^\circ$ with opposite elevations.
 
 2. **Scalar 4-channel average downmix (2D sphere collapses to 1D iso-cones)**: Averaging all four channels gives $\bar{x}[n] = \frac{1}{4}(1 + u_x + u_y + u_z)s[n]$, folding 3D direction into one scalar gain entangled with unknown source loudness and producing infinite indistinguishable cones. In `E15-08`, $(30^\circ, 15^\circ)$ and $(60^\circ, 15^\circ)$—$30^\circ$ apart in azimuth—share identical $u_x + u_y$ and produce exact **`0.0`** waveform difference.
 
@@ -642,14 +642,14 @@ Applying $\mathbf{B}' = \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})\mathbf{B}$ to th
 
 1. **Exact orthogonality and group homomorphism**:
 
-$$\begin{aligned}
-\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})^\top \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}) &= \mathbf{I}_4, \qquad \det\!\bigl(\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})\bigr) = \det(\mathbf{R}) = +1, \\
-\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_2 \mathbf{R}_1) &= \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_2)\,\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_1).
-\end{aligned} \tag{15-22}$$
+    $$\begin{aligned}
+    \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})^\top \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}) &= \mathbf{I}_4, \qquad \det\!\bigl(\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})\bigr) = \det(\mathbf{R}) = +1, \\
+    \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_2 \mathbf{R}_1) &= \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_2)\,\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_1).
+    \end{aligned} \tag{15-22}$$
 
 2. **Exact $\mathrm{SO}(3)$ equivariance of active intensity**: Because STFT is channel-wise linear and $\mathbf{R}$ is real, $W'_{\mathrm{FOA}}[k,\ell] = W_{\mathrm{FOA}}[k,\ell]$ and $\mathbf{v}'[k,\ell] = \mathbf{R}\mathbf{v}[k,\ell]$, so Eq. `(15-13)` yields:
 
-$$\mathbf{I}_a\!\bigl(\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})\mathbf{B}\bigr) = \operatorname{Re}\!\Bigl(W_{\mathrm{FOA}}^*\,(\mathbf{R}\mathbf{v})\Bigr) = \mathbf{R}\,\operatorname{Re}\!\bigl(W_{\mathrm{FOA}}^* \mathbf{v}\bigr) = \mathbf{R}\,\mathbf{I}_a(\mathbf{B}). \tag{15-23}$$
+    $$\mathbf{I}_a\!\bigl(\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})\mathbf{B}\bigr) = \operatorname{Re}\!\Bigl(W_{\mathrm{FOA}}^*\,(\mathbf{R}\mathbf{v})\Bigr) = \mathbf{R}\,\operatorname{Re}\!\bigl(W_{\mathrm{FOA}}^* \mathbf{v}\bigr) = \mathbf{R}\,\mathbf{I}_a(\mathbf{B}). \tag{15-23}$$
 
 3. **Exact $\mathrm{SO}(3)$ invariance of energy density and diffuseness**: Orthogonal transforms preserve Euclidean norms ($\|\mathbf{R}\mathbf{v}\|_2^2 = \|\mathbf{v}\|_2^2$ and $\|\mathbf{R}\bar{\mathbf{I}}_a\|_2 = \|\bar{\mathbf{I}}_a\|_2$), giving:
 
@@ -750,7 +750,7 @@ $$\mathrm{ITF}_{\mathrm{tgt}}[k, \ell] = \frac{S_L[k, \ell]}{S_R[k, \ell]} \impl
 
 1. **Shared real binaural mask (Semantic Hearing rule)**: Fuse binaural inputs to predict a **single shared non-negative real mask** $M_{\mathrm{shared}}[k, \ell] \in [0, 1]$ applied identically to both ears ($\hat{S}_L = M_{\mathrm{shared}} X_L$, $\hat{S}_R = M_{\mathrm{shared}} X_R$). Consider the target component in each output. For $M_{\mathrm{shared}}[k,\ell]>0$ and nonzero target spectra at both ears, the mask cancels in the ratio. A zero mask silences both ears and leaves the ratio undefined. At retained valid bins,
 
-$$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]\,S_R[k, \ell]} = \frac{S_L[k, \ell]}{S_R[k, \ell]} = \mathrm{ITF}_{\mathrm{tgt}}[k, \ell] \implies \Delta\mathrm{ILD}[k,\ell] \equiv 0, \quad \Delta\mathrm{IPD}[k,\ell] \equiv 0. \tag{15-29}$$
+    $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]\,S_R[k, \ell]} = \frac{S_L[k, \ell]}{S_R[k, \ell]} = \mathrm{ITF}_{\mathrm{tgt}}[k, \ell] \implies \Delta\mathrm{ILD}[k,\ell] \equiv 0, \quad \Delta\mathrm{IPD}[k,\ell] \equiv 0. \tag{15-29}$$
 
 2. **Independent per-ear mask ILD distortion (2-Number Hand Check)**: Suppose a front-left `+45°` target has true binaural magnitudes $|S_L| = 1.0, |S_R| = 0.5$ at a bin, giving $\mathrm{ILD}_{\mathrm{true}} = 20\log_{10}(1.0 / 0.5) = \mathbf{+6.02\ \mathrm{dB}}$. Assume a strong front-right interferer and no additional noise, so local SINR equals the signal-to-interference ratio. Let the two masks be $M_L = 0.9$ and $M_R = 0.3$. This changes the output magnitude ratio to $\frac{0.9 \times 1.0}{0.3 \times 0.5} = 6.0$ and inflates ILD to **`+15.56 dB`** (injecting **`+9.54 dB`** of false bias that yanks the talker hard left!). Applying a shared mask $M_{\mathrm{shared}} = 0.6$ keeps the ratio at $\frac{0.6 \times 1.0}{0.6 \times 0.5} = 2.0$ and holds ILD at exact **`+6.02 dB`**.
 
@@ -845,9 +845,9 @@ Using Eqs. `(15-1)`–`(15-2)` (MVDR diagonal loading $10^{-6}$), compute output
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Delay-and-Sum (DSB)**: Equal weights $\mathbf{w}_{\mathrm{DSB}} = \frac{1}{4}[1, 1, 1, 1]^\top$ keep $|\mathbf{w}_{\mathrm{DSB}}^H\mathbf{a}_s| = 1.0$ and shrink white noise to $\frac{1}{4}\times 0.01 = 0.0025$; summing the four $+45^\circ$ interferer arrows yields $|\mathbf{w}_{\mathrm{DSB}}^H\mathbf{a}_i|^2 = 0.1959$ (**`-7.080 dB`** attenuation), lifting output SINR to $10\log_{10}\frac{1}{0.1959 + 0.0025} = \mathbf{7.025\,\mathrm{dB}}$.
-3. **Distortionless MVDR**: Eq. `(15-2)` maintains exact unity gain ($|\mathbf{w}_{\mathrm{MVDR}}^H\mathbf{a}_s| = \mathbf{1.0000}$) on target speech while steering a **`-57.254 dB`** deep null at $+45^\circ$, lifting output SINR to **`25.076 dB`**.
-4. **Net Gain Summary**: MVDR beats raw Mic-0 by **`+25.119 dB`** and beats DSB by **`+18.051 dB`** without distorting target phase or spectral envelope for downstream speech LMs.
+1. **Delay-and-Sum (DSB)**: Equal weights $\mathbf{w}_{\mathrm{DSB}} = \frac{1}{4}[1, 1, 1, 1]^\top$ keep $|\mathbf{w}_{\mathrm{DSB}}^H\mathbf{a}_s| = 1.0$ and shrink white noise to $\frac{1}{4}\times 0.01 = 0.0025$; summing the four $+45^\circ$ interferer arrows yields $|\mathbf{w}_{\mathrm{DSB}}^H\mathbf{a}_i|^2 = 0.1959$ (**`-7.080 dB`** attenuation), lifting output SINR to $10\log_{10}\frac{1}{0.1959 + 0.0025} = \mathbf{7.025\,\mathrm{dB}}$.
+2. **Distortionless MVDR**: Eq. `(15-2)` maintains exact unity gain ($|\mathbf{w}_{\mathrm{MVDR}}^H\mathbf{a}_s| = \mathbf{1.0000}$) on target speech while steering a **`-57.254 dB`** deep null at $+45^\circ$, lifting output SINR to **`25.076 dB`**.
+3. **Net Gain Summary**: MVDR beats raw Mic-0 by **`+25.119 dB`** and beats DSB by **`+18.051 dB`** without distorting target phase or spectral envelope for downstream speech LMs.
 
 </details>
 
@@ -883,8 +883,8 @@ Sweep $\sigma_\phi \in \{0^\circ, 15^\circ, 30^\circ, 60^\circ, 90^\circ\}$ acro
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **60° diagnosis.** Mean SINR drops by 14.721 dB. Across 300 trials the mean leakage power expressed in dB is −10.0703 dB. Averaging individual dB values gives −12.3774 dB. Compare the first statistic with Eq. `(15-3)`.
-3. **Engineering Rule**: Multi-microphone systems must strictly execute AEC → WPE → linear MVDR in coherent PCM before neural audio coding or LLM tokenization.
+1. **60° diagnosis.** Mean SINR drops by 14.721 dB. Across 300 trials the mean leakage power expressed in dB is −10.0703 dB. Averaging individual dB values gives −12.3774 dB. Compare the first statistic with Eq. `(15-3)`.
+2. **Engineering Rule**: Multi-microphone systems must strictly execute AEC → WPE → linear MVDR in coherent PCM before neural audio coding or LLM tokenization.
 
 </details>
 
@@ -919,10 +919,10 @@ Apply Eqs. `(15-4)`–`(15-6)` to compute standard SDR, residual $\mathrm{SNR}_{
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Aggressive Nonlinear Single-Mic SE**:
+1. **Aggressive Nonlinear Single-Mic SE**:
    - Residual $\mathrm{SNR}_{\mathrm{res}} = \mathbf{19.1744\,\mathrm{dB}}$, standard $\mathrm{SDR} = \mathbf{11.4455\,\mathrm{dB}}$ (`+8.37 dB` over raw), $\mathrm{SAR}_{\mathrm{tgt}} = \mathbf{12.2479\,\mathrm{dB}}$. The script also reports `nonlin_sar_db` of 12.3001 dB, which includes residual noise power in the numerator.
    - Under $\lambda_{\mathrm{art}} = 10.0$, $\mathrm{AB\text{-}SDR}$ drops `-9.28 dB` to **`2.1606 dB`**—worse than raw noisy audio (`3.0742 dB`)!
-3. **Orthogonality & Conservation Check**: Pythagorean energy residual is $9.09 \times 10^{-13}$ and max pairwise inner-product residual is $8.35 \times 10^{-13}$ (double-precision machine zero), geometrically resolving the "high SDR, high WER" SE-ASR paradox.
+2. **Orthogonality & Conservation Check**: Pythagorean energy residual is $9.09 \times 10^{-13}$ and max pairwise inner-product residual is $8.35 \times 10^{-13}$ (double-precision machine zero), geometrically resolving the "high SDR, high WER" SE-ASR paradox.
 
 </details>
 
@@ -952,11 +952,11 @@ Verify exact $\alpha^2$ artifact-power scaling and monotonic target-SAR climb pe
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **U-Shaped Proxy WER & Optimal Sweet Spot**:
+1. **U-Shaped Proxy WER & Optimal Sweet Spot**:
    - Raw noisy ($\alpha = 0.0$): `WER = 17.810%` (zero artifact, high noise);
    - Pure aggressive SE ($\alpha = 1.0$): `WER = 20.809%` (artifacts worsen WER by `+3.0 pp`);
    - **Coarse-grid optimum $\alpha^\star = 0.5$** (`50%` raw mix-back): `WER` bottoms out at **`13.094%`** and `AB-SDR` peaks at **`5.0684 dB`** (fine sweep in Figure 69(b) hits `13.07%` at $\alpha^\star = 0.47$).
-3. **Engineering takeaway**: Observation Adding requires zero retraining and zero extra latency, making it the safest safeguard ahead of an unadapted ASR back-end.
+2. **Engineering takeaway**: Observation Adding requires zero retraining and zero extra latency, making it the safest safeguard ahead of an unadapted ASR back-end.
 
 </details>
 
@@ -988,10 +988,10 @@ Across $\mathrm{SNR} \in \{-10, -5, 0, +5, +10\}\,\mathrm{dB}$, run `chapter15_e
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Low-SNR Phoneme Hallucination Cliff**:
+1. **Low-SNR Phoneme Hallucination Cliff**:
    - Hard-discrete SELM: hallucinations hit **`58.78%`** at `-10 dB` and **`48.22%`** at `-5 dB` (`71.15%` PER);
    - Continuous-feature hybrid (LLaSE-G1 / UniPASE): cuts hallucinations by half at `-10 dB` (**`28.56%`**) and more than threefold at `-5 dB` (**`15.11%`**, PER `50.42%`).
-3. **High-SNR Advantage (`+5 dB`)**: Continuous hybrid slashes PER from SELM's `26.77%` down to **`2.60%`** (`0.00%` hallucinations), even beating discriminative MMSE (`2.92%`). Production generative SE must retain continuous SSL inputs and fidelity guards.
+2. **High-SNR Advantage (`+5 dB`)**: Continuous hybrid slashes PER from SELM's `26.77%` down to **`2.60%`** (`0.00%` hallucinations), even beating discriminative MMSE (`2.92%`). Production generative SE must retain continuous SSL inputs and fidelity guards.
 
 </details>
 
@@ -1022,11 +1022,11 @@ Across $\mathrm{SNR} \in \{-10, -5, 0, +5, +10\}\,\mathrm{dB}$, run `chapter15_e
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **URGENT Metric–Perception Rift ($n = 6$)**:
+1. **URGENT Metric–Perception Rift ($n = 6$)**:
    - Ascending SI-SDR ranks $r_x = [6, 5, 4, 3, 2, 1]$, ascending simulated MOS ranks $r_y = [1, 2, 5, 6, 4, 3]$;
    - Rank differences $d = [5, 3, -1, -3, -2, -2]$, so $\sum d_i^2 = 25 + 9 + 1 + 9 + 4 + 4 = 52$;
    - $\rho_S = 1 - \frac{6 \times 52}{6 \times 35} = 1 - \frac{52}{35} = -\frac{17}{35} = \mathbf{-0.4857}$!
-3. **Interpretation.** The system with the highest SI-SDR ranks last on simulated MOS. Resynthesis can shift phase and reduce sample-level agreement with the reference. Perceived quality and content fidelity still need separate evaluation.
+2. **Interpretation.** The system with the highest SI-SDR ranks last on simulated MOS. Resynthesis can shift phase and reduce sample-level agreement with the reference. Perceived quality and content fidelity still need separate evaluation.
 
 </details>
 
@@ -1059,9 +1059,9 @@ Then synthesize an isotropic diffuse field from `24` uncorrelated Fibonacci-sphe
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **24-Source Fibonacci-Sphere Diffuse Field**:
+1. **24-Source Fibonacci-Sphere Diffuse Field**:
    - Opposing intensity vectors cancel while acoustic energy accumulates across all four channels, yielding measured diffuseness **`0.9783`** (`0.978337`), approaching the ideal diffuse limit `1.0`.
-3. **LLM Takeaway**: Passing explicit active intensity and diffuseness $\psi$ equips spatial omni LLMs with both 3D localization and room reverberation (DRR) awareness.
+2. **LLM Takeaway**: Passing explicit active intensity and diffuseness $\psi$ equips spatial omni LLMs with both 3D localization and room reverberation (DRR) awareness.
 
 </details>
 
@@ -1093,9 +1093,9 @@ Then synthesize an isotropic diffuse field from `24` uncorrelated Fibonacci-sphe
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Mono $W_{\mathrm{FOA}}$ Downmix**: Because $W_{\mathrm{FOA}}[n] = s[n]$ is angle-independent, $(45^\circ, 20^\circ)$ and $(160^\circ, -35^\circ)$ (> $115^\circ$ apart) have exact **`0.0`** waveform $L_2$ difference and zero Fisher information $\mathcal{I}_{\mathrm{Fisher}}(\phi, \theta) \equiv \mathbf{0}$.
-3. **4-Channel Scalar Average**: $(30^\circ, 15^\circ)$ and $(60^\circ, 15^\circ)$ share the exact same $u_x + u_y + u_z$, yielding exact **`0.0`** waveform $L_2$ difference (iso-cone ambiguity).
-4. **Independent Per-Channel Phase Collapse**:
+1. **Mono $W_{\mathrm{FOA}}$ Downmix**: Because $W_{\mathrm{FOA}}[n] = s[n]$ is angle-independent, $(45^\circ, 20^\circ)$ and $(160^\circ, -35^\circ)$ (> $115^\circ$ apart) have exact **`0.0`** waveform $L_2$ difference and zero Fisher information $\mathcal{I}_{\mathrm{Fisher}}(\phi, \theta) \equiv \mathbf{0}$.
+2. **4-Channel Scalar Average**: $(30^\circ, 15^\circ)$ and $(60^\circ, 15^\circ)$ share the exact same $u_x + u_y + u_z$, yielding exact **`0.0`** waveform $L_2$ difference (iso-cone ambiguity).
+3. **Independent Per-Channel Phase Collapse**:
    - `45°` jitter: measured artificial diffuseness **`0.1864`** (theoretical $1 - (\frac{\sqrt{2}/2}{\pi/4})^2 = 0.1894$);
    - `90°` jitter: measured **`0.5954`**, matching closed-form $1 - 4/\pi^2 = \mathbf{0.5947}$ to three decimals—turning dry speech into a reverberant hall. Spatial pipelines must use joint phase-coherent transport and never downmix FOA to mono.
 
@@ -1133,10 +1133,10 @@ The companion uses $+30^\circ$, $+150^\circ$ and $-60^\circ$ for ITD and $\pm30^
 <details>
 <summary>✅ Final Answer</summary>
 
-The front-back difference is **`0.0 ms`**. $-45^\circ$ gives **`-0.3807 ms`**.
+1. **Front-Back Difference & Mirror Flip**: The front-back difference is **`0.0 ms`**. $-45^\circ$ gives **`-0.3807 ms`**.
 2. **Binaural ILD & Mono Collapse**:
-   - FOA binaural decoding yields exact mirror head-shadow ILDs of **`+4.688 dB`** ($+45^\circ$) and **`-4.688 dB`** ($-45^\circ$), collapsing to **`0.000 dB`** under mono input.
-   - The same head-shadow filter yields `+4.688 dB` for white noise and `+3.169 dB` for `ch15_05` in §15.3.2 because speech carries less high-frequency energy.
+    - FOA binaural decoding yields exact mirror head-shadow ILDs of **`+4.688 dB`** ($+45^\circ$) and **`-4.688 dB`** ($-45^\circ$), collapsing to **`0.000 dB`** under mono input.
+    - The same head-shadow filter yields `+4.688 dB` for white noise and `+3.169 dB` for `ch15_05` in §15.3.2 because speech carries less high-frequency energy.
 3. **4-channel FOA localization.** Sum $\operatorname{Re}(W_{\mathrm{FOA}}^*X)$ over this nonsilent frame, giving a positive sum at $+45^\circ$ and a negative sum at $+135^\circ$. Using both horizontal intensity components in Eq. `(15-15)` recovers **`45.0°`** and **`135.0°`**.
 
 </details>
@@ -1170,7 +1170,7 @@ The front-back difference is **`0.0 ms`**. $-45^\circ$ gives **`-0.3807 ms`**.
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Design Boundary**: SING requires unbroken wideband capture (bypass Bluetooth HFP and HF-smoothing low-bitrate codecs); narrowband industrial sources still demand multi-mic phase arrays.
+1. **Design Boundary**: SING requires unbroken wideband capture (bypass Bluetooth HFP and HF-smoothing low-bitrate codecs); narrowband industrial sources still demand multi-mic phase arrays.
 
 </details>
 
@@ -1202,11 +1202,11 @@ Verify $\mathbf{D}_1$'s orthogonality error, determinant, group homomorphism err
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Physical Equivariance & Invariance**:
+1. **Physical Equivariance & Invariance**:
    - Active intensity obeys $\mathbf{I}_a(\mathbf{D}_1\mathbf{B}) = \mathbf{R}_1\mathbf{I}_a(\mathbf{B})$ with relative error $8.66 \times 10^{-17}$;
    - Total energy density and diffuseness both show exact **`0.0`** relative error;
    - Arrival direction rotates cleanly from $(35.0^\circ, 15.0^\circ)$ to **`(77.5524°, 39.8134°)`**.
-3. **Engineering Payoff**: Headsets and robots can left-multiply live FOA streams by IMU-driven $4 \times 4$ matrices for zero-distortion head-motion stabilization, or apply random rotations for lossless omnidirectional training augmentation.
+2. **Engineering Payoff**: Headsets and robots can left-multiply live FOA streams by IMU-driven $4 \times 4$ matrices for zero-distortion head-motion stabilization, or apply random rotations for lossless omnidirectional training augmentation.
 
 </details>
 
@@ -1234,11 +1234,11 @@ Verify $\mathbf{D}_1$'s orthogonality error, determinant, group homomorphism err
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Within budget ($\tau_p \le 5\,\mathrm{ms}$)**:
+1. **Within budget ($\tau_p \le 5\,\mathrm{ms}$)**:
    - **`1 ms`**: $f_0 = 500\,\mathrm{Hz}$, $\Delta f = 1000\,\mathrm{Hz}$, notches at `500, 1500, 2500, 3500 Hz` → **`4`** notches, with 4 ms left;
    - **`2 ms`**: $f_0 = 250\,\mathrm{Hz}$, $\Delta f = 500\,\mathrm{Hz}$, notches at `750, 1250, …, 3750 Hz` → **`7`** notches, with 3 ms left;
    - **`5 ms` (exactly at budget, no headroom)**: $f_0 = 100\,\mathrm{Hz}$, $\Delta f = 200\,\mathrm{Hz}$, notches at `300, 500, …, 3900 Hz` → **`19`** notches in closed `[300, 4000] Hz` (`300 Hz` sits on the boundary, leaving `18` strictly interior to `(300, 4000) Hz`).
-3. **Over budget ($\tau_p > 5\,\mathrm{ms}$)**:
+2. **Over budget ($\tau_p > 5\,\mathrm{ms}$)**:
    - **`12 ms`**: $f_0 = 41.67\,\mathrm{Hz}$, $\Delta f = 83.33\,\mathrm{Hz}$ → **`44`** notches. Compare the first half of `ch15_08`;
    - **`80 ms`**. $f_0 = 6.25\,\mathrm{Hz}$ and $\Delta f = 12.50\,\mathrm{Hz}$ give **`296`** notches. The program also flags relative delays of `20 ms` or more. That time check cannot determine whether a listener hears a separate echo.
 
@@ -1270,8 +1270,8 @@ Using Eqs. `(15-28)`–`(15-29)`, compare the shared real mask $M_{\mathrm{share
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Semantic Hearing Shared Real Mask**: Delivers a strong **`+4.741 dB`** output SINR (**`+8.323 dB`** net gain over `-3.582 dB` input) while holding bin-level ILD error to machine zero ($7.46 \times 10^{-8}\,\mathrm{dB}$) and broadband reweighting drift to just **`0.365 dB`**.
-3. **Wearable Design Law**: Binaural semantic hearing front-ends must guard Interaural Transfer Function (ITF) invariance rather than sacrificing 3D soundstage stability for marginal per-ear SNR.
+1. **Semantic Hearing Shared Real Mask**: Delivers a strong **`+4.741 dB`** output SINR (**`+8.323 dB`** net gain over `-3.582 dB` input) while holding bin-level ILD error to machine zero ($7.46 \times 10^{-8}\,\mathrm{dB}$) and broadband reweighting drift to just **`0.365 dB`**.
+2. **Wearable Design Law**: Binaural semantic hearing front-ends must guard Interaural Transfer Function (ITF) invariance rather than sacrificing 3D soundstage stability for marginal per-ear SNR.
 
 </details>
 
@@ -1302,10 +1302,10 @@ For these five inputs, each selected stack passes its scenario’s budget check.
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Far-field conference room** (`40 ms`, 4 mics, spatial): **`FOA_OR_ARRAY_SPATIAL_OMNI`** (**`20.0 ms`** $\le 40\,\mathrm{ms}$, feasible)—coherent PCM AEC → WPE → MVDR/FOA intensity feeding a spatial omni LLM.
-3. **Single-mic wearable glasses** (`50 ms`, 1 mic, spatial): **`SING_MONAURAL_MICROSTRUCTURE`** (**`30.0 ms`** $\le 50\,\mathrm{ms}$, feasible)—`16 kHz` wideband asymmetric micro-cavity decoding direction via spectral notches.
-4. **Hands-free smartphone agent** (`40 ms`, 1 mic, non-spatial): **`SINGLE_MIC_CONTINUOUS_GEN_SE_OA`** (**`32.0 ms`** $\le 40\,\mathrm{ms}$, feasible)—linear AEC + continuous-input generative SE + Observation Adding.
-5. **Million-hour offline corpus cleaner.** Choose `MIIPHER2_CORPUS_CLEANER`. Here `0.0 ms` indicates no online latency requirement. Estimate the offline budget with `RTF = 0.0078` for batches of eight on TPU v4i.
+1. **Far-field conference room** (`40 ms`, 4 mics, spatial): **`FOA_OR_ARRAY_SPATIAL_OMNI`** (**`20.0 ms`** $\le 40\,\mathrm{ms}$, feasible)—coherent PCM AEC → WPE → MVDR/FOA intensity feeding a spatial omni LLM.
+2. **Single-mic wearable glasses** (`50 ms`, 1 mic, spatial): **`SING_MONAURAL_MICROSTRUCTURE`** (**`30.0 ms`** $\le 50\,\mathrm{ms}$, feasible)—`16 kHz` wideband asymmetric micro-cavity decoding direction via spectral notches.
+3. **Hands-free smartphone agent** (`40 ms`, 1 mic, non-spatial): **`SINGLE_MIC_CONTINUOUS_GEN_SE_OA`** (**`32.0 ms`** $\le 40\,\mathrm{ms}$, feasible)—linear AEC + continuous-input generative SE + Observation Adding.
+4. **Million-hour offline corpus cleaner.** Choose `MIIPHER2_CORPUS_CLEANER`. Here `0.0 ms` indicates no online latency requirement. Estimate the offline budget with `RTF = 0.0078` for batches of eight on TPU v4i.
 
 </details>
 

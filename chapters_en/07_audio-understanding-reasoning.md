@@ -226,21 +226,21 @@ Even above 75% on MMAU, models still need separate checks for ordering, counting
 
 1. **Temporal Ordering Blindness**. Consider one clip with event $A$ (high-frequency alarm) followed by event $B$ (low-mid chime), and a reversed clip $B \to A$. Any front-end applying global temporal average pooling ("acoustic bag of frames") produces identical representations by commutativity of addition:
 
-$$
-\bar{\mathbf{x}}_{A\to B} = \frac{1}{T}\sum_{\ell=1}^{T}\mathbf{x}_{A\to B}[\ell]
-= \frac{1}{T}\sum_{\ell=1}^{T}\mathbf{x}_{B\to A}[\ell] = \bar{\mathbf{x}}_{B\to A}
-\tag{7-7}
-$$
+    $$
+    \bar{\mathbf{x}}_{A\to B} = \frac{1}{T}\sum_{\ell=1}^{T}\mathbf{x}_{A\to B}[\ell]
+    = \frac{1}{T}\sum_{\ell=1}^{T}\mathbf{x}_{B\to A}[\ell] = \bar{\mathbf{x}}_{B\to A}
+    \tag{7-7}
+    $$
 
-In `E07-05`, splitting `ch07_temporal_order_ab_vs_ba.wav` at 1.2 s into $A\to B$ and $B\to A$ yields a globally pooled cosine similarity of **`1.000000`** (total order blindness), whereas preserving frame order yields cosine similarity `0.0001` and cleanly flips the low-vs-high centroid time delta (`+0.4112 s` vs. `-0.6488 s`).
+    In `E07-05`, splitting `ch07_temporal_order_ab_vs_ba.wav` at 1.2 s into $A\to B$ and $B\to A$ yields a globally pooled cosine similarity of **`1.000000`** (total order blindness), whereas preserving frame order yields cosine similarity `0.0001` and cleanly flips the low-vs-high centroid time delta (`+0.4112 s` vs. `-0.6488 s`).
 
 2. **Rapid Transient Counting Collapse**. When 5 knocks, gunshots, or alarm pulses ($35\ \mathrm{ms}$ wide) strike every $110\ \mathrm{ms}$, pooling a $100\ \mathrm{Hz}$ spectrogram to lower token rates fills in the silent valleys and triggers severe undercounting, as quantified in Figure 161:
 
-![Figure 161: Multi-rate temporal pooling pulse merging (100/50/12.5/3 Hz) and 2D polyphonic event-counting accuracy collapse heatmap](../figures_en/fig161_ch07_event_counting_polyphonic_blindspot.png)
+    ![Figure 161: Multi-rate temporal pooling pulse merging (100/50/12.5/3 Hz) and 2D polyphonic event-counting accuracy collapse heatmap](../figures_en/fig161_ch07_event_counting_polyphonic_blindspot.png)
 
-In Figure 161(a), the 100 Hz and 50 Hz envelopes each resolve five peaks. Averaging blocks of 8 or 33 frames leaves two peaks or one. Panel (b) addresses polyphonic counting. With one source ($K=1$), accuracy drops from 100.0% to 60.0% as the event count rises from $N=2$ to $N=8$. With $K=4$ sources, those two cells show 17.22% and 27.78%.
+    In Figure 161(a), the 100 Hz and 50 Hz envelopes each resolve five peaks. Averaging blocks of 8 or 33 frames leaves two peaks or one. Panel (b) addresses polyphonic counting. With one source ($K=1$), accuracy drops from 100.0% to 60.0% as the event count rises from $N=2$ to $N=8$. With $K=4$ sources, those two cells show 17.22% and 27.78%.
 
-Two frames per inter-onset interval $\Delta t=110\ \mathrm{ms}$ give a rule of thumb of $2/\Delta t\approx18.2\ \mathrm{Hz}$. A finite Gaussian pulse train contains many frequencies. Window alignment, averaging width, and the peak threshold all affect the count. Under the settings of `E07-06`, the counts at 100, 50, 12.5, and approximately 3 Hz are 5, 5, 2, and 1.
+    Two frames per inter-onset interval $\Delta t=110\ \mathrm{ms}$ give a rule of thumb of $2/\Delta t\approx18.2\ \mathrm{Hz}$. A finite Gaussian pulse train contains many frequencies. Window alignment, averaging width, and the peak threshold all affect the count. Under the settings of `E07-06`, the counts at 100, 50, 12.5, and approximately 3 Hz are 5, 5, 2, and 1.
 
 3. **Polyphonic Superposition and Hallucination**. Unlike visual scenes where foreground objects occlude background pixels, sound waves **superpose linearly** on the microphone diaphragm: $x(t) = \sum_m s_m(t)$. When speech overlaps an alarm or rain overlaps wind chimes, coarse adapters and strong text priors either drop the background source or hallucinate thunder and car horns out of broadband rain noise.
 
@@ -275,12 +275,12 @@ Physically, subglottal air pressure, vocal-fold tension, and vocal-tract stiffne
 
 1. **Fundamental Frequency & Jitter ($f_0$ Mean/Std/Range & Jitter)**: higher vocal-fold tension raises mean $\bar{f}_0$ and widens dynamic range $\sigma_{f_0}$; trembling or hesitant phonation elevates frame-to-frame relative pitch perturbation (Jitter):
 
-$$
-\mathrm{Jitter}_{\mathrm{rel}} = \frac{1}{|\mathcal{V}_{\mathrm{pair}}|\,\bar{f}_0}\sum_{\ell \in \mathcal{V}_{\mathrm{pair}}} \left|f_0[\ell+1] - f_0[\ell]\right|
-\tag{7-8}
-$$
+    $$
+    \mathrm{Jitter}_{\mathrm{rel}} = \frac{1}{|\mathcal{V}_{\mathrm{pair}}|\,\bar{f}_0}\sum_{\ell \in \mathcal{V}_{\mathrm{pair}}} \left|f_0[\ell+1] - f_0[\ell]\right|
+    \tag{7-8}
+    $$
 
-Unlike clinical cycle-to-cycle glottal jitter, Eq. (7-8) uses $10\ \mathrm{ms}$ frame steps, so rapid intentional intonation sweeps also raise $|f_0[\ell+1]-f_0[\ell]|$—explaining why `excited_fast` reads `0.0246` versus `hesitant_pause` (`0.0116`) and `calm_slow` (`0.0017`) in `E07-07`.
+    Unlike clinical cycle-to-cycle glottal jitter, Eq. (7-8) uses $10\ \mathrm{ms}$ frame steps, so rapid intentional intonation sweeps also raise $|f_0[\ell+1]-f_0[\ell]|$—explaining why `excited_fast` reads `0.0246` versus `hesitant_pause` (`0.0116`) and `calm_slow` (`0.0017`) in `E07-07`.
 
 2. **Loudness Envelope & Shimmer**: high-arousal states produce higher RMS sound pressure and energy variance; adjacent voiced-frame amplitude perturbation $\mathrm{Shimmer}_{\mathrm{rel}} = \frac{1}{|\mathcal{V}_{\mathrm{pair}}|\,\bar{A}}\sum_{\ell \in \mathcal{V}_{\mathrm{pair}}}|A[\ell+1] - A[\ell]|$ tracks glottal closure stability.
 3. **Pause Ratio**: fraction of frames falling more than $18\ \mathrm{dB}$ below peak energy, $r_{\mathrm{pause}} = 1 - \frac{1}{T}\sum_{\ell=1}^{T}\mathbb{I}[E_{\mathrm{dB}}[\ell] \ge E_{\max} - 18]$, highly diagnostic of hesitation, fatigue, and cognitive load.
@@ -456,18 +456,18 @@ Three representative architectures broke inverted scaling via modality-grounded 
 
 1. **Step-Audio-R1 (`arXiv:2511.15848`) — Modality-Grounded Reasoning Distillation (MGRD)**. Pairs a frozen Qwen2 audio encoder with **Qwen2.5-32B**. Rather than blindly extending CoT, **MGRD** inserts a conceptual **acoustic-grounding filter** inside iterative refinement: candidate traces must pass not only black-box answer verification (Chapter 10 §10.4), but also discard "lucky text-surrogate" traces that guessed correctly without relying on raw acoustic evidence. In `E07-12`, out of 20 candidate traces (12 correct, including 5 low-grounding surrogates), MGRD filtering removes all 5 shortcuts and raises mean grounding from `0.5967` to `0.8171`.
 
-Under an identical evaluation harness (`arXiv:2511.15848` Table 1, speech-to-text reasoning suite), Step-Audio-R1 reverses inverted scaling, surpassing Gemini 2.5 Pro and approaching Gemini 3 Pro:
+    Under an identical evaluation harness (`arXiv:2511.15848` Table 1, speech-to-text reasoning suite), Step-Audio-R1 reverses inverted scaling, surpassing Gemini 2.5 Pro and approaching Gemini 3 Pro:
 
-| Identical-Harness Models (`2511.15848` Tab. 1, %) | 5-Task Avg $\uparrow$ | Big-Bench Audio | Spoken MQA / MMSU | MMAU / Wild Speech |
-|---|---|---|---|---|
-| **Step-Audio 2** (non-reasoning baseline) | 68.3 | 59.1 | 88.8 / 64.3 | 78.0 / 51.1 |
-| **Gemini 2.5 Pro** (closed ref) | 81.5 | 96.1 | 94.8 / 79.3 | 77.4 / 60.0 |
-| **Step-Audio-R1** (open MGRD flagship) | **83.6** | **98.7** | 95.2 / 75.9 | 77.7 / 70.6 |
-| **Gemini 3 Pro** (closed frontier) | **85.1** | 92.1 | **95.3** / **82.9** | **78.9** / **76.4** |
+    | Identical-Harness Models (`2511.15848` Tab. 1, %) | 5-Task Avg $\uparrow$ | Big-Bench Audio | Spoken MQA / MMSU | MMAU / Wild Speech |
+    |---|---|---|---|---|
+    | **Step-Audio 2** (non-reasoning baseline) | 68.3 | 59.1 | 88.8 / 64.3 | 78.0 / 51.1 |
+    | **Gemini 2.5 Pro** (closed ref) | 81.5 | 96.1 | 94.8 / 79.3 | 77.4 / 60.0 |
+    | **Step-Audio-R1** (open MGRD flagship) | **83.6** | **98.7** | 95.2 / 75.9 | 77.7 / 70.6 |
+    | **Gemini 3 Pro** (closed frontier) | **85.1** | 92.1 | **95.3** / **82.9** | **78.9** / **76.4** |
 
-This lineage bifurcates into two distinct 2026 successors that must not be conflated. **Step-Audio-R1.1** (Jan 2026) targets real-time streaming interaction via a **Dual-Brain Architecture** (*Formulation Brain* + *Articulation Brain*) for asynchronous "think-while-speaking" full-duplex dialogue (Chapter 11).
+    This lineage bifurcates into two distinct 2026 successors that must not be conflated. **Step-Audio-R1.1** (Jan 2026) targets real-time streaming interaction via a **Dual-Brain Architecture** (*Formulation Brain* + *Articulation Brain*) for asynchronous "think-while-speaking" full-duplex dialogue (Chapter 11).
 
-By contrast, **Step-Audio-R1.5** (`arXiv:2604.25719`, 32B **closed weights**; Apache-2.0 applies only to repo code and evals) diagnoses the **"Verifiable Reward Trap"**: pure RLVR compresses rich continuous speech into brittle discrete answer labels, producing robotic "answering machines" that lose prosodic warmth and conversational immersion.
+    By contrast, **Step-Audio-R1.5** (`arXiv:2604.25719`, 32B **closed weights**; Apache-2.0 applies only to repo code and evals) diagnoses the **"Verifiable Reward Trap"**: pure RLVR compresses rich continuous speech into brittle discrete answer labels, producing robotic "answering machines" that lose prosodic warmth and conversational immersion.
 
 To escape this trap, Step-Audio-R1.5 shifts to rubric-based **Generative-RM Audio RLHF** (Chapter 10 §10.5), achieving a **`77.97`** 8-benchmark average—including **`79.03`** on **`MMSU`**, **`98.30`** on **`Big Bench Audio`**, **`77.90`** on **`MMAU`**, and **`41.15%`** on **`Audio MultiChallenge`** (`arXiv:2512.14865`). Note that `77.97` is an 8-benchmark average, whereas Step-Audio-R1's `83.6` above is a 5-task speech-to-text reasoning average; the two use different scopes and must not be subtracted.
 
@@ -1302,7 +1302,7 @@ Part 2 works cleanly by hand: sum the three attention weights at 0-based indices
 1. True alarm frames (0-based indices `2, 3, 4`) receive attention mass $0.28 + 0.32 + 0.20 = \mathbf{0.8000}$, leaving $0.2000$ on the remaining 5 background frames.
 2. The attention-weighted concept distribution is:
 
-$$\mathbf{q}_{\mathrm{att}} = 0.80(0.88, 0.04, 0.04, 0.04) + 0.20(0.10, 0.10, 0.10, 0.70) = (\mathbf{0.724},\; 0.052,\; 0.052,\; 0.172).$$
+    $$\mathbf{q}_{\mathrm{att}} = 0.80(0.88, 0.04, 0.04, 0.04) + 0.20(0.10, 0.10, 0.10, 0.70) = (\mathbf{0.724},\; 0.052,\; 0.052,\; 0.172).$$
 
 3. Against $\mathbf{p}_{\mathrm{dec}} = (0.08, 0.07, 0.80, 0.05)$, the dot product is $0.11176$, $\|\mathbf{q}_{\mathrm{att}}\|_2 \approx 0.7478$, and $\|\mathbf{p}_{\mathrm{dec}}\|_2 \approx 0.8086$, giving cosine alignment $0.11176/(0.7478 \times 0.8086) \approx \mathbf{0.1848}$; the script reports Jensen–Shannon divergence **`0.3642 nats`**.
 

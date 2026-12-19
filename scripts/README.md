@@ -44,7 +44,8 @@
 | [`language_bars.py`](language_bars.py) | 同步全仓 **84 份双语配对文档**（42 对：9 对根/导航文档 + 25 篇正文 + 8 篇研究手册）顶部 `🌐` 语言切换行 | 无参写回；`--check` 只读核验 |
 | [`chapter_anchors.py`](chapter_anchors.py) | 在 `chapters/` 与 `chapters_en/` 编号标题前自动维护 GitHub 可见的 `<a name="sec-..."></a>` 显式锚点 | `--write` 同步；`--check` 只读核验 |
 | [`style_lint.py`](style_lint.py) | 只读教学文风、反幻觉与防膨胀审计（硬阻断与软遥测解耦）：硬阻断 `>250 KB` 章节、TeX 中文标点、21 个禁用 arXiv ID、6 个退役简称、40 位 SHA、占位符、测试泄漏、附录 A `N1/N5/N6/N7/N8` 记号冲突及极端长段/堆砌墙（单段 `>1200` 中文字符/`>360` 英文词/`>=8` 个 arXiv ID）；软遥测在 `--strict` 下非阻断，提示偏长段（`>580` 中文字符/`>175` 英文词/`>110` 英文单句词）、长/嵌套括号（`>120` 字符）、跳跃/惊悚/口语词与中度综述墙 | `--strict`、`--en`、`--verbose`、`--fail-on-soft`、`--max-soft-warnings`、`--max-zh-chars`、`--max-en-words`、`--max-paren-chars`；可传入指定文件或目录 |
-| [`build_markdown_helpers.py`](build_markdown_helpers.py) | 共享 Markdown 数学与代码块边界保护器、锚点清理及 TeX 中文标点检查，防止表格解析误切公式内竖线 | 供构建器与文风器导入 |
+| [`build_markdown_helpers.py`](build_markdown_helpers.py) | 共享 Markdown 数学、代码块与有序列表缩进边界保护器、锚点清理及 TeX 中文标点检查，防止表格解析误切公式内竖线或 3 空格续行拆裂 `<ol start="2">` | 供构建器与文风器导入 |
+| [`sync_glossary.py`](sync_glossary.py) | 同步并只读校验 [`docs/glossary.md`](../docs/glossary.md) 中英文 151 条核心术语表、`## English` 双语分区与附录 A `§20.3` 对齐 | `--write` 同步；`--check` 只读核验 |
 
 ### 2. 编号插图、架构 SVG 与英文重绘流水线
 
@@ -97,7 +98,7 @@
 | [`export-labs.mjs`](../assets/readme/lab/export-labs.mjs)（`node ... --check`）与 [`check-labs-browser.mjs`](../assets/readme/lab/check-labs-browser.mjs) | 零依赖 Node 契约核验 6 个双语浏览器实验室（离线策略、零自动播放、VM 数值/WAV 不变量及 `?lang=en` DOM/Canvas 文本）；`check-labs-browser.mjs` 另提供 Node 22+ 无头 Chrome 真实浏览器渲染核验 | 外部 CDN 链接、自动播放属性、缺失音量提示、数值/音频不变量失配、英文界面/Canvas 残留 CJK 或无头渲染异常 |
 | [`quality_check.py`](quality_check.py) | 中文主发布门禁：25 篇正文 + 8 篇研究手册、544 条 `\tag{c-k}` 单调性、相对链接、169 张中文图与 99 份报告、6 个实验室、251 仓 `SOURCES.lock.json`、33 个 `site/` 页面（153 个 `<audio>` 播放器：145 内嵌 + 8 首页）与中文 PDF/UA-1 | 断链、非单调公式号、陈旧图/站摘要、自动播放、缺失 `/StructTreeRoot` / `/Formula` / `/ActualText` / `/LBody` / XMP、CTM `< 0.74`、PDF 超 50 MiB |
 | [`quality_check_en.py`](quality_check_en.py) | 英文与双语发布门禁：84 份双语顶栏、25 篇英文正文 + 8 篇英文手册、中英 544 条 `\tag` 与练习锚点一致、169 张英文图、33 个 `site_en/` 页面（153 个 `<audio>` 播放器：145 内嵌 + 8 首页）与英文 PDF/UA-1 | 顶栏漂移、残留 CJK、误引 `../figures/`、断链、陈旧翻译表摘要、缺失 `/Formula` / `/ActualText` / `/LBody` / XMP 或 CTM `< 0.74` |
-| [`run_portable_ci.py`](run_portable_ci.py) | 全仓跨平台便携 CI 单入口：串联锚点、84 份顶栏、双语文风（可选 `--fail-on-soft-style`）、首页/SVG、浏览器实验室、251 仓锁表、`relocate_evidence_lines.py --check`、证据/榜单/双语分诊/音频/双工回放/习题核验、169 图/99 份报告、全部零 GPU 实验、18 套音频 `--check`、664 项单元测试（66 个测试套件）与中英发布门禁 | 任一子步骤返回非零退出码即中止，并报告精确耗时与失败步骤名；支持 `--fail-on-soft-style` |
+| [`run_portable_ci.py`](run_portable_ci.py) | 全仓跨平台便携 CI 单入口：串联锚点、84 份顶栏、双语文风（可选 `--fail-on-soft-style`）、首页/SVG、浏览器实验室、251 仓锁表、`relocate_evidence_lines.py --check`、证据/榜单/双语分诊/音频/双工回放/习题核验、169 图/99 份报告、全部零 GPU 实验、18 套音频 `--check`、664+ 项单元测试（67 个测试套件）与中英发布门禁 | 任一子步骤返回非零退出码即中止，并报告精确耗时与失败步骤名；支持 `--fail-on-soft-style` |
 
 除主发布门禁外，以下专项脚本负责插图证据、练习复核、一手文献、基准核验、双语审校与音频回放（标注“CI”者已接入 `run_portable_ci.py`）：
 
@@ -112,13 +113,13 @@
 | [`audit_audio_inventory.py`](audit_audio_inventory.py)、[`replay_duplex.py`](replay_duplex.py) | **CI**：独立于生成器核验全部合成 WAV 与真实真人语音的 PCM16 声学清单，并在内存中回放第 11 章双声道全双工 WAV | `replay_duplex.py --check reports/replay_duplex.json` |
 | [`learning_path.py`](learning_path.py)、[`listening_panel.py`](listening_panel.py) | 独立教学辅助：交互式重演 4 个导学定位案例；准备离线盲听文件夹或分析固定合成对照实验 | 按需从 CLI 调用 |
 
-[`tests/`](../tests/) 目录下的 **66 个 `test_*.py` 套件（共 664 项单元测试）**按四层职责划分：
+[`tests/`](../tests/) 目录下的 **67 个 `test_*.py` 套件（基线 664+ 项单元测试）**按四层职责划分：
 
 | 测试分层 | 套件数 | 代表文件与覆盖范围 |
 |---|---:|---|
 | 章节与附录算法核套件 | 21 | `ch00`～`ch19` 逐章测试与附录合并套件，覆盖全部纯 NumPy 教学内核与练习契约 |
 | 证据、双语、练习、音频与手册修订套件 | 33 | `test_revision_*.py`、`test_paper_readings.py`、`test_relocate_evidence_lines.py`、`test_benchmark_*.py`、`test_claim_evidence.py`、`test_exercise_numeric_checks.py`、`test_cli_runner.py`、`test_listening_panel.py`、`test_replay_duplex.py`、`test_learning_path.py` 等 |
-| 发布、站点/PDF 与对抗质量门禁套件 | 11 | `test_build_site_and_pdf.py`、`test_publication_regressions.py`、`test_quality_gates_adversarial.py`、`test_pedagogical_guardrails.py`、`test_toolchain_and_manifest.py`、`test_style_lint_thresholds.py`、`test_quant_style.py`、`test_followup_contracts.py` 等 |
+| 发布、站点/PDF 与对抗质量门禁套件 | 12 | `test_build_site_and_pdf.py`、`test_publication_regressions.py`、`test_phase1a_regressions.py`、`test_quality_gates_adversarial.py`、`test_pedagogical_guardrails.py`、`test_toolchain_and_manifest.py`、`test_style_lint_thresholds.py`、`test_quant_style.py`、`test_followup_contracts.py` 等 |
 | 工作区技能、版面审计与 Pages 暂存守卫 | 1 | `test_skills_and_layout_guards.py`（16 项快速守卫测试） |
 
 <a id="rebuild-and-check"></a>
@@ -142,6 +143,7 @@ node assets/readme/lab/check-labs-browser.mjs
 .venv/bin/python scripts/audit_figure_layout.py --lang both --fail-on-error
 .venv/bin/python scripts/review_exercises.py
 .venv/bin/python scripts/portable_figure_report_checks.py
+.venv/bin/python scripts/sync_glossary.py --check
 .venv/bin/python scripts/relocate_evidence_lines.py --check
 .venv/bin/python scripts/style_lint.py --strict chapters codes/chapters/ch00/research codes/chapters/ch00/COVERAGE.md codes/chapters/ch00/THIRD_PARTY.md README.md scripts/README.md codes/chapters/README.md codes/chapters/ch00/upstream/README.md
 .venv/bin/python scripts/style_lint.py --strict --en chapters_en codes/chapters/ch00/research_en codes/chapters/ch00/COVERAGE_EN.md codes/chapters/ch00/THIRD_PARTY_EN.md README_EN.md scripts/README_EN.md codes/chapters/README_EN.md codes/chapters/ch00/upstream/README_EN.md

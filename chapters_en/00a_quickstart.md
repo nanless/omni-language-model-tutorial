@@ -99,14 +99,14 @@ Trace the signal flow and rate-reduction stages first so every printed number ma
 1. **Nyquist frequency and frame rate**: At sampling rate $f_s = 16000\ \mathrm{Hz}$, to preserve arbitrary phase keep the highest frequency strictly below the Nyquist limit $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$. An STFT hop of $H = 160$ samples equals $160 / 16000 = 10\ \mathrm{ms}$ ($100\ \mathrm{Hz}$); pooling by $2\times$ yields a token frame rate of $f_r = 50\ \mathrm{Hz}$ ($20\ \mathrm{ms}$ per token).
 2. **RVQ bitrate, hop and PCM baseline**. Each codebook has $V_q=8$ entries, so an index takes 3 bits. With fixed codebooks, RVQ stages process residuals within the same frame without waiting for another frame. Frame rate sets the token hop $L_{\mathrm{buf}}$. Chapter 4 covers the separate generation schedule.
 
-$$
-R = f_r \cdot Q \cdot \log_2 V_q = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, \qquad
-L_{\mathrm{buf}} = \frac{1}{f_r}.
-$$
+    $$
+    R = f_r \cdot Q \cdot \log_2 V_q = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, \qquad
+    L_{\mathrm{buf}} = \frac{1}{f_r}.
+    $$
 
-For $Q \in \{1, 2, 4, 8\}$, bitrates should equal **$0.15$, $0.30$, $0.60$, and $1.20\ \mathrm{kbps}$**, while the nominal token hop at $50\ \mathrm{Hz}$ stays a constant **$20.0\ \mathrm{ms}$** regardless of $Q$. Compared to raw $16$-bit PCM at $16\ \mathrm{kHz}$ ($256\ \mathrm{kbps}$, theoretical full-scale SQNR $\approx 98.09\ \mathrm{dB}$), $1.20\ \mathrm{kbps}$ represents over $200\times$ compression.
+    For $Q \in \{1, 2, 4, 8\}$, bitrates should equal **$0.15$, $0.30$, $0.60$, and $1.20\ \mathrm{kbps}$**, while the nominal token hop at $50\ \mathrm{Hz}$ stays a constant **$20.0\ \mathrm{ms}$** regardless of $Q$. Compared to raw $16$-bit PCM at $16\ \mathrm{kHz}$ ($256\ \mathrm{kbps}$, theoretical full-scale SQNR $\approx 98.09\ \mathrm{dB}$), $1.20\ \mathrm{kbps}$ represents over $200\times$ compression.
 
-With no padding, the first group of $P$ frames spans $400+(P-1)\times160$ samples. At 16 kHz, groups of two and eight require 560 and 1520 samples (35 and 95 ms), while later groups advance by 20 or 80 ms (`frame_buf_ms`). Across all $40{,}960$ samples, unpadded valid STFT yields $1 + \lfloor (40{,}960 - 400)/160 \rfloor = 254$ frames (2 fewer than nominal 256), giving $254 / 2 = 127$ pooled tokens. Because centering and codebook fitting run offline, neither interval measures time to the first audible reply.
+    With no padding, the first group of $P$ frames spans $400+(P-1)\times160$ samples. At 16 kHz, groups of two and eight require 560 and 1520 samples (35 and 95 ms), while later groups advance by 20 or 80 ms (`frame_buf_ms`). Across all $40{,}960$ samples, unpadded valid STFT yields $1 + \lfloor (40{,}960 - 400)/160 \rfloor = 254$ frames (2 fewer than nominal 256), giving $254 / 2 = 127$ pooled tokens. Because centering and codebook fitting run offline, neither interval measures time to the first audible reply.
 
 3. **Cascaded vs. native full-duplex TTFA budget**: A classic cascade waits serially across silence endpointing ($300\ \mathrm{ms}$), ASR finalization ($200\ \mathrm{ms}$), LLM first token ($350\ \mathrm{ms}$), TTS first packet ($220\ \mathrm{ms}$), and network buffering ($80\ \mathrm{ms}$), totaling $1150\ \mathrm{ms}$. For the first packet, add causal codec frames ($80\ \mathrm{ms}$), dual-stream stepping ($100\ \mathrm{ms}$), causal vocoding ($60\ \mathrm{ms}$), and network buffering ($80\ \mathrm{ms}$) for $320\ \mathrm{ms}$:
 

@@ -66,12 +66,64 @@ def _raw_code_ranges(text):
     return ranges
 
 
-def code_block_ranges(text):
-    """Root fences use the configured parser's exact fence grammar.
+_FENCE_OPEN_LINE_RE = re.compile(r"^( {0,8})(`{3,}|~{3,})([^\n]*)$")
+_LIST_ITEM_HEAD_RE = re.compile(r"^(?:[-*+]|\d+\.)[ \t]+\S")
 
-    This helper deliberately does not classify indentation; the actual block
-    parser does that when math is restored, including nested lists.
-    """
+
+def _fenced_block_spans(normalized):
+    """Locate closed fenced code blocks (root 0-3 spaces, or 4-8 spaces inside a list)."""
+    lines = normalized.splitlines(keepends=True)
+    line_offsets = []
+    pos = 0
+    for ln in lines:
+        line_offsets.append(pos)
+        pos += len(ln)
+
+    spans = []
+    in_list = False
+    i = 0
+    n = len(lines)
+    while i < n:
+        raw = lines[i]
+        stripped_nl = raw[:-1] if raw.endswith("\n") else raw
+        m_open = _FENCE_OPEN_LINE_RE.match(stripped_nl)
+        if m_open:
+            indent_len = len(m_open.group(1))
+            marker = m_open.group(2)
+            info = m_open.group(3)
+            valid_info = ("`" not in info) if marker[0] == "`" else True
+            if valid_info and (indent_len <= 3 or in_list):
+                close_re = re.compile(
+                    rf"^ {{0,8}}{re.escape(marker[0])}{{{len(marker)},}}[ \t]*$"
+                )
+                j = i + 1
+                while j < n:
+                    cand = lines[j][:-1] if lines[j].endswith("\n") else lines[j]
+                    if close_re.match(cand):
+                        end_off = line_offsets[j] + len(lines[j])
+                        spans.append((line_offsets[i], end_off, indent_len))
+                        if indent_len == 0:
+                            in_list = False
+                        i = j + 1
+                        break
+                    j += 1
+                else:
+                    i += 1
+                continue
+
+        if not stripped_nl.strip():
+            i += 1
+            continue
+        if _LIST_ITEM_HEAD_RE.match(stripped_nl):
+            in_list = True
+        elif not stripped_nl.startswith(" "):
+            in_list = False
+        i += 1
+    return spans
+
+
+def code_block_ranges(text):
+    """Locate raw <pre>/<code> ranges plus root and list-nested fenced code blocks."""
     ranges = _raw_code_ranges(text)
     # Normalize line endings exactly as Markdown does, retaining source offsets
     # so protected code and subsequent line-number diagnostics stay unchanged.
@@ -86,8 +138,10 @@ def code_block_ranges(text):
             normalized.append(char)
         offsets.append(index)
     normalized = "".join(normalized)
-    ranges.extend((offsets[m.start()], offsets[min(m.end(), len(normalized))])
-                  for m in FencedBlockPreprocessor.FENCED_BLOCK_RE.finditer(normalized + "\n"))
+    ranges.extend(
+        (offsets[start], offsets[min(end, len(normalized))])
+        for start, end, _indent in _fenced_block_spans(normalized)
+    )
     return ranges
 
 
@@ -346,81 +400,219 @@ def normalize_blockquote_lists(text):
 
 
 _TOP_LIST_ITEM_RE = re.compile(r"^(?:[-*+]|\d+\.)[ \t]+\S")
+_ORDERED_TOP_ITEM_RE = re.compile(r"^(\d+)\.[ \t]+\S")
 _NESTED_23_BULLET_RE = re.compile(r"^( {2,3})([-*+][ \t]+\S.*)$")
+_CONT_23_RE = re.compile(r"^( {2,3})(\S.*)$")
+_NON_PROSE_START_RE = re.compile(
+    r"^(?:#|>|\||`{3}|~{3}|<|!\[|[-*+][ \t]|\d+\.[ \t]|---+|\*\*\*+|___+)"
+)
 
 
-def normalize_nested_list_indent(text):
-    """Promote 2- or 3-space nested bullets inside top-level lists to 4 spaces.
+def _split_eol(raw_line):
+    if raw_line.endswith("\r\n"):
+        return raw_line[:-2], "\r\n"
+    if raw_line.endswith("\n"):
+        return raw_line[:-1], "\n"
+    if raw_line.endswith("\r"):
+        return raw_line[:-1], "\r"
+    return raw_line, ""
 
-    CommonMark/GFM allows 3-space nested bullets under ``1. `` items, whereas
-    Python-Markdown requires 4 spaces (default ``tab_length=4``) and otherwise
-    flattens nested ``- item`` lines inline into the parent paragraph. Applied
-    strictly outside fenced code blocks and raw ``<pre>``/``<code>`` blocks.
+
+def normalize_nested_list_indent(text, math_prefix=None):
+    """Promote 2- or 3-space list continuations/nested bullets to 4 spaces.
+
+    CommonMark/GFM allows 3-space nested bullets and continuations under ``1. ``
+    items, whereas Python-Markdown requires 4 spaces (default ``tab_length=4``).
+    Applied strictly outside fenced code blocks and raw ``<pre>``/``<code>`` blocks.
+    Also bridges a single unindented prose paragraph inside an ordered item when
+    preceded by indented continuation and followed directly by ``(N+1). ``.
     """
     ranges = _merge_ranges(code_block_ranges(text))
     starts = [a for a, _ in ranges]
     ends = [b for _, b in ranges]
 
+    def _is_non_prose(ln):
+        if _NON_PROSE_START_RE.match(ln):
+            return True
+        if math_prefix and ln.startswith(math_prefix):
+            return True
+        return False
+
+    raw_lines = text.splitlines(keepends=True)
+    offsets = []
+    pos = 0
+    for rl in raw_lines:
+        offsets.append(pos)
+        pos += len(rl)
+
     out = []
-    offset = 0
     in_top_list = False
     in_nested_23 = False
+    last_ol_num = None
+    saw_indented_cont = False
 
-    for raw_line in text.splitlines(keepends=True):
-        line_start = offset
-        offset += len(raw_line)
-        if raw_line.endswith("\r\n"):
-            line, eol = raw_line[:-2], "\r\n"
-        elif raw_line.endswith("\n"):
-            line, eol = raw_line[:-1], "\n"
-        elif raw_line.endswith("\r"):
-            line, eol = raw_line[:-1], "\r"
-        else:
-            line, eol = raw_line, ""
+    i = 0
+    n = len(raw_lines)
+    while i < n:
+        raw_line = raw_lines[i]
+        line_start = offsets[i]
+        line, eol = _split_eol(raw_line)
 
         if _inside_sorted_ranges(starts, ends, line_start):
+            r_idx = bisect_right(starts, line_start) - 1
+            r_start, r_end = starts[r_idx], ends[r_idx]
+            open_indent = len(text[r_start:r_end]) - len(text[r_start:r_end].lstrip(" "))
+            if in_top_list and open_indent > 0:
+                pad = " " * max(0, 4 - open_indent)
+                while i < n and offsets[i] < r_end:
+                    cl, ce = _split_eol(raw_lines[i])
+                    out.append((pad + cl + ce) if cl.strip() else raw_lines[i])
+                    i += 1
+                in_nested_23 = False
+                saw_indented_cont = True
+                continue
             in_top_list = False
             in_nested_23 = False
+            last_ol_num = None
+            saw_indented_cont = False
             out.append(raw_line)
+            i += 1
             continue
 
         if not line.strip():
             in_nested_23 = False
             out.append(raw_line)
+            i += 1
+            continue
+
+        m_ol = _ORDERED_TOP_ITEM_RE.match(line)
+        if m_ol:
+            in_top_list = True
+            in_nested_23 = False
+            last_ol_num = int(m_ol.group(1))
+            saw_indented_cont = False
+            out.append(raw_line)
+            i += 1
             continue
 
         if _TOP_LIST_ITEM_RE.match(line):
             in_top_list = True
             in_nested_23 = False
+            last_ol_num = None
+            saw_indented_cont = False
             out.append(raw_line)
+            i += 1
             continue
 
         if in_top_list:
             m_nested = _NESTED_23_BULLET_RE.match(line)
             if m_nested:
                 in_nested_23 = True
+                saw_indented_cont = True
                 out.append("    " + m_nested.group(2) + eol)
+                i += 1
                 continue
             if line.startswith(" "):
                 if in_nested_23 and re.match(r"^ {4,5}\S", line):
+                    saw_indented_cont = True
                     out.append("  " + line + eol)
+                elif not in_nested_23 and (m_cont := _CONT_23_RE.match(line)):
+                    saw_indented_cont = True
+                    out.append("    " + m_cont.group(2) + eol)
                 else:
+                    saw_indented_cont = True
                     out.append(raw_line)
+                i += 1
                 continue
+            if (
+                last_ol_num is not None
+                and saw_indented_cont
+                and not _is_non_prose(line)
+            ):
+                j = i + 1
+                while j < n:
+                    jl, _ = _split_eol(raw_lines[j])
+                    if not jl.strip():
+                        break
+                    if (
+                        jl.startswith(" ")
+                        or _is_non_prose(jl)
+                        or _inside_sorted_ranges(starts, ends, offsets[j])
+                    ):
+                        j = -1
+                        break
+                    j += 1
+                if j != -1:
+                    k = j
+                    while k < n and not _split_eol(raw_lines[k])[0].strip():
+                        k += 1
+                    if k < n:
+                        kl, _ = _split_eol(raw_lines[k])
+                        m_next = _ORDERED_TOP_ITEM_RE.match(kl)
+                        if m_next and int(m_next.group(1)) == last_ol_num + 1:
+                            for idx in range(i, j):
+                                pl, pe = _split_eol(raw_lines[idx])
+                                out.append("    " + pl + pe)
+                            i = j
+                            continue
             # Non-indented non-list line terminates the top-level list
             in_top_list = False
             in_nested_23 = False
+            last_ol_num = None
+            saw_indented_cont = False
 
         out.append(raw_line)
+        i += 1
 
     return "".join(out)
+
+
+def _shield_indented_fences(text):
+    """Pre-render indented fenced code blocks so Python-Markdown keeps <pre><code> inside <li>."""
+    normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+    indented_spans = [
+        (start, end, indent_len)
+        for start, end, indent_len in _fenced_block_spans(normalized)
+        if indent_len > 0
+    ]
+    if not indented_spans:
+        return text, None
+
+    ifence_repo = _Stash(normalized, "IFENCE")
+    ordered = []
+    tokens = []
+    for start, end, indent_len in indented_spans:
+        block = normalized[start:end]
+        dedented_lines = []
+        for raw_ln in block.splitlines(keepends=True):
+            ln, eol = _split_eol(raw_ln)
+            strip_n = min(indent_len, len(ln) - len(ln.lstrip(" ")))
+            dedented_lines.append(ln[strip_n:] + (eol or "\n"))
+        rendered_pre = markdown.markdown("".join(dedented_lines), extensions=("fenced_code",))
+        tok = ifence_repo.stash(rendered_pre)
+        ordered.append((start, end))
+        tokens.append(f"\n{' ' * max(4, indent_len)}{tok}\n\n")
+    return _replace_non_overlapping(normalized, ordered, tokens), ifence_repo
+
+
+def _unshield_indented_fences(html, ifence_repo):
+    if ifence_repo is None:
+        return html
+    html = re.sub(
+        r"<p>\s*" + re.escape(ifence_repo.prefix) + r"(\d+)@@\s*</p>",
+        lambda m: ifence_repo[int(m[1])],
+        html,
+    )
+    return ifence_repo.substitute(html)
 
 
 def render_markdown(text):
     protected, repo = shield_math(text)
     protected = normalize_blockquote_lists(protected)
-    protected = normalize_nested_list_indent(protected)
+    protected = normalize_nested_list_indent(protected, math_prefix=repo.prefix)
+    protected, ifence_repo = _shield_indented_fences(protected)
     html = markdown.markdown(protected, extensions=MARKDOWN_EXTENSIONS)
+    html = _unshield_indented_fences(html, ifence_repo)
     return unshield_math(html, repo)
 
 

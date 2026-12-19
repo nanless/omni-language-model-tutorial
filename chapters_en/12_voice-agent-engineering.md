@@ -312,11 +312,11 @@ Without sacrificing cascaded text control, production stacks reclaim `250–400 
 
 1. **Preemptive / Speculative Generation**: Pioneered by Deepgram Flux's `EagerEndOfTurn` and LiveKit Agents pre-generation, the orchestrator kicks off LLM prefill and first-token decoding $T_{\mathrm{lead}}$ early upon detecting high semantic completion rather than waiting for full silence expiry. If the user resumes speaking (`TurnResumed`) with false-alarm rate $p_{\mathrm{res}}$ and each discarded speculation costs fraction $r_{\mathrm{spec}}$ of a normal turn, expected latency savings and compute multiplier follow:
 
-$$\Delta L_{\mathrm{eager}} = (1 - p_{\mathrm{res}})\min\!\left(T_{\mathrm{lead}},\, L_{\mathrm{TTFT}}\right), \qquad \kappa_{\mathrm{comp}} = 1 + p_{\mathrm{res}}\, r_{\mathrm{spec}} \tag{12-6}$$
+    $$\Delta L_{\mathrm{eager}} = (1 - p_{\mathrm{res}})\min\!\left(T_{\mathrm{lead}},\, L_{\mathrm{TTFT}}\right), \qquad \kappa_{\mathrm{comp}} = 1 + p_{\mathrm{res}}\, r_{\mathrm{spec}} \tag{12-6}$$
 
-In experiment `E12-03` (`680 ms` baseline, `190 ms` TTFT, $T_{\mathrm{lead}} = 160\ \mathrm{ms}$, $r_{\mathrm{spec}} = 0.65$), a `10%` false-resume rate spends just **`6.5%`** extra text-LLM compute ($\kappa_{\mathrm{comp}}=1.065$) to shave **`144.0 ms`** off end-to-end V2V.
+    In experiment `E12-03` (`680 ms` baseline, `190 ms` TTFT, $T_{\mathrm{lead}} = 160\ \mathrm{ms}$, $r_{\mathrm{spec}} = 0.65$), a `10%` false-resume rate spends just **`6.5%`** extra text-LLM compute ($\kappa_{\mathrm{comp}}=1.065$) to shave **`144.0 ms`** off end-to-end V2V.
 
-Even at a `25%` false-resume rate, net savings remain `120.0 ms` (`1.1625×` compute). Because text LLMs represent under `2%` of cascaded call cost, trading tiny text compute for wall-clock latency is remarkably profitable.
+    Even at a `25%` false-resume rate, net savings remain `120.0 ms` (`1.1625×` compute). Because text LLMs represent under `2%` of cascaded call cost, trading tiny text compute for wall-clock latency is remarkably profitable.
 
 2. **Adaptive First-Clause Chunking & Stateful TTS Continuation**: Streaming LLMs emit token by token; feeding 1–2 word fragments to TTS ruins prosody, while waiting for a full 14-word sentence wastes hundreds of milliseconds. Production pipelines execute three steps: first sanitize upstream text (stripping Markdown while protecting `$4.50` and `Dr. Smith`, Chapter 6); second apply **short first chunk + full subsequent clauses**—dispatching the first $N_1$ words (e.g., 4 words or first comma) immediately so its acoustic playback window $T_{\mathrm{play},1} = N_1 / r_{\mathrm{spk}}$ hides generation and synthesis of the remainder:
 
@@ -786,15 +786,15 @@ Production observability cross-verifies **server-side code telemetry** against *
 
 1. **Hierarchical OpenTelemetry (OTel) Span Trees**: LiveKit Agents (aligned with OTel GenAI conventions and automatic `lk.pii.*` scrubbing) and Pipecat (`setup_tracing()`) export structured traces to Langfuse, Arize Phoenix, or Datadog. On our **"flight rebooking"** call, one complete turn span tree looks like this:
 
-```text
-voice_session (codec=opus, room=flight_9021)
- └─ conversation_turn #1 (v2v_otel=450 ms, s_var_top=llm:48%)
-     ├─ vad.end_of_speech        [0–90 ms]
-     ├─ stt.final                [90–185 ms]  "Reschedule tomorrow's flight to 10 AM"
-     ├─ memory.prefetch_lookup   [185–186 ms] speculative_hit=true (1 ms!)
-     ├─ llm.generate             [186–340 ms] cached_tokens=4200, tool=search_flight
-     └─ tts.synthesize           [340–450 ms] chars_gen=110, chars_played=34 (waste=223%)
-```
+    ```text
+    voice_session (codec=opus, room=flight_9021)
+     └─ conversation_turn #1 (v2v_otel=450 ms, s_var_top=llm:48%)
+         ├─ vad.end_of_speech        [0–90 ms]
+         ├─ stt.final                [90–185 ms]  "Reschedule tomorrow's flight to 10 AM"
+         ├─ memory.prefetch_lookup   [185–186 ms] speculative_hit=true (1 ms!)
+         ├─ llm.generate             [186–340 ms] cached_tokens=4200, tool=search_flight
+         └─ tts.synthesize           [340–450 ms] chars_gen=110, chars_played=34 (waste=223%)
+    ```
 
 2. **Edge Dual-Channel Stereo Forensics & Independent Energy Clock**: Server OTel suffers one fundamental physical blind spot—the server only knows when bytes hit its NIC, never **when sound actually exits the caller's speaker** after WAN transit, adaptive jitter buffering, and OS audio rendering, nor can it independently disprove phantom transcripts.
 
@@ -884,8 +884,8 @@ Each hop's median is simply its floor $f_i$ plus its excess median $m_i$. Add th
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Relative latency reduction**: $1 - 295.0 / 785.0 = 490.0 / 785.0 = \mathbf{62.42\%}$.
-3. **Takeaway & common pitfall**: Native S2S wins primarily by removing text finalization and inter-module serialization hops rather than magic single-step speed. Never promise this sum of medians as production `P50` or `P95`—see the stark reversal in `E12-02`.
+1. **Relative latency reduction**: $1 - 295.0 / 785.0 = 490.0 / 785.0 = \mathbf{62.42\%}$.
+2. **Takeaway & common pitfall**: Native S2S wins primarily by removing text finalization and inter-module serialization hops rather than magic single-step speed. Never promise this sum of medians as production `P50` or `P95`—see the stark reversal in `E12-02`.
 
 </details>
 
@@ -919,7 +919,7 @@ Recall the shifted log-normal hop mean $\mu_i = f_i + m_i \exp(\sigma_i^2 / 2)$:
 | **Optimized cascade (7 hops)** | $370.0\ \mathrm{ms}$ | — | $421.4\ \mathrm{ms}$ | — | Well under $800\ \mathrm{ms}$ |
 | **Native S2S (4 hops)** | $295.0\ \mathrm{ms}$ | $297.8\ \mathrm{ms}$ | $343.9\ \mathrm{ms}$ | — | $\le 500\ \mathrm{ms}$: $100.0\%$ |
 
-3. **Takeaway & common pitfall**: Typical cascade `P95 / median sum = 927.6 / 785.0 = 1.182×`, causing over half of turns to breach an `800 ms` SLA despite an apparently safe median sum. Always sign off on end-to-end `P95 / P99`.
+1. **Takeaway & common pitfall**: Typical cascade `P95 / median sum = 927.6 / 785.0 = 1.182×`, causing over half of turns to breach an `800 ms` SLA despite an apparently safe median sum. Always sign off on end-to-end `P95 / P99`.
 
 </details>
 
@@ -954,9 +954,9 @@ $$\mathrm{TTFA}_{\mathrm{clause}} = \frac{4}{35}\times 1000 + 100.0 = 214.3\ \ma
 <details>
 <summary>✅ Final Answer</summary>
 
-Net TTFA savings equal $500.0 - 214.3 = \mathbf{285.7\ \mathrm{ms}}$. The opening 4 words play for $4 / 2.6 \times 1000 = \mathbf{1{,}538.5\ \mathrm{ms}}$, effortlessly hiding the **`862.6 ms`** (`285.7 ms` LLM + `576.9 ms` TTS) required to prepare the remaining 10 words.
+1. **Seamless handoff check**: Net TTFA savings equal $500.0 - 214.3 = \mathbf{285.7\ \mathrm{ms}}$. The opening 4 words play for $4 / 2.6 \times 1000 = \mathbf{1{,}538.5\ \mathrm{ms}}$, effortlessly hiding the **`862.6 ms`** (`285.7 ms` LLM + `576.9 ms` TTS) required to prepare the remaining 10 words.
 
-3. **Takeaway**: Pairing these two pure-software optimizations removes over `400 ms` from cascade latency for under `17%` extra cheap text compute.
+2. **Takeaway**: Pairing these two pure-software optimizations removes over `400 ms` from cascade latency for under `17%` extra cheap text compute.
 
 </details>
 
@@ -983,7 +983,7 @@ Compare against Figure 149: WebRTC conceals missing frames locally without waiti
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **WebSocket (TCP HoL blocking)**:
+1. **WebSocket (TCP HoL blocking)**:
    - **At `2%` loss**: TCP `P95` climbs to **`208.0 ms`** (`2.60×` WebRTC);
    - **At `5%` loss**: TCP `P95` jumps to **`248.0 ms`** (**`3.10×`** WebRTC), `P99` hits **`353.6 ms`**, and the 30-second stream suffers **`61` audible freezes**.
 
@@ -1017,7 +1017,7 @@ Why split voiced and unvoiced branches? Periodic vowels extrapolate cleanly by r
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Takeaway & common pitfall**: A `+1.00 dB` waveform SNR gain looks modest on paper, yet cutting LSD from `0.79` to `0.46 dB` and slashing boundary click MSE by **`75.46%`** (`92.70%` on the companion WAV pair) transforms perceived smoothness—audition `ch12_loss5_zerofill.wav` vs. `ch12_loss5_linear_plc.wav` directly.
+1. **Takeaway & common pitfall**: A `+1.00 dB` waveform SNR gain looks modest on paper, yet cutting LSD from `0.79` to `0.46 dB` and slashing boundary click MSE by **`75.46%`** (`92.70%` on the companion WAV pair) transforms perceived smoothness—audition `ch12_loss5_zerofill.wav` vs. `ch12_loss5_linear_plc.wav` directly.
 
 </details>
 
@@ -1044,7 +1044,7 @@ Compare the fricative burst band `[4.5, 6.6] kHz` directly against each channel'
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Channel truncation comparison**:
+1. **Channel truncation comparison**:
    - **Bluetooth HFP 1.6 mSBC (`7 kHz` wideband)**: Passband fully covers the sibilant burst, retaining **`100.0%`** of fricative energy;
    - **PSTN G.711 & Bluetooth HFP 1.5 CVSD (`3.4 kHz` narrowband)**: The `3.4 kHz` brick wall wipes out the band completely, dropping survival to **`0.0%`** (**`-112.76 dB` at the numerical floor** attenuation).
 
@@ -1079,7 +1079,7 @@ Uniform quantization holds noise power constant, so every `6 dB` drop in signal 
 | **Loud vowel ($-6.0\ \mathrm{dBFS}$)** | $43.60\ \mathrm{dB}$ | $38.96\ \mathrm{dB}$ | $-4.64\ \mathrm{dB}$ |
 | **Soft consonant ($-32.0\ \mathrm{dBFS}$)** | $18.74\ \mathrm{dB}$ | $36.23\ \mathrm{dB}$ | **$+17.48\ \mathrm{dB}$** |
 
-3. **Takeaway & common pitfall**: Across a `26 dB` level drop, linear PCM loses `24.86 dB` SQNR while $\mu$-law slips only `2.73 dB`, winning by **`+17.48 dB`** on quiet consonants. Treating raw telephony $\mu$-law bytes as linear PCM causes severe distortion.
+1. **Takeaway & common pitfall**: Across a `26 dB` level drop, linear PCM loses `24.86 dB` SQNR while $\mu$-law slips only `2.73 dB`, winning by **`+17.48 dB`** on quiet consonants. Treating raw telephony $\mu$-law bytes as linear PCM causes severe distortion.
 
 </details>
 
@@ -1108,7 +1108,7 @@ Simulate a 1-second hands-free clip where the far-end agent speaks and the near-
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **48-tap NLMS cold-start convergence**: Opening `250 ms` transient ERLE averages only **`8.94 dB`**, before converging to **`29.11 dB`** over the final `250 ms`.
+1. **48-tap NLMS cold-start convergence**: Opening `250 ms` transient ERLE averages only **`8.94 dB`**, before converging to **`29.11 dB`** over the final `250 ms`.
 
 </details>
 
@@ -1135,10 +1135,10 @@ Check word 7's played coverage: words 1–6 end at $6 \times 333.3 = 1{,}999.8\ 
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Rollback granularity comparison (Eq. `(12-10)`)**:
+1. **Rollback granularity comparison (Eq. `(12-10)`)**:
    - **OpenAI `audio_end_ms` ($\theta_{\mathrm{cov}} = 50\%$)**: Word 6 ends at `1,999.8 ms` (kept); word 7 plays only $(2{,}150.0 - 1{,}999.8) / 333.3 = 45.1\% < 50\%$ (pruned) $\implies$ retains **`6` words**, `0` phantom words;
    - **Twilio `mark` rollback**: `m0` (words 1–4) finishes at `1,333.2 ms` (acked), while `m1` (words 5–8, ending `2,666.4 ms`) is unacked $\implies$ conservatively retains **`4` words**, `0` phantom words.
-3. **Naive phantom ratio & TTS waste (Eq. `(12-11)`)**: Without rollback, 18 unheard words persist in history—a **`75.0%`** phantom-word share (unplayed duration share $(7999.2 - 2150.0)/7999.2 = 73.1\%$). Single-turn TTS waste reaches $(110 - 34) / 34 = \mathbf{223.53\%}$.
+2. **Naive phantom ratio & TTS waste (Eq. `(12-11)`)**: Without rollback, 18 unheard words persist in history—a **`75.0%`** phantom-word share (unplayed duration share $(7999.2 - 2150.0)/7999.2 = 73.1\%$). Single-turn TTS waste reaches $(110 - 34) / 34 = \mathbf{223.53\%}$.
 
 </details>
 
@@ -1172,10 +1172,10 @@ Map `SILENT` (write quietly to context), `WHEN_IDLE` (queue until end-of-sentenc
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **`900 ms` (`c_flight`, `WHEN_IDLE`)**: Because the agent is mid-sentence, the result queues until playback finishes.
-3. **`1100 ms` (`c_fraud`, `INTERRUPT`)**: High-priority fraud alert preempts speech immediately and announces aloud.
-4. **`2800 ms` filler watchdog**: `c_slow` has waited $2800 - 1200 = 1600 \ge 1500\ \mathrm{ms}$, so only `c_slow` emits a transitional holding filler.
-5. **`3000 ms` sentence completion**: Once the agent becomes idle, queued `c_flight` flushes automatically.
+1. **`900 ms` (`c_flight`, `WHEN_IDLE`)**: Because the agent is mid-sentence, the result queues until playback finishes.
+2. **`1100 ms` (`c_fraud`, `INTERRUPT`)**: High-priority fraud alert preempts speech immediately and announces aloud.
+3. **`2800 ms` filler watchdog**: `c_slow` has waited $2800 - 1200 = 1600 \ge 1500\ \mathrm{ms}$, so only `c_slow` emits a transitional holding filler.
+4. **`3000 ms` sentence completion**: Once the agent becomes idle, queued `c_flight` flushes automatically.
 
 </details>
 
@@ -1207,7 +1207,7 @@ Check Eq. `(12-2)`: `fork` never bumps $g$ and passes via $b_{\mathrm{fork}} = 1
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Chunk-structure accounting (Eq. `(12-1)`)**:
+1. **Chunk-structure accounting (Eq. `(12-1)`)**:
    - 10 chunks in total: `listen` 4, `speak` 5, `interrupt` 1;
    - $N_{\mathrm{tot}} = 0 + 8 + 4 + 0 + 0 + 12 + 0 + 6 + 0 + 9 = \mathbf{39}$ text tokens, with $N_t = 0$ in 5 chunks;
    - mean $N_t$ over `speak` chunks $= 39 / 5 = \mathbf{7.8}$;
@@ -1248,7 +1248,7 @@ First compute heard characters per minute ($0.40 \times 850 = 340$), multiply by
 | **Standard PSTN (`20%` waste)** | $\$0.0065$ | $\$0.00036$ ($1.00\%$) | $\$0.01632$ ($45.7\%$) | $\$0.0125$ | **$\$0.0357/\mathrm{min}$** |
 | **Standard PSTN (`35%` high barge-in)** | $\$0.0065$ | $\$0.00036$ ($0.95\%$) | $\$0.01836$ ($48.7\%$) | $\$0.0125$ | **$\$0.0377/\mathrm{min}$** |
 
-3. **Takeaway**: Text LLMs account for just `1%–2%` of cascaded spend; tightening TTS pre-buffering and migrating to direct SIP trunking saves far more than shrinking the text model.
+1. **Takeaway**: Text LLMs account for just `1%–2%` of cascaded spend; tightening TTS pre-buffering and migrating to direct SIP trunking saves far more than shrinking the text model.
 
 </details>
 
@@ -1281,6 +1281,7 @@ The engine is the triangular sum $\frac{K(K-1)}{2}\Delta_{\mathrm{hist}}$: split
 <details>
 <summary>✅ Final Answer</summary>
 
+1. **10-turn cached vs. cache-busted baseline**: **`$0.0431/min`** cached vs. **`$0.1520/min`** cache-busted (**`3.52×`**).
 2. **25 rapid turns cache-busted**: $\Delta_{\mathrm{hist}} = 48 + 96 = 144$, so re-sent history jumps to $300 \times 144 = 43{,}200$ tokens ($\$1.3824$) + fresh/out audio $\$0.1920$ + text $\$0.1096$ = $\$1.6840$ $\implies$ **`$0.3368/min`** (**`7.81×`** the cached 10-turn baseline!).
 3. **Economy and two-tier examples.** Cached `mini` costs **`$0.0134/min`**, while continuous 10-turn `gpt-live-1.1` combines `$0.0500/min` active frontend with a fixed `$0.0080/min` backend allowance for **`$0.0580/min`**. The 10-minute, 20-turn script example also changes the backend prompt from 2,000 to 1,500 tokens and the output from 160 to 150 tokens per turn. Gemini 4 Live runs `$0.0540/min` versus `gpt-live-1.1` at `$0.0563/min` cached and `$0.0755/min` uncached.
 
@@ -1315,8 +1316,8 @@ Per-turn history growth is $\Delta_{\mathrm{hist}} = 750 + 300 = 1{,}050$. Acros
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **40 turns with sliding compression**: Triggering above `25,000` compacts media history back to `7,000` tokens, trimming re-sent audio to `527,450` tokens and pulling cost back to **`$0.0930/min`**—saving **`31.98%`**.
-3. **`1 FPS` low-resolution video tax**: At `1 FPS × 70 = 2,100` video tokens per `30 s` turn, fresh plus re-sent video over 10 turns totals $(10 + 45) \times 2{,}100 = 115{,}500$ tokens (`$0.1155`), adding **`+$0.0231/min`**.
+1. **40 turns with sliding compression**: Triggering above `25,000` compacts media history back to `7,000` tokens, trimming re-sent audio to `527,450` tokens and pulling cost back to **`$0.0930/min`**—saving **`31.98%`**.
+2. **`1 FPS` low-resolution video tax**: At `1 FPS × 70 = 2,100` video tokens per `30 s` turn, fresh plus re-sent video over 10 turns totals $(10 + 45) \times 2{,}100 = 115{,}500$ tokens (`$0.1155`), adding **`+$0.0231/min`**.
 
 </details>
 
@@ -1347,11 +1348,11 @@ Separate transport from compute. Solve the metered and reserved branches, then t
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Pure compute unit cost & low-volume HA floor**:
+1. **Pure compute unit cost & low-volume HA floor**:
    - Continuous duplex FP16: $3.50 / (60 \times 4.5 \times 0.35) = \mathbf{\$0.0370/\mathrm{min}}$;
    - Decoupled FP8 `vLLM-Omni`: $3.50 / (60 \times 42 \times 0.35) \approx \mathbf{\$0.0040/\mathrm{min}}$;
    - 2-GPU HA floor at `50,000 min/mo`: $(2 \times 3.50 \times 730) / 50{,}000 = 5{,}110 / 50{,}000 = \mathbf{\$0.1022/\mathrm{min}}$.
-3. **Two-GPU floor.** Infer $c_{\mathrm{trans}}=0.006-c_{\mathrm{comp}}$ using $c_{\mathrm{comp}}=3.50/(60\times 42\times 0.35)$ and set $H_{\mathrm{HA}}=5{,}110$. The second branch binds for all tiers; divide 20,110 by $c_{\mathrm{API}}-c_{\mathrm{trans}}$. The standard crossing is 609,980.74 minutes before rounding up.
+2. **Two-GPU floor.** Infer $c_{\mathrm{trans}}=0.006-c_{\mathrm{comp}}$ using $c_{\mathrm{comp}}=3.50/(60\times 42\times 0.35)$ and set $H_{\mathrm{HA}}=5{,}110$. The second branch binds for all tiers; divide 20,110 by $c_{\mathrm{API}}-c_{\mathrm{trans}}$. The standard crossing is 609,980.74 minutes before rounding up.
    - `$0.060/min` → `346,915 min/mo`
    - `$0.035/min` → `609,981 min/mo`
    - `$0.020/min` → `1,119,197 min/mo`
@@ -1383,7 +1384,7 @@ Start with fixed latency, then account for the tail above 451 ms.
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Random latency.** Let $S$ be the standard normal survival function and $z=\ln(451/155)/0.25$. Integrating the excess gives hit mean $1+mS(z-0.25)-451S(z)=1.000246$ ms. Weight hit and miss means by their probabilities. For completion rates use $P(Q<550)$ and $P(Q<100)$. The 50% and 85% cases give 80.4602 ms with 51.99% and 24.8382 ms with 85.60%. At 85%, 4,000 trials with seed 1016 yield median 1.0 ms, mean 24.2 ms and 85.95% completion.
+1. **Random latency.** Let $S$ be the standard normal survival function and $z=\ln(451/155)/0.25$. Integrating the excess gives hit mean $1+mS(z-0.25)-451S(z)=1.000246$ ms. Weight hit and miss means by their probabilities. For completion rates use $P(Q<550)$ and $P(Q<100)$. The 50% and 85% cases give 80.4602 ms with 51.99% and 24.8382 ms with 85.60%. At 85%, 4,000 trials with seed 1016 yield median 1.0 ms, mean 24.2 ms and 85.95% completion.
 
 </details>
 
@@ -1417,7 +1418,7 @@ Compare the two Gaussian means `0.32` and `0.76`: their midpoint sits at `(0.32 
 | $0.55$ | Balanced sweet spot | **$5.0\%$** | **$96.5\%$** | $3.5\%$ |
 | $0.80$ | Too sluggish | Very low | $40.0\%$ | **$60.0\%$** |
 
-3. **Common pitfall**: Lumping polite backchannels ("mm-hmm") and genuine corrections into one aggregate "interruption rate" masks catastrophic false-stop rates behind high recall.
+1. **Common pitfall**: Lumping polite backchannels ("mm-hmm") and genuine corrections into one aggregate "interruption rate" masks catastrophic false-stop rates behind high recall.
 
 </details>
 
@@ -1444,8 +1445,8 @@ Sketch `Ch0` and `Ch1` on a single `0–3 s` axis: Turn 1 V2V is `Ch1 onset - Ch
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Server OTel edge blind spot**: $\Delta_{\mathrm{blind}} = 560.0 - 450.0 = \mathbf{110.0\ \mathrm{ms}}$—capturing the downlink network, jitter buffer, and OS render gap between server packet dispatch (`1.35 s`) and acoustic onset (`1.46 s`).
-3. **True barge-in stop & overlap**: User Turn 2 starts at `2.10 s` and agent audio silences at `2.32 s` $\implies T_{\mathrm{barge}}^{\mathrm{true}} = T_{\mathrm{ovl}} = (2.32 - 2.10) \times 1000 = \mathbf{220.0\ \mathrm{ms}}$.
+1. **Server OTel edge blind spot**: $\Delta_{\mathrm{blind}} = 560.0 - 450.0 = \mathbf{110.0\ \mathrm{ms}}$—capturing the downlink network, jitter buffer, and OS render gap between server packet dispatch (`1.35 s`) and acoustic onset (`1.46 s`).
+2. **True barge-in stop & overlap**: User Turn 2 starts at `2.10 s` and agent audio silences at `2.32 s` $\implies T_{\mathrm{barge}}^{\mathrm{true}} = T_{\mathrm{ovl}} = (2.32 - 2.10) \times 1000 = \mathbf{220.0\ \mathrm{ms}}$.
 
 </details>
 

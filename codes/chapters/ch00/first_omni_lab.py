@@ -10,10 +10,97 @@ Demonstrates:
 from __future__ import annotations
 
 import argparse
+import math
 from pathlib import Path
 from typing import Any
 import wave
 import numpy as np
+
+MAX_Q_STAGES = 32
+MAX_BITS = 16
+
+
+def _validate_lab_params(
+    *,
+    fs: int,
+    dur: float,
+    n_fft: int,
+    hop: int,
+    n_mels: int = 40,
+    pool: int,
+    q_max: int,
+    bits: int,
+    vad_eot: float,
+) -> tuple[int, int, int]:
+    """Validate CLI and API parameters before running synthesis or k-means.
+
+    Returns ``(n_samples, n_frames, t_tok)`` when valid; raises ``ValueError`` with a
+    concise pedagogical message otherwise.
+    """
+    if isinstance(fs, bool) or not isinstance(fs, int) or fs < 1:
+        raise ValueError(f"fs must be a positive integer sample rate in Hz (>= 1, got {fs!r}).")
+    if isinstance(dur, bool) or not isinstance(dur, (int, float)) or not math.isfinite(dur) or dur <= 0.0:
+        raise ValueError(f"dur must be a finite positive duration in seconds (> 0, got {dur!r}).")
+    if isinstance(n_fft, bool) or not isinstance(n_fft, int) or n_fft < 2:
+        raise ValueError(f"n_fft must be an integer FFT window length >= 2 (got {n_fft!r}).")
+    if isinstance(hop, bool) or not isinstance(hop, int) or hop < 1:
+        raise ValueError(f"hop must be a positive integer STFT hop length >= 1 (got {hop!r}).")
+    if isinstance(n_mels, bool) or not isinstance(n_mels, int) or n_mels < 1:
+        raise ValueError(f"n_mels must be a positive integer Mel band count >= 1 (got {n_mels!r}).")
+
+    n = int(round(fs * dur))
+    n_frames = 1 + (n - n_fft) // hop
+    if n_frames < 1:
+        raise ValueError(
+            f"Utterance is too short ({n} samples) for n_fft={n_fft}, hop={hop} (yields {n_frames} frames)."
+        )
+
+    if pool < 1:
+        raise ValueError(
+            f"--pool must be a positive integer frame-pooling stride (>= 1, got {pool}). "
+            "Try comparing --pool 1 (100 Hz), --pool 2 (50 Hz), and --pool 8 (12.5 Hz)."
+        )
+    if pool > n_frames:
+        raise ValueError(
+            f"--pool {pool} exceeds the {n_frames} available 100 Hz Mel frames for this {dur:.2f} s utterance "
+            f"(leaves 0 pooled frames). Choose 1 <= --pool <= {n_frames}; try --pool 2 (50 Hz) or --pool 8 (12.5 Hz)."
+        )
+
+    if q_max < 1 or q_max > MAX_Q_STAGES:
+        raise ValueError(
+            f"--q-max must be between 1 and {MAX_Q_STAGES} (got {q_max}). "
+            "This lab fits Q=1..q_max sequential RVQ residual stages; try --q-max 4 or --q-max 8."
+        )
+
+    if bits < 1 or bits > MAX_BITS:
+        raise ValueError(
+            f"--bits must be between 1 and {MAX_BITS} (got {bits}) so codebook size K = 2**bits is valid "
+            "(2..65536). Try --bits 2 (K=4) or --bits 3 (K=8)."
+        )
+
+    if isinstance(vad_eot, bool) or not math.isfinite(vad_eot) or vad_eot < 0.0:
+        raise ValueError(
+            f"--vad-eot must be a finite non-negative number of milliseconds (got {vad_eot}). "
+            "Try --vad-eot 300 (default) or --vad-eot 150."
+        )
+
+    t_tok = n_frames // pool
+    k_size = 1 << bits
+    if k_size > t_tok:
+        if t_tok < 2:
+            raise ValueError(
+                f"--pool {pool} leaves only {t_tok} pooled frame(s) out of {n_frames} Mel frames, "
+                f"which is fewer than the minimum codebook size K=2 (--bits 1). "
+                f"Reduce --pool (e.g., --pool {n_frames // 2} or lower; default is --pool 2)."
+            )
+        max_bits_for_pool = min(MAX_BITS, int(math.floor(math.log2(t_tok))))
+        raise ValueError(
+            f"Codebook size K = 2**{bits} = {k_size} exceeds available pooled frames "
+            f"(t_tok = {t_tok} at --pool {pool}). Deterministic k-means needs at least K distinct frames; "
+            f"lower --bits (up to --bits {max_bits_for_pool}) or reduce --pool (e.g., default --pool 2 --bits 3)."
+        )
+
+    return n, n_frames, t_tok
 
 
 def run_first_omni_lab(
@@ -32,10 +119,20 @@ def run_first_omni_lab(
     quiet: bool = False,
 ) -> dict[str, Any]:
     """Execute the 00a starter RVQ + TTFA lab and return structured metrics."""
+    n, n_frames, t_tok = _validate_lab_params(
+        fs=fs,
+        dur=dur,
+        n_fft=n_fft,
+        hop=hop,
+        n_mels=n_mels,
+        pool=pool,
+        q_max=q_max,
+        bits=bits,
+        vad_eot=vad_eot,
+    )
     rng = np.random.default_rng(seed)
 
     # 1. Synthesize a 16 kHz four-vowel waveform (/a/ -> /i/ -> /u/ -> /e/)
-    n = int(round(fs * dur))
     t = np.arange(n, dtype=np.float64) / fs
 
     f0 = 135.0 + 35.0 * np.sin(2.0 * np.pi * 0.75 * t) + 12.0 * np.cos(2.0 * np.pi * 1.9 * t)
@@ -71,7 +168,6 @@ def run_first_omni_lab(
 
     # 2. Compute 100 Hz Log-Mel spectrogram, then pool to f_tok = (fs / hop) / pool
     win = 0.5 - 0.5 * np.cos(2.0 * np.pi * np.arange(n_fft) / n_fft)
-    n_frames = 1 + (n - n_fft) // hop
     frames = np.empty((n_frames, n_fft), dtype=np.float64)
     for i in range(n_frames):
         start = i * hop
@@ -93,7 +189,6 @@ def run_first_omni_lab(
 
     log_mel = np.log(np.maximum(fb @ power, 1e-10))
     f_tok = (fs / hop) / pool
-    t_tok = n_frames // pool
 
     ref = log_mel[:, : t_tok * pool].copy()
     ref -= ref.mean(axis=1, keepdims=True)
@@ -171,14 +266,60 @@ def run_first_omni_lab(
     }
 
 
+def build_parser() -> argparse.ArgumentParser:
+    """Build the CLI parser for Chapter 00a First Omni Lab."""
+    parser = argparse.ArgumentParser(
+        description="Chapter 00a First Omni Lab (in-frame RVQ + TTFA budget)."
+    )
+    parser.add_argument(
+        "--pool",
+        type=int,
+        default=2,
+        help="Temporal pooling factor (positive int, 1..254 for 2.56 s; 2 -> 50 Hz, 8 -> 12.5 Hz).",
+    )
+    parser.add_argument(
+        "--q-max",
+        type=int,
+        default=8,
+        help=f"Number of RVQ residual stages (1..{MAX_Q_STAGES}).",
+    )
+    parser.add_argument(
+        "--bits",
+        type=int,
+        default=3,
+        help=f"Bits per codebook stage (1..{MAX_BITS}, K = 2**bits <= pooled frames).",
+    )
+    parser.add_argument(
+        "--vad-eot",
+        type=float,
+        default=300.0,
+        help="Cascaded silence endpoint wait in ms (>= 0).",
+    )
+    parser.add_argument(
+        "--save-wav",
+        action="store_true",
+        help="Write 16 kHz playable first_vowel.wav.",
+    )
+    return parser
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Chapter 00a First Omni Lab (in-frame RVQ + TTFA budget).")
-    parser.add_argument("--pool", type=int, default=2, help="Temporal pooling factor (2 -> 50 Hz, 8 -> 12.5 Hz).")
-    parser.add_argument("--q-max", type=int, default=8, help="Number of RVQ residual stages.")
-    parser.add_argument("--bits", type=int, default=3, help="Bits per codebook stage (K = 2**bits).")
-    parser.add_argument("--vad-eot", type=float, default=300.0, help="Cascaded silence endpoint wait (ms).")
-    parser.add_argument("--save-wav", action="store_true", help="Write 16 kHz playable first_vowel.wav.")
+    parser = build_parser()
     args = parser.parse_args(argv)
+
+    try:
+        _validate_lab_params(
+            fs=16000,
+            dur=2.56,
+            n_fft=400,
+            hop=160,
+            pool=args.pool,
+            q_max=args.q_max,
+            bits=args.bits,
+            vad_eot=args.vad_eot,
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
 
     run_first_omni_lab(
         pool=args.pool,

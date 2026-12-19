@@ -16,8 +16,8 @@ This appendix forms the book's **Gate 3 on-demand advanced math toolbox**. To pr
 |---|---|---|---|
 | PPO Asymmetric Clipping, DPO Partition Cancellation & DiffRO ([§22.1](#sec-22-1)) | Eq. (22-1)–Eq. (22-14) | Fig. 85 | [`E22-01`](#e22-01) |
 | Absorbing-Mask Continuous-Time ELBO & Antithetic VRPO Bound ([§22.2](#sec-22-2)) | Eq. (22-15)–Eq. (22-23) | — | [`E22-02`](#e22-02) |
-| InfoNCE Ceiling, PSD-Safe FAD & FOA $\mathrm{SO}(3)$ Equivariance ([§22.3–§22.4](#sec-22-3)) | Eq. (22-24)–Eq. (22-44) | — | [`E22-03`](#e22-03), [`E22-04`](#e22-04) |
-| Kingman/P-K Queueing Tail, CTMC Generator & Hessian KKT Bits ([§22.5–§22.7](#sec-22-5)) | Eq. (22-45)–Eq. (22-60) | Fig. 86, Fig. 87, Fig. 142 | [`E22-05`](#e22-05), [`E22-06`](#e22-06) |
+| InfoNCE Ceiling, PSD-Safe FAD & FOA $\mathrm{SO}(3)$ Equivariance ([§22.3](#sec-22-3), [§22.4](#sec-22-4)) | Eq. (22-24)–Eq. (22-44) | — | [`E22-03`](#e22-03), [`E22-04`](#e22-04) |
+| Kingman/P-K Queueing Tail, CTMC Generator & Hessian KKT Bits ([§22.5](#sec-22-5), [§22.6](#sec-22-6), [§22.7](#sec-22-7)) | Eq. (22-45)–Eq. (22-60) | Fig. 86, Fig. 87, Fig. 142 | [`E22-05`](#e22-05), [`E22-06`](#e22-06) |
 
 ---
 

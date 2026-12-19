@@ -6,7 +6,7 @@
 
 一套面向初学者、算法研究者与实时语音系统工程师的双语开源系统教材、零 GPU 实验台与交互式课程站，承袭《麦克风阵列信号处理》由浅入深、公式零跳步的写作体例。初学语音与全模态大模型时，你可以先在浏览器里亲耳听一听低码率压缩怎样抹平普通话四声、比较实验室 4 中级联与全双工的模拟首响时间（1,150 ms 和 320 ms，相差 830 ms），再用 **15 分钟入门前哨**在普通笔记本上跑通第一个纯 NumPy 实验。
 
-全书按四级数学阶梯循序展开：第 0 章线性补齐声学采样、时频分析、Transformer、量化与流匹配底座，附录 C 按需查阅；正文贯通**听觉前端与神经编解码、多流全模态主干、识别合成与音视频生成、全双工 Voice Agent、数据预训练与音频强化学习、流式端侧部署**，并延伸至五大跨学科前沿专题。
+全书按四级数学阶梯循序展开：第 0 章线性补齐关卡 1A–1B 底座（声学采样、时频分析、1D 卷积与 Transformer 注意力/RoPE），关卡 2a–2b（量化、延迟模式、CTC 与流匹配）在第 3～6 章主讲节就地推导（索引见第 0 章 §0.3.1），附录 C（关卡 3）按需查阅；正文贯通**听觉前端与神经编解码、多流全模态主干、识别合成与音视频生成、全双工 Voice Agent、数据预训练与音频强化学习、流式端侧部署**，并延伸至五大跨学科前沿专题。
 
 **[🚀 15 分钟零 GPU 上手](chapters/00a_quickstart.md)** · **[在线交互式课程站 →](https://nanless.github.io/omni-language-model-tutorial/site/)** · **[🔊 4 组失效反例试听](https://nanless.github.io/omni-language-model-tutorial/site/#course-cases)** · **[▶ 零安装 Mel/RVQ 实验室](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html)** · **[中文合订本 PDF](dist/omni-lm-tutorial.pdf)** · [全书 25 篇导读目录](chapters/00_overview.md) · **[HB-07 端到端实战](codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)** · **[English Edition](README_EN.md)**
 
@@ -87,7 +87,7 @@ python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 
 ## 本书的四个教学设计亮点
 
-- **15 分钟零 GPU 上手 + 四关卡线性数学阶梯**：先靠免安装实验室和[入门前哨](chapters/00a_quickstart.md)建立听觉与代码直觉，再顺着[第 0 章](chapters/00_math-foundations.md)的**关卡 1A（采样与概率）→ 关卡 1B（时频、卷积与注意力）→ 关卡 2a/2b（量化、CTC、延迟模式与流匹配）**逐关推进；强化学习推导、离散扩散与空间球谐等**关卡 3**高阶工具独立放在[附录 C](chapters/22_appendix-advanced-math.md)按需翻查。
+- **15 分钟零 GPU 上手 + 四关卡线性数学阶梯**：先靠免安装实验室和[入门前哨](chapters/00a_quickstart.md)建立听觉与代码直觉，再顺着[第 0 章](chapters/00_math-foundations.md)补齐**关卡 1A（采样与概率）→ 关卡 1B（时频、卷积与注意力/RoPE）**；**关卡 2a/2b（量化、延迟模式、CTC 与流匹配）**在第 3～6 章主讲节就地推导（索引见[第 0 章 §0.3.1](chapters/00_math-foundations.md#sec-0-3-1)），强化学习推导、离散扩散与空间球谐等**关卡 3**高阶工具独立放在[附录 C](chapters/22_appendix-advanced-math.md)按需翻查。
 - **不跳步五步推导 + 纯 NumPy 可复算底座**：每个核心公式都按“物理直觉 → 极小手算例 → 零跳步展开 → 图表核对 → 失效边界”讲透，338 道练习与 169 张双语原理图均可无 GPU 复算；重型多卡 GPU 训练与部署配方独立沉淀在 **[8 篇实战与源码手册（`HB-00`–`HB-07`）](codes/chapters/ch00/research/README.md)** 中，不打断正文主线。
 - **专讲“什么时候会失效”的声音对照体系**：全书 112 段共享增益试听音频与 6 个浏览器实验室专门把常见线上坑变成可听可测的对照，从普通话四声坍塌、咖啡馆误打断到声码器 INT4 蜂鸣，一听即懂。
 - **同口径评测红线与离线可读体验**：第 14 章系统拆解文本归一化陷阱、代理指标天花板、四层开源许可边界与成本盈亏计算；全套中英静态课程站与标签化 A4 PDF 均可完全离线浏览与检索。
@@ -98,7 +98,7 @@ python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 
 | 阶段 | 章节范围 | 核心主题 | 快速入口 |
 |---|---|---|---|
-| **热身与渐进底座** | 导读、入门前哨、第 0～1 章 | 15 分钟零 GPU 动手起手、四关卡数学预备、模态速率鸿沟与六大架构范式 | [导读](chapters/00_overview.md) · [入门前哨](chapters/00a_quickstart.md) · [第 0 章数学](chapters/00_math-foundations.md) · [01 问题定义](chapters/01_problem-definition.md) |
+| **热身与渐进底座** | 导读、入门前哨、第 0～1 章 | 15 分钟零 GPU 动手起手、关卡 1A–1B 数学底座、模态速率鸿沟与六大架构范式 | [导读](chapters/00_overview.md) · [入门前哨](chapters/00a_quickstart.md) · [第 0 章数学](chapters/00_math-foundations.md) · [01 问题定义](chapters/01_problem-definition.md) |
 | **前端、编解码与多流主干** | 第 2～4 章 | 时频前端与自监督编码、离散神经编解码与因果声码、多流排布与全模态主干 | [02 前端与 SSL](chapters/02_acoustic-frontends-ssl.md) · [03 神经编解码](chapters/03_neural-codecs-tokenizers.md) · [04 全模态主干](chapters/04_multistream-omni-architectures.md) |
 | **核心听觉与发声任务** | 第 5～8 章 | 流式 ASR 与同声传译、零样本语音合成与对话发声、音频推理与可解释性、音乐与音视频生成 | [05 识别与同传](chapters/05_asr-translation-speaker.md) · [06 语音合成](chapters/06_tts-speech-generation.md) · [07 理解与推理](chapters/07_audio-understanding-reasoning.md) · [08 音乐与 AV](chapters/08_music-sfx-av-generation.md) |
 | **全双工、数据、RL 与工程** | 第 9～14 章 | 数据与预训练、微调与强化学习、双工对话、智能体、部署与评测 | [09 数据预训练](chapters/09_data-engineering-and-multimodal-pretraining.md) · [10 微调与 RL](chapters/10_sft-preference-and-audio-rl.md) · [11 全双工](chapters/11_full-duplex-dialogue.md) · [12 Voice Agent](chapters/12_voice-agent-engineering.md) · [13 流式与端侧](chapters/13_streaming-serving-edge.md) · [14 评测选型](chapters/14_evaluation-benchmarks-selection.md) |

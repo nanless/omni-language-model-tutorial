@@ -810,7 +810,7 @@ $$
 <details>
 <summary>✅ Final Answer</summary>
 
-3. **Takeaway & common pitfall**: Fully $66.67\%$ of planning overlaps incoming speech. A common mistake is equating fast voice agents solely with faster LLM token speed while ignoring that passive silence waiting converts `400 ms` of parallel prep into dead air. **Quick check**: if $T_{\mathrm{plan}}$ rises to `800 ms`, keeping a `200 ms` gap pushes the required lead share to `75%`.
+1. **Takeaway & common pitfall**: Fully $66.67\%$ of planning overlaps incoming speech. A common mistake is equating fast voice agents solely with faster LLM token speed while ignoring that passive silence waiting converts `400 ms` of parallel prep into dead air. **Quick check**: if $T_{\mathrm{plan}}$ rises to `800 ms`, keeping a `200 ms` gap pushes the required lead share to `75%`.
 
 </details>
 
@@ -846,7 +846,7 @@ To bridge a silent gap of length $D$, $N_{\mathrm{hang}}$ must be **strictly gre
 | $5$ frames | $100.0\ \mathrm{ms}$ | $2$ | Bridges the $80\ \mathrm{ms}$ plosive, still splits on the $240\ \mathrm{ms}$ pause |
 | $13$ frames | $260.0\ \mathrm{ms}$ | $1$ | Preserves the full turn, charging every clean utterance a `260.0 ms` tax |
 
-3. **Common pitfall**: Assuming $N_{\mathrm{hang}} = 12$ bridges a 12-frame pause—frame 12 decrements $h_t$ to `0` and closes the turn prematurely. Requiring `13` frames already exceeds the `200 ms` human cadence on hangover tax alone.
+1. **Common pitfall**: Assuming $N_{\mathrm{hang}} = 12$ bridges a 12-frame pause—frame 12 decrements $h_t$ to `0` and closes the turn prematurely. Requiring `13` frames already exceeds the `200 ms` human cadence on hangover tax alone.
 
 </details>
 
@@ -876,8 +876,8 @@ Compute $p_{\mathrm{eot}}$ via the `0.65 / 0.35` blend first, evaluate $(1 - p_{
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Mid-turn hesitation**: $p_{\mathrm{eot}} = 0.65(0.15) + 0.35(0.20) = 0.0975 + 0.0700 = 0.1675$; $1 - p_{\mathrm{eot}} = 0.8325$; $\tau_{\mathrm{end}} = 180 + 1{,}020 \times (0.8325)^{1.5} = 180 + 774.78 = \mathbf{954.78\ \mathrm{ms}}$. Since $420 < 954.78\ \mathrm{ms}$, the system holds quietly.
-3. **Zero-GPU benchmark contrast**: Across all `400` pauses, the fixed `400 ms` acoustic timer achieves **`AUC = 0.5895`** with **`59.5%`** false cutoffs, whereas adaptive semantic/prosodic EOT reaches **`AUC = 0.9918`** with just **`3.0%`** false cutoffs. Mean configured wait across all `200` true completions is **`269.69 ms`**, and **`261.19 ms`** across the `182` triggered true positives.
+1. **Mid-turn hesitation**: $p_{\mathrm{eot}} = 0.65(0.15) + 0.35(0.20) = 0.0975 + 0.0700 = 0.1675$; $1 - p_{\mathrm{eot}} = 0.8325$; $\tau_{\mathrm{end}} = 180 + 1{,}020 \times (0.8325)^{1.5} = 180 + 774.78 = \mathbf{954.78\ \mathrm{ms}}$. Since $420 < 954.78\ \mathrm{ms}$, the system holds quietly.
+2. **Zero-GPU benchmark contrast**: Across all `400` pauses, the fixed `400 ms` acoustic timer achieves **`AUC = 0.5895`** with **`59.5%`** false cutoffs, whereas adaptive semantic/prosodic EOT reaches **`AUC = 0.9918`** with just **`3.0%`** false cutoffs. Mean configured wait across all `200` true completions is **`269.69 ms`**, and **`261.19 ms`** across the `182` triggered true positives.
 
 </details>
 
@@ -906,10 +906,10 @@ Why cap per-hit savings at $\min(\Delta_{\mathrm{eager}}, T_{\mathrm{TTFT}})$? S
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Two hit-rate regimes**:
+1. **Two hit-rate regimes**:
    - At $p_{\mathrm{hit}} = 0.78$: expected latency saved is $0.78 \times 180.0 = \mathbf{140.4\ \mathrm{ms}}$, at $(1 - 0.78) \times 20.0\% = \mathbf{4.4\%}$ wasted compute.
    - At $p_{\mathrm{hit}} = 0.50$: expected latency saved is $0.50 \times 180.0 = \mathbf{90.0\ \mathrm{ms}}$, at $(1 - 0.50) \times 20.0\% = \mathbf{10.0\%}$ wasted compute.
-3. **Takeaway & pitfall**: Spending under `5%` extra text tokens buys over `140 ms` of perceived speed. Never omit the $\min(\cdot)$ clamp when $\Delta_{\mathrm{eager}} > T_{\mathrm{TTFT}}$.
+2. **Takeaway & pitfall**: Spending under `5%` extra text tokens buys over `140 ms` of perceived speed. Never omit the $\min(\cdot)$ clamp when $\Delta_{\mathrm{eager}} > T_{\mathrm{TTFT}}$.
 
 </details>
 
@@ -939,8 +939,8 @@ Cover the counter table in `§11.1.3` and step through `t = 0..21` yourself: wat
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Naive 2-state VAD failures**: Missing `WAIT` triggers **`2` premature cut-in frames** during hesitation; missing `DUAL` causes **`1` false playback halt** on the soft backchannel.
-3. **Parameter check**: Lowering `bargein_confirm_frames` from `2` to `1` in `DuplexFSMConfig` shaves `80 ms` off stop time, but lets single-frame clicks or coughs halt playback falsely.
+1. **Naive 2-state VAD failures**: Missing `WAIT` triggers **`2` premature cut-in frames** during hesitation; missing `DUAL` causes **`1` false playback halt** on the soft backchannel.
+2. **Parameter check**: Lowering `bargein_confirm_frames` from `2` to `1` in `DuplexFSMConfig` shaves `80 ms` off stop time, but lets single-frame clicks or coughs halt playback falsely.
 
 </details>
 
@@ -983,7 +983,7 @@ Check both hard physical gates first (harmonicity $\to$ SNR) before touching Eq.
 | Far-field side-talk | SNR $1.2 < 3.0\ \mathrm{dB}$; score $0.15$ | Side-talk | Ignore and continue |
 | Cough transient | Harmonicity $0.18 < 0.35$; score $0.05$ | Ambient transient | Ignore and continue |
 
-4. **Common pitfall**: Plugging the cough's steep `22.0` onset slope straight into Eq. (11-5) inflates its score falsely—harmonicity pre-gating blocks non-speech impulses cheaply.
+1. **Common pitfall**: Plugging the cough's steep `22.0` onset slope straight into Eq. (11-5) inflates its score falsely—harmonicity pre-gating blocks non-speech impulses cheaply.
 
 </details>
 
@@ -1012,7 +1012,7 @@ During echo-only playback, AEC should erase far-end leakage (high ERLE); once us
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **DTD-NLMS AEC rescue**: The 48-tap filter tracks the 18-sample direct path and reflections, reaching **`27.76 dB` ERLE** in the steady echo-only window. False self-interruption frames drop from `32` to exact **`0`**, while real user barge-in stays intact with **`15` detected frames** across `[1.09, 1.42] s`. **Takeaway & common pitfall**: Every speakerphone endpoint must deploy AEC at the hardware-sync audio boundary; audition `ch11_08` vs. `ch11_09` to hear the `30 dB`-class ERLE gap directly.
+1. **DTD-NLMS AEC rescue**: The 48-tap filter tracks the 18-sample direct path and reflections, reaching **`27.76 dB` ERLE** in the steady echo-only window. False self-interruption frames drop from `32` to exact **`0`**, while real user barge-in stays intact with **`15` detected frames** across `[1.09, 1.42] s`. **Takeaway & common pitfall**: Every speakerphone endpoint must deploy AEC at the hardware-sync audio boundary; audition `ch11_08` vs. `ch11_09` to hear the `30 dB`-class ERLE gap directly.
 
 </details>
 
@@ -1039,8 +1039,8 @@ Keep the two clocks separate: **synthesis wall clock** $T_{\mathrm{wall}} = T_{\
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Played audio cutoff**: Adding flush delay gives $t_{\mathrm{end}} = 2{,}000.0 + 80.0 = \mathbf{2{,}080.0\ \mathrm{ms}}$.
-3. **Word audit & prevented corruption**: Words `1–5` finish by `1,980 ms ≤ 2,080 ms` and stay; word `6` centers at `2,090 > 2,080 ms`, so all `18 - 5 = 13` remaining words are unheard phantom text. Rolling back at $t_{\mathrm{end}}$ ([Chapter 12 §12.3.2](12_voice-agent-engineering.md#sec-12-3-2) Eq. `(12-10)`; neural counterpart Eq. (11-8)) prevents $13 / 18 = \mathbf{72.22\%}$ context corruption.
+1. **Played audio cutoff**: Adding flush delay gives $t_{\mathrm{end}} = 2{,}000.0 + 80.0 = \mathbf{2{,}080.0\ \mathrm{ms}}$.
+2. **Word audit & prevented corruption**: Words `1–5` finish by `1,980 ms ≤ 2,080 ms` and stay; word `6` centers at `2,090 > 2,080 ms`, so all `18 - 5 = 13` remaining words are unheard phantom text. Rolling back at $t_{\mathrm{end}}$ ([Chapter 12 §12.3.2](12_voice-agent-engineering.md#sec-12-3-2) Eq. `(12-10)`; neural counterpart Eq. (11-8)) prevents $13 / 18 = \mathbf{72.22\%}$ context corruption.
 
 </details>
 
@@ -1086,7 +1086,7 @@ Sum the first three directly; for Moshi, convert $f_r = 12.5\ \mathrm{Hz}$ to an
 | L1 sidecar chunking | $370.0\ \mathrm{ms}$ | Cuts module hops, preserves frozen LLM |
 | L2 Moshi dual-stream | $160.0\ \mathrm{ms}$ floor / $200.0\ \mathrm{ms}$ budget | L0/L2 budget ratio of $3.925\times$ |
 
-3. **Takeaway.** The difference in this example includes sequential waits between modules and the fixed silence timeout. Measure each component again if endpointing or network conditions change.
+1. **Takeaway.** The difference in this example includes sequential waits between modules and the fixed silence timeout. Measure each component again if endpointing or network conditions change.
 
 </details>
 
@@ -1113,8 +1113,8 @@ Each codebook index carries $\log_2(2{,}048) = 11\ \mathrm{bits}$; when counting
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Bitrate & concurrent streams**: Single-stream bitrate is $12.5 \times 8 \times 11 = \mathbf{1{,}100\ \mathrm{bps}} = 1.1\ \mathrm{kbps}$; concurrent streams total $1 + 2 \times 8 = \mathbf{17}$.
-3. **Zero-GPU chain-rule audit**: Temporal text log-probability (`-5.86064941`) plus 8-codebook depth sum (`-21.88616320`) equals joint log-likelihood (`-27.74681261`) with exact **`0.0`** residual.
+1. **Bitrate & concurrent streams**: Single-stream bitrate is $12.5 \times 8 \times 11 = \mathbf{1{,}100\ \mathrm{bps}} = 1.1\ \mathrm{kbps}$; concurrent streams total $1 + 2 \times 8 = \mathbf{17}$.
+2. **Zero-GPU chain-rule audit**: Temporal text log-probability (`-5.86064941`) plus 8-codebook depth sum (`-21.88616320`) equals joint log-likelihood (`-27.74681261`) with exact **`0.0`** residual.
 
 </details>
 
@@ -1148,7 +1148,7 @@ Identify the overflow boundary $t = W - 1 = 63$: before that tick both caches ho
 <details>
 <summary>✅ Final Answer</summary>
 
-2. Step 64 leaves 15 prompt slots. Eviction completes at step 79. Pinning 16 slots gives cosines 0.865233 and 0.877110 at steps 80 and 239. Pinning 56 leaves only eight dialogue slots.
+1. Step 64 leaves 15 prompt slots. Eviction completes at step 79. Pinning 16 slots gives cosines 0.865233 and 0.877110 at steps 80 and 239. Pinning 56 leaves only eight dialogue slots.
 
 </details>
 
@@ -1181,7 +1181,7 @@ Compute flatness from the power spectrum. The sine concentrates power in very fe
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Limits of the example**. The sine amplitude is $0.5$, so its RMS exceeds $0.15$. This gives $z\approx1.8-4-5.2=-7.4$ and probability `0.000611`. The noise gives `0.845765`. Amplitude and spectrum both change, so frequency alone cannot explain the difference. Measuring how often an assistant interrupts requires actual conversations.
+1. **Limits of the example**. The sine amplitude is $0.5$, so its RMS exceeds $0.15$. This gives $z\approx1.8-4-5.2=-7.4$ and probability `0.000611`. The noise gives `0.845765`. Amplitude and spectrum both change, so frequency alone cannot explain the difference. Measuring how often an assistant interrupts requires actual conversations.
 
 </details>
 
@@ -1208,7 +1208,7 @@ Compute backbone KV tokens per `LISTEN` slice and per `SPEAK` slice first; remem
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **6-second trace & per-minute growth**: Across `3` `LISTEN` and `3` `SPEAK` slices, backbone KV totals $3 \times 77 + 3 \times 82 = \mathbf{477}$ tokens and CosyVoice2 emits $3 \times 25 = \mathbf{75}$ FSQ tokens. At `50%` speaking duty cycle (`79.5` KV tokens/s), 1-minute growth is $79.5 \times 60 = \mathbf{4{,}770.0}$ tokens/min.
+1. **6-second trace & per-minute growth**: Across `3` `LISTEN` and `3` `SPEAK` slices, backbone KV totals $3 \times 77 + 3 \times 82 = \mathbf{477}$ tokens and CosyVoice2 emits $3 \times 25 = \mathbf{75}$ FSQ tokens. At `50%` speaking duty cycle (`79.5` KV tokens/s), 1-minute growth is $79.5 \times 60 = \mathbf{4{,}770.0}$ tokens/min.
 
 </details>
 
@@ -1235,7 +1235,7 @@ One-way transit is $\mathrm{RTT}/2$, not full RTT! Whenever $\mathrm{RTT}/2 + T_
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **$L_a = 2$ (`400.0 ms` buffer)**: $\mathrm{RTT}_{\max} = 2(400.0 - 45.0) = \mathbf{710.0\ \mathrm{ms}}$; at `420 ms` RTT, $255.0 < 400.0\ \mathrm{ms}$ gives **`0.0 ms`** underrun.
+1. **$L_a = 2$ (`400.0 ms` buffer)**: $\mathrm{RTT}_{\max} = 2(400.0 - 45.0) = \mathbf{710.0\ \mathrm{ms}}$; at `420 ms` RTT, $255.0 < 400.0\ \mathrm{ms}$ gives **`0.0 ms`** underrun.
 
 </details>
 
@@ -1303,7 +1303,7 @@ Model A **dominates** Model B when both metrics are lower-is-better and A is no 
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Pairwise dominance audit**:
+1. **Pairwise dominance audit**:
    - `PersonaPlex-7B` (`0.584, 0.070`) strictly beats `Moshi-7B` (`0.985, 0.265`) and `Freeze-Omni` (`0.642, 0.953`) $\to$ eliminates Moshi and Freeze-Omni.
    - `NemotronLabs-VoiceChat-11B` (`0.153, 0.448`) strictly beats `Freeze-Omni` and `Gemini-Live-v1` (`0.255, 1.301`) $\to$ eliminates Gemini Live v1.
    - Only **`PersonaPlex-7B`** and **`NemotronLabs-VoiceChat-11B`** remain non-dominated, forming the green Pareto frontier in Figure 49(a).
@@ -1343,7 +1343,7 @@ Expected sojourn time is $1 / (-Q_{ii})$; first-jump competing-risk probability 
 | $0.50\ \mathrm{s}$ | $0.273903$ | $0.241990$ | $0.414568$ | $0.069540$ |
 | $2.00\ \mathrm{s}$ | $0.229548$ | $0.290836$ | $0.393325$ | $0.086290$ |
 
-3. **Precision & common pitfall**: Max probability conservation error is $3.77\times 10^{-15}$ and centered-difference ODE residual is $1.45\times 10^{-9}$. Never exponentiate $\mathbf{Q}$ entrywise ($e^{t Q_{ij}}$)—only the matrix power series $\sum \frac{t^m}{m!}\mathbf{Q}^m$ preserves stochastic rows summing to `1`.
+1. **Precision & common pitfall**: Max probability conservation error is $3.77\times 10^{-15}$ and centered-difference ODE residual is $1.45\times 10^{-9}$. Never exponentiate $\mathbf{Q}$ entrywise ($e^{t Q_{ij}}$)—only the matrix power series $\sum \frac{t^m}{m!}\mathbf{Q}^m$ preserves stochastic rows summing to `1`.
 
 </details>
 
@@ -1373,7 +1373,7 @@ The 256 joint states split exhaustively into system-dominant, user-dominant, and
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Four-layer compliance screen**: Excluding `TEN-VAD` (non-OSI anti-compete rider) and `LiveKit-Turn-Detector` (single-platform lock-in) leaves four unrestricted commercial components: **`Silero-VAD`**, **`Smart-Turn-v3`**, **`PersonaPlex-7B`**, and **`MiniCPM-o-4.5`**.
+1. **Four-layer compliance screen**: Excluding `TEN-VAD` (non-OSI anti-compete rider) and `LiveKit-Turn-Detector` (single-platform lock-in) leaves four unrestricted commercial components: **`Silero-VAD`**, **`Smart-Turn-v3`**, **`PersonaPlex-7B`**, and **`MiniCPM-o-4.5`**.
 
 </details>
 

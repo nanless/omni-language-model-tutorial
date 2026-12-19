@@ -1151,9 +1151,9 @@ A 实测 `SIM-o = 0.7867 / SIM-r = 0.7911`；B 实测 `SIM-o = 0.6019 / SIM-r = 
 <details>
 <summary>✅ 最终答案</summary>
 
-2. **营收越线**：`LTX-2` 在 300 万美元时为 **`WARN`**（须监测营收红线），升至 2,500 万美元超千万上限立即翻为 **`BLOCK`**。
-3. **纯 OSI 政策**：带自定义 AUP 的 `Gemma 3n` 判 **`BLOCK`**；全面 Apache-2.0 的 `Gemma 4`（音频子集）判 **`PASS`**。
-4. **切回 LiveKit 运行时**：`livekit-turn-detector` 从跨框架 `BLOCK` 放宽为带框架锁定提示的 **`WARN`**。
+1. **营收越线**：`LTX-2` 在 300 万美元时为 **`WARN`**（须监测营收红线），升至 2,500 万美元超千万上限立即翻为 **`BLOCK`**。
+2. **纯 OSI 政策**：带自定义 AUP 的 `Gemma 3n` 判 **`BLOCK`**；全面 Apache-2.0 的 `Gemma 4`（音频子集）判 **`PASS`**。
+3. **切回 LiveKit 运行时**：`livekit-turn-detector` 从跨框架 `BLOCK` 放宽为带框架锁定提示的 **`WARN`**。
 
 **⚠️ 常见错误陷阱**：把许可合规当成一次性入库静态表格，忽视年营收跨过千万美元上限或部署从云端迁往端侧时，原合法组件会自动失效。
 

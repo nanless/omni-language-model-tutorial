@@ -15,7 +15,7 @@
 | 全局九条无冲突符号铁律（`N1`～`N9`）与跨学科记号基准（[§20.1](#sec-20-1)） | —（全局符号表） | — | [`E20-01`](#e20-01) ～ [`E20-03`](#e20-03) |
 | 跨开源仓库张量内存轴序、时间方向与球谐归一化桥接（[§20.2](#sec-20-2)） | 式 (20-1) ～ 式 (20-6) | 图 140 | [`E20-04`](#e20-04) ～ [`E20-10`](#e20-10) |
 | 全书双语核心术语词典与 `docs/glossary.md` 151 词条总索引（[§20.3](#sec-20-3)） | — | — | `docs/glossary.md` |
-| 四张单页核心公式速查卡与 15 道工程数值口径陷阱核验（[§20.4–§20.5](#sec-20-4)） | 式 (20-7) ～ 式 (20-18) | 图 83 | [`E20-11`](#e20-11) ～ [`E20-15`](#e20-15) |
+| 四张单页核心公式速查卡与 15 道工程数值口径陷阱核验（[§20.4](#sec-20-4)、[§20.5](#sec-20-5)） | 式 (20-7) ～ 式 (20-18) | 图 83 | [`E20-11`](#e20-11) ～ [`E20-15`](#e20-15) |
 
 ---
 
@@ -229,36 +229,36 @@ good_btq = np.swapaxes(codes_bqt, 1, 2)   # frame0=['s0','a0'], frame1=['s1','a1
 
 1. **HTK 与 Slaney 梅尔标度换算**：HTK 全频带采用单一对数曲线，而 Whisper 与 `librosa` 默认的 Slaney 标度在 $1000\ \mathrm{Hz}$ 以下为线性分段、以上为对数分段，且对每个三角滤波器施加面积归一化因子 $2 / (f_{m+1} - f_{m-1})$：
 
-$$\begin{aligned}
-m_{\mathrm{HTK}}(f) &= 2595 \log_{10}\!\left(1 + \frac{f}{700}\right), \\
-m_{\mathrm{Slaney}}(f) &= \begin{cases}
-\dfrac{3 f}{200}, & f < 1000\ \mathrm{Hz}, \\[6pt]
-15 + \dfrac{27}{\ln 6.4}\ln\!\left(\dfrac{f}{1000}\right), & f \ge 1000\ \mathrm{Hz}.
-\end{cases}
-\end{aligned} \tag{20-1}$$
+    $$\begin{aligned}
+    m_{\mathrm{HTK}}(f) &= 2595 \log_{10}\!\left(1 + \frac{f}{700}\right), \\
+    m_{\mathrm{Slaney}}(f) &= \begin{cases}
+    \dfrac{3 f}{200}, & f < 1000\ \mathrm{Hz}, \\[6pt]
+    15 + \dfrac{27}{\ln 6.4}\ln\!\left(\dfrac{f}{1000}\right), & f \ge 1000\ \mathrm{Hz}.
+    \end{cases}
+    \end{aligned} \tag{20-1}$$
 
 2. **偶数级 FSQ 预平移取整（Mentzer 规范 vs. 第 3 章 §3.2.4 规范）**：当某维级数 $L_j$ 为偶数（例如 $L_j = 4$，半宽 $h_j = (L_j - 1)/2 = 1.5$）时，直接对 $h_j\tanh(z)$ 四舍五入只能覆盖 $\{-1, 0, +1\}$ 三个整数，丢失全部边界码点。必须采用先平移再取整，或引入 Mentzer 偏移 $\delta_j = 0.5$ 与 $\psi_j = \operatorname{atanh}(\delta_j / \tilde{h}_j)$（其中缩放因子 $1-\varepsilon$ 防止 $\tanh$ 饱和区踩在半整数跳变悬崖或越界）：
 
-$$\begin{aligned}
-d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j\tanh(z) + h_j\bigr),\; 0,\; L_j - 1\right) \in \{0, 1, \dots, L_j - 1\}, \\
-\hat{z}_j^{\mathrm{Mentzer}} &= \operatorname{round}\!\bigl(\tilde{h}_j\tanh(z + \psi_j) - \delta_j\bigr),\qquad \tilde{h}_j = \frac{(L_j - 1)(1 - \varepsilon)}{2}.
-\end{aligned} \tag{20-2}$$
+    $$\begin{aligned}
+    d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j\tanh(z) + h_j\bigr),\; 0,\; L_j - 1\right) \in \{0, 1, \dots, L_j - 1\}, \\
+    \hat{z}_j^{\mathrm{Mentzer}} &= \operatorname{round}\!\bigl(\tilde{h}_j\tanh(z + \psi_j) - \delta_j\bigr),\qquad \tilde{h}_j = \frac{(L_j - 1)(1 - \varepsilon)}{2}.
+    \end{aligned} \tag{20-2}$$
 
 3. **OT-CFM 正向时间 $\tau:0\to 1$ 与 DDPM/Rectified 逆向时间 $s:1\to 0$ 换算**：令 $s = 1 - \tau$，当从噪声 $\mathbf{x}_0$ 走向数据 $\mathbf{x}_1$ 时，两种约定下的速度场严格互为相反数：
 
-$$\mathbf{x}_\tau = (1 - \tau)\mathbf{x}_0 + \tau \mathbf{x}_1, \qquad \frac{\mathrm{d}\mathbf{x}_\tau}{\mathrm{d}\tau} = \mathbf{v}_{\mathrm{OT}}(\mathbf{x}_\tau, \tau) = -\,\mathbf{v}_{\mathrm{rev}}(\mathbf{x}_{1-s}, s) = \mathbf{x}_1 - \mathbf{x}_0 \tag{20-3}$$
+    $$\mathbf{x}_\tau = (1 - \tau)\mathbf{x}_0 + \tau \mathbf{x}_1, \qquad \frac{\mathrm{d}\mathbf{x}_\tau}{\mathrm{d}\tau} = \mathbf{v}_{\mathrm{OT}}(\mathbf{x}_\tau, \tau) = -\,\mathbf{v}_{\mathrm{rev}}(\mathbf{x}_{1-s}, s) = \mathbf{x}_1 - \mathbf{x}_0 \tag{20-3}$$
 
 4. **无分类器引导（CFG）两套等价参数化换算**：本书全局采用以无条件速度为锚点的形式 A（$w_{\mathrm{cfg}} = 1$ 为无引导）；部分扩散与音乐仓库采用以条件速度为锚点的形式 B（$\alpha_{\mathrm{cfg}} = 0$ 为无引导），二者精确换算为 $\alpha_{\mathrm{cfg}} = w_{\mathrm{cfg}} - 1$：
 
-$$\tilde{\mathbf{v}}_{\mathrm{A}}(w_{\mathrm{cfg}}) = \mathbf{v}_u + w_{\mathrm{cfg}}(\mathbf{v}_c - \mathbf{v}_u) = \mathbf{v}_c + (w_{\mathrm{cfg}} - 1)(\mathbf{v}_c - \mathbf{v}_u) = \tilde{\mathbf{v}}_{\mathrm{B}}(\alpha_{\mathrm{cfg}}) \tag{20-4}$$
+    $$\tilde{\mathbf{v}}_{\mathrm{A}}(w_{\mathrm{cfg}}) = \mathbf{v}_u + w_{\mathrm{cfg}}(\mathbf{v}_c - \mathbf{v}_u) = \mathbf{v}_c + (w_{\mathrm{cfg}} - 1)(\mathbf{v}_c - \mathbf{v}_u) = \tilde{\mathbf{v}}_{\mathrm{B}}(\alpha_{\mathrm{cfg}}) \tag{20-4}$$
 
 5. **流式实时因子帧移归一化与队列积压律**：对窗长 $D_{\mathrm{win}}$、帧移 $D_{\mathrm{hop}}$、单步计算耗时 $T_{\mathrm{comp}}$ 的流式系统，真实实时率与持续 $T_{\mathrm{stream}}$ 秒后的累积队列滞后满足：
 
-$$\mathrm{RTF}_{\mathrm{hop}} = \frac{T_{\mathrm{comp}}}{D_{\mathrm{hop}}} = \frac{D_{\mathrm{win}}}{D_{\mathrm{hop}}}\,\mathrm{RTF}_{\mathrm{win}}, \qquad L_{\mathrm{queue}}(T_{\mathrm{stream}}) = \max\!\left(0,\; \bigl(\mathrm{RTF}_{\mathrm{hop}} - 1\bigr)\,T_{\mathrm{stream}}\right) \tag{20-5}$$
+    $$\mathrm{RTF}_{\mathrm{hop}} = \frac{T_{\mathrm{comp}}}{D_{\mathrm{hop}}} = \frac{D_{\mathrm{win}}}{D_{\mathrm{hop}}}\,\mathrm{RTF}_{\mathrm{win}}, \qquad L_{\mathrm{queue}}(T_{\mathrm{stream}}) = \max\!\left(0,\; \bigl(\mathrm{RTF}_{\mathrm{hop}} - 1\bigr)\,T_{\mathrm{stream}}\right) \tag{20-5}$$
 
 6. **十进制比特率与二进制显存精确换算系数**：在显存核算与带宽估算中，必须严格区分 $10^3$ 幂次与 $2^{10}$ 幂次：
 
-$$\frac{1\ \mathrm{MiB}}{1\ \mathrm{MB}} = \frac{2^{20}}{10^6} \approx 1.048576, \qquad \frac{1\ \mathrm{GiB}}{1\ \mathrm{GB}} = \frac{2^{30}}{10^9} \approx 1.073742, \qquad \frac{1\ \mathrm{KiB/s}}{1\ \mathrm{kbps}} = \frac{8 \times 1024}{1000} = 8.192 \tag{20-6}$$
+    $$\frac{1\ \mathrm{MiB}}{1\ \mathrm{MB}} = \frac{2^{20}}{10^6} \approx 1.048576, \qquad \frac{1\ \mathrm{GiB}}{1\ \mathrm{GB}} = \frac{2^{30}}{10^9} \approx 1.073742, \qquad \frac{1\ \mathrm{KiB/s}}{1\ \mathrm{kbps}} = \frac{8 \times 1024}{1000} = 8.192 \tag{20-6}$$
 
 ---
 
@@ -375,7 +375,7 @@ $$\frac{1\ \mathrm{MiB}}{1\ \mathrm{MB}} = \frac{2^{20}}{10^6} \approx 1.048576,
 |---|---|---|---|---|
 | 声学 MinHash 近似去重与 LSH 分桶 | Acoustic MinHash Near-Deduplication & LSH Banding | 给百万小时音频片段生成紧凑指纹并分桶碰撞，快速筛出高度重复的语料，避免预训练死记硬背 | MinHash / LSH | Ch 9 |
 | 温度缩放多域混合采样 | Temperature-Scaled Multi-Domain Sampling | 按语料规模的 $1/T_{\mathrm{mix}}$ 次幂配比采样，适当抬高稀缺语种和场景权重、避免被大语料淹没 | — | Ch 9, Ch 10 §10.1 |
-| 灾难性遗忘与文本回放 | Catastrophic Forgetting & Text Replay | 猛训语音数据容易把模型原本聪明的文本推理忘光；按 `15%～30%` 混回纯文本语料可稳住智商 | — | Ch 9, Ch 10 §10.1 |
+| 灾难性遗忘与文本回放 | Catastrophic Forgetting & Text Replay | 猛训语音数据容易把模型原本聪明的文本推理忘光；均衡 SFT 按 `15%～30%`、持续预训练或重音频 LoRA 约 `50%` 混回纯文本语料可稳住智商（见[§20.1.3 表 6](#sec-20-1-3)） | — | Ch 9, Ch 10 §10.1 |
 | 混合低秩路由适配器 | Mixture of LoRA Experts | 为不同模态或任务挂上多组轻量低秩旁路并按输入路由激活，冻结文本主干权重防止互相打架 | MoLoRA | Ch 9, Ch 10 §10.1 |
 | 直接偏好优化 / 简单偏好优化 | Direct / Simple Preference Optimization | 不用单独训练奖励模型，直接拿“好回答 vs. 差回答”成对数据拉大概率差；SimPO 还去参考模型并除句长 | DPO / SimPO | Ch 10 §10.3, App C §22.1 |
 | 群体相对策略优化 | Group Relative Policy Optimization | 省去昂贵的价值网络，对同一提示采一组多条语音回答，谁分数高于本组均值就奖励谁 | GRPO | Ch 10 §10.4, App C §22.1 |
@@ -429,23 +429,23 @@ $$\frac{1\ \mathrm{MiB}}{1\ \mathrm{MB}} = \frac{2^{20}}{10^6} \approx 1.048576,
 
 1. **奈奎斯特混叠、PCM 量化信噪比与码率**：采样率 $f_s$、位深 $B_{\mathrm{bit}}$、通道数 $C$ 的原始音频与 $Q$ 级离散 token 的码率对照关系如下：
 
-$$\begin{aligned}
-f_{\mathrm{alias}}(f, f_s) &= \left\lvert f - \operatorname{round}\!\left(\frac{f}{f_s}\right) f_s \right\rvert, \qquad
-\mathrm{SQNR}_{\mathrm{dB}} \approx 6.0206\,B_{\mathrm{bit}} + 1.7609\ \mathrm{dB}, \\
-R_{\mathrm{PCM}} &= f_s B_{\mathrm{bit}} C, \qquad
-R_{\mathrm{aud}} = f_r \sum_{q=1}^{Q} \log_2 V_q.
-\end{aligned} \tag{20-7}$$
+    $$\begin{aligned}
+    f_{\mathrm{alias}}(f, f_s) &= \left\lvert f - \operatorname{round}\!\left(\frac{f}{f_s}\right) f_s \right\rvert, \qquad
+    \mathrm{SQNR}_{\mathrm{dB}} \approx 6.0206\,B_{\mathrm{bit}} + 1.7609\ \mathrm{dB}, \\
+    R_{\mathrm{PCM}} &= f_s B_{\mathrm{bit}} C, \qquad
+    R_{\mathrm{aud}} = f_r \sum_{q=1}^{Q} \log_2 V_q.
+    \end{aligned} \tag{20-7}$$
 
 2. **STFT 完美重建（COLA）与稳定对数梅尔谱**：周期（DFT-even）Hann 窗在 $50\%$ 重叠（$H = N_{\mathrm{win}}/2$）下满足线性 COLA $\sum_\ell w_{\mathrm{win}}[n - \ell H] = 1.0$；若分析与合成同窗，平方和 $\sum_\ell w_{\mathrm{win}}^2[n - \ell H]$ 在 $50\%$ 重叠下于 $[0.5, 1.0]$ 振荡而不恒定，须取 $75\%$ 重叠（$25\%$ 帧移，$C = 1.5$）或 $50\%$ 重叠的根号 Hann 窗（$C = 1.0$）。对数梅尔特征采用下界钳位防止静音区负无穷与梯度爆炸：
 
-$$\begin{aligned}
-X[k,\ell] &= \sum_{n=0}^{N_{\mathrm{win}}-1} x[\ell H + n]\, w_{\mathrm{win}}[n]\, e^{-\mathrm{j} 2\pi k n / N_{\mathrm{fft}}}, \\
-\mathbf{M}_{\mathrm{mel}} &= \ln\!\left(\max\!\left(\mathbf{W}_{\mathrm{mel}} \lvert \mathbf{X}\rvert^2,\; \varepsilon_{\mathrm{floor}}\right)\right).
-\end{aligned} \tag{20-8}$$
+    $$\begin{aligned}
+    X[k,\ell] &= \sum_{n=0}^{N_{\mathrm{win}}-1} x[\ell H + n]\, w_{\mathrm{win}}[n]\, e^{-\mathrm{j} 2\pi k n / N_{\mathrm{fft}}}, \\
+    \mathbf{M}_{\mathrm{mel}} &= \ln\!\left(\max\!\left(\mathbf{W}_{\mathrm{mel}} \lvert \mathbf{X}\rvert^2,\; \varepsilon_{\mathrm{floor}}\right)\right).
+    \end{aligned} \tag{20-8}$$
 
 3. **多层 1D 卷积累积步幅、感受野与因果左填充**：给定 $L$ 层核宽 $k_l$、步幅 $s_l$、膨胀率 $d_l$，初值 $S_0 = 1, R_0 = 1$：
 
-$$S_l = \prod_{j=1}^{l} s_j, \qquad R_l = R_{l-1} + (k_l - 1)\, d_l\, S_{l-1}, \qquad P_{\mathrm{left}}^{(l)} = (k_l - 1)\, d_l, \qquad P_{\mathrm{right}}^{(l)} = 0 \tag{20-9}$$
+    $$S_l = \prod_{j=1}^{l} s_j, \qquad R_l = R_{l-1} + (k_l - 1)\, d_l\, S_{l-1}, \qquad P_{\mathrm{left}}^{(l)} = (k_l - 1)\, d_l, \qquad P_{\mathrm{right}}^{(l)} = 0 \tag{20-9}$$
 
 <a name="sec-20-4-2"></a>
 
@@ -453,23 +453,23 @@ $$S_l = \prod_{j=1}^{l} s_j, \qquad R_l = R_{l-1} + (k_l - 1)\, d_l\, S_{l-1}, \
 
 1. **VQ-VAE 直通估计器与 RVQ 残差能量**。对该级残差分布，若每个分区的码字取条件均值，它最小化区内均方误差，因而不劣于用零向量重建。按分区概率加权，便得到式 `(20-10)` 的期望不等式。若最近邻候选含零向量，每个样本也都可以选择零，故逐样本能量不增。
 
-   例如，残差 $0.1$ 和 $1.9$ 等概率出现。只有一个质心 $1$ 时，均方从 $(0.01+3.61)/2=1.81$ 降为 $0.81$，第一项却由 $0.01$ 升至 $0.81$。若增添零码字，第一项选零，平方误差维持 $0.01$。
+    例如，残差 $0.1$ 和 $1.9$ 等概率出现。只有一个质心 $1$ 时，均方从 $(0.01+3.61)/2=1.81$ 降为 $0.81$，第一项却由 $0.01$ 升至 $0.81$。若增添零码字，第一项选零，平方误差维持 $0.01$。
 
-$$\begin{aligned}
-\mathbf{r}_{t,0} &= \mathbf{z}_t, \qquad a_{t,q} = \arg\min_{k} \|\mathbf{r}_{t,q-1} - \mathbf{e}_{q,k}\|_2^2, \qquad \mathbf{r}_{t,q} = \mathbf{r}_{t,q-1} - \mathbf{e}_{q,a_{t,q}}, \\
-\hat{\mathbf{z}}_t &= \mathbf{z}_t + \operatorname{sg}\!\left[\sum_{q=1}^{Q}\mathbf{e}_{q,a_{t,q}} - \mathbf{z}_t\right], \qquad \mathbb{E}\!\left[\|\mathbf{r}_{t,q}\|_2^2\right] \le \mathbb{E}\!\left[\|\mathbf{r}_{t,q-1}\|_2^2\right].
-\end{aligned} \tag{20-10}$$
+    $$\begin{aligned}
+    \mathbf{r}_{t,0} &= \mathbf{z}_t, \qquad a_{t,q} = \arg\min_{k} \|\mathbf{r}_{t,q-1} - \mathbf{e}_{q,k}\|_2^2, \qquad \mathbf{r}_{t,q} = \mathbf{r}_{t,q-1} - \mathbf{e}_{q,a_{t,q}}, \\
+    \hat{\mathbf{z}}_t &= \mathbf{z}_t + \operatorname{sg}\!\left[\sum_{q=1}^{Q}\mathbf{e}_{q,a_{t,q}} - \mathbf{z}_t\right], \qquad \mathbb{E}\!\left[\|\mathbf{r}_{t,q}\|_2^2\right] \le \mathbb{E}\!\left[\|\mathbf{r}_{t,q-1}\|_2^2\right].
+    \end{aligned} \tag{20-10}$$
 
 2. **多流延迟模式（Delay Pattern）联合概率与流式延迟**：设第 $q$ 层码本偏移 $\Delta_q \in \mathbb{Z}_{\ge 0}$，总步数为 $T + \max_q \Delta_q$，首帧全码本可解码附加延迟为 $\max_q \Delta_q / f_r$：
 
-$$P(\mathbf{a}_{1:T,1:Q}) = \prod_{s=1}^{T + \Delta_{\max}} \prod_{q=1}^{Q} P\!\left(a_{s-\Delta_q,\, q} \,\Big|\, \{a_{s'-\Delta_{q'},\, q'} : s' < s\}\right) \tag{20-11}$$
+    $$P(\mathbf{a}_{1:T,1:Q}) = \prod_{s=1}^{T + \Delta_{\max}} \prod_{q=1}^{Q} P\!\left(a_{s-\Delta_q,\, q} \,\Big|\, \{a_{s'-\Delta_{q'},\, q'} : s' < s\}\right) \tag{20-11}$$
 
 3. **GQA 注意力、1D RoPE 相对位移不变性与 KV 缓存字节账本**：旋转频率 $\theta_j = \theta_{\mathrm{base}}^{-2(j-1)/d_k}$，纯文本 3D TMRoPE 取 $(t,t,t)$ 精确退化为 1D RoPE：
 
-$$\begin{aligned}
-\mathbf{R}(\theta_j m)^\top \mathbf{R}(\theta_j n) &= \mathbf{R}\!\bigl(\theta_j(n - m)\bigr), \\
-\mathrm{VRAM}_{\mathrm{KV}} &= 2 \cdot L_{\mathrm{lyr}} \cdot B \cdot n_{\mathrm{kv}} \cdot T \cdot d_k \cdot \frac{b_{\mathrm{kv}}}{8}\ \mathrm{bytes}.
-\end{aligned} \tag{20-12}$$
+    $$\begin{aligned}
+    \mathbf{R}(\theta_j m)^\top \mathbf{R}(\theta_j n) &= \mathbf{R}\!\bigl(\theta_j(n - m)\bigr), \\
+    \mathrm{VRAM}_{\mathrm{KV}} &= 2 \cdot L_{\mathrm{lyr}} \cdot B \cdot n_{\mathrm{kv}} \cdot T \cdot d_k \cdot \frac{b_{\mathrm{kv}}}{8}\ \mathrm{bytes}.
+    \end{aligned} \tag{20-12}$$
 
 <a name="sec-20-4-3"></a>
 
@@ -477,28 +477,28 @@ $$\begin{aligned}
 
 1. **CTC 路径折叠概率与精确对数几率梯度**：扩展标签序列 $\mathbf{y}' = (\varnothing, y_1, \varnothing, \dots, y_U, \varnothing)$，前向后向求和得总似然：
 
-$$P(\mathbf{y}\mid \mathbf{X}) = \sum_{\boldsymbol{\pi}\in \mathcal{B}^{-1}(\mathbf{y})} \prod_{t=1}^{T} p_{t,\pi_t}, \qquad \frac{\partial \mathcal{L}_{\mathrm{CTC}}}{\partial z_{t,k}} = p_{t,k} - \frac{1}{P(\mathbf{y}\mid \mathbf{X})}\sum_{s:\, y'_s = k} \alpha_t(s)\,\beta_t(s) \tag{20-13}$$
+    $$P(\mathbf{y}\mid \mathbf{X}) = \sum_{\boldsymbol{\pi}\in \mathcal{B}^{-1}(\mathbf{y})} \prod_{t=1}^{T} p_{t,\pi_t}, \qquad \frac{\partial \mathcal{L}_{\mathrm{CTC}}}{\partial z_{t,k}} = p_{t,k} - \frac{1}{P(\mathbf{y}\mid \mathbf{X})}\sum_{s:\, y'_s = k} \alpha_t(s)\,\beta_t(s) \tag{20-13}$$
 
-   此处与第 5 章统一采用**排他型（exclusive）**后向变量 $\beta_t(s)$，不含第 $t$ 步发射概率 $p_{t,y'_s}$；若改用 Graves 包含型定义，上式求和项须再除以 $p_{t,k}$。
+    此处与第 5 章统一采用**排他型（exclusive）**后向变量 $\beta_t(s)$，不含第 $t$ 步发射概率 $p_{t,y'_s}$；若改用 Graves 包含型定义，上式求和项须再除以 $p_{t,k}$。
 
 2. **OT-CFM 直线流匹配与 Dual-CFG**：遵循铁律 `N2` 默认方向，流时间 $\tau \in [0, 1]$ 从高斯噪声 $\mathbf{x}_0$ 匀速直达目标数据 $\mathbf{x}_1$：
 
-$$\begin{aligned}
-\mathcal{L}_{\mathrm{CFM}}(\theta) &= \mathbb{E}_{\tau,\mathbf{x}_0,\mathbf{x}_1}\!\left[\big\|\mathbf{v}_\theta(\mathbf{x}_\tau,\tau,\mathbf{c}) - (\mathbf{x}_1 - \mathbf{x}_0)\big\|_2^2\right], \\
-\tilde{\mathbf{v}} &= \mathbf{v}(\varnothing,\varnothing) + w_1\bigl(\mathbf{v}(\mathbf{c}_1,\varnothing) - \mathbf{v}(\varnothing,\varnothing)\bigr) + w_2\bigl(\mathbf{v}(\mathbf{c}_1,\mathbf{c}_2) - \mathbf{v}(\mathbf{c}_1,\varnothing)\bigr).
-\end{aligned} \tag{20-14}$$
+    $$\begin{aligned}
+    \mathcal{L}_{\mathrm{CFM}}(\theta) &= \mathbb{E}_{\tau,\mathbf{x}_0,\mathbf{x}_1}\!\left[\big\|\mathbf{v}_\theta(\mathbf{x}_\tau,\tau,\mathbf{c}) - (\mathbf{x}_1 - \mathbf{x}_0)\big\|_2^2\right], \\
+    \tilde{\mathbf{v}} &= \mathbf{v}(\varnothing,\varnothing) + w_1\bigl(\mathbf{v}(\mathbf{c}_1,\varnothing) - \mathbf{v}(\varnothing,\varnothing)\bigr) + w_2\bigl(\mathbf{v}(\mathbf{c}_1,\mathbf{c}_2) - \mathbf{v}(\mathbf{c}_1,\varnothing)\bigr).
+    \end{aligned} \tag{20-14}$$
 
-   **吸收态离散扩散（MDLM）ELBO（铁律 `N2` 反向时间换算）**：与 OT-CFM 相反，第 16 章 §16.3 与附录 C 式 `(22-20)` 沿前向加噪时间 $\tau_{\mathrm{mask}} = 1 - \tau \in [0, 1]$ 将洁净离散 token 序列 $\mathbf{x}_0$ 逐步吸收为 `[M]`。**注意：第 16 章与附录 C §22.2 正文仍简记为 $\tau$（$0$ 洁净 $\to 1$ 全掩码），阅读时须留意其方向与 OT-CFM 相反**；连续时间变分上界为：
+    **吸收态离散扩散（MDLM）ELBO（铁律 `N2` 反向时间换算）**：与 OT-CFM 相反，第 16 章 §16.3 与附录 C 式 `(22-20)` 沿前向加噪时间 $\tau_{\mathrm{mask}} = 1 - \tau \in [0, 1]$ 将洁净离散 token 序列 $\mathbf{x}_0$ 逐步吸收为 `[M]`。**注意：第 16 章与附录 C §22.2 正文仍简记为 $\tau$（$0$ 洁净 $\to 1$ 全掩码），阅读时须留意其方向与 OT-CFM 相反**；连续时间变分上界为：
 
-$$-\ln p_\theta(\mathbf{x}_0) \le \int_0^1 \frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}}\,\mathbb{E}_{q(\mathbf{x}_{\tau_{\mathrm{mask}}}\mid \mathbf{x}_0)}\!\left[\sum_{i:\, x_{\tau_{\mathrm{mask}},i}=\mathrm{[M]}} -\ln p_\theta(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}})\right]\mathrm{d}\tau_{\mathrm{mask}}.$$
+    $$-\ln p_\theta(\mathbf{x}_0) \le \int_0^1 \frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}}\,\mathbb{E}_{q(\mathbf{x}_{\tau_{\mathrm{mask}}}\mid \mathbf{x}_0)}\!\left[\sum_{i:\, x_{\tau_{\mathrm{mask}},i}=\mathrm{[M]}} -\ln p_\theta(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}})\right]\mathrm{d}\tau_{\mathrm{mask}}.$$
 
 3. **DPO、GRPO、GSPO 与 DiffRO 核心目标**（完整证明见附录 C §22.1）：
 
-$$\begin{aligned}
-\mathcal{L}_{\mathrm{DPO}}(\theta) &= -\mathbb{E}\!\left[\ln \sigma\!\left(\beta_{\mathrm{DPO}}\ln\frac{\pi_\theta(y_w\mid x)}{\pi_{\mathrm{ref}}(y_w\mid x)} - \beta_{\mathrm{DPO}}\ln\frac{\pi_\theta(y_l\mid x)}{\pi_{\mathrm{ref}}(y_l\mid x)}\right)\right], \\
-\hat{A}_j &= \frac{r_j - \mu_R}{\sigma_R + \delta}, \qquad s_j(\theta) = \left(\frac{\pi_\theta(y_j\mid x)}{\pi_{\mathrm{old}}(y_j\mid x)}\right)^{1/|y_j|}, \\
-\frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial z_{t,k}} &= \frac{1}{T_g}\,\tilde{y}_{t,k}\!\left(\frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial \tilde{y}_{t,k}} - \sum_{v=1}^{V}\tilde{y}_{t,v}\,\frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial \tilde{y}_{t,v}}\right).
-\end{aligned} \tag{20-15}$$
+    $$\begin{aligned}
+    \mathcal{L}_{\mathrm{DPO}}(\theta) &= -\mathbb{E}\!\left[\ln \sigma\!\left(\beta_{\mathrm{DPO}}\ln\frac{\pi_\theta(y_w\mid x)}{\pi_{\mathrm{ref}}(y_w\mid x)} - \beta_{\mathrm{DPO}}\ln\frac{\pi_\theta(y_l\mid x)}{\pi_{\mathrm{ref}}(y_l\mid x)}\right)\right], \\
+    \hat{A}_j &= \frac{r_j - \mu_R}{\sigma_R + \delta}, \qquad s_j(\theta) = \left(\frac{\pi_\theta(y_j\mid x)}{\pi_{\mathrm{old}}(y_j\mid x)}\right)^{1/|y_j|}, \\
+    \frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial z_{t,k}} &= \frac{1}{T_g}\,\tilde{y}_{t,k}\!\left(\frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial \tilde{y}_{t,k}} - \sum_{v=1}^{V}\tilde{y}_{t,v}\,\frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial \tilde{y}_{t,v}}\right).
+    \end{aligned} \tag{20-15}$$
 
 式 `(20-15)` 最后一行在软输出处求损失导数。硬前向直通估计在独热输出处求损失导数，仍使用软雅可比，偏差反例见附录 C §22.1.6。
 
@@ -508,28 +508,28 @@ $$\begin{aligned}
 
 1. **Roofline 算术强度与 HBM 带宽并发上限**：硬件拐点 $I^* = P_{\max}/B_{\mathrm{HBM}}$，权重与激活位宽 $b_w, b_a$ 均以比特（$\mathrm{bit}$）计（按 $b_w/8,\ b_a/8$ 折算字节），帧率 $f_r$ 下每路保持上下文长度 $S$：
 
-$$\begin{aligned}
-I(M, d_{\mathrm{in}}, d_{\mathrm{out}}) &= \frac{2}{\dfrac{b_w / 8}{M} + \dfrac{b_a}{8}\!\left(\dfrac{1}{d_{\mathrm{in}}} + \dfrac{1}{d_{\mathrm{out}}}\right)} \\
-&= \frac{16}{\dfrac{b_w}{M} + b_a\!\left(\dfrac{1}{d_{\mathrm{in}}} + \dfrac{1}{d_{\mathrm{out}}}\right)}, \\
-C_{\max} &= \left\lfloor \frac{\dfrac{\eta_{\mathrm{bw}} B_{\mathrm{HBM}}}{f_r} - W_{\mathrm{bytes}}}{S \cdot K_{\mathrm{tok}}} \right\rfloor
-\end{aligned} \tag{20-16}$$
+    $$\begin{aligned}
+    I(M, d_{\mathrm{in}}, d_{\mathrm{out}}) &= \frac{2}{\dfrac{b_w / 8}{M} + \dfrac{b_a}{8}\!\left(\dfrac{1}{d_{\mathrm{in}}} + \dfrac{1}{d_{\mathrm{out}}}\right)} \\
+    &= \frac{16}{\dfrac{b_w}{M} + b_a\!\left(\dfrac{1}{d_{\mathrm{in}}} + \dfrac{1}{d_{\mathrm{out}}}\right)}, \\
+    C_{\max} &= \left\lfloor \frac{\dfrac{\eta_{\mathrm{bw}} B_{\mathrm{HBM}}}{f_r} - W_{\mathrm{bytes}}}{S \cdot K_{\mathrm{tok}}} \right\rfloor
+    \end{aligned} \tag{20-16}$$
 
-其中 $M$ 为单步并行处理的 batch token 总数，$d_{\mathrm{in}}, d_{\mathrm{out}}$ 为线性层输入与输出维度，$\eta_{\mathrm{bw}}$ 为有效显存带宽利用率，$W_{\mathrm{bytes}}$ 为模型权重总字节数，$K_{\mathrm{tok}} = 2 L_{\mathrm{lyr}} n_{\mathrm{kv}} d_k (b_{\mathrm{kv}}/8)$ 为单 token KV 缓存字节数。
+    其中 $M$ 为单步并行处理的 batch token 总数，$d_{\mathrm{in}}, d_{\mathrm{out}}$ 为线性层输入与输出维度，$\eta_{\mathrm{bw}}$ 为有效显存带宽利用率，$W_{\mathrm{bytes}}$ 为模型权重总字节数，$K_{\mathrm{tok}} = 2 L_{\mathrm{lyr}} n_{\mathrm{kv}} d_k (b_{\mathrm{kv}}/8)$ 为单 token KV 缓存字节数。
 
 2. **二阶海森量化损失上界、KKT 最优混合比特分配与 Kingman 排队延迟**（完整证明见附录 C §22.5–§22.6）：
 
-$$\begin{aligned}
-\mathbb{E}[\Delta\mathcal{L}_l] &\approx \frac{\Delta_l^2}{24}\operatorname{Tr}(\mathbf{H}_l), \qquad
-B_l^* = \bar{B} + \frac{1}{2}\log_2\!\left(\frac{\rho_l}{\prod_m \rho_m^{N_m / N_{\mathrm{tot}}}}\right), \\
-W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{util}}}\cdot\frac{c_a^2 + c_s^2}{2}\cdot\mathbb{E}[S].
-\end{aligned} \tag{20-17}$$
+    $$\begin{aligned}
+    \mathbb{E}[\Delta\mathcal{L}_l] &\approx \frac{\Delta_l^2}{24}\operatorname{Tr}(\mathbf{H}_l), \qquad
+    B_l^* = \bar{B} + \frac{1}{2}\log_2\!\left(\frac{\rho_l}{\prod_m \rho_m^{N_m / N_{\mathrm{tot}}}}\right), \\
+    W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{util}}}\cdot\frac{c_a^2 + c_s^2}{2}\cdot\mathbb{E}[S].
+    \end{aligned} \tag{20-17}$$
 
 3. **音频评测核心口径与 PSD 安全 FAD**：严格区分原始参考 `SIM-o` 与重建参考 `SIM-r`，并在对称化特征分解后截断微负特征值 $\lambda_k^+ = \max(\lambda_k, 0)$：
 
-$$\begin{aligned}
-\mathrm{WER} &= \frac{N_S + N_D + N_I}{N_{\mathrm{ref}}}, \qquad \mathrm{SIM\text{-}o} = \frac{\mathbf{e}_{\mathrm{gen}}^\top \mathbf{e}_{\mathrm{orig}}}{\|\mathbf{e}_{\mathrm{gen}}\|_2 \|\mathbf{e}_{\mathrm{orig}}\|_2}, \\
-\mathrm{FAD}_{\mathrm{PSD}} &= \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \operatorname{Tr}(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g) - 2\sum_{k=1}^{d}\sqrt{\lambda_k^+\!\left(\boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}\right)}.
-\end{aligned} \tag{20-18}$$
+    $$\begin{aligned}
+    \mathrm{WER} &= \frac{N_S + N_D + N_I}{N_{\mathrm{ref}}}, \qquad \mathrm{SIM\text{-}o} = \frac{\mathbf{e}_{\mathrm{gen}}^\top \mathbf{e}_{\mathrm{orig}}}{\|\mathbf{e}_{\mathrm{gen}}\|_2 \|\mathbf{e}_{\mathrm{orig}}\|_2}, \\
+    \mathrm{FAD}_{\mathrm{PSD}} &= \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \operatorname{Tr}(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g) - 2\sum_{k=1}^{d}\sqrt{\lambda_k^+\!\left(\boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}\right)}.
+    \end{aligned} \tag{20-18}$$
 
 ---
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="39eaf6579353">
+<meta name="tutorial-source-digest" content="0ce76ef92e6d">
 <title>第 19 章 · 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -582,8 +582,8 @@ window.MathJax = {
 <ol>
 <li><strong>口吃静默阻塞与自适应宽容挂起手算</strong>：假设某口吃用户句中静默阻塞时长 $T_{\mathrm{block}}$ 服从对数正态分布 $\ln T_{\mathrm{block}} \sim \mathcal{N}(6.75,\; 0.45^2)$（中位数 $e^{6.75} \approx 854\ \mathrm{ms}$）。对偏紧的 $550\ \mathrm{ms}$ 静音阈值，标准化分位数 $z = (\ln 550 - 6.75)/0.45 \approx -0.978$，右尾截断概率高达 $83.60\%$（十次卡顿逾八次会被误打断）。若结合句法未完成度 $p_{\mathrm{cont}} = 0.90$ 与 SED 紧绷置信度 $s_{\mathrm{disf}} = 0.80$ 将宽容挂起动态扩展至 $1{,}900\ \mathrm{ms}$，标准化分位数跃升至 $z = (\ln 1900 - 6.75)/0.45 \approx +1.777$，右尾截断率骤降至 <strong>$3.78\%$</strong>。</li>
 <li><strong>元音三角形面积（VSA）塌缩手算</strong>：在 $(F_1, F_2)$ 共振峰平面上取健康成人三顶点 <code>/a/=(730, 1090)</code>、<code>/i/=(270, 2290)</code>、<code>/u/=(300, 870)</code>（单位 Hz）。用二维鞋带行列式公式计算面积：
-   $$\mathrm{VSA}_{\mathrm{healthy}} = \frac{1}{2}\big|270(1090 - 870) + 730(870 - 2290) + 300(2290 - 1090)\big| = \frac{1}{2}|59{,}400 - 1{,}036{,}600 + 360{,}000| = 308{,}600\ \mathrm{Hz}^2$$
-   当构音障碍使三顶点收缩至 <code>/a/=(560, 1280)</code>、<code>/i/=(390, 1760)</code>、<code>/u/=(410, 1160)</code>，同一公式算得 $\mathrm{VSA}_{\mathrm{dys}} = 46{,}200\ \mathrm{Hz}^2$，可用发音辨识空间骤缩 <strong>$85.03\%$</strong>。</li>
+    $$\mathrm{VSA}_{\mathrm{healthy}} = \frac{1}{2}\big|270(1090 - 870) + 730(870 - 2290) + 300(2290 - 1090)\big| = \frac{1}{2}|59{,}400 - 1{,}036{,}600 + 360{,}000| = 308{,}600\ \mathrm{Hz}^2$$
+    当构音障碍使三顶点收缩至 <code>/a/=(560, 1280)</code>、<code>/i/=(390, 1760)</code>、<code>/u/=(410, 1160)</code>，同一公式算得 $\mathrm{VSA}_{\mathrm{dys}} = 46{,}200\ \mathrm{Hz}^2$，可用发音辨识空间骤缩 <strong>$85.03\%$</strong>。</li>
 <li><strong>设备混杂的模拟算例</strong>：设医院队列中 $85\%$ 的阳性患者使用诊室麦克风 A 录音（高频衰减、底噪高），而 $85\%$ 的健康对照在家使用手机 B 录音。即使两类人的咳嗽声本身毫无病理区别，一台只识别“是不是麦克风 A”的分类器在随机拆分测试集上依然能轻松拿走接近 $0.85$ 的高 ROC-AUC；一旦换到设备均衡或设备反转的新医院，该分类器瞬间失明。</li>
 </ol>
 <h3 id="sec-19-1-3">19.1.3 零跳步数学推导：自适应端点保持、构音中心化比率与混杂 AUC 审计</h3>
@@ -904,12 +904,12 @@ window.MathJax = {
 <p>先做三道手算题，直击非语音声学前端与工业异常检测的物理命门（对应实验 <code>E19-08</code>、<code>E19-10</code> 与 <code>E19-11</code>）。</p>
 <ol>
 <li><strong>梅尔滤波器高频带宽展宽比手算</strong>：由 HTK 梅尔公式 $m(f) = 2595\log_{10}(1 + f/700)$ 求导，局部频宽 $\Delta f(f)$ 严格正比于 $(700 + f)$。因此，同样在 80 维梅尔滤波器组中，高频 $6{,}000\ \mathrm{Hz}$ 与低频 $300\ \mathrm{Hz}$ 的单通道带宽之比无需查表即可口算：
-   $$\frac{\Delta f(6000)}{\Delta f(300)} = \frac{700 + 6000}{700 + 300} = \frac{6700}{1000} = 6.70\times$$
-   具体代入 $f_{\max} = 8{,}000\ \mathrm{Hz}$ 的 80 维梅尔组（实验 <code>E19-08</code>），$300\ \mathrm{Hz}$ 处带宽仅 $31.11\ \mathrm{Hz}$，而 $6{,}000\ \mathrm{Hz}$ 处暴涨至 <strong>$208.44\ \mathrm{Hz}$</strong>（$7{,}500\ \mathrm{Hz}$ 处达 $255.11\ \mathrm{Hz}$）——一对间隔 $107\ \mathrm{Hz}$ 的轴承边带在低频清晰分立，在高频却挤进同一通道。</li>
+    $$\frac{\Delta f(6000)}{\Delta f(300)} = \frac{700 + 6000}{700 + 300} = \frac{6700}{1000} = 6.70\times$$
+    具体代入 $f_{\max} = 8{,}000\ \mathrm{Hz}$ 的 80 维梅尔组（实验 <code>E19-08</code>），$300\ \mathrm{Hz}$ 处带宽仅 $31.11\ \mathrm{Hz}$，而 $6{,}000\ \mathrm{Hz}$ 处暴涨至 <strong>$208.44\ \mathrm{Hz}$</strong>（$7{,}500\ \mathrm{Hz}$ 处达 $255.11\ \mathrm{Hz}$）——一对间隔 $107\ \mathrm{Hz}$ 的轴承边带在低频清晰分立，在高频却挤进同一通道。</li>
 <li><strong>奈奎斯特高频折叠手算</strong>：若一条 $6.2\ \mathrm{kHz}$ 鸟鸣被 $f_s = 8\ \mathrm{kHz}$ 窄带采样器直接捕获（无抗混叠滤除），其折叠频率为 $|6200 - 8000 \times \mathrm{round}(6200/8000)| = |6200 - 8000| = 1{,}800\ \mathrm{Hz}$；同理，$45\ \mathrm{kHz}$ 蝙蝠超声落在 $16\ \mathrm{kHz}$ 语音采样器下会折叠至 $|45000 - 16000 \times 3| = 3{,}000\ \mathrm{Hz}$，伪装成一段人声高频擦音。</li>
 <li><strong>滚动轴承外圈故障频率（BPFO）手算</strong>：取一台常见工业 9 滚珠轴承（$N_b = 9$），主轴转速 $1{,}800\ \mathrm{RPM}$（即 $f_{\mathrm{shaft}} = 30\ \mathrm{Hz}$），滚珠直径 $d_b = 8.2\ \mathrm{mm}$，节圆直径 $D_p = 40.0\ \mathrm{mm}$，接触角 $\phi = 0^\circ$。外圈剥落坑每秒被滚珠撞击的次数为：
-   $$\mathrm{BPFO} = \frac{9}{2}\times 30 \times \left(1 - \frac{8.2}{40.0}\right) = 135 \times 0.795 = 107.325\ \mathrm{Hz}$$
-   实验 <code>E19-10</code> 用纯 NumPy 希尔伯特包络谱直接从带噪波形中以 $107.422\ \mathrm{Hz}$ 精准锁定该峰值，故障态 1 倍频信噪比从健康态的 $6.52\ \mathrm{dB}$ 飙升至 <strong>$38.60\ \mathrm{dB}$</strong>。</li>
+    $$\mathrm{BPFO} = \frac{9}{2}\times 30 \times \left(1 - \frac{8.2}{40.0}\right) = 135 \times 0.795 = 107.325\ \mathrm{Hz}$$
+    实验 <code>E19-10</code> 用纯 NumPy 希尔伯特包络谱直接从带噪波形中以 $107.422\ \mathrm{Hz}$ 精准锁定该峰值，故障态 1 倍频信噪比从健康态的 $6.52\ \mathrm{dB}$ 飙升至 <strong>$38.60\ \mathrm{dB}$</strong>。</li>
 </ol>
 <h3 id="sec-19-3-3">19.3.3 零跳步数学推导：梅尔分辨率定律、Perch 2.0 迁移几何与 DCASE 域偏移异常检测</h3>
 <h4 id="sec-1-3">1. 梅尔高频分辨率衰减与奈奎斯特折叠公式</h4>
@@ -1631,7 +1631,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="18_embodied-av-avatars-gui-agents.html">← 第 18 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a><a href="20_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>39eaf6579353</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>0ce76ef92e6d</code></div>
     </footer>
   </main>
 </div>

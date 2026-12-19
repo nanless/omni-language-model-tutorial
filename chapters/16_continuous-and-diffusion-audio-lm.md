@@ -8,7 +8,7 @@
 
 第二条路线则把自回归主干替换为双向**吸收掩码离散扩散模型（MDM / dLLM）**，代表系统包括 **DIFFA / DIFFA-2、LLaDA-TTS 与 Omni-Diffusion**。围绕该路线，本章还将深入剖析降低流式首包延迟的**块扩散（Block Diffusion）**与扩散偏好对齐算法 **VRPO**。
 
-> **前置门槛与双轨阅读指引**：本章属于 **关卡 3（Gate 3）**，默认读者已掌握第 0 章的连续流匹配、高斯似然与 KL 散度，第 3 章的 RVQ/FSQ 编解码器，第 6 章的流式与掩码 TTS，第 10 章的离线偏好优化 DPO，以及第 13 章的少步流蒸馏思想。正文采用双轨编排：**§16.1～§16.3** 为核心主干，首遍阅读可跳过标有 [★★ 进阶选读] 的 **§16.4**。本章系统归口 **MELLE、CALM/Pocket-TTS、VibeVoice、VoxCPM2、DIFFA/DIFFA-2、LLaDA-TTS、Omni-Diffusion 与 VRPO**；连续时间吸收态 ELBO 的完整测度与生成器证明见[附录 C §22.2](22_appendix-advanced-math.md#sec-22-2)。全部 14 道零 GPU 纯 NumPy 实验位于 [`chapter16_experiments.py`](../codes/chapters/ch16/chapter16_experiments.py)，配套 6 段确定性试听音频由 [`generate_ch16_audio.py`](../codes/chapters/ch16/examples/generate_ch16_audio.py) 生成。
+> **前置门槛与双轨阅读指引**：本章属于 **关卡 3（Gate 3）**，默认读者已掌握第 0 章的高斯似然与 KL 散度，第 3 章的 RVQ/FSQ 编解码器，[第 6 章 §6.2](06_tts-speech-generation.md#sec-6-2) 的连续流匹配（OT-CFM）及流式与掩码 TTS，第 10 章的离线偏好优化 DPO，以及第 13 章的少步流蒸馏思想。正文采用双轨编排：**§16.1～§16.3** 为核心主干，首遍阅读可跳过标有 [★★ 进阶选读] 的 **§16.4**。本章系统归口 **MELLE、CALM/Pocket-TTS、VibeVoice、VoxCPM2、DIFFA/DIFFA-2、LLaDA-TTS、Omni-Diffusion 与 VRPO**；连续时间吸收态 ELBO 的完整测度与生成器证明见[附录 C §22.2](22_appendix-advanced-math.md#sec-22-2)。全部 14 道零 GPU 纯 NumPy 实验位于 [`chapter16_experiments.py`](../codes/chapters/ch16/chapter16_experiments.py)，配套 6 段确定性试听音频由 [`generate_ch16_audio.py`](../codes/chapters/ch16/examples/generate_ch16_audio.py) 生成。
 
 | 阅读轨道 | 建议覆盖范围 | 跳过或按需查阅部分 |
 |---|---|---|
@@ -456,7 +456,7 @@ $$\mathcal{L}_{\mathrm{MDM}}(\theta) = -\mathbb{E}_{\tau \sim \mathcal{U}(0,1],\
 1. 对所有 $i \in \mathcal{M}_s$，以温度 $T_{\mathrm{temp}}$（或核采样 top-$p$）采样候选 token $\hat{x}_i \sim p_\theta(\cdot \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})$；
 2. 按**最大置信度** $c_i = p_\theta(\hat{x}_i \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})$ 或**负香农熵**（Omni-Diffusion 方案）为每个掩码位打分：
 
-$$H_i = -\sum_{v \in \mathcal{V}} p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})\ln p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}}), \qquad \mathrm{Score}_i^{\mathrm{ent}} = -H_i \tag{16-15}$$
+    $$H_i = -\sum_{v \in \mathcal{V}} p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})\ln p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}}), \qquad \mathrm{Score}_i^{\mathrm{ent}} = -H_i \tag{16-15}$$
 
 3. 依据调度目标剩余掩码数 $\lfloor L' (1 - \bar{\alpha}_{\tau_{\mathrm{dst}}}) \rfloor$，仅保留得分最高的 $K_s$ 个位置写入 $\hat{x}_i$，其余低置信度位置继续保持（或在 ReMDM 中重新置回）$[\mathrm{M}]$，留待下一步在更完整双向上下文中重新预测。
 
@@ -751,11 +751,11 @@ $$\begin{aligned}
 
 1. **长期稳定下界**。设初始误差方差有限，每步扰动独立于过去、均值为零、方差固定且为有限正数。迭代后各步对方差的贡献构成公比为 $|\lambda_{\mathrm{cl}}|^2$ 的几何级数。因此当 $T \to \infty$ 时方差有界，当且仅当 $|\lambda_{\mathrm{cl}}| < 1$。由此得到
 
-$$\frac{\sigma_z^2}{\sigma_z^2 + \sigma_{\mathrm{inj}}^2}(a + \eta) < 1 \iff \sigma_{\mathrm{inj}} > \sigma_{\min} \triangleq \sigma_z\sqrt{\max(a + \eta - 1,\; 0)} \tag{16-26}$$
+    $$\frac{\sigma_z^2}{\sigma_z^2 + \sigma_{\mathrm{inj}}^2}(a + \eta) < 1 \iff \sigma_{\mathrm{inj}} > \sigma_{\min} \triangleq \sigma_z\sqrt{\max(a + \eta - 1,\; 0)} \tag{16-26}$$
 
-   当 $|\lambda_{\mathrm{cl}}| < 1$ 时，纯线性递推收敛至稳态李雅普诺夫 RMS $\sqrt{\sigma_\xi^2 / (1 - \lambda_{\mathrm{cl}}^2)}$；若 $|\lambda_{\mathrm{cl}}| > 1$ 则按 $\lambda_{\mathrm{cl}}^{2t}$ 指数发散。代入 $\lambda_{\mathrm{cl}} = 0.8353$、$\sigma_\xi = 0.035$，纯噪声底为 `0.0637`。
+    当 $|\lambda_{\mathrm{cl}}| < 1$ 时，纯线性递推收敛至稳态李雅普诺夫 RMS $\sqrt{\sigma_\xi^2 / (1 - \lambda_{\mathrm{cl}}^2)}$；若 $|\lambda_{\mathrm{cl}}| > 1$ 则按 $\lambda_{\mathrm{cl}}^{2t}$ 指数发散。代入 $\lambda_{\mathrm{cl}} = 0.8353$、$\sigma_\xi = 0.035$，纯噪声底为 `0.0637`。
 
-   此外，岭收缩 $\gamma < 1$ 会引入有界收缩偏置项 $-(1 - \gamma)a\mathbf{z}_t$；配套代码 `continuous_ar_vae.py` 在玩具递推中以 `0.15` 系数计入该强迫偏置，因此 `E16-03` 实测末帧 RMS 为 `0.0944`（略高于 `0.0637` 噪声底），直观体现过大 $\sigma_{\mathrm{inj}}$ 的偏置—稳定权衡。
+    此外，岭收缩 $\gamma < 1$ 会引入有界收缩偏置项 $-(1 - \gamma)a\mathbf{z}_t$；配套代码 `continuous_ar_vae.py` 在玩具递推中以 `0.15` 系数计入该强迫偏置，因此 `E16-03` 实测末帧 RMS 为 `0.0944`（略高于 `0.0637` 噪声底），直观体现过大 $\sigma_{\mathrm{inj}}$ 的偏置—稳定权衡。
 
 2. **由容量导出的噪声上界**：与此同时，噪声注入把每个 $D$ 维潜帧的高斯信道容量限制在 $\frac{D}{2}\log_2(1 + \sigma_z^2 / \sigma_{\mathrm{inj}}^2)$ 比特。若要求承载帧率 $f_r$ 下最低必需的语音声学信息率 $R_{\min}$（单位 $\mathrm{bps}$），每秒容量必须满足 $f_r \cdot \frac{D}{2}\log_2(1 + \sigma_z^2 / \sigma_{\mathrm{inj}}^2) \ge R_{\min}$，反解出噪声尺度的信息论上限：
 

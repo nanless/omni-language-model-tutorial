@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="39eaf6579353">
+<meta name="tutorial-source-digest" content="0ce76ef92e6d">
 <title>第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -745,7 +745,7 @@ $$</p>
 <li><strong>② 全声学编码器（两代演进）</strong>：初代代表 <strong>SALMONN</strong> 采用双塔拼接（Whisper 听人声 + BEATs 听环境音），消除“只听字词、漏听警笛”的语音偏置；2025～2026 当代架构（如 <strong>AF-Whisper</strong>、<strong>AuT</strong>）则用统一单塔直接覆盖语音、音效与音乐，将 10 秒录音编码为 <code>[B, 500, d_a]</code> 的 50 Hz 连续声学帧。</li>
 <li><strong>③ 保序投影降采样</strong>：直接送入 500 帧会占满上下文，投影器通过相邻 4 帧拼接加 MLP（或卷积）把 500 帧严格保序地压成 <strong>125 帧（12.5 Hz）</strong>，既把序列缩短 $4\times$，又完整保留时间先后位置供定位与问答。</li>
 <li><strong>④ 指令 LLM 主干推理</strong>：这 125 个音频向量像普通词向量一样直接插进文本提示序列：
-   <code>&lt;bos&gt; &lt;audio_start&gt; [125 个音频向量] &lt;audio_end&gt; 警笛响起前说话人情绪如何？ &lt;eos&gt;</code>，再由指令语言主干自回归输出音频描述（AAC）、多跳问答（AQA）、情感副语言（SER）或起止时间戳。</li>
+    <code>&lt;bos&gt; &lt;audio_start&gt; [125 个音频向量] &lt;audio_end&gt; 警笛响起前说话人情绪如何？ &lt;eos&gt;</code>，再由指令语言主干自回归输出音频描述（AAC）、多跳问答（AQA）、情感副语言（SER）或起止时间戳。</li>
 </ol>
 <h3 id="sec-7-2-1">7.2.1 由点及面：四类代表架构里程碑（全量模型谱系见手册 02 与手册 06）</h3>
 <p>早期先驱（如 <strong>LTU / LTU-AS</strong> 与 <strong>Pengi</strong>）首先验证了“音频编码器 + 轻量投影 + 指令大模型”的端到端范式。随后 2023～2026 年的演进并非堆叠参数，而是依次攻克了<strong>“听不全、听不顺、听不长、忘文本”</strong>四个工程瓶颈，凝练为四类关键里程碑：</p>
@@ -872,22 +872,24 @@ $$</p>
 <h3 id="sec-7-2-3">7.2.3 三大结构性感知盲区：时序盲、计数塌陷与复调幻觉</h3>
 <p>即便 MMAU 总分超过 75%，仍应单独检查事件顺序、计数与复调感知。<strong>TEMPO</strong>（<code>arXiv:2608.29999</code>）以原子时间戳 token 和真实时钟编码训练定位模型，并配套一万条评测样本。<strong>TAG-Bench</strong>（<code>arXiv:2609.01542</code>）要求找出查询对应的全部起止区间，<strong>TEROS</strong> 则考查事件参照关系并设置静音对照。</p>
 <ol>
-<li><strong>时序顺序盲（Temporal Ordering Blindness）</strong>。设一段录音仅包含先后发生的两个独立声音事件 $A$（高频警报）与 $B$（低中频风铃），另一段录音将二者顺序对调为 $B \to A$。若前端对整段声谱做时间平均池化（即“声学词袋”），由于加法满足交换律，两段顺序完全相反的音频产生完全相同的平均谱向量：</li>
-</ol>
+<li>
+<p><strong>时序顺序盲（Temporal Ordering Blindness）</strong>。设一段录音仅包含先后发生的两个独立声音事件 $A$（高频警报）与 $B$（低中频风铃），另一段录音将二者顺序对调为 $B \to A$。若前端对整段声谱做时间平均池化（即“声学词袋”），由于加法满足交换律，两段顺序完全相反的音频产生完全相同的平均谱向量：</p>
 <p id="eq-7-7" class="equation-anchor">$$
-\bar{\mathbf{x}}_{A\to B} = \frac{1}{T}\sum_{\ell=1}^{T}\mathbf{x}_{A\to B}[\ell]
-= \frac{1}{T}\sum_{\ell=1}^{T}\mathbf{x}_{B\to A}[\ell] = \bar{\mathbf{x}}_{B\to A}
-\tag{7-7}
-$$</p>
+    \bar{\mathbf{x}}_{A\to B} = \frac{1}{T}\sum_{\ell=1}^{T}\mathbf{x}_{A\to B}[\ell]
+    = \frac{1}{T}\sum_{\ell=1}^{T}\mathbf{x}_{B\to A}[\ell] = \bar{\mathbf{x}}_{B\to A}
+    \tag{7-7}
+    $$</p>
 <p>在实验 <code>E07-05</code> 中，将试听文件 <code>ch07_temporal_order_ab_vs_ba.wav</code> 沿中点 1.2 s 拆为前半段（$A\to B$）与后半段（$B\to A$），全局平均谱余弦相似度高达 <strong><code>1.000000</code></strong>，完全无法区分先后顺序；而保留帧序列结构的余弦相似度仅为 <code>0.0001</code>，低频风铃相对高频警报的质心时间差在两段中精确反号（$+0.4112\ \mathrm{s}$ 对比 $-0.6488\ \mathrm{s}$）。</p>
-<ol start="2">
-<li><strong>高频瞬态重复计数塌陷（Event Counting Collapse）</strong>。当敲门声、枪声或警报脉冲以 $110\ \mathrm{ms}$ 间隔连续出现 5 次（单脉冲宽 $35\ \mathrm{ms}$）时，把 100 Hz 声谱压到低帧率会填平相邻波谷并触发严重漏计，如<a class="fig-ref" href="#fig-161">图 161</a> 所示：</li>
-</ol>
+</li>
+<li>
+<p><strong>高频瞬态重复计数塌陷（Event Counting Collapse）</strong>。当敲门声、枪声或警报脉冲以 $110\ \mathrm{ms}$ 间隔连续出现 5 次（单脉冲宽 $35\ \mathrm{ms}$）时，把 100 Hz 声谱压到低帧率会填平相邻波谷并触发严重漏计，如<a class="fig-ref" href="#fig-161">图 161</a> 所示：</p>
 <figure id="fig-161" class="book-figure"><a class="figure-original" href="../figures/fig161_ch07_event_counting_polyphonic_blindspot.png" title="点击查看原尺寸图"><img alt="图161 高频脉冲多帧率时间池化合并曲线与多事件复调场景二维计数准确率塌陷热图" src="../figures/fig161_ch07_event_counting_polyphonic_blindspot.png" /></a><figcaption>图161 高频脉冲多帧率时间池化合并曲线与多事件复调场景二维计数准确率塌陷热图</figcaption></figure>
 <p><a class="fig-ref" href="#fig-161">图 161</a>(a) 中，100 Hz 与 50 Hz 的包络都能分开五个峰。按 8 帧和 33 帧取均值后，只能检出 2 个峰和 1 个峰。<a class="fig-ref" href="#fig-161">图 161</a>(b) 换成复调计数。单轨 $K=1$ 时，事件数从 $N=2$ 增至 $N=8$，准确率从 100.0% 降至 60.0%。当 $K=4$ 时，这两个格子的准确率分别为 17.22% 和 27.78%。</p>
 <p>以两次敲击的间隔 $\Delta t=110\ \mathrm{ms}$ 为一周期，每周期取两帧，对应 $2/\Delta t\approx18.2\ \mathrm{Hz}$。这条经验线用来估算峰谷分辨率。有限个高斯脉冲含有多种频率，池化窗的起点、宽度和检峰阈值都会影响计数。<code>E07-06</code> 固定这些条件后，100、50、12.5 和约 3 Hz 的检出数依次为 5、5、2、1。</p>
-<ol start="3">
-<li><strong>复调场景线性叠加与幻觉（Polyphonic Superposition &amp; Hallucination）</strong>。不同于视觉场景里前景物体会遮挡背景像素，真实声波在麦克风振膜上服从<strong>线性叠加</strong> $x(t) = \sum_m s_m(t)$。当人声叠加警报或宽带雨声叠加风铃时，低分辨率适配器与语言强先验很容易“只听见前景而漏报背景”，或在雨声宽带噪声里凭语言常识脑补出根本不存在的雷声与汽车鸣笛。</li>
+</li>
+<li>
+<p><strong>复调场景线性叠加与幻觉（Polyphonic Superposition &amp; Hallucination）</strong>。不同于视觉场景里前景物体会遮挡背景像素，真实声波在麦克风振膜上服从<strong>线性叠加</strong> $x(t) = \sum_m s_m(t)$。当人声叠加警报或宽带雨声叠加风铃时，低分辨率适配器与语言强先验很容易“只听见前景而漏报背景”，或在雨声宽带噪声里凭语言常识脑补出根本不存在的雷声与汽车鸣笛。</p>
+</li>
 </ol>
 <p>请先调低音量。下表三段音频共用导出增益 0.55，混音后不再按文件峰值调平。先在各场景内辨认重叠事件，再比较第三段两半的事件顺序。两种场景均为合成，不能据此估计真实环境的声级差。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（试听音频（2.400 s，16 kHz） / 有效 / 峰值电平（dBFS））"><table>
@@ -934,15 +936,17 @@ $$</p>
 </ul>
 <p>从物理发声机理看，呼吸气流压力、声带张力与声道紧张度直接决定了五组可测量的核心韵律特征：</p>
 <ol>
-<li><strong>基频统计与微扰（$f_0$ Mean/Std/Range 与 Jitter）</strong>：声带紧张度越高，基频均值 $\bar{f}_0$ 越高、动态起伏 $\sigma_{f_0}$ 越宽；发声颤抖或犹豫时，相邻有声帧间的相对周期微扰（Jitter）上升：</li>
-</ol>
+<li>
+<p><strong>基频统计与微扰（$f_0$ Mean/Std/Range 与 Jitter）</strong>：声带紧张度越高，基频均值 $\bar{f}_0$ 越高、动态起伏 $\sigma_{f_0}$ 越宽；发声颤抖或犹豫时，相邻有声帧间的相对周期微扰（Jitter）上升：</p>
 <p id="eq-7-8" class="equation-anchor">$$
-\mathrm{Jitter}_{\mathrm{rel}} = \frac{1}{|\mathcal{V}_{\mathrm{pair}}|\,\bar{f}_0}\sum_{\ell \in \mathcal{V}_{\mathrm{pair}}} \left|f_0[\ell+1] - f_0[\ell]\right|
-\tag{7-8}
-$$</p>
+    \mathrm{Jitter}_{\mathrm{rel}} = \frac{1}{|\mathcal{V}_{\mathrm{pair}}|\,\bar{f}_0}\sum_{\ell \in \mathcal{V}_{\mathrm{pair}}} \left|f_0[\ell+1] - f_0[\ell]\right|
+    \tag{7-8}
+    $$</p>
 <p>须注意<a class="eq-ref" href="#eq-7-8">式 (7-8)</a> 按 $10\ \mathrm{ms}$ 帧移计算相邻帧基频差，与医学上逐声门周期测量的抖动不同：快速有意语调升降也会抬高帧间差值，因此实验 <code>E07-07</code> 中快速滑音的 <code>excited_fast</code> 测得 <code>0.0246</code>，高于 <code>hesitant_pause</code> 的 <code>0.0116</code> 与 <code>calm_slow</code> 的 <code>0.0017</code>。</p>
-<ol start="2">
-<li><strong>响度包络与振幅微扰（RMS Energy 与 Shimmer）</strong>：高唤醒情绪通常对应更高的有效声压级与能量动态方差；相邻有声帧的相对振幅微扰定义为 $\mathrm{Shimmer}_{\mathrm{rel}} = \frac{1}{|\mathcal{V}_{\mathrm{pair}}|\,\bar{A}}\sum_{\ell \in \mathcal{V}_{\mathrm{pair}}}|A[\ell+1] - A[\ell]|$，用于刻画声门闭合稳定性。</li>
+</li>
+<li>
+<p><strong>响度包络与振幅微扰（RMS Energy 与 Shimmer）</strong>：高唤醒情绪通常对应更高的有效声压级与能量动态方差；相邻有声帧的相对振幅微扰定义为 $\mathrm{Shimmer}_{\mathrm{rel}} = \frac{1}{|\mathcal{V}_{\mathrm{pair}}|\,\bar{A}}\sum_{\ell \in \mathcal{V}_{\mathrm{pair}}}|A[\ell+1] - A[\ell]|$，用于刻画声门闭合稳定性。</p>
+</li>
 <li><strong>停顿占比（Pause Ratio）</strong>：活跃帧能量低于峰值 $-18\ \mathrm{dB}$ 的静音帧比例 $r_{\mathrm{pause}} = 1 - \frac{1}{T}\sum_{\ell=1}^{T}\mathbb{I}[E_{\mathrm{dB}}[\ell] \ge E_{\max} - 18]$，对犹豫、疲惫与认知负荷高度敏感。</li>
 <li><strong>语速包络（Speaking Rate）</strong>：对平滑短时均方根包络检测音节核局部极大值并除以总时长（单位 $\mathrm{Hz}$，即每秒音节脉冲数）。</li>
 <li><strong>频谱质心（Spectral Centroid）</strong>：功率谱能量加权平均频率，量化音色“明亮度”（高唤醒紧张发声伴随高频泛音增强，质心显著上移）：</li>
@@ -1098,8 +1102,8 @@ $$</p>
 <h3 id="sec-7-4-3">7.4.3 破解倒置扩展的三条代表路线：Step-Audio-R1、Audio-DeepThinker 与 Audio-R1</h3>
 <p>2025 年底至 2026 年，三篇代表性工作分别从“模态锚定过滤”、“免冷启动自我涌现”与“自监督免费可验证奖励”三条路径攻克了声学推理难题：</p>
 <ol>
-<li><strong>Step-Audio-R1（<code>arXiv:2511.15848</code>）——模态锚定推理蒸馏（MGRD）</strong>。主干采用冻结的 Qwen2 音频编码器配 <strong>Qwen2.5-32B</strong> 语言基座。其核心思想 <strong>MGRD（Modality-Grounded Reasoning Distillation）</strong> 并非盲目拉长思考链，而是在迭代优化循环中引入一道概念级<strong>声学锚定过滤器</strong>：候选推理轨迹不仅要通过黑箱可验证答案检验（具体优化算法见第 10 章 §10.4），还必须剔除那些“不听声音、仅靠文本替代剧本碰巧猜对答案”的捷径样本，只保留推理步骤真正引用并依赖原始声学证据的高质量轨迹进行蒸馏与迭代。在实验 <code>E07-12</code> 的 20 条候选轨迹模拟中，12 条答案正确的轨迹混杂了 5 条低锚定文本替身捷径；经 MGRD 过滤剔除这 5 条捷径后，保留轨迹的平均声学锚定度从 <code>0.5967</code> 跃升至 <code>0.8171</code>。</li>
-</ol>
+<li>
+<p><strong>Step-Audio-R1（<code>arXiv:2511.15848</code>）——模态锚定推理蒸馏（MGRD）</strong>。主干采用冻结的 Qwen2 音频编码器配 <strong>Qwen2.5-32B</strong> 语言基座。其核心思想 <strong>MGRD（Modality-Grounded Reasoning Distillation）</strong> 并非盲目拉长思考链，而是在迭代优化循环中引入一道概念级<strong>声学锚定过滤器</strong>：候选推理轨迹不仅要通过黑箱可验证答案检验（具体优化算法见第 10 章 §10.4），还必须剔除那些“不听声音、仅靠文本替代剧本碰巧猜对答案”的捷径样本，只保留推理步骤真正引用并依赖原始声学证据的高质量轨迹进行蒸馏与迭代。在实验 <code>E07-12</code> 的 20 条候选轨迹模拟中，12 条答案正确的轨迹混杂了 5 条低锚定文本替身捷径；经 MGRD 过滤剔除这 5 条捷径后，保留轨迹的平均声学锚定度从 <code>0.5967</code> 跃升至 <code>0.8171</code>。</p>
 <p>在完全相同的评测 harness 下（<code>arXiv:2511.15848</code> 表 1，语音到文本推理套件），Step-Audio-R1 彻底打破倒置扩展，以开源模型击败 Gemini 2.5 Pro 并逼近 Gemini 3 Pro：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（同 Harness 对比模型（2511.15848 表 1，%） / 五项均分）"><table>
 <thead>
@@ -1145,8 +1149,10 @@ $$</p>
 <p>这一演进脉络在 2026 年分化为两个必须严格区分的后继版本：<strong>Step-Audio-R1.1</strong>（2026 年 1 月）聚焦实时流式交互，提出<strong>双脑架构</strong>（<em>Formulation Brain</em> 后台推理 + <em>Articulation Brain</em> 实时发声），支撑第 11 章的“边听边想边说”异步全双工。</p>
 <p>与之不同，<strong>Step-Audio-R1.5</strong>（<code>arXiv:2604.25719</code>，32B 闭源权重；仅代码与评测集采用 Apache-2.0）直击纯 RLVR 的<strong>“可验证奖励陷阱”</strong>：当奖励函数只考核客观标准答案时，模型会把连续丰富的声学语境压扁为僵硬文本标签，退化为缺乏韵律温度与多轮沉浸感的“机械答题器”。</p>
 <p>为此，Step-Audio-R1.5 转向基于评分细则的<strong>生成式奖励模型音频 RLHF</strong>（算法归口第 10 章 §10.5），在 8 项推理与感知套件上取得 <strong><code>77.97</code></strong> 综合均分，其中 <strong><code>MMSU</code></strong> 达 <strong><code>79.03</code></strong>、<strong><code>Big Bench Audio</code></strong> 达 <strong><code>98.30</code></strong>、<strong><code>MMAU</code></strong> 达 <strong><code>77.90</code></strong>、<strong><code>Audio MultiChallenge</code></strong>（<code>arXiv:2512.14865</code>）达 <strong><code>41.15%</code></strong>。需要说明，<code>77.97</code> 是 8 榜均分，与前文 Step-Audio-R1 在 5 项语音到文本推理套件上的 <code>83.6</code> 属于不同口径，二者不可相减。</p>
-<ol start="2">
-<li><strong>Audio-DeepThinker（<code>arXiv:2604.18187</code>）与两阶段推理训练</strong>。研究者从已做指令微调的模型出发，无需另做思维链监督微调。第一阶段在基础音频问答中用混合奖励比较生成推理链与参考推理链，第二阶段在更难的声学样本上仅用语言模型评分。优化算法见第 10 章。作者的分析显示，主要变化集中在高层稀疏专家（MoE）的门控路由。</li>
+</li>
+<li>
+<p><strong>Audio-DeepThinker（<code>arXiv:2604.18187</code>）与两阶段推理训练</strong>。研究者从已做指令微调的模型出发，无需另做思维链监督微调。第一阶段在基础音频问答中用混合奖励比较生成推理链与参考推理链，第二阶段在更难的声学样本上仅用语言模型评分。优化算法见第 10 章。作者的分析显示，主要变化集中在高层稀疏专家（MoE）的门控路由。</p>
+</li>
 <li><strong>Audio-R1（<code>arXiv:2610.34609</code>）——把自监督声学任务转化为免费可验证奖励</strong>。高质量音频推理标注稀缺且昂贵，而 Audio-R1 提出了一个巧妙的闭环：直接把三项经典自监督声学构造任务——<strong>声音身份辨别（Identity Detection）</strong>、<strong>掩码声学区域修复（Region Inpainting）</strong>与<strong>片段时序重排（Temporal Ordering）</strong>——改造成零人工标注、零裁判大模型成本的自动可验证问答奖励。模型在攻克这些纯声学硬任务的过程中被迫紧盯物理信号本身，所习得的声学推理能力直接零样本泛化至未见过的下游音频问答榜单。</li>
 </ol>
 <h3 id="sec-7-4-4">7.4.4 长时序音频 CoT、多跳失配与音视频冲突推理</h3>
@@ -2072,11 +2078,13 @@ $$</p>
 <summary>✅ 最终答案</summary>
 <ol>
 <li>真实警报帧（第 2～4 帧）注意力总质量为 $0.28 + 0.32 + 0.20 = \mathbf{0.8000}$，其余 5 帧合计 $0.2000$；</li>
-<li>注意力加权概念分布为：</li>
-</ol>
+<li>
+<p>注意力加权概念分布为：</p>
 <p>$$\mathbf{q}_{\mathrm{att}} = 0.80(0.88, 0.04, 0.04, 0.04) + 0.20(0.10, 0.10, 0.10, 0.70) = (\mathbf{0.724},\; 0.052,\; 0.052,\; 0.172).$$</p>
-<ol start="3">
-<li>与幻觉输出 $\mathbf{p}_{\mathrm{dec}} = (0.08, 0.07, 0.80, 0.05)$ 求内积与模长：内积为 $0.11176$，$\|\mathbf{q}_{\mathrm{att}}\|_2 \approx 0.7478$，$\|\mathbf{p}_{\mathrm{dec}}\|_2 \approx 0.8086$，故余弦相似度为 $0.11176 / (0.7478 \times 0.8086) \approx \mathbf{0.1848}$；脚本算得 Jensen–Shannon 散度高达 <strong><code>0.3642 nats</code></strong>。</li>
+</li>
+<li>
+<p>与幻觉输出 $\mathbf{p}_{\mathrm{dec}} = (0.08, 0.07, 0.80, 0.05)$ 求内积与模长：内积为 $0.11176$，$\|\mathbf{q}_{\mathrm{att}}\|_2 \approx 0.7478$，$\|\mathbf{p}_{\mathrm{dec}}\|_2 \approx 0.8086$，故余弦相似度为 $0.11176 / (0.7478 \times 0.8086) \approx \mathbf{0.1848}$；脚本算得 Jensen–Shannon 散度高达 <strong><code>0.3642 nats</code></strong>。</p>
+</li>
 </ol>
 <ul>
 <li><strong>常见错误陷阱</strong>：误按 1-based 将索引 2～4 帧当成第 2～4 个数去加，或忘记计算 $\mathbf{q}_{\mathrm{att}}$ 的背景帧 <code>0.20</code> 贡献。</li>
@@ -2154,7 +2162,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="06_tts-speech-generation.html">← 第 6 章 · 语音合成、零样本克隆与对话式发声</a><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>39eaf6579353</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>0ce76ef92e6d</code></div>
     </footer>
   </main>
 </div>

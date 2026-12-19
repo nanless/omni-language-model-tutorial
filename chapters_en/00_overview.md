@@ -169,7 +169,7 @@ Read Figure 143 in three quick steps to lock in your route:
 ### Track B · Core Algorithms & Voice Agent Spine (~6 weeks)
 
 - **Week 1 (Foundations)**: Complete [Quickstart](00a_quickstart.md) → Gate 1A → [Ch. 1](01_problem-definition.md) → Gate 1B → [Ch. 2](02_acoustic-frontends-ssl.md).
-- **Weeks 2–3 (Codecs & Core Tasks)**: Clear Gate 2a → [Ch. 3](03_neural-codecs-tokenizers.md) → Gate 2b → [Chapters 4–8](04_multistream-omni-architectures.md) (skip `[★★]` subsections on pass one).
+- **Weeks 2–3 (Codecs & Core Tasks)**: Learn Gate 2a just in time inside [Ch. 3](03_neural-codecs-tokenizers.md) (VQ/RVQ/FSQ), then learn Gate 2b inside [Chapters 4–6](04_multistream-omni-architectures.md) (Delay Pattern/TMRoPE/CTC/OT-CFM) and finish Chapters 7–8 (skip `[★★]` subsections on pass one).
 - **Weeks 4–5 (Training, Duplex, Serving & Evaluation)**: Study [Ch. 9–10](09_data-engineering-and-multimodal-pretraining.md) → [Ch. 11–12](11_full-duplex-dialogue.md) → [Ch. 13–14](13_streaming-serving-edge.md), pairing [Ch. 3 §3.3.4 (Mandarin tones)](03_neural-codecs-tokenizers.md#sec-3-3-4), [Ch. 5 §5.2.5 (Code-switching)](05_asr-translation-speaker.md#sec-5-2-5), and [§5.3 (Simultaneous translation)](05_asr-translation-speaker.md#sec-5-3).
 - **Week 6 (Capstone)**: Practice troubleshooting with [Appendices A & B](20_appendix-symbols-math.md) and build the live WebRTC Voice Agent and Omni LoRA in [HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) (skip Appendix C on pass one).
 
@@ -375,7 +375,7 @@ Yes. All 25 chapters, 6 zero-install browser labs, 112 audition WAVs, 36 pure-Nu
 
 **Where should I start if my math or signal-processing background is rusty?**
 
-Do not read all of Chapter 0 upfront. Audition the four homepage contrasts, run the [Quickstart](00a_quickstart.md), then read only [Gate 1A (§0.1)](00_math-foundations.md#sec-0-1) before jumping straight into [Chapter 1](01_problem-definition.md). Return to Gate 1B right before Chapter 2 and Gate 2a right before Chapter 3, skipping [Appendix C](22_appendix-advanced-math.md) on your first pass.
+Do not read all of Chapter 0 upfront. Audition the four homepage contrasts, run the [Quickstart](00a_quickstart.md), then read only [Gate 1A (§0.1)](00_math-foundations.md#sec-0-1) before jumping straight into [Chapter 1](01_problem-definition.md). Return to Gate 1B (§0.2) right before Chapter 2, and learn Gates 2a/2b just in time inside Chapters 3–6 (indexed in [Ch. 0 §0.3.1](00_math-foundations.md#sec-0-3-1)), skipping [Appendix C](22_appendix-advanced-math.md) on your first pass.
 
 **Which chapters matter most if I only want architecture selection or a Voice Agent?**
 

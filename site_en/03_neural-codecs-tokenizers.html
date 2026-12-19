@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b1f4e489f247">
+<meta name="tutorial-source-digest" content="2e6b55d086d0">
 <title>Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1058,7 +1058,7 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <p>If $w_{f_0}^2 D_{f_0} \ll D_{\mathrm{seg}}$, segmental features have more influence on cluster assignments. At $w_{f_0}=0.05$, the pitch error has a coefficient of $0.0025$. If the four tones are equally frequent and cluster assignments are independent of tone, a classifier using only cluster IDs has expected accuracy $25\%$. The following designs test whether quantization can preserve more tone information.</p>
 <ol>
 <li><strong>Tonal CTC Supervision + Bounded Finite Scalar Quantization (ToneUnit, <code>arXiv:2406.08989</code>)</strong>: ToneUnit jointly tunes the encoder, quantizer, and decoder using phones with tone markers as CTC targets. Partitioning a physically bounded pitch channel $z_d \in [-s_d, s_d]$ uniformly into $L_d \ge 2$ levels with half-span $h_d = (L_d-1)/2$ gives step size $\Delta_d = 2s_d/(L_d-1)$, so nearest-level rounding error is strictly bounded by $\Delta_d/2 = s_d/(L_d-1)$ (e.g., $1.125\ \mathrm{st}$ for $L_d=5, s_0=4.5\ \mathrm{st}$). <a class="eq-ref" href="#eq-3-24">Eq. (3-24)</a> uses linear <code>clip</code> for physically bounded pitch channels, contrasting with the smooth <code>tanh</code> applied to unbounded latents in <a class="eq-ref" href="#eq-3-15">Eq. (3-15)</a>:
-   <span id="eq-3-24" class="equation-anchor">$$\tilde{z}_d = \operatorname{clip}\!\left(\frac{z_d}{s_d},\ -1,\ 1\right), \qquad b_d = \operatorname{round}\!\bigl((\tilde{z}_d + 1)h_d\bigr), \qquad \hat{z}_d = \left(\frac{b_d}{h_d} - 1\right)s_d \tag{3-24}$$</span></li>
+    <span id="eq-3-24" class="equation-anchor">$$\tilde{z}_d = \operatorname{clip}\!\left(\frac{z_d}{s_d},\ -1,\ 1\right), \qquad b_d = \operatorname{round}\!\bigl((\tilde{z}_d + 1)h_d\bigr), \qquad \hat{z}_d = \left(\frac{b_d}{h_d} - 1\right)s_d \tag{3-24}$$</span></li>
 <li><strong>Two-stage segmental and residual quantization (<code>arXiv:2604.07467</code>)</strong>. The authors first cluster phone representations with $50$ centroids, then use $450$ centroids for the residual after subtracting each phone centroid. The figure simplifies this idea to a pitch example. A second codebook with $K_2=16$ entries quantizes the pitch residual $\mathbf{r}_i^{(f_0)} = \mathbf{p}_i - \hat{\mathbf{p}}_i^{(1)}$.</li>
 </ol>
 <figure id="fig-80" class="book-figure"><a class="figure-original" href="../figures_en/fig80_ch18_tonal_f0_collapse.png" title="Open full-size figure"><img alt="Figure 80: Mandarin four-tone /ma/ f0 collapse under coarse semantic quantization vs. ToneUnit FSQ and residual pitch VQ recovery" src="../figures_en/fig80_ch18_tonal_f0_collapse.png" /></a><figcaption>Figure 80: Mandarin four-tone /ma/ f0 collapse under coarse semantic quantization vs. ToneUnit FSQ and residual pitch VQ recovery</figcaption></figure>
@@ -1897,7 +1897,7 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
     <nav class="pager" aria-label="Chapter Pagination"><a href="02_acoustic-frontends-ssl.html">← Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a><a href="04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b1f4e489f247</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>2e6b55d086d0</code></div>
     </footer>
   </main>
 </div>

@@ -2,10 +2,21 @@
 
 Run from repository root:
     .venv/bin/python -m codes.chapters.ch00.quickstart_demo
+    .venv/bin/python -m codes.chapters.ch00.quickstart_demo --lang en
+    .venv/bin/python -m codes.chapters.ch00.quickstart_demo --help
 """
 from __future__ import annotations
 
+import argparse
+from pathlib import Path
+import sys
+
 import numpy as np
+
+if __package__ in (None, ""):
+    _ROOT = Path(__file__).resolve().parents[3]
+    if str(_ROOT) not in sys.path:
+        sys.path.insert(0, str(_ROOT))
 
 from codes.chapters.ch00.core.math_foundations import (
     log_mel_spectrogram,
@@ -121,8 +132,40 @@ def run_quickstart(seed: int = 2026) -> dict:
     }
 
 
-def main() -> int:
-    res = run_quickstart(seed=2026)
+def build_parser() -> argparse.ArgumentParser:
+    """Build the CLI parser for quickstart_demo."""
+    parser = argparse.ArgumentParser(
+        prog="python -m codes.chapters.ch00.quickstart_demo",
+        description=(
+            "15-minute zero-GPU quickstart lab (4 sanity checks: "
+            "16 kHz formant vowel synthesis & rate gap, "
+            "100 Hz Log-Mel -> 25 Hz pooled frames, "
+            "4-stage RVQ SQNR/SNR curve, and "
+            "cascaded vs. full-duplex V2V latency budget)."
+        ),
+    )
+    parser.add_argument(
+        "--lang",
+        choices=("zh", "en"),
+        default="zh",
+        help="Output language for the printed report (default: zh).",
+    )
+    return parser
+
+
+def _print_report(res: dict, lang: str) -> None:
+    if lang == "en":
+        print("=== 15-Minute Zero-GPU Quickstart Lab (seed=2026) ===")
+        print(f"1. 16 kHz vowel waveform: {res['n_samples']} samples ({res['n_samples']/res['sample_rate']:.2f} s)")
+        print(f"2. 100 Hz Log-Mel spectrogram: shape={res['mel_shape']} -> 4x pooled 25 Hz frames: shape={res['frames_25hz_shape']}")
+        print("3. 25 Hz multi-stage RVQ (K=4, 50 bps per stage):")
+        for row in res["rvq_rows"]:
+            print(f"   Q={row['Q']}: bitrate = {row['bitrate_bps']:5.1f} bps | Mel recon SNR = {row['mel_snr_db']:5.2f} dB")
+        print("4. End-to-end voice-to-voice (V2V) latency comparison:")
+        print(f"   Cascaded pipeline (VAD+ASR+LLM+TTS+network): {res['total_cascaded_ms']:.0f} ms")
+        print(f"   Native full-duplex (Codec+dual-stream+causal vocoder+network): {res['total_duplex_ms']:.0f} ms ({res['speedup']:.2f}x faster)")
+        return
+
     print("=== 15 分钟零 GPU 入门实验（seed=2026）===")
     print(f"1. 16 kHz 元音波形: {res['n_samples']} 采样点 ({res['n_samples']/res['sample_rate']:.2f} s)")
     print(f"2. 100 Hz Log-Mel 谱: shape={res['mel_shape']} -> 4x 降采样 25 Hz 帧: shape={res['frames_25hz_shape']}")
@@ -132,6 +175,13 @@ def main() -> int:
     print("4. 语音到语音端到端延迟 (V2V) 对比:")
     print(f"   级联管线 (VAD+ASR+LLM+TTS+网络): {res['total_cascaded_ms']:.0f} ms")
     print(f"   原生全双工 (Codec+双流+因果声码+网络): {res['total_duplex_ms']:.0f} ms ({res['speedup']:.2f}x 更快)")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    res = run_quickstart(seed=2026)
+    _print_report(res, args.lang)
     return 0
 
 

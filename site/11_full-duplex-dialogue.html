@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="39eaf6579353">
+<meta name="tutorial-source-digest" content="0ce76ef92e6d">
 <title>第 11 章 · 全双工对话、轮次预测与自然打断 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1365,17 +1365,17 @@ window.MathJax = {
 <p>听者在系统说话时改口，哪些计算可以继续，哪些输出必须暂停？依次检查网络缓冲、冻结主干、连续语音表示和工具调用四个环节。</p>
 <ol>
 <li><strong>SyncLLM（<code>arXiv:2409.15594</code>，Meta AI &amp; UW，EMNLP 2024）——墙钟同步分块与 RTT 吸收</strong>：
-   把预训练文本模型 Llama-3-8B 直接改造成全双工对话器，在序列中按固定墙钟节拍 $T_c \in [160, 240]\ \mathrm{ms}$ 插入同步 token，并在 <code>212k</code> 小时合成双工语料 + <code>2k</code> 小时真实通话上训练模型<strong>同时前瞻预测双方未来 $L_a$ 块语音单元</strong>。为保证广域网传输不卡顿，前瞻缓冲预算 $L_a T_c$ 必须覆盖单程网络延迟与服务端单块推理耗时之和：
-   <span id="eq-11-20" class="equation-anchor">$$L_a \cdot T_c \ge \frac{\mathrm{RTT}}{2} + T_{\mathrm{infer}} \implies \mathrm{RTT}_{\max} = 2\big(L_a T_c - T_{\mathrm{infer}}\big) \tag{11-20}$$</span>
-   在实验 <code>E11-14</code> 中，取 $T_c = 200\ \mathrm{ms}$、$T_{\mathrm{infer}} = 45\ \mathrm{ms}$：当 $L_a = 1$ 时无卡顿最大容忍往返时延为 <strong><code>310.0 ms</code></strong>，若跨洲网络 RTT 升至 <code>420.0 ms</code> 将产生 <strong><code>55.0 ms</code></strong> 欠载停顿；将前瞻增至 $L_a = 2$ 则把无卡顿上限推升至 <strong><code>710.0 ms</code></strong>（代价是交互响应滞后增加 1 块）。</li>
+    把预训练文本模型 Llama-3-8B 直接改造成全双工对话器，在序列中按固定墙钟节拍 $T_c \in [160, 240]\ \mathrm{ms}$ 插入同步 token，并在 <code>212k</code> 小时合成双工语料 + <code>2k</code> 小时真实通话上训练模型<strong>同时前瞻预测双方未来 $L_a$ 块语音单元</strong>。为保证广域网传输不卡顿，前瞻缓冲预算 $L_a T_c$ 必须覆盖单程网络延迟与服务端单块推理耗时之和：
+    <span id="eq-11-20" class="equation-anchor">$$L_a \cdot T_c \ge \frac{\mathrm{RTT}}{2} + T_{\mathrm{infer}} \implies \mathrm{RTT}_{\max} = 2\big(L_a T_c - T_{\mathrm{infer}}\big) \tag{11-20}$$</span>
+    在实验 <code>E11-14</code> 中，取 $T_c = 200\ \mathrm{ms}$、$T_{\mathrm{infer}} = 45\ \mathrm{ms}$：当 $L_a = 1$ 时无卡顿最大容忍往返时延为 <strong><code>310.0 ms</code></strong>，若跨洲网络 RTT 升至 <code>420.0 ms</code> 将产生 <strong><code>55.0 ms</code></strong> 欠载停顿；将前瞻增至 $L_a = 2$ 则把无卡顿上限推升至 <strong><code>710.0 ms</code></strong>（代价是交互响应滞后增加 1 块）。</li>
 <li><strong>Freeze-Omni（<code>arXiv:2411.00774</code>，Tencent / VITA-MLLM）——L1 冻结主干边车预测器</strong>：
-   <a href="https://arxiv.org/html/2411.00774v1">Freeze-Omni</a> 在语音输入和输出模块的训练过程中固定语言主干。<code>E11-15</code> 用三态分类头示范这种更新范围，将回传到主干的梯度置零（$\nabla_{\theta_{\mathrm{LLM}}}\mathcal{L} = \mathbf{0}$）。即使文字主干参数逐项相同，语音输入的识别错误仍可能改变答案。可固定问题和评分规则，分别用文字、原声和加噪语音测试。</li>
+    <a href="https://arxiv.org/html/2411.00774v1">Freeze-Omni</a> 在语音输入和输出模块的训练过程中固定语言主干。<code>E11-15</code> 用三态分类头示范这种更新范围，将回传到主干的梯度置零（$\nabla_{\theta_{\mathrm{LLM}}}\mathcal{L} = \mathbf{0}$）。即使文字主干参数逐项相同，语音输入的识别错误仍可能改变答案。可固定问题和评分规则，分别用文字、原声和加噪语音测试。</li>
 <li><strong>SALMONN-omni（<code>arXiv:2505.17060</code>，ByteDance / 清华，NeurIPS 2025）——无编解码连续流与动态思考切换</strong>：
-   离散 RVQ 码本在低码率下会抹平微妙语气与声学细节。SALMONN-omni 彻底绕开离散语音词表，直接把连续流式语音编码器输出的浮点隐向量送入 Llama-3-8B，并在输出端直连连续流式语音合成器；模型通过维护一个可学习的连续 <code>thinking</code> 状态向量在“监听 / 默想 / 开口”之间平滑切换，将轮次判断、回馈、回声抑制与打断统一收束到连续潜态循环之中。</li>
+    离散 RVQ 码本在低码率下会抹平微妙语气与声学细节。SALMONN-omni 彻底绕开离散语音词表，直接把连续流式语音编码器输出的浮点隐向量送入 Llama-3-8B，并在输出端直连连续流式语音合成器；模型通过维护一个可学习的连续 <code>thinking</code> 状态向量在“监听 / 默想 / 开口”之间平滑切换，将轮次判断、回馈、回声抑制与打断统一收束到连续潜态循环之中。</li>
 <li><strong>NemotronLabs VoiceChat（11B，<code>arXiv:2609.21967</code>，NVIDIA）——独立并行工具调用通道</strong>：
-   <a href="https://arxiv.org/html/2609.21967v2#S2.SS1">VoiceChat 报告 §2.1</a> 中，流式 FastConformer 的输出分两路。辅助 RNN-T 分支逐步转写，另一条路径把声学表示送入 Nemotron-Nano-9B-v2-Base，并行预测助手文字与函数调用。转写文本无需送回主干。下面用简化时间轴计算冷场。首包等待 $T_{\mathrm{TTFP}}$ 结束时，同时开始播放时长 $T_{\mathrm{hold}}$ 的过渡语，并启动耗时 $T_{\mathrm{tool}}$ 的查询。假定两者都结束后可以立即播报结果。
-   <span id="eq-11-21" class="equation-anchor">$$\Delta_{\mathrm{dead\text{-}air}}^{\mathrm{parallel}} = T_{\mathrm{TTFP}} + \max\!\big(0,\; T_{\mathrm{tool}} - T_{\mathrm{hold}}\big) \tag{11-21}$$</span>
-   <code>E11-15</code> 取 $T_{\mathrm{tool}} = 1{,}400\ \mathrm{ms}$、$T_{\mathrm{TTFP}} = 180\ \mathrm{ms}$、$T_{\mathrm{hold}} = 1{,}100\ \mathrm{ms}$，串行冷场为 <code>1,580 ms</code>，按<a class="eq-ref" href="#eq-11-21">式 (11-21)</a> 为 <code>180 + 300 = 480 ms</code>。如果查询在等待首包时就开始，过渡语结束后只需再等 <code>1,400 − 180 − 1,100 = 120 ms</code>，总冷场为 <code>300 ms</code>。核对线上记录时，先找出工具请求实际发出的时刻。</li>
+    <a href="https://arxiv.org/html/2609.21967v2#S2.SS1">VoiceChat 报告 §2.1</a> 中，流式 FastConformer 的输出分两路。辅助 RNN-T 分支逐步转写，另一条路径把声学表示送入 Nemotron-Nano-9B-v2-Base，并行预测助手文字与函数调用。转写文本无需送回主干。下面用简化时间轴计算冷场。首包等待 $T_{\mathrm{TTFP}}$ 结束时，同时开始播放时长 $T_{\mathrm{hold}}$ 的过渡语，并启动耗时 $T_{\mathrm{tool}}$ 的查询。假定两者都结束后可以立即播报结果。
+    <span id="eq-11-21" class="equation-anchor">$$\Delta_{\mathrm{dead\text{-}air}}^{\mathrm{parallel}} = T_{\mathrm{TTFP}} + \max\!\big(0,\; T_{\mathrm{tool}} - T_{\mathrm{hold}}\big) \tag{11-21}$$</span>
+    <code>E11-15</code> 取 $T_{\mathrm{tool}} = 1{,}400\ \mathrm{ms}$、$T_{\mathrm{TTFP}} = 180\ \mathrm{ms}$、$T_{\mathrm{hold}} = 1{,}100\ \mathrm{ms}$，串行冷场为 <code>1,580 ms</code>，按<a class="eq-ref" href="#eq-11-21">式 (11-21)</a> 为 <code>180 + 300 = 480 ms</code>。如果查询在等待首包时就开始，过渡语结束后只需再等 <code>1,400 − 180 − 1,100 = 120 ms</code>，总冷场为 <code>300 ms</code>。核对线上记录时，先找出工具请求实际发出的时刻。</li>
 </ol>
 <p><strong>用户把“查周五”改成“查周六”时，哪一步算修改成功？</strong> <a href="https://arxiv.org/html/2612.14829v1">X-Live Dual</a>（<code>2612.14829v1</code>，§3.1～§3.3）共享并冻结前 44 层，最后 4 层分别接入对话和工具适配器。动作门决定是否启用工具分支。两路共享输入前缀，并行生成时互相看不到对方新写的 token。因此助手说出“改查周六”只能说明对话分支做出了回应。还需核对更新请求、后台回执和最终结果中的日期。</p>
 <p><strong>表 11-1a：L1 隐态边车与 L2 免码本连续块流代表</strong></p>
@@ -1847,7 +1847,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<ol start="3">
+<ol>
 <li><strong>工程启示与常见误区</strong>：高达 $66.67\%$ 的回复规划是在对方尚未闭嘴时并发完成的。常见误区是把“语音模型响应快”只等同于压低 LLM 单词速度，却忽略了串行等待静音本身就把 <code>400 ms</code> 并行期变成了冷场。<strong>动手一问</strong>：若系统总规划耗时升至 <code>800 ms</code>，要守住 <code>200 ms</code> 接话间隔，提前量占比会升到多少？（答：<code>75%</code>。）</li>
 </ol>
 </details>
@@ -1898,7 +1898,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<ol start="3">
+<ol>
 <li><strong>工程启示与常见误区</strong>：常见误区是把 $N_{\mathrm{hang}} = 12$ 误算为刚好桥接 <code>12</code> 帧静音——第 12 帧静音恰好把计数器扣到 <code>0</code> 触发误切，因此必须取 <code>13</code> 帧（<code>260 ms</code>），单延迟税就已超过真人 <code>200 ms</code> 节拍。</li>
 </ol>
 </details>
@@ -1921,7 +1921,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<ol start="2">
+<ol>
 <li><strong>句中犹豫手算</strong>：$p_{\mathrm{eot}} = 0.65 \times 0.15 + 0.35 \times 0.20 = 0.0975 + 0.0700 = 0.1675$；$1 - p_{\mathrm{eot}} = 0.8325$；代入得 $\tau_{\mathrm{end}} = 180 + 1{,}020 \times (0.8325)^{1.5} = 180 + 774.78 = \mathbf{954.78\ \mathrm{ms}}$。因 $420 \lt  954.78\ \mathrm{ms}$，稳健继续聆听。</li>
 <li><strong>零 GPU 基准对比</strong>：在 <code>400</code> 样本上，固定 <code>400 ms</code> 声学定时器仅获 <strong><code>AUC = 0.5895</code></strong>、误截断率高达 <strong><code>59.5%</code></strong>；自适应语义/韵律 EOT 将 <strong><code>AUC</code> 推升至 <code>0.9918</code></strong>、误截断率骤降至 <strong><code>3.0%</code></strong>，全部 <code>200</code> 个真完整句的平均配置等待窗为 <strong><code>269.69 ms</code></strong>，其中实际触发的 <code>182</code> 个真阳性平均为 <strong><code>261.19 ms</code></strong>。</li>
 </ol>
@@ -1942,7 +1942,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<ol start="2">
+<ol>
 <li><strong>两档命中率核算</strong>：<ul>
 <li>当 $p_{\mathrm{hit}} = 0.78$ 时：期望节省延迟 $0.78 \times 180.0 = \mathbf{140.4\ \mathrm{ms}}$，期望算力浪费 $(1 - 0.78) \times 20.0\% = \mathbf{4.4\%}$；</li>
 <li>当 $p_{\mathrm{hit}} = 0.50$ 时：期望节省延迟 $0.50 \times 180.0 = \mathbf{90.0\ \mathrm{ms}}$，期望算力浪费 $(1 - 0.50) \times 20.0\% = \mathbf{10.0\%}$。</li>
@@ -1971,7 +1971,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<ol start="2">
+<ol>
 <li><strong>朴素二态 VAD 故障</strong>：缺少 <code>WAIT</code> 态导致在犹豫期出现 <strong><code>2</code> 帧误抢话</strong>；缺少 <code>DUAL</code> 态导致在轻声回馈处触发 <strong><code>1</code> 次假打断骤停</strong>。</li>
 <li><strong>动手改参一问</strong>：在 <code>DuplexFSMConfig</code> 中把 <code>bargein_confirm_frames</code> 从 <code>2</code> 降为 <code>1</code> 会有什么副作用？（答：响应快 <code>80 ms</code>，但单帧偶发噪声或爆破音更容易造成误中止。）</li>
 </ol>
@@ -2036,7 +2036,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<ol start="4">
+<ol>
 <li><strong>常见误区</strong>：直接把咳嗽的陡峭起音斜率 <code>22.0</code> 代入公式会算出虚高打断分；先过谐波度物理门控正是低算力防误打断的关键。</li>
 </ol>
 </details>
@@ -2056,7 +2056,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<ol start="2">
+<ol>
 <li><strong>开启 DTD-NLMS AEC 结果</strong>：$48$ 抽头滤波器追踪到延迟 18 样点的直达径及两条反射径，稳态纯回声段取得 <strong><code>27.76 dB</code> ERLE</strong>；虚假自打断帧数由 <code>32</code> 帧彻底清零至 <strong><code>0</code> 帧</strong>，同时在 $[1.09, 1.42]\ \mathrm{s}$ 完整保留 <strong><code>15</code> 帧</strong>近端真打断检出。</li>
 <li><strong>工程启示与常见误区</strong>：任何扬声器外放终端都必须在硬件同步边界部署 AEC，并配合试听 <code>ch11_08</code> vs <code>ch11_09</code> 切身体会 <code>30 dB</code> 级 ERLE 的差异。</li>
 </ol>
@@ -2076,7 +2076,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<ol start="2">
+<ol>
 <li><strong>实际播放截断时刻</strong>：计入清队列耗时得 $t_{\mathrm{end}} = 2{,}000.0 + 80.0 = \mathbf{2{,}080.0\ \mathrm{ms}}$。</li>
 <li><strong>逐词比对与防污染比例</strong>：前 <code>5</code> 词全部 $\le 1{,}980\ \mathrm{ms} \le 2{,}080\ \mathrm{ms}$ 保留；第 <code>6</code> 词中点 $2{,}090 > 2{,}080\ \mathrm{ms}$，故自第 <code>6</code> 词起全部 <code>18 - 5 = 13</code> 词均为未听幻影词。执行实播截断回滚（详见<a href="12_voice-agent-engineering.html#sec-12-3-2">第 12 章 §12.3.2</a> 式 <code>(12-10)</code> 与本章<a class="eq-ref" href="#eq-11-8">式 (11-8)</a>）共防止 $13 / 18 = \mathbf{72.22\%}$ 的对话历史污染。</li>
 </ol>
@@ -2141,7 +2141,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<ol start="3">
+<ol>
 <li><strong>工程启示</strong>。本例的差额包括模块间串行等待与固定尾挂。改变端点策略或网络条件后，需重新测量各项耗时。</li>
 </ol>
 </details>
@@ -2160,7 +2160,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<ol start="2">
+<ol>
 <li><strong>码率与并发流数</strong>：单路码率 $12.5 \times 8 \times \log_2(2{,}048) = 12.5 \times 8 \times 11 = \mathbf{1{,}100\ \mathrm{bps}} = 1.1\ \mathrm{kbps}$；并发总流数为 $1 + 2 \times 8 = \mathbf{17}$ 路。</li>
 <li><strong>零 GPU 链式分解核验</strong>：时间主干采样文本对数概率 <code>-5.86064941</code>，深度子网 8 码本对数概率和 <code>-21.88616320</code>，两者之和 <code>-27.74681261</code> 与联合对数似然残差为精确 <strong><code>0.0</code></strong>。</li>
 </ol>
@@ -2221,7 +2221,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<ol start="2">
+<ol>
 <li>第 64 步还剩 15 槽，第 79 步才全部逐出。钉住 16 槽后，第 80、239 步的音色余弦为 0.865233、0.877110。若钉住 56 槽，近期对话只剩 8 槽。</li>
 </ol>
 </details>
@@ -2270,7 +2270,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<ol start="2">
+<ol>
 <li><strong>适用边界</strong>。正弦幅度为 $0.5$，均方根幅度超过 $0.15$，代入得 $z\approx1.8-4-5.2=-7.4$，概率约为 <code>0.000611</code>。底噪对应 <code>0.845765</code>。两组的幅度和频谱同时变化，不能把差异全部归因于频率。实际助手的抢话率还需用真实对话测量。</li>
 </ol>
 </details>
@@ -2289,7 +2289,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<ol start="2">
+<ol>
 <li><strong>6 秒序列与每分钟增速</strong>：序列含 <code>3</code> 个 <code>LISTEN</code> 与 <code>3</code> 个 <code>SPEAK</code>，故主干累计 KV 为 $3 \times 77 + 3 \times 82 = \mathbf{477}$ token，解耦语音头累计产出 $3 \times 25 = \mathbf{75}$ 个 FSQ token。在 <code>50%</code> 说话占空比下，每秒均值增速 $(77 + 82)/2 = 79.5$ token，折合每分钟 $79.5 \times 60 = \mathbf{4{,}770.0}$ token。</li>
 </ol>
 </details>
@@ -2308,7 +2308,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<ol start="2">
+<ol>
 <li><strong>$L_a = 2$（前瞻缓冲 $400.0\ \mathrm{ms}$）</strong>：$\mathrm{RTT}_{\max} = 2 \times (400.0 - 45.0) = \mathbf{710.0\ \mathrm{ms}}$，在 <code>420 ms</code> 跨洋网下 $255.0 \lt  400.0\ \mathrm{ms}$，欠载时长为 <strong><code>0.0 ms</code></strong>。</li>
 </ol>
 </details>
@@ -2363,7 +2363,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<ol start="2">
+<ol>
 <li><strong>帕累托前沿逐对排查</strong>：<ul>
 <li><code>PersonaPlex-7B</code>（<code>0.584, 0.070</code>）两项均严格优于 <code>Moshi-7B</code>（<code>0.985, 0.265</code>）与 <code>Freeze-Omni</code>（<code>0.642, 0.953</code>） $\to$ 淘汰 Moshi 与 Freeze-Omni；</li>
 <li><code>NemotronLabs-VoiceChat-11B</code>（<code>0.153, 0.448</code>）两项均严格优于 <code>Freeze-Omni</code> 与 <code>Gemini-Live-v1</code>（<code>0.255, 1.301</code>） $\to$ 淘汰 Gemini Live v1；</li>
@@ -2434,7 +2434,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<ol start="3">
+<ol>
 <li><strong>数值精度与常见误区</strong>：全程概率守恒最大误差 $3.77\times 10^{-15}$，中心差分核验 ODE 残差 $1.45\times 10^{-9}$。常见误区是对矩阵指数逐元素取 $e^{t Q_{ij}}$——必须用矩阵幂级数 $\sum \frac{t^m}{m!} \mathbf{Q}^m$ 才能保证每行之和严格等于 <code>1</code>。</li>
 </ol>
 </details>
@@ -2457,7 +2457,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<ol start="2">
+<ol>
 <li><strong>四层商用许可筛查</strong>：剔除带非 OSI 反竞业条款的 <code>TEN-VAD</code> 与绑定单一框架的 <code>LiveKit-Turn-Detector</code> 后，筛出 4 项无锁死洁净商用组件：<strong><code>Silero-VAD</code></strong>、<strong><code>Smart-Turn-v3</code></strong>、<strong><code>PersonaPlex-7B</code></strong> 与 <strong><code>MiniCPM-o-4.5</code></strong>。</li>
 </ol>
 </details>
@@ -2508,7 +2508,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="10_sft-preference-and-audio-rl.html">← 第 10 章 · 多模态微调、偏好优化与音频强化学习</a><a href="12_voice-agent-engineering.html">第 12 章 · 端到端 Voice Agent 系统工程与成本经济学 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>39eaf6579353</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>0ce76ef92e6d</code></div>
     </footer>
   </main>
 </div>

@@ -501,17 +501,17 @@ Two audio RLVR failure modes now admit exact closed-form analysis:
 
 1. **Zero-Variance Collapse Probability Law**: For binary verifiable rewards $r_j \stackrel{\mathrm{i.i.d.}}{\sim} \mathrm{Bernoulli}(p)$ (e.g., multiple-choice audio QA or thresholded `tIoU >= 0.5`), all-ones occurs with probability $p^G$ and all-zeros with $(1 - p)^G$. Because both events are disjoint, group surrogate gradient freeze probability and effective rollout utilization obey:
 
-$$
-P_{\mathrm{collapse}}(p, G) = p^G + (1 - p)^G, \qquad
-U_{\mathrm{eff}}(p, G) = 1 - p^G - (1 - p)^G
-\tag{10-15}
-$$
+    $$
+    P_{\mathrm{collapse}}(p, G) = p^G + (1 - p)^G, \qquad
+    U_{\mathrm{eff}}(p, G) = 1 - p^G - (1 - p)^G
+    \tag{10-15}
+    $$
 
-Plugging in $G = 8$ (`E10-11`, verified via 2,000 Monte Carlo draws within `0.0256`) shows a sharp cliff: well-calibrated prompts ($p = 0.50$) collapse only $2 \times 0.5^8 \approx 0.78\%$ of the time, whereas miscalibrated prompts ($p = 0.95$ or $p = 0.05$) collapse **`66.34%`** of the time—leaving about two thirds of groups without reward contrast.
+    Plugging in $G = 8$ (`E10-11`, verified via 2,000 Monte Carlo draws within `0.0256`) shows a sharp cliff: well-calibrated prompts ($p = 0.50$) collapse only $2 \times 0.5^8 \approx 0.78\%$ of the time, whereas miscalibrated prompts ($p = 0.95$ or $p = 0.05$) collapse **`66.34%`** of the time—leaving about two thirds of groups without reward contrast.
 
-Dividing by $\sigma_R$ also triggers the mirror pathology—**near-tie variance blowup**. With $G = 8$ binary outcomes containing 7 ones and 1 zero ($\mu_R = 0.875, \sigma_R = \sqrt{7}/8$), the lone failure gets an oversized advantage $\hat{A} = -\sqrt{7} \approx \mathbf{-2.646}$. Worse still, when four candidate WERs `[0.040, 0.041, 0.040, 0.040]` (a `0.1%` ASR jitter) are converted to continuous rewards $1 - \mathrm{WER} = [0.960, 0.959, 0.960, 0.960]$, dividing by $\sigma_R \approx 4.33\times 10^{-4}$ inflates advantages to **`-1.732`** and `+0.577` (peak magnitude **`1.73`**), turning measurement noise into full-strength policy steps.
+    Dividing by $\sigma_R$ also triggers the mirror pathology—**near-tie variance blowup**. With $G = 8$ binary outcomes containing 7 ones and 1 zero ($\mu_R = 0.875, \sigma_R = \sqrt{7}/8$), the lone failure gets an oversized advantage $\hat{A} = -\sqrt{7} \approx \mathbf{-2.646}$. Worse still, when four candidate WERs `[0.040, 0.041, 0.040, 0.040]` (a `0.1%` ASR jitter) are converted to continuous rewards $1 - \mathrm{WER} = [0.960, 0.959, 0.960, 0.960]$, dividing by $\sigma_R \approx 4.33\times 10^{-4}$ inflates advantages to **`-1.732`** and `+0.577` (peak magnitude **`1.73`**), turning measurement noise into full-strength policy steps.
 
-Three remedies address both collapse and near-tie blowup: easy-to-hard dynamic curriculum filtering (discarding all-tie groups as in SARI and DAPO), smooth continuous scores (`1 - WER` or `tIoU`), and dropping $1/\sigma_R$ (`Dr. GRPO`, §10.4.4) or enlarging $G$.
+    Three remedies address both collapse and near-tie blowup: easy-to-hard dynamic curriculum filtering (discarding all-tie groups as in SARI and DAPO), smooth continuous scores (`1 - WER` or `tIoU`), and dropping $1/\sigma_R$ (`Dr. GRPO`, §10.4.4) or enlarging $G$.
 
 2. **Can silence earn rewards?** [WaveRL, `arXiv:2612.18324v1`](https://arxiv.org/html/2612.18324v1), re-encodes student waveforms with a frozen TTS teacher. The teacher scores its own tokens given the response text and any expressive condition, allowing different vocabularies. Inserting 0.5–3 seconds of silence into 500 samples increased raw likelihood rewards for both teachers without changing content. The paper’s Eq. (4) preserves context but averages only retained prediction units, curbing this increase. Assess content and listener preference separately. The next example simulates drawl with designed functions.
 
@@ -920,39 +920,39 @@ Deploying these algorithms on multi-GPU clusters requires accounting for four sy
 1. **Frame rate sets the long-context VRAM floor**: Compared to `~3.5 tok/s` text, raw `50 Hz` encoders emit `30,000` tokens per 10 minutes; `25 Hz` (CosyVoice / Step-Audio) emits `15,000`; `12.5 Hz` (Mimi / GLM-4-Voice / Kimi-Audio / Qwen3-Omni AuT) compresses to `7,500`; `6.25 Hz` patching (MiMo-Audio) drops to `3,750`. Long-window jobs require FlashAttention `varlen` packing plus activation checkpointing.
 2. **BF16 stability & mixed-precision AdamW VRAM breakdown**: Deep Conformers, log-Mel normalization, Gumbel-Softmax, and Schulman KL exponentials overflow FP16 scaling into NaNs readily, making **`bfloat16`** compute with **`fp32`** optimizer states the industry standard. Where do the **`16 bytes/param`** come from, and what does each ZeRO stage shard? Breaking down the ledger makes it unmistakable:
 
-| Stored State | Precision & Bytes/Param | ZeRO-0 (None) | ZeRO-1 (Opt) | ZeRO-2 (Opt+Grad) | ZeRO-3 (All) |
-|---|---:|---|---|---|---|
-| **Forward Weights** | BF16 · **`2 B`** | Full | Full | Full | Sharded $1/P_{\mathrm{DP}}$ |
-| **Backward Gradients** | BF16 · **`2 B`** | Full | Full | Sharded $1/P_{\mathrm{DP}}$ | Sharded $1/P_{\mathrm{DP}}$ |
-| **FP32 Master + Adam $m, v$** | FP32 · `4+4+4 = 12 B` | Full | Sharded $1/P_{\mathrm{DP}}$ | Sharded $1/P_{\mathrm{DP}}$ | Sharded $1/P_{\mathrm{DP}}$ |
-| **Per-Param GPU Total** | **`16 B` total** | `16` | `4 + 12/P` | `2 + 14/P` | `16/P` |
+    | Stored State | Precision & Bytes/Param | ZeRO-0 (None) | ZeRO-1 (Opt) | ZeRO-2 (Opt+Grad) | ZeRO-3 (All) |
+    |---|---:|---|---|---|---|
+    | **Forward Weights** | BF16 · **`2 B`** | Full | Full | Full | Sharded $1/P_{\mathrm{DP}}$ |
+    | **Backward Gradients** | BF16 · **`2 B`** | Full | Full | Sharded $1/P_{\mathrm{DP}}$ | Sharded $1/P_{\mathrm{DP}}$ |
+    | **FP32 Master + Adam $m, v$** | FP32 · `4+4+4 = 12 B` | Full | Sharded $1/P_{\mathrm{DP}}$ | Sharded $1/P_{\mathrm{DP}}$ | Sharded $1/P_{\mathrm{DP}}$ |
+    | **Per-Param GPU Total** | **`16 B` total** | `16` | `4 + 12/P` | `2 + 14/P` | `16/P` |
 
-Given total parameters $N$, data parallelism $P_{\mathrm{DP}}$, expert parallelism $P_{\mathrm{EP}}$, and expert share $f_{\mathrm{exp}}$, local parameter count is $N_{\mathrm{loc}} = N(1 - f_{\mathrm{exp}} + f_{\mathrm{exp}}/P_{\mathrm{EP}})$.
+    Given total parameters $N$, data parallelism $P_{\mathrm{DP}}$, expert parallelism $P_{\mathrm{EP}}$, and expert share $f_{\mathrm{exp}}$, local parameter count is $N_{\mathrm{loc}} = N(1 - f_{\mathrm{exp}} + f_{\mathrm{exp}}/P_{\mathrm{EP}})$.
 
-In checkpointed activation Eq. `(10-24)`, **$2 L_{\mathrm{lyr}}$** stores one BF16 input boundary tensor per layer (`2 B × L`), while **`34`** approximates the transient peak bytes needed to recompute one Transformer block's attention, FFN, and norm activations during backprop (see Chapter 13 and Megatron activation accounting):
+    In checkpointed activation Eq. `(10-24)`, **$2 L_{\mathrm{lyr}}$** stores one BF16 input boundary tensor per layer (`2 B × L`), while **`34`** approximates the transient peak bytes needed to recompute one Transformer block's attention, FFN, and norm activations during backprop (see Chapter 13 and Megatron activation accounting):
 
-$$
-M_{\mathrm{static}}(z) = \frac{1}{2^{30}}
-\begin{cases}
-16 N_{\mathrm{loc}}, & z = 0 \\
-\left(4 + \frac{12}{P_{\mathrm{DP}}}\right) N_{\mathrm{loc}}, & z = 1 \\
-\left(2 + \frac{14}{P_{\mathrm{DP}}}\right) N_{\mathrm{loc}}, & z = 2 \\
-\frac{16}{P_{\mathrm{DP}}} N_{\mathrm{loc}}, & z = 3
-\end{cases}
-\ (\mathrm{GiB}), \qquad
-M_{\mathrm{act}}^{\mathrm{ckpt}} \approx \frac{B\, S\, d_{\mathrm{model}}\,(2 L_{\mathrm{lyr}} + 34)}{2^{30}}\ (\mathrm{GiB})
-\tag{10-24}
-$$
+    $$
+    M_{\mathrm{static}}(z) = \frac{1}{2^{30}}
+    \begin{cases}
+    16 N_{\mathrm{loc}}, & z = 0 \\
+    \left(4 + \frac{12}{P_{\mathrm{DP}}}\right) N_{\mathrm{loc}}, & z = 1 \\
+    \left(2 + \frac{14}{P_{\mathrm{DP}}}\right) N_{\mathrm{loc}}, & z = 2 \\
+    \frac{16}{P_{\mathrm{DP}}} N_{\mathrm{loc}}, & z = 3
+    \end{cases}
+    \ (\mathrm{GiB}), \qquad
+    M_{\mathrm{act}}^{\mathrm{ckpt}} \approx \frac{B\, S\, d_{\mathrm{model}}\,(2 L_{\mathrm{lyr}} + 34)}{2^{30}}\ (\mathrm{GiB})
+    \tag{10-24}
+    $$
 
-For LoRA with frozen BF16 base weights (`2 B`/param) and trainable adapter fraction $f_{\mathrm{lora}}$ carrying `2 B` gradients plus `12 B` FP32 AdamW states (`14 B`), static VRAM simplifies to $M_{\mathrm{static}}^{\mathrm{LoRA}} = \frac{(2 + 14 f_{\mathrm{lora}}) N_{\mathrm{loc}}}{2^{30}}\ (\mathrm{GiB})$. At 7B and $f_{\mathrm{lora}} = 0.015$, static memory equals $(2 + 14\times 0.015)\times 7\times 10^9 / 2^{30} = \mathbf{14.41\ \mathrm{GiB}}$, plus `3.06 GiB` checkpointed 8K activations for **`17.47 GiB`** total. Experiment `E10-17` audits per-GPU VRAM at `S=8192` with activation checkpointing for dense 7B and sparse 30B-A3B MoE (strictly separating decimal GB vs. binary GiB per `N7`):
+    For LoRA with frozen BF16 base weights (`2 B`/param) and trainable adapter fraction $f_{\mathrm{lora}}$ carrying `2 B` gradients plus `12 B` FP32 AdamW states (`14 B`), static VRAM simplifies to $M_{\mathrm{static}}^{\mathrm{LoRA}} = \frac{(2 + 14 f_{\mathrm{lora}}) N_{\mathrm{loc}}}{2^{30}}\ (\mathrm{GiB})$. At 7B and $f_{\mathrm{lora}} = 0.015$, static memory equals $(2 + 14\times 0.015)\times 7\times 10^9 / 2^{30} = \mathbf{14.41\ \mathrm{GiB}}$, plus `3.06 GiB` checkpointed 8K activations for **`17.47 GiB`** total. Experiment `E10-17` audits per-GPU VRAM at `S=8192` with activation checkpointing for dense 7B and sparse 30B-A3B MoE (strictly separating decimal GB vs. binary GiB per `N7`):
 
-| Model & Parallel Layout (`E10-17`, `S=8192` + Ckpt) | Static + Activation VRAM / GPU (GiB) | Hardware Tier & Systems Notes |
-|---|---:|---|
-| 7B full-param 1×GPU ZeRO-0 (static floor `104.31 GiB` / `112.0 GB`) | `107.37 GiB` | Includes `3.06 GiB` activations; exceeds single `80 GiB` H100/A100 |
-| 7B full-param 4×GPU ZeRO-2 | `38.92 GiB` | Fits `4×48/80 GiB` comfortably; **safe with Talker audio heads** |
-| 7B full-param 4×GPU ZeRO-3 | `29.14 GiB` | Saves `~9.8 GiB` weight VRAM; guard against Talker gather deadlocks |
-| 7B BF16 LoRA 1×GPU (`1.5%` trainable) | `17.47 GiB` | Runs audio SFT & lightweight alignment on one `24 GiB` consumer GPU |
-| 30B-A3B MoE (48L, `88%` experts) 8×GPU `EP=4` + `DP=2` ZeRO-2 | `87.53 GiB` | Simplified $P_{\mathrm{DP}}=2$ sharding; sharding non-experts across all 8 GPUs saves `~17.6 GiB` |
+    | Model & Parallel Layout (`E10-17`, `S=8192` + Ckpt) | Static + Activation VRAM / GPU (GiB) | Hardware Tier & Systems Notes |
+    |---|---:|---|
+    | 7B full-param 1×GPU ZeRO-0 (static floor `104.31 GiB` / `112.0 GB`) | `107.37 GiB` | Includes `3.06 GiB` activations; exceeds single `80 GiB` H100/A100 |
+    | 7B full-param 4×GPU ZeRO-2 | `38.92 GiB` | Fits `4×48/80 GiB` comfortably; **safe with Talker audio heads** |
+    | 7B full-param 4×GPU ZeRO-3 | `29.14 GiB` | Saves `~9.8 GiB` weight VRAM; guard against Talker gather deadlocks |
+    | 7B BF16 LoRA 1×GPU (`1.5%` trainable) | `17.47 GiB` | Runs audio SFT & lightweight alignment on one `24 GiB` consumer GPU |
+    | 30B-A3B MoE (48L, `88%` experts) 8×GPU `EP=4` + `DP=2` ZeRO-2 | `87.53 GiB` | Simplified $P_{\mathrm{DP}}=2$ sharding; sharding non-experts across all 8 GPUs saves `~17.6 GiB` |
 
 3. **DeepSpeed ZeRO-2 vs. ZeRO-3 Audio-Head Compatibility & Megatron EP**: Official `ms-swift` recipes for Qwen2.5/3-Omni expose one sharp systems boundary: under **DeepSpeed ZeRO-3** full parameter sharding, conditional branching or dynamic Talker execution can trigger cross-rank all-gather deadlocks or gradient mismatches. Thinker-only training under ZeRO-3 or Megatron-Core therefore mandates `ENABLE_AUDIO_OUTPUT=0`; joint Thinker+Talker tuning should default to **DeepSpeed ZeRO-2** or Megatron-Core with expert parallelism `EP`, grouped GEMM, and sequence parallelism.
 4. **Differential Cross-Modal Learning Rates & Global Grad-Norm Clipping**: Why cannot every module share one learning rate? Picture loss curvature (Hessian $H$): a freshly initialized audio projector sits in a **wide shallow bowl** ($H = 4$) needing large steps, whereas a trillion-token pretrained LLM sits inside a **steep narrow canyon** ($H = 180$) whose stability ceiling is $\eta < 2 / H = 0.011$—any larger step vaults across the canyon wall and diverges exponentially! In `E10-18` (initial loss `47.6250`), a uniform `0.08` LR sends max LLM step to `3.24e+44`, whereas differential LRs (e.g., MiMo-Audio `2e-4` projector vs. `3e-5` LLM) plus global norm clipping (7 clip events, max LLM step `0.0367`) converge smoothly to **`0.0003`** in 40 steps.

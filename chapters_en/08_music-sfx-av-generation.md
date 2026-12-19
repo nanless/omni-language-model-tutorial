@@ -487,12 +487,12 @@ Linking 3D video latents ($T_v \times H_v \times W_v$) with 1D audio latents ($T
 1. **Modality-isolated QKV / AdaLN-Zero and dual topologies**: Facing that ~54× token disparity, open JAVG splits into two families: **unified multimodal DiTs (`LTX-2`, `JavisDiT++`)** assign modality-specific `AdaLN-Zero` and `Q/K/V` projections inside shared joint self-attention, while **symmetric twin-tower stitching (`Ovi`, `UniVerse-1`)** mirrors a pretrained video DiT (Wan 2.1/2.2) with a matching audio DiT linked by blockwise bidirectional cross-attention to slash pretraining cost.
 2. **Unified 3D-video / 1D-audio temporal RoPE phase lock**: Beginners often wonder how hundreds of spatial video patches align with one audio frame. The answer is clean: all $16\times 28 = 448$ spatial patches in frame $t_v$ **share the exact same temporal coordinate $p_v = r_v t_v$** while carrying $(h, w)$ in separate spatial channels; cross-modal attention matches audio solely on the temporal RoPE channel, naturally locking onto moving lips or an impacting hammer. Scaling audio rotary frequencies via Eq. `(8-16)` makes the temporal inner product depend strictly on physical time lag $\Delta t = t_v - t_a$ by rotation-matrix orthogonality $\mathbf{R}(\phi_v)^\top\mathbf{R}(\phi_a)=\mathbf{R}(\phi_a-\phi_v)$:
 
-$$
-\left\langle \mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v t_v\right)\mathbf{q}_{v,t_v},\; \mathbf{R}\!\left(\theta^{(\mathrm{aud})}\,r_a t_a\right)\mathbf{k}_{a,t_a} \right\rangle
-= \mathbf{q}_{v,t_v}^\top\,\mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v (t_a - t_v)\right)\mathbf{k}_{a,t_a}
-$$
+    $$
+    \left\langle \mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v t_v\right)\mathbf{q}_{v,t_v},\; \mathbf{R}\!\left(\theta^{(\mathrm{aud})}\,r_a t_a\right)\mathbf{k}_{a,t_a} \right\rangle
+    = \mathbf{q}_{v,t_v}^\top\,\mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v (t_a - t_v)\right)\mathbf{k}_{a,t_a}
+    $$
 
-This identity phase-locks every audio frame to all co-occurring spatial patches without face detectors or optical flow, enabling data-driven multi-speaker lip-sync and physical impact timing.
+    This identity phase-locks every audio frame to all co-occurring spatial patches without face detectors or optical flow, enabling data-driven multi-speaker lip-sync and physical impact timing.
 
 3. **Modality-balanced noise schedules and streaming Audio Sink Tokens**: Because 3D video patches carry higher spatial redundancy than compact 1D audio latents, `LTX-2` and `Ovi` apply decoupled flow-time shifts or balanced loss weights across modalities. For chunk-causal real-time streaming (`OmniForcing`), prepending the zero-rotation **Audio Sink Token** (§8.3.1) reduces excessive attention concentration when early audio blocks have little visible history.
 

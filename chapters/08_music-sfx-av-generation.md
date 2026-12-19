@@ -502,12 +502,12 @@ OmniForcing 在全局前缀加入可学习的**音频汇聚 token（Audio Sink T
 1. **模态隔离的 QKV / AdaLN-Zero 与双路拓扑分工**：面对上述约 54 倍的 token 体量悬殊，主流开源方案分化为两条路线——**统一多模态 DiT（如 `LTX-2`、`JavisDiT++`）**在同一联合自注意力层内为视频流与音频流分配独立的 `AdaLN-Zero` 与 `Q/K/V` 投影；**对称双塔深缝合（如 `Ovi`、`UniVerse-1`）**则复用成熟视频 DiT（如 Wan 2.1/2.2），镜像架设同规格音频 DiT 并在每个块内插入双向交叉注意力，大幅压低从零联合预训练门槛。
 2. **三维视频与一维音频的共享物理时间 RoPE 锁相**：初学者常疑惑“视频每帧有几百个空间 patch、音频每帧只有 1 个向量，二者怎么对齐？”答案很简洁：视频第 $t_v$ 帧里的全部空间块（例如 $16\times 28 = 448$ 个块）**共享同一个时间坐标 $p_v = r_v t_v$**，只在空间通道各自携带 $(h, w)$ 位置；跨模态交互时，音频帧只与视频的时间 RoPE 通道对齐，自然锁定同一秒里正在张合的嘴唇块或碰撞的锤子块。按式 (8-16) 缩放音频角频率后，由旋转矩阵正交性 $\mathbf{R}(\phi_v)^\top\mathbf{R}(\phi_a)=\mathbf{R}(\phi_a-\phi_v)$ 可知，时间维旋转内积只取决于真实物理时间差 $\Delta t = t_v - t_a$：
 
-$$
-\left\langle \mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v t_v\right)\mathbf{q}_{v,t_v},\; \mathbf{R}\!\left(\theta^{(\mathrm{aud})}\,r_a t_a\right)\mathbf{k}_{a,t_a} \right\rangle
-= \mathbf{q}_{v,t_v}^\top\,\mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v (t_a - t_v)\right)\mathbf{k}_{a,t_a}
-$$
+    $$
+    \left\langle \mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v t_v\right)\mathbf{q}_{v,t_v},\; \mathbf{R}\!\left(\theta^{(\mathrm{aud})}\,r_a t_a\right)\mathbf{k}_{a,t_a} \right\rangle
+    = \mathbf{q}_{v,t_v}^\top\,\mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v (t_a - t_v)\right)\mathbf{k}_{a,t_a}
+    $$
 
-这一恒等式确保音频帧与对应物理时刻的全部空间像素块保持零相位漂移，无需额外人脸框或光流检测器即可在纯数据驱动下涌现多人自然口型同步与乐器击打对齐。
+    这一恒等式确保音频帧与对应物理时刻的全部空间像素块保持零相位漂移，无需额外人脸框或光流检测器即可在纯数据驱动下涌现多人自然口型同步与乐器击打对齐。
 
 3. **异构信噪比噪声调度与流式音频汇聚 token**：三维视频相邻像素高度冗余，在高噪声阶段仍能辨认轮廓；一维高压缩音频潜帧信息密度更高，同噪声水平下信噪比衰减更快。`LTX-2` 与 `Ovi` 因此为音视频分配解耦的流时间步偏移或独立速度损失权重；而在实时块因果流式化（`OmniForcing`）中，则叠加 §8.3.1 的零旋转 **Audio Sink Token** 缓解早期音频块因可见历史过短而出现的注意力过度集中。
 

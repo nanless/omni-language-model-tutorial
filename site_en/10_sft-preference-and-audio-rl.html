@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b1f4e489f247">
+<meta name="tutorial-source-digest" content="2e6b55d086d0">
 <title>Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1078,18 +1078,20 @@ $$</p>
 <p>On the generation and self-supervised side, key systems include <strong>F5R-TTS</strong> (<code>2504.02407</code>), <strong>Hibiki-Zero</strong> (<code>2602.11072</code>, alignment-free real-time simultaneous translation), and <strong>Audio-R1</strong> (<code>2610.34609</code>, label-free acoustic mask-infilling RLVR).</p>
 <p>Two audio RLVR failure modes now admit exact closed-form analysis:</p>
 <ol>
-<li><strong>Zero-Variance Collapse Probability Law</strong>: For binary verifiable rewards $r_j \stackrel{\mathrm{i.i.d.}}{\sim} \mathrm{Bernoulli}(p)$ (e.g., multiple-choice audio QA or thresholded <code>tIoU &gt;= 0.5</code>), all-ones occurs with probability $p^G$ and all-zeros with $(1 - p)^G$. Because both events are disjoint, group surrogate gradient freeze probability and effective rollout utilization obey:</li>
-</ol>
+<li>
+<p><strong>Zero-Variance Collapse Probability Law</strong>: For binary verifiable rewards $r_j \stackrel{\mathrm{i.i.d.}}{\sim} \mathrm{Bernoulli}(p)$ (e.g., multiple-choice audio QA or thresholded <code>tIoU &gt;= 0.5</code>), all-ones occurs with probability $p^G$ and all-zeros with $(1 - p)^G$. Because both events are disjoint, group surrogate gradient freeze probability and effective rollout utilization obey:</p>
 <p id="eq-10-15" class="equation-anchor">$$
-P_{\mathrm{collapse}}(p, G) = p^G + (1 - p)^G, \qquad
-U_{\mathrm{eff}}(p, G) = 1 - p^G - (1 - p)^G
-\tag{10-15}
-$$</p>
+    P_{\mathrm{collapse}}(p, G) = p^G + (1 - p)^G, \qquad
+    U_{\mathrm{eff}}(p, G) = 1 - p^G - (1 - p)^G
+    \tag{10-15}
+    $$</p>
 <p>Plugging in $G = 8$ (<code>E10-11</code>, verified via 2,000 Monte Carlo draws within <code>0.0256</code>) shows a sharp cliff: well-calibrated prompts ($p = 0.50$) collapse only $2 \times 0.5^8 \approx 0.78\%$ of the time, whereas miscalibrated prompts ($p = 0.95$ or $p = 0.05$) collapse <strong><code>66.34%</code></strong> of the time—leaving about two thirds of groups without reward contrast.</p>
 <p>Dividing by $\sigma_R$ also triggers the mirror pathology—<strong>near-tie variance blowup</strong>. With $G = 8$ binary outcomes containing 7 ones and 1 zero ($\mu_R = 0.875, \sigma_R = \sqrt{7}/8$), the lone failure gets an oversized advantage $\hat{A} = -\sqrt{7} \approx \mathbf{-2.646}$. Worse still, when four candidate WERs <code>[0.040, 0.041, 0.040, 0.040]</code> (a <code>0.1%</code> ASR jitter) are converted to continuous rewards $1 - \mathrm{WER} = [0.960, 0.959, 0.960, 0.960]$, dividing by $\sigma_R \approx 4.33\times 10^{-4}$ inflates advantages to <strong><code>-1.732</code></strong> and <code>+0.577</code> (peak magnitude <strong><code>1.73</code></strong>), turning measurement noise into full-strength policy steps.</p>
 <p>Three remedies address both collapse and near-tie blowup: easy-to-hard dynamic curriculum filtering (discarding all-tie groups as in SARI and DAPO), smooth continuous scores (<code>1 - WER</code> or <code>tIoU</code>), and dropping $1/\sigma_R$ (<code>Dr. GRPO</code>, §10.4.4) or enlarging $G$.</p>
-<ol start="2">
-<li><strong>Can silence earn rewards?</strong> <a href="https://arxiv.org/html/2612.18324v1">WaveRL, <code>arXiv:2612.18324v1</code></a>, re-encodes student waveforms with a frozen TTS teacher. The teacher scores its own tokens given the response text and any expressive condition, allowing different vocabularies. Inserting 0.5–3 seconds of silence into 500 samples increased raw likelihood rewards for both teachers without changing content. The paper’s Eq. (4) preserves context but averages only retained prediction units, curbing this increase. Assess content and listener preference separately. The next example simulates drawl with designed functions.</li>
+</li>
+<li>
+<p><strong>Can silence earn rewards?</strong> <a href="https://arxiv.org/html/2612.18324v1">WaveRL, <code>arXiv:2612.18324v1</code></a>, re-encodes student waveforms with a frozen TTS teacher. The teacher scores its own tokens given the response text and any expressive condition, allowing different vocabularies. Inserting 0.5–3 seconds of silence into 500 samples increased raw likelihood rewards for both teachers without changing content. The paper’s Eq. (4) preserves context but averages only retained prediction units, curbing this increase. Assess content and listener preference separately. The next example simulates drawl with designed functions.</p>
+</li>
 </ol>
 <p>In 2D speaking-style space $\boldsymbol{\theta} = (u_c, u_d)$ ($u_c \ge 0$ genuine articulation clarity, $u_d \ge 0$ robotic drawl), experiment <code>E10-12</code> tracks this analytically:</p>
 <p id="eq-10-16" class="equation-anchor">$$
@@ -1605,8 +1607,8 @@ $$</p>
 <p>Deploying these algorithms on multi-GPU clusters requires accounting for four systems realities driven by <strong>audio sequence inflation</strong> and <strong>heterogeneous multimodal heads</strong>:</p>
 <ol>
 <li><strong>Frame rate sets the long-context VRAM floor</strong>: Compared to <code>~3.5 tok/s</code> text, raw <code>50 Hz</code> encoders emit <code>30,000</code> tokens per 10 minutes; <code>25 Hz</code> (CosyVoice / Step-Audio) emits <code>15,000</code>; <code>12.5 Hz</code> (Mimi / GLM-4-Voice / Kimi-Audio / Qwen3-Omni AuT) compresses to <code>7,500</code>; <code>6.25 Hz</code> patching (MiMo-Audio) drops to <code>3,750</code>. Long-window jobs require FlashAttention <code>varlen</code> packing plus activation checkpointing.</li>
-<li><strong>BF16 stability &amp; mixed-precision AdamW VRAM breakdown</strong>: Deep Conformers, log-Mel normalization, Gumbel-Softmax, and Schulman KL exponentials overflow FP16 scaling into NaNs readily, making <strong><code>bfloat16</code></strong> compute with <strong><code>fp32</code></strong> optimizer states the industry standard. Where do the <strong><code>16 bytes/param</code></strong> come from, and what does each ZeRO stage shard? Breaking down the ledger makes it unmistakable:</li>
-</ol>
+<li>
+<p><strong>BF16 stability &amp; mixed-precision AdamW VRAM breakdown</strong>: Deep Conformers, log-Mel normalization, Gumbel-Softmax, and Schulman KL exponentials overflow FP16 scaling into NaNs readily, making <strong><code>bfloat16</code></strong> compute with <strong><code>fp32</code></strong> optimizer states the industry standard. Where do the <strong><code>16 bytes/param</code></strong> come from, and what does each ZeRO stage shard? Breaking down the ledger makes it unmistakable:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Stored State / Precision &amp; Bytes/Param)"><table>
 <thead>
 <tr>
@@ -1656,17 +1658,17 @@ $$</p>
 <p>Given total parameters $N$, data parallelism $P_{\mathrm{DP}}$, expert parallelism $P_{\mathrm{EP}}$, and expert share $f_{\mathrm{exp}}$, local parameter count is $N_{\mathrm{loc}} = N(1 - f_{\mathrm{exp}} + f_{\mathrm{exp}}/P_{\mathrm{EP}})$.</p>
 <p>In checkpointed activation <a class="eq-ref" href="#eq-10-24">Eq. (10-24)</a>, <strong>$2 L_{\mathrm{lyr}}$</strong> stores one BF16 input boundary tensor per layer (<code>2 B × L</code>), while <strong><code>34</code></strong> approximates the transient peak bytes needed to recompute one Transformer block's attention, FFN, and norm activations during backprop (see Chapter 13 and Megatron activation accounting):</p>
 <p id="eq-10-24" class="equation-anchor">$$
-M_{\mathrm{static}}(z) = \frac{1}{2^{30}}
-\begin{cases}
-16 N_{\mathrm{loc}}, & z = 0 \\
-\left(4 + \frac{12}{P_{\mathrm{DP}}}\right) N_{\mathrm{loc}}, & z = 1 \\
-\left(2 + \frac{14}{P_{\mathrm{DP}}}\right) N_{\mathrm{loc}}, & z = 2 \\
-\frac{16}{P_{\mathrm{DP}}} N_{\mathrm{loc}}, & z = 3
-\end{cases}
-\ (\mathrm{GiB}), \qquad
-M_{\mathrm{act}}^{\mathrm{ckpt}} \approx \frac{B\, S\, d_{\mathrm{model}}\,(2 L_{\mathrm{lyr}} + 34)}{2^{30}}\ (\mathrm{GiB})
-\tag{10-24}
-$$</p>
+    M_{\mathrm{static}}(z) = \frac{1}{2^{30}}
+    \begin{cases}
+    16 N_{\mathrm{loc}}, & z = 0 \\
+    \left(4 + \frac{12}{P_{\mathrm{DP}}}\right) N_{\mathrm{loc}}, & z = 1 \\
+    \left(2 + \frac{14}{P_{\mathrm{DP}}}\right) N_{\mathrm{loc}}, & z = 2 \\
+    \frac{16}{P_{\mathrm{DP}}} N_{\mathrm{loc}}, & z = 3
+    \end{cases}
+    \ (\mathrm{GiB}), \qquad
+    M_{\mathrm{act}}^{\mathrm{ckpt}} \approx \frac{B\, S\, d_{\mathrm{model}}\,(2 L_{\mathrm{lyr}} + 34)}{2^{30}}\ (\mathrm{GiB})
+    \tag{10-24}
+    $$</p>
 <p>For LoRA with frozen BF16 base weights (<code>2 B</code>/param) and trainable adapter fraction $f_{\mathrm{lora}}$ carrying <code>2 B</code> gradients plus <code>12 B</code> FP32 AdamW states (<code>14 B</code>), static VRAM simplifies to $M_{\mathrm{static}}^{\mathrm{LoRA}} = \frac{(2 + 14 f_{\mathrm{lora}}) N_{\mathrm{loc}}}{2^{30}}\ (\mathrm{GiB})$. At 7B and $f_{\mathrm{lora}} = 0.015$, static memory equals $(2 + 14\times 0.015)\times 7\times 10^9 / 2^{30} = \mathbf{14.41\ \mathrm{GiB}}$, plus <code>3.06 GiB</code> checkpointed 8K activations for <strong><code>17.47 GiB</code></strong> total. Experiment <code>E10-17</code> audits per-GPU VRAM at <code>S=8192</code> with activation checkpointing for dense 7B and sparse 30B-A3B MoE (strictly separating decimal GB vs. binary GiB per <code>N7</code>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Model &amp; Parallel Layout (E10-17, S=8192 + Ckpt) / Static + Activation VRAM / GPU (GiB))"><table>
 <thead>
@@ -1704,8 +1706,10 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<ol start="3">
-<li><strong>DeepSpeed ZeRO-2 vs. ZeRO-3 Audio-Head Compatibility &amp; Megatron EP</strong>: Official <code>ms-swift</code> recipes for Qwen2.5/3-Omni expose one sharp systems boundary: under <strong>DeepSpeed ZeRO-3</strong> full parameter sharding, conditional branching or dynamic Talker execution can trigger cross-rank all-gather deadlocks or gradient mismatches. Thinker-only training under ZeRO-3 or Megatron-Core therefore mandates <code>ENABLE_AUDIO_OUTPUT=0</code>; joint Thinker+Talker tuning should default to <strong>DeepSpeed ZeRO-2</strong> or Megatron-Core with expert parallelism <code>EP</code>, grouped GEMM, and sequence parallelism.</li>
+</li>
+<li>
+<p><strong>DeepSpeed ZeRO-2 vs. ZeRO-3 Audio-Head Compatibility &amp; Megatron EP</strong>: Official <code>ms-swift</code> recipes for Qwen2.5/3-Omni expose one sharp systems boundary: under <strong>DeepSpeed ZeRO-3</strong> full parameter sharding, conditional branching or dynamic Talker execution can trigger cross-rank all-gather deadlocks or gradient mismatches. Thinker-only training under ZeRO-3 or Megatron-Core therefore mandates <code>ENABLE_AUDIO_OUTPUT=0</code>; joint Thinker+Talker tuning should default to <strong>DeepSpeed ZeRO-2</strong> or Megatron-Core with expert parallelism <code>EP</code>, grouped GEMM, and sequence parallelism.</p>
+</li>
 <li><strong>Differential Cross-Modal Learning Rates &amp; Global Grad-Norm Clipping</strong>: Why cannot every module share one learning rate? Picture loss curvature (Hessian $H$): a freshly initialized audio projector sits in a <strong>wide shallow bowl</strong> ($H = 4$) needing large steps, whereas a trillion-token pretrained LLM sits inside a <strong>steep narrow canyon</strong> ($H = 180$) whose stability ceiling is $\eta \lt  2 / H = 0.011$—any larger step vaults across the canyon wall and diverges exponentially! In <code>E10-18</code> (initial loss <code>47.6250</code>), a uniform <code>0.08</code> LR sends max LLM step to <code>3.24e+44</code>, whereas differential LRs (e.g., MiMo-Audio <code>2e-4</code> projector vs. <code>3e-5</code> LLM) plus global norm clipping (7 clip events, max LLM step <code>0.0367</code>) converge smoothly to <strong><code>0.0003</code></strong> in 40 steps.</li>
 </ol>
 <p>The table below maps major 2025–2026 open audio/omni training stacks; full multi-GPU YAML recipes live in <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a>, and the 500-clip bilingual <code>ms-swift</code> LoRA capstone lives in <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Workshop 2</a>:</p>
@@ -2538,7 +2542,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="09_data-engineering-and-multimodal-pretraining.html">← Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a><a href="11_full-duplex-dialogue.html">Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b1f4e489f247</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>2e6b55d086d0</code></div>
     </footer>
   </main>
 </div>

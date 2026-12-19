@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b1f4e489f247">
+<meta name="tutorial-source-digest" content="2e6b55d086d0">
 <title>Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -874,22 +874,24 @@ $$</p>
 <h3 id="sec-7-2-3">7.2.3 Three Structural Perception Blind Spots: Temporal Blindness, Counting Collapse, and Polyphonic Hallucination</h3>
 <p>Even above 75% on MMAU, models still need separate checks for ordering, counting and polyphonic perception. <strong>TEMPO</strong> (<code>arXiv:2608.29999</code>) trains a grounding model with atomic timestamp tokens and wall-clock encodings and provides a 10,000-example evaluation set. <strong>TAG-Bench</strong> (<code>arXiv:2609.01542</code>) asks for every interval matching the query. <strong>TEROS</strong> examines event-reference reasoning with silence controls.</p>
 <ol>
-<li><strong>Temporal Ordering Blindness</strong>. Consider one clip with event $A$ (high-frequency alarm) followed by event $B$ (low-mid chime), and a reversed clip $B \to A$. Any front-end applying global temporal average pooling ("acoustic bag of frames") produces identical representations by commutativity of addition:</li>
-</ol>
+<li>
+<p><strong>Temporal Ordering Blindness</strong>. Consider one clip with event $A$ (high-frequency alarm) followed by event $B$ (low-mid chime), and a reversed clip $B \to A$. Any front-end applying global temporal average pooling ("acoustic bag of frames") produces identical representations by commutativity of addition:</p>
 <p id="eq-7-7" class="equation-anchor">$$
-\bar{\mathbf{x}}_{A\to B} = \frac{1}{T}\sum_{\ell=1}^{T}\mathbf{x}_{A\to B}[\ell]
-= \frac{1}{T}\sum_{\ell=1}^{T}\mathbf{x}_{B\to A}[\ell] = \bar{\mathbf{x}}_{B\to A}
-\tag{7-7}
-$$</p>
+    \bar{\mathbf{x}}_{A\to B} = \frac{1}{T}\sum_{\ell=1}^{T}\mathbf{x}_{A\to B}[\ell]
+    = \frac{1}{T}\sum_{\ell=1}^{T}\mathbf{x}_{B\to A}[\ell] = \bar{\mathbf{x}}_{B\to A}
+    \tag{7-7}
+    $$</p>
 <p>In <code>E07-05</code>, splitting <code>ch07_temporal_order_ab_vs_ba.wav</code> at 1.2 s into $A\to B$ and $B\to A$ yields a globally pooled cosine similarity of <strong><code>1.000000</code></strong> (total order blindness), whereas preserving frame order yields cosine similarity <code>0.0001</code> and cleanly flips the low-vs-high centroid time delta (<code>+0.4112 s</code> vs. <code>-0.6488 s</code>).</p>
-<ol start="2">
-<li><strong>Rapid Transient Counting Collapse</strong>. When 5 knocks, gunshots, or alarm pulses ($35\ \mathrm{ms}$ wide) strike every $110\ \mathrm{ms}$, pooling a $100\ \mathrm{Hz}$ spectrogram to lower token rates fills in the silent valleys and triggers severe undercounting, as quantified in <a class="fig-ref" href="#fig-161">Figure 161</a>:</li>
-</ol>
+</li>
+<li>
+<p><strong>Rapid Transient Counting Collapse</strong>. When 5 knocks, gunshots, or alarm pulses ($35\ \mathrm{ms}$ wide) strike every $110\ \mathrm{ms}$, pooling a $100\ \mathrm{Hz}$ spectrogram to lower token rates fills in the silent valleys and triggers severe undercounting, as quantified in <a class="fig-ref" href="#fig-161">Figure 161</a>:</p>
 <figure id="fig-161" class="book-figure"><a class="figure-original" href="../figures_en/fig161_ch07_event_counting_polyphonic_blindspot.png" title="Open full-size figure"><img alt="Figure 161: Multi-rate temporal pooling pulse merging (100/50/12.5/3 Hz) and 2D polyphonic event-counting accuracy collapse heatmap" src="../figures_en/fig161_ch07_event_counting_polyphonic_blindspot.png" /></a><figcaption>Figure 161: Multi-rate temporal pooling pulse merging (100/50/12.5/3 Hz) and 2D polyphonic event-counting accuracy collapse heatmap</figcaption></figure>
 <p>In <a class="fig-ref" href="#fig-161">Figure 161</a>(a), the 100 Hz and 50 Hz envelopes each resolve five peaks. Averaging blocks of 8 or 33 frames leaves two peaks or one. Panel (b) addresses polyphonic counting. With one source ($K=1$), accuracy drops from 100.0% to 60.0% as the event count rises from $N=2$ to $N=8$. With $K=4$ sources, those two cells show 17.22% and 27.78%.</p>
 <p>Two frames per inter-onset interval $\Delta t=110\ \mathrm{ms}$ give a rule of thumb of $2/\Delta t\approx18.2\ \mathrm{Hz}$. A finite Gaussian pulse train contains many frequencies. Window alignment, averaging width, and the peak threshold all affect the count. Under the settings of <code>E07-06</code>, the counts at 100, 50, 12.5, and approximately 3 Hz are 5, 5, 2, and 1.</p>
-<ol start="3">
-<li><strong>Polyphonic Superposition and Hallucination</strong>. Unlike visual scenes where foreground objects occlude background pixels, sound waves <strong>superpose linearly</strong> on the microphone diaphragm: $x(t) = \sum_m s_m(t)$. When speech overlaps an alarm or rain overlaps wind chimes, coarse adapters and strong text priors either drop the background source or hallucinate thunder and car horns out of broadband rain noise.</li>
+</li>
+<li>
+<p><strong>Polyphonic Superposition and Hallucination</strong>. Unlike visual scenes where foreground objects occlude background pixels, sound waves <strong>superpose linearly</strong> on the microphone diaphragm: $x(t) = \sum_m s_m(t)$. When speech overlaps an alarm or rain overlaps wind chimes, coarse adapters and strong text priors either drop the background source or hallucinate thunder and car horns out of broadband rain noise.</p>
+</li>
 </ol>
 <p>Lower the volume before playback. The three clips share an export gain of 0.55 without per-file peak scaling of the mixes. Identify overlapping events in each scene, then compare the two event orders in the third clip. These synthetic scenes cannot establish real-world sound levels.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Listening Clip (2.400 s, 16 kHz) / RMS / Peak Level (dBFS))"><table>
@@ -936,15 +938,17 @@ $$</p>
 </ul>
 <p>Physically, subglottal air pressure, vocal-fold tension, and vocal-tract stiffness manifest in five measurable prosodic correlates:</p>
 <ol>
-<li><strong>Fundamental Frequency &amp; Jitter ($f_0$ Mean/Std/Range &amp; Jitter)</strong>: higher vocal-fold tension raises mean $\bar{f}_0$ and widens dynamic range $\sigma_{f_0}$; trembling or hesitant phonation elevates frame-to-frame relative pitch perturbation (Jitter):</li>
-</ol>
+<li>
+<p><strong>Fundamental Frequency &amp; Jitter ($f_0$ Mean/Std/Range &amp; Jitter)</strong>: higher vocal-fold tension raises mean $\bar{f}_0$ and widens dynamic range $\sigma_{f_0}$; trembling or hesitant phonation elevates frame-to-frame relative pitch perturbation (Jitter):</p>
 <p id="eq-7-8" class="equation-anchor">$$
-\mathrm{Jitter}_{\mathrm{rel}} = \frac{1}{|\mathcal{V}_{\mathrm{pair}}|\,\bar{f}_0}\sum_{\ell \in \mathcal{V}_{\mathrm{pair}}} \left|f_0[\ell+1] - f_0[\ell]\right|
-\tag{7-8}
-$$</p>
+    \mathrm{Jitter}_{\mathrm{rel}} = \frac{1}{|\mathcal{V}_{\mathrm{pair}}|\,\bar{f}_0}\sum_{\ell \in \mathcal{V}_{\mathrm{pair}}} \left|f_0[\ell+1] - f_0[\ell]\right|
+    \tag{7-8}
+    $$</p>
 <p>Unlike clinical cycle-to-cycle glottal jitter, <a class="eq-ref" href="#eq-7-8">Eq. (7-8)</a> uses $10\ \mathrm{ms}$ frame steps, so rapid intentional intonation sweeps also raise $|f_0[\ell+1]-f_0[\ell]|$—explaining why <code>excited_fast</code> reads <code>0.0246</code> versus <code>hesitant_pause</code> (<code>0.0116</code>) and <code>calm_slow</code> (<code>0.0017</code>) in <code>E07-07</code>.</p>
-<ol start="2">
-<li><strong>Loudness Envelope &amp; Shimmer</strong>: high-arousal states produce higher RMS sound pressure and energy variance; adjacent voiced-frame amplitude perturbation $\mathrm{Shimmer}_{\mathrm{rel}} = \frac{1}{|\mathcal{V}_{\mathrm{pair}}|\,\bar{A}}\sum_{\ell \in \mathcal{V}_{\mathrm{pair}}}|A[\ell+1] - A[\ell]|$ tracks glottal closure stability.</li>
+</li>
+<li>
+<p><strong>Loudness Envelope &amp; Shimmer</strong>: high-arousal states produce higher RMS sound pressure and energy variance; adjacent voiced-frame amplitude perturbation $\mathrm{Shimmer}_{\mathrm{rel}} = \frac{1}{|\mathcal{V}_{\mathrm{pair}}|\,\bar{A}}\sum_{\ell \in \mathcal{V}_{\mathrm{pair}}}|A[\ell+1] - A[\ell]|$ tracks glottal closure stability.</p>
+</li>
 <li><strong>Pause Ratio</strong>: fraction of frames falling more than $18\ \mathrm{dB}$ below peak energy, $r_{\mathrm{pause}} = 1 - \frac{1}{T}\sum_{\ell=1}^{T}\mathbb{I}[E_{\mathrm{dB}}[\ell] \ge E_{\max} - 18]$, highly diagnostic of hesitation, fatigue, and cognitive load.</li>
 <li><strong>Speaking Rate</strong>: syllable-nucleus local maxima per second ($\mathrm{Hz}$) extracted from the smoothed short-time RMS envelope.</li>
 <li><strong>Spectral Centroid</strong>: power-weighted center frequency measuring timbral brightness—tense high-arousal phonation boosts upper harmonics and shifts centroid upward:</li>
@@ -1099,8 +1103,8 @@ $$</p>
 <h3 id="sec-7-4-3">7.4.3 Three Representative Solutions to Inverted Scaling: Step-Audio-R1, Audio-DeepThinker, and Audio-R1</h3>
 <p>Three representative architectures broke inverted scaling via modality-grounded filtering, cold-start-free emergence, and free self-supervised verifiable rewards:</p>
 <ol>
-<li><strong>Step-Audio-R1 (<code>arXiv:2511.15848</code>) — Modality-Grounded Reasoning Distillation (MGRD)</strong>. Pairs a frozen Qwen2 audio encoder with <strong>Qwen2.5-32B</strong>. Rather than blindly extending CoT, <strong>MGRD</strong> inserts a conceptual <strong>acoustic-grounding filter</strong> inside iterative refinement: candidate traces must pass not only black-box answer verification (Chapter 10 §10.4), but also discard "lucky text-surrogate" traces that guessed correctly without relying on raw acoustic evidence. In <code>E07-12</code>, out of 20 candidate traces (12 correct, including 5 low-grounding surrogates), MGRD filtering removes all 5 shortcuts and raises mean grounding from <code>0.5967</code> to <code>0.8171</code>.</li>
-</ol>
+<li>
+<p><strong>Step-Audio-R1 (<code>arXiv:2511.15848</code>) — Modality-Grounded Reasoning Distillation (MGRD)</strong>. Pairs a frozen Qwen2 audio encoder with <strong>Qwen2.5-32B</strong>. Rather than blindly extending CoT, <strong>MGRD</strong> inserts a conceptual <strong>acoustic-grounding filter</strong> inside iterative refinement: candidate traces must pass not only black-box answer verification (Chapter 10 §10.4), but also discard "lucky text-surrogate" traces that guessed correctly without relying on raw acoustic evidence. In <code>E07-12</code>, out of 20 candidate traces (12 correct, including 5 low-grounding surrogates), MGRD filtering removes all 5 shortcuts and raises mean grounding from <code>0.5967</code> to <code>0.8171</code>.</p>
 <p>Under an identical evaluation harness (<code>arXiv:2511.15848</code> Table 1, speech-to-text reasoning suite), Step-Audio-R1 reverses inverted scaling, surpassing Gemini 2.5 Pro and approaching Gemini 3 Pro:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Identical-Harness Models (2511.15848 Tab. 1, %) / 5-Task Avg)"><table>
 <thead>
@@ -1146,8 +1150,10 @@ $$</p>
 <p>This lineage bifurcates into two distinct 2026 successors that must not be conflated. <strong>Step-Audio-R1.1</strong> (Jan 2026) targets real-time streaming interaction via a <strong>Dual-Brain Architecture</strong> (<em>Formulation Brain</em> + <em>Articulation Brain</em>) for asynchronous "think-while-speaking" full-duplex dialogue (Chapter 11).</p>
 <p>By contrast, <strong>Step-Audio-R1.5</strong> (<code>arXiv:2604.25719</code>, 32B <strong>closed weights</strong>; Apache-2.0 applies only to repo code and evals) diagnoses the <strong>"Verifiable Reward Trap"</strong>: pure RLVR compresses rich continuous speech into brittle discrete answer labels, producing robotic "answering machines" that lose prosodic warmth and conversational immersion.</p>
 <p>To escape this trap, Step-Audio-R1.5 shifts to rubric-based <strong>Generative-RM Audio RLHF</strong> (Chapter 10 §10.5), achieving a <strong><code>77.97</code></strong> 8-benchmark average—including <strong><code>79.03</code></strong> on <strong><code>MMSU</code></strong>, <strong><code>98.30</code></strong> on <strong><code>Big Bench Audio</code></strong>, <strong><code>77.90</code></strong> on <strong><code>MMAU</code></strong>, and <strong><code>41.15%</code></strong> on <strong><code>Audio MultiChallenge</code></strong> (<code>arXiv:2512.14865</code>). Note that <code>77.97</code> is an 8-benchmark average, whereas Step-Audio-R1's <code>83.6</code> above is a 5-task speech-to-text reasoning average; the two use different scopes and must not be subtracted.</p>
-<ol start="2">
-<li><strong>Audio-DeepThinker (<code>arXiv:2604.18187</code>) and two-stage reasoning training</strong>. The authors start with an instruction-tuned model and apply no additional supervised fine-tuning on chains of thought. Stage 1 uses a hybrid reward comparing generated and reference reasoning chains on basic audio QA. Stage 2 uses only a language model as the judge on harder acoustic examples. Chapter 10 covers optimization. The authors find that the main changes occur in upper-layer MoE routing.</li>
+</li>
+<li>
+<p><strong>Audio-DeepThinker (<code>arXiv:2604.18187</code>) and two-stage reasoning training</strong>. The authors start with an instruction-tuned model and apply no additional supervised fine-tuning on chains of thought. Stage 1 uses a hybrid reward comparing generated and reference reasoning chains on basic audio QA. Stage 2 uses only a language model as the judge on harder acoustic examples. Chapter 10 covers optimization. The authors find that the main changes occur in upper-layer MoE routing.</p>
+</li>
 <li><strong>Audio-R1 (<code>arXiv:2610.34609</code>) — Self-supervised acoustics as free verifiable rewards</strong>. Because labeled acoustic reasoning data is scarce, Audio-R1 turns three classic self-supervised acoustic tasks—<strong>Identity Detection</strong>, <strong>Masked Region Inpainting</strong>, and <strong>Temporal Ordering</strong>—into zero-annotation, zero-judge verifiable QA rewards. Forced to inspect raw physical signals to solve these hard tasks, the model transfers acoustic reasoning zero-shot to unseen AQA benchmarks.</li>
 </ol>
 <h3 id="sec-7-4-4">7.4.4 Long-Context Temporal Audio CoT, Multi-Hop Grounding, and Audio-Visual Conflict Reasoning</h3>
@@ -2071,11 +2077,13 @@ $$</p>
 <summary>✅ Final Answer</summary>
 <ol>
 <li>True alarm frames (0-based indices <code>2, 3, 4</code>) receive attention mass $0.28 + 0.32 + 0.20 = \mathbf{0.8000}$, leaving $0.2000$ on the remaining 5 background frames.</li>
-<li>The attention-weighted concept distribution is:</li>
-</ol>
+<li>
+<p>The attention-weighted concept distribution is:</p>
 <p>$$\mathbf{q}_{\mathrm{att}} = 0.80(0.88, 0.04, 0.04, 0.04) + 0.20(0.10, 0.10, 0.10, 0.70) = (\mathbf{0.724},\; 0.052,\; 0.052,\; 0.172).$$</p>
-<ol start="3">
-<li>Against $\mathbf{p}_{\mathrm{dec}} = (0.08, 0.07, 0.80, 0.05)$, the dot product is $0.11176$, $\|\mathbf{q}_{\mathrm{att}}\|_2 \approx 0.7478$, and $\|\mathbf{p}_{\mathrm{dec}}\|_2 \approx 0.8086$, giving cosine alignment $0.11176/(0.7478 \times 0.8086) \approx \mathbf{0.1848}$; the script reports Jensen–Shannon divergence <strong><code>0.3642 nats</code></strong>.</li>
+</li>
+<li>
+<p>Against $\mathbf{p}_{\mathrm{dec}} = (0.08, 0.07, 0.80, 0.05)$, the dot product is $0.11176$, $\|\mathbf{q}_{\mathrm{att}}\|_2 \approx 0.7478$, and $\|\mathbf{p}_{\mathrm{dec}}\|_2 \approx 0.8086$, giving cosine alignment $0.11176/(0.7478 \times 0.8086) \approx \mathbf{0.1848}$; the script reports Jensen–Shannon divergence <strong><code>0.3642 nats</code></strong>.</p>
+</li>
 </ol>
 <ul>
 <li><strong>Common pitfall</strong>: Indexing frames <code>2–4</code> as 1-based entries (picking <code>0.06, 0.28, 0.32</code> instead of <code>0.28, 0.32, 0.20</code>), or omitting the <code>0.20</code> background contribution from $\mathbf{q}_{\mathrm{att}}$.</li>
@@ -2152,7 +2160,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="06_tts-speech-generation.html">← Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b1f4e489f247</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>2e6b55d086d0</code></div>
     </footer>
   </main>
 </div>

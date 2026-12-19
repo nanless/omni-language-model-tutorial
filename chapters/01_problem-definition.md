@@ -193,7 +193,7 @@ $$\rho_{\mathrm{comp}} = \frac{f_s \cdot B_{\mathrm{bit}}}{R}. \tag{1-5}$$
 
 $$\frac{N_1^2}{N_2^2} = \left(\frac{f_{r,1} D}{f_{r,2} D}\right)^2 = \left(\frac{f_{r,1}}{f_{r,2}}\right)^2. \tag{1-6}$$
 
-以 10 分钟音频和 $d_{\mathrm{model}} = 4{,}096$ 为例（对应 `E01-04`），100 Hz 梅尔谱的 60,000 帧产生 $3.6 \times 10^9$ 配对，单层注意力算力为 $4 \times 60{,}000^2 \times 4{,}096 = 5.89824\times 10^{13}\ \mathrm{FLOPs} = \mathbf{58{,}982.4\ \mathrm{GFLOPs}}$；压至 50 Hz 缩小 $4\times$，压至 12.5 Hz（7,500 步）严格缩小 **$64\times$** 至 $921.6\ \mathrm{GFLOPs}$；相较 4 tok/s 文本仍高出 **$625\times$**。
+以 10 分钟音频和 $d_{\mathrm{model}} = 4{,}096$ 为例（对应 `E01-04`），100 Hz 梅尔谱的 60,000 帧产生 $3.6 \times 10^9$ 配对，单层注意力算力为 $4 \times 60{,}000^2 \times 4{,}096 = 5.89824\times 10^{13}\ \mathrm{FLOPs} = \mathbf{58{,}982.4\ \mathrm{GFLOPs}}$；压至 50 Hz 缩小 $4\times$，压至 12.5 Hz（7,500 步）严格缩小 **$64\times$** 至 $921.6\ \mathrm{GFLOPs}$；而 100 Hz 梅尔谱相较 4 tok/s 文本仍高出 **$625\times$**。
 
 单层线性投影与 FFN 约耗 $24 N d_{\mathrm{model}}^2$，与 $4 N^2 d_{\mathrm{model}}$ 的交叉点位于 $N \sim 6 d_{\mathrm{model}} \approx 24{,}576$：10 分钟 100 Hz 梅尔谱（$60{,}000$ 步）落入注意力主导区，而 12.5 Hz（$7{,}500$ 步）仍低于该墙。因果下三角 FlashAttention 虽将 Prefill 算力减半至 $2 N^2 d_{\mathrm{model}}$，式 (1-6) 的平方比 $(f_{r,1}/f_{r,2})^2$ 依然严格不变。
 

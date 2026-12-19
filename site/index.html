@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="39eaf6579353">
+<meta name="tutorial-source-digest" content="0ce76ef92e6d">
 <title>导读与导航 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -965,7 +965,7 @@ window.MathJax = {
       <p class="course-deck">原始麦克风每秒送来 16,000～48,000 个采样点，而人类开口说话每秒只有约 3～5 个文本 token。本书从这道跨越三个数量级的速率鸿沟出发，由浅入深讲清神经编解码、多流全模态主干、语音生成、全双工实时打断、音频强化学习与低显存流式部署。</p>
       <div class="course-actions">
         <a class="course-cta" href="00a_quickstart.html">15 分钟零 GPU 上手 <span aria-hidden="true">→</span></a>
-        <a class="course-secondary" href="00_math-foundations.html">第 0 章四级数学阶梯</a>
+        <a class="course-secondary" href="00_math-foundations.html">第 0 章关卡 1A–1B 底座</a>
         <a class="course-secondary" href="#course-labs">▶ 6 个免安装实验室</a>
         <a class="course-quiet" href="#course-cases">🔊 听 4 组失效反例对照 <span aria-hidden="true">↓</span></a>
       </div>
@@ -1564,7 +1564,7 @@ window.MathJax = {
         <h3>核心算法与 Voice Agent 主线</h3>
         <p>适合零基础初学者与算法/语音工程师：顺着关卡 1A → 1B → 2a → 2b 线性通关第 0～14 章（首遍跳过附录 C），把声调轮廓（§3.3.4）、语码转换（§5.2.5）和同声传译（§5.3）联系起来，再做 HB-07 综合实战。</p>
         <div class="course-route-chips">
-          <a href="00_math-foundations.html">00 四级数学</a>
+          <a href="00_math-foundations.html">00 关卡 1A–1B</a>
           <a href="02_acoustic-frontends-ssl.html">02–03 编解码</a>
           <a href="04_multistream-omni-architectures.html">04 主干</a>
           <a href="05_asr-translation-speaker.html#sec-5-3">5.3 同声传译</a>
@@ -2133,7 +2133,7 @@ window.MathJax = {
 <h3 id="h3-track-b-核心算法与-voice-agent-主线-约-6-周">Track B · 核心算法与 Voice Agent 主线（约 6 周）</h3>
 <ul>
 <li><strong>第 1 周（打底）</strong>：完成<a href="00a_quickstart.html">入门前哨</a> → 关卡 1A → <a href="01_problem-definition.html">第 1 章</a> → 关卡 1B → <a href="02_acoustic-frontends-ssl.html">第 2 章</a>。</li>
-<li><strong>第 2～3 周（编解码与任务）</strong>：通关关卡 2a → <a href="03_neural-codecs-tokenizers.html">第 3 章</a> → 关卡 2b → <a href="04_multistream-omni-architectures.html">第 4～8 章</a>（首遍跳过 <code>[★★]</code> 小节）。</li>
+<li><strong>第 2～3 周（编解码与任务）</strong>：随<a href="03_neural-codecs-tokenizers.html">第 3 章</a>就地通关关卡 2a（VQ/RVQ/FSQ），再随<a href="04_multistream-omni-architectures.html">第 4～6 章</a>就地通关关卡 2b（Delay Pattern/TMRoPE/CTC/OT-CFM）并读完第 7～8 章（首遍跳过 <code>[★★]</code> 小节）。</li>
 <li><strong>第 4～5 周（训练、对话、部署与评测）</strong>：依次精读<a href="09_data-engineering-and-multimodal-pretraining.html">第 9～10 章</a> → <a href="11_full-duplex-dialogue.html">第 11～12 章</a> → <a href="13_streaming-serving-edge.html">第 13～14 章</a>，并联动研读<a href="03_neural-codecs-tokenizers.html#sec-3-3-4">第 3 章 §3.3.4（中文声调）</a>、<a href="05_asr-translation-speaker.html#sec-5-2-5">第 5 章 §5.2.5（语码转换）</a>与<a href="05_asr-translation-speaker.html#sec-5-3">§5.3（同声传译）</a>。</li>
 <li><strong>第 6 周（实战闭环）</strong>：配合<a href="20_appendix-symbols-math.html">附录 A/B</a> 巩固排障，按 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 毕业实战</a>上线实时 WebRTC Voice Agent 与全模态 LoRA（首遍跳过附录 C）。</li>
 </ul>
@@ -2565,7 +2565,7 @@ window.MathJax = {
 <p><strong>零 GPU、只有普通笔记本电脑能不能学完整本书？</strong></p>
 <p>完全可以。全部 25 篇主文档、6 个免安装浏览器实验室、112 段试听音频、36 套纯 NumPy 算法内核（58 个源码文件）与 338 道可运行练习都可以在普通 CPU 笔记本上秒级跑通。只有想亲手微调几十亿参数大模型或部署高并发服务时，才需要参照 <a href="research/index.html">HB-01～HB-07 源码手册</a> 租用云端 GPU。</p>
 <p><strong>数学或信号处理基础薄弱，从哪一节开始最稳妥？</strong></p>
-<p>不要一上来硬啃第 0 章全篇。先用浏览器听首页 4 组反例、跑通<a href="00a_quickstart.html">入门前哨</a>，再只读<a href="00_math-foundations.html#sec-0-1">第 0 章关卡 1A（§0.1）</a>就直接进入<a href="01_problem-definition.html">第 1 章</a>；准备学第 2 章时再读关卡 1B，准备学第 3 章时再读关卡 2a。每一关都配了小数字手算例，首遍直接跳过<a href="22_appendix-advanced-math.html">附录 C</a>即可。</p>
+<p>不要一上来硬啃第 0 章全篇。先用浏览器听首页 4 组反例、跑通<a href="00a_quickstart.html">入门前哨</a>，再只读<a href="00_math-foundations.html#sec-0-1">第 0 章关卡 1A（§0.1）</a>就直接进入<a href="01_problem-definition.html">第 1 章</a>；准备学第 2 章时再读关卡 1B（§0.2），进入第 3～6 章时则直接在主讲节就地学习关卡 2a/2b（索引见<a href="00_math-foundations.html#sec-0-3-1">第 0 章 §0.3.1</a>）。每一关都配了小数字手算例，首遍直接跳过<a href="22_appendix-advanced-math.html">附录 C</a>即可。</p>
 <p><strong>我只关注工程选型或 Voice Agent 落地，只看哪几章最划算？</strong></p>
 <p>直接走 <strong>Track A（周末全景速览）</strong>：先看<a href="00a_quickstart.html">入门前哨</a>与<a href="01_problem-definition.html">第 1 章</a>，再精读<a href="11_full-duplex-dialogue.html">第 11～12 章</a>（全双工交互、WebRTC 传输与成本）、<a href="13_streaming-serving-edge.html#sec-13-2">第 13 章 §13.2–§13.3</a>（解耦部署与量化红线）和<a href="14_evaluation-benchmarks-selection.html">第 14 章</a>（评测与选型树），线上排错随时翻<a href="21_appendix-guide.html#sec-21-3">附录 B §21.3</a>。</p>
 <p><strong>中文版和英文版怎么配合使用最高效？</strong></p>
@@ -2593,7 +2593,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>39eaf6579353</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>0ce76ef92e6d</code></div>
     </footer>
   </main>
 </div>

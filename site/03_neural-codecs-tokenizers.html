@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="39eaf6579353">
+<meta name="tutorial-source-digest" content="0ce76ef92e6d">
 <title>第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1059,7 +1059,7 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <p>若 $w_{f_0}^2 D_{f_0} \ll D_{\mathrm{seg}}$，聚类更受音段影响。例如 $w_{f_0}=0.05$ 时，基频误差项的系数为 $0.0025$。若四声等频且聚类结果与声调独立，仅据簇编号猜测声调的期望准确率为 $25\%$。可通过以下两种设计检验声调信息能否得到更好的保留。</p>
 <ol>
 <li><strong>声调 CTC 监督 + 有界有限标量量化（ToneUnit，<code>arXiv:2406.08989</code>）</strong>：以带声调标记的音素序列为 CTC 目标，联合微调编码器、量化器和解码器。对已知物理区间 $[-s_d, s_d]$ 上的声调通道，按等级 $L_d \ge 2$、半跨度 $h_d = (L_d-1)/2$ 均匀切分，相邻档距为 $\Delta_d = 2s_d/(L_d-1)$，故最近档取整误差严格不超 $\Delta_d/2 = s_d/(L_d-1)$（例如 $L_d=5, s_0=4.5\ \mathrm{st}$ 时上限为 $1.125\ \mathrm{st}$）；<a class="eq-ref" href="#eq-3-24">式 (3-24)</a> 针对物理有界基频改用线性 <code>clip</code>，区别于<a class="eq-ref" href="#eq-3-15">式 (3-15)</a> 针对无界潜变量采用的平滑 <code>tanh</code>：
-   <span id="eq-3-24" class="equation-anchor">$$\tilde{z}_d = \operatorname{clip}\!\left(\frac{z_d}{s_d},\ -1,\ 1\right), \qquad b_d = \operatorname{round}\!\bigl((\tilde{z}_d + 1)h_d\bigr), \qquad \hat{z}_d = \left(\frac{b_d}{h_d} - 1\right)s_d \tag{3-24}$$</span></li>
+    <span id="eq-3-24" class="equation-anchor">$$\tilde{z}_d = \operatorname{clip}\!\left(\frac{z_d}{s_d},\ -1,\ 1\right), \qquad b_d = \operatorname{round}\!\bigl((\tilde{z}_d + 1)h_d\bigr), \qquad \hat{z}_d = \left(\frac{b_d}{h_d} - 1\right)s_d \tag{3-24}$$</span></li>
 <li><strong>两阶段音段与残差量化（<code>arXiv:2604.07467</code>）</strong>。论文先用 $50$ 个中心聚类音段表征，再用 $450$ 个中心聚类减去音段中心后的表征残差。下图将这一思路简化为基频算例，令第 2 级码本以 $K_2=16$ 个码字量化基频残差 $\mathbf{r}_i^{(f_0)} = \mathbf{p}_i - \hat{\mathbf{p}}_i^{(1)}$。</li>
 </ol>
 <figure id="fig-80" class="book-figure"><a class="figure-original" href="../figures/fig80_ch18_tonal_f0_collapse.png" title="点击查看原尺寸图"><img alt="图80 普通话四声 /ma/ 基频轮廓在粗语义量化下的坍塌与 ToneUnit/残差 VQ 声调恢复对比" src="../figures/fig80_ch18_tonal_f0_collapse.png" /></a><figcaption>图80 普通话四声 /ma/ 基频轮廓在粗语义量化下的坍塌与 ToneUnit/残差 VQ 声调恢复对比</figcaption></figure>
@@ -1898,7 +1898,7 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
     <nav class="pager" aria-label="章节翻页"><a href="02_acoustic-frontends-ssl.html">← 第 2 章 · 听觉前端、自监督编码器与跨模态投影</a><a href="04_multistream-omni-architectures.html">第 4 章 · 多流自回归与全模态主干架构 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>39eaf6579353</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>0ce76ef92e6d</code></div>
     </footer>
   </main>
 </div>

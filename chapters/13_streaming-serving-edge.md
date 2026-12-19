@@ -6,7 +6,7 @@
 
 前面十二章已经完整打通了全模态与语音语言模型的表征、架构、核心任务、数据工程与预训练、微调与强化学习、全双工对话及 Voice Agent 系统工程。本章进入第三部分的系统落地攻坚篇——**流式推理引擎、少步蒸馏、异构量化与端侧部署**，系统回答五个决定线上吞吐、延迟与端侧可用性的底层工程问题：流式音频解码为何受制于 HBM 带宽墙而非算力墙、生产级解耦引擎与单卡 SM 空间切分如何压住尾延迟、为何全模态模型必须服从“三子系统异构量化铁律”、少步流匹配蒸馏与长音频动态剪枝如何成倍削减计算，以及端侧全模态运行时如何借滑窗 KV 与 RoPE 后缀平移在 12 GiB 内存内实现持续实时交互。
 
-> **前置门槛与双轨阅读指引**：本章跨越 **关卡 1B + 2b + 3（Gate 1B+2b+3）**，默认读者已掌握第 0 章的 PCM 量化信噪比、KV 缓存字节算术、1D RoPE 与 OT-CFM 直线流基础，并了解第 3～4 章的神经编解码器与 Thinker–Talker 双系统架构。正文采用双轨编排：**核心主干**涵盖 §13.1～§13.3 与 §13.5～§13.6，首遍阅读可跳过标有 `[★★ 进阶选读]` 的 §13.4 少步流匹配蒸馏与长音频动态计算以及 §13.3.1 末的二阶 Hessian 量化灵敏度。本章三个纯 NumPy 零 GPU 算法核位于 [`kv_cache_vram.py`](../codes/chapters/ch13/core/kv_cache_vram.py)、[`hetero_quantization.py`](../codes/chapters/ch13/core/hetero_quantization.py) 与 [`consistency_pruning_toy.py`](../codes/chapters/ch13/core/consistency_pruning_toy.py)，18 道练习入口为 [`chapter13_experiments.py`](../codes/chapters/ch13/chapter13_experiments.py)。
+> **前置门槛与双轨阅读指引**：本章跨越 **关卡 1B + 2b + 3（Gate 1B+2b+3）**，默认读者已掌握第 0 章的 PCM 量化信噪比、KV 缓存字节算术与 1D RoPE，以及[第 6 章 §6.2](06_tts-speech-generation.md#sec-6-2) 的 OT-CFM 直线流基础，并了解第 3～4 章的神经编解码器与 Thinker–Talker 双系统架构。正文采用双轨编排：**核心主干**涵盖 §13.1～§13.3 与 §13.5～§13.6，首遍阅读可跳过标有 `[★★ 进阶选读]` 的 §13.4 少步流匹配蒸馏与长音频动态计算以及 §13.3.1 末的二阶 Hessian 量化灵敏度。本章三个纯 NumPy 零 GPU 算法核位于 [`kv_cache_vram.py`](../codes/chapters/ch13/core/kv_cache_vram.py)、[`hetero_quantization.py`](../codes/chapters/ch13/core/hetero_quantization.py) 与 [`consistency_pruning_toy.py`](../codes/chapters/ch13/core/consistency_pruning_toy.py)，18 道练习入口为 [`chapter13_experiments.py`](../codes/chapters/ch13/chapter13_experiments.py)。
 >
 > **🧪 配套交互实验室（强烈推荐边读边试）**：本章与全书专属的浏览器零安装实验室 [**Lab 6：异构量化声码器试听与显存并发计算器**](../assets/readme/lab/lab06_quantization_vram_spatial.html)。在面板 A 切换模型与各子系统精度，读取显存占用和估算并发路数。并发是计算结果。请调低音量，再试听声码器 INT4 的反例。
 
@@ -566,10 +566,10 @@ Kawamura 等人的 **`BitTTS`**（`arXiv:2506.03515`，表 1）在改造的 JETS
 在语音理解、会议纪要与全双工视频通话中，音频流包含大量静默、稳定拖长元音与平稳底噪。即便编码器已降采到 25～50 Hz，1 小时音频仍会产出 90,000～180,000 个音频 token，迅速拖垮 LLM 的 $O(S^2)$ Prefill 延迟与 KV 显存。2026 年的动态计算沿**时间轴（削减序列长度 $S$）**与**深度轴（削减层数 $L_{\mathrm{lyr}}$ 与浅层 KV）**两条正交主轴并行破局：
 
 1. **时间轴 · LLM 前闭式线性剪枝——`Triage`（Park et al., `arXiv:2609.38878`）**：每个音频 token 在 LLM 内部跨层汇聚后的注意力重要度 $a_t$，可直接由编码器输出 $\mathbf{h}_t$ 经极简线性映射预测。在少量无标注校准音频上解一次闭式岭回归，即可在**进入 LLM Prefill 之前**按留存率 $\rho_{\mathrm{keep}}$ 筛掉冗余 token：
-   $$\mathbf{w}^* = \bigl(\mathbf{H}^\top \mathbf{H} + \lambda \mathbf{I}\bigr)^{-1}\mathbf{H}^\top \mathbf{a}, \qquad \hat{a}_t = \mathbf{h}_t^\top \mathbf{w}^*, \qquad \Delta \mathrm{FLOP}_{\mathrm{attn}} = 1 - \rho_{\mathrm{keep}}^2 \tag{13-19}$$
-   **论文结果**。Triage 报告 Qwen2.5-Omni-3B 的有效音频窗口从 22 分钟扩至 62 分钟。实现时在设计矩阵中拼接一列不加岭惩罚的截距项 $[\mathbf{H}, \mathbf{1}]$。
+    $$\mathbf{w}^* = \bigl(\mathbf{H}^\top \mathbf{H} + \lambda \mathbf{I}\bigr)^{-1}\mathbf{H}^\top \mathbf{a}, \qquad \hat{a}_t = \mathbf{h}_t^\top \mathbf{w}^*, \qquad \Delta \mathrm{FLOP}_{\mathrm{attn}} = 1 - \rho_{\mathrm{keep}}^2 \tag{13-19}$$
+    **论文结果**。Triage 报告 Qwen2.5-Omni-3B 的有效音频窗口从 22 分钟扩至 62 分钟。实现时在设计矩阵中拼接一列不加岭惩罚的截距项 $[\mathbf{H}, \mathbf{1}]$。
 
-   **教学模拟**。`E13-14` 使用合成标签，留存 79.38% 的模拟重要度。固定 token 容量下，窗口估计为 22/0.355≈61.97 分钟。
+    **教学模拟**。`E13-14` 使用合成标签，留存 79.38% 的模拟重要度。固定 token 容量下，窗口估计为 22/0.355≈61.97 分钟。
 
 2. **音频过渡与剪枝**。`AudioTETRIS`（`arXiv:2610.13600`）从编码器的相邻帧特征变化构造声学先验，再与解码器注意力融合，分阶段选择 token。均匀抽帧容易跳过短暂的辅音爆发。为单独观察这种风险，式 `(13-20)` 只把当前帧到左右邻帧的距离相加。
    $$g_t = \bigl\|\mathbf{h}_t - \mathbf{h}_{t-1}\bigr\|_2 + \bigl\|\mathbf{h}_{t+1} - \mathbf{h}_t\bigr\|_2 \tag{13-20}$$

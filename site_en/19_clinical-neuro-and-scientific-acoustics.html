@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b1f4e489f247">
+<meta name="tutorial-source-digest" content="2e6b55d086d0">
 <title>Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -588,8 +588,8 @@ window.MathJax = {
 <ol>
 <li><strong>Stuttering Silent Blocks vs. Adaptive Hangover</strong>: Model mid-sentence silent block duration $T_{\mathrm{block}}$ as log-normal, $\ln T_{\mathrm{block}} \sim \mathcal{N}(6.75,\; 0.45^2)$ (median $e^{6.75} \approx 854\ \mathrm{ms}$). Under a tight $550\ \mathrm{ms}$ cutoff, standardized score $z = (\ln 550 - 6.75)/0.45 \approx -0.978$ gives an <strong>$83.60\%$</strong> right-tail cutoff rate—more than eight premature interruptions out of every ten blocks. Extending hangover dynamically to $1{,}900\ \mathrm{ms}$ via syntax incompleteness $p_{\mathrm{cont}} = 0.90$ and SED tension $s_{\mathrm{disf}} = 0.80$ shifts $z$ to $+1.777$, slashing cutoffs to <strong>$3.78\%$</strong>.</li>
 <li><strong>Vowel Space Area (VSA) Collapse</strong>: On the $(F_1, F_2)$ plane (in Hz), take healthy adult corner vowels <code>/a/=(730, 1090)</code>, <code>/i/=(270, 2290)</code>, and <code>/u/=(300, 870)</code>. The 2D shoelace determinant yields:
-   $$\mathrm{VSA}_{\mathrm{healthy}} = \frac{1}{2}\big|270(1090 - 870) + 730(870 - 2290) + 300(2290 - 1090)\big| = \frac{1}{2}|59{,}400 - 1{,}036{,}600 + 360{,}000| = 308{,}600\ \mathrm{Hz}^2$$
-   When dysarthria contracts the triangle to <code>/a/=(560, 1280)</code>, <code>/i/=(390, 1760)</code>, and <code>/u/=(410, 1160)</code>, area collapses to $\mathrm{VSA}_{\mathrm{dys}} = 46{,}200\ \mathrm{Hz}^2$—losing <strong>$85.03\%$</strong> of discriminative vowel space.</li>
+    $$\mathrm{VSA}_{\mathrm{healthy}} = \frac{1}{2}\big|270(1090 - 870) + 730(870 - 2290) + 300(2290 - 1090)\big| = \frac{1}{2}|59{,}400 - 1{,}036{,}600 + 360{,}000| = 308{,}600\ \mathrm{Hz}^2$$
+    When dysarthria contracts the triangle to <code>/a/=(560, 1280)</code>, <code>/i/=(390, 1760)</code>, and <code>/u/=(410, 1160)</code>, area collapses to $\mathrm{VSA}_{\mathrm{dys}} = 46{,}200\ \mathrm{Hz}^2$—losing <strong>$85.03\%$</strong> of discriminative vowel space.</li>
 <li><strong>Simulated device confounding</strong>: Suppose 85% of positive hospital patients record on clinic microphone A (high-frequency roll-off, higher noise floor) while 85% of healthy controls record at home on phone B. Even if cough acoustics carry zero pathological signal, a classifier that merely detects "microphone A" scores nearly $0.85$ ROC-AUC on a random split—yet collapses immediately on a balanced or reversed-hardware hospital cohort.</li>
 </ol>
 <h3 id="sec-19-1-3">19.1.3 Zero-Skip Mathematical Derivation: Adaptive Endpointing Hold, Formant Centralization, and Confounded AUC Auditing</h3>
@@ -906,12 +906,12 @@ window.MathJax = {
 <p>Three rapid calculations pin down non-speech front-end and industrial diagnostic physics (experiments <code>E19-08</code>, <code>E19-10</code>, and <code>E19-11</code>):</p>
 <ol>
 <li><strong>Mel High-Frequency Broadening Ratio</strong>: Differentiating HTK Mel $m(f) = 2595\log_{10}(1 + f/700)$ shows local channel width $\Delta f(f) \propto (700 + f)$. Across an 80-bin Mel bank, the bandwidth ratio between $6{,}000\ \mathrm{Hz}$ and $300\ \mathrm{Hz}$ needs no lookup table:
-   $$\frac{\Delta f(6000)}{\Delta f(300)} = \frac{700 + 6000}{700 + 300} = \frac{6700}{1000} = 6.70\times$$
-   At $f_{\max} = 8{,}000\ \mathrm{Hz}$ (<code>E19-08</code>), bin width swells from $31.11\ \mathrm{Hz}$ at $300\ \mathrm{Hz}$ to <strong>$208.44\ \mathrm{Hz}$</strong> at $6{,}000\ \mathrm{Hz}$ ($255.11\ \mathrm{Hz}$ at $7{,}500\ \mathrm{Hz}$)—merging a pair of $107\ \mathrm{Hz}$ bearing sidebands into one single high-frequency bin.</li>
+    $$\frac{\Delta f(6000)}{\Delta f(300)} = \frac{700 + 6000}{700 + 300} = \frac{6700}{1000} = 6.70\times$$
+    At $f_{\max} = 8{,}000\ \mathrm{Hz}$ (<code>E19-08</code>), bin width swells from $31.11\ \mathrm{Hz}$ at $300\ \mathrm{Hz}$ to <strong>$208.44\ \mathrm{Hz}$</strong> at $6{,}000\ \mathrm{Hz}$ ($255.11\ \mathrm{Hz}$ at $7{,}500\ \mathrm{Hz}$)—merging a pair of $107\ \mathrm{Hz}$ bearing sidebands into one single high-frequency bin.</li>
 <li><strong>Nyquist High-Frequency Folding</strong>: Capturing a $6.2\ \mathrm{kHz}$ bird note on an $f_s = 8\ \mathrm{kHz}$ narrowband recorder without anti-aliasing folds it to $|6200 - 8000 \times \mathrm{round}(6200/8000)| = 1{,}800\ \mathrm{Hz}$. Likewise, a $45\ \mathrm{kHz}$ bat call sampled at $16\ \mathrm{kHz}$ folds to $|45000 - 16000 \times 3| = 3{,}000\ \mathrm{Hz}$, impersonating a human fricative.</li>
 <li><strong>Rolling-Bearing Outer-Race Fault Frequency (BPFO)</strong>: Take a 9-ball industrial bearing ($N_b = 9$) running at $1{,}800\ \mathrm{RPM}$ ($f_{\mathrm{shaft}} = 30\ \mathrm{Hz}$) with ball diameter $d_b = 8.2\ \mathrm{mm}$, pitch diameter $D_p = 40.0\ \mathrm{mm}$, and contact angle $\phi = 0^\circ$. Balls strike an outer-race spall at:
-   $$\mathrm{BPFO} = \frac{9}{2}\times 30 \times \left(1 - \frac{8.2}{40.0}\right) = 135 \times 0.795 = 107.325\ \mathrm{Hz}$$
-   Pure-NumPy Hilbert envelope analysis in <code>E19-10</code> locks onto $107.422\ \mathrm{Hz}$ directly from noisy audio, lifting 1× BPFO SNR from $6.52\ \mathrm{dB}$ (healthy) to <strong>$38.60\ \mathrm{dB}$</strong> (faulty).</li>
+    $$\mathrm{BPFO} = \frac{9}{2}\times 30 \times \left(1 - \frac{8.2}{40.0}\right) = 135 \times 0.795 = 107.325\ \mathrm{Hz}$$
+    Pure-NumPy Hilbert envelope analysis in <code>E19-10</code> locks onto $107.422\ \mathrm{Hz}$ directly from noisy audio, lifting 1× BPFO SNR from $6.52\ \mathrm{dB}$ (healthy) to <strong>$38.60\ \mathrm{dB}$</strong> (faulty).</li>
 </ol>
 <h3 id="sec-19-3-3">19.3.3 Zero-Skip Mathematical Derivation: Mel Resolution Law, Perch 2.0 Transfer Geometry, and DCASE Domain-Shift Anomaly Detection</h3>
 <h4 id="sec-1-3">1. Mel High-Frequency Resolution Decay and Nyquist Aliasing Formula</h4>
@@ -1625,7 +1625,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="18_embodied-av-avatars-gui-agents.html">← Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a><a href="20_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b1f4e489f247</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>2e6b55d086d0</code></div>
     </footer>
   </main>
 </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="39eaf6579353">
+<meta name="tutorial-source-digest" content="0ce76ef92e6d">
 <title>第 1 章 · 从波形到全模态智能：问题定义与六大范式 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -869,7 +869,7 @@ window.MathJax = {
 </blockquote>
 <p>按上述黑盒缩放关系，单层核心浮点运算量（FLOPs，对应 $2 N^2 d_{\mathrm{model}}$ 次乘加 MACs）正比于 $4 N^2 d_{\mathrm{model}}$。将帧率从 $f_{r,1}$ 降至 $f_{r,2}$ 时，注意力计算量呈平方缩减：</p>
 <p id="eq-1-6" class="equation-anchor">$$\frac{N_1^2}{N_2^2} = \left(\frac{f_{r,1} D}{f_{r,2} D}\right)^2 = \left(\frac{f_{r,1}}{f_{r,2}}\right)^2. \tag{1-6}$$</p>
-<p>以 10 分钟音频和 $d_{\mathrm{model}} = 4{,}096$ 为例（对应 <code>E01-04</code>），100 Hz 梅尔谱的 60,000 帧产生 $3.6 \times 10^9$ 配对，单层注意力算力为 $4 \times 60{,}000^2 \times 4{,}096 = 5.89824\times 10^{13}\ \mathrm{FLOPs} = \mathbf{58{,}982.4\ \mathrm{GFLOPs}}$；压至 50 Hz 缩小 $4\times$，压至 12.5 Hz（7,500 步）严格缩小 <strong>$64\times$</strong> 至 $921.6\ \mathrm{GFLOPs}$；相较 4 tok/s 文本仍高出 <strong>$625\times$</strong>。</p>
+<p>以 10 分钟音频和 $d_{\mathrm{model}} = 4{,}096$ 为例（对应 <code>E01-04</code>），100 Hz 梅尔谱的 60,000 帧产生 $3.6 \times 10^9$ 配对，单层注意力算力为 $4 \times 60{,}000^2 \times 4{,}096 = 5.89824\times 10^{13}\ \mathrm{FLOPs} = \mathbf{58{,}982.4\ \mathrm{GFLOPs}}$；压至 50 Hz 缩小 $4\times$，压至 12.5 Hz（7,500 步）严格缩小 <strong>$64\times$</strong> 至 $921.6\ \mathrm{GFLOPs}$；而 100 Hz 梅尔谱相较 4 tok/s 文本仍高出 <strong>$625\times$</strong>。</p>
 <p>单层线性投影与 FFN 约耗 $24 N d_{\mathrm{model}}^2$，与 $4 N^2 d_{\mathrm{model}}$ 的交叉点位于 $N \sim 6 d_{\mathrm{model}} \approx 24{,}576$：10 分钟 100 Hz 梅尔谱（$60{,}000$ 步）落入注意力主导区，而 12.5 Hz（$7{,}500$ 步）仍低于该墙。因果下三角 FlashAttention 虽将 Prefill 算力减半至 $2 N^2 d_{\mathrm{model}}$，<a class="eq-ref" href="#eq-1-6">式 (1-6)</a> 的平方比 $(f_{r,1}/f_{r,2})^2$ 依然严格不变。</p>
 <p>对于层数 $L_{\mathrm{lyr}}$、batch size $B$、键值头数 $H_{\mathrm{kv}}$、头维 $d_h$（即第 0 章 $d_k$）、每元素字节数 $b_{\mathrm{elem}}$ 的分组查询注意力（GQA）主干，流式历史 KV 缓存总字节数为（乘数 $2$ 来自键、值两张“便签纸”）：</p>
 <p id="eq-1-7" class="equation-anchor">$$M_{\mathrm{KV}} = 2 L_{\mathrm{lyr}} B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}} \quad [\mathrm{bytes}]. \tag{1-7}$$</p>
@@ -1571,7 +1571,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     <nav class="pager" aria-label="章节翻页"><a href="00_math-foundations.html">← 第 0 章 · 全书数学、信号与深度学习预备</a><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>39eaf6579353</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>0ce76ef92e6d</code></div>
     </footer>
   </main>
 </div>

@@ -409,17 +409,17 @@ To demystify the LSH S-curve formula from first principles, trace three tiny 10-
 
 1. **Step 1: Shingle tokens into 4-grams and compute exact Jaccard similarity**. Let original clip $A = (12, 45, 7, 99, 3, 18, 42, 7, 55, 11)$, transcoded drift clip $B = (12, 45, 7, 99, 3, 18, 42, 7, 55, 88)$, and unrelated speech $C = (91, 4, 62, 18, 42, 7, 55, 33, 8, 19)$ (sharing only `(18, 42, 7, 55)` with $A$, so $|A \cap C| = 1$ and $|A \cup C| = 7 + 7 - 1 = 13$). Sliding a 4-token window displays the overlap of $A$ and $B$ directly:
 
-```text
-7 four-grams of A: (12,45,7,99) (45,7,99,3) (7,99,3,18) (99,3,18,42) (3,18,42,7) (18,42,7,55) [42,7,55,11]
-7 four-grams of B: (12,45,7,99) (45,7,99,3) (7,99,3,18) (99,3,18,42) (3,18,42,7) (18,42,7,55) [42,7,55,88]
-                   ^^^^^^^^^^^^^^^^^^^^^ First 6 identical (intersection=6), last 1 differs (union=8) ^^^^^^
-```
+    ```text
+    7 four-grams of A: (12,45,7,99) (45,7,99,3) (7,99,3,18) (99,3,18,42) (3,18,42,7) (18,42,7,55) [42,7,55,11]
+    7 four-grams of B: (12,45,7,99) (45,7,99,3) (7,99,3,18) (99,3,18,42) (3,18,42,7) (18,42,7,55) [42,7,55,88]
+                       ^^^^^^^^^^^^^^^^^^^^^ First 6 identical (intersection=6), last 1 differs (union=8) ^^^^^^
+    ```
 
-This yields exact Jaccard similarities:
+    This yields exact Jaccard similarities:
 
-$$
-s(A, B) = \frac{|A \cap B|}{|A \cup B|} = \frac{6}{8} = 0.7500, \qquad s(A, C) = \frac{1}{13} \approx 0.0769
-$$
+    $$
+    s(A, B) = \frac{|A \cap B|}{|A \cup B|} = \frac{6}{8} = 0.7500, \qquad s(A, C) = \frac{1}{13} \approx 0.0769
+    $$
 
 2. **Step 2: Why does one MinHash row collide with probability exactly $s$?** Applying a random permutation across $A \cup B$ and taking each set's minimum element makes every item in $A \cup B$ equally likely to land first. Both sets pick the same minimum precisely when the first item falls inside $A \cap B$, which happens with probability $|A \cap B| / |A \cup B| = s$.
 3. **Step 3: Intra-band `AND` over $r$ rows sharpens the cutoff**. Splitting $K = b \cdot r$ independent MinHash rows into $b$ bands of $r$ rows requires all $r$ hashes within a band to match simultaneously, yielding single-band probability $s^r$ (crushing low-similarity matches toward zero).
@@ -765,11 +765,11 @@ Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exer
 
 1. **Information density and 1,000-hour token ledger (text baseline `12.60M` tokens)**:
 
-| Discrete Speech Stream | Bitrate (bit/s) | `1,000 h` Tokens | Semantic Efficiency $\eta_{\mathrm{sem}}$ | Equal-Loss Compute Multiplier |
-|---|---:|---:|---:|---:|
-| **12.5 Hz 1-Codebook Semantic** ($V=2048$) | `137.5` | `45.00M` | `0.218182` (`21.82%`) | **`4.5833×`** |
-| **12.5 Hz 8-Codebook Mimi** ($V=2048$) | `1,100.0` | `360.00M` | `0.027273` (`2.73%`) | **`36.6667×`** |
-| **50.0 Hz 8-Codebook RVQ** ($V=1024$) | `4,000.0` | `1,440.00M` | `0.007500` (`0.75%`) | **`133.3333×`** |
+    | Discrete Speech Stream | Bitrate (bit/s) | `1,000 h` Tokens | Semantic Efficiency $\eta_{\mathrm{sem}}$ | Equal-Loss Compute Multiplier |
+    |---|---:|---:|---:|---:|
+    | **12.5 Hz 1-Codebook Semantic** ($V=2048$) | `137.5` | `45.00M` | `0.218182` (`21.82%`) | **`4.5833×`** |
+    | **12.5 Hz 8-Codebook Mimi** ($V=2048$) | `1,100.0` | `360.00M` | `0.027273` (`2.73%`) | **`36.6667×`** |
+    | **50.0 Hz 8-Codebook RVQ** ($V=1024$) | `4,000.0` | `1,440.00M` | `0.007500` (`0.75%`) | **`133.3333×`** |
 
 </details>
 
@@ -778,8 +778,8 @@ Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exer
 
 Compressing from 50 Hz 8-codebook to 12.5 Hz 1-codebook cuts equal-loss compute from `133.33×` to `4.58×` (**`29.09×`** reduction).
 
-2. **Chinchilla fixed compute $C = 10^{21}\ \mathrm{FLOPs}$**: Pure text hits $N^* = \mathbf{1.8242\ \mathrm{B}}$, $D^* = \mathbf{91.3634\ \mathrm{B}}$, and $L^* = \mathbf{2.32888}$. Under `133.33×` dilution, 50 Hz 8-codebook speech stalls at **`3.04426`** (`6.244 B` effective semantic tokens).
-3. **SALAD Eq. `(9-2)` gradient check**: Teacher entropy is **`2.1541 bit`**, forward KL is **`0.17932`**, supervised CE is **`1.17729`**, total loss is **`0.47364`**, and analytic-vs-finite-difference error is **`1.556e-12`**.
+1. **Chinchilla fixed compute $C = 10^{21}\ \mathrm{FLOPs}$**: Pure text hits $N^* = \mathbf{1.8242\ \mathrm{B}}$, $D^* = \mathbf{91.3634\ \mathrm{B}}$, and $L^* = \mathbf{2.32888}$. Under `133.33×` dilution, 50 Hz 8-codebook speech stalls at **`3.04426`** (`6.244 B` effective semantic tokens).
+2. **SALAD Eq. `(9-2)` gradient check**: Teacher entropy is **`2.1541 bit`**, forward KL is **`0.17932`**, supervised CE is **`1.17729`**, total loss is **`0.47364`**, and analytic-vs-finite-difference error is **`1.556e-12`**.
 
 </details>
 
@@ -823,7 +823,7 @@ Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exer
 | `3.5` | `100.0%` | **`33.33%`** (`C02` & `C09` dropped) | **`95.22%`** |
 | `4.0` | `0.0%` | `0.0%` (all dropped) | `>99.99%` |
 
-3. **Worked Example 2 scale check**: Matches §9.6.1 Worked Example 2 identically (**`180,267.52 h`** clean, verifiable stage-by-stage via `--trace`).
+1. **Worked Example 2 scale check**: Matches §9.6.1 Worked Example 2 identically (**`180,267.52 h`** clean, verifiable stage-by-stage via `--trace`).
 
 </details>
 
@@ -859,7 +859,7 @@ Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exer
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Eq. `(9-5)` S-curve comparison**:
+1. **Eq. `(9-5)` S-curve comparison**:
    - **Setup A ($b=16, r=8$)**: Knee $s^* = \mathbf{0.707107}$; $P_{\mathrm{hit}}(0.85) = \mathbf{99.3842\%}$, $P_{\mathrm{hit}}(0.80) = \mathbf{94.7049\%}$, $P_{\mathrm{hit}}(0.75) = \mathbf{81.5070\%}$, while unrelated speech ($s = 0.30$) collides at only **`0.1049%`**.
    - **Setup B ($b=32, r=4$)**. The approximate threshold is $s^*=0.420448$. Substituting $s=0.85,0.80,0.75,0.30$ into $1-(1-s^4)^{32}$ gives collision probabilities of approximately `0.999999999945`, `0.9999999525`, `0.9999948294` and `0.22914536`, respectively. With `22.9145%` false hits at low similarity, verify each candidate pair before removal.
 
@@ -895,7 +895,7 @@ Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exer
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Two-stage contamination check**. Two of six clips are known leaks. LSH removes the exact copy, leaving one in five (20%). At cosine threshold 0.75, the speaker filter removes that second leak, leaving zero in four. Raising the threshold to 1 misses it. Leakage then stays at 20%. Keep the labels fixed when changing the threshold. With no survivors the fraction is undefined.
+1. **Two-stage contamination check**. Two of six clips are known leaks. LSH removes the exact copy, leaving one in five (20%). At cosine threshold 0.75, the speaker filter removes that second leak, leaving zero in four. Raising the threshold to 1 misses it. Leakage then stays at 20%. Keep the labels fixed when changing the threshold. With no survivors the fraction is undefined.
 
 </details>
 
@@ -929,7 +929,7 @@ Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exer
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Off-screen voiceover routing**: Although its spurious noise peak falls at `+80 ms`, peak correlation is just `0.026` over median `0.005`, giving **`SyncMargin = 0.0205 < 0.20`**. The gate rejects tight AV sync (`offscreen_av_sync_pass = False`) and routes it cleanly to **`ROUTE_AUDIO_ONLY`**.
+1. **Off-screen voiceover routing**: Although its spurious noise peak falls at `+80 ms`, peak correlation is just `0.026` over median `0.005`, giving **`SyncMargin = 0.0205 < 0.20`**. The gate rejects tight AV sync (`offscreen_av_sync_pass = False`) and routes it cleanly to **`ROUTE_AUDIO_ONLY`**.
 
 </details>
 
@@ -969,7 +969,7 @@ Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exer
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Closed-form accuracy and Example 3(b)**: Maximum discrepancy between closed form and recursion is **`1.11e-16`** (machine precision). Worked Example 3(b) matches §9.6.1 identically (**`20.4414%`** at Gen 8 for $\rho = 0$ and **`70.4225%`** steady state for $\rho = 0.30$, verifiable via `--trace`). Audio Group 2 in §9.4.3 uses a separate synthetic example with a `99.82%` drop in pitch variance to illustrate monotone speech.
+1. **Closed-form accuracy and Example 3(b)**: Maximum discrepancy between closed form and recursion is **`1.11e-16`** (machine precision). Worked Example 3(b) matches §9.6.1 identically (**`20.4414%`** at Gen 8 for $\rho = 0$ and **`70.4225%`** steady state for $\rho = 0.30$, verifiable via `--trace`). Audio Group 2 in §9.4.3 uses a separate synthetic example with a `99.82%` drop in pitch variance to illustrate monotone speech.
 
 </details>
 
@@ -1006,12 +1006,12 @@ Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exer
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Stage 2 text-replay knee and Eq. `(9-10)` drift bound**:
+1. **Stage 2 text-replay knee and Eq. `(9-10)` drift bound**:
    - $\rho_{\mathrm{txt}} = 0.00$: Text accuracy drops to **`34.35%`** (**`-43.65 pp`** voice tax); drift bound diverges.
    - $\rho_{\mathrm{txt}} = 0.10$: Drift bound **`1.4445`**.
    - $\rho_{\mathrm{txt}} = 0.50$: Text **`64.49%`**, audio **`78.20%`**, harmonic mean **`70.69%`**, drift bound **`0.1625`**.
    - Fine-grid Pareto knee peaks at **$\rho^* = 0.55$** (harmonic mean **`70.86%`**, matching Figure 55(b) and Chapter 10 `E10-02`); switching to **MoLoRA** sets the drift bound to exact **`0.0`**.
-3. **Figure 55(a) five-domain boost**: The `2%` rare dialect lifts **`3.50×`** (`7.01%`) at $T_{\mathrm{mix}} = 2$ and **`5.11×`** (`10.21%`) at $T_{\mathrm{mix}} = 3$.
+2. **Figure 55(a) five-domain boost**: The `2%` rare dialect lifts **`3.50×`** (`7.01%`) at $T_{\mathrm{mix}} = 2$ and **`5.11×`** (`10.21%`) at $T_{\mathrm{mix}} = 3$.
 
 </details>
 
@@ -1046,8 +1046,8 @@ Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exer
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **WebDataset sequential shard throughput**: Metadata operations fall from `300,000` to `100` (**`3,000×`** reduction), boosting effective read throughput from POSIX **`250.00 MiB/s`** to WebDataset **`1,197.13 MiB/s`** (**`4.7885×`** speedup).
-3. **Unpadded sequence packing and zero-leakage check**:
+1. **WebDataset sequential shard throughput**: Metadata operations fall from `300,000` to `100` (**`3,000×`** reduction), boosting effective read throughput from POSIX **`250.00 MiB/s`** to WebDataset **`1,197.13 MiB/s`** (**`4.7885×`** speedup).
+2. **Unpadded sequence packing and zero-leakage check**:
    - 4-clip toy `[4 s, 6 s, 5 s, 40 s]`: Naive padding wastes **`65.60%`**; descending `varlen` packing yields `cu_seqlens = [0, 500, 575, 638, 688]` and **`3.8154×`** self-attention speedup.
    - 512 heavy-tailed clips (`pack=2048`): Padding waste drops from naive **`69.35%`** → 8-bucket **`17.13%`** (**`4.40×`** speedup) → `varlen` packing **`2.15%`** (**`67.21 pp`** net drop, **`6.57×`** speedup) with exact **`0.0`** cross-sample leakage (block-diagonal mechanism shown in §9.3.3 **Figure 148**).
 

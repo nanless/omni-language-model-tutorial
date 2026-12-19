@@ -97,6 +97,7 @@
     <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · 零安装互动实验室 03</p>
     <h1 data-i18n="title">把纯噪声雕琢成人声：为什么直线流快 10 倍，引导太猛又会破音？</h1>
     <p class="sub" data-i18n="intro">本实验在浏览器本地实时求解三种声学生成常微分方程（OT-CFM 直线流 / 弯曲扩散 VP-SDE / 2 步 MeanFlow 蒸馏），并将终点潜态合成为 16 kHz 元音音频。顺着带箭头的 2D 速度场看轨道走向，拖动步数 NFE 与引导强度 w_cfg，或一键触发反例听破音与坍缩。</p>
+    <p class="sub" data-i18n="implnote" style="margin-top:4px;font-size:.82rem;">实现说明：本页采用精确闭式 2 高斯速度场与确定性谐波共振峰到波形解析代理（浏览器内不含任何神经 DiT 权重或神经声码器），用于隔离并试听 ODE 轨道曲率、Euler 离散截断误差（N=1..32）与 CFG 过锐化饱和失真。真实多百万参数流匹配 TTS 与神经声码器行为见第 6 章（§6.2）与第 13 章（§13.4），解析速度场移植自 ch06/core/tts_flow_g2p.py。</p>
   </header>
 
   <div class="guide-card" aria-label="3 步引导探索" id="guideCard">
@@ -247,7 +248,7 @@
     </div>
 
     <details>
-      <summary data-i18n="mathSum">展开查看精确 ODE 速度场、CFG 与 MeanFlow 恒等式（与第 0/6/8 章符号一致）</summary>
+      <summary data-i18n="mathSum">展开查看精确 ODE 速度场、CFG 与 MeanFlow 恒等式（与第 6/8/13 章及附录 A 符号一致）</summary>
       <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
     </details>
   </section>
@@ -578,6 +579,7 @@ const Lab3 = (function () {
       kicker: "全模态与语音语言模型 · 零安装互动实验室 03",
       title: "把纯噪声雕琢成人声：为什么直线流快 10 倍，引导太猛又会破音？",
       intro: "本实验在浏览器本地实时求解三种声学生成常微分方程（OT-CFM 直线流 / 弯曲扩散 VP-SDE / 2 步 MeanFlow 蒸馏），并将终点潜态合成为 16 kHz 元音音频。顺着带箭头的 2D 速度场看轨道走向，拖动步数 NFE 与引导强度 w_cfg，或一键触发反例听破音与坍缩。",
+      implnote: "实现说明：本页采用精确闭式 2 高斯速度场与确定性谐波共振峰到波形解析代理（浏览器内不含任何神经 DiT 权重或神经声码器），用于隔离并试听 ODE 轨道曲率、Euler 离散截断误差（N=1..32）与 CFG 过锐化饱和失真。真实多百万参数流匹配 TTS 与神经声码器行为见第 6 章（§6.2）与第 13 章（§13.4），解析速度场移植自 ch06/core/tts_flow_g2p.py。",
       guideTitle: "🧭 3 步引导探索（用 2D 向量场与耳朵秒懂流匹配与 CFG）",
       g1h: "① 点这里（触发双反例）",
       g1p: "先勾「反例 B（2 步弯曲扩散坍缩）」播放——听共振峰糊掉跑调；再勾「反例 A（w_cfg=8.0）」——看红线冲过目标并听刺耳金属破音！",
@@ -620,7 +622,7 @@ const Lab3 = (function () {
       vizDesc: "左图展示先验噪声 x₀ 到条件目标声学流形 x₁(c) 的 2D 速度向量场（带箭头灰色向量指向输运方向）、真实连续轨道（虚线）与离散求解轨迹（实线折点）；右图展示将终点潜态映射回 0～6 kHz 的对数共振峰包络，直观呈现少步截断漂移与 CFG 高频过冲。",
       capField: "(a) 2D 声学潜空间向量场与 ODE 积分轨道 (z₁: F1, z₂: F2)",
       capSpec: "(b) 合成元音共振峰对数频谱 (虚线=理想目标, 实线=当前输出)",
-      mathSum: "展开查看精确 ODE 速度场、CFG 与 MeanFlow 恒等式（与第 0/6/8 章符号一致）"
+      mathSum: "展开查看精确 ODE 速度场、CFG 与 MeanFlow 恒等式（与第 6/8/13 章及附录 A 符号一致）"
     },
     en: {
       pageTitle: "Lab 3 · OT-CFM Flow Matching, CFG & Few-Step Distillation Lab",
@@ -631,6 +633,7 @@ const Lab3 = (function () {
       kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 03",
       title: "Sculpting Noise into Speech: Why Straight Paths Beat Curves & Why High CFG Clips?",
       intro: "Solves three acoustic generative ODEs directly in your browser (OT-CFM Straight Flow, Curved Diffusion VP-SDE, and 2-Step MeanFlow Distillation) and synthesizes a 16 kHz formant utterance from the terminal state. Follow the 2D velocity arrowheads, drag NFE & CFG sliders, or trigger both counterexamples.",
+      implnote: "Implementation note: This browser lab uses an exact closed-form 2-Gaussian velocity field plus a deterministic harmonic formant-to-waveform analytical surrogate (zero neural DiT weights and zero neural vocoder in the browser) so learners can isolate and hear ODE trajectory curvature, Euler discretization truncation error (N=1..32), and CFG over-sharpening saturation without neural confounders. Real multi-million-parameter flow-matching TTS and neural vocoder behavior is covered in Chapter 6 (§6.2) and Chapter 13 (§13.4); the analytical velocity field is ported from ch06/core/tts_flow_g2p.py.",
       guideTitle: "🧭 3-Step Guided Discovery (Intuition for Flow Matching & CFG)",
       g1h: "① Click Here (Trigger Counterexamples)",
       g1p: "Check Counterexample B (2-step curved collapse) and press Play to hear smeared vowels; then check Counterexample A (w_cfg=8.0) to hear harsh metallic clipping!",
@@ -673,7 +676,7 @@ const Lab3 = (function () {
       vizDesc: "Left: 2D latent velocity field (gray arrowheads showing transport direction), continuous ODE path (dashed), and discrete solver polyline (solid) from noise x0 toward speech x1(c). Right: resulting 0-6 kHz formant log-spectrum exposing few-step drift and CFG ringing.",
       capField: "(a) 2D Acoustic Latent Vector Field & Trajectory (z₁: F1, z₂: F2)",
       capSpec: "(b) Synthesized Formant Log-Spectrum (dashed = target, solid = output)",
-      mathSum: "Expand Exact OT-CFM, CFG & MeanFlow Equations (consistent with Ch 0, 6 & 8)"
+      mathSum: "Expand Exact OT-CFM, CFG & MeanFlow Equations (consistent with Ch 6, 8, 13 & App. A)"
     }
   };
 

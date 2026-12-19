@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b1f4e489f247">
+<meta name="tutorial-source-digest" content="2e6b55d086d0">
 <title>Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1741,9 +1741,11 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <summary>🔑 Key Step</summary>
 <ul>
 <li><strong>Step 1 (U-shaped error &amp; clipping)</strong>: Distance drops from <code>2.6406</code> ($w=0$) and <code>0.1933</code> ($w=1$) to the sweet spot <strong><code>0.0179</code></strong> ($w=2$), ticks up mildly at $w=3$ (distance <code>0.1434</code>, overshoot <code>0.1427</code>), and rebounds sharply at $w=8$ (distance <strong><code>0.4990</code></strong>, overshoot <code>0.4980</code>, energy <strong><code>+2.58 dB</code></strong>, clipping <strong><code>47.06%</code></strong>).</li>
-<li><strong>Step 2 (Multi-condition CFG by hand)</strong>: Text delta $[0.8, -0.3]^\top$ and speaker delta $[0.3, -0.5]^\top$ yield:</li>
-</ul>
+<li>
+<p><strong>Step 2 (Multi-condition CFG by hand)</strong>: Text delta $[0.8, -0.3]^\top$ and speaker delta $[0.3, -0.5]^\top$ yield:</p>
 <p>$$\tilde{\mathbf{v}} = [0.2, -0.1]^\top + 2.0[0.8, -0.3]^\top + 3.0[0.3, -0.5]^\top = \mathbf{[2.7,\, -2.2]^\top}$$</p>
+</li>
+</ul>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
@@ -2069,7 +2071,7 @@ Details at https://example.com/docs/tts.
     <nav class="pager" aria-label="Chapter Pagination"><a href="05_asr-translation-speaker.html">← Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b1f4e489f247</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>2e6b55d086d0</code></div>
     </footer>
   </main>
 </div>

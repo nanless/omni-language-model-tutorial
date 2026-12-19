@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="39eaf6579353">
+<meta name="tutorial-source-digest" content="0ce76ef92e6d">
 <title>第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1131,22 +1131,24 @@ s_{t-1}, & \text{otherwise},
 <li><strong>Redwing Fiedler 绿表 <code>{0, 1}</code></strong>：对应平滑向量 $\mathbf{v}_2 = \frac{1}{2}[1, 1, -1, -1]^\top$（$\lambda_2 = 0.2$），<code>0</code> 跳到 <code>1</code> 仍是“绿 → 绿”，即便 ID 改写，1 步信号留存仍高达 $1 - 0.5 \times 0.2 = \mathbf{0.90}$！</li>
 </ul>
 <ol>
-<li><strong>后置波形扩频嵌入与精确二项检验</strong>：设干净波形 $\mathbf{x} \in \mathbb{R}^N$，待嵌入载荷 $\mathbf{b} \in \{0, 1\}^K$ 映射为双极性符号 $\tilde{b}_k = 2b_k - 1 \in \{-1, +1\}$。由密钥种子在高频掩蔽频带 $[f_{\mathrm{lo}}, f_{\mathrm{hi}}]$ 生成两两正交的单位范数伪随机载波 $\{\mathbf{c}_k\}_{k=1}^{K}$，并乘以局部短时均方根听觉掩蔽包络 $\mathbf{e}[n]$ 形成波形水印：</li>
-</ol>
+<li>
+<p><strong>后置波形扩频嵌入与精确二项检验</strong>：设干净波形 $\mathbf{x} \in \mathbb{R}^N$，待嵌入载荷 $\mathbf{b} \in \{0, 1\}^K$ 映射为双极性符号 $\tilde{b}_k = 2b_k - 1 \in \{-1, +1\}$。由密钥种子在高频掩蔽频带 $[f_{\mathrm{lo}}, f_{\mathrm{hi}}]$ 生成两两正交的单位范数伪随机载波 $\{\mathbf{c}_k\}_{k=1}^{K}$，并乘以局部短时均方根听觉掩蔽包络 $\mathbf{e}[n]$ 形成波形水印：</p>
 <p id="eq-17-13" class="equation-anchor">$$\mathbf{y} = \mathbf{x} + \alpha_{\mathrm{wm}}\,\mathbf{e} \odot \sum_{k=1}^{K}\tilde{b}_k \mathbf{c}_k, \qquad \hat{b}_k = \mathbb{I}\!\left[\langle \mathcal{H}_{\mathrm{bp}}(\mathbf{y}),\, \mathbf{c}_k \rangle \ge 0\right] \tag{17-13}$$</p>
 <p>其中 $\alpha_{\mathrm{wm}}$ 控制目标嵌入信噪比，代码实现中会先将包络加权伪随机和按宿主均方根 $\|\mathbf{x}\|_2$ 归一化，使 $\alpha_{\mathrm{wm}}$ 直接对应全局 $\mathrm{SNR} = -20\log_{10}\alpha_{\mathrm{wm}}$；$\mathcal{H}_{\mathrm{bp}}$ 为同频带带通滤波。统计匹配正确比特数 $M = \sum_{k=1}^K \mathbb{I}[\hat{b}_k = b_k]$，零假设下的精确单侧二项检验 $p$-值与等效正态 $z$-分数为：</p>
 <p id="eq-17-14" class="equation-anchor">$$p_{\mathrm{val}}(M, K) = 2^{-K}\sum_{m=M}^{K}\binom{K}{m}, \qquad z = \frac{M - K/2}{\sqrt{K/4}} \tag{17-14}$$</p>
 <p>展开<a class="eq-ref" href="#eq-17-13">式 (17-13)</a> 内积得 $\langle \mathcal{H}_{\mathrm{bp}}(\mathbf{y}), \mathbf{c}_k \rangle = \langle \mathcal{H}_{\mathrm{bp}}(\mathbf{x}), \mathbf{c}_k \rangle + \alpha_{\mathrm{wm}}\sum_j \tilde{b}_j\langle \mathbf{e}\odot\mathbf{c}_j, \mathbf{c}_k \rangle$。</p>
 <p>其中首项为未消除的<strong>宿主干扰</strong>，求和项中 $j = k$ 为有效载波项、$j \ne k$ 为载波串扰；一旦经过神经 RVQ 重编码，高频相位被重新合成并令载波相关增益 $\kappa \to 0$（§17.4.1），无论 $\alpha_{\mathrm{wm}}$ 调多高，水印信号都会被彻底洗白。</p>
-<ol start="2">
-<li><strong>Codec 潜空间脏纸嵌入（Latent-Mark / DeltaMark 原理）</strong>：提取编解码器必须忠实保留的低频感知子带（如 $f \le 3.2\ \mathrm{kHz}$）中阶离散余弦变换（DCT）块平均潜向量 $\mathbf{z} \in \mathbb{R}^{L}$，构造 $K$ 条时间零均值正交秘密投影方向组成矩阵 $\mathbf{P} \in \mathbb{R}^{K\times L}$（满足 $\mathbf{P}\mathbf{P}^\top = \mathbf{I}_K$）。依据 Costa 脏纸编码（Informed Embedding）思想，在合成前直接消除宿主信号投影 $\mathbf{P}\mathbf{z}$ 并写入带符号裕度 $\Delta > 0$：</li>
-</ol>
+</li>
+<li>
+<p><strong>Codec 潜空间脏纸嵌入（Latent-Mark / DeltaMark 原理）</strong>：提取编解码器必须忠实保留的低频感知子带（如 $f \le 3.2\ \mathrm{kHz}$）中阶离散余弦变换（DCT）块平均潜向量 $\mathbf{z} \in \mathbb{R}^{L}$，构造 $K$ 条时间零均值正交秘密投影方向组成矩阵 $\mathbf{P} \in \mathbb{R}^{K\times L}$（满足 $\mathbf{P}\mathbf{P}^\top = \mathbf{I}_K$）。依据 Costa 脏纸编码（Informed Embedding）思想，在合成前直接消除宿主信号投影 $\mathbf{P}\mathbf{z}$ 并写入带符号裕度 $\Delta > 0$：</p>
 <p id="eq-17-15" class="equation-anchor">$$\mathbf{z}_{\mathrm{wm}} = \mathbf{z} + \mathbf{P}^\top\!\big(\Delta\,\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}\big) \tag{17-15}$$</p>
 <p>直接左乘 $\mathbf{P}$ 即可检验精确零宿主干扰恒等式：$\mathbf{P}\mathbf{z}_{\mathrm{wm}} = \mathbf{P}\mathbf{z} + (\mathbf{P}\mathbf{P}^\top)(\Delta\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}) = \Delta\tilde{\mathbf{b}}$，宿主投影被彻底抵消。</p>
 <p>当含水印波形穿过另一套未见 RVQ 神经编解码器引入潜空间量化误差 $\boldsymbol{\eta}_{\mathrm{rvq}}$ 后，盲检测器计算 $\hat{\mathbf{s}} = \mathbf{P}\hat{\mathbf{z}} = \Delta\tilde{\mathbf{b}} + \mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}}$ 并按符号判决 $\operatorname{sign}(\hat{s}_k)$。只要各维投影量化误差严格落在 Voronoi 单元半宽内，即 $|(\mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}})_k| \lt  \Delta$，比特恢复即达 <strong>100% 无损</strong>。</p>
 <p>令零均值噪声的协方差为 $\boldsymbol{\Sigma}$，投影后为 $\mathbf{P}\boldsymbol{\Sigma}\mathbf{P}^\top$。若噪声为白噪声，代入 $\boldsymbol{\Sigma}=\sigma^2\mathbf{I}_L$ 得 $\sigma^2\mathbf{I}_K$。期望总能量由 $L\sigma^2$ 降为 $K\sigma^2$，每个输出坐标的方差仍为 $\sigma^2$。对有色噪声，各投影的方差还取决于方向。给定噪声分布和目标误码率后，才能判断裕度是否足够。</p>
-<ol start="3">
-<li><strong>Redwing 图拉普拉斯离散 token 水印与重分词衰减定理</strong>（<code>arXiv:2609.33774</code>）：设语音语言模型词表大小为 $V$，通过离线统计“离散 token → 声码器波形 → 重编码分词”的替换频率构造对称非负亲和图 $\mathbf{A} \in \mathbb{R}^{V\times V}$ 与度矩阵 $\mathbf{D} = \mathrm{diag}(d_1,\dots,d_V)$（$d_u = \sum_v A_{uv}$）。假设图连通、无自环且各节点度为正，定义对称归一化图拉普拉斯矩阵：</li>
+</li>
+<li>
+<p><strong>Redwing 图拉普拉斯离散 token 水印与重分词衰减定理</strong>（<code>arXiv:2609.33774</code>）：设语音语言模型词表大小为 $V$，通过离线统计“离散 token → 声码器波形 → 重编码分词”的替换频率构造对称非负亲和图 $\mathbf{A} \in \mathbb{R}^{V\times V}$ 与度矩阵 $\mathbf{D} = \mathrm{diag}(d_1,\dots,d_V)$（$d_u = \sum_v A_{uv}$）。假设图连通、无自环且各节点度为正，定义对称归一化图拉普拉斯矩阵：</p>
+</li>
 </ol>
 <p id="eq-17-16" class="equation-anchor">$$\mathbf{L}_{\mathrm{sym}} = \mathbf{I}_V - \mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2} \tag{17-16}$$</p>
 <p>设重编码导致的单步重分词信道为怠惰随机游走 $\mathbf{P}_{\mathrm{retok}} = (1 - \gamma)\mathbf{I}_V + \gamma\,\mathbf{D}^{-1}\mathbf{A}$，其中 $1-\gamma \in (0, 1)$ 为 token 留存概率。对 $\mathbf{L}_{\mathrm{sym}}$ 特征分解得特征值 $0 = \lambda_1 \lt  \lambda_2 \le \dots \le \lambda_V \le 2$ 与单位特征向量 $\mathbf{u}_m$，令 $\mathbf{v}_m = \mathbf{D}^{-1/2}\mathbf{u}_m$。</p>
@@ -2028,7 +2030,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
     <nav class="pager" aria-label="章节翻页"><a href="16_continuous-and-diffusion-audio-lm.html">← 第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a><a href="18_embodied-av-avatars-gui-agents.html">第 18 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>39eaf6579353</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>0ce76ef92e6d</code></div>
     </footer>
   </main>
 </div>

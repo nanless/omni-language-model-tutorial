@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="39eaf6579353">
+<meta name="tutorial-source-digest" content="0ce76ef92e6d">
 <title>第 10 章 · 多模态微调、偏好优化与音频强化学习 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1077,19 +1077,21 @@ $$</p>
 <p>在生成与自监督端，代表系统包括 <strong>F5R-TTS</strong>（<code>2504.02407</code>）、<strong>Hibiki-Zero</strong>（<code>2602.11072</code>，免词级对齐实时同传）与 <strong>Audio-R1</strong>（<code>2610.34609</code>，零人工标注声学掩码修复 RLVR）。</p>
 <p>现在对音频 RLVR 中最致命的两类失效病理给出精确解析：</p>
 <ol>
-<li><strong>零方差坍塌（Zero-Variance Collapse）概率律</strong>：对于二元可验证音频奖励 $r_j \stackrel{\mathrm{i.i.d.}}{\sim} \mathrm{Bernoulli}(p)$（例如多选音频问答或阈值化 <code>tIoU &gt;= 0.5</code>），组内全为 1 的概率为 $p^G$，全为 0 的概率为 $(1 - p)^G$。两者互斥，故整组发生零方差代理梯度冻结的精确概率与有效算力利用率为：</li>
-</ol>
+<li>
+<p><strong>零方差坍塌（Zero-Variance Collapse）概率律</strong>：对于二元可验证音频奖励 $r_j \stackrel{\mathrm{i.i.d.}}{\sim} \mathrm{Bernoulli}(p)$（例如多选音频问答或阈值化 <code>tIoU &gt;= 0.5</code>），组内全为 1 的概率为 $p^G$，全为 0 的概率为 $(1 - p)^G$。两者互斥，故整组发生零方差代理梯度冻结的精确概率与有效算力利用率为：</p>
 <p id="eq-10-15" class="equation-anchor">$$
-P_{\mathrm{collapse}}(p, G) = p^G + (1 - p)^G, \qquad
-U_{\mathrm{eff}}(p, G) = 1 - p^G - (1 - p)^G
-\tag{10-15}
-$$</p>
+    P_{\mathrm{collapse}}(p, G) = p^G + (1 - p)^G, \qquad
+    U_{\mathrm{eff}}(p, G) = 1 - p^G - (1 - p)^G
+    \tag{10-15}
+    $$</p>
 <p>将典型值代入<a class="eq-ref" href="#eq-10-15">式 (10-15)</a> 可见显著落差（实验 <code>E10-11</code> 经 2000 次蒙特卡洛核验，最大误差 <code>0.0256</code>）：在 $G = 8$ 时，题目难度居中（$p = 0.50$）的坍塌率仅 $2 \times 0.5^8 = 1/128 \approx 0.78\%$；一旦课程失配导致题目过易（$p = 0.95$）或过难（$p = 0.05$），坍塌率便飙升至 <strong><code>66.34%</code></strong>，约三分之二的组没有奖励差异。</p>
 <p>除以标准差 $\sigma_R$ 还会诱发另一重对称病理——<strong>近乎平局方差放大</strong>。在 $G = 8$ 二元任务中，7 条答对、1 条偶发答错（$\mu_R = 0.875, \sigma_R = \sqrt{7}/8$）会给唯一错例赋出 $\hat{A} = -\sqrt{7} \approx \mathbf{-2.646}$ 的超额负优势。</p>
 <p>更极端地，4 条候选的 WER <code>[0.040, 0.041, 0.040, 0.040]</code> 仅含 <code>0.1%</code> 识别抖动，换算为连续奖励 $1 - \mathrm{WER} = [0.960, 0.959, 0.960, 0.960]$ 后，除以微小标准差 $\sigma_R \approx 4.33\times 10^{-4}$ 竟把优势猛放至 <strong><code>-1.732</code></strong> 与 <code>+0.577</code>（峰值量级 <strong><code>1.73</code></strong>），把声学测量噪声放大为全强度梯度。</p>
 <p>应对零方差坍塌与近乎平局放大的工程解药有三：实施由易到难动态课程过滤（如 SARI 与 DAPO 丢弃全平局组）、改用平滑连续奖励（<code>1 - WER</code> 或 <code>tIoU</code>），以及采用不除 $\sigma_R$ 的 <code>Dr. GRPO</code>（§10.4.4）或放大组规模 $G$。</p>
-<ol start="2">
-<li><strong>奖励会不会鼓励无意义的停顿？</strong> <a href="https://arxiv.org/html/2612.18324v1">WaveRL，<code>arXiv:2612.18324v1</code></a> 将学生语音解码成波形，由冻结的 TTS 教师重新编码，再按回复文本和可用的表达条件给教师自己的 token 打分。这样双方无需共用词表。作者在 500 条语音中插入 0.5～3 秒静音，内容不变，两种教师的原始似然奖励却随静音增长。按式 (4) 汇总时，保留打分上下文，只对有效预测单元取平均，就能抑制这种虚增。教师似然仍需配合独立的内容评价与盲听。下例改用人工函数模拟拖腔。</li>
+</li>
+<li>
+<p><strong>奖励会不会鼓励无意义的停顿？</strong> <a href="https://arxiv.org/html/2612.18324v1">WaveRL，<code>arXiv:2612.18324v1</code></a> 将学生语音解码成波形，由冻结的 TTS 教师重新编码，再按回复文本和可用的表达条件给教师自己的 token 打分。这样双方无需共用词表。作者在 500 条语音中插入 0.5～3 秒静音，内容不变，两种教师的原始似然奖励却随静音增长。按式 (4) 汇总时，保留打分上下文，只对有效预测单元取平均，就能抑制这种虚增。教师似然仍需配合独立的内容评价与盲听。下例改用人工函数模拟拖腔。</p>
+</li>
 </ol>
 <p>在二维发声风格空间 $\boldsymbol{\theta} = (u_c, u_d)$（其中 $u_c \ge 0$ 表示真实吐字清晰度，$u_d \ge 0$ 表示机械拖腔顿读程度）建立可解析验证的 reward hacking 玩具动力学（实验 <code>E10-12</code>）：</p>
 <p id="eq-10-16" class="equation-anchor">$$
@@ -1617,8 +1619,8 @@ $$</p>
 <p>把上述算法落地到真实 GPU 集群前，音频序列独有的<strong>长度膨胀</strong>与<strong>多子模块异构拓扑</strong>带来四项必须提前算清的系统账：</p>
 <ol>
 <li><strong>音频帧率决定长序列显存地板</strong>：对比纯文本约 <code>3.5 tok/s</code> 的密度，未经降采样的 50 Hz 编码器每 10 分钟音频高达 <code>30,000</code> token；25 Hz（CosyVoice / Step-Audio）为 <code>15,000</code> token；12.5 Hz（Mimi / GLM-4-Voice / Kimi-Audio / Qwen3-Omni AuT）压至 <code>7,500</code> token；6.25 Hz 分块（MiMo-Audio）进一步降至 <code>3,750</code> token。长上下文训练务必配合 FlashAttention <code>varlen</code> 打包与激活重计算（Activation Checkpointing）。</li>
-<li><strong>BF16 精度与混合精度 AdamW 显存分解</strong>：音频前端（深层 Conformer、对数梅尔谱归一化）以及 Gumbel-Softmax、Schulman KL 指数项在 FP16 下极易触发动态缩放溢出（NaN），工业界已全面统一采用 <strong><code>bfloat16</code></strong> 计算配 <strong><code>fp32</code></strong> 优化器状态。初学者常困惑“全参训练每参数占 <strong>16 字节</strong>到底怎么凑出来的、ZeRO-1/2/3 又分别切掉了哪几块？”把这 16 字节逐项拆开便一目了然：</li>
-</ol>
+<li>
+<p><strong>BF16 精度与混合精度 AdamW 显存分解</strong>：音频前端（深层 Conformer、对数梅尔谱归一化）以及 Gumbel-Softmax、Schulman KL 指数项在 FP16 下极易触发动态缩放溢出（NaN），工业界已全面统一采用 <strong><code>bfloat16</code></strong> 计算配 <strong><code>fp32</code></strong> 优化器状态。初学者常困惑“全参训练每参数占 <strong>16 字节</strong>到底怎么凑出来的、ZeRO-1/2/3 又分别切掉了哪几块？”把这 16 字节逐项拆开便一目了然：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（存储项 / 精度与每参数字节）"><table>
 <thead>
 <tr>
@@ -1668,17 +1670,17 @@ $$</p>
 <p>记总参数量 $N$、数据并行度 $P_{\mathrm{DP}}$、专家并行度 $P_{\mathrm{EP}}$、专家参数占比 $f_{\mathrm{exp}}$，单卡局部参数量为 $N_{\mathrm{loc}} = N(1 - f_{\mathrm{exp}} + f_{\mathrm{exp}}/P_{\mathrm{EP}})$。</p>
 <p>激活重计算显存近似<a class="eq-ref" href="#eq-10-24">式 (10-24)</a> 中，括号内的 <strong>$2 L_{\mathrm{lyr}}$</strong> 对应每层仅保留 1 份 BF16 输入边界张量（2 字节 × $L$ 层），而常数 <strong><code>34</code></strong> 对应反向传播逐层重算单个 Transformer 块内部注意力、前馈与归一化中间量时的峰值暂存字节系数（详见第 13 章与 Megatron 激活账本）：</p>
 <p id="eq-10-24" class="equation-anchor">$$
-M_{\mathrm{static}}(z) = \frac{1}{2^{30}}
-\begin{cases}
-16 N_{\mathrm{loc}}, & z = 0 \\
-\left(4 + \frac{12}{P_{\mathrm{DP}}}\right) N_{\mathrm{loc}}, & z = 1 \\
-\left(2 + \frac{14}{P_{\mathrm{DP}}}\right) N_{\mathrm{loc}}, & z = 2 \\
-\frac{16}{P_{\mathrm{DP}}} N_{\mathrm{loc}}, & z = 3
-\end{cases}
-\ (\mathrm{GiB}), \qquad
-M_{\mathrm{act}}^{\mathrm{ckpt}} \approx \frac{B\, S\, d_{\mathrm{model}}\,(2 L_{\mathrm{lyr}} + 34)}{2^{30}}\ (\mathrm{GiB})
-\tag{10-24}
-$$</p>
+    M_{\mathrm{static}}(z) = \frac{1}{2^{30}}
+    \begin{cases}
+    16 N_{\mathrm{loc}}, & z = 0 \\
+    \left(4 + \frac{12}{P_{\mathrm{DP}}}\right) N_{\mathrm{loc}}, & z = 1 \\
+    \left(2 + \frac{14}{P_{\mathrm{DP}}}\right) N_{\mathrm{loc}}, & z = 2 \\
+    \frac{16}{P_{\mathrm{DP}}} N_{\mathrm{loc}}, & z = 3
+    \end{cases}
+    \ (\mathrm{GiB}), \qquad
+    M_{\mathrm{act}}^{\mathrm{ckpt}} \approx \frac{B\, S\, d_{\mathrm{model}}\,(2 L_{\mathrm{lyr}} + 34)}{2^{30}}\ (\mathrm{GiB})
+    \tag{10-24}
+    $$</p>
 <p>对于冻结 BF16 主干（<code>2 B</code>/参数）并仅训练占比 $f_{\mathrm{lora}}$ 适配器的 LoRA，可训练部分携带 <code>2 B</code> 梯度加 <code>12 B</code> FP32 优化器状态（共 <code>14 B</code>），静态显存化简为 $M_{\mathrm{static}}^{\mathrm{LoRA}} = \frac{(2 + 14 f_{\mathrm{lora}}) N_{\mathrm{loc}}}{2^{30}}\ (\mathrm{GiB})$。</p>
 <p>代入 7B 与 $f_{\mathrm{lora}} = 0.015$ 得静态显存 $(2 + 14\times 0.015)\times 7\times 10^9 / 2^{30} = \mathbf{14.41\ \mathrm{GiB}}$，叠加 <code>3.06 GiB</code> 8K 激活重计算恰为 <strong><code>17.47 GiB</code></strong>。实验 <code>E10-17</code> 精确复算了 8192 长上下文下 7B 稠密模型与 30B-A3B 稀疏 MoE 的单卡显存账（严格区分十进制 GB 与二进制 GiB，符合 <code>N7</code> 规范）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（模型与并行配置（E10-17，S=8192 + 激活重计算） / 单卡静态加激活总显存（GiB））"><table>
@@ -1717,8 +1719,10 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<ol start="3">
-<li><strong>DeepSpeed ZeRO-2 vs ZeRO-3 音频输出头兼容边界与 Megatron EP</strong>：在实际全模态训练框架（如 <code>ms-swift</code> 对 Qwen2.5-Omni 与 Qwen3-Omni 的官方配方审计）中，存在一项关键工程分水岭：启用 <strong>DeepSpeed ZeRO-3</strong> 全参数分片训练带解耦 Talker 音频输出头的模型时，条件分支跳过或动态分步调用 Talker 参数易触发跨卡通信死锁或梯度错配，因此在 ZeRO-3 与 Megatron-Core 仅训 Thinker 阶段须显式设置 <code>ENABLE_AUDIO_OUTPUT=0</code>；若需联合微调音频输出分支，生产中应优先选用 <strong>DeepSpeed ZeRO-2</strong>，或在 Megatron-Core 下启用专家并行 <code>EP</code>、分组矩阵乘与序列并行。</li>
+</li>
+<li>
+<p><strong>DeepSpeed ZeRO-2 vs ZeRO-3 音频输出头兼容边界与 Megatron EP</strong>：在实际全模态训练框架（如 <code>ms-swift</code> 对 Qwen2.5-Omni 与 Qwen3-Omni 的官方配方审计）中，存在一项关键工程分水岭：启用 <strong>DeepSpeed ZeRO-3</strong> 全参数分片训练带解耦 Talker 音频输出头的模型时，条件分支跳过或动态分步调用 Talker 参数易触发跨卡通信死锁或梯度错配，因此在 ZeRO-3 与 Megatron-Core 仅训 Thinker 阶段须显式设置 <code>ENABLE_AUDIO_OUTPUT=0</code>；若需联合微调音频输出分支，生产中应优先选用 <strong>DeepSpeed ZeRO-2</strong>，或在 Megatron-Core 下启用专家并行 <code>EP</code>、分组矩阵乘与序列并行。</p>
+</li>
 <li><strong>跨模态差异化学习率与全局梯度范数裁剪</strong>：为何不能给全网设同一个学习率？想象损失地形的曲率（Hessian 曲率 $H$）：随机初始化的音频投影器像一口<strong>宽缓浅碗</strong>（$H = 4$），必须迈大步才能快速下山；而历经十万亿 token 锤炼的预训练 LLM 已经深陷一道<strong>陡峭窄峡谷</strong>（$H = 180$），由梯度下降稳定上界 $\eta \lt  2 / H$ 可知，只要步长超过 <code>2/180 = 0.011</code>，一步就会直接跨到峡谷对岸越震越猛！在实验 <code>E10-18</code> 的三模块耦合测试（初始总损失 <code>47.6250</code>）中，全网统一高学习率 <code>0.08</code> 令 LLM 步长冲至 <code>3.24e+44</code> 彻底发散；改为组件差异化学习率（如 MiMo-Audio 投影器 <code>2e-4</code>、LLM <code>3e-5</code>）并配全局梯度范数裁剪（触发 7 次裁剪，LLM 最大步长稳控在 <code>0.0367</code>），40 步内总损失平滑收敛至 <strong><code>0.0003</code></strong>。</li>
 </ol>
 <p>下表简明对照 2025～2026 年主流开源音频与全模态训练框架的分工定位；完整安装、YAML 配置与多卡启动脚本归口 <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a>，端到端 500 条双语清洗与 <code>ms-swift</code> LoRA 部署见 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 工作坊 2</a>：</p>
@@ -2553,7 +2557,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="09_data-engineering-and-multimodal-pretraining.html">← 第 9 章 · 音频数据工程、数据集治理与多模态预训练</a><a href="11_full-duplex-dialogue.html">第 11 章 · 全双工对话、轮次预测与自然打断 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>39eaf6579353</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>0ce76ef92e6d</code></div>
     </footer>
   </main>
 </div>

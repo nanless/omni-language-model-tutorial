@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b1f4e489f247">
+<meta name="tutorial-source-digest" content="2e6b55d086d0">
 <title>Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1266,18 +1266,20 @@ $$</p>
 <p>Production pipelines run two complementary fingerprinting tracks. First, low-dimensional spectral peak hashes (Chromaprint / time-frequency peak constellations) catch exact and mildly transcoded reposts. Second, discrete SSL or codec Layer-1 semantic tokens (<code>12.5–25 Hz</code>) are shingled into overlapping $n$-grams (typically $n = 4$) and indexed via <strong>MinHash Locality-Sensitive Hashing (LSH)</strong>.</p>
 <p>To demystify the LSH S-curve formula from first principles, trace three tiny 10-token streams matching <code>E09-03</code> in four steps:</p>
 <ol>
-<li><strong>Step 1: Shingle tokens into 4-grams and compute exact Jaccard similarity</strong>. Let original clip $A = (12, 45, 7, 99, 3, 18, 42, 7, 55, 11)$, transcoded drift clip $B = (12, 45, 7, 99, 3, 18, 42, 7, 55, 88)$, and unrelated speech $C = (91, 4, 62, 18, 42, 7, 55, 33, 8, 19)$ (sharing only <code>(18, 42, 7, 55)</code> with $A$, so $|A \cap C| = 1$ and $|A \cup C| = 7 + 7 - 1 = 13$). Sliding a 4-token window displays the overlap of $A$ and $B$ directly:</li>
-</ol>
+<li>
+<p><strong>Step 1: Shingle tokens into 4-grams and compute exact Jaccard similarity</strong>. Let original clip $A = (12, 45, 7, 99, 3, 18, 42, 7, 55, 11)$, transcoded drift clip $B = (12, 45, 7, 99, 3, 18, 42, 7, 55, 88)$, and unrelated speech $C = (91, 4, 62, 18, 42, 7, 55, 33, 8, 19)$ (sharing only <code>(18, 42, 7, 55)</code> with $A$, so $|A \cap C| = 1$ and $|A \cup C| = 7 + 7 - 1 = 13$). Sliding a 4-token window displays the overlap of $A$ and $B$ directly:</p>
 <pre><code class="language-text">7 four-grams of A: (12,45,7,99) (45,7,99,3) (7,99,3,18) (99,3,18,42) (3,18,42,7) (18,42,7,55) [42,7,55,11]
 7 four-grams of B: (12,45,7,99) (45,7,99,3) (7,99,3,18) (99,3,18,42) (3,18,42,7) (18,42,7,55) [42,7,55,88]
                    ^^^^^^^^^^^^^^^^^^^^^ First 6 identical (intersection=6), last 1 differs (union=8) ^^^^^^
 </code></pre>
 <p>This yields exact Jaccard similarities:</p>
 <p>$$
-s(A, B) = \frac{|A \cap B|}{|A \cup B|} = \frac{6}{8} = 0.7500, \qquad s(A, C) = \frac{1}{13} \approx 0.0769
-$$</p>
-<ol start="2">
-<li><strong>Step 2: Why does one MinHash row collide with probability exactly $s$?</strong> Applying a random permutation across $A \cup B$ and taking each set's minimum element makes every item in $A \cup B$ equally likely to land first. Both sets pick the same minimum precisely when the first item falls inside $A \cap B$, which happens with probability $|A \cap B| / |A \cup B| = s$.</li>
+    s(A, B) = \frac{|A \cap B|}{|A \cup B|} = \frac{6}{8} = 0.7500, \qquad s(A, C) = \frac{1}{13} \approx 0.0769
+    $$</p>
+</li>
+<li>
+<p><strong>Step 2: Why does one MinHash row collide with probability exactly $s$?</strong> Applying a random permutation across $A \cup B$ and taking each set's minimum element makes every item in $A \cup B$ equally likely to land first. Both sets pick the same minimum precisely when the first item falls inside $A \cap B$, which happens with probability $|A \cap B| / |A \cup B| = s$.</p>
+</li>
 <li><strong>Step 3: Intra-band <code>AND</code> over $r$ rows sharpens the cutoff</strong>. Splitting $K = b \cdot r$ independent MinHash rows into $b$ bands of $r$ rows requires all $r$ hashes within a band to match simultaneously, yielding single-band probability $s^r$ (crushing low-similarity matches toward zero).</li>
 <li><strong>Step 4: Inter-band <code>OR</code> across $b$ bands lifts recall</strong>. Flagging a candidate pair whenever <strong>at least one</strong> of the $b$ bands collides gives miss probability $(1 - s^r)^b$ and exact collision probability plus inflection threshold $s^*$:</li>
 </ol>
@@ -1872,8 +1874,8 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
 <ol>
-<li><strong>Information density and 1,000-hour token ledger (text baseline <code>12.60M</code> tokens)</strong>:</li>
-</ol>
+<li>
+<p><strong>Information density and 1,000-hour token ledger (text baseline <code>12.60M</code> tokens)</strong>:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 20 (Discrete Speech Stream / Bitrate (bit/s))"><table>
 <thead>
 <tr>
@@ -1908,11 +1910,13 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+</li>
+</ol>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <p>Compressing from 50 Hz 8-codebook to 12.5 Hz 1-codebook cuts equal-loss compute from <code>133.33×</code> to <code>4.58×</code> (<strong><code>29.09×</code></strong> reduction).</p>
-<ol start="2">
+<ol>
 <li><strong>Chinchilla fixed compute $C = 10^{21}\ \mathrm{FLOPs}$</strong>: Pure text hits $N^* = \mathbf{1.8242\ \mathrm{B}}$, $D^* = \mathbf{91.3634\ \mathrm{B}}$, and $L^* = \mathbf{2.32888}$. Under <code>133.33×</code> dilution, 50 Hz 8-codebook speech stalls at <strong><code>3.04426</code></strong> (<code>6.244 B</code> effective semantic tokens).</li>
 <li><strong>SALAD <a class="eq-ref" href="#eq-9-2">Eq. (9-2)</a> gradient check</strong>: Teacher entropy is <strong><code>2.1541 bit</code></strong>, forward KL is <strong><code>0.17932</code></strong>, supervised CE is <strong><code>1.17729</code></strong>, total loss is <strong><code>0.47364</code></strong>, and analytic-vs-finite-difference error is <strong><code>1.556e-12</code></strong>.</li>
 </ol>
@@ -1985,7 +1989,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<ol start="3">
+<ol>
 <li><strong>Worked Example 2 scale check</strong>: Matches §9.6.1 Worked Example 2 identically (<strong><code>180,267.52 h</code></strong> clean, verifiable stage-by-stage via <code>--trace</code>).</li>
 </ol>
 </details>
@@ -2017,7 +2021,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong><a class="eq-ref" href="#eq-9-5">Eq. (9-5)</a> S-curve comparison</strong>:<ul>
 <li><strong>Setup A ($b=16, r=8$)</strong>: Knee $s^* = \mathbf{0.707107}$; $P_{\mathrm{hit}}(0.85) = \mathbf{99.3842\%}$, $P_{\mathrm{hit}}(0.80) = \mathbf{94.7049\%}$, $P_{\mathrm{hit}}(0.75) = \mathbf{81.5070\%}$, while unrelated speech ($s = 0.30$) collides at only <strong><code>0.1049%</code></strong>.</li>
 <li><strong>Setup B ($b=32, r=4$)</strong>. The approximate threshold is $s^*=0.420448$. Substituting $s=0.85,0.80,0.75,0.30$ into $1-(1-s^4)^{32}$ gives collision probabilities of approximately <code>0.999999999945</code>, <code>0.9999999525</code>, <code>0.9999948294</code> and <code>0.22914536</code>, respectively. With <code>22.9145%</code> false hits at low similarity, verify each candidate pair before removal.</li>
@@ -2049,7 +2053,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>Two-stage contamination check</strong>. Two of six clips are known leaks. LSH removes the exact copy, leaving one in five (20%). At cosine threshold 0.75, the speaker filter removes that second leak, leaving zero in four. Raising the threshold to 1 misses it. Leakage then stays at 20%. Keep the labels fixed when changing the threshold. With no survivors the fraction is undefined.</li>
 </ol>
 </details>
@@ -2077,7 +2081,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>Off-screen voiceover routing</strong>: Although its spurious noise peak falls at <code>+80 ms</code>, peak correlation is just <code>0.026</code> over median <code>0.005</code>, giving <strong><code>SyncMargin = 0.0205 &lt; 0.20</code></strong>. The gate rejects tight AV sync (<code>offscreen_av_sync_pass = False</code>) and routes it cleanly to <strong><code>ROUTE_AUDIO_ONLY</code></strong>.</li>
 </ol>
 </details>
@@ -2135,7 +2139,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>Closed-form accuracy and Example 3(b)</strong>: Maximum discrepancy between closed form and recursion is <strong><code>1.11e-16</code></strong> (machine precision). Worked Example 3(b) matches §9.6.1 identically (<strong><code>20.4414%</code></strong> at Gen 8 for $\rho = 0$ and <strong><code>70.4225%</code></strong> steady state for $\rho = 0.30$, verifiable via <code>--trace</code>). Audio Group 2 in §9.4.3 uses a separate synthetic example with a <code>99.82%</code> drop in pitch variance to illustrate monotone speech.</li>
 </ol>
 </details>
@@ -2168,7 +2172,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>Stage 2 text-replay knee and <a class="eq-ref" href="#eq-9-10">Eq. (9-10)</a> drift bound</strong>:<ul>
 <li>$\rho_{\mathrm{txt}} = 0.00$: Text accuracy drops to <strong><code>34.35%</code></strong> (<strong><code>-43.65 pp</code></strong> voice tax); drift bound diverges.</li>
 <li>$\rho_{\mathrm{txt}} = 0.10$: Drift bound <strong><code>1.4445</code></strong>.</li>
@@ -2204,7 +2208,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>WebDataset sequential shard throughput</strong>: Metadata operations fall from <code>300,000</code> to <code>100</code> (<strong><code>3,000×</code></strong> reduction), boosting effective read throughput from POSIX <strong><code>250.00 MiB/s</code></strong> to WebDataset <strong><code>1,197.13 MiB/s</code></strong> (<strong><code>4.7885×</code></strong> speedup).</li>
 <li><strong>Unpadded sequence packing and zero-leakage check</strong>:<ul>
 <li>4-clip toy <code>[4 s, 6 s, 5 s, 40 s]</code>: Naive padding wastes <strong><code>65.60%</code></strong>; descending <code>varlen</code> packing yields <code>cu_seqlens = [0, 500, 575, 638, 688]</code> and <strong><code>3.8154×</code></strong> self-attention speedup.</li>
@@ -2231,7 +2235,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="08_music-sfx-av-generation.html">← Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a><a href="10_sft-preference-and-audio-rl.html">Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b1f4e489f247</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>2e6b55d086d0</code></div>
     </footer>
   </main>
 </div>

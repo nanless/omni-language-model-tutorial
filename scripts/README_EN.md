@@ -46,7 +46,8 @@ Landing-page templates, CSS, and interactive scripts live in [`course_home/`](co
 | [`language_bars.py`](language_bars.py) | Synchronizes top `🌐` language-switch bars across all **84 bilingual Markdown documents** (42 pairs: 9 root/index pairs + 25 chapters + 8 research handbooks) | Default writes; `--check` verifies read-only |
 | [`chapter_anchors.py`](chapter_anchors.py) | Synchronizes GitHub-visible `<a name="sec-..."></a>` anchors immediately before numbered headings across `chapters/` and `chapters_en/` | `--write` updates; `--check` verifies read-only |
 | [`style_lint.py`](style_lint.py) | Read-only editorial, anti-hallucination, and anti-bloat linter (decoupled hard gates vs soft telemetry): hard-fails on `>250 KB` bloat, TeX CJK punctuation, 21 denylisted arXiv IDs, 6 retired acronyms, 40-char SHAs, placeholders, harness leaks, Appendix A `N1/N5/N6/N7/N8` notation collisions, and extreme paragraph or citation-dump walls (`>1200` ZH chars, `>360` EN words, `>=8` arXiv IDs/para); calibrated soft telemetry (non-blocking under `--strict`) flags long paragraphs (`>580` ZH chars, `>175` EN words, `>110` EN words/sent.), long or nested parentheticals (`>120` chars), jump/alarmist/slang cues, and moderate survey walls | `--strict`, `--en`, `--verbose`, `--fail-on-soft`, `--max-soft-warnings`, `--max-zh-chars`, `--max-en-words`, `--max-paren-chars`; accepts explicit files or directories |
-| [`build_markdown_helpers.py`](build_markdown_helpers.py) | Shared Markdown code-fence and math boundary shield, heading anchor stripper, and TeX CJK punctuation checker | Imported by builders and linters |
+| [`build_markdown_helpers.py`](build_markdown_helpers.py) | Shared Markdown code-fence, math, and ordered-list indentation boundary shield (prevents `<ol start="2">` splits on 3-space continuations), heading anchor stripper, and TeX CJK punctuation checker | Imported by builders and linters |
+| [`sync_glossary.py`](sync_glossary.py) | Synchronizes and validates the 151-term bilingual table, `## English` section in [`docs/glossary.md`](../docs/glossary.md), and Appendix A `§20.3` parity | `--write` updates; `--check` verifies read-only |
 
 ### 2. Numbered Figures, Architecture SVGs, and English Figure Pipeline
 
@@ -101,7 +102,7 @@ Together with those two quantitative summaries, all 13 ledgers under [`reports/`
 | [`export-labs.mjs`](../assets/readme/lab/export-labs.mjs) (`node ... --check`) & [`check-labs-browser.mjs`](../assets/readme/lab/check-labs-browser.mjs) | Zero-dependency Node contract verifier for all 6 bilingual browser labs (offline policy, zero autoplay, VM numerical/WAV invariants, `?lang=en` DOM/Canvas text); `check-labs-browser.mjs` adds Node 22+ headless Chrome live rendering verification | External CDN URLs, autoplay attributes, missing volume notices, numerical/WAV mismatches, stray CJK in English DOM/Canvas, or headless render failures |
 | [`quality_check.py`](quality_check.py) | Chinese and core release gate: 25 chapters + 8 handbooks, 544 monotonic `\tag{c-k}` tags, relative links, 169 ZH figs + 99 reports, 6 labs, 251-repo `SOURCES.lock.json`, 33 `site/` pages (153 `<audio>` players: 145 inline + 8 homepage), and ZH PDF/UA-1 | Broken links, non-monotonic tags, stale PNG/site digests, autoplay, missing `/StructTreeRoot`, `/Formula`, `/ActualText`, `/LBody`, or XMP, CTM `< 0.74`, PDF `>= 50 MiB` |
 | [`quality_check_en.py`](quality_check_en.py) | English and bilingual release gate: 84 language bars, 25 EN chapters + 8 EN handbooks, ZH-EN 544 `\tag`/exercise parity, 169 `figures_en/` PNGs, 33 `site_en/` pages (153 `<audio>` players: 145 inline + 8 homepage), and EN PDF/UA-1 | Stale language bars, stray CJK, unconverted `../figures/` links, broken links, stale translation digests, missing `/Formula`/`/ActualText`/`/LBody`/XMP, or CTM `< 0.74` |
-| [`run_portable_ci.py`](run_portable_ci.py) | Single cross-platform CI entrypoint chaining anchors, 84 language bars, strict ZH/EN style lints (optional `--fail-on-soft-style`), intros/SVGs, browser labs, 251-repo lockfile, `relocate_evidence_lines.py --check`, evidence/benchmark/bilingual/audio/duplex/exercise audits, 169-figure/99-report checks, all zero-GPU suites, 18 audio `--check` suites, 664 unit tests across 66 suites, and both publication gates | Halts on first non-zero exit code with step label and elapsed runtime; supports `--fail-on-soft-style` |
+| [`run_portable_ci.py`](run_portable_ci.py) | Single cross-platform CI entrypoint chaining anchors, 84 language bars, strict ZH/EN style lints (optional `--fail-on-soft-style`), intros/SVGs, browser labs, 251-repo lockfile, `relocate_evidence_lines.py --check`, evidence/benchmark/bilingual/audio/duplex/exercise audits, 169-figure/99-report checks, all zero-GPU suites, 18 audio `--check` suites, 664+ unit tests across 67 suites, and both publication gates | Halts on first non-zero exit code with step label and elapsed runtime; supports `--fail-on-soft-style` |
 
 Additional CI-gated and standalone audit tools cover figure provenance, exercise verification, primary-source readings, benchmarks, bilingual review, and acoustic replay (tools marked **CI** run inside `run_portable_ci.py`):
 
@@ -116,13 +117,13 @@ Additional CI-gated and standalone audit tools cover figure provenance, exercise
 | [`audit_audio_inventory.py`](audit_audio_inventory.py), [`replay_duplex.py`](replay_duplex.py) | **CI**: generator-independent PCM16 inventory audit for synthetic and recorded speech clips; in-memory replay of Chapter 11 stereo duplex WAVs | `replay_duplex.py --check reports/replay_duplex.json` |
 | [`learning_path.py`](learning_path.py), [`listening_panel.py`](listening_panel.py) | Standalone teaching helpers: replay the four orientation cases with feedback; prepare offline blinded listening folders or analyze a fixed synthetic comparison | Invoked on demand from CLI |
 
-The [`tests/`](../tests/) directory organizes **66 `test_*.py` suites (664 unit tests)** into four layers:
+The [`tests/`](../tests/) directory organizes **67 `test_*.py` suites (664+ baseline unit tests)** into four layers:
 
 | Test Layer | Suites | Representative Files & Scope |
 |---|---:|---|
 | Chapter & appendix kernel suites | 21 | Per-chapter suites (`ch00`–`ch19`) plus the combined appendix suite covering all pure-NumPy kernels and exercise contracts |
 | Evidence, bilingual, exercise, audio & handbook revision suites | 33 | `test_revision_*.py`, `test_paper_readings.py`, `test_relocate_evidence_lines.py`, `test_benchmark_*.py`, `test_claim_evidence.py`, `test_exercise_numeric_checks.py`, `test_cli_runner.py`, `test_listening_panel.py`, `test_replay_duplex.py`, `test_learning_path.py`, and companions |
-| Publication, site/PDF & adversarial quality-gate suites | 11 | `test_build_site_and_pdf.py`, `test_publication_regressions.py`, `test_quality_gates_adversarial.py`, `test_pedagogical_guardrails.py`, `test_toolchain_and_manifest.py`, `test_style_lint_thresholds.py`, `test_quant_style.py`, `test_followup_contracts.py`, and companions |
+| Publication, site/PDF & adversarial quality-gate suites | 12 | `test_build_site_and_pdf.py`, `test_publication_regressions.py`, `test_phase1a_regressions.py`, `test_quality_gates_adversarial.py`, `test_pedagogical_guardrails.py`, `test_toolchain_and_manifest.py`, `test_style_lint_thresholds.py`, `test_quant_style.py`, `test_followup_contracts.py`, and companions |
 | Workspace skills, layout auditor & Pages staging guard | 1 | `test_skills_and_layout_guards.py` (16 fast checks) |
 
 <a id="rebuild-and-check"></a>
@@ -146,6 +147,7 @@ node assets/readme/lab/check-labs-browser.mjs
 .venv/bin/python scripts/audit_figure_layout.py --lang both --fail-on-error
 .venv/bin/python scripts/review_exercises.py
 .venv/bin/python scripts/portable_figure_report_checks.py
+.venv/bin/python scripts/sync_glossary.py --check
 .venv/bin/python scripts/relocate_evidence_lines.py --check
 .venv/bin/python scripts/style_lint.py --strict chapters codes/chapters/ch00/research codes/chapters/ch00/COVERAGE.md codes/chapters/ch00/THIRD_PARTY.md README.md scripts/README.md codes/chapters/README.md codes/chapters/ch00/upstream/README.md
 .venv/bin/python scripts/style_lint.py --strict --en chapters_en codes/chapters/ch00/research_en codes/chapters/ch00/COVERAGE_EN.md codes/chapters/ch00/THIRD_PARTY_EN.md README_EN.md scripts/README_EN.md codes/chapters/README_EN.md codes/chapters/ch00/upstream/README_EN.md

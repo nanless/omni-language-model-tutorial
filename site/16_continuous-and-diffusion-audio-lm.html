@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="39eaf6579353">
+<meta name="tutorial-source-digest" content="0ce76ef92e6d">
 <title>第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -530,7 +530,7 @@ window.MathJax = {
 <p>本章作为前沿扩展专题 Ⅱ，系统剖析第 1 章确立的<strong>范式 F（Paradigm F）</strong>，从两个正交维度突破上述束缚。第一条路线取消离散量化瓶颈，让语言模型直接预测连续声学潜向量，代表系统为 <strong>MELLE、Kyutai CALM / Pocket-TTS、Microsoft VibeVoice 与 OpenBMB VoxCPM2</strong>。</p>
 <p>第二条路线则把自回归主干替换为双向<strong>吸收掩码离散扩散模型（MDM / dLLM）</strong>，代表系统包括 <strong>DIFFA / DIFFA-2、LLaDA-TTS 与 Omni-Diffusion</strong>。围绕该路线，本章还将深入剖析降低流式首包延迟的<strong>块扩散（Block Diffusion）</strong>与扩散偏好对齐算法 <strong>VRPO</strong>。</p>
 <blockquote>
-<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 3（Gate 3）</strong>，默认读者已掌握第 0 章的连续流匹配、高斯似然与 KL 散度，第 3 章的 RVQ/FSQ 编解码器，第 6 章的流式与掩码 TTS，第 10 章的离线偏好优化 DPO，以及第 13 章的少步流蒸馏思想。正文采用双轨编排：<strong>§16.1～§16.3</strong> 为核心主干，首遍阅读可跳过标有 [★★ 进阶选读] 的 <strong>§16.4</strong>。本章系统归口 <strong>MELLE、CALM/Pocket-TTS、VibeVoice、VoxCPM2、DIFFA/DIFFA-2、LLaDA-TTS、Omni-Diffusion 与 VRPO</strong>；连续时间吸收态 ELBO 的完整测度与生成器证明见<a href="22_appendix-advanced-math.html#sec-22-2">附录 C §22.2</a>。全部 14 道零 GPU 纯 NumPy 实验位于 <a href="../codes/chapters/ch16/chapter16_experiments.py"><code>chapter16_experiments.py</code></a>，配套 6 段确定性试听音频由 <a href="../codes/chapters/ch16/examples/generate_ch16_audio.py"><code>generate_ch16_audio.py</code></a> 生成。</p>
+<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 3（Gate 3）</strong>，默认读者已掌握第 0 章的高斯似然与 KL 散度，第 3 章的 RVQ/FSQ 编解码器，<a href="06_tts-speech-generation.html#sec-6-2">第 6 章 §6.2</a> 的连续流匹配（OT-CFM）及流式与掩码 TTS，第 10 章的离线偏好优化 DPO，以及第 13 章的少步流蒸馏思想。正文采用双轨编排：<strong>§16.1～§16.3</strong> 为核心主干，首遍阅读可跳过标有 [★★ 进阶选读] 的 <strong>§16.4</strong>。本章系统归口 <strong>MELLE、CALM/Pocket-TTS、VibeVoice、VoxCPM2、DIFFA/DIFFA-2、LLaDA-TTS、Omni-Diffusion 与 VRPO</strong>；连续时间吸收态 ELBO 的完整测度与生成器证明见<a href="22_appendix-advanced-math.html#sec-22-2">附录 C §22.2</a>。全部 14 道零 GPU 纯 NumPy 实验位于 <a href="../codes/chapters/ch16/chapter16_experiments.py"><code>chapter16_experiments.py</code></a>，配套 6 段确定性试听音频由 <a href="../codes/chapters/ch16/examples/generate_ch16_audio.py"><code>generate_ch16_audio.py</code></a> 生成。</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（阅读轨道 / 建议覆盖范围）"><table>
 <thead>
@@ -1055,11 +1055,13 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <p>在第 $s$ 步从 $\tau_{\mathrm{src}} = \tau_{s-1}$ 推进至 $\tau_{\mathrm{dst}} = \tau_s$ 时，双向 Transformer 仅做 <strong>1 次前向</strong>即可并行输出全部当前掩码集合 $\mathcal{M}_s = \{i : x_{\tau_{\mathrm{src}}, i} = [\mathrm{M}]\}$ 的后验分布 $p_\theta(\cdot \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})$：</p>
 <ol>
 <li>对所有 $i \in \mathcal{M}_s$，以温度 $T_{\mathrm{temp}}$（或核采样 top-$p$）采样候选 token $\hat{x}_i \sim p_\theta(\cdot \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})$；</li>
-<li>按<strong>最大置信度</strong> $c_i = p_\theta(\hat{x}_i \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})$ 或<strong>负香农熵</strong>（Omni-Diffusion 方案）为每个掩码位打分：</li>
-</ol>
+<li>
+<p>按<strong>最大置信度</strong> $c_i = p_\theta(\hat{x}_i \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})$ 或<strong>负香农熵</strong>（Omni-Diffusion 方案）为每个掩码位打分：</p>
 <p id="eq-16-15" class="equation-anchor">$$H_i = -\sum_{v \in \mathcal{V}} p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})\ln p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}}), \qquad \mathrm{Score}_i^{\mathrm{ent}} = -H_i \tag{16-15}$$</p>
-<ol start="3">
-<li>依据调度目标剩余掩码数 $\lfloor L' (1 - \bar{\alpha}_{\tau_{\mathrm{dst}}}) \rfloor$，仅保留得分最高的 $K_s$ 个位置写入 $\hat{x}_i$，其余低置信度位置继续保持（或在 ReMDM 中重新置回）$[\mathrm{M}]$，留待下一步在更完整双向上下文中重新预测。</li>
+</li>
+<li>
+<p>依据调度目标剩余掩码数 $\lfloor L' (1 - \bar{\alpha}_{\tau_{\mathrm{dst}}}) \rfloor$，仅保留得分最高的 $K_s$ 个位置写入 $\hat{x}_i$，其余低置信度位置继续保持（或在 ReMDM 中重新置回）$[\mathrm{M}]$，留待下一步在更完整双向上下文中重新预测。</p>
+</li>
 </ol>
 <p>为什么步数过少会触发严重语音毛刺？我们直接把<strong><a class="fig-ref" href="#fig-133">图 133</a> 顶层 <code>①</code></strong> 的 6 个 token 位 $y_1 \dots y_6$ 拿来做一次 <strong>3 步解蔽全流程走查</strong>（对应 $\tau: 1.0 \to 0.6 \to 0.2 \to 0.0$）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（推理轮次与噪声时间 / 当前 6 位序列状态）"><table>
@@ -1419,13 +1421,15 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <p>设连续声学潜态遵循各向同性平稳线性高斯过程 $\mathbf{z}_{t+1} = a \mathbf{z}_t + \mathbf{u}_t$，每维方差为 $\sigma_z^2$。在常规无噪自编码器上，预测器对分布外偏移 $\mathbf{e}_t = \hat{\mathbf{z}}_t - \mathbf{z}_t$ 引入未正则化反馈增益 $\eta > 0$，形成不稳定闭环系数 $a + \eta > 1$。</p>
 <p>在训练输入端注入方差为 $\sigma_{\mathrm{inj}}^2$ 的独立 $\sigma$-VAE 噪声后，状态回归获得期望岭收缩因子 $\gamma = \sigma_z^2 / (\sigma_z^2 + \sigma_{\mathrm{inj}}^2)$，另假定反馈也同比收缩，闭环误差递推满足 $\mathbf{e}_{t+1} = \lambda_{\mathrm{cl}}\,\mathbf{e}_t + \boldsymbol{\xi}_t$，其中 $\lambda_{\mathrm{cl}} = \gamma(a + \eta)$。</p>
 <ol>
-<li><strong>长期稳定下界</strong>。设初始误差方差有限，每步扰动独立于过去、均值为零、方差固定且为有限正数。迭代后各步对方差的贡献构成公比为 $|\lambda_{\mathrm{cl}}|^2$ 的几何级数。因此当 $T \to \infty$ 时方差有界，当且仅当 $|\lambda_{\mathrm{cl}}| \lt  1$。由此得到</li>
-</ol>
+<li>
+<p><strong>长期稳定下界</strong>。设初始误差方差有限，每步扰动独立于过去、均值为零、方差固定且为有限正数。迭代后各步对方差的贡献构成公比为 $|\lambda_{\mathrm{cl}}|^2$ 的几何级数。因此当 $T \to \infty$ 时方差有界，当且仅当 $|\lambda_{\mathrm{cl}}| \lt  1$。由此得到</p>
 <p id="eq-16-26" class="equation-anchor">$$\frac{\sigma_z^2}{\sigma_z^2 + \sigma_{\mathrm{inj}}^2}(a + \eta) \lt  1 \iff \sigma_{\mathrm{inj}} > \sigma_{\min} \triangleq \sigma_z\sqrt{\max(a + \eta - 1,\; 0)} \tag{16-26}$$</p>
 <p>当 $|\lambda_{\mathrm{cl}}| \lt  1$ 时，纯线性递推收敛至稳态李雅普诺夫 RMS $\sqrt{\sigma_\xi^2 / (1 - \lambda_{\mathrm{cl}}^2)}$；若 $|\lambda_{\mathrm{cl}}| > 1$ 则按 $\lambda_{\mathrm{cl}}^{2t}$ 指数发散。代入 $\lambda_{\mathrm{cl}} = 0.8353$、$\sigma_\xi = 0.035$，纯噪声底为 <code>0.0637</code>。</p>
 <p>此外，岭收缩 $\gamma \lt  1$ 会引入有界收缩偏置项 $-(1 - \gamma)a\mathbf{z}_t$；配套代码 <code>continuous_ar_vae.py</code> 在玩具递推中以 <code>0.15</code> 系数计入该强迫偏置，因此 <code>E16-03</code> 实测末帧 RMS 为 <code>0.0944</code>（略高于 <code>0.0637</code> 噪声底），直观体现过大 $\sigma_{\mathrm{inj}}$ 的偏置—稳定权衡。</p>
-<ol start="2">
-<li><strong>由容量导出的噪声上界</strong>：与此同时，噪声注入把每个 $D$ 维潜帧的高斯信道容量限制在 $\frac{D}{2}\log_2(1 + \sigma_z^2 / \sigma_{\mathrm{inj}}^2)$ 比特。若要求承载帧率 $f_r$ 下最低必需的语音声学信息率 $R_{\min}$（单位 $\mathrm{bps}$），每秒容量必须满足 $f_r \cdot \frac{D}{2}\log_2(1 + \sigma_z^2 / \sigma_{\mathrm{inj}}^2) \ge R_{\min}$，反解出噪声尺度的信息论上限：</li>
+</li>
+<li>
+<p><strong>由容量导出的噪声上界</strong>：与此同时，噪声注入把每个 $D$ 维潜帧的高斯信道容量限制在 $\frac{D}{2}\log_2(1 + \sigma_z^2 / \sigma_{\mathrm{inj}}^2)$ 比特。若要求承载帧率 $f_r$ 下最低必需的语音声学信息率 $R_{\min}$（单位 $\mathrm{bps}$），每秒容量必须满足 $f_r \cdot \frac{D}{2}\log_2(1 + \sigma_z^2 / \sigma_{\mathrm{inj}}^2) \ge R_{\min}$，反解出噪声尺度的信息论上限：</p>
+</li>
 </ol>
 <p id="eq-16-27" class="equation-anchor">$$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 R_{\min} / (D f_r)} - 1}} \tag{16-27}$$</p>
 <p>两个必要条件的交集为 <strong>$(\sigma_{\min}, \sigma_{\max}]$</strong>。沿用 VibeVoice 的帧率 $f_r = 7.5\ \mathrm{Hz}$。为比较潜维宽度，本例假设 $R_{\min} = 1{,}000\ \mathrm{bps}$、$\sigma_z = \sqrt{0.5} \approx 0.7071$，并沿用上例的 $\sigma_{\min} \approx 0.1414$。代入<a class="eq-ref" href="#eq-16-27">式 (16-27)</a> 得</p>
@@ -2099,7 +2103,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     <nav class="pager" aria-label="章节翻页"><a href="15_spatial-array-enhancement-bridge.html">← 第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a><a href="17_safety-watermarking-privacy.html">第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>39eaf6579353</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>0ce76ef92e6d</code></div>
     </footer>
   </main>
 </div>

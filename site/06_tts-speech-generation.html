@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="39eaf6579353">
+<meta name="tutorial-source-digest" content="0ce76ef92e6d">
 <title>第 6 章 · 语音合成、零样本克隆与对话式发声 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1748,9 +1748,11 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <summary>🔑 关键一步</summary>
 <ul>
 <li><strong>Step 1（U 形误差与削波退化）</strong>：$w_{\mathrm{cfg}}=0$ 偏离目标 <code>2.6406</code>；$w_{\mathrm{cfg}}=1$ 受条件模糊牵引留有 <code>0.1933</code> 偏差；$w_{\mathrm{cfg}}=2$ 达甜点最准 <strong><code>0.0179</code></strong>；$w_{\mathrm{cfg}}=3$ 轻度过冲（距离 <code>0.1434</code>、过冲 <code>0.1427</code>）；$w_{\mathrm{cfg}}=8$ 剧烈反弹至距离 <strong><code>0.4990</code></strong>、过冲 <code>0.4980</code>、能量虚增 <strong><code>+2.58 dB</code></strong> 且轨迹削波占比高达 <strong><code>47.06%</code></strong>。</li>
-<li><strong>Step 2（多条件 CFG 手算）</strong>：文本增量 $[1.0-0.2,\, -0.4-(-0.1)]^\top = [0.8, -0.3]^\top$，音色增量 $[1.3-1.0,\, -0.9-(-0.4)]^\top = [0.3, -0.5]^\top$，代入<a class="eq-ref" href="#eq-6-16">式 (6-16)</a> 得：</li>
-</ul>
+<li>
+<p><strong>Step 2（多条件 CFG 手算）</strong>：文本增量 $[1.0-0.2,\, -0.4-(-0.1)]^\top = [0.8, -0.3]^\top$，音色增量 $[1.3-1.0,\, -0.9-(-0.4)]^\top = [0.3, -0.5]^\top$，代入<a class="eq-ref" href="#eq-6-16">式 (6-16)</a> 得：</p>
 <p>$$\tilde{\mathbf{v}} = [0.2, -0.1]^\top + 2.0[0.8, -0.3]^\top + 3.0[0.3, -0.5]^\top = [0.2+1.6+0.9,\, -0.1-0.6-1.5]^\top = \mathbf{[2.7,\, -2.2]^\top}$$</p>
+</li>
+</ul>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
@@ -2080,7 +2082,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
     <nav class="pager" aria-label="章节翻页"><a href="05_asr-translation-speaker.html">← 第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能</a><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>39eaf6579353</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>0ce76ef92e6d</code></div>
     </footer>
   </main>
 </div>

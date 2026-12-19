@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="39eaf6579353">
+<meta name="tutorial-source-digest" content="0ce76ef92e6d">
 <title>第 4 章 · 多流自回归与全模态主干架构 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -713,9 +713,9 @@ P_{\mathrm{delay}}(\mathbf{C}) &= \prod_{s=1}^{T_a + Q - 1} \prod_{q=1}^{Q} P_{\
 <p>$Q = 8$ 时 $640\ \mathrm{ms}$ 的首帧等待对全双工对话太慢了。<strong>Moshi</strong>（<code>arXiv:2410.00037</code>，全双工状态机详见第 11 章）用 <strong>RQ-Transformer</strong> 将全局时间建模与帧内码本建模拆成两级，并加入时间对齐的<strong>内心独白（Inner Monologue）</strong>文本 token $W_t$（防止纯语音自回归出现逻辑漂移）：</p>
 <ol>
 <li><strong>时间主干（Temporal Transformer，每帧跑 1 次）</strong>：把上一帧全部 $17$ 路嵌入（1 文本 + 8 系统码 + 8 用户码）相加送入 7B 主干：
-   <span id="eq-4-8" class="equation-anchor">$$\mathbf{e}_t^{\mathrm{in}} = \mathbf{E}_{\mathrm{txt}}(W_{t-1}) + \sum_{q=1}^{Q} \mathbf{E}_q^{(\mathrm{sys})}(\tilde{c}_{t-1,q}^{(\mathrm{sys})}) + \sum_{q=1}^{Q} \mathbf{E}_q^{(\mathrm{usr})}(\tilde{c}_{t-1,q}^{(\mathrm{usr})}), \qquad \mathbf{h}_t = \mathrm{TempTransformer}(\mathbf{e}_{1:t}^{\mathrm{in}}) \tag{4-8}$$</span></li>
+    <span id="eq-4-8" class="equation-anchor">$$\mathbf{e}_t^{\mathrm{in}} = \mathbf{E}_{\mathrm{txt}}(W_{t-1}) + \sum_{q=1}^{Q} \mathbf{E}_q^{(\mathrm{sys})}(\tilde{c}_{t-1,q}^{(\mathrm{sys})}) + \sum_{q=1}^{Q} \mathbf{E}_q^{(\mathrm{usr})}(\tilde{c}_{t-1,q}^{(\mathrm{usr})}), \qquad \mathbf{h}_t = \mathrm{TempTransformer}(\mathbf{e}_{1:t}^{\mathrm{in}}) \tag{4-8}$$</span></li>
 <li><strong>深度主干（Depth Transformer，每帧内串行跑 $Q$ 微步）</strong>：先由 $\mathbf{h}_t$ 预测内心独白 $W_t$，再由轻量 6 层深度网络（$d_{\mathrm{dep}} = 1024$，各层独立权重 $\mathbf{W}^{(q)}$ 防梯度冲突）依次自回归吐出同帧码本：
-   <span id="eq-4-9" class="equation-anchor">$$P\!\left(W_t, \tilde{\mathbf{c}}_t \;\middle|\; \mathbf{h}_t\right) = P_{\mathrm{temp}}\!\left(W_t \;\middle|\; \mathbf{h}_t\right) \prod_{q=1}^{Q} P_{\mathrm{dep}}^{(q)}\!\left(\tilde{c}_{t,q} \;\middle|\; \mathbf{h}_t,\, W_t,\, \tilde{c}_{t,1:q-1}\right) \tag{4-9}$$</span></li>
+    <span id="eq-4-9" class="equation-anchor">$$P\!\left(W_t, \tilde{\mathbf{c}}_t \;\middle|\; \mathbf{h}_t\right) = P_{\mathrm{temp}}\!\left(W_t \;\middle|\; \mathbf{h}_t\right) \prod_{q=1}^{Q} P_{\mathrm{dep}}^{(q)}\!\left(\tilde{c}_{t,q} \;\middle|\; \mathbf{h}_t,\, W_t,\, \tilde{c}_{t,1:q-1}\right) \tag{4-9}$$</span></li>
 </ol>
 <p>为缓解“同一拍既定语义又定声学”的张力，Moshi 在 Depth 内叠加了仅 $1\text{–}2$ 帧的<strong>声学延迟</strong> $\Delta_{\mathrm{ac}}$（仅把 <code>CB2..CB8</code> 整体后移 $\Delta_{\mathrm{ac}}$ 帧）：</p>
 <p id="eq-4-10" class="equation-anchor">$$L_{\mathrm{RQ}} = \frac{1 + \Delta_{\mathrm{ac}}}{f_r} \tag{4-10}$$</p>
@@ -840,11 +840,11 @@ P_{\mathrm{delay}}(\mathbf{C}) &= \prod_{s=1}^{T_a + Q - 1} \prod_{q=1}^{Q} P_{\
 <p>Zhipu AI（<code>zai-org/GLM-4-Voice</code>）的 <strong>GLM-4-Voice</strong>（<code>arXiv:2412.02612</code>）靠两项简洁设计打响单流实时对话第一枪：</p>
 <ol>
 <li><strong>极低码率单码本</strong>：在 Whisper 中间层插单级 VQ（$V_a = 16{,}384 \Rightarrow 14\ \mathrm{bits}$），帧率 $12.5\ \mathrm{Hz}$，总码率仅：
-   <span id="eq-4-12" class="equation-anchor">$$R_{\mathrm{GLM}} = f_r \log_2 V_a = 12.5 \times 14 = 175\ \mathrm{bps} \tag{4-12}$$</span>
-   彻底绕开多码本调度，精细音色由后端流式 CosyVoice 流匹配声码器补全。</li>
+    <span id="eq-4-12" class="equation-anchor">$$R_{\mathrm{GLM}} = f_r \log_2 V_a = 12.5 \times 14 = 175\ \mathrm{bps} \tag{4-12}$$</span>
+    彻底绕开多码本调度，精细音色由后端流式 CosyVoice 流匹配声码器补全。</li>
 <li><strong>精确 <code>13:26</code> 文本–语音交错</strong>：基于 GLM-4-9B 续训，输出时严格按<strong>每 13 个文本 token 紧跟 26 个语音 token</strong>（$1:2$ 比例）交替推进：
-   <span id="eq-4-13" class="equation-anchor">$$\mathbf{u}_{\mathrm{out}} = \big[\underbrace{w_1,\dots,w_{13}}_{13\ \text{text}},\; \underbrace{a_1,\dots,a_{26}}_{26\ \text{speech}\ (2.08\ \mathrm{s})},\; w_{14},\dots,w_{26},\; a_{27},\dots,a_{52},\;\dots\big] \tag{4-13}$$</span>
-   <strong>为什么选 <code>1:2</code> 而不是真实语速比 <code>1:3.5</code>？</strong> 因为刻意多放一点文字，能让<strong>文字块永远略微跑在对应声音前面充当“提词器”</strong>！句子快结束时若文本先发完 <code>&lt;EOS&gt;</code>，剩余尾部语音则一次性连续吐完。后端只需攒满前 10 个语音 token（位于第 23 步，<code>E04-06</code>）即可启动首包播放。</li>
+    <span id="eq-4-13" class="equation-anchor">$$\mathbf{u}_{\mathrm{out}} = \big[\underbrace{w_1,\dots,w_{13}}_{13\ \text{text}},\; \underbrace{a_1,\dots,a_{26}}_{26\ \text{speech}\ (2.08\ \mathrm{s})},\; w_{14},\dots,w_{26},\; a_{27},\dots,a_{52},\;\dots\big] \tag{4-13}$$</span>
+    <strong>为什么选 <code>1:2</code> 而不是真实语速比 <code>1:3.5</code>？</strong> 因为刻意多放一点文字，能让<strong>文字块永远略微跑在对应声音前面充当“提词器”</strong>！句子快结束时若文本先发完 <code>&lt;EOS&gt;</code>，剩余尾部语音则一次性连续吐完。后端只需攒满前 10 个语音 token（位于第 23 步，<code>E04-06</code>）即可启动首包播放。</li>
 </ol>
 <figure id="fig-146" class="book-figure"><a class="figure-original" href="../figures/fig146_concept_interleaved_ar_strip.png" title="点击查看原尺寸图"><img alt="图146 单流纯语音自回归与 GLM-4-Voice 文本–语音 13:26 固定交错自回归序列编排及动态交错演进对比" src="../figures/fig146_concept_interleaved_ar_strip.png" /></a><figcaption>图146 单流纯语音自回归与 GLM-4-Voice 文本–语音 13:26 固定交错自回归序列编排及动态交错演进对比</figcaption></figure>
 <p><strong>三步读懂<a class="fig-ref" href="#fig-146">图 146</a></strong>：</p>
@@ -861,7 +861,7 @@ P_{\mathrm{delay}}(\mathbf{C}) &= \prod_{s=1}^{T_a + Q - 1} \prod_{q=1}^{Q} P_{\
 <p><strong>输入量化损耗与输出词表竞争</strong>：前两款方案输入全靠离散量化（环境声与叹息一丢就找不回），且输出挤在统一词表里互抢概率。<strong>Kimi-Audio</strong>（<code>arXiv:2504.18425</code>，基于 Qwen2.5-7B，总参约 9.8B）做了一次精妙的不对称改造：</p>
 <ol>
 <li><strong>输入端“连续 + 离散”相加</strong>：对每帧 $12.5\ \mathrm{Hz}$ 音频，同时取离散语义 VQ token 与连续 Whisper 隐向量，线性投影对齐后逐帧相加，兼顾语义对齐与环境音保真：
-   <span id="eq-4-15" class="equation-anchor">$$\mathbf{x}_t^{\mathrm{in}} = \mathbf{E}_{\mathrm{sem}}\!\left(c_t^{\mathrm{sem}}\right) + \mathbf{W}_{\mathrm{ac}} \mathbf{h}_t^{\mathrm{Whisper}} \in \mathbb{R}^{d_{\mathrm{llm}}} \tag{4-15}$$</span></li>
+    <span id="eq-4-15" class="equation-anchor">$$\mathbf{x}_t^{\mathrm{in}} = \mathbf{E}_{\mathrm{sem}}\!\left(c_t^{\mathrm{sem}}\right) + \mathbf{W}_{\mathrm{ac}} \mathbf{h}_t^{\mathrm{Whisper}} \in \mathbb{R}^{d_{\mathrm{llm}}} \tag{4-15}$$</span></li>
 <li><strong>输出端双并行头</strong>：主干顶部拆成独立的文本头 $\mathbf{W}_{\mathrm{txt}}$ 与音频语义头 $\mathbf{W}_{\mathrm{aud}}$——推理每一步按节拍同步推进，需要出字时文本头吐字、无需出字时吐 <code>&lt;PAD&gt;</code>，音频头同步吐声学语义码再经分块流式流匹配 Detokenizer 合成波形。</li>
 </ol>
 <p>下表并排对照三款单流与准单流旗舰的递进取舍：</p>
@@ -1119,7 +1119,7 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 <li><strong>死结 1（Whisper 30 s 补零与 ASR 偏科）$\to$ AuT 原生 12.5 Hz（~0.6B）</strong>：放弃 Whisper，从零在 2,000 万小时混合音频上训出 AuT，以 $8\times$ Conv2D 直接输出 $12.5\ \mathrm{Hz}$。<a href="https://arxiv.org/html/2509.17765v1#S2.SS2">报告 §2.2</a> 的 $1\text{–}8\ \mathrm{s}$ 指注意力窗口。报告另述的超过 40 分钟指可理解的音频时长。</li>
 <li><strong>死结 2（稠密大参带宽瓶颈）$\to$ 全 MoE Thinker（30.5B-A3.3B）+ Talker（3B-A0.3B）+ 5L MTP</strong>：总参拆解需留意——<code>30.5B</code> 仅指 Thinker，完整 <code>Instruct</code> 整包（含 Talker、AuT、ViT、MTP 与 Code2Wav）合计约 <strong><code>35.3B</code></strong>（BF16 权重占 <code>65.75 GiB</code>）。</li>
 <li><strong>死结 3（滑窗 DiT 48 token 缓冲与 10 步 ODE）$\to$ Code2Wav 因果卷积（~200M）</strong>：彻底砍掉 Qwen2.5-Omni 须攒满当前块加前瞻块的 22 层滑窗 DiT，改用两级零前瞻因果卷积一步直出 24 kHz 波形（因果声码器上采样链与流式延迟拆解的唯一权威推导见<a href="03_neural-codecs-tokenizers.html#sec-3-5-4">第 3 章 §3.5.4</a>）：
-   <span id="eq-4-27" class="equation-anchor">$$U_{\mathrm{total}} = (8 \times 5 \times 4 \times 3) \times (2 \times 2) = 480 \times 4 = 1{,}920 \implies 12.5\ \mathrm{Hz} \times 1{,}920 = 24{,}000\ \mathrm{Hz} \tag{4-27}$$</span></li>
+    <span id="eq-4-27" class="equation-anchor">$$U_{\mathrm{total}} = (8 \times 5 \times 4 \times 3) \times (2 \times 2) = 480 \times 4 = 1{,}920 \implies 12.5\ \mathrm{Hz} \times 1{,}920 = 24{,}000\ \mathrm{Hz} \tag{4-27}$$</span></li>
 </ol>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（维度 / Qwen2.5-Omni (2503.20215)）"><table>
 <thead>
@@ -2129,7 +2129,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
     <nav class="pager" aria-label="章节翻页"><a href="03_neural-codecs-tokenizers.html">← 第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a><a href="05_asr-translation-speaker.html">第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>39eaf6579353</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>0ce76ef92e6d</code></div>
     </footer>
   </main>
 </div>

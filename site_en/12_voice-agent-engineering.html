@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b1f4e489f247">
+<meta name="tutorial-source-digest" content="2e6b55d086d0">
 <title>Chapter 12: End-to-End Voice Agent Engineering &amp; Economics · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1054,13 +1054,15 @@ window.MathJax = {
 <h3 id="sec-12-2-3">12.2.3 Speculative Pre-Generation (<code>EagerEndOfTurn</code>) &amp; Adaptive Clause Chunking</h3>
 <p>Without sacrificing cascaded text control, production stacks reclaim <code>250–400 ms</code> from the critical path via two temporal-overlap techniques. <a class="eq-ref" href="#eq-12-6">Equation (12-6)</a> below serves as the book's sole derivation for <code>EagerEndOfTurn</code> speculative pre-generation (see <a href="11_full-duplex-dialogue.html#sec-11-2-2">Chapter 11 §11.2.2</a> and <code>E11-04</code> for EOT trigger calibration):</p>
 <ol>
-<li><strong>Preemptive / Speculative Generation</strong>: Pioneered by Deepgram Flux's <code>EagerEndOfTurn</code> and LiveKit Agents pre-generation, the orchestrator kicks off LLM prefill and first-token decoding $T_{\mathrm{lead}}$ early upon detecting high semantic completion rather than waiting for full silence expiry. If the user resumes speaking (<code>TurnResumed</code>) with false-alarm rate $p_{\mathrm{res}}$ and each discarded speculation costs fraction $r_{\mathrm{spec}}$ of a normal turn, expected latency savings and compute multiplier follow:</li>
-</ol>
+<li>
+<p><strong>Preemptive / Speculative Generation</strong>: Pioneered by Deepgram Flux's <code>EagerEndOfTurn</code> and LiveKit Agents pre-generation, the orchestrator kicks off LLM prefill and first-token decoding $T_{\mathrm{lead}}$ early upon detecting high semantic completion rather than waiting for full silence expiry. If the user resumes speaking (<code>TurnResumed</code>) with false-alarm rate $p_{\mathrm{res}}$ and each discarded speculation costs fraction $r_{\mathrm{spec}}$ of a normal turn, expected latency savings and compute multiplier follow:</p>
 <p id="eq-12-6" class="equation-anchor">$$\Delta L_{\mathrm{eager}} = (1 - p_{\mathrm{res}})\min\!\left(T_{\mathrm{lead}},\, L_{\mathrm{TTFT}}\right), \qquad \kappa_{\mathrm{comp}} = 1 + p_{\mathrm{res}}\, r_{\mathrm{spec}} \tag{12-6}$$</p>
 <p>In experiment <code>E12-03</code> (<code>680 ms</code> baseline, <code>190 ms</code> TTFT, $T_{\mathrm{lead}} = 160\ \mathrm{ms}$, $r_{\mathrm{spec}} = 0.65$), a <code>10%</code> false-resume rate spends just <strong><code>6.5%</code></strong> extra text-LLM compute ($\kappa_{\mathrm{comp}}=1.065$) to shave <strong><code>144.0 ms</code></strong> off end-to-end V2V.</p>
 <p>Even at a <code>25%</code> false-resume rate, net savings remain <code>120.0 ms</code> (<code>1.1625×</code> compute). Because text LLMs represent under <code>2%</code> of cascaded call cost, trading tiny text compute for wall-clock latency is remarkably profitable.</p>
-<ol start="2">
-<li><strong>Adaptive First-Clause Chunking &amp; Stateful TTS Continuation</strong>: Streaming LLMs emit token by token; feeding 1–2 word fragments to TTS ruins prosody, while waiting for a full 14-word sentence wastes hundreds of milliseconds. Production pipelines execute three steps: first sanitize upstream text (stripping Markdown while protecting <code>$4.50</code> and <code>Dr. Smith</code>, Chapter 6); second apply <strong>short first chunk + full subsequent clauses</strong>—dispatching the first $N_1$ words (e.g., 4 words or first comma) immediately so its acoustic playback window $T_{\mathrm{play},1} = N_1 / r_{\mathrm{spk}}$ hides generation and synthesis of the remainder:</li>
+</li>
+<li>
+<p><strong>Adaptive First-Clause Chunking &amp; Stateful TTS Continuation</strong>: Streaming LLMs emit token by token; feeding 1–2 word fragments to TTS ruins prosody, while waiting for a full 14-word sentence wastes hundreds of milliseconds. Production pipelines execute three steps: first sanitize upstream text (stripping Markdown while protecting <code>$4.50</code> and <code>Dr. Smith</code>, Chapter 6); second apply <strong>short first chunk + full subsequent clauses</strong>—dispatching the first $N_1$ words (e.g., 4 words or first comma) immediately so its acoustic playback window $T_{\mathrm{play},1} = N_1 / r_{\mathrm{spk}}$ hides generation and synthesis of the remainder:</p>
+</li>
 </ol>
 <p id="eq-12-7" class="equation-anchor">$$\Delta L_{\mathrm{chunk}} = \frac{N_{\mathrm{sent}} - N_1}{r_{\mathrm{LLM}}}, \qquad T_{\mathrm{ready},2} \le \frac{N_1}{r_{\mathrm{spk}}} \tag{12-7}$$</p>
 <p>Relative to chunk 1 playout start, chunk 2 readiness is $T_{\mathrm{ready},2} = (N_{\mathrm{sent}} - N_1)(1/r_{\mathrm{LLM}} + \mathrm{RTF}/r_{\mathrm{spk}})$, since matching TTS <code>TTFB</code> offsets cancel between chunks. In <code>E12-03</code> ($r_{\mathrm{LLM}} = 35\ \mathrm{words/s}$, <code>100 ms</code> TTFB, $r_{\mathrm{spk}} = 2.6\ \mathrm{words/s}$), flushing the opening 4 words cuts first-audio delay from <strong><code>500.0 ms</code></strong> to <strong><code>214.3 ms</code></strong> (<strong><code>285.7 ms</code></strong> saved), while its <code>1.54 s</code> playback window comfortably hides the <code>862.6 ms</code> needed to prepare the rest.</p>
@@ -1642,8 +1644,8 @@ M^* &= \max\!\left(\frac{F_{\mathrm{ops}}}{c_{\mathrm{API}}-c_{\mathrm{comp}}-c_
 <h4 id="h4-hierarchical-opentelemetry-tracing-i">Hierarchical OpenTelemetry Tracing &amp; Independent Edge Stereo Forensics</h4>
 <p>Production observability cross-verifies <strong>server-side code telemetry</strong> against <strong>edge acoustic ground truth</strong>:</p>
 <ol>
-<li><strong>Hierarchical OpenTelemetry (OTel) Span Trees</strong>: LiveKit Agents (aligned with OTel GenAI conventions and automatic <code>lk.pii.*</code> scrubbing) and Pipecat (<code>setup_tracing()</code>) export structured traces to Langfuse, Arize Phoenix, or Datadog. On our <strong>"flight rebooking"</strong> call, one complete turn span tree looks like this:</li>
-</ol>
+<li>
+<p><strong>Hierarchical OpenTelemetry (OTel) Span Trees</strong>: LiveKit Agents (aligned with OTel GenAI conventions and automatic <code>lk.pii.*</code> scrubbing) and Pipecat (<code>setup_tracing()</code>) export structured traces to Langfuse, Arize Phoenix, or Datadog. On our <strong>"flight rebooking"</strong> call, one complete turn span tree looks like this:</p>
 <pre><code class="language-text">voice_session (codec=opus, room=flight_9021)
  └─ conversation_turn #1 (v2v_otel=450 ms, s_var_top=llm:48%)
      ├─ vad.end_of_speech        [0–90 ms]
@@ -1652,8 +1654,10 @@ M^* &= \max\!\left(\frac{F_{\mathrm{ops}}}{c_{\mathrm{API}}-c_{\mathrm{comp}}-c_
      ├─ llm.generate             [186–340 ms] cached_tokens=4200, tool=search_flight
      └─ tts.synthesize           [340–450 ms] chars_gen=110, chars_played=34 (waste=223%)
 </code></pre>
-<ol start="2">
-<li><strong>Edge Dual-Channel Stereo Forensics &amp; Independent Energy Clock</strong>: Server OTel suffers one fundamental physical blind spot—the server only knows when bytes hit its NIC, never <strong>when sound actually exits the caller's speaker</strong> after WAN transit, adaptive jitter buffering, and OS audio rendering, nor can it independently disprove phantom transcripts.</li>
+</li>
+<li>
+<p><strong>Edge Dual-Channel Stereo Forensics &amp; Independent Energy Clock</strong>: Server OTel suffers one fundamental physical blind spot—the server only knows when bytes hit its NIC, never <strong>when sound actually exits the caller's speaker</strong> after WAN transit, adaptive jitter buffering, and OS audio rendering, nor can it independently disprove phantom transcripts.</p>
+</li>
 </ol>
 <p>Production acceptance tests record <strong>dual-channel stereo ground truth</strong> at the edge media bridge: <strong>Left (<code>Ch0</code>)</strong> captures pure post-AEC/NS user uplink (exactly what the model heard), while <strong>Right (<code>Ch1</code>)</strong> captures pure agent downlink (exactly what played prior to interruption flush). An offline <strong>independent frame-energy judge</strong> (<code>10 ms</code> hop) extracts three irrefutable physical metrics plus the server blind-spot gap:</p>
 <p id="eq-12-21" class="equation-anchor">$$\begin{aligned}
@@ -1790,7 +1794,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>Relative latency reduction</strong>: $1 - 295.0 / 785.0 = 490.0 / 785.0 = \mathbf{62.42\%}$.</li>
 <li><strong>Takeaway &amp; common pitfall</strong>: Native S2S wins primarily by removing text finalization and inter-module serialization hops rather than magic single-step speed. Never promise this sum of medians as production <code>P50</code> or <code>P95</code>—see the stark reversal in <code>E12-02</code>.</li>
 </ol>
@@ -1849,7 +1853,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 </tr>
 </tbody>
 </table></div>
-<ol start="3">
+<ol>
 <li><strong>Takeaway &amp; common pitfall</strong>: Typical cascade <code>P95 / median sum = 927.6 / 785.0 = 1.182×</code>, causing over half of turns to breach an <code>800 ms</code> SLA despite an apparently safe median sum. Always sign off on end-to-end <code>P95 / P99</code>.</li>
 </ol>
 </details>
@@ -1876,9 +1880,13 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<p>Net TTFA savings equal $500.0 - 214.3 = \mathbf{285.7\ \mathrm{ms}}$. The opening 4 words play for $4 / 2.6 \times 1000 = \mathbf{1{,}538.5\ \mathrm{ms}}$, effortlessly hiding the <strong><code>862.6 ms</code></strong> (<code>285.7 ms</code> LLM + <code>576.9 ms</code> TTS) required to prepare the remaining 10 words.</p>
-<ol start="3">
-<li><strong>Takeaway</strong>: Pairing these two pure-software optimizations removes over <code>400 ms</code> from cascade latency for under <code>17%</code> extra cheap text compute.</li>
+<ol>
+<li>
+<p><strong>Seamless handoff check</strong>: Net TTFA savings equal $500.0 - 214.3 = \mathbf{285.7\ \mathrm{ms}}$. The opening 4 words play for $4 / 2.6 \times 1000 = \mathbf{1{,}538.5\ \mathrm{ms}}$, effortlessly hiding the <strong><code>862.6 ms</code></strong> (<code>285.7 ms</code> LLM + <code>576.9 ms</code> TTS) required to prepare the remaining 10 words.</p>
+</li>
+<li>
+<p><strong>Takeaway</strong>: Pairing these two pure-software optimizations removes over <code>400 ms</code> from cascade latency for under <code>17%</code> extra cheap text compute.</p>
+</li>
 </ol>
 </details>
 <p><a id="e12-04"></a></p>
@@ -1896,7 +1904,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>WebSocket (TCP HoL blocking)</strong>:<ul>
 <li><strong>At <code>2%</code> loss</strong>: TCP <code>P95</code> climbs to <strong><code>208.0 ms</code></strong> (<code>2.60×</code> WebRTC);</li>
 <li><strong>At <code>5%</code> loss</strong>: TCP <code>P95</code> jumps to <strong><code>248.0 ms</code></strong> (<strong><code>3.10×</code></strong> WebRTC), <code>P99</code> hits <strong><code>353.6 ms</code></strong>, and the 30-second stream suffers <strong><code>61</code> audible freezes</strong>.</li>
@@ -1946,7 +1954,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>Takeaway &amp; common pitfall</strong>: A <code>+1.00 dB</code> waveform SNR gain looks modest on paper, yet cutting LSD from <code>0.79</code> to <code>0.46 dB</code> and slashing boundary click MSE by <strong><code>75.46%</code></strong> (<code>92.70%</code> on the companion WAV pair) transforms perceived smoothness—audition <code>ch12_loss5_zerofill.wav</code> vs. <code>ch12_loss5_linear_plc.wav</code> directly.</li>
 </ol>
 </details>
@@ -1965,7 +1973,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>Channel truncation comparison</strong>:<ul>
 <li><strong>Bluetooth HFP 1.6 mSBC (<code>7 kHz</code> wideband)</strong>: Passband fully covers the sibilant burst, retaining <strong><code>100.0%</code></strong> of fricative energy;</li>
 <li><strong>PSTN G.711 &amp; Bluetooth HFP 1.5 CVSD (<code>3.4 kHz</code> narrowband)</strong>: The <code>3.4 kHz</code> brick wall wipes out the band completely, dropping survival to <strong><code>0.0%</code></strong> (<strong><code>-112.76 dB</code> at the numerical floor</strong> attenuation).</li>
@@ -2013,7 +2021,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 </tr>
 </tbody>
 </table></div>
-<ol start="3">
+<ol>
 <li><strong>Takeaway &amp; common pitfall</strong>: Across a <code>26 dB</code> level drop, linear PCM loses <code>24.86 dB</code> SQNR while $\mu$-law slips only <code>2.73 dB</code>, winning by <strong><code>+17.48 dB</code></strong> on quiet consonants. Treating raw telephony $\mu$-law bytes as linear PCM causes severe distortion.</li>
 </ol>
 </details>
@@ -2036,7 +2044,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>48-tap NLMS cold-start convergence</strong>: Opening <code>250 ms</code> transient ERLE averages only <strong><code>8.94 dB</code></strong>, before converging to <strong><code>29.11 dB</code></strong> over the final <code>250 ms</code>.</li>
 </ol>
 </details>
@@ -2055,7 +2063,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>Rollback granularity comparison (<a class="eq-ref" href="#eq-12-10">Eq. (12-10)</a>)</strong>:<ul>
 <li><strong>OpenAI <code>audio_end_ms</code> ($\theta_{\mathrm{cov}} = 50\%$)</strong>: Word 6 ends at <code>1,999.8 ms</code> (kept); word 7 plays only $(2{,}150.0 - 1{,}999.8) / 333.3 = 45.1\% \lt  50\%$ (pruned) $\implies$ retains <strong><code>6</code> words</strong>, <code>0</code> phantom words;</li>
 <li><strong>Twilio <code>mark</code> rollback</strong>: <code>m0</code> (words 1–4) finishes at <code>1,333.2 ms</code> (acked), while <code>m1</code> (words 5–8, ending <code>2,666.4 ms</code>) is unacked $\implies$ conservatively retains <strong><code>4</code> words</strong>, <code>0</code> phantom words.</li>
@@ -2086,7 +2094,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong><code>900 ms</code> (<code>c_flight</code>, <code>WHEN_IDLE</code>)</strong>: Because the agent is mid-sentence, the result queues until playback finishes.</li>
 <li><strong><code>1100 ms</code> (<code>c_fraud</code>, <code>INTERRUPT</code>)</strong>: High-priority fraud alert preempts speech immediately and announces aloud.</li>
 <li><strong><code>2800 ms</code> filler watchdog</strong>: <code>c_slow</code> has waited $2800 - 1200 = 1600 \ge 1500\ \mathrm{ms}$, so only <code>c_slow</code> emits a transitional holding filler.</li>
@@ -2114,7 +2122,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>Chunk-structure accounting (<a class="eq-ref" href="#eq-12-1">Eq. (12-1)</a>)</strong>:<ul>
 <li>10 chunks in total: <code>listen</code> 4, <code>speak</code> 5, <code>interrupt</code> 1;</li>
 <li>$N_{\mathrm{tot}} = 0 + 8 + 4 + 0 + 0 + 12 + 0 + 6 + 0 + 9 = \mathbf{39}$ text tokens, with $N_t = 0$ in 5 chunks;</li>
@@ -2182,7 +2190,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 </tr>
 </tbody>
 </table></div>
-<ol start="3">
+<ol>
 <li><strong>Takeaway</strong>: Text LLMs account for just <code>1%–2%</code> of cascaded spend; tightening TTS pre-buffering and migrating to direct SIP trunking saves far more than shrinking the text model.</li>
 </ol>
 </details>
@@ -2210,7 +2218,8 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
+<li><strong>10-turn cached vs. cache-busted baseline</strong>: <strong><code>$0.0431/min</code></strong> cached vs. <strong><code>$0.1520/min</code></strong> cache-busted (<strong><code>3.52×</code></strong>).</li>
 <li><strong>25 rapid turns cache-busted</strong>: $\Delta_{\mathrm{hist}} = 48 + 96 = 144$, so re-sent history jumps to $300 \times 144 = 43{,}200$ tokens ($\$1.3824$) + fresh/out audio $\$0.1920$ + text $\$0.1096$ = $\$1.6840$ $\implies$ <strong><code>$0.3368/min</code></strong> (<strong><code>7.81×</code></strong> the cached 10-turn baseline!).</li>
 <li><strong>Economy and two-tier examples.</strong> Cached <code>mini</code> costs <strong><code>$0.0134/min</code></strong>, while continuous 10-turn <code>gpt-live-1.1</code> combines <code>$0.0500/min</code> active frontend with a fixed <code>$0.0080/min</code> backend allowance for <strong><code>$0.0580/min</code></strong>. The 10-minute, 20-turn script example also changes the backend prompt from 2,000 to 1,500 tokens and the output from 160 to 150 tokens per turn. Gemini 4 Live runs <code>$0.0540/min</code> versus <code>gpt-live-1.1</code> at <code>$0.0563/min</code> cached and <code>$0.0755/min</code> uncached.</li>
 </ol>
@@ -2239,7 +2248,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>40 turns with sliding compression</strong>: Triggering above <code>25,000</code> compacts media history back to <code>7,000</code> tokens, trimming re-sent audio to <code>527,450</code> tokens and pulling cost back to <strong><code>$0.0930/min</code></strong>—saving <strong><code>31.98%</code></strong>.</li>
 <li><strong><code>1 FPS</code> low-resolution video tax</strong>: At <code>1 FPS × 70 = 2,100</code> video tokens per <code>30 s</code> turn, fresh plus re-sent video over 10 turns totals $(10 + 45) \times 2{,}100 = 115{,}500$ tokens (<code>$0.1155</code>), adding <strong><code>+$0.0231/min</code></strong>.</li>
 </ol>
@@ -2264,7 +2273,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>Pure compute unit cost &amp; low-volume HA floor</strong>:<ul>
 <li>Continuous duplex FP16: $3.50 / (60 \times 4.5 \times 0.35) = \mathbf{\$0.0370/\mathrm{min}}$;</li>
 <li>Decoupled FP8 <code>vLLM-Omni</code>: $3.50 / (60 \times 42 \times 0.35) \approx \mathbf{\$0.0040/\mathrm{min}}$;</li>
@@ -2298,7 +2307,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>Random latency.</strong> Let $S$ be the standard normal survival function and $z=\ln(451/155)/0.25$. Integrating the excess gives hit mean $1+mS(z-0.25)-451S(z)=1.000246$ ms. Weight hit and miss means by their probabilities. For completion rates use $P(Q\lt 550)$ and $P(Q\lt 100)$. The 50% and 85% cases give 80.4602 ms with 51.99% and 24.8382 ms with 85.60%. At 85%, 4,000 trials with seed 1016 yield median 1.0 ms, mean 24.2 ms and 85.95% completion.</li>
 </ol>
 </details>
@@ -2352,7 +2361,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 </tr>
 </tbody>
 </table></div>
-<ol start="3">
+<ol>
 <li><strong>Common pitfall</strong>: Lumping polite backchannels ("mm-hmm") and genuine corrections into one aggregate "interruption rate" masks catastrophic false-stop rates behind high recall.</li>
 </ol>
 </details>
@@ -2371,7 +2380,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<ol start="2">
+<ol>
 <li><strong>Server OTel edge blind spot</strong>: $\Delta_{\mathrm{blind}} = 560.0 - 450.0 = \mathbf{110.0\ \mathrm{ms}}$—capturing the downlink network, jitter buffer, and OS render gap between server packet dispatch (<code>1.35 s</code>) and acoustic onset (<code>1.46 s</code>).</li>
 <li><strong>True barge-in stop &amp; overlap</strong>: User Turn 2 starts at <code>2.10 s</code> and agent audio silences at <code>2.32 s</code> $\implies T_{\mathrm{barge}}^{\mathrm{true}} = T_{\mathrm{ovl}} = (2.32 - 2.10) \times 1000 = \mathbf{220.0\ \mathrm{ms}}$.</li>
 </ol>
@@ -2415,7 +2424,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
     <nav class="pager" aria-label="Chapter Pagination"><a href="11_full-duplex-dialogue.html">← Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a><a href="13_streaming-serving-edge.html">Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b1f4e489f247</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>2e6b55d086d0</code></div>
     </footer>
   </main>
 </div>

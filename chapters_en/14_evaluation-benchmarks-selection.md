@@ -1139,9 +1139,9 @@ Separate three states: `PASS` (unrestricted), `WARN` (currently valid, requires 
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Revenue cap**: `LTX-2` is **`WARN`** at USD 3M ARR (track threshold) and flips to **`BLOCK`** at USD 25M ARR.
-3. **Strict OSI policy**: Custom-AUP `Gemma 3n` hits **`BLOCK`**; Apache-2.0 `Gemma 4` (audio tiers) scores **`PASS`**.
-4. **Inside LiveKit runtime**: `livekit-turn-detector` relaxes from cross-framework `BLOCK` to lock-in **`WARN`**.
+1. **Revenue cap**: `LTX-2` is **`WARN`** at USD 3M ARR (track threshold) and flips to **`BLOCK`** at USD 25M ARR.
+2. **Strict OSI policy**: Custom-AUP `Gemma 3n` hits **`BLOCK`**; Apache-2.0 `Gemma 4` (audio tiers) scores **`PASS`**.
+3. **Inside LiveKit runtime**: `livekit-turn-detector` relaxes from cross-framework `BLOCK` to lock-in **`WARN`**.
 
 **Common Pitfall**: Treating compliance as a one-time onboarding spreadsheet—crossing USD 10M ARR or moving from cloud to edge silently breaks previously valid components.
 

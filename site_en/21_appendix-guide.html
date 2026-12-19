@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b1f4e489f247">
+<meta name="tutorial-source-digest" content="2e6b55d086d0">
 <title>Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -927,44 +927,46 @@ window.MathJax = {
 <h3 id="sec-21-3-1">21.3.1 Core Quantitative Triage Equations</h3>
 <p>When automating on-call alerts (mirroring <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a>), the eight equations below define the exact mathematical thresholds isolating all six fault layers:</p>
 <ol>
-<li><strong>Layer 1 echo self-trigger criterion and high-frequency fricative retention ratio</strong>: Given loudspeaker power $P_{\mathrm{ref}}$, Echo Return Loss Enhancement $\mathrm{ERLE}_{\mathrm{dB}}$, and uplink VAD threshold $\theta_{\mathrm{vad}}$, self-interruption loops ignite whenever residual echo crosses $\theta_{\mathrm{vad}}$. Across the fricative band $[f_1, f_2] = [4.0, 7.5]\ \mathrm{kHz}$, channel cutoff $f_c$ yields retained energy ratio $\eta_{\mathrm{fric}}(f_c)$:</li>
-</ol>
+<li>
+<p><strong>Layer 1 echo self-trigger criterion and high-frequency fricative retention ratio</strong>: Given loudspeaker power $P_{\mathrm{ref}}$, Echo Return Loss Enhancement $\mathrm{ERLE}_{\mathrm{dB}}$, and uplink VAD threshold $\theta_{\mathrm{vad}}$, self-interruption loops ignite whenever residual echo crosses $\theta_{\mathrm{vad}}$. Across the fricative band $[f_1, f_2] = [4.0, 7.5]\ \mathrm{kHz}$, channel cutoff $f_c$ yields retained energy ratio $\eta_{\mathrm{fric}}(f_c)$:</p>
 <p id="eq-21-1" class="equation-anchor">$$P_{\mathrm{echo}} = P_{\mathrm{ref}}\,10^{-\mathrm{ERLE}_{\mathrm{dB}}/10} \ge \theta_{\mathrm{vad}}, \qquad \eta_{\mathrm{fric}}(f_c) = \frac{\sum_{f_k \in [f_1, f_2],\, f_k \le f_c} |X[k]|^2}{\sum_{f_k \in [f_1, f_2]} |X[k]|^2} \tag{21-1}$$</p>
-<ol start="2">
-<li><strong>Layer 2 tonal pitch RMSE in cents and chunk-boundary click level</strong>: Human pitch perception follows a logarithmic cent scale ($1200\ \mathrm{cents} = 1\ \mathrm{octave}$), while streaming boundary clicks are quantified by the adjacent-sample first difference. Note that <a class="eq-ref" href="#eq-21-1">Eq. (21-1)</a> measures a <strong>power</strong> ratio via $10\log_{10}$, whereas <a class="eq-ref" href="#eq-21-2">Eq. (21-2)</a> measures an <strong>amplitude</strong> jump via $20\log_{10}$ (since power scales with amplitude squared):</li>
-</ol>
+</li>
+<li>
+<p><strong>Layer 2 tonal pitch RMSE in cents and chunk-boundary click level</strong>: Human pitch perception follows a logarithmic cent scale ($1200\ \mathrm{cents} = 1\ \mathrm{octave}$), while streaming boundary clicks are quantified by the adjacent-sample first difference. Note that <a class="eq-ref" href="#eq-21-1">Eq. (21-1)</a> measures a <strong>power</strong> ratio via $10\log_{10}$, whereas <a class="eq-ref" href="#eq-21-2">Eq. (21-2)</a> measures an <strong>amplitude</strong> jump via $20\log_{10}$ (since power scales with amplitude squared):</p>
 <p id="eq-21-2" class="equation-anchor">$$\mathrm{RMSE}_{\mathrm{cents}} = \sqrt{\frac{1}{N}\sum_{t=1}^{N}\left(1200\log_2\frac{\hat{f}_0[t]}{f_0[t]}\right)^2}, \qquad \mathrm{Click}_{\mathrm{dB}} = 20\log_{10}\!\big\lvert y[M] - y[M-1]\big\rvert \tag{21-2}$$</p>
-<ol start="3">
-<li><strong>Layer 3 3D TMRoPE integer-truncation clock drift and cross-book AV sync convention</strong>: Flooring 2 fps video ($500\ \mathrm{ms}$/frame) onto a $40\ \mathrm{ms}$ clock grid (exact spacing $12.5$ ticks/frame) as $12$ ticks/frame ($480\ \mathrm{ms}$) accumulates linear AV skew that rapidly breaches the tight ITU-R BT.1359 / EBU R37 lip-sync window:</li>
-</ol>
+</li>
+<li>
+<p><strong>Layer 3 3D TMRoPE integer-truncation clock drift and cross-book AV sync convention</strong>: Flooring 2 fps video ($500\ \mathrm{ms}$/frame) onto a $40\ \mathrm{ms}$ clock grid (exact spacing $12.5$ ticks/frame) as $12$ ticks/frame ($480\ \mathrm{ms}$) accumulates linear AV skew that rapidly breaches the tight ITU-R BT.1359 / EBU R37 lip-sync window:</p>
 <p id="eq-21-3" class="equation-anchor">$$\Delta t_{\mathrm{skew}}(k) = \big\lvert k\cdot 500 - k\cdot \lfloor 500 / 40 \rfloor \cdot 40 \big\rvert = 20\,k\ \mathrm{ms} \tag{21-3}$$</p>
 <blockquote>
 <p><strong>Unified ITU-R BT.1359 vs. EBU R37 Sign Convention</strong>: <a href="08_music-sfx-av-generation.html#sec-8-3">Chapter 8 §8.3</a> Eq. <code>(8-12)</code>, <a href="18_embodied-av-avatars-gui-agents.html#sec-18-2-1">Chapter 18 §18.2.1</a> Eq. <code>(18-4)</code>, and this appendix all adopt the identical <strong>ITU-R BT.1359 / EBU R37 audio-lead convention</strong> $\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ (negative = audio lags video, positive = audio leads video), yielding detectability $[-125, +45]\ \mathrm{ms}$ and EBU R37 tight avatar window $[-60, +40]\ \mathrm{ms}$. Only the script lag variable $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{sync}} \in [-45, +125]\ \mathrm{ms}$ takes the opposite sign; both describe the exact same asymmetric psychoacoustic window.</p>
 </blockquote>
-<ol start="4">
-<li><strong>Layer 4 GRPO zero-variance collapse probability and Audio-CoT attention dilution</strong>: For independent rollouts with binary pass rate $p$ and group size $G$, the first expression gives the probability of zero reward variance. For $N_{\mathrm{aud}}$ audio tokens competing against a text chain of length $L_{\mathrm{cot}}$, the equal-weight audio share provides a baseline. Learned attention can assign a smaller share:</li>
-</ol>
+</li>
+<li>
+<p><strong>Layer 4 GRPO zero-variance collapse probability and Audio-CoT attention dilution</strong>: For independent rollouts with binary pass rate $p$ and group size $G$, the first expression gives the probability of zero reward variance. For $N_{\mathrm{aud}}$ audio tokens competing against a text chain of length $L_{\mathrm{cot}}$, the equal-weight audio share provides a baseline. Learned attention can assign a smaller share:</p>
 <p id="eq-21-4" class="equation-anchor">$$P_{\mathrm{collapse}}(p, G) = p^G + (1 - p)^G, \qquad \alpha_{\mathrm{aud}}(L_{\mathrm{cot}}) = \frac{N_{\mathrm{aud}}}{N_{\mathrm{aud}} + L_{\mathrm{cot}}} \tag{21-4}$$</p>
-<ol start="5">
-<li><strong>Layer 5 faster-than-real-time phantom token ratio and generation-fencing admission</strong>: When streaming TTS generates ahead at $\mathrm{RTF}_{\mathrm{tts}} \lt  1$ and the user interrupts at wall-clock time $t_{\mathrm{barge}}$, unplayed phantom history reaches $1 - \mathrm{RTF}_{\mathrm{tts}}$. An async tool callback $(j, r, b_{\mathrm{fork}})$ is admitted only if the task is not cancelled and it is either a read-only fork or matches active ledger generation $g_j$ (matching Chapter 12 Eq. <code>(12-2)</code>):</li>
-</ol>
+</li>
+<li>
+<p><strong>Layer 5 faster-than-real-time phantom token ratio and generation-fencing admission</strong>: When streaming TTS generates ahead at $\mathrm{RTF}_{\mathrm{tts}} \lt  1$ and the user interrupts at wall-clock time $t_{\mathrm{barge}}$, unplayed phantom history reaches $1 - \mathrm{RTF}_{\mathrm{tts}}$. An async tool callback $(j, r, b_{\mathrm{fork}})$ is admitted only if the task is not cancelled and it is either a read-only fork or matches active ledger generation $g_j$ (matching Chapter 12 Eq. <code>(12-2)</code>):</p>
 <p id="eq-21-5" class="equation-anchor">$$\begin{aligned}
-\rho_{\mathrm{phantom}} &= \frac{t_{\mathrm{barge}} / \mathrm{RTF}_{\mathrm{tts}} - t_{\mathrm{barge}}}{t_{\mathrm{barge}} / \mathrm{RTF}_{\mathrm{tts}}} = 1 - \mathrm{RTF}_{\mathrm{tts}}, \\
-\mathrm{Accept}(e) &\iff \bigl(\sigma_j \neq \mathrm{cancelled}\bigr) \land \Bigl(\bigl(b_{\mathrm{fork}} = 1\bigr) \lor \bigl(r = g_j\bigr)\Bigr)
-\end{aligned} \tag{21-5}$$</p>
-<ol start="6">
-<li><strong>Layer 5 serial V2V variance decomposition.</strong> Sum stage latencies $L_{\mathrm{V2V}}=\sum_{m=1}^{M} L_m$ within each trial before taking quantiles. Here the total median exceeds the sum of stage medians. Independent right-skewed variables need not give strict inequality. Suppose each of two independent stages takes $1$ with probability $90\%$ and $10$ otherwise. The total equals $2$ with probability $81\%$, so both calculations give $2$. Population variances add for independent stages with finite variance.</li>
-</ol>
+    \rho_{\mathrm{phantom}} &= \frac{t_{\mathrm{barge}} / \mathrm{RTF}_{\mathrm{tts}} - t_{\mathrm{barge}}}{t_{\mathrm{barge}} / \mathrm{RTF}_{\mathrm{tts}}} = 1 - \mathrm{RTF}_{\mathrm{tts}}, \\
+    \mathrm{Accept}(e) &\iff \bigl(\sigma_j \neq \mathrm{cancelled}\bigr) \land \Bigl(\bigl(b_{\mathrm{fork}} = 1\bigr) \lor \bigl(r = g_j\bigr)\Bigr)
+    \end{aligned} \tag{21-5}$$</p>
+</li>
+<li>
+<p><strong>Layer 5 serial V2V variance decomposition.</strong> Sum stage latencies $L_{\mathrm{V2V}}=\sum_{m=1}^{M} L_m$ within each trial before taking quantiles. Here the total median exceeds the sum of stage medians. Independent right-skewed variables need not give strict inequality. Suppose each of two independent stages takes $1$ with probability $90\%$ and $10$ otherwise. The total equals $2$ with probability $81\%$, so both calculations give $2$. Population variances add for independent stages with finite variance.</p>
 <p id="eq-21-6" class="equation-anchor">$$\operatorname{Var}(L_{\mathrm{V2V}}) = \sum_{m=1}^{M}\operatorname{Var}(L_m), \qquad s_m^{\mathrm{var}} = \frac{\operatorname{Var}(L_m)}{\operatorname{Var}(L_{\mathrm{V2V}})} \tag{21-6}$$</p>
-<ol start="7">
-<li><strong>Layer 6 $O(K^2)$ quadratic billing law under multi-turn prefix-cache misses</strong>: Over $K$ turns adding $\Delta N$ audio input tokens per turn at fresh price $p_{\mathrm{in}}$ vs. cached price $p_{\mathrm{cache}} \ll p_{\mathrm{in}}$, breaking prefix caching bills 1 share on turn 1, 2 shares on turn 2, and $K$ shares on turn $K$, exploding cumulative input as $1 + 2 + \dots + K = \frac{1}{2}K(K+1)$ (at $K = 20$ turns, <code>210</code> shares—<code>10.5×</code> the <code>20</code> fresh shares):</li>
-</ol>
+</li>
+<li>
+<p><strong>Layer 6 $O(K^2)$ quadratic billing law under multi-turn prefix-cache misses</strong>: Over $K$ turns adding $\Delta N$ audio input tokens per turn at fresh price $p_{\mathrm{in}}$ vs. cached price $p_{\mathrm{cache}} \ll p_{\mathrm{in}}$, breaking prefix caching bills 1 share on turn 1, 2 shares on turn 2, and $K$ shares on turn $K$, exploding cumulative input as $1 + 2 + \dots + K = \frac{1}{2}K(K+1)$ (at $K = 20$ turns, <code>210</code> shares—<code>10.5×</code> the <code>20</code> fresh shares):</p>
 <p id="eq-21-7" class="equation-anchor">$$\begin{aligned}
-C_{\mathrm{miss}} &= \frac{K(K+1)}{2}\,\Delta N\, p_{\mathrm{in}} + K\, N_{\mathrm{out}}\, p_{\mathrm{out}}, \\
-C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\, p_{\mathrm{cache}} + K\, N_{\mathrm{out}}\, p_{\mathrm{out}}
-\end{aligned} \tag{21-7}$$</p>
-<ol start="8">
-<li><strong>Layer 6 monthly breakeven call volume between commercial APIs and self-hosted GPUs</strong>: With API rate $c_{\mathrm{api}}$, self-hosted marginal compute $c_{\mathrm{self}}$, and monthly fixed cluster + MLOps cost $F_{\mathrm{mo}}$, self-hosting wins strictly above:</li>
+    C_{\mathrm{miss}} &= \frac{K(K+1)}{2}\,\Delta N\, p_{\mathrm{in}} + K\, N_{\mathrm{out}}\, p_{\mathrm{out}}, \\
+    C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\, p_{\mathrm{cache}} + K\, N_{\mathrm{out}}\, p_{\mathrm{out}}
+    \end{aligned} \tag{21-7}$$</p>
+</li>
+<li>
+<p><strong>Layer 6 monthly breakeven call volume between commercial APIs and self-hosted GPUs</strong>: With API rate $c_{\mathrm{api}}$, self-hosted marginal compute $c_{\mathrm{self}}$, and monthly fixed cluster + MLOps cost $F_{\mathrm{mo}}$, self-hosting wins strictly above:</p>
+</li>
 </ol>
 <p id="eq-21-8" class="equation-anchor">$$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\mathrm{min/month}) \tag{21-8}$$</p>
 <figure id="fig-84" class="book-figure"><a class="figure-original" href="../figures_en/fig84_appb_fault_triage_latency_budget.png" title="Open full-size figure"><img alt="Figure 84: Six-layer voice agent fault attribution latency budgets and variance decomposition comparison" src="../figures_en/fig84_appb_fault_triage_latency_budget.png" /></a><figcaption>Figure 84: Six-layer voice agent fault attribution latency budgets and variance decomposition comparison</figcaption></figure>
@@ -1929,7 +1931,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="20_appendix-symbols-math.html">← Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a><a href="22_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand) →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b1f4e489f247</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>2e6b55d086d0</code></div>
     </footer>
   </main>
 </div>
