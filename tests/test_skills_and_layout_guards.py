@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+import math
 from pathlib import Path
 import re
 import shutil
@@ -13,7 +14,7 @@ from unittest import mock
 
 import matplotlib
 matplotlib.use("Agg")
-from matplotlib.patches import FancyBboxPatch
+from matplotlib.patches import Circle, Ellipse, FancyBboxPatch
 import matplotlib.pyplot as plt
 from matplotlib.transforms import Bbox
 
@@ -246,10 +247,8 @@ class TestSkillsAndLayoutGuards(unittest.TestCase):
             ax.set_xlim(0.0, 1.0)
             ax.set_ylim(0.0, 1.0)
             ax.axis("off")
-            # (a) Directly overlapping text labels
             ax.text(0.25, 0.78, "Overlapping Alpha", ha="center", va="center", fontsize=11)
             ax.text(0.25, 0.78, "Overlapping Beta", ha="center", va="center", fontsize=11)
-            # (b) Long text overflowing a compact FancyBboxPatch container
             box = FancyBboxPatch(
                 (0.42, 0.22),
                 0.12,
@@ -332,7 +331,6 @@ class TestSkillsAndLayoutGuards(unittest.TestCase):
     def test_staged_lint_runs_in_isolation(self) -> None:
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
-            # Reuse the publication inventory without copying media or rendering pages.
             for pattern in _extract_stage_patterns():
                 if not pattern.endswith(".py") and pattern != "scripts/book_manifest.json":
                     continue
@@ -388,6 +386,290 @@ class TestSkillsAndLayoutGuards(unittest.TestCase):
             for skill in sorted(EXPECTED_SKILLS):
                 with self.subTest(doc=rel, skill=skill):
                     self.assertIn(skill, content)
+
+    def test_audit_layout_circle_container_overflow_and_geometric_circle_exemption(self) -> None:
+        fig, ax = plt.subplots(figsize=(8.0, 4.0), dpi=100)
+        try:
+            ax.set_xlim(0.0, 1.0)
+            ax.set_ylim(0.0, 1.0)
+            ax.set_aspect("equal")
+            ax.axis("off")
+
+            c_overflow = Circle(
+                (0.25, 0.5), 0.08, facecolor="#eef4ff", edgecolor="#1e3a8a", lw=1.2, zorder=1
+            )
+            c_fit = Circle(
+                (0.55, 0.5), 0.14, facecolor="#eef4ff", edgecolor="#1e3a8a", lw=1.2, zorder=1
+            )
+            c_hollow = Circle(
+                (0.82, 0.5), 0.06, fill=False, edgecolor="#1e3a8a", ls="--", lw=1.0, zorder=1
+            )
+            for patch in (c_overflow, c_fit, c_hollow):
+                ax.add_patch(patch)
+
+            ax.text(
+                0.25, 0.5, "Wide Label Overflowing Circle",
+                ha="center", va="center", fontsize=9.0, zorder=2,
+            )
+            ax.text(0.55, 0.5, "OK", ha="center", va="center", fontsize=9.0, zorder=2)
+            ax.text(
+                0.82, 0.5, "Orbit Reference Ring",
+                ha="center", va="center", fontsize=9.0, zorder=2,
+            )
+
+            fig.canvas.draw()
+            renderer = fig.canvas.get_renderer()
+            containers = afl._collect_container_patches(fig, renderer, is_concept=True)
+            container_patches = [p for p, _bb in containers]
+            self.assertIn(c_overflow, container_patches)
+            self.assertIn(c_fit, container_patches)
+            self.assertNotIn(c_hollow, container_patches)
+
+            items = afl._collect_visible_texts(fig, renderer)
+            findings = afl._check_2d_box_containment(
+                fig, renderer, "fig999_concept_circle.png", "en", is_concept=True, items=items
+            )
+            details = "\n".join(f.detail for f in findings if f.category == "BOX-OVERFLOW" and f.severity == "ERROR")
+            self.assertIn("Wide Label Overflowing Circle", details)
+            self.assertIn("Circle", details)
+            self.assertNotIn("'OK'", details)
+            self.assertNotIn("Orbit Reference Ring", details)
+        finally:
+            plt.close(fig)
+
+    def test_audit_layout_circle_chord_overflow_caught_inside_bounding_square(self) -> None:
+        fig, ax = plt.subplots(figsize=(6.0, 6.0), dpi=100)
+        try:
+            ax.set_xlim(0.0, 1.0)
+            ax.set_ylim(0.0, 1.0)
+            ax.set_aspect("equal")
+            ax.axis("off")
+
+            circle = Circle(
+                (0.5, 0.5), 0.30, facecolor="#eef4ff", edgecolor="#1e3a8a", lw=1.2, zorder=1
+            )
+            ax.add_patch(circle)
+            txt = ax.text(
+                0.5, 0.5, "Wide Chord Overflow Label",
+                ha="center", va="center", fontsize=11.0, zorder=2,
+            )
+
+            fig.canvas.draw()
+            renderer = fig.canvas.get_renderer()
+            cb = circle.get_window_extent(renderer)
+            tb0 = txt.get_window_extent(renderer)
+            ccx = 0.5 * (float(cb.x0) + float(cb.x1))
+            ccy = 0.5 * (float(cb.y0) + float(cb.y1))
+            r_px = 0.5 * min(float(cb.width), float(cb.height))
+            target_y1_px = ccy + 0.82 * r_px
+            target_cy_px = target_y1_px - 0.5 * float(tb0.height)
+            _, target_cy_data = ax.transData.inverted().transform((ccx, target_cy_px))
+            txt.set_position((0.5, target_cy_data))
+
+            fig.canvas.draw()
+            tb = txt.get_window_extent(renderer)
+            dy = abs(float(tb.y1) - ccy)
+            chord_half_w = math.sqrt(max(r_px**2 - dy**2, 0.0))
+            dx_max = max(ccx - float(tb.x0), float(tb.x1) - ccx)
+
+            self.assertGreater(float(tb.x0), float(cb.x0))
+            self.assertLess(float(tb.x1), float(cb.x1))
+            self.assertGreater(dx_max - chord_half_w, 4.0)
+
+            items = afl._collect_visible_texts(fig, renderer)
+            findings = afl._check_2d_box_containment(
+                fig, renderer, "fig998_concept_chord.png", "en", is_concept=True, items=items
+            )
+            self.assertTrue(
+                any(
+                    f.category == "BOX-OVERFLOW"
+                    and f.severity == "ERROR"
+                    and "Wide Chord Overflow Label" in f.detail
+                    for f in findings
+                ),
+                f"Expected chord BOX-OVERFLOW, got {findings}",
+            )
+        finally:
+            plt.close(fig)
+
+    def test_audit_layout_adjacent_xtick_overlap_and_crowding(self) -> None:
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.0, 3.2), dpi=100)
+        try:
+            for ax in (ax1, ax2):
+                ax.set_xlim(-0.5, 2.5)
+                ax.set_ylim(0.0, 1.0)
+                ax.set_xticks([0.0, 1.0])
+                ax.set_xticklabels(["Epoch 100", "Epoch 200"], fontsize=9.0)
+
+            fig.canvas.draw()
+            renderer = fig.canvas.get_renderer()
+
+            def _set_exact_ox(ax: plt.Axes, target_ox_px: float) -> tuple[float, float]:
+                t0, t1 = ax.get_xticklabels()
+                b0 = t0.get_window_extent(renderer)
+                b1 = t1.get_window_extent(renderer)
+                px_per_unit = (
+                    ax.transData.transform((1.0, 0.0))[0]
+                    - ax.transData.transform((0.0, 0.0))[0]
+                )
+                desired_center_dist_px = 0.5 * (float(b0.width) + float(b1.width)) - target_ox_px
+                x2 = desired_center_dist_px / px_per_unit
+                ax.set_xticks([0.0, x2])
+                ax.set_xticklabels(["Epoch 100", "Epoch 200"], fontsize=9.0)
+                fig.canvas.draw()
+                t0_a, t1_a = ax.get_xticklabels()
+                ba0 = t0_a.get_window_extent(renderer)
+                ba1 = t1_a.get_window_extent(renderer)
+                ox, oy = afl._overlap_xy(ba0, ba1)
+                min_area = min(afl._bbox_area(ba0), afl._bbox_area(ba1))
+                ratio = (max(ox, 0.0) * max(oy, 0.0)) / max(min_area, 1e-6)
+                return ox, ratio
+
+            ox1, ratio1 = _set_exact_ox(ax1, 2.5)
+            ox2, _ = _set_exact_ox(ax2, -1.2)
+            self.assertGreater(ox1, 0.5)
+            self.assertLess(ox1, 4.0)
+            self.assertLess(ratio1, 0.15)
+            self.assertGreaterEqual(ox2, -2.5)
+            self.assertLessEqual(ox2, 0.0)
+
+            items = afl._collect_visible_texts(fig, renderer)
+            default_findings, _ = afl._check_text_overlaps(
+                fig, "fig997_ticks.png", "en", items, strict_crowding=False
+            )
+            strict_findings, _ = afl._check_text_overlaps(
+                fig, "fig997_ticks.png", "en", items, strict_crowding=True
+            )
+            self.assertTrue(
+                any(f.category == "TICK-OVERLAP" and f.severity == "ERROR" for f in default_findings),
+                f"Expected TICK-OVERLAP:ERROR, got {default_findings}",
+            )
+            self.assertTrue(
+                any(f.category == "TICK-CROWDING" and f.severity == "WARN" for f in default_findings),
+                f"Expected TICK-CROWDING:WARN, got {default_findings}",
+            )
+            self.assertTrue(
+                any(f.category == "TICK-CROWDING" and f.severity == "ERROR" for f in strict_findings),
+                f"Expected TICK-CROWDING:ERROR under strict_crowding, got {strict_findings}",
+            )
+        finally:
+            plt.close(fig)
+
+    def test_audit_layout_quant_in_bar_overflow_and_axes_clipped_text(self) -> None:
+        fig, ax = plt.subplots(figsize=(6.0, 3.2), dpi=100)
+        try:
+            ax.set_xlim(0.0, 1.0)
+            ax.set_ylim(-0.6, 1.6)
+            ax.barh([0], [0.22], height=0.35, color="#93c5fd")
+            ax.text(0.11, 0.0, "Shared Latent Rollout", ha="center", va="center", fontsize=9.0)
+
+            ax.barh([1], [0.55], height=0.35, color="#93c5fd")
+            ax.text(0.58, 1.0, "6.7", ha="left", va="center", fontsize=9.0)
+
+            clipped = ax.text(
+                0.96, 1.35, "Clipped Right Annotation",
+                transform=ax.transData, clip_on=True, ha="left", va="center", fontsize=10.0,
+            )
+
+            fig.canvas.draw()
+            renderer = fig.canvas.get_renderer()
+            ax_bb = ax.get_window_extent(renderer)
+            clip_bb = clipped.get_window_extent(renderer)
+            self.assertGreater(float(clip_bb.x1) - float(ax_bb.x1), 5.0)
+
+            items = afl._collect_visible_texts(fig, renderer)
+            box_findings = afl._check_2d_box_containment(
+                fig, renderer, "fig996_ch09_quant.png", "en", is_concept=False, items=items
+            )
+            box_details = "\n".join(
+                f.detail for f in box_findings if f.category == "BOX-OVERFLOW" and f.severity == "ERROR"
+            )
+            self.assertIn("Shared Latent Rollout", box_details)
+            self.assertNotIn("'6.7'", box_details)
+
+            audit_findings = afl._audit_rendered_figure(fig, "fig996_ch09_quant.png", "en")
+            self.assertTrue(
+                any(
+                    f.category == "TEXT-CLIPPED"
+                    and f.severity == "ERROR"
+                    and "Clipped Right Annotation" in f.detail
+                    for f in audit_findings
+                ),
+                f"Expected TEXT-CLIPPED:ERROR, got {audit_findings}",
+            )
+        finally:
+            plt.close(fig)
+
+    def test_audit_layout_rotated_ellipse_ytick_crowding_and_minus45_oblique(self) -> None:
+        # 1. Rotated Ellipse(angle=45): horizontal text strictly inside axis-aligned outer bbox
+        # yet poking past the 45-deg minor axis must trigger BOX-OVERFLOW, whereas short "OK" fits.
+        fig1, ax1 = plt.subplots(figsize=(6.0, 6.0), dpi=100)
+        try:
+            ax1.set_xlim(0.0, 1.0)
+            ax1.set_ylim(0.0, 1.0)
+            ax1.set_aspect("equal")
+            ax1.axis("off")
+            rot_ov = Ellipse(
+                (0.32, 0.55), width=0.46, height=0.12, angle=45.0,
+                facecolor="#eef4ff", edgecolor="#1e3a8a", lw=1.2, zorder=1,
+            )
+            rot_ok = Ellipse(
+                (0.75, 0.35), width=0.36, height=0.18, angle=45.0,
+                facecolor="#eef4ff", edgecolor="#1e3a8a", lw=1.2, zorder=1,
+            )
+            ax1.add_patch(rot_ov)
+            ax1.add_patch(rot_ok)
+            t_ov = ax1.text(0.32, 0.55, "Rotated Overflow", ha="center", va="center", fontsize=10.0, zorder=2)
+            ax1.text(0.75, 0.35, "OK", ha="center", va="center", fontsize=9.0, zorder=2)
+
+            fig1.canvas.draw()
+            r1 = fig1.canvas.get_renderer()
+            eb = rot_ov.get_window_extent(r1)
+            tb = t_ov.get_window_extent(r1)
+            # Outer axis-aligned bbox encloses the text horizontally, so naive AABB check would miss it:
+            self.assertGreater(float(tb.x0), float(eb.x0))
+            self.assertLess(float(tb.x1), float(eb.x1))
+
+            items1 = afl._collect_visible_texts(fig1, r1)
+            findings1 = afl._check_2d_box_containment(
+                fig1, r1, "fig995_concept_rot.png", "en", is_concept=True, items=items1
+            )
+            details1 = "\n".join(f.detail for f in findings1 if f.category == "BOX-OVERFLOW")
+            self.assertIn("Rotated Overflow", details1)
+            self.assertNotIn("'OK'", details1)
+        finally:
+            plt.close(fig1)
+
+        # 2. Adjacent ytick overlap/crowding + parallel -45 deg (135 deg) oblique label exemption
+        fig2, (axa, axb) = plt.subplots(1, 2, figsize=(8.0, 4.0), dpi=100)
+        try:
+            axa.set_xlim(0.0, 1.0)
+            axa.set_ylim(0.0, 1.0)
+            axa.set_yticks([0.50, 0.515])
+            axa.set_yticklabels(["Layer 10", "Layer 20"], fontsize=10.0)
+
+            axb.set_xlim(0.0, 1.0)
+            axb.set_ylim(0.0, 1.0)
+            axb.axis("off")
+            # Parallel -45 deg labels displaced horizontally so their AABBs overlap at corners
+            # while perpendicular baseline separation exceeds 1.5x line height (clean, non-colliding).
+            axb.text(0.35, 0.50, "LongRotatedTickAlpha", rotation=-45.0, ha="center", va="center", fontsize=10.0)
+            axb.text(0.49, 0.50, "LongRotatedTickBeta", rotation=-45.0, ha="center", va="center", fontsize=10.0)
+
+            fig2.canvas.draw()
+            r2 = fig2.canvas.get_renderer()
+            items2 = afl._collect_visible_texts(fig2, r2)
+            findings2, _ = afl._check_text_overlaps(fig2, "fig994_ytick_oblique.png", "en", items2)
+            self.assertTrue(
+                any(f.category == "TICK-OVERLAP" and "ytick:" in f.detail for f in findings2),
+                f"Expected ytick TICK-OVERLAP, got {findings2}",
+            )
+            self.assertFalse(
+                any("LongRotatedTick" in f.detail for f in findings2),
+                f"Unexpected false positive on clean -45 deg labels: {findings2}",
+            )
+        finally:
+            plt.close(fig2)
 
 
 if __name__ == "__main__":

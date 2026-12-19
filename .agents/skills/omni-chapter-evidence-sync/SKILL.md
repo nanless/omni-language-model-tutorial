@@ -31,15 +31,18 @@ Editing text near citations, claims, or benchmarks invalidates SHA-256 digests o
 2. **Claim & Upstream Ledgers (`reports/claim_readings.json` — `92` claims; `reports/upstream_readings.json` — `29` repos / `49` files)**:
    - Each claim record pins `document`, `same_line` (a list of substring tokens), `text_sha256` (a bilingual dict `{"zh": ..., "en": ...}`), and `reading_sha256` (computed via `scripts/review_evidence.py:reading_digest(row)`).
    - Inspect a specific claim with `.venv/bin/python scripts/review_evidence.py --claim <ID>`. `scripts/review_evidence.py --check` validates all four evidence ledgers (`reports/claim_readings.json`, `reports/upstream_readings.json`, `reports/paper_readings.tsv`, and `reports/reference_titles.json`). If you edit a tracked line, verify `same_line` matches uniquely, re-verify against the primary source, and recompute `text_sha256` and `reading_sha256`.
-3. **Paper Readings (`reports/paper_readings.tsv` — `863` rows)**:
+3. **Paper Readings (`reports/paper_readings.tsv` — `863` rows) & Safe Line Relocation**:
    - Columns `zh` and `en` pin `path:LINE` or `path:START-END` spans (same logical document, `end - start <= 8`, must contain the base arXiv ID), `source` requires a versioned arXiv URL (`...vN`), `verdict_at_review` in `{supported, limited, contradicted, bibliography}`, `passage` in `{unchanged, edited}`.
-   - Inserting/deleting lines above a cited passage shifts line numbers: relocate `zh`/`en` spans in `reports/paper_readings.tsv` and recompute `reading_sha256` via `scripts/paper_readings.py:record_digest(row, spans)`.
-   - Never blindly re-hash after changing a factual claim—re-read the cited primary passage first.
+   - When inserting/deleting lines shifts spans above a cited passage (and the cited passage text itself is unchanged), relocate line numbers with `scripts/relocate_evidence_lines.py` (`--check` / `--dry-run` / `--apply` / `--backup`). It relocates shifted spans across `reports/paper_readings.tsv` (`863` rows) and `reports/catalog_readings.tsv` (`176` `HB-06` rows) and verifies `reports/claim_readings.json` (`92` claims) via SHA-256 content identity (`reading_sha256` / `text_sha256`).
+   - Fail-closed contract: `scripts/relocate_evidence_lines.py` aborts on zero matches, `>= 2` duplicate/ambiguous matches, or any factual text modification (never blindly re-hashes altered claims—re-read the cited primary passage first!). `--check` is wired into `scripts/run_portable_ci.py`.
 4. **Upstreams, Snapshots & Benchmark Catalogs (`176` rows / `1,154` fields)**:
-   - Follow [`omni-upstream-and-benchmarks`](../omni-upstream-and-benchmarks/SKILL.md) for `SOURCES.lock.json`, `reports/snapshots/2026-12.json`, `reports/benchmark_sources.json`, `reports/benchmark_followup.tsv`, and the fragile `reports/catalog_readings.tsv` exact-line (`L56–L317`) + exact-raw-text SHA-256 pin on `HB-06`—never shift lines above `L592` in `HB-06` without re-sealing both `catalog_readings.tsv` and `paper_readings.tsv`.
+   - Follow [`omni-upstream-and-benchmarks`](../omni-upstream-and-benchmarks/SKILL.md) for `SOURCES.lock.json`, `reports/snapshots/2026-12.json`, `reports/benchmark_sources.json`, `reports/benchmark_followup.tsv`, and the `reports/catalog_readings.tsv` exact-line (`L56–L317`) + exact-raw-text SHA-256 pin on `HB-06`. If lines shift above `L592` in `HB-06`, run `scripts/relocate_evidence_lines.py --dry-run` (then `--apply --backup` only when passage digests match) and re-verify both `catalog_readings.tsv` and `paper_readings.tsv`.
 
 ## 3. Editorial, Notation & Markdown Traps
 
+- **Hard CI failures vs. soft style telemetry (`scripts/style_lint.py`)**:
+  - **Hard failures under `--strict` (exit code `1`)**: `250 KB` chapter bloat cap, TeX CJK punctuation, 21 `denylisted_arxiv_ids`, 6 `retired_acronyms`, 40-char raw Git SHAs, `#sec-u-*` auto-hash links, raw Python matrices, Layer-3 harness leaks, `TODO/TBD` placeholders, legacy 21-doc refs, Appendix A notation rules `N1/N5/N6/N7/N8`, and anti-dump ceilings (`extreme_para_bloat`: `> 1,200` ZH chars / `> 360` EN words; `extreme_paren_bloat`: `> 360` chars; `citation_dump_wall`: `>= 8` unique arXiv IDs or `>= 7` years in `> 300` chars).
+  - **Soft warnings (telemetry only; opt-in fail via `--fail-on-soft` / `--max-soft-warnings`)**: calibrated beginner-friendly prose target bands are ZH `200–520` chars (`long_para` `> 580`), EN `60–155` words (`long_para` `> 175`, single-sentence `> 110`), parentheticals (`long_paren` `> 120` chars—expand complex explanations into standalone prose sentences), moderate `survey_wall` (`>= 5` unique arXiv IDs or `>= 4` years in `> 300` chars), `nested_paren`, `speedrun`, `alarmist`, and `slang`. Thresholds are CLI-configurable (`--max-zh-chars`, `--max-en-words`, `--max-en-single-sentence-words`, `--max-paren-chars`).
 - **Forbidden ZH ML calques** (`tests/test_pedagogical_guardrails.py`): NEVER use `词元`, `分词器`, `屋顶线`, `预填充`, `奖励黑客`, `批大小`, `反义采样`, or `曝光偏差` in ZH chapters or handbooks.
 - **Unescaped `|` inside table math**: Markdown splits table cells on raw `|`. Inside `$...$` on any table row, ALWAYS write `\lvert x \rvert`, `\lVert x \rVert`, or `\mid` instead of `|`.
 - **Table width ceiling**: strictly **`<= 7` columns** across all 50 ZH/EN chapters.
@@ -58,11 +61,15 @@ After any heading, exercise anchor, or chapter-list edit, sync anchors and check
 
 Run full editorial, parity, and cryptographic ledger gates:
 ```bash
-# 1. Strict editorial & notation lint (ZH and EN)
+# 1. Strict editorial & notation lint (ZH and EN; soft warnings are telemetry unless --fail-on-soft is passed)
 .venv/bin/python scripts/style_lint.py --strict chapters codes/chapters/ch00/research codes/chapters/ch00/COVERAGE.md codes/chapters/ch00/THIRD_PARTY.md README.md scripts/README.md codes/chapters/README.md codes/chapters/ch00/upstream/README.md
 .venv/bin/python scripts/style_lint.py --strict --en chapters_en codes/chapters/ch00/research_en codes/chapters/ch00/COVERAGE_EN.md codes/chapters/ch00/THIRD_PARTY_EN.md README_EN.md scripts/README_EN.md codes/chapters/README_EN.md codes/chapters/ch00/upstream/README_EN.md
 
-# 2. Cryptographic citation, claim, bilingual & benchmark ledgers
+# 2. Cryptographic citation, claim, line-relocation, bilingual & benchmark ledgers
+.venv/bin/python scripts/relocate_evidence_lines.py --check
+# After line-only shifts with unchanged passages, preview then apply with backup:
+# .venv/bin/python scripts/relocate_evidence_lines.py --dry-run
+# .venv/bin/python scripts/relocate_evidence_lines.py --apply --backup
 .venv/bin/python scripts/review_evidence.py --check
 .venv/bin/python scripts/bilingual_triage.py
 .venv/bin/python scripts/review_bilingual.py
@@ -72,5 +79,5 @@ Run full editorial, parity, and cryptographic ledger gates:
 # 3. Full ZH/EN publication gates & unit tests
 .venv/bin/python scripts/quality_check.py
 .venv/bin/python scripts/quality_check_en.py
-.venv/bin/python -m unittest tests/test_claim_evidence.py tests/test_paper_readings.py tests/test_bilingual_triage.py tests/test_pedagogical_guardrails.py tests/test_benchmark_sources.py tests/test_benchmark_followup.py
+.venv/bin/python -m unittest tests/test_claim_evidence.py tests/test_paper_readings.py tests/test_relocate_evidence_lines.py tests/test_style_lint_thresholds.py tests/test_bilingual_triage.py tests/test_pedagogical_guardrails.py tests/test_benchmark_sources.py tests/test_benchmark_followup.py
 ```

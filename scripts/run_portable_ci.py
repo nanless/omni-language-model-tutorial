@@ -2,6 +2,7 @@
 """Cross-platform portable CI entrypoint for omni-language-model-tutorial."""
 from __future__ import annotations
 
+import argparse
 import os
 from pathlib import Path
 import shutil
@@ -40,6 +41,18 @@ STYLE_LINT_EN_TARGETS = [
     "codes/chapters/README_EN.md",
     "codes/chapters/ch00/upstream/README_EN.md",
 ]
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Cross-platform portable CI entrypoint for omni-language-model-tutorial."
+    )
+    parser.add_argument(
+        "--fail-on-soft-style",
+        action="store_true",
+        help="Forward --fail-on-soft to style_lint.py to enforce zero soft editorial warnings.",
+    )
+    return parser
 
 
 def run_step(label: str, cmd: list[str]) -> None:
@@ -96,15 +109,25 @@ def run_lockfile_verify(py: str) -> None:
     print(f"<<< [{label}] OK ({dt:.2f}s)")
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
     py = sys.executable
     t_all = time.monotonic()
+
+    style_extra_args = ["--fail-on-soft"] if args.fail_on_soft_style else []
+    style_label_suffix = " [Fail-on-Soft]" if args.fail_on_soft_style else ""
 
     # 1. Structural & Editorial Hygiene Gates
     run_step("Chapter Anchors", [py, "scripts/chapter_anchors.py", "--check"])
     run_step("Bilingual Language Bars", [py, "scripts/language_bars.py", "--check"])
-    run_step("Style Lint ZH (Strict)", [py, "scripts/style_lint.py", "--strict", *STYLE_LINT_ZH_TARGETS])
-    run_step("Style Lint EN (Strict)", [py, "scripts/style_lint.py", "--strict", "--en", *STYLE_LINT_EN_TARGETS])
+    run_step(
+        f"Style Lint ZH (Hard Gates + Soft Telemetry){style_label_suffix}",
+        [py, "scripts/style_lint.py", "--strict", *style_extra_args, *STYLE_LINT_ZH_TARGETS],
+    )
+    run_step(
+        f"Style Lint EN (Hard Gates + Soft Telemetry){style_label_suffix}",
+        [py, "scripts/style_lint.py", "--strict", *style_extra_args, "--en", *STYLE_LINT_EN_TARGETS],
+    )
 
     # 2. Course Home, README SVGs, Browser Labs, Upstream Lockfile & 169-Figure/99-Report Gates
     run_step("Course Home Portable ZH", [py, "scripts/course_home/export_portable.py", "--check"])
@@ -127,6 +150,7 @@ def main() -> int:
     run_step("Duplex replay records", [py, "scripts/replay_duplex.py", "--check", "reports/replay_duplex.json"])
     run_step("PCM and recorded speech inventory", [py, "scripts/audit_audio_inventory.py"])
     run_step("Source evidence ledger", [py, "scripts/review_evidence.py", "--check"])
+    run_step("Evidence line relocation check", [py, "scripts/relocate_evidence_lines.py", "--check"])
     run_step("Exercise references and bilingual trace", [py, "scripts/check_exercise_catalog.py", "--run"])
     run_step("Portable Figure & 99-Report Checks", [py, "scripts/portable_figure_report_checks.py"])
 

@@ -30,12 +30,12 @@
 |---|---|---|---|
 | **全书清单 SSOT** | `scripts/book_manifest.json` | 唯一权威章节（25 篇）、手册（8 篇含 `HB-07`）、实验室、169 图、21 禁用 arXiv ID、6 退役简称与容量上限配置 | 新增/完工章节或图表时同步更新 `authored` 标记，由构建器与门禁共同读取 |
 | **正文源** | `chapters/*.md` 与 `chapters_en/*.md` | 25 + 25 篇双语主文档（含第 9 章音频数据工程与多模态预训练、重聚焦后训练 RL 的第 10 章） | 单章软目标 `<= 235 KB`，**CI 硬上限 `250 KB`**；核对跨章链接、标题层级与中英 `\tag{c-k}` 一致性 |
-| **零 GPU 教学代码核** | `codes/chapters/{ch00..ch19,appendix_a..c}/` | 36 个逻辑核（58 个 `core/*.py` 模块）、23 套统一 `cli_runner.py` 入口、338 道正文稳定编号练习（含 `codes/chapters/ch09/core/data_pretraining.py`）另附 4 道仅 CLI 扩展 `E09-09`–`E09-12` 与 `io_contracts.py` | 只改唯一真实实现，单章练习执行 `<= 0.6 s`，全量 634 项单测与便携 CI 离线 CPU 运行，测试期望不得循环自产自验 |
+| **零 GPU 教学代码核** | `codes/chapters/{ch00..ch19,appendix_a..c}/` | 36 个逻辑核（58 个 `core/*.py` 模块）、23 套统一 `cli_runner.py` 入口、338 道正文稳定编号练习（含 `codes/chapters/ch09/core/data_pretraining.py`）另附 4 道仅 CLI 扩展 `E09-09`–`E09-12` 与 `io_contracts.py` | 只改唯一真实实现，单章练习执行 `<= 0.6 s`，全量 664 项单测与便携 CI 离线 CPU 运行，测试期望不得循环自产自验 |
 | **试听音频资产** | `codes/chapters/ch00/audio/MANIFEST.json`、各章 `audio/` 与 `assets/audio/real_voice/` | 112 段确定性纯 NumPy 合成 WAV（18 套，均支持 `--guide`）+ 9 段随仓 LibriVox 真人语音切片（Public Domain Mark 1.0，`0.66 MiB`）+ 16 段规划中 CC0/CC-BY 真实短锚点规范 | 同组共用显式导出增益，禁止逐文件峰值归一化；HTML `<audio>` 禁用自动播放并提示调低音量 |
 | **Layer-2 源码手册与锁表** | `codes/chapters/ch00/research/*.md`、`research_en/*.md`、`SOURCES.lock.json`、`COVERAGE{,_EN}.md`、`THIRD_PARTY{,_EN}.md`、根目录 `THIRD_PARTY.md`、`docs/`（`docs/README.md`）与 `reports/`（含 `reports/snapshots/*.json`） | 8 + 8 篇源码与实战手册（含 `HB-07`）、251 仓 100% 锁定五级四层许可锁表（9 领域含 `strong_copyleft`、`L01–L25`）、88 语料/88 基准/17 闭源系统/7 组 SOTA 矩阵，以及 `docs/` 评审指引与 `reports/` 证据台账 | 仅记录一手官方源与四层许可（代码/权重/数据/依赖）；商业价格与榜单以日期戳隔离，不直接混作恒久正文 |
 | **绘图脚本与编号插图** | `scripts/make_quant_part{1,2}.py`、`scripts/quant_style.py`、`scripts/concept_part{1..5}.py`、`scripts/make_figures_en.py` → `figures/` 与 `figures_en/` | 169 + 169 张双语确定性编号 PNG 与 99 份 JSON 报告。每语种含 99 张 160 DPI 不透明定量图与 70 张不透明 256 色 `P` 模式概念图；折线/柱状/散点定量图用无抖动 256 色 `P` 模式，含 `imshow`/`pcolormesh`/`contourf` 的连续频谱热力图如 `fig02/16/32/34/35/37/40/42/51/71/84/161` 保持 24-bit `RGB` 防色带 | 统一经 `quant_style.save_figure_png(..., palette_quantize="auto")` 保留 160 DPI（`pHYs`）并嵌入 `SourceScript`/`SourceScriptDigest`、`NumericalReportDigest` 与 `TranslationTableDigest`；`pdf_optimize.py` 将 `<= 256` 色光栅图无损转为 PDF `/Indexed` 8-bit；不得手改 PNG 或烘焙审计术语 |
 | **交互式浏览器实验室** | `assets/readme/lab/lab01..lab06_*.html`、`export-labs.mjs`、`check-labs-browser.mjs` | 6 个零安装离线双语浏览器互动实验室，含 1 个 WebAudio `AudioContext`、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 可视化 | 每实验室必配“关键反例”开关与共享增益合成；与对应 Python 核交叉验证，经 `export-labs.mjs` 离线校验并由 `check-labs-browser.mjs` 做浏览器烟测 |
-| **构建与发布门禁** | `scripts/build_{site,pdf}{,_en}.py`、`build_pdf_both.py`、`pdf_optimize.py`、`quality_check.py`、`quality_check_en.py`、`portable_figure_report_checks.py`、`style_lint.py`、`chapter_anchors.py`、`language_bars.py`、`audit_figure_layout.py`、`figure_evidence.py`、`review_exercises.py`、`check_exercise_catalog.py`、`review_evidence.py`、`benchmark_evidence.py`、`bilingual_triage.py`、`run_portable_ci.py`、`scripts/vendor/mathjax-3.2.2/` | 33 活页/站（+14 重定向页）中英静态课程站、84 份语言切换顶栏同步、离线 MathJax SVG 标签化 PDF/UA 合订本与自动化门禁 | `scripts/vendor/mathjax-3.2.2/` 保持原字节与 Apache-2.0；PDF 强制 `< 50 MiB`、CTM `>= 0.74` |
+| **构建与发布门禁** | `scripts/build_{site,pdf}{,_en}.py`、`build_pdf_both.py`、`pdf_optimize.py`、`quality_check.py`、`quality_check_en.py`、`portable_figure_report_checks.py`、`style_lint.py`、`chapter_anchors.py`、`language_bars.py`、`audit_figure_layout.py`、`figure_evidence.py`、`review_exercises.py`、`check_exercise_catalog.py`、`review_evidence.py`、`relocate_evidence_lines.py`、`benchmark_evidence.py`、`bilingual_triage.py`、`run_portable_ci.py`、`scripts/vendor/mathjax-3.2.2/` | 33 活页/站（+14 重定向页）中英静态课程站、84 份语言切换顶栏同步、证据行号重定位与哈希核验、离线 MathJax SVG 标签化 PDF/UA 合订本与自动化门禁 | `scripts/vendor/mathjax-3.2.2/` 保持原字节与 Apache-2.0；PDF 强制 `< 50 MiB`、CTM `>= 0.74` |
 | **工作区任务技能** | [`omni-figure-pipeline`](.agents/skills/omni-figure-pipeline/SKILL.md)、[`omni-chapter-evidence-sync`](.agents/skills/omni-chapter-evidence-sync/SKILL.md)、[`omni-release-and-ci`](.agents/skills/omni-release-and-ci/SKILL.md)、[`omni-audio-lab-authoring`](.agents/skills/omni-audio-lab-authoring/SKILL.md)、[`omni-exercises-and-kernels`](.agents/skills/omni-exercises-and-kernels/SKILL.md)、[`omni-upstream-and-benchmarks`](.agents/skills/omni-upstream-and-benchmarks/SKILL.md) | 6 套标准化工作流技能，覆盖制图审计、章节证据同步、发布 CI 门禁、音频/浏览器实验室、零 GPU 代码核练习与上游锁表/基准核验 | 涉及对应流程时先按 `SKILL.md` 核对步骤与门禁；变更脚本接口时同步更新技能文档 |
 | **编译产物** | `site/**`、`site_en/**`、`dist/combined*.html`、`dist/omni-lm-tutorial.pdf`、`dist/omni-lm-tutorial-en.pdf` | 衍生生成物 | 禁止手改；`combined*.html` 不入 Git，中英正式 PDF 入库并写 `/SourceDigest`、`/HTMLInputSHA256`、`/BuildDate` |
 
@@ -61,10 +61,12 @@
 .venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-15
 .venv/bin/python scripts/build_pdf_both.py --fast --skip-if-unchanged --build-date 2026-12-15
 
-# 4. 执行双语文风审计、图表版面与证据核验、发布质量门禁与全量便携 CI
+# 4. 执行双语文风审计、证据行号核验、图表版面审计、发布质量门禁与全量便携 CI
 # 无参调用仅检查 chapters{,_en}/（25 篇）；8 目标全量 CI 调用见 run_portable_ci.py 与 omni-chapter-evidence-sync
+# --strict 仅阻断硬门禁与防倾倒上限；软文风告警仅作遥测汇总输出（显式传 --fail-on-soft / --fail-on-soft-style 才会阻断）
 .venv/bin/python scripts/style_lint.py --strict
 .venv/bin/python scripts/style_lint.py --strict --en
+.venv/bin/python scripts/relocate_evidence_lines.py --check
 .venv/bin/python scripts/portable_figure_report_checks.py
 .venv/bin/python scripts/audit_figure_layout.py --lang both --fail-on-error
 .venv/bin/python scripts/figure_evidence.py
@@ -114,7 +116,7 @@ node assets/readme/lab/check-labs-browser.mjs
   - `N7`：十进制 `bps/kbps`，二进制 `MiB/GiB`，`RTF` 按帧移归一化；
   - `N8`：`\mathrm{j}`、`^\top`、`^H`、`\mathbb{E}[\cdot]`，仅用 `$`/`$$`，公式内不得混入中文标点；
   - `N9`：跨仓张量轴序统一在附录 A 显式对照（如 `(B,T,Q)` vs `(B,Q,T)`）。
-- **文风与三层分流**：正文平实克制，称“本书/本教程”；中文范围用全角“～”，小数带前导零；段落目标中文 120～260 字（英文每段 `<= 100` 词、单句段 `<= 75` 词）；杜绝嵌套括号、跳步速通词、严厉训斥与防御式免责刷屏；绝不将 Layer 2（SDK 样板与 GPU 命令）和 Layer 3（SHA、单测名、内部审计号）倒灌进 Layer 1 正文。
+- **文风与三层分流**：正文平实克制，称“本书/本教程”；中文范围用全角“～”，小数带前导零；段落建议目标中文 200～520 字（软告警 `> 580` 字，防倾倒硬上限 `1,200` 字）、英文 60～155 词（软告警 `> 175` 词、单句段软告警 `> 110` 词，防倾倒硬上限 `360` 词），括号内补充软告警 `> 120` 字（鼓励将复杂括号展开为独立教学短句；防倾倒硬上限 `360` 字），文献堆砌软告警与硬阻断分层拦截（软告警 `survey_wall`：`>= 5` 个唯一 arXiv ID 或 `> 300` 字内 `>= 4` 个年份；硬阻断 `citation_dump_wall`：`>= 8` 个唯一 arXiv ID 或 `> 300` 字内 `>= 7` 个年份）；杜绝嵌套括号、跳步速通词、严厉训斥与防御式免责刷屏；绝不将 Layer 2（SDK 样板与 GPU 命令）和 Layer 3（SHA、单测名、内部审计号）倒灌进 Layer 1 正文。
 
 ## 5. 双重许可与多轮对抗收敛
 

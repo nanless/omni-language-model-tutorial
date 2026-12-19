@@ -9,7 +9,7 @@ description: >-
 
 # Omni Release & CI Runbook
 
-Ground truth: **33** live HTML pages + **14** redirects per site (`site/`, `site_en/`), **2** portable course intros, **2** tagged PDF/UA-1 volumes (`dist/omni-lm-tutorial.pdf` `1,244 pp / 39.53 MiB`, `dist/omni-lm-tutorial-en.pdf` `1,295 pp / 37.65 MiB`; hard limits `< 50 MiB`, `min_CTM >= 0.74`), and **634** unit tests.
+Ground truth: **33** live HTML pages + **14** redirects per site (`site/`, `site_en/`), **2** portable course intros, **2** tagged PDF/UA-1 volumes (`dist/omni-lm-tutorial.pdf` `1,244 pp / 39.53 MiB`, `dist/omni-lm-tutorial-en.pdf` `1,295 pp / 37.65 MiB`; hard limits `< 50 MiB`, `min_CTM >= 0.74`), and **664** unit tests across **66** suites.
 
 ## 1. Strict Upstream-to-Downstream Rebuild Order
 
@@ -80,11 +80,11 @@ Never invert stages—downstream digests (`MANIFEST.json`, PNG `tEXt`, HTML asse
 Run ALL four verification tiers after the downstream build completes:
 
 ```bash
-# 1. Master portable CI (anchors, language bars, ZH/EN style_lint --strict,
+# 1. Master portable CI (anchors, language bars, ZH/EN style_lint --strict hard gates + soft telemetry,
 #    portable course homes, README SVGs, export-labs --check, 251-repo lockfile,
-#    benchmark/bilingual/figure/duplex/audio/evidence/exercise gates, 99 reports,
+#    benchmark/bilingual/figure/duplex/audio/evidence/relocate_evidence_lines/exercise gates, 99 reports,
 #    quickstart + ch00 + 19 experiments + 3 appendices + 18 audio --check,
-#    634 unit tests, ZH/EN quality_check)
+#    unit tests, ZH/EN quality_check; pass --fail-on-soft-style for zero-soft-warning audit)
 .venv/bin/python scripts/run_portable_ci.py
 
 # 2. Deep exercise field verification & independent transfer probes

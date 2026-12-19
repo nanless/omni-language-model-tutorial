@@ -2,28 +2,36 @@
 """Bilingual (ZH + EN) visual layout and typography auditor for all 169 tutorial figures.
 
 Runs the 7 deterministic figure generator scripts in-process while redirecting ALL
-file outputs (PNGs, JSON reports, chmod calls) into an isolated temporary directory
-so `figures/`, `figures_en/`, and `reports/` are NEVER modified.
+file outputs (PNGs, JSON reports, byte/text writes, atomic renames, chmod calls)
+into an isolated temporary directory so `figures/`, `figures_en/`, and `reports/`
+are NEVER modified.
 
 For every rendered Matplotlib ``Figure`` (after ``fig.canvas.draw()`` using the live
-Agg renderer), runs 5 geometric and typography checks:
-  (a) 2D Box Containment Check: both horizontal (left/right > 2px) AND vertical
-      (top/bottom > 2px) overflow for Text artists inside enclosing
-      FancyBboxPatch / Rectangle / Ellipse containers.
-  (b) Deduplicated Text-vs-Text Overlap Check: collects display bboxes for all
-      visible non-empty Text artists, deduplicates shared twinx/twiny ticks at
-      identical coordinates, and flags pairs with ox > 4px, oy > 4px, and
-      overlap_area / min(area1, area2) > 0.15 (plus any overlap > 2px involving
-      suptitle or subplot titles).
+Agg renderer), runs 6 geometric and typography checks:
+  (a) 2D Box & Chord Containment Check: horizontal and vertical overflow (> 2px) for
+      Text artists inside enclosing FancyBboxPatch / Rectangle / Ellipse / Circle
+      node containers (including horizontal, vertical, and rotated-Ellipse curved
+      chord overflow, while excluding hollow/dashed geometric rings and large
+      translucent backdrop spheres) PLUS centered horizontal or 90-degree vertical
+      in-bar labels inside quantitative BarContainer rectangles.
+  (b) Deduplicated Text-vs-Text & Adjacent Tick Overlap/Crowding Check: collects
+      display bboxes for all visible non-empty Text artists with explicit Axes
+      ownership, flags same-axis adjacent tick overlaps (> 0.5px -> TICK-OVERLAP
+      ERROR) and tight tick crowding (< 2.5px gap -> TICK-CROWDING WARN, or ERROR
+      with --strict-crowding), same-baseline horizontal text overlaps (> 1.5px ->
+      TEXT-OVERLAP ERROR) and inline crowding (< 2.0px gap -> TEXT-CROWDING WARN),
+      general 2D text overlaps, and title overlaps.
   (c) Legend / Badge vs. Text Overlap Check: flags any visible Legend bbox
       overlapping any non-legend Text artist (including boxed badges/callouts,
       titles, ticks, or another Legend) by > 2px in both axes, plus badge-frame
       vs. text collisions.
-  (d) Effective A4 PDF Print Font Size Floor: computes
+  (d) Axes Clipping & Canvas Overflow Check: flags clip_on=True in-axes Text
+      artists sliced at their Axes border (> 2px -> TEXT-CLIPPED ERROR).
+  (e) Effective A4 PDF Print Font Size Floor: computes
       ``eff_pt = fontsize * min(7.087 / fig_w_in, 8.661 / fig_h_in)``
       and flags ``eff_pt < 4.5 pt`` (WARN by default, or ERROR with
       ``--strict-font-floor``) and ``< 5.2 pt`` (WARN).
-  (e) Font-Manager & Mathtext Warning Capture: captures all warnings emitted by
+  (f) Font-Manager & Mathtext Warning Capture: captures all warnings emitted by
       ``matplotlib.font_manager``, ``matplotlib.mathtext``, and missing-glyph
       UserWarnings during rendering on BOTH ZH and EN.
 
@@ -83,6 +91,14 @@ BOX_OVERFLOW_PX: float = 2.0
 TEXT_OVERLAP_MIN_PX: float = 4.0
 TEXT_OVERLAP_MIN_RATIO: float = 0.15
 PRIORITY_OVERLAP_MIN_PX: float = 2.0
+TICK_OVERLAP_MIN_PX: float = 0.5
+TICK_CROWDING_GAP_PX: float = 2.5
+INLINE_OVERLAP_MIN_PX: float = 1.5
+INLINE_CROWDING_GAP_PX: float = 2.0
+ELLIPSE_BACKDROP_MIN_DIM_PX: float = 120.0
+ELLIPSE_BACKDROP_NORM_R: float = 0.45
+BAR_CONTAINER_MIN_W_PX: float = 20.0
+BAR_CONTAINER_MIN_H_PX: float = 12.0
 
 _FIG_ID_TOKEN_RE = re.compile(r"^fig\d+[a-z]?$", re.IGNORECASE)
 _FIG_PNG_RE = re.compile(r"fig\d+[a-z]?_[A-Za-z0-9_]+\.png")
@@ -115,6 +131,7 @@ class _TextItem:
     rotation: float
     legend_id: int | None
     has_badge: bool
+    owner_ax: Any = None
 
 
 def _snippet(text: str, limit: int = 44) -> str:
@@ -122,6 +139,27 @@ def _snippet(text: str, limit: int = 44) -> str:
     if len(clean) > limit:
         return clean[: limit - 3] + "..."
     return clean
+
+
+def _is_near_horizontal(rot: float) -> bool:
+    r = float(rot) % 180.0
+    return r <= 10.0 or r >= 170.0
+
+
+def _is_solid_linestyle(patch: Any) -> bool:
+    ls = patch.get_linestyle()
+    if ls in ("solid", "-", "", None):
+        return True
+    if isinstance(ls, tuple) and len(ls) == 2 and ls[1] is None:
+        return True
+    return False
+
+
+def _is_rotated_ellipse(patch: Any) -> bool:
+    if not isinstance(patch, Ellipse) or isinstance(patch, Circle):
+        return False
+    ang = float(patch.get_angle()) % 180.0
+    return 1.0 < ang < 179.0
 
 
 def _union_bbox(b1: Bbox, b2: Bbox) -> Bbox:
@@ -179,10 +217,11 @@ def _text_only_window_extent(obj: mtext.Text, renderer: Any) -> Bbox:
 
 
 def _collect_visible_texts(fig: plt.Figure, renderer: Any) -> list[_TextItem]:
-    """Collect all visible, non-empty, on-canvas Text artists with roles and deduplicated ticks."""
+    """Collect all visible, non-empty, on-canvas Text artists with roles, owner Axes, and deduplicated ticks."""
     hidden_ids: set[int] = set()
     out_of_bounds_tick_ids: set[int] = set()
     role_map: dict[int, str] = {}
+    owner_ax_map: dict[int, Any] = {}
     legend_owner_map: dict[int, int] = {}
 
     for attr in ("_suptitle", "_supxlabel", "_supylabel"):
@@ -201,11 +240,16 @@ def _collect_visible_texts(fig: plt.Figure, renderer: Any) -> list[_TextItem]:
             art = getattr(ax, attr, None)
             if art is not None:
                 role_map[id(art)] = "title"
+                owner_ax_map[id(art)] = ax
 
-        role_map[id(ax.xaxis.label)] = "xlabel"
-        role_map[id(ax.yaxis.label)] = "ylabel"
-        role_map[id(ax.xaxis.offsetText)] = "offset"
-        role_map[id(ax.yaxis.offsetText)] = "offset"
+        for role_name, art in (
+            ("xlabel", ax.xaxis.label),
+            ("ylabel", ax.yaxis.label),
+            ("offset", ax.xaxis.offsetText),
+            ("offset", ax.yaxis.offsetText),
+        ):
+            role_map[id(art)] = role_name
+            owner_ax_map[id(art)] = ax
 
         if not ax.axison:
             for axis in (ax.xaxis, ax.yaxis):
@@ -228,6 +272,8 @@ def _collect_visible_texts(fig: plt.Figure, renderer: Any) -> list[_TextItem]:
                 in_bounds = (lo - eps) <= loc <= (hi + eps)
                 for lbl in (tk.label1, tk.label2):
                     role_map[id(lbl)] = tick_role
+                    # Explicit owner Axes registration (in Matplotlib 3.x, tick Text.axes is None!)
+                    owner_ax_map[id(lbl)] = ax
                     if not in_bounds:
                         out_of_bounds_tick_ids.add(id(lbl))
 
@@ -268,17 +314,8 @@ def _collect_visible_texts(fig: plt.Figure, renderer: Any) -> list[_TextItem]:
         if float(tb.width) <= 0.5 or float(tb.height) <= 0.5:
             continue
 
-        # Skip axes-clipped in-axes texts that fall completely outside their axes frame
         role = role_map.get(oid, "text")
-        if role == "text" and obj.axes is not None and obj.get_clip_on():
-            try:
-                ax_bb = obj.axes.get_window_extent(renderer)
-                ox, oy = _overlap_xy(tb, ax_bb)
-                if ox <= 0.0 or oy <= 0.0:
-                    continue
-            except Exception:
-                pass
-
+        owner_ax = owner_ax_map.get(oid, obj.axes)
         bp = obj.get_bbox_patch()
         has_badge = False
         visual_bb = tb
@@ -293,6 +330,16 @@ def _collect_visible_texts(fig: plt.Figure, renderer: Any) -> list[_TextItem]:
         if has_badge and role == "text":
             role = "badge"
 
+        # Skip axes-clipped in-axes texts/badges whose full visual bbox falls outside their axes frame
+        if role in ("text", "badge") and owner_ax is not None and obj.get_clip_on():
+            try:
+                ax_bb = owner_ax.get_window_extent(renderer)
+                ox, oy = _overlap_xy(visual_bb, ax_bb)
+                if ox <= 0.0 or oy <= 0.0:
+                    continue
+            except Exception:
+                pass
+
         raw_items.append(
             _TextItem(
                 artist=obj,
@@ -306,10 +353,11 @@ def _collect_visible_texts(fig: plt.Figure, renderer: Any) -> list[_TextItem]:
                 rotation=float(obj.get_rotation()) % 180.0,
                 legend_id=legend_owner_map.get(oid),
                 has_badge=has_badge,
+                owner_ax=owner_ax,
             )
         )
 
-    # Deduplicate shared twinx / twiny ticks occupying identical coordinates with identical text
+    # Deduplicate shared twinx / twiny ticks across DISTINCT sibling Axes occupying identical coordinates
     deduped: list[_TextItem] = []
     kept_ticks: list[_TextItem] = []
     for item in raw_items:
@@ -318,6 +366,7 @@ def _collect_visible_texts(fig: plt.Figure, renderer: Any) -> list[_TextItem]:
             for prev in kept_ticks:
                 if (
                     prev.role == item.role
+                    and prev.owner_ax is not item.owner_ax
                     and prev.text == item.text
                     and _bbox_nearly_equal(prev.bbox, item.bbox, tol=1.5)
                 ):
@@ -330,20 +379,43 @@ def _collect_visible_texts(fig: plt.Figure, renderer: Any) -> list[_TextItem]:
     return deduped
 
 
+def _collect_bar_containers(fig: plt.Figure, renderer: Any) -> list[tuple[Rectangle, Bbox]]:
+    """Collect visible filled BarContainer Rectangles large enough to enclose centered in-bar text."""
+    bars: list[tuple[Rectangle, Bbox]] = []
+    for ax in _iter_all_axes(fig):
+        if not ax.get_visible():
+            continue
+        for cont in getattr(ax, "containers", ()):
+            if not isinstance(cont, mcontainer.BarContainer):
+                continue
+            for bar in cont.patches:
+                if not isinstance(bar, Rectangle) or not bar.get_visible() or not bar.get_fill():
+                    continue
+                fc = bar.get_facecolor()
+                if isinstance(fc, tuple) and len(fc) == 4 and float(fc[3]) < 0.08:
+                    continue
+                try:
+                    bb = bar.get_window_extent(renderer)
+                except Exception:
+                    continue
+                if float(bb.width) >= BAR_CONTAINER_MIN_W_PX and float(bb.height) >= BAR_CONTAINER_MIN_H_PX:
+                    bars.append((bar, bb))
+    return bars
+
+
 def _collect_container_patches(
     fig: plt.Figure,
     renderer: Any,
-    is_concept: bool,
+    is_concept: bool = True,
 ) -> list[tuple[Any, Bbox]]:
-    """Collect candidate enclosing patches (FancyBboxPatch / Rectangle / Ellipse)."""
+    """Collect candidate enclosing patches (FancyBboxPatch / Rectangle / Ellipse / Circle)."""
     excluded_ids: set[int] = {id(fig.patch)}
     for ax in _iter_all_axes(fig):
         excluded_ids.add(id(ax.patch))
-        if not is_concept:
-            for cont in ax.containers:
-                if isinstance(cont, mcontainer.BarContainer):
-                    for bar in cont.patches:
-                        excluded_ids.add(id(bar))
+        for cont in getattr(ax, "containers", ()):
+            if isinstance(cont, mcontainer.BarContainer):
+                for bar in cont.patches:
+                    excluded_ids.add(id(bar))
     for leg in fig.findobj(mlegend.Legend):
         frame = leg.get_frame()
         if frame is not None:
@@ -354,21 +426,24 @@ def _collect_container_patches(
             excluded_ids.add(id(bp))
 
     containers: list[tuple[Any, Bbox]] = []
-    for patch in fig.findobj(lambda a: isinstance(a, (FancyBboxPatch, Rectangle, Ellipse))):
+    for patch in fig.findobj(lambda a: isinstance(a, (FancyBboxPatch, Rectangle, Ellipse, Circle))):
         if id(patch) in excluded_ids or not patch.get_visible():
             continue
-        if not is_concept and not isinstance(patch, FancyBboxPatch):
-            # Quantitative charts use Rectangles/Ellipses for bars, spans, and markers, not text boxes
+        if not patch.get_fill():
             continue
-        if is_concept and isinstance(patch, Circle):
-            # Circles in concept diagrams represent geometric spheres/polar lobes/operator circles
+        fc = patch.get_facecolor()
+        if isinstance(fc, tuple) and len(fc) == 4 and float(fc[3]) < 0.08:
             continue
-        if is_concept and isinstance(patch, Ellipse):
-            fc = patch.get_facecolor()
-            if isinstance(fc, tuple) and len(fc) == 4 and fc[3] < 0.08:
-                continue
+        if not is_concept and not isinstance(patch, (FancyBboxPatch, Circle)):
+            # Quantitative charts use Rectangles/Ellipses for spans and markers; BarContainers
+            # are checked separately for centered in-bar labels via _collect_bar_containers.
+            continue
+        if isinstance(patch, Ellipse) and not _is_solid_linestyle(patch):
+            # Exclude dashed/dotted reference orbits and geometric boundary rings
+            continue
         ec = patch.get_edgecolor()
-        if isinstance(ec, tuple) and len(ec) == 4 and ec[3] == 0.0:
+        if type(patch) is Rectangle and isinstance(ec, tuple) and len(ec) == 4 and float(ec[3]) == 0.0:
+            # Exclude borderless shaded background spans while keeping borderless filled FancyBboxPatch/Circle nodes
             continue
         try:
             p_bbox = patch.get_window_extent(renderer)
@@ -380,19 +455,19 @@ def _collect_container_patches(
     return containers
 
 
-def _find_enclosing_patch_2d(
+def _find_enclosing_container_2d(
     obj: mtext.Text,
     t_bbox: Bbox,
     containers: list[tuple[Any, Bbox]],
     fig_width_px: float,
-) -> Bbox | None:
+) -> tuple[Any, Bbox] | None:
     cx = 0.5 * (float(t_bbox.x0) + float(t_bbox.x1))
     cy = 0.5 * (float(t_bbox.y0) + float(t_bbox.y1))
     obj_ax = obj.axes
     obj_z = obj.get_zorder()
 
-    inner: list[tuple[float, Bbox]] = []
-    outer: list[tuple[float, Bbox]] = []
+    inner: list[tuple[float, Any, Bbox]] = []
+    outer: list[tuple[float, Any, Bbox]] = []
     for patch, p_bbox in containers:
         if obj_ax is not None and patch.axes is not None and patch.axes is not obj_ax:
             continue
@@ -403,17 +478,128 @@ def _find_enclosing_patch_2d(
         # Skip thin decorative divider/accent bars shorter than half the text height
         if float(p_bbox.height) < max(10.0, float(t_bbox.height) * 0.55):
             continue
+
+        if isinstance(patch, Ellipse):
+            if _is_rotated_ellipse(patch):
+                try:
+                    u, v = patch.get_transform().inverted().transform((cx, cy))
+                    norm_r = math.hypot(float(u), float(v))
+                except Exception:
+                    pcx = 0.5 * (float(p_bbox.x0) + float(p_bbox.x1))
+                    pcy = 0.5 * (float(p_bbox.y0) + float(p_bbox.y1))
+                    rx = max(0.5 * float(p_bbox.width), 1e-6)
+                    ry = max(0.5 * float(p_bbox.height), 1e-6)
+                    norm_r = math.hypot((cx - pcx) / rx, (cy - pcy) / ry)
+            else:
+                pcx = 0.5 * (float(p_bbox.x0) + float(p_bbox.x1))
+                pcy = 0.5 * (float(p_bbox.y0) + float(p_bbox.y1))
+                rx = max(0.5 * float(p_bbox.width), 1e-6)
+                ry = max(0.5 * float(p_bbox.height), 1e-6)
+                norm_r = math.hypot((cx - pcx) / rx, (cy - pcy) / ry)
+            if norm_r > 1.0:
+                continue
+            # Exclude huge translucent geometric coordinate spheres / Venn backdrop regions
+            # when text sits off-center (opaque alpha >= 0.75 nodes remain true containers).
+            fc = patch.get_facecolor()
+            is_translucent_backdrop = (
+                isinstance(fc, tuple) and len(fc) == 4 and float(fc[3]) < 0.75
+            )
+            if (
+                is_translucent_backdrop
+                and min(float(p_bbox.width), float(p_bbox.height)) > ELLIPSE_BACKDROP_MIN_DIM_PX
+                and norm_r > ELLIPSE_BACKDROP_NORM_R
+            ):
+                continue
+
         area = _bbox_area(p_bbox)
         if float(p_bbox.width) < 0.92 * fig_width_px:
-            inner.append((area, p_bbox))
+            inner.append((area, patch, p_bbox))
         else:
-            outer.append((area, p_bbox))
+            outer.append((area, patch, p_bbox))
 
     pool = inner if inner else outer
     if not pool:
         return None
     pool.sort(key=lambda item: item[0])
-    return pool[0][1]
+    return pool[0][1], pool[0][2]
+
+
+def _find_enclosing_patch_2d(
+    obj: mtext.Text,
+    t_bbox: Bbox,
+    containers: list[tuple[Any, Bbox]],
+    fig_width_px: float,
+) -> Bbox | None:
+    match = _find_enclosing_container_2d(obj, t_bbox, containers, fig_width_px)
+    return match[1] if match is not None else None
+
+
+def _compute_container_overflow(
+    patch: Any,
+    p_bbox: Bbox,
+    t_bbox: Bbox,
+) -> tuple[float, float, float, float]:
+    """Compute (ov_l, ov_r, ov_b, ov_t) in pixels, including horizontal, vertical, and rotated chord overflow."""
+    ov_l = max(0.0, float(p_bbox.x0) - float(t_bbox.x0))
+    ov_r = max(0.0, float(t_bbox.x1) - float(p_bbox.x1))
+    ov_b = max(0.0, float(p_bbox.y0) - float(t_bbox.y0))
+    ov_t = max(0.0, float(t_bbox.y1) - float(p_bbox.y1))
+
+    if isinstance(patch, Ellipse):
+        if _is_rotated_ellipse(patch):
+            try:
+                tr = patch.get_transform()
+                inv = tr.inverted()
+                cx_e, cy_e = tr.transform((0.0, 0.0))
+                x0, y0, x1, y1 = float(t_bbox.x0), float(t_bbox.y0), float(t_bbox.x1), float(t_bbox.y1)
+                xm, ym = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
+                sample_pts = (
+                    (x0, y0),
+                    (x0, y1),
+                    (x1, y0),
+                    (x1, y1),
+                    (xm, y0),
+                    (xm, y1),
+                    (x0, ym),
+                    (x1, ym),
+                )
+                for px, py in sample_pts:
+                    u, v = inv.transform((px, py))
+                    r = math.hypot(float(u), float(v))
+                    if r > 1.0:
+                        frac = 1.0 - (1.0 / r)
+                        dx_ov = (px - float(cx_e)) * frac
+                        dy_ov = (py - float(cy_e)) * frac
+                        radial_ov = math.hypot(dx_ov, dy_ov)
+                        if abs(dx_ov) >= abs(dy_ov):
+                            if dx_ov < 0.0:
+                                ov_l = max(ov_l, radial_ov)
+                            else:
+                                ov_r = max(ov_r, radial_ov)
+                        else:
+                            if dy_ov < 0.0:
+                                ov_b = max(ov_b, radial_ov)
+                            else:
+                                ov_t = max(ov_t, radial_ov)
+                return ov_l, ov_r, ov_b, ov_t
+            except Exception:
+                pass
+
+        pcx = 0.5 * (float(p_bbox.x0) + float(p_bbox.x1))
+        pcy = 0.5 * (float(p_bbox.y0) + float(p_bbox.y1))
+        rx = max(0.5 * float(p_bbox.width), 1e-6)
+        ry = max(0.5 * float(p_bbox.height), 1e-6)
+        dy = min(ry * 0.98, max(abs(float(t_bbox.y0) - pcy), abs(float(t_bbox.y1) - pcy)))
+        chord_rx = rx * math.sqrt(max(0.0, 1.0 - (dy / ry) ** 2))
+        ov_l = max(ov_l, (pcx - chord_rx) - float(t_bbox.x0))
+        ov_r = max(ov_r, float(t_bbox.x1) - (pcx + chord_rx))
+
+        dx = min(rx * 0.98, max(abs(float(t_bbox.x0) - pcx), abs(float(t_bbox.x1) - pcx)))
+        chord_ry = ry * math.sqrt(max(0.0, 1.0 - (dx / rx) ** 2))
+        ov_b = max(ov_b, (pcy - chord_ry) - float(t_bbox.y0))
+        ov_t = max(ov_t, float(t_bbox.y1) - (pcy + chord_ry))
+
+    return ov_l, ov_r, ov_b, ov_t
 
 
 def _check_2d_box_containment(
@@ -424,10 +610,11 @@ def _check_2d_box_containment(
     is_concept: bool,
     items: list[_TextItem],
 ) -> list[LayoutFinding]:
-    """Check (a): 2D Box Containment (both horizontal > 2px AND vertical > 2px)."""
+    """Check (a): 2D Box & Chord Containment + centered quantitative in-bar labels."""
     findings: list[LayoutFinding] = []
     containers = _collect_container_patches(fig, renderer, is_concept)
-    if not containers:
+    bar_containers = [] if is_concept else _collect_bar_containers(fig, renderer)
+    if not containers and not bar_containers:
         return findings
 
     excluded_roles = {
@@ -450,16 +637,48 @@ def _check_2d_box_containment(
             continue
         if is_concept and mfe._is_short_math_axis_label(item.text):
             continue
-        if 15.0 < item.rotation < 165.0:
-            continue
-        p_bbox = _find_enclosing_patch_2d(item.artist, item.bbox, containers, fig_width_px)
-        if p_bbox is None:
+        is_horiz_text = item.rotation <= 15.0 or item.rotation >= 165.0
+        is_vert_bar_text = (
+            not is_concept
+            and 80.0 <= item.rotation <= 100.0
+            and str(item.artist.get_va()).lower() == "center"
+        )
+        if not (is_horiz_text or is_vert_bar_text):
             continue
 
-        ov_l = max(0.0, float(p_bbox.x0) - float(item.bbox.x0))
-        ov_r = max(0.0, float(item.bbox.x1) - float(p_bbox.x1))
-        ov_b = max(0.0, float(p_bbox.y0) - float(item.bbox.y0))
-        ov_t = max(0.0, float(item.bbox.y1) - float(p_bbox.y1))
+        enclosing = (
+            _find_enclosing_container_2d(item.artist, item.bbox, containers, fig_width_px)
+            if is_horiz_text
+            else None
+        )
+        if enclosing is None and bar_containers and (
+            (is_horiz_text and str(item.artist.get_ha()).lower() == "center") or is_vert_bar_text
+        ):
+            cx = 0.5 * (float(item.bbox.x0) + float(item.bbox.x1))
+            cy = 0.5 * (float(item.bbox.y0) + float(item.bbox.y1))
+            min_bar_h = 10.0 if is_vert_bar_text else max(10.0, float(item.bbox.height) * 0.65)
+            min_bar_w = max(10.0, float(item.bbox.width) * 0.65) if is_vert_bar_text else 10.0
+            item_z = float(item.artist.get_zorder())
+            best_bar: tuple[float, Any, Bbox] | None = None
+            for bar_patch, bar_bb in bar_containers:
+                if item.owner_ax is not None and bar_patch.axes is not None and bar_patch.axes is not item.owner_ax:
+                    continue
+                if float(bar_patch.get_zorder()) > item_z:
+                    continue
+                if float(bar_bb.height) < min_bar_h or float(bar_bb.width) < min_bar_w:
+                    continue
+                if float(bar_bb.x0) <= cx <= float(bar_bb.x1) and float(bar_bb.y0) <= cy <= float(bar_bb.y1):
+                    area = _bbox_area(bar_bb)
+                    if best_bar is None or area < best_bar[0]:
+                        best_bar = (area, bar_patch, bar_bb)
+            if best_bar is not None:
+                enclosing = (best_bar[1], best_bar[2])
+
+        if enclosing is None:
+            continue
+
+        patch, p_bbox = enclosing
+        ov_l, ov_r, ov_b, ov_t = _compute_container_overflow(patch, p_bbox, item.bbox)
 
         horiz = max(ov_l, ov_r) > BOX_OVERFLOW_PX
         vert = max(ov_b, ov_t) > BOX_OVERFLOW_PX
@@ -467,8 +686,9 @@ def _check_2d_box_containment(
             continue
 
         axis_tag = "H+V" if (horiz and vert) else ("H" if horiz else "V")
+        kind = type(patch).__name__
         detail = (
-            f"[{axis_tag}] {item.snippet!r} "
+            f"[{axis_tag}:{kind}] {item.snippet!r} "
             f"(ov_l={ov_l:.1f}px, ov_r={ov_r:.1f}px, ov_t={ov_t:.1f}px, ov_b={ov_b:.1f}px; "
             f"text={float(item.bbox.width):.0f}x{float(item.bbox.height):.0f}px "
             f"vs box={float(p_bbox.width):.0f}x{float(p_bbox.height):.0f}px, fs={item.fontsize:.1f}pt)"
@@ -478,15 +698,15 @@ def _check_2d_box_containment(
 
 
 def _oblique_pair_really_collides(fig: plt.Figure, a: _TextItem, b: _TextItem) -> bool:
-    """Distinguish true collisions from corner-bbox overlap on similarly rotated labels."""
-    ang_deg = 0.5 * (a.rotation + b.rotation)
-    sin_a = abs(math.sin(math.radians(ang_deg)))
-    cos_a = abs(math.cos(math.radians(ang_deg)))
+    """Distinguish true collisions from corner-bbox overlap on similarly rotated labels (+45 or -45 deg)."""
+    ang_rad = math.radians(0.5 * (a.rotation + b.rotation))
+    sin_a = math.sin(ang_rad)
+    cos_a = math.cos(ang_rad)
     c1x = 0.5 * (float(a.bbox.x0) + float(a.bbox.x1))
     c1y = 0.5 * (float(a.bbox.y0) + float(a.bbox.y1))
     c2x = 0.5 * (float(b.bbox.x0) + float(b.bbox.x1))
     c2y = 0.5 * (float(b.bbox.y0) + float(b.bbox.y1))
-    # Normal vector to text baseline direction (cos_a, sin_a) is (-sin_a, cos_a)
+    # Signed normal vector to baseline direction (cos_a, sin_a) is (-sin_a, cos_a)
     perp_dist = abs(-(c2x - c1x) * sin_a + (c2y - c1y) * cos_a)
     n_lines = max(len(a.text.splitlines()), len(b.text.splitlines()), 1)
     fs = max(a.fontsize, b.fontsize)
@@ -499,10 +719,13 @@ def _check_text_overlaps(
     fig_name: str,
     lang: str,
     items: list[_TextItem],
+    *,
+    strict_crowding: bool = False,
 ) -> tuple[list[LayoutFinding], set[tuple[int, int]]]:
-    """Check (b): Deduplicated Text-vs-Text & suptitle/title overlap check."""
+    """Check (b): Deduplicated Text-vs-Text, same-axis tick overlap/crowding & suptitle/title overlap check."""
     findings: list[LayoutFinding] = []
     reported_pairs: set[tuple[int, int]] = set()
+    crowding_sev = "ERROR" if strict_crowding else "WARN"
     n = len(items)
 
     for i in range(n):
@@ -516,15 +739,100 @@ def _check_text_overlaps(
                 continue
 
             ox, oy = _overlap_xy(a.bbox, b.bbox)
-            if ox <= 0.0 or oy <= 0.0:
-                continue
 
-            # Filter clean oblique rotated label pairs (e.g., 35-45 deg x-ticks)
+            # Filter clean oblique rotated label pairs (e.g., 35-45 deg or -45 deg x-ticks)
             a_oblique = 10.0 < a.rotation < 80.0 or 100.0 < a.rotation < 170.0
             b_oblique = 10.0 < b.rotation < 80.0 or 100.0 < b.rotation < 170.0
             if a_oblique and b_oblique and abs(a.rotation - b.rotation) < 15.0:
-                if not _oblique_pair_really_collides(fig, a, b):
+                if ox > 0.0 and oy > 0.0 and not _oblique_pair_really_collides(fig, a, b):
                     continue
+
+            pair_key = (min(a.artist_id, b.artist_id), max(a.artist_id, b.artist_id))
+            both_horiz = _is_near_horizontal(a.rotation) and _is_near_horizontal(b.rotation)
+            min_h = min(float(a.bbox.height), float(b.bbox.height))
+            min_w = min(float(a.bbox.width), float(b.bbox.width))
+
+            # 1. Same-axis adjacent tick collision & crowding check
+            if (
+                a.role == b.role
+                and a.role in ("xtick", "ytick")
+                and a.owner_ax is not None
+                and a.owner_ax is b.owner_ax
+            ):
+                if a.role == "xtick":
+                    if oy > 2.0 and ox > TICK_OVERLAP_MIN_PX:
+                        min_area = min(_bbox_area(a.bbox), _bbox_area(b.bbox))
+                        ratio = (ox * oy) / max(min_area, 1e-6)
+                        reported_pairs.add(pair_key)
+                        detail = (
+                            f"xtick:{a.snippet!r} <-> xtick:{b.snippet!r} "
+                            f"(ox={ox:.1f}px, oy={oy:.1f}px, ratio={ratio:.2f})"
+                        )
+                        findings.append(LayoutFinding(fig_name, lang, "TICK-OVERLAP", "ERROR", detail))
+                        continue
+                    if both_horiz and oy >= 0.5 * min_h and -TICK_CROWDING_GAP_PX <= ox <= TICK_OVERLAP_MIN_PX:
+                        reported_pairs.add(pair_key)
+                        gap = max(0.0, -ox)
+                        detail = (
+                            f"xtick:{a.snippet!r} <-> xtick:{b.snippet!r} "
+                            f"(gap={gap:.1f}px, ox={ox:.1f}px, oy={oy:.1f}px)"
+                        )
+                        findings.append(LayoutFinding(fig_name, lang, "TICK-CROWDING", crowding_sev, detail))
+                        continue
+                else:
+                    if ox > 2.0 and oy > TICK_OVERLAP_MIN_PX:
+                        min_area = min(_bbox_area(a.bbox), _bbox_area(b.bbox))
+                        ratio = (ox * oy) / max(min_area, 1e-6)
+                        reported_pairs.add(pair_key)
+                        detail = (
+                            f"ytick:{a.snippet!r} <-> ytick:{b.snippet!r} "
+                            f"(ox={ox:.1f}px, oy={oy:.1f}px, ratio={ratio:.2f})"
+                        )
+                        findings.append(LayoutFinding(fig_name, lang, "TICK-OVERLAP", "ERROR", detail))
+                        continue
+                    if both_horiz and ox >= 0.5 * min_w and -TICK_CROWDING_GAP_PX <= oy <= TICK_OVERLAP_MIN_PX:
+                        reported_pairs.add(pair_key)
+                        gap = max(0.0, -oy)
+                        detail = (
+                            f"ytick:{a.snippet!r} <-> ytick:{b.snippet!r} "
+                            f"(gap={gap:.1f}px, ox={ox:.1f}px, oy={oy:.1f}px)"
+                        )
+                        findings.append(LayoutFinding(fig_name, lang, "TICK-CROWDING", crowding_sev, detail))
+                        continue
+
+            # 2. Same-baseline horizontal text collision & crowding (catches wide strings where ratio < 0.15)
+            if both_horiz and oy >= 0.55 * min_h and a.legend_id is None and b.legend_id is None:
+                is_title_pair = a.role in ("suptitle", "title") or b.role in ("suptitle", "title")
+                if not is_title_pair:
+                    if ox > INLINE_OVERLAP_MIN_PX:
+                        min_area = min(_bbox_area(a.bbox), _bbox_area(b.bbox))
+                        ratio = (ox * oy) / max(min_area, 1e-6)
+                        reported_pairs.add(pair_key)
+                        detail = (
+                            f"{a.role}:{a.snippet!r} <-> {b.role}:{b.snippet!r} "
+                            f"(ox={ox:.1f}px, oy={oy:.1f}px, ratio={ratio:.2f})"
+                        )
+                        findings.append(LayoutFinding(fig_name, lang, "TEXT-OVERLAP", "ERROR", detail))
+                        continue
+                    if (
+                        a.role == "text"
+                        and b.role == "text"
+                        and a.owner_ax is not None
+                        and a.owner_ax is b.owner_ax
+                        and oy >= 0.60 * min_h
+                        and -INLINE_CROWDING_GAP_PX <= ox <= INLINE_OVERLAP_MIN_PX
+                    ):
+                        reported_pairs.add(pair_key)
+                        gap = max(0.0, -ox)
+                        detail = (
+                            f"text:{a.snippet!r} <-> text:{b.snippet!r} "
+                            f"(gap={gap:.1f}px, ox={ox:.1f}px, oy={oy:.1f}px)"
+                        )
+                        findings.append(LayoutFinding(fig_name, lang, "TEXT-CROWDING", crowding_sev, detail))
+                        continue
+
+            if ox <= 0.0 or oy <= 0.0:
+                continue
 
             min_area = min(_bbox_area(a.bbox), _bbox_area(b.bbox))
             ratio = (ox * oy) / max(min_area, 1e-6)
@@ -532,7 +840,6 @@ def _check_text_overlaps(
             is_title_pair = a.role in ("suptitle", "title") or b.role in ("suptitle", "title")
             if is_title_pair:
                 if ox > PRIORITY_OVERLAP_MIN_PX and oy > PRIORITY_OVERLAP_MIN_PX:
-                    pair_key = (min(a.artist_id, b.artist_id), max(a.artist_id, b.artist_id))
                     reported_pairs.add(pair_key)
                     detail = (
                         f"{a.role}:{a.snippet!r} <-> {b.role}:{b.snippet!r} "
@@ -541,7 +848,6 @@ def _check_text_overlaps(
                     findings.append(LayoutFinding(fig_name, lang, "TITLE-OVERLAP", "ERROR", detail))
             else:
                 if ox > TEXT_OVERLAP_MIN_PX and oy > TEXT_OVERLAP_MIN_PX and ratio > TEXT_OVERLAP_MIN_RATIO:
-                    pair_key = (min(a.artist_id, b.artist_id), max(a.artist_id, b.artist_id))
                     reported_pairs.add(pair_key)
                     detail = (
                         f"{a.role}:{a.snippet!r} <-> {b.role}:{b.snippet!r} "
@@ -550,6 +856,35 @@ def _check_text_overlaps(
                     findings.append(LayoutFinding(fig_name, lang, "TEXT-OVERLAP", "ERROR", detail))
 
     return findings, reported_pairs
+
+
+def _check_text_clipping(
+    fig: plt.Figure,
+    renderer: Any,
+    fig_name: str,
+    lang: str,
+    items: list[_TextItem],
+) -> list[LayoutFinding]:
+    """Check (d): Mid-glyph axes-border clipping on clip_on=True in-axes Text artists."""
+    findings: list[LayoutFinding] = []
+    for item in items:
+        if item.role not in ("text", "badge") or item.owner_ax is None or not item.artist.get_clip_on():
+            continue
+        try:
+            ax_bb = item.owner_ax.get_window_extent(renderer)
+        except Exception:
+            continue
+        ov_l = max(0.0, float(ax_bb.x0) - float(item.visual_bbox.x0))
+        ov_r = max(0.0, float(item.visual_bbox.x1) - float(ax_bb.x1))
+        ov_b = max(0.0, float(ax_bb.y0) - float(item.visual_bbox.y0))
+        ov_t = max(0.0, float(item.visual_bbox.y1) - float(ax_bb.y1))
+        if max(ov_l, ov_r, ov_b, ov_t) > BOX_OVERFLOW_PX:
+            detail = (
+                f"{item.role}:{item.snippet!r} clipped by axes frame "
+                f"(ov_l={ov_l:.1f}px, ov_r={ov_r:.1f}px, ov_t={ov_t:.1f}px, ov_b={ov_b:.1f}px)"
+            )
+            findings.append(LayoutFinding(fig_name, lang, "TEXT-CLIPPED", "ERROR", detail))
+    return findings
 
 
 def _legend_label(leg: mlegend.Legend) -> str:
@@ -648,15 +983,15 @@ def _check_effective_font_floor(
     verbose: bool = False,
     strict_font_floor: bool = False,
 ) -> list[LayoutFinding]:
-    """Check (d): Effective A4 PDF Print Font Size Floor (< 4.5pt WARN or ERROR if strict, < 5.2pt WARN)."""
+    """Check (e): Effective A4 PDF Print Font Size Floor (< 4.5pt WARN or ERROR if strict, < 5.2pt WARN)."""
     findings: list[LayoutFinding] = []
     fig_w_in, fig_h_in = fig.get_size_inches()
-    # All numbered figures use a tight crop. Legends and annotations can
-    # extend past the canvas. Require both dimensions to pass independently.
     tight = fig.get_tightbbox(fig.canvas.get_renderer())
     pad = 2 * max(0.10, float(plt.rcParams["savefig.pad_inches"]))
-    scale = min(A4_MAX_W_IN / max(float(fig_w_in), tight.width + pad),
-                A4_MAX_H_IN / max(float(fig_h_in), tight.height + pad))
+    scale = min(
+        A4_MAX_W_IN / max(float(fig_w_in), tight.width + pad),
+        A4_MAX_H_IN / max(float(fig_h_in), tight.height + pad),
+    )
 
     err_items: list[tuple[float, _TextItem]] = []
     warn_items: list[tuple[float, _TextItem]] = []
@@ -911,8 +1246,9 @@ def _audit_rendered_figure(
     *,
     verbose: bool = False,
     strict_font_floor: bool = False,
+    strict_crowding: bool = False,
 ) -> list[LayoutFinding]:
-    """Run Checks (a), (b), (c), (d) on a drawn Matplotlib Figure."""
+    """Run Checks (a), (b), (c), (d), (e) on a drawn Matplotlib Figure."""
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
     is_concept = "concept_" in fig_name
@@ -920,11 +1256,18 @@ def _audit_rendered_figure(
 
     findings: list[LayoutFinding] = []
     findings.extend(_check_2d_box_containment(fig, renderer, fig_name, lang, is_concept, items))
-    overlap_findings, reported_pairs = _check_text_overlaps(fig, fig_name, lang, items)
+    overlap_findings, reported_pairs = _check_text_overlaps(
+        fig,
+        fig_name,
+        lang,
+        items,
+        strict_crowding=strict_crowding,
+    )
     findings.extend(overlap_findings)
     findings.extend(
         _check_legend_and_badge_overlaps(fig, renderer, fig_name, lang, items, reported_pairs)
     )
+    findings.extend(_check_text_clipping(fig, renderer, fig_name, lang, items))
     findings.extend(
         _check_effective_font_floor(
             fig,
@@ -954,7 +1297,6 @@ def _matches_token(candidate: str, token: str) -> bool:
     cand_l = candidate.lower()
     tok_l = token.lower()
     if _FIG_ID_TOKEN_RE.match(tok_l):
-        # Exact figure prefix match so "fig5" does not match "fig50"
         return (
             cand_l == tok_l
             or cand_l == f"{tok_l}.png"
@@ -971,7 +1313,6 @@ def _generator_matches_tokens(gen_name: str, script_rel: str, tokens: list[str])
     for tok in tokens:
         if _matches_token(stem, tok) or _matches_token(script_rel, tok):
             return True
-        # Special case: make_fig00_overview -> fig00_omni_overview.png
         if stem.startswith("fig00_") and _matches_token("fig00_omni_overview.png", tok):
             return True
     return False
@@ -996,8 +1337,9 @@ def _audit_language(
     *,
     verbose: bool = False,
     strict_font_floor: bool = False,
+    strict_crowding: bool = False,
 ) -> tuple[list[str], list[LayoutFinding]]:
-    """Run figure scripts in-process for `lang` ('zh' or 'en') with all writes jailed to a temp dir."""
+    """Run figure scripts in-process for `lang` ('zh' or 'en') with all writes redirected to a temp dir."""
     from codes.chapters.ch00 import io_contracts
     from scripts import quant_style
 
@@ -1013,10 +1355,12 @@ def _audit_language(
     orig_open = Image.open
     orig_pil_save = Image.Image.save
     orig_write_text = Path.write_text
+    orig_write_bytes = Path.write_bytes
     orig_read_bytes = Path.read_bytes
     orig_write_json_report = io_contracts.write_json_report
     orig_audit_typography = quant_style.audit_figure_typography
     orig_chmod = os.chmod
+    orig_replace = os.replace
     orig_showwarning = warnings.showwarning
 
     audited_figures: list[str] = []
@@ -1090,14 +1434,13 @@ def _audit_language(
                 lang,
                 verbose=verbose,
                 strict_font_floor=strict_font_floor,
+                strict_crowding=strict_crowding,
             )
             findings.extend(fig_findings)
             audited_figures.append(fig_name)
 
-            # Still invoke real Agg savefig into tmp_path so full rendering warnings fire
             res = orig_savefig(self, out_path, *args, **kwargs)
             if lang == "en":
-                # Pause again before next figure's pre-translation construction
                 recorder.paused = True
             return res
 
@@ -1116,6 +1459,11 @@ def _audit_language(
             if _is_report_path(self) or _is_figure_path(self):
                 return orig_write_text(_remap_write_path(self), *args, **kwargs)
             return orig_write_text(self, *args, **kwargs)
+
+        def hook_write_bytes(self: Path, data: Any, *args: Any, **kwargs: Any) -> Any:
+            if _is_report_path(self) or _is_figure_path(self):
+                return orig_write_bytes(_remap_write_path(self), data, *args, **kwargs)
+            return orig_write_bytes(self, data, *args, **kwargs)
 
         def hook_read_bytes(self: Path) -> bytes:
             if _is_report_path(self):
@@ -1145,6 +1493,13 @@ def _audit_language(
                 return
             orig_chmod(path, mode, *args, **kwargs)
 
+        def hook_replace(src: Any, dst: Any, *args: Any, **kwargs: Any) -> None:
+            dst_p = Path(str(dst))
+            if _is_figure_path(dst_p) or _is_report_path(dst_p):
+                orig_replace(src, _remap_write_path(dst_p), *args, **kwargs)
+                return
+            orig_replace(src, dst, *args, **kwargs)
+
         def hook_audit_typography(*args: Any, **kwargs: Any) -> Any:
             if lang == "en":
                 prev_paused = recorder.paused
@@ -1162,17 +1517,18 @@ def _audit_language(
         Image.open = hook_open
         Image.Image.save = hook_pil_save
         Path.write_text = hook_write_text
+        Path.write_bytes = hook_write_bytes
         Path.read_bytes = hook_read_bytes
         io_contracts.write_json_report = hook_write_json_report
         quant_style.audit_figure_typography = hook_audit_typography
         os.chmod = hook_chmod
+        os.replace = hook_replace
         warnings.showwarning = _custom_showwarning
 
         try:
             for sc in FIGURE_SCRIPTS:
                 if not _script_might_match_tokens(sc, only_tokens):
                     continue
-                # Reset rcParams cleanly before each script so script styles never bleed across
                 plt.rcParams.clear()
                 plt.rcParams.update(rc_snapshot)
                 recorder.paused = (lang == "en")
@@ -1207,15 +1563,16 @@ def _audit_language(
             Image.open = orig_open
             Image.Image.save = orig_pil_save
             Path.write_text = orig_write_text
+            Path.write_bytes = orig_write_bytes
             Path.read_bytes = orig_read_bytes
             io_contracts.write_json_report = orig_write_json_report
             quant_style.audit_figure_typography = orig_audit_typography
             os.chmod = orig_chmod
+            os.replace = orig_replace
             plt.rcParams.clear()
             plt.rcParams.update(rc_snapshot)
             plt.close("all")
 
-    # Convert captured font/mathtext warnings into deduplicated FONT-WARN findings
     seen_warn: set[tuple[str, str, str]] = set()
     for fig_name, src, msg in recorder.records:
         key = (fig_name, src, msg)
@@ -1296,6 +1653,12 @@ def main(argv: list[str] | None = None) -> int:
         help="Promote effective A4 font size < 4.5 pt findings from WARN to ERROR",
     )
     parser.add_argument(
+        "--strict-crowding",
+        action="store_true",
+        default=False,
+        help="Promote TICK-CROWDING and TEXT-CROWDING findings from WARN to ERROR",
+    )
+    parser.add_argument(
         "--json",
         dest="json_out",
         type=Path,
@@ -1315,6 +1678,7 @@ def main(argv: list[str] | None = None) -> int:
             only_tokens,
             verbose=args.verbose,
             strict_font_floor=args.strict_font_floor,
+            strict_crowding=args.strict_crowding,
         )
         audited_counts[lg] = len(figs)
         all_findings.extend(lg_findings)

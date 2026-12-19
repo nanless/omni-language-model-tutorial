@@ -31,7 +31,7 @@ Every upstream entry tracks four distinct license layers: **code**, **weights**,
 
 - **Upstream commit bumps**: bumping `commit_sha` in `SOURCES.lock.json` for any of the **29** repos tracked in `reports/upstream_readings.json` immediately breaks `review_evidence.py --check` (`stale reading`) and `check_pin()` on GitHub-backed claims in `reports/claim_readings.json`. Re-read the target upstream files at the new SHA and update both ledgers in the same commit.
 - **`reports/catalog_readings.tsv` exact-line + exact-text pin**: pins ALL **176** catalog rows (`D01–D88`, `B01–B88`) in `codes/chapters/ch00/research{,_en}/06_benchmarks_errata_and_licenses.md` at exact line numbers **`L56–L317`** AND hashes the exact raw Markdown row text including punctuation. Meanwhile `reports/paper_readings.tsv` pins lines up to **`L588` ZH / `L592` EN** in `HB-06`.
-- **Never insert or delete lines above `L592` in `HB-06`** without simultaneously updating line spans and recomputing SHA-256 digests in BOTH `reports/catalog_readings.tsv` and `reports/paper_readings.tsv`.
+- **Never insert or delete lines above `L592` in `HB-06`** without simultaneously updating line spans in BOTH `reports/catalog_readings.tsv` and `reports/paper_readings.tsv`: for pure line-offset shifts where cited cell/passage text is unchanged, run `.venv/bin/python scripts/relocate_evidence_lines.py --ledgers catalog,paper --apply` (followed by `--check`); if cell/passage text itself changed, re-verify the primary source and recompute SHA-256 digests manually.
 
 ## 4. Cross-Pipeline Blast Radius
 

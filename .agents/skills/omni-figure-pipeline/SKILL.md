@@ -41,7 +41,6 @@ Ground truth: **169 + 169** bilingual PNGs (**99** quant: 44 Part 1 + 55 Part 2;
 5. **Generator typography & routing gotchas**:
    - `scripts/make_quant_part2.py`: `CHAPTER_BY_TAG` retains pre-renumbering legacy mappings (`"ch09": "ch11"`, `"ch10": "ch12"`, `"ch11": "ch10"`, etc.). Any new Part-2 figure using modern chapter tags MUST register its prefix in `FIGURE_CHAPTER_OVERRIDES`, or its JSON report silently routes to the wrong chapter.
    - `scripts/quant_style.py`: both `make_quant_part1.py` and `make_quant_part2.py` enforce `8.0 pt` (`DEFAULT_MIN_FONT_PT`) via `audit_figure_typography(fig)`, which requires non-empty `fig._suptitle`, font floor compliance, and `style_dual_axis()` for `twinx`. On macOS `PingFang SC`, bold uses weight `600` via `configure_quant_rcparams()` / `_resolve_bold_weight()`, auto-restored to `"bold"` in EN by `make_figures_en.py`.
-
    - Call `prepare_print_layout` before saving the Chinese canvas. Reapply `apply_print_font_floor` after English labels are fitted. The target is 5.22 pt at 180 × 220 mm, with an independent check of both canvas and tight crop dimensions. A change to `quant_style.py` invalidates all 169 pairs including the 70 concept pairs.
 
 ## 3. Safe Runtime-Instrumented Pruning of `figure_en_translations.json`
@@ -54,7 +53,12 @@ NEVER prune `scripts/figure_en_translations.json` with static regex/grep—many 
 
 ## 4. Layout Audit & Multimodal PNG QA Checklist
 
-Run automated layout checks. Use `--only <figID> --errors-only` for fast single-figure checks, full `--lang both --fail-on-error` before commit, and `--strict-font-floor` when enforcing hard A4 effective-pt gating instead of the default `WARN` severity:
+Run automated layout checks via `scripts/audit_figure_layout.py`. It validates:
+- **2D box & elliptical chord overflow** across `FancyBboxPatch`, `Rectangle`, `Ellipse`, and filled `Circle` node containers, plus centered in-bar labels inside quantitative `BarContainer`s;
+- **Same-axis adjacent tick collisions & crowding** (`TICK-OVERLAP` / `TICK-CROWDING`; add `--strict-crowding` to promote crowding warnings to failures) and same-baseline inline text collisions;
+- **Axes-clipped glyphs** (`TEXT-CLIPPED`), legend/badge collisions, the A4 effective font floor, and missing-glyph warnings.
+
+Use `--only <figID> --errors-only` for fast single-figure checks, full `--lang both --fail-on-error` before commit, and `--strict-font-floor` when enforcing hard A4 effective-pt gating instead of the default `WARN` severity:
 ```bash
 .venv/bin/python scripts/audit_figure_layout.py --lang both --fail-on-error --strict-font-floor
 ```
@@ -100,5 +104,5 @@ When adding, renumbering, or deleting any figure, update ALL 8 locations atomica
 .venv/bin/python scripts/figure_evidence.py
 .venv/bin/python scripts/audit_figure_layout.py --lang both --fail-on-error --strict-font-floor
 .venv/bin/python scripts/generate_readme_svgs.py --check
-.venv/bin/python -m unittest tests/test_revision_a.py tests/test_quality_gates_adversarial.py tests/test_pedagogical_guardrails.py tests/test_quant_style.py
+.venv/bin/python -m unittest tests/test_revision_a.py tests/test_quality_gates_adversarial.py tests/test_pedagogical_guardrails.py tests/test_quant_style.py tests/test_skills_and_layout_guards.py
 ```
