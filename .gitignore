@@ -24,3 +24,6 @@ dist/.build-cache-*.json
 dist/.publication.lock
 dist/.pair-*/
 dist/.print-*/
+
+# 本地记忆库（SQLite，不纳入版本控制）
+.dsh-meow/
