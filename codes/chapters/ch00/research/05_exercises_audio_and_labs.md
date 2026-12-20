@@ -25,6 +25,9 @@
 | `--json` | 输出确定性 NumPy 安全 JSON（适合脚本比对或课堂自动批改） | `--exercise E09-06 --json` |
 | `--lang` | 终端输出语言切换：`zh`（默认中文）或 `en`（英文） | `--list --lang en` |
 | `-q` / `--quiet` | 静默执行并返回结果字典，不向标准输出打印 | 供单元测试或二次教学脚本静默调用 |
+| `--mode` | 运行模式：`ref`（默认参考实现）或 `student`（零泄露学生填空工作台） | `--mode student --exercise E09-03` |
+| `--check-student` | 校验 `codes/chapters/ch00..ch19/student/`（`STUDENT_TASKS`）填空实现（失败返回码 `1`，零真值泄露） | `--mode student --check-student` |
+| `--param` | `KEY=VAL` 参数覆盖（支持在 `ref` 与 `student` 下复现实验变体；越界返回码 `2`） | `--exercise E00-01 --param cf_db=15.0` |
 
 ```bash
 # 0. 在仓库根目录创建并激活零 GPU 主环境
@@ -41,12 +44,15 @@ pip install -r requirements.txt
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --tier 1 --trace
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-03 --json
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --list --lang en
+# 学生填空工作台（零 oracle 泄露）与参数覆盖示例
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --mode student --check-student
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --mode ref --exercise E00-01 --param cf_db=15.0
 
-# 3. 音频盲听三步导览模式（--guide）与零写入完整性校验（--check）
-.venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide
-.venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide
-.venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide
-.venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --guide
+# 3. 音频盲听双语导览模式（--guide --lang {zh,en}）与零写入完整性校验（--check）
+.venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide --lang zh
+.venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide --lang en
+.venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide --lang zh
+.venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --guide --lang en
 .venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --check
 ```
 
@@ -145,6 +151,21 @@ pip install -r requirements.txt
 | `ch19/audio/` | **10** | `ch19/examples/generate_ch19_audio.py`（`--check` / `--guide`） | 普通话四声清晰 vs 低码率声调坍塌、口吃卡顿延长、构音障碍含糊、干咳与哮鸣呼吸音、鸟鸣调频啁啾与 8 kHz 混叠、健康轴承 vs 外圈故障 BPFO 冲击 |
 
 > **听觉安全与盲听提示**：试听前请先调低设备音量并关闭系统自动响度均衡；多声道或双耳样本（如 `ch11`、`ch15`）建议佩戴耳机核对声像，同一实验组内所有文件均共享显式导出增益，确保响度变化忠实反映物理机制而非播放器自动增益。
+
+### 3.1 参数化改参试听工作台（码率、量化、噪声、丢包与混响/阵列）
+
+全部 **18/18** 套生成器均支持 **`--guide --lang {zh,en}`** 双语导览输出（其中 `--lang en` 严格保证 **0 残留 CJK**）。此外，6 个核心章节生成器额外提供 **`--custom-*`** 参数化改参试听模式：在 `/tmp/omni_custom_audio/<ch>`（或自定义目录）导出同组共享 `export_gain` 的基线/改参 A/B 对比 16 kHz PCM16 WAV、含 `sha256` 与 `bytes` 的 `MANIFEST.json`（**不写入任何捏造的 `mos` 字段**）以及零外链离线 `index.html` 播放器（禁用 `autoplay` 并附 `.vol-warn` 音量提示），**绝不覆盖仓库内的 112 段规范 WAV**：
+
+| 章节 | 生成器 `--custom-*` 标志 | 典型改参试听命令（导出至 `/tmp/omni_custom_audio/<ch>`） |
+| :--- | :--- | :--- |
+| `ch00` | `--custom-sr`, `--custom-bits`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --custom-sr 4000 --custom-bits 4 --custom-out /tmp/omni_custom_audio/ch00` |
+| `ch03` | `--custom-q`, `--custom-fsq-levels`, `--custom-overlap-ms`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch03.examples.generate_ch03_audio --custom-q 2 --custom-fsq-levels 4 --custom-overlap-ms 0 --custom-out /tmp/omni_custom_audio/ch03` |
+| `ch05` | `--custom-snr-db`, `--custom-sir-db`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch05.examples.generate_ch05_audio --custom-snr-db 0 --custom-sir-db -3 --custom-out /tmp/omni_custom_audio/ch05` |
+| `ch12` | `--custom-loss-rate`, `--custom-burst-prob`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch12.examples.generate_ch12_audio --custom-loss-rate 0.15 --custom-burst-prob 0.5 --custom-out /tmp/omni_custom_audio/ch12` |
+| `ch13` | `--custom-vocoder-bits`, `--custom-ode-steps`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --custom-vocoder-bits 4 --custom-ode-steps 2 --custom-out /tmp/omni_custom_audio/ch13` |
+| `ch15` | `--custom-rt60`, `--custom-oa-alpha`, `--custom-azimuth-deg`, `--custom-comb-ms`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio --custom-rt60 0.6 --custom-oa-alpha 0.3 --custom-azimuth-deg -60 --custom-comb-ms 10 --custom-out /tmp/omni_custom_audio/ch15` |
+
+若参数越界或 `--custom-out` 指向仓库规范 `audio/` 目录，脚本会以返回码 `2` 拒绝执行且不改动规范 `MANIFEST.json`。
 
 ---
 

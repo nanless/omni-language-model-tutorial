@@ -13,6 +13,9 @@ Standard CLI flags supported by every chapter using this module:
     --json                   Emit deterministic machine-readable JSON (NumPy-safe).
     --lang zh|en             Select Chinese (default) or English output.
     --quiet                  Suppress all stdout and return the results dict cleanly.
+    --mode ref|student       Execution mode: ref (default) or student workbench.
+    --check-student          Verify student implementation(s) without leaking oracle numbers.
+    --param KEY=VAL          Override supported experiment parameter(s) (repeatable).
 """
 from __future__ import annotations
 
@@ -22,6 +25,7 @@ import contextlib
 from dataclasses import dataclass, fields, is_dataclass
 import difflib
 from enum import Enum
+import importlib
 import inspect
 import io
 import json
@@ -37,6 +41,9 @@ __all__ = [
     "ChapterCLI",
     "ExerciseJSONEncoder",
     "ExerciseSpec",
+    "ParamSpec",
+    "StudentTaskSpec",
+    "StudentTodoError",
     "format_trace_step",
     "run_chapter_cli",
     "to_jsonable",
@@ -44,6 +51,8 @@ __all__ = [
 
 EpistemicKind = Literal["exact", "mechanistic_toy", "stylized_model"]
 LangCode = Literal["zh", "en"]
+ModeKind = Literal["ref", "student"]
+ParamKind = Literal["int", "float", "bool", "str"]
 
 # Tier number -> (ZH short badge, EN short badge, ZH full name, EN full name)
 TIER_LABELS: dict[int, dict[str, str]] = {
@@ -98,6 +107,8 @@ EPISTEMIC_LABELS: dict[str, dict[str, str]] = {
 _VALID_TIERS: tuple[int, ...] = (1, 2, 3, 4)
 _VALID_EPISTEMICS: tuple[str, ...] = ("exact", "mechanistic_toy", "stylized_model")
 _VALID_LANGS: tuple[str, ...] = ("zh", "en")
+_VALID_MODES: tuple[str, ...] = ("ref", "student")
+_VALID_PARAM_KINDS: tuple[str, ...] = ("int", "float", "bool", "str")
 
 
 # ---------------------------------------------------------------------------
@@ -277,14 +288,14 @@ def _format_array_value(arr: Any) -> str:
         try:
             n_true = int(arr.sum())
             parts.append(f"true={n_true}/{size}")
-        except Exception:
+        except (TypeError, ValueError, ArithmeticError, AttributeError):
             pass
     elif not any(isinstance(x, (complex, str, bytes)) for x in head_items):
         try:
             parts.append(f"min={_format_scalar(arr.min())}")
             parts.append(f"max={_format_scalar(arr.max())}")
             parts.append(f"mean={_format_scalar(arr.mean())}")
-        except Exception:
+        except (TypeError, ValueError, ArithmeticError, AttributeError):
             pass
 
     parts.append(f"head={head_str}")
@@ -439,6 +450,553 @@ def _render_custom_summary(
     lines = [f"  {line}" if line else "" for line in note.splitlines()] if note else []
     lines.extend(_format_default_summary(result))
     return lines
+
+
+# ---------------------------------------------------------------------------
+# Student workbench & parameterized experiment specifications
+# ---------------------------------------------------------------------------
+
+class StudentTodoError(NotImplementedError):
+    """Raised by unimplemented student fill-in functions in student workbench mode."""
+
+    def __init__(
+        self,
+        todo_id: str,
+        *,
+        equation: str = "",
+        hint_zh: str = "",
+        hint_en: str = "",
+        expected_contract: str = "",
+    ) -> None:
+        self.todo_id = str(todo_id)
+        self.equation = str(equation)
+        self.hint_zh = str(hint_zh)
+        self.hint_en = str(hint_en)
+        self.expected_contract = str(expected_contract)
+        msg = f"TODO {self.todo_id}"
+        if self.equation:
+            msg += f" ({self.equation})"
+        if self.expected_contract:
+            msg += f": {self.expected_contract}"
+        super().__init__(msg)
+
+
+@dataclass(frozen=True)
+class ParamSpec:
+    """Declarative specification for a tunable ``--param KEY=VAL`` experiment parameter."""
+
+    name: str
+    kind: ParamKind
+    default: Any
+    min_val: float | int | None = None
+    max_val: float | int | None = None
+    choices: tuple[Any, ...] = ()
+    desc_zh: str = ""
+    desc_en: str = ""
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.name, str) or not self.name.strip():
+            raise ValueError("ParamSpec.name must be a non-empty string")
+        object.__setattr__(self, "name", self.name.strip())
+        if self.kind not in _VALID_PARAM_KINDS:
+            raise ValueError(
+                f"ParamSpec.kind for {self.name!r} must be one of {_VALID_PARAM_KINDS}, got {self.kind!r}"
+            )
+        if not isinstance(self.choices, tuple):
+            object.__setattr__(self, "choices", tuple(self.choices))
+
+
+@dataclass(frozen=True)
+class StudentTaskSpec:
+    """Declarative specification for a student fill-in task and/or parameterized runner."""
+
+    id: str
+    stub_file: str
+    todo_fn_name: str
+    fn: Callable[..., Any]
+    ref_param_fn: Callable[..., Any] | None = None
+    params: tuple[ParamSpec, ...] = ()
+    goal_zh: str = ""
+    goal_en: str = ""
+    hint_zh: str = ""
+    hint_en: str = ""
+    rtol: float = 1e-4
+    atol: float = 1e-4
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.id, str) or not self.id.strip():
+            raise ValueError("StudentTaskSpec.id must be a non-empty string")
+        object.__setattr__(self, "id", self.id.strip())
+        if not callable(self.fn):
+            raise TypeError(f"StudentTaskSpec.fn for {self.id!r} must be callable")
+        if self.ref_param_fn is not None and not callable(self.ref_param_fn):
+            raise TypeError(f"StudentTaskSpec.ref_param_fn for {self.id!r} must be callable or None")
+        coerced_params = tuple(_coerce_param_spec(p) for p in self.params)
+        object.__setattr__(self, "params", coerced_params)
+
+    def goal(self, lang: str = "zh") -> str:
+        """Return localized task goal text."""
+        return (self.goal_en or self.goal_zh) if lang == "en" else (self.goal_zh or self.goal_en)
+
+    def hint(self, lang: str = "zh") -> str:
+        """Return localized task hint text."""
+        return (self.hint_en or self.hint_zh) if lang == "en" else (self.hint_zh or self.hint_en)
+
+
+def _coerce_param_spec(raw: Any) -> ParamSpec:
+    """Coerce a ``ParamSpec``, mapping, or duck-typed object into ``ParamSpec``."""
+    if isinstance(raw, ParamSpec):
+        return raw
+    if isinstance(raw, Mapping):
+        return ParamSpec(
+            name=str(raw["name"]),
+            kind=raw["kind"],
+            default=raw.get("default"),
+            min_val=raw.get("min_val"),
+            max_val=raw.get("max_val"),
+            choices=tuple(raw.get("choices", ())),
+            desc_zh=str(raw.get("desc_zh", "")),
+            desc_en=str(raw.get("desc_en", "")),
+        )
+    return ParamSpec(
+        name=str(getattr(raw, "name")),
+        kind=getattr(raw, "kind"),
+        default=getattr(raw, "default", None),
+        min_val=getattr(raw, "min_val", None),
+        max_val=getattr(raw, "max_val", None),
+        choices=tuple(getattr(raw, "choices", ())),
+        desc_zh=str(getattr(raw, "desc_zh", "")),
+        desc_en=str(getattr(raw, "desc_en", "")),
+    )
+
+
+def _coerce_student_task(raw: Any, fallback_id: str) -> StudentTaskSpec:
+    """Coerce a ``StudentTaskSpec``, mapping, or duck-typed object into ``StudentTaskSpec``."""
+    if isinstance(raw, StudentTaskSpec):
+        return raw
+    if isinstance(raw, Mapping):
+        return StudentTaskSpec(
+            id=str(raw.get("id", fallback_id)),
+            stub_file=str(raw.get("stub_file", "")),
+            todo_fn_name=str(raw.get("todo_fn_name", "")),
+            fn=raw["fn"],
+            ref_param_fn=raw.get("ref_param_fn"),
+            params=tuple(raw.get("params", ())),
+            goal_zh=str(raw.get("goal_zh", "")),
+            goal_en=str(raw.get("goal_en", "")),
+            hint_zh=str(raw.get("hint_zh", "")),
+            hint_en=str(raw.get("hint_en", "")),
+            rtol=float(raw.get("rtol", 1e-4)),
+            atol=float(raw.get("atol", 1e-4)),
+        )
+    return StudentTaskSpec(
+        id=str(getattr(raw, "id", fallback_id)),
+        stub_file=str(getattr(raw, "stub_file", "")),
+        todo_fn_name=str(getattr(raw, "todo_fn_name", "")),
+        fn=getattr(raw, "fn"),
+        ref_param_fn=getattr(raw, "ref_param_fn", None),
+        params=tuple(getattr(raw, "params", ())),
+        goal_zh=str(getattr(raw, "goal_zh", "")),
+        goal_en=str(getattr(raw, "goal_en", "")),
+        hint_zh=str(getattr(raw, "hint_zh", "")),
+        hint_en=str(getattr(raw, "hint_en", "")),
+        rtol=float(getattr(raw, "rtol", 1e-4)),
+        atol=float(getattr(raw, "atol", 1e-4)),
+    )
+
+
+def _explicit_mode_ref(raw_argv: Sequence[str]) -> bool:
+    """Return True if ``--mode ref`` or ``--mode=ref`` was explicitly passed in argv."""
+    for idx, tok in enumerate(raw_argv):
+        if tok == "--":
+            break
+        if tok == "--mode=ref":
+            return True
+        if tok == "--mode" and idx + 1 < len(raw_argv) and raw_argv[idx + 1] == "ref":
+            return True
+    return False
+
+
+def _parse_param_value(raw_val: str, spec: ParamSpec, lang: str) -> Any:
+    """Parse and validate a single ``KEY=VAL`` string according to ``ParamSpec``."""
+    stripped = raw_val.strip()
+    if spec.kind == "int":
+        if stripped.lower() in ("true", "false"):
+            raise ValueError(
+                f"参数 {spec.name} 需要整数 (int)，收到布尔值 {raw_val!r}。"
+                if lang == "zh"
+                else f"Parameter {spec.name} expects an int, got boolean {raw_val!r}."
+            )
+        try:
+            # Reject floats like "1.5" or "1.0"
+            if any(ch in stripped for ch in (".", "e", "E", "_")):
+                raise ValueError("float literal")
+            val: Any = int(stripped, 10)
+        except ValueError as exc:
+            raise ValueError(
+                f"参数 {spec.name} 需要整数 (int)，无法解析 {raw_val!r}。"
+                if lang == "zh"
+                else f"Parameter {spec.name} expects an int, cannot parse {raw_val!r}."
+            ) from exc
+    elif spec.kind == "float":
+        try:
+            if "_" in stripped:
+                raise ValueError("underscore literal")
+            val = float(stripped)
+        except ValueError as exc:
+            raise ValueError(
+                f"参数 {spec.name} 需要浮点数 (float)，无法解析 {raw_val!r}。"
+                if lang == "zh"
+                else f"Parameter {spec.name} expects a float, cannot parse {raw_val!r}."
+            ) from exc
+        if not math.isfinite(val):
+            raise ValueError(
+                f"参数 {spec.name} 必须是有限浮点数，不能为 {raw_val!r}。"
+                if lang == "zh"
+                else f"Parameter {spec.name} must be a finite float, got {raw_val!r}."
+            )
+    elif spec.kind == "bool":
+        lowered = stripped.lower()
+        if lowered in ("true", "1"):
+            val = True
+        elif lowered in ("false", "0"):
+            val = False
+        else:
+            raise ValueError(
+                f"参数 {spec.name} 需要布尔值 (true/false/1/0)，收到 {raw_val!r}。"
+                if lang == "zh"
+                else f"Parameter {spec.name} expects a bool (true/false/1/0), got {raw_val!r}."
+            )
+    else:
+        val = raw_val
+
+    if spec.kind in ("int", "float"):
+        if spec.min_val is not None and val < spec.min_val:
+            raise ValueError(
+                f"参数 {spec.name}={val!r} 小于最小值 {spec.min_val!r}。"
+                if lang == "zh"
+                else f"Parameter {spec.name}={val!r} is below minimum {spec.min_val!r}."
+            )
+        if spec.max_val is not None and val > spec.max_val:
+            raise ValueError(
+                f"参数 {spec.name}={val!r} 大于最大值 {spec.max_val!r}。"
+                if lang == "zh"
+                else f"Parameter {spec.name}={val!r} exceeds maximum {spec.max_val!r}."
+            )
+
+    if spec.choices and val not in spec.choices:
+        choices_str = ", ".join(repr(c) for c in spec.choices)
+        raise ValueError(
+            f"参数 {spec.name}={val!r} 不在允许选项 [{choices_str}] 中。"
+            if lang == "zh"
+            else f"Parameter {spec.name}={val!r} is not in allowed choices [{choices_str}]."
+        )
+
+    return val
+
+
+# ---------------------------------------------------------------------------
+# Zero-leakage redacted oracle comparison helpers
+# ---------------------------------------------------------------------------
+
+def _find_non_finite(obj: Any, path: str = "$") -> str | None:
+    """Return the first JSON-like path containing NaN or Inf, or None if all finite."""
+    if obj is None:
+        return None
+    if _is_numpy_scalar(obj):
+        return _find_non_finite(obj.item(), path=path)
+    if _is_numpy_array(obj):
+        return _find_non_finite(obj.tolist(), path=path)
+    if isinstance(obj, Enum):
+        return _find_non_finite(obj.value, path=path)
+    if isinstance(obj, bool):
+        return None
+    if isinstance(obj, float):
+        return path if not math.isfinite(obj) else None
+    if isinstance(obj, complex):
+        if not math.isfinite(obj.real):
+            return f"{path}.real"
+        if not math.isfinite(obj.imag):
+            return f"{path}.imag"
+        return None
+    if isinstance(obj, (int, str, bytes, bytearray, PurePath)):
+        return None
+    if is_dataclass(obj) and not isinstance(obj, type):
+        for f in fields(obj):
+            hit = _find_non_finite(getattr(obj, f.name), path=f"{path}.{f.name}")
+            if hit is not None:
+                return hit
+        return None
+    if isinstance(obj, Mapping):
+        for k, v in obj.items():
+            hit = _find_non_finite(v, path=f"{path}.{_coerce_json_key(k)}")
+            if hit is not None:
+                return hit
+        return None
+    if isinstance(obj, (list, tuple)):
+        for idx, item in enumerate(obj):
+            hit = _find_non_finite(item, path=f"{path}[{idx}]")
+            if hit is not None:
+                return hit
+        return None
+    if isinstance(obj, (set, frozenset)):
+        ordered = sorted(obj, key=lambda item: (type(item).__name__, str(item)))
+        for idx, item in enumerate(ordered):
+            hit = _find_non_finite(item, path=f"{path}[{idx}]")
+            if hit is not None:
+                return hit
+        return None
+    return None
+
+
+def _coarse_err_tier(err: float) -> str:
+    """Map an absolute numerical error to a coarse magnitude bucket (zero oracle leakage)."""
+    if err > 1e-1:
+        return "|err| > 1e-1"
+    if err > 1e-3:
+        return "1e-3 < |err| <= 1e-1"
+    return "tol < |err| <= 1e-3"
+
+
+def _normalize_for_compare(obj: Any) -> Any:
+    """Unwrap NumPy scalars/dataclasses/Enums/PurePaths while keeping array shapes intact."""
+    if _is_numpy_scalar(obj):
+        return _normalize_for_compare(obj.item())
+    if isinstance(obj, Enum):
+        return _normalize_for_compare(obj.value)
+    if isinstance(obj, PurePath):
+        return obj.as_posix()
+    if is_dataclass(obj) and not isinstance(obj, type):
+        return {f.name: _normalize_for_compare(getattr(obj, f.name)) for f in fields(obj)}
+    return obj
+
+
+def _compare_values_redacted(
+    stu_raw: Any,
+    ref_raw: Any,
+    *,
+    rtol: float,
+    atol: float,
+    lang: str,
+    path: str = "$",
+    shape_issues: list[str] | None = None,
+    value_issues: list[str] | None = None,
+    max_issues: int = 5,
+) -> tuple[list[str], list[str]]:
+    """Recursively compare student output against reference without leaking oracle values."""
+    if shape_issues is None:
+        shape_issues = []
+    if value_issues is None:
+        value_issues = []
+
+    if len(shape_issues) >= max_issues and len(value_issues) >= max_issues:
+        return shape_issues, value_issues
+
+    stu = _normalize_for_compare(stu_raw)
+    ref = _normalize_for_compare(ref_raw)
+
+    # Array handling (preserve shape checks before unwrapping to list)
+    stu_is_arr = _is_numpy_array(stu)
+    ref_is_arr = _is_numpy_array(ref)
+    if stu_is_arr and ref_is_arr:
+        s_shape = tuple(int(d) for d in stu.shape)
+        r_shape = tuple(int(d) for d in ref.shape)
+        if s_shape != r_shape:
+            if len(shape_issues) < max_issues:
+                msg = (
+                    f"{path}: 期望形状 {r_shape}，实际 {s_shape}"
+                    if lang == "zh"
+                    else f"{path}: expected shape {r_shape}, got {s_shape}"
+                )
+                shape_issues.append(msg)
+            return shape_issues, value_issues
+        return _compare_values_redacted(
+            stu.tolist(), ref.tolist(), rtol=rtol, atol=atol, lang=lang, path=path,
+            shape_issues=shape_issues, value_issues=value_issues, max_issues=max_issues,
+        )
+    if stu_is_arr:
+        stu = stu.tolist()
+    if ref_is_arr:
+        ref = ref.tolist()
+
+    if ref is None or stu is None:
+        if ref is not stu:
+            if len(shape_issues) < max_issues:
+                msg = (
+                    f"{path}: 类型不匹配（期望 {type(ref).__name__}，实际 {type(stu).__name__}）"
+                    if lang == "zh"
+                    else f"{path}: type mismatch (expected {type(ref).__name__}, got {type(stu).__name__})"
+                )
+                shape_issues.append(msg)
+        return shape_issues, value_issues
+
+    # Mappings
+    if isinstance(ref, Mapping):
+        if not isinstance(stu, Mapping):
+            if len(shape_issues) < max_issues:
+                msg = (
+                    f"{path}: 期望映射 (dict/dataclass)，实际 {type(stu).__name__}"
+                    if lang == "zh"
+                    else f"{path}: expected mapping, got {type(stu).__name__}"
+                )
+                shape_issues.append(msg)
+            return shape_issues, value_issues
+        ref_map = {_coerce_json_key(k): v for k, v in ref.items()}
+        stu_map = {_coerce_json_key(k): v for k, v in stu.items()}
+        missing = sorted((str(k) for k in ref_map if k not in stu_map))
+        extra = sorted((str(k) for k in stu_map if k not in ref_map))
+        if missing and len(shape_issues) < max_issues:
+            shape_issues.append(
+                f"{path}: 缺少键 {missing}" if lang == "zh" else f"{path}: missing keys: {missing}"
+            )
+        if extra and len(shape_issues) < max_issues:
+            shape_issues.append(
+                f"{path}: 多出键 {extra}" if lang == "zh" else f"{path}: unexpected keys: {extra}"
+            )
+        for k, r_val in ref_map.items():
+            if k in stu_map:
+                _compare_values_redacted(
+                    stu_map[k], r_val, rtol=rtol, atol=atol, lang=lang, path=f"{path}.{k}",
+                    shape_issues=shape_issues, value_issues=value_issues, max_issues=max_issues,
+                )
+        return shape_issues, value_issues
+
+    # Sequences (list / tuple)
+    if isinstance(ref, (list, tuple)):
+        if not isinstance(stu, (list, tuple)):
+            if len(shape_issues) < max_issues:
+                msg = (
+                    f"{path}: 期望序列 (list/tuple)，实际 {type(stu).__name__}"
+                    if lang == "zh"
+                    else f"{path}: expected sequence, got {type(stu).__name__}"
+                )
+                shape_issues.append(msg)
+            return shape_issues, value_issues
+        if len(stu) != len(ref):
+            if len(shape_issues) < max_issues:
+                msg = (
+                    f"{path}: 期望长度 {len(ref)}，实际 {len(stu)}"
+                    if lang == "zh"
+                    else f"{path}: expected length {len(ref)}, got {len(stu)}"
+                )
+                shape_issues.append(msg)
+            return shape_issues, value_issues
+        for idx, (s_item, r_item) in enumerate(zip(stu, ref)):
+            _compare_values_redacted(
+                s_item, r_item, rtol=rtol, atol=atol, lang=lang, path=f"{path}[{idx}]",
+                shape_issues=shape_issues, value_issues=value_issues, max_issues=max_issues,
+            )
+        return shape_issues, value_issues
+
+    # Sets
+    if isinstance(ref, (set, frozenset)):
+        if not isinstance(stu, (set, frozenset)):
+            if len(shape_issues) < max_issues:
+                msg = (
+                    f"{path}: 期望集合 (set)，实际 {type(stu).__name__}"
+                    if lang == "zh"
+                    else f"{path}: expected set, got {type(stu).__name__}"
+                )
+                shape_issues.append(msg)
+            return shape_issues, value_issues
+        if len(stu) != len(ref):
+            if len(shape_issues) < max_issues:
+                msg = (
+                    f"{path}: 期望集合大小 {len(ref)}，实际 {len(stu)}"
+                    if lang == "zh"
+                    else f"{path}: expected set size {len(ref)}, got {len(stu)}"
+                )
+                shape_issues.append(msg)
+            return shape_issues, value_issues
+        if stu != ref and len(value_issues) < max_issues:
+            value_issues.append(f"{path}: value mismatch")
+        return shape_issues, value_issues
+
+    # Bool must not be conflated with int
+    if isinstance(ref, bool) or isinstance(stu, bool):
+        if type(ref) is not type(stu):
+            if len(shape_issues) < max_issues:
+                msg = (
+                    f"{path}: 类型不匹配（期望 {type(ref).__name__}，实际 {type(stu).__name__}）"
+                    if lang == "zh"
+                    else f"{path}: type mismatch (expected {type(ref).__name__}, got {type(stu).__name__})"
+                )
+                shape_issues.append(msg)
+        elif stu != ref and len(value_issues) < max_issues:
+            value_issues.append(
+                f"{path}: 布尔值不匹配" if lang == "zh" else f"{path}: boolean mismatch"
+            )
+        return shape_issues, value_issues
+
+    # Real numbers (int / float)
+    if isinstance(ref, (int, float)) and isinstance(stu, (int, float)):
+        s_f = float(stu)
+        r_f = float(ref)
+        err = abs(s_f - r_f)
+        tol = atol + rtol * abs(r_f)
+        if err > tol and len(value_issues) < max_issues:
+            tier = _coarse_err_tier(err)
+            sign_mismatch = (s_f > 0 and r_f < 0) or (s_f < 0 and r_f > 0)
+            sign_note = ""
+            if sign_mismatch:
+                sign_note = "（符号相反）" if lang == "zh" else " (sign mismatch)"
+            value_issues.append(f"{path}: {tier}{sign_note}")
+        return shape_issues, value_issues
+
+    # Complex numbers
+    if isinstance(ref, complex) and isinstance(stu, complex):
+        _compare_values_redacted(
+            stu.real, ref.real, rtol=rtol, atol=atol, lang=lang, path=f"{path}.real",
+            shape_issues=shape_issues, value_issues=value_issues, max_issues=max_issues,
+        )
+        _compare_values_redacted(
+            stu.imag, ref.imag, rtol=rtol, atol=atol, lang=lang, path=f"{path}.imag",
+            shape_issues=shape_issues, value_issues=value_issues, max_issues=max_issues,
+        )
+        return shape_issues, value_issues
+
+    # Strings / bytes
+    if type(ref) is not type(stu):
+        if len(shape_issues) < max_issues:
+            msg = (
+                f"{path}: 类型不匹配（期望 {type(ref).__name__}，实际 {type(stu).__name__}）"
+                if lang == "zh"
+                else f"{path}: type mismatch (expected {type(ref).__name__}, got {type(stu).__name__})"
+            )
+            shape_issues.append(msg)
+        return shape_issues, value_issues
+
+    if stu != ref and len(value_issues) < max_issues:
+        value_issues.append(f"{path}: 值不匹配" if lang == "zh" else f"{path}: value mismatch")
+    return shape_issues, value_issues
+
+
+def _compare_student_to_ref(
+    stu_res: Any,
+    ref_res: Any,
+    *,
+    rtol: float,
+    atol: float,
+    lang: str,
+) -> tuple[str, list[str]]:
+    """Compare student output against reference oracle with strict zero-leakage redaction."""
+    bad_path = _find_non_finite(stu_res)
+    if bad_path is not None:
+        msg = (
+            f"{bad_path}: 检测到非有限数值 (NaN/Inf)"
+            if lang == "zh"
+            else f"{bad_path}: non-finite value (NaN/Inf) detected"
+        )
+        return "NON_FINITE", [msg]
+
+    shape_issues, value_issues = _compare_values_redacted(
+        stu_res, ref_res, rtol=rtol, atol=atol, lang=lang
+    )
+    if shape_issues:
+        return "SHAPE_MISMATCH", shape_issues
+    if value_issues:
+        return "VALUE_MISMATCH", value_issues
+    return "PASS", []
 
 
 # ---------------------------------------------------------------------------
@@ -611,8 +1169,9 @@ def _invoke_exercise_fn(
     *,
     trace: bool,
     lang: str,
+    params: Mapping[str, Any] | None = None,
 ) -> tuple[Any, list[str]]:
-    """Invoke *fn*, passing ``trace``/``lang`` only when accepted, capturing stdout."""
+    """Invoke *fn*, passing ``trace``/``lang``/``params`` only when accepted, capturing stdout."""
     kwargs: dict[str, Any] = {}
     try:
         sig = inspect.signature(fn)
@@ -620,17 +1179,28 @@ def _invoke_exercise_fn(
         sig = None
 
     if sig is not None:
-        params = sig.parameters
-        has_var_kw = any(p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values())
-        trace_param = params.get("trace")
+        fn_params = sig.parameters
+        has_var_kw = any(p.kind is inspect.Parameter.VAR_KEYWORD for p in fn_params.values())
+        trace_param = fn_params.get("trace")
         if (
             trace_param is not None
             and trace_param.kind is not inspect.Parameter.POSITIONAL_ONLY
-        ) or has_var_kw:
+        ) or (has_var_kw and params is None):
             kwargs["trace"] = trace
-        lang_param = params.get("lang")
+        lang_param = fn_params.get("lang")
         if lang_param is not None and lang_param.kind is not inspect.Parameter.POSITIONAL_ONLY:
             kwargs["lang"] = lang
+        if params is not None:
+            params_arg = fn_params.get("params")
+            if params_arg is not None and params_arg.kind is not inspect.Parameter.POSITIONAL_ONLY:
+                kwargs["params"] = dict(params)
+            else:
+                for pk, pv in params.items():
+                    p_obj = fn_params.get(pk)
+                    if (
+                        p_obj is not None and p_obj.kind is not inspect.Parameter.POSITIONAL_ONLY
+                    ) or has_var_kw:
+                        kwargs[pk] = pv
 
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
@@ -651,6 +1221,7 @@ class ChapterCLI:
         *,
         stream: TextIO | None = None,
         err_stream: TextIO | None = None,
+        student_tasks: Mapping[str, StudentTaskSpec] | None = None,
     ) -> None:
         if not isinstance(chapter_id, str) or not chapter_id.strip():
             raise ValueError("chapter_id must be a non-empty string")
@@ -659,6 +1230,13 @@ class ChapterCLI:
         self.title_en = title_en
         self._stream = stream
         self._err_stream = err_stream
+        self._student_tasks_override: dict[str, StudentTaskSpec] | None = (
+            {str(k): _coerce_student_task(v, str(k)) for k, v in student_tasks.items()}
+            if student_tasks is not None
+            else None
+        )
+        self._loaded_student_tasks: dict[str, StudentTaskSpec] | None = None
+        self.last_exit_code: int = 0
 
         seen_lower: dict[str, str] = {}
         ordered_specs: list[ExerciseSpec] = []
@@ -696,6 +1274,58 @@ class ChapterCLI:
 
     def _err(self) -> TextIO:
         return self._err_stream if self._err_stream is not None else sys.stderr
+
+    @property
+    def student_tasks(self) -> dict[str, StudentTaskSpec]:
+        """Return active ``STUDENT_TASKS`` registry mapped by canonical exercise ID."""
+        return self._get_student_tasks()
+
+    @student_tasks.setter
+    def student_tasks(
+        self,
+        value: Mapping[str, StudentTaskSpec] | Sequence[StudentTaskSpec] | None,
+    ) -> None:
+        if value is None:
+            self._student_tasks_override = None
+            self._loaded_student_tasks = None
+        elif isinstance(value, Mapping):
+            self._student_tasks_override = {
+                str(k): _coerce_student_task(v, str(k)) for k, v in value.items()
+            }
+        else:
+            self._student_tasks_override = {
+                str(getattr(v, "id")): _coerce_student_task(v, str(getattr(v, "id")))
+                for v in value
+            }
+
+    def _get_student_tasks(self) -> dict[str, StudentTaskSpec]:
+        """Lazily load ``STUDENT_TASKS`` from ``codes.chapters.<chapter_id>.student``."""
+        if self._student_tasks_override is not None:
+            return self._student_tasks_override
+        if self._loaded_student_tasks is not None:
+            return self._loaded_student_tasks
+        mod_name = f"codes.chapters.{self.chapter_id}.student"
+        try:
+            mod = importlib.import_module(mod_name)
+        except ModuleNotFoundError as exc:
+            missing_allowed = {
+                mod_name,
+                f"codes.chapters.{self.chapter_id}",
+                "codes.chapters",
+                "codes",
+            }
+            if exc.name in missing_allowed:
+                self._loaded_student_tasks = {}
+                return self._loaded_student_tasks
+            raise
+        raw_tasks = getattr(mod, "STUDENT_TASKS", {})
+        if not isinstance(raw_tasks, Mapping):
+            self._loaded_student_tasks = {}
+            return self._loaded_student_tasks
+        self._loaded_student_tasks = {
+            str(k): _coerce_student_task(v, str(k)) for k, v in raw_tasks.items()
+        }
+        return self._loaded_student_tasks
 
     def chapter_title(self, lang: str = "zh") -> str:
         """Return localized chapter title."""
@@ -751,6 +1381,23 @@ class ChapterCLI:
             "--quiet",
             action="store_true",
             help="Suppress all stdout output and return the results dictionary cleanly.",
+        )
+        parser.add_argument(
+            "--mode",
+            choices=_VALID_MODES,
+            default="ref",
+            help="Execution mode: ref (canonical reference solutions, default) or student (bypass fill-in workbench).",
+        )
+        parser.add_argument(
+            "--check-student",
+            action="store_true",
+            help="Verify student fill-in implementation(s) against redacted reference contract without leaking oracle numbers.",
+        )
+        parser.add_argument(
+            "--param",
+            action="append",
+            metavar="KEY=VAL",
+            help="Override supported experiment parameter(s) as KEY=VAL (repeatable).",
         )
         return parser
 
@@ -848,6 +1495,118 @@ class ChapterCLI:
 
         return selected
 
+    def _parse_raw_params(
+        self,
+        raw_params: Sequence[str] | None,
+        parser: argparse.ArgumentParser,
+        lang: str,
+    ) -> list[tuple[str, str]]:
+        """Parse raw ``KEY=VAL`` pairs without splitting values on commas."""
+        if not raw_params:
+            return []
+        parsed: list[tuple[str, str]] = []
+        for entry in raw_params:
+            if "=" not in entry:
+                msg = (
+                    f"无效的 --param 参数 {entry!r}：必须使用 KEY=VAL 格式。"
+                    if lang == "zh"
+                    else f"Invalid --param argument {entry!r}: expected KEY=VAL format."
+                )
+                parser.error(msg)
+            key, val = entry.split("=", 1)
+            key = key.strip()
+            if not key or not val.strip():
+                msg = (
+                    f"无效的 --param 参数 {entry!r}：KEY 和 VAL 均不能为空。"
+                    if lang == "zh"
+                    else f"Invalid --param argument {entry!r}: neither KEY nor VAL may be empty."
+                )
+                parser.error(msg)
+            parsed.append((key, val))
+        return parsed
+
+    def _resolve_params_by_exercise(
+        self,
+        raw_pairs: Sequence[tuple[str, str]],
+        selected: Sequence[ExerciseSpec],
+        student_tasks: Mapping[str, StudentTaskSpec],
+        mode: str,
+        parser: argparse.ArgumentParser,
+        lang: str,
+    ) -> dict[str, dict[str, Any]]:
+        """Validate ``--param KEY=VAL`` against ``ParamSpec``s and return per-exercise param dicts."""
+        resolved_by_id: dict[str, dict[str, Any]] = {}
+        for spec in selected:
+            task = student_tasks.get(spec.id)
+            if task is not None and task.params:
+                resolved_by_id[spec.id] = {p.name: p.default for p in task.params}
+
+        if not raw_pairs:
+            return resolved_by_id
+
+        # Build chapter-wide param index for helpful error messages
+        chapter_param_map: dict[str, list[str]] = {}
+        for tid, task in student_tasks.items():
+            for p in task.params:
+                chapter_param_map.setdefault(p.name, []).append(tid)
+
+        # Selected exercises param index
+        selected_param_specs: dict[str, list[tuple[str, ParamSpec]]] = {}
+        for spec in selected:
+            task = student_tasks.get(spec.id)
+            if task is None:
+                continue
+            for p in task.params:
+                selected_param_specs.setdefault(p.name, []).append((spec.id, p))
+
+        for key, raw_val in raw_pairs:
+            targets = selected_param_specs.get(key)
+            if not targets:
+                if chapter_param_map:
+                    avail = ", ".join(
+                        f"{pname} ({', '.join(ex_ids)})"
+                        for pname, ex_ids in sorted(chapter_param_map.items())
+                    )
+                    msg = (
+                        f"所选练习不支持参数 --param {key!r}。本章可用参数：{avail}"
+                        if lang == "zh"
+                        else f"Selected exercise(s) do not support --param {key!r}. Available in {self.chapter_id}: {avail}"
+                    )
+                else:
+                    msg = (
+                        f"本章 ({self.chapter_id}) 当前没有支持 --param 参数化的练习（收到 {key!r}）。"
+                        if lang == "zh"
+                        else f"Chapter {self.chapter_id} has no parameterized exercises supporting --param (got {key!r})."
+                    )
+                parser.error(msg)
+            for ex_id, pspec in targets:
+                try:
+                    parsed_val = _parse_param_value(raw_val, pspec, lang)
+                except ValueError as exc:
+                    parser.error(str(exc))
+                resolved_by_id.setdefault(ex_id, {})[key] = parsed_val
+
+        # In ref mode with --param, every selected exercise must have ref_param_fn
+        if mode == "ref":
+            unsupported = [
+                s.id for s in selected
+                if s.id not in student_tasks or student_tasks[s.id].ref_param_fn is None
+            ]
+            if unsupported:
+                param_exercises = sorted(
+                    tid for tid, t in student_tasks.items() if t.ref_param_fn is not None and t.params
+                )
+                ex_list = ", ".join(param_exercises) if param_exercises else "(none)"
+                bad_list = ", ".join(unsupported)
+                msg = (
+                    f"参考模式下以下练习不支持 --param：{bad_list}。支持参数化的练习：{ex_list}"
+                    if lang == "zh"
+                    else f"In ref mode, the following exercise(s) do not support --param: {bad_list}. Parameterized exercises: {ex_list}"
+                )
+                parser.error(msg)
+
+        return resolved_by_id
+
     def format_list(
         self,
         lang: str = "zh",
@@ -900,6 +1659,55 @@ class ChapterCLI:
                 lines.append(f"{spec.id} → {label}: {', '.join(spec.textbook_ids) or extra}")
         return "\n".join(lines)
 
+    def _format_student_list(
+        self,
+        lang: str,
+        specs: Sequence[ExerciseSpec],
+        student_tasks: Mapping[str, StudentTaskSpec],
+    ) -> str:
+        """Render an aligned table of student workbench tasks."""
+        title = self.chapter_title(lang)
+        if lang == "en":
+            header_line = f"{title} ({self.chapter_id}) — Student Tasks ({len(specs)} item(s))"
+            col_headers = ("ID", "Tier", "Target Function", "Params", "Title")
+            empty_msg = "  No student tasks available for the selected filter."
+        else:
+            header_line = f"{title} ({self.chapter_id}) — 学生实验任务（共 {len(specs)} 项）"
+            col_headers = ("ID", "难度", "目标函数", "参数", "标题")
+            empty_msg = "  当前筛选条件下没有学生实验任务。"
+
+        rule = "=" * max(76, _display_width(header_line))
+        lines = [rule, header_line, rule]
+        if not specs:
+            lines.append(empty_msg)
+            return "\n".join(lines)
+
+        table_rows: list[tuple[str, str, str, str, str]] = []
+        for spec in specs:
+            task = student_tasks.get(spec.id)
+            if task is not None:
+                target = f"{task.stub_file}::{task.todo_fn_name}" if task.stub_file else task.todo_fn_name
+                params_str = ", ".join(p.name for p in task.params) if task.params else "-"
+            else:
+                target = "-"
+                params_str = "-"
+            table_rows.append(
+                (spec.id, spec.tier_badge(lang), target, params_str, spec.title(lang))
+            )
+
+        widths = [
+            max(_display_width(col_headers[col]), max(_display_width(r[col]) for r in table_rows))
+            for col in range(len(col_headers))
+        ]
+        header_row = " | ".join(_pad_display(col_headers[i], widths[i]) for i in range(4)) + f" | {col_headers[4]}"
+        sep_row = "-+-".join("-" * widths[i] for i in range(4)) + "-+-" + ("-" * widths[4])
+        lines.append(header_row)
+        lines.append(sep_row)
+        for row in table_rows:
+            line = " | ".join(_pad_display(row[i], widths[i]) for i in range(4)) + f" | {row[4]}"
+            lines.append(line)
+        return "\n".join(lines)
+
     def _format_list_json(
         self,
         lang: str,
@@ -930,6 +1738,53 @@ class ChapterCLI:
                 }
                 for spec in specs
             ],
+        }
+
+    def _format_student_list_json(
+        self,
+        lang: str,
+        specs: Sequence[ExerciseSpec],
+        student_tasks: Mapping[str, StudentTaskSpec],
+    ) -> dict[str, Any]:
+        """Build deterministic JSON metadata payload for ``--mode student --list --json``."""
+        items: list[dict[str, Any]] = []
+        for spec in specs:
+            task = student_tasks.get(spec.id)
+            target = (
+                f"{task.stub_file}::{task.todo_fn_name}"
+                if task is not None and task.stub_file
+                else (task.todo_fn_name if task is not None else "")
+            )
+            items.append(
+                {
+                    "id": spec.id,
+                    "tier": spec.tier,
+                    "tier_badge": spec.tier_badge(lang),
+                    "target_function": target,
+                    "stub_file": task.stub_file if task is not None else "",
+                    "todo_fn": task.todo_fn_name if task is not None else "",
+                    "params": [
+                        {
+                            "name": p.name,
+                            "kind": p.kind,
+                            "default": p.default,
+                            "min_val": p.min_val,
+                            "max_val": p.max_val,
+                            "choices": list(p.choices),
+                        }
+                        for p in (task.params if task is not None else ())
+                    ],
+                    "equations": list(spec.equations),
+                    "title": spec.title(lang),
+                }
+            )
+        return {
+            "chapter_id": self.chapter_id,
+            "mode": "student",
+            "title": self.chapter_title(lang),
+            "lang": lang,
+            "count": len(items),
+            "tasks": items,
         }
 
     def format_card(
@@ -995,6 +1850,77 @@ class ChapterCLI:
 
         return "\n".join(lines)
 
+    def _format_student_card(
+        self,
+        spec: ExerciseSpec,
+        record: Mapping[str, Any],
+        *,
+        lang: str = "zh",
+        trace: bool = False,
+        captured_trace: Sequence[str] = (),
+    ) -> str:
+        """Render a redacted student workbench / check-student status card."""
+        status = str(record.get("status", "UNKNOWN"))
+        header = f"[{spec.id}] [{status}] {spec.tier_badge(lang)} {spec.title(lang)}"
+        lines: list[str] = [header]
+
+        stub_file = record.get("stub_file")
+        todo_fn = record.get("todo_fn")
+        if stub_file or todo_fn:
+            target = f"{stub_file}::{todo_fn}" if stub_file else str(todo_fn)
+            target_label = "Target" if lang == "en" else "目标函数"
+            lines.append(f"  {target_label}: {target}")
+        if spec.equations:
+            eq_label = "Equations" if lang == "en" else "公式"
+            lines.append(f"  {eq_label}: {spec.equations_text()}")
+
+        lines.append("  " + "-" * 74)
+
+        if trace and any(ln.strip() for ln in captured_trace):
+            trace_header = "  Trace:" if lang == "en" else "  分步追踪 (Trace):"
+            lines.append(trace_header)
+            for ln in captured_trace:
+                lines.append(f"  {ln}" if ln else "")
+
+        if status == "PASS":
+            lines.append(
+                "  PASS: All checked outputs matched the reference contract."
+                if lang == "en"
+                else "  PASS：所有检查项均通过参考契约验证。"
+            )
+        elif status == "INCOMPLETE":
+            if record.get("expected_contract"):
+                lbl = "Expected contract" if lang == "en" else "期望契约"
+                lines.append(f"  {lbl}: {record['expected_contract']}")
+            if record.get("hint"):
+                lbl = "Hint" if lang == "en" else "提示"
+                lines.append(f"  {lbl}: {record['hint']}")
+        elif status == "NO_STUDENT_STUB":
+            if record.get("message"):
+                lines.append(f"  {record['message']}")
+            avail = record.get("available_student_tasks") or []
+            if avail:
+                lbl = "Available student tasks" if lang == "en" else "可用学生任务"
+                lines.append(f"  {lbl}: {', '.join(avail)}")
+        elif status == "RUNTIME_ERROR":
+            if record.get("error"):
+                lbl = "Error" if lang == "en" else "错误"
+                lines.append(f"  {lbl}: {record['error']}")
+            if record.get("hint"):
+                lbl = "Hint" if lang == "en" else "提示"
+                lines.append(f"  {lbl}: {record['hint']}")
+        elif status in ("SHAPE_MISMATCH", "NON_FINITE", "VALUE_MISMATCH"):
+            issues = record.get("issues") or []
+            for issue in issues:
+                lines.append(f"  - {issue}")
+            if record.get("hint"):
+                lbl = "Hint" if lang == "en" else "提示"
+                lines.append(f"  {lbl}: {record['hint']}")
+        elif "result" in record:
+            lines.extend(_format_default_summary(record["result"]))
+
+        return "\n".join(lines)
+
     def run_spec(
         self,
         spec: ExerciseSpec,
@@ -1022,30 +1948,319 @@ class ChapterCLI:
             results[spec.id] = result
         return results
 
+    def _run_student_mode(
+        self,
+        *,
+        selected: Sequence[ExerciseSpec],
+        student_tasks: Mapping[str, StudentTaskSpec],
+        resolved_params: Mapping[str, dict[str, Any]],
+        has_user_params: bool,
+        check_student: bool,
+        lang: str,
+        trace: bool,
+        as_json: bool,
+        quiet: bool,
+        out: TextIO,
+    ) -> dict[str, Any]:
+        records: dict[str, Any] = {}
+        captured_map: dict[str, list[str]] = {}
+
+        for spec in selected:
+            task = student_tasks.get(spec.id)
+            if task is None:
+                avail = list(student_tasks.keys())
+                msg = (
+                    f"No student stub is registered for {spec.id} in {self.chapter_id}."
+                    if lang == "en"
+                    else f"本章 ({self.chapter_id}) 中练习 {spec.id} 尚未提供学生填空模板。"
+                )
+                records[spec.id] = {
+                    "status": "NO_STUDENT_STUB",
+                    "exercise_id": spec.id,
+                    "available_student_tasks": avail,
+                    "message": msg,
+                }
+                captured_map[spec.id] = []
+                continue
+
+            task_params = resolved_params.get(spec.id) if (task.params or has_user_params) else None
+            try:
+                stu_res, captured = _invoke_exercise_fn(
+                    task.fn,
+                    trace=trace,
+                    lang=lang,
+                    params=task_params,
+                )
+            except (StudentTodoError, NotImplementedError) as exc:
+                hint = (
+                    (getattr(exc, "hint_en", "") or task.hint_en)
+                    if lang == "en"
+                    else (getattr(exc, "hint_zh", "") or task.hint_zh)
+                )
+                records[spec.id] = {
+                    "status": "INCOMPLETE",
+                    "exercise_id": spec.id,
+                    "stub_file": task.stub_file,
+                    "todo_fn": task.todo_fn_name,
+                    "equations": list(spec.equations),
+                    "expected_contract": getattr(exc, "expected_contract", ""),
+                    "hint": hint,
+                }
+                captured_map[spec.id] = []
+                continue
+            except Exception as exc:  # noqa: BLE001 — isolate arbitrary student runtime errors cleanly
+                err_msg = f"{type(exc).__name__}: {exc}"[:160]
+                records[spec.id] = {
+                    "status": "RUNTIME_ERROR",
+                    "exercise_id": spec.id,
+                    "stub_file": task.stub_file,
+                    "todo_fn": task.todo_fn_name,
+                    "equations": list(spec.equations),
+                    "error": err_msg,
+                    "hint": task.hint(lang),
+                }
+                captured_map[spec.id] = []
+                continue
+
+            captured_map[spec.id] = captured
+
+            if not check_student:
+                records[spec.id] = {
+                    "status": "OK",
+                    "exercise_id": spec.id,
+                    "stub_file": task.stub_file,
+                    "todo_fn": task.todo_fn_name,
+                    "equations": list(spec.equations),
+                    "result": stu_res,
+                }
+                continue
+
+            # Silent in-memory reference oracle execution for redacted comparison
+            if task.ref_param_fn is not None:
+                ref_res, _ = _invoke_exercise_fn(
+                    task.ref_param_fn,
+                    trace=False,
+                    lang=lang,
+                    params=task_params,
+                )
+            else:
+                ref_res, _ = _invoke_exercise_fn(spec.fn, trace=False, lang=lang)
+
+            status, issues = _compare_student_to_ref(
+                stu_res,
+                ref_res,
+                rtol=task.rtol,
+                atol=task.atol,
+                lang=lang,
+            )
+            if status == "PASS":
+                records[spec.id] = {
+                    "status": "PASS",
+                    "exercise_id": spec.id,
+                    "stub_file": task.stub_file,
+                    "todo_fn": task.todo_fn_name,
+                    "equations": list(spec.equations),
+                }
+            else:
+                records[spec.id] = {
+                    "status": status,
+                    "exercise_id": spec.id,
+                    "stub_file": task.stub_file,
+                    "todo_fn": task.todo_fn_name,
+                    "equations": list(spec.equations),
+                    "issues": issues,
+                    "hint": task.hint(lang),
+                }
+
+        if check_student:
+            self.last_exit_code = (
+                0
+                if (selected and all(records[s.id]["status"] == "PASS" for s in selected))
+                else 1
+            )
+        else:
+            self.last_exit_code = (
+                0
+                if (selected and all(records[s.id]["status"] != "NO_STUDENT_STUB" for s in selected))
+                else 1
+            )
+
+        if quiet:
+            return records
+
+        if as_json:
+            out.write(
+                json.dumps(
+                    to_jsonable(records),
+                    cls=ExerciseJSONEncoder,
+                    allow_nan=False,
+                    indent=2,
+                    ensure_ascii=False,
+                )
+                + "\n"
+            )
+            return records
+
+        title = self.chapter_title(lang)
+        mode_tag = "Student Check" if check_student else "Student Mode"
+        if lang == "en":
+            banner = f"{title} ({self.chapter_id}) — {mode_tag} ({len(selected)} task(s))"
+        else:
+            tag_zh = "学生实现校验" if check_student else "学生实验模式"
+            banner = f"{title} ({self.chapter_id}) — {tag_zh}（共 {len(selected)} 项）"
+        rule = "=" * max(76, _display_width(banner))
+        blocks: list[str] = [rule, banner, rule]
+        if not selected:
+            blocks.append(
+                "  No student tasks matched the selected filter."
+                if lang == "en"
+                else "  没有匹配筛选条件的学生实验任务。"
+            )
+        else:
+            for spec in selected:
+                blocks.append("")
+                blocks.append(
+                    self._format_student_card(
+                        spec,
+                        records[spec.id],
+                        lang=lang,
+                        trace=trace,
+                        captured_trace=captured_map[spec.id],
+                    )
+                )
+            blocks.append("")
+            blocks.append(rule)
+            n_pass = sum(1 for s in selected if records[s.id]["status"] == "PASS")
+            if check_student:
+                if lang == "en":
+                    blocks.append(f"Check summary: {n_pass}/{len(selected)} task(s) passed.")
+                else:
+                    blocks.append(f"校验汇总：{n_pass}/{len(selected)} 项任务通过。")
+            else:
+                if lang == "en":
+                    blocks.append(f"Completed {len(selected)} student task(s).")
+                else:
+                    blocks.append(f"已运行 {len(selected)} 项学生任务。")
+        out.write("\n".join(blocks) + "\n")
+        return records
+
     def run(self, argv: Sequence[str] | None = None) -> dict[str, Any]:
         """Parse CLI arguments, execute selected exercises, render output, and return results."""
+        self.last_exit_code = 0
+        raw_argv = list(argv) if argv is not None else sys.argv[1:]
         parser = self.build_parser()
         args = parser.parse_args(list(argv) if argv is not None else None)
 
         lang: str = args.lang
+        effective_mode: str = args.mode
+        if args.check_student:
+            if _explicit_mode_ref(raw_argv):
+                msg = (
+                    "不能同时指定 --mode ref 和 --check-student。请去掉 --mode ref 或改用 --mode student --check-student。"
+                    if lang == "zh"
+                    else "Cannot combine --mode ref with --check-student. Omit --mode ref or use --mode student --check-student."
+                )
+                parser.error(msg)
+            effective_mode = "student"
+
         tier_filter = self._parse_tier_tokens(args.tier, parser, lang)
-        selected = self._resolve_selected_specs(args.exercise, tier_filter, parser, lang)
+        raw_param_pairs = self._parse_raw_params(args.param, parser, lang)
+
+        need_student_tasks = (effective_mode == "student") or args.check_student or bool(raw_param_pairs)
+        student_tasks = self._get_student_tasks() if need_student_tasks else {}
+
+        if effective_mode == "student" and not args.exercise:
+            selected = [s for s in self.specs if s.id in student_tasks]
+            if tier_filter is not None:
+                selected = [s for s in selected if s.tier in tier_filter]
+        else:
+            selected = self._resolve_selected_specs(args.exercise, tier_filter, parser, lang)
+
+        # In --check-student mode with explicit --exercise, reject IDs without student stubs
+        if args.check_student and args.exercise:
+            missing_stubs = [s.id for s in selected if s.id not in student_tasks]
+            if missing_stubs:
+                avail = ", ".join(student_tasks.keys()) if student_tasks else "(none)"
+                bad_str = ", ".join(missing_stubs)
+                msg = (
+                    f"以下练习没有学生填空模板：{bad_str}。本章可用学生任务：{avail}"
+                    if lang == "zh"
+                    else f"No student stub registered for: {bad_str}. Available student tasks in {self.chapter_id}: {avail}"
+                )
+                parser.error(msg)
 
         out = self._out()
 
         if args.list:
             if not args.quiet:
-                if args.as_json:
-                    payload = self._format_list_json(lang, selected)
-                    out.write(json.dumps(to_jsonable(payload), cls=ExerciseJSONEncoder, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
+                if effective_mode == "student":
+                    if args.as_json:
+                        payload = self._format_student_list_json(lang, selected, student_tasks)
+                        out.write(
+                            json.dumps(
+                                to_jsonable(payload),
+                                cls=ExerciseJSONEncoder,
+                                indent=2,
+                                ensure_ascii=False,
+                                allow_nan=False,
+                            )
+                            + "\n"
+                        )
+                    else:
+                        out.write(self._format_student_list(lang, selected, student_tasks) + "\n")
                 else:
-                    out.write(self.format_list(lang=lang, specs=selected) + "\n")
+                    if args.as_json:
+                        payload = self._format_list_json(lang, selected)
+                        out.write(
+                            json.dumps(
+                                to_jsonable(payload),
+                                cls=ExerciseJSONEncoder,
+                                indent=2,
+                                ensure_ascii=False,
+                                allow_nan=False,
+                            )
+                            + "\n"
+                        )
+                    else:
+                        out.write(self.format_list(lang=lang, specs=selected) + "\n")
             return {}
+
+        resolved_params = (
+            self._resolve_params_by_exercise(
+                raw_param_pairs, selected, student_tasks, effective_mode, parser, lang
+            )
+            if (raw_param_pairs or effective_mode == "student")
+            else {}
+        )
+
+        if effective_mode == "student":
+            return self._run_student_mode(
+                selected=selected,
+                student_tasks=student_tasks,
+                resolved_params=resolved_params,
+                has_user_params=bool(raw_param_pairs),
+                check_student=bool(args.check_student),
+                lang=lang,
+                trace=args.trace,
+                as_json=args.as_json,
+                quiet=args.quiet,
+                out=out,
+            )
 
         results: dict[str, Any] = {}
         captured_map: dict[str, list[str]] = {}
         for spec in selected:
-            res, captured = self.run_spec(spec, trace=args.trace, lang=lang)
+            if raw_param_pairs:
+                task = student_tasks[spec.id]
+                assert task.ref_param_fn is not None
+                res, captured = _invoke_exercise_fn(
+                    task.ref_param_fn,
+                    trace=args.trace,
+                    lang=lang,
+                    params=resolved_params.get(spec.id, {}),
+                )
+            else:
+                res, captured = self.run_spec(spec, trace=args.trace, lang=lang)
             results[spec.id] = res
             captured_map[spec.id] = captured
 
@@ -1109,9 +2324,9 @@ class ChapterCLI:
         return results
 
     def main(self, argv: Sequence[str] | None = None) -> int:
-        """CLI entrypoint wrapper returning exit status ``0`` on success."""
+        """CLI entrypoint wrapper returning exit status ``self.last_exit_code``."""
         self.run(argv)
-        return 0
+        return self.last_exit_code
 
 
 def run_chapter_cli(
@@ -1123,6 +2338,7 @@ def run_chapter_cli(
     *,
     stream: TextIO | None = None,
     err_stream: TextIO | None = None,
+    student_tasks: Mapping[str, StudentTaskSpec] | None = None,
 ) -> dict[str, Any]:
     """Run the standardized chapter CLI and return the combined results dictionary.
 
@@ -1143,6 +2359,9 @@ def run_chapter_cli(
         Optional output stream overriding ``sys.stdout``.
     err_stream:
         Optional error stream overriding ``sys.stderr``.
+    student_tasks:
+        Optional mapping of ``exercise_id -> StudentTaskSpec`` overriding lazy
+        discovery of ``codes.chapters.<chapter_id>.student``.
     """
     cli = ChapterCLI(
         chapter_id=chapter_id,
@@ -1151,5 +2370,6 @@ def run_chapter_cli(
         specs=specs,
         stream=stream,
         err_stream=err_stream,
+        student_tasks=student_tasks,
     )
     return cli.run(argv)

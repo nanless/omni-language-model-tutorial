@@ -450,24 +450,45 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
-def format_listening_guide() -> str:
+def format_listening_guide(lang: str = "zh") -> str:
     """Return concise 3-sentence blind-listening guides for every Chapter 8 audio pair."""
+    if lang not in ("zh", "en"):
+        raise ValueError(f"Unsupported lang: {lang!r}")
+    if lang == "en":
+        return "\n".join(
+            [
+                "=== Chapter 8 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz) ===",
+                "",
+                "[Group A: SAM Audio Dual-Stem Separation]",
+                "  Files: ch08_mixture_sum.wav -> ch08_sam_separated_target.wav (refs: ch08_chord_target.wav, ch08_percussion_residual.wav)",
+                "  1. Play ch08_mixture_sum.wav first, then ch08_sam_separated_target.wav, tracking the 4 sustained chord bars at 0.00, 0.64, 1.28, and 1.92 s against the 16th-note percussion hits every 0.16 s.",
+                "  2. Listen for how the rapid percussive snaps almost vanish in the separated stem while the warm C-F-G-C chords stay intact without loudness pumping.",
+                "  3. Dual-stem consistent separation (target + residual = mixture) removes competing transients cleanly, mirroring Meta SAM Audio's prompted DAC-VAE dual-stem modeling.",
+                "",
+                "[Group B: Audio-Visual Foley Sync vs. 120 ms Lag]",
+                "  Delta_AV (ms) = visual click time - sound onset time (Eqs. 8-12 and 18-4). A 120 ms audio lag gives -120 ms.",
+                "  Files: ch08_av_in_sync.wav -> ch08_av_desync_120ms.wav",
+                "  1. Play ch08_av_in_sync.wav then ch08_av_desync_120ms.wav at moderate volume, locking onto the four crisp high-pitched 2.6 kHz visual-beat clicks at 0.40, 1.00, 1.60, and 2.20 s.",
+                "  2. In ch08_av_in_sync.wav each click and wooden knock fuse into one tight impact, whereas in ch08_av_desync_120ms.wav every beat splits into an unmistakable 'tick... TOCK' double-tap 120 ms apart (knocks at 0.52, 1.12, 1.72, 2.32 s).",
+                "  3. Even though -120 ms sits just inside the -125 ms ITU-R broadcast limit, percussive Foley demands <=50 ms synchronization via Scaled RoPE and frame-aligned AV conditioning.",
+            ]
+        )
     return "\n".join(
         [
-            "=== Chapter 8 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz) ===",
+            "=== 第 8 章盲听指南（按组共享增益，16 kHz）===",
             "",
-            "[Group A: SAM Audio Dual-Stem Separation]",
-            "  Files: ch08_mixture_sum.wav -> ch08_sam_separated_target.wav (refs: ch08_chord_target.wav, ch08_percussion_residual.wav)",
-            "  1. Play ch08_mixture_sum.wav first, then ch08_sam_separated_target.wav, tracking the 4 sustained chord bars at 0.00, 0.64, 1.28, and 1.92 s against the 16th-note percussion hits every 0.16 s.",
-            "  2. Listen for how the rapid percussive snaps almost vanish in the separated stem while the warm C-F-G-C chords stay intact without loudness pumping.",
-            "  3. Dual-stem consistent separation (target + residual = mixture) removes competing transients cleanly, mirroring Meta SAM Audio's prompted DAC-VAE dual-stem modeling.",
+            "[A 组：SAM Audio 双轨守恒分离]",
+            "  文件：ch08_mixture_sum.wav -> ch08_sam_separated_target.wav（参考：ch08_chord_target.wav，ch08_percussion_residual.wav）",
+            "  1. 先播放 ch08_mixture_sum.wav，再播放 ch08_sam_separated_target.wav，跟踪 0.00、0.64、1.28、1.92 s 的 4 小节持续和弦与每 0.16 s 一次的十六分音符打击乐敲击。",
+            "  2. 注意分离目标轨中密集的打击乐瞬态几乎消失，同时温暖的 C-F-G-C 和弦保持完整且无响度抽吸。",
+            "  3. 双轨守恒分离（目标 + 残差 = 混合）能干净剥离竞争瞬态，对应 Meta SAM Audio 的提示式 DAC-VAE 双轨建模。",
             "",
-            "[Group B: Audio-Visual Foley Sync vs. 120 ms Lag]",
-            "  Delta_AV (ms) = visual click time - sound onset time (Eqs. 8-12 and 18-4). A 120 ms audio lag gives -120 ms.",
-            "  Files: ch08_av_in_sync.wav -> ch08_av_desync_120ms.wav",
-            "  1. Play ch08_av_in_sync.wav then ch08_av_desync_120ms.wav at moderate volume, locking onto the four crisp high-pitched 2.6 kHz visual-beat clicks at 0.40, 1.00, 1.60, and 2.20 s.",
-            "  2. In ch08_av_in_sync.wav each click and wooden knock fuse into one tight impact, whereas in ch08_av_desync_120ms.wav every beat splits into an unmistakable 'tick... TOCK' double-tap 120 ms apart (knocks at 0.52, 1.12, 1.72, 2.32 s).",
-            "  3. Even though -120 ms sits just inside the -125 ms ITU-R broadcast limit, percussive Foley demands <=50 ms synchronization via Scaled RoPE and frame-aligned AV conditioning.",
+            "[B 组：音画拟音同步与 120 ms 滞后对比]",
+            "  Delta_AV (ms) = 视觉点击时刻 - 声音起音时刻（式 8-12 与式 18-4），120 ms 音频滞后对应 -120 ms。",
+            "  文件：ch08_av_in_sync.wav -> ch08_av_desync_120ms.wav",
+            "  1. 中等音量先后播放 ch08_av_in_sync.wav 与 ch08_av_desync_120ms.wav，锁定 0.40、1.00、1.60、2.20 s 处 4 声清脆的 2.6 kHz 视觉节拍提示音。",
+            "  2. 在 ch08_av_in_sync.wav 中点击音与木质敲击声融为一次紧致撞击，而在 ch08_av_desync_120ms.wav 中每拍分裂为间隔 120 ms 的明显双敲（敲击位于 0.52、1.12、1.72、2.32 s）。",
+            "  3. 尽管 -120 ms 勉强位于 ITU-R 广播 -125 ms 容限内，打击乐拟音仍要求通过 Scaled RoPE 与帧对齐音画条件将同步误差控制在 <=50 ms。",
         ]
     )
 
@@ -476,11 +497,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
     parser.add_argument("--guide", action="store_true", help="Print concise 3-sentence blind-listening instructions")
+    parser.add_argument("--lang", choices=("zh", "en"), default="zh", help="Language for --guide output (default: zh)")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
 
     if args.guide:
-        print(format_listening_guide())
+        print(format_listening_guide(lang=args.lang))
         return 0
 
     if args.check:

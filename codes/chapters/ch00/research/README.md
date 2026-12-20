@@ -47,9 +47,9 @@
 | **HB-02** | [`02_asr_tts_and_omni_models.md`](02_asr_tts_and_omni_models.md) | 第 5～8 章 | 流式 ASR 源码解剖、`Pocket TTS`、`Granite 5.0 TurboCTC`、`CosyVoice 3`、`Qwen3/3.5/3.8-Omni`、`AF-Next`、`MiDashengLM`、`SAM Audio` | 已发布 |
 | **HB-03** | [`03_training_sft_and_rl_recipes.md`](03_training_sft_and_rl_recipes.md) | 第 9～10 章 | 10 分钟过拟合预检、`ms-swift`（LoRA / ZeRO-3 死锁剖析 / Megatron MoE / GRPO / GSPO）、`verl-omni`、`Emilia-Pipe`/`Lhotse`、`TRL`、`OpenRLHF` | 已发布 |
 | **HB-04** | [`04_serving_edge_and_voice_agents.md`](04_serving_edge_and_voice_agents.md) | 第 11～13 章 | `MiniCPM-o 4.5`、`llama.cpp-omni`、`Gander`、`vLLM-Omni`、`SGLang-Omni`、`VoxServe`、异构量化、端侧运行时与 `LiveKit`/`Pipecat`/MCP | 已发布 |
-| **HB-05** | [`05_exercises_audio_and_labs.md`](05_exercises_audio_and_labs.md) | 第 0～22 章 | 338 道零 GPU 练习、634 项单元测试、36 个纯 NumPy 内核、18 章 112 段确定性音频与 9 段 LibriVox 切片、169 张双语图与 99 份 JSON 报告（729 路径 / 54 预言机）及 6 个浏览器实验室 | 已发布 |
+| **HB-05** | [`05_exercises_audio_and_labs.md`](05_exercises_audio_and_labs.md) | 第 0～22 章 | 338 道零 GPU 练习（含 `--mode student` / `--check-student` 填空工作台）、634 项单元测试、36 个纯 NumPy 内核、18 章 112 段确定性音频与 `--guide --lang {zh,en}` / `--custom-*` 改参试听、9 段 LibriVox 切片、169 张双语图与 99 份 JSON 报告（729 路径 / 54 预言机）及 6 个浏览器实验室 | 已发布 |
 | **HB-06** | [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) | 第 14 章及全书 | 单行化旗舰语料与基准全表、`2026-12` 七大定量矩阵与价格快照、全量锁定仓库四层许可审计与勘误总账 | 已发布 |
-| **HB-07** | [`07_capstone_voice_agent_and_omni_sft.md`](07_capstone_voice_agent_and_omni_sft.md) | 第 9～14、21 章 | 端到端 WebRTC Voice Agent（Pipecat/LiveKit + MCP + 幻影回滚）与全模态 LoRA 微调部署综合实战 | 已发布 |
+| **HB-07** | [`07_capstone_voice_agent_and_omni_sft.md`](07_capstone_voice_agent_and_omni_sft.md) | 第 9～14、21 章 | 四阶段入门实战路线图（`Stage A–D`）与六维验收量规；端到端 WebRTC Voice Agent（Pipecat/LiveKit + MCP + 幻影回滚）与全模态 LoRA 微调部署综合实战 | 已发布 |
 
 ---
 

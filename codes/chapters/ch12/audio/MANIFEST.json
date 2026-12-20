@@ -3,7 +3,7 @@
     "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch12/core/latency_simulator.py": "1883f4e424cc070b68574f916b10c7d857539368ed6c255cb49658280e7e5601",
-    "codes/chapters/ch12/examples/generate_ch12_audio.py": "e67667a4a55d42afe374b569f64524e0c3ffc16ab689ca30bbf3cdaaf336bd10"
+    "codes/chapters/ch12/examples/generate_ch12_audio.py": "39c033dd8bd4b320101bc7c1ab03c9af8a9235b934a88f3875d969ce38460be6"
   },
   "schema_version": "1.0",
   "chapter": "ch12",

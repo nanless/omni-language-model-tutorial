@@ -5,7 +5,7 @@
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch08/core/av_sync_sam_audio.py": "ea1e1e83bccbc914a6836984d93d0e30110eaf953dc37ff5b8714eafe4b69ac6",
     "codes/chapters/ch08/core/flow_matching_dit.py": "4509d72b129193b2d87e77a37f5a8ef7780e1dd665c18632be2767b2d10dab73",
-    "codes/chapters/ch08/examples/generate_ch08_audio.py": "ea78e716091bd7bdf519a6e5ebce5ec65b29852488243b7419c9ebd3194d32f3"
+    "codes/chapters/ch08/examples/generate_ch08_audio.py": "7e6027a159d4ffdf0369d578ba4819b5351e3ab242b8612dd85d91d27d4f728c"
   },
   "schema_version": "1.0",
   "chapter": "ch08",

@@ -35,6 +35,40 @@ If any release gate fails, block the launch. If the version is already deployed,
 - **Workshop 1**: Edge stereo V2V `p50 <= 320 ms`, `p95 <= 400 ms`, `p99 <= 550 ms`, barge-in stop `<= 250 ms`, backchannel false-interruption `< 5%`, single-talk $\mathrm{ERLE} \ge 20\ \mathrm{dB}$, and prefix-cache hit `>= 80%`.
 - **Workshop 2**: All Four Red Lines plus Gate 5 pass—Red Line 1 blind paired CMOS lower CI `>= -0.05`; Red Line 2 pinned-normalizer bilingual `MER <= 8.0%` and a gain of at least 1 pp, text drop `<= 1.5 pp`, Mandarin $f_0 < 50\ \mathrm{cents}$, and `SIM-o >= 0.75`; Red Line 3 hop $\mathrm{RTF}_{\mathrm{hop}} < 0.70$ and `TTFA p95 <= 400 ms`; Red Line 4 quantized SER drop `<= 2.0 pp`, SI-SDR drop `<= 1.5 dB`, and FP16/FP32 vocoder tails; Gate 5 zero `NC`/`GPL-3.0` and watermark survives transcoding.
 
+### 1.3 Beginner Preparation, Prerequisite Micro-Labs & Workspace File Map
+
+If this is your first full-duplex voice agent or omni fine-tuning build, spend 30 minutes in the root `.venv` (zero GPU, zero API keys) on four prerequisite drills and two browser labs before creating the workspace files:
+
+- **Four zero-GPU micro-labs**: Run `ch09` `E09-03` (MinHash LSH recall and dedup threshold), `ch10` `E10-02` (text-replay retention against voice tax), `ch11` `E11-02` (Schmitt VAD hysteresis bounds), and `ch12` `E12-05`; optionally run `generate_ch12_audio --custom-loss-rate 0.15` to hear PLC degradation at 15% packet loss (command index in [HB-05](05_exercises_audio_and_labs.md)).
+- **Two interactive browser labs**: Open [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) to sweep `RTF_tts` and barge-in timing for phantom text share, then inspect [Lab 6](../../../../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en) for `INT4` vocoder-tail cliffs.
+
+To prevent import errors (such as running §2.2 before saving §2.3 and hitting `ModuleNotFoundError`), create your scratch workspace in the exact tree and **save order** below:
+
+```text
+~/omni-capstone/
+├── ws1/
+│   ├── phantom_rollback.py        # [SAVE FIRST] From §2.3; imported by voice_agent_mcp.py
+│   ├── stereo_forensics.py        # From §2.4; zero-API-key stereo V2V/ERLE/cache auditor
+│   ├── tier0_ws1_dry_run.py       # From §2.5; zero-API-key async MCP heartbeat & 900 ms rollback harness
+│   └── voice_agent_mcp.py         # [RUN AFTER §2.3] From §2.2; Tier-1/2 live Pipecat WebRTC pipeline
+└── ws2/
+    ├── curate_bilingual.py        # From §3.1; quality/clip/MinHash/4-layer license gate
+    ├── qwen25_omni_bilingual_lora.yaml  # From §3.2; Stage 2 YAML (loads output/stage1_aligner)
+    ├── validate_mer_retention.py  # From §3.2; bilingual CJK+Latin token-level MER & text-drop validator
+    └── audit_four_red_lines.py    # From §3.3; Four Red Lines + Gate 5 compliance release gate
+```
+
+> **Save & Import Order Note**: Keep §2.3 `phantom_rollback.py` alongside §2.2 `voice_agent_mcp.py` in `ws1/` (or export `PYTHONPATH=~/omni-capstone/ws1`). Tier-0 runs need neither `pipecat-ai` nor cloud API keys—only the root `.venv` executes all six standalone Python checkpoints.
+
+### 1.4 Four-Stage Progression Roadmap & Runnable Checkpoints
+
+| Stage | Hardware & Time | Required Scripts & Inputs | Quantitative PASS Checkpoint | Common Blockers & Back-Links |
+| :--- | :--- | :--- | :--- | :--- |
+| **Stage A · Tier-0 Zero-Cost Dry-Run Loop** | Laptop CPU, `< 15 min` (root `.venv`) | Run `phantom_rollback.py`, `stereo_forensics.py`, `tier0_ws1_dry_run.py`, `curate_bilingual.py`, `validate_mer_retention.py`, and `audit_four_red_lines.py` | `passed=true`, `dry_run_passed=true`, `curation_stats.kept=2`, `sft_passed=true`, `passing_candidate.approved=true`, `blocked_candidate.approved=false` | Missing `phantom_rollback.py` raises `ModuleNotFoundError`; use root `.venv` if `numpy` is missing |
+| **Stage B · Fault Injection & Fail-Closed Drills** | Laptop CPU, `30–45 min` | Inject 4 faults: post-AEC echo `0.008 -> 0.030`, `350 ms` overlap dead-zone probe, `CC-BY-NC-4.0` shard, and `vocoder_tail_dtype="INT4"` | Every auditor fails closed: `erle_db < 20`, `gates.aec=false`, `license=1`, `rl4_artifact_probes=false`, `approved=false` | `300–400 ms` overlap bypasses FIR stats; review §2.4 note and `Ch 11` |
+| **Stage C · Loopback Audio & Single-GPU SFT** | Headphones/loopback MCP or 1×24 GiB GPU, `0.5–1.5 days` | `ws1`: start [HB-04](04_serving_edge_and_voice_agents.md) §7.2 order fixture then `voice_agent_mcp.py`; `ws2`: export `ENABLE_AUDIO_OUTPUT=0` and run Stage 1 warmup then Stage 2 LoRA | Fixture returns `eta_minutes=18`; recorded stereo call `erle_db >= 20`; Stage 2 YAML loads `output/stage1_aligner` with text drop `<= 1.5 pp` | ZeRO-3 hang requires `ENABLE_AUDIO_OUTPUT=0` ([HB-03](03_training_sft_and_rl_recipes.md) §2.4); symlink `checkpoint-best` |
+| **Stage D · End-to-End Sign-Off & Debrief** | Single-GPU FP8 server + edge recording | Re-assemble Talker/Token2Wav shards (or serve Thinker-only), launch §3.4 `vllm serve`, audit real stereo call logs, archive compliance dossier | `v2v_ms p95 <= 400 ms`, `TTFA p95 <= 400 ms`, `RTF_hop < 0.70`, Four Red Lines + Gate 5 green, untested scopes kept `"unverified"` | Missing Talker breaks `--omni`; watch `SIM-r` vs `SIM-o` and `hardware_playback` claims |
+
 ---
 
 ## 2. Workshop 1: Sub-400 ms Full-Duplex WebRTC Voice Agent with MCP
@@ -42,7 +76,7 @@ If any release gate fails, block the launch. If the version is already deployed,
 > **Workshop 1 Pre-Flight & Expected PASS Output**
 >
 > - **Tier 0 Zero-Cost Dry Run (Recommended First Step, `< 1 min`)**: No cloud API keys needed—run §2.3 `phantom_rollback.py`, §2.4 stereo forensics, and §2.5 `tier0_ws1_dry_run.py` directly inside the root `.venv`.
-> - **Tier 1/2 Live WebRTC Call Pre-Flight**: Install §2.1 dependencies in an isolated `uv` venv, populate `DAILY_*` / `DEEPGRAM_*` / `OPENAI_*` / `CARTESIA_*` in `.env`, start the local MCP server in Terminal 1 (`http://127.0.0.1:8765/mcp`), then run §2.2 `voice_agent_mcp.py` in Terminal 2.
+> - **Tier 1/2 Live WebRTC Call Pre-Flight**: Install §2.1 dependencies in an isolated `uv` venv, populate `DAILY_*` / `DEEPGRAM_*` / `OPENAI_*` / `CARTESIA_*` in `.env`, **save §2.3 as `ws1/phantom_rollback.py` first** (imported by §2.2), start the local MCP server in Terminal 1 (`http://127.0.0.1:8765/mcp`), then run §2.2 `voice_agent_mcp.py` in Terminal 2.
 > - **Expected PASS Outputs (Verified Tier-0 Baselines)**:
 >   - §2.3 rollback payload: `generation_id = 1`, `truncate_event.audio_end_ms = 900`, `trimmed_assistant_turn` includes `"[interrupted at 900 ms]"`;
 >   - §2.4 stereo forensics: `v2v_ms = {"p50": 250.0, "p95": 259.0, "p99": 259.8}`, `barge_stop_p95_ms = 160.0`, `backchannel_fir = 0.0`, `erle_db = 21.58`, `cache_hit_ratio = 0.88`, `passed = true`;
@@ -71,7 +105,7 @@ EOF
 
 ### 2.2 Full-Duplex Pipeline, Wired Rollback & Non-Blocking MCP (`[C-Isolated GPU Recipe]`)
 
-External APIs often take 1–4 s. Below, `voice_agent_mcp.py` wires WebRTC, `Silero VAD v5`, `Smart-Turn v3`, §2.3's `PhantomRollbackController`, and async Remote MCP.
+External APIs often take 1–4 s. Below, `voice_agent_mcp.py` wires WebRTC, `Silero VAD v5`, `Smart-Turn v3`, §2.3's `PhantomRollbackController`, and async Remote MCP. **Save §2.3 as `phantom_rollback.py` in the same directory before running this file (see §1.3 workspace tree).**
 
 Use HB-04 §7.2's local order fixture. Check the 18-minute mock reply before opening audio. The first filler is due at 350 ms, then every 3 s until completion, timeout or interruption. Never speak a superseded result. Pass it to the accounting callback only. The sink must check the generation again before playback. If you extend this read-only lookup to request approval, follow HB-04 §4.2. After a redirect, supply the task generation saved at dispatch. The playback counter tracks a different event.
 
@@ -88,11 +122,18 @@ import os
 from dataclasses import dataclass
 from typing import Any
 
+try:
+    from phantom_rollback import PhantomRollbackController
+except ModuleNotFoundError as exc:
+    raise ModuleNotFoundError(
+        "Save the §2.3 code block as phantom_rollback.py alongside voice_agent_mcp.py "
+        "(e.g. ws1/phantom_rollback.py) before running §2.2 (see HB-07 §1.3 & §2.3)."
+    ) from exc
+
 from dotenv import load_dotenv
 from mcp import ClientSession
 import httpx
 from mcp.client.streamable_http import streamable_http_client
-from phantom_rollback import PhantomRollbackController
 from pipecat.audio.turn.smart_turn.local_smart_turn_v3 import LocalSmartTurnAnalyzerV3
 from pipecat.audio.vad.silero import SileroVADAnalyzer
 from pipecat.audio.vad.vad_analyzer import VADParams
@@ -320,7 +361,7 @@ if __name__ == "__main__":
 
 ### 2.3 Phantom Context Rollback & Client AEC / Barge-In (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
-At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 12 §12.3.2, `E21-09` / CLI `E21-05`). Save the module below as `phantom_rollback.py` (imported by §2.2), or run `python phantom_rollback.py` directly on CPU to inspect the truncation event:
+At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 12 §12.3.2, `E21-09` / CLI `E21-05`). **Save the module below first as `ws1/phantom_rollback.py` (imported by §2.2 `voice_agent_mcp.py`)**, or run `python phantom_rollback.py` directly on CPU to inspect the truncation event:
 
 ```python
 """Workshop 1: Client-playback-synced Phantom Context Rollback (`phantom_rollback.py`)."""
@@ -888,6 +929,20 @@ if __name__ == "__main__":
 > | Next turn claims unspoken text or plays stale MCP output | Confirm `BargeInFenceProcessor` and a downstream `LLMTextFrame` response assembler bind matching `item_id`s, pass client `played_ms` (or word-level TTS timestamps) to `on_user_barge_in`, and increment `fence.gen` |
 > | Multi-turn bill spikes with `cache_hit_ratio < 0.80` | Check whether `STATIC_PROMPT` interpolates timestamps or dynamic state per turn, busting prefix caching into $O(K^2)$ full-price re-billing |
 
+### 2.6 Workshop 1 Output Interpretation & Step-by-Step Debugging Probes
+
+Reading four key JSON numbers tells you immediately whether a failure sits in acoustics, interruption fencing, or billing:
+
+- **`v2v_ms` percentiles (`p50=250.0`, `p95=259.0`, `p99=259.8`)**: The synthetic fixture holds two non-backchannel handoffs (`260 ms` and `240 ms`), linearly interpolated inside thresholds; two samples cannot bound production tail latency, so `validation.human_conversation` remains `"unverified"`.
+- **`erle_db = 21.58` vs `playback_residual_db = 29.9`**: The former compares pre- vs post-AEC echo on the same microphone (`0.096` vs `0.008`, i.e., $20\log_{10} 12$); the latter includes acoustic path loss (`0.25` playback vs `0.008` residual). Omitting `pre_aec_echo` leaves `erle_db` as `null` and fails the gate.
+- **`barge_in_generation = 1` and `cost_per_min_usd = 0.0608`**: The epoch bump proves the stale MCP reply returned `status="superseded"`; the spend reflects an `88%` prefix-cache hit across `9000` prompt tokens.
+
+When debugging a failure, start with three minimal inspection probes before touching any threshold:
+
+1. **Inspect missing handoffs or the `300–400 ms` grey zone**: If `handoff_gate` reports `missing > 0` or `late > 0`, print `user_segments`, `agent_segments`, and any overlap strictly inside `(300, 400)` ms inside `audit_samples` to separate dropped replies from the duration-heuristic dead zone.
+2. **Check `played_ms` strict type validation**: In `BargeInFenceProcessor.process_frame`, verify `type(played_ms) is int`; passing a `float` (like `325.0`) or `bool` triggers the fail-safe path that bumps `fence.gen` to block tools without editing context history.
+3. **Check retry idempotency on `fence.gen`**: Call `bridge.on_user_barge_in(900)` twice in `tier0_ws1_dry_run.py` and confirm `fence.gen` increments on every call; production handlers must deduplicate retries by event ID upstream.
+
 ---
 
 ## 3. Workshop 2: Bilingual Curation, Omni LoRA SFT & Quantized Serving
@@ -1434,6 +1489,20 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 > | `swift export` misses `checkpoint-best` or `vllm serve --omni` errors on missing Talker | Resolve `ms-swift` versioned `v0-*/checkpoint-N` subdirs via symlink; because `ENABLE_AUDIO_OUTPUT=0` exports Thinker weights only, re-assemble base Talker/Token2Wav shards or serve Thinker-only mode |
 > | Cloud `vllm serve` hits OOM or `TTFA p95 > 400 ms` | Verify `--quantization fp8 --kv-cache-dtype fp8 --enable-prefix-caching` flags are set and concurrency fits within single-GPU HBM bandwidth |
 
+### 3.5 Workshop 2 Output Interpretation & Step-by-Step Debugging Probes
+
+Checking four JSON fields immediately separates approximate-retrieval misses, schema mismatches, and quantization cliffs:
+
+- **`recall_probe = {"actual": 2, "missed": [1]}`**: Both probes hit exact Jaccard `6/8 = 0.75`, yet the probe ending in `101` misses all 16×8 LSH bands; approximate retrieval must pair with exact set confirmation and separate miss reporting.
+- **`base_mer = 0.2105` (`4/19`) and `text_drop_pp = 0.8`**: Two code-switched references span 19 tokens (single CJK characters plus intact Latin words/numbers) with 4 edits (`4/19 ≈ 0.2105`); the `0.8 pp` text drop stays inside `<= 1.5 pp`, yielding `sft_passed = true`.
+- **`rtf_hop = 0.525` and `workshop_plus_appendix_ser`**: `42.0 / 80.0` sits under the `0.70` streaming limit; `workshop_plus_appendix_ser` jointly checks the workshop `2.0 pp` line and Appendix B's tighter `1.5 pp` SER limit.
+
+When diagnosing a rejected candidate, run three minimal inspection probes:
+
+1. **Diff `license_violations` against `REVIEWED`**: Print `license_violations(rec.get("license_layers"))` for any clip counted under `license` to spot unexpected extra keys or a `CC-BY-NC-4.0` split.
+2. **Separate `invalid_fields` from `retention is None`**: On `approved: false`, inspect `invalid_fields` first; if empty, check whether `retention` is `None` (for example, passing `mer_pct = 8.0` alongside `sft_mer = 0.0` breaks `abs(pct - 100 * sm) <= 1e-14`).
+3. **Verify checkpoint symlinks and Talker shards**: Before `swift export` or `vllm serve --omni`, run `ls -la output/stage1_aligner output/qwen25_omni_merged` to confirm `v0-*/checkpoint-N` is resolved and Thinker-only weights are not launched with `--omni`.
+
 ---
 
 ## 4. Troubleshooting Playbook & Extension Challenges
@@ -1457,6 +1526,26 @@ Zero-indexed operational layers `L0–L5` map 1-to-1 to Appendix B ([`21_appendi
 2. **Post-SFT Audio RL**: Run `verl-omni`/`ms-swift` (`DAPO`, `DiffRO`, `DuplexPO` per [HB-03](03_training_sft_and_rl_recipes.md)) on merged Workshop 2 weights with difficulty filtering and prosody rewards.
 3. **Live AV & Lip-Sync**: Add camera and avatar streams (Ch 18), align TMRoPE to your backbone clock (`round(t_ms / 40)` for Qwen2.5-Omni; `round(t_ms / 80)` interleaved `[24,20,20]` for Qwen3-Omni), and following avatar drift bounds in [`fig164`](../../../../figures_en/fig164_ch18_avatar_drift_and_paradigms.png), hold audio-lead ($\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$) ITU-R BT.1359 `[-125, +45] ms` and EBU R37 tight lip-sync `[-60, +40] ms`.
 4. **Anti-Spoofing & Watermarks**: Embed `WavMark`/`SilentCipher` (MIT) downlink, test BER after 24 kbps Opus transcoding, and gate uplink with `AASIST`.
+
+### 4.3 Capstone Reflection Prompts & Quantitative Acceptance Rubric
+
+After completing Stages A–B (or advancing through Stages C–D), score your capstone artifacts against the six-dimension rubric below:
+
+| Dimension | Red / Block | Tier-0/1 Pass | Production-Ready | Verification Artifact |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Turn-Taking & Phantom Rollback** | Missing `item_id` binding, stale MCP playback, or drifted `audio_end_ms` | `dry_run_passed=true` and `stale_mcp_result.status="superseded"` | Live `v2v_ms p95 <= 400 ms`, stop `p95 <= 250 ms`, backchannel FIR `< 5%` | `tier0_ws1_dry_run.py` & stereo JSON report |
+| **2. Client Acoustics & Stereo ERLE** | Missing `pre_aec_echo` marked pass, or `erle_db < 20 dB` released | Synthetic `erle_db = 21.58`, fails closed when residual hits `0.030` | Browser/iOS/Bluetooth HFP verified `ERLE >= 20 dB` with route log | `stereo_forensics.py` report & stereo WAV |
+| **3. Curation, MinHash & 4-Layer License** | Missing clipping counts, `CC-BY-NC-4.0` leak, or bare LSH keys | `curation_stats.kept=2`, 4-layer match, `missed=[1]` reported | 500 reviewed clips checked for expiry/withdrawal plus SBOM audit | `curated_bilingual.jsonl` & license ledger |
+| **4. Two-Stage LoRA & Text Replay** | Stage 2 reloads raw base weights, or text drop `> 1.5 pp` | `base_mer=0.2105` -> `0.0` with `text_drop_pp=0.8` | Held-out bilingual `MER <= 8.0%`, `>= 1 pp` gain, text drop `<= 1.5 pp` | `qwen25_omni_bilingual_lora.yaml` & retention log |
+| **5. Four Red Lines & Hetero Quantization** | `vocoder_tail_dtype="INT4"` or `ser_drop_pp > 2.0` approved | `blocked_candidate` rejected; Appendix B `1.5 pp` checked | `RTF_hop < 0.70`, `TTFA p95 <= 400 ms`, `SI-SDR` drop `<= 1.5 dB`, watermark live | `audit_four_red_lines.py` & Prometheus scrape |
+| **6. Epistemic Honesty & Unverified Disclosure** | Claims live-human or device pass from synthetic fixtures | `hardware_playback` and peer fields kept `"unverified"` | Synthetic/replay/human/assistive logs separated with deletion owner/date | Capstone sign-off sheet & run logs |
+
+Before signing off your capstone debrief, answer these four concise reflection prompts (2–3 sentences each) grounded in your own run outputs:
+
+1. **Approximate Retrieval & Leak Misses (`Ch 09`)**: Why did two probes with identical exact Jaccard `6/8` yield `missed: [1]` in `recall_probe`? In a real benchmark decontamination pipeline, why must you pair LSH candidates with exact set confirmation and report misses separately per held-out suite?
+2. **Character-Proportional Truncation Drift (`Ch 12` / `Ch 14`)**: Under what code-switched or variable-prosody TTS conditions does `len(text) * (played_ms / total_ms)` in `PhantomRollbackController` misplace the cut? When you upgrade to word-level TTS timestamps, which IDs must still stay bound?
+3. **Talker Shards & `ENABLE_AUDIO_OUTPUT=0` (`Ch 03` / `Ch 10` / `Ch 13`)**: Why do single-GPU and ZeRO-3 runs require `ENABLE_AUDIO_OUTPUT=0`, and why does that setting strip speech output from §3.4's `vllm serve --omni`? What two valid paths close the loop before launch?
+4. **Synthetic Gates & Epistemic Boundaries (`Ch 21`)**: When `audit_samples` reports `simulation.passed = true`, which three real-world scopes remain strictly `"unverified"`? What stricter release check could you miss by inspecting `approved = true` without checking `workshop_plus_appendix_ser`?
 
 ---
 

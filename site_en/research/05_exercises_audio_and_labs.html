@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="e7d54bd5d998">
+<meta name="tutorial-source-digest" content="999a020d6beb">
 <title>HB-05 · 338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -926,6 +926,21 @@ window.MathJax = {
 <td style="text-align: left;">Execute silently and return the result dictionary without stdout printing</td>
 <td style="text-align: left;">Used by unit tests and downstream teaching scripts</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>--mode</code></td>
+<td style="text-align: left;">Execution mode: <code>ref</code> (default reference) or <code>student</code> (zero-leakage fill-in workbench)</td>
+<td style="text-align: left;"><code>--mode student --exercise E09-03</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--check-student</code></td>
+<td style="text-align: left;">Verify <code>codes/chapters/ch00..ch19/student/</code> (<code>STUDENT_TASKS</code>) fill-ins (exit code <code>1</code> on incomplete/mismatch, zero oracle leak)</td>
+<td style="text-align: left;"><code>--mode student --check-student</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--param</code></td>
+<td style="text-align: left;"><code>KEY=VAL</code> parameter override (works in both <code>ref</code> and <code>student</code> modes; out-of-range exits <code>2</code>)</td>
+<td style="text-align: left;"><code>--exercise E00-01 --param cf_db=15.0</code></td>
+</tr>
 </tbody>
 </table></div>
 <pre><code class="language-bash"># 0. Create and activate the zero-GPU base environment at the repository root
@@ -941,12 +956,15 @@ pip install -r requirements.txt
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-01 --trace --lang en
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --tier 1 --trace --lang en
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-03 --json --lang en
+# Student fill-in workbench (zero oracle leakage) and parameter overrides
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --mode student --check-student --lang en
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --mode ref --exercise E00-01 --param cf_db=15.0 --lang en
 
-# 3. Three-step blind audition guide (--guide) and zero-write integrity check (--check)
-.venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide
-.venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide
-.venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide
-.venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --guide
+# 3. Bilingual blind audition guide (--guide --lang {zh,en}) and zero-write integrity check (--check)
+.venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide --lang en
+.venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide --lang en
+.venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide --lang zh
+.venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --guide --lang en
 .venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --check
 </code></pre>
 <blockquote>
@@ -1318,6 +1336,50 @@ pip install -r requirements.txt
 <blockquote>
 <p><strong>Listening Safety &amp; Blind-Audition Tip</strong>: Lower device volume and disable OS loudness normalization before auditioning clips. Wear headphones for stereo or binaural suites (<code>ch11</code>, <code>ch15</code>); every file within a comparison group shares one explicit export gain so loudness shifts reflect physical mechanisms rather than player auto-gain.</p>
 </blockquote>
+<h3 id="sec-3-1">3.1 Parameterized Tweak-and-Listen Workbench (Bitrate, Quantization, Noise, Loss &amp; Reverb/Array)</h3>
+<p>All <strong>18/18</strong> audio generators now support <strong><code>--guide --lang {zh,en}</code></strong> bilingual walkthroughs (<code>--lang en</code> strictly emits <strong>0 CJK characters</strong>). In addition, six core generators expose <strong><code>--custom-*</code></strong> tweak-and-listen flags that export shared-gain baseline/tweaked A/B 16 kHz PCM16 WAVs, a verified <code>MANIFEST.json</code> (<code>sha256</code> and <code>bytes</code>, <strong>zero fabricated <code>mos</code> keys</strong>), and an offline zero-CDN <code>index.html</code> player (no <code>autoplay</code>, visible <code>.vol-warn</code> banner) to <code>/tmp/omni_custom_audio/&lt;ch&gt;</code> <strong>without touching the 112 canonical WAVs</strong>:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Chapter / Generator --custom-* Flags)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Chapter</th>
+<th scope="col" style="text-align: left;">Generator <code>--custom-*</code> Flags</th>
+<th scope="col" style="text-align: left;">Example Tweak-and-Listen Command (Writes to <code>/tmp/omni_custom_audio/&lt;ch&gt;</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>ch00</code></td>
+<td style="text-align: left;"><code>--custom-sr</code>, <code>--custom-bits</code>, <code>--custom-out</code></td>
+<td style="text-align: left;"><code>.venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --custom-sr 4000 --custom-bits 4 --custom-out /tmp/omni_custom_audio/ch00</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch03</code></td>
+<td style="text-align: left;"><code>--custom-q</code>, <code>--custom-fsq-levels</code>, <code>--custom-overlap-ms</code>, <code>--custom-out</code></td>
+<td style="text-align: left;"><code>.venv/bin/python -m codes.chapters.ch03.examples.generate_ch03_audio --custom-q 2 --custom-fsq-levels 4 --custom-overlap-ms 0 --custom-out /tmp/omni_custom_audio/ch03</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch05</code></td>
+<td style="text-align: left;"><code>--custom-snr-db</code>, <code>--custom-sir-db</code>, <code>--custom-out</code></td>
+<td style="text-align: left;"><code>.venv/bin/python -m codes.chapters.ch05.examples.generate_ch05_audio --custom-snr-db 0 --custom-sir-db -3 --custom-out /tmp/omni_custom_audio/ch05</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch12</code></td>
+<td style="text-align: left;"><code>--custom-loss-rate</code>, <code>--custom-burst-prob</code>, <code>--custom-out</code></td>
+<td style="text-align: left;"><code>.venv/bin/python -m codes.chapters.ch12.examples.generate_ch12_audio --custom-loss-rate 0.15 --custom-burst-prob 0.5 --custom-out /tmp/omni_custom_audio/ch12</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch13</code></td>
+<td style="text-align: left;"><code>--custom-vocoder-bits</code>, <code>--custom-ode-steps</code>, <code>--custom-out</code></td>
+<td style="text-align: left;"><code>.venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --custom-vocoder-bits 4 --custom-ode-steps 2 --custom-out /tmp/omni_custom_audio/ch13</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch15</code></td>
+<td style="text-align: left;"><code>--custom-rt60</code>, <code>--custom-oa-alpha</code>, <code>--custom-azimuth-deg</code>, <code>--custom-comb-ms</code>, <code>--custom-out</code></td>
+<td style="text-align: left;"><code>.venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio --custom-rt60 0.6 --custom-oa-alpha 0.3 --custom-azimuth-deg -60 --custom-comb-ms 10 --custom-out /tmp/omni_custom_audio/ch15</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Out-of-range values or pointing <code>--custom-out</code> at a canonical <code>audio/</code> directory are refused with exit code <code>2</code>, leaving canonical manifests untouched.</p>
 <hr />
 <h2 id="sec-4">4. Governance Rules for 16 CC0 / CC-BY-4.0 Real Short Speech Anchors (<code>[A-Source Verified]</code>)</h2>
 <blockquote>
@@ -1337,7 +1399,7 @@ pip install -r requirements.txt
 <p><code>assets/readme/lab/</code> ships <strong>6 single-file, zero-build, zero-CDN bilingual offline browser labs</strong>: <strong>1 WebAudio <code>AudioContext</code> lab, 4 PCM16 WAV-Blob labs, and 1 visual Canvas lab (<code>lab02</code>)</strong>, all verified by <code>node assets/readme/lab/export-labs.mjs --check --verbose</code>.</p>
 <p>All six labs share four engineering guarantees: accessible warm high-contrast styling, live <code>?lang=zh|en</code> switching over <code>file://</code>, autoplay disabled with locked shared export gain and volume notices, and at least one one-click <strong>"Critical Counterexample"</strong> toggle. To prevent cognitive overload, <strong>Lab 5</strong> organizes the four audio-RL algorithms into <strong>4 focused tabs</strong>, and <strong>Lab 6</strong> splits Chapter 13 heterogeneous quantization VRAM (<code>6A</code>) from Chapter 15 FOA spatial acoustics (<code>6B</code>) across <strong>2 focused tabs</strong>.</p>
 <h3 id="sec-5-1">5.1 Complete Matrix of 6 Browser Labs &amp; Critical Counterexamples</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (ID &amp; File Path / Level &amp; Tab Layout)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (ID &amp; File Path / Level &amp; Tab Layout)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">ID &amp; File Path</th>
@@ -1488,7 +1550,7 @@ node assets/readme/lab/check-labs-browser.mjs
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>e7d54bd5d998</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>999a020d6beb</code></div>
     </footer>
   </main>
   </div>

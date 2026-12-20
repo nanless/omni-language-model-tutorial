@@ -6,8 +6,8 @@
   "source_script": "scripts/make_quant_part2.py",
   "source_script_sha256": "4492d334f9da1ed7379ae62162c2501519d831d7f086a28a380904afc8473448",
   "generator_inputs": {
-    "codes/chapters/appendix_c/verify_gate3.py": "910229058f6ca526e64c4b83ee0c4fea5429389e6c69152d46a496d106c52518",
-    "codes/chapters/ch00/cli_runner.py": "cbd6553c08e5b108204c0939a25c06f6634ff64e9c58215059c1ad274b2b01b1",
+    "codes/chapters/appendix_c/verify_gate3.py": "8773b0436c969898267cf45e2a27726800e191a14fd3bda04a63264183cbf9e8",
+    "codes/chapters/ch00/cli_runner.py": "6de73182f33117809fc2701e5f0722886dbd7d349dfdb2eacc523477db18774f",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
     "scripts/make_quant_part2.py": "4492d334f9da1ed7379ae62162c2501519d831d7f086a28a380904afc8473448",

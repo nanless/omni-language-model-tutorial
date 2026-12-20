@@ -313,29 +313,55 @@ def generate_or_check(*, check: bool = False, out_dir: Path = AUDIO_DIR) -> int:
     return 0
 
 
-def format_listening_guide() -> str:
+def format_listening_guide(lang: str = "zh") -> str:
     """Return structured 3-sentence blind-listening guides & timestamps for Chapter 7 WAVs."""
+    if lang not in ("zh", "en"):
+        raise ValueError(f"Unsupported lang: {lang!r}")
+    if lang == "en":
+        return "\n".join(
+            [
+                "=== Chapter 7 Blind-Listening Guide (Shared Export Gain = 0.55, 16 kHz) ===",
+                "",
+                "[Group A: Paralinguistic SER Prosody Contrast (3 Tracks)]",
+                "  Files: ch07_ser_excited_fast.wav -> ch07_ser_calm_slow.wav -> ch07_ser_hesitant_pause.wav",
+                "  1. Play all three 2.40 s clips back-to-back without touching volume: excited packs 12 rapid syllables starting at 0.16 s (every 0.19 s, ~245 Hz f0), calm slows to 5 smooth syllables at 0.28, 0.74, 1.20, 1.66, 2.12 s (~128 Hz f0), and hesitant breaks into 4 isolated fragments at 0.22, 0.95, 1.68, 2.18 s.",
+                "  2. Listen for how speaking rate, pitch range, spectral brightness, and ~48% silent pauses carry emotion even when every clip uses the exact same 4-vowel sequence (zero lexical content!).",
+                "  3. This explains why text-only transcripts miss sarcasm/hesitation and why SER requires acoustic prosody encoders plus speaker z-normalization (Ch 7 §7.3, E07-07..09).",
+                "",
+                "[Group B: Polyphonic Acoustic Scenes (2 Tracks)]",
+                "  Files: ch07_scene_alarm_plus_voice.wav -> ch07_scene_rain_plus_chime.wav",
+                "  1. In ch07_scene_alarm_plus_voice.wav track the 5 sharp dual-tone alarm pulses (2480+2960 Hz) at 0.20, 0.62, 1.04, 1.46, 1.88 s cutting across the 6 voiced speech syllables (0.25-2.20 s).",
+                "  2. In ch07_scene_rain_plus_chime.wav listen for 4 resonant harmonic chimes (C5-E5-G5-C6) struck at 0.22, 0.78, 1.34, 1.86 s ringing out above broadband rain ambience.",
+                "  3. Overlapping polyphonic events expose why clip-level tagging loses onset/offset timestamps and why frame-level SED + cross-modal grounding are needed (Ch 7 §7.1.2 & §7.2.3).",
+                "",
+                "[Group C: Temporal Order Blindness Probe (A->B vs. B->A)]",
+                "  File: ch07_temporal_order_ab_vs_ba.wav (2.40 s = two 1.20 s halves)",
+                "  1. Compare Half 1 (0.00-1.20 s: high alarm at 0.14 s followed by 523 Hz chime at 0.60 s) against Half 2 (1.20-2.40 s: chime first at 1.34 s followed by alarm at 1.94 s).",
+                "  2. Your ear trivially hears the reversed order ('BEEP-ding' vs. 'ding-BEEP'), yet global mean-pooled spectra of both halves have cosine similarity > 0.999 (Eq. 7-7).",
+                "  3. Any audio encoder or projector that collapses time before LLM reasoning suffers severe temporal-order blindness (Ch 7 §7.2.3, E07-05).",
+            ]
+        )
     return "\n".join(
         [
-            "=== Chapter 7 Blind-Listening Guide (Shared Export Gain = 0.55, 16 kHz) ===",
+            "=== 第 7 章盲听指南（共享导出增益 = 0.55，16 kHz）===",
             "",
-            "[Group A: Paralinguistic SER Prosody Contrast (3 Tracks)]",
-            "  Files: ch07_ser_excited_fast.wav -> ch07_ser_calm_slow.wav -> ch07_ser_hesitant_pause.wav",
-            "  1. Play all three 2.40 s clips back-to-back without touching volume: excited packs 12 rapid syllables starting at 0.16 s (every 0.19 s, ~245 Hz f0), calm slows to 5 smooth syllables at 0.28, 0.74, 1.20, 1.66, 2.12 s (~128 Hz f0), and hesitant breaks into 4 isolated fragments at 0.22, 0.95, 1.68, 2.18 s.",
-            "  2. Listen for how speaking rate, pitch range, spectral brightness, and ~48% silent pauses carry emotion even when every clip uses the exact same 4-vowel sequence (zero lexical content!).",
-            "  3. This explains why text-only transcripts miss sarcasm/hesitation and why SER requires acoustic prosody encoders plus speaker z-normalization (Ch 7 §7.3, E07-07..09).",
+            "[A 组：副语言 SER 韵律对比（3 条音轨）]",
+            "  文件：ch07_ser_excited_fast.wav -> ch07_ser_calm_slow.wav -> ch07_ser_hesitant_pause.wav",
+            "  1. 固定音量连续播放三段 2.40 s 音频：激动版从 0.16 s 起包含 12 个快节奏音节（间隔 0.19 s，基频约 245 Hz），平静版放慢至 0.28、0.74、1.20、1.66、2.12 s 的 5 个平滑音节（基频约 128 Hz），犹豫版在 0.22、0.95、1.68、2.18 s 拆分为 4 个孤立片段。",
+            "  2. 注意在三段使用完全相同的 4 元音序列（零词汇语义）时，语速、音域、谱亮度与约 48% 静音停顿如何独立承载情绪线索。",
+            "  3. 这解释了为何纯文本转写会丢失讽刺与犹豫，以及 SER 为何需要声学韵律编码器与说话人 z 归一化（第 7 章 §7.3，E07-07..09）。",
             "",
-            "[Group B: Polyphonic Acoustic Scenes (2 Tracks)]",
-            "  Files: ch07_scene_alarm_plus_voice.wav -> ch07_scene_rain_plus_chime.wav",
-            "  1. In ch07_scene_alarm_plus_voice.wav track the 5 sharp dual-tone alarm pulses (2480+2960 Hz) at 0.20, 0.62, 1.04, 1.46, 1.88 s cutting across the 6 voiced speech syllables (0.25-2.20 s).",
-            "  2. In ch07_scene_rain_plus_chime.wav listen for 4 resonant harmonic chimes (C5-E5-G5-C6) struck at 0.22, 0.78, 1.34, 1.86 s ringing out above broadband rain ambience.",
-            "  3. Overlapping polyphonic events expose why clip-level tagging loses onset/offset timestamps and why frame-level SED + cross-modal grounding are needed (Ch 7 §7.1.2 & §7.2.3).",
+            "[B 组：复调声学场景（2 条音轨）]",
+            "  文件：ch07_scene_alarm_plus_voice.wav -> ch07_scene_rain_plus_chime.wav",
+            "  1. 在 ch07_scene_alarm_plus_voice.wav 中追踪 0.20、0.62、1.04、1.46、1.88 s 的 5 次双音警报脉冲（2480+2960 Hz）如何横穿 6 个浊音元音音节（0.25-2.20 s）。",
+            "  2. 在 ch07_scene_rain_plus_chime.wav 中聆听 0.22、0.78、1.34、1.86 s 敲响的 4 声谐波风铃（C5-E5-G5-C6）如何在宽带雨声背景上持续衰减。",
+            "  3. 重叠复调事件揭示了整段级标签会丢失起止时间戳，因此需要帧级 SED 与跨模态时间对齐（第 7 章 §7.1.2 与 §7.2.3）。",
             "",
-            "[Group C: Temporal Order Blindness Probe (A->B vs. B->A)]",
-            "  File: ch07_temporal_order_ab_vs_ba.wav (2.40 s = two 1.20 s halves)",
-            "  1. Compare Half 1 (0.00-1.20 s: high alarm at 0.14 s followed by 523 Hz chime at 0.60 s) against Half 2 (1.20-2.40 s: chime first at 1.34 s followed by alarm at 1.94 s).",
-            "  2. Your ear trivially hears the reversed order ('BEEP-ding' vs. 'ding-BEEP'), yet global mean-pooled spectra of both halves have cosine similarity > 0.999 (Eq. 7-7).",
-            "  3. Any audio encoder or projector that collapses time before LLM reasoning suffers severe temporal-order blindness (Ch 7 §7.2.3, E07-05).",
+            "[C 组：时序盲诊断探针（A->B 对比 B->A）]",
+            "  文件：ch07_temporal_order_ab_vs_ba.wav（2.40 s = 两段 1.20 s 半区）",
+            "  1. 对比前半段（0.00-1.20 s：0.14 s 高频警报后接 0.60 s 523 Hz 风铃）与后半段（1.20-2.40 s：1.34 s 风铃先响后接 1.94 s 警报）。",
+            "  2. 人耳能瞬间分辨反转顺序（“嘀-叮”对比“叮-嘀”），但两半的全局均值池化频谱余弦相似度超过 0.999（式 7-7）。",
+            "  3. 任何在送入 LLM 推理前把时间维度塌缩掉的音频编码器或投影层都会遭遇严重的时序盲区（第 7 章 §7.2.3，E07-05）。",
         ]
     )
 
@@ -352,9 +378,15 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Print structured blind-listening instructions and timestamps.",
     )
+    parser.add_argument(
+        "--lang",
+        choices=("zh", "en"),
+        default="zh",
+        help="Language for --guide output (default: zh).",
+    )
     args = parser.parse_args(argv)
     if args.guide:
-        print(format_listening_guide())
+        print(format_listening_guide(lang=args.lang))
         return 0
     return generate_or_check(check=args.check)
 

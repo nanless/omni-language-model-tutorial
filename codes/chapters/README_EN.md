@@ -58,18 +58,22 @@ After installing [`requirements.txt`](../../requirements.txt) in `.venv` from th
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-01 --trace --lang en
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --tier 1 --trace --lang en
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-03 --json --lang en
+# Student fill-in workbench (codes/chapters/ch00..ch19/student/, zero oracle leak) and parameter overrides
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --mode student --check-student --lang en
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --mode ref --exercise E00-01 --param cf_db=15.0 --lang en
 
-# 3. Blind audio audition guide (--guide), exercise catalog/review, 634 unit tests, and portable CI gate
-.venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide
-.venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide
-.venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide
+# 3. Bilingual blind audio guide (--guide --lang {zh,en}), tweak-and-listen (--custom-*), catalog check & CI
+.venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide --lang en
+.venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide --lang en
+.venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide --lang zh
+.venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --custom-sr 4000 --custom-bits 4 --custom-out /tmp/omni_custom_audio/ch00
 .venv/bin/python scripts/check_exercise_catalog.py --run
 .venv/bin/python scripts/review_exercises.py
 .venv/bin/python -m unittest discover -s tests -v
 .venv/bin/python scripts/run_portable_ci.py
 ```
 
-These commands run offline on CPU and leave the supplied audio, figures and reports unchanged. The first audio lab synthesizes a vowel in memory by default. Adding `--save-wav` to the `first_omni_lab` command writes `first_vowel.wav` in the current working directory and **overwrites any existing file with that name**. Save a copy first if you need the old recording.
+These commands run offline on CPU and leave the supplied audio, figures and reports unchanged. `--mode {ref,student}` defaults to `ref`; switching to `student` with `--check-student` validates fill-ins under `codes/chapters/ch00..ch19/student/` with zero oracle leakage. `--param KEY=VAL` overrides tunable parameters in both `ref` and `student` modes (out-of-range values exit `2`). The first audio lab synthesizes a vowel in memory by default. Adding `--save-wav` to the `first_omni_lab` command writes `first_vowel.wav` in the current working directory and **overwrites any existing file with that name**. Save a copy first if you need the old recording.
 
 On Windows PowerShell, set `$env:PYTHONUTF8 = "1"` first and replace `.venv/bin/python` with `.\.venv\Scripts\python.exe`.
 

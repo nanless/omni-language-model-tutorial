@@ -61,3 +61,11 @@
 ## 带走一条判断
 
 如果用户说“真快啊”，随后改了订单号，怎样检验助手的答复？应分别核对收包时间、播放进度、工具代际和语气依据。对其中一项的测量不能替代其他三项。
+
+## 结合章节代码与综合实战
+
+完成四站判断练习后，可按以下三步把直觉转成可运行代码：
+
+1. **零泄露填空工作台**：按章在 `codes/chapters/ch00..ch19/student/` 补全待填函数，运行 `--mode student --check-student` 校验通过（不会泄露参考数值）；也可用 `--param KEY=VAL` 改变输入条件做对照。
+2. **参数化改参试听**：18 套音频生成器全部支持 `--guide --lang {zh,en}`；对 `ch00`、`ch03`、`ch05`、`ch12`、`ch13`、`ch15` 可用 `--custom-*` 将共享增益的 A/B 对比 WAV、`MANIFEST.json` 与离线 `index.html` 播放器导出到 `/tmp/omni_custom_audio/<ch>`，听清采样率、码率、信噪比、丢包与混响的物理影响。
+3. **进阶综合实战**：转入 [HB-07 端到端 Voice Agent 与 Omni 微调综合实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)，按 `Stage A–D` 四阶段路线图与六维验收量规推进。

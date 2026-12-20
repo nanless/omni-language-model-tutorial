@@ -140,7 +140,7 @@ def _channel_stats(sig: np.ndarray) -> tuple[float, float]:
     return round(20.0 * math.log10(rms), 3), round(20.0 * math.log10(peak), 3)
 
 
-def synthesize_all_ch09_assets() -> tuple[dict[str, bytes], dict]:
+def synthesize_all_ch11_assets() -> tuple[dict[str, bytes], dict]:
     """Synthesize all 10 deterministic stereo (Ch0=User, Ch1=System) WAVs + MANIFEST."""
     rng = np.random.default_rng(SEED)
     t = np.arange(N_SAMPLES, dtype=np.float64) / SAMPLE_RATE
@@ -412,6 +412,10 @@ def synthesize_all_ch09_assets() -> tuple[dict[str, bytes], dict]:
     return wav_bytes_map, manifest
 
 
+# Backward-compatible alias for legacy callers (ISS-P2-03).
+synthesize_all_ch09_assets = synthesize_all_ch11_assets
+
+
 def _atomic_write_bytes(path: Path, data: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(prefix=".wav-", dir=path.parent)
@@ -427,7 +431,7 @@ def _atomic_write_bytes(path: Path, data: bytes) -> None:
 def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=False)
     output_dir.mkdir(parents=True, exist_ok=True)
-    wav_bytes_map, manifest = synthesize_all_ch09_assets()
+    wav_bytes_map, manifest = synthesize_all_ch11_assets()
     for fname, raw_bytes in wav_bytes_map.items():
         _atomic_write_bytes(output_dir / fname, raw_bytes)
     write_json_report(output_dir / MANIFEST_NAME, manifest)
@@ -436,7 +440,7 @@ def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
 
 def check_audio(output_dir: Path = AUDIO_DIR) -> None:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=True)
-    wav_bytes_map, expected_manifest = synthesize_all_ch09_assets()
+    wav_bytes_map, expected_manifest = synthesize_all_ch11_assets()
     actual_manifest = strict_json_loads((output_dir / MANIFEST_NAME).read_bytes())
     if not same_metadata(actual_manifest, expected_manifest):
         raise ValueError("MANIFEST.json metadata differs from deterministic generator output")
@@ -446,44 +450,83 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
-def format_listening_guide() -> str:
+def format_listening_guide(lang: str = "zh") -> str:
     """Return structured blind-listening guides & timestamps for all 10 Chapter 11 stereo WAVs."""
+    if lang not in ("zh", "en"):
+        raise ValueError(f"Unsupported lang: {lang!r}")
     # EXPECTED_WAVS follows the listening order and also defines the asset contract.
     clips = EXPECTED_WAVS
+    if lang == "en":
+        return "\n".join(
+            [
+                "=== Chapter 11 Blind-Listening Guide (Stereo: Left Ch0=User 125 Hz, Right Ch1=System 225 Hz, 16 kHz) ===",
+                "  Tip: Use headphones so Left ear tracks User (low voice) and Right ear tracks System (bright voice).",
+                "",
+                "[Pair 1: Human 200 ms TRP vs. Sluggish 1200 ms Fixed VAD]",
+                f"  Files: {clips[0]} -> {clips[1]}",
+                f"  1. In both clips User finishes at 1.35 s; in {clips[0]} System enters right at 1.55 s (+200 ms crisp handoff), whereas in {clips[1]} System stalls in awkward dead air until 2.55 s (+1200 ms).",
+                "  2. Notice how 200 ms feels effortless and conversational while 1200 ms feels broken or disconnected.",
+                "  3. Achieving 200 ms requires anticipatory turn planning or eager EOT because reactive planning exceeds 600 ms (Ch 11 §11.1.1, E11-01).",
+                "",
+                "[Pair 2: Mid-Turn Hesitation Premature Cutoff vs. Semantic EOT WAIT Hold]",
+                f"  Files: {clips[2]} -> {clips[3]}",
+                f"  1. User pauses mid-sentence across 0.90-1.35 s (450 ms hesitation) before resuming 1.35-2.30 s; watch 1.20 s in {clips[2]} where naive VAD hijacks the floor right on top of the user.",
+                f"  2. Contrast {clips[3]}: System holds quietly in the WAIT state through 0.90-1.35 s and enters cleanly at 2.50 s (+200 ms after true completion).",
+                "  3. Semantic+prosodic EOT (Eq. 11-7) breaks the acoustic hangover dilemma where short timers cut off hesitations and long timers add dead air (Ch 11 §11.2.2, E11-03/05).",
+                "",
+                "[Pair 3: Backchannel-Through (DUAL) vs. False Halt vs. True Barge-In Yield]",
+                f"  Files: {clips[4]} -> {clips[5]} -> {clips[6]}",
+                f"  1. At 1.10-1.42 s User adds a gentle 'uh-huh' backchannel (Left): {clips[4]} keeps System speaking fluently across 0.15-2.95 s (DUAL), whereas {clips[5]} shows naive VAD abruptly cutting System at 1.18 s with a jarring 1 s silence until 2.15 s.",
+                f"  2. Now play {clips[6]}: at 1.30 s User launches a loud multi-syllable barge-in (1.30-2.45 s), and System yields within 150 ms (1.45 s) before answering the new intent at 2.65 s.",
+                "  3. Distinguishing backchannels from barge-ins via duration/onset/lexical score (Eq. 11-5) is the core divide between true full-duplex and raw-VAD half-duplex (Ch 11 §11.1.3, E11-05/06).",
+                "",
+                "[Pair 4: Acoustic Echo Self-Interruption Loop vs. NLMS AEC Clean Barge-In]",
+                f"  Files: {clips[7]} -> {clips[8]}",
+                f"  1. In {clips[7]} listen to Left ear (Ch0) during 0.10-1.90 s: System voice leaks directly onto the mic as echo, repeatedly triggering false self-interruptions at 0.42, 1.16, and 1.90 s.",
+                f"  2. In {clips[8]} NLMS AEC with Double-Talk weight-freeze erases the echo (>25 dB ERLE across 0.45-1.55 s) so System speaks smoothly until the genuine User barge-in at 1.65 s, yields at 1.80 s, and replies cleanly at 2.72 s.",
+                "  3. Without hardware/DSP AEC + DTD freeze, full-duplex speakerphone agents collapse into infinite self-halting loops (Ch 11 §11.2.3, E11-07).",
+                "",
+                "[Clip 10: PersonaPlex 440 Hz User-Channel Prefill Sentinel]",
+                f"  File: {clips[9]}",
+                "  1. Across 0.00-1.50 s hear the pure 440 Hz A4 sine sentinel in Left ear (Ch0) while Right ear (Ch1) streams the voice prompt (0.08-1.04 s) and role silence (1.10-1.50 s).",
+                "  2. At 1.50 s the 440 Hz sentinel stops, User speaks live (1.65-2.45 s), and PersonaPlex responds at 2.52 s (70 ms smooth turn gap!).",
+                "  3. The narrowband 440 Hz tone (spectral flatness ~0, Eq. 11-18) separates prefill from live silence so Moshi-based full-duplex weights do not prematurely speak during prompt injection (Ch 11 §11.3.3, E11-12).",
+            ]
+        )
     return "\n".join(
         [
-            "=== Chapter 11 Blind-Listening Guide (Stereo: Left Ch0=User 125 Hz, Right Ch1=System 225 Hz, 16 kHz) ===",
-            "  Tip: Use headphones so Left ear tracks User (low voice) and Right ear tracks System (bright voice).",
+            "=== 第 11 章盲听指南（双声道：左声道 Ch0=用户 125 Hz，右声道 Ch1=系统 225 Hz，16 kHz）===",
+            "  提示：请佩戴耳机，左耳跟踪用户（低沉男声），右耳跟踪系统（明亮女声）。",
             "",
-            "[Pair 1: Human 200 ms TRP vs. Sluggish 1200 ms Fixed VAD]",
-            f"  Files: {clips[0]} -> {clips[1]}",
-            f"  1. In both clips User finishes at 1.35 s; in {clips[0]} System enters right at 1.55 s (+200 ms crisp handoff), whereas in {clips[1]} System stalls in awkward dead air until 2.55 s (+1200 ms).",
-            "  2. Notice how 200 ms feels effortless and conversational while 1200 ms feels broken or disconnected.",
-            "  3. Achieving 200 ms requires anticipatory turn planning or eager EOT because reactive planning exceeds 600 ms (Ch 11 §11.1.1, E11-01).",
+            "[Pair 1：人类 200 ms TRP 接话对比迟缓的 1200 ms 固定 VAD]",
+            f"  文件：{clips[0]} -> {clips[1]}",
+            f"  1. 两段中用户均在 1.35 s 结束；在 {clips[0]} 中系统于 1.55 s 准时接话（+200 ms），而在 {clips[1]} 中系统卡顿到 2.55 s（+1200 ms 尴尬冷场）。",
+            "  2. 感受 200 ms 切换的流畅自然与 1200 ms 停顿的断裂感。",
+            "  3. 达到 200 ms 需要预判式轮次规划或急迫 EOT，因为反应式规划通常超过 600 ms（第 11 章 §11.1.1，E11-01）。",
             "",
-            "[Pair 2: Mid-Turn Hesitation Premature Cutoff vs. Semantic EOT WAIT Hold]",
-            f"  Files: {clips[2]} -> {clips[3]}",
-            f"  1. User pauses mid-sentence across 0.90-1.35 s (450 ms hesitation) before resuming 1.35-2.30 s; watch 1.20 s in {clips[2]} where naive VAD hijacks the floor right on top of the user.",
-            f"  2. Contrast {clips[3]}: System holds quietly in the WAIT state through 0.90-1.35 s and enters cleanly at 2.50 s (+200 ms after true completion).",
-            "  3. Semantic+prosodic EOT (Eq. 11-7) breaks the acoustic hangover dilemma where short timers cut off hesitations and long timers add dead air (Ch 11 §11.2.2, E11-03/05).",
+            "[Pair 2：句中犹豫抢话打断对比语义 EOT WAIT 保持]",
+            f"  文件：{clips[2]} -> {clips[3]}",
+            f"  1. 用户在 0.90-1.35 s 停顿犹豫 450 ms 后继续说至 2.30 s；在 {clips[2]} 中注意 1.20 s 处朴素 VAD 直接抢话覆盖用户。",
+            f"  2. 对比 {clips[3]}：系统在 0.90-1.35 s 安静保持 WAIT 状态，待真正说完后于 2.50 s（+200 ms）平滑切入。",
+            "  3. 语义+韵律 EOT（式 11-7）化解了声学 hangover 定时器的两难：太短会截断犹豫，太长会制造冷场（第 11 章 §11.2.2，E11-03/05）。",
             "",
-            "[Pair 3: Backchannel-Through (DUAL) vs. False Halt vs. True Barge-In Yield]",
-            f"  Files: {clips[4]} -> {clips[5]} -> {clips[6]}",
-            f"  1. At 1.10-1.42 s User adds a gentle 'uh-huh' backchannel (Left): {clips[4]} keeps System speaking fluently across 0.15-2.95 s (DUAL), whereas {clips[5]} shows naive VAD abruptly cutting System at 1.18 s with a jarring 1 s silence until 2.15 s.",
-            f"  2. Now play {clips[6]}: at 1.30 s User launches a loud multi-syllable barge-in (1.30-2.45 s), and System yields within 150 ms (1.45 s) before answering the new intent at 2.65 s.",
-            "  3. Distinguishing backchannels from barge-ins via duration/onset/lexical score (Eq. 11-5) is the core divide between true full-duplex and raw-VAD half-duplex (Ch 11 §11.1.3, E11-05/06).",
+            "[Pair 3：附和穿透（DUAL）对比误停对比真实打断让出]",
+            f"  文件：{clips[4]} -> {clips[5]} -> {clips[6]}",
+            f"  1. 在 1.10-1.42 s 用户发出轻柔附和（左耳）：{clips[4]} 保持系统在 0.15-2.95 s 流畅输出（DUAL），而 {clips[5]} 中朴素 VAD 在 1.18 s 骤停并产生约 1 s 静音直至 2.15 s。",
+            f"  2. 再播放 {clips[6]}：1.30 s 用户发起响亮多音节打断（1.30-2.45 s），系统在 150 ms 内（1.45 s）让出并在 2.65 s 回应新意图。",
+            "  3. 通过持续时间/起音/词法分数区分附和与打断（式 11-5），是真全双工与朴素 VAD 半双工的核心分界（第 11 章 §11.1.3，E11-05/06）。",
             "",
-            "[Pair 4: Acoustic Echo Self-Interruption Loop vs. NLMS AEC Clean Barge-In]",
-            f"  Files: {clips[7]} -> {clips[8]}",
-            f"  1. In {clips[7]} listen to Left ear (Ch0) during 0.10-1.90 s: System voice leaks directly onto the mic as echo, repeatedly triggering false self-interruptions at 0.42, 1.16, and 1.90 s.",
-            f"  2. In {clips[8]} NLMS AEC with Double-Talk weight-freeze erases the echo (>25 dB ERLE across 0.45-1.55 s) so System speaks smoothly until the genuine User barge-in at 1.65 s, yields at 1.80 s, and replies cleanly at 2.72 s.",
-            "  3. Without hardware/DSP AEC + DTD freeze, full-duplex speakerphone agents collapse into infinite self-halting loops (Ch 11 §11.2.3, E11-07).",
+            "[Pair 4：声学回声自打断循环对比 NLMS AEC 干净打断]",
+            f"  文件：{clips[7]} -> {clips[8]}",
+            f"  1. 在 {clips[7]} 中监听 0.10-1.90 s 左耳（Ch0）：系统语音作为回声泄露进麦克风，在 0.42、1.16、1.90 s 反复触发误自打断。",
+            f"  2. 在 {clips[8]} 中 NLMS AEC 配合双讲权重冻结消除回声（0.45-1.55 s ERLE > 25 dB），系统平滑说话至 1.65 s 用户真实打断、1.80 s 让出并于 2.72 s 干净回复。",
+            "  3. 缺乏硬件或 DSP AEC 与双讲冻结时，免提全双工代理会陷入死循环自停（第 11 章 §11.2.3，E11-07）。",
             "",
-            "[Clip 10: PersonaPlex 440 Hz User-Channel Prefill Sentinel]",
-            f"  File: {clips[9]}",
-            "  1. Across 0.00-1.50 s hear the pure 440 Hz A4 sine sentinel in Left ear (Ch0) while Right ear (Ch1) streams the voice prompt (0.08-1.04 s) and role silence (1.10-1.50 s).",
-            "  2. At 1.50 s the 440 Hz sentinel stops, User speaks live (1.65-2.45 s), and PersonaPlex responds at 2.52 s (70 ms smooth turn gap!).",
-            "  3. The narrowband 440 Hz tone (spectral flatness ~0, Eq. 11-18) separates prefill from live silence so Moshi-based full-duplex weights do not prematurely speak during prompt injection (Ch 11 §11.3.3, E11-12).",
+            "[Clip 10：PersonaPlex 440 Hz 用户通道预填充哨兵]",
+            f"  文件：{clips[9]}",
+            "  1. 在 0.00-1.50 s 左耳（Ch0）播放纯 440 Hz A4 正弦哨兵，同时右耳（Ch1）流式注入音色提示（0.08-1.04 s）与角色静音（1.10-1.50 s）。",
+            "  2. 在 1.50 s 哨兵停止，用户于 1.65-2.45 s 实时开口，PersonaPlex 在 2.52 s 响应（70 ms 流畅接话间隙）。",
+            "  3. 窄带 440 Hz 哨兵（谱平坦度接近 0，式 11-18）将预填充与真实静音区分开，避免 Moshi 系全双工权重在提示注入阶段提前开口（第 11 章 §11.3.3，E11-12）。",
         ]
     )
 
@@ -492,11 +535,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify existing stereo WAVs and MANIFEST.json match exactly")
     parser.add_argument("--guide", action="store_true", help="Print structured blind-listening instructions and timestamps")
+    parser.add_argument("--lang", choices=("zh", "en"), default="zh", help="Language for --guide output (default: zh)")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
 
     if args.guide:
-        print(format_listening_guide())
+        print(format_listening_guide(lang=args.lang))
         return 0
 
     if args.check:

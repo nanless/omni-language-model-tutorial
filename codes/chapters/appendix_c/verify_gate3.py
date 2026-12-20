@@ -62,7 +62,7 @@ def _log_softmax(z: np.ndarray) -> np.ndarray:
 # ---------------------------------------------------------------------------
 # §22.1: Policy Gradient, DPO, SimPO, k3 KL, GRPO/GSPO, DiffRO Gumbel-Softmax
 # ---------------------------------------------------------------------------
-def verify_sec_21_1_rl_preference_diffro() -> dict[str, Any]:
+def verify_sec_22_1_rl_preference_diffro() -> dict[str, Any]:
     """Verify exact gradient, partition cancellation, and variance identities in §22.1."""
     # 1. REINFORCE zero-mean baseline & optimal baseline variance reduction
     logits = np.array([0.6, -0.2, 0.1, -0.5], dtype=np.float64)
@@ -229,7 +229,7 @@ def verify_sec_21_1_rl_preference_diffro() -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 # §22.2: Absorbing-Mask Continuous-Time Discrete Diffusion ELBO & VRPO
 # ---------------------------------------------------------------------------
-def verify_sec_21_2_discrete_diffusion_elbo_vrpo() -> dict[str, Any]:
+def verify_sec_22_2_discrete_diffusion_elbo_vrpo() -> dict[str, Any]:
     """Verify absorbing-mask CTMC closed-form marginal, continuous-time ELBO, and VRPO."""
     V = 4  # 4 clean tokens + 1 absorbing [MASK] state at index V=4
     S = V + 1
@@ -336,7 +336,7 @@ def _psd_fad(mu_r: np.ndarray, cov_r: np.ndarray, mu_g: np.ndarray, cov_g: np.nd
     return max(fad, 0.0), float(np.min(eig_m))
 
 
-def verify_sec_21_3_infonce_mi_and_psd_fad() -> dict[str, Any]:
+def verify_sec_22_3_infonce_mi_and_psd_fad() -> dict[str, Any]:
     """Verify InfoNCE MI lower bound on correlated Gaussians and PSD-safe FAD."""
     rng = np.random.default_rng(2026)
     # 1. Analytical 2D correlated Gaussian (A, T) with correlation rho = 0.85
@@ -426,7 +426,7 @@ def verify_sec_21_3_infonce_mi_and_psd_fad() -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 # §22.4: FOA Active Intensity Vector & SO(3) Wigner-D Equivariance
 # ---------------------------------------------------------------------------
-def verify_sec_21_4_foa_intensity_and_so3() -> dict[str, Any]:
+def verify_sec_22_4_foa_intensity_and_so3() -> dict[str, Any]:
     """Verify FOA AmbiX intensity DOA, diffuseness, and SO(3) rotational equivariance."""
     def unit_vec(az_deg: float, el_deg: float) -> np.ndarray:
         az, el = math.radians(az_deg), math.radians(el_deg)
@@ -517,7 +517,7 @@ def verify_sec_21_4_foa_intensity_and_so3() -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 # §22.5: G/G/1 Kingman Tail Latency & CTMC Turn-Taking Kolmogorov Equation
 # ---------------------------------------------------------------------------
-def verify_sec_21_5_kingman_gg1_and_ctmc_turn() -> dict[str, Any]:
+def verify_sec_22_5_kingman_gg1_and_ctmc_turn() -> dict[str, Any]:
     """Verify Kingman G/G/1 exact limits, Lindley sim, and CTMC Kolmogorov forward equation."""
     def kingman_wq(rho: float, ca2: float, cs2: float, mean_s: float) -> float:
         return (rho / (1.0 - rho)) * 0.5 * (ca2 + cs2) * mean_s
@@ -668,7 +668,7 @@ def sample_heavy_tail_activations(
     }
 
 
-def verify_sec_21_6_hessian_quant_bound() -> dict[str, Any]:
+def verify_sec_22_6_hessian_quant_bound() -> dict[str, Any]:
     """Verify E[Delta L] = (Delta^2 / 24) Tr(H), outlier kurtosis inflation, and KKT optimal bits."""
     rng = np.random.default_rng(2026)
 
@@ -844,7 +844,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_en="Audio RL, DPO/SimPO Partition Cancel, k3 KL, GRPO/GSPO & DiffRO Jacobian",
         equations=("Eq. 22-1..22-14",), epistemic="exact", section="§22.1",
         kernel="appendix_c/verify_gate3.py",
-        fn=_make_section_runner("22.1", verify_sec_21_1_rl_preference_diffro, _assert_21_1),
+        fn=_make_section_runner("22.1", verify_sec_22_1_rl_preference_diffro, _assert_21_1),
     ),
     ExerciseSpec(
         id="22.2", tier=3, aliases=("E22-02", "P22-02", "21.2", "P21-02", "E21-02"),
@@ -852,7 +852,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_en="Absorbing-Mask CTMC Discrete Diffusion ELBO and VRPO Antithetic Variance Reduction",
         equations=("Eq. 22-15..22-23",), epistemic="exact", section="§22.2",
         kernel="appendix_c/verify_gate3.py",
-        fn=_make_section_runner("22.2", verify_sec_21_2_discrete_diffusion_elbo_vrpo, _assert_21_2),
+        fn=_make_section_runner("22.2", verify_sec_22_2_discrete_diffusion_elbo_vrpo, _assert_21_2),
     ),
     ExerciseSpec(
         id="22.3", tier=2, aliases=("E22-03", "P22-03", "21.3", "P21-03", "E21-03"),
@@ -860,7 +860,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_en="InfoNCE Mutual-Information Lower Bound and PSD-Safe Rank-Deficient FAD",
         equations=("Eq. 22-24..22-34",), epistemic="exact", section="§22.3",
         kernel="appendix_c/verify_gate3.py",
-        fn=_make_section_runner("22.3", verify_sec_21_3_infonce_mi_and_psd_fad, _assert_21_3),
+        fn=_make_section_runner("22.3", verify_sec_22_3_infonce_mi_and_psd_fad, _assert_21_3),
     ),
     ExerciseSpec(
         id="22.4", tier=3, aliases=("E22-04", "P22-04", "21.4", "P21-04", "E21-04"),
@@ -868,7 +868,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_en="FOA Active Intensity DOA, Diffuseness and SO(3) Wigner-D Equivariance",
         equations=("Eq. 22-35..22-44",), epistemic="exact", section="§22.4",
         kernel="appendix_c/verify_gate3.py",
-        fn=_make_section_runner("22.4", verify_sec_21_4_foa_intensity_and_so3, _assert_21_4),
+        fn=_make_section_runner("22.4", verify_sec_22_4_foa_intensity_and_so3, _assert_21_4),
     ),
     ExerciseSpec(
         id="22.5", tier=4, aliases=("E22-05", "P22-05", "21.5", "P21-05", "E21-05"),
@@ -876,7 +876,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_en="G/G/1 Kingman Tail Latency and CTMC Turn-Taking Kolmogorov Equation",
         equations=("Eq. 22-45..22-52",), epistemic="exact", section="§22.5",
         kernel="appendix_c/verify_gate3.py",
-        fn=_make_section_runner("22.5", verify_sec_21_5_kingman_gg1_and_ctmc_turn, _assert_21_5),
+        fn=_make_section_runner("22.5", verify_sec_22_5_kingman_gg1_and_ctmc_turn, _assert_21_5),
     ),
     ExerciseSpec(
         id="22.6", tier=4, aliases=("E22-06", "P22-06", "21.6", "P21-06", "E21-06"),
@@ -884,7 +884,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_en="Second-Order Taylor Hessian Trace Quantization Bound and KKT Bit Allocation",
         equations=("Eq. 22-53..22-60",), epistemic="exact", section="§22.6",
         kernel="appendix_c/verify_gate3.py",
-        fn=_make_section_runner("22.6", verify_sec_21_6_hessian_quant_bound, _assert_21_6),
+        fn=_make_section_runner("22.6", verify_sec_22_6_hessian_quant_bound, _assert_21_6),
     ),
 )
 
@@ -901,12 +901,12 @@ def _build_cli() -> ChapterCLI:
 def verify_all() -> dict[str, Any]:
     """Run and assert all 6 Gate-3 proof verifiers (§22.1-§22.6)."""
     t0 = time.perf_counter()
-    s1 = verify_sec_21_1_rl_preference_diffro()
-    s2 = verify_sec_21_2_discrete_diffusion_elbo_vrpo()
-    s3 = verify_sec_21_3_infonce_mi_and_psd_fad()
-    s4 = verify_sec_21_4_foa_intensity_and_so3()
-    s5 = verify_sec_21_5_kingman_gg1_and_ctmc_turn()
-    s6 = verify_sec_21_6_hessian_quant_bound()
+    s1 = verify_sec_22_1_rl_preference_diffro()
+    s2 = verify_sec_22_2_discrete_diffusion_elbo_vrpo()
+    s3 = verify_sec_22_3_infonce_mi_and_psd_fad()
+    s4 = verify_sec_22_4_foa_intensity_and_so3()
+    s5 = verify_sec_22_5_kingman_gg1_and_ctmc_turn()
+    s6 = verify_sec_22_6_hessian_quant_bound()
 
     _assert_21_1(s1)
     _assert_21_2(s2)
@@ -933,6 +933,35 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Unified ChapterCLI entry point supporting --list/--exercise/--tier/--trace/--json/--lang/--quiet."""
     return _build_cli().main(argv)
 
+
+
+# Backward-compatible aliases (ISS-P2-03: legacy §21 -> current §22)
+verify_sec_21_1_rl_preference_diffro = verify_sec_22_1_rl_preference_diffro
+verify_sec_21_2_discrete_diffusion_elbo_vrpo = verify_sec_22_2_discrete_diffusion_elbo_vrpo
+verify_sec_21_3_infonce_mi_and_psd_fad = verify_sec_22_3_infonce_mi_and_psd_fad
+verify_sec_21_4_foa_intensity_and_so3 = verify_sec_22_4_foa_intensity_and_so3
+verify_sec_21_5_kingman_gg1_and_ctmc_turn = verify_sec_22_5_kingman_gg1_and_ctmc_turn
+verify_sec_21_6_hessian_quant_bound = verify_sec_22_6_hessian_quant_bound
+
+__all__ = [
+    "EXERCISE_SPECS",
+    "verify_all",
+    "main",
+    "sym_quant_sqnr_db",
+    "sample_heavy_tail_activations",
+    "verify_sec_22_1_rl_preference_diffro",
+    "verify_sec_22_2_discrete_diffusion_elbo_vrpo",
+    "verify_sec_22_3_infonce_mi_and_psd_fad",
+    "verify_sec_22_4_foa_intensity_and_so3",
+    "verify_sec_22_5_kingman_gg1_and_ctmc_turn",
+    "verify_sec_22_6_hessian_quant_bound",
+    "verify_sec_21_1_rl_preference_diffro",
+    "verify_sec_21_2_discrete_diffusion_elbo_vrpo",
+    "verify_sec_21_3_infonce_mi_and_psd_fad",
+    "verify_sec_21_4_foa_intensity_and_so3",
+    "verify_sec_21_5_kingman_gg1_and_ctmc_turn",
+    "verify_sec_21_6_hessian_quant_bound",
+]
 
 if __name__ == "__main__":
     raise SystemExit(main())

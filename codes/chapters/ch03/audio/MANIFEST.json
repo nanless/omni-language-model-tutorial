@@ -5,7 +5,7 @@
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch03/core/vocoder_gan_flow.py": "ff6a2f98600bfbbc4fea108c6cc5873bd91a97b2da84ee546ca38e0b5f1795b4",
     "codes/chapters/ch03/core/vq_rvq_fsq.py": "5421a9dfbd2cddef8b6e70252ab736b3523f2b3b426b8383c4512a520ab34da4",
-    "codes/chapters/ch03/examples/generate_ch03_audio.py": "dd6ab586deac8c57be833e150ca89faecd02af47d15c9004b4b0a0a873394962"
+    "codes/chapters/ch03/examples/generate_ch03_audio.py": "c28665690c8c93be757ec4cf95cb6316332abf763b9686f506ca4297a2580ea3"
   },
   "schema_version": "1.0",
   "chapter": "ch03",

@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html
 import io
+import json
 import math
 import os
 from pathlib import Path
@@ -448,13 +450,356 @@ def format_listening_guide(output_dir: Path = AUDIO_DIR, *, lang: str = "zh") ->
     return "\n".join(lines)
 
 
+ROOT = Path(__file__).resolve().parents[4]
+
+
+def _is_canonical_audio_dir(path: Path) -> bool:
+    resolved = path.resolve()
+    assets_audio = (ROOT / "assets" / "audio").resolve()
+    if resolved == assets_audio or assets_audio in resolved.parents:
+        return True
+    chapters_root = (ROOT / "codes" / "chapters").resolve()
+    if chapters_root in resolved.parents:
+        rel_parts = resolved.relative_to(chapters_root).parts
+        if "audio" in rel_parts:
+            return True
+    return False
+
+
+def _render_custom_html_player(chapter: str, title_zh: str, title_en: str, entries: list[dict], params: dict) -> str:
+    """Render a self-contained offline bilingual HTML player (zero CDN, zero auto-start, .vol-warn)."""
+    cards_html = []
+    rows_html = []
+    for e in entries:
+        fname = html.escape(e["filename"])
+        grp = html.escape(e["group"])
+        desc = html.escape(e["description"])
+        metric_pairs = [
+            f"rms={e['rms_dbfs']:.2f} dBFS",
+            f"peak={e['peak_dbfs']:.2f} dBFS",
+            f"gain={e['export_gain']:.4f}",
+        ]
+        for k in ("target_snr_db", "measured_snr_db", "target_sir_db", "measured_sir_db"):
+            if k in e:
+                metric_pairs.append(f"{k}={e[k]}")
+        metrics_str = html.escape(", ".join(metric_pairs))
+        cards_html.append(
+            f'<div class="card"><div class="meta"><strong>{fname}</strong> <span class="tag">{grp}</span></div>'
+            f'<p class="desc">{desc}</p>'
+            f'<audio controls preload="metadata" src="{fname}"></audio>'
+            f'<div class="metrics">{metrics_str}</div></div>'
+        )
+        rows_html.append(
+            f"<tr><td>{fname}</td><td>{grp}</td><td>{e['export_gain']:.4f}</td>"
+            f"<td>{e['rms_dbfs']:.2f}</td><td>{e['peak_dbfs']:.2f}</td>"
+            f"<td>{metrics_str}</td></tr>"
+        )
+    params_json = html.escape(json.dumps(params, ensure_ascii=False))
+    return f"""<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>{html.escape(chapter.upper())} Custom Audio Lab</title>
+<style>
+body{{font-family:system-ui,-apple-system,sans-serif;max-width:960px;margin:24px auto;padding:0 16px;color:#1e293b;background:#f8fafc;line-height:1.5}}
+header{{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}}
+h1{{font-size:1.35rem;margin:0}}
+button{{padding:6px 12px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer}}
+.vol-warn{{background:#fef3c7;border-left:4px solid #d97706;padding:10px 14px;border-radius:4px;margin-bottom:16px;font-size:0.95rem}}
+.card{{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:12px 14px;margin-bottom:12px}}
+.meta{{display:flex;justify-content:space-between;align-items:center;gap:8px}}
+.tag{{font-size:0.75rem;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:999px}}
+.desc{{margin:6px 0;font-size:0.9rem;color:#475569}}
+.metrics{{font-family:ui-monospace,monospace;font-size:0.8rem;color:#334155;margin-top:6px}}
+audio{{width:100%;margin-top:4px}}
+table{{width:100%;border-collapse:collapse;background:#fff;margin-top:16px;font-size:0.85rem}}
+th,td{{border:1px solid #e2e8f0;padding:6px 8px;text-align:left}}
+th{{background:#f1f5f9}}
+</style>
+</head>
+<body>
+<header>
+<h1 id="page-title">{html.escape(title_zh)}</h1>
+<button id="lang-btn" type="button">English</button>
+</header>
+<div class="vol-warn" id="vol-warn">安全提示：请先将设备音量调低再手动点击播放；本页不启用自动播放，所有对比音轨共用组内导出增益。</div>
+<p class="desc"><strong id="param-label">参数：</strong><code>{params_json}</code></p>
+{''.join(cards_html)}
+<h2 id="tbl-title" style="font-size:1.05rem;margin-top:20px">实测物理指标表</h2>
+<table>
+<thead><tr><th>File</th><th>Group</th><th>Gain</th><th>RMS (dBFS)</th><th>Peak (dBFS)</th><th>Measured Metrics</th></tr></thead>
+<tbody>{''.join(rows_html)}</tbody>
+</table>
+<script>
+(function(){{
+  var qs = new URLSearchParams(window.location.search);
+  var lang = qs.get("lang") === "en" ? "en" : "zh";
+  var copy = {{
+    zh: {{
+      title: {json.dumps(title_zh, ensure_ascii=False)},
+      btn: "English",
+      warn: "安全提示：请先将设备音量调低再手动点击播放；本页不启用自动播放，所有对比音轨共用组内导出增益。",
+      param: "参数：",
+      tbl: "实测物理指标表"
+    }},
+    en: {{
+      title: {json.dumps(title_en, ensure_ascii=False)},
+      btn: "中文",
+      warn: "Safety notice: Start at low device volume before clicking play. Playback is manual-click only and all paired tracks share one group export gain.",
+      param: "Parameters: ",
+      tbl: "Measured Physical Metrics"
+    }}
+  }};
+  function apply(){{
+    var c = copy[lang];
+    document.documentElement.lang = lang;
+    document.getElementById("page-title").textContent = c.title;
+    document.getElementById("lang-btn").textContent = c.btn;
+    document.getElementById("vol-warn").textContent = c.warn;
+    document.getElementById("param-label").textContent = c.param;
+    document.getElementById("tbl-title").textContent = c.tbl;
+  }}
+  document.getElementById("lang-btn").addEventListener("click", function(){{
+    lang = lang === "zh" ? "en" : "zh";
+    apply();
+  }});
+  apply();
+}})();
+</script>
+</body>
+</html>
+"""
+
+
+def generate_custom_ch05(
+    out_dir: Path,
+    *,
+    custom_snr_db: float | None,
+    custom_sir_db: float | None,
+) -> dict:
+    """Generate parameterized ch05 trial WAVs (SNR / SIR), MANIFEST.json, and offline bilingual index.html."""
+    out_dir = out_dir.resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    if custom_snr_db is None and custom_sir_db is None:
+        custom_snr_db = 5.0
+        custom_sir_db = 0.0
+
+    rng = np.random.default_rng(SEED)
+    v_a = [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)]
+    v_i = [(270.0, 70.0), (2290.0, 120.0), (3010.0, 190.0)]
+    v_u = [(300.0, 75.0), (870.0, 100.0), (2240.0, 160.0)]
+    v_e = [(530.0, 80.0), (1840.0, 115.0), (2480.0, 180.0)]
+    v_o = [(570.0, 85.0), (840.0, 105.0), (2410.0, 175.0)]
+
+    files_written: list[dict] = []
+    shared_gains: dict[str, float] = {}
+
+    if custom_snr_db is not None:
+        clean_a = _synthesize_speaker_utterance(
+            N_SAMPLES,
+            SAMPLE_RATE,
+            f0_base=122.0,
+            formant_scale=0.95,
+            syllables=[
+                (0.10, 0.52, v_a),
+                (0.58, 0.98, v_i),
+                (1.12, 1.56, v_e),
+                (1.64, 2.04, v_u),
+                (2.12, 2.46, v_o),
+            ],
+            seed_offset=1,
+        )
+        noisy_sig, noise_vec = _calibrated_snr_noise(clean_a, snr_db=float(custom_snr_db), rng=rng)
+        clean_a = fade_edges(clean_a, SAMPLE_RATE)
+        noisy_sig = fade_edges(noisy_sig, SAMPLE_RATE)
+        measured_snr = 10.0 * math.log10(
+            (float(np.mean(clean_a ** 2)) + 1e-12) / (float(np.mean(noise_vec ** 2)) + 1e-12)
+        )
+        peak_a = max(float(np.max(np.abs(clean_a))), float(np.max(np.abs(noisy_sig))), 1e-12)
+        gain_a = round(0.85 / peak_a, 6)
+        shared_gains["asr_snr_custom"] = gain_a
+
+        snr_tag = f"{custom_snr_db:+.1f}".replace("+", "p").replace("-", "m").replace(".", "d")
+        for fname, sig_raw, desc, extra in (
+            (
+                "ref_baseline.wav",
+                clean_a,
+                "Baseline clean Speaker A syllabic formant speech simulation (f0~122 Hz).",
+                {},
+            ),
+            (
+                f"custom_snr_{snr_tag}db.wav",
+                noisy_sig,
+                f"Speaker A speech with calibrated speech-band noise at {custom_snr_db:.1f} dB target whole-clip SNR.",
+                {"target_snr_db": float(custom_snr_db), "measured_snr_db": round(measured_snr, 4)},
+            ),
+        ):
+            sig = sig_raw * gain_a
+            raw_bytes = _encode_pcm16_wav_bytes(sig, SAMPLE_RATE)
+            (out_dir / fname).write_bytes(raw_bytes)
+            rms_db, peak_db = _signal_stats(sig)
+            files_written.append({
+                "filename": fname,
+                "group": "asr_snr_custom",
+                "sample_rate": SAMPLE_RATE,
+                "channels": 1,
+                "sample_width_bytes": 2,
+                "n_samples": int(sig.size),
+                "duration_s": round(sig.size / SAMPLE_RATE, 4),
+                "export_gain": gain_a,
+                "rms_dbfs": rms_db,
+                "peak_dbfs": peak_db,
+                "bytes": len(raw_bytes),
+                "sha256": hashlib.sha256(raw_bytes).hexdigest(),
+                "description": desc,
+                **extra,
+            })
+
+    if custom_sir_db is not None:
+        mix_a = _synthesize_speaker_utterance(
+            N_SAMPLES,
+            SAMPLE_RATE,
+            f0_base=122.0,
+            formant_scale=0.95,
+            syllables=[(0.08, 0.56, v_a), (0.62, 1.10, v_o), (1.14, 1.62, v_e)],
+            seed_offset=5,
+        )
+        mix_b = _synthesize_speaker_utterance(
+            N_SAMPLES,
+            SAMPLE_RATE,
+            f0_base=232.0,
+            formant_scale=1.24,
+            syllables=[(0.92, 1.40, v_i), (1.44, 1.92, v_e), (1.98, 2.46, v_a)],
+            seed_offset=6,
+        )
+        # Scale Speaker B so whole-clip Speaker-A-to-Speaker-B power ratio equals custom_sir_db
+        p_a = float(np.mean(mix_a ** 2)) + 1e-12
+        p_b = float(np.mean(mix_b ** 2)) + 1e-12
+        b_scale_0db = math.sqrt(p_a / p_b)
+        b_scale = math.sqrt(p_a / (p_b * (10.0 ** (float(custom_sir_db) / 10.0))))
+        mix_a_ref = fade_edges(0.72 * mix_a + 0.72 * (mix_b * b_scale_0db), SAMPLE_RATE)
+        mix_b_scaled = mix_b * b_scale
+        mix_trial = fade_edges(0.72 * mix_a + 0.72 * mix_b_scaled, SAMPLE_RATE)
+        measured_sir = 10.0 * math.log10(
+            (float(np.mean((0.72 * mix_a) ** 2)) + 1e-12)
+            / (float(np.mean((0.72 * mix_b_scaled) ** 2)) + 1e-12)
+        )
+        peak_b = max(float(np.max(np.abs(mix_a_ref))), float(np.max(np.abs(mix_trial))), 1e-12)
+        gain_b = round(0.85 / peak_b, 6)
+        shared_gains["speaker_overlap_sir_custom"] = gain_b
+
+        ref_sir_name = "ref_overlap_0db.wav" if custom_snr_db is not None else "ref_baseline.wav"
+        sir_tag = f"{custom_sir_db:+.1f}".replace("+", "p").replace("-", "m").replace(".", "d")
+        for fname, sig_raw, desc, extra in (
+            (
+                ref_sir_name,
+                mix_a_ref,
+                "Equal-weight two-talker overlap baseline (Speaker A + Speaker B).",
+                {"target_sir_db": 0.0, "measured_sir_db": round(10.0 * math.log10((float(np.mean((0.72 * mix_a) ** 2)) + 1e-12) / (float(np.mean((0.72 * mix_b * b_scale_0db) ** 2)) + 1e-12)), 4)},
+            ),
+            (
+                f"custom_sir_{sir_tag}db.wav",
+                mix_trial,
+                f"Two-talker cocktail-party overlap scaled to {custom_sir_db:.1f} dB Speaker-A/Speaker-B SIR.",
+                {"target_sir_db": float(custom_sir_db), "measured_sir_db": round(measured_sir, 4)},
+            ),
+        ):
+            sig = sig_raw * gain_b
+            raw_bytes = _encode_pcm16_wav_bytes(sig, SAMPLE_RATE)
+            (out_dir / fname).write_bytes(raw_bytes)
+            rms_db, peak_db = _signal_stats(sig)
+            files_written.append({
+                "filename": fname,
+                "group": "speaker_overlap_sir_custom",
+                "sample_rate": SAMPLE_RATE,
+                "channels": 1,
+                "sample_width_bytes": 2,
+                "n_samples": int(sig.size),
+                "duration_s": round(sig.size / SAMPLE_RATE, 4),
+                "export_gain": gain_b,
+                "rms_dbfs": rms_db,
+                "peak_dbfs": peak_db,
+                "bytes": len(raw_bytes),
+                "sha256": hashlib.sha256(raw_bytes).hexdigest(),
+                "description": desc,
+                **extra,
+            })
+
+    custom_params = {
+        "custom_snr_db": custom_snr_db,
+        "custom_sir_db": custom_sir_db,
+    }
+    manifest = {
+        "schema_version": "1.0",
+        "chapter": "ch05",
+        "mode": "custom_parameterized",
+        "seed": SEED,
+        "sample_rate": SAMPLE_RATE,
+        "license": "MIT (original deterministic mathematical synthesis; zero third-party recordings)",
+        "generator": "codes/chapters/ch05/examples/generate_ch05_audio.py",
+        "generator_inputs": input_digests(INPUTS),
+        "custom_parameters": custom_params,
+        "shared_group_gains": shared_gains,
+        "files": files_written,
+    }
+    write_json_report(out_dir / MANIFEST_NAME, manifest)
+    html_doc = _render_custom_html_player(
+        chapter="ch05",
+        title_zh="第 5 章参数化音频实验台：语音带噪声 SNR 与双人重叠 SIR",
+        title_en="Chapter 5 Parameterized Audio Lab: Speech-Band Noise SNR & Overlap SIR",
+        entries=files_written,
+        params=custom_params,
+    )
+    (out_dir / "index.html").write_text(html_doc, encoding="utf-8", newline="\n")
+    return {
+        "destination": out_dir.as_posix(),
+        "mode": "custom_parameterized",
+        "files": len(files_written),
+        "custom_parameters": custom_params,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
     parser.add_argument("--guide", action="store_true", help="Print structured blind-listening guide with timestamps")
     parser.add_argument("--lang", choices=("zh", "en"), default="zh", help="Language for --guide output (default: zh)")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
+    parser.add_argument("--custom-snr-db", type=float, default=None, help="Calibrated whole-clip SNR in dB [-10.0, 30.0]")
+    parser.add_argument("--custom-sir-db", type=float, default=None, help="Speaker A-to-B overlap SIR in dB [-12.0, 12.0]")
+    parser.add_argument("--custom-out", type=Path, default=None, help="Output dir for custom trial WAVs/MANIFEST/index.html")
     args = parser.parse_args(argv)
+
+    has_custom = (
+        (args.custom_snr_db is not None)
+        or (args.custom_sir_db is not None)
+        or (args.custom_out is not None)
+    )
+    if args.check and has_custom:
+        parser.error("--check verifies canonical assets only and cannot be combined with --custom-* flags.")
+    if has_custom:
+        if args.custom_snr_db is not None and (
+            not math.isfinite(args.custom_snr_db) or not (-10.0 <= args.custom_snr_db <= 30.0)
+        ):
+            parser.error(f"--custom-snr-db must be finite and in [-10.0, 30.0] dB (got {args.custom_snr_db}).")
+        if args.custom_sir_db is not None and (
+            not math.isfinite(args.custom_sir_db) or not (-12.0 <= args.custom_sir_db <= 12.0)
+        ):
+            parser.error(f"--custom-sir-db must be finite and in [-12.0, 12.0] dB (got {args.custom_sir_db}).")
+        default_tmp = Path(tempfile.gettempdir()) / "omni_custom_audio" / "ch05"
+        out_dir = (args.custom_out or default_tmp).resolve()
+        if _is_canonical_audio_dir(out_dir):
+            parser.error(
+                "Refusing to write --custom-* trial WAVs into canonical repository audio directory; "
+                "pass a /tmp or scratch path via --custom-out."
+            )
+        summary = generate_custom_ch05(
+            out_dir,
+            custom_snr_db=args.custom_snr_db,
+            custom_sir_db=args.custom_sir_db,
+        )
+        print(json.dumps(summary, ensure_ascii=False))
+        return 0
 
     if args.guide:
         print(format_listening_guide(args.output_dir, lang=args.lang))

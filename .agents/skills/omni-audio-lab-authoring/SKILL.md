@@ -25,7 +25,8 @@ Mandatory contracts when authoring audio:
 - **Required CLI modes**:
   - Default (no flag): regenerate WAVs and `MANIFEST.json`.
   - `--check`: read-only check of `INPUTS` digests, `MANIFEST.json` metadata, and exact WAV bytes (must never create or modify files).
-  - `--guide`: print structured listening walkthrough (enforced across all 18 generators by `tests/test_pedagogical_guardrails.py`).
+  - `--guide --lang {zh,en}`: print structured bilingual listening walkthrough (`--lang en` MUST emit 0 CJK across all 18 generators).
+  - `--custom-*` (6 suites: `ch00`, `ch03`, `ch05`, `ch12`, `ch13`, `ch15`): export shared-gain baseline/tweaked A/B 16 kHz PCM16 WAVs, `MANIFEST.json` (`sha256` & `bytes`, zero fabricated `mos` keys), and offline zero-CDN `index.html` (no `autoplay`, `.vol-warn` present) to `--custom-out` (e.g., `/tmp/omni_custom_audio/<ch>`). Refuse out-of-range values and canonical `audio/` destinations with exit code `2`.
 - **Overview table sync**: whenever clip counts, filenames, or suites change, update the 18-row listening map in BOTH `chapters/00_overview.md` and `chapters_en/00_overview.md` (`§7`).
 - **Downstream filename & digest pins**:
   - `scripts/replay_duplex.py --check reports/replay_duplex.json` pins all **10** `ch11` stereo WAVs (`codes/chapters/ch11/audio/ch11_01..10_*.wav` and `codes/chapters/ch11/audio/MANIFEST.json`).
@@ -63,11 +64,12 @@ Hard invariants for every lab edit:
 ## 4. Validation Gates
 
 ```bash
-# 1. Verify all 18 audio suites (--check and --guide)
+# 1. Verify all 18 audio suites (--check and --guide --lang {zh,en})
 for s in codes/chapters/ch*/examples/generate_ch*_audio.py; do
   mod="${s%.py}"; mod="${mod//\//.}"
   .venv/bin/python -m "$mod" --check
-  .venv/bin/python -m "$mod" --guide >/dev/null
+  .venv/bin/python -m "$mod" --guide --lang zh >/dev/null
+  .venv/bin/python -m "$mod" --guide --lang en >/dev/null
 done
 
 # 2. Audit synthetic PCM + 9 LibriVox recorded clips & ch11 duplex replay pins
@@ -80,6 +82,6 @@ node assets/readme/lab/export-labs.mjs --check --verbose
 # 4. Run headless Chrome CDP integration test (24 muted offline runs; set CHROME_BIN if needed)
 node assets/readme/lab/check-labs-browser.mjs
 
-# 5. Run audio, duplex-replay, listening-panel & guardrail unit tests
-.venv/bin/python -m unittest tests/test_revision_audio_inventory.py tests/test_replay_duplex.py tests/test_listening_panel.py tests/test_pedagogical_guardrails.py
+# 5. Run audio, duplex-replay, listening-panel, guardrail & Phase 4 regression unit tests
+.venv/bin/python -m unittest tests/test_revision_audio_inventory.py tests/test_replay_duplex.py tests/test_listening_panel.py tests/test_pedagogical_guardrails.py tests/test_phase4_regressions.py
 ```

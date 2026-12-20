@@ -2,7 +2,7 @@
   "generator_inputs": {
     "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
-    "codes/chapters/ch07/examples/generate_ch07_audio.py": "196264a8387c7b15dac2ecac00104820c064a753337fd1b171bdc7e51b69a638"
+    "codes/chapters/ch07/examples/generate_ch07_audio.py": "ee8b3e931e5e2cbae05f1892ffe0a88bf13244568536b9c10fbcde55783a3f8f"
   },
   "schema_version": "1.0",
   "chapter": "ch07",

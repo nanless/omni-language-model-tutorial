@@ -35,6 +35,40 @@
 - **实战一**：双声道 V2V `p50 <= 320 ms`、`p95 <= 400 ms`、`p99 <= 550 ms`，打断停播 `<= 250 ms`，回馈误打断 `< 5%`，$\mathrm{ERLE} \ge 20\ \mathrm{dB}$，前缀缓存命中 `>= 80%`。
 - **实战二**：四红线 + 第五合规门禁全通——红线 1 配对盲听 CMOS 下界 `>= -0.05`；红线 2 锁定归一化双语 `MER <= 8.0%` 且改善至少 1 个百分点、纯文本退化 `<= 1.5 pp`、四声 $f_0 < 50\ \mathrm{cents}$ 且 `SIM-o >= 0.75`；红线 3 帧移 $\mathrm{RTF}_{\mathrm{hop}} < 0.70$ 且 `TTFA p95 <= 400 ms`；红线 4 量化后 SER 降幅 `<= 2.0 pp`、SI-SDR 跌落 `<= 1.5 dB` 且声码器末层保 FP16/FP32；第五门禁零 `NC`/`GPL-3.0` 且重编码水印存活。
 
+### 1.3 初学者起步准备、前置微实验与工作区文件清单
+
+若首次接触全双工语音系统或全模态微调，建议先花 30 分钟在仓库根 `.venv`（零 GPU、零付费 API）跑通四组前置微实验并打开两座交互实验台，再落盘下方工作区文件：
+
+- **四组零 GPU 前置微实验**：依次演练 `ch09` `E09-03`（MinHash LSH 召回与去重阈值）、`ch10` `E10-02`（文本回放与语音税防遗忘）、`ch11` `E11-02`（施密特双门限 VAD 滞回与防抖）与 `ch12` `E12-05`；可附加 `generate_ch12_audio --custom-loss-rate 0.15` 试听 15% 丢包下的 PLC 补偿劣化（命令索引见 [HB-05](05_exercises_audio_and_labs.md)）。
+- **两座浏览器实验台**：先在 [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html) 拖动 `RTF_tts` 与打断时刻观察幻影文本占比，再在 [Lab 6](../../../../assets/readme/lab/lab06_quantization_vram_spatial.html) 对照 `INT4` 量化击穿声码器末层的失真边界。
+
+为彻底避免跨文件导入失败（例如未保存 §2.3 就直接运行 §2.2 触发 `ModuleNotFoundError`），请按以下目录树与**保存顺序**创建本地工作区：
+
+```text
+~/omni-capstone/
+├── ws1/
+│   ├── phantom_rollback.py        # [必先保存] 来自 §2.3；被 voice_agent_mcp.py 导入
+│   ├── stereo_forensics.py        # 来自 §2.4；零 API Key 双声道 V2V/ERLE/缓存审计
+│   ├── tier0_ws1_dry_run.py       # 来自 §2.5；零 API Key 异步 MCP 心跳与 900 ms 回滚干跑
+│   └── voice_agent_mcp.py         # [后置启动] 来自 §2.2；Tier-1/2 实时 Pipecat WebRTC 管线
+└── ws2/
+    ├── curate_bilingual.py        # 来自 §3.1；质量/削波/MinHash/四层许可门禁
+    ├── qwen25_omni_bilingual_lora.yaml  # 来自 §3.2；Stage 2 YAML（加载 output/stage1_aligner）
+    ├── validate_mer_retention.py  # 来自 §3.2；中英混说 token 级 MER 与文本留存校验
+    └── audit_four_red_lines.py    # 来自 §3.3；四条红线 + 第五合规门禁自动化审计
+```
+
+> **保存与导入顺序提示**：§2.3 `phantom_rollback.py` 必须与 §2.2 `voice_agent_mcp.py` 置于同一目录 `ws1/`，或通过 `PYTHONPATH=~/omni-capstone/ws1` 暴露模块路径。Tier-0 阶段无需安装 `pipecat-ai` 或准备云端 Key，只需仓库根 `.venv` 即可依次跑通其余 6 份独立 Python 检查点。
+
+### 1.4 四阶段渐进通关路线与可运行检查点
+
+| 阶段 | 硬件与耗时 | 必跑脚本与输入 | 量化通关判据（PASS Checkpoint） | 常见阻断与回跳章节 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Stage A · Tier-0 零费用干跑闭环** | 笔记本 CPU，`< 15 min`（根 `.venv`） | 依次跑 `phantom_rollback.py`、`stereo_forensics.py`、`tier0_ws1_dry_run.py`、`curate_bilingual.py`、`validate_mer_retention.py`、`audit_four_red_lines.py` | `passed=true`、`dry_run_passed=true`、`curation_stats.kept=2`、`sft_passed=true`、`passing_candidate.approved=true` 且 `blocked_candidate.approved=false` | 漏存 `phantom_rollback.py` 报 `ModuleNotFoundError`；`numpy` 未装时切回仓库根 `.venv` |
+| **Stage B · 故障注入与红灯反证演练** | 笔记本 CPU，`30–45 min` | 手工注入 4 类故障：消回声残余 `0.008 -> 0.030`、重叠语音 `350 ms` 盲区探针、非商用 `CC-BY-NC-4.0` 分片、`vocoder_tail_dtype="INT4"` | 审计器全部 fail-closed 拦截：`erle_db < 20`、`gates.aec=false`、`license=1`、`rl4_artifact_probes=false`、`approved=false` | `300–400 ms` 灰区未入 FIR 统计，须回看 §2.4 提示并核查 `user_ends` 与 `Ch 11` |
+| **Stage C · 本地环回声路与单卡微调联调** | 耳机/环回 MCP 或 1×24 GiB GPU，`0.5–1.5 days` | `ws1` 先起 [HB-04](04_serving_edge_and_voice_agents.md) §7.2 查单夹具再跑 `voice_agent_mcp.py`；`ws2` 设 `ENABLE_AUDIO_OUTPUT=0` 依次跑 Stage 1 投影器 warmup 与 Stage 2 联合 LoRA | 查单夹具返回 `eta_minutes=18`；双声道实录 `erle_db >= 20`；Stage 2 YAML 正确加载 `output/stage1_aligner` 且文本退化 `<= 1.5 pp` | ZeRO-3 首步死锁查 `ENABLE_AUDIO_OUTPUT=0`（[HB-03](03_training_sft_and_rl_recipes.md) §2.4）；`checkpoint-best` 需先建软链 |
+| **Stage D · 端到端全链路签收与复盘** | 单卡 FP8 服务 + 端侧录音 | 完成 Talker/Token2Wav 分片回拼（或纯 Thinker 模式），运行 §3.4 `vllm serve` 与真实双声道通话取证并归档合规台账 | `v2v_ms p95 <= 400 ms`、`TTFA p95 <= 400 ms`、`RTF_hop < 0.70`、四红线+第五门禁全绿且未测项如实标注 `"unverified"` | 缺 Talker 分片触发 `--omni` 报错；`SIM-r` 冒充 `SIM-o` 或遗漏 `hardware_playback` 声明 |
+
 ---
 
 ## 2. 实战一：亚 400 ms 全双工 WebRTC Voice Agent 与 MCP 工具调用
@@ -42,7 +76,7 @@
 > **工坊一启动前检查与预期 PASS 输出（Workshop 1 Pre-Flight & Expected PASS Output）**
 >
 > - **Tier 0 零费用快速验通（推荐初学者第一步，耗时 `< 1 min`）**：无需任何云端 API Key，直接在仓库根 `.venv` 依次运行 §2.3 `phantom_rollback.py`、§2.4 双声道取证脚本与 §2.5 `tier0_ws1_dry_run.py`。
-> - **Tier 1/2 真实 WebRTC 通话前置**：在独立 `uv` 环境中装齐 §2.1 依赖，在 `.env` 填齐 `DAILY_*` / `DEEPGRAM_*` / `OPENAI_*` / `CARTESIA_*`，并在终端 1 先启动本地 MCP Server（监听 `http://127.0.0.1:8765/mcp`），再在终端 2 运行 §2.2 `voice_agent_mcp.py`。
+> - **Tier 1/2 真实 WebRTC 通话前置**：在独立 `uv` 环境中装齐 §2.1 依赖，在 `.env` 填齐 `DAILY_*` / `DEEPGRAM_*` / `OPENAI_*` / `CARTESIA_*`，**先将 §2.3 保存为 `ws1/phantom_rollback.py`**（供 §2.2 导入），在终端 1 启动本地 MCP Server（监听 `http://127.0.0.1:8765/mcp`），再在终端 2 运行 §2.2 `voice_agent_mcp.py`。
 > - **预期 PASS 关键输出核对（Tier 0 实测基线）**：
 >   - §2.3 回滚载荷：`generation_id = 1`，`truncate_event.audio_end_ms = 900`，`trimmed_assistant_turn` 含 `"[interrupted at 900 ms]"`；
 >   - §2.4 双声道取证：`v2v_ms = {"p50": 250.0, "p95": 259.0, "p99": 259.8}`，`barge_stop_p95_ms = 160.0`，`backchannel_fir = 0.0`，`erle_db = 21.58`，`cache_hit_ratio = 0.88`，`passed = true`；
@@ -71,7 +105,7 @@ EOF
 
 ### 2.2 全双工管线、幻影回滚接线与非阻塞 Remote MCP（`[C-隔离环境复现配方]`）
 
-外部 API 调用通常耗时 1～4 秒。下方 `voice_agent_mcp.py` 串联 WebRTC、`Silero VAD v5`、`Smart-Turn v3`、§2.3 的 `PhantomRollbackController` 与异步 Remote MCP。
+外部 API 调用通常耗时 1～4 秒。下方 `voice_agent_mcp.py` 串联 WebRTC、`Silero VAD v5`、`Smart-Turn v3`、§2.3 的 `PhantomRollbackController` 与异步 Remote MCP。**运行前请务必先将 §2.3 代码块保存为同目录下的 `phantom_rollback.py`（见 §1.3 目录树）。**
 
 先按 HB-04 §7.2 启动本地查单夹具，确认模拟结果为 18 分钟再打开音频。350 ms 时开始垫话，此后每隔 3 秒一次，直到完成、超时或被打断。过期结果只回传状态供记账，播放端仍需在播报前再次检查代际。若把只读查单扩展为需审批的操作，按 HB-04 §4.2 在改向后传入派发时保存的任务代际。播放端的打断计数不能替代任务代际。
 
@@ -88,11 +122,18 @@ import os
 from dataclasses import dataclass
 from typing import Any
 
+try:
+    from phantom_rollback import PhantomRollbackController
+except ModuleNotFoundError as exc:
+    raise ModuleNotFoundError(
+        "Save the §2.3 code block as phantom_rollback.py alongside voice_agent_mcp.py "
+        "(e.g. ws1/phantom_rollback.py) before running §2.2 (see HB-07 §1.3 & §2.3)."
+    ) from exc
+
 from dotenv import load_dotenv
 from mcp import ClientSession
 import httpx
 from mcp.client.streamable_http import streamable_http_client
-from phantom_rollback import PhantomRollbackController
 from pipecat.audio.turn.smart_turn.local_smart_turn_v3 import LocalSmartTurnAnalyzerV3
 from pipecat.audio.vad.silero import SileroVADAnalyzer
 from pipecat.audio.vad.vad_analyzer import VADParams
@@ -320,7 +361,7 @@ if __name__ == "__main__":
 
 ### 2.3 幻影上下文回滚与客户端 AEC / 打断闭环（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-流式 TTS 以 $\mathrm{RTF}_{\mathrm{tts}} = 0.15$ 超前合成时，0.90 s 处打断会留下 $\rho_{\mathrm{phantom}} = 85\%$ 未播幻影文本（第 12 章 §12.3.2、`E21-09` / CLI `E21-05`）。将下方模块保存为 `phantom_rollback.py`（供 §2.2 导入），也可直接在根 `.venv` 零依赖执行 `python phantom_rollback.py` 验收回滚载荷：
+流式 TTS 以 $\mathrm{RTF}_{\mathrm{tts}} = 0.15$ 超前合成时，0.90 s 处打断会留下 $\rho_{\mathrm{phantom}} = 85\%$ 未播幻影文本（第 12 章 §12.3.2、`E21-09` / CLI `E21-05`）。**请先将下方模块保存为 `ws1/phantom_rollback.py`（供 §2.2 `voice_agent_mcp.py` 导入，勿与 §2.2 颠倒顺序）**，也可直接在根 `.venv` 零依赖执行 `python phantom_rollback.py` 验收回滚载荷：
 
 ```python
 """Workshop 1: Client-playback-synced Phantom Context Rollback (`phantom_rollback.py`)."""
@@ -879,6 +920,20 @@ if __name__ == "__main__":
 > | 打断后下一轮助手坚称念完或旧 MCP 结果插播 | 核对 `BargeInFenceProcessor` 拦截与 `llm` 下游回复组装器是否正确绑定 `item_id`、是否把客户端 `played_ms` 或 TTS 词级时间戳传入 `on_user_barge_in` 并同步递增 `fence.gen` |
 > | 多轮账单飙升且 `cache_hit_ratio < 0.80` | 检查 `STATIC_PROMPT` 是否在每轮动态拼入当前时间或临时状态，导致前缀缓存连续击穿并诱发 $O(K^2)$ 全价重算 |
 
+### 2.6 工坊一输出解读与分步调试探针
+
+读懂 JSON 报告中的四个核心数值，即可判断问题出在声学层、打断围栏还是账单层：
+
+- **`v2v_ms` 分位数（`p50=250.0` / `p95=259.0` / `p99=259.8`）**：合成样本含两次非回馈交接（`260 ms` 与 `240 ms`），经线性插值后落在阈内；但仅 2 个样本不能外推线上尾延迟，`validation.human_conversation` 仍保持 `"unverified"`。
+- **`erle_db = 21.58` vs `playback_residual_db = 29.9`**：前者比较同一麦克风消除前/后回声（`0.096` 与 `0.008`，即 $20\log_{10} 12$），后者含空气声路衰减（`0.25` 播放幅度对 `0.008` 残余）；缺 `pre_aec_echo` 时 `erle_db` 为 `null` 且门禁自动判否。
+- **`barge_in_generation = 1` 与 `cost_per_min_usd = 0.0608`**：前者证明打断瞬间已递增代际并拦截旧 MCP 结果（`status="superseded"`）；后者对应三轮 `9000` 个提示 token 中有 `88%` 命中前缀缓存。
+
+排障时可先插入三条最小打印探针（勿直接修改门禁阈值）：
+
+1. **查交接漏配或 `300～400 ms` 灰区**：当 `handoff_gate` 报 `missing > 0` 或 `late > 0` 时，在 `audit_samples` 内临时打印 `user_segments`、`agent_segments` 与落在开区间 `(300, 400)` 的重叠时长，区分“真漏回”与“时长启发式盲区”。
+2. **查 `played_ms` 类型拒收**：在 `BargeInFenceProcessor.process_frame` 中核对 `type(played_ms) is int`；传入 `float`（如 `325.0`）或 `bool` 会触发安全分支——仅递增 `fence.gen` 拦截工具，不改写上下文。
+3. **查重试是否误增代际**：在 `tier0_ws1_dry_run.py` 中对同一打断事件重复调用 `bridge.on_user_barge_in(900)`，观察 `fence.gen` 每次仍会递增；接入生产前须先按事件 ID 去重。
+
 ---
 
 ## 3. 实战二：双语数据清洗、全模态 LoRA 微调与量化部署
@@ -1423,6 +1478,20 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 > | `swift export` 找不到 `checkpoint-best` 或 `vllm serve --omni` 缺 Talker 报错 | 先解析 `ms-swift` 版本子目录 `v0-*/checkpoint-N` 并建软链；因训练期设 `ENABLE_AUDIO_OUTPUT=0` 仅导出了 Thinker，须回拼原基座 Talker/Token2Wav 分片或切回纯 Thinker 文本模式 |
 > | 云端 `vllm serve` OOM 或 `TTFA p95 > 400 ms` | 检查是否漏传 `--quantization fp8 --kv-cache-dtype fp8 --enable-prefix-caching`，或并发路数超出单卡 HBM 容量墙 |
 
+### 3.5 工坊二输出解读与分步调试探针
+
+核对下方四个关键字段，即可区分数据召回漏检、评测口径冲突与量化红灯：
+
+- **`recall_probe = {"actual": 2, "missed": [1]}`**：两个探针的精确 Jaccard 均达 `6/8 = 0.75`，但尾项为 `101` 的样本未落入 16×8 带键哈希桶而被 LSH 漏提名；近似检索必须配合精确集合复核并单独披露漏检率。
+- **`base_mer = 0.2105`（`4/19`）与 `text_drop_pp = 0.8`**：两句中英混说参考共 19 个 token（汉字逐字切分、英文与数字整词保留），4 处编辑对应 `4/19 ≈ 0.2105`；纯文本留存退化 `0.8 pp <= 1.5 pp`，因此 `sft_passed = true`。
+- **`rtf_hop = 0.525` 与 `workshop_plus_appendix_ser`**：前者为 `42.0 / 80.0`，低于 `0.70` 流式门限；后者同时校验工坊 `2.0 pp` 与附录 B `1.5 pp` 两条 SER 线，避免仅看 `approved = true` 漏过附录更严口径。
+
+调试拦截失败时，优先执行三条最小检查探针：
+
+1. **查 `license_violations` 差异**：对被计入 `license` 的样本直接打印 `license_violations(rec.get("license_layers"))`，确认是否混入未登记字段或把 `CC-BY-NC-4.0` 误填入 `raw_audio_split`。
+2. **查 `invalid_fields` 与 `retention is None`**：在 `four_red_lines_audit` 返回 `approved: false` 时先看 `invalid_fields`；若为空再查 `retention` 是否为 `None`（例如 `mer_pct = 8.0` 而 `sft_mer = 0.0` 会违反 `abs(pct - 100 * sm) <= 1e-14` 的一致性约束）。
+3. **查检查点路径与 Talker 分片**：运行 `swift export` 或 `vllm serve --omni` 前，用 `ls -la output/stage1_aligner output/qwen25_omni_merged` 确认已解析 `v0-*/checkpoint-N` 软链，且未把仅含 Thinker 的目录误当全模态目录启动。
+
 ---
 
 ## 4. 故障排查手册与进阶扩展挑战
@@ -1446,6 +1515,26 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 2. **音频偏好对齐**：按 [HB-03](03_training_sft_and_rl_recipes.md) 用 `verl-omni`/`ms-swift` 对实战二权重跑 `DAPO`/`DiffRO`/`DuplexPO`，验证难度过滤与韵律奖励。
 3. **音视频口型同步**：接摄像头与数字人（第 18 章），按所用基座对齐物理时钟：Qwen2.5-Omni 用 `round(t_ms / 40)`，Qwen3-Omni 用 `round(t_ms / 80)` 交错 `[24,20,20]`；参照虚拟人漂移分析 [`fig164`](../../../../figures/fig164_ch18_avatar_drift_and_paradigms.png)，按音频超前为正 $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ 守住 ITU-R BT.1359 广播窗 `[-125, +45] ms` 与 EBU R37 紧口型窗 `[-60, +40] ms`。
 4. **反伪造与水印压测**：嵌入 `WavMark`/`SilentCipher`（MIT），经 24 kbps Opus 重编码测 BER，上行串联 `AASIST` 反伪造门禁。
+
+### 4.3 综合实战反思自检与毕业验收量表
+
+完成至少 Stage A–B（或进阶至 Stage C–D）后，按下方六维量化量表逐项自检毕业产物：
+
+| 评估维度 | 不通过（Red / Block） | 达标（Tier-0/1 Pass） | 生产就绪（Production-Ready） | 核验产物 |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. 全双工轮次交接与打断回滚** | 缺失 `item_id` 绑定或旧 MCP 仍可插播；`audio_end_ms` 失同步 | `dry_run_passed=true`、`stale_mcp_result.status="superseded"` | 真实通话 `v2v_ms p95 <= 400 ms`、打断停播 `p95 <= 250 ms`、回馈误停 `< 5%` | `tier0_ws1_dry_run.py` 与双声道审计 JSON |
+| **2. 客户端声学与回声消除取证** | 缺 `pre_aec_echo` 却报合格，或 `erle_db < 20 dB` 仍放行 | 合成双声道 `erle_db = 21.58` 且注入残余 `0.030` 时判否 | 实机浏览器/iOS/蓝牙 HFP 三路复测 `ERLE >= 20 dB` 且留存设备清单 | `stereo_forensics.py` 报告与双声道 WAV |
+| **3. 数据清洗、声学去重与四层许可** | 削波计数缺失、混入 `CC-BY-NC-4.0` 或仅靠 LSH 裸键判重 | `curation_stats.kept=2`、四层台账全核且披露 `missed=[1]` | 真实 500 条清单逐条核实有效期/撤回状态并完成 SBOM 审计 | `curated_bilingual.jsonl` 与许可台账 |
+| **4. 多阶段微调与防遗忘回放** | Stage 2 误加载原始基座，或纯文本退化 `> 1.5 pp` | `base_mer=0.2105` 降至 `0.0` 且 `text_drop_pp=0.8` | 独立留出集双语 `MER <= 8.0%`、改善 `>= 1 pp` 且文本退化 `<= 1.5 pp` | `qwen25_omni_bilingual_lora.yaml` 与留存报告 |
+| **5. 四红线与异构量化伪影防线** | `vocoder_tail_dtype="INT4"` 或 `ser_drop_pp > 2.0` 仍批准 | 拦截 `blocked_candidate` 并区分附录 B `1.5 pp` 严线 | `RTF_hop < 0.70`、`TTFA p95 <= 400 ms`、`SI-SDR` 跌落 `<= 1.5 dB`、水印存活 | `audit_four_red_lines.py` 与 Prometheus 抓取 |
+| **6. 认识论边界与未测项诚实披露** | 把合成测试结果宣称为“真人通话/实机硬件已通过” | `hardware_playback` 等三项均保留 `"unverified"` | 四类记录（合成/回放/真人/辅助技术）分离归档并注明删除责任人与期限 | 复跑签收单与实验日志 |
+
+在提交毕业复盘前，建议用自己的实测输出书面回答以下 4 个反思问题（每题 2～3 句）：
+
+1. **近似检索与污染漏检（回锚 `Ch 09`）**：为什么 `recall_probe` 中精确 Jaccard 同为 `6/8` 的两个探针会出现 `missed: [1]`？在真实评测集防污染流水线中，为何必须保留精确集合复核并单独报告各留出集的漏检数？
+2. **字符比例截断与混说漂移（回锚 `Ch 12` / `Ch 14`）**：`PhantomRollbackController` 用 `len(text) * (played_ms / total_ms)` 估算已播文本，在哪些中英混说或语速突变的 TTS 场景会严重漂移？换成词级时间戳后还需要绑定哪些标识？
+3. **Talker 分片与 `ENABLE_AUDIO_OUTPUT=0`（回锚 `Ch 03` / `Ch 10` / `Ch 13`）**：为什么单卡/ZeRO-3 微调必须设置 `ENABLE_AUDIO_OUTPUT=0`，而这一开关又为什么会导致 §3.4 的 `vllm serve --omni` 缺失语音输出能力？发布前应如何二选一闭环？
+4. **合成门禁与认识论边界（回锚 `Ch 21`）**：当 `audit_samples` 返回 `simulation.passed = true` 时，哪三项现实维度仍然严格处于 `"unverified"`？如果只看 `approved = true` 而不看 `workshop_plus_appendix_ser`，会漏掉哪一条更严格的发布约束？
 
 ---
 

@@ -28,6 +28,7 @@ Every chapter CLI runner MUST satisfy all five invariants:
 - **Zero-GPU & pure scientific stack**: use pure NumPy and the Python standard library only inside `.venv`, with fixed deterministic seeds so outputs are bit-reproducible across CPU platforms.
 - **Per-chapter runtime budget**: each chapter runner MUST finish in **`<= 0.6 s`** on CPU so the full **668+**-test suite and portable CI remain fast offline.
 - **Anchor & catalog parity**: every textbook `<a id="eNN-MM">` anchor in `chapters/*.md` and `chapters_en/*.md` MUST map 1:1 through `spec.textbook_ids` in `scripts/check_exercise_catalog.py`.
+- **Student fill-in workbench (`--mode {ref,student}`, `--check-student`, `--param KEY=VAL`)**: `codes/chapters/ch00/cli_runner.py` remains stdlib-only and defaults to `--mode ref`. Across `codes/chapters/chNN/student/stubs.py`, `--mode student --check-student` MUST exit `1` on incomplete/mismatching stubs with **zero oracle numeric leakage**, and `--param KEY=VAL` overrides must reject invalid keys or out-of-range values with exit code `2`.
 
 ## 3. Non-Circular Independent Verification
 
@@ -54,8 +55,8 @@ Editing any `codes/chapters/**/core/*.py` module or `codes/chapters/ch00/io_cont
 .venv/bin/python scripts/review_exercises.py --verify
 .venv/bin/python scripts/review_exercises.py --transfer
 
-# 3. Run exercise, CLI, revision, learning-path & guardrail tests (and full 668+-test suite)
-.venv/bin/python -m unittest tests/test_exercise_numeric_checks.py tests/test_cli_runner.py tests/test_revision_review.py tests/test_pedagogical_guardrails.py tests/test_learning_path.py
+# 3. Run exercise, CLI, student-stub, Phase 4 regression & guardrail tests
+.venv/bin/python -m unittest tests/test_exercise_numeric_checks.py tests/test_cli_runner.py tests/test_student_stubs.py tests/test_phase4_regressions.py tests/test_revision_review.py tests/test_pedagogical_guardrails.py tests/test_learning_path.py
 .venv/bin/python -m unittest discover -s tests
 
 # 4. Check downstream figure & audio generator_inputs digest integrity after any kernel edit

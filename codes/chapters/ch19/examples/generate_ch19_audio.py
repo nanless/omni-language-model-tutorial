@@ -339,7 +339,7 @@ def _highband_energy_ratio(sig: np.ndarray, cutoff_hz: float = 4000.0, sample_ra
     return float(np.sum(spec[freqs >= cutoff_hz]) / (np.sum(spec) + 1e-18))
 
 
-def synthesize_all_ch18_assets() -> tuple[dict[str, bytes], dict]:
+def synthesize_all_ch19_assets() -> tuple[dict[str, bytes], dict]:
     """Synthesize all 10 deterministic Chapter 19 WAVs + MANIFEST dict in memory."""
     # Group A: Mandarin 4-tone clean vs coarse semantic quantization f_0 collapse
     tonal_clean, tonal_collapsed = synthesize_mandarin_4tones_pair(N_SAMPLES, SAMPLE_RATE)
@@ -535,6 +535,10 @@ def synthesize_all_ch18_assets() -> tuple[dict[str, bytes], dict]:
     return wav_bytes_map, manifest
 
 
+# Backward-compatible alias for any external caller
+synthesize_all_ch18_assets = synthesize_all_ch19_assets
+
+
 def _atomic_write_bytes(path: Path, data: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(prefix=".wav-", dir=path.parent)
@@ -550,7 +554,7 @@ def _atomic_write_bytes(path: Path, data: bytes) -> None:
 def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=False)
     output_dir.mkdir(parents=True, exist_ok=True)
-    wav_bytes_map, manifest = synthesize_all_ch18_assets()
+    wav_bytes_map, manifest = synthesize_all_ch19_assets()
     for fname, raw_bytes in wav_bytes_map.items():
         _atomic_write_bytes(output_dir / fname, raw_bytes)
     write_json_report(output_dir / MANIFEST_NAME, manifest)
@@ -559,7 +563,7 @@ def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
 
 def check_audio(output_dir: Path = AUDIO_DIR) -> None:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=True)
-    wav_bytes_map, expected_manifest = synthesize_all_ch18_assets()
+    wav_bytes_map, expected_manifest = synthesize_all_ch19_assets()
     actual_manifest = strict_json_loads((output_dir / MANIFEST_NAME).read_bytes())
     if not same_metadata(actual_manifest, expected_manifest):
         raise ValueError("MANIFEST.json metadata differs from deterministic generator output")
@@ -569,8 +573,46 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
-def format_listening_guide() -> str:
+def format_listening_guide(lang: str = "zh") -> str:
     """Return concise 3-sentence blind-listening guides for all 5 Chapter 19 audio groups."""
+    if lang not in ("zh", "en"):
+        raise ValueError(f"Unsupported lang: {lang!r}; expected 'zh' or 'en'")
+    if lang == "zh":
+        return "\n".join(
+            [
+                "=== 第 19 章盲听指南（组内共享导出增益，16 kHz 单声道）===",
+                "",
+                "[组 A：普通话四声基频量化坍缩]",
+                "  文件：ch19_mandarin_4tones_clean.wav -> ch19_mandarin_4tones_collapsed.wav",
+                "  1. 先播放 ch19_mandarin_4tones_clean.wav 再播放 ch19_mandarin_4tones_collapsed.wav，跟踪 0.08、0.72、1.36 与 2.00 s 四个 /ma/ 音节。",
+                "  2. 辨听清晰的阴平/阳平/上声/去声（T1/T2/T3/T4）音高曲线如何在坍缩片段中扁平化为四个完全相同的 192 Hz 机械单音。",
+                "  3. 以英语为中心的语义 K-means 会丢弃声调基频变化，因此声调语言模型需要显式音高监督或残差 f0 码本（ToneUnit FSQ）。",
+                "",
+                "[组 B：口吃静音卡顿 vs. 构音障碍共振峰含糊]",
+                "  文件：ch19_stutter_block_prolong.wav -> ch19_dysarthric_slurred.wav",
+                "  1. 播放 ch19_stutter_block_prolong.wav，注意 0.46-1.71 s 长达 1.25 s 的静音声门阻塞及随后 1.71 s 处的拉长 /s/ 与元音，再播放 ch19_dysarthric_slurred.wav（0.12-2.44 s）。",
+                "  2. 对比口吃片段中的紧绷停顿与擦音拖长，以及构音障碍片段中缓慢、闷糊、向央元音集中的共振峰过渡与轻微震颤。",
+                "  3. 常规 600 ms VAD 截断会过早打断口吃阻塞，而集中化的元音空间会降低 ASR 可懂度，因此需要更有耐心的自适应轮次切换与异常语音适配。",
+                "",
+                "[组 C：临床呼吸声机制演示 — 干咳 vs. 呼气相哮鸣音（非临床）]",
+                "  文件：ch19_respiratory_dry_cough.wav -> ch19_respiratory_wheeze.wav",
+                "  1. 在相同增益下先播放 ch19_respiratory_dry_cough.wav（0.14、0.90 与 1.66 s 三次爆发性干咳），再播放 ch19_respiratory_wheeze.wav（0.16-2.40 s 连续呼吸）。",
+                "  2. 对比干咳短促的宽带气流爆破与哮鸣音连续平滑的约 450 Hz 单音调哨响（整段 RMS 差 <= 7 dB）。",
+                "  3. 时域冲击性（峭度）与窄带频谱调性可清晰区分两类呼吸事件，但真实临床部署仍须排除麦克风与设备混杂。",
+                "",
+                "[组 D：高频鸟鸣调频啁啾 vs. 8 kHz 混叠折叠]",
+                "  文件：ch19_birdsong_fm_chirp.wav -> ch19_birdsong_aliased_8k.wav",
+                "  1. 依次播放 ch19_birdsong_fm_chirp.wav 与 ch19_birdsong_aliased_8k.wav，关注 0.12、0.76、1.40 与 2.04 s 四声啁啾。",
+                "  2. 第一声啁啾上扫穿过 4 kHz 后在 8 kHz 采样下向下折叠；第二声自高频下扫。清单中的高频能量占比基于整段单汉宁窗及 >= 4 kHz 频点统计。",
+                "  3. 面向语音的 8-16 kHz 前端与粗粒度高频 Mel 滤波器会混叠或模糊生物声学叫声，因此需要宽带高分辨率频谱编码器（Perch 2.0）。",
+                "",
+                "[组 E：工业旋转轴承 — 健康 vs. 外圈 BPFO 故障]",
+                "  文件：ch19_bearing_healthy.wav -> ch19_bearing_fault_bpfo.wav",
+                "  1. 在完整的 2.56 s 稳态旋转窗口内先后播放 ch19_bearing_healthy.wav 与 ch19_bearing_fault_bpfo.wav。",
+                "  2. 故障轴承在平稳低频轴嗡鸣之上叠加了尖锐密集的 107.3 Hz 金属敲击振铃，并激发 3.4 kHz 壳体共振。",
+                "  3. 解调高频载波包络可在工厂噪声下准确提取运动学 BPFO 故障谱线，支撑工业声学异常检测（DCASE）。",
+            ]
+        )
     return "\n".join(
         [
             "=== Chapter 19 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz) ===",
@@ -613,11 +655,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
     parser.add_argument("--guide", action="store_true", help="Print concise 3-sentence blind-listening instructions")
+    parser.add_argument("--lang", choices=("zh", "en"), default="zh", help="Language for --guide output (zh or en)")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
 
     if args.guide:
-        print(format_listening_guide())
+        print(format_listening_guide(args.lang))
         return 0
 
     if args.check:

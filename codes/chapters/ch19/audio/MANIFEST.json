@@ -6,7 +6,7 @@
     "codes/chapters/ch19/core/neuro_bio_industrial.py": "de689e8fc57257f35d95e3ed40180bfb8671f079d091e718c33d0fa069075834",
     "codes/chapters/ch19/core/tonal_clinical_bio_toy.py": "2b4158ed10ec33fedd00cf0e3a72497c31255cffe95b869fbc898a9bc2a8f016",
     "codes/chapters/ch19/core/tonal_codeswitch.py": "e368c433d8a2a4c6b3df5bd93ea8c4c671a26d59c7f1baf7c8674d15f0292f41",
-    "codes/chapters/ch19/examples/generate_ch19_audio.py": "796aaed5908f86875ddac1c44208337fa56f78eaf70f94029e670f66be8944c0"
+    "codes/chapters/ch19/examples/generate_ch19_audio.py": "652e1c21f9171a0b877f6c09b89e98363d59507bb58c1c5b3e5424d5dbded954"
   },
   "schema_version": "1.0",
   "chapter": "ch19",

@@ -503,23 +503,43 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
-def format_listening_guide() -> str:
+def format_listening_guide(lang: str = "zh") -> str:
     """Return a three-step listening guide for each synthetic comparison."""
+    if lang not in ("zh", "en"):
+        raise ValueError(f"Unsupported lang: {lang!r}")
+    if lang == "en":
+        return "\n".join(
+            [
+                "=== Chapter 9 Listening Guide (16 kHz, shared gain per pair) | Lower playback volume first ===",
+                "",
+                "[Pair A: Synthetic interference and a clean reference]",
+                "  Files: ch09_wild_noisy_bgm_clipped.wav -> ch09_emilia_cleaned_speech.wav",
+                "  1. Play the 3.20 s mixture at low volume. Listen for syllables from 0.36 to 2.08 s, then for music and hum after the voice ends.",
+                "  2. Play the 1.92 s reference. Compare consonant onsets with the clipped mixture at the same volume.",
+                "  3. The script builds both tracks from one synthetic source. It runs no Emilia pipeline, so their SNR difference cannot measure cleaning performance.",
+                "",
+                "[Pair B: Two synthetic pitch contours]",
+                "  Files: ch09_collapse_gen0_natural_prosody.wav -> ch09_collapse_gen8_monotone.wav",
+                "  1. In Gen-0, follow the rising and falling pitch and the simulated breath at 1.08-1.34 s.",
+                "  2. In Gen-8, listen for regular syllable spacing, pitch near 164 Hz and softer consonants.",
+                "  3. The two filenames label designed examples. Their pitch variance describes the input contours. Figure 156 models eight generations separately.",
+            ]
+        )
     return "\n".join(
         [
-            "=== Chapter 9 Listening Guide (16 kHz, shared gain per pair) | Lower playback volume first ===",
+            "=== 第 9 章盲听指南（16 kHz，每对共享增益）| 请先调低播放音量 ===",
             "",
-            "[Pair A: Synthetic interference and a clean reference]",
-            "  Files: ch09_wild_noisy_bgm_clipped.wav -> ch09_emilia_cleaned_speech.wav",
-            "  1. Play the 3.20 s mixture at low volume. Listen for syllables from 0.36 to 2.08 s, then for music and hum after the voice ends.",
-            "  2. Play the 1.92 s reference. Compare consonant onsets with the clipped mixture at the same volume.",
-            "  3. The script builds both tracks from one synthetic source. It runs no Emilia pipeline, so their SNR difference cannot measure cleaning performance.",
+            "[Pair A：合成干扰混合与干净参考]",
+            "  文件：ch09_wild_noisy_bgm_clipped.wav -> ch09_emilia_cleaned_speech.wav",
+            "  1. 低音量播放 3.20 s 混合音频，先听 0.36-2.08 s 内的语音音节，再注意语音结束后仍在持续的背景音乐与交流声。",
+            "  2. 保持同一音量播放 1.92 s 参考音频，对比其辅音起音与削波混合音频的差异。",
+            "  3. 脚本用同一合成源分别构造两条音轨，并未实际运行 Emilia 清洗流水线，因此两者信噪比差值不能用作清洗效果指标。",
             "",
-            "[Pair B: Two synthetic pitch contours]",
-            "  Files: ch09_collapse_gen0_natural_prosody.wav -> ch09_collapse_gen8_monotone.wav",
-            "  1. In Gen-0, follow the rising and falling pitch and the simulated breath at 1.08-1.34 s.",
-            "  2. In Gen-8, listen for regular syllable spacing, pitch near 164 Hz and softer consonants.",
-            "  3. The two filenames label designed examples. Their pitch variance describes the input contours. Figure 156 models eight generations separately.",
+            "[Pair B：两条合成基频轮廓对比]",
+            "  文件：ch09_collapse_gen0_natural_prosody.wav -> ch09_collapse_gen8_monotone.wav",
+            "  1. 在 Gen-0 中跟随起伏变化的基频轮廓，并留意 1.08-1.34 s 处的模拟换气声。",
+            "  2. 在 Gen-8 中聆听等距机械音节、接近 164 Hz 的平坦基频以及被低通柔化的辅音。",
+            "  3. 这两个文件名仅标记手工设计的示例轮廓，其基频方差反映输入设置；图 156 另外单独建模了八代递归坍缩过程。",
         ]
     )
 
@@ -528,11 +548,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
     parser.add_argument("--guide", action="store_true", help="Print the three-step listening guide for each pair")
+    parser.add_argument("--lang", choices=("zh", "en"), default="zh", help="Language for --guide output (default: zh)")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
 
     if args.guide:
-        print(format_listening_guide())
+        print(format_listening_guide(lang=args.lang))
         return 0
 
     if args.check:

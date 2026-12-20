@@ -26,6 +26,10 @@
 | 第 12 章高频擦音 | 全段不加窗，按单边频谱能量计算高于 4 kHz 的比例，直流和奈奎斯特项只计一次。宽带示例约 18.39%，窄带 HFP 与 PSTN 示例均低于 0.001%。 | 高频还包括噪声。无能量或奈奎斯特频率不超过 4 kHz 时返回空值。 |
 | 第 19 章四声 | 四个音节从 0.08、0.72、1.36、2.00 s 起，各取相对 90、150、220、270、330、410 ms 处的 40 ms 去均值波形。原片第二声约从 182 Hz 升至 225 Hz，第四声约从 213 Hz 降至 148 Hz。压平版均约 193 Hz。 | 只在上述合成元音中查找 40～179 样本延迟的自相关峰。最强峰至少达到零延迟值的一半，取达到最强峰 90% 的首峰。整点延迟估算有误差，不能据此标注任意真人语音。 |
 
+### 双语导览与参数化改参试听（不覆盖 112 段规范 WAV）
+
+18 套音频生成器全部支持 `--guide --lang {zh,en}` 双语导览（`--lang en` 输出 0 残留中文字符）。其中 `ch00`、`ch03`、`ch05`、`ch12`、`ch13`、`ch15` 6 套生成器额外支持 `--custom-*` 改参试听：向 `/tmp/omni_custom_audio/<ch>`（须为独立目录，禁止指向仓库规范 `audio/` 目录）导出同组共享 `export_gain` 的基线/改参 A/B 对比 16 kHz PCM16 WAV、含 `sha256` 与 `bytes` 的 `MANIFEST.json`（不包含任何捏造的感知 `mos` 字段）以及零外链、禁用 `autoplay` 且附 `.vol-warn` 音量提示的离线 `index.html` 播放器。越界参数或覆盖规范目录的请求均以返回码 `2` 拒绝。
+
 ## 复核真人切片来源
 
 2026-12-13 核查 [Internet Archive 的 Sestinas 条目](https://archive.org/details/sestinas_1808_librivox)及[文件元数据](https://archive.org/metadata/sestinas_1808_librivox)。条目标注 LibriVox、Public Domain Mark 1.0。这里记录来源标记，不另作授权判断。3 份 64 kbps 源 MP3 的字节数、SHA-1 均与当次元数据匹配。脚本固定这三份文件的 SHA-256。
@@ -99,3 +103,5 @@ Real-voice provenance was verified on `2026-12-13` against Internet Archive `ses
 For offline paired listening, `scripts/listening_panel.py` prepares anonymized AB/BA panels for `plc`, `rvq`, or `tone` while preserving shared export gains and inserting one identical-PCM Ch 2 sanity pair. Rehearse with `--mode rehearsal` outside the repository and keep `key.json` separate from listener folders.
 
 Real-listener sessions require `--mode panel`, documented informed consent, withdrawal and deletion procedures, and `--consent-confirmed` during analysis (10,000-resample listener-level bootstrap 95% CI). **No live human listening scores or preference rankings are recorded here yet**; never relabel rehearsal data as human results.
+
+All 18 audio suites support bilingual `--guide --lang {zh,en}` walkthroughs (`--lang en` emits 0 CJK characters). Six suites (`ch00`, `ch03`, `ch05`, `ch12`, `ch13`, `ch15`) also expose `--custom-*` flags to export shared-gain baseline/tweaked A/B 16 kHz PCM16 WAVs, a verified `MANIFEST.json` (`sha256` and `bytes`, zero fabricated `mos` keys), and an offline zero-CDN `index.html` player (no `autoplay`, visible `.vol-warn` notice) to `/tmp/omni_custom_audio/<ch>`. Out-of-range parameters or targeting canonical `audio/` directories exit with code `2`.

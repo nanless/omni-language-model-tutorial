@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="e7d54bd5d998">
+<meta name="tutorial-source-digest" content="999a020d6beb">
 <title>HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -953,13 +953,77 @@ window.MathJax = {
 <li><strong>Workshop 1</strong>: Edge stereo V2V <code>p50 &lt;= 320 ms</code>, <code>p95 &lt;= 400 ms</code>, <code>p99 &lt;= 550 ms</code>, barge-in stop <code>&lt;= 250 ms</code>, backchannel false-interruption <code>&lt; 5%</code>, single-talk $\mathrm{ERLE} \ge 20\ \mathrm{dB}$, and prefix-cache hit <code>&gt;= 80%</code>.</li>
 <li><strong>Workshop 2</strong>: All Four Red Lines plus Gate 5 pass—Red Line 1 blind paired CMOS lower CI <code>&gt;= -0.05</code>; Red Line 2 pinned-normalizer bilingual <code>MER &lt;= 8.0%</code> and a gain of at least 1 pp, text drop <code>&lt;= 1.5 pp</code>, Mandarin $f_0 \lt  50\ \mathrm{cents}$, and <code>SIM-o &gt;= 0.75</code>; Red Line 3 hop $\mathrm{RTF}_{\mathrm{hop}} \lt  0.70$ and <code>TTFA p95 &lt;= 400 ms</code>; Red Line 4 quantized SER drop <code>&lt;= 2.0 pp</code>, SI-SDR drop <code>&lt;= 1.5 dB</code>, and FP16/FP32 vocoder tails; Gate 5 zero <code>NC</code>/<code>GPL-3.0</code> and watermark survives transcoding.</li>
 </ul>
+<h3 id="sec-1-3">1.3 Beginner Preparation, Prerequisite Micro-Labs &amp; Workspace File Map</h3>
+<p>If this is your first full-duplex voice agent or omni fine-tuning build, spend 30 minutes in the root <code>.venv</code> (zero GPU, zero API keys) on four prerequisite drills and two browser labs before creating the workspace files:</p>
+<ul>
+<li><strong>Four zero-GPU micro-labs</strong>: Run <code>ch09</code> <code>E09-03</code> (MinHash LSH recall and dedup threshold), <code>ch10</code> <code>E10-02</code> (text-replay retention against voice tax), <code>ch11</code> <code>E11-02</code> (Schmitt VAD hysteresis bounds), and <code>ch12</code> <code>E12-05</code>; optionally run <code>generate_ch12_audio --custom-loss-rate 0.15</code> to hear PLC degradation at 15% packet loss (command index in <a href="05_exercises_audio_and_labs.html">HB-05</a>).</li>
+<li><strong>Two interactive browser labs</strong>: Open <a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a> to sweep <code>RTF_tts</code> and barge-in timing for phantom text share, then inspect <a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6</a> for <code>INT4</code> vocoder-tail cliffs.</li>
+</ul>
+<p>To prevent import errors (such as running §2.2 before saving §2.3 and hitting <code>ModuleNotFoundError</code>), create your scratch workspace in the exact tree and <strong>save order</strong> below:</p>
+<pre><code class="language-text">~/omni-capstone/
+├── ws1/
+│   ├── phantom_rollback.py        # [SAVE FIRST] From §2.3; imported by voice_agent_mcp.py
+│   ├── stereo_forensics.py        # From §2.4; zero-API-key stereo V2V/ERLE/cache auditor
+│   ├── tier0_ws1_dry_run.py       # From §2.5; zero-API-key async MCP heartbeat &amp; 900 ms rollback harness
+│   └── voice_agent_mcp.py         # [RUN AFTER §2.3] From §2.2; Tier-1/2 live Pipecat WebRTC pipeline
+└── ws2/
+    ├── curate_bilingual.py        # From §3.1; quality/clip/MinHash/4-layer license gate
+    ├── qwen25_omni_bilingual_lora.yaml  # From §3.2; Stage 2 YAML (loads output/stage1_aligner)
+    ├── validate_mer_retention.py  # From §3.2; bilingual CJK+Latin token-level MER &amp; text-drop validator
+    └── audit_four_red_lines.py    # From §3.3; Four Red Lines + Gate 5 compliance release gate
+</code></pre>
+<blockquote>
+<p><strong>Save &amp; Import Order Note</strong>: Keep §2.3 <code>phantom_rollback.py</code> alongside §2.2 <code>voice_agent_mcp.py</code> in <code>ws1/</code> (or export <code>PYTHONPATH=~/omni-capstone/ws1</code>). Tier-0 runs need neither <code>pipecat-ai</code> nor cloud API keys—only the root <code>.venv</code> executes all six standalone Python checkpoints.</p>
+</blockquote>
+<h3 id="sec-1-4">1.4 Four-Stage Progression Roadmap &amp; Runnable Checkpoints</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Stage / Hardware &amp; Time)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Stage</th>
+<th scope="col" style="text-align: left;">Hardware &amp; Time</th>
+<th scope="col" style="text-align: left;">Required Scripts &amp; Inputs</th>
+<th scope="col" style="text-align: left;">Quantitative PASS Checkpoint</th>
+<th scope="col" style="text-align: left;">Common Blockers &amp; Back-Links</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Stage A · Tier-0 Zero-Cost Dry-Run Loop</strong></td>
+<td style="text-align: left;">Laptop CPU, <code>&lt; 15 min</code> (root <code>.venv</code>)</td>
+<td style="text-align: left;">Run <code>phantom_rollback.py</code>, <code>stereo_forensics.py</code>, <code>tier0_ws1_dry_run.py</code>, <code>curate_bilingual.py</code>, <code>validate_mer_retention.py</code>, and <code>audit_four_red_lines.py</code></td>
+<td style="text-align: left;"><code>passed=true</code>, <code>dry_run_passed=true</code>, <code>curation_stats.kept=2</code>, <code>sft_passed=true</code>, <code>passing_candidate.approved=true</code>, <code>blocked_candidate.approved=false</code></td>
+<td style="text-align: left;">Missing <code>phantom_rollback.py</code> raises <code>ModuleNotFoundError</code>; use root <code>.venv</code> if <code>numpy</code> is missing</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Stage B · Fault Injection &amp; Fail-Closed Drills</strong></td>
+<td style="text-align: left;">Laptop CPU, <code>30–45 min</code></td>
+<td style="text-align: left;">Inject 4 faults: post-AEC echo <code>0.008 -&gt; 0.030</code>, <code>350 ms</code> overlap dead-zone probe, <code>CC-BY-NC-4.0</code> shard, and <code>vocoder_tail_dtype="INT4"</code></td>
+<td style="text-align: left;">Every auditor fails closed: <code>erle_db &lt; 20</code>, <code>gates.aec=false</code>, <code>license=1</code>, <code>rl4_artifact_probes=false</code>, <code>approved=false</code></td>
+<td style="text-align: left;"><code>300–400 ms</code> overlap bypasses FIR stats; review §2.4 note and <code>Ch 11</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Stage C · Loopback Audio &amp; Single-GPU SFT</strong></td>
+<td style="text-align: left;">Headphones/loopback MCP or 1×24 GiB GPU, <code>0.5–1.5 days</code></td>
+<td style="text-align: left;"><code>ws1</code>: start <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.2 order fixture then <code>voice_agent_mcp.py</code>; <code>ws2</code>: export <code>ENABLE_AUDIO_OUTPUT=0</code> and run Stage 1 warmup then Stage 2 LoRA</td>
+<td style="text-align: left;">Fixture returns <code>eta_minutes=18</code>; recorded stereo call <code>erle_db &gt;= 20</code>; Stage 2 YAML loads <code>output/stage1_aligner</code> with text drop <code>&lt;= 1.5 pp</code></td>
+<td style="text-align: left;">ZeRO-3 hang requires <code>ENABLE_AUDIO_OUTPUT=0</code> (<a href="03_training_sft_and_rl_recipes.html">HB-03</a> §2.4); symlink <code>checkpoint-best</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Stage D · End-to-End Sign-Off &amp; Debrief</strong></td>
+<td style="text-align: left;">Single-GPU FP8 server + edge recording</td>
+<td style="text-align: left;">Re-assemble Talker/Token2Wav shards (or serve Thinker-only), launch §3.4 <code>vllm serve</code>, audit real stereo call logs, archive compliance dossier</td>
+<td style="text-align: left;"><code>v2v_ms p95 &lt;= 400 ms</code>, <code>TTFA p95 &lt;= 400 ms</code>, <code>RTF_hop &lt; 0.70</code>, Four Red Lines + Gate 5 green, untested scopes kept <code>"unverified"</code></td>
+<td style="text-align: left;">Missing Talker breaks <code>--omni</code>; watch <code>SIM-r</code> vs <code>SIM-o</code> and <code>hardware_playback</code> claims</td>
+</tr>
+</tbody>
+</table></div>
 <hr />
 <h2 id="sec-2">2. Workshop 1: Sub-400 ms Full-Duplex WebRTC Voice Agent with MCP</h2>
 <blockquote>
 <p><strong>Workshop 1 Pre-Flight &amp; Expected PASS Output</strong></p>
 <ul>
 <li><strong>Tier 0 Zero-Cost Dry Run (Recommended First Step, <code>&lt; 1 min</code>)</strong>: No cloud API keys needed—run §2.3 <code>phantom_rollback.py</code>, §2.4 stereo forensics, and §2.5 <code>tier0_ws1_dry_run.py</code> directly inside the root <code>.venv</code>.</li>
-<li><strong>Tier 1/2 Live WebRTC Call Pre-Flight</strong>: Install §2.1 dependencies in an isolated <code>uv</code> venv, populate <code>DAILY_*</code> / <code>DEEPGRAM_*</code> / <code>OPENAI_*</code> / <code>CARTESIA_*</code> in <code>.env</code>, start the local MCP server in Terminal 1 (<code>http://127.0.0.1:8765/mcp</code>), then run §2.2 <code>voice_agent_mcp.py</code> in Terminal 2.</li>
+<li><strong>Tier 1/2 Live WebRTC Call Pre-Flight</strong>: Install §2.1 dependencies in an isolated <code>uv</code> venv, populate <code>DAILY_*</code> / <code>DEEPGRAM_*</code> / <code>OPENAI_*</code> / <code>CARTESIA_*</code> in <code>.env</code>, <strong>save §2.3 as <code>ws1/phantom_rollback.py</code> first</strong> (imported by §2.2), start the local MCP server in Terminal 1 (<code>http://127.0.0.1:8765/mcp</code>), then run §2.2 <code>voice_agent_mcp.py</code> in Terminal 2.</li>
 <li><strong>Expected PASS Outputs (Verified Tier-0 Baselines)</strong>:</li>
 <li>§2.3 rollback payload: <code>generation_id = 1</code>, <code>truncate_event.audio_end_ms = 900</code>, <code>trimmed_assistant_turn</code> includes <code>"[interrupted at 900 ms]"</code>;</li>
 <li>§2.4 stereo forensics: <code>v2v_ms = {"p50": 250.0, "p95": 259.0, "p99": 259.8}</code>, <code>barge_stop_p95_ms = 160.0</code>, <code>backchannel_fir = 0.0</code>, <code>erle_db = 21.58</code>, <code>cache_hit_ratio = 0.88</code>, <code>passed = true</code>;</li>
@@ -984,7 +1048,7 @@ MCP_SERVER_URL=http://127.0.0.1:8765/mcp
 EOF
 </code></pre>
 <h3 id="sec-2-2">2.2 Full-Duplex Pipeline, Wired Rollback &amp; Non-Blocking MCP (<code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>External APIs often take 1–4 s. Below, <code>voice_agent_mcp.py</code> wires WebRTC, <code>Silero VAD v5</code>, <code>Smart-Turn v3</code>, §2.3's <code>PhantomRollbackController</code>, and async Remote MCP.</p>
+<p>External APIs often take 1–4 s. Below, <code>voice_agent_mcp.py</code> wires WebRTC, <code>Silero VAD v5</code>, <code>Smart-Turn v3</code>, §2.3's <code>PhantomRollbackController</code>, and async Remote MCP. <strong>Save §2.3 as <code>phantom_rollback.py</code> in the same directory before running this file (see §1.3 workspace tree).</strong></p>
 <p>Use HB-04 §7.2's local order fixture. Check the 18-minute mock reply before opening audio. The first filler is due at 350 ms, then every 3 s until completion, timeout or interruption. Never speak a superseded result. Pass it to the accounting callback only. The sink must check the generation again before playback. If you extend this read-only lookup to request approval, follow HB-04 §4.2. After a redirect, supply the task generation saved at dispatch. The playback counter tracks a different event.</p>
 <p>The integration sketch requires an adapter. Assign one unique <code>item_id</code> when generating each reply. Store it on the assistant context message and the matching whole-reply TTS frame. Supply that same ID and client <code>played_ms</code> on the interruption frame. Reject stale <code>filler_generation</code> values at playback too. A trusted interruption always invalidates pending tools, even before playback. Missing or ambiguous IDs prevent context edits. Elapsed time is only an estimate. Remote truncation still requires explicit event delivery and acknowledgment. Verify frame routing, SDK compatibility and device behavior on the target system.</p>
 <pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Sub-400 ms WebRTC Voice Agent with wired rollback &amp; non-blocking MCP.&quot;&quot;&quot;
@@ -997,11 +1061,18 @@ import os
 from dataclasses import dataclass
 from typing import Any
 
+try:
+    from phantom_rollback import PhantomRollbackController
+except ModuleNotFoundError as exc:
+    raise ModuleNotFoundError(
+        &quot;Save the §2.3 code block as phantom_rollback.py alongside voice_agent_mcp.py &quot;
+        &quot;(e.g. ws1/phantom_rollback.py) before running §2.2 (see HB-07 §1.3 &amp; §2.3).&quot;
+    ) from exc
+
 from dotenv import load_dotenv
 from mcp import ClientSession
 import httpx
 from mcp.client.streamable_http import streamable_http_client
-from phantom_rollback import PhantomRollbackController
 from pipecat.audio.turn.smart_turn.local_smart_turn_v3 import LocalSmartTurnAnalyzerV3
 from pipecat.audio.vad.silero import SileroVADAnalyzer
 from pipecat.audio.vad.vad_analyzer import VADParams
@@ -1228,7 +1299,7 @@ if __name__ == &quot;__main__&quot;:
 <p><strong>Pipecat Frame-Flow &amp; Timestamp Truncation Adaptation</strong>: In <code>main()</code> above, <code>BargeInFenceProcessor</code> sits upstream of <code>llm</code> so it intercepts <code>StartInterruptionFrame</code> and queued heartbeat fillers immediately, but it never observes downstream token-level <code>LLMTextFrame</code> chunks emitted by <code>llm</code> (and <code>agg.assistant()</code> sits after <code>transport.output()</code>). Production pipelines attach a downstream response assembler between <code>llm</code> and TTS to bind each turn's <code>item_id</code> before synthesis, and prefer word-level TTS alignment timestamps over character-proportional scaling (<code>len(text) * played_ms / total_ms</code>) so uneven prosody and CJK–English mixes do not drift.</p>
 </blockquote>
 <h3 id="sec-2-3">2.3 Phantom Context Rollback &amp; Client AEC / Barge-In (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 12 §12.3.2, <code>E21-09</code> / CLI <code>E21-05</code>). Save the module below as <code>phantom_rollback.py</code> (imported by §2.2), or run <code>python phantom_rollback.py</code> directly on CPU to inspect the truncation event:</p>
+<p>At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 12 §12.3.2, <code>E21-09</code> / CLI <code>E21-05</code>). <strong>Save the module below first as <code>ws1/phantom_rollback.py</code> (imported by §2.2 <code>voice_agent_mcp.py</code>)</strong>, or run <code>python phantom_rollback.py</code> directly on CPU to inspect the truncation event:</p>
 <pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Client-playback-synced Phantom Context Rollback (`phantom_rollback.py`).&quot;&quot;&quot;
 from __future__ import annotations
 
@@ -1774,7 +1845,7 @@ if __name__ == &quot;__main__&quot;:
 </code></pre>
 <blockquote>
 <p><strong>Workshop 1 Common Failure Triage (If X Fails → Check Y)</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (If X Fails / Check Y (First Diagnostics &amp; Immediate Fix))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (If X Fails / Check Y (First Diagnostics &amp; Immediate Fix))"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">If X Fails</th>
@@ -1805,6 +1876,19 @@ if __name__ == &quot;__main__&quot;:
 </tbody>
 </table></div>
 </blockquote>
+<h3 id="sec-2-6">2.6 Workshop 1 Output Interpretation &amp; Step-by-Step Debugging Probes</h3>
+<p>Reading four key JSON numbers tells you immediately whether a failure sits in acoustics, interruption fencing, or billing:</p>
+<ul>
+<li><strong><code>v2v_ms</code> percentiles (<code>p50=250.0</code>, <code>p95=259.0</code>, <code>p99=259.8</code>)</strong>: The synthetic fixture holds two non-backchannel handoffs (<code>260 ms</code> and <code>240 ms</code>), linearly interpolated inside thresholds; two samples cannot bound production tail latency, so <code>validation.human_conversation</code> remains <code>"unverified"</code>.</li>
+<li><strong><code>erle_db = 21.58</code> vs <code>playback_residual_db = 29.9</code></strong>: The former compares pre- vs post-AEC echo on the same microphone (<code>0.096</code> vs <code>0.008</code>, i.e., $20\log_{10} 12$); the latter includes acoustic path loss (<code>0.25</code> playback vs <code>0.008</code> residual). Omitting <code>pre_aec_echo</code> leaves <code>erle_db</code> as <code>null</code> and fails the gate.</li>
+<li><strong><code>barge_in_generation = 1</code> and <code>cost_per_min_usd = 0.0608</code></strong>: The epoch bump proves the stale MCP reply returned <code>status="superseded"</code>; the spend reflects an <code>88%</code> prefix-cache hit across <code>9000</code> prompt tokens.</li>
+</ul>
+<p>When debugging a failure, start with three minimal inspection probes before touching any threshold:</p>
+<ol>
+<li><strong>Inspect missing handoffs or the <code>300–400 ms</code> grey zone</strong>: If <code>handoff_gate</code> reports <code>missing &gt; 0</code> or <code>late &gt; 0</code>, print <code>user_segments</code>, <code>agent_segments</code>, and any overlap strictly inside <code>(300, 400)</code> ms inside <code>audit_samples</code> to separate dropped replies from the duration-heuristic dead zone.</li>
+<li><strong>Check <code>played_ms</code> strict type validation</strong>: In <code>BargeInFenceProcessor.process_frame</code>, verify <code>type(played_ms) is int</code>; passing a <code>float</code> (like <code>325.0</code>) or <code>bool</code> triggers the fail-safe path that bumps <code>fence.gen</code> to block tools without editing context history.</li>
+<li><strong>Check retry idempotency on <code>fence.gen</code></strong>: Call <code>bridge.on_user_barge_in(900)</code> twice in <code>tier0_ws1_dry_run.py</code> and confirm <code>fence.gen</code> increments on every call; production handlers must deduplicate retries by event ID upstream.</li>
+</ol>
 <hr />
 <h2 id="sec-3">3. Workshop 2: Bilingual Curation, Omni LoRA SFT &amp; Quantized Serving</h2>
 <blockquote>
@@ -2161,7 +2245,7 @@ if __name__ == &quot;__main__&quot;:
 <h3 id="sec-3-3">3.3 Pre-Launch Four Red Lines &amp; Gate 5 Compliance Automated Audit (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Supply the unrounded <code>retention</code> object from §3.2 to <code>four_red_lines_audit</code>. Pin the candidate (including its baseline and quantization recipe) and suite (including both splits and normalizer) to the same IDs. Here the synthetic 4/19 to 0 case is reused. Rates are fractions, <code>mer_pct</code> is 100 times the final rate. A missing or mismatched record is unverified and blocks approval.</p>
 <p><code>approved</code> covers this workshop. Appendix B §21.4.3 has a separate 1.5 pp SER limit. If both limits apply, check <code>workshop_plus_appendix_ser</code> and assess the other appendix criteria separately, including end-to-end V2V. Missing the appendix pass line alone does not establish a mandatory rejection.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Gate (Canonical Book Order) / Required Quantitative Audit)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Gate (Canonical Book Order) / Required Quantitative Audit)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Gate (Canonical Book Order)</th>
@@ -2346,7 +2430,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 </code></pre>
 <blockquote>
 <p><strong>Workshop 2 Common Failure Triage (If X Fails → Check Y)</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (If X Fails / Check Y (First Diagnostics &amp; Immediate Fix))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (If X Fails / Check Y (First Diagnostics &amp; Immediate Fix))"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">If X Fails</th>
@@ -2385,11 +2469,24 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 </tbody>
 </table></div>
 </blockquote>
+<h3 id="sec-3-5">3.5 Workshop 2 Output Interpretation &amp; Step-by-Step Debugging Probes</h3>
+<p>Checking four JSON fields immediately separates approximate-retrieval misses, schema mismatches, and quantization cliffs:</p>
+<ul>
+<li><strong><code>recall_probe = {"actual": 2, "missed": [1]}</code></strong>: Both probes hit exact Jaccard <code>6/8 = 0.75</code>, yet the probe ending in <code>101</code> misses all 16×8 LSH bands; approximate retrieval must pair with exact set confirmation and separate miss reporting.</li>
+<li><strong><code>base_mer = 0.2105</code> (<code>4/19</code>) and <code>text_drop_pp = 0.8</code></strong>: Two code-switched references span 19 tokens (single CJK characters plus intact Latin words/numbers) with 4 edits (<code>4/19 ≈ 0.2105</code>); the <code>0.8 pp</code> text drop stays inside <code>&lt;= 1.5 pp</code>, yielding <code>sft_passed = true</code>.</li>
+<li><strong><code>rtf_hop = 0.525</code> and <code>workshop_plus_appendix_ser</code></strong>: <code>42.0 / 80.0</code> sits under the <code>0.70</code> streaming limit; <code>workshop_plus_appendix_ser</code> jointly checks the workshop <code>2.0 pp</code> line and Appendix B's tighter <code>1.5 pp</code> SER limit.</li>
+</ul>
+<p>When diagnosing a rejected candidate, run three minimal inspection probes:</p>
+<ol>
+<li><strong>Diff <code>license_violations</code> against <code>REVIEWED</code></strong>: Print <code>license_violations(rec.get("license_layers"))</code> for any clip counted under <code>license</code> to spot unexpected extra keys or a <code>CC-BY-NC-4.0</code> split.</li>
+<li><strong>Separate <code>invalid_fields</code> from <code>retention is None</code></strong>: On <code>approved: false</code>, inspect <code>invalid_fields</code> first; if empty, check whether <code>retention</code> is <code>None</code> (for example, passing <code>mer_pct = 8.0</code> alongside <code>sft_mer = 0.0</code> breaks <code>abs(pct - 100 * sm) &lt;= 1e-14</code>).</li>
+<li><strong>Verify checkpoint symlinks and Talker shards</strong>: Before <code>swift export</code> or <code>vllm serve --omni</code>, run <code>ls -la output/stage1_aligner output/qwen25_omni_merged</code> to confirm <code>v0-*/checkpoint-N</code> is resolved and Thinker-only weights are not launched with <code>--omni</code>.</li>
+</ol>
 <hr />
 <h2 id="sec-4">4. Troubleshooting Playbook &amp; Extension Challenges</h2>
 <h3 id="sec-4-1">4.1 Workshop Failure Modes → Appendix B Triage Layers (<code>L0–L5</code>)</h3>
 <p>Zero-indexed operational layers <code>L0–L5</code> map 1-to-1 to Appendix B (<a href="../21_appendix-guide.html"><code>21_appendix-guide.md</code></a> §21.3.2) <code>Layer 1–6</code> fault codes under the upstream-physics-first rule:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Triage Layer (L0–L5 ↔ App. B) / Observed Capstone Failure)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Triage Layer (L0–L5 ↔ App. B) / Observed Capstone Failure)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Triage Layer (<code>L0–L5</code> ↔ App. B)</th>
@@ -2444,6 +2541,70 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 <li><strong>Live AV &amp; Lip-Sync</strong>: Add camera and avatar streams (Ch 18), align TMRoPE to your backbone clock (<code>round(t_ms / 40)</code> for Qwen2.5-Omni; <code>round(t_ms / 80)</code> interleaved <code>[24,20,20]</code> for Qwen3-Omni), and following avatar drift bounds in <a href="../../figures_en/fig164_ch18_avatar_drift_and_paradigms.png"><code>fig164</code></a>, hold audio-lead ($\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$) ITU-R BT.1359 <code>[-125, +45] ms</code> and EBU R37 tight lip-sync <code>[-60, +40] ms</code>.</li>
 <li><strong>Anti-Spoofing &amp; Watermarks</strong>: Embed <code>WavMark</code>/<code>SilentCipher</code> (MIT) downlink, test BER after 24 kbps Opus transcoding, and gate uplink with <code>AASIST</code>.</li>
 </ol>
+<h3 id="sec-4-3">4.3 Capstone Reflection Prompts &amp; Quantitative Acceptance Rubric</h3>
+<p>After completing Stages A–B (or advancing through Stages C–D), score your capstone artifacts against the six-dimension rubric below:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Dimension / Red / Block)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Dimension</th>
+<th scope="col" style="text-align: left;">Red / Block</th>
+<th scope="col" style="text-align: left;">Tier-0/1 Pass</th>
+<th scope="col" style="text-align: left;">Production-Ready</th>
+<th scope="col" style="text-align: left;">Verification Artifact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>1. Turn-Taking &amp; Phantom Rollback</strong></td>
+<td style="text-align: left;">Missing <code>item_id</code> binding, stale MCP playback, or drifted <code>audio_end_ms</code></td>
+<td style="text-align: left;"><code>dry_run_passed=true</code> and <code>stale_mcp_result.status="superseded"</code></td>
+<td style="text-align: left;">Live <code>v2v_ms p95 &lt;= 400 ms</code>, stop <code>p95 &lt;= 250 ms</code>, backchannel FIR <code>&lt; 5%</code></td>
+<td style="text-align: left;"><code>tier0_ws1_dry_run.py</code> &amp; stereo JSON report</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>2. Client Acoustics &amp; Stereo ERLE</strong></td>
+<td style="text-align: left;">Missing <code>pre_aec_echo</code> marked pass, or <code>erle_db &lt; 20 dB</code> released</td>
+<td style="text-align: left;">Synthetic <code>erle_db = 21.58</code>, fails closed when residual hits <code>0.030</code></td>
+<td style="text-align: left;">Browser/iOS/Bluetooth HFP verified <code>ERLE &gt;= 20 dB</code> with route log</td>
+<td style="text-align: left;"><code>stereo_forensics.py</code> report &amp; stereo WAV</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3. Curation, MinHash &amp; 4-Layer License</strong></td>
+<td style="text-align: left;">Missing clipping counts, <code>CC-BY-NC-4.0</code> leak, or bare LSH keys</td>
+<td style="text-align: left;"><code>curation_stats.kept=2</code>, 4-layer match, <code>missed=[1]</code> reported</td>
+<td style="text-align: left;">500 reviewed clips checked for expiry/withdrawal plus SBOM audit</td>
+<td style="text-align: left;"><code>curated_bilingual.jsonl</code> &amp; license ledger</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4. Two-Stage LoRA &amp; Text Replay</strong></td>
+<td style="text-align: left;">Stage 2 reloads raw base weights, or text drop <code>&gt; 1.5 pp</code></td>
+<td style="text-align: left;"><code>base_mer=0.2105</code> -&gt; <code>0.0</code> with <code>text_drop_pp=0.8</code></td>
+<td style="text-align: left;">Held-out bilingual <code>MER &lt;= 8.0%</code>, <code>&gt;= 1 pp</code> gain, text drop <code>&lt;= 1.5 pp</code></td>
+<td style="text-align: left;"><code>qwen25_omni_bilingual_lora.yaml</code> &amp; retention log</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>5. Four Red Lines &amp; Hetero Quantization</strong></td>
+<td style="text-align: left;"><code>vocoder_tail_dtype="INT4"</code> or <code>ser_drop_pp &gt; 2.0</code> approved</td>
+<td style="text-align: left;"><code>blocked_candidate</code> rejected; Appendix B <code>1.5 pp</code> checked</td>
+<td style="text-align: left;"><code>RTF_hop &lt; 0.70</code>, <code>TTFA p95 &lt;= 400 ms</code>, <code>SI-SDR</code> drop <code>&lt;= 1.5 dB</code>, watermark live</td>
+<td style="text-align: left;"><code>audit_four_red_lines.py</code> &amp; Prometheus scrape</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>6. Epistemic Honesty &amp; Unverified Disclosure</strong></td>
+<td style="text-align: left;">Claims live-human or device pass from synthetic fixtures</td>
+<td style="text-align: left;"><code>hardware_playback</code> and peer fields kept <code>"unverified"</code></td>
+<td style="text-align: left;">Synthetic/replay/human/assistive logs separated with deletion owner/date</td>
+<td style="text-align: left;">Capstone sign-off sheet &amp; run logs</td>
+</tr>
+</tbody>
+</table></div>
+<p>Before signing off your capstone debrief, answer these four concise reflection prompts (2–3 sentences each) grounded in your own run outputs:</p>
+<ol>
+<li><strong>Approximate Retrieval &amp; Leak Misses (<code>Ch 09</code>)</strong>: Why did two probes with identical exact Jaccard <code>6/8</code> yield <code>missed: [1]</code> in <code>recall_probe</code>? In a real benchmark decontamination pipeline, why must you pair LSH candidates with exact set confirmation and report misses separately per held-out suite?</li>
+<li><strong>Character-Proportional Truncation Drift (<code>Ch 12</code> / <code>Ch 14</code>)</strong>: Under what code-switched or variable-prosody TTS conditions does <code>len(text) * (played_ms / total_ms)</code> in <code>PhantomRollbackController</code> misplace the cut? When you upgrade to word-level TTS timestamps, which IDs must still stay bound?</li>
+<li><strong>Talker Shards &amp; <code>ENABLE_AUDIO_OUTPUT=0</code> (<code>Ch 03</code> / <code>Ch 10</code> / <code>Ch 13</code>)</strong>: Why do single-GPU and ZeRO-3 runs require <code>ENABLE_AUDIO_OUTPUT=0</code>, and why does that setting strip speech output from §3.4's <code>vllm serve --omni</code>? What two valid paths close the loop before launch?</li>
+<li><strong>Synthetic Gates &amp; Epistemic Boundaries (<code>Ch 21</code>)</strong>: When <code>audit_samples</code> reports <code>simulation.passed = true</code>, which three real-world scopes remain strictly <code>"unverified"</code>? What stricter release check could you miss by inspecting <code>approved = true</code> without checking <code>workshop_plus_appendix_ser</code>?</li>
+</ol>
 <hr />
 <h2 id="h2-further-navigation">Further Navigation</h2>
 <ul>
@@ -2455,7 +2616,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>e7d54bd5d998</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>999a020d6beb</code></div>
     </footer>
   </main>
   </div>

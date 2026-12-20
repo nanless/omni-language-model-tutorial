@@ -352,17 +352,29 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
-def format_listening_guide() -> str:
+def format_listening_guide(lang: str = "zh") -> str:
     """Return concise 3-sentence blind-listening instructions for Chapter 4."""
+    if lang == "en":
+        return "\n".join(
+            [
+                "=== Chapter 4 Blind-Listening Guide (Shared Export Gain, 16 kHz) ===",
+                "",
+                "[Group A: Multi-Stream RVQ Delay Pattern Alignment vs. 1-Frame (80 ms) Misalignment]",
+                "  Files: ch04_multistream_aligned.wav -> ch04_multistream_misaligned.wav",
+                "  1. Play ch04_multistream_aligned.wav first, then ch04_multistream_misaligned.wav, focusing on the four syllable attacks at 0.16 (/pa/), 0.76 (/ti/), 1.36 (/ke/), and 1.96 s (/so/).",
+                "  2. Listen for how crisp consonant attacks and upper harmonics fuse cleanly in the aligned clip, whereas in the misaligned clip every syllable splits into a muffled vowel followed 80 ms later by a ghostly double-echo metallic smear (especially obvious on /t/ at 0.76->0.84 s and /s/ at 1.96->2.04 s).",
+                "  3. Even a single 80 ms frame slip between semantic codebook q=1 and acoustic codebooks q=2..8 destroys perceptual fusion, which is why multi-stream Omni LMs require exact Delay Pattern staggering or RQ-Transformer depth conditioning.",
+            ]
+        )
     return "\n".join(
         [
-            "=== Chapter 4 Blind-Listening Guide (Shared Export Gain, 16 kHz) ===",
+            "=== 第 4 章盲听导览指南（组内共享导出增益，16 kHz） ===",
             "",
-            "[Group A: Multi-Stream RVQ Delay Pattern Alignment vs. 1-Frame (80 ms) Misalignment]",
-            "  Files: ch04_multistream_aligned.wav -> ch04_multistream_misaligned.wav",
-            "  1. Play ch04_multistream_aligned.wav first, then ch04_multistream_misaligned.wav, focusing on the four syllable attacks at 0.16 (/pa/), 0.76 (/ti/), 1.36 (/ke/), and 1.96 s (/so/).",
-            "  2. Listen for how crisp consonant attacks and upper harmonics fuse cleanly in the aligned clip, whereas in the misaligned clip every syllable splits into a muffled vowel followed 80 ms later by a ghostly double-echo metallic smear (especially obvious on /t/ at 0.76->0.84 s and /s/ at 1.96->2.04 s).",
-            "  3. Even a single 80 ms frame slip between semantic codebook q=1 and acoustic codebooks q=2..8 destroys perceptual fusion, which is why multi-stream Omni LMs require exact Delay Pattern staggering or RQ-Transformer depth conditioning.",
+            "【A 组：多流 RVQ 延迟模式对齐 vs. 错位 1 帧（80 ms）】",
+            "  文件：ch04_multistream_aligned.wav -> ch04_multistream_misaligned.wav",
+            "  1. 先播放 ch04_multistream_aligned.wav，再播放 ch04_multistream_misaligned.wav，重点关注 0.16 s（/pa/）、0.76 s（/ti/）、1.36 s（/ke/）、1.96 s（/so/）四个音节起音。",
+            "  2. 对齐版本中辅音爆发与高频谐波自然融合；错位版本中每个音节都会分裂成先出的闷元音和晚到 80 ms 的重影金属拖尾（在 0.76->0.84 s 的 /t/ 与 1.96->2.04 s 的 /s/ 处尤为明显）。",
+            "  3. 仅 1 帧（80 ms）的语义码本 q=1 与声学码本 q=2..8 错位就足以破坏听觉融合，这正是多流全模态大模型必须严格执行 Delay Pattern 交错或 RQ-Transformer 深度条件化的原因。",
         ]
     )
 
@@ -371,11 +383,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
     parser.add_argument("--guide", action="store_true", help="Print concise 3-sentence blind-listening instructions")
+    parser.add_argument("--lang", choices=("zh", "en"), default="zh", help="Language for --guide output (default: zh)")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
 
     if args.guide:
-        print(format_listening_guide())
+        print(format_listening_guide(lang=args.lang))
         return 0
 
     if args.check:

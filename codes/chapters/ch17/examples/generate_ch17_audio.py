@@ -141,7 +141,7 @@ def _signal_stats(sig: np.ndarray) -> tuple[float, float]:
     return round(20.0 * math.log10(rms), 3), round(20.0 * math.log10(peak), 3)
 
 
-def synthesize_all_ch16_assets() -> tuple[dict[str, bytes], dict]:
+def synthesize_all_ch17_assets() -> tuple[dict[str, bytes], dict]:
     """Synthesize all 8 deterministic Chapter 17 WAVs + MANIFEST dict in memory."""
     rng = np.random.default_rng(SEED)
     t_all = np.arange(N_SAMPLES, dtype=np.float64) / SAMPLE_RATE
@@ -395,6 +395,10 @@ def synthesize_all_ch16_assets() -> tuple[dict[str, bytes], dict]:
     return wav_bytes_map, manifest
 
 
+# Backward-compatible alias for any external caller
+synthesize_all_ch16_assets = synthesize_all_ch17_assets
+
+
 def _atomic_write_bytes(path: Path, data: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(prefix=".wav-", dir=path.parent)
@@ -410,7 +414,7 @@ def _atomic_write_bytes(path: Path, data: bytes) -> None:
 def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=False)
     output_dir.mkdir(parents=True, exist_ok=True)
-    wav_bytes_map, manifest = synthesize_all_ch16_assets()
+    wav_bytes_map, manifest = synthesize_all_ch17_assets()
     for fname, raw_bytes in wav_bytes_map.items():
         _atomic_write_bytes(output_dir / fname, raw_bytes)
     write_json_report(output_dir / MANIFEST_NAME, manifest)
@@ -419,7 +423,7 @@ def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
 
 def check_audio(output_dir: Path = AUDIO_DIR) -> None:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=True)
-    wav_bytes_map, expected_manifest = synthesize_all_ch16_assets()
+    wav_bytes_map, expected_manifest = synthesize_all_ch17_assets()
     actual_manifest = strict_json_loads((output_dir / MANIFEST_NAME).read_bytes())
     if not same_metadata(actual_manifest, expected_manifest):
         raise ValueError("MANIFEST.json metadata differs from deterministic generator output")
@@ -429,8 +433,40 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
-def format_listening_guide() -> str:
+def format_listening_guide(lang: str = "zh") -> str:
     """Return concise 3-sentence blind-listening guides for all Chapter 17 audio contrasts."""
+    if lang not in ("zh", "en"):
+        raise ValueError(f"Unsupported lang: {lang!r}; expected 'zh' or 'en'")
+    if lang == "zh":
+        return "\n".join(
+            [
+                "=== 第 17 章盲听指南（统一共享导出增益，16 kHz 单声道）===",
+                "",
+                "[对比 A1：真实基线 vs. PartialSpoof 拼接篡改词（§17.2.3）]",
+                "  文件：ch17_authentic_ref.wav -> ch17_partial_spoof_spliced.wav",
+                "  1. 先播放 ch17_authentic_ref.wav 再播放 ch17_partial_spoof_spliced.wav，重点关注 1.06-1.50 s 的第三个音节及其边界瞬间。",
+                "  2. 整句中 83% 为未篡改真实语音，仅中间 440 ms 词语出现轻微音高/音色偏移，并伴随 4.15 kHz 声码器蜂鸣与边界咔哒声。",
+                "  3. 整句级反伪造打分会稀释此类局部篡改，因此 PartialSpoof 需要帧级定位 TFL（IoU/Seg-F1/MAE）与迟滞状态机解码。",
+                "",
+                "[对比 A2：真实基线 vs. 心理声学掩蔽高频 PGD 与环境提示注入（§17.1.3）]",
+                "  文件：ch17_authentic_ref.wav -> ch17_adv_hf_perturbation.wav -> ch17_ambient_prompt_injection.wav",
+                "  1. 对比 ch17_adv_hf_perturbation.wav 与 ch17_authentic_ref.wav 在有声段（0.10-0.50 s）和静音段（0.50-0.58 s）的差异，再播放 ch17_ambient_prompt_injection.wav 的 0.45-2.05 s 区间。",
+                "  2. 3.8-7.2 kHz 的 PGD 扰动（19 dB SNR）严格隐藏在有效语音包络下形成轻微高频沙声，而 8 dB SIR 环境注入则在背景中混入较高音调人声与 660 Hz 提示音。",
+                "  3. 纯文本转写过滤器无法检测掩蔽对抗频谱或多源混音，因此需要前端 CADV 分离与双层 AudioGuard 护栏。",
+                "",
+                "[对比 B1：波形水印干净版 vs. RVQ 冲刷版 vs. 编解码器潜空间留存版（§17.3.3）]",
+                "  文件：ch17_waveform_wm_clean.wav -> ch17_waveform_wm_rvq_washed.wav -> ch17_latent_wm_rvq_survived.wav",
+                "  1. 先播放 ch17_waveform_wm_clean.wav（可对照 ch17_authentic_ref.wav），再以相同增益播放 ch17_waveform_wm_rvq_washed.wav 与 ch17_latent_wm_rvq_survived.wav。",
+                "  2. ch17_waveform_wm_clean.wav 几乎听不出失真（32.4 dB SNR，BER=0.0），两段 RVQ 重编码语音也均保持清晰可懂（约 20-22 dB SNR），但高频波形水印被严重冲刷（BER=0.375），而脏纸编码潜空间水印在未见过的 RVQ 下保留 15/16 位（BER=0.0625）。",
+                "  3. 由于神经编解码器会丢弃并重合成高频声码器相位，鲁棒溯源必须嵌入感知潜空间或图拉普拉斯 token 分区（Redwing）。",
+                "",
+                "[对比 B2：真实人声 vs. McAdams LPC 极点扭曲匿名化（§17.5.2）]",
+                "  文件：ch17_authentic_ref.wav -> ch17_mcadams_anonymized.wav",
+                "  1. 依次播放 ch17_authentic_ref.wav 与 ch17_mcadams_anonymized.wav，对比全部五个音节（0.10-2.46 s）。",
+                "  2. 语速节奏与音节时序基本保持不变，而线性预测极点角非线性扭曲（alpha=0.78）重塑声道共振峰，听感转为另一位说话人。",
+                "  3. 调整 alpha 可描绘 VoicePrivacy 隐私—效用帕累托前沿，权衡提升 ASV EER 与保持词汇可懂度。",
+            ]
+        )
     return "\n".join(
         [
             "=== Chapter 17 Blind-Listening Guide (Unified Shared Export Gain, 16 kHz) ===",
@@ -466,11 +502,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
     parser.add_argument("--guide", action="store_true", help="Print concise 3-sentence blind-listening instructions")
+    parser.add_argument("--lang", choices=("zh", "en"), default="zh", help="Language for --guide output (zh or en)")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
 
     if args.guide:
-        print(format_listening_guide())
+        print(format_listening_guide(args.lang))
         return 0
 
     if args.check:

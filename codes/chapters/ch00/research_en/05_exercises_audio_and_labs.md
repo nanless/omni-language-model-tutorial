@@ -25,6 +25,9 @@ The [CLI runner](../cli_runner.py) covers `ch00` through `ch19` and the three ap
 | `--json` | Emit deterministic NumPy-safe JSON for scripted diffs or classroom autograding | `--exercise E09-06 --json` |
 | `--lang` | Switch terminal output language: `zh` (default Chinese) or `en` (English) | `--list --lang en` |
 | `-q` / `--quiet` | Execute silently and return the result dictionary without stdout printing | Used by unit tests and downstream teaching scripts |
+| `--mode` | Execution mode: `ref` (default reference) or `student` (zero-leakage fill-in workbench) | `--mode student --exercise E09-03` |
+| `--check-student` | Verify `codes/chapters/ch00..ch19/student/` (`STUDENT_TASKS`) fill-ins (exit code `1` on incomplete/mismatch, zero oracle leak) | `--mode student --check-student` |
+| `--param` | `KEY=VAL` parameter override (works in both `ref` and `student` modes; out-of-range exits `2`) | `--exercise E00-01 --param cf_db=15.0` |
 
 ```bash
 # 0. Create and activate the zero-GPU base environment at the repository root
@@ -40,12 +43,15 @@ pip install -r requirements.txt
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-01 --trace --lang en
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --tier 1 --trace --lang en
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-03 --json --lang en
+# Student fill-in workbench (zero oracle leakage) and parameter overrides
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --mode student --check-student --lang en
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --mode ref --exercise E00-01 --param cf_db=15.0 --lang en
 
-# 3. Three-step blind audition guide (--guide) and zero-write integrity check (--check)
-.venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide
-.venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide
-.venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide
-.venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --guide
+# 3. Bilingual blind audition guide (--guide --lang {zh,en}) and zero-write integrity check (--check)
+.venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide --lang en
+.venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide --lang en
+.venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide --lang zh
+.venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --guide --lang en
 .venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --check
 ```
 
@@ -144,6 +150,21 @@ Every single one of the **18/18** audio generators supports both zero-write read
 | `ch19/audio/` | **10** | `ch19/examples/generate_ch19_audio.py` (`--check` / `--guide`) | Mandarin 4-tone clear vs. low-bitrate collapse, stuttering block, dysarthric slurring, dry cough & wheeze, bird chirp vs. 8 kHz aliasing, healthy vs. BPFO bearing fault |
 
 > **Listening Safety & Blind-Audition Tip**: Lower device volume and disable OS loudness normalization before auditioning clips. Wear headphones for stereo or binaural suites (`ch11`, `ch15`); every file within a comparison group shares one explicit export gain so loudness shifts reflect physical mechanisms rather than player auto-gain.
+
+### 3.1 Parameterized Tweak-and-Listen Workbench (Bitrate, Quantization, Noise, Loss & Reverb/Array)
+
+All **18/18** audio generators now support **`--guide --lang {zh,en}`** bilingual walkthroughs (`--lang en` strictly emits **0 CJK characters**). In addition, six core generators expose **`--custom-*`** tweak-and-listen flags that export shared-gain baseline/tweaked A/B 16 kHz PCM16 WAVs, a verified `MANIFEST.json` (`sha256` and `bytes`, **zero fabricated `mos` keys**), and an offline zero-CDN `index.html` player (no `autoplay`, visible `.vol-warn` banner) to `/tmp/omni_custom_audio/<ch>` **without touching the 112 canonical WAVs**:
+
+| Chapter | Generator `--custom-*` Flags | Example Tweak-and-Listen Command (Writes to `/tmp/omni_custom_audio/<ch>`) |
+| :--- | :--- | :--- |
+| `ch00` | `--custom-sr`, `--custom-bits`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --custom-sr 4000 --custom-bits 4 --custom-out /tmp/omni_custom_audio/ch00` |
+| `ch03` | `--custom-q`, `--custom-fsq-levels`, `--custom-overlap-ms`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch03.examples.generate_ch03_audio --custom-q 2 --custom-fsq-levels 4 --custom-overlap-ms 0 --custom-out /tmp/omni_custom_audio/ch03` |
+| `ch05` | `--custom-snr-db`, `--custom-sir-db`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch05.examples.generate_ch05_audio --custom-snr-db 0 --custom-sir-db -3 --custom-out /tmp/omni_custom_audio/ch05` |
+| `ch12` | `--custom-loss-rate`, `--custom-burst-prob`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch12.examples.generate_ch12_audio --custom-loss-rate 0.15 --custom-burst-prob 0.5 --custom-out /tmp/omni_custom_audio/ch12` |
+| `ch13` | `--custom-vocoder-bits`, `--custom-ode-steps`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --custom-vocoder-bits 4 --custom-ode-steps 2 --custom-out /tmp/omni_custom_audio/ch13` |
+| `ch15` | `--custom-rt60`, `--custom-oa-alpha`, `--custom-azimuth-deg`, `--custom-comb-ms`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio --custom-rt60 0.6 --custom-oa-alpha 0.3 --custom-azimuth-deg -60 --custom-comb-ms 10 --custom-out /tmp/omni_custom_audio/ch15` |
+
+Out-of-range values or pointing `--custom-out` at a canonical `audio/` directory are refused with exit code `2`, leaving canonical manifests untouched.
 
 ---
 

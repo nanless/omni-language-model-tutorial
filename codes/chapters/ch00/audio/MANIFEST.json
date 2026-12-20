@@ -12,7 +12,7 @@
   "pcm": "signed little-endian 16-bit, round-to-nearest-even; no dither; shared per-group export gain",
   "listening": "Start at low device volume. No automatic playback. Controlled pedagogical synthesis only.",
   "generator_inputs": {
-    "codes/chapters/ch00/examples/generate_ch00_audio.py": "3d4070b0c45cbe254f9133ea2b73d0b7c78875e92ffd3c6741c1f1d18a1844b2",
+    "codes/chapters/ch00/examples/generate_ch00_audio.py": "842a3ca806da339575e4cf7cc1799fa7855699ec964d7961912272f5ea4e6c63",
     "codes/chapters/ch00/core/math_foundations.py": "4f002fc35de87d7baac062c18e91ccd3384472d37fd4b5cb964f97c8ae048ba0",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc"
   },

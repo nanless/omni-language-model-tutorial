@@ -6,7 +6,7 @@
     "codes/chapters/ch18/core/gui_and_audiovla.py": "8f945217249ba24e3e422bf49c34a10f387b9a5c3fad48bfdc70f24e69a92fc6",
     "codes/chapters/ch18/core/multiclock_avatar_vla.py": "6238d3097dc373cebdac2387d86250a47c76e43544d71913dddb23920f370ddb",
     "codes/chapters/ch18/core/multiclock_sync.py": "5d03317d83e1317162315c5ef0132562311f9204a4a17cb4dd537f16d3d72023",
-    "codes/chapters/ch18/examples/generate_ch18_audio.py": "b57a725ff5b3c9e6b0ecafdf716c506609f8f80fe38a6341de1dce319fa94caf"
+    "codes/chapters/ch18/examples/generate_ch18_audio.py": "c1f12531f8b0db54c7e5c91ec97061db1c609d2c9e0f68c90d38fc5cf806b44c"
   },
   "schema_version": "1.0",
   "chapter": "ch18",

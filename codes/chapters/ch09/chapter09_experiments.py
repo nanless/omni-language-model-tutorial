@@ -1110,5 +1110,76 @@ def main(argv: Sequence[str] | None = None) -> dict[str, Any]:
     return _fallback_main(argv)
 
 
+
+# Public solve_e09_* wrappers (ISS-P2-05)
+def solve_e09_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """Public wrapper for E09-01 delegating directly to _run_e09_01."""
+    return _run_e09_01(trace=trace, lang=lang)
+
+def solve_e09_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """Public wrapper for E09-02 delegating directly to _run_e09_02."""
+    return _run_e09_02(trace=trace, lang=lang)
+
+def solve_e09_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """Public wrapper for E09-03 delegating directly to _run_e09_03."""
+    return _run_e09_03(trace=trace, lang=lang)
+
+def solve_e09_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """Public wrapper for E09-04 delegating directly to _run_e09_04."""
+    return _run_e09_04(trace=trace, lang=lang)
+
+def solve_e09_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """Public wrapper for E09-05 delegating directly to _run_e09_05."""
+    return _run_e09_05(trace=trace, lang=lang)
+
+def solve_e09_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """Public wrapper for E09-06 delegating directly to _run_e09_06."""
+    return _run_e09_06(trace=trace, lang=lang)
+
+def solve_e09_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """Public wrapper for E09-07 delegating directly to _run_e09_07."""
+    return _run_e09_07(trace=trace, lang=lang)
+
+def solve_e09_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """Public wrapper for E09-08 delegating directly to _run_e09_08."""
+    return _run_e09_08(trace=trace, lang=lang)
+
+def solve_e09_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """Public wrapper for E09-09 delegating directly to _run_e09_09."""
+    return _run_e09_09(trace=trace, lang=lang)
+
+def solve_e09_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """Public wrapper for E09-10 delegating directly to _run_e09_10."""
+    return _run_e09_10(trace=trace, lang=lang)
+
+def solve_e09_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """Public wrapper for E09-11 delegating directly to _run_e09_11."""
+    return _run_e09_11(trace=trace, lang=lang)
+
+def solve_e09_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """Public wrapper for E09-12 delegating directly to _run_e09_12."""
+    return _run_e09_12(trace=trace, lang=lang)
+
+
+build_cli = _build_cli
+
+__all__ = [
+    "build_cli",
+    "main",
+    "run_all_experiments",
+    "solve_e09_01",
+    "solve_e09_02",
+    "solve_e09_03",
+    "solve_e09_04",
+    "solve_e09_05",
+    "solve_e09_06",
+    "solve_e09_07",
+    "solve_e09_08",
+    "solve_e09_09",
+    "solve_e09_10",
+    "solve_e09_11",
+    "solve_e09_12",
+]
+
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    raise SystemExit(_build_cli().main(sys.argv[1:]))

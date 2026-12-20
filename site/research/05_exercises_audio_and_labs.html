@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ba431c56a563">
+<meta name="tutorial-source-digest" content="d0a53014b2bf">
 <title>手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -920,6 +920,21 @@ window.MathJax = {
 <td style="text-align: left;">静默执行并返回结果字典，不向标准输出打印</td>
 <td style="text-align: left;">供单元测试或二次教学脚本静默调用</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>--mode</code></td>
+<td style="text-align: left;">运行模式：<code>ref</code>（默认参考实现）或 <code>student</code>（零泄露学生填空工作台）</td>
+<td style="text-align: left;"><code>--mode student --exercise E09-03</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--check-student</code></td>
+<td style="text-align: left;">校验 <code>codes/chapters/ch00..ch19/student/</code>（<code>STUDENT_TASKS</code>）填空实现（失败返回码 <code>1</code>，零真值泄露）</td>
+<td style="text-align: left;"><code>--mode student --check-student</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--param</code></td>
+<td style="text-align: left;"><code>KEY=VAL</code> 参数覆盖（支持在 <code>ref</code> 与 <code>student</code> 下复现实验变体；越界返回码 <code>2</code>）</td>
+<td style="text-align: left;"><code>--exercise E00-01 --param cf_db=15.0</code></td>
+</tr>
 </tbody>
 </table></div>
 <pre><code class="language-bash"># 0. 在仓库根目录创建并激活零 GPU 主环境
@@ -936,12 +951,15 @@ pip install -r requirements.txt
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --tier 1 --trace
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-03 --json
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --list --lang en
+# 学生填空工作台（零 oracle 泄露）与参数覆盖示例
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --mode student --check-student
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --mode ref --exercise E00-01 --param cf_db=15.0
 
-# 3. 音频盲听三步导览模式（--guide）与零写入完整性校验（--check）
-.venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide
-.venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide
-.venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide
-.venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --guide
+# 3. 音频盲听双语导览模式（--guide --lang {zh,en}）与零写入完整性校验（--check）
+.venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide --lang zh
+.venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide --lang en
+.venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide --lang zh
+.venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --guide --lang en
 .venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --check
 </code></pre>
 <blockquote>
@@ -1313,6 +1331,50 @@ pip install -r requirements.txt
 <blockquote>
 <p><strong>听觉安全与盲听提示</strong>：试听前请先调低设备音量并关闭系统自动响度均衡；多声道或双耳样本（如 <code>ch11</code>、<code>ch15</code>）建议佩戴耳机核对声像，同一实验组内所有文件均共享显式导出增益，确保响度变化忠实反映物理机制而非播放器自动增益。</p>
 </blockquote>
+<h3 id="sec-3-1">3.1 参数化改参试听工作台（码率、量化、噪声、丢包与混响/阵列）</h3>
+<p>全部 <strong>18/18</strong> 套生成器均支持 <strong><code>--guide --lang {zh,en}</code></strong> 双语导览输出（其中 <code>--lang en</code> 严格保证 <strong>0 残留 CJK</strong>）。此外，6 个核心章节生成器额外提供 <strong><code>--custom-*</code></strong> 参数化改参试听模式：在 <code>/tmp/omni_custom_audio/&lt;ch&gt;</code>（或自定义目录）导出同组共享 <code>export_gain</code> 的基线/改参 A/B 对比 16 kHz PCM16 WAV、含 <code>sha256</code> 与 <code>bytes</code> 的 <code>MANIFEST.json</code>（<strong>不写入任何捏造的 <code>mos</code> 字段</strong>）以及零外链离线 <code>index.html</code> 播放器（禁用 <code>autoplay</code> 并附 <code>.vol-warn</code> 音量提示），<strong>绝不覆盖仓库内的 112 段规范 WAV</strong>：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（章节 / 生成器 --custom-* 标志）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">章节</th>
+<th scope="col" style="text-align: left;">生成器 <code>--custom-*</code> 标志</th>
+<th scope="col" style="text-align: left;">典型改参试听命令（导出至 <code>/tmp/omni_custom_audio/&lt;ch&gt;</code>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>ch00</code></td>
+<td style="text-align: left;"><code>--custom-sr</code>, <code>--custom-bits</code>, <code>--custom-out</code></td>
+<td style="text-align: left;"><code>.venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --custom-sr 4000 --custom-bits 4 --custom-out /tmp/omni_custom_audio/ch00</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch03</code></td>
+<td style="text-align: left;"><code>--custom-q</code>, <code>--custom-fsq-levels</code>, <code>--custom-overlap-ms</code>, <code>--custom-out</code></td>
+<td style="text-align: left;"><code>.venv/bin/python -m codes.chapters.ch03.examples.generate_ch03_audio --custom-q 2 --custom-fsq-levels 4 --custom-overlap-ms 0 --custom-out /tmp/omni_custom_audio/ch03</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch05</code></td>
+<td style="text-align: left;"><code>--custom-snr-db</code>, <code>--custom-sir-db</code>, <code>--custom-out</code></td>
+<td style="text-align: left;"><code>.venv/bin/python -m codes.chapters.ch05.examples.generate_ch05_audio --custom-snr-db 0 --custom-sir-db -3 --custom-out /tmp/omni_custom_audio/ch05</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch12</code></td>
+<td style="text-align: left;"><code>--custom-loss-rate</code>, <code>--custom-burst-prob</code>, <code>--custom-out</code></td>
+<td style="text-align: left;"><code>.venv/bin/python -m codes.chapters.ch12.examples.generate_ch12_audio --custom-loss-rate 0.15 --custom-burst-prob 0.5 --custom-out /tmp/omni_custom_audio/ch12</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch13</code></td>
+<td style="text-align: left;"><code>--custom-vocoder-bits</code>, <code>--custom-ode-steps</code>, <code>--custom-out</code></td>
+<td style="text-align: left;"><code>.venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --custom-vocoder-bits 4 --custom-ode-steps 2 --custom-out /tmp/omni_custom_audio/ch13</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch15</code></td>
+<td style="text-align: left;"><code>--custom-rt60</code>, <code>--custom-oa-alpha</code>, <code>--custom-azimuth-deg</code>, <code>--custom-comb-ms</code>, <code>--custom-out</code></td>
+<td style="text-align: left;"><code>.venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio --custom-rt60 0.6 --custom-oa-alpha 0.3 --custom-azimuth-deg -60 --custom-comb-ms 10 --custom-out /tmp/omni_custom_audio/ch15</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>若参数越界或 <code>--custom-out</code> 指向仓库规范 <code>audio/</code> 目录，脚本会以返回码 <code>2</code> 拒绝执行且不改动规范 <code>MANIFEST.json</code>。</p>
 <hr />
 <h2 id="sec-4">4. 16 段 CC0 / CC-BY-4.0 真实短语音锚点治理规范（<code>[A-一手源码核验]</code>）</h2>
 <blockquote>
@@ -1332,7 +1394,7 @@ pip install -r requirements.txt
 <p><code>assets/readme/lab/</code> 目录已完整发布 <strong>6 个单文件、零构建、零 CDN、可双击离线运行的双语浏览器互动实验室</strong>：含 <strong>1 个 WebAudio <code>AudioContext</code>、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 视觉实验室</strong>（<code>lab02</code>），全部通过 <code>node assets/readme/lab/export-labs.mjs --check --verbose</code> 验证。</p>
 <p>六个实验室共享四项工程约束：暖色高对比度无障碍配色、兼容 <code>file://</code> 的 <code>?lang=zh|en</code> 实时双语切换、全部含音频实验禁用自动播放并锁定固定导出增益（附音量安全提示），以及至少一个一键触发的<strong>“关键反例”</strong>开关。其中 <strong>Lab 5</strong> 与 <strong>Lab 6</strong> 进一步面向初学者采用聚焦分页组织：<strong>Lab 5</strong> 划分为 <strong>4 个聚焦标签页</strong>逐一拆解音频强化学习四大算法，<strong>Lab 6</strong> 划分为 <strong><code>6A / 6B</code> 2 个聚焦标签页</strong>分别承载第 13 章异构量化显存与第 15 章 FOA 空间声场，避免多算法同屏堆叠造成过载。</p>
 <h3 id="sec-5-1">5.1 六大浏览器实验室与“关键反例”全景对照表</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（编号与文件路径 / 难度与分页结构）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（编号与文件路径 / 难度与分页结构）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">编号与文件路径</th>
@@ -1483,7 +1545,7 @@ node assets/readme/lab/check-labs-browser.mjs
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ba431c56a563</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d0a53014b2bf</code></div>
     </footer>
   </main>
   </div>

@@ -232,29 +232,53 @@ def generate_or_check(*, check: bool = False, out_dir: Path = AUDIO_DIR) -> int:
     return 0
 
 
-def format_listening_guide() -> str:
+def format_listening_guide(lang: str = "zh") -> str:
     """Return structured blind-listening cues and timestamps for all 6 Chapter 2 WAVs."""
+    if lang == "en":
+        return "\n".join(
+            [
+                "=== Chapter 2 Blind-Listening Guide (Shared Export Gain = 0.60, 16 kHz, 2.015 s) ===",
+                "",
+                "[Group 1: STFT -> iSTFT Hann COLA Perfect Reconstruction]",
+                "  Files: ch02_vowel_clean.wav (-14.54 dBFS) -> ch02_stft_cola_recon.wav (-14.54 dBFS)",
+                "  1. Play ch02_vowel_clean.wav first, then ch02_stft_cola_recon.wav across all four vowels (/a/-/i/-/u/-/e/) and the three crisp 10 ms plosive bursts at t = 0.50 s, 1.01 s, and 1.51 s.",
+                "  2. You should hear zero audible difference: periodic Hann STFT + WOLA iSTFT achieves machine-zero interior error (identical PCM16 SHA-256) whenever phase is retained.",
+                "  3. Any degradation in the remaining files therefore comes purely from discarding phase, coarsening Mel frequency bins, or averaging across time frames--never from STFT itself.",
+                "",
+                "[Group 2: Mel Frequency Resolution (40-Bin vs. 8-Bin Coarse Inversion)]",
+                "  Files: ch02_mel_40bin_inv.wav (-14.40 dBFS) -> ch02_mel_8bin_coarse.wav (-14.15 dBFS)",
+                "  1. Compare ch02_mel_40bin_inv.wav against ch02_vowel_clean.wav, then switch to ch02_mel_8bin_coarse.wav during the vowel glides (0.00-0.50 s and 1.02-1.50 s).",
+                "  2. With 40 Mel bins + Griffin-Lim, formant vowels stay intelligible with only mild phase-reconstruction buzz; with 8 bins, distinct formant peaks blur together into a hollow, washed-out metallic drone.",
+                "  3. Collapsing 201 linear STFT bins down to too few Mel bands destroys upper harmonic and formant separability irreversibly (matching the LSD jump in E02-04).",
+                "",
+                "[Group 3: Temporal Downsampling Rate (50 Hz vs. 12.5 Hz Naive Frame Averaging)]",
+                "  Files: ch02_stride_50hz.wav (-14.67 dBFS) -> ch02_stride_12hz.wav (-14.96 dBFS)",
+                "  1. Play ch02_stride_50hz.wav (20 ms blocks) then ch02_stride_12hz.wav (80 ms blocks), locking your attention tightly onto the three plosive bursts at t = 0.50 s, 1.01 s, and 1.51 s.",
+                "  2. At 50 Hz the consonant bursts remain snappy and separated by clean micro-silences, whereas naive 12.5 Hz (80 ms) averaging smears the 10 ms bursts into soft muffled thuds with pre/post-echo.",
+                "  3. Reaching 12.5 Hz without smearing speech transients requires learned strided Conv/AuT/codec encoders rather than naive magnitude pooling (matching E02-07 & E02-08).",
+            ]
+        )
     return "\n".join(
         [
-            "=== Chapter 2 Blind-Listening Guide (Shared Export Gain = 0.60, 16 kHz, 2.015 s) ===",
+            "=== 第 2 章盲听导览指南（组内共享导出增益 = 0.60，16 kHz，2.015 s） ===",
             "",
-            "[Group 1: STFT -> iSTFT Hann COLA Perfect Reconstruction]",
-            "  Files: ch02_vowel_clean.wav (-14.54 dBFS) -> ch02_stft_cola_recon.wav (-14.54 dBFS)",
-            "  1. Play ch02_vowel_clean.wav first, then ch02_stft_cola_recon.wav across all four vowels (/a/-/i/-/u/-/e/) and the three crisp 10 ms plosive bursts at t = 0.50 s, 1.01 s, and 1.51 s.",
-            "  2. You should hear zero audible difference: periodic Hann STFT + WOLA iSTFT achieves machine-zero interior error (identical PCM16 SHA-256) whenever phase is retained.",
-            "  3. Any degradation in the remaining files therefore comes purely from discarding phase, coarsening Mel frequency bins, or averaging across time frames—never from STFT itself.",
+            "【第 1 组：STFT -> iSTFT Hann 窗 COLA 精确重建】",
+            "  文件：ch02_vowel_clean.wav (-14.54 dBFS) -> ch02_stft_cola_recon.wav (-14.54 dBFS)",
+            "  1. 先听 ch02_vowel_clean.wav，再切换至 ch02_stft_cola_recon.wav，完整留意四个元音（/a/-/i/-/u/-/e/）以及 t = 0.50 s、1.01 s、1.51 s 处的三次 10 ms 清脆爆破音。",
+            "  2. 两者听感完全一致：在保留相位的前提下，周期 Hann 窗 STFT 与 WOLA iSTFT 达到机器零级内部重建误差（PCM16 SHA-256 完全相同）。",
+            "  3. 因此其余音频中的任何劣化，都纯粹源于丢弃相位、压缩梅尔频带或跨帧平均，而非 STFT 变换本身。",
             "",
-            "[Group 2: Mel Frequency Resolution (40-Bin vs. 8-Bin Coarse Inversion)]",
-            "  Files: ch02_mel_40bin_inv.wav (-14.40 dBFS) -> ch02_mel_8bin_coarse.wav (-14.15 dBFS)",
-            "  1. Compare ch02_mel_40bin_inv.wav against ch02_vowel_clean.wav, then switch to ch02_mel_8bin_coarse.wav during the vowel glides (0.00-0.50 s and 1.02-1.50 s).",
-            "  2. With 40 Mel bins + Griffin-Lim, formant vowels stay intelligible with only mild phase-reconstruction buzz; with 8 bins, distinct formant peaks blur together into a hollow, washed-out metallic drone.",
-            "  3. Collapsing 201 linear STFT bins down to too few Mel bands destroys upper harmonic and formant separability irreversibly (matching the LSD jump in E02-04).",
+            "【第 2 组：梅尔频率分辨率（40 通道 vs. 8 通道粗粒度伪逆重建）】",
+            "  文件：ch02_mel_40bin_inv.wav (-14.40 dBFS) -> ch02_mel_8bin_coarse.wav (-14.15 dBFS)",
+            "  1. 将 ch02_mel_40bin_inv.wav 与 ch02_vowel_clean.wav 对比，再于元音过渡段（0.00-0.50 s 与 1.02-1.50 s）切到 ch02_mel_8bin_coarse.wav。",
+            "  2. 40 通道梅尔谱配合 Griffin-Lim 仍能保留清晰可辨的共振峰与轻微相位嗡声；压缩到 8 通道后，共振峰峰值彼此模糊，变成空洞发虚的金属嗡鸣。",
+            "  3. 将 201 个线性 STFT 频点压到过少的梅尔带会不可逆地抹掉高频谐波与共振峰可分性（对应 E02-04 的 LSD 跳变）。",
             "",
-            "[Group 3: Temporal Downsampling Rate (50 Hz vs. 12.5 Hz Naive Frame Averaging)]",
-            "  Files: ch02_stride_50hz.wav (-14.67 dBFS) -> ch02_stride_12hz.wav (-14.96 dBFS)",
-            "  1. Play ch02_stride_50hz.wav (20 ms blocks) then ch02_stride_12hz.wav (80 ms blocks), locking your attention tightly onto the three plosive bursts at t = 0.50 s, 1.01 s, and 1.51 s.",
-            "  2. At 50 Hz the consonant bursts remain snappy and separated by clean micro-silences, whereas naive 12.5 Hz (80 ms) averaging smears the 10 ms bursts into soft muffled thuds with pre/post-echo.",
-            "  3. Reaching 12.5 Hz without smearing speech transients requires learned strided Conv/AuT/codec encoders rather than naive magnitude pooling (matching E02-07 & E02-08).",
+            "【第 3 组：时间下采样率（50 Hz vs. 12.5 Hz 朴素帧平均）】",
+            "  文件：ch02_stride_50hz.wav (-14.67 dBFS) -> ch02_stride_12hz.wav (-14.96 dBFS)",
+            "  1. 依次播放 ch02_stride_50hz.wav（20 ms 分块）与 ch02_stride_12hz.wav（80 ms 分块），把注意力牢牢锁定在 t = 0.50 s、1.01 s、1.51 s 的三次爆破瞬态。",
+            "  2. 50 Hz 下辅音爆破依然干脆利落且由干净的短静音隔开；而朴素 12.5 Hz（80 ms）平均会把 10 ms 爆发拖糊成带有前后回声的闷响。",
+            "  3. 若想在不糊掉瞬态的前提下压到 12.5 Hz，必须使用可学习的步幅卷积 / AuT / 编解码器而非朴素幅度池化（对应 E02-07 与 E02-08）。",
         ]
     )
 
@@ -263,9 +287,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify on-disk WAVs and MANIFEST.json byte-for-byte.")
     parser.add_argument("--guide", action="store_true", help="Print structured blind-listening instructions and timestamps.")
+    parser.add_argument("--lang", choices=("zh", "en"), default="zh", help="Language for --guide output (default: zh).")
     args = parser.parse_args(argv)
     if args.guide:
-        print(format_listening_guide())
+        print(format_listening_guide(lang=args.lang))
         return 0
     return generate_or_check(check=args.check)
 

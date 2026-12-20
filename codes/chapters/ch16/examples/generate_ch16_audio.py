@@ -203,7 +203,7 @@ def quantization_controls() -> dict[str, np.ndarray]:
     }
 
 
-def synthesize_all_ch15_assets() -> tuple[dict[str, bytes], dict]:
+def synthesize_all_ch16_assets() -> tuple[dict[str, bytes], dict]:
     """Synthesize all 6 deterministic Chapter 16 WAVs + MANIFEST dict in memory."""
     z_ref, token_path, env = _build_reference_latent_and_tokens()
 
@@ -386,6 +386,10 @@ def synthesize_all_ch15_assets() -> tuple[dict[str, bytes], dict]:
     return wav_bytes_map, manifest
 
 
+# Backward-compatible alias for any external caller
+synthesize_all_ch15_assets = synthesize_all_ch16_assets
+
+
 def _atomic_write_bytes(path: Path, data: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(prefix=".wav-", dir=path.parent)
@@ -401,7 +405,7 @@ def _atomic_write_bytes(path: Path, data: bytes) -> None:
 def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=False)
     output_dir.mkdir(parents=True, exist_ok=True)
-    wav_bytes_map, manifest = synthesize_all_ch15_assets()
+    wav_bytes_map, manifest = synthesize_all_ch16_assets()
     for fname, raw_bytes in wav_bytes_map.items():
         _atomic_write_bytes(output_dir / fname, raw_bytes)
     write_json_report(output_dir / MANIFEST_NAME, manifest)
@@ -410,7 +414,7 @@ def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
 
 def check_audio(output_dir: Path = AUDIO_DIR) -> None:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=True)
-    wav_bytes_map, expected_manifest = synthesize_all_ch15_assets()
+    wav_bytes_map, expected_manifest = synthesize_all_ch16_assets()
     actual_manifest = strict_json_loads((output_dir / MANIFEST_NAME).read_bytes())
     if not same_metadata(actual_manifest, expected_manifest):
         raise ValueError("MANIFEST.json metadata differs from deterministic generator output")
@@ -420,8 +424,34 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
-def format_listening_guide() -> str:
+def format_listening_guide(lang: str = "zh") -> str:
     """Return concise 3-sentence blind-listening guides for every Chapter 16 audio comparison pair."""
+    if lang not in ("zh", "en"):
+        raise ValueError(f"Unsupported lang: {lang!r}; expected 'zh' or 'en'")
+    if lang == "zh":
+        return "\n".join(
+            [
+                "=== 第 16 章盲听指南（单一共享导出增益，16 kHz 单声道）===",
+                "",
+                "[对比 A：干净连续参考 vs. 低码率离散单 VQ 蜂鸣伪影]",
+                "  文件：ch16_ref_clean_phrase.wav -> ch16_discrete_low_bitrate_buzz.wav",
+                "  1. 固定音量先播放 ch16_ref_clean_phrase.wav 再播放 ch16_discrete_low_bitrate_buzz.wav，跟踪 0.08-2.48 s 间五音节元音滑移（/a/ -> /i/ -> /e/ -> /u/ -> /o/）。",
+                "  2. 编码仅在 32 个槽位的第 8、16 与 25 处（从 0 计数）切换；生成器另外施加幅值取整并叠加 26 与 31 次谐波。",
+                "  3. 对照 quantization_controls() 或清单：coarse-only 与 buzz-only 在相同导出增益下将两项退化因素解耦。",
+                "",
+                "[对比 B：连续自回归暴露偏差漂移（无 sigma-VAE）vs. sigma-VAE 稳定]",
+                "  文件：ch16_cont_ar_drift_no_sigma.wav -> ch16_cont_ar_sigma_vae_stable.wav（参考：ch16_ref_clean_phrase.wav）",
+                "  1. 播放 ch16_cont_ar_drift_no_sigma.wav，重点比较前两音节 [0.08-1.02 s] 与后两音节 [1.58-2.48 s]，随后立即播放 ch16_cont_ar_sigma_vae_stable.wav。",
+                "  2. 缺乏 sigma-VAE 噪声注入（lambda_cl > 1）时，前半段尚可而下半段滚雪球般出现严重音高偏移与离流形金属粗糙感；ch16_cont_ar_sigma_vae_stable.wav 则直至末音节仍紧贴参考。",
+                "  3. 该仿真同时改变了反馈增益与附加粗糙度，并不直接测量真实训练模型的可生成时长。",
+                "",
+                "[对比 C：吸收掩码离散扩散 — 2 步粗解码 vs. 8 步迭代精化]",
+                "  文件：ch16_discrete_diff_2step.wav -> ch16_discrete_diff_8step.wav（参考：ch16_ref_clean_phrase.wav）",
+                "  1. 交替播放 ch16_discrete_diff_2step.wav 与 ch16_discrete_diff_8step.wav，重点辨听音节内部的共振峰跳变与帧间连贯度。",
+                "  2. ch16_discrete_diff_2step.wav 同时解掩码过多耦合 token，造成突兀的元音毛刺与断续音色；ch16_discrete_diff_8step.wav 则恢复平滑音节轨迹。",
+                "  3. 置信度引导的迭代解掩码借助双向上下文先锁定锚点帧，从而仅用 8 步并行迭代替代 64 步串行 AR 解码。",
+            ]
+        )
     return "\n".join(
         [
             "=== Chapter 16 Blind-Listening Guide (Single Shared Export Gain, 16 kHz Mono) ===",
@@ -451,11 +481,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
     parser.add_argument("--guide", action="store_true", help="Print concise 3-sentence blind-listening instructions")
+    parser.add_argument("--lang", choices=("zh", "en"), default="zh", help="Language for --guide output (zh or en)")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
 
     if args.guide:
-        print(format_listening_guide())
+        print(format_listening_guide(args.lang))
         return 0
 
     if args.check:

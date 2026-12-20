@@ -58,18 +58,22 @@
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --tier 1 --trace
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-03 --json
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --list --lang en
+# 学生填空工作台（codes/chapters/ch00..ch19/student/，零 oracle 泄露）与参数覆盖
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --mode student --check-student
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --mode ref --exercise E00-01 --param cf_db=15.0
 
-# 3. 音频盲听导览（--guide）、338 题目录复核、634 项单元测试与便携 CI 门禁
-.venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide
-.venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide
-.venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide
+# 3. 音频双语盲听导览（--guide --lang {zh,en}）、参数化改参试听（--custom-*）、338 题目录复核与 CI 门禁
+.venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide --lang zh
+.venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide --lang en
+.venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide --lang zh
+.venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --custom-sr 4000 --custom-bits 4 --custom-out /tmp/omni_custom_audio/ch00
 .venv/bin/python scripts/check_exercise_catalog.py --run
 .venv/bin/python scripts/review_exercises.py
 .venv/bin/python -m unittest discover -s tests -v
 .venv/bin/python scripts/run_portable_ci.py
 ```
 
-上述命令在 CPU 上离线运行，只读随书音频、插图和报告。首个音频实验默认在内存中合成元音。若在 `first_omni_lab` 命令末尾加上 `--save-wav`，程序会在当前工作目录写入 `first_vowel.wav`，**覆盖已有的同名文件**。需要保留旧录音时，请先将它另存。
+上述命令在 CPU 上离线运行，只读随书音频、插图和报告。`--mode {ref,student}` 默认 `ref`，切换至 `student` 并配合 `--check-student` 可校验 `codes/chapters/ch00..ch19/student/` 下的填空练习且不泄露参考真值。`--param KEY=VAL` 支持在 `ref` 和 `student` 模式下覆盖可调参数（越界返回码 `2`）。首个音频实验默认在内存中合成元音。若在 `first_omni_lab` 命令末尾加上 `--save-wav`，程序会在当前工作目录写入 `first_vowel.wav`，**覆盖已有的同名文件**。需要保留旧录音时，请先将它另存。
 
 Windows PowerShell 用户先设置 `$env:PYTHONUTF8 = "1"`，再将 `.venv/bin/python` 替换为 `.\.venv\Scripts\python.exe`。
 

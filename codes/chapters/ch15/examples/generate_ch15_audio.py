@@ -202,7 +202,7 @@ def _ild_db(left: np.ndarray, right: np.ndarray) -> float:
     )
 
 
-def synthesize_all_ch14_assets() -> tuple[dict[str, bytes], dict]:
+def synthesize_all_ch15_assets() -> tuple[dict[str, bytes], dict]:
     """Synthesize all 8 deterministic stereo/binaural Chapter 15 WAVs + MANIFEST."""
     rng = np.random.default_rng(SEED)
 
@@ -449,6 +449,465 @@ def synthesize_all_ch14_assets() -> tuple[dict[str, bytes], dict]:
     return wav_bytes_map, manifest
 
 
+# Backward-compatible alias for any external caller
+synthesize_all_ch14_assets = synthesize_all_ch15_assets
+
+DEFAULT_CUSTOM_OUT = Path(tempfile.gettempdir()) / "omni_custom_audio" / "ch15"
+REPO_ROOT = Path(__file__).resolve().parents[4]
+
+
+def _is_canonical_audio_dir(target: Path) -> bool:
+    """Return True if target points inside any canonical codes/chapters/*/audio or assets/audio directory."""
+    resolved = target.expanduser().resolve()
+    candidates: list[Path] = []
+    if (REPO_ROOT / "assets" / "audio").exists():
+        candidates.append((REPO_ROOT / "assets" / "audio").resolve())
+    for ch_audio in (REPO_ROOT / "codes" / "chapters").glob("ch*/audio"):
+        candidates.append(ch_audio.resolve())
+    for canon in candidates:
+        if resolved == canon or canon in resolved.parents:
+            return True
+    parts = resolved.parts
+    for idx in range(len(parts) - 1):
+        if parts[idx] == "assets" and parts[idx + 1] == "audio":
+            return True
+        if idx + 3 < len(parts) and parts[idx] == "codes" and parts[idx + 1] == "chapters" and parts[idx + 3] == "audio":
+            return True
+    return False
+
+
+def _shared_stereo_gain(pairs: dict[str, tuple[np.ndarray, np.ndarray]], target_peak: float = 0.86) -> float:
+    peak = max(
+        max(float(np.max(np.abs(l_ch))), float(np.max(np.abs(r_ch))))
+        for l_ch, r_ch in pairs.values()
+    )
+    if not math.isfinite(peak) or peak <= 0.0:
+        return 1.0
+    gain = min(target_peak / peak, 0.999 / peak)
+    return round(gain, 6)
+
+
+def _apply_custom_room_reverb(
+    sig: np.ndarray,
+    sample_rate: int,
+    rng: np.random.Generator,
+    rt60_s: float,
+) -> np.ndarray:
+    """Deterministic synthetic RIR parameterized by RT60 decay time in seconds."""
+    ir_len = max(int(0.32 * sample_rate), int(round(min(rt60_s, 1.5) * sample_rate)))
+    rir = np.zeros(ir_len, dtype=np.float64)
+    rir[0] = 1.0
+    for delay_ms, gain in ((11.0, 0.34), (19.5, -0.26), (31.0, 0.20), (47.0, -0.14)):
+        idx = int(round(delay_ms * 1e-3 * sample_rate))
+        if idx < ir_len:
+            rir[idx] += gain
+    t_ir = np.arange(ir_len, dtype=np.float64) / sample_rate
+    tail = rng.standard_normal(ir_len) * np.exp(-6.9 * t_ir / max(rt60_s, 1e-3)) * 0.045
+    tail[: int(0.025 * sample_rate)] = 0.0
+    rir += tail
+    rir /= math.sqrt(float(np.sum(rir ** 2)) + 1e-12)
+    return np.convolve(sig, rir)[: sig.size]
+
+
+def _render_custom_html_player(manifest: dict, lang: str = "zh") -> str:
+    """Render a zero-CDN, zero-auto-start, offline bilingual HTML comparison player."""
+    from html import escape
+
+    cards: list[str] = []
+    for item in manifest["files"]:
+        fname = escape(item["filename"])
+        grp = escape(item["group"])
+        gain = item["export_gain"]
+        ild = item["ild_left_minus_right_db"]
+        l_rms = item["ch0_left_rms_dbfs"]
+        r_rms = item["ch1_right_rms_dbfs"]
+        desc_zh = escape(item.get("description_zh", item["description"]))
+        desc_en = escape(item.get("description", ""))
+        metrics_parts = [f"gain={gain:.4f}", f"L={l_rms:.2f} dBFS", f"R={r_rms:.2f} dBFS", f"ILD={ild:+.2f} dB"]
+        for key in ("sar_target_db", "ab_sdr_db", "oa_sar_gain_db", "azimuth_deg", "comb_delay_ms", "speech_band_notches"):
+            if key in item:
+                metrics_parts.append(f"{key}={item[key]}")
+        metrics_str = escape(" | ".join(metrics_parts))
+        cards.append(
+            f'<div class="card" data-group="{grp}">'
+            f'<div class="meta"><span class="badge">{grp}</span> <code>{fname}</code></div>'
+            f'<p class="desc-zh">{desc_zh}</p>'
+            f'<p class="desc-en">{desc_en}</p>'
+            f'<p class="metrics">{metrics_str}</p>'
+            f'<audio controls preload="none" src="{fname}"></audio>'
+            f'</div>'
+        )
+    cards_html = "\n".join(cards)
+    init_lang = "zh" if lang == "zh" else "en"
+    return (
+        "<!doctype html>\n"
+        f'<html lang="{init_lang}">\n'
+        "<head>\n"
+        '<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+        "<title>Chapter 15 Custom Stereo/Binaural Comparison (Offline)</title>\n"
+        "<style>\n"
+        "body{font-family:system-ui,-apple-system,sans-serif;max-width:920px;margin:2rem auto;padding:0 1rem;background:#f7f8fa;color:#1b2430;}\n"
+        ".hdr{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;}\n"
+        ".vol-warn{background:#fff4d6;border:1px solid #d4a72c;border-radius:8px;padding:0.75rem 1rem;margin:1rem 0;font-size:0.95rem;}\n"
+        ".card{background:#fff;border:1px solid #d8dee6;border-radius:8px;padding:1rem;margin:0.85rem 0;}\n"
+        ".badge{display:inline-block;background:#e8eef6;color:#244875;border-radius:4px;padding:0.1rem 0.45rem;font-size:0.8rem;margin-right:0.4rem;}\n"
+        ".metrics{font-family:ui-monospace,SFMono-Regular,monospace;font-size:0.85rem;color:#3d4d61;}\n"
+        "audio{width:100%;margin-top:0.35rem;}\n"
+        "button{padding:0.35rem 0.8rem;border:1px solid #8fa3b8;border-radius:6px;background:#fff;cursor:pointer;}\n"
+        "html[lang='en'] .desc-zh, html[lang='en'] .zh{display:none;}\n"
+        "html[lang='zh'] .desc-en, html[lang='zh'] .en{display:none;}\n"
+        "</style>\n"
+        "</head>\n"
+        "<body>\n"
+        '<div class="hdr">\n'
+        '<h1><span class="zh">第 15 章自定义双耳/空间声学对比播放器</span><span class="en">Chapter 15 Custom Stereo/Binaural Comparison</span></h1>\n'
+        '<button type="button" onclick="var h=document.documentElement;h.lang=(h.lang===\'zh\'?\'en\':\'zh\');">中文 / EN</button>\n'
+        "</div>\n"
+        '<div class="vol-warn">'
+        '<span class="zh">音量与耳机提示：双耳空间对比需佩戴立体声耳机。每组使用单一共享导出增益（无逐文件归一化），请先调低音量再手动播放。零外部 CDN，零自动播放。</span>'
+        '<span class="en">Volume Warning: Stereo headphones required for FOA binaural cues. Each comparison group uses one shared export gain (no per-file peak normalization). Lower volume before pressing play. Offline, zero-CDN, zero-auto-start.</span>'
+        "</div>\n"
+        f"{cards_html}\n"
+        "</body>\n"
+        "</html>\n"
+    )
+
+
+def generate_custom_audio(
+    out_dir: Path,
+    *,
+    rt60_s: float | None = None,
+    oa_alpha: float | None = None,
+    azimuth_deg: float | None = None,
+    comb_ms: float | None = None,
+    lang: str = "zh",
+) -> dict:
+    """Synthesize parameterized Chapter 15 stereo/binaural tweak-and-listen WAVs, MANIFEST.json, and offline index.html."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rng = np.random.default_rng(SEED)
+    wav_bytes_map: dict[str, bytes] = {}
+    files_meta: list[dict] = []
+    group_gains: dict[str, float] = {}
+    diagnostics: dict[str, object] = {}
+
+    v_a = [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)]
+    v_i = [(270.0, 70.0), (2290.0, 120.0), (3010.0, 190.0)]
+    v_u = [(300.0, 75.0), (870.0, 100.0), (2240.0, 160.0)]
+    v_e = [(530.0, 80.0), (1840.0, 115.0), (2480.0, 180.0)]
+    v_o = [(570.0, 85.0), (840.0, 105.0), (2410.0, 175.0)]
+
+    if rt60_s is not None or oa_alpha is not None:
+        eff_rt60 = 0.35 if rt60_s is None else rt60_s
+        eff_alpha = 0.60 if oa_alpha is None else oa_alpha
+        phrase_syls = [
+            (0.18, 0.58, v_a, 0.85),
+            (0.64, 1.06, v_e, 0.82),
+            (1.14, 1.56, v_i, 0.84),
+            (1.68, 2.12, v_o, 0.85),
+            (2.20, 2.66, v_u, 0.82),
+            (2.72, 3.04, v_a, 0.78),
+        ]
+        clean_speech = fade_edges(
+            _synth_formant_phrase(
+                N_SAMPLES, SAMPLE_RATE, f0_base=145.0, syllables=phrase_syls, seed_offset=10
+            ),
+            SAMPLE_RATE,
+        )
+        reverb_l = _apply_custom_room_reverb(clean_speech, SAMPLE_RATE, rng, eff_rt60)
+        reverb_r = _apply_custom_room_reverb(clean_speech, SAMPLE_RATE, rng, eff_rt60)
+
+        sig_rms = float(np.sqrt(np.mean(clean_speech ** 2))) + 1e-12
+        n_common = rng.standard_normal(N_SAMPLES)
+        n_l = 0.65 * n_common + 0.76 * rng.standard_normal(N_SAMPLES)
+        n_r = 0.65 * n_common + 0.76 * rng.standard_normal(N_SAMPLES)
+        for arr in (n_l, n_r):
+            spec = np.fft.rfft(arr)
+            f = np.fft.rfftfreq(N_SAMPLES, d=1.0 / SAMPLE_RATE)
+            arr[:] = np.fft.irfft(spec / np.sqrt(1.0 + (f / 1100.0) ** 2), n=N_SAMPLES)
+            std_a = float(np.std(arr)) + 1e-12
+            arr[:] = np.tanh(arr / (2.5 * std_a)) * (2.5 * std_a)
+        noise_scale = (sig_rms * (10.0 ** (-2.0 / 20.0))) / (float(np.sqrt(np.mean(n_l ** 2))) + 1e-12)
+        n_l *= noise_scale
+        n_r *= noise_scale
+
+        y01_l = fade_edges(reverb_l + n_l, SAMPLE_RATE)
+        y01_r = fade_edges(reverb_r + n_r, SAMPLE_RATE)
+        y02_l = fade_edges(_aggressive_spectral_subtraction(y01_l, n_l), SAMPLE_RATE)
+        y02_r = fade_edges(_aggressive_spectral_subtraction(y01_r, n_r), SAMPLE_RATE)
+        y03_l = fade_edges(observation_adding_mix(y02_l, y01_l, alpha=eff_alpha), SAMPLE_RATE)
+        y03_r = fade_edges(observation_adding_mix(y02_r, y01_r, alpha=eff_alpha), SAMPLE_RATE)
+
+        total_deg_l = y01_l - clean_speech
+        opd_02 = iwamoto_opd_decompose(y02_l, clean_speech, total_deg_l)
+        opd_03 = iwamoto_opd_decompose(y03_l, clean_speech, total_deg_l)
+        ab_02 = ab_sdr_db(opd_02, lambda_art=8.0)
+        ab_03 = ab_sdr_db(opd_03, lambda_art=8.0)
+        sar_gain = round(float(opd_03["sar_target_db"]) - float(opd_02["sar_target_db"]), 3)
+        diagnostics["custom_se_opd_oa"] = {
+            "rt60_s": eff_rt60,
+            "oa_alpha": eff_alpha,
+            "aggressive_se_sar_target_db": round(float(opd_02["sar_target_db"]), 3),
+            "aggressive_se_ab_sdr_db": round(float(ab_02), 3),
+            "oa_custom_sar_target_db": round(float(opd_03["sar_target_db"]), 3),
+            "oa_custom_ab_sdr_db": round(float(ab_03), 3),
+            "oa_sar_gain_db": sar_gain,
+        }
+        raw_grp_a = {
+            "custom_01_noisy_reverb_input.wav": (y01_l, y01_r),
+            "custom_02_aggressive_se.wav": (y02_l, y02_r),
+            "custom_03_oa_custom.wav": (y03_l, y03_r),
+            "custom_04_dry_ref.wav": (clean_speech, clean_speech),
+        }
+        gain_a = _shared_stereo_gain(raw_grp_a)
+        group_gains["custom_se_opd_oa"] = gain_a
+        specs_a = [
+            (
+                "custom_01_noisy_reverb_input.wav",
+                f"Noisy reverberant stereo input (RT60={eff_rt60:.2f} s, +2 dB SNR)",
+                f"带噪混响双声道输入（RT60={eff_rt60:.2f} s，+2 dB SNR）",
+                {},
+            ),
+            (
+                "custom_02_aggressive_se.wav",
+                f"Aggressive spectral subtraction (SAR={opd_02['sar_target_db']:.2f} dB)",
+                f"激进谱减法输出（SAR={opd_02['sar_target_db']:.2f} dB）",
+                {
+                    "sar_target_db": round(float(opd_02["sar_target_db"]), 3),
+                    "ab_sdr_db": round(float(ab_02), 3),
+                },
+            ),
+            (
+                "custom_03_oa_custom.wav",
+                f"Observation Adding custom mix (alpha={eff_alpha:.2f}, SAR={opd_03['sar_target_db']:.2f} dB)",
+                f"自定义观测回混输出（alpha={eff_alpha:.2f}，SAR={opd_03['sar_target_db']:.2f} dB）",
+                {
+                    "oa_alpha": eff_alpha,
+                    "sar_target_db": round(float(opd_03["sar_target_db"]), 3),
+                    "ab_sdr_db": round(float(ab_03), 3),
+                    "oa_sar_gain_db": sar_gain,
+                },
+            ),
+            (
+                "custom_04_dry_ref.wav",
+                "Dry clean speech reference before reverb and noise",
+                "未加混响与噪声的纯净干声参考",
+                {},
+            ),
+        ]
+        for fname, desc_en, desc_zh, extra in specs_a:
+            l_ch = raw_grp_a[fname][0] * gain_a
+            r_ch = raw_grp_a[fname][1] * gain_a
+            raw_bytes = _encode_stereo_pcm16_wav_bytes(l_ch, r_ch, SAMPLE_RATE)
+            wav_bytes_map[fname] = raw_bytes
+            l_rms, l_peak = _channel_stats(l_ch)
+            r_rms, r_peak = _channel_stats(r_ch)
+            files_meta.append(
+                {
+                    "filename": fname,
+                    "group": "custom_se_opd_oa",
+                    "sample_rate": SAMPLE_RATE,
+                    "channels": 2,
+                    "channel_layout": "Ch0=Left, Ch1=Right (Stereo/Binaural)",
+                    "sample_width_bytes": 2,
+                    "n_frames": int(l_ch.size),
+                    "duration_s": round(l_ch.size / SAMPLE_RATE, 4),
+                    "export_gain": gain_a,
+                    "ch0_left_rms_dbfs": l_rms,
+                    "ch0_left_peak_dbfs": l_peak,
+                    "ch1_right_rms_dbfs": r_rms,
+                    "ch1_right_peak_dbfs": r_peak,
+                    "ild_left_minus_right_db": _ild_db(l_ch, r_ch),
+                    "bytes": len(raw_bytes),
+                    "sha256": hashlib.sha256(raw_bytes).hexdigest(),
+                    "description": desc_en,
+                    "description_zh": desc_zh,
+                    **extra,
+                }
+            )
+
+    if azimuth_deg is not None:
+        bright_syls = [
+            (0.18, 0.58, [(730.0, 90.0), (1490.0, 120.0), (2640.0, 180.0)], 0.85),
+            (0.64, 1.06, [(530.0, 80.0), (1890.0, 120.0), (2880.0, 180.0)], 0.84),
+            (1.14, 1.56, [(320.0, 75.0), (2290.0, 120.0), (3110.0, 190.0)], 0.85),
+            (1.68, 2.12, [(610.0, 85.0), (1650.0, 120.0), (2710.0, 180.0)], 0.85),
+            (2.20, 2.66, [(450.0, 80.0), (1980.0, 120.0), (2950.0, 190.0)], 0.84),
+            (2.72, 3.04, [(700.0, 90.0), (1750.0, 120.0), (2780.0, 180.0)], 0.80),
+        ]
+        spatial_speech = _synth_formant_phrase(
+            N_SAMPLES, SAMPLE_RATE, f0_base=195.0, syllables=bright_syls, seed_offset=20
+        )
+        spatial_speech = np.diff(spatial_speech, prepend=0.0) * 0.65 + 0.55 * spatial_speech
+        spatial_speech /= float(np.max(np.abs(spatial_speech))) + 1e-12
+        foa_custom = encode_foa_ambix(spatial_speech, azimuth_deg=azimuth_deg, elevation_deg=0.0)
+        foa_mono = np.vstack([foa_custom[0:1], np.zeros((3, N_SAMPLES), dtype=np.float64)])
+        yc_l, yc_r = decode_foa_to_binaural(foa_custom, sample_rate=SAMPLE_RATE)
+        ym_l, ym_r = decode_foa_to_binaural(foa_mono, sample_rate=SAMPLE_RATE)
+        yc_l, yc_r = fade_edges(yc_l, SAMPLE_RATE), fade_edges(yc_r, SAMPLE_RATE)
+        ym_l, ym_r = fade_edges(ym_l, SAMPLE_RATE), fade_edges(ym_r, SAMPLE_RATE)
+        raw_grp_b = {
+            "custom_05_foa_custom_az.wav": (yc_l, yc_r),
+            "custom_06_foa_mono_collapse.wav": (ym_l, ym_r),
+        }
+        gain_b = _shared_stereo_gain(raw_grp_b)
+        group_gains["custom_foa_binaural"] = gain_b
+        ild_custom = _ild_db(yc_l, yc_r)
+        diagnostics["custom_foa_azimuth"] = {
+            "azimuth_deg": azimuth_deg,
+            "ild_left_minus_right_db": ild_custom,
+            "mono_collapse_ild_db": _ild_db(ym_l, ym_r),
+        }
+        specs_b = [
+            (
+                "custom_05_foa_custom_az.wav",
+                f"AmbiX FOA decoded to binaural headphones at azimuth={azimuth_deg:+.1f} deg (ILD={ild_custom:+.2f} dB)",
+                f"AmbiX FOA 双耳解码（方位角={azimuth_deg:+.1f}°，ILD={ild_custom:+.2f} dB）",
+                {"azimuth_deg": azimuth_deg},
+            ),
+            (
+                "custom_06_foa_mono_collapse.wav",
+                "Mono W_FOA collapse (Y=Z=X=0, spatial cues destroyed)",
+                "单声道 W_FOA 坍缩对照（Y=Z=X=0，空间定位线索丢失）",
+                {"azimuth_deg": 0.0},
+            ),
+        ]
+        for fname, desc_en, desc_zh, extra in specs_b:
+            l_ch = raw_grp_b[fname][0] * gain_b
+            r_ch = raw_grp_b[fname][1] * gain_b
+            raw_bytes = _encode_stereo_pcm16_wav_bytes(l_ch, r_ch, SAMPLE_RATE)
+            wav_bytes_map[fname] = raw_bytes
+            l_rms, l_peak = _channel_stats(l_ch)
+            r_rms, r_peak = _channel_stats(r_ch)
+            files_meta.append(
+                {
+                    "filename": fname,
+                    "group": "custom_foa_binaural",
+                    "sample_rate": SAMPLE_RATE,
+                    "channels": 2,
+                    "channel_layout": "Ch0=Left, Ch1=Right (Stereo/Binaural)",
+                    "sample_width_bytes": 2,
+                    "n_frames": int(l_ch.size),
+                    "duration_s": round(l_ch.size / SAMPLE_RATE, 4),
+                    "export_gain": gain_b,
+                    "ch0_left_rms_dbfs": l_rms,
+                    "ch0_left_peak_dbfs": l_peak,
+                    "ch1_right_rms_dbfs": r_rms,
+                    "ch1_right_peak_dbfs": r_peak,
+                    "ild_left_minus_right_db": _ild_db(l_ch, r_ch),
+                    "bytes": len(raw_bytes),
+                    "sha256": hashlib.sha256(raw_bytes).hexdigest(),
+                    "description": desc_en,
+                    "description_zh": desc_zh,
+                    **extra,
+                }
+            )
+
+    if comb_ms is not None:
+        half_syls = [
+            (0.10, 0.48, v_a, 0.84),
+            (0.54, 0.94, v_e, 0.84),
+            (1.00, 1.42, v_i, 0.82),
+        ]
+        dry_seg = _synth_formant_phrase(N_SAMPLES, SAMPLE_RATE, f0_base=155.0, syllables=half_syls, seed_offset=30)
+        g_proc = 0.85
+        d_ref_samp = max(1, int(round(0.002 * SAMPLE_RATE)))
+        d_custom_samp = max(1, int(round(comb_ms * 1e-3 * SAMPLE_RATE)))
+        ref_comb = dry_seg.copy()
+        if d_ref_samp < N_SAMPLES:
+            ref_comb[d_ref_samp:] += g_proc * dry_seg[:-d_ref_samp]
+        custom_comb = dry_seg.copy()
+        if d_custom_samp < N_SAMPLES:
+            custom_comb[d_custom_samp:] += g_proc * dry_seg[:-d_custom_samp]
+        ref_comb = fade_edges(ref_comb, SAMPLE_RATE)
+        custom_comb = fade_edges(custom_comb, SAMPLE_RATE)
+        raw_grp_c = {
+            "custom_07_comb_ref_2ms.wav": (ref_comb, ref_comb),
+            "custom_08_comb_custom.wav": (custom_comb, custom_comb),
+        }
+        gain_c = _shared_stereo_gain(raw_grp_c)
+        group_gains["custom_hearing_aid_comb"] = gain_c
+        m_ref = comb_filter_metrics(2.0, direct_gain=1.0, processed_gain=g_proc)
+        m_cust = comb_filter_metrics(comb_ms, direct_gain=1.0, processed_gain=g_proc)
+        diagnostics["custom_comb"] = {
+            "comb_delay_ms": comb_ms,
+            "ref_2ms_speech_band_notches": m_ref["speech_band_notches"],
+            "custom_speech_band_notches": m_cust["speech_band_notches"],
+        }
+        specs_c = [
+            (
+                "custom_07_comb_ref_2ms.wav",
+                f"Reference 2.0 ms open-fit delay ({m_ref['speech_band_notches']} speech-band notches)",
+                f"参考 2.0 ms 开放式助听器延迟（{m_ref['speech_band_notches']} 个语音频带陷波）",
+                {"comb_delay_ms": 2.0, "speech_band_notches": m_ref["speech_band_notches"]},
+            ),
+            (
+                "custom_08_comb_custom.wav",
+                f"Custom {comb_ms:.2f} ms open-fit delay ({m_cust['speech_band_notches']} speech-band notches)",
+                f"自定义 {comb_ms:.2f} ms 开放式助听器延迟（{m_cust['speech_band_notches']} 个语音频带陷波）",
+                {"comb_delay_ms": comb_ms, "speech_band_notches": m_cust["speech_band_notches"]},
+            ),
+        ]
+        for fname, desc_en, desc_zh, extra in specs_c:
+            l_ch = raw_grp_c[fname][0] * gain_c
+            r_ch = raw_grp_c[fname][1] * gain_c
+            raw_bytes = _encode_stereo_pcm16_wav_bytes(l_ch, r_ch, SAMPLE_RATE)
+            wav_bytes_map[fname] = raw_bytes
+            l_rms, l_peak = _channel_stats(l_ch)
+            r_rms, r_peak = _channel_stats(r_ch)
+            files_meta.append(
+                {
+                    "filename": fname,
+                    "group": "custom_hearing_aid_comb",
+                    "sample_rate": SAMPLE_RATE,
+                    "channels": 2,
+                    "channel_layout": "Ch0=Left, Ch1=Right (Stereo/Binaural)",
+                    "sample_width_bytes": 2,
+                    "n_frames": int(l_ch.size),
+                    "duration_s": round(l_ch.size / SAMPLE_RATE, 4),
+                    "export_gain": gain_c,
+                    "ch0_left_rms_dbfs": l_rms,
+                    "ch0_left_peak_dbfs": l_peak,
+                    "ch1_right_rms_dbfs": r_rms,
+                    "ch1_right_peak_dbfs": r_peak,
+                    "ild_left_minus_right_db": _ild_db(l_ch, r_ch),
+                    "bytes": len(raw_bytes),
+                    "sha256": hashlib.sha256(raw_bytes).hexdigest(),
+                    "description": desc_en,
+                    "description_zh": desc_zh,
+                    **extra,
+                }
+            )
+
+    manifest = {
+        "schema_version": "1.0",
+        "chapter": "ch15",
+        "mode": "custom",
+        "license": "MIT",
+        "generator": "codes/chapters/ch15/examples/generate_ch15_audio.py",
+        "generator_inputs": input_digests(INPUTS),
+        "custom_parameters": {
+            "rt60_s": rt60_s,
+            "oa_alpha": oa_alpha,
+            "azimuth_deg": azimuth_deg,
+            "comb_ms": comb_ms,
+        },
+        "seed": SEED,
+        "sample_rate": SAMPLE_RATE,
+        "channels": 2,
+        "channel_layout": "Ch0=Left, Ch1=Right (Stereo/Binaural)",
+        "shared_group_gains": group_gains,
+        "diagnostics": diagnostics,
+        "files": files_meta,
+    }
+    for fname, raw_bytes in wav_bytes_map.items():
+        _atomic_write_bytes(out_dir / fname, raw_bytes)
+    write_json_report(out_dir / MANIFEST_NAME, manifest)
+    html_text = _render_custom_html_player(manifest, lang=lang)
+    _atomic_write_bytes(out_dir / "index.html", html_text.encode("utf-8"))
+    return manifest
+
+
 def _atomic_write_bytes(path: Path, data: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(prefix=".wav-", dir=path.parent)
@@ -464,7 +923,7 @@ def _atomic_write_bytes(path: Path, data: bytes) -> None:
 def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=False)
     output_dir.mkdir(parents=True, exist_ok=True)
-    wav_bytes_map, manifest = synthesize_all_ch14_assets()
+    wav_bytes_map, manifest = synthesize_all_ch15_assets()
     for fname, raw_bytes in wav_bytes_map.items():
         _atomic_write_bytes(output_dir / fname, raw_bytes)
     write_json_report(output_dir / MANIFEST_NAME, manifest)
@@ -473,7 +932,7 @@ def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
 
 def check_audio(output_dir: Path = AUDIO_DIR) -> None:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=True)
-    wav_bytes_map, expected_manifest = synthesize_all_ch14_assets()
+    wav_bytes_map, expected_manifest = synthesize_all_ch15_assets()
     actual_manifest = strict_json_loads((output_dir / MANIFEST_NAME).read_bytes())
     if not same_metadata(actual_manifest, expected_manifest):
         raise ValueError("MANIFEST.json metadata differs from deterministic generator output")
@@ -483,10 +942,36 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
-def format_listening_guide() -> str:
+def format_listening_guide(lang: str = "zh") -> str:
     """Return concise 3-sentence blind-listening guides for every Chapter 15 stereo/binaural audio group."""
+    if lang not in ("zh", "en"):
+        raise ValueError(f"Unsupported lang: {lang!r}; expected 'zh' or 'en'")
     # EXPECTED_WAVS follows the listening order and also defines the asset contract.
     clips = EXPECTED_WAVS
+    if lang == "zh":
+        return "\n".join(
+            [
+                "=== 第 15 章盲听指南（组内共享增益，16 kHz 立体声/双耳）===",
+                "",
+                "[组 A：SE-ASR OPD 失配、观测回混（OA）与干声参考]",
+                f"  文件：{clips[0]} -> {clips[1]} -> {clips[2]} -> {clips[3]}",
+                f"  1. 佩戴耳机并保持音量不变，按顺序播放 {clips[0]} 至 {clips[3]}，同时比较背景室内混响噪声与 0.18-3.04 s 六个元音音节的清晰度。",
+                f"  2. 注意 {clips[1]} 虽压制了稳态噪声，却引入颤动“音乐噪声”与被挖空的频谱孔洞；而 {clips[2]}（Observation Adding，alpha=0.60）平滑掩蔽了非线性伪影并将 SAR 提升 >4 dB。",
+                f"  3. 将 {clips[2]} 与原始干声参考 {clips[3]} 对比；后者仅展示理想上界，并非生成式增强模型的输出。",
+                "",
+                "[组 B：双耳 AmbiX FOA 空间定位 vs. 单声道混缩坍缩（必须佩戴耳机）]",
+                f"  文件：{clips[4]} -> {clips[5]} -> {clips[6]}",
+                f"  1. 戴上立体声耳机，在舒适音量下交替播放 {clips[4]}（+45° 左侧）、{clips[5]}（-45° 右侧）与 {clips[6]}（单声道 W_FOA 坍缩）。",
+                f"  2. {clips[4]} 中明亮的共振峰短句牢牢锁定在左侧（+3.17 dB ILD，+0.38 ms ITD），{clips[5]} 对称镜像到右侧（-3.17 dB ILD），而 {clips[6]} 瞬间坍缩至颅内正中（0.00 dB ILD，0.00 ms ITD）。",
+                "  3. 将 (Y, Z, X) 偶极子通道清零会彻底摧毁方向 Fisher 信息，证明 Spatial-Omni 前端必须保留相位相干的 4 通道 FOA 而非单声道下混。",
+                "",
+                "[组 C：开放式助听器 <5 ms 梳状滤波墙（同段内 12 ms vs. 2 ms A/B 对比）]",
+                f"  文件：{clips[7]}",
+                f"  1. 完整连续播放 {clips[7]}，直接对比前三音节 [0.10-1.432 s]（12 ms 处理延迟）与完全相同的重复段 [1.78-3.102 s]（2 ms 处理延迟）。",
+                "  2. 前半段因 300-4000 Hz 范围内 44 条密集相消陷波而呈现明显的空洞金属“铁皮管”听感；后半段仅剩 7 条宽缓波纹，音色立即敞亮自然。",
+                "  3. 两组对比仅隔离了增益 0.85 的单次拷贝延迟差异，不能用于确定个体感知阈值。",
+            ]
+        )
     return "\n".join(
         [
             "=== Chapter 15 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz Stereo/Binaural) ===",
@@ -512,6 +997,13 @@ def format_listening_guide() -> str:
     )
 
 
+def _validate_float_range(parser: argparse.ArgumentParser, name: str, val: float | None, lo: float, hi: float) -> None:
+    if val is None:
+        return
+    if not math.isfinite(val) or not (lo <= val <= hi):
+        parser.error(f"{name} must be finite and in [{lo}, {hi}], got {val}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -524,12 +1016,60 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Print concise 3-sentence blind-listening instructions for all 3 audio groups",
     )
+    parser.add_argument(
+        "--lang",
+        choices=("zh", "en"),
+        default="zh",
+        help="Language for --guide and custom HTML player (zh or en)",
+    )
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
+    parser.add_argument("--custom-rt60", type=float, default=None, help="Synthetic room RT60 in [0.05, 1.50] s")
+    parser.add_argument("--custom-oa-alpha", type=float, default=None, help="Observation Adding alpha in [0.0, 1.0]")
+    parser.add_argument("--custom-azimuth-deg", type=float, default=None, help="FOA horizontal azimuth in [-180.0, 180.0] deg")
+    parser.add_argument("--custom-comb-ms", type=float, default=None, help="Open-fit comb-filtering delay in [0.5, 25.0] ms")
+    parser.add_argument(
+        "--custom-out",
+        type=Path,
+        default=None,
+        help=f"Output directory for custom mode (default: {DEFAULT_CUSTOM_OUT})",
+    )
     args = parser.parse_args(argv)
 
+    has_custom_param = any(
+        v is not None for v in (args.custom_rt60, args.custom_oa_alpha, args.custom_azimuth_deg, args.custom_comb_ms)
+    )
+    if args.check and (has_custom_param or args.custom_out is not None):
+        parser.error("--check cannot be combined with --custom-* options")
+
+    _validate_float_range(parser, "--custom-rt60", args.custom_rt60, 0.05, 1.50)
+    _validate_float_range(parser, "--custom-oa-alpha", args.custom_oa_alpha, 0.0, 1.0)
+    _validate_float_range(parser, "--custom-azimuth-deg", args.custom_azimuth_deg, -180.0, 180.0)
+    _validate_float_range(parser, "--custom-comb-ms", args.custom_comb_ms, 0.5, 25.0)
+
     if args.guide:
-        print(format_listening_guide())
+        print(format_listening_guide(args.lang))
         return 0
+
+    if has_custom_param:
+        out_dir = args.custom_out if args.custom_out is not None else DEFAULT_CUSTOM_OUT
+        if _is_canonical_audio_dir(out_dir):
+            parser.error(f"--custom-out refuses canonical audio directory: {out_dir}")
+        manifest = generate_custom_audio(
+            out_dir,
+            rt60_s=args.custom_rt60,
+            oa_alpha=args.custom_oa_alpha,
+            azimuth_deg=args.custom_azimuth_deg,
+            comb_ms=args.custom_comb_ms,
+            lang=args.lang,
+        )
+        print(
+            f"[OK] Generated {len(manifest['files'])} custom stereo/binaural WAV files + {MANIFEST_NAME} + index.html in {out_dir}"
+        )
+        print(f"  Diagnostics: {manifest['diagnostics']}")
+        return 0
+
+    if args.custom_out is not None:
+        parser.error("--custom-out requires at least one of --custom-rt60, --custom-oa-alpha, --custom-azimuth-deg, or --custom-comb-ms")
 
     if args.check:
         try:

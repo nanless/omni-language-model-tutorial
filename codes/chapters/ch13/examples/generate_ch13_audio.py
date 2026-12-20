@@ -202,7 +202,7 @@ def _signal_stats(sig: np.ndarray) -> tuple[float, float]:
     return round(20.0 * math.log10(rms), 3), round(20.0 * math.log10(peak), 3)
 
 
-def synthesize_all_ch12_assets() -> tuple[dict[str, bytes], dict]:
+def synthesize_all_ch13_assets() -> tuple[dict[str, bytes], dict]:
     """Synthesize all 8 deterministic Chapter 13 WAV demos + MANIFEST dict in memory."""
     v_a = [(720.0, 90.0), (1120.0, 115.0), (2450.0, 175.0)]
     v_i = [(290.0, 70.0), (2280.0, 125.0), (2980.0, 190.0)]
@@ -414,6 +414,351 @@ def synthesize_all_ch12_assets() -> tuple[dict[str, bytes], dict]:
     return wav_bytes_map, manifest
 
 
+# Backward-compatible alias for any external caller
+synthesize_all_ch12_assets = synthesize_all_ch13_assets
+
+DEFAULT_CUSTOM_OUT = Path(tempfile.gettempdir()) / "omni_custom_audio" / "ch13"
+REPO_ROOT = Path(__file__).resolve().parents[4]
+
+
+def _is_canonical_audio_dir(target: Path) -> bool:
+    """Return True if target points inside any canonical codes/chapters/*/audio or assets/audio directory."""
+    resolved = target.expanduser().resolve()
+    candidates: list[Path] = []
+    if (REPO_ROOT / "assets" / "audio").exists():
+        candidates.append((REPO_ROOT / "assets" / "audio").resolve())
+    for ch_audio in (REPO_ROOT / "codes" / "chapters").glob("ch*/audio"):
+        candidates.append(ch_audio.resolve())
+    for canon in candidates:
+        if resolved == canon or canon in resolved.parents:
+            return True
+    parts = resolved.parts
+    for idx in range(len(parts) - 1):
+        if parts[idx] == "assets" and parts[idx + 1] == "audio":
+            return True
+        if idx + 3 < len(parts) and parts[idx] == "codes" and parts[idx + 1] == "chapters" and parts[idx + 3] == "audio":
+            return True
+    return False
+
+
+def _compute_sqnr_db(ref: np.ndarray, test: np.ndarray) -> float:
+    p_ref = float(np.sum(ref.astype(np.float64) ** 2))
+    p_err = float(np.sum((ref.astype(np.float64) - test.astype(np.float64)) ** 2))
+    return round(10.0 * math.log10(max(p_ref, 1e-18) / max(p_err, 1e-18)), 3)
+
+
+def _shared_gain_for_group(signals: dict[str, np.ndarray], target_peak: float = 0.85) -> float:
+    peak = max(float(np.max(np.abs(s))) for s in signals.values())
+    if not math.isfinite(peak) or peak <= 0.0:
+        return 1.0
+    gain = min(target_peak / peak, 0.999 / peak)
+    return round(gain, 6)
+
+
+def _render_custom_html_player(manifest: dict, lang: str = "zh") -> str:
+    """Render a zero-CDN, zero-auto-start, offline bilingual HTML comparison player."""
+    from html import escape
+
+    cards: list[str] = []
+    for item in manifest["files"]:
+        fname = escape(item["filename"])
+        grp = escape(item["group"])
+        gain = item["export_gain"]
+        rms = item["rms_dbfs"]
+        peak = item["peak_dbfs"]
+        desc_zh = escape(item.get("description_zh", item["description"]))
+        desc_en = escape(item.get("description", ""))
+        metrics_parts = [f"gain={gain:.4f}", f"RMS={rms:.2f} dBFS", f"peak={peak:.2f} dBFS"]
+        for key in ("sqnr_db", "si_sdr_db", "si_sdr_vs_16step_db", "hf_buzz_db", "mean_latent_l2_err"):
+            if key in item:
+                metrics_parts.append(f"{key}={item[key]}")
+        metrics_str = escape(" | ".join(metrics_parts))
+        cards.append(
+            f'<div class="card" data-group="{grp}">'
+            f'<div class="meta"><span class="badge">{grp}</span> <code>{fname}</code></div>'
+            f'<p class="desc-zh">{desc_zh}</p>'
+            f'<p class="desc-en">{desc_en}</p>'
+            f'<p class="metrics">{metrics_str}</p>'
+            f'<audio controls preload="none" src="{fname}"></audio>'
+            f'</div>'
+        )
+    cards_html = "\n".join(cards)
+    init_lang = "zh" if lang == "zh" else "en"
+    return (
+        "<!doctype html>\n"
+        f'<html lang="{init_lang}">\n'
+        "<head>\n"
+        '<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+        "<title>Chapter 13 Custom Audio Comparison (Offline)</title>\n"
+        "<style>\n"
+        "body{font-family:system-ui,-apple-system,sans-serif;max-width:920px;margin:2rem auto;padding:0 1rem;background:#f7f8fa;color:#1b2430;}\n"
+        ".hdr{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;}\n"
+        ".vol-warn{background:#fff4d6;border:1px solid #d4a72c;border-radius:8px;padding:0.75rem 1rem;margin:1rem 0;font-size:0.95rem;}\n"
+        ".card{background:#fff;border:1px solid #d8dee6;border-radius:8px;padding:1rem;margin:0.85rem 0;}\n"
+        ".badge{display:inline-block;background:#e8eef6;color:#244875;border-radius:4px;padding:0.1rem 0.45rem;font-size:0.8rem;margin-right:0.4rem;}\n"
+        ".metrics{font-family:ui-monospace,SFMono-Regular,monospace;font-size:0.85rem;color:#3d4d61;}\n"
+        "audio{width:100%;margin-top:0.35rem;}\n"
+        "button{padding:0.35rem 0.8rem;border:1px solid #8fa3b8;border-radius:6px;background:#fff;cursor:pointer;}\n"
+        "html[lang='en'] .desc-zh, html[lang='en'] .zh{display:none;}\n"
+        "html[lang='zh'] .desc-en, html[lang='zh'] .en{display:none;}\n"
+        "</style>\n"
+        "</head>\n"
+        "<body>\n"
+        '<div class="hdr">\n'
+        '<h1><span class="zh">第 13 章自定义声学对比播放器</span><span class="en">Chapter 13 Custom Audio Comparison</span></h1>\n'
+        '<button type="button" onclick="var h=document.documentElement;h.lang=(h.lang===\'zh\'?\'en\':\'zh\');">中文 / EN</button>\n'
+        "</div>\n"
+        '<div class="vol-warn">'
+        '<span class="zh">音量安全提示：组内已使用单一共享导出增益（无逐文件归一化），请先调低耳机音量再手动播放。零外部 CDN，零自动播放。</span>'
+        '<span class="en">Volume Warning: Each comparison group uses one shared export gain (no per-file peak normalization). Lower headphone volume before pressing play. Offline, zero-CDN, zero-auto-start.</span>'
+        "</div>\n"
+        f"{cards_html}\n"
+        "</body>\n"
+        "</html>\n"
+    )
+
+
+def generate_custom_audio(
+    out_dir: Path,
+    *,
+    vocoder_bits: int | None = None,
+    ode_steps: int | None = None,
+    lang: str = "zh",
+) -> dict:
+    """Synthesize parameterized Chapter 13 tweak-and-listen WAVs, MANIFEST.json, and offline index.html."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    wav_bytes_map: dict[str, bytes] = {}
+    files_meta: list[dict] = []
+    group_gains: dict[str, float] = {}
+    diagnostics: dict[str, object] = {}
+
+    if vocoder_bits is not None:
+        v_a = [(720.0, 90.0), (1120.0, 115.0), (2450.0, 175.0)]
+        v_i = [(290.0, 70.0), (2280.0, 125.0), (2980.0, 190.0)]
+        v_e = [(520.0, 80.0), (1860.0, 115.0), (2520.0, 180.0)]
+        v_u = [(320.0, 75.0), (880.0, 105.0), (2260.0, 165.0)]
+        v_o = [(560.0, 85.0), (860.0, 105.0), (2420.0, 175.0)]
+        ref_fp32 = fade_edges(
+            _synthesize_rich_speech(
+                N_SAMPLES,
+                SAMPLE_RATE,
+                f0_base=142.0,
+                syllables=[
+                    (0.08, 0.52, v_a, 5500.0),
+                    (0.58, 1.02, v_i, 4300.0),
+                    (1.10, 1.54, v_e, 5700.0),
+                    (1.62, 2.04, v_u, 4400.0),
+                    (2.12, 2.48, v_o, None),
+                ],
+                seed_offset=1,
+            ),
+            SAMPLE_RATE,
+        )
+        mixed_res = simulate_vocoder_quant_cliff(
+            ref_fp32, sample_rate=SAMPLE_RATE, bits_inner=8, bits_tail=32, snake_alpha=5.0
+        )
+        custom_res = simulate_vocoder_quant_cliff(
+            ref_fp32, sample_rate=SAMPLE_RATE, bits_inner=8, bits_tail=vocoder_bits, snake_alpha=5.0
+        )
+        mixed_sig = fade_edges(np.asarray(mixed_res["waveform"], dtype=np.float64), SAMPLE_RATE)
+        custom_sig = fade_edges(np.asarray(custom_res["waveform"], dtype=np.float64), SAMPLE_RATE)
+        raw_grp_a = {
+            "custom_ref_fp32_speech.wav": ref_fp32,
+            "custom_vocoder_mixed_int8_fp32tail.wav": mixed_sig,
+            f"custom_vocoder_tail_{vocoder_bits}bit.wav": custom_sig,
+        }
+        gain_a = _shared_gain_for_group(raw_grp_a)
+        group_gains["custom_vocoder_quant_cliff"] = gain_a
+        diagnostics["custom_vocoder_bits"] = {
+            "bits_inner": 8,
+            "bits_tail": vocoder_bits,
+            "mixed_sqnr_db": _compute_sqnr_db(ref_fp32, mixed_sig),
+            "custom_sqnr_db": _compute_sqnr_db(ref_fp32, custom_sig),
+            "custom_si_sdr_db": round(float(custom_res["si_sdr_db"]), 3),
+            "custom_hf_buzz_db": round(float(custom_res["hf_buzz_db"]), 3),
+        }
+        specs_a = [
+            (
+                "custom_ref_fp32_speech.wav",
+                "16 kHz FP32 reference speech with 4.3-5.7 kHz sibilants and pure /o/ tail",
+                "16 kHz FP32 参考语音（含 4.3-5.7 kHz 擦音与纯净 /o/ 尾音）",
+                {},
+            ),
+            (
+                "custom_vocoder_mixed_int8_fp32tail.wav",
+                "Mixed INT8 inner + FP32 tail baseline vocoder",
+                "混合精度声码器基线（内层 INT8 + 尾部 FP32）",
+                {
+                    "sqnr_db": _compute_sqnr_db(ref_fp32, mixed_sig),
+                    "si_sdr_db": round(float(mixed_res["si_sdr_db"]), 3),
+                    "hf_buzz_db": round(float(mixed_res["hf_buzz_db"]), 3),
+                },
+            ),
+            (
+                f"custom_vocoder_tail_{vocoder_bits}bit.wav",
+                f"Custom vocoder (INT8 inner + {vocoder_bits}-bit quantized tail)",
+                f"自定义声码器（内层 INT8 + 尾部 {vocoder_bits}-bit 量化）",
+                {
+                    "sqnr_db": _compute_sqnr_db(ref_fp32, custom_sig),
+                    "si_sdr_db": round(float(custom_res["si_sdr_db"]), 3),
+                    "hf_buzz_db": round(float(custom_res["hf_buzz_db"]), 3),
+                },
+            ),
+        ]
+        for fname, desc_en, desc_zh, extra in specs_a:
+            sig = raw_grp_a[fname] * gain_a
+            raw_bytes = _encode_pcm16_wav_bytes(sig, SAMPLE_RATE)
+            wav_bytes_map[fname] = raw_bytes
+            rms_db, peak_db = _signal_stats(sig)
+            entry = {
+                "filename": fname,
+                "group": "custom_vocoder_quant_cliff",
+                "sample_rate": SAMPLE_RATE,
+                "channels": 1,
+                "sample_width_bytes": 2,
+                "n_samples": int(sig.size),
+                "duration_s": round(sig.size / SAMPLE_RATE, 4),
+                "export_gain": gain_a,
+                "rms_dbfs": rms_db,
+                "peak_dbfs": peak_db,
+                "bytes": len(raw_bytes),
+                "sha256": hashlib.sha256(raw_bytes).hexdigest(),
+                "description": desc_en,
+                "description_zh": desc_zh,
+                **extra,
+            }
+            files_meta.append(entry)
+
+    if ode_steps is not None:
+        target_latents = [
+            np.array([0.82, -0.95]),
+            np.array([-1.05, 1.15]),
+            np.array([-0.10, 0.45]),
+            np.array([-0.92, -1.10]),
+            np.array([0.22, -1.18]),
+        ]
+        z0_latents = [
+            np.array([-1.30, 1.05]),
+            np.array([1.25, -1.10]),
+            np.array([1.10, -1.25]),
+            np.array([1.20, 1.15]),
+            np.array([-1.15, 1.25]),
+        ]
+        omega_ode, decay_ode = 2.6, 1.5
+        pts_16, pts_custom, pts_mf2 = [], [], []
+        err_custom_list, err_mf2_list = [], []
+        for z0, zt in zip(z0_latents, target_latents):
+            exact_end = curved_flow_exact_map(z0, 0.0, 1.0, zt, omega=omega_ode, decay=decay_ode)
+            v_fn = lambda z, tau, _zt=zt: curved_flow_velocity(z, tau, _zt, omega=omega_ode, decay=decay_ode)
+            pts_16.append(integrate_ode_midpoint(z0, v_fn, n_steps=16)[-1])
+            end_custom = integrate_ode_euler(z0, v_fn, n_steps=ode_steps)[-1]
+            z_half = z0 + 0.5 * shortcut_forward_avg_velocity(z0, 0.0, 0.5, zt, omega=omega_ode, decay=decay_ode)
+            end_mf2 = z_half + 0.5 * shortcut_forward_avg_velocity(z_half, 0.5, 0.5, zt, omega=omega_ode, decay=decay_ode)
+            pts_custom.append(end_custom)
+            pts_mf2.append(end_mf2)
+            err_custom_list.append(float(np.linalg.norm(end_custom - exact_end)))
+            err_mf2_list.append(float(np.linalg.norm(end_mf2 - exact_end)))
+
+        ode_16 = fade_edges(_synthesize_ode_formant_clip(pts_16), SAMPLE_RATE)
+        ode_custom = fade_edges(_synthesize_ode_formant_clip(pts_custom), SAMPLE_RATE)
+        ode_mf2 = fade_edges(_synthesize_ode_formant_clip(pts_mf2), SAMPLE_RATE)
+        custom_fname = f"custom_ode_euler_{ode_steps}step.wav"
+        raw_grp_c = {
+            "custom_ode_16step_ref.wav": ode_16,
+            custom_fname: ode_custom,
+            "custom_ode_meanflow_2step.wav": ode_mf2,
+        }
+        gain_c = _shared_gain_for_group(raw_grp_c)
+        group_gains["custom_fewstep_ode"] = gain_c
+        diagnostics["custom_ode_steps"] = {
+            "n_steps": ode_steps,
+            "custom_euler_sqnr_db": _compute_sqnr_db(ode_16, ode_custom),
+            "custom_euler_sisdr_db": round(compute_si_sdr_db(ode_16, ode_custom), 3),
+            "custom_euler_hf_buzz_db": round(high_freq_buzz_ratio_db(ode_16, ode_custom, SAMPLE_RATE), 3),
+            "custom_euler_mean_latent_l2_err": round(float(np.mean(err_custom_list)), 6),
+            "meanflow_2step_sisdr_db": round(compute_si_sdr_db(ode_16, ode_mf2), 3),
+            "meanflow_2step_mean_latent_l2_err": round(float(np.mean(err_mf2_list)), 6),
+        }
+        specs_c = [
+            (
+                "custom_ode_16step_ref.wav",
+                "16-step curved-flow Midpoint ODE clean reference",
+                "16 步曲线流中点法 ODE 参考语音",
+                {},
+            ),
+            (
+                custom_fname,
+                f"Custom {ode_steps}-step naive Euler ODE solver",
+                f"自定义 {ode_steps} 步朴素欧拉法 ODE 求解器",
+                {
+                    "sqnr_db": _compute_sqnr_db(ode_16, ode_custom),
+                    "si_sdr_vs_16step_db": round(compute_si_sdr_db(ode_16, ode_custom), 3),
+                    "hf_buzz_db": round(high_freq_buzz_ratio_db(ode_16, ode_custom, SAMPLE_RATE), 3),
+                    "mean_latent_l2_err": round(float(np.mean(err_custom_list)), 6),
+                },
+            ),
+            (
+                "custom_ode_meanflow_2step.wav",
+                "2-step MeanFlow/Shortcut distilled comparison",
+                "2 步 MeanFlow/Shortcut 蒸馏对照",
+                {
+                    "sqnr_db": _compute_sqnr_db(ode_16, ode_mf2),
+                    "si_sdr_vs_16step_db": round(compute_si_sdr_db(ode_16, ode_mf2), 3),
+                    "mean_latent_l2_err": round(float(np.mean(err_mf2_list)), 6),
+                },
+            ),
+        ]
+        for fname, desc_en, desc_zh, extra in specs_c:
+            sig = raw_grp_c[fname] * gain_c
+            raw_bytes = _encode_pcm16_wav_bytes(sig, SAMPLE_RATE)
+            wav_bytes_map[fname] = raw_bytes
+            rms_db, peak_db = _signal_stats(sig)
+            entry = {
+                "filename": fname,
+                "group": "custom_fewstep_ode",
+                "sample_rate": SAMPLE_RATE,
+                "channels": 1,
+                "sample_width_bytes": 2,
+                "n_samples": int(sig.size),
+                "duration_s": round(sig.size / SAMPLE_RATE, 4),
+                "export_gain": gain_c,
+                "rms_dbfs": rms_db,
+                "peak_dbfs": peak_db,
+                "bytes": len(raw_bytes),
+                "sha256": hashlib.sha256(raw_bytes).hexdigest(),
+                "description": desc_en,
+                "description_zh": desc_zh,
+                **extra,
+            }
+            files_meta.append(entry)
+
+    manifest = {
+        "schema_version": "1.0",
+        "chapter": "ch13",
+        "mode": "custom",
+        "license": "MIT",
+        "generator": "codes/chapters/ch13/examples/generate_ch13_audio.py",
+        "generator_inputs": input_digests(INPUTS),
+        "custom_parameters": {
+            "vocoder_bits": vocoder_bits,
+            "ode_steps": ode_steps,
+        },
+        "seed": SEED,
+        "sample_rate": SAMPLE_RATE,
+        "channels": 1,
+        "shared_group_gains": group_gains,
+        "diagnostics": diagnostics,
+        "files": files_meta,
+    }
+    for fname, raw_bytes in wav_bytes_map.items():
+        _atomic_write_bytes(out_dir / fname, raw_bytes)
+    write_json_report(out_dir / MANIFEST_NAME, manifest)
+    html_text = _render_custom_html_player(manifest, lang=lang)
+    _atomic_write_bytes(out_dir / "index.html", html_text.encode("utf-8"))
+    return manifest
+
+
 def _atomic_write_bytes(path: Path, data: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(prefix=".wav-", dir=path.parent)
@@ -429,7 +774,7 @@ def _atomic_write_bytes(path: Path, data: bytes) -> None:
 def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=False)
     output_dir.mkdir(parents=True, exist_ok=True)
-    wav_bytes_map, manifest = synthesize_all_ch12_assets()
+    wav_bytes_map, manifest = synthesize_all_ch13_assets()
     for fname, raw_bytes in wav_bytes_map.items():
         _atomic_write_bytes(output_dir / fname, raw_bytes)
     write_json_report(output_dir / MANIFEST_NAME, manifest)
@@ -438,7 +783,7 @@ def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
 
 def check_audio(output_dir: Path = AUDIO_DIR) -> None:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=True)
-    wav_bytes_map, expected_manifest = synthesize_all_ch12_assets()
+    wav_bytes_map, expected_manifest = synthesize_all_ch13_assets()
     actual_manifest = strict_json_loads((output_dir / MANIFEST_NAME).read_bytes())
     if not same_metadata(actual_manifest, expected_manifest):
         raise ValueError("MANIFEST.json metadata differs from deterministic generator output")
@@ -448,8 +793,37 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
-def format_listening_guide() -> str:
+def format_listening_guide(lang: str = "zh") -> str:
     """Return structured blind-listening guide & timestamps for all 8 Chapter 13 WAVs."""
+    if lang not in ("zh", "en"):
+        raise ValueError(f"Unsupported lang: {lang!r}; expected 'zh' or 'en'")
+    if lang == "zh":
+        return "\n".join(
+            [
+                "=== 第 13 章盲听指南（16 kHz 单声道，2.56 s，3 组增益匹配对比）===",
+                "  提示：组内保持音量恒定（A/B/C 各组仅使用一个共享导出增益，零逐文件归一化）。",
+                "",
+                "[组 A：子系统 III 声码器量化悬崖 — FP32 vs. T-Mimi 混合 INT8+FP32 尾部 vs. 全 INT4 蜂鸣]",
+                "  文件：ch13_ref_fp32_speech.wav -> ch13_vocoder_mixed_int8_fp32tail.wav -> ch13_vocoder_full_int4_buzz.wav",
+                "  1. 五个音节位于 0.08-0.52 s（/a/，5.5 kHz 擦音）、0.58-1.02 s（/i/，4.3 kHz）、1.10-1.54 s（/e/，5.7 kHz）、1.62-2.04 s（/u/，4.4 kHz）及 2.12-2.48 s（无擦音纯净 /o/）。",
+                "  2. 仔细辨听 0.08-0.18 s 与 1.10-1.20 s 的擦音起振，然后直接跳听 2.12-2.48 s 的纯净元音 /o/。",
+                "  3. ch13_vocoder_full_int4_buzz.wav 在纯净 /o/ 元音上叠加了刺耳的高频金属蜂鸣（Snake 相位偏移与多相棋盘格失配，SI-SDR 骤降至约 10.1 dB），而 ch13_vocoder_mixed_int8_fp32tail.wav 几乎与 FP32 难以区分（第 13 章 §13.3.4，式 13-13，E13-10）。",
+                "",
+                "[组 B：子系统 II 音频编码器激活悬崖 — 8 dB SNR 噪声擦音下 W4A8 vs. W4A4]",
+                "  文件：ch13_encoder_w4a8_fricative_clean.wav -> ch13_encoder_w4a4_fricative_degraded.wav",
+                "  1. 五个擦音领起音节（188 Hz 基频）在 8 dB 背景噪声下位于 0.08-0.50 s、0.56-1.00 s、1.08-1.52 s、1.60-2.02 s 与 2.10-2.48 s。",
+                "  2. 重点关注每个音节前 95 ms 的爆破擦音（0.08、0.56、1.08、1.60、2.10 s）：W4A8 保持了清晰的 4.6-5.9 kHz 辅音边缘。",
+                "  3. 切换至 W4A4：4-bit 逐张量激活量化（含零共 15 个对称量化级）将弱擦音涂抹为颗粒状嘶嘶声并推高高频频谱误差（第 13 章 §13.3.3，E13-09）。",
+                "",
+                "[组 C：少步曲线流 ODE — 16 步参考 vs. 2 步朴素欧拉坍缩 vs. 2 步 MeanFlow 蒸馏]",
+                "  文件：ch13_ode_16step_reference.wav -> ch13_ode_2step_naive_euler_collapse.wav -> ch13_ode_2step_meanflow_clean.wav",
+                "  1. 由二维曲线螺旋 ODE 终点直接渲染的五个元音音节位于 0.08-0.49 s、0.56-0.97 s、1.04-1.45 s、1.52-1.93 s 与 2.00-2.41 s（152 Hz 基频）。",
+                "  2. 对比 ch13_ode_16step_reference.wav 与 ch13_ode_2step_naive_euler_collapse.wav：朴素 2 步欧拉法冲过曲线轨迹，使 F1/F2 共振峰畸变为闷糊空洞音色。",
+                "  3. 切换至 ch13_ode_2step_meanflow_clean.wav：MeanFlow/Shortcut 平均速度蒸馏在步数减少 8 倍的情况下恢复了与 16 步一致的共振峰清晰度（第 13 章 §13.4.1，式 13-16–13-18，E13-12/E13-13）。",
+                "",
+                "自检：能否在组 A 的纯净 /o/ 尾段（2.12-2.48 s）辨出金属蜂鸣，并确认组 C 的 2 步 MeanFlow 还原了 16 步元音音色？",
+            ]
+        )
     return "\n".join(
         [
             "=== Chapter 13 Blind-Listening Guide (Mono 16 kHz, 2.56 s, 3 gain-matched comparison groups) ===",
@@ -482,12 +856,63 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
     parser.add_argument("--guide", action="store_true", help="Print structured blind-listening guide and exit")
+    parser.add_argument("--lang", choices=("zh", "en"), default="zh", help="Language for --guide and custom HTML player (zh or en)")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
+    parser.add_argument(
+        "--custom-vocoder-bits",
+        type=int,
+        default=None,
+        help="Custom vocoder tail quantization bit-width in [2, 16]",
+    )
+    parser.add_argument(
+        "--custom-ode-steps",
+        type=int,
+        default=None,
+        help="Custom Euler ODE integration steps in [1, 32]",
+    )
+    parser.add_argument(
+        "--custom-out",
+        type=Path,
+        default=None,
+        help=f"Output directory for custom mode (default: {DEFAULT_CUSTOM_OUT})",
+    )
     args = parser.parse_args(argv)
 
+    has_custom = (
+        args.custom_vocoder_bits is not None
+        or args.custom_ode_steps is not None
+        or args.custom_out is not None
+    )
+    if args.check and has_custom:
+        parser.error("--check cannot be combined with --custom-* options")
+
+    if args.custom_vocoder_bits is not None and not (2 <= args.custom_vocoder_bits <= 16):
+        parser.error(f"--custom-vocoder-bits must be in [2, 16], got {args.custom_vocoder_bits}")
+    if args.custom_ode_steps is not None and not (1 <= args.custom_ode_steps <= 32):
+        parser.error(f"--custom-ode-steps must be in [1, 32], got {args.custom_ode_steps}")
+
     if args.guide:
-        print(format_listening_guide())
+        print(format_listening_guide(args.lang))
         return 0
+
+    if args.custom_vocoder_bits is not None or args.custom_ode_steps is not None:
+        out_dir = args.custom_out if args.custom_out is not None else DEFAULT_CUSTOM_OUT
+        if _is_canonical_audio_dir(out_dir):
+            parser.error(f"--custom-out refuses canonical audio directory: {out_dir}")
+        manifest = generate_custom_audio(
+            out_dir,
+            vocoder_bits=args.custom_vocoder_bits,
+            ode_steps=args.custom_ode_steps,
+            lang=args.lang,
+        )
+        print(
+            f"[OK] Generated {len(manifest['files'])} custom WAV files + {MANIFEST_NAME} + index.html in {out_dir}"
+        )
+        print(f"  Diagnostics: {manifest['diagnostics']}")
+        return 0
+
+    if args.custom_out is not None:
+        parser.error("--custom-out requires at least one of --custom-vocoder-bits or --custom-ode-steps")
 
     if args.check:
         try:

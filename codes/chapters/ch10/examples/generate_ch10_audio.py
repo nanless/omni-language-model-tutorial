@@ -335,7 +335,7 @@ def _signal_stats(sig: np.ndarray) -> tuple[float, float]:
     return round(20.0 * math.log10(rms), 3), round(20.0 * math.log10(peak), 3)
 
 
-def synthesize_all_ch11_assets() -> tuple[dict[str, bytes], dict]:
+def synthesize_all_ch10_assets() -> tuple[dict[str, bytes], dict]:
     """Synthesize all 4 deterministic Chapter 10 WAVs + MANIFEST dict in memory."""
     hack_raw, guard_raw, diag_a = _synthesize_wer_hacking_pair(SAMPLE_RATE)
     group_a_raw = {
@@ -433,6 +433,10 @@ def synthesize_all_ch11_assets() -> tuple[dict[str, bytes], dict]:
     return wav_bytes_map, manifest
 
 
+# Backward-compatible alias for legacy callers (ISS-P2-03).
+synthesize_all_ch11_assets = synthesize_all_ch10_assets
+
+
 def _atomic_write_bytes(path: Path, data: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(prefix=".wav-", dir=path.parent)
@@ -448,7 +452,7 @@ def _atomic_write_bytes(path: Path, data: bytes) -> None:
 def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=False)
     output_dir.mkdir(parents=True, exist_ok=True)
-    wav_bytes_map, manifest = synthesize_all_ch11_assets()
+    wav_bytes_map, manifest = synthesize_all_ch10_assets()
     for fname, raw_bytes in wav_bytes_map.items():
         _atomic_write_bytes(output_dir / fname, raw_bytes)
     write_json_report(output_dir / MANIFEST_NAME, manifest)
@@ -457,7 +461,7 @@ def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
 
 def check_audio(output_dir: Path = AUDIO_DIR) -> None:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=True)
-    wav_bytes_map, expected_manifest = synthesize_all_ch11_assets()
+    wav_bytes_map, expected_manifest = synthesize_all_ch10_assets()
     actual_manifest = strict_json_loads((output_dir / MANIFEST_NAME).read_bytes())
     if not same_metadata(actual_manifest, expected_manifest):
         raise ValueError("MANIFEST.json metadata differs from deterministic generator output")
@@ -467,23 +471,43 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
-def format_listening_guide() -> str:
+def format_listening_guide(lang: str = "zh") -> str:
     """Return a three-step listening guide for each synthetic comparison."""
+    if lang not in ("zh", "en"):
+        raise ValueError(f"Unsupported lang: {lang!r}")
+    if lang == "en":
+        return "\n".join(
+            [
+                "=== Chapter 10 Listening Guide (16 kHz, shared gain per pair) | Lower playback volume first ===",
+                "",
+                "[Pair A: Synthetic drawl and connected delivery]",
+                "  Files: ch10_wer_reward_hacking_robotic.wav -> ch10_prosody_kl_guarded_natural.wav",
+                "  1. Play ch10_wer_reward_hacking_robotic.wav (3.20 s, syllables at 0.12, 0.88, 1.64, 2.40 s) first, then play ch10_prosody_kl_guarded_natural.wav (2.20 s, syllables at 0.10, 0.56, 1.06, 1.54 s).",
+                "  2. Compare the first track's nearly constant 142 Hz pitch and 240 ms pauses with the second track's changing pitch and 60 ms pauses.",
+                "  3. The script sets these differences directly. This exercise provides no measured WER, listener ratings or evidence of a trained policy's performance.",
+                "",
+                "[Pair B: Scripted jitter and a smooth control]",
+                "  Files: ch10_grpo_collapse_high_temp_jitter.wav -> ch10_gspo_aligned_smooth_speech.wav",
+                "  1. Play ch10_grpo_collapse_high_temp_jitter.wav first, listening closely to the choppy stutter repeats at 0.86-1.06 s and 1.62-1.82 s, then play ch10_gspo_aligned_smooth_speech.wav.",
+                "  2. Listen for three consecutive copies of a 64 ms excerpt at each edit. Compare the same intervals in the smooth control.",
+                "  3. Pitch jumps are measured before the edits. The clips cannot identify a training temperature or establish an advantage for GRPO or GSPO.",
+            ]
+        )
     return "\n".join(
         [
-            "=== Chapter 10 Listening Guide (16 kHz, shared gain per pair) | Lower playback volume first ===",
+            "=== 第 10 章盲听指南（16 kHz，每对共享增益）| 请先调低播放音量 ===",
             "",
-            "[Pair A: Synthetic drawl and connected delivery]",
-            "  Files: ch10_wer_reward_hacking_robotic.wav -> ch10_prosody_kl_guarded_natural.wav",
-            "  1. Play ch10_wer_reward_hacking_robotic.wav (3.20 s, syllables at 0.12, 0.88, 1.64, 2.40 s) first, then play ch10_prosody_kl_guarded_natural.wav (2.20 s, syllables at 0.10, 0.56, 1.06, 1.54 s).",
-            "  2. Compare the first track’s nearly constant 142 Hz pitch and 240 ms pauses with the second track’s changing pitch and 60 ms pauses.",
-            "  3. The script sets these differences directly. This exercise provides no measured WER, listener ratings or evidence of a trained policy’s performance.",
+            "[Pair A：合成拖腔慢读与连贯表达对比]",
+            "  文件：ch10_wer_reward_hacking_robotic.wav -> ch10_prosody_kl_guarded_natural.wav",
+            "  1. 先播放 ch10_wer_reward_hacking_robotic.wav（3.20 s，音节位于 0.12、0.88、1.64、2.40 s），再播放 ch10_prosody_kl_guarded_natural.wav（2.20 s，音节位于 0.10、0.56、1.06、1.54 s）。",
+            "  2. 对比第一条接近恒定的 142 Hz 基频与 240 ms 机械停顿，以及第二条自然起伏的基频与 60 ms 短停顿。",
+            "  3. 这些差异由脚本直接设定，本练习不包含实测 WER、人类评分或已训练策略的性能证据。",
             "",
-            "[Pair B: Scripted jitter and a smooth control]",
-            "  Files: ch10_grpo_collapse_high_temp_jitter.wav -> ch10_gspo_aligned_smooth_speech.wav",
-            "  1. Play ch10_grpo_collapse_high_temp_jitter.wav first, listening closely to the choppy stutter repeats at 0.86-1.06 s and 1.62-1.82 s, then play ch10_gspo_aligned_smooth_speech.wav.",
-            "  2. Listen for three consecutive copies of a 64 ms excerpt at each edit. Compare the same intervals in the smooth control.",
-            "  3. Pitch jumps are measured before the edits. The clips cannot identify a training temperature or establish an advantage for GRPO or GSPO.",
+            "[Pair B：脚本化抖动与平滑对照]",
+            "  文件：ch10_grpo_collapse_high_temp_jitter.wav -> ch10_gspo_aligned_smooth_speech.wav",
+            "  1. 先播放 ch10_grpo_collapse_high_temp_jitter.wav，重点留意 0.86-1.06 s 与 1.62-1.82 s 处的结巴重复，再播放 ch10_gspo_aligned_smooth_speech.wav。",
+            "  2. 在每处编辑窗口内可听到同一 64 ms 片段连续重复三次，对比平滑对照音轨中的对应时段。",
+            "  3. 基频跳变统计在重复编辑之前计算；这两段音频无法反推训练温度，也不能证明 GRPO 与 GSPO 的优劣。",
         ]
     )
 
@@ -492,11 +516,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
     parser.add_argument("--guide", action="store_true", help="Print the three-step listening guide for each pair")
+    parser.add_argument("--lang", choices=("zh", "en"), default="zh", help="Language for --guide output (default: zh)")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
 
     if args.guide:
-        print(format_listening_guide())
+        print(format_listening_guide(lang=args.lang))
         return 0
 
     if args.check:

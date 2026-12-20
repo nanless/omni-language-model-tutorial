@@ -743,8 +743,7 @@ def _fallback_main(argv: Sequence[str] | None = None) -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     """Unified CLI entry point delegating to ch00.cli_runner when available."""
     if _HAS_CLI_RUNNER:
-        _build_cli().run(argv)
-        return 0
+        return _build_cli().main(argv)
     return _fallback_main(argv)
 
 

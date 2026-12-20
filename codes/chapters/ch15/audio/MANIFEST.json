@@ -6,7 +6,7 @@
     "codes/chapters/ch15/core/foa_ambix_so3.py": "91b49f2d99282876d186f9738e9e5468b359eecef1e1c957ceab21d98e7b29d0",
     "codes/chapters/ch15/core/hearing_aid_comb.py": "ddb2c8ef1acae4fcfb2ef3186feb56e9a353dcccb690fd7a72afdc77836f1f98",
     "codes/chapters/ch15/core/spatial_foa_bridge.py": "819948f39addb2de40f74433defa427db26a8fd7a0988c3bfaad93d6886bb797",
-    "codes/chapters/ch15/examples/generate_ch15_audio.py": "1eb6e0be9005c14f11f53990e2a5e1869691842817556387c965bdfe1069f839"
+    "codes/chapters/ch15/examples/generate_ch15_audio.py": "7d5cf31104d826ebd0f0e4b198651a876b12c04f9e3d24b3af06add72d77e153"
   },
   "schema_version": "1.0",
   "chapter": "ch15",

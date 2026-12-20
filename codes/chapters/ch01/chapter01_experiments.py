@@ -423,7 +423,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
     ExerciseSpec(
         id="E01-05",
         tier=1,
-        title_zh="2025–2026 离散音频分词器码率与 24 kHz PCM 压缩比",
+        title_zh="2025–2026 离散音频 tokenizer 码率与 24 kHz PCM 压缩比",
         title_en="2025-2026 Discrete Audio Tokenizer Bitrates & 24 kHz PCM Compression Ratios",
         equations=("Eq. 1-4", "Eq. 1-5"),
         epistemic="exact",
