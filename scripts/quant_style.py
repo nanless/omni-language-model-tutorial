@@ -40,6 +40,7 @@ import matplotlib.text as mtext
 from PIL import Image, PngImagePlugin
 
 __all__ = [
+    "CJK_FONTS",
     "DEFAULT_DPI",
     "DEFAULT_MIN_FONT_PT",
     "GRID_COLOR",
@@ -55,12 +56,14 @@ __all__ = [
     "VALID_DIRECTIONS",
     "add_better_corner",
     "add_takeaway_suptitle",
+    "apply_print_font_floor",
     "audit_figure_typography",
     "configure_quant_rcparams",
     "figure_has_continuous_raster",
     "finalize_figure",
     "prepare_print_layout",
-    "apply_print_font_floor",
+    "register_system_cjk_fonts",
+    "resolve_cjk_font",
     "save_figure_png",
     "style_dual_axis",
 ]
@@ -555,12 +558,111 @@ def _active_y_tick_colors(ax: maxes.Axes, *, side: str) -> tuple[Any | None, Any
     return label_rgba, tick_rgba
 
 
+CJK_FONTS: tuple[str, ...] = (
+    "PingFang SC",
+    "Hiragino Sans GB",
+    "Heiti TC",
+    "STHeiti",
+    "Songti SC",
+    "Arial Unicode MS",
+    "Noto Sans CJK SC",
+    "Source Han Sans SC",
+    "Microsoft YaHei",
+    "SimHei",
+    "DejaVu Sans",
+)
+
+_SYSTEM_CJK_FONTS_REGISTERED: bool = False
+_REGISTERED_SYSTEM_CJK_PATHS: list[str] = []
 _PINGFANG_PREFERS_600: bool | None = None
+
+
+def register_system_cjk_fonts() -> list[str]:
+    """Idempotently register all faces of macOS MobileAsset PingFang.ttc with Matplotlib.
+
+    macOS Sequoia stores ``PingFang.ttc`` (containing ``PingFang SC`` across 24 faces)
+    under ``/System/Library/AssetsV2/com_apple_MobileAsset_Font*/**/PingFang.ttc``,
+    outside Matplotlib's default font discovery directories. Safe no-op on Linux/Windows.
+    """
+    global _SYSTEM_CJK_FONTS_REGISTERED, _REGISTERED_SYSTEM_CJK_PATHS, _PINGFANG_PREFERS_600
+    if _SYSTEM_CJK_FONTS_REGISTERED:
+        return list(_REGISTERED_SYSTEM_CJK_PATHS)
+
+    registered: list[str] = []
+    assets_root = Path("/System/Library/AssetsV2")
+    try:
+        if assets_root.is_dir():
+            from matplotlib.ft2font import FT2Font
+
+            candidates = sorted(
+                assets_root.glob("com_apple_MobileAsset_Font*/*/AssetData/PingFang.ttc")
+            )
+            if not candidates:
+                candidates = sorted(
+                    assets_root.glob("com_apple_MobileAsset_Font*/**/PingFang.ttc")
+                )
+            existing_keys = {
+                (str(Path(f.fname)), f.name, f.style, f.weight)
+                for f in fm.fontManager.ttflist
+                if getattr(f, "fname", None)
+            }
+            seen_paths: set[str] = set()
+            added_any = False
+            for font_path in candidates:
+                resolved = str(font_path)
+                if resolved in seen_paths or not font_path.is_file():
+                    continue
+                seen_paths.add(resolved)
+                try:
+                    num_faces = FT2Font(resolved).num_faces
+                    for face_idx in range(num_faces):
+                        try:
+                            face = FT2Font(resolved, face_index=face_idx)
+                        except TypeError:
+                            if face_idx == 0 and hasattr(fm.fontManager, "addfont"):
+                                fm.fontManager.addfont(resolved)
+                                added_any = True
+                            break
+                        prop = fm.ttfFontProperty(face)
+                        key = (resolved, prop.name, prop.style, prop.weight)
+                        if key not in existing_keys:
+                            fm.fontManager.ttflist.append(prop)
+                            existing_keys.add(key)
+                            added_any = True
+                    registered.append(resolved)
+                except (OSError, RuntimeError, TypeError):
+                    continue
+            if added_any:
+                _PINGFANG_PREFERS_600 = None
+                cache_fn = getattr(fm.fontManager, "_findfont_cached", None)
+                if callable(getattr(cache_fn, "cache_clear", None)):
+                    cache_fn.cache_clear()
+    except (OSError, RuntimeError, ImportError):
+        pass
+
+    _REGISTERED_SYSTEM_CJK_PATHS = registered
+    _SYSTEM_CJK_FONTS_REGISTERED = True
+    return list(_REGISTERED_SYSTEM_CJK_PATHS)
+
+
+def resolve_cjk_font() -> str:
+    """Resolve the highest-priority installed CJK sans-serif font family."""
+    register_system_cjk_fonts()
+    available = {f.name for f in fm.fontManager.ttflist}
+    for name in CJK_FONTS:
+        if name in available:
+            return name
+    return "DejaVu Sans"
+
+
+# Register eagerly on import so concept_part* and audit_figure_layout automatically see PingFang SC
+register_system_cjk_fonts()
 
 
 def _pingfang_prefers_600() -> bool:
     """Return True when PingFang SC is installed with weight 600 and without 700/bold."""
     global _PINGFANG_PREFERS_600
+    register_system_cjk_fonts()
     if _PINGFANG_PREFERS_600 is None:
         weights = {
             f.weight
@@ -597,6 +699,7 @@ def configure_quant_rcparams(*, base_font_pt: float = 9.8) -> None:
     Uses ``plt.rcParams.update(...)`` so ``scripts/make_figures_en.py`` can
     intercept ``font.sans-serif`` cleanly for English figure builds.
     """
+    register_system_cjk_fonts()
     if base_font_pt < DEFAULT_MIN_FONT_PT:
         raise ValueError(f"base_font_pt must be >= {DEFAULT_MIN_FONT_PT}, got {base_font_pt}")
     tick_pt = max(DEFAULT_MIN_FONT_PT, round(base_font_pt - 0.8, 2))

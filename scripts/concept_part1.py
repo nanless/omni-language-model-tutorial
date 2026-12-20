@@ -975,7 +975,7 @@ def make_fig93_concept_five_model_boundaries() -> Path:
     draw_box(ax, 0.20, 0.18, 13.00, 5.06, "", fc=PALETTE["bg"], ec=PALETTE["rust"], lw=1.65, ls="--", rounding=0.15, zorder=1)
     draw_box(
         ax, 0.38, 4.64, 12.64, 0.46,
-        "⑤ Voice Agent（系统级）= 模型内核 + WebRTC/AEC + 轮次打断 + 外部工具 U_tool + 安全护栏",
+        r"⑤ Voice Agent（系统级）= 模型内核 + WebRTC/AEC + 轮次打断 + 外部工具 $U_{\mathrm{tool}}$ + 安全护栏",
         fc=PALETTE["rust"], ec=PALETTE["rust"], lw=0.8, fontsize=8.3, text_color="#FFFFFF", rounding=0.07, zorder=3,
     )
 
@@ -994,7 +994,7 @@ def make_fig93_concept_five_model_boundaries() -> Path:
     ax.text(0.86, 3.38, "① ALM 通用音频模型", ha="left", va="center", fontsize=8.6, color=PALETTE["teal"], fontweight="semibold", zorder=4)
     draw_box(
         ax, 4.56, 3.18, 3.76, 0.36,
-        "I/O：A=(S∪M∪E)+T → T",
+        r"I/O：$A = (S \cup M \cup E) + T \to T$",
         fc="#FFFFFF", ec=PALETTE["teal"], lw=0.9, fontsize=7.6, text_color=PALETTE["teal"], rounding=0.06, zorder=4,
     )
     ax.text(0.86, 3.00, "代表：SALMONN · Qwen2-Audio · Audio Flamingo 3", ha="left", va="center", fontsize=7.6, color=PALETTE["muted"], zorder=4)

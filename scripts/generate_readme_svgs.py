@@ -28,7 +28,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "assets" / "readme"
 
-CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+CJK_RE = re.compile(r"[\u4e00-\u9fff\u3400-\u4dbf\u3000-\u303f\uff00-\uffef]")
 
 # Shared 6-color academic palette + warm paper surfaces (companion repo standard)
 PAPER = "#FAF8F3"
@@ -148,7 +148,7 @@ def _mel_heatmap_rects(
 
 
 def build_course_cover(lang: str, animated: bool) -> str:
-    """Render course-cover SVG (viewBox 0 0 860 444) for lang in {'zh', 'en'}."""
+    """Render course-cover SVG (viewBox 0 0 980 520) for lang in {'zh', 'en'}."""
     is_zh = lang == "zh"
     font = FONT_ZH if is_zh else FONT_EN
 
@@ -166,8 +166,8 @@ def build_course_cover(lang: str, animated: bool) -> str:
         step2_sub = "大脑思考 + 嘴巴流式发声"
         step3 = "03 · 原生全双工 320 ms 交互"
         step3_sub = "像真人边听边聊 · 不误断 · 秒让话"
-        banner_fs = "11.2"
-        banner_sub_fs = "8.6"
+        banner_fs = "12.0"
+        banner_sub_fs = "10.2"
 
         p1_title = "声学编解码 · 24 kHz 波形 → 12.5 Hz Split-RVQ"
         p1_badge = "1920× 压缩 · 8 码本 · 80 ms/帧"
@@ -188,7 +188,7 @@ def build_course_cover(lang: str, animated: bool) -> str:
         p2_vid_lbl = "视V"
         p2_tok_lbls = ("词1", "词2", "词3")
         p2_thinker_sub1 = "理解音视频 · 专注文本推理"
-        p2_thinker_sub2_svg = '传隐状态 h<tspan dy="2" font-size="7">t</tspan><tspan dy="-2"> 给嘴巴</tspan>'
+        p2_thinker_sub2_svg = '传隐状态 h<tspan dy="2" font-size="8.4">t</tspan><tspan dy="-2"> 给嘴巴</tspan>'
         p2_talker_hdr = "Talker (多码本并行头)"
         p2_frame_t = "帧 t (同帧)"
         p2_mtp_cb0 = "语义 809"
@@ -228,8 +228,8 @@ def build_course_cover(lang: str, animated: bool) -> str:
         step2_sub = "LLM brain + streaming speech mouth"
         step3 = "03 · Native Full-Duplex 320 ms"
         step3_sub = "Listen while speaking · fast barge-in"
-        banner_fs = "10.8"
-        banner_sub_fs = "8.4"
+        banner_fs = "11.6"
+        banner_sub_fs = "10.0"
 
         p1_title = "Acoustic Codec · 24 kHz Wave → 12.5 Hz Split-RVQ"
         p1_badge = "1920× hop · 8 CBs · 80 ms"
@@ -245,19 +245,19 @@ def build_course_cover(lang: str, animated: bool) -> str:
         p2_title = "Dual-Stream Backbone · Thinker–Talker + Code2Wav"
         p2_badge = "3D TMRoPE · 40 ms tick · 8 CBs"
         p2_thinker_hdr = "Thinker (Brain)"
-        p2_tmrope_lbl = "3D TMRoPE · 40 ms av clock"
+        p2_tmrope_lbl = "3D TMRoPE · 40 ms clock"
         p2_aud_lbl = "Aud"
         p2_vid_lbl = "Vid"
         p2_tok_lbls = ("T1", "T2", "T3")
         p2_thinker_sub1 = "Multimodal LLM reasoning"
-        p2_thinker_sub2_svg = 'Passes hidden h<tspan dy="2" font-size="7">t</tspan><tspan dy="-2"> to Talker</tspan>'
-        p2_talker_hdr = "Talker (8-CB Parallel)"
+        p2_thinker_sub2_svg = 'Passes hidden h<tspan dy="2" font-size="8.4">t</tspan><tspan dy="-2"> to Talker</tspan>'
+        p2_talker_hdr = "Talker (8-CB Head)"
         p2_frame_t = "Frame t"
         p2_mtp_cb0 = "Sem 809"
         p2_mtp_cb1 = "Aco 518"
         p2_mtp_cb2 = "Res 2–7"
         p2_talker_sub = "Same-frame 8-CB Parallel Head"
-        p2_voc_sub = "Causal Vocoder"
+        p2_voc_sub = "Causal Voc."
         p2_footer = "Decoupled benefit: keeps LLM IQ intact while streaming 80 ms audio chunks"
 
         p3_title = "Latency Waterfall & Full-Duplex Overlap"
@@ -303,7 +303,7 @@ def build_course_cover(lang: str, animated: bool) -> str:
         0% { transform: translateX(0px); opacity: 0.15; }
         10% { opacity: 0.82; }
         90% { opacity: 0.82; }
-        100% { transform: translateX(118px); opacity: 0.15; }
+        100% { transform: translateX(136px); opacity: 0.15; }
       }
       @keyframes omni-tok {
         0%, 100% { opacity: 0.88; }
@@ -314,7 +314,7 @@ def build_course_cover(lang: str, animated: bool) -> str:
         0% { transform: translateX(0px); opacity: 0; }
         18% { opacity: 0.95; }
         78% { opacity: 0.95; }
-        100% { transform: translateX(20px); opacity: 0; }
+        100% { transform: translateX(22px); opacity: 0; }
       }
       @keyframes omni-duplex {
         0%, 100% { opacity: 0.25; }
@@ -336,78 +336,78 @@ def build_course_cover(lang: str, animated: bool) -> str:
 
     # Panel 1 waveforms & Log-Mel cells
     pcm_path = _speech_wave_path(
-        x0=34,
-        x1=154,
-        y_mid=124,
-        amp=15.5,
+        x0=35,
+        x1=173,
+        y_mid=140,
+        amp=16.5,
         n_pts=96,
         bursts=[(0.24, 0.12, 1.0), (0.60, 0.13, 0.90), (0.86, 0.08, 0.72)],
         freq_scale=1.2,
     )
-    mel_cells = "\n".join(_mel_heatmap_rects(x0=34, y0=177, width=120, height=36, cols=20, rows=6))
+    mel_cells = "\n".join(_mel_heatmap_rects(x0=35, y0=206, width=138, height=40, cols=20, rows=6))
 
     # Panel 1 Split-RVQ token grid (5 frames x 4 rows covering 8 codebooks: CB0 + CB1..7)
     cb0_ids = ["412", "809", "104", "627", "953"]
     cb1_ids = ["073", "518", "294", "841", "162"]
     cb2_ids = ["319", "642", "088", "475", "910"]
     cb7_ids = ["128", "704", "531", "219", "684"]
-    col_xs = [324, 358, 392, 426, 460]
+    col_xs = [372, 411, 450, 489, 528]
     tick_ms = ["0", "80", "160", "240", "320"]
 
     tok_lines: list[str] = []
     for idx, (cx, t_lbl) in enumerate(zip(col_xs, tick_ms)):
         cls = f' class="tok-pulse tok-col-{idx}"' if animated else ""
         tok_lines.append(
-            f'    <text x="{cx + 14}" y="103" text-anchor="middle" fill="{INK_MUTED}" '
-            f'font-family="{FONT_MONO}" font-size="8.6">{t_lbl}</text>'
+            f'    <text x="{cx + 16.5:.1f}" y="116" text-anchor="middle" fill="{INK_MUTED}" '
+            f'font-family="{FONT_MONO}" font-size="10.0">{t_lbl}</text>'
         )
         tok_lines.append(f"    <g{cls}>")
         # CB0 semantic pill (deep blue)
         tok_lines.append(
-            f'      <rect x="{cx}" y="111" width="28" height="20" rx="4" fill="{BLUE}"/>'
-            f'<text x="{cx + 14}" y="124.5" text-anchor="middle" fill="#FFFFFF" '
-            f'font-family="{FONT_MONO}" font-size="8.6" font-weight="700">{cb0_ids[idx]}</text>'
+            f'      <rect x="{cx}" y="124" width="33" height="23" rx="4" fill="{BLUE}"/>'
+            f'<text x="{cx + 16.5:.1f}" y="139.5" text-anchor="middle" fill="#FFFFFF" '
+            f'font-family="{FONT_MONO}" font-size="10.0" font-weight="700">{cb0_ids[idx]}</text>'
         )
         # CB1 acoustic pill
         tok_lines.append(
-            f'      <rect x="{cx}" y="145" width="28" height="18" rx="3.5" fill="#EDD29A" '
+            f'      <rect x="{cx}" y="161" width="33" height="21" rx="3.5" fill="#EDD29A" '
             f'stroke="{AMBER}" stroke-width="0.9"/>'
-            f'<text x="{cx + 14}" y="157" text-anchor="middle" fill="#5D3E08" '
-            f'font-family="{FONT_MONO}" font-size="8.4" font-weight="700">{cb1_ids[idx]}</text>'
+            f'<text x="{cx + 16.5:.1f}" y="175" text-anchor="middle" fill="#5D3E08" '
+            f'font-family="{FONT_MONO}" font-size="10.0" font-weight="700">{cb1_ids[idx]}</text>'
         )
         # CB2 acoustic pill
         tok_lines.append(
-            f'      <rect x="{cx}" y="167" width="28" height="18" rx="3.5" fill="#F5E3BD" '
+            f'      <rect x="{cx}" y="186" width="33" height="21" rx="3.5" fill="#F5E3BD" '
             f'stroke="{AMBER}" stroke-width="0.8"/>'
-            f'<text x="{cx + 14}" y="179" text-anchor="middle" fill="#6F4C10" '
-            f'font-family="{FONT_MONO}" font-size="8.4" font-weight="600">{cb2_ids[idx]}</text>'
+            f'<text x="{cx + 16.5:.1f}" y="200" text-anchor="middle" fill="#6F4C10" '
+            f'font-family="{FONT_MONO}" font-size="10.0" font-weight="600">{cb2_ids[idx]}</text>'
         )
         # CB3..7 acoustic pill
         tok_lines.append(
-            f'      <rect x="{cx}" y="189" width="28" height="18" rx="3.5" fill="#FAF0DC" '
+            f'      <rect x="{cx}" y="211" width="33" height="21" rx="3.5" fill="#FAF0DC" '
             f'stroke="#C79E49" stroke-width="0.8" stroke-dasharray="2.5 1.5"/>'
-            f'<text x="{cx + 14}" y="201" text-anchor="middle" fill="#7D5C1F" '
-            f'font-family="{FONT_MONO}" font-size="8.4">{cb7_ids[idx]}</text>'
+            f'<text x="{cx + 16.5:.1f}" y="225" text-anchor="middle" fill="#7D5C1F" '
+            f'font-family="{FONT_MONO}" font-size="10.0">{cb7_ids[idx]}</text>'
         )
         tok_lines.append("    </g>")
     tok_svg = "\n".join(tok_lines)
 
     # Panel 2 Code2Wav output wave
     voc_wave = _speech_wave_path(
-        x0=421,
-        x1=489,
-        y_mid=351,
-        amp=13.5,
+        x0=484,
+        x1=560,
+        y_mid=406,
+        amp=14.5,
         n_pts=48,
         bursts=[(0.30, 0.16, 0.95), (0.72, 0.17, 1.0)],
         freq_scale=1.1,
         phase=0.4,
     )
 
-    # Panel 3 latency waterfall geometry (0..1200 ms -> x=544..820, 0.23 px/ms)
-    x_zero = 544.0
-    scale = 0.23
-    x_200 = x_zero + 200.0 * scale  # 590.0
+    # Panel 3 latency waterfall geometry (0..1200 ms -> x=614..938, 0.27 px/ms)
+    x_zero = 614.0
+    scale = 0.27
+    x_200 = x_zero + 200.0 * scale  # 668.0
 
     cas_segs = [
         ("VAD", 300.0, AMBER, "300"),
@@ -422,40 +422,40 @@ def build_course_cover(lang: str, animated: bool) -> str:
         w = ms * scale
         rx_attr = ' rx="3"' if idx in (0, len(cas_segs) - 1) else ""
         cas_bars.append(
-            f'    <rect x="{cur:.1f}" y="137" width="{w:.1f}" height="24"{rx_attr} '
+            f'    <rect x="{cur:.1f}" y="153" width="{w:.1f}" height="28"{rx_attr} '
             f'fill="{color}" stroke="#FFFFFF" stroke-width="0.9"/>'
         )
         mid = cur + w / 2.0
-        if w >= 42:
+        if w >= 50:
             cas_bars.append(
-                f'    <text x="{mid:.1f}" y="148" text-anchor="middle" fill="#FFFFFF" '
-                f'font-family="{FONT_MONO}" font-size="8.4" font-weight="700">{lbl}</text>'
+                f'    <text x="{mid:.1f}" y="165.5" text-anchor="middle" fill="#FFFFFF" '
+                f'font-family="{FONT_MONO}" font-size="10.0" font-weight="700">{lbl}</text>'
             )
             cas_bars.append(
-                f'    <text x="{mid:.1f}" y="158" text-anchor="middle" fill="#FAF8F3" '
-                f'font-family="{FONT_MONO}" font-size="8.0">{val_txt}</text>'
+                f'    <text x="{mid:.1f}" y="177.5" text-anchor="middle" fill="#FAF8F3" '
+                f'font-family="{FONT_MONO}" font-size="9.6">{val_txt}</text>'
             )
         else:
             cas_bars.append(
-                f'    <text x="{mid:.1f}" y="152" text-anchor="middle" fill="#FFFFFF" '
-                f'font-family="{FONT_MONO}" font-size="8.0" font-weight="700">{val_txt}</text>'
+                f'    <text x="{mid:.1f}" y="171.0" text-anchor="middle" fill="#FFFFFF" '
+                f'font-family="{FONT_MONO}" font-size="9.6" font-weight="700">{val_txt}</text>'
             )
         cur += w
     cas_bars_svg = "\n".join(cas_bars)
 
     # Color-matched legend swatches for Cascade row (exact fill match to plotted bars)
     cas_leg_items = [
-        (544.0, AMBER, "VAD 300"),
-        (601.0, PLUM, "ASR 200"),
-        (658.0, BLUE, "LLM 350"),
-        (715.0, TERRACOTTA, "TTS 220"),
-        (772.0, INK_SUB, "Net 80"),
+        (614.0, AMBER, "VAD 300"),
+        (682.0, PLUM, "ASR 200"),
+        (750.0, BLUE, "LLM 350"),
+        (818.0, TERRACOTTA, "TTS 220"),
+        (886.0, INK_SUB, "Net 80"),
     ]
     cas_leg_lines: list[str] = []
     for lx, color, txt in cas_leg_items:
         cas_leg_lines.append(
-            f'    <rect x="{lx:.1f}" y="167.5" width="6.2" height="6.2" rx="1.2" fill="{color}" stroke="#FFFFFF" stroke-width="0.5"/>'
-            f'<text x="{lx + 8.5:.1f}" y="173.6" fill="{color}" font-family="{FONT_MONO}" font-size="8.1" font-weight="700" '
+            f'    <rect x="{lx:.1f}" y="189.0" width="7.0" height="7.0" rx="1.4" fill="{color}" stroke="#FFFFFF" stroke-width="0.5"/>'
+            f'<text x="{lx + 9.5:.1f}" y="196.2" fill="{color}" font-family="{FONT_MONO}" font-size="9.8" font-weight="700" '
             f'paint-order="stroke" stroke="{CARD_BG}" stroke-width="3" stroke-linejoin="round">{txt}</text>'
         )
     cas_leg_svg = "\n".join(cas_leg_lines)
@@ -472,7 +472,7 @@ def build_course_cover(lang: str, animated: bool) -> str:
         w = ms * scale
         rx_attr = ' rx="3"' if idx in (0, len(dup_segs) - 1) else ""
         dup_bars.append(
-            f'    <rect x="{cur:.1f}" y="198" width="{w:.1f}" height="24"{rx_attr} '
+            f'    <rect x="{cur:.1f}" y="224" width="{w:.1f}" height="28"{rx_attr} '
             f'fill="{color}" stroke="#FFFFFF" stroke-width="0.8"/>'
         )
         cur += w
@@ -480,58 +480,58 @@ def build_course_cover(lang: str, animated: bool) -> str:
 
     # Color-matched legend swatches for Native Full-Duplex row (exact fill match to plotted bars)
     dup_leg_items = [
-        (544.0, BLUE, "Codec 80"),
-        (611.0, TEAL, "Step 100"),
-        (678.0, TEAL_LIGHT, "Voc 60"),
-        (736.0, INK_SUB, "Net 80"),
+        (614.0, BLUE, "Codec 80"),
+        (696.0, TEAL, "Step 100"),
+        (780.0, TEAL_LIGHT, "Voc 60"),
+        (852.0, INK_SUB, "Net 80"),
     ]
     dup_leg_lines: list[str] = []
     for lx, color, txt in dup_leg_items:
         dup_leg_lines.append(
-            f'    <rect x="{lx:.1f}" y="227.5" width="6.2" height="6.2" rx="1.2" fill="{color}" stroke="#FFFFFF" stroke-width="0.5"/>'
-            f'<text x="{lx + 8.5:.1f}" y="233.6" fill="{color}" font-family="{FONT_MONO}" font-size="8.2" font-weight="700" '
+            f'    <rect x="{lx:.1f}" y="260.0" width="7.0" height="7.0" rx="1.4" fill="{color}" stroke="#FFFFFF" stroke-width="0.5"/>'
+            f'<text x="{lx + 9.5:.1f}" y="267.2" fill="{color}" font-family="{FONT_MONO}" font-size="10.0" font-weight="700" '
             f'paint-order="stroke" stroke="{CARD_BG}" stroke-width="3" stroke-linejoin="round">{txt}</text>'
         )
     dup_leg_svg = "\n".join(dup_leg_lines)
 
-    # Panel 3 dual-channel overlap waves (x: 586..816)
+    # Panel 3 dual-channel overlap waves (x: 662..934)
     ov_user_bc = _speech_wave_path(
-        x0=624,
-        x1=680,
-        y_mid=319,
-        amp=7.2,
+        x0=704,
+        x1=772,
+        y_mid=372,
+        amp=8.0,
         n_pts=30,
         bursts=[(0.50, 0.24, 0.95)],
         freq_scale=0.95,
     )
     ov_user_bi = _speech_wave_path(
-        x0=736,
-        x1=812,
-        y_mid=319,
-        amp=11.5,
+        x0=832,
+        x1=924,
+        y_mid=372,
+        amp=12.5,
         n_pts=44,
         bursts=[(0.30, 0.19, 1.0), (0.72, 0.20, 0.92)],
         freq_scale=1.1,
         phase=0.5,
     )
     ov_sys_wave = _speech_wave_path(
-        x0=588,
-        x1=748,
-        y_mid=355,
-        amp=10.5,
+        x0=664,
+        x1=848,
+        y_mid=414,
+        amp=11.5,
         n_pts=80,
         bursts=[(0.16, 0.12, 0.95), (0.48, 0.16, 0.98), (0.80, 0.14, 0.88)],
         freq_scale=1.35,
         phase=1.0,
     )
 
-    dup_pill_w = 136 if is_zh else 148
-    dup_pill_tx = 625 + 14 + (dup_pill_w - 14) / 2.0
-    p1_cap_r_fs = "9.2" if is_zh else "8.8"
-    p2_footer_fs = "9.6" if is_zh else "9.0"
-    p3_bul_fs = "9.8" if is_zh else "9.4"
+    dup_pill_w = 156 if is_zh else 172
+    dup_pill_tx = 708 + 16 + (dup_pill_w - 16) / 2.0
+    p1_cap_r_fs = "10.2" if is_zh else "10.0"
+    p2_footer_fs = "10.2" if is_zh else "10.0"
+    p3_bul_fs = "10.2" if is_zh else "10.0"
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" class="omni-cover" viewBox="0 0 860 444" role="img" aria-labelledby="omni-cover-title omni-cover-desc">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" class="omni-cover" viewBox="0 0 980 520" role="img" aria-labelledby="omni-cover-title omni-cover-desc">
   <title id="omni-cover-title">{_xml_escape(title)}</title>
   <desc id="omni-cover-desc">{_xml_escape(desc)}</desc>
   <defs>
@@ -556,181 +556,181 @@ def build_course_cover(lang: str, animated: bool) -> str:
   </defs>
 {style_block}
   <!-- Outer warm paper canvas + subtle dot grid -->
-  <rect x="1" y="1" width="858" height="442" rx="10" fill="{PAPER}" stroke="{BORDER_OUTER}" stroke-width="1.5"/>
-  <rect x="2" y="2" width="856" height="440" rx="9" fill="url(#course-dots)"/>
+  <rect x="1" y="1" width="978" height="518" rx="10" fill="{PAPER}" stroke="{BORDER_OUTER}" stroke-width="1.5"/>
+  <rect x="2" y="2" width="976" height="516" rx="9" fill="url(#course-dots)"/>
 
   <!-- Top 3-step pipeline banner with plain-language beginner subtitles -->
-  <rect x="16" y="10" width="828" height="40" rx="6" fill="{BANNER_BG}" stroke="{CARD_BORDER}"/>
+  <rect x="16" y="10" width="948" height="48" rx="6" fill="{BANNER_BG}" stroke="{CARD_BORDER}"/>
   <g font-family="{font}" text-anchor="middle">
-    <text x="148" y="26.5" fill="{BLUE}" font-size="{banner_fs}" font-weight="700">{_xml_escape(step1)}</text>
-    <text x="148" y="42.0" fill="{INK_SUB}" font-size="{banner_sub_fs}" font-weight="600">{_xml_escape(step1_sub)}</text>
-    <text x="286" y="34.5" fill="{ARROW_GRAY}" font-size="11.0" font-weight="700">──▶</text>
-    <text x="430" y="26.5" fill="{TEAL}" font-size="{banner_fs}" font-weight="700">{_xml_escape(step2)}</text>
-    <text x="430" y="42.0" fill="{INK_SUB}" font-size="{banner_sub_fs}" font-weight="600">{_xml_escape(step2_sub)}</text>
-    <text x="574" y="34.5" fill="{ARROW_GRAY}" font-size="11.0" font-weight="700">──▶</text>
-    <text x="714" y="26.5" fill="{TERRACOTTA}" font-size="{banner_fs}" font-weight="700">{_xml_escape(step3)}</text>
-    <text x="714" y="42.0" fill="{INK_SUB}" font-size="{banner_sub_fs}" font-weight="600">{_xml_escape(step3_sub)}</text>
+    <text x="168" y="28.5" fill="{BLUE}" font-size="{banner_fs}" font-weight="700">{_xml_escape(step1)}</text>
+    <text x="168" y="47.5" fill="{INK_SUB}" font-size="{banner_sub_fs}" font-weight="600">{_xml_escape(step1_sub)}</text>
+    <text x="328" y="38.0" fill="{ARROW_GRAY}" font-size="12.0" font-weight="700">──▶</text>
+    <text x="490" y="28.5" fill="{TEAL}" font-size="{banner_fs}" font-weight="700">{_xml_escape(step2)}</text>
+    <text x="490" y="47.5" fill="{INK_SUB}" font-size="{banner_sub_fs}" font-weight="600">{_xml_escape(step2_sub)}</text>
+    <text x="652" y="38.0" fill="{ARROW_GRAY}" font-size="12.0" font-weight="700">──▶</text>
+    <text x="814" y="28.5" fill="{TERRACOTTA}" font-size="{banner_fs}" font-weight="700">{_xml_escape(step3)}</text>
+    <text x="814" y="47.5" fill="{INK_SUB}" font-size="{banner_sub_fs}" font-weight="600">{_xml_escape(step3_sub)}</text>
   </g>
 
   <!-- PANEL 1 (Left-Top): Continuous 24 kHz Waveform (+ 100 Hz Mel view) -> Split-RVQ 12.5 Hz (8 CBs) -->
-  <rect x="16" y="58" width="496" height="194" rx="8" fill="{CARD_BG}" stroke="{CARD_BORDER}"/>
-  <text x="30" y="77" fill="{INK_TITLE}" font-family="{font}" font-size="11.4" font-weight="700">{_xml_escape(p1_title)}</text>
-  <text x="498" y="77" text-anchor="end" fill="{BLUE}" font-family="{FONT_MONO}" font-size="9.2" font-weight="700">{_xml_escape(p1_badge)}</text>
+  <rect x="16" y="66" width="568" height="224" rx="8" fill="{CARD_BG}" stroke="{CARD_BORDER}"/>
+  <text x="30" y="88" fill="{INK_TITLE}" font-family="{font}" font-size="12.2" font-weight="700">{_xml_escape(p1_title)}</text>
+  <text x="570" y="88" text-anchor="end" fill="{BLUE}" font-family="{FONT_MONO}" font-size="10.2" font-weight="700">{_xml_escape(p1_badge)}</text>
 
   <!-- Stage A: 24 kHz PCM (primary encoder input) + 100 Hz Log-Mel (spectral reference view) -->
-  <rect x="28" y="88" width="132" height="58" rx="6" fill="{PAPER}" stroke="{BLUE}" stroke-opacity=".45" stroke-width="1.1"/>
-  <text x="35" y="100" fill="{BLUE}" font-family="{FONT_MONO}" font-size="8.8" font-weight="700">24 kHz PCM</text>
-  <text x="154" y="100" text-anchor="end" fill="{INK_MUTED}" font-family="{font}" font-size="8.0">{_xml_escape(p1_pcm_cue)}</text>
-  <path d="M34 124H154" stroke="{RULE_LIGHT}" stroke-width="1"/>
-  <path d="{pcm_path}" fill="none" stroke="{BLUE}" stroke-width="1.65" stroke-linejoin="round"/>
+  <rect x="28" y="99" width="152" height="66" rx="6" fill="{PAPER}" stroke="{BLUE}" stroke-opacity=".45" stroke-width="1.1"/>
+  <text x="35" y="114" fill="{BLUE}" font-family="{FONT_MONO}" font-size="10.2" font-weight="700">24 kHz PCM</text>
+  <text x="173" y="114" text-anchor="end" fill="{INK_MUTED}" font-family="{font}" font-size="10.0">{_xml_escape(p1_pcm_cue)}</text>
+  <path d="M35 140H173" stroke="{RULE_LIGHT}" stroke-width="1"/>
+  <path d="{pcm_path}" fill="none" stroke="{BLUE}" stroke-width="1.7" stroke-linejoin="round"/>
 
-  <text x="94" y="156.5" text-anchor="middle" fill="{INK_MUTED}" font-family="{font}" font-size="8.2">{_xml_escape(p1_mel_arrow)}</text>
+  <text x="104" y="180" text-anchor="middle" fill="{INK_MUTED}" font-family="{font}" font-size="10.0">{_xml_escape(p1_mel_arrow)}</text>
 
-  <rect x="28" y="162" width="132" height="56" rx="6" fill="{PAPER}" stroke="{SUBCARD_BORDER}" stroke-dasharray="3 2"/>
-  <text x="35" y="173.5" fill="{AMBER}" font-family="{FONT_MONO}" font-size="8.6" font-weight="700">100 Hz Log-Mel</text>
+  <rect x="28" y="187" width="152" height="66" rx="6" fill="{PAPER}" stroke="{SUBCARD_BORDER}" stroke-dasharray="3 2"/>
+  <text x="35" y="201" fill="{AMBER}" font-family="{FONT_MONO}" font-size="10.2" font-weight="700">100 Hz Log-Mel</text>
   <g>
 {mel_cells}
   </g>
-  <line class="scan-line" x1="36" y1="105" x2="36" y2="142" stroke="{TEAL}" stroke-width="2" stroke-linecap="round"/>
-  <line class="scan-line" x1="36" y1="177" x2="36" y2="213" stroke="{TEAL}" stroke-width="2" stroke-linecap="round"/>
-  <text x="94" y="236" text-anchor="middle" fill="{INK_SUB}" font-family="{font}" font-size="9.4" font-weight="600">{_xml_escape(p1_cap_l)}</text>
+  <line class="scan-line" x1="36" y1="120" x2="36" y2="160" stroke="{TEAL}" stroke-width="2" stroke-linecap="round"/>
+  <line class="scan-line" x1="36" y1="206" x2="36" y2="246" stroke="{TEAL}" stroke-width="2" stroke-linecap="round"/>
+  <text x="104" y="274" text-anchor="middle" fill="{INK_SUB}" font-family="{font}" font-size="10.4" font-weight="600">{_xml_escape(p1_cap_l)}</text>
 
   <!-- Stage B: Direct linear flow 24 kHz PCM -> Split-RVQ Encoder -->
-  <path d="M160 117H170V145H179" fill="none" stroke="{BLUE}" stroke-width="1.65" marker-end="url(#arr-blue)"/>
-  <rect x="181" y="103" width="70" height="96" rx="7" fill="{INK}" stroke="#555B64" stroke-width="1.2"/>
-  <text x="216" y="121" text-anchor="middle" fill="{PAPER}" font-family="{FONT_MONO}" font-size="9.6" font-weight="700">Split-RVQ</text>
-  <text x="216" y="135" text-anchor="middle" fill="#D5CFC2" font-family="{font}" font-size="8.4">{_xml_escape(p1_enc_sub)}</text>
-  <path d="M191 143H241" stroke="#555B64" stroke-width="1"/>
-  <text x="216" y="158" text-anchor="middle" fill="#89C9E8" font-family="{FONT_MONO}" font-size="8.4" font-weight="700">{_xml_escape(p1_enc_cb0)}</text>
-  <text x="216" y="172.5" text-anchor="middle" fill="#EFC97D" font-family="{FONT_MONO}" font-size="8.3" font-weight="700">{_xml_escape(p1_enc_cb1)}</text>
-  <text x="216" y="188.5" text-anchor="middle" fill="#C7C1B5" font-family="{font}" font-size="8.1">{_xml_escape(p1_enc_tot)}</text>
+  <path d="M180 132H190V165H198" fill="none" stroke="{BLUE}" stroke-width="1.65" marker-end="url(#arr-blue)"/>
+  <rect x="200" y="114" width="90" height="118" rx="7" fill="{INK}" stroke="#555B64" stroke-width="1.2"/>
+  <text x="245" y="135" text-anchor="middle" fill="{PAPER}" font-family="{FONT_MONO}" font-size="10.8" font-weight="700">Split-RVQ</text>
+  <text x="245" y="152" text-anchor="middle" fill="#D5CFC2" font-family="{font}" font-size="10.0">{_xml_escape(p1_enc_sub)}</text>
+  <path d="M210 161H280" stroke="#555B64" stroke-width="1"/>
+  <text x="245" y="178" text-anchor="middle" fill="#89C9E8" font-family="{FONT_MONO}" font-size="10.0" font-weight="700">{_xml_escape(p1_enc_cb0)}</text>
+  <text x="245" y="196" text-anchor="middle" fill="#EFC97D" font-family="{FONT_MONO}" font-size="10.0" font-weight="700">{_xml_escape(p1_enc_cb1)}</text>
+  <text x="245" y="215" text-anchor="middle" fill="#C7C1B5" font-family="{font}" font-size="10.0">{_xml_escape(p1_enc_tot)}</text>
 
   <!-- Split arrows from Encoder to Semantic CB0 and Acoustic CB1..7 -->
-  <path d="M251 132H262V122H271" fill="none" stroke="{BLUE}" stroke-width="1.6" marker-end="url(#arr-blue)"/>
-  <path d="M251 170H262V176H271" fill="none" stroke="{AMBER}" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+  <path d="M290 148H300V136H308" fill="none" stroke="{BLUE}" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+  <path d="M290 192H300V196H308" fill="none" stroke="{AMBER}" stroke-width="1.6" marker-end="url(#arr-amber)"/>
 
   <!-- Stage C: 12.5 Hz Discrete Token Grid (8 codebooks: CB0 + CB1..7) -->
-  <rect x="274" y="88" width="224" height="130" rx="6" fill="{PAPER}" stroke="{SUBCARD_BORDER}"/>
-  <text x="281" y="103" fill="{INK_MUTED}" font-family="{FONT_MONO}" font-size="8.4" font-weight="600">t(ms)</text>
-  <text x="281" y="124.5" fill="{BLUE}" font-family="{FONT_MONO}" font-size="9.2" font-weight="700">CB0</text>
-  <path d="M280 138H492" stroke="{BORDER_OUTER}" stroke-width="1" stroke-dasharray="3 3"/>
-  <text x="281" y="157" fill="{AMBER}" font-family="{FONT_MONO}" font-size="9.0" font-weight="700">CB1</text>
-  <text x="281" y="179" fill="{AMBER}" font-family="{FONT_MONO}" font-size="9.0" font-weight="700">CB2</text>
-  <text x="281" y="201" fill="{AMBER}" font-family="{FONT_MONO}" font-size="8.4" font-weight="600">CB3–7</text>
+  <rect x="310" y="99" width="260" height="154" rx="6" fill="{PAPER}" stroke="{SUBCARD_BORDER}"/>
+  <text x="318" y="116" fill="{INK_MUTED}" font-family="{FONT_MONO}" font-size="10.0" font-weight="600">t(ms)</text>
+  <text x="318" y="140" fill="{BLUE}" font-family="{FONT_MONO}" font-size="10.4" font-weight="700">CB0</text>
+  <path d="M316 154H562" stroke="{BORDER_OUTER}" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="318" y="175" fill="{AMBER}" font-family="{FONT_MONO}" font-size="10.2" font-weight="700">CB1</text>
+  <text x="318" y="200" fill="{AMBER}" font-family="{FONT_MONO}" font-size="10.2" font-weight="700">CB2</text>
+  <text x="318" y="225" fill="{AMBER}" font-family="{FONT_MONO}" font-size="9.8" font-weight="600">CB3–7</text>
   <g>
 {tok_svg}
   </g>
-  <text x="386" y="236" text-anchor="middle" fill="{BLUE}" font-family="{font}" font-size="{p1_cap_r_fs}" font-weight="700">{_xml_escape(p1_cap_r)}</text>
+  <text x="440" y="274" text-anchor="middle" fill="{BLUE}" font-family="{font}" font-size="{p1_cap_r_fs}" font-weight="700">{_xml_escape(p1_cap_r)}</text>
 
   <!-- PANEL 2 (Left-Bottom): Thinker-Talker + 3D TMRoPE -> Unified 8-CB Head -> Causal Code2Wav -->
-  <rect x="16" y="260" width="496" height="172" rx="8" fill="{CARD_BG}" stroke="{CARD_BORDER}"/>
-  <text x="30" y="279" fill="{INK_TITLE}" font-family="{font}" font-size="11.4" font-weight="700">{_xml_escape(p2_title)}</text>
-  <text x="498" y="279" text-anchor="end" fill="{PLUM}" font-family="{FONT_MONO}" font-size="9.2" font-weight="700">{_xml_escape(p2_badge)}</text>
+  <rect x="16" y="298" width="568" height="210" rx="8" fill="{CARD_BG}" stroke="{CARD_BORDER}"/>
+  <text x="30" y="320" fill="{INK_TITLE}" font-family="{font}" font-size="12.2" font-weight="700">{_xml_escape(p2_title)}</text>
+  <text x="570" y="320" text-anchor="end" fill="{PLUM}" font-family="{FONT_MONO}" font-size="10.2" font-weight="700">{_xml_escape(p2_badge)}</text>
 
   <!-- Thinker Card -->
-  <rect x="28" y="289" width="158" height="112" rx="7" fill="#F8F5FA" stroke="{PLUM}" stroke-width="1.35"/>
-  <text x="36" y="305" fill="{PLUM}" font-family="{font}" font-size="9.8" font-weight="700">{_xml_escape(p2_thinker_hdr)}</text>
-  <text x="179" y="305" text-anchor="end" fill="{PLUM}" font-family="{FONT_MONO}" font-size="8.4" font-weight="700">LLM</text>
-  <rect x="35" y="312" width="144" height="21" rx="4" fill="#EFE8F4" stroke="#CBB7D7" stroke-width="0.9"/>
-  <text x="107" y="325.5" text-anchor="middle" fill="{PLUM}" font-family="{font}" font-size="8.2" font-weight="700">{_xml_escape(p2_tmrope_lbl)}</text>
+  <rect x="28" y="332" width="184" height="140" rx="7" fill="#F8F5FA" stroke="{PLUM}" stroke-width="1.35"/>
+  <text x="37" y="351" fill="{PLUM}" font-family="{font}" font-size="10.8" font-weight="700">{_xml_escape(p2_thinker_hdr)}</text>
+  <text x="203" y="351" text-anchor="end" fill="{PLUM}" font-family="{FONT_MONO}" font-size="10.0" font-weight="700">LLM</text>
+  <rect x="36" y="360" width="168" height="24" rx="4" fill="#EFE8F4" stroke="#CBB7D7" stroke-width="0.9"/>
+  <text x="120" y="376" text-anchor="middle" fill="{PLUM}" font-family="{font}" font-size="10.0" font-weight="700">{_xml_escape(p2_tmrope_lbl)}</text>
 
   <!-- Multimodal input chips -> Text token chips -->
-  <g font-family="{font}" font-size="8.2" font-weight="700" text-anchor="middle">
-    <rect x="35" y="341" width="27" height="19" rx="3.5" fill="{BLUE}"/>
-    <text x="48.5" y="353.5" fill="#FFFFFF">{_xml_escape(p2_aud_lbl)}</text>
-    <rect x="65" y="341" width="27" height="19" rx="3.5" fill="{TEAL}"/>
-    <text x="78.5" y="353.5" fill="#FFFFFF">{_xml_escape(p2_vid_lbl)}</text>
-    <text x="99.5" y="354" fill="{ARROW_GRAY}" font-size="9.2">→</text>
-    <rect x="107" y="341" width="22" height="19" rx="3.5" fill="{PLUM}"/>
-    <text x="118" y="353.5" fill="#FFFFFF">{_xml_escape(p2_tok_lbls[0])}</text>
-    <rect x="132" y="341" width="22" height="19" rx="3.5" fill="{PLUM}"/>
-    <text x="143" y="353.5" fill="#FFFFFF">{_xml_escape(p2_tok_lbls[1])}</text>
-    <rect x="157" y="341" width="22" height="19" rx="3.5" fill="{PLUM}" opacity=".84"/>
-    <text x="168" y="353.5" fill="#FFFFFF">{_xml_escape(p2_tok_lbls[2])}</text>
+  <g font-family="{font}" font-size="10.0" font-weight="700" text-anchor="middle">
+    <rect x="36" y="393" width="32" height="22" rx="3.5" fill="{BLUE}"/>
+    <text x="52" y="408" fill="#FFFFFF">{_xml_escape(p2_aud_lbl)}</text>
+    <rect x="72" y="393" width="32" height="22" rx="3.5" fill="{TEAL}"/>
+    <text x="88" y="408" fill="#FFFFFF">{_xml_escape(p2_vid_lbl)}</text>
+    <text x="112.5" y="408" fill="{ARROW_GRAY}" font-size="10.6">→</text>
+    <rect x="121" y="393" width="25" height="22" rx="3.5" fill="{PLUM}"/>
+    <text x="133.5" y="408" fill="#FFFFFF">{_xml_escape(p2_tok_lbls[0])}</text>
+    <rect x="150" y="393" width="25" height="22" rx="3.5" fill="{PLUM}"/>
+    <text x="162.5" y="408" fill="#FFFFFF">{_xml_escape(p2_tok_lbls[1])}</text>
+    <rect x="179" y="393" width="25" height="22" rx="3.5" fill="{PLUM}" opacity=".84"/>
+    <text x="191.5" y="408" fill="#FFFFFF">{_xml_escape(p2_tok_lbls[2])}</text>
   </g>
-  <text x="107" y="377" text-anchor="middle" fill="{INK_SUB}" font-family="{font}" font-size="8.4">{_xml_escape(p2_thinker_sub1)}</text>
-  <text x="107" y="391.5" text-anchor="middle" fill="{PLUM}" font-family="{font}" font-size="8.3" font-weight="700">{p2_thinker_sub2_svg}</text>
+  <text x="120" y="436" text-anchor="middle" fill="{INK_SUB}" font-family="{font}" font-size="10.0">{_xml_escape(p2_thinker_sub1)}</text>
+  <text x="120" y="456" text-anchor="middle" fill="{PLUM}" font-family="{font}" font-size="10.0" font-weight="700">{p2_thinker_sub2_svg}</text>
 
   <!-- Hidden-state bridge Thinker -> Talker -->
-  <path d="M186 345H208" fill="none" stroke="{PLUM}" stroke-width="1.8" marker-end="url(#arr-plum)"/>
-  <circle class="bridge-dot" cx="187" cy="345" r="3.4" fill="{PLUM}"/>
-  <text x="197" y="336" text-anchor="middle" fill="{PLUM}" font-family="{FONT_MONO}" font-size="9.0" font-weight="700">h<tspan dy="2" font-size="7">t</tspan></text>
+  <path d="M212 402H236" fill="none" stroke="{PLUM}" stroke-width="1.8" marker-end="url(#arr-plum)"/>
+  <circle class="bridge-dot" cx="213" cy="402" r="3.4" fill="{PLUM}"/>
+  <text x="225" y="391" text-anchor="middle" fill="{PLUM}" font-family="{FONT_MONO}" font-size="10.4" font-weight="700">h<tspan dy="2" font-size="8.4">t</tspan></text>
 
-  <!-- Talker Card (Unified 8-Codebook Same-Frame Residual Head: CB0 + CB1 + CB2-7, all fonts >= 8.2px) -->
-  <rect x="212" y="289" width="182" height="112" rx="7" fill="#F1F8F6" stroke="{TEAL}" stroke-width="1.35"/>
-  <text x="220" y="303.5" fill="{TEAL}" font-family="{font}" font-size="9.5" font-weight="700">{_xml_escape(p2_talker_hdr)}</text>
-  <text x="387" y="303.5" text-anchor="end" fill="{TEAL}" font-family="{FONT_MONO}" font-size="8.2" font-weight="700">12.5 Hz</text>
+  <!-- Talker Card (Unified 8-Codebook Same-Frame Residual Head: CB0 + CB1 + CB2-7) -->
+  <rect x="240" y="332" width="214" height="140" rx="7" fill="#F1F8F6" stroke="{TEAL}" stroke-width="1.35"/>
+  <text x="249" y="351" fill="{TEAL}" font-family="{font}" font-size="10.6" font-weight="700">{_xml_escape(p2_talker_hdr)}</text>
+  <text x="446" y="351" text-anchor="end" fill="{TEAL}" font-family="{FONT_MONO}" font-size="10.0" font-weight="700">12.5 Hz</text>
 
   <!-- Unified 8-CB same-frame residual grid matching Panel 1 tokens (412/073/319 -> 809/518/2-7) -->
   <g font-weight="700">
     <!-- Column headers -->
-    <text x="276" y="317" text-anchor="middle" fill="{INK_MUTED}" font-family="{FONT_MONO}" font-size="8.2" font-weight="600">t-1</text>
-    <text x="351" y="317" text-anchor="middle" fill="{TEAL}" font-family="{font}" font-size="8.2">{_xml_escape(p2_frame_t)}</text>
+    <text x="316" y="369" text-anchor="middle" fill="{INK_MUTED}" font-family="{FONT_MONO}" font-size="10.0" font-weight="600">t-1</text>
+    <text x="402" y="369" text-anchor="middle" fill="{TEAL}" font-family="{font}" font-size="10.0">{_xml_escape(p2_frame_t)}</text>
 
     <!-- Row labels (8 codebooks total: CB0 + CB1 + CB2-7) -->
-    <text x="219" y="332" fill="{BLUE}" font-family="{FONT_MONO}" font-size="8.2">CB0</text>
-    <text x="219" y="352" fill="{TEAL}" font-family="{FONT_MONO}" font-size="8.2">CB1</text>
-    <text x="219" y="372" fill="{AMBER}" font-family="{FONT_MONO}" font-size="8.2">CB2–7</text>
+    <text x="248" y="389" fill="{BLUE}" font-family="{FONT_MONO}" font-size="10.0">CB0</text>
+    <text x="248" y="413" fill="{TEAL}" font-family="{FONT_MONO}" font-size="10.0">CB1</text>
+    <text x="248" y="437" fill="{AMBER}" font-family="{FONT_MONO}" font-size="9.8">CB2–7</text>
 
     <!-- Same-frame 8-CB dashed highlight box around frame column t -->
-    <rect x="314" y="320" width="74" height="60" rx="4" fill="{TEAL}" fill-opacity=".07" stroke="{TEAL}" stroke-width="1.15" stroke-dasharray="3 2"/>
+    <rect x="358" y="373" width="88" height="74" rx="4" fill="{TEAL}" fill-opacity=".07" stroke="{TEAL}" stroke-width="1.15" stroke-dasharray="3 2"/>
 
     <!-- Column t-1 pills (echoing Panel 1 frame 0 tokens) -->
-    <rect x="256" y="322" width="40" height="15" rx="3" fill="{BLUE}" opacity=".86"/>
-    <text x="276" y="332.5" text-anchor="middle" fill="#FFFFFF" font-family="{FONT_MONO}" font-size="8.4">412</text>
-    <rect x="256" y="342" width="40" height="15" rx="3" fill="{TEAL}" opacity=".86"/>
-    <text x="276" y="352.5" text-anchor="middle" fill="#FFFFFF" font-family="{FONT_MONO}" font-size="8.4">073</text>
-    <rect x="256" y="362" width="40" height="15" rx="3" fill="{AMBER}" opacity=".86"/>
-    <text x="276" y="372.5" text-anchor="middle" fill="#FFFFFF" font-family="{FONT_MONO}" font-size="8.4">319…</text>
+    <rect x="293" y="376" width="46" height="18" rx="3" fill="{BLUE}" opacity=".86"/>
+    <text x="316" y="389" text-anchor="middle" fill="#FFFFFF" font-family="{FONT_MONO}" font-size="10.0">412</text>
+    <rect x="293" y="400" width="46" height="18" rx="3" fill="{TEAL}" opacity=".86"/>
+    <text x="316" y="413" text-anchor="middle" fill="#FFFFFF" font-family="{FONT_MONO}" font-size="10.0">073</text>
+    <rect x="293" y="424" width="46" height="18" rx="3" fill="{AMBER}" opacity=".86"/>
+    <text x="316" y="437" text-anchor="middle" fill="#FFFFFF" font-family="{FONT_MONO}" font-size="10.0">319…</text>
 
-    <text x="305" y="352.5" text-anchor="middle" fill="{ARROW_GRAY}" font-family="{FONT_MONO}" font-size="9.5">→</text>
+    <text x="348.5" y="413" text-anchor="middle" fill="{ARROW_GRAY}" font-family="{FONT_MONO}" font-size="10.6">→</text>
 
     <!-- Column t pills (same-frame residual CB0 -> CB1 -> CB2-7) -->
-    <rect x="318" y="322" width="66" height="15" rx="3" fill="{BLUE}"/>
-    <text x="351" y="332.5" text-anchor="middle" fill="#FFFFFF" font-family="{font}" font-size="8.3">{_xml_escape(p2_mtp_cb0)}</text>
+    <rect x="363" y="376" width="78" height="18" rx="3" fill="{BLUE}"/>
+    <text x="402" y="389" text-anchor="middle" fill="#FFFFFF" font-family="{font}" font-size="10.0">{_xml_escape(p2_mtp_cb0)}</text>
 
-    <path d="M351 337.2V341.0M348.8 339.4L351 341.6L353.2 339.4" fill="none" stroke="{TEAL}" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M402 394.5V399.0M399.8 397.2L402 399.5L404.2 397.2" fill="none" stroke="{TEAL}" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
 
-    <rect x="318" y="342" width="66" height="15" rx="3" fill="{TEAL}"/>
-    <text x="351" y="352.5" text-anchor="middle" fill="#FFFFFF" font-family="{font}" font-size="8.3">{_xml_escape(p2_mtp_cb1)}</text>
+    <rect x="363" y="400" width="78" height="18" rx="3" fill="{TEAL}"/>
+    <text x="402" y="413" text-anchor="middle" fill="#FFFFFF" font-family="{font}" font-size="10.0">{_xml_escape(p2_mtp_cb1)}</text>
 
-    <path d="M351 357.2V361.0M348.8 359.4L351 361.6L353.2 359.4" fill="none" stroke="{AMBER}" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M402 418.5V423.0M399.8 421.2L402 423.5L404.2 421.2" fill="none" stroke="{AMBER}" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
 
-    <rect x="318" y="362" width="66" height="15" rx="3" fill="{AMBER}"/>
-    <text x="351" y="372.5" text-anchor="middle" fill="#FFFFFF" font-family="{font}" font-size="8.3">{_xml_escape(p2_mtp_cb2)}</text>
+    <rect x="363" y="424" width="78" height="18" rx="3" fill="{AMBER}"/>
+    <text x="402" y="437" text-anchor="middle" fill="#FFFFFF" font-family="{font}" font-size="10.0">{_xml_escape(p2_mtp_cb2)}</text>
   </g>
-  <text x="303" y="394" text-anchor="middle" fill="{INK_SUB}" font-family="{font}" font-size="8.5" font-weight="600">{_xml_escape(p2_talker_sub)}</text>
+  <text x="347" y="462" text-anchor="middle" fill="{INK_SUB}" font-family="{font}" font-size="10.0" font-weight="600">{_xml_escape(p2_talker_sub)}</text>
 
   <!-- Arrow Talker -> Causal Code2Wav -->
-  <path d="M394 345H409" fill="none" stroke="{TEAL}" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+  <path d="M454 402H470" fill="none" stroke="{TEAL}" stroke-width="1.8" marker-end="url(#arr-teal)"/>
 
   <!-- Causal Code2Wav Card -->
-  <rect x="411" y="289" width="89" height="112" rx="7" fill="{PAPER}" stroke="{BLUE}" stroke-width="1.35"/>
-  <text x="455.5" y="305" text-anchor="middle" fill="{BLUE}" font-family="{FONT_MONO}" font-size="9.8" font-weight="700">Code2Wav</text>
-  <text x="455.5" y="318.5" text-anchor="middle" fill="{TEAL}" font-family="{font}" font-size="8.6" font-weight="700">{_xml_escape(p2_voc_sub)}</text>
-  <rect x="418" y="326" width="75" height="50" rx="5" fill="{CARD_BG}" stroke="{SUBCARD_BORDER}"/>
-  <path d="M421 351H489" stroke="{RULE_LIGHT}" stroke-width="1"/>
-  <path d="M455 329V373" stroke="{BORDER_OUTER}" stroke-width="1" stroke-dasharray="2.5 2.5"/>
+  <rect x="472" y="332" width="100" height="140" rx="7" fill="{PAPER}" stroke="{BLUE}" stroke-width="1.35"/>
+  <text x="522" y="351" text-anchor="middle" fill="{BLUE}" font-family="{FONT_MONO}" font-size="10.8" font-weight="700">Code2Wav</text>
+  <text x="522" y="368" text-anchor="middle" fill="{TEAL}" font-family="{font}" font-size="10.0" font-weight="700">{_xml_escape(p2_voc_sub)}</text>
+  <rect x="480" y="377" width="84" height="58" rx="5" fill="{CARD_BG}" stroke="{SUBCARD_BORDER}"/>
+  <path d="M484 406H560" stroke="{RULE_LIGHT}" stroke-width="1"/>
+  <path d="M522 380V432" stroke="{BORDER_OUTER}" stroke-width="1" stroke-dasharray="2.5 2.5"/>
   <path d="{voc_wave}" fill="none" stroke="{TEAL}" stroke-width="1.9" stroke-linejoin="round"/>
-  <text x="455.5" y="392.5" text-anchor="middle" fill="{TEAL}" font-family="{FONT_MONO}" font-size="8.5" font-weight="700">24 kHz · 60 ms</text>
+  <text x="522" y="456" text-anchor="middle" fill="{TEAL}" font-family="{FONT_MONO}" font-size="9.8" font-weight="700">24 kHz · 60 ms</text>
 
-  <text x="30" y="420" fill="{INK_SUB}" font-family="{font}" font-size="{p2_footer_fs}" font-weight="600">{_xml_escape(p2_footer)}</text>
+  <text x="30" y="494" fill="{INK_SUB}" font-family="{font}" font-size="{p2_footer_fs}" font-weight="600">{_xml_escape(p2_footer)}</text>
 
   <!-- PANEL 3 (Right Full-Height): Latency Waterfall (Color-Matched Legends) + Dual-Channel Overlap -->
-  <rect x="524" y="58" width="320" height="374" rx="8" fill="{CARD_BG}" stroke="{CARD_BORDER}"/>
-  <text x="540" y="77" fill="{INK_TITLE}" font-family="{font}" font-size="11.4" font-weight="700">{_xml_escape(p3_title)}</text>
-  <text x="540" y="94" fill="{INK_MUTED}" font-family="{FONT_MONO}" font-size="9.4" font-weight="600">{_xml_escape(p3_sub)}</text>
+  <rect x="596" y="66" width="368" height="442" rx="8" fill="{CARD_BG}" stroke="{CARD_BORDER}"/>
+  <text x="612" y="88" fill="{INK_TITLE}" font-family="{font}" font-size="12.2" font-weight="700">{_xml_escape(p3_title)}</text>
+  <text x="612" y="108" fill="{INK_MUTED}" font-family="{FONT_MONO}" font-size="10.2" font-weight="600">{_xml_escape(p3_sub)}</text>
 
   <!-- Vertical dashed ~200 ms human turn-taking pause line -->
-  <line x1="{x_200:.1f}" y1="111" x2="{x_200:.1f}" y2="120" stroke="{TEAL}" stroke-opacity=".70" stroke-width="1.4" stroke-dasharray="3 2.5"/>
-  <line x1="{x_200:.1f}" y1="137" x2="{x_200:.1f}" y2="162" stroke="{TEAL}" stroke-opacity=".70" stroke-width="1.4" stroke-dasharray="4 3"/>
-  <line x1="{x_200:.1f}" y1="198" x2="{x_200:.1f}" y2="223" stroke="{TEAL}" stroke-opacity=".70" stroke-width="1.4" stroke-dasharray="4 3"/>
-  <circle cx="{x_200:.1f}" cy="111" r="2.8" fill="{TEAL}"/>
-  <text x="{x_200 + 6:.1f}" y="114.5" fill="{TEAL}" font-family="{font}" font-size="9.2" font-weight="700">{_xml_escape(p3_human)}</text>
+  <line x1="{x_200:.1f}" y1="123" x2="{x_200:.1f}" y2="133" stroke="{TEAL}" stroke-opacity=".70" stroke-width="1.4" stroke-dasharray="3 2.5"/>
+  <line x1="{x_200:.1f}" y1="153" x2="{x_200:.1f}" y2="182" stroke="{TEAL}" stroke-opacity=".70" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <line x1="{x_200:.1f}" y1="224" x2="{x_200:.1f}" y2="253" stroke="{TEAL}" stroke-opacity=".70" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <circle cx="{x_200:.1f}" cy="123" r="2.8" fill="{TEAL}"/>
+  <text x="{x_200 + 6:.1f}" y="127" fill="{TEAL}" font-family="{font}" font-size="10.2" font-weight="700">{_xml_escape(p3_human)}</text>
 
   <!-- Row 1: Cascade Pipeline (1150 ms) -->
-  <text x="544" y="131" fill="{TERRACOTTA}" font-family="{font}" font-size="10.0" font-weight="700" paint-order="stroke" stroke="{CARD_BG}" stroke-width="4" stroke-linejoin="round">{_xml_escape(p3_cas_lbl)}</text>
-  <text x="824" y="131" text-anchor="end" fill="{TERRACOTTA}" font-family="{FONT_MONO}" font-size="10.0" font-weight="700">1150 ms</text>
+  <text x="614" y="146" fill="{TERRACOTTA}" font-family="{font}" font-size="10.8" font-weight="700" paint-order="stroke" stroke="{CARD_BG}" stroke-width="4" stroke-linejoin="round">{_xml_escape(p3_cas_lbl)}</text>
+  <text x="944" y="146" text-anchor="end" fill="{TERRACOTTA}" font-family="{FONT_MONO}" font-size="10.8" font-weight="700">1150 ms</text>
   <g>
 {cas_bars_svg}
   </g>
@@ -739,66 +739,66 @@ def build_course_cover(lang: str, animated: bool) -> str:
   </g>
 
   <!-- Row 2: Native Full-Duplex (320 ms) -->
-  <text x="544" y="191.5" fill="{TEAL}" font-family="{font}" font-size="10.0" font-weight="700" paint-order="stroke" stroke="{CARD_BG}" stroke-width="4" stroke-linejoin="round">{_xml_escape(p3_dup_lbl)}</text>
+  <text x="614" y="217" fill="{TEAL}" font-family="{font}" font-size="10.8" font-weight="700" paint-order="stroke" stroke="{CARD_BG}" stroke-width="4" stroke-linejoin="round">{_xml_escape(p3_dup_lbl)}</text>
   <g>
 {dup_bars_svg}
   </g>
   <!-- Highlight badge next to 320 ms bar -->
-  <rect x="625" y="198" width="{dup_pill_w}" height="24" rx="5" fill="#EBF4F2" stroke="{TEAL}" stroke-width="1.1"/>
-  <circle cx="635" cy="210" r="3" fill="{TEAL}" opacity=".35"/>
-  <circle class="duplex-dot" cx="635" cy="210" r="3" fill="{TEAL}"/>
-  <text x="{dup_pill_tx:.1f}" y="213.5" text-anchor="middle" fill="{TEAL}" font-family="{font}" font-size="9.8" font-weight="700">{_xml_escape(p3_dup_pill)}</text>
+  <rect x="708" y="224" width="{dup_pill_w}" height="28" rx="5" fill="#EBF4F2" stroke="{TEAL}" stroke-width="1.1"/>
+  <circle cx="719" cy="238" r="3" fill="{TEAL}" opacity=".35"/>
+  <circle class="duplex-dot" cx="719" cy="238" r="3" fill="{TEAL}"/>
+  <text x="{dup_pill_tx:.1f}" y="242" text-anchor="middle" fill="{TEAL}" font-family="{font}" font-size="10.4" font-weight="700">{_xml_escape(p3_dup_pill)}</text>
   <g>
 {dup_leg_svg}
   </g>
 
   <!-- Waterfall X-axis (0 .. 1200 ms) -->
-  <path d="M544 242H820" stroke="{BORDER_OUTER}" stroke-width="1.1"/>
+  <path d="M614 277H938" stroke="{BORDER_OUTER}" stroke-width="1.1"/>
   <g stroke="{BORDER_OUTER}" stroke-width="1">
-    <path d="M544 240v5M590 240v5M682 240v5M774 240v5M820 240v5"/>
+    <path d="M614 275v5M668 275v5M776 275v5M884 275v5M938 275v5"/>
   </g>
-  <g fill="{INK_MUTED}" font-family="{FONT_MONO}" font-size="8.4" text-anchor="middle">
-    <text x="544" y="254.5">0</text>
-    <text x="590" y="254.5" fill="{TEAL}" font-weight="700">200</text>
-    <text x="682" y="254.5">600</text>
-    <text x="774" y="254.5">1000</text>
-    <text x="818" y="254.5">1200ms</text>
+  <g fill="{INK_MUTED}" font-family="{FONT_MONO}" font-size="9.8" text-anchor="middle">
+    <text x="614" y="293">0</text>
+    <text x="668" y="293" fill="{TEAL}" font-weight="700">200</text>
+    <text x="776" y="293">600</text>
+    <text x="884" y="293">1000</text>
+    <text x="934" y="293">1200ms</text>
   </g>
 
   <!-- Dual-Channel Overlap Callout Box (Backchannel vs Barge-in) -->
-  <rect x="540" y="264" width="288" height="156" rx="6" fill="{SUBCARD_BG}" stroke="{CARD_BORDER}"/>
-  <text x="552" y="281" fill="{INK_TITLE}" font-family="{font}" font-size="10.4" font-weight="700">{_xml_escape(p3_ov_title)}</text>
+  <rect x="612" y="306" width="336" height="190" rx="6" fill="{SUBCARD_BG}" stroke="{CARD_BORDER}"/>
+  <text x="624" y="327" fill="{INK_TITLE}" font-family="{font}" font-size="11.0" font-weight="700">{_xml_escape(p3_ov_title)}</text>
 
   <!-- Highlight bands for backchannel (amber) and barge-in (terracotta) -->
-  <rect x="620" y="289" width="64" height="82" rx="4" fill="{AMBER}" fill-opacity=".12" stroke="{AMBER}" stroke-opacity=".42" stroke-width="0.9"/>
-  <text x="652" y="300" text-anchor="middle" fill="{AMBER}" font-family="{font}" font-size="8.3" font-weight="700">{_xml_escape(p3_bc_tag)}</text>
+  <rect x="698" y="337" width="80" height="96" rx="4" fill="{AMBER}" fill-opacity=".12" stroke="{AMBER}" stroke-opacity=".42" stroke-width="0.9"/>
+  <text x="738" y="351" text-anchor="middle" fill="{AMBER}" font-family="{font}" font-size="10.0" font-weight="700">{_xml_escape(p3_bc_tag)}</text>
 
-  <rect x="734" y="289" width="80" height="82" rx="4" fill="{TERRACOTTA}" fill-opacity=".11" stroke="{TERRACOTTA}" stroke-opacity=".42" stroke-width="0.9"/>
-  <text x="774" y="300" text-anchor="middle" fill="{TERRACOTTA}" font-family="{font}" font-size="8.3" font-weight="700">{_xml_escape(p3_bi_tag)}</text>
+  <rect x="826" y="337" width="106" height="96" rx="4" fill="{TERRACOTTA}" fill-opacity=".11" stroke="{TERRACOTTA}" stroke-opacity=".42" stroke-width="0.9"/>
+  <text x="879" y="351" text-anchor="middle" fill="{TERRACOTTA}" font-family="{font}" font-size="10.0" font-weight="700">{_xml_escape(p3_bi_tag)}</text>
 
   <!-- User & System channel baselines + waveforms -->
-  <path d="M586 319H816M586 355H816" stroke="#DDD6C9" stroke-width="1"/>
-  <text x="551" y="322.5" fill="{BLUE}" font-family="{font}" font-size="9.4" font-weight="700">{_xml_escape(p3_user)}</text>
-  <text x="551" y="358.5" fill="{TEAL}" font-family="{font}" font-size="9.4" font-weight="700">{_xml_escape(p3_sys)}</text>
+  <path d="M662 372H934M662 414H934" stroke="#DDD6C9" stroke-width="1"/>
+  <text x="622" y="376" fill="{BLUE}" font-family="{font}" font-size="10.4" font-weight="700">{_xml_escape(p3_user)}</text>
+  <text x="622" y="418" fill="{TEAL}" font-family="{font}" font-size="10.4" font-weight="700">{_xml_escape(p3_sys)}</text>
 
   <path d="{ov_user_bc}" fill="none" stroke="{AMBER}" stroke-width="1.75" stroke-linejoin="round"/>
   <path d="{ov_user_bi}" fill="none" stroke="{TERRACOTTA}" stroke-width="1.95" stroke-linejoin="round"/>
   <path d="{ov_sys_wave}" fill="none" stroke="{TEAL}" stroke-width="1.95" stroke-linejoin="round"/>
 
   <!-- Barge-in rollback vertical cut marker -->
-  <line x1="749" y1="303" x2="749" y2="369" stroke="{TERRACOTTA}" stroke-width="1.6" stroke-dasharray="3 2"/>
-  <circle cx="749" cy="355" r="3.6" fill="{TERRACOTTA}" stroke="#FFFFFF" stroke-width="1.3"/>
-  <path d="M753 355H814" stroke="{TEAL}" stroke-width="1.2" stroke-dasharray="2 3" opacity=".55"/>
+  <line x1="848" y1="355" x2="848" y2="430" stroke="{TERRACOTTA}" stroke-width="1.6" stroke-dasharray="3 2"/>
+  <circle cx="848" cy="414" r="3.6" fill="{TERRACOTTA}" stroke="#FFFFFF" stroke-width="1.3"/>
+  <path d="M852 414H930" stroke="{TEAL}" stroke-width="1.2" stroke-dasharray="2 3" opacity=".55"/>
 
   <!-- Two takeaway bullets -->
-  <text x="552" y="390" fill="{AMBER}" font-family="{font}" font-size="{p3_bul_fs}" font-weight="700">{_xml_escape(p3_bul1)}</text>
-  <text x="552" y="409" fill="{TERRACOTTA}" font-family="{font}" font-size="{p3_bul_fs}" font-weight="700">{_xml_escape(p3_bul2)}</text>
+  <text x="624" y="458" fill="{AMBER}" font-family="{font}" font-size="{p3_bul_fs}" font-weight="700">{_xml_escape(p3_bul1)}</text>
+  <text x="624" y="482" fill="{TERRACOTTA}" font-family="{font}" font-size="{p3_bul_fs}" font-weight="700">{_xml_escape(p3_bul2)}</text>
 </svg>
 """
 
 
 def build_duplex_compare(lang: str) -> str:
-    """Render duplex-compare SVG (viewBox 0 0 860 328) for lang in {'zh', 'en'}."""
+    """Render duplex-compare SVG (viewBox 0 0 980 376) for lang in {'zh', 'en'}."""
     is_zh = lang == "zh"
     font = FONT_ZH if is_zh else FONT_EN
 
@@ -888,9 +888,9 @@ def build_duplex_compare(lang: str) -> str:
         tok_new1 = "Got it,"
         tok_new2 = "12.5 Hz"
 
-    # Shared time axis mapping: t in [0.0, 3.5] s -> x in [112, 812] (200 px/s)
+    # Shared time axis mapping: t in [0.0, 3.5] s -> x in [126, 931] (230 px/s)
     def tx(sec: float) -> float:
-        return 112.0 + 200.0 * sec
+        return 126.0 + 230.0 * sec
 
     def speech_bubble(
         cx: float,
@@ -900,51 +900,51 @@ def build_duplex_compare(lang: str) -> str:
         stroke: str,
         fill: str,
         txt_color: str,
-        fs: str = "8.4",
+        fs: str = "10.0",
     ) -> str:
-        h = 16.5
+        h = 20.0
         x0 = cx - w / 2.0
         bot = top_y + h
         return (
-            f'    <rect x="{x0:.1f}" y="{top_y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="8.2" '
-            f'fill="{fill}" stroke="{stroke}" stroke-width="1.05"/>'
-            f'<path d="M{cx - 3.6:.1f} {bot - 0.5:.1f} L{cx:.1f} {bot + 3.8:.1f} L{cx + 3.6:.1f} {bot - 0.5:.1f} Z" '
-            f'fill="{fill}" stroke="{stroke}" stroke-width="1.05" stroke-linejoin="round"/>'
-            f'<line x1="{cx - 3.2:.1f}" y1="{bot - 0.4:.1f}" x2="{cx + 3.2:.1f}" y2="{bot - 0.4:.1f}" '
-            f'stroke="{fill}" stroke-width="1.6"/>'
-            f'<text x="{cx:.1f}" y="{top_y + 11.4:.1f}" text-anchor="middle" fill="{txt_color}" '
+            f'    <rect x="{x0:.1f}" y="{top_y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="9.5" '
+            f'fill="{fill}" stroke="{stroke}" stroke-width="1.1"/>'
+            f'<path d="M{cx - 4.0:.1f} {bot - 0.5:.1f} L{cx:.1f} {bot + 4.2:.1f} L{cx + 4.0:.1f} {bot - 0.5:.1f} Z" '
+            f'fill="{fill}" stroke="{stroke}" stroke-width="1.1" stroke-linejoin="round"/>'
+            f'<line x1="{cx - 3.5:.1f}" y1="{bot - 0.4:.1f}" x2="{cx + 3.5:.1f}" y2="{bot - 0.4:.1f}" '
+            f'stroke="{fill}" stroke-width="1.7"/>'
+            f'<text x="{cx:.1f}" y="{top_y + 13.8:.1f}" text-anchor="middle" fill="{txt_color}" '
             f'font-family="{font}" font-size="{fs}" font-weight="700">{_xml_escape(label)}</text>'
         )
 
     # Panel A (Half-Duplex Cascade) waves
     a_user_q = _speech_wave_path(
-        tx(0.02), tx(0.84), 96, 7.6, 56, [(0.26, 0.16, 0.95), (0.70, 0.18, 1.0)], 1.25
+        tx(0.02), tx(0.84), 112, 8.4, 56, [(0.26, 0.16, 0.95), (0.70, 0.18, 1.0)], 1.25
     )
     a_sys_r = _speech_wave_path(
-        tx(2.00), tx(3.38), 123, 8.2, 76,
+        tx(2.00), tx(3.38), 142, 9.0, 76,
         [(0.18, 0.12, 0.92), (0.50, 0.15, 1.0), (0.82, 0.13, 0.88)], 1.45, 0.7
     )
     a_user_col = _speech_wave_path(
-        tx(2.35), tx(2.88), 96, 7.2, 38, [(0.45, 0.25, 0.96)], 1.15, 0.3
+        tx(2.35), tx(2.88), 112, 8.0, 38, [(0.45, 0.25, 0.96)], 1.15, 0.3
     )
 
     # Panel B (Native Full-Duplex) waves (temporally aligned with Panel A)
     b_user_q = _speech_wave_path(
-        tx(0.02), tx(0.84), 221, 8.0, 56, [(0.26, 0.16, 0.95), (0.70, 0.18, 1.0)], 1.25
+        tx(0.02), tx(0.84), 255, 8.8, 56, [(0.26, 0.16, 0.95), (0.70, 0.18, 1.0)], 1.25
     )
     b_user_bc = _speech_wave_path(
-        tx(1.62), tx(1.92), 221, 6.2, 24, [(0.50, 0.24, 0.92)], 0.95
+        tx(1.62), tx(1.92), 255, 6.8, 24, [(0.50, 0.24, 0.92)], 0.95
     )
     b_user_bi = _speech_wave_path(
-        tx(2.35), tx(2.88), 221, 8.8, 42, [(0.32, 0.18, 1.0), (0.72, 0.19, 0.92)], 1.20, 0.5
+        tx(2.35), tx(2.88), 255, 9.6, 42, [(0.32, 0.18, 1.0), (0.72, 0.19, 0.92)], 1.20, 0.5
     )
     # System speaks from 1.17s and yields at 2.50s (exact 150 ms after 2.35s barge-in start)
     b_sys_r1 = _speech_wave_path(
-        tx(1.17), tx(2.50), 278, 8.2, 74,
+        tx(1.17), tx(2.50), 319, 9.0, 74,
         [(0.18, 0.12, 0.92), (0.52, 0.15, 1.0), (0.84, 0.13, 0.90)], 1.45, 0.9
     )
     b_sys_r2 = _speech_wave_path(
-        tx(3.05), tx(3.48), 278, 8.0, 26, [(0.48, 0.24, 0.96)], 1.05, 0.2
+        tx(3.05), tx(3.48), 319, 8.8, 26, [(0.48, 0.24, 0.96)], 1.05, 0.2
     )
 
     # Time ruler ticks
@@ -952,61 +952,61 @@ def build_duplex_compare(lang: str) -> str:
     for k in range(8):
         sec = k * 0.5
         xx = tx(sec)
-        tick_lines.append(f'    <line x1="{xx:.1f}" y1="295" x2="{xx:.1f}" y2="300" stroke="{BORDER_OUTER}" stroke-width="1"/>')
+        tick_lines.append(f'    <line x1="{xx:.1f}" y1="338" x2="{xx:.1f}" y2="344" stroke="{BORDER_OUTER}" stroke-width="1"/>')
         tick_lines.append(
-            f'    <text x="{xx:.1f}" y="310.5" text-anchor="middle" fill="{INK_MUTED}" '
-            f'font-family="{FONT_MONO}" font-size="8.8">{sec:.1f}s</text>'
+            f'    <text x="{xx:.1f}" y="357" text-anchor="middle" fill="{INK_MUTED}" '
+            f'font-family="{FONT_MONO}" font-size="10.0">{sec:.1f}s</text>'
         )
     ticks_svg = "\n".join(tick_lines)
 
-    # Inner monologue / FSM state pills helper (Track 2, y=240..258, all fonts >= 8.2)
-    def chip(x: float, w: float, label: str, fill: str, txt: str = "#FFFFFF", stroke: str = "none", fs: str = "8.3") -> str:
+    # Inner monologue / FSM state pills helper (Track 2, y=276..298, all fonts >= 9.8)
+    def chip(x: float, w: float, label: str, fill: str, txt: str = "#FFFFFF", stroke: str = "none", fs: str = "10.0") -> str:
         st = f' stroke="{stroke}" stroke-width="0.95"' if stroke != "none" else ""
         return (
-            f'    <rect x="{x:.1f}" y="240" width="{w:.1f}" height="18" rx="3.8" fill="{fill}"{st}/>'
-            f'<text x="{x + w / 2:.1f}" y="252.0" text-anchor="middle" fill="{txt}" '
+            f'    <rect x="{x:.1f}" y="276" width="{w:.1f}" height="22" rx="4.2" fill="{fill}"{st}/>'
+            f'<text x="{x + w / 2:.1f}" y="290.8" text-anchor="middle" fill="{txt}" '
             f'font-family="{font}" font-size="{fs}" font-weight="700">{_xml_escape(label)}</text>'
         )
 
     if is_zh:
         mono_chips = "\n".join([
-            chip(148, 94, tok_listen, "#EFE8F4", PLUM, "#CBB7D7", fs="8.3"),
-            chip(286, 72, tok_speak, "#EBF4F2", TEAL, TEAL, fs="8.2"),
-            chip(362, 48, tok_lead, PLUM, "#FFFFFF", fs="8.3"),
-            chip(420, 92, tok_cont, "#FBF2DC", AMBER, AMBER, fs="8.3"),
-            chip(522, 46, tok_mid, PLUM, "#FFFFFF", fs="8.3"),
-            chip(616, 88, tok_rb, TERRACOTTA, "#FFFFFF", fs="8.1"),
-            chip(712, 50, tok_new1, PLUM, "#FFFFFF", fs="8.3"),
-            chip(766, 46, tok_new2, TEAL, "#FFFFFF", fs="8.2"),
+            chip(162, 110, tok_listen, "#EFE8F4", PLUM, "#CBB7D7", fs="10.0"),
+            chip(322, 84, tok_speak, "#EBF4F2", TEAL, TEAL, fs="10.0"),
+            chip(412, 56, tok_lead, PLUM, "#FFFFFF", fs="10.0"),
+            chip(478, 106, tok_cont, "#FBF2DC", AMBER, AMBER, fs="10.0"),
+            chip(596, 54, tok_mid, PLUM, "#FFFFFF", fs="10.0"),
+            chip(702, 106, tok_rb, TERRACOTTA, "#FFFFFF", fs="9.8"),
+            chip(816, 60, tok_new1, PLUM, "#FFFFFF", fs="10.0"),
+            chip(882, 54, tok_new2, TEAL, "#FFFFFF", fs="10.0"),
         ])
-        bub1_w, bub2_w, bub3_w = 104.0, 58.0, 118.0
-        bub_fs, bub3_fs = "8.4", "8.2"
-        a_bub1_w = 104.0
+        bub1_w, bub2_w, bub3_w = 122.0, 68.0, 142.0
+        bub_fs, bub3_fs = "10.0", "10.0"
+        a_bub1_w = 122.0
     else:
         mono_chips = "\n".join([
-            chip(164, 64, tok_listen, "#EFE8F4", PLUM, "#CBB7D7", fs="8.4"),
-            chip(286, 54, tok_speak, "#EBF4F2", TEAL, TEAL, fs="8.4"),
-            chip(344, 66, tok_lead, PLUM, "#FFFFFF", fs="8.3"),
-            chip(422, 88, tok_cont, "#FBF2DC", AMBER, AMBER, fs="8.2"),
-            chip(522, 46, tok_mid, PLUM, "#FFFFFF", fs="8.3"),
-            chip(618, 82, tok_rb, TERRACOTTA, "#FFFFFF", fs="8.3"),
-            chip(712, 50, tok_new1, PLUM, "#FFFFFF", fs="8.3"),
-            chip(766, 46, tok_new2, TEAL, "#FFFFFF", fs="8.2"),
+            chip(182, 76, tok_listen, "#EFE8F4", PLUM, "#CBB7D7", fs="10.0"),
+            chip(322, 66, tok_speak, "#EBF4F2", TEAL, TEAL, fs="10.0"),
+            chip(394, 78, tok_lead, PLUM, "#FFFFFF", fs="10.0"),
+            chip(482, 104, tok_cont, "#FBF2DC", AMBER, AMBER, fs="10.0"),
+            chip(596, 54, tok_mid, PLUM, "#FFFFFF", fs="10.0"),
+            chip(704, 98, tok_rb, TERRACOTTA, "#FFFFFF", fs="10.0"),
+            chip(814, 60, tok_new1, PLUM, "#FFFFFF", fs="10.0"),
+            chip(880, 56, tok_new2, TEAL, "#FFFFFF", fs="10.0"),
         ])
-        bub1_w, bub2_w, bub3_w = 114.0, 68.0, 120.0
-        bub_fs, bub3_fs = "8.2", "8.1"
-        a_bub1_w = 114.0
+        bub1_w, bub2_w, bub3_w = 136.0, 80.0, 146.0
+        bub_fs, bub3_fs = "10.0", "9.8"
+        a_bub1_w = 136.0
 
-    a_bub1_svg = speech_bubble(tx(0.43), 67.5, a_bub1_w, bub1, BLUE, "#F2F7FC", BLUE, fs=bub_fs)
-    b_bub1_svg = speech_bubble(tx(0.43), 186.5, bub1_w, bub1, BLUE, "#FFFFFF", BLUE, fs=bub_fs)
-    b_bub2_svg = speech_bubble(tx(1.77), 186.5, bub2_w, bub2, AMBER, "#FFFFFF", AMBER, fs=bub_fs)
-    b_bub3_svg = speech_bubble(tx(2.645), 186.5, bub3_w, bub3, TERRACOTTA, "#FFFFFF", TERRACOTTA, fs=bub3_fs)
+    a_bub1_svg = speech_bubble(tx(0.43), 77.0, a_bub1_w, bub1, BLUE, "#F2F7FC", BLUE, fs=bub_fs)
+    b_bub1_svg = speech_bubble(tx(0.43), 214.0, bub1_w, bub1, BLUE, "#FFFFFF", BLUE, fs=bub_fs)
+    b_bub2_svg = speech_bubble(tx(1.77), 214.0, bub2_w, bub2, AMBER, "#FFFFFF", AMBER, fs=bub_fs)
+    b_bub3_svg = speech_bubble(tx(2.645), 214.0, bub3_w, bub3, TERRACOTTA, "#FFFFFF", TERRACOTTA, fs=bub3_fs)
 
-    vs_x = 420 if is_zh else 426
-    r_dot_x = 456 if is_zh else 456
-    banner_fs = "10.8" if is_zh else "10.6"
+    vs_x = 478 if is_zh else 486
+    r_dot_x = 518 if is_zh else 522
+    banner_fs = "11.2" if is_zh else "10.8"
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" class="omni-duplex" viewBox="0 0 860 328" role="img" aria-labelledby="duplex-title duplex-desc">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" class="omni-duplex" viewBox="0 0 980 376" role="img" aria-labelledby="duplex-title duplex-desc">
   <title id="duplex-title">{_xml_escape(title)}</title>
   <desc id="duplex-desc">{_xml_escape(desc)}</desc>
   <defs>
@@ -1016,44 +1016,44 @@ def build_duplex_compare(lang: str) -> str:
   </defs>
 
   <!-- Outer warm paper canvas + subtle dot grid -->
-  <rect x="1" y="1" width="858" height="326" rx="10" fill="{PAPER}" stroke="{BORDER_OUTER}" stroke-width="1.5"/>
-  <rect x="2" y="2" width="856" height="324" rx="9" fill="url(#duplex-dots)"/>
+  <rect x="1" y="1" width="978" height="374" rx="10" fill="{PAPER}" stroke="{BORDER_OUTER}" stroke-width="1.5"/>
+  <rect x="2" y="2" width="976" height="372" rx="9" fill="url(#duplex-dots)"/>
 
   <!-- Top comparison banner -->
-  <rect x="16" y="10" width="828" height="28" rx="6" fill="{BANNER_BG}" stroke="{CARD_BORDER}"/>
+  <rect x="16" y="10" width="948" height="32" rx="6" fill="{BANNER_BG}" stroke="{CARD_BORDER}"/>
   <g font-family="{font}" font-size="{banner_fs}" font-weight="700">
-    <circle cx="34" cy="24" r="4" fill="{TERRACOTTA}"/>
-    <text x="44" y="28" fill="{TERRACOTTA}">{_xml_escape(b_left)}</text>
-    <text x="{vs_x}" y="28" text-anchor="middle" fill="{ARROW_GRAY}" font-family="{FONT_MONO}" font-size="10.2">vs</text>
-    <circle cx="{r_dot_x}" cy="24" r="4" fill="{TEAL}"/>
-    <text x="{r_dot_x + 10}" y="28" fill="{TEAL}">{_xml_escape(b_right)}</text>
+    <circle cx="34" cy="26" r="4" fill="{TERRACOTTA}"/>
+    <text x="45" y="30.5" fill="{TERRACOTTA}">{_xml_escape(b_left)}</text>
+    <text x="{vs_x}" y="30.5" text-anchor="middle" fill="{ARROW_GRAY}" font-family="{FONT_MONO}" font-size="10.8">vs</text>
+    <circle cx="{r_dot_x}" cy="26" r="4" fill="{TEAL}"/>
+    <text x="{r_dot_x + 11}" y="30.5" fill="{TEAL}">{_xml_escape(b_right)}</text>
   </g>
 
   <!-- PANEL A (Top): Half-Duplex Cascade -->
-  <rect x="16" y="45" width="828" height="93" rx="8" fill="{CARD_BG}" stroke="{CARD_BORDER}"/>
-  <text x="28" y="61" fill="{TERRACOTTA}" font-family="{font}" font-size="10.8" font-weight="700">{_xml_escape(p1_title)}</text>
-  <text x="832" y="61" text-anchor="end" fill="{TERRACOTTA}" font-family="{FONT_MONO}" font-size="9.2" font-weight="700">{_xml_escape(p1_badge)}</text>
+  <rect x="16" y="50" width="948" height="108" rx="8" fill="{CARD_BG}" stroke="{CARD_BORDER}"/>
+  <text x="28" y="69" fill="{TERRACOTTA}" font-family="{font}" font-size="11.6" font-weight="700">{_xml_escape(p1_title)}</text>
+  <text x="950" y="69" text-anchor="end" fill="{TERRACOTTA}" font-family="{FONT_MONO}" font-size="10.2" font-weight="700">{_xml_escape(p1_badge)}</text>
 
   <!-- Baselines & track labels -->
-  <path d="M112 96H814M112 123H814" stroke="{RULE_LIGHT}" stroke-width="1"/>
-  <text x="28" y="99.5" fill="{BLUE}" font-family="{font}" font-size="9.6" font-weight="700">{_xml_escape(ch_user)}</text>
-  <text x="28" y="126.5" fill="{TEAL}" font-family="{font}" font-size="9.6" font-weight="700">{_xml_escape(ch_sys)}</text>
+  <path d="M126 112H934M126 142H934" stroke="{RULE_LIGHT}" stroke-width="1"/>
+  <text x="28" y="116" fill="{BLUE}" font-family="{font}" font-size="10.4" font-weight="700">{_xml_escape(ch_user)}</text>
+  <text x="28" y="146" fill="{TEAL}" font-family="{font}" font-size="10.4" font-weight="700">{_xml_escape(ch_sys)}</text>
 
   <!-- Panel A speech bubble (1) -->
   <g>
 {a_bub1_svg}
   </g>
 
-  <!-- 1150 ms dead-air serial block (t=0.85..2.00s -> x=282..512) -->
-  <rect x="{tx(0.85):.1f}" y="79" width="230.0" height="52" rx="5" fill="#F9EFEA" stroke="{TERRACOTTA}" stroke-width="1.2" stroke-dasharray="4 3"/>
-  <text x="{tx(0.85) + 115:.1f}" y="102" text-anchor="middle" fill="{TERRACOTTA}" font-family="{font}" font-size="9.4" font-weight="700">{_xml_escape(dead_title)}</text>
-  <text x="{tx(0.85) + 115:.1f}" y="117" text-anchor="middle" fill="{INK_SUB}" font-family="{FONT_MONO}" font-size="8.2" font-weight="600">{_xml_escape(dead_sub)}</text>
+  <!-- 1150 ms dead-air serial block (t=0.85..2.00s -> width 264.5px) -->
+  <rect x="{tx(0.85):.1f}" y="91" width="264.5" height="60" rx="5" fill="#F9EFEA" stroke="{TERRACOTTA}" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="{tx(0.85) + 132.25:.1f}" y="117" text-anchor="middle" fill="{TERRACOTTA}" font-family="{font}" font-size="10.6" font-weight="700">{_xml_escape(dead_title)}</text>
+  <text x="{tx(0.85) + 132.25:.1f}" y="135" text-anchor="middle" fill="{INK_SUB}" font-family="{FONT_MONO}" font-size="9.8" font-weight="600">{_xml_escape(dead_sub)}</text>
 
   <!-- Half-duplex collision marker when user attempts barge-in at t=2.35..2.88s -->
-  <rect x="{tx(2.32):.1f}" y="80" width="116.0" height="51" rx="5" fill="{TERRACOTTA}" fill-opacity=".09" stroke="{TERRACOTTA}" stroke-opacity=".45" stroke-width="0.9"/>
-  <text x="{tx(2.61):.1f}" y="75.0" text-anchor="middle" fill="{TERRACOTTA}" font-family="{font}" font-size="8.1" font-weight="700">{_xml_escape(a_col_cue)}</text>
-  <rect x="{tx(2.94):.1f}" y="87" width="112" height="19" rx="3.8" fill="#F9EFEA" stroke="{TERRACOTTA}" stroke-width="0.95"/>
-  <text x="{tx(2.94) + 56:.1f}" y="99.5" text-anchor="middle" fill="{TERRACOTTA}" font-family="{font}" font-size="8.4" font-weight="700">{_xml_escape(col_lbl)}</text>
+  <rect x="{tx(2.32):.1f}" y="92" width="133.4" height="59" rx="5" fill="{TERRACOTTA}" fill-opacity=".09" stroke="{TERRACOTTA}" stroke-opacity=".45" stroke-width="0.9"/>
+  <text x="{tx(2.61):.1f}" y="86.0" text-anchor="middle" fill="{TERRACOTTA}" font-family="{font}" font-size="10.0" font-weight="700">{_xml_escape(a_col_cue)}</text>
+  <rect x="{tx(2.94):.1f}" y="100" width="132" height="22" rx="4.0" fill="#F9EFEA" stroke="{TERRACOTTA}" stroke-width="0.95"/>
+  <text x="{tx(2.94) + 66:.1f}" y="114.8" text-anchor="middle" fill="{TERRACOTTA}" font-family="{font}" font-size="10.0" font-weight="700">{_xml_escape(col_lbl)}</text>
 
   <!-- Panel A waves -->
   <path d="{a_user_q}" fill="none" stroke="{BLUE}" stroke-width="1.8" stroke-linejoin="round"/>
@@ -1061,27 +1061,28 @@ def build_duplex_compare(lang: str) -> str:
   <path d="{a_user_col}" fill="none" stroke="{TERRACOTTA}" stroke-width="1.65" stroke-dasharray="3 2" stroke-linejoin="round"/>
 
   <!-- PANEL B (Bottom): Native Full-Duplex Dual-Stream -->
-  <rect x="16" y="145" width="828" height="172" rx="8" fill="{CARD_BG}" stroke="{CARD_BORDER}"/>
-  <text x="28" y="161.5" fill="{TEAL}" font-family="{font}" font-size="10.8" font-weight="700">{_xml_escape(p2_title)}</text>
-  <text x="832" y="161.5" text-anchor="end" fill="{TEAL}" font-family="{FONT_MONO}" font-size="9.2" font-weight="700">{_xml_escape(p2_badge)}</text>
+  <rect x="16" y="166" width="948" height="200" rx="8" fill="{CARD_BG}" stroke="{CARD_BORDER}"/>
+  <text x="28" y="186" fill="{TEAL}" font-family="{font}" font-size="11.6" font-weight="700">{_xml_escape(p2_title)}</text>
+  <text x="950" y="186" text-anchor="end" fill="{TEAL}" font-family="{FONT_MONO}" font-size="10.2" font-weight="700">{_xml_escape(p2_badge)}</text>
 
-  <!-- Shared vertical alignment guide at User Turn End (t=0.85s) + explicit anchor label -->
-  <line x1="{tx(0.85):.1f}" y1="131" x2="{tx(0.85):.1f}" y2="267" stroke="{BLUE}" stroke-opacity=".38" stroke-width="1.15" stroke-dasharray="3 3"/>
-  <text x="{tx(0.85) + 6:.1f}" y="179" fill="{BLUE}" font-family="{font}" font-size="8.2" font-weight="700">{_xml_escape(turn_end_lbl)}</text>
+  <!-- Shared vertical alignment guide at User Turn End (t=0.85s), split across Panel B title band -->
+  <line x1="{tx(0.85):.1f}" y1="151" x2="{tx(0.85):.1f}" y2="170" stroke="{BLUE}" stroke-opacity=".38" stroke-width="1.15" stroke-dasharray="3 3"/>
+  <line x1="{tx(0.85):.1f}" y1="193" x2="{tx(0.85):.1f}" y2="306" stroke="{BLUE}" stroke-opacity=".38" stroke-width="1.15" stroke-dasharray="3 3"/>
+  <text x="{tx(0.85) + 6:.1f}" y="206" fill="{BLUE}" font-family="{font}" font-size="10.0" font-weight="700">{_xml_escape(turn_end_lbl)}</text>
 
-  <!-- Backchannel band (amber, t=1.51..2.03s -> width 104px) -->
-  <rect x="{tx(1.51):.1f}" y="169" width="104.0" height="123" rx="5" fill="{AMBER}" fill-opacity=".10" stroke="{AMBER}" stroke-opacity=".42" stroke-width="0.9"/>
-  <text x="{tx(1.77):.1f}" y="180.5" text-anchor="middle" fill="{AMBER}" font-family="{font}" font-size="8.2" font-weight="700">{_xml_escape(bc_badge)}</text>
+  <!-- Backchannel band (amber, t=1.51..2.03s -> width 119.6px) -->
+  <rect x="{tx(1.51):.1f}" y="194" width="119.6" height="140" rx="5" fill="{AMBER}" fill-opacity=".10" stroke="{AMBER}" stroke-opacity=".42" stroke-width="0.9"/>
+  <text x="{tx(1.77):.1f}" y="208" text-anchor="middle" fill="{AMBER}" font-family="{font}" font-size="10.0" font-weight="700">{_xml_escape(bc_badge)}</text>
 
-  <!-- True Barge-in band (terracotta, t=2.31..2.98s -> width 134px) -->
-  <rect x="{tx(2.31):.1f}" y="169" width="134.0" height="123" rx="5" fill="{TERRACOTTA}" fill-opacity=".09" stroke="{TERRACOTTA}" stroke-opacity=".42" stroke-width="0.9"/>
-  <text x="{tx(2.645):.1f}" y="180.5" text-anchor="middle" fill="{TERRACOTTA}" font-family="{font}" font-size="8.2" font-weight="700">{_xml_escape(bi_badge)}</text>
+  <!-- True Barge-in band (terracotta, t=2.31..2.98s -> width 154.1px) -->
+  <rect x="{tx(2.31):.1f}" y="194" width="154.1" height="140" rx="5" fill="{TERRACOTTA}" fill-opacity=".09" stroke="{TERRACOTTA}" stroke-opacity=".42" stroke-width="0.9"/>
+  <text x="{tx(2.645):.1f}" y="208" text-anchor="middle" fill="{TERRACOTTA}" font-family="{font}" font-size="10.0" font-weight="700">{_xml_escape(bi_badge)}</text>
 
   <!-- 3 Track Baselines & Labels (drawn BEFORE pills and waveforms so baselines never cut text) -->
-  <path d="M112 221H814M112 249H814M112 278H814" stroke="{RULE_LIGHT}" stroke-width="1"/>
-  <text x="28" y="224.5" fill="{BLUE}" font-family="{font}" font-size="9.6" font-weight="700">{_xml_escape(ch_user2)}</text>
-  <text x="28" y="252.5" fill="{PLUM}" font-family="{font}" font-size="9.6" font-weight="700">{_xml_escape(ch_mono)}</text>
-  <text x="28" y="281.5" fill="{TEAL}" font-family="{font}" font-size="9.6" font-weight="700">{_xml_escape(ch_sys2)}</text>
+  <path d="M126 255H934M126 287H934M126 319H934" stroke="{RULE_LIGHT}" stroke-width="1"/>
+  <text x="28" y="259" fill="{BLUE}" font-family="{font}" font-size="10.4" font-weight="700">{_xml_escape(ch_user2)}</text>
+  <text x="28" y="291" fill="{PLUM}" font-family="{font}" font-size="10.4" font-weight="700">{_xml_escape(ch_mono)}</text>
+  <text x="28" y="323" fill="{TEAL}" font-family="{font}" font-size="10.4" font-weight="700">{_xml_escape(ch_sys2)}</text>
 
   <!-- 3 Vivid User Speech Bubbles along the timeline -->
   <g>
@@ -1090,12 +1091,12 @@ def build_duplex_compare(lang: str) -> str:
 {b_bub3_svg}
   </g>
 
-  <!-- 320 ms Native Full-Duplex Latency Bracket (t=0.85..1.17s -> x=282..346) -->
-  <rect x="{tx(0.85):.1f}" y="267" width="64.0" height="19" rx="4" fill="#EBF4F2" stroke="{TEAL}" stroke-width="1.15"/>
-  <text x="{tx(1.01):.1f}" y="279.7" text-anchor="middle" fill="{TEAL}" font-family="{FONT_MONO}" font-size="9.0" font-weight="700">320 ms</text>
+  <!-- 320 ms Native Full-Duplex Latency Bracket (t=0.85..1.17s -> width 73.6px) -->
+  <rect x="{tx(0.85):.1f}" y="307" width="73.6" height="22" rx="4" fill="#EBF4F2" stroke="{TEAL}" stroke-width="1.15"/>
+  <text x="{tx(1.01):.1f}" y="321.8" text-anchor="middle" fill="{TEAL}" font-family="{FONT_MONO}" font-size="10.0" font-weight="700">320 ms</text>
 
-  <!-- Barge-in rollback vertical line (t=2.50s -> x=612, exact 150 ms after 2.35s barge-in start) -->
-  <line x1="{tx(2.50):.1f}" y1="212" x2="{tx(2.50):.1f}" y2="290" stroke="{TERRACOTTA}" stroke-width="1.7" stroke-dasharray="3.5 2.5"/>
+  <!-- Barge-in rollback vertical line (t=2.50s -> exact 150 ms after 2.35s barge-in start) -->
+  <line x1="{tx(2.50):.1f}" y1="244" x2="{tx(2.50):.1f}" y2="332" stroke="{TERRACOTTA}" stroke-width="1.7" stroke-dasharray="3.5 2.5"/>
 
   <!-- Track 1: User Audio -->
   <path d="{b_user_q}" fill="none" stroke="{BLUE}" stroke-width="1.8" stroke-linejoin="round"/>
@@ -1109,12 +1110,12 @@ def build_duplex_compare(lang: str) -> str:
 
   <!-- Track 3: System Audio + 150 ms Barge-in Rollback Cut -->
   <path d="{b_sys_r1}" fill="none" stroke="{TEAL}" stroke-width="1.9" stroke-linejoin="round"/>
-  <circle cx="{tx(2.50):.1f}" cy="278" r="4.0" fill="{TERRACOTTA}" stroke="#FFFFFF" stroke-width="1.4"/>
-  <path d="M{tx(2.53):.1f} 278H{tx(3.03):.1f}" stroke="{TEAL}" stroke-width="1.2" stroke-dasharray="2.5 3" opacity=".55"/>
+  <circle cx="{tx(2.50):.1f}" cy="319" r="4.0" fill="{TERRACOTTA}" stroke="#FFFFFF" stroke-width="1.4"/>
+  <path d="M{tx(2.53):.1f} 319H{tx(3.03):.1f}" stroke="{TEAL}" stroke-width="1.2" stroke-dasharray="2.5 3" opacity=".55"/>
   <path d="{b_sys_r2}" fill="none" stroke="{TEAL}" stroke-width="1.9" stroke-linejoin="round"/>
 
   <!-- Shared Time Axis Footer -->
-  <line x1="112" y1="295" x2="812" y2="295" stroke="{BORDER_OUTER}" stroke-width="1.1"/>
+  <line x1="126" y1="338" x2="931" y2="338" stroke="{BORDER_OUTER}" stroke-width="1.1"/>
   <g>
 {ticks_svg}
   </g>
@@ -1154,10 +1155,13 @@ def validate_svg(path: Path, content: str) -> list[str]:
     if root.find("svg:desc", ns) is None:
         errors.append(f"{name}: missing <desc>")
 
+    if "\u2225" in content:
+        errors.append(f"{name}: forbidden U+2225 parallel glyph found")
+
     if name.endswith("-en.svg"):
         cjk = CJK_RE.findall(content)
         if cjk:
-            errors.append(f"{name}: stray CJK characters found: {''.join(cjk[:12])!r}")
+            errors.append(f"{name}: stray CJK/fullwidth characters found: {''.join(cjk[:12])!r}")
 
     if "still" in name or name.startswith("duplex-compare"):
         if "@keyframes" in content:
@@ -1168,7 +1172,7 @@ def validate_svg(path: Path, content: str) -> list[str]:
         if "prefers-reduced-motion: reduce" not in content:
             errors.append(f"{name}: animated cover must handle prefers-reduced-motion: reduce")
 
-    # Enforce >= 8.0 px legible font-size on all <text> and <tspan> elements
+    # Enforce >= 9.6 px legible font-size on all <text> elements (>= 8.0 px on subscript <tspan>)
     def _check_fonts(elem: ET.Element, inherited_fs: float | None = None) -> None:
         raw_fs = elem.attrib.get("font-size")
         cur_fs = inherited_fs
@@ -1185,7 +1189,7 @@ def validate_svg(path: Path, content: str) -> list[str]:
                     is_sub = float(elem.attrib.get("dy", "0")) > 0
                 except ValueError:
                     is_sub = False
-            min_fs = 6.5 if is_sub else 8.0
+            min_fs = 8.0 if is_sub else 9.6
             if cur_fs is None:
                 errors.append(f"{name}: <{tag}> missing font-size ({(elem.text or '').strip()!r})")
             elif cur_fs < min_fs:

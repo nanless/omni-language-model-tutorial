@@ -585,7 +585,7 @@ def make_fig132_concept_continuous_lm_calm_vibevoice() -> Path:
     # Enlarged Visual Proof 2: Multi-step ODE vs LSD 1-step (huge vertical gap, ZERO arrow overlap!)
     draw_box(ax, 3.52, 1.24, 2.98, 2.84, "", fc="#FFFFFF", ec=PALETTE["rust"], lw=1.0, rounding=0.08)
     ax.text(5.01, 3.88, r"LSD 蒸馏：$N_{\mathrm{FE}} = 16 \to 1$ 步", ha="center", va="center", fontsize=8.0, fontweight=600, color=PALETTE["rust"], zorder=5)
-    p_eps = (3.94, 2.26)
+    p_eps = (3.96, 2.38)
     p_z = (6.10, 2.96)
     t_ode = np.linspace(0, 1, 50)
     ox = p_eps[0] + (p_z[0] - p_eps[0]) * t_ode
@@ -597,7 +597,7 @@ def make_fig132_concept_continuous_lm_calm_vibevoice() -> Path:
     ax.scatter([p_eps[0], p_z[0]], [p_eps[1], p_z[1]], s=36, color=[PALETTE["slate"], PALETTE["teal"]], zorder=8)
     ax.text(p_eps[0], p_eps[1] - 0.16, r"$\boldsymbol{\epsilon}\sim\mathcal{N}(0,\mathbf{I})$", ha="center", va="top", fontsize=7.6, color=PALETTE["slate"], zorder=7)
     ax.text(p_z[0], p_z[1] + 0.16, r"$\hat{\mathbf{z}}_{t+1}$", ha="center", va="bottom", fontsize=8.2, color=PALETTE["teal"], fontweight=600, zorder=7)
-    ax.text(5.12, 2.02, r"LSD 单步直达 ($N_{\mathrm{FE}}=1$)", ha="center", va="center", fontsize=7.7, color=PALETTE["rust"], fontweight=600, zorder=7)
+    ax.text(5.26, 1.82, r"LSD 单步直达 ($N_{\mathrm{FE}}=1$)", ha="center", va="center", fontsize=7.7, color=PALETTE["rust"], fontweight=600, zorder=7)
     ax.text(5.01, 1.44, "消除步进延迟墙 · 适合端侧实时", ha="center", va="center", fontsize=7.6, color=PALETTE["muted"], zorder=5)
 
     draw_box(ax, 0.36, 0.38, 6.14, 0.68,
@@ -1087,7 +1087,7 @@ def make_fig136_concept_avatar_multiclock_sync() -> Path:
              "协同发音滑窗\n前瞻 40–80 ms\n捕捉唇舌提前形变",
              fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.95, fontsize=7.6)
     draw_box(ax, 5.54, 5.18, 2.52, 0.86,
-             "Audio2Motion 动作头\nAvatar Forcing / 单步\n25–30 fps 动作潜态",
+             "Audio2Motion 动作头\nAvatar Forcing / AvatarForcing\n25–30 fps 动作潜态",
              fc="#FFFFFF", ec=PALETTE["plum"], lw=1.05, fontsize=7.6)
     draw_box(ax, 8.38, 5.18, 2.40, 0.86,
              "实时神经渲染器\n3DGS (90 FPS) /\n2D DiT 实时出帧",

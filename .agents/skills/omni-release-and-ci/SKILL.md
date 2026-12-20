@@ -9,7 +9,7 @@ description: >-
 
 # Omni Release & CI Runbook
 
-Ground truth: **33** live HTML pages + **14** redirects per site (`site/`, `site_en/`), **2** portable course intros, **2** tagged PDF/UA-1 volumes (`dist/omni-lm-tutorial.pdf` `1,244 pp / 39.53 MiB`, `dist/omni-lm-tutorial-en.pdf` `1,295 pp / 37.65 MiB`; hard limits `< 50 MiB`, `min_CTM >= 0.74`), and **664** unit tests across **66** suites.
+Ground truth: **33** live HTML pages + **14** redirects per site (`site/`, `site_en/`), **2** portable course intros, **2** tagged PDF/UA-1 volumes (`dist/omni-lm-tutorial.pdf` `1,244 pp / 39.53 MiB`, `dist/omni-lm-tutorial-en.pdf` `1,295 pp / 37.65 MiB`; hard limits `< 50 MiB`, `min_CTM >= 0.74`), and **668+** unit tests across **68** suites.
 
 ## 1. Strict Upstream-to-Downstream Rebuild Order
 

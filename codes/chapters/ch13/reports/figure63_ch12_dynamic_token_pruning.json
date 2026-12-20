@@ -4,13 +4,13 @@
   "chapter": "ch13",
   "seed": null,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "ce7d02de719c584cb76f7eb1de51dbaf85624dd2491b55a26694161eb99fd186",
+  "source_script_sha256": "4492d334f9da1ed7379ae62162c2501519d831d7f086a28a380904afc8473448",
   "generator_inputs": {
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch13/core/consistency_pruning_toy.py": "14ea5630b33782fb56d2b4fb51f58808bd41977154a371c9798287a6dfa8fe4c",
     "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-    "scripts/make_quant_part2.py": "ce7d02de719c584cb76f7eb1de51dbaf85624dd2491b55a26694161eb99fd186",
-    "scripts/quant_style.py": "3907701bcc06dd3a89918b0fc7143033ee4a63f5089d3a35151b21b665ecdfb6"
+    "scripts/make_quant_part2.py": "4492d334f9da1ed7379ae62162c2501519d831d7f086a28a380904afc8473448",
+    "scripts/quant_style.py": "7525ac5b8004a69c8dac6752b7c46e467183da138737221096f61eee7c7edcef"
   },
   "metrics": {
     "audiotetris_75pct_acc": 74.8,

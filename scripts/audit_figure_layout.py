@@ -74,6 +74,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts import make_figures_en as mfe
+from scripts.quant_style import register_system_cjk_fonts
+
+register_system_cjk_fonts()
 
 FIGURE_SCRIPTS: tuple[str, ...] = mfe.FIGURE_SCRIPTS
 FIGURES_ZH_DIR: Path = (ROOT / "figures").resolve()
