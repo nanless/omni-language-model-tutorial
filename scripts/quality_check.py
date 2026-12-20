@@ -854,10 +854,29 @@ def verify_pdf_contract(
     except (SystemExit, Exception) as exc:
         errors.append(f"{label} link/bookmark validation failed: {exc}")
 
+    rendered_outline: list[dict] | None = None
     try:
-        verify_pdf_input_metadata(reader, html_builder, digest_fn)
+        def _capturing_html_builder(build_date: str) -> tuple[str, list[dict]]:
+            nonlocal rendered_outline
+            html_out, outline_out = html_builder(build_date)
+            rendered_outline = outline_out
+            return html_out, outline_out
+
+        verify_pdf_input_metadata(reader, _capturing_html_builder, digest_fn)
     except (SystemExit, Exception) as exc:
         errors.append(f"{label} provenance metadata check failed: {exc}")
+
+    try:
+        build_pdf.validate_pdf_toc_page_numbers(reader, rendered_outline)
+    except (SystemExit, Exception) as exc:
+        errors.append(f"{label} TOC page-number validation failed: {exc}")
+
+    try:
+        build_pdf.validate_pdf_no_orphan_wraps(
+            reader, english=expected_lang.lower().startswith("en")
+        )
+    except (SystemExit, Exception) as exc:
+        errors.append(f"{label} narrow-column orphan-wrap validation failed: {exc}")
 
 
 # ---------------------------------------------------------------------------

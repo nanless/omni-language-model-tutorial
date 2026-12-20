@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="999a020d6beb">
+<meta name="tutorial-source-digest" content="70efa8806710">
 <title>Appendix C: Gate 3 Advanced Math Toolbox (On-Demand) · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1081,7 +1081,7 @@ P\!\left(c = \arg\max_{v}(z_v + g_v)\right)
 <p>In the penultimate step, set $C = \sum_{v=1}^V e^{z_v - z_c}$ and substitute $w = C e^{-g_c}$, so $\mathrm{d}w = -C e^{-g_c}\,\mathrm{d}g_c$. As $g_c$ runs from $-\infty$ to $+\infty$, $w$ drops from $+\infty$ to $0$, and the minus sign flips limits to give $\frac{1}{C}\int_0^{+\infty} e^{-w}\,\mathrm{d}w = \frac{1}{C}$.</p>
 <p>Replacing $\arg\max$ with temperature-$T_g$ relaxation $\tilde{y}_v = \frac{\exp((z_v + g_v)/T_g)}{\sum_{v'} \exp((z_{v'} + g_{v'})/T_g)}$, applying the quotient rule for $v = k$ vs. $v \ne k$ and the chain rule gives:</p>
 <p id="eq-22-14" class="equation-anchor">$$\frac{\partial \tilde{y}_v}{\partial z_k} = \frac{1}{T_g}\,\tilde{y}_v\bigl(\delta_{vk} - \tilde{y}_k\bigr), \qquad \frac{\partial \mathcal{L}}{\partial z_k} = \sum_{v=1}^{V}\frac{\partial \mathcal{L}}{\partial \tilde{y}_v}\frac{\partial \tilde{y}_v}{\partial z_k} = \frac{1}{T_g}\,\tilde{y}_k\!\left(\frac{\partial \mathcal{L}}{\partial \tilde{y}_k} - \sum_{v=1}^{V}\tilde{y}_v\frac{\partial \mathcal{L}}{\partial \tilde{y}_v}\right) \tag{22-14}$$</p>
-<p><a class="eq-ref" href="#eq-22-14">Equation (22-14)</a> evaluates the loss derivative at the <strong>soft output</strong>. Centered differences in <code>verify_gate3.py</code> perturb the same soft objective, with error near <code>4.84e-11</code>. Total gradient variances here are <code>0.101715</code>, <code>0.007995</code> and <code>0.001335</code> for $T_g=0.2,1,2$. A straight-through estimator evaluates the derivative at the <strong>hard one-hot output</strong>, then uses the soft Jacobian. The soft forward pass converges to one-hot in the absence of ties, yet the gradient estimate can stay biased.</p>
+<p><a class="eq-ref" href="#eq-22-14">Equation (22-14)</a> evaluates the loss derivative at the <strong>soft output</strong>. Centered differences in <code>verify_gate3.py</code> perturb the same soft objective, with error <code>&lt; 5e-11</code> (<code>3.76e-11</code> to <code>4.84e-11</code> across platforms). Total gradient variances here are <code>0.101715</code>, <code>0.007995</code> and <code>0.001335</code> for $T_g=0.2,1,2$. A straight-through estimator evaluates the derivative at the <strong>hard one-hot output</strong>, then uses the soft Jacobian. The soft forward pass converges to one-hot in the absence of ties, yet the gradient estimate can stay biased.</p>
 <p>Consider binary logit difference $a$ and the standard logistic difference $G$ of two i.i.d. standard Gumbels, with PDF $f_G(g)=\sigma(g)(1-\sigma(g))\le 1/4$ and $f_G(0)=1/4$. Let $s=\operatorname{sigmoid}((a+G)/T_g)$, $h=\mathbf{1}_{s>1/2}$, and $\mathcal{L}(y)=y^3$. The hard expected loss $\mathbb{E}[h^3]=\operatorname{sigmoid}(a)$ has derivative $1/4$ at $a=0$.</p>
 <p>Substitute $u=s$, so $G=T_g\ln\frac{u}{1-u}-a$ and $\frac{\partial s}{\partial a}\frac{\mathrm{d}G}{\mathrm{d}u}=\frac{u(1-u)}{T_g}\cdot\frac{T_g}{u(1-u)}=1$. At $a=0$, $f_G(T_g\ln\frac{u}{1-u})\le 1/4$ tends pointwise to $f_G(0)=1/4$ as $T_g\to 0^+$. Contrasting $\mathcal{L}'(s)=3u^2$ with $\mathcal{L}'(h)=3\mathbf{1}_{u>1/2}$, bounded convergence gives limiting expectations $\int_0^1 \frac{3u^2}{4}\,\mathrm{d}u=1/4$ for the soft loss and $\int_{1/2}^1 \frac{3}{4}\,\mathrm{d}u=3/8$ for straight-through.</p>
 <figure id="fig-85" class="book-figure"><a class="figure-original" href="../figures_en/fig85_appc_grpo_gspo_ratio_variance.png" title="Open full-size figure"><img alt="Figure 85: Token-level GRPO vs. sequence-level GSPO importance ratio variance compression and Schulman k_3 vs. k_1 KL estimator positivity and variance reduction" src="../figures_en/fig85_appc_grpo_gspo_ratio_variance.png" /></a><figcaption>Figure 85: Token-level GRPO vs. sequence-level GSPO importance ratio variance compression and Schulman k_3 vs. k_1 KL estimator positivity and variance reduction</figcaption></figure>
@@ -1353,7 +1353,7 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \,\Big\
 <p><strong>Hand-worked diagonal Gaussian anchor</strong>: Set $\boldsymbol{\mu}_r = [0, 1, -0.5, 0.2]^\top$, $\boldsymbol{\mu}_g = [0.5, 0.2, -0.5, 0.7]^\top$, and diagonal variances $\boldsymbol{\lambda}_r = [1, 4, 9, 0.25]$, $\boldsymbol{\lambda}_g = [4, 1, 16, 0.25]$. Mean squared distance is $0.25 + 0.64 + 0 + 0.25 = 1.14$, standard-deviation squared difference is $(1-2)^2 + (2-1)^2 + (3-4)^2 + 0 = 3.00$, summing exactly to <strong><code>4.140000</code></strong>.</p>
 <p><strong>Why avoid taking the matrix square root of non-symmetric $\boldsymbol{\Sigma}_r\boldsymbol{\Sigma}_g$ directly?</strong> Although $\boldsymbol{\Sigma}_r\boldsymbol{\Sigma}_g$ shares theoretical non-negative eigenvalues with symmetric PSD $\mathbf{M} = \boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}$, when evaluation sets are rank-deficient ($n \lt  d$), rounding errors cause general eigensolvers to emit tiny negative or complex conjugate eigenvalues that corrupt the square root.</p>
 <p>The safe implementation computes $\boldsymbol{\Sigma}_r^{1/2}$ via symmetric eigendecomposition, forms $\tilde{\mathbf{M}} = \boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}$, explicitly symmetrizes $\mathbf{M} = \frac{1}{2}(\tilde{\mathbf{M}} + \tilde{\mathbf{M}}^\top)$, calls <code>eigvalsh</code>, and clips $\lambda_k^+ = \max(\lambda_k, 0)$.</p>
-<p>On <code>verify_gate3.py</code>, this routine hits <strong><code>0.0</code></strong> error on the diagonal anchor, <strong><code>2.13e-14</code></strong> symmetry error, and <strong><code>2.84e-14</code></strong> self-distance error on random full-rank inputs. Under rank-deficient stress ($n=5 \lt  d=12$), it cleanly absorbs a <code>-4.27e-16</code> rounding eigenvalue and returns real, non-negative FAD <strong><code>17.785776</code></strong>.</p>
+<p>On <code>verify_gate3.py</code>, this routine hits <strong><code>0.0</code></strong> error on the diagonal anchor and <strong><code>&lt; 1e-13</code></strong> symmetry and self-distance errors (<code>2.1e-14</code> to <code>7.1e-14</code>) on random full-rank inputs. Under rank-deficient stress ($n=5 \lt  d=12$), it cleanly absorbs <code>-4.3e-16</code> to <code>-2.4e-16</code> rounding eigenvalues and returns real, non-negative FAD <strong><code>17.785776</code></strong>.</p>
 <h3 id="sec-22-3-3">22.3.3 Joint Concavity and the Direction of Finite-Sample Bias in $\widehat{\mathrm{FAD}}(n)$</h3>
 <p><a href="14_evaluation-benchmarks-selection.html">Chapter 14</a> discusses small-sample FAD extrapolation. Here we ask which way the average estimate moves across repeated samples.</p>
 <p>Assume independent reference and generated groups, i.i.d. within each, with finite second moments and $n_r,n_g\ge2$. Use each sample mean and the unbiased sample covariance with denominator $n-1$ in each group. Expanding the squared mean difference using zero-mean estimation errors and independence gives</p>
@@ -1423,7 +1423,7 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \,\Big\
 <p>Now quantify what happens when a phase-agnostic codec quantizes the four channels independently, injecting relative phase drifts $\Delta\phi_x, \Delta\phi_y, \Delta\phi_z$ against $W_{\mathrm{FOA}}$. Substituting into <a class="eq-ref" href="#eq-22-36">Eq. (22-36)</a> and applying Euler's identity $\operatorname{Re}\{e^{\mathrm{j}\Delta\phi_c}\} = \cos(\Delta\phi_c)$ yields cosine attenuation along each axis:</p>
 <p id="eq-22-42" class="equation-anchor">$$\hat{I}_{a,c} = \operatorname{Re}\!\left\{W_{\mathrm{FOA}}^*\, u_c\, S\, e^{\mathrm{j}\Delta\phi_c}\right\} = \lvert S\rvert^2\, u_c \cos(\Delta\phi_c), \qquad c \in \{x, y, z\} \tag{22-42}$$</p>
 <p>A $\pm\pi/2$ inter-channel phase error zeroes out that spatial axis entirely, and errors beyond $\pi/2$ mirror-flip the perceived source direction. Downmixing FOA to mono (dropping $Y,Z,X$) collapses $\vec{I}_a^{\mathrm{mono}} = \mathbf{0}$ and $\psi = 1.0$.</p>
-<p>On <code>verify_gate3.py</code> for arbitrary Euler rotation ($48^\circ, -27^\circ, 63^\circ$), orthogonality error is <strong><code>4.44e-16</code></strong>, determinant is <strong><code>1.0</code></strong>, equivariance error is <strong><code>4.44e-16</code></strong>, intensity covariance error is <strong><code>1.18e-16</code></strong>, norm conservation error is <strong><code>1.11e-16</code></strong>, and mono downmix intensity is <strong><code>0.0</code></strong>.</p>
+<p>On <code>verify_gate3.py</code> for arbitrary Euler rotation ($48^\circ, -27^\circ, 63^\circ$), orthogonality error is <strong><code>&lt;= 4.5e-16</code></strong>, determinant is <strong><code>1.0</code></strong>, equivariance error is <strong><code>&lt;= 4.5e-16</code></strong>, intensity covariance error is <strong><code>&lt; 1.5e-16</code></strong>, norm conservation error is <strong><code>&lt;= 1.2e-16</code></strong>, and mono downmix intensity is <strong><code>0.0</code></strong>.</p>
 <blockquote>
 <p><strong>Section Failure Boundary</strong>: In near-field or heavily reverberant scenes, pressure and particle velocity develop quadrature phase shifts so reactive intensity $\vec{I}_r = \operatorname{Im}\{W_{\mathrm{FOA}}^*\vec{V}\} \ne \mathbf{0}$, biasing single-frame DOA estimates. Mitigate with diffuseness gating or multi-frame Higher-Order Ambisonics (HOA).</p>
 </blockquote>
@@ -1686,13 +1686,13 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
 <tr>
 <td><strong>§22.1 · <a href="#e22-01"><code>E22-01</code></a></strong></td>
 <td>REINFORCE baseline, PPO, DPO/SimPO, $k_3$ KL, GRPO/GSPO &amp; DiffRO</td>
-<td>DPO cancel err <code>2.22e-16</code>; $k_3$ var cut <code>62.5×</code>; GSPO linear var cut <code>249.5×</code>; DiffRO grad err <code>4.84e-11</code></td>
+<td>DPO cancel err <code>&lt;= 2.22e-16</code>; $k_3$ var cut <code>62.5×</code>; GSPO linear var cut <code>249.5×</code>; DiffRO grad err <code>&lt; 5e-11</code></td>
 <td>Ch 10 (and Ch 5/6/7/11)</td>
 </tr>
 <tr>
 <td><strong>§22.2 · <a href="#e22-02"><code>E22-02</code></a></strong></td>
 <td>Absorbing CTMC anti-idempotence, continuous ELBO &amp; VRPO antithetics</td>
-<td>Anti-idempotence <code>0.0</code>; matrix exp err <code>2.22e-16</code>; ELBO err <code>0.0012</code>; VRPO var cut <code>12,475×</code></td>
+<td>Anti-idempotence <code>0.0</code>; matrix exp err <code>&lt;= 2.22e-16</code>; ELBO err <code>0.0012</code>; VRPO var cut <code>12,475×</code></td>
 <td>Ch 16 (DIFFA-2 / Omni-Diffusion)</td>
 </tr>
 <tr>
@@ -1704,13 +1704,13 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
 <tr>
 <td><strong>§22.4 · <a href="#e22-04"><code>E22-04</code></a></strong></td>
 <td>FOA AmbiX active intensity, diffuseness &amp; $\mathrm{SO}(3)$ Wigner-D</td>
-<td>DOA err <code>3.55e-15°</code>; free/diffuse $\psi = 0.0 / 1.0$; equivariance <code>4.44e-16</code>; mono downmix <code>0.0</code></td>
+<td>DOA err <code>3.55e-15°</code>; free/diffuse $\psi = 0.0 / 1.0$; equivariance <code>&lt;= 4.5e-16</code>; mono downmix <code>0.0</code></td>
 <td>Ch 15 (Mic-Array companion bridge)</td>
 </tr>
 <tr>
 <td><strong>§22.5 · <a href="#e22-05"><code>E22-05</code></a></strong></td>
 <td>G/G/1 Kingman tail latency &amp; four-state turn-taking CTMC</td>
-<td>M/M/1 <code>80 ms</code> vs. M/D/1 <code>40 ms</code>; $\rho:0.5\to 0.95$ jumps <code>19×</code>; CTMC invariants <code>&lt; 1.5e-15</code></td>
+<td>M/M/1 <code>80 ms</code> vs. M/D/1 <code>40 ms</code>; $\rho:0.5\to 0.95$ jumps <code>19×</code>; CTMC invariants <code>&lt; 2.5e-15</code></td>
 <td>Ch 11, Ch 12</td>
 </tr>
 <tr>
@@ -1776,7 +1776,7 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
     <nav class="pager" aria-label="Chapter Pagination"><a href="21_appendix-guide.html">← Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a><span></span></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>999a020d6beb</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>70efa8806710</code></div>
     </footer>
   </main>
   </div>

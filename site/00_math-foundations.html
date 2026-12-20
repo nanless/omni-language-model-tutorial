@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d0a53014b2bf">
+<meta name="tutorial-source-digest" content="17e557117937">
 <title>第 0 章 · 全书数学、信号与深度学习预备 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1622,7 +1622,7 @@ $$</p>
 </blockquote>
 <h2 id="sec-0-2">0.2 关卡 1B：时频分析、因果卷积感受野、注意力与 1D 旋转位置编码</h2>
 <p>通过了 <code>§0.1</code> 的关卡 1A（波形离散化、采样与量化）之后，我们已经知道麦克风里的连续声压是如何变成一串 <code>16 kHz</code> 或 <code>24 kHz</code> 的离散数字序列的。但大语言模型（LLM）并不能直接吞下每秒两万多个原始采样点：序列太长会撞上自注意力的二次方复杂度墙，单个采样点的瞬时振幅又几乎不携带独立的语义信息。</p>
-<p>关卡 1B 正是为了打通“原始波形 → 语音表征 → 序列模型”的最后五块数学基石。它由五个渐进的支柱构成：从 <code>§0.2.1</code> 的复数相量、短时傅里叶变换（STFT）与 Hann 窗重建，到 <code>§0.2.2</code> 的梅尔滤波器组矩阵投影与对数压缩，再到 <code>§0.2.3</code> 的 1D 因果空洞卷积感受野与 Mimi 编码器级联算账；随后过渡到 <code>§0.2.4</code> 的缩放点积注意力与分组查询注意力（GQA）、<code>§0.2.5</code> 的 1D 旋转位置编码（RoPE），并在 <code>§0.2.6</code> 补齐最小序贯决策与重要性采样（为后续强化学习与偏好对齐铺路）。</p>
+<p>关卡 1B 正是为了打通“原始波形 → 语音表征 → 序列模型”的最后六块数学基石。它由六个渐进的支柱构成：从 <code>§0.2.1</code> 的复数相量、短时傅里叶变换（STFT）与 Hann 窗重建，到 <code>§0.2.2</code> 的梅尔滤波器组矩阵投影与对数压缩，再到 <code>§0.2.3</code> 的 1D 因果空洞卷积感受野与 Mimi 编码器级联算账；随后过渡到 <code>§0.2.4</code> 的缩放点积注意力与分组查询注意力（GQA）、<code>§0.2.5</code> 的 1D 旋转位置编码（RoPE），并在 <code>§0.2.6</code> 补齐最小序贯决策与重要性采样（为后续强化学习与偏好对齐铺路）。</p>
 <p>本节范围覆盖前三个核心支柱（<code>§0.2.1</code> 至 <code>§0.2.3</code>）。学习时请抓住一条贯穿始终的主线：<strong>为什么每一步变换都要丢掉一部分信息，或者把一部分时间维度折叠起来？</strong> 掌握了这一点，再看后面章节的 Whisper 梅尔前端、EnCodec / Mimi 声学编解码器以及流式语音识别的延迟预算时，每一条超参数都会变得透明且可验算。</p>
 <h3 id="sec-0-2-1">0.2.1 复数相量、4 点 DFT 手算、时频不确定性与 Hann NOLA / COLA 重建</h3>
 <h4 id="h4-第-1-步-直觉-为什么测频率必须同时用-余弦-和-负正弦">第 1 步：直觉——为什么测频率必须同时用“余弦”和“负正弦”？</h4>
@@ -2861,7 +2861,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="00a_quickstart.html">← 入门前哨 · 15 分钟零 GPU 上手</a><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：问题定义与六大范式 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d0a53014b2bf</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>17e557117937</code></div>
     </footer>
   </main>
   </div>

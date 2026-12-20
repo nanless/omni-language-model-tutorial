@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="999a020d6beb">
+<meta name="tutorial-source-digest" content="70efa8806710">
 <title>Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -831,7 +831,7 @@ window.MathJax = {
 <li><a href="#sec-9-6">9.6 Worked Numerical Examples, Failure-Boundary Ledger &amp; Hands-On Exercises</a></li>
 <li><a href="#sec-9-6-1">9.6.1 Three Zero-GPU Hand-Worked Numerical Examples</a></li>
 <li><a href="#sec-9-6-2">9.6.2 Falsifiable Failure-Boundary Ledger</a></li>
-<li><a href="#sec-9-6-3">9.6.3 Eight Zero-GPU Hands-On Exercises (E09-01–E09-08) &amp; Chapter 10 Handoff</a></li>
+<li><a href="#sec-9-6-3">9.6.3 Eight Zero-GPU Hands-On Exercises (E09-01–E09-08) &amp; Next-Chapter Navigation</a></li>
 <li><a href="#h2-primary-references-and-further-readi">Primary References and Further Reading</a></li>
 </ul>
 </li>
@@ -901,7 +901,7 @@ window.MathJax = {
     <div class="content">
       <h1>Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</h1>
 <blockquote>
-<p><strong>Prerequisites &amp; Reading Guide</strong>: This chapter sits at <strong>Gate 2b</strong> and assumes Chapter 0 foundations (log-likelihood, KL divergence, cross-entropy) alongside acoustic front-ends, discrete codecs, and omni backbones from Chapters 2–4. It is the book's sole authoritative home for <strong>speech/omni scaling laws, open corpora and four-layer data licensing, wild-audio curation, deduplication, A/V synchronization, and four-modality pretraining</strong>. Multimodal SFT, preference optimization, and audio RL continue in <a href="10_sft-preference-and-audio-rl.html">Chapter 10</a>; the exhaustive 88-corpus catalog lives in Layer-2 Handbook <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 (Datasets, Benchmarks &amp; Licenses)</a>; runnable curation and LoRA scripts live in <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> and <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Workshop 2</a>. This chapter includes <strong>8 textbook zero-GPU exercises</strong> (<code>E09-01</code>–<code>E09-08</code>) alongside 4 CLI extension labs (<code>E09-09</code>–<code>E09-12</code>, 12 total) in <a href="../codes/chapters/ch09/chapter09_experiments.py"><code>chapter09_experiments.py</code></a> and <strong>4 deterministic comparison audio clips</strong> (<a href="../codes/chapters/ch09/audio/MANIFEST.json"><code>MANIFEST.json</code></a>).</p>
+<p><strong>Prerequisites &amp; Reading Guide</strong>: This chapter sits at <strong>Gate 2b</strong> and assumes Chapter 0 foundations (log-likelihood, KL divergence, cross-entropy) alongside acoustic front-ends, discrete codecs, and omni backbones from Chapters 2–4. It is the book's sole authoritative home for <strong>speech/omni scaling laws, open corpora and four-layer data licensing, wild-audio curation, deduplication, A/V synchronization, and four-modality pretraining</strong>. Under the recommended causal sequence <code>Ch09 → Ch11 → Ch10 → Ch12</code>, read <a href="11_full-duplex-dialogue.html">Chapter 11</a> next before multimodal SFT, preference optimization, and audio RL in <a href="10_sft-preference-and-audio-rl.html">Chapter 10</a>; the exhaustive 88-corpus catalog lives in Layer-2 Handbook <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 (Datasets, Benchmarks &amp; Licenses)</a>; runnable curation and LoRA scripts live in <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> and <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Workshop 2</a>. This chapter includes <strong>8 textbook zero-GPU exercises</strong> (<code>E09-01</code>–<code>E09-08</code>) alongside 4 CLI extension labs (<code>E09-09</code>–<code>E09-12</code>, 12 total) in <a href="../codes/chapters/ch09/chapter09_experiments.py"><code>chapter09_experiments.py</code></a> and <strong>4 deterministic comparison audio clips</strong> (<a href="../codes/chapters/ch09/audio/MANIFEST.json"><code>MANIFEST.json</code></a>).</p>
 <p><strong>Companion Handbooks &amp; Browser Labs</strong>: Pair this chapter with <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> for distributed training, SFT, and data recipes and <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a> for corpus and benchmark license checks; quantify frame-rate and codebook bitrate scaling on token budgets in <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a>, and inspect the 10-minute multi-codebook flattening context explosion in <a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2</a>.</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Reading Track / Recommended Coverage)"><table>
@@ -2172,7 +2172,7 @@ $$</p>
 <blockquote>
 <p><strong>Before training</strong>, check each split against its reviewed permission record, pass <code>cu_seqlens</code> with packed batches and reset RoPE within each segment. Test both exact copies and new utterances from held-out speakers. Measure the actual text replay and human speech shares. Tune them to the training budget and validation results.</p>
 </blockquote>
-<h3 id="sec-9-6-3">9.6.3 Eight Zero-GPU Hands-On Exercises (<code>E09-01</code>–<code>E09-08</code>) &amp; Chapter 10 Handoff</h3>
+<h3 id="sec-9-6-3">9.6.3 Eight Zero-GPU Hands-On Exercises (<code>E09-01</code>–<code>E09-08</code>) &amp; Next-Chapter Navigation</h3>
 <p>This chapter ships with a standalone pure-NumPy zero-GPU lab suite whose core algorithms live in <a href="../codes/chapters/ch09/core/data_pretraining.py"><code>data_pretraining.py</code></a> and CLI entry point in <a href="../codes/chapters/ch09/chapter09_experiments.py"><code>chapter09_experiments.py</code></a>. The textbook works through 8 core exercises (<code>E09-01</code>–<code>E09-08</code>), while the CLI ships 4 extra extension labs (<code>E09-09</code>–<code>E09-12</code>, 12 total; run <code>--list</code> to inspect) reproducible on any laptop CPU in under a second:</p>
 <pre><code class="language-bash"># Run all 12 CLI labs (8 textbook + 4 extension; --list to inspect)
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --lang en
@@ -2608,7 +2608,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="08_music-sfx-av-generation.html">← Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a><a href="10_sft-preference-and-audio-rl.html">Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>999a020d6beb</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>70efa8806710</code></div>
     </footer>
   </main>
   </div>

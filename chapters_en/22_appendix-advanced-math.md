@@ -203,7 +203,7 @@ Replacing $\arg\max$ with temperature-$T_g$ relaxation $\tilde{y}_v = \frac{\exp
 
 $$\frac{\partial \tilde{y}_v}{\partial z_k} = \frac{1}{T_g}\,\tilde{y}_v\bigl(\delta_{vk} - \tilde{y}_k\bigr), \qquad \frac{\partial \mathcal{L}}{\partial z_k} = \sum_{v=1}^{V}\frac{\partial \mathcal{L}}{\partial \tilde{y}_v}\frac{\partial \tilde{y}_v}{\partial z_k} = \frac{1}{T_g}\,\tilde{y}_k\!\left(\frac{\partial \mathcal{L}}{\partial \tilde{y}_k} - \sum_{v=1}^{V}\tilde{y}_v\frac{\partial \mathcal{L}}{\partial \tilde{y}_v}\right) \tag{22-14}$$
 
-Equation `(22-14)` evaluates the loss derivative at the **soft output**. Centered differences in `verify_gate3.py` perturb the same soft objective, with error near `4.84e-11`. Total gradient variances here are `0.101715`, `0.007995` and `0.001335` for $T_g=0.2,1,2$. A straight-through estimator evaluates the derivative at the **hard one-hot output**, then uses the soft Jacobian. The soft forward pass converges to one-hot in the absence of ties, yet the gradient estimate can stay biased.
+Equation `(22-14)` evaluates the loss derivative at the **soft output**. Centered differences in `verify_gate3.py` perturb the same soft objective, with error `< 5e-11` (`3.76e-11` to `4.84e-11` across platforms). Total gradient variances here are `0.101715`, `0.007995` and `0.001335` for $T_g=0.2,1,2$. A straight-through estimator evaluates the derivative at the **hard one-hot output**, then uses the soft Jacobian. The soft forward pass converges to one-hot in the absence of ties, yet the gradient estimate can stay biased.
 
 Consider binary logit difference $a$ and the standard logistic difference $G$ of two i.i.d. standard Gumbels, with PDF $f_G(g)=\sigma(g)(1-\sigma(g))\le 1/4$ and $f_G(0)=1/4$. Let $s=\operatorname{sigmoid}((a+G)/T_g)$, $h=\mathbf{1}_{s>1/2}$, and $\mathcal{L}(y)=y^3$. The hard expected loss $\mathbb{E}[h^3]=\operatorname{sigmoid}(a)$ has derivative $1/4$ at $a=0$.
 
@@ -524,7 +524,7 @@ $$\mathrm{FAD}(P_r, P_g) = \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \op
 
 The safe implementation computes $\boldsymbol{\Sigma}_r^{1/2}$ via symmetric eigendecomposition, forms $\tilde{\mathbf{M}} = \boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}$, explicitly symmetrizes $\mathbf{M} = \frac{1}{2}(\tilde{\mathbf{M}} + \tilde{\mathbf{M}}^\top)$, calls `eigvalsh`, and clips $\lambda_k^+ = \max(\lambda_k, 0)$.
 
-On `verify_gate3.py`, this routine hits **`0.0`** error on the diagonal anchor, **`2.13e-14`** symmetry error, and **`2.84e-14`** self-distance error on random full-rank inputs. Under rank-deficient stress ($n=5 < d=12$), it cleanly absorbs a `-4.27e-16` rounding eigenvalue and returns real, non-negative FAD **`17.785776`**.
+On `verify_gate3.py`, this routine hits **`0.0`** error on the diagonal anchor and **`< 1e-13`** symmetry and self-distance errors (`2.1e-14` to `7.1e-14`) on random full-rank inputs. Under rank-deficient stress ($n=5 < d=12$), it cleanly absorbs `-4.3e-16` to `-2.4e-16` rounding eigenvalues and returns real, non-negative FAD **`17.785776`**.
 
 <a name="sec-22-3-3"></a>
 
@@ -657,7 +657,7 @@ $$\hat{I}_{a,c} = \operatorname{Re}\!\left\{W_{\mathrm{FOA}}^*\, u_c\, S\, e^{\m
 
 A $\pm\pi/2$ inter-channel phase error zeroes out that spatial axis entirely, and errors beyond $\pi/2$ mirror-flip the perceived source direction. Downmixing FOA to mono (dropping $Y,Z,X$) collapses $\vec{I}_a^{\mathrm{mono}} = \mathbf{0}$ and $\psi = 1.0$.
 
-On `verify_gate3.py` for arbitrary Euler rotation ($48^\circ, -27^\circ, 63^\circ$), orthogonality error is **`4.44e-16`**, determinant is **`1.0`**, equivariance error is **`4.44e-16`**, intensity covariance error is **`1.18e-16`**, norm conservation error is **`1.11e-16`**, and mono downmix intensity is **`0.0`**.
+On `verify_gate3.py` for arbitrary Euler rotation ($48^\circ, -27^\circ, 63^\circ$), orthogonality error is **`<= 4.5e-16`**, determinant is **`1.0`**, equivariance error is **`<= 4.5e-16`**, intensity covariance error is **`< 1.5e-16`**, norm conservation error is **`<= 1.2e-16`**, and mono downmix intensity is **`0.0`**.
 
 > **Section Failure Boundary**: In near-field or heavily reverberant scenes, pressure and particle velocity develop quadrature phase shifts so reactive intensity $\vec{I}_r = \operatorname{Im}\{W_{\mathrm{FOA}}^*\vec{V}\} \ne \mathbf{0}$, biasing single-frame DOA estimates. Mitigate with diffuseness gating or multi-frame Higher-Order Ambisonics (HOA).
 
@@ -1021,11 +1021,11 @@ The table below records the deterministic numerical verification fingerprints pr
 
 | Proof Module & Anchor | Core Theorems & Verified Objects | Key Machine Verification Fingerprints (`verify_gate3.py`) | Calling Chapters |
 |---|---|---|---|
-| **§22.1 · [`E22-01`](#e22-01)** | REINFORCE baseline, PPO, DPO/SimPO, $k_3$ KL, GRPO/GSPO & DiffRO | DPO cancel err `2.22e-16`; $k_3$ var cut `62.5×`; GSPO linear var cut `249.5×`; DiffRO grad err `4.84e-11` | Ch 10 (and Ch 5/6/7/11) |
-| **§22.2 · [`E22-02`](#e22-02)** | Absorbing CTMC anti-idempotence, continuous ELBO & VRPO antithetics | Anti-idempotence `0.0`; matrix exp err `2.22e-16`; ELBO err `0.0012`; VRPO var cut `12,475×` | Ch 16 (DIFFA-2 / Omni-Diffusion) |
+| **§22.1 · [`E22-01`](#e22-01)** | REINFORCE baseline, PPO, DPO/SimPO, $k_3$ KL, GRPO/GSPO & DiffRO | DPO cancel err `<= 2.22e-16`; $k_3$ var cut `62.5×`; GSPO linear var cut `249.5×`; DiffRO grad err `< 5e-11` | Ch 10 (and Ch 5/6/7/11) |
+| **§22.2 · [`E22-02`](#e22-02)** | Absorbing CTMC anti-idempotence, continuous ELBO & VRPO antithetics | Anti-idempotence `0.0`; matrix exp err `<= 2.22e-16`; ELBO err `0.0012`; VRPO var cut `12,475×` | Ch 16 (DIFFA-2 / Omni-Diffusion) |
 | **§22.3 · [`E22-03`](#e22-03)** | InfoNCE MI lower bound & PSD-safe Bures–Wasserstein FAD | Truth `1.2819 nats` ($K=4/16/64 \to 0.76/1.12/1.25$); diag FAD err `0.0`; rank-def FAD `17.7858` | Ch 7, Ch 8, Ch 14 |
-| **§22.4 · [`E22-04`](#e22-04)** | FOA AmbiX active intensity, diffuseness & $\mathrm{SO}(3)$ Wigner-D | DOA err `3.55e-15°`; free/diffuse $\psi = 0.0 / 1.0$; equivariance `4.44e-16`; mono downmix `0.0` | Ch 15 (Mic-Array companion bridge) |
-| **§22.5 · [`E22-05`](#e22-05)** | G/G/1 Kingman tail latency & four-state turn-taking CTMC | M/M/1 `80 ms` vs. M/D/1 `40 ms`; $\rho:0.5\to 0.95$ jumps `19×`; CTMC invariants `< 1.5e-15` | Ch 11, Ch 12 |
+| **§22.4 · [`E22-04`](#e22-04)** | FOA AmbiX active intensity, diffuseness & $\mathrm{SO}(3)$ Wigner-D | DOA err `3.55e-15°`; free/diffuse $\psi = 0.0 / 1.0$; equivariance `<= 4.5e-16`; mono downmix `0.0` | Ch 15 (Mic-Array companion bridge) |
+| **§22.5 · [`E22-05`](#e22-05)** | G/G/1 Kingman tail latency & four-state turn-taking CTMC | M/M/1 `80 ms` vs. M/D/1 `40 ms`; $\rho:0.5\to 0.95$ jumps `19×`; CTMC invariants `< 2.5e-15` | Ch 11, Ch 12 |
 | **§22.6 · [`E22-06`](#e22-06)** | Second-order Hessian trace, HAWQ-V2/GPTQ, kurtosis & KKT bits | Hessian trace rel err `0.161%`; full-$2^B$ heavy-tail ($\kappa=34.14$) 4-bit drop `>11 dB` (positive across 2–8b); KKT `[5.89, 7.89, 11.89]` cuts loss `20.42×` | Ch 13 (hetero quant & `T-Mimi`) |
 
 Before turning any Gate 3 theorem into production code or a new research objective, audit the **assumptions and zero-cost degenerate unit tests** below. Any implementation that fails to recover its closed-form degenerate limit almost certainly hides a sign error, missing gradient term, or broken normalizer.

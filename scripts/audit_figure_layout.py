@@ -69,6 +69,21 @@ import matplotlib.ticker as mticker
 from matplotlib.transforms import Bbox
 from PIL import Image
 
+try:
+    import matplotlib.contour as _mcontour
+
+    _orig_add_label_near = _mcontour.ContourLabeler.add_label_near
+
+    def _safe_add_label_near(self, *args: Any, **kwargs: Any) -> Any:
+        try:
+            return _orig_add_label_near(self, *args, **kwargs)
+        except IndexError:
+            return None
+
+    _mcontour.ContourLabeler.add_label_near = _safe_add_label_near  # type: ignore[method-assign]
+except Exception:
+    pass
+
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))

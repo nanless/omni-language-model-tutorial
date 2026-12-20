@@ -13,6 +13,7 @@ and chapter-by-chapter 1:1 ZH==EN parity verifier covering:
 - Full ``site_en/`` HTML accessibility, offline, audio parity, and anchor contracts
 - Tagged PDF/UA monograph ``dist/omni-lm-tutorial-en.pdf`` (/Lang=en-US,
   >=15000 /Formula & /ActualText, >=500 /LBody, /RoleMap, XMP ``pdfuaid:part``,
+  clickable right-aligned TOC page numbers, zero narrow-column short-reference orphan wraps,
   cover-page hygiene rejecting ``bilingual_complete``, min_CTM >= 0.74,
   0 broken/file:// links, and canonical HTML input provenance).
 """

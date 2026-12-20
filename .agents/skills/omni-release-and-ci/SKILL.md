@@ -9,7 +9,7 @@ description: >-
 
 # Omni Release & CI Runbook
 
-Ground truth: **33** live HTML pages + **14** redirects per site (`site/`, `site_en/`), **2** portable course intros, **2** tagged PDF/UA-1 volumes (`dist/omni-lm-tutorial.pdf` `1,244 pp / 39.53 MiB`, `dist/omni-lm-tutorial-en.pdf` `1,295 pp / 37.65 MiB`; hard limits `< 50 MiB`, `min_CTM >= 0.74`), and **668+** unit tests across **68** suites.
+Ground truth: **33** live HTML pages + **14** redirects per site (`site/`, `site_en/`), **2** portable course intros, **2** tagged PDF/UA-1 volumes (`dist/omni-lm-tutorial.pdf` & `dist/omni-lm-tutorial-en.pdf`; hard limits `< 50 MiB`, `min_CTM >= 0.74`, `632/632` clickable right-aligned TOC page numbers), and **755** unit tests across **72** suites (including `tests/test_phase5_pdf_regressions.py`).
 
 ## 1. Strict Upstream-to-Downstream Rebuild Order
 
@@ -70,7 +70,7 @@ Never invert stages—downstream digests (`MANIFEST.json`, PNG `tEXt`, HTML asse
 - **NEVER pass `--fast` for a release PDF**: `--fast` is draft-only—it skips PDF/UA-1 tagging, deep CTM checks, and lossless `/Indexed` 8-bit optimization.
 - **NEVER mutate inputs while `build_pdf_both.py` is running**: concurrent edits invalidate `/SourceDigest` and `/HTMLInputSHA256` and trigger publication-lock rollback or stale-digest CI failure.
 - **Keep `dist/` clean & MathJax untouched**: only `dist/omni-lm-tutorial.pdf` and `dist/omni-lm-tutorial-en.pdf` belong in Git (never commit `dist/combined*.html`, `printed-*.pdf`, `validated-*.pdf`, or `draft-*.pdf`); keep `scripts/vendor/mathjax-3.2.2/` byte-identical and never drop stray files inside it.
-- **PDF hard gates**: size `< 50 MiB`, `min_CTM >= 0.74`, `/DisplayDocTitle=true`, valid `/SourceDigest`, `/HTMLInputSHA256`, and `/BuildDate`.
+- **PDF hard gates**: size `< 50 MiB`, `min_CTM >= 0.74`, `/DisplayDocTitle=true`, clickable right-aligned TOC page numbers (`validate_pdf_toc_page_numbers`, `632/632` H1/H2/H3 entries with embedded `/FontFile2` + `/ToUnicode` TrueType digits and `/Artifact /Layout` vector dotted leaders), zero narrow-column short-reference orphan wraps (`validate_pdf_no_orphan_wraps`), valid `/SourceDigest`, `/HTMLInputSHA256`, and `/BuildDate` (verified by `tests/test_phase5_pdf_regressions.py` + `scripts/quality_check{,_en}.py`).
 - **Alphanumeric equation sub-tags & real-voice audio whitelist**: `build_site.py`, `quality_check{,_en}.py`, `review_bilingual.py`, and `check_exercise_catalog.py` accept alphanumeric equation sub-tags (`\tag{c-ka}`, `#eq-c-ka`) validated by `validate_monotonic_equation_tags` (`4-27 -> 4-27a -> 4-27b -> 4-28`); `quality_check.py` partitions WAV references into `codes/chapters/ch*/audio/*.wav` (strict 1:1) and `assets/audio/real_voice/*.wav` (whitelisted strictly against `assets/audio/real_voice/MANIFEST.json`, `> 44` bytes).
 - **Portable home authoring**: edit `scripts/course_home{,_en}/{index.html,home.css,home.js}` and validate via `export_portable.py --check` (zero autoplay, valid `site/` links, zero EN CJK outside the `简体中文` switcher).
 - **PDF regression diffing**: run `scripts/compare_pdf_editions.py` after changing `scripts/pdf_math.js` or `scripts/pdf_optimize.py`, and verify visual checklists in `docs/pdf-reading-check.md` and `docs/pdf-reading-check-en.md`.

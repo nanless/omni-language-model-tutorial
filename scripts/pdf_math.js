@@ -233,6 +233,16 @@ function englishFormulaSpeech(rawSpeech, identity) {
     // Helper: insert <wbr> after '_', '/', and '.' (before >=4-letter tokens) in long table
     // code/link text nodes so filenames, fault enums, and dotted APIs (e.g. conversation.item.truncate)
     // wrap cleanly at semantic boundaries while preserving short extensions like '.wav'/'.py'.
+    const NOWRAP_SEL = ".tutorial-nowrap-ref, .tutorial-ex-id, a.eq-ref, a.fig-ref";
+    function lockNowrapElements(scope) {
+      for (const nw of scope.querySelectorAll(NOWRAP_SEL)) {
+        for (const el of [nw, ...nw.querySelectorAll("code, a, span, strong, em")]) {
+          el.style.whiteSpace = "nowrap";
+          el.style.overflowWrap = "normal";
+          el.style.wordBreak = "keep-all";
+        }
+      }
+    }
     function insertIdentifierBreakHints(el) {
       if (el.dataset.pdfWbrApplied === "1") return;
       const raw = (el.textContent || "").trim();
@@ -241,7 +251,7 @@ function englishFormulaSpeech(rawSpeech, identity) {
       const textNodes = [];
       let node;
       while ((node = walker.nextNode())) {
-        if (node.parentElement && node.parentElement.closest("mjx-container")) continue;
+        if (node.parentElement && node.parentElement.closest("mjx-container, " + NOWRAP_SEL)) continue;
         if (/[_/]|\.(?=[A-Za-z]{4,})/.test(node.data)) textNodes.push(node);
       }
       for (const textNode of textNodes) {
@@ -353,7 +363,11 @@ function englishFormulaSpeech(rawSpeech, identity) {
       const cols = headerCells.length || firstRowCells.length;
       if (!cols) continue;
       for (const token of table.querySelectorAll("td code, th code, td a, th a")) {
-        if (token.classList.contains("tutorial-ex-id")) continue;
+        if (
+          token.matches(NOWRAP_SEL) ||
+          token.closest(NOWRAP_SEL) ||
+          token.querySelector(NOWRAP_SEL)
+        ) continue;
         const txt = (token.textContent || "").trim();
         if (txt.length >= 16 && /[_/]|\.(?=[A-Za-z]{4,})/.test(txt)) {
           insertIdentifierBreakHints(token);
@@ -364,6 +378,7 @@ function englishFormulaSpeech(rawSpeech, identity) {
           token.style.wordBreak = "break-word";
         }
       }
+      lockNowrapElements(table);
       if (table.getBoundingClientRect().width > maxW + 1 || cols >= 8) {
         table.style.tableLayout = "auto";
         table.style.width = "100%";
@@ -378,6 +393,7 @@ function englishFormulaSpeech(rawSpeech, identity) {
         for (const inner of table.querySelectorAll(".tutorial-table-label, .tutorial-math-tail")) {
           inner.style.whiteSpace = "normal";
         }
+        lockNowrapElements(table);
         const steps = cols >= 10 ? [9.8, 9.2, 8.6, 8.2]
           : (cols >= 8 ? [10.8, 10.0, 9.2, 8.6, 8.2] : [11.4, 10.6, 9.8, 9.0, 8.2]);
         for (const fs of steps) {
@@ -385,7 +401,29 @@ function englishFormulaSpeech(rawSpeech, identity) {
           if (table.getBoundingClientRect().width <= maxW + 1) break;
         }
         if (table.getBoundingClientRect().width > maxW + 1) {
-          // Measure natural auto column widths before switching to proportional fixed layout.
+          // Measure natural auto column widths and short-reference nowrap floors before fixed layout.
+          const minNowrapCap = Math.min(130, maxW * 0.24);
+          const minNowrapWidths = new Array(cols).fill(28);
+          for (const tr of table.querySelectorAll("tr")) {
+            const cells = Array.from(tr.children);
+            if (cells.length !== cols || !cells.every(c => (c.colSpan || 1) === 1)) continue;
+            cells.forEach((c, idx) => {
+              const cs = getComputedStyle(c);
+              const hPad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) + 6;
+              for (const nw of c.querySelectorAll(NOWRAP_SEL)) {
+                const need = Math.min(minNowrapCap, nw.getBoundingClientRect().width + hPad);
+                if (need > minNowrapWidths[idx]) minNowrapWidths[idx] = need;
+              }
+            });
+          }
+          let sumMin = minNowrapWidths.reduce((a, b) => a + b, 0);
+          if (sumMin > maxW) {
+            const scale = maxW / sumMin;
+            for (let i = 0; i < cols; i++) {
+              minNowrapWidths[i] = Math.max(20, Math.floor(minNowrapWidths[i] * scale));
+            }
+            sumMin = minNowrapWidths.reduce((a, b) => a + b, 0);
+          }
           let sampleRow = headerCells.length === cols ? headerCells : null;
           if (!sampleRow) {
             for (const tr of table.querySelectorAll("tr")) {
@@ -397,15 +435,31 @@ function englishFormulaSpeech(rawSpeech, identity) {
             }
           }
           if (sampleRow && sampleRow.length === cols) {
-            const rawWidths = sampleRow.map(c => Math.max(c.getBoundingClientRect().width, 28));
-            const totalW = rawWidths.reduce((a, b) => a + b, 0) || cols;
+            const natWidths = sampleRow.map(c => Math.max(c.getBoundingClientRect().width, 28));
+            let allocWidths;
+            if (sumMin > 0 && sumMin <= maxW) {
+              const flex = natWidths.map((w, idx) => Math.max(0, w - minNowrapWidths[idx]));
+              const sumFlex = flex.reduce((a, b) => a + b, 0);
+              const freeBudget = Math.max(0, maxW - sumMin);
+              allocWidths = minNowrapWidths.map((mw, idx) => (
+                sumFlex > 0 ? mw + (freeBudget * flex[idx]) / sumFlex : mw + freeBudget / cols
+              ));
+            } else {
+              allocWidths = natWidths.map((w, idx) => Math.max(w, minNowrapWidths[idx]));
+            }
+            const totalW = allocWidths.reduce((a, b) => a + b, 0) || cols;
             for (const oldCg of table.querySelectorAll(":scope > colgroup")) oldCg.remove();
             const cg = document.createElement("colgroup");
-            for (const w of rawWidths) {
+            let pctAcc = 0;
+            allocWidths.forEach((w, idx) => {
               const col = document.createElement("col");
-              col.style.width = ((w / totalW) * 100).toFixed(2) + "%";
+              const pct = idx === cols - 1
+                ? Math.max(1, 100 - pctAcc)
+                : Number(((w / totalW) * 100).toFixed(2));
+              pctAcc += pct;
+              col.style.width = pct.toFixed(2) + "%";
               cg.append(col);
-            }
+            });
             table.prepend(cg);
           }
           table.style.tableLayout = "fixed";
@@ -415,6 +469,7 @@ function englishFormulaSpeech(rawSpeech, identity) {
             cell.style.overflowWrap = "anywhere";
             cell.style.wordBreak = "break-word";
           }
+          lockNowrapElements(table);
         }
       }
     }

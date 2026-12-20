@@ -13,6 +13,7 @@ import datetime
 import hashlib
 import html as html_lib
 from html import escape, unescape
+from html.parser import HTMLParser
 from io import BytesIO
 import json
 import math
@@ -24,20 +25,26 @@ import subprocess
 import sys
 import tempfile
 import time
+from typing import Any
 import unicodedata
 from urllib.parse import urlsplit
 from xml.sax.saxutils import escape as xml_escape
 
+from fontTools.ttLib import TTFont
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import (
     ArrayObject,
     BooleanObject,
+    ByteStringObject,
     ContentStream,
     DecodedStreamObject,
     DictionaryObject,
     Fit,
+    FloatObject,
+    IndirectObject,
     NameObject,
     NullObject,
+    NumberObject,
     TextStringObject,
     read_object,
 )
@@ -97,6 +104,8 @@ PDF_MATH_SCRIPT = ROOT / "scripts" / "pdf_math.js"
 INLINE_LAYOUT_SCRIPT = ROOT / "scripts" / "inline_layout.js"
 MATHJAX_FONT_DIR = MATHJAX_DIR / "output" / "chtml" / "fonts" / "woff-v2"
 MATHJAX_METRICS_FONT = MATHJAX_FONT_DIR / "MathJax_Math-Regular.woff"
+TOC_FONT_REGULAR = MATHJAX_FONT_DIR / "MathJax_SansSerif-Regular.woff"
+TOC_FONT_BOLD = MATHJAX_FONT_DIR / "MathJax_SansSerif-Bold.woff"
 
 REPO_BLOB_BASE = "https://github.com/nanless/omni-language-model-tutorial/blob/main/"
 PUBLISHED_PAGES_BASE = "https://nanless.github.io/omni-language-model-tutorial/"
@@ -109,6 +118,8 @@ MATHJAX_SHA256 = {
     "sre/mathmaps/en.json": "19d9b309dc0d25d2bde2d3130bd3772b6d7c3f8316ebbd85306bef55ac89b2a7",
     "SRE-LICENSE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
     "output/chtml/fonts/woff-v2/MathJax_Math-Regular.woff": "c01d3321e89b403c4b811aa153c4e618eda3421f92d8a072a02c8d190782a191",
+    "output/chtml/fonts/woff-v2/MathJax_SansSerif-Regular.woff": "b418136e3b384baaadecb70bd3c48a8da9825210130b2897db808c44efc883cb",
+    "output/chtml/fonts/woff-v2/MathJax_SansSerif-Bold.woff": "32792104b5ef69eded905b6d1598ed05d8087684d38e7a94d52e3c38ba16f47e",
 }
 
 PDF_CSS = """
@@ -139,6 +150,7 @@ body {
 .toc-page { page-break-after: always; }
 .toc-page h2 { font-size: 16pt; border-bottom: 1.5px solid #1F5A92; padding-bottom: 3mm; margin: 0 0 5mm; }
 .toc-list { list-style: none; padding: 0; margin: 0; font-size: 10pt; line-height: 1.72; }
+.toc-list li { padding-right: 46pt; }
 .toc-list a { color: #1C1E21; text-decoration: none; }
 .toc-l1 { break-after: avoid; page-break-after: avoid; }
 .toc-l2 { padding-left: 14pt; color: #4A4640; font-size: 9.4pt; }
@@ -168,7 +180,7 @@ html[lang="en"] section.chap[data-chapter-id="ch10"] .tutorial-bib-list li {
   margin: 0.03em 0;
 }
 a { color: #1F5A92; text-decoration: none; overflow-wrap: anywhere; }
-a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"], a.eq-ref { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"], a.eq-ref, a.fig-ref, .tutorial-nowrap-ref, .tutorial-nowrap-ref code, .tutorial-nowrap-ref strong, .tutorial-nowrap-ref em, .tutorial-nowrap-ref a, code.tutorial-nowrap-ref, code .tutorial-nowrap-ref, td code.tutorial-nowrap-ref, th code.tutorial-nowrap-ref, td .tutorial-nowrap-ref, th .tutorial-nowrap-ref, td .tutorial-nowrap-ref code, th .tutorial-nowrap-ref code, td .tutorial-nowrap-ref a, th .tutorial-nowrap-ref a { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 blockquote { margin: 12px 0; padding: 8px 12px; background: #F5F7F5; border-left: 3.5px solid #237263; break-inside: auto; }
 figure, .callout, .metric-box { break-inside: avoid; }
 pre { background: #F4F1EA; border: 1px solid #DDD7CB; border-radius: 3px; margin: 0.65em 0; padding: 8px 11px; font-size: 12.5px; line-height: 1.48; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; break-inside: auto; }
@@ -340,6 +352,9 @@ def check_mathjax_assets() -> None:
     fonts = sorted(MATHJAX_FONT_DIR.glob("MathJax_*.woff"))
     if len(fonts) != 23 or any(p.stat().st_size == 0 for p in fonts):
         raise SystemExit(f"Incomplete local MathJax WOFF fonts: found {len(fonts)}/23")
+    for toc_font in (TOC_FONT_REGULAR, TOC_FONT_BOLD):
+        if not toc_font.is_file() or toc_font.stat().st_size == 0:
+            raise SystemExit(f"Missing local MathJax sans-serif TOC font: {toc_font}")
     if not (MATHJAX_DIR / "LICENSE").is_file():
         raise SystemExit("Missing local MathJax LICENSE file")
 
@@ -1054,6 +1069,492 @@ def force_open_pdf_details(html_body: str) -> str:
     return enhance_details(html_body, force_open=True, pdf_box_classes=True)
 
 
+MAX_NOWRAP_VISIBLE_CHARS = 24
+_NOWRAP_PROTECTED_TAGS = frozenset({"pre", "code", "script", "style"})
+_NOWRAP_PROTECTED_CLASSES = frozenset(
+    {
+        "tutorial-nowrap-ref",
+        "tutorial-nowrap-id",
+        "tutorial-exercise-id",
+        "tutorial-ex-id",
+    }
+)
+_NOWRAP_PROTECTED_ANCHOR_CLASSES = frozenset({"eq-ref", "fig-ref"})
+_HS = r"[ \t\u00a0]"
+
+# Lexical compound stems ending in '表' or '图' where the trailing character is a bound noun
+# morpheme (e.g. '检索表', '总表', '词表', '代表', '上表', '全景图', '蓝图', '地图', '配图'), NOT a
+# standalone cross-reference prefix ('表 3-2', '图 136'). Note: '子表'/'附表' and '联动'+'图'/
+# '下方'+'图' are intentionally excluded so '子表 1', '联动图 126', and '下方图 0' remain active.
+_ZH_COMPOUND_BIAO_PREFIX_RE = re.compile(
+    r"(?:词|字|码|列|总|图|报|仪|秒|电|水|链|页|段|样|代|发|外|上|下|前|本|该|此"
+    r"|检索|对照|演进|消歧|速查|参数|配置|路由|哈希|散列|查找|映射|跳转"
+    r"|符号|术语|时间|日程|进度|价格|计费|评估|检查|核对|统计|汇总|摘要"
+    r"|一览|明细|属性|特征|状态|转移|真值|字母|音标|词汇|数据|工作|顺序"
+    r"|线性|邻接|分区|注册|样式)$"
+)
+_ZH_COMPOUND_TU_PREFIX_RE = re.compile(
+    r"(?:配|蓝|地|插|截|草|上|下|本|该|此"
+    r"|全景|示意|架构|路线|热力|直方|散点|饼状|柱状|折线|流程|时序|拓扑"
+    r"|缩略|脑电|心电|语谱|频谱|声谱|星云|动态|静态|原理)$"
+)
+
+_ZH_SHORT_REF_RE = re.compile(
+    r"(?:"
+    r"第" + _HS + r"*\d+(?:" + _HS + r"*[–—\-~～、/]" + _HS + r"*\d+){0,2}" + _HS + r"*(?:章|节|层|阶段|篇|条|步|讲|课|卷|部分|轮|帧)"
+    r"|阶段" + _HS + r"*\d+[A-Za-z]?(?:" + _HS + r"*[–—\-~～]" + _HS + r"*\d+[A-Za-z]?)?(?![A-Za-z0-9_])"
+    r"|附录" + _HS + r"*[A-C]\d*(?:" + _HS + r"*[–—\-~～]" + _HS + r"*[A-C]\d*)?(?![A-Za-z0-9_])"
+    r"|关卡" + _HS + r"*[1-5][A-Za-z]?(?:" + _HS + r"*[+–—\-~～]" + _HS + r"*[1-5][A-Za-z]?)*(?![A-Za-z0-9_])"
+    r"|(?:图|表)" + _HS + r"*(?!(?:19|20)\d{2}\s*[年～~–—\-])\d+(?:\([a-z0-9]{1,3}\)|[A-Za-z])?(?:[\-–—~～]\d+(?:\([a-z0-9]{1,3}\)|[A-Za-z])?)?(?![A-Za-z0-9_.])(?!" + _HS + r"*(?:张|幅|份|套|分钟|小时))"
+    r"|(?:公式|(?<!公)式)" + _HS + r"*(?:\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\)(?:[–—\-~～]\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\))?|\d+[a-z]?[-–—]\d+[a-z]?(?:[–—\-~～]\d+[a-z]?[-–—]\d+[a-z]?)?)(?![A-Za-z0-9_.])"
+    r"|(?<![A-Za-z0-9_\u4e00-\u9fff])[cC][hH]\d{1,2}" + _HS + r"*清单"
+    r")"
+)
+
+_EN_SHORT_REF_RE = re.compile(
+    r"(?<![A-Za-z0-9_\-])(?:"
+    r"(?:Chs?\.?|Chapters?)" + _HS + r"+\d+(?:[\-–—~～]\d+)?(?!\.\d)"
+    r"|(?:Secs?\.?|Sections?)" + _HS + r"+\d+(?:\.\d+)*(?:[\-–—~～]\d+(?:\.\d+)*)?"
+    r"|(?:Figs?\.?|Figures?|Tables?)" + _HS + r"+\d+(?:\([a-z0-9]{1,3}\)|[A-Za-z])?(?:[\-–—~～]\d+(?:\([a-z0-9]{1,3}\)|[A-Za-z])?)?(?!\.\d)"
+    r"|(?:Eqs?\.?|Equations?)" + _HS + r"+(?:\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\)(?:[\-–—~～]\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\))?|\d+(?:[\-–—~～]\d+)*[a-z]?)(?!\.\d)"
+    r"|(?:Apps?\.?|Appendi(?:x|ces))" + _HS + r"+[A-C](?:[\-–—~～][A-C])?"
+    r"|Tracks?" + _HS + r"+[A-D](?:[\-–—~～][A-D])?"
+    r"|Stages?" + _HS + r"+[0-6][A-Za-z]?(?:[\-–—~～][0-6][A-Za-z]?)?"
+    r"|Parts?" + _HS + r"+(?:[IVX]{1,4}|[1-5])(?:[\-–—~～](?:[IVX]{1,4}|[1-5]))?"
+    r"|Gates?" + _HS + r"+[1-5][A-Za-z]?(?:" + _HS + r"*[+–—\-~～]" + _HS + r"*[1-5][A-Za-z]?)*"
+    r"|Labs?" + _HS + r"+[1-6](?:[\-–—~～][1-6])?(?![ \t]*\.[ \t]+[A-Z0-9])"
+    r"|[cC][hH]\d{1,2}" + _HS + r"+Manifest"
+    r")(?![A-Za-z0-9_])"
+)
+
+
+def _line_start_offsets(text: str) -> list[int]:
+    offsets = [0]
+    pos = 0
+    while True:
+        idx = text.find("\n", pos)
+        if idx == -1:
+            break
+        offsets.append(idx + 1)
+        pos = idx + 1
+    return offsets
+
+
+class _NowrapProtectedRangeParser(HTMLParser):
+    """Locate protected HTML subtrees and raw tag/comment byte spans for safe text wrapping."""
+
+    def __init__(
+        self,
+        html_text: str,
+        *,
+        protect_anchors: bool = True,
+        protect_inline_code: bool = True,
+    ) -> None:
+        super().__init__(convert_charrefs=False)
+        self._html = html_text
+        self._offsets = _line_start_offsets(html_text)
+        self._protect_anchors = protect_anchors
+        self._protect_inline_code = protect_inline_code
+        self._stack: list[tuple[str, int]] = []
+        self.protected_ranges: list[tuple[int, int]] = []
+        self.tag_ranges: list[tuple[int, int]] = []
+        self.comment_ranges: list[tuple[int, int]] = []
+
+    def _to_index(self, lineno: int, col: int) -> int:
+        return self._offsets[lineno - 1] + col
+
+    def _is_protected(self, tag: str, attrs: list[tuple[str, str | None]]) -> bool:
+        if tag in _NOWRAP_PROTECTED_TAGS:
+            if tag == "code" and not self._protect_inline_code:
+                pass
+            else:
+                return True
+        class_val = ""
+        for k, v in attrs:
+            if k == "class" and v:
+                class_val = v
+                break
+        if not class_val:
+            return False
+        classes = set(class_val.split())
+        if classes & _NOWRAP_PROTECTED_CLASSES:
+            return True
+        if self._protect_anchors and tag == "a" and (classes & _NOWRAP_PROTECTED_ANCHOR_CLASSES):
+            return True
+        return False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        raw = self.get_starttag_text() or ""
+        start = self._to_index(*self.getpos())
+        self.tag_ranges.append((start, start + len(raw)))
+        if self._is_protected(tag.lower(), attrs):
+            self._stack.append((tag.lower(), start))
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        raw = self.get_starttag_text() or ""
+        start = self._to_index(*self.getpos())
+        self.tag_ranges.append((start, start + len(raw)))
+
+    def handle_endtag(self, tag: str) -> None:
+        tag_l = tag.lower()
+        start = self._to_index(*self.getpos())
+        close_idx = self._html.find(">", start)
+        end = close_idx + 1 if close_idx != -1 else len(self._html)
+        self.tag_ranges.append((start, end))
+        for i in range(len(self._stack) - 1, -1, -1):
+            if self._stack[i][0] == tag_l:
+                _, open_start = self._stack.pop(i)
+                if not self._stack:
+                    self.protected_ranges.append((open_start, end))
+                break
+
+    def handle_comment(self, data: str) -> None:
+        start = self._to_index(*self.getpos())
+        end_idx = self._html.find("-->", start + 4)
+        end = end_idx + 3 if end_idx != -1 else len(self._html)
+        self.tag_ranges.append((start, end))
+        self.comment_ranges.append((start, end))
+
+    def handle_decl(self, decl: str) -> None:
+        start = self._to_index(*self.getpos())
+        end_idx = self._html.find(">", start + 2)
+        end = end_idx + 1 if end_idx != -1 else len(self._html)
+        self.tag_ranges.append((start, end))
+        self.comment_ranges.append((start, end))
+
+    def finalize(self) -> None:
+        if self._stack:
+            self.protected_ranges.append((self._stack[0][1], len(self._html)))
+
+
+def _mask_char_ranges(text: str, ranges: list[tuple[int, int]]) -> str:
+    if not ranges:
+        return text
+    chars = list(text)
+    n = len(chars)
+    for start, end in ranges:
+        s = max(0, start)
+        e = min(n, end)
+        if s < e:
+            chars[s:e] = ["\x00"] * (e - s)
+    return "".join(chars)
+
+
+def _masked_math_ranges(masked_html: str) -> list[tuple[int, int]]:
+    """Identify $...$ and $$...$$ math spans without crossing NUL-masked HTML boundaries."""
+    ranges: list[tuple[int, int]] = []
+    n = len(masked_html)
+    i = 0
+
+    def is_escaped(idx: int) -> bool:
+        bs = 0
+        j = idx - 1
+        while j >= 0 and masked_html[j] == "\\":
+            bs += 1
+            j -= 1
+        return (bs % 2) == 1
+
+    while i < n:
+        if masked_html[i] != "$" or is_escaped(i):
+            i += 1
+            continue
+        if i + 1 < n and masked_html[i + 1] == "$":
+            end = masked_html.find("$$", i + 2)
+            while end != -1 and is_escaped(end):
+                end = masked_html.find("$$", end + 2)
+            if end != -1 and "\x00" not in masked_html[i + 2 : end]:
+                ranges.append((i, end + 2))
+                i = end + 2
+                continue
+            i += 2
+            continue
+        if i + 1 < n and masked_html[i + 1] not in (" ", "\t", "\n", "\r", "\x00"):
+            j = i + 1
+            found = -1
+            while j < n:
+                if masked_html[j] == "\x00":
+                    break
+                if (
+                    masked_html[j] == "$"
+                    and not is_escaped(j)
+                    and masked_html[j - 1] not in (" ", "\t", "\n", "\r")
+                ):
+                    if j + 1 < n and masked_html[j + 1].isdigit():
+                        j += 1
+                        continue
+                    found = j
+                    break
+                j += 1
+            if found != -1:
+                ranges.append((i, found + 1))
+                i = found + 1
+                continue
+        i += 1
+    return ranges
+
+
+_ANCHOR_TAG_PAT = r'<a\b[^>]*\bclass="[^"]*\b(?:eq-ref|fig-ref)\b[^"]*"[^>]*>[^<]{1,18}</a>'
+_SUBFIG_SUFFIX_PAT = r'(?:\([a-zA-Z0-9]{1,3}\))?'
+_EN_PREFIXED_ANCHOR_REF_RE = re.compile(
+    r'(?<![A-Za-z0-9_\-])(?:Eqs?\.?|Equations?|Figs?\.?|Figures?)[ \t\u00a0]*'
+    + _ANCHOR_TAG_PAT
+    + _SUBFIG_SUFFIX_PAT
+    + r'(?:[ \t\u00a0]*[–—\-~～][ \t\u00a0]*' + _ANCHOR_TAG_PAT + _SUBFIG_SUFFIX_PAT + r')?'
+)
+_ZH_PREFIXED_ANCHOR_REF_RE = re.compile(
+    r'(?:公式|(?<!公)式|图)[ \t\u00a0]*'
+    + _ANCHOR_TAG_PAT
+    + _SUBFIG_SUFFIX_PAT
+    + r'(?:[ \t\u00a0]*[–—\-~～][ \t\u00a0]*' + _ANCHOR_TAG_PAT + _SUBFIG_SUFFIX_PAT + r')?'
+)
+_BARE_ANCHOR_RANGE_REF_RE = re.compile(
+    _ANCHOR_TAG_PAT
+    + _SUBFIG_SUFFIX_PAT
+    + r'[ \t\u00a0]*[–—\-~～][ \t\u00a0]*'
+    + _ANCHOR_TAG_PAT
+    + _SUBFIG_SUFFIX_PAT
+)
+_ANCHOR_SUBFIG_SUFFIX_REF_RE = re.compile(_ANCHOR_TAG_PAT + r'\([a-zA-Z0-9]{1,3}\)')
+
+_ALLOWED_CROSS_INLINE_TAGS = frozenset({"code", "strong", "b", "em", "i"})
+_INLINE_TAG_TOKEN_RE = re.compile(r"<(/?)([A-Za-z0-9]+)(?:\s[^>]*)?>")
+_INLINE_CODE_ELEM_RE = re.compile(r"<code(?P<attrs>\b[^>]*)>(?P<body>[^<>]{1,160})</code>", re.S | re.I)
+_INLINE_CODE_DISQUALIFY_RE = re.compile(
+    r"[$\\]|--[A-Za-z0-9]|[_]|\.(?:py|json|ya?ml|sh|md|txt|csv|png|svg|pdf|wav|html|m?js)\b",
+    re.I,
+)
+_INLINE_CODE_ATOM_PAT = r"<code\b[^>]*>[^<>]{1,24}</code>"
+_INLINE_WRAPPED_CODE_ATOM_PAT = (
+    r"(?:<(?:strong|b|em|i)\b[^>]*>[ \t]*" + _INLINE_CODE_ATOM_PAT + r"[ \t]*</(?:strong|b|em|i)>|"
+    + _INLINE_CODE_ATOM_PAT
+    + r")"
+)
+_CROSS_TAG_RANGE_SEP_PAT = r"[ \t\u00a0]*(?:[–—\-~～]|&ndash;|&mdash;)[ \t\u00a0]*"
+_ZH_CROSS_TAG_REF_RES = (
+    re.compile(
+        r"(?:公式|(?<!公)式)[ \t\u00a0]*"
+        + _INLINE_WRAPPED_CODE_ATOM_PAT
+        + r"(?:" + _CROSS_TAG_RANGE_SEP_PAT + _INLINE_WRAPPED_CODE_ATOM_PAT + r")?"
+    ),
+    re.compile(
+        r"第[ \t\u00a0]*" + _INLINE_WRAPPED_CODE_ATOM_PAT + r"[ \t\u00a0]*(?:章|节|层|阶段|篇|条|步|讲|课|卷|部分|轮|帧)"
+    ),
+    re.compile(_INLINE_CODE_ATOM_PAT + _CROSS_TAG_RANGE_SEP_PAT + _INLINE_CODE_ATOM_PAT),
+)
+_EN_CROSS_TAG_REF_RES = (
+    re.compile(
+        r"(?<![A-Za-z0-9_\-])(?:Equations?|Eqs?\.?|Figs?\.?|Figures?|Tables?|Chs?\.?|Chapters?|Secs?\.?|Sections?)[ \t\u00a0]*"
+        + _INLINE_WRAPPED_CODE_ATOM_PAT
+        + r"(?:" + _CROSS_TAG_RANGE_SEP_PAT + _INLINE_WRAPPED_CODE_ATOM_PAT + r")?"
+    ),
+    re.compile(_INLINE_CODE_ATOM_PAT + _CROSS_TAG_RANGE_SEP_PAT + _INLINE_CODE_ATOM_PAT),
+)
+
+
+def _is_balanced_inline_html(fragment: str) -> bool:
+    stack: list[str] = []
+    for m in _INLINE_TAG_TOKEN_RE.finditer(fragment):
+        is_close, tag = bool(m.group(1)), m.group(2).lower()
+        if tag not in _ALLOWED_CROSS_INLINE_TAGS:
+            return False
+        if not is_close:
+            stack.append(tag)
+        else:
+            if not stack or stack.pop() != tag:
+                return False
+    return not stack
+
+
+def _add_nowrap_class_to_attrs(attrs: str) -> str:
+    if re.search(r'\bclass\s*=\s*["\'][^"\']*\btutorial-nowrap-ref\b', attrs, re.I):
+        return attrs
+    m = re.search(r'\bclass\s*=\s*(?P<q>["\'])(?P<val>.*?)(?P=q)', attrs, re.I)
+    if m:
+        merged = (m.group("val").strip() + " tutorial-nowrap-ref").strip()
+        return attrs[: m.start("val")] + merged + attrs[m.end("val") :]
+    return f'{attrs} class="tutorial-nowrap-ref"'
+
+
+def _matches_valid_short_ref_in_text(text: str, *, english: bool) -> list[tuple[int, int]]:
+    pattern = _EN_SHORT_REF_RE if english else _ZH_SHORT_REF_RE
+    spans: list[tuple[int, int]] = []
+    for m in pattern.finditer(text):
+        s, e = m.span()
+        tok = text[s:e]
+        if len(tok) > MAX_NOWRAP_VISIBLE_CHARS:
+            continue
+        if s > 0 and text[s - 1] in "/_.-\\":
+            continue
+        if e < len(text) and text[e] in "/_\\":
+            continue
+        if not english:
+            prev_slice = text[max(0, s - 4) : s]
+            if tok.startswith("表") and _ZH_COMPOUND_BIAO_PREFIX_RE.search(prev_slice):
+                continue
+            if tok.startswith("图") and _ZH_COMPOUND_TU_PREFIX_RE.search(prev_slice):
+                continue
+        spans.append((s, e))
+    return spans
+
+
+def _protect_cross_tag_short_refs(html_body: str, *, english: bool) -> str:
+    """Atomically wrap cross-tag short references (e.g. '公式 <code>(0-11)</code>', 'Eq. <code>0-14</code>', '<code>图 0</code>～<code>图 4</code>')."""
+    patterns = _EN_CROSS_TAG_REF_RES if english else _ZH_CROSS_TAG_REF_RES
+    cur = html_body
+    for cross_re in patterns:
+        parser = _NowrapProtectedRangeParser(cur, protect_anchors=True, protect_inline_code=False)
+        parser.feed(cur)
+        parser.finalize()
+        zone_masked = _mask_char_ranges(cur, parser.protected_ranges + parser.comment_ranges)
+        out: list[str] = []
+        cursor = 0
+        for m in cross_re.finditer(zone_masked):
+            start, end = m.span()
+            if "\x00" in m.group(0):
+                continue
+            raw = cur[start:end]
+            if "tutorial-nowrap-ref" in raw or not _is_balanced_inline_html(raw):
+                continue
+            vis = unescape(HTML_TAG_RE.sub("", raw)).strip()
+            if not vis or len(vis) > MAX_NOWRAP_VISIBLE_CHARS:
+                continue
+            if _INLINE_CODE_DISQUALIFY_RE.search(vis):
+                continue
+            if not _matches_valid_short_ref_in_text(vis, english=english):
+                continue
+            out.append(cur[cursor:start])
+            out.append(f'<span class="tutorial-nowrap-ref">{raw}</span>')
+            cursor = end
+        if cursor > 0:
+            out.append(cur[cursor:])
+            cur = "".join(out)
+    return cur
+
+
+def _protect_inline_code_short_refs(html_body: str, *, english: bool) -> str:
+    """Protect short references inside inline <code>...</code> (outside <pre>) without touching real code/CLI/math."""
+    parser = _NowrapProtectedRangeParser(html_body, protect_anchors=True, protect_inline_code=False)
+    parser.feed(html_body)
+    parser.finalize()
+    zone_masked = _mask_char_ranges(html_body, parser.protected_ranges + parser.comment_ranges)
+    out: list[str] = []
+    cursor = 0
+    for m in _INLINE_CODE_ELEM_RE.finditer(zone_masked):
+        start, end = m.span()
+        if "\x00" in m.group(0):
+            continue
+        attrs = html_body[m.start("attrs") : m.end("attrs")]
+        body = html_body[m.start("body") : m.end("body")]
+        if HTML_TAG_RE.search(body):
+            continue
+        vis = unescape(body).strip()
+        if not vis or _INLINE_CODE_DISQUALIFY_RE.search(vis):
+            continue
+        if len(vis) <= MAX_NOWRAP_VISIBLE_CHARS:
+            if not _matches_valid_short_ref_in_text(vis, english=english):
+                continue
+            out.append(html_body[cursor:start])
+            out.append(f"<code{_add_nowrap_class_to_attrs(attrs)}>{body}</code>")
+            cursor = end
+        elif "&" not in body:
+            sub_spans = _matches_valid_short_ref_in_text(body, english=english)
+            if not sub_spans:
+                continue
+            pieces: list[str] = []
+            sub_cur = 0
+            for s, e in sub_spans:
+                pieces.append(body[sub_cur:s])
+                pieces.append(f'<span class="tutorial-nowrap-ref">{body[s:e]}</span>')
+                sub_cur = e
+            pieces.append(body[sub_cur:])
+            out.append(html_body[cursor:start])
+            out.append(f"<code{attrs}>{''.join(pieces)}</code>")
+            cursor = end
+    if cursor == 0:
+        return html_body
+    out.append(html_body[cursor:])
+    return "".join(out)
+
+
+def _wrap_unmasked_anchor_matches(
+    html_body: str,
+    anchor_re: re.Pattern[str],
+    *,
+    check_zh_compound_prefix: bool = False,
+) -> str:
+    parser = _NowrapProtectedRangeParser(html_body, protect_anchors=False)
+    parser.feed(html_body)
+    parser.finalize()
+    zone_masked = _mask_char_ranges(html_body, parser.protected_ranges + parser.comment_ranges)
+    out: list[str] = []
+    cursor = 0
+    for m in anchor_re.finditer(zone_masked):
+        start, end = m.span()
+        if "\x00" in m.group(0):
+            continue
+        raw = html_body[start:end]
+        if check_zh_compound_prefix and raw.startswith("图"):
+            prev_slice = zone_masked[max(0, start - 4) : start]
+            if _ZH_COMPOUND_TU_PREFIX_RE.search(prev_slice):
+                continue
+        visible = unescape(HTML_TAG_RE.sub("", raw))
+        if len(visible) > MAX_NOWRAP_VISIBLE_CHARS:
+            continue
+        out.append(html_body[cursor:start])
+        out.append(f'<span class="tutorial-nowrap-ref">{raw}</span>')
+        cursor = end
+    if cursor == 0:
+        return html_body
+    out.append(html_body[cursor:])
+    return "".join(out)
+
+
+def _protect_prefixed_anchor_refs(html_body: str, *, english: bool) -> str:
+    """Bind prefix words ('Eqs. ', 'Figure ', '图 ', '公式/式 '), multi-anchor ranges, and sub-figure '(a)' suffixes."""
+    anchor_re = _EN_PREFIXED_ANCHOR_REF_RE if english else _ZH_PREFIXED_ANCHOR_REF_RE
+    stage = _wrap_unmasked_anchor_matches(
+        html_body,
+        anchor_re,
+        check_zh_compound_prefix=not english,
+    )
+    stage = _wrap_unmasked_anchor_matches(stage, _BARE_ANCHOR_RANGE_REF_RE)
+    return _wrap_unmasked_anchor_matches(stage, _ANCHOR_SUBFIG_SUFFIX_REF_RE)
+
+
+def protect_pdf_short_references(html_body: str, *, english: bool = False) -> str:
+    """Wrap compact short chapter/section/gate/appendix/code tokens in tutorial-nowrap-ref."""
+    if not html_body:
+        return html_body
+    cur = _protect_cross_tag_short_refs(html_body, english=english)
+    cur = _protect_inline_code_short_refs(cur, english=english)
+
+    parser = _NowrapProtectedRangeParser(cur)
+    parser.feed(cur)
+    parser.finalize()
+    base_masked = _mask_char_ranges(cur, parser.protected_ranges + parser.tag_ranges)
+    masked = _mask_char_ranges(base_masked, _masked_math_ranges(base_masked))
+    pattern = _EN_SHORT_REF_RE if english else _ZH_SHORT_REF_RE
+
+    out: list[str] = []
+    cursor = 0
+    for m in pattern.finditer(masked):
+        start, end = m.span()
+        raw = cur[start:end]
+        if len(raw) > MAX_NOWRAP_VISIBLE_CHARS or "\x00" in m.group(0) or HTML_TAG_RE.search(raw):
+            continue
+        if not english:
+            prev_slice = masked[max(0, start - 4) : start]
+            if raw.startswith("表") and _ZH_COMPOUND_BIAO_PREFIX_RE.search(prev_slice):
+                continue
+            if raw.startswith("图") and _ZH_COMPOUND_TU_PREFIX_RE.search(prev_slice):
+                continue
+        out.append(cur[cursor:start])
+        out.append(f'<span class="tutorial-nowrap-ref">{raw}</span>')
+        cursor = end
+    stage1 = cur if cursor == 0 else ("".join(out) + cur[cursor:])
+    return _protect_prefixed_anchor_refs(stage1, english=english)
+
+
 def build_combined_html_for_edition(
     build_date: str,
     manifest: dict | None = None,
@@ -1155,6 +1656,7 @@ def build_combined_html_for_edition(
         )
         if english:
             body_html = body_html.replace('src="../figures/', 'src="../figures_en/')
+        body_html = protect_pdf_short_references(body_html, english=english)
         if pos == len(chapters) - 1:
             body_html = append_book_end(body_html, end_banner)
 
@@ -1171,7 +1673,7 @@ def build_combined_html_for_edition(
             for sub in sec["children"]:
                 toc_lines.append(f'<li class="toc-l3"><a href="#{sub["id"]}">{toc_label(sub["title"])}</a></li>')
     toc_lines.append("</ul></section>")
-    toc_html = "".join(toc_lines)
+    toc_html = protect_pdf_short_references("".join(toc_lines), english=english)
 
     chapters_joined = "\n".join(chapter_blocks)
     # Chrome only emits named destinations (/Dests) for IDs referenced by at least one <a href="#...">
@@ -1873,7 +2375,7 @@ def normalize_pdf_semantics(
                 uri = str(action["/URI"])
                 description = ("Open external link: " if english else "打开外部链接：") + uri
             else:
-                target = str(annotation.get("/Dest", "")).removeprefix("/")
+                target = _extract_link_dest_name(annotation) or ""
                 if target not in real_targets:
                     raise SystemExit(f"PDF internal link target missing from named destinations: {target!r}")
                 resolved_target = (aliases or {}).get(target, target)
@@ -1881,7 +2383,7 @@ def normalize_pdf_semantics(
                     description = ("Jump to: " if english else "跳转到：") + titles[target]
                 elif (ex_m := re.search(r"e\d{2}[a-z]?-\d{2}$", resolved_target, re.I)) is not None:
                     description = ("View exercise: " if english else "查看练习：") + ex_m.group(0).upper()
-                elif (eq_m := re.search(r"eq-(\d+[a-z]?-\d+)$", resolved_target)) is not None:
+                elif (eq_m := re.search(r"eq-(\d+[a-z]?-\d+[a-z]?)$", resolved_target)) is not None:
                     description = (
                         f"Jump to: Equation ({eq_m.group(1)})" if english else f"跳转到：公式 ({eq_m.group(1)})"
                     )
@@ -1998,8 +2500,8 @@ def add_bookmarks(writer: PdfWriter, reader: PdfReader, outline: list[dict]) -> 
         )
         target = dest.dest_array
         return writer.add_outline_item(
-            bookmark_plain_text(title),
-            page_idx,
+            title=bookmark_plain_text(title),
+            page_number=page_idx,
             parent=parent,
             fit=Fit(str(target[1]), tuple(target[2:])),
         )
@@ -2014,6 +2516,1378 @@ def add_bookmarks(writer: PdfWriter, reader: PdfReader, outline: list[dict]) -> 
                 add_heading(sub["title"], sub["id"], parent=sec_item)
                 n_sub += 1
     return n_ch, n_sec, n_sub
+
+
+DEFAULT_TOC_REG_FONT_ALIAS = "FOmniTocReg"
+DEFAULT_TOC_BOLD_FONT_ALIAS = "FOmniTocBold"
+DEFAULT_TOC_FIRST_CHAR = 32
+DEFAULT_TOC_LAST_CHAR = 57
+DEFAULT_TOC_RIGHT_X = 552.5
+_TOC_STYLE_BY_LEVEL: dict[int, tuple[str, float]] = {
+    1: (DEFAULT_TOC_BOLD_FONT_ALIAS, 9.6),
+    2: (DEFAULT_TOC_REG_FONT_ALIAS, 9.0),
+    3: (DEFAULT_TOC_REG_FONT_ALIAS, 8.6),
+}
+
+
+def _flatten_outline_items(outline: list[dict[str, Any]]) -> list[tuple[int, str, str]]:
+    flat: list[tuple[int, str, str]] = []
+
+    def _walk(items: list[dict[str, Any]], default_level: int) -> None:
+        for item in items:
+            level = max(1, min(3, int(item.get("level", default_level))))
+            item_id = str(item["id"]).lstrip("/")
+            title = str(item.get("title", ""))
+            flat.append((level, item_id, title))
+            children = item.get("children")
+            if children:
+                _walk(children, min(3, level + 1))
+
+    _walk(outline, 1)
+    return flat
+
+
+def _build_toc_tounicode_cmap(
+    first_char: int = DEFAULT_TOC_FIRST_CHAR,
+    last_char: int = DEFAULT_TOC_LAST_CHAR,
+) -> bytes:
+    cmap = (
+        "/CIDInit /ProcSet findresource begin\n"
+        "12 dict begin\n"
+        "begincmap\n"
+        "/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n"
+        "/CMapName /Adobe-Identity-UCS def\n"
+        "/CMapType 2 def\n"
+        "1 begincodespacerange\n"
+        f"<{first_char:02X}> <{last_char:02X}>\n"
+        "endcodespacerange\n"
+        "1 beginbfrange\n"
+        f"<{first_char:02X}> <{last_char:02X}> <{first_char:04X}>\n"
+        "endbfrange\n"
+        "endcmap\n"
+        "CMapName currentdict /CMap defineresource pop\n"
+        "end\n"
+        "end\n"
+    )
+    return cmap.encode("ascii")
+
+
+def build_embedded_toc_font(
+    writer: PdfWriter,
+    font_path: Path,
+    base_font: str,
+    *,
+    first_char: int = DEFAULT_TOC_FIRST_CHAR,
+    last_char: int = DEFAULT_TOC_LAST_CHAR,
+) -> tuple[IndirectObject, dict[int, int]]:
+    """Convert read-only MathJax WOFF1 font to embedded /TrueType (/FontFile2 + /ToUnicode) in memory."""
+    font_path = Path(font_path)
+    with TTFont(font_path) as tt:
+        tt.flavor = None
+        buf = BytesIO()
+        tt.save(buf)
+        ttf_bytes = buf.getvalue()
+
+        upm = float(tt["head"].unitsPerEm)
+        scale = 1000.0 / upm
+        hmtx = tt["hmtx"]
+        cmap = tt.getBestCmap() or {}
+        zero_glyph = cmap.get(ord("0"))
+        default_w = round(hmtx[zero_glyph][0] * scale) if zero_glyph in hmtx.metrics else 500
+
+        widths_by_cp: dict[int, int] = {}
+        widths_list: list[NumberObject] = []
+        for cp in range(first_char, last_char + 1):
+            gname = cmap.get(cp)
+            w = round(hmtx[gname][0] * scale) if (gname is not None and gname in hmtx.metrics) else default_w
+            widths_by_cp[cp] = w
+            widths_list.append(NumberObject(w))
+
+        head = tt["head"]
+        hhea = tt["hhea"]
+        bbox = [
+            round(head.xMin * scale),
+            round(head.yMin * scale),
+            round(head.xMax * scale),
+            round(head.yMax * scale),
+        ]
+        ascent = round(hhea.ascent * scale)
+        descent = round(hhea.descent * scale)
+        cap_height = (
+            round(tt["OS/2"].sCapHeight * scale)
+            if "OS/2" in tt and getattr(tt["OS/2"], "sCapHeight", 0)
+            else ascent
+        )
+
+    ff2_decoded = DecodedStreamObject()
+    ff2_decoded.set_data(ttf_bytes)
+    ff2_encoded = ff2_decoded.flate_encode()
+    ff2_encoded[NameObject("/Length1")] = NumberObject(len(ttf_bytes))
+    ff2_ref = writer._add_object(ff2_encoded)
+
+    tu_decoded = DecodedStreamObject()
+    tu_decoded.set_data(_build_toc_tounicode_cmap(first_char, last_char))
+    tu_ref = writer._add_object(tu_decoded.flate_encode())
+
+    font_name_obj = NameObject(f"/{base_font.lstrip('/')}")
+    fd_ref = writer._add_object(
+        DictionaryObject(
+            {
+                NameObject("/Type"): NameObject("/FontDescriptor"),
+                NameObject("/FontName"): font_name_obj,
+                NameObject("/Flags"): NumberObject(32),
+                NameObject("/FontBBox"): ArrayObject([NumberObject(v) for v in bbox]),
+                NameObject("/ItalicAngle"): NumberObject(0),
+                NameObject("/Ascent"): NumberObject(ascent),
+                NameObject("/Descent"): NumberObject(descent),
+                NameObject("/CapHeight"): NumberObject(cap_height),
+                NameObject("/StemV"): NumberObject(80),
+                NameObject("/FontFile2"): ff2_ref,
+            }
+        )
+    )
+    font_ref = writer._add_object(
+        DictionaryObject(
+            {
+                NameObject("/Type"): NameObject("/Font"),
+                NameObject("/Subtype"): NameObject("/TrueType"),
+                NameObject("/BaseFont"): font_name_obj,
+                NameObject("/Encoding"): NameObject("/WinAnsiEncoding"),
+                NameObject("/FirstChar"): NumberObject(first_char),
+                NameObject("/LastChar"): NumberObject(last_char),
+                NameObject("/Widths"): ArrayObject(widths_list),
+                NameObject("/FontDescriptor"): fd_ref,
+                NameObject("/ToUnicode"): tu_ref,
+            }
+        )
+    )
+    return font_ref, widths_by_cp
+
+
+def _measure_toc_num_width(text: str, font_size: float, widths_by_cp: dict[int, int]) -> float:
+    default_w = widths_by_cp.get(ord("0"), 500)
+    return sum(widths_by_cp.get(ord(ch), default_w) for ch in text) * font_size / 1000.0
+
+
+def _normalize_pdf_dest_name(raw_dest: Any) -> str | None:
+    if raw_dest is None:
+        return None
+    if isinstance(raw_dest, IndirectObject):
+        raw_dest = raw_dest.get_object()
+    if isinstance(raw_dest, ByteStringObject):
+        s = raw_dest.decode("utf-8", errors="ignore")
+    elif isinstance(raw_dest, (NameObject, TextStringObject, str)):
+        s = str(raw_dest)
+    else:
+        return None
+    return s.lstrip("/") if s else None
+
+
+def _extract_link_dest_name(annot: DictionaryObject) -> str | None:
+    if annot.get("/Subtype") != "/Link":
+        return None
+    dest = annot.get("/Dest")
+    if dest is not None:
+        return _normalize_pdf_dest_name(dest)
+    action = annot.get("/A")
+    if isinstance(action, IndirectObject):
+        action = action.get_object()
+    if isinstance(action, DictionaryObject) and action.get("/S") == "/GoTo":
+        return _normalize_pdf_dest_name(action.get("/D"))
+    return None
+
+
+def _collect_toc_page_indices(
+    pages: Any,
+    flat_outline: list[tuple[int, str, str]],
+    dest_page_by_id: dict[str, int],
+) -> list[int]:
+    first_chap_page_idx = dest_page_by_id[flat_outline[0][1]]
+    if first_chap_page_idx > 1:
+        return list(range(1, first_chap_page_idx))
+    target_ids = {item_id for _, item_id, _ in flat_outline}
+    candidates: list[int] = []
+    for p_idx in range(min(first_chap_page_idx + 1, len(pages))):
+        annots = pages[p_idx].get("/Annots") or []
+        if isinstance(annots, IndirectObject):
+            annots = annots.get_object()
+        for annot_ref in annots:
+            annot = annot_ref.get_object() if isinstance(annot_ref, IndirectObject) else annot_ref
+            if isinstance(annot, DictionaryObject) and _extract_link_dest_name(annot) in target_ids:
+                candidates.append(p_idx)
+                break
+    return candidates
+
+
+def _collect_grouped_toc_links(
+    pages: Any,
+    toc_page_indices: list[int],
+    target_ids: set[str],
+) -> dict[str, list[tuple[int, list[float], IndirectObject | None, DictionaryObject]]]:
+    grouped: dict[str, list[tuple[int, list[float], IndirectObject | None, DictionaryObject]]] = {}
+    for p_idx in toc_page_indices:
+        annots = pages[p_idx].get("/Annots") or []
+        if isinstance(annots, IndirectObject):
+            annots = annots.get_object()
+        for annot_entry in annots:
+            if isinstance(annot_entry, IndirectObject):
+                annot_ref: IndirectObject | None = annot_entry
+                annot = annot_entry.get_object()
+            else:
+                annot_ref = None
+                annot = annot_entry
+            if not isinstance(annot, DictionaryObject):
+                continue
+            dest_name = _extract_link_dest_name(annot)
+            if dest_name not in target_ids:
+                continue
+            rect_obj = annot.get("/Rect")
+            if rect_obj is None or len(rect_obj) < 4:
+                continue
+            rect = [float(rect_obj[0]), float(rect_obj[1]), float(rect_obj[2]), float(rect_obj[3])]
+            grouped.setdefault(dest_name, []).append((p_idx, rect, annot_ref, annot))
+    return grouped
+
+
+def _pick_toc_last_visual_line(
+    entries: list[tuple[int, list[float], IndirectObject | None, DictionaryObject]],
+    *,
+    y_line_tol: float = 3.0,
+) -> tuple[int, float, float, float, float, IndirectObject | None, DictionaryObject]:
+    last_page_idx = max(e[0] for e in entries)
+    on_last_page = [e for e in entries if e[0] == last_page_idx]
+    min_y0 = min(e[1][1] for e in on_last_page)
+    last_line = [e for e in on_last_page if e[1][1] <= min_y0 + y_line_tol]
+    min_x0 = min(e[1][0] for e in last_line)
+    max_x1 = max(e[1][2] for e in last_line)
+    y0 = min(e[1][1] for e in last_line)
+    y1 = max(e[1][3] for e in last_line)
+    anchor = max(last_line, key=lambda e: e[1][2])
+    return last_page_idx, min_x0, max_x1, y0, y1, anchor[2], anchor[3]
+
+
+def _get_parent_tree_entry(parent_tree: DictionaryObject | None, key: int) -> Any:
+    if parent_tree is None:
+        return None
+
+    def _search(node: DictionaryObject) -> Any:
+        nums = node.get("/Nums")
+        if nums is not None:
+            if isinstance(nums, IndirectObject):
+                nums = nums.get_object()
+            for i in range(0, len(nums) - 1, 2):
+                if int(nums[i]) == key:
+                    return nums[i + 1]
+        kids = node.get("/Kids")
+        if kids is not None:
+            if isinstance(kids, IndirectObject):
+                kids = kids.get_object()
+            for kid in kids:
+                kid_obj = kid.get_object() if isinstance(kid, IndirectObject) else kid
+                if isinstance(kid_obj, DictionaryObject):
+                    res = _search(kid_obj)
+                    if res is not None:
+                        return res
+        return None
+
+    return _search(parent_tree)
+
+
+def _max_parent_tree_key(parent_tree: DictionaryObject) -> int:
+    max_k = -1
+
+    def _walk_pt(node: DictionaryObject) -> None:
+        nonlocal max_k
+        nums = node.get("/Nums")
+        if isinstance(nums, IndirectObject):
+            nums = nums.get_object()
+        if nums is not None:
+            for i in range(0, len(nums) - 1, 2):
+                max_k = max(max_k, int(nums[i]))
+        kids = node.get("/Kids")
+        if isinstance(kids, IndirectObject):
+            kids = kids.get_object()
+        if kids is not None:
+            for kid in kids:
+                kid_obj = kid.get_object() if isinstance(kid, IndirectObject) else kid
+                if isinstance(kid_obj, DictionaryObject):
+                    _walk_pt(kid_obj)
+
+    _walk_pt(parent_tree)
+    return max_k
+
+
+def _find_rightmost_parent_tree_leaf_chain(
+    parent_tree: DictionaryObject,
+) -> list[DictionaryObject]:
+    """Return the ancestor-to-leaf chain ending in the rightmost /Nums node (creating one if empty)."""
+    chain = [parent_tree]
+    cur = parent_tree
+    while cur.get("/Nums") is None:
+        kids = cur.get("/Kids")
+        if isinstance(kids, IndirectObject):
+            kids = kids.get_object()
+        if not isinstance(kids, ArrayObject) or len(kids) == 0:
+            cur[NameObject("/Nums")] = ArrayObject()
+            break
+        last_kid = kids[-1]
+        last_obj = last_kid.get_object() if isinstance(last_kid, IndirectObject) else last_kid
+        if not isinstance(last_obj, DictionaryObject):
+            break
+        chain.append(last_obj)
+        cur = last_obj
+    return chain
+
+
+def _ensure_page_parent_array(
+    writer: PdfWriter,
+    page: DictionaryObject,
+    struct_tree_root: DictionaryObject,
+    parent_tree: DictionaryObject,
+) -> ArrayObject | None:
+    """Return or allocate the /ParentTree MCID ArrayObject for a TOC page (supports /Nums and /Kids)."""
+    sp_val = page.get("/StructParents")
+    if sp_val is not None:
+        entry = _get_parent_tree_entry(parent_tree, int(sp_val))
+        if isinstance(entry, IndirectObject):
+            entry = entry.get_object()
+        if isinstance(entry, ArrayObject):
+            return entry
+        return None
+    chain = _find_rightmost_parent_tree_leaf_chain(parent_tree)
+    leaf = chain[-1]
+    nums = leaf.get("/Nums")
+    if isinstance(nums, IndirectObject):
+        nums = nums.get_object()
+    if not isinstance(nums, ArrayObject):
+        return None
+    next_key_raw = struct_tree_root.get("/ParentTreeNextKey")
+    next_key = max(
+        int(next_key_raw) if next_key_raw is not None else 0,
+        _max_parent_tree_key(parent_tree) + 1,
+    )
+    arr = ArrayObject()
+    arr_ref = writer._add_object(arr)
+    nums.extend([NumberObject(next_key), arr_ref])
+    for node in chain:
+        limits = node.get("/Limits")
+        if isinstance(limits, IndirectObject):
+            limits = limits.get_object()
+        if isinstance(limits, ArrayObject) and len(limits) >= 2:
+            low = min(int(limits[0]), next_key)
+            high = max(int(limits[1]), next_key)
+            node[NameObject("/Limits")] = ArrayObject([NumberObject(low), NumberObject(high)])
+    struct_tree_root[NameObject("/ParentTreeNextKey")] = NumberObject(next_key + 1)
+    page[NameObject("/StructParents")] = NumberObject(next_key)
+    return arr
+
+
+def _resolve_toc_span_parent(
+    writer: PdfWriter,
+    candidate_ref: IndirectObject | None,
+    doc_struct_ref: IndirectObject | None,
+) -> IndirectObject | None:
+    """Return a PDF/UA-compliant parent StructElem for a TOC page-number /Span (never directly /LI)."""
+    if isinstance(candidate_ref, IndirectObject):
+        cand_obj = candidate_ref.get_object()
+        if isinstance(cand_obj, DictionaryObject):
+            if cand_obj.get("/S") != "/LI":
+                return candidate_ref
+            k_val = cand_obj.get("/K")
+            if isinstance(k_val, IndirectObject):
+                k_obj = k_val.get_object()
+                if isinstance(k_obj, DictionaryObject) and k_obj.get("/S") == "/LBody":
+                    return k_val
+                if isinstance(k_obj, ArrayObject):
+                    k_val = k_obj
+            if isinstance(k_val, ArrayObject):
+                for item in k_val:
+                    if isinstance(item, IndirectObject):
+                        item_obj = item.get_object()
+                        if isinstance(item_obj, DictionaryObject) and item_obj.get("/S") == "/LBody":
+                            return item
+            lbody = DictionaryObject(
+                {
+                    NameObject("/Type"): NameObject("/StructElem"),
+                    NameObject("/S"): NameObject("/LBody"),
+                    NameObject("/P"): candidate_ref,
+                    NameObject("/K"): ArrayObject(),
+                }
+            )
+            lbody_ref = writer._add_object(lbody)
+            _append_child_to_struct_k(cand_obj, lbody_ref)
+            return lbody_ref
+    return doc_struct_ref
+
+
+def _find_document_struct_ref(struct_tree_root: DictionaryObject) -> IndirectObject | None:
+    k_val = struct_tree_root.get("/K")
+    if isinstance(k_val, IndirectObject):
+        obj = k_val.get_object()
+        if isinstance(obj, DictionaryObject) and obj.get("/S") == "/Document":
+            return k_val
+        if isinstance(obj, ArrayObject):
+            k_val = obj
+    if isinstance(k_val, ArrayObject):
+        for item in k_val:
+            if isinstance(item, IndirectObject):
+                obj = item.get_object()
+                if isinstance(obj, DictionaryObject) and obj.get("/S") == "/Document":
+                    return item
+        for item in k_val:
+            if isinstance(item, IndirectObject):
+                return item
+    return None
+
+
+def _append_child_to_struct_k(parent_struct: DictionaryObject, child_ref: IndirectObject) -> None:
+    existing = parent_struct.get("/K")
+    if existing is None:
+        parent_struct[NameObject("/K")] = ArrayObject([child_ref])
+    elif isinstance(existing, ArrayObject):
+        existing.append(child_ref)
+    elif isinstance(existing, IndirectObject):
+        resolved = existing.get_object()
+        if isinstance(resolved, ArrayObject):
+            resolved.append(child_ref)
+        else:
+            parent_struct[NameObject("/K")] = ArrayObject([existing, child_ref])
+    else:
+        parent_struct[NameObject("/K")] = ArrayObject([existing, child_ref])
+
+
+def _raw_page_content_bytes(page: DictionaryObject) -> bytes:
+    contents = page.get("/Contents")
+    if contents is None:
+        return b""
+    if isinstance(contents, IndirectObject):
+        contents = contents.get_object()
+    if isinstance(contents, ArrayObject):
+        chunks: list[bytes] = []
+        for item in contents:
+            obj = item.get_object() if isinstance(item, IndirectObject) else item
+            if hasattr(obj, "get_data"):
+                chunks.append(obj.get_data())
+        return b"\n".join(chunks)
+    return contents.get_data() if hasattr(contents, "get_data") else b""
+
+
+def stamp_toc_page_numbers(
+    writer: PdfWriter,
+    reader: PdfReader,
+    outline: list[dict[str, Any]],
+    *,
+    reg_font_path: Path = TOC_FONT_REGULAR,
+    bold_font_path: Path = TOC_FONT_BOLD,
+    right_x: float = DEFAULT_TOC_RIGHT_X,
+    min_leader_gap: float = 18.0,
+) -> dict[str, int]:
+    """Stamp PDF/UA-1 tagged right-aligned TOC page numbers & Layout Artifact dotted leaders."""
+    flat_outline = _flatten_outline_items(outline)
+    if not flat_outline:
+        return {}
+
+    destinations = reader.named_destinations
+    page_by_idnum = {
+        page.indirect_reference.idnum: idx
+        for idx, page in enumerate(reader.pages)
+        if getattr(page, "indirect_reference", None) is not None
+    }
+
+    dest_page_by_id: dict[str, int] = {}
+    stamped_page_numbers: dict[str, int] = {}
+    for _, item_id, _ in flat_outline:
+        _dest_obj, dest_idx = heading_destination(
+            reader,
+            item_id,
+            destinations=destinations,
+            page_by_idnum=page_by_idnum,
+        )
+        dest_page_by_id[item_id] = dest_idx
+        stamped_page_numbers[item_id] = dest_idx + 1
+
+    toc_page_indices = _collect_toc_page_indices(writer.pages, flat_outline, dest_page_by_id)
+    target_ids = {item_id for _, item_id, _ in flat_outline}
+    grouped_links = _collect_grouped_toc_links(writer.pages, toc_page_indices, target_ids)
+
+    missing_links = [item_id for _, item_id, _ in flat_outline if item_id not in grouped_links]
+    if missing_links:
+        raise ValueError(f"TOC /Link annotations not found for heading IDs: {missing_links[:10]}")
+
+    reg_ref, reg_widths = build_embedded_toc_font(writer, reg_font_path, "OMNITocSans")
+    bold_ref, bold_widths = build_embedded_toc_font(writer, bold_font_path, "OMNITocSansBold")
+    widths_by_alias = {
+        DEFAULT_TOC_REG_FONT_ALIAS: reg_widths,
+        DEFAULT_TOC_BOLD_FONT_ALIAS: bold_widths,
+    }
+
+    struct_tree_root = writer.root_object.get("/StructTreeRoot")
+    if isinstance(struct_tree_root, IndirectObject):
+        struct_tree_root = struct_tree_root.get_object()
+    if not isinstance(struct_tree_root, DictionaryObject):
+        struct_tree_root = None
+
+    parent_tree: DictionaryObject | None = None
+    doc_struct_ref: IndirectObject | None = None
+    if struct_tree_root is not None:
+        pt_obj = struct_tree_root.get("/ParentTree")
+        if isinstance(pt_obj, IndirectObject):
+            pt_obj = pt_obj.get_object()
+        if isinstance(pt_obj, DictionaryObject):
+            parent_tree = pt_obj
+        doc_struct_ref = _find_document_struct_ref(struct_tree_root)
+
+    overlay_ops_by_page: dict[int, list[str]] = {}
+
+    for level, item_id, _ in flat_outline:
+        entries = grouped_links[item_id]
+        toc_p_idx, _min_x0, max_x1, y0, y1, _anchor_ref, anchor_annot = _pick_toc_last_visual_line(entries)
+
+        page_no = stamped_page_numbers[item_id]
+        page_str = str(page_no)
+        font_alias, font_size = _TOC_STYLE_BY_LEVEL.get(level, (DEFAULT_TOC_REG_FONT_ALIAS, 9.0))
+        num_w = _measure_toc_num_width(page_str, font_size, widths_by_alias[font_alias])
+        num_x = right_x - num_w
+        baseline_y = y0 + 0.18 * (y1 - y0)
+
+        ops = overlay_ops_by_page.setdefault(toc_p_idx, [])
+        if num_x - max_x1 >= min_leader_gap:
+            x_start = 4.2 * math.ceil((max_x1 + 6.0) / 4.2)
+            x_end = num_x - 6.0
+            y_dot = baseline_y + 2.2
+            if x_end > x_start:
+                ops.append(
+                    "/Artifact << /Type /Layout >> BDC\n"
+                    f"q 0.55 0.52 0.48 RG 0.85 w 1 J [0 4.2] 0 d "
+                    f"{x_start:.2f} {y_dot:.2f} m {x_end:.2f} {y_dot:.2f} l S Q\n"
+                    "EMC"
+                )
+
+        page = writer.pages[toc_p_idx]
+        mcid: int | None = None
+        if struct_tree_root is not None and parent_tree is not None:
+            parent_array = _ensure_page_parent_array(writer, page, struct_tree_root, parent_tree)
+            annot_sp_key = anchor_annot.get("/StructParent")
+            candidate = (
+                _get_parent_tree_entry(parent_tree, int(annot_sp_key))
+                if annot_sp_key is not None
+                else None
+            )
+            parent_struct_ref = _resolve_toc_span_parent(
+                writer,
+                candidate if isinstance(candidate, IndirectObject) else None,
+                doc_struct_ref,
+            )
+            if isinstance(parent_array, ArrayObject) and parent_struct_ref is not None:
+                mcid = len(parent_array)
+                span_ref = writer._add_object(
+                    DictionaryObject(
+                        {
+                            NameObject("/Type"): NameObject("/StructElem"),
+                            NameObject("/S"): NameObject("/Span"),
+                            NameObject("/P"): parent_struct_ref,
+                            NameObject("/Pg"): page.indirect_reference,
+                            NameObject("/K"): NumberObject(mcid),
+                        }
+                    )
+                )
+                _append_child_to_struct_k(parent_struct_ref.get_object(), span_ref)
+                parent_array.append(span_ref)
+            if mcid is None:
+                raise RuntimeError(
+                    f"Tagged PDF failed to allocate /ParentTree MCID for TOC page number on page {toc_p_idx + 1}"
+                )
+
+        if mcid is not None:
+            ops.append(
+                f"/Span << /MCID {mcid} >> BDC\n"
+                f"BT /{font_alias} {font_size:.2f} Tf 1 0 0 1 {num_x:.2f} {baseline_y:.2f} Tm ({page_str}) Tj ET\n"
+                "EMC"
+            )
+        else:
+            ops.append(
+                f"BT /{font_alias} {font_size:.2f} Tf 1 0 0 1 {num_x:.2f} {baseline_y:.2f} Tm ({page_str}) Tj ET"
+            )
+
+        rect_obj = anchor_annot.get("/Rect")
+        if rect_obj is not None and len(rect_obj) >= 4:
+            rect_obj[2] = FloatObject(max(float(rect_obj[2]), right_x))
+
+    for toc_p_idx, ops in overlay_ops_by_page.items():
+        page = writer.pages[toc_p_idx]
+        orig_bytes = _raw_page_content_bytes(page)
+        overlay_bytes = ("\n".join(ops) + "\n").encode("latin-1")
+        combined = b"q\n" + orig_bytes + b"\nQ\n" + overlay_bytes
+        stream_decoded = DecodedStreamObject()
+        stream_decoded.set_data(combined)
+        page[NameObject("/Contents")] = writer._add_object(stream_decoded.flate_encode())
+
+        resources = page.get("/Resources")
+        if resources is None:
+            resources = DictionaryObject()
+            page[NameObject("/Resources")] = resources
+        elif isinstance(resources, IndirectObject):
+            resources = resources.get_object()
+        fonts = resources.get("/Font")
+        if fonts is None:
+            fonts = DictionaryObject()
+            resources[NameObject("/Font")] = fonts
+        elif isinstance(fonts, IndirectObject):
+            fonts = fonts.get_object()
+        fonts[NameObject(f"/{DEFAULT_TOC_REG_FONT_ALIAS}")] = reg_ref
+        fonts[NameObject(f"/{DEFAULT_TOC_BOLD_FONT_ALIAS}")] = bold_ref
+
+    return stamped_page_numbers
+
+
+def _extract_right_column_numbers(
+    page: Any,
+    *,
+    right_x_min: float = 490.0,
+    line_y_tol: float = 2.0,
+) -> list[tuple[float, float, str]]:
+    fragments: list[tuple[float, float, str]] = []
+
+    def _visitor(text: str, cm: list[float], tm: list[float], _font_dict: Any, _font_size: float) -> None:
+        if not text:
+            return
+        stripped = text.strip()
+        if not stripped:
+            return
+        x = tm[4] * cm[0] + tm[5] * cm[2] + cm[4]
+        y = tm[4] * cm[1] + tm[5] * cm[3] + cm[5]
+        if x >= right_x_min and stripped.isdigit():
+            fragments.append((float(x), float(y), stripped))
+
+    page.extract_text(visitor_text=_visitor)
+    if not fragments:
+        return []
+
+    fragments.sort(key=lambda t: (-t[1], t[0]))
+    groups: list[list[tuple[float, float, str]]] = []
+    for frag in fragments:
+        if groups and abs(frag[1] - groups[-1][0][1]) <= line_y_tol:
+            groups[-1].append(frag)
+        else:
+            groups.append([frag])
+
+    tokens: list[tuple[float, float, str]] = []
+    for grp in groups:
+        grp.sort(key=lambda t: t[0])
+        tokens.append((grp[0][0], sum(t[1] for t in grp) / len(grp), "".join(t[2] for t in grp)))
+    return tokens
+
+
+def _infer_outline_from_toc_links(reader: PdfReader) -> list[dict[str, Any]]:
+    """Fallback outline inference from TOC /Link annotations when outline is not explicitly supplied."""
+    destinations = reader.named_destinations
+    known_dests = {str(k).lstrip("/") for k in destinations}
+    page_by_idnum = {
+        page.indirect_reference.idnum: idx
+        for idx, page in enumerate(reader.pages)
+        if getattr(page, "indirect_reference", None) is not None
+    }
+    seen: set[str] = set()
+    inferred: list[dict[str, Any]] = []
+    first_dest_page: int | None = None
+    for p_idx in range(1, len(reader.pages)):
+        if first_dest_page is not None and p_idx >= first_dest_page:
+            break
+        annots = reader.pages[p_idx].get("/Annots") or []
+        if isinstance(annots, IndirectObject):
+            annots = annots.get_object()
+        for annot_ref in annots:
+            annot = annot_ref.get_object() if isinstance(annot_ref, IndirectObject) else annot_ref
+            if not isinstance(annot, DictionaryObject):
+                continue
+            dest_name = _extract_link_dest_name(annot)
+            if not dest_name or dest_name not in known_dests or dest_name in seen:
+                continue
+            _d, dest_p = heading_destination(
+                reader, dest_name, destinations=destinations, page_by_idnum=page_by_idnum
+            )
+            if dest_p <= p_idx:
+                continue
+            if first_dest_page is None:
+                first_dest_page = dest_p
+            seen.add(dest_name)
+            inferred.append({"id": dest_name, "title": dest_name, "level": 1})
+    return inferred
+
+
+def validate_pdf_toc_page_numbers(
+    reader_or_path: PdfReader | Path | str,
+    outline: list[dict[str, Any]] | None = None,
+    *,
+    right_x_min: float = 490.0,
+    y_tol: float = 4.5,
+) -> dict[str, int]:
+    """Verify 1-to-1 equality between stamped right-column TOC page numbers and actual destinations."""
+    reader = reader_or_path if isinstance(reader_or_path, PdfReader) else PdfReader(str(reader_or_path))
+    effective_outline = outline if outline is not None else _infer_outline_from_toc_links(reader)
+    flat_outline = _flatten_outline_items(effective_outline)
+    if not flat_outline:
+        raise AssertionError("PDF TOC validation found 0 outline entries")
+
+    destinations = reader.named_destinations
+    page_by_idnum = {
+        page.indirect_reference.idnum: idx
+        for idx, page in enumerate(reader.pages)
+        if getattr(page, "indirect_reference", None) is not None
+    }
+
+    dest_page_by_id: dict[str, int] = {}
+    expected_by_id: dict[str, int] = {}
+    for _, item_id, _ in flat_outline:
+        _d, dest_idx = heading_destination(
+            reader,
+            item_id,
+            destinations=destinations,
+            page_by_idnum=page_by_idnum,
+        )
+        dest_page_by_id[item_id] = dest_idx
+        expected_by_id[item_id] = dest_idx + 1
+
+    toc_page_indices = _collect_toc_page_indices(reader.pages, flat_outline, dest_page_by_id)
+    target_ids = {item_id for _, item_id, _ in flat_outline}
+    grouped_links = _collect_grouped_toc_links(reader.pages, toc_page_indices, target_ids)
+
+    tokens_by_page = {
+        p_idx: _extract_right_column_numbers(reader.pages[p_idx], right_x_min=right_x_min)
+        for p_idx in toc_page_indices
+    }
+    if 1 in toc_page_indices and len(tokens_by_page.get(1, [])) == 0:
+        raise AssertionError("Page 2 (index 1) has 0 stamped right-column TOC page numbers")
+
+    matched_tokens: dict[int, set[int]] = {p_idx: set() for p_idx in toc_page_indices}
+    verified: dict[str, int] = {}
+
+    for _, item_id, title in flat_outline:
+        if item_id not in grouped_links:
+            raise AssertionError(f"Missing TOC /Link annotation for {item_id!r} ({title!r})")
+        toc_p_idx, _min_x0, _max_x1, y0, y1, _aref, _aobj = _pick_toc_last_visual_line(grouped_links[item_id])
+        baseline_y = y0 + 0.18 * (y1 - y0)
+
+        page_tokens = tokens_by_page.get(toc_p_idx, [])
+        candidates = [
+            (abs(tok_y - baseline_y), idx, tok_text)
+            for idx, (_tok_x, tok_y, tok_text) in enumerate(page_tokens)
+            if abs(tok_y - baseline_y) <= y_tol and idx not in matched_tokens[toc_p_idx]
+        ]
+        if not candidates:
+            raise AssertionError(
+                f"No right-column page number found for {item_id!r} ({title!r}) "
+                f"on page {toc_p_idx + 1} near y={baseline_y:.2f} (tol={y_tol})"
+            )
+        candidates.sort(key=lambda t: t[0])
+        _dist, tok_idx, tok_text = candidates[0]
+        matched_tokens[toc_p_idx].add(tok_idx)
+
+        actual = int(tok_text)
+        expected = expected_by_id[item_id]
+        if actual != expected:
+            raise AssertionError(
+                f"TOC page number mismatch for {item_id!r} ({title!r}) "
+                f"on page {toc_p_idx + 1}: stamped={actual}, expected={expected}"
+            )
+        verified[item_id] = actual
+
+    return verified
+
+
+def _is_cjk_char(ch: str) -> bool:
+    code = ord(ch)
+    return (0x4E00 <= code <= 0x9FFF) or (0x3400 <= code <= 0x4DBF)
+
+
+def _estimate_span_width(text: str, font_size: float) -> float:
+    fs = font_size if font_size and font_size > 0 else 10.0
+    return sum(fs * (0.95 if _is_cjk_char(ch) else 0.55) for ch in text)
+
+
+_BLOCK_STRUCT_ROLES = frozenset(
+    {"/TD", "/TH", "/LI", "/P", "/H1", "/H2", "/H3", "/H4", "/H5", "/H6", "/Caption"}
+)
+_RANGE_CONNECTOR_CHARS = frozenset("-–—~～+、/")
+
+_ZH_ORPHAN_REF_PAIRS: list[tuple[re.Pattern[str], re.Pattern[str]]] = [
+    (
+        re.compile(r"(第\s*\d+(?:\s*[–—\-~～、/]\s*\d+){0,2})$"),
+        re.compile(r"^(章|节|层|阶段|篇|条|步|讲|课|卷|部分|轮|帧)"),
+    ),
+    (
+        re.compile(r"(第\s*\d+(?:\s*[–—\-~～、/]\s*\d+)?\s*[–—\-~～、/])$"),
+        re.compile(r"^(\d+(?:\s*[–—\-~～、/]\s*\d+)?\s*(?:章|节|层|阶段|篇|条|步|讲|课|卷|部分|轮|帧))"),
+    ),
+    (
+        re.compile(r"(第)$"),
+        re.compile(r"^(\d+(?:\s*[–—\-~～、/]\s*\d+){0,2}\s*(?:章|节|层|阶段|篇|条|步|讲|课|卷|部分|轮|帧))"),
+    ),
+    (
+        re.compile(r"(阶段)$"),
+        re.compile(r"^(\d+[A-Za-z]?(?:\s*[–—\-~～]\s*\d+[A-Za-z]?)?)(?![A-Za-z0-9_.])"),
+    ),
+    (
+        re.compile(r"(阶段\s*\d+[A-Za-z]?\s*[–—\-~～])$"),
+        re.compile(r"^(\d+[A-Za-z]?)(?![A-Za-z0-9_.])"),
+    ),
+    (
+        re.compile(r"(附录)$"),
+        re.compile(r"^([A-C]\d*(?:\s*[–—\-~～]\s*[A-C]\d*)?)(?![A-Za-z0-9_])"),
+    ),
+    (
+        re.compile(r"(附录\s*[A-C]\d*\s*[–—\-~～])$"),
+        re.compile(r"^([A-C]\d*)(?![A-Za-z0-9_])"),
+    ),
+    (
+        re.compile(r"(关卡)$"),
+        re.compile(r"^([1-5][A-Za-z]?(?:\s*[+–—\-~～]\s*[1-5][A-Za-z]?)*)(?![A-Za-z0-9_.])"),
+    ),
+    (
+        re.compile(r"(关卡\s*[1-5][A-Za-z]?\s*[+–—\-~～])$"),
+        re.compile(r"^([1-5][A-Za-z]?)(?![A-Za-z0-9_.])"),
+    ),
+    (
+        re.compile(r"(图|表)$"),
+        re.compile(
+            r"^(?!(?:19|20)\d{2}\s*[年～~–—\-])"
+            r"(\d+(?:\([a-z0-9]+\)|[A-Za-z])?(?:[\-–—~～]\d+(?:\([a-z0-9]+\)|[A-Za-z])?)?)"
+            r"(?![A-Za-z0-9_.])(?!\s*(?:张|幅|份|套|分钟|小时))"
+        ),
+    ),
+    (
+        re.compile(r"((?:图|表)\s*\d+(?:\([a-z0-9]+\)|[A-Za-z])?\s*[\-–—~～])$"),
+        re.compile(r"^(\d+(?:\([a-z0-9]+\)|[A-Za-z])?)(?![A-Za-z0-9_.])"),
+    ),
+    (
+        re.compile(r"(公)$"),
+        re.compile(r"^(式\s*(?:\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\)|\d+[a-z]?[-–—]\d+[a-z]?))(?![A-Za-z0-9_.])"),
+    ),
+    (
+        re.compile(r"(公式|(?<!公)式)$"),
+        re.compile(r"^(\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\)|\d+[a-z]?[-–—]\d+[a-z]?)(?![A-Za-z0-9_.])"),
+    ),
+    (
+        re.compile(r"((?:(?:公式|式)\s*)?\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\)\s*[\-–—~～])$"),
+        re.compile(r"^(\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\))"),
+    ),
+    (re.compile(r"([cC][hH]\d{1,2}\s*清)$"), re.compile(r"^(单)")),
+    (re.compile(r"(?<![A-Za-z0-9_])([cC][hH]\d{1,2})$"), re.compile(r"^(清单)")),
+]
+
+_EN_ORPHAN_REF_PAIRS: list[tuple[re.Pattern[str], re.Pattern[str]]] = [
+    (
+        re.compile(r"(?<![A-Za-z0-9_\-])(Chs?\.?|Chapter|(?<!\d\s)Chapters)$"),
+        re.compile(r"^(\d+(?:[\-–—~～]\d+)?)(?![A-Za-z0-9_])(?!\.\d)"),
+    ),
+    (
+        re.compile(r"(?<![A-Za-z0-9_\-])((?:Chs?\.?|Chapters?)\s+\d+\s*[\-–—~～])$"),
+        re.compile(r"^(\d+)(?![A-Za-z0-9_])(?!\.\d)"),
+    ),
+    (
+        re.compile(r"(?<![A-Za-z0-9_\-])(Secs?\.?|Section|(?<!\d\s)Sections)$"),
+        re.compile(r"^(\d+(?:\.\d+)*(?:[\-–—~～]\d+(?:\.\d+)*)?)(?![A-Za-z0-9_])"),
+    ),
+    (
+        re.compile(r"(?<![A-Za-z0-9_\-])((?:Secs?\.?|Sections?)\s+\d+(?:\.\d+)*\s*[\-–—~～])$"),
+        re.compile(r"^(\d+(?:\.\d+)*)(?![A-Za-z0-9_])"),
+    ),
+    (
+        re.compile(r"(?<![A-Za-z0-9_\-])(Figs?\.?|Figure|Table|(?<!\d\s)(?:Figures|Tables))$"),
+        re.compile(r"^(\d+(?:\([a-z0-9]+\)|[A-Za-z])?(?:[\-–—~～]\d+(?:\([a-z0-9]+\)|[A-Za-z])?)?)(?![A-Za-z0-9_])(?!\.\d)"),
+    ),
+    (
+        re.compile(r"(?<![A-Za-z0-9_\-])((?:Figs?\.?|Figures?|Tables?)\s+\d+[A-Za-z]?\s*[\-–—~～])$"),
+        re.compile(r"^(\d+[A-Za-z]?)(?![A-Za-z0-9_])(?!\.\d)"),
+    ),
+    (
+        re.compile(r"(?<![A-Za-z0-9_\-])(Eqs?\.?|Equation|(?<!\d\s)Equations)$"),
+        re.compile(r"^(\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\)|\d+(?:[\-–—~～]\d+)*[a-z]?)(?![A-Za-z0-9_])(?!\.\d)"),
+    ),
+    (
+        re.compile(r"(?<![A-Za-z0-9_\-])((?:(?:Eqs?\.?|Equations?)\s+)?\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\)\s*[\-–—~～])$"),
+        re.compile(r"^(\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\))"),
+    ),
+    (
+        re.compile(r"(?<![A-Za-z0-9_\-])(Apps?\.?|Appendix|(?<!\d\s)Appendices)$"),
+        re.compile(r"^([A-C](?:[\-–—~～][A-C])?)(?![A-Za-z0-9_])"),
+    ),
+    (
+        re.compile(r"(?<![A-Za-z0-9_\-])((?:Apps?\.?|Appendi(?:x|ces))\s+[A-C]\s*[\-–—~～])$"),
+        re.compile(r"^([A-C])(?![A-Za-z0-9_])"),
+    ),
+    (
+        re.compile(r"(?<![A-Za-z0-9_\-])(Track|(?<!\d\s)Tracks)$"),
+        re.compile(r"^([A-D](?:[\-–—~～][A-D])?)(?![A-Za-z0-9_])"),
+    ),
+    (
+        re.compile(r"(?<![A-Za-z0-9_\-])(Tracks?\s+[A-D]\s*[\-–—~～])$"),
+        re.compile(r"^([A-D])(?![A-Za-z0-9_])"),
+    ),
+    (
+        re.compile(r"(?<![A-Za-z0-9_\-])(Stage|(?<!\d\s)Stages)$"),
+        re.compile(r"^([0-6][A-Za-z]?(?:[\-–—~～][0-6][A-Za-z]?)?)(?![A-Za-z0-9_])(?!\.\d)"),
+    ),
+    (
+        re.compile(r"(?<![A-Za-z0-9_\-])(Stages?\s+[0-6][A-Za-z]?\s*[\-–—~～])$"),
+        re.compile(r"^([0-6][A-Za-z]?)(?![A-Za-z0-9_])(?!\.\d)"),
+    ),
+    (
+        re.compile(r"(?<![A-Za-z0-9_\-])(Part|(?<!\d\s)Parts)$"),
+        re.compile(r"^((?:[IVX]{1,4}|[1-5])(?:[\-–—~～](?:[IVX]{1,4}|[1-5]))?)(?![A-Za-z0-9_])(?!\.\d)"),
+    ),
+    (
+        re.compile(r"(?<![A-Za-z0-9_\-])(Gate|(?<!\d\s)Gates)$"),
+        re.compile(r"^([1-5][A-Za-z]?(?:\s*[+–—\-~～]\s*[1-5][A-Za-z]?)*)(?![A-Za-z0-9_])(?!\.\d)"),
+    ),
+    (
+        re.compile(r"(?<![A-Za-z0-9_\-])(Gates?\s+[1-5][A-Za-z]?\s*[+–—\-~～])$"),
+        re.compile(r"^([1-5][A-Za-z]?)(?![A-Za-z0-9_])(?!\.\d)"),
+    ),
+    (
+        re.compile(r"(?<![A-Za-z0-9_\-])(Lab|(?<!\d\s)Labs)$"),
+        re.compile(r"^([1-6](?:[\-–—~～][1-6])?)(?![A-Za-z0-9_.])"),
+    ),
+    (re.compile(r"(?<![A-Za-z0-9_\-])([cC][hH]\d{1,2})$"), re.compile(r"^(Manifest)(?![A-Za-z0-9_])")),
+]
+
+
+_PositionedFragment = tuple[float, float, float, str, frozenset[str], frozenset[str]]
+_PositionedSegment = tuple[float, float, float, str, frozenset[str], frozenset[str]]
+
+
+class _PdfStructBlockResolver:
+    """Resolve per-page MCIDs to enclosing PDF/UA-1 block elements (/TD, /TH, /LI, /P, /H1..H6)."""
+
+    def __init__(self, reader: PdfReader | None) -> None:
+        self._parent_tree: DictionaryObject | None = None
+        self._block_cache: dict[int, tuple[str, int]] = {}
+        if reader is None:
+            return
+        try:
+            root = reader.trailer.get("/Root")
+            if isinstance(root, IndirectObject):
+                root = root.get_object()
+            if not isinstance(root, DictionaryObject):
+                return
+            st = root.get("/StructTreeRoot")
+            if isinstance(st, IndirectObject):
+                st = st.get_object()
+            if not isinstance(st, DictionaryObject):
+                return
+            pt = st.get("/ParentTree")
+            if isinstance(pt, IndirectObject):
+                pt = pt.get_object()
+            if isinstance(pt, DictionaryObject):
+                self._parent_tree = pt
+        except Exception:
+            self._parent_tree = None
+
+    def _resolve_elem_block(self, elem_ref_or_obj: Any) -> tuple[str, int] | None:
+        cur = elem_ref_or_obj
+        obj_key: int | None = None
+        if isinstance(cur, IndirectObject):
+            obj_key = int(cur.idnum)
+            cached = self._block_cache.get(obj_key)
+            if cached is not None:
+                return cached
+            cur = cur.get_object()
+        if not isinstance(cur, DictionaryObject):
+            return None
+        if obj_key is None:
+            obj_key = id(cur)
+            cached = self._block_cache.get(obj_key)
+            if cached is not None:
+                return cached
+
+        visited: list[int] = [obj_key]
+        seen: set[int] = {obj_key}
+        node: DictionaryObject = cur
+        node_key: int = obj_key
+        result: tuple[str, int] | None = None
+        while True:
+            role = str(node.get("/S", ""))
+            if role in _BLOCK_STRUCT_ROLES:
+                result = ("struct", node_key)
+                break
+            parent = node.get("/P")
+            if parent is None:
+                result = ("root", node_key)
+                break
+            if isinstance(parent, IndirectObject):
+                next_key = int(parent.idnum)
+                if next_key in self._block_cache:
+                    result = self._block_cache[next_key]
+                    break
+                if next_key in seen:
+                    result = ("root", node_key)
+                    break
+                parent_obj = parent.get_object()
+            else:
+                parent_obj = parent
+                next_key = id(parent_obj)
+                if next_key in seen:
+                    result = ("root", node_key)
+                    break
+            if not isinstance(parent_obj, DictionaryObject) or parent_obj.get("/Type") == "/StructTreeRoot":
+                result = ("root", node_key)
+                break
+            seen.add(next_key)
+            visited.append(next_key)
+            node = parent_obj
+            node_key = next_key
+
+        for k in visited:
+            self._block_cache[k] = result
+        return result
+
+    def page_mcid_blocks(self, page: Any) -> dict[int, tuple[str, int]]:
+        if self._parent_tree is None:
+            return {}
+        sp = page.get("/StructParents")
+        if isinstance(sp, IndirectObject):
+            sp = sp.get_object()
+        if sp is None:
+            return {}
+        try:
+            sp_idx = int(sp)
+        except (TypeError, ValueError):
+            return {}
+        entry = _get_parent_tree_entry(self._parent_tree, sp_idx)
+        if isinstance(entry, IndirectObject):
+            entry = entry.get_object()
+        if not isinstance(entry, (ArrayObject, list)):
+            return {}
+        mapping: dict[int, tuple[str, int]] = {}
+        for mcid, item in enumerate(entry):
+            if item is None:
+                continue
+            blk = self._resolve_elem_block(item)
+            if blk is not None:
+                mapping[mcid] = blk
+        return mapping
+
+
+def _extract_page_link_boxes(page: Any) -> list[tuple[float, float, float, float, str]]:
+    boxes: list[tuple[float, float, float, float, str]] = []
+    annots = page.get("/Annots")
+    if not annots:
+        return boxes
+    if isinstance(annots, IndirectObject):
+        annots = annots.get_object()
+    if not isinstance(annots, (ArrayObject, list)):
+        return boxes
+    for annot_ref in annots:
+        annot = annot_ref.get_object() if isinstance(annot_ref, IndirectObject) else annot_ref
+        if not isinstance(annot, DictionaryObject) or annot.get("/Subtype") != "/Link":
+            continue
+        rect = annot.get("/Rect")
+        if not rect or len(rect) < 4:
+            continue
+        target = _extract_link_dest_name(annot)
+        if target:
+            target_key = f"dest:{target}"
+        else:
+            action = annot.get("/A")
+            if isinstance(action, IndirectObject):
+                action = action.get_object()
+            uri = action.get("/URI") if isinstance(action, DictionaryObject) else None
+            if not uri:
+                continue
+            target_key = f"uri:{uri}"
+        x0, y0, x1, y1 = float(rect[0]), float(rect[1]), float(rect[2]), float(rect[3])
+        boxes.append((min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1), target_key))
+    return boxes
+
+
+def _match_fragment_links(
+    x0: float,
+    x1: float,
+    y: float,
+    link_boxes: list[tuple[float, float, float, float, str]],
+) -> frozenset[str]:
+    if not link_boxes:
+        return frozenset()
+    hits: set[str] = set()
+    min_overlap = min(2.0, max(0.5, 0.25 * (x1 - x0)))
+    for bx0, by0, bx1, by1, target_key in link_boxes:
+        if (by0 - 2.5) <= y <= (by1 + 3.5):
+            overlap = min(x1, bx1) - max(x0, bx0)
+            if overlap >= min_overlap or (bx0 - 1.5 <= x0 <= bx1 + 1.5):
+                hits.add(target_key)
+    return frozenset(hits)
+
+
+def _group_fragments_into_segments(
+    fragments: list[tuple[float, float, float, str]] | list[_PositionedFragment],
+) -> list[_PositionedSegment]:
+    if not fragments:
+        return []
+    norm: list[_PositionedFragment] = []
+    for frag in fragments:
+        if len(frag) >= 6:
+            norm.append((frag[0], frag[1], frag[2], frag[3], frag[4], frag[5]))  # type: ignore[index]
+        else:
+            norm.append((frag[0], frag[1], frag[2], frag[3], frozenset(), frozenset()))  # type: ignore[index]
+    norm.sort(key=lambda f: (-f[0], f[1]))
+    lines: list[list[_PositionedFragment]] = []
+    for frag in norm:
+        if not lines or abs(frag[0] - lines[-1][0][0]) > 1.8:
+            lines.append([frag])
+        else:
+            lines[-1].append(frag)
+
+    segments: list[_PositionedSegment] = []
+    for line in lines:
+        line.sort(key=lambda f: f[1])
+        cur_y, cur_x0, cur_x1 = line[0][0], line[0][1], line[0][2]
+        cur_parts = [line[0][3]]
+        first_links = line[0][4]
+        last_links = line[0][5]
+        for y, x0, x1, txt, flinks, llinks in line[1:]:
+            gap = x0 - cur_x1
+            if gap > 25.0:
+                segments.append((cur_y, cur_x0, cur_x1, "".join(cur_parts), first_links, last_links))
+                cur_y, cur_x0, cur_x1 = y, x0, x1
+                cur_parts = [txt]
+                first_links = flinks
+                last_links = llinks
+            else:
+                if gap > 1.5 and not (_is_cjk_char(cur_parts[-1][-1]) and _is_cjk_char(txt[0])):
+                    cur_parts.append(" " + txt)
+                else:
+                    cur_parts.append(txt)
+                cur_x1 = max(cur_x1, x1)
+                last_links = llinks
+        segments.append((cur_y, cur_x0, cur_x1, "".join(cur_parts), first_links, last_links))
+
+    segments.sort(key=lambda s: (-s[0], s[1]))
+    return segments
+
+
+def _extract_page_block_segments(
+    page: Any,
+    resolver: _PdfStructBlockResolver | None = None,
+) -> list[tuple[bool, list[_PositionedSegment]]]:
+    if resolver is None:
+        pdf_owner = getattr(page, "pdf", None)
+        resolver = _PdfStructBlockResolver(pdf_owner if isinstance(pdf_owner, PdfReader) else None)
+    mcid_blocks = resolver.page_mcid_blocks(page)
+    link_boxes = _extract_page_link_boxes(page)
+
+    bdc_stack: list[tuple[str, tuple[str, int] | None]] = []
+    partitioned: dict[tuple[str, int], list[_PositionedFragment]] = {}
+    untagged_frags: list[_PositionedFragment] = []
+    saw_mcid = bool(mcid_blocks)
+
+    def visitor_op(op: bytes, args: list[Any], _cm: Any, _tm: Any) -> None:
+        nonlocal saw_mcid
+        if op == b"BDC":
+            tag = str(args[0]) if args else ""
+            props = args[1] if len(args) >= 2 else None
+            if isinstance(props, IndirectObject):
+                props = props.get_object()
+            if tag == "/Artifact":
+                bdc_stack.append(("artifact", None))
+            elif isinstance(props, (DictionaryObject, dict)) and "/MCID" in props:
+                saw_mcid = True
+                try:
+                    mcid = int(props["/MCID"])
+                except (TypeError, ValueError):
+                    mcid = -1
+                blk = mcid_blocks.get(mcid, ("mcid", mcid))
+                bdc_stack.append(("mcid", blk))
+            else:
+                bdc_stack.append(("other", None))
+        elif op == b"BMC":
+            tag = str(args[0]) if args else ""
+            if tag == "/Artifact":
+                bdc_stack.append(("artifact", None))
+            else:
+                bdc_stack.append(("other", None))
+        elif op == b"EMC":
+            if bdc_stack:
+                bdc_stack.pop()
+
+    def visitor_txt(text: str, cm: Any, tm: Any, _font_dict: Any, font_size: Any) -> None:
+        if not text:
+            return
+        for kind, _blk in reversed(bdc_stack):
+            if kind == "artifact":
+                return
+        stripped = text.strip()
+        if not stripped:
+            return
+        tx, ty = float(tm[4]), float(tm[5])
+        x = tx * float(cm[0]) + ty * float(cm[2]) + float(cm[4])
+        y = tx * float(cm[1]) + ty * float(cm[3]) + float(cm[5])
+        fs = float(font_size or 10.0)
+        scale_y = abs(float(tm[3]) * float(cm[3])) or abs(float(tm[3])) or 1.0
+        eff_fs = fs * scale_y if fs <= 2.0 else fs
+        w = _estimate_span_width(stripped, eff_fs)
+        links = _match_fragment_links(x, x + w, y, link_boxes)
+        frag: _PositionedFragment = (y, x, x + w, stripped, links, links)
+        untagged_frags.append(frag)
+        active_blk: tuple[str, int] | None = None
+        for kind, blk in reversed(bdc_stack):
+            if kind == "mcid" and blk is not None:
+                active_blk = blk
+                break
+        key = active_blk if active_blk is not None else ("unmarked", 0)
+        partitioned.setdefault(key, []).append(frag)
+
+    page.extract_text(visitor_operand_before=visitor_op, visitor_text=visitor_txt)
+    if not saw_mcid:
+        return [(False, _group_fragments_into_segments(untagged_frags))]
+    return [
+        (blk_key[0] == "struct", _group_fragments_into_segments(frags))
+        for blk_key, frags in partitioned.items()
+        if frags
+    ]
+
+
+def _is_zh_compound_noun_ending(line_prefix: str, matched_tok: str) -> bool:
+    if matched_tok.startswith("表") and _ZH_COMPOUND_BIAO_PREFIX_RE.search(line_prefix):
+        return True
+    if matched_tok.startswith("图") and _ZH_COMPOUND_TU_PREFIX_RE.search(line_prefix):
+        return True
+    return False
+
+
+def _scan_segments_for_orphan_wraps(
+    segments: list[_PositionedSegment] | list[tuple[float, float, float, str]],
+    pairs: list[tuple[re.Pattern[str], re.Pattern[str]]],
+    page_num: int,
+    *,
+    single_box_block: bool = False,
+) -> list[tuple[int, str, str]]:
+    findings: list[tuple[int, str, str]] = []
+    norm: list[_PositionedSegment] = [
+        (s[0], s[1], s[2], s[3], s[4], s[5])  # type: ignore[index]
+        if len(s) >= 6
+        else (s[0], s[1], s[2], s[3], frozenset(), frozenset())  # type: ignore[index]
+        for s in segments
+    ]
+    n = len(norm)
+    for i in range(n):
+        y1, x1_start, x1_end, text1, _first_links1, last_links1 = norm[i]
+        if single_box_block and any(
+            abs(norm[k][0] - y1) <= 2.2 and norm[k][1] > x1_end + 4.0 for k in range(n) if k != i
+        ):
+            continue
+        rstripped1 = text1.rstrip()
+        matched_prefix: tuple[str, re.Pattern[str]] | None = None
+        for end_re, start_re in pairs:
+            m1 = end_re.search(rstripped1)
+            if not m1:
+                continue
+            cand_tok = m1.group(1)
+            if _is_zh_compound_noun_ending(rstripped1[: m1.start(1)], cand_tok):
+                continue
+            matched_prefix = (cand_tok, start_re)
+            break
+        if matched_prefix is None:
+            continue
+        prefix_tok, start_re = matched_prefix
+        is_range_connector_end = bool(prefix_tok) and (prefix_tok[-1] in _RANGE_CONNECTOR_CHARS)
+        best_next: tuple[float, float, str, frozenset[str]] | None = None
+        for j in range(i + 1, n):
+            y2, x2_start, _x2_end, text2, first_links2, _last_links2 = norm[j]
+            dy = y1 - y2
+            if dy < 5.0:
+                continue
+            if dy > 28.0:
+                break
+            dx = abs(x2_start - x1_start)
+            if dx > 85.0:
+                continue
+            key = (round(dy, 1), dx)
+            if best_next is None or key < (best_next[0], best_next[1]):
+                best_next = (key[0], key[1], text2.lstrip(), first_links2)
+        if best_next is None:
+            continue
+        next_text, next_first_links = best_next[2], best_next[3]
+        if (
+            not is_range_connector_end
+            and last_links1
+            and next_first_links
+            and last_links1.isdisjoint(next_first_links)
+        ):
+            continue
+        m2 = start_re.match(next_text)
+        if m2:
+            findings.append((page_num, prefix_tok, m2.group(1)))
+    return findings
+
+
+def find_pdf_orphan_reference_wraps(
+    target: PdfReader | Path | str | Any,
+    *,
+    english: bool | None = None,
+) -> list[tuple[int, str, str]]:
+    """Scan a PdfReader, PDF path, PageObject, or positioned [(x, y, text)] spans for orphan short-ref wraps."""
+    if english is True:
+        pairs = _EN_ORPHAN_REF_PAIRS
+    elif english is False:
+        pairs = _ZH_ORPHAN_REF_PAIRS
+    else:
+        pairs = _ZH_ORPHAN_REF_PAIRS + _EN_ORPHAN_REF_PAIRS
+
+    if isinstance(target, (Path, str)):
+        target = PdfReader(str(target))
+    if isinstance(target, PdfReader):
+        resolver = _PdfStructBlockResolver(target)
+        findings: list[tuple[int, str, str]] = []
+        for page_num, page in enumerate(target.pages, start=1):
+            for single_box, segs in _extract_page_block_segments(page, resolver):
+                findings.extend(
+                    _scan_segments_for_orphan_wraps(
+                        segs,
+                        pairs,
+                        page_num,
+                        single_box_block=single_box,
+                    )
+                )
+        return findings
+    if hasattr(target, "extract_text"):
+        findings_page: list[tuple[int, str, str]] = []
+        for single_box, segs in _extract_page_block_segments(target):
+            findings_page.extend(
+                _scan_segments_for_orphan_wraps(
+                    segs,
+                    pairs,
+                    1,
+                    single_box_block=single_box,
+                )
+            )
+        return findings_page
+
+    raw_frags: list[tuple[float, float, float, str]] = []
+    for item in target:
+        if len(item) == 3:
+            x, y, txt = float(item[0]), float(item[1]), str(item[2]).strip()
+            if txt:
+                raw_frags.append((y, x, x + _estimate_span_width(txt, 10.0), txt))
+        elif len(item) >= 4:
+            y, x0, x1, txt = float(item[0]), float(item[1]), float(item[2]), str(item[3]).strip()
+            if txt:
+                raw_frags.append((y, x0, x1, txt))
+    return _scan_segments_for_orphan_wraps(_group_fragments_into_segments(raw_frags), pairs, 1)
+
+
+def validate_pdf_no_orphan_wraps(
+    reader_or_path: PdfReader | Path | str,
+    *,
+    english: bool = False,
+    max_report: int = 100,
+) -> None:
+    """Fail-closed assertion that zero narrow-column or prose short-reference orphan wraps occur."""
+    wraps = find_pdf_orphan_reference_wraps(reader_or_path, english=english)
+    if wraps:
+        shown = wraps if len(wraps) <= max_report else wraps[:max_report]
+        details = ", ".join(f"p.{p}: {a!r} / {b!r}" for p, a, b in shown)
+        suffix = f" ... (+{len(wraps) - len(shown)} more)" if len(wraps) > len(shown) else ""
+        raise AssertionError(f"PDF contains {len(wraps)} orphan short-reference wrap(s): {details}{suffix}")
 
 
 def contains_unrendered_math(text: str) -> bool:
@@ -2603,6 +4477,7 @@ def postprocess_and_validate_pdf(
         default_title=doc_title,
     )
     n_ch, n_sec, n_sub = add_bookmarks(writer, reader, outline)
+    toc_stamped = stamp_toc_page_numbers(writer, reader, outline)
 
     with final_pdf.open("wb") as fh:
         opt = write_pdf_with_object_streams(writer, fh)
@@ -2632,6 +4507,8 @@ def postprocess_and_validate_pdf(
         strict_sparse=strict_sparse,
     )
     link_stats = validate_pdf_links(final_pdf, reader=final_reader)
+    toc_verified = validate_pdf_toc_page_numbers(final_reader, outline)
+    validate_pdf_no_orphan_wraps(final_reader, english=english)
 
     ratio = (1.0 - final_size / raw_size) * 100.0 if raw_size > 0 else 0.0
     print(
@@ -2644,6 +4521,7 @@ def postprocess_and_validate_pdf(
         f"/LBody={tag_stats['lbody_count']}, /RoleMap={len(tag_stats['role_map_keys'])}, "
         f"XMP={tag_stats['has_xmp']}, min_CTM={page_stats['min_ctm']:.4f}, "
         f"bookmarks={n_ch}/{n_sec}/{n_sub} ({link_stats['bookmarks']} total), "
+        f"toc_pages_stamped={len(toc_verified)}, "
         f"links={link_stats['internal_links']} internal + {link_stats['uri_links']} external"
     )
     return {
@@ -2653,6 +4531,7 @@ def postprocess_and_validate_pdf(
         "tagged_formulas": tagged_formulas,
         "bookmarks": (n_ch, n_sec, n_sub),
         "bookmark_total": n_ch + n_sec + n_sub,
+        "toc_page_numbers": len(toc_stamped),
         "semantics": sem_stats,
         "optimize": opt,
         "tags": tag_stats,
@@ -2731,12 +4610,34 @@ def publish_edition(args, manifest, identity, html_text, outline, language, dige
                 os.replace(record, cache)
                 print(f"Draft {draft.name}: {draft.stat().st_size / 1024:.1f} KiB (no UA tagging)")
                 return 0
-            stats = postprocess_and_validate_pdf(
-                raw, validated, html_text=html_text, outline=outline, identity=identity, manifest=manifest,
-                lang="en-US" if english else "zh-CN",
-                creator_tool="scripts/build_pdf_en.py" if english else "scripts/build_pdf.py",
-                expected_font_size=15.5 if english else 16.0, min_pages=args.min_pages,
-            )
+            try:
+                stats = postprocess_and_validate_pdf(
+                    raw, validated, html_text=html_text, outline=outline, identity=identity, manifest=manifest,
+                    lang="en-US" if english else "zh-CN",
+                    creator_tool="scripts/build_pdf_en.py" if english else "scripts/build_pdf.py",
+                    expected_font_size=15.5 if english else 16.0, min_pages=args.min_pages,
+                )
+            except BaseException:
+                snap_src = validated if validated.is_file() else (raw if raw.is_file() else None)
+                if snap_src is not None:
+                    try:
+                        import sys as _sys
+                        diag_dir = Path(os.environ.get("OMNI_PDF_DIAG_DIR", tempfile.gettempdir()))
+                        diag_dir.mkdir(parents=True, exist_ok=True)
+                        diag_dest = diag_dir / f"omni_pdf_failed_{language}.pdf"
+                        with tempfile.NamedTemporaryFile(
+                            dir=diag_dir, prefix=f".omni_diag_{language}_", suffix=".pdf", delete=False
+                        ) as tf:
+                            tmp_diag = Path(tf.name)
+                        shutil.copy2(snap_src, tmp_diag)
+                        os.replace(tmp_diag, diag_dest)
+                        print(
+                            f"[DIAG] Fail-closed diagnostic PDF snapshot saved to {diag_dest}",
+                            file=_sys.stderr,
+                        )
+                    except OSError:
+                        pass
+                raise
             from scripts.build_pdf_both import publication_lock
             target = (args.stage_directory or OUT) / manifest[f"pdf_filename_{language}"]
             with publication_lock(target.parent):

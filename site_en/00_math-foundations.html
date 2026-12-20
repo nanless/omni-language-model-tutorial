@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="999a020d6beb">
+<meta name="tutorial-source-digest" content="70efa8806710">
 <title>Chapter 0: Math, Signal &amp; Deep Learning Foundations · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1628,7 +1628,7 @@ $$</p>
 </blockquote>
 <h2 id="sec-0-2">0.2 Gate 1B: Time–Frequency Analysis, Causal Conv Receptive Fields, Attention &amp; 1D RoPE</h2>
 <p>Having passed Gate 1A (<code>§0.1</code>: waveform discretization, sampling, and quantization), we now know how continuous acoustic pressure from a microphone turns into a sequence of discrete numbers sampled at <code>16 kHz</code> or <code>24 kHz</code>. Yet a large language model (LLM) cannot directly consume tens of thousands of raw samples every second. Long raw sequences immediately hit the quadratic compute and memory wall of self-attention, and any single instantaneous amplitude sample carries almost no standalone semantic meaning.</p>
-<p>Gate 1B bridges that gap by assembling the five progressive mathematical pillars connecting raw audio waveforms to modern sequence models. We begin with complex phasors, the short-time Fourier transform (STFT), and Hann window reconstruction (<code>§0.2.1</code>); move to Mel filterbank matrix projection and logarithmic compression (<code>§0.2.2</code>); and derive 1D causal dilated convolutional receptive fields alongside the full Mimi encoder cascade (<code>§0.2.3</code>). From there, the remainder of Gate 1B develops scaled dot-product attention and grouped-query attention (<code>§0.2.4</code>), 1D rotary position embeddings (<code>§0.2.5</code>), and minimal sequential decision-making with importance sampling (<code>§0.2.6</code>, preparing the ground for reinforcement learning and preference alignment).</p>
+<p>Gate 1B bridges that gap by assembling the six progressive mathematical pillars connecting raw audio waveforms to modern sequence models. We begin with complex phasors, the short-time Fourier transform (STFT), and Hann window reconstruction (<code>§0.2.1</code>); move to Mel filterbank matrix projection and logarithmic compression (<code>§0.2.2</code>); and derive 1D causal dilated convolutional receptive fields alongside the full Mimi encoder cascade (<code>§0.2.3</code>). From there, the remainder of Gate 1B develops scaled dot-product attention and grouped-query attention (<code>§0.2.4</code>), 1D rotary position embeddings (<code>§0.2.5</code>), and minimal sequential decision-making with importance sampling (<code>§0.2.6</code>, preparing the ground for reinforcement learning and preference alignment).</p>
 <p>This unit focuses on the first three pillars (<code>§0.2.1</code> through <code>§0.2.3</code>). As you work through every derivation and numerical example, keep one unifying question in front of you: <strong>why must each stage intentionally discard a specific type of information, or fold a chunk of the time axis into fewer tokens?</strong> Once that design trade-off clicks, every hyperparameter in later chapters—Whisper's Mel front-end, EnCodec and Mimi acoustic codecs, and streaming full-duplex latency budgets—becomes transparent and auditable by hand.</p>
 <h3 id="sec-0-2-1">0.2.1 Complex Phasors, 4-Point DFT Hand Trace, Time–Frequency Uncertainty &amp; Hann NOLA / COLA Reconstruction</h3>
 <h4 id="h4-step-1-intuition-why-must-frequency-">Step 1: Intuition — Why Must Frequency Measurement Use Both Cosine and Negative Sine?</h4>
@@ -2861,7 +2861,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="00a_quickstart.html">← Quickstart: 15-Minute Zero-GPU Lab</a><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>999a020d6beb</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>70efa8806710</code></div>
     </footer>
   </main>
   </div>
