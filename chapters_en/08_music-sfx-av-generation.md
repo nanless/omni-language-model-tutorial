@@ -6,7 +6,10 @@ Step into a virtual recording studio and you immediately meet three auditory tas
 
 Chapters 5–7 covered speech recognition, speech synthesis, and audio understanding. This chapter closes Part II with **music, sound effects (SFX), native joint audio-video generation, and prompted separation**. One unifying architectural thread ties the entire chapter together: why non-speech generation shifted decisively from 2D U-Net latent diffusion to Diffusion Transformers (DiT) powered by `AdaLN-Zero` and optimal-transport conditional flow matching (OT-CFM), and how that continuous foundation scales to full-length songs, joint audio-video diffusion, and mixture-consistent dual-stem separation.
 
-> **Prerequisites & Dual-Track Reading Guide**: This chapter belongs to **Gate 2b** and assumes [Chapter 0](00_math-foundations.md)'s STFT/Mel and attention/RoPE, [Chapter 6 §6.2](06_tts-speech-generation.md#sec-6-2)'s OT-CFM straight flows, Euler/Midpoint ODE solvers, and CFG, plus Chapter 3's continuous VAEs and neural codecs. The **core required track** covers §8.1, §8.2.1–§8.2.2, **§8.3 (V2A Foley & Native Joint Audio-Video Generation)**, §8.4, and §8.5; on a first pass, readers need only skip `[★★ Advanced]` §8.2.3. All 16 pure-NumPy, zero-GPU verification experiments reside in [`chapter08_experiments.py`](../codes/chapters/ch08/chapter08_experiments.py).
+> **Prerequisites & Dual-Track Reading Guide (First Pass vs. Deep Dive)**: This chapter belongs to **Gate 2b** and assumes [Chapter 0](00_math-foundations.md)'s STFT/Mel and attention/RoPE, [Chapter 6 §6.2](06_tts-speech-generation.md#sec-6-2)'s OT-CFM straight flows, Euler/Midpoint ODE solvers, and CFG, plus Chapter 3's continuous VAEs and neural codecs. All 16 pure-NumPy, zero-GPU verification experiments reside in [`chapter08_experiments.py`](../codes/chapters/ch08/chapter08_experiments.py).
+>
+> - **🌱 First-Pass Core Track**: §8.1 (DiT AdaLN-Zero, $v$-prediction, and Dual-CFG), §8.2.1–§8.2.2 (long-form music frame-rate budgets and full-song architectures), §8.3.1–§8.3.3 (AV sync tolerance windows, MMAudio, and JAVG), and §8.4.2–§8.4.3 (SAM Audio prompted separation and SI-SDR).
+> - **🔬 Second-Pass Advanced & Lineage Reading**: `[★★ Advanced]` §8.2.3 (symbolic alignment and mastering), collapsed early-stage model lineages across subsections, plus companion handbooks [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) / [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md).
 
 > **Companion Handbooks & Browser Labs**: Check [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) for generative backbone source anatomy and [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md) for music and SFX dataset licensing boundaries; compare OT-CFM straight ODE trajectories against curved paths and high-CFG metallic overshoot in [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html?lang=en), and verify 3D `TMRoPE` audio-video frame synchronization in [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en).
 
@@ -174,6 +177,8 @@ Read **Figure 41** in three steps to pair OT-CFM inference speed with REPA train
 
 Rather than wading through a dozen raw model specs, organize 2022–2026 text-to-audio (T2A) systems into **three generational paradigm shifts** (full multi-metric tables and `L06/L17/L19` license details live in Chapter 14 §14.5 and [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)):
 
+> **Chapter License Code Legend (`L06 / L10 / L13 / L17 / L18 / L19 / L20`)**: `L06` marks non-commercial research-only weights (e.g., CC-BY-NC-4.0); `L10/L13/L17/L18` mark revenue caps, geographic bans, or custom commercial terms (e.g., `LTX-2 < USD 10M ARR`, `Stable Audio < USD 1M ARR`, `HunyuanVideo-Foley` EU/UK/KR ban); `L19` flags non-commercial contamination from broadcast/wild SFX corpora; and `L20` marks tiered licensing across sibling model variants. See the full four-tier table in [Chapter 1 §1.4.5](01_problem-definition.md#sec-1-4-5).
+
 **Generation 1: Discrete Codecs (Autoregressive → Parallel Masked)**
 
 | Representative Model | Representation & Backbone | Key Advance & Trade-Off |
@@ -316,7 +321,14 @@ Speech encoders like Whisper target monophonic vocal phonemes and are insensitiv
 - **MERT** (`arXiv:2306.00107`): uses **dual-teacher masked prediction**—an RVQ acoustic teacher for timbre/texture and a **Constant-Q Transform (CQT)** music teacher distilling log-frequency semitone pitch and harmony (also used by ACE-Step's REPA loss).
 - **MuQ** (`arXiv:2501.01108`): learns music representations via Mel-RVQ self-supervision, paired with contrastive **MuQ-MuLan** for music-text alignment.
 
+Music understanding progressed from pseudo-labeled captioning through timestamped structural descriptions to chain-of-thought music-theory reasoning flagships (full lineage in [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md)).
+
+<details>
+<summary>📚 Extended Reading: Early Music-Understanding Model Lineage (LP-MusicCaps to Music-Flamingo)</summary>
+
 Music understanding progressed cleanly in three steps: pseudo-labeled captioning **LP-MusicCaps** (`arXiv:2307.16372`) and QA model **MU-LLaMA** (`arXiv:2308.11276`), timestamped structural captioning **FUTGA** (`arXiv:2407.20445`), and deep music-theory reasoning flagship **Music-Flamingo** (NVIDIA & UMD, `arXiv:2511.10289`).
+
+</details>
 
 Built on Audio Flamingo 3 with Rotary Time Embeddings, Music-Flamingo cold-starts on `MF-Skills` (harmony, form, timbre, lyrics, cultural context) and `MF-Think` music-theory CoT before GRPO RL post-training (algorithms in Chapter 10), delivering broad gains across over a dozen music-reasoning benchmarks.
 
@@ -377,6 +389,16 @@ The physics is immediately intuitive: audio arriving slightly after video ($\Del
 > | **ITU-R BT.1359-1 (Acceptability)** | **$[-185,\; +90]\ \mathrm{ms}$** | $[-90,\; +185]\ \mathrm{ms}$ | Wide-shot ambience & tolerant streaming bounds |
 >
 > **Mnemonic**: **Negative = audio lags (wider tolerance to `-125 ms`); Positive = audio leads (strict cap at `+45 ms`)**. Evaluators must always report signed offsets so unsigned magnitudes never hide severe early-audio glitches.
+
+> **Physical Intuition & 5-Frame `@ 25 Hz` Cross-Correlation Check (Acoustic Lag vs. Pre-Echo Failure)**: In air at room temperature, sound travels at $c_{\mathrm{sound}} \approx 343\ \mathrm{m/s}$. Watching a hammer strike from $10\ \mathrm{m}$ away, light arrives almost instantaneously (~$33.3\ \mathrm{ns}$) while sound lags naturally by $10 / 343 \approx 29.2\ \mathrm{ms}$. Because human perception evolved for sound trailing light, ITU-R BT.1359 is strongly asymmetric: audio *lagging* video ($\Delta_{\mathrm{AV}} < 0$, lag $\tau_{\mathrm{lag}} = -\Delta_{\mathrm{AV}} > 0$) is tolerated down to **$-125\ \mathrm{ms}$**, whereas audio *leading* video ($\Delta_{\mathrm{AV}} > 0$, hearing a strike before seeing it) triggers annoyance past **$+45\ \mathrm{ms}$**.
+>
+> Consider a 5-frame sequence at $25\ \mathrm{Hz}$ ($40\ \mathrm{ms}$/frame): visual optical-flow impact $\mathbf{v}_{\mathrm{vis}} = [0, 1, 0, 0, 0]$ (frame `1`, $t = 40\ \mathrm{ms}$) and generated Foley onset $\mathbf{a}_{\mathrm{aud}} = [0, 0, 0, 1, 0]$ (frame `3`, $t = 120\ \mathrm{ms}$). Computing discrete cross-correlation $C[\Delta k] = \sum_\ell v_{\mathrm{vis}}[\ell]\,a_{\mathrm{aud}}[\ell + \Delta k]$ across candidate shifts:
+>
+> | Candidate Shift $\Delta k$ | $-2$ ($-80\ \mathrm{ms}$) | $-1$ ($-40\ \mathrm{ms}$) | $0$ ($0\ \mathrm{ms}$) | $+1$ ($+40\ \mathrm{ms}$) | **$+2$ ($+80\ \mathrm{ms}$)** |
+> |---|---:|---:|---:|---:|---:|
+> | Cross-Correlation $C[\Delta k]$ | $0$ | $0$ | $0$ | $0$ | **$1$ (peak)** |
+>
+> The peak lands at $\Delta k^* = +2$ frames, giving acoustic lag $\tau_{\mathrm{lag}} = +80\ \mathrm{ms}$ (`|DeSync| = 0.080 s`) and unified ITU-R offset **$\Delta_{\mathrm{AV}} = -80\ \mathrm{ms}$**—comfortably inside `[-125, +45] ms`. Flipping the same `80 ms` error into **audio lead** ($\tau_{\mathrm{lag}} = -80\ \mathrm{ms}$, $\Delta_{\mathrm{AV}} = +80\ \mathrm{ms} > +45\ \mathrm{ms}$) immediately fails perception as jarring pre-echo ("hammer heard before impact").
 
 #### 2. Onset Cross-Correlation `DeSync` and Sub-Frame Parabolic Refinement
 
@@ -445,7 +467,7 @@ Read **Figure 43** (mechanistic simulation) in three steps to connect internatio
 
 **Can a door slam before the door appears?** Video-to-audio generation (V2A) must accommodate off-screen cues. [StemCue](https://arxiv.org/html/2612.17710v1) generates stems independently from shared video features. Each frame can be active, silent or unspecified. An editor can cue the slam early while leaving the background timeline unspecified. Count missed activity separately from sound in requested silence. The study targets 9-second, 16 kHz temporary tracks for post-production. Long-form continuity needs separate testing.
 
-1. **Early semantic bridges and adapters (2023–2024)**. **V2A-Mapper** (`2308.09300`) uses a regression or generative mapper to turn CLIP visual features into a pseudo CLAP audio embedding for AudioLDM. **Seeing and Hearing** (`2402.17723`) uses ImageBind to guide audio and video latent alignment at inference. **FoleyCrafter** (`arXiv:2407.01494`) adds a semantic adapter and a temporal controller with an onset detector to a pretrained text-to-audio model. **MultiFoley** (`2411.17698`) supports video, text and optional reference audio for 48 kHz Foley generation.
+1. **Early semantic bridges and adapters (2023–2024)**: These systems attached visual semantic mappers and onset controllers onto frozen text-to-audio backbones, proving feasibility while inheriting synchronization limits from decoupled training (full comparison in [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md)).
 2. **Multimodal flow-matching synchronization and CoT planning (late 2024–2025)**:
    - **MMAudio** (Cheng et al., `arXiv:2412.15322`): overcame scarce paired AV data by jointly training an **MM-DiT** with OT-CFM across large audio-text and AV corpora. CLIP samples video at **8 FPS** for semantics. **Synchformer** (`arXiv:2401.16423`) takes 25 FPS input and produces 24 Hz synchronization features on the paper’s 8 s and 10 s clips. MMAudio uses framewise AdaLN and scaled RoPE (Eq. `(8-16)`). On `VGGSound`, `MMAudio-L-44.1kHz` (1.03B) slashes `DeSync` from FoleyCrafter's `1.225 s` down to **`0.442 s`** and `FD_PaSST` from `140.09` to **`60.6`** in `1.96 s` per sample on an H100 after warm-up, excluding disk I/O (**`L06` CC-BY-NC-4.0 weights**).
    - **AudioX** (Tian et al., `arXiv:2503.10522`): unifies text, video, image, music, and audio prompts via Multimodal Adaptive Fusion (`MAF`), reaching `VGGSound` V2A `FAD 1.15 / IS 11.69` and TV2A `IS 12.90` (**`L19` CC-BY-NC-4.0**).
@@ -454,6 +476,13 @@ Read **Figure 43** (mechanistic simulation) in three steps to connect internatio
    - **Kling-Foley** (Wang et al., Kuaishou, `arXiv:2506.19774`): uses MM-DiT and conditional flow matching for Foley generation, conditioned on clip start time and duration. The team released **`Kling-Audio-Eval`** and notes that clips over 20 seconds can drift out of sync.
    - **HunyuanVideo-Foley** (Shan et al., Tencent, `arXiv:2508.16930`): builds a hybrid DiT ($N_1$ multimodal + $N_2$ audio-only blocks) over 48 kHz **DAC-VAE** latents using SigLIP-2 and CLAP, adding **ATST-Frame REPA** alignment Eq. `(8-9)` to reduce the risk of visual gradients overwhelming acoustic detail. It achieves `FD_PANNs 6.07` / `PQ 6.12` / `DeSync 0.54 s` on `Kling-Audio-Eval` and `MOS-Q 4.14` / `MOS-T 4.15` on `MovieGen-Audio-Bench`. **Compliance Alert (`L18`)**: its license **explicitly prohibits use in the EU, UK, and South Korea** plus a 100M MAU cap.
    - **Mirelo SFX 2.0 (Commercial Production Note, Oct 2026)**: no public paper; exemplifies studio 10-minute frame-locked Foley with **Preserve Speech**, negative prompting, and multi-stem DAW export.
+
+<details>
+<summary>📚 Extended Reading: Early V2A Semantic-Bridge & Adapter Lineage (2023–2024)</summary>
+
+1. **Early semantic bridges and adapters (2023–2024)**. **V2A-Mapper** (`2308.09300`) uses a regression or generative mapper to turn CLIP visual features into a pseudo CLAP audio embedding for AudioLDM. **Seeing and Hearing** (`2402.17723`) uses ImageBind to guide audio and video latent alignment at inference. **FoleyCrafter** (`arXiv:2407.01494`) adds a semantic adapter and a temporal controller with an onset detector to a pretrained text-to-audio model. **MultiFoley** (`2411.17698`) supports video, text and optional reference audio for 48 kHz Foley generation.
+
+</details>
 
 The table below summarizes V2A Foley architectures, same-harness benchmarks from [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json) **`Matrix 7` (Sub-table A)**, GPU recipes in [`HB-02`](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) §4.5/§5.3, and four-layer license bounds:
 

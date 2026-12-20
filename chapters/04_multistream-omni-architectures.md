@@ -7,6 +7,11 @@
 第 2 章与第 3 章已经解决了“如何把声波压成连续特征或离散码本”的问题。本章进入第一部分的收官核心——**多流自回归与全模态主干架构**，系统回答四个决定现代 Omni 模型成败的结构性问题：多码本流如何因子分解、单流交错为何会引发词表竞争、Thinker–Talker 双系统与 3D 时间对齐位置编码（TMRoPE）如何消除“语音税”与音画错位，以及 2025～2026 年开源与商业旗舰如何在 MoE 稀疏激活、线性混合注意力与长上下文之间取得平衡。
 
 > **前置知识与实践资源**：阅读本章前，建议熟悉第 0 章的 GQA 注意力、KV 缓存、1D RoPE 与第 3 章的多级 RVQ 矩阵。正文采用双轨编排，首遍可跳过标有 `[★★ 进阶选读]` 的小节；配套零 GPU 验证脚本位于 [`chapter04_experiments.py`](../codes/chapters/ch04/chapter04_experiments.py)，交互实验室见 **[Lab 2：多流自回归延迟模式与 3D TMRoPE](../assets/readme/lab/lab02_delay_pattern_tmrope.html)**，码本对齐听觉对照音频见 [`MANIFEST.json`](../codes/chapters/ch04/audio/MANIFEST.json)。
+>
+> **双轨阅读路线图（先主干、后前沿）**：
+>
+> - **🌱 首遍主干必读**：§4.1–§4.4.2、§4.5–§4.6（建立多码本因子分解、单流交错、Thinker–Talker + 3D TMRoPE 与稀疏 MoE 主线直觉）。
+> - **🔬 二遍进阶与前沿选读**：§4.4.3 `[★★]` 3:1 Gated DeltaNet 与 ARIA、§4.4.4 `[★★]` MiMo-Audio 以及各节折叠的早期探索谱系。
 
 > **实战手册与互动实验联动**：查阅 [HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md) 对比 Thinker–Talker 等全模态旗舰源码与四层许可证，在 [HB-04](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md) 了解流式多路推理与 `MiniCPM-o 4.5`、`llama.cpp-omni` 运行时栈，并在 [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html) 中逐步演练 Flatten、Parallel、Delay Pattern 及三维 `TMRoPE` 时钟网格。
 
@@ -214,7 +219,14 @@ Depth 子网在单帧内跑完 $Q$ 微步因果注意力后即刻释放极小的
 
 $$\mathcal{L}_{\mathrm{AR}}(\theta) = -\sum_{m=1}^{N} \log P_{\theta}\!\left(u_m \;\middle|\; u_{<m}\right), \qquad P_{\theta}\!\left(u_m \;\middle|\; u_{<m}\right) = \operatorname{softmax}\!\left(\mathbf{W}_{\mathrm{uni}} \mathbf{h}_m\right)_{u_m} \tag{4-11}$$
 
+关于早期离散多模态统一建模的代表架构与许可证对照，可先行查阅 [HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)；下方的早期探索脉络供二遍进阶对照。
+
+<details>
+<summary>📚 扩展阅读：早期离散统一表征探索（Unified-IO 2 / SpeechGPT / AnyGPT）</summary>
+
 **Unified-IO 2**（`2312.17172`）把不同模态编码到共享空间。**SpeechGPT**（`2305.11000`）与 **AnyGPT**（`2402.12226`）用离散表示处理语音。若系统必须先生成整段文字才开始发声，首包就要等到这段文字完成。也有模型尝试直接生成语音，如 **MOSS-Speech**（`2510.00499`）。除 **SpeechGPT 2.0** 外，还可对照下面三种设计。
+
+</details>
 **GLM-4-Voice（短块 13:26 交错压低首包）$\to$ Step-Audio（2:3 双码本补回歌唱韵律）$\to$ Kimi-Audio（输入加连续特征 + 输出拆双头根治词表竞争）**。
 
 <a name="sec-4-2-1"></a>
@@ -538,9 +550,9 @@ $$\rho_{\mathrm{FFN}} = \frac{k}{E}, \qquad \mathrm{Speedup}_{\mathrm{FFN}} = \f
 
 **普通注意力怎么突然变成 $O(1)$ 固定矩阵的？** 去掉 Softmax 指数后，用矩阵乘法**结合律**把计算顺序一换：
 
-$$\mathbf{o}_t = \sum_{\tau \le t} \mathbf{v}_\tau (\mathbf{k}_\tau^\top \mathbf{q}_t) = \left(\sum_{\tau \le t} \mathbf{v}_\tau \mathbf{k}_\tau^\top\right)\mathbf{q}_t = \mathbf{S}_t \mathbf{q}_t$$
+$$\mathbf{o}_t = \sum_{\tau \le t} \mathbf{v}_\tau (\mathbf{k}_\tau^\top \mathbf{q}_t) = \left(\sum_{\tau \le t} \mathbf{v}_\tau \mathbf{k}_\tau^\top\right)\mathbf{q}_t = \mathbf{S}_t \mathbf{q}_t \tag{4-27a}$$
 
-先算 $\mathbf{k}^\top \mathbf{q}$ 要存下全部历史 KV（显存 $O(S)$ 爆炸）；改攒累加矩阵 $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$，显存立刻锁死在恒定 $O(d^2)$！
+按式 (4-27a) 的结合律重排，先算 $\mathbf{k}^\top \mathbf{q}$ 要存下全部历史 KV（显存 $O(S)$ 爆炸）；改攒累加矩阵 $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$，显存立刻锁死在恒定 $O(d^2)$！
 
 朴素加性状态 $\mathbf{S}_t = \mathbf{S}_{t-1} + \mathbf{v}_t\mathbf{k}_t^\top$ 在同一键上反复写入时会叠加新旧值。**Gated DeltaNet**（`2412.06464`）先用 $\alpha_t$ 衰减整个状态，再用 $\beta_t$ 调节当前键上的擦写量。下面在 $[0,1]$ 上考察两个门，端点也纳入算例。推理时每个头的状态占用 $O(d_k d_v)$ 存储空间。
 
@@ -557,6 +569,19 @@ $$\begin{aligned}
 \end{aligned} \tag{4-29}$$
 
 对单位键，旧值系数为 $\alpha_t(1-\beta_t)$。例如 `E04-16` 第一问取 $\alpha_t=0.9$、$\beta_t=0.7$，旧值系数为 $0.27$，新值系数为 $0.7$。第二问取 $\alpha_t=\beta_t=1$，旧值在这里完全消去，回读误差从加性更新的 `3.7749` 降至 $1.1\times10^{-16}$。
+
+**二维 $2\times 2$ 秩 1“定向黑板擦”手算算例（衔接图 152 右卡 (b)）**：把 $\mathbf{S}_{t-1} \in \mathbb{R}^{2\times 2}$ 看成一块只有两列的黑板——单位键 $\mathbf{e}_1 = [1, 0]^\top$ 管第 1 列，正交单位键 $\mathbf{e}_2 = [0, 1]^\top$ 管第 2 列。设第 $t-1$ 步槽 1 存旧值 $\mathbf{v}_1^{\mathrm{old}} = [2.0, 4.0]^\top$（“出发城市 = 北京”），槽 2 存 $\mathbf{v}_2^{\mathrm{old}} = [-1.0, 3.0]^\top$（“日期 = 明天”），即 $\mathbf{S}_{t-1} = \mathbf{v}_1^{\mathrm{old}}\mathbf{e}_1^\top + \mathbf{v}_2^{\mathrm{old}}\mathbf{e}_2^\top$ 的两列分别为 $[2.0, 4.0]^\top$ 与 $[-1.0, 3.0]^\top$。
+
+现在用户只把槽 1（$\mathbf{k}_t = \mathbf{e}_1 = [1, 0]^\top$）改写为新值 $\mathbf{v}_t = [5.0, -2.0]^\top$（“出发城市改为上海”）。投影矩阵 $\mathbf{I} - \beta_t \mathbf{k}_t\mathbf{k}_t^\top = \operatorname{diag}(1-\beta_t, 1)$ 只作用在第 1 列上，而把第 2 列原样乘以 $1$（下表第 3 行取折中门控 $\alpha_t=0.9, \beta_t=0.5$，与 4 维 `E04-16` 互为热身对照）：
+
+| 更新机制 | 门控参数 | 槽 1 回读 $\mathbf{S}_t\mathbf{e}_1$ | 正交槽 2 回读 $\mathbf{S}_t\mathbf{e}_2$ | 物理含义与代价 |
+|---|---|---|---|---|
+| **朴素加性线性注意力** | 无擦除项（$\mathbf{S}_{t-1}+\mathbf{v}_t\mathbf{k}_t^\top$） | $[7.0, 2.0]^\top$ | $[-1.0, 3.0]^\top$ | 新旧值硬叠加串音（“北京+上海”混成乱码） |
+| **Gated DeltaNet 满幅覆写** | $\alpha_t=1.0, \beta_t=1.0$ | $[5.0, -2.0]^\top$ | $[-1.0, 3.0]^\top$ | 右乘 $\operatorname{diag}(0,1)$ 先清零第 1 列再写入，旧值零残留，槽 2 毫发无损 |
+| **门控折中衰减覆写** | $\alpha_t=0.9, \beta_t=0.5$ | $[3.4, 0.8]^\top$ | $[-0.9, 2.7]^\top$ | 旧值系数 $\alpha_t(1-\beta_t)=0.45$，槽 1 为 $0.45[2,4]^\top+0.5[5,-2]^\top$，槽 2 按全局衰减至 $0.9[-1,3]^\top$ |
+| **非正交键容量边界** | $\alpha_t=1.0, \beta_t=1.0$，测 $\mathbf{k}'=[0.6,0.8]^\top$ | — | — | 原值 $0.6[2,4]^\top+0.8[-1,3]^\top=[0.4,4.8]^\top$ 变为 $[2.2,1.2]^\top$，波及误差 $\Delta=[1.8,-3.6]^\top$ |
+
+第 4 行揭示了纯线性注意力的几何天花板：$d_k$ 维空间最多只能容纳 $d_k$ 个两两正交的单位键。一旦长对话写入超过 $d_k$ 个话题，新键 $\mathbf{k}_t$ 与历史近邻键 $\mathbf{k}'$ 的内积 $\cos\phi = \mathbf{k}_t^\top\mathbf{k}' \neq 0$，黑板擦在抹掉 $\mathbf{k}_t$ 方向的同时必然连带刮花 $\mathbf{k}'$。这正是 Qwen3.5-Omni 每 4 层必须保留 1 层全 Softmax GQA（见下文式 (4-30) 与图 152 左卡）负责大海捞针精确检索的几何根源。
 
 将每 4 层排为 **3 层 Gated DeltaNet + 1 层全 Softmax GQA**（兼顾恒定显存与精确跨段检索），总状态显存写为：
 

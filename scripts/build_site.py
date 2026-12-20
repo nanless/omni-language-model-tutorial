@@ -972,7 +972,7 @@ WEB_MATH_FIT_JS = """(function () {
     for (const {c, svg} of items) {
       const anchor = c.closest(".equation-anchor");
       const pair = anchor && measureLabeledEquation(svg);
-      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+[a-z]?$/.test(anchor.id)) continue;
       const width = c.clientWidth;
       if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
       const oldWidth = svg.style.width;
@@ -1059,11 +1059,11 @@ TAG_NAME_RE = re.compile(r"</?([A-Za-z][A-Za-z0-9:-]*)")
 WAV_LINK_RE = re.compile(r'<a\b[^>]*\bhref=(["\'])([^"\']+)\1[^>]*>(.*?)</a>', re.S | re.I)
 DISPLAY_EQ_P_RE = re.compile(r"<p>(\s*\$\$(?:(?!\$\$|</?p\b).)*?\$\$\s*)</p>", re.S)
 DISPLAY_EQ_ANY_RE = re.compile(r"\$\$(?:(?!\$\$).)*?\$\$", re.S)
-EQ_TAG_RE = re.compile(r"\\tag\{(\d+[a-z]?-\d+)\}")
-_EQ_TOKEN_PAT = r"(?:<code>(?:\(\d+[a-z]?-\d+\)|（\d+[a-z]?-\d+）)</code>|\(\d+[a-z]?-\d+\)|（\d+[a-z]?-\d+）)"
+EQ_TAG_RE = re.compile(r"\\tag\{(\d+[a-z]?-\d+[a-z]?)\}")
+_EQ_TOKEN_PAT = r"(?:<code>(?:\(\d+[a-z]?-\d+[a-z]?\)|（\d+[a-z]?-\d+[a-z]?）)</code>|\(\d+[a-z]?-\d+[a-z]?\)|（\d+[a-z]?-\d+[a-z]?）)"
 _EQ_TOKEN_RE = re.compile(
-    r"(?P<code><code>)?(?:(?P<open_h>\()(?P<num_h>\d+[a-z]?-\d+)(?P<close_h>\))"
-    r"|(?P<open_f>（)(?P<num_f>\d+[a-z]?-\d+)(?P<close_f>）))(?(code)</code>)"
+    r"(?P<code><code>)?(?:(?P<open_h>\()(?P<num_h>\d+[a-z]?-\d+[a-z]?)(?P<close_h>\))"
+    r"|(?P<open_f>（)(?P<num_f>\d+[a-z]?-\d+[a-z]?)(?P<close_f>）))(?(code)</code>)"
 )
 _EQ_CONN_ZH_PAT = r"(?:[ \t]*(?:[,、，]|以及|与|和|及|至|到|～|~|–|—|-)[ \t]*|[ \t]+(?:and|or|to|through)\b[ \t]*)"
 _EQ_CONN_EN_PAT = r"(?:[ \t]*,[ \t]+(?:and|or)\b[ \t]*|[ \t]+(?:and|or|to|through)\b[ \t]*|[ \t]*(?:,|&|–|—|~|～|-)[ \t]*)"

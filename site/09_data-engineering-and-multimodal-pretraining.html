@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="e2c0b96daedc">
+<meta name="tutorial-source-digest" content="ba431c56a563">
 <title>第 9 章 · 音频数据工程、数据集治理与多模态预训练 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1272,7 +1272,7 @@ $$</p>
 <li><strong>第四层（说话人授权与撤回）</strong>。逐项核对录音来源、说话人授权范围和拟用于训练或合成的具体用途。为每条记录保留可回查的证明编号和撤回索引。音频文件上的许可标签本身无法证明说话人同意复刻其声音。仓库审查另查第三方依赖 <code>embedded_deps</code>，不能用这个字段替代声音授权。</li>
 </ol>
 <blockquote>
-<p><strong>入库预检</strong>。本例按项目的保守筛选规则，在打包前核对 <code>license_layers</code> 下的 <code>code</code>、<code>teacher_weights</code>、<code>raw_audio_split</code> 和 <code>consent_proof</code>。缺项、未知值或记录冲突均暂停入库。<code>NC</code>、<code>ND</code>、<code>GPL-3.0</code>、<code>AGPL-3.0</code> 和 <code>LDC-Academic</code> 均不在本例放行范围内。参见 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 工作坊 2 §3.1</a>。</p>
+<p><strong>入库预检</strong>。本例按项目的保守筛选规则，在打包前核对 <code>license_layers</code> 下的 <code>code</code>、<code>teacher_weights</code>、<code>raw_audio_split</code> 和 <code>consent_proof</code>。缺项、未知值或记录冲突均暂停入库。<code>NC</code>、<code>ND</code>、<code>GPL-3.0</code>、<code>AGPL-3.0</code> 和 <code>LDC-Academic</code> 均不在本例放行范围内。参见 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 工作坊 2 §3.1</a>。上文 <code>L05</code>（Emilia 非商用传染）与 <code>L17</code>（WavCaps/LibriMix 子集 NC 风险）等许可编号索引见<a href="01_problem-definition.html#sec-1-4-5">第 1 章 §1.4.5</a>。</p>
 </blockquote>
 <p>下面是可直接用于手册示例的四项记录。授权编号仅用于本地演示。实际入库时应向独立台账核对分片、版本、用途与当前授权状态，另查依赖清单。</p>
 <pre><code class="language-json">{&quot;license_layers&quot;: {
@@ -2585,7 +2585,11 @@ $$</p>
 <p><strong>实战手册衔接与下一章导航</strong>：</p>
 <ul>
 <li><strong>端到端双语清洗、MinHash 防污与 LoRA 实战</strong>：衔接 Layer-2 手册 <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 工作坊 2（500 条双语清洗、声学 MinHash、四层许可门禁与 <code>ms-swift</code> LoRA 部署）</a></strong>；88 项语料台账见 <strong><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §1A</a></strong>；多卡 <code>Emilia-Pipe</code> 与 <code>Lhotse</code> 脚本见 <strong><a href="research/03_training_sft_and_rl_recipes.html">HB-03 §4</a></strong>。</li>
-<li><strong>下一章预告</strong>：完成高质量语料治理与阶段 1～3 多模态预训练后，<a href="10_sft-preference-and-audio-rl.html">第 10 章（多模态微调、偏好优化与音频强化学习）</a> 将接力拆解 SFT 指令遵循与防遗忘、用“一条主音频 RL 方程 + 六大架构旋钮”统合 DPO/SimPO/KTO/GRPO/GSPO/DiffRO/DAPO/Flow-GRPO/DuplexPO/MGRD，并呈现 2026 年从“可验证奖励陷阱”迈向 Rubric 生成式音频 RLHF 的后训练范式跃迁。</li>
+<li><strong>下一章导航（推荐因果顺序 <code>Ch09 → Ch11 → Ch10 → Ch12</code>）</strong>：<ul>
+<li><strong>推荐首遍下一站（Track B / 初学者）</strong>：先读<a href="11_full-duplex-dialogue.html">第 11 章（全双工对话、轮次预测与自然打断）</a>，在零 RL 负担下掌握五态机、语义端点与打断物理量，为后续 <code>Ch10 §10.5.1 DuplexPO</code> 建立直观原型。</li>
+<li><strong>直接后训练续读（或从第 11 章返回后精读）</strong>：进入<a href="10_sft-preference-and-audio-rl.html">第 10 章（多模态微调、偏好优化与音频强化学习）</a>，拆解 SFT 防遗忘、用“一条主音频 RL 方程 + 六大架构旋钮”统合 DPO/SimPO/KTO/GRPO/GSPO/DiffRO/DAPO/Flow-GRPO/DuplexPO/MGRD，并过渡到 Rubric 生成式音频 RLHF。</li>
+</ul>
+</li>
 </ul>
 <hr />
 <h2 id="h2-原始资料与延伸阅读">原始资料与延伸阅读</h2>
@@ -2599,7 +2603,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="08_music-sfx-av-generation.html">← 第 8 章 · 音乐、音效、原生音视频生成与指令分离</a><a href="10_sft-preference-and-audio-rl.html">第 10 章 · 多模态微调、偏好优化与音频强化学习 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>e2c0b96daedc</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ba431c56a563</code></div>
     </footer>
   </main>
   </div>
@@ -3458,7 +3462,7 @@ $$</p>
     for (const {c, svg} of items) {
       const anchor = c.closest(".equation-anchor");
       const pair = anchor && measureLabeledEquation(svg);
-      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+[a-z]?$/.test(anchor.id)) continue;
       const width = c.clientWidth;
       if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
       const oldWidth = svg.style.width;

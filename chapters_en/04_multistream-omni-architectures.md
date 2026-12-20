@@ -7,6 +7,11 @@ Picture a live audio-video conversation. A camera streams two visual frames per 
 Chapters 2 and 3 showed how waveforms compress into continuous features or discrete codebooks. This chapter closes Part I with **multi-stream autoregressive and omni-modal backbones**, tackling four structural questions: how multi-codebook streams factorize, why single-stream interleaving creates vocabulary competition, how decoupled Thinker–Talker systems with 3D TMRoPE eliminate the "speech tax" and audio-visual drift, and how open and commercial flagships balance sparse MoE, hybrid linear attention, and long contexts.
 
 > **Prerequisites & Hands-On Resources**: Review Chapter 0 (GQA, KV cache, 1D RoPE) and Chapter 3 (RVQ matrices) before starting. First-pass readers may skip subsections marked `[★★ Advanced]`. Pure-NumPy zero-GPU verification lives in [`chapter04_experiments.py`](../codes/chapters/ch04/chapter04_experiments.py), interactive visualizations in **[Lab 2: Multi-Stream Delay Pattern & 3D TMRoPE](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en)**, and codebook-alignment listening clips in [`MANIFEST.json`](../codes/chapters/ch04/audio/MANIFEST.json).
+>
+> **Dual-Track Reading Roadmap (Core First, Frontier Second)**:
+>
+> - **🌱 First-Pass Core**: §4.1–§4.4.2, §4.5–§4.6 (multi-codebook factorization, single-stream interleaving, Thinker–Talker + 3D TMRoPE, and sparse MoE).
+> - **🔬 Second-Pass Advanced & Frontier**: §4.4.3 `[★★]` 3:1 Gated DeltaNet & ARIA, §4.4.4 `[★★]` MiMo-Audio, and collapsible early-exploration notes.
 
 > **Companion Handbooks & Browser Labs**: Consult [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) for Thinker–Talker and omni flagship source anatomy plus four-layer licenses, [HB-04](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md) for streaming multi-stream inference and `MiniCPM-o 4.5` / `llama.cpp-omni` runtime stacks, and [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en) to step through Flatten, Parallel, Delay Pattern, and the 3D `TMRoPE` clock grid.
 
@@ -210,7 +215,14 @@ Forming $\mathcal{V}_{\mathrm{uni}} = \mathcal{V}_{\mathrm{txt}} \cup \mathcal{V
 
 $$\mathcal{L}_{\mathrm{AR}}(\theta) = -\sum_{m=1}^{N} \log P_{\theta}\!\left(u_m \;\middle|\; u_{<m}\right), \qquad P_{\theta}\!\left(u_m \;\middle|\; u_{<m}\right) = \operatorname{softmax}\!\left(\mathbf{W}_{\mathrm{uni}} \mathbf{h}_m\right)_{u_m} \tag{4-11}$$
 
+For an architectural and license comparison of early discrete multimodal models, see [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md); the historical survey note below is folded for second-pass reading.
+
+<details>
+<summary>📚 Further Reading: Early Discrete Unified Representations (Unified-IO 2 / SpeechGPT / AnyGPT)</summary>
+
 **Unified-IO 2** (`2312.17172`) encodes modalities in a shared space. **SpeechGPT** (`2305.11000`) and **AnyGPT** (`2402.12226`) use discrete speech representations. If a system completes a text response before generating speech, the first audio packet must wait for that response. **MOSS-Speech** (`2510.00499`) explores direct speech generation. Alongside **SpeechGPT 2.0**, consider the following three designs.
+
+</details>
 **GLM-4-Voice (short `13:26` interleave cuts onset lag) $\to$ Step-Audio (`2:3` dual codebooks restore singing prosody) $\to$ Kimi-Audio (continuous+discrete input + split dual heads end softmax competition)**.
 
 <a name="sec-4-2-1"></a>
@@ -519,9 +531,9 @@ Upgrading from **Qwen2.5-Omni** (`2503.20215`, 7B dense Apache-2.0; note 3B is n
 
 **How does attention shrink into a constant $O(1)$ matrix?** Drop the Softmax exponential and apply matrix-multiplication **associativity**:
 
-$$\mathbf{o}_t = \sum_{\tau \le t} \mathbf{v}_\tau (\mathbf{k}_\tau^\top \mathbf{q}_t) = \left(\sum_{\tau \le t} \mathbf{v}_\tau \mathbf{k}_\tau^\top\right)\mathbf{q}_t = \mathbf{S}_t \mathbf{q}_t$$
+$$\mathbf{o}_t = \sum_{\tau \le t} \mathbf{v}_\tau (\mathbf{k}_\tau^\top \mathbf{q}_t) = \left(\sum_{\tau \le t} \mathbf{v}_\tau \mathbf{k}_\tau^\top\right)\mathbf{q}_t = \mathbf{S}_t \mathbf{q}_t \tag{4-27a}$$
 
-Computing $\mathbf{k}^\top \mathbf{q}$ first forces storing all past KV pairs ($O(S)$ memory blow-up); accumulating $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$ instead locks memory at constant $O(d^2)$!
+With the associativity regrouping in Eq. (4-27a), computing $\mathbf{k}^\top \mathbf{q}$ first forces storing all past KV pairs ($O(S)$ memory blow-up); accumulating $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$ instead locks memory at constant $O(d^2)$!
 
 Plain additive updates $\mathbf{S}_t = \mathbf{S}_{t-1} + \mathbf{v}_t\mathbf{k}_t^\top$ accumulate both old and new values when writing repeatedly to the same key. **Gated DeltaNet** (`2412.06464`) applies global decay $\alpha_t$ and controls the update along the current key with $\beta_t$. We include both endpoints of $[0,1]$ in the examples. Inference stores $O(d_k d_v)$ state per head.
 
@@ -538,6 +550,19 @@ $$\begin{aligned}
 \end{aligned} \tag{4-29}$$
 
 For a unit key, the old value has coefficient $\alpha_t(1-\beta_t)$. In part 1 of `E04-16`, $\alpha_t=0.9$ and $\beta_t=0.7$ give weights $0.27$ on the old value and $0.7$ on the new one. In part 2, $\alpha_t=\beta_t=1$ eliminates the old value and reduces the additive readout error of `3.7749` to $1.1\times10^{-16}$.
+
+**2D $2\times 2$ Rank-1 "Directional Blackboard Eraser" Worked Example (bridging Fig. 152b)**: Picture $\mathbf{S}_{t-1} \in \mathbb{R}^{2\times 2}$ as a two-column blackboard where unit key $\mathbf{e}_1 = [1, 0]^\top$ owns column 1 and orthogonal unit key $\mathbf{e}_2 = [0, 1]^\top$ owns column 2. Suppose at step $t-1$, slot 1 stores $\mathbf{v}_1^{\mathrm{old}} = [2.0, 4.0]^\top$ ("departure city = Beijing") and slot 2 stores $\mathbf{v}_2^{\mathrm{old}} = [-1.0, 3.0]^\top$ ("date = tomorrow"), so $\mathbf{S}_{t-1} = \mathbf{v}_1^{\mathrm{old}}\mathbf{e}_1^\top + \mathbf{v}_2^{\mathrm{old}}\mathbf{e}_2^\top$ has columns $[2.0, 4.0]^\top$ and $[-1.0, 3.0]^\top$.
+
+Now the user corrects only slot 1 ($\mathbf{k}_t = \mathbf{e}_1 = [1, 0]^\top$) to $\mathbf{v}_t = [5.0, -2.0]^\top$ ("change departure city to Shanghai"). The projection matrix $\mathbf{I} - \beta_t \mathbf{k}_t\mathbf{k}_t^\top = \operatorname{diag}(1-\beta_t, 1)$ acts exclusively on column 1 while multiplying column 2 by $1$ (row 3 uses $\alpha_t=0.9, \beta_t=0.5$ as a 2D warm-up distinct from 4D `E04-16`):
+
+| Update Rule | Gate Settings | Slot 1 Readout $\mathbf{S}_t\mathbf{e}_1$ | Orthogonal Slot 2 $\mathbf{S}_t\mathbf{e}_2$ | Geometric Effect & Trade-Off |
+|---|---|---|---|---|
+| **Naive Additive Linear Attn** | No erase ($\mathbf{S}_{t-1}+\mathbf{v}_t\mathbf{k}_t^\top$) | $[7.0, 2.0]^\top$ | $[-1.0, 3.0]^\top$ | Old and new values sum into crosstalk ("Beijing+Shanghai") |
+| **Gated DeltaNet Full Overwrite** | $\alpha_t=1.0, \beta_t=1.0$ | $[5.0, -2.0]^\top$ | $[-1.0, 3.0]^\top$ | Right-multiplying by $\operatorname{diag}(0,1)$ zeroes column 1 before writing; zero residual, slot 2 untouched |
+| **Gated Blended Overwrite** | $\alpha_t=0.9, \beta_t=0.5$ | $[3.4, 0.8]^\top$ | $[-0.9, 2.7]^\top$ | Old-value weight $\alpha_t(1-\beta_t)=0.45$; slot 1 is $0.45[2,4]^\top+0.5[5,-2]^\top$, slot 2 decays to $0.9[-1,3]^\top$ |
+| **Non-Orthogonal Key Limit** | $\alpha_t=1.0, \beta_t=1.0$, query $\mathbf{k}'=[0.6,0.8]^\top$ | — | — | Original $0.6[2,4]^\top+0.8[-1,3]^\top=[0.4,4.8]^\top$ shifts to $[2.2,1.2]^\top$; collateral drift $\Delta=[1.8,-3.6]^\top$ |
+
+Row 4 exposes the geometric ceiling of pure linear attention: a $d_k$-dimensional key space holds at most $d_k$ mutually orthogonal unit keys. Once a long conversation packs more than $d_k$ topics, new key $\mathbf{k}_t$ overlaps neighboring key $\mathbf{k}'$ ($\cos\phi = \mathbf{k}_t^\top\mathbf{k}' \neq 0$), so erasing along $\mathbf{k}_t$ unavoidably perturbs $\mathbf{k}'$. That is why Qwen3.5-Omni keeps 1 full Softmax GQA layer per 4 layers (Eq. (4-30) and Fig. 152a) for exact needle-in-a-haystack retrieval.
 
 Arranging every 4 layers as **3 Gated DeltaNet layers + 1 full Softmax GQA layer** combines constant-memory compression with periodic exact cross-span lookup:
 

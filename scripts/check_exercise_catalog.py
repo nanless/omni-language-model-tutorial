@@ -36,15 +36,19 @@ def book_records(directory):
         ids.extend(x.upper() for x in re.findall(r'<a id="(e\d+-\d+)">', text))
         text = INLINE_CODE_RE.sub("", text)
         for block in re.findall(r"\$\$(.*?)\$\$", text, flags=re.S):
-            equations.update(re.findall(r"\\tag\{(\d+-\d+)\}", block))
+            equations.update(re.findall(r"\\tag\{(\d+[a-z]?-\d+[a-z]?)\}", block))
     return Counter(ids), equations
 
 
 def expand_reference(ref):
-    match = re.fullmatch(r"Eq\. (\d+)-(\d+)(?:\.\.(\d+)-(\d+))?", ref)
+    match = re.fullmatch(r"Eq\. (\d+[a-z]?)-(\d+)([a-z]?)(?:\.\.(\d+[a-z]?)-(\d+))?", ref)
     if not match:
         raise ValueError(f"Malformed equation reference {ref}")
-    ch, start, ch_end, end = match.groups()
+    ch, start, sub, ch_end, end = match.groups()
+    if sub:
+        if ch_end:
+            raise ValueError(f"Range expansion not supported for sub-tag reference {ref}")
+        return {f"{ch}-{start}{sub}"}
     if ch_end and (ch != ch_end or int(start) > int(end)):
         raise ValueError(f"Inconsistent equation range {ref}")
     return {f"{ch}-{i}" for i in range(int(start), int(end or start) + 1)}

@@ -5,6 +5,8 @@
 > **手册定位**：本手册对应正文[第 5 章](../../../../chapters/05_asr-translation-speaker.md)、[第 6 章](../../../../chapters/06_tts-speech-generation.md)、[第 7 章](../../../../chapters/07_audio-understanding-reasoning.md)与[第 8 章](../../../../chapters/08_music-sfx-av-generation.md)，按**“20 行纯 CPU Hello-World → 流式 ASR / 投影器 / Thinker–Talker 源码逐行解剖 → 关键参数红线表 → 按硬件阶梯编排的八大任务配方与后置模型谱系字典”**四步展开，帮助初学者先在普通笔记本上跑通第一个超实时语音模型，再平滑过渡到单卡 24 GiB 与多卡 80 GiB 全模态推理。
 >
 > **证据徽章与权威口径**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；上游仓库许可与 [`SOURCES.lock.json`](../SOURCES.lock.json) 对齐，完整定量榜单统一归口 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md)（`HB-06`）。
+>
+> **Layer-2 反向章节索引**：本手册与正文双轨联动——ASR 谱系与多说话人转写见 [第 5 章 §5.1.5 / §5.4.3](../../../../chapters/05_asr-translation-speaker.md#sec-5-1-5)，TTS 与全模态语音合成谱系见 [第 6 章 §6.1.2 / §6.4.3](../../../../chapters/06_tts-speech-generation.md)。
 
 ---
 

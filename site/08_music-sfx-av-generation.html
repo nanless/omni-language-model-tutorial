@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="e2c0b96daedc">
+<meta name="tutorial-source-digest" content="ba431c56a563">
 <title>第 8 章 · 音乐、音效、原生音视频生成与指令分离 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -898,7 +898,11 @@ window.MathJax = {
 <p>推开一扇虚拟录音棚的大门，你会立刻遭遇三类与纯语音截然不同的听觉任务：第一类是根据一句“暴雨夜中玻璃杯坠落瓷砖”生成逼真的宽带环境音效；第二类是把一段歌词与风格提示变成四分钟主歌副歌分明、人声与伴奏严丝合缝的完整立体声歌曲；第三类则是看着一段无声视频为其精准配出毫秒级贴合的拟音，或者像图像分割那样，只凭一句描述、一帧视觉掩码或几段时间戳，就把混音里的单一乐器干净地剥离出来。</p>
 <p>第 5～7 章聚焦于语音识别、语音合成与音频理解推理。本章进入第二部分的收官篇——<strong>音乐、音效、原生音视频生成与指令分离</strong>。全章围绕一条统一的技术主线展开：为什么 2024～2026 年的非语音生成系统几乎全部从 U-Net 潜扩散转向基于 <code>AdaLN-Zero</code> 与最优传输条件流匹配（OT-CFM）的扩散变换器（DiT），以及这一连续生成底座如何进一步扩展到多分钟全曲结构、原生音视频联合扩散与双轨混音一致性分离。</p>
 <blockquote>
-<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 2b（Gate 2b）</strong>，默认读者已掌握<a href="00_math-foundations.html">第 0 章</a>的 STFT/梅尔谱与注意力/RoPE、<a href="06_tts-speech-generation.html#sec-6-2">第 6 章 §6.2</a> 的 OT-CFM 直线流、Euler/中点积分与 CFG 基础，并了解第 3 章的连续 VAE 与神经编解码器。正文采用双轨编排：<strong>核心必修主干</strong>覆盖 §8.1、§8.2.1～§8.2.2、<strong>§8.3（V2A 拟音与原生音视频联合生成）</strong>、§8.4 与 §8.5；首遍阅读仅需跳过标有 <code>[★★ 进阶选读]</code> 的 §8.2.3。全部 16 道零 GPU 纯 NumPy 验证实验位于 <a href="../codes/chapters/ch08/chapter08_experiments.py"><code>chapter08_experiments.py</code></a>。</p>
+<p><strong>前置门槛与双轨阅读指引（首遍速通 vs. 二遍深挖）</strong>：本章属于 <strong>关卡 2b（Gate 2b）</strong>，默认读者已掌握<a href="00_math-foundations.html">第 0 章</a>的 STFT/梅尔谱与注意力/RoPE、<a href="06_tts-speech-generation.html#sec-6-2">第 6 章 §6.2</a> 的 OT-CFM 直线流、Euler/中点积分与 CFG 基础，并了解第 3 章的连续 VAE 与神经编解码器。全部 16 道零 GPU 纯 NumPy 验证实验位于 <a href="../codes/chapters/ch08/chapter08_experiments.py"><code>chapter08_experiments.py</code></a>。</p>
+<ul>
+<li><strong>🌱 首遍主干必读</strong>：§8.1（DiT AdaLN-Zero、$v$-预测与 Dual-CFG）、§8.2.1～§8.2.2（长时音乐帧率预算与全曲架构收敛）、§8.3.1～§8.3.3（音画同步容差窗口与 MMAudio/JAVG）、§8.4.2～§8.4.3（SAM Audio 提示分离与 SI-SDR）。</li>
+<li><strong>🔬 二遍进阶与谱系选读</strong>：§8.2.3 <code>[★★ 进阶选读]</code> 符号对齐与混音母带、各节折叠的早期模型谱系，以及配套手册 <a href="research/02_asr_tts_and_omni_models.html">HB-02</a> / <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>。</li>
+</ul>
 <p><strong>实战手册与互动实验联动</strong>：结合 <a href="research/02_asr_tts_and_omni_models.html">HB-02</a> 查看生成模型主干架构，并在 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a> 核对音乐与音效数据集许可边界；在 <a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3</a> 对比 OT-CFM 直线 ODE 轨迹、弯曲路径与高 CFG 金属过冲现象，在 <a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2</a> 验证三维 <code>TMRoPE</code> 音视频帧同步。</p>
 <p><strong>最小操作指标盒 #3（音乐、音效、音视频生成与分离核心口径）</strong>：在进入各节算法前，先锚定本章反复出现的五项最小操作指标。完整数学定义、语料划分与四条音频评测红线见 <strong>第 14 章</strong> 与 <strong>附录 C §22.3</strong>。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（指标 / 方向）"><table>
@@ -1073,6 +1077,9 @@ window.MathJax = {
 </ol>
 <h3 id="sec-8-1-4">8.1.4 音效生成演进三代谱系（AudioGen 至 ThinkSound）</h3>
 <p>为避免陷入十几款模型的参数泥潭，我们把 2022～2026 年的文本到音效（T2A）系统按<strong>三代范式跃迁</strong>分组收束（完整多维跑分与 <code>L06/L17/L19</code> 许可细则归口第 14 章 §14.5 与 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>）：</p>
+<blockquote>
+<p><strong>本章开源许可代码速查提示（<code>L06 / L10 / L13 / L17 / L18 / L19 / L20</code>）</strong>：<code>L06</code> 表示仅限非商业研究权重（如 CC-BY-NC-4.0）；<code>L10/L13/L17/L18</code> 表示带年营收上限、地域禁区或自定义商业条款的开源权重（如 <code>LTX-2 &lt; USD 10M ARR</code>、<code>Stable Audio &lt; USD 1M ARR</code>、<code>HunyuanVideo-Foley</code> 禁欧盟/英国/韩国）；<code>L19</code> 表示广播/野生音效语料引发的非商业许可污染；<code>L20</code> 表示同门模型变体之间的分层授权差异。完整四层核验表见<a href="01_problem-definition.html#sec-1-4-5">第 1 章 §1.4.5 四层开源许可速查卡</a>。</p>
+</blockquote>
 <p><strong>第一代：离散编解码器（自回归 → 掩码并行）</strong></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（代表模型 / 核心表示与生成主干）"><table>
 <thead>
@@ -1292,7 +1299,11 @@ window.MathJax = {
 <p>通用语音编码器（Whisper）针对单声道人声与音素设计，对复调和声与绝对音高并不敏感。音乐理解大模型因此依赖专用音乐自监督前端：
 - <strong>MERT</strong>（<code>arXiv:2306.00107</code>）：采用<strong>双教师掩码预测</strong>——一个 RVQ 声学教师捕获音色与织体，另一个<strong>恒定 Q 变换（CQT）</strong>音乐教师专门蒸馏对数频率轴上的半音音高与和声关系（亦被 ACE-Step 选作 REPA 教师）。
 - <strong>MuQ</strong>（<code>arXiv:2501.01108</code>）：通过梅尔残差向量量化（Mel-RVQ）自监督学习音乐表征，配对对比模型 <strong>MuQ-MuLan</strong> 实现音乐-文本精准对齐。</p>
+<p>在此基础上，音乐理解模型从伪标注字幕起步，逐步补齐局部乐段时间戳定位，并收敛至带思维链与强化学习的乐理推理旗舰（完整模型谱系见 <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>）。</p>
+<details class="tutorial-disclosure">
+<summary>📚 扩展阅读：音乐理解模型早期演进谱系（LP-MusicCaps 至 Music-Flamingo）</summary>
 <p>在此基础上，音乐理解模型经历了清晰的三步演进：早期由伪标注自举语料 <strong>LP-MusicCaps</strong>（<code>arXiv:2307.16372</code>）与问答模型 <strong>MU-LLaMA</strong>（<code>arXiv:2308.11276</code>）起步，中期经由带时间戳乐段描述 <strong>FUTGA</strong>（<code>arXiv:2407.20445</code>）打通局部结构定位，最终在 2025 年末演进为深度乐理推理旗舰 <strong>Music-Flamingo</strong>（NVIDIA &amp; UMD, <code>arXiv:2511.10289</code>）。</p>
+</details>
 <p>Music-Flamingo 在 Audio Flamingo 3 统一主干上引入旋转时间编码（Rotary Time Embeddings），先借助 <code>MF-Skills</code>（和声、曲式、音色、歌词与文化语境）及 <code>MF-Think</code> 乐理思维链冷启动，再通过 GRPO 强化学习后训练（算法推导见第 10 章），在十余项音乐推理基准上实现显著跃升。</p>
 <h4 id="sec-2-3">2. 符号乐谱（ABC/MIDI）与原始音频 MLLM 的感知鸿沟</h4>
 <p>将 <strong>ChatMusician</strong>（<code>arXiv:2402.16153</code>，在纯文本 LLaMA-2 上以 <strong>ABC 记谱法</strong>做符号音乐理解与作曲）与 <strong>Music-Flamingo</strong> 等音频 MLLM 并列对照，能看清音乐智能的一道根本断层：</p>
@@ -1376,6 +1387,31 @@ window.MathJax = {
 </tbody>
 </table></div>
 <p>记忆口诀：<strong>负值 = 声滞后（宽容至 <code>-125 ms</code>），正值 = 声超前（严控在 <code>+45 ms</code>）</strong>。工程验收必须报告带符号偏移，避免用绝对值掩盖“声先于画”的严重早响缺陷。</p>
+<p><strong>物理直觉与 5 帧 <code>@ 25 Hz</code> 互相关手算自检（声速滞后 vs. 声先于画穿帮）</strong>：在室温空气中，声速约为 $c_{\mathrm{sound}} \approx 343\ \mathrm{m/s}$。站在 $10\ \mathrm{m}$ 外观看铁锤敲击时，光线几乎瞬间抵达（约 $33.3\ \mathrm{ns}$），声音则天然滞后 $10 / 343 \approx 29.2\ \mathrm{ms}$ 才传到耳朵。正因大脑长期适应“声略晚于画”，ITU-R BT.1359 才会呈现明显不对称：声滞后（$\Delta_{\mathrm{AV}} \lt  0$，滞后量 $\tau_{\mathrm{lag}} = -\Delta_{\mathrm{AV}} > 0$）可容忍至 <strong>$-125\ \mathrm{ms}$</strong>，而声超前（$\Delta_{\mathrm{AV}} > 0$，还没撞上就先响）超过 <strong>$+45\ \mathrm{ms}$</strong> 就会触发违和感。</p>
+<p>取一段 $25\ \mathrm{Hz}$（每帧 $40\ \mathrm{ms}$）的 5 帧脉冲序列：光流视觉撞击 $\mathbf{v}_{\mathrm{vis}} = [0, 1, 0, 0, 0]$（第 <code>1</code> 帧，$t = 40\ \mathrm{ms}$），生成拟音起音 $\mathbf{a}_{\mathrm{aud}} = [0, 0, 0, 1, 0]$（第 <code>3</code> 帧，$t = 120\ \mathrm{ms}$）。逐一滑动计算离散互相关 $C[\Delta k] = \sum_\ell v_{\mathrm{vis}}[\ell]\,a_{\mathrm{aud}}[\ell + \Delta k]$：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（候选帧移 / （））"><table>
+<thead>
+<tr>
+<th scope="col">候选帧移 $\Delta k$</th>
+<th scope="col" style="text-align: right;">$-2$（$-80\ \mathrm{ms}$）</th>
+<th scope="col" style="text-align: right;">$-1$（$-40\ \mathrm{ms}$）</th>
+<th scope="col" style="text-align: right;">$0$（$0\ \mathrm{ms}$）</th>
+<th scope="col" style="text-align: right;">$+1$（$+40\ \mathrm{ms}$）</th>
+<th scope="col" style="text-align: right;"><strong>$+2$（$+80\ \mathrm{ms}$）</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>离散互相关 $C[\Delta k]$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;"><strong>$1$（峰值）</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>峰值落在 $\Delta k^* = +2$ 帧，即声滞后 $\tau_{\mathrm{lag}} = +80\ \mathrm{ms}$（<code>|DeSync| = 0.080 s</code>），换算为本书统一 ITU-R 符号是 <strong>$\Delta_{\mathrm{AV}} = -80\ \mathrm{ms}$</strong>，稳稳落在 <code>[-125, +45] ms</code> 安全窗内；若同样 <code>80 ms</code> 偏移反向变成<strong>声超前</strong>（$\tau_{\mathrm{lag}} = -80\ \mathrm{ms}$、$\Delta_{\mathrm{AV}} = +80\ \mathrm{ms} > +45\ \mathrm{ms}$），人耳就会立刻听出“锤子未落先响”的早响穿帮。</p>
 </blockquote>
 <h4 id="sec-2-4">2. 起始点包络互相关 <code>DeSync</code> 估计与亚帧抛物线细化</h4>
 <p><strong>先用 6 帧玩具例手算跨模态互相关测延迟</strong>。设采样帧率 $f_r = 100\ \mathrm{Hz}$（每帧 $10\ \mathrm{ms}$）：视频撞击脉冲出现在第 <code>2</code> 帧，$\mathbf{v} = [0, 0, 1, 0, 0, 0]$；音频木敲声比画面晚了 $20\ \mathrm{ms}$，出现在第 <code>4</code> 帧，$\mathbf{a} = [0, 0, 0, 0, 1, 0]$。</p>
@@ -1410,7 +1446,7 @@ window.MathJax = {
 </ol>
 <blockquote>
 <p><strong>试听对比（共享导出增益 <code>0.5307</code>，内置 <code>2.6 kHz</code> 视觉节拍参考滴答声；请先调低音量）</strong>：以下两段由 <a href="../codes/chapters/ch08/examples/generate_ch08_audio.py"><code>generate_ch08_audio.py</code></a> 确定性合成的 $16\ \mathrm{kHz}$ 音轨，在四个视觉撞击节拍 <strong><code>[0.40, 1.00, 1.60, 2.20] s</code></strong> 均植入了清脆的 <strong><code>2.6 kHz</code> 视觉节拍参考滴答声</strong>，再叠木质拟音敲击声（均通过 <code>MANIFEST.json</code> 与 <code>--check</code> 校验）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（音频文件（2.56 s，16 kHz） / 有效 / 峰值电平（dBFS））"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（音频文件（2.56 s，16 kHz） / 有效 / 峰值电平（dBFS））"><table>
 <thead>
 <tr>
 <th scope="col">音频文件（2.56 s，16 kHz）</th>
@@ -1438,7 +1474,7 @@ window.MathJax = {
 <h3 id="sec-8-3-2">8.3.2 同步 V2A Foley 配音：从语义适配器到 MMAudio、ThinkSound、Kling-Foley 与 HunyuanVideo-Foley</h3>
 <p><strong>画面里没有门，能否提前听见关门声？</strong> 视频拟音（V2A）既要跟随可见动作，也要给剪辑师留出安排画外音的空间。<a href="https://arxiv.org/html/2612.17710v1">StemCue</a> 在共享视频特征上独立生成各声轨，逐帧区分“发声”“静音”“未指定”。例如只让拟音轨提前响，背景轨保持未指定。验收时分开数该响却漏掉的帧和该静却发声的帧。论文用 9 秒、16 kHz 的后期临时音轨验证，长片连续性仍需另测。</p>
 <ol>
-<li><strong>早期语义桥接与适配器阶段（2023～2024）</strong>。<strong>V2A-Mapper</strong>（<code>2308.09300</code>）用回归式或生成式映射器把 CLIP 视觉表示转换为伪 CLAP 音频嵌入，再由 AudioLDM 生成声音。<strong>Seeing and Hearing</strong>（<code>2402.17723</code>）借 ImageBind 在推理时引导音视频潜表示对齐。<strong>FoleyCrafter</strong>（<code>arXiv:2407.01494</code>）给预训练 T2A 模型加入语义适配器和含起音检测器的时间控制器。<strong>MultiFoley</strong>（<code>2411.17698</code>）支持用视频、文本和可选的参考音频控制 48 kHz 拟音。</li>
+<li><strong>早期语义桥接与适配器阶段（2023～2024）</strong>：该阶段多在预训练文本到音效（T2A）主干外挂视觉语义映射器与起音控制器，虽能生成基础拟音，但跨模态对齐精度受限于冻结主干（完整对照见 <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>）。</li>
 <li><strong>多模态联合流匹配与通用条件融合（2024 末～2025）</strong>：<ul>
 <li><strong>MMAudio</strong>（Cheng 等，<code>arXiv:2412.15322</code>）：打破“音视频配对语料过小”的瓶颈，用 <strong>MM-DiT</strong> 在海量音频-文本与音视频数据上从零联合训练 OT-CFM。视觉端采用双速编码：<strong>8 FPS CLIP</strong> 捕获全局语义，<strong>Synchformer</strong>（<code>arXiv:2401.16423</code>）接收 25 FPS 视频，在论文的 8 秒和 10 秒片段上输出 24 Hz 同步特征，经逐帧 AdaLN 与<a class="eq-ref" href="#eq-8-16">式 (8-16)</a> 缩放 RoPE 注入音频潜网格。在 <code>VGGSound</code> 上，<code>MMAudio-L-44.1kHz</code>（1.03B）将 <code>DeSync</code> 从 FoleyCrafter 的 <code>1.225 s</code> 压低至 <strong><code>0.442 s</code></strong>、<code>FD_PaSST</code> 由 <code>140.09</code> 降至 <strong><code>60.6</code></strong>（H100 预热后单样本耗时 <code>1.96 s</code>，不含磁盘读写；权重属 <strong><code>L06</code> CC-BY-NC-4.0</strong>）。</li>
 <li><strong>AudioX</strong>（Tian 等，<code>arXiv:2503.10522</code>）：以多模态自适应融合（MAF）统一文本、视频、图像、音乐与音频任意组合条件生成音效与配乐，在 <code>VGGSound</code> V2A 取得 <code>FAD 1.15 / IS 11.69</code>（TV2A <code>IS 12.90</code>；须留意 <strong><code>L19</code> CC-BY-NC-4.0</strong> 许可限制）。</li>
@@ -1452,8 +1488,14 @@ window.MathJax = {
 </ul>
 </li>
 </ol>
+<details class="tutorial-disclosure">
+<summary>📚 扩展阅读：早期 V2A 语义桥接与适配器代表模型（2023～2024）</summary>
+<ol>
+<li><strong>早期语义桥接与适配器阶段（2023～2024）</strong>。<strong>V2A-Mapper</strong>（<code>2308.09300</code>）用回归式或生成式映射器把 CLIP 视觉表示转换为伪 CLAP 音频嵌入，再由 AudioLDM 生成声音。<strong>Seeing and Hearing</strong>（<code>2402.17723</code>）借 ImageBind 在推理时引导音视频潜表示对齐。<strong>FoleyCrafter</strong>（<code>arXiv:2407.01494</code>）给预训练 T2A 模型加入语义适配器和含起音检测器的时间控制器。<strong>MultiFoley</strong>（<code>2411.17698</code>）支持用视频、文本和可选的参考音频控制 48 kHz 拟音。</li>
+</ol>
+</details>
 <p>下表汇总 2024～2026 年主流 V2A Foley 系统的架构机制、同口径核心指标与四层许可边界，详见 <a href="../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> <strong><code>Matrix 7</code> 子表 A</strong>、<a href="research/02_asr_tts_and_omni_models.html"><code>HB-02</code></a> §4.5/§5.3 及 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（V2A Foley 系统 / 年份与 arXiv）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（V2A Foley 系统 / 年份与 arXiv）"><table>
 <thead>
 <tr>
 <th scope="col">V2A Foley 系统</th>
@@ -1536,7 +1578,7 @@ window.MathJax = {
 </ol>
 <h4 id="sec-2-5">2. 2025～2026 商业与开源 JAVG 旗舰谱系</h4>
 <p>下表系统对照商业闭源先驱与开源生产级 JAVG 底座，突出各自架构、同步机制与商用许可边界：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（代表系统 / 时间与出处）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（代表系统 / 时间与出处）"><table>
 <thead>
 <tr>
 <th scope="col">代表系统</th>
@@ -1634,7 +1676,7 @@ window.MathJax = {
 <li><strong>② 双轨流匹配 DiT（500M / 1B / 3B）</strong>：通道维拼接 25 Hz 严格对齐的四路特征，T5 文本经每层 Cross-Attention 注入，并在早中层挂接辅助对齐损失。</li>
 <li><strong>③ 通道切分双路解码与 Best-of-$k$ 重排</strong>：把输出 $\hat{\mathbf{x}}_1$（<code>256d</code>）对半切开解码为 48 kHz 目标轨（键盘声）与残余轨（干净人声），再由无参考裁判 <strong>SAJ + CLAP</strong> 从默认 $k = 8$ 条候选中择优输出；GPU 复现配方详见 <a href="research/02_asr_tts_and_omni_models.html"><code>HB-02</code></a> §4.5/§5.3。</li>
 </ul>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（条件输入 / 前端编码器）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（条件输入 / 前端编码器）"><table>
 <thead>
 <tr>
 <th scope="col">条件输入</th>
@@ -1712,7 +1754,7 @@ window.MathJax = {
 </ol>
 <blockquote>
 <p><strong>试听对比（四轨共享导出增益 <code>0.7879</code>，请先调低音量，勿开自动播放）</strong>：以下四段由 <a href="../codes/chapters/ch08/examples/generate_ch08_audio.py"><code>generate_ch08_audio.py</code></a> 确定性合成的 $16\ \mathrm{kHz}$ 音频直观演示“目标和弦 + 打击乐残余 = 线性混音”以及仅凭混音执行的盲双轨守恒分离效果（无真值泄露）。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（音频文件 / 共享增益）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（音频文件 / 共享增益）"><table>
 <thead>
 <tr>
 <th scope="col">音频文件</th>
@@ -1767,7 +1809,7 @@ window.MathJax = {
 <h2 id="sec-8-5">8.5 失效边界与 16 道练习（E08-01 ～ E08-16）</h2>
 <h3 id="sec-8-5-1">8.5.1 全章核心机制失效边界总表</h3>
 <p>在运行本章零 GPU 实验前，先用一张速查表收束四组核心机制的一句话可证伪失效边界与工程替代手段：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（机制模块 / 适用前提）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（机制模块 / 适用前提）"><table>
 <thead>
 <tr>
 <th scope="col">机制模块</th>
@@ -1809,7 +1851,7 @@ window.MathJax = {
 .venv/bin/python -m codes.chapters.ch08.examples.generate_ch08_audio --check
 </code></pre>
 <p>全部 16 道练习保留稳定编号（不破坏跨章锚点），并按<strong>四阶渐进路线</strong>编排。建议初学者先从第 1 阶纸笔热身题入手，再依次进入核心推导、零 GPU 实验与前沿挑战：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（渐进阶梯 / 推荐题号）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 16（渐进阶梯 / 推荐题号）"><table>
 <thead>
 <tr>
 <th scope="col">渐进阶梯</th>
@@ -1898,7 +1940,7 @@ window.MathJax = {
 <p>按<a class="eq-ref" href="#eq-8-4">式 (8-4)</a> 反演 $\hat{\mathbf{z}}_1 = \alpha_\tau \mathbf{z}_\tau - \sigma_\tau \mathbf{v}_\tau$，脚本 <code>E08-02</code> 在三处测得最大重建误差仅为浮点精度 <strong>$2.22\times 10^{-16}$</strong>。</p>
 <p>固定 $\mathbf{z}_\tau$，两种还原式分别给出 $\delta\hat{\mathbf{z}}_1=-(\sigma_\tau/\alpha_\tau)\delta\hat{\boldsymbol{\epsilon}}$ 与 $\delta\hat{\mathbf{z}}_1=-\sigma_\tau\delta\hat{\mathbf{v}}$。在 $\tau=0.05$ 处，绝对增益分别为 $12.7062$ 与 $0.9969$，二者之比才是 $1/\alpha_\tau\approx12.7455$，也等于整个分子受扰时的增益。到 $\tau=0.5$ 时噪声预测增益为 $1$。</p>
 <ul>
-<li><strong>常见错误陷阱</strong>：误把 $\mathrm{SNR}(\tau)$ 算成 $10\log_{10}(\alpha_\tau / \sigma_\tau)$ 忘记对幅值系数平方，导致 dB 值恰好少算一半（$-11.04\ \mathrm{dB}$）。</li>
+<li><strong>常见错误陷阱</strong>：误把 $\mathrm{SNR}(\tau)$ 算成 $10\log_{10}(\alpha_\tau / \sigma_\tau)$ 忘记对幅值系数平方，导致 dB 值恰好少算一半（错算为 $-11.04\ \mathrm{dB}$，而非 $-22.08\ \mathrm{dB}$）。</li>
 <li><strong>工程启示</strong>。$v$ 预测的反演式在零信噪比端点没有除零奇点，训练稳定性还取决于优化器与网络。</li>
 </ul>
 </details>
@@ -1920,7 +1962,7 @@ window.MathJax = {
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
 <p><strong>Step 2 · 零 GPU 数值对比</strong>（运行脚本核验 <code>E08-03</code>）：弯曲 VP 轨迹的曲折度升至 <strong><code>1.026693</code></strong>、速度曲率达 <strong><code>0.462397</code></strong>。其在不同求解器与步数下的终点 $L_2$ 误差如下：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 16（求解器与步数 / 弯曲 VP 终点 误差）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 17（求解器与步数 / 弯曲 VP 终点 误差）"><table>
 <thead>
 <tr>
 <th scope="col">求解器与步数</th>
@@ -1998,7 +2040,7 @@ window.MathJax = {
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
 <p>固定 $w_1 = 3.0$，基底 $\mathbf{v}_0 + 3\Delta\mathbf{v}_1 = (2.0, 1.1, 0.15, -0.25)^\top$：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 17（第二模态权重 / 合成向量）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 18（第二模态权重 / 合成向量）"><table>
 <thead>
 <tr>
 <th scope="col">第二模态权重 $w_2$</th>
@@ -2323,7 +2365,7 @@ $$</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
 <p><strong>Step 2 · 零 GPU 校准裁判 vs. 失配裁判核验</strong>（运行脚本 <code>E08-16</code>）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 18（候选采样数 / 校准 CLAP+SAJ 重排增益）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 19（候选采样数 / 校准 CLAP+SAJ 重排增益）"><table>
 <thead>
 <tr>
 <th scope="col">候选采样数 $k$</th>
@@ -2419,7 +2461,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="07_audio-understanding-reasoning.html">← 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a><a href="09_data-engineering-and-multimodal-pretraining.html">第 9 章 · 音频数据工程、数据集治理与多模态预训练 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>e2c0b96daedc</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ba431c56a563</code></div>
     </footer>
   </main>
   </div>
@@ -3278,7 +3320,7 @@ $$</p>
     for (const {c, svg} of items) {
       const anchor = c.closest(".equation-anchor");
       const pair = anchor && measureLabeledEquation(svg);
-      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+[a-z]?$/.test(anchor.id)) continue;
       const width = c.clientWidth;
       if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
       const oldWidth = svg.style.width;

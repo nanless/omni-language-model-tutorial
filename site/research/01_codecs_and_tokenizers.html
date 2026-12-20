@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="e2c0b96daedc">
+<meta name="tutorial-source-digest" content="ba431c56a563">
 <title>手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1475,6 +1475,9 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 </code></pre>
 <hr />
 <h2 id="sec-5">5. 全景选型与四层开源许可字典（后置参考，资料截止：2026-12-15）</h2>
+<blockquote>
+<p><strong>与正文联动</strong>：本节是第 3 章（<a href="../03_neural-codecs-tokenizers.html#sec-3-3-2">§3.3.2</a> 四大解耦流派 16 款模型矩阵与 <a href="../03_neural-codecs-tokenizers.html#sec-3-4-2">§3.4.2</a> 超低定帧率前沿）的 <strong>Layer-2 扩展源码与许可归档主场</strong>；初学者可先读正文精简决策表，选型或复现时再按需查下表。</p>
+</blockquote>
 <p>在语音与全模态开源生态中，仅看 GitHub 仓库根目录的 <code>LICENSE</code> 徽章容易遗漏商用合规风险。下表按<strong>代码许可 / 权重许可 / 上游数据与教师谱系 / 商业生产判定</strong>四层边界核验 7 个核心复现对象、拓展编解码器及 SSL 编码器（按需查表，不必通背）。</p>
 <h3 id="sec-5-1">5.1 七大核心复现对象（<code>[B-官方文档与论文]</code>）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（模型 / 仓库与主论文 / 采样率与帧率）"><table>
@@ -1846,7 +1849,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>e2c0b96daedc</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ba431c56a563</code></div>
     </footer>
   </main>
   </div>
@@ -2705,7 +2708,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     for (const {c, svg} of items) {
       const anchor = c.closest(".equation-anchor");
       const pair = anchor && measureLabeledEquation(svg);
-      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+[a-z]?$/.test(anchor.id)) continue;
       const width = c.clientWidth;
       if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
       const oldWidth = svg.style.width;

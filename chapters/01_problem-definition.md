@@ -528,7 +528,7 @@ GitHub README 上绿色的 `MIT` 或 `Apache-2.0` 徽章**并不**等同于语�
 | **端侧实时看图听音多模态助手** | 范式 E（端侧 Thinker–Talker TDM） | 音画文同步，解耦保智力，内存预算可控 | 帧移口径 $\mathrm{RTF} \le 0.8$，音画双工不掉帧 |
 | **播客级高保真合成与局部音频编辑** | 范式 F（连续潜块 / 离散扩散） | 免除低码率失真，双向视野支持无缝改词 | 接缝无咔哒伪影，原说话人音色韵律一致 |
 
-> **全书 25 章与实战路标**：后续章节将逐层拆解上述六大范式——前端与编解码（第 2～3 章）、多流主干与核心任务（第 4～8 章）、**[第 9 章（数据工程、去重防污染与四模态预训练）](09_data-engineering-and-multimodal-pretraining.md)**、[第 10 章（多模态 SFT、偏好优化与音频 RL）](10_sft-preference-and-audio-rl.md)、全双工与 Voice Agent 工程（第 11～12 章）及推理评测（第 13～14 章）。学完第三部分准备上手生产部署的读者，可衔接 [HB-07 端到端综合实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)与[开源仓库索引](../codes/chapters/ch00/upstream/README.md)。
+> **全书 25 章与实战路标**：后续章节将逐层拆解上述六大范式——前端与编解码（第 2～3 章）、多流主干与核心任务（第 4～8 章）、**[第 9 章（数据工程、去重防污染与四模态预训练）](09_data-engineering-and-multimodal-pretraining.md)** → [第 11 章（全双工与轮次物理量）](11_full-duplex-dialogue.md) → [第 10 章（多模态 SFT、偏好优化与音频 RL）](10_sft-preference-and-audio-rl.md) → [第 12 章（Voice Agent 工程）](12_voice-agent-engineering.md)（第三篇推荐因果顺序 `Ch09 → Ch11 → Ch10 → Ch12`，文件编号保持不变）及推理评测（第 13～14 章）。学完第三部分准备上手生产部署的读者，可衔接 [HB-07 端到端综合实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)与[开源仓库索引](../codes/chapters/ch00/upstream/README.md)。
 
 <a name="sec-1-5-2"></a>
 

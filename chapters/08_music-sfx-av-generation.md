@@ -6,7 +6,10 @@
 
 第 5～7 章聚焦于语音识别、语音合成与音频理解推理。本章进入第二部分的收官篇——**音乐、音效、原生音视频生成与指令分离**。全章围绕一条统一的技术主线展开：为什么 2024～2026 年的非语音生成系统几乎全部从 U-Net 潜扩散转向基于 `AdaLN-Zero` 与最优传输条件流匹配（OT-CFM）的扩散变换器（DiT），以及这一连续生成底座如何进一步扩展到多分钟全曲结构、原生音视频联合扩散与双轨混音一致性分离。
 
-> **前置门槛与双轨阅读指引**：本章属于 **关卡 2b（Gate 2b）**，默认读者已掌握[第 0 章](00_math-foundations.md)的 STFT/梅尔谱与注意力/RoPE、[第 6 章 §6.2](06_tts-speech-generation.md#sec-6-2) 的 OT-CFM 直线流、Euler/中点积分与 CFG 基础，并了解第 3 章的连续 VAE 与神经编解码器。正文采用双轨编排：**核心必修主干**覆盖 §8.1、§8.2.1～§8.2.2、**§8.3（V2A 拟音与原生音视频联合生成）**、§8.4 与 §8.5；首遍阅读仅需跳过标有 `[★★ 进阶选读]` 的 §8.2.3。全部 16 道零 GPU 纯 NumPy 验证实验位于 [`chapter08_experiments.py`](../codes/chapters/ch08/chapter08_experiments.py)。
+> **前置门槛与双轨阅读指引（首遍速通 vs. 二遍深挖）**：本章属于 **关卡 2b（Gate 2b）**，默认读者已掌握[第 0 章](00_math-foundations.md)的 STFT/梅尔谱与注意力/RoPE、[第 6 章 §6.2](06_tts-speech-generation.md#sec-6-2) 的 OT-CFM 直线流、Euler/中点积分与 CFG 基础，并了解第 3 章的连续 VAE 与神经编解码器。全部 16 道零 GPU 纯 NumPy 验证实验位于 [`chapter08_experiments.py`](../codes/chapters/ch08/chapter08_experiments.py)。
+>
+> - **🌱 首遍主干必读**：§8.1（DiT AdaLN-Zero、$v$-预测与 Dual-CFG）、§8.2.1～§8.2.2（长时音乐帧率预算与全曲架构收敛）、§8.3.1～§8.3.3（音画同步容差窗口与 MMAudio/JAVG）、§8.4.2～§8.4.3（SAM Audio 提示分离与 SI-SDR）。
+> - **🔬 二遍进阶与谱系选读**：§8.2.3 `[★★ 进阶选读]` 符号对齐与混音母带、各节折叠的早期模型谱系，以及配套手册 [HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md) / [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
 
 > **实战手册与互动实验联动**：结合 [HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md) 查看生成模型主干架构，并在 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 核对音乐与音效数据集许可边界；在 [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html) 对比 OT-CFM 直线 ODE 轨迹、弯曲路径与高 CFG 金属过冲现象，在 [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html) 验证三维 `TMRoPE` 音视频帧同步。
 
@@ -188,6 +191,8 @@ $$\mathcal{L}_{\mathrm{REPA}} = -\frac{1}{T}\sum_{t=1}^{T} \frac{\big\langle h_\
 
 为避免陷入十几款模型的参数泥潭，我们把 2022～2026 年的文本到音效（T2A）系统按**三代范式跃迁**分组收束（完整多维跑分与 `L06/L17/L19` 许可细则归口第 14 章 §14.5 与 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）：
 
+> **本章开源许可代码速查提示（`L06 / L10 / L13 / L17 / L18 / L19 / L20`）**：`L06` 表示仅限非商业研究权重（如 CC-BY-NC-4.0）；`L10/L13/L17/L18` 表示带年营收上限、地域禁区或自定义商业条款的开源权重（如 `LTX-2 < USD 10M ARR`、`Stable Audio < USD 1M ARR`、`HunyuanVideo-Foley` 禁欧盟/英国/韩国）；`L19` 表示广播/野生音效语料引发的非商业许可污染；`L20` 表示同门模型变体之间的分层授权差异。完整四层核验表见[第 1 章 §1.4.5 四层开源许可速查卡](01_problem-definition.md#sec-1-4-5)。
+
 **第一代：离散编解码器（自回归 → 掩码并行）**
 
 | 代表模型 | 核心表示与生成主干 | 关键突破与局限 |
@@ -329,7 +334,14 @@ $$\begin{aligned}
 - **MERT**（`arXiv:2306.00107`）：采用**双教师掩码预测**——一个 RVQ 声学教师捕获音色与织体，另一个**恒定 Q 变换（CQT）**音乐教师专门蒸馏对数频率轴上的半音音高与和声关系（亦被 ACE-Step 选作 REPA 教师）。
 - **MuQ**（`arXiv:2501.01108`）：通过梅尔残差向量量化（Mel-RVQ）自监督学习音乐表征，配对对比模型 **MuQ-MuLan** 实现音乐-文本精准对齐。
 
+在此基础上，音乐理解模型从伪标注字幕起步，逐步补齐局部乐段时间戳定位，并收敛至带思维链与强化学习的乐理推理旗舰（完整模型谱系见 [HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)）。
+
+<details>
+<summary>📚 扩展阅读：音乐理解模型早期演进谱系（LP-MusicCaps 至 Music-Flamingo）</summary>
+
 在此基础上，音乐理解模型经历了清晰的三步演进：早期由伪标注自举语料 **LP-MusicCaps**（`arXiv:2307.16372`）与问答模型 **MU-LLaMA**（`arXiv:2308.11276`）起步，中期经由带时间戳乐段描述 **FUTGA**（`arXiv:2407.20445`）打通局部结构定位，最终在 2025 年末演进为深度乐理推理旗舰 **Music-Flamingo**（NVIDIA & UMD, `arXiv:2511.10289`）。
+
+</details>
 
 Music-Flamingo 在 Audio Flamingo 3 统一主干上引入旋转时间编码（Rotary Time Embeddings），先借助 `MF-Skills`（和声、曲式、音色、歌词与文化语境）及 `MF-Think` 乐理思维链冷启动，再通过 GRPO 强化学习后训练（算法推导见第 10 章），在十余项音乐推理基准上实现显著跃升。
 
@@ -390,6 +402,16 @@ $$-125\ \mathrm{ms} \;\le\; \Delta_{\mathrm{AV}} = t_{\mathrm{video}} - t_{\math
 > | **ITU-R BT.1359-1（可接受上限）** | **$[-185,\; +90]\ \mathrm{ms}$** | $[-90,\; +185]\ \mathrm{ms}$ | 远景环境声与宽容流媒体容错边界 |
 >
 > 记忆口诀：**负值 = 声滞后（宽容至 `-125 ms`），正值 = 声超前（严控在 `+45 ms`）**。工程验收必须报告带符号偏移，避免用绝对值掩盖“声先于画”的严重早响缺陷。
+
+> **物理直觉与 5 帧 `@ 25 Hz` 互相关手算自检（声速滞后 vs. 声先于画穿帮）**：在室温空气中，声速约为 $c_{\mathrm{sound}} \approx 343\ \mathrm{m/s}$。站在 $10\ \mathrm{m}$ 外观看铁锤敲击时，光线几乎瞬间抵达（约 $33.3\ \mathrm{ns}$），声音则天然滞后 $10 / 343 \approx 29.2\ \mathrm{ms}$ 才传到耳朵。正因大脑长期适应“声略晚于画”，ITU-R BT.1359 才会呈现明显不对称：声滞后（$\Delta_{\mathrm{AV}} < 0$，滞后量 $\tau_{\mathrm{lag}} = -\Delta_{\mathrm{AV}} > 0$）可容忍至 **$-125\ \mathrm{ms}$**，而声超前（$\Delta_{\mathrm{AV}} > 0$，还没撞上就先响）超过 **$+45\ \mathrm{ms}$** 就会触发违和感。
+>
+> 取一段 $25\ \mathrm{Hz}$（每帧 $40\ \mathrm{ms}$）的 5 帧脉冲序列：光流视觉撞击 $\mathbf{v}_{\mathrm{vis}} = [0, 1, 0, 0, 0]$（第 `1` 帧，$t = 40\ \mathrm{ms}$），生成拟音起音 $\mathbf{a}_{\mathrm{aud}} = [0, 0, 0, 1, 0]$（第 `3` 帧，$t = 120\ \mathrm{ms}$）。逐一滑动计算离散互相关 $C[\Delta k] = \sum_\ell v_{\mathrm{vis}}[\ell]\,a_{\mathrm{aud}}[\ell + \Delta k]$：
+>
+> | 候选帧移 $\Delta k$ | $-2$（$-80\ \mathrm{ms}$） | $-1$（$-40\ \mathrm{ms}$） | $0$（$0\ \mathrm{ms}$） | $+1$（$+40\ \mathrm{ms}$） | **$+2$（$+80\ \mathrm{ms}$）** |
+> |---|---:|---:|---:|---:|---:|
+> | 离散互相关 $C[\Delta k]$ | $0$ | $0$ | $0$ | $0$ | **$1$（峰值）** |
+>
+> 峰值落在 $\Delta k^* = +2$ 帧，即声滞后 $\tau_{\mathrm{lag}} = +80\ \mathrm{ms}$（`|DeSync| = 0.080 s`），换算为本书统一 ITU-R 符号是 **$\Delta_{\mathrm{AV}} = -80\ \mathrm{ms}$**，稳稳落在 `[-125, +45] ms` 安全窗内；若同样 `80 ms` 偏移反向变成**声超前**（$\tau_{\mathrm{lag}} = -80\ \mathrm{ms}$、$\Delta_{\mathrm{AV}} = +80\ \mathrm{ms} > +45\ \mathrm{ms}$），人耳就会立刻听出“锤子未落先响”的早响穿帮。
 
 #### 2. 起始点包络互相关 `DeSync` 估计与亚帧抛物线细化
 
@@ -460,7 +482,7 @@ OmniForcing 在全局前缀加入可学习的**音频汇聚 token（Audio Sink T
 
 **画面里没有门，能否提前听见关门声？** 视频拟音（V2A）既要跟随可见动作，也要给剪辑师留出安排画外音的空间。[StemCue](https://arxiv.org/html/2612.17710v1) 在共享视频特征上独立生成各声轨，逐帧区分“发声”“静音”“未指定”。例如只让拟音轨提前响，背景轨保持未指定。验收时分开数该响却漏掉的帧和该静却发声的帧。论文用 9 秒、16 kHz 的后期临时音轨验证，长片连续性仍需另测。
 
-1. **早期语义桥接与适配器阶段（2023～2024）**。**V2A-Mapper**（`2308.09300`）用回归式或生成式映射器把 CLIP 视觉表示转换为伪 CLAP 音频嵌入，再由 AudioLDM 生成声音。**Seeing and Hearing**（`2402.17723`）借 ImageBind 在推理时引导音视频潜表示对齐。**FoleyCrafter**（`arXiv:2407.01494`）给预训练 T2A 模型加入语义适配器和含起音检测器的时间控制器。**MultiFoley**（`2411.17698`）支持用视频、文本和可选的参考音频控制 48 kHz 拟音。
+1. **早期语义桥接与适配器阶段（2023～2024）**：该阶段多在预训练文本到音效（T2A）主干外挂视觉语义映射器与起音控制器，虽能生成基础拟音，但跨模态对齐精度受限于冻结主干（完整对照见 [HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)）。
 2. **多模态联合流匹配与通用条件融合（2024 末～2025）**：
    - **MMAudio**（Cheng 等，`arXiv:2412.15322`）：打破“音视频配对语料过小”的瓶颈，用 **MM-DiT** 在海量音频-文本与音视频数据上从零联合训练 OT-CFM。视觉端采用双速编码：**8 FPS CLIP** 捕获全局语义，**Synchformer**（`arXiv:2401.16423`）接收 25 FPS 视频，在论文的 8 秒和 10 秒片段上输出 24 Hz 同步特征，经逐帧 AdaLN 与式 `(8-16)` 缩放 RoPE 注入音频潜网格。在 `VGGSound` 上，`MMAudio-L-44.1kHz`（1.03B）将 `DeSync` 从 FoleyCrafter 的 `1.225 s` 压低至 **`0.442 s`**、`FD_PaSST` 由 `140.09` 降至 **`60.6`**（H100 预热后单样本耗时 `1.96 s`，不含磁盘读写；权重属 **`L06` CC-BY-NC-4.0**）。
    - **AudioX**（Tian 等，`arXiv:2503.10522`）：以多模态自适应融合（MAF）统一文本、视频、图像、音乐与音频任意组合条件生成音效与配乐，在 `VGGSound` V2A 取得 `FAD 1.15 / IS 11.69`（TV2A `IS 12.90`；须留意 **`L19` CC-BY-NC-4.0** 许可限制）。
@@ -469,6 +491,13 @@ OmniForcing 在全局前缀加入可学习的**音频汇聚 token（Audio Sink T
    - **Kling-Foley**（Wang 等，快手，`arXiv:2506.19774`）：用 MM-DiT 和条件流匹配生成拟音，以片段起点和时长控制输出，并公开评测集 **`Kling-Audio-Eval`**。作者指出，超过 20 秒的视频可能出现音画漂移。
    - **HunyuanVideo-Foley**（Shan 等，腾讯，`arXiv:2508.16930`）：在 48 kHz 连续 **DAC-VAE** 潜空间上构建“$N_1$ 层多模态融合块 + $N_2$ 层单模态音频块”混合 DiT，以 SigLIP-2 编码视频、CLAP 编码文本，并关键性引入式 `(8-9)` 的 **ATST-Frame REPA 对齐损失**抑制视觉梯度淹没声学细节。在 `Kling-Audio-Eval` 上取得 `FD_PANNs 6.07`、`PQ 6.12` 与 `DeSync 0.54 s`，并在 `MovieGen-Audio-Bench` 上以 `MOS-Q 4.14 / MOS-T 4.15` 显著超越基线。**合规红线（`L18`）**：其社区许可**明确禁止在欧盟、英国与韩国使用**并设 100M MAU 上限。
    - **Mirelo SFX 2.0（商业制作注记，2026-10）**：无公开论文，代表工业级 10 分钟长镜头锁帧拟音形态，支持**保留原片人声（Preserve Speech）**、负向提示抑制与 DAW 分轨导出。
+
+<details>
+<summary>📚 扩展阅读：早期 V2A 语义桥接与适配器代表模型（2023～2024）</summary>
+
+1. **早期语义桥接与适配器阶段（2023～2024）**。**V2A-Mapper**（`2308.09300`）用回归式或生成式映射器把 CLIP 视觉表示转换为伪 CLAP 音频嵌入，再由 AudioLDM 生成声音。**Seeing and Hearing**（`2402.17723`）借 ImageBind 在推理时引导音视频潜表示对齐。**FoleyCrafter**（`arXiv:2407.01494`）给预训练 T2A 模型加入语义适配器和含起音检测器的时间控制器。**MultiFoley**（`2411.17698`）支持用视频、文本和可选的参考音频控制 48 kHz 拟音。
+
+</details>
 
 下表汇总 2024～2026 年主流 V2A Foley 系统的架构机制、同口径核心指标与四层许可边界，详见 [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json) **`Matrix 7` 子表 A**、[`HB-02`](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md) §4.5/§5.3 及 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)：
 
@@ -791,7 +820,7 @@ $$\Delta Q_{\mathrm{Bo}k} = \mathbb{E}\!\left[Q_{j^*} - \bar{Q}\right] \approx \
 
 固定 $\mathbf{z}_\tau$，两种还原式分别给出 $\delta\hat{\mathbf{z}}_1=-(\sigma_\tau/\alpha_\tau)\delta\hat{\boldsymbol{\epsilon}}$ 与 $\delta\hat{\mathbf{z}}_1=-\sigma_\tau\delta\hat{\mathbf{v}}$。在 $\tau=0.05$ 处，绝对增益分别为 $12.7062$ 与 $0.9969$，二者之比才是 $1/\alpha_\tau\approx12.7455$，也等于整个分子受扰时的增益。到 $\tau=0.5$ 时噪声预测增益为 $1$。
 
-- **常见错误陷阱**：误把 $\mathrm{SNR}(\tau)$ 算成 $10\log_{10}(\alpha_\tau / \sigma_\tau)$ 忘记对幅值系数平方，导致 dB 值恰好少算一半（$-11.04\ \mathrm{dB}$）。
+- **常见错误陷阱**：误把 $\mathrm{SNR}(\tau)$ 算成 $10\log_{10}(\alpha_\tau / \sigma_\tau)$ 忘记对幅值系数平方，导致 dB 值恰好少算一半（错算为 $-11.04\ \mathrm{dB}$，而非 $-22.08\ \mathrm{dB}$）。
 - **工程启示**。$v$ 预测的反演式在零信噪比端点没有除零奇点，训练稳定性还取决于优化器与网络。
 
 </details>

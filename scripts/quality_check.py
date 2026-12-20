@@ -18,7 +18,9 @@ and anti-regression verifier covering:
 """
 from __future__ import annotations
 
+import hashlib
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import re
 import sys
@@ -102,6 +104,45 @@ def validate_chapter_exercise_anchors(
     if numbers and numbers != list(range(1, len(numbers) + 1)):
         errors.append(f"Non-monotonic exercise anchor numbering in {display}: {numbers}")
 
+def validate_monotonic_equation_tags(
+    tags: list[tuple[str, int, str]],
+    display: str,
+    errors: list[str],
+) -> None:
+    """Verify per-chapter equation tags use a uniform prefix and monotonic sequence (allowing a,b,... sub-tags)."""
+    if not tags:
+        return
+    tag_prefixes = {c for c, _, _ in tags}
+    if len(tag_prefixes) > 1:
+        errors.append(f"Mixed chapter prefixes in \\tag of {display}: {sorted(tag_prefixes)}")
+        return
+    prev_k, prev_sub = 0, ""
+    for c, k, sub in tags:
+        if sub == "":
+            if k != prev_k + 1:
+                errors.append(
+                    f"Non-monotonic \\tag numbering in {display}: "
+                    f"expected {c}-{prev_k + 1}, got {c}-{k}"
+                )
+            prev_k, prev_sub = k, ""
+        else:
+            valid_sub = (
+                prev_k >= 1
+                and k == prev_k
+                and (
+                    (prev_sub == "" and sub == "a")
+                    or (prev_sub != "" and ord(sub) == ord(prev_sub) + 1)
+                )
+            )
+            if not valid_sub:
+                prev_label = f"{c}-{prev_k}{prev_sub}" if prev_k >= 1 else "none"
+                errors.append(
+                    f"Non-monotonic \\tag numbering in {display}: "
+                    f"invalid sub-tag {c}-{k}{sub} after {prev_label}"
+                )
+            prev_k, prev_sub = k, sub
+
+
 DENYLISTED_ARXIV_IDS: tuple[str, ...] = (
     "1906.06735",
     "1909.06249",
@@ -153,7 +194,7 @@ LOCKFILE_REQUIRED_TEXT_FIELDS: tuple[str, ...] = (
     "commit_verified_date",
 )
 
-TAG_RE = re.compile(r"\\tag\{(\d+[a-z]?)-(\d+)\}")
+TAG_RE = re.compile(r"\\tag\{(\d+[a-z]?)-(\d+)([a-z]?)\}")
 ALL_TAG_RE = re.compile(r"\\tag\{([^}]+)\}")
 EXERCISE_ANCHOR_RE = re.compile(r'<a\s+id="(e\d{2}[a-z]?-\d{2})"[^>]*></a>')
 MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
@@ -327,7 +368,7 @@ class SiteDomInspector(HTMLParser):
             self.exercise_ids.add(elem_id)
         if t == "figure" and re.fullmatch(r"fig-\d+[a-z]?", elem_id):
             self.figure_ids.add(elem_id)
-        if re.fullmatch(r"eq-\d+[a-z]?-\d+", elem_id):
+        if re.fullmatch(r"eq-\d+[a-z]?-\d+[a-z]?", elem_id):
             self.equation_ids.add(elem_id)
 
         if t == "a" and "skip-link" in cls_tokens:
@@ -453,6 +494,11 @@ def verify_site_contract(
             referenced_wav_rels.update(hb_hits)
 
     if check_audio_wav_inventory:
+        ref_synth_wavs = {r for r in referenced_wav_rels if r.startswith("codes/chapters/")}
+        ref_real_voice_wavs = {r for r in referenced_wav_rels if r.startswith("assets/audio/real_voice/")}
+        ref_unknown_wavs = sorted(referenced_wav_rels - ref_synth_wavs - ref_real_voice_wavs)
+        if ref_unknown_wavs:
+            errors.append(f"Unrecognized audio WAV reference paths: {ref_unknown_wavs[:5]}")
         wav_files = sorted((root / "codes" / "chapters").glob("ch*/audio/*.wav"))
         if len(wav_files) < floors["min_audio_wavs"]:
             errors.append(
@@ -460,8 +506,8 @@ def verify_site_contract(
                 f"found {len(wav_files)}"
             )
         actual_wav_rels = {p.relative_to(root).as_posix() for p in wav_files}
-        missing_wavs = sorted(referenced_wav_rels - actual_wav_rels)
-        orphan_wavs = sorted(actual_wav_rels - referenced_wav_rels)
+        missing_wavs = sorted(ref_synth_wavs - actual_wav_rels)
+        orphan_wavs = sorted(actual_wav_rels - ref_synth_wavs)
         if missing_wavs or orphan_wavs:
             errors.append(
                 f"Audio WAV inventory mismatch vs chapter references "
@@ -470,6 +516,62 @@ def verify_site_contract(
         empty_wavs = [p.relative_to(root).as_posix() for p in wav_files if p.stat().st_size <= 44]
         if empty_wavs:
             errors.append(f"Empty/corrupt audio WAV files: {empty_wavs[:5]}")
+        rv_dir = root / "assets/audio/real_voice"
+        manifest_path = rv_dir / "MANIFEST.json"
+        if ref_real_voice_wavs or rv_dir.is_dir():
+            if not manifest_path.is_file():
+                errors.append(
+                    f"Missing assets/audio/real_voice/MANIFEST.json for real-voice clips: "
+                    f"{sorted(ref_real_voice_wavs)[:5]}"
+                )
+            else:
+                rv_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                clips = rv_manifest.get("clips", [])
+                allowed_real_voice = {
+                    "assets/audio/real_voice/" + c["file"] for c in clips if c.get("file")
+                }
+                unlisted_real_voice = sorted(ref_real_voice_wavs - allowed_real_voice)
+                if unlisted_real_voice:
+                    errors.append(
+                        f"Referenced real-voice WAV not listed in MANIFEST.json: "
+                        f"{unlisted_real_voice[:5]}"
+                    )
+                disk_rv_wavs = {
+                    "assets/audio/real_voice/" + p.name for p in rv_dir.glob("*.wav")
+                }
+                orphan_rv_wavs = sorted(disk_rv_wavs - allowed_real_voice)
+                if orphan_rv_wavs:
+                    errors.append(
+                        f"Orphan real-voice WAV on disk not listed in MANIFEST.json: "
+                        f"{orphan_rv_wavs[:5]}"
+                    )
+                for clip in clips:
+                    fname = clip.get("file", "")
+                    rel = f"assets/audio/real_voice/{fname}"
+                    fpath = root / rel
+                    lic = str(clip.get("license", ""))
+                    attr = str(clip.get("attribution", "")).strip()
+                    if not ("Public Domain" in lic or "CC0" in lic):
+                        errors.append(f"Real-voice clip {rel} lacks CC0/Public Domain license: {lic!r}")
+                    if not attr:
+                        errors.append(f"Real-voice clip {rel} lacks attribution in MANIFEST.json")
+                    if not fpath.is_file() or fpath.stat().st_size <= 44:
+                        errors.append(f"Missing/empty real-voice WAV file: {rel}")
+                        continue
+                    expected_bytes = clip.get("bytes")
+                    if expected_bytes is not None and fpath.stat().st_size != int(expected_bytes):
+                        errors.append(
+                            f"Real-voice WAV byte size mismatch for {rel}: "
+                            f"{fpath.stat().st_size} != {expected_bytes}"
+                        )
+                    expected_sha = clip.get("sha256")
+                    if expected_sha:
+                        actual_sha = hashlib.sha256(fpath.read_bytes()).hexdigest()
+                        if actual_sha != expected_sha:
+                            errors.append(
+                                f"Real-voice WAV SHA-256 mismatch for {rel}: "
+                                f"{actual_sha} != {expected_sha}"
+                            )
 
     if not (site_dir / "index.html").is_file():
         errors.append(f"Missing landing page: {site_label}/index.html")
@@ -517,7 +619,7 @@ def verify_site_contract(
     all_equation_ids: set[str] = set()
 
     for html_path in expected_pages:
-        rel = html_path.relative_to(ROOT).as_posix()
+        rel = html_path.relative_to(root).as_posix()
         if not html_path.is_file():
             errors.append(f"Missing site page: {rel}")
             continue
@@ -819,15 +921,9 @@ def check_chapters(manifest: dict, errors: list[str], *, root: Path = ROOT) -> t
             continue
         text = path.read_text(encoding="utf-8")
 
-        # Monotonic numeric \tag{c-k} (uniform chapter prefix + 1..N sequence)
-        numeric_tags = [(m.group(1), int(m.group(2))) for m in TAG_RE.finditer(text)]
-        if numeric_tags:
-            tag_prefixes = {p for p, _ in numeric_tags}
-            if len(tag_prefixes) > 1:
-                errors.append(f"Mixed chapter prefixes in \\tag of {display}: {sorted(tag_prefixes)}")
-            ks = [k for _, k in numeric_tags]
-            if ks != list(range(1, len(ks) + 1)):
-                errors.append(f"Non-monotonic \\tag numbering in {display}: {ks}")
+        # Monotonic numeric \tag{c-k[sub]} (uniform chapter prefix + monotonic sequence)
+        numeric_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in TAG_RE.finditer(text)]
+        validate_monotonic_equation_tags(numeric_tags, display, errors)
         total_tags += len(numeric_tags)
 
         # Unique & monotonic <a id="eXX-YY"></a> exercise anchors

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="e2c0b96daedc">
+<meta name="tutorial-source-digest" content="ba431c56a563">
 <title>附录 B · 学习路线、领域地图、六级排障树与综合实战 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -951,7 +951,7 @@ window.MathJax = {
 <tr>
 <td><strong>零基础初学者 / 语音系统工程师</strong></td>
 <td><strong>Track B（核心主干贯通轨）</strong></td>
-<td>Ch 0–14 核心主干 → <code>HB-07</code></td>
+<td>Ch 0–14 核心主干（第三篇推荐 <code>Ch09 → Ch11 → Ch10 → Ch12</code>）→ <code>HB-07</code></td>
 <td><code>约 6 周</code></td>
 </tr>
 <tr>
@@ -977,8 +977,8 @@ window.MathJax = {
 <li><strong>模块 1 · 入门与数学基石</strong>（零门槛 → 关卡 1A）：<a href="index.html">导读</a>、<a href="00a_quickstart.html">入门前哨</a>、<a href="00_math-foundations.html">第 0 章</a>（关卡 1A–1B，索引 2a–2b）、<a href="01_problem-definition.html">第 1 章</a>；配套 <code>quickstart_demo.py</code> 与 <code>E00</code>–<code>E01</code>。</li>
 <li><strong>模块 2 · 前端、编解码与全模态主干</strong>（关卡 1B → 2b）：<a href="02_acoustic-frontends-ssl.html">第 2 章</a>（前端/SSL）、<a href="03_neural-codecs-tokenizers.html">第 3 章</a>（Codec）、<a href="04_multistream-omni-architectures.html">第 4 章</a>（多流主干）；配套 <a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1</a>、<a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2</a> 与 <code>E02</code>–<code>E04</code>。</li>
 <li><strong>模块 3 · 核心语音与音视频任务</strong>（关卡 2b）：<a href="05_asr-translation-speaker.html">第 5 章</a>（ASR/同传）、<a href="06_tts-speech-generation.html">第 6 章</a>（TTS/克隆）、<a href="07_audio-understanding-reasoning.html">第 7 章</a>（理解/推理）、<a href="08_music-sfx-av-generation.html">第 8 章</a>（音乐/音效/AV）；配套 <a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3</a> 与 <code>E05</code>–<code>E08</code>。</li>
-<li><strong>模块 4 · 数据工程与多模态后训练</strong>（关卡 2b + 3）：<a href="09_data-engineering-and-multimodal-pretraining.html">第 9 章</a>（数据工程/预训练）、<a href="10_sft-preference-and-audio-rl.html">第 10 章</a>（SFT 与音频 RL）；配套 <a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5</a> 与 <code>E09</code>–<code>E10</code>。</li>
-<li><strong>模块 5 · 全双工、智能体、Serving 与评测选型</strong>（关卡 2b + 3）：<a href="11_full-duplex-dialogue.html">第 11 章</a>（全双工）、<a href="12_voice-agent-engineering.html">第 12 章</a>（Voice Agent 与经济学）、<a href="13_streaming-serving-edge.html">第 13 章</a>（Serving/量化）、<a href="14_evaluation-benchmarks-selection.html">第 14 章</a>（四红线/选型）；配套 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4</a>、<a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6</a> 与 <code>E11</code>–<code>E14</code>。</li>
+<li><strong>模块 4 · 数据工程与多模态后训练</strong>（关卡 2b + 3；第三篇推荐因果顺序 <code>Ch09 → Ch11 → Ch10 → Ch12</code>）：<a href="09_data-engineering-and-multimodal-pretraining.html">第 9 章</a>（数据工程/预训练）、<a href="10_sft-preference-and-audio-rl.html">第 10 章</a>（SFT 与音频 RL，建议先读 <code>Ch11</code>）；配套 <a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5</a> 与 <code>E09</code>–<code>E10</code>。</li>
+<li><strong>模块 5 · 全双工、智能体、Serving 与评测选型</strong>（关卡 2b + 3；<code>Ch11</code> 仅需关卡 2b）：<a href="11_full-duplex-dialogue.html">第 11 章</a>（全双工）、<a href="12_voice-agent-engineering.html">第 12 章</a>（Voice Agent 与经济学）、<a href="13_streaming-serving-edge.html">第 13 章</a>（Serving/量化）、<a href="14_evaluation-benchmarks-selection.html">第 14 章</a>（四红线/选型）；配套 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4</a>、<a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6</a> 与 <code>E11</code>–<code>E14</code>。</li>
 <li><strong>模块 6 · 五大扩展专题与三篇附录</strong>（关卡 3 按需）：<a href="15_spatial-array-enhancement-bridge.html">第 15 章</a>（空间阵列）、<a href="16_continuous-and-diffusion-audio-lm.html">第 16 章</a>（连续/扩散）、<a href="17_safety-watermarking-privacy.html">第 17 章</a>（安全水印）、<a href="18_embodied-av-avatars-gui-agents.html">第 18 章</a>（具身 AV）、<a href="19_clinical-neuro-and-scientific-acoustics.html">第 19 章</a>（临床、神经与科学声学）、<a href="20_appendix-symbols-math.html">附录 A</a> / 本附录 / <a href="22_appendix-advanced-math.html">附录 C</a>；配套 <code>E15</code>–<code>E19</code>、<code>verify_appendix_a.py</code>、<code>verify_appendix_b.py</code> 与 <code>verify_gate3.py</code>。</li>
 </ul>
 <p>下表将全部 <strong>8 篇 Layer-2 源码与实战手册（<code>HB-00</code>～<code>HB-07</code>）</strong>绑定到对应学习节点，帮助读者从纯 NumPy 原理核平滑过渡到真实 GPU 生产仓库：</p>
@@ -2304,7 +2304,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="20_appendix-symbols-math.html">← 附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱</a><a href="22_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅） →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>e2c0b96daedc</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ba431c56a563</code></div>
     </footer>
   </main>
   </div>
@@ -3163,7 +3163,7 @@ $$</p>
     for (const {c, svg} of items) {
       const anchor = c.closest(".equation-anchor");
       const pair = anchor && measureLabeledEquation(svg);
-      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+[a-z]?$/.test(anchor.id)) continue;
       const width = c.clientWidth;
       if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
       const oldWidth = svg.style.width;

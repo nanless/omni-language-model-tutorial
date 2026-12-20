@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ebd6f3483815">
+<meta name="tutorial-source-digest" content="e7d54bd5d998">
 <title>Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -904,7 +904,11 @@ window.MathJax = {
 <p>Step into a virtual recording studio and you immediately meet three auditory tasks wholly distinct from speech alone. First, synthesizing full-band sound effects from a prompt like <em>"a glass shattering on tile during a midnight storm."</em> Second, turning lyrics and style tags into a four-minute stereo song with structured verses, choruses, intelligible vocals, and tight accompaniment. Third, scoring a silent video with millisecond-locked Foley—or isolating a single instrument from a dense mix using text, a visual mask, or timestamp spans.</p>
 <p>Chapters 5–7 covered speech recognition, speech synthesis, and audio understanding. This chapter closes Part II with <strong>music, sound effects (SFX), native joint audio-video generation, and prompted separation</strong>. One unifying architectural thread ties the entire chapter together: why non-speech generation shifted decisively from 2D U-Net latent diffusion to Diffusion Transformers (DiT) powered by <code>AdaLN-Zero</code> and optimal-transport conditional flow matching (OT-CFM), and how that continuous foundation scales to full-length songs, joint audio-video diffusion, and mixture-consistent dual-stem separation.</p>
 <blockquote>
-<p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter belongs to <strong>Gate 2b</strong> and assumes <a href="00_math-foundations.html">Chapter 0</a>'s STFT/Mel and attention/RoPE, <a href="06_tts-speech-generation.html#sec-6-2">Chapter 6 §6.2</a>'s OT-CFM straight flows, Euler/Midpoint ODE solvers, and CFG, plus Chapter 3's continuous VAEs and neural codecs. The <strong>core required track</strong> covers §8.1, §8.2.1–§8.2.2, <strong>§8.3 (V2A Foley &amp; Native Joint Audio-Video Generation)</strong>, §8.4, and §8.5; on a first pass, readers need only skip <code>[★★ Advanced]</code> §8.2.3. All 16 pure-NumPy, zero-GPU verification experiments reside in <a href="../codes/chapters/ch08/chapter08_experiments.py"><code>chapter08_experiments.py</code></a>.</p>
+<p><strong>Prerequisites &amp; Dual-Track Reading Guide (First Pass vs. Deep Dive)</strong>: This chapter belongs to <strong>Gate 2b</strong> and assumes <a href="00_math-foundations.html">Chapter 0</a>'s STFT/Mel and attention/RoPE, <a href="06_tts-speech-generation.html#sec-6-2">Chapter 6 §6.2</a>'s OT-CFM straight flows, Euler/Midpoint ODE solvers, and CFG, plus Chapter 3's continuous VAEs and neural codecs. All 16 pure-NumPy, zero-GPU verification experiments reside in <a href="../codes/chapters/ch08/chapter08_experiments.py"><code>chapter08_experiments.py</code></a>.</p>
+<ul>
+<li><strong>🌱 First-Pass Core Track</strong>: §8.1 (DiT AdaLN-Zero, $v$-prediction, and Dual-CFG), §8.2.1–§8.2.2 (long-form music frame-rate budgets and full-song architectures), §8.3.1–§8.3.3 (AV sync tolerance windows, MMAudio, and JAVG), and §8.4.2–§8.4.3 (SAM Audio prompted separation and SI-SDR).</li>
+<li><strong>🔬 Second-Pass Advanced &amp; Lineage Reading</strong>: <code>[★★ Advanced]</code> §8.2.3 (symbolic alignment and mastering), collapsed early-stage model lineages across subsections, plus companion handbooks <a href="research/02_asr_tts_and_omni_models.html">HB-02</a> / <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>.</li>
+</ul>
 <p><strong>Companion Handbooks &amp; Browser Labs</strong>: Check <a href="research/02_asr_tts_and_omni_models.html">HB-02</a> for generative backbone source anatomy and <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a> for music and SFX dataset licensing boundaries; compare OT-CFM straight ODE trajectories against curved paths and high-CFG metallic overshoot in <a href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">Lab 3</a>, and verify 3D <code>TMRoPE</code> audio-video frame synchronization in <a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2</a>.</p>
 <p><strong>Minimal Operational Metric Box #3 (Music, SFX, Audio-Video Generation, and Separation)</strong>: Anchor the five operational metrics recurring throughout this chapter; full definitions, splits, and the four Audio Evaluation Red Lines appear in <strong>Chapter 14</strong> and <strong>Appendix C §22.3</strong>.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Metric / Direction)"><table>
@@ -1072,6 +1076,9 @@ window.MathJax = {
 </ol>
 <h3 id="sec-8-1-4">8.1.4 Three-Generation SFX Architecture Lineage (AudioGen to ThinkSound)</h3>
 <p>Rather than wading through a dozen raw model specs, organize 2022–2026 text-to-audio (T2A) systems into <strong>three generational paradigm shifts</strong> (full multi-metric tables and <code>L06/L17/L19</code> license details live in Chapter 14 §14.5 and <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>):</p>
+<blockquote>
+<p><strong>Chapter License Code Legend (<code>L06 / L10 / L13 / L17 / L18 / L19 / L20</code>)</strong>: <code>L06</code> marks non-commercial research-only weights (e.g., CC-BY-NC-4.0); <code>L10/L13/L17/L18</code> mark revenue caps, geographic bans, or custom commercial terms (e.g., <code>LTX-2 &lt; USD 10M ARR</code>, <code>Stable Audio &lt; USD 1M ARR</code>, <code>HunyuanVideo-Foley</code> EU/UK/KR ban); <code>L19</code> flags non-commercial contamination from broadcast/wild SFX corpora; and <code>L20</code> marks tiered licensing across sibling model variants. See the full four-tier table in <a href="01_problem-definition.html#sec-1-4-5">Chapter 1 §1.4.5</a>.</p>
+</blockquote>
 <p><strong>Generation 1: Discrete Codecs (Autoregressive → Parallel Masked)</strong></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Representative Model / Representation &amp; Backbone)"><table>
 <thead>
@@ -1293,7 +1300,11 @@ window.MathJax = {
 <li><strong>MERT</strong> (<code>arXiv:2306.00107</code>): uses <strong>dual-teacher masked prediction</strong>—an RVQ acoustic teacher for timbre/texture and a <strong>Constant-Q Transform (CQT)</strong> music teacher distilling log-frequency semitone pitch and harmony (also used by ACE-Step's REPA loss).</li>
 <li><strong>MuQ</strong> (<code>arXiv:2501.01108</code>): learns music representations via Mel-RVQ self-supervision, paired with contrastive <strong>MuQ-MuLan</strong> for music-text alignment.</li>
 </ul>
+<p>Music understanding progressed from pseudo-labeled captioning through timestamped structural descriptions to chain-of-thought music-theory reasoning flagships (full lineage in <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>).</p>
+<details class="tutorial-disclosure">
+<summary>📚 Extended Reading: Early Music-Understanding Model Lineage (LP-MusicCaps to Music-Flamingo)</summary>
 <p>Music understanding progressed cleanly in three steps: pseudo-labeled captioning <strong>LP-MusicCaps</strong> (<code>arXiv:2307.16372</code>) and QA model <strong>MU-LLaMA</strong> (<code>arXiv:2308.11276</code>), timestamped structural captioning <strong>FUTGA</strong> (<code>arXiv:2407.20445</code>), and deep music-theory reasoning flagship <strong>Music-Flamingo</strong> (NVIDIA &amp; UMD, <code>arXiv:2511.10289</code>).</p>
+</details>
 <p>Built on Audio Flamingo 3 with Rotary Time Embeddings, Music-Flamingo cold-starts on <code>MF-Skills</code> (harmony, form, timbre, lyrics, cultural context) and <code>MF-Think</code> music-theory CoT before GRPO RL post-training (algorithms in Chapter 10), delivering broad gains across over a dozen music-reasoning benchmarks.</p>
 <h4 id="sec-2-3">2. The Perceptual Rift Between Symbolic Scores (ABC/MIDI) and Raw-Audio MLLMs</h4>
 <p>Contrasting <strong>ChatMusician</strong> (<code>arXiv:2402.16153</code>, teaching text LLaMA-2 symbolic music theory and composition via <strong>ABC notation</strong>) with raw-audio MLLMs like <strong>Music-Flamingo</strong> reveals a fundamental divide:</p>
@@ -1377,6 +1388,31 @@ window.MathJax = {
 </tbody>
 </table></div>
 <p><strong>Mnemonic</strong>: <strong>Negative = audio lags (wider tolerance to <code>-125 ms</code>); Positive = audio leads (strict cap at <code>+45 ms</code>)</strong>. Evaluators must always report signed offsets so unsigned magnitudes never hide severe early-audio glitches.</p>
+<p><strong>Physical Intuition &amp; 5-Frame <code>@ 25 Hz</code> Cross-Correlation Check (Acoustic Lag vs. Pre-Echo Failure)</strong>: In air at room temperature, sound travels at $c_{\mathrm{sound}} \approx 343\ \mathrm{m/s}$. Watching a hammer strike from $10\ \mathrm{m}$ away, light arrives almost instantaneously (~$33.3\ \mathrm{ns}$) while sound lags naturally by $10 / 343 \approx 29.2\ \mathrm{ms}$. Because human perception evolved for sound trailing light, ITU-R BT.1359 is strongly asymmetric: audio <em>lagging</em> video ($\Delta_{\mathrm{AV}} \lt  0$, lag $\tau_{\mathrm{lag}} = -\Delta_{\mathrm{AV}} > 0$) is tolerated down to <strong>$-125\ \mathrm{ms}$</strong>, whereas audio <em>leading</em> video ($\Delta_{\mathrm{AV}} > 0$, hearing a strike before seeing it) triggers annoyance past <strong>$+45\ \mathrm{ms}$</strong>.</p>
+<p>Consider a 5-frame sequence at $25\ \mathrm{Hz}$ ($40\ \mathrm{ms}$/frame): visual optical-flow impact $\mathbf{v}_{\mathrm{vis}} = [0, 1, 0, 0, 0]$ (frame <code>1</code>, $t = 40\ \mathrm{ms}$) and generated Foley onset $\mathbf{a}_{\mathrm{aud}} = [0, 0, 0, 1, 0]$ (frame <code>3</code>, $t = 120\ \mathrm{ms}$). Computing discrete cross-correlation $C[\Delta k] = \sum_\ell v_{\mathrm{vis}}[\ell]\,a_{\mathrm{aud}}[\ell + \Delta k]$ across candidate shifts:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Candidate Shift / ())"><table>
+<thead>
+<tr>
+<th scope="col">Candidate Shift $\Delta k$</th>
+<th scope="col" style="text-align: right;">$-2$ ($-80\ \mathrm{ms}$)</th>
+<th scope="col" style="text-align: right;">$-1$ ($-40\ \mathrm{ms}$)</th>
+<th scope="col" style="text-align: right;">$0$ ($0\ \mathrm{ms}$)</th>
+<th scope="col" style="text-align: right;">$+1$ ($+40\ \mathrm{ms}$)</th>
+<th scope="col" style="text-align: right;"><strong>$+2$ ($+80\ \mathrm{ms}$)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cross-Correlation $C[\Delta k]$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;">$0$</td>
+<td style="text-align: right;"><strong>$1$ (peak)</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>The peak lands at $\Delta k^* = +2$ frames, giving acoustic lag $\tau_{\mathrm{lag}} = +80\ \mathrm{ms}$ (<code>|DeSync| = 0.080 s</code>) and unified ITU-R offset <strong>$\Delta_{\mathrm{AV}} = -80\ \mathrm{ms}$</strong>—comfortably inside <code>[-125, +45] ms</code>. Flipping the same <code>80 ms</code> error into <strong>audio lead</strong> ($\tau_{\mathrm{lag}} = -80\ \mathrm{ms}$, $\Delta_{\mathrm{AV}} = +80\ \mathrm{ms} > +45\ \mathrm{ms}$) immediately fails perception as jarring pre-echo ("hammer heard before impact").</p>
 </blockquote>
 <h4 id="sec-2-4">2. Onset Cross-Correlation <code>DeSync</code> and Sub-Frame Parabolic Refinement</h4>
 <p><strong>Start with a 6-frame hand example</strong>. At $f_r = 100\ \mathrm{Hz}$ ($10\ \mathrm{ms}$/frame), let a visual strike occur at frame <code>2</code>, $\mathbf{v} = [0, 0, 1, 0, 0, 0]$, and a wood knock arrive $20\ \mathrm{ms}$ late at frame <code>4</code>, $\mathbf{a} = [0, 0, 0, 0, 1, 0]$.</p>
@@ -1410,7 +1446,7 @@ window.MathJax = {
 </ol>
 <blockquote>
 <p><strong>Audition Comparison (Shared Export Gain <code>0.5307</code>, Embedded <code>2.6 kHz</code> Visual-Beat Click Cue; lower volume first)</strong>: Synthesized deterministically by <a href="../codes/chapters/ch08/examples/generate_ch08_audio.py"><code>generate_ch08_audio.py</code></a> at $16\ \mathrm{kHz}$ with crisp <strong><code>2.6 kHz</code> visual-beat clicks</strong> at <strong><code>[0.40, 1.00, 1.60, 2.20] s</code></strong> layered with wooden Foley knocks (verified via <code>MANIFEST.json</code> and <code>--check</code>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Audio Clip (2.56 s, 16 kHz) / RMS / Peak (dBFS))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Audio Clip (2.56 s, 16 kHz) / RMS / Peak (dBFS))"><table>
 <thead>
 <tr>
 <th scope="col">Audio Clip (2.56 s, 16 kHz)</th>
@@ -1438,7 +1474,7 @@ window.MathJax = {
 <h3 id="sec-8-3-2">8.3.2 Synchronized V2A Foley Dubbing: From Semantic Adapters to MMAudio, ThinkSound, Kling-Foley, and HunyuanVideo-Foley</h3>
 <p><strong>Can a door slam before the door appears?</strong> Video-to-audio generation (V2A) must accommodate off-screen cues. <a href="https://arxiv.org/html/2612.17710v1">StemCue</a> generates stems independently from shared video features. Each frame can be active, silent or unspecified. An editor can cue the slam early while leaving the background timeline unspecified. Count missed activity separately from sound in requested silence. The study targets 9-second, 16 kHz temporary tracks for post-production. Long-form continuity needs separate testing.</p>
 <ol>
-<li><strong>Early semantic bridges and adapters (2023–2024)</strong>. <strong>V2A-Mapper</strong> (<code>2308.09300</code>) uses a regression or generative mapper to turn CLIP visual features into a pseudo CLAP audio embedding for AudioLDM. <strong>Seeing and Hearing</strong> (<code>2402.17723</code>) uses ImageBind to guide audio and video latent alignment at inference. <strong>FoleyCrafter</strong> (<code>arXiv:2407.01494</code>) adds a semantic adapter and a temporal controller with an onset detector to a pretrained text-to-audio model. <strong>MultiFoley</strong> (<code>2411.17698</code>) supports video, text and optional reference audio for 48 kHz Foley generation.</li>
+<li><strong>Early semantic bridges and adapters (2023–2024)</strong>: These systems attached visual semantic mappers and onset controllers onto frozen text-to-audio backbones, proving feasibility while inheriting synchronization limits from decoupled training (full comparison in <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>).</li>
 <li><strong>Multimodal flow-matching synchronization and CoT planning (late 2024–2025)</strong>:<ul>
 <li><strong>MMAudio</strong> (Cheng et al., <code>arXiv:2412.15322</code>): overcame scarce paired AV data by jointly training an <strong>MM-DiT</strong> with OT-CFM across large audio-text and AV corpora. CLIP samples video at <strong>8 FPS</strong> for semantics. <strong>Synchformer</strong> (<code>arXiv:2401.16423</code>) takes 25 FPS input and produces 24 Hz synchronization features on the paper’s 8 s and 10 s clips. MMAudio uses framewise AdaLN and scaled RoPE (<a class="eq-ref" href="#eq-8-16">Eq. (8-16)</a>). On <code>VGGSound</code>, <code>MMAudio-L-44.1kHz</code> (1.03B) slashes <code>DeSync</code> from FoleyCrafter's <code>1.225 s</code> down to <strong><code>0.442 s</code></strong> and <code>FD_PaSST</code> from <code>140.09</code> to <strong><code>60.6</code></strong> in <code>1.96 s</code> per sample on an H100 after warm-up, excluding disk I/O (<strong><code>L06</code> CC-BY-NC-4.0 weights</strong>).</li>
 <li><strong>AudioX</strong> (Tian et al., <code>arXiv:2503.10522</code>): unifies text, video, image, music, and audio prompts via Multimodal Adaptive Fusion (<code>MAF</code>), reaching <code>VGGSound</code> V2A <code>FAD 1.15 / IS 11.69</code> and TV2A <code>IS 12.90</code> (<strong><code>L19</code> CC-BY-NC-4.0</strong>).</li>
@@ -1452,8 +1488,14 @@ window.MathJax = {
 </ul>
 </li>
 </ol>
+<details class="tutorial-disclosure">
+<summary>📚 Extended Reading: Early V2A Semantic-Bridge & Adapter Lineage (2023–2024)</summary>
+<ol>
+<li><strong>Early semantic bridges and adapters (2023–2024)</strong>. <strong>V2A-Mapper</strong> (<code>2308.09300</code>) uses a regression or generative mapper to turn CLIP visual features into a pseudo CLAP audio embedding for AudioLDM. <strong>Seeing and Hearing</strong> (<code>2402.17723</code>) uses ImageBind to guide audio and video latent alignment at inference. <strong>FoleyCrafter</strong> (<code>arXiv:2407.01494</code>) adds a semantic adapter and a temporal controller with an onset detector to a pretrained text-to-audio model. <strong>MultiFoley</strong> (<code>2411.17698</code>) supports video, text and optional reference audio for 48 kHz Foley generation.</li>
+</ol>
+</details>
 <p>The table below summarizes V2A Foley architectures, same-harness benchmarks from <a href="../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> <strong><code>Matrix 7</code> (Sub-table A)</strong>, GPU recipes in <a href="research/02_asr_tts_and_omni_models.html"><code>HB-02</code></a> §4.5/§5.3, and four-layer license bounds:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (V2A Foley System / Year &amp; arXiv)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (V2A Foley System / Year &amp; arXiv)"><table>
 <thead>
 <tr>
 <th scope="col">V2A Foley System</th>
@@ -1536,7 +1578,7 @@ window.MathJax = {
 </ol>
 <h4 id="sec-2-5">2. Commercial and Open-Weight JAVG Landscape (2025–2026)</h4>
 <p>The table below contrasts flagship closed and open JAVG systems across architecture, synchronization, and commercial licensing:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Representative System / Date &amp; Source)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Representative System / Date &amp; Source)"><table>
 <thead>
 <tr>
 <th scope="col">Representative System</th>
@@ -1633,7 +1675,7 @@ window.MathJax = {
 <li><strong>② Dual-Track Flow-Matching DiT (500M / 1B / 3B)</strong>: Concatenates all four 25 Hz frame-aligned streams along channels, injects T5 text via per-layer Cross-Attention, and adds early/mid-layer auxiliary AED alignment loss.</li>
 <li><strong>③ Channel Split → Dual 48 kHz Wave Decode &amp; Best-of-$k$ Rerank</strong>: Splits output $\hat{\mathbf{x}}_1$ (<code>256d</code>) into 48 kHz target (keyboard) and residual (clean vocals), then reranks default $k = 8$ draws via reference-free <strong>SAJ + CLAP</strong>; see <a href="research/02_asr_tts_and_omni_models.html"><code>HB-02</code></a> §4.5/§5.3 for GPU recipes.</li>
 </ul>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Conditioning Input / Front-End Encoder)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Conditioning Input / Front-End Encoder)"><table>
 <thead>
 <tr>
 <th scope="col">Conditioning Input</th>
@@ -1710,7 +1752,7 @@ window.MathJax = {
 </ol>
 <blockquote>
 <p><strong>Audition Comparison (4 Tracks, Shared Export Gain <code>0.7879</code>; lower volume first, no autoplay)</strong>: Synthesized by <a href="../codes/chapters/ch08/examples/generate_ch08_audio.py"><code>generate_ch08_audio.py</code></a> at $16\ \mathrm{kHz}$ showing harmonic chords + percussion residual = linear mix and blind dual-stem conserving separation (zero ground-truth leakage):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Audio Clip / Shared Gain)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Audio Clip / Shared Gain)"><table>
 <thead>
 <tr>
 <th scope="col">Audio Clip</th>
@@ -1765,7 +1807,7 @@ window.MathJax = {
 <h2 id="sec-8-5">8.5 Failure Boundaries and 16 Exercises (E08-01 to E08-16)</h2>
 <h3 id="sec-8-5-1">8.5.1 Master Table of Core Mechanism Failure Boundaries</h3>
 <p>Review this quick-reference ledger of falsifiable failure boundaries across Chapter 8's four generative and separation pillars:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Mechanism Module / Operating Premise)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Mechanism Module / Operating Premise)"><table>
 <thead>
 <tr>
 <th scope="col">Mechanism Module</th>
@@ -1807,7 +1849,7 @@ window.MathJax = {
 .venv/bin/python -m codes.chapters.ch08.examples.generate_ch08_audio --check
 </code></pre>
 <p>All 16 exercises keep stable IDs (preserving cross-chapter anchors) and follow a <strong>four-tier progressive roadmap</strong>. Start with the 5-minute pencil-and-paper warm-ups, then step through core derivations, zero-GPU labs, and frontier audio-visual separation challenges:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Progressive Tier / Recommended IDs)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Progressive Tier / Recommended IDs)"><table>
 <thead>
 <tr>
 <th scope="col">Progressive Tier</th>
@@ -1917,7 +1959,7 @@ window.MathJax = {
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <p><strong>Step 2 · Zero-GPU Solver Comparison</strong> (verified via <code>E08-03</code>): The curved VP arc reaches tortuosity <strong><code>1.026693</code></strong> and curvature <strong><code>0.462397</code></strong>, giving:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (ODE Solver &amp; Steps / Curved VP Endpoint Error)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (ODE Solver &amp; Steps / Curved VP Endpoint Error)"><table>
 <thead>
 <tr>
 <th scope="col">ODE Solver &amp; Steps</th>
@@ -1994,7 +2036,7 @@ window.MathJax = {
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <p>With $w_1 = 3.0$, base $\mathbf{v}_0 + 3\Delta\mathbf{v}_1 = (2.0, 1.1, 0.15, -0.25)^\top$:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Second-Modality Scale / Combined Velocity)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Second-Modality Scale / Combined Velocity)"><table>
 <thead>
 <tr>
 <th scope="col">Second-Modality Scale $w_2$</th>
@@ -2318,7 +2360,7 @@ $$</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <p><strong>Step 2 · Zero-GPU Reranking Audit</strong> (verified via <code>E08-16</code>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Candidate Pool / Calibrated CLAP+SAJ Gain)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Candidate Pool / Calibrated CLAP+SAJ Gain)"><table>
 <thead>
 <tr>
 <th scope="col">Candidate Pool $k$</th>
@@ -2414,7 +2456,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="07_audio-understanding-reasoning.html">← Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a><a href="09_data-engineering-and-multimodal-pretraining.html">Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>ebd6f3483815</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>e7d54bd5d998</code></div>
     </footer>
   </main>
   </div>
@@ -3272,7 +3314,7 @@ $$</p>
     for (const {c, svg} of items) {
       const anchor = c.closest(".equation-anchor");
       const pair = anchor && measureLabeledEquation(svg);
-      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+[a-z]?$/.test(anchor.id)) continue;
       const width = c.clientWidth;
       if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
       const oldWidth = svg.style.width;

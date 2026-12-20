@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ebd6f3483815">
+<meta name="tutorial-source-digest" content="e7d54bd5d998">
 <title>HB-02 · ASR, TTS &amp; Open-Weight Omni Inference · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -876,6 +876,7 @@ window.MathJax = {
 <blockquote>
 <p><strong>Handbook Scope</strong>: Companion to <a href="../05_asr-translation-speaker.html">Chapter 5</a>, <a href="../06_tts-speech-generation.html">Chapter 6</a>, <a href="../07_audio-understanding-reasoning.html">Chapter 7</a>, and <a href="../08_music-sfx-av-generation.html">Chapter 8</a>, structured in four progressive steps—<strong>20-line CPU Hello-World → line-by-line streaming ASR, projector &amp; Thinker–Talker source anatomy → critical flag red-line table → hardware-tiered eight-task recipes &amp; postponed model-lineage dictionary</strong>—so beginners run a faster-than-real-time speech model on a laptop before scaling up to single-24 GiB and multi-80 GiB omni inference.</p>
 <p><strong>Evidence Badges &amp; Canonical Sources</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong>, <strong><code>[B-Official Docs &amp; Paper]</code></strong>, and <strong><code>[C-Isolated GPU Recipe]</code></strong>; upstream licenses align with <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>, while exhaustive quantitative matrices live canonically in <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> and <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a> (<code>HB-06</code>).</p>
+<p><strong>Layer-2 Back-Links</strong>: This handbook pairs with the main textbook chapters—see <a href="../05_asr-translation-speaker.html#sec-5-1-5">Chapter 5 §5.1.5 / §5.4.3</a> for ASR lineage and multi-talker transcription, and <a href="../06_tts-speech-generation.html">Chapter 6 §6.1.2 / §6.4.3</a> for TTS and omni-modal speech generation.</p>
 </blockquote>
 <hr />
 <h2 id="sec-1">1. 20-Line Runnable Hello-World &amp; Environment Baselines <code>[Tier 0 CPU]</code></h2>
@@ -1674,7 +1675,7 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>ebd6f3483815</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>e7d54bd5d998</code></div>
     </footer>
   </main>
   </div>
@@ -2532,7 +2533,7 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
     for (const {c, svg} of items) {
       const anchor = c.closest(".equation-anchor");
       const pair = anchor && measureLabeledEquation(svg);
-      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+[a-z]?$/.test(anchor.id)) continue;
       const width = c.clientWidth;
       if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
       const oldWidth = svg.style.width;

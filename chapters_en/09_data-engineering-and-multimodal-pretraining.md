@@ -209,7 +209,7 @@ A commercial compliance risk can be easy to miss when a repository ships under A
 3. **Layer 3 (Raw Audio & Annotation Splits)**: The dominant taint vector. Original `Emilia` (CC-BY-NC-4.0) taints `F5-TTS` and `X-Codec 2.0` (`L05`); Meta `EARS` (`arXiv:2406.06185`, CC-BY-NC-4.0) triggered NC restrictions on `Voxtral-4B-TTS-2603`; BBC Sound Effects inside `WavCaps` and WHAM! noise inside `LibriMix` introduce transitive NC taint (`L17`).
 4. **Layer 4 (Speaker consent and withdrawal)**. Match each recording and intended training or synthesis use to a documented permission record and a withdrawal index. An audio license tag alone cannot demonstrate consent to voice cloning. Repository review separately checks dependencies in `embedded_deps`. That field cannot establish speaker consent.
 
-> **Ingestion precheck**. Before packaging, this exercise checks `code`, `teacher_weights`, `raw_audio_split` and `consent_proof` under `license_layers`. Missing, unrecognized or conflicting entries halt ingestion. This conservative example excludes `NC`, `ND`, `GPL-3.0`, `AGPL-3.0` and `LDC-Academic`. See [HB-07 Workshop 2 §3.1](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
+> **Ingestion precheck**. Before packaging, this exercise checks `code`, `teacher_weights`, `raw_audio_split` and `consent_proof` under `license_layers`. Missing, unrecognized or conflicting entries halt ingestion. This conservative example excludes `NC`, `ND`, `GPL-3.0`, `AGPL-3.0` and `LDC-Academic`. See [HB-07 Workshop 2 §3.1](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md). For license-trap codes `L05` (Emilia NC taint) and `L17` (WavCaps/LibriMix NC subsets) referenced above, see [Chapter 1 §1.4.5](01_problem-definition.md#sec-1-4-5).
 
 The following four fields match the handbook fixture. Its permission ID is fictitious. Before real ingestion, match the split, revision, purpose and current permission status against an independent register and review dependencies separately.
 
@@ -575,7 +575,7 @@ Beginners often ask which modules stay frozen and what learning rates apply in e
 | **Stage 4: Multimodal SFT** | Frozen or LoRA | Fine-tuned | **LoRA / light unfreeze** | Joint instruction & turn timing | Mix `20%–50%` text instructions |
 | **Stage 5: Preference & RL** | Frozen | Frozen | **DPO/GRPO/GSPO/RLHF** | **DiffRO / Flow-GRPO** | KL anchor + prosody guardrails |
 
-The table below compares verified pretraining recipes across eleven flagship open and closed omni models (architectural dissections live in Chapter 4; `3:1 Gated DeltaNet` pairs three linear gated-recurrence layers per full-attention layer for long windows, and NIAH denotes needle-in-a-haystack retrieval across multi-hour audio):
+The table below compares verified pretraining recipes across eleven flagship open and closed omni models. Architectural dissections live in Chapter 4; `3:1 Gated DeltaNet` pairs three linear gated-recurrence layers per full-attention layer for long windows, and NIAH denotes needle-in-a-haystack retrieval across multi-hour audio:
 
 | Flagship System & Verified Source | Pretraining Scale & Stages 1–3 Curriculum | Interleaving & Anti-Forgetting Mechanism |
 |---|---|---|
@@ -1060,7 +1060,9 @@ Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exer
 **Handbook Bridges & Handoff to Chapter 10**:
 
 - **End-to-End Bilingual Curation, MinHash & LoRA Capstone**: Proceed to Layer-2 Handbook **[HB-07 Workshop 2 (500-Clip Bilingual Curation, Acoustic MinHash, 4-Layer License Gate & `ms-swift` LoRA)](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md)**; consult **[HB-06 §1A](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)** for all 88 single-row corpora and **[HB-03 §4](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md)** for multi-GPU `Emilia-Pipe` and `Lhotse` scripts.
-- **Next Chapter Preview**: With legally clean, decontaminated corpora and Stages 1–3 pretraining complete, [Chapter 10 (Multimodal SFT, Preference Optimization & Audio RL)](10_sft-preference-and-audio-rl.md) covers instruction adherence and anti-forgetting SFT, unifies DPO/SimPO/KTO/GRPO/GSPO/DiffRO/DAPO/Flow-GRPO/DuplexPO/MGRD through **one Master Audio-RL Equation + six architectural knobs**, and charts the 2026 Post-RLVR shift toward Rubric Generative-RM Audio RLHF.
+- **Next Chapter Navigation (recommended causal order `Ch09 → Ch11 → Ch10 → Ch12`)**:
+  - **Recommended next stop (Track B / first-time readers)**: Jump to [Chapter 11 (Full-Duplex Dialogue, Turn-Taking & Interruption)](11_full-duplex-dialogue.md) first to master the zero-RL five-state FSM, semantic endpointing, and barge-in physics—the exact prototype behind `Ch10 §10.5.1 DuplexPO`.
+  - **Direct post-training continuation (or after returning from Ch. 11)**: Open [Chapter 10 (Multimodal SFT, Preference Optimization & Audio RL)](10_sft-preference-and-audio-rl.md) for anti-forgetting SFT, **one Master Audio-RL Equation + six architectural knobs** unifying DPO/SimPO/KTO/GRPO/GSPO/DiffRO/DAPO/Flow-GRPO/DuplexPO/MGRD, and Rubric Generative-RM Audio RLHF.
 
 ---
 

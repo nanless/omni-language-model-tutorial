@@ -90,6 +90,8 @@
 
 ### 阶段 3：训练对齐、全双工对话与生产工程（6 篇 · 配图 49 张）
 
+> **推荐因果阅读顺序**：下表保持物理章节号不变，初学者建议按 **`Ch09 → Ch11 → Ch10 → Ch12 → Ch13–Ch14`** 阅读——先掌握 `Ch11` 全双工五态机与打断物理量（零 RL 依赖），再读 `Ch10 §10.5.1 DuplexPO` 会更顺畅；按数字顺序 `Ch09 → Ch10 → Ch11` 阅读的读者亦可通过章内微桥接自洽衔接。
+
 | 篇号 | 文档与前置要求 | 配图 | 一句话核心内容 |
 |---|---|---|---|
 | 第 9 章 | [`09_data-engineering-and-multimodal-pretraining.md`](09_data-engineering-and-multimodal-pretraining.md)（关卡 2b） | 6 张 | 音频缩放律、野生语料清洗去重与四模态预训练课程 |
@@ -166,13 +168,13 @@
 
 - **第 1 周（打底）**：完成[入门前哨](00a_quickstart.md) → 关卡 1A → [第 1 章](01_problem-definition.md) → 关卡 1B → [第 2 章](02_acoustic-frontends-ssl.md)。
 - **第 2～3 周（编解码与任务）**：随[第 3 章](03_neural-codecs-tokenizers.md)就地通关关卡 2a（VQ/RVQ/FSQ），再随[第 4～6 章](04_multistream-omni-architectures.md)就地通关关卡 2b（Delay Pattern/TMRoPE/CTC/OT-CFM）并读完第 7～8 章（首遍跳过 `[★★]` 小节）。
-- **第 4～5 周（训练、对话、部署与评测）**：依次精读[第 9～10 章](09_data-engineering-and-multimodal-pretraining.md) → [第 11～12 章](11_full-duplex-dialogue.md) → [第 13～14 章](13_streaming-serving-edge.md)，并联动研读[第 3 章 §3.3.4（中文声调）](03_neural-codecs-tokenizers.md#sec-3-3-4)、[第 5 章 §5.2.5（语码转换）](05_asr-translation-speaker.md#sec-5-2-5)与[§5.3（同声传译）](05_asr-translation-speaker.md#sec-5-3)。
+- **第 4～5 周（训练、对话、部署与评测）**：依次精读[第 9 章](09_data-engineering-and-multimodal-pretraining.md) → [第 11 章（先掌握五态全双工与端点/打断物理量）](11_full-duplex-dialogue.md) → [第 10 章（后训练、音频 RL 与 DuplexPO）](10_sft-preference-and-audio-rl.md) → [第 12 章](12_voice-agent-engineering.md) → [第 13～14 章](13_streaming-serving-edge.md)，并联动研读[第 3 章 §3.3.4（中文声调）](03_neural-codecs-tokenizers.md#sec-3-3-4)、[第 5 章 §5.2.5（语码转换）](05_asr-translation-speaker.md#sec-5-2-5)与[§5.3（同声传译）](05_asr-translation-speaker.md#sec-5-3)。
 - **第 6 周（实战闭环）**：配合[附录 A/B](20_appendix-symbols-math.md) 巩固排障，按 [HB-07 毕业实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)上线实时 WebRTC Voice Agent 与全模态 LoRA（首遍跳过附录 C）。
 
 ### Track C · DSP / LLM 双背景直通（2～4 周）
 
-- **如果你来自语音 DSP / 麦克风阵列背景**：扫读第 0 章采样与 STFT/Mel（§0.1.1–0.1.2、§0.2.1–0.2.2），精读卷积、注意力与 RoPE（§0.2.3～0.2.5）；主干直攻第 3～4、6、9～14 章，再读[第 15 章](15_spatial-array-enhancement-bridge.md)无缝衔接《麦克风阵列信号处理》，最后用 [HB-07](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)落地。
-- **如果你来自纯文本 LLM 背景**：扫读第 0 章概率、交叉熵与标准注意力（§0.1.3–0.1.4、§0.2.4），精读采样混叠、STFT/Mel、一维 RoPE（§0.1.1–0.1.2、§0.2.1–0.2.2、§0.2.5）；主干直攻第 1～5、9～14 章与 [HB-07](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)，重点填补音频带宽截断、KV 带宽墙、声码器 INT4 蜂鸣与声调坍塌等跨界盲区。
+- **如果你来自语音 DSP / 麦克风阵列背景**：扫读第 0 章采样与 STFT/Mel（§0.1.1–0.1.2、§0.2.1–0.2.2），精读卷积、注意力与 RoPE（§0.2.3～0.2.5）；主干直攻第 3～4、6、9～14 章（第三篇推荐按 `Ch09 → Ch11 → Ch10 → Ch12`），再读[第 15 章](15_spatial-array-enhancement-bridge.md)无缝衔接《麦克风阵列信号处理》，最后用 [HB-07](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)落地。
+- **如果你来自纯文本 LLM 背景**：扫读第 0 章概率、交叉熵与标准注意力（§0.1.3–0.1.4、§0.2.4），精读采样混叠、STFT/Mel、一维 RoPE（§0.1.1–0.1.2、§0.2.1–0.2.2、§0.2.5）；主干直攻第 1～5、9～14 章（第三篇推荐按 `Ch09 → Ch11 → Ch10 → Ch12`）与 [HB-07](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)，重点填补音频带宽截断、KV 带宽墙、声码器 INT4 蜂鸣与声调坍塌等跨界盲区。
 
 ### Track D · 前沿深研与毕业实战（10～14 周）
 
@@ -207,6 +209,8 @@
 - **[第 8 章 · 音乐、音效、原生音视频生成与指令分离](08_music-sfx-av-generation.md)**：把视角从人声扩展到完整听觉世界。读完后，你能读懂音频 DiT 调制机理、长曲节拍防漂移、原生音视频同步生成，以及按文字或画面提示分离任意音轨的思路。
 
 ### 训练、全双工与生产工程篇（第 9 ～ 14 章）
+
+> 推荐阅读顺序：第 9 章 → 第 11 章 → 第 10 章 → 第 12～14 章（物理文件编号不变）。
 
 - **[第 9 章 · 音频数据工程、数据集治理与多模态预训练](09_data-engineering-and-multimodal-pretraining.md)**：回答“高质量音频语料从哪来、怎么混配才不遗忘文本能力”。读完后，你能搭建多阶段音频清洗去重漏斗，设计文本回放比例与多模态预训练课程。
 - **[第 10 章 · 多模态微调、偏好优化与音频强化学习](10_sft-preference-and-audio-rl.md)**：讲透音频后训练的独特陷阱。读完后，你能处理无填充打包防串音、化解 GRPO 组内全同导致的零方差坍塌、平衡 DiffRO 温度，并用韵律护栏堵住单盯字错率的 reward hacking。

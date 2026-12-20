@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="e2c0b96daedc">
+<meta name="tutorial-source-digest" content="ba431c56a563">
 <title>第 12 章 · 端到端 Voice Agent 系统工程与成本经济学 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -908,7 +908,7 @@ window.MathJax = {
 <li><strong>多轮账单与自建算账（§12.4）</strong>：这通 5 分钟 10 轮通话到底花多少钱？为何缓存失效会引发 $O(K^2)$ 复利暴涨 <code>3.52×</code>？月量跨过何种门槛才值得自建 H100？</li>
 <li><strong>百毫秒记忆与双声道取证（§12.5）</strong>：下次来电如何在 <code>&lt;100 ms</code> 记住旅客常飞偏好？线上被投诉卡顿，如何用双声道录音抓出服务端漏报的 <code>110 ms</code> 盲区？</li>
 </ol>
-<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 1A + 2b</strong>，假定读者已掌握第 0 章基础信号处理与概率直觉，并了解第 4 章全模态主干及第 11 章全双工轮次概念。正文采用双轨编排：<strong>§12.1～§12.4</strong>（跳过进阶小节）为生产上线必修主干，首遍阅读可跳过标有 <code>[★★ 进阶选读]</code> 的 <strong>§12.1.3</strong> 与 <strong>§12.5</strong>。建议先打开免安装的<a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">浏览器实验室 4（全双工打断与延迟）</a>直观感受延迟墙；本章纯 NumPy 算法核位于 <a href="../codes/chapters/ch12/core/latency_simulator.py"><code>latency_simulator.py</code></a> 与 <a href="../codes/chapters/ch12/core/turn_rollback_memory.py"><code>turn_rollback_memory.py</code></a>，18 道练习入口为 <a href="../codes/chapters/ch12/chapter12_experiments.py"><code>chapter12_experiments.py</code></a>，6 段失真试听由 <a href="../codes/chapters/ch12/examples/generate_ch12_audio.py"><code>generate_ch12_audio.py</code></a> 确定性生成；详细厂商 SKU 档案与源码剖析归口 <a href="research/04_serving_edge_and_voice_agents.html">HB-04</a> 与 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>，端到端 WebRTC + Remote MCP 实战见 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 实战一</a>。</p>
+<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 1A + 2b</strong>，假定读者已掌握第 0 章基础信号处理与概率直觉，并按推荐因果路径 <code>Ch09 → Ch11 → Ch10 → Ch12</code>（或 Track A 的 <code>Ch11 → Ch12</code>）掌握第 4 章全模态主干与第 11 章全双工轮次概念。正文采用双轨编排：<strong>§12.1～§12.4</strong>（跳过进阶小节）为生产上线必修主干，首遍阅读可跳过标有 <code>[★★ 进阶选读]</code> 的 <strong>§12.1.3</strong> 与 <strong>§12.5</strong>。建议先打开免安装的<a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">浏览器实验室 4（全双工打断与延迟）</a>直观感受延迟墙；本章纯 NumPy 算法核位于 <a href="../codes/chapters/ch12/core/latency_simulator.py"><code>latency_simulator.py</code></a> 与 <a href="../codes/chapters/ch12/core/turn_rollback_memory.py"><code>turn_rollback_memory.py</code></a>，18 道练习入口为 <a href="../codes/chapters/ch12/chapter12_experiments.py"><code>chapter12_experiments.py</code></a>，6 段失真试听由 <a href="../codes/chapters/ch12/examples/generate_ch12_audio.py"><code>generate_ch12_audio.py</code></a> 确定性生成；详细厂商 SKU 档案与源码剖析归口 <a href="research/04_serving_edge_and_voice_agents.html">HB-04</a> 与 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>，端到端 WebRTC + Remote MCP 实战见 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 实战一</a>。</p>
 <p><strong>最小操作指标盒（Voice Agent 延迟、打断与成本口径，完整评测框架见第 14 章）</strong></p>
 <ul>
 <li><strong>端到端语音到语音延迟</strong> $\mathrm{V2V}\ (\downarrow)$：用户说完末音素到扬声器吐出智能体首音素的挂钟间隔（单位 $\mathrm{ms}$）。<strong>红线提醒</strong>：只看各模块中位数之和会严重掩盖串联分位尾部，生产验收须同时报告边缘实测 <code>P50 / P95 / P99</code>。</li>
@@ -2787,7 +2787,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="11_full-duplex-dialogue.html">← 第 11 章 · 全双工对话、轮次预测与自然打断</a><a href="13_streaming-serving-edge.html">第 13 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>e2c0b96daedc</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ba431c56a563</code></div>
     </footer>
   </main>
   </div>
@@ -3646,7 +3646,7 @@ $$</p>
     for (const {c, svg} of items) {
       const anchor = c.closest(".equation-anchor");
       const pair = anchor && measureLabeledEquation(svg);
-      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+[a-z]?$/.test(anchor.id)) continue;
       const width = c.clientWidth;
       if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
       const oldWidth = svg.style.width;

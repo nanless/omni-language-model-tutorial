@@ -3,6 +3,11 @@
 🌐 [简体中文](../chapters/03_neural-codecs-tokenizers.md) ｜ **English**
 
 > **Prerequisites & Reproducibility**: Building on the signal and receptive-field bedrock of [Chapter 0](00_math-foundations.md) and the acoustic front-ends of [Chapter 2](02_acoustic-frontends-ssl.md), this chapter derives discrete quantization from first principles and dissects **Mimi, Qwen-TTS-Tokenizer-12Hz, S3Tokenizer, X-Codec 2.0, and Code2Wav**. Multi-codebook autoregressive layouts live in Chapter 4, full-duplex scheduling in Chapter 11, benchmark ledgers in Chapter 14, and continuous alternatives in Chapter 16. All 20 zero-GPU experiments and 8 audio clips reside in [`chapter03_experiments.py`](../codes/chapters/ch03/chapter03_experiments.py) and [`MANIFEST.json`](../codes/chapters/ch03/audio/MANIFEST.json); pair your reading with interactive **[Lab 1: Mel, RVQ & Neural Codecs](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en)** to sweep parameters and listen live.
+>
+> **Dual-Track Reading Map (beginners: follow the first-pass backbone first; revisit proofs and folded catalogs on pass two)**:
+>
+> - **🌱 First-Pass Backbone (Core Path)**: §3.1.1–§3.2.5 (STE, RVQ/FSQ, and synthetic vs. real-speech listening checks), §3.3.1–§3.3.3 (Mimi Split-RVQ and the 4-school decision table), §3.5.3–§3.6.2 (causal streaming synthesis and chapter synthesis).
+> - **🔬 Second-Pass Deep Dive & Catalogs**: §3.1.3 SimVQ & Rotation Trick double-mirror proof, §3.3.4 tonal $f_0$ preservation, §3.4 ultra-low-rate / VFR jitter analysis, folded model catalogs in §3.3.2 / §3.4.2, and [HB-01 Codec & Tokenizer Handbook](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md).
 
 Chapter 2 solved how an LLM *listens* to waveforms. Whenever a model must **speak aloud—or listen and speak inside one shared discrete vocabulary**—it needs a bidirectional discrete bridge: an encoder compressing waveforms into ultra-low-bitrate integers, and a decoder or vocoder restoring crisp waveforms in tens of milliseconds without clicks.
 
@@ -190,6 +195,22 @@ $$\begin{aligned}
 
 When $\mathbf{z}_e = \mathbf{z}_q$, $\lambda = 1$ and $\mathbf{R} = \mathbf{I}$, collapsing back to standard STE. `E03-06` verifies orthogonality and forward errors of **$4.44 \times 10^{-16}$** on `[2.0, 0, 0]` vs. `[0, 1.5, 0]`, with backward gradient exact **`[0.0, -0.75, 0.0]`**.
 
+> **Intuition for Eq. (3-9): Periscope Double-Mirror Reflection & $2\times 2$ Hand-Worked Check (paired with Fig. 98, Card 2)**
+>
+> Why write Eq. (3-9) as $\mathbf{R} = \mathbf{I} - 2\hat{\mathbf{r}}\hat{\mathbf{r}}^\top + 2\hat{\mathbf{z}}_q\hat{\mathbf{z}}_e^\top$ instead of an $O(D^3)$ matrix exponential or Givens/SVD? Because in any $D$-dimensional space, **two mirror reflections equal one planar rotation**, computed with only $O(D)$ vector dot products:
+> 1. **Mirror 1 (hyperplane perpendicular to bisector $\mathbf{H}_1 = \mathbf{I} - 2\hat{\mathbf{r}}\hat{\mathbf{r}}^\top$)**: reflects $\hat{\mathbf{z}}_e$ onto $-\hat{\mathbf{z}}_q$ while leaving every direction orthogonal to $\operatorname{span}(\hat{\mathbf{z}}_e, \hat{\mathbf{z}}_q)$ untouched;
+> 2. **Mirror 2 (hyperplane perpendicular to $\hat{\mathbf{z}}_q$, $\mathbf{H}_2 = \mathbf{I} - 2\hat{\mathbf{z}}_q\hat{\mathbf{z}}_q^\top$)**: flips $-\hat{\mathbf{z}}_q$ back to $+\hat{\mathbf{z}}_q$. Multiplying them gives $\mathbf{H}_2\mathbf{H}_1 = (\mathbf{I}-2\hat{\mathbf{z}}_q\hat{\mathbf{z}}_q^\top)(\mathbf{I}-2\hat{\mathbf{r}}\hat{\mathbf{r}}^\top) = \mathbf{I} - 2\hat{\mathbf{r}}\hat{\mathbf{r}}^\top - 2\hat{\mathbf{z}}_q\hat{\mathbf{z}}_q^\top + 2\hat{\mathbf{z}}_q(\hat{\mathbf{z}}_e + \hat{\mathbf{z}}_q)^\top = \mathbf{I} - 2\hat{\mathbf{r}}\hat{\mathbf{r}}^\top + 2\hat{\mathbf{z}}_q\hat{\mathbf{z}}_e^\top$, reproducing Eq. (3-9) identically.
+> 3. **$2\times 2$ hand check ($\theta = 90^\circ, \lambda = 0.75$)**: with $\mathbf{z}_e = [2.0, 0]^\top$ ($\hat{\mathbf{z}}_e = [1, 0]^\top$), $\mathbf{z}_q = [0, 1.5]^\top$ ($\hat{\mathbf{z}}_q = [0, 1]^\top$), and $45^\circ$ bisector $\hat{\mathbf{r}} = [1/\sqrt{2}, 1/\sqrt{2}]^\top$, we get $\mathbf{H}_1 = \begin{bmatrix}0 & -1\\-1 & 0\end{bmatrix}$ ($[1,0]^\top \mapsto [0,-1]^\top$), $\mathbf{H}_2 = \begin{bmatrix}1 & 0\\0 & -1\end{bmatrix}$ ($[0,-1]^\top \mapsto [0,1]^\top$), and $\mathbf{R} = \mathbf{H}_2\mathbf{H}_1 = \begin{bmatrix}0 & -1\\1 & 0\end{bmatrix}$ (exact $+90^\circ$ counter-clockwise rotation). Given an eastward downstream gradient $\mathbf{g}_q = [1.0, 0]^\top$, naive STE passes $[1.0, 0]^\top$ (**radial shrinkage** changing only $\|\mathbf{z}_e\|_2$ with zero rotation), whereas the Rotation Trick passes $\lambda\mathbf{R}^\top\mathbf{g}_q = 0.75[0, -1]^\top = [0, -0.75]^\top$ (**tangential clockwise torque** rotating $\mathbf{z}_e$ while preserving norm ratio).
+
+**Table 3-0: Engineering Decision Matrix Across the Four Vector-Quantization Schools**
+
+| Quantization School | Codebook Parameters & Backward Channel | Large-Vocab Utilization ($V \ge 4096$) | Primary Engineering Fit | Core Failure Boundary |
+|---|---|---|---|---|
+| **VQ + EMA + Dead-Code Restart** | Explicit learnable matrix + identity STE (radial shift only, zero angular torque) | Medium (relies on dead-code threshold restarts and $\ell_2$ normalization) | Small/medium multi-stage RVQ (EnCodec / DAC, $V \le 1024$) | Without restarts, high-$D$ large codebooks often collapse below $25\%$ within thousands of steps |
+| **SimVQ (Frozen Basis + LinearProj)** | Frozen random basis $\mathbf{C}_0$ + learnable $\mathbf{W}$ (gradients move all entries jointly) | High (near $100\%$ utilization without isolated dead vectors) | Large single-codebook speech tokenizers ($V = 8192\text{--}65536$) | Rank collapse in $\mathbf{W}$ shrinks effective capacity unless regularized |
+| **FSQ / BSQ (Codebook-Free Grid)** | Zero codebook parameters; bounded per-axis rounding or hyperspherical binary sign + STE | Very high (regular hypercube/hypersphere lattice fills space symmetrically) | Zero-collapse, memory-frugal large-scale AR acoustic tokenizers | Rigid lattice geometry constrains per-stage flexibility at ultra-low bitrates |
+| **Rotation Trick** | Double-Householder rotation + norm scaling $\lambda\mathbf{R}^\top\mathbf{g}_q$ (injects tangential torque) | High (preserves encoder–codeword angular curvature) | High-fidelity single/few-stage waveform or latent codec fine-tuning | Requires numerical fallback guards near $\|\mathbf{z}_e\|_2 \to 0$ or antipodal $\hat{\mathbf{z}}_e \approx -\hat{\mathbf{z}}_q$ |
+
 > **Section Failure Boundary**: Multi-discriminator training without gradient balancing and with excessive adversarial weight can induce high-frequency hiss; naive VQ at large vocabulary sizes ($V \ge 4096$) without EMA resets, SimVQ, or spherical normalization routinely collapses below $25\%$ utilization within thousands of steps.
 
 ---
@@ -342,7 +363,7 @@ In Figure 91, **RVQ** subtracts the selected codeword at each stage. Learned ent
 
 ### 3.2.5 Listening Comparison (Group A): Increasing RVQ Depth vs. FSQ Grid Density
 
-These $6$ deterministic $16\ \mathrm{kHz}$, $2.56\ \mathrm{s}$ clips come from [`generate_ch03_audio.py`](../codes/chapters/ch03/examples/generate_ch03_audio.py) with one shared gain `0.585951` (full metadata in [MANIFEST.json](../codes/chapters/ch03/audio/MANIFEST.json); lower volume before playback). The reference glides across four vowels `/a/→/i/→/u/→/e/` (`0.00–2.56 s`) with a high-frequency voiceless fricative burst near **`t = 1.25 s`**.
+**`[Synthetic Mechanistic Audio]`**: These $6$ deterministic $16\ \mathrm{kHz}$, $2.56\ \mathrm{s}$ clips come from [`generate_ch03_audio.py`](../codes/chapters/ch03/examples/generate_ch03_audio.py) with one shared gain `0.585951` (full metadata in [MANIFEST.json](../codes/chapters/ch03/audio/MANIFEST.json); lower volume before playback). Deterministic four-vowel formant synthesis isolates pure RVQ residual depth versus FSQ grid quantization without neural training confounds. The reference glides across four vowels `/a/→/i/→/u/→/e/` (`0.00–2.56 s`) with a high-frequency voiceless fricative burst near **`t = 1.25 s`**.
 
 > **Real-human reference (public domain)**: synthetic formants are too "clean" to expose what quantisation does to jitter, breathiness and glottal onsets, so the repository adds 9 real-speech clips of 2.4 s each (LibriVox public-domain recordings, 16 kHz mono, 0.66 MiB total). Per-clip provenance (source file, offset, SHA-256) is in [`assets/audio/real_voice/MANIFEST.json`](../assets/audio/real_voice/MANIFEST.json); licensing is recorded in [`THIRD_PARTY_EN.md`](../codes/chapters/ch00/THIRD_PARTY_EN.md).
 
@@ -356,6 +377,13 @@ These $6$ deterministic $16\ \mathrm{kHz}$, $2.56\ \mathrm{s}$ clips come from [
 | [`ch03_fsq_8level.wav`](../codes/chapters/ch03/audio/ch03_fsq_8level.wav) | $-20.34$ / $-4.85$ | $0.7873$ | Full comparison | 25 Hz FSQ $[8]^6$ ($V=262{,}144$): dense grid sounds smooth, lowest loss |
 
 > **Interpreting the comparison.** The RVQ rates of 50, 100 and 200 bps count indices only. The generator fits codebooks and the FSQ projection on this clip and reuses its phase. Phase jitter bounds also vary, from 0.65 to 0.35 to 0.12 rad for RVQ and from 0.42 to 0.06 rad for FSQ. Both quantization and phase affect the sound.
+
+**Real Human Speech Acoustic Reference (LibriVox, Public Domain Mark 1.0; lower headphone volume before playback)**: These two unprocessed real-speech excerpts contrast directly with the smooth synthetic vowel glides above. Natural unvoiced fricative bursts, breath intakes, and pitch micro-tremor typically require higher RVQ depth ($Q \ge 4$) or neural vocoder phase synthesis to preserve:
+
+| Real-Speech Reference Clip | Duration / Rate | Source & License | Acoustic Listening Cue (vs. Synthetic Glide) |
+|---|---|---|---|
+| [`rv_001_20.wav`](../assets/audio/real_voice/rv_001_20.wav) | 2.40 s / 16 kHz mono | LibriVox *Sestinas* `001` @ 20 s (Public Domain Mark 1.0) | Natural breath intake and unvoiced fricative onset testing high-frequency envelope and phase fragility |
+| [`rv_001_50.wav`](../assets/audio/real_voice/rv_001_50.wav) | 2.40 s / 16 kHz mono | LibriVox *Sestinas* `001` @ 50 s (Public Domain Mark 1.0) | Continuous-speech pitch micro-tremor and formant jitter contrasting with low-rate stepping |
 
 ---
 
@@ -444,7 +472,16 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 
 ### 3.3.2 Four Disentanglement Schools: From Parallel Multi-Codebook to Single-Stream FSQ Fusion
 
-Production tokenizers from 2024–2026 split into four clear architectural schools:
+Production tokenizers from 2024–2026 split into four clear architectural schools. The beginner decision table below summarizes each paradigm (full repo lineage, licenses, and recipes live in [HB-01 Codec & Tokenizer Handbook](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md)):
+
+| School | Core Decoupling Mechanism | Anchor Models (1–2) | Rate / Bitrate Sweet Spot | Primary Downstream Task |
+|---|---|---|---|---|
+| **1. Parallel Multi-Codebook Causal** | `CB0` semantic distillation + parallel `CB1..Q-1` acoustic residuals | Mimi, Qwen-TTS-12Hz | 12.5 Hz / 1.1–2.2 kbps | Live full-duplex voice dialogue |
+| **2. Supervised Semantic Single-Stream** | FSQ bottleneck inside an ASR/speech encoder; decoder restores acoustics | S3Tokenizer, GLM-4-Voice | 12.5–25 Hz / 0.17–0.32 kbps | Flow-matching TTS / semantic-first LLM |
+| **3. Semantic-Acoustic Fusion** | Fuse SSL semantics + acoustics before single-layer FSQ / compact RVQ | X-Codec 2.0, DualCodec | 12.5–50 Hz / 0.80–0.93 kbps | Drop-in text-LLM speech without multi-cb edits |
+| **4. Global Timbre & Continuous Bridges** | Separate global timbre tokens or keep continuous VAE latents | BiCodec, MingTok-Audio | 50 Hz / continuous or hybrid | General audio/music & continuous backbones (Ch. 16) |
+
+<details><summary>📚 Extended Reading: Full 16-Model Lineage Across Four Semantic-Acoustic Schools (details in HB-01)</summary>
 
 1. **School 1: Parallel Multi-Codebook Causal Streaming (Mimi $\to$ Qwen-TTS-12Hz $\to$ MOSS-Audio-Tokenizer)**.
     - **Qwen-TTS-Tokenizer-12Hz** (`arXiv:2601.15621`, shared with Qwen3-Omni) expands Mimi to $12.5\ \mathrm{Hz} \times 16$-layer RVQ ($2.20\ \mathrm{kbps}$, 1 semantic + 15 acoustic), hitting LibriSpeech `PESQ-WB` **$3.21$**, `UTMOS` **$4.16$**, and `SIM-o` **$0.95$**. The original paper labels it only `SIM` without distinguishing `SIM-o`/`SIM-r`; we classify it as `SIM-o` because the reconstruction is compared against the original reference (§14.3.3). The backbone predicts `CB0`, a lightweight 5-layer **MTP (Multi-Token Prediction sub-net, conceptually akin to Chapter 4's Moshi Depth Transformer)** completes `CB1..15` within the frame, and causal Code2Wav decodes immediately (§3.5.2).
@@ -452,6 +489,8 @@ Production tokenizers from 2024–2026 split into four clear architectural schoo
 2. **School 2. A single semantic token stream in a supervised speech encoder (S3Tokenizer / GLM-4-Voice / Kimi-Audio)**. **S3Tokenizer** uses FSQ inside SenseVoice-Large in CosyVoice 2 (`2412.10117`) and inside the MinMo voice encoder in CosyVoice 3 (`2505.17589`). For v2, $25\ \mathrm{Hz}$ and $3^8=6{,}561$ codes give **$316.99\ \mathrm{bps}$** by log vocabulary size or $325\ \mathrm{bps}$ at $13$ fixed bits per frame. **GLM-4-Voice** (`2412.02612`) inserts a discrete bottleneck into Whisper. **Kimi-Audio** (`2504.18425`) uses the same discrete stream at $12.5\ \mathrm{Hz},V=16{,}384$ (**$175.0\ \mathrm{bps}$**) and adds continuous acoustic features at the input. See Chapter 6 for flow-matching decoding.
 3. **School 3: Semantic-Acoustic Fusion (X-Codec 2.0 & DualCodec)**. **X-Codec 2.0** (Llasa, `2502.04128`) fuses w2v-BERT 2.0 semantics with acoustics into one FSQ codebook ($4^8 = 65{,}536$) at $50\ \mathrm{Hz}$ ($0.80\ \mathrm{kbps}$), letting plain Llama speak with zero architectural changes (a community $25\ \mathrm{Hz}$ variant `xcodec2-25TPS-24k` also exists, `2601.20185`). **DualCodec** (`2505.13000`) uses dual-stream encoding. Configuration G5 in Table 3 uses six RVQ stages at $12.5\ \mathrm{Hz}$ and $0.93\ \mathrm{kbps}$ for reconstruction on LibriSpeech test-clean, with a `MUSHRA` score of $88.2$. The downstream TTS comparison in Table 4 uses eight stages and reports lower WER on Seed-TTS-Eval than the Mimi and SpeechTokenizer baselines.
 4. **School 4: Global Timbre Disentanglement & Continuous Bridges**. **BiCodec** (`2503.01710`) prepends 32 global timbre tokens to a 50 Hz semantic stream; **SemantiCodec** (`2405.00233`) pairs Audio-MAE + diffusion for music and SFX; **MingTok-Audio** (`2511.05516`) and **DashengTokenizer** (`2602.23765`) operate in continuous latent space, bridging straight to Chapter 16.
+
+</details>
 
 Watch out for tonal fidelity: overly heavy semantic distillation can flatten $f_0$ pitch contours in tonal languages such as Mandarin and Vietnamese (see [§3.3.4](#sec-3-3-4) for a synthetic Mandarin probe).
 
@@ -541,10 +580,17 @@ Checking all five steps in `E03-12`: $50\ \mathrm{Hz} \to 20\ \mathrm{ms}$, $25\
 
 ### 3.4.2 Ultra-Low Fixed Rates and Streaming Designs: FocalCodec, ZipCodec, TaDiCodec, and U-Codec
 
-Focus on two crisp pairs of anchors:
+At the `6.25–12.5 Hz` ultra-low fixed-rate frontier, design centers on three hard constraints:
+1. **Sequence-compression gain**: halving frame rate cuts downstream self-attention compute to $1/4$, extending long-audio context windows;
+2. **Physical buffering floor**: fixed $12.5\ \mathrm{Hz}$ and $6.25\ \mathrm{Hz}$ impose $80\ \mathrm{ms}$ and $160\ \mathrm{ms}$ first-frame waits, pressing against live conversational turn-taking budgets;
+3. **Streaming vs. offline split**: causal streaming relies on BSQ/spherical scalar quantization around `~0.80 kbps` for intelligibility, while offline diffusion/factorized routes push below `<0.1 kbps`.
+
+<details><summary>📚 Extended Reading: Ultra-Low Fixed-Rate & Streaming Model Catalog (FocalCodec / ZipCodec / TaDiCodec / U-Codec)</summary>
 
 - **Low-rate streaming (FocalCodec-Stream & ZipCodec)**. Offline **FocalCodec** (`2502.04465`) uses the first six WavLM-large layers, focal modulation, and $d=13$ **BSQ** ($V=8{,}192$) for **$162.5\ \mathrm{bps}$** at $12.5\ \mathrm{Hz}$. FocalCodec-Stream (`2509.16195`) uses causal distillation and has a theoretical latency of $80\ \mathrm{ms}$. At $0.80\ \mathrm{kbps}$ on LibriSpeech test-clean, its WavLM speaker embedding similarity (`Sim`) is **$97.0\%$**. On the same split, **ZipCodec** (`2609.11642`) at **$6.25\ \mathrm{Hz}$** and $0.80\ \mathrm{kbps}$ scores **$3.89$** on the `UTMOS` proxy and **$2.83\%$** Whisper-small `dWER`. Its theoretical latency is $160\ \mathrm{ms}$. Single-stream inference on an Intel i7-10875H takes $124.68\ \mathrm{ms}$ per step at the 99th percentile, excluding audio buffering and network transport.
 - **Offline compression extremes (TaDiCodec & U-Codec)**: **TaDiCodec** (`2508.16790`) pairs text-aware diffusion with $d = 14$ BSQ at $6.25\ \mathrm{Hz}$ for **$87.5\ \mathrm{bps}$**; **U-Codec** (`2510.16718`) pushes fixed rates down to $5.0\ \mathrm{Hz}$ via factorized residual quantization.
+
+</details>
 
 Table 3-2 separates predicted naturalness (`UTMOS`), transcript differences (`dWER`) and speaker embedding similarity (`Sim`). Check the evaluation split, recognizer and embedding model before comparing scores in a column.
 

@@ -5,6 +5,8 @@
 > **Handbook Scope**: Companion to [Chapter 5](../../../../chapters_en/05_asr-translation-speaker.md), [Chapter 6](../../../../chapters_en/06_tts-speech-generation.md), [Chapter 7](../../../../chapters_en/07_audio-understanding-reasoning.md), and [Chapter 8](../../../../chapters_en/08_music-sfx-av-generation.md), structured in four progressive steps—**20-line CPU Hello-World → line-by-line streaming ASR, projector & Thinker–Talker source anatomy → critical flag red-line table → hardware-tiered eight-task recipes & postponed model-lineage dictionary**—so beginners run a faster-than-real-time speech model on a laptop before scaling up to single-24 GiB and multi-80 GiB omni inference.
 >
 > **Evidence Badges & Canonical Sources**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**; upstream licenses align with [`SOURCES.lock.json`](../SOURCES.lock.json), while exhaustive quantitative matrices live canonically in [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) (`HB-06`).
+>
+> **Layer-2 Back-Links**: This handbook pairs with the main textbook chapters—see [Chapter 5 §5.1.5 / §5.4.3](../../../../chapters_en/05_asr-translation-speaker.md#sec-5-1-5) for ASR lineage and multi-talker transcription, and [Chapter 6 §6.1.2 / §6.4.3](../../../../chapters_en/06_tts-speech-generation.md) for TTS and omni-modal speech generation.
 
 ---
 

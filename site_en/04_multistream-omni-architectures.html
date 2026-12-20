@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ebd6f3483815">
+<meta name="tutorial-source-digest" content="e7d54bd5d998">
 <title>Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -912,6 +912,11 @@ window.MathJax = {
 <p>Chapters 2 and 3 showed how waveforms compress into continuous features or discrete codebooks. This chapter closes Part I with <strong>multi-stream autoregressive and omni-modal backbones</strong>, tackling four structural questions: how multi-codebook streams factorize, why single-stream interleaving creates vocabulary competition, how decoupled Thinker–Talker systems with 3D TMRoPE eliminate the "speech tax" and audio-visual drift, and how open and commercial flagships balance sparse MoE, hybrid linear attention, and long contexts.</p>
 <blockquote>
 <p><strong>Prerequisites &amp; Hands-On Resources</strong>: Review Chapter 0 (GQA, KV cache, 1D RoPE) and Chapter 3 (RVQ matrices) before starting. First-pass readers may skip subsections marked <code>[★★ Advanced]</code>. Pure-NumPy zero-GPU verification lives in <a href="../codes/chapters/ch04/chapter04_experiments.py"><code>chapter04_experiments.py</code></a>, interactive visualizations in <strong><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2: Multi-Stream Delay Pattern &amp; 3D TMRoPE</a></strong>, and codebook-alignment listening clips in <a href="../codes/chapters/ch04/audio/MANIFEST.json"><code>MANIFEST.json</code></a>.</p>
+<p><strong>Dual-Track Reading Roadmap (Core First, Frontier Second)</strong>:</p>
+<ul>
+<li><strong>🌱 First-Pass Core</strong>: §4.1–§4.4.2, §4.5–§4.6 (multi-codebook factorization, single-stream interleaving, Thinker–Talker + 3D TMRoPE, and sparse MoE).</li>
+<li><strong>🔬 Second-Pass Advanced &amp; Frontier</strong>: §4.4.3 <code>[★★]</code> 3:1 Gated DeltaNet &amp; ARIA, §4.4.4 <code>[★★]</code> MiMo-Audio, and collapsible early-exploration notes.</li>
+</ul>
 <p><strong>Companion Handbooks &amp; Browser Labs</strong>: Consult <a href="research/02_asr_tts_and_omni_models.html">HB-02</a> for Thinker–Talker and omni flagship source anatomy plus four-layer licenses, <a href="research/04_serving_edge_and_voice_agents.html">HB-04</a> for streaming multi-stream inference and <code>MiniCPM-o 4.5</code> / <code>llama.cpp-omni</code> runtime stacks, and <a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2</a> to step through Flatten, Parallel, Delay Pattern, and the 3D <code>TMRoPE</code> clock grid.</p>
 </blockquote>
 <h3 id="h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</h3>
@@ -1207,8 +1212,12 @@ P_{\mathrm{delay}}(\mathbf{C}) &= \prod_{s=1}^{T_a + Q - 1} \prod_{q=1}^{Q} P_{\
 <p>A minimalist alternative asks: if we compress speech into a <strong>single codebook (or small pair)</strong>, can we merge audio IDs directly into a text LLM vocabulary and unify listening, thinking, and speaking inside one standard causal Transformer?</p>
 <p>Forming $\mathcal{V}_{\mathrm{uni}} = \mathcal{V}_{\mathrm{txt}} \cup \mathcal{V}_{\mathrm{aud}} \cup \mathcal{V}_{\mathrm{ctrl}}$, a single-stream model optimizes standard next-token cross-entropy over sequence $\mathbf{u} = (u_1,\dots,u_N)$:</p>
 <p id="eq-4-11" class="equation-anchor">$$\mathcal{L}_{\mathrm{AR}}(\theta) = -\sum_{m=1}^{N} \log P_{\theta}\!\left(u_m \;\middle|\; u_{\lt m}\right), \qquad P_{\theta}\!\left(u_m \;\middle|\; u_{\lt m}\right) = \operatorname{softmax}\!\left(\mathbf{W}_{\mathrm{uni}} \mathbf{h}_m\right)_{u_m} \tag{4-11}$$</p>
-<p><strong>Unified-IO 2</strong> (<code>2312.17172</code>) encodes modalities in a shared space. <strong>SpeechGPT</strong> (<code>2305.11000</code>) and <strong>AnyGPT</strong> (<code>2402.12226</code>) use discrete speech representations. If a system completes a text response before generating speech, the first audio packet must wait for that response. <strong>MOSS-Speech</strong> (<code>2510.00499</code>) explores direct speech generation. Alongside <strong>SpeechGPT 2.0</strong>, consider the following three designs.
-<strong>GLM-4-Voice (short <code>13:26</code> interleave cuts onset lag) $\to$ Step-Audio (<code>2:3</code> dual codebooks restore singing prosody) $\to$ Kimi-Audio (continuous+discrete input + split dual heads end softmax competition)</strong>.</p>
+<p>For an architectural and license comparison of early discrete multimodal models, see <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>; the historical survey note below is folded for second-pass reading.</p>
+<details class="tutorial-disclosure">
+<summary>📚 Further Reading: Early Discrete Unified Representations (Unified-IO 2 / SpeechGPT / AnyGPT)</summary>
+<p><strong>Unified-IO 2</strong> (<code>2312.17172</code>) encodes modalities in a shared space. <strong>SpeechGPT</strong> (<code>2305.11000</code>) and <strong>AnyGPT</strong> (<code>2402.12226</code>) use discrete speech representations. If a system completes a text response before generating speech, the first audio packet must wait for that response. <strong>MOSS-Speech</strong> (<code>2510.00499</code>) explores direct speech generation. Alongside <strong>SpeechGPT 2.0</strong>, consider the following three designs.</p>
+</details>
+<p><strong>GLM-4-Voice (short <code>13:26</code> interleave cuts onset lag) $\to$ Step-Audio (<code>2:3</code> dual codebooks restore singing prosody) $\to$ Kimi-Audio (continuous+discrete input + split dual heads end softmax competition)</strong>.</p>
 <h3 id="sec-4-2-1">4.2.1 GLM-4-Voice: 12.5 Hz Ultra-Low-Bitrate Single Codebook and 13:26 Interleaving</h3>
 <p>Zhipu AI's <strong>GLM-4-Voice</strong> (<code>arXiv:2412.02612</code>, <code>zai-org/GLM-4-Voice</code>) launched practical single-stream voice chat via two crisp choices:</p>
 <ol>
@@ -1547,8 +1556,8 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 </blockquote>
 <h4 id="sec-1-5">1. One-Line Associativity Trick and Gated DeltaNet In-Place Overwrite</h4>
 <p><strong>How does attention shrink into a constant $O(1)$ matrix?</strong> Drop the Softmax exponential and apply matrix-multiplication <strong>associativity</strong>:</p>
-<p>$$\mathbf{o}_t = \sum_{\tau \le t} \mathbf{v}_\tau (\mathbf{k}_\tau^\top \mathbf{q}_t) = \left(\sum_{\tau \le t} \mathbf{v}_\tau \mathbf{k}_\tau^\top\right)\mathbf{q}_t = \mathbf{S}_t \mathbf{q}_t$$</p>
-<p>Computing $\mathbf{k}^\top \mathbf{q}$ first forces storing all past KV pairs ($O(S)$ memory blow-up); accumulating $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$ instead locks memory at constant $O(d^2)$!</p>
+<p id="eq-4-27a" class="equation-anchor">$$\mathbf{o}_t = \sum_{\tau \le t} \mathbf{v}_\tau (\mathbf{k}_\tau^\top \mathbf{q}_t) = \left(\sum_{\tau \le t} \mathbf{v}_\tau \mathbf{k}_\tau^\top\right)\mathbf{q}_t = \mathbf{S}_t \mathbf{q}_t \tag{4-27a}$$</p>
+<p>With the associativity regrouping in <a class="eq-ref" href="#eq-4-27a">Eq. (4-27a)</a>, computing $\mathbf{k}^\top \mathbf{q}$ first forces storing all past KV pairs ($O(S)$ memory blow-up); accumulating $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$ instead locks memory at constant $O(d^2)$!</p>
 <p>Plain additive updates $\mathbf{S}_t = \mathbf{S}_{t-1} + \mathbf{v}_t\mathbf{k}_t^\top$ accumulate both old and new values when writing repeatedly to the same key. <strong>Gated DeltaNet</strong> (<code>2412.06464</code>) applies global decay $\alpha_t$ and controls the update along the current key with $\beta_t$. We include both endpoints of $[0,1]$ in the examples. Inference stores $O(d_k d_v)$ state per head.</p>
 <p id="eq-4-28" class="equation-anchor">$$\mathbf{S}_t = \mathbf{S}_{t-1}\!\Big(\alpha_t\big(\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top\big)\Big) + \beta_t \mathbf{v}_t \mathbf{k}_t^\top, \qquad \mathbf{o}_t = \mathbf{S}_t \mathbf{q}_t \tag{4-28}$$</p>
 <p>Expanding gives global decay, erasure along the key, and a new write. If $\mathbf{k}_t^\top\mathbf{k}_\perp=0$, multiplying the last two terms on the right by $\mathbf{k}_\perp$ gives zero. Thus $\mathbf{S}_t\mathbf{k}_\perp=\alpha_t\mathbf{S}_{t-1}\mathbf{k}_\perp$ still reflects global decay. Now read along the current key:</p>
@@ -1560,6 +1569,50 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 \;\xrightarrow{\|\mathbf{k}_t\|_2=1,\; \alpha_t=\beta_t=1}\; \mathbf{v}_t
 \end{aligned} \tag{4-29}$$</p>
 <p>For a unit key, the old value has coefficient $\alpha_t(1-\beta_t)$. In part 1 of <code>E04-16</code>, $\alpha_t=0.9$ and $\beta_t=0.7$ give weights $0.27$ on the old value and $0.7$ on the new one. In part 2, $\alpha_t=\beta_t=1$ eliminates the old value and reduces the additive readout error of <code>3.7749</code> to $1.1\times10^{-16}$.</p>
+<p><strong>2D $2\times 2$ Rank-1 "Directional Blackboard Eraser" Worked Example (bridging Fig. 152b)</strong>: Picture $\mathbf{S}_{t-1} \in \mathbb{R}^{2\times 2}$ as a two-column blackboard where unit key $\mathbf{e}_1 = [1, 0]^\top$ owns column 1 and orthogonal unit key $\mathbf{e}_2 = [0, 1]^\top$ owns column 2. Suppose at step $t-1$, slot 1 stores $\mathbf{v}_1^{\mathrm{old}} = [2.0, 4.0]^\top$ ("departure city = Beijing") and slot 2 stores $\mathbf{v}_2^{\mathrm{old}} = [-1.0, 3.0]^\top$ ("date = tomorrow"), so $\mathbf{S}_{t-1} = \mathbf{v}_1^{\mathrm{old}}\mathbf{e}_1^\top + \mathbf{v}_2^{\mathrm{old}}\mathbf{e}_2^\top$ has columns $[2.0, 4.0]^\top$ and $[-1.0, 3.0]^\top$.</p>
+<p>Now the user corrects only slot 1 ($\mathbf{k}_t = \mathbf{e}_1 = [1, 0]^\top$) to $\mathbf{v}_t = [5.0, -2.0]^\top$ ("change departure city to Shanghai"). The projection matrix $\mathbf{I} - \beta_t \mathbf{k}_t\mathbf{k}_t^\top = \operatorname{diag}(1-\beta_t, 1)$ acts exclusively on column 1 while multiplying column 2 by $1$ (row 3 uses $\alpha_t=0.9, \beta_t=0.5$ as a 2D warm-up distinct from 4D <code>E04-16</code>):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Update Rule / Gate Settings)"><table>
+<thead>
+<tr>
+<th scope="col">Update Rule</th>
+<th scope="col">Gate Settings</th>
+<th scope="col">Slot 1 Readout $\mathbf{S}_t\mathbf{e}_1$</th>
+<th scope="col">Orthogonal Slot 2 $\mathbf{S}_t\mathbf{e}_2$</th>
+<th scope="col">Geometric Effect &amp; Trade-Off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Naive Additive Linear Attn</strong></td>
+<td>No erase ($\mathbf{S}_{t-1}+\mathbf{v}_t\mathbf{k}_t^\top$)</td>
+<td>$[7.0, 2.0]^\top$</td>
+<td>$[-1.0, 3.0]^\top$</td>
+<td>Old and new values sum into crosstalk ("Beijing+Shanghai")</td>
+</tr>
+<tr>
+<td><strong>Gated DeltaNet Full Overwrite</strong></td>
+<td>$\alpha_t=1.0, \beta_t=1.0$</td>
+<td>$[5.0, -2.0]^\top$</td>
+<td>$[-1.0, 3.0]^\top$</td>
+<td>Right-multiplying by $\operatorname{diag}(0,1)$ zeroes column 1 before writing; zero residual, slot 2 untouched</td>
+</tr>
+<tr>
+<td><strong>Gated Blended Overwrite</strong></td>
+<td>$\alpha_t=0.9, \beta_t=0.5$</td>
+<td>$[3.4, 0.8]^\top$</td>
+<td>$[-0.9, 2.7]^\top$</td>
+<td>Old-value weight $\alpha_t(1-\beta_t)=0.45$; slot 1 is $0.45[2,4]^\top+0.5[5,-2]^\top$, slot 2 decays to $0.9[-1,3]^\top$</td>
+</tr>
+<tr>
+<td><strong>Non-Orthogonal Key Limit</strong></td>
+<td>$\alpha_t=1.0, \beta_t=1.0$, query $\mathbf{k}'=[0.6,0.8]^\top$</td>
+<td>—</td>
+<td>—</td>
+<td>Original $0.6[2,4]^\top+0.8[-1,3]^\top=[0.4,4.8]^\top$ shifts to $[2.2,1.2]^\top$; collateral drift $\Delta=[1.8,-3.6]^\top$</td>
+</tr>
+</tbody>
+</table></div>
+<p>Row 4 exposes the geometric ceiling of pure linear attention: a $d_k$-dimensional key space holds at most $d_k$ mutually orthogonal unit keys. Once a long conversation packs more than $d_k$ topics, new key $\mathbf{k}_t$ overlaps neighboring key $\mathbf{k}'$ ($\cos\phi = \mathbf{k}_t^\top\mathbf{k}' \neq 0$), so erasing along $\mathbf{k}_t$ unavoidably perturbs $\mathbf{k}'$. That is why Qwen3.5-Omni keeps 1 full Softmax GQA layer per 4 layers (<a class="eq-ref" href="#eq-4-30">Eq. (4-30)</a> and Fig. 152a) for exact needle-in-a-haystack retrieval.</p>
 <p>Arranging every 4 layers as <strong>3 Gated DeltaNet layers + 1 full Softmax GQA layer</strong> combines constant-memory compression with periodic exact cross-span lookup:</p>
 <p id="eq-4-30" class="equation-anchor">$$M_{\mathrm{KV}}^{\mathrm{hyb}}(S) = \frac{1}{4} \cdot 2 L B H_{\mathrm{kv}} S d_h b + \frac{3}{4} \cdot L B H_{\mathrm{lin}} d_v d_k b_{\mathrm{state}} \tag{4-30}$$</p>
 <p>At 256k context (<code>E04-16</code>), 48-layer full GQA takes <code>24.00 GiB</code>, whereas a 3:1 hybrid—including all 36 fixed FP32 states (<code>36.00 MiB</code> $\approx 0.0352\ \mathrm{GiB}$)—needs only <strong><code>6.0352 GiB</code></strong>, saving <strong><code>74.85%</code></strong>! Checking the single-layer <strong>break-even length</strong> sharpens the trade-off: one BF16 GQA layer costs $2 \times 4 \times 128 \times 2\ \mathrm{B} = \mathbf{2\ \mathrm{KiB/tok}}$, whereas one FP32 DeltaNet layer holds a fixed $16 \times 128^2 \times 4\ \mathrm{B} = \mathbf{1.00\ \mathrm{MiB}}$, crossing over at $S^* = 1.00\ \mathrm{MiB} / (2\ \mathrm{KiB/tok}) = \mathbf{512\ \mathrm{tokens}}$ (~$32\ \mathrm{s}$ at $16\ \mathrm{tok/s}$)—short turns slightly favor GQA, while longer streams converge monotonically toward $75\%$ savings.</p>
@@ -1596,7 +1649,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 \end{aligned} \tag{4-32}$$</p>
 <h3 id="sec-4-4-5">4.4.5 Broader Open Omni Ecosystem and Why Llama 4 Open Weights Omit Native Audio</h3>
 <p>Organized across <strong>compact edge, cloud sparse MoE, and vision-only control</strong>, the slimmed matrix below maps the open ecosystem:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Model Family (Track) / License)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Model Family (Track) / License)"><table>
 <thead>
 <tr>
 <th scope="col">Model Family (Track)</th>
@@ -1697,7 +1750,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <li><strong>From passive turn-taking to proactive audio-visual triggering</strong>: <code>Gemini 4 Live</code>'s Proactive Video, <code>SeedRealtime</code>'s unprompted speaking, and open <code>MiniCPM-o 4.5</code>'s proactive gating show assistants continuously watching video and ambient sound to decide <em>when</em> to speak (five-state duplex machines in Chapter 11).</li>
 </ol>
 <p>The table groups product interfaces as of December 2026. According to <a href="https://help.openai.com/en/articles/20001274-chatgpt-voice">ChatGPT Voice documentation</a>, the Advanced and Standard options retired on December 11. GPT-Live is the default, with the variant depending on the plan. Check the API model separately when reproducing an application's behavior.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Commercial Stack / Flagship (2026-12) / Core Archetype)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Commercial Stack / Flagship (2026-12) / Core Archetype)"><table>
 <thead>
 <tr>
 <th scope="col">Commercial Stack / Flagship (2026-12)</th>
@@ -1781,7 +1834,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <p>Filter candidate architectures first using an explicit <strong>hard-constraint feasibility predicate</strong> (<code>E04-18</code>):</p>
 <p id="eq-4-33" class="equation-anchor">$$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\max} \;\wedge\; L_{\mathrm{TTFA}}(m) \le L_{\max} \;\wedge\; H_{\mathrm{aud}}(m) \ge H_{\min} \;\wedge\; \mathrm{Lic}(m) \models \mathcal{C}_{\mathrm{biz}} \Big\} \tag{4-33}$$</p>
 <p>Its four gates audit VRAM ceiling $V_{\max}$, first-audio latency $L_{\max}$, continuous audio duration $H_{\min}$, and commercial license compliance $\mathcal{C}_{\mathrm{biz}}$ (registry in <a href="../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Deployment Profile / Hard Constraints)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Deployment Profile / Hard Constraints)"><table>
 <thead>
 <tr>
 <th scope="col">Deployment Profile</th>
@@ -1825,7 +1878,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <h2 id="sec-4-6">4.6 Failure Boundaries and 18 Exercises (E04-01 to E04-18)</h2>
 <h3 id="sec-4-6-1">4.6.1 Chapter Master Ledger of Falsifiable Failure Boundaries</h3>
 <p>Audit these five falsifiable engineering boundaries before diving into the exercises:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Mechanism / Valid Regime)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Mechanism / Valid Regime)"><table>
 <thead>
 <tr>
 <th scope="col">Mechanism</th>
@@ -1873,7 +1926,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 .venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --check
 </code></pre>
 <p>Follow this <strong>4-tier progressive roadmap</strong> from warmups to frontier audits—feel free to drag sliders alongside <strong><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2</a></strong> while verifying:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Study Tier / Recommended Exercises)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Study Tier / Recommended Exercises)"><table>
 <thead>
 <tr>
 <th scope="col">Study Tier</th>
@@ -2397,7 +2450,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <p><a id="e04-18"></a></p>
 <h4 id="e04-18-heading">E04-18: ★ Multi-Constraint Omni Architecture Selection Audit</h4>
 <p><strong>Problem</strong> <code>[hand math + system audit]</code>. Apply <a class="eq-ref" href="#eq-4-33">Eq. (4-33)</a> to four deployment profiles. The five rows below use assumed values for the exercise. For deployment, verify memory use and first-audio latency on the target hardware at the intended concurrency, then check the exact model version and license.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Candidate Model / VRAM (GiB))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Candidate Model / VRAM (GiB))"><table>
 <thead>
 <tr>
 <th scope="col">Candidate Model</th>
@@ -2493,7 +2546,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
     <nav class="pager" aria-label="Chapter Pagination"><a href="03_neural-codecs-tokenizers.html">← Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a><a href="05_asr-translation-speaker.html">Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>ebd6f3483815</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>e7d54bd5d998</code></div>
     </footer>
   </main>
   </div>
@@ -3351,7 +3404,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
     for (const {c, svg} of items) {
       const anchor = c.closest(".equation-anchor");
       const pair = anchor && measureLabeledEquation(svg);
-      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+[a-z]?$/.test(anchor.id)) continue;
       const width = c.clientWidth;
       if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
       const oldWidth = svg.style.width;

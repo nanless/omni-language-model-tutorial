@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="e2c0b96daedc">
+<meta name="tutorial-source-digest" content="ba431c56a563">
 <title>第 11 章 · 全双工对话、轮次预测与自然打断 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -890,7 +890,7 @@ window.MathJax = {
     </nav>
     <div class="content">
       <h1>第 11 章 全双工对话、轮次预测与自然打断</h1>
-<p>前两大部分已经打通了基础表征（第 1～4 章）与单轮任务（第 5～8 章），第 9～10 章进一步完成了第三部分的数据治理、多模态预训练与音频强化学习。本章继续第三部分——<strong>训练、实时对话与生产工程</strong>，直面人机口语交互里最棘手的一道门槛：<strong>如何让模型像真人通话一样一边听、一边说，在 200 毫秒级节拍内完成轮次交替、回馈附和与自然打断</strong>。</p>
+<p>前两大部分已经打通了基础表征（第 1～4 章）与单轮任务（第 5～8 章），第 9 章开启了第三部分的数据治理与多模态预训练。本章按推荐因果顺序 <strong><code>Ch09 → Ch11 → Ch10 → Ch12</code></strong> 紧接第 9 章——<strong>零依赖第 10 章强化学习公式</strong>——先直面人机口语交互里最棘手的一道门槛：<strong>如何让模型像真人通话一样一边听、一边说，在 200 毫秒级节拍内完成轮次交替、回馈附和与自然打断</strong>。这些五态转移与对话动力学指标随后将成为<a href="10_sft-preference-and-audio-rl.html#sec-10-5-1">第 10 章 §10.5.1 DuplexPO 与 FCDR</a>的具体物理奖励目标，并支撑<a href="12_voice-agent-engineering.html">第 12 章</a>的语音智能体播报回滚。（若你按章节编号顺序刚读完第 10 章，本章正是 §10.5.1 五态与四项对话动力学指标的完整物理与系统原型。）</p>
 <p>先从一个所有人都亲历过的日常反差切入：<strong>对讲机（半双工）vs. 电话通话（全双工）</strong>。</p>
 <ul>
 <li><strong>对讲机式半双工级联（典型端到端冷场 <code>1,150 ms</code>）</strong>：你必须等对方松开按钮、再熬过固定静音超时，系统才开始转写、思考、合成再播放。只要你说到一半停顿半秒想词，系统就会抢话；系统正在播报时你轻声应一句“嗯”，它又以为你要打断而瞬间卡壳。</li>
@@ -898,7 +898,12 @@ window.MathJax = {
 </ul>
 <p>把口语对话错当成“套上语音外壳的回合制文本聊天”，正是对讲机僵硬感的总根源。建议读本章前，先打开零安装交互沙盒 <strong><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断与 V2V 延迟瀑布实验室</a></strong>，亲自切换 <code>1,150 ms</code> 级联与 <code>320 ms</code> 双工预设，并点一次“播报期插话”按钮，用耳朵建立第一手体感。</p>
 <blockquote>
-<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 2b（Gate 2b）</strong>，默认读者已掌握第 3 章的神经编解码器（如 Mimi <code>12.5 Hz</code> 码本）与第 4 章的多流自回归主干。首遍通读聚焦人类轮次动力学、L0～L3 分层、五态机、声学 VAD 与语义 EOT，以及 Moshi、PersonaPlex-7B、MiniCPM-o 4.5；可暂跳过 <code>[★★ 进阶选读]</code> 的 <code>§11.3.3</code> 与 <strong>关卡 3</strong> 的 <code>§11.4</code>。全章纯 NumPy 算法核见 <a href="../codes/chapters/ch11/core/duplex_state_machine.py"><code>duplex_state_machine.py</code></a> 与 <a href="../codes/chapters/ch11/core/vad_eot_hangover.py"><code>vad_eot_hangover.py</code></a>，18 题入口为 <a href="../codes/chapters/ch11/chapter11_experiments.py"><code>chapter11_experiments.py</code></a>，配套 10 段立体声试听 <a href="../codes/chapters/ch11/examples/generate_ch11_audio.py"><code>generate_ch11_audio.py</code></a>、<a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4</a>、<a href="research/04_serving_edge_and_voice_agents.html"><code>HB-04</code></a>、<a href="research/07_capstone_voice_agent_and_omni_sft.html"><code>HB-07</code></a> 与离线立体声验证 <a href="../docs/replay-duplex.md"><code>replay-duplex.md</code></a>。</p>
+<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 2b（Gate 2b）</strong>，默认读者已完成第 3 章神经编解码器（如 Mimi <code>12.5 Hz</code> 码本）、第 4 章多流自回归主干与第 9 章数据治理及 Stages 1–3 多模态预训练；<strong>零依赖第 10 章强化学习公式</strong>。推荐第三部分因果阅读路径为 <strong><code>Ch09 → Ch11 → Ch10 → Ch12</code></strong>（先学本章物理轮次与打断状态机，再回第 10 章看 DuplexPO 奖励对齐，最后进第 12 章落地工程回滚）；若你按章节编号顺序刚读完第 10 章，同样可直接衔接，本章正是 §10.5.1 五态与四项对话动力学指标的完整物理与系统原型。</p>
+<ul>
+<li><strong>🌱 首遍主干必读</strong>：<code>§11.1–§11.3.2</code>、<code>§11.3.4–§11.3.5</code>、<code>§11.5</code>（人类轮次动力学、L0～L3 分层、五态机、声学 VAD 与语义 EOT，以及 Moshi、PersonaPlex-7B、MiniCPM-o 4.5）</li>
+<li><strong>🔬 二遍进阶选读</strong>：<code>§11.3.3 [★★]</code>、<code>§11.4 [★★]</code>（KV 钉住与 <code>440 Hz</code> 定量剖析、CTMC 风险率与 256 态 VAP）</li>
+</ul>
+<p>全章纯 NumPy 算法核见 <a href="../codes/chapters/ch11/core/duplex_state_machine.py"><code>duplex_state_machine.py</code></a> 与 <a href="../codes/chapters/ch11/core/vad_eot_hangover.py"><code>vad_eot_hangover.py</code></a>，18 题入口为 <a href="../codes/chapters/ch11/chapter11_experiments.py"><code>chapter11_experiments.py</code></a>，配套 10 段立体声合成试听 <a href="../codes/chapters/ch11/examples/generate_ch11_audio.py"><code>generate_ch11_audio.py</code></a> 与 2 段真实人声节拍基线（<code>LibriVox</code>, PDM 1.0），<a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4</a>、<a href="research/04_serving_edge_and_voice_agents.html"><code>HB-04</code></a>、<a href="research/07_capstone_voice_agent_and_omni_sft.html"><code>HB-07</code></a> 与离线立体声验证 <a href="../docs/replay-duplex.md"><code>replay-duplex.md</code></a>。</p>
 <p><strong>最小操作指标盒 #4（先懂四条真人礼仪，再对号入座评测缩写；完整协议见<a href="14_evaluation-benchmarks-selection.html">第 14 章</a>）</strong></p>
 <ol>
 <li><strong>“我停顿想词，你别抢话” $\to$ 停顿接管率 $\mathrm{Pause\ TOR}\ (\downarrow)$</strong>：用户在句中犹豫停顿时，系统误以为说完并抢占话语权的比例（越低越克制，典型划分含合成停顿与 CANDOR 真人对话，<code>→ 第 14 章</code>）。</li>
@@ -1168,7 +1173,7 @@ window.MathJax = {
 <li><strong>再看中下栏现代联合判别器</strong>：并行融合“声学韵律线索（时长、$f_0$ 与能量）”与“语义语用线索（附和 vs. 新意图）”，实时输出打断置信度 $P_{\mathrm{barge}}$ 并送入 <code>DUAL</code> 窗口仲裁。</li>
 <li><strong>最关键的后果看右侧两条平行时间轴</strong>：<strong>分支 A（回馈词保流）</strong>在用户“嗯”的虚线框内保持系统绿波连续不中断（恢复率可达 <code>93%</code>）；<strong>分支 B（真实抢话退让）</strong>则在 <code>&lt;100 ms</code> 内立断播音队列并转入 <code>LISTEN</code>，顺接第 12 章的已播毫秒回滚（图 120）与任务升代（图 119）。</li>
 </ol>
-<p><strong>🎧 耳机试听提示（必戴立体声耳机！）</strong>：下表 <code>4</code> 段为 <code>Group A</code> 轮次与 EOT 对比试听（<code>3.20 s</code>、<code>16 kHz</code>，共享导出增益 <code>1.0667</code>，未做逐文件峰值归一，请先调低音量），校验和见 <a href="../codes/chapters/ch11/audio/MANIFEST.json"><code>MANIFEST.json</code></a>。<strong>左耳 <code>Ch0</code> 为低音男声用户（$f_0 \approx 125\ \mathrm{Hz}$），右耳 <code>Ch1</code> 为明亮女声系统（$f_0 \approx 225\ \mathrm{Hz}$）</strong>；PersonaPlex <code>440 Hz</code> 哨兵试听 <code>ch11_10</code> 安排在 <code>§11.3.2</code> 随原理解剖一并试听：</p>
+<p><strong>🎧 <code>[合成机理听觉示意]</code> 耳机试听提示（必戴立体声耳机！）</strong>：下表 <code>4</code> 段为使用确定性合成共振峰/纯音构造的 <code>Group A</code> 轮次与 EOT 对比试听（用于隔离状态机时序与双声道分离，不代表自然人声对话）（<code>3.20 s</code>、<code>16 kHz</code>，共享导出增益 <code>1.0667</code>，未做逐文件峰值归一，请先调低音量），校验和见 <a href="../codes/chapters/ch11/audio/MANIFEST.json"><code>MANIFEST.json</code></a>。<strong>左耳 <code>Ch0</code> 为低音男声用户（$f_0 \approx 125\ \mathrm{Hz}$），右耳 <code>Ch1</code> 为明亮女声系统（$f_0 \approx 225\ \mathrm{Hz}$）</strong>；PersonaPlex <code>440 Hz</code> 哨兵试听 <code>ch11_10</code> 安排在 <code>§11.3.2</code> 随原理解剖一并试听：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（立体声试听链接（Ch0 左耳用户 / Ch1 右耳系统） / 关键秒级听点（盯住时间戳！））"><table>
 <thead>
 <tr>
@@ -1205,6 +1210,34 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
+<p><strong>真实人声自然语流与停顿节拍基线（LibriVox Public Domain Mark 1.0）</strong>（🎧 试听前请先调低耳机音量）：与上方合成机理探针不同，下表 <code>2</code> 段为真实自然人声单声道切片（<code>16 kHz</code>、无合成音色），用于感受自然句内微停顿、换气与音高延续 vs. 句末 TRP 降调，理解为何朴素固定 <code>200–300 ms</code> 静音阈值容易在自然换气停顿上误触发抢话。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（真实人声试听链接 / 时长 / 采样格式）"><table>
+<thead>
+<tr>
+<th scope="col">真实人声试听链接</th>
+<th scope="col">时长 / 采样格式</th>
+<th scope="col">来源与起始偏移</th>
+<th scope="col">许可</th>
+<th scope="col">声学观察重点（非转写/非 MOS）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../assets/audio/real_voice/rv_003_20.wav">rv_003_20.wav</a><audio class="audio-sample" controls preload="none" aria-label="rv_003_20.wav" src="../assets/audio/real_voice/rv_003_20.wav">请使用上方 WAV 链接下载。</audio></td>
+<td><code>2.40 s</code> / <code>16 kHz</code> mono</td>
+<td>LibriVox <em>Sestinas</em> <code>003</code>（<code>20 s</code> 起）</td>
+<td>Public Domain Mark 1.0</td>
+<td>关注自然语流内的短促微停顿与基频延续，对照固定 <code>200–300 ms</code> 静音门控的误切风险</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_voice/rv_003_50.wav">rv_003_50.wav</a><audio class="audio-sample" controls preload="none" aria-label="rv_003_50.wav" src="../assets/audio/real_voice/rv_003_50.wav">请使用上方 WAV 链接下载。</audio></td>
+<td><code>2.40 s</code> / <code>16 kHz</code> mono</td>
+<td>LibriVox <em>Sestinas</em> <code>003</code>（<code>50 s</code> 起）</td>
+<td>Public Domain Mark 1.0</td>
+<td>对比同一朗读者在不同句段处的换气间隙与语尾音高走向，体会韵律 TRP 线索与纯能量静音的区别</td>
+</tr>
+</tbody>
+</table></div>
 <blockquote>
 <p><strong>本节失效边界</strong>：当用户带有重度口吃、超长语中吸气停顿（$>1.5\ \mathrm{s}$）或极短单字急迫打断（如仅喊一声“停”，持续约 $180\ \mathrm{ms}$）时，固定帧数的 $K_{\mathrm{wait}}$ 与 $K_{\mathrm{int}}$ 门控仍会在“过早抢话”或“打断漏检”上失效，必须结合语义紧急关键词快路径与自适应说话人语速标定（口吃无障碍专项详见第 19 章）。</p>
 </blockquote>
@@ -1213,7 +1246,7 @@ window.MathJax = {
 <p>无论是 L0 级联语音智能体，还是需要外置安全护栏的混合双脑系统，都绕不开三条底层防线：<strong>声学语音活动检测（VAD）</strong>负责毫秒级捕捉声音起落，<strong>语义与韵律端点检测（EOT）</strong>负责区分“讲完了”与“还在想”，<strong>声学回声消除（AEC）与播报截断回滚</strong>则防止系统在打断瞬间自我死锁或污染上下文。</p>
 <h3 id="sec-11-2-1">11.2.1 声学 VAD 谱系、施密特迟滞与尾挂延迟税</h3>
 <p>声学 VAD 只回答一个纯粹的物理问题：<strong>“当前这 $10$～$30\ \mathrm{ms}$ 短帧里是否包含人声？”</strong> 传统 DSP 方案依靠能量、<strong>过零率（ZCR，信号每帧穿越零电平的次数——清擦音高而静音低）</strong>与<strong>高斯混合模型（GMM，用多个钟形能量分布区分人声与稳态底噪）</strong>；现代生产栈则普遍改用轻量神经网络。下表精炼对比四类主流 VAD（≤ 5 列速查）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（VAD 引擎 / 架构与体量）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（VAD 引擎 / 架构与体量）"><table>
 <thead>
 <tr>
 <th scope="col">VAD 引擎</th>
@@ -1260,7 +1293,7 @@ window.MathJax = {
 <li><strong>尾挂保持</strong>：激活态下只要 $p^{(\mathrm{usr})}_t \ge \theta_{\mathrm{lo}}$（如 <code>0.35</code>）就重置倒计时 $h_t = N_{\mathrm{hang}}$；仅当低于 $\theta_{\mathrm{lo}}$ 且逐帧递减到 $h_t = 0$ 时才宣布端点结束。</li>
 </ol>
 <p>下面取 $\theta_{\mathrm{hi}}=0.65$、$\theta_{\mathrm{lo}}=0.35$、$N_{\mathrm{on}}=2$ 与 $N_{\mathrm{hang}}=3$，用一条 10 帧极小轨迹亲眼看清倒计时如何桥接塞音闭阻：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（帧序号 / 声学事件）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（帧序号 / 声学事件）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">帧序号 $t$</th>
@@ -1382,7 +1415,7 @@ window.MathJax = {
 <p>在级联语音智能体中，Deepgram Flux 与 LiveKit Agents 正是靠这套 <code>EagerEndOfTurn</code> 机制在用户续说（<code>TurnResumed</code>）时静默取消草稿；其期望延迟收益与算力账本的完整推导归口<a href="12_voice-agent-engineering.html#sec-12-2-3">第 12 章 §12.2.3</a>（式 <code>(12-6)</code>），本章练习 <code>E11-04</code> 则从触发侧核验 <code>90.0～140.4 ms</code> 延迟削减。</p>
 <p><strong>Speculative Listening</strong>（<code>arXiv:2611.06982</code>）将真实入站音频换成静音，再比较目标输出。研究中 95.3% 的受测块输出一致。有声块也可能一致，因此不能把它当成下一块静默的概率。等待音频时可以预起草，真实输入到达后仍须校验。特定基准与配置下的分块提速和解码延迟见<a href="13_streaming-serving-edge.html#sec-13-1-4">第 13 章 §13.1.4</a>。</p>
 <p>理解单点机制后，再看当前工业与学术界八大 EOT 系统的紧凑对比（按输入模态分清“仅听文本”vs.“直听波形”，≤ 5 列速查）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（EOT / 轮次系统 / 输入与体量）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（EOT / 轮次系统 / 输入与体量）"><table>
 <thead>
 <tr>
 <th scope="col">EOT / 轮次系统</th>
@@ -1453,7 +1486,10 @@ window.MathJax = {
 </table></div>
 <p><strong>文本 EOT 与音频原生 EOT 的核心互补</strong>：纯文本 EOT 擅长捕捉未闭合语法（如“因为……”），却必须等 ASR 吐字，面对降调“好的。”与升调拖尾“好的——还有一件事”完全分不清；<code>7.6 MiB</code> 音频原生 <strong>Smart-Turn v3</strong> 直听波形，既绕开 ASR 延迟，又能用 <code>~12 ms</code> CPU 成本分辨同字不同调的真实意图。</p>
 <h3 id="sec-11-2-3">11.2.3 前端回声接口、神经自监听锚定与 2026 全双工动态控制</h3>
+<details class="tutorial-disclosure">
+<summary>📚 展开前端回声消除（AEC）与降噪模型文献索引（5 篇）</summary>
 <p>在免提手机、笔记本外放或智能眼镜场景下，开启全双工打断必须把<strong>客户端声学回声消除（AEC）</strong>置于硬件时钟同步边界，并严格排在神经降噪器之前。<strong>DeepFilterNet 1/2/3</strong>（<code>arXiv:2110.05588</code>、<code>2205.05474</code>、<code>2305.08227</code>）或 <strong>DTLN</strong>（<code>arXiv:2005.07551</code>）不接收扬声器参考信号，无法替代 AEC，而端侧神经回声消除 <strong>DTLN-aec</strong>（<code>arXiv:2010.14337</code>，MIT）可与 WebRTC AEC3 协同抑制残余回声。</p>
+</details>
 <p>客户端线性 NLMS AEC、Geigel 双讲冻结门控、WebRTC AEC3 冷启动收敛与浏览器 Chromium Bug 687574 的完整推导归口<a href="12_voice-agent-engineering.html#sec-12-3-3">第 12 章 §12.3.3</a>（式 <code>(12-12)</code>）。先把<strong>物理层防自我打断（AEC）</strong>与<strong>预测层辨别停顿（VAP 未来 <code>2.0 s</code> 概率热图，<code>§11.4</code> 详推）</strong>放进同一张直觉全景图，看清两道防线如何接力配合：</p>
 <figure id="fig-150" class="book-figure"><a class="figure-original" href="../figures/fig150_concept_aec_loop_vap_heatmap.png" title="点击查看原尺寸图"><img alt="图150 全双工物理防线与未来预测：(a) 声学回声消除 AEC 闭环与 (b) VAP 未来 2.0 s 概率热图" src="../figures/fig150_concept_aec_loop_vap_heatmap.png" /></a><figcaption>图150 全双工物理防线与未来预测：(a) 声学回声消除 AEC 闭环与 (b) VAP 未来 2.0 s 概率热图</figcaption></figure>
 <p><strong>三步读懂<a class="fig-ref" href="#fig-150">图 150</a></strong>：</p>
@@ -1484,8 +1520,8 @@ window.MathJax = {
 <p>其中 $\mathcal{C}_{\mathrm{yield}}$ 与 $\mathcal{C}_{\mathrm{speak}}$ 分别为退让与保持控制 token 集合。做一个心算验证：假设模型原始对数几率为 $\ell(\langle\mathrm{yield}\rangle) = 0.0$、$\ell(\langle\mathrm{speak}\rangle) = 0.85$，二分类退让概率仅 $\sigma(-0.85) \approx \mathbf{0.30}$。</p>
 <p>当嘈杂客服场景需要更敏捷打断时，只需在线注入偏置 $\lambda_{\mathrm{turn}} = 1.2$、$\lambda_{\mathrm{hold}} = 0.9$，修正后 $\tilde{\ell}(\langle\mathrm{yield}\rangle) = 1.2$、$\tilde{\ell}(\langle\mathrm{speak}\rangle) = -0.05$，退让概率升至 $\sigma(1.25) \approx \mathbf{0.78}$，全程免重训权重。</p>
 <p>在 Full-Duplex-Bench v1 打断测试中，AdaptDuplex 取得 <strong><code>0.985</code> TOR</strong> 与 <strong><code>0.131 s</code></strong> 超低延迟，并在 <code>HumDial-FDBench</code> 取得 <strong><code>69.6</code>～<code>72.9</code></strong> 综合高分。</p>
-<p><strong>🎧 耳机试听提示（Group B，必戴立体声耳机！）</strong>：下表 <code>5</code> 段共用导出增益 <code>1.0374</code>（<code>3.20 s</code>、<code>16 kHz</code>，左耳 <code>Ch0</code> 用户 / 右耳 <code>Ch1</code> 系统，请先调低音量），按秒级时间戳对比回馈穿越、假打断、真退让以及无 AEC 回声自激与 NLMS AEC 救场：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（立体声试听链接（Ch0 左耳用户 / Ch1 右耳系统） / 关键秒级听点（盯住时间戳！））"><table>
+<p><strong>🎧 <code>[合成机理听觉示意]</code> 耳机试听提示（Group B，必戴立体声耳机！）</strong>：下表 <code>5</code> 段为确定性合成双声道机理探针（不代表自然人声对话），共用导出增益 <code>1.0374</code>（<code>3.20 s</code>、<code>16 kHz</code>，左耳 <code>Ch0</code> 用户 / 右耳 <code>Ch1</code> 系统，请先调低音量），按秒级时间戳对比回馈穿越、假打断、真退让以及无 AEC 回声自激与 NLMS AEC 救场：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（立体声试听链接（Ch0 左耳用户 / Ch1 右耳系统） / 关键秒级听点（盯住时间戳！））"><table>
 <thead>
 <tr>
 <th scope="col">立体声试听链接（<code>Ch0</code> 左耳用户 / <code>Ch1</code> 右耳系统）</th>
@@ -1533,7 +1569,7 @@ window.MathJax = {
 <hr />
 <h2 id="sec-11-3">11.3 旗舰全双工神经网络架构深度解剖</h2>
 <p>2022～2026 年间，学术界与工业界尝试用单一神经网络原生统一“边听边说”的两路时间线，演化出数十款全双工模型。遵循“由点及面”的节奏，先用一张 <strong>3 行原型速查表</strong> 锚定三条最核心的工程主线，再逐一钻进每个原型的内部张量时钟；文末再给出按层级分组的完整地标矩阵（20 模型全量档案详见研究手册 <a href="research/02_asr_tts_and_omni_models.html"><code>HB-02</code></a> 与 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（工程原型路线 / 代表锚点模型）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（工程原型路线 / 代表锚点模型）"><table>
 <thead>
 <tr>
 <th scope="col">工程原型路线</th>
@@ -1577,7 +1613,7 @@ window.MathJax = {
 </ol>
 <p id="eq-11-11" class="equation-anchor">$$\tilde{c}^{(s)}_{t,1} = c^{(s)}_{t,1}, \qquad \tilde{c}^{(s)}_{t,q} = c^{(s)}_{t - \Delta_a,\, q} \quad \bigl(s \in \{\mathrm{sys},\mathrm{usr}\},\; q \in \{2,\dots,8\}\bigr) \tag{11-11}$$</p>
 <p>为什么要把声学码本 $q = 2\dots 8$ 刻意往后错开 $\Delta_a = 1$ 步（<code>80 ms</code>）？直觉很朴素：<strong>先让模型敲定“这拍要说哪个词（$W_t$）”和“语义骨架（$q=1$）”，下一拍再往骨架上填音色与高频声学纹理（$q=2\dots 8$）</strong>，避免边说边盲猜。把 <code>t = 1..5</code> 五拍（<code>400 ms</code>）摊平在表格里（对应用户刚问完、系统开口答“好的我”），17 路流瞬间一目了然：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（时钟拍 （80 ms/拍） / t = 1）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（时钟拍 （80 ms/拍） / t = 1）"><table>
 <thead>
 <tr>
 <th scope="col">时钟拍 $t$（<code>80 ms</code>/拍）</th>
@@ -1641,8 +1677,8 @@ window.MathJax = {
 <li><strong>KV Cache 钉住（KV-Cache Pinning）</strong>。按 <a href="https://github.com/NVIDIA/personaplex#endless-conversations">NVIDIA 的实现说明</a>，服务端默认固定提示前缀。在容量为 $W$ 的滑窗中，若 $0\lt S_p\lt W$，余下 $W-S_p$ 个槽位供对话滚动使用。提示始终可见，模型仍可能只给它很小的注意力权重。</li>
 </ol>
 <p><strong>先选检查点，再读分数。</strong> <a href="https://arxiv.org/html/2602.06053v1">PersonaPlex 报告表 2、表 6 与附录 A</a> 分开评估实验版与发布版 <code>personaplex-7b-v1</code>。发布版额外使用 Fisher 的 7,303 通对话（1,217 小时），也更换了合成语音的生成流程。两版的平滑接管率与延迟分别为 <code>0.992 / 70 ms</code> 和 <code>0.908 / 170 ms</code>。发布版的打断退让率为 <code>0.950</code>，打断后 GPT-4o 评分为 <code>4.290</code>。因多项训练条件同时改变，无法从这两行单独估计真人数据的贡献。</p>
-<p><strong>🎧 试听 PersonaPlex <code>440 Hz</code> 哨兵（<code>Group A</code> 第 5 段，<code>3.20 s</code> 立体声，共享增益 <code>1.0667</code>）</strong>。请先调低音量，听左耳前 <code>1.50 s</code> 的纯音，再按时间戳算出提问结束到应答开始的间隔。各段的起止时刻由合成脚本预设。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（立体声试听链接（Ch0 左耳用户 / Ch1 右耳系统） / 关键秒级听点（盯住时间戳！））"><table>
+<p><strong>🎧 <code>[合成机理听觉示意]</code> 试听 PersonaPlex <code>440 Hz</code> 哨兵（<code>Group A</code> 第 5 段，<code>3.20 s</code> 确定性合成双声道机理探针，共享增益 <code>1.0667</code>）</strong>。请先调低音量，听左耳前 <code>1.50 s</code> 的纯音，再按时间戳算出提问结束到应答开始的间隔。各段的起止时刻由合成脚本预设。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（立体声试听链接（Ch0 左耳用户 / Ch1 右耳系统） / 关键秒级听点（盯住时间戳！））"><table>
 <thead>
 <tr>
 <th scope="col">立体声试听链接（<code>Ch0</code> 左耳用户 / <code>Ch1</code> 右耳系统）</th>
@@ -1747,7 +1783,7 @@ window.MathJax = {
 </ol>
 <p><strong>用户把“查周五”改成“查周六”时，哪一步算修改成功？</strong> <a href="https://arxiv.org/html/2612.14829v1">X-Live Dual</a>（<code>2612.14829v1</code>，§3.1～§3.3）共享并冻结前 44 层，最后 4 层分别接入对话和工具适配器。动作门决定是否启用工具分支。两路共享输入前缀，并行生成时互相看不到对方新写的 token。因此助手说出“改查周六”只能说明对话分支做出了回应。还需核对更新请求、后台回执和最终结果中的日期。</p>
 <p><strong>表 11-1a：L1 隐态边车与 L2 免码本连续块流代表</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（模型（出处） / 层级与主干）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（模型（出处） / 层级与主干）"><table>
 <thead>
 <tr>
 <th scope="col">模型（出处）</th>
@@ -1782,7 +1818,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <p><strong>表 11-1b：L2 同步双流、主动 TDM 与并行工具代表</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（模型（出处） / 双工路线与主干）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（模型（出处） / 双工路线与主干）"><table>
 <thead>
 <tr>
 <th scope="col">模型（出处）</th>
@@ -1845,7 +1881,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>关于全双工强化学习对齐的跨章边界提示</strong>：单靠有监督微调（SFT）训练全双工模型往往面临“停顿克制”与“打断敏捷”此消彼长的拉锯；近期后训练框架（如 <strong>DuplexPO</strong>，<code>arXiv:2607.07148</code>）通过因子化动态奖励将“何时开口”的交互时机与“说什么内容”的语义质量解耦优化，使打断退让达到 <code>98.7%～100%</code> 且不损伤知识问答能力。音频强化学习的完整目标函数与策略梯度推导已归口上一章与附录，此处不重复展开公式（详见<a href="10_sft-preference-and-audio-rl.html#sec-10-5">第 10 章 §10.5</a>与<a href="22_appendix-advanced-math.html#sec-22-1">附录 C §22.1</a>）。</p>
+<p><strong>关于全双工强化学习对齐的跨章边界提示</strong>：单靠有监督微调（SFT）训练全双工模型往往面临“停顿克制”与“打断敏捷”此消彼长的拉锯；近期后训练框架（如 <strong>DuplexPO</strong>，<code>arXiv:2607.07148</code>）通过因子化动态奖励将“何时开口”的交互时机与“说什么内容”的语义质量解耦优化，使打断退让达到 <code>98.7%～100%</code> 且不损伤知识问答能力。音频强化学习的完整目标函数与策略梯度推导将在因果路线下一站<a href="10_sft-preference-and-audio-rl.html#sec-10-5">第 10 章 §10.5</a>与<a href="22_appendix-advanced-math.html#sec-22-1">附录 C §22.1</a>系统展开，用于对齐本章构建的五态全双工状态机（此处不重复推导公式）。</p>
 </blockquote>
 <hr />
 <h2 id="sec-11-4">11.4 <code>[★★ 进阶选读]</code> 连续时间马尔可夫轮次风险率与语音活动预测（VAP）</h2>
@@ -1896,13 +1932,16 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 <hr />
 <h2 id="sec-11-5">11.5 全双工定量前沿、许可选型与 18 道零 GPU 练习</h2>
 <h3 id="sec-11-5-1">11.5.1 Full-Duplex-Bench 定量前沿与“实现鸿沟（Realization Gap）”</h3>
+<details class="tutorial-disclosure">
+<summary>📚 展开 Full-Duplex-Bench 协议与版本口径索引（5 篇）</summary>
 <p>严格遵循全书八要素性能口径（数据划分、条件、配置、指标、基线、统计、硬件、出处），下表汇总 <strong>Full-Duplex-Bench v1 / v1.5</strong>（<code>arXiv:2503.04721</code>、<code>2507.23159</code>）的同协议对比矩阵。数据采自 <code>2503.04721</code> 表 III、PersonaPlex 表 2、<code>2609.21967</code> 与公开复测；多轮自动流式考官 <strong>Full-Duplex-Bench v2</strong>（<code>arXiv:2510.07838</code>，ACL 2026，覆盖快/慢语速下日常、纠偏、实体追踪与安全四类任务）及真实口语犹豫多步工具评测 <strong>Full-Duplex-Bench v3</strong>（<code>arXiv:2604.04847</code>）完整详表归口<a href="14_evaluation-benchmarks-selection.html">第 14 章</a>。</p>
+</details>
 <ul>
 <li><strong>数据与协议</strong>：Full-Duplex-Bench v1（四维单轮自动化评测：合成与 CANDOR 真人停顿、回馈词、平滑轮次、用户打断）与 FDB v1.5（重叠压力场景：回馈穿越 <code>BC-Through</code> / <code>BC Resumption</code>、打断应答 <code>Int. Ans.</code>）。完整 FDB v1/v1.5/v2/v3 原始汇总表详见研究手册 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a> 与<a href="14_evaluation-benchmarks-selection.html">第 14 章</a>。</li>
 <li><strong>分开看检查点与任务</strong>。表 11-2a 和表 11-2b 各列出两版 PersonaPlex。横向查同一任务时还要核对报告和测试轮次。FDB v1 的回馈接管率度量助手是否抢过话轮，v1.5 的恢复率度量用户短促附和后助手能否继续原来的话。</li>
 </ul>
 <p><strong>表 11-2a：停顿克制与回馈词自然度对比（越克制、越不断流越佳）</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（模型 / 一手来源与版本）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（模型 / 一手来源与版本）"><table>
 <thead>
 <tr>
 <th scope="col">模型</th>
@@ -1973,7 +2012,7 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 </tbody>
 </table></div>
 <p><strong>表 11-2b：平滑轮转、打断退让与打断后语义质量对比</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（模型 / Smooth Turn TOR）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 16（模型 / Smooth Turn TOR）"><table>
 <thead>
 <tr>
 <th scope="col">模型</th>
@@ -2055,7 +2094,7 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 <p>针对这一短板，<strong>Talking Turns</strong>（<code>arXiv:2503.01174</code>）以监督裁判评估轮次衔接与尴尬静默，<strong>WildTurn</strong>（<code>arXiv:2608.28630</code>）发布约 <code>2,981</code> 小时真实立体声对话与主动轮次控制器，推动评测从合成切片迈向真实野外交互。</p>
 <h3 id="sec-11-5-2">11.5.2 开源组件四层许可雷区与全章失效边界总表</h3>
 <p>在生产环境拼装全双工栈时，算法指标过关只是第一步，必须同步核查<strong>代码许可 × 权重许可 × 训练数据遗传许可 × 厂商绑定条款</strong>（全书 Layer-1 四层许可总账归口<a href="14_evaluation-benchmarks-selection.html#sec-14-5">第 14 章 §14.5</a>，下表聚焦本章特有全双工组件并对应实验 <code>E11-18</code>）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 16（组件名称 / 核心定位）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 17（组件名称 / 核心定位）"><table>
 <thead>
 <tr>
 <th scope="col">组件名称</th>
@@ -2110,7 +2149,7 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 </tbody>
 </table></div>
 <p>最后，下表收束本章六大核心机制的一句话可证伪失效边界与工程替代手段，供系统评审与线上排障速查：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 17（机制模块 / 适用前提）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 18（机制模块 / 适用前提）"><table>
 <thead>
 <tr>
 <th scope="col">机制模块</th>
@@ -2164,7 +2203,7 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 .venv/bin/python -m codes.chapters.ch11.examples.generate_ch11_audio --check
 </code></pre>
 <p>全部 18 道练习按初学者“由浅入深、纸笔到仿真”的四阶路线图编排；每题均采用<strong>自包含题面 + 防剧透折叠提示与分步解答</strong>，建议先动手算或跑脚本再展开核对：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 18（四阶学习路线 / 题号范围）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 19（四阶学习路线 / 题号范围）"><table>
 <thead>
 <tr>
 <th scope="col">四阶学习路线</th>
@@ -2236,7 +2275,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 19（尾挂帧数 / 尾挂延迟税）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 20（尾挂帧数 / 尾挂延迟税）"><table>
 <thead>
 <tr>
 <th scope="col">尾挂帧数 $N_{\mathrm{hang}}$</th>
@@ -2368,7 +2407,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 20（重叠事件 / 触发机制与打断得分）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 21（重叠事件 / 触发机制与打断得分）"><table>
 <thead>
 <tr>
 <th scope="col">重叠事件</th>
@@ -2478,7 +2517,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 21（架构层级 / 典型延迟组成结果）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 22（架构层级 / 典型延迟组成结果）"><table>
 <thead>
 <tr>
 <th scope="col">架构层级</th>
@@ -2545,7 +2584,7 @@ $$</p>
 <ol>
 <li><strong>四检查点演化对照</strong>：</li>
 </ol>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 22（检查点帧 / FIFO 提示注意力）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 23（检查点帧 / FIFO 提示注意力）"><table>
 <thead>
 <tr>
 <th scope="col">检查点帧 $t$</th>
@@ -2605,7 +2644,7 @@ $$</p>
 <ol>
 <li><strong>三类信号频谱特征与门控结果</strong>：</li>
 </ol>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 23（通道信号类型 / 集中度）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 24（通道信号类型 / 集中度）"><table>
 <thead>
 <tr>
 <th scope="col">通道信号类型</th>
@@ -2761,7 +2800,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 24（演化时刻 / 互静）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 25（演化时刻 / 互静）"><table>
 <thead>
 <tr>
 <th scope="col">演化时刻 $t$</th>
@@ -2829,6 +2868,13 @@ $$</p>
 <li><strong>四层商用许可筛查</strong>：剔除带非 OSI 反竞业条款的 <code>TEN-VAD</code> 与绑定单一框架的 <code>LiveKit-Turn-Detector</code> 后，筛出 4 项无锁死洁净商用组件：<strong><code>Silero-VAD</code></strong>、<strong><code>Smart-Turn-v3</code></strong>、<strong><code>PersonaPlex-7B</code></strong> 与 <strong><code>MiniCPM-o-4.5</code></strong>。</li>
 </ol>
 </details>
+<blockquote>
+<p><strong>下一站阅读导航（<code>Ch09 → Ch11 → Ch10 → Ch12</code>）</strong>：掌握本章的人类 TRP 轮次规律、五态全双工状态机与打断回滚预算后——</p>
+<ul>
+<li>若按推荐因果顺序学习，下一步请进入<strong><a href="10_sft-preference-and-audio-rl.html">第 10 章：监督微调、偏好对齐与音频强化学习</a></strong>（重点阅读 <a href="10_sft-preference-and-audio-rl.html#sec-10-5-1">§10.5.1 DuplexPO 与 FCDR</a>，看本章四项对话动力学指标如何转化为可优化的强化学习奖励）；</li>
+<li>若你已完成第 10 章或直接面向线上部署，下一步请前往<strong><a href="12_voice-agent-engineering.html">第 12 章：实时语音智能体工程</a></strong>（落地 WebRTC/SIP 传输、AEC3 与已播毫秒回滚协议）。</li>
+</ul>
+</blockquote>
 <hr />
 <h2 id="h2-延伸阅读与核心文献">延伸阅读与核心文献</h2>
 <ol>
@@ -2876,7 +2922,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="10_sft-preference-and-audio-rl.html">← 第 10 章 · 多模态微调、偏好优化与音频强化学习</a><a href="12_voice-agent-engineering.html">第 12 章 · 端到端 Voice Agent 系统工程与成本经济学 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>e2c0b96daedc</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ba431c56a563</code></div>
     </footer>
   </main>
   </div>
@@ -3735,7 +3781,7 @@ $$</p>
     for (const {c, svg} of items) {
       const anchor = c.closest(".equation-anchor");
       const pair = anchor && measureLabeledEquation(svg);
-      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+[a-z]?$/.test(anchor.id)) continue;
       const width = c.clientWidth;
       if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
       const oldWidth = svg.style.width;

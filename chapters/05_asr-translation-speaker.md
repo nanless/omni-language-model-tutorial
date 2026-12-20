@@ -8,7 +8,12 @@
 
 > **全章“由点及面”路线图**：本章按真实信号流串联四大关卡——`§5.1 听清字`（从 CTC/RNN-T 格点到 LLM-ASR）→ `§5.2 稳流式`（分块端点、热词、静音防幻觉与后 ASR 文本层）→ `§5.3 边听边译`（Wait-$k$/LAAL、自适应读写与等时配音）→ `§5.4 分清谁在说`（声纹验证、日志与重叠转写）。
 
-> **前置门槛与双轨阅读指引**：本章属于 **关卡 2b（Gate 2b）**，默认读者已完成第 0～4 章基础，一维 CTC 见[§5.1.1](#sec-5-1-1)。首遍阅读可先通读核心主干并跳过 `[★★ 进阶选读]`；纯 NumPy 零 GPU 核位于 [`ctc_rnnt_beam.py`](../codes/chapters/ch05/core/ctc_rnnt_beam.py) 与 [`s2st_waitk_diarize.py`](../codes/chapters/ch05/core/s2st_waitk_diarize.py)，20 道练习入口为 [`chapter05_experiments.py`](../codes/chapters/ch05/chapter05_experiments.py)。
+> **前置门槛与双轨阅读指引**：本章属于 **关卡 2b（Gate 2b）**，默认读者已完成第 0～4 章基础，一维 CTC 见[§5.1.1](#sec-5-1-1)。
+>
+> - 🌱 **首遍主干必读**：§5.1.1–§5.1.4（CTC/RNN-T/Whisper/LLM-ASR 核心机制）、§5.2.2 / §5.2.4 / §5.2.5（热词、ITN 与语码转换）、§5.3.1 / §5.3.4、§5.4.1 / §5.4.3。
+> - 🔬 **二遍进阶与谱系选读**：§5.1.5 开源谱系、§5.2.1 / §5.2.3 `[★★]`、§5.3.2–§5.3.3 `[★★]` LAAL/AlignAtt、§5.4.2 `[★★]` PIT 与日志四代演进 + [HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)。
+>
+> 纯 NumPy 零 GPU 核位于 [`ctc_rnnt_beam.py`](../codes/chapters/ch05/core/ctc_rnnt_beam.py) 与 [`s2st_waitk_diarize.py`](../codes/chapters/ch05/core/s2st_waitk_diarize.py)，20 道练习入口为 [`chapter05_experiments.py`](../codes/chapters/ch05/chapter05_experiments.py)。
 
 > **实战手册与互动实验联动**：结合 [HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md) 核对流式 ASR 编码器与解码管线源码；可在 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html) 观察声学帧压缩对音调与声学细节保留的影响，在 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 实测端点检测滞后与实时流式语音周转时延之间的权衡。
 
@@ -273,12 +278,19 @@ $$\mathcal{L}_{\mathrm{LLM\text{-}ASR}} = -\sum_{u=1}^{U} \ln P_{\theta}\!\left(
 
 > 注：表中 12 月单卡 H200 吞吐均仅合并新版中的七个公开集计速。`Cohere Transcribe 2` 的 450M Nano 版达 $20{,}472\times$（9-Set 5.77%）；`Granite 5.0 TurboCTC` 另在论文 7-Set 报 `5.72%`（`2609.20104` 表 3）；`Parakeet-TDT v3` 与 `Canary-1B-v2`（`2509.14128`）支持 25 种语言。**Granary**（`2505.13404`）处理了约百万小时原始数据，筛出约 63.8 万小时识别伪标注。同 H200 七公开集快照下，Parakeet v3 吞吐为 `14,320×`。分集口径详见 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 与 [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json)。
 
-对于初学者，与其硬背数十个模型名，不如按**四大生产场景**记住生态分工：
+> **许可代码速查**：本章表格与正文中出现的 `L04`、`L21` 等四层开源许可编号与商用边界，见[第 1 章 §1.4.5 四层开源许可速查卡](01_problem-definition.md#sec-1-4-5)。
+
+对于初学者，与其硬背数十个模型名，不如先按四大生产场景（中文与东方方言专精、超广语种覆盖、端侧低延迟与小时级会议、商业云端锚点）记住架构分工；完整开源权重谱系与源码剖析见 [HB-02 ASR、TTS 与全模态模型源码手册](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)。
+
+<details>
+<summary>📚 扩展阅读：四大生产场景 ASR 模型谱系与论文索引（按需展开）</summary>
 
 - **中文与东方方言专精**：**FireRedASR2S**（`arXiv:2603.10420`，Apache-2.0，全栈含 `FireRedVAD/LID/Punc`）将四大中文集平均 CER 压至 `2.89%`；**SenseVoice**（`2407.04051`）兼做情感识别与音频事件检测，**Fun-ASR**（`2509.12508`）针对流式识别、语码转换与热词定制优化。另有**Dolphin**（`2503.20212`，40 东方语种）与 **GLM-ASR-Nano-2512**（低音量耳语优化）。
 - **超广语种覆盖**：**Meta Omnilingual ASR**（`arXiv:2511.09690`，Apache-2.0）将 wav2vec 2.0 扩至 7B 参数，原生覆盖 **1,600+ 语种**并支持上下文少样本扩展。
 - **端侧低延迟与小时级会议**：**Moonshine v1/v2**（`2410.15608` / `2602.12241`，默认 MIT，旧版非英语非流式权重有例外，v2 采用滑窗流式编码）、**X-ASR Zipformer**（纯 CPU `sherpa-onnx` 支持 `160～1920 ms` 动态切块）、**Voxtral / Voxtral Realtime**（`2507.13264` / `2602.11298`，Apache-2.0，40 分钟上下文与亚秒延迟流）以及 **VibeVoice-ASR**（`2601.18184`，MIT，7.5 Hz 单次小时级长会议，详见第 16 章）。
 - **商业云端锚点**：**ElevenLabs Scribe v3**（90+ 语种，含临床专版 `Live Medical`，见第 19 章）与 **Google Chirp 3**（多语转写与日志）。
+
+</details>
 
 ![图26 开源 ASR Legacy 8-Set 精度排名与精度-吞吐帕累托前沿对比](../figures/fig26_ch05_open_asr_frontier.png)
 
@@ -392,7 +404,7 @@ $$\mathbf{P}_{\perp} = \mathbf{I}_d - \mathbf{U}\mathbf{U}^\top, \qquad \mathbf{
 
 在论文的非语音基准上，全程投影和门控投影分别使平均幻觉率相对下降 **$92.21\%$** 和 **$88.05\%$**。门控投影在 LibriSpeech 上仍使词错率上升 0.33～4.39 个百分点。另一项工作用稀疏自编码器引导音频编码器（`arXiv:2606.07473`，原理见第 7 章）。`E05-08` 的玩具例将两类分量设为正交，因而投影后幻觉子空间能量由 $2.4620$ 降到 `0.0`，语音能量保留率达 **$100.0\%$**。
 
-下面提供本节配套的 3 段确定性合成试听音频，由 [`generate_ch05_audio.py`](../codes/chapters/ch05/examples/generate_ch05_audio.py) 生成，同组共享统一导出增益 `0.9308`（未经逐文件峰值归一化，试听前请先调低设备音量）：
+**[合成机理听觉示意]** 下面提供本节配套的 3 段确定性合成试听音频，由 [`generate_ch05_audio.py`](../codes/chapters/ch05/examples/generate_ch05_audio.py) 生成，同组共享统一导出增益 `0.9308`（未经逐文件峰值归一化，试听前请先调低设备音量）：
 
 | 试听音频（2.56 s，16 kHz 单声道，共享增益 0.9308） | RMS / Peak（dBFS） | 精确时间戳听辨提示（戴耳机体验更佳） |
 |---|---|---|
@@ -401,6 +413,15 @@ $$\mathbf{P}_{\perp} = \mathbf{I}_d - \mathbf{U}\mathbf{U}^\top, \qquad \mathbf{
 | [ch05_silence_halluc_trigger.wav](../codes/chapters/ch05/audio/ch05_silence_halluc_trigger.wav) | $-22.89$ / $-3.05$ | 仅 `0.08–0.56 s` 有短音节，随后 **`0.56–2.56 s` 长达 2 秒**仅剩极微弱 60/120 Hz 工频底噪（0.70～2.56 s 有效电平 `-49.31 dBFS`），模拟无 VAD 时 AED 失锚幻觉区 |
 
 > **复算信噪比**。把带噪波形减去干净波形得到噪声。全段 2.56 s 的信噪比为 5.00 dB。仅合并 0.10～0.52、0.58～0.98、1.12～1.56、1.64～2.04、2.12～2.46 s 五段音节窗口后约为 6.00 dB。第三段的微弱嗡声用于测试静音幻觉，是否出现错误转写还需运行识别器。
+
+**真实人声连读与弱读感知基线（LibriVox，Public Domain Mark 1.0）**
+
+> 佩戴耳机试听前请先将音量调至舒适档位。以下两条截取自 LibriVox `sestinas_1808_librivox`（[`001`](https://archive.org/download/sestinas_1808_librivox/sestinas_001_various_64kb.mp3) 与 [`002`](https://archive.org/download/sestinas_1808_librivox/sestinas_002_various_64kb.mp3)）的真实朗读片段（详见 [`MANIFEST.json`](../assets/audio/real_voice/MANIFEST.json)），用于对照上方合成机理音，观察自然协同发音、功能词弱读与呼吸停顿如何挑战 CTC 贪心解码与语言模型上下文纠错。
+
+| 真实人声片段（2.4 s，16 kHz 单声道） | 来源偏移与许可 | 听觉声学线索 | 对 ASR 解码的挑战 |
+|---|---|---|---|
+| [rv_001_80.wav](../assets/audio/real_voice/rv_001_80.wav) | `sestinas_001`，偏移 `80 s`（PD Mark 1.0） | 自然连读、辅音弱化与句间呼吸停顿 | 无语言模型约束的 CTC 贪心解码易出现边界粘连或漏字 |
+| [rv_002_20.wav](../assets/audio/real_voice/rv_002_20.wav) | `sestinas_002`，偏移 `20 s`（PD Mark 1.0） | 非重读功能词弱读与语速微变 | 依赖上下文语言模型先验与长窗注意力消歧同音词 |
 
 <a name="sec-5-2-4"></a>
 
@@ -673,6 +694,20 @@ $$\mathrm{EER} = \mathcal{P}_{\mathrm{fa}}(\theta^*) = \mathcal{P}_{\mathrm{fr}}
 
     在 `E05-16` 的 2 人重叠算例中，两轨互换时固定顺序 BCE 高达 **$1.915142$**，而 PIT 自动锁定置换 $[1, 0]$ 将损失降至 **$0.083382$**。由于式 (5-23) 损失按说话人配对可加，借助匈牙利算法可将最优置换求解从 $O(S!)$ 压至 $O(S^3)$，但纯 EEND 在长会议上仍受跨窗身份缝合歧义制约。
 
+    **4 帧双人插话 PIT $2!=2$ 置换逐帧手算表（对应上方 4 秒会议场景与图 106）**
+
+    将 4 秒会议离散为 $T=4$ 个 1 秒宏帧（$t=1,2,3,4\ \mathrm{s}$），$S=2$ 名说话人：`A` 在 $0\text{–}1\ \mathrm{s}$ 独白、$1\text{–}2\ \mathrm{s}$ 与 `B` 重叠插话；`B` 在 $2\text{–}3\ \mathrm{s}$ 独白；$3\text{–}4\ \mathrm{s}$ 静音。假设网络准确分离了两路人声，但**把轨道 1 输出成了 `B`、轨道 2 输出成了 `A`**：
+
+    | 帧 $t$ 与真实事件 | 真值 $(y_A, y_B)$ | 网络输出 $(\hat{y}_1, \hat{y}_2)$ | 恒等配对 $\pi_{\mathrm{id}}=(1\to A, 2\to B)$ 逐帧二元交叉熵 | 交换配对 $\pi_{\mathrm{swap}}=(1\to B, 2\to A)$ 逐帧二元交叉熵 |
+    | :--- | :---: | :---: | :--- | :--- |
+    | $t=1$（$0\text{–}1\ \mathrm{s}$，A 独白） | $(1, 0)$ | $(0.1, 0.9)$ | $-\ln 0.1 + (-\ln 0.1) = 2.3026 + 2.3026 = \mathbf{4.6052}$ | $-\ln 0.9 + (-\ln 0.9) = 0.1054 + 0.1054 = \mathbf{0.2107}$ |
+    | $t=2$（$1\text{–}2\ \mathrm{s}$，A+B 重叠） | $(1, 1)$ | $(0.9, 0.9)$ | $-\ln 0.9 + (-\ln 0.9) = 0.1054 + 0.1054 = \mathbf{0.2107}$ | $-\ln 0.9 + (-\ln 0.9) = 0.1054 + 0.1054 = \mathbf{0.2107}$ |
+    | $t=3$（$2\text{–}3\ \mathrm{s}$，B 独白） | $(0, 1)$ | $(0.9, 0.1)$ | $-\ln 0.1 + (-\ln 0.1) = 2.3026 + 2.3026 = \mathbf{4.6052}$ | $-\ln 0.9 + (-\ln 0.9) = 0.1054 + 0.1054 = \mathbf{0.2107}$ |
+    | $t=4$（$3\text{–}4\ \mathrm{s}$，静音） | $(0, 0)$ | $(0.1, 0.1)$ | $-\ln 0.9 + (-\ln 0.9) = 0.1054 + 0.1054 = \mathbf{0.2107}$ | $-\ln 0.9 + (-\ln 0.9) = 0.1054 + 0.1054 = \mathbf{0.2107}$ |
+    | **汇总（$TS=8$ 项均值）** | — | — | 合计 $9.6318$，均值 $\mathcal{L}(\pi_{\mathrm{id}}) = \mathbf{1.2040}$ | 合计 $0.8429$，均值 $\mathcal{L}(\pi_{\mathrm{swap}}) = \mathbf{0.1054}$（低 $\mathbf{11.4\times}$） |
+
+    重叠帧 $t=2$ 与静音帧 $t=4$ 上两种置换给出完全相同的损失，真正决定最优配对的是单人独白帧 $t=1$ 与 $t=3$。把每条输出轨 $i$ 与每位真实说话人 $s$ 在全部 $T$ 帧上的 BCE 累加为 $2\times 2$ 代价矩阵 $\mathbf{C}_{i,s}$（本例 $C_{1,A}=C_{2,B}=4.8159$，$C_{1,B}=C_{2,A}=0.4214$），最小代价置换即标准二分图线性指派问题，可用匈牙利算法在 $O(S^3)$ 时间内求解而无需枚举 $S!$；第三代 **Sortformer** 则直接固定排序规则（令 `Speaker 1 := 最早发声者`，$t=1$ 时轨道 1 必须对应 `A`），彻底消除置换歧义。
+
 2. **第二代：局部幂集分割与跨窗聚类**。每帧只选一种发言人组合。局部有 $S$ 人，至多 $K_{\max}$ 人同时发言，连同静音共有 $\sum_{k=0}^{K_{\max}}\binom{S}{k}$ 类。两人可分静音、仅 A、仅 B、两人共说四类。[DiariZen 论文 §II](https://arxiv.org/html/2409.09408v3)（`2409.09408`）取四人、至多两人重叠，共 $1+4+6=11$ 类。WavLM Base+ 与四层 Conformer 做局部分割，受约束的凝聚层次聚类（AHC）禁止同窗两个说话人合并。pyannote.audio 的[早期论文](https://arxiv.org/abs/1911.01255v1)介绍了模块分工。[4.0 发布说明](https://github.com/pyannote/pyannote-audio/releases/tag/4.0.0)记录了 `community-1` 从 AHC 转向变分贝叶斯隐马尔可夫聚类（VBx）的变化。
 3. **第三代：到达时间确定性排序（NVIDIA Sortformer）**：与其费力枚举 $S!$ 置换，**Sortformer v1**（`2409.06656`）直接立下确定性规矩——**按首次开口时间编号**！在上述 4 秒音频里，A 在 `0.0 s` 先开口就永久固定为 `轨 1`，B 在 `1.2 s` 后开口固定为 `轨 2`，直接把 $S!$ 消歧归为唯一序并用 Sort Loss 端到端监督。其流式版 **`Streaming Sortformer v2 / v2.1`**（`2507.18446`）借到达序缓存（AOSC + FIFO）达 `>200× RTFx` 且可直连 Parakeet。许可核查（`L04`）：仅旧版离线 v1 为非商用，`v2`（CC-BY-4.0）与 `v2.1`（NVIDIA Open Model License）均支持商用。
 4. **第四代：大语言模型协同与长会议联合识别**：**DiarizationLM**（`2401.03506`）借文本大模型执行保文说话人迁移（TPST）修正切分错位；**SpeakerLM**（`2508.06372`）与 **VibeVoice-ASR**（`2601.18184`，MIT，7.5 Hz 连续编码器）联合完成长会议日志与转写；**目标说话人识别（TS-ASR）**则注入注册声纹，在多人混讲中只转写目标人物。
@@ -689,7 +724,14 @@ $$\mathrm{EER} = \mathcal{P}_{\mathrm{fa}}(\theta^*) = \mathcal{P}_{\mathrm{fr}}
 
 $$\mathbf{y}_{\mathrm{SOT}} = \Big( y_1^{(1)}, \dots, y_{L_1}^{(1)},\; \langle\mathrm{sc}\rangle,\; y_1^{(2)}, \dots, y_{L_2}^{(2)},\; \langle\mathrm{sc}\rangle, \dots,\; y_{L_M}^{(M)},\; \langle\mathrm{eos}\rangle \Big) \tag{5-24}$$
 
+这种把多人重叠转写转化为单流条件序列预测的设计，使自回归解码器能跨说话人共享上下文，并与现代语音大模型训练管线直接兼容（更多开源实现见 [HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)）。
+
+<details>
+<summary>📚 扩展阅读：LLM-SOT 演进与多说话人串行输出文献清单（按需展开）</summary>
+
 直接套用标准交叉熵训练后，解码器在转写重叠说话人 2 时可以完整注意说话人 1 刚吐出的 token。2024～2026 年该范式全面融入语音大模型：**LLM-SOT**（`arXiv:2408.17431`）在 AMI 评测集和模拟 LibriMix 数据上优于论文对照的 AED 模型；**SA-SOT**（`arXiv:2403.02010`）引入声纹相似度处理高频抢话；**SOP**（`arXiv:2509.04488`）提取串行提示，在 LibriMix 的双人和三人场景中改善识别；角色标注 SOT（`arXiv:2506.10349`）则把匿名 $\langle\mathrm{sc}\rangle$ 升级为显式角色标记（如 `[Doctor]`、`[Patient]`）。
+
+</details>
 
 ![图106 多人重叠语音识别与日志三大范式：PIT 排列不变、SOT 串行输出与 Sortformer 到达排序对比](../figures/fig106_concept_sot_pit_diarization.png)
 
@@ -717,7 +759,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 1. **单人聚类不可突破的重叠 DER 地板（`E05-17`）**：在一段 $100$ 帧会议中，说话人 A 讲前 $60$ 帧、说话人 B 讲后 $60$ 帧，中央重叠 $20$ 帧（总参考发言时长 $120$ 帧）。哪怕单人聚类系统在非重叠区全对且零身份混淆，它在每帧至多指派一人，必然漏掉全部 $20$ 帧重叠人声，导致不可消除的 $\mathrm{DER} = 20 / 120 = \mathbf{16.67\%}$ 地板；而支持重叠的 Powerset EEND 即使轨道置换也能实现 `0.0%` DER。
 2. **cpWER 的跨时空偶合漏洞与 tcpWER 修复（`E05-18`）**：由于 `cpWER` 把同一说话人整场会议的全部 token 首尾拼成一条无时间戳长串，若说话人 A 在第 $1.0\ \mathrm{s}$ 说出 `"yes"` 而系统漏识，却在 $24.5\ \mathrm{s}$ 凭空幻觉出一个 `"yes"`，`cpWER` 会把两者错误配对给出极具欺骗性的 **`0.0%`** 错误率。**时间约束 `tcpWER`** 在编辑距离中强制施加时间容差 $\Delta$（常取 $5.0\ \mathrm{s}$），超出容差禁止匹配或替换，在同一案例上立即暴露出 **`50.0%`** 的真实错位。
 
-下表提供本节配套的 3 段确定性合成试听音频（共享导出增益 `1.1333`，可在零 GPU 条件下直观听辨声纹差异与双人重叠混响；试听前请调低设备音量）：
+**[合成机理听觉示意]** 下表提供本节配套的 3 段确定性合成试听音频（共享导出增益 `1.1333`，可在零 GPU 条件下直观听辨声纹差异与双人重叠混响；试听前请调低设备音量）：
 
 | 试听音频（2.56 s，16 kHz 单声道，共享增益 1.1333） | RMS / Peak（dBFS） | 精确时间戳听辨提示与声纹指标 |
 |---|---|---|

@@ -28,7 +28,7 @@
 | 学习者画像与目标 | 建议主轨（详表见 `00_overview.md` §3） | 优先直奔核心章节 | 预计上手周期 |
 |---|---|---|---|
 | **产品架构师 / 跨界速览全景** | **Track A（周末全景速览轨）** | `00a` → Ch 0（1A）→ Ch 1 → Ch 9 §9.2、Ch 11–12、Ch 14 选型红线 | `6～8 小时` |
-| **零基础初学者 / 语音系统工程师** | **Track B（核心主干贯通轨）** | Ch 0–14 核心主干 → `HB-07` | `约 6 周` |
+| **零基础初学者 / 语音系统工程师** | **Track B（核心主干贯通轨）** | Ch 0–14 核心主干（第三篇推荐 `Ch09 → Ch11 → Ch10 → Ch12`）→ `HB-07` | `约 6 周` |
 | **传统语音 DSP 或纯文本 LLM 背景** | **Track C（双背景跨界速通轨）** | 跳过已熟基础，直攻 Ch 1–6 / 9–13 / 15 盲区 | `2～4 周` |
 | **算法研究员 / 全栈技术主力** | **Track D（前沿科研深潜轨）** | 完整主干 + Ch 15–19 + 附录 C + `HB-06` | `10～14 周` |
 
@@ -43,8 +43,8 @@
 - **模块 1 · 入门与数学基石**（零门槛 → 关卡 1A）：[导读](00_overview.md)、[入门前哨](00a_quickstart.md)、[第 0 章](00_math-foundations.md)（关卡 1A–1B，索引 2a–2b）、[第 1 章](01_problem-definition.md)；配套 `quickstart_demo.py` 与 `E00`–`E01`。
 - **模块 2 · 前端、编解码与全模态主干**（关卡 1B → 2b）：[第 2 章](02_acoustic-frontends-ssl.md)（前端/SSL）、[第 3 章](03_neural-codecs-tokenizers.md)（Codec）、[第 4 章](04_multistream-omni-architectures.md)（多流主干）；配套 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html)、[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html) 与 `E02`–`E04`。
 - **模块 3 · 核心语音与音视频任务**（关卡 2b）：[第 5 章](05_asr-translation-speaker.md)（ASR/同传）、[第 6 章](06_tts-speech-generation.md)（TTS/克隆）、[第 7 章](07_audio-understanding-reasoning.md)（理解/推理）、[第 8 章](08_music-sfx-av-generation.md)（音乐/音效/AV）；配套 [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html) 与 `E05`–`E08`。
-- **模块 4 · 数据工程与多模态后训练**（关卡 2b + 3）：[第 9 章](09_data-engineering-and-multimodal-pretraining.md)（数据工程/预训练）、[第 10 章](10_sft-preference-and-audio-rl.md)（SFT 与音频 RL）；配套 [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html) 与 `E09`–`E10`。
-- **模块 5 · 全双工、智能体、Serving 与评测选型**（关卡 2b + 3）：[第 11 章](11_full-duplex-dialogue.md)（全双工）、[第 12 章](12_voice-agent-engineering.md)（Voice Agent 与经济学）、[第 13 章](13_streaming-serving-edge.md)（Serving/量化）、[第 14 章](14_evaluation-benchmarks-selection.md)（四红线/选型）；配套 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html)、[Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html) 与 `E11`–`E14`。
+- **模块 4 · 数据工程与多模态后训练**（关卡 2b + 3；第三篇推荐因果顺序 `Ch09 → Ch11 → Ch10 → Ch12`）：[第 9 章](09_data-engineering-and-multimodal-pretraining.md)（数据工程/预训练）、[第 10 章](10_sft-preference-and-audio-rl.md)（SFT 与音频 RL，建议先读 `Ch11`）；配套 [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html) 与 `E09`–`E10`。
+- **模块 5 · 全双工、智能体、Serving 与评测选型**（关卡 2b + 3；`Ch11` 仅需关卡 2b）：[第 11 章](11_full-duplex-dialogue.md)（全双工）、[第 12 章](12_voice-agent-engineering.md)（Voice Agent 与经济学）、[第 13 章](13_streaming-serving-edge.md)（Serving/量化）、[第 14 章](14_evaluation-benchmarks-selection.md)（四红线/选型）；配套 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html)、[Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html) 与 `E11`–`E14`。
 - **模块 6 · 五大扩展专题与三篇附录**（关卡 3 按需）：[第 15 章](15_spatial-array-enhancement-bridge.md)（空间阵列）、[第 16 章](16_continuous-and-diffusion-audio-lm.md)（连续/扩散）、[第 17 章](17_safety-watermarking-privacy.md)（安全水印）、[第 18 章](18_embodied-av-avatars-gui-agents.md)（具身 AV）、[第 19 章](19_clinical-neuro-and-scientific-acoustics.md)（临床、神经与科学声学）、[附录 A](20_appendix-symbols-math.md) / 本附录 / [附录 C](22_appendix-advanced-math.md)；配套 `E15`–`E19`、`verify_appendix_a.py`、`verify_appendix_b.py` 与 `verify_gate3.py`。
 
 下表将全部 **8 篇 Layer-2 源码与实战手册（`HB-00`～`HB-07`）**绑定到对应学习节点，帮助读者从纯 NumPy 原理核平滑过渡到真实 GPU 生产仓库：

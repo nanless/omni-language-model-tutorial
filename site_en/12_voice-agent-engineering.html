@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ebd6f3483815">
+<meta name="tutorial-source-digest" content="e7d54bd5d998">
 <title>Chapter 12: End-to-End Voice Agent Engineering &amp; Economics · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -914,7 +914,7 @@ window.MathJax = {
 <li><strong>Multi-Turn Billing &amp; Self-Hosting Math (§12.4)</strong>: What does this 5-minute, 10-turn call actually cost? Why does breaking prefix caching trigger an $O(K^2)$ <code>3.52×</code> bill spike, and what monthly call volume justifies self-hosted H100 clusters?</li>
 <li><strong>Sub-100 ms Memory &amp; Stereo Forensics (§12.5)</strong>: How does the agent recall a repeat caller's preferences in <code>&lt;100 ms</code>? When callers complain of lag, how does dual-channel stereo recording catch the <code>110 ms</code> blind spot server logs miss?</li>
 </ol>
-<p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter sits at <strong>Gate 1A + 2b</strong> and assumes Chapter 0 signal/probability intuition alongside Chapter 4 omni backbones and Chapter 11 full-duplex turn-taking concepts. Sections <strong>§12.1–§12.4</strong> (excluding advanced subsections) form the production core; first-time readers may skip <code>[★★ Advanced]</code> <strong>§12.1.3</strong> and <strong>§12.5</strong>. Start with zero-install <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Browser Lab 4 (Full-Duplex Barge-In &amp; V2V Latency)</a> to feel latency walls directly. Pure-NumPy kernels live in <a href="../codes/chapters/ch12/core/latency_simulator.py"><code>latency_simulator.py</code></a> and <a href="../codes/chapters/ch12/core/turn_rollback_memory.py"><code>turn_rollback_memory.py</code></a>, 18 exercises in <a href="../codes/chapters/ch12/chapter12_experiments.py"><code>chapter12_experiments.py</code></a>, and 6 deterministic distortion demos in <a href="../codes/chapters/ch12/examples/generate_ch12_audio.py"><code>generate_ch12_audio.py</code></a>; full vendor SKU archives and SDK walkthroughs live in <a href="research/04_serving_edge_and_voice_agents.html">HB-04</a> and <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>, and end-to-end WebRTC + Remote MCP deployment lives in <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Workshop 1</a>.</p>
+<p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter sits at <strong>Gate 1A + 2b</strong> and assumes Chapter 0 signal/probability intuition alongside Chapter 4 omni backbones and Chapter 11 full-duplex turn-taking concepts via <code>Ch09 → Ch11 → Ch10 → Ch12</code> (or Track A's <code>Ch11 → Ch12</code>). Sections <strong>§12.1–§12.4</strong> (excluding advanced subsections) form the production core; first-time readers may skip <code>[★★ Advanced]</code> <strong>§12.1.3</strong> and <strong>§12.5</strong>. Start with zero-install <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Browser Lab 4 (Full-Duplex Barge-In &amp; V2V Latency)</a> to feel latency walls directly. Pure-NumPy kernels live in <a href="../codes/chapters/ch12/core/latency_simulator.py"><code>latency_simulator.py</code></a> and <a href="../codes/chapters/ch12/core/turn_rollback_memory.py"><code>turn_rollback_memory.py</code></a>, 18 exercises in <a href="../codes/chapters/ch12/chapter12_experiments.py"><code>chapter12_experiments.py</code></a>, and 6 deterministic distortion demos in <a href="../codes/chapters/ch12/examples/generate_ch12_audio.py"><code>generate_ch12_audio.py</code></a>; full vendor SKU archives and SDK walkthroughs live in <a href="research/04_serving_edge_and_voice_agents.html">HB-04</a> and <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>, and end-to-end WebRTC + Remote MCP deployment lives in <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Workshop 1</a>.</p>
 <p><strong>Minimal Operational Metric Box (Voice Agent Latency, Barge-In &amp; Economics; full benchmark framework in Chapter 14)</strong></p>
 <ul>
 <li><strong>End-to-End Voice-to-Voice Latency</strong> $\mathrm{V2V}\ (\downarrow)$: Wall-clock gap from the user's final phoneme to the speaker's first agent phoneme (in $\mathrm{ms}$). <strong>Red line</strong>: summing per-module medians hides serial tail amplification; production acceptance must report edge-measured <code>P50 / P95 / P99</code>.</li>
@@ -1661,7 +1661,7 @@ window.MathJax = {
 </table></div>
 <hr />
 <h2 id="sec-12-4">12.4 Voice Agent Unit Economics &amp; Self-Hosted GPU Break-Even (2026-12 Snapshot)</h2>
-<p>Research papers focus on WER, MOS, and single-turn latency while ignoring two economic laws that make or break voice products: <strong>asymmetric modality billing</strong> (TTS billed per spoken character vs. STT billed per connected minute including silence vs. S2S billed per high-rate audio token) and <strong>quadratic context compounding</strong> in stateful native models.</p>
+<p>Research papers focus on WER, MOS, and single-turn latency while ignoring two economic laws that make or break voice products: <strong>asymmetric modality billing</strong>—TTS billed per spoken character, STT per connected minute including silence, and S2S per high-rate audio token—and <strong>quadratic context compounding</strong> in stateful native models.</p>
 <blockquote>
 <p><strong>Cost snapshot as of 2026-12-15.</strong> These examples hold call duration and caching assumptions fixed. Reprice connection time, active speech, cache hits and backend tools separately. History grows as $O(K^2)$ in billed tokens only when each turn adds roughly constant content and the full history is charged repeatedly. See §12.4.2 for fixed total duration.</p>
 </blockquote>
@@ -2792,7 +2792,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
     <nav class="pager" aria-label="Chapter Pagination"><a href="11_full-duplex-dialogue.html">← Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a><a href="13_streaming-serving-edge.html">Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>ebd6f3483815</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>e7d54bd5d998</code></div>
     </footer>
   </main>
   </div>
@@ -3650,7 +3650,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
     for (const {c, svg} of items) {
       const anchor = c.closest(".equation-anchor");
       const pair = anchor && measureLabeledEquation(svg);
-      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+[a-z]?$/.test(anchor.id)) continue;
       const width = c.clientWidth;
       if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
       const oldWidth = svg.style.width;

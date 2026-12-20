@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/11_full-duplex-dialogue.md)
 
-前两大部分已经打通了基础表征（第 1～4 章）与单轮任务（第 5～8 章），第 9～10 章进一步完成了第三部分的数据治理、多模态预训练与音频强化学习。本章继续第三部分——**训练、实时对话与生产工程**，直面人机口语交互里最棘手的一道门槛：**如何让模型像真人通话一样一边听、一边说，在 200 毫秒级节拍内完成轮次交替、回馈附和与自然打断**。
+前两大部分已经打通了基础表征（第 1～4 章）与单轮任务（第 5～8 章），第 9 章开启了第三部分的数据治理与多模态预训练。本章按推荐因果顺序 **`Ch09 → Ch11 → Ch10 → Ch12`** 紧接第 9 章——**零依赖第 10 章强化学习公式**——先直面人机口语交互里最棘手的一道门槛：**如何让模型像真人通话一样一边听、一边说，在 200 毫秒级节拍内完成轮次交替、回馈附和与自然打断**。这些五态转移与对话动力学指标随后将成为[第 10 章 §10.5.1 DuplexPO 与 FCDR](10_sft-preference-and-audio-rl.md#sec-10-5-1)的具体物理奖励目标，并支撑[第 12 章](12_voice-agent-engineering.md)的语音智能体播报回滚。（若你按章节编号顺序刚读完第 10 章，本章正是 §10.5.1 五态与四项对话动力学指标的完整物理与系统原型。）
 
 先从一个所有人都亲历过的日常反差切入：**对讲机（半双工）vs. 电话通话（全双工）**。
 
@@ -11,7 +11,12 @@
 
 把口语对话错当成“套上语音外壳的回合制文本聊天”，正是对讲机僵硬感的总根源。建议读本章前，先打开零安装交互沙盒 **[Lab 4 · 全双工打断与 V2V 延迟瀑布实验室](../assets/readme/lab/lab04_duplex_latency_bargein.html)**，亲自切换 `1,150 ms` 级联与 `320 ms` 双工预设，并点一次“播报期插话”按钮，用耳朵建立第一手体感。
 
-> **前置门槛与双轨阅读指引**：本章属于 **关卡 2b（Gate 2b）**，默认读者已掌握第 3 章的神经编解码器（如 Mimi `12.5 Hz` 码本）与第 4 章的多流自回归主干。首遍通读聚焦人类轮次动力学、L0～L3 分层、五态机、声学 VAD 与语义 EOT，以及 Moshi、PersonaPlex-7B、MiniCPM-o 4.5；可暂跳过 `[★★ 进阶选读]` 的 `§11.3.3` 与 **关卡 3** 的 `§11.4`。全章纯 NumPy 算法核见 [`duplex_state_machine.py`](../codes/chapters/ch11/core/duplex_state_machine.py) 与 [`vad_eot_hangover.py`](../codes/chapters/ch11/core/vad_eot_hangover.py)，18 题入口为 [`chapter11_experiments.py`](../codes/chapters/ch11/chapter11_experiments.py)，配套 10 段立体声试听 [`generate_ch11_audio.py`](../codes/chapters/ch11/examples/generate_ch11_audio.py)、[Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html)、[`HB-04`](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md)、[`HB-07`](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md) 与离线立体声验证 [`replay-duplex.md`](../docs/replay-duplex.md)。
+> **前置门槛与双轨阅读指引**：本章属于 **关卡 2b（Gate 2b）**，默认读者已完成第 3 章神经编解码器（如 Mimi `12.5 Hz` 码本）、第 4 章多流自回归主干与第 9 章数据治理及 Stages 1–3 多模态预训练；**零依赖第 10 章强化学习公式**。推荐第三部分因果阅读路径为 **`Ch09 → Ch11 → Ch10 → Ch12`**（先学本章物理轮次与打断状态机，再回第 10 章看 DuplexPO 奖励对齐，最后进第 12 章落地工程回滚）；若你按章节编号顺序刚读完第 10 章，同样可直接衔接，本章正是 §10.5.1 五态与四项对话动力学指标的完整物理与系统原型。
+>
+> - **🌱 首遍主干必读**：`§11.1–§11.3.2`、`§11.3.4–§11.3.5`、`§11.5`（人类轮次动力学、L0～L3 分层、五态机、声学 VAD 与语义 EOT，以及 Moshi、PersonaPlex-7B、MiniCPM-o 4.5）
+> - **🔬 二遍进阶选读**：`§11.3.3 [★★]`、`§11.4 [★★]`（KV 钉住与 `440 Hz` 定量剖析、CTMC 风险率与 256 态 VAP）
+>
+> 全章纯 NumPy 算法核见 [`duplex_state_machine.py`](../codes/chapters/ch11/core/duplex_state_machine.py) 与 [`vad_eot_hangover.py`](../codes/chapters/ch11/core/vad_eot_hangover.py)，18 题入口为 [`chapter11_experiments.py`](../codes/chapters/ch11/chapter11_experiments.py)，配套 10 段立体声合成试听 [`generate_ch11_audio.py`](../codes/chapters/ch11/examples/generate_ch11_audio.py) 与 2 段真实人声节拍基线（`LibriVox`, PDM 1.0），[Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html)、[`HB-04`](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md)、[`HB-07`](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md) 与离线立体声验证 [`replay-duplex.md`](../docs/replay-duplex.md)。
 
 > **最小操作指标盒 #4（先懂四条真人礼仪，再对号入座评测缩写；完整协议见[第 14 章](14_evaluation-benchmarks-selection.md)）**
 >
@@ -198,7 +203,7 @@ $$S_{\mathrm{barge}} = 0.40\,f_{\mathrm{dur}}(D_{\mathrm{ov}}) + 0.25\,f_{\mathr
 2. **再看中下栏现代联合判别器**：并行融合“声学韵律线索（时长、$f_0$ 与能量）”与“语义语用线索（附和 vs. 新意图）”，实时输出打断置信度 $P_{\mathrm{barge}}$ 并送入 `DUAL` 窗口仲裁。
 3. **最关键的后果看右侧两条平行时间轴**：**分支 A（回馈词保流）**在用户“嗯”的虚线框内保持系统绿波连续不中断（恢复率可达 `93%`）；**分支 B（真实抢话退让）**则在 `<100 ms` 内立断播音队列并转入 `LISTEN`，顺接第 12 章的已播毫秒回滚（图 120）与任务升代（图 119）。
 
-**🎧 耳机试听提示（必戴立体声耳机！）**：下表 `4` 段为 `Group A` 轮次与 EOT 对比试听（`3.20 s`、`16 kHz`，共享导出增益 `1.0667`，未做逐文件峰值归一，请先调低音量），校验和见 [`MANIFEST.json`](../codes/chapters/ch11/audio/MANIFEST.json)。**左耳 `Ch0` 为低音男声用户（$f_0 \approx 125\ \mathrm{Hz}$），右耳 `Ch1` 为明亮女声系统（$f_0 \approx 225\ \mathrm{Hz}$）**；PersonaPlex `440 Hz` 哨兵试听 `ch11_10` 安排在 `§11.3.2` 随原理解剖一并试听：
+**🎧 `[合成机理听觉示意]` 耳机试听提示（必戴立体声耳机！）**：下表 `4` 段为使用确定性合成共振峰/纯音构造的 `Group A` 轮次与 EOT 对比试听（用于隔离状态机时序与双声道分离，不代表自然人声对话）（`3.20 s`、`16 kHz`，共享导出增益 `1.0667`，未做逐文件峰值归一，请先调低音量），校验和见 [`MANIFEST.json`](../codes/chapters/ch11/audio/MANIFEST.json)。**左耳 `Ch0` 为低音男声用户（$f_0 \approx 125\ \mathrm{Hz}$），右耳 `Ch1` 为明亮女声系统（$f_0 \approx 225\ \mathrm{Hz}$）**；PersonaPlex `440 Hz` 哨兵试听 `ch11_10` 安排在 `§11.3.2` 随原理解剖一并试听：
 
 | 立体声试听链接（`Ch0` 左耳用户 / `Ch1` 右耳系统） | 关键秒级听点（盯住时间戳！） | `Ch0` / `Ch1` 电平（dBFS） | 一句话听觉结论 |
 |---|---|---|---|
@@ -206,6 +211,13 @@ $$S_{\mathrm{barge}} = 0.40\,f_{\mathrm{dur}}(D_{\mathrm{ov}}) + 0.25\,f_{\mathr
 | [ch11_02_sluggish_vad_1200ms.wav](../codes/chapters/ch11/audio/ch11_02_sluggish_vad_1200ms.wav) | 左 `[0.10–1.35 s]` 结束 $\to$ 右拖至 **`2.55 s`** 才响 | `-18.64` / `-20.46` | `1,200 ms` 固定静音冷场，对讲机僵硬感立现 |
 | [ch11_03_hesitation_premature_cutoff.wav](../codes/chapters/ch11/audio/ch11_03_hesitation_premature_cutoff.wav) | 左 `[0.90–1.35 s]` 犹豫停顿 $\to$ 右 **`1.20 s`** 抢话撞车 | `-16.38` / `-17.65` | 短阈值 VAD 误切思考停顿，双耳在 `[1.35–2.08 s]` 严重重叠碰撞 |
 | [ch11_04_hesitation_eot_hold.wav](../codes/chapters/ch11/audio/ch11_04_hesitation_eot_hold.wav) | 左 `[0.90–1.35 s]` 犹豫、`2.30 s` 说完 $\to$ 右 **`2.50 s`** 应答 | `-16.38` / `-20.38` | 语义 EOT 稳住 `WAIT` 态零抢话，待说完隔 `200 ms` 丝滑接上 |
+
+**真实人声自然语流与停顿节拍基线（LibriVox Public Domain Mark 1.0）**（🎧 试听前请先调低耳机音量）：与上方合成机理探针不同，下表 `2` 段为真实自然人声单声道切片（`16 kHz`、无合成音色），用于感受自然句内微停顿、换气与音高延续 vs. 句末 TRP 降调，理解为何朴素固定 `200–300 ms` 静音阈值容易在自然换气停顿上误触发抢话。
+
+| 真实人声试听链接 | 时长 / 采样格式 | 来源与起始偏移 | 许可 | 声学观察重点（非转写/非 MOS） |
+|---|---|---|---|---|
+| [rv_003_20.wav](../assets/audio/real_voice/rv_003_20.wav) | `2.40 s` / `16 kHz` mono | LibriVox *Sestinas* `003`（`20 s` 起） | Public Domain Mark 1.0 | 关注自然语流内的短促微停顿与基频延续，对照固定 `200–300 ms` 静音门控的误切风险 |
+| [rv_003_50.wav](../assets/audio/real_voice/rv_003_50.wav) | `2.40 s` / `16 kHz` mono | LibriVox *Sestinas* `003`（`50 s` 起） | Public Domain Mark 1.0 | 对比同一朗读者在不同句段处的换气间隙与语尾音高走向，体会韵律 TRP 线索与纯能量静音的区别 |
 
 > **本节失效边界**：当用户带有重度口吃、超长语中吸气停顿（$>1.5\ \mathrm{s}$）或极短单字急迫打断（如仅喊一声“停”，持续约 $180\ \mathrm{ms}$）时，固定帧数的 $K_{\mathrm{wait}}$ 与 $K_{\mathrm{int}}$ 门控仍会在“过早抢话”或“打断漏检”上失效，必须结合语义紧急关键词快路径与自适应说话人语速标定（口吃无障碍专项详见第 19 章）。
 
@@ -329,7 +341,10 @@ $$\tau_{\mathrm{end}}(p_{\mathrm{eot}}) = \tau_{\min} + \big(\tau_{\max} - \tau_
 
 ### 11.2.3 前端回声接口、神经自监听锚定与 2026 全双工动态控制
 
+<details>
+<summary>📚 展开前端回声消除（AEC）与降噪模型文献索引（5 篇）</summary>
 在免提手机、笔记本外放或智能眼镜场景下，开启全双工打断必须把**客户端声学回声消除（AEC）**置于硬件时钟同步边界，并严格排在神经降噪器之前。**DeepFilterNet 1/2/3**（`arXiv:2110.05588`、`2205.05474`、`2305.08227`）或 **DTLN**（`arXiv:2005.07551`）不接收扬声器参考信号，无法替代 AEC，而端侧神经回声消除 **DTLN-aec**（`arXiv:2010.14337`，MIT）可与 WebRTC AEC3 协同抑制残余回声。
+</details>
 
 客户端线性 NLMS AEC、Geigel 双讲冻结门控、WebRTC AEC3 冷启动收敛与浏览器 Chromium Bug 687574 的完整推导归口[第 12 章 §12.3.3](12_voice-agent-engineering.md#sec-12-3-3)（式 `(12-12)`）。先把**物理层防自我打断（AEC）**与**预测层辨别停顿（VAP 未来 `2.0 s` 概率热图，`§11.4` 详推）**放进同一张直觉全景图，看清两道防线如何接力配合：
 
@@ -380,7 +395,7 @@ $$\tilde{\ell}_t(c) = \ell_t(c) + \lambda_{\mathrm{turn}}\,\mathbb{I}\!\left[c \
 
 在 Full-Duplex-Bench v1 打断测试中，AdaptDuplex 取得 **`0.985` TOR** 与 **`0.131 s`** 超低延迟，并在 `HumDial-FDBench` 取得 **`69.6`～`72.9`** 综合高分。
 
-**🎧 耳机试听提示（Group B，必戴立体声耳机！）**：下表 `5` 段共用导出增益 `1.0374`（`3.20 s`、`16 kHz`，左耳 `Ch0` 用户 / 右耳 `Ch1` 系统，请先调低音量），按秒级时间戳对比回馈穿越、假打断、真退让以及无 AEC 回声自激与 NLMS AEC 救场：
+**🎧 `[合成机理听觉示意]` 耳机试听提示（Group B，必戴立体声耳机！）**：下表 `5` 段为确定性合成双声道机理探针（不代表自然人声对话），共用导出增益 `1.0374`（`3.20 s`、`16 kHz`，左耳 `Ch0` 用户 / 右耳 `Ch1` 系统，请先调低音量），按秒级时间戳对比回馈穿越、假打断、真退让以及无 AEC 回声自激与 NLMS AEC 救场：
 
 | 立体声试听链接（`Ch0` 左耳用户 / `Ch1` 右耳系统） | 关键秒级听点（盯住时间戳！） | `Ch0` / `Ch1` 电平（dBFS） | 一句话听觉结论 |
 |---|---|---|---|
@@ -462,7 +477,7 @@ $$\Delta_{\mathrm{Moshi}} = \frac{1 + \Delta_a}{f_r} = \frac{1 + 1}{12.5\ \mathr
 
 **先选检查点，再读分数。** [PersonaPlex 报告表 2、表 6 与附录 A](https://arxiv.org/html/2602.06053v1) 分开评估实验版与发布版 `personaplex-7b-v1`。发布版额外使用 Fisher 的 7,303 通对话（1,217 小时），也更换了合成语音的生成流程。两版的平滑接管率与延迟分别为 `0.992 / 70 ms` 和 `0.908 / 170 ms`。发布版的打断退让率为 `0.950`，打断后 GPT-4o 评分为 `4.290`。因多项训练条件同时改变，无法从这两行单独估计真人数据的贡献。
 
-**🎧 试听 PersonaPlex `440 Hz` 哨兵（`Group A` 第 5 段，`3.20 s` 立体声，共享增益 `1.0667`）**。请先调低音量，听左耳前 `1.50 s` 的纯音，再按时间戳算出提问结束到应答开始的间隔。各段的起止时刻由合成脚本预设。
+**🎧 `[合成机理听觉示意]` 试听 PersonaPlex `440 Hz` 哨兵（`Group A` 第 5 段，`3.20 s` 确定性合成双声道机理探针，共享增益 `1.0667`）**。请先调低音量，听左耳前 `1.50 s` 的纯音，再按时间戳算出提问结束到应答开始的间隔。各段的起止时刻由合成脚本预设。
 
 | 立体声试听链接（`Ch0` 左耳用户 / `Ch1` 右耳系统） | 关键秒级听点（盯住时间戳！） | `Ch0` / `Ch1` 电平（dBFS） | 一句话听觉结论 |
 |---|---|---|---|
@@ -609,7 +624,7 @@ $$\mathcal{S}_{1:K} = \Big[\, \mathbf{I}_1,\; \mathbf{O}_1,\; \mathbf{I}_2,\; \m
 | **NemotronLabs VoiceChat**（`2609.21967`） | 11B 混合 Mamba/TF | 并行转写 + 语音 + **独立工具通道** | 暂停 TOR **`0.153`**，回馈恢复 `93%` | `OpenMDW v1.1`（偏研究） |
 | **Fun-Audio-Chat-Duplex / StepAudio 3 RT** | 双分辨率 8B / 边想边说 | 压缩帧率错配 / Think-While-Speaking | 商用洁净（`Apache-2.0`）/ FDB `98.9` | 开源 / 代码开源 |
 
-> **关于全双工强化学习对齐的跨章边界提示**：单靠有监督微调（SFT）训练全双工模型往往面临“停顿克制”与“打断敏捷”此消彼长的拉锯；近期后训练框架（如 **DuplexPO**，`arXiv:2607.07148`）通过因子化动态奖励将“何时开口”的交互时机与“说什么内容”的语义质量解耦优化，使打断退让达到 `98.7%～100%` 且不损伤知识问答能力。音频强化学习的完整目标函数与策略梯度推导已归口上一章与附录，此处不重复展开公式（详见[第 10 章 §10.5](10_sft-preference-and-audio-rl.md#sec-10-5)与[附录 C §22.1](22_appendix-advanced-math.md#sec-22-1)）。
+> **关于全双工强化学习对齐的跨章边界提示**：单靠有监督微调（SFT）训练全双工模型往往面临“停顿克制”与“打断敏捷”此消彼长的拉锯；近期后训练框架（如 **DuplexPO**，`arXiv:2607.07148`）通过因子化动态奖励将“何时开口”的交互时机与“说什么内容”的语义质量解耦优化，使打断退让达到 `98.7%～100%` 且不损伤知识问答能力。音频强化学习的完整目标函数与策略梯度推导将在因果路线下一站[第 10 章 §10.5](10_sft-preference-and-audio-rl.md#sec-10-5)与[附录 C §22.1](22_appendix-advanced-math.md#sec-22-1)系统展开，用于对齐本章构建的五态全双工状态机（此处不重复推导公式）。
 
 ---
 
@@ -691,7 +706,10 @@ $$P_{\mathrm{shift}}(t) = \sum_{s \in \mathcal{S}_{\mathrm{sys}>\mathrm{usr}}} p
 
 ### 11.5.1 Full-Duplex-Bench 定量前沿与“实现鸿沟（Realization Gap）”
 
+<details>
+<summary>📚 展开 Full-Duplex-Bench 协议与版本口径索引（5 篇）</summary>
 严格遵循全书八要素性能口径（数据划分、条件、配置、指标、基线、统计、硬件、出处），下表汇总 **Full-Duplex-Bench v1 / v1.5**（`arXiv:2503.04721`、`2507.23159`）的同协议对比矩阵。数据采自 `2503.04721` 表 III、PersonaPlex 表 2、`2609.21967` 与公开复测；多轮自动流式考官 **Full-Duplex-Bench v2**（`arXiv:2510.07838`，ACL 2026，覆盖快/慢语速下日常、纠偏、实体追踪与安全四类任务）及真实口语犹豫多步工具评测 **Full-Duplex-Bench v3**（`arXiv:2604.04847`）完整详表归口[第 14 章](14_evaluation-benchmarks-selection.md)。
+</details>
 
 - **数据与协议**：Full-Duplex-Bench v1（四维单轮自动化评测：合成与 CANDOR 真人停顿、回馈词、平滑轮次、用户打断）与 FDB v1.5（重叠压力场景：回馈穿越 `BC-Through` / `BC Resumption`、打断应答 `Int. Ans.`）。完整 FDB v1/v1.5/v2/v3 原始汇总表详见研究手册 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 与[第 14 章](14_evaluation-benchmarks-selection.md)。
 - **分开看检查点与任务**。表 11-2a 和表 11-2b 各列出两版 PersonaPlex。横向查同一任务时还要核对报告和测试轮次。FDB v1 的回馈接管率度量助手是否抢过话轮，v1.5 的恢复率度量用户短促附和后助手能否继续原来的话。
@@ -1379,6 +1397,11 @@ $$
 1. **四层商用许可筛查**：剔除带非 OSI 反竞业条款的 `TEN-VAD` 与绑定单一框架的 `LiveKit-Turn-Detector` 后，筛出 4 项无锁死洁净商用组件：**`Silero-VAD`**、**`Smart-Turn-v3`**、**`PersonaPlex-7B`** 与 **`MiniCPM-o-4.5`**。
 
 </details>
+
+> **下一站阅读导航（`Ch09 → Ch11 → Ch10 → Ch12`）**：掌握本章的人类 TRP 轮次规律、五态全双工状态机与打断回滚预算后——
+>
+> - 若按推荐因果顺序学习，下一步请进入**[第 10 章：监督微调、偏好对齐与音频强化学习](10_sft-preference-and-audio-rl.md)**（重点阅读 [§10.5.1 DuplexPO 与 FCDR](10_sft-preference-and-audio-rl.md#sec-10-5-1)，看本章四项对话动力学指标如何转化为可优化的强化学习奖励）；
+> - 若你已完成第 10 章或直接面向线上部署，下一步请前往**[第 12 章：实时语音智能体工程](12_voice-agent-engineering.md)**（落地 WebRTC/SIP 传输、AEC3 与已播毫秒回滚协议）。
 
 ---
 

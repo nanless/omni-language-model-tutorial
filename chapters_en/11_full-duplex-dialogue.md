@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../chapters/11_full-duplex-dialogue.md) ｜ **English**
 
-Parts I and II established core representations (Chapters 1–4) and single-turn tasks (Chapters 5–8), and Chapters 9–10 opened Part III with data engineering, multimodal pretraining, SFT, and audio RL. Continuing Part III—**Training, Full-Duplex Dialogue & Production**—this chapter confronts the hardest hurdle in spoken human-machine interaction: **enabling a model to listen and speak concurrently, handling turn-taking, backchannels, and natural interruption on a 200-millisecond cadence**.
+Parts I and II established core representations (Chapters 1–4) and single-turn tasks (Chapters 5–8), and Chapter 9 opened Part III with data governance and multimodal pretraining. Following the recommended causal path **`Ch09 → Ch11 → Ch10 → Ch12`**—with **zero dependency on Chapter 10's RL equations**—this chapter confronts the hardest hurdle in spoken human-machine interaction first: **enabling a model to listen and speak concurrently, handling turn-taking, backchannels, and natural interruption on a 200-millisecond cadence**. The five-state transitions and turn-taking dynamics built here serve directly as the physical reward targets for [Chapter 10 §10.5.1 DuplexPO and FCDR](10_sft-preference-and-audio-rl.md#sec-10-5-1) and underpin playback-horizon rollback in [Chapter 12](12_voice-agent-engineering.md). If you arrived sequentially from Chapter 10, this chapter is the complete physical and systems prototype behind §10.5.1's five states and four conversational dynamics metrics.
 
 Start with an everyday contrast everyone recognizes immediately: **a walkie-talkie (half-duplex) vs. a phone call (full-duplex)**.
 
@@ -11,7 +11,12 @@ Start with an everyday contrast everyone recognizes immediately: **a walkie-talk
 
 Treating spoken dialogue as turn-based text chat wrapped in an audio shell is the root cause of walkie-talkie stiffness. Before reading further, open the zero-install browser sandbox **[Lab 4 · Full-Duplex Barge-In & V2V Latency Waterfall Lab](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en)**, toggle between the `1,150 ms` cascade and `320 ms` full-duplex presets, and click **"Barge In Now"** mid-reply to feel the difference firsthand.
 
-> **Prerequisites & Dual-Track Reading Guide**: This chapter sits at **Gate 2b** and assumes familiarity with Chapter 3 neural codecs (such as Mimi `12.5 Hz` codebooks) and Chapter 4 multi-stream autoregressive backbones. First-time readers should follow the core track covering turn-taking dynamics, L0–L3 levels, the five-state FSM, acoustic VAD vs. semantic EOT, and Moshi, PersonaPlex-7B, and MiniCPM-o 4.5—skipping `[★★ Advanced]` `§11.3.3` and **Gate 3** `§11.4` on a first pass. Pure-NumPy kernels live in [`duplex_state_machine.py`](../codes/chapters/ch11/core/duplex_state_machine.py) and [`vad_eot_hangover.py`](../codes/chapters/ch11/core/vad_eot_hangover.py), 18 exercises in [`chapter11_experiments.py`](../codes/chapters/ch11/chapter11_experiments.py), 10 stereo demos in [`generate_ch11_audio.py`](../codes/chapters/ch11/examples/generate_ch11_audio.py), the browser sandbox in [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en), source deep dives in [`HB-04`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md) and [`HB-07`](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md), and offline stereo verification in [`replay-duplex.md`](../docs/replay-duplex.md#english).
+> **Prerequisites & Dual-Track Reading Guide**: This chapter sits at **Gate 2b** and assumes Chapter 3 neural codecs (such as Mimi `12.5 Hz` codebooks), Chapter 4 multi-stream autoregressive backbones, and Chapter 9 data governance and Stages 1–3 multimodal pretraining—with **zero dependency on Chapter 10's RL equations**. The recommended Part III causal order is **`Ch09 → Ch11 → Ch10 → Ch12`** (master turn-taking dynamics and barge-in state machines here before revisiting DuplexPO rewards in Chapter 10 and production rollback in Chapter 12). Sequential readers arriving from Chapter 10 can step straight in: this chapter supplies the physical and systems prototype for §10.5.1's five states and four dynamics metrics.
+>
+> - **🌱 Core First Pass**: `§11.1–§11.3.2`, `§11.3.4–§11.3.5`, `§11.5` (human turn-taking dynamics, L0–L3 levels, 5-state FSM, acoustic VAD vs. semantic EOT, and Moshi, PersonaPlex-7B, MiniCPM-o 4.5)
+> - **🔬 Second-Pass Advanced**: `§11.3.3 [★★]`, `§11.4 [★★]` (quantitative KV pinning & `440 Hz` prefill anatomy, CTMC turn hazard & 256-state VAP)
+>
+> Pure-NumPy kernels live in [`duplex_state_machine.py`](../codes/chapters/ch11/core/duplex_state_machine.py) and [`vad_eot_hangover.py`](../codes/chapters/ch11/core/vad_eot_hangover.py), 18 exercises in [`chapter11_experiments.py`](../codes/chapters/ch11/chapter11_experiments.py), 10 synthetic stereo demos in [`generate_ch11_audio.py`](../codes/chapters/ch11/examples/generate_ch11_audio.py) plus 2 real human speech cadence clips (`LibriVox`, PDM 1.0), the browser sandbox in [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en), source deep dives in [`HB-04`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md) and [`HB-07`](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md), and offline stereo verification in [`replay-duplex.md`](../docs/replay-duplex.md#english).
 
 > **Minimal Operational Metric Box #4 (Learn four rules of human etiquette first, then map them to benchmark metrics; full protocols in [Chapter 14](14_evaluation-benchmarks-selection.md))**
 >
@@ -200,7 +205,7 @@ Notice why uncancelled loudspeaker echo **cannot** be blocked by Eq. (11-5)'s ch
 2. **Inspect the modern joint classifier in the center**: It fuses prosodic cues (duration, $f_0$, energy) with semantic cues (backchannel vs. new intent, TRP) to output live probability $P_{\mathrm{barge}}$ for the `DUAL` double-talk arbiter.
 3. **Follow the two right-hand outcomes**: **Branch A (`Backchannel`)** holds `DUAL` across `"Uh-huh"` for nonstop playback (`93%` recovery); **Branch B (`True Barge-In`)** fires `CLEAR <100 ms` to mute playback and enter `LISTEN`, handing off directly to Chapter 12's played-millisecond rollback (Figure 120) and task generation fencing (Figure 119).
 
-**🎧 Headphone Listening Guide (Stereo Headphones Required!)**: The 4 clips below form `Group A` turn-taking and EOT demos (`3.20 s`, `16 kHz`, shared export gain `1.0667`, zero per-file peak normalization—lower your volume first; checksums in [`MANIFEST.json`](../codes/chapters/ch11/audio/MANIFEST.json)). **Left ear `Ch0` carries the low male user voice ($f_0 \approx 125\ \mathrm{Hz}$) and right ear `Ch1` carries the brighter female system voice ($f_0 \approx 225\ \mathrm{Hz}$)**; PersonaPlex's `440 Hz` sentinel demo `ch11_10` sits directly inside `§11.3.2`:
+**🎧 `[Synthetic Mechanistic Audio]` Headphone Listening Guide (Stereo Headphones Required!)**: The 4 clips below use deterministic synthetic formants and tones to isolate `Group A` state-machine timing and stereo channel separation (not natural human dialogue) (`3.20 s`, `16 kHz`, shared export gain `1.0667`, zero per-file peak normalization—lower your volume first; checksums in [`MANIFEST.json`](../codes/chapters/ch11/audio/MANIFEST.json)). **Left ear `Ch0` carries the low male user voice ($f_0 \approx 125\ \mathrm{Hz}$) and right ear `Ch1` carries the brighter female system voice ($f_0 \approx 225\ \mathrm{Hz}$)**; PersonaPlex's `440 Hz` sentinel demo `ch11_10` sits directly inside `§11.3.2`:
 
 | Stereo Demo Link (`Ch0` Left User / `Ch1` Right System) | Timestamped Listening Cues | `Ch0` / `Ch1` RMS (dBFS) | One-Sentence Auditory Verdict |
 |---|---|---|---|
@@ -208,6 +213,13 @@ Notice why uncancelled loudspeaker echo **cannot** be blocked by Eq. (11-5)'s ch
 | [ch11_02_sluggish_vad_1200ms.wav](../codes/chapters/ch11/audio/ch11_02_sluggish_vad_1200ms.wav) | Left ends at `1.35 s` $\to$ Right stalls until **`2.55 s`** | `-18.64` / `-20.46` | Fixed `1,200 ms` silence timer creates walkie-talkie dead air |
 | [ch11_03_hesitation_premature_cutoff.wav](../codes/chapters/ch11/audio/ch11_03_hesitation_premature_cutoff.wav) | Left hesitates `[0.90–1.35 s]` $\to$ Right cuts in at **`1.20 s`** | `-16.38` / `-17.65` | Short VAD chops thinking pauses, causing `[1.35–2.08 s]` collision |
 | [ch11_04_hesitation_eot_hold.wav](../codes/chapters/ch11/audio/ch11_04_hesitation_eot_hold.wav) | Left hesitates `[0.90–1.35 s]`, finishes `2.30 s` $\to$ Right replies **`2.50 s`** | `-16.38` / `-20.38` | Semantic EOT holds `WAIT` cleanly, then responds `200 ms` after completion |
+
+**Real Human Speech Cadence & Micro-Pause Baseline (LibriVox, Public Domain Mark 1.0)** (🎧 lower headphone volume before playing): Unlike the synthetic mechanistic probes above, these 2 mono excerpts (`16 kHz`, natural human voice) illustrate intra-clause micro-pauses, breath spacing, and pitch continuation versus terminal TRP fall—showing why naive fixed `200–300 ms` silence thresholds misfire on natural human breath pauses.
+
+| Real Human Audio Clip | Duration / Format | Source & Offset | License | Acoustic Cue to Observe (No Transcript / No MOS) |
+|---|---|---|---|---|
+| [rv_003_20.wav](../assets/audio/real_voice/rv_003_20.wav) | `2.40 s` / `16 kHz` mono | LibriVox *Sestinas* `003` (`20 s` offset) | Public Domain Mark 1.0 | Listen for brief intra-clause micro-pauses and continuing pitch where a fixed `200–300 ms` silence timer risks cutting in |
+| [rv_003_50.wav](../assets/audio/real_voice/rv_003_50.wav) | `2.40 s` / `16 kHz` mono | LibriVox *Sestinas* `003` (`50 s` offset) | Public Domain Mark 1.0 | Compare breath spacing and phrase-final pitch contour against energy-only silence detection |
 
 > **Section Failure Boundary**: For speakers with severe stuttering, extended mid-utterance breaths ($>1.5\ \mathrm{s}$), or ultra-brief urgent stop commands (shouting "Stop!" for just $180\ \mathrm{ms}$), fixed thresholds $K_{\mathrm{wait}}$ and $K_{\mathrm{int}}$ still misfire via premature takeover or missed stops. Production controllers pair them with an urgent-keyword fast path and adaptive speaking-rate calibration (stuttering accessibility in Chapter 19).
 
@@ -327,7 +339,10 @@ With the mechanics clear, compare eight foundational and production EOT systems 
 
 ### 11.2.3 Client AEC Interface, Neural Self-Listening Anchoring & 2026 Runtime Duplex Control
 
+<details>
+<summary>📚 Expand Client AEC & Neural Denoiser Reference Index (5 Papers)</summary>
 On speakerphones, laptops, or smart glasses, full-duplex barge-in requires **client-side Acoustic Echo Cancellation (AEC)** locked to the hardware audio clock strictly upstream of neural noise suppressors. **DeepFilterNet 1/2/3** (`arXiv:2110.05588`, `2205.05474`, `2305.08227`) and **DTLN** (`arXiv:2005.07551`) lack speaker reference taps and cannot replace AEC, whereas lightweight **DTLN-aec** (`arXiv:2010.14337`, MIT) pairs naturally with WebRTC AEC3.
+</details>
 
 The authoritative derivation of client NLMS AEC, Geigel double-talk freezing, WebRTC AEC3 cold-start convergence, and Chromium Bug 687574 lives in [Chapter 12 §12.3.3](12_voice-agent-engineering.md#sec-12-3-3) (Eq. `(12-12)`). Before diving into software nets, view **physical self-echo defense (AEC)** and **predictive pause discrimination (VAP `2.0 s` probability map, derived in `§11.4`)** side by side:
 
@@ -378,7 +393,7 @@ When a noisy call center demands snappier yielding, injecting $\lambda_{\mathrm{
 
 On Full-Duplex-Bench v1 interruption, AdaptDuplex hits **`0.985` TOR** at **`0.131 s`** latency and scores **`69.6`–`72.9`** Final on real-human bilingual `HumDial-FDBench`.
 
-**🎧 Headphone Listening Guide (Group B, Stereo Headphones Required!)**: The 5 clips below share export gain `1.0374` (`3.20 s`, `16 kHz`, Left `Ch0` User / Right `Ch1` System—lower your volume first). Track the timestamps to hear backchannel pass-through, false halts, clean yielding, echo stutter loops, and NLMS AEC rescue:
+**🎧 `[Synthetic Mechanistic Audio]` Headphone Listening Guide (Group B, Stereo Headphones Required!)**: The 5 clips below are deterministic synthetic stereo probes (not natural human dialogue) sharing export gain `1.0374` (`3.20 s`, `16 kHz`, Left `Ch0` User / Right `Ch1` System—lower your volume first). Track the timestamps to hear backchannel pass-through, false halts, clean yielding, echo stutter loops, and NLMS AEC rescue:
 
 | Stereo Demo Link (`Ch0` Left User / `Ch1` Right System) | Timestamped Listening Cues | `Ch0` / `Ch1` RMS (dBFS) | One-Sentence Auditory Verdict |
 |---|---|---|---|
@@ -451,7 +466,7 @@ In `E11-10`, Eq. (11-13) gives zero residual before rounding. The displayed text
 
 ### 11.3.2 NVIDIA PersonaPlex-7B (`arXiv:2602.06053`): Hybrid System Prompt, KV Pinning & 440 Hz Sentinel
 
-Vanilla Moshi locks vocal timbre and persona inside pre-trained weights, blocking runtime customization of enterprise agent roles or target voices. NVIDIA's **PersonaPlex-7B** (`personaplex-7b-v1`, `MIT` code, NVIDIA Open Model License weights) inherits the Moshi-7B + Mimi backbone (`dep_q = 16`, unrolling 8 system and 8 user depth micro-steps while sampling only system codebooks and teacher-forcing user codebooks) and unlocks zero-shot persona and voice control via three mechanisms:
+Vanilla Moshi locks vocal timbre and persona inside pre-trained weights, blocking runtime customization of enterprise agent roles or target voices. NVIDIA's **PersonaPlex-7B** (`personaplex-7b-v1`, `MIT` code, NVIDIA Open Model License weights) inherits the Moshi-7B + Mimi backbone with `dep_q = 16`—unrolling 8 system and 8 user depth micro-steps while sampling only system codebooks and teacher-forcing user codebooks—and unlocks zero-shot persona and voice control via three mechanisms:
 
 1. **Multi-stream hybrid system prompt**. The system audio channel carries the reference voice and the system text channel carries the role instructions. Ignoring separators, $S_v$ voice frames and $S_t$ text frames give $S_p=S_v+S_t$. The actual prefill processes voice, silence, text and silence in sequence. For cache budgeting, use the number of prompt frames actually written as $S_p$.
 2. **A `440 Hz` tone on the user channel**. The paper replaces user audio during prompting with a `440 Hz` sine wave for stable conditioning. During batched prefill, the program specifies all input streams and skips free response generation. This setup alone cannot quantify any reduction in premature speech attributable to the tone.
@@ -459,7 +474,7 @@ Vanilla Moshi locks vocal timbre and persona inside pre-trained weights, blockin
 
 **Choose the checkpoint before reading scores.** [PersonaPlex Tables 2 and 6 and Appendix A](https://arxiv.org/html/2602.06053v1) distinguish the experimental checkpoint from `personaplex-7b-v1`. The release adds 7,303 Fisher calls (1,217 hours) and changes the synthetic voice pipeline. Smooth turn-taking rate and latency are `0.992 / 70 ms` for the experiment and `0.908 / 170 ms` for the release. The release scores `0.950` on interruption yielding and `4.290` from GPT-4o after interruption. Multiple training changes prevent isolating the effect of real calls.
 
-**🎧 PersonaPlex `440 Hz` sentinel demo (`Group A` clip 5, `3.20 s` stereo, shared gain `1.0667`)**. Lower the volume before listening. Follow the tone in the left channel for the first `1.50 s`, then measure the gap between the question and reply. The synthesizer sets the timing in advance.
+**🎧 `[Synthetic Mechanistic Audio]` PersonaPlex `440 Hz` sentinel demo (`Group A` clip 5, `3.20 s` deterministic synthetic stereo probe, shared gain `1.0667`)**. Lower the volume before listening. Follow the tone in the left channel for the first `1.50 s`, then measure the gap between the question and reply. The synthesizer sets the timing in advance.
 
 | Stereo Demo Link (`Ch0` Left User / `Ch1` Right System) | Timestamped Listening Cues | `Ch0` / `Ch1` RMS (dBFS) | One-Sentence Auditory Verdict |
 |---|---|---|---|
@@ -605,7 +620,7 @@ A caller revises a request while the system is speaking. Which computations can 
 | **NemotronLabs VoiceChat** (`2609.21967`) | 11B hybrid Mamba/TF | Parallel ASR + speech + **tool channel** | Pause TOR **`0.153`**, BC res. `93%` | `OpenMDW v1.1` (audit) |
 | **Fun-Audio-Chat-Duplex / StepAudio 3 RT** | Dual-res 8B / Think-While-Speaking | Frame-rate bridging / private thought track | Clean `Apache-2.0` / FDB `98.9` | Open / Open code |
 
-> **Cross-Chapter Boundary on Full-Duplex RL Alignment**: SFT alone forces a tug-of-war between pause restraint and interruption speed. Frameworks such as **DuplexPO** (`arXiv:2607.07148`) apply factorized dynamic rewards decoupling *when to speak* from *what to say*, pushing interruption yield to `98.7%–100%` without hurting QA. Full audio RL objectives live in [Chapter 10 §10.5](10_sft-preference-and-audio-rl.md#sec-10-5) and [Appendix C §22.1](22_appendix-advanced-math.md#sec-22-1).
+> **Cross-Chapter Boundary on Full-Duplex RL Alignment**: SFT alone forces a tug-of-war between pause restraint and interruption speed. Frameworks such as **DuplexPO** (`arXiv:2607.07148`) apply factorized dynamic rewards decoupling *when to speak* from *what to say*, pushing interruption yield to `98.7%–100%` without hurting QA. Full audio RL objectives come next on the causal track in [Chapter 10 §10.5](10_sft-preference-and-audio-rl.md#sec-10-5) (to align the five-state duplex machine built in this chapter) and [Appendix C §22.1](22_appendix-advanced-math.md#sec-22-1).
 
 ---
 
@@ -689,9 +704,12 @@ Formal proofs of Perron–Frobenius stationary uniqueness for $\mathbf{Q}$, semi
 
 ### 11.5.1 Full-Duplex-Bench Frontier & the "Realization Gap"
 
+<details>
+<summary>📚 Expand Full-Duplex-Bench Protocol & Version Index (5 papers)</summary>
 Following the book's eight-element reporting standard (split, condition, setup, metric, baseline, aggregation, hardware, primary source), the split tables below summarize matched-protocol **Full-Duplex-Bench v1 / v1.5** (`arXiv:2503.04721`, `2507.23159`) numbers from `2503.04721` Table III, PersonaPlex Table 2, `2609.21967`, and public evaluations.
 
 Full multi-turn streaming examiner **Full-Duplex-Bench v2** (`arXiv:2510.07838`, ACL 2026) and hesitant multi-step tool-use **Full-Duplex-Bench v3** (`arXiv:2604.04847`) matrices reside in [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md) and [Chapter 14](14_evaluation-benchmarks-selection.md).
+</details>
 
 - **Splits & Protocol**: FDB v1 evaluates 4 single-turn axes (synthetic and CANDOR human pauses, backchannels, smooth turns, user interruptions); FDB v1.5 adds overlap stress tests (`BC-Through` / `BC Resumption`, `Int. Ans.`), with the full FDB v1–v3 archive in [Chapter 14](14_evaluation-benchmarks-selection.md).
 - **Separate checkpoints and tasks.** Tables 11-2a and 11-2b each include both PersonaPlex checkpoints. Check the report and evaluation run for each comparison. FDB v1 backchannel takeover measures whether the assistant takes the floor. The v1.5 resume rate measures whether it continues its own utterance after a brief user acknowledgment.
@@ -738,7 +756,7 @@ To close that gap, **Talking Turns** (`arXiv:2503.01174`) scores turn transition
 
 ### 11.5.2 Four-Layer Open-Source Licensing Traps & Chapter Failure-Boundary Summary
 
-Algorithmic scores are only gate one in production. Teams must audit **code license × weight license × data heritage × vendor lock-in clauses** (the book's authoritative four-layer ledger resides in [Chapter 14 §14.5](14_evaluation-benchmarks-selection.md#sec-14-5); the table below highlights duplex components audited in `E11-18`):
+Algorithmic scores are only gate one in production. Teams must audit **code license × weight license × data heritage × vendor lock-in clauses**. The book's authoritative four-layer ledger resides in [Chapter 14 §14.5](14_evaluation-benchmarks-selection.md#sec-14-5); the table below highlights duplex components audited in `E11-18`:
 
 | Component | Role | Code / Weight License | Production Compliance Verdict |
 |---|---|---|---|
@@ -1376,6 +1394,11 @@ The 256 joint states split exhaustively into system-dominant, user-dominant, and
 1. **Four-layer compliance screen**: Excluding `TEN-VAD` (non-OSI anti-compete rider) and `LiveKit-Turn-Detector` (single-platform lock-in) leaves four unrestricted commercial components: **`Silero-VAD`**, **`Smart-Turn-v3`**, **`PersonaPlex-7B`**, and **`MiniCPM-o-4.5`**.
 
 </details>
+
+> **Next-Step Reading Guide (`Ch09 → Ch11 → Ch10 → Ch12`)**: Once you have mastered human TRP laws, the five-state full-duplex FSM, and barge-in rollback budgets here—
+>
+> - On the recommended causal track, proceed to **[Chapter 10: SFT, Preference Optimization & Audio RL](10_sft-preference-and-audio-rl.md)** (especially [§10.5.1 DuplexPO and FCDR](10_sft-preference-and-audio-rl.md#sec-10-5-1)) to see how these conversational dynamics metrics become optimizable RL rewards;
+> - If you already completed Chapter 10 or are heading straight to production, jump to **[Chapter 12: Real-Time Voice Agent Engineering](12_voice-agent-engineering.md)** for WebRTC/SIP transport, AEC3, and played-millisecond rollback.
 
 ---
 

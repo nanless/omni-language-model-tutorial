@@ -45,6 +45,7 @@ from scripts.quality_check import (
     check_markdown_hygiene,
     extract_markdown_wav_links,
     validate_chapter_exercise_anchors,
+    validate_monotonic_equation_tags,
     verify_pdf_contract,
     verify_site_contract,
 )
@@ -132,16 +133,10 @@ def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -
         zh_path = root / "chapters" / ch["file"]
         zh_text = zh_path.read_text(encoding="utf-8") if zh_path.is_file() else ""
 
-        # Exact ZH == EN \tag parity (both monotonic \tag{c-k} / \tag{10a-k} and all \tag{...})
-        zh_num_tags = [(m.group(1), int(m.group(2))) for m in TAG_RE.finditer(zh_text)]
-        en_num_tags = [(m.group(1), int(m.group(2))) for m in TAG_RE.finditer(text)]
-        if en_num_tags:
-            tag_prefixes = {p for p, _ in en_num_tags}
-            if len(tag_prefixes) > 1:
-                errors.append(f"Mixed chapter prefixes in \\tag of {display}: {sorted(tag_prefixes)}")
-            ks = [k for _, k in en_num_tags]
-            if ks != list(range(1, len(ks) + 1)):
-                errors.append(f"Non-monotonic \\tag numbering in {display}: {ks}")
+        # Exact ZH == EN \tag parity (both monotonic \tag{c-k[sub]} / \tag{10a-k} and all \tag{...})
+        zh_num_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in TAG_RE.finditer(zh_text)]
+        en_num_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in TAG_RE.finditer(text)]
+        validate_monotonic_equation_tags(en_num_tags, display, errors)
         if en_num_tags != zh_num_tags:
             errors.append(
                 f"Numeric equation \\tag mismatch vs ZH in {display}: EN={len(en_num_tags)} vs ZH={len(zh_num_tags)}"

@@ -33,7 +33,7 @@
 
 ## 2　打断查单，迟到的结果怎么办？
 
-先看 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 和[打断条件](../site/11_full-duplex-dialogue.html#sec-11-2)，再区分[播放回滚](../site/12_voice-agent-engineering.html#sec-12-3-2)与[任务代际](../site/12_voice-agent-engineering.html#e12-11)。若试听，请先调低音量。
+先看 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 和[打断条件](../site/11_full-duplex-dialogue.html#sec-11-2)，再区分[播放回滚](../site/12_voice-agent-engineering.html#sec-12-3-2)与[任务代际](../site/12_voice-agent-engineering.html#e12-11)。若试听，请先调低音量。第三篇推荐因果学习顺序为 `Ch09 → Ch11 → Ch10 → Ch12`：先掌握 `Ch11` 的轮次与打断物理量，再读 `Ch10 §10.5.1 DuplexPO` 与 `Ch12` 的代际回滚。
 
 两块音频在 300 和 500 ms 结束，停止播放时走到 350 ms。按整块回执只保留第一块。第二块已播的 50 ms 不能凭这份回执判断是否被听懂。两轮的播放结果相同，差别在用户请求。
 

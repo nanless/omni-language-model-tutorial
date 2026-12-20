@@ -8,7 +8,12 @@ Turning waveforms into production-ready text demands far more than acoustic mode
 
 > **Chapter Roadmap ("From Point to Plane")**: This chapter traces the live speech-understanding signal chain across four stages—`§5.1 Hear the Words` (from CTC/RNN-T lattices to LLM-ASR) → `§5.2 Stabilize Streaming` (chunked endpointing, hotwords, silence hallucination defenses, and the post-ASR text layer) → `§5.3 Translate Live` (Wait-$k$/LAAL, adaptive read/write, and isochronic dubbing) → `§5.4 Track Who Spoke` (speaker verification, diarization, and overlapped transcription).
 
-> **Prerequisites & Dual-Track Reading Guide**: This chapter belongs to **Gate 2b** and assumes familiarity with Chapters 0–4. [§5.1.1](#sec-5-1-1) introduces CTC. On a first pass, read the core track and skip subsections marked `[★★ Advanced]`. All pure-NumPy, zero-GPU kernels live in [`ctc_rnnt_beam.py`](../codes/chapters/ch05/core/ctc_rnnt_beam.py) and [`s2st_waitk_diarize.py`](../codes/chapters/ch05/core/s2st_waitk_diarize.py), with 20 runnable exercises in [`chapter05_experiments.py`](../codes/chapters/ch05/chapter05_experiments.py).
+> **Prerequisites & Dual-Track Reading Guide**: This chapter belongs to **Gate 2b** and assumes familiarity with Chapters 0–4. [§5.1.1](#sec-5-1-1) introduces CTC.
+>
+> - 🌱 **First-Pass Core Track**: §5.1.1–§5.1.4 (CTC/RNN-T/Whisper/LLM-ASR core mechanisms), §5.2.2 / §5.2.4 / §5.2.5 (hotwords, ITN, and code-switching), §5.3.1 / §5.3.4, and §5.4.1 / §5.4.3.
+> - 🔬 **Second-Pass Advanced & Lineage Track**: §5.1.5 open-source lineage, §5.2.1 / §5.2.3 `[★★]`, §5.3.2–§5.3.3 `[★★]` LAAL/AlignAtt, and §5.4.2 `[★★]` PIT and the four generations of diarization + [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md).
+>
+> All pure-NumPy, zero-GPU kernels live in [`ctc_rnnt_beam.py`](../codes/chapters/ch05/core/ctc_rnnt_beam.py) and [`s2st_waitk_diarize.py`](../codes/chapters/ch05/core/s2st_waitk_diarize.py), with 20 runnable exercises in [`chapter05_experiments.py`](../codes/chapters/ch05/chapter05_experiments.py).
 
 > **Companion Handbooks & Browser Labs**: Pair this chapter with [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) for streaming ASR encoder and decoder source anatomy; explore [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) to see how acoustic frame compression affects tonal cue preservation, and [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) to test endpointing hangover versus live streaming speech turnaround latency.
 
@@ -263,12 +268,19 @@ Figure 26 and `E05-05` use six models from [Table 3 of the original eight-set st
 
 > December single-H200 throughput figures in the table pool only the seven public sets of the revised suite. `Cohere Transcribe 2` Nano (450M) reaches $20{,}472\times$ (9-Set `5.77%`). `Granite 5.0 TurboCTC` also reports `5.72%` on its paper 7-Set (`2609.20104` Table 3). `Parakeet-TDT v3` and `Canary-1B-v2` (`2509.14128`) support 25 languages. **Granary** (`2505.13404`) processed roughly one million hours of raw data and retained about 638,000 hours of pseudo-labeled ASR data. Under the same H200 seven-public-set snapshot, Parakeet v3 reaches `14,320×`. For split definitions see `HB-06` and [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json).
 
-Rather than memorizing dozens of checkpoints, beginners can organize the broader ecosystem into **four production specialties**:
+> **License Code Quick Card**: For definitions and commercial-use boundaries of four-layer license codes such as `L04` and `L21` in this chapter, see the [Chapter 1 §1.4.5 Four-Layer License Quick Card](01_problem-definition.md#sec-1-4-5).
+
+Rather than memorizing dozens of checkpoints, start by grouping the ecosystem into four production specialties—Chinese & Eastern dialects, massively multilingual coverage, edge low-latency & hour-scale meetings, and commercial cloud anchors; for the full open-weight lineage and source anatomy, see [HB-02 ASR, TTS & Omni-Modal Model Source Handbook](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md).
+
+<details>
+<summary>📚 Further Reading: ASR Model Lineage & Paper Index Across Four Production Specialties (expand)</summary>
 
 - **Chinese & Eastern dialect specialists**: **FireRedASR2S** (`arXiv:2603.10420`, Apache-2.0, full stack with `FireRedVAD/LID/Punc`) achieves `2.89%` average CER across four Mandarin suites. **SenseVoice** (`2407.04051`) also handles emotion recognition and audio event detection. **Fun-ASR** (`2509.12508`) targets streaming ASR, code-switching and hotword customization. **Dolphin** (`2503.20212`, 40 Eastern languages) and **GLM-ASR-Nano-2512** (low-volume whispered speech) round out the tier.
 - **Massively multilingual coverage**: **Meta Omnilingual ASR** (`arXiv:2511.09690`, Apache-2.0) scales wav2vec 2.0 pretraining to 7B parameters across **1,600+ languages** with in-context few-shot onboarding.
 - **Edge low-latency & hour-scale meetings**: **Moonshine v1/v2** (`2410.15608` / `2602.12241`, sliding-window streaming in v2, MIT by default except for some legacy non-English offline weights), **X-ASR Zipformer** (CPU `sherpa-onnx` dynamic `160–1920 ms` chunks), **Voxtral / Voxtral Realtime** (`2507.13264` / `2602.11298`, Apache-2.0, 40-min context and sub-second streaming), and **VibeVoice-ASR** (`2601.18184`, MIT, 7.5 Hz single-pass hour-scale meetings, see Chapter 16).
 - **Commercial cloud anchors**: **ElevenLabs Scribe v3** (90+ languages, including clinical `Live Medical`; see Chapter 19) and **Google Chirp 3** (multilingual transcription and diarization).
+
+</details>
 
 ![Figure 26: Open ASR Legacy 8-Set accuracy rank and accuracy-throughput Pareto frontier](../figures_en/fig26_ch05_open_asr_frontier.png)
 
@@ -382,7 +394,7 @@ $$\mathbf{P}_{\perp} = \mathbf{I}_d - \mathbf{U}\mathbf{U}^\top, \qquad \mathbf{
 
 On the paper’s non-speech benchmarks, always-on and gated projection reduced the mean hallucination rate by **$92.21\%$** and **$88.05\%$** relative, respectively. Gating still raised LibriSpeech WER by 0.33–4.39 percentage points. A separate study steers audio encoder representations with sparse autoencoders (`arXiv:2606.07473`, see Chapter 7). In `E05-08` the two components are orthogonal by construction, so projection reduces hallucination-subspace energy from $2.4620$ to `0.0` and preserves **$100.0\%$** of speech energy.
 
-Three deterministic listening clips synthesized by [`generate_ch05_audio.py`](../codes/chapters/ch05/examples/generate_ch05_audio.py) accompany this section, sharing a single export gain of `0.9308` without per-file peak normalization (lower playback volume before listening):
+**[Synthetic Mechanistic Audio]** Three deterministic listening clips synthesized by [`generate_ch05_audio.py`](../codes/chapters/ch05/examples/generate_ch05_audio.py) accompany this section, sharing a single export gain of `0.9308` without per-file peak normalization (lower playback volume before listening):
 
 | Listening Clip (2.56 s, 16 kHz mono, shared gain 0.9308) | RMS / Peak (dBFS) | Exact Timestamp Listening Cues (Headphones Recommended) |
 |---|---|---|
@@ -391,6 +403,15 @@ Three deterministic listening clips synthesized by [`generate_ch05_audio.py`](..
 | [ch05_silence_halluc_trigger.wav](../codes/chapters/ch05/audio/ch05_silence_halluc_trigger.wav) | $-22.89$ / $-3.05$ | Short phrase at `0.08–0.56 s`, followed by **`0.56–2.56 s` (2.0 s)** of faint 60/120 Hz mains hum (0.70–2.56 s RMS `-49.31 dBFS`), reproducing the un-gated AED hallucination zone |
 
 > **Recompute SNR.** Subtract the clean waveform from the noisy one to recover the noise. The full 2.56 s gives 5.00 dB. Pooling only the syllable windows at 0.10–0.52, 0.58–0.98, 1.12–1.56, 1.64–2.04 and 2.12–2.46 s gives about 6.00 dB. The faint hum in the third clip tests a possible failure condition. Verify any transcription errors with an actual recognizer.
+
+**Real-Voice Coarticulation and Reduction Listening Baseline (LibriVox, Public Domain Mark 1.0)**
+
+> Lower headphone volume to a comfortable level before listening. These two real-speech excerpts from LibriVox `sestinas_1808_librivox` ([`001`](https://archive.org/download/sestinas_1808_librivox/sestinas_001_various_64kb.mp3) and [`002`](https://archive.org/download/sestinas_1808_librivox/sestinas_002_various_64kb.mp3)) (see [`MANIFEST.json`](../assets/audio/real_voice/MANIFEST.json)) contrast with the synthetic mechanistic probes above, illustrating natural coarticulation, unstressed function-word reduction, and breath pauses that challenge CTC greedy decoding versus language-model context.
+
+| Real-Voice Clip (2.4 s, 16 kHz mono) | Source Offset & License | Acoustic Listening Cues | ASR Decoding Challenge |
+|---|---|---|---|
+| [rv_001_80.wav](../assets/audio/real_voice/rv_001_80.wav) | `sestinas_001`, offset `80 s` (PD Mark 1.0) | Natural coarticulation, consonant weakening, and breath pauses | Unconstrained CTC greedy decoding is prone to boundary merging or deletions |
+| [rv_002_20.wav](../assets/audio/real_voice/rv_002_20.wav) | `sestinas_002`, offset `20 s` (PD Mark 1.0) | Reduced unstressed function words and tempo variation | Relies on language-model priors and wider attention context to disambiguate homophones |
 
 <a name="sec-5-2-4"></a>
 
@@ -657,6 +678,20 @@ Speaker diarization answers "who spoke when." Before tracing four architectural 
 
     In `E05-16`, swapping two accurate channels inflates fixed-order BCE to **$1.915142$**, whereas PIT locks onto permutation `[1, 0]` and restores **$0.083382$**. Because Eq. (5-23) decomposes additively over speaker pairs, the Hungarian algorithm cuts exact permutation search from $O(S!)$ to $O(S^3)$, yet pure EEND still suffers cross-window stitching ambiguity on long meetings.
 
+    **4-Frame Two-Speaker Overlap PIT $2!=2$ Permutation Worked Table (matching the 4 s meeting timeline & Fig. 106)**
+
+    Discretize the 4 s meeting into $T=4$ one-second macro-frames ($t=1,2,3,4\ \mathrm{s}$) for $S=2$ speakers: `A` speaks solo in $0\text{–}1\ \mathrm{s}$ and overlaps with `B` in $1\text{–}2\ \mathrm{s}$; `B` speaks solo in $2\text{–}3\ \mathrm{s}$; and $3\text{–}4\ \mathrm{s}$ is silence. Suppose the network separates both voices cleanly, **except Track 1 emits `B` and Track 2 emits `A`**:
+
+    | Frame $t$ & Ground-Truth Event | Target $(y_A, y_B)$ | Output $(\hat{y}_1, \hat{y}_2)$ | Identity $\pi_{\mathrm{id}}=(1\to A, 2\to B)$ Frame BCE | Swap $\pi_{\mathrm{swap}}=(1\to B, 2\to A)$ Frame BCE |
+    | :--- | :---: | :---: | :--- | :--- |
+    | $t=1$ ($0\text{–}1\ \mathrm{s}$, solo A) | $(1, 0)$ | $(0.1, 0.9)$ | $-\ln 0.1 + (-\ln 0.1) = 2.3026 + 2.3026 = \mathbf{4.6052}$ | $-\ln 0.9 + (-\ln 0.9) = 0.1054 + 0.1054 = \mathbf{0.2107}$ |
+    | $t=2$ ($1\text{–}2\ \mathrm{s}$, A+B overlap) | $(1, 1)$ | $(0.9, 0.9)$ | $-\ln 0.9 + (-\ln 0.9) = 0.1054 + 0.1054 = \mathbf{0.2107}$ | $-\ln 0.9 + (-\ln 0.9) = 0.1054 + 0.1054 = \mathbf{0.2107}$ |
+    | $t=3$ ($2\text{–}3\ \mathrm{s}$, solo B) | $(0, 1)$ | $(0.9, 0.1)$ | $-\ln 0.1 + (-\ln 0.1) = 2.3026 + 2.3026 = \mathbf{4.6052}$ | $-\ln 0.9 + (-\ln 0.9) = 0.1054 + 0.1054 = \mathbf{0.2107}$ |
+    | $t=4$ ($3\text{–}4\ \mathrm{s}$, silence) | $(0, 0)$ | $(0.1, 0.1)$ | $-\ln 0.9 + (-\ln 0.9) = 0.1054 + 0.1054 = \mathbf{0.2107}$ | $-\ln 0.9 + (-\ln 0.9) = 0.1054 + 0.1054 = \mathbf{0.2107}$ |
+    | **Total (mean over $TS=8$ entries)** | — | — | Sum $9.6318$, mean $\mathcal{L}(\pi_{\mathrm{id}}) = \mathbf{1.2040}$ | Sum $0.8429$, mean $\mathcal{L}(\pi_{\mathrm{swap}}) = \mathbf{0.1054}$ ($\mathbf{11.4\times}$ lower) |
+
+    Overlap frame $t=2$ and silence frame $t=4$ yield identical BCE under both permutations; the single-speaker frames $t=1$ and $t=3$ drive the optimal assignment. Accumulating per-frame BCE for every track-speaker pair $(i, s)$ across all $T$ frames forms the $2\times 2$ pairwise cost matrix $\mathbf{C}_{i,s}$ (here $C_{1,A}=C_{2,B}=4.8159$ and $C_{1,B}=C_{2,A}=0.4214$), turning minimum-cost permutation selection into a linear assignment problem solvable by the Hungarian algorithm in $O(S^3)$ rather than $S!$. By contrast, Gen-3 **Sortformer** eliminates permutations altogether by pinning `Speaker 1 := earliest onset` (forcing Track 1 at $t=1$ to be `A`).
+
 2. **Generation 2. Local powerset segmentation and cross-window clustering**. Each frame selects one speaker subset. With $S$ speakers and at most $K_{\max}$ active, there are $\sum_{k=0}^{K_{\max}}\binom{S}{k}$ classes including silence. Two speakers yield silence, A, B and both. [DiariZen §II](https://arxiv.org/html/2409.09408v3) (`arXiv:2409.09408`) uses four speakers with two active at most, giving $1+4+6=11$ classes. WavLM Base+ and four Conformer blocks segment windows. Constrained agglomerative hierarchical clustering (AHC) keeps same-window speakers apart. The [early pyannote.audio paper](https://arxiv.org/abs/1911.01255v1) describes the modules. The [4.0 release notes](https://github.com/pyannote/pyannote-audio/releases/tag/4.0.0) document the switch from AHC to variational Bayesian HMM clustering (VBx) in `community-1`.
 3. **Generation 3: Arrival-Time Deterministic Ordering (NVIDIA Sortformer)**: Instead of enumerating $S!$ permutations, offline **Sortformer v1** (`arXiv:2409.06656`) assigns IDs deterministically by **first-speech arrival time**—in our 4-second clip, Speaker A (`0.0 s`) permanently owns `Track 1` and Speaker B (`1.2 s`) owns `Track 2`—supervised via **Sort Loss**. Online **`Streaming Sortformer v2 / v2.1`** (`arXiv:2507.18446`) adds an arrival-order cache (AOSC + FIFO), surpassing `200× RTFx` and feeding streaming Parakeet ASR. **License check (`L04`)**: only legacy offline v1 used `CC-BY-NC-4.0`; **`v2` (`CC-BY-4.0`)** and **`v2.1` (`NVIDIA Open Model License`)** are **commercial-OK**.
 4. **Generation 4: LLM-Collaborative Diarization, Hour-Scale Single-Pass ASR & TS-ASR**: **DiarizationLM** (`arXiv:2401.03506`) applies **Transcript-Preserving Speaker Transfer (TPST)** via an LLM to fix speaker boundaries without changing words; **SpeakerLM** (`arXiv:2508.06372`) and **VibeVoice-ASR** (`arXiv:2601.18184`, MIT, $7.5\ \mathrm{Hz}$ continuous tokenizer) unify long-form diarization and ASR; **Target-Speaker ASR (TS-ASR)** injects an enrolled voiceprint to transcribe only the target voice amid crosstalk.
@@ -673,7 +708,14 @@ On our 4-second meeting clip, dual-track crosstalk flattens cleanly into `A: Mee
 
 $$\mathbf{y}_{\mathrm{SOT}} = \Big( y_1^{(1)}, \dots, y_{L_1}^{(1)},\; \langle\mathrm{sc}\rangle,\; y_1^{(2)}, \dots, y_{L_2}^{(2)},\; \langle\mathrm{sc}\rangle, \dots,\; y_{L_M}^{(M)},\; \langle\mathrm{eos}\rangle \Big) \tag{5-24}$$
 
+Recasting multi-talker overlap into single-stream conditional sequence prediction lets an autoregressive decoder share cross-speaker context and plug directly into speech-LLM pipelines (see [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) for open-source implementations).
+
+<details>
+<summary>📚 Further Reading: LLM-SOT Evolution & Multi-Talker Serialization Papers (expand)</summary>
+
 Trained with standard cross-entropy, the decoder attends directly to Speaker 1's transcript while transcribing overlapped Speaker 2. This paradigm integrates naturally with speech LLMs: **LLM-SOT** (`arXiv:2408.17431`) outperforms the cited AED baselines on the AMI evaluation set and simulated LibriMix; **SA-SOT** (`arXiv:2403.02010`) adds token-level speaker similarity matrices for rapid turn exchanges; **SOP** (`arXiv:2509.04488`) extracts serialized prompts and improves recognition in two- and three-talker LibriMix tests; and role-labeled SOT (`arXiv:2506.10349`) upgrades anonymous $\langle\mathrm{sc}\rangle$ to explicit tags like `[Doctor]` and `[Patient]`.
+
+</details>
 
 ![Figure 106: Multi-talker ASR and diarization paradigms comparing PIT permutation matching, SOT serialization, and Sortformer onset ordering](../figures_en/fig106_concept_sot_pit_diarization.png)
 
@@ -699,7 +741,7 @@ Under the optimal 1-to-1 speaker mapping, let $n_{\mathrm{ref},t}$, $n_{\mathrm{
 1. **Unbreakable overlap DER floor for single-speaker clustering (`E05-17`)**: In a $100$-frame meeting where Speaker A talks for the first $60$ frames and Speaker B for the last $60$ frames, $20$ central frames overlap (total reference speech $120$ frames). Even with zero confusion outside overlap, assigning at most one speaker per frame misses all $20$ overlap frames, locking in an unavoidable $\mathrm{DER} = 20 / 120 = \mathbf{16.67\%}$ floor; overlap-capable Powerset EEND reaches `0.0%` DER even under permuted tracks.
 2. **Cross-time coincidence loophole in `cpWER`, fixed by `tcpWER` (`E05-18`)**: Because `cpWER` concatenates all words of a speaker across an entire meeting without timestamps, missing `"yes"` at $1.0\ \mathrm{s}$ while hallucinating `"yes"` at $24.5\ \mathrm{s}$ accidentally matches both words for a deceptive **`0.0%`** error rate. **Time-constrained `tcpWER`** imposes a temporal collar $\Delta$ (commonly $5.0\ \mathrm{s}$) forbidding matches beyond $\Delta$, immediately exposing the true **`50.0%`** error on the exact same transcript.
 
-Three deterministic listening clips (shared export gain `1.1333`; lower playback volume first) let you audition voiceprint contrast and two-talker overlap without a GPU:
+**[Synthetic Mechanistic Audio]** Three deterministic listening clips (shared export gain `1.1333`; lower playback volume first) let you audition voiceprint contrast and two-talker overlap without a GPU:
 
 | Listening Clip (2.56 s, 16 kHz mono, shared gain 1.1333) | RMS / Peak (dBFS) | Exact Timestamp Listening Cues & Voiceprint Metrics |
 |---|---|---|

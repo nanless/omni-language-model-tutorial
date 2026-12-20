@@ -6,6 +6,11 @@
 
 > **Companion Handbooks & Browser Labs**: Cross-reference [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) for audio-understanding adapter anatomy and [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md) for benchmark errata and license terms; inspect spectral and paralinguistic cue retention under compression in [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), and simulate verifiable audio reasoning rewards with group-relative RL dynamics in [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en).
 
+> **Dual-Track Reading Map (Core First, Advanced Second)**:
+>
+> - 🌱 **First-Pass Core**: [§7.1](#sec-7-1) CLAP contrastive alignment, [§7.2.1–§7.2.3](#sec-7-2-1) four LALM milestones and three blind spots, [§7.3.1](#sec-7-3-1)/[§7.3.3](#sec-7-3-3) emotion physics and text-shortcut traps, [§7.4.1–§7.4.3](#sec-7-4-1) acoustic CoT inverted scaling, and [§7.6](#sec-7-6) failure boundaries and selection matrix.
+> - 🔬 **Second-Pass Advanced & Lineages**: §7.4.4–§7.4.5 long-horizon multi-hop and test-time compute, §7.5 `[★★]` mechanistic interpretability and AudioSAE, collapsed reading lists in each section, and [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md).
+
 Chapters 5 and 6 examined converting speech into text and generating speech from text. Yet the real auditory world extends far beyond clean read speech: a single ten-second clip may layer an approaching siren, a speaker's restrained scoff, and intensifying rain. Collapsing such a scene through ASR into plain text erases sarcastic intonation, physical causality, and exact event ordering at the text bottleneck.
 
 This chapter builds general audio intelligence across four progressive layers. We begin with general acoustic perception and symmetric contrastive language-audio pretraining (CLAP); next dissect Large Audio-Language Models (LALMs) for captioning, QA, and their temporal blind spots; then examine speech emotion recognition (SER), paralinguistic physics, and cross-corpus failures; and subsequently diagnose "inverted scaling" in audio chain-of-thought reasoning. Finally, the advanced track opens the black box using linear probes, causal patching, and AudioSAE to trace internal auditory circuits and hallucination pathways.
@@ -195,6 +200,8 @@ Full backbone architectures for **Kimi-Audio**, **Mistral Voxtral** (40-min wind
 | **Anti-Forgetting Self-Align** | **DeSTA2.5-Audio** (8B, open) | Whisper + Q-Former connector | Base-LLM self-generated targets preserve text reasoning ability |
 | **Low-Rate Permissive Open** | **MiDashengLM-7B / Fun-Audio-Chat** | 5 Hz Dasheng / Dual-Resolution backbone | Commercial-friendly Apache-2.0; sharply cuts TTFT and compute |
 
+> **License Quick-Check**: Models marked `NC` / `L12` above carry noncommercial research-weight or split-component restrictions; verify each component against the [Chapter 1 §1.4.5 four-tier open-license card](01_problem-definition.md#sec-1-4-5) before commercial deployment.
+
 <a name="sec-7-2-2"></a>
 
 ### 7.2.2 General Audio Understanding and Reasoning Leaderboards (2025–2026 Snapshot)
@@ -319,7 +326,13 @@ Speech emotion understanding has shifted decisively from handcrafted OpenSMILE f
 3. **Emotion-LLaMA & Emotion-LLaMA v2 (`arXiv:2406.11161`, `arXiv:2601.16449`) — Multimodal emotional reasoning**. The first model combines HuBERT audio features with visual features from MAE, VideoMAE and EVA. The second uses Whisper for audio and two EVA branches for global and temporal frames. Instruction tuning teaches it to classify emotions and explain its predictions in free form.
 4. **Omni-Emotion (`arXiv:2501.09502`) — Combining audio and facial cues**. The model initializes its audio encoder from Whisper-large-v3 and adds FaceXFormer alongside the general visual encoder to extract facial features at multiple scales. It uses sound and images to recognize and explain emotions.
 
+<details>
+<summary>📚 Further Reading: General Omni Models with Native Emotion and Paralinguistic Tags</summary>
+
 General omni models—including Qwen2-Audio (`arXiv:2407.10759`), SenseVoice (`arXiv:2407.04051`), OSUM (`arXiv:2501.13306`), and Step-Audio (`arXiv:2502.11946`)—likewise incorporate emotion, gender, age, laughter, and crying tags natively (their primary backbones and ASR details reside in Chapters 4 and 5).
+
+See [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) for the full omni backbone deployment matrix.
+</details>
 
 <a name="sec-7-3-3"></a>
 
@@ -346,6 +359,13 @@ $$
 
 In `E07-09`, angry acoustic margin $\Delta_a = 2.4 - (-0.8) = 3.2$ against flattering lexical margin $\Delta_t = 3.0 - (-1.0) = 4.0$ yields exact flip threshold $\alpha^* = 3.2 / 7.2 = 4/9 \approx 0.4444$. At $\alpha=0.35$, the model catches angry sarcasm; by $\alpha=0.50$, literal text hijacks prediction to "happy." Remedies include SECap's MI disentanglement, contrastive same-text/opposite-emotion pairs, and prompting models to describe raw prosody before judging sentiment.
 
+**Paper-and-Pencil Check (Sarcastic `"Great, it crashed again"`)**: Suppose the positive token `"Great"` yields lexical score $s_{\mathrm{txt}} = +3.0$, while flat/falling $f_0$ plus a heavy sigh yields acoustic score $s_{\mathrm{ac}} = -4.0$.
+
+| Fusion Head | Weights $(w_{\mathrm{txt}}, w_{\mathrm{ac}})$ | Weighted Logit | Predicted Label |
+|---|---|---|---|
+| Text-biased head | $(0.85,\ 0.15)$ | $0.85(3.0)+0.15(-4.0)=\mathbf{+1.95}$ | False "Happy" |
+| Modality-dropout balanced | $(0.45,\ 0.55)$ | $0.45(3.0)+0.55(-4.0)=\mathbf{-0.85}$ | Correct "Frustrated/Sarcastic" |
+
 ![Figure 37: Neutral collapse under transcript-only SER, diagonal recall recovery with acoustic prosody, and continuous valence–arousal emotion space (mechanistic simulation)](../figures_en/fig37_ch07_ser_prosody_confusion.png)
 
 Read **Figure 37** (an illustrative mechanistic confusion-matrix and Gaussian-cluster simulation rather than a single-corpus leaderboard) left to right to compare stripping sound away versus retaining prosody:
@@ -366,6 +386,12 @@ Test-time compute scaling with long chain-of-thought traces (`<think>...</think>
 
 > **Cross-Chapter Scope Note**: This section focuses strictly on acoustic reasoning mechanisms, data construction, inverted-scaling dynamics, and conceptual modality-grounded filtering. All RL policy-gradient objectives (GRPO, RLVR, GSPO), group-relative advantage $\hat{A}_j$ derivations, and reward-hacking defenses act here solely as a **black-box verifiable-answer optimization interface** defined in full in Chapter 10 §10.4 and Appendix C §22.1.
 
+> **Zero-Equation RL Interface Micro-Bridge for Acoustic Reasoning**: Systems such as `R1-AQA`, `Audio-R1`, `Step-Audio-R1`, and `Omni-R1` invoke three RL interfaces before Chapter 10; on a first pass, treat them as three black-box tools:
+>
+> - **`RLVR` (Reinforcement Learning with Verifiable Rewards)**: Instead of training a fragile neural reward judge, check whether the final answer or timestamp IoU matches ground truth (`1` or `0`) as an incorruptible ruler.
+> - **`GRPO` (Group Relative Policy Optimization)**: Sample $G$ reasoning chains for the same audio clip, score each with `RLVR`, and reinforce chains above the group average with zero Critic network needed; see the 3-minute math primer in [Chapter 0 §0.2.6](00_math-foundations.md#sec-0-2-6) and full derivation in [Chapter 10 §10.4.1](10_sft-preference-and-audio-rl.md#sec-10-4-1).
+> - **`MGRD` (Multi-Granularity Acoustic-Grounded Rejection Distillation)**: Discard reasoning chains whose intermediate acoustic observations contradict frame-level audio evidence—even when they guess the multiple-choice letter right—before distilling; see [Chapter 10 §10.5.2](10_sft-preference-and-audio-rl.md#sec-10-5-2).
+
 <a name="sec-7-4-1"></a>
 
 ### 7.4.1 Why Acoustic Reasoning Is Harder Than Text Reasoning, and Early 2025 Exploration
@@ -380,12 +406,18 @@ Text reasoning operates on discrete, unambiguous symbols. Acoustic reasoning mus
 
 Early audio chain-of-thought and verifiable-reward explorations mapped out this terrain:
 
+<details>
+<summary>📚 Further Reading: Early 2025 Audio-CoT, Reasoner, and Omni-R1 Lineages</summary>
+
 - **Audio-CoT (`arXiv:2501.07246`)** compared several chain-of-thought prompts. For both information extraction and reasoning, accuracy improved on easy and medium questions. On hard questions, accuracy failed to improve and sometimes declined.
 - **Audio-Reasoner (`arXiv:2503.02318`)** used secondary labeling, QA generation and structured reasoning to construct **CoTA**, a corpus of 1.2 million examples for supervised fine-tuning of `Qwen2-Audio-Instruct`. The model follows four steps (plan → caption → reason → summarize) and outperformed its base model on MMAU-mini and AIR-Bench.
 - **R1-AQA (`arXiv:2503.11197`)**: connected a verifiable-answer RL black-box interface (Chapter 10 §10.4) to `Qwen2-Audio-7B-Instruct` using only ~38k QA pairs, jumping to **`64.5%`** on MMAU `test-mini` above SFT—yet carefully noting that **longer free-form reasoning traces did not reliably beat concise direct answers**.
 - **Ke-Omni-R & Audio-Thinker (`arXiv:2508.08039`)**: Ke-Omni-R capped internal thinking on Qwen2.5-Omni-7B around ~50 words to curb drift; Audio-Thinker introduced adaptive gating to skip thinking on trivial perception while engaging deep reasoning on multi-hop questions.
 - **Disambiguating three `Omni-R1` papers**: `arXiv:2505.09439` revealed that pure text-only verifiable RL transfers substantial gains to audio LMs, exposing heavy text-shortcut reliance; `arXiv:2505.20256` pairs global-coarse and local-fine dual systems for audio-visual reasoning; `arXiv:2601.09536` explores unified multimodal generative reasoning.
 - **Audio Flamingo Sound-CoT (`arXiv:2508.11818`)**: built an automated sound-reasoning pipeline yielding 1.24M `AF-CoT-Train` samples and `AF-Reasoning-Eval` anchored to acoustic evidence.
+
+See [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) for the broader audio-reasoning model lineage.
+</details>
 
 <a name="sec-7-4-2"></a>
 
@@ -436,6 +468,14 @@ Check both asymptotic regimes of Eqs. (7-11) and (7-12):
 2. **Long-chain regime ($L_{\mathrm{cot}} \to \infty$)**: For naive ungrounded models, $g_{\mathrm{naive}}(L_{\mathrm{cot}}) = \bar{A}_{\mathrm{aud}}(L_{\mathrm{cot}}) \to 0$, pulling $\mathrm{Acc}_{\mathrm{naive}}(L_{\mathrm{cot}}) \to p_{\mathrm{surr}} < p_0$—past peak $L^*$, accuracy falls monotonically, **reproducing inverted scaling exactly**. Conversely, maintaining an acoustic-grounding floor $g_{\mathrm{MGRD}}(L_{\mathrm{cot}}) \ge g_{\mathrm{floor}}$ lets $G(L_{\mathrm{cot}}) \to 1$ drive accuracy monotonically toward $g_{\mathrm{floor}}(p_0 + \Delta p_{\mathrm{reason}}) + (1 - g_{\mathrm{floor}})p_{\mathrm{surr}}$, flipping inverted scaling into positive test-time scaling.
 
 In `E07-10` and `E07-11` ($T_a=200$, $\Delta_{\mathrm{mod}}=1.6$, $\lambda_{\mathrm{echo}}=0.004$), mean audio attention drops from `0.7964` at $L=20$ to `0.1381` at $L=500$. Naive accuracy peaks at $L^* = 40$ (**`0.6613`**) and slides to **`0.5044`** at $L = 400$ (a $15.69$-point drop); with acoustic grounding enforced, $L = 400$ climbs monotonically to **`0.8100`** (**`+30.55` points** over naive long CoT, from unrounded values).
+
+**Probability Sanity Check (Why Longer Ungrounded CoT Drifts)**: Suppose step 1 summarizes the clip with $p_{\mathrm{ground}} = 0.90$ fidelity, and each extra unanchored text-only reasoning hop has a $0.08$ chance of drifting onto text priors ($0.92$ retention per hop).
+
+| Unanchored Text Hops $k$ | Compounded Fidelity $0.90 \times 0.92^k$ | Intuition |
+|---|---|---|
+| $k = 1$ | $0.90 \times 0.92 = \mathbf{82.8\%}$ | Short chain stays close to raw acoustic frames |
+| $k = 3$ | $0.90 \times 0.92^3 \approx \mathbf{70.1\%}$ | Text priors start diluting auditory detail |
+| $k = 6$ | $0.90 \times 0.92^6 \approx \mathbf{54.6\%}$ | Drift compounds; re-attending or timestamp checks reset it |
 
 
 ![Figure 38: Inverted Audio-CoT scaling turnover vs. acoustic-grounded scaling and analytical long-chain audio attention dilution (mechanistic simulation)](../figures_en/fig38_ch07_audio_cot_inverted_scaling.png)

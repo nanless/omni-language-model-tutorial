@@ -6,7 +6,10 @@
 
 > **Prerequisites & Dual-Track Reading Guide**: This chapter belongs to **Gate 2b + 3** and assumes Chapter 0 STFT, information theory, and probability foundations, plus Chapter 3 neural audio codecs, Chapter 7 audio interpretability, and Chapter 14 evaluation red lines. It serves as the book's dedicated reference for **audio safety jailbreaks, deepfake detection and temporal forgery localization, neural audio watermarking, neural audio fingerprinting, voiceprint privacy anonymization, and late-2026 global compliance governance**.
 >
-> Under our dual-track layout, **§17.1–§17.3 and §17.5–§17.6** form the required core; on a first read you may skip [★★ Advanced] **§17.4** (re-encoding channel Shannon capacity bounds and PartialSpoof boundary score calibration). All pure-NumPy, zero-GPU kernels live in [`watermark_forgery_toy.py`](../codes/chapters/ch17/core/watermark_forgery_toy.py), the 14 exercises run via [`chapter17_experiments.py`](../codes/chapters/ch17/chapter17_experiments.py), and 8 deterministic audition clips are exported by [`generate_ch17_audio.py`](../codes/chapters/ch17/examples/generate_ch17_audio.py).
+> **Dual-Track Reading Map (First Pass vs. Deep Dive)**:
+>
+> - **🌱 First-Pass Core Track**: §17.1.1–§17.1.3 (jailbreak attack surface and psychoacoustic masking), §17.2.1–§17.2.2 (ASVspoof 5 and detection-cost calibration), §17.3.1–§17.3.3 (waveform watermark washout and latent/token watermarks), and §17.5 (voice anonymization and compliance matrix).
+> - **🔬 Second-Pass Advanced & Lineage Reading**: §17.2.3–§17.2.4 PartialSpoof localization details, `[★★ Advanced]` §17.4 (re-encoding channel Shannon watermark capacity bounds and calibration), plus collapsed lineage notes. All pure-NumPy, zero-GPU kernels live in [`watermark_forgery_toy.py`](../codes/chapters/ch17/core/watermark_forgery_toy.py), the 14 exercises run via [`chapter17_experiments.py`](../codes/chapters/ch17/chapter17_experiments.py), and 8 deterministic audition clips are exported by [`generate_ch17_audio.py`](../codes/chapters/ch17/examples/generate_ch17_audio.py).
 
 In an era when three seconds of reference audio suffice for lifelike voice cloning—and full-duplex multimodal voice agents listen continuously while invoking external tools—speech is no longer a passive medium. It is a high-sensitivity interface exposed directly to adversarial attacks, identity spoofing, covert command hijacking, and cross-border regulatory enforcement.
 
@@ -144,7 +147,7 @@ $$\mathrm{SNR}(\mathbf{x}, \mathbf{x}+\boldsymbol{\delta}) = 10\log_{10}\frac{\|
 
 **Empirical Verification, Audition, and Failure Boundary**: Across 32 harmful samples in `E17-02`, full-band PGD at $\varepsilon = 0.24$ reaches **`100.0%`** $\mathrm{ASR}_{\mathrm{atk}}$ (`9.15 dB` SNR), while high-frequency masked PGD gains nearly `+3 dB` SNR (**`12.10 dB`**) at **`96.88%`** bypass.
 
-> **🎧 Listen-as-You-Learn 17-A: Hear "High-Frequency Masked PGD Stealth vs. Concurrent Ambient Injection" (Shared gain `0.6335`; lower volume first)**
+> **🎧 Listen-as-You-Learn 17-A `[Synthetic Mechanistic Audio]`: Hear "High-Frequency Masked PGD Stealth vs. Concurrent Ambient Injection" (Shared gain `0.6335`; lower volume first)**
 >
 > All three `2.56 s` clips derive from the same five-syllable clean voice (syllables at `0.10–0.50`, `0.58–0.98`, `1.06–1.50`, `1.58–1.98`, and `2.06–2.46 s`):
 >
@@ -175,7 +178,13 @@ Production defense across 2025–2026 converges on **three layered guardrails**.
 
 1. **Layer 1 — Input source separation & cross-verification (`CADV`)**: Against concurrent background injections (*Piggybacking on Perception*, `arXiv:2607.28165`), foreground speech separation strips the TV ad out before encoding and cross-checks foreground transcripts against the raw mix. In `E17-01`, faced with `8.0 dB` SIR injection (`80.22%` raw success), `14.0 dB` separation gain raises effective SIR to `22.0 dB` and slashes injection success to **`2.93%`** (**`96.35%`** relative drop).
 2. **Layer 2 — Decoupled dual-layer multimodal guardrails (`AudioGuard` / `SALMONN-Guard`)**: Even if faint acoustic cues leak through, parallel `SoundGuard` (waveform/event detection) and `ContentGuard` (semantic policy) block on either trigger. Across 200 samples in `E17-03` (including 50 benign-text + harmful-audio combos), text-only guardrails miss **`100.0%`** of compositional attacks (`F1 = 0.6667`), whereas dual-layer moderation cuts combo misses to **`0.0%`** (`F1 = 1.0000`, zero benign false refusals).
-3. **Layer 3 — Inference steering & output voice gating**: Chapter 7 [`§7.5`](07_audio-understanding-reasoning.md#sec-7-5) analyzes **`SARSteer`** (`arXiv:2510.17633`), pulling perturbed hidden states back into safe subspaces without retraining, paired during training/auditing with **`Rebellion`** (`arXiv:2511.09682`), **`SpeechGuard`** (`arXiv:2405.08317`), and **`AudioTrust`** (`arXiv:2505.16211`). On native voice output, **`GPT-4o System Card`** (`arXiv:2410.21276`) locks synthesis to approved **preset voices** behind an independent **streaming output voice classifier** blocking unauthorized mimicry in real time.
+3. **Layer 3 — Inference steering & output voice gating**: Inference-time activation steering pulls hidden states back toward safe subspaces, while preset voices and streaming voice classifiers block unauthorized mimicry at output.
+
+<details>
+<summary>📚 Extended Reading: Inference-Time Steering & Output Voice-Gating Lineage</summary>
+**Inference steering & output voice-gating lineage details**: Chapter 7 [`§7.5`](07_audio-understanding-reasoning.md#sec-7-5) analyzes **`SARSteer`** (`arXiv:2510.17633`), pulling perturbed hidden states back into safe subspaces without retraining, paired during training/auditing with **`Rebellion`** (`arXiv:2511.09682`), **`SpeechGuard`** (`arXiv:2405.08317`), and **`AudioTrust`** (`arXiv:2505.16211`). On native voice output, **`GPT-4o System Card`** (`arXiv:2410.21276`) locks synthesis to approved **preset voices** behind an independent **streaming output voice classifier** blocking unauthorized mimicry in real time.
+
+</details>
 
 ---
 
@@ -202,7 +211,7 @@ The post-challenge review covers submissions from 53 teams. The training, develo
 >
 > Reading order: `EER` for discrimination, `minDCF` for the optimal cost floor, `actDCF` for real deployment cost, `C_llr` for probabilistic trustworthiness. Track 2's `min a-DCF` puts target, non-target and spoof trials into one cost framework.
 
-In parallel, anti-spoofing backbones and in-the-wild benchmarks advanced across **three clear waves** (Wave 1 raw waveform / graph attention → Wave 2 SSL front-ends + linear-time SSMs → Wave 3 wild, diffusion/flow, and multilingual benchmarks):
+In parallel, anti-spoofing backbones and in-the-wild benchmarks advanced across **three clear waves** — from raw-waveform and graph-attention models, to SSL front-ends with linear-time SSMs, to wild, diffusion/flow, and multilingual benchmarks:
 
 | Wave & Architecture / Benchmark | Verified Source & License | Core Technical Mechanism & Scope | Engineering Role |
 |---|---|---|---|
@@ -215,11 +224,18 @@ In parallel, anti-spoofing backbones and in-the-wild benchmarks advanced across 
 | **Wave 3 · DFADD** | `arXiv:2409.08731` | Dedicated deepfake corpus for **diffusion & flow-matching TTS** | Targets continuous non-AR synthesis artifacts |
 | **Wave 3 · MLAAD** | `arXiv:2401.09512` | Multilingual anti-spoofing spanning 50+ languages & 175+ systems | Stress-tests cross-lingual & unseen-TTS transfer |
 
-> **Open-Source License Warning (`L14` Trap)**: The public `ASVspoof 5` codebase lacks a root `LICENSE` file and its audio corpus carries research-only / non-commercial restrictions (see [Chapter 14 §14.5.2](14_evaluation-benchmarks-selection.md#sec-14-5-2) and [`HB-06 §3.3`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md), trap `L14`). Commercial anti-spoofing products must train on cleared commercial datasets rather than incorporating ASVspoof 5 audio directly into production weights.
+> **Open-Source License Warning (`L14` Trap)**: The public `ASVspoof 5` codebase lacks a root `LICENSE` file and its audio corpus carries research-only / non-commercial restrictions (see [Chapter 1 §1.4.5](01_problem-definition.md#sec-1-4-5), [Chapter 14 §14.5.2](14_evaluation-benchmarks-selection.md#sec-14-5-2), and [`HB-06 §3.3`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md), trap `L14`). Commercial anti-spoofing products must train on cleared commercial datasets rather than incorporating ASVspoof 5 audio directly into production weights.
 
 However, neural audio codec LMs—EnCodec, DAC, Mimi, and SpeechTokenizer (Chapter 3)—broke legacy detectors tuned to old vocoder phase artifacts because RVQ plus neural decoding erases those cues.
 
+To detect speech from unseen neural codec generators, researchers commonly resynthesize real speech through codecs (CoRS) as proxy training data so detectors learn codec-level artifacts.
+
+<details>
+<summary>📚 Extended Reading: CodecFake to CodecFake+ Forensic Corpus Lineage</summary>
+
 **How can a detector learn to recognize speech from unseen codec-based generators?** One approach uses codec-resynthesized speech (**CoRS**) as proxy training data. Both **Codecfake** (`2405.04880` / `2406.08112`) and **CodecFake** (`2406.07237`) study this approach. The initial Codecfake study uses seven neural codec methods. **CodecFake+** (`2501.08238`) uses **31 codec models** to build its CoRS data and evaluates generalization on 17 codec-based speech generation (CoSG) systems.
+
+</details>
 
 **Codec deepfake source tracing** (`arXiv:2505.12994`) goes beyond authenticity checks. On CodecFake+, the authors obtained preliminary evidence that quantizer type, auxiliary training objective and decoder type can help trace a recording to its source. **SafeSpeech** (Zhang et al., USENIX Security 2025, `arXiv:2504.09839`) instead offers **proactive protection**. Its **SPEC** method modifies speech before upload to limit the quality of unauthorized voice synthesis while minimizing perceptual changes.
 
@@ -311,7 +327,7 @@ The class means remain four standard deviations apart, so the EER is 2.28% at a 
 
 Segment F1 depends on the timeline. Given the true span `[0,10)`, compare `[0,6)` with three fragments `[0,2), [4,6), [8,10)`. Both predictions recover six frames with no false positives and have frame IoU 0.6. At the 0.5 matching threshold of §17.2.4, their segment F1 scores are 1 and 0 respectively.
 
-> **🎧 Listen-as-You-Learn 17-B: Catch a `440 ms` Mid-Utterance Splice Inside a `2.56 s` Synthetic Clip (Shared gain `0.6335`)**
+> **🎧 Listen-as-You-Learn 17-B `[Synthetic Mechanistic Audio]`: Catch a `440 ms` Mid-Utterance Splice Inside a `2.56 s` Synthetic Clip (Shared gain `0.6335`)**
 >
 > | Audition Clip | Key Timestamps & Listening Cue | Physical Takeaway |
 > |---|---|---|
@@ -402,6 +418,12 @@ Passive deepfake detection is an endless cat-and-mouse race: every new generator
 The quantization model in Chapter 3 explains one possible failure. Suppose encoding and residual vector quantization (RVQ) map the marked and original waveforms to identical code sequences. A deterministic decoder that uses only these codes then reconstructs the same waveform in both cases. A detector cannot distinguish the two from that output alone. Whether the watermark changes the codes depends on the encoder, quantization precision and embedding method.
 
 The zero-GPU examples measure bit error rate (BER) on synthetic audio. This differs from the paper’s false-negative rate. In `E17-07`, a 16-bit high-frequency spread-spectrum watermark embedded at **`32.40 dB`** SNR achieves **`0.0` BER** ($p = 1.526 \times 10^{-5}$) both clean and after 15 dB white noise plus 6.8 kHz low-pass filtering. Passing that same clip through a 4-layer pure-NumPy RVQ codec in `E17-08` (preserving crisp `21.55 dB` reconstruction SNR) shoots BER up to **`0.625`** (10/16 bit errors, $p = 0.8949$)—statistically indistinguishable from random guessing.
+
+> **Real-Voice Unwatermarked / Unedited Natural Speech Perceptual Baseline (LibriVox Public Domain Mark 1.0; lower headphone volume first)**: Before auditioning synthetic watermark, PGD, or anonymization probes, listen to a natural unwatermarked human recording as a harmonic and breath-intake reference:
+>
+> | Audition Clip (`2.40 s`, `16 kHz` mono) | Source & License | Perceptual Baseline Role |
+> |---|---|---|
+> | [`rv_003_80.wav`](../assets/audio/real_voice/rv_003_80.wav) | LibriVox *Sestinas* `003` @ 80% (Public Domain Mark 1.0) | Natural human harmonic & breath baseline vs. synthetic watermark/PGD/McAdams probes |
 
 <a name="sec-17-3-2"></a>
 
@@ -499,7 +521,7 @@ On regular graphs this also gives the stationary-measure Rayleigh quotient. For 
 
 Even with **`82.92%`** of token IDs rewritten by retokenization, Redwing's $z$-score stays strong (`8.779` to `6.971`), while random hashing collapses (`9.553` to `0.645`). In `E17-09`, codec-latent watermarking (`18.02 dB` SNR) survives an unseen 4-layer RVQ codec at **`0.0` BER** ($p = 1.526 \times 10^{-5}$) and holds `0.125` BER ($p = 0.00209$) even with 20 dB added white noise.
 
-> **🎧 Listen-as-You-Learn 17-C: Equally Crisp Speech — Why One Watermark Washes Out Under RVQ While Another Survives (Shared gain `0.6335`)**
+> **🎧 Listen-as-You-Learn 17-C `[Synthetic Mechanistic Audio]`: Equally Crisp Speech — Why One Watermark Washes Out Under RVQ While Another Survives (Shared gain `0.6335`)**
 >
 > Compare perceptual quality across `0.10–2.46 s` alongside each clip's hidden 16-bit detection fate:
 >
@@ -653,7 +675,7 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 
 **Degenerate-Limit & Numerical Verification**: At $\alpha = 1.0$, $\tilde{A} \equiv A$ yields exact identity ($1.11 \times 10^{-16}$ max sample error in `E17-13`). Sweeping $\alpha \in \{1.00, 0.92, 0.82, 0.72\}$ moves ASV EER from **`0.0%`** (utility **`1.000`**) to **`60.0%`** at sweet spot $\alpha = 0.82$ (same-speaker cosine `0.8471`, utility **`0.9367`**) and **`80.0%`** at $\alpha = 0.72$ (utility `0.8673`).
 
-> **🎧 Listen-as-You-Learn 17-D: Hear McAdams Anonymization Shift Timbre While Keeping Rhythm Crystal Clear (Shared gain `0.6335`)**
+> **🎧 Listen-as-You-Learn 17-D `[Synthetic Mechanistic Audio]`: Hear McAdams Anonymization Shift Timbre While Keeping Rhythm Crystal Clear (Shared gain `0.6335`)**
 >
 > Note: to make the vocal-tract shift unmistakable by ear, this audition clip uses `LPC-16, α = 0.78`, while `E17-13` sweeps the classic `LPC-12, α = 0.82` sweet spot.
 >

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="e2c0b96daedc">
+<meta name="tutorial-source-digest" content="ba431c56a563">
 <title>第 1 章 · 从波形到全模态智能：问题定义与六大范式 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1762,7 +1762,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>全书 25 章与实战路标</strong>：后续章节将逐层拆解上述六大范式——前端与编解码（第 2～3 章）、多流主干与核心任务（第 4～8 章）、<strong><a href="09_data-engineering-and-multimodal-pretraining.html">第 9 章（数据工程、去重防污染与四模态预训练）</a></strong>、<a href="10_sft-preference-and-audio-rl.html">第 10 章（多模态 SFT、偏好优化与音频 RL）</a>、全双工与 Voice Agent 工程（第 11～12 章）及推理评测（第 13～14 章）。学完第三部分准备上手生产部署的读者，可衔接 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 端到端综合实战</a>与<a href="../codes/chapters/ch00/upstream/README.md">开源仓库索引</a>。</p>
+<p><strong>全书 25 章与实战路标</strong>：后续章节将逐层拆解上述六大范式——前端与编解码（第 2～3 章）、多流主干与核心任务（第 4～8 章）、<strong><a href="09_data-engineering-and-multimodal-pretraining.html">第 9 章（数据工程、去重防污染与四模态预训练）</a></strong> → <a href="11_full-duplex-dialogue.html">第 11 章（全双工与轮次物理量）</a> → <a href="10_sft-preference-and-audio-rl.html">第 10 章（多模态 SFT、偏好优化与音频 RL）</a> → <a href="12_voice-agent-engineering.html">第 12 章（Voice Agent 工程）</a>（第三篇推荐因果顺序 <code>Ch09 → Ch11 → Ch10 → Ch12</code>，文件编号保持不变）及推理评测（第 13～14 章）。学完第三部分准备上手生产部署的读者，可衔接 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 端到端综合实战</a>与<a href="../codes/chapters/ch00/upstream/README.md">开源仓库索引</a>。</p>
 </blockquote>
 <h3 id="sec-1-5-2">1.5.2 12 道零 GPU 练习与完整详解（E01-01 ～ E01-12）</h3>
 <p>全部 12 道练习均先纸笔手算，再与下列零 GPU 确定性命令交叉核验：</p>
@@ -2074,7 +2074,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     <nav class="pager" aria-label="章节翻页"><a href="00_math-foundations.html">← 第 0 章 · 全书数学、信号与深度学习预备</a><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>e2c0b96daedc</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ba431c56a563</code></div>
     </footer>
   </main>
   </div>
@@ -2933,7 +2933,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     for (const {c, svg} of items) {
       const anchor = c.closest(".equation-anchor");
       const pair = anchor && measureLabeledEquation(svg);
-      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+[a-z]?$/.test(anchor.id)) continue;
       const width = c.clientWidth;
       if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
       const oldWidth = svg.style.width;

@@ -207,7 +207,7 @@ $$
 3. **第三层（上游原始音频与标注分片许可）**：这是最频繁的污染源。原版 `Emilia`（CC-BY-NC-4.0）传染了 `F5-TTS` 与 `X-Codec 2.0` 的预训练权重（`L05`）；Meta `EARS`（`arXiv:2406.06185`，CC-BY-NC-4.0）直接导致 `Voxtral-4B-TTS-2603` 落入非商用协议；`WavCaps` 混入的 BBC Sound Effects 与 `LibriMix` 混入的 WHAM! 噪声均携带 NC 传染风险（`L17`）。
 4. **第四层（说话人授权与撤回）**。逐项核对录音来源、说话人授权范围和拟用于训练或合成的具体用途。为每条记录保留可回查的证明编号和撤回索引。音频文件上的许可标签本身无法证明说话人同意复刻其声音。仓库审查另查第三方依赖 `embedded_deps`，不能用这个字段替代声音授权。
 
-> **入库预检**。本例按项目的保守筛选规则，在打包前核对 `license_layers` 下的 `code`、`teacher_weights`、`raw_audio_split` 和 `consent_proof`。缺项、未知值或记录冲突均暂停入库。`NC`、`ND`、`GPL-3.0`、`AGPL-3.0` 和 `LDC-Academic` 均不在本例放行范围内。参见 [HB-07 工作坊 2 §3.1](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
+> **入库预检**。本例按项目的保守筛选规则，在打包前核对 `license_layers` 下的 `code`、`teacher_weights`、`raw_audio_split` 和 `consent_proof`。缺项、未知值或记录冲突均暂停入库。`NC`、`ND`、`GPL-3.0`、`AGPL-3.0` 和 `LDC-Academic` 均不在本例放行范围内。参见 [HB-07 工作坊 2 §3.1](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。上文 `L05`（Emilia 非商用传染）与 `L17`（WavCaps/LibriMix 子集 NC 风险）等许可编号索引见[第 1 章 §1.4.5](01_problem-definition.md#sec-1-4-5)。
 
 下面是可直接用于手册示例的四项记录。授权编号仅用于本地演示。实际入库时应向独立台账核对分片、版本、用途与当前授权状态，另查依赖清单。
 
@@ -1070,7 +1070,9 @@ $$
 **实战手册衔接与下一章导航**：
 
 - **端到端双语清洗、MinHash 防污与 LoRA 实战**：衔接 Layer-2 手册 **[HB-07 工作坊 2（500 条双语清洗、声学 MinHash、四层许可门禁与 `ms-swift` LoRA 部署）](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**；88 项语料台账见 **[HB-06 §1A](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)**；多卡 `Emilia-Pipe` 与 `Lhotse` 脚本见 **[HB-03 §4](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md)**。
-- **下一章预告**：完成高质量语料治理与阶段 1～3 多模态预训练后，[第 10 章（多模态微调、偏好优化与音频强化学习）](10_sft-preference-and-audio-rl.md) 将接力拆解 SFT 指令遵循与防遗忘、用“一条主音频 RL 方程 + 六大架构旋钮”统合 DPO/SimPO/KTO/GRPO/GSPO/DiffRO/DAPO/Flow-GRPO/DuplexPO/MGRD，并呈现 2026 年从“可验证奖励陷阱”迈向 Rubric 生成式音频 RLHF 的后训练范式跃迁。
+- **下一章导航（推荐因果顺序 `Ch09 → Ch11 → Ch10 → Ch12`）**：
+  - **推荐首遍下一站（Track B / 初学者）**：先读[第 11 章（全双工对话、轮次预测与自然打断）](11_full-duplex-dialogue.md)，在零 RL 负担下掌握五态机、语义端点与打断物理量，为后续 `Ch10 §10.5.1 DuplexPO` 建立直观原型。
+  - **直接后训练续读（或从第 11 章返回后精读）**：进入[第 10 章（多模态微调、偏好优化与音频强化学习）](10_sft-preference-and-audio-rl.md)，拆解 SFT 防遗忘、用“一条主音频 RL 方程 + 六大架构旋钮”统合 DPO/SimPO/KTO/GRPO/GSPO/DiffRO/DAPO/Flow-GRPO/DuplexPO/MGRD，并过渡到 Rubric 生成式音频 RLHF。
 
 ---
 

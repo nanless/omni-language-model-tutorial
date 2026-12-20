@@ -6,10 +6,12 @@
 
 | Reading Track | Recommended Coverage | Interactive Lab, Audio & Skip Guidance |
 |---|---|---|
-| **Core Engineering Track (First Pass)** | §10.1 SFT adherence & anti-forgetting → §10.2 synthetic chat & packing → §10.3 one master equation & offline preference → §10.4 online & differentiable audio RL → §10.6 | Pair with [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en) and the 4 audio clips; skip §10.5 `[★★]` on first pass |
-| **Research & Systems Deep Dive** | Full chapter including §10.5 (DuplexPO, MGRD, 2026 Post-RLVR Audio RLHF & MoE ZeRO-2/3 VRAM) | Pair with [Appendix C §22.1](22_appendix-advanced-math.md#sec-22-1) proofs, [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) & [HB-07 Workshop 2](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) |
+| **🌱 First-Pass Core Track (§10.1–§10.4, §10.6)** | §10.1 SFT adherence & anti-forgetting → §10.2 synthetic chat & packing → §10.3 one master equation & offline preference → §10.4 online & differentiable audio RL → §10.6 | Pair with [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en) and the 4 audio clips; **`§10.1–§10.4` have zero dependency on Ch11** |
+| **🔬 Second-Pass Advanced Track (§10.5 `[★★]`)** | Full chapter including §10.5 (DuplexPO, MGRD, 2026 Post-RLVR Audio RLHF & MoE ZeRO-2/3 VRAM) | Pair with [Appendix C §22.1](22_appendix-advanced-math.md#sec-22-1) proofs, [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) & [HB-07 Workshop 2](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) |
 
-[Chapter 9](09_data-engineering-and-multimodal-pretraining.md) established million-hour audio governance, four-layer licensing gates, deduplication, and Stages 1–3 four-modality pretraining. Yet two post-training chasms still separate a freshly pretrained checkpoint from a production assistant: **SFT forgetting and instruction dulling** (amplifying the "voice tax," eroding text reasoning, and breaking formatting constraints) and the **likelihood-versus-perception mismatch** (where teacher-forced cross-entropy fails against exposure bias, inverted CoT scaling, monotone prosody, and full-duplex cut-ins).
+> **Recommended Causal Reading Order for Part III**: **`Ch09 → Ch11 → Ch10 → Ch12`**. Reading [Chapter 11](11_full-duplex-dialogue.md) first builds physical intuition for full-duplex turn-taking before `§10.5.1 DuplexPO`. Readers following numeric order `Ch09 → Ch10 → Ch11` never need to jump forward: `§10.1–§10.4` have **zero dependency** on Chapter 11, and `§10.5.1` opens with a self-contained 5-state and 4-metric micro-card.
+
+[Chapter 9](09_data-engineering-and-multimodal-pretraining.md) established million-hour audio governance, four-layer licensing gates, deduplication, and Stages 1–3 four-modality pretraining. Yet two post-training chasms still separate a freshly pretrained checkpoint from a production assistant: **SFT forgetting and instruction dulling**—amplifying the "voice tax," eroding text reasoning, and breaking formatting—and the **likelihood-versus-perception mismatch**, where teacher-forced cross-entropy fails against exposure bias, inverted CoT scaling, monotone prosody, and full-duplex cut-ins.
 
 This chapter follows a three-step arc: protect existing intelligence first, unify the RL framework second, and then dissect each audio-specific knob one by one. Section §10.1 covers multimodal SFT instruction adherence, five anti-forgetting defenses, and replay dynamics; §10.2 bridges Chapter 9's funnel into synthetic spoken dialogue, multi-stream masking, and leak-free `varlen` packing; §10.3 unifies the chapter under **one Master Audio-RL Equation + six architectural knobs** and derives offline DPO, SimPO, and KTO.
 
@@ -247,6 +249,14 @@ Self-attention FLOPs explode even faster, jumping from real block-diagonal work 
 <a name="sec-10-3"></a>
 
 ## 10.3 One Master Audio-RL Equation, Six Architectural Knobs & Offline Preference Families
+
+> **Zero-Prerequisite RL Three-Question Micro-Bridge (aligned with [Chapter 0 §0.2.6](00_math-foundations.md#sec-0-2-6))**
+>
+> Before unpacking the master equation and six knobs, anchor three intuitions behind every policy-gradient formula in this chapter:
+>
+> 1. **Why does the probability ratio $\rho_{j,t} = \pi_\theta / \pi_{\mathrm{old}}$ appear? (Off-policy importance sampling)**: Picture $\pi_{\mathrm{old}}$ as yesterday's recorded batch of speech practice rollouts. Today's updated policy $\pi_\theta$ does not need to re-run costly vocoder/ASR sampling on every step; multiplying by $\rho_{j,t}$ unbiasedly re-estimates the new policy gradient from those old samples.
+> 2. **Why `clip` $\rho_{j,t}$ inside $[1-\varepsilon_{\mathrm{clip}}, 1+\varepsilon_{\mathrm{clip}}]$? (Proximal trust-region guardrail)**: When a low-probability speech trajectory gets a high reward by chance, $\rho_{j,t}$ can spike tenfold and shove the policy into gibberish collapse. Clipping flattens the slope to zero once the ratio exits the band, locking down single-step movement.
+> 3. **Why does group advantage $\hat{A}_j = (R_j - \mu_R)/(\sigma_R + \varepsilon)$ drop the bulky Critic network? (GRPO `ddof=0` & zero-variance stall)**: Sampling $G$ parallel rollouts per prompt lets them serve as each other's baseline. This book strictly uses **population std** $\sigma_R = \sqrt{\frac{1}{G}\sum_{j=1}^G (R_j - \mu_R)^2}$ (NumPy `ddof=0`, not sample std `ddof=1`); when all $G$ replies tie ($\sigma_R = 0$), $R_j - \mu_R \equiv 0 \Rightarrow \hat{A}_j \equiv 0$, zeroing the group gradient.
 
 Even after Stages 1–4 supervised training, autoregressive speech and audio generators suffer **exposure bias**. Picture a `25 Hz` TTS stream: during teacher-forced training, the model always receives ground-truth prior codebooks; at inference, one slightly off-pitch token at frame 12 forces frames 13–20 to condition on a noisy prefix, snowballing into skipped words, repetition loops, hard-word collapse, or robotic monotone prosody.
 
@@ -493,9 +503,13 @@ $$
 \tag{10-14}
 $$
 
+Anchored by Eqs. `(10-13)`–`(10-14)`, audio RLVR expanded across both understanding and generation in 2025–2026: verifiable QA and rubrics drive long-horizon acoustic reasoning, while verifiable acoustic rewards improve alignment-free simultaneous translation, synthesis, and representation learning (multi-GPU recipes in [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md)).
+
+<details><summary>📚 Further Reading: 2025–2026 Audio RLVR System Lineage (Understanding & Generation)</summary>
 Anchored by Eqs. `(10-13)`–`(10-14)`, audio RLVR scaled rapidly across understanding and generation in 2025–2026. On the understanding side, GRPO powers **R1-AQA** (`2503.11197`, `64.5%` MMAU), **R1-Omni** (`2503.05379`), **SARI** (`2504.15900`), **EchoInk-R1** (`2505.04623`), **Audio-Thinker** (`2508.08039`), and **AudioRubrics** (`2608.02831`).
 
 On the generation and self-supervised side, key systems include **F5R-TTS** (`2504.02407`), **Hibiki-Zero** (`2602.11072`, alignment-free real-time simultaneous translation), and **Audio-R1** (`2610.34609`, label-free acoustic mask-infilling RLVR).
+</details>
 
 Two audio RLVR failure modes now admit exact closed-form analysis:
 
@@ -593,7 +607,7 @@ Setting Eq. `(10-18)` side by side with unclipped GRPO's token-weighted gradient
 
 **Why use a narrower clipping interval for the sequence ratio in this example?** Consider an audio reply of $L=500$ tokens. If every token gains $0.001$ in log probability, the joint likelihood ratio reaches $e^{500\times 0.001}=e^{0.5}\approx 1.65$, an increase of about $65\%$.
 
-The 500th root gives $s_j=e^{0.001}\approx 1.001$. With $\varepsilon=0.2$, the upper clipping endpoint $s_j=1.2$ corresponds to a joint sequence ratio of $1.2^{500}=e^{500\ln 1.2}\approx e^{91.16}$. Clipping the surrogate does not impose a hard bound on the actual ratio. To keep the log ratio at this endpoint of constant order, one can scale $\varepsilon_{\mathrm{GSPO}}$ as $O(1/L)$. The $10^{-4}$ scale below is one choice. See Appendix C §22.1.
+The 500th root gives $s_j=e^{0.001}\approx 1.001$. With $\varepsilon=0.2$, the upper clipping endpoint $s_j=1.2$ corresponds to a joint sequence ratio of $1.2^{500}=e^{500\ln 1.2}\approx e^{91.16}$. Clipping the surrogate does not impose a hard bound on the actual ratio. To keep the log ratio at this endpoint of constant order, one can scale $\varepsilon_{\mathrm{GSPO}}$ as $O(1/L)$. The $10^{-4}$ scale below is one choice; intuitively, it prevents sequence length $L$ from exponentially amplifying tiny per-token drifts into explosive sequence ratios (proof in Appendix C §22.1).
 
 **Single-step check (`E10-13`).** At length 1, $s_j=\rho_{j,1}$. Take rewards 1 and 0 and ratios 1.1 and 1. Ignoring the small stabilizer gives advantages $+1,-1$. With no KL term, GRPO at clip width 0.2 gives $(1.1-1)/2=0.05$. GSPO at width 0.0004 gives $(1.0004-1)/2=0.0002$. The single-step surrogate objectives coincide when the clipping settings and advantage definitions also match.
 
@@ -783,17 +797,15 @@ Pushing RL from single-turn QA and static TTS to **live full-duplex dialogue**, 
 
 In a five-minute conversation, select **Dynamics-Critical Windows $W_i$** around turn boundaries, backchannels and user interruptions. DuplexPO computes the policy loss only on sampled tokens inside these windows. A KL term limits deviations from the rollout behavior policy. In Table 4, the SFT baseline and DuplexPO scored 72.2% and 73.7% on OpenBookQA, respectively, and 54.9% and 56.2% on MMSU.
 
-**Critical-Window Hand Example**: Suppose an interruption window $W_i$ spans steps `3, 4, 5` of a 12-token reply (leaving 9 plain semantic steps outside), with $G = 4$ rollouts and active event gates $(m_{\mathrm{on}}, m_{\mathrm{bc}}, m_{\mathrm{off}}) = (1, 0, 1)$.
+> **Reading-Order Note**: Recommended after [Chapter 11 §11.1–§11.4](11_full-duplex-dialogue.md#sec-11-1). The self-contained card below lets numeric-order readers follow directly with zero forward jumps.
+>
+> **Self-Contained Full-Duplex 5-State & 4-Metric Micro-Card**
+>
+> - **5-state machine**: `IDLE` (silent standby), `LISTEN` (listening to user), `WAIT` (mid-utterance pause hold), `SPEAK` (system speaking), `DUAL` (overlapping listen-and-speak).
+> - **Turn boundaries**: **TRP** (transition-relevance place) marks a natural syntactic/prosodic point to take the turn; **backchannel** ("uh-huh/okay", non-turn-taking) should keep system speech steady without stalling, whereas **barge-in** (user reclaims the floor) requires immediate yield.
+> - **4 physical quantities entering `FCDR`**: onset offset frame error $\lvert e \rvert$ (deviation from the ideal take-over frame), post-barge-in tail frames $n_{\mathrm{tail}}$ (over-talk penalty), backchannel compliance $\mathrm{bc} \in \{0, 1\}$ (staying steady through "uh-huh"), and semantic coherence/chatter regularization $c$ (or $\mathrm{reg}$, blocking the "stay completely silent for zero tail" exploit).
 
-In the illustrative structure, onset reward is $R_{\mathrm{on}} = e^{-0.35|e|}$, tail penalty $R_{\mathrm{off}} = -n_{\mathrm{tail}}$, and chatter penalty $R_{\mathrm{reg}} = -c$, with weights `(1.0, 0.8, 0.5, 0.25)`. Across four rollouts with onset errors `[0, 2, 4, 7]`, stop-tail leaks `[0, 1, 3, 6]`, and chatter counts `[0, 0, 1, 2]`, Rollout 2 ($e = 2, n_{\mathrm{tail}} = 1, c = 0$) evaluates to:
-
-$$
-R_{\mathrm{FCD}}^{(i, 2)} = 1.0 \times e^{-0.35 \times 2} - 0.5 \times 1 - 0.25 \times 0 = 0.4966 - 0.5000 = \mathbf{-0.0034}
-$$
-
-Evaluating all four rollouts yields FCDR scores `[+1.0000, -0.0034, -1.5034, -3.4137]` and clipped advantages `[+1.1902, +0.5871, -0.3145, -1.4628]`, while surrogate derivatives on all 9 outside semantic tokens equal exact **`0.0`**.
-
-**Four-Factor FCDR Decomposition & Invariance Check**: Inside $W_i$, the **Factorized Conversational Dynamics Reward (FCDR)** decomposes rollout $k$'s temporal credit into four orthogonal terms:
+**Four-Factor FCDR Decomposition (Equation Before Numbers)**: Inside $W_i$, the **Factorized Conversational Dynamics Reward (FCDR)** decomposes rollout $k$'s temporal credit into four orthogonal terms:
 
 $$
 R_{\mathrm{FCD}}^{(i,k)}
@@ -804,7 +816,19 @@ R_{\mathrm{FCD}}^{(i,k)}
 \tag{10-21}
 $$
 
-The three binary gates $(m_{\mathrm{on}}^{(i)}, m_{\mathrm{bc}}^{(i)}, m_{\mathrm{off}}^{(i)}) \in \{0, 1\}^3$ map conversational dynamics cleanly across three canonical events alongside the always-on chatter regularizer $R_{\mathrm{reg}}^{(i,k)}$: normal turn onset sets **`(1, 0, 0)`** to activate exponential onset reward $R_{\mathrm{on}}^{(i,k)}$ over lag $e_{i,k} = \Delta(\hat{g}_{i,k} - g_i)$; non-intrusive backchannels set **`(0, 1, 0)`** to activate $R_{\mathrm{bc}}^{(i,k)}$; user barge-ins set **`(0, 0, 1)`** (pure yield tail penalty $R_{\mathrm{off}}^{(i,k)}$) or **`(1, 0, 1)`** (yield plus resumption onset, as in `E10-15`). Primary-source boundary: exact $(\lambda_{\mathrm{on}}, \lambda_{\mathrm{bc}}, \lambda_{\mathrm{off}}, \lambda_{\mathrm{reg}})$ and kernel bandwidths are `[not disclosed in paper]`; `E10-15` uses illustrative weights matching the published structure.
+The three binary gates $(m_{\mathrm{on}}^{(i)}, m_{\mathrm{bc}}^{(i)}, m_{\mathrm{off}}^{(i)}) \in \{0, 1\}^3$ map conversational dynamics cleanly across three canonical events alongside the always-on chatter regularizer $R_{\mathrm{reg}}^{(i,k)}$: normal turn onset sets **`(1, 0, 0)`** to activate exponential onset reward $R_{\mathrm{on}}^{(i,k)}$ over lag $e_{i,k} = \Delta(\hat{g}_{i,k} - g_i)$; non-intrusive backchannels set **`(0, 1, 0)`** to activate $R_{\mathrm{bc}}^{(i,k)}$; user barge-ins set **`(0, 0, 1)`** (pure yield tail penalty $R_{\mathrm{off}}^{(i,k)}$) or **`(1, 0, 1)`** (yield plus resumption onset). Primary-source boundary: exact $(\lambda_{\mathrm{on}}, \lambda_{\mathrm{bc}}, \lambda_{\mathrm{off}}, \lambda_{\mathrm{reg}})$ and kernel bandwidths are `[not disclosed in paper]`; both the inline worked example below and `E10-15` use illustrative weights matching the published structure.
+
+**Inline 12-Token Prose Worked Example**: Plugging Eq. `(10-21)` into an interruption window $W_i$ spanning steps `3, 4, 5` of a $T=12$-token reply (leaving 9 plain semantic steps outside), use $G = 4$ rollouts and active event gates $(m_{\mathrm{on}}, m_{\mathrm{bc}}, m_{\mathrm{off}}) = (1, 0, 1)$.
+
+In the illustrative structure, onset reward is $R_{\mathrm{on}} = e^{-0.35|e|}$, tail penalty $R_{\mathrm{off}} = -n_{\mathrm{tail}}$, and chatter penalty $R_{\mathrm{reg}} = -c$, with weights `(1.0, 0.8, 0.5, 0.25)`. Across four rollouts with onset errors `[0, 2, 4, 7]`, stop-tail leaks `[0, 1, 3, 6]`, and chatter counts `[0, 0, 1, 2]`, Rollout 2 ($e = 2, n_{\mathrm{tail}} = 1, c = 0$) evaluates to:
+
+$$
+R_{\mathrm{FCD}}^{(i, 2)} = 1.0 \times e^{-0.35 \times 2} - 0.5 \times 1 - 0.25 \times 0 = 0.4966 - 0.5000 = \mathbf{-0.0034}
+$$
+
+Evaluating all four rollouts yields FCDR scores `[+1.0000, -0.0034, -1.5034, -3.4137]` and population-standardized (`ddof=0`) clipped advantages `[+1.1902, +0.5871, -0.3145, -1.4628]`, while surrogate derivatives on all 9 outside semantic tokens equal exact **`0.0`**.
+
+> **Parameter Isolation Note (12-Token Prose Example vs. `E10-15` 10-Token CLI)**: The walkthrough above is the **12-token inline prose toy example** ($T=12$, $\lvert e\rvert=[0, 2, 4, 7]$, $n_{\mathrm{tail}}=[0, 1, 3, 6]$, `ddof=0` advantages `[+1.1902, +0.5871, -0.3145, -1.4628]`). By contrast, **`E10-15` is a standalone 10-token CLI verification setup** ($T=10$, window indices $\{2, 3, 4\}$, $\lvert e\rvert=[0, 1, 3, 6]$, $n_{\mathrm{tail}}=[0, 1, 4, 8]$, `ddof=0` advantages `[+1.0881, +0.7066, -0.3031, -1.4916]`, clipped policy gradient norm `0.08571`). Do not mix parameters across the two.
 
 Equation (10-22) illustrates this update using the rollout behavior policy as the reference. Group-normalized advantages clip to $[-5, 5]$ to tame long-tail outliers, and policy updates sum strictly over $t \in W_i$:
 
@@ -1670,10 +1694,10 @@ Stability for curvature $H$ demands $\eta < 2 / H$:
 
 ---
 
-**Handbook Bridges & Handoff to Chapter 11**:
+**Handbook Bridges & Handoff to Chapter 12 (Causal Track `Ch09 → Ch11 → Ch10 → Ch12`)**:
 
 - **Multi-GPU SFT & RL recipes**: Full `ms-swift`, `verl-omni`, and `TRL` commands live in Layer-2 Handbook **[HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md)**, and end-to-end bilingual LoRA deployment lives in **[HB-07 Workshop 2](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md)**; policy-gradient and discrete-diffusion VRPO proofs reside in **[Appendix C §22.1–§22.2](22_appendix-advanced-math.md#sec-22-1)** and **[Chapter 16 §16.3](16_continuous-and-diffusion-audio-lm.md#sec-16-3)**.
-- **Next chapter**: With multimodal SFT, preference alignment, and audio RL complete, [Chapter 11 (Full-Duplex Real-Time Spoken Dialogue)](11_full-duplex-dialogue.md) formalizes the five-state full-duplex machine, barge-in dynamics, and dual-stream acoustic interaction for low-latency live conversation.
+- **Next station on the causal track**: Having built the five-state duplex machine (Chapter 11) and completed multimodal SFT, preference alignment, and audio RL here, proceed next to [Chapter 12 (Real-Time Voice Agent Systems Engineering)](12_voice-agent-engineering.md) to wire the aligned duplex model into streaming tool use, orchestration, and session memory (readers following numeric file order `Ch09 → Ch10` should visit [Chapter 11 (Full-Duplex Real-Time Spoken Dialogue)](11_full-duplex-dialogue.md) before Chapter 12).
 
 ---
 

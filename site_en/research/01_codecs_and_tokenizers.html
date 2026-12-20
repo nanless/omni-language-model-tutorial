@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ebd6f3483815">
+<meta name="tutorial-source-digest" content="e7d54bd5d998">
 <title>HB-01 · Neural Audio Codecs &amp; Speech Tokenizers · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1483,6 +1483,9 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 </code></pre>
 <hr />
 <h2 id="sec-5">5. Postponed Reference Catalog: Flagship Selection &amp; Four-Layer License Audit (As of 2026-12-15)</h2>
+<blockquote>
+<p><strong>Cross-Reference</strong>: This section is the <strong>Layer-2 extended source &amp; license archive</strong> for Chapter 3's 16-model tokenizer matrix (<a href="../03_neural-codecs-tokenizers.html#sec-3-3-2">§3.3.2</a>) and ultra-low fixed-rate frontier (<a href="../03_neural-codecs-tokenizers.html#sec-3-4-2">§3.4.2</a>). Beginners can read Chapter 3's slimmed decision table first and return here on demand during selection or reproduction.</p>
+</blockquote>
 <p>In open-source speech and omni audio, inspecting only a GitHub root <code>LICENSE</code> badge misses major commercial risks. Use these lookup tables on demand to audit <strong>code license, weight license, upstream data/teacher lineage, and commercial verdict</strong> across seven core targets, extended codecs, continuous VAEs, and SSL encoders.</p>
 <h3 id="sec-5-1">5.1 Seven Core Reproduction Targets (<code>[B-Official Docs &amp; Paper]</code>)</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Model / Repo &amp; Primary Paper / Sample &amp; Frame Rate)"><table>
@@ -1854,7 +1857,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>ebd6f3483815</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>e7d54bd5d998</code></div>
     </footer>
   </main>
   </div>
@@ -2712,7 +2715,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     for (const {c, svg} of items) {
       const anchor = c.closest(".equation-anchor");
       const pair = anchor && measureLabeledEquation(svg);
-      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+[a-z]?$/.test(anchor.id)) continue;
       const width = c.clientWidth;
       if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
       const oldWidth = svg.style.width;

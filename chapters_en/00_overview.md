@@ -94,6 +94,8 @@ For easy scanning, all 25 chapters are grouped into five progressive stages belo
 
 ### Stage 3: Data, RL, Full-Duplex & Production Systems (6 Docs · 49 Figures)
 
+> **Recommended causal reading order**: File numbering stays fixed below, but first-time readers should follow **`Ch09 → Ch11 → Ch10 → Ch12 → Ch13–Ch14`**. Mastering `Ch11`'s zero-RL five-state full-duplex machine first makes `Ch10 §10.5.1 DuplexPO` click immediately, while sequential `Ch09 → Ch10 → Ch11` readers remain supported via in-chapter micro-bridges.
+
 | Doc | File & Prerequisite | Figs | One-Line Core Focus |
 |---|---|---|---|
 | Ch. 9 | [`09_data-engineering-and-multimodal-pretraining.md`](09_data-engineering-and-multimodal-pretraining.md) (Gate 2b) | 6 | Audio scaling laws, corpus curation, dedup & 4-modality pretraining |
@@ -170,13 +172,13 @@ Read Figure 143 in three quick steps to lock in your route:
 
 - **Week 1 (Foundations)**: Complete [Quickstart](00a_quickstart.md) → Gate 1A → [Ch. 1](01_problem-definition.md) → Gate 1B → [Ch. 2](02_acoustic-frontends-ssl.md).
 - **Weeks 2–3 (Codecs & Core Tasks)**: Learn Gate 2a just in time inside [Ch. 3](03_neural-codecs-tokenizers.md) (VQ/RVQ/FSQ), then learn Gate 2b inside [Chapters 4–6](04_multistream-omni-architectures.md) (Delay Pattern/TMRoPE/CTC/OT-CFM) and finish Chapters 7–8 (skip `[★★]` subsections on pass one).
-- **Weeks 4–5 (Training, Duplex, Serving & Evaluation)**: Study [Ch. 9–10](09_data-engineering-and-multimodal-pretraining.md) → [Ch. 11–12](11_full-duplex-dialogue.md) → [Ch. 13–14](13_streaming-serving-edge.md), pairing [Ch. 3 §3.3.4 (Mandarin tones)](03_neural-codecs-tokenizers.md#sec-3-3-4), [Ch. 5 §5.2.5 (Code-switching)](05_asr-translation-speaker.md#sec-5-2-5), and [§5.3 (Simultaneous translation)](05_asr-translation-speaker.md#sec-5-3).
+- **Weeks 4–5 (Training, Duplex, Serving & Evaluation)**: Study [Ch. 9](09_data-engineering-and-multimodal-pretraining.md) → [Ch. 11 (five-state full-duplex & turn-taking physics first)](11_full-duplex-dialogue.md) → [Ch. 10 (post-training, audio RL & DuplexPO)](10_sft-preference-and-audio-rl.md) → [Ch. 12](12_voice-agent-engineering.md) → [Ch. 13–14](13_streaming-serving-edge.md), pairing [Ch. 3 §3.3.4 (Mandarin tones)](03_neural-codecs-tokenizers.md#sec-3-3-4), [Ch. 5 §5.2.5 (Code-switching)](05_asr-translation-speaker.md#sec-5-2-5), and [§5.3 (Simultaneous translation)](05_asr-translation-speaker.md#sec-5-3).
 - **Week 6 (Capstone)**: Practice troubleshooting with [Appendices A & B](20_appendix-symbols-math.md) and build the live WebRTC Voice Agent and Omni LoRA in [HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) (skip Appendix C on pass one).
 
 ### Track C · DSP & LLM Background Fast-Track (2–4 weeks)
 
-- **Speech DSP / Mic-Array background**: Skim sampling and STFT/Mel in Ch. 0 (§0.1.1–0.1.2, §0.2.1–0.2.2) and focus on convolutions, attention, and RoPE (§0.2.3–0.2.5). Advance through Ch. 3–4, 6, 9–14, [Ch. 15](15_spatial-array-enhancement-bridge.md) (bridging from *Microphone Array Signal Processing*), and [HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
-- **Text-only LLM background**: Skim probability and standard attention in Ch. 0 (§0.1.3–0.1.4, §0.2.4) and study sampling aliasing, STFT/Mel, and 1D RoPE (§0.1.1–0.1.2, §0.2.1–0.2.2, §0.2.5). Advance through Ch. 1–5, 9–14, and [HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) to close acoustic blind spots including bandwidth cutoffs, KV memory walls, INT4 vocoder buzz, and tone collapse.
+- **Speech DSP / Mic-Array background**: Skim sampling and STFT/Mel in Ch. 0 (§0.1.1–0.1.2, §0.2.1–0.2.2) and focus on convolutions, attention, and RoPE (§0.2.3–0.2.5). Advance through Ch. 3–4, 6, 9–14 (recommended Part III order: `Ch09 → Ch11 → Ch10 → Ch12`), [Ch. 15](15_spatial-array-enhancement-bridge.md) (bridging from *Microphone Array Signal Processing*), and [HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
+- **Text-only LLM background**: Skim probability and standard attention in Ch. 0 (§0.1.3–0.1.4, §0.2.4) and study sampling aliasing, STFT/Mel, and 1D RoPE (§0.1.1–0.1.2, §0.2.1–0.2.2, §0.2.5). Advance through Ch. 1–5, 9–14 (recommended Part III order: `Ch09 → Ch11 → Ch10 → Ch12`), and [HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) to close acoustic blind spots including bandwidth cutoffs, KV memory walls, INT4 vocoder buzz, and tone collapse.
 
 ### Track D · Frontier Research & Capstone Deployment (10–14 weeks)
 
@@ -211,6 +213,8 @@ Not sure whether a chapter matches your goal? Below is a plain-language summary 
 - **[Ch. 8 · Music, SFX, Native AV Generation & Prompted Separation](08_music-sfx-av-generation.md)**: Expands beyond speech to the full acoustic scene. You will understand DiT conditioning, long-form music stability, joint audio-video sync, and text/visual-prompted stem separation.
 
 ### Data, RL, Full-Duplex & Production Engineering (Ch. 9–14)
+
+> Recommended reading order: Ch. 9 → Ch. 11 → Ch. 10 → Ch. 12–14 (physical file numbers remain fixed).
 
 - **[Ch. 9 · Audio Data Engineering & Multimodal Pretraining](09_data-engineering-and-multimodal-pretraining.md)**: Answers where clean speech corpora come from and how to add audio without erasing text skills via multi-stage filtering, deduplication, and text-replay schedules.
 - **[Ch. 10 · Multimodal SFT, Preference Optimization & Audio RL](10_sft-preference-and-audio-rl.md)**: Addresses audio-specific post-training pitfalls: leak-free packing, GRPO zero-variance collapse, DiffRO temperature trade-offs, and prosody guardrails against WER reward hacking.

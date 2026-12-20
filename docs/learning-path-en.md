@@ -33,7 +33,7 @@ The default two-frame group advances by 20 ms. The first window spans 25 ms and 
 
 ## 2　Interrupt a lookup. What happens to a late result?
 
-Start with [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) and [interruptions](../site_en/11_full-duplex-dialogue.html#sec-11-2). Distinguish [playback rollback](../site_en/12_voice-agent-engineering.html#sec-12-3-2) from [task generations](../site_en/12_voice-agent-engineering.html#e12-11). Lower the volume before listening.
+Start with [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) and [interruptions](../site_en/11_full-duplex-dialogue.html#sec-11-2). Distinguish [playback rollback](../site_en/12_voice-agent-engineering.html#sec-12-3-2) from [task generations](../site_en/12_voice-agent-engineering.html#e12-11). Lower the volume before listening. Recommended Part III causal order is `Ch09 → Ch11 → Ch10 → Ch12`: master `Ch11` turn-taking and barge-in before `Ch10 §10.5.1 DuplexPO` and `Ch12` generation-id rollback.
 
 Chunks end at 300 and 500 ms. Playback stops at 350 ms. Keeping only fully acknowledged chunks retains the first one. The receipt cannot tell us whether the listener understood the first 50 ms of the next chunk. Playback is the same in both rounds. The user's request changes.
 

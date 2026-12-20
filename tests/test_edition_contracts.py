@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # An edition checksum, intentionally independent from the manifest's growth floors.
 # Keep math, overview and quickstart separate. Update only after reviewing additions.
 DISPLAY_COUNTS = (
-    (15, 26), (0, 0), (0, 2), (14, 0), (34, 0), (33, 0), (33, 1), (25, 3),
+    (15, 26), (0, 0), (0, 2), (14, 0), (34, 0), (33, 0), (34, 0), (25, 3),
     (24, 3), (19, 8), (22, 5), (10, 2), (24, 13), (25, 2), (21, 1), (23, 4),
     (17, 2), (29, 7), (27, 9), (29, 10), (22, 26), (15, 9), (18, 10), (8, 8), (60, 11),
 )

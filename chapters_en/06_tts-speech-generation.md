@@ -8,7 +8,12 @@ Classical cascaded TTS fragmented synthesis into five isolated stages: text norm
 
 Organized around five production criteria—intelligibility, speaker similarity, naturalness, low latency, and zero failure—this chapter examines autoregressive and hybrid streaming TTS (§6.1), non-autoregressive flow matching and masked generation (§6.2), the often-neglected pre-TTS text hygiene layer and polyphone G2P (§6.3), paralinguistic control, multi-speaker dialogue, speech editing, and pronunciation assessment (§6.4), before closing with failure modes and reward interfaces for Chapter 10 (§6.5).
 
-> **Prerequisites & Dual-Track Reading Guide**: This chapter belongs to **Gate 2b**. Readers should have completed the signal and attention foundations in [Chapter 0](00_math-foundations.md) and CTC forward dynamic programming in [Chapter 5 §5.1](05_asr-translation-speaker.md#sec-5-1) (OT-CFM and CFG are derived in §6.2 below), plus Chapter 3's RVQ/FSQ codecs and Chapter 4's multi-stream autoregressive architectures. On a first pass, readers may skip `[★★ Advanced]` §6.4.4 (segmentation-free CTC-GOP and singing assessment). All pure-NumPy, zero-GPU experiments live in [`chapter06_experiments.py`](../codes/chapters/ch06/chapter06_experiments.py), with two shared-gain audition sets registered in [`codes/chapters/ch06/audio/`](../codes/chapters/ch06/audio/MANIFEST.json).
+> **Prerequisites & Dual-Track Reading Guide**: This chapter belongs to **Gate 2b**. Readers should have completed the signal and attention foundations in [Chapter 0](00_math-foundations.md) and CTC forward dynamic programming in [Chapter 5 §5.1](05_asr-translation-speaker.md#sec-5-1) (OT-CFM and CFG are derived in §6.2 below), plus Chapter 3's RVQ/FSQ codecs and Chapter 4's multi-stream autoregressive architectures.
+>
+> - 🌱 **First-Pass Core Backbone**: §6.1.1–§6.1.4 (AR TTS entropy collapse and streaming TTFA), §6.2.1–§6.2.4 (masked OT-CFM, Sway Sampling, and CFG audition), §6.3 (pre-TTS text hygiene layer), and §6.5 (failure modes and reward interfaces).
+> - 🔬 **Second-Pass Advanced & Lineage Reading**: §6.4 multi-speaker podcasts / VC & editing / `[★★ Advanced]` CAPT (§6.4.4), plus collapsible model catalogs and [HB-02 ASR, TTS & Omni Model Handbook](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md).
+>
+> All pure-NumPy, zero-GPU experiments live in [`chapter06_experiments.py`](../codes/chapters/ch06/chapter06_experiments.py), with two shared-gain audition sets registered in [`codes/chapters/ch06/audio/`](../codes/chapters/ch06/audio/MANIFEST.json).
 
 ### Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)
 
@@ -68,10 +73,19 @@ The information-theoretic price of this freedom is **exposure bias**. During tra
 
 Since Microsoft introduced **VALL-E** (`arXiv:2301.02111`) and cross-lingual pioneer **VALL-E X** (`arXiv:2303.03926`)—alongside early open cloning milestone **XTTS-v2** (Casanova et al., `arXiv:2406.04904`, ancestor of IndexTTS; MPL-2.0 code but **CPML non-commercial weights `L24`**)—modern autoregressive TTS has branched into two clear routes:
 
+- **Pure Discrete-Codec Autoregressive (Pure Codec AR)**: An LLM predicts discrete audio tokens directly from text and a causal decoder reconstructs waveforms without iterative flow matching, fitting standard LLM serving stacks. See the collapsible catalog below and [HB-02 ASR, TTS & Omni Model Handbook](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) for the full model lineage, license details, and code pointers.
+
+<details>
+<summary>📚 Extended Reading: Pure Discrete-Codec AR Model Catalog & License Notes (click to expand)</summary>
+
 - **Pure Discrete-Codec Autoregressive (Pure Codec AR)**: An LLM predicts discrete audio tokens directly from text and a causal decoder reconstructs waveforms without iterative flow matching, fitting standard LLM serving stacks. Flagships include **Llasa** (`2502.04128`), **Orpheus-TTS**, **Fish Audio S1 / S2 / Drama 3** (`2411.01156`, `2603.08823`, `2610.18010`, dual-AR discrete codes), **Kyutai DSM-TTS** (`arXiv:2509.08753`, delayed streams over Mimi), **StepAudio 3 Gen** (`arXiv:2609.12945`, discrete AR over RVQ tokens), and **Higgs Audio v2 / v3** (Boson AI 5.8B DualFFN and ~4B 8-RVQ backbones); per-model rates, scores, and licenses are summarized in Route A below. Edge options include **Zyphra Zonos-v0.1** (1.6B Transformer/Mamba, Apache-2.0; isolate GPLv3 `espeak-ng`) and **NeuTTS** (0.5B Qwen2 + 50 Hz FSQ `NeuCodec`; `Air` Apache-2.0 vs. `Nano/2E` `<$5M` revenue cap `L22`).
+
+</details>
 - **Hybrid Two-Stage (Hybrid AR + Causal Flow Matching / Acoustic Decoder)**: Stage 1 uses an AR LLM to predict compact discrete semantic tokens; Stage 2 uses OT-CFM or a causal acoustic decoder conditioned on reference prompts to render Mel spectrograms or waveforms. Alongside CosyVoice, IndexTTS, and MiniMax, Mistral's open **Voxtral-4B-TTS** (`arXiv:2603.25551`) pairs AR semantic tokens with flow-matching acoustics, though EARS/IndicVoices-R data provenance restricts its open weights to non-commercial use (see Route B below; commercial deployments use `Voxtral Mini TTS 3` API).
 
 The two compact tables below split representative systems by route—Pure Discrete Codec AR (no iterative flow matching) versus Hybrid Streaming AR + Causal Flow Matching—for fast selection (exhaustive catalogs live in `HB-02` and `HB-06`):
+
+> **License Code Quick Reference**: The tags `L03` (per-variant research restrictions), `L05` (NC training-data inheritance), `L10` (revenue-threshold / custom commercial terms), `L16` (custom commercial / AUP limits), `L22` (edge lightweight TTS weight divergence, e.g., Open RAIL-M, community license, or revenue cap), `L23` (GPL-3.0 strong copyleft), and `L24` (CPML / OneWay NC non-commercial weights and non-commercial dataset-shard contagion; missing explicit root `LICENSE` is `L14`) map directly to the [Chapter 1 §1.4.5 Four-Layer Open-Source License Card](01_problem-definition.md#sec-1-4-5). Check code, weights, and training-data layers before commercial deployment.
 
 **Route A: Pure Discrete-Codec Autoregressive (Single Backbone, Native LLM Serving)**
 
@@ -303,6 +317,8 @@ Under OT linear interpolation $\mathbf{X}_\tau = a_\tau \mathbf{X}_0 + \tau \mat
 
 $$\mathrm{Cov}(\mathbf{U}, \mathbf{X}_\tau \mid m) = \mathrm{Cov}(\mathbf{X}_1, \mathbf{X}_\tau \mid m) - (1-\sigma_{\min})\,\mathrm{Cov}(\mathbf{X}_0, \mathbf{X}_\tau \mid m) = \bigl[\tau\sigma_1^2 - (1-\sigma_{\min})a_\tau\bigr]\mathbf{I}$$
 
+Each of the two terms follows in one line from bilinearity and conditional independence $\mathrm{Cov}(\mathbf{X}_0, \mathbf{X}_1 \mid m) = \mathbf{0}$. Substituting $\mathbf{X}_\tau = a_\tau \mathbf{X}_0 + \tau \mathbf{X}_1$ kills the $\mathbf{X}_0$ cross-term in $\mathrm{Cov}(\mathbf{X}_1, a_\tau \mathbf{X}_0 + \tau \mathbf{X}_1 \mid m)$, pulling out $\tau\,\mathrm{Var}(\mathbf{X}_1 \mid m) = \tau\sigma_1^2\mathbf{I}$; symmetrically, $\mathrm{Cov}(\mathbf{X}_0, a_\tau \mathbf{X}_0 + \tau \mathbf{X}_1 \mid m) = a_\tau\,\mathrm{Var}(\mathbf{X}_0 \mid m) = a_\tau\mathbf{I}$. Subtracting $(1-\sigma_{\min})$ times the second from the first produces the bracketed factor $\tau\sigma_1^2 - (1-\sigma_{\min})a_\tau$ immediately.
+
 Substituting into the joint-Gaussian conditional expectation $\mathbb{E}[\mathbf{U}\mid\mathbf{X}_\tau=\mathbf{x},m] = \boldsymbol{\mu}_m + \frac{\mathrm{Cov}(\mathbf{U},\mathbf{X}_\tau)}{s_\tau^2}(\mathbf{x}-\tau\boldsymbol{\mu}_m)$ and weighting by Bayes' posterior yields the exact closed-form marginal velocity field:
 
 $$\begin{aligned}
@@ -311,7 +327,12 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 &= \sum_{m=1}^{M} p(m \mid \mathbf{x}, \tau)\left[\boldsymbol{\mu}_m + \frac{\tau \sigma_1^2 - (1-\sigma_{\min}) a_\tau}{s_\tau^2}(\mathbf{x} - \tau \boldsymbol{\mu}_m)\right]
 \end{aligned} \tag{6-11}$$
 
-Because posterior responsibilities $p(m \mid \mathbf{x}, \tau)$ shift nonlinearly across $(\mathbf{x}, \tau)$, Eq. (6-11) is genuinely curved. A 1-step hand test on the curved 1D ODE $\dot{x} = x,\ x(0)=1$ (exact $x(1) = e \approx 2.7183$) shows immediately why Midpoint beats Euler:
+Because posterior responsibilities $p(m \mid \mathbf{x}, \tau)$ shift nonlinearly across $(\mathbf{x}, \tau)$, Eq. (6-11) is genuinely curved. A **1D "Two-Formant Crossroads Tug-of-War"** hand example makes it unmistakable why straight conditional lines average into a curved marginal flow: take a symmetric two-vowel mixture ($\pi_1 = \pi_2 = 0.5$, formant centers $\mu_1 = -2.0$, $\mu_2 = +2.0$) with sharp targets ($\sigma_1 = 0,\ \sigma_{\min} = 0$), so $a_\tau = 1 - \tau$, $s_\tau = 1 - \tau$, and each conditional velocity collapses to $\frac{\mu_m - x}{1 - \tau}$:
+
+- **Near the noise origin ($\tau = 0,\ x = 0.2$)**: Both scaled centers $\tau\mu_m$ sit at $0$, so squared distances are equal ($0.04$) and posterior weights split evenly: $p(1 \mid 0.2, 0) = p(2 \mid 0.2, 0) = 0.5$. The two straight-line pulls $(-2.0 - 0.2)/1 = -2.2$ and $(+2.0 - 0.2)/1 = +1.8$ **cancel their opposing $\pm 2$ mode pulls**, leaving a hesitant net velocity $v_0(0.2) = \mathbf{-0.2000}$ near the centerline.
+- **Midway split ($\tau = 0.5,\ x = 0.5$, $s_{0.5}^2 = 0.25$)**: Mode 2 ($\tau\mu_2 = +1.0$, squared distance $0.25$) beats Mode 1 ($\tau\mu_1 = -1.0$, squared distance $2.25$) by odds ratio $\exp(-(0.25 - 2.25)/(2 \times 0.25)) = e^4 \approx \mathbf{54.60}\times$. Posterior responsibility snaps to $p(2 \mid 0.5, 0.5) = \frac{e^4}{1 + e^4} \approx \mathbf{0.9820}$ and $p(1 \mid 0.5, 0.5) \approx \mathbf{0.0180}$, bending the trajectory sharply right with net velocity $0.9820 \times \frac{2.0 - 0.5}{0.5} + 0.0180 \times \frac{-2.0 - 0.5}{0.5} = \mathbf{+2.8560}$ ($+2.8561$ with unrounded weights).
+
+This connects straight to **Sway Sampling** (Fig. 147, middle panel): **early $\tau \in [0, 0.5]$ is where posterior mode-splitting bends the trajectory hardest**, which is physically why Sway packs step density near $\tau = 0$. A 1-step hand test on the curved 1D ODE $\dot{x} = x,\ x(0)=1$ (exact $x(1) = e \approx 2.7183$) shows immediately why Midpoint beats Euler:
 
 - **1-step Euler (uses only start slope)**: start slope $v(0) = 1.0$, taking full step $\Delta\tau = 1$ gives $x_1 = 1 + 1\times 1.0 = \mathbf{2.000}$ (error `0.718`).
 - **1-step Midpoint (probes halfway slope first)**: step halfway to $x_{0.5} = 1 + 0.5\times 1.0 = 1.5$, read slope $v(0.5) = 1.5$, then take the full step from $x(0)$ to get $x_1 = 1 + 1\times 1.5 = \mathbf{2.500}$ (error cut over $3\times$ to `0.218`).
@@ -434,7 +455,14 @@ Across full Mel flow-matching TTS models, Figure 31 contrasts step–error conve
 | [ch06_cfg_w3_balanced.wav](../codes/chapters/ch06/audio/ch06_cfg_w3_balanced.wav) | $3.0$ | $-13.11$ / $-2.52$ | `0.00%` / `10.13%` | Balanced sweet spot: crisp natural vowel boundaries with zero clipping—use as reference |
 | [ch06_cfg_w8_overshoot.wav](../codes/chapters/ch06/audio/ch06_cfg_w8_overshoot.wav) | $8.0$ | **$-5.84$** / $-1.11$ | **`14.36%`** / **`28.85%`** | Sudden **`+7.3 dB` loudness jump** with harsh odd-harmonic metallic glare matching Fig. 32(a) |
 
-> **Listening takeaway.** In clip 3, 2.35× overdrive pushes 14.35% of samples outside ±0.92 before limiting. After limiting and edge fades, 14.36% meet $\lvert x\rvert\ge0.919$ before export gain. PCM peaks at −1.11 dBFS, with zero full-scale samples. A paired control using unit drive keeps the ODE overshoot at 0.4822 and reduces the threshold fraction to 0.03%. The file can retain distortion despite peak headroom.
+> **Listening takeaway (Group B: `[Synthetic Mechanistic Audio]`).** In clip 3, 2.35× overdrive pushes 14.35% of samples outside ±0.92 before limiting. After limiting and edge fades, 14.36% meet $\lvert x\rvert\ge0.919$ before export gain. PCM peaks at −1.11 dBFS, with zero full-scale samples. A paired control using unit drive keeps the ODE overshoot at 0.4822 and reduces the threshold fraction to 0.03%. The file can retain distortion despite peak headroom.
+
+**Real-Voice Natural Breathiness & Formant Micro-Jitter Baseline (LibriVox Public Domain Mark 1.0)**: Before judging synthesized speech for overshoot glare, audition two `2.4 s` / `16 kHz` mono human recordings as your natural reference (set headphones to a comfortable level):
+
+| Real-Voice Baseline Clip | Duration / Source & License | Listening Focus (vs. Over-Guided $w_{\mathrm{cfg}} = 8.0$) |
+|---|---|---|
+| [rv_002_50.wav](../assets/audio/real_voice/rv_002_50.wav) | `2.4 s` · LibriVox `sestinas_1808_librivox` `002` @ `50 s` (Public Domain Mark 1.0) | Note natural breathiness and smooth vowel–consonant formant transitions without high-frequency ringing |
+| [rv_002_80.wav](../assets/audio/real_voice/rv_002_80.wav) | `2.4 s` · LibriVox `sestinas_1808_librivox` `002` @ `80 s` (Public Domain Mark 1.0) | Note natural pitch micro-jitter and phrase-final decay versus the rigid sharpness of over-guided CFG |
 
 ![Figure 33: Seed-TTS-Eval zero-shot voice cloning intelligibility and speaker-similarity Pareto frontier](../figures_en/fig33_ch06_seed_tts_frontier.png)
 
@@ -602,7 +630,7 @@ $$\|\mathbf{R}_{ab}\|_F^{\mathrm{norm}} = \frac{1}{\sqrt{d_a d_b}}\left\|\frac{1
 
 In `E06-14`, tightly coupled representations exhibit $0.3741$ mean cross-correlation norm, letting linear probes predict $R^2 = \mathbf{75.90\%}$ of prosody/timbre variance from content alone. Orthogonal factorization drops cross-subspace $R^2$ to $\mathbf{3.81\%}$ (a **$94.98\%$** leakage cut), underpinning IndexTTS 2's mix-and-match timbre-emotion cloning.
 
-> **Audition Guide (Group A: Paralinguistic Emotion Control, Shared Export Gain `0.8712`)**: Lower playback volume first. Rendered by [`generate_ch06_audio.py`](../codes/chapters/ch06/examples/generate_ch06_audio.py) on an identical four-vowel skeleton (`/a/ → /i/ → /e/ → /o/`) while varying only $f_0$, speaking rate, spectral brightness, and $1{,}200\ \mathrm{Hz}$ low-pass breathiness, all three $16\ \mathrm{kHz}$ mono clips **strictly share export gain `0.8712`** to preserve the authentic loudness drop of sadness:
+> **Audition Guide [Synthetic Mechanistic Audio] (Group A: Paralinguistic Emotion Control, Shared Export Gain `0.8712`)**: Lower playback volume first. Rendered by [`generate_ch06_audio.py`](../codes/chapters/ch06/examples/generate_ch06_audio.py) on an identical four-vowel skeleton (`/a/ → /i/ → /e/ → /o/`) while varying only $f_0$, speaking rate, spectral brightness, and $1{,}200\ \mathrm{Hz}$ low-pass breathiness, all three $16\ \mathrm{kHz}$ mono clips **strictly share export gain `0.8712`** to preserve the authentic loudness drop of sadness:
 
 | Listening Clip ($16\ \mathrm{kHz}$) | Duration / Rate | Base $f_0$ | RMS / Peak (dBFS) | Exact Timestamp Listening Cues |
 |---|---|---|---|---|
@@ -646,7 +674,14 @@ In `E06-15`, scheduling a four-turn podcast (S1 base $135\ \mathrm{Hz}$, S2 base
 
 Studio workflows frequently require changing just two words inside a recording or swapping voice timbre and emotion while keeping an actor's exact performance rhythm:
 
+- **Zero-shot Voice Conversion (VC)**: strips source speaker timbre while preserving linguistic content and prosody, evolving from bottleneck and training-free nearest-neighbor baselines to diffusion and flow-matching converters (note `Seed-VC`'s `GPL-3.0` strong copyleft `L23` warning in [Chapter 1 §1.4.5](01_problem-definition.md#sec-1-4-5)). See the collapsible catalog below and [HB-02 ASR, TTS & Omni Model Handbook](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) for the full paper and code listing.
+
+<details>
+<summary>📚 Extended Reading: Zero-Shot Voice Conversion (VC) Catalog & License Warning (click to expand)</summary>
+
 - **Zero-shot Voice Conversion (VC)**: preserves source content and prosody while replacing timbre. **FreeVC** (`arXiv:2210.15418`) strips source timbre via a WavLM bottleneck and spectrogram resizing; **kNN-VC** (Baas et al., `arXiv:2305.18975`, MIT) provides a minimalist training-free baseline replacing each WavLM Layer-6 frame with the mean of its $k$ nearest target frames before HiFi-GAN; **OpenVoice** (`arXiv:2312.01479`) decouples an invertible tone-color converter for cross-lingual conversion; and **Vevo / Vevo2** (`arXiv:2502.07243`, `arXiv:2508.16332`) unify accent, style, speech, and singing imitation via self-supervised bottlenecks. **Seed-VC** (Liu, `arXiv:2411.09943`) pairs Diffusion Transformers with conditional flow matching for low-latency speech and singing VC—**critical commercial warning (`L23`)**: `Plachtaa/seed-vc` uses **`GPL-3.0` strong copyleft**. For proprietary deployments, review the obligations for the chosen linking and distribution methods. Evaluate process isolation or an alternative component separately.
+
+</details>
 - **Text-guided and Instruction-based Speech Editing**: Strict left-to-right causal AR models cannot see acoustic context to the right of an edited span, leaving jarring pitch seams at the right boundary. **VoiceCraft** (Peng et al., `arXiv:2403.16973`; note its pretrained weights use **CPML non-commercial licensing `L24`**) resolves this via **Token Rearrangement**: splitting codec grid $\mathbf{C}_{0:T}$ into left context $\mathbf{L} = \mathbf{C}_{0:a}$, target edit span $\mathbf{E} = \mathbf{C}_{a:b}$, and right context $\mathbf{R} = \mathbf{C}_{b:T}$, then moving the edit span to the end before decoding:
 
 $$\tilde{\mathbf{C}}_{\mathrm{VC}} = \bigl[\,\mathbf{L},\; \langle\mathrm{MASK}\rangle,\; \mathbf{R},\; \langle\mathrm{MASK}\rangle,\; \mathbf{E}_{\mathrm{new}},\; \langle\mathrm{END}\rangle\,\bigr] \tag{6-21}$$

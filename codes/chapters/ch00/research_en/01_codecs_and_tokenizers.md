@@ -545,6 +545,8 @@ sf.write("out_neucodec_24k.wav", recon_24k, 24000)
 
 ## 5. Postponed Reference Catalog: Flagship Selection & Four-Layer License Audit (As of 2026-12-15)
 
+> **Cross-Reference**: This section is the **Layer-2 extended source & license archive** for Chapter 3's 16-model tokenizer matrix ([§3.3.2](../../../../chapters_en/03_neural-codecs-tokenizers.md#sec-3-3-2)) and ultra-low fixed-rate frontier ([§3.4.2](../../../../chapters_en/03_neural-codecs-tokenizers.md#sec-3-4-2)). Beginners can read Chapter 3's slimmed decision table first and return here on demand during selection or reproduction.
+
 In open-source speech and omni audio, inspecting only a GitHub root `LICENSE` badge misses major commercial risks. Use these lookup tables on demand to audit **code license, weight license, upstream data/teacher lineage, and commercial verdict** across seven core targets, extended codecs, continuous VAEs, and SSL encoders.
 
 ### 5.1 Seven Core Reproduction Targets (`[B-Official Docs & Paper]`)

@@ -100,7 +100,7 @@ def inventory(source, *, legacy_markers=False):
     math_text = INLINE_CODE_RE.sub(lambda m: _mask(m[0]), raw)
     displays = []
     for match in DISPLAY.finditer(math_text):
-        tag = re.search(r"\\tag\{(\d+-\d+)\}", match[1])
+        tag = re.search(r"\\tag\{(\d+[a-z]?-\d+[a-z]?)\}", match[1])
         displays.append((math_text.count("\n", 0, match.start()) + 1, tag[1] if tag else "", match[1]))
         pieces[match.start():match.end()] = _mask(match[0])
     visible = "".join(pieces)

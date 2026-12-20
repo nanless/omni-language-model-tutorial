@@ -81,3 +81,7 @@ Run full editorial, parity, and cryptographic ledger gates:
 .venv/bin/python scripts/quality_check_en.py
 .venv/bin/python -m unittest tests/test_claim_evidence.py tests/test_paper_readings.py tests/test_relocate_evidence_lines.py tests/test_style_lint_thresholds.py tests/test_bilingual_triage.py tests/test_pedagogical_guardrails.py tests/test_benchmark_sources.py tests/test_benchmark_followup.py
 ```
+
+### Phase 3 Extensions (`\tag{c-ka}` Sub-Tags & `real_voice` Anchors)
+- **Alphanumeric Equation Sub-Tags**: Optional single-letter suffixes (`\tag{4-27a}`) are supported when inserting an equation between existing numbered tags without shifting downstream cross-references; `quality_check{,_en}.py` enforces consecutive monotonicity (`4-27 -> 4-27a -> 4-28`) and `build_site.py` emits `id="eq-4-27a"`.
+- **Real Human Speech Anchors**: Inline `.wav` links under `assets/audio/real_voice/` must belong to `assets/audio/real_voice/MANIFEST.json` (CC0 / Public Domain Mark 1.0), keep 1:1 ZH/EN `.audio-sample` parity, and label adjacent synthetic probes `[合成机理听觉示意]` / `[Synthetic Mechanistic Audio]`.

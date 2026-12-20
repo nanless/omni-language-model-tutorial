@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="e2c0b96daedc">
+<meta name="tutorial-source-digest" content="ba431c56a563">
 <title>导读与导航 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -2020,13 +2020,14 @@ window.MathJax = {
       <li>
         <div class="course-route-meta"><span class="course-route-id">TRACK B</span><span class="course-route-time">核心主线 · 约 6 周</span></div>
         <h3>核心算法与 Voice Agent 主线</h3>
-        <p>适合零基础初学者与算法/语音工程师：顺着关卡 1A → 1B → 2a → 2b 线性通关第 0～14 章（首遍跳过附录 C），把声调轮廓（§3.3.4）、语码转换（§5.2.5）和同声传译（§5.3）联系起来，再做 HB-07 综合实战。</p>
+        <p>适合零基础初学者与算法/语音工程师：顺着关卡 1A → 1B → 2a → 2b 通关第 0～14 章（第三篇推荐 <code>Ch09 → Ch11 → Ch10 → Ch12</code>，首遍跳过附录 C），把声调轮廓（§3.3.4）、语码转换（§5.2.5）和同声传译（§5.3）联系起来，再做 HB-07 综合实战。</p>
         <div class="course-route-chips">
           <a href="00_math-foundations.html">00 关卡 1A–1B</a>
           <a href="02_acoustic-frontends-ssl.html">02–03 编解码</a>
           <a href="04_multistream-omni-architectures.html">04 主干</a>
           <a href="05_asr-translation-speaker.html#sec-5-3">5.3 同声传译</a>
           <a href="09_data-engineering-and-multimodal-pretraining.html">09 数据/预训练</a>
+          <a href="11_full-duplex-dialogue.html">11 全双工</a>
           <a href="10_sft-preference-and-audio-rl.html">10 SFT / RL</a>
           <a href="03_neural-codecs-tokenizers.html#sec-3-3-4">3.3.4 声调</a>
           <a href="05_asr-translation-speaker.html#sec-5-2-5">5.2.5 语码转换</a>
@@ -2379,6 +2380,9 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-阶段-3-训练对齐-全双工对话与生产工程-6-篇-配图-49-张">阶段 3：训练对齐、全双工对话与生产工程（6 篇 · 配图 49 张）</h3>
+<blockquote>
+<p><strong>推荐因果阅读顺序</strong>：下表保持物理章节号不变，初学者建议按 <strong><code>Ch09 → Ch11 → Ch10 → Ch12 → Ch13–Ch14</code></strong> 阅读——先掌握 <code>Ch11</code> 全双工五态机与打断物理量（零 RL 依赖），再读 <code>Ch10 §10.5.1 DuplexPO</code> 会更顺畅；按数字顺序 <code>Ch09 → Ch10 → Ch11</code> 阅读的读者亦可通过章内微桥接自洽衔接。</p>
+</blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（篇号 / 文档与前置要求）"><table>
 <thead>
 <tr>
@@ -2592,13 +2596,13 @@ window.MathJax = {
 <ul>
 <li><strong>第 1 周（打底）</strong>：完成<a href="00a_quickstart.html">入门前哨</a> → 关卡 1A → <a href="01_problem-definition.html">第 1 章</a> → 关卡 1B → <a href="02_acoustic-frontends-ssl.html">第 2 章</a>。</li>
 <li><strong>第 2～3 周（编解码与任务）</strong>：随<a href="03_neural-codecs-tokenizers.html">第 3 章</a>就地通关关卡 2a（VQ/RVQ/FSQ），再随<a href="04_multistream-omni-architectures.html">第 4～6 章</a>就地通关关卡 2b（Delay Pattern/TMRoPE/CTC/OT-CFM）并读完第 7～8 章（首遍跳过 <code>[★★]</code> 小节）。</li>
-<li><strong>第 4～5 周（训练、对话、部署与评测）</strong>：依次精读<a href="09_data-engineering-and-multimodal-pretraining.html">第 9～10 章</a> → <a href="11_full-duplex-dialogue.html">第 11～12 章</a> → <a href="13_streaming-serving-edge.html">第 13～14 章</a>，并联动研读<a href="03_neural-codecs-tokenizers.html#sec-3-3-4">第 3 章 §3.3.4（中文声调）</a>、<a href="05_asr-translation-speaker.html#sec-5-2-5">第 5 章 §5.2.5（语码转换）</a>与<a href="05_asr-translation-speaker.html#sec-5-3">§5.3（同声传译）</a>。</li>
+<li><strong>第 4～5 周（训练、对话、部署与评测）</strong>：依次精读<a href="09_data-engineering-and-multimodal-pretraining.html">第 9 章</a> → <a href="11_full-duplex-dialogue.html">第 11 章（先掌握五态全双工与端点/打断物理量）</a> → <a href="10_sft-preference-and-audio-rl.html">第 10 章（后训练、音频 RL 与 DuplexPO）</a> → <a href="12_voice-agent-engineering.html">第 12 章</a> → <a href="13_streaming-serving-edge.html">第 13～14 章</a>，并联动研读<a href="03_neural-codecs-tokenizers.html#sec-3-3-4">第 3 章 §3.3.4（中文声调）</a>、<a href="05_asr-translation-speaker.html#sec-5-2-5">第 5 章 §5.2.5（语码转换）</a>与<a href="05_asr-translation-speaker.html#sec-5-3">§5.3（同声传译）</a>。</li>
 <li><strong>第 6 周（实战闭环）</strong>：配合<a href="20_appendix-symbols-math.html">附录 A/B</a> 巩固排障，按 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 毕业实战</a>上线实时 WebRTC Voice Agent 与全模态 LoRA（首遍跳过附录 C）。</li>
 </ul>
 <h3 id="h3-track-c-dsp-llm-双背景直通-2-4-周">Track C · DSP / LLM 双背景直通（2～4 周）</h3>
 <ul>
-<li><strong>如果你来自语音 DSP / 麦克风阵列背景</strong>：扫读第 0 章采样与 STFT/Mel（§0.1.1–0.1.2、§0.2.1–0.2.2），精读卷积、注意力与 RoPE（§0.2.3～0.2.5）；主干直攻第 3～4、6、9～14 章，再读<a href="15_spatial-array-enhancement-bridge.html">第 15 章</a>无缝衔接《麦克风阵列信号处理》，最后用 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a>落地。</li>
-<li><strong>如果你来自纯文本 LLM 背景</strong>：扫读第 0 章概率、交叉熵与标准注意力（§0.1.3–0.1.4、§0.2.4），精读采样混叠、STFT/Mel、一维 RoPE（§0.1.1–0.1.2、§0.2.1–0.2.2、§0.2.5）；主干直攻第 1～5、9～14 章与 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a>，重点填补音频带宽截断、KV 带宽墙、声码器 INT4 蜂鸣与声调坍塌等跨界盲区。</li>
+<li><strong>如果你来自语音 DSP / 麦克风阵列背景</strong>：扫读第 0 章采样与 STFT/Mel（§0.1.1–0.1.2、§0.2.1–0.2.2），精读卷积、注意力与 RoPE（§0.2.3～0.2.5）；主干直攻第 3～4、6、9～14 章（第三篇推荐按 <code>Ch09 → Ch11 → Ch10 → Ch12</code>），再读<a href="15_spatial-array-enhancement-bridge.html">第 15 章</a>无缝衔接《麦克风阵列信号处理》，最后用 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a>落地。</li>
+<li><strong>如果你来自纯文本 LLM 背景</strong>：扫读第 0 章概率、交叉熵与标准注意力（§0.1.3–0.1.4、§0.2.4），精读采样混叠、STFT/Mel、一维 RoPE（§0.1.1–0.1.2、§0.2.1–0.2.2、§0.2.5）；主干直攻第 1～5、9～14 章（第三篇推荐按 <code>Ch09 → Ch11 → Ch10 → Ch12</code>）与 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a>，重点填补音频带宽截断、KV 带宽墙、声码器 INT4 蜂鸣与声调坍塌等跨界盲区。</li>
 </ul>
 <h3 id="h3-track-d-前沿深研与毕业实战-10-14-周">Track D · 前沿深研与毕业实战（10～14 周）</h3>
 <ul>
@@ -2630,6 +2634,9 @@ window.MathJax = {
 <li><strong><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a></strong>：把视角从人声扩展到完整听觉世界。读完后，你能读懂音频 DiT 调制机理、长曲节拍防漂移、原生音视频同步生成，以及按文字或画面提示分离任意音轨的思路。</li>
 </ul>
 <h3 id="h3-训练-全双工与生产工程篇-第-9-14-章">训练、全双工与生产工程篇（第 9 ～ 14 章）</h3>
+<blockquote>
+<p>推荐阅读顺序：第 9 章 → 第 11 章 → 第 10 章 → 第 12～14 章（物理文件编号不变）。</p>
+</blockquote>
 <ul>
 <li><strong><a href="09_data-engineering-and-multimodal-pretraining.html">第 9 章 · 音频数据工程、数据集治理与多模态预训练</a></strong>：回答“高质量音频语料从哪来、怎么混配才不遗忘文本能力”。读完后，你能搭建多阶段音频清洗去重漏斗，设计文本回放比例与多模态预训练课程。</li>
 <li><strong><a href="10_sft-preference-and-audio-rl.html">第 10 章 · 多模态微调、偏好优化与音频强化学习</a></strong>：讲透音频后训练的独特陷阱。读完后，你能处理无填充打包防串音、化解 GRPO 组内全同导致的零方差坍塌、平衡 DiffRO 温度，并用韵律护栏堵住单盯字错率的 reward hacking。</li>
@@ -3051,7 +3058,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>e2c0b96daedc</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ba431c56a563</code></div>
     </footer>
   </main>
   </div>
@@ -3910,7 +3917,7 @@ window.MathJax = {
     for (const {c, svg} of items) {
       const anchor = c.closest(".equation-anchor");
       const pair = anchor && measureLabeledEquation(svg);
-      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+[a-z]?$/.test(anchor.id)) continue;
       const width = c.clientWidth;
       if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
       const oldWidth = svg.style.width;

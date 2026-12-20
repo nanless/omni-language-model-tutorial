@@ -8,7 +8,12 @@
 
 本章围绕“能听清、像本人、够自然、低延迟、不出错”五项核心指标，依次拆解自回归与混合流式 TTS（§6.1）、非自回归流匹配与掩码生成（§6.2）、生产管线中最易被忽视的前 TTS 文本卫生层与多音字消歧（§6.3）、副语言情感控制、多人对话合成、声音编辑与发音评测（§6.4），并在 §6.5 系统收束失效模式与面向第 10 章的奖励信号接口。
 
-> **前置门槛与双轨阅读指引**：本章属于 **关卡 2b（Gate 2b）**，默认读者已完成[第 0 章](00_math-foundations.md)的信号与注意力预备、[第 5 章 §5.1](05_asr-translation-speaker.md#sec-5-1) 的 CTC 前向动态规划（本章 §6.2 将就地推导 OT-CFM 流匹配与 CFG），并了解第 3 章的 RVQ/FSQ 语音编解码与第 4 章的多流自回归基础。首遍通读可跳过 §6.4.4 标有 `[★★ 进阶选读]` 的无切分 CTC-GOP 发音评测与歌唱评估专题；所有纯 NumPy 零 GPU 验证实验位于 [`chapter06_experiments.py`](../codes/chapters/ch06/chapter06_experiments.py)，两套统一增益试听音频位于 [`codes/chapters/ch06/audio/`](../codes/chapters/ch06/audio/MANIFEST.json)。
+> **前置门槛与双轨阅读指引**：本章属于 **关卡 2b（Gate 2b）**，默认读者已完成[第 0 章](00_math-foundations.md)的信号与注意力预备、[第 5 章 §5.1](05_asr-translation-speaker.md#sec-5-1) 的 CTC 前向动态规划（本章 §6.2 将就地推导 OT-CFM 流匹配与 CFG），并了解第 3 章的 RVQ/FSQ 语音编解码与第 4 章的多流自回归基础。
+>
+> - 🌱 **首遍主干必读**：§6.1.1–§6.1.4（AR TTS 熵坍缩与流式 TTFA）、§6.2.1–§6.2.4（掩码 OT-CFM、Sway 与 CFG 试听）、§6.3（前 TTS 文本卫生层）、§6.5（失效模式与奖励信号接口）。
+> - 🔬 **二遍进阶与谱系选读**：§6.4 多人播客 / VC 编辑 / `[★★ 进阶选读]` CAPT（§6.4.4）及各节折叠模型清单 + [HB-02 ASR、TTS 与全模态模型源码手册](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)。
+>
+> 所有纯 NumPy 零 GPU 验证实验位于 [`chapter06_experiments.py`](../codes/chapters/ch06/chapter06_experiments.py)，两套统一增益试听音频位于 [`codes/chapters/ch06/audio/`](../codes/chapters/ch06/audio/MANIFEST.json)。
 
 ### 本章要点快速索引（要点 → 公式 / 配图 / 实验）
 
@@ -68,10 +73,19 @@
 
 自 Microsoft 提出 **VALL-E**（`arXiv:2301.02111`）与跨语种先驱 **VALL-E X**（`arXiv:2303.03926`），以及早期开源多语克隆里程碑 **XTTS-v2**（Casanova et al.，`arXiv:2406.04904`，IndexTTS 前身；代码 MPL-2.0）并附 **CPML 非商用权重 `L24`** 以来，现代自回归 TTS 围绕**零样本声音克隆**分化出两条清晰路线：
 
+- **纯离散编解码自回归（Pure Codec AR）**：文本 token 经大语言模型直接预测离散音频 token，再由因果声码解码器还原波形，跳过迭代流匹配，天然适配低延迟流式与标准 LLM 推理栈。完整模型谱系、权重许可与代码入口见下方折叠扩展表及 [HB-02 ASR、TTS 与全模态模型源码手册](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)。
+
+<details>
+<summary>📚 扩展阅读：纯离散编解码自回归（Pure Codec AR）代表模型谱系与许可细目（点击展开）</summary>
+
 - **纯离散编解码自回归（Pure Codec AR）**：文本 token 经大语言模型直接预测离散音频 token，再由因果声码解码器还原波形，跳过迭代流匹配，天然适配低延迟流式与标准 LLM 推理栈。代表体系涵盖 **Llasa**（`2502.04128`）、**Orpheus-TTS**、**Fish Audio S1 / S2 / Drama 3**（`2411.01156`、`2603.08823`、`2610.18010`，双层离散自回归）、**Kyutai DSM-TTS**（`arXiv:2509.08753`，延迟多流配 Mimi 编解码）、**StepAudio 3 Gen**（`arXiv:2609.12945`，离散 RVQ 自回归）以及 **Higgs Audio v2 / v3**（Boson AI 5.8B DualFFN 与 ~4B 8-RVQ 路线），各模型帧率、评测分与许可细目见下方路线 A 表。端侧轻量路线则有 **Zyphra Zonos-v0.1**（1.6B Transformer/Mamba，Apache-2.0，须隔离 GPLv3 `espeak-ng`）与 **NeuTTS**（0.5B Qwen2 配 `50 Hz FSQ` `NeuCodec`），其 `Air` 为 Apache-2.0，而 `Nano/2E` 受 `<$5M` 营收条款 `L22` 约束。
+
+</details>
 - **混合两阶段（Hybrid AR + 因果流匹配 / 声学解码）**：第一阶段由 AR LLM 只预测高语义密度、低冗余的离散语义 token；第二阶段由条件流匹配（OT-CFM）或流式声学模块结合参考声学提示渲染梅尔谱与波形，兼顾长句稳健度与高音色保真。除 CosyVoice、IndexTTS 与 MiniMax 外，Mistral 开源的 **Voxtral-4B-TTS**（`arXiv:2603.25551`）同样采用 AR 语义 + 流匹配声学，因 EARS/IndicVoices-R 数据血统限制，其开源权重仅限非商用（细目见下方路线 B 表，商用须改用 `Voxtral Mini TTS 3` API）。
 
 下表按“纯离散 Codec AR（跳过迭代流匹配）”与“混合流式 AR + 因果流匹配”两代路线拆分汇总代表体系，便于按场景选型（完整扩展谱系见 `HB-02` / `HB-06`）：
+
+> **许可代码速查提示**：本章模型表与正文出现的 `L03`（分变体研究限权）、`L05`（NC 训练语料继承限制）、`L10`（营收阈值/商业自定义条款）、`L16`（自定义商业/AUP 限制）、`L22`（端侧轻量化 TTS 权重分化，如 Open RAIL-M / 社区许可 / 营收上限）、`L23`（GPL-3.0 强传染 Copyleft）、`L24`（CPML / OneWay NC 非商用权重与非商用数据分片传染；缺失显式根目录许可证归属 `L14`）均对应[第 1 章 §1.4.5 四层开源许可速查卡](01_problem-definition.md#sec-1-4-5)；选型商用前请以该卡核对代码、权重与训练语料三层边界。
 
 **路线 A：纯离散编解码自回归（单主干直出，原生适配 LLM 推理栈）**
 
@@ -313,6 +327,8 @@ $$\mathcal{L}_{\mathrm{OT\text{-}CFM}}(\theta) = \mathbb{E}_{\tau \sim \mathcal{
 
 $$\mathrm{Cov}(\mathbf{U}, \mathbf{X}_\tau \mid m) = \mathrm{Cov}(\mathbf{X}_1, \mathbf{X}_\tau \mid m) - (1-\sigma_{\min})\,\mathrm{Cov}(\mathbf{X}_0, \mathbf{X}_\tau \mid m) = \bigl[\tau\sigma_1^2 - (1-\sigma_{\min})a_\tau\bigr]\mathbf{I}$$
 
+这两项拆开看完全是初等线性代数——利用协方差双线性与条件独立性 $\mathrm{Cov}(\mathbf{X}_0, \mathbf{X}_1 \mid m) = \mathbf{0}$，把 $\mathbf{X}_\tau = a_\tau \mathbf{X}_0 + \tau \mathbf{X}_1$ 直接代回即可：第一项 $\mathrm{Cov}(\mathbf{X}_1, a_\tau \mathbf{X}_0 + \tau \mathbf{X}_1 \mid m)$ 消去 $\mathbf{X}_0$ 交叉项后只剩 $\tau\,\mathrm{Var}(\mathbf{X}_1 \mid m) = \tau \sigma_1^2 \mathbf{I}$；第二项同理 $\mathrm{Cov}(\mathbf{X}_0, a_\tau \mathbf{X}_0 + \tau \mathbf{X}_1 \mid m) = a_\tau\,\mathrm{Var}(\mathbf{X}_0 \mid m) = a_\tau \mathbf{I}$。用第一项减去 $(1-\sigma_{\min})$ 倍第二项，就得到上式方括号系数 $\tau\sigma_1^2 - (1-\sigma_{\min})a_\tau$。
+
 将其代入联合高斯条件期望 $\mathbb{E}[\mathbf{U}\mid\mathbf{X}_\tau=\mathbf{x},m] = \boldsymbol{\mu}_m + \frac{\mathrm{Cov}(\mathbf{U},\mathbf{X}_\tau)}{s_\tau^2}(\mathbf{x}-\tau\boldsymbol{\mu}_m)$，再按贝叶斯后验加权，即可零跳步得到闭式边缘速度场：
 
 $$\begin{aligned}
@@ -321,7 +337,12 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 &= \sum_{m=1}^{M} p(m \mid \mathbf{x}, \tau)\left[\boldsymbol{\mu}_m + \frac{\tau \sigma_1^2 - (1-\sigma_{\min}) a_\tau}{s_\tau^2}(\mathbf{x} - \tau \boldsymbol{\mu}_m)\right]
 \end{aligned} \tag{6-11}$$
 
-由于后验权重 $p(m \mid \mathbf{x}, \tau)$ 随 $(\mathbf{x}, \tau)$ 非线性切换，式 (6-11) 给出的真实边缘速度场必然弯曲。为什么“中点法”能大幅压低弯曲误差？用一维弯曲微分方程 $\dot{x} = x,\ x(0)=1$（精确解 $x(1) = e \approx 2.7183$）手算单步对比便很清楚：
+由于后验权重 $p(m \mid \mathbf{x}, \tau)$ 随 $(\mathbf{x}, \tau)$ 非线性切换，式 (6-11) 给出的真实边缘速度场必然弯曲。不妨用 **“十字路口双共振峰拉锯”一维手算例子** 看清两条直路如何平均出弯道：设两个对称元音峰等权出现（$\pi_1 = \pi_2 = 0.5$，中心 $\mu_1 = -2.0$、$\mu_2 = +2.0$），且目标极锐利（$\sigma_1 = 0,\ \sigma_{\min} = 0$），此时 $a_\tau = 1 - \tau$、$s_\tau = 1 - \tau$，给定模式 $m$ 与位置 $x_\tau = x$ 的单条直线速度直接化简为 $\frac{\mu_m - x}{1 - \tau}$：
+
+- **起点十字路口（$\tau = 0,\ x = 0.2$）**：两个缩放中心 $\tau\mu_m$ 都塌缩在 $0$，到 $x=0.2$ 的距离完全相等（$0.04$），故后验对半平分 $p(1 \mid 0.2, 0) = p(2 \mid 0.2, 0) = 0.5$。两条直线速度分别是 $(-2.0 - 0.2)/1 = -2.2$ 与 $(+2.0 - 0.2)/1 = +1.8$——**方向相反的 $\pm 2$ 拉力彼此抵消**，净速度只剩 $v_0(0.2) = \mathbf{-0.2000}$（在中心线附近犹豫慢行）。
+- **半程选边拐弯（$\tau = 0.5,\ x = 0.5$，$s_{0.5}^2 = 0.25$）**：此时 $\tau\mu_2 = +1.0$ 的平方距离仅 $0.25$，而 $\tau\mu_1 = -1.0$ 的平方距离为 $2.25$，后验优势比飙升至 $\exp(-(0.25 - 2.25)/(2 \times 0.25)) = e^4 \approx \mathbf{54.60}\times$！权重瞬间坍缩至 $p(2 \mid 0.5, 0.5) = \frac{e^4}{1 + e^4} \approx \mathbf{0.9820}$、$p(1 \mid 0.5, 0.5) \approx \mathbf{0.0180}$，净速度猛拐向右侧：$0.9820 \times \frac{2.0 - 0.5}{0.5} + 0.0180 \times \frac{-2.0 - 0.5}{0.5} = \mathbf{+2.8560}$（精确后验权重下为 $+2.8561$）。
+
+这正是 **Sway Sampling**（图 147 中栏）的物理根源：**早期 $\tau \in [0, 0.5]$ 是后验分叉与轨迹急拐的最剧烈区间**，把采样步加密在早期才能用最少步数贴紧真实弯道。为什么“中点法”能大幅压低弯曲误差？用一维弯曲微分方程 $\dot{x} = x,\ x(0)=1$（精确解 $x(1) = e \approx 2.7183$）手算单步对比便很清楚：
 
 - **1 步 Euler 法（只看起点斜率）**：起点斜率 $v(0) = 1.0$，直接迈一整步 $\Delta\tau=1$ 得 $x_1 = 1 + 1\times 1.0 = \mathbf{2.000}$（误差高达 `0.718`）。
 - **1 步中点法（先探半步看弯道斜率）**：先走半步到 $x_{0.5} = 1 + 0.5\times 1.0 = 1.5$，测得中点斜率 $v(0.5) = 1.5$，再回起点用中点斜率迈一整步得 $x_1 = 1 + 1\times 1.5 = \mathbf{2.500}$（误差骤降逾 3 倍至 `0.218`）。
@@ -448,7 +469,14 @@ $$\tilde{\mathbf{v}}_\theta = \mathbf{v}_\theta(\varnothing, \varnothing) + w_{\
 | [ch06_cfg_w3_balanced.wav](../codes/chapters/ch06/audio/ch06_cfg_w3_balanced.wav) | $3.0$ | $-13.11$ / $-2.52$ | `0.00%` / `10.13%` | 平衡甜点：四元音边界清脆自然、零削波，可作前后对比基准 |
 | [ch06_cfg_w8_overshoot.wav](../codes/chapters/ch06/audio/ch06_cfg_w8_overshoot.wav) | $8.0$ | **$-5.84$** / $-1.11$ | **`14.36%`** / **`28.85%`** | 音量骤升 `+7.3 dB`！全段伴随奇次谐波刺耳金属嘶声，与图 32(a) 越线完全一致 |
 
-> **听辨提示**。第三段额外施加 2.35 倍过驱动，限幅前约 14.35% 的样点超出 ±0.92。限幅并淡化两端后，导出增益前满足 $\lvert x\rvert\ge0.919$ 的比例为 14.36%。导出 PCM 的峰值为 −1.11 dBFS，满幅样点数为 0，先前的失真仍会保留。仅将过驱动改为 1，平均 ODE 过冲仍为 0.4822，阈值命中率降至 0.03%。
+> **听辨提示（Group B 为 `[合成机理听觉示意]`）**。第三段额外施加 2.35 倍过驱动，限幅前约 14.35% 的样点超出 ±0.92。限幅并淡化两端后，导出增益前满足 $\lvert x\rvert\ge0.919$ 的比例为 14.36%。导出 PCM 的峰值为 −1.11 dBFS，满幅样点数为 0，先前的失真仍会保留。仅将过驱动改为 1，平均 ODE 过冲仍为 0.4822，阈值命中率降至 0.03%。
+
+**真实人声自然气息与共振峰微抖动基线（LibriVox Public Domain Mark 1.0）**：对比合成过冲前，先听两段 `2.4 s` / `16 kHz` 单声道真实朗读片段作为自然基准（耳机试听请先调至舒适音量）：
+
+| 真实人声基线文件 | 时长 / 来源与许可 | 听辨焦点（对比过冲 $w_{\mathrm{cfg}} = 8.0$） |
+|---|---|---|
+| [rv_002_50.wav](../assets/audio/real_voice/rv_002_50.wav) | `2.4 s` · LibriVox `sestinas_1808_librivox` `002` @ `50 s`（Public Domain Mark 1.0） | 留意元音–辅音过渡时的自然气息与柔和共振峰滑动，无高频金属振铃 |
+| [rv_002_80.wav](../assets/audio/real_voice/rv_002_80.wav) | `2.4 s` · LibriVox `sestinas_1808_librivox` `002` @ `80 s`（Public Domain Mark 1.0） | 留意真实语流中的微小基频抖动与句末自然衰减，对比高 CFG 过度锐化带来的僵硬感 |
 
 ![图33 Seed-TTS-Eval 零样本语音克隆可懂度与说话人相似度前沿帕累托图](../figures/fig33_ch06_seed_tts_frontier.png)
 
@@ -616,7 +644,7 @@ $$\|\mathbf{R}_{ab}\|_F^{\mathrm{norm}} = \frac{1}{\sqrt{d_a d_b}}\left\|\frac{1
 
 在实验 `E06-14` 中，未解耦的强耦合表征跨子空间平均互相关范数高达 $0.3741$，线性探针仅凭内容向量就能预测出 $R^2 = \mathbf{75.90\%}$ 的韵律/音色方差；而经正交因子分解后，跨子空间平均 $R^2$ 骤降至 $\mathbf{3.81\%}$（泄漏削减 **$94.98\%$**），从根源上支撑了 IndexTTS 2 式“跨参考音色-情感任意混搭”。
 
-> **试听指南（Group A：副语言情感控制对比，共享导出增益 `0.8712`）**：播放前请调低设备音量。由 [`generate_ch06_audio.py`](../codes/chapters/ch06/examples/generate_ch06_audio.py) 合成，三段 $16\ \mathrm{kHz}$ 单声道 WAV 保持完全相同的四元音内容骨架（`/a/ → /i/ → /e/ → /o/`），仅操纵基频 $f_0$、语速、谐波亮度与 `1200 Hz` 低通气声，且**严格共享单一导出增益 `0.8712`**，完整保留悲伤语气的真实响度回落：
+> **试听指南 [合成机理听觉示意]（Group A：副语言情感控制对比，共享导出增益 `0.8712`）**：播放前请调低设备音量。由 [`generate_ch06_audio.py`](../codes/chapters/ch06/examples/generate_ch06_audio.py) 合成，三段 $16\ \mathrm{kHz}$ 单声道 WAV 保持完全相同的四元音内容骨架（`/a/ → /i/ → /e/ → /o/`），仅操纵基频 $f_0$、语速、谐波亮度与 `1200 Hz` 低通气声，且**严格共享单一导出增益 `0.8712`**，完整保留悲伤语气的真实响度回落：
 
 | 试听文件（16 kHz） | 时长 / 语速 | 基频 $f_0$ | RMS / Peak（dBFS） | 精确时间段听辨提示 |
 |---|---|---|---|---|
@@ -660,7 +688,14 @@ $$t_{\mathrm{start}}^{(m)} = \max\!\left(0,\; t_{\mathrm{end}}^{\mathrm{prev}} +
 
 生产录音中经常出现“只改一句话里的两个词”“保留演员节奏但更换音色或情绪”的需求，演化出零样本声音转换（VC）与文本/指令语音编辑两条主线：
 
+- **零样本声音转换（Voice Conversion, VC）**：核心目标是剥离源说话人音色、保留内容与韵律，工程路线已从特征瓶颈与免训练近邻替换演进至扩散/流匹配低延迟换声（商用前注意 `Seed-VC` 的 `GPL-3.0` 强传染条款 `L23`，见[第 1 章 §1.4.5](01_problem-definition.md#sec-1-4-5)）。完整论文与源码清单见下方折叠块及 [HB-02 ASR、TTS 与全模态模型源码手册](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)。
+
+<details>
+<summary>📚 扩展阅读：零样本声音转换（VC）多论文谱系与许可预警（点击展开）</summary>
+
 - **零样本声音转换（Voice Conversion, VC）**：保留源语音内容与韵律，仅置换说话人音色。**FreeVC**（`arXiv:2210.15418`）借 WavLM 信息瓶颈与频谱缩放增强剥离源说话人特征；**kNN-VC**（Baas 等，`arXiv:2305.18975`，MIT）给出极简免训练对照——直接把源语音 WavLM 第 6 层帧向量替换为目标说话人特征库中的 $k$ 近邻平均再送入 HiFi-GAN；**OpenVoice**（`arXiv:2312.01479`）以可逆流音色转换器实现瞬时跨语种换声；**Vevo / Vevo2**（`arXiv:2502.07243`、`arXiv:2508.16332`）以自监督码本信息瓶颈统一口音转换、情绪模仿与歌声换声。**Seed-VC**（Liu，`arXiv:2411.09943`）结合扩散 Transformer 与条件流匹配实现低延迟语音/歌声转换，但**商业合规硬预警（`L23`）**：`Plachtaa/seed-vc` 采用 **`GPL-3.0` 强 Copyleft 许可**。用于闭源产品前，要按具体链接和分发方式核查许可义务，另行评估进程隔离或替换组件的方案。
+
+</details>
 - **文本引导与指令式语音编辑**：传统严格因果 AR 模型只能看到编辑区左侧历史，无法看见右侧延续波形，导致编辑区右边界出现突兀音高断层。**VoiceCraft**（Peng 等，`arXiv:2403.16973`；注意其预训练权重为 **CPML 非商用许可 `L24`**）提出巧妙的**token 重排（Token Rearrangement）**机制：把原声学网格 $\mathbf{C}_{0:T}$ 拆为左上下文 $\mathbf{L} = \mathbf{C}_{0:a}$、待改区间 $\mathbf{E} = \mathbf{C}_{a:b}$ 与右上下文 $\mathbf{R} = \mathbf{C}_{b:T}$，推理前将待改区间挪到序列最末尾：
 
 $$\tilde{\mathbf{C}}_{\mathrm{VC}} = \bigl[\,\mathbf{L},\; \langle\mathrm{MASK}\rangle,\; \mathbf{R},\; \langle\mathrm{MASK}\rangle,\; \mathbf{E}_{\mathrm{new}},\; \langle\mathrm{END}\rangle\,\bigr] \tag{6-21}$$

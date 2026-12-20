@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="e2c0b96daedc">
+<meta name="tutorial-source-digest" content="ba431c56a563">
 <title>第 4 章 · 多流自回归与全模态主干架构 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -906,6 +906,11 @@ window.MathJax = {
 <p>第 2 章与第 3 章已经解决了“如何把声波压成连续特征或离散码本”的问题。本章进入第一部分的收官核心——<strong>多流自回归与全模态主干架构</strong>，系统回答四个决定现代 Omni 模型成败的结构性问题：多码本流如何因子分解、单流交错为何会引发词表竞争、Thinker–Talker 双系统与 3D 时间对齐位置编码（TMRoPE）如何消除“语音税”与音画错位，以及 2025～2026 年开源与商业旗舰如何在 MoE 稀疏激活、线性混合注意力与长上下文之间取得平衡。</p>
 <blockquote>
 <p><strong>前置知识与实践资源</strong>：阅读本章前，建议熟悉第 0 章的 GQA 注意力、KV 缓存、1D RoPE 与第 3 章的多级 RVQ 矩阵。正文采用双轨编排，首遍可跳过标有 <code>[★★ 进阶选读]</code> 的小节；配套零 GPU 验证脚本位于 <a href="../codes/chapters/ch04/chapter04_experiments.py"><code>chapter04_experiments.py</code></a>，交互实验室见 <strong><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2：多流自回归延迟模式与 3D TMRoPE</a></strong>，码本对齐听觉对照音频见 <a href="../codes/chapters/ch04/audio/MANIFEST.json"><code>MANIFEST.json</code></a>。</p>
+<p><strong>双轨阅读路线图（先主干、后前沿）</strong>：</p>
+<ul>
+<li><strong>🌱 首遍主干必读</strong>：§4.1–§4.4.2、§4.5–§4.6（建立多码本因子分解、单流交错、Thinker–Talker + 3D TMRoPE 与稀疏 MoE 主线直觉）。</li>
+<li><strong>🔬 二遍进阶与前沿选读</strong>：§4.4.3 <code>[★★]</code> 3:1 Gated DeltaNet 与 ARIA、§4.4.4 <code>[★★]</code> MiMo-Audio 以及各节折叠的早期探索谱系。</li>
+</ul>
 <p><strong>实战手册与互动实验联动</strong>：查阅 <a href="research/02_asr_tts_and_omni_models.html">HB-02</a> 对比 Thinker–Talker 等全模态旗舰源码与四层许可证，在 <a href="research/04_serving_edge_and_voice_agents.html">HB-04</a> 了解流式多路推理与 <code>MiniCPM-o 4.5</code>、<code>llama.cpp-omni</code> 运行时栈，并在 <a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2</a> 中逐步演练 Flatten、Parallel、Delay Pattern 及三维 <code>TMRoPE</code> 时钟网格。</p>
 </blockquote>
 <h3 id="h3-本章要点快速索引-要点-公式-配图-实验">本章要点快速索引（要点 → 公式 / 配图 / 实验）</h3>
@@ -1203,8 +1208,12 @@ P_{\mathrm{delay}}(\mathbf{C}) &= \prod_{s=1}^{T_a + Q - 1} \prod_{q=1}^{Q} P_{\
 <p>多码本分解解决了多流生成难题，但另一条极简路线提出了一个直击本质的问题：如果把音频编解码器压成<strong>单码本或极少码本</strong>，能否直接把语音离散 token 并进文本大模型的词表，像学一门“新语言”一样用原生单流因果 Transformer 统一听、想、说？</p>
 <p>设合并词表为 $\mathcal{V}_{\mathrm{uni}} = \mathcal{V}_{\mathrm{txt}} \cup \mathcal{V}_{\mathrm{aud}} \cup \mathcal{V}_{\mathrm{ctrl}}$，单流主干在统一序列 $\mathbf{u} = (u_1,\dots,u_N)$ 上优化标准下一 token 负对数似然：</p>
 <p id="eq-4-11" class="equation-anchor">$$\mathcal{L}_{\mathrm{AR}}(\theta) = -\sum_{m=1}^{N} \log P_{\theta}\!\left(u_m \;\middle|\; u_{\lt m}\right), \qquad P_{\theta}\!\left(u_m \;\middle|\; u_{\lt m}\right) = \operatorname{softmax}\!\left(\mathbf{W}_{\mathrm{uni}} \mathbf{h}_m\right)_{u_m} \tag{4-11}$$</p>
-<p><strong>Unified-IO 2</strong>（<code>2312.17172</code>）把不同模态编码到共享空间。<strong>SpeechGPT</strong>（<code>2305.11000</code>）与 <strong>AnyGPT</strong>（<code>2402.12226</code>）用离散表示处理语音。若系统必须先生成整段文字才开始发声，首包就要等到这段文字完成。也有模型尝试直接生成语音，如 <strong>MOSS-Speech</strong>（<code>2510.00499</code>）。除 <strong>SpeechGPT 2.0</strong> 外，还可对照下面三种设计。
-<strong>GLM-4-Voice（短块 13:26 交错压低首包）$\to$ Step-Audio（2:3 双码本补回歌唱韵律）$\to$ Kimi-Audio（输入加连续特征 + 输出拆双头根治词表竞争）</strong>。</p>
+<p>关于早期离散多模态统一建模的代表架构与许可证对照，可先行查阅 <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>；下方的早期探索脉络供二遍进阶对照。</p>
+<details class="tutorial-disclosure">
+<summary>📚 扩展阅读：早期离散统一表征探索（Unified-IO 2 / SpeechGPT / AnyGPT）</summary>
+<p><strong>Unified-IO 2</strong>（<code>2312.17172</code>）把不同模态编码到共享空间。<strong>SpeechGPT</strong>（<code>2305.11000</code>）与 <strong>AnyGPT</strong>（<code>2402.12226</code>）用离散表示处理语音。若系统必须先生成整段文字才开始发声，首包就要等到这段文字完成。也有模型尝试直接生成语音，如 <strong>MOSS-Speech</strong>（<code>2510.00499</code>）。除 <strong>SpeechGPT 2.0</strong> 外，还可对照下面三种设计。</p>
+</details>
+<p><strong>GLM-4-Voice（短块 13:26 交错压低首包）$\to$ Step-Audio（2:3 双码本补回歌唱韵律）$\to$ Kimi-Audio（输入加连续特征 + 输出拆双头根治词表竞争）</strong>。</p>
 <h3 id="sec-4-2-1">4.2.1 GLM-4-Voice：12.5 Hz 超低码率单码本与 13:26 交错节拍</h3>
 <p>Zhipu AI（<code>zai-org/GLM-4-Voice</code>）的 <strong>GLM-4-Voice</strong>（<code>arXiv:2412.02612</code>）靠两项简洁设计打响单流实时对话第一枪：</p>
 <ol>
@@ -1551,8 +1560,8 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 </blockquote>
 <h4 id="sec-1-5">1. 一行结合律魔术与 Gated DeltaNet 原地覆写</h4>
 <p><strong>普通注意力怎么突然变成 $O(1)$ 固定矩阵的？</strong> 去掉 Softmax 指数后，用矩阵乘法<strong>结合律</strong>把计算顺序一换：</p>
-<p>$$\mathbf{o}_t = \sum_{\tau \le t} \mathbf{v}_\tau (\mathbf{k}_\tau^\top \mathbf{q}_t) = \left(\sum_{\tau \le t} \mathbf{v}_\tau \mathbf{k}_\tau^\top\right)\mathbf{q}_t = \mathbf{S}_t \mathbf{q}_t$$</p>
-<p>先算 $\mathbf{k}^\top \mathbf{q}$ 要存下全部历史 KV（显存 $O(S)$ 爆炸）；改攒累加矩阵 $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$，显存立刻锁死在恒定 $O(d^2)$！</p>
+<p id="eq-4-27a" class="equation-anchor">$$\mathbf{o}_t = \sum_{\tau \le t} \mathbf{v}_\tau (\mathbf{k}_\tau^\top \mathbf{q}_t) = \left(\sum_{\tau \le t} \mathbf{v}_\tau \mathbf{k}_\tau^\top\right)\mathbf{q}_t = \mathbf{S}_t \mathbf{q}_t \tag{4-27a}$$</p>
+<p>按<a class="eq-ref" href="#eq-4-27a">式 (4-27a)</a> 的结合律重排，先算 $\mathbf{k}^\top \mathbf{q}$ 要存下全部历史 KV（显存 $O(S)$ 爆炸）；改攒累加矩阵 $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$，显存立刻锁死在恒定 $O(d^2)$！</p>
 <p>朴素加性状态 $\mathbf{S}_t = \mathbf{S}_{t-1} + \mathbf{v}_t\mathbf{k}_t^\top$ 在同一键上反复写入时会叠加新旧值。<strong>Gated DeltaNet</strong>（<code>2412.06464</code>）先用 $\alpha_t$ 衰减整个状态，再用 $\beta_t$ 调节当前键上的擦写量。下面在 $[0,1]$ 上考察两个门，端点也纳入算例。推理时每个头的状态占用 $O(d_k d_v)$ 存储空间。</p>
 <p id="eq-4-28" class="equation-anchor">$$\mathbf{S}_t = \mathbf{S}_{t-1}\!\Big(\alpha_t\big(\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top\big)\Big) + \beta_t \mathbf{v}_t \mathbf{k}_t^\top, \qquad \mathbf{o}_t = \mathbf{S}_t \mathbf{q}_t \tag{4-28}$$</p>
 <p>展开乘积得到全局衰减、沿键方向擦除和写入新值三项。若 $\mathbf{k}_t^\top\mathbf{k}_\perp=0$，后两项右乘 $\mathbf{k}_\perp$ 均为零。因此 $\mathbf{S}_t\mathbf{k}_\perp=\alpha_t\mathbf{S}_{t-1}\mathbf{k}_\perp$，正交方向的旧值仍受全局衰减影响。再沿当前键回读：</p>
@@ -1564,6 +1573,50 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 \;\xrightarrow{\|\mathbf{k}_t\|_2=1,\; \alpha_t=\beta_t=1}\; \mathbf{v}_t
 \end{aligned} \tag{4-29}$$</p>
 <p>对单位键，旧值系数为 $\alpha_t(1-\beta_t)$。例如 <code>E04-16</code> 第一问取 $\alpha_t=0.9$、$\beta_t=0.7$，旧值系数为 $0.27$，新值系数为 $0.7$。第二问取 $\alpha_t=\beta_t=1$，旧值在这里完全消去，回读误差从加性更新的 <code>3.7749</code> 降至 $1.1\times10^{-16}$。</p>
+<p><strong>二维 $2\times 2$ 秩 1“定向黑板擦”手算算例（衔接<a class="fig-ref" href="#fig-152">图 152</a> 右卡 (b)）</strong>：把 $\mathbf{S}_{t-1} \in \mathbb{R}^{2\times 2}$ 看成一块只有两列的黑板——单位键 $\mathbf{e}_1 = [1, 0]^\top$ 管第 1 列，正交单位键 $\mathbf{e}_2 = [0, 1]^\top$ 管第 2 列。设第 $t-1$ 步槽 1 存旧值 $\mathbf{v}_1^{\mathrm{old}} = [2.0, 4.0]^\top$（“出发城市 = 北京”），槽 2 存 $\mathbf{v}_2^{\mathrm{old}} = [-1.0, 3.0]^\top$（“日期 = 明天”），即 $\mathbf{S}_{t-1} = \mathbf{v}_1^{\mathrm{old}}\mathbf{e}_1^\top + \mathbf{v}_2^{\mathrm{old}}\mathbf{e}_2^\top$ 的两列分别为 $[2.0, 4.0]^\top$ 与 $[-1.0, 3.0]^\top$。</p>
+<p>现在用户只把槽 1（$\mathbf{k}_t = \mathbf{e}_1 = [1, 0]^\top$）改写为新值 $\mathbf{v}_t = [5.0, -2.0]^\top$（“出发城市改为上海”）。投影矩阵 $\mathbf{I} - \beta_t \mathbf{k}_t\mathbf{k}_t^\top = \operatorname{diag}(1-\beta_t, 1)$ 只作用在第 1 列上，而把第 2 列原样乘以 $1$（下表第 3 行取折中门控 $\alpha_t=0.9, \beta_t=0.5$，与 4 维 <code>E04-16</code> 互为热身对照）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（更新机制 / 门控参数）"><table>
+<thead>
+<tr>
+<th scope="col">更新机制</th>
+<th scope="col">门控参数</th>
+<th scope="col">槽 1 回读 $\mathbf{S}_t\mathbf{e}_1$</th>
+<th scope="col">正交槽 2 回读 $\mathbf{S}_t\mathbf{e}_2$</th>
+<th scope="col">物理含义与代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>朴素加性线性注意力</strong></td>
+<td>无擦除项（$\mathbf{S}_{t-1}+\mathbf{v}_t\mathbf{k}_t^\top$）</td>
+<td>$[7.0, 2.0]^\top$</td>
+<td>$[-1.0, 3.0]^\top$</td>
+<td>新旧值硬叠加串音（“北京+上海”混成乱码）</td>
+</tr>
+<tr>
+<td><strong>Gated DeltaNet 满幅覆写</strong></td>
+<td>$\alpha_t=1.0, \beta_t=1.0$</td>
+<td>$[5.0, -2.0]^\top$</td>
+<td>$[-1.0, 3.0]^\top$</td>
+<td>右乘 $\operatorname{diag}(0,1)$ 先清零第 1 列再写入，旧值零残留，槽 2 毫发无损</td>
+</tr>
+<tr>
+<td><strong>门控折中衰减覆写</strong></td>
+<td>$\alpha_t=0.9, \beta_t=0.5$</td>
+<td>$[3.4, 0.8]^\top$</td>
+<td>$[-0.9, 2.7]^\top$</td>
+<td>旧值系数 $\alpha_t(1-\beta_t)=0.45$，槽 1 为 $0.45[2,4]^\top+0.5[5,-2]^\top$，槽 2 按全局衰减至 $0.9[-1,3]^\top$</td>
+</tr>
+<tr>
+<td><strong>非正交键容量边界</strong></td>
+<td>$\alpha_t=1.0, \beta_t=1.0$，测 $\mathbf{k}'=[0.6,0.8]^\top$</td>
+<td>—</td>
+<td>—</td>
+<td>原值 $0.6[2,4]^\top+0.8[-1,3]^\top=[0.4,4.8]^\top$ 变为 $[2.2,1.2]^\top$，波及误差 $\Delta=[1.8,-3.6]^\top$</td>
+</tr>
+</tbody>
+</table></div>
+<p>第 4 行揭示了纯线性注意力的几何天花板：$d_k$ 维空间最多只能容纳 $d_k$ 个两两正交的单位键。一旦长对话写入超过 $d_k$ 个话题，新键 $\mathbf{k}_t$ 与历史近邻键 $\mathbf{k}'$ 的内积 $\cos\phi = \mathbf{k}_t^\top\mathbf{k}' \neq 0$，黑板擦在抹掉 $\mathbf{k}_t$ 方向的同时必然连带刮花 $\mathbf{k}'$。这正是 Qwen3.5-Omni 每 4 层必须保留 1 层全 Softmax GQA（见下文<a class="eq-ref" href="#eq-4-30">式 (4-30)</a> 与<a class="fig-ref" href="#fig-152">图 152</a> 左卡）负责大海捞针精确检索的几何根源。</p>
 <p>将每 4 层排为 <strong>3 层 Gated DeltaNet + 1 层全 Softmax GQA</strong>（兼顾恒定显存与精确跨段检索），总状态显存写为：</p>
 <p id="eq-4-30" class="equation-anchor">$$M_{\mathrm{KV}}^{\mathrm{hyb}}(S) = \frac{1}{4} \cdot 2 L B H_{\mathrm{kv}} S d_h b + \frac{3}{4} \cdot L B H_{\mathrm{lin}} d_v d_k b_{\mathrm{state}} \tag{4-30}$$</p>
 <p>在 <code>E04-16</code> 的 256k 上下文测试中，48 层全 GQA 占 <code>24.00 GiB</code>，3:1 混合连同 36 层固定 FP32 状态（仅约 <code>36 MiB</code>）总共仅占 <strong><code>6.0352 GiB</code></strong>，直省 <strong><code>74.85%</code></strong>！</p>
@@ -1601,7 +1654,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 \end{aligned} \tag{4-32}$$</p>
 <h3 id="sec-4-4-5">4.4.5 多元开源全模态生态与“为何 Llama 4 开源权重不含原生音频”</h3>
 <p>按<strong>端侧紧凑、云端稀疏 MoE 与纯视觉对照</strong>三条路线，下表精简梳理 2025～2026 年多元开源生态：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（模型家族（路线） / 许可）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（模型家族（路线） / 许可）"><table>
 <thead>
 <tr>
 <th scope="col">模型家族（路线）</th>
@@ -1702,7 +1755,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <li><strong>从“被动听完回答”迈向“主动视听触发”</strong>：<code>Gemini 4 Live</code> 的 Proactive Video、<code>SeedRealtime</code> 的主动插话与开源 <code>MiniCPM-o 4.5</code> 的主动门控共同说明，全模态交互正向持续注视画面与环境声、自主决定何时开口演进（全双工五态机见第 11 章）。</li>
 </ol>
 <p>下表按 2026 年 12 月的产品接口区分交互方式。<a href="https://help.openai.com/en/articles/20001274-chatgpt-voice">ChatGPT Voice 说明</a> 记载，12 月 11 日起旧版 Advanced 和 Standard 选项退出，默认使用 GPT-Live，具体版本随套餐而变。应用内的默认设置不能用来推断开发者所接的 API 型号。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（商业体系 / 旗舰（2026-12） / 核心范型）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（商业体系 / 旗舰（2026-12） / 核心范型）"><table>
 <thead>
 <tr>
 <th scope="col">商业体系 / 旗舰（2026-12）</th>
@@ -1786,7 +1839,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <p>面对琳琅满目的方案，工程选型应先用<strong>硬约束可行域判别式</strong>过滤候选集（对应 <code>E04-18</code>）：</p>
 <p id="eq-4-33" class="equation-anchor">$$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\max} \;\wedge\; L_{\mathrm{TTFA}}(m) \le L_{\max} \;\wedge\; H_{\mathrm{aud}}(m) \ge H_{\min} \;\wedge\; \mathrm{Lic}(m) \models \mathcal{C}_{\mathrm{biz}} \Big\} \tag{4-33}$$</p>
 <p>四项门槛依次审核显存上限 $V_{\max}$、首包延迟 $L_{\max}$、连续音频时长 $H_{\min}$ 与许可合规 $\mathcal{C}_{\mathrm{biz}}$（锁表见 <a href="../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（工程场景画像 / 核心硬约束）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（工程场景画像 / 核心硬约束）"><table>
 <thead>
 <tr>
 <th scope="col">工程场景画像</th>
@@ -1830,7 +1883,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <h2 id="sec-4-6">4.6 失效边界与 18 道练习（E04-01 ～ E04-18）</h2>
 <h3 id="sec-4-6-1">4.6.1 全章核心机制失效边界总表</h3>
 <p>在动手跑练习前，先用一张速查表收束本章五组核心机制的一句话可证伪失效边界：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（机制模块 / 适用前提）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（机制模块 / 适用前提）"><table>
 <thead>
 <tr>
 <th scope="col">机制模块</th>
@@ -1878,7 +1931,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 .venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --check
 </code></pre>
 <p>为避免首题上手过猛，先看一张 <strong>4 阶渐进练习路线图</strong>——建议按由浅入深顺序推进，也可搭配交互实验 <a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html"><code>Lab 2</code></a> 边拖滑块边验算：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（学习阶梯 / 推荐题号）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（学习阶梯 / 推荐题号）"><table>
 <thead>
 <tr>
 <th scope="col">学习阶梯</th>
@@ -2402,7 +2455,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <p><a id="e04-18"></a></p>
 <h4 id="e04-18-heading">E04-18：★ 多约束全模态架构选型审计</h4>
 <p><strong>题目</strong> <code>[手算 + 系统审计]</code>。用<a class="eq-ref" href="#eq-4-33">式 (4-33)</a> 的可行域判定准则为四个场景筛选模型。下表五行是练习假设，显存、首响和许可标记只用于演示筛选。真实部署需按目标硬件、并发数、模型版本和许可条款分别核对。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（候选模型 / 显存 (GiB)）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（候选模型 / 显存 (GiB)）"><table>
 <thead>
 <tr>
 <th scope="col">候选模型</th>
@@ -2498,7 +2551,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
     <nav class="pager" aria-label="章节翻页"><a href="03_neural-codecs-tokenizers.html">← 第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a><a href="05_asr-translation-speaker.html">第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>e2c0b96daedc</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ba431c56a563</code></div>
     </footer>
   </main>
   </div>
@@ -3357,7 +3410,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
     for (const {c, svg} of items) {
       const anchor = c.closest(".equation-anchor");
       const pair = anchor && measureLabeledEquation(svg);
-      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+[a-z]?$/.test(anchor.id)) continue;
       const width = c.clientWidth;
       if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
       const oldWidth = svg.style.width;
