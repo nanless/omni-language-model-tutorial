@@ -62,6 +62,7 @@ on:
       - 'scripts/vendor/mathjax-3.2.2/**'
       - 'reports/snapshots/2026-12.json'
       - 'codes/chapters/**'
+      - 'tests/**'
   workflow_dispatch:
 
 permissions:

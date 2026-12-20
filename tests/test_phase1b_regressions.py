@@ -2,7 +2,9 @@
 
 Covers the four Phase 1B visual-governance invariants:
 1. Cross-platform CJK font discovery (`quant_style.register_system_cjk_fonts` / `resolve_cjk_font`)
-   and zero errors / zero warnings under `audit_figure_layout --strict-font-floor --strict-crowding`.
+   across Linux/macOS/Windows, plus zero errors / zero warnings under
+   `audit_figure_layout --strict-font-floor --strict-crowding` whenever the canonical
+   authoring font stack (`PingFang SC` + `Helvetica Neue` + condensed print-floor sans) is installed.
 2. Explicit panel-level bilingual epistemological badges across all 24 newly badged simulation /
    illustrative quantitative figures (`make_quant_part1.py`: 8; `make_quant_part2.py`: 16), pinning
    exact per-panel badge presence (`True`) vs empirical/closed-form non-simulation (`False`), f-string
@@ -17,11 +19,13 @@ Covers the four Phase 1B visual-governance invariants:
 from __future__ import annotations
 
 import ast
+from collections.abc import Collection
 from pathlib import Path
 import re
 import subprocess
 import sys
 import unittest
+from unittest import mock
 from xml.etree import ElementTree as ET
 
 import matplotlib.font_manager as fm
@@ -29,9 +33,83 @@ import matplotlib.font_manager as fm
 from codes.chapters.ch00.io_contracts import strict_json_loads
 from scripts import audit_figure_layout as afl
 from scripts import figure_evidence as fe
+from scripts import make_figures_en as mfe
 from scripts import quant_style as qs
 
 ROOT = Path(__file__).resolve().parents[1]
+
+SPOT_AUDIT_FIGURES = (
+    "fig24,fig25,fig33,fig45,fig50,fig61,fig65,fig74,fig78,fig79,fig93,fig132,fig136,fig164"
+)
+CANONICAL_PRIMARY_CJK_FONT = "PingFang SC"
+CANONICAL_PRIMARY_EN_FONT = mfe.ENGLISH_SANS_FONTS[0]  # "Helvetica Neue"
+CANONICAL_CONDENSED_PRINT_SANS: tuple[str, ...] = (
+    "Arial Narrow",
+    "Liberation Sans Narrow",
+    "Roboto Condensed",
+)
+
+
+def canonical_spot_audit_font_status(
+    installed_faces: Collection[str] | None = None,
+    resolved_cjk: str | None = None,
+) -> tuple[bool, str]:
+    """Check whether the live Matplotlib environment has the canonical authoring font stack.
+
+    The 14-figure live re-render spot audit (`audit_figure_layout.py --lang both
+    --fail-on-error --strict-font-floor --strict-crowding`) enforces pixel-level box
+    containment, 2px crowding gaps, and zero `matplotlib.font_manager` warnings against
+    geometries authored with:
+      1. `PingFang SC` as primary Chinese face (`quant_style` & `concept_part1..5`, weight 600),
+      2. `Helvetica Neue` as primary English face (`make_figures_en.ENGLISH_SANS_FONTS[0]`),
+      3. A condensed print-floor English face (`Arial Narrow` / `Liberation Sans Narrow` /
+         `Roboto Condensed`, `quant_style._PRINT_SANS`) used by `apply_print_font_floor(..., english=True)`.
+
+    Headless CI runners (e.g. `ubuntu-latest` with only `DejaVu Sans`, `windows-latest` with
+    `Microsoft YaHei`/`Arial`, or `macos-15` VMs without on-demand MobileAsset `PingFang.ttc`
+    downloaded) lack one or more of these faces and therefore skip only the font-metric-dependent
+    live Matplotlib re-render check with an explicit diagnostic reason, while still running all
+    font-discovery, PNG provenance, AST badge, and SVG typography checks.
+    """
+    if installed_faces is None:
+        qs.register_system_cjk_fonts()
+        faces = {f.name for f in fm.fontManager.ttflist}
+    else:
+        faces = set(installed_faces)
+
+    cjk = qs.resolve_cjk_font() if resolved_cjk is None else resolved_cjk
+    missing: list[str] = []
+
+    if cjk != CANONICAL_PRIMARY_CJK_FONT or CANONICAL_PRIMARY_CJK_FONT not in faces:
+        missing.append(
+            f"primary CJK '{CANONICAL_PRIMARY_CJK_FONT}' (resolved '{cjk}')"
+        )
+    if CANONICAL_PRIMARY_EN_FONT not in faces:
+        missing.append(f"primary EN '{CANONICAL_PRIMARY_EN_FONT}'")
+
+    condensed_matches = [name for name in CANONICAL_CONDENSED_PRINT_SANS if name in faces]
+    if not condensed_matches:
+        missing.append(
+            "condensed print-floor EN face ("
+            + " / ".join(f"'{n}'" for n in CANONICAL_CONDENSED_PRINT_SANS)
+            + ")"
+        )
+    elif installed_faces is None and (
+        not qs._PRINT_SANS or qs._PRINT_SANS[0] not in CANONICAL_CONDENSED_PRINT_SANS
+    ):
+        active_print = qs._PRINT_SANS[0] if qs._PRINT_SANS else "<none>"
+        missing.append(
+            f"quant_style._PRINT_SANS[0] active condensed face (got '{active_print}')"
+        )
+
+    if missing:
+        return False, "missing " + "; ".join(missing)
+
+    return (
+        True,
+        f"canonical authoring fonts active (CJK='{cjk}', "
+        f"EN='{CANONICAL_PRIMARY_EN_FONT}', condensed='{condensed_matches[0]}')",
+    )
 CJK_FULLWIDTH_RE = re.compile(
     r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef]"
 )
@@ -176,6 +254,71 @@ def _extract_assigned_list(fn: ast.FunctionDef, var_name: str) -> ast.List:
 
 
 class TestPhase1BRegressions(unittest.TestCase):
+    def test_cjk_font_discovery_idempotent_across_platforms(self) -> None:
+        first = qs.register_system_cjk_fonts()
+        count_after_first = len(fm.fontManager.ttflist)
+        second = qs.register_system_cjk_fonts()
+        count_after_second = len(fm.fontManager.ttflist)
+
+        self.assertEqual(first, second)
+        self.assertEqual(count_after_first, count_after_second)
+        chosen = qs.resolve_cjk_font()
+        self.assertIn(chosen, qs.CJK_FONTS)
+        if sys.platform == "darwin" and first:
+            self.assertEqual(chosen, "PingFang SC")
+
+    def test_canonical_spot_audit_font_status_matrix(self) -> None:
+        ok_mac, msg_mac = canonical_spot_audit_font_status(
+            {"PingFang SC", "Helvetica Neue", "Arial Narrow", "DejaVu Sans"},
+            "PingFang SC",
+        )
+        self.assertTrue(ok_mac, msg_mac)
+        self.assertIn("PingFang SC", msg_mac)
+
+        ok_ubuntu, msg_ubuntu = canonical_spot_audit_font_status(
+            {"DejaVu Sans"},
+            "DejaVu Sans",
+        )
+        self.assertFalse(ok_ubuntu)
+        self.assertIn("PingFang SC", msg_ubuntu)
+        self.assertIn("Helvetica Neue", msg_ubuntu)
+        self.assertIn("Arial Narrow", msg_ubuntu)
+
+        ok_win, msg_win = canonical_spot_audit_font_status(
+            {"Microsoft YaHei", "Arial", "DejaVu Sans"},
+            "Microsoft YaHei",
+        )
+        self.assertFalse(ok_win)
+        self.assertIn("Microsoft YaHei", msg_win)
+        self.assertIn("Helvetica Neue", msg_win)
+
+        ok_macos_ci, msg_macos_ci = canonical_spot_audit_font_status(
+            {"Hiragino Sans GB", "Helvetica Neue", "Arial Narrow", "DejaVu Sans"},
+            "Hiragino Sans GB",
+        )
+        self.assertFalse(ok_macos_ci)
+        self.assertIn("Hiragino Sans GB", msg_macos_ci)
+
+        ok_no_narrow, msg_no_narrow = canonical_spot_audit_font_status(
+            {"PingFang SC", "Helvetica Neue", "Arial", "DejaVu Sans"},
+            "PingFang SC",
+        )
+        self.assertFalse(ok_no_narrow)
+        self.assertIn("condensed print-floor EN face", msg_no_narrow)
+
+        with (
+            mock.patch(
+                f"{__name__}.canonical_spot_audit_font_status",
+                return_value=(False, "missing primary CJK 'PingFang SC' (resolved 'DejaVu Sans')"),
+            ),
+            mock.patch.object(afl, "main") as mock_afl_main,
+        ):
+            with self.assertRaises(unittest.SkipTest) as skip_ctx:
+                self.test_cjk_font_discovery_idempotent_and_spot_layout_zero_defects()
+            self.assertIn("canonical authoring fonts", str(skip_ctx.exception))
+            self.assertIn("PingFang SC", str(skip_ctx.exception))
+            mock_afl_main.assert_not_called()
+
     def test_cjk_font_discovery_idempotent_and_spot_layout_zero_defects(self) -> None:
         first = qs.register_system_cjk_fonts()
         count_after_first = len(fm.fontManager.ttflist)
@@ -189,6 +332,12 @@ class TestPhase1BRegressions(unittest.TestCase):
         if sys.platform == "darwin" and first:
             self.assertEqual(chosen, "PingFang SC")
 
+        is_canonical, reason = canonical_spot_audit_font_status()
+        if not is_canonical:
+            self.skipTest(
+                f"Strict Matplotlib spot-layout audit requires canonical authoring fonts ({reason})"
+            )
+
         rc = afl.main(
             [
                 "--lang",
@@ -197,7 +346,7 @@ class TestPhase1BRegressions(unittest.TestCase):
                 "--strict-font-floor",
                 "--strict-crowding",
                 "--only",
-                "fig24,fig25,fig33,fig45,fig50,fig61,fig65,fig74,fig78,fig79,fig93,fig132,fig136,fig164",
+                SPOT_AUDIT_FIGURES,
             ]
         )
         self.assertEqual(rc, 0)

@@ -18,6 +18,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -664,7 +665,33 @@ class TestRelocateEvidenceLines(unittest.TestCase):
             rc_chk, _out2, err2 = run_cli(["--root", str(troot), "--ledgers", "paper,catalog", "--check"])
             self.assertEqual(rc_chk, 0, msg=err2)
 
+    @unittest.skipUnless(
+        os.name == "posix",
+        "POSIX permission bits (0o644 / 0o600) are not supported on Windows NTFS",
+    )
+    def test_posix_permissions_preserved_on_apply_and_backup(self) -> None:
+        for target_mode in (0o644, 0o600):
+            with self.subTest(mode=oct(target_mode)), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                make_synthetic_workspace(root)
+                paper_path = root / "reports" / "paper_readings.tsv"
+                paper_path.chmod(target_mode)
+                insert_lines_at(root / CH01_ZH, 2, ["POSIX 权限保持专项测试。", ""])
+
+                rc, _out, err = run_cli(
+                    ["--root", str(root), "--ledgers", "paper", "--apply", "--backup"]
+                )
+                self.assertEqual(rc, 0, msg=err)
+                self.assertEqual(paper_path.stat().st_mode & 0o777, target_mode)
+                bak_path = root / "reports" / "paper_readings.tsv.bak"
+                self.assertEqual(bak_path.stat().st_mode & 0o777, target_mode)
+
+    @staticmethod
+    def _is_posix_fs() -> bool:
+        return os.name == "posix"
+
     def test_posix_permissions_preserved_and_traversal_or_symlink_escape_blocked(self) -> None:
+        is_posix = self._is_posix_fs()
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             make_synthetic_workspace(root)
@@ -674,32 +701,70 @@ class TestRelocateEvidenceLines(unittest.TestCase):
 
             rc, _out, err = run_cli(["--root", str(root), "--ledgers", "paper", "--apply"])
             self.assertEqual(rc, 0, msg=err)
-            self.assertEqual(paper_path.stat().st_mode & 0o777, 0o644)
+            if is_posix:
+                self.assertEqual(paper_path.stat().st_mode & 0o777, 0o644)
+            else:
+                self.assertTrue(os.access(paper_path, os.R_OK | os.W_OK))
 
             insert_lines_at(root / CH01_ZH, 2, ["第二次移动。", ""])
-            rc_bad_bak, _o, _err_bak = run_cli(
-                [
-                    "--root",
-                    str(root),
-                    "--ledgers",
-                    "paper",
-                    "--apply",
-                    "--backup",
-                    "--backup-suffix",
-                    "/../escaped.bak",
-                ]
-            )
-            self.assertNotEqual(rc_bad_bak, 0)
-            self.assertFalse((root / "escaped.bak").exists())
+            for bad_suffix in ("/../escaped.bak", "\\..\\escaped.bak"):
+                rc_bad_bak, _o, _err_bak = run_cli(
+                    [
+                        "--root",
+                        str(root),
+                        "--ledgers",
+                        "paper",
+                        "--apply",
+                        "--backup",
+                        "--backup-suffix",
+                        bad_suffix,
+                    ]
+                )
+                self.assertNotEqual(rc_bad_bak, 0)
+                self.assertFalse((root / "escaped.bak").exists())
+
+            for bad_rel in ("../outside_intro.md", "chapters\\01_intro.md"):
+                with self.assertRaises(ValueError):
+                    relocator._resolve_under_root(root, bad_rel)
 
             with tempfile.TemporaryDirectory() as outside_tmp:
                 outside_md = Path(outside_tmp) / "outside_intro.md"
-                outside_md.write_bytes((root / CH01_ZH).read_bytes())
+                saved_bytes = (root / CH01_ZH).read_bytes()
+                outside_md.write_bytes(saved_bytes)
                 (root / CH01_ZH).unlink()
-                (root / CH01_ZH).symlink_to(outside_md)
-                rc_sym, _o2, err_sym = run_cli(["--root", str(root), "--ledgers", "paper", "--check"])
-                self.assertEqual(rc_sym, 1)
-                self.assertTrue(err_sym)
+                symlink_created = False
+                try:
+                    (root / CH01_ZH).symlink_to(outside_md)
+                    symlink_created = True
+                except (OSError, NotImplementedError) as exc:
+                    # Unprivileged Windows accounts without SeCreateSymbolicLinkPrivilege
+                    # raise WinError 1314; POSIX and privileged Windows runners must NEVER skip.
+                    if is_posix or getattr(exc, "winerror", None) != 1314:
+                        raise
+                    (root / CH01_ZH).write_bytes(saved_bytes)
+
+                if symlink_created:
+                    rc_sym, _o2, err_sym = run_cli(
+                        ["--root", str(root), "--ledgers", "paper", "--check"]
+                    )
+                    self.assertEqual(rc_sym, 1)
+                    self.assertTrue(err_sym)
+                else:
+                    real_resolve = Path.resolve
+                    escaped_target = real_resolve(outside_md)
+                    target_ch01 = root.resolve() / Path(CH01_ZH)
+
+                    def fake_resolve(self_path: Path, *args: object, **kwargs: object) -> Path:
+                        if self_path == target_ch01:
+                            return escaped_target
+                        return real_resolve(self_path, *args, **kwargs)
+
+                    with mock.patch.object(Path, "resolve", fake_resolve):
+                        rc_sym, _o2, err_sym = run_cli(
+                            ["--root", str(root), "--ledgers", "paper", "--check"]
+                        )
+                    self.assertEqual(rc_sym, 1)
+                    self.assertTrue(err_sym)
 
     def test_claim_locations_dict_schema_relocated_cleanly(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -731,6 +796,15 @@ class TestRelocateEvidenceLines(unittest.TestCase):
                 updated["claims"][0]["reading_sha256"],
                 independent_claim_digest(updated["claims"][0]),
             )
+
+    def test_windows_nt_mode_and_unprivileged_symlink_fallback_simulation(self) -> None:
+        win_perm_err = OSError(1314, "A required privilege is not held by the client")
+        win_perm_err.winerror = 1314  # type: ignore[attr-defined]
+        with (
+            mock.patch.object(self, "_is_posix_fs", return_value=False),
+            mock.patch.object(Path, "symlink_to", side_effect=win_perm_err),
+        ):
+            self.test_posix_permissions_preserved_and_traversal_or_symlink_escape_blocked()
 
 
 if __name__ == "__main__":
