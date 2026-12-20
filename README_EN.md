@@ -31,6 +31,42 @@ The [English site](site_en/index.html) and [Chinese site](site/index.html) bundl
 
 ---
 
+## Pick Your Starting Point: Three-Track Entry
+
+To help readers choose a starting point in 30 seconds, the book organizes its **Track A–D** study routes into **three top-level entry tracks**:
+
+| Entry Track | Audience & Time | Maps to Track A–D | Starting Point & Core Route |
+| :--- | :--- | :--- | :--- |
+| **Track 1 · Quick Panorama & Selection** | Product/system architects, engineering leads, and newcomers (**2–3 hours**) | `Track A` starter | Browser audition [Lab 1](assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) & [Lab 4](assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) → [`00a` Quickstart](chapters_en/00a_quickstart.md) → [Ch01](chapters_en/01_problem-definition.md) & [`§1.4.5` Metric/License Card](chapters_en/01_problem-definition.md#sec-1-4-5) → [Ch04](chapters_en/04_multistream-omni-architectures.md) → [Ch11](chapters_en/11_full-duplex-dialogue.md)–[Ch12](chapters_en/12_voice-agent-engineering.md) → [Ch14](chapters_en/14_evaluation-benchmarks-selection.md) |
+| **Track 2 · Systematic Core Spine** | Beginners, students, and speech or text-LLM engineers (**no GPU required**) | `Track B` + `Track C` skips | [`00a`](chapters_en/00a_quickstart.md) → [Ch00](chapters_en/00_math-foundations.md) (**Gates 1A → 1B**; use the Dual-Background Skip Table) → [Ch01](chapters_en/01_problem-definition.md)–[Ch04](chapters_en/04_multistream-omni-architectures.md) → [Ch05](chapters_en/05_asr-translation-speaker.md)–[Ch06](chapters_en/06_tts-speech-generation.md) → **Part III causal order: [Ch09](chapters_en/09_data-engineering-and-multimodal-pretraining.md) → [Ch11](chapters_en/11_full-duplex-dialogue.md) → [Ch10](chapters_en/10_sft-preference-and-audio-rl.md) → [Ch12](chapters_en/12_voice-agent-engineering.md) → [Ch13](chapters_en/13_streaming-serving-edge.md)–[Ch14](chapters_en/14_evaluation-benchmarks-selection.md)** |
+| **Track 3 · Frontier Research & Production** | Researchers, post-training/serving specialists, and production teams | `Track D` + `HB-00`–`HB-07` | [Ch07](chapters_en/07_audio-understanding-reasoning.md)–[Ch08](chapters_en/08_music-sfx-av-generation.md) & [Ch15](chapters_en/15_spatial-array-enhancement-bridge.md)–[Ch19](chapters_en/19_clinical-neuro-and-scientific-acoustics.md) + [Appendix C](chapters_en/22_appendix-advanced-math.md) → **[8 Layer-2/3 Handbooks](codes/chapters/ch00/research_en/README.md)** (`251` SHA-pinned repos) → **[HB-07 End-to-End Capstone](codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md)** |
+
+### Track 1 · Quick Panorama & Architecture Selection (2–3 hours)
+
+Build intuition, metric rulers, and trade-off boundaries before touching derivations:
+
+1. **Listen First & Quick Run**: Audition [Lab 1](assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) (Mel/RVQ bitrate vs. Mandarin tone collapse) and [Lab 4](assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) (`1,150 ms` cascade vs. `320 ms` full-duplex and cafe barge-in) in the browser, then run [`00a` Quickstart](chapters_en/00a_quickstart.md) in pure NumPy in 15 minutes.
+2. **One-Page Rulers & Cost Ledger**: Read [Chapter 1](chapters_en/01_problem-definition.md) for the 5 model classes, $6{,}000\times$ rate ladder, Paradigms A–F, Voice Tax, and the **[`§1.4.5` 11-Metric & 4-Layer License Quick-Reference Card](chapters_en/01_problem-definition.md#sec-1-4-5)**.
+3. **Architecture & Selection**: Skim [Chapter 4](chapters_en/04_multistream-omni-architectures.md) (multi-stream Delay Pattern & Thinker–Talker) → [Chapters 11](chapters_en/11_full-duplex-dialogue.md)–[12](chapters_en/12_voice-agent-engineering.md) (full-duplex & Voice Agent cost/latency) → [Chapter 14](chapters_en/14_evaluation-benchmarks-selection.md) (4 evaluation red lines, `L01–L25` license audit & Pareto selection tree).
+
+### Track 2 · Zero-Basis Systematic Core Spine (No GPU Required)
+
+Progress from raw waveforms to real-time Voice Agents with math introduced right before use:
+
+1. **Foundations & Skip Table**: After [`00a`](chapters_en/00a_quickstart.md), work through [Chapter 0](chapters_en/00_math-foundations.md): **Gate 1A** covers sampling, Gibbs ringing, uniform PCM integral SQNR, and Gibbs' inequality/KL; **Gate 1B** covers STFT, Hann NOLA/COLA, 10-layer SEANet receptive fields, $2\times 2$ attention/GQA, 1D RoPE, and [`§0.2.6` minimal MDP importance sampling](chapters_en/00_math-foundations.md#sec-0-2-6). DSP or pure-text LLM engineers can jump via `Ch00`'s Dual-Background Skip Table (`Track C`).
+2. **Representations, Backbones & Generation**: Study [Chapters 1–4](chapters_en/02_acoustic-frontends-ssl.md) (front-ends, RVQ/FSQ codecs, multi-stream & Thinker–Talker omni backbones) and [Chapters 5–6](chapters_en/05_asr-translation-speaker.md) (streaming ASR/ST & OT-CFM TTS, deriving Gates 2a–2b just in time).
+3. **Explicit Part III Causal Order**: Read **[`Ch09` Data & Pretraining](chapters_en/09_data-engineering-and-multimodal-pretraining.md) → [`Ch11` Full-Duplex Turn-Taking & 5-State Machine](chapters_en/11_full-duplex-dialogue.md) → [`Ch10` Multimodal SFT, GRPO/GSPO & DuplexPO Audio RL](chapters_en/10_sft-preference-and-audio-rl.md) → [`Ch12` Voice Agent Engineering](chapters_en/12_voice-agent-engineering.md) → [`Ch13`](chapters_en/13_streaming-serving-edge.md)–[`Ch14` Streaming Quantization & Evaluation](chapters_en/14_evaluation-benchmarks-selection.md)**. Reading Chapter 11's full-duplex dynamics before Chapter 10 `§10.5` (`DuplexPO` / `FCDR`) removes forward-reference friction.
+
+### Track 3 · Frontier Research & Production (`Track D` + `HB-00`–`HB-07`)
+
+Built for paper reproduction, source anatomy, multi-GPU post-training, and live deployment:
+
+1. **Understanding, Generation & Frontier Extensions**: Read [Chapters 7–8](chapters_en/07_audio-understanding-reasoning.md) (Audio Reasoning & AV DiT) and [Chapters 15–19](chapters_en/15_spatial-array-enhancement-bridge.md) (Spatial FOA Arrays, Diffusion Audio LMs, Watermarking/Safety, Avatars/Audio-VLA & Scientific Acoustics), paired with [Appendix C (Chapter 22)](chapters_en/22_appendix-advanced-math.md) Gate 3 proofs.
+2. **Eight Layer-2/3 Handbooks (`251` SHA-Pinned Repos)**: [HB-00 Index](codes/chapters/ch00/research_en/README.md), [HB-01 Codec Anatomy](codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md), [HB-02 ASR/TTS/Omni Recipes](codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md), [HB-03 `ms-swift` / `verl-omni` SFT & RL](codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md), [HB-04 `MiniCPM-o 4.5` / `llama.cpp-omni` / `Gander` Serving](codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md), [HB-05 338 Exercises & 112 WAVs](codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md), and [HB-06 Corpora & License Ledgers](codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md).
+3. **End-to-End Capstone**: Open **[HB-07](codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md)** for Workshop 1 (sub-400 ms WebRTC Voice Agent with MCP and phantom-context rollback) and Workshop 2 (bilingual data curation, Omni LoRA SFT, and quantized deployment).
+
+---
+
 ## Listen First: Zero-Install Audio Contrasts & 6 Browser Labs
 
 Before installing Python or downloading weights, hear the real acoustic bottlenecks of speech and omni models directly in your browser:
@@ -110,6 +146,8 @@ Raw microphones emit 16,000–48,000 samples per second, while spoken human mean
 | **Full-Duplex, Data, RL & Serving** | Ch. 9–14 | Pretraining, post-training, duplex dialogue, agents, serving and evaluation | [09 Data & Pretraining](chapters_en/09_data-engineering-and-multimodal-pretraining.md) · [10 SFT & RL](chapters_en/10_sft-preference-and-audio-rl.md) · [11 Full-Duplex](chapters_en/11_full-duplex-dialogue.md) · [12 Voice Agent](chapters_en/12_voice-agent-engineering.md) · [13 Edge Serving](chapters_en/13_streaming-serving-edge.md) · [14 Selection](chapters_en/14_evaluation-benchmarks-selection.md) |
 | **Frontier Extensions & Appendices** | Ch. 15–19, App. A/B/C | Spatial mic arrays, continuous & diffusion LMs, safety & watermarks, avatars/VLA, clinical, neural and industrial acoustics; notation, triage & Gate 3 | [15 Spatial](chapters_en/15_spatial-array-enhancement-bridge.md) · [16 Diffusion LM](chapters_en/16_continuous-and-diffusion-audio-lm.md) · [17 Safety](chapters_en/17_safety-watermarking-privacy.md) · [18 Embodied AV](chapters_en/18_embodied-av-avatars-gui-agents.md) · [19 Vertical](chapters_en/19_clinical-neuro-and-scientific-acoustics.md) · [App. A](chapters_en/20_appendix-symbols-math.md) · [App. B](chapters_en/21_appendix-guide.md) · [App. C](chapters_en/22_appendix-advanced-math.md) |
 | **Source & Capstone Handbooks** | `HB-00`–`HB-07` (8 guides) | Codec & model source analyses, GPU SFT/RL recipes, streaming serving, exercises & WAV catalog, benchmarks & capstone workshop | [HB-00 Index](codes/chapters/ch00/research_en/README.md) · [HB-01](codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md) · [HB-02](codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) · [HB-03](codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) · [HB-04](codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md) · [HB-05](codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md) · [HB-06](codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md) · [HB-07 Capstone](codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) |
+
+> **Mapping to the Three-Track Entry above**: **Track 1 (Quick Panorama)** starts from **Track A**; **Track 2 (Systematic Core Spine)** covers **Track B** plus **Track C** skips using the Part III causal order **`Ch09 → Ch11 → Ch10 → Ch12 → Ch13–Ch14`**; **Track 3 (Frontier Research & Production)** maps to **Track D** and `HB-00`–`HB-07`.
 
 Every entry point uses the same four canonical study tracks (see full step-by-step plans in [Overview Section 3](chapters_en/00_overview.md) and [Appendix B §21.1](chapters_en/21_appendix-guide.md#sec-21-1)):
 

@@ -2,6 +2,8 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/22_appendix-advanced-math.md)
 
+> **实战手册与互动实验联动**：参照 [HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) 了解 `verl-omni` 与 `ms-swift` 分布式 GRPO/GSPO 配方，在 [HB-05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md) 查阅 `appendix_c` 零 GPU 验证套件；同时用 [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html) 验证流匹配 ODE 轨迹界，[Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html) 诊断 GRPO 零方差坍缩与 DiffRO，以及 [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html) 演练 Hessian 混合精度量化与三维 FOA 有源声强指南针。
+
 第 0 章的关卡 1A 与 1B 介绍信号采样、时频变换、注意力与位置编码。第 3～6 章在关卡 2a 与 2b 进一步展开神经量化、CTC 对齐和最优传输流匹配，支撑第 1～14 章的主线学习。但在深入第 10 章的音频强化学习、第 13 章的异构混合精度量化、第 14 章的分布评测距离、第 15 章的空间全景声旋转、第 16 章的吸收态离散扩散以及第 11～12 章的排队论尾延迟与轮次风险模型时，读者常需看透核心定理背后的零跳步证明与方差边界。
 
 本附录的六个专题构成关卡 3 的进阶数学工具箱。首遍可先读主线章节，需要推导或修改目标函数时再回到对应小节。每节从直觉和手算例出发，展开证明，再用 E22-01～E22-06 检查成立条件和退化边界。

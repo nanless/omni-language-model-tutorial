@@ -63,7 +63,7 @@ Never invert stages—downstream digests (`MANIFEST.json`, PNG `tEXt`, HTML asse
 | `scripts/vendor/mathjax-3.2.2/**` (EVERY non-dotfile, incl. `README*.md`), `scripts/publication_inputs.py`, `chapters{,_en}/*.md`, `figures{,_en}/*.png`, `scripts/book_manifest.json`, `scripts/build_site.py`, `scripts/build_markdown_helpers.py`, `scripts/inline_layout.js` | **BOTH `site{,_en}/` AND `dist/*.pdf`** |
 | `scripts/build_pdf.py`, `scripts/build_pdf_en.py`, `scripts/pdf_optimize.py`, `scripts/pdf_input_identity.py`, `scripts/pdf_math.js` | **ONLY `dist/*.pdf`** (no site rebuild) |
 | `scripts/build_site_en.py` | **ONLY `site_en/`** (no `site/` or PDF rebuild) |
-| `codes/chapters/ch00/research{,_en}/*.md` (ALL 8 handbooks, incl. `research{,_en}/README.md` / `hb00`) | **ONLY `site{,_en}/`** (no PDF rebuild required) |
+| `codes/chapters/ch00/research{,_en}/*.md` (ALL 8 handbooks, incl. `research{,_en}/README.md` / `hb00`), `scripts/site_search.py`, `docs/glossary.md` | **ONLY `site{,_en}/`** (rebuilds top-bar pages + `search_index.js` & `site_search.js`; no PDF rebuild required) |
 | `scripts/course_home{,_en}/{index.html,home.css,home.js}` | **BOTH `site{,_en}/` AND portable course intros (`assets/readme/course-intro{,-en}.html`)** checked by `export_portable.py --check` |
 | `docs/*.md`, `README*.md`, `AGENTS*.md`, `COVERAGE*.md`, `THIRD_PARTY*.md`, `.agents/skills/*`, `.github/workflows/*` | **NEITHER** site NOR PDF digests |
 

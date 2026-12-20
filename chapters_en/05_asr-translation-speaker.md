@@ -10,6 +10,8 @@ Turning waveforms into production-ready text demands far more than acoustic mode
 
 > **Prerequisites & Dual-Track Reading Guide**: This chapter belongs to **Gate 2b** and assumes familiarity with Chapters 0–4. [§5.1.1](#sec-5-1-1) introduces CTC. On a first pass, read the core track and skip subsections marked `[★★ Advanced]`. All pure-NumPy, zero-GPU kernels live in [`ctc_rnnt_beam.py`](../codes/chapters/ch05/core/ctc_rnnt_beam.py) and [`s2st_waitk_diarize.py`](../codes/chapters/ch05/core/s2st_waitk_diarize.py), with 20 runnable exercises in [`chapter05_experiments.py`](../codes/chapters/ch05/chapter05_experiments.py).
 
+> **Companion Handbooks & Browser Labs**: Pair this chapter with [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) for streaming ASR encoder and decoder source anatomy; explore [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) to see how acoustic frame compression affects tonal cue preservation, and [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) to test endpointing hangover versus live streaming speech turnaround latency.
+
 > **Minimal Operational Metric Box #2 (Quick Lookup; Full Tables & Pitfalls in Chapter 14)**
 >
 > - **Word / Character Error Rate (used immediately in §§5.1–5.2)**: $\mathrm{WER} = (N_S + N_D + N_I)/N\ (\downarrow)$ and $\mathrm{CER}\ (\downarrow)$, defined from substitutions, deletions, and insertions divided by reference length $N$ (kept distinct from Chapter 3 discriminator $\mathcal{D}_\phi$). Cross-model comparisons require identical casing, punctuation, and disfluency normalizers (`→ Chapter 14`).

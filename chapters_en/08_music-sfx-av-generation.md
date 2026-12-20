@@ -8,6 +8,8 @@ Chapters 5–7 covered speech recognition, speech synthesis, and audio understan
 
 > **Prerequisites & Dual-Track Reading Guide**: This chapter belongs to **Gate 2b** and assumes [Chapter 0](00_math-foundations.md)'s STFT/Mel and attention/RoPE, [Chapter 6 §6.2](06_tts-speech-generation.md#sec-6-2)'s OT-CFM straight flows, Euler/Midpoint ODE solvers, and CFG, plus Chapter 3's continuous VAEs and neural codecs. The **core required track** covers §8.1, §8.2.1–§8.2.2, **§8.3 (V2A Foley & Native Joint Audio-Video Generation)**, §8.4, and §8.5; on a first pass, readers need only skip `[★★ Advanced]` §8.2.3. All 16 pure-NumPy, zero-GPU verification experiments reside in [`chapter08_experiments.py`](../codes/chapters/ch08/chapter08_experiments.py).
 
+> **Companion Handbooks & Browser Labs**: Check [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) for generative backbone source anatomy and [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md) for music and SFX dataset licensing boundaries; compare OT-CFM straight ODE trajectories against curved paths and high-CFG metallic overshoot in [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html?lang=en), and verify 3D `TMRoPE` audio-video frame synchronization in [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en).
+
 > **Minimal Operational Metric Box #3 (Music, SFX, Audio-Video Generation, and Separation)**: Anchor the five operational metrics recurring throughout this chapter; full definitions, splits, and the four Audio Evaluation Red Lines appear in **Chapter 14** and **Appendix C §22.3**.
 >
 > | Metric | Direction | Minimal Operational Meaning | Engineering Red-Line Note |

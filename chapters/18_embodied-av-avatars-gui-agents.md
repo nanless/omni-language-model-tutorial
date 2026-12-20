@@ -2,6 +2,8 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/18_embodied-av-avatars-gui-agents.md)
 
+> **实战手册与互动实验联动**：阅读 [HB-04](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md) 掌握实时全双工代理循环、WebRTC 与端侧运行时，并在 [HB-07](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md) 实操 MCP 工具调用与代际栅栏语音代理工作坊；配合 [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html) 核验跨帧率 `TMRoPE` 音视频时钟对齐，在 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 仿真实时打断回滚与 V2V 时延预算。
+
 把目光从纯声音通话移向真实世界，你会发现人类交流从来不是闭着眼进行的。面对面交谈时，听者同时注视说话人的唇形起伏、微表情与手势节拍；远程协助同事排查故障时，语音指令紧密绑定在不断变化的屏幕画面与鼠标点击上；而在工厂车间或居家助老场景里，机械臂要一边听清“快停下”的急呼，一边借由指尖接触声辨别卡扣是否扣紧、杯子是否打滑。
 
 前十七章依次打通了从波形编解码、全模态主干、全双工对话、生产 Voice Agent 到安全合规的完整链条。本章进入第四部分第四篇扩展专题——**实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA**。全章由一条贯穿物理层与模型层的统一主线收束：**多时钟音频驱动同步接口（Multi-Clock Audio-Driven Synchronization Interfaces）**。

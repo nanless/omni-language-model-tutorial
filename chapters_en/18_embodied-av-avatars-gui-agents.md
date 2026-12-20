@@ -2,6 +2,8 @@
 
 🌐 [简体中文](../chapters/18_embodied-av-avatars-gui-agents.md) ｜ **English**
 
+> **Companion Handbooks & Browser Labs**: Read [HB-04](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md) for real-time duplex agent loops, WebRTC, and edge runtimes, and [HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) for the MCP tool-calling and generation-fenced Voice Agent workshop; verify cross-rate `TMRoPE` audiovisual clock alignment in [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en), and simulate live barge-in rollback and V2V latency budgets in [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en).
+
 Shift your gaze from audio-only phone calls to the physical world, and it becomes obvious that human communication rarely happens with our eyes closed. In face-to-face conversation, listeners simultaneously track lip articulation, micro-expressions, and rhythmic hand gestures.
 
 When troubleshooting a teammate's computer remotely, spoken instructions stay tightly anchored to a shifting screen and mouse clicks. On a factory floor or in eldercare robotics, a manipulator arm must catch an urgent "Stop!" while also listening through fingertip contact sound to hear whether a snap-fit latch has clicked home or a glass is slipping.

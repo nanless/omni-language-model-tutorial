@@ -4,6 +4,8 @@
 
 > **前置门槛与双轨阅读指引**：本章属于 **关卡 1A + 2b（Gate 1A+2b）**，默认读者已了解第 0 章的基础概率、线性代数与信息论概念，并熟悉第 3～13 章（含[第 9 章](09_data-engineering-and-multimodal-pretraining.md)数据工程）的核心流程。本章是一门面向工程落地与初学者的**评测与选型方法论课**，聚焦“如何识破失真榜单、如何手算核心指标、如何穿透四层开源许可、如何用硬约束帕累托选型”；全书 88 项语料/基准全谱、完整 SOTA 细表与 251 仓许可台账统一归档于 Layer-2 参考手册 [**`HB-06`**](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)、快照 [`2026-12.json`](../reports/snapshots/2026-12.json) 与证据复核清单 [`evidence-review.md`](../docs/evidence-review.md)。正文采用双轨编排：**§14.1～§14.6** 为工程必修主干，首遍阅读可跳过标有 `[★★ 进阶选读]` 的 **§14.7**。全部 16 道零 GPU 验证代码位于 [`chapter14_experiments.py`](../codes/chapters/ch14/chapter14_experiments.py)。
 
+> **实战手册与互动实验联动**：配合 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 查验基准勘误与许可限制，在 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 分析端到端 V2V 时延瀑布图与咖啡馆误打断测试，并在 [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html) 评估 50k 步量化盲区及单 GPU 并发 Pareto 权衡。
+
 在前十三章里（含第 9 章数据工程），我们依次拆解了听觉前端、神经编解码器、全模态主干、语音识别与合成、通用音频推理、全双工对话、强化学习与流式部署。当工程团队真正要把一套语音或全模态系统推向生产时，最棘手的问题往往不再是“能否跑通一次演示”，而是三个冷峻的现实追问：如何审计评测数据污染与分片泄漏、如何辨别真伪难分的榜单分数、以及怎样在延迟、成本、精度与法律合规的四重硬约束下做出经得起复盘的选型决策。
 
 在语音与音频人工智能领域，失真的评测比没有评测更具误导性。一份忽略文本归一化口径的词错率表格，能凭空抹掉数个百分点的格式错误；一段跨听测面板拼凑的绝对平均意见分（MOS），可能仅仅反映听评员的参考锚点漂移；一款仓库首页写着宽松代码许可的零样本合成模型，其权重可能因训练语料条款而无法合法商用。

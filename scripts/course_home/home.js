@@ -5,6 +5,7 @@
     if (rawHref && !rawHref.startsWith("#")) {
       const sharedAnchors = new Set([
         "course-home",
+        "course-three-tracks",
         "course-cases",
         "course-tasks",
         "course-labs",

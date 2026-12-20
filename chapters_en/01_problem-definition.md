@@ -20,6 +20,7 @@ Third, we trace the 2021–2026 evolution and classify all systems into six para
 | Audio-Text Rate Mismatch & Attention/KV Explosion ([§1.2](#sec-1-2)) | Eq. (1-2)–Eq. (1-7) | Fig. 6, Fig. 7 | [`E01-02`](#e01-02)–[`E01-06`](#e01-06) |
 | Six Architectural Paradigms (A–F) & Evolution ([§1.3](#sec-1-3)) | Eq. (1-8) | Fig. 94 | [`E01-07`](#e01-07) |
 | Latency Metrics (`RTF`/`TTFA`/`V2V`) & Voice Tax ([§1.4](#sec-1-4)) | Eq. (1-9)–Eq. (1-14) | Fig. 8 | [`E01-08`](#e01-08)–[`E01-12`](#e01-12) |
+| 11 Core Evaluation Metrics & 4-Layer License Quick Card ([§1.4.5](#sec-1-4-5)) | Bridges Eq. (1-9) & Ch. 14 Eq. (14-9) | Figs. 65–68 (Ch. 14) | Full audit: Ch. 9 / Ch. 14 / HB-06 |
 
 ---
 
@@ -459,6 +460,51 @@ Read Figure 8 in three steps to see how both layers compound on hard reasoning:
 Four mitigation strategies have emerged in response: decoupled or frozen Thinker–Talker backbones (Qwen3-Omni, Freeze-Omni), Inner Monologue and text-interleaved scaffolding (Moshi, GLM-4-Voice), representation- and behavior-level audio RL—such as TARS (`arXiv:2601.05543`), R1-AQA, and Audio-Reasoner (Chapters 7 & 10)—and fast/slow dual-speed asynchronous reasoning (fast conversational acknowledgment paired with background slow thinking; Chapter 12).
 
 > **Failure Boundary**: Voice Tax surfaces mainly in multi-step symbolic reasoning and strict-constraint tasks. In empathetic dialogue, ambient sound recognition, and casual spoken chat, native speech models outperform text cascades in naturalness and paralinguistic understanding. Full eight-element benchmark reporting and the four audio evaluation red lines are detailed in Chapter 14.
+
+<a name="sec-1-4-5"></a>
+
+### 1.4.5 Book-Wide Evaluation Metrics & Four-Layer License Quick-Reference Card
+
+Before diving into architecture design, data recipes, and benchmark experiments, keep two quick-reference rulers at hand. The first calibrates the 11 evaluation metrics that recur throughout the book alongside their statistical and protocol traps; full audit details live in [Chapter 14 §14.2–§14.3, §14.7](14_evaluation-benchmarks-selection.md#sec-14-2) and [Chapter 10 §10.5.1](10_sft-preference-and-audio-rl.md#sec-10-5-1). The second flags commercial licensing blockers early; see the full four-layer audit in [Chapter 9 §9.2](09_data-engineering-and-multimodal-pretraining.md#sec-9-2), [Chapter 14 §14.5](14_evaluation-benchmarks-selection.md#sec-14-5), and [HB-06 §3](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md).
+
+#### Part 1: 11 High-Frequency Evaluation Metrics & Red-Line Traps
+
+| Metric (Dir. / Range) | Definition & Physical Meaning | Typical Reference Scale | Protocol Trap & Red-Line Warning |
+| :--- | :--- | :--- | :--- |
+| **`WER`** ($\downarrow$, `%`, unbounded) | Word edit rate $(N_S + N_D + N_I)/N_{\mathrm{ref}}$ measuring word-level recognition errors | Clean English conversational `< 3%` (near human parity); noisy/far-field `5%–15%`; silence hallucination loops can exceed `100%` | Mismatched text normalizers shift standard English benchmarks by `2–4 pp` and one-sided abbreviation/number mismatches by `10–25+ pp` (see `E14-02`) |
+| **`CER / MER`** ($\downarrow$, `%`) | Character Error Rate (CJK without word spaces) and Mixed Error Rate (CJK characters + English whole words for code-switching, Ch. 5 `§5.2.5`) | Clean Mandarin `< 2%–4%` | Applying space-delimited `WER` to Chinese or intra-sentence Mandarin–English code-switching distorts error accounting |
+| **`RTF` (`RTF_hop`) & `RTFx`** (`RTF` $\downarrow$, `RTFx` $= 1/\mathrm{RTF}$ $\uparrow$) | Compute time divided by newly advanced hop duration $T_{\mathrm{proc}} / T_{\mathrm{hop}}$ (Eq. `1-9`) | Sustainable streaming requires `RTF <= 1.0` (production concurrency headroom `<= 0.5`) | Dividing by overlapping window length $T_{\mathrm{win}}$ (`RTF_win`) or hiding non-causal lookahead $N_{\mathrm{look}} > 0$ (Red Line 3) |
+| **`PESQ` (`PESQ-WB`)** ($\uparrow$, MOS-LQO `1.02`–`4.64`; raw `-0.5`–`4.5`) | ITU-T P.862.2 wideband `16 kHz` full-reference perceptual waveform quality for codecs and speech enhancement | `>= 3.2` clean wideband; `~2.2–2.5` noticeable codec or telephony degradation | Invalid on generative or flow-matching TTS without time-aligned waveform phase, and blind to content above `8 kHz` |
+| **`STOI` / `ESTOI`** ($\uparrow$, `0.0` to `1.0`) | Short-Time Objective Intelligibility measuring frame-envelope correlation against a clean reference | `>= 0.92` crisp intelligibility; `< 0.75` heavy masking or slurring | Requires a time-aligned ground-truth reference and measures intelligibility rather than naturalness or speaker timbre |
+| **`MOS` & `CMOS`** ($\uparrow$, MOS `1–5` ACR; CMOS `-3` to `+3`) | Human listening naturalness rating (absolute category rating vs. side-by-side comparison) | Studio human recordings typically land around `4.2–4.6` within a panel | Red Line 1: never subtract or rank absolute `MOS` across different papers or listener panels (`0.5–0.8` pt anchor drift); require same-panel blind `CMOS`, `MUSHRA` (`0–100`), or Bradley–Terry Arena CIs (Ch. 14 `§14.7`) |
+| **`UTMOS`** ($\uparrow$, `1–5`) | Neural MOS predictor for fast, zero-human-cost screening of gross vocoder artifacts | Useful for triaging low-scoring failures; unreliable near the ceiling | Red Line 2: saturates and can rank-invert above `~4.1`, rewarding over-smoothed flat prosody over expressive breath and pitch dynamics |
+| **`SIM-o`** ($\uparrow$, `[-1, 1]`) | Speaker-embedding cosine similarity (WavLM-TDNN / ECAPA-TDNN) against the **original raw prompt** | `>= 0.70–0.75` strong speaker match; `< 0.55` audible timbre drift | Scores computed with different speaker verification backbones or prompt durations are not directly comparable |
+| **`SIM-r`** ($\uparrow$, `[-1, 1]`) | Speaker-embedding cosine similarity against the **codec-resynthesized prompt** | Measures acoustic LM fidelity relative to its own codec ceiling | Shared codec coloration inflates `SIM-r` above `SIM-o` (e.g., `+0.117` in `E20-10`); cross-model voice-cloning leaderboards must report `SIM-o`, never `SIM-r` |
+| **`FAD` & `FAD_∞`** ($\downarrow$, `>= 0`) | Fréchet Audio Distance between real and generated embedding Gaussians (`0` = identical moments) | Lower indicates closer distributional realism and diversity | Finite test sets suffer severe positive $1/n$ sample bias (use asymptotic `FAD_∞` extrapolation); legacy `16 kHz` VGGish ignores content above `8 kHz` (pair `44.1/48 kHz` music with CLAP or EnCodec latents) |
+| **`FCDR` (with `TOR` $\downarrow$ / `BAR` $\uparrow$)** (`FCDR` $\uparrow$) | Factorized Conversational Dynamics Reward (Ch. 10 `§10.5.1`) scoring full-duplex turn-taking inside dynamics-critical windows across four orthogonal terms: turn-onset timing error $\lvert e \rvert$, barge-in tail latency $n_{\mathrm{tail}}$ (target `<= 150–200 ms`), backchannel restraint, and low extra chatter; paired with Pause Take-Over Rate (`TOR`) and Backchannel Resumption (`BAR`) | Apply inside dynamics-critical windows alongside semantic fidelity constraints | Optimizing turn speed globally without critical-window masking erodes semantic reasoning (`DuplexPO`, Ch. 10 `§10.5.1`) |
+
+#### Part 2: Four-Layer Open-Source License Veto Model (`L1–L4`) & Four Trap Archetypes
+
+A green `MIT` or `Apache-2.0` badge on a GitHub README does **not** clear a speech or omni system for commercial production. Under the **Four-Layer Weakest-Link Veto Model** (Ch. 14 Eq. `14-9`), $R_{\mathrm{sys}} = \max_m \max_{l \in \{\mathrm{L1, L2, L3, L4}\}} r_{m,l}$, where $m$ iterates over every model and dependency in the stack. The audit fails closed whenever any layer is unverified or restricted.
+
+- **`L1` Code License**: source scripts, training frameworks, and inference kernels.
+- **`L2` Weight License**: pretrained or fine-tuned checkpoint terms, verified **per size and per variant**.
+- **`L3` Training-Data Inheritance**: non-commercial or unconsented corpora that taint derived acoustic weights.
+- **`L4` Embedded Dependencies & Runtime Lock-In**: bundled third-party models, viral copyleft wrappers, or platform-locked runtimes.
+
+The table below distills the four high-risk `L01–L25` license trap archetypes verified against Chapter 14 `§14.5.2` and HB-06 `§3`:
+
+| Trap Archetype (Entries) | Mechanism & Risk Pattern | Verified Representative Examples & Clean Alternatives |
+| :--- | :--- | :--- |
+| **① Same-Repo Size/Variant Split & Research-Only Checkpoints** (`L01–L04, L06, L12, L20–L22`) | Permissive top-level code (`MIT`/`Apache-2.0`), or one model size is commercial while sibling weights remain `NC` or research-only | `Qwen2.5-Omni-7B` (`Apache-2.0`) vs. `Qwen2.5-Omni-3B` (research-only `NC`); `Voxtral-4B-TTS` non-commercial weight clause; `EnCodec / AudioCraft / MMAudio` (`CC-BY-NC-4.0` weights); `SongBloom` (`MIT-NC`) |
+| **② Training-Corpus Non-Commercial Contamination** (`L05, L14, L19, L24`) | Permissive code trained on `CC-BY-NC` wild speech or broadcast SFX; missing root `LICENSE` defaults to All-Rights-Reserved under copyright law | `F5-TTS`, `Spark-TTS`, `X-Codec2` (original `Emilia` `CC-BY-NC-4.0`) vs. commercial rebuilds on `Emilia-YODAS` (`CC-BY-4.0`); `WavCaps` BBC `NC` subset |
+| **③ Bundled Dependency, Platform Lock-In & Strong Copyleft** (`L07–L09, L11, L23`) | Permissive outer repo bundling restricted sub-weights, anti-compete clauses, or viral network copyleft | `livekit/turn-detector` restricted to LiveKit runtime; `TEN-VAD` no-edge/anti-compete clause; `LivePortrait` bundling `InsightFace` `NC` detector; `Seed-VC` (`GPL-3.0`) and `unsloth Studio` (`AGPL-3.0`) |
+| **④ Revenue/ARR Caps, Geographic Exclusions & Custom AUPs** (`L10, L13, L15–L18, L25`) | Commercial use permitted only below strict revenue ceilings or outside excluded territories | `LTX-2` (`< USD 10M`) / `LFM2-Audio` (`<= USD 10M` ARR cap); `Stable Audio Open` (`< USD 1M` revenue cap); `HunyuanVideo-Foley` EU/UK/KR exclusions; `Gemma 3n` custom terms vs. clean `Apache-2.0` `Gemma 4` (native audio in `E2B/E4B/12B Unified` only) |
+
+> **Deployment Check**
+>
+> - Before ranking audio or speech models across papers, verify four aligned denominators: text normalizer, embedding backbone, listening panel, and `RTF_hop` step size.
+> - Before shipping any checkpoint to production, log all four license layers (`L1–L4`) with pinned snapshots; a single green `MIT` or `Apache-2.0` badge never clears the full stack.
 
 ---
 

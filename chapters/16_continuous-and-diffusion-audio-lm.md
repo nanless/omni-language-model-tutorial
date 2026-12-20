@@ -2,6 +2,8 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/16_continuous-and-diffusion-audio-lm.md)
 
+> **实战手册与互动实验联动**：衔接 [HB-01](../codes/chapters/ch00/research/01_codecs_and_tokenizers.md) 对比离散码本与连续潜在空间接口，在 [HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) 查阅扩散与流匹配训练配方；在 [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html) 观察连续 OT-CFM 流轨迹与欧拉步数误差，在 [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html) 调试偏好与奖励对齐方差。
+
 回望第 3～8 章走过的技术主线，绝大多数主流语音与全模态大模型都建立在两条默契的前提之上：其一，连续声波必须先经向量量化或标量量化压成离散 token，语言模型才能用熟悉的交叉熵与 `softmax` 建模；其二，音频生成必须严格沿着时间轴从左到右逐帧自回归推进。这两条前提成就了 Mimi、Moshi、CosyVoice 与 Qwen3-Omni 等一代工程旗舰，但也同时在声学保真度、长时稳定性、并行吞吐与局部编辑能力上筑起了结构性天花板。
 
 本章作为前沿扩展专题 Ⅱ，系统剖析第 1 章确立的**范式 F（Paradigm F）**，从两个正交维度突破上述束缚。第一条路线取消离散量化瓶颈，让语言模型直接预测连续声学潜向量，代表系统为 **MELLE、Kyutai CALM / Pocket-TTS、Microsoft VibeVoice 与 OpenBMB VoxCPM2**。

@@ -127,7 +127,7 @@ body.course-page .footer-meta {
 .lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
 .lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
 .lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
-h1, h2, h3, h4, .equation-anchor, .book-figure, #main-content, a[id^="e"] { scroll-margin-top: 24px; }
+h1, h2, h3, h4, .equation-anchor, .book-figure, #main-content, a[id^="e"] { scroll-margin-top: 72px; }
 #main-content:focus { outline: none; }
 h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
 h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
@@ -271,7 +271,7 @@ p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--o
 p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
 .tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
 details.tutorial-disclosure,
-.main details:not(.sidebar-drawer) {
+.main details:not(.sidebar-drawer):not(.topnav-dropdown) {
   margin: .62rem 0 .92rem;
   padding: .62rem .95rem;
   border: 1px solid var(--line);
@@ -282,7 +282,7 @@ details.tutorial-disclosure,
   max-width: 100%;
 }
 details.tutorial-disclosure > summary,
-.main details:not(.sidebar-drawer) > summary {
+.main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary {
   position: relative;
   display: block;
   margin: -.62rem -.95rem;
@@ -297,11 +297,11 @@ details.tutorial-disclosure > summary,
   transition: background-color .14s ease, color .14s ease;
 }
 details.tutorial-disclosure > summary::-webkit-details-marker,
-.main details:not(.sidebar-drawer) > summary::-webkit-details-marker { display: none; }
+.main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary::-webkit-details-marker { display: none; }
 details.tutorial-disclosure > summary::marker,
-.main details:not(.sidebar-drawer) > summary::marker { content: ""; }
+.main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary::marker { content: ""; }
 details.tutorial-disclosure > summary::after,
-.main details:not(.sidebar-drawer) > summary::after {
+.main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary::after {
   content: "▸";
   position: absolute;
   right: .85rem;
@@ -313,30 +313,30 @@ details.tutorial-disclosure > summary::after,
   transition: transform .16s ease;
 }
 details.tutorial-disclosure[open] > summary,
-.main details:not(.sidebar-drawer)[open] > summary {
+.main details:not(.sidebar-drawer):not(.topnav-dropdown)[open] > summary {
   margin-bottom: .65rem;
   border-bottom: 1px solid rgba(28, 30, 33, .10);
   border-radius: 0 4px 0 0;
 }
 details.tutorial-disclosure[open] > summary::after,
-.main details:not(.sidebar-drawer)[open] > summary::after {
+.main details:not(.sidebar-drawer):not(.topnav-dropdown)[open] > summary::after {
   transform: translateY(-50%) rotate(90deg);
 }
 details.tutorial-disclosure > summary:hover,
-.main details:not(.sidebar-drawer) > summary:hover { background: rgba(31, 90, 146, .06); }
+.main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary:hover { background: rgba(31, 90, 146, .06); }
 details.tutorial-disclosure > summary:focus-visible,
-.main details:not(.sidebar-drawer) > summary:focus-visible {
+.main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary:focus-visible {
   outline: 2.5px solid var(--accent-warm);
   outline-offset: 2px;
 }
 details.tutorial-disclosure > summary + *,
-.main details:not(.sidebar-drawer) > summary + * { margin-top: 0; }
+.main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary + * { margin-top: 0; }
 details.tutorial-disclosure > :last-child,
-.main details:not(.sidebar-drawer) > :last-child { margin-bottom: 0; }
+.main details:not(.sidebar-drawer):not(.topnav-dropdown) > :last-child { margin-bottom: 0; }
 details.tutorial-disclosure > p.tutorial-solution-lead,
 details.tutorial-disclosure > p.tutorial-problem-lead,
-.main details:not(.sidebar-drawer) > p.tutorial-solution-lead,
-.main details:not(.sidebar-drawer) > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
+.main details:not(.sidebar-drawer):not(.topnav-dropdown) > p.tutorial-solution-lead,
+.main details:not(.sidebar-drawer):not(.topnav-dropdown) > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
 details.tutorial-hint,
 .tutorial-hint-box {
   border-color: #E7D7B9;
@@ -397,11 +397,11 @@ details.tutorial-solution-box[open] > summary { border-bottom-color: rgba(35, 11
 @media print {
   .tutorial-disclosure-toolbar { display: none !important; }
   details.tutorial-disclosure,
-  .main details:not(.sidebar-drawer) { break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3; }
+  .main details:not(.sidebar-drawer):not(.topnav-dropdown) { break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3; }
   details.tutorial-disclosure > summary,
-  .main details:not(.sidebar-drawer) > summary { break-after: avoid; page-break-after: avoid; }
+  .main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary { break-after: avoid; page-break-after: avoid; }
   details.tutorial-disclosure > summary::after,
-  .main details:not(.sidebar-drawer) > summary::after { display: none; }
+  .main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary::after { display: none; }
 }
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
@@ -420,6 +420,372 @@ details.tutorial-solution-box[open] > summary { border-bottom-color: rgba(35, 11
   .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
   .main { border: none; padding: 1.25rem 1rem 2.6rem; }
   .main, .content, #main-content, article, section, pre, .table-wrap, figure, details { min-width: 0; max-width: 100%; box-sizing: border-box; }
+}
+
+.page-col { min-width: 0; max-width: 100%; display: flex; flex-direction: column; }
+.site-topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line, #DDD7CB);
+  padding: 0.45rem 1rem; width: 100%; box-sizing: border-box;
+}
+.site-topnav {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 0.45rem 0.7rem; flex-wrap: wrap; max-width: 1200px; margin: 0 auto;
+}
+.topnav-links, .topnav-actions {
+  display: flex; align-items: center; gap: 0.32rem; flex-wrap: wrap; min-width: 0;
+}
+.topnav-link, .topnav-btn, .topnav-search-btn, .topnav-lang {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  padding: 0.3rem 0.58rem; border-radius: 7px; border: 1px solid transparent;
+  font-size: 0.85rem; line-height: 1.25; color: var(--ink, #1C1E21);
+  background: transparent; text-decoration: none; white-space: nowrap;
+  cursor: pointer; font-family: inherit;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.topnav-link:hover, .topnav-btn:hover, .topnav-search-btn:hover, .topnav-lang:hover {
+  background: var(--panel-soft, #FAF8F3); border-color: var(--line, #DDD7CB); color: var(--accent, #1F5A92);
+}
+.topnav-link[aria-current="page"], .topnav-menu-item[aria-current="page"] {
+  background: var(--panel-soft, #FAF8F3); border-color: var(--accent, #1F5A92);
+  color: var(--accent, #1F5A92); font-weight: 600;
+}
+.topnav-dropdown {
+  position: relative; display: inline-block; margin: 0; padding: 0; border: 0; background: transparent;
+}
+.topnav-btn { list-style: none; font-weight: 500; }
+.topnav-btn::-webkit-details-marker { display: none; }
+.topnav-btn::marker { content: ""; }
+.topnav-btn::after { content: "▾"; font-size: 0.72em; opacity: 0.72; margin-left: 0.1rem; }
+.topnav-dropdown[open] > .topnav-btn {
+  background: var(--panel-soft, #FAF8F3); border-color: var(--accent, #1F5A92); color: var(--accent, #1F5A92);
+}
+.topnav-menu {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 90;
+  min-width: 280px; max-width: min(390px, calc(100vw - 24px));
+  max-height: min(68vh, 440px); overflow-y: auto; padding: 0.38rem;
+  border-radius: 10px; border: 1px solid var(--line, #DDD7CB);
+  background: var(--panel, #FFFFFF); box-shadow: 0 12px 30px rgba(28, 30, 33, 0.12);
+  display: flex; flex-direction: column; gap: 0.18rem;
+}
+.topnav-dropdown[data-topnav-menu="labs"] > .topnav-menu {
+  left: auto; right: 0;
+}
+.topnav-menu-item {
+  display: flex; align-items: baseline; gap: 0.5rem;
+  padding: 0.42rem 0.55rem; border-radius: 7px; border: 1px solid transparent;
+  font-size: 0.84rem; line-height: 1.32; color: var(--ink, #1C1E21); text-decoration: none;
+}
+.topnav-menu-item:hover { background: var(--panel-soft, #FAF8F3); color: var(--accent, #1F5A92); }
+.topnav-badge {
+  flex: 0 0 auto; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
+  padding: 0.1rem 0.38rem; border-radius: 4px;
+  background: rgba(31, 90, 146, 0.1); color: var(--accent, #1F5A92);
+}
+.topnav-badge--lab { background: rgba(184, 74, 46, 0.1); color: var(--accent-warm, #B84A2E); }
+.topnav-item-title { min-width: 0; overflow-wrap: anywhere; }
+.topnav-search-btn {
+  border-color: var(--line, #DDD7CB); background: var(--panel-soft, #FAF8F3); color: var(--ink, #1C1E21);
+}
+.topnav-search-btn kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem;
+  padding: 0.05rem 0.32rem; border-radius: 4px; border: 1px solid var(--line, #DDD7CB);
+  background: var(--panel, #FFFFFF); color: var(--ink, #1C1E21);
+}
+.topnav-lang { border-color: var(--line, #DDD7CB); font-weight: 600; color: var(--accent, #1F5A92); }
+.topnav-link:focus-visible, .topnav-btn:focus-visible, .topnav-search-btn:focus-visible,
+.topnav-lang:focus-visible, .topnav-menu-item:focus-visible {
+  outline: 2.5px solid var(--accent-warm, #B84A2E); outline-offset: 2px;
+}
+@media (max-width: 920px) {
+  h1, h2, h3, h4, .equation-anchor, .book-figure, #main-content, a[id^="e"] { scroll-margin-top: 112px; }
+  .site-topbar { flex-wrap: wrap; gap: 0.38rem; padding: 0.48rem 0.75rem; }
+  .site-topnav { gap: 0.36rem; }
+  .topnav-menu,
+  .topnav-dropdown[data-topnav-menu="labs"] > .topnav-menu {
+    position: fixed; left: 12px; right: 12px; top: auto; width: auto;
+    max-width: calc(100vw - 24px); max-height: min(68vh, 440px); overflow-y: auto; z-index: 90;
+  }
+}
+@media (max-width: 639px) {
+  .topnav-search-btn kbd { display: none; }
+  .topnav-link, .topnav-btn, .topnav-search-btn, .topnav-lang { padding: 0.28rem 0.46rem; font-size: 0.81rem; }
+}
+@media print {
+  .site-topbar, .omni-search-backdrop { display: none !important; }
+}
+
+/* Offline Site Search Modal (zero-CDN, mobile-friendly, matches SITE_CSS tokens) */
+html.omni-search-open,
+html.omni-search-open body {
+  overflow: hidden;
+}
+
+.omni-search-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: max(12px, 5vh) 10px 16px;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  box-sizing: border-box;
+}
+
+.omni-search-backdrop[hidden] {
+  display: none !important;
+}
+
+.omni-search-dialog {
+  width: min(720px, calc(100vw - 20px));
+  max-height: min(82vh, 680px);
+  display: flex;
+  flex-direction: column;
+  background: var(--card, var(--surface, #ffffff));
+  color: var(--text, #0f172a);
+  border: 1px solid var(--border, #dbe3ee);
+  border-radius: 14px;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.omni-search-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border, #dbe3ee);
+  flex-shrink: 0;
+  background: var(--card, var(--surface, #ffffff));
+}
+
+.omni-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
+  line-height: 1.4;
+  padding: 8px 10px;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 8px;
+  background: var(--bg, #f8fafc);
+  color: var(--text, #0f172a);
+  outline: none;
+  box-sizing: border-box;
+}
+
+.omni-search-input:focus {
+  border-color: var(--accent, #2563eb);
+  box-shadow: 0 0 0 3px var(--accent-soft, rgba(37, 99, 235, 0.16));
+}
+
+.omni-search-clear,
+.omni-search-close {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--muted, #475569);
+  background: var(--bg, #f1f5f9);
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.omni-search-clear:hover,
+.omni-search-close:hover {
+  color: var(--text, #0f172a);
+  border-color: var(--accent, #2563eb);
+}
+
+.omni-search-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 8px 14px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-bottom: 1px solid var(--border, #e2e8f0);
+  flex-shrink: 0;
+  scrollbar-width: thin;
+}
+
+.omni-search-chip {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--muted, #475569);
+  background: transparent;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.omni-search-chip:hover {
+  border-color: var(--accent, #2563eb);
+  color: var(--text, #0f172a);
+}
+
+.omni-search-chip.is-active {
+  background: var(--accent, #2563eb);
+  border-color: var(--accent, #2563eb);
+  color: #ffffff;
+}
+
+.omni-search-status {
+  padding: 6px 14px;
+  font-size: 12px;
+  color: var(--muted, #64748b);
+  flex-shrink: 0;
+  min-height: 18px;
+}
+
+.omni-search-results {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 10px 12px;
+  box-sizing: border-box;
+}
+
+.omni-search-item {
+  display: block;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  text-decoration: none;
+  color: inherit;
+  background: transparent;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.omni-search-item:hover,
+.omni-search-item.is-active {
+  background: var(--accent-soft, rgba(37, 99, 235, 0.08));
+  border-color: var(--accent, rgba(37, 99, 235, 0.35));
+}
+
+.omni-search-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.omni-search-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  border-radius: 5px;
+  color: var(--accent, #1d4ed8);
+  background: var(--accent-soft, rgba(37, 99, 235, 0.12));
+}
+
+.omni-search-doc {
+  font-size: 11px;
+  color: var(--muted, #64748b);
+}
+
+.omni-search-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text, #0f172a);
+}
+
+.omni-search-snippet {
+  margin-top: 3px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted, #475569);
+}
+
+.omni-search-mark {
+  background: rgba(250, 204, 21, 0.42);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+.omni-search-empty {
+  padding: 18px 12px;
+  text-align: center;
+  color: var(--muted, #64748b);
+  font-size: 13px;
+}
+
+.omni-search-hint {
+  margin: 0 0 12px;
+}
+
+.omni-search-quick {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.omni-search-quick-btn {
+  padding: 6px 12px;
+  font-size: 12.5px;
+  color: var(--text, #0f172a);
+  background: var(--bg, #f1f5f9);
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.omni-search-quick-btn:hover {
+  border-color: var(--accent, #2563eb);
+  color: var(--accent, #2563eb);
+}
+
+.omni-search-footer {
+  padding: 8px 14px;
+  font-size: 11.5px;
+  color: var(--muted, #64748b);
+  border-top: 1px solid var(--border, #e2e8f0);
+  flex-shrink: 0;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .omni-search-backdrop {
+    padding: 8px 6px 12px;
+  }
+
+  .omni-search-dialog {
+    width: calc(100vw - 12px);
+    max-height: 88vh;
+    border-radius: 12px;
+  }
+
+  .omni-search-header {
+    padding: 10px;
+  }
+
+  .omni-search-chips {
+    padding: 6px 10px;
+  }
+
+  .omni-search-footer {
+    display: none;
+  }
 }
 """
 
@@ -969,7 +1335,7 @@ def enhance_details(
             continue
         class_m = _CLASS_ATTR_RE.search(raw)
         existing_classes = class_m.group(2).split() if class_m else []
-        if "sidebar-drawer" in existing_classes:
+        if "sidebar-drawer" in existing_classes or "topnav-dropdown" in existing_classes:
             continue
 
         tail = html_body[match.end():]
@@ -1573,12 +1939,154 @@ def render_sidebar(manifest: dict, current_html: str, toc: list[tuple[int, str, 
     return "\n".join(parts_html)
 
 
+
+def _topnav_hb_code(hb: dict, idx: int) -> str:
+    raw = str(hb.get("id") or "").strip().upper()
+    if raw.startswith("HB-"):
+        return raw
+    if raw.startswith("HB") and raw[2:].isdigit():
+        return f"HB-{int(raw[2:]):02d}"
+    return f"HB-{idx:02d}"
+
+
+def _topnav_label(item: dict, *, english: bool, fallback: str) -> str:
+    if english:
+        val = str(item.get("title_en") or "").strip()
+        if val and not re.search(r"[\u3400-\u4dbf\u4e00-\u9fff]", val):
+            return val
+        return fallback
+    return str(item.get("title_zh") or item.get("title") or fallback).strip()
+
+
+def render_topbar(
+    manifest: dict,
+    current_html: str = "",
+    *,
+    in_research: bool = False,
+    counterpart_rel: str = "../site_en/index.html",
+    english: bool = False,
+) -> str:
+    """Render sticky primary top-bar navigation (HB-00..07, Lab 1-6, Search, 3-Track, Glossary, Lang)."""
+    prefix = "../" if in_research else ""
+    lab_prefix = "../../" if in_research else "../"
+    lab_query = "?lang=en" if english else ""
+
+    if english:
+        nav_aria = "Primary navigation"
+        home_label = "Home"
+        tracks_label = "3-Track Guide"
+        quick_label = "15-Min Start"
+        hb_trigger = "Handbooks (HB-00-07)"
+        hb_aria = "Research handbooks menu"
+        lab_trigger = "Browser Labs (Lab 1-6)"
+        lab_aria = "Interactive browser labs menu"
+        glossary_label = "Glossary"
+        search_label = "Search"
+        search_aria = "Open offline full-text search (shortcut / or Ctrl+K)"
+        lang_text = "ZH"
+        lang_attr = "zh-CN"
+        lang_aria = "Switch to Chinese edition"
+    else:
+        nav_aria = "主导航"
+        home_label = "首页"
+        tracks_label = "三轨入口"
+        quick_label = "15min 上手"
+        hb_trigger = "实战手册 (HB-00–07)"
+        hb_aria = "实战研究手册菜单"
+        lab_trigger = "浏览器实验 (Lab 1–6)"
+        lab_aria = "免安装浏览器实验室菜单"
+        glossary_label = "术语表"
+        search_label = "全文搜索"
+        search_aria = "打开离线全文搜索 (快捷键 / 或 Ctrl+K)"
+        lang_text = "EN"
+        lang_attr = "en"
+        lang_aria = "切换到英文版"
+
+    def _is_active(target_name: str, *, expect_research: bool = False) -> str:
+        if expect_research == in_research and current_html == target_name:
+            return ' aria-current="page"'
+        return ""
+
+    hb_items: list[str] = []
+    for idx, hb in enumerate(manifest.get("research_handbooks", [])):
+        if not hb.get("authored"):
+            continue
+        hb_html = str(hb["html"])
+        href = hb_html if in_research else f"research/{hb_html}"
+        code = _topnav_hb_code(hb, idx)
+        title = _topnav_label(hb, english=english, fallback=code)
+        title = re.sub(rf"^{re.escape(code)}\s*[·:：—–-]?\s*", "", title, flags=re.I) or title
+        active_attr = _is_active(hb_html, expect_research=True)
+        hb_items.append(
+            f'<a class="topnav-menu-item" role="menuitem" href="{escape(href)}"{active_attr}>'
+            f'<span class="topnav-badge">{escape(code)}</span>'
+            f'<span class="topnav-item-title">{escape(title)}</span></a>'
+        )
+
+    lab_items: list[str] = []
+    for idx, lab in enumerate(manifest.get("browser_labs", []), start=1):
+        if lab.get("authored") is False:
+            continue
+        lab_file = str(lab["file"]).lstrip("/")
+        href = f"{lab_prefix}{lab_file}{lab_query}"
+        code = f"Lab {idx}"
+        title = _topnav_label(lab, english=english, fallback=code)
+        title = re.sub(rf"^(?:Lab\s*0?{idx}|实验室\s*0?{idx})\s*[·:：—–-]?\s*", "", title, flags=re.I) or title
+        lab_items.append(
+            f'<a class="topnav-menu-item" role="menuitem" href="{escape(href)}">'
+            f'<span class="topnav-badge topnav-badge--lab">{escape(code)}</span>'
+            f'<span class="topnav-item-title">{escape(title)}</span></a>'
+        )
+
+    home_href = f"{prefix}index.html"
+    tracks_href = f"{prefix}index.html#course-three-tracks"
+    quick_href = f"{prefix}00a_quickstart.html"
+    glossary_href = f"{prefix}20_appendix-symbols-math.html#sec-20-3"
+
+    return (
+        '<header class="site-topbar">'
+        f'<nav class="site-topnav" aria-label="{escape(nav_aria)}">'
+        '<div class="topnav-links">'
+        f'<a class="topnav-link" href="{escape(home_href)}"{_is_active("index.html")}>'
+        f'<span>{escape(home_label)}</span></a>'
+        f'<a class="topnav-link" href="{escape(tracks_href)}">'
+        f'<span>{escape(tracks_label)}</span></a>'
+        f'<a class="topnav-link" href="{escape(quick_href)}"{_is_active("00a_quickstart.html")}>'
+        f'<span>{escape(quick_label)}</span></a>'
+        '<details class="topnav-dropdown" data-topnav-menu="handbooks">'
+        f'<summary class="topnav-btn" aria-label="{escape(hb_aria)}">'
+        f'<span>{escape(hb_trigger)}</span></summary>'
+        '<div class="topnav-menu" role="menu">'
+        + "".join(hb_items)
+        + "</div></details>"
+        '<details class="topnav-dropdown" data-topnav-menu="labs">'
+        f'<summary class="topnav-btn" aria-label="{escape(lab_aria)}">'
+        f'<span>{escape(lab_trigger)}</span></summary>'
+        '<div class="topnav-menu" role="menu">'
+        + "".join(lab_items)
+        + "</div></details>"
+        f'<a class="topnav-link" href="{escape(glossary_href)}">'
+        f'<span>{escape(glossary_label)}</span></a>'
+        "</div>"
+        '<div class="topnav-actions">'
+        '<button type="button" class="topnav-search-btn" data-open-omni-search '
+        f'aria-label="{escape(search_aria)}" aria-haspopup="dialog">'
+        f'<span>{escape(search_label)}</span> <kbd>/</kbd></button>'
+        f'<a class="topnav-lang" href="{escape(counterpart_rel)}" '
+        f'lang="{escape(lang_attr)}" hreflang="{escape(lang_attr)}" '
+        f'aria-label="{escape(lang_aria)}">{escape(lang_text)}</a>'
+        "</div></nav></header>"
+    )
+
+
 def site_source_digest(manifest: dict) -> str:
     h = hashlib.sha256()
     paths = [
         ROOT / "scripts" / "book_manifest.json",
         ROOT / "scripts" / "build_site.py",
         ROOT / "scripts" / "build_markdown_helpers.py",
+        ROOT / "scripts" / "site_search.py",
+        ROOT / "docs" / "glossary.md",
         INLINE_LAYOUT_PATH,
     ]
     for name in COURSE_HOME_FILES:
@@ -1610,6 +2118,7 @@ def render_page(
     in_research: bool = False,
     course_home: tuple[str, str, str] | None = None,
     site_title: str = "全模态与语音语言模型教程",
+    topbar_html: str | None = None,
 ) -> str:
     prefix = "../" if in_research else ""
     mathjax_local = f"{prefix}../scripts/vendor/mathjax-3.2.2/tex-svg.js"
@@ -1627,6 +2136,13 @@ def render_page(
             course_script_tag = f"\n<script>{home_js}</script>"
         if re.search(r"<h1\b", course_html, re.I):
             body_html = re.sub(r"<h1(\b[^>]*>.*?)</h1>", r"<h2\1</h2>", body_html, count=1, flags=re.S)
+    if topbar_html is None:
+        topbar_html = render_topbar(
+            load_manifest(),
+            in_research=in_research,
+            counterpart_rel=en_counterpart_rel,
+            english=False,
+        )
     main_open = '<main class="main">' if course_home is not None else '<main class="main" id="main-content" tabindex="-1">'
     content_open = '<div id="main-content" class="content" tabindex="-1">' if course_home is not None else '<div class="content">'
     page = f"""<!doctype html>
@@ -1660,6 +2176,8 @@ window.MathJax = {{
     {sidebar_html}
   </aside>
   <script>(function(){{if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){{var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}}}})();</script>
+  <div class="page-col">
+  {topbar_html}
   {main_open}
     {course_html}
     <nav class="breadcrumb" aria-label="当前位置">
@@ -1678,9 +2196,11 @@ window.MathJax = {{
       <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>{digest}</code></div>
     </footer>
   </main>
+  </div>
 </div>
 <script>{inline_js}</script>
 <script>{WEB_MATH_FIT_JS}</script>{course_script_tag}
+<script defer src="{prefix}site_search.js"></script>
 </body>
 </html>
 """
@@ -1782,6 +2302,7 @@ def build() -> int:
                 in_research=False,
                 course_home=course_home if ch["html"] == "index.html" else None,
                 site_title=manifest["short_title_zh"],
+                topbar_html=render_topbar(manifest, ch["html"], in_research=False, counterpart_rel=f'../site_en/{ch["html"]}', english=False),
             )
             (tmp_dir / ch["html"]).write_text(page_html, encoding="utf-8")
 
@@ -1801,8 +2322,12 @@ def build() -> int:
                 en_counterpart_rel=f'../../site_en/research/{hb["html"]}',
                 in_research=True,
                 site_title=manifest["short_title_zh"],
+                topbar_html=render_topbar(manifest, hb["html"], in_research=True, counterpart_rel=f'../../site_en/research/{hb["html"]}', english=False),
             )
             (tmp_dir / "research" / hb["html"]).write_text(page_html, encoding="utf-8")
+
+        from scripts import site_search
+        site_search.build_search_assets(tmp_dir, manifest, english=False, root=ROOT, site_digest=digest)
 
         for old_html, new_html in LEGACY_HTML_REDIRECTS.items():
             (tmp_dir / old_html).write_text(render_legacy_redirect_html(new_html, english=False), encoding="utf-8")

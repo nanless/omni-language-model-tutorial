@@ -8,6 +8,8 @@
 
 > **前置门槛与双轨阅读指引**：本章属于 **关卡 2b（Gate 2b）**，默认读者已掌握[第 0 章](00_math-foundations.md)的 STFT/梅尔谱与注意力/RoPE、[第 6 章 §6.2](06_tts-speech-generation.md#sec-6-2) 的 OT-CFM 直线流、Euler/中点积分与 CFG 基础，并了解第 3 章的连续 VAE 与神经编解码器。正文采用双轨编排：**核心必修主干**覆盖 §8.1、§8.2.1～§8.2.2、**§8.3（V2A 拟音与原生音视频联合生成）**、§8.4 与 §8.5；首遍阅读仅需跳过标有 `[★★ 进阶选读]` 的 §8.2.3。全部 16 道零 GPU 纯 NumPy 验证实验位于 [`chapter08_experiments.py`](../codes/chapters/ch08/chapter08_experiments.py)。
 
+> **实战手册与互动实验联动**：结合 [HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md) 查看生成模型主干架构，并在 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 核对音乐与音效数据集许可边界；在 [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html) 对比 OT-CFM 直线 ODE 轨迹、弯曲路径与高 CFG 金属过冲现象，在 [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html) 验证三维 `TMRoPE` 音视频帧同步。
+
 > **最小操作指标盒 #3（音乐、音效、音视频生成与分离核心口径）**：在进入各节算法前，先锚定本章反复出现的五项最小操作指标。完整数学定义、语料划分与四条音频评测红线见 **第 14 章** 与 **附录 C §22.3**。
 >
 > | 指标 | 方向 | 最小操作含义 | 工程红线提示 |

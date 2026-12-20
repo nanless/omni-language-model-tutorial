@@ -40,6 +40,7 @@ from scripts.build_site import (
     link_figure_references,
     load_course_home,
     render_markdown,
+    render_topbar,
     wrap_and_anchor_figures,
 )
 from scripts.publication_inputs import publication_assets
@@ -204,6 +205,8 @@ def site_en_source_digest(manifest: dict) -> str:
         ROOT / "scripts" / "build_site.py",
         ROOT / "scripts" / "build_site_en.py",
         ROOT / "scripts" / "build_markdown_helpers.py",
+        ROOT / "scripts" / "site_search.py",
+        ROOT / "docs" / "glossary.md",
         INLINE_LAYOUT_PATH,
     ]
     for name in COURSE_HOME_FILES:
@@ -235,6 +238,7 @@ def render_page_en(
     in_research: bool = False,
     course_home: tuple[str, str, str] | None = None,
     site_title: str = "Omni & Speech LM Tutorial",
+    topbar_html: str | None = None,
 ) -> str:
     prefix = "../" if in_research else ""
     mathjax_local = f"{prefix}../scripts/vendor/mathjax-3.2.2/tex-svg.js"
@@ -252,6 +256,13 @@ def render_page_en(
             course_script_tag = f"\n<script>{home_js}</script>"
         if re.search(r"<h1\b", course_html, re.I):
             body_html = re.sub(r"<h1(\b[^>]*>.*?)</h1>", r"<h2\1</h2>", body_html, count=1, flags=re.S)
+    if topbar_html is None:
+        topbar_html = render_topbar(
+            load_manifest(),
+            in_research=in_research,
+            counterpart_rel=zh_counterpart_rel,
+            english=True,
+        )
     main_open = '<main class="main">' if course_home is not None else '<main class="main" id="main-content" tabindex="-1">'
     content_open = '<div id="main-content" class="content" tabindex="-1">' if course_home is not None else '<div class="content">'
     page = f"""<!doctype html>
@@ -285,6 +296,8 @@ window.MathJax = {{
     {sidebar_html}
   </aside>
   <script>(function(){{if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){{var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}}}})();</script>
+  <div class="page-col">
+  {topbar_html}
   {main_open}
     {course_html}
     <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -303,8 +316,10 @@ window.MathJax = {{
       <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>{digest}</code></div>
     </footer>
   </main>
+  </div>
 </div>
 <script>{inline_js}</script><script>{WEB_MATH_FIT_JS}</script>{course_script_tag}
+<script defer src="{prefix}site_search.js"></script>
 </body>
 </html>
 """
@@ -353,6 +368,7 @@ def build() -> int:
                 in_research=False,
                 course_home=course_home if ch["html"] == "index.html" else None,
                 site_title=manifest["short_title_en"],
+                topbar_html=render_topbar(manifest, ch["html"], in_research=False, counterpart_rel=f'../site/{ch["html"]}', english=True),
             )
             (tmp_dir / ch["html"]).write_text(page_html, encoding="utf-8")
 
@@ -373,8 +389,12 @@ def build() -> int:
                 zh_counterpart_rel=f'../../site/research/{hb["html"]}',
                 in_research=True,
                 site_title=manifest["short_title_en"],
+                topbar_html=render_topbar(manifest, hb["html"], in_research=True, counterpart_rel=f'../../site/research/{hb["html"]}', english=True),
             )
             (tmp_dir / "research" / hb["html"]).write_text(page_html, encoding="utf-8")
+
+        from scripts import site_search
+        site_search.build_search_assets(tmp_dir, manifest, english=True, root=ROOT, site_digest=digest)
 
         for old_html, new_html in LEGACY_HTML_REDIRECTS.items():
             (tmp_dir / old_html).write_text(render_legacy_redirect_html(new_html, english=True), encoding="utf-8")

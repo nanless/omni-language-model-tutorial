@@ -428,6 +428,43 @@ main.course .course-online-note {
   .course-lab-card { transition:none; }
   .course-lab-card:hover { transform:none; }
 }
+
+/* Three-Track Reader Entry Gateway (Phase 2) */
+.course-tracks3 { border-top:1px solid var(--line); padding-block:clamp(34px,4.8vw,58px); min-width:0; }
+.course-tracks3-head { margin-bottom:20px; }
+.course-tracks3-sub { max-width:54rem; margin:0; color:#3B3E42; font-size:.96rem; }
+.course-tracks3-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; align-items:stretch; }
+.course-track3-card {
+  min-width:0; display:flex; flex-direction:column; padding:20px 20px 18px;
+  background:var(--card); border:1px solid var(--line); border-top:3px solid var(--blue);
+  border-radius:8px; box-sizing:border-box; overflow-wrap:break-word;
+}
+.course-track3-card.is-core { border-top-color:var(--green); box-shadow:0 6px 20px rgba(28,30,33,.05); }
+.course-track3-card:nth-child(3) { border-top-color:var(--plum); }
+.course-track3-eyebrow {
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:.79rem; font-weight:750; color:var(--red); margin-bottom:6px;
+}
+.course-track3-card h3 { margin:2px 0 8px; font-size:1.15rem; color:#14171A; }
+.course-track3-who { margin:0 0 12px; font-size:.91rem; color:#3F4246; }
+.course-track3-steps {
+  margin:0 0 16px; padding-left:1.25rem; font-size:.9rem; color:#2C2F33;
+  display:flex; flex-direction:column; gap:8px; flex:1;
+}
+.course-track3-steps li { min-width:0; }
+.course-track3-cta { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; padding-top:4px; }
+.course-track3-cta a {
+  font-size:.85rem; font-weight:660; padding:4px 11px;
+  background:#F5F2EB; border:1px solid #DFDAD0; border-radius:5px;
+  text-decoration:none; color:#1E4E7E;
+}
+.course-track3-cta a:hover { background:#EBE6DB; border-color:var(--blue); text-decoration:underline; }
+@container (max-width:920px) {
+  .course-tracks3-grid { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:920px) {
+  .course-tracks3-grid { grid-template-columns:minmax(0,1fr); }
+}
 </style>
 </head>
 <body>
@@ -437,6 +474,7 @@ main.course .course-online-note {
     <a class="course-brand" href="#course-home"><span class="course-mark" aria-hidden="true">∿</span> Omni &amp; Speech LMs</a>
     <a class="course-lang" tabindex="0" href="https://nanless.github.io/omni-language-model-tutorial/site/index.html" lang="zh-CN" hreflang="zh-CN">简体中文</a>
     <nav aria-label="Course navigation">
+      <a href="#course-three-tracks">3-Track Entry</a>
       <a href="#course-cases">Audio Contrasts</a>
       <a href="#course-tasks">Six Pillars</a>
       <a href="#course-labs">6 Browser Labs</a>
@@ -774,6 +812,58 @@ main.course .course-online-note {
         <p class="course-arrival" aria-live="polite">Active mode: Native Thinker-Talker full-duplex (320 ms). Causal 12.5 Hz codec frames advance paired text and acoustic streams in parallel, cutting V2V latency 3.59x while preserving tone, laughter, and prosody.</p>
       </figcaption>
     </figure>
+  </section>
+
+  <section class="course-width course-tracks3" id="course-three-tracks" aria-label="Pick Your Starting Point: Three-Track Entry">
+    <div class="course-tracks3-head">
+      <p class="course-kicker">30-Second Reader Gateway · Maps to Tracks A–D</p>
+      <h2>Pick Your Starting Point: Three-Track Entry</h2>
+      <p class="course-tracks3-sub">The existing <strong>Track A–D</strong> paths organized into three top-level reader gateways. Information cutoff: 2026-12-15.</p>
+    </div>
+    <div class="course-tracks3-grid">
+      <article class="course-track3-card">
+        <div class="course-track3-eyebrow">Track 1 · Track A Starter · 2–3 hrs</div>
+        <h3>Quick Panorama &amp; Selection</h3>
+        <p class="course-track3-who">For product/system architects, engineering leads, and newcomers wanting metric rulers and trade-offs first.</p>
+        <ol class="course-track3-steps">
+          <li>Audition <a href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a> (tone collapse) and <a href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a> (cascade vs. full-duplex barge-in), then run <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/00a_quickstart.html">00a Quickstart</a> (15-min pure-NumPy run).</li>
+          <li>Open the <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/01_problem-definition.html#sec-1-4-5">Ch01 §1.4.5 Card</a> for 5 model classes, 6,000× rate ladder, Paradigms A–F, Voice Tax, 11 metrics, and 4 license layers.</li>
+          <li>Skim <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/04_multistream-omni-architectures.html">Ch04</a> → <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/11_full-duplex-dialogue.html">Ch11</a>–<a href="https://nanless.github.io/omni-language-model-tutorial/site_en/12_voice-agent-engineering.html">Ch12</a> → <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/14_evaluation-benchmarks-selection.html">Ch14</a> for Pareto selection and red lines.</li>
+        </ol>
+        <div class="course-track3-cta">
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/00a_quickstart.html">Start at 00a</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/01_problem-definition.html#sec-1-4-5">§1.4.5 Card</a>
+        </div>
+      </article>
+      <article class="course-track3-card is-core">
+        <div class="course-track3-eyebrow">Track 2 · Track B + Track C · No GPU</div>
+        <h3>Systematic Core Spine</h3>
+        <p class="course-track3-who">For beginners, students, and speech or text-LLM engineers building mastery from waveforms to Voice Agents.</p>
+        <ol class="course-track3-steps">
+          <li><a href="https://nanless.github.io/omni-language-model-tutorial/site_en/00a_quickstart.html">00a</a> → <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/00_math-foundations.html">Ch00</a> — <strong>Gate 1A</strong> sampling/KL → <strong>Gate 1B</strong> STFT/GQA/RoPE &amp; <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/00_math-foundations.html#sec-0-2-6">§0.2.6 MDP</a> (skip table: Track C).</li>
+          <li>Study Ch01–<a href="https://nanless.github.io/omni-language-model-tutorial/site_en/04_multistream-omni-architectures.html">Ch04</a> and Ch05–Ch06 (front-ends, RVQ/FSQ, Thinker//Talker, streaming ASR/ST, OT-CFM TTS).</li>
+          <li><strong>Part III causal order</strong>: <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/09_data-engineering-and-multimodal-pretraining.html">Ch09</a> → <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/11_full-duplex-dialogue.html">Ch11</a> → <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/10_sft-preference-and-audio-rl.html">Ch10</a> → <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/12_voice-agent-engineering.html">Ch12</a> → Ch13–<a href="https://nanless.github.io/omni-language-model-tutorial/site_en/14_evaluation-benchmarks-selection.html">Ch14</a> (duplex dynamics before §10.5 DuplexPO).</li>
+        </ol>
+        <div class="course-track3-cta">
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/00_math-foundations.html">Open Ch00</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/09_data-engineering-and-multimodal-pretraining.html">Part III Ch09</a>
+        </div>
+      </article>
+      <article class="course-track3-card">
+        <div class="course-track3-eyebrow">Track 3 · Track D + HB-00–HB-07</div>
+        <h3>Frontier Research &amp; Production</h3>
+        <p class="course-track3-who">For researchers, post-training/serving specialists, and teams shipping sub-400 ms WebRTC Voice Agents.</p>
+        <ol class="course-track3-steps">
+          <li>Read Ch07–Ch08 and frontier extensions Ch15–Ch19, plus <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/22_appendix-advanced-math.html">Appendix C (Ch22)</a> Gate 3 proofs.</li>
+          <li>Use <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/index.html">HB-00</a>–<a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/06_benchmarks_errata_and_licenses.html">HB-06</a> (<code>251</code> SHA-pinned repos): <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/01_codecs_and_tokenizers.html">HB-01</a> codecs, <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/02_asr_tts_and_omni_models.html">HB-02</a> recipes, <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/03_training_sft_and_rl_recipes.html">HB-03</a> SFT/RL, <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/04_serving_edge_and_voice_agents.html">HB-04</a> serving, <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/05_exercises_audio_and_labs.html">HB-05</a> labs.</li>
+          <li>Build <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Capstone</a>: sub-400 ms WebRTC Voice Agent with MCP &amp; Omni LoRA SFT deployment.</li>
+        </ol>
+        <div class="course-track3-cta">
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/index.html">Handbook Index</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Capstone</a>
+        </div>
+      </article>
+    </div>
   </section>
 
   <section class="course-width course-cases" id="course-cases" aria-labelledby="course-cases-title">
@@ -1158,6 +1248,7 @@ main.course .course-online-note {
     if (rawHref && !rawHref.startsWith("#")) {
       const sharedAnchors = new Set([
         "course-home",
+        "course-three-tracks",
         "course-cases",
         "course-tasks",
         "course-labs",

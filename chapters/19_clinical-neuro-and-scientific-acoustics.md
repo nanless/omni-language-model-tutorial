@@ -2,6 +2,8 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/19_clinical-neuro-and-scientific-acoustics.md)
 
+> **实战手册与互动实验联动**：查阅 [HB-05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md) 获取 `ch19` 临床与生物声学确定性 WAV 套件及纯 NumPy 核，在 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 核对领域数据集与合规条款；在 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html) 观察窄带与低比特率下共振峰及基频 `f0` 退化，在 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 对比构音障碍或口吃停顿与固定 VAD 过早截断。
+
 > **`[★★ 跨学科科学声学选修]` 与核心主线分工提示**：原专题中的中文工程师核心必读模块——**声调语言低码率 $f_0$ 坍塌与 `ToneUnit` 保调量化**已前移归入 **[第 3 章 §3.3.4](03_neural-codecs-tokenizers.md#sec-3-3-4)**（图 80，`E03-19..20`），**中英句内语码转换 BPE 膨胀与帧级 LAL 对齐**已前移归入 **[第 5 章 §5.2.5](05_asr-translation-speaker.md#sec-5-2-5)**（图 80b，`E05-19..20`）。本章纯粹聚焦打破“流利青年成人空气可听语音”温室假设的**三大跨学科科学声学前沿**：（1）无障碍口吃/构音障碍与临床呼吸听诊去混杂；（2）侵入式皮层脑电（ECoG）与 SPARC 构音运动学神经语音假体；（3）高频鸟鸣超声生物声学与 DCASE 工业旋转轴承故障检测。
 
 ![图138 打破洁净成人语音 Tokenizer 归纳偏置的四条正交域偏移轴全景](../figures/fig138_concept_four_domain_shift_axes.png)

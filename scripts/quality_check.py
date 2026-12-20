@@ -628,6 +628,15 @@ def verify_site_contract(
     if total_th_scope_col == 0:
         errors.append(f"{site_label}/ missing <th scope='col'> table header cells")
 
+    from scripts import site_search
+    site_search.verify_search_assets(
+        site_dir,
+        manifest,
+        english=is_en_site,
+        root=root,
+        errors=errors,
+    )
+
 
 def verify_pdf_contract(
     pdf_path: Path,

@@ -29,7 +29,10 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 PY = str(ROOT / ".venv" / "bin" / "python")
-if not Path(PY).exists():
+try:
+    if not Path(PY).exists() or not os.access(PY, os.X_OK):
+        PY = sys.executable
+except OSError:
     PY = sys.executable
 
 

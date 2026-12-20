@@ -10,6 +10,8 @@
 
 > **前置门槛与双轨阅读指引**：本章属于 **关卡 2b（Gate 2b）**，默认读者已完成第 0～4 章基础，一维 CTC 见[§5.1.1](#sec-5-1-1)。首遍阅读可先通读核心主干并跳过 `[★★ 进阶选读]`；纯 NumPy 零 GPU 核位于 [`ctc_rnnt_beam.py`](../codes/chapters/ch05/core/ctc_rnnt_beam.py) 与 [`s2st_waitk_diarize.py`](../codes/chapters/ch05/core/s2st_waitk_diarize.py)，20 道练习入口为 [`chapter05_experiments.py`](../codes/chapters/ch05/chapter05_experiments.py)。
 
+> **实战手册与互动实验联动**：结合 [HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md) 核对流式 ASR 编码器与解码管线源码；可在 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html) 观察声学帧压缩对音调与声学细节保留的影响，在 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 实测端点检测滞后与实时流式语音周转时延之间的权衡。
+
 > **最小操作指标盒 #2（按需速查，详表与陷阱见第 14 章）**
 >
 > - **词/字错误率（§5.1–5.2 立即用到）**：$\mathrm{WER} = (N_S + N_D + N_I)/N\ (\downarrow)$、$\mathrm{CER}\ (\downarrow)$，由替换、删除、插入数除以参考长度 $N$ 定义（与第 3 章判别器 $\mathcal{D}_\phi$ 区分）。跨模型对比须锁定一致的大小写、标点与口语填充词归一化脚本（`→ 第 14 章`）。

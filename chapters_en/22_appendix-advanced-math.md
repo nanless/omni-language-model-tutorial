@@ -2,6 +2,8 @@
 
 🌐 [简体中文](../chapters/22_appendix-advanced-math.md) ｜ **English**
 
+> **Companion Handbooks & Browser Labs**: Refer to [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) for `verl-omni` and `ms-swift` distributed GRPO/GSPO recipes and [HB-05](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md) for the `appendix_c` zero-GPU verification suite; use [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html?lang=en) for flow-matching ODE trajectory bounds, [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en) for GRPO zero-variance collapse and DiffRO, and [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en) for Hessian mixed-precision quantization and the 3D FOA active intensity compass.
+
 Gates 1A and 1B in Chapter 0 cover sampling, time–frequency analysis, attention and position encoding. Chapters 3–6 introduce neural quantization, CTC alignment and optimal-transport flow matching at Gates 2a and 2b. These tools support the main sequence in Chapters 1–14.
 
 When diving deeper into audio reinforcement learning (Chapter 10), heterogeneous mixed-precision quantization (Chapter 13), distributional evaluation distances (Chapter 14), spatial Ambisonics rotations (Chapter 15), absorbing-state discrete diffusion (Chapter 16), or queueing tail latency and turn-taking hazards (Chapters 11–12), you will want step-by-step proofs and tight variance bounds.

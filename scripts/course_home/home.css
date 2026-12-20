@@ -417,3 +417,40 @@ main.course .course-online-note {
   .course-lab-card { transition:none; }
   .course-lab-card:hover { transform:none; }
 }
+
+/* Three-Track Reader Entry Gateway (Phase 2) */
+.course-tracks3 { border-top:1px solid var(--line); padding-block:clamp(34px,4.8vw,58px); min-width:0; }
+.course-tracks3-head { margin-bottom:20px; }
+.course-tracks3-sub { max-width:54rem; margin:0; color:#3B3E42; font-size:.96rem; }
+.course-tracks3-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; align-items:stretch; }
+.course-track3-card {
+  min-width:0; display:flex; flex-direction:column; padding:20px 20px 18px;
+  background:var(--card); border:1px solid var(--line); border-top:3px solid var(--blue);
+  border-radius:8px; box-sizing:border-box; overflow-wrap:break-word;
+}
+.course-track3-card.is-core { border-top-color:var(--green); box-shadow:0 6px 20px rgba(28,30,33,.05); }
+.course-track3-card:nth-child(3) { border-top-color:var(--plum); }
+.course-track3-eyebrow {
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:.79rem; font-weight:750; color:var(--red); margin-bottom:6px;
+}
+.course-track3-card h3 { margin:2px 0 8px; font-size:1.15rem; color:#14171A; }
+.course-track3-who { margin:0 0 12px; font-size:.91rem; color:#3F4246; }
+.course-track3-steps {
+  margin:0 0 16px; padding-left:1.25rem; font-size:.9rem; color:#2C2F33;
+  display:flex; flex-direction:column; gap:8px; flex:1;
+}
+.course-track3-steps li { min-width:0; }
+.course-track3-cta { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; padding-top:4px; }
+.course-track3-cta a {
+  font-size:.85rem; font-weight:660; padding:4px 11px;
+  background:#F5F2EB; border:1px solid #DFDAD0; border-radius:5px;
+  text-decoration:none; color:#1E4E7E;
+}
+.course-track3-cta a:hover { background:#EBE6DB; border-color:var(--blue); text-decoration:underline; }
+@container (max-width:920px) {
+  .course-tracks3-grid { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:920px) {
+  .course-tracks3-grid { grid-template-columns:minmax(0,1fr); }
+}

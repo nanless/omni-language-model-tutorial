@@ -2,6 +2,8 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/20_appendix-symbols-math.md)
 
+> **实战手册与互动实验联动**：通过 [HB-00](../codes/chapters/ch00/research/README.md) 连接第一层 NumPy 核与第二层上游源码，在 [HB-01](../codes/chapters/ch00/research/01_codecs_and_tokenizers.md) 核对 `(B,Q,T)` 与 `(B,T,Q)` 布局及 Split-RVQ/FSQ 约定，并在 [HB-05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md) 浏览 338 道习题与 36 个实验核总表；配合 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html)、[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html) 与 [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html) 交互验证 Mel/RVQ、Delay Pattern/TMRoPE 及二进制 `GiB` KV 与量化陷阱。
+
 阅读跨越数字信号处理、神经网络架构、神经音频编解码器、最优传输流匹配、强化学习对齐与空间声学六大领域的系统教材时，最大的认知阻力往往不是单个定理本身的难度，而是同一字母在不同论文里反复变换含义。例如字母 $t$ 在扩散论文里指连续噪声时刻，在语音识别里指声学帧号，在信号处理里又指物理秒数；字母 $Q$ 在注意力公式里是查询矩阵，在残差向量量化里是码本层数，在离散扩散里又代表吸收态马尔可夫转移矩阵。
 
 本附录是全书 25 篇主文档（含数据工程专题第 9 章）的**权威全局符号基准**与跨仓库工程查阅手册。全篇由五部分构成：§20.1 给出消除六大领域撞车的全局符号铁律 `N1`～`N9` 与完整分类符号表；§20.2 构建跨仓库张量轴序与实现约定桥接表；§20.3 提供贯通第 0～22 篇的中英双语核心术语词典；§20.4 凝练四张单页可打印的核心公式速查卡；§20.5 则通过 15 道纯 NumPy 零 GPU 数值陷阱复算题（`E20-01`～`E20-15`），把论文与开源实现中最容易静默出错的约定偏差逐一拆解并量化验证。

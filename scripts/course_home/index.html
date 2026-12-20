@@ -3,6 +3,7 @@
     <a class="course-brand" href="#course-home"><span class="course-mark" aria-hidden="true">∿</span> 全模态与语音语言模型</a>
     <a class="course-lang" tabindex="0" href="../site_en/index.html" lang="en" hreflang="en">English</a>
     <nav aria-label="课程入口">
+      <a href="#course-three-tracks">三轨入口</a>
       <a href="#course-cases">反例试听</a>
       <a href="#course-tasks">六大支柱</a>
       <a href="#course-labs">6 个实验室</a>
@@ -343,6 +344,58 @@
         <p class="course-arrival" aria-live="polite">当前模式：Thinker–Talker 原生全双工（320 ms）。12.5 Hz 因果编解码帧与文本/声学双流并行推进，比级联快 3.59×，并保留语气、笑声与声调线索。</p>
       </figcaption>
     </figure>
+  </section>
+
+  <section class="course-width course-tracks3" id="course-three-tracks" aria-label="按目标三选一起步：三轨学习入口">
+    <div class="course-tracks3-head">
+      <p class="course-kicker">三选一快速起步 · 兼容全站 Track A–D</p>
+      <h2>按目标三选一起步：三轨学习入口</h2>
+      <p class="course-tracks3-sub">将既有 <strong>Track A–D</strong> 收拢为三个顶层入口，30 秒内锁定起点。信息截止日期：2026-12-15。</p>
+    </div>
+    <div class="course-tracks3-grid">
+      <article class="course-track3-card">
+        <div class="course-track3-eyebrow">轨道一 · Track A 起步 · 2～3 小时</div>
+        <h3>一页速览与架构选型</h3>
+        <p class="course-track3-who">面向产品与系统架构师、工程负责人，以及想先看全局标尺再看推导的新手。</p>
+        <ol class="course-track3-steps">
+          <li>免安装试听 <a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1</a>（声调坍缩）与 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4</a>（级联对全双工与打断），再完成 <a href="00a_quickstart.html">00a 快速上手</a>（15 分钟纯 NumPy 首跑）。</li>
+          <li>精读 <a href="01_problem-definition.html#sec-1-4-5">Ch01 §1.4.5 速查卡</a>，掌握五类模型、6,000× 速率阶梯、范式 A–F、Voice Tax 与 11 项指标及 4 层许可证。</li>
+          <li>跳读 <a href="04_multistream-omni-architectures.html">Ch04</a> → <a href="11_full-duplex-dialogue.html">Ch11</a>–<a href="12_voice-agent-engineering.html">Ch12</a> → <a href="14_evaluation-benchmarks-selection.html">Ch14</a> 完成选型与红线审计。</li>
+        </ol>
+        <div class="course-track3-cta">
+          <a href="00a_quickstart.html">从 00a 开始</a>
+          <a href="01_problem-definition.html#sec-1-4-5">§1.4.5 速查卡</a>
+        </div>
+      </article>
+      <article class="course-track3-card is-core">
+        <div class="course-track3-eyebrow">轨道二 · Track B + Track C · 无需 GPU</div>
+        <h3>零基础系统学习主干</h3>
+        <p class="course-track3-who">面向初学者、学生与语音或纯文本 LLM 工程师，从原始波形系统通关到实时智能体。</p>
+        <ol class="course-track3-steps">
+          <li><a href="00a_quickstart.html">00a</a> → <a href="00_math-foundations.html">Ch00</a>：<strong>关卡 1A</strong> 采样与 KL → <strong>关卡 1B</strong> STFT/GQA/RoPE 与 <a href="00_math-foundations.html#sec-0-2-6">§0.2.6 最小 MDP</a>（跳读见双背景表）。</li>
+          <li>顺序通关 Ch01–<a href="04_multistream-omni-architectures.html">Ch04</a> 与 Ch05–Ch06（前端、RVQ/FSQ、Thinker//Talker、ASR/ST 与 OT-CFM TTS）。</li>
+          <li><strong>第三篇因果顺序</strong>：<a href="09_data-engineering-and-multimodal-pretraining.html">Ch09</a> → <a href="11_full-duplex-dialogue.html">Ch11</a> → <a href="10_sft-preference-and-audio-rl.html">Ch10</a> → <a href="12_voice-agent-engineering.html">Ch12</a> → Ch13–<a href="14_evaluation-benchmarks-selection.html">Ch14</a>，先读全双工再读 §10.5 DuplexPO。</li>
+        </ol>
+        <div class="course-track3-cta">
+          <a href="00_math-foundations.html">进入 Ch00 地基</a>
+          <a href="09_data-engineering-and-multimodal-pretraining.html">第三篇 Ch09</a>
+        </div>
+      </article>
+      <article class="course-track3-card">
+        <div class="course-track3-eyebrow">轨道三 · Track D + HB-00–HB-07</div>
+        <h3>前沿研究与生产实战</h3>
+        <p class="course-track3-who">面向学术研究者、后训练与推理专家，以及复现开源权重或上线子 400 ms 语音智能体的团队。</p>
+        <ol class="course-track3-steps">
+          <li>精读 Ch07–Ch08 与前沿五篇（Ch15–Ch19），并按需查 <a href="22_appendix-advanced-math.html">附录 C（Ch22）</a> 关卡 3 严格证明。</li>
+          <li>查阅 <a href="research/index.html">HB-00</a>–<a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>（<code>251</code> 个 SHA 固定仓库）：<a href="research/01_codecs_and_tokenizers.html">HB-01</a> 编解码、<a href="research/02_asr_tts_and_omni_models.html">HB-02</a> 配方、<a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> SFT/RL、<a href="research/04_serving_edge_and_voice_agents.html">HB-04</a> 部署、<a href="research/05_exercises_audio_and_labs.html">HB-05</a> 练习。</li>
+          <li>完成 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 毕业实战</a>：子 400 ms WebRTC 智能体工坊与双语 Omni LoRA SFT 部署工坊。</li>
+        </ol>
+        <div class="course-track3-cta">
+          <a href="research/index.html">手册总入口</a>
+          <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 实战</a>
+        </div>
+      </article>
+    </div>
   </section>
 
   <section class="course-width course-cases" id="course-cases" aria-labelledby="course-cases-title">

@@ -2,6 +2,8 @@
 
 🌐 [简体中文](../chapters/20_appendix-symbols-math.md) ｜ **English**
 
+> **Companion Handbooks & Browser Labs**: Bridge Layer-1 NumPy kernels to Layer-2 upstream code in [HB-00](../codes/chapters/ch00/research_en/README.md), verify `(B,Q,T)` versus `(B,T,Q)` layouts and Split-RVQ/FSQ conventions in [HB-01](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md), and browse the 338-exercise and 36-kernel master map in [HB-05](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md); interactively test Mel/RVQ, Delay Pattern/TMRoPE, and binary `GiB` KV or quantization traps in [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en), and [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en).
+
 When reading a monograph that spans digital signal processing, neural network architectures, neural audio codecs, optimal-transport flow matching, reinforcement learning alignment, and spatial acoustics, the hardest barrier is rarely any single theorem. More often, momentum breaks because the same letter changes meaning from one paper to the next.
 
 For example, $t$ denotes continuous noise time in diffusion papers, acoustic frame index in speech recognition, and physical seconds in signal processing. Likewise, $Q$ stands for the query matrix in attention, the number of quantizer codebooks in RVQ, and the absorbing-state Markov transition matrix in discrete diffusion.

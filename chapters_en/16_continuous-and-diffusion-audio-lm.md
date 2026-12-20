@@ -2,6 +2,8 @@
 
 🌐 [简体中文](../chapters/16_continuous-and-diffusion-audio-lm.md) ｜ **English**
 
+> **Companion Handbooks & Browser Labs**: Use [HB-01](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md) to compare discrete codebooks with continuous latent interfaces and [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) for diffusion and flow-matching training recipes; inspect continuous OT-CFM trajectories and Euler step-count error in [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html?lang=en), and probe preference and reward alignment variance in [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en).
+
 Looking back across Chapters 3–8, nearly every mainstream speech and omni-modal LLM rests on two tacit premises. First, continuous acoustic waveforms must be compressed via vector or scalar quantization into discrete tokens so language models can apply standard cross-entropy and `softmax`.
 
 Second, audio generation must unfold strictly left-to-right frame by frame via autoregressive decoding. Together, these two premises powered an entire generation of flagship engines—Mimi, Moshi, CosyVoice, and Qwen3-Omni—yet simultaneously erected structural ceilings in acoustic fidelity, long-horizon stability, parallel throughput, and local editing.

@@ -8,6 +8,8 @@
 
 > **前置知识与实践资源**：阅读本章前，建议熟悉第 0 章的 GQA 注意力、KV 缓存、1D RoPE 与第 3 章的多级 RVQ 矩阵。正文采用双轨编排，首遍可跳过标有 `[★★ 进阶选读]` 的小节；配套零 GPU 验证脚本位于 [`chapter04_experiments.py`](../codes/chapters/ch04/chapter04_experiments.py)，交互实验室见 **[Lab 2：多流自回归延迟模式与 3D TMRoPE](../assets/readme/lab/lab02_delay_pattern_tmrope.html)**，码本对齐听觉对照音频见 [`MANIFEST.json`](../codes/chapters/ch04/audio/MANIFEST.json)。
 
+> **实战手册与互动实验联动**：查阅 [HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md) 对比 Thinker–Talker 等全模态旗舰源码与四层许可证，在 [HB-04](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md) 了解流式多路推理与 `MiniCPM-o 4.5`、`llama.cpp-omni` 运行时栈，并在 [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html) 中逐步演练 Flatten、Parallel、Delay Pattern 及三维 `TMRoPE` 时钟网格。
+
 ### 本章要点快速索引（要点 → 公式 / 配图 / 实验）
 
 | 本章要点 | 对应公式 | 对应配图 | 对应实验 / 练习 |

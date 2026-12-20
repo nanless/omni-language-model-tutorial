@@ -8,6 +8,8 @@ Chapters 2 and 3 showed how waveforms compress into continuous features or discr
 
 > **Prerequisites & Hands-On Resources**: Review Chapter 0 (GQA, KV cache, 1D RoPE) and Chapter 3 (RVQ matrices) before starting. First-pass readers may skip subsections marked `[★★ Advanced]`. Pure-NumPy zero-GPU verification lives in [`chapter04_experiments.py`](../codes/chapters/ch04/chapter04_experiments.py), interactive visualizations in **[Lab 2: Multi-Stream Delay Pattern & 3D TMRoPE](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en)**, and codebook-alignment listening clips in [`MANIFEST.json`](../codes/chapters/ch04/audio/MANIFEST.json).
 
+> **Companion Handbooks & Browser Labs**: Consult [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) for Thinker–Talker and omni flagship source anatomy plus four-layer licenses, [HB-04](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md) for streaming multi-stream inference and `MiniCPM-o 4.5` / `llama.cpp-omni` runtime stacks, and [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en) to step through Flatten, Parallel, Delay Pattern, and the 3D `TMRoPE` clock grid.
+
 ### Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)
 
 | Chapter Highlight | Equations | Figures | Experiments / Exercises |

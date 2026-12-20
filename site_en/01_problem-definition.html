@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="787cc55834ec">
+<meta name="tutorial-source-digest" content="ebd6f3483815">
 <title>Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -85,7 +85,7 @@ body.course-page .footer-meta {
 .lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
 .lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
 .lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
-h1, h2, h3, h4, .equation-anchor, .book-figure, #main-content, a[id^="e"] { scroll-margin-top: 24px; }
+h1, h2, h3, h4, .equation-anchor, .book-figure, #main-content, a[id^="e"] { scroll-margin-top: 72px; }
 #main-content:focus { outline: none; }
 h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
 h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
@@ -229,7 +229,7 @@ p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--o
 p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
 .tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
 details.tutorial-disclosure,
-.main details:not(.sidebar-drawer) {
+.main details:not(.sidebar-drawer):not(.topnav-dropdown) {
   margin: .62rem 0 .92rem;
   padding: .62rem .95rem;
   border: 1px solid var(--line);
@@ -240,7 +240,7 @@ details.tutorial-disclosure,
   max-width: 100%;
 }
 details.tutorial-disclosure > summary,
-.main details:not(.sidebar-drawer) > summary {
+.main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary {
   position: relative;
   display: block;
   margin: -.62rem -.95rem;
@@ -255,11 +255,11 @@ details.tutorial-disclosure > summary,
   transition: background-color .14s ease, color .14s ease;
 }
 details.tutorial-disclosure > summary::-webkit-details-marker,
-.main details:not(.sidebar-drawer) > summary::-webkit-details-marker { display: none; }
+.main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary::-webkit-details-marker { display: none; }
 details.tutorial-disclosure > summary::marker,
-.main details:not(.sidebar-drawer) > summary::marker { content: ""; }
+.main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary::marker { content: ""; }
 details.tutorial-disclosure > summary::after,
-.main details:not(.sidebar-drawer) > summary::after {
+.main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary::after {
   content: "▸";
   position: absolute;
   right: .85rem;
@@ -271,30 +271,30 @@ details.tutorial-disclosure > summary::after,
   transition: transform .16s ease;
 }
 details.tutorial-disclosure[open] > summary,
-.main details:not(.sidebar-drawer)[open] > summary {
+.main details:not(.sidebar-drawer):not(.topnav-dropdown)[open] > summary {
   margin-bottom: .65rem;
   border-bottom: 1px solid rgba(28, 30, 33, .10);
   border-radius: 0 4px 0 0;
 }
 details.tutorial-disclosure[open] > summary::after,
-.main details:not(.sidebar-drawer)[open] > summary::after {
+.main details:not(.sidebar-drawer):not(.topnav-dropdown)[open] > summary::after {
   transform: translateY(-50%) rotate(90deg);
 }
 details.tutorial-disclosure > summary:hover,
-.main details:not(.sidebar-drawer) > summary:hover { background: rgba(31, 90, 146, .06); }
+.main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary:hover { background: rgba(31, 90, 146, .06); }
 details.tutorial-disclosure > summary:focus-visible,
-.main details:not(.sidebar-drawer) > summary:focus-visible {
+.main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary:focus-visible {
   outline: 2.5px solid var(--accent-warm);
   outline-offset: 2px;
 }
 details.tutorial-disclosure > summary + *,
-.main details:not(.sidebar-drawer) > summary + * { margin-top: 0; }
+.main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary + * { margin-top: 0; }
 details.tutorial-disclosure > :last-child,
-.main details:not(.sidebar-drawer) > :last-child { margin-bottom: 0; }
+.main details:not(.sidebar-drawer):not(.topnav-dropdown) > :last-child { margin-bottom: 0; }
 details.tutorial-disclosure > p.tutorial-solution-lead,
 details.tutorial-disclosure > p.tutorial-problem-lead,
-.main details:not(.sidebar-drawer) > p.tutorial-solution-lead,
-.main details:not(.sidebar-drawer) > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
+.main details:not(.sidebar-drawer):not(.topnav-dropdown) > p.tutorial-solution-lead,
+.main details:not(.sidebar-drawer):not(.topnav-dropdown) > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
 details.tutorial-hint,
 .tutorial-hint-box {
   border-color: #E7D7B9;
@@ -355,11 +355,11 @@ details.tutorial-solution-box[open] > summary { border-bottom-color: rgba(35, 11
 @media print {
   .tutorial-disclosure-toolbar { display: none !important; }
   details.tutorial-disclosure,
-  .main details:not(.sidebar-drawer) { break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3; }
+  .main details:not(.sidebar-drawer):not(.topnav-dropdown) { break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3; }
   details.tutorial-disclosure > summary,
-  .main details:not(.sidebar-drawer) > summary { break-after: avoid; page-break-after: avoid; }
+  .main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary { break-after: avoid; page-break-after: avoid; }
   details.tutorial-disclosure > summary::after,
-  .main details:not(.sidebar-drawer) > summary::after { display: none; }
+  .main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary::after { display: none; }
 }
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
@@ -378,6 +378,372 @@ details.tutorial-solution-box[open] > summary { border-bottom-color: rgba(35, 11
   .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
   .main { border: none; padding: 1.25rem 1rem 2.6rem; }
   .main, .content, #main-content, article, section, pre, .table-wrap, figure, details { min-width: 0; max-width: 100%; box-sizing: border-box; }
+}
+
+.page-col { min-width: 0; max-width: 100%; display: flex; flex-direction: column; }
+.site-topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line, #DDD7CB);
+  padding: 0.45rem 1rem; width: 100%; box-sizing: border-box;
+}
+.site-topnav {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 0.45rem 0.7rem; flex-wrap: wrap; max-width: 1200px; margin: 0 auto;
+}
+.topnav-links, .topnav-actions {
+  display: flex; align-items: center; gap: 0.32rem; flex-wrap: wrap; min-width: 0;
+}
+.topnav-link, .topnav-btn, .topnav-search-btn, .topnav-lang {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  padding: 0.3rem 0.58rem; border-radius: 7px; border: 1px solid transparent;
+  font-size: 0.85rem; line-height: 1.25; color: var(--ink, #1C1E21);
+  background: transparent; text-decoration: none; white-space: nowrap;
+  cursor: pointer; font-family: inherit;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.topnav-link:hover, .topnav-btn:hover, .topnav-search-btn:hover, .topnav-lang:hover {
+  background: var(--panel-soft, #FAF8F3); border-color: var(--line, #DDD7CB); color: var(--accent, #1F5A92);
+}
+.topnav-link[aria-current="page"], .topnav-menu-item[aria-current="page"] {
+  background: var(--panel-soft, #FAF8F3); border-color: var(--accent, #1F5A92);
+  color: var(--accent, #1F5A92); font-weight: 600;
+}
+.topnav-dropdown {
+  position: relative; display: inline-block; margin: 0; padding: 0; border: 0; background: transparent;
+}
+.topnav-btn { list-style: none; font-weight: 500; }
+.topnav-btn::-webkit-details-marker { display: none; }
+.topnav-btn::marker { content: ""; }
+.topnav-btn::after { content: "▾"; font-size: 0.72em; opacity: 0.72; margin-left: 0.1rem; }
+.topnav-dropdown[open] > .topnav-btn {
+  background: var(--panel-soft, #FAF8F3); border-color: var(--accent, #1F5A92); color: var(--accent, #1F5A92);
+}
+.topnav-menu {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 90;
+  min-width: 280px; max-width: min(390px, calc(100vw - 24px));
+  max-height: min(68vh, 440px); overflow-y: auto; padding: 0.38rem;
+  border-radius: 10px; border: 1px solid var(--line, #DDD7CB);
+  background: var(--panel, #FFFFFF); box-shadow: 0 12px 30px rgba(28, 30, 33, 0.12);
+  display: flex; flex-direction: column; gap: 0.18rem;
+}
+.topnav-dropdown[data-topnav-menu="labs"] > .topnav-menu {
+  left: auto; right: 0;
+}
+.topnav-menu-item {
+  display: flex; align-items: baseline; gap: 0.5rem;
+  padding: 0.42rem 0.55rem; border-radius: 7px; border: 1px solid transparent;
+  font-size: 0.84rem; line-height: 1.32; color: var(--ink, #1C1E21); text-decoration: none;
+}
+.topnav-menu-item:hover { background: var(--panel-soft, #FAF8F3); color: var(--accent, #1F5A92); }
+.topnav-badge {
+  flex: 0 0 auto; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
+  padding: 0.1rem 0.38rem; border-radius: 4px;
+  background: rgba(31, 90, 146, 0.1); color: var(--accent, #1F5A92);
+}
+.topnav-badge--lab { background: rgba(184, 74, 46, 0.1); color: var(--accent-warm, #B84A2E); }
+.topnav-item-title { min-width: 0; overflow-wrap: anywhere; }
+.topnav-search-btn {
+  border-color: var(--line, #DDD7CB); background: var(--panel-soft, #FAF8F3); color: var(--ink, #1C1E21);
+}
+.topnav-search-btn kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem;
+  padding: 0.05rem 0.32rem; border-radius: 4px; border: 1px solid var(--line, #DDD7CB);
+  background: var(--panel, #FFFFFF); color: var(--ink, #1C1E21);
+}
+.topnav-lang { border-color: var(--line, #DDD7CB); font-weight: 600; color: var(--accent, #1F5A92); }
+.topnav-link:focus-visible, .topnav-btn:focus-visible, .topnav-search-btn:focus-visible,
+.topnav-lang:focus-visible, .topnav-menu-item:focus-visible {
+  outline: 2.5px solid var(--accent-warm, #B84A2E); outline-offset: 2px;
+}
+@media (max-width: 920px) {
+  h1, h2, h3, h4, .equation-anchor, .book-figure, #main-content, a[id^="e"] { scroll-margin-top: 112px; }
+  .site-topbar { flex-wrap: wrap; gap: 0.38rem; padding: 0.48rem 0.75rem; }
+  .site-topnav { gap: 0.36rem; }
+  .topnav-menu,
+  .topnav-dropdown[data-topnav-menu="labs"] > .topnav-menu {
+    position: fixed; left: 12px; right: 12px; top: auto; width: auto;
+    max-width: calc(100vw - 24px); max-height: min(68vh, 440px); overflow-y: auto; z-index: 90;
+  }
+}
+@media (max-width: 639px) {
+  .topnav-search-btn kbd { display: none; }
+  .topnav-link, .topnav-btn, .topnav-search-btn, .topnav-lang { padding: 0.28rem 0.46rem; font-size: 0.81rem; }
+}
+@media print {
+  .site-topbar, .omni-search-backdrop { display: none !important; }
+}
+
+/* Offline Site Search Modal (zero-CDN, mobile-friendly, matches SITE_CSS tokens) */
+html.omni-search-open,
+html.omni-search-open body {
+  overflow: hidden;
+}
+
+.omni-search-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: max(12px, 5vh) 10px 16px;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  box-sizing: border-box;
+}
+
+.omni-search-backdrop[hidden] {
+  display: none !important;
+}
+
+.omni-search-dialog {
+  width: min(720px, calc(100vw - 20px));
+  max-height: min(82vh, 680px);
+  display: flex;
+  flex-direction: column;
+  background: var(--card, var(--surface, #ffffff));
+  color: var(--text, #0f172a);
+  border: 1px solid var(--border, #dbe3ee);
+  border-radius: 14px;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.omni-search-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border, #dbe3ee);
+  flex-shrink: 0;
+  background: var(--card, var(--surface, #ffffff));
+}
+
+.omni-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
+  line-height: 1.4;
+  padding: 8px 10px;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 8px;
+  background: var(--bg, #f8fafc);
+  color: var(--text, #0f172a);
+  outline: none;
+  box-sizing: border-box;
+}
+
+.omni-search-input:focus {
+  border-color: var(--accent, #2563eb);
+  box-shadow: 0 0 0 3px var(--accent-soft, rgba(37, 99, 235, 0.16));
+}
+
+.omni-search-clear,
+.omni-search-close {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--muted, #475569);
+  background: var(--bg, #f1f5f9);
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.omni-search-clear:hover,
+.omni-search-close:hover {
+  color: var(--text, #0f172a);
+  border-color: var(--accent, #2563eb);
+}
+
+.omni-search-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 8px 14px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-bottom: 1px solid var(--border, #e2e8f0);
+  flex-shrink: 0;
+  scrollbar-width: thin;
+}
+
+.omni-search-chip {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--muted, #475569);
+  background: transparent;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.omni-search-chip:hover {
+  border-color: var(--accent, #2563eb);
+  color: var(--text, #0f172a);
+}
+
+.omni-search-chip.is-active {
+  background: var(--accent, #2563eb);
+  border-color: var(--accent, #2563eb);
+  color: #ffffff;
+}
+
+.omni-search-status {
+  padding: 6px 14px;
+  font-size: 12px;
+  color: var(--muted, #64748b);
+  flex-shrink: 0;
+  min-height: 18px;
+}
+
+.omni-search-results {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 10px 12px;
+  box-sizing: border-box;
+}
+
+.omni-search-item {
+  display: block;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  text-decoration: none;
+  color: inherit;
+  background: transparent;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.omni-search-item:hover,
+.omni-search-item.is-active {
+  background: var(--accent-soft, rgba(37, 99, 235, 0.08));
+  border-color: var(--accent, rgba(37, 99, 235, 0.35));
+}
+
+.omni-search-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.omni-search-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  border-radius: 5px;
+  color: var(--accent, #1d4ed8);
+  background: var(--accent-soft, rgba(37, 99, 235, 0.12));
+}
+
+.omni-search-doc {
+  font-size: 11px;
+  color: var(--muted, #64748b);
+}
+
+.omni-search-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text, #0f172a);
+}
+
+.omni-search-snippet {
+  margin-top: 3px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted, #475569);
+}
+
+.omni-search-mark {
+  background: rgba(250, 204, 21, 0.42);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+.omni-search-empty {
+  padding: 18px 12px;
+  text-align: center;
+  color: var(--muted, #64748b);
+  font-size: 13px;
+}
+
+.omni-search-hint {
+  margin: 0 0 12px;
+}
+
+.omni-search-quick {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.omni-search-quick-btn {
+  padding: 6px 12px;
+  font-size: 12.5px;
+  color: var(--text, #0f172a);
+  background: var(--bg, #f1f5f9);
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.omni-search-quick-btn:hover {
+  border-color: var(--accent, #2563eb);
+  color: var(--accent, #2563eb);
+}
+
+.omni-search-footer {
+  padding: 8px 14px;
+  font-size: 11.5px;
+  color: var(--muted, #64748b);
+  border-top: 1px solid var(--border, #e2e8f0);
+  flex-shrink: 0;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .omni-search-backdrop {
+    padding: 8px 6px 12px;
+  }
+
+  .omni-search-dialog {
+    width: calc(100vw - 12px);
+    max-height: 88vh;
+    border-radius: 12px;
+  }
+
+  .omni-search-header {
+    padding: 10px;
+  }
+
+  .omni-search-chips {
+    padding: 6px 10px;
+  }
+
+  .omni-search-footer {
+    display: none;
+  }
 }
 
 
@@ -438,6 +804,7 @@ window.MathJax = {
 <li><a href="#sec-1-4-2">1.4.2 Human 200 ms Turn-Taking Gaps vs. Machine V2V Latency Waterfalls</a></li>
 <li><a href="#sec-1-4-3">1.4.3 Data Processing Inequality Toy Proof: Why 0% WER Still Loses Tone</a></li>
 <li><a href="#sec-1-4-4">1.4.4 The &quot;Voice Tax&quot;: Why Models Hear Every Word Yet Reason Worse</a></li>
+<li><a href="#sec-1-4-5">1.4.5 Book-Wide Evaluation Metrics &amp; Four-Layer License Quick-Reference Card</a></li>
 <li><a href="#sec-1-5">1.5 Chapter Summary, Selection Intuition &amp; 12 Exercises (E01-01 to E01-12)</a></li>
 <li><a href="#sec-1-5-1">1.5.1 Key Quantitative Takeaways &amp; Preliminary Selection Intuition</a></li>
 <li><a href="#sec-1-5-2">1.5.2 12 Zero-GPU Exercises &amp; Complete Solutions (E01-01 to E01-12)</a></li>
@@ -516,6 +883,8 @@ window.MathJax = {
 </nav></details>
   </aside>
   <script>(function(){if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}})();</script>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="index.html#course-three-tracks"><span>3-Track Guide</span></a><a class="topnav-link" href="00a_quickstart.html"><span>15-Min Start</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="Research handbooks menu"><span>Handbooks (HB-00-07)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">Source &amp; GPU Reproduction Handbooks Index</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">Neural Audio Codecs &amp; Speech Tokenizers</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR, TTS &amp; Open-Weight Omni Inference</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">Corpora Catalog, 2026-12 Snapshots &amp; 251-Repo Licenses</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="Interactive browser labs menu"><span>Browser Labs (Lab 1-6)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel Spectrogram &amp; RVQ Bitrate-Distortion</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">Multi-Stream Delay Pattern &amp; 3D TMRoPE</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">Full-Duplex Barge-In, Backchannels &amp; V2V Latency</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO, DiffRO &amp; DuplexPO Alignment</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</span></a></div></details><a class="topnav-link" href="20_appendix-symbols-math.html#sec-20-3"><span>Glossary</span></a></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search (shortcut / or Ctrl+K)" aria-haspopup="dialog"><span>Search</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/01_problem-definition.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
     
     <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -568,6 +937,12 @@ window.MathJax = {
 <td><a class="eq-ref" href="#eq-1-9">Eq. (1-9)</a>–<a class="eq-ref" href="#eq-1-14">Eq. (1-14)</a></td>
 <td><a class="fig-ref" href="#fig-8">Fig. 8</a></td>
 <td><a href="#e01-08"><code>E01-08</code></a>–<a href="#e01-12"><code>E01-12</code></a></td>
+</tr>
+<tr>
+<td>11 Core Evaluation Metrics &amp; 4-Layer License Quick Card (<a href="#sec-1-4-5">§1.4.5</a>)</td>
+<td>Bridges <a class="eq-ref" href="#eq-1-9">Eq. (1-9)</a> &amp; Ch. 14 Eq. (14-9)</td>
+<td>Figs. 65–68 (Ch. 14)</td>
+<td>Full audit: Ch. 9 / Ch. 14 / HB-06</td>
 </tr>
 </tbody>
 </table></div>
@@ -1217,13 +1592,141 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 <blockquote>
 <p><strong>Failure Boundary</strong>: Voice Tax surfaces mainly in multi-step symbolic reasoning and strict-constraint tasks. In empathetic dialogue, ambient sound recognition, and casual spoken chat, native speech models outperform text cascades in naturalness and paralinguistic understanding. Full eight-element benchmark reporting and the four audio evaluation red lines are detailed in Chapter 14.</p>
 </blockquote>
+<h3 id="sec-1-4-5">1.4.5 Book-Wide Evaluation Metrics &amp; Four-Layer License Quick-Reference Card</h3>
+<p>Before diving into architecture design, data recipes, and benchmark experiments, keep two quick-reference rulers at hand. The first calibrates the 11 evaluation metrics that recur throughout the book alongside their statistical and protocol traps; full audit details live in <a href="14_evaluation-benchmarks-selection.html#sec-14-2">Chapter 14 §14.2–§14.3, §14.7</a> and <a href="10_sft-preference-and-audio-rl.html#sec-10-5-1">Chapter 10 §10.5.1</a>. The second flags commercial licensing blockers early; see the full four-layer audit in <a href="09_data-engineering-and-multimodal-pretraining.html#sec-9-2">Chapter 9 §9.2</a>, <a href="14_evaluation-benchmarks-selection.html#sec-14-5">Chapter 14 §14.5</a>, and <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §3</a>.</p>
+<h4 id="h4-part-1-11-high-frequency-evaluation-">Part 1: 11 High-Frequency Evaluation Metrics &amp; Red-Line Traps</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Metric (Dir. / Range) / Definition &amp; Physical Meaning)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Metric (Dir. / Range)</th>
+<th scope="col" style="text-align: left;">Definition &amp; Physical Meaning</th>
+<th scope="col" style="text-align: left;">Typical Reference Scale</th>
+<th scope="col" style="text-align: left;">Protocol Trap &amp; Red-Line Warning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>WER</code></strong> ($\downarrow$, <code>%</code>, unbounded)</td>
+<td style="text-align: left;">Word edit rate $(N_S + N_D + N_I)/N_{\mathrm{ref}}$ measuring word-level recognition errors</td>
+<td style="text-align: left;">Clean English conversational <code>&lt; 3%</code> (near human parity); noisy/far-field <code>5%–15%</code>; silence hallucination loops can exceed <code>100%</code></td>
+<td style="text-align: left;">Mismatched text normalizers shift standard English benchmarks by <code>2–4 pp</code> and one-sided abbreviation/number mismatches by <code>10–25+ pp</code> (see <code>E14-02</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>CER / MER</code></strong> ($\downarrow$, <code>%</code>)</td>
+<td style="text-align: left;">Character Error Rate (CJK without word spaces) and Mixed Error Rate (CJK characters + English whole words for code-switching, Ch. 5 <code>§5.2.5</code>)</td>
+<td style="text-align: left;">Clean Mandarin <code>&lt; 2%–4%</code></td>
+<td style="text-align: left;">Applying space-delimited <code>WER</code> to Chinese or intra-sentence Mandarin–English code-switching distorts error accounting</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>RTF</code> (<code>RTF_hop</code>) &amp; <code>RTFx</code></strong> (<code>RTF</code> $\downarrow$, <code>RTFx</code> $= 1/\mathrm{RTF}$ $\uparrow$)</td>
+<td style="text-align: left;">Compute time divided by newly advanced hop duration $T_{\mathrm{proc}} / T_{\mathrm{hop}}$ (Eq. <code>1-9</code>)</td>
+<td style="text-align: left;">Sustainable streaming requires <code>RTF &lt;= 1.0</code> (production concurrency headroom <code>&lt;= 0.5</code>)</td>
+<td style="text-align: left;">Dividing by overlapping window length $T_{\mathrm{win}}$ (<code>RTF_win</code>) or hiding non-causal lookahead $N_{\mathrm{look}} > 0$ (Red Line 3)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>PESQ</code> (<code>PESQ-WB</code>)</strong> ($\uparrow$, MOS-LQO <code>1.02</code>–<code>4.64</code>; raw <code>-0.5</code>–<code>4.5</code>)</td>
+<td style="text-align: left;">ITU-T P.862.2 wideband <code>16 kHz</code> full-reference perceptual waveform quality for codecs and speech enhancement</td>
+<td style="text-align: left;"><code>&gt;= 3.2</code> clean wideband; <code>~2.2–2.5</code> noticeable codec or telephony degradation</td>
+<td style="text-align: left;">Invalid on generative or flow-matching TTS without time-aligned waveform phase, and blind to content above <code>8 kHz</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>STOI</code> / <code>ESTOI</code></strong> ($\uparrow$, <code>0.0</code> to <code>1.0</code>)</td>
+<td style="text-align: left;">Short-Time Objective Intelligibility measuring frame-envelope correlation against a clean reference</td>
+<td style="text-align: left;"><code>&gt;= 0.92</code> crisp intelligibility; <code>&lt; 0.75</code> heavy masking or slurring</td>
+<td style="text-align: left;">Requires a time-aligned ground-truth reference and measures intelligibility rather than naturalness or speaker timbre</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>MOS</code> &amp; <code>CMOS</code></strong> ($\uparrow$, MOS <code>1–5</code> ACR; CMOS <code>-3</code> to <code>+3</code>)</td>
+<td style="text-align: left;">Human listening naturalness rating (absolute category rating vs. side-by-side comparison)</td>
+<td style="text-align: left;">Studio human recordings typically land around <code>4.2–4.6</code> within a panel</td>
+<td style="text-align: left;">Red Line 1: never subtract or rank absolute <code>MOS</code> across different papers or listener panels (<code>0.5–0.8</code> pt anchor drift); require same-panel blind <code>CMOS</code>, <code>MUSHRA</code> (<code>0–100</code>), or Bradley–Terry Arena CIs (Ch. 14 <code>§14.7</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>UTMOS</code></strong> ($\uparrow$, <code>1–5</code>)</td>
+<td style="text-align: left;">Neural MOS predictor for fast, zero-human-cost screening of gross vocoder artifacts</td>
+<td style="text-align: left;">Useful for triaging low-scoring failures; unreliable near the ceiling</td>
+<td style="text-align: left;">Red Line 2: saturates and can rank-invert above <code>~4.1</code>, rewarding over-smoothed flat prosody over expressive breath and pitch dynamics</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>SIM-o</code></strong> ($\uparrow$, <code>[-1, 1]</code>)</td>
+<td style="text-align: left;">Speaker-embedding cosine similarity (WavLM-TDNN / ECAPA-TDNN) against the <strong>original raw prompt</strong></td>
+<td style="text-align: left;"><code>&gt;= 0.70–0.75</code> strong speaker match; <code>&lt; 0.55</code> audible timbre drift</td>
+<td style="text-align: left;">Scores computed with different speaker verification backbones or prompt durations are not directly comparable</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>SIM-r</code></strong> ($\uparrow$, <code>[-1, 1]</code>)</td>
+<td style="text-align: left;">Speaker-embedding cosine similarity against the <strong>codec-resynthesized prompt</strong></td>
+<td style="text-align: left;">Measures acoustic LM fidelity relative to its own codec ceiling</td>
+<td style="text-align: left;">Shared codec coloration inflates <code>SIM-r</code> above <code>SIM-o</code> (e.g., <code>+0.117</code> in <code>E20-10</code>); cross-model voice-cloning leaderboards must report <code>SIM-o</code>, never <code>SIM-r</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>FAD</code> &amp; <code>FAD_∞</code></strong> ($\downarrow$, <code>&gt;= 0</code>)</td>
+<td style="text-align: left;">Fréchet Audio Distance between real and generated embedding Gaussians (<code>0</code> = identical moments)</td>
+<td style="text-align: left;">Lower indicates closer distributional realism and diversity</td>
+<td style="text-align: left;">Finite test sets suffer severe positive $1/n$ sample bias (use asymptotic <code>FAD_∞</code> extrapolation); legacy <code>16 kHz</code> VGGish ignores content above <code>8 kHz</code> (pair <code>44.1/48 kHz</code> music with CLAP or EnCodec latents)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>FCDR</code> (with <code>TOR</code> $\downarrow$ / <code>BAR</code> $\uparrow$)</strong> (<code>FCDR</code> $\uparrow$)</td>
+<td style="text-align: left;">Factorized Conversational Dynamics Reward (Ch. 10 <code>§10.5.1</code>) scoring full-duplex turn-taking inside dynamics-critical windows across four orthogonal terms: turn-onset timing error $\lvert e \rvert$, barge-in tail latency $n_{\mathrm{tail}}$ (target <code>&lt;= 150–200 ms</code>), backchannel restraint, and low extra chatter; paired with Pause Take-Over Rate (<code>TOR</code>) and Backchannel Resumption (<code>BAR</code>)</td>
+<td style="text-align: left;">Apply inside dynamics-critical windows alongside semantic fidelity constraints</td>
+<td style="text-align: left;">Optimizing turn speed globally without critical-window masking erodes semantic reasoning (<code>DuplexPO</code>, Ch. 10 <code>§10.5.1</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="h4-part-2-four-layer-open-source-licens">Part 2: Four-Layer Open-Source License Veto Model (<code>L1–L4</code>) &amp; Four Trap Archetypes</h4>
+<p>A green <code>MIT</code> or <code>Apache-2.0</code> badge on a GitHub README does <strong>not</strong> clear a speech or omni system for commercial production. Under the <strong>Four-Layer Weakest-Link Veto Model</strong> (Ch. 14 Eq. <code>14-9</code>), $R_{\mathrm{sys}} = \max_m \max_{l \in \{\mathrm{L1, L2, L3, L4}\}} r_{m,l}$, where $m$ iterates over every model and dependency in the stack. The audit fails closed whenever any layer is unverified or restricted.</p>
+<ul>
+<li><strong><code>L1</code> Code License</strong>: source scripts, training frameworks, and inference kernels.</li>
+<li><strong><code>L2</code> Weight License</strong>: pretrained or fine-tuned checkpoint terms, verified <strong>per size and per variant</strong>.</li>
+<li><strong><code>L3</code> Training-Data Inheritance</strong>: non-commercial or unconsented corpora that taint derived acoustic weights.</li>
+<li><strong><code>L4</code> Embedded Dependencies &amp; Runtime Lock-In</strong>: bundled third-party models, viral copyleft wrappers, or platform-locked runtimes.</li>
+</ul>
+<p>The table below distills the four high-risk <code>L01–L25</code> license trap archetypes verified against Chapter 14 <code>§14.5.2</code> and HB-06 <code>§3</code>:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Trap Archetype (Entries) / Mechanism &amp; Risk Pattern)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Trap Archetype (Entries)</th>
+<th scope="col" style="text-align: left;">Mechanism &amp; Risk Pattern</th>
+<th scope="col" style="text-align: left;">Verified Representative Examples &amp; Clean Alternatives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>① Same-Repo Size/Variant Split &amp; Research-Only Checkpoints</strong> (<code>L01–L04, L06, L12, L20–L22</code>)</td>
+<td style="text-align: left;">Permissive top-level code (<code>MIT</code>/<code>Apache-2.0</code>), or one model size is commercial while sibling weights remain <code>NC</code> or research-only</td>
+<td style="text-align: left;"><code>Qwen2.5-Omni-7B</code> (<code>Apache-2.0</code>) vs. <code>Qwen2.5-Omni-3B</code> (research-only <code>NC</code>); <code>Voxtral-4B-TTS</code> non-commercial weight clause; <code>EnCodec / AudioCraft / MMAudio</code> (<code>CC-BY-NC-4.0</code> weights); <code>SongBloom</code> (<code>MIT-NC</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>② Training-Corpus Non-Commercial Contamination</strong> (<code>L05, L14, L19, L24</code>)</td>
+<td style="text-align: left;">Permissive code trained on <code>CC-BY-NC</code> wild speech or broadcast SFX; missing root <code>LICENSE</code> defaults to All-Rights-Reserved under copyright law</td>
+<td style="text-align: left;"><code>F5-TTS</code>, <code>Spark-TTS</code>, <code>X-Codec2</code> (original <code>Emilia</code> <code>CC-BY-NC-4.0</code>) vs. commercial rebuilds on <code>Emilia-YODAS</code> (<code>CC-BY-4.0</code>); <code>WavCaps</code> BBC <code>NC</code> subset</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>③ Bundled Dependency, Platform Lock-In &amp; Strong Copyleft</strong> (<code>L07–L09, L11, L23</code>)</td>
+<td style="text-align: left;">Permissive outer repo bundling restricted sub-weights, anti-compete clauses, or viral network copyleft</td>
+<td style="text-align: left;"><code>livekit/turn-detector</code> restricted to LiveKit runtime; <code>TEN-VAD</code> no-edge/anti-compete clause; <code>LivePortrait</code> bundling <code>InsightFace</code> <code>NC</code> detector; <code>Seed-VC</code> (<code>GPL-3.0</code>) and <code>unsloth Studio</code> (<code>AGPL-3.0</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>④ Revenue/ARR Caps, Geographic Exclusions &amp; Custom AUPs</strong> (<code>L10, L13, L15–L18, L25</code>)</td>
+<td style="text-align: left;">Commercial use permitted only below strict revenue ceilings or outside excluded territories</td>
+<td style="text-align: left;"><code>LTX-2</code> (<code>&lt; USD 10M</code>) / <code>LFM2-Audio</code> (<code>&lt;= USD 10M</code> ARR cap); <code>Stable Audio Open</code> (<code>&lt; USD 1M</code> revenue cap); <code>HunyuanVideo-Foley</code> EU/UK/KR exclusions; <code>Gemma 3n</code> custom terms vs. clean <code>Apache-2.0</code> <code>Gemma 4</code> (native audio in <code>E2B/E4B/12B Unified</code> only)</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Deployment Check</strong></p>
+<ul>
+<li>Before ranking audio or speech models across papers, verify four aligned denominators: text normalizer, embedding backbone, listening panel, and <code>RTF_hop</code> step size.</li>
+<li>Before shipping any checkpoint to production, log all four license layers (<code>L1–L4</code>) with pinned snapshots; a single green <code>MIT</code> or <code>Apache-2.0</code> badge never clears the full stack.</li>
+</ul>
+</blockquote>
 <hr />
 <h2 id="sec-1-5">1.5 Chapter Summary, Selection Intuition &amp; 12 Exercises (E01-01 to E01-12)</h2>
 <h3 id="sec-1-5-1">1.5.1 Key Quantitative Takeaways &amp; Preliminary Selection Intuition</h3>
 <p>This chapter rests on four testable anchors. First, modality domains in <a class="eq-ref" href="#eq-1-1">Eq. (1-1)</a> and L0–L3 duplex tiers cleanly separate ALM, SLM, SDM, OLM, and Voice Agent.</p>
 <p>Second, 24 kHz PCM is $6{,}000\times$ denser than 4 tok/s speech; lowering frame rate to 12.5 Hz without flattening codebooks controls $O(N^2)$ compute and KV-cache growth. Third, Paradigms A–F trade off latency, fidelity, and reasoning retention along distinct Pareto frontiers. Fourth, <code>RTF</code> must normalize by hop $T_{\mathrm{hop}}$ while separating lookahead $N_{\mathrm{look}}$, and architectures must balance DPI loss against Voice Tax.</p>
 <p>Before Chapter 14's full selection decision tree, build preliminary intuition with the mapping below:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Target Workload / Preferred Paradigm)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Target Workload / Preferred Paradigm)"><table>
 <thead>
 <tr>
 <th scope="col">Target Workload</th>
@@ -1273,7 +1776,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch01.chapter01_experiments --lang en
 </code></pre>
 <p>The table below keeps every original <code>E01-01</code>–<code>E01-12</code> ID and anchor intact while organizing all 12 exercises into a <strong>4-tier (T1–T4) progressive roadmap</strong>. Both hints and full answers start collapsed to prevent spoilers—work each problem first before expanding:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Tier / Recommended Exercises)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Tier / Recommended Exercises)"><table>
 <thead>
 <tr>
 <th scope="col">Tier</th>
@@ -1574,9 +2077,10 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="00_math-foundations.html">← Chapter 0: Math, Signal &amp; Deep Learning Foundations</a><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>787cc55834ec</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>ebd6f3483815</code></div>
     </footer>
   </main>
+  </div>
 </div>
 <script>/* Shared publication layout. TeX, code, links and attributes remain intact. */
 (function () {
@@ -1592,6 +2096,10 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
   let ready = false;
   let scheduled = false;
   let printing = false;
+
+  function isNavDisclosure(el) {
+    return !!(el && el.classList && (el.classList.contains("sidebar-drawer") || el.classList.contains("topnav-dropdown")));
+  }
 
   function roots() {
     const candidates = Array.from(document.querySelectorAll(".main,.chap"));
@@ -1775,7 +2283,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
   function classifyDisclosures(root, isPrintA4) {
     let count = 0;
     for (const details of root.querySelectorAll("details")) {
-      if (details.classList.contains("sidebar-drawer")) continue;
+      if (isNavDisclosure(details)) continue;
       details.classList.add("tutorial-disclosure");
       const summary = details.querySelector(":scope > summary");
       const summaryText = summary ? summary.textContent.trim() : "";
@@ -1937,7 +2445,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
         el = el.nextElementSibling;
       }
       const firstDetailsIdx = sibs.findIndex(node =>
-        node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
+        node.tagName === "DETAILS" && !isNavDisclosure(node));
       const solIdx = sibs.findIndex(node =>
         node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
       if (firstDetailsIdx === -1 && solIdx === -1) continue;
@@ -1971,7 +2479,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
         }
         if (solIdx !== -1) {
           const trailingDetailsOffset = sibs.slice(solIdx).findIndex(node =>
-            node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
+            node.tagName === "DETAILS" && !isNavDisclosure(node));
           const solEnd = trailingDetailsOffset === -1 ? sibs.length : solIdx + trailingDetailsOffset;
           const solutionNodes = sibs.slice(solIdx, solEnd);
           if (solutionNodes.length > 0) {
@@ -2094,7 +2602,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
   }
   function syncLangPillHash() {
     const safeHash = canonicalCrossLangHash();
-    for (const link of document.querySelectorAll(".lang-pill a[hreflang], a.course-lang[hreflang]")) {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang], a.course-lang[hreflang], a.topnav-lang[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
@@ -2113,7 +2621,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     let opened = false;
     let parent = target.parentElement;
     while (parent) {
-      if (parent.tagName === "DETAILS" && !parent.classList.contains("sidebar-drawer") && !parent.open) {
+      if (parent.tagName === "DETAILS" && !isNavDisclosure(parent) && !parent.open) {
         parent.open = true;
         opened = true;
       }
@@ -2123,6 +2631,62 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
       requestAnimationFrame(() => target.scrollIntoView());
     }
   }
+  (function initTopnavDropdowns() {
+    const dropdowns = Array.from(document.querySelectorAll("details.topnav-dropdown"));
+    if (!dropdowns.length) return;
+    function clearMenuTop(dd) {
+      const menu = dd.querySelector(".topnav-menu");
+      if (menu) menu.style.top = "";
+    }
+    function clampMenuOnMobile(dd) {
+      const menu = dd.querySelector(".topnav-menu");
+      const summary = dd.querySelector("summary");
+      if (!menu || !summary) return;
+      if (window.innerWidth <= 920) {
+        const rect = summary.getBoundingClientRect();
+        menu.style.top = Math.max(8, Math.round(rect.bottom + 6)) + "px";
+      } else {
+        menu.style.top = "";
+      }
+    }
+    function closeAll(except) {
+      for (const dd of dropdowns) {
+        if (dd !== except && dd.open) {
+          dd.open = false;
+          clearMenuTop(dd);
+        }
+      }
+    }
+    for (const dd of dropdowns) {
+      dd.addEventListener("toggle", () => {
+        if (dd.open) {
+          closeAll(dd);
+          clampMenuOnMobile(dd);
+        } else {
+          clearMenuTop(dd);
+        }
+      });
+    }
+    document.addEventListener("click", (ev) => {
+      if (!ev.target || !(ev.target instanceof Element)) return;
+      if (ev.target.closest("details.topnav-dropdown")) return;
+      closeAll(null);
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Escape") return;
+      const openDd = dropdowns.find((dd) => dd.open);
+      if (!openDd) return;
+      openDd.open = false;
+      clearMenuTop(openDd);
+      const summary = openDd.querySelector("summary");
+      if (summary) summary.focus();
+    });
+    window.addEventListener("resize", () => {
+      for (const dd of dropdowns) {
+        if (dd.open) clampMenuOnMobile(dd);
+      }
+    });
+  })();
   syncLangPillHash();
   openDetailsForHash();
   window.addEventListener("hashchange", () => {
@@ -2130,7 +2694,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     openDetailsForHash();
   });
   document.addEventListener("click", (event) => {
-    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang], a.course-lang[hreflang]") : null;
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang], a.course-lang[hreflang], a.topnav-lang[hreflang]") : null;
     const safeHash = canonicalCrossLangHash();
     if (link && safeHash && !link.hash) link.hash = safeHash;
   });
@@ -2449,5 +3013,6 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     bootFit();
   }
 })();</script>
+<script defer src="site_search.js"></script>
 </body>
 </html>

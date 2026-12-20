@@ -13,6 +13,10 @@
   let scheduled = false;
   let printing = false;
 
+  function isNavDisclosure(el) {
+    return !!(el && el.classList && (el.classList.contains("sidebar-drawer") || el.classList.contains("topnav-dropdown")));
+  }
+
   function roots() {
     const candidates = Array.from(document.querySelectorAll(".main,.chap"));
     return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
@@ -195,7 +199,7 @@
   function classifyDisclosures(root, isPrintA4) {
     let count = 0;
     for (const details of root.querySelectorAll("details")) {
-      if (details.classList.contains("sidebar-drawer")) continue;
+      if (isNavDisclosure(details)) continue;
       details.classList.add("tutorial-disclosure");
       const summary = details.querySelector(":scope > summary");
       const summaryText = summary ? summary.textContent.trim() : "";
@@ -357,7 +361,7 @@
         el = el.nextElementSibling;
       }
       const firstDetailsIdx = sibs.findIndex(node =>
-        node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
+        node.tagName === "DETAILS" && !isNavDisclosure(node));
       const solIdx = sibs.findIndex(node =>
         node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
       if (firstDetailsIdx === -1 && solIdx === -1) continue;
@@ -391,7 +395,7 @@
         }
         if (solIdx !== -1) {
           const trailingDetailsOffset = sibs.slice(solIdx).findIndex(node =>
-            node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
+            node.tagName === "DETAILS" && !isNavDisclosure(node));
           const solEnd = trailingDetailsOffset === -1 ? sibs.length : solIdx + trailingDetailsOffset;
           const solutionNodes = sibs.slice(solIdx, solEnd);
           if (solutionNodes.length > 0) {
@@ -514,7 +518,7 @@
   }
   function syncLangPillHash() {
     const safeHash = canonicalCrossLangHash();
-    for (const link of document.querySelectorAll(".lang-pill a[hreflang], a.course-lang[hreflang]")) {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang], a.course-lang[hreflang], a.topnav-lang[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
@@ -533,7 +537,7 @@
     let opened = false;
     let parent = target.parentElement;
     while (parent) {
-      if (parent.tagName === "DETAILS" && !parent.classList.contains("sidebar-drawer") && !parent.open) {
+      if (parent.tagName === "DETAILS" && !isNavDisclosure(parent) && !parent.open) {
         parent.open = true;
         opened = true;
       }
@@ -543,6 +547,62 @@
       requestAnimationFrame(() => target.scrollIntoView());
     }
   }
+  (function initTopnavDropdowns() {
+    const dropdowns = Array.from(document.querySelectorAll("details.topnav-dropdown"));
+    if (!dropdowns.length) return;
+    function clearMenuTop(dd) {
+      const menu = dd.querySelector(".topnav-menu");
+      if (menu) menu.style.top = "";
+    }
+    function clampMenuOnMobile(dd) {
+      const menu = dd.querySelector(".topnav-menu");
+      const summary = dd.querySelector("summary");
+      if (!menu || !summary) return;
+      if (window.innerWidth <= 920) {
+        const rect = summary.getBoundingClientRect();
+        menu.style.top = Math.max(8, Math.round(rect.bottom + 6)) + "px";
+      } else {
+        menu.style.top = "";
+      }
+    }
+    function closeAll(except) {
+      for (const dd of dropdowns) {
+        if (dd !== except && dd.open) {
+          dd.open = false;
+          clearMenuTop(dd);
+        }
+      }
+    }
+    for (const dd of dropdowns) {
+      dd.addEventListener("toggle", () => {
+        if (dd.open) {
+          closeAll(dd);
+          clampMenuOnMobile(dd);
+        } else {
+          clearMenuTop(dd);
+        }
+      });
+    }
+    document.addEventListener("click", (ev) => {
+      if (!ev.target || !(ev.target instanceof Element)) return;
+      if (ev.target.closest("details.topnav-dropdown")) return;
+      closeAll(null);
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Escape") return;
+      const openDd = dropdowns.find((dd) => dd.open);
+      if (!openDd) return;
+      openDd.open = false;
+      clearMenuTop(openDd);
+      const summary = openDd.querySelector("summary");
+      if (summary) summary.focus();
+    });
+    window.addEventListener("resize", () => {
+      for (const dd of dropdowns) {
+        if (dd.open) clampMenuOnMobile(dd);
+      }
+    });
+  })();
   syncLangPillHash();
   openDetailsForHash();
   window.addEventListener("hashchange", () => {
@@ -550,7 +610,7 @@
     openDetailsForHash();
   });
   document.addEventListener("click", (event) => {
-    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang], a.course-lang[hreflang]") : null;
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang], a.course-lang[hreflang], a.topnav-lang[hreflang]") : null;
     const safeHash = canonicalCrossLangHash();
     if (link && safeHash && !link.hash) link.hash = safeHash;
   });

@@ -4,6 +4,8 @@
 
 > **Recommended Prerequisites**: Before reading this chapter, review Chapter 0 on discrete sampling, the short-time Fourier transform (STFT), the constant overlap-add (COLA) condition, 1D convolutional receptive fields, and scaled dot-product attention. End-to-end ASR fine-tuning and decoding (CTC / RNN-T) are covered in Chapter 5.
 
+> **Companion Handbooks & Browser Labs**: Pair this chapter's acoustic frontend and SSL pipeline with [HB-01](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md) to bridge continuous features and discrete tokenizers, [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) for streaming encoder and SSL projector source anatomy, and [HB-05](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md) for the `ch02` pure-NumPy kernel and test WAV guide; use [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) to interactively compare HTK versus Slaney Mel filterbanks and resolution trade-offs.
+
 Chapter 1 exposed the **rate mismatch** facing speech and omni-modal language models: 16,000 continuous waveform samples per second far exceed what an LLM context window can absorb directly.
 
 This chapter dissects the continuous auditory front-end around three progressive questions. First, how do time-frequency front-ends compress raw waveforms into 100 Hz log-Mel spectrograms while retaining essential physical cues? Second, how do convolutional stems and self-supervised encoders extract speech semantics at 50 Hz down to 12.5 Hz while honoring streaming causality? Third, how do five cross-modal adapter families fit audio within an LLM compute budget?

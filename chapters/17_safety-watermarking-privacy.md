@@ -2,6 +2,8 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/17_safety-watermarking-privacy.md)
 
+> **实战手册与互动实验联动**：配合 [HB-05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md) 定位本章确定性音频测试与实验核，在 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 核查隐私与水印相关合规及许可条款；在 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html) 直观理解编解码重压缩残差失真与水印留存，在 [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html) 测试声学量化扰动敏感性。
+
 > **前置门槛与双轨阅读指引**：本章属于 **关卡 2b + 3（Gate 2b+3）**，默认读者已完成第 0 章的短时傅里叶变换、信息论与概率基础，并熟悉第 3 章神经音频编解码器、第 7 章音频理解可解释性以及第 14 章音频评测红线。本章集中覆盖**音频安全越狱、深度伪造检测与局部时间定位、神经音频水印、神经音频指纹、声纹隐私匿名化及 2026 年底全球合规治理**。
 >
 > 正文采用双轨编排：**§17.1～§17.3 与 §17.5～§17.6** 为核心主干，首遍阅读可跳过标有 [★★ 进阶选读] 的 **§17.4**（重编码信道香农容量界与 PartialSpoof 边界分数校准）。本章所有纯 NumPy 零 GPU 算法核位于 [`watermark_forgery_toy.py`](../codes/chapters/ch17/core/watermark_forgery_toy.py)，14 道练习入口为 [`chapter17_experiments.py`](../codes/chapters/ch17/chapter17_experiments.py)，8 段确定性试听音频由 [`generate_ch17_audio.py`](../codes/chapters/ch17/examples/generate_ch17_audio.py) 统一导出。
