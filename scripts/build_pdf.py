@@ -281,9 +281,38 @@ details[data-pdf-mode="open-compact"] > summary {
   break-inside: avoid; page-break-inside: avoid;
   break-after: avoid; page-break-after: avoid;
 }
+details[data-pdf-mode="open-compact"]::details-content {
+  break-inside: auto; page-break-inside: auto;
+}
 details[data-pdf-mode="open-compact"] p,
 details[data-pdf-mode="open-compact"] li {
   font-size: 9pt; line-height: 1.42;
+}
+details[data-pdf-mode="open-compact"] p {
+  margin: 0 0 0.52em;
+}
+details[data-pdf-mode="open-compact"] ul,
+details[data-pdf-mode="open-compact"] ol {
+  margin: 0.28em 0 0.52em;
+}
+details[data-pdf-mode="open-compact"] li {
+  margin: 0.14em 0;
+}
+details[data-pdf-mode="open-compact"] h2,
+details[data-pdf-mode="open-compact"] h3,
+details[data-pdf-mode="open-compact"] h4 {
+  font-size: 9.5pt; line-height: 1.38;
+  margin: 0.65em 0 0.3em; padding: 2px 0 2px 7px;
+  border-bottom: none;
+  break-after: avoid; page-break-after: avoid;
+}
+details[data-pdf-mode="open-compact"] blockquote {
+  font-size: 8.75pt; line-height: 1.38;
+  margin: 0.42em 0; padding: 5px 9px;
+  break-inside: auto; page-break-inside: auto;
+}
+details[data-pdf-mode="open-compact"] :is(.callout, .metric-box) {
+  break-inside: auto; page-break-inside: auto;
 }
 details[data-pdf-mode="open-compact"] table {
   font-size: 8.5pt; line-height: 1.35; margin: 0.45em 0;
@@ -320,6 +349,24 @@ blockquote > p:has(+ table) {
 .tutorial-problem-box > p.tutorial-problem-lead:last-child,
 .tutorial-solution-box > p.tutorial-solution-lead:last-child,
 details.tutorial-disclosure > p.tutorial-solution-lead:last-child { break-after: auto; page-break-after: auto; }
+details[data-pdf-mode="open-compact"] p.tutorial-compact-short-lead {
+  break-inside: avoid; page-break-inside: avoid;
+  break-after: avoid; page-break-after: avoid;
+}
+details[data-pdf-mode="open-compact"] > p:has(+ table):not(.tutorial-short-lead):not(.tutorial-compact-short-lead),
+details[data-pdf-mode="open-compact"] > p:has(+ ol):not(.tutorial-short-lead):not(.tutorial-compact-short-lead),
+details[data-pdf-mode="open-compact"] > p:has(+ ul):not(.tutorial-short-lead):not(.tutorial-compact-short-lead),
+details[data-pdf-mode="open-compact"] p:has(+ pre):not(.tutorial-short-lead):not(.tutorial-compact-short-lead),
+details[data-pdf-mode="open-compact"] blockquote > p:first-child:not(:last-child):not(.tutorial-short-lead):not(.tutorial-compact-short-lead),
+details[data-pdf-mode="open-compact"] blockquote > p:has(+ table):not(.tutorial-short-lead):not(.tutorial-compact-short-lead),
+details[data-pdf-mode="open-compact"] blockquote > p:has(+ ol):not(.tutorial-short-lead):not(.tutorial-compact-short-lead),
+details[data-pdf-mode="open-compact"] blockquote > p:has(+ ul):not(.tutorial-short-lead):not(.tutorial-compact-short-lead) {
+  break-inside: auto; page-break-inside: auto;
+  break-after: auto; page-break-after: auto;
+}
+p:has(+ details[data-pdf-mode="open-compact"]) {
+  break-after: avoid; page-break-after: avoid;
+}
 .book-ending { break-inside: avoid; page-break-inside: avoid; }
 .book-end-list { margin-top: 0; }
 .book-end, .end-mark { margin-top: 16px; margin-bottom: 4px; text-align: center; font-weight: 700; color: #5A554D; border-top: 1px solid #DDD7CB; padding-top: 8px; break-before: avoid; page-break-before: avoid; }
@@ -357,9 +404,30 @@ blockquote > p:has(+ table) {
     break-inside: auto; page-break-inside: auto;
     orphans: 3; widows: 3;
   }
+  details[data-pdf-mode="open-compact"]::details-content {
+    break-inside: auto; page-break-inside: auto;
+  }
   details[data-pdf-mode="open-compact"] > summary {
     break-after: avoid; page-break-after: avoid;
     break-inside: avoid; page-break-inside: avoid;
+  }
+  details[data-pdf-mode="open-compact"] p.tutorial-compact-short-lead {
+    break-inside: avoid; page-break-inside: avoid;
+    break-after: avoid; page-break-after: avoid;
+  }
+  details[data-pdf-mode="open-compact"] > p:has(+ table):not(.tutorial-short-lead):not(.tutorial-compact-short-lead),
+  details[data-pdf-mode="open-compact"] > p:has(+ ol):not(.tutorial-short-lead):not(.tutorial-compact-short-lead),
+  details[data-pdf-mode="open-compact"] > p:has(+ ul):not(.tutorial-short-lead):not(.tutorial-compact-short-lead),
+  details[data-pdf-mode="open-compact"] p:has(+ pre):not(.tutorial-short-lead):not(.tutorial-compact-short-lead),
+  details[data-pdf-mode="open-compact"] blockquote > p:first-child:not(:last-child):not(.tutorial-short-lead):not(.tutorial-compact-short-lead),
+  details[data-pdf-mode="open-compact"] blockquote > p:has(+ table):not(.tutorial-short-lead):not(.tutorial-compact-short-lead),
+  details[data-pdf-mode="open-compact"] blockquote > p:has(+ ol):not(.tutorial-short-lead):not(.tutorial-compact-short-lead),
+  details[data-pdf-mode="open-compact"] blockquote > p:has(+ ul):not(.tutorial-short-lead):not(.tutorial-compact-short-lead) {
+    break-inside: auto; page-break-inside: auto;
+    break-after: auto; page-break-after: auto;
+  }
+  p:has(+ details[data-pdf-mode="open-compact"]) {
+    break-after: avoid; page-break-after: avoid;
   }
   .cover, .cover *, h1, h2, h3, h4, th, td, code, pre, blockquote,
   .tutorial-exercise-id, .tutorial-exercise-lead, .tutorial-exercise-card,
@@ -1098,9 +1166,72 @@ def normalize_heading_hierarchy(html_body: str) -> str:
     return HEADING_ANY_HTML_RE.sub(repl, html_body)
 
 
+_DETAILS_TAG_TOKEN_RE = re.compile(r"</?details\b[^>]*>", re.S | re.I)
+_COMPACT_LEAD_BEFORE_BLOCK_RE = re.compile(
+    r"(<p)(\b[^>]*>)((?:(?!</?p\b).)*?)(</p>\s*)(?=<(?:table|pre|ol|ul)\b)",
+    re.S | re.I,
+)
+
+
+def _mark_open_compact_short_leads(html_body: str) -> str:
+    """Tag genuine 1-line bold/colon captions (<=90 chars) directly inside open-compact drawers."""
+    if "open-compact" not in html_body:
+        return html_body
+
+    def _tag_para(pm: re.Match) -> str:
+        p_open, p_attrs, p_inner, p_close = pm.group(1), pm.group(2), pm.group(3), pm.group(4)
+        plain = html_lib.unescape(re.sub(r"<[^>]+>", "", p_inner)).strip()
+        if not plain or len(plain) > 90 or "\n" in plain:
+            return pm.group(0)
+        starts_bold = bool(re.match(r"^\s*<strong\b", p_inner, flags=re.I))
+        ends_colon = plain.endswith((":", "："))
+        if not (starts_bold or ends_colon):
+            return pm.group(0)
+        if re.search(r'\bclass=(["\'])', p_attrs, flags=re.I):
+            new_attrs = re.sub(
+                r'(\bclass=)(["\'])([^"\']*)\2',
+                lambda cm: (
+                    cm.group(0)
+                    if "tutorial-compact-short-lead" in cm.group(3).split()
+                    else f'{cm.group(1)}{cm.group(2)}{(cm.group(3) + " tutorial-compact-short-lead").strip()}{cm.group(2)}'
+                ),
+                p_attrs,
+                count=1,
+                flags=re.I,
+            )
+        else:
+            new_attrs = ' class="tutorial-compact-short-lead"' + p_attrs
+        return f"{p_open}{new_attrs}{p_inner}{p_close}"
+
+    # Walk balanced <details> scopes so nested non-compact <details> neither truncate nor get tagged
+    stack: list[bool] = []
+    out_parts: list[str] = []
+    cursor = 0
+    for tm in _DETAILS_TAG_TOKEN_RE.finditer(html_body):
+        seg = html_body[cursor : tm.start()]
+        if stack and stack[-1]:
+            seg = _COMPACT_LEAD_BEFORE_BLOCK_RE.sub(_tag_para, seg)
+        out_parts.append(seg)
+        tok = tm.group(0)
+        out_parts.append(tok)
+        if tok.lower().startswith("</"):
+            if stack:
+                stack.pop()
+        else:
+            is_compact = bool(re.search(r'\bdata-pdf-mode=["\']open-compact["\']', tok, flags=re.I))
+            stack.append(is_compact)
+        cursor = tm.end()
+    tail = html_body[cursor:]
+    if stack and stack[-1]:
+        tail = _COMPACT_LEAD_BEFORE_BLOCK_RE.sub(_tag_para, tail)
+    out_parts.append(tail)
+    return "".join(out_parts)
+
+
 def force_open_pdf_details(html_body: str) -> str:
     """Force every content <details> open in PDF print HTML and attach hint/solution box classes."""
-    return enhance_details(html_body, force_open=True, pdf_box_classes=True)
+    opened = enhance_details(html_body, force_open=True, pdf_box_classes=True)
+    return _mark_open_compact_short_leads(opened)
 
 
 MAX_NOWRAP_VISIBLE_CHARS = 24

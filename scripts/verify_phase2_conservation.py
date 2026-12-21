@@ -1,0 +1,1386 @@
+#!/usr/bin/env python3
+"""Programmatic Phase 2 conservation baseline generator and verifier.
+
+This script extracts an authoritative, tamper-evident conservation fingerprint
+directly from the repository tree (never hand-edited) and verifies zero silent
+asset loss or corruption across Phase 2 restructuring batches:
+
+- ``--mode baseline``: strict 1-to-1 path, identifier, and SHA-256 lock against
+  the signed-off ``2996be9`` baseline tree (zero drift allowed).
+- ``--mode migration``: renumbering-invariant content-multiset and mapping lock
+  for structural chapter reorder/split batches (Batches 2-4), ensuring zero
+  dropped/mutated/injected equations, zero dropped/swapped/misplaced exercises,
+  zero misassigned figures across chapters, and 100% preservation of student
+  TODOs, quantitative JSON reports, audio WAV inventories, ``SOURCES.lock.json``,
+  and all 1,131 evidence locks.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+from collections import Counter
+import csv
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+from typing import Any
+import wave
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.quality_check import ALL_TAG_RE, EXERCISE_ANCHOR_RE, FULL_GIT_SHA_RE, mask_fenced_code
+
+DEFAULT_BASELINE_REL = Path("reports/phase2_conservation_baseline_2996be9.json")
+DEFAULT_MAPPING_REL = Path("reports/carbon_phase2_chapter_mapping_2026-12-21.json")
+SCHEMA_VERSION = "phase2_conservation_v1"
+
+NUMERIC_TAG_INNER_RE = re.compile(r"^(\d+[a-z]?)-(\d+)([a-z]?)$")
+CHAPTER_PREFIX_RE = re.compile(r"^0*(\d+[a-z]?)_")
+CHAPTER_RAW_PREFIX_RE = re.compile(r"^(\d{2}[a-z]?)_")
+EXERCISE_ID_PREFIX_RE = re.compile(r"^e(\d{2}[a-z]?)-\d{2}$")
+LOCATOR_PATH_LINE_RE = re.compile(r"^([^:]+):(\d+)(?:-(\d+))?$")
+INLINE_CODE_RE = re.compile(r"`+[^`\n]*`+")
+DISPLAY_MATH_RE = re.compile(r"\$\$(.+?)\$\$", re.S)
+SECTION_ANCHOR_RE = re.compile(r'<a\s+(?:id|name)="(sec-[^"]+)"[^>]*>\s*</a>', re.I)
+EXERCISE_HEADING_RE = re.compile(r"^#{3,4}\s+(E\d{2}[a-z]?-\d{2})\b(.*)$", re.M)
+DETAILS_BLOCK_RE = re.compile(r"<details\b[^>]*>(.*?)</details>", re.S | re.I)
+SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
+
+ALLOWED_APPROVED_DELTA_KEYS = frozenset(
+    {
+        "figures",
+        "equations",
+        "untagged_equations",
+        "exercises",
+        "student_stubs",
+        "audio",
+        "claims",
+    }
+)
+
+
+def _is_real_file(path: Path) -> bool:
+    """Exclude macOS AppleDouble ``._*`` sidecar files."""
+    return path.is_file() and not path.name.startswith("._")
+
+
+def _sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _sha256_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _canonical_json_bytes(obj: Any) -> bytes:
+    return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+
+
+def compute_payload_fingerprint(payload: dict[str, Any]) -> str:
+    """Compute tamper-evident SHA-256 over canonical payload excluding ``fingerprint_sha256``."""
+    stripped = {k: v for k, v in payload.items() if k != "fingerprint_sha256"}
+    return _sha256_bytes(_canonical_json_bytes(stripped))
+
+
+def mask_fenced_and_inline_code(text: str) -> str:
+    """Mask fenced/HTML code blocks and single-line inline backtick spans while preserving offsets."""
+    masked = mask_fenced_code(text)
+    return INLINE_CODE_RE.sub(lambda m: " " * len(m.group(0)), masked)
+
+
+def normalize_equation_raw(tex_body: str) -> str:
+    """Collapse whitespace while keeping ``\\tag{...}`` intact."""
+    return re.sub(r"\s+", " ", tex_body.strip())
+
+
+def normalize_equation_renumber_invariant(tex_body: str) -> str:
+    """Strip ``\\tag{...}`` and ``\\label{...}`` and collapse all whitespace for migration checks."""
+    body = re.sub(r"\\tag\{[^}]+\}", "", tex_body)
+    body = re.sub(r"\\label\{[^}]+\}", "", body)
+    return re.sub(r"\s+", "", body)
+
+
+def normalize_exercise_for_migration(text: str) -> str:
+    """Normalize renumberable IDs/cross-references while preserving mathematical, summary, and pedagogical prose."""
+    out = EXERCISE_ANCHOR_RE.sub("", text)
+    out = re.sub(r"^(#{3,4}\s+)E\d{2}[a-z]?-\d{2}\s*[:：·\-—]?\s*", r"\1", out.strip(), count=1)
+    out = re.sub(r"\b\d{2}[a-z]?_[a-z0-9-]+\.(?:md|html)", "CH_DOC", out)
+    out = re.sub(r"#sec-\d+[a-z]?(?:-\d+)*", "#sec-X", out)
+    out = re.sub(r"#(?:ch-[a-z0-9]+-)?eq-\d+[a-z]?-\d+[a-z]?\b", "#eq-C-K", out)
+    out = re.sub(r"#e\d{2}[a-z]?-\d{2}\b", "#exx-yy", out)
+    out = re.sub(r"\bE\d{2}[a-z]?-\d{2}\b", "EXX-YY", out)
+    out = re.sub(r"\be\d{2}[a-z]?-\d{2}\b", "exx-yy", out)
+    out = re.sub(r"\\tag\{\d+[a-z]?-\d+[a-z]?\}", r"\\tag{C-K}", out)
+    out = re.sub(
+        r"((?:式|公式|Eq\.?|Eqs\.?|Equation|Equations)\s*`?)\(\d+[a-z]?-\d+[a-z]?\)",
+        r"\1(C-K)",
+        out,
+    )
+    out = re.sub(r"第\s*\d+\s*章", "第X章", out)
+    out = re.sub(r"\bChapters?\s+\d+\b", "Chapter X", out)
+    out = re.sub(r"\bCh\.?\s*\d+\b", "Ch X", out)
+    out = re.sub(r"\bSections?\s+\d+(?:\.\d+)+", "Section X", out)
+    out = re.sub(r"\b\d+(?:\.\d+)+\s*节", "X节", out)
+    out = re.sub(r"§\s*\d+(?:\.\d+)+", "§X", out)
+    out = re.sub(r"\b(?:表|Table)\s*\d+-\d+\b", "Table X-Y", out)
+    return re.sub(r"\s+", " ", out).strip()
+
+
+def _expected_chapter_tag_prefix(filename: str) -> str | None:
+    if filename == "00_overview.md":
+        return None
+    m = CHAPTER_PREFIX_RE.match(filename)
+    if not m:
+        return None
+    raw = m.group(1)
+    m_num = re.fullmatch(r"(\d+)([a-z]?)", raw)
+    if not m_num:
+        return raw
+    return f"{int(m_num.group(1))}{m_num.group(2)}"
+
+
+def _expected_chapter_exercise_prefix(filename: str) -> str | None:
+    if filename == "00_overview.md":
+        return None
+    m = CHAPTER_RAW_PREFIX_RE.match(filename)
+    return m.group(1) if m else None
+
+
+def _detect_git_metadata(root: Path, git_head_override: str | None = None) -> tuple[str, str]:
+    if git_head_override:
+        head = git_head_override.strip()
+    else:
+        try:
+            head = subprocess.check_output(
+                ["git", "-C", str(root), "rev-parse", "HEAD"],
+                text=True,
+                stderr=subprocess.DEVNULL,
+                timeout=5,
+            ).strip()
+        except Exception:
+            head = "unknown"
+    try:
+        cdate = subprocess.check_output(
+            ["git", "-C", str(root), "show", "-s", "--format=%cs", "HEAD"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+            timeout=5,
+        ).strip()
+    except Exception:
+        cdate = "2026-12-21"
+    return head, cdate
+
+
+def _extract_language_markdown_inventory(
+    root: Path,
+    chapter_dir_name: str,
+    figure_dir_name: str,
+) -> dict[str, Any]:
+    cdir = root / chapter_dir_name
+    if not cdir.is_dir():
+        raise ValueError(f"Missing chapter directory: {cdir}")
+    md_files = sorted(p for p in cdir.glob("*.md") if _is_real_file(p))
+
+    chapters_meta: list[dict[str, Any]] = []
+    all_tags: list[dict[str, Any]] = []
+    tagged_display_eqs: list[dict[str, Any]] = []
+    untagged_display_hashes: list[str] = []
+    exercises: list[dict[str, Any]] = []
+    figure_bindings: list[dict[str, Any]] = []
+    total_details = 0
+
+    fig_ref_re = re.compile(rf"!\[[^\]]*\]\((?:\.\./)?{re.escape(figure_dir_name)}/([^)\s]+)\)")
+
+    for md_path in md_files:
+        raw_bytes = md_path.read_bytes()
+        raw = raw_bytes.decode("utf-8")
+        fenced_masked = mask_fenced_code(raw)
+        code_masked = mask_fenced_and_inline_code(raw)
+
+        chapters_meta.append(
+            {
+                "file": md_path.name,
+                "bytes": len(raw_bytes),
+                "lines": len(raw.splitlines()),
+                "sha256": _sha256_bytes(raw_bytes),
+            }
+        )
+        total_details += len(re.findall(r"<details\b", fenced_masked, flags=re.I))
+
+        sec_positions = [(m.start(), m.group(1)) for m in SECTION_ANCHOR_RE.finditer(fenced_masked)]
+
+        def nearest_section(offset: int) -> str:
+            sec = "top"
+            for pos, anchor in sec_positions:
+                if pos <= offset:
+                    sec = anchor
+                else:
+                    break
+            return sec
+
+        display_spans: list[tuple[int, int]] = []
+        for dm in DISPLAY_MATH_RE.finditer(code_masked):
+            display_spans.append((dm.start(), dm.end()))
+            tex_body = raw[dm.start() + 2 : dm.end() - 2]
+            tags_in_block = [t.strip() for t in ALL_TAG_RE.findall(tex_body)]
+            line_no = raw[: dm.start()].count("\n") + 1
+            raw_norm = normalize_equation_raw(tex_body)
+            inv_norm = normalize_equation_renumber_invariant(tex_body)
+            if not inv_norm:
+                raise ValueError(f"Empty equation body after tag strip in {md_path.name}:{line_no}")
+            if tags_in_block:
+                for tag_val in tags_in_block:
+                    tagged_display_eqs.append(
+                        {
+                            "file": md_path.name,
+                            "line": line_no,
+                            "section": nearest_section(dm.start()),
+                            "tag": tag_val,
+                            "is_numeric": bool(NUMERIC_TAG_INNER_RE.fullmatch(tag_val)),
+                            "raw_math_sha256": _sha256_text(raw_norm),
+                            "invariant_math_sha256": _sha256_text(inv_norm),
+                        }
+                    )
+            else:
+                untagged_display_hashes.append(_sha256_text(inv_norm))
+
+        for tm in ALL_TAG_RE.finditer(fenced_masked):
+            tag_val = tm.group(1).strip()
+            in_disp = any(s <= tm.start() < e for s, e in display_spans)
+            all_tags.append(
+                {
+                    "file": md_path.name,
+                    "line": raw[: tm.start()].count("\n") + 1,
+                    "tag": tag_val,
+                    "is_numeric": bool(NUMERIC_TAG_INNER_RE.fullmatch(tag_val)),
+                    "in_display_math": in_disp,
+                }
+            )
+
+        anchors = list(EXERCISE_ANCHOR_RE.finditer(fenced_masked))
+        for idx, am in enumerate(anchors):
+            ex_id = am.group(1)
+            start = am.start()
+            end = anchors[idx + 1].start() if idx + 1 < len(anchors) else len(raw)
+            chunk_raw = raw[start:end]
+            chunk_fenced = fenced_masked[start:end]
+            next_sec = re.search(r"\n#{1,3}\s+", chunk_fenced[1:])
+            if next_sec:
+                cut = next_sec.start() + 1
+                chunk_raw = chunk_raw[:cut]
+                chunk_fenced = chunk_fenced[:cut]
+
+            det_matches = list(DETAILS_BLOCK_RE.finditer(chunk_fenced))
+            first_det_pos = det_matches[0].start() if det_matches else len(chunk_raw)
+            stem_raw = chunk_raw[:first_det_pos].strip()
+            hm = EXERCISE_HEADING_RE.search(stem_raw)
+            heading_id = hm.group(1) if hm else ""
+
+            drawer_raw_hashes: list[str] = []
+            drawer_mig_hashes: list[str] = []
+            for dm in det_matches:
+                d_raw = chunk_raw[dm.start() : dm.end()]
+                drawer_raw_hashes.append(_sha256_text(re.sub(r"\s+", " ", d_raw.strip())))
+                # Preserve <summary>...</summary> inside migration drawer hash so summary corruption fails
+                drawer_mig_hashes.append(_sha256_text(normalize_exercise_for_migration(d_raw)))
+
+            exercises.append(
+                {
+                    "file": md_path.name,
+                    "line": raw[:start].count("\n") + 1,
+                    "section": nearest_section(start),
+                    "id": ex_id,
+                    "heading_code": heading_id,
+                    "details_count": len(det_matches),
+                    "raw_chunk_sha256": _sha256_text(re.sub(r"\s+", " ", chunk_raw.strip())),
+                    "raw_stem_sha256": _sha256_text(re.sub(r"\s+", " ", stem_raw)),
+                    "drawer_raw_sha256s": drawer_raw_hashes,
+                    "migration_stem_sha256": _sha256_text(normalize_exercise_for_migration(stem_raw)),
+                    "migration_drawers_sha256s": drawer_mig_hashes,
+                    "migration_answer_sha256": drawer_mig_hashes[-1] if drawer_mig_hashes else "",
+                }
+            )
+
+        for fm in fig_ref_re.finditer(fenced_masked):
+            figure_bindings.append(
+                {
+                    "figure": fm.group(1),
+                    "chapter": md_path.name,
+                    "line": raw[: fm.start()].count("\n") + 1,
+                    "section": nearest_section(fm.start()),
+                }
+            )
+
+    return {
+        "chapters": chapters_meta,
+        "total_details": total_details,
+        "all_tags": all_tags,
+        "tagged_display_equations": tagged_display_eqs,
+        "untagged_display_count": len(untagged_display_hashes),
+        "untagged_display_multiset_sha256": _sha256_bytes(_canonical_json_bytes(sorted(untagged_display_hashes))),
+        "untagged_display_hashes": sorted(untagged_display_hashes),
+        "exercises": exercises,
+        "figure_bindings": figure_bindings,
+    }
+
+
+def extract_repo_state(root: Path, *, git_head_override: str | None = None) -> dict[str, Any]:
+    """Programmatically extract full conservation state from ``root``."""
+    root = root.resolve()
+    git_head, git_date = _detect_git_metadata(root, git_head_override)
+
+    manifest_path = root / "scripts/book_manifest.json"
+    book_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest_doc_ids = sorted(
+        {c["id"] for c in book_manifest.get("chapters", [])}
+        | {h["id"] for h in book_manifest.get("research_handbooks", [])}
+    )
+
+    zh_inv = _extract_language_markdown_inventory(root, "chapters", "figures")
+    en_inv = _extract_language_markdown_inventory(root, "chapters_en", "figures_en")
+
+    handbooks: dict[str, list[dict[str, Any]]] = {}
+    for lang, rel_dir in (("zh", "codes/chapters/ch00/research"), ("en", "codes/chapters/ch00/research_en")):
+        hdir = root / rel_dir
+        items = []
+        for hp in sorted(p for p in hdir.glob("*.md") if _is_real_file(p)):
+            b = hp.read_bytes()
+            items.append({"file": hp.name, "bytes": len(b), "sha256": _sha256_bytes(b)})
+        handbooks[lang] = items
+
+    lab_dir = root / "assets/readme/lab"
+    labs = []
+    for lp in sorted(p for p in lab_dir.glob("*.html") if _is_real_file(p)):
+        b = lp.read_bytes()
+        labs.append({"file": lp.name, "bytes": len(b), "sha256": _sha256_bytes(b)})
+
+    zh_pngs = {p.name: p for p in sorted((root / "figures").glob("*.png")) if _is_real_file(p)}
+    en_pngs = {p.name: p for p in sorted((root / "figures_en").glob("*.png")) if _is_real_file(p)}
+    manifest_fig_map = {
+        Path(entry["file"]).name: {
+            "id": entry["id"],
+            "chapter": entry["chapter"],
+            "script": entry.get("script", ""),
+        }
+        for entry in book_manifest.get("figures", [])
+    }
+
+    zh_bind_by_fig: dict[str, list[dict[str, Any]]] = {}
+    for b in zh_inv["figure_bindings"]:
+        zh_bind_by_fig.setdefault(b["figure"], []).append(b)
+    en_bind_by_fig: dict[str, list[dict[str, Any]]] = {}
+    for b in en_inv["figure_bindings"]:
+        en_bind_by_fig.setdefault(b["figure"], []).append(b)
+
+    all_fig_names = sorted(set(zh_pngs) | set(en_pngs) | set(manifest_fig_map))
+    figures_records: list[dict[str, Any]] = []
+    for fname in all_fig_names:
+        zb = zh_pngs[fname].read_bytes() if fname in zh_pngs else None
+        eb = en_pngs[fname].read_bytes() if fname in en_pngs else None
+        z_binds = zh_bind_by_fig.get(fname, [])
+        e_binds = en_bind_by_fig.get(fname, [])
+        m_info = manifest_fig_map.get(fname, {})
+        figures_records.append(
+            {
+                "filename": fname,
+                "id": m_info.get("id", ""),
+                "manifest_chapter": m_info.get("chapter", ""),
+                "zh_exists": zb is not None,
+                "en_exists": eb is not None,
+                "zh_bytes": len(zb) if zb is not None else 0,
+                "en_bytes": len(eb) if eb is not None else 0,
+                "zh_sha256": _sha256_bytes(zb) if zb is not None else "",
+                "en_sha256": _sha256_bytes(eb) if eb is not None else "",
+                "zh_chapters": [x["chapter"] for x in z_binds],
+                "en_chapters": [x["chapter"] for x in e_binds],
+                "zh_sections": [x["section"] for x in z_binds],
+                "en_sections": [x["section"] for x in e_binds],
+            }
+        )
+
+    quant_reports: list[dict[str, Any]] = []
+    for qp in sorted(p for p in (root / "codes/chapters").glob("*/reports/figure*.json") if _is_real_file(p)):
+        raw_b = qp.read_bytes()
+        parsed = json.loads(raw_b.decode("utf-8"))
+        if not isinstance(parsed, dict) or not parsed:
+            raise ValueError(f"Invalid or empty quantitative report JSON: {qp}")
+        quant_reports.append(
+            {
+                "path": qp.relative_to(root).as_posix(),
+                "bytes": len(raw_b),
+                "sha256": _sha256_bytes(raw_b),
+                "canonical_sha256": _sha256_bytes(_canonical_json_bytes(parsed)),
+            }
+        )
+
+    stub_files: list[dict[str, Any]] = []
+    todos: list[dict[str, Any]] = []
+    for sp in sorted(p for p in (root / "codes/chapters").glob("*/student/stubs.py") if _is_real_file(p)):
+        raw_b = sp.read_bytes()
+        src = raw_b.decode("utf-8")
+        tree = ast.parse(src, filename=str(sp))
+        rel_sp = sp.relative_to(root).as_posix()
+        file_todo_names: list[str] = []
+        for node in tree.body:
+            if isinstance(node, ast.FunctionDef) and node.name.startswith("todo_"):
+                pos_args = [a.arg for a in node.args.args]
+                kw_args = [a.arg for a in node.args.kwonlyargs]
+                # Require a direct top-level raise StudentTodoError(...) in node.body (not dead-code `if False:`)
+                raises_todo = any(
+                    isinstance(stmt, ast.Raise)
+                    and stmt.exc is not None
+                    and "StudentTodoError" in ast.unparse(stmt.exc)
+                    for stmt in node.body
+                )
+                file_todo_names.append(node.name)
+                todos.append(
+                    {
+                        "file": rel_sp,
+                        "name": node.name,
+                        "args": pos_args,
+                        "kwonlyargs": kw_args,
+                        "raises_student_todo_error": raises_todo,
+                    }
+                )
+        stub_files.append(
+            {
+                "path": rel_sp,
+                "sha256": _sha256_bytes(raw_b),
+                "todo_count": len(file_todo_names),
+            }
+        )
+
+    synth_manifests = sorted(
+        p for p in (root / "codes/chapters").glob("ch*/audio/MANIFEST.json") if _is_real_file(p)
+    )
+    rec_manifest_path = root / "assets/audio/real_voice/MANIFEST.json"
+    audio_files: list[dict[str, Any]] = []
+    gain_groups: set[str] = set()
+    declared_wav_paths: set[str] = set()
+
+    for mp in synth_manifests:
+        mdata = json.loads(mp.read_text(encoding="utf-8"))
+        chap = mdata["chapter"]
+        for entry in mdata["files"]:
+            wname = entry.get("filename", entry.get("file"))
+            wpath = mp.with_name(wname)
+            rel_w = wpath.relative_to(root).as_posix()
+            declared_wav_paths.add(rel_w)
+            raw_w = wpath.read_bytes()
+            with wave.open(str(wpath), "rb") as wf:
+                rate, ch, width, frames = wf.getframerate(), wf.getnchannels(), wf.getsampwidth(), wf.getnframes()
+            grp = f"{chap}/{entry.get('group', 'all')}"
+            gain_groups.add(grp)
+            audio_files.append(
+                {
+                    "path": rel_w,
+                    "kind": "synthetic",
+                    "group": grp,
+                    "bytes": len(raw_w),
+                    "sha256": _sha256_bytes(raw_w),
+                    "manifest_sha256": entry["sha256"],
+                    "rate": rate,
+                    "channels": ch,
+                    "sampwidth": width,
+                    "frames": frames,
+                }
+            )
+
+    rec_data = json.loads(rec_manifest_path.read_text(encoding="utf-8"))
+    for entry in rec_data["clips"]:
+        wname = entry["file"]
+        wpath = rec_manifest_path.with_name(wname)
+        rel_w = wpath.relative_to(root).as_posix()
+        declared_wav_paths.add(rel_w)
+        raw_w = wpath.read_bytes()
+        with wave.open(str(wpath), "rb") as wf:
+            rate, ch, width, frames = wf.getframerate(), wf.getnchannels(), wf.getsampwidth(), wf.getnframes()
+        audio_files.append(
+            {
+                "path": rel_w,
+                "kind": "recorded",
+                "group": "real_voice",
+                "bytes": len(raw_w),
+                "sha256": _sha256_bytes(raw_w),
+                "manifest_sha256": entry["sha256"],
+                "rate": rate,
+                "channels": ch,
+                "sampwidth": width,
+                "frames": frames,
+            }
+        )
+
+    disk_wav_paths = sorted(
+        p.relative_to(root).as_posix()
+        for p in list((root / "codes/chapters").glob("*/audio/*.wav"))
+        + list((root / "assets/audio/real_voice").glob("*.wav"))
+        if _is_real_file(p)
+    )
+
+    lock_path = root / "codes/chapters/ch00/SOURCES.lock.json"
+    lock_raw = lock_path.read_bytes()
+    lock_json = json.loads(lock_raw.decode("utf-8"))
+    lock_repos = [
+        {
+            "id": r["id"],
+            "name": r["name"],
+            "url": r["url"],
+            "fetch_status": r.get("fetch_status", ""),
+            "commit_sha": r.get("commit_sha", ""),
+        }
+        for r in lock_json.get("repositories", [])
+    ]
+
+    paper_path = root / "reports/paper_readings.tsv"
+    paper_rows: list[dict[str, str]] = []
+    with paper_path.open("r", encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f, delimiter="\t")
+        for row in reader:
+            paper_rows.append(
+                {
+                    "zh": row["zh"],
+                    "en": row["en"],
+                    "reference": row["reference"],
+                    "reading_sha256": row["reading_sha256"],
+                }
+            )
+
+    catalog_path = root / "reports/catalog_readings.tsv"
+    catalog_rows: list[dict[str, str]] = []
+    with catalog_path.open("r", encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f, delimiter="\t")
+        for row in reader:
+            catalog_rows.append(
+                {
+                    "id": row["id"],
+                    "zh": row["zh"],
+                    "en": row["en"],
+                    "name": row["name"],
+                    "reading_sha256": row["reading_sha256"],
+                }
+            )
+
+    claim_path = root / "reports/claim_readings.json"
+    claim_json = json.loads(claim_path.read_text(encoding="utf-8"))
+    claim_rows: list[dict[str, Any]] = []
+    for item in claim_json.get("claims", []):
+        claim_rows.append(
+            {
+                "id": item["id"],
+                "document": item["document"],
+                "reference": item["reference"],
+                "reading_sha256": item["reading_sha256"],
+                "text_sha256": item["text_sha256"],
+            }
+        )
+
+    zh_num_tags = sum(1 for t in zh_inv["all_tags"] if t["is_numeric"])
+    zh_sym_tags = sum(1 for t in zh_inv["all_tags"] if not t["is_numeric"])
+    en_num_tags = sum(1 for t in en_inv["all_tags"] if t["is_numeric"])
+    en_sym_tags = sum(1 for t in en_inv["all_tags"] if not t["is_numeric"])
+    synth_wav_count = sum(1 for a in audio_files if a["kind"] == "synthetic")
+    rec_wav_count = sum(1 for a in audio_files if a["kind"] == "recorded")
+
+    summary_counts = {
+        "chapters_zh": len(zh_inv["chapters"]),
+        "chapters_en": len(en_inv["chapters"]),
+        "manifest_chapters": len(book_manifest.get("chapters", [])),
+        "research_handbooks_zh": len(handbooks["zh"]),
+        "research_handbooks_en": len(handbooks["en"]),
+        "browser_labs": len(labs),
+        "equation_tags_total_zh": len(zh_inv["all_tags"]),
+        "equation_tags_numeric_zh": zh_num_tags,
+        "equation_tags_symbolic_zh": zh_sym_tags,
+        "equation_tags_total_en": len(en_inv["all_tags"]),
+        "equation_tags_numeric_en": en_num_tags,
+        "equation_tags_symbolic_en": en_sym_tags,
+        "display_equations_tagged_zh": len(zh_inv["tagged_display_equations"]),
+        "display_equations_untagged_zh": zh_inv["untagged_display_count"],
+        "display_equations_tagged_en": len(en_inv["tagged_display_equations"]),
+        "display_equations_untagged_en": en_inv["untagged_display_count"],
+        "exercises_zh": len(zh_inv["exercises"]),
+        "exercises_en": len(en_inv["exercises"]),
+        "details_total_zh": zh_inv["total_details"],
+        "details_total_en": en_inv["total_details"],
+        "student_stub_files": len(stub_files),
+        "student_todos": len(todos),
+        "figures_zh": len(zh_pngs),
+        "figures_en": len(en_pngs),
+        "figures_manifest": len(book_manifest.get("figures", [])),
+        "quant_reports": len(quant_reports),
+        "audio_synthetic_manifests": len(synth_manifests),
+        "audio_gain_groups": len(gain_groups),
+        "audio_synthetic_wavs": synth_wav_count,
+        "audio_recorded_wavs": rec_wav_count,
+        "audio_total_wavs": len(audio_files),
+        "lockfile_repositories": len(lock_repos),
+        "evidence_paper_readings": len(paper_rows),
+        "evidence_catalog_readings": len(catalog_rows),
+        "evidence_claim_readings": len(claim_rows),
+        "evidence_locks_total": len(paper_rows) + len(catalog_rows) + len(claim_rows),
+    }
+
+    payload: dict[str, Any] = {
+        "schema_version": SCHEMA_VERSION,
+        "baseline_git_head": git_head,
+        "baseline_commit_date": git_date,
+        "summary_counts": summary_counts,
+        "manifest_doc_ids": manifest_doc_ids,
+        "zh": zh_inv,
+        "en": en_inv,
+        "handbooks": handbooks,
+        "browser_labs": labs,
+        "figures": figures_records,
+        "quant_reports": quant_reports,
+        "student_stubs": {
+            "files": stub_files,
+            "todos": todos,
+        },
+        "audio": {
+            "synthetic_manifest_count": len(synth_manifests),
+            "gain_group_count": len(gain_groups),
+            "gain_groups": sorted(gain_groups),
+            "declared_wav_paths": sorted(declared_wav_paths),
+            "disk_wav_paths": disk_wav_paths,
+            "files": audio_files,
+        },
+        "sources_lock": {
+            "sha256": _sha256_bytes(lock_raw),
+            "repositories": lock_repos,
+        },
+        "evidence_locks": {
+            "paper_readings": paper_rows,
+            "catalog_readings": catalog_rows,
+            "claim_readings": claim_rows,
+        },
+    }
+    payload["fingerprint_sha256"] = compute_payload_fingerprint(payload)
+    return payload
+
+
+def _parse_source_to_targets(mapping_json: dict[str, Any] | None) -> dict[str, set[str]]:
+    source_to_targets: dict[str, set[str]] = {}
+    if mapping_json and isinstance(mapping_json.get("option_c_chapters"), list):
+        for row in mapping_json["option_c_chapters"]:
+            new_file = row.get("new_file", "")
+            for raw_src in row.get("old_sources", []):
+                m = re.match(r"^(\d{2}[a-z]?_[a-z0-9-]+\.md)\b", raw_src.strip())
+                if m and new_file:
+                    source_to_targets.setdefault(m.group(1), set()).add(new_file)
+    return source_to_targets
+
+
+def _build_allowed_figure_targets(
+    baseline_figures: list[dict[str, Any]],
+    mapping_json: dict[str, Any] | None,
+) -> dict[str, set[str]]:
+    """Derive allowed target chapter filenames per figure from baseline + Option C mapping JSON."""
+    source_to_targets = _parse_source_to_targets(mapping_json)
+    allowed: dict[str, set[str]] = {}
+    for fig in baseline_figures:
+        fname = fig["filename"]
+        orig_ch = fig["manifest_chapter"]
+        targets = {orig_ch}
+        if orig_ch in source_to_targets:
+            if orig_ch == "10_sft-preference-and-audio-rl.md":
+                sec = fig["zh_sections"][0] if fig.get("zh_sections") else ""
+                if re.match(r"^sec-10-[123]\b", sec):
+                    targets.add("12_multimodal-sft-and-preference.md")
+                else:
+                    targets.add("13_audio-reinforcement-learning.md")
+            elif orig_ch == "00_math-foundations.md":
+                targets.add("00_math-foundations.md")
+            else:
+                targets |= source_to_targets[orig_ch]
+        allowed[fname] = targets
+    return allowed
+
+
+def _build_allowed_exercise_targets(
+    baseline_exercises: list[dict[str, Any]],
+    mapping_json: dict[str, Any] | None,
+) -> dict[tuple[str, tuple[str, ...]], set[str]]:
+    """Derive allowed target chapter filenames for each normalized exercise content signature."""
+    source_to_targets = _parse_source_to_targets(mapping_json)
+    allowed: dict[tuple[str, tuple[str, ...]], set[str]] = {}
+    for ex in baseline_exercises:
+        sig = (ex["migration_stem_sha256"], tuple(ex["migration_drawers_sha256s"]))
+        orig_ch = ex["file"]
+        targets = {orig_ch}
+        if orig_ch in source_to_targets:
+            if orig_ch == "10_sft-preference-and-audio-rl.md":
+                m_num = re.match(r"^e10-(\d{2})$", ex["id"])
+                ex_no = int(m_num.group(1)) if m_num else 0
+                if 1 <= ex_no <= 10:
+                    targets.add("12_multimodal-sft-and-preference.md")
+                else:
+                    targets.add("13_audio-reinforcement-learning.md")
+            elif orig_ch == "00_math-foundations.md":
+                targets.add("00_math-foundations.md")
+            else:
+                targets |= source_to_targets[orig_ch]
+        allowed.setdefault(sig, set()).update(targets)
+    return allowed
+
+
+def _validate_approved_deltas(
+    approved_deltas: dict[str, Any],
+    baseline: dict[str, Any],
+    current: dict[str, Any],
+) -> list[str]:
+    """Fail closed if approved_deltas contains unknown keys or bogus ungrounded placeholder IDs."""
+    errs: list[str] = []
+    unknown_keys = sorted(set(approved_deltas) - ALLOWED_APPROVED_DELTA_KEYS)
+    if unknown_keys:
+        errs.append(f"Unknown keys in approved_deltas: {unknown_keys}")
+
+    known_figs = (
+        {f["filename"] for f in baseline["figures"]}
+        | {f["id"] for f in baseline["figures"] if f.get("id")}
+        | {r["path"] for r in baseline["quant_reports"]}
+    )
+    for item in approved_deltas.get("figures", []):
+        if item not in known_figs:
+            errs.append(f"approved_deltas['figures'] references unknown figure/report {item!r}")
+
+    known_eqs = (
+        {t["tag"] for t in baseline["zh"]["all_tags"]}
+        | {t["tag"] for t in current["zh"]["all_tags"]}
+    )
+    for item in approved_deltas.get("equations", []):
+        if item not in known_eqs:
+            errs.append(f"approved_deltas['equations'] references unknown equation tag {item!r}")
+
+    known_untagged = set(baseline["zh"]["untagged_display_hashes"]) | set(baseline["en"]["untagged_display_hashes"])
+    for item in approved_deltas.get("untagged_equations", []):
+        if item not in known_untagged:
+            errs.append(f"approved_deltas['untagged_equations'] references unknown baseline hash {item!r}")
+
+    known_exs = (
+        {e["id"] for e in baseline["zh"]["exercises"]}
+        | {e["id"] for e in current["zh"]["exercises"]}
+    )
+    for item in approved_deltas.get("exercises", []):
+        if item not in known_exs:
+            errs.append(f"approved_deltas['exercises'] references unknown exercise ID {item!r}")
+
+    known_stubs = {f["path"] for f in baseline["student_stubs"]["files"]}
+    for item in approved_deltas.get("student_stubs", []):
+        if item not in known_stubs:
+            errs.append(f"approved_deltas['student_stubs'] references unknown stub path {item!r}")
+
+    known_wavs = {w["path"] for w in baseline["audio"]["files"]}
+    for item in approved_deltas.get("audio", []):
+        if item not in known_wavs:
+            errs.append(f"approved_deltas['audio'] references unknown WAV path {item!r}")
+
+    known_claims = {c["id"] for c in baseline["evidence_locks"]["claim_readings"]}
+    for item in approved_deltas.get("claims", []):
+        if item not in known_claims:
+            errs.append(f"approved_deltas['claims'] references unknown claim ID {item!r}")
+
+    return errs
+
+
+def _verify_tsv_file_locators(root: Path, rows: list[dict[str, str]], ledger_name: str) -> list[str]:
+    """Verify every ``path:line`` locator in ``zh`` and ``en`` columns points to an existing file and valid line."""
+    errs: list[str] = []
+    line_count_cache: dict[str, int | None] = {}
+    for idx, row in enumerate(rows, 1):
+        for col in ("zh", "en"):
+            loc = row.get(col, "")
+            m = LOCATOR_PATH_LINE_RE.match(loc)
+            if not m:
+                errs.append(f"{ledger_name}[{idx}].{col} has invalid path:line locator: {loc!r}")
+                continue
+            rel_path, line_s, end_s = m.group(1), m.group(2), m.group(3)
+            if rel_path not in line_count_cache:
+                fp = root / rel_path
+                line_count_cache[rel_path] = len(fp.read_text(encoding="utf-8").splitlines()) if _is_real_file(fp) else None
+            max_line = line_count_cache[rel_path]
+            if max_line is None:
+                errs.append(f"{ledger_name}[{idx}].{col} references missing file: {rel_path!r}")
+                continue
+            line_no = int(line_s)
+            end_no = int(end_s) if end_s else line_no
+            if line_no < 1 or end_no > max_line or end_no < line_no:
+                errs.append(
+                    f"{ledger_name}[{idx}].{col} line {loc!r} out of range (file has {max_line} lines)"
+                )
+    return errs[:10]
+
+
+def verify_conservation(
+    root: Path,
+    baseline: dict[str, Any],
+    *,
+    mode: str = "baseline",
+    mapping_json: dict[str, Any] | None = None,
+    approved_deltas: dict[str, Any] | None = None,
+    extracted_state: dict[str, Any] | None = None,
+) -> list[str]:
+    """Verify current ``root`` state against ``baseline`` and return a list of violation messages."""
+    if mode not in ("baseline", "migration"):
+        raise ValueError(f"Unsupported mode: {mode!r}")
+
+    errors: list[str] = []
+
+    expected_fp = baseline.get("fingerprint_sha256", "")
+    actual_fp = compute_payload_fingerprint(baseline)
+    if not expected_fp or expected_fp != actual_fp:
+        errors.append(
+            f"Baseline JSON fingerprint_sha256 tamper/mismatch: expected {expected_fp!r}, computed {actual_fp!r}"
+        )
+        return errors
+
+    if mode == "migration" and mapping_json is None:
+        errors.append("Migration mode requires a valid Option C chapter mapping JSON (got None)")
+        return errors
+
+    approved_deltas = approved_deltas or {}
+
+    if extracted_state is not None:
+        current = extracted_state
+    else:
+        try:
+            current = extract_repo_state(root)
+        except Exception as exc:
+            return [f"Failed to extract repository conservation state: {exc}"]
+
+    errors.extend(_validate_approved_deltas(approved_deltas, baseline, current))
+    if errors:
+        return errors
+
+    approved_fig_sha_overrides: set[str] = set(approved_deltas.get("figures", []))
+    approved_eq_tags: set[str] = set(approved_deltas.get("equations", []))
+    approved_untagged_eqs: set[str] = set(approved_deltas.get("untagged_equations", []))
+    approved_exercises: set[str] = set(approved_deltas.get("exercises", []))
+    approved_stubs: set[str] = set(approved_deltas.get("student_stubs", []))
+    approved_claims: set[str] = set(approved_deltas.get("claims", []))
+
+    b_counts = baseline["summary_counts"]
+    c_counts = current["summary_counts"]
+
+    # 1. Chapters, Research Handbooks, and Browser Labs
+    if mode == "baseline":
+        for lang in ("zh", "en"):
+            if current[lang]["chapters"] != baseline[lang]["chapters"]:
+                errors.append(f"[{lang}] Chapter file list or SHA-256 drifted from baseline")
+    else:
+        if c_counts["chapters_zh"] != c_counts["chapters_en"]:
+            errors.append(
+                f"Bilingual chapter count mismatch: zh={c_counts['chapters_zh']} != en={c_counts['chapters_en']}"
+            )
+        if c_counts["chapters_zh"] not in (b_counts["chapters_zh"], b_counts["chapters_zh"] + 1):
+            errors.append(
+                f"Unexpected chapter count in migration mode: {c_counts['chapters_zh']} "
+                f"(expected {b_counts['chapters_zh']} or {b_counts['chapters_zh'] + 1})"
+            )
+        if c_counts["manifest_chapters"] != c_counts["chapters_zh"]:
+            errors.append(
+                f"book_manifest chapters ({c_counts['manifest_chapters']}) != markdown chapters ({c_counts['chapters_zh']})"
+            )
+
+    for lang in ("zh", "en"):
+        b_hb = {h["file"]: h for h in baseline["handbooks"][lang]}
+        c_hb = {h["file"]: h for h in current["handbooks"][lang]}
+        if set(b_hb) != set(c_hb):
+            errors.append(f"[{lang}] Research handbook file set changed: {sorted(set(b_hb) ^ set(c_hb))}")
+        elif mode == "baseline" and b_hb != c_hb:
+            errors.append(f"[{lang}] Research handbook SHA-256 drifted in baseline mode")
+
+    b_labs = {x["file"]: x for x in baseline["browser_labs"]}
+    c_labs = {x["file"]: x for x in current["browser_labs"]}
+    if set(b_labs) != set(c_labs):
+        errors.append(f"Browser lab file set changed: {sorted(set(b_labs) ^ set(c_labs))}")
+    elif mode == "baseline" and b_labs != c_labs:
+        errors.append("Browser lab HTML SHA-256 drifted in baseline mode")
+
+    # 2. Equations (549 total tags = 548 numeric + 1 symbolic `c-k`, uniqueness, prefix, LaTeX conservation)
+    for lang in ("zh", "en"):
+        for key in (
+            "equation_tags_total",
+            "equation_tags_numeric",
+            "equation_tags_symbolic",
+            "display_equations_tagged",
+        ):
+            k_full = f"{key}_{lang}"
+            if c_counts[k_full] != b_counts[k_full]:
+                errors.append(f"[{lang}] {key} mismatch: current={c_counts[k_full]} != baseline={b_counts[k_full]}")
+
+        lang_tag_list = [t["tag"] for t in current[lang]["all_tags"]]
+        if len(lang_tag_list) != len(set(lang_tag_list)):
+            dups = sorted([k for k, v in Counter(lang_tag_list).items() if v > 1])
+            errors.append(f"[{lang}] Duplicate equation \\tag{{...}} detected: {dups[:10]}")
+
+        for t_rec in current[lang]["all_tags"]:
+            if t_rec["is_numeric"]:
+                m_num = NUMERIC_TAG_INNER_RE.fullmatch(t_rec["tag"])
+                exp_pref = _expected_chapter_tag_prefix(t_rec["file"])
+                if m_num and exp_pref is not None and m_num.group(1) != exp_pref:
+                    errors.append(
+                        f"[{lang}] Equation \\tag{{{t_rec['tag']}}} in {t_rec['file']}:{t_rec['line']} "
+                        f"has chapter prefix {m_num.group(1)!r} != expected {exp_pref!r}"
+                    )
+
+        b_eqs = baseline[lang]["tagged_display_equations"]
+        c_eqs = current[lang]["tagged_display_equations"]
+        if mode == "baseline":
+            b_tag_tuples = [(e["file"], e["tag"]) for e in b_eqs]
+            c_tag_tuples = [(e["file"], e["tag"]) for e in c_eqs]
+            if b_tag_tuples != c_tag_tuples:
+                errors.append(f"[{lang}] Tagged equation (file, tag) sequence changed in baseline mode")
+            b_raw_hashes = [(e["file"], e["tag"], e["raw_math_sha256"]) for e in b_eqs]
+            c_raw_hashes = [(e["file"], e["tag"], e["raw_math_sha256"]) for e in c_eqs]
+            if b_raw_hashes != c_raw_hashes:
+                diff = sorted(set(b_raw_hashes) ^ set(c_raw_hashes))[:5]
+                errors.append(f"[{lang}] Tagged equation LaTeX content mutated in baseline mode: {diff}")
+            if current[lang]["all_tags"] != baseline[lang]["all_tags"]:
+                errors.append(f"[{lang}] Equation \\tag{{...}} inventory (including symbolic tags) drifted")
+            if current[lang]["untagged_display_multiset_sha256"] != baseline[lang]["untagged_display_multiset_sha256"]:
+                errors.append(f"[{lang}] Untagged display equation multiset drifted in baseline mode")
+        else:
+            b_sym = [t["tag"] for t in baseline[lang]["all_tags"] if not t["is_numeric"]]
+            c_sym = [t["tag"] for t in current[lang]["all_tags"] if not t["is_numeric"]]
+            if b_sym != c_sym:
+                errors.append(f"[{lang}] Symbolic equation tags changed: {c_sym} != {b_sym}")
+
+            b_counter = Counter(e["invariant_math_sha256"] for e in b_eqs)
+            c_counter = Counter(e["invariant_math_sha256"] for e in c_eqs)
+            missing = sum((b_counter - c_counter).values())
+            added = sum((c_counter - b_counter).values())
+            if not approved_eq_tags and b_counter != c_counter:
+                errors.append(
+                    f"[{lang}] Renumber-invariant tagged equation LaTeX multiset mismatch "
+                    f"(missing/mutated={missing}, added/mutated={added})"
+                )
+            elif approved_eq_tags and max(missing, added) > len(approved_eq_tags):
+                errors.append(
+                    f"[{lang}] Equation mutations (missing={missing}, added={added}) exceed approved deltas ({len(approved_eq_tags)})"
+                )
+
+            b_untagged = Counter(baseline[lang]["untagged_display_hashes"])
+            c_untagged = Counter(current[lang]["untagged_display_hashes"])
+            missing_untagged = sum((b_untagged - c_untagged).values())
+            added_untagged = sum((c_untagged - b_untagged).values())
+            if not approved_untagged_eqs and b_untagged != c_untagged:
+                errors.append(
+                    f"[{lang}] Untagged display equation multiset mismatch "
+                    f"(missing={missing_untagged}, added={added_untagged})"
+                )
+            elif approved_untagged_eqs and max(missing_untagged, added_untagged) > len(approved_untagged_eqs):
+                errors.append(
+                    f"[{lang}] Untagged display equation delta (missing={missing_untagged}, added={added_untagged}) "
+                    f"exceeds approved ({len(approved_untagged_eqs)})"
+                )
+
+    zh_tag_set = {t["tag"] for t in current["zh"]["all_tags"]}
+    en_tag_set = {t["tag"] for t in current["en"]["all_tags"]}
+    if zh_tag_set != en_tag_set:
+        errors.append(f"ZH/EN equation \\tag set parity mismatch: diff={sorted(zh_tag_set ^ en_tag_set)[:10]}")
+
+    # 3. Exercises (338 anchors, 3 drawers incl. summary, prefix + authorized chapter binding, content conservation)
+    for lang in ("zh", "en"):
+        b_exs = baseline[lang]["exercises"]
+        c_exs = current[lang]["exercises"]
+        if len(c_exs) != len(b_exs):
+            errors.append(f"[{lang}] Exercise count mismatch: current={len(c_exs)} != baseline={len(b_exs)}")
+        bad_drawers = [e["id"] for e in c_exs if e["details_count"] != 3]
+        if bad_drawers:
+            errors.append(f"[{lang}] Exercises without exactly 3 <details> drawers: {bad_drawers[:10]}")
+        bad_headings = [
+            (e["id"], e["heading_code"])
+            for e in c_exs
+            if e["heading_code"].lower() != e["id"].lower()
+        ]
+        if bad_headings:
+            errors.append(f"[{lang}] Exercise anchor/heading ID mismatch: {bad_headings[:10]}")
+
+        for e_rec in c_exs:
+            m_ep = EXERCISE_ID_PREFIX_RE.match(e_rec["id"])
+            exp_ep = _expected_chapter_exercise_prefix(e_rec["file"])
+            if m_ep and exp_ep is not None and m_ep.group(1) != exp_ep:
+                errors.append(
+                    f"[{lang}] Exercise {e_rec['id']} in {e_rec['file']} has prefix {m_ep.group(1)!r} != expected {exp_ep!r}"
+                )
+
+        if mode == "baseline":
+            b_ex_tuples = [
+                (e["file"], e["id"], e["raw_chunk_sha256"], e["raw_stem_sha256"], tuple(e["drawer_raw_sha256s"]))
+                for e in b_exs
+            ]
+            c_ex_tuples = [
+                (e["file"], e["id"], e["raw_chunk_sha256"], e["raw_stem_sha256"], tuple(e["drawer_raw_sha256s"]))
+                for e in c_exs
+            ]
+            if b_ex_tuples != c_ex_tuples:
+                errors.append(f"[{lang}] Exercise text, ordering, or drawer content drifted in baseline mode")
+        else:
+            allowed_ex_targets = _build_allowed_exercise_targets(b_exs, mapping_json)
+            b_pairs = Counter((e["migration_stem_sha256"], tuple(e["migration_drawers_sha256s"])) for e in b_exs)
+            c_pairs = Counter((e["migration_stem_sha256"], tuple(e["migration_drawers_sha256s"])) for e in c_exs)
+            missing_ex = sum((b_pairs - c_pairs).values())
+            added_ex = sum((c_pairs - b_pairs).values())
+            if max(missing_ex, added_ex) > len(approved_exercises):
+                errors.append(
+                    f"[{lang}] Exercise (stem, drawers) multiset mismatch: missing={missing_ex}, added={added_ex} "
+                    f"(approved={len(approved_exercises)})"
+                )
+            for e_rec in c_exs:
+                if e_rec["id"] in approved_exercises:
+                    continue
+                sig = (e_rec["migration_stem_sha256"], tuple(e_rec["migration_drawers_sha256s"]))
+                if sig in allowed_ex_targets and e_rec["file"] not in allowed_ex_targets[sig]:
+                    errors.append(
+                        f"[{lang}] Exercise {e_rec['id']} moved to unauthorized chapter {e_rec['file']!r} "
+                        f"(allowed: {sorted(allowed_ex_targets[sig])})"
+                    )
+
+    zh_ex_ids = [e["id"] for e in current["zh"]["exercises"]]
+    en_ex_ids = [e["id"] for e in current["en"]["exercises"]]
+    if len(zh_ex_ids) != len(set(zh_ex_ids)):
+        errors.append("Duplicate exercise anchor IDs detected in ZH chapters")
+    if len(en_ex_ids) != len(set(en_ex_ids)):
+        errors.append("Duplicate exercise anchor IDs detected in EN chapters")
+    if set(zh_ex_ids) != set(en_ex_ids):
+        errors.append(f"ZH/EN exercise anchor parity mismatch: {sorted(set(zh_ex_ids) ^ set(en_ex_ids))[:10]}")
+
+    # 4. Figures (169 ZH + 169 EN PNGs, unique 1-to-1 chapter bindings, no misassigned figures)
+    b_figs = {f["filename"]: f for f in baseline["figures"]}
+    c_figs = {f["filename"]: f for f in current["figures"]}
+    if set(b_figs) != set(c_figs):
+        errors.append(f"Figure filename inventory changed: {sorted(set(b_figs) ^ set(c_figs))}")
+    else:
+        allowed_targets = _build_allowed_figure_targets(baseline["figures"], mapping_json)
+        for fname, bf in b_figs.items():
+            cf = c_figs[fname]
+            if not cf["zh_exists"] or not cf["en_exists"]:
+                errors.append(f"Missing bilingual PNG file on disk for {fname}")
+                continue
+            if len(cf["zh_chapters"]) != 1 or len(cf["en_chapters"]) != 1:
+                errors.append(
+                    f"Figure {fname} must be bound uniquely once in ZH and EN chapters; "
+                    f"got zh={cf['zh_chapters']}, en={cf['en_chapters']}"
+                )
+                continue
+            zh_ch = cf["zh_chapters"][0]
+            en_ch = cf["en_chapters"][0]
+            man_ch = cf["manifest_chapter"]
+            if not (zh_ch == en_ch == man_ch):
+                errors.append(
+                    f"Figure {fname} chapter binding disagreement: zh={zh_ch!r}, en={en_ch!r}, manifest={man_ch!r}"
+                )
+            if mode == "baseline":
+                if zh_ch != bf["manifest_chapter"]:
+                    errors.append(
+                        f"Figure {fname} misassigned to {zh_ch!r} (expected baseline {bf['manifest_chapter']!r})"
+                    )
+                if cf["zh_sha256"] != bf["zh_sha256"] or cf["en_sha256"] != bf["en_sha256"]:
+                    errors.append(f"Figure {fname} PNG bytes/SHA-256 mutated in baseline mode")
+            else:
+                if zh_ch not in allowed_targets.get(fname, {bf["manifest_chapter"]}):
+                    errors.append(
+                        f"Figure {fname} misassigned to unauthorized chapter {zh_ch!r} "
+                        f"(allowed: {sorted(allowed_targets.get(fname, {bf['manifest_chapter']}))})"
+                    )
+                if fname not in approved_fig_sha_overrides and cf["id"] not in approved_fig_sha_overrides:
+                    if cf["zh_sha256"] != bf["zh_sha256"] or cf["en_sha256"] != bf["en_sha256"]:
+                        errors.append(f"Figure {fname} PNG SHA-256 mutated without approved figure delta")
+
+    # 5. Quantitative JSON Reports (99 figure*.json)
+    b_qrep = {r["path"]: r for r in baseline["quant_reports"]}
+    c_qrep = {r["path"]: r for r in current["quant_reports"]}
+    if set(b_qrep) != set(c_qrep):
+        errors.append(f"Quantitative report JSON set changed: {sorted(set(b_qrep) ^ set(c_qrep))}")
+    else:
+        for qpath, br in b_qrep.items():
+            cr = c_qrep[qpath]
+            if mode == "baseline" and cr["sha256"] != br["sha256"]:
+                errors.append(f"Quantitative report mutated in baseline mode: {qpath}")
+            elif mode == "migration" and qpath not in approved_fig_sha_overrides:
+                if cr["canonical_sha256"] != br["canonical_sha256"]:
+                    errors.append(f"Quantitative report JSON mutated without approved delta: {qpath}")
+
+    # 6. Student TODO Stubs (20 files, 48 def todo_* with top-level StudentTodoError + file SHA lock)
+    b_todos = {(t["file"], t["name"]): t for t in baseline["student_stubs"]["todos"]}
+    c_todos = {(t["file"], t["name"]): t for t in current["student_stubs"]["todos"]}
+    if set(b_todos) != set(c_todos):
+        errors.append(f"Student todo_* function inventory changed: {sorted(set(b_todos) ^ set(c_todos))}")
+    else:
+        for key, bt in b_todos.items():
+            ct = c_todos[key]
+            if not ct["raises_student_todo_error"]:
+                errors.append(f"Student stub {key[0]}::{key[1]} no longer has top-level raise StudentTodoError")
+            if ct["args"] != bt["args"] or ct["kwonlyargs"] != bt["kwonlyargs"]:
+                errors.append(
+                    f"Student stub {key[0]}::{key[1]} signature changed: "
+                    f"({ct['args']}, {ct['kwonlyargs']}) != ({bt['args']}, {bt['kwonlyargs']})"
+                )
+    b_stub_files = {f["path"]: f for f in baseline["student_stubs"]["files"]}
+    c_stub_files = {f["path"]: f for f in current["student_stubs"]["files"]}
+    if set(b_stub_files) != set(c_stub_files):
+        errors.append(f"Student stubs.py file set changed: {sorted(set(b_stub_files) ^ set(c_stub_files))}")
+    else:
+        for spath, bf_s in b_stub_files.items():
+            cf_s = c_stub_files[spath]
+            if mode == "baseline" and cf_s != bf_s:
+                errors.append(f"Student stubs.py file SHA-256 drifted in baseline mode: {spath}")
+            elif mode == "migration" and spath not in approved_stubs and cf_s["sha256"] != bf_s["sha256"]:
+                errors.append(f"Student stubs.py mutated without approved student_stubs delta: {spath}")
+
+    # 7. Audio Inventory (18 synthetic manifests, 36 exact gain groups, 112 synthetic + 9 recorded = 121 WAVs)
+    b_aud = baseline["audio"]
+    c_aud = current["audio"]
+    if c_aud["declared_wav_paths"] != c_aud["disk_wav_paths"]:
+        diff = sorted(set(c_aud["declared_wav_paths"]) ^ set(c_aud["disk_wav_paths"]))
+        errors.append(f"Audio WAV manifest vs disk membership mismatch: {diff}")
+    if c_aud.get("gain_groups") != b_aud.get("gain_groups"):
+        errors.append(
+            f"Audio synthetic gain_groups set drifted: {sorted(set(c_aud.get('gain_groups', [])) ^ set(b_aud.get('gain_groups', [])))}"
+        )
+    if (
+        c_aud["synthetic_manifest_count"],
+        c_aud["gain_group_count"],
+        c_counts["audio_synthetic_wavs"],
+        c_counts["audio_recorded_wavs"],
+    ) != (
+        b_aud["synthetic_manifest_count"],
+        b_aud["gain_group_count"],
+        b_counts["audio_synthetic_wavs"],
+        b_counts["audio_recorded_wavs"],
+    ):
+        errors.append(
+            "Audio inventory counts drifted: "
+            f"current=({c_aud['synthetic_manifest_count']}, {c_aud['gain_group_count']}, "
+            f"{c_counts['audio_synthetic_wavs']}, {c_counts['audio_recorded_wavs']}) != "
+            f"baseline=({b_aud['synthetic_manifest_count']}, {b_aud['gain_group_count']}, "
+            f"{b_counts['audio_synthetic_wavs']}, {b_counts['audio_recorded_wavs']})"
+        )
+    b_wavs = {w["path"]: w for w in b_aud["files"]}
+    c_wavs = {w["path"]: w for w in c_aud["files"]}
+    if set(b_wavs) != set(c_wavs):
+        errors.append(f"Audio WAV path set changed: {sorted(set(b_wavs) ^ set(c_wavs))}")
+    else:
+        for wpath, bw in b_wavs.items():
+            cw = c_wavs[wpath]
+            if cw["sha256"] != cw["manifest_sha256"]:
+                errors.append(f"WAV SHA-256 does not match its MANIFEST.json entry: {wpath}")
+            if cw["sampwidth"] != 2:
+                errors.append(f"WAV is not 16-bit PCM: {wpath}")
+            if mode == "baseline" and cw["sha256"] != bw["sha256"]:
+                errors.append(f"WAV bytes mutated in baseline mode: {wpath}")
+            elif mode == "migration" and wpath not in set(approved_deltas.get("audio", [])):
+                if cw["sha256"] != bw["sha256"]:
+                    errors.append(f"WAV bytes mutated without approved audio delta: {wpath}")
+
+    # 8. SOURCES.lock.json (251 pinned repositories with 40-lowercase-hex commit_sha)
+    b_repos = {r["id"]: r for r in baseline["sources_lock"]["repositories"]}
+    c_repos = {r["id"]: r for r in current["sources_lock"]["repositories"]}
+    if set(b_repos) != set(c_repos):
+        errors.append(f"SOURCES.lock.json repository ID set changed: {sorted(set(b_repos) ^ set(c_repos))}")
+    else:
+        for rid, br in b_repos.items():
+            cr = c_repos[rid]
+            if not FULL_GIT_SHA_RE.fullmatch(cr["commit_sha"]):
+                errors.append(f"SOURCES.lock.json {rid} has invalid 40-hex commit_sha: {cr['commit_sha']!r}")
+            if (cr["name"], cr["url"], cr["commit_sha"], cr["fetch_status"]) != (
+                br["name"],
+                br["url"],
+                br["commit_sha"],
+                br["fetch_status"],
+            ):
+                errors.append(f"SOURCES.lock.json {rid} pinned repository record mutated")
+    if mode == "baseline" and current["sources_lock"]["sha256"] != baseline["sources_lock"]["sha256"]:
+        errors.append("SOURCES.lock.json file SHA-256 drifted in baseline mode")
+
+    # 9. Evidence Locks (863 paper + 176 catalog + 92 claim = 1,131 reading_sha256 locks + live file:line checks)
+    b_ev = baseline["evidence_locks"]
+    c_ev = current["evidence_locks"]
+
+    for ev_key in ("paper_readings", "catalog_readings", "claim_readings"):
+        if len(c_ev[ev_key]) != len(b_ev[ev_key]):
+            errors.append(
+                f"Evidence ledger {ev_key} count mismatch: current={len(c_ev[ev_key])} != baseline={len(b_ev[ev_key])}"
+            )
+        for idx, row in enumerate(c_ev[ev_key]):
+            if not SHA256_HEX_RE.fullmatch(row.get("reading_sha256", "")):
+                errors.append(f"Invalid reading_sha256 in {ev_key}[{idx}]: {row.get('reading_sha256')!r}")
+
+    errors.extend(_verify_tsv_file_locators(root, c_ev["paper_readings"], "paper_readings.tsv"))
+    errors.extend(_verify_tsv_file_locators(root, c_ev["catalog_readings"], "catalog_readings.tsv"))
+
+    valid_doc_ids = set(current.get("manifest_doc_ids", []))
+    for row in c_ev["claim_readings"]:
+        if row.get("document") not in valid_doc_ids:
+            errors.append(
+                f"claim_readings.json {row.get('id')} references unknown manifest document ID {row.get('document')!r}"
+            )
+
+    if mode == "baseline":
+        if c_ev != b_ev:
+            errors.append("Evidence lock ledgers (paper/catalog/claim) drifted in baseline mode")
+    else:
+        b_paper_locks = Counter((r["reference"], r["reading_sha256"]) for r in b_ev["paper_readings"])
+        c_paper_locks = Counter((r["reference"], r["reading_sha256"]) for r in c_ev["paper_readings"])
+        if b_paper_locks != c_paper_locks:
+            errors.append("paper_readings.tsv (reference, reading_sha256) multiset drifted")
+
+        b_cat_locks = {(r["id"], r["name"], r["reading_sha256"]) for r in b_ev["catalog_readings"]}
+        c_cat_locks = {(r["id"], r["name"], r["reading_sha256"]) for r in c_ev["catalog_readings"]}
+        if b_cat_locks != c_cat_locks:
+            errors.append("catalog_readings.tsv (id, name, reading_sha256) set drifted")
+
+        b_claims_by_id = {r["id"]: r for r in b_ev["claim_readings"]}
+        c_claims_by_id = {r["id"]: r for r in c_ev["claim_readings"]}
+        if set(b_claims_by_id) != set(c_claims_by_id):
+            errors.append(f"claim_readings.json ID set changed: {sorted(set(b_claims_by_id) ^ set(c_claims_by_id))}")
+        else:
+            for cid, b_cl in b_claims_by_id.items():
+                c_cl = c_claims_by_id[cid]
+                if (c_cl["reference"], c_cl["reading_sha256"]) != (b_cl["reference"], b_cl["reading_sha256"]):
+                    errors.append(f"claim_readings.json {cid} reference/reading_sha256 mutated")
+                tsha = c_cl.get("text_sha256", {})
+                if not (SHA256_HEX_RE.fullmatch(tsha.get("zh", "")) and SHA256_HEX_RE.fullmatch(tsha.get("en", ""))):
+                    errors.append(f"claim_readings.json {cid} has invalid zh/en text_sha256")
+                elif cid not in approved_claims and tsha != b_cl.get("text_sha256"):
+                    errors.append(f"claim_readings.json {cid} text_sha256 mutated without approved claim delta")
+
+    return errors
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=ROOT, help="Repository root directory")
+    parser.add_argument(
+        "--baseline",
+        type=Path,
+        default=None,
+        help=f"Baseline JSON path (defaults to <root>/{DEFAULT_BASELINE_REL.as_posix()})",
+    )
+    parser.add_argument(
+        "--generate-baseline",
+        action="store_true",
+        help="Programmatically extract and write the baseline conservation JSON from --root",
+    )
+    parser.add_argument(
+        "--git-head",
+        type=str,
+        default=None,
+        help="Optional explicit git commit SHA when generating from a clean archive snapshot without .git",
+    )
+    parser.add_argument(
+        "--verify",
+        action="store_true",
+        help="Verify --root against --baseline (default action when --generate-baseline is not set)",
+    )
+    parser.add_argument(
+        "--mode",
+        choices=("baseline", "migration"),
+        default="baseline",
+        help="Verification strictness mode: 'baseline' (exact 2996be9 lock) or 'migration' (renumber-invariant)",
+    )
+    parser.add_argument(
+        "--chapter-mapping",
+        type=Path,
+        default=None,
+        help="Optional Option C chapter mapping JSON for migration figure/exercise binding checks",
+    )
+    parser.add_argument(
+        "--allow-approved-deltas",
+        type=Path,
+        default=None,
+        help="Optional JSON declaring supervisor-approved Batch 5 symbol/figure/WAV deltas",
+    )
+    parser.add_argument("--json", action="store_true", help="Print machine-readable JSON verification summary")
+    args = parser.parse_args(argv)
+
+    root = args.root.resolve()
+    baseline_path = args.baseline.resolve() if args.baseline else (root / DEFAULT_BASELINE_REL)
+
+    if args.generate_baseline:
+        payload = extract_repo_state(root, git_head_override=args.git_head)
+        baseline_path.parent.mkdir(parents=True, exist_ok=True)
+        baseline_path.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=False, allow_nan=False) + "\n",
+            encoding="utf-8",
+        )
+        print(
+            json.dumps(
+                {
+                    "status": "generated",
+                    "baseline": str(baseline_path),
+                    "baseline_git_head": payload["baseline_git_head"],
+                    "fingerprint_sha256": payload["fingerprint_sha256"],
+                    "summary_counts": payload["summary_counts"],
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 0
+
+    if not baseline_path.is_file():
+        print(f"ERROR: Baseline fingerprint file not found: {baseline_path}", file=sys.stderr)
+        return 2
+
+    baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+    mapping_path = args.chapter_mapping
+    if mapping_path is None and (root / DEFAULT_MAPPING_REL).is_file():
+        mapping_path = root / DEFAULT_MAPPING_REL
+    mapping_json = json.loads(mapping_path.read_text(encoding="utf-8")) if mapping_path and mapping_path.is_file() else None
+    deltas_json = (
+        json.loads(args.allow_approved_deltas.read_text(encoding="utf-8"))
+        if args.allow_approved_deltas and args.allow_approved_deltas.is_file()
+        else None
+    )
+
+    errors = verify_conservation(
+        root,
+        baseline,
+        mode=args.mode,
+        mapping_json=mapping_json,
+        approved_deltas=deltas_json,
+    )
+    if args.json:
+        print(
+            json.dumps(
+                {
+                    "status": "PASS" if not errors else "FAIL",
+                    "mode": args.mode,
+                    "error_count": len(errors),
+                    "errors": errors,
+                    "baseline_fingerprint_sha256": baseline.get("fingerprint_sha256", ""),
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+    else:
+        if errors:
+            print(f"[FAIL] Phase 2 conservation check ({args.mode}) found {len(errors)} violation(s):", file=sys.stderr)
+            for err in errors:
+                print(f"  - {err}", file=sys.stderr)
+        else:
+            sc = baseline["summary_counts"]
+            print(
+                f"[PASS] Phase 2 conservation check ({args.mode}): "
+                f"chapters={sc['chapters_zh']}+{sc['chapters_en']}, "
+                f"eq_tags={sc['equation_tags_total_zh']} ({sc['equation_tags_numeric_zh']}+{sc['equation_tags_symbolic_zh']}), "
+                f"exercises={sc['exercises_zh']}+{sc['exercises_en']}, "
+                f"todos={sc['student_todos']}/{sc['student_stub_files']}, "
+                f"figs={sc['figures_zh']}+{sc['figures_en']}, "
+                f"reports={sc['quant_reports']}, "
+                f"audio={sc['audio_synthetic_wavs']}+{sc['audio_recorded_wavs']}, "
+                f"locks={sc['lockfile_repositories']}, "
+                f"evidence={sc['evidence_locks_total']}"
+            )
+    return 0 if not errors else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
