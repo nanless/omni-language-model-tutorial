@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.manifest_utils import load_manifest
+from scripts.manifest_utils import chapter_file_prefix, load_manifest
 
 try:
     from scripts.build_markdown_helpers import code_block_ranges, math_punctuation_issues
@@ -136,7 +136,19 @@ N5_BARE_TEMP_CFG_RE = re.compile(
     r"|\$w_1\s*=\s*w_2\s*=\s*w\$"
     r"|(?:CFG|引导权重|guidance\s+(?:weight|scale))\s*\$w(?:\s*[=><≥\\]|\$)"
 )
-N5_META_EXEMPT_RE = re.compile(r"不得裸写|[Nn]ever\s+write\s+bare|Form\s+A\s*\(\$w\$\)|形式\s*A（\$w\$）|`E20-07`")
+def _build_n5_meta_exempt_re() -> re.Pattern[str]:
+    prefixes = {"20"}
+    try:
+        prefixes.add(chapter_file_prefix("appendix_a"))
+    except Exception:
+        pass
+    alt = "|".join(sorted(re.escape(p) for p in prefixes))
+    return re.compile(
+        rf"不得裸写|[Nn]ever\s+write\s+bare|Form\s+A\s*\(\$w\$\)|形式\s*A（\$w\$）|`E(?:{alt})-07`"
+    )
+
+
+N5_META_EXEMPT_RE = _build_n5_meta_exempt_re()
 N6_FOA_BARE_W_RE = re.compile(
     r"\[W,\s*[YZX],\s*[YZX],\s*[YZX]\]"
     r"|\[W/\\sqrt\{2\}"

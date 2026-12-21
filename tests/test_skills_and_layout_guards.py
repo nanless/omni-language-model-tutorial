@@ -301,12 +301,15 @@ class TestSkillsAndLayoutGuards(unittest.TestCase):
                 f"Missing '<h2 id=\"english\">English</h2>' anchor in rendered docs/{stem}.md",
             )
 
+        from scripts.manifest_utils import chapter_by_id, chapter_section_prefix, load_manifest
+        app_a = chapter_by_id("appendix_a", load_manifest())
+        app_a_sec = chapter_section_prefix(app_a)
         sample_html = (
-            '<a href="../chapters_en/20_appendix-symbols-math.md#sec-20-3">App A</a>'
+            f'<a href="../chapters_en/{app_a["file"]}#sec-{app_a_sec}-3">App A</a>'
             '<a href="../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md">HB-05</a>'
         )
         rewritten = stage_pages.rewrite_guide_body(sample_html)
-        self.assertIn('href="../site_en/20_appendix-symbols-math.html#sec-20-3"', rewritten)
+        self.assertIn(f'href="../site_en/{app_a["html"]}#sec-{app_a_sec}-3"', rewritten)
         self.assertIn('href="../site_en/research/05_exercises_audio_and_labs.html"', rewritten)
 
         for rel in ("docs/glossary.md#english", "docs/audio-listening.md#english"):

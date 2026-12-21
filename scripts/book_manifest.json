@@ -68,7 +68,8 @@
       "part_en": "Overview & Foundations",
       "difficulty": "入门",
       "gate": "None",
-      "authored": true
+      "authored": true,
+      "code_pkg": null
     },
     {
       "id": "quickstart",
@@ -81,7 +82,8 @@
       "part_en": "Overview & Foundations",
       "difficulty": "入门",
       "gate": "None",
-      "authored": true
+      "authored": true,
+      "code_pkg": "ch00"
     },
     {
       "id": "ch00",
@@ -94,7 +96,8 @@
       "part_en": "Overview & Foundations",
       "difficulty": "入门→进阶",
       "gate": "Gate 1A→1B",
-      "authored": true
+      "authored": true,
+      "code_pkg": "ch00"
     },
     {
       "id": "ch01",
@@ -107,7 +110,8 @@
       "part_en": "Part I · Core Principles & Architectures",
       "difficulty": "入门",
       "gate": "Gate 1A",
-      "authored": true
+      "authored": true,
+      "code_pkg": "ch01"
     },
     {
       "id": "ch02",
@@ -120,7 +124,8 @@
       "part_en": "Part I · Core Principles & Architectures",
       "difficulty": "入门→进阶",
       "gate": "Gate 1B",
-      "authored": true
+      "authored": true,
+      "code_pkg": "ch02"
     },
     {
       "id": "ch03",
@@ -133,7 +138,8 @@
       "part_en": "Part I · Core Principles & Architectures",
       "difficulty": "进阶",
       "gate": "Gate 2a",
-      "authored": true
+      "authored": true,
+      "code_pkg": "ch03"
     },
     {
       "id": "ch04",
@@ -146,7 +152,8 @@
       "part_en": "Part I · Core Principles & Architectures",
       "difficulty": "进阶→较难",
       "gate": "Gate 2b",
-      "authored": true
+      "authored": true,
+      "code_pkg": "ch04"
     },
     {
       "id": "ch05",
@@ -159,7 +166,8 @@
       "part_en": "Part II · Core Speech & Audio Tasks",
       "difficulty": "进阶",
       "gate": "Gate 2b",
-      "authored": true
+      "authored": true,
+      "code_pkg": "ch05"
     },
     {
       "id": "ch06",
@@ -172,7 +180,8 @@
       "part_en": "Part II · Core Speech & Audio Tasks",
       "difficulty": "进阶",
       "gate": "Gate 2b",
-      "authored": true
+      "authored": true,
+      "code_pkg": "ch06"
     },
     {
       "id": "ch07",
@@ -185,7 +194,8 @@
       "part_en": "Part II · Core Speech & Audio Tasks",
       "difficulty": "进阶→较难",
       "gate": "Gate 2b",
-      "authored": true
+      "authored": true,
+      "code_pkg": "ch07"
     },
     {
       "id": "ch08",
@@ -198,7 +208,8 @@
       "part_en": "Part II · Core Speech & Audio Tasks",
       "difficulty": "进阶→较难",
       "gate": "Gate 2b",
-      "authored": true
+      "authored": true,
+      "code_pkg": "ch08"
     },
     {
       "id": "ch09",
@@ -211,7 +222,8 @@
       "part_en": "Part III · Training, Full-Duplex Dialogue & Production",
       "difficulty": "进阶→较难",
       "gate": "Gate 2b",
-      "authored": true
+      "authored": true,
+      "code_pkg": "ch09"
     },
     {
       "id": "ch10",
@@ -224,7 +236,8 @@
       "part_en": "Part III · Training, Full-Duplex Dialogue & Production",
       "difficulty": "较难",
       "gate": "Gate 2b+3",
-      "authored": true
+      "authored": true,
+      "code_pkg": "ch10"
     },
     {
       "id": "ch11",
@@ -237,7 +250,8 @@
       "part_en": "Part III · Training, Full-Duplex Dialogue & Production",
       "difficulty": "进阶→较难",
       "gate": "Gate 2b",
-      "authored": true
+      "authored": true,
+      "code_pkg": "ch11"
     },
     {
       "id": "ch12",
@@ -250,7 +264,8 @@
       "part_en": "Part III · Training, Full-Duplex Dialogue & Production",
       "difficulty": "进阶",
       "gate": "Gate 1A+2b",
-      "authored": true
+      "authored": true,
+      "code_pkg": "ch12"
     },
     {
       "id": "ch13",
@@ -263,7 +278,8 @@
       "part_en": "Part III · Training, Full-Duplex Dialogue & Production",
       "difficulty": "进阶→较难",
       "gate": "Gate 1B+2b+3",
-      "authored": true
+      "authored": true,
+      "code_pkg": "ch13"
     },
     {
       "id": "ch14",
@@ -276,7 +292,8 @@
       "part_en": "Part III · Training, Full-Duplex Dialogue & Production",
       "difficulty": "进阶/查阅",
       "gate": "Gate 1A+2b",
-      "authored": true
+      "authored": true,
+      "code_pkg": "ch14"
     },
     {
       "id": "ch15",
@@ -289,7 +306,8 @@
       "part_en": "Part IV · Frontier Extension Topics",
       "difficulty": "较难",
       "gate": "Gate 3",
-      "authored": true
+      "authored": true,
+      "code_pkg": "ch15"
     },
     {
       "id": "ch16",
@@ -302,7 +320,8 @@
       "part_en": "Part IV · Frontier Extension Topics",
       "difficulty": "较难",
       "gate": "Gate 3",
-      "authored": true
+      "authored": true,
+      "code_pkg": "ch16"
     },
     {
       "id": "ch17",
@@ -315,7 +334,8 @@
       "part_en": "Part IV · Frontier Extension Topics",
       "difficulty": "进阶→较难",
       "gate": "Gate 2b+3",
-      "authored": true
+      "authored": true,
+      "code_pkg": "ch17"
     },
     {
       "id": "ch18",
@@ -328,7 +348,8 @@
       "part_en": "Part IV · Frontier Extension Topics",
       "difficulty": "进阶→较难",
       "gate": "Gate 2b+3",
-      "authored": true
+      "authored": true,
+      "code_pkg": "ch18"
     },
     {
       "id": "ch19",
@@ -341,7 +362,8 @@
       "part_en": "Part IV · Frontier Extension Topics",
       "difficulty": "进阶→较难（选修）",
       "gate": "Gate 2b+3",
-      "authored": true
+      "authored": true,
+      "code_pkg": "ch19"
     },
     {
       "id": "appendix_a",
@@ -356,7 +378,8 @@
       "gate": "Reference",
       "authored": true,
       "exercise_mode": "reference_lookup",
-      "exercise_summary": "E20-01..E20-15 (15 convention trap lookup cards)"
+      "exercise_summary": "E20-01..E20-15 (15 convention trap lookup cards)",
+      "code_pkg": "appendix_a"
     },
     {
       "id": "appendix_b",
@@ -371,7 +394,8 @@
       "gate": "Reference",
       "authored": true,
       "exercise_mode": "reference_triage",
-      "exercise_summary": "E21-01..E21-12 (6-layer fault-triage cards)"
+      "exercise_summary": "E21-01..E21-12 (6-layer fault-triage cards)",
+      "code_pkg": "appendix_b"
     },
     {
       "id": "appendix_c",
@@ -386,7 +410,8 @@
       "gate": "Gate 3",
       "authored": true,
       "exercise_mode": "proof_verification",
-      "exercise_summary": "E22-01..E22-06 / 22.1..22.6 (6 theorem proof & boundary verifiers)"
+      "exercise_summary": "E22-01..E22-06 / 22.1..22.6 (6 theorem proof & boundary verifiers)",
+      "code_pkg": "appendix_c"
     }
   ],
   "research_handbooks": [

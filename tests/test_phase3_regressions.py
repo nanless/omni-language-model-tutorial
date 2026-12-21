@@ -39,22 +39,36 @@ FORBIDDEN_ZH_CALQUES = (
     "曝光偏差",
 )
 
-PHASE3_TOUCHED_CHAPTERS = (
-    "00_overview.md",
-    "01_problem-definition.md",
-    "03_neural-codecs-tokenizers.md",
-    "04_multistream-omni-architectures.md",
-    "05_asr-translation-speaker.md",
-    "06_tts-speech-generation.md",
-    "07_audio-understanding-reasoning.md",
-    "08_music-sfx-av-generation.md",
-    "09_data-engineering-and-multimodal-pretraining.md",
-    "10_sft-preference-and-audio-rl.md",
-    "11_full-duplex-dialogue.md",
-    "12_voice-agent-engineering.md",
-    "17_safety-watermarking-privacy.md",
-    "21_appendix-guide.md",
+from scripts.manifest_utils import (
+    chapter_by_code_pkg,
+    chapter_by_id,
+    chapter_section_prefix,
+    chapters_by_code_pkg,
+    load_manifest,
 )
+
+
+def _phase3_touched_chapters() -> tuple[str, ...]:
+    m = load_manifest()
+    return tuple([
+        chapter_by_id("overview", m)["file"],
+        chapter_by_code_pkg("ch01", m)["file"],
+        chapter_by_code_pkg("ch03", m)["file"],
+        chapter_by_code_pkg("ch04", m)["file"],
+        chapter_by_code_pkg("ch05", m)["file"],
+        chapter_by_code_pkg("ch06", m)["file"],
+        chapter_by_code_pkg("ch07", m)["file"],
+        chapter_by_code_pkg("ch08", m)["file"],
+        chapter_by_code_pkg("ch09", m)["file"],
+        *(ch["file"] for ch in chapters_by_code_pkg("ch10", m)),
+        chapter_by_code_pkg("ch11", m)["file"],
+        chapter_by_code_pkg("ch12", m)["file"],
+        chapter_by_code_pkg("ch17", m)["file"],
+        chapter_by_id("appendix_b", m)["file"],
+    ])
+
+
+PHASE3_TOUCHED_CHAPTERS = _phase3_touched_chapters()
 
 
 def _read(rel: str) -> str:
@@ -121,26 +135,26 @@ class TestBuildSiteEquationSubTagAnchoring(unittest.TestCase):
         self.assertNotIn('href="#eq-4-27">Eq. (4-27a)', linked_en)
 
     def test_live_ch04_html_anchors_eq_4_27a(self):
-        for rel in (
-            "site/04_multistream-omni-architectures.html",
-            "site_en/04_multistream-omni-architectures.html",
-        ):
+        ms_ch = chapter_by_code_pkg("ch04")
+        sec_p = chapter_section_prefix(ms_ch)
+        for rel in (f"site/{ms_ch['html']}", f"site_en/{ms_ch['html']}"):
             p = ROOT / rel
             self.assertTrue(p.is_file(), f"Missing built site page: {rel}")
             html = p.read_text(encoding="utf-8")
-            self.assertIn('id="eq-4-27a"', html, rel)
-            self.assertIn('href="#eq-4-27a"', html, rel)
+            self.assertIn(f'id="eq-{sec_p}-27a"', html, rel)
+            self.assertIn(f'href="#eq-{sec_p}-27a"', html, rel)
 
 
 class TestCh04RankOneErasureContract(unittest.TestCase):
     def test_ch04_subtag_and_worked_example_bilingual(self):
-        from tests.test_edition_contracts import DISPLAY_COUNTS
-
-        self.assertEqual(DISPLAY_COUNTS[6], (34, 0))
-        zh = _read("chapters/04_multistream-omni-architectures.md")
-        en = _read("chapters_en/04_multistream-omni-architectures.md")
-        self.assertIn(r"\tag{4-27a}", zh)
-        self.assertIn(r"\tag{4-27a}", en)
+        ms_ch = chapter_by_code_pkg("ch04")
+        sec_p = chapter_section_prefix(ms_ch)
+        zh = _read(f"chapters/{ms_ch['file']}")
+        en = _read(f"chapters_en/{ms_ch['file']}")
+        self.assertEqual(len(re.findall(r"\\tag\{[^}]+\}", zh)), 34)
+        self.assertEqual(len(re.findall(r"\\tag\{[^}]+\}", en)), 34)
+        self.assertIn(rf"\tag{{{sec_p}-27a}}", zh)
+        self.assertIn(rf"\tag{{{sec_p}-27a}}", en)
         self.assertIn(r"2\times 2", zh)
         self.assertIn(r"2\times 2", en)
         self.assertIn("[3.4, 0.8]", zh)
@@ -180,8 +194,8 @@ class TestPartIIICausalOrder(unittest.TestCase):
             "chapters_en/11_full-duplex-dialogue.md",
             "chapters/12_voice-agent-engineering.md",
             "chapters_en/12_voice-agent-engineering.md",
-            "chapters/21_appendix-guide.md",
-            "chapters_en/21_appendix-guide.md",
+            f"chapters/{chapter_by_id('appendix_b')['file']}",
+            f"chapters_en/{chapter_by_id('appendix_b')['file']}",
             "docs/learning-path.md",
             "docs/learning-path-en.md",
         ):
@@ -253,59 +267,61 @@ class TestCh10RLBridgeAndIsolation(unittest.TestCase):
 
 class TestCoreChapterWorkedExamplesAndDetails(unittest.TestCase):
     def test_core_chapters_have_collapsible_details_and_license_links(self):
+        m = load_manifest()
+        detail_names = [
+            *(chapter_by_code_pkg(pkg, m)["file"] for pkg in ("ch03", "ch04", "ch05", "ch06", "ch07", "ch08")),
+            *(ch["file"] for ch in chapters_by_code_pkg("ch10", m)),
+            chapter_by_code_pkg("ch11", m)["file"],
+            chapter_by_code_pkg("ch17", m)["file"],
+        ]
+        license_names = [
+            chapter_by_code_pkg(pkg, m)["file"] for pkg in ("ch05", "ch06", "ch07", "ch08", "ch09")
+        ]
+        ch01_file = chapter_by_code_pkg("ch01", m)["file"]
         for folder in ("chapters", "chapters_en"):
-            for name in (
-                "03_neural-codecs-tokenizers.md",
-                "04_multistream-omni-architectures.md",
-                "05_asr-translation-speaker.md",
-                "06_tts-speech-generation.md",
-                "07_audio-understanding-reasoning.md",
-                "08_music-sfx-av-generation.md",
-                "10_sft-preference-and-audio-rl.md",
-                "11_full-duplex-dialogue.md",
-                "17_safety-watermarking-privacy.md",
-            ):
+            for name in detail_names:
                 rel = f"{folder}/{name}"
                 text = _read(rel)
                 self.assertIn("<details", text, f"Missing <details> offloading in {rel}")
                 self.assertIn("🌱", text, f"Missing dual-track core marker in {rel}")
                 self.assertIn("🔬", text, f"Missing dual-track advanced marker in {rel}")
 
-            for name in (
-                "05_asr-translation-speaker.md",
-                "06_tts-speech-generation.md",
-                "07_audio-understanding-reasoning.md",
-                "08_music-sfx-av-generation.md",
-                "09_data-engineering-and-multimodal-pretraining.md",
-            ):
+            for name in license_names:
                 rel = f"{folder}/{name}"
                 text = _read(rel)
-                self.assertIn("01_problem-definition.md#sec-1-4-5", text, f"Missing license quick-card link in {rel}")
+                self.assertIn(f"{ch01_file}#sec-1-4-5", text, f"Missing license quick-card link in {rel}")
 
     def test_ch03_ch05_ch06_ch07_ch08_key_bridges(self):
-        ch03_zh = _read("chapters/03_neural-codecs-tokenizers.md")
-        ch03_en = _read("chapters_en/03_neural-codecs-tokenizers.md")
+        m = load_manifest()
+        ch03_file = chapter_by_code_pkg("ch03", m)["file"]
+        ch03_zh = _read(f"chapters/{ch03_file}")
+        ch03_en = _read(f"chapters_en/{ch03_file}")
         self.assertIn("双镜反射", ch03_zh)
         self.assertIn("double-mirror", ch03_en.lower())
         self.assertIn("-0.75", ch03_zh)
         self.assertIn("-0.75", ch03_en)
 
+        asr_file = chapter_by_code_pkg("ch05", m)["file"]
+        tts_file = chapter_by_code_pkg("ch06", m)["file"]
+        und_file = chapter_by_code_pkg("ch07", m)["file"]
+        mus_file = chapter_by_code_pkg("ch08", m)["file"]
         for folder in ("chapters", "chapters_en"):
-            ch05 = _read(f"{folder}/05_asr-translation-speaker.md")
+            ch05 = _read(f"{folder}/{asr_file}")
             self.assertIn("1.2040", ch05)
             self.assertIn("0.1054", ch05)
 
-            ch06 = _read(f"{folder}/06_tts-speech-generation.md")
+            ch06 = _read(f"{folder}/{tts_file}")
             self.assertIn("+2.8560", ch06)
             self.assertIn("54.60", ch06)
 
-            ch07 = _read(f"{folder}/07_audio-understanding-reasoning.md")
-            self.assertIn("00_math-foundations.md#sec-0-2-6", ch07)
-            self.assertIn("10_sft-preference-and-audio-rl.md#sec-10-4-1", ch07)
+            ch07 = _read(f"{folder}/{und_file}")
             self.assertIn("+1.95", ch07)
             self.assertRegex(ch07, r"54\.6\s*\\?%")
+            if len(chapters_by_code_pkg("ch10", m)) == 1:
+                self.assertIn("00_math-foundations.md#sec-0-2-6", ch07)
+                self.assertIn("10_sft-preference-and-audio-rl.md#sec-10-4-1", ch07)
 
-            ch08 = _read(f"{folder}/08_music-sfx-av-generation.md")
+            ch08 = _read(f"{folder}/{mus_file}")
             self.assertIn("29.2", ch08)
             self.assertIn("-22.08", ch08)
 
@@ -323,12 +339,10 @@ class TestRealVoiceAudioAndNegativeMutation(unittest.TestCase):
 
     def test_real_voice_player_parity_zh_en(self):
         audio_re = re.compile(r'<audio\b[^>]*class="audio-sample"[^>]*src="([^"]*real_voice/[^"]+)"', re.I)
+        m = load_manifest()
         pages = [
-            "03_neural-codecs-tokenizers.html",
-            "05_asr-translation-speaker.html",
-            "06_tts-speech-generation.html",
-            "11_full-duplex-dialogue.html",
-            "17_safety-watermarking-privacy.html",
+            chapter_by_code_pkg(pkg, m)["html"]
+            for pkg in ("ch03", "ch05", "ch06", "ch11", "ch17")
         ]
         all_embedded: set[str] = set()
         for page in pages:
@@ -342,12 +356,10 @@ class TestRealVoiceAudioAndNegativeMutation(unittest.TestCase):
         self.assertEqual(len(all_embedded), 9, f"Expected all 9 real_voice clips embedded, got {sorted(all_embedded)}")
 
     def test_synthetic_mechanistic_labels_present(self):
+        m = load_manifest()
         for name in (
-            "03_neural-codecs-tokenizers.md",
-            "05_asr-translation-speaker.md",
-            "06_tts-speech-generation.md",
-            "11_full-duplex-dialogue.md",
-            "17_safety-watermarking-privacy.md",
+            chapter_by_code_pkg(pkg, m)["file"]
+            for pkg in ("ch03", "ch05", "ch06", "ch11", "ch17")
         ):
             self.assertIn("[合成机理听觉示意]", _read(f"chapters/{name}"), name)
             self.assertIn("[Synthetic Mechanistic Audio]", _read(f"chapters_en/{name}"), name)

@@ -463,7 +463,9 @@ megatron() { echo "megatron $*" ; }
             text = next(guide.glob("05_*.md")).read_text(encoding="utf8")
             text = text.split("### 2.1 ")[1]
             ranges = re.findall(r"\x60E(\d\d)-01\x60[～–]\x60E\1-(\d\d)\x60", text)
-            self.assertEqual([int(x) for x, _ in ranges], list(range(23)))
+            from scripts.manifest_utils import exercise_chapter_numbers, load_manifest
+            expected_nums = sorted(exercise_chapter_numbers(load_manifest()))
+            self.assertEqual([int(x) for x, _ in ranges], expected_nums)
             self.assertEqual(sum(int(y) for _, y in ranges), 338)
             if host_bash() and shutil.which("node"):
                 code = snippet(guide, 5, "steps_375_8", "bash")

@@ -139,8 +139,8 @@ def stage(directory: Path) -> None:
         "dist/omni-lm-tutorial*.pdf", "scripts/book_manifest.json", "scripts/README*.md",
         # The publication gate needs a source checkout. Keep the reader's lint
         # command self-contained, including both helpers and the package marker.
-        "scripts/style_lint.py", "scripts/build_markdown_helpers.py", "scripts/manifest_utils.py",
-        "scripts/site_search.py",
+        "scripts/style_lint.py", "scripts/build_markdown_helpers.py", "scripts/shared_content_render.py", "scripts/manifest_utils.py",
+        "scripts/site_search.py", "scripts/legacy_redirects.json", "scripts/legacy_redirects.py",
         "codes/__init__.py", "reports/snapshots/2026-12.json",
         "codes/chapters/README*.md", "codes/chapters/ch00/SOURCES.lock.json",
         "codes/chapters/ch00/COVERAGE*.md", "codes/chapters/ch00/THIRD_PARTY*.md",

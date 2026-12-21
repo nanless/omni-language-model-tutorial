@@ -572,6 +572,66 @@ def _quickstart_module_matches_pinned_ast(path: Path) -> bool:
 _quickstart_kernel_matches_pinned_ast = _quickstart_module_matches_pinned_ast
 
 
+_PRE_PHASE2_BOOK_MANIFEST_SHA256 = "935ddf0be75cec661ca4dee67a632e3cfb137533fa92307b0f641580cbfc35c6"
+_PINNED_BOOK_MANIFEST_ASR_SLICE_SHA256 = "04d52f07d74edee7a66d4c3fa593a044cb313dff941e6bb016d625e338fe4339"
+_VALID_MANIFEST_CODE_PKG_RE = re.compile(r"^(?:ch[0-9]{2}|appendix_[abc])$")
+
+
+def _book_manifest_matches_pinned_asr_slice(path: Path) -> bool:
+    """Fail-closed semantic verifier for book_manifest.json on ASR_TABLE_INPUTS figures (fig26/fig67).
+
+    Requires strict JSON validity, exact SHA-256 invariance of denylisted_arxiv_ids,
+    retired_acronyms, and figures registry relative to Phase 1 baseline, plus valid
+    chapter schema (including code_pkg) on every chapter entry.
+    """
+    checked = validate_parent_chain(path)
+    try:
+        manifest = strict_json_loads(checked.read_bytes())
+    except (OSError, UnicodeDecodeError, ValueError):
+        return False
+    if type(manifest) is not dict:
+        return False
+    chapters = manifest.get("chapters")
+    if not isinstance(chapters, list) or not chapters:
+        return False
+    seen_ids: set[str] = set()
+    seen_files: set[str] = set()
+    repo_root = checked.parent.parent if checked.parent.name == "scripts" else None
+    for ch in chapters:
+        if type(ch) is not dict or "id" not in ch or "file" not in ch or "html" not in ch or "code_pkg" not in ch:
+            return False
+        cid, cfile, chtml = ch["id"], ch["file"], ch["html"]
+        if (
+            type(cid) is not str
+            or not cid
+            or cid in seen_ids
+            or type(cfile) is not str
+            or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*\.md", cfile)
+            or ".." in cfile
+            or cfile in seen_files
+            or type(chtml) is not str
+            or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*\.html", chtml)
+            or ".." in chtml
+        ):
+            return False
+        seen_ids.add(cid)
+        seen_files.add(cfile)
+        pkg = ch["code_pkg"]
+        if pkg is not None:
+            if type(pkg) is not str or not _VALID_MANIFEST_CODE_PKG_RE.fullmatch(pkg):
+                return False
+            if repo_root is not None and (repo_root / "codes" / "chapters").is_dir():
+                if not (repo_root / "codes" / "chapters" / pkg).is_dir():
+                    return False
+    slice_obj = {
+        "denylisted_arxiv_ids": manifest.get("denylisted_arxiv_ids"),
+        "retired_acronyms": manifest.get("retired_acronyms"),
+        "figures": manifest.get("figures"),
+    }
+    slice_bytes = json.dumps(slice_obj, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(slice_bytes).hexdigest() == _PINNED_BOOK_MANIFEST_ASR_SLICE_SHA256
+
+
 def _generator_input_matches(
     rel_path: str,
     embedded_sha: str,
@@ -586,6 +646,12 @@ def _generator_input_matches(
         and embedded_sha == _PRE_CLI_QUICKSTART_FILE_SHA256
         and live_dep_sha == _POST_CLI_QUICKSTART_FILE_SHA256
         and _quickstart_module_matches_pinned_ast(full_path)
+    ):
+        return True, live_dep_sha
+    if (
+        rel_path == BOOK_MANIFEST_REL
+        and embedded_sha == _PRE_PHASE2_BOOK_MANIFEST_SHA256
+        and _book_manifest_matches_pinned_asr_slice(full_path)
     ):
         return True, live_dep_sha
     return False, live_dep_sha

@@ -164,21 +164,27 @@ class TestPhase1AGlossaryAndAnchors(unittest.TestCase):
         self.assertRegex(en_083.group(0), r"15–30%|15-30%")
         self.assertRegex(en_083.group(0), r"~50%")
 
+        from scripts.manifest_utils import chapter_by_id, chapter_section_prefix, load_manifest
+        app_a = chapter_by_id("appendix_a", load_manifest())
+        app_a_file = app_a["file"]
+        app_a_sec = chapter_section_prefix(app_a)
         for rel, sft_pat, cpt_pat in (
-            ("chapters/20_appendix-symbols-math.md", r"15%(?:～|\\sim)30%|15\\?%\s*\\sim\s*30\\?%", r"50\\?%"),
-            ("chapters_en/20_appendix-symbols-math.md", r"15–30%|15-30%", r"~50%"),
+            (f"chapters/{app_a_file}", r"15%(?:～|\\sim)30%|15\\?%\s*\\sim\s*30\\?%", r"50\\?%"),
+            (f"chapters_en/{app_a_file}", r"15–30%|15-30%", r"~50%"),
         ):
             text = _read_utf8(rel)
-            sec_20_3_idx = text.index('<a name="sec-20-3"></a>')
-            sec_20_4_idx = text.index('<a name="sec-20-4"></a>')
+            sec_20_3_idx = text.index(f'<a name="sec-{app_a_sec}-3"></a>')
+            sec_20_4_idx = text.index(f'<a name="sec-{app_a_sec}-4"></a>')
             sec_20_1_to_2 = text[:sec_20_3_idx]
             sec_20_3 = text[sec_20_3_idx:sec_20_4_idx]
-            for label, chunk in (("§20.1.3", sec_20_1_to_2), ("§20.3", sec_20_3)):
+            for label, chunk in ((f"§{app_a_sec}.1.3", sec_20_1_to_2), (f"§{app_a_sec}.3", sec_20_3)):
                 self.assertRegex(chunk, sft_pat, f"{rel} {label} missing 15-30% SFT tier")
                 self.assertRegex(chunk, cpt_pat, f"{rel} {label} missing ~50% continual-pretraining tier")
-            self.assertIn("#sec-20-1-3", sec_20_3)
+            self.assertIn(f"#sec-{app_a_sec}-1-3", sec_20_3)
 
     def test_sync_glossary_check_and_negative_tamper_detection(self) -> None:
+        from scripts.manifest_utils import chapter_by_id, load_manifest
+        app_a_file = chapter_by_id("appendix_a", load_manifest())["file"]
         proc = subprocess.run(
             [sys.executable, str(ROOT / "scripts" / "sync_glossary.py"), "--check"],
             cwd=str(ROOT),
@@ -195,8 +201,8 @@ class TestPhase1AGlossaryAndAnchors(unittest.TestCase):
         )
 
         glossary = _read_utf8("docs/glossary.md")
-        ch20_zh = _read_utf8("chapters/20_appendix-symbols-math.md")
-        ch20_en = _read_utf8("chapters_en/20_appendix-symbols-math.md")
+        ch20_zh = _read_utf8(f"chapters/{app_a_file}")
+        ch20_en = _read_utf8(f"chapters_en/{app_a_file}")
 
         # Baseline clean invariants
         self.assertEqual(sync_glossary.validate_invariants(ROOT, glossary, ch20_zh, ch20_en), [])
@@ -232,19 +238,25 @@ class TestPhase1AGlossaryAndAnchors(unittest.TestCase):
         self.assertNotIn('href="../chapters_en/', rewritten)
 
     def test_appendix_20_and_22_anchors_resolve_and_split_ranges(self) -> None:
+        from scripts.manifest_utils import chapter_by_id, chapter_section_prefix, load_manifest
+        m = load_manifest()
+        app_a = chapter_by_id("appendix_a", m)
+        app_c = chapter_by_id("appendix_c", m)
+        app_a_file, app_a_sec = app_a["file"], chapter_section_prefix(app_a)
+        app_c_file, app_c_sec = app_c["file"], chapter_section_prefix(app_c)
         targets = (
-            "chapters/20_appendix-symbols-math.md",
-            "chapters_en/20_appendix-symbols-math.md",
-            "chapters/22_appendix-advanced-math.md",
-            "chapters_en/22_appendix-advanced-math.md",
+            f"chapters/{app_a_file}",
+            f"chapters_en/{app_a_file}",
+            f"chapters/{app_c_file}",
+            f"chapters_en/{app_c_file}",
         )
         anchor_map = {rel: set(ANCHOR_TARGET_RE.findall(_read_utf8(rel))) for rel in targets}
 
-        for rel in ("chapters/20_appendix-symbols-math.md", "chapters_en/20_appendix-symbols-math.md"):
-            self.assertIn("(#sec-20-5)", "\n".join(_read_utf8(rel).splitlines()[:30]))
-        for rel in ("chapters/22_appendix-advanced-math.md", "chapters_en/22_appendix-advanced-math.md"):
+        for rel in (f"chapters/{app_a_file}", f"chapters_en/{app_a_file}"):
+            self.assertIn(f"(#sec-{app_a_sec}-5)", "\n".join(_read_utf8(rel).splitlines()[:30]))
+        for rel in (f"chapters/{app_c_file}", f"chapters_en/{app_c_file}"):
             top = "\n".join(_read_utf8(rel).splitlines()[:30])
-            for sec in ("(#sec-22-4)", "(#sec-22-6)", "(#sec-22-7)"):
+            for sec in (f"(#sec-{app_c_sec}-4)", f"(#sec-{app_c_sec}-6)", f"(#sec-{app_c_sec}-7)"):
                 self.assertIn(sec, top)
 
         broken: list[str] = []
@@ -261,9 +273,7 @@ class TestPhase1AGlossaryAndAnchors(unittest.TestCase):
                     if "#" not in raw_url or raw_url.startswith(("http://", "https://", "#")):
                         continue
                     target_part, frag = raw_url.split("#", 1)
-                    if not target_part.endswith(
-                        ("20_appendix-symbols-math.md", "22_appendix-advanced-math.md")
-                    ):
+                    if not target_part.endswith((app_a_file, app_c_file)):
                         continue
                     resolved = (md_path.parent / target_part).resolve().relative_to(ROOT.resolve()).as_posix()
                     if resolved in anchor_map and frag not in anchor_map[resolved]:

@@ -1,6 +1,8 @@
 """Shared loader for scripts/book_manifest.json (Single Source of Truth)."""
 from __future__ import annotations
 
+import copy
+import json
 from pathlib import Path
 import re
 import sys
@@ -12,6 +14,8 @@ if str(ROOT) not in sys.path:
 from codes.chapters.ch00.io_contracts import strict_json_loads
 
 MANIFEST_PATH = ROOT / "scripts" / "book_manifest.json"
+VALID_CODE_PKG_RE = re.compile(r"^(?:ch[0-9]{2}|appendix_[abc])$")
+CHAPTER_NUM_PREFIX_RE = re.compile(r"^([0-9]{2}[a-z]?)_")
 
 DEFAULT_QUALITY_FLOORS: dict[str, int] = {
     "min_chapters": 25,
@@ -28,8 +32,9 @@ DEFAULT_QUALITY_FLOORS: dict[str, int] = {
 }
 
 
-def load_manifest() -> dict:
-    return strict_json_loads(MANIFEST_PATH.read_bytes())
+def load_manifest(root: Path | None = None) -> dict:
+    path = (Path(root) / "scripts" / "book_manifest.json") if root is not None else MANIFEST_PATH
+    return strict_json_loads(path.read_bytes())
 
 
 def quality_floors(manifest: dict | None = None) -> dict[str, int]:
@@ -63,6 +68,86 @@ def authored_figures(manifest: dict | None = None) -> list[dict]:
     return [fig for fig in data["figures"] if fig.get("authored")]
 
 
+def chapters_by_id(manifest: dict | None = None) -> dict[str, dict]:
+    by_id: dict[str, dict] = {}
+    for ch in authored_chapters(manifest):
+        cid = str(ch["id"])
+        if cid in by_id:
+            raise ValueError(f"Duplicate chapter id in book_manifest.json: {cid!r}")
+        by_id[cid] = ch
+    return by_id
+
+
+def chapter_by_id(doc_id: str, manifest: dict | None = None) -> dict:
+    by_id = chapters_by_id(manifest)
+    if doc_id not in by_id:
+        raise KeyError(f"Unknown chapter doc_id in book_manifest.json: {doc_id!r}")
+    return by_id[doc_id]
+
+
+def validate_chapter_code_pkg(entry: dict, *, root: Path = ROOT) -> str | None:
+    if "code_pkg" not in entry:
+        raise ValueError(f"Chapter {entry.get('id')!r} is missing required 'code_pkg' field")
+    pkg = entry["code_pkg"]
+    if pkg is None:
+        return None
+    if not isinstance(pkg, str) or not VALID_CODE_PKG_RE.fullmatch(pkg):
+        raise ValueError(f"Chapter {entry.get('id')!r} has invalid code_pkg={pkg!r}")
+    pkg_dir = Path(root) / "codes" / "chapters" / pkg
+    if not pkg_dir.is_dir():
+        raise ValueError(f"Chapter {entry.get('id')!r} code_pkg directory missing: {pkg_dir}")
+    return pkg
+
+
+def chapter_code_pkg(doc_id: str, manifest: dict | None = None, *, root: Path = ROOT) -> str | None:
+    entry = chapter_by_id(doc_id, manifest)
+    return validate_chapter_code_pkg(entry, root=root)
+
+
+def chapters_by_code_pkg(code_pkg: str, manifest: dict | None = None) -> list[dict]:
+    if not isinstance(code_pkg, str) or not VALID_CODE_PKG_RE.fullmatch(code_pkg):
+        raise ValueError(f"Invalid code_pkg query: {code_pkg!r}")
+    matches = [ch for ch in authored_chapters(manifest) if ch.get("code_pkg") == code_pkg]
+    if not matches:
+        raise KeyError(f"No authored chapter bound to code_pkg={code_pkg!r}")
+    return matches
+
+
+def chapter_by_code_pkg(code_pkg: str, manifest: dict | None = None) -> dict:
+    matches = chapters_by_code_pkg(code_pkg, manifest)
+    if len(matches) != 1:
+        raise ValueError(
+            f"Expected unique chapter for code_pkg={code_pkg!r}, found {[c['id'] for c in matches]}"
+        )
+    return matches[0]
+
+
+def chapter_file_prefix(entry_or_id: dict | str, manifest: dict | None = None) -> str:
+    entry = chapter_by_id(entry_or_id, manifest) if isinstance(entry_or_id, str) else entry_or_id
+    fname = str(entry["file"])
+    m = CHAPTER_NUM_PREFIX_RE.match(fname)
+    if not m:
+        raise ValueError(f"Cannot extract numeric file prefix from {fname!r}")
+    return m.group(1)
+
+
+def chapter_section_prefix(entry_or_id: dict | str, manifest: dict | None = None) -> str:
+    raw = chapter_file_prefix(entry_or_id, manifest)
+    stripped = raw.lstrip("0")
+    return stripped if stripped and not stripped[0].isalpha() else f"0{stripped}"
+
+
+def exercise_chapter_numbers(manifest: dict | None = None) -> list[int]:
+    nums: list[int] = []
+    for ch in authored_chapters(manifest):
+        if ch["id"] in {"overview", "quickstart"}:
+            continue
+        prefix = chapter_file_prefix(ch)
+        if prefix.isdigit():
+            nums.append(int(prefix))
+    return nums
+
+
 def manifest_figure_html_ids(manifest: dict | None = None) -> frozenset[str]:
     ids: set[str] = set()
     for fig in authored_figures(manifest):
@@ -72,3 +157,14 @@ def manifest_figure_html_ids(manifest: dict | None = None) -> frozenset[str]:
             raise ValueError(f"Cannot derive HTML figure id from manifest figure {fig!r}")
         ids.add(f"fig-{m.group(1)}")
     return frozenset(ids)
+
+
+def pdf_manifest_digest_bytes(manifest: dict | None = None) -> bytes:
+    """Canonical UTF-8 JSON bytes of `book_manifest.json` excluding non-print `code_pkg` bindings."""
+    data = copy.deepcopy(manifest if manifest is not None else load_manifest())
+    chapters = data.get("chapters")
+    if isinstance(chapters, list):
+        for ch in chapters:
+            if isinstance(ch, dict):
+                ch.pop("code_pkg", None)
+    return json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")

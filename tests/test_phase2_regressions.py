@@ -472,8 +472,12 @@ class TestTopbarNavigationAndBacklinks(unittest.TestCase):
 
     def _check_site_pages(self, site_dir: Path, is_en: bool) -> None:
         from scripts.build_site import LEGACY_HTML_REDIRECTS
+        from scripts.manifest_utils import authored_chapters, authored_research, load_manifest
+        manifest = load_manifest()
+        expected_pages = len(authored_chapters(manifest)) + len(authored_research(manifest))
+        self.assertIn(len(authored_chapters(manifest)), (25, 26))
         pages = sorted(p for p in site_dir.rglob("*.html") if not (p.parent == site_dir and p.name in LEGACY_HTML_REDIRECTS))
-        self.assertEqual(len(pages), 33, f"Expected 33 built HTML pages in {site_dir.name}, found {len(pages)}")
+        self.assertEqual(len(pages), expected_pages, f"Expected {expected_pages} built HTML pages in {site_dir.name}, found {len(pages)}")
 
         for page in pages:
             parser = _LinkAndLayoutParser()
@@ -542,11 +546,14 @@ class TestTopbarNavigationAndBacklinks(unittest.TestCase):
     def test_all_25_chapters_have_symmetric_handbook_and_lab_backlinks(self) -> None:
         zh_dir = ROOT / "chapters"
         en_dir = ROOT / "chapters_en"
+        from scripts.manifest_utils import authored_chapters, load_manifest
+        manifest_files = sorted(ch["file"] for ch in authored_chapters(load_manifest()))
+        self.assertIn(len(manifest_files), (25, 26))
         zh_chapters = sorted(p for p in zh_dir.glob("*.md"))
         en_chapters = sorted(p for p in en_dir.glob("*.md"))
 
-        self.assertEqual(len(zh_chapters), 25, f"Expected 25 ZH chapters, found {len(zh_chapters)}")
-        self.assertEqual(len(en_chapters), 25, f"Expected 25 EN chapters, found {len(en_chapters)}")
+        self.assertEqual([p.name for p in zh_chapters], manifest_files)
+        self.assertEqual([p.name for p in en_chapters], manifest_files)
 
         hb_re = re.compile(r"(?:research_en|research)/[A-Za-z0-9_.-]+\.md$")
         lab_re = re.compile(r"assets/readme/lab/lab0[1-6]_[A-Za-z0-9_.-]+\.html$")

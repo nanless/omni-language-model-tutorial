@@ -6,7 +6,7 @@ from pathlib import Path
 import tomllib
 import unittest
 
-from scripts.manifest_utils import load_manifest
+from scripts.manifest_utils import authored_chapters, load_manifest, quality_floors, validate_chapter_code_pkg
 from scripts.style_lint import lint_text
 
 
@@ -50,8 +50,20 @@ class TestPhase0Toolchain(unittest.TestCase):
         self.assertIn("tex_cjk_punct", {f.rule for f in rep.hard_fails})
 
     def test_manifest_has_25_chapters_and_8_handbooks(self):
+        repo_root = Path(__file__).resolve().parents[1]
         m = load_manifest()
-        self.assertEqual(len(m["chapters"]), 25)
+        chapters = authored_chapters(m)
+        self.assertEqual(len(chapters), len(m["chapters"]))
+        self.assertIn(len(chapters), (25, 26))
+        self.assertGreaterEqual(len(chapters), quality_floors(m)["min_chapters"])
+        self.assertEqual(len(list((repo_root / "chapters").glob("*.md"))), len(chapters))
+        self.assertEqual(len(list((repo_root / "chapters_en").glob("*.md"))), len(chapters))
+        for ch in chapters:
+            pkg = validate_chapter_code_pkg(ch, root=repo_root)
+            if ch["id"] == "overview":
+                self.assertIsNone(pkg)
+            else:
+                self.assertIsNotNone(pkg)
         self.assertEqual(len(m["research_handbooks"]), 8)
         self.assertEqual(len(m["browser_labs"]), 6)
 

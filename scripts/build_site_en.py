@@ -25,6 +25,9 @@ from scripts.build_markdown_helpers import (
 )
 from scripts.build_site import (
     LEGACY_HTML_REDIRECTS,
+    load_redirect_spec,
+    render_in_page_fragment_redirect_script,
+    _render_legacy_redirect_html,
     render_legacy_redirect_html,
     COURSE_HOME_FILES,
     INLINE_LAYOUT_PATH,
@@ -198,28 +201,33 @@ def render_sidebar_en(
     return "\n".join(parts_html)
 
 
-def site_en_source_digest(manifest: dict) -> str:
+def site_en_source_digest(manifest: dict, *, root: Path = ROOT) -> str:
+    base = Path(root)
     h = hashlib.sha256()
     paths = [
-        ROOT / "scripts" / "book_manifest.json",
-        ROOT / "scripts" / "build_site.py",
-        ROOT / "scripts" / "build_site_en.py",
-        ROOT / "scripts" / "build_markdown_helpers.py",
-        ROOT / "scripts" / "site_search.py",
-        ROOT / "docs" / "glossary.md",
-        INLINE_LAYOUT_PATH,
+        base / "scripts" / "book_manifest.json",
+        base / "scripts" / "legacy_redirects.json",
+        base / "scripts" / "legacy_redirects.py",
+        base / "scripts" / "build_site.py",
+        base / "scripts" / "build_site_en.py",
+        base / "scripts" / "shared_content_render.py",
+        base / "scripts" / "build_markdown_helpers.py",
+        base / "scripts" / "site_search.py",
+        base / "docs" / "glossary.md",
+        base / "scripts" / "inline_layout.js",
     ]
+    course_home_en_root = base / "scripts" / "course_home_en"
     for name in COURSE_HOME_FILES:
-        candidate = COURSE_HOME_EN_ROOT / name
+        candidate = course_home_en_root / name
         if candidate.is_file():
             paths.append(candidate)
     for ch in authored_chapters(manifest):
-        paths.append(SRC_EN / ch["file"])
+        paths.append(base / "chapters_en" / ch["file"])
     for hb in authored_research(manifest):
-        paths.append(RESEARCH_SRC_EN / hb["file"])
-    paths.extend(publication_assets(ROOT, manifest, english=True))
+        paths.append(base / "codes" / "chapters" / "ch00" / "research_en" / hb["file"])
+    paths.extend(publication_assets(base, manifest, english=True))
     for p in paths:
-        h.update(p.relative_to(ROOT).as_posix().encode("utf-8"))
+        h.update(p.relative_to(base).as_posix().encode("utf-8"))
         h.update(b"\0")
         h.update(p.read_bytes())
         h.update(b"\0")
@@ -329,6 +337,7 @@ window.MathJax = {{
 
 def build() -> int:
     manifest = load_manifest()
+    redirect_spec = load_redirect_spec(manifest=manifest)
     chapters = authored_chapters(manifest)
     handbooks = authored_research(manifest)
     digest = site_en_source_digest(manifest)
@@ -370,6 +379,11 @@ def build() -> int:
                 site_title=manifest["short_title_en"],
                 topbar_html=render_topbar(manifest, ch["html"], in_research=False, counterpart_rel=f'../site/{ch["html"]}', english=True),
             )
+            in_page_js = render_in_page_fragment_redirect_script(
+                ch["html"], redirect_spec["in_page_fragment_redirects"]
+            )
+            if in_page_js:
+                page_html = page_html.replace("</body>", f"{in_page_js}\n</body>", 1)
             (tmp_dir / ch["html"]).write_text(page_html, encoding="utf-8")
 
         for hb in handbooks:
@@ -396,8 +410,15 @@ def build() -> int:
         from scripts import site_search
         site_search.build_search_assets(tmp_dir, manifest, english=True, root=ROOT, site_digest=digest)
 
-        for old_html, new_html in LEGACY_HTML_REDIRECTS.items():
-            (tmp_dir / old_html).write_text(render_legacy_redirect_html(new_html, english=True), encoding="utf-8")
+        for old_html in redirect_spec["active_redirects"]:
+            (tmp_dir / old_html).write_text(
+                _render_legacy_redirect_html(
+                    old_html,
+                    english=True,
+                    active_redirects=redirect_spec["active_redirects"],
+                ),
+                encoding="utf-8",
+            )
 
         backup = None
         if OUT_EN.exists():

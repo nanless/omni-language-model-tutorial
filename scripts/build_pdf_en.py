@@ -33,7 +33,7 @@ from scripts.build_pdf import (
     print_pdf_with_chrome,
 )
 from scripts.publication_inputs import publication_assets
-from scripts.manifest_utils import authored_chapters, load_manifest
+from scripts.manifest_utils import authored_chapters, load_manifest, pdf_manifest_digest_bytes
 from scripts.pdf_input_identity import (
     PDFInputIdentity,
     html_input_identity,
@@ -58,25 +58,28 @@ mjx-container[jax="SVG"] svg text {
 """
 
 
-def pdf_en_source_digest(manifest: dict | None = None) -> str:
-    cfg = manifest or load_manifest()
+def pdf_en_source_digest(manifest: dict | None = None, *, root: Path = ROOT) -> str:
+    base = Path(root)
+    cfg = manifest if manifest is not None else load_manifest(base)
     h = hashlib.sha256()
+    h.update(b"scripts/book_manifest.json\0")
+    h.update(pdf_manifest_digest_bytes(cfg))
+    h.update(b"\0")
     paths = [
-        ROOT / "scripts" / "book_manifest.json",
-        ROOT / "scripts" / "build_pdf.py",
-        ROOT / "scripts" / "build_pdf_en.py",
-        ROOT / "scripts" / "build_markdown_helpers.py",
-        ROOT / "scripts" / "pdf_optimize.py",
-        ROOT / "scripts" / "pdf_input_identity.py",
-        PDF_MATH_SCRIPT,
-        INLINE_LAYOUT_SCRIPT,
+        base / "scripts" / "build_pdf.py",
+        base / "scripts" / "build_pdf_en.py",
+        base / "scripts" / "shared_content_render.py",
+        base / "scripts" / "build_markdown_helpers.py",
+        base / "scripts" / "pdf_optimize.py",
+        base / "scripts" / "pdf_input_identity.py",
+        base / "scripts" / "pdf_math.js",
+        base / "scripts" / "inline_layout.js",
     ]
     for ch in authored_chapters(cfg):
-        paths.append(SRC_EN / ch["file"])
-    paths.extend(publication_assets(ROOT, cfg, english=True))
-    paths.append(ROOT / "scripts/build_site.py")
+        paths.append(base / "chapters_en" / ch["file"])
+    paths.extend(publication_assets(base, cfg, english=True))
     for p in paths:
-        h.update(p.relative_to(ROOT).as_posix().encode("utf-8"))
+        h.update(p.relative_to(base).as_posix().encode("utf-8"))
         h.update(b"\0")
         h.update(p.read_bytes())
         h.update(b"\0")

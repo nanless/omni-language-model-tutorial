@@ -274,6 +274,11 @@ def _format_location(rel_path: str, start: int, end: int, keep_hyphen: bool = Fa
     return f"{rel_path}:{start}-{end}"
 
 
+def _validate_no_tsv_control_chars(value: str, *, field_name: str) -> None:
+    if any(ch in value for ch in ("\t", "\n", "\r", "\x00")):
+        raise ValueError(f"forbidden control character in TSV field {field_name!r}: {value!r}")
+
+
 def _serialize_tsv(fieldnames: list[str], rows: list[dict[str, str]]) -> bytes:
     buf = io.StringIO()
     writer = csv.DictWriter(
@@ -284,7 +289,12 @@ def _serialize_tsv(fieldnames: list[str], rows: list[dict[str, str]]) -> bytes:
     )
     writer.writeheader()
     for row in rows:
-        writer.writerow({k: row[k] for k in fieldnames})
+        cleaned: dict[str, str] = {}
+        for k in fieldnames:
+            val = str(row[k])
+            _validate_no_tsv_control_chars(val, field_name=k)
+            cleaned[k] = val
+        writer.writerow(cleaned)
     return buf.getvalue().encode("utf-8")
 
 
@@ -340,6 +350,164 @@ def _load_manifest_maps(
     return by_path, by_doc
 
 
+@dataclass
+class NormalizedRenameMap:
+    zh_path_targets: dict[str, list[str]] = field(default_factory=dict)
+    en_path_targets: dict[str, list[str]] = field(default_factory=dict)
+    doc_id_targets: dict[str, list[str]] = field(default_factory=dict)
+
+
+def _ordered_manifest_doc_ids(manifest_by_doc: dict[tuple[str, str], str]) -> list[str]:
+    seen: list[str] = []
+    for doc_id, lang in manifest_by_doc:
+        if lang == "zh" and (doc_id, "en") in manifest_by_doc and doc_id not in seen:
+            seen.append(doc_id)
+    return seen
+
+
+def _is_symmetric_old_bilingual_pair(zh_rel: str, en_rel: str) -> bool:
+    for zh_p, en_p in (
+        ("chapters/", "chapters_en/"),
+        ("codes/chapters/ch00/research/", "codes/chapters/ch00/research_en/"),
+    ):
+        if zh_rel.startswith(zh_p) and en_rel.startswith(en_p):
+            return zh_rel[len(zh_p):] == en_rel[len(en_p):] and "/" not in zh_rel[len(zh_p):]
+    return False
+
+
+def _normalize_rename_map(
+    raw_map: Any,
+    *,
+    root: Path,
+    manifest_by_path: dict[str, tuple[str, str]],
+    manifest_by_doc: dict[tuple[str, str], str],
+) -> NormalizedRenameMap:
+    if not isinstance(raw_map, dict):
+        raise ValueError("rename_map root must be a JSON object")
+    norm = NormalizedRenameMap()
+
+    by_filename: dict[str, tuple[str, str, str]] = {}
+    for doc_id in _ordered_manifest_doc_ids(manifest_by_doc):
+        zh_rel = manifest_by_doc[(doc_id, "zh")]
+        en_rel = manifest_by_doc[(doc_id, "en")]
+        fname = Path(zh_rel).name
+        if fname not in by_filename:
+            by_filename[fname] = (doc_id, zh_rel, en_rel)
+
+    def _as_target_list(val: Any, key_ctx: str) -> list[str]:
+        if isinstance(val, str):
+            items = [val]
+        elif isinstance(val, list) and val and all(isinstance(x, str) for x in val):
+            items = list(val)
+        else:
+            raise ValueError(f"rename_map[{key_ctx!r}] must be a non-empty string or list of strings")
+        out: list[str] = []
+        for item in items:
+            if not item or item != item.strip() or ":" in item:
+                raise ValueError(f"invalid target {item!r} in rename_map[{key_ctx!r}]")
+            _validate_no_tsv_control_chars(item, field_name=f"rename_map[{key_ctx}]")
+            if item not in out:
+                out.append(item)
+        return out
+
+    def _add_path_rule(src_rel: str, targets: list[str]) -> None:
+        if not src_rel or src_rel != src_rel.strip() or ":" in src_rel:
+            raise ValueError(f"invalid source path in rename_map: {src_rel!r}")
+        _validate_no_tsv_control_chars(src_rel, field_name="rename_map.path_key")
+        _resolve_under_root(root, src_rel)
+        langs: set[str] = set()
+        resolved_targets: list[str] = []
+        for t in targets:
+            _resolve_under_root(root, t)
+            meta = manifest_by_path.get(t)
+            if meta is None:
+                raise ValueError(f"rename_map target path {t!r} is not registered in book_manifest.json")
+            langs.add(meta[1])
+            resolved_targets.append(t)
+        if len(langs) != 1:
+            raise ValueError(f"rename_map[{src_rel!r}] mixes zh and en target paths: {targets!r}")
+        lang = next(iter(langs))
+        if lang == "zh":
+            if src_rel.startswith("chapters_en/") or src_rel.startswith("codes/chapters/ch00/research_en/"):
+                raise ValueError(f"rename_map[{src_rel!r}] maps an EN path to ZH target(s)")
+            norm.zh_path_targets[src_rel] = resolved_targets
+        else:
+            if src_rel.startswith("chapters/") or src_rel.startswith("codes/chapters/ch00/research/"):
+                raise ValueError(f"rename_map[{src_rel!r}] maps a ZH path to EN target(s)")
+            norm.en_path_targets[src_rel] = resolved_targets
+
+    def _add_file_rule(src_file: str, targets: list[str]) -> None:
+        if not src_file or src_file != src_file.strip() or "/" in src_file or "\\" in src_file or ":" in src_file or not src_file.endswith(".md") or ".." in src_file:
+            raise ValueError(f"invalid bare Markdown filename in rename_map: {src_file!r}")
+        _validate_no_tsv_control_chars(src_file, field_name="rename_map.file_key")
+        zh_targs: list[str] = []
+        en_targs: list[str] = []
+        is_research_group: set[bool] = set()
+        for t in targets:
+            if "/" in t or not t.endswith(".md"):
+                raise ValueError(f"bare filename rule {src_file!r} requires bare .md targets, got {t!r}")
+            hit = by_filename.get(t)
+            if hit is None:
+                raise ValueError(f"rename_map target filename {t!r} is not registered in book_manifest.json")
+            _, z_rel, e_rel = hit
+            is_research_group.add(z_rel.startswith("codes/chapters/ch00/research/"))
+            zh_targs.append(z_rel)
+            en_targs.append(e_rel)
+        if len(is_research_group) != 1:
+            raise ValueError(f"rename_map[{src_file!r}] mixes chapter and research handbook targets")
+        in_research = next(iter(is_research_group))
+        src_zh = f"codes/chapters/ch00/research/{src_file}" if in_research else f"chapters/{src_file}"
+        src_en = f"codes/chapters/ch00/research_en/{src_file}" if in_research else f"chapters_en/{src_file}"
+        _resolve_under_root(root, src_zh)
+        _resolve_under_root(root, src_en)
+        norm.zh_path_targets[src_zh] = zh_targs
+        norm.en_path_targets[src_en] = en_targs
+
+    def _add_doc_rule(src_doc: str, targets: list[str]) -> None:
+        if not src_doc or src_doc != src_doc.strip() or "/" in src_doc or "\\" in src_doc or ":" in src_doc or src_doc.endswith(".md"):
+            raise ValueError(f"invalid document id in rename_map: {src_doc!r}")
+        _validate_no_tsv_control_chars(src_doc, field_name="rename_map.doc_key")
+        valid_docs: list[str] = []
+        for t in targets:
+            if (t, "zh") not in manifest_by_doc or (t, "en") not in manifest_by_doc:
+                raise ValueError(f"rename_map target document id {t!r} is not registered in book_manifest.json")
+            valid_docs.append(t)
+        norm.doc_id_targets[src_doc] = valid_docs
+
+    structured_keys = {"paths", "files", "documents"}
+    if raw_map and set(raw_map).issubset(structured_keys) and any(isinstance(raw_map[k], dict) for k in raw_map):
+        for sect in raw_map:
+            if not isinstance(raw_map[sect], dict):
+                raise ValueError(f"rename_map.{sect} must be a JSON object")
+        for k, v in raw_map.get("paths", {}).items():
+            _add_path_rule(k, _as_target_list(v, f"paths.{k}"))
+        for k, v in raw_map.get("files", {}).items():
+            _add_file_rule(k, _as_target_list(v, f"files.{k}"))
+        for k, v in raw_map.get("documents", {}).items():
+            _add_doc_rule(k, _as_target_list(v, f"documents.{k}"))
+    else:
+        for k, v in raw_map.items():
+            if k in structured_keys and isinstance(v, dict):
+                raise ValueError(
+                    f"cannot mix structured section {k!r} with flat keys in rename_map"
+                )
+            tlist = _as_target_list(v, k)
+            if "/" in k:
+                _add_path_rule(k, tlist)
+            elif k.endswith(".md"):
+                _add_file_rule(k, tlist)
+            else:
+                _add_doc_rule(k, tlist)
+
+    return norm
+
+
+def load_rename_map_file(rename_map_path: Path) -> Any:
+    if not rename_map_path.is_file():
+        raise ValueError(f"missing --rename-map file: {rename_map_path}")
+    return strict_json_loads(rename_map_path.read_bytes())
+
+
 def _find_base_windows(
     lines: list[str], window_len: int, base_re: re.Pattern[str]
 ) -> list[tuple[int, int, str]]:
@@ -369,6 +537,9 @@ def _find_base_windows(
 def _plan_paper_ledger(
     root: Path,
     line_cache: dict[Path, list[str]],
+    *,
+    rename_map_raw: Any = None,
+    cross_file: bool = False,
 ) -> tuple[LedgerResult, PlannedLedgerWrite | None]:
     result = LedgerResult(ledger="paper", path=PAPER_LEDGER_REL, status="ok")
     try:
@@ -386,11 +557,22 @@ def _plan_paper_ledger(
         return result, None
 
     try:
-        manifest_by_path, _ = _load_manifest_maps(root)
+        manifest_by_path, manifest_by_doc = _load_manifest_maps(root)
+        rmap = (
+            _normalize_rename_map(
+                rename_map_raw,
+                root=root,
+                manifest_by_path=manifest_by_path,
+                manifest_by_doc=manifest_by_doc,
+            )
+            if rename_map_raw is not None
+            else None
+        )
     except (RelocationError, ValueError, OSError) as exc:
         result.status = "error"
         result.errors.append(ValidationIssue("paper", MANIFEST_REL, "schema", str(exc)))
         return result, None
+    ordered_docs = _ordered_manifest_doc_ids(manifest_by_doc)
 
     try:
         raw_bytes = ledger_path.read_bytes()
@@ -491,62 +673,143 @@ def _plan_paper_ledger(
             )
             continue
 
-        zh_meta = manifest_by_path.get(zh_rel)
-        en_meta = manifest_by_path.get(en_rel)
-        if zh_meta is None or zh_meta[1] != "zh":
-            result.errors.append(
-                ValidationIssue("paper", ref, "schema", f"zh path not in manifest: {zh_rel!r}")
-            )
+        try:
+            _validate_no_tsv_control_chars(zh_rel, field_name="zh")
+            _validate_no_tsv_control_chars(en_rel, field_name="en")
+            _resolve_under_root(root, zh_rel)
+            _resolve_under_root(root, en_rel)
+        except ValueError as exc:
+            result.errors.append(ValidationIssue("paper", ref, "io", str(exc)))
             continue
-        if en_meta is None or en_meta[1] != "en":
-            result.errors.append(
-                ValidationIssue("paper", ref, "schema", f"en path not in manifest: {en_rel!r}")
-            )
-            continue
-        if zh_meta[0] != en_meta[0]:
+
+        zh_mapped = rmap.zh_path_targets.get(zh_rel) if rmap is not None else None
+        en_mapped = rmap.en_path_targets.get(en_rel) if rmap is not None else None
+        if (zh_mapped is not None) != (en_mapped is not None):
             result.errors.append(
                 ValidationIssue(
                     "paper",
                     ref,
                     "schema",
-                    f"passages belong to different documents: {zh_meta[0]!r} vs {en_meta[0]!r}",
+                    f"asymmetric rename_map coverage for {ref}: zh_mapped={zh_mapped is not None}, en_mapped={en_mapped is not None}",
                 )
             )
             continue
 
-        try:
-            zh_path = _resolve_under_root(root, zh_rel)
-            en_path = _resolve_under_root(root, en_rel)
-        except ValueError as exc:
-            result.errors.append(ValidationIssue("paper", ref, "io", str(exc)))
-            continue
-
-        if not zh_path.is_file() or not en_path.is_file():
-            result.errors.append(
-                ValidationIssue("paper", ref, "io", f"missing document: zh={zh_rel}, en={en_rel}")
-            )
-            continue
-
-        try:
-            zh_lines = _read_lines(zh_path, line_cache)
-            en_lines = _read_lines(en_path, line_cache)
-        except (UnicodeDecodeError, ValueError, OSError) as exc:
-            result.errors.append(ValidationIssue("paper", ref, "io", str(exc)))
-            continue
+        candidate_pairs: list[tuple[str, str]] = []
+        if zh_mapped is not None and en_mapped is not None:
+            zh_doc_ids = [manifest_by_path[p][0] for p in zh_mapped]
+            en_doc_ids = [manifest_by_path[p][0] for p in en_mapped]
+            if set(zh_doc_ids) != set(en_doc_ids):
+                result.errors.append(
+                    ValidationIssue(
+                        "paper",
+                        ref,
+                        "schema",
+                        f"rename_map zh/en targets point to different document sets for {ref}: {zh_doc_ids} vs {en_doc_ids}",
+                    )
+                )
+                continue
+            for did in zh_doc_ids:
+                candidate_pairs.append((manifest_by_doc[(did, "zh")], manifest_by_doc[(did, "en")]))
+        elif cross_file:
+            zh_meta = manifest_by_path.get(zh_rel)
+            en_meta = manifest_by_path.get(en_rel)
+            if zh_meta is not None and en_meta is not None:
+                if zh_meta[1] != "zh" or en_meta[1] != "en" or zh_meta[0] != en_meta[0]:
+                    result.errors.append(
+                        ValidationIssue(
+                            "paper",
+                            ref,
+                            "schema",
+                            f"passages belong to different documents: {zh_rel!r} vs {en_rel!r}",
+                        )
+                    )
+                    continue
+            elif not _is_symmetric_old_bilingual_pair(zh_rel, en_rel):
+                result.errors.append(
+                    ValidationIssue(
+                        "paper",
+                        ref,
+                        "schema",
+                        f"non-symmetric bilingual paths in cross-file relocation: zh={zh_rel!r}, en={en_rel!r}",
+                    )
+                )
+                continue
+            src_is_research = zh_rel.startswith("codes/chapters/ch00/research/")
+            for did in ordered_docs:
+                cz = manifest_by_doc[(did, "zh")]
+                if cz.startswith("codes/chapters/ch00/research/") == src_is_research:
+                    candidate_pairs.append((cz, manifest_by_doc[(did, "en")]))
+        else:
+            zh_meta = manifest_by_path.get(zh_rel)
+            en_meta = manifest_by_path.get(en_rel)
+            if zh_meta is None or zh_meta[1] != "zh":
+                result.errors.append(
+                    ValidationIssue("paper", ref, "schema", f"zh path not in manifest: {zh_rel!r}")
+                )
+                continue
+            if en_meta is None or en_meta[1] != "en":
+                result.errors.append(
+                    ValidationIssue("paper", ref, "schema", f"en path not in manifest: {en_rel!r}")
+                )
+                continue
+            if zh_meta[0] != en_meta[0]:
+                result.errors.append(
+                    ValidationIssue(
+                        "paper",
+                        ref,
+                        "schema",
+                        f"passages belong to different documents: {zh_meta[0]!r} vs {en_meta[0]!r}",
+                    )
+                )
+                continue
+            candidate_pairs.append((zh_rel, en_rel))
 
         base_re = re.compile(r"(?<![.\d])" + re.escape(base_id) + r"(?!\d)")
-        zh_cands = _find_base_windows(zh_lines, len_zh, base_re)
-        en_cands = _find_base_windows(en_lines, len_en, base_re)
+        matches: list[tuple[str, str, tuple[int, int, str], tuple[int, int, str]]] = []
+        total_zh_cands = 0
+        total_en_cands = 0
+        pair_io_failed = False
 
-        matches: list[tuple[tuple[int, int, str], tuple[int, int, str]]] = []
-        for z_cand in zh_cands:
-            for e_cand in en_cands:
-                if paper_record_digest(row, [z_cand[2], e_cand[2]]) == old_sha:
-                    matches.append((z_cand, e_cand))
-                    if len(matches) > MAX_AMBIGUOUS_PREVIEW:
-                        break
+        for cand_zh_rel, cand_en_rel in candidate_pairs:
+            try:
+                zh_path = _resolve_under_root(root, cand_zh_rel)
+                en_path = _resolve_under_root(root, cand_en_rel)
+            except ValueError as exc:
+                result.errors.append(ValidationIssue("paper", ref, "io", str(exc)))
+                pair_io_failed = True
+                break
+            if not zh_path.is_file() or not en_path.is_file():
+                result.errors.append(
+                    ValidationIssue("paper", ref, "io", f"missing document: zh={cand_zh_rel}, en={cand_en_rel}")
+                )
+                pair_io_failed = True
+                break
+            try:
+                zh_lines = _read_lines(zh_path, line_cache)
+                en_lines = _read_lines(en_path, line_cache)
+            except (UnicodeDecodeError, ValueError, OSError) as exc:
+                result.errors.append(ValidationIssue("paper", ref, "io", str(exc)))
+                pair_io_failed = True
+                break
+
+            zh_cands = _find_base_windows(zh_lines, len_zh, base_re)
+            en_cands = _find_base_windows(en_lines, len_en, base_re)
+            total_zh_cands += len(zh_cands)
+            total_en_cands += len(en_cands)
+            for z_cand in zh_cands:
+                for e_cand in en_cands:
+                    if paper_record_digest(row, [z_cand[2], e_cand[2]]) == old_sha:
+                        matches.append((cand_zh_rel, cand_en_rel, z_cand, e_cand))
+                        if len(matches) > MAX_AMBIGUOUS_PREVIEW:
+                            break
+                if len(matches) > MAX_AMBIGUOUS_PREVIEW:
+                    break
             if len(matches) > MAX_AMBIGUOUS_PREVIEW:
                 break
+
+        if pair_io_failed:
+            continue
 
         if len(matches) == 0:
             result.errors.append(
@@ -555,7 +818,7 @@ def _plan_paper_ledger(
                     ref,
                     "missing_or_modified",
                     f"no passage pair matches reading_sha256 for {ref} "
-                    f"(old zh={row['zh']}, en={row['en']}; candidate windows zh={len(zh_cands)}, en={len(en_cands)})",
+                    f"(old zh={row['zh']}, en={row['en']}; candidate windows zh={total_zh_cands}, en={total_en_cands})",
                 )
             )
             continue
@@ -563,9 +826,9 @@ def _plan_paper_ledger(
         if len(matches) >= 2:
             shown = matches[:MAX_AMBIGUOUS_PREVIEW]
             pairs_str = ", ".join(
-                f"({_format_location(zh_rel, z[0], z[1], zh_hyphen)}, "
-                f"{_format_location(en_rel, e[0], e[1], en_hyphen)})"
-                for z, e in shown
+                f"({_format_location(mz_rel, z[0], z[1], zh_hyphen)}, "
+                f"{_format_location(me_rel, e[0], e[1], en_hyphen)})"
+                for mz_rel, me_rel, z, e in shown
             )
             if len(matches) > MAX_AMBIGUOUS_PREVIEW:
                 pairs_str += ", ..."
@@ -579,9 +842,9 @@ def _plan_paper_ledger(
             )
             continue
 
-        (nz_s, nz_e, nz_text), (ne_s, ne_e, ne_text) = matches[0]
-        new_zh = _format_location(zh_rel, nz_s, nz_e, zh_hyphen)
-        new_en = _format_location(en_rel, ne_s, ne_e, en_hyphen)
+        matched_zh_rel, matched_en_rel, (nz_s, nz_e, nz_text), (ne_s, ne_e, ne_text) = matches[0]
+        new_zh = _format_location(matched_zh_rel, nz_s, nz_e, zh_hyphen)
+        new_en = _format_location(matched_en_rel, ne_s, ne_e, en_hyphen)
 
         if new_zh == row["zh"] and new_en == row["en"]:
             result.unchanged_count += 1
@@ -653,15 +916,34 @@ def _scan_catalog_rows(
 def _plan_catalog_ledger(
     root: Path,
     line_cache: dict[Path, list[str]],
+    *,
+    rename_map_raw: Any = None,
+    cross_file: bool = False,
 ) -> tuple[LedgerResult, PlannedLedgerWrite | None]:
     result = LedgerResult(ledger="catalog", path=CATALOG_LEDGER_REL, status="ok")
+    catalog_zh_rel = CATALOG_ZH_REL
+    catalog_en_rel = CATALOG_EN_REL
+    rmap: NormalizedRenameMap | None = None
     try:
+        manifest_path_chk = _resolve_under_root(root, MANIFEST_REL)
+        if manifest_path_chk.is_file():
+            m_by_path, m_by_doc = _load_manifest_maps(root)
+            if ("hb06", "zh") in m_by_doc and ("hb06", "en") in m_by_doc:
+                catalog_zh_rel = m_by_doc[("hb06", "zh")]
+                catalog_en_rel = m_by_doc[("hb06", "en")]
+            if rename_map_raw is not None:
+                rmap = _normalize_rename_map(
+                    rename_map_raw,
+                    root=root,
+                    manifest_by_path=m_by_path,
+                    manifest_by_doc=m_by_doc,
+                )
         ledger_path = _resolve_under_root(root, CATALOG_LEDGER_REL)
-        zh_path = _resolve_under_root(root, CATALOG_ZH_REL)
-        en_path = _resolve_under_root(root, CATALOG_EN_REL)
-    except ValueError as exc:
+        zh_path = _resolve_under_root(root, catalog_zh_rel)
+        en_path = _resolve_under_root(root, catalog_en_rel)
+    except (RelocationError, ValueError, OSError) as exc:
         result.status = "error"
-        result.errors.append(ValidationIssue("catalog", CATALOG_LEDGER_REL, "io", str(exc)))
+        result.errors.append(ValidationIssue("catalog", CATALOG_LEDGER_REL, "schema", str(exc)))
         return result, None
 
     if not ledger_path.is_file():
@@ -678,7 +960,7 @@ def _plan_catalog_ledger(
                 "catalog",
                 CATALOG_LEDGER_REL,
                 "io",
-                f"missing HB-06 handbook file: zh={CATALOG_ZH_REL} en={CATALOG_EN_REL}",
+                f"missing HB-06 handbook file: zh={catalog_zh_rel} en={catalog_en_rel}",
             )
         )
         return result, None
@@ -691,8 +973,8 @@ def _plan_catalog_ledger(
         result.errors.append(ValidationIssue("catalog", CATALOG_LEDGER_REL, "io", str(exc)))
         return result, None
 
-    zh_index, zh_issues = _scan_catalog_rows(zh_lines, CATALOG_ZH_REL)
-    en_index, en_issues = _scan_catalog_rows(en_lines, CATALOG_EN_REL)
+    zh_index, zh_issues = _scan_catalog_rows(zh_lines, catalog_zh_rel)
+    en_index, en_issues = _scan_catalog_rows(en_lines, catalog_en_rel)
     result.errors.extend(zh_issues)
     result.errors.extend(en_issues)
     if result.errors:
@@ -758,9 +1040,22 @@ def _plan_catalog_ledger(
         try:
             zh_rel, zh_s, zh_e, zh_hy = _parse_location(row["zh"])
             en_rel, en_s, en_e, en_hy = _parse_location(row["en"])
+            _validate_no_tsv_control_chars(zh_rel, field_name="zh")
+            _validate_no_tsv_control_chars(en_rel, field_name="en")
+            _resolve_under_root(root, zh_rel)
+            _resolve_under_root(root, en_rel)
+            allowed_zh = {catalog_zh_rel}
+            allowed_en = {catalog_en_rel}
+            if rmap is not None and (zh_rel in rmap.zh_path_targets or en_rel in rmap.en_path_targets):
+                if rmap.zh_path_targets.get(zh_rel) == [catalog_zh_rel] and rmap.en_path_targets.get(en_rel) == [catalog_en_rel]:
+                    allowed_zh.add(zh_rel)
+                    allowed_en.add(en_rel)
+            elif cross_file and _is_symmetric_old_bilingual_pair(zh_rel, en_rel) and zh_rel.startswith("codes/chapters/ch00/research/"):
+                allowed_zh.add(zh_rel)
+                allowed_en.add(en_rel)
             if (
-                zh_rel != CATALOG_ZH_REL
-                or en_rel != CATALOG_EN_REL
+                zh_rel not in allowed_zh
+                or en_rel not in allowed_en
                 or zh_hy
                 or en_hy
                 or zh_s != zh_e
@@ -802,8 +1097,8 @@ def _plan_catalog_ledger(
             )
             continue
 
-        new_zh = f"{CATALOG_ZH_REL}:{zh_lineno}"
-        new_en = f"{CATALOG_EN_REL}:{en_lineno}"
+        new_zh = f"{catalog_zh_rel}:{zh_lineno}"
+        new_en = f"{catalog_en_rel}:{en_lineno}"
         if new_zh == row["zh"] and new_en == row["en"]:
             result.unchanged_count += 1
             new_rows.append(dict(row))
@@ -879,7 +1174,7 @@ def _line_contexts(doc_id: str, lines: list[str]):
             else:
                 context = "body"
         elif doc_id == "appendix_b" and line.startswith("### "):
-            context = "reading_list" if line.startswith("### 21.2.5 ") else "body"
+            context = "reading_list" if bool(re.match(r"^### \d+\.2\.5 ", line)) else "body"
         yield number, line, context
 
 
@@ -904,6 +1199,9 @@ def _terms_match(
 def _plan_claim_ledger(
     root: Path,
     line_cache: dict[Path, list[str]],
+    *,
+    rename_map_raw: Any = None,
+    cross_file: bool = False,
 ) -> tuple[LedgerResult, PlannedLedgerWrite | None]:
     result = LedgerResult(ledger="claim", path=CLAIM_LEDGER_REL, status="ok")
     try:
@@ -921,11 +1219,39 @@ def _plan_claim_ledger(
         return result, None
 
     try:
-        _, manifest_by_doc = _load_manifest_maps(root)
+        manifest_by_path, manifest_by_doc = _load_manifest_maps(root)
+        rmap = (
+            _normalize_rename_map(
+                rename_map_raw,
+                root=root,
+                manifest_by_path=manifest_by_path,
+                manifest_by_doc=manifest_by_doc,
+            )
+            if rename_map_raw is not None
+            else None
+        )
     except (RelocationError, ValueError, OSError) as exc:
         result.status = "error"
         result.errors.append(ValidationIssue("claim", MANIFEST_REL, "schema", str(exc)))
         return result, None
+    if (
+        rmap is not None
+        and (rmap.zh_path_targets or rmap.en_path_targets)
+        and not rmap.doc_id_targets
+        and not cross_file
+    ):
+        result.status = "error"
+        result.errors.append(
+            ValidationIssue(
+                "claim",
+                CLAIM_LEDGER_REL,
+                "schema",
+                "rename_map specifies file/path renames without 'documents' mapping for claim_readings.json; "
+                "include a 'documents' section or pass --cross-file",
+            )
+        )
+        return result, None
+    ordered_docs = _ordered_manifest_doc_ids(manifest_by_doc)
 
     try:
         raw_bytes = ledger_path.read_bytes()
@@ -985,11 +1311,32 @@ def _plan_claim_ledger(
         seen_ids.add(cid)
 
         doc_id = str(row.get("document") or "").strip()
-        if not doc_id or (doc_id, "zh") not in manifest_by_doc or (doc_id, "en") not in manifest_by_doc:
+        if not doc_id or any(ch in doc_id for ch in ("\t", "\n", "\r", "\x00", "/", "\\")):
             result.errors.append(
                 ValidationIssue("claim", cid, "schema", f"unknown claim document id: {doc_id!r}")
             )
             continue
+
+        mapped_docs = rmap.doc_id_targets.get(doc_id) if rmap is not None else None
+        if mapped_docs is not None:
+            cand_doc_ids = list(mapped_docs)
+        elif cross_file:
+            src_is_hb = (
+                manifest_by_doc[(doc_id, "zh")].startswith("codes/chapters/ch00/research/")
+                if (doc_id, "zh") in manifest_by_doc
+                else doc_id.startswith("hb")
+            )
+            cand_doc_ids = [
+                d for d in ordered_docs
+                if manifest_by_doc[(d, "zh")].startswith("codes/chapters/ch00/research/") == src_is_hb
+            ]
+        else:
+            if (doc_id, "zh") not in manifest_by_doc or (doc_id, "en") not in manifest_by_doc:
+                result.errors.append(
+                    ValidationIssue("claim", cid, "schema", f"unknown claim document id: {doc_id!r}")
+                )
+                continue
+            cand_doc_ids = [doc_id]
 
         if row.get("review") not in CLAIM_REVIEWS:
             result.errors.append(
@@ -1054,101 +1401,246 @@ def _plan_claim_ledger(
         ]
 
         resolved_locs: dict[str, str] = {}
+        matched_doc_id = doc_id
         claim_ok = True
-        for lang in ("zh", "en"):
-            rel_path = manifest_by_doc[(doc_id, lang)]
-            try:
-                doc_path = _resolve_under_root(root, rel_path)
-            except ValueError as exc:
-                result.errors.append(ValidationIssue("claim", cid, "io", str(exc)))
-                claim_ok = False
-                break
-            if not doc_path.is_file():
-                result.errors.append(
-                    ValidationIssue("claim", cid, "io", f"missing claim document {rel_path}")
-                )
-                claim_ok = False
-                break
-            try:
-                lines = _read_lines(doc_path, line_cache)
-            except (UnicodeDecodeError, ValueError, OSError) as exc:
-                result.errors.append(ValidationIssue("claim", cid, "io", str(exc)))
-                claim_ok = False
-                break
 
-            if rel_path not in body_cache:
-                body_cache[rel_path] = [
-                    (lineno, line)
-                    for lineno, line, ctx in _line_contexts(doc_id, lines)
-                    if ctx == "body"
-                ]
+        if len(cand_doc_ids) == 1 and cand_doc_ids[0] == doc_id:
+            for lang in ("zh", "en"):
+                rel_path = manifest_by_doc[(doc_id, lang)]
+                try:
+                    doc_path = _resolve_under_root(root, rel_path)
+                except ValueError as exc:
+                    result.errors.append(ValidationIssue("claim", cid, "io", str(exc)))
+                    claim_ok = False
+                    break
+                if not doc_path.is_file():
+                    result.errors.append(
+                        ValidationIssue("claim", cid, "io", f"missing claim document {rel_path}")
+                    )
+                    claim_ok = False
+                    break
+                try:
+                    lines = _read_lines(doc_path, line_cache)
+                except (UnicodeDecodeError, ValueError, OSError) as exc:
+                    result.errors.append(ValidationIssue("claim", cid, "io", str(exc)))
+                    claim_ok = False
+                    break
 
-            matching: list[tuple[int, str]] = []
-            for lineno, line in body_cache[rel_path]:
-                if not _terms_match(line, terms, patterns, ordered):
-                    continue
-                if ref_match and ref_match.group(2):
-                    versions = {v for base, v in ARXIV_RE.findall(line) if base == ref_match.group(1) and v}
-                    if versions and versions != {ref_match.group(2)}:
+                if rel_path not in body_cache:
+                    body_cache[rel_path] = [
+                        (lineno, line)
+                        for lineno, line, ctx in _line_contexts(doc_id, lines)
+                        if ctx == "body"
+                    ]
+
+                matching: list[tuple[int, str]] = []
+                for lineno, line in body_cache[rel_path]:
+                    if not _terms_match(line, terms, patterns, ordered):
+                        continue
+                    if ref_match and ref_match.group(2):
+                        versions = {v for base, v in ARXIV_RE.findall(line) if base == ref_match.group(1) and v}
+                        if versions and versions != {ref_match.group(2)}:
+                            result.errors.append(
+                                ValidationIssue(
+                                    "claim",
+                                    cid,
+                                    "schema",
+                                    f"conflicting arXiv version in {rel_path}:{lineno}",
+                                )
+                            )
+                            claim_ok = False
+                            break
+                    matching.append((lineno, line))
+
+                if not claim_ok:
+                    break
+
+                if len(matching) == 0:
+                    result.errors.append(
+                        ValidationIssue(
+                            "claim",
+                            cid,
+                            "missing_or_modified",
+                            f"cannot locate same_line tokens {terms!r} in body of {rel_path}",
+                        )
+                    )
+                    claim_ok = False
+                    break
+
+                if len(matching) >= 2:
+                    result.errors.append(
+                        ValidationIssue(
+                            "claim",
+                            cid,
+                            "ambiguous",
+                            f"ambiguous location for {cid} in {rel_path}: lines {[ln for ln, _ in matching]}",
+                        )
+                    )
+                    claim_ok = False
+                    break
+
+                lineno, passage = matching[0]
+                loc_str = f"{rel_path}:{lineno}"
+                if _sha256_text(passage) != digests[lang]:
+                    result.errors.append(
+                        ValidationIssue(
+                            "claim",
+                            cid,
+                            "missing_or_modified",
+                            f"text_sha256 mismatch at {loc_str} for {cid}",
+                        )
+                    )
+                    claim_ok = False
+                    break
+                resolved_locs[lang] = loc_str
+        else:
+            lang_hits: dict[str, list[tuple[str, str]]] = {"zh": [], "en": []}
+            lang_sha_mismatches: dict[str, list[str]] = {"zh": [], "en": []}
+            for cand_doc in cand_doc_ids:
+                for lang in ("zh", "en"):
+                    rel_path = manifest_by_doc[(cand_doc, lang)]
+                    try:
+                        doc_path = _resolve_under_root(root, rel_path)
+                    except ValueError as exc:
+                        result.errors.append(ValidationIssue("claim", cid, "io", str(exc)))
+                        claim_ok = False
+                        break
+                    if not doc_path.is_file():
+                        result.errors.append(
+                            ValidationIssue("claim", cid, "io", f"missing claim document {rel_path}")
+                        )
+                        claim_ok = False
+                        break
+                    try:
+                        lines = _read_lines(doc_path, line_cache)
+                    except (UnicodeDecodeError, ValueError, OSError) as exc:
+                        result.errors.append(ValidationIssue("claim", cid, "io", str(exc)))
+                        claim_ok = False
+                        break
+
+                    if rel_path not in body_cache:
+                        body_cache[rel_path] = [
+                            (lineno, line)
+                            for lineno, line, ctx in _line_contexts(cand_doc, lines)
+                            if ctx == "body"
+                        ]
+
+                    exact_digest_lines: list[tuple[int, str]] = []
+                    mismatch_lines: list[int] = []
+                    for lineno, line in body_cache[rel_path]:
+                        if not _terms_match(line, terms, patterns, ordered):
+                            continue
+                        if ref_match and ref_match.group(2):
+                            versions = {v for base, v in ARXIV_RE.findall(line) if base == ref_match.group(1) and v}
+                            if versions and versions != {ref_match.group(2)}:
+                                if _sha256_text(line) == digests[lang] or len(cand_doc_ids) == 1:
+                                    result.errors.append(
+                                        ValidationIssue(
+                                            "claim",
+                                            cid,
+                                            "schema",
+                                            f"conflicting arXiv version in {rel_path}:{lineno}",
+                                        )
+                                    )
+                                    claim_ok = False
+                                    break
+                                continue
+                        if _sha256_text(line) == digests[lang]:
+                            exact_digest_lines.append((lineno, line))
+                        else:
+                            mismatch_lines.append(lineno)
+
+                    if not claim_ok:
+                        break
+                    if len(exact_digest_lines) >= 2:
                         result.errors.append(
                             ValidationIssue(
                                 "claim",
                                 cid,
-                                "schema",
-                                f"conflicting arXiv version in {rel_path}:{lineno}",
+                                "ambiguous",
+                                f"ambiguous location for {cid} in {rel_path}: lines {[ln for ln, _ in exact_digest_lines]}",
                             )
                         )
                         claim_ok = False
                         break
-                matching.append((lineno, line))
+                    if len(exact_digest_lines) == 1:
+                        lang_hits[lang].append((cand_doc, f"{rel_path}:{exact_digest_lines[0][0]}"))
+                    elif mismatch_lines:
+                        lang_sha_mismatches[lang].extend(f"{rel_path}:{ln}" for ln in mismatch_lines)
+                if not claim_ok:
+                    break
 
-            if not claim_ok:
-                break
-
-            if len(matching) == 0:
-                result.errors.append(
-                    ValidationIssue(
-                        "claim",
-                        cid,
-                        "missing_or_modified",
-                        f"cannot locate same_line tokens {terms!r} in body of {rel_path}",
+            if claim_ok:
+                for lang in ("zh", "en"):
+                    if len(lang_hits[lang]) >= 2:
+                        result.errors.append(
+                            ValidationIssue(
+                                "claim",
+                                cid,
+                                "ambiguous",
+                                f"ambiguous cross-file matches for {cid} ({lang}): {[loc for _, loc in lang_hits[lang]]}",
+                            )
+                        )
+                        claim_ok = False
+                        break
+                if claim_ok and (len(lang_hits["zh"]) == 0 or len(lang_hits["en"]) == 0):
+                    detail = (
+                        f"text_sha256 mismatch candidates zh={lang_sha_mismatches['zh']}, en={lang_sha_mismatches['en']}"
+                        if (lang_sha_mismatches["zh"] or lang_sha_mismatches["en"])
+                        else f"cannot locate same_line tokens {terms!r} across {len(cand_doc_ids)} candidate document(s)"
                     )
-                )
-                claim_ok = False
-                break
-
-            if len(matching) >= 2:
-                result.errors.append(
-                    ValidationIssue(
-                        "claim",
-                        cid,
-                        "ambiguous",
-                        f"ambiguous location for {cid} in {rel_path}: lines {[ln for ln, _ in matching]}",
+                    result.errors.append(
+                        ValidationIssue("claim", cid, "missing_or_modified", f"{detail} for {cid}")
                     )
-                )
-                claim_ok = False
-                break
-
-            lineno, passage = matching[0]
-            loc_str = f"{rel_path}:{lineno}"
-            if _sha256_text(passage) != digests[lang]:
-                result.errors.append(
-                    ValidationIssue(
-                        "claim",
-                        cid,
-                        "missing_or_modified",
-                        f"text_sha256 mismatch at {loc_str} for {cid}",
+                    claim_ok = False
+                if claim_ok and lang_hits["zh"][0][0] != lang_hits["en"][0][0]:
+                    result.errors.append(
+                        ValidationIssue(
+                            "claim",
+                            cid,
+                            "missing_or_modified",
+                            f"bilingual document mismatch for {cid}: zh in {lang_hits['zh'][0][0]} ({lang_hits['zh'][0][1]}) "
+                            f"vs en in {lang_hits['en'][0][0]} ({lang_hits['en'][0][1]})",
+                        )
                     )
-                )
-                claim_ok = False
-                break
-            resolved_locs[lang] = loc_str
+                    claim_ok = False
+                if claim_ok:
+                    matched_doc_id = lang_hits["zh"][0][0]
+                    if ref_match and ref_match.group(2):
+                        for lang in ("zh", "en"):
+                            m_rel = manifest_by_doc[(matched_doc_id, lang)]
+                            for lineno, line in body_cache[m_rel]:
+                                if not _terms_match(line, terms, patterns, ordered):
+                                    continue
+                                versions = {v for base, v in ARXIV_RE.findall(line) if base == ref_match.group(1) and v}
+                                if versions and versions != {ref_match.group(2)}:
+                                    result.errors.append(
+                                        ValidationIssue(
+                                            "claim",
+                                            cid,
+                                            "schema",
+                                            f"conflicting arXiv version in {m_rel}:{lineno}",
+                                        )
+                                    )
+                                    claim_ok = False
+                                    break
+                            if not claim_ok:
+                                break
+                if claim_ok:
+                    resolved_locs["zh"] = lang_hits["zh"][0][1]
+                    resolved_locs["en"] = lang_hits["en"][0][1]
 
         if not claim_ok:
             continue
 
-        # Schema 2 usually omits persisted "locations"; if present, relocate it cleanly.
         new_row = dict(row)
+        doc_changed = matched_doc_id != doc_id
+        if doc_changed:
+            new_row["document"] = matched_doc_id
+
+        loc_changed = False
+        old_zh = f"{doc_id}"
+        old_en = f"{doc_id}"
         if "locations" in row:
             old_locs = row["locations"]
             if isinstance(old_locs, dict):
@@ -1164,24 +1656,30 @@ def _plan_claim_ledger(
                     ValidationIssue("claim", cid, "schema", f"malformed locations field on {cid}")
                 )
                 continue
-
-            if old_zh == resolved_locs["zh"] and old_en == resolved_locs["en"]:
-                result.unchanged_count += 1
-            else:
+            if old_zh != resolved_locs["zh"] or old_en != resolved_locs["en"]:
                 new_row["locations"] = new_locs_val
-                result.relocated_count += 1
-                result.changes.append(
-                    RelocationChange(
-                        ledger="claim",
-                        item_id=cid,
-                        old_zh=old_zh,
-                        new_zh=resolved_locs["zh"],
-                        old_en=old_en,
-                        new_en=resolved_locs["en"],
-                        old_sha256=old_rsha,
-                        new_sha256=old_rsha,
-                    )
+                loc_changed = True
+
+        if doc_changed:
+            new_rsha = claim_record_digest(new_row)
+            new_row["reading_sha256"] = new_rsha
+        else:
+            new_rsha = old_rsha
+
+        if doc_changed or loc_changed:
+            result.relocated_count += 1
+            result.changes.append(
+                RelocationChange(
+                    ledger="claim",
+                    item_id=cid,
+                    old_zh=old_zh if "locations" in row else f"doc:{doc_id}",
+                    new_zh=resolved_locs["zh"] if ("locations" in row or not doc_changed) else f"doc:{matched_doc_id} ({resolved_locs['zh']})",
+                    old_en=old_en if "locations" in row else f"doc:{doc_id}",
+                    new_en=resolved_locs["en"] if ("locations" in row or not doc_changed) else f"doc:{matched_doc_id} ({resolved_locs['en']})",
+                    old_sha256=old_rsha,
+                    new_sha256=new_rsha,
                 )
+            )
         else:
             result.unchanged_count += 1
 
@@ -1286,6 +1784,8 @@ def relocate_workspace(
     mode: str = "check",
     backup: bool = False,
     backup_suffix: str = ".bak",
+    rename_map: Any = None,
+    cross_file: bool = False,
 ) -> RelocationReport:
     if mode not in ("check", "dry-run", "apply"):
         raise ValueError(f"invalid mode: {mode!r}")
@@ -1310,8 +1810,24 @@ def relocate_workspace(
         "claim": _plan_claim_ledger,
     }
 
+    rename_map_payload: Any = None
+    if isinstance(rename_map, Path):
+        try:
+            rename_map_payload = load_rename_map_file(rename_map)
+        except (ValueError, OSError, UnicodeDecodeError) as exc:
+            report.status = "error"
+            report.errors.append(ValidationIssue("transaction", "rename_map", "schema", str(exc)))
+            return report
+    elif rename_map is not None:
+        rename_map_payload = rename_map
+
     for name in selected:
-        res, planned = planners[name](root, line_cache)
+        res, planned = planners[name](
+            root,
+            line_cache,
+            rename_map_raw=rename_map_payload,
+            cross_file=cross_file,
+        )
         report.ledgers[name] = res
         report.relocated_count += res.relocated_count
         report.unchanged_count += res.unchanged_count
@@ -1365,13 +1881,18 @@ def relocate_workspace(
                 _atomic_write_bytes(prev.target_path, prev.old_bytes)
             except OSError:
                 pass
+        for bak in reversed(created_backups):
+            try:
+                bak.unlink()
+            except OSError:
+                pass
         report.status = "error"
         report.errors.append(
             ValidationIssue("transaction", "apply", "io", f"atomic write failed and rolled back: {exc}")
         )
         return report
 
-    # Mandatory post-write readback verification pass
+    # Mandatory post-write readback verification pass (strict default mode: zero rename_map, zero cross_file)
     verify_cache: dict[Path, list[str]] = {}
     for name in selected:
         v_res, v_planned = planners[name](root, verify_cache)
@@ -1381,13 +1902,20 @@ def relocate_workspace(
                     _atomic_write_bytes(prev.target_path, prev.old_bytes)
                 except OSError:
                     pass
+            for bak in reversed(created_backups):
+                try:
+                    bak.unlink()
+                except OSError:
+                    pass
+            details = "; ".join(f"{e.item_id} ({e.kind}): {e.message}" for e in v_res.errors[:3])
+            suffix = f": {details}" if details else ""
             report.status = "error"
             report.errors.append(
                 ValidationIssue(
                     name,
                     "post_verify",
                     "io",
-                    f"post-write verification failed for {name}; changes rolled back",
+                    f"post-write verification failed for {name}; changes rolled back{suffix}",
                 )
             )
             return report
@@ -1468,6 +1996,17 @@ def build_parser() -> argparse.ArgumentParser:
         default=".bak",
         help="Backup filename suffix when --backup is enabled (default: .bak)",
     )
+    parser.add_argument(
+        "--rename-map",
+        type=Path,
+        default=None,
+        help="Optional JSON mapping of old chapter paths/filenames/doc_ids to renamed or split targets",
+    )
+    parser.add_argument(
+        "--cross-file",
+        action="store_true",
+        help="Allow exact SHA-256 unique relocation across authored manifest documents when chapters split or move",
+    )
     parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON report to stdout")
     parser.add_argument("--quiet", action="store_true", help="Suppress human-readable stdout summary")
     parser.add_argument("--verbose", "-v", action="store_true", help="List every relocated record")
@@ -1499,6 +2038,8 @@ def main(argv: list[str] | None = None) -> int:
         mode=mode,
         backup=args.backup,
         backup_suffix=args.backup_suffix,
+        rename_map=args.rename_map,
+        cross_file=args.cross_file,
     )
 
     if args.json:

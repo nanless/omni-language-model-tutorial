@@ -64,7 +64,7 @@ from scripts.build_markdown_helpers import (
     unshield_math,
     validate_url_schemes,
 )
-from scripts.build_site import (
+from scripts.shared_content_render import (
     ALT_SUBFIG_EN_RE,
     ALT_SUBFIG_ZH_RE,
     EXERCISE_H4_RE,
@@ -80,7 +80,7 @@ from scripts.build_site import (
     render_markdown,
 )
 from scripts.publication_inputs import publication_assets
-from scripts.manifest_utils import authored_chapters, authored_research, load_manifest
+from scripts.manifest_utils import authored_chapters, authored_research, load_manifest, pdf_manifest_digest_bytes
 from scripts.pdf_input_identity import (
     PDFInputIdentity,
     html_input_identity,
@@ -461,24 +461,27 @@ def check_mathjax_assets() -> None:
         raise SystemExit("Missing local MathJax LICENSE file")
 
 
-def pdf_source_digest(manifest: dict | None = None) -> str:
-    cfg = manifest or load_manifest()
+def pdf_source_digest(manifest: dict | None = None, *, root: Path = ROOT) -> str:
+    base = Path(root)
+    cfg = manifest if manifest is not None else load_manifest(base)
     h = hashlib.sha256()
+    h.update(b"scripts/book_manifest.json\0")
+    h.update(pdf_manifest_digest_bytes(cfg))
+    h.update(b"\0")
     paths = [
-        ROOT / "scripts" / "book_manifest.json",
-        ROOT / "scripts" / "build_pdf.py",
-        ROOT / "scripts" / "build_markdown_helpers.py",
-        ROOT / "scripts" / "pdf_optimize.py",
-        ROOT / "scripts" / "pdf_input_identity.py",
-        PDF_MATH_SCRIPT,
-        INLINE_LAYOUT_SCRIPT,
+        base / "scripts" / "build_pdf.py",
+        base / "scripts" / "shared_content_render.py",
+        base / "scripts" / "build_markdown_helpers.py",
+        base / "scripts" / "pdf_optimize.py",
+        base / "scripts" / "pdf_input_identity.py",
+        base / "scripts" / "pdf_math.js",
+        base / "scripts" / "inline_layout.js",
     ]
     for ch in authored_chapters(cfg):
-        paths.append(SRC / ch["file"])
-    paths.extend(publication_assets(ROOT, cfg, english=False))
-    paths.append(ROOT / "scripts/build_site.py")
+        paths.append(base / "chapters" / ch["file"])
+    paths.extend(publication_assets(base, cfg, english=False))
     for p in paths:
-        h.update(p.relative_to(ROOT).as_posix().encode("utf-8"))
+        h.update(p.relative_to(base).as_posix().encode("utf-8"))
         h.update(b"\0")
         h.update(p.read_bytes())
         h.update(b"\0")

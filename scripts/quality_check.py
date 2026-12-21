@@ -429,20 +429,17 @@ def _count_site_audio_tags(site_dir: Path) -> tuple[int, int]:
     return total, inline_samples
 
 
-def check_legacy_redirects(site_dir: Path, errors: list[str], *, english: bool) -> None:
-    """Old bookmarks have no inbound links, so validate every redirect independently."""
-    for old, new in build_site.LEGACY_HTML_REDIRECTS.items():
-        path = site_dir / old
-        if not path.is_file():
-            errors.append(f"Missing legacy redirect: {site_dir.name}/{old}")
-            continue
-        # The canonical link, JS fragment mapping, noscript fallback and language
-        # must agree. A working link to a different chapter is still a broken redirect.
-        expected = build_site.render_legacy_redirect_html(new, english=english)
-        if path.read_text(encoding="utf-8") != expected:
-            errors.append(f"Incorrect legacy redirect: {site_dir.name}/{old} (expected {new})")
-        if not (site_dir / new).is_file():
-            errors.append(f"Missing redirect target: {site_dir.name}/{new} (from {old})")
+def check_legacy_redirects(
+    site_dir: Path,
+    errors: list[str],
+    *,
+    english: bool,
+    redirect_spec: dict | None = None,
+) -> None:
+    """Old bookmarks have no inbound links, so validate every redirect and fragment target independently."""
+    from scripts.legacy_redirects import verify_site_legacy_redirects
+
+    verify_site_legacy_redirects(site_dir, errors, english=english, spec=redirect_spec)
 
 
 def verify_site_contract(
@@ -1144,8 +1141,15 @@ def check_pdf(manifest: dict, errors: list[str]) -> None:
 
 
 def main() -> int:
+    from scripts.manifest_utils import validate_chapter_code_pkg
+
     manifest = load_manifest()
     errors: list[str] = []
+    for ch in authored_chapters(manifest):
+        try:
+            validate_chapter_code_pkg(ch, root=ROOT)
+        except ValueError as exc:
+            errors.append(str(exc))
     total_exercises, total_tags = check_chapters(manifest, errors)
     check_figures(manifest, errors)
     check_labs(manifest, errors)

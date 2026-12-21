@@ -366,28 +366,29 @@ class TestSiteBuildersAndCssInvariants(unittest.TestCase):
         self.assertIn('id="eq-9-1"', en_enhanced)
         self.assertIn('id="eq-9-2"', en_enhanced)
 
-        # 3. Legacy HTML redirect stubs point 10a & 18 to their new canonical pages
+        # 3. Legacy HTML redirect stubs point 10a & 18 to their current canonical pages
+        from html import escape as _html_escape
+        from scripts.manifest_utils import chapter_by_code_pkg
+        manifest = load_manifest()
+        data_ch = chapter_by_code_pkg("ch09", manifest)
+        clin_ch = chapter_by_code_pkg("ch19", manifest)
         self.assertEqual(
             build_site.LEGACY_HTML_REDIRECTS["10a_data-engineering-and-multimodal-pretraining.html"],
-            "09_data-engineering-and-multimodal-pretraining.html",
+            data_ch["html"],
         )
         self.assertEqual(
             build_site.LEGACY_HTML_REDIRECTS["18_multilingual-clinical-bioacoustics.html"],
-            "19_clinical-neuro-and-scientific-acoustics.html",
+            clin_ch["html"],
         )
 
-        # 4. ZH & EN sidebars include ch09 & hb07 without splitting Part III
-        manifest = load_manifest()
-        zh_sidebar = build_site.render_sidebar(manifest, "09_data-engineering-and-multimodal-pretraining.html", zh_toc)
-        en_sidebar = build_site_en.render_sidebar_en(
-            manifest, "09_data-engineering-and-multimodal-pretraining.html", en_toc
-        )
+        # 4. ZH & EN sidebars include data-engineering chapter & hb07 without duplicating its Part heading
+        zh_sidebar = build_site.render_sidebar(manifest, data_ch["html"], zh_toc)
+        en_sidebar = build_site_en.render_sidebar_en(manifest, data_ch["html"], en_toc)
         for sidebar in (zh_sidebar, en_sidebar):
-            self.assertIn("09_data-engineering-and-multimodal-pretraining.html", sidebar)
+            self.assertIn(data_ch["html"], sidebar)
             self.assertIn("research/07_capstone_voice_agent_and_omni_sft.html", sidebar)
-        self.assertEqual(en_sidebar.count("Part III · Training, Full-Duplex Dialogue &amp; Production"), 1)
-        self.assertEqual(zh_sidebar.count("第三部分 · 训练、实时对话与生产工程"), 1)
-
+        self.assertEqual(en_sidebar.count(_html_escape(data_ch["part_en"])), 1)
+        self.assertEqual(zh_sidebar.count(_html_escape(data_ch["part_zh"])), 1)
     def test_gfm_details_renders_markdown_math_tables_lists_and_code_in_site_and_pdf(self) -> None:
         sample = (
             "#### E01-01：采样与量化边界\n\n"
@@ -545,10 +546,11 @@ class TestBuiltSitesHtmlInvariants(unittest.TestCase):
             cls.site_data[label] = pages
 
     def test_both_sites_have_expected_page_counts_and_permissions(self) -> None:
-        self.assertEqual(self.expected_page_count, 33)
+        self.assertIn(len(authored_chapters(self.manifest)), (25, 26))
+        self.assertEqual(len(authored_research(self.manifest)), 8)
         for label, site_dir in (("zh", SITE_ZH), ("en", SITE_EN)):
             with self.subTest(site=label):
-                self.assertEqual(len(self.site_data[label]), 33)
+                self.assertEqual(len(self.site_data[label]), self.expected_page_count)
                 if os.name == "posix":
                     for path in (site_dir, site_dir / "research"):
                         mode = stat.S_IMODE(path.stat().st_mode)
@@ -925,8 +927,11 @@ class TestPdfBuilderPureFunctions(unittest.TestCase):
         self.assertIn('href="../../docs/glossary.md"', zh_res)
         self.assertIn('href="../docs/glossary.md#english"', en_root)
         self.assertIn('href="../../docs/glossary.md#english"', en_res)
+        from scripts.manifest_utils import chapter_by_id, chapter_section_prefix
+        app_a = chapter_by_id("appendix_a", manifest)
+        app_a_sec = chapter_section_prefix(app_a)
         for html in (zh_root, zh_res, en_root, en_res):
-            self.assertNotIn("20_appendix-symbols-math.html#sec-20-3", html)
+            self.assertNotIn(f'{app_a["html"]}#sec-{app_a_sec}-3', html)
 
         self.assertIn('href="../docs/glossary.html"', stage_pages.guide_links(zh_root))
         self.assertIn('href="../../docs/glossary.html"', stage_pages.guide_links(zh_res))

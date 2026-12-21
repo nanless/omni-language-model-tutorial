@@ -128,7 +128,7 @@ def line_contexts(doc, lines):
             else:
                 context = "body"
         elif doc == "appendix_b" and line.startswith("### "):
-            context = "reading_list" if line.startswith("### 21.2.5 ") else "body"
+            context = "reading_list" if bool(re.match(r"^### \d+\.2\.5 ", line)) else "body"
         yield number, line, context
 
 

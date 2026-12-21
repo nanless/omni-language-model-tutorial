@@ -19,6 +19,39 @@ from pathlib import Path
 import re
 import sys
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.manifest_utils import authored_chapters, chapter_by_id, chapter_section_prefix, load_manifest
+
+
+def _appendix_a_spec(root: Path = ROOT) -> tuple[str, str, int]:
+    manifest_file = root / "scripts" / "book_manifest.json"
+    if not manifest_file.is_file():
+        return "20_appendix-symbols-math.md", "20", 25
+    manifest = load_manifest(root)
+    app_a = chapter_by_id("appendix_a", manifest)
+    return str(app_a["file"]), chapter_section_prefix(app_a), len(authored_chapters(manifest))
+
+
+def _ch_app_a_zh_replacements(sec_prefix: str = "20") -> list[tuple[str, str]]:
+    return [
+        (
+            "| 灾难性遗忘与文本回放 | Catastrophic Forgetting & Text Replay | 猛训语音数据容易把模型原本聪明的文本推理忘光；按 `15%～30%` 混回纯文本语料可稳住智商 | — | Ch 9, Ch 10 §10.1 |",
+            f"| 灾难性遗忘与文本回放 | Catastrophic Forgetting & Text Replay | 猛训语音数据容易把模型原本聪明的文本推理忘光；均衡 SFT 按 `15%～30%`、持续预训练或重音频 LoRA 约 `50%` 混回纯文本语料可稳住智商（见[§{sec_prefix}.1.3 表 6](#sec-{sec_prefix}-1-3)） | — | Ch 9, Ch 10 §10.1 |",
+        ),
+    ]
+
+
+def _ch_app_a_en_replacements(sec_prefix: str = "20") -> list[tuple[str, str]]:
+    return [
+        (
+            "| Catastrophic Forgetting & Text Replay | Heavy speech fine-tuning erodes base text reasoning; mixing back `15–30%` pure text replay preserves core intelligence | — | Ch 9, Ch 10 §10.1 |",
+            f"| Catastrophic Forgetting & Text Replay | Heavy speech fine-tuning erodes base text reasoning; mix back `15–30%` pure text replay for balanced SFT, or `~50%` for continual pretraining / heavy-audio LoRA (see [§{sec_prefix}.1.3 Table 6](#sec-{sec_prefix}-1-3)) | — | Ch 9, Ch 10 §10.1 |",
+        ),
+    ]
+
 CJK_FULLWIDTH_RE = re.compile(
     r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef]"
 )
@@ -231,15 +264,19 @@ EN_ENTRIES: dict[str, tuple[str, str, str]] = {
 }
 
 
-def render_english_section() -> str:
+def render_english_section(
+    app_a_file: str = "20_appendix-symbols-math.md",
+    app_a_sec: str = "20",
+    chapter_count: int = 25,
+) -> str:
     lines: list[str] = [
         "## English",
         "",
-        "This bilingual glossary catalogs **151 core technical terms** across all 25 chapters and appendices of *Omni & Speech Language Model Tutorial* (cutoff `2026-12-15`). Chinese rows use `` `001`–`151` `` above; English rows below use `` `#001`–`#151` `` to preserve automated guard assertions in `tests/test_skills_and_layout_guards.py`.",
+        f"This bilingual glossary catalogs **151 core technical terms** across all {chapter_count} chapters and appendices of *Omni & Speech Language Model Tutorial* (cutoff `2026-12-15`). Chinese rows use `` `001`–`151` `` above; English rows below use `` `#001`–`#151` `` to preserve automated guard assertions in `tests/test_skills_and_layout_guards.py`.",
         "",
         "Jump to the [A–Z acronym index](#az-index) or browse the seven English thematic groups: [Group 1](#en-group-1) (`#001–#030`, Ch 0–2), [Group 2](#en-group-2) (`#031–#047`, Ch 3), [Group 3](#en-group-3) (`#048–#078`, Ch 4–8), [Group 4](#en-group-4) (`#079–#092`, Ch 9–10), [Group 5](#en-group-5) (`#093–#109`, Ch 11–12), [Group 6](#en-group-6) (`#110–#124`, Ch 13–14), and [Group 7](#en-group-7) (`#125–#151`, Ch 15–22).",
         "",
-        "For plain-language intuition cards, the nine global notation disambiguation rules (`N1–N9`), and cross-repository tensor axis conversion tables, see [Appendix A §20.3](../chapters_en/20_appendix-symbols-math.md#sec-20-3).",
+        f"For plain-language intuition cards, the nine global notation disambiguation rules (`N1–N9`), and cross-repository tensor axis conversion tables, see [Appendix A §{app_a_sec}.3](../chapters_en/{app_a_file}#sec-{app_a_sec}-3).",
         "",
     ]
     for anchor, heading, _span, start, end in EN_GROUPS:
@@ -268,7 +305,8 @@ def _split_md_row(line: str) -> list[str]:
     return [cell.strip() for cell in re.split(r"(?<!\\)\|", body)]
 
 
-def build_glossary_text(orig: str) -> str:
+def build_glossary_text(orig: str, *, root: Path = ROOT) -> str:
+    app_a_file, app_a_sec, chapter_count = _appendix_a_spec(root)
     updated = orig
     for row_id, replacement in (("020", ZH_020_NEW), ("083", ZH_083_NEW)):
         row_re = re.compile(rf"^\|\s*`{row_id}`\s*\|.*$", re.M)
@@ -279,14 +317,14 @@ def build_glossary_text(orig: str) -> str:
     en_match = re.search(r"(?m)^##\s+English\s*$", updated)
     if not en_match:
         raise ValueError("Missing '## English' heading in docs/glossary.md")
-    updated = updated[:en_match.start()] + render_english_section()
+    updated = updated[:en_match.start()] + render_english_section(app_a_file, app_a_sec, chapter_count)
     return updated
 
 
-def patch_ch20_sec20_3(orig: str, replacements: list[tuple[str, str]], label: str) -> str:
-    sec_match = re.search(r'(<a name="sec-20-3"></a>)(.*?)(<a name="sec-20-4"></a>)', orig, re.S)
+def patch_ch20_sec20_3(orig: str, replacements: list[tuple[str, str]], label: str, *, sec_prefix: str = "20") -> str:
+    sec_match = re.search(rf'(<a name="sec-{re.escape(sec_prefix)}-3"></a>)(.*?)(<a name="sec-{re.escape(sec_prefix)}-4"></a>)', orig, re.S)
     if not sec_match:
-        raise ValueError(f"Could not locate §20.3..§20.4 boundaries in {label}")
+        raise ValueError(f"Could not locate §{sec_prefix}.3..§{sec_prefix}.4 boundaries in {label}")
     sec_body = sec_match.group(2)
     for old, new in replacements:
         if new in sec_body:
@@ -297,8 +335,8 @@ def patch_ch20_sec20_3(orig: str, replacements: list[tuple[str, str]], label: st
     return orig[:sec_match.start(2)] + sec_body + orig[sec_match.end(2):]
 
 
-def _parse_sec20_3_tables(text: str) -> tuple[list[int], list[list[str]]] | None:
-    m = re.search(r'<a name="sec-20-3"></a>(.*?)<a name="sec-20-4"></a>', text, re.S)
+def _parse_sec20_3_tables(text: str, *, sec_prefix: str = "20") -> tuple[list[int], list[list[str]]] | None:
+    m = re.search(rf'<a name="sec-{re.escape(sec_prefix)}-3"></a>(.*?)<a name="sec-{re.escape(sec_prefix)}-4"></a>', text, re.S)
     if not m:
         return None
     parts = re.split(r"(?=^#### )", m.group(1), flags=re.M)[1:]
@@ -391,17 +429,18 @@ def validate_invariants(root: Path, glossary_text: str, ch20_zh: str, ch20_en: s
     if "15–30%" not in EN_ENTRIES["083"][1] or "~50%" not in EN_ENTRIES["083"][1]:
         errors.append("docs/glossary.md EN #083 missing two-tier text replay ratio")
 
-    # 3. Size & Ch20 §20.3 105-row 6-group bilingual cell parity
+    # 3. Size & Appendix A §X.3 105-row 6-group bilingual cell parity
+    app_a_file, app_a_sec, _ = _appendix_a_spec(root)
     for label, text in [
-        ("chapters/20_appendix-symbols-math.md", ch20_zh),
-        ("chapters_en/20_appendix-symbols-math.md", ch20_en),
+        (f"chapters/{app_a_file}", ch20_zh),
+        (f"chapters_en/{app_a_file}", ch20_en),
     ]:
         b = len(text.encode("utf-8"))
         if b > MAX_CH20_BYTES:
             errors.append(f"{label} exceeds 250 KB limit: {b} bytes")
 
-    zh_parsed = _parse_sec20_3_tables(ch20_zh)
-    en_parsed = _parse_sec20_3_tables(ch20_en)
+    zh_parsed = _parse_sec20_3_tables(ch20_zh, sec_prefix=app_a_sec)
+    en_parsed = _parse_sec20_3_tables(ch20_en, sec_prefix=app_a_sec)
     if zh_parsed is None or en_parsed is None:
         errors.append("Could not locate §20.3..§20.4 table boundaries in Ch20 ZH or EN")
     else:
@@ -441,10 +480,10 @@ def validate_invariants(root: Path, glossary_text: str, ch20_zh: str, ch20_en: s
                     )
                 if ce[0] == "Catastrophic Forgetting & Text Replay":
                     found_replay_row = True
-                    if "15%～30%" not in cz[2] or "50%" not in cz[2] or "#sec-20-1-3" not in cz[2]:
-                        errors.append("Ch20 ZH §20.3 Catastrophic Forgetting row missing two-tier ratio or #sec-20-1-3")
-                    if "15–30%" not in ce[1] or "~50%" not in ce[1] or "#sec-20-1-3" not in ce[1]:
-                        errors.append("Ch20 EN §20.3 Catastrophic Forgetting row missing two-tier ratio or #sec-20-1-3")
+                    if "15%～30%" not in cz[2] or "50%" not in cz[2] or f"#sec-{app_a_sec}-1-3" not in cz[2]:
+                        errors.append(f"Appendix A ZH §{app_a_sec}.3 Catastrophic Forgetting row missing two-tier ratio or #sec-{app_a_sec}-1-3")
+                    if "15–30%" not in ce[1] or "~50%" not in ce[1] or f"#sec-{app_a_sec}-1-3" not in ce[1]:
+                        errors.append(f"Appendix A EN §{app_a_sec}.3 Catastrophic Forgetting row missing two-tier ratio or #sec-{app_a_sec}-1-3")
             if not found_replay_row:
                 errors.append("Ch20 §20.3 missing 'Catastrophic Forgetting & Text Replay' row")
 
@@ -460,24 +499,25 @@ def main() -> int:
     args = parser.parse_args()
 
     root = args.root.resolve()
+    app_a_file, app_a_sec, _ = _appendix_a_spec(root)
+    zh_label = f"chapters/{app_a_file}"
+    en_label = f"chapters_en/{app_a_file}"
     glossary_path = root / "docs" / "glossary.md"
-    ch20_zh_path = root / "chapters" / "20_appendix-symbols-math.md"
-    ch20_en_path = root / "chapters_en" / "20_appendix-symbols-math.md"
+    ch20_zh_path = root / "chapters" / app_a_file
+    ch20_en_path = root / "chapters_en" / app_a_file
 
     orig_glossary = glossary_path.read_text(encoding="utf-8")
     orig_ch20_zh = ch20_zh_path.read_text(encoding="utf-8")
     orig_ch20_en = ch20_en_path.read_text(encoding="utf-8")
+    zh_reps = _ch_app_a_zh_replacements(app_a_sec)
+    en_reps = _ch_app_a_en_replacements(app_a_sec)
 
     if args.check:
         check_errors = validate_invariants(root, orig_glossary, orig_ch20_zh, orig_ch20_en)
         try:
-            new_glossary = build_glossary_text(orig_glossary)
-            new_ch20_zh = patch_ch20_sec20_3(
-                orig_ch20_zh, CH20_ZH_SEC20_3_REPLACEMENTS, "chapters/20_appendix-symbols-math.md"
-            )
-            new_ch20_en = patch_ch20_sec20_3(
-                orig_ch20_en, CH20_EN_SEC20_3_REPLACEMENTS, "chapters_en/20_appendix-symbols-math.md"
-            )
+            new_glossary = build_glossary_text(orig_glossary, root=root)
+            new_ch20_zh = patch_ch20_sec20_3(orig_ch20_zh, zh_reps, zh_label, sec_prefix=app_a_sec)
+            new_ch20_en = patch_ch20_sec20_3(orig_ch20_en, en_reps, en_label, sec_prefix=app_a_sec)
         except ValueError as exc:
             check_errors.append(str(exc))
             new_glossary, new_ch20_zh, new_ch20_en = orig_glossary, orig_ch20_zh, orig_ch20_en
@@ -489,18 +529,18 @@ def main() -> int:
         if orig_glossary != new_glossary:
             drifts.append("docs/glossary.md")
         if orig_ch20_zh != new_ch20_zh:
-            drifts.append("chapters/20_appendix-symbols-math.md")
+            drifts.append(zh_label)
         if orig_ch20_en != new_ch20_en:
-            drifts.append("chapters_en/20_appendix-symbols-math.md")
+            drifts.append(en_label)
         if drifts:
             print(f"[DRIFT] Out of sync with SSOT: {', '.join(drifts)}", file=sys.stderr)
             return 1
-        print("[OK] Bilingual glossary SSOT verified: 151 ZH, 151 EN (0 CJK), Ch20 §20.3 105-row parity aligned.")
+        print(f"[OK] Bilingual glossary SSOT verified: 151 ZH, 151 EN (0 CJK), Appendix A §{app_a_sec}.3 105-row parity aligned.")
         return 0
 
-    new_glossary = build_glossary_text(orig_glossary)
-    new_ch20_zh = patch_ch20_sec20_3(orig_ch20_zh, CH20_ZH_SEC20_3_REPLACEMENTS, "chapters/20_appendix-symbols-math.md")
-    new_ch20_en = patch_ch20_sec20_3(orig_ch20_en, CH20_EN_SEC20_3_REPLACEMENTS, "chapters_en/20_appendix-symbols-math.md")
+    new_glossary = build_glossary_text(orig_glossary, root=root)
+    new_ch20_zh = patch_ch20_sec20_3(orig_ch20_zh, zh_reps, zh_label, sec_prefix=app_a_sec)
+    new_ch20_en = patch_ch20_sec20_3(orig_ch20_en, en_reps, en_label, sec_prefix=app_a_sec)
 
     errors = validate_invariants(root, new_glossary, new_ch20_zh, new_ch20_en)
     if errors:
@@ -512,9 +552,9 @@ def main() -> int:
     if orig_glossary != new_glossary:
         drifts.append("docs/glossary.md")
     if orig_ch20_zh != new_ch20_zh:
-        drifts.append("chapters/20_appendix-symbols-math.md")
+        drifts.append(zh_label)
     if orig_ch20_en != new_ch20_en:
-        drifts.append("chapters_en/20_appendix-symbols-math.md")
+        drifts.append(en_label)
 
     glossary_path.write_text(new_glossary, encoding="utf-8")
     ch20_zh_path.write_text(new_ch20_zh, encoding="utf-8")
