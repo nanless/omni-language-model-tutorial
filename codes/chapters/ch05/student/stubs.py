@@ -45,19 +45,37 @@ def todo_e05_02_ctc_prefix_marginal(
     blank: int = 0,
     beam_width: int = 4,
 ) -> dict[str, Any]:
-    """Compare CTC greedy best-path decoding against prefix beam marginal search."""
+    """Compare CTC greedy best-path decoding against prefix beam marginal search.
+
+    Args:
+        log_probs: Frame-level log-probabilities of shape ``(T, V)``, real ``float64``.
+        blank: Token index reserved for the CTC blank symbol (default ``0``).
+        beam_width: Positive integer beam size for prefix pruning (default ``4``).
+
+    Returns:
+        dict[str, Any]: Dictionary containing:
+            - ``greedy_tokens``: Collapsed token IDs of the framewise argmax path (``list[int]``;
+              empty list ``[]`` if all frames select blank).
+            - ``greedy_best_path_prob``: Probability of that single argmax alignment (``float``).
+            - ``beam_top_tokens``: Highest-probability collapsed prefix from beam search (``list[int]``).
+            - ``beam_top_prob``: Marginal probability of the top prefix summed over its alignments (``float``).
+    """
     raise StudentTodoError(
         "E05-02",
-        equation="P(y|x) = sum_{pi in B^{-1}(y)} prod_t P(pi_t | x)",
+        equation="Eq. (5-1), Eq. (5-2)",
         hint_zh=(
-            "先在每帧取 argmax 并在折叠重复符号与 blank 后计算单路径概率；"
-            "再使用前缀束搜索维护每个折叠前缀的 blank 与 non-blank 结尾概率，"
-            "按 logsumexp 合并同前缀路径后返回 Top-1 序列及概率。"
+            "贪心解码取每帧最大概率符号，折叠连续重复符号并剔除 blank 后得到单路径概率（全 blank 时返回空列表）。"
+            "前缀束搜索需在对数域分别为每个折叠前缀维护以 blank 结尾与以 non-blank 结尾的对数概率："
+            "重复发射相同非 blank 符号时，仅当其间被 blank 隔开才扩展前缀长度；"
+            "用数值稳定的对数求和指数合并等价路径，每帧按总边缘对数概率截断至 beam_width，返回最优前缀及其概率。"
         ),
         hint_en=(
-            "First run framewise argmax decoding and collapse repeats and blanks for the greedy path. "
-            "Then maintain blank-ending and non-blank-ending probabilities per collapsed prefix in a beam, "
-            "merging equivalent paths via logsumexp to return the top prefix and its marginal probability."
+            "Greedy decoding picks the framewise argmax symbol, collapses consecutive repeats, drops "
+            "blanks (returning [] for an all-blank path), and reports that single alignment's probability. "
+            "Prefix beam search tracks blank-ending and non-blank-ending log-probabilities separately "
+            "for each collapsed prefix in log space: repeating the last non-blank symbol only appends "
+            "a new token when separated by a blank. Merge colliding paths with numerically stable "
+            "log-sum-exp, prune to beam_width each frame, and return the top prefix and its marginal probability."
         ),
         expected_contract=(
             "dict with keys: greedy_tokens (list[int]), greedy_best_path_prob (float), "
@@ -72,22 +90,32 @@ def todo_e05_13_laal_latency(
     src_len: float,
     ref_len: int,
 ) -> dict[str, float]:
-    """Compute AL_hyp, AL_ref, and LAAL streaming translation latency metrics."""
+    """Compute AL_hyp, AL_ref, and LAAL streaming translation latency metrics.
+
+    Args:
+        delays: Non-empty 1D sequence of finite, non-negative, non-decreasing emission
+            delays (one per hypothesis token, length ``|y|``).
+        src_len: Finite strictly positive source sequence length ``|x|``.
+        ref_len: Positive integer reference translation length ``|y*|``.
+
+    Returns:
+        dict[str, float]: Dictionary with float keys ``al_hyp``, ``al_ref``, and ``laal``.
+    """
     raise StudentTodoError(
         "E05-13",
-        equation=(
-            "AL(d, tau, L) = (1/tau) * sum_{t=1}^{tau} (d_t - (t-1)/gamma), "
-            "LAAL = (1/tau) * sum_{t=1}^{tau} (d_t - (t-1)/gamma_star) with gamma_star = max(|y|, |y*|) / |x|"
-        ),
+        equation="Eq. (5-19)",
         hint_zh=(
-            "计算截断步数 tau = min{t : d_t >= |x|}（若全部未达则取 len(d)），"
-            "分别以 gamma_hyp = |y|/|x|、gamma_ref = |y*|/|x| 以及 "
-            "gamma_star = max(|y|, |y*|)/|x| 计算延迟均值。"
+            "确定截断步 tau 为首个满足已读入全部源序列（即延迟达到 src_len，判等容差 1e-12）的 1-based 目标索引；"
+            "若始终未达则取假设序列总长。校验输入延迟有限、非负且单调非减，src_len > 0，ref_len >= 1。"
+            "基于截至 tau 的平均滞后公式，分别代入假设长度率、参考长度率以及二者较大值对应的长度率，"
+            "得到 al_hyp、al_ref 与 laal。"
         ),
         hint_en=(
-            "Find cutoff tau = first 1-based index with d_t >= src_len (or len(delays) if never reached). "
-            "Evaluate average lagging using gamma_hyp = |y|/src_len, gamma_ref = ref_len/src_len, "
-            "and gamma_star = max(|y|, ref_len)/src_len."
+            "Find the 1-based cutoff index tau at the first token whose delay reaches src_len "
+            "(using a 1e-12 tolerance), or fall back to the full hypothesis length if never reached. "
+            "Validate that delays are finite, non-negative, and non-decreasing, src_len > 0, and ref_len >= 1. "
+            "Evaluate average lagging up to tau under the hypothesis length rate, reference length rate, "
+            "and their maximum length rate to obtain al_hyp, al_ref, and laal."
         ),
         expected_contract="dict with float keys: al_hyp, al_ref, laal",
     )
@@ -99,22 +127,39 @@ def todo_e05_16_pit_bce(
     *,
     eps: float = 1e-7,
 ) -> dict[str, Any]:
-    """Compute fixed-order BCE and permutation-invariant training (PIT) BCE for S speakers."""
+    """Compute fixed-order BCE and permutation-invariant training (PIT) BCE for S speakers.
+
+    Args:
+        probs: Predicted speaker activity probabilities of shape ``(T, S)`` (speakers on axis 1),
+            real ``float64`` with ``S <= 6``.
+        targets: Binary ground-truth labels of shape ``(T, S)``, matching ``probs``.
+        eps: Small clipping margin keeping probabilities strictly inside ``(0, 1)``
+            (default ``1e-7``).
+
+    Returns:
+        dict[str, Any]: Dictionary containing:
+            - ``fixed_order_loss``: Mean BCE under the identity speaker ordering (``float``).
+            - ``pit_loss``: Minimum mean BCE across all ``S!`` speaker permutations (``float``).
+            - ``best_permutation``: Winning permutation as ``list[int]`` of length ``S``.
+            - ``loss_gap``: Difference ``fixed_order_loss - pit_loss`` (``float``).
+    """
     raise StudentTodoError(
         "E05-16",
-        equation="L_PIT = min_{pi in S_S} mean_{t, s} BCE(p_{t, pi(s)}, y_{t, s})",
+        equation="Eq. (5-23)",
         hint_zh=(
-            "输入 probs 与 targets 形状均为 (T, S)（扬声器通道在第 1 轴）。"
-            "先将 probs 裁剪到 [eps, 1 - eps]（默认 eps=1e-7）并计算固定顺序平均二元交叉熵；"
-            "再按字典序遍历 itertools.permutations(range(S))，使用严格小于 `<` 更新最优损失与最佳置换，"
-            "并返回 fixed_order_loss、pit_loss、best_permutation 与 loss_gap = fixed_order_loss - pit_loss。"
+            "输入 probs 与 targets 形状均为 (T, S)（扬声器通道位于第 1 轴，精确枚举支持 S <= 6）。"
+            "先将预测概率裁剪至闭区间 [eps, 1 - eps]（默认 eps=1e-7）以防对数发散，"
+            "计算恒等通道顺序下的平均二元交叉熵；再按字典序遍历全部 S! 种扬声器通道置换，"
+            "采用严格小于号（<）更新最小损失与最佳置换（确保平局时保留字典序最前者），"
+            "最后返回固定顺序损失、PIT 最小损失、最佳置换及二者之差。"
         ),
         hint_en=(
-            "Input probs and targets both have shape (T, S) with speakers on axis 1. "
-            "Clip probs to [eps, 1 - eps] (default eps=1e-7) and compute mean binary cross-entropy "
-            "for the identity order. Iterate over itertools.permutations(range(S)) in lexicographic order, "
-            "updating the best permutation with strict `<` on BCE(probs[:, list(perm)], targets), "
-            "and return fixed_order_loss, pit_loss, best_permutation, and loss_gap = fixed_order_loss - pit_loss."
+            "Both probs and targets have shape (T, S) with speakers on axis 1 (exact enumeration supports S <= 6). "
+            "Clip predicted probabilities to [eps, 1 - eps] (default eps=1e-7) to avoid log singularities, "
+            "and compute the mean binary cross-entropy under the identity speaker order. "
+            "Traverse all S! speaker channel permutations in lexicographic order, updating the minimum "
+            "loss and best permutation with strict `<` so ties keep the earliest permutation. "
+            "Return the fixed-order loss, minimum PIT loss, best permutation, and fixed-minus-PIT gap."
         ),
         expected_contract=(
             "dict with keys: fixed_order_loss (float), pit_loss (float), "

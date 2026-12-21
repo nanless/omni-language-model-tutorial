@@ -33,14 +33,20 @@ def todo_e19_01_analytical_vad_cutoff_prob(
 ) -> float:
     """Compute tail cutoff probability P(T_block > hangover_ms) for log-normal stuttering blocks.
 
-    Used to evaluate default acoustic VAD premature turn-end risk under clinical silent blocks.
+    Inputs:
+      - ``hangover_ms``: ``float`` silence hangover threshold in ms (boundary: ``<= 0`` gives ``1.0``).
+      - ``mu_log``: ``float`` mean of the underlying normal distribution in log-ms space.
+      - ``sigma_log``: strictly positive ``float`` std dev in log-ms space.
+
+    Returns:
+      - Finite Python ``float`` scalar strictly in ``[0.0, 1.0]`` (unrounded).
     """
     raise StudentTodoError(
         "E19-01",
         equation="Eq. 19-1",
-        hint_zh="计算标准化对数阈值 z = (ln(hangover_ms) - mu_log) / (sigma_log * sqrt(2))，并返回 0.5 * math.erfc(z)。",
-        hint_en="Compute the standardized log threshold z = (ln(hangover_ms) - mu_log) / (sigma_log * sqrt(2)) and return 0.5 * math.erfc(z).",
-        expected_contract="float scalar in [0, 1] representing P(T_block > hangover_ms)",
+        hint_zh="按 Eq. 19-1，将静默阻塞阈值映射到对数正态分布的底层正态空间并做标准化，直接利用互补误差函数计算右尾超越概率以避免小尾概率下 1 - CDF 的数值抵消；注意 hangover_ms <= 0 时的边界返回值为 1.0。",
+        hint_en="Following Eq. 19-1, map the hangover threshold into the underlying log-normal Gaussian space, standardize it, and evaluate the upper-tail survival probability directly via the complementary error function to avoid catastrophic cancellation in small tails; return 1.0 when hangover_ms <= 0.",
+        expected_contract="inputs: hangover_ms float (<= 0 -> 1.0), mu_log float, sigma_log > 0 float | output: finite Python float scalar in [0.0, 1.0] representing P(T_block > hangover_ms) (unrounded)",
     )
 
 
@@ -53,14 +59,22 @@ def todo_e19_10_bearing_bpfo_hz(
 ) -> float:
     """Compute rolling-bearing Ball Pass Frequency Outer-race (BPFO) in Hz.
 
-    Kinematic bearing geometry formula used to locate outer-race spall envelope harmonics.
+    Inputs:
+      - ``n_balls``: positive ``int`` rolling element count.
+      - ``shaft_hz``: non-negative ``float`` inner-ring rotational frequency (Hz).
+      - ``ball_diam_mm``: positive ``float`` rolling element diameter (mm).
+      - ``pitch_diam_mm``: positive ``float`` bearing pitch diameter (mm, ``> ball_diam_mm``).
+      - ``contact_angle_deg``: ``float`` contact angle in degrees (range typically ``[0, 45]``).
+
+    Returns:
+      - Finite non-negative Python ``float`` scalar representing outer-race fault frequency BPFO in Hz (unrounded).
     """
     raise StudentTodoError(
         "E19-10",
         equation="Eq. 19-12",
-        hint_zh="将接触角转为弧度 phi = radians(contact_angle_deg)，返回 0.5 * n_balls * shaft_hz * (1 - (ball_diam_mm / pitch_diam_mm) * cos(phi))。",
-        hint_en="Convert contact_angle_deg to radians phi, then return 0.5 * n_balls * shaft_hz * (1 - (ball_diam_mm / pitch_diam_mm) * cos(phi)).",
-        expected_contract="float scalar representing outer-race fault frequency BPFO in Hz",
+        hint_zh="按 Eq. 19-12 的滚动轴承外圈几何运动学关系计算 BPFO：由滚珠数、转轴基频及滚珠/节圆直径比决定保持架相对外圈的通过频率，并注意先将接触角从角度制转换为弧度制再做余弦投影修正。",
+        hint_en="Compute BPFO from rolling-bearing outer-race kinematics per Eq. 19-12 using rolling-element count, shaft frequency, and the ball-to-pitch diameter ratio; convert the contact angle from degrees to radians before applying the cosine projection factor.",
+        expected_contract="inputs: n_balls int > 0, shaft_hz float >= 0, ball_diam_mm > 0 float, pitch_diam_mm > ball_diam_mm float, contact_angle_deg float (deg) | output: finite non-negative Python float scalar (BPFO in Hz, unrounded)",
     )
 
 

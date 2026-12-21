@@ -266,6 +266,31 @@ details > :last-child { margin-bottom: 0; }
 details.tutorial-disclosure > p.tutorial-solution-lead,
 details.tutorial-disclosure > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
 .tutorial-disclosure-toolbar { display: none !important; }
+details[data-pdf-mode="open-compact"] {
+  font-size: 9pt; line-height: 1.42;
+  margin: 6px 0 10px; padding: 6px 10px;
+  border: 0.75px solid #D6D0C4; border-left: 3px solid #6B7785;
+  background: #F8F7F4; border-radius: 0 3px 3px 0;
+  break-inside: auto; page-break-inside: auto;
+  orphans: 3; widows: 3;
+}
+details[data-pdf-mode="open-compact"] > summary {
+  font-size: 9pt; line-height: 1.38;
+  margin: 0 0 4px; padding: 0 0 3px;
+  color: #3E4C59; border-bottom-color: rgba(62, 76, 89, 0.18);
+  break-inside: avoid; page-break-inside: avoid;
+  break-after: avoid; page-break-after: avoid;
+}
+details[data-pdf-mode="open-compact"] p,
+details[data-pdf-mode="open-compact"] li {
+  font-size: 9pt; line-height: 1.42;
+}
+details[data-pdf-mode="open-compact"] table {
+  font-size: 8.5pt; line-height: 1.35; margin: 0.45em 0;
+}
+details[data-pdf-mode="open-compact"] pre {
+  font-size: 8.5pt; line-height: 1.38;
+}
 p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid #237263; padding: 6px 11px; border-radius: 0 3px 3px 0; }
 p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
 p.tutorial-problem-lead { border-left: 2.5px solid #1F5A92; padding-left: 10px; }
@@ -327,6 +352,15 @@ blockquote > p:has(+ table) {
   .tutorial-solution-box > p.tutorial-solution-lead:last-child,
   details.tutorial-disclosure > p.tutorial-solution-lead:last-child { break-after: auto; page-break-after: auto; }
   .tutorial-problem-box, .tutorial-solution-box, .tutorial-hint-box, details { orphans: 3; widows: 3; break-inside: auto; page-break-inside: auto; }
+  details[data-pdf-mode="open-compact"] {
+    font-size: 9pt; line-height: 1.42;
+    break-inside: auto; page-break-inside: auto;
+    orphans: 3; widows: 3;
+  }
+  details[data-pdf-mode="open-compact"] > summary {
+    break-after: avoid; page-break-after: avoid;
+    break-inside: avoid; page-break-inside: avoid;
+  }
   .cover, .cover *, h1, h2, h3, h4, th, td, code, pre, blockquote,
   .tutorial-exercise-id, .tutorial-exercise-lead, .tutorial-exercise-card,
   .tutorial-problem-box, .tutorial-solution-box, .tutorial-solution-lead,

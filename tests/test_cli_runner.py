@@ -562,5 +562,126 @@ class TestChapterCLIFlags(unittest.TestCase):
         self.assertIn("E99-01", bad_proc.stderr)
 
 
+class TestStudentCheckAndRuntimeErrorDetails(unittest.TestCase):
+    """Regression tests for --check-student auto-mode and runtime error file:line reporting."""
+
+    def setUp(self) -> None:
+        self.call_log: list[tuple[str, bool, str | None]] = []
+        self.specs = _build_sample_specs(self.call_log)
+        self.title_zh = "第 3 章：神经编解码器与声码器"
+        self.title_en = "Chapter 3: Neural Codecs & Vocoders"
+
+    def test_check_student_auto_enables_student_mode_and_rejects_explicit_ref(self) -> None:
+        task = cli_runner.StudentTaskSpec(
+            id="E03-01",
+            stub_file="codes/chapters/ch03/student/stubs.py",
+            todo_fn_name="todo_e03_01",
+            fn=self.specs[0].fn,
+            hint_zh="提示",
+            hint_en="Hint",
+        )
+        out = io.StringIO()
+        err = io.StringIO()
+        cli = ChapterCLI(
+            "ch03",
+            self.title_zh,
+            self.title_en,
+            self.specs,
+            stream=out,
+            err_stream=err,
+            student_tasks={"E03-01": task},
+        )
+        rc = cli.main(["--check-student", "--json"])
+        self.assertEqual(rc, 0)
+        payload = json.loads(out.getvalue())
+        self.assertEqual(payload["E03-01"]["status"], "PASS")
+
+        err_ref = io.StringIO()
+        cli_ref = ChapterCLI(
+            "ch03",
+            self.title_zh,
+            self.title_en,
+            self.specs,
+            stream=io.StringIO(),
+            err_stream=err_ref,
+            student_tasks={"E03-01": task},
+        )
+        with self.assertRaises(SystemExit) as ctx:
+            cli_ref.main(["--mode", "ref", "--check-student", "--lang", "en"])
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertIn("Cannot combine --mode ref with --check-student", err_ref.getvalue())
+
+    def test_runtime_error_reports_stub_file_line_source_and_untruncated_message(self) -> None:
+        import tempfile
+
+        long_detail = "dimension mismatch detail " + ("X" * 190)
+        with tempfile.TemporaryDirectory() as tmpd:
+            stub_dir = Path(tmpd) / "codes" / "chapters" / "ch03" / "student"
+            stub_dir.mkdir(parents=True)
+            fake_stub = stub_dir / "stubs.py"
+            fake_stub.write_text(
+                "def _inner_helper(msg):\n"
+                "    raise ValueError(msg)\n\n"
+                "def broken_stub(msg):\n"
+                "    return _inner_helper(msg)\n",
+                encoding="utf-8",
+            )
+            ns: dict[str, object] = {}
+            code_obj = compile(fake_stub.read_text(encoding="utf-8"), str(fake_stub), "exec")
+            exec(code_obj, ns)  # noqa: S102
+            broken_fn = ns["broken_stub"]
+            assert callable(broken_fn)
+
+            task = cli_runner.StudentTaskSpec(
+                id="E03-01",
+                stub_file="codes/chapters/ch03/student/stubs.py",
+                todo_fn_name="broken_stub",
+                fn=lambda: broken_fn(long_detail),
+                hint_zh="检查维度",
+                hint_en="Check tensor dimensions",
+            )
+
+            out_json = io.StringIO()
+            cli_json = ChapterCLI(
+                "ch03",
+                self.title_zh,
+                self.title_en,
+                self.specs,
+                stream=out_json,
+                err_stream=io.StringIO(),
+                student_tasks={"E03-01": task},
+            )
+            rc = cli_json.main(["--check-student", "--exercise", "E03-01", "--json"])
+            self.assertEqual(rc, 1)
+            raw_json = out_json.getvalue()
+            self.assertNotIn("Traceback (most recent call last)", raw_json)
+            rec = json.loads(raw_json)["E03-01"]
+            self.assertEqual(rec["status"], "RUNTIME_ERROR")
+            self.assertIn(long_detail, rec["error"])
+            self.assertGreater(len(rec["error"]), 200)
+            self.assertEqual(rec["error_file"], "codes/chapters/ch03/student/stubs.py")
+            self.assertEqual(rec["error_line"], 2)
+            self.assertEqual(rec["error_location"], "codes/chapters/ch03/student/stubs.py:2")
+            self.assertEqual(rec["error_source"], "raise ValueError(msg)")
+
+            out_card = io.StringIO()
+            cli_card = ChapterCLI(
+                "ch03",
+                self.title_zh,
+                self.title_en,
+                self.specs,
+                stream=out_card,
+                err_stream=io.StringIO(),
+                student_tasks={"E03-01": task},
+            )
+            rc_card = cli_card.main(["--check-student", "--exercise", "E03-01", "--lang", "en"])
+            self.assertEqual(rc_card, 1)
+            card_text = out_card.getvalue()
+            self.assertNotIn("Traceback (most recent call last)", card_text)
+            self.assertIn("Location: codes/chapters/ch03/student/stubs.py:2 (line 2)", card_text)
+            self.assertIn("Source: raise ValueError(msg)", card_text)
+            self.assertIn(long_detail, card_text)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -6,7 +6,7 @@
   "source_script": "scripts/make_quant_part2.py",
   "source_script_sha256": "4492d334f9da1ed7379ae62162c2501519d831d7f086a28a380904afc8473448",
   "generator_inputs": {
-    "codes/chapters/ch00/cli_runner.py": "6de73182f33117809fc2701e5f0722886dbd7d349dfdb2eacc523477db18774f",
+    "codes/chapters/ch00/cli_runner.py": "18c2d3d1c81bac6f12a0c049e11330e7ebe3a1fb55bb9a9285878832a2283909",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch14/chapter14_experiments.py": "44edf68605db05b40ec28d6de2e1d32b0620138ea59e667ecc9f4fdc51098221",
     "codes/chapters/ch14/core/license_and_selection.py": "24bdde9524b3451b2e9d87cd48417c75cef66857f2c765d5617f570e75ccd85b",

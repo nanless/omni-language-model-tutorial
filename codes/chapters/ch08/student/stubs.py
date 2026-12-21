@@ -45,36 +45,51 @@ def todo_e08_03_otcfm_vs_vp(
     *,
     step_counts: Sequence[int] = (1, 4, 8, 16),
 ) -> dict[str, Any]:
-    """Compare OT-CFM straight-line path vs. curved trigonometric VP path geometry and ODE error."""
+    """Compare OT-CFM straight-line path vs. curved trigonometric VP path geometry and ODE error.
+
+    Inputs:
+        z0: Finite float array of shape (D,) (or arbitrary matching shape), initial state at tau=0.
+        z1: Finite float array with the same shape as z0, target state at tau=1.
+        step_counts: Sequence of positive integers N for ODE solver comparisons (default (1, 4, 8, 16)).
+
+    Returns:
+        dict with keys:
+            - ot_metrics: dict with float keys tortuosity, rf_curvature.
+            - curved_metrics: dict with float keys tortuosity, rf_curvature.
+            - errors_by_steps: dict[int, dict[str, float]] mapping each step count N to
+              {ot_euler_err, curved_euler_err, curved_midpoint_err}.
+
+    Contracts:
+        - Deterministic (no RNG); no internal rounding of floating-point outputs.
+        - Validate finite arrays with identical shape for z0 and z1.
+        - Compute geometric metrics on a fine 256-step midpoint reference trajectory, and
+          terminal L2 error against z1 for each step count N in step_counts.
+    """
     raise StudentTodoError(
         "E08-03",
-        equation=(
-            "OT: v_ot(z, tau) = z1 - z0; "
-            "VP: z_curved_exact(tau) = cos(pi*tau/2)*z0 + sin(pi*tau/2)*z1, "
-            "v_curved(z, tau) = (pi/2)*(-sin(pi*tau/2)*z0 + cos(pi*tau/2)*z1) + 0.35*(z - z_curved_exact(tau)); "
-            "tortuosity = arc_length / chord_length, rf_curvature = mean_i(||v_i - (z_end - z_start)||_2^2)"
-        ),
+        equation="Ch 08 §8.1.3, Eq. (8-3), (8-5)–(8-6): OT-CFM constant velocity vs. curved trigonometric VP arc, tortuosity, and RF curvature",
         hint_zh=(
-            "分别构造直线 OT-CFM 速度场 v_ot = z1 - z0 与带离弧状态反馈耦合项的弯曲 VP 速度场 "
-            "v_curved(z, tau) = v_arc(tau) + 0.35 * (z - z_curved_exact(tau))，"
-            "其中 z_curved_exact(tau) = cos(pi*tau/2)*z0 + sin(pi*tau/2)*z1，"
-            "v_arc(tau) = (pi/2)*(-sin(pi*tau/2)*z0 + cos(pi*tau/2)*z1)。"
-            "几何曲折度与 RF 曲率指标在精细参考网格（n_steps=256，method='midpoint'）上计算；"
-            "再分别用 Euler 与 Midpoint 方法对 step_counts 中的每个 N 积分比较终端 L2 误差 ||z_N - z1||_2。"
+            "参考第 8 章 §8.1.3 式 (8-3) 与式 (8-5)–(8-6)。"
+            "构建两个速度场：其一是恒定直线 OT-CFM 速度场；其二是基于正余弦时间表（角频率 pi/2）的弯曲 VP 弧线切向速度，"
+            "并叠加系数为 0.35 的离弧状态反馈耦合项（该项在精确弧线上为零）。"
+            "在精细参考网格（256 步显式中点法）上评估两条轨迹的曲折度（弧长/弦长）与 RF 速度曲率泛函。"
+            "随后对 step_counts 中的每个步数 N，分别用 Euler 法积分直线与弯曲场、用显式中点法积分弯曲场，报告终点与 z1 的 L2 误差。"
+            "边界约束：输入须为有限且同形数组；无随机性且不做四舍五入。"
         ),
         hint_en=(
-            "Build the straight OT-CFM velocity v_ot(z, tau) = z1 - z0 and the curved trigonometric VP velocity "
-            "with off-arc state-feedback coupling: v_curved(z, tau) = v_arc(tau) + 0.35 * (z - z_curved_exact(tau)), "
-            "where z_curved_exact(tau) = cos(pi*tau/2)*z0 + sin(pi*tau/2)*z1 and "
-            "v_arc(tau) = (pi/2)*(-sin(pi*tau/2)*z0 + cos(pi*tau/2)*z1). "
-            "Compute tortuosity (arc length / chord length) and rf_curvature on the fine reference grid "
-            "(n_steps=256, method='midpoint'). Then integrate with Euler and Midpoint solvers across step_counts "
-            "and report terminal L2 errors ||z_N - z1||_2."
+            "Follow Ch 08 §8.1.3 Eq. (8-3) and Eq. (8-5)–(8-6). "
+            "Construct two velocity fields: the constant straight-line OT-CFM field, and the curved trigonometric VP arc "
+            "(quarter-period angle pi*tau/2) augmented with a 0.35 off-arc state-feedback restoring/drift coupling term "
+            "that vanishes on the exact arc. Evaluate path tortuosity (arc length over chord length) and Rectified Flow "
+            "curvature on a fine 256-step explicit midpoint reference trajectory. For each step count N in step_counts, "
+            "integrate OT-CFM with Euler, the curved field with Euler, and the curved field with explicit midpoint, "
+            "reporting terminal L2 error relative to z1. Boundary contract: require identical-shape finite arrays; "
+            "deterministic (no RNG); do not round."
         ),
         expected_contract=(
-            "dict with keys: ot_metrics (dict with tortuosity, rf_curvature), "
-            "curved_metrics (dict with tortuosity, rf_curvature), "
-            "errors_by_steps (dict[int, dict with ot_euler_err, curved_euler_err, curved_midpoint_err])"
+            "dict with keys: ot_metrics (dict[str, float]: tortuosity, rf_curvature), "
+            "curved_metrics (dict[str, float]: tortuosity, rf_curvature), "
+            "errors_by_steps (dict[int, dict[str, float]]: ot_euler_err, curved_euler_err, curved_midpoint_err)"
         ),
     )
 
@@ -87,17 +102,40 @@ def todo_e08_05_dual_cfg(
     w_1: float = 4.0,
     w_2: float = 4.0,
 ) -> np.ndarray:
-    """Compute dual-condition classifier-free guidance (CFG) velocity."""
+    """Compute dual-condition classifier-free guidance (CFG) velocity.
+
+    Inputs:
+        v_uncond: Finite float array of arbitrary shape, unconditional velocity v(null, null).
+        v_c1: Finite float array matching v_uncond shape, single-condition velocity v(c_1, null).
+        v_c12: Finite float array matching v_uncond shape, joint-condition velocity v(c_1, c_2).
+        w_1: Finite float guidance scale for primary condition c_1 (default 4.0).
+        w_2: Finite float guidance scale for incremental condition c_2 given c_1 (default 4.0).
+
+    Returns:
+        float64 np.ndarray with the same shape as v_uncond.
+
+    Contracts:
+        - Deterministic (no RNG); no internal rounding of floating-point outputs.
+        - Validate finite weights w_1, w_2 and finite matching-shape arrays.
+        - Must telescope exactly to single-condition CFG when w_1 == w_2, and recover
+          v_c12 identically when w_1 == w_2 == 1.0.
+    """
     raise StudentTodoError(
         "E08-05",
-        equation="v_dual = v_u + w_1 * (v_1 - v_u) + w_2 * (v_12 - v_1)",
+        equation="Ch 08 §8.1.3, Eq. (8-7): sequential Dual-CFG velocity decomposition with two guidance scales",
         hint_zh=(
-            "按双条件伸缩公式线性组合无条件速度 v_uncond、单条件速度 v_c1 与联合条件速度 v_c12；"
-            "当 w_1 == w_2 时应精确退化为单条件 CFG。"
+            "参考第 8 章 §8.1.3 式 (8-7)。"
+            "在无条件速度基础上，依次叠加主条件增量（按 w_1 缩放）与给定主条件后的次条件增量（按 w_2 缩放）。"
+            "边界约束：当 w_1 == w_2 时须精确退化为单条件 CFG；当 w_1 == w_2 == 1.0 时须精确还原联合条件速度 v_c12；"
+            "要求权重与输入数组均为有限值且形状一致。无随机性且不做四舍五入。"
         ),
         hint_en=(
-            "Combine the unconditional, single-condition, and joint-condition velocities using the "
-            "telescoping dual-CFG formula; it must collapse exactly to single-condition CFG when w_1 == w_2."
+            "Follow Ch 08 §8.1.3 Eq. (8-7). "
+            "Starting from the unconditional velocity, add the primary-condition increment scaled by w_1 "
+            "and the conditional increment of the second modality given the first scaled by w_2. "
+            "Boundary contract: collapse exactly to single-condition CFG when w_1 == w_2, recover v_c12 "
+            "identically when w_1 == w_2 == 1.0, and require finite weights and matching-shape finite arrays. "
+            "Deterministic (no RNG); do not round."
         ),
         expected_contract="float64 np.ndarray with the same shape as v_uncond",
     )

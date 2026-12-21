@@ -46,33 +46,42 @@ def todo_e12_01_v2v_latency_budget(
 ) -> dict[str, float]:
     """E12-01: Sum shifted-lognormal stage medians across three voice agent paradigms.
 
-    Each stage tuple is ``(name, floor_ms, median_excess_ms, sigma_ln)``.
+    Implements the deterministic stage-median sum in Ch. 12 §12.2.2, Eq. (12-3).
+    Each stage 4-tuple has shape/types ``(name: str, floor_ms: float,
+    median_excess_ms: float, sigma_ln: float)``.
 
     Args:
-        cascade_typical: Typical cascade topology stages (already scaled).
-        cascade_opt: Optimized cascade topology stages.
-        native_s2s: Native S2S topology stages (already scaled).
+        cascade_typical: Sequence of 4-tuples for typical cascade stages (already scaled).
+        cascade_opt: Sequence of 4-tuples for optimized cascade stages.
+        native_s2s: Sequence of 4-tuples for native S2S stages (already scaled).
+
+    Returns:
+        dict[str, float] with keys:
+            - ``cascade_typical_sum_p50_ms`` (float, rounded to 1 decimal)
+            - ``cascade_opt_sum_p50_ms`` (float, rounded to 1 decimal)
+            - ``native_s2s_sum_p50_ms`` (float, rounded to 1 decimal)
+            - ``s2s_vs_typical_reduction_pct`` (float, rounded to 2 decimals)
     """
     raise StudentTodoError(
         "E12-01",
         equation=(
-            "stage_median_k = floor_ms_k + median_excess_ms_k; "
-            "sum_p50 = sum_k stage_median_k; "
-            "reduction_pct = 100 * (1 - native_s2s_sum_p50 / cascade_typical_sum_p50)"
+            "Ch. 12 §12.2.2, Eq. (12-3): shifted-lognormal stage median P50_i = f_i + m_i, "
+            "summed across each topology; relative reduction percentage of native S2S vs. typical cascade."
         ),
         hint_zh=(
-            "分别对传入的 cascade_typical、cascade_opt 与 native_s2s 三组阶段元组 "
-            "(name, floor_ms, median_excess_ms, sigma_ln) 的 floor_ms + median_excess_ms 求和，"
-            "各延迟保留 1 位小数，削减百分比保留 2 位小数。"
+            "按式 (12-3) 分别累加 cascade_typical、cascade_opt 与 native_s2s 三组阶段元组 "
+            "(name, floor_ms, median_excess_ms, sigma_ln) 中每跳的确定性地板与超额中位数之和。"
+            "三个总延迟值保留 1 位小数，native S2S 相对 typical cascade 的削减百分比保留 2 位小数。"
         ),
         hint_en=(
-            "For each topology list of (name, floor_ms, median_excess_ms, sigma_ln) tuples, "
-            "sum floor_ms + median_excess_ms. Round the three latency sums to 1 decimal and "
-            "s2s_vs_typical_reduction_pct to 2 decimals."
+            "Using Eq. (12-3), sum the deterministic floor plus excess median for every stage tuple "
+            "in cascade_typical, cascade_opt, and native_s2s (ignore sigma_ln for the median sum). "
+            "Compute the percentage reduction of native S2S relative to typical cascade. "
+            "Round the three latency sums to 1 decimal place and the reduction percentage to 2 decimals."
         ),
         expected_contract=(
-            "dict with float keys: cascade_typical_sum_p50_ms, cascade_opt_sum_p50_ms, "
-            "native_s2s_sum_p50_ms, s2s_vs_typical_reduction_pct"
+            "dict with float keys: cascade_typical_sum_p50_ms (1 dec), cascade_opt_sum_p50_ms (1 dec), "
+            "native_s2s_sum_p50_ms (1 dec), s2s_vs_typical_reduction_pct (2 dec)"
         ),
     )
 
@@ -86,47 +95,61 @@ def todo_e12_05_opus_causal_linear_plc(
 ) -> dict[str, np.ndarray]:
     """E12-05: Reconstruct zero-fill and causal autocorrelation-gated linear PLC waveforms.
 
-    The caller computes SNR (dB), LSD (dB), and frame-boundary click MSE reduction
-    on the returned waveforms against ``clean_pcm`` using ``loss_mask``.
+    Implements Ch. 12 §12.2.4, Eq. (12-8). The caller computes SNR (dB), LSD (dB),
+    and frame-boundary click MSE reduction on the returned waveforms against
+    ``clean_pcm`` using ``loss_mask``.
 
     Args:
-        clean_pcm: 1D float64 clean speech probe waveform of shape (N,).
-        loss_mask: 1D bool array of shape (N // frame_samples,) marking dropped frames.
-        frame_samples: Number of samples per packet frame (e.g., 320 for 20 ms at 16 kHz).
-        sample_rate: Audio sampling rate in Hz (default 16000).
+        clean_pcm: 1D ``np.ndarray`` of dtype ``float64``, shape ``(N,)``, clean speech probe.
+        loss_mask: 1D ``np.ndarray`` of dtype ``bool``, shape ``(N // frame_samples,)``,
+            marking dropped packet frames (``True`` = lost).
+        frame_samples: Positive ``int`` samples per packet frame (e.g., 320 for 20 ms at 16 kHz).
+        sample_rate: ``int`` audio sampling rate in Hz (default 16000).
+
+    Returns:
+        dict[str, np.ndarray] with keys:
+            - ``zerofill_pcm``: 1D ``float64`` array of shape ``(N,)``
+            - ``plc_pcm``: 1D ``float64`` array of shape ``(N,)``
     """
     raise StudentTodoError(
         "E12-05",
         equation=(
-            "fade_n = min(32, frame_samples // 4), fade_in = linspace(0, 1, fade_n), fade_out = 1 - fade_in; "
-            "voiced (periodicity >= 0.45): extrap = tile(hist[-lag:], ceil(L/lag)+1)[:L] * (0.80**(c-1)) * (1 - 0.20*t_u); "
-            "unvoiced: extrap = hist[-1] * exp(-8.0*t_u) * (0.5**(c-1)); "
-            "left_edge: extrap[:fade_n] -= (extrap[0] - y[s0-1]) * fade_out"
+            "Ch. 12 §12.2.4, Eq. (12-8): normalized autocorrelation pitch-lag estimation "
+            "and voiced/unvoiced gated causal packet-loss concealment with boundary smoothing."
         ),
         hint_zh=(
-            "1) zerofill_pcm: 复制 clean_pcm，将 loss_mask[f]=True 的帧置零；"
-            "2) plc_pcm: 按帧顺序维护连续丢包计数 consecutive。"
-            "丢包帧取 hist = y[max(0, s0-L):s0] (若 len<32 或 max|hist|<1e-6 则置零)，"
-            "在 lag in [max(16, round(sr/320)), min(len(hist)//2, round(sr/65))] 上做去均值归一化自相关求 (best_lag, max(0, best_corr))；"
-            "t_u = linspace(0, 1, L)；周期性>=0.45 时按音高延拓并衰减，否则按指数衰减；"
-            "左边界用 fade_out 消除跳变。恢复好帧且前一帧丢包时，对好帧前 fade_n 样本做 "
-            "y[s0:s0+fade_n] -= (y[s0] - y[s0-1]) * fade_out。"
+            "基于 clean_pcm 的两份独立副本分别构造输出："
+            "1) zerofill_pcm：将 loss_mask 为 True 的帧全部置零；"
+            "2) plc_pcm：按帧顺序维护连续丢包计数 c（收到好帧时清零）。"
+            "边界平滑窗口长度 fade_n 取 32 与帧长四分之一中的较小值，使用从 1 线性降至 0 的淡出包络。"
+            "若好帧紧跟丢包帧（c > 0 且非首帧），在其前 fade_n 个样本上线性消除左边界阶跃。"
+            "对丢包帧，取此前最多一帧长的已重建历史信号；若历史长度不足 32 或峰值幅度低于 1e-6，则填零。"
+            "否则在整数滞后区间 [max(16, round(sr/320)), min(hist_len//2, round(sr/65))] 上计算去均值归一化自相关"
+            "（分母加 1e-12 防除零，周期性下限截断为 0.0）。"
+            "当周期性 >= 0.45（浊音）时，周期性重复历史末尾基音周期至帧长，乘以跨帧衰减 0.80^(c-1) "
+            "和帧内从 1.0 线性降至 0.80 的缓降因子；否则（清音）从历史末样本按衰减率 8.0 在归一化帧时间 [0, 1] 上指数衰减，"
+            "并乘以跨帧衰减 0.50^(c-1)。最后在丢包帧前 fade_n 个样本上用淡出包络消除左边界与上一帧末样本之间的跳变。"
         ),
         hint_en=(
-            "Build both waveforms from clean_pcm.copy(). "
-            "(1) zerofill_pcm sets samples [f*L:(f+1)*L] to 0 where loss_mask[f] is True. "
-            "(2) plc_pcm tracks consecutive lost frames c (reset to 0 on received frames). "
-            "On a received frame immediately after a loss (c > 0 and f > 0), smooth recovery: "
-            "y[s0:s0+fade_n] -= (y[s0] - y[s0-1]) * fade_out. "
-            "On a lost frame, take hist=y[max(0,s0-L):s0]; if hist.size < 32 or max(abs(hist)) < 1e-6 "
-            "fill zeros, else estimate pitch lag in [max(16, round(sr/320)), min(hist.size//2, round(sr/65))] "
-            "via zero-mean normalized autocorrelation dot(a,b)/(sqrt(dot(a,a)*dot(b,b))+1e-12) over "
-            "a=centered[:-lag], b=centered[lag:]. With t_u=linspace(0,1,L), apply voiced extrapolation "
-            "if periodicity >= 0.45 else unvoiced exponential fade, then remove the left edge gap "
-            "extrap[:fade_n] -= (extrap[0] - y[s0-1]) * fade_out."
+            "Build both outputs from separate copies of clean_pcm without mutating the input. "
+            "(1) zerofill_pcm zeroes every frame where loss_mask is True. "
+            "(2) plc_pcm iterates frame by frame while tracking consecutive lost frames c (reset to 0 on received frames). "
+            "Set the edge-smoothing length fade_n to min(32, frame_samples // 4) with a linear fade-out ramp from 1 to 0. "
+            "On a received frame immediately after a loss (c > 0 and frame index > 0), linearly damp the left-edge jump "
+            "over its first fade_n samples. "
+            "On a lost frame, inspect up to one preceding frame of reconstructed history; if fewer than 32 samples exist "
+            "or peak absolute amplitude is below 1e-6, fill zeros. Otherwise estimate pitch lag over integer lags "
+            "[max(16, round(sample_rate / 320)), min(history_len // 2, round(sample_rate / 65))] using zero-mean "
+            "normalized autocorrelation with 1e-12 denominator epsilon (clip periodicity below at 0.0). "
+            "For voiced frames (periodicity >= 0.45), repeat the trailing pitch cycle across the frame length and apply "
+            "consecutive attenuation 0.80^(c - 1) times an intra-frame linear taper from 1.0 to 0.80. "
+            "For unvoiced frames (periodicity < 0.45), apply exponential decay from the last history sample with rate 8.0 "
+            "over normalized frame time [0, 1] and consecutive attenuation 0.50^(c - 1). "
+            "Finally, smooth the concealed frame's left boundary gap relative to the previous reconstructed sample "
+            "over fade_n samples using the linear fade-out ramp."
         ),
         expected_contract=(
-            "dict with np.ndarray keys: zerofill_pcm (shape (N,)), plc_pcm (shape (N,))"
+            "dict with float64 np.ndarray keys: zerofill_pcm (shape (N,)), plc_pcm (shape (N,))"
         ),
     )
 
@@ -140,41 +163,66 @@ def todo_e12_09_played_ms_context_rollback(
 ) -> dict[str, Any]:
     """E12-09: Client-synced played-millisecond context truncation and phantom history audit.
 
+    Implements Ch. 12 §12.3.2, Eq. (12-10) and Eq. (12-11).
+
     Args:
-        words: Ordered list of word dicts with keys: word (str), start_ms (float),
-            end_ms (float), mark_id (str).
-        played_audio_ms: Client-reported playback timestamp when user interrupts (ms).
-        tts_rtf: Faster-than-real-time TTS synthesis RTF (< 1.0 buffers ahead).
-        min_word_coverage: Fraction of a word's duration that must be played to count as heard.
+        words: Ordered sequence of word dicts, each containing keys
+            ``word`` (``str``), ``start_ms`` (``float``), ``end_ms`` (``float``),
+            and ``mark_id`` (``str``).
+        played_audio_ms: ``float`` client-reported playback cursor at barge-in (ms).
+        tts_rtf: ``float`` TTS synthesis real-time factor (default 0.15; < 1.0 buffers ahead).
+        min_word_coverage: ``float`` fraction of a word's duration that must be played
+            to count as heard under ``audio_end_ms`` mode (default 0.5, equivalent to midpoint rule).
+
+    Returns:
+        dict[str, Any] with keys:
+            - ``total_audio_ms`` (float, rounded to 1 decimal)
+            - ``synth_wall_ms`` (float, rounded to 1 decimal)
+            - ``played_ms`` (float, clamped to ``[0.0, total_audio_ms]``)
+            - ``unplayed_buffered_ms`` (float, rounded to 1 decimal)
+            - ``openai_heard_words`` (int)
+            - ``twilio_mark_heard_words`` (int)
+            - ``naive_phantom_pct`` (float, rounded to 2 decimals)
+            - ``rollback_phantom_words`` (int)
+            - ``tts_waste_ratio_pct`` (float rounded to 2 decimals, or ``None`` if 0 chars heard)
     """
     raise StudentTodoError(
         "E12-09",
         equation=(
-            "total_audio_ms = max(w['end_ms']); played_ms = min(total_audio_ms, max(0, played_audio_ms)); "
-            "synth_wall_ms = total_audio_ms * tts_rtf; unplayed_buffered_ms = total_audio_ms - played_ms; "
-            "word_is_heard: played_ms >= (1 - cov)*start_ms + cov*end_ms; "
-            "twilio_mark acked iff max(w['end_ms'] for w with mark_id==m) <= played_ms; "
-            "naive_phantom_pct = 100 * (N_total - N_openai_heard) / N_total; "
-            "tts_waste_ratio_pct = 100 * (chars_gen - chars_heard) / chars_heard"
+            "Ch. 12 §12.3.2, Eq. (12-10)–(12-11): coverage-gated / mark-acknowledged rollback "
+            "prefixes and character-based barge-in TTS waste ratio."
         ),
         hint_zh=(
-            "分别按 audio_end_ms 覆盖率 (>= min_word_coverage) 与按 twilio_mark 完整播放确认 "
-            "统计已听词数。rollback_phantom_words 为写入历史 (即 openai_heard_indices) 与未听词集合的交集大小 (正常为 0)。"
-            "注意 tts_waste_ratio_pct 基于字符数 (len(w['word'])) 而非毫秒数。"
+            "取所有词 end_ms 的最大值作为 total_audio_ms，并将 played_audio_ms 裁剪到 [0, total_audio_ms] 得 played_ms。"
+            "合成墙钟耗时为 total_audio_ms * tts_rtf，未播缓冲时长为 total_audio_ms - played_ms。"
+            "按式 (12-10) 分别统计两种粒度的已听词数："
+            "1) audio_end_ms 模式：词的已播占比 >= min_word_coverage（默认 0.5 等价于词中点 <= played_ms）计为已听；"
+            "2) twilio_mark 模式：仅当同一 mark_id 下全部词均已播完（最大 end_ms <= played_ms）时确认该标记，"
+            "保留属于已确认标记的词。"
+            "naive_phantom_pct 为未听词数占总词数的百分比；rollback_phantom_words 为写入历史（即词级已听索引）"
+            "与未听索引集合的交集大小（正确回滚时为 0）。"
+            "tts_waste_ratio_pct 按字符数（不含空格）计算：(已生成总字符 - 已听字符) / 已听字符 * 100"
+            "（若已听字符为 0，则比例未定义，返回 None）。"
+            "舍入规范：三个时长项保留 1 位小数，百分比项保留 2 位小数，played_ms 保留裁剪后的浮点数。"
         ),
         hint_en=(
-            "Clamp played_ms = min(total_audio_ms, max(0.0, played_audio_ms)). "
-            "For mode='audio_end_ms', a word is heard iff played_ms >= (1-min_word_coverage)*start_ms "
-            "+ min_word_coverage*end_ms. For mode='twilio_mark', acknowledge a mark_id iff "
-            "max(end_ms for words sharing mark_id) <= played_ms, then keep words whose mark_id is acked. "
-            "Compute naive_phantom_pct over word count and tts_waste_ratio_pct over character count "
-            "sum(len(w['word'])). rollback_phantom_words audits openai_heard_indices against unheard "
-            "indices (0 when correctly truncated). Round total_audio_ms/synth_wall_ms/unplayed_buffered_ms "
-            "to 1 decimal and *_pct to 2 decimals."
+            "Set total_audio_ms to the maximum word end timestamp and clamp played_ms into [0.0, total_audio_ms]. "
+            "Synthesis wall time equals total_audio_ms times tts_rtf; unplayed buffered time is total minus clamped played time. "
+            "Apply Eq. (12-10) for both truncation granularities: "
+            "(1) audio_end_ms mode counts a word as heard iff its played fraction is at least min_word_coverage "
+            "(at the default 0.5 this equals the word midpoint being at or before played_ms); "
+            "(2) twilio_mark mode acknowledges a mark_id iff every word sharing that mark has finished by played_ms, "
+            "and retains words belonging to acknowledged marks. "
+            "Compute naive_phantom_pct over word count (unheard / total * 100), rollback_phantom_words as the overlap "
+            "between written history indices (the audio_end_ms heard set) and unheard indices (0 when correctly truncated), "
+            "and tts_waste_ratio_pct using Eq. (12-11) over word character counts excluding spaces "
+            "(undefined / None if zero characters were heard). "
+            "Round total_audio_ms, synth_wall_ms, and unplayed_buffered_ms to 1 decimal, and *_pct fields to 2 decimals."
         ),
         expected_contract=(
-            "dict with keys: total_audio_ms, synth_wall_ms, played_ms, unplayed_buffered_ms, "
-            "openai_heard_words (int), twilio_mark_heard_words (int), naive_phantom_pct, "
-            "rollback_phantom_words (int), tts_waste_ratio_pct"
+            "dict with keys: total_audio_ms (float, 1 dec), synth_wall_ms (float, 1 dec), "
+            "played_ms (float), unplayed_buffered_ms (float, 1 dec), openai_heard_words (int), "
+            "twilio_mark_heard_words (int), naive_phantom_pct (float, 2 dec), "
+            "rollback_phantom_words (int), tts_waste_ratio_pct (float 2 dec or None)"
         ),
     )

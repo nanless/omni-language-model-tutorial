@@ -50,31 +50,54 @@ def todo_e06_01_entropy_loop_guard(
     ngram_repeat_thresh: int = 2,
     low_entropy_run: int = 3,
 ) -> dict[str, Any]:
-    """Compute stepwise Shannon entropy, entropy-spike steps, and high-confidence loop steps."""
+    """Compute stepwise Shannon entropy, entropy-spike steps, and high-confidence loop steps.
+
+    Inputs:
+        probs: 2D float array of shape (T, V), per-step token probability distributions.
+        tokens: Sequence of length T containing integer token IDs.
+        low_entropy_ratio: Normalized entropy ceiling for low-entropy collapse (default 0.20).
+        high_entropy_ratio: Normalized entropy floor for alignment-skip spikes (default 0.78).
+        ngram_n: N-gram length for repetition checks (must satisfy 1 <= ngram_n <= ngram_window).
+        ngram_window: Sliding window length in steps (default 8).
+        ngram_repeat_thresh: Minimum occurrences in the window to flag a repeat (default 2).
+        low_entropy_run: Minimum consecutive low-entropy steps for collapse (default 3).
+
+    Returns:
+        dict with keys:
+            - entropies_nats: 1D float64 np.ndarray of shape (T,), stepwise entropy in nats.
+            - max_entropy_nats: float, maximum entropy ln(V) for vocabulary size V.
+            - entropy_spike_steps: list[int], 0-based step indices flagged as entropy spikes.
+            - high_confidence_loop_steps: list[int], sorted step indices flagged as loops.
+
+    Contracts:
+        - Deterministic (no RNG); no internal rounding of floating-point outputs.
+        - Numerical stability: natural-log entropy with floor eps = 1e-12 (skip entries <= eps).
+    """
     raise StudentTodoError(
         "E06-01",
-        equation="H_t = -sum_v p_{t,v} * ln(p_{t,v}), H_max = ln(V), norm_h = H_t / H_max",
+        equation="Ch 06 §6.1.3, Eq. (6-4): stepwise Shannon entropy H_t in nats and normalized entropy H_t / ln(V)",
         hint_zh=(
-            "使用安全下界 eps=1e-12（仅对 p > eps 项计入 p*ln(p)，否则为 0）计算每步自然对数香农熵 H_t（nats）"
-            "与归一化熵 norm_h = H_t / ln(V)。"
-            "熵峰步满足 norm_h[t] >= high_entropy_ratio（默认 0.78）；"
-            "低熵锁定步需连续至少 low_entropy_run（默认 3）步满足 norm_h[t] <= low_entropy_ratio（默认 0.20）；"
-            "n-gram 重复步为窗内 [max(0, t - ngram_window + 1), t - ngram_n + 2) 中当前 n-gram 出现次数 >= ngram_repeat_thresh（默认 2）的步；"
-            "最终 high_confidence_loop_steps = sorted(set(ngram_loop_steps) & set(low_run_steps))，"
-            "若交集为空则回退为 ngram_loop_steps。"
+            "参考第 6 章 §6.1.3 式 (6-4)。"
+            "第一步：以自然对数计算每步香农熵（nats），对不大于下界 eps=1e-12 的概率项记 0 贡献，并除以 ln(V) 得到归一化熵。"
+            "第二步：将归一化熵达到或超过 high_entropy_ratio（默认 0.78）的时间步记为熵峰步。"
+            "第三步：追踪连续满足归一化熵不大于 low_entropy_ratio（默认 0.20）的步数，达到或超过 low_entropy_run（默认 3）后记为低熵锁定步。"
+            "第四步：对每个可形成完整 n-gram 的时间步，在长度不超过 ngram_window 的最近滑窗内统计当前尾随 n-gram 的出现次数，达到 ngram_repeat_thresh（默认 2）则记为重复步。"
+            "边界与回退：高置信循环步取重复步与低熵锁定步的升序交集；若交集为空，则回退返回重复步列表。无随机性且不做四舍五入。"
         ),
         hint_en=(
-            "Compute per-step Shannon entropy H_t = -sum_v p_{t,v} ln(p_{t,v}) in nats using clipping floor eps=1e-12 "
-            "(include p * ln(p) only where p > eps, else 0), H_max = ln(V), and norm_h = H_t / H_max. "
-            "Flag spike steps where norm_h[t] >= high_entropy_ratio (default 0.78); "
-            "flag low_run_steps where norm_h[t] <= low_entropy_ratio (default 0.20) for a consecutive streak >= low_entropy_run (default 3); "
-            "flag ngram_loop_steps for t >= ngram_n - 1 where the trailing ngram_n-gram appears >= ngram_repeat_thresh (default 2) times "
-            "in window starts [max(0, t - ngram_window + 1), t - ngram_n + 2). "
-            "Set combined_loop = sorted(set(ngram_loop_steps) & set(low_run_steps)), "
-            "with fallback: if not combined_loop: combined_loop = ngram_loop_steps."
+            "Follow Ch 06 §6.1.3 Eq. (6-4). "
+            "Step 1: Compute per-step natural-log Shannon entropy in nats using a clipping floor eps=1e-12 "
+            "(ignore probability entries at or below eps), and normalize by ln(V). "
+            "Step 2: Flag spike steps where normalized entropy is at or above high_entropy_ratio (default 0.78). "
+            "Step 3: Track consecutive steps with normalized entropy at or below low_entropy_ratio (default 0.20), "
+            "flagging steps once the streak reaches low_entropy_run (default 3). "
+            "Step 4: For each step long enough to form a trailing ngram_n-gram, count its occurrences within the "
+            "most recent ngram_window-step sliding window and flag steps reaching ngram_repeat_thresh (default 2). "
+            "Boundary/fallback: return the sorted intersection of n-gram repeat steps and low-entropy collapse steps, "
+            "falling back to the n-gram repeat steps if the intersection is empty. Deterministic (no RNG); do not round."
         ),
         expected_contract=(
-            "dict with keys: entropies_nats (np.ndarray[T]), max_entropy_nats (float), "
+            "dict with keys: entropies_nats (np.ndarray[T], float64), max_entropy_nats (float), "
             "entropy_spike_steps (list[int]), high_confidence_loop_steps (list[int])"
         ),
     )
@@ -85,19 +108,38 @@ def todo_e06_07_sway_grid(
     *,
     sway_coef: float = -1.0,
 ) -> np.ndarray:
-    """Construct an F5-TTS Sway Sampling flow-time grid on [0, 1]."""
+    """Construct an F5-TTS Sway Sampling flow-time grid on [0, 1].
+
+    Inputs:
+        n_steps: int >= 1, number of ODE integration steps (produces n_steps + 1 grid nodes).
+        sway_coef: float in [-1.0, 2 / (pi - 2)], sway warp coefficient s (default -1.0).
+
+    Returns:
+        1D float64 np.ndarray of shape (n_steps + 1,) strictly increasing from 0.0 to 1.0.
+
+    Contracts:
+        - Deterministic (no RNG); no internal rounding.
+        - Validate n_steps >= 1, monotonicity domain of sway_coef, exact endpoints 0.0 and 1.0,
+          and strictly positive step increments across consecutive nodes.
+    """
     raise StudentTodoError(
         "E06-07",
-        equation="tau(u) = u + s * (cos((pi / 2) * u) - 1 + u),  u in linspace(0, 1, N + 1)",
+        equation="Ch 06 §6.2.3, Eq. (6-13)–(6-14): cosine sway warp f_sway(u; s) on uniform u in [0, 1]",
         hint_zh=(
-            "在均匀网格 u = linspace(0, 1, n_steps + 1) 上应用余弦摇摆映射函数，"
-            "当 s < 0 时在 tau 接近 0 的初始噪声端加密采样点，并确保端点精确保持 0 与 1。"
+            "参考第 6 章 §6.2.3 式 (6-13)–(6-14)。"
+            "在区间 [0, 1] 上取 n_steps + 1 个等距节点 u，并施加余弦摇摆映射以重分配采样密度。"
+            "当 s < 0 时，内部节点向初始噪声端 tau=0 加密；当 s = 0 时退化为均匀网格。"
+            "边界约束：n_steps >= 1，s 需落在单调区间 [-1.0, 2/(pi-2)] 内，首尾端点须精确保持 0.0 与 1.0，且相邻节点严格递增。无随机性且不做四舍五入。"
         ),
         hint_en=(
-            "Apply the cosine sway warp to uniform u = linspace(0, 1, n_steps + 1). "
-            "Negative sway_coef concentrates interior nodes near tau=0 while preserving exact endpoints 0 and 1."
+            "Follow Ch 06 §6.2.3 Eq. (6-13)–(6-14). "
+            "Construct a uniform grid of n_steps + 1 nodes on [0, 1] and apply the cosine sway warp to redistribute density. "
+            "Negative sway_coef concentrates interior nodes near tau=0, while s = 0 reduces to the uniform grid. "
+            "Boundary contract: require n_steps >= 1, enforce the monotonicity domain s in [-1.0, 2/(pi-2)], "
+            "preserve exact endpoints 0.0 and 1.0, and verify strictly increasing consecutive nodes. "
+            "Deterministic (no RNG); do not round."
         ),
-        expected_contract="1D float64 np.ndarray of length n_steps + 1 spanning [0.0, 1.0]",
+        expected_contract="1D float64 np.ndarray of shape (n_steps + 1,) spanning [0.0, 1.0]",
     )
 
 

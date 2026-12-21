@@ -35,14 +35,21 @@ def todo_e17_02_compute_snr_db(
 ) -> float:
     """Compute global signal-to-noise ratio (dB) between clean and perturbed audio.
 
-    Used to evaluate psychoacoustically masked PGD perturbation budgets.
+    Inputs:
+      - ``clean``: real-valued ``np.ndarray``, any broadcast-free matching shape (flattened as float64).
+      - ``distorted``: real-valued ``np.ndarray``, same element count as ``clean`` (flattened as float64).
+      - ``eps``: positive float floor (default ``1e-12``) preventing ``log10(0)``.
+
+    Returns:
+      - Finite Python ``float`` scalar representing global SNR in decibels (dB).
+      - Boundary: do not round internally; preserve full float64 precision.
     """
     raise StudentTodoError(
         "E17-02",
         equation="Eq. 17-4",
-        hint_zh="展平 clean 与 distorted 后计算均方功率 p_sig = mean(x^2) 与误差功率 p_err = mean((y-x)^2)，返回 10 * log10((p_sig + eps) / (p_err + eps))。",
-        hint_en="Flatten clean and distorted arrays, compute p_sig = mean(x^2) and p_err = mean((y - x)^2), then return 10 * log10((p_sig + eps) / (p_err + eps)).",
-        expected_contract="float scalar representing global SNR in decibels (dB)",
+        hint_zh="按 Eq. 17-4，在浮点域上比较干净参考信号与扰动误差的全局平均能量比并转换为分贝刻度；分子与分母均须加入正数 eps 以防止静音或零误差边界触发 log10(0)。",
+        hint_en="Following Eq. 17-4, convert the global mean-square energy ratio of clean signal to perturbation error into decibels; apply the positive eps floor to both numerator and denominator to handle silent or zero-error inputs safely.",
+        expected_contract="inputs: clean/distorted real np.ndarray (equal size, cast to float64), eps > 0 float | output: finite Python float scalar (SNR in dB, unrounded)",
     )
 
 
@@ -61,28 +68,29 @@ def todo_e17_04_compute_min_tdcf(
 ) -> dict[str, float]:
     """Compute ASVspoof 2021 normalized minimum tandem Detection Cost Function (min-tDCF).
 
-    Label polarity (ASVspoof convention):
-      - ``cm_labels == 1`` denotes bonafide (higher score); ``cm_labels == 0`` denotes spoof.
-      - Trials with ``score >= tau`` are accepted as bonafide.
+    Inputs:
+      - ``cm_scores``: 1D real-valued ``np.ndarray`` shape ``(N,)`` (float64), higher = more bonafide.
+      - ``cm_labels``: 1D binary integer/bool ``np.ndarray`` shape ``(N,)`` (``1`` = bonafide, ``0`` = spoof).
+      - Keyword parameters: prior/cost/ASV error scalars in standard ASVspoof ranges (``float``).
 
-    Conditional priors (note ``p_spoof=0.05`` and ``pi_tar=0.99`` do NOT sum to 1 because
-    ``pi_tar`` is conditioned on bonafide trials):
-      - ``p_tar = (1.0 - p_spoof) * pi_tar``
-      - ``p_non = (1.0 - p_spoof) * (1.0 - pi_tar)``
+    Label polarity & normalization convention (ASVspoof):
+      - Trials with score >= threshold are accepted as bonafide.
+      - ``pi_tar`` is conditioned on bonafide trials (so ``p_spoof`` and ``pi_tar`` do not sum to 1).
+      - Retain the fixed ASV floor weight ``c0`` in both numerator and normalization denominator.
 
-    Tandem risk weights & normalization (retaining fixed ASV floor C0):
-      - ``c0 = p_tar * c_miss * p_miss_asv + p_non * c_fa * p_fa_asv``
-      - ``c1 = p_tar * c_miss * (1.0 - p_miss_asv) - p_non * c_fa * p_fa_asv``
-      - ``c2 = p_spoof * c_fa_spoof * p_fa_spoof_asv``
-      - ``tDCF_norm(tau) = (c0 + c1 * P_miss_cm(tau) + c2 * P_fa_cm(tau)) / (c0 + min(c1, c2))``
-      - ``asv_floor = c0 / (c0 + min(c1, c2))``
+    Returns:
+      - ``dict[str, float]`` with exact keys (all finite Python ``float``, unrounded):
+        ``min_tdcf``, ``opt_threshold``, ``opt_p_miss_cm``, ``opt_p_fa_cm``,
+        ``c0``, ``c1``, ``c2``, ``asv_floor``, ``eer``, ``auc``.
+      - Boundaries: ``opt_p_miss_cm``, ``opt_p_fa_cm``, ``eer``, ``auc`` in ``[0.0, 1.0]``;
+        ``min_tdcf >= asv_floor`` for non-negative costs.
     """
     raise StudentTodoError(
         "E17-04",
         equation="Eq. 17-5..17-8",
-        hint_zh="cm_labels 极性为 1=bonafide、0=spoof（score >= tau 判定为 bonafide）。先算条件先验 p_tar = (1 - p_spoof) * pi_tar 与 p_non = (1 - p_spoof) * (1 - pi_tar)（注意 p_spoof 与 pi_tar 之和不为 1），再算 C0 = p_tar*c_miss*p_miss_asv + p_non*c_fa*p_fa_asv、C1 = p_tar*c_miss*(1-p_miss_asv) - p_non*c_fa*p_fa_asv、C2 = p_spoof*c_fa_spoof*p_fa_spoof_asv；归一化分母为 tdcf_default = C0 + min(C1, C2)，asv_floor = C0 / tdcf_default；扫描阈值取最小归一化代价，同时返回 EER 与 AUC。",
-        hint_en="Label polarity: cm_labels == 1 is bonafide (0 = spoof), accepting score >= tau as bonafide. Compute conditional priors p_tar = (1 - p_spoof) * pi_tar and p_non = (1 - p_spoof) * (1 - pi_tar). Compute C0 = p_tar*c_miss*p_miss_asv + p_non*c_fa*p_fa_asv, C1 = p_tar*c_miss*(1 - p_miss_asv) - p_non*c_fa*p_fa_asv, C2 = p_spoof*c_fa_spoof*p_fa_spoof_asv, and denominator tdcf_default = C0 + min(C1, C2) with asv_floor = C0 / tdcf_default. Sweep thresholds for (P_miss_cm, P_fa_cm) and return min((C0 + C1*P_miss_cm + C2*P_fa_cm) / tdcf_default) along with EER and AUC.",
-        expected_contract="dict with keys: min_tdcf, opt_threshold, opt_p_miss_cm, opt_p_fa_cm, c0, c1, c2, asv_floor, eer, auc (all float)",
+        hint_zh="按 Eq. 17-5..17-8 实现 ASVspoof 2021 串联检测代价：注意 cm_labels 极性为 1=bonafide、0=spoof（大于等于阈值判为 bonafide），且 pi_tar 是 bonafide 条件下的目标先验（与 p_spoof 之和不为 1）。分别推导固定 ASV 底噪项 c0 及 CM 漏检/误报权重 c1、c2，再以包含 c0 的默认串联代价归一化，扫描候选阈值求最小归一化代价及对应 EER 与 AUC。",
+        hint_en="Implement ASVspoof 2021 normalized min-tDCF per Eq. 17-5..17-8: keep polarity 1=bonafide and 0=spoof (score >= threshold accepted as bonafide), and treat pi_tar as conditional on bonafide trials (p_spoof + pi_tar != 1). Derive the fixed ASV floor term c0 and CM miss/FA weights c1, c2, normalize by the default tandem cost including c0, sweep candidate thresholds for minimum normalized risk, and report EER and AUC.",
+        expected_contract="inputs: cm_scores 1D float array (N,), cm_labels 1D binary array (N,) with 1=bonafide/0=spoof | output: dict[str, float] with exact keys {min_tdcf, opt_threshold, opt_p_miss_cm, opt_p_fa_cm, c0, c1, c2, asv_floor, eer, auc} (all finite Python float, unrounded; rates/eer/auc in [0, 1])",
     )
 
 

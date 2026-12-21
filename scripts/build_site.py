@@ -2041,7 +2041,11 @@ def render_topbar(
     home_href = f"{prefix}index.html"
     tracks_href = f"{prefix}index.html#course-three-tracks"
     quick_href = f"{prefix}00a_quickstart.html"
-    glossary_href = f"{prefix}20_appendix-symbols-math.html#sec-20-3"
+    glossary_href = (
+        f"{lab_prefix}docs/glossary.md#english"
+        if english
+        else f"{lab_prefix}docs/glossary.md"
+    )
 
     return (
         '<header class="site-topbar">'

@@ -50,45 +50,72 @@ def todo_e13_04_hop_normalized_rtf(
 ) -> dict[str, Any]:
     """E13-04: Hop-normalized streaming RTF, WAV header trap, stalls, and ASG speedup.
 
+    Implements Ch. 13 §13.1.4, Eq. (13-5) and Eq. (13-6).
+
+    Note on legacy key names:
+        ``interruptions_jbuf45``, ``pause_ms_jbuf45``, and ``stalls_jbuf45`` are
+        preserved for backward compatibility and always reflect the passed
+        ``jitter_buffer_ms`` argument (not hardcoded to 45 ms).
+
     Args:
-        chunk_gen_ms: 1D sequence of per-chunk compute times in ms.
-        hop_duration_ms: New audio hop duration per streaming chunk (ms).
-        jitter_buffer_ms: Playout jitter buffer absorption window (ms).
-        alpha_asg: Per-token acceptance probability for ASG speculative decoding.
-        header_byte_ms: Time-to-first-byte (e.g., WAV header) in ms.
-        first_pcm_ms: Time-to-first-audible-PCM sample in ms.
+        chunk_gen_ms: 1D sequence of per-chunk compute times (``float``, length ``N >= 2``, ms).
+        hop_duration_ms: ``float`` new audio hop duration per streaming chunk (ms, ``> 0``).
+        jitter_buffer_ms: ``float`` playout jitter buffer absorption window (ms).
+        alpha_asg: ``float`` per-token acceptance probability in ``[0, 1]`` for ASG speculative decoding.
+        header_byte_ms: ``float`` time-to-first-byte (e.g., WAV header) in ms.
+        first_pcm_ms: ``float`` time-to-first-audible-PCM sample in ms.
+
+    Returns:
+        dict[str, Any] with keys:
+            - ``ttfb_ms`` (float), ``ttfa_ms`` (float), ``header_trap_gap_ms`` (float)
+            - ``mean_rtf`` (float, 4 dec), ``rtfx`` (float, 3 dec), ``jitter_mad_ms`` (float, 3 dec)
+            - ``late_chunks_no_jbuf`` (int), ``interruptions_no_jbuf`` (int), ``pause_ms_no_jbuf`` (float)
+            - ``interruptions_jbuf45`` (int), ``pause_ms_jbuf45`` (float)
+            - ``stalls_no_jbuf`` (int), ``max_lateness_ms`` (float, 1 dec), ``stalls_jbuf45`` (int)
+            - ``exact_spec_speedup_x`` (float, 3 dec), ``asg_spec_speedup_x`` (float, 3 dec)
     """
     raise StudentTodoError(
         "E13-04",
         equation=(
-            "arrivals[0] = first_pcm_ms; arrivals[i] = arrivals[i-1] + ct[i]; "
-            "icls = diff(arrivals); jitter_mad_ms = mean(|icls - mean(icls)|); "
-            "RTF_hop = mean(ct) / hop_duration_ms; RTFx = 1 / RTF_hop; "
-            "deadline[i] = first_pcm_ms + jbuf + i * hop_duration_ms; "
-            "lateness[i] = arrivals[i] - deadline[i]; "
-            "speedup = ((1 - alpha^(K+1)) / (1 - alpha)) / (1 + K * c_draft)  [K=4, c_draft=0.12]"
+            "Ch. 13 §13.1.4, Eq. (13-5)–(13-6): hop-normalized RTF / RTFx, inter-chunk latency "
+            "jitter MAD, playout deadlines with jitter buffer, and K-step speculative codec speedup."
         ),
         hint_zh=(
-            "对 i=1..N-1 计算 lateness = arrivals[i] - deadline[i]："
-            "若 lateness - pause_ms > 1e-9，则 interruptions += 1 且 pause_ms = lateness；"
-            "若 lateness > 1e-9，则 stalls += 1 且 max_lateness_ms = max(max_lateness_ms, lateness)。"
-            "分别在 jbuf=0 与 jbuf=jitter_buffer_ms 上运行；并对 alpha=0.35 与 alpha_asg 计算 K=4 投机加速比。"
-            "注意: 键名 interruptions_jbuf45/pause_ms_jbuf45/stalls_jbuf45 为兼容既有命名，始终对应当前 jitter_buffer_ms。"
+            "按式 (13-5) 构造各块到达时刻（首块为 first_pcm_ms，后续逐块累加对应计算耗时），"
+            "相邻到达差为 ICL，jitter_mad_ms 为 ICL 围绕其均值的平均绝对偏差。"
+            "RTF 必须以 hop_duration_ms 而非重叠窗口为分母；rtfx 为 1 / mean_rtf。"
+            "对第 1..N-1 块在 jbuf=0 与 jbuf=jitter_buffer_ms 两种缓冲下计算相对于播放死线"
+            "（first_pcm_ms + jbuf + i * hop_duration_ms）的迟到量（容差 1e-9 ms）："
+            "固定时钟口径下每次迟到 > 1e-9 计一次 stall/late_chunk 并更新最大迟到；"
+            "自适应时钟口径下仅当新迟到超出当前累计 pause_ms 且差值 > 1e-9 时计一次 interruption 并更新 pause_ms。"
+            "按式 (13-6) 以 K=4、草稿成本比 0.12 分别在 alpha=0.35（精确匹配）与 alpha=alpha_asg 下计算加速比"
+            "（alpha=1.0 时期望接受 token 数取极限 K+1）。"
+            "舍入：mean_rtf 保留 4 位，rtfx/jitter_mad_ms/*_speedup_x 保留 3 位，max_lateness_ms 保留 1 位。"
+            "兼容说明：键名 *_jbuf45 始终对应当前传入的 jitter_buffer_ms。"
         ),
         hint_en=(
-            "For i in range(1, len(ct)): deadline = first_pcm_ms + jbuf + i * hop_duration_ms; "
-            "lateness = arrivals[i] - deadline. If lateness - pause_ms > 1e-9: interruptions += 1; "
-            "pause_ms = lateness. If lateness > 1e-9: stalls += 1; max_lateness_ms = max(max_lateness_ms, lateness). "
-            "Note jitter_mad_ms is mean absolute deviation around mean(icls). "
-            "Evaluate both jbuf=0.0 and jbuf=jitter_buffer_ms (legacy keys *_jbuf45 always reflect the passed "
-            "jitter_buffer_ms). Compute K=4 speculative speedup (draft_cost_ratio=0.12) at alpha=0.35 and alpha_asg; "
-            "limit to K+1 if alpha==1.0. Round mean_rtf to 4, rtfx/jitter_mad_ms/*_speedup_x to 3, max_lateness_ms to 1."
+            "Compute header_trap_gap_ms as first_pcm_ms minus header_byte_ms. "
+            "Build chunk arrival times starting at first_pcm_ms and adding each subsequent chunk's compute time; "
+            "define inter-chunk latencies (ICLs) as consecutive arrival differences and jitter_mad_ms as mean "
+            "absolute deviation around the mean ICL (Eq. 13-5). Normalize mean compute time strictly by "
+            "hop_duration_ms (not overlapped window length) to get mean_rtf, and invert it for rtfx. "
+            "For chunks 1..N-1, evaluate playout deadlines (first_pcm_ms + jbuf + i * hop_duration_ms) under both "
+            "zero jitter buffer and the passed jitter_buffer_ms using a 1e-9 ms tolerance: "
+            "(a) fixed-clock stalls/late_chunks count every chunk with lateness > 1e-9 and track peak lateness; "
+            "(b) adaptive-clock interruptions count only chunks whose lateness exceeds the running pause by > 1e-9, "
+            "updating pause to that lateness. "
+            "Legacy dict keys interruptions_jbuf45, pause_ms_jbuf45, and stalls_jbuf45 always reflect the passed "
+            "jitter_buffer_ms argument. "
+            "Compute K=4 speculative codec speedup (Eq. 13-6, draft cost ratio 0.12; limit expected accepted tokens "
+            "to K+1 when alpha == 1.0) at alpha=0.35 and alpha=alpha_asg. "
+            "Round mean_rtf to 4 decimals, rtfx/jitter_mad_ms/*_speedup_x to 3, and max_lateness_ms to 1."
         ),
         expected_contract=(
-            "dict with keys: ttfb_ms, ttfa_ms, header_trap_gap_ms, mean_rtf, rtfx, "
-            "jitter_mad_ms, late_chunks_no_jbuf, interruptions_no_jbuf, pause_ms_no_jbuf, "
-            "interruptions_jbuf45, pause_ms_jbuf45, stalls_no_jbuf, max_lateness_ms, "
-            "stalls_jbuf45, exact_spec_speedup_x, asg_spec_speedup_x"
+            "dict with keys: ttfb_ms, ttfa_ms, header_trap_gap_ms, mean_rtf (4 dec), rtfx (3 dec), "
+            "jitter_mad_ms (3 dec), late_chunks_no_jbuf (int), interruptions_no_jbuf (int), "
+            "pause_ms_no_jbuf (float), interruptions_jbuf45 (int), pause_ms_jbuf45 (float), "
+            "stalls_no_jbuf (int), max_lateness_ms (1 dec), stalls_jbuf45 (int), "
+            "exact_spec_speedup_x (3 dec), asg_spec_speedup_x (3 dec)"
         ),
     )
 
@@ -102,37 +129,57 @@ def todo_e13_07_hetero_quant_sqnr(
 ) -> dict[str, float]:
     """E13-07: Uniform quantization SQNR (6.02B+1.76), asymmetric ReLU, and per-channel rescue.
 
+    Implements Ch. 13 §13.3.1, Eq. (13-9), Eq. (13-10), and Eq. (13-11).
+
+    Note on legacy key names:
+        ``sin_int4_sqnr_db``, ``relu_int4_sym_sqnr_db``, and ``relu_int4_asym_sqnr_db``
+        are preserved for backward compatibility and always reflect the passed
+        ``bits_low`` argument (not hardcoded to 4 bits).
+
     Args:
-        sine_wave: 1D float64 sinusoid probe array (4096 points, endpoint=False).
-        act_relu: 1D float64 ReLU activation array (2048 points, shifted by +0.5 before ReLU).
-        w_out: 2D float64 weight matrix (32 x 64) with row 0 scaled as an outlier channel.
-        bits_low: Low bit-width used for INT4/low-bit quantization tests.
+        sine_wave: 1D ``np.ndarray`` of dtype ``float64``, shape ``(4096,)``, endpoint=False sinusoid.
+        act_relu: 1D ``np.ndarray`` of dtype ``float64``, shape ``(2048,)``, non-negative ReLU activations.
+        w_out: 2D ``np.ndarray`` of dtype ``float64``, shape ``(32, 64)``, weight matrix with outlier row 0.
+        bits_low: ``int`` low bit-width in ``[2, 16]`` (default 4).
+
+    Returns:
+        dict[str, float] with all 8 values rounded to 2 decimals:
+            - ``sin_int8_sqnr_db``, ``sin_int8_pcm_theory_db``, ``sin_int4_sqnr_db``
+            - ``relu_int4_sym_sqnr_db``, ``relu_int4_asym_sqnr_db``
+            - ``outlier_per_tensor_sqnr_db``, ``outlier_per_channel_sqnr_db``, ``per_channel_gain_db``
     """
     raise StudentTodoError(
         "E13-07",
         equation=(
-            "SQNR_dB(r, a) = 10*log10(sum(r^2) / sum((r - a)^2)); "
-            "PCM_theory_dB(B) = 20*log10(2)*B + 10*log10(1.5) [~= 6.0206*B + 1.7609]; "
-            "sym: q_max = 2^(B-1)-1, scale = max(|x|)/q_max, q = clip(round(x/scale), -q_max, q_max), x_hat = q*scale; "
-            "asym: q_max = 2^B-1, low=min(0, min(x)), high=max(0, max(x)), scale=(high-low)/q_max, "
-            "zp=clip(rint(-low/scale), 0, q_max), q=clip(rint(x/scale)+zp, 0, q_max), x_hat=(q-zp)*scale"
+            "Ch. 13 §13.3.1, Eq. (13-9)–(13-11): symmetric signed uniform quantization, "
+            "asymmetric unsigned affine quantization with zero-point, and SQNR / PCM 6.02B+1.76 dB."
         ),
         hint_zh=(
-            "对称量化使用 [-q_max, +q_max] (q_max=2^(B-1)-1，np.round)，非对称量化使用 [0, 2^B-1] "
-            "(含物理零点 clamp 与 np.rint)。per-channel 沿 axis=0 (每行一个 scale) 对 w_out 量化。"
-            "所有输出保留 2 位小数；注意 *_int4_* 为兼容既有键名，始终对应当前 bits_low。"
+            "按式 (13-9) 实现对称有符号均匀量化（整数范围 [-(2^(B-1)-1), +(2^(B-1)-1)]，步长下限 1e-12，"
+            "先按四舍六入五成双取整再截断并反量化）。"
+            "按式 (13-10) 实现非对称无符号仿射量化（整数范围 [0, 2^B-1]，上下界须包含物理零点 0；"
+            "若区间跨度为零则置步长 1.0、零点 0，否则按四舍六入五成双计算零点并截断，"
+            "量化时先对缩放值取整再加零点并截断，最后反量化）。"
+            "按式 (13-11) 计算 SQNR（dB）以及 8-bit 正弦波 PCM 理论值 6.0206*B + 1.7609 dB。"
+            "对 w_out (C_out x C_in) 对比 per-tensor（单一步长）与 per-channel（沿 axis=0 每行独立步长）"
+            "的对称量化 SQNR 及其增益差。全部 8 个返回值保留 2 位小数。"
+            "兼容说明：键名 *_int4_* 始终对应当前传入的 bits_low。"
         ),
         hint_en=(
-            "Use symmetric signed quantization onto [-(2^(B-1)-1), +(2^(B-1)-1)] with np.round and "
-            "asymmetric unsigned quantization onto [0, 2^B-1] with zero-included [low, high] and np.rint. "
-            "For w_out (shape C_out x C_in), compare per-tensor (single scale) vs per-channel (axis=0, "
-            "one scale per output row) symmetric quantization at bits=bits_low, and compute "
-            "per_channel_gain_db = per_channel_sqnr_db - per_tensor_sqnr_db. Round all 8 values to 2 decimals "
-            "(legacy keys *_int4_* always reflect bits_low)."
+            "Implement symmetric signed uniform quantization (Eq. 13-9) onto [-(2^(B-1)-1), +(2^(B-1)-1)] "
+            "with scale floored at 1e-12, round-half-to-even before clipping, and float64 dequantization. "
+            "Implement asymmetric unsigned affine quantization (Eq. 13-10) onto [0, 2^B-1] over a range "
+            "forced to include physical zero; when the range is zero use scale 1.0 and zero-point 0, "
+            "otherwise round-half-to-even for both the clamped zero-point and the scaled values before "
+            "adding the zero-point and clipping. "
+            "Evaluate SQNR in dB (Eq. 13-11) for 8-bit sine wave (plus theoretical PCM limit 6.0206*8 + 1.7609 dB), "
+            "bits_low sine wave, bits_low ReLU (symmetric vs. asymmetric), and w_out (per-tensor vs. per-channel "
+            "along axis 0, one scale per output row) along with per_channel_gain_db = per_channel - per_tensor. "
+            "Legacy dict keys *_int4_* always reflect the passed bits_low argument. Round all 8 outputs to 2 decimals."
         ),
         expected_contract=(
-            "dict with float keys: sin_int8_sqnr_db, sin_int8_pcm_theory_db, sin_int4_sqnr_db, "
-            "relu_int4_sym_sqnr_db, relu_int4_asym_sqnr_db, outlier_per_tensor_sqnr_db, "
-            "outlier_per_channel_sqnr_db, per_channel_gain_db"
+            "dict with float keys (all rounded to 2 dec): sin_int8_sqnr_db, sin_int8_pcm_theory_db, "
+            "sin_int4_sqnr_db, relu_int4_sym_sqnr_db, relu_int4_asym_sqnr_db, "
+            "outlier_per_tensor_sqnr_db, outlier_per_channel_sqnr_db, per_channel_gain_db"
         ),
     )

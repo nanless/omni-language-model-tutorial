@@ -32,6 +32,7 @@ import json
 import math
 from pathlib import Path, PurePath
 import sys
+import traceback
 from typing import Any, Literal, TextIO
 import unicodedata
 
@@ -615,6 +616,62 @@ def _explicit_mode_ref(raw_argv: Sequence[str]) -> bool:
         if tok == "--mode" and idx + 1 < len(raw_argv) and raw_argv[idx + 1] == "ref":
             return True
     return False
+
+
+def _normalize_tb_path(filename: str, stub_file: str = "") -> str:
+    """Format a traceback filename as a clean repo-relative path when possible."""
+    norm_path = filename.replace("\\", "/")
+    if stub_file:
+        norm_stub = stub_file.replace("\\", "/").lstrip("./")
+        if norm_stub and (norm_path == norm_stub or norm_path.endswith("/" + norm_stub)):
+            return norm_stub
+    marker = "codes/chapters/"
+    idx = norm_path.find(marker)
+    if idx != -1:
+        return norm_path[idx:]
+    return norm_path
+
+
+def _extract_runtime_error_details(exc: BaseException, stub_file: str = "") -> dict[str, Any]:
+    """Extract full exception message and frame location without raw multi-line tracebacks."""
+    details: dict[str, Any] = {"error": f"{type(exc).__name__}: {exc}"}
+    frames = traceback.extract_tb(exc.__traceback__) if exc.__traceback__ is not None else []
+    if not frames:
+        return details
+
+    norm_stub = stub_file.replace("\\", "/").lstrip("./") if stub_file else ""
+    stub_frame: traceback.FrameSummary | None = None
+    for frame in reversed(frames):
+        norm_fn = frame.filename.replace("\\", "/")
+        if norm_stub and (norm_fn == norm_stub or norm_fn.endswith("/" + norm_stub)):
+            stub_frame = frame
+            break
+        if norm_fn == "student/stubs.py" or norm_fn.endswith("/student/stubs.py"):
+            stub_frame = frame
+            break
+
+    inner_frame = frames[-1]
+    primary = stub_frame if stub_frame is not None else inner_frame
+    primary_file = _normalize_tb_path(primary.filename, stub_file)
+    details["error_file"] = primary_file
+    if primary.lineno is not None:
+        details["error_line"] = primary.lineno
+        details["error_location"] = f"{primary_file}:{primary.lineno}"
+    else:
+        details["error_location"] = primary_file
+    primary_source = (primary.line or "").strip()
+    if primary_source:
+        details["error_source"] = primary_source
+
+    if stub_frame is not None and inner_frame is not stub_frame:
+        inner_file = _normalize_tb_path(inner_frame.filename, stub_file)
+        inner_loc = f"{inner_file}:{inner_frame.lineno}" if inner_frame.lineno is not None else inner_file
+        details["error_inner_location"] = inner_loc
+        inner_source = (inner_frame.line or "").strip()
+        if inner_source:
+            details["error_inner_source"] = inner_source
+
+    return details
 
 
 def _parse_param_value(raw_val: str, spec: ParamSpec, lang: str) -> Any:
@@ -1391,7 +1448,7 @@ class ChapterCLI:
         parser.add_argument(
             "--check-student",
             action="store_true",
-            help="Verify student fill-in implementation(s) against redacted reference contract without leaking oracle numbers.",
+            help="Verify student fill-in implementation(s) against redacted reference contract without leaking oracle numbers (implies --mode student if --mode is omitted).",
         )
         parser.add_argument(
             "--param",
@@ -1906,6 +1963,21 @@ class ChapterCLI:
             if record.get("error"):
                 lbl = "Error" if lang == "en" else "错误"
                 lines.append(f"  {lbl}: {record['error']}")
+            if record.get("error_location"):
+                lbl = "Location" if lang == "en" else "位置"
+                loc_str = str(record["error_location"])
+                if record.get("error_line") is not None:
+                    loc_str = f"{loc_str} (line {record['error_line']})"
+                lines.append(f"  {lbl}: {loc_str}")
+            if record.get("error_source"):
+                lbl = "Source" if lang == "en" else "代码"
+                lines.append(f"  {lbl}: {record['error_source']}")
+            if record.get("error_inner_location"):
+                lbl = "Raised at" if lang == "en" else "抛出位置"
+                inner_str = str(record["error_inner_location"])
+                if record.get("error_inner_source"):
+                    inner_str = f"{inner_str} ({record['error_inner_source']})"
+                lines.append(f"  {lbl}: {inner_str}")
             if record.get("hint"):
                 lbl = "Hint" if lang == "en" else "提示"
                 lines.append(f"  {lbl}: {record['hint']}")
@@ -2009,14 +2081,14 @@ class ChapterCLI:
                 captured_map[spec.id] = []
                 continue
             except Exception as exc:  # noqa: BLE001 — isolate arbitrary student runtime errors cleanly
-                err_msg = f"{type(exc).__name__}: {exc}"[:160]
+                err_details = _extract_runtime_error_details(exc, stub_file=task.stub_file)
                 records[spec.id] = {
                     "status": "RUNTIME_ERROR",
                     "exercise_id": spec.id,
                     "stub_file": task.stub_file,
                     "todo_fn": task.todo_fn_name,
                     "equations": list(spec.equations),
-                    "error": err_msg,
+                    **err_details,
                     "hint": task.hint(lang),
                 }
                 captured_map[spec.id] = []

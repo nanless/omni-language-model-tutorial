@@ -139,7 +139,7 @@ def _ref_e11_02(
 def _ref_e11_05(
     vad_thresh: float = 0.5,
     eot_thresh: float = 0.65,
-    int_thresh: float = 0.65,
+    int_thresh: float = 0.60,
 ) -> dict[str, Any]:
     scenario = _canonical_e11_05_scenario()
     fsm_full = run_duplex_fsm_trace(
@@ -187,7 +187,7 @@ def _call_e11_02(**kwargs: Any) -> dict[str, Any]:
 def _call_e11_05(
     vad_thresh: float = 0.5,
     eot_thresh: float = 0.65,
-    int_thresh: float = 0.65,
+    int_thresh: float = 0.60,
     **kwargs: Any,
 ) -> dict[str, Any]:
     kwargs.pop("trace", None)
@@ -198,7 +198,7 @@ def _call_e11_05(
         vad_thresh=float(vad_thresh),
         eot_thresh=float(eot_thresh),
         int_thresh=float(int_thresh),
-        sys_turn_frames=14,
+        sys_turn_frames=12,
     )
 
 
@@ -239,7 +239,7 @@ STUDENT_TASKS: dict[str, StudentTaskSpec] = {
         params=(
             ParamSpec("vad_thresh", "float", 0.5, min_val=0.2, max_val=0.9, desc_zh="VAD 阈值 (敏感边界 >0.82)", desc_en="User VAD threshold (sensitive above 0.82)"),
             ParamSpec("eot_thresh", "float", 0.65, min_val=0.3, max_val=0.95, desc_zh="语义 EOT 阈值 (敏感边界 >0.88 或 <=0.20)", desc_en="Semantic EOT threshold (sensitive >0.88 or <=0.20)"),
-            ParamSpec("int_thresh", "float", 0.65, min_val=0.3, max_val=0.95, desc_zh="真打断阈值 (敏感边界 <=0.18 或 >0.85)", desc_en="True barge-in interruption threshold (sensitive <=0.18 or >0.85)"),
+            ParamSpec("int_thresh", "float", 0.60, min_val=0.3, max_val=0.95, desc_zh="真打断阈值 (敏感边界 <=0.18 或 >0.85)", desc_en="True barge-in interruption threshold (sensitive <=0.18 or >0.85)"),
         ),
         goal_zh="对比 Lu et al. 五态全双工状态机与朴素二态 VAD 的抢话与误打断行为。",
         goal_en="Compare the Lu et al. 5-state full-duplex FSM against a naive binary-VAD baseline.",

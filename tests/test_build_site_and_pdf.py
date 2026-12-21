@@ -869,6 +869,70 @@ class TestPdfBuilderPureFunctions(unittest.TestCase):
         self.assertEqual(build_pdf._ROLE_FALLBACK_MAP.get("/Details"), "/Sect")
         self.assertEqual(build_pdf._ROLE_FALLBACK_MAP.get("/Summary"), "/P")
 
+    def test_pdf_details_open_compact_mode_css_and_force_open(self) -> None:
+        md = (
+            '<details class="optional-deepdive" data-pdf-mode="open-compact">\n'
+            "<summary>Optional Proof & Multi-Row Table</summary>\n\n"
+            "Detailed derivation step.\n\n"
+            "| Step | Expression |\n|---|---|\n| 1 | $x + y$ |\n\n"
+            "</details>\n"
+        )
+        rendered = build_pdf.render_markdown(md)
+        pdf_body = build_pdf.force_open_pdf_details(rendered)
+
+        self.assertIn('data-pdf-mode="open-compact"', pdf_body)
+        self.assertIn(
+            '<details class="optional-deepdive tutorial-disclosure" data-pdf-mode="open-compact" open>',
+            pdf_body,
+        )
+        self.assertNotIn("open open", pdf_body)
+
+        css = build_pdf.PDF_CSS
+        self.assertRegex(
+            css,
+            r'details\[data-pdf-mode="open-compact"\]\s*\{[^}]*font-size:\s*9pt;[^}]*line-height:\s*1\.42;[^}]*break-inside:\s*auto;\s*page-break-inside:\s*auto;',
+        )
+        self.assertRegex(
+            css,
+            r'details\[data-pdf-mode="open-compact"\]\s*>\s*summary\s*\{[^}]*break-after:\s*avoid;\s*page-break-after:\s*avoid;',
+        )
+        self.assertRegex(
+            css,
+            r'details\[data-pdf-mode="open-compact"\]\s+table\s*\{[^}]*font-size:\s*8\.5pt;',
+        )
+        self.assertRegex(
+            css,
+            r'details\.tutorial-disclosure,\s*\.tutorial-hint-box\s*\{[^}]*break-inside:\s*auto;\s*page-break-inside:\s*auto;',
+        )
+        self.assertRegex(
+            css,
+            r'\.tutorial-problem-box,\s*\.tutorial-solution-box,\s*\.tutorial-hint-box,\s*details\s*\{[^}]*break-inside:\s*auto;\s*page-break-inside:\s*auto;',
+        )
+        self.assertNotIn('.tutorial-hint-box:not([data-pdf-mode="open-compact"])', css)
+        self.assertEqual(build_pdf._ROLE_FALLBACK_MAP.get("/Details"), "/Sect")
+        self.assertEqual(build_pdf._ROLE_FALLBACK_MAP.get("/Summary"), "/P")
+
+    def test_render_topbar_glossary_href_bilingual_and_stage_pages_rewrite(self) -> None:
+        from scripts import stage_pages
+
+        manifest = load_manifest()
+        zh_root = build_site.render_topbar(manifest, "index.html", in_research=False, english=False)
+        zh_res = build_site.render_topbar(manifest, "index.html", in_research=True, english=False)
+        en_root = build_site.render_topbar(manifest, "index.html", in_research=False, english=True)
+        en_res = build_site.render_topbar(manifest, "index.html", in_research=True, english=True)
+
+        self.assertIn('href="../docs/glossary.md"', zh_root)
+        self.assertIn('href="../../docs/glossary.md"', zh_res)
+        self.assertIn('href="../docs/glossary.md#english"', en_root)
+        self.assertIn('href="../../docs/glossary.md#english"', en_res)
+        for html in (zh_root, zh_res, en_root, en_res):
+            self.assertNotIn("20_appendix-symbols-math.html#sec-20-3", html)
+
+        self.assertIn('href="../docs/glossary.html"', stage_pages.guide_links(zh_root))
+        self.assertIn('href="../../docs/glossary.html"', stage_pages.guide_links(zh_res))
+        self.assertIn('href="../docs/glossary.html#english"', stage_pages.guide_links(en_root))
+        self.assertIn('href="../../docs/glossary.html#english"', stage_pages.guide_links(en_res))
+
     def test_pdf_optimize_indexed_and_iccbased_lossless_recompression(self) -> None:
         import io
         import zlib

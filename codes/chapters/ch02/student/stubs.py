@@ -34,23 +34,34 @@ def todo_e02_01_empty_mel_bands(
     f_min: float = 0.0,
     f_max: float = 8000.0,
 ) -> tuple[int, int]:
-    """Count empty triangular Mel filters (row sum <= 1e-12) for HTK and Slaney scales."""
+    """Count empty triangular Mel filters (row sum <= 1e-12) for HTK and Slaney scales.
+
+    Args:
+        sample_rate: Audio sampling rate in Hz (positive int).
+        n_fft: FFT size (int >= 2); rfft grid has ``n_fft // 2 + 1`` bins up to Nyquist.
+        n_mels: Number of triangular Mel channels (positive int).
+        f_min: Lower frequency bound in Hz (0 <= f_min < f_max).
+        f_max: Upper frequency bound in Hz (f_max <= sample_rate / 2).
+
+    Returns:
+        2-tuple of non-negative Python ints: ``(empty_htk, empty_slaney)``.
+    """
     raise StudentTodoError(
         "E02-01",
-        equation="Eq. 2-2, Eq. 2-3",
+        equation="Eq. 2-2 (HTK), Eq. 2-3 (Slaney piecewise linear-log)",
         hint_zh=(
-            "在频率网格 freqs = linspace(0, sample_rate/2, n_fft//2 + 1) 上，"
-            "分别按 HTK (2595*log10(1+f/700)) 与 Slaney "
-            "(f_sp = 200.0/3.0, min_log_hz = 1000.0, min_log_mel = 15.0, logstep = ln(6.4)/27.0) "
-            "在 [f_min, f_max] 端点间均匀取 n_mels+2 个锚点并转回 Hz，构造三角滤波器 "
-            "max(0, min((f-l)/(c-l), (r-f)/(r-c)))，统计行和 <= 1e-12 的空带数。"
+            "在 [0, sample_rate/2] 的 n_fft//2 + 1 个均匀 FFT 频点上，分别按 HTK（式 2-2）与 "
+            "Slaney（式 2-3：1 kHz 以下线性、以上对数，在 1 kHz / 15 Mel 处连续衔接）将 "
+            "[f_min, f_max] 等距划分为 n_mels + 2 个锚点并映射回 Hz。"
+            "用相邻三点构造三角带通权重（分母加微小下界防除零），统计行和 <= 1e-12 的空滤波器数量。"
         ),
         hint_en=(
-            "On freqs = linspace(0, sample_rate/2, n_fft//2 + 1), place n_mels + 2 evenly spaced anchor edges "
-            "between [f_min, f_max] in HTK (2595*log10(1+f/700)) and Slaney "
-            "(f_sp = 200.0/3.0, min_log_hz = 1000.0, min_log_mel = 15.0, logstep = ln(6.4)/27.0) Mel spaces, "
-            "convert back to Hz, build triangular weights max(0, min((f-l)/(c-l), (r-f)/(r-c))), "
-            "and count rows whose sum is <= 1e-12."
+            "Over the ``n_fft // 2 + 1`` uniformly spaced rfft frequency bins spanning "
+            "[0, sample_rate / 2], place ``n_mels + 2`` evenly spaced Mel anchor edges in "
+            "[f_min, f_max] under both the HTK scale (Eq. 2-2) and the piecewise linear-log "
+            "Slaney scale (Eq. 2-3: linear below 1 kHz, logarithmic above, continuous at 1 kHz / 15 Mel). "
+            "Map anchors back to Hz, construct triangular filter rows (guarding degenerate intervals "
+            "against division by zero), and count rows whose sum is <= 1e-12."
         ),
         expected_contract="Return a 2-tuple of non-negative ints: (empty_htk, empty_slaney).",
     )
@@ -61,19 +72,30 @@ def todo_e02_05_conv_rf_and_waveform_span(
     stft_win: int = 400,
     stft_hop: int = 160,
 ) -> tuple[int, int, int]:
-    """Compute cumulative stride, Mel-frame RF, and raw waveform RF in samples."""
+    """Compute cumulative stride, Mel-frame RF, and raw waveform RF in samples.
+
+    Args:
+        n_stages: Number of stacked ``(kernel=3, stride=2, dilation=1)`` conv stages (positive int).
+        stft_win: STFT analysis window length in samples (positive int, default 400).
+        stft_hop: STFT frame hop length in samples (positive int, default 160).
+
+    Returns:
+        3-tuple of positive Python ints: ``(cum_stride, mel_rf_frames, wav_rf_samples)``.
+    """
     raise StudentTodoError(
         "E02-05",
         equation="Eq. 2-12, Eq. 2-13, Eq. 2-17",
         hint_zh=(
-            "初始化 rf=1, cum_stride=1，循环 n_stages 次更新 "
-            "rf = rf + (k - 1) * d * cum_stride 与 cum_stride = cum_stride * s（k=3, s=2, d=1）；"
-            "再通过 wav_rf = stft_win + (rf - 1) * stft_hop 换算为原始波形采样点数。"
+            "按式 (2-12)–(2-13) 从单位感受野与单位步长出发，递推 n_stages 层 (k=3, s=2, d=1) 卷积："
+            "每层须先用进入本层前的累积步长更新感受野，再将累积步长乘以本层 stride。"
+            "最后按式 (2-17) 结合 STFT 窗长与帧移将梅尔帧感受野换算为原始波形采样点跨度。"
         ),
         hint_en=(
-            "Initialize rf = 1 and cum_stride = 1; repeat n_stages times with (k=3, s=2, d=1): "
-            "rf += (k - 1) * d * cum_stride and cum_stride *= s; "
-            "then map Mel RF to raw waveform samples via stft_win + (rf - 1) * stft_hop."
+            "Starting from unit receptive field and unit stride on the Mel-frame grid, recurse "
+            "through ``n_stages`` identical ``(k=3, s=2, d=1)`` conv layers (Eq. 2-12, Eq. 2-13): "
+            "at each stage expand the receptive field using the *incoming* cumulative stride "
+            "before multiplying the stride by ``s``. Finally, project the Mel-frame span back to "
+            "raw waveform samples via STFT window length and hop size (Eq. 2-17)."
         ),
         expected_contract="Return a 3-tuple of positive ints: (cum_stride, mel_rf_frames, wav_rf_samples).",
     )
