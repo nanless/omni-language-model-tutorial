@@ -1,13 +1,18 @@
-"""Portable (.venv/CI zero-extra-dependency) regression tests for Batch 0 open-compact PDF layout.
+"""Portable (.venv/CI zero-extra-dependency, cross-OS deterministic) regression tests for Batch 0 open-compact PDF layout.
 
-Uses ONLY Python stdlib + locked ``pypdf`` (from ``requirements.txt``) — zero ``pypdfium2`` or
-unpinned third-party packages. Covers:
+Uses ONLY Python stdlib + locked ``pypdf`` and ``fontTools`` (from ``requirements.txt``) — zero ``pypdfium2``
+or unpinned third-party packages, and zero reliance on host-installed CJK or OS-specific system fonts.
+Covers:
 1. Scoped DOM short-lead vs multi-line paragraph tagging and zero bleed onto normal chapters/details.
 2. CSS cascade/specificity fragmentation & typography resolution across screen and ``@media print``.
 3. Pure-``pypdf`` PDF/UA ``/Details``/``/Summary`` structure normalization & coordinate geometry.
-4. Live headless Chrome/Chromium ``--export-tagged-pdf`` + ``postprocess_and_validate_pdf`` before/after
+4. Cross-OS portable WOFF fixture font normalization (``USE_TYPO_METRICS``, cover/colophon glyph coverage,
+   Windows ``(3, 1)`` cmap/name records) and unprivileged Windows ``os.symlink`` fallback staging.
+5. Live headless Chrome/Chromium ``--export-tagged-pdf`` + ``postprocess_and_validate_pdf`` before/after
    verification of blank-page elimination, spillover-page reduction, orphan-lead binding, and inner
-   heading font-size hierarchy using pure ``pypdf`` text-matrix geometry.
+   heading font-size hierarchy using repo-bundled WOFF fonts normalized with ``USE_TYPO_METRICS`` so
+   Ubuntu, macOS, and Windows GitHub Actions runners produce deterministic pagination and pass every
+   production ``validate_pdf_pages`` / ``validate_pdf_structure_tags`` gate.
 """
 from __future__ import annotations
 
@@ -15,16 +20,22 @@ import io
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
+import time
 import unittest
+from unittest.mock import patch
 
+from fontTools.ttLib import TTFont
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import ArrayObject, DecodedStreamObject, DictionaryObject, NameObject, NumberObject
 
 from scripts import build_pdf, build_site
 
 ROOT = Path(__file__).resolve().parents[1]
+VENDOR_MATHJAX_DIR = ROOT / "scripts" / "vendor" / "mathjax-3.2.2"
+VENDOR_WOFF_DIR = VENDOR_MATHJAX_DIR / "output" / "chtml" / "fonts" / "woff-v2"
 
 # A4 geometry in physical PDF points (1 pt = 1/72 inch); @page margin in PDF_CSS is 16mm = 45.354 pt.
 A4_WIDTH_PT = 595.2756
@@ -32,38 +43,254 @@ A4_HEIGHT_PT = 841.8898
 PAGE_MARGIN_PT = 16.0 * 72.0 / 25.4  # 45.3543 pt
 PRINTABLE_HEIGHT_PT = A4_HEIGHT_PT - 2.0 * PAGE_MARGIN_PT  # 751.1811 pt
 
+PORTABLE_FIXTURE_EXTRA_CSS = """
+@font-face {
+  font-family: "OmniPortableSans";
+  src: url("../fonts/sans-reg.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: "OmniPortableSans";
+  src: url("../fonts/sans-bold.woff") format("woff");
+  font-weight: 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: "OmniPortableMono";
+  src: url("../fonts/mono-reg.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+}
+body, h1, h2, h3, h4, p, li, td, th, summary, details, blockquote,
+.cover, .cover *, .toc-page, .toc-page *, .book-end {
+  font-family: "OmniPortableSans" !important;
+  font-kerning: none;
+  font-synthesis: none;
+}
+body {
+  font-size: 15.5px;
+  line-height: 1.62;
+}
+code, pre, .tutorial-exercise-id {
+  font-family: "OmniPortableMono" !important;
+  font-synthesis: none;
+}
+mjx-container[jax="SVG"] svg text {
+  font-family: "OmniPortableSans" !important;
+}
+"""
+
+
+def _iter_chrome_candidates() -> list[str]:
+    """Return candidate Chrome/Chromium/Edge executables across Linux, macOS, and Windows."""
+    seen: set[str] = set()
+    candidates: list[str] = []
+
+    def _add(path_str: str | None) -> None:
+        if path_str and path_str not in seen:
+            seen.add(path_str)
+            candidates.append(path_str)
+
+    env_bin = os.environ.get("CHROME_BIN")
+    if env_bin:
+        _add(env_bin)
+    try:
+        _add(build_pdf.find_chrome())
+    except (SystemExit, OSError):
+        pass
+    for name in ("google-chrome", "chromium", "chromium-browser", "chrome", "msedge"):
+        _add(shutil.which(name))
+    if os.name == "nt":
+        for env_key, default_root in (
+            ("ProgramFiles", r"C:\Program Files"),
+            ("ProgramFiles(x86)", r"C:\Program Files (x86)"),
+            ("LocalAppData", ""),
+        ):
+            base = os.environ.get(env_key, default_root)
+            if not base:
+                continue
+            for rel in (
+                r"Google\Chrome\Application\chrome.exe",
+                r"Microsoft\Edge\Application\msedge.exe",
+            ):
+                _add(str(Path(base) / rel))
+    return candidates
+
 
 def _probe_runnable_chrome() -> str | None:
     """Return a Chrome/Chromium binary path if accessible and runnable in the current environment."""
-    try:
-        chrome = build_pdf.find_chrome()
-    except (SystemExit, OSError):
-        return None
-    with tempfile.TemporaryDirectory() as td:
-        html_p = Path(td) / "probe.html"
-        pdf_p = Path(td) / "probe.pdf"
-        prof_p = Path(td) / "prof"
-        prof_p.mkdir()
-        html_p.write_text("<!doctype html><html><body><p>ok</p></body></html>", encoding="utf-8")
-        cmd = [
-            chrome,
-            "--headless=new",
-            "--no-sandbox",
-            "--disable-gpu",
-            "--no-pdf-header-footer",
-            f"--user-data-dir={prof_p}",
-            f"--print-to-pdf={pdf_p}",
-            html_p.resolve().as_uri(),
-        ]
+    for chrome in _iter_chrome_candidates():
         try:
-            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=20)
+            if not Path(chrome).is_file():
+                continue
         except OSError:
-            return None
-        except subprocess.SubprocessError:
-            return None
-        if proc.returncode == 0 and pdf_p.is_file() and pdf_p.stat().st_size > 200:
-            return chrome
+            continue
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
+            html_p = Path(td) / "probe.html"
+            pdf_p = Path(td) / "probe.pdf"
+            prof_p = Path(td) / "prof"
+            prof_p.mkdir()
+            html_p.write_text("<!doctype html><html><body><p>ok</p></body></html>", encoding="utf-8")
+            cmd = [
+                chrome,
+                "--headless=new",
+                "--no-sandbox",
+                "--disable-gpu",
+                "--no-first-run",
+                "--no-default-browser-check",
+                "--no-pdf-header-footer",
+                f"--user-data-dir={prof_p}",
+                f"--print-to-pdf={pdf_p}",
+                html_p.resolve().as_uri(),
+            ]
+            try:
+                proc = subprocess.run(cmd, capture_output=True, text=True, timeout=25)
+            except (OSError, subprocess.SubprocessError):
+                continue
+            if proc.returncode == 0 and pdf_p.is_file() and pdf_p.stat().st_size > 200:
+                return chrome
     return None
+
+
+def _print_pdf_with_chrome_portable(
+    chrome_bin: str,
+    html_path: Path,
+    pdf_path: Path,
+    *,
+    timeout_sec: int = 120,
+) -> None:
+    """Run headless Chrome with production tagged-PDF flags and Windows-safe temp/pipe cleanup."""
+    with tempfile.TemporaryDirectory(prefix="chrome-pdf-profile-", ignore_cleanup_errors=True) as udd:
+        cmd = [
+            chrome_bin,
+            "--headless=new",
+            "--disable-gpu",
+            "--no-sandbox",
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--allow-file-access-from-files",
+            f"--user-data-dir={udd}",
+            "--no-pdf-header-footer",
+            "--export-tagged-pdf",
+            "--timeout=1500000",
+            "--virtual-time-budget=120000",
+            f"--print-to-pdf={pdf_path}",
+            html_path.resolve().as_uri(),
+        ]
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        start = time.monotonic()
+        last_size = -1
+        stable_since: float | None = None
+        try:
+            while True:
+                rc = proc.poll()
+                if rc is not None:
+                    if rc != 0:
+                        err = (proc.stderr.read() if proc.stderr else b"").decode("utf-8", "replace")
+                        raise RuntimeError(f"Chrome exited with {rc}: {err[:500]}")
+                    break
+                if pdf_path.is_file():
+                    size = pdf_path.stat().st_size
+                    if size > 1024 and size == last_size:
+                        if stable_since is None:
+                            stable_since = time.monotonic()
+                        elif time.monotonic() - stable_since >= 8.0:
+                            proc.terminate()
+                            try:
+                                proc.wait(timeout=5)
+                            except subprocess.TimeoutExpired:
+                                proc.kill()
+                                proc.wait(timeout=5)
+                            break
+                    else:
+                        last_size = size
+                        stable_since = None
+                if time.monotonic() - start > timeout_sec:
+                    proc.kill()
+                    proc.wait(timeout=5)
+                    raise TimeoutError(f"Chrome print-to-pdf timed out after {timeout_sec}s")
+                time.sleep(0.25)
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+                try:
+                    proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    pass
+            if proc.stdout is not None:
+                proc.stdout.close()
+            if proc.stderr is not None:
+                proc.stderr.close()
+    if not pdf_path.is_file() or pdf_path.stat().st_size < 1024:
+        raise RuntimeError("Chrome produced missing or empty PDF")
+    with pdf_path.open("rb") as stream:
+        if stream.read(5) != b"%PDF-":
+            raise RuntimeError("Chrome output is not a PDF")
+        stream.seek(-1024, os.SEEK_END)
+        if not stream.read().rstrip().endswith(b"%%EOF"):
+            raise RuntimeError("Chrome returned a truncated PDF")
+
+
+def _materialize_portable_fixture_fonts(font_dir: Path) -> None:
+    """Build OS-independent WOFF web fonts from repo-bundled MathJax WOFFs with unified vertical metrics.
+
+    MathJax TeX WOFFs ship with ``hhea``/``OS/2`` ascender=30, descender=-30 for math baseline boxes,
+    which yields 0-height HTML ``<a>`` bounding boxes if used raw as document body fonts. Setting
+    explicit ``0.80 * upm`` / ``-0.20 * upm`` vertical metrics with ``USE_TYPO_METRICS`` (bit 7) and
+    aliasing ``U+00B7``/``U+007C`` used in the cover banner guarantees 100% embedded glyph coverage
+    and identical line metrics across FreeType (Linux), CoreText (macOS), and DirectWrite (Windows).
+    """
+    font_dir.mkdir(parents=True, exist_ok=True)
+    specs = (
+        ("MathJax_SansSerif-Regular.woff", "sans-reg.woff"),
+        ("MathJax_SansSerif-Bold.woff", "sans-bold.woff"),
+        ("MathJax_Typewriter-Regular.woff", "mono-reg.woff"),
+    )
+    for src_name, dst_name in specs:
+        dst_path = font_dir / dst_name
+        if dst_path.is_file():
+            continue
+        with TTFont(VENDOR_WOFF_DIR / src_name) as tt:
+            tt.flavor = "woff"
+            upm = int(tt["head"].unitsPerEm)
+            asc = int(round(0.80 * upm))
+            desc = int(round(0.20 * upm))
+            tt["hhea"].ascent = asc
+            tt["hhea"].descent = -desc
+            tt["hhea"].lineGap = 0
+            tt["OS/2"].sTypoAscender = asc
+            tt["OS/2"].sTypoDescender = -desc
+            tt["OS/2"].sTypoLineGap = 0
+            tt["OS/2"].usWinAscent = asc
+            tt["OS/2"].usWinDescent = desc
+            tt["OS/2"].fsSelection |= 1 << 7  # USE_TYPO_METRICS
+            dot_glyph: str | None = None
+            bar_glyph: str | None = None
+            for tbl in tt["cmap"].tables:
+                if tbl.isUnicode():
+                    dot_glyph = dot_glyph or tbl.cmap.get(0x22C5) or tbl.cmap.get(ord("."))
+                    bar_glyph = bar_glyph or tbl.cmap.get(ord("|")) or tbl.cmap.get(ord("I"))
+            for tbl in tt["cmap"].tables:
+                if tbl.isUnicode():
+                    if dot_glyph and 0x00B7 not in tbl.cmap:
+                        tbl.cmap[0x00B7] = dot_glyph
+                    if bar_glyph and 0x007C not in tbl.cmap:
+                        tbl.cmap[0x007C] = bar_glyph
+            tt.save(dst_path)
+
+
+def _stage_vendor_scripts(work_dir: Path) -> None:
+    """Expose ``../scripts/vendor/mathjax-3.2.2`` to staged HTML without requiring Windows symlink privilege."""
+    scripts_link = work_dir / "scripts"
+    if scripts_link.exists():
+        return
+    try:
+        os.symlink(ROOT / "scripts", scripts_link, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        dst_vendor = scripts_link / "vendor" / "mathjax-3.2.2"
+        dst_vendor.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(VENDOR_MATHJAX_DIR, dst_vendor)
 
 
 def _locate_text_spans(reader: PdfReader) -> list[tuple[int, float, float, str]]:
@@ -393,6 +620,36 @@ class TestPhase2Batch0PdfCompact(unittest.TestCase):
         self.assertAlmostEqual(sum_span[2], 9.0, places=2)
         self.assertAlmostEqual(h_span[2], 9.495, places=2)
 
+    def test_portable_fixture_fonts_and_windows_no_symlink_fallback(self) -> None:
+        """Verify repo-bundled WOFF fixture normalization and unprivileged Windows vendor staging."""
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
+            work = Path(td)
+            font_dir = work / "fonts"
+            _materialize_portable_fixture_fonts(font_dir)
+
+            required_sans = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?()-+/=[]'\"&|%_#—–· "
+            for fname, expected_weight in (("sans-reg.woff", 400), ("sans-bold.woff", 700)):
+                with TTFont(font_dir / fname) as tt:
+                    self.assertEqual(tt.flavor, "woff")
+                    self.assertEqual(tt["OS/2"].usWeightClass, expected_weight)
+                    self.assertTrue(bool(tt["OS/2"].fsSelection & (1 << 7)), "USE_TYPO_METRICS must be enabled")
+                    self.assertEqual(tt["hhea"].ascent, 800)
+                    self.assertEqual(tt["hhea"].descent, -200)
+                    self.assertEqual(tt["OS/2"].sTypoAscender, 800)
+                    self.assertEqual(tt["OS/2"].sTypoDescender, -200)
+                    self.assertEqual(tt["OS/2"].usWinAscent, 800)
+                    self.assertEqual(tt["OS/2"].usWinDescent, 200)
+                    cmap = tt.getBestCmap() or {}
+                    missing = [ch for ch in required_sans if ord(ch) not in cmap]
+                    self.assertEqual(missing, [], f"{fname} missing cover/colophon glyphs: {missing}")
+
+            with patch("os.symlink", side_effect=OSError("WinError 1314 simulated")):
+                _stage_vendor_scripts(work)
+            self.assertTrue((work / "scripts" / "vendor" / "mathjax-3.2.2" / "tex-svg.js").is_file())
+            self.assertTrue(
+                (work / "scripts" / "vendor" / "mathjax-3.2.2" / "sre" / "mathmaps" / "en.json").is_file()
+            )
+
     def _render_synthetic_monograph(
         self,
         work_dir: Path,
@@ -402,7 +659,11 @@ class TestPhase2Batch0PdfCompact(unittest.TestCase):
         tag: str = "case",
     ) -> tuple[Path, PdfReader, int]:
         assert self.runnable_chrome is not None
-        chap_dir = work_dir / f"chapters_{tag}"
+        _materialize_portable_fixture_fonts(work_dir / "fonts")
+        _stage_vendor_scripts(work_dir)
+
+        tree_root = work_dir / f"tree_{tag}"
+        chap_dir = tree_root / "chapters_en"
         chap_dir.mkdir(parents=True, exist_ok=True)
         (chap_dir / "01_compact_test.md").write_text(chapter_md, encoding="utf-8")
         manifest = {
@@ -420,9 +681,9 @@ class TestPhase2Batch0PdfCompact(unittest.TestCase):
                     "topic_no": 1,
                     "file": "01_compact_test.md",
                     "html": "01_compact_test.html",
-                    "title_zh": "第 1 章 · 测试",
+                    "title_zh": "Chapter 1 Compact Test",
                     "title_en": "Chapter 1 Compact Test",
-                    "part_zh": "第一部分",
+                    "part_zh": "Part I",
                     "part_en": "Part I",
                     "authored": True,
                 }
@@ -434,21 +695,19 @@ class TestPhase2Batch0PdfCompact(unittest.TestCase):
 
         stage_dir = work_dir / "stage"
         stage_dir.mkdir(exist_ok=True)
-        scripts_link = work_dir / "scripts"
-        if not scripts_link.exists():
-            os.symlink(ROOT / "scripts", scripts_link)
 
-        orig_src = build_pdf.SRC
+        orig_root = build_pdf.ROOT
         orig_css = build_pdf.PDF_CSS
         try:
-            build_pdf.SRC = chap_dir
+            build_pdf.ROOT = tree_root
             if css_override is not None:
                 build_pdf.PDF_CSS = css_override
             html_text, outline = build_pdf.build_combined_html_for_edition(
                 "2026-12-21",
                 manifest,
-                english=False,
+                english=True,
                 digest="b0cafefeed12",
+                extra_css=PORTABLE_FIXTURE_EXTRA_CSS,
             )
             identity = build_pdf.html_input_identity(html_text.encode("utf-8"))
 
@@ -457,7 +716,7 @@ class TestPhase2Batch0PdfCompact(unittest.TestCase):
             fin_pdf = stage_dir / f"{tag}_final.pdf"
             html_path.write_text(html_text, encoding="utf-8")
 
-            build_pdf.print_pdf_with_chrome(html_path, raw_pdf, timeout_sec=120)
+            _print_pdf_with_chrome_portable(self.runnable_chrome, html_path, raw_pdf, timeout_sec=120)
             stats = build_pdf.postprocess_and_validate_pdf(
                 raw_pdf,
                 fin_pdf,
@@ -465,12 +724,14 @@ class TestPhase2Batch0PdfCompact(unittest.TestCase):
                 outline=outline,
                 identity=identity,
                 manifest=manifest,
-                lang="zh-CN",
+                lang="en-US",
+                creator_tool="scripts/build_pdf_en.py",
+                expected_font_size=15.5,
                 min_pages=1,
             )
             return fin_pdf, PdfReader(io.BytesIO(fin_pdf.read_bytes())), int(stats["pages"]["pages"])
         finally:
-            build_pdf.SRC = orig_src
+            build_pdf.ROOT = orig_root
             build_pdf.PDF_CSS = orig_css
 
     def test_live_chromium_open_compact_eliminates_blank_page_orphan_lead_and_h4_inversion(self) -> None:
@@ -481,48 +742,69 @@ class TestPhase2Batch0PdfCompact(unittest.TestCase):
         self.assertNotIn("::details-content", legacy_css)
         self.assertNotIn("tutorial-compact-short-lead", legacy_css)
 
+        closing_tail = (
+            "Closing monograph verification summary confirming deterministic cross-platform "
+            "pagination, structural PDF/UA accessibility tags, and colophon placement."
+        )
+
+        # Case A sits dead-center in a 5-paragraph (150 pt) hysteresis window (na=13 in {11..15}):
+        # short (<35% page width) 1-line steps never wrap across DPIs, and every glyph is embedded
+        # from repo-bundled OmniPortableSans WOFFs with USE_TYPO_METRICS.
         filler_a = "\n\n".join(
-            f"单行精确步进填充句：采样率 24 kHz 与帧率 12.5 Hz 的流式编解码器状态同步验证。 ({i})"
+            f"Deterministic single-line step {i:02d} for compact flow."
             for i in range(1, 14)
         )
         long_compact_para = "PARA_A_START " + " ".join(
-            ["深度评测方法论综述段落：在跨模态基准选型中，必须同时核查训练集哈希去重、解码温度固定、信噪比分层采样、说话人性别均衡、声码器重合成伪影隔离以及四层开源商用许可证的传染边界。"]
-            * 9
+            [
+                "This multi-sentence benchmark methodology paragraph verifies hash deduplication, "
+                "fixed temperature decoding, stratified SNR sampling, speaker balance, vocoder "
+                "artifact isolation, and four-tier open-source license boundaries across tracks."
+            ]
+            * 11
         )
-        row_cell = "；".join(["包含声学前端采样率对齐、室温混响衰减控制、流式块大小锁定与解码温度固定"] * 4)
-        table_rows = "\n".join(f"| System-Row-{r} | {row_cell} |" for r in range(1, 10))
+        row_cell = " ".join(
+            [
+                "Includes 24 kHz frontend alignment, reverberation decay control, streaming chunk "
+                "size locking, fixed temperature decoding, and four-tier license verification."
+            ]
+            * 3
+        )
+        table_rows = "\n".join(f"| Track-Row-{r:02d} | {row_cell} |" for r in range(1, 9))
         md_case_a = (
-            "# 第 1 章 · 测试\n\n"
+            "# Chapter 1 Compact Layout Test\n\n"
             f"{filler_a}\n\n"
             '<details class="optional-deepdive" data-pdf-mode="open-compact">\n'
-            "<summary>📚 SUM_A：长方法论综述紧接宽行评测矩阵（测试大面积空白页）</summary>\n\n"
+            "<summary>SUM_A: Long Methodology Paragraph Before Wide Benchmark Matrix</summary>\n\n"
             f"{long_compact_para}\n\n"
-            "| 评测维度与代表系统 | 详细实验协议、混杂变量控制与四层商用许可证复核长文本说明 |\n|---|---|\n"
+            "| Evaluation Track | Experimental Protocol and Confounder Control Details |\n|---|---|\n"
             f"{table_rows}\n\n"
-            "</details>\n"
+            "</details>\n\n"
+            f"{closing_tail}\n"
         )
 
+        # Case B sits dead-center in a 3-paragraph (90 pt) hysteresis window (nb=21 in {20..22}):
         filler_b = "\n\n".join(
-            f"单行精确步进填充句：采样率 24 kHz 与帧率 12.5 Hz 的流式编解码器状态同步验证。 ({i})"
+            f"Deterministic single-line step {i:02d} for compact flow."
             for i in range(1, 22)
         )
         inner_paras_b = "\n\n".join(
-            f"紧凑推导段落 {k}：验证 Hann 窗四倍重叠相加常数包络恒等式与因果边界无泄漏。"
-            for k in range(1, 14)
+            f"Compact derivation step {k:02d}: verifies four-fold Hann overlap-add envelope unity."
+            for k in range(1, 15)
         )
         md_case_b = (
-            "# 第 1 章 · 测试\n\n"
+            "# Chapter 1 Compact Layout Test\n\n"
             f"{filler_b}\n\n"
-            "**OUTER_LEAD_B 扩展推导与六大赛道完整榜单明细如下**：\n\n"
+            "**OUTER_LEAD_B: Extended closed-form derivation and leaderboard drawer below:**\n\n"
             '<details class="optional-deepdive" data-pdf-mode="open-compact">\n'
-            "<summary>📚 SUM_B：折叠榜单快照与推导抽屉</summary>\n\n"
-            "#### H4_B 第一步：闭式方差与边界条件\n\n"
+            "<summary>SUM_B: Compact Variance Derivation Drawer</summary>\n\n"
+            "#### H4_B Step 1: Closed-Form Uniform Quantization Variance\n\n"
             "$$\\sigma_e^2 = \\frac{\\Delta^2}{12} \\tag{1-1}$$\n\n"
             f"{inner_paras_b}\n\n"
-            "</details>\n"
+            "</details>\n\n"
+            f"{closing_tail}\n"
         )
 
-        with tempfile.TemporaryDirectory() as td:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
             work = Path(td)
             _pdf_a_before, reader_a_before, pages_a_before = self._render_synthetic_monograph(
                 work, md_case_a, css_override=legacy_css, tag="case_a_before"
