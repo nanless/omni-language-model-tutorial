@@ -460,7 +460,7 @@ def make_fig89_concept_stft_uncertainty() -> Path:
 
     configs = [
         (
-            "① (a) 短窗 N=128 (8 ms)\n时间敏锐 · 频率模糊",
+            "① (a) 短窗 $N_{\\mathrm{win}}=80$ (5 ms)\n时间敏锐 · 频率模糊",
             8,
             3,
             PALETTE["rust"],
@@ -469,7 +469,7 @@ def make_fig89_concept_stft_uncertainty() -> Path:
             "锁定爆破音 /p/ 瞬态起音（竖虚线）\n基频谐波混叠，音高难分辨",
         ),
         (
-            "② (b) 标准窗 N=400 (25 ms)\n时频折中 · 共振峰平衡",
+            "② (b) 标准窗 $N_{\\mathrm{win}}=400$ (25 ms)\n时频折中 · 共振峰平衡",
             4,
             6,
             PALETTE["teal"],
@@ -478,13 +478,13 @@ def make_fig89_concept_stft_uncertainty() -> Path:
             "Whisper / HuBERT / Mel 黄金窗长\n兼顾音素转移与共振峰结构",
         ),
         (
-            "③ (c) 长窗 N=2048 (128 ms)\n频率极细 · 时间拖尾",
+            "③ (c) 长窗 $N_{\\mathrm{win}}=1024$ (64 ms)\n频率极细 · 时间拖尾",
             2,
             12,
             PALETTE["blue"],
             TINTS["blue"],
             0.84,
-            "清晰分离 200 Hz 谐波（横虚线）\n瞬态起音在时间轴严重涂抹",
+            "清晰分离低频基频谐波（横虚线）\n瞬态起音在时间轴严重涂抹",
         ),
     ]
 
@@ -588,7 +588,7 @@ def make_fig89_concept_stft_uncertainty() -> Path:
         0.10,
         11.28,
         0.80,
-        "多分辨率 STFT（MR-STFT）：(1, 16000) → (201, 100)，声码器同时叠加 N ∈ {128, 256, 512, 1024, 2048} 兼顾瞬态与谐波",
+        "多分辨率 STFT（MR-STFT）：(1, 16000) → (201, 100) [N_fft=400, H=160]，声码器叠加 N ∈ {128..2048} 兼顾瞬态与谐波",
         fc=PALETTE["bg"],
         ec=PALETTE["teal"],
         lw=1.05,
@@ -790,7 +790,10 @@ def make_fig91_concept_rvq_fsq_geometry() -> Path:
         2.78, 1.38, "$q_2 = e_2$（残差）", color=PALETTE["teal"], fontsize=8.1, zorder=6,
         bbox={"boxstyle": "round,pad=0.14", "facecolor": "#FFFFFF", "edgecolor": "none", "alpha": 0.88},
     )
-    ax.text(3.22, 1.88, "$q_3$", color=PALETTE["ochre"], fontsize=8.3, fontweight=600, zorder=6)
+    ax.text(
+        3.32, 1.98, "$q_3$", color=PALETTE["ochre"], fontsize=8.3, fontweight=600, zorder=7,
+        bbox={"boxstyle": "round,pad=0.10", "facecolor": "#FFFFFF", "edgecolor": "none", "alpha": 0.90},
+    )
     ax.annotate(
         "$z_e \\approx q_1 + q_2 + q_3$",
         xy=tuple(z),
@@ -1265,7 +1268,7 @@ def make_fig95_concept_waveform_to_llm_chain() -> Path:
             "50 Hz (320×)",
             "④ 音频编码器",
             "$(B, 500, d_a)$",
-            "20 ms 步长潜帧\nWhisper / WavLM",
+            "20 ms 步长潜帧\nWhisper / w2v-BERT",
             TINTS["teal"],
             PALETTE["teal"],
         ),
@@ -1400,7 +1403,7 @@ def make_fig96_concept_ssl_masking_hubert_beats() -> Path:
 
     draw_box(
         ax, 0.40, 1.44, 3.80, 0.88,
-        "双向 Transformer → 掩码位预测\n离线 k-means 簇标签 (交叉熵 L_CE)",
+        "双向 Transformer → 掩码位预测\n离线 k-means 簇标签 (交叉熵 $\\mathcal{L}_{\\mathrm{CE}}$)",
         fc="#FFFFFF", ec=PALETTE["blue"], lw=0.95, fontsize=7.7, rounding=0.07, zorder=4,
     )
     draw_box(
@@ -1484,7 +1487,7 @@ def make_fig96_concept_ssl_masking_hubert_beats() -> Path:
             )
             ax.add_patch(rect)
     ax.text(9.58, 3.44, "$f$", ha="center", va="center", fontsize=7.8, color=PALETTE["muted"], zorder=5)
-    ax.text(11.30, 2.78, "16×16 Mel 块 → (B, N_p, D)", ha="center", va="center", fontsize=7.5, color=PALETTE["muted"], zorder=5)
+    ax.text(11.30, 2.78, "16×16 Mel 块 $\\to (B, N_p, D)$", ha="center", va="center", fontsize=7.5, color=PALETTE["muted"], zorder=5)
 
     draw_arrow(ax, (11.30, 2.63), (11.30, 2.38), color=PALETTE["ochre"], lw=1.3, zorder=6)
     draw_box(
@@ -1539,7 +1542,7 @@ def make_fig97_concept_five_adapters() -> Path:
             5.68,
             "③ 窗口 Q-Former",
             "Window Q-Former",
-            "$N_q$ 查询交叉注意\n$(B,500,d_a) \\to (B,30,d)$\n~30 token (~3 Hz)",
+            "$N_q=1$ 单窗查询注意\n$(B,500,d_a) \\to (B,30,d)$\n~30 token (~3 Hz)",
             "SALMONN\n极低 token · 弱对齐",
             TINTS["ochre"],
             PALETTE["ochre"],
@@ -1590,12 +1593,11 @@ def make_fig97_concept_five_adapters() -> Path:
                 ax.add_patch(Rectangle((kx - 0.17, vy + 0.34), 0.34, 0.22, facecolor=ec, edgecolor="#111111", lw=0.5, alpha=0.85, zorder=5))
             ax.text(vx + vw / 2.0, vy + 0.08, "步长 s 卷积核", ha="center", va="bottom", fontsize=7.5, color=ec, zorder=6)
         elif idx == 2:
-            draw_box(ax, vx + 0.12, vy + 0.84, vw - 0.24, 0.28, "窗口声学帧 W", fc=TINTS["ochre"], ec=ec, lw=0.85, fontsize=7.5, rounding=0.04, zorder=5)
-            for qi in range(3):
-                qx = vx + 0.22 + qi * 0.68
-                draw_box(ax, qx, vy + 0.14, 0.52, 0.30, f"$Q_{qi+1}$", fc=ec, ec=ec, lw=0.7, fontsize=7.6, text_color="#FFFFFF", rounding=0.04, zorder=5)
-                for ax_t in (vx + 0.44, vx + 1.11, vx + 1.78):
-                    ax.plot([qx + 0.26, ax_t], [vy + 0.46, vy + 0.82], color=ec, lw=0.65, alpha=0.65, zorder=4)
+            draw_box(ax, vx + 0.12, vy + 0.84, vw - 0.24, 0.28, "窗口帧 $W=17$", fc=TINTS["ochre"], ec=ec, lw=0.85, fontsize=7.5, rounding=0.04, zorder=5)
+            qx = vx + 0.50
+            draw_box(ax, qx, vy + 0.14, 1.22, 0.30, "$Q_1$ ($N_q=1$)", fc=ec, ec=ec, lw=0.7, fontsize=7.6, text_color="#FFFFFF", rounding=0.04, zorder=5)
+            for ax_t in (vx + 0.34, vx + 0.85, vx + 1.37, vx + 1.88):
+                ax.plot([qx + 0.61, ax_t], [vy + 0.46, vy + 0.82], color=ec, lw=0.85, alpha=0.75, zorder=4)
         elif idx == 3:
             heights = [0.09, 0.36, 0.44, 0.08, 0.07, 0.40, 0.46, 0.11]
             bw = 0.19
@@ -2239,7 +2241,7 @@ def make_fig103_concept_tmrope_3d_cube() -> Path:
     ax2 = fig.add_subplot(1, 2, 2)
     fig.subplots_adjust(wspace=0.10, top=0.86, bottom=0.04, left=0.02, right=0.98)
     fig.suptitle(
-        "3D 时间对齐多模态旋转位置编码 (TMRoPE) 坐标几何与 2 s 交错协议",
+        "Qwen2.5-Omni 3D 时间对齐旋转位置编码 (TMRoPE) 坐标几何与 2 s 交错协议",
         fontsize=11.2,
         y=0.96,
         color=PALETTE["ink"],
@@ -2288,7 +2290,7 @@ def make_fig103_concept_tmrope_3d_cube() -> Path:
     draw_box(ax2, 0.20, 3.80, 10.20, 1.82, "", fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.25, rounding=0.10, zorder=2)
     ax2.text(
         5.30, 5.38,
-        "单注意力头旋转分解（$d_h = 128 \\to 64$ 对，分段 [16, 24, 24]）",
+        "Qwen2.5-Omni 单头旋转分解（$d_h = 128 \\to 64$ 对，分段 [16, 24, 24]）",
         ha="center", va="center", fontsize=8.2, color=PALETTE["blue"], fontweight="semibold", zorder=4,
     )
     draw_box(ax2, 0.44, 4.72, 2.74, 0.46, "$R_T(p_t)$ · 32维 (16对)", fc=PALETTE["blue"], ec=PALETTE["blue"], lw=0.8, fontsize=7.5, text_color="#FFFFFF", rounding=0.05, zorder=4)

@@ -960,7 +960,7 @@ def make_fig109_concept_podcast_dialogue_prosody() -> Path:
     # B Main Reply + Laughter overlapping A1 tail & A2 start
     draw_box(ax, 5.58, 0.92, 4.92, 0.42, "", fc=TINTS["rust"], ec=PALETTE["rust"], lw=1.05, rounding=0.06, alpha=0.92, zorder=4)
     draw_wave_segment(ax, 5.68, 10.40, 1.05, 0.08, PALETTE["rust"], cycles=11.0, phase=0.8, lw=0.95, zorder=5)
-    ax.text(8.04, 1.23, "B1：(laughs)“听说了！延迟才 160 ms！”", ha="center", va="center", fontsize=7.6, color=PALETTE["ink"], zorder=6)
+    ax.text(8.04, 1.23, "B1：（笑声）“听说了！延迟才 160 ms！”", ha="center", va="center", fontsize=7.6, color=PALETTE["ink"], zorder=6)
 
     # Bottom smooth entrained F0 pitch contour ribbon (y = 0.50..0.80) with clean margin above bottom label!
     ax.text(0.42, 0.64, "协同 F0 曲线", ha="left", va="center", fontsize=7.6, color=PALETTE["teal"], zorder=5)
@@ -1047,9 +1047,9 @@ def make_fig110_concept_lalm_caption_aqa() -> Path:
     # ③ Middle: Order-Preserving Projector (500 frames -> 125 tokens)
     draw_header_card(ax, 6.36, 1.12, 1.76, 2.98, "③ 保序投影", ec=PALETTE["ochre"], fc=TINTS["ochre"], header_h=0.40, title_fs=8.1)
     ax.text(7.24, 3.44, "500 帧 (50 Hz)", ha="center", va="center", fontsize=7.5, color=PALETTE["muted"], zorder=5)
-    draw_frame_strip(ax, 6.52, 3.04, 1.44, 0.24, 6, "#FFFFFF", PALETTE["ochre"], gap=0.025, zorder=5)
+    draw_frame_strip(ax, 6.48, 3.04, 1.52, 0.24, 8, "#FFFFFF", PALETTE["ochre"], gap=0.020, zorder=5)
     draw_arrow(ax, (7.24, 3.00), (7.24, 2.70), color=PALETTE["ochre"], lw=1.4, head_length=4.2, head_width=2.6)
-    draw_frame_strip(ax, 6.62, 2.40, 1.24, 0.24, 3, "#F1DFB6", PALETTE["ochre"], gap=0.04, zorder=5)
+    draw_frame_strip(ax, 6.76, 2.40, 0.96, 0.24, 2, "#F1DFB6", PALETTE["ochre"], gap=0.06, zorder=5)
     ax.text(7.24, 2.18, "125 帧 (12.5 Hz)", ha="center", va="center", fontsize=7.5, color=PALETTE["ochre"], zorder=5)
     ax.text(7.24, 1.62, "帧拼接 MLP / 卷积\n严格保序供定位",
             ha="center", va="center", fontsize=7.5, color=PALETTE["ink"], linespacing=1.30, zorder=5)
@@ -1672,7 +1672,7 @@ def make_fig115_concept_sam_audio_dual_stem() -> Path:
     )
     draw_box(
         ax, 0.34, 0.46, 2.46, 1.06,
-        "文本描述 (Text)\n“扣出敲键盘声”\n→ T5 (Cross-Attn)",
+        "文本描述 (Text)\n“抠出敲键盘声”\n→ T5 (Cross-Attn)",
         fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.1, fontsize=7.5, rounding=0.07, zorder=4,
     )
 

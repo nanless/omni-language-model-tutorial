@@ -346,7 +346,7 @@ def make_fig116_concept_l0_l3_duplex_levels() -> Path:
     draw_arrow(ax, (1.88, 1.94), (3.00, 1.94), color=PALETTE["blue"], lw=1.45)
     ax.text(2.38, 2.13, "① VAD 起音", ha="center", va="center", fontsize=7.6, color=PALETTE["blue"], fontweight=600)
     draw_arrow(ax, (3.00, 1.62), (1.88, 1.62), color=PALETTE["slate"], lw=1.2, ls="--")
-    ax.text(2.44, 1.43, "静音超时", ha="center", va="center", fontsize=7.5, color=PALETTE["slate"])
+    ax.text(2.44, 1.32, "静音超时\n(扩展预留)", ha="center", va="center", fontsize=7.3, color=PALETTE["slate"], linespacing=1.18)
 
     # LISTEN -> WAIT (upper arrow) and WAIT -> LISTEN (lower return arrow, explicitly fixed!)
     draw_arrow(ax, (4.80, 2.02), (5.92, 2.16), color=PALETTE["ochre"], lw=1.45)
@@ -400,8 +400,9 @@ def make_fig117_concept_moshi_minicpm_tdm() -> Path:
                                lw=0.6, ls=":", alpha=0.8, zorder=2))
         ax.text(tx + 0.37, 4.70, rf"$t={i+1}$", ha="center", va="center", fontsize=7.6, color=PALETTE["muted"], zorder=4)
         draw_box(ax, tx, 4.14, 0.74, 0.42, rf"$U_{i+1}$", fc=TINTS["blue"], ec=PALETTE["blue"], lw=0.95, fontsize=8.0, rounding=0.05)
-        txt_lbl = ["<pad>", "好", "呀", "<pad>", "我"][i]
-        draw_box(ax, tx, 3.46, 0.74, 0.42, txt_lbl, fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=0.95, fontsize=7.8, rounding=0.05)
+        txt_lbl = ["<PAD>", "好", "的", "<PAD>", "我"][i]
+        draw_box(ax, tx, 3.46, 0.74, 0.42, txt_lbl, fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=0.95,
+                 fontsize=7.4 if txt_lbl == "<PAD>" else 7.8, rounding=0.05)
         draw_box(ax, tx, 2.54, 0.74, 0.42, rf"$S_{i+1}$", fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.95, fontsize=8.0, rounding=0.05)
 
     # Clean diagonal 1-step offset arrow in wide vertical corridor (y=2.98..3.44), label placed cleanly to the RIGHT!
@@ -1065,7 +1066,7 @@ def make_fig123_concept_audio_rl_taxonomy() -> Path:
     for k, (gy, gcol) in enumerate([(2.44, PALETTE["teal"]), (2.22, PALETTE["slate"]), (2.00, PALETTE["teal"]), (1.78, PALETTE["rust"])]):
         draw_arrow(ax, (7.08, 2.21), (7.48, gy), color=gcol, lw=1.1, style="-|>,head_length=3.2,head_width=2.0", zorder=6)
         ax.add_patch(Rectangle((7.50, gy - 0.06), 0.46, 0.12, fc=gcol, ec="none", alpha=0.85, zorder=5))
-    draw_box(ax, 8.08, 1.88, 0.90, 0.64, r"组归一化" + "\n" + r"$\hat{A}_j + k_3$", fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.9, fontsize=7.4, zorder=5)
+    draw_box(ax, 8.08, 1.88, 0.90, 0.64, r"组归一化" + "\n" + r"$\hat{A}_j - \beta k_3$", fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.9, fontsize=7.4, zorder=5)
     ax.text(7.69, 1.44, "省 Critic · 须防零方差坍塌", ha="center", va="center", fontsize=7.4, color=PALETTE["ink"], zorder=5)
 
     draw_box(ax, 9.32, 1.18, 2.94, 1.96, "", fc="#FFFFFF", ec=PALETTE["blue"], lw=1.35, rounding=0.10, zorder=4)
@@ -1197,7 +1198,10 @@ def make_fig124_concept_duplexpo_mgrd_windows() -> Path:
              fc="#FFFFFF", ec=PALETTE["teal"], lw=1.15, fontsize=7.7, text_color=PALETTE["teal"], fontweight=600, rounding=0.06, zorder=5)
     # Feedback loop arrow from formula back to policy pi_theta
     draw_arrow(ax, (7.39, 2.22), (7.39, 2.36), color=PALETTE["teal"], lw=1.5, style="-|>,head_length=4.2,head_width=2.6", zorder=6)
-    ax.plot([11.54, 11.54], [2.46, 2.22], color=PALETTE["teal"], lw=1.4, zorder=5)
+    ax.plot([12.44, 12.53], [3.77, 3.77], color=PALETTE["teal"], lw=1.4, zorder=5)
+    ax.plot([12.44, 12.53], [3.23, 3.23], color=PALETTE["teal"], lw=1.4, zorder=5)
+    ax.plot([12.53, 12.53, 12.05], [3.77, 2.33, 2.33], color=PALETTE["teal"], lw=1.4, zorder=5)
+    draw_arrow(ax, (12.05, 2.33), (12.05, 2.21), color=PALETTE["teal"], lw=1.4, style="-|>,head_length=3.8,head_width=2.3", zorder=6)
 
     draw_box(ax, 6.70, 0.38, 5.74, 1.14,
              "双重门控与 RLVR 闭环收益（反讽案例见第 7 章图 111）：\n"
@@ -1376,7 +1380,7 @@ def make_fig127_concept_llamacpp_omni_sliding_kv() -> Path:
 
     # Left panel (a): 3-Thread Async Lock-Free Pipeline + Enlarged Gantt
     draw_box(ax, 0.18, 0.22, 6.08, 5.72, "", fc=PALETTE["bg"], ec=PALETTE["teal"], lw=1.3, rounding=0.10)
-    draw_box(ax, 0.34, 5.44, 5.76, 0.38, "(a) 三线程无锁流水线队列与重叠执行甘特图",
+    draw_box(ax, 0.34, 5.44, 5.76, 0.38, "(a) 三线程异步互斥队列与重叠执行甘特图",
              fc=PALETTE["teal"], ec=PALETTE["teal"], lw=0.8, fontsize=8.8, text_color="#FFFFFF", rounding=0.06, fontweight=600)
 
     # 3 crisp horizontal stage boxes + lock-free ring queues
@@ -1416,7 +1420,7 @@ def make_fig127_concept_llamacpp_omni_sliding_kv() -> Path:
 
     draw_box(ax, 0.38, 0.38, 5.66, 0.78,
              "端侧实测：M4 Max 首包 < 650 ms · RTX 4090 < 550 ms\n"
-             "（异构比特分配见图 126：LLM Q4_K_M / Talker Q8 / 声码 F16）",
+             "（异构示意：LLM Q4_K_M / Talker Q8 / 声码 F16；原则见图 126）",
              fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.95, fontsize=8.0, ha="left", pad_x=0.14)
 
     # Right panel (b): 4000 / 3500 Sliding KV Cache + RoPE Shift
@@ -1436,7 +1440,7 @@ def make_fig127_concept_llamacpp_omni_sliding_kv() -> Path:
     ax.plot([7.35, 7.35], [4.20, 2.96], color=PALETTE["blue"], lw=1.3, ls=":", zorder=4)
     draw_arrow(ax, (9.44, 4.20), (8.04, 2.96), color=PALETTE["rust"], lw=1.6, ls="--", zorder=5)
     draw_arrow(ax, (12.42, 4.20), (11.02, 2.96), color=PALETTE["rust"], lw=1.6, ls="--", zorder=5)
-    ax.text(10.22, 3.58, "kv_cache_seq_add(pos -= 500)", ha="center", va="center", fontsize=8.2, fontweight=600,
+    ax.text(10.22, 3.58, "llama_memory_seq_add(..., -500)", ha="center", va="center", fontsize=8.0, fontweight=600,
             color=PALETTE["rust"], bbox=dict(boxstyle="round,pad=0.18", fc="#FFFFFF", ec=PALETTE["rust"], lw=0.9), zorder=7)
 
     # Step 2: Low Watermark 3500
@@ -1470,9 +1474,9 @@ def make_fig128_concept_four_eval_redlines() -> Path:
     cw, ch = 6.08, 2.48
     cards = [
         (0.18, 3.60, "红线 1 · 禁跨面板比 MOS（强制同组盲听 CMOS）", PALETTE["rust"], TINTS["rust"]),
-        (6.54, 3.60, "红线 2 · 代理天花板反转（UTMOS 须真人校准）", PALETTE["ochre"], TINTS["ochre"]),
+        (6.54, 3.60, "红线 2 · 代理天花板反转 & SIM-o 原始口径", PALETTE["ochre"], TINTS["ochre"]),
         (0.18, 0.96, r"红线 3 · 流式 RTF 必除帧移 $D_{\mathrm{hop}}$（禁除窗长 $D_{\mathrm{win}}$）", PALETTE["blue"], TINTS["blue"]),
-        (6.54, 0.96, "红线 4 · 伪影三探针强制放行 & SIM-o 原始口径", PALETTE["teal"], TINTS["teal"]),
+        (6.54, 0.96, "红线 4 · 伪影三探针强制放行（防 WER 稳而听感崩）", PALETTE["teal"], TINTS["teal"]),
     ]
     for cx, cy, ctitle, cec, cfc in cards:
         draw_box(ax, cx, cy, cw, ch, "", fc=PALETTE["bg"], ec=cec, lw=1.3, rounding=0.10, zorder=1)
@@ -1503,23 +1507,31 @@ def make_fig128_concept_four_eval_redlines() -> Path:
     ax.text(4.77, 4.78, "vs", ha="center", va="center", fontsize=8.0, fontweight=600, color=PALETTE["slate"], zorder=5)
     ax.text(4.77, 4.14, "同批听众盲评 [-3..+3]\n+ 95% 置信区间", ha="center", va="center", fontsize=7.6, color=PALETTE["ink"], zorder=5)
 
-    # ---- Schematic 2 (Top-Right, Redline 2): UTMOS Ceiling Saturation / Rank Reversal Curve ----
+    # ---- Schematic 2 (Top-Right, Redline 2): UTMOS Ceiling Saturation + SIM-o vs SIM-r + Judge Swap ----
     draw_box(ax, 6.70, 3.76, 5.76, 1.72, "", fc="#FFFFFF", ec=PALETTE["ochre"], lw=0.95, rounding=0.06, zorder=3)
-    px0, py0, pw, ph = 7.22, 4.04, 3.16, 1.24
-    ax.plot([px0, px0, px0 + pw], [py0 + ph, py0, py0], color=PALETTE["slate"], lw=1.1, zorder=4)
-    ax.add_patch(Rectangle((px0 + 0.66 * pw, py0), 0.34 * pw, ph, facecolor=TINTS["rust"], edgecolor="none", alpha=0.75, zorder=3.5))
+    px0, py0, pw, ph = 7.04, 4.06, 2.38, 1.22
+    ax.plot([px0, px0, px0 + pw], [py0 + ph, py0, py0], color=PALETTE["slate"], lw=1.05, zorder=4)
+    ax.add_patch(Rectangle((px0 + 0.65 * pw, py0), 0.35 * pw, ph, facecolor=TINTS["rust"], edgecolor="none", alpha=0.75, zorder=3.5))
     tx_u = np.linspace(0, 1, 100)
-    ax.plot(px0 + pw * tx_u, py0 + ph * (0.12 + 0.82 * tx_u), color=PALETTE["line"], lw=1.1, ls="--", zorder=4)
+    ax.plot(px0 + pw * tx_u, py0 + ph * (0.12 + 0.82 * tx_u), color=PALETTE["line"], lw=1.0, ls="--", zorder=4)
     uy = 0.14 + 0.72 * (1 - np.exp(-3.4 * tx_u)) - 0.14 * np.maximum(0.0, tx_u - 0.68) ** 1.4 * 3.0
-    ax.plot(px0 + pw * tx_u, py0 + ph * uy, color=PALETTE["ochre"], lw=2.0, zorder=5)
-    ax.text(px0 + 0.83 * pw, py0 + 0.22 * ph, "饱和/反转区", ha="center", va="center", fontsize=7.4, fontweight=600, color=PALETTE["rust"], zorder=6)
-    ax.text(px0 + 0.34 * pw, py0 + 0.82 * ph, "UTMOS 代理分", ha="center", va="center", fontsize=7.5, fontweight=600, color=PALETTE["ochre"], zorder=6)
-    ax.text(px0 + pw / 2.0, 3.88, "真实盲听质量 → 真人天花板", ha="center", va="center", fontsize=7.5, color=PALETTE["muted"], zorder=5)
-    ax.text(px0 - 0.08, py0 + ph / 2.0, "代理分", ha="right", va="center", fontsize=7.4, color=PALETTE["muted"], rotation=90, zorder=5)
+    ax.plot(px0 + pw * tx_u, py0 + ph * uy, color=PALETTE["ochre"], lw=1.9, zorder=5)
+    ax.text(px0 + 0.82 * pw, py0 + 0.22 * ph, "反转区", ha="center", va="center", fontsize=7.3, fontweight=600, color=PALETTE["rust"], zorder=6)
+    ax.text(px0 + 0.34 * pw, py0 + 0.82 * ph, "UTMOS", ha="center", va="center", fontsize=7.4, fontweight=600, color=PALETTE["ochre"], zorder=6)
+    ax.text(px0 + pw / 2.0, 3.88, "真人盲听 MOS →", ha="center", va="center", fontsize=7.4, color=PALETTE["muted"], zorder=5)
+    ax.text(px0 - 0.07, py0 + ph / 2.0, "代理分", ha="right", va="center", fontsize=7.3, color=PALETTE["muted"], rotation=90, zorder=5)
 
-    draw_box(ax, 10.56, 3.92, 1.78, 1.40,
-             "裁判换序翻转 52%\n规范：双序互换\n+ 100–200 条\n真人锚点校准",
-             fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=0.95, fontsize=7.5, linespacing=1.36, zorder=5)
+    # Right half of Redline 2: SIM-o vs SIM-r Timbre Arrow + Judge Swap Calibration
+    draw_box(ax, 9.60, 4.92, 1.06, 0.42, "原始参考", fc=TINTS["blue"], ec=PALETTE["blue"], lw=0.95, fontsize=7.4, fontweight=600, zorder=5)
+    draw_box(ax, 9.60, 4.30, 1.06, 0.42, "Codec 重构", fc=TINTS["rust"], ec=PALETTE["rust"], lw=0.9, ls="--", fontsize=7.3, zorder=5)
+    draw_box(ax, 11.42, 4.58, 0.94, 0.50, "合成声纹", fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.0, fontsize=7.4, fontweight=600, zorder=5)
+    draw_arrow(ax, (10.68, 5.13), (11.39, 4.92), color=PALETTE["teal"], lw=1.55, style="-|>,head_length=3.6,head_width=2.2", zorder=6)
+    ax.text(11.04, 5.28, "SIM-o", ha="center", va="center", fontsize=7.4, fontweight=600, color=PALETTE["teal"], zorder=6)
+    draw_check_icon(ax, 11.34, 5.28, r=0.075, circle_fc=PALETTE["teal"], lw=1.15, zorder=7)
+    draw_arrow(ax, (10.68, 4.51), (11.39, 4.72), color=PALETTE["rust"], lw=1.35, ls="--", style="-|>,head_length=3.6,head_width=2.2", zorder=6)
+    ax.text(11.04, 4.38, "SIM-r ×", ha="center", va="center", fontsize=7.3, fontweight=600, color=PALETTE["rust"], zorder=6)
+    draw_box(ax, 9.60, 3.84, 2.76, 0.34, "裁判换序翻转 52% · 须双序+真人校准",
+             fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=0.85, fontsize=7.35, fontweight=600, zorder=5)
 
     # ---- Schematic 3 (Bottom-Left, Redline 3): D_win vs D_hop Framing Schematic (E14-09 exact!) ----
     draw_box(ax, 0.34, 1.12, 5.76, 1.72, "", fc="#FFFFFF", ec=PALETTE["blue"], lw=0.95, rounding=0.06, zorder=3)
@@ -1541,21 +1553,23 @@ def make_fig128_concept_four_eval_redlines() -> Path:
     draw_check_icon(ax, 4.16, 1.66, r=0.085, circle_fc=PALETTE["teal"], lw=1.25, zorder=7)
     ax.text(2.06, 1.28, r"设单步耗时 $T_{\mathrm{compute}} = 91\ \mathrm{ms}$", ha="center", va="center", fontsize=7.5, color=PALETTE["slate"], fontweight=600, zorder=5)
 
-    # ---- Schematic 4 (Bottom-Right, Redline 4): SIM-o vs SIM-r Timbre Arrow + 3 Artifact Probes ----
+    # ---- Schematic 4 (Bottom-Right, Redline 4): 3 Mandatory Artifact Release Probes ----
     draw_box(ax, 6.70, 1.12, 5.76, 1.72, "", fc="#FFFFFF", ec=PALETTE["teal"], lw=0.95, rounding=0.06, zorder=3)
-    draw_box(ax, 6.86, 2.22, 1.30, 0.46, "原始参考音频", fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.0, fontsize=7.6, fontweight=600, zorder=5)
-    draw_box(ax, 6.86, 1.54, 1.30, 0.46, "Codec 重构参考", fc=TINTS["rust"], ec=PALETTE["rust"], lw=0.95, ls="--", fontsize=7.4, zorder=5)
-    draw_box(ax, 10.82, 1.88, 1.48, 0.54, "模型合成音频\n(提取声纹向量)", fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.05, fontsize=7.6, fontweight=600, zorder=5)
+    probes = [
+        (6.82, "① 副语言情感", "6-bit 翻译仅 -0.13\nRAVDESS 跌 -3.71 pp!", TINTS["rust"], PALETTE["rust"]),
+        (8.72, r"② 声调基频 $f_0$", "防声调包络压平\n核验基频轨迹连续", TINTS["blue"], PALETTE["blue"]),
+        (10.62, "③ 4–8 kHz 擦音", "防高频齿音糊化\n与 INT4 金属蜂鸣", TINTS["teal"], PALETTE["teal"]),
+    ]
+    for px_p, phead, pbody, pfc, pec in probes:
+        draw_box(ax, px_p, 1.54, 1.72, 1.18, "", fc=pfc, ec=pec, lw=0.95, rounding=0.05, zorder=4)
+        draw_box(ax, px_p + 0.06, 2.40, 1.60, 0.26, phead, fc=pec, ec=pec, lw=0.6,
+                 fontsize=7.35, text_color="#FFFFFF", fontweight=600, rounding=0.04, zorder=5)
+        ax.text(px_p + 0.86, 1.96, pbody, ha="center", va="center", fontsize=7.3,
+                color=PALETTE["ink"], fontweight=600, linespacing=1.28, zorder=5)
 
-    draw_arrow(ax, (8.20, 2.45), (10.78, 2.24), color=PALETTE["teal"], lw=1.7, zorder=6)
-    ax.text(9.38, 2.58, "SIM-o：直连原始参考", ha="center", va="center", fontsize=7.7, fontweight=600, color=PALETTE["teal"], zorder=6)
-    draw_check_icon(ax, 10.42, 2.58, r=0.09, circle_fc=PALETTE["teal"], lw=1.25, zorder=7)
-    draw_arrow(ax, (8.20, 1.77), (10.78, 2.00), color=PALETTE["rust"], lw=1.5, ls="--", zorder=6)
-    ax.text(9.50, 1.66, "SIM-r：比重构音（虚高 ×）", ha="center", va="center", fontsize=7.6, fontweight=600, color=PALETTE["rust"], zorder=6)
-
-    draw_box(ax, 6.86, 1.18, 5.44, 0.28,
-             r"放行三探针：副语言情感 + 声调 $f_0$ + 4–8 kHz 擦音（防 WER 稳而听感崩）",
-             fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.8, fontsize=7.5, text_color=PALETTE["teal"], fontweight=600, rounding=0.04, zorder=5)
+    draw_box(ax, 6.82, 1.18, 5.52, 0.28,
+             "放行铁律：量化 / 低码率上线须三探针齐过，严禁仅凭 WER 签字",
+             fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.8, fontsize=7.45, text_color=PALETTE["teal"], fontweight=600, rounding=0.04, zorder=5)
 
     # Bottom sleek 1-line 8-element reporting protocol bar
     draw_box(ax, 0.18, 0.18, 12.44, 0.58,
@@ -1611,8 +1625,8 @@ def make_fig129_concept_selection_decision_tree() -> Path:
     draw_arrow(ax, (3.62, 1.74), (3.62, 1.54), color=PALETTE["teal"], lw=1.45)
     ax.text(3.34, 2.46, "Yes", ha="center", va="center", fontsize=7.8, fontweight=600, color=PALETTE["teal"])
     draw_box(ax, 2.56, 0.24, 2.12, 1.26,
-             "云端自建全双工\nQwen2.5/3-Omni\n或 Moshi + Mimi\n(vLLM-Omni 解耦)",
-             fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.25, fontsize=7.7)
+             "云端自建全双工\nQwen2.5-Omni-7B / 3-Omni\n或 Moshi + Mimi\n(vLLM-Omni 解耦)",
+             fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.25, fontsize=7.45)
 
     # D3 -> No -> Leaf 3 (outward orthogonal exit from right tip 5.82 -> Leaf 3 center 5.90!)
     ax.plot([5.82, 5.90, 5.90], [2.30, 2.30, 1.64], color=PALETTE["rust"], lw=1.45, zorder=3)

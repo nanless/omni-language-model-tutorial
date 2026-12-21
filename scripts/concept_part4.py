@@ -369,7 +369,7 @@ def make_fig131_concept_foa_so3_sing_sensing() -> Path:
     ax.plot(np.where(depth_e < 0, ue, np.nan), np.where(depth_e < 0, ve, np.nan), color=PALETTE["slate"], lw=0.75, ls="--", alpha=0.4, zorder=4)
 
     for vec, lbl, off in [
-        ((1.24, 0.0, 0.0), "+X", (-0.12, -0.10)),
+        ((1.24, 0.0, 0.0), "+X", (-0.18, -0.20)),
         ((0.0, 1.24, 0.0), "+Y", (0.14, -0.04)),
         ((0.0, 0.0, 1.22), "+Z", (0.16, 0.00)),
     ]:
@@ -510,8 +510,8 @@ def make_fig131_concept_foa_so3_sing_sensing() -> Path:
     ax.plot([px0 + 0.28 * pw] * 2, [py0, py0 + 0.34 * ph], color=PALETTE["blue"], lw=0.9, ls=":", zorder=5)
     ax.plot([px0 + 0.60 * pw] * 2, [py0, py0 + 0.24 * ph], color=PALETTE["teal"], lw=0.9, ls=":", zorder=5)
     notch_bbox = {"boxstyle": "round,pad=0.10", "facecolor": "#FFFFFF", "edgecolor": "none", "alpha": 0.96}
-    ax.text(px0 + 0.28 * pw, py0 + 0.05, r"$\phi_1$", ha="center", va="bottom", fontsize=7.6, color=PALETTE["blue"], fontweight=600, zorder=6, bbox=notch_bbox)
-    ax.text(px0 + 0.60 * pw, py0 + 0.05, r"$\phi_2$", ha="center", va="bottom", fontsize=7.6, color=PALETTE["teal"], fontweight=600, zorder=6, bbox=notch_bbox)
+    ax.text(px0 + 0.28 * pw, py0 + 0.05, r"$f(\phi_1)$", ha="center", va="bottom", fontsize=7.5, color=PALETTE["blue"], fontweight=600, zorder=6, bbox=notch_bbox)
+    ax.text(px0 + 0.60 * pw, py0 + 0.05, r"$f(\phi_2)$", ha="center", va="bottom", fontsize=7.5, color=PALETTE["teal"], fontweight=600, zorder=6, bbox=notch_bbox)
     ax.text(px0 - 0.09, py0 + 0.52 * ph, "dB", ha="right", va="center", fontsize=7.5, color=PALETTE["muted"], rotation=90)
     ax.text(px0 + pw / 2, 2.66, "频率 f : 2–7.5 kHz 宽带凹口", ha="center", va="center", fontsize=7.6, color=PALETTE["ink"], fontweight=600)
 
@@ -578,8 +578,8 @@ def make_fig132_concept_continuous_lm_calm_vibevoice() -> Path:
     m1_x = gx0 + gw * (-1.12 + 2.5) / 5.0
     m2_x = gx0 + gw * (1.12 + 2.5) / 5.0
     ax.scatter([m1_x, m2_x], [gy0 + 0.86 * gh, gy0 + 0.78 * gh], s=34, color=PALETTE["teal"], zorder=7)
-    ax.text(m1_x, gy0 + 0.96 * gh, "流采样", ha="center", va="bottom", fontsize=7.6, color=PALETTE["teal"], fontweight=600, zorder=7)
-    ax.text(m2_x, gy0 + 0.88 * gh, "峰态", ha="center", va="bottom", fontsize=7.6, color=PALETTE["teal"], fontweight=600, zorder=7)
+    ax.text(m1_x, gy0 + 0.96 * gh, "峰态 1", ha="center", va="bottom", fontsize=7.6, color=PALETTE["teal"], fontweight=600, zorder=7)
+    ax.text(m2_x, gy0 + 0.88 * gh, "峰态 2", ha="center", va="bottom", fontsize=7.6, color=PALETTE["teal"], fontweight=600, zorder=7)
     ax.text(1.85, 1.44, r"多峰 $p(\mathbf{z}_{t+1}\mid\mathbf{h}_t)$ 须分布采样", ha="center", va="center", fontsize=7.6, color=PALETTE["ink"], zorder=5)
 
     # Enlarged Visual Proof 2: Multi-step ODE vs LSD 1-step (huge vertical gap, ZERO arrow overlap!)
@@ -649,7 +649,7 @@ def make_fig132_concept_continuous_lm_calm_vibevoice() -> Path:
     # Enlarged Visual Proof 4: sigma-VAE Variance Stability vs Vanilla VAE Collapse
     draw_box(ax, 10.42, 1.24, 2.82, 2.84, "", fc="#FFFFFF", ec=PALETTE["ochre"], lw=1.0, rounding=0.08)
     ax.text(11.83, 3.88, r"$\sigma$-VAE 稳方差防塌缩", ha="center", va="center", fontsize=8.0, fontweight=600, color=PALETTE["ochre"], zorder=5)
-    sx0, sy0, sw, sh = 10.66, 1.88, 2.34, 1.56
+    sx0, sy0, sw, sh = 10.84, 2.02, 2.18, 1.42
     ax.plot([sx0, sx0, sx0 + sw], [sy0 + sh, sy0, sy0], color=PALETTE["slate"], lw=0.95, zorder=4)
     ts_v = np.linspace(0, 1, 80)
     y_van = sy0 + sh * (0.76 * np.exp(-2.8 * ts_v) + 0.08)
@@ -659,6 +659,8 @@ def make_fig132_concept_continuous_lm_calm_vibevoice() -> Path:
     ax.text(sx0 + sw - 0.04, sy0 + 0.84 * sh, r"$\sigma$-VAE 稳态", ha="right", va="bottom", fontsize=7.6, color=PALETTE["teal"], fontweight=600, zorder=6)
     ax.text(sx0 + sw - 0.04, sy0 + 0.36 * sh, "普通 VAE 塌缩", ha="right", va="bottom", fontsize=7.6, color=PALETTE["rust"], fontweight=600,
             bbox=dict(boxstyle="round,pad=0.08", fc="#FFFFFF", ec="none", alpha=0.92), zorder=7)
+    ax.text(sx0 + sw / 2.0, 1.80, "训练步数", ha="center", va="center", fontsize=8.0, color=PALETTE["slate"], fontweight=600, zorder=6)
+    ax.text(10.60, sy0 + sh / 2.0, r"标准差 $\sigma_\phi$", ha="center", va="center", rotation=90, fontsize=8.0, color=PALETTE["slate"], fontweight=600, zorder=6)
     ax.text(11.83, 1.44, r"固定先验 $\sigma$ 抑自回归漂移", ha="center", va="center", fontsize=7.6, color=PALETTE["muted"], zorder=5)
 
     draw_box(ax, 7.10, 0.38, 6.14, 0.68,
@@ -973,7 +975,7 @@ def make_fig135_concept_latent_watermark_compliance() -> Path:
     ax.text(1.37, 2.58, "波形 + 高频残差", ha="center", va="center", fontsize=7.6, color=PALETTE["ochre"], fontweight=600, zorder=6)
 
     draw_arrow(ax, (2.28, 3.02), (2.54, 3.02), color=PALETTE["rust"], lw=1.5)
-    draw_box(ax, 2.58, 2.54, 1.66, 0.96, "神经 Codec\n重编码 / 量化\n(EnCodec/Mimi)",
+    draw_box(ax, 2.58, 2.54, 1.66, 0.96, "神经 Codec\n重编码 / 量化\n(如 EnCodec)",
              fc="#FFFFFF", ec=PALETTE["rust"], lw=1.1, fontsize=7.6, text_color=PALETTE["rust"], fontweight=600, rounding=0.05, zorder=5)
     draw_arrow(ax, (4.28, 3.02), (4.54, 3.02), color=PALETTE["rust"], lw=1.5)
 
@@ -1087,7 +1089,7 @@ def make_fig136_concept_avatar_multiclock_sync() -> Path:
              "协同发音滑窗\n前瞻 40–80 ms\n捕捉唇舌提前形变",
              fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.95, fontsize=7.6)
     draw_box(ax, 5.54, 5.18, 2.52, 0.86,
-             "Audio2Motion 动作头\nAvatar Forcing / AvatarForcing\n25–30 fps 动作潜态",
+             "Audio2Motion 动作头\nAvatar Forcing (KAIST)\nAvatarForcing (浙大/可灵)",
              fc="#FFFFFF", ec=PALETTE["plum"], lw=1.05, fontsize=7.6)
     draw_box(ax, 8.38, 5.18, 2.40, 0.86,
              "实时神经渲染器\n3DGS (90 FPS) /\n2D DiT 实时出帧",
@@ -1102,7 +1104,7 @@ def make_fig136_concept_avatar_multiclock_sync() -> Path:
     # ---- Center-Right Band (FULL-WIDTH Header Bar!): Multi-Clock PTS Lock Timeline with ms ticks ----
     draw_box(ax, 2.86, 2.18, 10.54, 2.40, "", fc=PALETTE["bg"], ec=PALETTE["rust"], lw=1.25, rounding=0.09)
     draw_box(ax, 3.00, 4.22, 10.26, 0.29,
-             "中路：共享 PTS 锁相时序（24 kHz / 12.5 Hz / 25–30 fps）与 EBU R37 播出窗 [-60, +40] ms（ITU-R BT.1359 可察觉 [-125, +45] ms）",
+             "中路：共享 PTS 锁相时序（$\\Delta_{\\mathrm{AV}}=t_v-t_a$）与 EBU R37 播出窗 [-60, +40] ms（ITU-R BT.1359 [-125, +45] ms）",
              fc=PALETTE["rust"], ec=PALETTE["rust"], lw=0.7, fontsize=7.65, text_color="#FFFFFF", rounding=0.05, fontweight=600)
 
     draw_arrow(ax, (9.58, 5.09), (9.58, 4.59), color=PALETTE["blue"], lw=1.55, zorder=7)

@@ -319,7 +319,7 @@ def make_fig143_concept_quickstart_tracks_map() -> Path:
                 ax.text(
                     (x0 + x1) / 2.0, ty + 0.27, "跳读", ha="center", va="bottom",
                     fontsize=7.6, color=tcol, fontweight=600, zorder=6,
-                    bbox=dict(boxstyle="round,pad=0.14", fc="#FFFFFF", ec="none", alpha=0.92),
+                    bbox=dict(boxstyle="round,pad=0.18", fc="#FFFFFF", ec="none", alpha=1.0),
                 )
 
         # Draw crisp metro station dots
@@ -495,7 +495,7 @@ def make_fig145_concept_conv1d_causal_padding() -> Path:
     )
 
     ys = [1.80, 2.66, 3.52, 4.38]  # L0(input), L1(d=1), L2(d=2), L3(d=4 output)
-    layer_lbls = ["输入层 $x[t]$", "L1 ($d=1$)", "L2 ($d=2$)", "输出 $y[t_0]$"]
+    layer_lbls = ["L0 ($x[t]$)", "L1 ($d=1$)", "L2 ($d=2$)", "L3 ($d=4$)"]
 
     # ---- Panel (a): Symmetric Same Padding (Rust — Future Leak!) ----
     draw_header_card(
@@ -554,6 +554,8 @@ def make_fig145_concept_conv1d_causal_padding() -> Path:
                 fc, ec, r = TINTS["blue"], PALETTE["blue"], 0.105
             ax.add_patch(Circle((nx, ys[lvl]), r, facecolor=fc, edgecolor=ec, lw=1.1, zorder=6))
 
+    ax.text(cx_a, ys[3] + 0.23, "$y[t_0]$", ha="center", va="bottom", fontsize=8.0, color=PALETTE["rust"], fontweight=600,
+            bbox=dict(boxstyle="round,pad=0.07", fc="#FFFFFF", ec="none", alpha=0.95), zorder=7)
     # Time axis labels under L0 (a)
     for off, lbl in [(-7, "$t_0-7$"), (-4, "$-4$"), (0, "$t_0$"), (4, "$+4$"), (7, "$t_0+7$")]:
         col = PALETTE["rust"] if off > 0 else PALETTE["ink"]
@@ -615,8 +617,10 @@ def make_fig145_concept_conv1d_causal_padding() -> Path:
             ax.add_patch(Circle((nx, ys[lvl]), r, facecolor=fc, edgecolor=ec, lw=1.1, zorder=6))
 
     # Layer labels on left of (b)
-    for ly, llbl in zip(ys, ["L0", "L1 ($d=1$)", "L2 ($d=2$)", "L3 ($d=4$)"]):
-        ax.text(6.96, ly, llbl, ha="left", va="center", fontsize=7.8, color=PALETTE["slate"], fontweight=600, zorder=5)
+    for ly, llbl in zip(ys, layer_lbls):
+        ax.text(6.94, ly, llbl, ha="left", va="center", fontsize=7.7, color=PALETTE["slate"], fontweight=600, zorder=5)
+    ax.text(x_t0_b, ys[3] + 0.23, "$y[t_0]$", ha="center", va="bottom", fontsize=8.0, color=PALETTE["teal"], fontweight=600,
+            bbox=dict(boxstyle="round,pad=0.07", fc="#FFFFFF", ec="none", alpha=0.95), zorder=7)
 
     for off, lbl in [(-14, "$t_0-14$"), (-8, "$-8$"), (-4, "$-4$"), (0, "$t_0$")]:
         ax.text(x_t0_b + off * dx_b, 1.54, lbl, ha="center", va="top", fontsize=7.9, color=PALETTE["ink"], fontweight=600 if off in (0, -14) else "normal", zorder=6)
@@ -1260,8 +1264,12 @@ def make_fig150_concept_aec_loop_vap_heatmap() -> Path:
             ax.add_patch(Rectangle((bin_xs[k] + 0.02, sy0 + 0.06), bin_ws[k] - 0.04, row_h, facecolor=sc, edgecolor="#FFFFFF", lw=1.2, zorder=4))
             ax.text(bin_xs[k] + bin_ws[k] / 2.0, sy0 + 0.30, f"{s_probs[k]:.2f}", ha="center", va="center",
                     fontsize=7.7, color="#FFFFFF" if s_probs[k] > 0.65 else PALETTE["ink"], fontweight=600, zorder=5)
-            if s_idx == 1:
-                ax.text(bin_xs[k] + bin_ws[k] / 2.0, sy0 - 0.06, bin_lbls[k], ha="center", va="top", fontsize=7.8, color=PALETTE["muted"], fontweight=600)
+        if s_idx == 1:
+            edge_xs = [bx0_v, bin_xs[1], bin_xs[2], bin_xs[3], bx0_v + total_w]
+            edge_lbls = ["0", "0.2", "0.6", "1.2", "2.0s"]
+            for ex, elbl in zip(edge_xs, edge_lbls):
+                ax.plot([ex, ex], [sy0 - 0.04, sy0 + 0.05], color=PALETTE["slate"], lw=1.0, zorder=5)
+                ax.text(ex, sy0 - 0.07, elbl, ha="center", va="top", fontsize=7.7, color=PALETTE["muted"], fontweight=600)
 
         draw_box(ax, bx0_v + total_w + 0.18, sy0 + 0.14, 1.32, 0.88, badge_txt,
                  fc=b_fc, ec=b_ec, lw=1.25, fontsize=8.1, text_color=b_ec, fontweight=600, rounding=0.07)
@@ -1378,7 +1386,7 @@ def make_fig151_concept_grpo_vs_gspo_moe_routing() -> Path:
     y_gspo = yb2 + (geom_mean / y_max) * ys2
     ax.add_patch(Rectangle((bx0 + 0.14, yb2), bw2 - 0.28, y_gspo - yb2, facecolor=TINTS["teal"], edgecolor=PALETTE["teal"], lw=1.6, alpha=0.85, zorder=5))
     ax.plot([bx0 + 0.10, bx0 + bw2 - 0.10], [y_gspo, y_gspo], color=PALETTE["teal"], lw=2.5, zorder=6)
-    ax.text(bx0 + bw2 * 0.50, y_gspo + 0.12, f"GSPO 整句几何平均 $s(y) = {geom_mean:.2f}$（稳居 [0.8, 1.2] 安全带）",
+    ax.text(bx0 + bw2 * 0.50, y_gspo + 0.12, f"GSPO 整句几何平均 $s(y) = {geom_mean:.2f}$（概念示意带 [0.8, 1.2]）",
             ha="center", va="bottom", fontsize=8.0, color=PALETTE["teal"], fontweight=600, zorder=7)
     ax.text(bx0 + bw2 * 0.50, yb2 + (3.66 / y_max) * ys2, "浅红背景 = 原 token 尖峰被拉平",
             ha="center", va="center", fontsize=7.9, color=PALETTE["muted"], zorder=6)
@@ -2070,8 +2078,8 @@ def make_fig167_concept_block_diffusion_kv_masks() -> Path:
 
         ax.text(gx0 - 0.14, gy0 + grid_s / 2.0, "Query $i$", ha="right", va="center",
                 rotation=90, fontsize=8.0, color=PALETTE["slate"], fontweight=600, zorder=5)
-        ax.text(gx0 + grid_s / 2.0, gy0 + grid_s + 0.08, "Key $j$ (8 位置示意)", ha="center", va="bottom",
-                fontsize=8.0, color=PALETTE["slate"], fontweight=600, zorder=5)
+        ax.text(gx0 + grid_s / 2.0, gy0 + grid_s + 0.08, "Key $j$ (8×8 示意；算力按 $L=128$)", ha="center", va="bottom",
+                fontsize=7.7, color=PALETTE["slate"], fontweight=600, zorder=5)
 
         for r in range(8):
             ry = gy0 + (7 - r) * cell
@@ -2127,8 +2135,8 @@ def make_fig167_concept_block_diffusion_kv_masks() -> Path:
         elif mode == "full":
             draw_box(ax, bx_in + 0.10, 2.12, bw_in - 0.20, 0.34, "KV 复用：0%（每步全重算）",
                      fc=TINTS["rust"], ec=PALETTE["rust"], lw=0.85, fontsize=8.0, text_color=PALETTE["rust"], fontweight=600, rounding=0.04, zorder=5)
-            ax.text(px + pw / 2.0, 1.88, "算力 819,200 对（S=32 步）", ha="center", va="center",
-                    fontsize=8.0, color=PALETTE["rust"], fontweight=600, zorder=5)
+            ax.text(px + pw / 2.0, 1.88, "$L=128$ 算力：819,200 对 ($S=32$)", ha="center", va="center",
+                    fontsize=7.9, color=PALETTE["rust"], fontweight=600, zorder=5)
             bar_x, bar_w = bx_in + 0.14, bw_in - 0.28
             ax.add_patch(Rectangle((bar_x, 1.38), bar_w, 0.26, facecolor=PALETTE["rust"], edgecolor="none", alpha=0.88, zorder=5))
             ax.text(bar_x + bar_w / 2.0, 1.51, "等全句 10.24 s 才吐首帧!", ha="center", va="center", fontsize=7.9, color="#FFFFFF", fontweight=600, zorder=6)
@@ -2136,8 +2144,8 @@ def make_fig167_concept_block_diffusion_kv_masks() -> Path:
         else:
             draw_box(ax, bx_in + 0.10, 2.12, bw_in - 0.20, 0.34, "KV 复用：冻结历史块缓存",
                      fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.85, fontsize=8.0, text_color=PALETTE["teal"], fontweight=600, rounding=0.04, zorder=5)
-            ax.text(px + pw / 2.0, 1.88, "算力 53,248 对（降 15.38×!）", ha="center", va="center",
-                    fontsize=8.0, color=PALETTE["teal"], fontweight=600, zorder=5)
+            ax.text(px + pw / 2.0, 1.88, "$L=128$ 算力：53,248 对 (降 15.38×!)", ha="center", va="center",
+                    fontsize=7.9, color=PALETTE["teal"], fontweight=600, zorder=5)
             bar_x, bar_w = bx_in + 0.14, bw_in - 0.28
             ax.add_patch(Rectangle((bar_x, 1.38), bar_w, 0.26, facecolor=TINTS["slate"], edgecolor=PALETTE["line"], lw=0.75, zorder=4))
             ax.add_patch(Rectangle((bar_x, 1.38), bar_w * 0.18, 0.26, facecolor=PALETTE["teal"], edgecolor="none", zorder=5))
