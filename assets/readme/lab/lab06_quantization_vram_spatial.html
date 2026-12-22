@@ -139,8 +139,8 @@
   <nav id="topNav" class="top-nav" aria-label="课程导航">
     <div>
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
-      <a href="../../../site/13_streaming-serving-edge.html" data-site-page="13_streaming-serving-edge.html" data-i18n="backCh12">第 13 章正文</a>
-      <a href="../../../site/15_spatial-array-enhancement-bridge.html" data-site-page="15_spatial-array-enhancement-bridge.html" data-i18n="backCh14">第 15 章正文 →</a>
+      <a href="../../../site/14_streaming-serving-edge.html" data-site-page="14_streaming-serving-edge.html" data-i18n="backCh12">第 14 章正文</a>
+      <a href="../../../site/18_spatial-array-enhancement-bridge.html" data-site-page="18_spatial-array-enhancement-bridge.html" data-i18n="backCh14">第 18 章正文 →</a>
     </div>
     <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
   </nav>
@@ -148,7 +148,7 @@
   <header>
     <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · 零安装互动实验室 06</p>
     <h1 data-i18n="title">怎么把全模态大模型塞进单卡而不毁音质？为什么单声道会抹杀 3D 方位？</h1>
-    <p class="sub" data-i18n="intro">关联第 13 章、第 15 章与附录 C（§22.6）。已清晰拆分为 6A / 6B 两个独立页签：点击上方任意关键反例会自动切到对应面板，绝不在屏外静默变化！</p>
+    <p class="sub" data-i18n="intro">关联第 14 章、第 18 章与附录 C（§23.6）。已清晰拆分为 6A / 6B 两个独立页签：点击上方任意关键反例会自动切到对应面板，绝不在屏外静默变化！</p>
   </header>
 
   <!-- 3-Step Guided Discovery Card -->
@@ -183,11 +183,11 @@
   <!-- Accessible 2-Tab Switch (6A / 6B) -->
   <div class="tab-bar" role="tablist" aria-label="实验 6A 与 6B 页签切换" id="lab6Tablist">
     <button type="button" role="tab" id="tab-6a" class="tab-btn" data-tab="6a" aria-selected="true" aria-controls="panel-6a" tabindex="0">
-      <span class="t-k" data-i18n="tab6aK">TAB 6A · 第 13 章 &amp; 附录 C（默认）</span>
+      <span class="t-k" data-i18n="tab6aK">TAB 6A · 第 14 章 &amp; 附录 C（默认）</span>
       <span class="t-name" data-i18n="tab6aN">三子系统异构量化、显存与重尾峰度 κ</span>
     </button>
     <button type="button" role="tab" id="tab-6b" class="tab-btn" data-tab="6b" aria-selected="false" aria-controls="panel-6b" tabindex="-1">
-      <span class="t-k" data-i18n="tab6bK">TAB 6B · 第 15 章空间听觉</span>
+      <span class="t-k" data-i18n="tab6bK">TAB 6B · 第 18 章空间听觉</span>
       <span class="t-name" data-i18n="tab6bN">4 通道 FOA 空间声场与单声道坍缩</span>
     </button>
   </div>
@@ -197,7 +197,7 @@
   <!-- ====================================================================== -->
   <section id="panel-6a" class="card tab-panel active" role="tabpanel" aria-labelledby="tab-6a">
     <div class="step-bar">
-      <h2 id="pa-h" style="margin:0" data-i18n="paTitle">Tab 6A / 三子系统异构量化与 H100 显存并发计算器（第 13 章）</h2>
+      <h2 id="pa-h" style="margin:0" data-i18n="paTitle">Tab 6A / 三子系统异构量化与 H100 显存并发计算器（第 14 章）</h2>
       <span class="badge" id="paBadge">—</span>
     </div>
 
@@ -283,7 +283,7 @@
             <p class="k" data-i18n="kLex">模拟词义准确率</p>
             <p class="v" id="valLex">100.0%</p>
             <p class="s" id="subLex">INT8</p>
-            <p class="gloss" data-i18n="gLex">E13-08 的 500 个合成样本，种子 1208，另加 INT8 对照。</p>
+            <p class="gloss" data-i18n="gLex">E14-08 的 500 个合成样本，种子 1208，另加 INT8 对照。</p>
           </div>
           <div class="kpi-card" id="cardSer">
             <p class="k" data-i18n="mSer">模拟情感准确率</p>
@@ -295,7 +295,7 @@
             <p class="k" data-i18n="kFric">模拟擦音误差</p>
             <p class="v" id="valFric">—</p>
             <p class="s" id="subFric">INT8</p>
-            <p class="gloss" data-i18n="gFric">E13-09 中，8 dB 噪声下 W4A8 误差为 −18.84 dB。选择 W4A4 对比，越低越好。</p>
+            <p class="gloss" data-i18n="gFric">E14-09 中，8 dB 噪声下 W4A8 误差为 −18.84 dB。选择 W4A4 对比，越低越好。</p>
           </div>
         </div>
 
@@ -315,12 +315,12 @@
         <canvas id="vramCanvas" width="520" height="252" role="img" aria-label="H100 显存分量分解与并发路数对比"></canvas>
       </div>
       <div class="viz-wrap">
-        <p class="viz-cap" data-i18n="capQuant">(a2) E13-08 词义与情感模拟准确率，以及 T-Mimi 表 2 同为 50k 步的 PESQ-WB</p>
+        <p class="viz-cap" data-i18n="capQuant">(a2) E14-08 词义与情感模拟准确率，以及 T-Mimi 表 2 同为 50k 步的 PESQ-WB</p>
         <canvas id="quantCanvas" width="520" height="252" role="img" aria-label="模拟准确率和 T-Mimi 50k 步 PESQ-WB"></canvas>
       </div>
     </div>
 
-    <!-- Interactive Activation Kurtosis (kappa) & 4-bit SQNR Collapse Microscope (App C fig87 & E13-07) -->
+    <!-- Interactive Activation Kurtosis (kappa) & 4-bit SQNR Collapse Microscope (App C fig87 & E14-07) -->
     <div class="kurt-card" role="region" aria-labelledby="kurt-h">
       <div class="step-bar">
         <h3 id="kurt-h" style="margin:0" data-i18n="kurtTitle">🔬 附录 C（图 87）显微镜：拖动激活重尾峰度 κ，亲眼看 4-bit SQNR 断崖崩塌！</h3>
@@ -359,7 +359,7 @@
             <div class="kpi-card good" id="cardRescue">
               <p class="k" data-i18n="kRescue">逐通道定标挽回</p>
               <p class="v" id="outRescue">+9.5 dB</p>
-              <p class="s" id="subRescue">E13-07 实测</p>
+              <p class="s" id="subRescue">E14-07 实测</p>
               <p class="gloss" data-i18n="gRescue">按通道独立缩放（或 SmoothQuant）可立救回大段 SQNR。</p>
             </div>
           </div>
@@ -377,7 +377,7 @@
   <!-- ====================================================================== -->
   <section id="panel-6b" class="card tab-panel" role="tabpanel" aria-labelledby="tab-6b" hidden style="display:none">
     <div class="step-bar">
-      <h2 id="pb-h" style="margin:0" data-i18n="pbTitle">Tab 6B / 4 通道 FOA 空间声场罗盘与单声道坍缩（第 15 章）</h2>
+      <h2 id="pb-h" style="margin:0" data-i18n="pbTitle">Tab 6B / 4 通道 FOA 空间声场罗盘与单声道坍缩（第 18 章）</h2>
       <span class="badge" id="pbBadge">AmbiX FOA · φ=+45° · ||I_a||/E=1.00</span>
     </div>
 
@@ -486,7 +486,7 @@
   </section>
 
   <details>
-    <summary data-i18n="mathSum">展开查看异构量化显存公式、重尾峰度 SQNR 与 AmbiX FOA 方程（第 13、15 章 &amp; 附录 C）</summary>
+    <summary data-i18n="mathSum">展开查看异构量化显存公式、重尾峰度 SQNR 与 AmbiX FOA 方程（第 14、18 章 &amp; 附录 C）</summary>
     <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
   </details>
 </main>
@@ -535,7 +535,7 @@ const Lab6 = (function () {
     return 2.0;
   }
 
-  // E13-08 plus an 8-bit control, simulate_llm_lexical_blindspot((16, 8, 6, 4), 500, 1208).
+  // E14-08 plus an 8-bit control, simulate_llm_lexical_blindspot((16, 8, 6, 4), 500, 1208).
   // The high-precision control skips quantization. Four-bit weights use six-bit activations.
   const TOY_ACCURACY = {
     fp16: { lexical: 100, emotion: 89 },
@@ -579,7 +579,7 @@ const Lab6 = (function () {
     const bottleneck = cMaxVram <= cMaxBw ? "VRAM" : "HBM-BW";
 
     const llmMetrics = TOY_ACCURACY[llmPrec];
-    // E13-09 compares W4A4 with W4A8, not an all-INT8 encoder.
+    // E14-09 compares W4A4 with W4A8, not an all-INT8 encoder.
     const encMetrics = { fricErrDb: encPrec === "int4" ? -2.06 : null };
     const vocMetrics = TMIMI_50K[vocPrec] ?? null;
 
@@ -597,7 +597,7 @@ const Lab6 = (function () {
     };
   }
 
-  // Panel 6B: AmbiX FOA (W_FOA, Y, Z, X), Active Intensity Vector DOA & Stereo-to-Mono Collapse (Ch 15 §15.3)
+  // Panel 6B: AmbiX FOA (W_FOA, Y, Z, X), Active Intensity Vector DOA & Stereo-to-Mono Collapse (Ch 18 §18.3)
   function computeFOA(azimuthDeg, elevationDeg, monoDownmix) {
     const azDeg = Math.max(-180, Math.min(180, Number(azimuthDeg)));
     const elDeg = Math.max(-45, Math.min(45, Number(elevationDeg)));
@@ -657,7 +657,7 @@ const Lab6 = (function () {
   const FS = 16000;
   const EXPORT_GAIN = 0.24;
 
-  // Uniform Symmetric Quantization SQNR vs Outlier Kurtosis (Ch 13 §13.3.1, E13-07)
+  // Uniform Symmetric Quantization SQNR vs Outlier Kurtosis (Ch 14 §14.3.1, E14-07)
   function computeUniformQuantSqnr(bits, outlierScale) {
     const B = Math.max(2, Math.min(16, Math.round(bits)));
     const scale = Math.max(1.0, Number(outlierScale));
@@ -731,7 +731,7 @@ const Lab6 = (function () {
     };
   }
 
-  // Interactive Heavy-Tail Activation Kurtosis (kappa) vs 2..8-bit SQNR (Appendix C §22.6 / fig87b)
+  // Interactive Heavy-Tail Activation Kurtosis (kappa) vs 2..8-bit SQNR (Appendix C §23.6 / fig87b)
   // Pre-seeded base Gaussian draws with 1% heavy-tail mask so slider sweep is smooth & strictly monotonic.
   const HT_BASE = (function () {
     const N = 4096, p = 0.01;
@@ -1086,11 +1086,11 @@ const Lab6 = (function () {
       compassAria: "可拖拽 2D 方位角罗盘与有功声强矢量",
       bfmtAria: "AmbiX 四通道幅值与左右耳双耳电平对比",
       backHome: "← 中文课程站",
-      backCh12: "第 13 章正文",
-      backCh14: "第 15 章正文 →",
+      backCh12: "第 14 章正文",
+      backCh14: "第 18 章正文 →",
       kicker: "全模态与语音语言模型 · 零安装互动实验室 06",
       title: "怎么把全模态大模型塞进单卡而不毁音质？为什么单声道会抹杀 3D 方位？",
-      intro: "关联第 13 章、第 15 章与附录 C（§22.6）。已清晰拆分为 6A / 6B 两个独立页签：点击上方任意关键反例会自动切到对应面板，绝不在屏外静默变化！",
+      intro: "关联第 14 章、第 18 章与附录 C（§23.6）。已清晰拆分为 6A / 6B 两个独立页签：点击上方任意关键反例会自动切到对应面板，绝不在屏外静默变化！",
       guideTitle: "🧭 新手 3 步探索指南（先听反例 → 再拖峰度与罗盘 → 推广到大模型）",
       g1Head: "点这里 · 揭穿“声码器 INT4”陷阱",
       g1Body: "在 6A 选择 7B、主干与编码器 INT8，目标设为 141 路。切换混合精度和 INT4，对照并发估算与论文的 50k 步结果。",
@@ -1101,11 +1101,11 @@ const Lab6 = (function () {
       ceABtn: "⚡ 反例 A · 全 INT4 声码器与合成蜂鸣（6A）",
       ceBBtn: "⚡ 反例 B：单声道混缩（自动切 6B · 有功声强归零、3D 坍缩正中）",
       btnReset: "↺ 恢复推荐异构配置",
-      tab6aK: "TAB 6A · 第 13 章 & 附录 C（默认）",
+      tab6aK: "TAB 6A · 第 14 章 & 附录 C（默认）",
       tab6aN: "三子系统异构量化、显存与重尾峰度 κ",
-      tab6bK: "TAB 6B · 第 15 章空间听觉",
+      tab6bK: "TAB 6B · 第 18 章空间听觉",
       tab6bN: "4 通道 FOA 空间声场与单声道坍缩",
-      paTitle: "Tab 6A / 三子系统异构量化与 H100 显存并发计算器（第 13 章）",
+      paTitle: "Tab 6A / 三子系统异构量化与 H100 显存并发计算器（第 14 章）",
       llmHead: "1. LLM 推理主干规模与精度",
       m7b: "7B 稠密 (7.6B Active)",
       m30b: "30B-A3B MoE (3.3B Active)",
@@ -1120,14 +1120,14 @@ const Lab6 = (function () {
       mPesq: "T-Mimi · 50k 步 PESQ-WB",
       gPesq: "论文表 2 的重建指标，越高越好。FP16 仅估算资源。",
       kLex: "模拟词义准确率",
-      gLex: "E13-08 的 500 个合成样本，种子 1208，另加 INT8 对照。",
+      gLex: "E14-08 的 500 个合成样本，种子 1208，另加 INT8 对照。",
       mSer: "模拟情感准确率",
       gSer: "同一批样本。4-bit 权重搭配 6-bit 激活，比较两项任务对精度的敏感度。",
       kFric: "模拟擦音误差",
-      gFric: "E13-09 中，8 dB 噪声下 W4A8 误差为 −18.84 dB。选择 W4A4 对比，越低越好。",
+      gFric: "E14-09 中，8 dB 噪声下 W4A8 误差为 −18.84 dB。选择 W4A4 对比，越低越好。",
       mSisdr: "50k 步 SI-SDR",
       capVram: "(a1) 单路显存（GiB）与 H100 并发上限估算",
-      capQuant: "(a2) E13-08 词义与情感模拟准确率，以及 T-Mimi 表 2 同为 50k 步的 PESQ-WB",
+      capQuant: "(a2) E14-08 词义与情感模拟准确率，以及 T-Mimi 表 2 同为 50k 步的 PESQ-WB",
       kurtTitle: "🔬 附录 C（图 87）显微镜：拖动激活重尾峰度 κ，亲眼看 4-bit SQNR 断崖崩塌！",
       lblKurt: "激活离群尖刺放大倍数 α（1% 重尾通道，映射实时峰度 κ）",
       kpGauss: "α=1 高斯 (κ≈3)",
@@ -1141,7 +1141,7 @@ const Lab6 = (function () {
       kRescue: "逐通道定标挽回",
       gRescue: "按通道独立缩放（或 SmoothQuant）可立救回大段 SQNR。",
       capKurt: "(a3) 等方差重尾激活分布（红）拉宽 x_max 与 2–8 bit 均匀量化 SQNR 塌陷曲线（对齐附录 C 图 87b）",
-      pbTitle: "Tab 6B / 4 通道 FOA 空间声场罗盘与单声道坍缩（第 15 章）",
+      pbTitle: "Tab 6B / 4 通道 FOA 空间声场罗盘与单声道坍缩（第 18 章）",
       pbAnalogy: "💡 空间听觉人话速查：4 通道 FOA 就像 4 只紧挨在一起的麦克风——W 管全向响度，X 管前后，Y 管左右，Z 管上下。光靠左右两只耳朵无法区分左前 +45° 和左后 +135°（两者到达两耳的时间差 ITD 完全一样，叫“混淆锥”），但 FOA 的 X 通道正负号一帧就能打破前后混淆！一旦粗暴混缩成单声道，Y=Z=X 全归零，3D 空间信息永远不可逆蒸发！",
       btnFoa: "4 通道 FOA (AmbiX ACN/SN3D)",
       btnMono: "单声道混缩 (仅留 W_FOA, Y=Z=X=0)",
@@ -1162,7 +1162,7 @@ const Lab6 = (function () {
       mInt: "归一化有功声强 ||I_a||/E",
       capCompass: "(b1) 可拖拽 2D 方位角罗盘（点击/拖动声源 · 绿箭头 = 有功声强矢量 I_a）",
       capBfmt: "(b2) AmbiX 四通道 (W_FOA, Y, Z, X) 幅值与左右耳双耳渲染电平对比",
-      mathSum: "展开查看异构量化显存公式、重尾峰度 SQNR 与 AmbiX FOA 方程（第 13、15 章 & 附录 C）"
+      mathSum: "展开查看异构量化显存公式、重尾峰度 SQNR 与 AmbiX FOA 方程（第 14、18 章 & 附录 C）"
     },
     en: {
       pageTitle: "Lab 6 · Heterogeneous Quantization, VRAM & FOA Spatial Audio Lab",
@@ -1184,11 +1184,11 @@ const Lab6 = (function () {
       compassAria: "Draggable 2D azimuth compass with active intensity vector",
       bfmtAria: "AmbiX four-channel gains and binaural left right ear levels",
       backHome: "← English Site",
-      backCh12: "Chapter 13 Text",
-      backCh14: "Chapter 15 Text →",
+      backCh12: "Chapter 14 Text",
+      backCh14: "Chapter 18 Text →",
       kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 06",
       title: "How Do We Fit an Omni Model on One GPU Without Ruining Audio—and Why Does Mono Kill 3D Space?",
-      intro: "Bridging Chapter 13, Chapter 15 & Appendix C (§22.6). Split cleanly into Tabs 6A and 6B: clicking either counterexample automatically switches to the matching tab—zero off-screen surprises!",
+      intro: "Bridging Chapter 14, Chapter 18 & Appendix C (§23.6). Split cleanly into Tabs 6A and 6B: clicking either counterexample automatically switches to the matching tab—zero off-screen surprises!",
       guideTitle: "🧭 3-Step Guided Discovery (Hear Counterexample → Drag Kurtosis & Compass → Scale to Production)",
       g1Head: "Click Here · Expose the Vocoder INT4 Trap",
       g1Body: "In 6A, choose 7B, INT8 backbone and encoder, and 141 streams. Compare the capacity estimates and published 50k-step results for mixed and INT4 vocoders.",
@@ -1199,11 +1199,11 @@ const Lab6 = (function () {
       ceABtn: "⚡ Example A · INT4 vocoder and simulated buzz (6A)",
       ceBBtn: "⚡ Counterexample B: Mono Downmix (Opens 6B · Intensity Vanishes & Center Collapse)",
       btnReset: "↺ Reset Recommended Hetero Mix",
-      tab6aK: "TAB 6A · CH. 13 & APP. C (DEFAULT)",
+      tab6aK: "TAB 6A · CH. 14 & APP. C (DEFAULT)",
       tab6aN: "3-Subsystem Quantization, VRAM & Kurtosis κ",
-      tab6bK: "TAB 6B · CH. 15 SPATIAL AUDIO",
+      tab6bK: "TAB 6B · CH. 18 SPATIAL AUDIO",
       tab6bN: "4-Channel FOA Spatial Field & Mono Collapse",
-      paTitle: "Tab 6A / Three-Subsystem Heterogeneous Quantization & H100 VRAM Calculator (Ch. 13)",
+      paTitle: "Tab 6A / Three-Subsystem Heterogeneous Quantization & H100 VRAM Calculator (Ch. 14)",
       llmHead: "1. LLM Backbone Size & Precision",
       m7b: "7B Dense (7.6B Active)",
       m30b: "30B-A3B MoE (3.3B Active)",
@@ -1218,14 +1218,14 @@ const Lab6 = (function () {
       mPesq: "T-Mimi · 50k PESQ-WB",
       gPesq: "Table 2 reconstruction scores, higher is better. FP16 is for capacity estimates only.",
       kLex: "Toy lexical accuracy",
-      gLex: "E13-08 uses 500 synthetic samples and seed 1208. This lab adds an INT8 run.",
+      gLex: "E14-08 uses 500 synthetic samples and seed 1208. This lab adds an INT8 run.",
       mSer: "Toy emotion accuracy",
       gSer: "Same samples. The 4-bit run uses 6-bit activations. Compare sensitivity across tasks.",
       kFric: "Toy fricative error",
-      gFric: "At 8 dB SNR, E13-09 gives −18.84 dB for W4A8. Choose W4A4 to compare. Lower is better.",
+      gFric: "At 8 dB SNR, E14-09 gives −18.84 dB for W4A8. Choose W4A4 to compare. Lower is better.",
       mSisdr: "50k SI-SDR",
       capVram: "(a1) VRAM per stream (GiB) and estimated H100 capacity",
-      capQuant: "(a2) E13-08 simulated accuracies and T-Mimi Table 2 PESQ-WB after 50k steps",
+      capQuant: "(a2) E14-08 simulated accuracies and T-Mimi Table 2 PESQ-WB after 50k steps",
       kurtTitle: "🔬 Appendix C (Fig. 87) Microscope: Drag Activation Kurtosis κ to Watch 4-bit SQNR Collapse!",
       lblKurt: "Outlier Channel Scale α (1% heavy-tail activations → live kurtosis κ)",
       kpGauss: "α=1 Gaussian (κ≈3)",
@@ -1239,7 +1239,7 @@ const Lab6 = (function () {
       kRescue: "Per-Channel Rescue",
       gRescue: "Independent per-channel scaling (or SmoothQuant) recovers most lost dB.",
       capKurt: "(a3) Unit-Variance Heavy-Tail Distribution (Red) & 2–8 Bit Uniform SQNR Collapse (App. C Fig. 87b)",
-      pbTitle: "Tab 6B / 4-Channel FOA Spatial Compass & Mono Downmix Collapse (Ch. 15)",
+      pbTitle: "Tab 6B / 4-Channel FOA Spatial Compass & Mono Downmix Collapse (Ch. 18)",
       pbAnalogy: "💡 Plain-language spatial guide: 4-ch FOA acts like 4 co-located mics—W captures omnidirectional loudness, X Front/Back, Y Left/Right, Z Up/Down. Two ears alone cannot distinguish +45° Front-Left from +135° Back-Left (identical ITD = Cone of Confusion), yet FOA's signed X channel resolves it in 1 frame! Mixing to mono zeroes Y=Z=X and permanently destroys 3D space!",
       btnFoa: "4-ch FOA (AmbiX ACN/SN3D)",
       btnMono: "Stereo-to-Mono Downmix (W_FOA only, Y=Z=X=0)",
@@ -1260,7 +1260,7 @@ const Lab6 = (function () {
       mInt: "Norm Intensity ||I_a||/E",
       capCompass: "(b1) Interactive 2D Azimuth Compass (Click/Drag Source · Green Arrow = Active Intensity I_a)",
       capBfmt: "(b2) AmbiX B-Format (W_FOA, Y, Z, X) Gains & Binaural Left/Right Ear Levels",
-      mathSum: "Expand Quantization VRAM, Heavy-Tail Kurtosis SQNR & AmbiX FOA Equations (Ch. 13, 15 & App. C)"
+      mathSum: "Expand Quantization VRAM, Heavy-Tail Kurtosis SQNR & AmbiX FOA Equations (Ch. 14, 18 & App. C)"
     }
   };
 
@@ -1382,7 +1382,7 @@ const Lab6 = (function () {
     ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
 
     ctx.fillStyle = "#181B1F"; ctx.font = "bold 10.5px sans-serif";
-    ctx.fillText(zh ? "E13-08 · 模拟准确率 (%)" : "E13-08 · Toy accuracy (%)", 10, 16);
+    ctx.fillText(zh ? "E14-08 · 模拟准确率 (%)" : "E14-08 · Toy accuracy (%)", 10, 16);
     const lPadL = 32, lPadR = 10, lTop = 47, lBot = H - 30;
     const lw = midX - lPadL - lPadR;
     const yZero = lBot;
@@ -1858,8 +1858,8 @@ const Lab6 = (function () {
     box.className = state.vocPrec === "int4" ? "note-box alert" : "note-box";
     box.textContent = score
       ? (zh
-        ? `${vocName} · T-Mimi 50k 步重建实验（表 2，100 条语音）得到 PESQ-WB ${score.pesq.toFixed(2)}、SI-SDR ${sisdr}。这里的分数与 E13-10 的 16 kHz 模拟结果分开记录。`
-        : `${vocName} · T-Mimi Table 2 reports PESQ-WB ${score.pesq.toFixed(2)} and SI-SDR ${sisdr} at 50k steps on 100 speech samples. E13-10 uses a separate 16 kHz simulation.`)
+        ? `${vocName} · T-Mimi 50k 步重建实验（表 2，100 条语音）得到 PESQ-WB ${score.pesq.toFixed(2)}、SI-SDR ${sisdr}。这里的分数与 E14-10 的 16 kHz 模拟结果分开记录。`
+        : `${vocName} · T-Mimi Table 2 reports PESQ-WB ${score.pesq.toFixed(2)} and SI-SDR ${sisdr} at 50k steps on 100 speech samples. E14-10 uses a separate 16 kHz simulation.`)
       : (zh ? "FP16 · 论文表 2 未报告该配置的重建分数。完整训练的参考模型使用 FP32。"
             : "FP16 · Table 2 gives no reconstruction scores for this setting. The fully trained reference uses FP32.");
 
@@ -1885,7 +1885,7 @@ const Lab6 = (function () {
     document.getElementById("cardSqnr4").className = ht.sqnr4HeavyDb < 10 ? "kpi-card danger" : "kpi-card good";
 
     document.getElementById("outRescue").textContent = `+${Math.max(0, ht.perChannelRescueDb).toFixed(1)} dB`;
-    document.getElementById("subRescue").textContent = zh ? "E13-07 逐通道挽回" : "E13-07 per-channel";
+    document.getElementById("subRescue").textContent = zh ? "E14-07 逐通道挽回" : "E14-07 per-channel";
 
     // Rebuild Vocoder audio ONLY when vocPrec changed!
     if (rebuildAudio && state.vocPrec !== lastVocKey) {
@@ -1999,12 +1999,12 @@ const Lab6 = (function () {
     const sqClean = SQ_CLEAN_REF;
     const sqOutlier = SQ_OUTLIER_REF;
     document.getElementById("mathBody").innerHTML = zh
-      ? `<p>• <b>Tab 6A · 双流显存账本与 H100 并发（式 13-3～13-4）</b>：统一采用二进制 <code>GiB = 2³⁰ B</code>；<code>C_max = min(⌊(80 - M_static)/M_KV1⌋, ⌊(η_bw·B_HBM/f_r - W_act)/(S·K_tok)⌋)</code>。假设可用显存 80 GiB、带宽 3.35 TB/s、带宽利用率 75%、帧率 12.5 Hz。</p>
-         <p>• <b>Tab 6A · 重尾离群峰度 κ 与 4-bit SQNR 塌陷（附录 C 图 87，E13-07）</b>：1% 离群激活放大 <code>α</code> 倍把等方差峰度推高至 <code>κ=${ht.kurtosisHeavy.toFixed(1)}</code>，令 4-bit 逐张量 SQNR 由 <code>${ht.sqnr4GaussDb.toFixed(1)} dB</code> 骤跌至 <code>${ht.sqnr4HeavyDb.toFixed(1)} dB</code>（<code>-${ht.drop4Db.toFixed(1)} dB</code>）；在 E13-07 32×64 矩阵（<code>12×</code> 离群通道，超额峰度 <code>${sqOutlier.excessKurtosis.toFixed(1)}</code>）上，逐通道缩放立即挽回 <code>+${sqOutlier.perChannelGainDb.toFixed(2)} dB</code>（相对纯净 <code>${sqClean.sqnrPerTensorDb.toFixed(2)} dB</code>）。</p>
-         <p>• <b>Tab 6B · AmbiX FOA 有功声强与单声道零 Fisher 信息（式 15-12～15-16）</b>：<code>[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ·s[n]</code>，<code>I_a = Re(W_FOA* · [X, Y, Z]ᵀ)</code>，<code>φ̂ = atan2(I_y, I_x)</code>，<code>ψ = 1 - ||I_a|| / E</code>；单声道混缩置 <code>Y=Z=X=0 ⇒ I_a ≡ 0</code> 且方向 Fisher 信息恒为零。</p>`
-      : `<p>• <b>Tab 6A · Omni VRAM Ledger &amp; H100 Streams (Eqs. 13-3–13-4)</b>: Binary <code>GiB = 2³⁰ B</code>; <code>C_max = min(C_max^VRAM, C_max^BW)</code> under H100 80 GiB &amp; 3.35 TB/s HBM3 at 12.5 Hz. The bandwidth estimate assumes 75% utilization.</p>
-         <p>• <b>Tab 6A · Heavy-Tail Kurtosis κ &amp; 4-Bit SQNR Collapse (App. C Fig. 87, E13-07)</b>: Scaling 1% outlier activations by <code>α=${state.kurtScale.toFixed(1)}×</code> raises kurtosis to <code>κ=${ht.kurtosisHeavy.toFixed(1)}</code>, dropping 4-bit per-tensor SQNR from <code>${ht.sqnr4GaussDb.toFixed(1)} dB</code> to <code>${ht.sqnr4HeavyDb.toFixed(1)} dB</code> (<code>-${ht.drop4Db.toFixed(1)} dB</code>); on E13-07's 32×64 matrix (12× channel, excess kurtosis <code>${sqOutlier.excessKurtosis.toFixed(1)}</code>), per-channel scaling recovers <code>+${sqOutlier.perChannelGainDb.toFixed(2)} dB</code> (vs clean <code>${sqClean.sqnrPerTensorDb.toFixed(2)} dB</code>).</p>
-         <p>• <b>Tab 6B · AmbiX FOA Active Intensity &amp; Zero-Fisher Mono Collapse (Eqs. 15-12–15-16)</b>: <code>[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ s[n]</code>, <code>I_a = Re(W_FOA* v)</code>, <code>φ̂ = atan2(I_y, I_x)</code>, <code>ψ = 1 - ||I_a||/E</code>; mono downmix sets <code>Y=Z=X=0 ⇒ I_a = 0</code> and zero Fisher information.</p>`;
+      ? `<p>• <b>Tab 6A · 双流显存账本与 H100 并发（式 14-3～14-4）</b>：统一采用二进制 <code>GiB = 2³⁰ B</code>；<code>C_max = min(⌊(80 - M_static)/M_KV1⌋, ⌊(η_bw·B_HBM/f_r - W_act)/(S·K_tok)⌋)</code>。假设可用显存 80 GiB、带宽 3.35 TB/s、带宽利用率 75%、帧率 12.5 Hz。</p>
+         <p>• <b>Tab 6A · 重尾离群峰度 κ 与 4-bit SQNR 塌陷（附录 C 图 87，E14-07）</b>：1% 离群激活放大 <code>α</code> 倍把等方差峰度推高至 <code>κ=${ht.kurtosisHeavy.toFixed(1)}</code>，令 4-bit 逐张量 SQNR 由 <code>${ht.sqnr4GaussDb.toFixed(1)} dB</code> 骤跌至 <code>${ht.sqnr4HeavyDb.toFixed(1)} dB</code>（<code>-${ht.drop4Db.toFixed(1)} dB</code>）；在 E14-07 32×64 矩阵（<code>12×</code> 离群通道，超额峰度 <code>${sqOutlier.excessKurtosis.toFixed(1)}</code>）上，逐通道缩放立即挽回 <code>+${sqOutlier.perChannelGainDb.toFixed(2)} dB</code>（相对纯净 <code>${sqClean.sqnrPerTensorDb.toFixed(2)} dB</code>）。</p>
+         <p>• <b>Tab 6B · AmbiX FOA 有功声强与单声道零 Fisher 信息（式 18-12～18-16）</b>：<code>[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ·s[n]</code>，<code>I_a = Re(W_FOA* · [X, Y, Z]ᵀ)</code>，<code>φ̂ = atan2(I_y, I_x)</code>，<code>ψ = 1 - ||I_a|| / E</code>；单声道混缩置 <code>Y=Z=X=0 ⇒ I_a ≡ 0</code> 且方向 Fisher 信息恒为零。</p>`
+      : `<p>• <b>Tab 6A · Omni VRAM Ledger &amp; H100 Streams (Eqs. 14-3–14-4)</b>: Binary <code>GiB = 2³⁰ B</code>; <code>C_max = min(C_max^VRAM, C_max^BW)</code> under H100 80 GiB &amp; 3.35 TB/s HBM3 at 12.5 Hz. The bandwidth estimate assumes 75% utilization.</p>
+         <p>• <b>Tab 6A · Heavy-Tail Kurtosis κ &amp; 4-Bit SQNR Collapse (App. C Fig. 87, E14-07)</b>: Scaling 1% outlier activations by <code>α=${state.kurtScale.toFixed(1)}×</code> raises kurtosis to <code>κ=${ht.kurtosisHeavy.toFixed(1)}</code>, dropping 4-bit per-tensor SQNR from <code>${ht.sqnr4GaussDb.toFixed(1)} dB</code> to <code>${ht.sqnr4HeavyDb.toFixed(1)} dB</code> (<code>-${ht.drop4Db.toFixed(1)} dB</code>); on E14-07's 32×64 matrix (12× channel, excess kurtosis <code>${sqOutlier.excessKurtosis.toFixed(1)}</code>), per-channel scaling recovers <code>+${sqOutlier.perChannelGainDb.toFixed(2)} dB</code> (vs clean <code>${sqClean.sqnrPerTensorDb.toFixed(2)} dB</code>).</p>
+         <p>• <b>Tab 6B · AmbiX FOA Active Intensity &amp; Zero-Fisher Mono Collapse (Eqs. 18-12–18-16)</b>: <code>[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ s[n]</code>, <code>I_a = Re(W_FOA* v)</code>, <code>φ̂ = atan2(I_y, I_x)</code>, <code>ψ = 1 - ||I_a||/E</code>; mono downmix sets <code>Y=Z=X=0 ⇒ I_a = 0</code> and zero Fisher information.</p>`;
   }
 
   // ---- Tab Events (Click + Keyboard Arrows) ----

@@ -33,14 +33,14 @@
 
 ## 2　打断查单，迟到的结果怎么办？
 
-先看 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 和[打断条件](../site/11_full-duplex-dialogue.html#sec-11-2)，再区分[播放回滚](../site/12_voice-agent-engineering.html#sec-12-3-2)与[任务代际](../site/12_voice-agent-engineering.html#e12-11)。若试听，请先调低音量。第三篇推荐因果学习顺序为 `Ch09 → Ch11 → Ch10 → Ch12`：先掌握 `Ch11` 的轮次与打断物理量，再读 `Ch10 §10.5.1 DuplexPO` 与 `Ch12` 的代际回滚。
+先看 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 和[打断条件](../site/09_full-duplex-dialogue.html#sec-9-2)，再区分[播放回滚](../site/10_voice-agent-engineering.html#sec-10-3-2)与[任务代际](../site/10_voice-agent-engineering.html#e10-11)。若试听，请先调低音量。第三篇推荐因果学习顺序为 `Ch11 → Ch09 → Ch13 → Ch10`：先掌握 `Ch09` 的轮次与打断物理量，再读 `Ch13 §13.3.1 DuplexPO` 与 `Ch10` 的代际回滚。
 
 两块音频在 300 和 500 ms 结束，停止播放时走到 350 ms。按整块回执只保留第一块。第二块已播的 50 ms 不能凭这份回执判断是否被听懂。两轮的播放结果相同，差别在用户请求。
 
 - 将 42 号改成 99 号，主任务从第 1 代进入第 2 代。即使 42 号查询成功，其结果也已过期。
 - 仅在旁路询问配送规则，主任务仍是第 1 代，可以接收 42 号结果。接收后能否出声，还要看谁有话轮。
 
-**若停播后又报旧单**，同时查播放器残留与回包代际。`E12-11` 用航班改签演示同一规则，这里改用订单，还把旧结果放到新结果之后送达。
+**若停播后又报旧单**，同时查播放器残留与回包代际。`E10-11` 用航班改签演示同一规则，这里改用订单，还把旧结果放到新结果之后送达。
 
 ## 3　逐字听对，意图就一定对吗？
 
@@ -52,7 +52,7 @@
 
 ## 4　换到野外录音，峰值能证明什么？
 
-先读[采样](../site/00_math-foundations.html#sec-0-1-1)和[鸟鸣混叠](../site/19_clinical-neuro-and-scientific-acoustics.html#e19-08)。原题用 6200 Hz，直接以 8 kHz 采样得到 1800 Hz。这里用 1 秒整数频率的余弦模拟鸟鸣单音，直接采样，不加抗混叠滤波。程序把频谱峰与折叠公式对照。
+先读[采样](../site/00_math-foundations.html#sec-0-1-1)和[鸟鸣混叠](../site/20_clinical-neuro-and-scientific-acoustics.html#e20-08)。原题用 6200 Hz，直接以 8 kHz 采样得到 1800 Hz。这里用 1 秒整数频率的余弦模拟鸟鸣单音，直接采样，不加抗混叠滤波。程序把频谱峰与折叠公式对照。
 
 6412 Hz 在 8 和 16 kHz 采样下分别得到 1588 和 6412 Hz。改成 9600 Hz 后两次都折叠，分别得到 1600 和 6400 Hz。若原录音已被低通滤波，高频峰可能消失；给 8 kHz 文件升采样也无法恢复丢失的频率。
 

@@ -270,8 +270,8 @@ def _call_e10_11(
 
 
 STUDENT_TASKS: dict[str, StudentTaskSpec] = {
-    "E10-02": StudentTaskSpec(
-        id="E10-02",
+    "E12-02": StudentTaskSpec(
+        id="E12-02",
         stub_file="codes/chapters/ch10/student/stubs.py",
         todo_fn_name="todo_e10_02_text_replay_pareto",
         fn=_call_e10_02,
@@ -287,8 +287,8 @@ STUDENT_TASKS: dict[str, StudentTaskSpec] = {
         hint_zh="先求稳态 r_eq 与指数松弛 r_txt(S)，再对 101 个候选回放比例取最大调和均值。",
         hint_en="Compute stationary retention r_eq and exponential relaxation r_txt(S), then maximize the harmonic mean over 101 replay ratios.",
     ),
-    "E10-08": StudentTaskSpec(
-        id="E10-08",
+    "E12-08": StudentTaskSpec(
+        id="E12-08",
         stub_file="codes/chapters/ch10/student/stubs.py",
         todo_fn_name="todo_e10_08_dpo_margin_and_grad",
         fn=_call_e10_08,
@@ -303,8 +303,8 @@ STUDENT_TASKS: dict[str, StudentTaskSpec] = {
         hint_zh="用 logaddexp(0, x) 或 max(x, 0) + log1p(exp(-|x|)) 稳定计算 softplus。",
         hint_en="Use numerically stable softplus and compute exact analytic gradients w.r.t. logp_w and logp_l.",
     ),
-    "E10-11": StudentTaskSpec(
-        id="E10-11",
+    "E13-01": StudentTaskSpec(
+        id="E13-01",
         stub_file="codes/chapters/ch10/student/stubs.py",
         todo_fn_name="todo_e10_11_grpo_group_advantage",
         fn=_call_e10_11,

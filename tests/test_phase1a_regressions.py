@@ -118,10 +118,10 @@ class TestPhase1AEntryPromises(unittest.TestCase):
         readme_zh = _read_utf8("README.md")
         self.assertIn("（量化、CTC、流匹配与延迟模式）", readme_zh)
         for rel in (
-            "chapters/13_streaming-serving-edge.md",
-            "chapters_en/13_streaming-serving-edge.md",
-            "chapters/16_continuous-and-diffusion-audio-lm.md",
-            "chapters_en/16_continuous-and-diffusion-audio-lm.md",
+            "chapters/14_streaming-serving-edge.md",
+            "chapters_en/14_streaming-serving-edge.md",
+            "chapters/17_continuous-and-diffusion-audio-lm.md",
+            "chapters_en/17_continuous-and-diffusion-audio-lm.md",
         ):
             header = "\n".join(_read_utf8(rel).splitlines()[:25])
             self.assertIn("05_tts-speech-generation.md#sec-5-2", header, rel)
@@ -230,7 +230,9 @@ class TestPhase1AGlossaryAndAnchors(unittest.TestCase):
             1,
         )
         errs_3 = sync_glossary.validate_invariants(ROOT, glossary, ch20_zh, tampered_ch20_en)
-        self.assertTrue(any("§20.3" in e for e in errs_3), f"Expected Ch20 §20.3 parity error, got {errs_3}")
+        from scripts.manifest_utils import chapter_section_prefix
+        app_a_sec = chapter_section_prefix(chapter_by_id("appendix_a", load_manifest()))
+        self.assertTrue(any(f"§{app_a_sec}.3" in e for e in errs_3), f"Expected §{app_a_sec}.3 parity error, got {errs_3}")
 
         rewritten = stage_pages.rewrite_guide_body(md_helpers.render_markdown(glossary))
         self.assertIn('<h2 id="english">English</h2>', rewritten)
@@ -342,8 +344,8 @@ class TestPhase1AOrderedListRendering(unittest.TestCase):
 
         # Specifically verify Ch15 E15-09 Final Answer has no accidental <pre><code> leak
         for site_dir in ("site", "site_en"):
-            ch15 = _read_utf8(f"{site_dir}/15_spatial-array-enhancement-bridge.html")
-            e09_span = ch15[ch15.index('id="e15-09"') : ch15.index('id="e15-10"')]
+            ch15 = _read_utf8(f"{site_dir}/18_spatial-array-enhancement-bridge.html")
+            e09_span = ch15[ch15.index('id="e18-09"') : ch15.index('id="e18-10"')]
             self.assertNotIn("<pre><code>", e09_span, f"Unexpected <pre><code> leak in {site_dir} E15-09")
 
 

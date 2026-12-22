@@ -27,11 +27,11 @@ class ClaimEvidenceTests(unittest.TestCase):
         row = deepcopy(self.rows["task-latency"])
         del row["text_sha256"]  # This fixture uses different wording from the actual chapter.
         english = "Source 2604.04847v1, GPT-Realtime 6.89 s"
-        docs = {("ch14", lang): (f"{lang}.md", [english]) for lang in ("zh", "en")}
+        docs = {("ch15", lang): (f"{lang}.md", [english]) for lang in ("zh", "en")}
         self.assertEqual(self.check_one(row, docs)["locations"], ["zh.md:1", "en.md:1"])
         for change in ["16.89", "6.890", "-6.89", "−6.89"]:
             with self.subTest(change=change):
-                docs["ch14", "en"] = ("en.md", [english.replace("6.89", change)])
+                docs["ch15", "en"] = ("en.md", [english.replace("6.89", change)])
                 with self.assertRaisesRegex(ValueError, "cannot locate"):
                     self.check_one(row, docs)
         for lines, error in [
@@ -41,7 +41,7 @@ class ClaimEvidenceTests(unittest.TestCase):
             (["~~~text", english, "~~~"], "cannot locate"),
         ]:
             with self.subTest(lines=lines):
-                docs["ch14", "en"] = ("en.md", lines)
+                docs["ch15", "en"] = ("en.md", lines)
                 with self.assertRaisesRegex(ValueError, error):
                     self.check_one(row, docs)
 
@@ -109,7 +109,7 @@ class ClaimEvidenceTests(unittest.TestCase):
         self.assertTrue(row["ordered"])
         correct = "AISHELL-2 2.71, SpeechIO 2.88"
         swapped = "AISHELL-2 2.88, SpeechIO 2.71"
-        docs = {("ch14", "zh"): ("zh.md", [correct]), ("ch14", "en"): ("en.md", [swapped])}
+        docs = {("ch15", "zh"): ("zh.md", [correct]), ("ch15", "en"): ("en.md", [swapped])}
         with self.assertRaisesRegex(ValueError, "en.md"):
             self.check_one(row, docs)
 
@@ -172,7 +172,7 @@ class ClaimEvidenceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing primary source"):
                 self.check_one({**self.rows[key], "review": "source_read"})
         for lang, term in [("zh", "均为练习假设"), ("en", "use hypothetical values")]:
-            self.assertTrue(any("S1" in s and "S2" in s and term in s for s in self.docs["ch14", lang][1]))
+            self.assertTrue(any("S1" in s and "S2" in s and term in s for s in self.docs["ch15", lang][1]))
 
     def test_two_sessions_and_later_rate_are_not_one_calibration_result(self):
         for key in ("card-calibration", "card-table"):

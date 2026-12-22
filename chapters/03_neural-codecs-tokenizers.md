@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/03_neural-codecs-tokenizers.md)
 
-> **前置知识与复现提示**：本章承接[第 0 章](00_math-foundations.md)的信号与卷积感受野底座以及[第 2 章](02_acoustic-frontends-ssl.md)听觉前端，从零完整推导离散量化数学，系统剖析 **Mimi、Qwen-TTS-Tokenizer-12Hz、S3Tokenizer、X-Codec 2.0 与 Code2Wav**。多码本自回归排布见第 6 章，全双工调度见第 11 章，评测总账见第 14 章，无离散化的连续方案见第 16 章。全章 20 道零 GPU 实验与 8 段音频见 [`chapter03_experiments.py`](../codes/chapters/ch03/chapter03_experiments.py) 与 [`MANIFEST.json`](../codes/chapters/ch03/audio/MANIFEST.json)，强烈推荐配合交互实验室 **[Lab 1：梅尔、RVQ 与神经编解码器](../assets/readme/lab/lab01_mel_rvq_codec.html)** 边调参数边试听。
+> **前置知识与复现提示**：本章承接[第 0 章](00_math-foundations.md)的信号与卷积感受野底座以及[第 2 章](02_acoustic-frontends-ssl.md)听觉前端，从零完整推导离散量化数学，系统剖析 **Mimi、Qwen-TTS-Tokenizer-12Hz、S3Tokenizer、X-Codec 2.0 与 Code2Wav**。多码本自回归排布见第 6 章，全双工调度见第 9 章，评测总账见第 15 章，无离散化的连续方案见第 17 章。全章 20 道零 GPU 实验与 8 段音频见 [`chapter03_experiments.py`](../codes/chapters/ch03/chapter03_experiments.py) 与 [`MANIFEST.json`](../codes/chapters/ch03/audio/MANIFEST.json)，强烈推荐配合交互实验室 **[Lab 1：梅尔、RVQ 与神经编解码器](../assets/readme/lab/lab01_mel_rvq_codec.html)** 边调参数边试听。
 >
 > **双轨阅读路线（新手建议先走首遍主干，二遍再展开进阶证明与折叠谱系）**：
 >
@@ -29,13 +29,13 @@
 > 4. **§3.4（帧率下探与攒帧延迟）**：为什么 $6.25\ \mathrm{Hz}$ 受限于 $160\ \mathrm{ms}$ 物理攒帧底线，变帧率又会带来什么前瞻抖动；
 > 5. **§3.5（低延迟无爆音重建）**：如何用因果卷积环形缓存与互补 Hann OLA 在首帧 $97\ \mathrm{ms}$ 内还原零咔哒波形。
 
-> **最小操作指标盒（编解码器重建质量速查，完整定义见第 14 章）**
+> **最小操作指标盒（编解码器重建质量速查，完整定义见第 15 章）**
 >
 > - **`PESQ-WB / PESQ-NB ↑`**：ITU-T P.862 侵入式语音质量分（宽带上限 $4.64$、窄带上限 $4.55$），强依赖逐样本时间与相位对齐。
 > - **`STOI ↑`**：短时客观可懂度（$[0, 1]$），衡量重建与参考语音时频包络相关性。
 > - **`UTMOS ↑`**：神经网络免参考自然度预测分（$1\sim 5$）；仅作代理指标，**不等同于真人盲听 MOS**。
 > - **`dWER ↓`**：以表 3-2 的 ZipCodec 为例，用同一 Whisper-small 分别转写原音与重建音，以原音转写为参考计算词错误率。若改用人工真值作参考，得到的是重建 WER。
-> - **`WavLM SIM-o / SIM-r ↑`**：说话人嵌入的原始余弦范围为 $[-1,1]$。同向向量得 1，反向得 $-1$。`SIM-o` 对照原始参考音，`SIM-r` 对照同一编解码器重建后的参考音，共有的编解码染色可能抬高后者。比较前核对参考音、嵌入模型与分数映射（第 14 章 §14.3.3）。
+> - **`WavLM SIM-o / SIM-r ↑`**：说话人嵌入的原始余弦范围为 $[-1,1]$。同向向量得 1，反向得 $-1$。`SIM-o` 对照原始参考音，`SIM-r` 对照同一编解码器重建后的参考音，共有的编解码染色可能抬高后者。比较前核对参考音、嵌入模型与分数映射（第 15 章 §15.3.3）。
 
 阅读本章评测数据时请牢记两条工程底线：代理分高可能掩盖局部电子伪影，须结合试听与域外探针核查；分块流式（`streaming`）不等于严格因果（`strictly causal`），首包延迟必须拆清缓冲、前瞻与计算耗时。
 
@@ -289,7 +289,7 @@ $$\mathbf{z}_e = \left[\mathbf{z}_e^{(1)},\, \dots,\, \mathbf{z}_e^{(G)}\right],
 | **HiFi-Codec（`2305.02765`）** | 通道分组并行浅层 GRVQ（式 3-14） | 50 Hz / 16 kHz / $2.0\ \mathrm{kbps}$ |
 | **APCodec / APCodec+（`2402.10533`）** | ConvNeXt v2 并行编解码幅度与相位谱 + iSTFT | 150 Hz / 48 kHz / $4.5\sim 6.0\ \mathrm{kbps}$ |
 | **SNAC（`2410.14411`）** | 多尺度递进时间分辨率 RVQ（12/23/47 Hz） | 混合帧率 / 24 kHz / $0.98\ \mathrm{kbps}$ |
-| **FlowDec / Oobleck VAE** | 少步 CFM 后置滤波（48k 离散）/ 立体声连续 VAE | 48 kHz 离散 / 44.1 kHz 连续（见第 8、16 章） |
+| **FlowDec / Oobleck VAE** | 少步 CFM 后置滤波（48k 离散）/ 立体声连续 VAE | 48 kHz 离散 / 44.1 kHz 连续（见第 8、17 章） |
 
 <a name="sec-3-2-3"></a>
 
@@ -458,7 +458,7 @@ $$\mathcal{L}_{\mathrm{distill}} = \frac{1}{T}\sum_{t=1}^{T}\left(1 - \frac{\lef
 > **跨章释疑。第 2 章图 11 的音素纯度在第 8 层达峰，为什么这里可以用另一模型的第 6 层作示例？**
 > 图 11 描述一组模拟数据。教师层要按蒸馏目标实测选择。还要区分训练与推理。双向教师在训练时可以利用未来信息，学生在流式推理时只运行自己的因果网络。可以比较不同教师层对应的音素辨别误差和重构听测结果，检验哪一层更合适。
 
-`E03-10` 在 8 维正交语义/声学潜态上复现了上述参数：进入注意力前 SEANet 步幅 `960`（`25 Hz`）、纯卷积局部感受野 **`4,280` 点（`178.33 ms`）**，注意力后总步幅 `1,920`（`12.5 Hz`）、并行重构 MSE `0.196548`、余弦蒸馏损失 `0.208828`。Mimi 自身算法延迟仅 $80\ \mathrm{ms}$，在 Moshi 中叠加 1 帧声学偏移 $\Delta_{\mathrm{ac}} = 1$ 后理论延迟 $160\ \mathrm{ms}$、实测约 $200\ \mathrm{ms}$（第 6、11 章）。
+`E03-10` 在 8 维正交语义/声学潜态上复现了上述参数：进入注意力前 SEANet 步幅 `960`（`25 Hz`）、纯卷积局部感受野 **`4,280` 点（`178.33 ms`）**，注意力后总步幅 `1,920`（`12.5 Hz`）、并行重构 MSE `0.196548`、余弦蒸馏损失 `0.208828`。Mimi 自身算法延迟仅 $80\ \mathrm{ms}$，在 Moshi 中叠加 1 帧声学偏移 $\Delta_{\mathrm{ac}} = 1$ 后理论延迟 $160\ \mathrm{ms}$、实测约 $200\ \mathrm{ms}$（第 6、9 章）。
 
 #### 3. 文献评测陷阱：Mimi 三档截断码率（0.83 / 1.10 / 2.20 kbps）
 
@@ -489,16 +489,16 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 | **一、并行多码本因果流式** | `CB0` 语义蒸馏 + `CB1..Q-1` 声学残差并行量化 | Mimi、Qwen-TTS-12Hz | 12.5 Hz / 1.1–2.2 kbps | 实时全双工语音对话 |
 | **二、有监督语义单流** | 在 ASR/语音编码器内插 FSQ 瓶颈，声学由后端补回 | S3Tokenizer、GLM-4-Voice | 12.5–25 Hz / 0.17–0.32 kbps | 流匹配 TTS / 语义优先 LLM |
 | **三、语义-声学融合单流** | 融合 SSL 语义与声学特征再做单层 FSQ / 紧凑 RVQ | X-Codec 2.0、DualCodec | 12.5–50 Hz / 0.80–0.93 kbps | 免改词表的纯文本 LLM 接语音 |
-| **四、全局音色解耦与连续桥** | 剥离全局音色 token 或保留连续 VAE 潜空间 | BiCodec、MingTok-Audio | 50 Hz / 连续或混合流 | 通用音频/音乐与连续主干（第 16 章） |
+| **四、全局音色解耦与连续桥** | 剥离全局音色 token 或保留连续 VAE 潜空间 | BiCodec、MingTok-Audio | 50 Hz / 连续或混合流 | 通用音频/音乐与连续主干（第 17 章） |
 
 <details><summary>📚 扩展阅读：四大语义-声学解耦流派 16 款代表模型完整谱系（更多源码细节见 HB-01）</summary>
 
 1. **流派一：并行多码本因果流式（Mimi $\to$ Qwen-TTS-12Hz $\to$ MOSS-Audio-Tokenizer）**。
-    - **Qwen-TTS-Tokenizer-12Hz**（`arXiv:2601.15621`，与 Qwen3-Omni 同源）将 Mimi 的 8 层扩至 $12.5\ \mathrm{Hz} \times 16$ 层 RVQ（$2.20\ \mathrm{kbps}$，1 语义 + 15 声学），在 LibriSpeech 上取得 `PESQ-WB` **$3.21$**、`UTMOS` **$4.16$**、`SIM-o` **$0.95$**。原论文只标 `SIM`、未区分 `SIM-o` / `SIM-r`；此处按重建音对原始参考的评测协议归为 `SIM-o`（§14.3.3）。推理期主干只预测 `CB0`，再由轻量 5 层 **MTP（多 token 预测子网，本质上与第 6 章 Moshi 深度解码器同源）**在单帧内补齐 `CB1..15` 并送入因果 Code2Wav（§3.5.2）。
+    - **Qwen-TTS-Tokenizer-12Hz**（`arXiv:2601.15621`，与 Qwen3-Omni 同源）将 Mimi 的 8 层扩至 $12.5\ \mathrm{Hz} \times 16$ 层 RVQ（$2.20\ \mathrm{kbps}$，1 语义 + 15 声学），在 LibriSpeech 上取得 `PESQ-WB` **$3.21$**、`UTMOS` **$4.16$**、`SIM-o` **$0.95$**。原论文只标 `SIM`、未区分 `SIM-o` / `SIM-r`；此处按重建音对原始参考的评测协议归为 `SIM-o`（§15.3.3）。推理期主干只预测 `CB0`，再由轻量 5 层 **MTP（多 token 预测子网，本质上与第 6 章 Moshi 深度解码器同源）**在单帧内补齐 `CB1..15` 并送入因果 Code2Wav（§3.5.2）。
     - **MOSS-Audio-Tokenizer**（`arXiv:2602.10934`，Apache-2.0）进一步抛弃 CNN，采用纯因果同构 Transformer（CAT）缩放到 1.6B 参数（$12.5\ \mathrm{Hz}$），以 $2.00\ \mathrm{kbps}$（16-cb）在 LibriSpeech test-clean 上测得 `PESQ-WB` **$3.41$**。同路线还包括 $16.67\ \mathrm{Hz}$ 的 **LongCat-Audio-Codec**（`2510.15227`，MIT）、$25\ \mathrm{Hz}$ 统一语音/音乐/音效的 **Higgs Audio v2 Tokenizer**（社区许可，$2.00\ \mathrm{kbps}$ 同表 `PESQ-WB` $3.11$），以及 $12.5\ \mathrm{Hz}$ 8-RVQ（$1.00\ \mathrm{kbps}$）的 **XY-Tokenizer**（`2506.23325`）与 **FireRedTTS-2**；其中 XY-Tokenizer 在 `Qwen3-TTS`（`2601.15621` 表 4）统一 LibriSpeech test-clean 横评中 `PESQ-WB` 为 $2.41$，原论文表 1 自测子集报告 $2.49$。
 2. **流派二：有监督语音编码器中的语义单流（S3Tokenizer / GLM-4-Voice / Kimi-Audio）**。**S3Tokenizer** 在 CosyVoice 2（`2412.10117`）中将 FSQ 插入 SenseVoice-Large 编码器，CosyVoice 3（`2505.17589`）则插入 MinMo 语音编码器。以 v2 为例，$25\ \mathrm{Hz}$、$3^8=6{,}561$ 个码字按词表容量计算约为 **$316.99\ \mathrm{bps}$**，按每帧 $13$ 位定长存储则为 $325\ \mathrm{bps}$。**GLM-4-Voice**（`2412.02612`）在 Whisper 编码器中引入离散瓶颈，**Kimi-Audio**（`2504.18425`）沿用其 $12.5\ \mathrm{Hz},V=16{,}384$ 的离散流（**$175.0\ \mathrm{bps}$**），输入端还叠加连续声学特征。流匹配解码见第 5 章。
 3. **流派三：语义与声学特征融合（X-Codec 2.0 & DualCodec）**。**X-Codec 2.0**（Llasa，`2502.04128`）融合 w2v-BERT 2.0 语义与声学特征，采用单层 FSQ（$4^8 = 65{,}536$）在 $50\ \mathrm{Hz}$ 实现 $0.80\ \mathrm{kbps}$ 扁平单流，让纯文本 Llama 无需多码本改造即可发声（社区另提供 `xcodec2-25TPS-24k` 25 Hz 变体，`2601.20185`）。**DualCodec**（`2505.13000`）采用双流编码。表 3 的 G5 配置使用六层 RVQ，在 $12.5\ \mathrm{Hz}$、$0.93\ \mathrm{kbps}$ 下重构 LibriSpeech test-clean，`MUSHRA` 为 $88.2$。表 4 的下游 TTS 比较使用八层 RVQ，在 Seed-TTS-Eval 上的词错率低于同表的 Mimi 与 SpeechTokenizer。
-4. **流派四：全局音色解耦与连续统一表征桥接**。**BiCodec**（`2503.01710`）用 32 个全局音色 token 拼接 50 Hz 语义流；**SemantiCodec**（`2405.00233`）借 Audio-MAE + 扩散覆盖音乐与环境声；**MingTok-Audio**（`2511.05516`）与 **DashengTokenizer**（`2602.23765`）采用连续潜空间，直接衔接第 16 章连续音频主干。
+4. **流派四：全局音色解耦与连续统一表征桥接**。**BiCodec**（`2503.01710`）用 32 个全局音色 token 拼接 50 Hz 语义流；**SemantiCodec**（`2405.00233`）借 Audio-MAE + 扩散覆盖音乐与环境声；**MingTok-Audio**（`2511.05516`）与 **DashengTokenizer**（`2602.23765`）采用连续潜空间，直接衔接第 17 章连续音频主干。
 
 </details>
 
@@ -777,7 +777,7 @@ $$L_{\mathrm{total}} = \underbrace{\frac{B_{\mathrm{blk}}}{f_r}}_{L_{\mathrm{chu
 
 **三步读懂图 19**（对照 `E03-16` 核算口径）：
 
-1. **先看左图 (a) 的 `200 ms` 蓝色竖虚线（人类自然对话阈值）**：`Qwen3-TTS-12Hz Code2Wav` 的实测首包与图中的示意预算恰好同为 97 ms。图中取 80 ms 缓冲和 17 ms 计算。实测首包由 LM TTFP `93 ms` 与解码 `4 ms` 组成（0.6B 实测，1.7B 为 `101 ms`）；`CosyVoice 2 Chunk OT-CFM`（`≈150 ms`；3 token 前瞻为 $160\ \mathrm{ms}$）与 `Mimi + Moshi`（$160\ \mathrm{ms}$ 理论 / $200\ \mathrm{ms}$ 实测）均守住或逼近 200 ms 红线。延迟拆解的单一权威见第 13 章，本节只给该模型的实测值。
+1. **先看左图 (a) 的 `200 ms` 蓝色竖虚线（人类自然对话阈值）**：`Qwen3-TTS-12Hz Code2Wav` 的实测首包与图中的示意预算恰好同为 97 ms。图中取 80 ms 缓冲和 17 ms 计算。实测首包由 LM TTFP `93 ms` 与解码 `4 ms` 组成（0.6B 实测，1.7B 为 `101 ms`）；`CosyVoice 2 Chunk OT-CFM`（`≈150 ms`；3 token 前瞻为 $160\ \mathrm{ms}$）与 `Mimi + Moshi`（$160\ \mathrm{ms}$ 理论 / $200\ \mathrm{ms}$ 实测）均守住或逼近 200 ms 红线。延迟拆解的单一权威见第 14 章，本节只给该模型的实测值。
 2. **核对 Qwen2.5-Omni 滑窗 DiT 的时钟**：首块需等 `24` 帧当前块加 `24` 帧前瞻块（共 48 帧）。HF DiT 实现通过 `repeats=2` 将 $25\ \mathrm{Hz}$ Talker token 展开为 **$50\ \mathrm{Hz}$** 梅尔帧，48 帧窗口严格对应 $48 \times 20 = 960\ \mathrm{ms}$ 缓冲，加上约 $80\ \mathrm{ms}$ ODE 计算后首包合计约 **`1,040 ms`**，大窗前瞻仍把延迟推至秒级。
 3. **再看右图 (b) 的算力斜率对比**：底部绿色点划线（单步因果卷积 Code2Wav / Mimi）无视 ODE 步数，算力恒定为 **`1×`**；滑窗 DiT 则按“固定 `0.55×` BigVGAN 声码开销 + 逐 step ODE 开销”累加，在默认 10 步 Euler 竖虚线处，带 CFG 达 $0.55 + 1.65 \times 10 = \mathbf{17.05\times}$（红实线，图面标约 `17×`），单路无 CFG 亦达 $0.55 + 0.85 \times 10 = \mathbf{9.05\times}$。
 
@@ -810,11 +810,11 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 
 ### 3.6.2 工程选型矩阵：六类生产场景推荐起点
 
-结合延迟预算、声学域与开源合规边界（锁表见 [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json)，详表见第 14 章），下表给出六类典型场景的选型起点：
+结合延迟预算、声学域与开源合规边界（锁表见 [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json)，详表见第 15 章），下表给出六类典型场景的选型起点：
 
 | 业务场景 | 推荐编解码器 / Tokenizer | 推荐声码器 / 解码方式 | 帧率 / 码率 / 延迟 | 核心权衡依据 |
 |---|---|---|---|---|
-| **超低延迟全双工对话** | **MOSS-Audio-Tokenizer** / **Mimi（8/16-cb）** / **Qwen-TTS-12Hz** | 内置因果解码器 / **Code2Wav** | 12.5 Hz · 1.1～2.2 kbps · 80～97 ms | 严格因果环形缓存零前瞻，首帧即播无咔哒（第 6、11 章） |
+| **超低延迟全双工对话** | **MOSS-Audio-Tokenizer** / **Mimi（8/16-cb）** / **Qwen-TTS-12Hz** | 内置因果解码器 / **Code2Wav** | 12.5 Hz · 1.1～2.2 kbps · 80～97 ms | 严格因果环形缓存零前瞻，首帧即播无咔哒（第 6、9 章） |
 | **零样本高表现力 TTS** | **S3Tokenizer（$3^8$）** / **Qwen-TTS-12Hz** / **LongCat-Audio-Codec** | **CosyVoice 2/3 OT-CFM + HiFTNet** / **Code2Wav** | 12.5～25 Hz · 0.32～2.2 kbps · 97～150 ms | 语义纯净易克隆，或以 16-cb MTP 免去大窗 ODE（第 5 章） |
 | **最小改动适配文本 LLM** | **NeuCodec（Apache-2.0）** / **X-Codec 2.0（$4^8$）** | 内置单流解码器 / **Vocos** | 25～50 Hz · 0.40～0.80 kbps | 单码本零坍缩，直接扩词表可训；商用优先选洁净数据的 NeuCodec |
 | **极低带宽通信 / 归档** | **FocalCodec（BSQ）** / **TaDiCodec** / **ZipCodec** | 因果球面解码（ZipCodec）或扩散 | 6.25～12.5 Hz · 0.0875～0.80 kbps | 极致压缩；需接受 $\ge 160\ \mathrm{ms}$ 帧延迟或相位放宽 |

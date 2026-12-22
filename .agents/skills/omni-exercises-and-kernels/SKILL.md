@@ -10,7 +10,7 @@ description: >-
 
 # Omni Exercises & Zero-GPU Kernels Runbook
 
-Ground truth: **36** logical pure-NumPy kernels (**58** `core/*.py` modules), **23** unified `cli_runner.py` suites (`ch00..ch19` and `appendix_a..c`), `codes/chapters/ch00/io_contracts.py`, **338** stably numbered textbook exercises + **4** CLI-only extensions (`E09-09`–`E09-12`) = **342** catalog rows in `scripts/review_exercises.py`, and **338** distinct CLI keys because Appendix B merges 4 textbook pairs across `E21-01..12` into 8 CLI cards `E21-01..08`.
+Ground truth: **36** logical pure-NumPy kernels (**58** `core/*.py` modules), **23** unified `cli_runner.py` suites (`ch00..ch19` and `appendix_a..c`), `codes/chapters/ch00/io_contracts.py`, **338** stably numbered textbook exercises + **4** CLI-only extensions (`E11-09`–`E11-12`) = **342** catalog rows in `scripts/review_exercises.py`, and **338** distinct CLI keys because Appendix B merges 4 textbook pairs across `E22-01..12` into 8 CLI cards `E22-01..08`.
 
 ## 1. Inventory & Architecture
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="4d2739a44eb6">
+<meta name="tutorial-source-digest" content="7161dc32834f">
 <title>源码与 GPU 复现研究手册总索引 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -799,38 +799,44 @@ window.MathJax = {
 <li><a href="../08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a>
 </li>
 </ul>
-<div class="nav-part">第三部分 · 训练、实时对话与生产工程</div><ul class="nav-list">
-<li><a href="../09_data-engineering-and-multimodal-pretraining.html">第 9 章 · 音频数据工程、数据集治理与多模态预训练</a>
+<div class="nav-part">第三部分 · 实时全双工对话与端到端 Voice Agent 系统</div><ul class="nav-list">
+<li><a href="../09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a>
 </li>
-<li><a href="../10_sft-preference-and-audio-rl.html">第 10 章 · 多模态微调、偏好优化与音频强化学习</a>
-</li>
-<li><a href="../11_full-duplex-dialogue.html">第 11 章 · 全双工对话、轮次预测与自然打断</a>
-</li>
-<li><a href="../12_voice-agent-engineering.html">第 12 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
-</li>
-<li><a href="../13_streaming-serving-edge.html">第 13 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
-</li>
-<li><a href="../14_evaluation-benchmarks-selection.html">第 14 章 · 数据集、定量榜单、评测红线与系统选型验收</a>
+<li><a href="../10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
 </li>
 </ul>
-<div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
-<li><a href="../15_spatial-array-enhancement-bridge.html">第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
+<div class="nav-part">第四部分 · 大规模数据工程、监督对齐与音频强化学习</div><ul class="nav-list">
+<li><a href="../11_data-engineering-and-multimodal-pretraining.html">第 11 章 · 音频数据工程、数据集治理与多模态预训练</a>
 </li>
-<li><a href="../16_continuous-and-diffusion-audio-lm.html">第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
+<li><a href="../12_multimodal-sft-and-preference.html">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a>
 </li>
-<li><a href="../17_safety-watermarking-privacy.html">第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
-</li>
-<li><a href="../18_embodied-av-avatars-gui-agents.html">第 18 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a>
-</li>
-<li><a href="../19_clinical-neuro-and-scientific-acoustics.html">第 19 章 · 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a>
+<li><a href="../13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a>
 </li>
 </ul>
-<div class="nav-part">第五部分 · 附录工具箱</div><ul class="nav-list">
-<li><a href="../20_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱</a>
+<div class="nav-part">第五部分 · 流式推理部署、评测选型与安全合规门禁</div><ul class="nav-list">
+<li><a href="../14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
-<li><a href="../21_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
+<li><a href="../15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a>
 </li>
-<li><a href="../22_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅）</a>
+<li><a href="../16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a>
+</li>
+</ul>
+<div class="nav-part">第六部分 · 前沿架构演进与跨学科声学扩展</div><ul class="nav-list">
+<li><a href="../17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
+</li>
+<li><a href="../18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
+</li>
+<li><a href="../19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a>
+</li>
+<li><a href="../20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a>
+</li>
+</ul>
+<div class="nav-part">附录与按需参考基准</div><ul class="nav-list">
+<li><a href="../21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱</a>
+</li>
+<li><a href="../22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
+</li>
+<li><a href="../23_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅）</a>
 </li>
 </ul>
 <div class="nav-part">Layer-2 源码复现手册</div><ul class="nav-list">
@@ -866,7 +872,7 @@ window.MathJax = {
     </nav>
     <div class="content">
       <h1>Layer-2 源码剖析与 GPU 复现研究手册总索引（HB-00）</h1>
-<p>本目录存放全书 <strong>8 篇 Layer-2 源码与工程复现手册</strong>，与全书 <strong>25 篇主文档、169 张双语原理图与 99 份量化 JSON 报告（729 路径 / 54 预言机）、338 道可运行练习、634 项单元测试、112 段试听音频（覆盖 18 章）、9 段 LibriVox 真人切片、6 个浏览器实验室及 36 个纯 NumPy 内核</strong>配套。Layer-1 主文档聚焦恒久原理与零 GPU 确定性实验，Layer-2 手册则承接上游开源仓库源码剖析、GPU 训练与推理配方、四层许可审计及端到端交付。</p>
+<p>本目录存放全书 <strong>8 篇 Layer-2 源码与工程复现手册</strong>，与全书 <strong>26 篇主文档、169 张双语原理图与 99 份量化 JSON 报告（729 路径 / 54 预言机）、338 道可运行练习、634 项单元测试、112 段试听音频（覆盖 18 章）、9 段 LibriVox 真人切片、6 个浏览器实验室及 36 个纯 NumPy 内核</strong>配套。Layer-1 主文档聚焦恒久原理与零 GPU 确定性实验，Layer-2 手册则承接上游开源仓库源码剖析、GPU 训练与推理配方、四层许可审计及端到端交付。</p>
 <blockquote>
 <p><strong>信息截止日期：2026-12-15</strong>。本版新增 22 篇 12 月论文与技术报告，补入一篇二元梯度估计的理论依据。语音模型的接口状态、实验版本和实际测量日期分开标注。引用榜单或估算成本前，请核对对应的数据划分与输入条件。</p>
 <p><strong>初学者阅读约定</strong>：<a href="01_codecs_and_tokenizers.html"><code>HB-01</code></a>～<a href="04_serving_edge_and_voice_agents.html"><code>HB-04</code></a> 统一采用<strong>由点及面四步结构</strong>：先给 <strong>20 行最小可运行 Hello-World</strong>，再做<strong>核心上游源码逐行解剖</strong>，紧接着给出<strong>关键参数红线表</strong>（参数作用与设错后果），最后把全景模型选型与许可查表后置作参考字典，避免初学者开篇陷入表格墙。</p>
@@ -936,13 +942,13 @@ window.MathJax = {
 <td style="text-align: left;"><a href="02_asr_tts_and_omni_models.html"><code>HB-02</code></a></td>
 </tr>
 <tr>
-<td style="text-align: left;">数据清洗去重、抗遗忘微调与音频 RL（第 9～10 章）</td>
+<td style="text-align: left;">数据清洗去重、抗遗忘微调与音频 RL（第 11～13 章）</td>
 <td style="text-align: left;"><code>ch09/core/data_pretraining.py</code>、<code>ch10/core/data_curriculum_mixer.py</code>、<code>ch10/core/grpo_dpo_diffro_toy.py</code></td>
 <td style="text-align: left;"><code>modelscope/ms-swift</code>、<code>verl-project/verl-omni</code>、<code>open-mmlab/Amphion</code>、<code>huggingface/trl</code></td>
 <td style="text-align: left;"><a href="03_training_sft_and_rl_recipes.html"><code>HB-03</code></a></td>
 </tr>
 <tr>
-<td style="text-align: left;">全双工状态机、Serving 与异构量化（第 11～13 章）</td>
+<td style="text-align: left;">全双工状态机、Serving 与异构量化（第 9～10、14 章）</td>
 <td style="text-align: left;"><code>ch11/core/duplex_state_machine.py</code>、<code>ch12/core/turn_rollback_memory.py</code>、<code>ch13/core/hetero_quantization.py</code></td>
 <td style="text-align: left;"><code>OpenBMB/MiniCPM-V</code>、<code>OpenBMB/llama.cpp-omni</code>、<code>vllm-project/vllm-omni</code>、<code>pipecat-ai/pipecat</code></td>
 <td style="text-align: left;"><a href="04_serving_edge_and_voice_agents.html"><code>HB-04</code></a></td>
@@ -951,7 +957,7 @@ window.MathJax = {
 </table></div>
 <p>频谱计算见上表。用<a href="../../codes/chapters/ch02/core/receptive_field.py">感受野模块</a>的 <code>analyze_conv1d_chain</code> 分析卷积层链，再用 <code>mel_rf_to_waveform_samples</code> 换算波形样点数。窗长 400 点、帧移 160 点时，三帧覆盖 400 + 2 × 160 = 720 点。</p>
 <hr />
-<h2 id="sec-3">3. 8 篇手册总览（25 篇主文档 + 8 篇手册架构）</h2>
+<h2 id="sec-3">3. 8 篇手册总览（26 篇主文档 + 8 篇手册架构）</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（编号 / 文件）"><table>
 <thead>
 <tr>
@@ -987,35 +993,35 @@ window.MathJax = {
 <tr>
 <td style="text-align: left;"><strong>HB-03</strong></td>
 <td style="text-align: left;"><a href="03_training_sft_and_rl_recipes.html"><code>03_training_sft_and_rl_recipes.md</code></a></td>
-<td style="text-align: left;">第 9～10 章</td>
+<td style="text-align: left;">第 11～13 章</td>
 <td style="text-align: left;">10 分钟过拟合预检、<code>ms-swift</code>（LoRA / ZeRO-3 死锁剖析 / Megatron MoE / GRPO / GSPO）、<code>verl-omni</code>、<code>Emilia-Pipe</code>/<code>Lhotse</code>、<code>TRL</code>、<code>OpenRLHF</code></td>
 <td style="text-align: center;">已发布</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>HB-04</strong></td>
 <td style="text-align: left;"><a href="04_serving_edge_and_voice_agents.html"><code>04_serving_edge_and_voice_agents.md</code></a></td>
-<td style="text-align: left;">第 11～13 章</td>
+<td style="text-align: left;">第 9～10、14 章</td>
 <td style="text-align: left;"><code>MiniCPM-o 4.5</code>、<code>llama.cpp-omni</code>、<code>Gander</code>、<code>vLLM-Omni</code>、<code>SGLang-Omni</code>、<code>VoxServe</code>、异构量化、端侧运行时与 <code>LiveKit</code>/<code>Pipecat</code>/MCP</td>
 <td style="text-align: center;">已发布</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>HB-05</strong></td>
 <td style="text-align: left;"><a href="05_exercises_audio_and_labs.html"><code>05_exercises_audio_and_labs.md</code></a></td>
-<td style="text-align: left;">第 0～22 章</td>
+<td style="text-align: left;">第 0～23 章</td>
 <td style="text-align: left;">338 道零 GPU 练习（含 <code>--mode student</code> / <code>--check-student</code> 填空工作台）、634 项单元测试、36 个纯 NumPy 内核、18 章 112 段确定性音频与 <code>--guide --lang {zh,en}</code> / <code>--custom-*</code> 改参试听、9 段 LibriVox 切片、169 张双语图与 99 份 JSON 报告（729 路径 / 54 预言机）及 6 个浏览器实验室</td>
 <td style="text-align: center;">已发布</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>HB-06</strong></td>
 <td style="text-align: left;"><a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a></td>
-<td style="text-align: left;">第 14 章及全书</td>
+<td style="text-align: left;">第 15 章及全书</td>
 <td style="text-align: left;">单行化旗舰语料与基准全表、<code>2026-12</code> 七大定量矩阵与价格快照、全量锁定仓库四层许可审计与勘误总账</td>
 <td style="text-align: center;">已发布</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>HB-07</strong></td>
 <td style="text-align: left;"><a href="07_capstone_voice_agent_and_omni_sft.html"><code>07_capstone_voice_agent_and_omni_sft.md</code></a></td>
-<td style="text-align: left;">第 9～14、21 章</td>
+<td style="text-align: left;">第 9～16、22 章</td>
 <td style="text-align: left;">四阶段入门实战路线图（<code>Stage A–D</code>）与六维验收量规；端到端 WebRTC Voice Agent（Pipecat/LiveKit + MCP + 幻影回滚）与全模态 LoRA 微调部署综合实战</td>
 <td style="text-align: center;">已发布</td>
 </tr>
@@ -1079,7 +1085,7 @@ source ~/venvs/omni-layer2/bin/activate
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4d2739a44eb6</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7161dc32834f</code></div>
     </footer>
   </main>
   </div>

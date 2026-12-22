@@ -291,41 +291,41 @@ class TestChapter17ExperimentsAndAudioAssets(unittest.TestCase):
         t0 = time.perf_counter()
         results = run_all_experiments()
         elapsed = time.perf_counter() - t0
-        expected_ids = [f"E18-{i:02d}" for i in range(1, 13)]
+        expected_ids = [f"E19-{i:02d}" for i in range(1, 13)]
         self.assertEqual(list(results.keys()), expected_ids)
         self.assertLess(elapsed, 0.5, f"Chapter 18 experiments exceeded 0.5 s budget: {elapsed:.3f} s")
 
         # Independent rational-cycle moments of ages 40*k/18 ms.
-        grid = results["E18-03"]["grid_age_ms"]
+        grid = results["E19-03"]["grid_age_ms"]
         self.assertAlmostEqual(grid["rms"], 40 * math.sqrt(17*35/6) / 18, places=3)
         self.assertAlmostEqual(grid["mean"], 40 * 17 / 36, places=3)
         self.assertAlmostEqual(grid["std"], 40 * math.sqrt((18**2-1)/12) / 18, places=3)
-        self.assertEqual(results["E18-07"]["idle_tokens_1hr"], 1080 * 258)
-        self.assertEqual(results["E18-07"]["idle_reduction_vs_5fps_pct"], 94)
-        self.assertEqual(results["E18-07"]["tokens_1hr_adaptive"], (900 + 810) * 258)
+        self.assertEqual(results["E19-07"]["idle_tokens_1hr"], 1080 * 258)
+        self.assertEqual(results["E19-07"]["idle_reduction_vs_5fps_pct"], 94)
+        self.assertEqual(results["E19-07"]["tokens_1hr_adaptive"], (900 + 810) * 258)
 
-        event = results["E18-09"]["events"][0]
+        event = results["E19-09"]["events"][0]
         self.assertEqual(event["reference_onset_s"], .8)
         self.assertEqual(event["start_s"], 12720/16000)
         self.assertEqual(event["first_window_end_s"], 12880/16000)
         self.assertIsNone(event["online_decision_s"])
 
-        self.assertFalse(results["E18-01"]["unmuxed_in_tight"])
-        self.assertEqual(results["E18-02"]["lag120_shift_frames"], 3)
-        self.assertLess(results["E18-02"]["rand_lse_c"], 0.15)
-        self.assertAlmostEqual(results["E18-03"]["lip_60min_100ppm_drift_ms"], 360.0, places=6)
-        self.assertGreater(results["E18-04"]["drift_reduction_x"], 15.0)
-        self.assertGreater(results["E18-05"]["dyadic_peak_corr"], 0.45)
-        self.assertEqual(results["E18-06"]["asd_av_selected_face"], 1)
-        self.assertEqual(results["E18-08"]["unconfirmed_state"], "AWAITING_VOICE_CONFIRMATION")
-        self.assertEqual(results["E18-09"]["n_events"], 2)
-        self.assertEqual(results["E18-09"]["events"][0]["type"], "impact_click")
-        self.assertEqual(results["E18-09"]["events"][1]["type"], "frictional_slip")
-        self.assertTrue(results["E18-10"]["local_safe"])
-        self.assertFalse(results["E18-10"]["chunk_avg_safe"])
-        self.assertGreater(results["E18-11"]["latency_saved_ms"], 200.0)
-        self.assertTrue(results["E18-12"]["gated_thermal_ok"])
-        self.assertFalse(results["E18-12"]["always_on_thermal_ok"])
+        self.assertFalse(results["E19-01"]["unmuxed_in_tight"])
+        self.assertEqual(results["E19-02"]["lag120_shift_frames"], 3)
+        self.assertLess(results["E19-02"]["rand_lse_c"], 0.15)
+        self.assertAlmostEqual(results["E19-03"]["lip_60min_100ppm_drift_ms"], 360.0, places=6)
+        self.assertGreater(results["E19-04"]["drift_reduction_x"], 15.0)
+        self.assertGreater(results["E19-05"]["dyadic_peak_corr"], 0.45)
+        self.assertEqual(results["E19-06"]["asd_av_selected_face"], 1)
+        self.assertEqual(results["E19-08"]["unconfirmed_state"], "AWAITING_VOICE_CONFIRMATION")
+        self.assertEqual(results["E19-09"]["n_events"], 2)
+        self.assertEqual(results["E19-09"]["events"][0]["type"], "impact_click")
+        self.assertEqual(results["E19-09"]["events"][1]["type"], "frictional_slip")
+        self.assertTrue(results["E19-10"]["local_safe"])
+        self.assertFalse(results["E19-10"]["chunk_avg_safe"])
+        self.assertGreater(results["E19-11"]["latency_saved_ms"], 200.0)
+        self.assertTrue(results["E19-12"]["gated_thermal_ok"])
+        self.assertFalse(results["E19-12"]["always_on_thermal_ok"])
 
     def test_audio_manifest_shared_gains_and_check_mode(self):
         check_audio(AUDIO_DIR)

@@ -171,7 +171,7 @@ The table below lists exact tensor contracts for the seven core targets and our 
 | **NeuCodec** | `(B, 1, T_wav)` | **`(B, 1, T)`** | $Q = 1$, `0..65535` (8D FSQ `[4]*8`) | `(B, 1, T_wav)` @24 kHz | 320 (@16k) / 480 (@24k) |
 | **Repo Zero-GPU Kernel (`math_foundations`)** | `(T_wav,)` | **`(T, Q)`** (aligned to delay matrix) | Arbitrary $Q$ | `(T_wav,)` | Configurable |
 
-Use [Appendix A §20.2](../../../../chapters_en/20_appendix-symbols-math.md#sec-20-2) after unpacking the wrapper. IDs below reference [the source lock](../SOURCES.lock.json).
+Use [Appendix A §21.2](../../../../chapters_en/21_appendix-symbols-math.md#sec-21-2) after unpacking the wrapper. IDs below reference [the source lock](../SOURCES.lock.json).
 
 | Boundary | What to keep |
 |---|---|
@@ -592,7 +592,7 @@ Complementing Chapter 2's speech SSL coverage (`HuBERT`, `WavLM`, `Whisper`), th
 | **Music SSL & Cross-Modal MIR** | **MERT** (`2306.00107`), **MuQ / MuQ-MuLan** (`2501.01108`), **CLaMP 2** (`2410.13267`), **CLaMP 3** (`2502.10362`) | `yizhilll/MERT`, `tencent-ailab/MuQ`, `sanderwood/clamp3` | `MERT` blends acoustic RVQ-VAE + music-theory CQT teachers; `MuQ` adds bilingual music-text alignment; `CLaMP 3` unifies audio, MIDI, sheet music, and text |
 | **Massively Multilingual Speech SSL** | **Google USM** (`2303.01037`, 2B / 12M h / 300+ langs), **XLS-R** (`2111.09296`, 128 langs), **Meta MMS** (`2305.13516`, 1,000+ langs), **Omnilingual ASR** (`2511.09690`, 7B / 1,600+ langs) | `facebookresearch/omnilingual-asr` (**Apache-2.0**), HF `facebook/mms-*` | Maps SSL scaling from 1k h English to 12M h and 1,600+ languages; `Omnilingual ASR` ships Apache-2.0 weights |
 | **General Audio JEPA & Event Probing** | **Audio-JEPA** (`2507.02915`), **WavJEPA** (`2509.23238`, raw-waveform latent prediction), **Whisper-AT** (`2307.03183`) | `LudovicTuncay/Audio-JEPA`, `labhamlet/wavjepa`, `YorickHe/Whisper-AT` | `Audio-JEPA`/`WavJEPA` predict abstract latents without waveform reconstruction; `Whisper-AT` proves frozen Whisper encoders retain strong audio event cues |
-| **Syllabic & Articulatory Coding** | **Sylber** (`2410.07168`, ~4–5 Hz syllabic embeddings), **SPARC** (`2406.12998`, 14-ch 50 Hz vocal-tract kinematics) | `Berkeley-Speech-Group/sylber`, `cheoljun95/Speech-Articulatory-Coding` | Compresses speech to near-text syllabic or articulatory rates, linking Chapter 3 ultra-low rates and Chapter 19 clinical speech |
+| **Syllabic & Articulatory Coding** | **Sylber** (`2410.07168`, ~4–5 Hz syllabic embeddings), **SPARC** (`2406.12998`, 14-ch 50 Hz vocal-tract kinematics) | `Berkeley-Speech-Group/sylber`, `cheoljun95/Speech-Articulatory-Coding` | Compresses speech to near-text syllabic or articulatory rates, linking Chapter 3 ultra-low rates and Chapter 20 clinical speech |
 
 ---
 

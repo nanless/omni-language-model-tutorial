@@ -346,16 +346,16 @@ class TestChapter09ExperimentsAndStereoAudio(unittest.TestCase):
         elapsed = time.perf_counter() - t0
         self.assertEqual(len(res), 18)
         for i in range(1, 19):
-            self.assertIn(f"E11-{i:02d}", res)
+            self.assertIn(f"E09-{i:02d}", res)
         self.assertLess(elapsed, 2.0)
 
         # Key cross-experiment sanity assertions
-        self.assertEqual(res["E11-05"]["full_visited_states"], ["DUAL", "IDLE", "LISTEN", "SPEAK", "WAIT"])
-        self.assertEqual(res["E11-05"]["full_premature_takeovers"], 0)
-        self.assertGreater(res["E11-05"]["naive_premature_takeovers"], 0)
-        self.assertEqual(res["E11-10"]["chain_rule_residual"], 0.0)
-        self.assertLess(res["E11-17"]["max_conservation_err"], 1e-12)
-        self.assertAlmostEqual(res["E11-18"]["vap_prob_conservation"], 1.0, places=11)
+        self.assertEqual(res["E09-05"]["full_visited_states"], ["DUAL", "IDLE", "LISTEN", "SPEAK", "WAIT"])
+        self.assertEqual(res["E09-05"]["full_premature_takeovers"], 0)
+        self.assertGreater(res["E09-05"]["naive_premature_takeovers"], 0)
+        self.assertEqual(res["E09-10"]["chain_rule_residual"], 0.0)
+        self.assertLess(res["E09-17"]["max_conservation_err"], 1e-12)
+        self.assertAlmostEqual(res["E09-18"]["vap_prob_conservation"], 1.0, places=11)
 
     def test_stereo_audio_manifest_and_physical_channel_properties(self):
         # Exact deterministic SHA-256 + metadata verification via io_contracts

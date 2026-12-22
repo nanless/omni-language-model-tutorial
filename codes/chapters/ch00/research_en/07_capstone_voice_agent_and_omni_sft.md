@@ -12,15 +12,15 @@
 
 This handbook assembles the standalone modules of Handbooks 01–06 into two shippable production loops, anchoring every step to the book's mathematical limits and evaluation gates.
 
-### 1.1 Two-Workshop Map Across All 25 Chapters
+### 1.1 Two-Workshop Map Across All 26 Core Documents
 
 | Capstone Stage | Chapters & Handbooks Linked | Core Principle Verified |
 | :--- | :--- | :--- |
-| **Workshop 1 · 2.1–2.2** WebRTC + VAD/EOT + MCP | `Ch 00–02`, `Ch 04–05`, `Ch 11–12`, [HB-04](04_serving_edge_and_voice_agents.md) | 20 ms Opus/UDP avoids HoL blocking; Smart-Turn EOT; async MCP heartbeat |
-| **Workshop 1 · 2.3–2.4** Rollback, AEC3 & QA | `Ch 11–12`, `Ch 14`, `Ch 17`, `Ch 21` | `conversation.item.truncate` sync; ERLE check; prefix cache vs $O(K^2)$ cost |
-| **Workshop 2 · 3.1** Curation, MinHash & License | `Ch 02`, `Ch 04`, `Ch 9`, `Ch 14`, [HB-06](06_benchmarks_errata_and_licenses.md) | DNSMOS/SNR knee; acoustic MinHash leak block; 4-layer zero `NC`/`GPL-3.0` |
-| **Workshop 2 · 3.2** `ms-swift` LoRA & Replay | `Ch 03–04`, `Ch 9`, `Ch 10`, [HB-03](03_training_sft_and_rl_recipes.md) | `ρ_txt ≈ 0.50` Pareto knee curbs voice tax; `ENABLE_AUDIO_OUTPUT=0` |
-| **Workshop 2 · 3.3–3.4** Red Lines & Serving | `Ch 07–08`, `Ch 13–14`, `Ch 17`, `Ch 03 §3.3.4`, `Ch 19–21` | Lexical-blindspot SER; tonal $f_0$ & fricatives; $\mathrm{RTF}_{\mathrm{hop}}$; FP8 & edge |
+| **Workshop 1 · 2.1–2.2** WebRTC + VAD/EOT + MCP | `Ch 0–02`, `Ch 4–05`, `Ch 9–10`, [HB-04](04_serving_edge_and_voice_agents.md) | 20 ms Opus/UDP avoids HoL blocking; Smart-Turn EOT; async MCP heartbeat |
+| **Workshop 1 · 2.3–2.4** Rollback, AEC3 & QA | `Ch 9–10`, `Ch 15`, `Ch 16`, `Ch 22` | `conversation.item.truncate` sync; ERLE check; prefix cache vs $O(K^2)$ cost |
+| **Workshop 2 · 3.1** Curation, MinHash & License | `Ch 2`, `Ch 4`, `Ch 11`, `Ch 15`, [HB-06](06_benchmarks_errata_and_licenses.md) | DNSMOS/SNR knee; acoustic MinHash leak block; 4-layer zero `NC`/`GPL-3.0` |
+| **Workshop 2 · 3.2** `ms-swift` LoRA & Replay | `Ch 3–04`, `Ch 11`, `Ch 12–13`, [HB-03](03_training_sft_and_rl_recipes.md) | `ρ_txt ≈ 0.50` Pareto knee curbs voice tax; `ENABLE_AUDIO_OUTPUT=0` |
+| **Workshop 2 · 3.3–3.4** Red Lines & Serving | `Ch 7–08`, `Ch 14–15`, `Ch 16`, `Ch 3 §3.3.4`, `Ch 20–22` | Lexical-blindspot SER; tonal $f_0$ & fricatives; $\mathrm{RTF}_{\mathrm{hop}}$; FP8 & edge |
 
 ### 1.2 Hardware Tiers & Hard Release Gates
 
@@ -39,7 +39,7 @@ If any release gate fails, block the launch. If the version is already deployed,
 
 If this is your first full-duplex voice agent or omni fine-tuning build, spend 30 minutes in the root `.venv` (zero GPU, zero API keys) on four prerequisite drills and two browser labs before creating the workspace files:
 
-- **Four zero-GPU micro-labs**: Run `ch09` `E09-03` (MinHash LSH recall and dedup threshold), `ch10` `E10-02` (text-replay retention against voice tax), `ch11` `E11-02` (Schmitt VAD hysteresis bounds), and `ch12` `E12-05`; optionally run `generate_ch12_audio --custom-loss-rate 0.15` to hear PLC degradation at 15% packet loss (command index in [HB-05](05_exercises_audio_and_labs.md)).
+- **Four zero-GPU micro-labs**: Run `ch09` `E11-03` (MinHash LSH recall and dedup threshold), `ch10` `E12-02` (text-replay retention against voice tax), `ch11` `E09-02` (Schmitt VAD hysteresis bounds), and `ch12` `E10-05`; optionally run `generate_ch12_audio --custom-loss-rate 0.15` to hear PLC degradation at 15% packet loss (command index in [HB-05](05_exercises_audio_and_labs.md)).
 - **Two interactive browser labs**: Open [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) to sweep `RTF_tts` and barge-in timing for phantom text share, then inspect [Lab 6](../../../../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en) for `INT4` vocoder-tail cliffs.
 
 To prevent import errors (such as running §2.2 before saving §2.3 and hitting `ModuleNotFoundError`), create your scratch workspace in the exact tree and **save order** below:
@@ -65,7 +65,7 @@ To prevent import errors (such as running §2.2 before saving §2.3 and hitting 
 | Stage | Hardware & Time | Required Scripts & Inputs | Quantitative PASS Checkpoint | Common Blockers & Back-Links |
 | :--- | :--- | :--- | :--- | :--- |
 | **Stage A · Tier-0 Zero-Cost Dry-Run Loop** | Laptop CPU, `< 15 min` (root `.venv`) | Run `phantom_rollback.py`, `stereo_forensics.py`, `tier0_ws1_dry_run.py`, `curate_bilingual.py`, `validate_mer_retention.py`, and `audit_four_red_lines.py` | `passed=true`, `dry_run_passed=true`, `curation_stats.kept=2`, `sft_passed=true`, `passing_candidate.approved=true`, `blocked_candidate.approved=false` | Missing `phantom_rollback.py` raises `ModuleNotFoundError`; use root `.venv` if `numpy` is missing |
-| **Stage B · Fault Injection & Fail-Closed Drills** | Laptop CPU, `30–45 min` | Inject 4 faults: post-AEC echo `0.008 -> 0.030`, `350 ms` overlap dead-zone probe, `CC-BY-NC-4.0` shard, and `vocoder_tail_dtype="INT4"` | Every auditor fails closed: `erle_db < 20`, `gates.aec=false`, `license=1`, `rl4_artifact_probes=false`, `approved=false` | `300–400 ms` overlap bypasses FIR stats; review §2.4 note and `Ch 11` |
+| **Stage B · Fault Injection & Fail-Closed Drills** | Laptop CPU, `30–45 min` | Inject 4 faults: post-AEC echo `0.008 -> 0.030`, `350 ms` overlap dead-zone probe, `CC-BY-NC-4.0` shard, and `vocoder_tail_dtype="INT4"` | Every auditor fails closed: `erle_db < 20`, `gates.aec=false`, `license=1`, `rl4_artifact_probes=false`, `approved=false` | `300–400 ms` overlap bypasses FIR stats; review §2.4 note and `Ch 9` |
 | **Stage C · Loopback Audio & Single-GPU SFT** | Headphones/loopback MCP or 1×24 GiB GPU, `0.5–1.5 days` | `ws1`: start [HB-04](04_serving_edge_and_voice_agents.md) §7.2 order fixture then `voice_agent_mcp.py`; `ws2`: export `ENABLE_AUDIO_OUTPUT=0` and run Stage 1 warmup then Stage 2 LoRA | Fixture returns `eta_minutes=18`; recorded stereo call `erle_db >= 20`; Stage 2 YAML loads `output/stage1_aligner` with text drop `<= 1.5 pp` | ZeRO-3 hang requires `ENABLE_AUDIO_OUTPUT=0` ([HB-03](03_training_sft_and_rl_recipes.md) §2.4); symlink `checkpoint-best` |
 | **Stage D · End-to-End Sign-Off & Debrief** | Single-GPU FP8 server + edge recording | Re-assemble Talker/Token2Wav shards (or serve Thinker-only), launch §3.4 `vllm serve`, audit real stereo call logs, archive compliance dossier | `v2v_ms p95 <= 400 ms`, `TTFA p95 <= 400 ms`, `RTF_hop < 0.70`, Four Red Lines + Gate 5 green, untested scopes kept `"unverified"` | Missing Talker breaks `--omni`; watch `SIM-r` vs `SIM-o` and `hardware_playback` claims |
 
@@ -361,7 +361,7 @@ if __name__ == "__main__":
 
 ### 2.3 Phantom Context Rollback & Client AEC / Barge-In (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
-At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 12 §12.3.2, `E21-09` / CLI `E21-05`). **Save the module below first as `ws1/phantom_rollback.py` (imported by §2.2 `voice_agent_mcp.py`)**, or run `python phantom_rollback.py` directly on CPU to inspect the truncation event:
+At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 10 §10.3.2, `E22-09` / CLI `E22-05`). **Save the module below first as `ws1/phantom_rollback.py` (imported by §2.2 `voice_agent_mcp.py`)**, or run `python phantom_rollback.py` directly on CPU to inspect the truncation event:
 
 ```python
 """Workshop 1: Client-playback-synced Phantom Context Rollback (`phantom_rollback.py`)."""
@@ -474,6 +474,8 @@ Close three client echo traps before launch (browser JS fix in [HB-04](04_servin
 - **Chromium Bug 687574**: Route `AudioWorklet` via `MediaStreamAudioDestinationNode` to a hidden unmuted (`muted=false`) `<audio>` element so `libwebrtc` AEC3 receives the speaker reference.
 - **iOS Hardware AEC**: Use `.playAndRecord` + `.voiceChat` + `.defaultToSpeaker` with a 1.5 s greeting ramp for filter convergence.
 - **Bluetooth HFP**: Recalibrate VAD noise floors on 8 kHz CVSD route switches and select narrowband-safe ASR.
+
+<a name="sec-2-4"></a>
 
 ### 2.4 Stereo Forensics, 4-Tier QA & Prefix-Cache Billing (`[C-Isolated GPU Recipe]`)
 
@@ -960,14 +962,14 @@ The goal is to retain 500 Mandarin and English clips after cleaning, deduplicati
 
 ### 3.1 Bilingual Curation, Acoustic MinHash and Four-Layer License Checks (Target of 500 Retained Clips, `[C-Isolated GPU Recipe]`)
 
-Following `Ch 9` ([`09_data-engineering-and-multimodal-pretraining.md`](../../../../chapters_en/09_data-engineering-and-multimodal-pretraining.md)) and Ch 10 `E10-04`/`E10-05`, prepare and check each record as follows.
+Following `Ch 11` ([`11_data-engineering-and-multimodal-pretraining.md`](../../../../chapters_en/11_data-engineering-and-multimodal-pretraining.md)) and Ch 12 `E12-04`/`E12-05`, prepare and check each record as follows.
 
 - **Segmentation**: 16/24 kHz mono WAV; slice 3–30 s single-speaker spans via `silero-vad` (MIT) plus `pyannote/speaker-diarization-3.1` (MIT) or `Streaming Sortformer v2` (CC-BY-4.0, `arXiv:2507.18446`).
 - **ASR Alignment**: Transcribe with `Qwen3-ASR-1.7B` (Apache-2.0, `arXiv:2601.21337`) or `faster-whisper` (MIT), dropping repetition loops.
 - **Quality Gate**: Enforce `DNSMOS OVRL >= 3.0`, `SNR >= 15 dB`, and clipping `< 0.1%`.
 - **Candidate retrieval**. Use 4-gram MinHash (16 bands of 8) to propose pairs. Record tokenizer revision, split checksum and hash configuration for both sources. This fixed integer fixture uses the listed tokens, BLAKE2b-64, the multipliers below and little-endian keys. Store the original sets with `build_index`. Confirm a candidate at exact Jaccard ≥0.75. The approximate knee of 0.71 cannot guarantee recall; see LSH S-curve and collapse in [`fig156`](../../../../figures_en/fig156_ch09_lsh_scurve_synthetic_collapse.png).
 - **Coverage**. Compare every pair in a small labeled fixture. Of two probes with exact similarity 6/8, only the one ending in 88 matches. The one ending in 101 is missed. Report misses separately for each held-out suite. For 16-bit mono PCM count both rails (−32768 and 32767) over all original samples before gain changes. Missing counts fail quality screening.
-- **Ingestion and dependency checks**. Keep `Emilia-YODAS` (`arXiv:2501.15907`) separate from original `Emilia`. Check the four fields from §9.2.3 against a reviewed record. The fixture below recognizes one fictitious permission ID and one matching set of metadata. For actual data, check scope, expiry and withdrawal for each clip independently. Audit code dependencies such as `Seed-VC` (`arXiv:2411.09943`) separately in the §3.3 SBOM. The example writes JSONL only.
+- **Ingestion and dependency checks**. Keep `Emilia-YODAS` (`arXiv:2501.15907`) separate from original `Emilia`. Check the four fields from §11.2.3 against a reviewed record. The fixture below recognizes one fictitious permission ID and one matching set of metadata. For actual data, check scope, expiry and withdrawal for each clip independently. Audit code dependencies such as `Seed-VC` (`arXiv:2411.09943`) separately in the §3.3 SBOM. The example writes JSONL only.
 
 ```python
 """Workshop 2: Acoustic MinHash dedup, eval-leak block & 4-layer license gate."""
@@ -1180,7 +1182,7 @@ if __name__ == "__main__":
 
 ### 3.2 Multi-Stage `ms-swift` LoRA SFT & Anti-Forgetting Text Replay (`[A-Source Verified]` / `[C-Isolated GPU Recipe]`)
 
-Following the replay example in `E10-02` and the multi-stream SFT mask in [Figure 166](../../../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png), combine 500 retained clips with 500 authorized text instructions. Uniform sampling gives an expected text example fraction of $\rho_{\mathrm{txt}}=0.50$. Track the fraction of effective tokens separately because examples can differ in length.
+Following the replay example in `E12-02` and the multi-stream SFT mask in [Figure 166](../../../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png), combine 500 retained clips with 500 authorized text instructions. Uniform sampling gives an expected text example fraction of $\rho_{\mathrm{txt}}=0.50$. Track the fraction of effective tokens separately because examples can differ in length.
 
 On Apache-2.0 **`Qwen/Qwen2.5-Omni-7B`** (`arXiv:2503.20215`), Stage 1 warms up the audio aligner into `output/stage1_aligner`, and Stage 2 loads that checkpoint directly for joint LoRA SFT.
 
@@ -1314,7 +1316,7 @@ if __name__ == "__main__":
 
 Supply the unrounded `retention` object from §3.2 to `four_red_lines_audit`. Pin the candidate (including its baseline and quantization recipe) and suite (including both splits and normalizer) to the same IDs. Here the synthetic 4/19 to 0 case is reused. Rates are fractions, `mer_pct` is 100 times the final rate. A missing or mismatched record is unverified and blocks approval.
 
-`approved` covers this workshop. Appendix B §21.4.3 has a separate 1.5 pp SER limit. If both limits apply, check `workshop_plus_appendix_ser` and assess the other appendix criteria separately, including end-to-end V2V. Missing the appendix pass line alone does not establish a mandatory rejection.
+`approved` covers this workshop. Appendix B §22.4.3 has a separate 1.5 pp SER limit. If both limits apply, check `workshop_plus_appendix_ser` and assess the other appendix criteria separately, including end-to-end V2V. Missing the appendix pass line alone does not establish a mandatory rejection.
 
 | Gate (Canonical Book Order) | Required Quantitative Audit | Production CI Pass Threshold |
 | :--- | :--- | :--- |
@@ -1509,7 +1511,7 @@ When diagnosing a rejected candidate, run three minimal inspection probes:
 
 ### 4.1 Workshop Failure Modes → Appendix B Triage Layers (`L0–L5`)
 
-Zero-indexed operational layers `L0–L5` map 1-to-1 to Appendix B ([`21_appendix-guide.md`](../../../../chapters_en/21_appendix-guide.md) §21.3.2) `Layer 1–6` fault codes under the upstream-physics-first rule:
+Zero-indexed operational layers `L0–L5` map 1-to-1 to Appendix B ([`22_appendix-guide.md`](../../../../chapters_en/22_appendix-guide.md) §22.3.2) `Layer 1–6` fault codes under the upstream-physics-first rule:
 
 | Triage Layer (`L0–L5` ↔ App. B) | Observed Capstone Failure | Appendix B Fault Code | Minimal Probe & Immediate Fix |
 | :--- | :--- | :--- | :--- |
@@ -1524,7 +1526,7 @@ Zero-indexed operational layers `L0–L5` map 1-to-1 to Appendix B ([`21_appendi
 
 1. **Dual-Brain Upgrade**: Move Workshop 1 to a `Gander`-style (`arXiv:2609.08977`) 1 s cerebellum + `faster-whisper` + 3-primitive MCP (`context_fetch`, `memory_search`, `share`).
 2. **Post-SFT Audio RL**: Run `verl-omni`/`ms-swift` (`DAPO`, `DiffRO`, `DuplexPO` per [HB-03](03_training_sft_and_rl_recipes.md)) on merged Workshop 2 weights with difficulty filtering and prosody rewards.
-3. **Live AV & Lip-Sync**: Add camera and avatar streams (Ch 18), align TMRoPE to your backbone clock (`round(t_ms / 40)` for Qwen2.5-Omni; `round(t_ms / 80)` interleaved `[24,20,20]` for Qwen3-Omni), and following avatar drift bounds in [`fig164`](../../../../figures_en/fig164_ch18_avatar_drift_and_paradigms.png), hold audio-lead ($\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$) ITU-R BT.1359 `[-125, +45] ms` and EBU R37 tight lip-sync `[-60, +40] ms`.
+3. **Live AV & Lip-Sync**: Add camera and avatar streams (Ch 19), align TMRoPE to your backbone clock (`round(t_ms / 40)` for Qwen2.5-Omni; `round(t_ms / 80)` interleaved `[24,20,20]` for Qwen3-Omni), and following avatar drift bounds in [`fig164`](../../../../figures_en/fig164_ch18_avatar_drift_and_paradigms.png), hold audio-lead ($\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$) ITU-R BT.1359 `[-125, +45] ms` and EBU R37 tight lip-sync `[-60, +40] ms`.
 4. **Anti-Spoofing & Watermarks**: Embed `WavMark`/`SilentCipher` (MIT) downlink, test BER after 24 kbps Opus transcoding, and gate uplink with `AASIST`.
 
 ### 4.3 Capstone Reflection Prompts & Quantitative Acceptance Rubric
@@ -1542,15 +1544,15 @@ After completing Stages A–B (or advancing through Stages C–D), score your ca
 
 Before signing off your capstone debrief, answer these four concise reflection prompts (2–3 sentences each) grounded in your own run outputs:
 
-1. **Approximate Retrieval & Leak Misses (`Ch 09`)**: Why did two probes with identical exact Jaccard `6/8` yield `missed: [1]` in `recall_probe`? In a real benchmark decontamination pipeline, why must you pair LSH candidates with exact set confirmation and report misses separately per held-out suite?
-2. **Character-Proportional Truncation Drift (`Ch 12` / `Ch 14`)**: Under what code-switched or variable-prosody TTS conditions does `len(text) * (played_ms / total_ms)` in `PhantomRollbackController` misplace the cut? When you upgrade to word-level TTS timestamps, which IDs must still stay bound?
-3. **Talker Shards & `ENABLE_AUDIO_OUTPUT=0` (`Ch 03` / `Ch 10` / `Ch 13`)**: Why do single-GPU and ZeRO-3 runs require `ENABLE_AUDIO_OUTPUT=0`, and why does that setting strip speech output from §3.4's `vllm serve --omni`? What two valid paths close the loop before launch?
-4. **Synthetic Gates & Epistemic Boundaries (`Ch 21`)**: When `audit_samples` reports `simulation.passed = true`, which three real-world scopes remain strictly `"unverified"`? What stricter release check could you miss by inspecting `approved = true` without checking `workshop_plus_appendix_ser`?
+1. **Approximate Retrieval & Leak Misses (`Ch 11`)**: Why did two probes with identical exact Jaccard `6/8` yield `missed: [1]` in `recall_probe`? In a real benchmark decontamination pipeline, why must you pair LSH candidates with exact set confirmation and report misses separately per held-out suite?
+2. **Character-Proportional Truncation Drift (`Ch 10` / `Ch 15`)**: Under what code-switched or variable-prosody TTS conditions does `len(text) * (played_ms / total_ms)` in `PhantomRollbackController` misplace the cut? When you upgrade to word-level TTS timestamps, which IDs must still stay bound?
+3. **Talker Shards & `ENABLE_AUDIO_OUTPUT=0` (`Ch 3` / `Ch 13` / `Ch 14`)**: Why do single-GPU and ZeRO-3 runs require `ENABLE_AUDIO_OUTPUT=0`, and why does that setting strip speech output from §3.4's `vllm serve --omni`? What two valid paths close the loop before launch?
+4. **Synthetic Gates & Epistemic Boundaries (`Ch 22`)**: When `audit_samples` reports `simulation.passed = true`, which three real-world scopes remain strictly `"unverified"`? What stricter release check could you miss by inspecting `approved = true` without checking `workshop_plus_appendix_ser`?
 
 ---
 
 ## Further Navigation
 
 - Training recipes, ZeRO-3 internals, and `verl-omni`: [HB-03](03_training_sft_and_rl_recipes.md); serving, edge runtimes, and AEC fixes: [HB-04](04_serving_edge_and_voice_agents.md); 338 zero-GPU exercises and Labs 1–6: [HB-05](05_exercises_audio_and_labs.md); benchmarks and 4-layer license ledger: [HB-06](06_benchmarks_errata_and_licenses.md) and [HB-00](README.md).
-- Companion core chapters: [`12_voice-agent-engineering.md`](../../../../chapters_en/12_voice-agent-engineering.md), [`09_data-engineering-and-multimodal-pretraining.md`](../../../../chapters_en/09_data-engineering-and-multimodal-pretraining.md), [`10_sft-preference-and-audio-rl.md`](../../../../chapters_en/10_sft-preference-and-audio-rl.md), [`13_streaming-serving-edge.md`](../../../../chapters_en/13_streaming-serving-edge.md), [`14_evaluation-benchmarks-selection.md`](../../../../chapters_en/14_evaluation-benchmarks-selection.md), and [`21_appendix-guide.md`](../../../../chapters_en/21_appendix-guide.md); duplex replay logs live in [`docs/replay-duplex.md`](../../../../docs/replay-duplex.md#english).
+- Companion core chapters: [`10_voice-agent-engineering.md`](../../../../chapters_en/10_voice-agent-engineering.md), [`11_data-engineering-and-multimodal-pretraining.md`](../../../../chapters_en/11_data-engineering-and-multimodal-pretraining.md), [`12_multimodal-sft-and-preference.md`](../../../../chapters_en/12_multimodal-sft-and-preference.md), [`14_streaming-serving-edge.md`](../../../../chapters_en/14_streaming-serving-edge.md), [`15_evaluation-benchmarks-selection.md`](../../../../chapters_en/15_evaluation-benchmarks-selection.md), and [`22_appendix-guide.md`](../../../../chapters_en/22_appendix-guide.md); duplex replay logs live in [`docs/replay-duplex.md`](../../../../docs/replay-duplex.md#english).
 - Core acceptance figures: VAD Schmitt hysteresis bounds [`fig159`](../../../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png), multi-stream SFT mask and anti-forgetting [`fig166`](../../../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png), and generative SE artifact bounds [`fig162`](../../../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png).

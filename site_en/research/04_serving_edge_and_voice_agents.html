@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="3cdbf1bf7d35">
+<meta name="tutorial-source-digest" content="27f552c2a9c7">
 <title>HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -805,38 +805,44 @@ window.MathJax = {
 <li><a href="../08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
 </li>
 </ul>
-<div class="nav-part">Part III · Training, Full-Duplex Dialogue &amp; Production</div><ul class="nav-list">
-<li><a href="../09_data-engineering-and-multimodal-pretraining.html">Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+<div class="nav-part">Part III: Real-Time Full-Duplex Dialogue &amp; End-to-End Voice Agents</div><ul class="nav-list">
+<li><a href="../09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
 </li>
-<li><a href="../10_sft-preference-and-audio-rl.html">Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
-</li>
-<li><a href="../11_full-duplex-dialogue.html">Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
-</li>
-<li><a href="../12_voice-agent-engineering.html">Chapter 12: End-to-End Voice Agent Engineering &amp; Economics</a>
-</li>
-<li><a href="../13_streaming-serving-edge.html">Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge</a>
-</li>
-<li><a href="../14_evaluation-benchmarks-selection.html">Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+<li><a href="../10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
 </li>
 </ul>
-<div class="nav-part">Part IV · Frontier Extension Topics</div><ul class="nav-list">
-<li><a href="../15_spatial-array-enhancement-bridge.html">Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+<div class="nav-part">Part IV: Data Engineering, Multimodal Alignment &amp; Audio RL</div><ul class="nav-list">
+<li><a href="../11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
 </li>
-<li><a href="../16_continuous-and-diffusion-audio-lm.html">Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+<li><a href="../12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
 </li>
-<li><a href="../17_safety-watermarking-privacy.html">Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy</a>
-</li>
-<li><a href="../18_embodied-av-avatars-gui-agents.html">Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
-</li>
-<li><a href="../19_clinical-neuro-and-scientific-acoustics.html">Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+<li><a href="../13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
 </li>
 </ul>
-<div class="nav-part">Part V · Appendix Toolbox</div><ul class="nav-list">
-<li><a href="../20_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
+<div class="nav-part">Part V: Production Serving, Evaluation Sign-Off &amp; Safety Governance</div><ul class="nav-list">
+<li><a href="../14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
 </li>
-<li><a href="../21_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+<li><a href="../15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
 </li>
-<li><a href="../22_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+<li><a href="../16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+</li>
+</ul>
+<div class="nav-part">Part VI: Frontier Architectures &amp; Cross-Disciplinary Extensions</div><ul class="nav-list">
+<li><a href="../17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</li>
+<li><a href="../18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+</li>
+<li><a href="../19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+</li>
+<li><a href="../20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+</li>
+</ul>
+<div class="nav-part">Appendices &amp; On-Demand Reference</div><ul class="nav-list">
+<li><a href="../21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
+</li>
+<li><a href="../22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+</li>
+<li><a href="../23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
 </li>
 </ul>
 <div class="nav-part">Layer-2 Source Handbooks</div><ul class="nav-list">
@@ -941,7 +947,7 @@ uv pip install &quot;livekit-agents[openai]==1.9.3&quot; &quot;livekit-plugins-o
 <tr>
 <td style="text-align: left;"><strong><code>exclude=["layers.10*", "layers.11*", "output_proj"]</code></strong></td>
 <td style="text-align: left;">Enforces the <code>T-Mimi</code> heterogeneous quantization rule keeping final two vocoder layers and waveform head in FP32</td>
-<td style="text-align: left;">Quantizing straight to the waveform projection head in INT4/INT8 injects harsh metallic hiss (hear Ch. 13 failure WAVs)</td>
+<td style="text-align: left;">Quantizing straight to the waveform projection head in INT4/INT8 injects harsh metallic hiss (hear Ch. 14 failure WAVs)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>llama_memory_seq_add(..., -n_discard)</code></strong></td>
@@ -1171,14 +1177,14 @@ cmake --build build --target llama-omni-cli --target llama-omni-server --target 
 <h2 id="sec-4">4. <code>Gander</code> Source &amp; 2026 Neural Full-Duplex / Speculative Listening Recipes (<code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h2>
 <p>Running multi-step coding or external API calls inside an end-to-end speech model stalls its listening loop, while pure cascades lack native barge-in reflexes. <a href="https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent"><code>Omni-Interaction-Gander/Omni-Interaction-Agent</code></a> (Apache-2.0, <code>arXiv:2609.08977</code>) implements the clearest open <strong>Cerebellum–Cerebrum split</strong> across <code>minicpm_ft/mcpmft/</code> (streaming cerebellum) and <code>gander_runtime/gander_runtime/</code> (26-module orchestration runtime).</p>
 <h3 id="sec-4-1">4.1 1-Second Causal Cerebellum &amp; Detached Thinker–Talker (<code>[A-Source Verified]</code>)</h3>
-<p>The <a href="https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent/blob/847ad12f7c6d4d0f1768fcd5b89a9628576d5f24/README.md#L88-L106">release README</a> describes the one-second units used by <code>minicpm_ft/mcpmft/</code>, built on <code>MiniCPM-o 4.5</code>. The <a href="https://arxiv.org/html/2609.08977v3">paper’s §§3.2.1 and 3.3.2</a> and the Chapter 12 teaching kernel use three control values, wrap tool calls in special tokens and let text length $N_t$ vary by chunk, including zero. The release uses the following conventions.</p>
+<p>The <a href="https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent/blob/847ad12f7c6d4d0f1768fcd5b89a9628576d5f24/README.md#L88-L106">release README</a> describes the one-second units used by <code>minicpm_ft/mcpmft/</code>, built on <code>MiniCPM-o 4.5</code>. The <a href="https://arxiv.org/html/2609.08977v3">paper’s §§3.2.1 and 3.3.2</a> and the Chapter 10 teaching kernel use three control values, wrap tool calls in special tokens and let text length $N_t$ vary by chunk, including zero. The release uses the following conventions.</p>
 <ol>
 <li><strong>1-second causal input</strong>: Concatenate 1 s video frame, 1 s audio chunk, and optional active task context.</li>
 <li><strong>Control-first token</strong>: Emit the gating primitive first (<code>listen</code>, <code>speak</code>, <code>interrupt</code>, or <code>tool</code>).</li>
 <li><strong>Conditional payload.</strong> A <code>speak</code> unit aligns eight text tokens with 50 S3 speech tokens. A <code>tool</code> unit carries a structured task operation.</li>
 </ol>
 <ul>
-<li><strong>Control-first decoding.</strong> Count <code>tool</code> as a control value when inspecting a release trace. For the Chapter 12 exercise, count only <code>listen</code>, <code>speak</code> and <code>interrupt</code>, and record tool calls separately.</li>
+<li><strong>Control-first decoding.</strong> Count <code>tool</code> as a control value when inspecting a release trace. For the Chapter 10 exercise, count only <code>listen</code>, <code>speak</code> and <code>interrupt</code>, and record tool calls separately.</li>
 <li><strong>Two-stage training and deployment (<code>detached_talker.py</code>, <code>freeze.py</code>, <code>s3_target.py</code>).</strong> Train the LLM and audio projector first, weighting the interaction-control loss by <strong>1.5</strong>. Then freeze the Thinker and train the TTS projector and decoder on aligned S3 targets. The release template assigns GPU 0 to the Thinker, GPU 1 to the detached Talker and GPU 2 to managed <code>faster-whisper-large-v3</code> ASR.</li>
 <li><strong>Zero-external-memory task slate (<code>context_slate</code>)</strong>: Retains up to <strong>128 history units</strong> and <strong>1,500 prior context tokens</strong> (16,384-token training filter without truncation), maintaining active background task summaries directly on the live context slate without calling an external memory LM.</li>
 </ul>
@@ -1214,7 +1220,7 @@ class TaskLedgerAnatomy:
             return None  # STALE_EVENT_DROPPED
         return spoken_text
 </code></pre>
-<p>This sketch checks the main generation only. Also check the task key and terminal state before delivery. In Chapter 12’s teaching <code>GanderTaskLedger</code>, save the generation at dispatch. After a redirect, call <code>request_permission(tid, prompt, run_generation=event_gen)</code> with that saved value. Missing and stale generations both fail. Pass the returned ID to <code>task_resolve</code> as <code>request_id</code>.</p>
+<p>This sketch checks the main generation only. Also check the task key and terminal state before delivery. In Chapter 10’s teaching <code>GanderTaskLedger</code>, save the generation at dispatch. After a redirect, call <code>request_permission(tid, prompt, run_generation=event_gen)</code> with that saved value. Missing and stale generations both fail. Pass the returned ID to <code>task_resolve</code> as <code>request_id</code>.</p>
 <p>Responsibilities across the 26 Python runtime modules split cleanly as follows:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Source Module / Verified Scale &amp; Key Classes)"><table>
 <thead>
@@ -1252,7 +1258,7 @@ class TaskLedgerAnatomy:
 </tr>
 </tbody>
 </table></div>
-<p>Full benchmark scores for <code>Gander</code> on <strong>Full-Duplex-Bench v2/v3</strong> (<code>arXiv:2510.07838</code> / <code>arXiv:2604.04847</code>), Daily-Omni, and WorldSense are maintained in Chapter 12 <code>§12.1.3</code> and <a href="06_benchmarks_errata_and_licenses.html">Handbook 06</a>. Below is the recommended 3-GPU isolated launch topology:</p>
+<p>Full benchmark scores for <code>Gander</code> on <strong>Full-Duplex-Bench v2/v3</strong> (<code>arXiv:2510.07838</code> / <code>arXiv:2604.04847</code>), Daily-Omni, and WorldSense are maintained in Chapter 10 <code>§10.1.3</code> and <a href="06_benchmarks_errata_and_licenses.html">Handbook 06</a>. Below is the recommended 3-GPU isolated launch topology:</p>
 <pre><code class="language-bash"># Isolated skeleton: Gander 3-GPU deployment (GPU 0 Thinker / GPU 1 detached Talker / GPU 2 ASR)
 git clone https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent.git ~/src/gander
 CUDA_VISIBLE_DEVICES=0 python -m gander_runtime.thinker_worker --port 9001 &amp;
@@ -1315,14 +1321,14 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 </blockquote>
 <hr />
 <h2 id="sec-5">5. Cloud Serving Engines, Flow Distillation &amp; Heterogeneous Quantization CLI (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
-<p><strong>Version check, 2026-12-15.</strong> <a href="https://github.com/vllm-project/vllm/releases/tag/v0.35.0">vLLM 0.35.0</a> is a final release. The corresponding <a href="https://github.com/vllm-project/vllm-omni/releases/tag/v0.35.0rc1">vLLM-Omni 0.35.0rc1</a> shipped on December 12 as a release candidate. The recipes below pin both projects to 0.34.0. Record resolved dependencies and GPU drivers, then test upgrades in isolation. Chapter 13 gives historical benchmarks. Those numbers do not measure these releases.</p>
+<p><strong>Version check, 2026-12-15.</strong> <a href="https://github.com/vllm-project/vllm/releases/tag/v0.35.0">vLLM 0.35.0</a> is a final release. The corresponding <a href="https://github.com/vllm-project/vllm-omni/releases/tag/v0.35.0rc1">vLLM-Omni 0.35.0rc1</a> shipped on December 12 as a release candidate. The recipes below pin both projects to 0.34.0. Record resolved dependencies and GPU drivers, then test upgrades in isolation. Chapter 14 gives historical benchmarks. Those numbers do not measure these releases.</p>
 <h3 id="sec-5-1">5.1 Five Production Cloud Serving Engines &amp; Launch Recipes (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Engine &amp; Official Repo / Core Architecture &amp; Multimodal Support)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Engine &amp; Official Repo</th>
 <th scope="col" style="text-align: left;">Core Architecture &amp; Multimodal Support</th>
-<th scope="col" style="text-align: left;">Latency / Concurrency Profile (see Ch. 13 &amp; HB-06)</th>
+<th scope="col" style="text-align: left;">Latency / Concurrency Profile (see Ch. 14 &amp; HB-06)</th>
 <th scope="col" style="text-align: left;">Best Fit</th>
 </tr>
 </thead>
@@ -1376,9 +1382,9 @@ curl --fail --silent --show-error http://127.0.0.1:8091/v1/models
 <p>Follow the <a href="https://docs.vllm.ai/projects/vllm-omni/en/v0.34.0/user_guide/examples/online_serving/qwen3_omni/">0.34.0 launch example</a>. Check the <a href="https://github.com/vllm-project/vllm-omni/blob/v0.34.0/vllm_omni/deploy/qwen3_omni_moe.yaml">device map</a> for stage 0 on device 0 and stages 1 and 2 on device 1. Platform overrides can change placement. Use <code>--deploy-config</code> for custom deployments. Check the <a href="https://docs.vllm.ai/projects/vllm-omni/en/v0.34.0/configuration/stage_configs/">resolved profile</a>. Any <code>model_runner: v1</code> stage prevents startup. Time a real request and distinguish the first decodable audio chunk from actual playback.</p>
 </blockquote>
 <h3 id="sec-5-2">5.2 Heterogeneous Quantization Rules, CLI Recipes &amp; Few-Step Flow Distillation Anchors (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Enforce three precision boundaries across audio subsystems (detailed ablations in Chapter 13 <code>§13.3</code>):</p>
+<p>Enforce three precision boundaries across audio subsystems (detailed ablations in Chapter 14 <code>§14.3</code>):</p>
 <ol>
-<li><strong>Thinker backbone—audit non-lexical speech tasks</strong>: Geng et al., <strong><em>Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks</em></strong> (<code>arXiv:2609.26823v2</code>), exposed a lexical blindspot on <code>Qwen2-Audio</code>: 6-bit and 7-bit FLEURS translation differences have 95% CIs including zero (<code>-0.13</code> and <code>-0.05 chrF</code>), yet 6-bit RAVDESS emotion accuracy drops significantly by <strong><code>-3.71 pp</code></strong> ($p = 0.0148$), and same-budget controls do not identify the selected allocation as best. Keep <code>FP8</code>/<code>INT8</code> as the lossless default and run paralinguistic regressions before adopting lower bit-widths (<code>E13-08</code>).</li>
+<li><strong>Thinker backbone—audit non-lexical speech tasks</strong>: Geng et al., <strong><em>Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks</em></strong> (<code>arXiv:2609.26823v2</code>), exposed a lexical blindspot on <code>Qwen2-Audio</code>: 6-bit and 7-bit FLEURS translation differences have 95% CIs including zero (<code>-0.13</code> and <code>-0.05 chrF</code>), yet 6-bit RAVDESS emotion accuracy drops significantly by <strong><code>-3.71 pp</code></strong> ($p = 0.0148$), and same-budget controls do not identify the selected allocation as best. Keep <code>FP8</code>/<code>INT8</code> as the lossless default and run paralinguistic regressions before adopting lower bit-widths (<code>E14-08</code>).</li>
 <li><strong>Audio encoder—hold <code>W4A8</code> / dynamic <code>INT8</code></strong>: Avoid <code>W4A4</code> or aggressive static PTQ on Conformer/Whisper encoders (<code>arXiv:2203.15952</code>, <code>arXiv:2511.08093</code>).</li>
 <li><strong>Codec decoder &amp; vocoder—keep final layers FP32</strong>: Per <code>T-Mimi</code> (<code>arXiv:2601.20094</code>), quantize early blocks to INT8 while keeping the last two transformer layers and waveform output head in FP32 to prevent all-INT4 metallic buzz.</li>
 </ol>
@@ -1484,7 +1490,7 @@ def main() -&gt; None:
 if __name__ == &quot;__main__&quot;:
     main()
 </code></pre>
-<p><strong>Few-Step Flow Distillation Pointers (Chapter 13 <code>§13.4.1</code>)</strong>: Distilling 10–32 step CFM/diffusion vocoders or TTS down to 1–4 steps follows three anchors:</p>
+<p><strong>Few-Step Flow Distillation Pointers (Chapter 14 <code>§14.4.1</code>)</strong>: Distilling 10–32 step CFM/diffusion vocoders or TTS down to 1–4 steps follows three anchors:</p>
 <ul>
 <li><strong><code>Consistency Flow Matching</code></strong> (<code>arXiv:2407.02398</code>): velocity self-consistency on straight flow trajectories;</li>
 <li><strong><code>Align Your Flow</code></strong> (<code>arXiv:2506.14603</code>): NVIDIA continuous-time flow-map distillation;</li>
@@ -1576,7 +1582,7 @@ mlx_audio.server --host 127.0.0.1 --port 8000 --vad-model mlx-community/silero-v
 </code></pre>
 <hr />
 <h2 id="sec-7">7. Voice Agent Blueprints, MCP, Voice RAG &amp; Automated QA (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
-<p>Half of Voice Agent reliability sits outside the neural model—in transport, semantic endpointing, MCP tools, voice RAG, and client acoustics. Client acoustic traps (<code>AudioWorklet</code>, Bluetooth HFP, iOS <code>VoiceProcessingIO</code>, PSTN G.711), the 4-tier QA pyramid, and memory latency-hiding patterns live in Chapter 12 <code>§12.3.3</code> and <code>§12.5</code>; below are runnable blueprints.</p>
+<p>Half of Voice Agent reliability sits outside the neural model—in transport, semantic endpointing, MCP tools, voice RAG, and client acoustics. Client acoustic traps (<code>AudioWorklet</code>, Bluetooth HFP, iOS <code>VoiceProcessingIO</code>, PSTN G.711), the 4-tier QA pyramid, and memory latency-hiding patterns live in Chapter 10 <code>§10.3.3</code> and <code>§10.5</code>; below are runnable blueprints.</p>
 <h3 id="sec-7-1">7.1 <code>LiveKit Agents</code>, <code>Pipecat + Smart-Turn v3</code> &amp; <code>Kyutai Unmute</code> Blueprints (<code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Check turn-detector and framework licenses together before selecting an orchestrator:</p>
 <ul>
@@ -1747,7 +1753,7 @@ if __name__ == &quot;__main__&quot;:
     mcp_srv.run(transport=&quot;streamable-http&quot;)
 </code></pre>
 <h3 id="sec-7-3">7.3 Client AEC Fix, Voice/Audio RAG &amp; Automated QA Harness (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Root-cause tables for the five client traps (<code>AudioWorklet</code> + <code>SharedArrayBuffer</code>, Chromium Bug 687574, Bluetooth HFP 8 kHz cliff, iOS <code>VoiceProcessingIO</code>, PSTN G.711 / RFC 4733 DTMF) live in Chapter 12 <code>§12.3.3</code>. The script below addresses browser Bug 687574. If you also need neural echo cancellation on an edge CPU, you can chain <code>DTLN-aec</code> and <code>DeepFilterNet 3</code> from <code>§4.3</code> (see generative SE hallucination limits in <a href="../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png"><code>fig162</code></a>).</p>
+<p>Root-cause tables for the five client traps (<code>AudioWorklet</code> + <code>SharedArrayBuffer</code>, Chromium Bug 687574, Bluetooth HFP 8 kHz cliff, iOS <code>VoiceProcessingIO</code>, PSTN G.711 / RFC 4733 DTMF) live in Chapter 10 <code>§10.3.3</code>. The script below addresses browser Bug 687574. If you also need neural echo cancellation on an edge CPU, you can chain <code>DTLN-aec</code> and <code>DeepFilterNet 3</code> from <code>§4.3</code> (see generative SE hallucination limits in <a href="../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png"><code>fig162</code></a>).</p>
 <pre><code class="language-javascript">// Production fix for Chromium Bug 687574: bridge WebAudio into libwebrtc AEC3 reference path
 async function bindAecSafePlayback(audioCtx, workletOutNode) {
   // Resume inside a user gesture handler (&quot;Start Call&quot;) so iOS Safari does not stay suspended
@@ -1767,12 +1773,12 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
   return { dest, audioEl };
 }
 </code></pre>
-<p><strong>Voice &amp; Native Audio RAG Recipes (Chapter 12 <code>§12.5.1</code>)</strong>: Keeping synchronous V2V retrieval under <code>&lt; 50–100 ms</code> pairs ring-time <code>Mem0</code> / <code>Zep/Graphiti</code> (<code>arXiv:2501.13956</code>) pre-warming with two 2025–2026 retrieval paradigms:</p>
+<p><strong>Voice &amp; Native Audio RAG Recipes (Chapter 10 <code>§10.5.1</code>)</strong>: Keeping synchronous V2V retrieval under <code>&lt; 50–100 ms</code> pairs ring-time <code>Mem0</code> / <code>Zep/Graphiti</code> (<code>arXiv:2501.13956</code>) pre-warming with two 2025–2026 retrieval paradigms:</p>
 <ul>
 <li><strong>Dual-Agent Speculative Voice RAG (<code>VoiceAgentRAG</code>, <code>arXiv:2603.02206</code>)</strong>. The background <em>Slow Thinker</em> predicts follow-up topics and prefetches chunks. The foreground <em>Fast Talker</em> checks the semantic cache. A hit bypasses the vector store. A miss triggers a synchronous search and a cache update.</li>
 <li><strong>ASR-Free Native Audio RAG (<code>WavRAG</code> <code>arXiv:2502.14727</code> / <code>SpeechRAG</code> <code>arXiv:2412.16500</code>)</strong>: <code>SpeechRAG</code> aligns speech embeddings directly to a frozen LLM retriever, while <code>WavRAG</code> introduces <code>WavRetriever</code> to embed raw audio into shared retrieval space without ASR latency or transcription-error cascades (<code>Step-Audio 2</code> <code>arXiv:2507.16632</code> likewise integrates native audio RAG and timbre search).</li>
 </ul>
-<p><strong>Tier 1/2 state-machine regression fixture</strong> (see Chapter 12 <code>§12.5.2</code> for all four tiers and stereo checks). Save the script as <code>test_duplex_qa.py</code> and run <code>pytest -q test_duplex_qa.py</code> to check backchannel continuity, playback truncation and stale callbacks. Deliver each barge-in once. Deduplicate retries by event ID before calling the controller or one interruption will advance the generation twice.</p>
+<p><strong>Tier 1/2 state-machine regression fixture</strong> (see Chapter 10 <code>§10.5.2</code> for all four tiers and stereo checks). Save the script as <code>test_duplex_qa.py</code> and run <code>pytest -q test_duplex_qa.py</code> to check backchannel continuity, playback truncation and stale callbacks. Deliver each barge-in once. Deduplicate retries by event ID before calling the controller or one interruption will advance the generation twice.</p>
 <pre><code class="language-python"># Isolated QA fixture: explicit state-machine check for backchannel, barge-in truncation &amp; generation fencing
 import pytest
 
@@ -1815,11 +1821,11 @@ async def test_barge_in_backchannel_and_generation_fence():
 <hr />
 <h2 id="h2-further-navigation">Further Navigation</h2>
 <ul>
-<li>Full-duplex five-state machine, backchannel dynamics, and 2026 neural duplex equations: see Chapter 11 (<a href="../11_full-duplex-dialogue.html"><code>11_full-duplex-dialogue.md</code></a>) and VAD Schmitt hysteresis bounds <a href="../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png"><code>fig159</code></a>.</li>
-<li>Voice Agent latency waterfalls, client acoustic traps, cost economics, and 4-tier QA specs: see Chapter 12 (<a href="../12_voice-agent-engineering.html"><code>12_voice-agent-engineering.md</code></a>) and <a href="06_benchmarks_errata_and_licenses.html">Handbook 06: Benchmarks, Errata &amp; Licenses</a>.</li>
-<li>Streaming Serving Roofline, few-step flow distillation, and heterogeneous quantization proofs: see Chapter 13 (<a href="../13_streaming-serving-edge.html"><code>13_streaming-serving-edge.md</code></a>).</li>
-<li>Array enhancement and generative SE hallucination boundaries: see Chapter 15 (<a href="../15_spatial-array-enhancement-bridge.html"><code>15_spatial-array-enhancement-bridge.md</code></a>) and <a href="../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png"><code>fig162</code></a>.</li>
-<li>Embodied audio-visual avatar sync drift and edge paradigms: see Chapter 18 (<a href="../18_embodied-av-avatars-gui-agents.html"><code>18_embodied-av-avatars-gui-agents.md</code></a>) and <a href="../../figures_en/fig164_ch18_avatar_drift_and_paradigms.png"><code>fig164</code></a>.</li>
+<li>Full-duplex five-state machine, backchannel dynamics, and 2026 neural duplex equations: see Chapter 9 (<a href="../09_full-duplex-dialogue.html"><code>09_full-duplex-dialogue.md</code></a>) and VAD Schmitt hysteresis bounds <a href="../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png"><code>fig159</code></a>.</li>
+<li>Voice Agent latency waterfalls, client acoustic traps, cost economics, and 4-tier QA specs: see Chapter 10 (<a href="../10_voice-agent-engineering.html"><code>10_voice-agent-engineering.md</code></a>) and <a href="06_benchmarks_errata_and_licenses.html">Handbook 06: Benchmarks, Errata &amp; Licenses</a>.</li>
+<li>Streaming Serving Roofline, few-step flow distillation, and heterogeneous quantization proofs: see Chapter 14 (<a href="../14_streaming-serving-edge.html"><code>14_streaming-serving-edge.md</code></a>).</li>
+<li>Array enhancement and generative SE hallucination boundaries: see Chapter 18 (<a href="../18_spatial-array-enhancement-bridge.html"><code>18_spatial-array-enhancement-bridge.md</code></a>) and <a href="../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png"><code>fig162</code></a>.</li>
+<li>Embodied audio-visual avatar sync drift and edge paradigms: see Chapter 19 (<a href="../19_embodied-av-avatars-gui-agents.html"><code>19_embodied-av-avatars-gui-agents.md</code></a>) and <a href="../../figures_en/fig164_ch18_avatar_drift_and_paradigms.png"><code>fig164</code></a>.</li>
 <li>End-to-end sub-400 ms WebRTC + MCP + dual-channel forensics build: see <a href="07_capstone_voice_agent_and_omni_sft.html">Handbook 07: Workshop 1</a>.</li>
 <li>Zero-GPU interactive barge-in and heterogeneous quantization labs: see <a href="05_exercises_audio_and_labs.html">Handbook 05: Exercises, Audio &amp; Labs</a> (Labs 4 and 6; exercise sets <code>E11</code>, <code>E12</code>, <code>E13</code>).</li>
 </ul>
@@ -1827,7 +1833,7 @@ async def test_barge_in_backchannel_and_generation_fence():
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>3cdbf1bf7d35</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>27f552c2a9c7</code></div>
     </footer>
   </main>
   </div>

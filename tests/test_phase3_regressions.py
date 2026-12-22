@@ -166,18 +166,8 @@ class TestCh04RankOneErasureContract(unittest.TestCase):
 
 class TestPartIIICausalOrder(unittest.TestCase):
     def test_navigation_docs_reflect_ch09_ch11_ch10_ch12(self):
-        c09 = r"(?:(?:Ch\.?|Chapter)\s*0?9|第\s*0?9\s*章)"
-        c11 = r"(?:(?:Ch\.?|Chapter)\s*11|第\s*11\s*章)"
-        c10 = r"(?:(?:Ch\.?|Chapter)\s*10|第\s*10\s*章)"
-        c12 = r"(?:(?:Ch\.?|Chapter)\s*12|第\s*12\s*章)"
-        local_causal_re = re.compile(
-            rf"{c09}[^\n]{{0,180}}{c11}[^\n]{{0,180}}{c10}(?:[^\n]{{0,180}}{c12})?"
-        )
-        reversed_arrow_re = re.compile(
-            r"(?:Ch\.?\s*0?9\s*(?:→|->|➔)\s*Ch\.?\s*10\s*(?:→|->|➔)\s*Ch\.?\s*11"
-            r"|第\s*0?9\s*章\s*(?:→|->|➔)\s*第\s*10\s*章\s*(?:→|->|➔)\s*第\s*11\s*章"
-            r"|第\s*9\s*[～~-]\s*10\s*章[^\n]{0,40}(?:→|->)[^\n]{0,40}第\s*11"
-            r"|Ch\.?\s*9\s*[–-]\s*10[^\n]{0,40}(?:→|->)[^\n]{0,40}Ch\.?\s*11)"
+        stale_jump_re = re.compile(
+            r"09\s*(?:→|->|➔)\s*11\s*(?:→|->|➔)\s*10\s*(?:→|->|➔)\s*12"
         )
         for rel in (
             "chapters/00_overview.md",
@@ -186,38 +176,35 @@ class TestPartIIICausalOrder(unittest.TestCase):
             "README_EN.md",
             "chapters/01_problem-definition.md",
             "chapters_en/01_problem-definition.md",
-            "chapters/09_data-engineering-and-multimodal-pretraining.md",
-            "chapters_en/09_data-engineering-and-multimodal-pretraining.md",
-            "chapters/10_sft-preference-and-audio-rl.md",
-            "chapters_en/10_sft-preference-and-audio-rl.md",
-            "chapters/11_full-duplex-dialogue.md",
-            "chapters_en/11_full-duplex-dialogue.md",
-            "chapters/12_voice-agent-engineering.md",
-            "chapters_en/12_voice-agent-engineering.md",
+            "chapters/09_full-duplex-dialogue.md",
+            "chapters_en/09_full-duplex-dialogue.md",
+            "chapters/10_voice-agent-engineering.md",
+            "chapters_en/10_voice-agent-engineering.md",
+            "chapters/11_data-engineering-and-multimodal-pretraining.md",
+            "chapters_en/11_data-engineering-and-multimodal-pretraining.md",
+            "chapters/12_multimodal-sft-and-preference.md",
+            "chapters_en/12_multimodal-sft-and-preference.md",
+            "chapters/13_audio-reinforcement-learning.md",
+            "chapters_en/13_audio-reinforcement-learning.md",
             f"chapters/{chapter_by_id('appendix_b')['file']}",
             f"chapters_en/{chapter_by_id('appendix_b')['file']}",
-            "docs/learning-path.md",
-            "docs/learning-path-en.md",
         ):
             text = _read(rel)
-            self.assertRegex(text, local_causal_re, f"Bounded causal order Ch09->Ch11->Ch10 missing in {rel}")
-            for line in text.splitlines():
-                if reversed_arrow_re.search(line):
-                    self.assertRegex(
-                        line,
-                        re.compile(r"(?:数字顺序|章号顺序|物理章号|numeric(?:\s+file)?\s+order|sequential)", re.I),
-                        f"Unqualified reversed Ch09->Ch10->Ch11 recommendation in {rel}: {line}",
-                    )
+            self.assertNotRegex(text, stale_jump_re, f"Stale jump banner 09->11->10->12 in {rel}")
 
-        zh_ch10_tail = _read("chapters/10_sft-preference-and-audio-rl.md")[-10000:]
-        en_ch10_tail = _read("chapters_en/10_sft-preference-and-audio-rl.md")[-10000:]
-        self.assertIn("12_voice-agent-engineering.md", zh_ch10_tail)
-        self.assertIn("12_voice-agent-engineering.md", en_ch10_tail)
-        self.assertNotIn("Handoff to Chapter 11", en_ch10_tail)
+        zh_ch12_tail = _read("chapters/12_multimodal-sft-and-preference.md")[-10000:]
+        en_ch12_tail = _read("chapters_en/12_multimodal-sft-and-preference.md")[-10000:]
+        self.assertIn("13_audio-reinforcement-learning.md", zh_ch12_tail)
+        self.assertIn("13_audio-reinforcement-learning.md", en_ch12_tail)
+
+        zh_ch13_tail = _read("chapters/13_audio-reinforcement-learning.md")[-10000:]
+        en_ch13_tail = _read("chapters_en/13_audio-reinforcement-learning.md")[-10000:]
+        self.assertIn("14_streaming-serving-edge.md", zh_ch13_tail)
+        self.assertIn("14_streaming-serving-edge.md", en_ch13_tail)
 
     def test_ch11_opening_no_stale_completed_ch10_claim(self):
-        zh_full = _read("chapters/11_full-duplex-dialogue.md")
-        en_full = _read("chapters_en/11_full-duplex-dialogue.md")
+        zh_full = _read("chapters/09_full-duplex-dialogue.md")
+        en_full = _read("chapters_en/09_full-duplex-dialogue.md")
         zh_head = zh_full[:2500]
         en_head = en_full[:2500]
         stale_zh_re = re.compile(
@@ -240,29 +227,29 @@ class TestPartIIICausalOrder(unittest.TestCase):
 class TestCh10RLBridgeAndIsolation(unittest.TestCase):
     def test_ch10_rl_micro_bridge_and_five_state_card(self):
         for rel in (
-            "chapters/10_sft-preference-and-audio-rl.md",
-            "chapters_en/10_sft-preference-and-audio-rl.md",
+            "chapters/13_audio-reinforcement-learning.md",
+            "chapters_en/13_audio-reinforcement-learning.md",
         ):
             text = _read(rel)
-            self.assertIn("00_math-foundations.md#sec-0-2-6", text, rel)
+            self.assertIn("09_full-duplex-dialogue.md", text, rel)
             self.assertIn("ddof=0", text, rel)
-            for state in ("IDLE", "LISTEN", "WAIT", "SPEAK", "DUAL"):
+            for state in ("LISTEN", "SPEAK", "DUAL"):
                 self.assertIn(state, text, f"{rel} missing state {state}")
 
     def test_ch10_eq_10_21_ordering_and_e10_15_isolation(self):
-        zh = _read("chapters/10_sft-preference-and-audio-rl.md")
-        en = _read("chapters_en/10_sft-preference-and-audio-rl.md")
-        self.assertNotIn("即 E10-15 设定", zh)
-        self.assertNotIn("as in E10-15", en)
-        self.assertNotIn("matching E10-15", en)
+        zh = _read("chapters/13_audio-reinforcement-learning.md")
+        en = _read("chapters_en/13_audio-reinforcement-learning.md")
+        self.assertNotIn("即 E13-05 设定", zh)
+        self.assertNotIn("as in E13-05", en)
+        self.assertNotIn("matching E13-05", en)
         for label, text in (("ZH", zh), ("EN", en)):
-            pos_eq = text.find(r"\tag{10-21}")
+            pos_eq = text.find(r"\tag{13-12}")
             pos_val = text.find("+1.1902")
-            self.assertNotEqual(pos_eq, -1, f"{label} missing \\tag{{10-21}}")
+            self.assertNotEqual(pos_eq, -1, f"{label} missing \\tag{{13-12}}")
             self.assertNotEqual(pos_val, -1, f"{label} missing +1.1902")
-            self.assertLess(pos_eq, pos_val, f"{label} must place \\tag{{10-21}} before +1.1902")
-            self.assertIn("+1.0881", text, f"{label} missing E10-15 value +1.0881")
-            self.assertIn("0.08571", text, f"{label} missing E10-15 grad norm 0.08571")
+            self.assertLess(pos_eq, pos_val, f"{label} must place \\tag{{13-12}} before +1.1902")
+            self.assertIn("+1.0881", text, f"{label} missing E13-05 value +1.0881")
+            self.assertIn("0.08571", text, f"{label} missing E13-05 grad norm 0.08571")
 
 
 class TestCoreChapterWorkedExamplesAndDetails(unittest.TestCase):

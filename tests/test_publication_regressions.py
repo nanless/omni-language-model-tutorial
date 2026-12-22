@@ -377,14 +377,18 @@ class TestRound3Regressions(unittest.TestCase):
         self.assertEqual(ids[idx_09 : idx_09 + 6], ["ch09", "ch10", "ch11", "ch12", "ch13", "ch14"])
 
         ch09 = chapters[idx_09]
-        self.assertEqual(ch09["file"], "09_data-engineering-and-multimodal-pretraining.md")
-        self.assertEqual(ch09["html"], "09_data-engineering-and-multimodal-pretraining.html")
+        self.assertEqual(ch09["file"], "09_full-duplex-dialogue.md")
+        self.assertEqual(ch09["html"], "09_full-duplex-dialogue.html")
         self.assertEqual(ch09["topic_no"], 9)
-        self.assertEqual(ch09["gate"], "Gate 2b")
 
         ch10 = chapters[idx_09 + 1]
-        self.assertEqual(ch10["file"], "10_sft-preference-and-audio-rl.md")
-        self.assertEqual(ch10["html"], "10_sft-preference-and-audio-rl.html")
+        self.assertEqual(ch10["file"], "10_voice-agent-engineering.md")
+        self.assertEqual(ch10["html"], "10_voice-agent-engineering.html")
+
+        ch11 = chapters[idx_09 + 2]
+        self.assertEqual(ch11["file"], "11_data-engineering-and-multimodal-pretraining.md")
+        self.assertEqual(ch11["html"], "11_data-engineering-and-multimodal-pretraining.html")
+        self.assertEqual(ch11["gate"], "Gate 2b")
 
         self.assertEqual(handbooks[-1]["id"], "hb07")
         self.assertEqual(handbooks[-1]["file"], "07_capstone_voice_agent_and_omni_sft.md")
@@ -394,7 +398,7 @@ class TestRound3Regressions(unittest.TestCase):
         for fid in ("fig54", "fig55", "fig122"):
             self.assertEqual(
                 figs_by_id[fid]["chapter"],
-                "09_data-engineering-and-multimodal-pretraining.md",
+                "11_data-engineering-and-multimodal-pretraining.md",
             )
 
         self.assertEqual(len(manifest["denylisted_arxiv_ids"]), 21)
@@ -425,8 +429,8 @@ class TestRound3Regressions(unittest.TestCase):
 
     def test_ch12_references_cite_geng_arxiv_2609_26823(self) -> None:
         for path in (
-            CHAPTERS_ZH / "13_streaming-serving-edge.md",
-            CHAPTERS_EN / "13_streaming-serving-edge.md",
+            CHAPTERS_ZH / "14_streaming-serving-edge.md",
+            CHAPTERS_EN / "14_streaming-serving-edge.md",
         ):
             text = path.read_text(encoding="utf-8")
             matching_lines = [
@@ -441,8 +445,8 @@ class TestRound3Regressions(unittest.TestCase):
             )
 
     def test_ch11_zh_e11_11_pinned_cosines_and_eviction_boundary(self) -> None:
-        text = (CHAPTERS_ZH / "11_full-duplex-dialogue.md").read_text(encoding="utf-8")
-        m = re.search(r'<a id="e11-11"></a>.*?(?=<a id="e11-12"></a>|\Z)', text, re.S)
+        text = (CHAPTERS_ZH / "09_full-duplex-dialogue.md").read_text(encoding="utf-8")
+        m = re.search(r'<a id="e09-11"></a>.*?(?=<a id="e09-12"></a>|\Z)', text, re.S)
         self.assertIsNotNone(m)
         sec = m.group(0)
         self.assertIn("第 64 步还剩 15 槽，第 79 步才全部逐出", sec)
@@ -450,9 +454,9 @@ class TestRound3Regressions(unittest.TestCase):
         self.assertNotIn("稳居 $0.87$ 以上", sec)
 
     def test_ch17_en_e17_10_and_e17_11_explicit_meter_to_cm_conversions(self) -> None:
-        text = (CHAPTERS_EN / "18_embodied-av-avatars-gui-agents.md").read_text(encoding="utf-8")
-        m10 = re.search(r'<a id="e18-10"></a>.*?(?=<a id="e18-11"></a>|\Z)', text, re.S)
-        m11 = re.search(r'<a id="e18-11"></a>.*?(?=<a id="e18-12"></a>|\Z)', text, re.S)
+        text = (CHAPTERS_EN / "19_embodied-av-avatars-gui-agents.md").read_text(encoding="utf-8")
+        m10 = re.search(r'<a id="e19-10"></a>.*?(?=<a id="e19-11"></a>|\Z)', text, re.S)
+        m11 = re.search(r'<a id="e19-11"></a>.*?(?=<a id="e19-12"></a>|\Z)', text, re.S)
         self.assertIsNotNone(m10)
         self.assertIsNotNone(m11)
         self.assertIn(r"0.04725\ \mathrm{m}", m10.group(0))

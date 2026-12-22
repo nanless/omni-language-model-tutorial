@@ -114,8 +114,8 @@ def _run_e16_08_ref(*, tau: float = 0.25, schedule: str = "linear") -> dict[str,
 
 
 STUDENT_TASKS: dict[str, StudentTaskSpec] = {
-    "E16-03": StudentTaskSpec(
-        id="E16-03",
+    "E17-03": StudentTaskSpec(
+        id="E17-03",
         stub_file="codes/chapters/ch16/student/stubs.py",
         todo_fn_name="todo_e16_03_sigma_vae_encode",
         fn=_run_e16_03_student,
@@ -138,8 +138,8 @@ STUDENT_TASKS: dict[str, StudentTaskSpec] = {
         rtol=1e-4,
         atol=1e-4,
     ),
-    "E16-08": StudentTaskSpec(
-        id="E16-08",
+    "E17-08": StudentTaskSpec(
+        id="E17-08",
         stub_file="codes/chapters/ch16/student/stubs.py",
         todo_fn_name="todo_e16_08_absorbing_mask_schedule",
         fn=_run_e16_08_student,

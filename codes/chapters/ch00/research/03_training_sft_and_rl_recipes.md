@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../research_en/03_training_sft_and_rl_recipes.md)
 
-> **手册定位**：本手册对应正文 [第 9 章](../../../../chapters/09_data-engineering-and-multimodal-pretraining.md)（音频数据工程与全模态预训练）、[第 10 章](../../../../chapters/10_sft-preference-and-audio-rl.md)（对齐与音频 RL）及 [附录 C](../../../../chapters/22_appendix-advanced-math.md) `§22.1`，按**“20 行 Hello-World + 参数红线 → 核心源码解剖（`ms-swift`）→ 工业级 SFT / `verl-omni` RL / 数据工程配方 → 后置参考字典与排障矩阵”**四步展开，帮助初学者先在 3 条样本上验证全链路无误，再平滑扩展至多卡 MoE 与强化学习。
+> **手册定位**：本手册对应正文 [第 11 章](../../../../chapters/11_data-engineering-and-multimodal-pretraining.md)（音频数据工程与全模态预训练）、[第 12 章](../../../../chapters/12_multimodal-sft-and-preference.md)（对齐与音频 RL）及 [附录 C](../../../../chapters/23_appendix-advanced-math.md) `§23.1`，按**“20 行 Hello-World + 参数红线 → 核心源码解剖（`ms-swift`）→ 工业级 SFT / `verl-omni` RL / 数据工程配方 → 后置参考字典与排障矩阵”**四步展开，帮助初学者先在 3 条样本上验证全链路无误，再平滑扩展至多卡 MoE 与强化学习。
 >
 > **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部上游仓库 URL 与四层许可均与 [`SOURCES.lock.json`](../SOURCES.lock.json) 对齐。端到端双语 LoRA 综合实战详见 [手册 07 · 工作坊 2](07_capstone_voice_agent_and_omni_sft.md)。
 
@@ -103,7 +103,7 @@ uv pip install -e ~/src/verl-omni --no-deps
 | :--- | :--- | :--- |
 | **`ENABLE_AUDIO_OUTPUT=0`** | 建图前跳过 Talker 与 Token2Wav 加载，只让 Thinker 进入计算图 | 在 DeepSpeed ZeRO-3 下漏设会令 Talker 被分片纳管却从不前向，触发跨卡同步死锁与保存报错（详剖见 §2.4） |
 | **`--freeze_vit true --freeze_aligner true`** | 小样本 SFT 冷启时冻结视觉与对齐器，保护底层多模态感知 | 冷启样本较少时，全量解冻可能损害通用感知能力；若要适配新方言或专业声学领域，再设 `freeze_aligner=false` 并配文本回放 |
-| **文本回放比例 $\rho_{\mathrm{txt}} \approx 0.5$** | 在音频指令微调中按 30%～50% 混入纯文本指令回放样本（多流 SFT 掩码与抗遗忘机理见 [`fig166`](../../../../figures/fig166_concept_multistream_sft_mask_antiforget.png) 与 [第 10 章](../../../../chapters/10_sft-preference-and-audio-rl.md)） | 纯音频单任务微调不加回放会触发“语音税”遗忘，逻辑推理、代码与多轮遵循能力大幅滑坡 |
+| **文本回放比例 $\rho_{\mathrm{txt}} \approx 0.5$** | 在音频指令微调中按 30%～50% 混入纯文本指令回放样本（多流 SFT 掩码与抗遗忘机理见 [`fig166`](../../../../figures/fig166_concept_multistream_sft_mask_antiforget.png) 与 [第 12 章](../../../../chapters/12_multimodal-sft-and-preference.md)） | 纯音频单任务微调不加回放会触发“语音税”遗忘，逻辑推理、代码与多轮遵循能力大幅滑坡 |
 | **`--lora_rank 8 --lora_alpha 32`** | 保持缩放系数 $\alpha / r = 4$ 的经典经验比，兼顾表达力与稳定性 | 盲目拉高 `alpha` 相当于放大有效学习率导致损失震荡；`alpha` 过低则音频领域术语适配缓慢 |
 | **`--num_generations 8`（`G`）** | 为每条提示在线采样 $G$ 条候选以估计组内基线均值与标准差 | $G$ 过小（如 `2`）导致优势估计高方差噪声；$G$ 过大按倍数撑爆长回复激活显存触发 OOM |
 | **`--beta 0.0` / `use_kl_in_reward=False`** | 现代 GRPO/GSPO/DAPO 依靠裁剪上下界控步长，释放参考模型显存 | 强行施加过重 KL 惩罚会束缚声学思维链探索，且额外多占一份完整参考权重显存 |
@@ -349,7 +349,7 @@ swift rlhf \
 2. **现象 2（全对/全错组 $\sigma_r = 0$ 梯度归零与长回复偏置）**：同组奖励退化为常数并诱发冗余扩写 → 改用 **DAPO**（动态重采样 + Clip-Higher + `token-mean`），零方差坍塌定量曲线见 [`fig56`](../../../../figures/fig56_ch11_grpo_zero_variance_collapse.png) 与 [`fig158`](../../../../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png)。
 3. **现象 3（除数偏置稀释难题与硬裁剪扼杀反思 token）**：长度与标准差归一化扭曲梯度权重 → 改用 **Dr. GRPO**（去长度与标准差除数偏置）或 **CISPO**（直接裁剪重要性权重），门控对比与偏好基线见 [`fig158`](../../../../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png) 与 [`fig157`](../../../../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png)。
 
-下表列出各算法在 `ms-swift`、`verl` 与 `TRL` 中的精确配置开关；完整音频 RL 谱系图见 [`fig123`](../../../../figures/fig123_concept_audio_rl_taxonomy.png)，数学推导见正文 [第 10 章](../../../../chapters/10_sft-preference-and-audio-rl.md) `§10.4` 与 [附录 C](../../../../chapters/22_appendix-advanced-math.md) `§22.1`：
+下表列出各算法在 `ms-swift`、`verl` 与 `TRL` 中的精确配置开关；完整音频 RL 谱系图见 [`fig123`](../../../../figures/fig123_concept_audio_rl_taxonomy.png)，数学推导见正文 [第 12 章](../../../../chapters/12_multimodal-sft-and-preference.md) `§13.2` 与 [附录 C](../../../../chapters/23_appendix-advanced-math.md) `§23.1`：
 
 | 策略算法与出处 | 核心机制修正 | `ms-swift` / `verl` / `TRL` 关键配置开关 | 适用语音/全模态场景 |
 | :--- | :--- | :--- | :--- |
@@ -363,7 +363,7 @@ swift rlhf \
 
 #### 配方 C：连续流匹配 RL、少步蒸馏协同与 2026 后 RLVR 范式转向（`[B-官方文档与论文]`）
 
-除离散 token 自回归外，2025–2026 音频后训练还形成了三条关键技术路线（完整原理见正文第 10 章 `§10.4～10.5`）：
+除离散 token 自回归外，2025–2026 音频后训练还形成了三条关键技术路线（完整原理见正文第 12～13 章 `§13.2～13.3`）：
 
 - **连续流匹配在线 RL——`Flow-GRPO`（`arXiv:2505.05470`）与 `DanceGRPO`（`arXiv:2505.07818`）**：将确定性流匹配 ODE 改写为等价随机 SDE，使每步对数似然可解析计算，从而把在线 GRPO 策略梯度接入 Rectified Flow / CFM 语音生成器（对应 `F5R-TTS` `arXiv:2504.02407` 底层机理）。
 - **少步分布匹配蒸馏 + 直接指标 RL——`DMOSpeech`（`arXiv:2410.11097`）与 `DMOSpeech 2`（`arXiv:2507.14988`）**：先以 `DMD2` 分布匹配将多步扩散 TTS 压至 2～4 步，再叠加直接指标优化与 GRPO 时长策略，兼顾低步数延迟与超越教师的自然度。
@@ -405,7 +405,7 @@ python3 -m verl_omni.trainer.main_omni \
 
 ### 3.2 面向音频任务的“RLVR + 生成式 Rubric RLHF”混合奖励插件（`[B-官方文档与论文]`）
 
-正文 [第 10 章](../../../../chapters/10_sft-preference-and-audio-rl.md) 指出，音频推理模型若仅靠粗放规则奖励容易触发“文本代理倒置扩展”（`Step-Audio-R1` `arXiv:2511.15848`）与“可验证奖励陷阱”（`Step-Audio-R1.5` `arXiv:2604.25719`）。音频偏好/RL 谱系、时长偏置与 DuplexPO/MGRD 关键窗口机理详见 [`fig123`](../../../../figures/fig123_concept_audio_rl_taxonomy.png)、[`fig124`](../../../../figures/fig124_concept_duplexpo_mgrd_windows.png)、[`fig157`](../../../../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png) 与 [`fig158`](../../../../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png)。在 `ms-swift` `--external_plugins` 或 `verl-omni` `reward_manager` 中，建议按**三元协同原则**组合可验证规则信号、Rubric 生成式裁判与可微声学奖励（`DiffRO`）：
+正文 [第 12 章](../../../../chapters/12_multimodal-sft-and-preference.md) 指出，音频推理模型若仅靠粗放规则奖励容易触发“文本代理倒置扩展”（`Step-Audio-R1` `arXiv:2511.15848`）与“可验证奖励陷阱”（`Step-Audio-R1.5` `arXiv:2604.25719`）。音频偏好/RL 谱系、时长偏置与 DuplexPO/MGRD 关键窗口机理详见 [`fig123`](../../../../figures/fig123_concept_audio_rl_taxonomy.png)、[`fig124`](../../../../figures/fig124_concept_duplexpo_mgrd_windows.png)、[`fig157`](../../../../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png) 与 [`fig158`](../../../../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png)。在 `ms-swift` `--external_plugins` 或 `verl-omni` `reward_manager` 中，建议按**三元协同原则**组合可验证规则信号、Rubric 生成式裁判与可微声学奖励（`DiffRO`）：
 
 | 任务类别 | 主可验证准确率奖励 $R_{\mathrm{acc}}$ | 辅助格式 / 生成式 Rubric 裁判 | 工程防作弊要点 |
 | :--- | :--- | :--- | :--- |
@@ -453,7 +453,7 @@ if __name__ == "__main__":
 
 ## 4. 大规模音频数据工程：`Emilia-Pipe`、`Lhotse` 与 `varlen` 打包（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-语音预训练的缩放律研究（Cuervo & Marxer `arXiv:2404.00685`）证实纯无文本语音 LM 的语言能力随算力扩展比文本 LLM 慢达 3 个数量级，而 `TWIST`（`arXiv:2305.13009`）与 `AudioPaLM`（`arXiv:2306.12925`）奠定了从预训练文本 LLM 初始化并融合语音词表的工程范式。关于比特惩罚缩放律（[`fig155`](../../../../figures/fig155_ch09_scaling_laws_bit_penalty.png)）、LSH 去重 S 曲线与合成数据退化（[`fig156`](../../../../figures/fig156_ch09_lsh_scurve_synthetic_collapse.png)）、Emilia 清洗漏斗（[`fig54`](../../../../figures/fig54_ch11_emilia_data_funnel.png)）及五阶段预训练全景（[`fig122`](../../../../figures/fig122_concept_five_stage_training.png)），统一由正文 [第 9 章](../../../../chapters/09_data-engineering-and-multimodal-pretraining.md) 托管，本节聚焦可直接执行的 CLI 与加载器配方。
+语音预训练的缩放律研究（Cuervo & Marxer `arXiv:2404.00685`）证实纯无文本语音 LM 的语言能力随算力扩展比文本 LLM 慢达 3 个数量级，而 `TWIST`（`arXiv:2305.13009`）与 `AudioPaLM`（`arXiv:2306.12925`）奠定了从预训练文本 LLM 初始化并融合语音词表的工程范式。关于比特惩罚缩放律（[`fig155`](../../../../figures/fig155_ch09_scaling_laws_bit_penalty.png)）、LSH 去重 S 曲线与合成数据退化（[`fig156`](../../../../figures/fig156_ch09_lsh_scurve_synthetic_collapse.png)）、Emilia 清洗漏斗（[`fig54`](../../../../figures/fig54_ch11_emilia_data_funnel.png)）及五阶段预训练全景（[`fig122`](../../../../figures/fig122_concept_five_stage_training.png)），统一由正文 [第 11 章](../../../../chapters/11_data-engineering-and-multimodal-pretraining.md) 托管，本节聚焦可直接执行的 CLI 与加载器配方。
 
 ### 4.1 `Emilia-Pipe` 清洗运行配方与 `Emilia-YODAS` 商用子集隔离（`[C-隔离环境复现配方]`）
 
@@ -596,7 +596,7 @@ ray job submit --address="http://127.0.0.1:8265" -- \
 
 ### 5.3 抗遗忘配置增量与多卡排障矩阵（`[C-隔离环境复现配方]`）
 
-五大抗遗忘机制的理论推导（MoLoRA、SALMONN 激活调优、DiVA/DeSTA2.5 蒸馏、文本回放与 Thinker–Talker 解耦）详见正文 [第 9 章](../../../../chapters/09_data-engineering-and-multimodal-pretraining.md) `§9.5`、[第 10 章](../../../../chapters/10_sft-preference-and-audio-rl.md) `§10.1–10.2` 及多流 SFT 掩码图 [`fig166`](../../../../figures/fig166_concept_multistream_sft_mask_antiforget.png)。下表给出可直接套入命令行的配置差分与高频故障定位矩阵：
+五大抗遗忘机制的理论推导（MoLoRA、SALMONN 激活调优、DiVA/DeSTA2.5 蒸馏、文本回放与 Thinker–Talker 解耦）详见正文 [第 11 章](../../../../chapters/11_data-engineering-and-multimodal-pretraining.md) `§11.5`、[第 12 章](../../../../chapters/12_multimodal-sft-and-preference.md) `§12.1–12.2` 及多流 SFT 掩码图 [`fig166`](../../../../figures/fig166_concept_multistream_sft_mask_antiforget.png)。下表给出可直接套入命令行的配置差分与高频故障定位矩阵：
 
 | 工程目标 | 对应机制与论文 | `ms-swift` / `TRL` / `OpenRLHF` 直接落地配置差分 |
 | :--- | :--- | :--- |
@@ -621,8 +621,8 @@ ray job submit --address="http://127.0.0.1:8265" -- \
 
 ## 延伸与关联导航
 
-- 语音缩放律、工业清洗、去重防污染与四模态预训练：详见正文 [第 9 章 · 音频数据工程与四模态全模态预训练](../../../../chapters/09_data-engineering-and-multimodal-pretraining.md)。
-- 对齐算法数学原理、后 RLVR 音频 RLHF 与完整推导：详见正文 [第 10 章 · 多模态 SFT、偏好对齐与音频强化学习](../../../../chapters/10_sft-preference-and-audio-rl.md) 与 [附录 C](../../../../chapters/22_appendix-advanced-math.md) `§22.1`（配套图 [`fig123`](../../../../figures/fig123_concept_audio_rl_taxonomy.png)、[`fig124`](../../../../figures/fig124_concept_duplexpo_mgrd_windows.png)、[`fig157`](../../../../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png)、[`fig158`](../../../../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png) 与 [`fig166`](../../../../figures/fig166_concept_multistream_sft_mask_antiforget.png)）。
+- 语音缩放律、工业清洗、去重防污染与四模态预训练：详见正文 [第 11 章 · 音频数据工程与四模态全模态预训练](../../../../chapters/11_data-engineering-and-multimodal-pretraining.md)。
+- 对齐算法数学原理、后 RLVR 音频 RLHF 与完整推导：详见正文 [第 12 章 · 多模态 SFT 与离线偏好](../../../../chapters/12_multimodal-sft-and-preference.md)、[第 13 章 · 在线音频强化学习](../../../../chapters/13_audio-reinforcement-learning.md) 与 [附录 C](../../../../chapters/23_appendix-advanced-math.md) `§23.1`（配套图 [`fig123`](../../../../figures/fig123_concept_audio_rl_taxonomy.png)、[`fig124`](../../../../figures/fig124_concept_duplexpo_mgrd_windows.png)、[`fig157`](../../../../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png)、[`fig158`](../../../../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png) 与 [`fig166`](../../../../figures/fig166_concept_multistream_sft_mask_antiforget.png)）。
 - 端到端双语 Omni LoRA 微调与评测部署综合实战：详见 [手册 07 · 工作坊 2](07_capstone_voice_agent_and_omni_sft.md)。
-- 零 GPU 复现 GRPO、GSPO 与 DiffRO 梯度：详见 [手册 05](05_exercises_audio_and_labs.md) 中的 `E10-01`～`E10-18` 与 Lab 5。
+- 零 GPU 复现 GRPO、GSPO 与 DiffRO 梯度：详见 [手册 05](05_exercises_audio_and_labs.md) 中的 `E12-01`～`E12-10`、`E13-01`～`E13-08` 与 Lab 5。
 - 上游训练框架与许可台账：详见 [`SOURCES.lock.json`](../SOURCES.lock.json) 与 [手册 06](06_benchmarks_errata_and_licenses.md)。

@@ -693,6 +693,12 @@ class TestPdfBuilderPureFunctions(unittest.TestCase):
             r'a\[href\^="#e"\],\s*a\[href\*="-eq-"\],\s*a\[href\^="#eq-"\][^{]*\{[^}]*white-space:\s*nowrap;',
         )
         self.assertRegex(css, r"code\.tutorial-ex-id,\s*\.tutorial-nowrap-id\s*\{[^}]*white-space:\s*nowrap;")
+        # P2-Batch3+4 Option C v2.5: stale pre-renumbering selectors (ZH ch16 Safety, EN ch10 Voice Agent)
+        # must not shrink those chapters' bibliographies into >65% trailing whitespace pages.
+        self.assertNotIn('html[lang="zh-CN"] section.chap[data-chapter-id="ch16"] .tutorial-bib-list', css)
+        self.assertNotIn('html[lang="en"] section.chap[data-chapter-id="ch10"] .tutorial-bib-list', css)
+        self.assertIn('#ch-overview-sec-4 ~ :is(ul, ol) li', css)
+        self.assertIn('#ch-quickstart-sec-15 ~ ul > li', css)
 
     def test_contains_unrendered_math_flags_tex_and_allows_usd_currency(self) -> None:
         must_flag = [

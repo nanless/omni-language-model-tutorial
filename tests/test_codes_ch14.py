@@ -377,7 +377,7 @@ class TestCh13LicenseAndParetoSelector(unittest.TestCase):
         elapsed = time.perf_counter() - t0
         r2 = run_all_experiments()
         self.assertEqual(r1, r2)
-        expected_keys = {f"E14-{i:02d}" for i in range(1, 17)}
+        expected_keys = {f"E15-{i:02d}" for i in range(1, 17)}
         self.assertEqual(set(r1.keys()), expected_keys)
         self.assertLess(elapsed, 2.0, msg=f"Ch13 experiments took {elapsed:.3f}s > 2.0s budget")
 

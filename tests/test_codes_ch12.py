@@ -456,54 +456,54 @@ class TestChapter10ExperimentsAndAudioAssets(unittest.TestCase):
         t0 = time.perf_counter()
         results = run_all_experiments()
         elapsed = time.perf_counter() - t0
-        expected_ids = [f"E12-{i:02d}" for i in range(1, 19)]
+        expected_ids = [f"E10-{i:02d}" for i in range(1, 19)]
         self.assertEqual(list(results.keys()), expected_ids)
         self.assertLess(elapsed, 0.5, f"Chapter 12 experiments exceeded 0.5 s budget: {elapsed:.3f} s")
 
         # Key verified numerical assertions
-        self.assertGreater(results["E12-02"]["cascade_p95_ms"], results["E12-01"]["cascade_typical_sum_p50_ms"])
-        self.assertGreater(results["E12-04"]["p95_blowup_5pct_x"], 2.5)
-        self.assertGreater(results["E12-05"]["snr_gain_db"], 0.5)
-        self.assertLess(results["E12-05"]["linear_plc_lsd_db"], results["E12-05"]["zero_lsd_db"])
-        self.assertEqual(results["E12-06"]["pstn_cvsd_3k4_survival_pct"], 0.0)
-        self.assertGreater(results["E12-07"]["soft_mulaw_advantage_db"], 15.0)
-        self.assertEqual(results["E12-08"]["aec3_22db_false_bargein_pct"], 0.0)
-        self.assertEqual(results["E12-09"]["rollback_phantom_words"], 0)
-        self.assertFalse(results["E12-11"]["stale_gen1_accepted"])
-        self.assertTrue(results["E12-11"]["fresh_gen2_accepted"])
+        self.assertGreater(results["E10-02"]["cascade_p95_ms"], results["E10-01"]["cascade_typical_sum_p50_ms"])
+        self.assertGreater(results["E10-04"]["p95_blowup_5pct_x"], 2.5)
+        self.assertGreater(results["E10-05"]["snr_gain_db"], 0.5)
+        self.assertLess(results["E10-05"]["linear_plc_lsd_db"], results["E10-05"]["zero_lsd_db"])
+        self.assertEqual(results["E10-06"]["pstn_cvsd_3k4_survival_pct"], 0.0)
+        self.assertGreater(results["E10-07"]["soft_mulaw_advantage_db"], 15.0)
+        self.assertEqual(results["E10-08"]["aec3_22db_false_bargein_pct"], 0.0)
+        self.assertEqual(results["E10-09"]["rollback_phantom_words"], 0)
+        self.assertFalse(results["E10-11"]["stale_gen1_accepted"])
+        self.assertTrue(results["E10-11"]["fresh_gen2_accepted"])
         # Eq. 12-1 accounting: N_t is model-chosen; no fixed text-to-speech ratio.
-        self.assertEqual(results["E12-11"]["chunk_count"], 10)
-        self.assertEqual(results["E12-11"]["chunk_listen_count"], 4)
-        self.assertEqual(results["E12-11"]["chunk_speak_count"], 5)
-        self.assertEqual(results["E12-11"]["chunk_interrupt_count"], 1)
-        self.assertEqual(results["E12-11"]["chunk_text_tokens_total"], 39)
-        self.assertEqual(results["E12-11"]["chunk_zero_text_count"], 5)
-        self.assertGreater(results["E12-13"]["surge_10t_multiplier"], 3.4)
+        self.assertEqual(results["E10-11"]["chunk_count"], 10)
+        self.assertEqual(results["E10-11"]["chunk_listen_count"], 4)
+        self.assertEqual(results["E10-11"]["chunk_speak_count"], 5)
+        self.assertEqual(results["E10-11"]["chunk_interrupt_count"], 1)
+        self.assertEqual(results["E10-11"]["chunk_text_tokens_total"], 39)
+        self.assertEqual(results["E10-11"]["chunk_zero_text_count"], 5)
+        self.assertGreater(results["E10-13"]["surge_10t_multiplier"], 3.4)
         # Non-tautological closed-form invariants for 20-turn 10-min head-to-head:
         # Gemini 4 Live resent history = 20*19/2 * 750 = 142,500 tok + 7,500 fresh in = 150,000 in @ $3/M ($0.45) + 7,500 out @ $12/M ($0.09)
         self.assertAlmostEqual(
-            results["E12-13"]["gem4_live_20t_total_usd"],
+            results["E10-13"]["gem4_live_20t_total_usd"],
             (150_000 * 3.0 + 7_500 * 12.0) / 1e6,
             places=4,
         )
         self.assertLess(
-            results["E12-13"]["gpt_live_20t_cached_per_min"],
-            results["E12-13"]["gpt_live_20t_uncached_per_min"],
+            results["E10-13"]["gpt_live_20t_cached_per_min"],
+            results["E10-13"]["gpt_live_20t_uncached_per_min"],
         )
         self.assertLess(
-            results["E12-13"]["gem4_live_20t_per_min"],
-            results["E12-13"]["gpt_live_20t_cached_per_min"],
+            results["E10-13"]["gem4_live_20t_per_min"],
+            results["E10-13"]["gpt_live_20t_cached_per_min"],
         )
         self.assertAlmostEqual(
-            results["E12-13"]["gpt_live_11_allin_cached_per_min"],
-            results["E12-13"]["gpt_live_11_frontend_active_per_min"]
-            + results["E12-13"]["gpt_live_11_backend_cached_per_min"],
+            results["E10-13"]["gpt_live_11_allin_cached_per_min"],
+            results["E10-13"]["gpt_live_11_frontend_active_per_min"]
+            + results["E10-13"]["gpt_live_11_backend_cached_per_min"],
             places=6,
         )
-        self.assertGreater(results["E12-14"]["compression_savings_40t_pct"], 25.0)
-        self.assertAlmostEqual(results["E12-14"]["video_1fps_surcharge_per_min"], 0.0231, places=4)
-        self.assertLess(results["E12-16"]["eff_wait_hit85_ms"], 50.0)
-        self.assertAlmostEqual(results["E12-18"]["edge_blindspot_ms"], 110.0, places=6)
+        self.assertGreater(results["E10-14"]["compression_savings_40t_pct"], 25.0)
+        self.assertAlmostEqual(results["E10-14"]["video_1fps_surcharge_per_min"], 0.0231, places=4)
+        self.assertLess(results["E10-16"]["eff_wait_hit85_ms"], 50.0)
+        self.assertAlmostEqual(results["E10-18"]["edge_blindspot_ms"], 110.0, places=6)
 
     def test_audio_manifest_shared_gain_and_check_mode(self):
         check_audio(AUDIO_DIR)

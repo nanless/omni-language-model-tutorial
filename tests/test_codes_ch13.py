@@ -371,12 +371,12 @@ class TestChapter12ExperimentsAndAudioAssets(unittest.TestCase):
         res2 = run_all_experiments()
         self.assertEqual(len(res1), 18)
         for i in range(1, 19):
-            self.assertIn(f"E13-{i:02d}", res1)
+            self.assertIn(f"E14-{i:02d}", res1)
         self.assertEqual(res1, res2)
         self.assertLess(elapsed, 0.5)
 
         # Non-tautological Roofline invariants on RTX 4090 & Apple M4 Max (E13-01)
-        e01 = res1["E13-01"]
+        e01 = res1["E14-01"]
         self.assertAlmostEqual(e01["rtx4090_ridge_fp16_flop_b"], 165.2 / 1.008, places=2)
         self.assertAlmostEqual(e01["m4max_ridge_fp16_flop_b"], 32.4 / 0.546, places=2)
         self.assertEqual(e01["decode_b1_regime"], "memory_bound")

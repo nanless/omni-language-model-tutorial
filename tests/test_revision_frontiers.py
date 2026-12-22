@@ -23,7 +23,7 @@ class FrontiersRegressionTests(unittest.TestCase):
         duration = np.exp(rng.normal(6.75, 0.45, 200))
         cont, dis = rng.uniform(0.68, 0.96, 200), rng.uniform(0.55, 0.95, 200)
         adaptive = np.minimum(2000, 600 + 1400 * cont * (1 + dis / 2))
-        result = run_all_experiments()["E19-01"]
+        result = run_all_experiments()["E20-01"]
         for threshold, count, field, digits in ((600, 150, "default", 4), (1500, 20, "fixed", 6)):
             theory = 1 - NormalDist(6.75, 0.45).cdf(math.log(threshold))
             self.assertEqual(round(theory, digits), result[f"theory_cutoff_prob_{threshold}ms"])
@@ -68,7 +68,7 @@ class FrontiersRegressionTests(unittest.TestCase):
         self.assertAlmostEqual(raw["deconfounded_device_leakage_auc"], projected["device_leak"])
         self.assertAlmostEqual(projected["random"], 0.534325)
         self.assertAlmostEqual(projected["device_leak"], 0.57626777)
-        result = run_all_experiments()["E19-03"]
+        result = run_all_experiments()["E20-03"]
         report = {k: {s: float(round(Decimal(str(v)), 4)) for s, v in splits.items()} for k, splits in auc.items()}
         self.assertEqual(sorted(result.values()), sorted(v for scores in report.values() for v in scores.values()))
         report.update(stutter_600ms_theory_pct=78.3656, stutter_1500ms_theory_pct=10.5358,

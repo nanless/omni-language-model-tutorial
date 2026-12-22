@@ -2,7 +2,7 @@
 
 [English](#english)
 
-> **收录规模与覆盖范围**：本术语表共收录全书 **151 个**核心专业术语（满足 $\ge 120$ 规范门槛），完整覆盖《全模态与语音语言模型教程》25 篇主文档（导读、入门前哨、第 0～19 章及附录 A/B/C，信息截止 `2026-12-15`）。每条术语统一提供**中文规范译名**、**英文规范全称与简称**、**一句话精确定义**以及**全书首次出现/主讲章节**；跨学科数学符号约定与跨仓库张量轴序桥接请同步查阅[附录 A（第 20 章）](../chapters/20_appendix-symbols-math.md#sec-20-3)。
+> **收录规模与覆盖范围**：本术语表共收录全书 **151 个**核心专业术语（满足 $\ge 120$ 规范门槛），完整覆盖《全模态与语音语言模型教程》26 篇主文档（导读、入门前哨、第 0～19 章及附录 A/B/C，信息截止 `2026-12-15`）。每条术语统一提供**中文规范译名**、**英文规范全称与简称**、**一句话精确定义**以及**全书首次出现/主讲章节**；跨学科数学符号约定与跨仓库张量轴序桥接请同步查阅[附录 A（第 21 章）](../chapters/21_appendix-symbols-math.md#sec-21-3)。
 
 ## 主题分组快速导航
 
@@ -11,10 +11,10 @@
 | [`#001–#030`](#group-1) | **一、信号处理、数学底座与听觉前端** | 第 0～2 章 | `30` |
 | [`#031–#047`](#group-2) | **二、神经音频编解码器、离散化与流式声码器** | 第 3 章 | `17` |
 | [`#048–#078`](#group-3) | **三、多流全模态主干、识别翻译、语音合成与音视频生成** | 第 4～8 章 | `31` |
-| [`#079–#092`](#group-4) | **四、数据工程、多模态预训练、偏好优化与音频强化学习** | 第 9～10 章 | `14` |
-| [`#093–#109`](#group-5) | **五、全双工口语对话与实时语音智能体工程** | 第 11～12 章 | `17` |
-| [`#110–#124`](#group-6) | **六、流式推理服务、边缘异构量化与评测基准体系** | 第 13～14 章 | `15` |
-| [`#125–#151`](#group-7) | **七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理** | 第 15～22 章 | `27` |
+| [`#079–#092`](#group-4) | **四、数据工程、多模态预训练、偏好优化与音频强化学习** | 第 11～13 章 | `14` |
+| [`#093–#109`](#group-5) | **五、全双工口语对话与实时语音智能体工程** | 第 9～10 章 | `17` |
+| [`#110–#124`](#group-6) | **六、流式推理服务、边缘异构量化与评测基准体系** | 第 14～15 章 | `15` |
+| [`#125–#151`](#group-7) | **七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理** | 第 16～23 章 | `27` |
 
 <a id="az-index"></a>
 
@@ -22,59 +22,59 @@
 
 | 英文缩写 | 对应中文规范术语 | 首次出现章节 | 所属分组 |
 |---|---|---|---|
-| **`AEC/ERLE`** | 声学回声消除与返回损耗增强 | `Ch 12 §12.3` | [跳转分组](#group-5) |
+| **`AEC/ERLE`** | 声学回声消除与返回损耗增强 | `Ch 10 §10.3` | [跳转分组](#group-5) |
 | **`ALM`** | 听觉语言模型 | `Ch 1 §1.1` | [跳转分组](#group-1) |
-| **`Audio-VLA`** | 具身听觉-视觉-语言-动作策略 | `Ch 18 §18.5` | [跳转分组](#group-7) |
+| **`Audio-VLA`** | 具身听觉-视觉-语言-动作策略 | `Ch 19 §19.5` | [跳转分组](#group-7) |
 | **`AudioSAE`** | 音频稀疏自编码器 | `Ch 7 §7.5` | [跳转分组](#group-3) |
-| **`BC`** | 非打断倾听回馈词 | `Ch 11 §11.1` | [跳转分组](#group-5) |
-| **`Bradley–Terry`** | Bradley–Terry 成对竞技场等级分 | `Ch 14 §14.7` | [跳转分组](#group-6) |
+| **`BC`** | 非打断倾听回馈词 | `Ch 9 §9.1` | [跳转分组](#group-5) |
+| **`Bradley–Terry`** | Bradley–Terry 成对竞技场等级分 | `Ch 15 §15.7` | [跳转分组](#group-6) |
 | **`BSQ`** | 二值球面量化 | `Ch 3 §3.2` | [跳转分组](#group-2) |
-| **`CALM`** | 无离散分词连续自回归音频语言模型 | `Ch 16 §16.2` | [跳转分组](#group-7) |
+| **`CALM`** | 无离散分词连续自回归音频语言模型 | `Ch 17 §17.2` | [跳转分组](#group-7) |
 | **`CF`** | 峰均比（波峰因数） | `Ch 0 §0.1` | [跳转分组](#group-1) |
 | **`CFG`** | 无分类器引导 | `Ch 5 §5.2` | [跳转分组](#group-3) |
 | **`CIF`** | 连续积分激发机制 | `Ch 2 §2.4` | [跳转分组](#group-1) |
 | **`CLAP`** | 对比语言-音频预训练 | `Ch 7 §7.1` | [跳转分组](#group-3) |
-| **`CMVN`** | 倒谱均值方差归一化 | `App A §20.3 / App B §21.3` | [跳转分组](#group-1) |
+| **`CMVN`** | 倒谱均值方差归一化 | `App A §21.3 / App B §22.3` | [跳转分组](#group-1) |
 | **`COLA`** | 恒定重叠相加条件 | `Ch 0 §0.2` | [跳转分组](#group-1) |
-| **`cpWER`** | 多说话人拼接最小置换词错率 | `Ch 14 §14.3` | [跳转分组](#group-6) |
+| **`cpWER`** | 多说话人拼接最小置换词错率 | `Ch 15 §15.3` | [跳转分组](#group-6) |
 | **`CTC`** | 连接主义时序分类 | `Ch 4 §4.1` | [跳转分组](#group-3) |
-| **`CTMC`** | 连续时间马尔可夫轮次风险模型 | `Ch 11 §11.4` | [跳转分组](#group-5) |
-| **`DiffRO`** | 可微奖励直通优化 | `Ch 10 §10.4` | [跳转分组](#group-4) |
+| **`CTMC`** | 连续时间马尔可夫轮次风险模型 | `Ch 9 §9.4` | [跳转分组](#group-5) |
+| **`DiffRO`** | 可微奖励直通优化 | `Ch 13 §13.2` | [跳转分组](#group-4) |
 | **`DiT`** | 自适应层归一化零门控扩散变换器 | `Ch 8 §8.1` | [跳转分组](#group-3) |
-| **`DPO`** | 直接偏好优化 | `Ch 10 §10.3` | [跳转分组](#group-4) |
+| **`DPO`** | 直接偏好优化 | `Ch 12 §12.3` | [跳转分组](#group-4) |
 | **`Dual-CFG`** | 双条件无分类器引导 | `Ch 8 §8.1` | [跳转分组](#group-3) |
-| **`DuplexPO`** | 关键窗口因子化全双工策略优化 | `Ch 10 §10.5` | [跳转分组](#group-4) |
-| **`EOT`** | 语义轮次结束预测 | `Ch 11 §11.2` | [跳转分组](#group-5) |
-| **`FAD-inf`** | 无偏渐近弗雷歇音频距离 | `Ch 14 §14.7 (§14.3)` | [跳转分组](#group-6) |
-| **`FOA`** | 一阶全景声（AmbiX 标准） | `Ch 15 §15.3` | [跳转分组](#group-7) |
+| **`DuplexPO`** | 关键窗口因子化全双工策略优化 | `Ch 13 §13.3` | [跳转分组](#group-4) |
+| **`EOT`** | 语义轮次结束预测 | `Ch 9 §9.2` | [跳转分组](#group-5) |
+| **`FAD-inf`** | 无偏渐近弗雷歇音频距离 | `Ch 15 §15.7 (§14.3)` | [跳转分组](#group-6) |
+| **`FOA`** | 一阶全景声（AmbiX 标准） | `Ch 18 §18.3` | [跳转分组](#group-7) |
 | **`FSQ`** | 有限标量量化 | `Ch 3 §3.2` | [跳转分组](#group-2) |
 | **`G2P`** | 字素到音素转换 | `Ch 5 §5.3` | [跳转分组](#group-3) |
 | **`GOP-SF`** | 无强制切分发音优度 | `Ch 5 §5.4` | [跳转分组](#group-3) |
 | **`GQA`** | 分组查询注意力 | `Ch 0 §0.2 / Ch 6 §6.4` | [跳转分组](#group-3) |
-| **`GRPO`** | 群体相对策略优化 | `Ch 10 §10.4` | [跳转分组](#group-4) |
-| **`GSPO`** | 群体序列策略优化 | `Ch 10 §10.4` | [跳转分组](#group-4) |
-| **`HFP`** | 蓝牙免提窄带降级陷阱 | `Ch 12 §12.2` | [跳转分组](#group-5) |
-| **`ITD/ILD`** | 双耳时间差与双耳声级差 | `Ch 15 §15.3` | [跳转分组](#group-7) |
+| **`GRPO`** | 群体相对策略优化 | `Ch 13 §13.2` | [跳转分组](#group-4) |
+| **`GSPO`** | 群体序列策略优化 | `Ch 13 §13.2` | [跳转分组](#group-4) |
+| **`HFP`** | 蓝牙免提窄带降级陷阱 | `Ch 10 §10.2` | [跳转分组](#group-5) |
+| **`ITD/ILD`** | 双耳时间差与双耳声级差 | `Ch 18 §18.3` | [跳转分组](#group-7) |
 | **`ITN`** | 逆文本归一化 | `Ch 4 §4.2` | [跳转分组](#group-3) |
-| **`JB/PLC`** | 自适应抖动缓冲与丢包隐藏 | `Ch 12 §12.2` | [跳转分组](#group-5) |
+| **`JB/PLC`** | 自适应抖动缓冲与丢包隐藏 | `Ch 10 §10.2` | [跳转分组](#group-5) |
 | **`KL`** | Kullback–Leibler 散度 | `Ch 0 §0.1` | [跳转分组](#group-1) |
-| **`L1–L4`** | 四层商用许可传染门禁 | `Ch 9 §9.2` | [跳转分组](#group-4) |
+| **`L1–L4`** | 四层商用许可传染门禁 | `Ch 11 §11.2` | [跳转分组](#group-4) |
 | **`LFQ`** | 无查表二值量化 | `Ch 3 §3.2` | [跳转分组](#group-2) |
-| **`MDLM`** | 吸收态掩码离散扩散音频语言模型 | `Ch 16 §16.3` | [跳转分组](#group-7) |
+| **`MDLM`** | 吸收态掩码离散扩散音频语言模型 | `Ch 17 §17.3` | [跳转分组](#group-7) |
 | **`MER`** | 中英混说语码转换与混合错误率 | `Ch 4 §4.2` | [跳转分组](#group-3) |
 | **`MFCC`** | 梅尔频率倒谱系数 | `Ch 2 §2.1` | [跳转分组](#group-1) |
-| **`MGRD`** | 模态锚定推理蒸馏 | `Ch 10 §10.5` | [跳转分组](#group-4) |
-| **`minDCF`** | 综合检测代价函数与对数似然比代价 | `Ch 17 §17.2` | [跳转分组](#group-7) |
+| **`MGRD`** | 模态锚定推理蒸馏 | `Ch 13 §13.3` | [跳转分组](#group-4) |
+| **`minDCF`** | 综合检测代价函数与对数似然比代价 | `Ch 16 §16.2` | [跳转分组](#group-7) |
 | **`MoE`** | 稀疏混合专家路由 | `Ch 6 §6.4` | [跳转分组](#group-3) |
-| **`MoLoRA`** | 模态隔离混合低秩专家 | `Ch 10 §10.1` | [跳转分组](#group-4) |
+| **`MoLoRA`** | 模态隔离混合低秩专家 | `Ch 12 §12.1` | [跳转分组](#group-4) |
 | **`MPD/MSD`** | 多周期/多尺度判别器 | `Ch 3 §3.1` | [跳转分组](#group-2) |
 | **`MR-STFT`** | 多分辨率短时谱损失 | `Ch 3 §3.1` | [跳转分组](#group-2) |
-| **`N1–N9`** | 全局符号与张量轴序消歧基准 | `App A §20.1` | [跳转分组](#group-7) |
+| **`N1–N9`** | 全局符号与张量轴序消歧基准 | `App A §21.1` | [跳转分组](#group-7) |
 | **`NOLA`** | 非零重叠相加条件 | `Ch 0 §0.2` | [跳转分组](#group-1) |
-| **`OA`** | 增强-识别失配与观测叠加 | `Ch 15 §15.1` | [跳转分组](#group-7) |
+| **`OA`** | 增强-识别失配与观测叠加 | `Ch 18 §18.1` | [跳转分组](#group-7) |
 | **`OLM`** | 全模态语言模型 | `Ch 1 §1.1` | [跳转分组](#group-1) |
 | **`OT-CFM`** | 最优传输条件流匹配 | `Ch 5 §5.2` | [跳转分组](#group-3) |
-| **`PAM/ASD`** | 被动声学监测与工业异常声检测 | `Ch 19 §19.3` | [跳转分组](#group-7) |
+| **`PAM/ASD`** | 被动声学监测与工业异常声检测 | `Ch 20 §21.3` | [跳转分组](#group-7) |
 | **`PCM`** | 脉冲编码调制 | `Ch 0 §0.1` | [跳转分组](#group-1) |
 | **`PIT`** | 置换不变训练 | `Ch 4 §4.4` | [跳转分组](#group-3) |
 | **`Q-Former`** | 滑动窗口查询变换器 | `Ch 2 §2.4` | [跳转分组](#group-1) |
@@ -86,8 +86,8 @@
 | **`SARSteer`** | 正交安全拒绝投影 | `Ch 7 §7.5` | [跳转分组](#group-3) |
 | **`SD`** | 说话人日志 | `Ch 4 §4.4` | [跳转分组](#group-3) |
 | **`SDM`** | 口语对话模型 | `Ch 1 §1.1` | [跳转分组](#group-1) |
-| **`SELD`** | 空间声源定位与事件检测 | `Ch 15 §15.3` | [跳转分组](#group-7) |
-| **`SimPO`** | 无参考长度归一化偏好优化 | `Ch 10 §10.3` | [跳转分组](#group-4) |
+| **`SELD`** | 空间声源定位与事件检测 | `Ch 18 §18.3` | [跳转分组](#group-7) |
+| **`SimPO`** | 无参考长度归一化偏好优化 | `Ch 12 §12.3` | [跳转分组](#group-4) |
 | **`SLM`** | 语音语言模型 | `Ch 1 §1.1` | [跳转分组](#group-1) |
 | **`SOT`** | 串行输出训练 | `Ch 4 §4.4` | [跳转分组](#group-3) |
 | **`Speech SSL`** | 自监督语音表征学习 | `Ch 2 §2.3` | [跳转分组](#group-1) |
@@ -95,19 +95,19 @@
 | **`SQNR`** | 信号量化噪声比 | `Ch 0 §0.1` | [跳转分组](#group-1) |
 | **`STE`** | 直通梯度估计器 | `Ch 3 §3.2` | [跳转分组](#group-2) |
 | **`STFT`** | 短时傅里叶变换 | `Ch 0 §0.2` | [跳转分组](#group-1) |
-| **`TCU/TRP`** | 轮次构造单元与转换相关位置 | `Ch 11 §11.1` | [跳转分组](#group-5) |
-| **`TDM`** | 时分复用单流全双工 | `Ch 11 §11.3` | [跳转分组](#group-5) |
+| **`TCU/TRP`** | 轮次构造单元与转换相关位置 | `Ch 9 §9.1` | [跳转分组](#group-5) |
+| **`TDM`** | 时分复用单流全双工 | `Ch 9 §9.3` | [跳转分组](#group-5) |
 | **`TDT`** | 词与时长联合换能器 | `Ch 4 §4.1` | [跳转分组](#group-3) |
 | **`TMRoPE`** | 三维时间对齐旋转位置编码 | `Ch 6 §6.3` | [跳转分组](#group-3) |
-| **`TOR/BAR`** | 停顿误接管率与回馈恢复率 | `Ch 14 §14.3 / Ch 11 §11.1` | [跳转分组](#group-6) |
-| **`TTFA`** | 首音频帧抵达时间 | `Ch 13 §13.1` | [跳转分组](#group-6) |
+| **`TOR/BAR`** | 停顿误接管率与回馈恢复率 | `Ch 15 §15.3 / Ch 9 §9.1` | [跳转分组](#group-6) |
+| **`TTFA`** | 首音频帧抵达时间 | `Ch 14 §14.1` | [跳转分组](#group-6) |
 | **`V2V`** | 端到端语音往返延迟 | `Ch 1 §1.4` | [跳转分组](#group-1) |
-| **`VAD`** | 声学语音活动检测 | `Ch 11 §11.2` | [跳转分组](#group-5) |
-| **`VAP`** | 语音活动未来投影分布 | `Ch 11 §11.4` | [跳转分组](#group-5) |
+| **`VAD`** | 声学语音活动检测 | `Ch 9 §9.2` | [跳转分组](#group-5) |
+| **`VAP`** | 语音活动未来投影分布 | `Ch 9 §9.4` | [跳转分组](#group-5) |
 | **`VQ-VAE`** | 向量量化变分自编码器 | `Ch 3 §3.2` | [跳转分组](#group-2) |
-| **`VRPO`** | 对偶采样方差缩减偏好优化 | `Ch 16 §16.3` | [跳转分组](#group-7) |
-| **`VSA`** | 元音空间三角形面积 | `Ch 19 §19.1` | [跳转分组](#group-7) |
-| **`WER/CER`** | 词错率 / 字错率 | `Ch 14 §14.3` | [跳转分组](#group-6) |
+| **`VRPO`** | 对偶采样方差缩减偏好优化 | `Ch 17 §17.3` | [跳转分组](#group-7) |
+| **`VSA`** | 元音空间三角形面积 | `Ch 20 §20.1` | [跳转分组](#group-7) |
+| **`WER/CER`** | 词错率 / 字错率 | `Ch 15 §15.3` | [跳转分组](#group-6) |
 
 <a id="group-1"></a>
 
@@ -137,9 +137,9 @@
 | `020` | **实时率** | Real-Time Factor (RTF) | 模型生成或处理一段音频所耗费的物理挂钟时间与该段音频自身物理时长之比（流式按新增帧移时长 $D_{\mathrm{hop}}$ 归一化，服务要求 $\mathrm{RTF} < 1$）。 | `Ch 1 §1.4` |
 | `021` | **端到端语音往返延迟** | Voice-to-Voice Latency (V2V) | 从用户说完最后一个音节到听见系统回复首个可感知语音样本之间的端到端物理等待时间。 | `Ch 1 §1.4` |
 | `022` | **语音税** | Voice Tax | 同一多模态基座在口语音频输入下的逻辑推理与指令遵循准确率显著低于等价纯文本输入的退化差值。 | `Ch 1 §1.4` |
-| `023` | **倒谱均值方差归一化** | Cepstral Mean and Variance Normalization (CMVN) | 沿时间帧对声学特征减去均值并除以标准差以抵消麦克风增益和稳态信道失真的前端标准化操作。 | `App A §20.3 / App B §21.3` |
+| `023` | **倒谱均值方差归一化** | Cepstral Mean and Variance Normalization (CMVN) | 沿时间帧对声学特征减去均值并除以标准差以抵消麦克风增益和稳态信道失真的前端标准化操作。 | `App A §21.3 / App B §22.3` |
 | `024` | **梅尔频率倒谱系数** | Mel-Frequency Cepstral Coefficients (MFCC) | 对对数梅尔谱施加正交离散余弦变换（DCT-II）去相关后截取低阶包络分量的紧凑声学特征。 | `Ch 2 §2.1` |
-| `025` | **频谱增强掩码（频谱增强）** | SpecAugment | 在训练期随机遮蔽对数梅尔谱连续时间帧条带与连续频率通道条带的正则化数据增广方法。 | `App A §20.3` |
+| `025` | **频谱增强掩码（频谱增强）** | SpecAugment | 在训练期随机遮蔽对数梅尔谱连续时间帧条带与连续频率通道条带的正则化数据增广方法。 | `App A §21.3` |
 | `026` | **自监督语音表征学习** | Self-Supervised Speech Representation Learning (Speech SSL) | 无需人工转写标签、依靠掩码帧预测或聚类伪标签从海量无标注语音中学习音素与语义结构的预训练范式。 | `Ch 2 §2.3` |
 | `027` | **二维卷积下采样前端** | 2D Convolutional Subsampling Front-End | 沿梅尔谱时间轴与频率轴同步跨步卷积降采样，将 $100\ \mathrm{Hz}$ 帧流压缩至 $25\sim 6.25\ \mathrm{Hz}$ 的编码器入口模块。 | `Ch 2 §2.2` |
 | `028` | **跨模态投影适配器** | Cross-Modal Audio Adapter / Projector | 通过帧堆叠线性映射、卷积或交叉注意力将声学编码器特征下采样并对齐至语言模型隐空间的桥接层。 | `Ch 2 §2.4` |
@@ -166,7 +166,7 @@
 | `042` | **分裂残差向量量化** | Split Residual Vector Quantization (Split-RVQ) | 将首层语义蒸馏码本与并行多级声学残差码本在梯度路径上解耦，兼顾语言建模友好度与音质的架构。 | `Ch 3 §3.3` |
 | `043` | **语义-声学解耦蒸馏** | Semantic-Acoustic Distillation | 使用 WavLM 等自监督教师约束首层码本聚焦语义内容，释放后续码本编码音色、韵律与环境的训练机制。 | `Ch 3 §3.3` |
 | `044` | **极低码率声调基频坍塌** | Ultra-Low-Bitrate Tonal $f_0$ Collapse | 码率过度下探时语义瓶颈抹平基频斜率与拐点，导致汉语等声调语言四声混淆产生词义反转的失真陷阱。 | `Ch 3 §3.3` |
-| `045` | **棋盘格上采样伪影** | Checkerboard Upsampling Artifact | 转置卷积核宽不能被步幅整除时因重叠覆盖不均引入周期性高频金属谐波杂音的声码器伪影。 | `Ch 13 §13.3 / App A §20.3` |
+| `045` | **棋盘格上采样伪影** | Checkerboard Upsampling Artifact | 转置卷积核宽不能被步幅整除时因重叠覆盖不均引入周期性高频金属谐波杂音的声码器伪影。 | `Ch 14 §14.3 / App A §21.3` |
 | `046` | **蛇形周期激活函数** | Snake Periodic Activation | 在单调线性趋势上叠加可学习正弦平方项以赋予声码器基频谐波外推归纳偏置的激活函数。 | `Ch 3 §3.5` |
 | `047` | **互补重叠相加流式解码** | Complementary Overlap-Add Streaming Decoding | 流式分块声码器在相邻块交叠区施加和为 1 的淡入淡出窗以消除块边界相位跳变咔嗒声的拼接协议。 | `Ch 3 §3.5` |
 
@@ -180,7 +180,7 @@
 | `049` | **多流展平交错模式** | Flattened Multi-Codebook Interleaving | 将每帧 $Q$ 层音频码本展开为单条长度为 $T\cdot Q$ 的一维因果序列，代价是注意力复杂度膨胀 $Q^2$ 倍。 | `Ch 6 §6.1` |
 | `050` | **多码本延迟排布模式** | Multi-Stream Delay Pattern | 令第 $q$ 层声学码本相对第 1 层顺延 $q-1$ 个时间步并行输出，在不拉长主干步数的前提下保留层间条件依赖。 | `Ch 6 §6.1` |
 | `051` | **层次时间-深度变换器** | RQ-Transformer (Temporal + Depth Transformer) | 用慢速时间主干建模跨帧上下文、再用轻量深度变换器在单帧内自回归展开 $Q$ 层码本的双级架构。 | `Ch 6 §6.1` |
-| `052` | **内部独白文本前缀** | Inner Monologue Text Prefix | 在同一时间步先预测对齐的文本 token 再以此为条件生成语义与声学音频 token，锚定长程语义连贯性。 | `Ch 6 §6.1 / Ch 11 §11.3` |
+| `052` | **内部独白文本前缀** | Inner Monologue Text Prefix | 在同一时间步先预测对齐的文本 token 再以此为条件生成语义与声学音频 token，锚定长程语义连贯性。 | `Ch 6 §6.1 / Ch 9 §9.3` |
 | `053` | **思考者-发声者解耦架构** | Thinker–Talker Decoupled Architecture | 将负责跨模态推理与文本生成的重型主干（Thinker）同负责低延迟流式声学合成的轻量模块（Talker）解耦。 | `Ch 6 §6.3` |
 | `054` | **三维时间对齐旋转位置编码** | Time-Aligned Multimodal RoPE (TMRoPE) | 把位置通道拆分为绝对物理时间轴与画面高宽三维并按真实毫秒时钟同步文本、音频与视频的旋转位置编码。 | `Ch 6 §6.3` |
 | `055` | **稀疏混合专家路由** | Sparse Mixture-of-Experts (MoE) | 每步仅由门控网络激活 Top-$k$ 个前馈专家子网，以恒定单步激活算力换取数倍模型参数容量的稀疏架构。 | `Ch 6 §6.4` |
@@ -210,112 +210,112 @@
 
 <a id="group-4"></a>
 
-## 四、数据工程、多模态预训练、偏好优化与音频强化学习（第 9～10 章）
+## 四、数据工程、多模态预训练、偏好优化与音频强化学习（第 11～13 章）
 
 | # | 中文规范术语 | 英文规范术语（含简称） | 一句话定义 | 首次出现章节 |
 |---:|---|---|---|---|
-| `079` | **四层商用许可传染门禁** | Four-Layer Commercial License Gate (L1–L4) | 逐层核查代码、权重、原始音频分片与第四层合规边界（入库审说话人知情同意 `consent_proof`，仓审审第三方依赖 `embedded_deps`），遵循最短板逻辑与拦截污染的合规体系。 | `Ch 9 §9.2` |
-| `080` | **声学 MinHash 近似去重与 LSH** | Acoustic MinHash Near-Deduplication & LSH | 提取梅尔指纹近似 Jaccard 相似度并经局部敏感哈希分桶碰撞，在线性时间内剔除百万小时重复音频片段的算法。 | `Ch 9 §9.4` |
-| `081` | **零填充变长序列打包** | Zero-Padding Variable-Length Sequence Packing | 将多条不等长音频-文本样本紧凑拼接进定长上下文窗并用块对角因果掩码严格阻断跨样本注意力泄漏的加载层。 | `Ch 9 §9.3` |
-| `082` | **温度缩放多域混合采样** | Temperature-Scaled Multi-Domain Mixing | 按各语料域规模的 $1/T_{\mathrm{mix}}$ 次幂重标采样概率，兼顾头部语料吞吐效率与稀缺语种不过拟合的配比法则。 | `Ch 9 §9.5` |
-| `083` | **灾难性遗忘与文本回放锚定** | Catastrophic Forgetting & Text Replay Anchoring | 接入声学模态训练时按比例混入高质量纯文本指令与预训练语料（均衡 SFT 取 `15%～30%`，持续预训练或重音频 LoRA 约 `50%`），锁住基座语言推理能力的防退化策略。 | `Ch 9 §9.5` |
-| `084` | **模态隔离混合低秩专家** | Modality-Routed Mixture of LoRA Experts (MoLoRA) | 冻结预训练文本主干权重，仅为音频与跨模态通路挂载独立低秩增量旁路以根除梯度冲突的参数高效架构。 | `Ch 10 §10.1` |
-| `085` | **直接偏好优化** | Direct Preference Optimization (DPO) | 利用最优策略与奖励函数的闭式映射消去配分函数，直接在胜负成对语音样本上以二元交叉熵对齐偏好的算法。 | `Ch 10 §10.3` |
-| `086` | **无参考长度归一化偏好优化** | Simple Preference Optimization (SimPO) | 省去高显存参考模型前向开销，直接以序列长度归一化的平均对数似然加目标间隔构造隐式奖励的对齐方法。 | `Ch 10 §10.3` |
-| `087` | **群体相对策略优化** | Group Relative Policy Optimization (GRPO) | 免除独立价值评论家网络，对同一提示并行采样一组轨迹并以组内标准化相对得分作为优势估计的强化学习算法。 | `Ch 10 §10.4` |
-| `088` | **群体序列策略优化** | Group Sequence Policy Optimization (GSPO) | 将重要性采样比率与裁剪提升至长度归一化的序列几何均值，滤除稀疏 MoE 逐步专家路由跳变毛刺的强化学习算法。 | `Ch 10 §10.4` |
-| `089` | **零方差梯度坍塌** | Zero-Variance Advantage Collapse | 同组采样轨迹在二值奖励下全对或全错导致组内标准差为零、优势与策略梯度整批消失的强化学习退化现象。 | `Ch 10 §10.4` |
-| `090` | **可微奖励直通优化** | Differentiable Reward Optimization (DiffRO) | 借助直通 Gumbel-Softmax 将离散音频 token 采样松弛为可微通路，直接反传冻结多任务判别奖励梯度的后训练方法。 | `Ch 10 §10.4` |
-| `091` | **模态锚定推理蒸馏** | Modality-Grounded Reasoning Distillation (MGRD) | 强制要求推理链每一步显式引用可验证的局部声学时间戳与听觉证据，抑制纯文本先验幻觉的蒸馏框架。 | `Ch 10 §10.5` |
-| `092` | **关键窗口因子化全双工策略优化** | Dynamics-Critical Window Duplex Policy Optimization (DuplexPO) | 仅在打断、接话与回馈等毫秒级关键交互窗口内激活四因子对话动力学强化学习梯度以保护语义智商的对齐法。 | `Ch 10 §10.5` |
+| `079` | **四层商用许可传染门禁** | Four-Layer Commercial License Gate (L1–L4) | 逐层核查代码、权重、原始音频分片与第四层合规边界（入库审说话人知情同意 `consent_proof`，仓审审第三方依赖 `embedded_deps`），遵循最短板逻辑与拦截污染的合规体系。 | `Ch 11 §11.2` |
+| `080` | **声学 MinHash 近似去重与 LSH** | Acoustic MinHash Near-Deduplication & LSH | 提取梅尔指纹近似 Jaccard 相似度并经局部敏感哈希分桶碰撞，在线性时间内剔除百万小时重复音频片段的算法。 | `Ch 11 §11.4` |
+| `081` | **零填充变长序列打包** | Zero-Padding Variable-Length Sequence Packing | 将多条不等长音频-文本样本紧凑拼接进定长上下文窗并用块对角因果掩码严格阻断跨样本注意力泄漏的加载层。 | `Ch 11 §11.3` |
+| `082` | **温度缩放多域混合采样** | Temperature-Scaled Multi-Domain Mixing | 按各语料域规模的 $1/T_{\mathrm{mix}}$ 次幂重标采样概率，兼顾头部语料吞吐效率与稀缺语种不过拟合的配比法则。 | `Ch 11 §11.5` |
+| `083` | **灾难性遗忘与文本回放锚定** | Catastrophic Forgetting & Text Replay Anchoring | 接入声学模态训练时按比例混入高质量纯文本指令与预训练语料（均衡 SFT 取 `15%～30%`，持续预训练或重音频 LoRA 约 `50%`），锁住基座语言推理能力的防退化策略。 | `Ch 11 §11.5` |
+| `084` | **模态隔离混合低秩专家** | Modality-Routed Mixture of LoRA Experts (MoLoRA) | 冻结预训练文本主干权重，仅为音频与跨模态通路挂载独立低秩增量旁路以根除梯度冲突的参数高效架构。 | `Ch 12 §12.1` |
+| `085` | **直接偏好优化** | Direct Preference Optimization (DPO) | 利用最优策略与奖励函数的闭式映射消去配分函数，直接在胜负成对语音样本上以二元交叉熵对齐偏好的算法。 | `Ch 12 §12.3` |
+| `086` | **无参考长度归一化偏好优化** | Simple Preference Optimization (SimPO) | 省去高显存参考模型前向开销，直接以序列长度归一化的平均对数似然加目标间隔构造隐式奖励的对齐方法。 | `Ch 12 §12.3` |
+| `087` | **群体相对策略优化** | Group Relative Policy Optimization (GRPO) | 免除独立价值评论家网络，对同一提示并行采样一组轨迹并以组内标准化相对得分作为优势估计的强化学习算法。 | `Ch 13 §13.2` |
+| `088` | **群体序列策略优化** | Group Sequence Policy Optimization (GSPO) | 将重要性采样比率与裁剪提升至长度归一化的序列几何均值，滤除稀疏 MoE 逐步专家路由跳变毛刺的强化学习算法。 | `Ch 13 §13.2` |
+| `089` | **零方差梯度坍塌** | Zero-Variance Advantage Collapse | 同组采样轨迹在二值奖励下全对或全错导致组内标准差为零、优势与策略梯度整批消失的强化学习退化现象。 | `Ch 13 §13.2` |
+| `090` | **可微奖励直通优化** | Differentiable Reward Optimization (DiffRO) | 借助直通 Gumbel-Softmax 将离散音频 token 采样松弛为可微通路，直接反传冻结多任务判别奖励梯度的后训练方法。 | `Ch 13 §13.2` |
+| `091` | **模态锚定推理蒸馏** | Modality-Grounded Reasoning Distillation (MGRD) | 强制要求推理链每一步显式引用可验证的局部声学时间戳与听觉证据，抑制纯文本先验幻觉的蒸馏框架。 | `Ch 13 §13.3` |
+| `092` | **关键窗口因子化全双工策略优化** | Dynamics-Critical Window Duplex Policy Optimization (DuplexPO) | 仅在打断、接话与回馈等毫秒级关键交互窗口内激活四因子对话动力学强化学习梯度以保护语义智商的对齐法。 | `Ch 13 §13.3` |
 
 <a id="group-5"></a>
 
-## 五、全双工口语对话与实时语音智能体工程（第 11～12 章）
+## 五、全双工口语对话与实时语音智能体工程（第 9～10 章）
 
 | # | 中文规范术语 | 英文规范术语（含简称） | 一句话定义 | 首次出现章节 |
 |---:|---|---|---|---|
-| `093` | **轮次构造单元与转换相关位置** | Turn-Constructional Unit & Transition-Relevance Place (TCU/TRP) | 会话分析学中构成完整语用意义的最小话语片段及其末尾最自然、低冲突的发言权交接时刻窗口。 | `Ch 11 §11.1` |
-| `094` | **全双工五态决策状态机** | Five-State Full-Duplex FSM | 显式刻画空闲、倾听、等待、发言与双讲重叠五种瞬时会话态势及转移护栏的全双工形式化控制模型。 | `Ch 11 §11.1` |
-| `095` | **非打断倾听回馈词** | Backchanneling (BC) | 听者在对方连续陈述间隙发出的“嗯、明白”等短促附和声，仅传递积极倾听信号而不争夺主发言权。 | `Ch 11 §11.1` |
-| `096` | **声学语音活动检测** | Voice Activity Detection (VAD) | 逐帧实时判别输入音频流中是否包含有效人声并触发端点起止事件的超轻量前端分类器。 | `Ch 11 §11.2` |
-| `097` | **语义轮次结束预测** | Semantic End-of-Turn Prediction (EOT) | 综合句法完整度、尾音降调与停顿时长区分句中思考换气与真正提问完毕，避免半路抢话的判别机制。 | `Ch 11 §11.2` |
-| `098` | **用户打断与即时退让** | Barge-In & Immediate Yielding | 用户在系统播报中途突然插话时，系统在百毫秒级延迟内立刻清空下行播放缓冲并转入倾听的交互机制。 | `Ch 11 §11.1` |
-| `099` | **双通道并行全双工流** | Dual-Channel Parallel Full-Duplex Stream | 在同一固定帧时钟上同步输入用户上行音频流与系统下行音频流，原生支持重叠双讲建模的架构范式。 | `Ch 11 §11.3` |
-| `100` | **时分复用单流全双工** | Time-Division Multiplexing Full-Duplex (TDM) | 在单条自回归因果序列内按固定微时间片交替编排用户监听槽与系统发声槽以复用单流主干的全双工方案。 | `Ch 11 §11.3` |
-| `101` | **连续时间马尔可夫轮次风险模型** | Continuous-Time Markov Chain Turn-Taking Hazard (CTMC) | 以四状态无穷小生成元速率矩阵解析刻画双人对话沉默、单讲、抢话与稳态驻留分布的随机过程模型。 | `Ch 11 §11.4` |
-| `102` | **语音活动未来投影分布** | Voice Activity Projection (VAP) | 将未来数秒双人发声活跃度离散化为 $2^8 = 256$ 种组合状态并预测边缘交权与保持概率的前瞻轮次模型。 | `Ch 11 §11.4` |
-| `103` | **实时语音智能体** | Real-Time Voice Agent | 将低延迟双工传输、语音理解合成、外部工具状态治理与打断一致性回滚闭环耦合的生产级交互系统。 | `Ch 12 §12.1` |
-| `104` | **小脑-大脑解耦双系统智能体** | Cerebellum–Brain Dual-System Voice Agent | 由前端全双工小脑负责百毫秒级即时应答与打断控制、后台推理大脑异步执行慢工具与深度规划的协同架构。 | `Ch 12 §12.1` |
-| `105` | **执行代际围栏与任务账本** | Execution-Generation Fencing & TaskLedger | 每次主意图改口递增任务代际号 $g_j$，在投递闸口静默丢弃所有旧代际 $r < g_j$ 迟到异步回包的并发安全机制。 | `Ch 12 §12.1` |
-| `106` | **自适应抖动缓冲与丢包隐藏** | Adaptive Jitter Buffer & Packet-Loss Concealment (JB/PLC) | 吸收弱网数据包到达时间波动并在丢包间隙平滑外推波形以防止实时通话卡顿爆音的传输层恢复机制。 | `Ch 12 §12.2` |
-| `107` | **蓝牙免提窄带降级陷阱** | Bluetooth Hands-Free Profile Downsampling Trap (HFP) | 蓝牙耳机启用上行麦克风时从高保真 A2DP 自动切换至 `8/16 kHz` 窄带通话编码导致音质骤降的硬件协议限制。 | `Ch 12 §12.2` |
-| `108` | **声学回声消除与返回损耗增强** | Acoustic Echo Cancellation & Echo Return Loss Enhancement (AEC/ERLE) | 利用扬声器参考信号自适应滤除麦克风拾取的自发声回声，并以 `ERLE`（dB）度量回声抑制深度的前端处理。 | `Ch 12 §12.3` |
-| `109` | **幻影未播上下文精确回滚** | Phantom Unplayed Context Rollback | 发生打断时依据声卡或网关播放确认游标，将服务端已生成但用户耳中尚未播出的文本与音频从历史中裁剪的同步协议。 | `Ch 12 §12.3` |
+| `093` | **轮次构造单元与转换相关位置** | Turn-Constructional Unit & Transition-Relevance Place (TCU/TRP) | 会话分析学中构成完整语用意义的最小话语片段及其末尾最自然、低冲突的发言权交接时刻窗口。 | `Ch 9 §9.1` |
+| `094` | **全双工五态决策状态机** | Five-State Full-Duplex FSM | 显式刻画空闲、倾听、等待、发言与双讲重叠五种瞬时会话态势及转移护栏的全双工形式化控制模型。 | `Ch 9 §9.1` |
+| `095` | **非打断倾听回馈词** | Backchanneling (BC) | 听者在对方连续陈述间隙发出的“嗯、明白”等短促附和声，仅传递积极倾听信号而不争夺主发言权。 | `Ch 9 §9.1` |
+| `096` | **声学语音活动检测** | Voice Activity Detection (VAD) | 逐帧实时判别输入音频流中是否包含有效人声并触发端点起止事件的超轻量前端分类器。 | `Ch 9 §9.2` |
+| `097` | **语义轮次结束预测** | Semantic End-of-Turn Prediction (EOT) | 综合句法完整度、尾音降调与停顿时长区分句中思考换气与真正提问完毕，避免半路抢话的判别机制。 | `Ch 9 §9.2` |
+| `098` | **用户打断与即时退让** | Barge-In & Immediate Yielding | 用户在系统播报中途突然插话时，系统在百毫秒级延迟内立刻清空下行播放缓冲并转入倾听的交互机制。 | `Ch 9 §9.1` |
+| `099` | **双通道并行全双工流** | Dual-Channel Parallel Full-Duplex Stream | 在同一固定帧时钟上同步输入用户上行音频流与系统下行音频流，原生支持重叠双讲建模的架构范式。 | `Ch 9 §9.3` |
+| `100` | **时分复用单流全双工** | Time-Division Multiplexing Full-Duplex (TDM) | 在单条自回归因果序列内按固定微时间片交替编排用户监听槽与系统发声槽以复用单流主干的全双工方案。 | `Ch 9 §9.3` |
+| `101` | **连续时间马尔可夫轮次风险模型** | Continuous-Time Markov Chain Turn-Taking Hazard (CTMC) | 以四状态无穷小生成元速率矩阵解析刻画双人对话沉默、单讲、抢话与稳态驻留分布的随机过程模型。 | `Ch 9 §9.4` |
+| `102` | **语音活动未来投影分布** | Voice Activity Projection (VAP) | 将未来数秒双人发声活跃度离散化为 $2^8 = 256$ 种组合状态并预测边缘交权与保持概率的前瞻轮次模型。 | `Ch 9 §9.4` |
+| `103` | **实时语音智能体** | Real-Time Voice Agent | 将低延迟双工传输、语音理解合成、外部工具状态治理与打断一致性回滚闭环耦合的生产级交互系统。 | `Ch 10 §10.1` |
+| `104` | **小脑-大脑解耦双系统智能体** | Cerebellum–Brain Dual-System Voice Agent | 由前端全双工小脑负责百毫秒级即时应答与打断控制、后台推理大脑异步执行慢工具与深度规划的协同架构。 | `Ch 10 §10.1` |
+| `105` | **执行代际围栏与任务账本** | Execution-Generation Fencing & TaskLedger | 每次主意图改口递增任务代际号 $g_j$，在投递闸口静默丢弃所有旧代际 $r < g_j$ 迟到异步回包的并发安全机制。 | `Ch 10 §10.1` |
+| `106` | **自适应抖动缓冲与丢包隐藏** | Adaptive Jitter Buffer & Packet-Loss Concealment (JB/PLC) | 吸收弱网数据包到达时间波动并在丢包间隙平滑外推波形以防止实时通话卡顿爆音的传输层恢复机制。 | `Ch 10 §10.2` |
+| `107` | **蓝牙免提窄带降级陷阱** | Bluetooth Hands-Free Profile Downsampling Trap (HFP) | 蓝牙耳机启用上行麦克风时从高保真 A2DP 自动切换至 `8/16 kHz` 窄带通话编码导致音质骤降的硬件协议限制。 | `Ch 10 §10.2` |
+| `108` | **声学回声消除与返回损耗增强** | Acoustic Echo Cancellation & Echo Return Loss Enhancement (AEC/ERLE) | 利用扬声器参考信号自适应滤除麦克风拾取的自发声回声，并以 `ERLE`（dB）度量回声抑制深度的前端处理。 | `Ch 10 §10.3` |
+| `109` | **幻影未播上下文精确回滚** | Phantom Unplayed Context Rollback | 发生打断时依据声卡或网关播放确认游标，将服务端已生成但用户耳中尚未播出的文本与音频从历史中裁剪的同步协议。 | `Ch 10 §10.3` |
 
 <a id="group-6"></a>
 
-## 六、流式推理服务、边缘异构量化与评测基准体系（第 13～14 章）
+## 六、流式推理服务、边缘异构量化与评测基准体系（第 14～15 章）
 
 | # | 中文规范术语 | 英文规范术语（含简称） | 一句话定义 | 首次出现章节 |
 |---:|---|---|---|---|
-| `110` | **计算-访存硬件瓶颈分析模型** | Prefill–Decode Hardware Roofline Model | 根据算术强度与硬件峰值算力/显存带宽拐点 $I^*$ 判定推理受限于矩阵算力还是显存带宽的性能边界模型。 | `Ch 13 §13.1` |
-| `111` | **首音频帧抵达时间** | Time-to-First-Audio (TTFA) | 从服务端收到请求结束标记到吐出首个可播放音频分片之间的首包响应延迟，直接决定对话开口敏捷度。 | `Ch 13 §13.1` |
-| `112` | **分块间抖动延迟** | Inter-Chunk Audio Jitter / Time-Between-Chunks | 流式合成连续音频块之间的生成间隔波动，一旦超过单块物理播放时长即引发客户端缓冲区欠载断音。 | `Ch 13 §13.1` |
-| `113` | **解耦服务与流多处理器空间切分** | Disaggregated Serving & SM Spatial Partitioning | 将重 Prefill 的思考主干与高节拍声码模块拆分至独立设备或独立 GPU SM 分区以消除队头阻塞的服务架构。 | `Ch 13 §13.2` |
-| `114` | **三子系统异构混合精度量化** | Three-Subsystem Heterogeneous Mixed-Precision Quantization | 依据听觉编码器、语言主干与声码器二阶曲率敏感度差异分配 `FP16 / INT4–8 / W8A16` 异构位宽的压缩策略。 | `Ch 13 §13.3` |
-| `115` | **激活异常值平滑量化** | Activation-Weight SmoothQuant Equalization | 按通道几何均值缩放因子将激活尖峰平滑转移至静态权重，实现低损 `W8A8` 整数量化的等价重参数化技术。 | `App C §22.6` |
-| `116` | **量化词义盲点** | Quantization Lexical Blindspot | 激进低比特量化下转写词错率（WER）保持平稳，但音高声调、情绪起伏与音色相似度已严重塌缩的评测盲区。 | `Ch 13 §13.3` |
-| `117` | **均值流少步蒸馏** | MeanFlow / Consistency Few-Step Distillation | 直接学习时间区间上的平均速度场积分算子，将数十步流匹配 ODE 推理无损折叠为 `1～4` 步的实时加速技术。 | `Ch 13 §13.4` |
-| `118` | **注意力沉降锚点与滑窗 KV 淘汰** | Attention Sink & Sliding-Window KV Eviction | 淘汰陈旧中间 KV 缓存时永久保留起始数个沉降锚点并同步重对齐剩余缓存 RoPE 相角的无限流式推理机制。 | `Ch 13 §13.5` |
-| `119` | **词错率 / 字错率** | Word Error Rate / Character Error Rate (WER/CER) | 基于动态规划最小编辑距离统计替换、删除与插入操作总数并除以参考序列长度的标准转写误差指标。 | `Ch 14 §14.3` |
-| `120` | **多说话人拼接最小置换词错率** | Concatenated Minimum-Permutation WER (cpWER) | 遍历预测说话人与真实说话人的全部一一配对并在最优置换下汇总拼接文本计算编辑距离的多人识别指标。 | `Ch 14 §14.3` |
-| `121` | **编解码染色相似度偏置** | Codec Coloration Similarity Bias (SIM-o vs. SIM-r) | 用重合成参考语音（`SIM-r`）代替原始录音（`SIM-o`）评测音色克隆时因共享编解码器伪影导致劣质模型反超的偏置。 | `Ch 14 §14.3` |
-| `122` | **无偏渐近弗雷歇音频距离** | Unbiased Asymptotic Fréchet Audio Distance (FAD-inf) | 沿样本量倒数 $1/n \to 0$ 做线性回归外推，消除有限测试集样本协方差迹估计正偏置的生成音质评估指标。 | `Ch 14 §14.7 (§14.3)` |
-| `123` | **停顿误接管率与回馈恢复率** | Pause Take-Over Rate & Backchannel Resumption Rate (TOR/BAR) | 分别量化全双工系统在用户句中换气时误抢话频率（越低越好）及发出附和词后不打断用户的礼仪指标。 | `Ch 14 §14.3 / Ch 11 §11.1` |
-| `124` | **Bradley–Terry 成对竞技场等级分** | Bradley–Terry Pairwise Arena Rating | 由盲测成对胜负矩阵经极大似然拟合模型潜在实力对数几率并给出置信区间的众包主观评测统计模型。 | `Ch 14 §14.7` |
+| `110` | **计算-访存硬件瓶颈分析模型** | Prefill–Decode Hardware Roofline Model | 根据算术强度与硬件峰值算力/显存带宽拐点 $I^*$ 判定推理受限于矩阵算力还是显存带宽的性能边界模型。 | `Ch 14 §14.1` |
+| `111` | **首音频帧抵达时间** | Time-to-First-Audio (TTFA) | 从服务端收到请求结束标记到吐出首个可播放音频分片之间的首包响应延迟，直接决定对话开口敏捷度。 | `Ch 14 §14.1` |
+| `112` | **分块间抖动延迟** | Inter-Chunk Audio Jitter / Time-Between-Chunks | 流式合成连续音频块之间的生成间隔波动，一旦超过单块物理播放时长即引发客户端缓冲区欠载断音。 | `Ch 14 §14.1` |
+| `113` | **解耦服务与流多处理器空间切分** | Disaggregated Serving & SM Spatial Partitioning | 将重 Prefill 的思考主干与高节拍声码模块拆分至独立设备或独立 GPU SM 分区以消除队头阻塞的服务架构。 | `Ch 14 §14.2` |
+| `114` | **三子系统异构混合精度量化** | Three-Subsystem Heterogeneous Mixed-Precision Quantization | 依据听觉编码器、语言主干与声码器二阶曲率敏感度差异分配 `FP16 / INT4–8 / W8A16` 异构位宽的压缩策略。 | `Ch 14 §14.3` |
+| `115` | **激活异常值平滑量化** | Activation-Weight SmoothQuant Equalization | 按通道几何均值缩放因子将激活尖峰平滑转移至静态权重，实现低损 `W8A8` 整数量化的等价重参数化技术。 | `App C §23.6` |
+| `116` | **量化词义盲点** | Quantization Lexical Blindspot | 激进低比特量化下转写词错率（WER）保持平稳，但音高声调、情绪起伏与音色相似度已严重塌缩的评测盲区。 | `Ch 14 §14.3` |
+| `117` | **均值流少步蒸馏** | MeanFlow / Consistency Few-Step Distillation | 直接学习时间区间上的平均速度场积分算子，将数十步流匹配 ODE 推理无损折叠为 `1～4` 步的实时加速技术。 | `Ch 14 §14.4` |
+| `118` | **注意力沉降锚点与滑窗 KV 淘汰** | Attention Sink & Sliding-Window KV Eviction | 淘汰陈旧中间 KV 缓存时永久保留起始数个沉降锚点并同步重对齐剩余缓存 RoPE 相角的无限流式推理机制。 | `Ch 14 §14.5` |
+| `119` | **词错率 / 字错率** | Word Error Rate / Character Error Rate (WER/CER) | 基于动态规划最小编辑距离统计替换、删除与插入操作总数并除以参考序列长度的标准转写误差指标。 | `Ch 15 §15.3` |
+| `120` | **多说话人拼接最小置换词错率** | Concatenated Minimum-Permutation WER (cpWER) | 遍历预测说话人与真实说话人的全部一一配对并在最优置换下汇总拼接文本计算编辑距离的多人识别指标。 | `Ch 15 §15.3` |
+| `121` | **编解码染色相似度偏置** | Codec Coloration Similarity Bias (SIM-o vs. SIM-r) | 用重合成参考语音（`SIM-r`）代替原始录音（`SIM-o`）评测音色克隆时因共享编解码器伪影导致劣质模型反超的偏置。 | `Ch 15 §15.3` |
+| `122` | **无偏渐近弗雷歇音频距离** | Unbiased Asymptotic Fréchet Audio Distance (FAD-inf) | 沿样本量倒数 $1/n \to 0$ 做线性回归外推，消除有限测试集样本协方差迹估计正偏置的生成音质评估指标。 | `Ch 15 §15.7 (§14.3)` |
+| `123` | **停顿误接管率与回馈恢复率** | Pause Take-Over Rate & Backchannel Resumption Rate (TOR/BAR) | 分别量化全双工系统在用户句中换气时误抢话频率（越低越好）及发出附和词后不打断用户的礼仪指标。 | `Ch 15 §15.3 / Ch 9 §9.1` |
+| `124` | **Bradley–Terry 成对竞技场等级分** | Bradley–Terry Pairwise Arena Rating | 由盲测成对胜负矩阵经极大似然拟合模型潜在实力对数几率并给出置信区间的众包主观评测统计模型。 | `Ch 15 §15.7` |
 
 <a id="group-7"></a>
 
-## 七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理（第 15～22 章）
+## 七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理（第 16～23 章）
 
 | # | 中文规范术语 | 英文规范术语（含简称） | 一句话定义 | 首次出现章节 |
 |---:|---|---|---|---|
-| `125` | **双耳时间差与双耳声级差** | Interaural Time & Level Difference (ITD/ILD) | 声波抵达左右耳的微秒级传播时差（低频主导）与头影遮挡幅度差（高频主导），构成双耳空间定位物理线索。 | `Ch 15 §15.3` |
-| `126` | **前后锥混淆** | Cone of Confusion (Front–Back Ambiguity) | 刚性球或双麦克风轴对称几何下前向角 $\theta$ 与后向角 $\pi - \theta$ 产生完全相同双耳时差导致的方位模糊。 | `Ch 15 §15.3` |
-| `127` | **一阶全景声（AmbiX 标准）** | First-Order Ambisonics (FOA) | 利用全向声压通道 $W_{\mathrm{FOA}}$ 与三个正交偶极梯度通道 $(Y, Z, X)$ 表征完整三维球谐声场的四通道编码标准。 | `Ch 15 §15.3` |
-| `128` | **有功声强向量与声场扩散度** | Active Sound Intensity Vector & Diffuseness | 由全向声压与偶极通道共轭互谱实部导出的三维能量传播方向向量及衡量混响各向同性程度的无量纲比例。 | `Ch 15 §15.3` |
-| `129` | **空间声源定位与事件检测** | Sound Event Localization and Detection (SELD) | 在多通道空间音频中同步识别活跃声音事件类别并连续追踪其三维方位角与俯仰角轨迹的空间听觉任务。 | `Ch 15 §15.3` |
-| `130` | **增强-识别失配与观测叠加** | SE–ASR Mismatch & Observation Adding (OA) | 针对单通道激进降噪非线性伪影恶化下游识别的问题，按比例线性混回原始带噪语音以恢复识别鲁棒性的桥接技术。 | `Ch 15 §15.1` |
-| `131` | **无离散分词连续自回归音频语言模型** | Tokenizer-Free Continuous Latent Audio LM (CALM) | 摒弃离散码本瓶颈，由因果主干直接配合局部流匹配或高斯采样头逐帧自回归生成连续声学潜向量的范式。 | `Ch 16 §16.2` |
-| `132` | **吸收态掩码离散扩散音频语言模型** | Absorbing-Mask Discrete Diffusion Audio LM (MDLM) | 从全吸收态 `[MASK]` 序列出发经多步并行置信度去掩码双向生成离散音频 token 的非自回归语言模型。 | `Ch 16 §16.3` |
-| `133` | **对偶采样方差缩减偏好优化** | Variance-Reduced Preference Optimization (VRPO) | 在离散扩散偏好对齐中令胜负样本共享掩码时间步并配对对偶均匀随机数 $(u, 1-u)$ 以数量级压缩梯度方差的算法。 | `Ch 16 §16.3` |
-| `134` | **音频越狱与声学提示注入** | Audio Jailbreak & Acoustic Prompt Injection | 借助对抗频谱微扰、极端语速腔调或环境背景隐蔽混音绕过文本安全护栏诱导全模态模型违规输出的攻击向量。 | `Ch 17 §17.1` |
-| `135` | **综合检测代价函数与对数似然比代价** | Detection Cost Function & Log-Likelihood-Ratio Cost (minDCF) | 结合先验攻击率与误报/漏报商业罚金评估鉴伪系统阈值校准质量的贝叶斯决策与信息论严格评分规则。 | `Ch 17 §17.2` |
-| `136` | **局部伪造篡改时间定位** | Partial-Spoof Temporal Forgery Localization | 配合双阈值滞回状态机在真实长录音中帧级与段级精确定位被剪接替换伪造片段起止边界的鉴伪任务。 | `Ch 17 §17.2` |
-| `137` | **潜空间内生音频水印** | Codec-Latent / Token-Intrinsic Audio Watermarking | 在声码器潜特征或离散采样分布内原生嵌入抗重压缩、抗裁剪且听觉透明的加密比特溯源签名的防护技术。 | `Ch 17 §17.3` |
-| `138` | **说话人声纹匿名化** | Speaker Anonymization | 在完整保留语音语义内容与自然韵律的前提下不可逆抹除并替换原始说话人生物声纹身份特征的隐私保护技术。 | `Ch 17 §17.5` |
-| `139` | **视听唇音同步偏移窗口** | Audio-Visual Lip-Sync Asynchrony Window | 人类视听感知对画面口型与语音包络时间错位的不对称容忍区间（音频超前严于音频滞后）及同步判别准则。 | `Ch 18 §18.2` |
-| `140` | **流式音频驱动数字人** | Streaming Audio-Driven Talking Avatar | 在百毫秒因果前瞻预算内由实时语音流同步驱动三维高斯或扩散人脸口型、头部姿态与倾听微表情的生成系统。 | `Ch 18 §18.2` |
-| `141` | **多时钟漂移重采样同步** | Multi-Clock Drift Compensation & Resampling | 消除声卡晶振、摄像头帧钟与网络包时钟微小频偏长期累积失步的自适应滑窗相位锁相与分数阶重采样机制。 | `Ch 18 §18.1` |
-| `142` | **语音驱动图形界面与代码智能体** | Voice-Driven GUI & Software Engineering Agent | 将口语指代与屏幕视觉接地、浏览器 DOM 树或终端工具闭环结合并配备高危写操作语音确认闸门的智能体。 | `Ch 18 §18.4` |
-| `143` | **具身听觉-视觉-语言-动作策略** | Embodied Audio-Vision-Language-Action Policy (Audio-VLA) | 融合接触碰撞声、摩擦纹理声与视觉观测以弥补遮挡盲区并指导机器人精细力控操作的具身多模态模型。 | `Ch 18 §18.5` |
-| `144` | **元音空间三角形面积** | Vowel Space Area (VSA) | 由极限角元音 `/a/, /i/, /u/` 在第一、第二共振峰 $(F_1, F_2)$ 平面围成的三角形面积，定量表征构音障碍清晰度塌缩。 | `Ch 19 §19.1` |
-| `145` | **临床声学设备混杂捷径** | Clinical Acoustic Hardware Confounding Shortcut | 医疗声学模型误将诊室麦克风频响或病房底噪当作疾病生物标志物而在跨院外部验证时彻底失效的统计陷阱。 | `Ch 19 §19.1` |
-| `146` | **皮层脑机语音神经假体** | Intracortical / ECoG Speech Neuroprosthesis | 实时解码运动皮层微电极阵列或皮层脑电神经脉冲以高语速恢复失语患者音素文本及个性化合成语音的脑机系统。 | `Ch 19 §19.2` |
-| `147` | **被动声学监测与工业异常声检测** | Passive Acoustic Monitoring & Anomalous Sound Detection (PAM/ASD) | 利用自监督声学基础模型在野外生态录音与工业旋转机械工况噪声中开展零样本物种普查与早期故障预警。 | `Ch 19 §19.3` |
-| `148` | **全局符号与张量轴序消歧基准** | Global Notation & Tensor Axis Bridge (N1–N9) | 严格隔离采样点、STFT 帧、token 步与连续流匹配时间并对齐跨开源仓库张量内存轴序的全书符号契约。 | `App A §20.1` |
-| `149` | **值班线上故障症状分诊卡** | On-Call Production Symptom Triage Playbook | 从首音超时、相位爆音、声调反转或打断串台等线上表象逆向锁定最小数学根因与修复开关的排障指南。 | `App B §21.3` |
-| `150` | **Pollaczek–Khinchine 排队尾延迟定律** | Pollaczek–Khinchine M/G/1 Queueing Waiting Law | 揭示流式推理排队等待与服务耗时方差线性正相关、证明消除内核抖动可直接砍半排队延迟的排队论定理。 | `App C §22.5` |
-| `151` | **海森迹拉格朗日最优位宽分配律** | Hessian-Trace KKT Optimal Bit-Allocation Law | 证明最小化二阶扰动损失下各子系统最优量化位宽差与海森曲率迹灵敏度对数成正比的混合精度分配定理。 | `App C §22.6` |
+| `125` | **双耳时间差与双耳声级差** | Interaural Time & Level Difference (ITD/ILD) | 声波抵达左右耳的微秒级传播时差（低频主导）与头影遮挡幅度差（高频主导），构成双耳空间定位物理线索。 | `Ch 18 §18.3` |
+| `126` | **前后锥混淆** | Cone of Confusion (Front–Back Ambiguity) | 刚性球或双麦克风轴对称几何下前向角 $\theta$ 与后向角 $\pi - \theta$ 产生完全相同双耳时差导致的方位模糊。 | `Ch 18 §18.3` |
+| `127` | **一阶全景声（AmbiX 标准）** | First-Order Ambisonics (FOA) | 利用全向声压通道 $W_{\mathrm{FOA}}$ 与三个正交偶极梯度通道 $(Y, Z, X)$ 表征完整三维球谐声场的四通道编码标准。 | `Ch 18 §18.3` |
+| `128` | **有功声强向量与声场扩散度** | Active Sound Intensity Vector & Diffuseness | 由全向声压与偶极通道共轭互谱实部导出的三维能量传播方向向量及衡量混响各向同性程度的无量纲比例。 | `Ch 18 §18.3` |
+| `129` | **空间声源定位与事件检测** | Sound Event Localization and Detection (SELD) | 在多通道空间音频中同步识别活跃声音事件类别并连续追踪其三维方位角与俯仰角轨迹的空间听觉任务。 | `Ch 18 §18.3` |
+| `130` | **增强-识别失配与观测叠加** | SE–ASR Mismatch & Observation Adding (OA) | 针对单通道激进降噪非线性伪影恶化下游识别的问题，按比例线性混回原始带噪语音以恢复识别鲁棒性的桥接技术。 | `Ch 18 §18.1` |
+| `131` | **无离散分词连续自回归音频语言模型** | Tokenizer-Free Continuous Latent Audio LM (CALM) | 摒弃离散码本瓶颈，由因果主干直接配合局部流匹配或高斯采样头逐帧自回归生成连续声学潜向量的范式。 | `Ch 17 §17.2` |
+| `132` | **吸收态掩码离散扩散音频语言模型** | Absorbing-Mask Discrete Diffusion Audio LM (MDLM) | 从全吸收态 `[MASK]` 序列出发经多步并行置信度去掩码双向生成离散音频 token 的非自回归语言模型。 | `Ch 17 §17.3` |
+| `133` | **对偶采样方差缩减偏好优化** | Variance-Reduced Preference Optimization (VRPO) | 在离散扩散偏好对齐中令胜负样本共享掩码时间步并配对对偶均匀随机数 $(u, 1-u)$ 以数量级压缩梯度方差的算法。 | `Ch 17 §17.3` |
+| `134` | **音频越狱与声学提示注入** | Audio Jailbreak & Acoustic Prompt Injection | 借助对抗频谱微扰、极端语速腔调或环境背景隐蔽混音绕过文本安全护栏诱导全模态模型违规输出的攻击向量。 | `Ch 16 §16.1` |
+| `135` | **综合检测代价函数与对数似然比代价** | Detection Cost Function & Log-Likelihood-Ratio Cost (minDCF) | 结合先验攻击率与误报/漏报商业罚金评估鉴伪系统阈值校准质量的贝叶斯决策与信息论严格评分规则。 | `Ch 16 §16.2` |
+| `136` | **局部伪造篡改时间定位** | Partial-Spoof Temporal Forgery Localization | 配合双阈值滞回状态机在真实长录音中帧级与段级精确定位被剪接替换伪造片段起止边界的鉴伪任务。 | `Ch 16 §16.2` |
+| `137` | **潜空间内生音频水印** | Codec-Latent / Token-Intrinsic Audio Watermarking | 在声码器潜特征或离散采样分布内原生嵌入抗重压缩、抗裁剪且听觉透明的加密比特溯源签名的防护技术。 | `Ch 16 §16.3` |
+| `138` | **说话人声纹匿名化** | Speaker Anonymization | 在完整保留语音语义内容与自然韵律的前提下不可逆抹除并替换原始说话人生物声纹身份特征的隐私保护技术。 | `Ch 16 §16.5` |
+| `139` | **视听唇音同步偏移窗口** | Audio-Visual Lip-Sync Asynchrony Window | 人类视听感知对画面口型与语音包络时间错位的不对称容忍区间（音频超前严于音频滞后）及同步判别准则。 | `Ch 19 §19.2` |
+| `140` | **流式音频驱动数字人** | Streaming Audio-Driven Talking Avatar | 在百毫秒因果前瞻预算内由实时语音流同步驱动三维高斯或扩散人脸口型、头部姿态与倾听微表情的生成系统。 | `Ch 19 §19.2` |
+| `141` | **多时钟漂移重采样同步** | Multi-Clock Drift Compensation & Resampling | 消除声卡晶振、摄像头帧钟与网络包时钟微小频偏长期累积失步的自适应滑窗相位锁相与分数阶重采样机制。 | `Ch 19 §19.1` |
+| `142` | **语音驱动图形界面与代码智能体** | Voice-Driven GUI & Software Engineering Agent | 将口语指代与屏幕视觉接地、浏览器 DOM 树或终端工具闭环结合并配备高危写操作语音确认闸门的智能体。 | `Ch 19 §19.4` |
+| `143` | **具身听觉-视觉-语言-动作策略** | Embodied Audio-Vision-Language-Action Policy (Audio-VLA) | 融合接触碰撞声、摩擦纹理声与视觉观测以弥补遮挡盲区并指导机器人精细力控操作的具身多模态模型。 | `Ch 19 §19.5` |
+| `144` | **元音空间三角形面积** | Vowel Space Area (VSA) | 由极限角元音 `/a/, /i/, /u/` 在第一、第二共振峰 $(F_1, F_2)$ 平面围成的三角形面积，定量表征构音障碍清晰度塌缩。 | `Ch 20 §20.1` |
+| `145` | **临床声学设备混杂捷径** | Clinical Acoustic Hardware Confounding Shortcut | 医疗声学模型误将诊室麦克风频响或病房底噪当作疾病生物标志物而在跨院外部验证时彻底失效的统计陷阱。 | `Ch 20 §20.1` |
+| `146` | **皮层脑机语音神经假体** | Intracortical / ECoG Speech Neuroprosthesis | 实时解码运动皮层微电极阵列或皮层脑电神经脉冲以高语速恢复失语患者音素文本及个性化合成语音的脑机系统。 | `Ch 20 §20.2` |
+| `147` | **被动声学监测与工业异常声检测** | Passive Acoustic Monitoring & Anomalous Sound Detection (PAM/ASD) | 利用自监督声学基础模型在野外生态录音与工业旋转机械工况噪声中开展零样本物种普查与早期故障预警。 | `Ch 20 §21.3` |
+| `148` | **全局符号与张量轴序消歧基准** | Global Notation & Tensor Axis Bridge (N1–N9) | 严格隔离采样点、STFT 帧、token 步与连续流匹配时间并对齐跨开源仓库张量内存轴序的全书符号契约。 | `App A §21.1` |
+| `149` | **值班线上故障症状分诊卡** | On-Call Production Symptom Triage Playbook | 从首音超时、相位爆音、声调反转或打断串台等线上表象逆向锁定最小数学根因与修复开关的排障指南。 | `App B §22.3` |
+| `150` | **Pollaczek–Khinchine 排队尾延迟定律** | Pollaczek–Khinchine M/G/1 Queueing Waiting Law | 揭示流式推理排队等待与服务耗时方差线性正相关、证明消除内核抖动可直接砍半排队延迟的排队论定理。 | `App C §23.5` |
+| `151` | **海森迹拉格朗日最优位宽分配律** | Hessian-Trace KKT Optimal Bit-Allocation Law | 证明最小化二阶扰动损失下各子系统最优量化位宽差与海森曲率迹灵敏度对数成正比的混合精度分配定理。 | `App C §23.6` |
 
 ## English
 
-This bilingual glossary catalogs **151 core technical terms** across all 25 chapters and appendices of *Omni & Speech Language Model Tutorial* (cutoff `2026-12-15`). Chinese rows use `` `001`–`151` `` above; English rows below use `` `#001`–`#151` `` to preserve automated guard assertions in `tests/test_skills_and_layout_guards.py`.
+This bilingual glossary catalogs **151 core technical terms** across all 26 chapters and appendices of *Omni & Speech Language Model Tutorial* (cutoff `2026-12-15`). Chinese rows use `` `001`–`151` `` above; English rows below use `` `#001`–`#151` `` to preserve automated guard assertions in `tests/test_skills_and_layout_guards.py`.
 
-Jump to the [A–Z acronym index](#az-index) or browse the seven English thematic groups: [Group 1](#en-group-1) (`#001–#030`, Ch 0–2), [Group 2](#en-group-2) (`#031–#047`, Ch 3), [Group 3](#en-group-3) (`#048–#078`, Ch 4–8), [Group 4](#en-group-4) (`#079–#092`, Ch 9–10), [Group 5](#en-group-5) (`#093–#109`, Ch 11–12), [Group 6](#en-group-6) (`#110–#124`, Ch 13–14), and [Group 7](#en-group-7) (`#125–#151`, Ch 15–22).
+Jump to the [A–Z acronym index](#az-index) or browse the seven English thematic groups: [Group 1](#en-group-1) (`#001–#030`, Ch 0–2), [Group 2](#en-group-2) (`#031–#047`, Ch 3), [Group 3](#en-group-3) (`#048–#078`, Ch 4–8), [Group 4](#en-group-4) (`#079–#092`, Ch 11–13), [Group 5](#en-group-5) (`#093–#109`, Ch 9–10), [Group 6](#en-group-6) (`#110–#124`, Ch 14–15), and [Group 7](#en-group-7) (`#125–#151`, Ch 16–23).
 
-For plain-language intuition cards, the nine global notation disambiguation rules (`N1–N9`), and cross-repository tensor axis conversion tables, see [Appendix A §20.3](../chapters_en/20_appendix-symbols-math.md#sec-20-3).
+For plain-language intuition cards, the nine global notation disambiguation rules (`N1–N9`), and cross-repository tensor axis conversion tables, see [Appendix A §21.3](../chapters_en/21_appendix-symbols-math.md#sec-21-3).
 
 <a id="en-group-1"></a>
 
@@ -345,9 +345,9 @@ For plain-language intuition cards, the nine global notation disambiguation rule
 | `#020` | **Real-Time Factor (RTF)** | Wall-clock compute time divided by audio duration (normalized strictly by new hop duration $D_{\mathrm{hop}}$ in streaming mode); real-time serving requires $\mathrm{RTF} < 1$. | `Ch 1 §1.4` |
 | `#021` | **Voice-to-Voice Latency (V2V)** | End-to-end physical wait time from the user's final syllable to the first audible sample of the system's spoken reply (`<500 ms` natural target). | `Ch 1 §1.4` |
 | `#022` | **Voice Tax** | Accuracy drop in reasoning or instruction following when the same multimodal backbone processes spoken audio rather than equivalent clean text. | `Ch 1 §1.4` |
-| `#023` | **Cepstral Mean and Variance Normalization (CMVN)** | Per-utterance or streaming z-normalization across time frames that subtracts mean and divides by std to cancel microphone gain and steady channel tilt. | `App A §20.3 / App B §21.3` |
+| `#023` | **Cepstral Mean and Variance Normalization (CMVN)** | Per-utterance or streaming z-normalization across time frames that subtracts mean and divides by std to cancel microphone gain and steady channel tilt. | `App A §21.3 / App B §22.3` |
 | `#024` | **Mel-Frequency Cepstral Coefficients (MFCC)** | Compact acoustic features formed by applying an orthogonal DCT-II transform to Log-Mel energies and keeping the low-order spectral envelope coefficients. | `Ch 2 §2.1` |
-| `#025` | **SpecAugment** | Training-time regularization that randomly masks contiguous time-frame bands and frequency-channel bands on the Log-Mel spectrogram. | `App A §20.3` |
+| `#025` | **SpecAugment** | Training-time regularization that randomly masks contiguous time-frame bands and frequency-channel bands on the Log-Mel spectrogram. | `App A §21.3` |
 | `#026` | **Self-Supervised Speech Representation Learning (Speech SSL)** | Pre-training paradigm (e.g., HuBERT, WavLM) learning phonetic and semantic structure from unlabeled speech via masked frame prediction or pseudo-label clustering. | `Ch 2 §2.3` |
 | `#027` | **2D Convolutional Subsampling Front-End** | Encoder entry block applying strided 2D convolutions across Mel time and frequency axes to compress $100\ \mathrm{Hz}$ frames down to $25\text{–}6.25\ \mathrm{Hz}$. | `Ch 2 §2.2` |
 | `#028` | **Cross-Modal Audio Adapter / Projector** | Bridge module using frame-stacking linear layers, convolutions, or cross-attention to downsample acoustic encoder features into the LLM embedding space. | `Ch 2 §2.4` |
@@ -374,7 +374,7 @@ For plain-language intuition cards, the nine global notation disambiguation rule
 | `#042` | **Split Residual Vector Quantization (Split-RVQ)** | Architecture separating the first semantic-distillation codebook from parallel acoustic residual codebooks along distinct gradient paths (e.g., Mimi). | `Ch 3 §3.3` |
 | `#043` | **Semantic-Acoustic Distillation** | Training scheme using SSL teachers such as WavLM to steer early codebook layers toward semantic content while freeing deeper layers for timbre and room tone. | `Ch 3 §3.3` |
 | `#044` | **Ultra-Low-Bitrate Tonal $f_0$ Collapse** | Distortion trap at extreme bitrates where semantic bottlenecks flatten pitch slopes and contours, causing lexical tone confusion in languages like Mandarin. | `Ch 3 §3.3` |
-| `#045` | **Checkerboard Upsampling Artifact** | Periodic high-frequency metallic buzz caused by uneven overlap when transposed-convolution kernel width is not divisible by its stride. | `Ch 13 §13.3 / App A §20.3` |
+| `#045` | **Checkerboard Upsampling Artifact** | Periodic high-frequency metallic buzz caused by uneven overlap when transposed-convolution kernel width is not divisible by its stride. | `Ch 14 §14.3 / App A §21.3` |
 | `#046` | **Snake Periodic Activation** | Activation function $x + \alpha^{-1}\sin^2(\alpha x)$ adding a learnable periodic bias so neural vocoders extrapolate fundamental pitch harmonics cleanly. | `Ch 3 §3.5` |
 | `#047` | **Complementary Overlap-Add Streaming Decoding** | Chunked streaming vocoder protocol applying fade-out/fade-in windows summing to `1` across chunk overlaps to suppress boundary phase clicks. | `Ch 3 §3.5` |
 
@@ -388,7 +388,7 @@ For plain-language intuition cards, the nine global notation disambiguation rule
 | `#049` | **Flattened Multi-Codebook Interleaving** | Unrolls $Q$ codec streams per frame into one causal sequence of length $T\cdot Q$, trading simplicity for quadratic $Q^2$ attention growth. | `Ch 6 §6.1` |
 | `#050` | **Multi-Stream Delay Pattern** | Staggers acoustic codebook stream $q$ by $q-1$ steps relative to stream 1 so parallel generation preserves causal inter-codebook conditioning without lengthening $T$. | `Ch 6 §6.1` |
 | `#051` | **RQ-Transformer (Temporal + Depth Transformer)** | Two-level hierarchy pairing a slow temporal Transformer across frames with a lightweight depth Transformer expanding $Q$ codebooks inside each frame. | `Ch 6 §6.1` |
-| `#052` | **Inner Monologue Text Prefix** | Predicts aligned text tokens just before semantic and acoustic audio tokens at each step, anchoring long-horizon semantic coherence and spelling accuracy. | `Ch 6 §6.1 / Ch 11 §11.3` |
+| `#052` | **Inner Monologue Text Prefix** | Predicts aligned text tokens just before semantic and acoustic audio tokens at each step, anchoring long-horizon semantic coherence and spelling accuracy. | `Ch 6 §6.1 / Ch 9 §9.3` |
 | `#053` | **Thinker–Talker Decoupled Architecture** | Separates the heavy cross-modal reasoning backbone (Thinker) from the lightweight low-latency acoustic synthesis module (Talker) for independent scaling. | `Ch 6 §6.3` |
 | `#054` | **Time-Aligned Multimodal RoPE (TMRoPE)** | Splits rotary dimensions across shared physical wall-clock time plus spatial height/width axes so text, audio, and video align on one real-time grid. | `Ch 6 §6.3` |
 | `#055` | **Sparse Mixture-of-Experts (MoE)** | Routes each token to only Top-$k$ feed-forward experts, multiplying parameter capacity while keeping per-token active FLOPs roughly constant. | `Ch 6 §6.4` |
@@ -418,101 +418,101 @@ For plain-language intuition cards, the nine global notation disambiguation rule
 
 <a id="en-group-4"></a>
 
-### 4. Data Engineering, Multimodal Pretraining, Preference Optimization & Audio RL (Chapters 9–10)
+### 4. Data Engineering, Multimodal Pretraining, Preference Optimization & Audio RL (Chapters 11–13)
 
 | # | English Term (Abbrev.) | One-Sentence Definition & Pitfall | Canonical Ch. |
 |---:|---|---|---|
-| `#079` | **Four-Layer Commercial License Gate (L1–L4)** | Weakest-link compliance audit screening code, weights, raw audio shards, and layer-4 boundaries (`consent_proof` at data intake; `embedded_deps` in repo audits). | `Ch 9 §9.2` |
-| `#080` | **Acoustic MinHash Near-Deduplication & LSH** | Computes compact Mel-shingle fingerprints approximating Jaccard similarity and bucket-collides via LSH to deduplicate million-hour audio corpora in linear time. | `Ch 9 §9.4` |
-| `#081` | **Zero-Padding Variable-Length Sequence Packing** | Concatenates unequal-length audio–text samples into fixed context windows with block-diagonal causal masks (`cu_seqlens`) to prevent cross-sample leakage. | `Ch 9 §9.3` |
-| `#082` | **Temperature-Scaled Multi-Domain Mixing** | Reweights corpus sampling probabilities proportional to domain size raised to $1/T_{\mathrm{mix}}$, balancing high-resource throughput against low-resource overfitting. | `Ch 9 §9.5` |
-| `#083` | **Catastrophic Forgetting & Text Replay Anchoring** | Anti-regression strategy mixing high-quality pure text back during audio training (`15–30%` for balanced SFT; `~50%` for continual pretraining or heavy-audio LoRA) to preserve base reasoning. | `Ch 9 §9.5` |
-| `#084` | **Modality-Routed Mixture of LoRA Experts (MoLoRA)** | Freezes pretrained text backbone weights and attaches separate low-rank adapter pathways for audio and cross-modal routing to prevent gradient interference. | `Ch 10 §10.1` |
-| `#085` | **Direct Preference Optimization (DPO)** | Aligns preferences directly on chosen-vs-rejected speech pairs via binary cross-entropy by eliminating the partition function using the closed-form optimal reward mapping. | `Ch 10 §10.3` |
-| `#086` | **Simple Preference Optimization (SimPO)** | Reference-free alignment objective saving reference-model VRAM by using length-normalized average log-likelihood plus a target reward margin. | `Ch 10 §10.3` |
-| `#087` | **Group Relative Policy Optimization (GRPO)** | Critic-free RL algorithm sampling a group of rollouts per prompt and estimating advantages from group-standardized relative rewards. | `Ch 10 §10.4` |
-| `#088` | **Group Sequence Policy Optimization (GSPO)** | Replaces noisy token-level importance ratios with length-normalized sequence geometric means, filtering sparse-MoE expert routing jitter. | `Ch 10 §10.4` |
-| `#089` | **Zero-Variance Advantage Collapse** | RL degeneration under binary rewards when every rollout in a group succeeds or fails identically, driving within-group std and policy gradients to zero. | `Ch 10 §10.4` |
-| `#090` | **Differentiable Reward Optimization (DiffRO)** | Relaxes discrete audio token sampling via straight-through Gumbel-Softmax so frozen multi-task discriminative reward gradients flow directly into the LM. | `Ch 10 §10.4` |
-| `#091` | **Modality-Grounded Reasoning Distillation (MGRD)** | Distillation framework requiring each reasoning step to cite verifiable acoustic timestamps and heard cues, curbing hallucination from text priors alone. | `Ch 10 §10.5` |
-| `#092` | **Dynamics-Critical Window Duplex Policy Optimization (DuplexPO)** | Activates four-factor turn-dynamics RL gradients strictly inside millisecond-level barge-in, handoff, and backchannel windows to protect semantic QA quality. | `Ch 10 §10.5` |
+| `#079` | **Four-Layer Commercial License Gate (L1–L4)** | Weakest-link compliance audit screening code, weights, raw audio shards, and layer-4 boundaries (`consent_proof` at data intake; `embedded_deps` in repo audits). | `Ch 11 §11.2` |
+| `#080` | **Acoustic MinHash Near-Deduplication & LSH** | Computes compact Mel-shingle fingerprints approximating Jaccard similarity and bucket-collides via LSH to deduplicate million-hour audio corpora in linear time. | `Ch 11 §11.4` |
+| `#081` | **Zero-Padding Variable-Length Sequence Packing** | Concatenates unequal-length audio–text samples into fixed context windows with block-diagonal causal masks (`cu_seqlens`) to prevent cross-sample leakage. | `Ch 11 §11.3` |
+| `#082` | **Temperature-Scaled Multi-Domain Mixing** | Reweights corpus sampling probabilities proportional to domain size raised to $1/T_{\mathrm{mix}}$, balancing high-resource throughput against low-resource overfitting. | `Ch 11 §11.5` |
+| `#083` | **Catastrophic Forgetting & Text Replay Anchoring** | Anti-regression strategy mixing high-quality pure text back during audio training (`15–30%` for balanced SFT; `~50%` for continual pretraining or heavy-audio LoRA) to preserve base reasoning. | `Ch 11 §11.5` |
+| `#084` | **Modality-Routed Mixture of LoRA Experts (MoLoRA)** | Freezes pretrained text backbone weights and attaches separate low-rank adapter pathways for audio and cross-modal routing to prevent gradient interference. | `Ch 12 §12.1` |
+| `#085` | **Direct Preference Optimization (DPO)** | Aligns preferences directly on chosen-vs-rejected speech pairs via binary cross-entropy by eliminating the partition function using the closed-form optimal reward mapping. | `Ch 12 §12.3` |
+| `#086` | **Simple Preference Optimization (SimPO)** | Reference-free alignment objective saving reference-model VRAM by using length-normalized average log-likelihood plus a target reward margin. | `Ch 12 §12.3` |
+| `#087` | **Group Relative Policy Optimization (GRPO)** | Critic-free RL algorithm sampling a group of rollouts per prompt and estimating advantages from group-standardized relative rewards. | `Ch 13 §13.2` |
+| `#088` | **Group Sequence Policy Optimization (GSPO)** | Replaces noisy token-level importance ratios with length-normalized sequence geometric means, filtering sparse-MoE expert routing jitter. | `Ch 13 §13.2` |
+| `#089` | **Zero-Variance Advantage Collapse** | RL degeneration under binary rewards when every rollout in a group succeeds or fails identically, driving within-group std and policy gradients to zero. | `Ch 13 §13.2` |
+| `#090` | **Differentiable Reward Optimization (DiffRO)** | Relaxes discrete audio token sampling via straight-through Gumbel-Softmax so frozen multi-task discriminative reward gradients flow directly into the LM. | `Ch 13 §13.2` |
+| `#091` | **Modality-Grounded Reasoning Distillation (MGRD)** | Distillation framework requiring each reasoning step to cite verifiable acoustic timestamps and heard cues, curbing hallucination from text priors alone. | `Ch 13 §13.3` |
+| `#092` | **Dynamics-Critical Window Duplex Policy Optimization (DuplexPO)** | Activates four-factor turn-dynamics RL gradients strictly inside millisecond-level barge-in, handoff, and backchannel windows to protect semantic QA quality. | `Ch 13 §13.3` |
 
 <a id="en-group-5"></a>
 
-### 5. Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering (Chapters 11–12)
+### 5. Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering (Chapters 9–10)
 
 | # | English Term (Abbrev.) | One-Sentence Definition & Pitfall | Canonical Ch. |
 |---:|---|---|---|
-| `#093` | **Turn-Constructional Unit & Transition-Relevance Place (TCU/TRP)** | Minimal pragmatically complete utterance span and the natural low-friction seam at its end where speaker handoff occurs smoothly. | `Ch 11 §11.1` |
-| `#094` | **Five-State Full-Duplex FSM** | Formal control model tracking idle, listening, waiting, speaking, and dual-talk overlap states with guarded transitions to prevent deadlocks or rude cut-ins. | `Ch 11 §11.1` |
-| `#095` | **Backchanneling (BC)** | Brief listener acknowledgments ('uh-huh', 'got it') delivered during a speaker's ongoing turn to signal engagement without taking the floor. | `Ch 11 §11.1` |
-| `#096` | **Voice Activity Detection (VAD)** | Ultra-lightweight frame-level classifier detecting human speech presence versus silence or noise to emit utterance onset/offset triggers. | `Ch 11 §11.2` |
-| `#097` | **Semantic End-of-Turn Prediction (EOT)** | Combines syntactic completeness, falling pitch, and pause length to separate mid-thought breath pauses from finished questions and prevent premature cut-ins. | `Ch 11 §11.2` |
-| `#098` | **Barge-In & Immediate Yielding** | Mechanism flushing downlink playback buffers within ~100 ms when the user interrupts mid-utterance and smoothly pivoting back to listening. | `Ch 11 §11.1` |
-| `#099` | **Dual-Channel Parallel Full-Duplex Stream** | Architecture ingesting user uplink and system downlink audio streams simultaneously on a fixed frame clock to model overlapping double-talk natively. | `Ch 11 §11.3` |
-| `#100` | **Time-Division Multiplexing Full-Duplex (TDM)** | Interleaves user-listening and system-speaking micro-slots along one causal autoregressive sequence so a single-stream backbone supports full-duplex interaction. | `Ch 11 §11.3` |
-| `#101` | **Continuous-Time Markov Chain Turn-Taking Hazard (CTMC)** | Four-state infinitesimal generator rate-matrix model describing silence, single-talk, overlap, and stationary dwell distributions analytically. | `Ch 11 §11.4` |
-| `#102` | **Voice Activity Projection (VAP)** | Lookahead turn-taking model discretizing future dual-speaker activity into $2^8 = 256$ joint states to estimate marginal shift versus hold probabilities. | `Ch 11 §11.4` |
-| `#103` | **Real-Time Voice Agent** | Production interactive system closing the loop across low-latency duplex transport, speech understanding/synthesis, tool state governance, and barge-in rollback. | `Ch 12 §12.1` |
-| `#104` | **Cerebellum–Brain Dual-System Voice Agent** | Splits fast sub-second conversational reflexes and interruption control ('cerebellum') from asynchronous slow tool execution and deep planning ('brain'). | `Ch 12 §12.1` |
-| `#105` | **Execution-Generation Fencing & TaskLedger** | Concurrency safety guard incrementing task generation $g_j$ on every user pivot and silently discarding late async tool replies with stale $r < g_j$. | `Ch 12 §12.1` |
-| `#106` | **Adaptive Jitter Buffer & Packet-Loss Concealment (JB/PLC)** | Transport recovery layers absorbing variable packet arrival times and smoothly extrapolating waveforms across dropped packets to prevent audio dropouts. | `Ch 12 §12.2` |
-| `#107` | **Bluetooth Hands-Free Profile Downsampling Trap (HFP)** | Hardware protocol limitation dropping Bluetooth headsets from wideband A2DP down to `8/16 kHz` narrowband mode whenever the uplink mic activates. | `Ch 12 §12.2` |
-| `#108` | **Acoustic Echo Cancellation & Echo Return Loss Enhancement (AEC/ERLE)** | Adaptively subtracts loudspeaker playback from the microphone signal using the reference feed; `ERLE` (dB) measures echo suppression depth (`>15–20 dB` target). | `Ch 12 §12.3` |
-| `#109` | **Phantom Unplayed Context Rollback** | Synchronization protocol consulting sound-card playback cursors on barge-in to trim generated-but-unheard text and audio tokens from dialogue history. | `Ch 12 §12.3` |
+| `#093` | **Turn-Constructional Unit & Transition-Relevance Place (TCU/TRP)** | Minimal pragmatically complete utterance span and the natural low-friction seam at its end where speaker handoff occurs smoothly. | `Ch 9 §9.1` |
+| `#094` | **Five-State Full-Duplex FSM** | Formal control model tracking idle, listening, waiting, speaking, and dual-talk overlap states with guarded transitions to prevent deadlocks or rude cut-ins. | `Ch 9 §9.1` |
+| `#095` | **Backchanneling (BC)** | Brief listener acknowledgments ('uh-huh', 'got it') delivered during a speaker's ongoing turn to signal engagement without taking the floor. | `Ch 9 §9.1` |
+| `#096` | **Voice Activity Detection (VAD)** | Ultra-lightweight frame-level classifier detecting human speech presence versus silence or noise to emit utterance onset/offset triggers. | `Ch 9 §9.2` |
+| `#097` | **Semantic End-of-Turn Prediction (EOT)** | Combines syntactic completeness, falling pitch, and pause length to separate mid-thought breath pauses from finished questions and prevent premature cut-ins. | `Ch 9 §9.2` |
+| `#098` | **Barge-In & Immediate Yielding** | Mechanism flushing downlink playback buffers within ~100 ms when the user interrupts mid-utterance and smoothly pivoting back to listening. | `Ch 9 §9.1` |
+| `#099` | **Dual-Channel Parallel Full-Duplex Stream** | Architecture ingesting user uplink and system downlink audio streams simultaneously on a fixed frame clock to model overlapping double-talk natively. | `Ch 9 §9.3` |
+| `#100` | **Time-Division Multiplexing Full-Duplex (TDM)** | Interleaves user-listening and system-speaking micro-slots along one causal autoregressive sequence so a single-stream backbone supports full-duplex interaction. | `Ch 9 §9.3` |
+| `#101` | **Continuous-Time Markov Chain Turn-Taking Hazard (CTMC)** | Four-state infinitesimal generator rate-matrix model describing silence, single-talk, overlap, and stationary dwell distributions analytically. | `Ch 9 §9.4` |
+| `#102` | **Voice Activity Projection (VAP)** | Lookahead turn-taking model discretizing future dual-speaker activity into $2^8 = 256$ joint states to estimate marginal shift versus hold probabilities. | `Ch 9 §9.4` |
+| `#103` | **Real-Time Voice Agent** | Production interactive system closing the loop across low-latency duplex transport, speech understanding/synthesis, tool state governance, and barge-in rollback. | `Ch 10 §10.1` |
+| `#104` | **Cerebellum–Brain Dual-System Voice Agent** | Splits fast sub-second conversational reflexes and interruption control ('cerebellum') from asynchronous slow tool execution and deep planning ('brain'). | `Ch 10 §10.1` |
+| `#105` | **Execution-Generation Fencing & TaskLedger** | Concurrency safety guard incrementing task generation $g_j$ on every user pivot and silently discarding late async tool replies with stale $r < g_j$. | `Ch 10 §10.1` |
+| `#106` | **Adaptive Jitter Buffer & Packet-Loss Concealment (JB/PLC)** | Transport recovery layers absorbing variable packet arrival times and smoothly extrapolating waveforms across dropped packets to prevent audio dropouts. | `Ch 10 §10.2` |
+| `#107` | **Bluetooth Hands-Free Profile Downsampling Trap (HFP)** | Hardware protocol limitation dropping Bluetooth headsets from wideband A2DP down to `8/16 kHz` narrowband mode whenever the uplink mic activates. | `Ch 10 §10.2` |
+| `#108` | **Acoustic Echo Cancellation & Echo Return Loss Enhancement (AEC/ERLE)** | Adaptively subtracts loudspeaker playback from the microphone signal using the reference feed; `ERLE` (dB) measures echo suppression depth (`>15–20 dB` target). | `Ch 10 §10.3` |
+| `#109` | **Phantom Unplayed Context Rollback** | Synchronization protocol consulting sound-card playback cursors on barge-in to trim generated-but-unheard text and audio tokens from dialogue history. | `Ch 10 §10.3` |
 
 <a id="en-group-6"></a>
 
-### 6. Streaming Serving, Heterogeneous Edge Quantization & Evaluation Benchmarks (Chapters 13–14)
+### 6. Streaming Serving, Heterogeneous Edge Quantization & Evaluation Benchmarks (Chapters 14–15)
 
 | # | English Term (Abbrev.) | One-Sentence Definition & Pitfall | Canonical Ch. |
 |---:|---|---|---|
-| `#110` | **Prefill–Decode Hardware Roofline Model** | Performance-bound model using arithmetic intensity versus ridge point $I^*$ to diagnose whether serving is compute-bound or HBM memory-bandwidth-bound. | `Ch 13 §13.1` |
-| `#111` | **Time-to-First-Audio (TTFA)** | First-packet latency from end-of-request receipt at the server to emitting the first playable audio chunk, governing perceived conversational responsiveness. | `Ch 13 §13.1` |
-| `#112` | **Inter-Chunk Audio Jitter / Time-Between-Chunks** | Variance in inter-chunk generation interval during streaming synthesis; exceeding a chunk's physical playback duration triggers client buffer underrun glitches. | `Ch 13 §13.1` |
-| `#113` | **Disaggregated Serving & SM Spatial Partitioning** | Separates heavy prefill reasoning from high-cadence vocoding across separate devices or GPU SM partitions to eliminate head-of-line tail-latency blocking. | `Ch 13 §13.2` |
-| `#114` | **Three-Subsystem Heterogeneous Mixed-Precision Quantization** | Assigns `FP16 / INT4–8 / W8A16` bit widths independently to audio encoder, language backbone, and vocoder according to second-order curvature sensitivity. | `Ch 13 §13.3` |
-| `#115` | **Activation-Weight SmoothQuant Equalization** | Exact reparameterization shifting outlier activation spikes into static weights via per-channel geometric-mean scaling to enable low-loss `W8A8` quantization. | `App C §22.6` |
-| `#116` | **Quantization Lexical Blindspot** | Evaluation blindspot under aggressive low-bit quantization where clean ASR WER looks flat while pitch contours, emotion, and speaker similarity quietly collapse. | `Ch 13 §13.3` |
-| `#117` | **MeanFlow / Consistency Few-Step Distillation** | Learns interval-averaged velocity operators to fold multi-dozen-step flow-matching ODE sampling into `1–4` real-time inference steps. | `Ch 13 §13.4` |
-| `#118` | **Attention Sink & Sliding-Window KV Eviction** | Infinite-streaming KV management keeping the first few sink anchor tokens permanently while evicting stale middle keys and re-aligning remaining RoPE phases. | `Ch 13 §13.5` |
-| `#119` | **Word Error Rate / Character Error Rate (WER/CER)** | Standard transcription error metric dividing minimum dynamic-programming edit counts (substitutions + deletions + insertions) by reference length. | `Ch 14 §14.3` |
-| `#120` | **Concatenated Minimum-Permutation WER (cpWER)** | Multi-speaker ASR metric evaluating all one-to-one predicted-to-reference speaker permutations and reporting edit distance on the optimal concatenated pairing. | `Ch 14 §14.3` |
-| `#121` | **Codec Coloration Similarity Bias (SIM-o vs. SIM-r)** | Evaluation bias where scoring cloned speaker similarity against codec-resynthesized prompts (`SIM-r`) instead of raw recordings (`SIM-o`) artificially favors shared codec artifacts. | `Ch 14 §14.3` |
-| `#122` | **Unbiased Asymptotic Fréchet Audio Distance (FAD-inf)** | Linearly extrapolates FAD along $1/n \to 0$ to remove finite-sample covariance-trace positive bias on small evaluation sets. | `Ch 14 §14.7 (§14.3)` |
-| `#123` | **Pause Take-Over Rate & Backchannel Resumption Rate (TOR/BAR)** | Full-duplex etiquette metrics measuring false interruptions during mid-sentence breaths (`TOR`, lower better) and smooth resumption after backchannels (`BAR`). | `Ch 14 §14.3 / Ch 11 §11.1` |
-| `#124` | **Bradley–Terry Pairwise Arena Rating** | Statistical ranking model fitting latent log-odds strengths and confidence intervals via MLE from blind pairwise win–loss comparisons. | `Ch 14 §14.7` |
+| `#110` | **Prefill–Decode Hardware Roofline Model** | Performance-bound model using arithmetic intensity versus ridge point $I^*$ to diagnose whether serving is compute-bound or HBM memory-bandwidth-bound. | `Ch 14 §14.1` |
+| `#111` | **Time-to-First-Audio (TTFA)** | First-packet latency from end-of-request receipt at the server to emitting the first playable audio chunk, governing perceived conversational responsiveness. | `Ch 14 §14.1` |
+| `#112` | **Inter-Chunk Audio Jitter / Time-Between-Chunks** | Variance in inter-chunk generation interval during streaming synthesis; exceeding a chunk's physical playback duration triggers client buffer underrun glitches. | `Ch 14 §14.1` |
+| `#113` | **Disaggregated Serving & SM Spatial Partitioning** | Separates heavy prefill reasoning from high-cadence vocoding across separate devices or GPU SM partitions to eliminate head-of-line tail-latency blocking. | `Ch 14 §14.2` |
+| `#114` | **Three-Subsystem Heterogeneous Mixed-Precision Quantization** | Assigns `FP16 / INT4–8 / W8A16` bit widths independently to audio encoder, language backbone, and vocoder according to second-order curvature sensitivity. | `Ch 14 §14.3` |
+| `#115` | **Activation-Weight SmoothQuant Equalization** | Exact reparameterization shifting outlier activation spikes into static weights via per-channel geometric-mean scaling to enable low-loss `W8A8` quantization. | `App C §23.6` |
+| `#116` | **Quantization Lexical Blindspot** | Evaluation blindspot under aggressive low-bit quantization where clean ASR WER looks flat while pitch contours, emotion, and speaker similarity quietly collapse. | `Ch 14 §14.3` |
+| `#117` | **MeanFlow / Consistency Few-Step Distillation** | Learns interval-averaged velocity operators to fold multi-dozen-step flow-matching ODE sampling into `1–4` real-time inference steps. | `Ch 14 §14.4` |
+| `#118` | **Attention Sink & Sliding-Window KV Eviction** | Infinite-streaming KV management keeping the first few sink anchor tokens permanently while evicting stale middle keys and re-aligning remaining RoPE phases. | `Ch 14 §14.5` |
+| `#119` | **Word Error Rate / Character Error Rate (WER/CER)** | Standard transcription error metric dividing minimum dynamic-programming edit counts (substitutions + deletions + insertions) by reference length. | `Ch 15 §15.3` |
+| `#120` | **Concatenated Minimum-Permutation WER (cpWER)** | Multi-speaker ASR metric evaluating all one-to-one predicted-to-reference speaker permutations and reporting edit distance on the optimal concatenated pairing. | `Ch 15 §15.3` |
+| `#121` | **Codec Coloration Similarity Bias (SIM-o vs. SIM-r)** | Evaluation bias where scoring cloned speaker similarity against codec-resynthesized prompts (`SIM-r`) instead of raw recordings (`SIM-o`) artificially favors shared codec artifacts. | `Ch 15 §15.3` |
+| `#122` | **Unbiased Asymptotic Fréchet Audio Distance (FAD-inf)** | Linearly extrapolates FAD along $1/n \to 0$ to remove finite-sample covariance-trace positive bias on small evaluation sets. | `Ch 15 §15.7 (§14.3)` |
+| `#123` | **Pause Take-Over Rate & Backchannel Resumption Rate (TOR/BAR)** | Full-duplex etiquette metrics measuring false interruptions during mid-sentence breaths (`TOR`, lower better) and smooth resumption after backchannels (`BAR`). | `Ch 15 §15.3 / Ch 9 §9.1` |
+| `#124` | **Bradley–Terry Pairwise Arena Rating** | Statistical ranking model fitting latent log-odds strengths and confidence intervals via MLE from blind pairwise win–loss comparisons. | `Ch 15 §15.7` |
 
 <a id="en-group-7"></a>
 
-### 7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs (Chapters 15–22)
+### 7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs (Chapters 16–23)
 
 | # | English Term (Abbrev.) | One-Sentence Definition & Pitfall | Canonical Ch. |
 |---:|---|---|---|
-| `#125` | **Interaural Time & Level Difference (ITD/ILD)** | Microsecond arrival-time lag (low frequencies) and head-shadow amplitude gap (high frequencies) between left and right ears enabling binaural localization. | `Ch 15 §15.3` |
-| `#126` | **Cone of Confusion (Front–Back Ambiguity)** | Azimuthal ambiguity under rigid-sphere or two-mic symmetry where front angle $\theta$ and rear angle $\pi - \theta$ produce identical interaural time differences. | `Ch 15 §15.3` |
-| `#127` | **First-Order Ambisonics (FOA)** | Four-channel 3D spherical-harmonic format (AmbiX ACN/SN3D) pairing omnidirectional pressure $W_{\mathrm{FOA}}$ with three orthogonal dipoles $(Y, Z, X)$. | `Ch 15 §15.3` |
-| `#128` | **Active Sound Intensity Vector & Diffuseness** | 3D energy-flow direction vector derived from real-part cross-spectra of pressure and dipoles, paired with a dimensionless ratio measuring isotropic reverb vs. direct sound. | `Ch 15 §15.3` |
-| `#129` | **Sound Event Localization and Detection (SELD)** | Spatial listening task jointly identifying active sound event classes and tracking their continuous 3D azimuth and elevation trajectories in multichannel audio. | `Ch 15 §15.3` |
-| `#130` | **SE–ASR Mismatch & Observation Adding (OA)** | Remediation for aggressive single-channel denoising artifacts that hurt ASR by linearly mixing back a small fraction of the raw noisy waveform. | `Ch 15 §15.1` |
-| `#131` | **Tokenizer-Free Continuous Latent Audio LM (CALM)** | Bypasses discrete codebook bottlenecks by letting a causal backbone predict continuous acoustic latent frames autoregressively via local flow or Gaussian heads. | `Ch 16 §16.2` |
-| `#132` | **Absorbing-Mask Discrete Diffusion Audio LM (MDLM)** | Non-autoregressive LM starting from all `[MASK]` tokens and unmasking high-confidence discrete audio tokens iteratively in parallel. | `Ch 16 §16.3` |
-| `#133` | **Variance-Reduced Preference Optimization (VRPO)** | Discrete-diffusion preference alignment sharing mask timesteps across winner/loser pairs with antithetic uniforms $(u, 1-u)$ to slash gradient variance. | `Ch 16 §16.3` |
-| `#134` | **Audio Jailbreak & Acoustic Prompt Injection** | Attack vector embedding adversarial spectral perturbations, extreme prosody, or covert background speech to bypass text guardrails in omni models. | `Ch 17 §17.1` |
-| `#135` | **Detection Cost Function & Log-Likelihood-Ratio Cost (minDCF)** | Bayesian decision and proper-scoring calibration metrics weighting spoof priors against false-alarm and miss business costs. | `Ch 17 §17.2` |
-| `#136` | **Partial-Spoof Temporal Forgery Localization** | Anti-spoofing task using frame-level scores and dual-threshold hysteresis to locate exact spliced or synthetic spans inside genuine recordings. | `Ch 17 §17.2` |
-| `#137` | **Codec-Latent / Token-Intrinsic Audio Watermarking** | Embeds imperceptible cryptographic provenance signatures directly inside codec latents or token sampling so marks survive re-compression and cropping. | `Ch 17 §17.3` |
-| `#138` | **Speaker Anonymization** | Privacy transformation irreversibly suppressing and replacing biometric speaker identity while preserving linguistic content and natural prosody. | `Ch 17 §17.5` |
-| `#139` | **Audio-Visual Lip-Sync Asynchrony Window** | Asymmetric human perceptual tolerance for audio–lip misalignment (audio leading is penalized more strictly than audio lagging) and sync acceptance bounds. | `Ch 18 §18.2` |
-| `#140` | **Streaming Audio-Driven Talking Avatar** | Real-time system driving 3D Gaussian or diffusion facial lip motion, head pose, and listening micro-expressions from live speech within ~100 ms lookahead. | `Ch 18 §18.2` |
-| `#141` | **Multi-Clock Drift Compensation & Resampling** | Adaptive phase-locked sliding window and fractional resampling correcting long-term drift between audio crystal oscillators, camera frame clocks, and network clocks. | `Ch 18 §18.1` |
-| `#142` | **Voice-Driven GUI & Software Engineering Agent** | Agent grounding spoken references in screen vision, browser DOM trees, or terminal tools with mandatory spoken confirmation gates for destructive writes. | `Ch 18 §18.4` |
-| `#143` | **Embodied Audio-Vision-Language-Action Policy (Audio-VLA)** | Multimodal robotics policy fusing contact impacts, friction textures, and vision to overcome visual occlusion during fine force-controlled manipulation. | `Ch 18 §18.5` |
-| `#144` | **Vowel Space Area (VSA)** | Area of the triangle spanned by corner vowels `/a/, /i/, /u/` in the $(F_1, F_2)$ formant plane, quantifying articulatory collapse in dysarthria. | `Ch 19 §19.1` |
-| `#145` | **Clinical Acoustic Hardware Confounding Shortcut** | Statistical failure where clinical audio models latch onto clinic microphone response or room noise instead of pathology, collapsing on external hospital validation. | `Ch 19 §19.1` |
-| `#146` | **Intracortical / ECoG Speech Neuroprosthesis** | Brain–computer interface decoding motor-cortex microelectrode or ECoG signals in real time to restore phoneme text and personalized speech for anarthria patients. | `Ch 19 §19.2` |
-| `#147` | **Passive Acoustic Monitoring & Anomalous Sound Detection (PAM/ASD)** | Applies self-supervised audio foundation models to wildlife field recordings and industrial rotating-machine noise for zero-shot species surveys and early fault alerts. | `Ch 19 §19.3` |
-| `#148` | **Global Notation & Tensor Axis Bridge (N1–N9)** | Monograph-wide symbol contract separating sample, STFT, token, and continuous flow-time indices while bridging tensor memory layouts across open-source repos. | `App A §20.1` |
-| `#149` | **On-Call Production Symptom Triage Playbook** | Diagnostic guide tracing live failure symptoms (TTFA timeouts, phase clicks, tone flips, crosstalk) back to minimal mathematical root causes and fixes. | `App B §21.3` |
-| `#150` | **Pollaczek–Khinchine M/G/1 Queueing Waiting Law** | Queueing theorem proving streaming wait time scales linearly with service-time variance, showing why eliminating kernel jitter can halve tail latency. | `App C §22.5` |
-| `#151` | **Hessian-Trace KKT Optimal Bit-Allocation Law** | Mixed-precision theorem proving optimal inter-subsystem bit-width differences scale logarithmically with Hessian-trace curvature sensitivity under second-order loss. | `App C §22.6` |
+| `#125` | **Interaural Time & Level Difference (ITD/ILD)** | Microsecond arrival-time lag (low frequencies) and head-shadow amplitude gap (high frequencies) between left and right ears enabling binaural localization. | `Ch 18 §18.3` |
+| `#126` | **Cone of Confusion (Front–Back Ambiguity)** | Azimuthal ambiguity under rigid-sphere or two-mic symmetry where front angle $\theta$ and rear angle $\pi - \theta$ produce identical interaural time differences. | `Ch 18 §18.3` |
+| `#127` | **First-Order Ambisonics (FOA)** | Four-channel 3D spherical-harmonic format (AmbiX ACN/SN3D) pairing omnidirectional pressure $W_{\mathrm{FOA}}$ with three orthogonal dipoles $(Y, Z, X)$. | `Ch 18 §18.3` |
+| `#128` | **Active Sound Intensity Vector & Diffuseness** | 3D energy-flow direction vector derived from real-part cross-spectra of pressure and dipoles, paired with a dimensionless ratio measuring isotropic reverb vs. direct sound. | `Ch 18 §18.3` |
+| `#129` | **Sound Event Localization and Detection (SELD)** | Spatial listening task jointly identifying active sound event classes and tracking their continuous 3D azimuth and elevation trajectories in multichannel audio. | `Ch 18 §18.3` |
+| `#130` | **SE–ASR Mismatch & Observation Adding (OA)** | Remediation for aggressive single-channel denoising artifacts that hurt ASR by linearly mixing back a small fraction of the raw noisy waveform. | `Ch 18 §18.1` |
+| `#131` | **Tokenizer-Free Continuous Latent Audio LM (CALM)** | Bypasses discrete codebook bottlenecks by letting a causal backbone predict continuous acoustic latent frames autoregressively via local flow or Gaussian heads. | `Ch 17 §17.2` |
+| `#132` | **Absorbing-Mask Discrete Diffusion Audio LM (MDLM)** | Non-autoregressive LM starting from all `[MASK]` tokens and unmasking high-confidence discrete audio tokens iteratively in parallel. | `Ch 17 §17.3` |
+| `#133` | **Variance-Reduced Preference Optimization (VRPO)** | Discrete-diffusion preference alignment sharing mask timesteps across winner/loser pairs with antithetic uniforms $(u, 1-u)$ to slash gradient variance. | `Ch 17 §17.3` |
+| `#134` | **Audio Jailbreak & Acoustic Prompt Injection** | Attack vector embedding adversarial spectral perturbations, extreme prosody, or covert background speech to bypass text guardrails in omni models. | `Ch 16 §16.1` |
+| `#135` | **Detection Cost Function & Log-Likelihood-Ratio Cost (minDCF)** | Bayesian decision and proper-scoring calibration metrics weighting spoof priors against false-alarm and miss business costs. | `Ch 16 §16.2` |
+| `#136` | **Partial-Spoof Temporal Forgery Localization** | Anti-spoofing task using frame-level scores and dual-threshold hysteresis to locate exact spliced or synthetic spans inside genuine recordings. | `Ch 16 §16.2` |
+| `#137` | **Codec-Latent / Token-Intrinsic Audio Watermarking** | Embeds imperceptible cryptographic provenance signatures directly inside codec latents or token sampling so marks survive re-compression and cropping. | `Ch 16 §16.3` |
+| `#138` | **Speaker Anonymization** | Privacy transformation irreversibly suppressing and replacing biometric speaker identity while preserving linguistic content and natural prosody. | `Ch 16 §16.5` |
+| `#139` | **Audio-Visual Lip-Sync Asynchrony Window** | Asymmetric human perceptual tolerance for audio–lip misalignment (audio leading is penalized more strictly than audio lagging) and sync acceptance bounds. | `Ch 19 §19.2` |
+| `#140` | **Streaming Audio-Driven Talking Avatar** | Real-time system driving 3D Gaussian or diffusion facial lip motion, head pose, and listening micro-expressions from live speech within ~100 ms lookahead. | `Ch 19 §19.2` |
+| `#141` | **Multi-Clock Drift Compensation & Resampling** | Adaptive phase-locked sliding window and fractional resampling correcting long-term drift between audio crystal oscillators, camera frame clocks, and network clocks. | `Ch 19 §19.1` |
+| `#142` | **Voice-Driven GUI & Software Engineering Agent** | Agent grounding spoken references in screen vision, browser DOM trees, or terminal tools with mandatory spoken confirmation gates for destructive writes. | `Ch 19 §19.4` |
+| `#143` | **Embodied Audio-Vision-Language-Action Policy (Audio-VLA)** | Multimodal robotics policy fusing contact impacts, friction textures, and vision to overcome visual occlusion during fine force-controlled manipulation. | `Ch 19 §19.5` |
+| `#144` | **Vowel Space Area (VSA)** | Area of the triangle spanned by corner vowels `/a/, /i/, /u/` in the $(F_1, F_2)$ formant plane, quantifying articulatory collapse in dysarthria. | `Ch 20 §20.1` |
+| `#145` | **Clinical Acoustic Hardware Confounding Shortcut** | Statistical failure where clinical audio models latch onto clinic microphone response or room noise instead of pathology, collapsing on external hospital validation. | `Ch 20 §20.1` |
+| `#146` | **Intracortical / ECoG Speech Neuroprosthesis** | Brain–computer interface decoding motor-cortex microelectrode or ECoG signals in real time to restore phoneme text and personalized speech for anarthria patients. | `Ch 20 §20.2` |
+| `#147` | **Passive Acoustic Monitoring & Anomalous Sound Detection (PAM/ASD)** | Applies self-supervised audio foundation models to wildlife field recordings and industrial rotating-machine noise for zero-shot species surveys and early fault alerts. | `Ch 20 §21.3` |
+| `#148` | **Global Notation & Tensor Axis Bridge (N1–N9)** | Monograph-wide symbol contract separating sample, STFT, token, and continuous flow-time indices while bridging tensor memory layouts across open-source repos. | `App A §21.1` |
+| `#149` | **On-Call Production Symptom Triage Playbook** | Diagnostic guide tracing live failure symptoms (TTFA timeouts, phase clicks, tone flips, crosstalk) back to minimal mathematical root causes and fixes. | `App B §22.3` |
+| `#150` | **Pollaczek–Khinchine M/G/1 Queueing Waiting Law** | Queueing theorem proving streaming wait time scales linearly with service-time variance, showing why eliminating kernel jitter can halve tail latency. | `App C §23.5` |
+| `#151` | **Hessian-Trace KKT Optimal Bit-Allocation Law** | Mixed-precision theorem proving optimal inter-subsystem bit-width differences scale logarithmically with Hessian-trace curvature sensitivity under second-order loss. | `App C §23.6` |

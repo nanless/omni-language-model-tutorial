@@ -71,7 +71,7 @@ def trap_01_softmax_overflow() -> dict[str, Any]:
     safe_fp64 = stable_softmax(shifted_fp64)
 
     return {
-        "id": "E20-01",
+        "id": "E21-01",
         "naive_fp16_has_nan": bool(np.any(np.isnan(naive_fp16))),
         "naive_fp64_has_nan": bool(np.any(np.isnan(naive_fp64))),
         "twostep_fp32_underflow_is_inf": bool(math.isinf(nll_twostep_f32)),
@@ -118,7 +118,7 @@ def trap_02_log_mel_eps_underflow() -> dict[str, Any]:
     active_clamp_z = (log_clamped[:3] - np.mean(log_clamped)) / (np.std(log_clamped) + 1e-8)
 
     return {
-        "id": "E20-02",
+        "id": "E21-02",
         "naive_has_neg_inf": bool(np.any(np.isneginf(naive_log))),
         "log_tiny_silence": round(float(log_tiny[-1]), 4),
         "log_clamped_silence": round(float(log_clamped[-1]), 4),
@@ -223,7 +223,7 @@ def trap_03_htk_vs_slaney_mel_shift() -> dict[str, Any]:
     peak_sla = int(np.argmax(lm_sla[:30]))
 
     return {
-        "id": "E20-03",
+        "id": "E21-03",
         "max_center_diff_hz": round(max_center_diff_hz, 2),
         "max_diff_band_index": low_band_idx,
         "band_10_htk_hz": round(float(c_htk[10]), 2),
@@ -276,7 +276,7 @@ def trap_04_even_fsq_preshift_rounding() -> dict[str, Any]:
     dead_code_pct_4d = (1.0 - (naive_unique.size / float(L)) ** 4) * 100.0
 
     return {
-        "id": "E20-04",
+        "id": "E21-04",
         "target_levels": L,
         "naive_postshift_unique_count": int(naive_unique.size),
         "naive_postshift_unique_vals": [float(v) for v in naive_unique],
@@ -332,7 +332,7 @@ def trap_05_tensor_axis_btq_vs_bqt() -> dict[str, Any]:
     exact_roundtrip_err = float(np.max(np.abs(z_ref - decode_btq(np.transpose(codes_bqt, (0, 2, 1))))))
 
     return {
-        "id": "E20-05",
+        "id": "E21-05",
         "shape_bqt": [B, Q, T],
         "reshape_silent_mismatch_rate": round(mismatch_rate, 4),
         "buggy_reshape_snr_db": round(snr_bug_db, 4),
@@ -378,7 +378,7 @@ def trap_06_otcfm_vs_ddpm_sign_flip() -> dict[str, Any]:
     expected_flipped_err = 2.0 * float(np.linalg.norm(x1_data - x0_noise))
 
     return {
-        "id": "E20-06",
+        "id": "E21-06",
         "otcfm_endpoint_err": err_ok,
         "ddpm_correct_sign_err": err_ddpm_ok,
         "sign_flip_endpoint_err": round(err_flipped, 6),
@@ -415,7 +415,7 @@ def trap_07_cfg_w_vs_w_minus_1() -> dict[str, Any]:
     v_unguided_buggy = cfg_form_b(1.0)
 
     return {
-        "id": "E20-07",
+        "id": "E21-07",
         "w_target": w_target,
         "converted_equivalence_err": float(np.linalg.norm(v_a - v_b_converted)),
         "buggy_effective_w": w_target + 1.0,
@@ -447,7 +447,7 @@ def trap_08_rtf_window_vs_hop() -> dict[str, Any]:
     queue_lag_ms = max(0.0, (t_comp_ms - d_hop_ms) * n_hops)
 
     return {
-        "id": "E20-08",
+        "id": "E21-08",
         "rtf_wrong_window": round(rtf_wrong_win, 4),
         "rtfx_wrong_window": round(1.0 / rtf_wrong_win, 4),
         "rtf_true_hop": round(rtf_true_hop, 4),
@@ -486,7 +486,7 @@ def trap_09_binary_mib_vs_decimal_mb() -> dict[str, Any]:
     bitrate_confusion_factor = wrong_kib_per_sec_bytes / true_bytes_per_sec
 
     return {
-        "id": "E20-09",
+        "id": "E21-09",
         "gib_vs_gb_pct": round((gib_over_gb_ratio - 1.0) * 100.0, 4),
         "mib_vs_mb_pct": round((mib_over_mb_ratio - 1.0) * 100.0, 4),
         "raw_24p5_gb_in_gib": round(size_gib_binary, 4),
@@ -544,7 +544,7 @@ def trap_10_sim_o_vs_sim_r_mismatch() -> dict[str, Any]:
     analytic_sim_r = math.sqrt(1.0 + alpha_codec ** 2) * analytic_sim_o
 
     return {
-        "id": "E20-10",
+        "id": "E21-10",
         "sim_o": round(sim_o, 6),
         "sim_r": round(sim_r, 6),
         "sim_r_inflation": round(inflation, 6),
@@ -589,7 +589,7 @@ def trap_11_ctc_blank_collapse_order() -> dict[str, Any]:
     expected_outputs = [exp for _, exp in cases]
 
     return {
-        "id": "E20-11",
+        "id": "E21-11",
         "correct_matches_expected": bool(correct_outputs == expected_outputs),
         "buggy_corrupt_count": int(sum(b != e for b, e in zip(buggy_outputs, expected_outputs))),
         "double_a_correct": correct_outputs[1],
@@ -653,7 +653,7 @@ def trap_12_causal_vs_symmetric_conv1d() -> dict[str, Any]:
     contaminated_indices = int(np.sum(np.abs(y_s1[: t0 + 1] - y_s2[: t0 + 1]) > 1e-12))
 
     return {
-        "id": "E20-12",
+        "id": "E21-12",
         "causal_future_leak_max": causal_future_leak,
         "symmetric_future_leak_max": round(sym_future_leak, 6),
         "symmetric_lookahead_samples": sym_lookahead_samples,
@@ -710,7 +710,7 @@ def trap_13_rope_theta_base_mismatch() -> dict[str, Any]:
     dot_same_b = float(np.dot(_apply_rope(q, 500, 1_000_000.0), _apply_rope(k, 500, 1_000_000.0)))
 
     return {
-        "id": "E20-13",
+        "id": "E21-13",
         "score_lag_1024_theta_1m": round(scores_1m[3], 6),
         "score_lag_1024_theta_10k": round(scores_10k[3], 6),
         "score_lag_3000_theta_1m": round(scores_1m[4], 6),
@@ -763,7 +763,7 @@ def trap_14_gqa_kv_head_broadcast() -> dict[str, Any]:
     corrupted_heads = [int(h) for h in range(n_q) if per_head_err[h] > 1e-9]
 
     return {
-        "id": "E20-14",
+        "id": "E21-14",
         "n_q_heads": n_q,
         "n_kv_heads": n_kv,
         "corrupted_query_heads": corrupted_heads,
@@ -861,7 +861,7 @@ def trap_15_whisper_normalizer_wer() -> dict[str, Any]:
     wer_generic = (s_g + d_g + i_g) / len(g_ref)
 
     return {
-        "id": "E20-15",
+        "id": "E21-15",
         "wer_raw_pct": round(wer_raw * 100.0, 2),
         "wer_basic_pct": round(wer_basic * 100.0, 2),
         "wer_custom_rules_pct": round(wer_custom * 100.0, 2),

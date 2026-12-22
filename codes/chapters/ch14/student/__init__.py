@@ -156,8 +156,8 @@ def _call_e14_10(
 
 
 STUDENT_TASKS: dict[str, StudentTaskSpec] = {
-    "E14-01": StudentTaskSpec(
-        id="E14-01",
+    "E15-01": StudentTaskSpec(
+        id="E15-01",
         stub_file="codes/chapters/ch14/student/stubs.py",
         todo_fn_name="todo_e14_01_levenshtein_wer_cer",
         fn=_call_e14_01,
@@ -170,8 +170,8 @@ STUDENT_TASKS: dict[str, StudentTaskSpec] = {
         hint_zh="验证守恒式 N_C + N_S + N_D == N_ref 且 N_C + N_S + N_I == N_hyp。",
         hint_en="Check invariants N_C + N_S + N_D == N_ref and N_C + N_S + N_I == N_hyp.",
     ),
-    "E14-10": StudentTaskSpec(
-        id="E14-10",
+    "E15-10": StudentTaskSpec(
+        id="E15-10",
         stub_file="codes/chapters/ch14/student/stubs.py",
         todo_fn_name="todo_e14_10_four_layer_license_audit",
         fn=_call_e14_10,

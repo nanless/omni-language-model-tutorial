@@ -166,8 +166,8 @@ def _call_e13_07(
 
 
 STUDENT_TASKS: dict[str, StudentTaskSpec] = {
-    "E13-04": StudentTaskSpec(
-        id="E13-04",
+    "E14-04": StudentTaskSpec(
+        id="E14-04",
         stub_file="codes/chapters/ch13/student/stubs.py",
         todo_fn_name="todo_e13_04_hop_normalized_rtf",
         fn=_call_e13_04,
@@ -182,8 +182,8 @@ STUDENT_TASKS: dict[str, StudentTaskSpec] = {
         hint_zh="RTF 分母必须使用新音频 hop_duration_ms，而非重叠窗口长度。",
         hint_en="Always normalize streaming RTF by the new hop_duration_ms, not the overlapped window length.",
     ),
-    "E13-07": StudentTaskSpec(
-        id="E13-07",
+    "E14-07": StudentTaskSpec(
+        id="E14-07",
         stub_file="codes/chapters/ch13/student/stubs.py",
         todo_fn_name="todo_e13_07_hetero_quant_sqnr",
         fn=_call_e13_07,

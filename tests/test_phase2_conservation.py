@@ -17,6 +17,12 @@ ROOT = Path(__file__).resolve().parents[1]
 BASELINE_2996BE9_PATH = ROOT / "reports/phase2_conservation_baseline_2996be9.json"
 BATCH2_SNAPSHOT_PATH = ROOT / "reports/phase2_conservation_batch2.json"
 BATCH2_DELTAS_PATH = ROOT / "reports/phase2_batch2_approved_deltas.json"
+BATCH3_SNAPSHOT_PATH = ROOT / "reports/phase2_conservation_batch3.json"
+BATCH3_DELTAS_PATH = ROOT / "reports/phase2_batch3_approved_deltas.json"
+BATCH3_SNAPSHOT_PATH = ROOT / "reports/phase2_conservation_batch3.json"
+BATCH3_DELTAS_PATH = ROOT / "reports/phase2_batch3_approved_deltas.json"
+BATCH3_SNAPSHOT_PATH = ROOT / "reports/phase2_conservation_batch3.json"
+BATCH3_DELTAS_PATH = ROOT / "reports/phase2_batch3_approved_deltas.json"
 MAPPING_PATH = ROOT / "reports/carbon_phase2_chapter_mapping_2026-12-21.json"
 
 FROZEN_2996BE9_BASELINE_FILE_SHA256 = "139a89c2e8f121a6fa9c6a6a5391cece1640d7192c8d1a1fa18cfd3007b20cb7"
@@ -57,6 +63,12 @@ class TestPhase2Conservation(unittest.TestCase):
         cls.baseline_2996be9 = json.loads(cls.baseline_2996be9_bytes.decode("utf-8"))
         cls.batch2_snapshot = json.loads(BATCH2_SNAPSHOT_PATH.read_text(encoding="utf-8"))
         cls.batch2_deltas = json.loads(BATCH2_DELTAS_PATH.read_text(encoding="utf-8"))
+        cls.batch3_snapshot = json.loads(BATCH3_SNAPSHOT_PATH.read_text(encoding="utf-8"))
+        cls.batch3_deltas = json.loads(BATCH3_DELTAS_PATH.read_text(encoding="utf-8"))
+        cls.batch3_snapshot = json.loads(BATCH3_SNAPSHOT_PATH.read_text(encoding="utf-8"))
+        cls.batch3_deltas = json.loads(BATCH3_DELTAS_PATH.read_text(encoding="utf-8"))
+        cls.batch3_snapshot = json.loads(BATCH3_SNAPSHOT_PATH.read_text(encoding="utf-8"))
+        cls.batch3_deltas = json.loads(BATCH3_DELTAS_PATH.read_text(encoding="utf-8"))
         cls.mapping = json.loads(MAPPING_PATH.read_text(encoding="utf-8"))
         cls.clean_state = vpc.extract_repo_state(ROOT)
 
@@ -64,8 +76,8 @@ class TestPhase2Conservation(unittest.TestCase):
         """Verify mutated repo fails BOTH Batch 2 exact baseline mode AND 2996be9 migration+deltas mode."""
         state = vpc.extract_repo_state(repo)
         checks = [
-            ("batch2_baseline", self.batch2_snapshot, "baseline", None),
-            ("2996be9_migration", self.baseline_2996be9, "migration", self.batch2_deltas),
+            ("batch3_baseline", self.batch3_snapshot, "baseline", None),
+            ("2996be9_migration", self.baseline_2996be9, "migration", self.batch3_deltas),
         ]
         for label, base_obj, mode, deltas in checks:
             errs = vpc.verify_conservation(
@@ -125,10 +137,13 @@ class TestPhase2Conservation(unittest.TestCase):
             self.assertEqual(sc["evidence_claim_readings"], 92)
             self.assertEqual(sc["evidence_locks_total"], 1131)
 
-        # 2. Positive checks: Batch 2 passes exact lock vs batch2_snapshot AND migration+deltas vs 2996be9
+        # 2. Positive checks: Batch 2 deltas remain schema-valid AND live Batch 3 passes exact lock + migration vs 2996be9
+        self.assertEqual(vpc._validate_approved_deltas(self.batch2_deltas, self.baseline_2996be9, self.batch2_snapshot), [])
+        self.assertEqual(self.batch3_snapshot["summary_counts"]["chapters_zh"], 26)
+        self.assertEqual(self.batch3_snapshot["summary_counts"]["chapters_en"], 26)
         self.assertEqual(
             vpc.verify_conservation(
-                ROOT, self.batch2_snapshot, mode="baseline", mapping_json=self.mapping, extracted_state=self.clean_state
+                ROOT, self.batch3_snapshot, mode="baseline", mapping_json=self.mapping, extracted_state=self.clean_state
             ),
             [],
         )
@@ -138,7 +153,7 @@ class TestPhase2Conservation(unittest.TestCase):
                 self.baseline_2996be9,
                 mode="migration",
                 mapping_json=self.mapping,
-                approved_deltas=self.batch2_deltas,
+                approved_deltas=self.batch3_deltas,
                 extracted_state=None,
             ),
             [],
@@ -187,7 +202,7 @@ class TestPhase2Conservation(unittest.TestCase):
 
         # 2. Drop 1 symbolic tag (`\tag{c-k}`) in Appendix A
         with tempfile.TemporaryDirectory() as td:
-            rels = ["chapters/20_appendix-symbols-math.md", "chapters_en/20_appendix-symbols-math.md"]
+            rels = ["chapters/21_appendix-symbols-math.md", "chapters_en/21_appendix-symbols-math.md"]
             repo = _make_overlay_repo(Path(td), rels)
             for rel in rels:
                 p = repo / rel
@@ -219,7 +234,7 @@ class TestPhase2Conservation(unittest.TestCase):
 
         # 2. Drop 1 untagged display $$...$$ block in Appendix A
         with tempfile.TemporaryDirectory() as td:
-            rel = "chapters/20_appendix-symbols-math.md"
+            rel = "chapters/21_appendix-symbols-math.md"
             repo = _make_overlay_repo(Path(td), [rel])
             p = repo / rel
             txt = p.read_text(encoding="utf-8")
@@ -437,7 +452,7 @@ class TestPhase2Conservation(unittest.TestCase):
             state = vpc.extract_repo_state(repo)
             self.assertEqual(
                 vpc.verify_conservation(
-                    repo, self.batch2_snapshot, mode="baseline", mapping_json=self.mapping, extracted_state=state
+                    repo, self.batch3_snapshot, mode="baseline", mapping_json=self.mapping, extracted_state=state
                 ),
                 [],
             )
@@ -447,7 +462,7 @@ class TestPhase2Conservation(unittest.TestCase):
                     self.baseline_2996be9,
                     mode="migration",
                     mapping_json=self.mapping,
-                    approved_deltas=self.batch2_deltas,
+                    approved_deltas=self.batch3_deltas,
                     extracted_state=state,
                 ),
                 [],
@@ -461,7 +476,7 @@ class TestPhase2Conservation(unittest.TestCase):
             self.baseline_2996be9,
             mode="migration",
             mapping_json=None,
-            approved_deltas=self.batch2_deltas,
+            approved_deltas=self.batch3_deltas,
             extracted_state=self.clean_state,
         )
         self.assertTrue(any("requires a valid Option C chapter mapping JSON" in e for e in errs_nomap), errs_nomap)
@@ -475,13 +490,13 @@ class TestPhase2Conservation(unittest.TestCase):
             self.baseline_2996be9,
             mode="migration",
             mapping_json=self.mapping,
-            approved_deltas=self.batch2_deltas,
+            approved_deltas=self.batch3_deltas,
             extracted_state=st_untagged,
         )
         self.assertTrue(any("Untagged display equation multiset mismatch" in e for e in errs), errs)
 
         # 2. Bogus unrelated approved_deltas ID must fail closed
-        bad_deltas = copy.deepcopy(self.batch2_deltas)
+        bad_deltas = copy.deepcopy(self.batch3_deltas)
         bad_deltas["equations"] = ["DUMMY_UNRELATED_TAG"]
         errs = vpc.verify_conservation(
             ROOT,
@@ -501,7 +516,7 @@ class TestPhase2Conservation(unittest.TestCase):
             self.baseline_2996be9,
             mode="migration",
             mapping_json=self.mapping,
-            approved_deltas=self.batch2_deltas,
+            approved_deltas=self.batch3_deltas,
             extracted_state=st_stub,
         )
         self.assertTrue(any("Student stubs.py mutated" in e for e in errs), errs)
@@ -512,7 +527,7 @@ class TestPhase2Conservation(unittest.TestCase):
             for lang in ("zh", "en"):
                 for ex_item in st_ex[lang]["exercises"]:
                     if ex_item["id"] == target_eid:
-                        ex_item["file"] = "19_clinical-neuro-and-scientific-acoustics.md"
+                        ex_item["file"] = "20_clinical-neuro-and-scientific-acoustics.md"
                         if target_eid == "e01-01":
                             ex_item["id"] = "e19-99"
                             ex_item["heading_code"] = "E19-99"
@@ -521,14 +536,14 @@ class TestPhase2Conservation(unittest.TestCase):
                 self.baseline_2996be9,
                 mode="migration",
                 mapping_json=self.mapping,
-                approved_deltas=self.batch2_deltas,
+                approved_deltas=self.batch3_deltas,
                 extracted_state=st_ex,
             )
             self.assertTrue(any("unauthorized chapter" in e for e in errs), (target_eid, errs))
 
         # 5. Moving a paper_readings citation or claim_readings record to an unauthorized chapter must fail
         st_ev = copy.deepcopy(self.clean_state)
-        st_ev["evidence_locks"]["paper_readings"][0]["zh"] = "chapters/19_clinical-neuro-and-scientific-acoustics.md:10"
+        st_ev["evidence_locks"]["paper_readings"][0]["zh"] = "chapters/20_clinical-neuro-and-scientific-acoustics.md:10"
         for cl_item in st_ev["evidence_locks"]["claim_readings"]:
             if cl_item["id"] == "whisper-training":
                 cl_item["document"] = "ch19"
@@ -537,7 +552,7 @@ class TestPhase2Conservation(unittest.TestCase):
             self.baseline_2996be9,
             mode="migration",
             mapping_json=self.mapping,
-            approved_deltas=self.batch2_deltas,
+            approved_deltas=self.batch3_deltas,
             extracted_state=st_ev,
         )
         self.assertTrue(any("unauthorized file" in e for e in errs), errs)
@@ -552,7 +567,7 @@ class TestPhase2Conservation(unittest.TestCase):
             self.baseline_2996be9,
             mode="migration",
             mapping_json=self.mapping,
-            approved_deltas=self.batch2_deltas,
+            approved_deltas=self.batch3_deltas,
             extracted_state=st_claim,
         )
         self.assertTrue(any("text_sha256 mutated" in e for e in errs), errs)
@@ -573,14 +588,14 @@ class TestPhase2Conservation(unittest.TestCase):
             self.baseline_2996be9,
             mode="migration",
             mapping_json=self.mapping,
-            approved_deltas=self.batch2_deltas,
+            approved_deltas=self.batch3_deltas,
             extracted_state=st_swap,
         )
         self.assertTrue(any("tagged equation LaTeX mismatch" in e for e in errs), errs)
 
         # RT-B2: Approving tag eq[0] while mutating eq[10] must fail migration mode
         st_eq_scope = copy.deepcopy(self.clean_state)
-        deltas_eq = copy.deepcopy(self.batch2_deltas)
+        deltas_eq = copy.deepcopy(self.batch3_deltas)
         deltas_eq["equations"] = [st_eq_scope["zh"]["tagged_display_equations"][0]["tag"]]
         st_eq_scope["zh"]["tagged_display_equations"][10]["invariant_math_sha256"] = "b" * 64
         errs = vpc.verify_conservation(
@@ -595,7 +610,7 @@ class TestPhase2Conservation(unittest.TestCase):
 
         # RT-B3: Approving untagged[0] while mutating untagged[5] must fail migration mode
         st_un_scope = copy.deepcopy(self.clean_state)
-        deltas_un = copy.deepcopy(self.batch2_deltas)
+        deltas_un = copy.deepcopy(self.batch3_deltas)
         deltas_un["untagged_equations"] = [self.baseline_2996be9["zh"]["untagged_display_hashes"][0]]
         target_h = self.baseline_2996be9["zh"]["untagged_display_hashes"][5]
         idx_h = st_un_scope["zh"]["untagged_display_hashes"].index(target_h)
@@ -621,7 +636,7 @@ class TestPhase2Conservation(unittest.TestCase):
             self.baseline_2996be9,
             mode="migration",
             mapping_json=self.mapping,
-            approved_deltas=self.batch2_deltas,
+            approved_deltas=self.batch3_deltas,
             extracted_state=st_pr,
         )
         self.assertTrue(
@@ -630,9 +645,9 @@ class TestPhase2Conservation(unittest.TestCase):
         )
 
         # RT-B5a: Forged old_zh and duplicate index in paper_locks must fail
-        deltas_bad_pl = copy.deepcopy(self.batch2_deltas)
+        deltas_bad_pl = copy.deepcopy(self.batch3_deltas)
         deltas_bad_pl["paper_locks"][0]["old_zh"] = "chapters/FAKE_FILE.md:999"
-        deltas_bad_pl["paper_locks"].append(copy.deepcopy(self.batch2_deltas["paper_locks"][1]))
+        deltas_bad_pl["paper_locks"].append(copy.deepcopy(self.batch3_deltas["paper_locks"][1]))
         errs = vpc.verify_conservation(
             ROOT,
             self.baseline_2996be9,
@@ -645,7 +660,7 @@ class TestPhase2Conservation(unittest.TestCase):
         self.assertTrue(any("Duplicate index" in e for e in errs), errs)
 
         # RT-B5b: Forged old_document or inconsistent claims vs claim_locks must fail
-        deltas_bad_cl = copy.deepcopy(self.batch2_deltas)
+        deltas_bad_cl = copy.deepcopy(self.batch3_deltas)
         deltas_bad_cl["claim_locks"]["aria-prefix"]["old_document"] = "ch99"
         deltas_bad_cl["claims"] = []
         errs = vpc.verify_conservation(

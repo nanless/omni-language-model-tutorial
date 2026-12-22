@@ -17,9 +17,9 @@ Turning waveforms into production-ready text demands far more than acoustic mode
 
 > **Companion Handbooks & Browser Labs**: Pair this chapter with [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) for streaming ASR encoder and decoder source anatomy; explore [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) to see how acoustic frame compression affects tonal cue preservation, and [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) to test endpointing hangover versus live streaming speech turnaround latency.
 
-> **Minimal Operational Metric Box #2 (Quick Lookup; Full Tables & Pitfalls in Chapter 14)**
+> **Minimal Operational Metric Box #2 (Quick Lookup; Full Tables & Pitfalls in Chapter 15)**
 >
-> - **Word / Character Error Rate (used immediately in §§4.1–4.2)**: $\mathrm{WER} = (N_S + N_D + N_I)/N\ (\downarrow)$ and $\mathrm{CER}\ (\downarrow)$, defined from substitutions, deletions, and insertions divided by reference length $N$ (kept distinct from Chapter 3 discriminator $\mathcal{D}_\phi$). Cross-model comparisons require identical casing, punctuation, and disfluency normalizers (`→ Chapter 14`).
+> - **Word / Character Error Rate (used immediately in §§4.1–4.2)**: $\mathrm{WER} = (N_S + N_D + N_I)/N\ (\downarrow)$ and $\mathrm{CER}\ (\downarrow)$, defined from substitutions, deletions, and insertions divided by reference length $N$ (kept distinct from Chapter 3 discriminator $\mathcal{D}_\phi$). Cross-model comparisons require identical casing, punctuation, and disfluency normalizers (`→ Chapter 15`).
 > - **Translation quality and lag (§4.3)**. $\mathrm{BLEU}\ (\uparrow)$ and $\mathrm{ASR\text{-}BLEU}\ (\uparrow)$ measure overlap with reference translations. $\mathrm{AL}/\mathrm{LAAL}\ (\downarrow)$ measure lag relative to a constant-rate schedule. LAAL adjusts for length bias and can still be negative.
 > - **Multi-Talker Diarization & Transcription (expanded in §4.4)**: $\mathrm{DER} = (D_{\mathrm{miss}} + D_{\mathrm{fa}} + D_{\mathrm{conf}})/D_{\mathrm{ref}}\ (\downarrow)$ splits missed speech, false alarm, and speaker confusion durations; $\mathrm{cpWER}\ (\downarrow)$ minimizes edit distance over speaker permutations, while time-constrained $\mathrm{tcpWER}\ (\downarrow)$ adds a temporal collar $\Delta$ to block cross-time coincidences.
 
@@ -252,7 +252,7 @@ Beyond 30-second windows, however, AED and LLM-ASR still face boundary word slic
 
 ### 4.1.5 2025–2026 Industrial and Open-Source Frontier Landscape (Protocol Split & Anchors)
 
-Figure 26 and `E04-05` use six models from [Table 3 of the original eight-set study](https://arxiv.org/html/2510.06961v1). The [Qwen3-ASR-1.7B-hf card](https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf) reports `5.59%` on seven sets in June 2026. Keep this value out of both the eight-set ranking and the December nine-set ranking. See [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md), [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md), and [Chapter 14 §14.4](14_evaluation-benchmarks-selection.md#sec-14-4).
+Figure 26 and `E04-05` use six models from [Table 3 of the original eight-set study](https://arxiv.org/html/2510.06961v1). The [Qwen3-ASR-1.7B-hf card](https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf) reports `5.59%` on seven sets in June 2026. Keep this value out of both the eight-set ranking and the December nine-set ranking. See [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md), [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md), and [Chapter 15 §15.4](15_evaluation-benchmarks-selection.md#sec-15-4).
 
 **Does an accurate transcript guarantee well-timed subtitles?** [Cohere Transcribe 2, §2.2](https://arxiv.org/html/2612.19230v1) (`arXiv:2612.19230v1`) first aligns a transcript on an 80 ms grid with an auxiliary CTC head. An optional boundary head refines starts and ends on a 10 ms grid. Chinese and Japanese use token-level timestamps. Grid spacing specifies where a boundary can fall. Compare predictions with annotated boundaries to measure error. The WER column below evaluates text. Check hardware and evaluation sets before comparing throughput.
 
@@ -277,8 +277,8 @@ Rather than memorizing dozens of checkpoints, start by grouping the ecosystem in
 
 - **Chinese & Eastern dialect specialists**: **FireRedASR2S** (`arXiv:2603.10420`, Apache-2.0, full stack with `FireRedVAD/LID/Punc`) achieves `2.89%` average CER across four Mandarin suites. **SenseVoice** (`2407.04051`) also handles emotion recognition and audio event detection. **Fun-ASR** (`2509.12508`) targets streaming ASR, code-switching and hotword customization. **Dolphin** (`2503.20212`, 40 Eastern languages) and **GLM-ASR-Nano-2512** (low-volume whispered speech) round out the tier.
 - **Massively multilingual coverage**: **Meta Omnilingual ASR** (`arXiv:2511.09690`, Apache-2.0) scales wav2vec 2.0 pretraining to 7B parameters across **1,600+ languages** with in-context few-shot onboarding.
-- **Edge low-latency & hour-scale meetings**: **Moonshine v1/v2** (`2410.15608` / `2602.12241`, sliding-window streaming in v2, MIT by default except for some legacy non-English offline weights), **X-ASR Zipformer** (CPU `sherpa-onnx` dynamic `160–1920 ms` chunks), **Voxtral / Voxtral Realtime** (`2507.13264` / `2602.11298`, Apache-2.0, 40-min context and sub-second streaming), and **VibeVoice-ASR** (`2601.18184`, MIT, 7.5 Hz single-pass hour-scale meetings, see Chapter 16).
-- **Commercial cloud anchors**: **ElevenLabs Scribe v3** (90+ languages, including clinical `Live Medical`; see Chapter 19) and **Google Chirp 3** (multilingual transcription and diarization).
+- **Edge low-latency & hour-scale meetings**: **Moonshine v1/v2** (`2410.15608` / `2602.12241`, sliding-window streaming in v2, MIT by default except for some legacy non-English offline weights), **X-ASR Zipformer** (CPU `sherpa-onnx` dynamic `160–1920 ms` chunks), **Voxtral / Voxtral Realtime** (`2507.13264` / `2602.11298`, Apache-2.0, 40-min context and sub-second streaming), and **VibeVoice-ASR** (`2601.18184`, MIT, 7.5 Hz single-pass hour-scale meetings, see Chapter 17).
+- **Commercial cloud anchors**: **ElevenLabs Scribe v3** (90+ languages, including clinical `Live Medical`; see Chapter 20) and **Google Chirp 3** (multilingual transcription and diarization).
 
 </details>
 
@@ -364,7 +364,7 @@ General-purpose ASR struggles on long-tail proper nouns—contact names, generic
     - **Moderate bias $\beta_{\mathrm{hw}}=0.5$**: rescues hotword `"par"` (tokens `[1, 2, 3]`) under ambiguous acoustics while preserving zero false triggers on clearly spoken non-hotword `"bar"` (tokens `[4, 2, 3]`).
     - **Excessive bias $\beta_{\mathrm{hw}}=2.0$**: the cumulative $3 \times 2.0 = 6.0$ bonus overwhelms the acoustic log-likelihood gap $\ln(0.89/0.04) \approx 3.10$, overwriting a clear `"bar"` with false positive `"par"`.
 
-3. **Hotword retrieval and calibration for large vocabularies.** Kong et al. (`arXiv:2512.21828`) retrieve the top $K$ candidates with GLCLAP and place them in the prompt. Their method, labeled GRPO, rewards both hotword matching and overall transcription accuracy. Chapter 10 and Appendix C `§22.1` cover reinforcement learning. **Streaming CTC word spotting** (`arXiv:2605.18222`) instead carries unfinished keyword paths across chunks and commits only stable segments. It works with CTC or RNN-T decoding.
+3. **Hotword retrieval and calibration for large vocabularies.** Kong et al. (`arXiv:2512.21828`) retrieve the top $K$ candidates with GLCLAP and place them in the prompt. Their method, labeled GRPO, rewards both hotword matching and overall transcription accuracy. Chapter 13 and Appendix C `§23.1` cover reinforcement learning. **Streaming CTC word spotting** (`arXiv:2605.18222`) instead carries unfinished keyword paths across chunks and commits only stable segments. It works with CTC or RNN-T decoding.
 
 <a name="sec-4-2-3"></a>
 
@@ -607,7 +607,7 @@ Source transcripts are used in two main ways. Du et al. (`arXiv:2409.19510`) tra
 | **Canary-1B-v2** | NVIDIA, `arXiv:2509.14128` | 25 European languages ASR + AST | 1B FastConformer + Transformer trained on **Granary** (`2505.13404`) plus additional data including human annotations; **CC-BY-4.0** commercial-OK |
 | **StreamSpeech** | ICT CAS, `arXiv:2406.03049` | Streaming ASR + simultaneous S2TT & S2ST | Multi-task two-stage joint learning of translation content and read/write policies, synchronously emitting source text, target text, and target units |
 | **Kyutai Hibiki** | Kyutai, `arXiv:2502.03382` | Real-time voice-preserving S2ST | **Delayed Streams Modeling (DSM)**: a single Transformer steps source audio, target-text CoT, and target audio at $80\ \mathrm{ms}$ Mimi frames on edge hardware |
-| **Hibiki-Zero** | Kyutai, [`arXiv:2602.11072`](https://arxiv.org/abs/2602.11072v2) | Five simultaneous translation tasks into English | Sentence-aligned training teaches translation. GRPO then reduces lag while preserving translation quality, without word alignments. Evaluate voice transfer separately. See Chapter 10 for training |
+| **Hibiki-Zero** | Kyutai, [`arXiv:2602.11072`](https://arxiv.org/abs/2602.11072v2) | Five simultaneous translation tasks into English | Sentence-aligned training teaches translation. GRPO then reduces lag while preserving translation quality, without word alignments. Evaluate voice transfer separately. See Chapter 13 for training |
 | **Seed-LiveInterpret 2.0** | ByteDance, `arXiv:2507.17527` | ZH↔EN duplex voice-cloned SI | Combines large-scale pretraining with reinforcement learning. The abstract reports a roughly 70% reduction in average cloned-speech latency from nearly 10 s to about 3 s, with human-rated correctness above 70% in complex scenarios. Table 1 reports RealSI end-to-end Speech-to-Speech Length-Adaptive Average Lagging (FLAL) of 2.71 s for ZH→EN and 2.34 s for EN→ZH |
 
 Tan et al. (`arXiv:2610.35042`) named their method **SimPOTrans** in version 1 and **SimEvolve** in version 2. It uses two stages of reinforcement learning to adapt offline speech translation models to simultaneous translation. The earlier name is distinct from the text preference optimization method SimPO.
@@ -624,7 +624,7 @@ $$\rho_{\mathrm{iso}} = \frac{D_{\mathrm{tgt}}}{D_{\mathrm{src}}} \in [1 - \delt
 
 Take English-to-German dubbing as a concrete case: `"No smoking"` takes just 3 syllables ($D_{\mathrm{src}}\approx 0.7\ \mathrm{s}$), whereas literal German `"Rauchen verboten"` expands to 5 syllables ($D_{\mathrm{tgt}}\approx 1.2\ \mathrm{s}$), blowing the ratio up to $\rho_{\mathrm{iso}}=1.71$.
 
-Hitting the $\pm 10\%$ window coordinates three stages. First, translation models condition on **verbosity control tokens** so expansive languages pick tighter phrasing. Second, pause projection aligns phrasing to internal visual pauses exceeding $300\ \mathrm{ms}$. Third, synthesis invokes explicit duration-controlled TTS (such as IndexTTS 2 in Chapter 5 `§5.1.2` and lip-sync pipelines in Chapter 18), keeping residual tempo warping natural without pitch distortion.
+Hitting the $\pm 10\%$ window coordinates three stages. First, translation models condition on **verbosity control tokens** so expansive languages pick tighter phrasing. Second, pause projection aligns phrasing to internal visual pauses exceeding $300\ \mathrm{ms}$. Third, synthesis invokes explicit duration-controlled TTS (such as IndexTTS 2 in Chapter 5 `§5.1.2` and lip-sync pipelines in Chapter 19), keeping residual tempo warping natural without pitch distortion.
 
 **2. Cross-Lingual Zero-Shot Cloning and Accent Leakage**. An English rendition of a Mandarin prompt can preserve the speaker’s voice but misplace stress. Changing the reference may improve rhythm while shifting timbre. [S2ST-VoiceEval](https://huggingface.co/liangwenrui/S2ST-VoiceEval) scores speaker similarity between source and translated speech. Hold two renditions fixed, then repeat the comparison using a target-language recording of the same speaker. If the ranking reverses, report both conditions and ask bilingual listeners to judge timbre and accent separately.
 
@@ -803,7 +803,7 @@ The table below organizes all $20$ exercises into a **4-tier progressive roadmap
 <summary>💡 Hint</summary>
 
 - **Intuition**: With normalization off, split strictly on whitespace and keep casing plus attached punctuation—`"Hello,"` and `"hello"` count as different words.
-- **Common Pitfall**: Do not include the sentence-final period in the 8-character CER denominator $N$; compare with the multi-normalizer traps in Chapter 14 `E14-01`.
+- **Common Pitfall**: Do not include the sentence-final period in the 8-character CER denominator $N$; compare with the multi-normalizer traps in Chapter 15 `E15-01`.
 
 </details>
 

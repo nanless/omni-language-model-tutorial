@@ -989,10 +989,10 @@ const Lab2 = (function () {
     document.getElementById("mathBody").innerHTML = zh
       ? `<p>• <b>步数公式</b>：Flatten <code>S = Q·T</code>；Parallel / Moshi 主干 <code>S = T</code>；Delay <code>S = T + Q - 1</code>；TMRoPE <code>S = T_aud + N_vid·P + L_txt</code>（其中 <code>P=64</code> 合并视觉块，对比未合并 <code>P=256</code> 块大幅压缩）。</p>
          <p>• <b>KV 显存公式</b>：<code>KV_bytes = 2 · L · B · H_kv · S · d_h · b</code>。本页默认 <code>L=32, H_kv=8 (GQA-4), d_h=128, B=1, b=2 (BF16)</code>，单步精确占 <code>131,072 B = 0.125 MiB</code>（若为 <code>H_kv=32</code> 标准 MHA 则为 <code>0.50 MiB/步</code>）。</p>
-         <p>• <b>两代 3D TMRoPE 时钟演进（Ch 5 §6.3.2）</b>：Qwen2.5-Omni 基准采用 <code>40 ms</code> 挂钟（<code>[16, 24, 24]</code> 连续分块 + <code>2 s</code> 块交错）；Qwen3-Omni 升级为 <code>80 ms</code> 挂钟（<code>[24, 20, 20]</code> 频段交错 + 废除固定 <code>2 s</code> 分块，<code>12.5 Hz</code> AuT <code>Δp_t = 1</code>，视觉采用 <code>SigLIP2-So400m</code>）。</p>`
+         <p>• <b>两代 3D TMRoPE 时钟演进（第 6 章 §6.3.2）</b>：Qwen2.5-Omni 基准采用 <code>40 ms</code> 挂钟（<code>[16, 24, 24]</code> 连续分块 + <code>2 s</code> 块交错）；Qwen3-Omni 升级为 <code>80 ms</code> 挂钟（<code>[24, 20, 20]</code> 频段交错 + 废除固定 <code>2 s</code> 分块，<code>12.5 Hz</code> AuT <code>Δp_t = 1</code>，视觉采用 <code>SigLIP2-So400m</code>）。</p>`
       : `<p>• <b>Step Counts</b>: Flatten <code>S = Q*T</code>; Parallel / Moshi Temporal <code>S = T</code>; Delay <code>S = T + Q - 1</code>; TMRoPE <code>S = T_aud + N_vid*P + L_txt</code> (<code>P=64</code> merged patches vs. <code>P=256</code> unmerged AV baseline).</p>
          <p>• <b>KV Memory</b>: <code>KV_bytes = 2 * L * B * H_kv * S * d_h * b</code>. Default uses <code>L=32, H_kv=8 (GQA-4), d_h=128, B=1, b=2 (BF16)</code> = exact <code>131,072 B = 0.125 MiB/step</code> (4x higher = <code>0.50 MiB/step</code> for 32-head MHA).</p>
-         <p>• <b>Two-Gen 3D TMRoPE Clocks (Ch 5 §6.3.2)</b>: Qwen2.5-Omni baseline uses a <code>40 ms</code> tick (contiguous <code>[16, 24, 24]</code> + <code>2 s</code> chunks); Qwen3-Omni upgrades to an <code>80 ms</code> tick (interleaved <code>[24, 20, 20]</code>, chunk-free, <code>12.5 Hz</code> AuT <code>Delta p_t = 1</code>, <code>SigLIP2-So400m</code> vision).</p>`;
+         <p>• <b>Two-Gen 3D TMRoPE Clocks (Ch 6 §6.3.2)</b>: Qwen2.5-Omni baseline uses a <code>40 ms</code> tick (contiguous <code>[16, 24, 24]</code> + <code>2 s</code> chunks); Qwen3-Omni upgrades to an <code>80 ms</code> tick (interleaved <code>[24, 20, 20]</code>, chunk-free, <code>12.5 Hz</code> AuT <code>Delta p_t = 1</code>, <code>SigLIP2-So400m</code> vision).</p>`;
 
     drawCanvas(m);
   }

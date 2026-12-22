@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="3cdbf1bf7d35">
+<meta name="tutorial-source-digest" content="27f552c2a9c7">
 <title>Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -834,38 +834,44 @@ window.MathJax = {
 <li><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
 </li>
 </ul>
-<div class="nav-part">Part III · Training, Full-Duplex Dialogue &amp; Production</div><ul class="nav-list">
-<li><a href="09_data-engineering-and-multimodal-pretraining.html">Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+<div class="nav-part">Part III: Real-Time Full-Duplex Dialogue &amp; End-to-End Voice Agents</div><ul class="nav-list">
+<li><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
 </li>
-<li><a href="10_sft-preference-and-audio-rl.html">Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
-</li>
-<li><a href="11_full-duplex-dialogue.html">Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
-</li>
-<li><a href="12_voice-agent-engineering.html">Chapter 12: End-to-End Voice Agent Engineering &amp; Economics</a>
-</li>
-<li><a href="13_streaming-serving-edge.html">Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge</a>
-</li>
-<li><a href="14_evaluation-benchmarks-selection.html">Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+<li><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
 </li>
 </ul>
-<div class="nav-part">Part IV · Frontier Extension Topics</div><ul class="nav-list">
-<li><a href="15_spatial-array-enhancement-bridge.html">Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+<div class="nav-part">Part IV: Data Engineering, Multimodal Alignment &amp; Audio RL</div><ul class="nav-list">
+<li><a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
 </li>
-<li><a href="16_continuous-and-diffusion-audio-lm.html">Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+<li><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
 </li>
-<li><a href="17_safety-watermarking-privacy.html">Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy</a>
-</li>
-<li><a href="18_embodied-av-avatars-gui-agents.html">Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
-</li>
-<li><a href="19_clinical-neuro-and-scientific-acoustics.html">Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+<li><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
 </li>
 </ul>
-<div class="nav-part">Part V · Appendix Toolbox</div><ul class="nav-list">
-<li><a href="20_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
+<div class="nav-part">Part V: Production Serving, Evaluation Sign-Off &amp; Safety Governance</div><ul class="nav-list">
+<li><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
 </li>
-<li><a href="21_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+<li><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
 </li>
-<li><a href="22_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+<li><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+</li>
+</ul>
+<div class="nav-part">Part VI: Frontier Architectures &amp; Cross-Disciplinary Extensions</div><ul class="nav-list">
+<li><a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</li>
+<li><a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+</li>
+<li><a href="19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+</li>
+<li><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+</li>
+</ul>
+<div class="nav-part">Appendices &amp; On-Demand Reference</div><ul class="nav-list">
+<li><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
+</li>
+<li><a href="22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+</li>
+<li><a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
 </li>
 </ul>
 <div class="nav-part">Layer-2 Source Handbooks</div><ul class="nav-list">
@@ -1509,7 +1515,7 @@ $$</p>
 \mathcal{L}_{\mathrm{EAT}} = \mathcal{L}_{\mathrm{frame}}\!\left(\hat{\mathbf{h}}_{\mathcal{M}}^{\mathrm{stu}},\; \bar{\mathbf{h}}_{\mathcal{M}}^{\mathrm{tea}}\right) + \mathcal{L}_{\mathrm{utt}}\!\left(\hat{\mathbf{g}}^{\mathrm{stu}},\; \bar{\mathbf{g}}^{\mathrm{tea}}\right)
 \tag{2-25}
 $$</p>
-<p>Following the same latent-prediction philosophy, <strong>Audio-JEPA</strong> (<code>arXiv:2507.02915</code>) runs joint-embedding prediction on Mel patches, while <strong>WavJEPA</strong> (<code>arXiv:2509.23238</code>) predicts semantic latents directly on raw waveforms without losing phase. The compact table below indexes key general-audio and music extensions (linked to Chapters 7, 8, and 14):</p>
+<p>Following the same latent-prediction philosophy, <strong>Audio-JEPA</strong> (<code>arXiv:2507.02915</code>) runs joint-embedding prediction on Mel patches, while <strong>WavJEPA</strong> (<code>arXiv:2509.23238</code>) predicts semantic latents directly on raw waveforms without losing phase. The compact table below indexes key general-audio and music extensions (linked to Chapters 7, 8, and 15):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Domain Extension Encoder / Core Design Highlight)"><table>
 <thead>
 <tr>
@@ -1527,7 +1533,7 @@ $$</p>
 <tr>
 <td><strong>CLAP</strong></td>
 <td>Dual-tower audio–text contrastive alignment</td>
-<td>Zero-shot audio retrieval &amp; evaluation metrics (Ch. 7, 14)</td>
+<td>Zero-shot audio retrieval &amp; evaluation metrics (Ch. 7, 15)</td>
 </tr>
 <tr>
 <td><strong>MERT / MusicFM / MuQ</strong></td>
@@ -1720,7 +1726,7 @@ $$</p>
 <li><strong>Note the extremes</strong>: Staying at $25\text{–}50\ \mathrm{Hz}$ preserves fine acoustic detail at steep KV cost; pushing down to <code>6.25 Hz</code> (Ultravox and Qwen3.5-Omni) maximizes context length at the price of a $160\ \mathrm{ms}$ frame-buffering hop.</li>
 </ol>
 <blockquote>
-<p><strong>Omni Vision-Audio Bridge: Joining Audio Encoders with Vision Encoders (SigLIP 2 / Qwen-ViT)</strong>. In full omni-modal LLMs, these $12.5\text{–}25\ \mathrm{Hz}$ audio encoders run side by side with dynamic-resolution vision encoders—<strong>Qwen-ViT</strong> in Qwen2.5-Omni (<code>arXiv:2503.20215</code>), and the Qwen3-VL vision encoder initialized from <strong>SigLIP 2</strong> (<code>SigLIP2-So400m</code>, originally about <code>400M</code>, <code>arXiv:2502.14786</code>) in <strong>Qwen3-Omni</strong> (<code>arXiv:2509.17765</code>, Chapter 6 Figure 102). Qwen3-Omni reports about <code>543M</code> parameters for its vision encoder. MiniCPM-o 4.5 uses a SigLIP ViT. Gemma 4 configurations vary, with no separate vision encoder in the 12B model. Token densities differ dramatically: spoken text runs at ~$2.5\text{–}4\ \mathrm{tok/s}$, low-rate audio at $12.5\text{–}25\ \mathrm{tok/s}$, and $2\ \mathrm{fps}$ spatially merged video at $130\text{–}500\ \mathrm{tok/s}$. Chapter 6 §6.3 derives 3D TMRoPE alignment, and Chapter 9 §9.4 covers multimodal gradient balancing.</p>
+<p><strong>Omni Vision-Audio Bridge: Joining Audio Encoders with Vision Encoders (SigLIP 2 / Qwen-ViT)</strong>. In full omni-modal LLMs, these $12.5\text{–}25\ \mathrm{Hz}$ audio encoders run side by side with dynamic-resolution vision encoders—<strong>Qwen-ViT</strong> in Qwen2.5-Omni (<code>arXiv:2503.20215</code>), and the Qwen3-VL vision encoder initialized from <strong>SigLIP 2</strong> (<code>SigLIP2-So400m</code>, originally about <code>400M</code>, <code>arXiv:2502.14786</code>) in <strong>Qwen3-Omni</strong> (<code>arXiv:2509.17765</code>, Chapter 6 Figure 102). Qwen3-Omni reports about <code>543M</code> parameters for its vision encoder. MiniCPM-o 4.5 uses a SigLIP ViT. Gemma 4 configurations vary, with no separate vision encoder in the 12B model. Token densities differ dramatically: spoken text runs at ~$2.5\text{–}4\ \mathrm{tok/s}$, low-rate audio at $12.5\text{–}25\ \mathrm{tok/s}$, and $2\ \mathrm{fps}$ spatially merged video at $130\text{–}500\ \mathrm{tok/s}$. Chapter 6 §6.3 derives 3D TMRoPE alignment, and Chapter 11 §11.4 covers multimodal gradient balancing.</p>
 </blockquote>
 <hr />
 <h2 id="sec-2-5">2.5 Failure Boundaries, Encoder Selection, and 16 Exercises (E02-01 to E02-16)</h2>
@@ -1736,7 +1742,7 @@ $$</p>
 <li><strong>CIF inference length-scaling mismatch</strong>: Running unconstrained CIF on noisy audio or long silences lets tiny positive biases in $\alpha_t$ accumulate past $\beta_{\mathrm{cif}}$, firing hallucinated ghost tokens.</li>
 </ol>
 <h3 id="sec-2-5-2">2.5.2 Engineering Selection Matrix: Pairing Encoders and Adapters Across Scenarios</h3>
-<p>Combining the math and cost ledgers from §§2.1–2.4, the matrix below provides recommended starting pairings for five representative workloads (quantitative benchmarks and evaluation protocols reside in Chapter 14):</p>
+<p>Combining the math and cost ledgers from §§2.1–2.4, the matrix below provides recommended starting pairings for five representative workloads (quantitative benchmarks and evaluation protocols reside in Chapter 15):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Target Application / Recommended Front-End &amp; Encoder)"><table>
 <thead>
 <tr>
@@ -1767,14 +1773,14 @@ $$</p>
 <td>Voxtral Realtime causal encoder / causal FastConformer</td>
 <td><code>4×</code> Frame-Stack MLP (<code>1280×4→3072</code>) / causal Strided Conv</td>
 <td>12.5 Hz (80 ms)</td>
-<td>Timestamp a stack at its final frame to avoid lookahead. See Chapters 11–12 for duplex scheduling.</td>
+<td>Timestamp a stack at its final frame to avoid lookahead. See Chapters 9–10 for duplex scheduling.</td>
 </tr>
 <tr>
 <td><strong>Ultra-long audio QA (10 min to multi-hour)</strong></td>
 <td>AuT dynamic window / sliding CLAP / chunked Whisper</td>
 <td>High-ratio MLP ($r=8$) / Window Q-Former / XATTN-Dense</td>
 <td>2.9–6.25 Hz</td>
-<td>Controls KV cache and quadratic attention blow-up; serving optimizations in Chapter 13</td>
+<td>Controls KV cache and quadratic attention blow-up; serving optimizations in Chapter 14</td>
 </tr>
 <tr>
 <td><strong>Semantic teacher for discrete audio codecs</strong></td>
@@ -2202,7 +2208,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="01_problem-definition.html">← Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>3cdbf1bf7d35</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>27f552c2a9c7</code></div>
     </footer>
   </main>
   </div>

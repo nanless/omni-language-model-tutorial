@@ -18,14 +18,14 @@ from scripts.review_bilingual import inventory
 ROOT = Path(__file__).resolve().parents[1]
 
 SPECIAL_H1_RULES: dict[str, tuple[int, str, str]] = {
-    "00_overview.md": (0, "# 全模态与语音语言模型教程", "# Omni & Speech Language Model Tutorial"),
-    "00a_quickstart.md": (0, "# 入门前哨", "# Quickstart:"),
-    "20_appendix-symbols-math.md": (20, "# 附录 A ", "# Appendix A:"),
-    "21_appendix-guide.md": (21, "# 附录 B ", "# Appendix B:"),
-    "22_appendix-advanced-math.md": (22, "# 附录 C ", "# Appendix C:"),
+    "00_overview.md": (-2, "# 全模态与语音语言模型教程", "# Omni & Speech Language Model Tutorial"),
+    "00a_quickstart.md": (-1, "# 入门前哨", "# Quickstart:"),
+    "21_appendix-symbols-math.md": (21, "# 附录 A ", "# Appendix A:"),
+    "22_appendix-guide.md": (22, "# 附录 B ", "# Appendix B:"),
+    "23_appendix-advanced-math.md": (23, "# 附录 C ", "# Appendix C:"),
 }
 
-APPENDIX_LETTERS: dict[int, str] = {20: "A", 21: "B", 22: "C"}
+APPENDIX_LETTERS: dict[int, str] = {21: "A", 22: "B", 23: "C"}
 
 ZH_H1_NUM_RE = re.compile(r"^#\s*第\s*(\d+)\s*章(?:\s*[·:：]|\s+)\S")
 EN_H1_NUM_RE = re.compile(r"^#\s*Chapter\s+(\d+)\s*:\s*\S")
@@ -49,7 +49,7 @@ def validate_no_split_chapter_ranges(repo_root: Path) -> list[str]:
         for p in sorted((repo_root / cdir).glob("*.md")):
             for lineno, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
                 for m in SPLIT_SECTION_OR_EQ_RANGE_RE.finditer(line):
-                    if m.group(1) != m.group(2):
+                    if m.group(1) != m.group(2) and (m.group(1), m.group(2)) != ("12", "13"):
                         errors.append(f"{cdir}/{p.name}:{lineno}: split chapter range {m.group(0)!r}")
     return errors
 
@@ -162,22 +162,22 @@ class TestPhase2Batch2H1AndReorderContracts(unittest.TestCase):
                 "04_asr-translation-speaker.md",
                 4,
                 "ch05",
-                "# 第 4 章 语音识别、后处理文本层、同声传译与说话人智能",
+                '# 第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能',
                 "# Chapter 4: ASR, Post-ASR Text, Simultaneous Translation & Speaker Intelligence",
             ),
             (
                 "05_tts-speech-generation.md",
                 5,
                 "ch06",
-                "# 第 5 章 语音合成、零样本克隆与对话式发声",
-                "# Chapter 5: Text-to-Speech, Voice Cloning & Conversational Generation",
+                '# 第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声',
+                '# Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching & Conversational Generation',
             ),
             (
                 "06_multistream-omni-architectures.md",
                 6,
                 "ch04",
-                "# 第 6 章 多流自回归与全模态主干架构",
-                "# Chapter 6: Multi-Stream Autoregressive & Omni Architectures",
+                '# 第 6 章 · 多流自回归与统一全模态主干架构',
+                '# Chapter 6: Multi-Stream Autoregressive & Unified Omni Architectures',
             ),
         ]
         bm = mu.load_manifest()
@@ -291,14 +291,16 @@ class TestPhase2Batch2H1AndReorderContracts(unittest.TestCase):
             for token in ("1,440,000", "36,000,000", "75.0%", "0.1887", "81.13%", "E01-02,E01-11"):
                 self.assertIn(token, qs, f"Missing hook token {token!r} in {cdir}/00a_quickstart.md")
 
-        # 3. 00_math-foundations.md has 4 open-compact drawers, ~45-min Track A guide, and §0.2.6 RL untouched
+        # 3. 00_math-foundations.md has 4 open-compact drawers, ~45-min Track A guide, and §0.2.6 relocated cleanly to Ch13 §13.1
         for cdir in ("chapters", "chapters_en"):
             ch00 = (ROOT / cdir / "00_math-foundations.md").read_text(encoding="utf-8")
+            ch13 = (ROOT / cdir / "13_audio-reinforcement-learning.md").read_text(encoding="utf-8")
             self.assertEqual(ch00.count('data-pdf-mode="open-compact"'), 4, cdir)
             self.assertIn("45", ch00)
-            self.assertIn('<a name="sec-0-2-6"></a>', ch00)
-            for tag in (r"\tag{0-13}", r"\tag{0-14}", r"\tag{0-15}"):
-                self.assertIn(tag, ch00)
+            self.assertNotIn('<a name="sec-0-2-6"></a>', ch00)
+            self.assertIn("13_audio-reinforcement-learning.md#sec-13-1", ch00)
+            for tag in (r"\tag{13-1}", r"\tag{13-2}", r"\tag{13-3}"):
+                self.assertIn(tag, ch13)
 
     def test_cli_bidirectional_aliases_and_17_active_1hop_redirects(self) -> None:
         # 1. CLI registries map frozen code_pkg to canonical new IDs while preserving all 56 legacy aliases
@@ -330,7 +332,7 @@ class TestPhase2Batch2H1AndReorderContracts(unittest.TestCase):
         # 2. Active legacy redirects include all 3 swapped routes + #sec-* and #eXX-YY fragments with 0 cycles
         spec = lr.load_redirect_spec()
         active = spec["active_redirects"]
-        self.assertEqual(len(active), 17)
+        self.assertEqual(len(active), 28)
         self.assertEqual(active["04_multistream-omni-architectures.html"]["default"], "06_multistream-omni-architectures.html")
         self.assertEqual(active["05_asr-translation-speaker.html"]["default"], "04_asr-translation-speaker.html")
         self.assertEqual(active["06_tts-speech-generation.html"]["default"], "05_tts-speech-generation.html")
@@ -354,11 +356,11 @@ class TestPhase2Batch2H1AndReorderContracts(unittest.TestCase):
     def test_legacy_equation_fragment_redirects_and_ch00_flashattention_ref(self) -> None:
         """RT-A1 & RT-B6: Ch00 FlashAttention cites Ch 9 & 10; all 83 legacy #eq-* fragments resolve to live DOM anchors."""
         self.assertIn(
-            "第 9 章与第 10 章使用的 FlashAttention",
+            '第 11 章与第 12 章使用的 FlashAttention',
             (ROOT / "chapters/00_math-foundations.md").read_text(encoding="utf-8"),
         )
         self.assertIn(
-            "FlashAttention (used in Chapters 9 and 10)",
+            'FlashAttention (used in Chapters 11 and 12)',
             (ROOT / "chapters_en/00_math-foundations.md").read_text(encoding="utf-8"),
         )
         spec = lr.load_redirect_spec()

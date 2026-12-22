@@ -173,7 +173,7 @@ class TestServingAndMetrics(unittest.TestCase):
     def test_guidance_points_to_adjacent_figure(self):
         root = Path(__file__).resolve().parents[1]
         for folder in ("chapters","chapters_en"):
-            lines = next((root/folder).glob("13_*.md")).read_text().splitlines()
+            lines = next((root/folder).glob("14_*.md")).read_text().splitlines()
             pairs = []
             for i,line in enumerate(lines):
                 number = re.search(r"/fig(6[123])_",line)

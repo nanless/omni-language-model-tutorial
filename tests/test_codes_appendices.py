@@ -139,7 +139,7 @@ class TestAppendixANumericalTraps(unittest.TestCase):
         rep = verify_app_a()
         elapsed = time.perf_counter() - t0
         self.assertEqual(rep["count"], 15)
-        self.assertEqual(set(rep["results"].keys()), {f"E20-{i:02d}" for i in range(1, 16)})
+        self.assertEqual(set(rep["results"].keys()), {f"E21-{i:02d}" for i in range(1, 16)})
         self.assertLess(elapsed, 0.4)
 
 
@@ -187,17 +187,17 @@ class TestAppendixBTriageAndCapstones(unittest.TestCase):
         rep = verify_app_b()
         elapsed = time.perf_counter() - t0
         self.assertEqual(rep["count"], 8)
-        self.assertEqual(set(rep["results"].keys()), {f"E21-{i:02d}" for i in range(1, 9)})
+        self.assertEqual(set(rep["results"].keys()), {f"E22-{i:02d}" for i in range(1, 9)})
         self.assertLess(elapsed, 0.4)
 
         # Spot-check analytical identities inside the 8 multi-layer fault-triage cards
         r = rep["results"]
-        self.assertEqual(r["E21-01"]["layer"], "L1_ACOUSTIC_CLIENT")
-        self.assertAlmostEqual(r["E21-04"]["grpo_collapse_p95_pct"], (0.95 ** 8 + 0.05 ** 8) * 100.0, places=2)
-        self.assertAlmostEqual(r["E21-05"]["phantom_unplayed_ratio"], 1.0 - 0.15, places=6)
-        self.assertAlmostEqual(r["E21-08"]["self_hosted_breakeven_min_mo"], 18000.0 / (0.045 - 0.005), places=1)
-        self.assertEqual(r["E21-08"]["six_layer_triage_accuracy"], 1.0)
-        self.assertEqual(r["E21-08"]["six_layer_cases_passed"], 12)
+        self.assertEqual(r["E22-01"]["layer"], "L1_ACOUSTIC_CLIENT")
+        self.assertAlmostEqual(r["E22-04"]["grpo_collapse_p95_pct"], (0.95 ** 8 + 0.05 ** 8) * 100.0, places=2)
+        self.assertAlmostEqual(r["E22-05"]["phantom_unplayed_ratio"], 1.0 - 0.15, places=6)
+        self.assertAlmostEqual(r["E22-08"]["self_hosted_breakeven_min_mo"], 18000.0 / (0.045 - 0.005), places=1)
+        self.assertEqual(r["E22-08"]["six_layer_triage_accuracy"], 1.0)
+        self.assertEqual(r["E22-08"]["six_layer_cases_passed"], 12)
 
 
 class TestAppendixCGate3Proofs(unittest.TestCase):
@@ -258,7 +258,7 @@ class TestAppendixCGate3Proofs(unittest.TestCase):
         t0 = time.perf_counter()
         rep = verify_app_c()
         elapsed = time.perf_counter() - t0
-        self.assertEqual(set(rep["sections"].keys()), {"22.1", "22.2", "22.3", "22.4", "22.5", "22.6"})
+        self.assertEqual(set(rep["sections"].keys()), {"23.1", "23.2", "23.3", "23.4", "23.5", "23.6"})
         self.assertLess(elapsed, 0.5)
 
 

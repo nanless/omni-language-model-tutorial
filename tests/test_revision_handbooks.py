@@ -145,7 +145,7 @@ class TestCapstone(unittest.TestCase):
                              dict(kept=2, quality=1, license=1, eval_leak=1, dup=1))
             # Feed the published chapter example directly into the handbook.
             directory = "chapters_en" if guide.name == "research_en" else "chapters"
-            chapter = next((ROOT / directory).glob("09_*.md")).read_text(encoding="utf8")
+            chapter = next((ROOT / directory).glob("11_*.md")).read_text(encoding="utf8")
             block = next(b for b in re.findall(r"(?ms)^`{3}json\n(.*?)^`{3}", chapter)
                          if '"license_layers"' in b)
             valid = json.loads(block)["license_layers"]

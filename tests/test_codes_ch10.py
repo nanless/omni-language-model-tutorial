@@ -454,15 +454,15 @@ class TestCh11AllExperimentsRunner(unittest.TestCase):
         res = run_all_experiments()
         elapsed = time.perf_counter() - t0
         self.assertEqual(len(res), 18)
-        for i in range(1, 19):
-            self.assertIn(f"E10-{i:02d}", res)
+        for eid in [*(f"E12-{i:02d}" for i in range(1, 11)), *(f"E13-{i:02d}" for i in range(1, 9))]:
+            self.assertIn(eid, res)
         self.assertLess(elapsed, 0.5)
-        self.assertLess(res["E10-08"]["grad_fd_err"], 1e-8)
-        self.assertLess(res["E10-08"]["ref_limit_err"], 1e-12)
-        self.assertLess(res["E10-09"]["length_scale_invariance_err"], 1e-12)
-        self.assertLess(res["E10-10"]["grad_fd_max_err"], 1e-8)
-        self.assertLess(res["E10-14"]["soft_grad_fd_max_err"], 1e-8)
-        self.assertEqual(res["E10-15"]["semantic_grad_leakage"], 0.0)
+        self.assertLess(res["E12-08"]["grad_fd_err"], 1e-8)
+        self.assertLess(res["E12-08"]["ref_limit_err"], 1e-12)
+        self.assertLess(res["E12-09"]["length_scale_invariance_err"], 1e-12)
+        self.assertLess(res["E12-10"]["grad_fd_max_err"], 1e-8)
+        self.assertLess(res["E13-04"]["soft_grad_fd_max_err"], 1e-8)
+        self.assertEqual(res["E13-05"]["semantic_grad_leakage"], 0.0)
 
 
 if __name__ == "__main__":

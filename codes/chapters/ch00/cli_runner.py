@@ -1150,16 +1150,16 @@ class ExerciseSpec:
     @property
     def textbook_ids(self) -> tuple[str, ...]:
         """Resolve the book's exercise namespace without stealing a CLI alias."""
-        if self.id in {"E09-09", "E09-10", "E09-11", "E09-12"}:
+        if self.id in {"E11-09", "E11-10", "E11-11", "E11-12"}:
             return ()  # Additional lab-only exercises
-        if self.id.startswith("E21-"):
+        if self.id.startswith("E22-"):
             # Appendix B has four paired cards and four single-case cards.
             groups = ((1, 2), (3, 4), (5, 6), (7, 8), (9,), (10,), (11,), (12,))
             for number, cases in enumerate(groups, 1):
-                if self.id == f"E21-{number:02d}":
-                    return tuple(f"E21-{case:02d}" for case in cases)
-        if self.id.startswith("22."):
-            return tuple(alias for alias in self.aliases if alias.startswith("E22-"))
+                if self.id == f"E22-{number:02d}":
+                    return tuple(f"E22-{case:02d}" for case in cases)
+        if self.id.startswith("23."):
+            return tuple(alias for alias in self.aliases if alias.startswith("E23-"))
         return (self.id,)
 
     def title(self, lang: str = "zh") -> str:

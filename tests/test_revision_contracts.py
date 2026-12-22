@@ -58,7 +58,7 @@ class RevisionContracts(unittest.TestCase):
         timings = [(97, 4), (190, 5), (328, 5)]
         totals = [lm + decode for lm, decode in timings]
         for directory in ["chapters", "chapters_en"]:
-            source = next((ROOT / directory).glob("14_*.md")).read_text(encoding="utf-8")
+            source = next((ROOT / directory).glob("15_*.md")).read_text(encoding="utf-8")
             row = next(line for line in source.splitlines() if line.startswith("| **Qwen3-TTS-12Hz-1.7B**"))
             self.assertIn(f"{totals[0]} ms", row)
             self.assertIn(f"{totals[1]}/{totals[2]} ms", row)
@@ -69,10 +69,10 @@ class RevisionContracts(unittest.TestCase):
 
     def test_book_identifiers(self):
         ids = {item.id: item.textbook_ids for _, cli in suites() for item in cli.specs}
-        self.assertEqual(ids["E21-06"], ("E21-10",))
-        self.assertEqual(ids["22.1"], ("E22-01",))
-        self.assertEqual(ids["E09-12"], ())
-        self.assertEqual(expand_reference("Eq. 22-1..22-2"), {"22-1", "22-2"})
+        self.assertEqual(ids["E22-06"], ("E22-10",))
+        self.assertEqual(ids["23.1"], ("E23-01",))
+        self.assertEqual(ids["E11-12"], ())
+        self.assertEqual(expand_reference("Eq. 23-1..23-2"), {"23-1", "23-2"})
         for bad in ["Eq. 5-5-18", "Eq. 22-1..21-14"]:
             with self.assertRaises(ValueError):
                 expand_reference(bad)

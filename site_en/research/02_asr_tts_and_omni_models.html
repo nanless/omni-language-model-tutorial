@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="3cdbf1bf7d35">
+<meta name="tutorial-source-digest" content="27f552c2a9c7">
 <title>HB-02 · ASR, TTS &amp; Open-Weight Omni Inference · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -805,38 +805,44 @@ window.MathJax = {
 <li><a href="../08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
 </li>
 </ul>
-<div class="nav-part">Part III · Training, Full-Duplex Dialogue &amp; Production</div><ul class="nav-list">
-<li><a href="../09_data-engineering-and-multimodal-pretraining.html">Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+<div class="nav-part">Part III: Real-Time Full-Duplex Dialogue &amp; End-to-End Voice Agents</div><ul class="nav-list">
+<li><a href="../09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
 </li>
-<li><a href="../10_sft-preference-and-audio-rl.html">Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
-</li>
-<li><a href="../11_full-duplex-dialogue.html">Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
-</li>
-<li><a href="../12_voice-agent-engineering.html">Chapter 12: End-to-End Voice Agent Engineering &amp; Economics</a>
-</li>
-<li><a href="../13_streaming-serving-edge.html">Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge</a>
-</li>
-<li><a href="../14_evaluation-benchmarks-selection.html">Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+<li><a href="../10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
 </li>
 </ul>
-<div class="nav-part">Part IV · Frontier Extension Topics</div><ul class="nav-list">
-<li><a href="../15_spatial-array-enhancement-bridge.html">Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+<div class="nav-part">Part IV: Data Engineering, Multimodal Alignment &amp; Audio RL</div><ul class="nav-list">
+<li><a href="../11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
 </li>
-<li><a href="../16_continuous-and-diffusion-audio-lm.html">Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+<li><a href="../12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
 </li>
-<li><a href="../17_safety-watermarking-privacy.html">Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy</a>
-</li>
-<li><a href="../18_embodied-av-avatars-gui-agents.html">Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
-</li>
-<li><a href="../19_clinical-neuro-and-scientific-acoustics.html">Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+<li><a href="../13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
 </li>
 </ul>
-<div class="nav-part">Part V · Appendix Toolbox</div><ul class="nav-list">
-<li><a href="../20_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
+<div class="nav-part">Part V: Production Serving, Evaluation Sign-Off &amp; Safety Governance</div><ul class="nav-list">
+<li><a href="../14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
 </li>
-<li><a href="../21_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+<li><a href="../15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
 </li>
-<li><a href="../22_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+<li><a href="../16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+</li>
+</ul>
+<div class="nav-part">Part VI: Frontier Architectures &amp; Cross-Disciplinary Extensions</div><ul class="nav-list">
+<li><a href="../17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</li>
+<li><a href="../18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+</li>
+<li><a href="../19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+</li>
+<li><a href="../20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+</li>
+</ul>
+<div class="nav-part">Appendices &amp; On-Demand Reference</div><ul class="nav-list">
+<li><a href="../21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
+</li>
+<li><a href="../22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+</li>
+<li><a href="../23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
 </li>
 </ul>
 <div class="nav-part">Layer-2 Source Handbooks</div><ul class="nav-list">
@@ -1654,7 +1660,7 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
 <ul>
 <li><strong><a href="../06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Omni-Modal Architectures</a></strong> &amp; <strong><a href="../04_asr-translation-speaker.html">Chapter 4: Streaming ASR, Speech Translation &amp; Diarization</a></strong>: Thinker–Talker and streaming ASR stabilizer alignment appear in <a href="../../figures_en/fig28_ch05_post_asr_stabilizer.png"><code>fig28</code></a> and <a href="../../figures_en/fig105_concept_rnnt_lattice_stabilizer.png"><code>fig105</code></a>.</li>
 <li><strong><a href="../05_tts-speech-generation.html">Chapter 5: Neural TTS, Zero-Shot Cloning &amp; Flow Matching</a></strong> &amp; <strong><a href="../08_music-sfx-av-generation.html">Chapter 8: Music, SFX, AV Generation &amp; Separation</a></strong>: Masked OT-CFM and Sway-CFG sampling paths are illustrated in <a href="../../figures_en/fig147_concept_masked_otcfm_sway_cfg.png"><code>fig147</code></a>.</li>
-<li><strong><a href="../07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, Reasoning &amp; Event Grounding</a></strong> &amp; <strong><a href="../16_continuous-and-diffusion-audio-lm.html">Chapter 16: Continuous Latent &amp; Block-Diffusion Audio LMs</a></strong>: Inverted scaling and MGRD appear in <a href="../../figures_en/fig111_concept_inverted_scaling_mgrd.png"><code>fig111</code></a>, polyphonic counting blind spots in <a href="../../figures_en/fig161_ch07_event_counting_polyphonic_blindspot.png"><code>fig161</code></a>, and block-diffusion KV masks in <a href="../../figures_en/fig167_concept_block_diffusion_kv_masks.png"><code>fig167</code></a>.</li>
+<li><strong><a href="../07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, Reasoning &amp; Event Grounding</a></strong> &amp; <strong><a href="../17_continuous-and-diffusion-audio-lm.html">Chapter 17: Continuous Latent &amp; Block-Diffusion Audio LMs</a></strong>: Inverted scaling and MGRD appear in <a href="../../figures_en/fig111_concept_inverted_scaling_mgrd.png"><code>fig111</code></a>, polyphonic counting blind spots in <a href="../../figures_en/fig161_ch07_event_counting_polyphonic_blindspot.png"><code>fig161</code></a>, and block-diffusion KV masks in <a href="../../figures_en/fig167_concept_block_diffusion_kv_masks.png"><code>fig167</code></a>.</li>
 </ul>
 <hr />
 <h2 id="h2-references">References</h2>
@@ -1674,7 +1680,7 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>3cdbf1bf7d35</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>27f552c2a9c7</code></div>
     </footer>
   </main>
   </div>

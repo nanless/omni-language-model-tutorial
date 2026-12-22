@@ -237,8 +237,8 @@ def _ref_e09_06(*, gamma_dec: float = 0.85) -> dict[str, Any]:
 
 
 STUDENT_TASKS: dict[str, StudentTaskSpec] = {
-    "E09-02": StudentTaskSpec(
-        id="E09-02",
+    "E11-02": StudentTaskSpec(
+        id="E11-02",
         stub_file="codes/chapters/ch09/student/stubs.py",
         todo_fn_name="todo_e09_02_emilia_funnel",
         fn=_run_e09_02_student,
@@ -259,8 +259,8 @@ STUDENT_TASKS: dict[str, StudentTaskSpec] = {
         hint_zh="验证各阶段条件通过率 r_k 乘积与总时长留存率严格一致。",
         hint_en="Verify that the product of conditional stage pass ratios r_k equals overall hour survival.",
     ),
-    "E09-03": StudentTaskSpec(
-        id="E09-03",
+    "E11-03": StudentTaskSpec(
+        id="E11-03",
         stub_file="codes/chapters/ch09/student/stubs.py",
         todo_fn_name="todo_e09_03_minhash_lsh",
         fn=_run_e09_03_student,
@@ -281,8 +281,8 @@ STUDENT_TASKS: dict[str, StudentTaskSpec] = {
         hint_zh="使用 P_hit(s) = 1 - (1 - s^r)^b 计算理论命中概率与阈值 s* = (1/b)^(1/r)。",
         hint_en="Use P_hit(s) = 1 - (1 - s^r)^b for hit probabilities and s* = (1/b)^(1/r) for the inflection point.",
     ),
-    "E09-06": StudentTaskSpec(
-        id="E09-06",
+    "E11-06": StudentTaskSpec(
+        id="E11-06",
         stub_file="codes/chapters/ch09/student/stubs.py",
         todo_fn_name="todo_e09_06_collapse_evolution",
         fn=_run_e09_06_student,

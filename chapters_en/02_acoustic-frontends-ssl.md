@@ -546,12 +546,12 @@ $$
 \tag{2-25}
 $$
 
-Following the same latent-prediction philosophy, **Audio-JEPA** (`arXiv:2507.02915`) runs joint-embedding prediction on Mel patches, while **WavJEPA** (`arXiv:2509.23238`) predicts semantic latents directly on raw waveforms without losing phase. The compact table below indexes key general-audio and music extensions (linked to Chapters 7, 8, and 14):
+Following the same latent-prediction philosophy, **Audio-JEPA** (`arXiv:2507.02915`) runs joint-embedding prediction on Mel patches, while **WavJEPA** (`arXiv:2509.23238`) predicts semantic latents directly on raw waveforms without losing phase. The compact table below indexes key general-audio and music extensions (linked to Chapters 7, 8, and 15):
 
 | Domain Extension Encoder | Core Design Highlight | Target Workload & Chapter Pointer |
 |---|---|---|
 | **Dasheng (1.2B)** | Large-scale general-audio MAE scaling | General soundscapes & DashengTokenizer (Ch. 3) |
-| **CLAP** | Dual-tower audio–text contrastive alignment | Zero-shot audio retrieval & evaluation metrics (Ch. 7, 14) |
+| **CLAP** | Dual-tower audio–text contrastive alignment | Zero-shot audio retrieval & evaluation metrics (Ch. 7, 15) |
 | **MERT / MusicFM / MuQ** | CQT music theory + RVQ / BEST-RQ / Mel-RVQ | Harmony, rhythm & full-song music understanding (Ch. 8) |
 | **CLaMP 2 / CLaMP 3** | Unified audio, MIDI, sheet music & 100+ language space | Cross-modal symbolic-and-waveform music retrieval (Ch. 8) |
 
@@ -740,7 +740,7 @@ Under gated cross-attention, backbone self-attention KV cache is **completely in
 2. **Spot the green "$12.5\ \mathrm{Hz}$ streaming omni sweet spot"**: Whether via native $8\times$ front-end convolutions (Qwen3-Omni AuT, Phi-4-Multimodal, FastConformer / Parakeet) or a $50\ \mathrm{Hz}$ causal attention trunk plus $4\times$ frame-stacking MLP (Voxtral Realtime), blue interface bars converge cleanly on **`12.5 Hz` ($80\ \mathrm{ms}$/frame)**.
 3. **Note the extremes**: Staying at $25\text{–}50\ \mathrm{Hz}$ preserves fine acoustic detail at steep KV cost; pushing down to `6.25 Hz` (Ultravox and Qwen3.5-Omni) maximizes context length at the price of a $160\ \mathrm{ms}$ frame-buffering hop.
 
-> **Omni Vision-Audio Bridge: Joining Audio Encoders with Vision Encoders (SigLIP 2 / Qwen-ViT)**. In full omni-modal LLMs, these $12.5\text{–}25\ \mathrm{Hz}$ audio encoders run side by side with dynamic-resolution vision encoders—**Qwen-ViT** in Qwen2.5-Omni (`arXiv:2503.20215`), and the Qwen3-VL vision encoder initialized from **SigLIP 2** (`SigLIP2-So400m`, originally about `400M`, `arXiv:2502.14786`) in **Qwen3-Omni** (`arXiv:2509.17765`, Chapter 6 Figure 102). Qwen3-Omni reports about `543M` parameters for its vision encoder. MiniCPM-o 4.5 uses a SigLIP ViT. Gemma 4 configurations vary, with no separate vision encoder in the 12B model. Token densities differ dramatically: spoken text runs at ~$2.5\text{–}4\ \mathrm{tok/s}$, low-rate audio at $12.5\text{–}25\ \mathrm{tok/s}$, and $2\ \mathrm{fps}$ spatially merged video at $130\text{–}500\ \mathrm{tok/s}$. Chapter 6 §6.3 derives 3D TMRoPE alignment, and Chapter 9 §9.4 covers multimodal gradient balancing.
+> **Omni Vision-Audio Bridge: Joining Audio Encoders with Vision Encoders (SigLIP 2 / Qwen-ViT)**. In full omni-modal LLMs, these $12.5\text{–}25\ \mathrm{Hz}$ audio encoders run side by side with dynamic-resolution vision encoders—**Qwen-ViT** in Qwen2.5-Omni (`arXiv:2503.20215`), and the Qwen3-VL vision encoder initialized from **SigLIP 2** (`SigLIP2-So400m`, originally about `400M`, `arXiv:2502.14786`) in **Qwen3-Omni** (`arXiv:2509.17765`, Chapter 6 Figure 102). Qwen3-Omni reports about `543M` parameters for its vision encoder. MiniCPM-o 4.5 uses a SigLIP ViT. Gemma 4 configurations vary, with no separate vision encoder in the 12B model. Token densities differ dramatically: spoken text runs at ~$2.5\text{–}4\ \mathrm{tok/s}$, low-rate audio at $12.5\text{–}25\ \mathrm{tok/s}$, and $2\ \mathrm{fps}$ spatially merged video at $130\text{–}500\ \mathrm{tok/s}$. Chapter 6 §6.3 derives 3D TMRoPE alignment, and Chapter 11 §11.4 covers multimodal gradient balancing.
 
 ---
 
@@ -766,14 +766,14 @@ Before promoting any front-end or adapter from this chapter to production, audit
 
 ### 2.5.2 Engineering Selection Matrix: Pairing Encoders and Adapters Across Scenarios
 
-Combining the math and cost ledgers from §§2.1–2.4, the matrix below provides recommended starting pairings for five representative workloads (quantitative benchmarks and evaluation protocols reside in Chapter 14):
+Combining the math and cost ledgers from §§2.1–2.4, the matrix below provides recommended starting pairings for five representative workloads (quantitative benchmarks and evaluation protocols reside in Chapter 15):
 
 | Target Application | Recommended Front-End & Encoder | Recommended Adapter | Target Rate | Key Trade-Offs & Cross-Chapter Links |
 |---|---|---|---|---|
 | **High-accuracy multilingual ASR & LLM-ASR** | Whisper-v3-turbo / SenseVoice / FastConformer | Frame-Stack MLP ($r=4$ or $r=5$) or LFR | 10–16.7 Hz | Frame-aligned, simple and stable training; decoding & post-ASR in Chapter 4 |
 | **General audio understanding (speech + music + SFX)** | Qwen3-Omni AuT or Whisper + BEATs / EAT dual-path | Lightweight MLP / Strided Conv (or Window Q-Former for long clips) | 3–12.5 Hz | 2D spectrogram patches close polyphonic ambient blind spots; reasoning in Chapter 7 |
-| **Low-latency streaming ASR & full-duplex voice** | Voxtral Realtime causal encoder / causal FastConformer | `4×` Frame-Stack MLP (`1280×4→3072`) / causal Strided Conv | 12.5 Hz (80 ms) | Timestamp a stack at its final frame to avoid lookahead. See Chapters 11–12 for duplex scheduling. |
-| **Ultra-long audio QA (10 min to multi-hour)** | AuT dynamic window / sliding CLAP / chunked Whisper | High-ratio MLP ($r=8$) / Window Q-Former / XATTN-Dense | 2.9–6.25 Hz | Controls KV cache and quadratic attention blow-up; serving optimizations in Chapter 13 |
+| **Low-latency streaming ASR & full-duplex voice** | Voxtral Realtime causal encoder / causal FastConformer | `4×` Frame-Stack MLP (`1280×4→3072`) / causal Strided Conv | 12.5 Hz (80 ms) | Timestamp a stack at its final frame to avoid lookahead. See Chapters 9–10 for duplex scheduling. |
+| **Ultra-long audio QA (10 min to multi-hour)** | AuT dynamic window / sliding CLAP / chunked Whisper | High-ratio MLP ($r=8$) / Window Q-Former / XATTN-Dense | 2.9–6.25 Hz | Controls KV cache and quadratic attention blow-up; serving optimizations in Chapter 14 |
 | **Semantic teacher for discrete audio codecs** | Frozen WavLM, w2v-BERT 2.0 or SenseVoice | Layer-weighted fusion or a single layer | 25–50 Hz | Compare layers on held-out data for the target task. See Chapter 3 for distillation |
 
 <a name="sec-2-5-3"></a>

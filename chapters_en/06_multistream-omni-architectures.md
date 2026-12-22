@@ -1,4 +1,4 @@
-# Chapter 6: Multi-Stream Autoregressive & Omni Architectures
+# Chapter 6: Multi-Stream Autoregressive & Unified Omni Architectures
 
 🌐 [简体中文](../chapters/06_multistream-omni-architectures.md) ｜ **English**
 
@@ -135,7 +135,7 @@ Out-of-bounds indices map to `<BOS>` / `<PAD>` embeddings. Degenerate check: $\D
 
 #### 3. RQ-Transformer (Temporal–Depth Hierarchy) and Acoustic Delay $\Delta_{\mathrm{ac}}$
 
-Waiting $640\ \mathrm{ms}$ at $Q = 8$ is too sluggish for full-duplex dialogue. **Moshi** (`arXiv:2410.00037`; duplex state machines in Chapter 11) splits temporal and intra-frame depth modeling across an **RQ-Transformer** paired with time-aligned **Inner Monologue** text tokens $W_t$:
+Waiting $640\ \mathrm{ms}$ at $Q = 8$ is too sluggish for full-duplex dialogue. **Moshi** (`arXiv:2410.00037`; duplex state machines in Chapter 9) splits temporal and intra-frame depth modeling across an **RQ-Transformer** paired with time-aligned **Inner Monologue** text tokens $W_t$:
 
 1. **Temporal Transformer (once per frame)**: Sums all $17$ previous-frame embeddings (1 text + 8 system + 8 user codes) into a 7B trunk:
    $$\mathbf{e}_t^{\mathrm{in}} = \mathbf{E}_{\mathrm{txt}}(W_{t-1}) + \sum_{q=1}^{Q} \mathbf{E}_q^{(\mathrm{sys})}(\tilde{c}_{t-1,q}^{(\mathrm{sys})}) + \sum_{q=1}^{Q} \mathbf{E}_q^{(\mathrm{usr})}(\tilde{c}_{t-1,q}^{(\mathrm{usr})}), \qquad \mathbf{h}_t = \mathrm{TempTransformer}(\mathbf{e}_{1:t}^{\mathrm{in}}) \tag{6-8}$$
@@ -254,7 +254,7 @@ Zhipu AI's **GLM-4-Voice** (`arXiv:2412.02612`, `zai-org/GLM-4-Voice`) launched 
 
 $$\Delta T_{\mathrm{sem}} = \frac{2}{50/3\ \mathrm{Hz}} = 0.12\ \mathrm{s}, \qquad \Delta T_{\mathrm{ac}} = \frac{3}{25\ \mathrm{Hz}} = 0.12\ \mathrm{s} \tag{6-14}$$
 
-Every $120\ \mathrm{ms}$ aligns $2$ linguistic and $3$ semantic tokens at roughly $467\ \mathrm{bps}$. The combined rate is $41.7\ \mathrm{tok/s}$, about $14\times$ the example text rate. **Step-Audio-AQAA** (`2506.08967`) retains two codebooks. **Step-Audio 2** (`2507.16632`) downsamples the encoder’s 25 Hz features to 12.5 Hz in an adapter before the LLM and supports tool calls. **StepAudio 3 Realtime** (`2609.14005`) supports full-duplex interaction and concurrent reasoning during speech. See Chapters 7 and 10 for Step-Audio-R1.
+Every $120\ \mathrm{ms}$ aligns $2$ linguistic and $3$ semantic tokens at roughly $467\ \mathrm{bps}$. The combined rate is $41.7\ \mathrm{tok/s}$, about $14\times$ the example text rate. **Step-Audio-AQAA** (`2506.08967`) retains two codebooks. **Step-Audio 2** (`2507.16632`) downsamples the encoder’s 25 Hz features to 12.5 Hz in an adapter before the LLM and supports tool calls. **StepAudio 3 Realtime** (`2609.14005`) supports full-duplex interaction and concurrent reasoning during speech. See Chapters 7 and 13 for Step-Audio-R1.
 
 <a name="sec-6-2-3"></a>
 
@@ -360,7 +360,7 @@ Alongside progressively aligned **VITA-1.5** (`2501.01957`), **Ola** (`2502.0432
 | **Dual-res & long-audio split** | **Fun-Audio-Chat** (`2512.20156`, Apache-2.0), **MGM-Omni** (`2509.25131`) | The former uses two speech rates. The latter reports understanding over one hour of input and generating over ten minutes of speech |
 | **Compact on-device duplex** | **MiniCPM-o 4.5** (`2604.27393`, 9B) | SigLIP 2 + Qwen3-8B + CosyVoice2 head for edge full-duplex |
 
-Note: **MiniCPM-o 2.6** (8B: SigLIP-400M + Qwen2.5-7B + ChatTTS) and **4.5** (9B) are distinct generations; keep them separate when selecting weights (Omni-Flow duplex in Chapter 11).
+Note: **MiniCPM-o 2.6** (8B: SigLIP-400M + Qwen2.5-7B + ChatTTS) and **4.5** (9B) are distinct generations; keep them separate when selecting weights (Omni-Flow duplex in Chapter 9).
 
 <a name="sec-6-3-2"></a>
 
@@ -406,7 +406,7 @@ $$\begin{aligned}
 
 A concrete wavelength calculation explains why Qwen3-Omni moved from contiguous `[16, 24, 24]` to interleaved `[24, 20, 20]`. At $B_{\mathrm{rope}} = 10{,}000$ and $d_h = 128$ (Figure 21(b)), contiguous `[16, 24, 24]` confines time to the highest-frequency pairs $j = 0\dots 15$. Its slowest temporal pair $j = 15$ has $\theta_{15} = 10{,}000^{-30/128} \approx 0.1155\ \mathrm{rad/tick}$, yielding a maximum wavelength of just $\lambda_{15} = 2\pi / \theta_{15} \approx \mathbf{54.4\ \mathrm{ticks}}$—only **$2.18\ \mathrm{s}$** at `40 ms/tick` before wrapping cyclically. Interleaved `[24, 20, 20]` spreads 24 temporal pairs all the way to the low-frequency tail ($j \approx 60\text{–}63$, $\lambda_j > 3.5 \times 10^4\ \mathrm{ticks}$ even at $B_{\mathrm{rope}}=10^4$, spanning over $47\ \mathrm{min}$ at `80 ms/tick`), uniting millisecond lip-sync with long-context order.
 
-Meanwhile, Eq. (6-21)'s causal floor rule creates a one-sided discretization error $t_{\mathrm{c}} - \lfloor t_{\mathrm{c}} / \Delta t_{\mathrm{tick}} \rfloor \Delta t_{\mathrm{tick}} \in [0, \Delta t_{\mathrm{tick}})$, bounded strictly in **$[0, 40)\ \mathrm{ms}$** on Qwen2.5-Omni's `40 ms` clock. Under broadcast standards **ITU-R BT.1359-1** ($[-125, +45]\ \mathrm{ms}$) and **EBU R37** (close-up window $[-60, +40]\ \mathrm{ms}$, audio-lead positive $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$; Chapters 8 and 18), `40 ms` matches the $+40\ \mathrm{ms}$ edge in magnitude; still, this bounds positional discretization only, and true end-to-end AV offset requires direct measurement. Qwen3-Omni's `80 ms` tick locks 1:1 onto $12.5\ \mathrm{Hz}$ AuT frames ($\Delta p_t = 1$). Open **[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en)** to toggle live between the `Qwen2.5-Omni (40 ms)` and `Qwen3-Omni (80 ms)` presets!
+Meanwhile, Eq. (6-21)'s causal floor rule creates a one-sided discretization error $t_{\mathrm{c}} - \lfloor t_{\mathrm{c}} / \Delta t_{\mathrm{tick}} \rfloor \Delta t_{\mathrm{tick}} \in [0, \Delta t_{\mathrm{tick}})$, bounded strictly in **$[0, 40)\ \mathrm{ms}$** on Qwen2.5-Omni's `40 ms` clock. Under broadcast standards **ITU-R BT.1359-1** ($[-125, +45]\ \mathrm{ms}$) and **EBU R37** (close-up window $[-60, +40]\ \mathrm{ms}$, audio-lead positive $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$; Chapters 8 and 19), `40 ms` matches the $+40\ \mathrm{ms}$ edge in magnitude; still, this bounds positional discretization only, and true end-to-end AV offset requires direct measurement. Qwen3-Omni's `80 ms` tick locks 1:1 onto $12.5\ \mathrm{Hz}$ AuT frames ($\Delta p_t = 1$). Open **[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en)** to toggle live between the `Qwen2.5-Omni (40 ms)` and `Qwen3-Omni (80 ms)` presets!
 
 ![Figure 21: Qwen2.5-Omni baseline four-track 40 ms wall-clock alignment in 3D TMRoPE and mrope_section 16-24-24 rotational wavelength spectrum](../figures_en/fig21_ch04_tmrope_40ms_timeline.png)
 
@@ -519,7 +519,7 @@ Upgrading from **Qwen2.5-Omni** (`2503.20215`, 7B dense Apache-2.0; note 3B is n
 | **AV Front-Ends** | Whisper(25Hz) + Qwen-ViT | AuT(12.5Hz) + **Qwen3-VL vision encoder (~543M)** | 4×Conv2D **6.25 Hz(160ms)** | Native multi-ch spatial AV |
 | **Backbone & Clock** | Full GQA · 40ms `[16,24,24]` | MoE · **80ms interl. `[24,20,20]`** | Hybrid attention · 160 ms | Gated DeltaNet + sparse attention |
 | **Bridge & Vocoder** | Hidden+text $\to$ DiT+BigVGAN | **Text+MM only** $\to$ **Code2Wav** | Single-stream **ARIA** | Low-latency + agentic plan |
-| **Post-Training RL** | SFT / RLHF | **GSPO sequence RL** (Ch. 10) | GSPO-family RL | Multimodal agentic RL |
+| **Post-Training RL** | SFT / RLHF | **GSPO sequence RL** (Ch. 13) | GSPO-family RL | Multimodal agentic RL |
 
 <a name="sec-6-4-3"></a>
 
@@ -598,7 +598,7 @@ $$\frac{N_{\mathrm{sp}}(\mathrm{prefix}) + 1}{N_{\mathrm{txt}}(\mathrm{prefix})}
 
 - After `T1`, the successive tests give `3 ≤ 4` for `A1`, `6 > 4` for `T2`, `6 ≤ 8` for `A2`, `9 > 8` for `T3` and `9 ≤ 12` for `A3`. The final test `12 ≤ 12` admits `A4` by equality. The sequence is **`T1 → A1 → T2 → A2 → T3 → A3 → A4`**. In the two examples in `E06-17`, digit-stream overshoot peaks at `0.0` and the slow speech tail falls from `47` to `5` frames.
 
-Identical words can come from the left or right. [Qwen3.8-Omni-Flash](https://arxiv.org/html/2609.25611v1#S2.SS1) uses general AuT at 6.25 Hz for audio content. A parallel Spatial AuT reads real and imaginary components of the short-time Fourier spectra of first-order ambisonic (FOA) channels, retaining interchannel amplitude and phase relationships. Mix the channels down to mono first and the same directional evidence is lost. Test the effect in [Chapter 15](15_spatial-array-enhancement-bridge.md#e15-08).
+Identical words can come from the left or right. [Qwen3.8-Omni-Flash](https://arxiv.org/html/2609.25611v1#S2.SS1) uses general AuT at 6.25 Hz for audio content. A parallel Spatial AuT reads real and imaginary components of the short-time Fourier spectra of first-order ambisonic (FOA) channels, retaining interchannel amplitude and phase relationships. Mix the channels down to mono first and the same directional evidence is lost. Test the effect in [Chapter 18](18_spatial-array-enhancement-bridge.md#e18-08).
 
 <a name="sec-6-4-4"></a>
 
@@ -643,13 +643,13 @@ Organized across **compact edge, cloud sparse MoE, and vision-only control**, th
 
 Note also that Figure 23(b)'s weight-bandwidth advantage concentrates at **small interactive batch sizes**. Under uniform routing across $B$ concurrent tokens, the expected share of distinct experts touched obeys the union probability $1 - (1 - k/E)^B$: for $E = 128, k = 8$, touched experts jump from **`6.25%`** ($8$ experts) at $B = 1$ to **`64.4%`** (~$82$ experts) at $B = 16$ and **`98.4%`** (~$126$ experts) at $B = 64$. Large-batch serving thus streams nearly all expert weights and benefits primarily from lower per-token FLOPs.
 
-Why did **Meta Llama 4** (alongside **Chameleon** and **Emu3**) omit native audio from open weights? Porting 2D vision architectures to live speech faces three structural mismatches: (1) a **strict 1D causal clock** ticking every 40–80 ms; (2) **intertwined discrete semantics and continuous prosody**; and (3) **full-duplex simultaneous listen-and-speak dynamics** (Chapter 11).
+Why did **Meta Llama 4** (alongside **Chameleon** and **Emu3**) omit native audio from open weights? Porting 2D vision architectures to live speech faces three structural mismatches: (1) a **strict 1D causal clock** ticking every 40–80 ms; (2) **intertwined discrete semantics and continuous prosody**; and (3) **full-duplex simultaneous listen-and-speak dynamics** (Chapter 9).
 
 <a name="sec-6-4-6"></a>
 
 ### 6.4.6 Failure Boundary
 
-> **Section Failure Boundary**: Even with sparse routing, keeping all BF16 weights on one device requires VRAM for the full model, and peak allocations (weights, KV, and runtime) must be measured at target concurrency. Routing jitter can also amplify token-level training variance, discussed in Chapter 10. In addition, MiMo-Audio buffers $4$ frames at $25\ \mathrm{Hz}$ ($160\ \mathrm{ms}$), which cannot meet a `< 100 ms` interactive latency budget.
+> **Section Failure Boundary**: Even with sparse routing, keeping all BF16 weights on one device requires VRAM for the full model, and peak allocations (weights, KV, and runtime) must be measured at target concurrency. Routing jitter can also amplify token-level training variance, discussed in Chapters 12–13. In addition, MiMo-Audio buffers $4$ frames at $25\ \mathrm{Hz}$ ($160\ \mathrm{ms}$), which cannot meet a `< 100 ms` interactive latency budget.
 
 ---
 
@@ -657,7 +657,7 @@ Why did **Meta Llama 4** (alongside **Chameleon** and **Emu3**) omit native audi
 
 ## 6.5 Closed Commercial Omni Frontiers (2026-12 Snapshot) and Architectural Selection Boundaries
 
-> **Snapshot Isolation Notice (2026-12 Snapshot)**: Commercial API names and pricing shift quarterly. This section extracts **two enduring architectural laws** first, then indexes leading commercial stacks concisely (full leaderboards and cost tables live in Chapters 12 and 14).
+> **Snapshot Isolation Notice (2026-12 Snapshot)**: Commercial API names and pricing shift quarterly. This section extracts **two enduring architectural laws** first, then indexes leading commercial stacks concisely (full leaderboards and cost tables live in Chapters 10 and 15).
 
 <a name="sec-6-5-1"></a>
 
@@ -666,7 +666,7 @@ Why did **Meta Llama 4** (alongside **Chameleon** and **Emu3**) omit native audi
 When reading reports on **GPT-4o** (`2410.21276`), **Gemini 1.5 / 2.5** (`2403.05530`, `2507.06261`) and newer voice assistants, separate the decision to speak from the decision to state a conclusion.
 
 1. **How long after first sound does the first reliable answer arrive?** [Sophon-Realtime v2](https://arxiv.org/html/2612.12517v1) (`2612.12517v1`, §§2–3) shares 27B weights across turn detection, reasoning and clause generation, with a separate 2B speech model. It drafts the next clause as queued speech runs low and withholds numbers or verdicts pending reasoning. For “How much do I still owe?”, time the first explanation and the first correct amount separately. The report notes that names can still slip out in the first clause.
-2. **From passive turn-taking to proactive audio-visual triggering**: `Gemini 4 Live`'s Proactive Video, `SeedRealtime`'s unprompted speaking, and open `MiniCPM-o 4.5`'s proactive gating show assistants continuously watching video and ambient sound to decide *when* to speak (five-state duplex machines in Chapter 11).
+2. **From passive turn-taking to proactive audio-visual triggering**: `Gemini 4 Live`'s Proactive Video, `SeedRealtime`'s unprompted speaking, and open `MiniCPM-o 4.5`'s proactive gating show assistants continuously watching video and ambient sound to decide *when* to speak (five-state duplex machines in Chapter 9).
 
 The table groups product interfaces as of December 2026. According to [ChatGPT Voice documentation](https://help.openai.com/en/articles/20001274-chatgpt-voice), the Advanced and Standard options retired on December 11. GPT-Live is the default, with the variant depending on the plan. Check the API model separately when reproducing an application's behavior.
 
@@ -682,7 +682,7 @@ The table groups product interfaces as of December 2026. According to [ChatGPT V
 | **Apple `AFM` (`2507.13575`)** | Closed device-cloud | Edge + Private Cloud | No public audio weights; research SpeLangy/SALAD |
 | **Hume AI `EVI 2/3` (Retired)** | Historical empathic pioneer | Shut down 2026-11 | Historical reference & vendor-lock-in case study |
 
-Before reading the dual-panel landscape below, note what each benchmark tests (full protocols in Chapter 14):
+Before reading the dual-panel landscape below, note what each benchmark tests (full protocols in Chapter 15):
 
 - **`MMAU`**: Large-scale general audio reasoning accuracy across speech, music, and environmental sound;
 - **`VoiceBench`**: Spoken interaction composite score (0–100) testing instruction following and noise robustness;
@@ -718,7 +718,7 @@ Its four gates audit VRAM ceiling $V_{\max}$, first-audio latency $L_{\max}$, co
 
 ### 6.5.3 Failure Boundary
 
-> **Section Failure Boundary**: Closed commercial omni APIs remove multi-GPU ops overhead, yet impose non-transferable supply-chain risk whenever workloads require on-premise data residency, custom microphone-array front-ends (Chapter 15), or insulation from vendor pricing changes and service shutdowns (such as Hume AI's permanent November 2026 shutdown).
+> **Section Failure Boundary**: Closed commercial omni APIs remove multi-GPU ops overhead, yet impose non-transferable supply-chain risk whenever workloads require on-premise data residency, custom microphone-array front-ends (Chapter 18), or insulation from vendor pricing changes and service shutdowns (such as Hume AI's permanent November 2026 shutdown).
 
 ---
 
@@ -736,8 +736,8 @@ Audit these five falsifiable engineering boundaries before diving into the exerc
 |---|---|---|---|
 | **Linear delay $\Delta_q=q-1$** | Offline or moderate-lag multi-cb ($Q \le 4$) | At $Q \ge 16$ and $f_r=12.5\ \mathrm{Hz}$, frame-1 latency hits $\ge 1.28\ \mathrm{s}$, breaking the 300 ms live-chat budget | Switch to a depth subnetwork (RQ-Transformer / 5L MTP) |
 | **Unified-vocab interleave** | Heavy text replay + strong normalization | When audio rate vastly outstrips text without QK-Norm/z-loss, partition competition causes text drift and speech tax | Split parallel heads (Kimi-Audio) or decouple Thinker–Talker |
-| **Thinker–Talker + 40 ms TMRoPE** | Half-duplex or state-synced live AV | Not writing Talker barge-in cutoffs back to Thinker causes feedback blindness; 40 ms ticks miss sub-frame transients | Add interruption write-back (Ch. 11–12) or finer clock ticks |
-| **Sparse Top-$k$ MoE + 3:1 DeltaNet** | High-concurrency serving or 256k+ context | Single-GPU serving still holds all BF16 weights; expert fetches saturate by $B \ge 64$; linear state weakens under key collisions; MiMo patch buffering sets a $160\ \mathrm{ms}$ floor | Keep 1/4 full-attention refresh layers + quantization (Ch. 13) |
+| **Thinker–Talker + 40 ms TMRoPE** | Half-duplex or state-synced live AV | Not writing Talker barge-in cutoffs back to Thinker causes feedback blindness; 40 ms ticks miss sub-frame transients | Add interruption write-back (Ch. 9–10) or finer clock ticks |
+| **Sparse Top-$k$ MoE + 3:1 DeltaNet** | High-concurrency serving or 256k+ context | Single-GPU serving still holds all BF16 weights; expert fetches saturate by $B \ge 64$; linear state weakens under key collisions; MiMo patch buffering sets a $160\ \mathrm{ms}$ floor | Keep 1/4 full-attention refresh layers + quantization (Ch. 14) |
 | **Fixed-ratio interleave (1:2)** | Uniform-rate read speech | Digit/code bursts cause speech overshoot; slow expressive delivery strands long audio tails | Adopt ARIA monotonic prefix-rate interleaving |
 
 <a name="sec-6-6-2"></a>

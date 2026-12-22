@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="3cdbf1bf7d35">
+<meta name="tutorial-source-digest" content="27f552c2a9c7">
 <title>Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -834,38 +834,44 @@ window.MathJax = {
 <li><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
 </li>
 </ul>
-<div class="nav-part">Part III · Training, Full-Duplex Dialogue &amp; Production</div><ul class="nav-list">
-<li><a href="09_data-engineering-and-multimodal-pretraining.html">Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+<div class="nav-part">Part III: Real-Time Full-Duplex Dialogue &amp; End-to-End Voice Agents</div><ul class="nav-list">
+<li><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
 </li>
-<li><a href="10_sft-preference-and-audio-rl.html">Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
-</li>
-<li><a href="11_full-duplex-dialogue.html">Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
-</li>
-<li><a href="12_voice-agent-engineering.html">Chapter 12: End-to-End Voice Agent Engineering &amp; Economics</a>
-</li>
-<li><a href="13_streaming-serving-edge.html">Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge</a>
-</li>
-<li><a href="14_evaluation-benchmarks-selection.html">Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+<li><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
 </li>
 </ul>
-<div class="nav-part">Part IV · Frontier Extension Topics</div><ul class="nav-list">
-<li><a href="15_spatial-array-enhancement-bridge.html">Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+<div class="nav-part">Part IV: Data Engineering, Multimodal Alignment &amp; Audio RL</div><ul class="nav-list">
+<li><a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
 </li>
-<li><a href="16_continuous-and-diffusion-audio-lm.html">Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+<li><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
 </li>
-<li><a href="17_safety-watermarking-privacy.html">Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy</a>
-</li>
-<li><a href="18_embodied-av-avatars-gui-agents.html">Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
-</li>
-<li><a href="19_clinical-neuro-and-scientific-acoustics.html">Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+<li><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
 </li>
 </ul>
-<div class="nav-part">Part V · Appendix Toolbox</div><ul class="nav-list">
-<li><a href="20_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
+<div class="nav-part">Part V: Production Serving, Evaluation Sign-Off &amp; Safety Governance</div><ul class="nav-list">
+<li><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
 </li>
-<li><a href="21_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+<li><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
 </li>
-<li><a href="22_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+<li><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+</li>
+</ul>
+<div class="nav-part">Part VI: Frontier Architectures &amp; Cross-Disciplinary Extensions</div><ul class="nav-list">
+<li><a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</li>
+<li><a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+</li>
+<li><a href="19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+</li>
+<li><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+</li>
+</ul>
+<div class="nav-part">Appendices &amp; On-Demand Reference</div><ul class="nav-list">
+<li><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
+</li>
+<li><a href="22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+</li>
+<li><a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
 </li>
 </ul>
 <div class="nav-part">Layer-2 Source Handbooks</div><ul class="nav-list">
@@ -912,9 +918,9 @@ window.MathJax = {
 </ul>
 <p>All pure-NumPy, zero-GPU kernels remain in frozen package <a href="../codes/chapters/ch05/core/ctc_rnnt_beam.py"><code>ctc_rnnt_beam.py</code></a> and <a href="../codes/chapters/ch05/core/s2st_waitk_diarize.py"><code>s2st_waitk_diarize.py</code></a>; <a href="../codes/chapters/ch05/chapter05_experiments.py"><code>chapter05_experiments.py</code></a> accepts both canonical IDs <code>E04-01..E04-20</code> and legacy aliases <code>E05-01..E05-20</code>.</p>
 <p><strong>Companion Handbooks &amp; Browser Labs</strong>: Pair this chapter with <a href="research/02_asr_tts_and_omni_models.html">HB-02</a> for streaming ASR encoder and decoder source anatomy; explore <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a> to see how acoustic frame compression affects tonal cue preservation, and <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a> to test endpointing hangover versus live streaming speech turnaround latency.</p>
-<p><strong>Minimal Operational Metric Box #2 (Quick Lookup; Full Tables &amp; Pitfalls in Chapter 14)</strong></p>
+<p><strong>Minimal Operational Metric Box #2 (Quick Lookup; Full Tables &amp; Pitfalls in Chapter 15)</strong></p>
 <ul>
-<li><strong>Word / Character Error Rate (used immediately in §§4.1–4.2)</strong>: $\mathrm{WER} = (N_S + N_D + N_I)/N\ (\downarrow)$ and $\mathrm{CER}\ (\downarrow)$, defined from substitutions, deletions, and insertions divided by reference length $N$ (kept distinct from Chapter 3 discriminator $\mathcal{D}_\phi$). Cross-model comparisons require identical casing, punctuation, and disfluency normalizers (<code>→ Chapter 14</code>).</li>
+<li><strong>Word / Character Error Rate (used immediately in §§4.1–4.2)</strong>: $\mathrm{WER} = (N_S + N_D + N_I)/N\ (\downarrow)$ and $\mathrm{CER}\ (\downarrow)$, defined from substitutions, deletions, and insertions divided by reference length $N$ (kept distinct from Chapter 3 discriminator $\mathcal{D}_\phi$). Cross-model comparisons require identical casing, punctuation, and disfluency normalizers (<code>→ Chapter 15</code>).</li>
 <li><strong>Translation quality and lag (§4.3)</strong>. $\mathrm{BLEU}\ (\uparrow)$ and $\mathrm{ASR\text{-}BLEU}\ (\uparrow)$ measure overlap with reference translations. $\mathrm{AL}/\mathrm{LAAL}\ (\downarrow)$ measure lag relative to a constant-rate schedule. LAAL adjusts for length bias and can still be negative.</li>
 <li><strong>Multi-Talker Diarization &amp; Transcription (expanded in §4.4)</strong>: $\mathrm{DER} = (D_{\mathrm{miss}} + D_{\mathrm{fa}} + D_{\mathrm{conf}})/D_{\mathrm{ref}}\ (\downarrow)$ splits missed speech, false alarm, and speaker confusion durations; $\mathrm{cpWER}\ (\downarrow)$ minimizes edit distance over speaker permutations, while time-constrained $\mathrm{tcpWER}\ (\downarrow)$ adds a temporal collar $\Delta$ to block cross-time coincidences.</li>
 </ul>
@@ -1201,7 +1207,7 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 </tbody>
 </table></div>
 <h3 id="sec-4-1-5">4.1.5 2025–2026 Industrial and Open-Source Frontier Landscape (Protocol Split &amp; Anchors)</h3>
-<p><a class="fig-ref" href="#fig-26">Figure 26</a> and <code>E04-05</code> use six models from <a href="https://arxiv.org/html/2510.06961v1">Table 3 of the original eight-set study</a>. The <a href="https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf">Qwen3-ASR-1.7B-hf card</a> reports <code>5.59%</code> on seven sets in June 2026. Keep this value out of both the eight-set ranking and the December nine-set ranking. See <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>, <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>, and <a href="14_evaluation-benchmarks-selection.html#sec-14-4">Chapter 14 §14.4</a>.</p>
+<p><a class="fig-ref" href="#fig-26">Figure 26</a> and <code>E04-05</code> use six models from <a href="https://arxiv.org/html/2510.06961v1">Table 3 of the original eight-set study</a>. The <a href="https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf">Qwen3-ASR-1.7B-hf card</a> reports <code>5.59%</code> on seven sets in June 2026. Keep this value out of both the eight-set ranking and the December nine-set ranking. See <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>, <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>, and <a href="15_evaluation-benchmarks-selection.html#sec-15-4">Chapter 15 §15.4</a>.</p>
 <p><strong>Does an accurate transcript guarantee well-timed subtitles?</strong> <a href="https://arxiv.org/html/2612.19230v1">Cohere Transcribe 2, §2.2</a> (<code>arXiv:2612.19230v1</code>) first aligns a transcript on an 80 ms grid with an auxiliary CTC head. An optional boundary head refines starts and ends on a 10 ms grid. Chinese and Japanese use token-level timestamps. Grid spacing specifies where a boundary can fall. Compare predictions with annotated boundaries to measure error. The WER column below evaluates text. Check hardware and evaluation sets before comparing throughput.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Model Anchor (Scale) / Architecture Route)"><table>
 <thead>
@@ -1275,8 +1281,8 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 <ul>
 <li><strong>Chinese &amp; Eastern dialect specialists</strong>: <strong>FireRedASR2S</strong> (<code>arXiv:2603.10420</code>, Apache-2.0, full stack with <code>FireRedVAD/LID/Punc</code>) achieves <code>2.89%</code> average CER across four Mandarin suites. <strong>SenseVoice</strong> (<code>2407.04051</code>) also handles emotion recognition and audio event detection. <strong>Fun-ASR</strong> (<code>2509.12508</code>) targets streaming ASR, code-switching and hotword customization. <strong>Dolphin</strong> (<code>2503.20212</code>, 40 Eastern languages) and <strong>GLM-ASR-Nano-2512</strong> (low-volume whispered speech) round out the tier.</li>
 <li><strong>Massively multilingual coverage</strong>: <strong>Meta Omnilingual ASR</strong> (<code>arXiv:2511.09690</code>, Apache-2.0) scales wav2vec 2.0 pretraining to 7B parameters across <strong>1,600+ languages</strong> with in-context few-shot onboarding.</li>
-<li><strong>Edge low-latency &amp; hour-scale meetings</strong>: <strong>Moonshine v1/v2</strong> (<code>2410.15608</code> / <code>2602.12241</code>, sliding-window streaming in v2, MIT by default except for some legacy non-English offline weights), <strong>X-ASR Zipformer</strong> (CPU <code>sherpa-onnx</code> dynamic <code>160–1920 ms</code> chunks), <strong>Voxtral / Voxtral Realtime</strong> (<code>2507.13264</code> / <code>2602.11298</code>, Apache-2.0, 40-min context and sub-second streaming), and <strong>VibeVoice-ASR</strong> (<code>2601.18184</code>, MIT, 7.5 Hz single-pass hour-scale meetings, see Chapter 16).</li>
-<li><strong>Commercial cloud anchors</strong>: <strong>ElevenLabs Scribe v3</strong> (90+ languages, including clinical <code>Live Medical</code>; see Chapter 19) and <strong>Google Chirp 3</strong> (multilingual transcription and diarization).</li>
+<li><strong>Edge low-latency &amp; hour-scale meetings</strong>: <strong>Moonshine v1/v2</strong> (<code>2410.15608</code> / <code>2602.12241</code>, sliding-window streaming in v2, MIT by default except for some legacy non-English offline weights), <strong>X-ASR Zipformer</strong> (CPU <code>sherpa-onnx</code> dynamic <code>160–1920 ms</code> chunks), <strong>Voxtral / Voxtral Realtime</strong> (<code>2507.13264</code> / <code>2602.11298</code>, Apache-2.0, 40-min context and sub-second streaming), and <strong>VibeVoice-ASR</strong> (<code>2601.18184</code>, MIT, 7.5 Hz single-pass hour-scale meetings, see Chapter 17).</li>
+<li><strong>Commercial cloud anchors</strong>: <strong>ElevenLabs Scribe v3</strong> (90+ languages, including clinical <code>Live Medical</code>; see Chapter 20) and <strong>Google Chirp 3</strong> (multilingual transcription and diarization).</li>
 </ul>
 </details>
 <figure id="fig-26" class="book-figure"><a class="figure-original" href="../figures_en/fig26_ch05_open_asr_frontier.png" title="Open full-size figure"><img alt="Figure 26: Open ASR Legacy 8-Set accuracy rank and accuracy-throughput Pareto frontier" src="../figures_en/fig26_ch05_open_asr_frontier.png" /></a><figcaption>Figure 26: Open ASR Legacy 8-Set accuracy rank and accuracy-throughput Pareto frontier</figcaption></figure>
@@ -1376,7 +1382,7 @@ Rollback case: root ──p(+0.5)──▶ pa(+0.5) ──n(exits!)─▶ refund
 </ul>
 </li>
 <li>
-<p><strong>Hotword retrieval and calibration for large vocabularies.</strong> Kong et al. (<code>arXiv:2512.21828</code>) retrieve the top $K$ candidates with GLCLAP and place them in the prompt. Their method, labeled GRPO, rewards both hotword matching and overall transcription accuracy. Chapter 10 and Appendix C <code>§22.1</code> cover reinforcement learning. <strong>Streaming CTC word spotting</strong> (<code>arXiv:2605.18222</code>) instead carries unfinished keyword paths across chunks and commits only stable segments. It works with CTC or RNN-T decoding.</p>
+<p><strong>Hotword retrieval and calibration for large vocabularies.</strong> Kong et al. (<code>arXiv:2512.21828</code>) retrieve the top $K$ candidates with GLCLAP and place them in the prompt. Their method, labeled GRPO, rewards both hotword matching and overall transcription accuracy. Chapter 13 and Appendix C <code>§23.1</code> cover reinforcement learning. <strong>Streaming CTC word spotting</strong> (<code>arXiv:2605.18222</code>) instead carries unfinished keyword paths across chunks and commits only stable segments. It works with CTC or RNN-T decoding.</p>
 </li>
 </ol>
 <h3 id="sec-4-2-3">4.2.3 [★★ Advanced] Silence Hallucination Mechanisms, Attention Probes, and Hallucination Space Projection</h3>
@@ -1717,7 +1723,7 @@ q_{i,1} &= \alpha_{i-1, 1}, \qquad q_{i,j} = \left(1 - p_{i, j-1}\right) q_{i, j
 <td><strong>Hibiki-Zero</strong></td>
 <td>Kyutai, <a href="https://arxiv.org/abs/2602.11072v2"><code>arXiv:2602.11072</code></a></td>
 <td>Five simultaneous translation tasks into English</td>
-<td>Sentence-aligned training teaches translation. GRPO then reduces lag while preserving translation quality, without word alignments. Evaluate voice transfer separately. See Chapter 10 for training</td>
+<td>Sentence-aligned training teaches translation. GRPO then reduces lag while preserving translation quality, without word alignments. Evaluate voice transfer separately. See Chapter 13 for training</td>
 </tr>
 <tr>
 <td><strong>Seed-LiveInterpret 2.0</strong></td>
@@ -1733,7 +1739,7 @@ q_{i,1} &= \alpha_{i-1, 1}, \qquad q_{i,j} = \left(1 - p_{i, j-1}\right) q_{i, j
 <p><strong>1. Isochronic Dubbing and Duration-Ratio Control</strong>. In video dubbing, if translated speech duration $D_{\mathrm{tgt}}$ diverges from the on-screen actor's speaking window $D_{\mathrm{src}}$, viewers immediately spot lip-motion mismatch even when wording is accurate. Literature on <strong>Isochrony-Aware NMT</strong> (<code>arXiv:2112.08548</code>), <strong>Isometric MT</strong> (<code>arXiv:2112.08682</code>), and joint translation–timing optimization (<code>arXiv:2302.12979</code>) addresses different timing constraints. Isometric MT measures text length in characters, while isochrony-aware translation considers pauses and corresponding speech segment durations. Here we model dubbing timing with the following duration-ratio tolerance interval:</p>
 <p>$$\rho_{\mathrm{iso}} = \frac{D_{\mathrm{tgt}}}{D_{\mathrm{src}}} \in [1 - \delta_{\mathrm{iso}},\; 1 + \delta_{\mathrm{iso}}], \qquad \delta_{\mathrm{iso}} \approx 0.10$$</p>
 <p>Take English-to-German dubbing as a concrete case: <code>"No smoking"</code> takes just 3 syllables ($D_{\mathrm{src}}\approx 0.7\ \mathrm{s}$), whereas literal German <code>"Rauchen verboten"</code> expands to 5 syllables ($D_{\mathrm{tgt}}\approx 1.2\ \mathrm{s}$), blowing the ratio up to $\rho_{\mathrm{iso}}=1.71$.</p>
-<p>Hitting the $\pm 10\%$ window coordinates three stages. First, translation models condition on <strong>verbosity control tokens</strong> so expansive languages pick tighter phrasing. Second, pause projection aligns phrasing to internal visual pauses exceeding $300\ \mathrm{ms}$. Third, synthesis invokes explicit duration-controlled TTS (such as IndexTTS 2 in Chapter 5 <code>§5.1.2</code> and lip-sync pipelines in Chapter 18), keeping residual tempo warping natural without pitch distortion.</p>
+<p>Hitting the $\pm 10\%$ window coordinates three stages. First, translation models condition on <strong>verbosity control tokens</strong> so expansive languages pick tighter phrasing. Second, pause projection aligns phrasing to internal visual pauses exceeding $300\ \mathrm{ms}$. Third, synthesis invokes explicit duration-controlled TTS (such as IndexTTS 2 in Chapter 5 <code>§5.1.2</code> and lip-sync pipelines in Chapter 19), keeping residual tempo warping natural without pitch distortion.</p>
 <p><strong>2. Cross-Lingual Zero-Shot Cloning and Accent Leakage</strong>. An English rendition of a Mandarin prompt can preserve the speaker’s voice but misplace stress. Changing the reference may improve rhythm while shifting timbre. <a href="https://huggingface.co/liangwenrui/S2ST-VoiceEval">S2ST-VoiceEval</a> scores speaker similarity between source and translated speech. Hold two renditions fixed, then repeat the comparison using a target-language recording of the same speaker. If the ranking reverses, report both conditions and ask bilingual listeners to judge timbre and accent separately.</p>
 <p>Production S2ST and dubbing pipelines resolve this tension through <strong>content–prosody–timbre factorization</strong> (Meta <code>PRETSSEL</code> alongside Chapter 5 <code>§5.4.1</code> <code>FACodec</code> and <code>Vevo</code>, <code>arXiv:2502.07243</code>). In Vevo, a style reference guides autoregressive generation of content-style tokens. A timbre reference then guides a flow-matching model to generate acoustic representations. For cross-lingual dubbing, evaluate the target accent and source timbre separately.</p>
 <blockquote>
@@ -1990,7 +1996,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <summary>💡 Hint</summary>
 <ul>
 <li><strong>Intuition</strong>: With normalization off, split strictly on whitespace and keep casing plus attached punctuation—<code>"Hello,"</code> and <code>"hello"</code> count as different words.</li>
-<li><strong>Common Pitfall</strong>: Do not include the sentence-final period in the 8-character CER denominator $N$; compare with the multi-normalizer traps in Chapter 14 <code>E14-01</code>.</li>
+<li><strong>Common Pitfall</strong>: Do not include the sentence-final period in the 8-character CER denominator $N$; compare with the multi-normalizer traps in Chapter 15 <code>E15-01</code>.</li>
 </ul>
 </details>
 <details class="tutorial-disclosure">
@@ -2570,7 +2576,7 @@ Total raw flicker equals <strong><code>4</code> rollbacks</strong> and $1+2+2+2 
     <nav class="pager" aria-label="Chapter Pagination"><a href="03_neural-codecs-tokenizers.html">← Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>3cdbf1bf7d35</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>27f552c2a9c7</code></div>
     </footer>
   </main>
   </div>

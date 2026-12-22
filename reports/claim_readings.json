@@ -63,7 +63,7 @@
     },
     {
       "id": "listening",
-      "document": "ch13",
+      "document": "ch14",
       "same_line": [
         "2611.06982",
         "95.3%"
@@ -78,11 +78,11 @@
         "zh": "fdc3dfd3ab21bf50f623ea51f69d0771e6ea791a876b892b76264514462e0e38",
         "en": "4f09d6e0376a7d6218d2b95a3a3d1a16c701c3fc30e754e864528716d5055e06"
       },
-      "reading_sha256": "f49f80d07f2de75196227883073bbd239b504a8f0304c9a72d44b3e849765376"
+      "reading_sha256": "30f4234b64c9fa7ff48275fb51518599888e82be73a5d594ac89bdcd8087f3ff"
     },
     {
       "id": "ravdess",
-      "document": "ch13",
+      "document": "ch14",
       "same_line": [
         "66.41%",
         "-3.71",
@@ -99,11 +99,11 @@
         "zh": "91855545984f3ad2533aab9c36900a1d17afa58afcd6663f8b4fb180e8d3a4f0",
         "en": "4112e0a3d62709395a6e5b567e495a207b3248bd6034964a9138c42611b2dc70"
       },
-      "reading_sha256": "970c6b3d7dcc48e20abcb31ef1247aa39a88a52056808dab51e6d23d8092d394"
+      "reading_sha256": "0b47e5d8c0f6c513a9b17490248a036936ffb171b18ea49d6acbb791222079e9"
     },
     {
       "id": "asr-hardware",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "NVIDIA Canary-Qwen-2.5B",
         "5.63",
@@ -121,11 +121,11 @@
         "zh": "e52b93d99385a2d9df87ab1bd21e3c32c273b1d296ec6a22445e518a66fc0da8",
         "en": "f5a34341fc536e01104ee28a356b1d4a2bf9bafdd46cb15dbbefcd9c197c15dc"
       },
-      "reading_sha256": "37b0d05d00b3c23e0762df5dc13ca6c177b1e57713986f6b2f4cdf872e5710d9"
+      "reading_sha256": "908b2fea15eadd0c449e261af1231137a84cab4deadf35fa284173fedc9a80a5"
     },
     {
       "id": "asr-mandarin",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "AISHELL-2",
         "2.71",
@@ -143,11 +143,11 @@
         "zh": "ecda28c72e945d1b90b0ad202d9244f512ae225f5f8673d2f41317fab46dae8f",
         "en": "af1d2c123fd340ad29a5eec7fde5ef83e7d7a3541811918b3ee9852d36bcc9ec"
       },
-      "reading_sha256": "27089e06a2159295084ab280368924a55112c853e7396c7408671d9dd6c10577"
+      "reading_sha256": "4a5f1a38a88f5a965be14fe5de6b5d1c3aa561116d37d46b59594f4aaed532bc"
     },
     {
       "id": "asr-dialects",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "FireRedASR2S",
         "2.89"
@@ -162,11 +162,11 @@
         "zh": "ecda28c72e945d1b90b0ad202d9244f512ae225f5f8673d2f41317fab46dae8f",
         "en": "af1d2c123fd340ad29a5eec7fde5ef83e7d7a3541811918b3ee9852d36bcc9ec"
       },
-      "reading_sha256": "9c433eba11e61ee2bcbd2613e5c8280fe0ce3e6b8b81e0ad5f4e1a32d89e2a81"
+      "reading_sha256": "3f1250688e57fb9d0b9810242d0165c7370c9c4ceeb85b6513448e788f80b408"
     },
     {
       "id": "tts-packet",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "Qwen3-TTS-12Hz-1.7B",
         "101 ms",
@@ -183,11 +183,11 @@
         "zh": "144b93375833b48a78eeabdaf5e4c5d1e8546bf06862dc7a936d68ef8357f1bb",
         "en": "82062315582adc143b0a1011ac5de9642359a0c97f40e66aa53531717fa9bb2e"
       },
-      "reading_sha256": "b84e70ccec2a9c37633143f7043b0024b9366fce34e30a0685beceaaa590ceb6"
+      "reading_sha256": "6c64d27f345286dd1e51da36d3464962ebf0da115d46ee75fb8243497ca5179a"
     },
     {
       "id": "codec-self",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "Qwen-TTS-Tokenizer-12Hz",
         "3.21"
@@ -203,11 +203,11 @@
         "zh": "3bdf5becc90d80350b9c10c294155f594352d5eea4ab5fb6074e0e87d4435c1c",
         "en": "718840c2f6dc969a884215ee97f6fc2580f92631ca45419c7237754fbeafc864"
       },
-      "reading_sha256": "9cc713da5d457212ce9fcdb2d0ec34e2bc8e99d4c4d5c0d72b2820224aea3f5c"
+      "reading_sha256": "f2df4ab581d16da09797a23e15d6fd22251f378d72171bf73e81132f9878ea3d"
     },
     {
       "id": "codec-pair",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "3.41",
         "3.19",
@@ -226,11 +226,11 @@
         "zh": "7adadfbf3fe078746a90b7ef8b5a30be8e33e90358d04b3c5b5c9261a579d54d",
         "en": "52a9246f79d7fcdcd06f22c2345311fc947278ce8f799c34c1c5bcbed01c28b7"
       },
-      "reading_sha256": "9b1efaf39d243d6f51d3c20f384e71b272906e5f53439b612c481bc3f86eb8d5"
+      "reading_sha256": "ed4e86847a0f7aacbbd3723b73fa89ddd7d778a12191193e7cc3874630f3c034"
     },
     {
       "id": "omni-audio",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "82.2",
         "80.0",
@@ -248,11 +248,11 @@
         "zh": "e674037fc8e001ea13e924a2aad014829637d9e85f8f55e2ad90bd48eddefd4f",
         "en": "25b47559e9e66d09d0d8dd8078663566540c0d7950f22fc8483ae5fbe225f9dc"
       },
-      "reading_sha256": "2d007883ecf0a59a6caeedfc90a93086286c283ce3df12f53f6cf368e065fe3e"
+      "reading_sha256": "a61de8e030dac50fdc58e992c9a33b5b403e74d159e5d90e8473ffaf58d218f5"
     },
     {
       "id": "task-latency",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "GPT-Realtime",
         "6.89"
@@ -267,11 +267,11 @@
         "zh": "36129026bb69e91641269af7203c68ae8bd2da2bd85155731314d6aaa01ee748",
         "en": "6db001c1190105d2d9354564c5457e0d55deba705afabeacea2415ed2a647950"
       },
-      "reading_sha256": "60d3b51b29e095d44370b1fde49f2893d050d2c4dcb7b38179ab1987d2230e15"
+      "reading_sha256": "8b047757f8d6ed648095e8487d05b219b48a8f63b6559b4046248f9952066330"
     },
     {
       "id": "tool-selection",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "2510.07978v1",
         "99.75",
@@ -289,11 +289,11 @@
         "zh": "d58ab550e489450ca995ac6c6903c566609fda6e8ab77be2103ceb93f9f00f1f",
         "en": "f1141aa4096a8d5fe4410eb087ed27910b0fc23737392f22b12a91be6761b783"
       },
-      "reading_sha256": "d0523a9b5f4bf3c2155f1cda2cba7514cfd24684d1bfb337d3f5025af3dbaad9"
+      "reading_sha256": "9c0709afb0cd06fba3026c06c879aebd7849b68243e1ae5e407527700c49fd53"
     },
     {
       "id": "E14-08",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "(1.25+0+0.29)/3=0.5133"
       ],
@@ -307,11 +307,11 @@
         "zh": "1316a645ce88ce032b85cadd0f6c34d1fab8331349e7ffb0eb3b87f561c0a858",
         "en": "37fdb42b5271d0d2fe8ca240c2750c1315aafeada8c37da125c53d3b8775e137"
       },
-      "reading_sha256": "d49cc7bfeb5db3fdb7e723817f62acbd9ce39ffd963efa730004f6e6e63cfadd"
+      "reading_sha256": "566e747651e4e7ccaebe9994e98777a1d914cb8e73412b5740f0a773cab296dc"
     },
     {
       "id": "video-mme",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "55.7",
         "80.2",
@@ -329,11 +329,11 @@
         "zh": "fb91262f4ae6e420c6998dc027749b9fb1c36835561b92b3f952812232823a37",
         "en": "35caf9b9d86af98f988bdb435c4dbe9fc623a06fb4066549f81a2f0a5841dfa2"
       },
-      "reading_sha256": "37cad00bcb57d8be2e75fcd7b8310896d4cf42a444cc9228318a36008db80ac4"
+      "reading_sha256": "80a926296d2401b93f4582e0f0f62971c16465bbfe0f432b45f5a10c2bdd3d54"
     },
     {
       "id": "desync",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "MMAudio-L",
         "DeSync 0.44"
@@ -348,11 +348,11 @@
         "zh": "3ce8e57372d54e044199028d1a068e1751e4ac227e42ee34b23477354cf13435",
         "en": "2b2e64f55b5d6cdff204be93f1497279835ba15c1ea65082a8a921297f50fecf"
       },
-      "reading_sha256": "ddb4ff5da6582d8e702fe8cb9b69d2aea5a98c3a10979fc0f61c9f6a7a834f50"
+      "reading_sha256": "a9a37f4a4f7b88531f2f4681e18feb43f3baae9531d36e2b2a2c78b7b152aec4"
     },
     {
       "id": "song-budget",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "YuE2 (Bo8)",
         "6.96"
@@ -367,7 +367,7 @@
         "zh": "f927bd65f254b55f80235d7a1bc902c0d9255bd7fa494c1eb4f4815f97e1f1c0",
         "en": "28899b619dbd9e7982b6d7051f89f1637918a1f1d8e5d44f6832b9f195953af1"
       },
-      "reading_sha256": "ebd9eefe954acfd77500c955920cfd24f87252cd87b275c19fa80ecef73842e3"
+      "reading_sha256": "0ca964600cff7ce22dd81b425f4f2264b87dae7116ee36a477c6e1173dccc6f6"
     },
     {
       "id": "mmau-coverage",
@@ -461,23 +461,23 @@
       "same_line": [
         "gpt-realtime-2.1",
         "0.043136",
-        "E12-13"
+        "E10-13"
       ],
       "reference": null,
       "source": "https://developers.openai.com/api/docs/models/gpt-realtime-2.1",
-      "locator": "Pricing，Audio tokens 与 Text tokens。用量假设见 E12-13。",
+      "locator": "Pricing，Audio tokens 与 Text tokens。用量假设见 E10-13。",
       "review": "source_read",
       "statement": "音频和文本各三档单价与例题一致。按例题 5 分钟 10 轮、历史音频与重复提示全部命中，每分钟费用为 0.043136 美元。",
       "boundary": "原页给出每百万 token 单价。分钟费由教学用量推算，未核验历史报价、订约地区或实际命中率。",
       "text_sha256": {
-        "zh": "9221998783e0983b01c0db2e80bf6bca9fcbf34ed58c5e77e194af48c626e54e",
-        "en": "90ce904c7e7d6c96aa63991790b4146a0d5bfa300cfb38d330cd2439cb181aec"
+        "zh": "88d7f1ad4acad9dfec9a0773d63d215814276c213a6a10c19ecc80f2974bb2f0",
+        "en": "74ad2bbf51b95285c59c62311b28136797fdc7aa48900d0caf158120ed58ac1d"
       },
-      "reading_sha256": "ae0eefed0dfca5974ad674986b750a628aee70d73d151a1dfb3e51bcb473b83e"
+      "reading_sha256": "df6fddb5387b499b066ccf08c07482a04db0a5990094d956d42d54b17f747cb4"
     },
     {
       "id": "watermark-scope",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "AudioSeal",
         "45438-2025"
@@ -492,11 +492,11 @@
         "zh": "e3d57973d8889572ec45fdd434b569d69e9d24a3b50208411fc683bf02287127",
         "en": "881b4f6c72740c9673270464625e8df78533156b66ba9bf3dbe1c8e93b7b5f5c"
       },
-      "reading_sha256": "d9ec120f2bbaf56cbcce5189f61a238ed9b776c7fd774b5e2175f9a596114ce1"
+      "reading_sha256": "4a020e1439e1a2515553c140a07b914c8fda906a0878c3617f95ec02deee3457"
     },
     {
       "id": "gap-scope",
-      "document": "ch11",
+      "document": "ch09",
       "same_line": [
         "2502.15919",
         "20",
@@ -509,14 +509,14 @@
       "statement": "参与者比较文字回答。研究考察 20 项基准，筛选后混合效应回归中基准固定效应的边际 R² 为 0.30。",
       "boundary": "含模型身份随机效应时条件 R² 为 0.99。两者均不能用来推断合成音质 MOS 与通话满意度的关系。",
       "text_sha256": {
-        "zh": "5618cef29e8de1faec2dea2e2dab0819ca394f4b9b075f2b5406e05914e38550",
-        "en": "497c8052ff915704d6fdffe3a44ea29f6be23fc795b3a6acb98b7d10f3393392"
+        "zh": "091c210ec525e4c947e681dcbdbdb5529e049c28245b140e49999fbf6338cc99",
+        "en": "c5736fa21fd42fc91e1d4e4248c5af7568dd4852c475d64c6f47f51a9821018d"
       },
-      "reading_sha256": "9b67d925b8b58f41eb2ef2367ef3564a8b46ce152e11c9d2539966210cf5282b"
+      "reading_sha256": "af53ca1a00c653e543d1a0277750e5eed4a9827bc677a0168c1c0aa6c5cece44"
     },
     {
       "id": "gap-panel",
-      "document": "ch12",
+      "document": "ch10",
       "same_line": [
         "2502.15919",
         "484",
@@ -533,7 +533,7 @@
         "zh": "599e56d8d8c93c07faaa0266558fcf8bead994dc87c482c8a00c2a497cba9c59",
         "en": "69e2fad2b8d92ebd30968a4314392e4ae0b5c71e77d5ffc2eeb4ec6e859f25b6"
       },
-      "reading_sha256": "2e26b47957683da2ec0f7869019e03767dc190a074d3e9403b0e0822c200e9bc"
+      "reading_sha256": "20649d570037652c843ff8f723899f79d1bfcec62d6c7ce311f377fca52df530"
     },
     {
       "id": "gap-publication",
@@ -668,7 +668,7 @@
     },
     {
       "id": "moshi-delay",
-      "document": "ch11",
+      "document": "ch09",
       "same_line": [
         "L4",
         "200 ms",
@@ -687,7 +687,7 @@
         "zh": "7c1dca5b86375c088c61acb0417cf9c2e2943fec3312d505741e114324916545",
         "en": "c2559af3be0fa42b4a620a23edb1b500fd1b7b4f94863b73d61a9e313fb26efd"
       },
-      "reading_sha256": "84f96ea2b743b4940e47a181e89eb86f9eb4389e1da81426a167f4686ad88a09"
+      "reading_sha256": "adf0aa02ff7fa09742c58b68be099d4d5e6a597a8d30c1f23f0a79e40cabed39"
     },
     {
       "id": "whisper-frontend",
@@ -802,7 +802,7 @@
     },
     {
       "id": "vap-discrete",
-      "document": "ch11",
+      "document": "ch09",
       "same_line": [
         "VAP",
         "2205.09812",
@@ -819,11 +819,11 @@
         "zh": "f53e8e5360a0ae2c5fff3ae17fb04be33ecb074150a18831217ebf1a6a3dcade",
         "en": "d3a2a8857672bf8ebacef9b9c84d07b1d8ec6b35e091a99962d4e6298fbad92b"
       },
-      "reading_sha256": "6470cc217a53ae4dcfa436def47f8ed6fbbc43c6d41a3b75242724c7a98db3a5"
+      "reading_sha256": "623f01fd85fdb39b8e3ee2a3285b9cda58f6ce72702b77488f95682249dc3ed5"
     },
     {
       "id": "vap-shift",
-      "document": "ch11",
+      "document": "ch09",
       "same_line": [
         "SHIFT/HOLD",
         "256",
@@ -839,7 +839,7 @@
         "zh": "242a8dd18cc02d55db72cefe054e0e72e122d5cd1b026c8c164a4ac2d313eddf",
         "en": "c81248020ed3c6a377ce8bb16c150b9297810a96bab7919028a2e8d5546f3e8f"
       },
-      "reading_sha256": "d7d03cc83bc8e6caf6cb733e2bbcf3debbf47e8133c5fd7e5364fdf4f5db8a1e"
+      "reading_sha256": "8b685f1fdf30ed360795f402351cbf9b086a57ad3d3a344b0428804572f924ff"
     },
     {
       "id": "cpwer-assignment",
@@ -865,7 +865,7 @@
     },
     {
       "id": "gander-routing",
-      "document": "ch12",
+      "document": "ch10",
       "same_line": [
         "Gander",
         "2609.08977",
@@ -882,7 +882,7 @@
         "zh": "d82acdf4b5260c5f83cb717196eb07c76d6af83a14a28c83b542a03572e0f17b",
         "en": "44583c8b263febafd1be2e9a8d0911fc310f9438a29e73bf7b3abd5ef06debe8"
       },
-      "reading_sha256": "1c4bf4cb0fb275cffd7ff1eff43063a4df403e6c626ff1e8f31a2c38c06dbce5"
+      "reading_sha256": "071d48d0c4618e2d639cbea8f444f1b3f9f7b282a15fc1951c768d175a9f5ec8"
     },
     {
       "id": "gander-generation",
@@ -930,7 +930,7 @@
     },
     {
       "id": "rt-rates",
-      "document": "ch12",
+      "document": "ch10",
       "same_line": [
         "gpt-realtime-2.1",
         "$32.00",
@@ -951,11 +951,11 @@
         "zh": "e9092e68210f7507172c91bdf2c5a56f66ae0f5212851218f97fb35a09eec3b9",
         "en": "04b7f3c1bc82e6e61b0266df662f1ee9e38da85c19314c1af94b31432c8c72c3"
       },
-      "reading_sha256": "868d934b508a2a48a6ef33fc5354e6d6d2c2bef79ed90dff28a5dceaefa96fec"
+      "reading_sha256": "2d0932e8442aebbf406af0b19cb86072dd695ac905339e2483c64745909f8619"
     },
     {
       "id": "rt-hit",
-      "document": "ch12",
+      "document": "ch10",
       "same_line": [
         "$0.00648",
         "$0.0172",
@@ -973,7 +973,7 @@
         "zh": "00b2099631da56e34eccaa644800b7382bc22316f7718d9936ce9cf67fa4048c",
         "en": "8a984060feadb52e6f3214d3a509a9b8a9f58b5c299a11359eacca1e7440c861"
       },
-      "reading_sha256": "dc675961934acefc00955ce8d0256a950517e00092d339cc03525185b47f7e14"
+      "reading_sha256": "11cad51e4a799edae86fcf96b2730d4d0cd19f6d8a1314ccb3e3bfe2385223e3"
     },
     {
       "id": "rt-miss",
@@ -999,7 +999,7 @@
     },
     {
       "id": "rt-cap",
-      "document": "ch12",
+      "document": "ch10",
       "same_line": [
         "gpt-realtime-2.1",
         "0.110/min",
@@ -1015,11 +1015,11 @@
         "zh": "28d51ac7fb1b557919f11132e746845a7666f0240caf8e37daeb20b6597bf1fb",
         "en": "177ab098c742ad954877bb6ee51112990751c305e0d012ffaa3e7753de7e0bde"
       },
-      "reading_sha256": "08e3c6ae280463841b30e25d9eb9fe1fdde08aeb79d3a20ec3d84dc08eeeee46"
+      "reading_sha256": "449a59787d76f21473e1411941939a571076bfbc3f27d9ae144ac5036514b9b3"
     },
     {
       "id": "rt-truncate",
-      "document": "ch12",
+      "document": "ch10",
       "same_line": [
         "WebSocket",
         "audio_end_ms",
@@ -1035,16 +1035,16 @@
         "zh": "a78a3a80298c503fc49e27a820b52b1803e8c248b21c0db4022da15c527282d8",
         "en": "747c1c9dacceed59b1fb9833480fced35bbb58fd22d083a0d5f0c21aff739f4c"
       },
-      "reading_sha256": "435cfeda9bf328ced82dabe25f43bf06259074e809f0febd72a863680dd87875"
+      "reading_sha256": "af1606924882c59a4ad67f646b490f59256495142d3603d6c7c1536957b7ba5c"
     },
     {
       "id": "twilio-clear",
-      "document": "ch12",
+      "document": "ch10",
       "same_line": [
         "Twilio",
         "clear",
         "mark",
-        "12-10"
+        "10-10"
       ],
       "reference": null,
       "source": "https://www.twilio.com/docs/voice/media-streams/websocket-messages",
@@ -1053,14 +1053,14 @@
       "statement": "清空缓冲还会触发剩余 mark 的回传。",
       "boundary": "清空后收到的回执不单独证明对应片段播放完毕。仅核双向流协议。",
       "text_sha256": {
-        "zh": "52d79f34a58917f7762fd62bc762138eab09e26260b591457e1104ddbe4aaab2",
-        "en": "6a5825923d1b4e638f6e1c80c3beb1808326aea193a4ec3acca8e045c7845f95"
+        "zh": "1f5398f01dc905ce27c1e2efe07c4369dac502278d856a977fd19a1a764f77c4",
+        "en": "a3f23e17b1f81a6f98a7704d5d64b8e917e5cce871318b1666a0aefd1f102349"
       },
-      "reading_sha256": "5abcbe576242bb958f39683b43d1647cbfd8b5871fe9f28efe16e6759f606370"
+      "reading_sha256": "872559e34fd9581a046ee17eb617dbb072ebecbcf3cf4a9fc1b220f7110ae54a"
     },
     {
       "id": "twilio-format",
-      "document": "ch12",
+      "document": "ch10",
       "same_line": [
         "Twilio Media Streams",
         "WebSocket",
@@ -1073,14 +1073,14 @@
       "statement": "双向流中音频载荷采用 8 kHz μ-law 与 Base64。",
       "boundary": "不能将网关要求直接套给其他提供商或本机模型。",
       "text_sha256": {
-        "zh": "ebfcf9188bec5a3e5ba40016b3d9e7f3e14db2f6ee425800b5f1070df60b030e",
-        "en": "aa6f3ba614e43d2a92c5b0e2b7f186c5d8bcebedca8a486c51ff74f3ff2236da"
+        "zh": "a5be3ac53e0d21c6d2bb43098806878c898d42671a0a2409021c6b3330601aee",
+        "en": "49a03016b55f7499cc89e551a9189d727e33572d2a3248aa4d2a55bfebbf83f4"
       },
-      "reading_sha256": "abc3a7f56df7283750c2cc021ad94e6625c89c019c0acaa3a86d6bb56110f090"
+      "reading_sha256": "53c412b0b60652572d56b87e6d74a1eed79284a71de89d8ebd8d49a6f0b9d5b3"
     },
     {
       "id": "rtp-pcm",
-      "document": "ch12",
+      "document": "ch10",
       "same_line": [
         "G.711",
         "8 kHz",
@@ -1097,11 +1097,11 @@
         "zh": "c5b4cd73a1c7479bfcdbc2bbd10cdc0cd45fbbb9fc6f1bc5a6ee08c9a7622b0a",
         "en": "ec951ab9cf3c6c713513af8afd47ae0a3557ea959bbdf6d85a78c56dd4143107"
       },
-      "reading_sha256": "5a028e9e5d571865f04bf697d213a3d1b17b3fa0db81f242c84fbcb225d33807"
+      "reading_sha256": "7c0a17ec5de8262d430fff6a4adc33bdf066756827575fb3ce6f84265aaa7580"
     },
     {
       "id": "rtp-dtmf",
-      "document": "ch12",
+      "document": "ch10",
       "same_line": [
         "RFC 4733",
         "DTMF",
@@ -1117,11 +1117,11 @@
         "zh": "c0b938ecf60c8f7a26204e959fcb818a74e0f263c8182b8c919326993b653cfc",
         "en": "335bb1098f5006d1e615f7e48151092d094ec9521b7f212d9e806151b69999f7"
       },
-      "reading_sha256": "4b70a60e349025eefa0d25bf747e090942ba392f966b48f82c8131c009992d64"
+      "reading_sha256": "a93713668d8e87de41da4a1f005817892c9d3f714ac24bc381f40e6bd091a61b"
     },
     {
       "id": "opus-rate",
-      "document": "ch12",
+      "document": "ch10",
       "same_line": [
         "Opus",
         "6–510 kbps",
@@ -1137,11 +1137,11 @@
         "zh": "9e956e122e60d24e1adc419c775f791f7a8c73ae769fb48abb6c927e2237b25f",
         "en": "fe6fc12f7f0ebcb8da6c5ef5438fa9f334f317d7a274592526edfcddb91a51da"
       },
-      "reading_sha256": "9138c511d43c3010059ab4215a6ae6cf1ecdd9c60f945a1080133430fab9d2fa"
+      "reading_sha256": "abc5f46e06595a159c676f44e56707cd2c30388959e0262b248a718a33e55199"
     },
     {
       "id": "fdb-three-metrics",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "GPT-Realtime",
         "0.600",
@@ -1159,11 +1159,11 @@
         "zh": "36129026bb69e91641269af7203c68ae8bd2da2bd85155731314d6aaa01ee748",
         "en": "6db001c1190105d2d9354564c5457e0d55deba705afabeacea2415ed2a647950"
       },
-      "reading_sha256": "51478d19ace5432cfc3adb45a45450e45bb9c98c4fb78b6b40682d4de9820657"
+      "reading_sha256": "f65f23eb51316400508b0c172ebe172592b7a3f239bb90020026cce1be03a0ff"
     },
     {
       "id": "fdb-turn",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "Gemini Live 3.1",
         "0.540",
@@ -1182,11 +1182,11 @@
         "zh": "3870e5c3c50008bc56e7e114dc57079a80bf0f4c87b532e6c5b18e799626a3c4",
         "en": "6c219333f241360525afd59e8bcad1032c06d81246d993596e0ac85d6e20c5d7"
       },
-      "reading_sha256": "fad945ddfc03cd922eb834965f60ebb4bc5f5bb2069169eecc964334d8edb0d8"
+      "reading_sha256": "10e308395f87f0dd1808683bde30e371c8546725fe8b654f15267d1c1183acd3"
     },
     {
       "id": "fdb-cascaded",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "0.450",
         "10.12",
@@ -1204,11 +1204,11 @@
         "zh": "6ed0a2d3e1fab26c013396fcc031478819f548952f44890e91b1cdad4fe43ccd",
         "en": "9c3283abf8ecaf33c2c6d5448ccb67ee51892f88cae60bd01bdf3412fdb7a04e"
       },
-      "reading_sha256": "92ce2f0fa7a8048af031c08ff42e309a8d6cfe831adf04328ad68366bbe5faea"
+      "reading_sha256": "546fc7918e9c92db0d2b5ff22f9554da9dcd9ba2ac71c1376f6c02a13eeccfe3"
     },
     {
       "id": "gb-date",
-      "document": "ch17",
+      "document": "ch16",
       "same_line": [
         "45438-2025",
         "2025-09-01",
@@ -1224,11 +1224,11 @@
         "zh": "77f167eb627b81fcc9a813063bb847425d26ae96cc46b5bcfc71b693f018c494",
         "en": "06ded4814a9a9969c40bf0fb1f40d138fcd6aa9c14afd68a16a156835656ed51"
       },
-      "reading_sha256": "fafdc304def602b75c070b94a6b73d6fc4e41e586ef7312fc37a498ab19870f8"
+      "reading_sha256": "c5539c36702bedd491f80ee146cbe116b7cbd3770ceaaf77db7ee56c0dc9c56c"
     },
     {
       "id": "audioseal-bits",
-      "document": "ch17",
+      "document": "ch16",
       "same_line": [
         "AudioSeal",
         "2401.17264",
@@ -1244,11 +1244,11 @@
         "zh": "484c7a1c4a535b18407a3a931a2d25db178a24f9df22ab1652d0df6b9922bc76",
         "en": "36a93ec3f509f8fa8076d87b9818542ff1772049504af4b6f6a98a9e923e6cd2"
       },
-      "reading_sha256": "075bc6477407193b15b8c1ab4fa0b730d3f6208a15371a20d285856daa60f5ad"
+      "reading_sha256": "29392daca92231dc2049d4288a44b5df96a615a5df874facdcc0059dfbc65a2f"
     },
     {
       "id": "marvel-input",
-      "document": "ch19",
+      "document": "ch20",
       "same_line": [
         "MARVEL",
         "2508.20717",
@@ -1264,11 +1264,11 @@
         "zh": "b2d27a597b4decfda303ba2e44ccd35bb087d4f9aa3cca208ac45326aa9c13e9",
         "en": "eaed601d7b636a51c00c690c0507124025a736e1d19b5cd0193b140e373d812c"
       },
-      "reading_sha256": "788d43b06510dadad6f1f7fcb046e2d956c02c453c64cea2e7d2643c44b527ce"
+      "reading_sha256": "641202d48d551f476faf4a57327beba9a8d522aba3dd8d57b81de63d4630a566"
     },
     {
       "id": "coppock-matching",
-      "document": "ch19",
+      "document": "ch20",
       "same_line": [
         "Coppock",
         "67,842",
@@ -1281,18 +1281,18 @@
       "statement": "英国数据集有 67,842 名参与者。按年龄、性别和自报症状匹配后的音频区分能力低于未匹配结果。",
       "boundary": "设备偏移为教学仿真，不是原文识别出的特定麦克风效应。结果不涉及对个体的诊断。",
       "text_sha256": {
-        "zh": "a0f30a913292f1736f3f3e3b4f10ae7ea999870e92f6b0ac06f84db70157ac15",
-        "en": "f668b0c114943329a2a89f3f638b93e41278938c65b9078732a350adb70c7cc5"
+        "zh": "0452ff19e5d4e5c6ea8a6d578b8a393989edb06a0003a7cd2bfd7c0839fe5db6",
+        "en": "0ed5fec07923bcc662bbb527565e279c0782bb0ac0aef462afb1f0e297f323a3"
       },
-      "reading_sha256": "fe0312aefe5366bf905b0f52d7688e31fb99775ea92aae8d97bfa2e03ee9b077"
+      "reading_sha256": "13752513795ba42a9eb07f9e796a9d08fd2737714d6c21dc30574b092f0cb3a5"
     },
     {
       "id": "hipaa-subjects",
-      "document": "ch19",
+      "document": "ch20",
       "same_line": [
         "HIPAA",
         "GDPR",
-        "19-4"
+        "20-4"
       ],
       "reference": null,
       "source": "https://www.hhs.gov/hipaa/for-professionals/covered-entities/index.html",
@@ -1301,18 +1301,18 @@
       "statement": "美国 HHS 分列受规制实体和业务伙伴。",
       "boundary": "这里只支持先核主体的提醒。没有按录音类型一概认定 HIPAA 适用。",
       "text_sha256": {
-        "zh": "74ac90212ce6e8025593583b1edcf96a7fb65d828803c5f4d4cfb4b35de1cc7f",
-        "en": "c83d83b96b3411cef3c94bb8123e0e21c618e8f521453167db08863b5657782d"
+        "zh": "9101c779b1c9c55e5ead88c595e89528d650e7f94069b962c55814cecd2c5b39",
+        "en": "090b8d2c91262a3c1d8c0f4157482208f4cc86936ed0972eced4f4ccfd7c48b3"
       },
-      "reading_sha256": "18e8c2f3a56f885cbae781f203b824cdb5f7e6c6e3a2423c7dbf9251aa941eae"
+      "reading_sha256": "82ac32d7d92673393222a665f71a5f1c7200464263c4adb88ac98718acb259dc"
     },
     {
       "id": "gdpr-scope",
-      "document": "ch19",
+      "document": "ch20",
       "same_line": [
         "HIPAA",
         "GDPR",
-        "19-4"
+        "20-4"
       ],
       "reference": null,
       "source": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/",
@@ -1321,14 +1321,14 @@
       "statement": "第 9 条分别涉及健康数据、用于唯一识别自然人的生物识别数据等类别，并列明例外情形。",
       "boundary": "具体处理目的、主体和适用例外须另查。",
       "text_sha256": {
-        "zh": "74ac90212ce6e8025593583b1edcf96a7fb65d828803c5f4d4cfb4b35de1cc7f",
-        "en": "c83d83b96b3411cef3c94bb8123e0e21c618e8f521453167db08863b5657782d"
+        "zh": "9101c779b1c9c55e5ead88c595e89528d650e7f94069b962c55814cecd2c5b39",
+        "en": "090b8d2c91262a3c1d8c0f4157482208f4cc86936ed0972eced4f4ccfd7c48b3"
       },
-      "reading_sha256": "addf617c7cd1fc8f8099a5b67ba74922644f1b8d9f4b726fa88bcaf9b0a96068"
+      "reading_sha256": "cece80dee7139a86ac9f0e0e6a712c8f9b8c5539938d6a2d53b4b3b27a826de6"
     },
     {
       "id": "pccp-scope",
-      "document": "ch19",
+      "document": "ch20",
       "same_line": [
         "FDA",
         "PCCP"
@@ -1343,11 +1343,11 @@
         "zh": "9cc74f4437767d3384d811dadc017ef616cccee67e5dbb386f8bea5d347965d0",
         "en": "157238fed0c0c53d8cd6802e8f567fedaa4f6ad9e70821edd6f3d5e12db1ddf7"
       },
-      "reading_sha256": "aa16864b7845758735beb9d01fa3c225ce39f00c011c272e201a00d29c63c1a3"
+      "reading_sha256": "1ea33ea5f0a09e945f5cf7fd143fa4f59b60eaf1809ce4349687bd284dc8e315"
     },
     {
       "id": "card-calibration",
-      "document": "ch19",
+      "document": "ch20",
       "same_line": [
         "NEJMoa2314132",
         "30",
@@ -1367,11 +1367,11 @@
         "zh": "4f6687aa139726c6d007f7b2991004e698ce9522a2d3ba957d34acc8937fd2ef",
         "en": "60662bdfdf53a2cd58865fa1fbc1a79ecf6a00898a1951a6370484131b98255c"
       },
-      "reading_sha256": "6d515c12d95f26ce0667b9d54c34e54a4d0e1ad657aa3e70971174c15e819557"
+      "reading_sha256": "2fcfc6b1e9d0a410f233f9561dd1770666807722abb709b43448dda605e03e25"
     },
     {
       "id": "card-table",
-      "document": "ch19",
+      "document": "ch20",
       "same_line": [
         "Card",
         "*NEJM*",
@@ -1392,11 +1392,11 @@
         "zh": "aeb937b62ee27e61d5c02c7f0c0b1a1a027e7dc9ae960cdd0218d4c012cf4ff6",
         "en": "4831318ee3ea6fb6be8c69e380cad46594eeb4b44d82fee0e44cef534829967f"
       },
-      "reading_sha256": "0aad58429e5e9e01229873480004814d1068f48e726dde8235fa0adef9f0a273"
+      "reading_sha256": "eaaac471ee79078e10bc2c7d26633748e94635c6850124b6452693b4c46acb2e"
     },
     {
       "id": "littlejohn-step",
-      "document": "ch19",
+      "document": "ch20",
       "same_line": [
         "Littlejohn",
         "s41593-025-01905-6",
@@ -1412,11 +1412,11 @@
         "zh": "2e3466815ebfa8872a658a3902714791cc5635edeb24ad56d1f527e05996ae89",
         "en": "15151db476b7cf8a451d38722674b6661012e345a7799ef6f79dbbb705870f1b"
       },
-      "reading_sha256": "68e686ba721b7a87dda7abbcd2f8fe8670ad2e1869051387ac076028fef64779"
+      "reading_sha256": "fcec0508a02dcb5794c780aa8cce3473a472b0aa3746ac7998728bc07a817429"
     },
     {
       "id": "littlejohn-budget",
-      "document": "ch19",
+      "document": "ch20",
       "same_line": [
         "Littlejohn",
         "80 ms",
@@ -1433,11 +1433,11 @@
         "zh": "8ff7e5229a734d172856d42b5ac4ca4d9465ed524de2d8ce0d4bfdfa1be30452",
         "en": "7cf2cdfa5f0a5070e6f40a75feb17769b9ffc95b5d1e2ae5aacedcb3f6673770"
       },
-      "reading_sha256": "22e1862211a1a1a8fcb8453d7b7b46d7e674c611d659bde26578809ef0ef5b23"
+      "reading_sha256": "b239179ecea5e44833b84581036f8cad7fa8f4a863a34fdefd1cc628f57ead40"
     },
     {
       "id": "rt-25-turns",
-      "document": "ch12",
+      "document": "ch10",
       "same_line": [
         "1.3824",
         "1.6840",
@@ -1455,7 +1455,7 @@
         "zh": "91031fd0f5348769e5903fb7c8dfaeef47528d24b2a8ab059767419c627b3d44",
         "en": "f5e216b630e066f8301a1a06499573fd186e778eaa5270e91e56400e0380ba05"
       },
-      "reading_sha256": "d0c901bf96e9c1c7cc0fbadfe1cf2b6a80de47d3b1a4bfbb4f7d3c8ffef4783f"
+      "reading_sha256": "459e768cf8dc6247bbbf22125cfbe8a3cd45b720ac6ae474196b21fab9fc810e"
     },
     {
       "id": "wav2vec-contrast",
@@ -1540,7 +1540,7 @@
     },
     {
       "id": "dpo-objective",
-      "document": "ch10",
+      "document": "ch12",
       "same_line": [
         "DPO",
         "2305.18290",
@@ -1556,11 +1556,11 @@
         "zh": "395c89389423c5aa1415ba04dbfb53d65553813ae862563d6f63f13ffb928c0c",
         "en": "9d57422ea31ce9bff718fc49f158c975e52a9ac77808830d58daf3dc10161300"
       },
-      "reading_sha256": "1fea6257fdbd567c5d96494900a867a960ca4e00506efcdce7cd116be5d3f76b"
+      "reading_sha256": "1a721398dae3b8cc80bb4533ead33ac862b1c4695f7497bf2ae230248cef224e"
     },
     {
       "id": "grpo-outcome",
-      "document": "ch10",
+      "document": "ch13",
       "same_line": [
         "GRPO",
         "2402.03300",
@@ -1576,11 +1576,11 @@
         "zh": "6c4998c2e515e5c4cbf93c5710c53eab48e34017427e82499a6a73af04737554",
         "en": "f0c3e175ce68c9ade4e94b781de17dbb3acd8d4476251381a53d927beff56a83"
       },
-      "reading_sha256": "af0fd8fa81dd32707f03e16c9e28f3502b0bbe56dc0f3053f42d4b119bd63a61"
+      "reading_sha256": "13d1f3f5be5c73be456a4fd5af4a24aa565f90d88568087169f79b1e94fe2d99"
     },
     {
       "id": "tau-ava",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "Ava Zero",
         "91.0%",
@@ -1606,11 +1606,11 @@
         "zh": "0954c275629643e5777e722a54b9fb30e46db47253725be228725624a45fa0fe",
         "en": "34011ab500cd8aafc076ba869b98df3e6130eb0f548e4a3829a95d9ef2e02c0f"
       },
-      "reading_sha256": "b35ef7b17c2fb669407783a715e3759b057539be285efd5001bbdacbf63755dc"
+      "reading_sha256": "804c606e351fd3041015d9a7a73cb9be0d76a643b612684f37a805f927963f89"
     },
     {
       "id": "tau-phonic",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "phonic-1.1",
         "89.9%",
@@ -1636,11 +1636,11 @@
         "zh": "70211ffa103aa54dd9749eae66cc5160921422c3e2ebcf0bca02b6f821f430dc",
         "en": "bb40c731d12a34b1f5ce0823ef2c88e7bf0538567064ff2d1038c529966ab34c"
       },
-      "reading_sha256": "efebdea3c35b1e553c61d44fece44e17f31010e1195d77fc2549d7e723f9ad41"
+      "reading_sha256": "bac236e5ccbb9c8a52e8f7b08fd7c8e403be669382e9d4a7c9ba1faad29804bb"
     },
     {
       "id": "tau-gpt",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "gpt-live-1",
         "81.7%",
@@ -1666,11 +1666,11 @@
         "zh": "4546e79474339bc8d6d42daff61ccb0485ee25d4389eabb966ee6ab2a006c8d2",
         "en": "16cbd23c6574b1ac671706ccaff76cb5ea83da72b3a3a2626b075a7125ec0ee6"
       },
-      "reading_sha256": "998d9d2ac3260cdb89197ce3be6c1d48a21a58ecd9e4c2bf7ce78892b655e084"
+      "reading_sha256": "42e270fb2baf7e6497776e6a07fddb3c2dd8cfc8b40ccbc903d5da78d669f664"
     },
     {
       "id": "tau-livekit",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "LiveKit",
         "31.2%",
@@ -1696,11 +1696,11 @@
         "zh": "3d47092cb07114f15b26ddf11750f276ab2df0e97259bc417c081c0c43669a94",
         "en": "26f3d132fff83ff63723682cf4c051800e0a9038460bb80fbbb35386b4b23ee7"
       },
-      "reading_sha256": "2fe5122a4dfe287323e2da5e2a8a9e12bfa0343926a799084714be4084bc551c"
+      "reading_sha256": "ae9fd65f76d26880b3415c37968b013025f824f4e28fc2c84cb5a7e884709f7c"
     },
     {
       "id": "tau-repeat",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "2406.12045v1",
         "$k$",
@@ -1716,16 +1716,16 @@
         "zh": "2aa8b760a5e2ada39c67922c535674d49a0629b6b5a70e0e50728dc54ad93da0",
         "en": "fac2cd46d10c32afdb82b43df5f9af09f22ae4bfff491f1c53f1466f3e8b3967"
       },
-      "reading_sha256": "ffbd68e0932b0f8da8b01646474349ecb423db7d38b9572c17363f3d6aec0ae4"
+      "reading_sha256": "86108b494e9b1931005968e84ac7b2305404fe052da69cb520de5ab2add41b1b"
     },
     {
       "id": "tau-macro",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "N^{-1}\\sum_{i=1}^N p_i^k",
         "1/2",
         "1/16",
-        "E14-08"
+        "E15-08"
       ],
       "reference": "2406.12045v1",
       "source": "https://arxiv.org/html/2406.12045v1",
@@ -1734,10 +1734,10 @@
       "statement": "对逐个任务的全成功概率取平均。两任务单次成功概率为 1 和 0 时，重复四次的平均通过率为 1/2。",
       "boundary": "若先平均再乘方则为 1/16。不同任务的单次平均成功率不足以恢复重复可靠性。",
       "text_sha256": {
-        "zh": "3275760ee47efccd5684788d689ebb1584bd07a4ed2ce8cbc501ca07ac4ccee4",
-        "en": "a608c2acfea8c27ea2d5861ab45dcb1542064cb7b15721960c8ff088712c3874"
+        "zh": "12a3b0abf1d2bce3ca5b5e204114f79d09bf80d2c8bc4419707f39e7943b0e61",
+        "en": "0df0168824fadd47e36e08fb89e2f8ba268d7087efd76d847a54c27f9e320981"
       },
-      "reading_sha256": "826b6d344626b2766c5a4d0717b204f4914465b08058f2bd82f818c85ba07909"
+      "reading_sha256": "cabc7f99dab349de2671eb4ec3721a6e105099962c9d0b34936aa996a5efc201"
     },
     {
       "id": "tau-voice",
@@ -1825,7 +1825,7 @@
     },
     {
       "id": "daily-denominator",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "Qwen3.5-Omni-Plus",
         "Daily-Omni",
@@ -1843,11 +1843,11 @@
         "zh": "e7c813b5719780ea6d602f1c0d6fc154a60125bc2b2d705733b2d2f69d55f1ff",
         "en": "d1ced0d3a5d4650a64e1b483913296681559b293628a8fd23a3f6785540ca034"
       },
-      "reading_sha256": "c8a47b637661ac5b19d288d777aeea4e76d5ffee8742a164112468e8bc0c78eb"
+      "reading_sha256": "994866c5fa71e3ca50a6d1ceb6007e4a0e305a0cbcb047d7e2674990b4a1afd3"
     },
     {
       "id": "qwen-worldsense",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "Qwen3-Omni-30B-A3B",
         "54.0",
@@ -1864,11 +1864,11 @@
         "zh": "ed459498aea3e57b0bf902d0fb05b014a42d696bc33ecb3feddfa5ac2bbe0f97",
         "en": "ed2fcd398648ed50f9a0945421d78d73b7dbcae992a6d41db7c68cd80ea46087"
       },
-      "reading_sha256": "b4c78e4c47e8c05c64c84ca6118c5d7a2df3b7f5d078c1aba50225bf162eb44f"
+      "reading_sha256": "ca7940a37a0554b20a5fdd17aa2e3b8599db381b430358db748699cc7663d14e"
     },
     {
       "id": "qwen-video-mme",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
         "Qwen3-Omni-30B-A3B",
         "69.7",
@@ -1885,7 +1885,7 @@
         "zh": "ed459498aea3e57b0bf902d0fb05b014a42d696bc33ecb3feddfa5ac2bbe0f97",
         "en": "ed2fcd398648ed50f9a0945421d78d73b7dbcae992a6d41db7c68cd80ea46087"
       },
-      "reading_sha256": "dcb03296f8c8a9732add27aab7eaf56faae8e0083cee1354eb2451314fe0fc3b"
+      "reading_sha256": "6aefb9c8255b6c1fd8f3e4f5fe25c9334c762e566aad2275fd49e5f6e92ce19f"
     },
     {
       "id": "qwen-voice",
@@ -1910,9 +1910,9 @@
     },
     {
       "id": "tau-exercise",
-      "document": "ch14",
+      "document": "ch15",
       "same_line": [
-        "14-8",
+        "15-8",
         "0.85",
         "0.796",
         "0.38",
@@ -1920,15 +1920,15 @@
       ],
       "reference": "2406.12045v1",
       "source": "https://arxiv.org/html/2406.12045v1",
-      "locator": "Pass^k metric，E14-08 的单任务重复假设",
+      "locator": "Pass^k metric，E15-08 的单任务重复假设",
       "review": "source_read",
       "statement": "重复试验是完整任务的独立重做，不是一次会话内的多个话轮。",
       "boundary": "三个假设概率都是教学输入，不是此论文的产品评测结果。工具参数分数另查 VoiceAgentBench。",
       "text_sha256": {
-        "zh": "654aab4a7e95a90fc561666e7860783564a27abbb7942f75fad5161e5105c171",
-        "en": "d831bbe1600c1cc068a422a576a17e1fcda041bb5fb8f52a8b447bb98488079b"
+        "zh": "13fdeb55fa16fd35c1c978b5f68f9cad5c68443b9a19e4a97f17fa65ef114c02",
+        "en": "11610ea12afae5f21f8c1ad72f78cf6d8eda177536260a259e97d95c6805f065"
       },
-      "reading_sha256": "228b3c7f9adf7a8d33646d031246d81943d039ad30489fc86de44ba877d62186"
+      "reading_sha256": "59b3287ca56f467b265c12a0447e34b8088831468648462c2951c32af2622ad8"
     },
     {
       "id": "selection-s1",
@@ -1943,7 +1943,7 @@
         "0.058",
         "81.7"
       ],
-      "document": "ch14",
+      "document": "ch15",
       "ordered": true,
       "source": null,
       "reference": null,
@@ -1955,7 +1955,7 @@
         "zh": "4bf38e16439f36ec8241353dcc657e9a69c60e3dba07f34cb1b83137b9424851",
         "en": "ede7b5aa94e0f6ae7ece107aad2ab6d8ea30343dcfa4b5f6b6ac332c615d35fd"
       },
-      "reading_sha256": "188e3dfa3f8145d2db4e743a2a75697caed6de1c3e921e7482023287e4fe6ef9"
+      "reading_sha256": "4a45253ed3332056f72ebfc0ed4c56f56939d69b482bb63ec71232dfe6aea965"
     },
     {
       "id": "selection-s2",
@@ -1967,7 +1967,7 @@
         "82",
         "Gemma-4-Edge-INT4"
       ],
-      "document": "ch14",
+      "document": "ch15",
       "ordered": true,
       "source": null,
       "reference": null,
@@ -1979,7 +1979,7 @@
         "zh": "9e6c581d5bd96c2379efe7ccaef92a2905fd2c17afb2858d79979d5fc4f102dd",
         "en": "a31a6283eb678730b6bbb159f1cc6fa2e1298fd16458996e9897f68113e817f7"
       },
-      "reading_sha256": "eafa93ec9d640364227b3472a0974cc9d3a1e891c801fc889ffda9855f7ca02b"
+      "reading_sha256": "409bb58647335fa736e524f3fb1251152e834995e7a101467c054d7fcc7c7096"
     }
   ]
 }

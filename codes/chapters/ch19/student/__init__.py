@@ -133,8 +133,8 @@ def _run_e19_10_ref(*, shaft_hz: float = 30.0, contact_angle_deg: float = 0.0) -
 
 
 STUDENT_TASKS: dict[str, StudentTaskSpec] = {
-    "E19-01": StudentTaskSpec(
-        id="E19-01",
+    "E20-01": StudentTaskSpec(
+        id="E20-01",
         stub_file="codes/chapters/ch19/student/stubs.py",
         todo_fn_name="todo_e19_01_analytical_vad_cutoff_prob",
         fn=_run_e19_01_student,
@@ -157,8 +157,8 @@ STUDENT_TASKS: dict[str, StudentTaskSpec] = {
         rtol=1e-4,
         atol=1e-4,
     ),
-    "E19-10": StudentTaskSpec(
-        id="E19-10",
+    "E20-10": StudentTaskSpec(
+        id="E20-10",
         stub_file="codes/chapters/ch19/student/stubs.py",
         todo_fn_name="todo_e19_10_bearing_bpfo_hz",
         fn=_run_e19_10_student,

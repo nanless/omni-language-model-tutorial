@@ -1,4 +1,4 @@
-# 第 4 章 语音识别、后处理文本层、同声传译与说话人智能
+# 第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能
 
 🌐 **简体中文** ｜ [English](../chapters_en/04_asr-translation-speaker.md)
 
@@ -17,9 +17,9 @@
 
 > **实战手册与互动实验联动**：结合 [HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md) 核对流式 ASR 编码器与解码管线源码；可在 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html) 观察声学帧压缩对音调与声学细节保留的影响，在 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 实测端点检测滞后与实时流式语音周转时延之间的权衡。
 
-> **最小操作指标盒 #2（按需速查，详表与陷阱见第 14 章）**
+> **最小操作指标盒 #2（按需速查，详表与陷阱见第 15 章）**
 >
-> - **词/字错误率（§4.1–4.2 立即用到）**：$\mathrm{WER} = (N_S + N_D + N_I)/N\ (\downarrow)$、$\mathrm{CER}\ (\downarrow)$，由替换、删除、插入数除以参考长度 $N$ 定义（与第 3 章判别器 $\mathcal{D}_\phi$ 区分）。跨模型对比须锁定一致的大小写、标点与口语填充词归一化脚本（`→ 第 14 章`）。
+> - **词/字错误率（§4.1–4.2 立即用到）**：$\mathrm{WER} = (N_S + N_D + N_I)/N\ (\downarrow)$、$\mathrm{CER}\ (\downarrow)$，由替换、删除、插入数除以参考长度 $N$ 定义（与第 3 章判别器 $\mathcal{D}_\phi$ 区分）。跨模型对比须锁定一致的大小写、标点与口语填充词归一化脚本（`→ 第 15 章`）。
 > - **翻译质量与同传滞后（§4.3 展开）**。$\mathrm{BLEU}\ (\uparrow)$ 与 $\mathrm{ASR\text{-}BLEU}\ (\uparrow)$ 衡量译文与参考的片段重合度。$\mathrm{AL}/\mathrm{LAAL}\ (\downarrow)$ 度量相对匀速参考的滞后。LAAL 修正长度偏差，仍可能出现负值。
 > - **多说话人日志与转写（§4.4 展开）**：$\mathrm{DER} = (D_{\mathrm{miss}} + D_{\mathrm{fa}} + D_{\mathrm{conf}})/D_{\mathrm{ref}}\ (\downarrow)$ 拆解漏检、虚警与混淆时长；$\mathrm{cpWER}\ (\downarrow)$ 枚举说话人置换取最小错率，时间约束版 $\mathrm{tcpWER}\ (\downarrow)$ 额外施加容差门控 $\Delta$ 防止跨时段错配。
 
@@ -262,7 +262,7 @@ $$\mathcal{L}_{\mathrm{LLM\text{-}ASR}} = -\sum_{u=1}^{U} \ln P_{\theta}\!\left(
 
 ### 4.1.5 2025～2026 工业与开源前沿谱系（协议分栏与架构锚点）
 
-图 26 与 `E04-05` 从[经典八集实验表 3](https://arxiv.org/html/2510.06961v1)选取六款模型。[Qwen3-ASR-1.7B-hf 模型卡](https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf)上的 `5.59%` 是 2026 年 6 月七集均值，不能参加经典八集或 12 月九集排名。参见[手册 02 HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)、[手册 06 HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 及[第 14 章 §14.4](14_evaluation-benchmarks-selection.md#sec-14-4)。
+图 26 与 `E04-05` 从[经典八集实验表 3](https://arxiv.org/html/2510.06961v1)选取六款模型。[Qwen3-ASR-1.7B-hf 模型卡](https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf)上的 `5.59%` 是 2026 年 6 月七集均值，不能参加经典八集或 12 月九集排名。参见[手册 02 HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)、[手册 06 HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 及[第 15 章 §15.4](15_evaluation-benchmarks-selection.md#sec-15-4)。
 
 **转写正确，字幕就一定对齐吗？** [Cohere Transcribe 2 的报告 §2.2](https://arxiv.org/html/2612.19230v1)（`arXiv:2612.19230v1`）把任务拆成两步。先用辅助 CTC 头在 80 ms 网格上对齐转写，再用可选的边界头在 10 ms 网格上细调起止点。中文和日文按 token 计时。网格间隔只规定可选的时间位置，实际边界误差要与人工标注比较。下表的 WER 衡量文本，吞吐还要核对硬件和测试集。
 
@@ -287,8 +287,8 @@ $$\mathcal{L}_{\mathrm{LLM\text{-}ASR}} = -\sum_{u=1}^{U} \ln P_{\theta}\!\left(
 
 - **中文与东方方言专精**：**FireRedASR2S**（`arXiv:2603.10420`，Apache-2.0，全栈含 `FireRedVAD/LID/Punc`）将四大中文集平均 CER 压至 `2.89%`；**SenseVoice**（`2407.04051`）兼做情感识别与音频事件检测，**Fun-ASR**（`2509.12508`）针对流式识别、语码转换与热词定制优化。另有**Dolphin**（`2503.20212`，40 东方语种）与 **GLM-ASR-Nano-2512**（低音量耳语优化）。
 - **超广语种覆盖**：**Meta Omnilingual ASR**（`arXiv:2511.09690`，Apache-2.0）将 wav2vec 2.0 扩至 7B 参数，原生覆盖 **1,600+ 语种**并支持上下文少样本扩展。
-- **端侧低延迟与小时级会议**：**Moonshine v1/v2**（`2410.15608` / `2602.12241`，默认 MIT，旧版非英语非流式权重有例外，v2 采用滑窗流式编码）、**X-ASR Zipformer**（纯 CPU `sherpa-onnx` 支持 `160～1920 ms` 动态切块）、**Voxtral / Voxtral Realtime**（`2507.13264` / `2602.11298`，Apache-2.0，40 分钟上下文与亚秒延迟流）以及 **VibeVoice-ASR**（`2601.18184`，MIT，7.5 Hz 单次小时级长会议，详见第 16 章）。
-- **商业云端锚点**：**ElevenLabs Scribe v3**（90+ 语种，含临床专版 `Live Medical`，见第 19 章）与 **Google Chirp 3**（多语转写与日志）。
+- **端侧低延迟与小时级会议**：**Moonshine v1/v2**（`2410.15608` / `2602.12241`，默认 MIT，旧版非英语非流式权重有例外，v2 采用滑窗流式编码）、**X-ASR Zipformer**（纯 CPU `sherpa-onnx` 支持 `160～1920 ms` 动态切块）、**Voxtral / Voxtral Realtime**（`2507.13264` / `2602.11298`，Apache-2.0，40 分钟上下文与亚秒延迟流）以及 **VibeVoice-ASR**（`2601.18184`，MIT，7.5 Hz 单次小时级长会议，详见第 17 章）。
+- **商业云端锚点**：**ElevenLabs Scribe v3**（90+ 语种，含临床专版 `Live Medical`，见第 20 章）与 **Google Chirp 3**（多语转写与日志）。
 
 </details>
 
@@ -374,7 +374,7 @@ $$\mathrm{End}(s_{\mathrm{trail}}, h_{\mathrm{sp}}, d_{\mathrm{utt}}) =
     - **中等偏置 $\beta_{\mathrm{hw}}=0.5$**：在发音含糊的 `"bar / par"` 片段中成功挽救热词 `"par"`（token `[1, 2, 3]`），同时在清晰的非热词 `"bar"`（token `[4, 2, 3]`）上保持零误触发。
     - **过度偏置 $\beta_{\mathrm{hw}}=2.0$**：总加成 $3 \times 2.0 = 6.0$ 压倒了声学对数似然差 $\ln(0.89/0.04) \approx 3.10$，导致清晰说出的 `"bar"` 被强行篡改为热词 `"par"`。
 
-3. **大词表热词检索与校准**。Kong 等（`arXiv:2512.21828`）用跨模态检索器 GLCLAP 从词库中召回与音频相关的前 $K$ 个候选词，写入提示。训练时采用文中称为 GRPO 的方法，同时奖励热词匹配和整体识别准确性。强化学习详见第 10 章与附录 C `§22.1`。另一条路线是**流式 CTC 检词**（`arXiv:2605.18222`），跨块延续尚未结束的关键词路径，只提交已稳定的片段，可配合 CTC 或 RNN-T 解码。
+3. **大词表热词检索与校准**。Kong 等（`arXiv:2512.21828`）用跨模态检索器 GLCLAP 从词库中召回与音频相关的前 $K$ 个候选词，写入提示。训练时采用文中称为 GRPO 的方法，同时奖励热词匹配和整体识别准确性。强化学习详见第 13 章与附录 C `§23.1`。另一条路线是**流式 CTC 检词**（`arXiv:2605.18222`），跨块延续尚未结束的关键词路径，只提交已稳定的片段，可配合 CTC 或 RNN-T 解码。
 
 <a name="sec-4-2-3"></a>
 
@@ -623,7 +623,7 @@ q_{i,1} &= \alpha_{i-1, 1}, \qquad q_{i,j} = \left(1 - p_{i, j-1}\right) q_{i, j
 | **Canary-1B-v2** | NVIDIA, `arXiv:2509.14128` | 25 门欧洲语言 ASR + AST | 以 **Granary**（`2505.13404`）与额外人工标注数据等训练的 1B FastConformer + Transformer，**CC-BY-4.0** 商用友好 |
 | **StreamSpeech** | 中科院计算所, `arXiv:2406.03049` | 流式 ASR + 同传 S2TT + 同传 S2ST | 多任务两阶段同步联合学习翻译内容与读写策略，单模型同步输出源字幕、目标译文与目标语音单元 |
 | **Kyutai Hibiki** | Kyutai, `arXiv:2502.03382` | 实时保声纹同传 S2ST | 基于 **延迟流建模（DSM）**，在单一 Transformer 中以 $80\ \mathrm{ms}$ Mimi 帧步并行推进源音频流、目标文本思维链与目标音频流，支持端侧实时运行 |
-| **Hibiki-Zero** | Kyutai, [`arXiv:2602.11072`](https://arxiv.org/abs/2602.11072v2) | 五个译入英语的同传任务 | 用句级对齐数据学习翻译，再用 GRPO 在保持翻译质量的同时缩短滞后，无需词级对齐。音色保持另行评测，训练方法见第 10 章 |
+| **Hibiki-Zero** | Kyutai, [`arXiv:2602.11072`](https://arxiv.org/abs/2602.11072v2) | 五个译入英语的同传任务 | 用句级对齐数据学习翻译，再用 GRPO 在保持翻译质量的同时缩短滞后，无需词级对齐。音色保持另行评测，训练方法见第 13 章 |
 | **Seed-LiveInterpret 2.0** | ByteDance, `arXiv:2507.17527` | 中英双工保声纹同传 | 结合大规模预训练与强化学习。摘要报告克隆语音平均延迟从近 10 s 降至约 3 s，降幅约 $70\%$，复杂场景人工评估正确率超过 $70\%$。表 1 的 RealSI 端到端语音到语音长度自适应平均滞后（FLAL）为中译英 2.71 s、英译中 2.34 s |
 
 Tan 等的 `arXiv:2610.35042` 在第一版称为 **SimPOTrans**，第二版更名为 **SimEvolve**。它通过两阶段强化学习将离线语音翻译模型适配到同传任务。阅读第一版时，注意将其与文本偏好优化方法 SimPO 区分开。
@@ -640,7 +640,7 @@ $$\rho_{\mathrm{iso}} = \frac{D_{\mathrm{tgt}}}{D_{\mathrm{src}}} \in [1 - \delt
 
 以英→德配音为例，英文 `"No smoking"` 仅 3 音节（$D_{\mathrm{src}}\approx 0.7\ \mathrm{s}$），直译德语 `"Rauchen verboten"` 膨胀至 5 音节（$D_{\mathrm{tgt}}\approx 1.2\ \mathrm{s}$），时长比 $\rho_{\mathrm{iso}}=1.71$ 严重超时。
 
-要将时长拉回 $\pm 10\%$ 容差内，需要三层协同：首先在翻译端注入**长度比率 token（Verbosity Token）**改选更凝练表达；其次对齐源句内部超过 $300\ \mathrm{ms}$ 的镜头换气停顿槽位；最后在合成端调用支持显式时长控制的声学模型（如第 5 章 `§5.1.2` 的 IndexTTS 2 或第 18 章数字人口型同步），避免机械快放变调。
+要将时长拉回 $\pm 10\%$ 容差内，需要三层协同：首先在翻译端注入**长度比率 token（Verbosity Token）**改选更凝练表达；其次对齐源句内部超过 $300\ \mathrm{ms}$ 的镜头换气停顿槽位；最后在合成端调用支持显式时长控制的声学模型（如第 5 章 `§5.1.2` 的 IndexTTS 2 或第 19 章数字人口型同步），避免机械快放变调。
 
 **2. 跨语种零样本克隆与口音泄漏（Accent Leakage）**。用普通话参考合成英文时，听者可能认得说话人，却觉得重音位置不对。换一条参考，英语节奏改善了，音色也可能随之漂移。可以用 [S2ST-VoiceEval](https://huggingface.co/liangwenrui/S2ST-VoiceEval) 比较源语音与译出语音的说话人相似度。再固定两段译音，换用同一人录制的目标语参考复核排序。若排序反转，应分列两种条件，并请双语听者分别判断音色和口音。
 
@@ -821,7 +821,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <summary>💡 提示</summary>
 
 - **破题直觉**：关闭归一化时，严格按空格拆词并保留大小写与附着标点（`"Hello,"` 与 `"hello"` 算不同词）。
-- **常见误区**：不要把中文句号也算进分母长度 $N$；跨章回顾时可联动对照第 14 章 `E14-01` 的多口径归一化陷阱。
+- **常见误区**：不要把中文句号也算进分母长度 $N$；跨章回顾时可联动对照第 15 章 `E15-01` 的多口径归一化陷阱。
 
 </details>
 

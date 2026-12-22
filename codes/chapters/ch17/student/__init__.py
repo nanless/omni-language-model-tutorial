@@ -159,8 +159,8 @@ def _run_e17_04_ref(*, p_spoof: float = 0.05) -> dict[str, Any]:
 
 
 STUDENT_TASKS: dict[str, StudentTaskSpec] = {
-    "E17-02": StudentTaskSpec(
-        id="E17-02",
+    "E16-02": StudentTaskSpec(
+        id="E16-02",
         stub_file="codes/chapters/ch17/student/stubs.py",
         todo_fn_name="todo_e17_02_compute_snr_db",
         fn=_run_e17_02_student,
@@ -183,8 +183,8 @@ STUDENT_TASKS: dict[str, StudentTaskSpec] = {
         rtol=1e-4,
         atol=1e-4,
     ),
-    "E17-04": StudentTaskSpec(
-        id="E17-04",
+    "E16-04": StudentTaskSpec(
+        id="E16-04",
         stub_file="codes/chapters/ch17/student/stubs.py",
         todo_fn_name="todo_e17_04_compute_min_tdcf",
         fn=_run_e17_04_student,

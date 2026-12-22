@@ -64,7 +64,7 @@ class OpeningChapters(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check_audio_rows(overview.replace("`ch11 ", "`ch09 "))
             rows = re.findall(r"\[`([\w.-]+\.md)`\]\(\1\)[^|]+\| (\d+)", overview)
-            self.assertEqual(len(rows), 25)
+            self.assertEqual(len(rows), 26)
             total = 0
             for file, count in rows:
                 source = (book / file).read_text()

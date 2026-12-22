@@ -42,9 +42,9 @@ const LABS = [
   { id: "lab01", file: "lab01_mel_rvq_codec.html", modelVar: "Lab1", hasAudio: true, sitePages: ["index.html", "00a_quickstart.html"] },
   { id: "lab02", file: "lab02_delay_pattern_tmrope.html", modelVar: "Lab2", hasAudio: false, sitePages: ["index.html", "06_multistream-omni-architectures.html"] },
   { id: "lab03", file: "lab03_flow_matching_ode.html", modelVar: "Lab3", hasAudio: true, sitePages: ["index.html", "05_tts-speech-generation.html"] },
-  { id: "lab04", file: "lab04_duplex_latency_bargein.html", modelVar: "Lab4", hasAudio: true, sitePages: ["index.html", "00a_quickstart.html", "11_full-duplex-dialogue.html"] },
-  { id: "lab05", file: "lab05_grpo_diffro_alignment.html", modelVar: "Lab5", hasAudio: true, sitePages: ["index.html", "10_sft-preference-and-audio-rl.html"] },
-  { id: "lab06", file: "lab06_quantization_vram_spatial.html", modelVar: "Lab6", hasAudio: true, sitePages: ["index.html", "13_streaming-serving-edge.html", "15_spatial-array-enhancement-bridge.html"] },
+  { id: "lab04", file: "lab04_duplex_latency_bargein.html", modelVar: "Lab4", hasAudio: true, sitePages: ["index.html", "00a_quickstart.html", "09_full-duplex-dialogue.html"] },
+  { id: "lab05", file: "lab05_grpo_diffro_alignment.html", modelVar: "Lab5", hasAudio: true, sitePages: ["index.html", "13_audio-reinforcement-learning.html"] },
+  { id: "lab06", file: "lab06_quantization_vram_spatial.html", modelVar: "Lab6", hasAudio: true, sitePages: ["index.html", "14_streaming-serving-edge.html", "18_spatial-array-enhancement-bridge.html"] },
 ];
 
 function stripTags(html) {
@@ -1076,7 +1076,7 @@ function verifyLabModelInvariants(lab, modelScript) {
     assert.equal(gCol.sigma, 0);
     assert.equal(gCol.advNorm, 0);
     assert.ok(gCol.advantages.every(a => a === 0), "lab05: CE-A must yield identically zero advantages");
-    // 2. FIXED GSPO independent-flip MoE variance suppression (Ch 10 E10-13 / fig85 / fig151 — ZERO paired cancellation!)
+    // 2. FIXED GSPO independent-flip MoE variance suppression (Ch 13 E13-03 / fig85 / fig151 — ZERO paired cancellation!)
     const gspo = M.computeGspoStats("gspo", 8);
     const gspoShort = M.computeGspoStats("gspo", 8, { seqLen: 32 });
     const gspoLong = M.computeGspoStats("gspo", 8, { seqLen: 256 });
@@ -1098,7 +1098,7 @@ function verifyLabModelInvariants(lab, modelScript) {
     assert.ok(gspoLong.stdSeq < gspoShort.stdSeq, "lab05: seeded sequence ratio SD should be smaller in this longer run");
     assert.ok(gspo.seqOutOfBandPct < 5.0, `lab05: GSPO sequence ratios should stay inside [0.8,1.2] (got ${gspo.seqOutOfBandPct}% out)`);
     assert.ok(gspo.tokOutOfBandPct > 5.0 && gspo.maxTokRatio > 5.0, "lab05: expected large token ratios in this simulation");
-    // 3. FIXED DiffRO nonlinear MTR Pure-Soft vs Straight-Through (ST) bias-variance tradeoff (Ch 10 E10-14 / fig57)
+    // 3. FIXED DiffRO nonlinear MTR Pure-Soft vs Straight-Through (ST) bias-variance tradeoff (Ch 13 E13-04 / fig57)
     const dCold = M.computeDiffRO(0.10);
     const dMin = M.computeDiffRO(0.05);
     assert.equal(dMin.Tg, 0.05);
@@ -1113,7 +1113,7 @@ function verifyLabModelInvariants(lab, modelScript) {
     assert.ok(dCold.stVarRatioToReinforce > 8.0 && dCold.softVarRatioToReinforce > 4.0,
       `lab05: cold DiffRO T_g=0.1 must explode both ST (${dCold.stVarRatioToReinforce.toFixed(1)}x) and Soft (${dCold.softVarRatioToReinforce.toFixed(1)}x)`);
     assert.ok(dSweet.softVarRedVsRf > 3.5 && dSweet.stVarRedVsRf > 1.1 && dSweet.stVarRedVsRf < dSweet.softVarRedVsRf * 0.55,
-      `lab05: T_g=1.0 must separate Pure-Soft (${dSweet.softVarRedVsRf.toFixed(2)}x) vs ST (${dSweet.stVarRedVsRf.toFixed(2)}x) matching E10-14/fig57`);
+      `lab05: T_g=1.0 must separate Pure-Soft (${dSweet.softVarRedVsRf.toFixed(2)}x) vs ST (${dSweet.stVarRedVsRf.toFixed(2)}x) matching E13-04/fig57`);
     assert.ok(dSweet.cosSim > 0.95, `lab05: sweet-spot DiffRO T_g=1.0 must preserve cosine alignment (got ${dSweet.cosSim.toFixed(3)})`);
     assert.ok(dHot.stBiasL2 > dHalf.stBiasL2 && dHot.stBiasL2 > dSweet.stBiasL2,
       "lab05: hot T_g=3.0 must have strictly higher ST L2 bias than T_g=0.5 and T_g=1.0");
@@ -1146,7 +1146,7 @@ function verifyLabModelInvariants(lab, modelScript) {
   }
 
   if (lab.id === "lab06") {
-    // 1. Uniform quant SQNR vs outlier kurtosis (Ch 13 §13.3.1, E13-07)
+    // 1. Uniform quant SQNR vs outlier kurtosis (Ch 14 §14.3.1, E14-07)
     const sqClean = M.computeUniformQuantSqnr(4, 1.0);
     const sqOutlier = M.computeUniformQuantSqnr(4, 12.0);
     assert.ok(sqOutlier.excessKurtosis > 15.0 && Math.abs(sqClean.excessKurtosis) < 1.0,
@@ -1192,7 +1192,7 @@ function verifyLabModelInvariants(lab, modelScript) {
       assert.ok(pk > 0.05 && pk < 0.95, `lab06: vocoder(${vp}) unexpected peak=${pk.toFixed(4)}`);
       assertWavHeaderAndBounds(M.encodeWav16Bytes([pcm]), 16000, 1, `lab06:voc:${vp}`);
     }
-    // 4. FOA active intensity DOA & stereo-to-mono bit-exact collapse (Ch 14 §14.3)
+    // 4. FOA active intensity DOA & stereo-to-mono bit-exact collapse (Ch 18 §18.3)
     const foa45 = M.computeFOA(45, 0, false);
     const mono45 = M.computeFOA(45, 0, true);
     assert.ok(Math.abs(foa45.estAzDeg - 45.0) < 1e-9, "lab06: FOA +45° DOA estimate mismatch");

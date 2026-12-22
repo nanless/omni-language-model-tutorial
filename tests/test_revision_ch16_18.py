@@ -50,7 +50,7 @@ class TestTeachingExamples(unittest.TestCase):
         self.assertAlmostEqual(costs["min_tdcf"], 1.)
         self.assertAlmostEqual(rejected / passed, 6.3558033452)
         for lang in ["chapters","chapters_en"]:
-            s = next((ROOT/lang).glob("17_*.md")).read_text()
+            s = next((ROOT/lang).glob("16_*.md")).read_text()
             self.assertNotIn(r"\mathrm{tDCF}(\theta) = C_0 +", s)
             self.assertIn(r"\mathrm{tDCF}(\theta) = P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}}", s)
 
@@ -90,5 +90,5 @@ class TestTeachingExamples(unittest.TestCase):
         options = {"PROHIBITED", "NON_COMPLIANT", "HIGH_RISK_SINGLE_LAYER", "COMPLIANT"}
         self.assertEqual(actual, options)
         for lang in ["chapters","chapters_en"]:
-            s = next((ROOT/lang).glob("17_*.md")).read_text().split("#### E17-14")[1].split("<details>")[0]
+            s = next((ROOT/lang).glob("16_*.md")).read_text().split("#### E16-14")[1].split("<details>")[0]
             self.assertEqual(set(re.search(r"PROHIBITED / [A-Z_ /]+", s)[0].split(" / ")), options)

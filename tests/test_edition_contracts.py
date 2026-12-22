@@ -19,9 +19,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # An edition checksum, intentionally independent from the manifest's growth floors.
 # Keep math, overview and quickstart separate. Update only after reviewing additions.
 DISPLAY_COUNTS = (
-    (15, 26), (0, 0), (0, 2), (14, 0), (34, 0), (33, 0), (25, 3), (24, 3),
-    (34, 0), (19, 8), (22, 5), (10, 2), (24, 13), (25, 2), (21, 1), (23, 4),
-    (17, 2), (29, 7), (27, 9), (29, 10), (22, 26), (15, 9), (18, 10), (8, 8), (60, 11),
+    (12, 24), (0, 0), (0, 2), (14, 0), (34, 0), (33, 0), (25, 3), (24, 3),
+    (34, 0), (19, 8), (22, 5), (25, 2), (21, 1), (10, 2), (12, 9), (15, 6),
+    (23, 4), (17, 2), (29, 10), (27, 9), (29, 7), (22, 26), (15, 9), (18, 10),
+    (8, 8), (60, 11),
 )
 
 
@@ -38,10 +39,12 @@ class EditionTests(unittest.TestCase):
     def test_legacy_cli_names(self):
         registries = {cli.chapter_id: cli for _, cli in suites()}
         for i in range(1, 16):
-            self.assertIn(f"E19-{i:02}", registries["appendix_a"].spec_map[f"E20-{i:02}"].aliases)
+            app_a_aliases = registries["appendix_a"].spec_map[f"E21-{i:02}"].aliases
+            self.assertIn(f"E20-{i:02}", app_a_aliases)
+            self.assertIn(f"E19-{i:02}", app_a_aliases)
         for i in range(1, 7):
-            aliases = registries["appendix_c"].spec_map[f"22.{i}"].aliases
-            for key in (f"E22-{i:02}", f"P22-{i:02}", f"21.{i}", f"E21-{i:02}", f"P21-{i:02}"):
+            aliases = registries["appendix_c"].spec_map[f"23.{i}"].aliases
+            for key in (f"E23-{i:02}", f"P23-{i:02}", f"22.{i}", f"E22-{i:02}", f"P22-{i:02}", f"21.{i}", f"E21-{i:02}", f"P21-{i:02}"):
                 self.assertIn(key, aliases)
 
     def test_case_sensitive_vendor_order(self):

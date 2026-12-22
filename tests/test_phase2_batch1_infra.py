@@ -36,8 +36,11 @@ def _sha256_text(text: str) -> str:
 class TestLegacyRedirectsInfrastructure(unittest.TestCase):
     def test_active_and_staged_option_c_closure_match_blueprint(self) -> None:
         spec = lr.load_redirect_spec()
-        self.assertEqual(len(spec["active_redirects"]), 17)
-        self.assertEqual(spec["in_page_fragment_redirects"], {})
+        self.assertEqual(len(spec["active_redirects"]), 28)
+        self.assertEqual(
+            spec["in_page_fragment_redirects"]["00_math-foundations.html"]["sec-0-2-6"],
+            ("13_audio-reinforcement-learning.html", "sec-13-1"),
+        )
 
         staged = spec["staged_option_c_flattened"]
         self.assertIsNotNone(staged)
@@ -595,9 +598,9 @@ class TestManifestCodePkgAndDigestDecoupling(unittest.TestCase):
             # Adding/reordering chapters or changing code_pkg must NOT break fig26/fig67 provenance
             data_opt_c = copy.deepcopy(data)
             data_opt_c["chapters"].append(copy.deepcopy(data_opt_c["chapters"][12]))
-            data_opt_c["chapters"][-1]["id"] = "ch13_split"
-            data_opt_c["chapters"][-1]["file"] = "13_audio-reinforcement-learning.md"
-            data_opt_c["chapters"][-1]["html"] = "13_audio-reinforcement-learning.html"
+            data_opt_c["chapters"][-1]["id"] = "ch24_extra"
+            data_opt_c["chapters"][-1]["file"] = "24_extra-synthetic-topic.md"
+            data_opt_c["chapters"][-1]["html"] = "24_extra-synthetic-topic.html"
             data_opt_c["chapters"][-1]["code_pkg"] = "ch10"
             tmp_p.write_text(json.dumps(data_opt_c, ensure_ascii=False), encoding="utf-8")
             self.assertTrue(pfrc._book_manifest_matches_pinned_asr_slice(tmp_p))

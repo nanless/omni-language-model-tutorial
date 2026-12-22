@@ -1,12 +1,12 @@
-# 第 5 章 语音合成、零样本克隆与对话式发声
+# 第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声
 
 🌐 **简体中文** ｜ [English](../chapters_en/05_tts-speech-generation.md)
 
 如果说第 4 章解决的是“让模型把声音准确听懂并转成结构化文本”，那么本章面对的则是完全相反却同样棘手的逆问题：**一对多映射（One-to-Many Mapping）**。同一句“你真厉害”，既可以由低沉男声以讽刺语调缓慢说出，也可以由清亮女声带着笑意飞快吐出，背后对应的梅尔频谱与基频曲线截然不同。
 
-传统级联语音合成把问题切碎为文本规整、字素转音素、声学模型、时长预测与声码器五个孤立模块，误差逐级放大且丢弃上下文语用。进入大语言模型时代后，现代零样本语音合成收敛为三大技术主线：以离散语音 token 为核心的**自回归与混合流式架构**、以最优传输条件流匹配为核心的**非自回归并行合成**，以及面向超长播客与极简端到端渲染的**连续无 Tokenizer 与离散扩散前沿**（后者完整理论归口第 16 章）。
+传统级联语音合成把问题切碎为文本规整、字素转音素、声学模型、时长预测与声码器五个孤立模块，误差逐级放大且丢弃上下文语用。进入大语言模型时代后，现代零样本语音合成收敛为三大技术主线：以离散语音 token 为核心的**自回归与混合流式架构**、以最优传输条件流匹配为核心的**非自回归并行合成**，以及面向超长播客与极简端到端渲染的**连续无 Tokenizer 与离散扩散前沿**（后者完整理论归口第 17 章）。
 
-本章围绕“能听清、像本人、够自然、低延迟、不出错”五项核心指标，依次拆解自回归与混合流式 TTS（§5.1）、非自回归流匹配与掩码生成（§5.2）、生产管线中最易被忽视的前 TTS 文本卫生层与多音字消歧（§5.3）、副语言情感控制、多人对话合成、声音编辑与发音评测（§5.4），并在 §5.5 系统收束失效模式与面向第 10 章的奖励信号接口。
+本章围绕“能听清、像本人、够自然、低延迟、不出错”五项核心指标，依次拆解自回归与混合流式 TTS（§5.1）、非自回归流匹配与掩码生成（§5.2）、生产管线中最易被忽视的前 TTS 文本卫生层与多音字消歧（§5.3）、副语言情感控制、多人对话合成、声音编辑与发音评测（§5.4），并在 §5.5 系统收束失效模式与面向第 12～13 章的奖励信号接口。
 
 > **前置门槛与双轨阅读指引**：本章属于 **关卡 2b（Gate 2b）**，紧接第 4 章“单流怎么听”展开逆向的“单流怎么说”——读者仅需完成[第 0 章](00_math-foundations.md)信号与注意力基础、[第 3 章](03_neural-codecs-tokenizers.md)的 RVQ/FSQ 语音编解码，以及[第 4 章 §4.1–§4.2](04_asr-translation-speaker.md#sec-4-1) 的 CTC 对齐与 `Post-ASR ITN`（与本章 `§5.3 Pre-TTS G2P` 构成严丝合缝的互逆文本接口），**无需任何多流全模态先修**。同时，**本章 `§5.2` 是全书一维最优传输条件流匹配（`OT-CFM`）与无分类器引导（`CFG`）的首次唯一主责推导（SSOT）**，为第 6 章多流声学头与后续连续生成章节奠定生成数学底座。
 >
@@ -48,11 +48,11 @@
 | 架构象限 | 生成机制 | 标杆锚点（2–3 个） | 核心优势与本节归口 |
 |---|---|---|---|
 | **象限 Ⅰ：离散 AR / 混合流式** | 因果 AR 预测离散 token，后接编解码器或流匹配模块 | VALL-E、CosyVoice 3、Qwen3-TTS | 检查生成顺序、首包大小与前瞻（**§5.1**） |
-| **象限 Ⅱ：掩码离散扩散** | 离散 token + 并行余弦解蔽或块扩散 | SoundStorm、MaskGCT、Chatterbox-Flash | 多位置并行更新，流式能力取决于分块设计（§5.2、**第 16 章**） |
+| **象限 Ⅱ：掩码离散扩散** | 离散 token + 并行余弦解蔽或块扩散 | SoundStorm、MaskGCT、Chatterbox-Flash | 多位置并行更新，流式能力取决于分块设计（§5.2、**第 17 章**） |
 | **象限 Ⅲ：连续流匹配 / DiT** | 连续梅尔谱或潜变量 + 条件速度场 | Matcha-TTS、F5-TTS、ZipVoice | 并行合成，须给定或估计输出长度（**§5.2**） |
-| **象限 Ⅳ：无 Tokenizer 连续 AR** | 连续潜帧 + 因果 AR（单步流头/扩散） | MELLE、VibeVoice、VoxCPM2 | 打破量化上限、超长播客（**第 16 章**） |
+| **象限 Ⅳ：无 Tokenizer 连续 AR** | 连续潜帧 + 因果 AR（单步流头/扩散） | MELLE、VibeVoice、VoxCPM2 | 打破量化上限、超长播客（**第 17 章**） |
 
-> **最小操作指标盒（TTS 评测四组速查，详表与陷阱见第 14 章）**
+> **最小操作指标盒（TTS 评测四组速查，详表与陷阱见第 15 章）**
 >
 > 1. **可懂度 `WER` / `CER`（%，$\downarrow$）**：用固定参考 ASR（英 `Whisper-large-v3`、中 `Paraformer-zh`）回译合成语音算错率，跨模型对比须锁定同一裁判与归一化。
 > 2. **音色相似度 `SIM-o` 与 `SIM-r`（原始余弦 $[-1,1]$，$\uparrow$）**。用同一 `WavLM-large` 编码器提取嵌入。`SIM-o` 对照原始参考音，`SIM-r` 对照编解码重建音，共同失真可能抬高后者。
@@ -102,7 +102,7 @@
 
 | 代表模型（许可） | 语义帧率与声学还原 | 克隆与可控核心亮点 | 首包 / 吞吐口径 |
 |---|---|---|---|
-| **CosyVoice 2 / 3**（**Apache-2.0**） | [第 2 代](https://arxiv.org/html/2412.10117v1)和[第 3 代](https://arxiv.org/html/2505.17589v2)均以 $25\ \mathrm{Hz}$ 生成语音 token | 分块流匹配合成，上下文续写。奖励对齐见 §10.4 | `E05-04` 的首包教学预算为 $150\ \mathrm{ms}$ |
+| **CosyVoice 2 / 3**（**Apache-2.0**） | [第 2 代](https://arxiv.org/html/2412.10117v1)和[第 3 代](https://arxiv.org/html/2505.17589v2)均以 $25\ \mathrm{Hz}$ 生成语音 token | 分块流匹配合成，上下文续写。奖励对齐见 §13.2 | `E05-04` 的首包教学预算为 $150\ \mathrm{ms}$ |
 | **FireRedTTS-2**（**Apache-2.0**） | $12.5\ \mathrm{Hz}$ 文本–语音交错双 Transformer | 长对话播客上下文与跨轮音色稳定保持 | 首包延迟约 **$140\ \mathrm{ms}$** |
 | **IndexTTS / 2 / 2.5**（`L10`） | $25\ \mathrm{Hz}$ AR T2S（文本到语义）+ Zipformer S2M（语义到梅尔谱，v2.5） | 显式配音时长控制 + 音色/情感双参考解耦 | v2.5 RTF 较 v2 提速 $2.28\times$ |
 | **Voxtral-4B-TTS**（**CC-BY-NC `L03`**） | AR 语义流 + 流匹配声学 | UTMOS `4.11`、高自然度克隆（WER 见表 5A，商用改用 API） | 商业 API 35 语 ~90 ms |
@@ -196,7 +196,7 @@ $$\mathrm{RTF}_{\mathrm{steady}} = \frac{N_{\mathrm{chunk}}\cdot t_{\mathrm{LM}}
 
 在实验 `E05-04` 的参数化瀑布对比中，四类代表管线的首包延迟差距清晰可见（Qwen3-TTS 行以官方实测分解为锚点，其余为教学参数）：
 
-- **Qwen3-TTS-12Hz**。作者用内部 vLLM V0 引擎测得单并发 0.6B 首包为 $93+4=97\ \mathrm{ms}$，1.7B 为 $97+4=101\ \mathrm{ms}$（`2601.15621` 表 2）。解码器无需未来帧，测试却把四帧攒成一包，即 $4/12.5=0.32$ 秒语音。包内语音长度、生成耗时与用户听到首音的时间要分开记录，见[第 13 章 §13.1.4](13_streaming-serving-edge.md#sec-13-1-4)。
+- **Qwen3-TTS-12Hz**。作者用内部 vLLM V0 引擎测得单并发 0.6B 首包为 $93+4=97\ \mathrm{ms}$，1.7B 为 $97+4=101\ \mathrm{ms}$（`2601.15621` 表 2）。解码器无需未来帧，测试却把四帧攒成一包，即 $4/12.5=0.32$ 秒语音。包内语音长度、生成耗时与用户听到首音的时间要分开记录，见[第 14 章 §14.1.4](14_streaming-serving-edge.md#sec-14-1-4)。
 - **FireRedTTS-2**：$12.5\ \mathrm{Hz}$ 双 Transformer 交错流，首包为 $\mathbf{140.0\ \mathrm{ms}}$；
 - **CosyVoice 2/3**：$25\ \mathrm{Hz}$ 语义流配块感知因果流匹配（$N_{\mathrm{chunk}}=5,\ N_{\mathrm{la}}=3$），首包约 $\mathbf{150.0\ \mathrm{ms}}$；
 - **离线全句 NAR 模型**：须等完 $24$ token 整句文本加全句 DiT 积分，$800 + 260 = \mathbf{1{,}060.0\ \mathrm{ms}}$，Qwen3-TTS-12Hz 首包响应快了 **$\mathbf{10.93\times}$**。
@@ -235,7 +235,7 @@ CosyVoice (150 ms) : [等字 50][LM 60][CFM 30][OLA 10]▶ 发声!
 
 ### 5.1.5 失效边界
 
-> **本节失效边界**。给语音助手一串重复数字，在中途打断。合成器已经读到哪一位，用户又听到了哪一位？[AFTER](https://arxiv.org/html/2612.21839v1)（`arXiv:2612.21839v1`）冻结自回归 TTS，用高斯混合隐马尔可夫模型跟踪各注意力头对齐到的文本位置。软掩码引导生成，另用少量已对齐的文本和语音训练校准器来估计词边界。若最后两个词仍在播放缓冲区，回滚时须以[客户端已播时间](12_voice-agent-engineering.md#sec-12-3-2)为准。
+> **本节失效边界**。给语音助手一串重复数字，在中途打断。合成器已经读到哪一位，用户又听到了哪一位？[AFTER](https://arxiv.org/html/2612.21839v1)（`arXiv:2612.21839v1`）冻结自回归 TTS，用高斯混合隐马尔可夫模型跟踪各注意力头对齐到的文本位置。软掩码引导生成，另用少量已对齐的文本和语音训练校准器来估计词边界。若最后两个词仍在播放缓冲区，回滚时须以[客户端已播时间](10_voice-agent-engineering.md#sec-10-3-2)为准。
 
 ---
 
@@ -251,7 +251,7 @@ CosyVoice (150 ms) : [等字 50][LM 60][CFM 30][OLA 10]▶ 发声!
 
 **最优传输条件流匹配（OT-CFM）**为固定的一对噪声与语音特征构造直线路径（Lipman 等，`arXiv:2210.02747`）。推理时只知道当前位置、时间与条件。多条路径经过同一区域时，模型需要综合不同的速度方向，积分得到的轨迹仍可能弯曲。
 
-> **前置微引桥（DiT 与并行掩码预测）**：下文高频出现两种主干机制，在此给出零前向依赖的最小直觉定义。**扩散 Transformer（DiT）**以标准双向 Transformer 替代传统卷积 U-Net 来预测连续速度场，并在每一层通过**自适应层归一化（AdaLN-Zero）**将流时间 $\tau$ 与文本/说话人条件映射为缩放、平移与残差门控向量（完整结构推导见[第 8 章 §8.1](08_music-sfx-av-generation.md#sec-8-1)）。**并行掩码 token 预测（Masked Token Prediction）**则放弃从左到右逐帧自回归，令双向 Transformer 在 $R$ 轮迭代中按余弦比例逐步解蔽最高置信度的离散语音 token（完整连续时间吸收态离散扩散理论见[第 16 章 §16.3](16_continuous-and-diffusion-audio-lm.md#sec-16-3)）。
+> **前置微引桥（DiT 与并行掩码预测）**：下文高频出现两种主干机制，在此给出零前向依赖的最小直觉定义。**扩散 Transformer（DiT）**以标准双向 Transformer 替代传统卷积 U-Net 来预测连续速度场，并在每一层通过**自适应层归一化（AdaLN-Zero）**将流时间 $\tau$ 与文本/说话人条件映射为缩放、平移与残差门控向量（完整结构推导见[第 8 章 §8.1](08_music-sfx-av-generation.md#sec-8-1)）。**并行掩码 token 预测（Masked Token Prediction）**则放弃从左到右逐帧自回归，令双向 Transformer 在 $R$ 轮迭代中按余弦比例逐步解蔽最高置信度的离散语音 token（完整连续时间吸收态离散扩散理论见[第 17 章 §17.3](17_continuous-and-diffusion-audio-lm.md#sec-17-3)）。
 
 ![图92 最优传输条件流匹配（OT-CFM）直线路径与弯曲扩散路径对比及 CFG 引导几何](../figures/fig92_concept_otcfm_vs_diffusion.png)
 
@@ -263,7 +263,7 @@ CosyVoice (150 ms) : [等字 50][LM 60][CFM 30][OLA 10]▶ 发声!
 
 ### 5.2.2 四类非自回归标杆架构谱系（Matcha-TTS、F5-TTS、MaskGCT、Kokoro-82M）
 
-2023～2026 年非自回归 TTS 围绕“消除强制对齐”“拉直流轨迹并加速采样”与“极简边缘部署”三大工程目标，分化为对齐引导 OT-CFM、零对齐填充 DiT/Zipformer、全离散并行掩码生成以及无扩散轻量化四类路线。其中前两类依托连续速度场回归，第三类通过余弦掩码迭代衔接第 16 章离散扩散（连续无 Tokenizer **VibeVoice** / **VoxCPM2** 亦归口第 16 章），第四类则以纯前馈声码架构稳守纯 CPU 边缘场景。
+2023～2026 年非自回归 TTS 围绕“消除强制对齐”“拉直流轨迹并加速采样”与“极简边缘部署”三大工程目标，分化为对齐引导 OT-CFM、零对齐填充 DiT/Zipformer、全离散并行掩码生成以及无扩散轻量化四类路线。其中前两类依托连续速度场回归，第三类通过余弦掩码迭代衔接第 17 章离散扩散（连续无 Tokenizer **VibeVoice** / **VoxCPM2** 亦归口第 17 章），第四类则以纯前馈声码架构稳守纯 CPU 边缘场景。
 
 | 范式分组 | 代表模型与出处 | 核心机制与架构亮点 | 对齐、步数与四层许可定位 |
 |---|---|---|---|
@@ -424,7 +424,7 @@ $$\tilde{\mathbf{v}}_\theta = \mathbf{v}_\theta(\varnothing, \varnothing) + w_{\
 - **$w_{\mathrm{cfg}} = 2 \sim 3$（平衡甜点）**：外推项恰好抵消条件模糊，$w_{\mathrm{cfg}}=2$ 距目标骤降至 $\mathbf{0.0179}$，$w_{\mathrm{cfg}}=3$ 轻度锐化（过冲 $0.1427$、零削波）；
 - **$w_{\mathrm{cfg}} = 8$（严重过冲）**：轨迹冲破生理共振峰包络，误差反弹至 $0.4990$，径向过冲 $0.4980$，能量虚增 $+2.58\ \mathrm{dB}$，轨迹削波占比达 $\mathbf{47.06\%}$，呈现刺耳金属过饱和失真。
 
-#### 5. 概念预览：MaskGCT 并行余弦解蔽（完整离散扩散见第 16 章）
+#### 5. 概念预览：MaskGCT 并行余弦解蔽（完整离散扩散见第 17 章）
 
 **MaskGCT**（`arXiv:2409.00750`）无需任何显式音素时长对齐器，而是将合成拆成 **T2S（文本 $\to$ 粗语义码）+ S2A（语义码 $\to$ 多级声学码）** 两个并行掩码填空阶段。对于长度为 $L$ 的离散序列，模型在 $R$ 轮中按余弦掩码率 $\gamma(r/R) = \cos(\frac{\pi r}{2R})$ 逐步解蔽最高置信度位置，用 8 个 token 格可视化其“先慢定骨架、后快填细节”节奏：
 
@@ -486,7 +486,7 @@ $$\tilde{\mathbf{v}}_\theta = \mathbf{v}_\theta(\varnothing, \varnothing) + w_{\
 2. **再看右栏 `(b)` 中文克隆保真度 `SIM-o` 与 `CER` 权衡**（横轴反转、`↗ 右上更优`）：红点线标出 **`真人参考 SIM-o = 0.755`**。`Seed-TTS`、`VoxCPM2`、`MiniMax` 与 `CosyVoice 3 (1.5B)` 均落在线上方的 `0.78–0.80` 区间。
 3. **警惕“客观 `SIM-o` 超真人”的直觉陷阱**：模型 `SIM-o` 高于真人参考并不等于“比真人更像真人”，而是因为真人在不同句子间会有自然的情感与嗓音起伏（导致同人异句余弦仅 `0.755`），而克隆模型有时会过度贴死参考音频的局部频谱纹路；因此必须配合下方 `EmergentTTS-Eval` 与 `TTSDS2` 综合评估。
 
-下方遵循**八要素定量口径**将原 10 列宽表精简合并为 **6 列紧凑基准表**，完整逐项指标与许可明细统一归口 [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json)、[手册 06 HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 及[第 14 章 §14.4](14_evaluation-benchmarks-selection.md#sec-14-4)：
+下方遵循**八要素定量口径**将原 10 列宽表精简合并为 **6 列紧凑基准表**，完整逐项指标与许可明细统一归口 [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json)、[手册 06 HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 及[第 15 章 §15.4](15_evaluation-benchmarks-selection.md#sec-15-4)：
 
 #### 定量表 5A：Seed-TTS-Eval 零样本语音克隆帕累托锚点（2025–2026 一手出处）
 
@@ -505,7 +505,7 @@ $$\tilde{\mathbf{v}}_\theta = \mathbf{v}_\theta(\varnothing, \varnothing) + w_{\
 | **F5-TTS**（0.3B） | NAR DiT + OT-CFM | `1.83%` / `0.647` | `1.56%` / `0.741` | `8.67%` | `2410.06885`（**NC `L05`**） |
 | **Chatterbox-Flash**（0.5B） | 8 步块扩散 | `1.96%` / `0.704` | `N/A` | `N/A` | `2605.30748`（MIT 谱系） |
 | **MaskGCT**（~1.0B） | 两阶段掩码生成 | `2.62%` / `0.714` | `2.27%` / `0.774` | `N/A` | `2409.00750` |
-| **VoxCPM2**（2.0B，第 16 章） | 无 Tokenizer 48k DiT | `1.84%` / `0.753` | `0.97%` / `0.795` | `8.13%` | `2606.06928`（**Apache-2.0**） |
+| **VoxCPM2**（2.0B，第 17 章） | 无 Tokenizer 48k DiT | `1.84%` / `0.753` | `0.97%` / `0.795` | `8.13%` | `2606.06928`（**Apache-2.0**） |
 
 > 注：`CosyVoice 3` 两行同取自 `2505.17589` 表 4（SEED test-zh / test-en / test-hard，`SIM-o` 为 WavLM 口径），未标 RL 者为 1.5B 原始 checkpoint；`2601.15621` 表 5 的 `CosyVoice 3` 列（ZH `0.71%` / EN `1.45%`）与本表 RL 行一致。`Chatterbox-Flash` 流式模式 EN WER 达 `1.73%`。
 
@@ -664,7 +664,7 @@ $$\|\mathbf{R}_{ab}\|_F^{\mathrm{norm}} = \frac{1}{\sqrt{d_a d_b}}\left\|\frac{1
 
 - **Sesame CSM**（基于 Mimi 分离 RVQ 与双层 Llama AR）：将过去多轮的文本转写与历史音频 token 一并送入上下文，使当前回复的语气停顿自然承接前文对话氛围；
 - **Dia / Dia2**（1.6B 离线 / 2B 流式 Mimi 解码器）：在单次生成序列内原生支持 `[S1]`、`[S2]` 角色切换与 `(laughs)`、`(sighs)` 等副语言标记；
-- **FireRedTTS-2**（`arXiv:2509.02020`）：以 $12.5\ \mathrm{Hz}$ 文本-语音交错双 Transformer 统筹长时多说话人播客与低延迟对话机器人；第 16 章分别介绍 **VibeVoice**（`2508.19205`）的连续语音 tokenizer 与最长 90 分钟、最多 4 人的播客，以及 **VoxCPM2**（`2606.06928`）无需外部离散语音 tokenizer 的 48 kHz 重建路线。
+- **FireRedTTS-2**（`arXiv:2509.02020`）：以 $12.5\ \mathrm{Hz}$ 文本-语音交错双 Transformer 统筹长时多说话人播客与低延迟对话机器人；第 17 章分别介绍 **VibeVoice**（`2508.19205`）的连续语音 tokenizer 与最长 90 分钟、最多 4 人的播客，以及 **VoxCPM2**（`2606.06928`）无需外部离散语音 tokenizer 的 48 kHz 重建路线。
 
 在数学上，记第 $m$ 轮的计划时长为 $D_m = N_{\mathrm{words},m} / (R_0 \cdot \gamma_m)$，相对前一主话轮结束时刻 $t_{\mathrm{end}}^{\mathrm{prev}}$ 的话轮偏移为 $\mathrm{FTO}_m$，则第 $m$ 轮起止时刻与跨说话人基频协同模型可写为：
 
@@ -710,7 +710,7 @@ $$\tilde{\mathbf{C}}_{\mathrm{VC}} = \bigl[\,\mathbf{L},\; \langle\mathrm{MASK}\
 
 这样，一个**纯因果自回归 Transformer**在末尾生成变长 $\mathbf{E}_{\mathrm{new}}$ 时，左侧因果视野已同时装下完整的 $\mathbf{L}$ 与 $\mathbf{R}$（实验 `E05-16` 在 10 帧网格上验证双向视野与无损回环）。
 
-后续生态从纯文本增删拓展至声学平滑与自然语言副语言编辑：**FluentEditor / FluentEditor2**（`arXiv:2309.11725`、`arXiv:2410.03719`）显式建模多尺度声学与全局韵律一致性以抹平编辑缝隙；**SSR-Speech**（`arXiv:2409.07556`）叠加推理期 CFG 与内嵌水印编解码器以支持防伪溯源（水印与局部伪造定位见第 17 章）。
+后续生态从纯文本增删拓展至声学平滑与自然语言副语言编辑：**FluentEditor / FluentEditor2**（`arXiv:2309.11725`、`arXiv:2410.03719`）显式建模多尺度声学与全局韵律一致性以抹平编辑缝隙；**SSR-Speech**（`arXiv:2409.07556`）叠加推理期 CFG 与内嵌水印编解码器以支持防伪溯源（水印与局部伪造定位见第 16 章）。
 
 面向高层表现力编辑，**Step-Audio-EditX**（Yan 等，`arXiv:2511.03601`，**Apache-2.0**）以 3B 音频大模型配合大间隔合成强化学习，无需外挂风格嵌入即可按自然语言指令迭代修改情绪、语速、笑声与副语言爆发。歌唱合成如 **DiffSinger**（`2105.02446`）与全曲模型 **YuE2**、**ACE-Step 1.5** 归口第 8 章。
 
@@ -805,9 +805,9 @@ $$\begin{aligned}
 
 监督微调（最大似然下一 token 预测或流匹配均方误差）只能教会模型“模仿训练分布的局部平均”，却无法直接优化句级可懂度、长尾绕口令稳定与主观自然度。正因如此，CosyVoice 3（`2505.17589`）、IndexTTS 2.5（`2601.03888`）、Seed-TTS（`2406.02430`）与 OpenAudio S1 等现代旗舰均在预训练后接入了强化学习或可微奖励对齐（如 DiffRO `arXiv:2507.05911`、GRPO 与 GSPO）。
 
-为保持各章内容分工清晰，本章**不做强化学习目标函数、策略梯度或可微松弛的数学推导**（全部算法推导与代码实现统一归口第 10 章 §10.4 与附录 C §22.1），这里仅明确界定 **TTS 任务端向上游对齐算法暴露的四维可验证奖励信号接口**，以及工程师必须警惕的**单指标 reward hacking**陷阱：
+为保持各章内容分工清晰，本章**不做强化学习目标函数、策略梯度或可微松弛的数学推导**（全部算法推导与代码实现统一归口第 13 章 §13.2 与附录 C §23.1），这里仅明确界定 **TTS 任务端向上游对齐算法暴露的四维可验证奖励信号接口**，以及工程师必须警惕的**单指标 reward hacking**陷阱：
 
-| TTS 典型失效模式 | 线上可听症状 | 暴露给第 10 章 RL 的标量信号接口 | 单指标过度优化引发的 reward hacking 反例 |
+| TTS 典型失效模式 | 线上可听症状 | 暴露给第 13 章 RL 的标量信号接口 | 单指标过度优化引发的 reward hacking 反例 |
 |---|---|---|---|
 | **跳词 / 漏字 / 吞音** | 中间实词或数字消失 | 可懂度奖励 $r_{\mathrm{intel}} = \mathrm{clip}(1 - \mathrm{WER}, 0, 1)$ | 仅追极低 WER 会诱使模型放慢成播音腔机械拼读、丢失自然口语连读与情感 |
 | **音色漂移 / 克隆失真** | 后半句嗓音变脸或串味 | 说话人相似度 $r_{\mathrm{sim}} = \mathrm{clip}(\mathrm{SIM\text{-}o}, 0, 1)$ | 仅追极高 `SIM-o` 会令模型死板复读参考音频底噪与固定语调，牺牲情绪表现力 |
@@ -819,7 +819,7 @@ $$\begin{aligned}
 - **均衡健康候选**（`WER=1.5%`、`SIM-o=0.78`、时长比 `1.03`、零循环）：在均衡权重 $(0.45, 0.30, 0.15, 0.10)$ 下得综合分 $\mathbf{0.9186}$；
 - **机械拼读黑客候选**：为刷低 WER 强行把语速拉长 $1.65\times$、音色崩塌至 `SIM-o=0.35`，虽换得 `WER=0.5%`，但在均衡权重下仅得 $0.7078$。若改用重 WER 偏置权重 $(0.90, 0.04, 0.03, 0.03)$，均衡健康候选虽仍以 $0.9760$ 略微领先，劣质语音却被掩饰成 **$\mathbf{0.9505}$** 的虚假高分，与最差短板（$0.35$）之间的**黑客裂口高达 $\mathbf{0.6005}$**；一旦退化为纯 WER 单指标 $(1, 0, 0, 0)$，名次便直接反转（$0.9950$ 反超 $0.9850$）。
 
-因此，交付给第 10 章 §10.4 策略优化器的奖励接口必须同时上报**各分项最小值监控与反作弊护栏**，才能在压低 `test-hard` 难句错字率的同时保住真人质感。
+因此，交付给第 13 章 §13.2 策略优化器的奖励接口必须同时上报**各分项最小值监控与反作弊护栏**，才能在压低 `test-hard` 难句错字率的同时保住真人质感。
 
 <a name="sec-5-5-2"></a>
 
@@ -830,7 +830,7 @@ $$\begin{aligned}
 | 机制模块 | 适用前提 | 一句话可证伪失效边界 | 工程替代/补救手段 |
 |---|---|---|---|
 | **高帧率上下文续写 AR TTS** | 长句离线合成、参考音频洁净且配精确转写 | 当参考时长 $5\ \mathrm{s}$ 且帧率 $75\ \mathrm{Hz}$ 时提示占比超 $54\%$，且底噪与转写错字会直接复制到输出 | 降至 $12.5\ \mathrm{Hz}$ 编解码（Qwen3-TTS）或改用全局说话人前缀（Spark-TTS / MiniMax） |
-| **OT-CFM + Sway Sampling** | 早期流时间 $\tau \approx 0$ 弯曲剧烈的并行梅尔/潜变量合成 | 当目标分布弯曲集中在末期 $\tau \to 1$ 或 $s < -1$ 时，负 Sway 系数会放大末步截断误差甚至引发时间倒流 | 使用二阶中点法 + 合法区间 $s \in [-1, 0]$，或采用少步流蒸馏（第 13 章） |
+| **OT-CFM + Sway Sampling** | 早期流时间 $\tau \approx 0$ 弯曲剧烈的并行梅尔/潜变量合成 | 当目标分布弯曲集中在末期 $\tau \to 1$ 或 $s < -1$ 时，负 Sway 系数会放大末步截断误差甚至引发时间倒流 | 使用二阶中点法 + 合法区间 $s \in [-1, 0]$，或采用少步流蒸馏（第 14 章） |
 | **无分类器引导（CFG）** | 条件分布存在模糊度、算力允许双前向或已蒸馏 | 当 $w_{\mathrm{cfg}} > 3.5$（即 $\alpha_{\mathrm{cfg}} > 2.5$）时共振峰外推越界，波形削波与高频金属感急剧攀升 | 锁定 $w_{\mathrm{cfg}} \in [2.0, 3.0]$，改用多条件解耦 CFG（MegaTTS 3）或去 CFG 蒸馏 |
 | **前 TTS 卫生层与 `g2pW`** | LLM 驱动的开放域实时语音播报 | 裸输出 Markdown 与 URL 会诱发逐字拼读与熵峰失稳；无候选掩码 G2P 会在生僻语境预测出该汉字不存在的非法音节 | 实施 `forbidden_tokens` 解码屏蔽 + NSW 规整 + 候选掩码 `g2pW` 与内联拼音修补 |
 | **强制对齐 GOP vs. `GOP-SF`** | 发音评测与声乐诊断 | 仅 $1\sim 2$ 帧强制对齐边界偏移即可使经典 $\mathrm{GOP}_{\mathrm{FA}}$ 暴跌误杀正确发音；全词表无剪枝 `GOP-SF` 开销随 $\lvert\mathcal{V}\rvert$ 线性增长 | 采用无切分 `GOP-SF` 配 Top-$K$ 竞争音素剪枝，并辅以可解释诊断提示（`TextPA` / `VocalCritic`） |
@@ -964,7 +964,7 @@ $$\begin{aligned}
 
 **题目**：依据式 (5-7) 的四段加法模型 $\mathrm{TTFA} = N_{\mathrm{txt}}^{\mathrm{wait}}/R_{\mathrm{txt}} + (N_{\mathrm{chunk}}+N_{\mathrm{la}})t_{\mathrm{LM}} + t_{\mathrm{dec}} + t_{\mathrm{ola}}$，手算并对比下列四类架构的端到端首包延迟及最快方案相对离线模型的倍率：
 
-> **口径说明**：本题为参数化演练，下列逐项取值是为演示加法结构而设的教学参数，不代表对应系统的官方实测拆解。Qwen3-TTS 的官方口径为 0.6B $93 + 4 = 97\ \mathrm{ms}$、1.7B $97 + 4 = 101\ \mathrm{ms}$（`2601.15621` 表 2）；通用部署预算与线上 TTFA 口径见第 13 章。
+> **口径说明**：本题为参数化演练，下列逐项取值是为演示加法结构而设的教学参数，不代表对应系统的官方实测拆解。Qwen3-TTS 的官方口径为 0.6B $93 + 4 = 97\ \mathrm{ms}$、1.7B $97 + 4 = 101\ \mathrm{ms}$（`2601.15621` 表 2）；通用部署预算与线上 TTFA 口径见第 14 章。
 
 - **Qwen3-TTS-12Hz**：等 $1$ 词（$40\ \mathrm{tps}$）、$1$ 帧 $\times 48\ \mathrm{ms}$ LM、$24\ \mathrm{ms}$ 解码、$0\ \mathrm{ms}$ OLA；
 - **FireRedTTS-2**：等 $2$ 词（$40\ \mathrm{tps}$）、$2\times 30\ \mathrm{ms}$ LM、$22\ \mathrm{ms}$ 解码、$8\ \mathrm{ms}$ OLA；
@@ -1131,7 +1131,7 @@ $$\begin{aligned}
 
 #### E05-09：`[核心手算]` MaskGCT 余弦迭代解蔽调度对比线性调度
 
-**题目**：对长度为 $L = 100$、迭代 $R = 8$ 轮的并行掩码语音生成模型（衔接第 16 章），分别按四舍五入取整写出余弦调度 $M_r = \mathrm{round}(L\cos(\frac{\pi r}{2R}))$ 与线性调度 $M_r = \mathrm{round}(L(1-r/R))$（$r=0\dots 8$）每轮剩余掩码数及每轮解蔽 token 数，并对比余弦调度前两轮与后两轮释放 token 的非对称比例。
+**题目**：对长度为 $L = 100$、迭代 $R = 8$ 轮的并行掩码语音生成模型（衔接第 17 章），分别按四舍五入取整写出余弦调度 $M_r = \mathrm{round}(L\cos(\frac{\pi r}{2R}))$ 与线性调度 $M_r = \mathrm{round}(L(1-r/R))$（$r=0\dots 8$）每轮剩余掩码数及每轮解蔽 token 数，并对比余弦调度前两轮与后两轮释放 token 的非对称比例。
 
 <details>
 <summary>💡 提示</summary>
@@ -1489,7 +1489,7 @@ $$r_{\mathrm{intel}} = \mathrm{clip}(1-\mathrm{WER}, 0, 1),\quad r_{\mathrm{sim}
 19. Zhang, X., Zhang, X., Peng, K., et al. (2025). *Vevo: Controllable Zero-Shot Voice Imitation with Self-Supervised Disentanglement* (`arXiv:2502.07243`); Zhang, X., Zhang, J., Wang, Y., et al. (2025). *Vevo2* (`arXiv:2508.16332`); Liu, S. (2024). *Zero-shot Voice Conversion with Diffusion Transformers* (Seed-VC, `arXiv:2411.09943`).
 20. Baas, M., van Niekerk, B., & Kamper, H. (2023). *Voice Conversion With Just Nearest Neighbors* (kNN-VC, `arXiv:2305.18975`); Peng, P., Huang, P.-Y., Li, S.-W., et al. (2024). *VoiceCraft* (`arXiv:2403.16973`); Wang, H., Yu, M., Hai, J., et al. (2024). *SSR-Speech* (`arXiv:2409.07556`); Liu, R., et al. (2023–2024). *FluentEditor* (`arXiv:2309.11725`) & *FluentEditor2* (`arXiv:2410.03719`); Yan, C., Wu, B., Yang, P., et al. (2025). *Step-Audio-EditX Technical Report* (`arXiv:2511.03601`).
 21. Cao, X., Fan, Z., Svendsen, T., & Salvi, G. (IEEE TASLP 2025). *Segmentation-free Goodness of Pronunciation* (`arXiv:2507.16838`); Chen, Y.-W., Ma, M., & Hirschberg, J. (2025). *Read to Hear: A Zero-Shot Pronunciation Assessment Using Textual Descriptions and LLMs* (TextPA, `arXiv:2509.14187`).
-22. Li, X., Wang, Y., Jiang, M., et al. (2025). *Generative Multi-modal Feedback for Singing Voice Synthesis Evaluation* (VocalCritic, `arXiv:2512.02523`); Wang, Z., Yuan, R., Geng, Z., et al. (2025). *Singing Timbre Popularity Assessment Based on Multimodal Large Foundation Model* (Sing-MD / VocalVerse, `arXiv:2512.06999`); Santos, A. N. dos, & Masiero, B. S. (2026). *A Survey on 30+ Years of Automatic Singing Assessment and Singing Information Processing* (`arXiv:2601.12153`); Gao, C., Du, Z., & Zhang, S. (2025). *DiffRO*（完整 RL 推导归口第 10 章 §10.4, `arXiv:2507.05911`）.
+22. Li, X., Wang, Y., Jiang, M., et al. (2025). *Generative Multi-modal Feedback for Singing Voice Synthesis Evaluation* (VocalCritic, `arXiv:2512.02523`); Wang, Z., Yuan, R., Geng, Z., et al. (2025). *Singing Timbre Popularity Assessment Based on Multimodal Large Foundation Model* (Sing-MD / VocalVerse, `arXiv:2512.06999`); Santos, A. N. dos, & Masiero, B. S. (2026). *A Survey on 30+ Years of Automatic Singing Assessment and Singing Information Processing* (`arXiv:2601.12153`); Gao, C., Du, Z., & Zhang, S. (2025). *DiffRO*（完整 RL 推导归口第 13 章 §13.2, `arXiv:2507.05911`）.
 23. Ye, Z., Zhu, X., Chan, C.-M., et al. (2025). *Llasa: Scaling Train-Time and Inference-Time Compute for Llama-based Speech Synthesis*. `arXiv:2502.04128`.
 24. Peng, Z., Yu, J., Wang, W., et al. (2025). *VibeVoice Technical Report*. `arXiv:2508.19205`.
 25. Zhou, Y., Zeng, G., Liu, X., et al. (2026). *VoxCPM2 Technical Report*. `arXiv:2606.06928`.

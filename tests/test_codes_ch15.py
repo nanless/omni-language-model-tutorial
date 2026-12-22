@@ -254,33 +254,33 @@ class TestChapter14ExperimentsAndBinauralAudio(unittest.TestCase):
         elapsed = time.perf_counter() - t0
         self.assertEqual(len(res), 14)
         for idx in range(1, 15):
-            self.assertIn(f"E15-{idx:02d}", res)
+            self.assertIn(f"E18-{idx:02d}", res)
         self.assertLess(elapsed, 0.5, f"Ch14 experiments took {elapsed:.3f} s (must stay <= 0.5 s)")
 
         # Key cross-experiment physics & mathematical assertions
-        self.assertAlmostEqual(res["E15-01"]["mvdr_target_mag"], 1.0, places=6)
-        self.assertGreater(res["E15-02"]["sinr_drop_at_60deg_db"], 10.0)
-        self.assertGreater(res["E15-03"]["nonlin_sdr_db"], res["E15-03"]["raw_sdr_db"] + 5.0)
-        self.assertLess(res["E15-03"]["nonlin_ab_sdr_db"], res["E15-03"]["raw_ab_sdr_db"])
-        self.assertLess(res["E15-04"]["best_oa_wer_pct"], res["E15-04"]["raw_wer_pct"])
-        self.assertLess(res["E15-04"]["best_oa_wer_pct"], res["E15-04"]["pure_se_wer_pct"])
-        self.assertTrue(res["E15-04"]["sar_strictly_monotonic"])
-        self.assertEqual(res["E15-07"]["max_free_field_err_deg"], 0.0)
-        self.assertGreater(res["E15-07"]["isotropic_diffuse_psi"], 0.90)
+        self.assertAlmostEqual(res["E18-01"]["mvdr_target_mag"], 1.0, places=6)
+        self.assertGreater(res["E18-02"]["sinr_drop_at_60deg_db"], 10.0)
+        self.assertGreater(res["E18-03"]["nonlin_sdr_db"], res["E18-03"]["raw_sdr_db"] + 5.0)
+        self.assertLess(res["E18-03"]["nonlin_ab_sdr_db"], res["E18-03"]["raw_ab_sdr_db"])
+        self.assertLess(res["E18-04"]["best_oa_wer_pct"], res["E18-04"]["raw_wer_pct"])
+        self.assertLess(res["E18-04"]["best_oa_wer_pct"], res["E18-04"]["pure_se_wer_pct"])
+        self.assertTrue(res["E18-04"]["sar_strictly_monotonic"])
+        self.assertEqual(res["E18-07"]["max_free_field_err_deg"], 0.0)
+        self.assertGreater(res["E18-07"]["isotropic_diffuse_psi"], 0.90)
         # E15-09: +30 deg & +150 deg lie on the exact same Woodworth cone of confusion (0.0 ms ITD diff),
         # while 4-channel FOA active intensity resolves front (+30) vs rear (+150) unambiguously.
-        self.assertEqual(res["E15-09"]["cone_of_confusion_itd_diff_ms"], 0.0)
-        self.assertLess(res["E15-09"]["woodworth_itd_m60deg_ms"], 0.0)
+        self.assertEqual(res["E18-09"]["cone_of_confusion_itd_diff_ms"], 0.0)
+        self.assertLess(res["E18-09"]["woodworth_itd_m60deg_ms"], 0.0)
         self.assertAlmostEqual(
-            res["E15-09"]["binaural_ild_p30_db"],
-            -res["E15-09"]["binaural_ild_m30_db"],
+            res["E18-09"]["binaural_ild_p30_db"],
+            -res["E18-09"]["binaural_ild_m30_db"],
             places=3,
         )
-        self.assertEqual(res["E15-09"]["foa_resolves_30_vs_150_deg"], [30.0, 150.0])
-        self.assertEqual(res["E15-10"]["n_microphones"], 1)
-        self.assertLess(res["E15-11"]["intensity_rel_equivariance_err"], 1e-14)
-        self.assertFalse(res["E15-12"]["12ms"]["within_5ms_wall"])
-        self.assertTrue(res["E15-12"]["2ms"]["within_5ms_wall"])
+        self.assertEqual(res["E18-09"]["foa_resolves_30_vs_150_deg"], [30.0, 150.0])
+        self.assertEqual(res["E18-10"]["n_microphones"], 1)
+        self.assertLess(res["E18-11"]["intensity_rel_equivariance_err"], 1e-14)
+        self.assertFalse(res["E18-12"]["12ms"]["within_5ms_wall"])
+        self.assertTrue(res["E18-12"]["2ms"]["within_5ms_wall"])
 
     def test_8_binaural_wav_assets_manifest_and_physical_readback(self):
         # Exact deterministic SHA-256 + metadata verification via io_contracts

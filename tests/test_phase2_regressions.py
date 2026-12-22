@@ -306,7 +306,7 @@ class TestCh00DeepExpansion(unittest.TestCase):
 
         required_anchors = [
             "sec-0-1", "sec-0-1-1", "sec-0-1-2", "sec-0-1-3", "sec-0-1-4",
-            "sec-0-2", "sec-0-2-1", "sec-0-2-2", "sec-0-2-3", "sec-0-2-4", "sec-0-2-5", "sec-0-2-6",
+            "sec-0-2", "sec-0-2-1", "sec-0-2-2", "sec-0-2-3", "sec-0-2-4", "sec-0-2-5",
             "sec-0-3", "sec-0-3-1", "sec-0-3-2",
         ]
         for anchor in required_anchors:
@@ -314,7 +314,7 @@ class TestCh00DeepExpansion(unittest.TestCase):
             self.assertRegex(zh, pat, f"Missing #{anchor} in ZH Ch00")
             self.assertRegex(en, pat, f"Missing #{anchor} in EN Ch00")
 
-        expected_tags = [f"0-{i}" for i in range(1, 16)]
+        expected_tags = [f"0-{i}" for i in range(1, 13)]
         zh_tags = re.findall(r"\\tag\{([^}]+)\}", zh)
         en_tags = re.findall(r"\\tag\{([^}]+)\}", en)
         self.assertEqual(zh_tags, expected_tags, f"ZH Ch00 equation tags mismatch: {zh_tags}")
@@ -364,13 +364,19 @@ class TestCh00DeepExpansion(unittest.TestCase):
                 for term in ("MHA", "GQA", "MQA", "GiB", "MiB"):
                     self.assertIn(term, text)
 
-                # §0.2.6 MDP, off-policy importance sampling, clipping, ddof=0
-                sec026 = _extract_section_by_anchor(text, "sec-0-2-6")
-                self.assertTrue(sec026, f"§0.2.6 body empty in {label}")
-                self.assertRegex(sec026, r"\\pi_\\theta|\\pi_\{\\theta\}")
-                self.assertRegex(sec026, r"\\pi_\{\\mathrm\{old\}\}|\\pi_\{old\}")
-                self.assertRegex(sec026, r"clip", re.IGNORECASE)
-                self.assertIn("ddof=0", sec026)
+                # Relocated §0.2.6 -> Ch13 §13.1 MDP, off-policy importance sampling, clipping, ddof=0
+                self.assertIn("13_audio-reinforcement-learning.md#sec-13-1", text)
+                ch13_path = path.parent / "13_audio-reinforcement-learning.md"
+                ch13_txt = _read_text(ch13_path)
+                sec131 = "\n".join(
+                    _extract_section_by_anchor(ch13_txt, a)
+                    for a in ("sec-13-1", "sec-13-1-1", "sec-13-1-2", "sec-13-1-3")
+                )
+                self.assertTrue(sec131, f"Ch13 §13.1 body empty in {label}")
+                self.assertRegex(sec131, r"\\pi_\\theta|\\pi_\{\\theta\}")
+                self.assertRegex(sec131, r"\\pi_\{\\mathrm\{old\}\}|\\pi_\{old\}")
+                self.assertRegex(sec131, r"clip", re.IGNORECASE)
+                self.assertIn("ddof=0", sec131)
 
     def test_style_lint_zero_hard_and_zero_soft(self) -> None:
         for is_en, path in [(False, self.ZH_PATH), (True, self.EN_PATH)]:
@@ -415,7 +421,7 @@ class TestCh01MetricAndLicenseQuickCard(unittest.TestCase):
                     f"Missing LTX-2 or Gemma trap in {label} §1.4.5",
                 )
 
-                self.assertIn("14_evaluation-benchmarks-selection.md", sec)
+                self.assertIn("15_evaluation-benchmarks-selection.md", sec)
                 self.assertIn("06_benchmarks_errata_and_licenses.md", sec)
 
     def test_style_lint_zero_hard_fails(self) -> None:
@@ -441,7 +447,8 @@ class TestThreeTrackEntry(unittest.TestCase):
             text = _read_text(path)
             with self.subTest(file=str(path.relative_to(ROOT))):
                 plain_text = re.sub(r"<[^>]+>", "", text)
-                self.assertRegex(plain_text, r"09[^\n]{0,40}11[^\n]{0,40}10[^\n]{0,40}12", "Missing 09 -> 11 -> 10 -> 12 spine")
+                self.assertNotRegex(plain_text, r"09\s*(?:→|->)\s*11\s*(?:→|->)\s*10\s*(?:→|->)\s*12", "Stale 09 -> 11 -> 10 -> 12 jump banner present")
+                self.assertRegex(plain_text, r"09[^\n]{0,60}10", "Missing monotonic 09 -> 10 Voice Agent spine")
                 self.assertRegex(text, r"HB-00.{0,12}HB-07|HB-00.*HB-07", "Missing HB-00..HB-07 reference")
                 self.assertRegex(text, r"速览|全景|Quick|Panorama", re.IGNORECASE)
                 self.assertRegex(text, r"前沿|Frontier", re.IGNORECASE)

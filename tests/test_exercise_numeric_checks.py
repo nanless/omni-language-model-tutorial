@@ -26,9 +26,9 @@ class ExerciseChecks(unittest.TestCase):
         self.assertEqual(len(by_id), len(self.rows))
         self.assertEqual(set(by_id), set(CASES))
         self.assertEqual({r["id"] for r in self.rows if r["source"] is None},
-                         {f"E09-{i:02}" for i in range(9, 13)})
-        self.assertEqual(by_id["E21-10"]["cli"], "E21-06")
-        self.assertEqual(by_id["E22-06"]["cli"], "22.6")
+                         {f"E11-{i:02}" for i in range(9, 13)})
+        self.assertEqual(by_id["E22-10"]["cli"], "E22-06")
+        self.assertEqual(by_id["E23-06"]["cli"], "23.6")
         seen = set()
         for row in self.rows:
             self.assertTrue(row["checks"])
@@ -45,10 +45,10 @@ class ExerciseChecks(unittest.TestCase):
             ("E03-11", dict(mimi_6cb_kbps=.825, mimi_16cb_kbps=2.2, qwen3_tts_12hz_bps=2.2)),
             ("E04-01", dict(worked_example={"flatten": {"global_steps": 4800}, "delay": {"global_steps": 315}},
                             flatten_steps=4800, delay_steps=315)),
-            ("E11-15", dict(voicechat_serial_dead_air_ms=1580)),
-            ("E17-07", dict(clean_ber=False, clean_p_value=2**-16)),
-            ("E20-01", dict(ref_probs=[math.nan, .244728, .090031])),
-            ("E21-02", dict(echo_healthy_power=10**(-2.4), echo_bypass_power=10**(-.3))),
+            ("E09-15", dict(voicechat_serial_dead_air_ms=1580)),
+            ("E16-07", dict(clean_ber=False, clean_p_value=2**-16)),
+            ("E21-01", dict(ref_probs=[math.nan, .244728, .090031])),
+            ("E22-02", dict(echo_healthy_power=10**(-2.4), echo_bypass_power=10**(-.3))),
         ]:
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, key):
                 verify_result(key, invalid)
@@ -79,7 +79,7 @@ class ExerciseChecks(unittest.TestCase):
             with self.subTest(key=key, scenario=scenario, field=field):
                 self.assertTrue(matches(actual, expected, 1e-10))
             counts[key] += 1
-        self.assertTrue({"E13-01", "E15-09"} <= counts.keys())
+        self.assertTrue({"E14-01", "E18-09"} <= counts.keys())
         self.assertTrue({r["id"] for r in self.rows if r["mode"] == "transfer"} <= counts.keys())
 
     def test_lists_preserve_entry_identity_not_only_length(self):
@@ -95,14 +95,14 @@ class ExerciseChecks(unittest.TestCase):
         changed[1] = dict(changed[1], wer=5.85, rtfx=31.0)
         with self.assertRaisesRegex(ValueError, "legacy_8set"):
             verify_result("E04-05", dict(asr, legacy_8set=changed))
-        support = fields("E14-12")
+        support = fields("E15-12")
         with self.assertRaisesRegex(ValueError, "s1_pareto_names"):
-            verify_result("E14-12", {"s1_pareto_names": support["s2_pareto_names"],
+            verify_result("E15-12", {"s1_pareto_names": support["s2_pareto_names"],
                                      "s2_pareto_names": support["s1_pareto_names"]})
         with self.assertRaisesRegex(ValueError, "s4_pareto_names"):
-            verify_result("E14-13", dict(fields("E14-13"), s4_pareto_names=["Qwen", "Whisper"]))
+            verify_result("E15-13", dict(fields("E15-13"), s4_pareto_names=["Qwen", "Whisper"]))
         with self.assertRaisesRegex(ValueError, "verified_pareto_frontier"):
-            verify_result("E11-16", {"jsd_identical_check": 0, "toy_fdb_metrics": {"bc_tor": .1},
+            verify_result("E09-16", {"jsd_identical_check": 0, "toy_fdb_metrics": {"bc_tor": .1},
                                      "verified_pareto_frontier": ["Moshi-7B", "Freeze-Omni"]})
 
     def test_transfer_type_isolation_and_regularization(self):
@@ -112,23 +112,23 @@ class ExerciseChecks(unittest.TestCase):
 
         with patch.object(variants, "select_frontend_omni_stack", side_effect=AssertionError("unrelated probe")):
             self.assertEqual(command("E01-11"), 0)
-            self.assertEqual(command("E15-09"), 0)
+            self.assertEqual(command("E18-09"), 0)
         with patch.object(variants, "select_frontend_omni_stack", side_effect=[{"feasible": 0}, {"feasible": 1}]):
-            self.assertEqual(command("E15-14"), 1)
+            self.assertEqual(command("E18-14"), 1)
         original = variants.articulatory_inverse_mapping
         with patch.object(variants, "articulatory_inverse_mapping", side_effect=lambda y, a, _: original(y, a, 0)):
-            self.assertEqual(command("E19-06"), 1)
+            self.assertEqual(command("E20-06"), 1)
 
     def test_prompt_inputs_are_distinct_from_default_companions(self):
-        values = {key: [] for key in ("E13-01", "E15-09")}
+        values = {key: [] for key in ("E14-01", "E18-09")}
         for key, _, _, observed, _ in transfer_cases():
             if key in values:
                 values[key].append(observed)
-        self.assertAlmostEqual(values["E13-01"][0], 295.22, places=2)
-        self.assertAlmostEqual(values["E15-09"][0] * 1000, .3807, places=4)
+        self.assertAlmostEqual(values["E14-01"][0], 295.22, places=2)
+        self.assertAlmostEqual(values["E18-09"][0] * 1000, .3807, places=4)
 
     def test_mask_rate_deviation(self):
-        row = next(row for row in self.rows if row["id"] == "E16-08")
+        row = next(row for row in self.rows if row["id"] == "E17-08")
         cosine = next(r["observed"] for r in row["checks"] if r["field"] == "cosine_tau050_mask_prob")
         self.assertAlmostEqual(cosine, 1 - math.sqrt(.5), places=4)
         # A 0.0037 discrepancy is just over one standard error for 20,000 draws.
@@ -137,8 +137,8 @@ class ExerciseChecks(unittest.TestCase):
         z_cos = (.2946 - cosine) / math.sqrt(cosine * (1 - cosine) / 20000)
         self.assertAlmostEqual(z_cos, .53, places=2)
         for folder in ("chapters", "chapters_en"):
-            path = next((Path(__file__).resolve().parents[1] / folder).glob("16_*.md"))
-            section = path.read_text(encoding="utf-8").split('id="e16-08"')[1].split('id="e16-09"')[0]
+            path = next((Path(__file__).resolve().parents[1] / folder).glob("17_*.md"))
+            section = path.read_text(encoding="utf-8").split('id="e17-08"')[1].split('id="e17-09"')[0]
             self.assertIn("1.07", section)
             self.assertIn("0.53", section)
 
@@ -154,10 +154,10 @@ class ExerciseChecks(unittest.TestCase):
             residuals = [1200 * math.log2(.15 + .85 * hz / f) for f in tones]
             return math.sqrt(math.fsum(x*x for x in residuals) / 80)
 
-        observed = next(row for row in self.rows if row["id"] == "E21-03")["checks"][0]["observed"]
+        observed = next(row for row in self.rows if row["id"] == "E22-03")["checks"][0]["observed"]
         self.assertAlmostEqual(error(mean), observed, places=2)
         self.assertGreater(error(185) - observed, 1)
         for folder in ("chapters", "chapters_en"):
-            path = next((Path(__file__).resolve().parents[1] / folder).glob("21_*.md"))
-            section = path.read_text(encoding="utf-8").split('id="e21-03"')[1].split('id="e21-04"')[0]
+            path = next((Path(__file__).resolve().parents[1] / folder).glob("22_*.md"))
+            section = path.read_text(encoding="utf-8").split('id="e22-03"')[1].split('id="e22-04"')[0]
             self.assertIn("183.9446", section)

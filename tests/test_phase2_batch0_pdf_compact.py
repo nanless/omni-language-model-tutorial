@@ -395,7 +395,7 @@ class TestPhase2Batch0PdfCompact(unittest.TestCase):
 
     def test_open_compact_short_lead_vs_long_methodology_dom_and_zero_normal_bleed(self) -> None:
         # 1. Real baseline chapters (no open-compact) must remain 100% byte-identical through force_open_pdf_details
-        real_ch14 = (ROOT / "chapters/14_evaluation-benchmarks-selection.md").read_text(encoding="utf-8")
+        real_ch14 = (ROOT / "chapters/15_evaluation-benchmarks-selection.md").read_text(encoding="utf-8")
         rendered_ch14 = build_pdf.render_markdown(real_ch14)
         self.assertEqual(
             build_pdf.force_open_pdf_details(rendered_ch14),

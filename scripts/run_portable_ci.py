@@ -166,11 +166,11 @@ def main(argv: list[str] | None = None) -> int:
             "--chapter-mapping",
             "reports/carbon_phase2_chapter_mapping_2026-12-21.json",
             "--allow-approved-deltas",
-            "reports/phase2_batch2_approved_deltas.json",
+            "reports/phase2_batch3_approved_deltas.json",
         ],
     )
     run_step(
-        "Phase 2 Conservation vs Batch 2 Snapshot (Exact Baseline Lock)",
+        "Phase 2 Conservation vs Batch 3 Snapshot (Exact Baseline Lock)",
         [
             py,
             "scripts/verify_phase2_conservation.py",
@@ -178,7 +178,7 @@ def main(argv: list[str] | None = None) -> int:
             "--mode",
             "baseline",
             "--baseline",
-            "reports/phase2_conservation_batch2.json",
+            "reports/phase2_conservation_batch3.json",
         ],
     )
 

@@ -576,6 +576,54 @@ _PRE_PHASE2_BOOK_MANIFEST_SHA256 = "935ddf0be75cec661ca4dee67a632e3cfb137533fa92
 _PINNED_BOOK_MANIFEST_ASR_SLICE_SHA256 = "799a56e1e5e80bb60ab3ed792a1787b4519e431592acf49165920b8f34a6ebe3"
 _VALID_MANIFEST_CODE_PKG_RE = re.compile(r"^(?:ch[0-9]{2}|appendix_[abc])$")
 
+# Fail-closed (embedded_sha256, live_file_sha256, canonical_ast_sha256) allowlist
+# for CLI-renumbered generator input facades whose numerical/figure AST is unchanged.
+_PINNED_BATCH3_CLI_RENUMBERED_INPUTS: dict[str, tuple[str, str, str]] = {
+    "codes/chapters/ch00/cli_runner.py": (
+        "18c2d3d1c81bac6f12a0c049e11330e7ebe3a1fb55bb9a9285878832a2283909",
+        "c2dcd3931836664fa768d0fcfae0d799dffca196a11bee4e7dc5233b8835187c",
+        "fafe832be5e31d174b196098ba48249a047182eadf786a81358fb30323892435",
+    ),
+    "codes/chapters/appendix_c/verify_gate3.py": (
+        "8773b0436c969898267cf45e2a27726800e191a14fd3bda04a63264183cbf9e8",
+        "096ae64a3acbaab9774b8b431a721b25ab63b9f48157bdee59ff15c019432288",
+        "814c8e27cd5ed11d4e3325930d22fa1e7b4116e849d6db019a5d8d932d840d2a",
+    ),
+    "codes/chapters/ch10/chapter10_experiments.py": (
+        "06ec92bda9577ddc114a33bea30f3e503b27f26f5d4810a2abb568ebf50d59c8",
+        "d9696b9195ef682352a8034d5fd98fd40aabf8d9e0e23b9d35a6edc86d18e57a",
+        "c4f129fd1bd1aec770d90aaf32af567cf53eb192dffbe66bc2b6af208aa667b0",
+    ),
+    "codes/chapters/ch13/chapter13_experiments.py": (
+        "b90b9410c7d8750491e5c543112f3bda054fc11d1552967bca299ef70549c2ac",
+        "92a2864e65b98e806949f3d228fa6a33135f1240193cd11898160c884246496b",
+        "23da98cca00a501ffec91a14886349821fd3be5a6be073b307708f4a6c678fb5",
+    ),
+    "codes/chapters/ch14/chapter14_experiments.py": (
+        "44edf68605db05b40ec28d6de2e1d32b0620138ea59e667ecc9f4fdc51098221",
+        "77858542ad3ab769fa7e0b3b5ac78fb06e85c639261538b2ffadb09b96ae6590",
+        "cbb3273df2d4d807972fb034e70cf0494440081ec64b7217c7ff0175c521ed3e",
+    ),
+    "codes/chapters/ch15/chapter15_experiments.py": (
+        "f258c8d03e0cab28b70c181d020932b5b001cae792b3c88528061fbe02875768",
+        "1bde2a31919d7255d05ef86e38b66356efeec0942aff6138a2c8e1c9d5ca4c53",
+        "0fa38c7d92bdb453a27eabd3a7c87225cbdce64406e681180fb350f22c02a604",
+    ),
+}
+
+
+def _whole_module_matches_pinned_ast(path: Path, expected_ast_sha256: str) -> bool:
+    """Fail-closed whole-module canonical AST verifier for CLI-renumbered generator inputs."""
+    import ast
+
+    checked = validate_parent_chain(path)
+    try:
+        tree = ast.parse(checked.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, SyntaxError):
+        return False
+    actual_sha = hashlib.sha256(_canonical_ast_repr(tree).encode("utf-8")).hexdigest()
+    return actual_sha == expected_ast_sha256
+
 
 def _book_manifest_matches_pinned_asr_slice(path: Path) -> bool:
     """Fail-closed semantic verifier for book_manifest.json on ASR_TABLE_INPUTS figures (fig26/fig67).
@@ -663,6 +711,14 @@ def _generator_input_matches(
         rel_path == BOOK_MANIFEST_REL
         and embedded_sha == _PRE_PHASE2_BOOK_MANIFEST_SHA256
         and _book_manifest_matches_pinned_asr_slice(full_path)
+    ):
+        return True, live_dep_sha
+    pinned_cli_entry = _PINNED_BATCH3_CLI_RENUMBERED_INPUTS.get(rel_path)
+    if (
+        pinned_cli_entry is not None
+        and embedded_sha == pinned_cli_entry[0]
+        and live_dep_sha == pinned_cli_entry[1]
+        and _whole_module_matches_pinned_ast(full_path, pinned_cli_entry[2])
     ):
         return True, live_dep_sha
     return False, live_dep_sha
@@ -1287,7 +1343,7 @@ def _oracle_fig74(m: dict[str, Any], root: Path) -> None:
     ratio = 32 * (4 + 0.0004 * 160**2) / (4 * (4 + 0.0004 * 16 * 48))
     _close(m["block_vs_full_ttfa_10s_x"], round(ratio, 2), "fig74/block_vs_full_ttfa_10s_x")
     for lang in ("chapters", "chapters_en"):
-        path = root / lang / "16_continuous-and-diffusion-audio-lm.md"
+        path = root / lang / "17_continuous-and-diffusion-audio-lm.md"
         if path.is_file():
             _require(f"{ratio:.2f}" in path.read_text(encoding="utf-8"),
                      f"fig74: stale first-packet example in {lang}")

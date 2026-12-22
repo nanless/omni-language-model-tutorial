@@ -331,7 +331,7 @@ class TestChapter16ExperimentsAndAudioAssets(unittest.TestCase):
         res1 = run_all_experiments()
         elapsed = time.perf_counter() - t0
         res2 = run_all_experiments()
-        self.assertEqual(set(res1.keys()), {f"E17-{i:02d}" for i in range(1, 15)})
+        self.assertEqual(set(res1.keys()), {f"E16-{i:02d}" for i in range(1, 15)})
         self.assertEqual(res1, res2)
         self.assertLess(elapsed, 2.0)
 

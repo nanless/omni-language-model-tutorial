@@ -46,7 +46,7 @@ class Chapter9Checks(unittest.TestCase):
 
     def test_topic_to_figure(self):
         for folder in ["chapters", "chapters_en"]:
-            rows = next((Path(__file__).resolve().parents[1]/folder).glob("09_*.md")).read_text().splitlines()
-            for anchor, number in [("#sec-9-2", 54), ("#sec-9-5", 55)]:
+            rows = next((Path(__file__).resolve().parents[1]/folder).glob("11_*.md")).read_text().splitlines()
+            for anchor, number in [("#sec-11-2", 54), ("#sec-11-5", 55)]:
                 topic = next(r for r in rows if r.startswith("|") and anchor in r)
                 self.assertIn(str(number), topic.split("|")[3])

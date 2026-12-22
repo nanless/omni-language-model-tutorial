@@ -41,7 +41,7 @@ def _card_01_l1_client_aec_and_bandwidth() -> dict[str, Any]:
     assert bw["hfp_pstn_3p4k_fric_retained"] == 0.0 and bw["webrtc_24k_fric_retained"] == 1.0
     assert compound["layer"] == "L1_ACOUSTIC_CLIENT"
     return {
-        "id": "E21-01",
+        "id": "E22-01",
         "layer": compound["layer"],
         "primary_fault_code": compound["fault_code"],
         "echo_healthy_power": aec["echo_healthy_power"],
@@ -61,7 +61,7 @@ def _card_02_l2_codec_tonal_and_vocoder_ola() -> dict[str, Any]:
     assert tonal["sem_1cb_f0_rmse_cents"] > 200.0 and tonal["split_rvq_f0_rmse_cents"] < 25.0
     assert ola["jump_reduction_factor"] > 10.0
     return {
-        "id": "E21-02",
+        "id": "E22-02",
         "layer": tonal["layer"],
         "tonal_fault_code": tonal["fault_code"],
         "vocoder_fault_code": ola["fault_code"],
@@ -80,7 +80,7 @@ def _card_03_l3_tmrope_and_sliding_kv_rope() -> dict[str, Any]:
     assert av["exceeds_bt1359_window"] and av["tmrope_exact_round_max_err_ms"] <= 20.0
     assert kv["rope_shift_lag_err"] < 1e-11 and kv["rope_unshifted_bug_err"] > 0.1
     return {
-        "id": "E21-03",
+        "id": "E22-03",
         "layer": av["layer"],
         "tmrope_fault_code": av["fault_code"],
         "kv_fault_code": kv["fault_code"],
@@ -102,7 +102,7 @@ def _card_04_l4_cot_grpo_and_reward_hacking() -> dict[str, Any]:
     assert grpo["grpo_collapse_p95_pct"] > 60.0 and grpo["audio_attn_share_900tok"] < 0.15
     assert hack["red_line_2_alarm"]
     return {
-        "id": "E21-04",
+        "id": "E22-04",
         "layer": grpo["layer"],
         "grpo_fault_code": grpo["fault_code"],
         "hack_fault_code": hack["fault_code"],
@@ -119,7 +119,7 @@ def _card_04_l4_cot_grpo_and_reward_hacking() -> dict[str, Any]:
 def _card_05_l5_bargein_phantom_and_taskledger() -> dict[str, Any]:
     """E21-05 [L5 State Machine]: Sub-realtime TTS phantom history rollback + Gander TaskLedger generation fencing."""
     res = dict(e20_09_bargein_phantom_rollback_fencing())
-    res["id"] = "E21-05"
+    res["id"] = "E22-05"
     assert res["phantom_unplayed_ratio"] == 0.85 and res["fenced_stale_count"] == 1
     return res
 
@@ -127,7 +127,7 @@ def _card_05_l5_bargein_phantom_and_taskledger() -> dict[str, Any]:
 def _card_06_l5_v2v_tail_latency_attribution() -> dict[str, Any]:
     """E21-06 [L5 Tail Latency]: 5-stage cascaded vs native full-duplex V2V log-normal variance attribution."""
     res = dict(e20_10_v2v_tail_latency_attribution())
-    res["id"] = "E21-06"
+    res["id"] = "E22-06"
     assert res["p95_speedup"] > 2.5
     return res
 
@@ -135,7 +135,7 @@ def _card_06_l5_v2v_tail_latency_attribution() -> dict[str, Any]:
 def _card_07_l6_hbm_concurrency_and_hetero_quant() -> dict[str, Any]:
     """E21-07 [L6 Serving & Quant]: H100 HBM3 real-time stream ceiling + 3-subsystem Hessian mixed precision."""
     res = dict(e20_11_hetero_quant_h100_concurrency())
-    res["id"] = "E21-07"
+    res["id"] = "E22-07"
     assert res["h100_cmax_3b_act_fp8"] > res["h100_cmax_7b_fp16"] * 2
     assert res["hetero_distortion_reduction_x"] > 100.0
     return res
@@ -148,7 +148,7 @@ def _card_08_l6_quadratic_billing_and_triage_closure() -> dict[str, Any]:
     assert econ["cache_miss_multiplier"] > 4.0 and econ["self_hosted_breakeven_min_mo"] == 450000.0
     assert triage["accuracy"] == 1.0 and triage["correct"] == 12
     assert triage["joint_accuracy"] == 1.0 and triage["joint_correct"] == 12
-    econ["id"] = "E21-08"
+    econ["id"] = "E22-08"
     econ["six_layer_triage_accuracy"] = triage["accuracy"]
     econ["six_layer_cases_passed"] = triage["correct"]
     econ["six_layer_joint_accuracy"] = triage["joint_accuracy"]
@@ -157,14 +157,14 @@ def _card_08_l6_quadratic_billing_and_triage_closure() -> dict[str, Any]:
 
 
 _CARD_FNS: tuple[tuple[str, Callable[[], dict[str, Any]]], ...] = (
-    ("E21-01", _card_01_l1_client_aec_and_bandwidth),
-    ("E21-02", _card_02_l2_codec_tonal_and_vocoder_ola),
-    ("E21-03", _card_03_l3_tmrope_and_sliding_kv_rope),
-    ("E21-04", _card_04_l4_cot_grpo_and_reward_hacking),
-    ("E21-05", _card_05_l5_bargein_phantom_and_taskledger),
-    ("E21-06", _card_06_l5_v2v_tail_latency_attribution),
-    ("E21-07", _card_07_l6_hbm_concurrency_and_hetero_quant),
-    ("E21-08", _card_08_l6_quadratic_billing_and_triage_closure),
+    ("E22-01", _card_01_l1_client_aec_and_bandwidth),
+    ("E22-02", _card_02_l2_codec_tonal_and_vocoder_ola),
+    ("E22-03", _card_03_l3_tmrope_and_sliding_kv_rope),
+    ("E22-04", _card_04_l4_cot_grpo_and_reward_hacking),
+    ("E22-05", _card_05_l5_bargein_phantom_and_taskledger),
+    ("E22-06", _card_06_l5_v2v_tail_latency_attribution),
+    ("E22-07", _card_07_l6_hbm_concurrency_and_hetero_quant),
+    ("E22-08", _card_08_l6_quadratic_billing_and_triage_closure),
 )
 
 
@@ -183,68 +183,68 @@ def _make_card_runner(eid: str, fn: Callable[[], dict[str, Any]]) -> Callable[..
 
 EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
     ExerciseSpec(
-        id="E21-01", tier=1,
+        id="E22-01", aliases=("E21-01",), tier=1,
         title_zh="排障卡 1（L1 物理采集优先）· 客户端 AEC 旁路自打断与蓝牙/PSTN 3.4 kHz 擦音墙联合隔离",
         title_en="Triage Card 1 (L1 Physical First): Client AEC Self-Interruption & 3.4 kHz Fricative Wall",
-        equations=("Eq. 21-1",), epistemic="exact", section="§21.3–§21.4",
+        equations=("Eq. 22-1",), epistemic="exact", section="§22.3–§22.4",
         kernel="appendix_b/core/cascade_triage.py",
-        fn=_make_card_runner("E21-01", _card_01_l1_client_aec_and_bandwidth),
+        fn=_make_card_runner("E22-01", _card_01_l1_client_aec_and_bandwidth),
     ),
     ExerciseSpec(
-        id="E21-02", tier=2,
+        id="E22-02", aliases=("E21-02",), tier=2,
         title_zh="排障卡 2（L2 编解码与声码器）· 单码本声调基频坍塌与流式块边界咔哒声 OLA 修复",
         title_en="Triage Card 2 (L2 Codec & Vocoder): Single-Codebook Tonal Collapse & Hann OLA Seam Fix",
-        equations=("Eq. 21-2",), epistemic="mechanistic_toy", section="§21.3–§21.4",
+        equations=("Eq. 22-2",), epistemic="mechanistic_toy", section="§22.3–§22.4",
         kernel="appendix_b/core/cascade_triage.py",
-        fn=_make_card_runner("E21-02", _card_02_l2_codec_tonal_and_vocoder_ola),
+        fn=_make_card_runner("E22-02", _card_02_l2_codec_tonal_and_vocoder_ola),
     ),
     ExerciseSpec(
-        id="E21-03", tier=3,
+        id="E22-03", aliases=("E21-03",), tier=3,
         title_zh="排障卡 3（L3 主干时钟与缓存）· 3D TMRoPE 音画漂移与长会话滑窗 KV 驱逐 RoPE 平移",
         title_en="Triage Card 3 (L3 Clock & KV): 3D TMRoPE AV Drift & Post-Eviction RoPE Suffix Shift",
-        equations=("Eq. 21-3",), epistemic="exact", section="§21.3–§21.4",
+        equations=("Eq. 22-3",), epistemic="exact", section="§22.3–§22.4",
         kernel="appendix_b/core/cascade_triage.py",
-        fn=_make_card_runner("E21-03", _card_03_l3_tmrope_and_sliding_kv_rope),
+        fn=_make_card_runner("E22-03", _card_03_l3_tmrope_and_sliding_kv_rope),
     ),
     ExerciseSpec(
-        id="E21-04", tier=2,
+        id="E22-04", aliases=("E21-04",), tier=2,
         title_zh="排障卡 4（L4 对齐与奖励坍塌）· 长思维链听觉失忆、GRPO 零方差与单指标 WER 刷分告警",
         title_en="Triage Card 4 (L4 Alignment & RL): Audio-CoT Dilution, GRPO Zero-Variance & WER Hacking",
-        equations=("Eq. 21-4",), epistemic="mechanistic_toy", section="§21.3–§21.4",
+        equations=("Eq. 22-4",), epistemic="mechanistic_toy", section="§22.3–§22.4",
         kernel="appendix_b/core/cascade_triage.py",
-        fn=_make_card_runner("E21-04", _card_04_l4_cot_grpo_and_reward_hacking),
+        fn=_make_card_runner("E22-04", _card_04_l4_cot_grpo_and_reward_hacking),
     ),
     ExerciseSpec(
-        id="E21-05", tier=2,
+        id="E22-05", aliases=("E21-05",), tier=2,
         title_zh="排障卡 5（L5 双工状态机）· 超实时合成幻影历史回滚与 TaskLedger 代际围栏",
         title_en="Triage Card 5 (L5 Duplex State): Fast-TTS Phantom Rollback & TaskLedger Generation Fence",
-        equations=("Eq. 21-5",), epistemic="mechanistic_toy", section="§21.3–§21.4",
+        equations=("Eq. 22-5",), epistemic="mechanistic_toy", section="§22.3–§22.4",
         kernel="appendix_b/core/cascade_triage.py",
-        fn=_make_card_runner("E21-05", _card_05_l5_bargein_phantom_and_taskledger),
+        fn=_make_card_runner("E22-05", _card_05_l5_bargein_phantom_and_taskledger),
     ),
     ExerciseSpec(
-        id="E21-06", tier=3,
+        id="E22-06", aliases=("E21-06",), tier=3,
         title_zh="排障卡 6（L5 尾延迟归因）· 五跳级联对数正态方差累加 vs. 原生全双工 P95 审计",
         title_en="Triage Card 6 (L5 Tail Latency): 5-Stage Cascaded Variance Attribution vs. Native Full-Duplex",
-        equations=("Eq. 21-6",), epistemic="mechanistic_toy", section="§21.3–§21.4",
+        equations=("Eq. 22-6",), epistemic="mechanistic_toy", section="§22.3–§22.4",
         kernel="appendix_b/core/cascade_triage.py",
-        fn=_make_card_runner("E21-06", _card_06_l5_v2v_tail_latency_attribution),
+        fn=_make_card_runner("E22-06", _card_06_l5_v2v_tail_latency_attribution),
     ),
     ExerciseSpec(
-        id="E21-07", tier=4,
+        id="E22-07", aliases=("E21-07",), tier=4,
         title_zh="排障卡 7（L6 并发与异构量化）· H100 带宽并发天花板与三子系统 Hessian 混合位宽",
         title_en="Triage Card 7 (L6 Serving & Quant): H100 Bandwidth Ceiling & 3-Subsystem Hessian Precision",
-        equations=("§21.3.2",), epistemic="exact", section="§21.3–§21.4",
+        equations=("§22.3.2",), epistemic="exact", section="§22.3–§22.4",
         kernel="appendix_b/core/cascade_triage.py",
-        fn=_make_card_runner("E21-07", _card_07_l6_hbm_concurrency_and_hetero_quant),
+        fn=_make_card_runner("E22-07", _card_07_l6_hbm_concurrency_and_hetero_quant),
     ),
     ExerciseSpec(
-        id="E21-08", tier=4,
+        id="E22-08", aliases=("E21-08",), tier=4,
         title_zh="排障卡 8（L6 计费与全栈闭环）· 前缀缓存失效 O(K^2) 账单爆炸、自建盈亏平衡与 12 案排障树总验",
         title_en="Triage Card 8 (L6 Billing & Closure): O(K^2) Cache-Miss Bill Shock, Breakeven & 12-Case Triage",
-        equations=("Eq. 21-7", "Eq. 21-8"), epistemic="exact", section="§21.3–§21.4",
+        equations=("Eq. 22-7", "Eq. 22-8"), epistemic="exact", section="§22.3–§22.4",
         kernel="appendix_b/core/cascade_triage.py",
-        fn=_make_card_runner("E21-08", _card_08_l6_quadratic_billing_and_triage_closure),
+        fn=_make_card_runner("E22-08", _card_08_l6_quadratic_billing_and_triage_closure),
     ),
 )
 

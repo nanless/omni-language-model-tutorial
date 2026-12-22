@@ -138,8 +138,8 @@ def _run_e15_12_ref(*, delay_ms: float = 5.0, processed_gain: float = 0.85) -> d
 
 
 STUDENT_TASKS: dict[str, StudentTaskSpec] = {
-    "E15-07": StudentTaskSpec(
-        id="E15-07",
+    "E18-07": StudentTaskSpec(
+        id="E18-07",
         stub_file="codes/chapters/ch15/student/stubs.py",
         todo_fn_name="todo_e15_07_foa_active_intensity_doa",
         fn=_run_e15_07_student,
@@ -163,8 +163,8 @@ STUDENT_TASKS: dict[str, StudentTaskSpec] = {
         rtol=1e-4,
         atol=1e-4,
     ),
-    "E15-12": StudentTaskSpec(
-        id="E15-12",
+    "E18-12": StudentTaskSpec(
+        id="E18-12",
         stub_file="codes/chapters/ch15/student/stubs.py",
         todo_fn_name="todo_e15_12_comb_filter_metrics",
         fn=_run_e15_12_student,

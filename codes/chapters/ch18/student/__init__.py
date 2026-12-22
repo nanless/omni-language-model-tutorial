@@ -162,8 +162,8 @@ def _run_e18_10_ref(*, v0_mps: float = 0.35, a_brake_mps2: float = 2.5) -> dict[
 
 
 STUDENT_TASKS: dict[str, StudentTaskSpec] = {
-    "E18-03": StudentTaskSpec(
-        id="E18-03",
+    "E19-03": StudentTaskSpec(
+        id="E19-03",
         stub_file="codes/chapters/ch18/student/stubs.py",
         todo_fn_name="todo_e18_03_multiclock_schedule_timeline",
         fn=_run_e18_03_student,
@@ -195,8 +195,8 @@ STUDENT_TASKS: dict[str, StudentTaskSpec] = {
         rtol=1e-4,
         atol=1e-4,
     ),
-    "E18-10": StudentTaskSpec(
-        id="E18-10",
+    "E19-10": StudentTaskSpec(
+        id="E19-10",
         stub_file="codes/chapters/ch18/student/stubs.py",
         todo_fn_name="todo_e18_10_voiceguard_brake_distance_budget",
         fn=_run_e18_10_student,

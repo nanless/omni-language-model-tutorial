@@ -57,8 +57,11 @@ class SitePublication(unittest.TestCase):
     def test_bundle_requires_all_legacy_redirects_and_exact_destinations(self):
         from scripts.legacy_redirects import active_legacy_html_redirects, load_redirect_spec
 
+        from scripts.legacy_redirects import render_in_page_fragment_redirect_script
+
         spec = load_redirect_spec()
         active = spec["active_redirects"]
+        in_page = spec["in_page_fragment_redirects"]
         self.assertEqual(build_site.LEGACY_HTML_REDIRECTS, active_legacy_html_redirects())
         self.assertIn(len(build_site.LEGACY_HTML_REDIRECTS), range(14, 29))
         target_anchors: dict[str, set[str]] = {}
@@ -68,6 +71,11 @@ class SitePublication(unittest.TestCase):
                 target_anchors.setdefault(t_html, set())
                 if t_anchor is not None:
                     target_anchors[t_html].add(t_anchor)
+        for src_html, frag_map in in_page.items():
+            target_anchors.setdefault(src_html, set())
+            for t_html, t_anchor in frag_map.values():
+                target_anchors.setdefault(t_html, set())
+                target_anchors[t_html].add(t_anchor)
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "index.html").write_text("<p>Course</p>", encoding="utf-8")
@@ -80,7 +88,8 @@ class SitePublication(unittest.TestCase):
                     )
                 for target_html, anchors in target_anchors.items():
                     anchor_tags = "".join(f'<section id="{a}"></section>' for a in sorted(anchors))
-                    (root / site / target_html).write_text(f"<h1>Lesson</h1>{anchor_tags}", encoding="utf-8")
+                    extra_js = render_in_page_fragment_redirect_script(target_html, in_page) if target_html in in_page else ""
+                    (root / site / target_html).write_text(f"<h1>Lesson</h1>{anchor_tags}{extra_js}", encoding="utf-8")
             self.assertGreater(stage_pages.check_bundle(root), 0)
             probe_old = "10a_data-engineering-and-multimodal-pretraining.html"
             other_old = "18_multilingual-clinical-bioacoustics.html"

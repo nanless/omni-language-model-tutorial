@@ -10,7 +10,7 @@ Five indexed record categories:
   1. ``chapter_section``  — All 25 authored chapters (intro + h2/h3 sections,
                             prose, tables, and tagged equations).
   2. ``handbook_section`` — All 8 authored research handbooks (HB-00..HB-07).
-  3. ``exercise``         — All 338 exercises (E00-01..E22-06) with dedicated
+  3. ``exercise``         — All 338 exercises (E00-01..E23-06) with dedicated
                             anchor URLs.
   4. ``glossary``         — All 151 bilingual glossary terms (#001..#151) from
                             ``docs/glossary.md``, cross-indexed with both ZH and
@@ -753,7 +753,7 @@ def resolve_glossary_url(
     *,
     default_url: str = "index.html",
 ) -> str:
-    """Resolve a glossary ref like ``Ch 0 §0.2`` or ``App A §20.3`` to a verified URL."""
+    """Resolve a glossary ref like ``Ch 0 §0.2`` or ``App A §21.3`` to a verified URL."""
     app_m = re.search(r"App\s*([A-C])\b", ref, re.IGNORECASE)
     m = _GLOSSARY_REF_RE.search(ref)
     if not m:

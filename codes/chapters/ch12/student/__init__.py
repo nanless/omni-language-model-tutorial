@@ -256,8 +256,8 @@ def _call_e12_09(
 
 
 STUDENT_TASKS: dict[str, StudentTaskSpec] = {
-    "E12-01": StudentTaskSpec(
-        id="E12-01",
+    "E10-01": StudentTaskSpec(
+        id="E10-01",
         stub_file="codes/chapters/ch12/student/stubs.py",
         todo_fn_name="todo_e12_01_v2v_latency_budget",
         fn=_call_e12_01,
@@ -271,8 +271,8 @@ STUDENT_TASKS: dict[str, StudentTaskSpec] = {
         hint_zh="每个阶段的中位数为 floor_ms + median_excess_ms，求和即可。",
         hint_en="Sum floor_ms + median_excess_ms over each topology's stages.",
     ),
-    "E12-05": StudentTaskSpec(
-        id="E12-05",
+    "E10-05": StudentTaskSpec(
+        id="E10-05",
         stub_file="codes/chapters/ch12/student/stubs.py",
         todo_fn_name="todo_e12_05_opus_causal_linear_plc",
         fn=_call_e12_05,
@@ -287,8 +287,8 @@ STUDENT_TASKS: dict[str, StudentTaskSpec] = {
         hint_zh="对两种模式复用同一份 loss_mask，按周期性阈值 0.45 切换音高延拓与指数衰减。",
         hint_en="Reuse the provided loss_mask across both modes and gate pitch extrapolation vs exponential decay at periodicity >= 0.45.",
     ),
-    "E12-09": StudentTaskSpec(
-        id="E12-09",
+    "E10-09": StudentTaskSpec(
+        id="E10-09",
         stub_file="codes/chapters/ch12/student/stubs.py",
         todo_fn_name="todo_e12_09_played_ms_context_rollback",
         fn=_call_e12_09,

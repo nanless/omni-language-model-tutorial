@@ -5,8 +5,8 @@ Manages:
   1. docs/glossary.md (preserves 151 ZH `001`..`151` rows + sorted A-Z index,
      updates `#083` two-tier text replay ratio, and renders complete 7-group
      151-term `## English` section using `#001`..`#151` keys with zero CJK).
-  2. chapters/20_appendix-symbols-math.md (§20.3 surgical patch only).
-  3. chapters_en/20_appendix-symbols-math.md (§20.3 surgical patch only).
+  2. chapters/21_appendix-symbols-math.md (§21.3 surgical patch only).
+  3. chapters_en/21_appendix-symbols-math.md (§21.3 surgical patch only).
 
 Usage:
   python3 scripts/sync_glossary.py --check [--root <repo_dir>]
@@ -29,26 +29,26 @@ from scripts.manifest_utils import authored_chapters, chapter_by_id, chapter_sec
 def _appendix_a_spec(root: Path = ROOT) -> tuple[str, str, int]:
     manifest_file = root / "scripts" / "book_manifest.json"
     if not manifest_file.is_file():
-        return "20_appendix-symbols-math.md", "20", 25
+        return "21_appendix-symbols-math.md", "21", 26
     manifest = load_manifest(root)
     app_a = chapter_by_id("appendix_a", manifest)
     return str(app_a["file"]), chapter_section_prefix(app_a), len(authored_chapters(manifest))
 
 
-def _ch_app_a_zh_replacements(sec_prefix: str = "20") -> list[tuple[str, str]]:
+def _ch_app_a_zh_replacements(sec_prefix: str = "21") -> list[tuple[str, str]]:
     return [
         (
-            "| 灾难性遗忘与文本回放 | Catastrophic Forgetting & Text Replay | 猛训语音数据容易把模型原本聪明的文本推理忘光；按 `15%～30%` 混回纯文本语料可稳住智商 | — | Ch 9, Ch 10 §10.1 |",
-            f"| 灾难性遗忘与文本回放 | Catastrophic Forgetting & Text Replay | 猛训语音数据容易把模型原本聪明的文本推理忘光；均衡 SFT 按 `15%～30%`、持续预训练或重音频 LoRA 约 `50%` 混回纯文本语料可稳住智商（见[§{sec_prefix}.1.3 表 6](#sec-{sec_prefix}-1-3)） | — | Ch 9, Ch 10 §10.1 |",
+            "| 灾难性遗忘与文本回放 | Catastrophic Forgetting & Text Replay | 猛训语音数据容易把模型原本聪明的文本推理忘光；按 `15%～30%` 混回纯文本语料可稳住智商 | — | Ch 11, Ch 12 §12.1 |",
+            f"| 灾难性遗忘与文本回放 | Catastrophic Forgetting & Text Replay | 猛训语音数据容易把模型原本聪明的文本推理忘光；均衡 SFT 按 `15%～30%`、持续预训练或重音频 LoRA 约 `50%` 混回纯文本语料可稳住智商（见[§{sec_prefix}.1.3 表 6](#sec-{sec_prefix}-1-3)） | — | Ch 11, Ch 12 §12.1 |",
         ),
     ]
 
 
-def _ch_app_a_en_replacements(sec_prefix: str = "20") -> list[tuple[str, str]]:
+def _ch_app_a_en_replacements(sec_prefix: str = "21") -> list[tuple[str, str]]:
     return [
         (
-            "| Catastrophic Forgetting & Text Replay | Heavy speech fine-tuning erodes base text reasoning; mixing back `15–30%` pure text replay preserves core intelligence | — | Ch 9, Ch 10 §10.1 |",
-            f"| Catastrophic Forgetting & Text Replay | Heavy speech fine-tuning erodes base text reasoning; mix back `15–30%` pure text replay for balanced SFT, or `~50%` for continual pretraining / heavy-audio LoRA (see [§{sec_prefix}.1.3 Table 6](#sec-{sec_prefix}-1-3)) | — | Ch 9, Ch 10 §10.1 |",
+            "| Catastrophic Forgetting & Text Replay | Heavy speech fine-tuning erodes base text reasoning; mixing back `15–30%` pure text replay preserves core intelligence | — | Ch 11, Ch 12 §12.1 |",
+            f"| Catastrophic Forgetting & Text Replay | Heavy speech fine-tuning erodes base text reasoning; mix back `15–30%` pure text replay for balanced SFT, or `~50%` for continual pretraining / heavy-audio LoRA (see [§{sec_prefix}.1.3 Table 6](#sec-{sec_prefix}-1-3)) | — | Ch 11, Ch 12 §12.1 |",
         ),
     ]
 
@@ -68,20 +68,20 @@ ZH_020_NEW = (
 ZH_083_NEW = (
     "| `083` | **灾难性遗忘与文本回放锚定** | Catastrophic Forgetting & Text Replay Anchoring "
     "| 接入声学模态训练时按比例混入高质量纯文本指令与预训练语料（均衡 SFT 取 `15%～30%`，持续预训练或重音频 LoRA 约 `50%`），锁住基座语言推理能力的防退化策略。 "
-    "| `Ch 9 §9.5` |"
+    "| `Ch 11 §11.5` |"
 )
 
 CH20_ZH_SEC20_3_REPLACEMENTS: list[tuple[str, str]] = [
     (
-        "| 灾难性遗忘与文本回放 | Catastrophic Forgetting & Text Replay | 猛训语音数据容易把模型原本聪明的文本推理忘光；按 `15%～30%` 混回纯文本语料可稳住智商 | — | Ch 9, Ch 10 §10.1 |",
-        "| 灾难性遗忘与文本回放 | Catastrophic Forgetting & Text Replay | 猛训语音数据容易把模型原本聪明的文本推理忘光；均衡 SFT 按 `15%～30%`、持续预训练或重音频 LoRA 约 `50%` 混回纯文本语料可稳住智商（见[§20.1.3 表 6](#sec-20-1-3)） | — | Ch 9, Ch 10 §10.1 |",
+        "| 灾难性遗忘与文本回放 | Catastrophic Forgetting & Text Replay | 猛训语音数据容易把模型原本聪明的文本推理忘光；按 `15%～30%` 混回纯文本语料可稳住智商 | — | Ch 11, Ch 12 §12.1 |",
+        "| 灾难性遗忘与文本回放 | Catastrophic Forgetting & Text Replay | 猛训语音数据容易把模型原本聪明的文本推理忘光；均衡 SFT 按 `15%～30%`、持续预训练或重音频 LoRA 约 `50%` 混回纯文本语料可稳住智商（见[§21.1.3 表 6](#sec-21-1-3)） | — | Ch 11, Ch 12 §12.1 |",
     ),
 ]
 
 CH20_EN_SEC20_3_REPLACEMENTS: list[tuple[str, str]] = [
     (
-        "| Catastrophic Forgetting & Text Replay | Heavy speech fine-tuning erodes base text reasoning; mixing back `15–30%` pure text replay preserves core intelligence | — | Ch 9, Ch 10 §10.1 |",
-        "| Catastrophic Forgetting & Text Replay | Heavy speech fine-tuning erodes base text reasoning; mix back `15–30%` pure text replay for balanced SFT, or `~50%` for continual pretraining / heavy-audio LoRA (see [§20.1.3 Table 6](#sec-20-1-3)) | — | Ch 9, Ch 10 §10.1 |",
+        "| Catastrophic Forgetting & Text Replay | Heavy speech fine-tuning erodes base text reasoning; mixing back `15–30%` pure text replay preserves core intelligence | — | Ch 11, Ch 12 §12.1 |",
+        "| Catastrophic Forgetting & Text Replay | Heavy speech fine-tuning erodes base text reasoning; mix back `15–30%` pure text replay for balanced SFT, or `~50%` for continual pretraining / heavy-audio LoRA (see [§21.1.3 Table 6](#sec-21-1-3)) | — | Ch 11, Ch 12 §12.1 |",
     ),
 ]
 
@@ -89,10 +89,10 @@ EN_GROUPS: list[tuple[str, str, str, int, int]] = [
     ("en-group-1", "1. Signal Processing, Math Foundations & Acoustic Front-Ends (Chapters 0–2)", "Ch 0–2", 1, 30),
     ("en-group-2", "2. Neural Audio Codecs, Discrete Quantizers & Streaming Vocoders (Chapter 3)", "Ch 3", 31, 47),
     ("en-group-3", "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation (Chapters 4–8)", "Ch 4–8", 48, 78),
-    ("en-group-4", "4. Data Engineering, Multimodal Pretraining, Preference Optimization & Audio RL (Chapters 9–10)", "Ch 9–10", 79, 92),
-    ("en-group-5", "5. Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering (Chapters 11–12)", "Ch 11–12", 93, 109),
-    ("en-group-6", "6. Streaming Serving, Heterogeneous Edge Quantization & Evaluation Benchmarks (Chapters 13–14)", "Ch 13–14", 110, 124),
-    ("en-group-7", "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs (Chapters 15–22)", "Ch 15–22", 125, 151),
+    ("en-group-4", "4. Data Engineering, Multimodal Pretraining, Preference Optimization & Audio RL (Chapters 11–13)", "Ch 11–13", 79, 92),
+    ("en-group-5", "5. Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering (Chapters 9–10)", "Ch 9–10", 93, 109),
+    ("en-group-6", "6. Streaming Serving, Heterogeneous Edge Quantization & Evaluation Benchmarks (Chapters 14–15)", "Ch 14–15", 110, 124),
+    ("en-group-7", "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs (Chapters 16–23)", "Ch 16–23", 125, 151),
 ]
 
 # Canonical English SSOT: id -> (term, one_sentence_definition_and_pitfall, canonical_chapter)
@@ -120,9 +120,9 @@ EN_ENTRIES: dict[str, tuple[str, str, str]] = {
     "020": ("Real-Time Factor (RTF)", "Wall-clock compute time divided by audio duration (normalized strictly by new hop duration $D_{\\mathrm{hop}}$ in streaming mode); real-time serving requires $\\mathrm{RTF} < 1$.", "`Ch 1 §1.4`"),
     "021": ("Voice-to-Voice Latency (V2V)", "End-to-end physical wait time from the user's final syllable to the first audible sample of the system's spoken reply (`<500 ms` natural target).", "`Ch 1 §1.4`"),
     "022": ("Voice Tax", "Accuracy drop in reasoning or instruction following when the same multimodal backbone processes spoken audio rather than equivalent clean text.", "`Ch 1 §1.4`"),
-    "023": ("Cepstral Mean and Variance Normalization (CMVN)", "Per-utterance or streaming z-normalization across time frames that subtracts mean and divides by std to cancel microphone gain and steady channel tilt.", "`App A §20.3 / App B §21.3`"),
+    "023": ("Cepstral Mean and Variance Normalization (CMVN)", "Per-utterance or streaming z-normalization across time frames that subtracts mean and divides by std to cancel microphone gain and steady channel tilt.", "`App A §21.3 / App B §22.3`"),
     "024": ("Mel-Frequency Cepstral Coefficients (MFCC)", "Compact acoustic features formed by applying an orthogonal DCT-II transform to Log-Mel energies and keeping the low-order spectral envelope coefficients.", "`Ch 2 §2.1`"),
-    "025": ("SpecAugment", "Training-time regularization that randomly masks contiguous time-frame bands and frequency-channel bands on the Log-Mel spectrogram.", "`App A §20.3`"),
+    "025": ("SpecAugment", "Training-time regularization that randomly masks contiguous time-frame bands and frequency-channel bands on the Log-Mel spectrogram.", "`App A §21.3`"),
     "026": ("Self-Supervised Speech Representation Learning (Speech SSL)", "Pre-training paradigm (e.g., HuBERT, WavLM) learning phonetic and semantic structure from unlabeled speech via masked frame prediction or pseudo-label clustering.", "`Ch 2 §2.3`"),
     "027": ("2D Convolutional Subsampling Front-End", "Encoder entry block applying strided 2D convolutions across Mel time and frequency axes to compress $100\\ \\mathrm{Hz}$ frames down to $25\\text{–}6.25\\ \\mathrm{Hz}$.", "`Ch 2 §2.2`"),
     "028": ("Cross-Modal Audio Adapter / Projector", "Bridge module using frame-stacking linear layers, convolutions, or cross-attention to downsample acoustic encoder features into the LLM embedding space.", "`Ch 2 §2.4`"),
@@ -144,7 +144,7 @@ EN_ENTRIES: dict[str, tuple[str, str, str]] = {
     "042": ("Split Residual Vector Quantization (Split-RVQ)", "Architecture separating the first semantic-distillation codebook from parallel acoustic residual codebooks along distinct gradient paths (e.g., Mimi).", "`Ch 3 §3.3`"),
     "043": ("Semantic-Acoustic Distillation", "Training scheme using SSL teachers such as WavLM to steer early codebook layers toward semantic content while freeing deeper layers for timbre and room tone.", "`Ch 3 §3.3`"),
     "044": ("Ultra-Low-Bitrate Tonal $f_0$ Collapse", "Distortion trap at extreme bitrates where semantic bottlenecks flatten pitch slopes and contours, causing lexical tone confusion in languages like Mandarin.", "`Ch 3 §3.3`"),
-    "045": ("Checkerboard Upsampling Artifact", "Periodic high-frequency metallic buzz caused by uneven overlap when transposed-convolution kernel width is not divisible by its stride.", "`Ch 13 §13.3 / App A §20.3`"),
+    "045": ("Checkerboard Upsampling Artifact", "Periodic high-frequency metallic buzz caused by uneven overlap when transposed-convolution kernel width is not divisible by its stride.", "`Ch 14 §14.3 / App A §21.3`"),
     "046": ("Snake Periodic Activation", "Activation function $x + \\alpha^{-1}\\sin^2(\\alpha x)$ adding a learnable periodic bias so neural vocoders extrapolate fundamental pitch harmonics cleanly.", "`Ch 3 §3.5`"),
     "047": ("Complementary Overlap-Add Streaming Decoding", "Chunked streaming vocoder protocol applying fade-out/fade-in windows summing to `1` across chunk overlaps to suppress boundary phase clicks.", "`Ch 3 §3.5`"),
 
@@ -153,7 +153,7 @@ EN_ENTRIES: dict[str, tuple[str, str, str]] = {
     "049": ("Flattened Multi-Codebook Interleaving", "Unrolls $Q$ codec streams per frame into one causal sequence of length $T\\cdot Q$, trading simplicity for quadratic $Q^2$ attention growth.", "`Ch 6 §6.1`"),
     "050": ("Multi-Stream Delay Pattern", "Staggers acoustic codebook stream $q$ by $q-1$ steps relative to stream 1 so parallel generation preserves causal inter-codebook conditioning without lengthening $T$.", "`Ch 6 §6.1`"),
     "051": ("RQ-Transformer (Temporal + Depth Transformer)", "Two-level hierarchy pairing a slow temporal Transformer across frames with a lightweight depth Transformer expanding $Q$ codebooks inside each frame.", "`Ch 6 §6.1`"),
-    "052": ("Inner Monologue Text Prefix", "Predicts aligned text tokens just before semantic and acoustic audio tokens at each step, anchoring long-horizon semantic coherence and spelling accuracy.", "`Ch 6 §6.1 / Ch 11 §11.3`"),
+    "052": ("Inner Monologue Text Prefix", "Predicts aligned text tokens just before semantic and acoustic audio tokens at each step, anchoring long-horizon semantic coherence and spelling accuracy.", "`Ch 6 §6.1 / Ch 9 §9.3`"),
     "053": ("Thinker–Talker Decoupled Architecture", "Separates the heavy cross-modal reasoning backbone (Thinker) from the lightweight low-latency acoustic synthesis module (Talker) for independent scaling.", "`Ch 6 §6.3`"),
     "054": ("Time-Aligned Multimodal RoPE (TMRoPE)", "Splits rotary dimensions across shared physical wall-clock time plus spatial height/width axes so text, audio, and video align on one real-time grid.", "`Ch 6 §6.3`"),
     "055": ("Sparse Mixture-of-Experts (MoE)", "Routes each token to only Top-$k$ feed-forward experts, multiplying parameter capacity while keeping per-token active FLOPs roughly constant.", "`Ch 6 §6.4`"),
@@ -182,90 +182,90 @@ EN_ENTRIES: dict[str, tuple[str, str, str]] = {
     "078": ("Promptable Universal Audio Separation", "General separation paradigm isolating arbitrary target sound sources from complex mixtures using text prompts, visual masks, or temporal anchor points.", "`Ch 8 §8.4`"),
 
     # Group 4 (#079–#092)
-    "079": ("Four-Layer Commercial License Gate (L1–L4)", "Weakest-link compliance audit screening code, weights, raw audio shards, and layer-4 boundaries (`consent_proof` at data intake; `embedded_deps` in repo audits).", "`Ch 9 §9.2`"),
-    "080": ("Acoustic MinHash Near-Deduplication & LSH", "Computes compact Mel-shingle fingerprints approximating Jaccard similarity and bucket-collides via LSH to deduplicate million-hour audio corpora in linear time.", "`Ch 9 §9.4`"),
-    "081": ("Zero-Padding Variable-Length Sequence Packing", "Concatenates unequal-length audio–text samples into fixed context windows with block-diagonal causal masks (`cu_seqlens`) to prevent cross-sample leakage.", "`Ch 9 §9.3`"),
-    "082": ("Temperature-Scaled Multi-Domain Mixing", "Reweights corpus sampling probabilities proportional to domain size raised to $1/T_{\\mathrm{mix}}$, balancing high-resource throughput against low-resource overfitting.", "`Ch 9 §9.5`"),
-    "083": ("Catastrophic Forgetting & Text Replay Anchoring", "Anti-regression strategy mixing high-quality pure text back during audio training (`15–30%` for balanced SFT; `~50%` for continual pretraining or heavy-audio LoRA) to preserve base reasoning.", "`Ch 9 §9.5`"),
-    "084": ("Modality-Routed Mixture of LoRA Experts (MoLoRA)", "Freezes pretrained text backbone weights and attaches separate low-rank adapter pathways for audio and cross-modal routing to prevent gradient interference.", "`Ch 10 §10.1`"),
-    "085": ("Direct Preference Optimization (DPO)", "Aligns preferences directly on chosen-vs-rejected speech pairs via binary cross-entropy by eliminating the partition function using the closed-form optimal reward mapping.", "`Ch 10 §10.3`"),
-    "086": ("Simple Preference Optimization (SimPO)", "Reference-free alignment objective saving reference-model VRAM by using length-normalized average log-likelihood plus a target reward margin.", "`Ch 10 §10.3`"),
-    "087": ("Group Relative Policy Optimization (GRPO)", "Critic-free RL algorithm sampling a group of rollouts per prompt and estimating advantages from group-standardized relative rewards.", "`Ch 10 §10.4`"),
-    "088": ("Group Sequence Policy Optimization (GSPO)", "Replaces noisy token-level importance ratios with length-normalized sequence geometric means, filtering sparse-MoE expert routing jitter.", "`Ch 10 §10.4`"),
-    "089": ("Zero-Variance Advantage Collapse", "RL degeneration under binary rewards when every rollout in a group succeeds or fails identically, driving within-group std and policy gradients to zero.", "`Ch 10 §10.4`"),
-    "090": ("Differentiable Reward Optimization (DiffRO)", "Relaxes discrete audio token sampling via straight-through Gumbel-Softmax so frozen multi-task discriminative reward gradients flow directly into the LM.", "`Ch 10 §10.4`"),
-    "091": ("Modality-Grounded Reasoning Distillation (MGRD)", "Distillation framework requiring each reasoning step to cite verifiable acoustic timestamps and heard cues, curbing hallucination from text priors alone.", "`Ch 10 §10.5`"),
-    "092": ("Dynamics-Critical Window Duplex Policy Optimization (DuplexPO)", "Activates four-factor turn-dynamics RL gradients strictly inside millisecond-level barge-in, handoff, and backchannel windows to protect semantic QA quality.", "`Ch 10 §10.5`"),
+    "079": ("Four-Layer Commercial License Gate (L1–L4)", "Weakest-link compliance audit screening code, weights, raw audio shards, and layer-4 boundaries (`consent_proof` at data intake; `embedded_deps` in repo audits).", "`Ch 11 §11.2`"),
+    "080": ("Acoustic MinHash Near-Deduplication & LSH", "Computes compact Mel-shingle fingerprints approximating Jaccard similarity and bucket-collides via LSH to deduplicate million-hour audio corpora in linear time.", "`Ch 11 §11.4`"),
+    "081": ("Zero-Padding Variable-Length Sequence Packing", "Concatenates unequal-length audio–text samples into fixed context windows with block-diagonal causal masks (`cu_seqlens`) to prevent cross-sample leakage.", "`Ch 11 §11.3`"),
+    "082": ("Temperature-Scaled Multi-Domain Mixing", "Reweights corpus sampling probabilities proportional to domain size raised to $1/T_{\\mathrm{mix}}$, balancing high-resource throughput against low-resource overfitting.", "`Ch 11 §11.5`"),
+    "083": ("Catastrophic Forgetting & Text Replay Anchoring", "Anti-regression strategy mixing high-quality pure text back during audio training (`15–30%` for balanced SFT; `~50%` for continual pretraining or heavy-audio LoRA) to preserve base reasoning.", "`Ch 11 §11.5`"),
+    "084": ("Modality-Routed Mixture of LoRA Experts (MoLoRA)", "Freezes pretrained text backbone weights and attaches separate low-rank adapter pathways for audio and cross-modal routing to prevent gradient interference.", "`Ch 12 §12.1`"),
+    "085": ("Direct Preference Optimization (DPO)", "Aligns preferences directly on chosen-vs-rejected speech pairs via binary cross-entropy by eliminating the partition function using the closed-form optimal reward mapping.", "`Ch 12 §12.3`"),
+    "086": ("Simple Preference Optimization (SimPO)", "Reference-free alignment objective saving reference-model VRAM by using length-normalized average log-likelihood plus a target reward margin.", "`Ch 12 §12.3`"),
+    "087": ("Group Relative Policy Optimization (GRPO)", "Critic-free RL algorithm sampling a group of rollouts per prompt and estimating advantages from group-standardized relative rewards.", "`Ch 13 §13.2`"),
+    "088": ("Group Sequence Policy Optimization (GSPO)", "Replaces noisy token-level importance ratios with length-normalized sequence geometric means, filtering sparse-MoE expert routing jitter.", "`Ch 13 §13.2`"),
+    "089": ("Zero-Variance Advantage Collapse", "RL degeneration under binary rewards when every rollout in a group succeeds or fails identically, driving within-group std and policy gradients to zero.", "`Ch 13 §13.2`"),
+    "090": ("Differentiable Reward Optimization (DiffRO)", "Relaxes discrete audio token sampling via straight-through Gumbel-Softmax so frozen multi-task discriminative reward gradients flow directly into the LM.", "`Ch 13 §13.2`"),
+    "091": ("Modality-Grounded Reasoning Distillation (MGRD)", "Distillation framework requiring each reasoning step to cite verifiable acoustic timestamps and heard cues, curbing hallucination from text priors alone.", "`Ch 13 §13.3`"),
+    "092": ("Dynamics-Critical Window Duplex Policy Optimization (DuplexPO)", "Activates four-factor turn-dynamics RL gradients strictly inside millisecond-level barge-in, handoff, and backchannel windows to protect semantic QA quality.", "`Ch 13 §13.3`"),
 
     # Group 5 (#093–#109)
-    "093": ("Turn-Constructional Unit & Transition-Relevance Place (TCU/TRP)", "Minimal pragmatically complete utterance span and the natural low-friction seam at its end where speaker handoff occurs smoothly.", "`Ch 11 §11.1`"),
-    "094": ("Five-State Full-Duplex FSM", "Formal control model tracking idle, listening, waiting, speaking, and dual-talk overlap states with guarded transitions to prevent deadlocks or rude cut-ins.", "`Ch 11 §11.1`"),
-    "095": ("Backchanneling (BC)", "Brief listener acknowledgments ('uh-huh', 'got it') delivered during a speaker's ongoing turn to signal engagement without taking the floor.", "`Ch 11 §11.1`"),
-    "096": ("Voice Activity Detection (VAD)", "Ultra-lightweight frame-level classifier detecting human speech presence versus silence or noise to emit utterance onset/offset triggers.", "`Ch 11 §11.2`"),
-    "097": ("Semantic End-of-Turn Prediction (EOT)", "Combines syntactic completeness, falling pitch, and pause length to separate mid-thought breath pauses from finished questions and prevent premature cut-ins.", "`Ch 11 §11.2`"),
-    "098": ("Barge-In & Immediate Yielding", "Mechanism flushing downlink playback buffers within ~100 ms when the user interrupts mid-utterance and smoothly pivoting back to listening.", "`Ch 11 §11.1`"),
-    "099": ("Dual-Channel Parallel Full-Duplex Stream", "Architecture ingesting user uplink and system downlink audio streams simultaneously on a fixed frame clock to model overlapping double-talk natively.", "`Ch 11 §11.3`"),
-    "100": ("Time-Division Multiplexing Full-Duplex (TDM)", "Interleaves user-listening and system-speaking micro-slots along one causal autoregressive sequence so a single-stream backbone supports full-duplex interaction.", "`Ch 11 §11.3`"),
-    "101": ("Continuous-Time Markov Chain Turn-Taking Hazard (CTMC)", "Four-state infinitesimal generator rate-matrix model describing silence, single-talk, overlap, and stationary dwell distributions analytically.", "`Ch 11 §11.4`"),
-    "102": ("Voice Activity Projection (VAP)", "Lookahead turn-taking model discretizing future dual-speaker activity into $2^8 = 256$ joint states to estimate marginal shift versus hold probabilities.", "`Ch 11 §11.4`"),
-    "103": ("Real-Time Voice Agent", "Production interactive system closing the loop across low-latency duplex transport, speech understanding/synthesis, tool state governance, and barge-in rollback.", "`Ch 12 §12.1`"),
-    "104": ("Cerebellum–Brain Dual-System Voice Agent", "Splits fast sub-second conversational reflexes and interruption control ('cerebellum') from asynchronous slow tool execution and deep planning ('brain').", "`Ch 12 §12.1`"),
-    "105": ("Execution-Generation Fencing & TaskLedger", "Concurrency safety guard incrementing task generation $g_j$ on every user pivot and silently discarding late async tool replies with stale $r < g_j$.", "`Ch 12 §12.1`"),
-    "106": ("Adaptive Jitter Buffer & Packet-Loss Concealment (JB/PLC)", "Transport recovery layers absorbing variable packet arrival times and smoothly extrapolating waveforms across dropped packets to prevent audio dropouts.", "`Ch 12 §12.2`"),
-    "107": ("Bluetooth Hands-Free Profile Downsampling Trap (HFP)", "Hardware protocol limitation dropping Bluetooth headsets from wideband A2DP down to `8/16 kHz` narrowband mode whenever the uplink mic activates.", "`Ch 12 §12.2`"),
-    "108": ("Acoustic Echo Cancellation & Echo Return Loss Enhancement (AEC/ERLE)", "Adaptively subtracts loudspeaker playback from the microphone signal using the reference feed; `ERLE` (dB) measures echo suppression depth (`>15–20 dB` target).", "`Ch 12 §12.3`"),
-    "109": ("Phantom Unplayed Context Rollback", "Synchronization protocol consulting sound-card playback cursors on barge-in to trim generated-but-unheard text and audio tokens from dialogue history.", "`Ch 12 §12.3`"),
+    "093": ("Turn-Constructional Unit & Transition-Relevance Place (TCU/TRP)", "Minimal pragmatically complete utterance span and the natural low-friction seam at its end where speaker handoff occurs smoothly.", "`Ch 9 §9.1`"),
+    "094": ("Five-State Full-Duplex FSM", "Formal control model tracking idle, listening, waiting, speaking, and dual-talk overlap states with guarded transitions to prevent deadlocks or rude cut-ins.", "`Ch 9 §9.1`"),
+    "095": ("Backchanneling (BC)", "Brief listener acknowledgments ('uh-huh', 'got it') delivered during a speaker's ongoing turn to signal engagement without taking the floor.", "`Ch 9 §9.1`"),
+    "096": ("Voice Activity Detection (VAD)", "Ultra-lightweight frame-level classifier detecting human speech presence versus silence or noise to emit utterance onset/offset triggers.", "`Ch 9 §9.2`"),
+    "097": ("Semantic End-of-Turn Prediction (EOT)", "Combines syntactic completeness, falling pitch, and pause length to separate mid-thought breath pauses from finished questions and prevent premature cut-ins.", "`Ch 9 §9.2`"),
+    "098": ("Barge-In & Immediate Yielding", "Mechanism flushing downlink playback buffers within ~100 ms when the user interrupts mid-utterance and smoothly pivoting back to listening.", "`Ch 9 §9.1`"),
+    "099": ("Dual-Channel Parallel Full-Duplex Stream", "Architecture ingesting user uplink and system downlink audio streams simultaneously on a fixed frame clock to model overlapping double-talk natively.", "`Ch 9 §9.3`"),
+    "100": ("Time-Division Multiplexing Full-Duplex (TDM)", "Interleaves user-listening and system-speaking micro-slots along one causal autoregressive sequence so a single-stream backbone supports full-duplex interaction.", "`Ch 9 §9.3`"),
+    "101": ("Continuous-Time Markov Chain Turn-Taking Hazard (CTMC)", "Four-state infinitesimal generator rate-matrix model describing silence, single-talk, overlap, and stationary dwell distributions analytically.", "`Ch 9 §9.4`"),
+    "102": ("Voice Activity Projection (VAP)", "Lookahead turn-taking model discretizing future dual-speaker activity into $2^8 = 256$ joint states to estimate marginal shift versus hold probabilities.", "`Ch 9 §9.4`"),
+    "103": ("Real-Time Voice Agent", "Production interactive system closing the loop across low-latency duplex transport, speech understanding/synthesis, tool state governance, and barge-in rollback.", "`Ch 10 §10.1`"),
+    "104": ("Cerebellum–Brain Dual-System Voice Agent", "Splits fast sub-second conversational reflexes and interruption control ('cerebellum') from asynchronous slow tool execution and deep planning ('brain').", "`Ch 10 §10.1`"),
+    "105": ("Execution-Generation Fencing & TaskLedger", "Concurrency safety guard incrementing task generation $g_j$ on every user pivot and silently discarding late async tool replies with stale $r < g_j$.", "`Ch 10 §10.1`"),
+    "106": ("Adaptive Jitter Buffer & Packet-Loss Concealment (JB/PLC)", "Transport recovery layers absorbing variable packet arrival times and smoothly extrapolating waveforms across dropped packets to prevent audio dropouts.", "`Ch 10 §10.2`"),
+    "107": ("Bluetooth Hands-Free Profile Downsampling Trap (HFP)", "Hardware protocol limitation dropping Bluetooth headsets from wideband A2DP down to `8/16 kHz` narrowband mode whenever the uplink mic activates.", "`Ch 10 §10.2`"),
+    "108": ("Acoustic Echo Cancellation & Echo Return Loss Enhancement (AEC/ERLE)", "Adaptively subtracts loudspeaker playback from the microphone signal using the reference feed; `ERLE` (dB) measures echo suppression depth (`>15–20 dB` target).", "`Ch 10 §10.3`"),
+    "109": ("Phantom Unplayed Context Rollback", "Synchronization protocol consulting sound-card playback cursors on barge-in to trim generated-but-unheard text and audio tokens from dialogue history.", "`Ch 10 §10.3`"),
 
     # Group 6 (#110–#124)
-    "110": ("Prefill–Decode Hardware Roofline Model", "Performance-bound model using arithmetic intensity versus ridge point $I^*$ to diagnose whether serving is compute-bound or HBM memory-bandwidth-bound.", "`Ch 13 §13.1`"),
-    "111": ("Time-to-First-Audio (TTFA)", "First-packet latency from end-of-request receipt at the server to emitting the first playable audio chunk, governing perceived conversational responsiveness.", "`Ch 13 §13.1`"),
-    "112": ("Inter-Chunk Audio Jitter / Time-Between-Chunks", "Variance in inter-chunk generation interval during streaming synthesis; exceeding a chunk's physical playback duration triggers client buffer underrun glitches.", "`Ch 13 §13.1`"),
-    "113": ("Disaggregated Serving & SM Spatial Partitioning", "Separates heavy prefill reasoning from high-cadence vocoding across separate devices or GPU SM partitions to eliminate head-of-line tail-latency blocking.", "`Ch 13 §13.2`"),
-    "114": ("Three-Subsystem Heterogeneous Mixed-Precision Quantization", "Assigns `FP16 / INT4–8 / W8A16` bit widths independently to audio encoder, language backbone, and vocoder according to second-order curvature sensitivity.", "`Ch 13 §13.3`"),
-    "115": ("Activation-Weight SmoothQuant Equalization", "Exact reparameterization shifting outlier activation spikes into static weights via per-channel geometric-mean scaling to enable low-loss `W8A8` quantization.", "`App C §22.6`"),
-    "116": ("Quantization Lexical Blindspot", "Evaluation blindspot under aggressive low-bit quantization where clean ASR WER looks flat while pitch contours, emotion, and speaker similarity quietly collapse.", "`Ch 13 §13.3`"),
-    "117": ("MeanFlow / Consistency Few-Step Distillation", "Learns interval-averaged velocity operators to fold multi-dozen-step flow-matching ODE sampling into `1–4` real-time inference steps.", "`Ch 13 §13.4`"),
-    "118": ("Attention Sink & Sliding-Window KV Eviction", "Infinite-streaming KV management keeping the first few sink anchor tokens permanently while evicting stale middle keys and re-aligning remaining RoPE phases.", "`Ch 13 §13.5`"),
-    "119": ("Word Error Rate / Character Error Rate (WER/CER)", "Standard transcription error metric dividing minimum dynamic-programming edit counts (substitutions + deletions + insertions) by reference length.", "`Ch 14 §14.3`"),
-    "120": ("Concatenated Minimum-Permutation WER (cpWER)", "Multi-speaker ASR metric evaluating all one-to-one predicted-to-reference speaker permutations and reporting edit distance on the optimal concatenated pairing.", "`Ch 14 §14.3`"),
-    "121": ("Codec Coloration Similarity Bias (SIM-o vs. SIM-r)", "Evaluation bias where scoring cloned speaker similarity against codec-resynthesized prompts (`SIM-r`) instead of raw recordings (`SIM-o`) artificially favors shared codec artifacts.", "`Ch 14 §14.3`"),
-    "122": ("Unbiased Asymptotic Fréchet Audio Distance (FAD-inf)", "Linearly extrapolates FAD along $1/n \\to 0$ to remove finite-sample covariance-trace positive bias on small evaluation sets.", "`Ch 14 §14.7 (§14.3)`"),
-    "123": ("Pause Take-Over Rate & Backchannel Resumption Rate (TOR/BAR)", "Full-duplex etiquette metrics measuring false interruptions during mid-sentence breaths (`TOR`, lower better) and smooth resumption after backchannels (`BAR`).", "`Ch 14 §14.3 / Ch 11 §11.1`"),
-    "124": ("Bradley–Terry Pairwise Arena Rating", "Statistical ranking model fitting latent log-odds strengths and confidence intervals via MLE from blind pairwise win–loss comparisons.", "`Ch 14 §14.7`"),
+    "110": ("Prefill–Decode Hardware Roofline Model", "Performance-bound model using arithmetic intensity versus ridge point $I^*$ to diagnose whether serving is compute-bound or HBM memory-bandwidth-bound.", "`Ch 14 §14.1`"),
+    "111": ("Time-to-First-Audio (TTFA)", "First-packet latency from end-of-request receipt at the server to emitting the first playable audio chunk, governing perceived conversational responsiveness.", "`Ch 14 §14.1`"),
+    "112": ("Inter-Chunk Audio Jitter / Time-Between-Chunks", "Variance in inter-chunk generation interval during streaming synthesis; exceeding a chunk's physical playback duration triggers client buffer underrun glitches.", "`Ch 14 §14.1`"),
+    "113": ("Disaggregated Serving & SM Spatial Partitioning", "Separates heavy prefill reasoning from high-cadence vocoding across separate devices or GPU SM partitions to eliminate head-of-line tail-latency blocking.", "`Ch 14 §14.2`"),
+    "114": ("Three-Subsystem Heterogeneous Mixed-Precision Quantization", "Assigns `FP16 / INT4–8 / W8A16` bit widths independently to audio encoder, language backbone, and vocoder according to second-order curvature sensitivity.", "`Ch 14 §14.3`"),
+    "115": ("Activation-Weight SmoothQuant Equalization", "Exact reparameterization shifting outlier activation spikes into static weights via per-channel geometric-mean scaling to enable low-loss `W8A8` quantization.", "`App C §23.6`"),
+    "116": ("Quantization Lexical Blindspot", "Evaluation blindspot under aggressive low-bit quantization where clean ASR WER looks flat while pitch contours, emotion, and speaker similarity quietly collapse.", "`Ch 14 §14.3`"),
+    "117": ("MeanFlow / Consistency Few-Step Distillation", "Learns interval-averaged velocity operators to fold multi-dozen-step flow-matching ODE sampling into `1–4` real-time inference steps.", "`Ch 14 §14.4`"),
+    "118": ("Attention Sink & Sliding-Window KV Eviction", "Infinite-streaming KV management keeping the first few sink anchor tokens permanently while evicting stale middle keys and re-aligning remaining RoPE phases.", "`Ch 14 §14.5`"),
+    "119": ("Word Error Rate / Character Error Rate (WER/CER)", "Standard transcription error metric dividing minimum dynamic-programming edit counts (substitutions + deletions + insertions) by reference length.", "`Ch 15 §15.3`"),
+    "120": ("Concatenated Minimum-Permutation WER (cpWER)", "Multi-speaker ASR metric evaluating all one-to-one predicted-to-reference speaker permutations and reporting edit distance on the optimal concatenated pairing.", "`Ch 15 §15.3`"),
+    "121": ("Codec Coloration Similarity Bias (SIM-o vs. SIM-r)", "Evaluation bias where scoring cloned speaker similarity against codec-resynthesized prompts (`SIM-r`) instead of raw recordings (`SIM-o`) artificially favors shared codec artifacts.", "`Ch 15 §15.3`"),
+    "122": ("Unbiased Asymptotic Fréchet Audio Distance (FAD-inf)", "Linearly extrapolates FAD along $1/n \\to 0$ to remove finite-sample covariance-trace positive bias on small evaluation sets.", "`Ch 15 §15.7 (§14.3)`"),
+    "123": ("Pause Take-Over Rate & Backchannel Resumption Rate (TOR/BAR)", "Full-duplex etiquette metrics measuring false interruptions during mid-sentence breaths (`TOR`, lower better) and smooth resumption after backchannels (`BAR`).", "`Ch 15 §15.3 / Ch 9 §9.1`"),
+    "124": ("Bradley–Terry Pairwise Arena Rating", "Statistical ranking model fitting latent log-odds strengths and confidence intervals via MLE from blind pairwise win–loss comparisons.", "`Ch 15 §15.7`"),
 
     # Group 7 (#125–#151)
-    "125": ("Interaural Time & Level Difference (ITD/ILD)", "Microsecond arrival-time lag (low frequencies) and head-shadow amplitude gap (high frequencies) between left and right ears enabling binaural localization.", "`Ch 15 §15.3`"),
-    "126": ("Cone of Confusion (Front–Back Ambiguity)", "Azimuthal ambiguity under rigid-sphere or two-mic symmetry where front angle $\\theta$ and rear angle $\\pi - \\theta$ produce identical interaural time differences.", "`Ch 15 §15.3`"),
-    "127": ("First-Order Ambisonics (FOA)", "Four-channel 3D spherical-harmonic format (AmbiX ACN/SN3D) pairing omnidirectional pressure $W_{\\mathrm{FOA}}$ with three orthogonal dipoles $(Y, Z, X)$.", "`Ch 15 §15.3`"),
-    "128": ("Active Sound Intensity Vector & Diffuseness", "3D energy-flow direction vector derived from real-part cross-spectra of pressure and dipoles, paired with a dimensionless ratio measuring isotropic reverb vs. direct sound.", "`Ch 15 §15.3`"),
-    "129": ("Sound Event Localization and Detection (SELD)", "Spatial listening task jointly identifying active sound event classes and tracking their continuous 3D azimuth and elevation trajectories in multichannel audio.", "`Ch 15 §15.3`"),
-    "130": ("SE–ASR Mismatch & Observation Adding (OA)", "Remediation for aggressive single-channel denoising artifacts that hurt ASR by linearly mixing back a small fraction of the raw noisy waveform.", "`Ch 15 §15.1`"),
-    "131": ("Tokenizer-Free Continuous Latent Audio LM (CALM)", "Bypasses discrete codebook bottlenecks by letting a causal backbone predict continuous acoustic latent frames autoregressively via local flow or Gaussian heads.", "`Ch 16 §16.2`"),
-    "132": ("Absorbing-Mask Discrete Diffusion Audio LM (MDLM)", "Non-autoregressive LM starting from all `[MASK]` tokens and unmasking high-confidence discrete audio tokens iteratively in parallel.", "`Ch 16 §16.3`"),
-    "133": ("Variance-Reduced Preference Optimization (VRPO)", "Discrete-diffusion preference alignment sharing mask timesteps across winner/loser pairs with antithetic uniforms $(u, 1-u)$ to slash gradient variance.", "`Ch 16 §16.3`"),
-    "134": ("Audio Jailbreak & Acoustic Prompt Injection", "Attack vector embedding adversarial spectral perturbations, extreme prosody, or covert background speech to bypass text guardrails in omni models.", "`Ch 17 §17.1`"),
-    "135": ("Detection Cost Function & Log-Likelihood-Ratio Cost (minDCF)", "Bayesian decision and proper-scoring calibration metrics weighting spoof priors against false-alarm and miss business costs.", "`Ch 17 §17.2`"),
-    "136": ("Partial-Spoof Temporal Forgery Localization", "Anti-spoofing task using frame-level scores and dual-threshold hysteresis to locate exact spliced or synthetic spans inside genuine recordings.", "`Ch 17 §17.2`"),
-    "137": ("Codec-Latent / Token-Intrinsic Audio Watermarking", "Embeds imperceptible cryptographic provenance signatures directly inside codec latents or token sampling so marks survive re-compression and cropping.", "`Ch 17 §17.3`"),
-    "138": ("Speaker Anonymization", "Privacy transformation irreversibly suppressing and replacing biometric speaker identity while preserving linguistic content and natural prosody.", "`Ch 17 §17.5`"),
-    "139": ("Audio-Visual Lip-Sync Asynchrony Window", "Asymmetric human perceptual tolerance for audio–lip misalignment (audio leading is penalized more strictly than audio lagging) and sync acceptance bounds.", "`Ch 18 §18.2`"),
-    "140": ("Streaming Audio-Driven Talking Avatar", "Real-time system driving 3D Gaussian or diffusion facial lip motion, head pose, and listening micro-expressions from live speech within ~100 ms lookahead.", "`Ch 18 §18.2`"),
-    "141": ("Multi-Clock Drift Compensation & Resampling", "Adaptive phase-locked sliding window and fractional resampling correcting long-term drift between audio crystal oscillators, camera frame clocks, and network clocks.", "`Ch 18 §18.1`"),
-    "142": ("Voice-Driven GUI & Software Engineering Agent", "Agent grounding spoken references in screen vision, browser DOM trees, or terminal tools with mandatory spoken confirmation gates for destructive writes.", "`Ch 18 §18.4`"),
-    "143": ("Embodied Audio-Vision-Language-Action Policy (Audio-VLA)", "Multimodal robotics policy fusing contact impacts, friction textures, and vision to overcome visual occlusion during fine force-controlled manipulation.", "`Ch 18 §18.5`"),
-    "144": ("Vowel Space Area (VSA)", "Area of the triangle spanned by corner vowels `/a/, /i/, /u/` in the $(F_1, F_2)$ formant plane, quantifying articulatory collapse in dysarthria.", "`Ch 19 §19.1`"),
-    "145": ("Clinical Acoustic Hardware Confounding Shortcut", "Statistical failure where clinical audio models latch onto clinic microphone response or room noise instead of pathology, collapsing on external hospital validation.", "`Ch 19 §19.1`"),
-    "146": ("Intracortical / ECoG Speech Neuroprosthesis", "Brain–computer interface decoding motor-cortex microelectrode or ECoG signals in real time to restore phoneme text and personalized speech for anarthria patients.", "`Ch 19 §19.2`"),
-    "147": ("Passive Acoustic Monitoring & Anomalous Sound Detection (PAM/ASD)", "Applies self-supervised audio foundation models to wildlife field recordings and industrial rotating-machine noise for zero-shot species surveys and early fault alerts.", "`Ch 19 §19.3`"),
-    "148": ("Global Notation & Tensor Axis Bridge (N1–N9)", "Monograph-wide symbol contract separating sample, STFT, token, and continuous flow-time indices while bridging tensor memory layouts across open-source repos.", "`App A §20.1`"),
-    "149": ("On-Call Production Symptom Triage Playbook", "Diagnostic guide tracing live failure symptoms (TTFA timeouts, phase clicks, tone flips, crosstalk) back to minimal mathematical root causes and fixes.", "`App B §21.3`"),
-    "150": ("Pollaczek–Khinchine M/G/1 Queueing Waiting Law", "Queueing theorem proving streaming wait time scales linearly with service-time variance, showing why eliminating kernel jitter can halve tail latency.", "`App C §22.5`"),
-    "151": ("Hessian-Trace KKT Optimal Bit-Allocation Law", "Mixed-precision theorem proving optimal inter-subsystem bit-width differences scale logarithmically with Hessian-trace curvature sensitivity under second-order loss.", "`App C §22.6`"),
+    "125": ("Interaural Time & Level Difference (ITD/ILD)", "Microsecond arrival-time lag (low frequencies) and head-shadow amplitude gap (high frequencies) between left and right ears enabling binaural localization.", "`Ch 18 §18.3`"),
+    "126": ("Cone of Confusion (Front–Back Ambiguity)", "Azimuthal ambiguity under rigid-sphere or two-mic symmetry where front angle $\\theta$ and rear angle $\\pi - \\theta$ produce identical interaural time differences.", "`Ch 18 §18.3`"),
+    "127": ("First-Order Ambisonics (FOA)", "Four-channel 3D spherical-harmonic format (AmbiX ACN/SN3D) pairing omnidirectional pressure $W_{\\mathrm{FOA}}$ with three orthogonal dipoles $(Y, Z, X)$.", "`Ch 18 §18.3`"),
+    "128": ("Active Sound Intensity Vector & Diffuseness", "3D energy-flow direction vector derived from real-part cross-spectra of pressure and dipoles, paired with a dimensionless ratio measuring isotropic reverb vs. direct sound.", "`Ch 18 §18.3`"),
+    "129": ("Sound Event Localization and Detection (SELD)", "Spatial listening task jointly identifying active sound event classes and tracking their continuous 3D azimuth and elevation trajectories in multichannel audio.", "`Ch 18 §18.3`"),
+    "130": ("SE–ASR Mismatch & Observation Adding (OA)", "Remediation for aggressive single-channel denoising artifacts that hurt ASR by linearly mixing back a small fraction of the raw noisy waveform.", "`Ch 18 §18.1`"),
+    "131": ("Tokenizer-Free Continuous Latent Audio LM (CALM)", "Bypasses discrete codebook bottlenecks by letting a causal backbone predict continuous acoustic latent frames autoregressively via local flow or Gaussian heads.", "`Ch 17 §17.2`"),
+    "132": ("Absorbing-Mask Discrete Diffusion Audio LM (MDLM)", "Non-autoregressive LM starting from all `[MASK]` tokens and unmasking high-confidence discrete audio tokens iteratively in parallel.", "`Ch 17 §17.3`"),
+    "133": ("Variance-Reduced Preference Optimization (VRPO)", "Discrete-diffusion preference alignment sharing mask timesteps across winner/loser pairs with antithetic uniforms $(u, 1-u)$ to slash gradient variance.", "`Ch 17 §17.3`"),
+    "134": ("Audio Jailbreak & Acoustic Prompt Injection", "Attack vector embedding adversarial spectral perturbations, extreme prosody, or covert background speech to bypass text guardrails in omni models.", "`Ch 16 §16.1`"),
+    "135": ("Detection Cost Function & Log-Likelihood-Ratio Cost (minDCF)", "Bayesian decision and proper-scoring calibration metrics weighting spoof priors against false-alarm and miss business costs.", "`Ch 16 §16.2`"),
+    "136": ("Partial-Spoof Temporal Forgery Localization", "Anti-spoofing task using frame-level scores and dual-threshold hysteresis to locate exact spliced or synthetic spans inside genuine recordings.", "`Ch 16 §16.2`"),
+    "137": ("Codec-Latent / Token-Intrinsic Audio Watermarking", "Embeds imperceptible cryptographic provenance signatures directly inside codec latents or token sampling so marks survive re-compression and cropping.", "`Ch 16 §16.3`"),
+    "138": ("Speaker Anonymization", "Privacy transformation irreversibly suppressing and replacing biometric speaker identity while preserving linguistic content and natural prosody.", "`Ch 16 §16.5`"),
+    "139": ("Audio-Visual Lip-Sync Asynchrony Window", "Asymmetric human perceptual tolerance for audio–lip misalignment (audio leading is penalized more strictly than audio lagging) and sync acceptance bounds.", "`Ch 19 §19.2`"),
+    "140": ("Streaming Audio-Driven Talking Avatar", "Real-time system driving 3D Gaussian or diffusion facial lip motion, head pose, and listening micro-expressions from live speech within ~100 ms lookahead.", "`Ch 19 §19.2`"),
+    "141": ("Multi-Clock Drift Compensation & Resampling", "Adaptive phase-locked sliding window and fractional resampling correcting long-term drift between audio crystal oscillators, camera frame clocks, and network clocks.", "`Ch 19 §19.1`"),
+    "142": ("Voice-Driven GUI & Software Engineering Agent", "Agent grounding spoken references in screen vision, browser DOM trees, or terminal tools with mandatory spoken confirmation gates for destructive writes.", "`Ch 19 §19.4`"),
+    "143": ("Embodied Audio-Vision-Language-Action Policy (Audio-VLA)", "Multimodal robotics policy fusing contact impacts, friction textures, and vision to overcome visual occlusion during fine force-controlled manipulation.", "`Ch 19 §19.5`"),
+    "144": ("Vowel Space Area (VSA)", "Area of the triangle spanned by corner vowels `/a/, /i/, /u/` in the $(F_1, F_2)$ formant plane, quantifying articulatory collapse in dysarthria.", "`Ch 20 §20.1`"),
+    "145": ("Clinical Acoustic Hardware Confounding Shortcut", "Statistical failure where clinical audio models latch onto clinic microphone response or room noise instead of pathology, collapsing on external hospital validation.", "`Ch 20 §20.1`"),
+    "146": ("Intracortical / ECoG Speech Neuroprosthesis", "Brain–computer interface decoding motor-cortex microelectrode or ECoG signals in real time to restore phoneme text and personalized speech for anarthria patients.", "`Ch 20 §20.2`"),
+    "147": ("Passive Acoustic Monitoring & Anomalous Sound Detection (PAM/ASD)", "Applies self-supervised audio foundation models to wildlife field recordings and industrial rotating-machine noise for zero-shot species surveys and early fault alerts.", "`Ch 20 §21.3`"),
+    "148": ("Global Notation & Tensor Axis Bridge (N1–N9)", "Monograph-wide symbol contract separating sample, STFT, token, and continuous flow-time indices while bridging tensor memory layouts across open-source repos.", "`App A §21.1`"),
+    "149": ("On-Call Production Symptom Triage Playbook", "Diagnostic guide tracing live failure symptoms (TTFA timeouts, phase clicks, tone flips, crosstalk) back to minimal mathematical root causes and fixes.", "`App B §22.3`"),
+    "150": ("Pollaczek–Khinchine M/G/1 Queueing Waiting Law", "Queueing theorem proving streaming wait time scales linearly with service-time variance, showing why eliminating kernel jitter can halve tail latency.", "`App C §23.5`"),
+    "151": ("Hessian-Trace KKT Optimal Bit-Allocation Law", "Mixed-precision theorem proving optimal inter-subsystem bit-width differences scale logarithmically with Hessian-trace curvature sensitivity under second-order loss.", "`App C §23.6`"),
 }
 
 
 def render_english_section(
-    app_a_file: str = "20_appendix-symbols-math.md",
+    app_a_file: str = "21_appendix-symbols-math.md",
     app_a_sec: str = "20",
     chapter_count: int = 25,
 ) -> str:
@@ -274,7 +274,7 @@ def render_english_section(
         "",
         f"This bilingual glossary catalogs **151 core technical terms** across all {chapter_count} chapters and appendices of *Omni & Speech Language Model Tutorial* (cutoff `2026-12-15`). Chinese rows use `` `001`–`151` `` above; English rows below use `` `#001`–`#151` `` to preserve automated guard assertions in `tests/test_skills_and_layout_guards.py`.",
         "",
-        "Jump to the [A–Z acronym index](#az-index) or browse the seven English thematic groups: [Group 1](#en-group-1) (`#001–#030`, Ch 0–2), [Group 2](#en-group-2) (`#031–#047`, Ch 3), [Group 3](#en-group-3) (`#048–#078`, Ch 4–8), [Group 4](#en-group-4) (`#079–#092`, Ch 9–10), [Group 5](#en-group-5) (`#093–#109`, Ch 11–12), [Group 6](#en-group-6) (`#110–#124`, Ch 13–14), and [Group 7](#en-group-7) (`#125–#151`, Ch 15–22).",
+        "Jump to the [A–Z acronym index](#az-index) or browse the seven English thematic groups: [Group 1](#en-group-1) (`#001–#030`, Ch 0–2), [Group 2](#en-group-2) (`#031–#047`, Ch 3), [Group 3](#en-group-3) (`#048–#078`, Ch 4–8), [Group 4](#en-group-4) (`#079–#092`, Ch 11–13), [Group 5](#en-group-5) (`#093–#109`, Ch 9–10), [Group 6](#en-group-6) (`#110–#124`, Ch 14–15), and [Group 7](#en-group-7) (`#125–#151`, Ch 16–23).",
         "",
         f"For plain-language intuition cards, the nine global notation disambiguation rules (`N1–N9`), and cross-repository tensor axis conversion tables, see [Appendix A §{app_a_sec}.3](../chapters_en/{app_a_file}#sec-{app_a_sec}-3).",
         "",
@@ -321,7 +321,7 @@ def build_glossary_text(orig: str, *, root: Path = ROOT) -> str:
     return updated
 
 
-def patch_ch20_sec20_3(orig: str, replacements: list[tuple[str, str]], label: str, *, sec_prefix: str = "20") -> str:
+def patch_ch20_sec20_3(orig: str, replacements: list[tuple[str, str]], label: str, *, sec_prefix: str = "21") -> str:
     sec_match = re.search(rf'(<a name="sec-{re.escape(sec_prefix)}-3"></a>)(.*?)(<a name="sec-{re.escape(sec_prefix)}-4"></a>)', orig, re.S)
     if not sec_match:
         raise ValueError(f"Could not locate §{sec_prefix}.3..§{sec_prefix}.4 boundaries in {label}")
@@ -330,12 +330,12 @@ def patch_ch20_sec20_3(orig: str, replacements: list[tuple[str, str]], label: st
         if new in sec_body:
             continue
         if old not in sec_body:
-            raise ValueError(f"Expected §20.3 row not found in {label}: {old[:80]!r}")
+            raise ValueError(f"Expected §21.3 row not found in {label}: {old[:80]!r}")
         sec_body = sec_body.replace(old, new, 1)
     return orig[:sec_match.start(2)] + sec_body + orig[sec_match.end(2):]
 
 
-def _parse_sec20_3_tables(text: str, *, sec_prefix: str = "20") -> tuple[list[int], list[list[str]]] | None:
+def _parse_sec20_3_tables(text: str, *, sec_prefix: str = "21") -> tuple[list[int], list[list[str]]] | None:
     m = re.search(rf'<a name="sec-{re.escape(sec_prefix)}-3"></a>(.*?)<a name="sec-{re.escape(sec_prefix)}-4"></a>', text, re.S)
     if not m:
         return None
@@ -442,41 +442,41 @@ def validate_invariants(root: Path, glossary_text: str, ch20_zh: str, ch20_en: s
     zh_parsed = _parse_sec20_3_tables(ch20_zh, sec_prefix=app_a_sec)
     en_parsed = _parse_sec20_3_tables(ch20_en, sec_prefix=app_a_sec)
     if zh_parsed is None or en_parsed is None:
-        errors.append("Could not locate §20.3..§20.4 table boundaries in Ch20 ZH or EN")
+        errors.append("Could not locate §21.3..§20.4 table boundaries in Ch20 ZH or EN")
     else:
         zh_groups, zh_rows = zh_parsed
         en_groups, en_rows = en_parsed
         if zh_groups != EXPECTED_CH20_SEC20_3_GROUPS or en_groups != EXPECTED_CH20_SEC20_3_GROUPS:
             errors.append(
-                f"Ch20 §20.3 group row counts mismatch: ZH={zh_groups}, EN={en_groups}, "
+                f"Ch20 §21.3 group row counts mismatch: ZH={zh_groups}, EN={en_groups}, "
                 f"expected={EXPECTED_CH20_SEC20_3_GROUPS}"
             )
         if len(zh_rows) != len(en_rows):
-            errors.append(f"Ch20 §20.3 total row mismatch: ZH={len(zh_rows)}, EN={len(en_rows)}")
+            errors.append(f"Ch20 §21.3 total row mismatch: ZH={len(zh_rows)}, EN={len(en_rows)}")
         else:
             found_replay_row = False
             for idx, (cz, ce) in enumerate(zip(zh_rows, en_rows), 1):
                 if len(cz) != 5 or any(not c for c in cz):
-                    errors.append(f"Ch20 ZH §20.3 row {idx} malformed (expected 5 non-empty cols)")
+                    errors.append(f"Ch20 ZH §21.3 row {idx} malformed (expected 5 non-empty cols)")
                     continue
                 if len(ce) != 4 or any(not c for c in ce):
-                    errors.append(f"Ch20 EN §20.3 row {idx} malformed (expected 4 non-empty cols)")
+                    errors.append(f"Ch20 EN §21.3 row {idx} malformed (expected 4 non-empty cols)")
                     continue
                 if cz[1] != ce[0]:
                     errors.append(
-                        f"Ch20 §20.3 row {idx} English term mismatch: ZH={cz[1]!r} != EN={ce[0]!r}"
+                        f"Ch20 §21.3 row {idx} English term mismatch: ZH={cz[1]!r} != EN={ce[0]!r}"
                     )
                 if cz[3] != ce[2]:
                     errors.append(
-                        f"Ch20 §20.3 row {idx} symbol mismatch: ZH={cz[3]!r} != EN={ce[2]!r}"
+                        f"Ch20 §21.3 row {idx} symbol mismatch: ZH={cz[3]!r} != EN={ce[2]!r}"
                     )
                 if cz[4] != ce[3]:
                     errors.append(
-                        f"Ch20 §20.3 row {idx} chapter ref mismatch: ZH={cz[4]!r} != EN={ce[3]!r}"
+                        f"Ch20 §21.3 row {idx} chapter ref mismatch: ZH={cz[4]!r} != EN={ce[3]!r}"
                     )
                 if cjk_in_en := CJK_FULLWIDTH_RE.findall("|".join(ce)):
                     errors.append(
-                        f"Ch20 EN §20.3 row {idx} contains CJK/fullwidth: {''.join(cjk_in_en[:8])!r}"
+                        f"Ch20 EN §21.3 row {idx} contains CJK/fullwidth: {''.join(cjk_in_en[:8])!r}"
                     )
                 if ce[0] == "Catastrophic Forgetting & Text Replay":
                     found_replay_row = True
@@ -485,7 +485,7 @@ def validate_invariants(root: Path, glossary_text: str, ch20_zh: str, ch20_en: s
                     if "15–30%" not in ce[1] or "~50%" not in ce[1] or f"#sec-{app_a_sec}-1-3" not in ce[1]:
                         errors.append(f"Appendix A EN §{app_a_sec}.3 Catastrophic Forgetting row missing two-tier ratio or #sec-{app_a_sec}-1-3")
             if not found_replay_row:
-                errors.append("Ch20 §20.3 missing 'Catastrophic Forgetting & Text Replay' row")
+                errors.append("Ch20 §21.3 missing 'Catastrophic Forgetting & Text Replay' row")
 
     return errors
 
@@ -494,7 +494,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true", help="Verify SSOT parity without writing")
-    mode.add_argument("--write", action="store_true", help="Synchronize glossary and Ch20 §20.3 deterministically")
+    mode.add_argument("--write", action="store_true", help="Synchronize glossary and Ch20 §21.3 deterministically")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1], help="Repository root")
     args = parser.parse_args()
 

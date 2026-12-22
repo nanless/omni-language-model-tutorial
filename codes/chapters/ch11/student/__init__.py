@@ -214,8 +214,8 @@ def _call_e11_06(
 
 
 STUDENT_TASKS: dict[str, StudentTaskSpec] = {
-    "E11-02": StudentTaskSpec(
-        id="E11-02",
+    "E09-02": StudentTaskSpec(
+        id="E09-02",
         stub_file="codes/chapters/ch11/student/stubs.py",
         todo_fn_name="todo_e11_02_vad_schmitt_hysteresis",
         fn=_call_e11_02,
@@ -230,8 +230,8 @@ STUDENT_TASKS: dict[str, StudentTaskSpec] = {
         hint_zh="注意在语音状态中只有 p >= thresh_low 才重置 hangover 倒计时；静音帧先减 1 再判 0。",
         hint_en="In the speech state, reset hangover on p >= thresh_low; on silent frames decrement before checking == 0.",
     ),
-    "E11-05": StudentTaskSpec(
-        id="E11-05",
+    "E09-05": StudentTaskSpec(
+        id="E09-05",
         stub_file="codes/chapters/ch11/student/stubs.py",
         todo_fn_name="todo_e11_05_duplex_five_state_fsm",
         fn=_call_e11_05,
@@ -246,8 +246,8 @@ STUDENT_TASKS: dict[str, StudentTaskSpec] = {
         hint_zh="WAIT 状态避免停顿抢话，DUAL 状态容纳非打断附和语音。",
         hint_en="Use WAIT to prevent premature takeover during pauses and DUAL to tolerate non-interrupting backchannels.",
     ),
-    "E11-06": StudentTaskSpec(
-        id="E11-06",
+    "E09-06": StudentTaskSpec(
+        id="E09-06",
         stub_file="codes/chapters/ch11/student/stubs.py",
         todo_fn_name="todo_e11_06_overlap_discrimination",
         fn=_call_e11_06,

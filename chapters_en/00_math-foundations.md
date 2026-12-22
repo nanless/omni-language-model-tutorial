@@ -4,7 +4,7 @@
 
 What slows newcomers down in speech, general-audio, and omni-modal language models is rarely the block diagram itself—it is the constant context-switching across acoustic signal processing, information theory, and sequence deep learning notation. This chapter distills the **minimal signal, attention, and sequential-decision bedrock truly required to read Chapters 1–2 and every engineering budget in the book**, organized in a strictly linear, zero-forward-dependency sequence across two foundational gates: **Gate 1A** (sampling, Gibbs ringing, uniform PCM integral, decibels, discrete probability) → **Gate 1B** (STFT, SEANet RF, $2\times 2$ attention & GQA, 1D RoPE, minimal MDP IS).
 
-Rather than front-loading specialized paradigm derivations before you meet the models that motivate them, downstream mathematical tools—discrete vector quantization (`VQ/RVQ/FSQ`), Connectionist Temporal Classification (`CTC`), 1D Optimal-Transport Conditional Flow Matching (`OT-CFM`) with `CFG`, and multi-stream delay grids plus 3D cross-modal clocks (`TMRoPE`)—are derived **just in time, once and completely** along a gentle causal progression in Chapters 3–6 (indexed in [§0.3.1](#sec-0-3-1)). Graduate-level variance bounds for audio RL, discrete diffusion, spatial spherical harmonics, queueing tail latency, and Hessian quantization live on demand in Appendix C ([Chapter 22](22_appendix-advanced-math.md), Gate 3). Finishing `§0.1–§0.2` unlocks Chapter 1 immediately.
+Rather than front-loading specialized paradigm derivations before you meet the models that motivate them, downstream mathematical tools—discrete vector quantization (`VQ/RVQ/FSQ`), Connectionist Temporal Classification (`CTC`), 1D Optimal-Transport Conditional Flow Matching (`OT-CFM`) with `CFG`, and multi-stream delay grids plus 3D cross-modal clocks (`TMRoPE`)—are derived **just in time, once and completely** along a gentle causal progression in Chapters 3–6 (indexed in [§0.3.1](#sec-0-3-1)). Graduate-level variance bounds for audio RL, discrete diffusion, spatial spherical harmonics, queueing tail latency, and Hessian quantization live on demand in Appendix C ([Chapter 23](23_appendix-advanced-math.md), Gate 3). Finishing `§0.1–§0.2` unlocks Chapter 1 immediately.
 
 > **Scope & Reproducibility Note**: This chapter provides 2 pencil-and-paper **Anchor Calculations** (`Anchor Calculation 0-1` and `0-2`), step-by-step tiny hand-worked tables, 8 quantitative and conceptual figures, 4 fixed-gain synthetic audition WAV clips, and 8 zero-GPU exercises (`E00-01` through `E00-08`). All calculations and exercises are deterministically reproduced by [`math_foundations.py`](../codes/chapters/ch00/core/math_foundations.py) and [`chapter00_exercises.py`](../codes/chapters/ch00/chapter00_exercises.py); audition WAVs are generated and checked (`--check`) by [`generate_ch00_audio.py`](../codes/chapters/ch00/examples/generate_ch00_audio.py). Keep [HB-00 Handbook Index](../codes/chapters/ch00/research_en/README.md), [HB-05 Exercises & Audio Handbook](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md), and zero-install browser labs [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en), [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en), and [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en) open alongside the text.
 
@@ -12,7 +12,7 @@ Rather than front-loading specialized paradigm derivations before you meet the m
 >
 > - **Typeface encodes rank**: Italic letters ($x, f_s, \tau$) denote real scalars; bold lowercase ($\mathbf{z}, \mathbf{q}$) denote column vectors; bold uppercase ($\mathbf{X}, \mathbf{W}$) denote matrices; upright $\mathrm{j} = \sqrt{-1}$ denotes the imaginary unit and never collides with indices $i, j$.
 > - **Four time indices keep domains distinct**: $n$ indexes raw waveform samples (e.g., $16{,}000\ \mathrm{Hz}$); $\ell$ indexes STFT analysis frames (e.g., $100\ \mathrm{Hz}$), while network layer depth always uses $l \in \{1, \dots, L_{\mathrm{lyr}}\}$; $t$ indexes discrete language-model token steps (e.g., $12.5\ \mathrm{Hz}$); $\tau \in [0, 1]$ is reserved for continuous flow-matching time.
-> - **Decimal bitrates vs. binary memory**: Communication bitrates use decimal `bps / kbps` (base $1{,}000$), whereas VRAM/RAM capacities use binary `KiB / MiB / GiB` (base $1{,}024$). Consult [Appendix A](20_appendix-symbols-math.md) for the full notation reference.
+> - **Decimal bitrates vs. binary memory**: Communication bitrates use decimal `bps / kbps` (base $1{,}000$), whereas VRAM/RAM capacities use binary `KiB / MiB / GiB` (base $1{,}024$). Consult [Appendix A](21_appendix-symbols-math.md) for the full notation reference.
 
 > **Track A & First-Time Reader ~45-Minute Intuition Pass Guide (4 Heavy Proofs Folded)**
 >
@@ -28,16 +28,16 @@ Rather than front-loading specialized paradigm derivations before you meet the m
 |---|---|---|---|
 | **Gate 1A** (Zero-Barrier Bedrock) | This chapter [§0.1](#sec-0-1) | Sampling theorem, aliasing & Gibbs phenomenon, uniform PCM integral SQNR, bitrate arithmetic, decibels, dot product & cosine, stable Softmax, Gibbs' inequality & asymmetric KL | Chapter 1 rate mismatch, book-wide latency/cost & metric ledgers |
 | **Gate 1B** (Time–Frequency & Sequence Base) | This chapter [§0.2](#sec-0-2) | Complex phasors & 4-point DFT/STFT, Hann NOLA/COLA reconstruction, triangular Mel aggregation, 1D causal conv & Mimi SEANet receptive fields, $2\times 2$ causal attention & GQA VRAM ledger, 1D RoPE, minimal MDP & off-policy importance sampling | Chapter 2 front-ends, Ch. 3–6 conv & attention foundations, Ch. 7 & 10 audio RL bridge |
-| **Gates 2a / 2b** (Just-in-Time Core Derivations) | Chapters 3–6 home sections (see [§0.3.1](#sec-0-3-1)) | VQ-VAE / STE / RVQ / FSQ (Ch. 3), CTC dynamic programming (Ch. 4), 1D OT-CFM & CFG (Ch. 5), Delay Pattern / 3D TMRoPE / dual KV (Ch. 6) | Chapters 3–14 core modeling, training & real-time engineering spine |
-| **Gate 3** (On-Demand Advanced Proofs) | [Appendix C](22_appendix-advanced-math.md) | Sequence RL variance bounds, absorbing discrete diffusion ELBO, InfoNCE/FAD, FOA spherical harmonics, Kingman queueing, Hessian bit allocation | Extension chapters & advanced starred sections (skippable on first pass) |
+| **Gates 2a / 2b** (Just-in-Time Core Derivations) | Chapters 3–6 home sections (see [§0.3.1](#sec-0-3-1)) | VQ-VAE / STE / RVQ / FSQ (Ch. 3), CTC dynamic programming (Ch. 4), 1D OT-CFM & CFG (Ch. 5), Delay Pattern / 3D TMRoPE / dual KV (Ch. 6) | Chapters 3–16 core modeling, training & real-time engineering spine |
+| **Gate 3** (On-Demand Advanced Proofs) | [Appendix C](23_appendix-advanced-math.md) | Sequence RL variance bounds, absorbing discrete diffusion ELBO, InfoNCE/FAD, FOA spherical harmonics, Kingman queueing, Hessian bit allocation | Extension chapters & advanced starred sections (skippable on first pass) |
 
 ### Dual-Background Self-Check & Skip Table (DSP vs. Pure-Text LLM)
 
 | Reader Background | Sections to Skim | Sections to Study Closely | Three-Second Self-Check Before Skipping |
 |---|---|---|---|
 | **Beginners** | 4 folded proof drawers (optional on pass 1) | Main spine & hand traces of §0.1–§0.3 | Run `E00-01`–`E00-08` and check both anchor calculations and subsection self-checks |
-| **Speech & DSP Engineers** | §0.1.1–§0.1.2, §0.2.1 | §0.1.3–§0.1.4, §0.2.3–§0.2.6 | Explain the dB-averaging trap, trace $2\times 2$ causal attention, GQA binary VRAM & IS clipping |
-| **Pure-Text LLM Engineers** | §0.1.3–§0.1.4, §0.2.4 | §0.1.1–§0.1.2, §0.2.1–§0.2.3, §0.2.5–§0.2.6 | Contrast Gibbs phenomenon vs. Gibbs' inequality, NOLA vs. COLA, and recur 10-layer SEANet receptive fields |
+| **Speech & DSP Engineers** | §0.1.1–§0.1.2, §0.2.1 | §0.1.3–§0.1.4, §0.2.3–§0.2.5 | Explain the dB-averaging trap, trace $2\times 2$ causal attention, GQA binary VRAM & IS clipping |
+| **Pure-Text LLM Engineers** | §0.1.3–§0.1.4, §0.2.4 | §0.1.1–§0.1.2, §0.2.1–§0.2.3, §0.2.5 | Contrast Gibbs phenomenon vs. Gibbs' inequality, NOLA vs. COLA, and recur 10-layer SEANet receptive fields |
 | **Architects & Product Leaders** | Derivations in §0.2 | All of §0.1, §0.2.4 GQA VRAM ledger, §0.3.1 index | Compute bitrate, sequence-length, and KV-memory ratios between $16\ \mathrm{kHz}$ PCM and $12.5\ \mathrm{Hz}$ tokens |
 
 ### Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)
@@ -48,7 +48,6 @@ Rather than front-loading specialized paradigm derivations before you meet the m
 | Dot Product, Half-Precision Stable Softmax, Gibbs' Inequality & Asymmetric KL ([§0.1](#sec-0-1)) | Eq. (0-4)–Eq. (0-6) | — | [`E00-02`](#e00-02), [`E00-03`](#e00-03) |
 | 4-Point DFT, STFT, Hann NOLA/COLA Inversion & Log-Mel Projection ([§0.2](#sec-0-2)) | Eq. (0-7)–Eq. (0-9) | Fig. 89, Fig. 2 | [`E00-04`](#e00-04), [`E00-05`](#e00-05), [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) |
 | 1D Causal Conv & 10-Layer Mimi SEANet RF, $2\times 2$ Attention/GQA & 1D RoPE ([§0.2](#sec-0-2)) | Eq. (0-10)–Eq. (0-12) | Fig. 145, Fig. 3, Fig. 90, Fig. 4 | [`E00-06`](#e00-06)–[`E00-08`](#e00-08), [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en), [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en) |
-| Minimal Episodic MDP, Off-Policy Importance Sampling Clipping & Group Advantage ([§0.2.6](#sec-0-2-6)) | Eq. (0-13)–Eq. (0-15) | — | [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en) |
 
 ---
 
@@ -62,7 +61,7 @@ The digitization journey performs four distinct translations. First, we slice th
 
 ![Figure 88: Four-gate mathematical progression and chapter dependency roadmap](../figures_en/fig88_concept_gate_roadmap.png)
 
-Read Figure 88 from left to right across three tiers: **Gate 1A → 1B** on the left builds this chapter's signal, attention, and sequential-decision bedrock; **Gate 2a → 2b** in the center introduces discrete quantization, CTC, 1D flow matching, and multi-stream delay grids in causal order right where Chapters 3–6 first deploy them; the dashed purple **Gate 3** column on the right points to [Appendix C](22_appendix-advanced-math.md) on demand.
+Read Figure 88 from left to right across three tiers: **Gate 1A → 1B** on the left builds this chapter's signal, attention, and sequential-decision bedrock; **Gate 2a → 2b** in the center introduces discrete quantization, CTC, 1D flow matching, and multi-stream delay grids in causal order right where Chapters 3–6 first deploy them; the dashed purple **Gate 3** column on the right points to [Appendix C](23_appendix-advanced-math.md) on demand.
 
 <a name="sec-0-1-1"></a>
 
@@ -338,7 +337,7 @@ Test this on a 2D toy example: fix $\mathbf{u} = [3, 4]^\top$ (norm $\sqrt{3^2+4
 - $\mathbf{u}$ vs $\mathbf{v}_1$ : dot product $= 3\times 6 + 4\times 8 = 50$ ; cosine similarity $= 50 / (5 \times 10) = 1.0000$ .
 - $\mathbf{u}$ vs $\mathbf{v}_2$ : dot product $= 3\times 4 + 4\times 3 = 24$ ; cosine similarity $= 24 / (5 \times 5) = 0.9600$ .
 
-**This distinction foreshadows two major themes later in the book**: first, in Chapter 1's "Voice Tax" analysis, inflating hidden-state or classifier-head norms amplifies dot-product logits even when angular alignment never improves; second, in Chapter 14's speaker-cloning metric `SIM-o`, dividing by both norms removes loudness bias so similarity reflects pure timbre direction.
+**This distinction foreshadows two major themes later in the book**: first, in Chapter 1's "Voice Tax" analysis, inflating hidden-state or classifier-head norms amplifies dot-product logits even when angular alignment never improves; second, in Chapter 15's speaker-cloning metric `SIM-o`, dividing by both norms removes loudness bias so similarity reflects pure timbre direction.
 
 #### 2. IEEE-754 Half-Precision Survival Guide: Why Naive Softmax Explodes to `NaN`
 
@@ -469,7 +468,7 @@ Compare two candidate approximations: a **broad mass-covering** model $\mathbf{q
 
 Look at the dramatic asymmetry across the two KL columns. Under **forward KL** (maximum-likelihood SFT), putting only $q_1 = 0.01$ on a real mode $p_1 = 0.40$ injects a penalty of $0.40\ln(40) \approx 1.4756$ , blowing forward KL up to `1.3693`—**over 32× worse** than the broad model! SFT is therefore forced to cover every plausible prosody (mass-covering), occasionally averaging two incompatible pronunciations into slurred hybrids.
 
-Under **reverse KL** (used in RL alignment and select distillation objectives), the sum is weighted by the model's own samples $\mathbf{q}$ . As long as the sharper policy avoids sampling low-probability garbage, it escapes catastrophic penalties on ignored modes—which is why audio RL alignment (GRPO / DiffRO in Chapter 10) helps models commit cleanly to one crisp, natural speaking style.
+Under **reverse KL** (used in RL alignment and select distillation objectives), the sum is weighted by the model's own samples $\mathbf{q}$ . As long as the sharper policy avoids sampling low-probability garbage, it escapes catastrophic penalties on ignored modes—which is why audio RL alignment (GRPO / DiffRO in Chapter 13) helps models commit cleanly to one crisp, natural speaking style.
 
 **Numerical implementation note**: never compute KL divergence or cross-entropy with raw `p * log(p / q)`. Whenever a small entry in `q` underflows to `0.0`, division by zero or `log(0)` contaminates the entire backward pass with `Inf` or `NaN`. In PyTorch, always compute in log-probability space via `p * (log_p - log_q)` or `torch.nn.functional.kl_div` fed by `log_softmax` outputs, matching the stability rules from §0.1.3.
 
@@ -484,7 +483,7 @@ Under **reverse KL** (used in RL alignment and select distillation objectives), 
 
 Having passed Gate 1A (`§0.1`: waveform discretization, sampling, and quantization), we now know how continuous acoustic pressure from a microphone turns into a sequence of discrete numbers sampled at `16 kHz` or `24 kHz`. Yet a large language model (LLM) cannot directly consume tens of thousands of raw samples every second. Long raw sequences immediately hit the quadratic compute and memory wall of self-attention, and any single instantaneous amplitude sample carries almost no standalone semantic meaning.
 
-Gate 1B bridges that gap by assembling the six progressive mathematical pillars connecting raw audio waveforms to modern sequence models. We begin with complex phasors, the short-time Fourier transform (STFT), and Hann window reconstruction (`§0.2.1`); move to Mel filterbank matrix projection and logarithmic compression (`§0.2.2`); and derive 1D causal dilated convolutional receptive fields alongside the full Mimi encoder cascade (`§0.2.3`). From there, the remainder of Gate 1B develops scaled dot-product attention and grouped-query attention (`§0.2.4`), 1D rotary position embeddings (`§0.2.5`), and minimal sequential decision-making with importance sampling (`§0.2.6`, preparing the ground for reinforcement learning and preference alignment).
+Gate 1B bridges that gap by assembling the five progressive mathematical pillars connecting raw audio waveforms to modern sequence models. We begin with complex phasors, Short-Time Fourier Transforms (STFT), and Hann overlap-add reconstruction (`§0.2.1`), project power spectra onto logarithmic Mel filterbanks (`§0.2.2`), derive 1D causal dilated convolutional receptive fields (`§0.2.3`), budget scaled dot-product attention and GQA KV-cache memory (`§0.2.4`), and encode relative temporal offsets via 1D Rotary Position Embeddings (`§0.2.5`)—while deferring minimal episodic MDPs and clipped importance sampling just in time to [Chapter 13 §13.1](13_audio-reinforcement-learning.md#sec-13-1).
 
 This unit focuses on the first three pillars (`§0.2.1` through `§0.2.3`). As you work through every derivation and numerical example, keep one unifying question in front of you: **why must each stage intentionally discard a specific type of information, or fold a chunk of the time axis into fewer tokens?** Once that design trade-off clicks, every hyperparameter in later chapters—Whisper's Mel front-end, EnCodec and Mimi acoustic codecs, and streaming full-duplex latency budgets—becomes transparent and auditable by hand.
 
@@ -963,11 +962,11 @@ For a representative backbone with $L_{\mathrm{lyr}} = 32$, $n_h = 32$, $d_k = 1
 
 This ledger explains why Chapters 2 and 3 invest heavily in compressing speech token rates down to $12.5\ \mathrm{Hz}$: **cutting frame rate by $4\times$ ($50 \to 12.5\ \mathrm{Hz}$) and adding GQA-4 head sharing ($32 \to 8$) multiply together for a full $16\times$ reduction in KV memory and decode bandwidth ($87.89\ \mathrm{GiB} \to 5.49\ \mathrm{GiB}$)**. A quick bandwidth sanity check makes the hardware stakes immediate: at the end of a 1-hour session ($T = 45{,}000$), keeping up with real-time $12.5\ \mathrm{Hz}$ decoding on just one GQA-4 stream demands reading $5.49 \times 12.5 \approx 68.66\ \mathrm{GiB/s}$ of sustained memory bandwidth; serving $B = 16$ independent streams concurrently demands roughly $1{,}098.63\ \mathrm{GiB/s}$ just for KV-cache reads—the exact pressure driving KV quantization and sliding-window eviction in Chapters 12 and 13.
 
-During **training** (when all $T$ tokens run in parallel), the dominant memory spike comes from a different matrix: the $T \times T$ score matrix $\mathbf{Q}\mathbf{K}^\top$. At $T = 45{,}000$ in FP16 ($2\ \mathrm{B}$), materializing that matrix in HBM requires $45{,}000^2 \times 2\ \mathrm{B} = 4.05 \times 10^9\ \mathrm{B} \approx 3.77\ \mathrm{GiB}$ for a **single head**, and $120.70\ \mathrm{GiB}$ for 32 heads in **just one layer**. FlashAttention (used in Chapters 9 and 10) avoids ever writing the full $T \times T$ matrix to HBM by tiling blocks inside tiny on-chip SRAM and tracking online running maxima $m$, collapsing attention activation memory from $\mathcal{O}(T^2)$ back down to $\mathcal{O}(T)$.
+During **training** (when all $T$ tokens run in parallel), the dominant memory spike comes from a different matrix: the $T \times T$ score matrix $\mathbf{Q}\mathbf{K}^\top$. At $T = 45{,}000$ in FP16 ($2\ \mathrm{B}$), materializing that matrix in HBM requires $45{,}000^2 \times 2\ \mathrm{B} = 4.05 \times 10^9\ \mathrm{B} \approx 3.77\ \mathrm{GiB}$ for a **single head**, and $120.70\ \mathrm{GiB}$ for 32 heads in **just one layer**. FlashAttention (used in Chapters 11 and 12) avoids ever writing the full $T \times T$ matrix to HBM by tiling blocks inside tiny on-chip SRAM and tracking online running maxima $m$, collapsing attention activation memory from $\mathcal{O}(T^2)$ back down to $\mathcal{O}(T)$.
 
 **From one attention head to a full Transformer block (4-step pipeline)**: Whenever you inspect an omni audio backbone diagram in Chapter 6, trace this simple four-step loop: (1) apply `RMSNorm` (`§0.1.3`); (2) run causal GQA attention with `RoPE` (`§0.2.5`) to mix context across frames; (3) add a residual skip connection $\mathbf{h} = \mathbf{x} + \operatorname{Attn}(\operatorname{RMSNorm}(\mathbf{x}))$ so gradients flow cleanly; and (4) apply a second `RMSNorm` plus a feed-forward network (FFN) with another residual skip. A 32-layer audio language model simply repeats those four steps 32 times.
 
-**Implementation caveat (group-repeat vs. cycle-tile)**: When expanding $n_{\mathrm{kv}} = 2$ key/value heads to match $n_h = 4$ query heads in custom GQA code, the correct mapping is **contiguous group-repeat (`repeat`)**, producing head order `[0, 0, 1, 1]` so query heads 0–1 share K/V head 0 and query heads 2–3 share K/V head 1. Mistakenly using cycle-tile (`tile`) yields `[0, 1, 0, 1]`—the tensor shape matches and no runtime error fires, yet the pretrained query/key pairing is silently scrambled, causing severe semantic degradation (see Appendix A `E20-14` for the full debugging walkthrough). To drag sequence length and GQA ratio interactively, open [Lab 6: Quantization, VRAM & Spatial Acoustics Lab](../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en).
+**Implementation caveat (group-repeat vs. cycle-tile)**: When expanding $n_{\mathrm{kv}} = 2$ key/value heads to match $n_h = 4$ query heads in custom GQA code, the correct mapping is **contiguous group-repeat (`repeat`)**, producing head order `[0, 0, 1, 1]` so query heads 0–1 share K/V head 0 and query heads 2–3 share K/V head 1. Mistakenly using cycle-tile (`tile`) yields `[0, 1, 0, 1]`—the tensor shape matches and no runtime error fires, yet the pretrained query/key pairing is silently scrambled, causing severe semantic degradation (see Appendix A `E21-14` for the full debugging walkthrough). To drag sequence length and GQA ratio interactively, open [Lab 6: Quantization, VRAM & Spatial Acoustics Lab](../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en).
 
 <a name="sec-0-2-5"></a>
 
@@ -1048,123 +1047,13 @@ $$
 
 **Generalizing to 3D `TMRoPE`**: When Chapter 6 moves to multi-stream omni-modal architectures—where video frames, microphone audio frames, and text tokens no longer sit on a single 1D timeline—1D RoPE generalizes naturally to **3D `TMRoPE`**, allocating separate rotary bands to time, height, and width. Explore those phase rotations interactively in [Lab 2: Multi-Stream Layout & Spatio-Temporal RoPE Lab](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en).
 
-<a name="sec-0-2-6"></a>
-
-### 0.2.6 Minimal Sequential Decision-Making (MDP) & Off-Policy Importance Sampling Bridge
-
-The first five subsections cover everything needed for pretraining and supervised fine-tuning (SFT). However, when Chapters 7 and 10 ask a speech model to **lower word error rate (WER), preserve speaker similarity, and stop speaking immediately upon barge-in**, cross-entropy teacher forcing (`§0.1.4`) hits a wall. Teacher forcing only penalizes single-step token mistakes while conditioning on ground-truth prefixes. At inference time, one early acoustic slip compounds frame by frame (**exposure bias**), and real utterance-level objectives such as WER, speaker cosine similarity, and format-rule checks are typically **non-differentiable**.
-
-To connect full-utterance autoregressive generation to reinforcement learning, we need only three minimal mathematical bridges: an episodic Markov decision process (MDP) with policy gradients, off-policy importance sampling with clipping, and critic-free group-relative advantages (GRPO).
-
-#### 1. Casting Autoregressive Audio Generation as an Episodic MDP (Equation `(0-13)`)
-
-View “given prompt $x$, autoregressively sample a $T$-token reply $y = a_{1:T}$” as a finite-horizon episodic MDP:
-
-- **State $s_t = (x, a_{1:t-1})$**: The original prompt concatenated with all text or audio tokens generated through step $t - 1$.
-- **Action $a_t \in \mathcal{V}$**: The next discrete token sampled from vocabulary $\mathcal{V}$ at step $t$.
-- **Deterministic transition**: Selecting $a_t$ deterministically appends it to form $s_{t+1} = (s_t, a_t)$; there is no extra environment stochasticity.
-- **Policy $\pi_\theta(a_t \mid s_t)$**: Simply the Softmax output head of our Transformer at step $t$.
-- **Episode return $R(x, a_{1:T})$**: A verifiable scalar reward awarded once the utterance finishes, such as $1 - \mathrm{WER}$, speaker cosine similarity, or a $0/1$ rule-compliance score.
-
-The trajectory likelihood factorization and the score-function (REINFORCE) policy-gradient identity read:
-
-$$
-\pi_\theta(a_{1:T}\mid x) = \prod_{t=1}^{T} \pi_\theta(a_t \mid s_t),
-\qquad
-\nabla_\theta \mathbb{E}_{y\sim\pi_\theta}\!\left[R(x,y)\right]
-= \mathbb{E}_{y\sim\pi_\theta}\!\left[R(x,y)\sum_{t=1}^{T}\nabla_\theta \ln \pi_\theta(a_t \mid s_t)\right].
-\tag{0-13}
-$$
-
-How can a non-differentiable black-box reward yield a valid gradient over discrete token sampling? Three lines of elementary calculus over finite vocabulary $\mathcal{V}$ prove it:
-
-1. Expand the expectation and move $\nabla_\theta$ inside the sum: $\nabla_\theta \sum_y \pi_\theta(y\mid x) R(x,y) = \sum_y R(x,y)\nabla_\theta \pi_\theta(y\mid x)$ (the black-box verifier $R(x,y)$ does not depend on $\theta$).
-2. Apply the log-derivative identity $\nabla_\theta \ln f(\theta) = \frac{\nabla_\theta f(\theta)}{f(\theta)}$ to rewrite $\nabla_\theta \pi_\theta(y\mid x) = \pi_\theta(y\mid x)\nabla_\theta \ln \pi_\theta(y\mid x)$.
-3. Fold $\pi_\theta(y\mid x)$ back into the expectation $\mathbb{E}_{y\sim\pi_\theta}[\cdot]$ and expand $\ln \prod_{t=1}^T \pi_\theta(a_t\mid s_t) = \sum_{t=1}^T \ln \pi_\theta(a_t\mid s_t)$ to recover the right-hand side of Eq. `(0-13)`.
-
-**Degenerate sanity check (constant reward & baseline invariance)**: If every output $y$ receives the exact same constant reward $R(x,y) \equiv c$, the expected gradient must be zero. Substituting gives $\sum_y c\,\nabla_\theta \pi_\theta(y\mid x) = c\,\nabla_\theta \sum_y \pi_\theta(y\mid x) = c\,\nabla_\theta 1 = 0$. This three-line proof immediately justifies **subtracting any action-independent baseline $b(x)$ from $R(x,y)$ without biasing the expected gradient**. A quick numeric check shows why baselines matter so dramatically: if two replies score raw rewards $100$ and $101$, the mean squared reward magnitude is $(100^2 + 101^2)/2 = 10{,}100.5$, drowning the signal in a huge shared constant. Subtracting baseline $b = 100.5$ turns them into $-0.5$ and $+0.5$, slashing the mean square to $0.25$—a variance-scale drop of $40{,}402\times$.
-
-#### 2. Off-Policy Importance Sampling, Ratio Explosion, and Clipping (Equation `(0-14)`)
-
-In real speech training, decoding 8 full spoken-audio rollouts takes seconds. Throwing those samples away after a single gradient step (strictly on-policy) wastes most GPU time waiting on autoregressive generation. Instead, practical pipelines draw a batch of rollouts once from an older snapshot $\pi_{\mathrm{old}}$ and run several gradient updates on $\pi_\theta$ using those cached trajectories (**off-policy** updates).
-
-To keep expectations unbiased under the shift from $\pi_{\mathrm{old}}$ to $\pi_\theta$, we insert the **importance sampling ratio** $\rho$ (valid whenever $\pi_{\mathrm{old}}(y\mid x) > 0$ everywhere $\pi_\theta(y\mid x) > 0$):
-
-$$
-\mathbb{E}_{y\sim\pi_\theta}[f(y)]
-= \mathbb{E}_{y\sim\pi_{\mathrm{old}}}\!\left[\frac{\pi_\theta(y\mid x)}{\pi_{\mathrm{old}}(y\mid x)}\,f(y)\right],
-\qquad
-\rho_t(\theta) = \frac{\pi_\theta(a_t\mid s_t)}{\pi_{\mathrm{old}}(a_t\mid s_t)},
-\qquad
-L^{\mathrm{clip}}_t(\theta) = \min\!\Bigl(\rho_t\hat{A},\;\operatorname{clip}(\rho_t,\,1-\varepsilon_{\mathrm{clip}},\,1+\varepsilon_{\mathrm{clip}})\hat{A}\Bigr).
-\tag{0-14}
-$$
-
-In the on-policy limit $\pi_\theta = \pi_{\mathrm{old}}$, the ratio collapses cleanly to $\rho_t = 1$. Once the policies diverge, however, raw ratios can explode. A **3-action hand calculation** illustrates clipping in action:
-
-- Suppose the vocabulary has 3 tokens with old probabilities $\pi_{\mathrm{old}} = [0.70,\, 0.28,\, 0.02]^\top$, and the rollout happens to sample the rare action $a = 3$ ($\pi_{\mathrm{old}}(3) = 0.02$).
-- After two gradient steps, the updated policy shifts to $\pi_\theta = [0.50,\, 0.20,\, 0.30]^\top$. The raw importance ratio jumps to $\rho = 0.30 / 0.02 = \mathbf{15.0}$.
-- Multiplied directly by positive advantage $\hat{A} = +1$, one lucky rare sample would get amplified $15\times$ and destabilize training. With symmetric clipping $\varepsilon_{\mathrm{clip}} = 0.20$, $\operatorname{clip}(15.0, 0.80, 1.20) = \mathbf{1.20}$, and $\min(15.0, 1.20) = 1.20$ cleanly caps the update.
-
-| Advantage sign | Ratio zone ($\varepsilon_{\mathrm{clip}}=0.20$) | Value of $\min(\rho_t\hat{A}, \operatorname{clip}(\rho_t)\hat{A})$ | Gradient behavior & intuition |
-| :--- | :--- | :--- | :--- |
-| $\hat{A} > 0$ (good action) | $\rho_t > 1.20$ | $1.20\,\hat{A}$ (constant) | **Zeroed out**: stops over-pushing good tokens |
-| $\hat{A} > 0$ (good action) | $\rho_t < 0.80$ | $\rho_t\,\hat{A}$ (active) | **Active**: lets under-weighted good tokens recover |
-| $\hat{A} < 0$ (bad action) | $\rho_t < 0.80$ | $0.80\,\hat{A}$ (constant) | **Zeroed out**: prevents crushing probability to $0$ |
-| $\hat{A} < 0$ (bad action) | $\rho_t > 1.20$ | $\rho_t\,\hat{A}$ (active) | **Active**: pushes inflated bad tokens back down |
-
-**Long-sequence ratio explosion warning**: Multiplying per-token ratios across a 200-token audio sequence $\prod_{t=1}^{200} \rho_t$ compounds tiny per-token drifts exponentially: $\rho_t = 1.05$ at every step blows up to $1.05^{200} \approx \mathbf{17{,}292.58}$, while $\rho_t = 0.95$ collapses to $0.95^{200} \approx \mathbf{0.000035}$. That is why GSPO (Chapter 10, `§10.4`) replaces the raw product with the **sequence geometric-mean ratio** $s_j(\theta) = \bigl(\pi_\theta(y_j\mid x)/\pi_{\mathrm{old}}(y_j\mid x)\bigr)^{1/\lvert y_j\rvert}$ to keep variance on a stable token-scale footing. Practical objectives also add a gentle KL penalty $\beta D_{\mathrm{KL}}(\pi_\theta \| \pi_{\mathrm{ref}})$ against a frozen reference policy to discourage reward hacking into garbled speech.
-
-#### 3. Critic-Free Group-Relative Advantage & Population Std `ddof=0` (Equation `(0-15)`)
-
-Standard PPO trains a separate Critic network roughly as large as the policy itself to estimate the baseline $b(x)$, nearly doubling VRAM footprint for audio LLMs. GRPO eliminates the Critic completely: **sample a group of $G$ replies $\{y_1, \dots, y_G\}$ for the same prompt $x$, score them with scalar rewards $\{r_1, \dots, r_G\}$, and standardize each reward relative to the group mean and population standard deviation**:
-
-$$
-\mu_R = \frac{1}{G}\sum_{j=1}^{G} r_j,
-\qquad
-\sigma_R = \sqrt{\frac{1}{G}\sum_{j=1}^{G}(r_j - \mu_R)^2},
-\qquad
-\hat{A}_j = \frac{r_j - \mu_R}{\sigma_R + \delta}.
-\tag{0-15}
-$$
-
-Watch one subtle implementation detail: **Eq. `(0-15)` uses the population standard deviation (`ddof=0`, dividing by $G$), not the unbiased sample standard deviation (`ddof=1`, dividing by $G - 1$)**. Let us work through $G = 4$ rollouts with $\delta \to 0$ and reward vector $\mathbf{r} = [1.0,\, 0.8,\, 0.6,\, 0.0]^\top$:
-
-$$
-\mu_R = \frac{1.0 + 0.8 + 0.6 + 0.0}{4} = 0.60,
-\qquad
-\sigma_R^2 = \frac{0.4^2 + 0.2^2 + 0.0^2 + (-0.6)^2}{4} = \frac{0.56}{4} = 0.14,
-\qquad
-\sigma_R = \sqrt{0.14} \approx 0.374166,
-$$
-$$
-\hat{\mathbf{A}} = \frac{[+0.4,\; +0.2,\; 0.0,\; -0.6]^\top}{0.374166}
-\approx [+1.0690,\; +0.5345,\; 0.0000,\; -1.6036]^\top.
-$$
-
-Sanity check: the four advantages sum exactly to zero ($+1.0690 + 0.5345 + 0.0000 - 1.6036 \approx 0$), reinforcing the strongest rollout and suppressing below-average ones. By contrast, accidentally passing `ddof=1` (dividing by $3$) yields $\sigma_R \approx 0.432049$ and shrinks all advantage magnitudes to $[+0.9258, +0.4629, 0.0000, -1.3887]^\top$.
-
-Mapping those abstract numbers to a real voice-assistant request (“Move tomorrow’s 3 PM meeting back by half an hour”) makes the reward signal concrete:
-
-| Rollout | Spoken response outcome | Verifiable reward $r_j$ | Deviation $r_j - 0.60$ | Standardized advantage $\hat{A}_j$ (`ddof=0`) |
-| :--- | :--- | :--- | :--- | :--- |
-| $y_1$ | Clean & exact: “Moved to 3:30 PM tomorrow.” | $1.0$ | $+0.40$ | $+1.0690$ (strong reinforce) |
-| $y_2$ | Correct with filler word: “Um, moved to 3:30 PM.” | $0.8$ | $+0.20$ | $+0.5345$ (mild reinforce) |
-| $y_3$ | Correct info, trailing syllable clipped | $0.6$ | $0.00$ | $0.0000$ (neutral) |
-| $y_4$ | Wrong time: “Moved to 2:30 PM tomorrow.” | $0.0$ | $-0.60$ | $-1.6036$ (strong suppress) |
-
-**Zero-variance failure boundary & GRPO vs. DiffRO preview**: If all four rollouts in a binary-reward group succeed (`[1,1,1,1]`) or all four fail (`[0,0,0,0]`), then $\sigma_R = 0$ and every numerator $r_j - \mu_R = 0$, so **the entire group produces zero gradient**. Chapter 10 explores two complementary alignment paths:
-
-- **GRPO (black-box discrete rewards)**: Relies on Eqs. `(0-13)–(0-15)` so it works with any non-differentiable ASR WER scorer or rule verifier, at the cost of rollout sampling.
-- **DiffRO (differentiable reward backpropagation)**: When a reward model (such as a differentiable speaker or prosody judge) is smooth with respect to continuous audio features, it bypasses high-variance sampling by passing gradients directly through Gumbel-Softmax relaxations.
-
-Try setting all four rewards equal inside [Lab 5: Audio RL GRPO / DiffRO Alignment Lab](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en) to watch the gradient collapse to zero in real time (Chapter 10, `§10.4`, covers dynamic filtering and curriculum sampling to mitigate this bottleneck).
+---
 
 <a name="sec-0-3"></a>
 
 ## 0.3 Just-in-Time Downstream Math Index & 8 Zero-GPU Exercises (E00-01 to E00-08)
 
-Completing `§0.1–§0.2` equips you for Chapters 1 and 2 as well as every audio-RL alignment objective later in the book. To eliminate cross-chapter derivation bloat, the table below indexes all 15 bedrock equations from this chapter alongside the exact downstream sections where specialized paradigm math is derived once in full.
+Completing `§0.1–§0.2` equips you for Chapters 1 and 2 as well as every audio-RL alignment objective later in the book. To eliminate cross-chapter derivation bloat, the table below indexes all 12 bedrock equations in this chapter (Eqs. 0-1–0-12) alongside the 3 RL foundation equations relocated to Chapter 13 §13.1 and the exact downstream sections where specialized paradigm math is derived once in full.
 
 <a name="sec-0-3-1"></a>
 
@@ -1172,19 +1061,19 @@ Completing `§0.1–§0.2` equips you for Chapters 1 and 2 as well as every audi
 
 | Mathematical Topic | Core Equation or Theorem | Canonical Home Location | Primary Consumer Chapters |
 |---|---|---|---|
-| Sampling, Aliasing & Gibbs Ringing | Eq. (0-1) $f_{\mathrm{alias}} = \lvert f - k f_s\rvert$ & $\approx 8.95\%$ step overshoot | This chapter [§0.1.1](#sec-0-1-1) | Chapters 1, 2, 3, 12, 15, 19 |
-| Uniform PCM Variance Integral, Crest Factor, Bitrate & Decibels | Eqs. (0-2)–(0-3) $\Delta_{\mathrm{pcm}}^2 / 12$ & $6.0206\,B_{\mathrm{bit}} + 1.7609\ \mathrm{dB}$ | This chapter [§0.1.2](#sec-0-1-2) | Chapters 1, 3, 12, 13 |
+| Sampling, Aliasing & Gibbs Ringing | Eq. (0-1) $f_{\mathrm{alias}} = \lvert f - k f_s\rvert$ & $\approx 8.95\%$ step overshoot | This chapter [§0.1.1](#sec-0-1-1) | Chapters 1, 2, 3, 10, 18, 20 |
+| Uniform PCM Variance Integral, Crest Factor, Bitrate & Decibels | Eqs. (0-2)–(0-3) $\Delta_{\mathrm{pcm}}^2 / 12$ & $6.0206\,B_{\mathrm{bit}} + 1.7609\ \mathrm{dB}$ | This chapter [§0.1.2](#sec-0-1-2) | Chapters 1, 3, 10, 14 |
 | Cosine Similarity, Stable Softmax, Gibbs' Inequality & Asymmetric KL | Eqs. (0-4)–(0-6) $\operatorname{LSE}$, $\ln u \le u - 1$ & $D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q})$ | This chapter [§0.1.3](#sec-0-1-3)–[§0.1.4](#sec-0-1-4) | Book-wide classification, distillation & RL |
 | 4-Point DFT, STFT, Hann NOLA/COLA & Log-Mel Projection | Eqs. (0-7)–(0-9) WOLA $W_2[n]=1.5$ & $\mathbf{W}_{\mathrm{mel}}\lvert\mathbf{X}\rvert^2$ | This chapter [§0.2.1](#sec-0-2-1)–[§0.2.2](#sec-0-2-2) (HTK vs. Slaney in [Ch. 2 §2.1](02_acoustic-frontends-ssl.md#sec-2-1)) | Chapters 2, 3, 4, 5, 8 |
 | 1D Causal Strided/Dilated Conv & 10-Layer Mimi SEANet RF | Eq. (0-10) $R_l = R_{l-1} + (k_l-1)d_l S_{l-1}$ ($4{,}280$ samples / $178.33\ \mathrm{ms}$) | This chapter [§0.2.3](#sec-0-2-3) | Chapters 2, 3 encoders & vocoders |
 | $2\times 2$ Causal Attention, Binary GQA Memory Ledger & 1D RoPE | Eqs. (0-11)–(0-12) $M_{\mathrm{KV}}$ & $\mathbf{q}^\top\mathbf{R}_{n-m}\mathbf{k}$ | This chapter [§0.2.4](#sec-0-2-4)–[§0.2.5](#sec-0-2-5) | Book-wide Transformer backbones & KV caches |
-| Minimal Episodic MDP, Off-Policy IS Clipping & Group Advantage | Eqs. (0-13)–(0-15) $\rho_t = \pi_\theta / \pi_{\mathrm{old}}$, $\operatorname{clip}$ & `ddof=0` advantage | This chapter [§0.2.6](#sec-0-2-6) | Chapter 7 reasoning & [Chapter 10](10_sft-preference-and-audio-rl.md) audio RL |
+| Minimal Episodic MDP, Off-Policy IS Clipping & Group Advantage | Eqs. (13-1)–(13-3) $\rho_t = \pi_\theta / \pi_{\mathrm{old}}$, $\operatorname{clip}$ & `ddof=0` advantage | **Relocated to [Chapter 13 §13.1](13_audio-reinforcement-learning.md#sec-13-1)** | Chapter 7 reasoning & [Chapter 13](13_audio-reinforcement-learning.md) audio RL |
 | VQ-VAE, STE, EMA Dead-Code Reset & RVQ | Commitment loss, rotation trick & multi-stage residual decay | **Migrated to [Chapter 3 §3.1–§3.2](03_neural-codecs-tokenizers.md#sec-3-1)** | Chapters 3, 5, 6, 8 discrete codecs |
 | Implicit Lattice Quantization (FSQ / LFQ / BSQ) | Even-level pre-shift, mixed-radix bijection & two-term entropy | **Migrated to [Chapter 3 §3.2.4](03_neural-codecs-tokenizers.md#sec-3-2-4)** (with Fig. 91) | Chapters 3, 4, 5 single-stream tokenizers |
 | Connectionist Temporal Classification (CTC) | Collapse operator $\mathcal{B}$, forward–backward DP & prefix beam search | **Migrated to [Chapter 4 §4.1](04_asr-translation-speaker.md#sec-4-1)** (with Fig. 144) | Chapters 2, 4 ASR & speech translation |
-| Optimal-Transport Flow Matching (OT-CFM) & CFG | Straight velocity fields, Euler/Midpoint order, Sway & $w_{\mathrm{cfg}}$ | **Migrated to [Chapter 5 §5.2](05_tts-speech-generation.md#sec-5-2)** (with Fig. 92) | Chapters 5, 8, 13, 16 continuous generation |
-| Multi-Stream Delay Pattern, 3D TMRoPE & Dual-Stream KV Ledger | Diagonal step count $T_a + Q - 1$, millisecond AV clock, dual KV | **Migrated to [Chapter 6 §6.1, §6.3.2, §6.4](06_multistream-omni-architectures.md#sec-6-1)** | Chapters 6, 11, 13, 18 omni backbones |
-| Gate 3 Advanced Proofs & Failure Bounds | GSPO variance bound, CTMC ELBO, FOA harmonics, Kingman & Hessian | **On demand in [Appendix C](22_appendix-advanced-math.md)** | Advanced RL, diffusion, spatial & quantization |
+| Optimal-Transport Flow Matching (OT-CFM) & CFG | Straight velocity fields, Euler/Midpoint order, Sway & $w_{\mathrm{cfg}}$ | **Migrated to [Chapter 5 §5.2](05_tts-speech-generation.md#sec-5-2)** (with Fig. 92) | Chapters 5, 8, 14, 17 continuous generation |
+| Multi-Stream Delay Pattern, 3D TMRoPE & Dual-Stream KV Ledger | Diagonal step count $T_a + Q - 1$, millisecond AV clock, dual KV | **Migrated to [Chapter 6 §6.1, §6.3.2, §6.4](06_multistream-omni-architectures.md#sec-6-1)** | Chapters 6, 9, 14, 19 omni backbones |
+| Gate 3 Advanced Proofs & Failure Bounds | GSPO variance bound, CTMC ELBO, FOA harmonics, Kingman & Hessian | **On demand in [Appendix C](23_appendix-advanced-math.md)** | Advanced RL, diffusion, spatial & quantization |
 
 **Gate 1A / 1B Symptom-to-Math Debugging Cheat Sheet**: Keep this quick lookup table handy whenever a minimal prototype or audio pipeline behaves unexpectedly:
 
@@ -1195,7 +1084,7 @@ Completing `§0.1–§0.2` equips you for Chapters 1 and 2 as well as every audi
 | Validation perplexity spikes while training loss collapses near $0$ | Causal mask applied *after* Softmax, or missing $-\infty$ upper-triangle fill | Run `scores.masked_fill(mask, float("-inf"))` before Softmax |
 | GQA outputs gibberish even though tensor shapes and VRAM footprint look normal | K/V heads expanded via `tile` (`[0,1,0,1]`) instead of grouped repetition | Use `repeat_interleave(g_gqa, dim=1)` (`[0,0,1,1]`) |
 | GRPO training stalls with gradient norm stuck at $0$ | All $G$ rollouts for a prompt achieved identical reward ($\sigma_R = 0$) | Check within-group reward variance; filter zero-variance groups or increase $G$ |
-| Policy gradient explodes to `NaN` past token 200 on long audio | Multiplying raw per-token importance ratios $\prod_{t=1}^T \rho_t$ across long rollouts | Apply per-token symmetric clipping (Eq. `0-14`) or sequence geometric-mean ratios (Ch. 10 `§10.4`) |
+| Policy gradient explodes to `NaN` past token 200 on long audio | Multiplying raw per-token importance ratios $\prod_{t=1}^T \rho_t$ across long rollouts | Apply per-token symmetric clipping (Eq. `13-2`) or sequence geometric-mean ratios (Ch. 13 `§13.2`) |
 
 **60-Second Oral Exit Self-Check (6 Readiness Questions Before Chapter 1)**: Before attempting `E00-01` through `E00-08` or turning to Chapter 1, answer each prompt aloud in about 10 seconds:
 

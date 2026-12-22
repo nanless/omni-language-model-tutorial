@@ -97,7 +97,7 @@ class ReadingRoutes(unittest.TestCase):
 
     def test_six_paradigms_map_to_the_same_owners_in_both_editions(self):
         import re
-        owners = [[4, 5, 12], [2, 7], [3, 6], [6, 11], [6, 11, 13], [5, 16]]
+        owners = [[4, 5, 10], [2, 7], [3, 6], [6, 9], [6, 9, 14], [5, 17]]
         for dirname, title in [("chapters", "深入主责章节"), ("chapters_en", "Owning Chapters")]:
             lines = next((self.root / dirname).glob("01_*.md")).read_text(encoding="utf-8").splitlines()
             row, = [line for line in lines if line.startswith(f"| **{title}**")]

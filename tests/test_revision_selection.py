@@ -67,6 +67,6 @@ class ProtocolTests(unittest.TestCase):
             self.assertEqual(result["n_pareto"], count)
 
     def test_pf_denominator(self):
-        out = run_all_experiments()["E14-08"]
+        out = run_all_experiments()["E15-08"]
         self.assertAlmostEqual(out["macro_pf_pct"], 0.5133)
         self.assertIsNone(out["qwen25_omni_ts_to_pf_retention"])

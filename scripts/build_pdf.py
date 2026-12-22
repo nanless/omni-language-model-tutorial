@@ -167,19 +167,21 @@ ul, ol { margin: 0.45em 0 1em; padding-left: 1.55em; }
 li { margin: 0.24em 0; }
 ol.tutorial-bib-list, ul.tutorial-bib-list { font-size: 0.89em; line-height: 1.40; }
 ol.tutorial-bib-list li, ul.tutorial-bib-list li { margin: 0.08em 0; orphans: 3; widows: 3; }
-/* Per-chapter bibliography fine-fit for isolated 2–4 line chapter-end tails (scoped by lang & chapter). */
-html[lang="zh-CN"] section.chap[data-chapter-id="ch02"] .tutorial-bib-list,
-html[lang="zh-CN"] section.chap[data-chapter-id="ch16"] .tutorial-bib-list,
-html[lang="zh-CN"] section.chap[data-chapter-id="ch18"] .tutorial-bib-list,
-html[lang="en"] section.chap[data-chapter-id="ch10"] .tutorial-bib-list {
+/* Per-chapter bibliography & onboarding tail fine-fit calibrated to Option C v2.5 chapter IDs. */
+html[lang="zh-CN"] section.chap:is([data-chapter-id="ch01"], [data-chapter-id="ch02"], [data-chapter-id="ch08"], [data-chapter-id="ch09"], [data-chapter-id="ch11"], [data-chapter-id="ch18"]) .tutorial-bib-list,
+html[lang="en"] section.chap:is([data-chapter-id="ch06"], [data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="ch13"], [data-chapter-id="ch19"]) .tutorial-bib-list {
   font-size: 0.84em; line-height: 1.32;
 }
-html[lang="zh-CN"] section.chap[data-chapter-id="ch02"] .tutorial-bib-list li,
-html[lang="zh-CN"] section.chap[data-chapter-id="ch16"] .tutorial-bib-list li,
-html[lang="zh-CN"] section.chap[data-chapter-id="ch18"] .tutorial-bib-list li,
-html[lang="en"] section.chap[data-chapter-id="ch10"] .tutorial-bib-list li {
+html[lang="zh-CN"] section.chap:is([data-chapter-id="ch01"], [data-chapter-id="ch02"], [data-chapter-id="ch08"], [data-chapter-id="ch09"], [data-chapter-id="ch11"], [data-chapter-id="ch18"]) .tutorial-bib-list li,
+html[lang="en"] section.chap:is([data-chapter-id="ch06"], [data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="ch13"], [data-chapter-id="ch19"]) .tutorial-bib-list li {
   margin: 0.03em 0;
 }
+html[lang="en"] section.chap[data-chapter-id="overview"] #ch-overview-sec-4 ~ h2 { margin: 18px 0 7px; }
+html[lang="en"] section.chap[data-chapter-id="overview"] #ch-overview-sec-4 ~ h3 { margin: 15px 0 6px; }
+html[lang="en"] section.chap[data-chapter-id="overview"] #ch-overview-sec-4 ~ :is(ul, ol) { margin: 0.32em 0 0.72em; }
+html[lang="en"] section.chap[data-chapter-id="overview"] #ch-overview-sec-4 ~ :is(ul, ol) li { margin: 0.14em 0; }
+html[lang="zh-CN"] section.chap[data-chapter-id="quickstart"] #ch-quickstart-sec-15 ~ ul { margin: 0.75em 0 1.25em; }
+html[lang="zh-CN"] section.chap[data-chapter-id="quickstart"] #ch-quickstart-sec-15 ~ ul > li { margin: 0.65em 0; line-height: 1.82; }
 a { color: #1F5A92; text-decoration: none; overflow-wrap: anywhere; }
 a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"], a.eq-ref, a.fig-ref, .tutorial-nowrap-ref, .tutorial-nowrap-ref code, .tutorial-nowrap-ref strong, .tutorial-nowrap-ref em, .tutorial-nowrap-ref a, code.tutorial-nowrap-ref, code .tutorial-nowrap-ref, td code.tutorial-nowrap-ref, th code.tutorial-nowrap-ref, td .tutorial-nowrap-ref, th .tutorial-nowrap-ref, td .tutorial-nowrap-ref code, th .tutorial-nowrap-ref code, td .tutorial-nowrap-ref a, th .tutorial-nowrap-ref a { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 blockquote { margin: 12px 0; padding: 8px 12px; background: #F5F7F5; border-left: 3.5px solid #237263; break-inside: auto; }
@@ -274,6 +276,19 @@ details > :last-child { margin-bottom: 0; }
 details.tutorial-disclosure > p.tutorial-solution-lead,
 details.tutorial-disclosure > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
 .tutorial-disclosure-toolbar { display: none !important; }
+/* Post-figure chapter-end exercise disclosure rhythm for split/renumbered Option C chapters. */
+html[lang="zh-CN"] section.chap:is([data-chapter-id="ch01"], [data-chapter-id="ch09"]) h4.tutorial-exercise-heading ~ details.tutorial-disclosure:not([data-pdf-mode="open-compact"]) {
+  margin: 6px 0 9px; padding: 6px 10px;
+}
+html[lang="en"] section.chap:is([data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="ch13"]) h4.tutorial-exercise-heading ~ details.tutorial-disclosure:not([data-pdf-mode="open-compact"]) {
+  margin: 5px 0 8px; padding: 5px 10px;
+}
+html[lang="en"] section.chap:is([data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="ch13"]) h4.tutorial-exercise-heading ~ details.tutorial-disclosure:not([data-pdf-mode="open-compact"]) > summary {
+  margin: 0 0 3px; padding: 0 0 2px;
+}
+html[lang="en"] section.chap:is([data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="ch13"]) h4.tutorial-exercise-heading ~ .tutorial-problem-box {
+  margin: 5px 0 7px; padding: 5px 10px;
+}
 details[data-pdf-mode="open-compact"] {
   font-size: 9pt; line-height: 1.42;
   margin: 6px 0 10px; padding: 6px 10px;
