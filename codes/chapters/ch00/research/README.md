@@ -30,7 +30,7 @@
 | 正文核心主题与章节 | Layer-1 纯 NumPy 内核 | Layer-2 对应上游真实仓库 | 入口手册 |
 | :--- | :--- | :--- | :--- |
 | 梅尔谱、因果感受野与神经编解码（第 2～3 章） | `ch02/core/stft_mel.py`、`ch03/core/vq_rvq_fsq.py`、`ch03/core/vocoder_gan_flow.py` | `kyutai-labs/moshi`（Mimi Split-RVQ）、`neuphonic/neucodec`（8D FSQ）、`QwenLM/Qwen3-TTS` | [`HB-01`](01_codecs_and_tokenizers.md) |
-| 流式 ASR、流匹配 TTS 与音频理解推理（第 5～8 章） | `ch05/core/ctc_rnnt_beam.py`、`ch06/core/tts_flow_g2p.py`、`ch08/core/flow_matching_dit.py` | `FunAudioLLM/CosyVoice`、`SWivid/F5-TTS`、`kyutai-labs/pocket-tts`、`QwenLM/Qwen3-Omni` | [`HB-02`](02_asr_tts_and_omni_models.md) |
+| 流式 ASR、流匹配 TTS 与音频理解推理（第 4～8 章） | `ch05/core/ctc_rnnt_beam.py`、`ch06/core/tts_flow_g2p.py`、`ch08/core/flow_matching_dit.py` | `FunAudioLLM/CosyVoice`、`SWivid/F5-TTS`、`kyutai-labs/pocket-tts`、`QwenLM/Qwen3-Omni` | [`HB-02`](02_asr_tts_and_omni_models.md) |
 | 数据清洗去重、抗遗忘微调与音频 RL（第 9～10 章） | `ch09/core/data_pretraining.py`、`ch10/core/data_curriculum_mixer.py`、`ch10/core/grpo_dpo_diffro_toy.py` | `modelscope/ms-swift`、`verl-project/verl-omni`、`open-mmlab/Amphion`、`huggingface/trl` | [`HB-03`](03_training_sft_and_rl_recipes.md) |
 | 全双工状态机、Serving 与异构量化（第 11～13 章） | `ch11/core/duplex_state_machine.py`、`ch12/core/turn_rollback_memory.py`、`ch13/core/hetero_quantization.py` | `OpenBMB/MiniCPM-V`、`OpenBMB/llama.cpp-omni`、`vllm-project/vllm-omni`、`pipecat-ai/pipecat` | [`HB-04`](04_serving_edge_and_voice_agents.md) |
 
@@ -44,7 +44,7 @@
 | :--- | :--- | :--- | :--- | :---: |
 | **HB-00** | [`README.md`](README.md)（本页） | 全书总览 | 硬件分级起步路由、Layer-1/Layer-2 源码桥梁、环境隔离约定与核验门禁 | 已发布 |
 | **HB-01** | [`01_codecs_and_tokenizers.md`](01_codecs_and_tokenizers.md) | 第 2～3 章 | `Mimi`、`S3 Tokenizer`、`X-Codec 2.0`、`Qwen3-TTS-12Hz`、`FocalCodec`、`MOSS-Audio-Tokenizer`、`NeuCodec` 与 SSL 谱系 | 已发布 |
-| **HB-02** | [`02_asr_tts_and_omni_models.md`](02_asr_tts_and_omni_models.md) | 第 5～8 章 | 流式 ASR 源码解剖、`Pocket TTS`、`Granite 5.0 TurboCTC`、`CosyVoice 3`、`Qwen3/3.5/3.8-Omni`、`AF-Next`、`MiDashengLM`、`SAM Audio` | 已发布 |
+| **HB-02** | [`02_asr_tts_and_omni_models.md`](02_asr_tts_and_omni_models.md) | 第 4～8 章 | 流式 ASR 源码解剖、`Pocket TTS`、`Granite 5.0 TurboCTC`、`CosyVoice 3`、`Qwen3/3.5/3.8-Omni`、`AF-Next`、`MiDashengLM`、`SAM Audio` | 已发布 |
 | **HB-03** | [`03_training_sft_and_rl_recipes.md`](03_training_sft_and_rl_recipes.md) | 第 9～10 章 | 10 分钟过拟合预检、`ms-swift`（LoRA / ZeRO-3 死锁剖析 / Megatron MoE / GRPO / GSPO）、`verl-omni`、`Emilia-Pipe`/`Lhotse`、`TRL`、`OpenRLHF` | 已发布 |
 | **HB-04** | [`04_serving_edge_and_voice_agents.md`](04_serving_edge_and_voice_agents.md) | 第 11～13 章 | `MiniCPM-o 4.5`、`llama.cpp-omni`、`Gander`、`vLLM-Omni`、`SGLang-Omni`、`VoxServe`、异构量化、端侧运行时与 `LiveKit`/`Pipecat`/MCP | 已发布 |
 | **HB-05** | [`05_exercises_audio_and_labs.md`](05_exercises_audio_and_labs.md) | 第 0～22 章 | 338 道零 GPU 练习（含 `--mode student` / `--check-student` 填空工作台）、634 项单元测试、36 个纯 NumPy 内核、18 章 112 段确定性音频与 `--guide --lang {zh,en}` / `--custom-*` 改参试听、9 段 LibriVox 切片、169 张双语图与 99 份 JSON 报告（729 路径 / 54 预言机）及 6 个浏览器实验室 | 已发布 |

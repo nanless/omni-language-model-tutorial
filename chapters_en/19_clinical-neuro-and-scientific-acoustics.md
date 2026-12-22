@@ -4,7 +4,7 @@
 
 > **Companion Handbooks & Browser Labs**: Check [HB-05](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md) for the `ch19` deterministic clinical and bioacoustic WAV suite with pure-NumPy kernels and [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md) for domain datasets and compliance terms; inspect narrowband and low-bitrate formant and `f0` degradation in [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), and contrast dysarthric or stuttered pauses against fixed-VAD premature cutoff in [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en).
 
-> **`[★★ Interdisciplinary Scientific Acoustics Elective]` & Core-Spine Routing Note**: Two core multilingual speech modules have graduated directly into the main curriculum—**tonal $f_0$ collapse and `ToneUnit` pitch-preserving quantization** now live in **[Chapter 3 §3.3.4](03_neural-codecs-tokenizers.md#sec-3-3-4)** (Figure 80, `E03-19..20`), and **intra-sentential code-switching BPE fertility with frame-level LAL alignment** lives in **[Chapter 5 §5.2.5](05_asr-translation-speaker.md#sec-5-2-5)** (Figure 80b, `E05-19..20`). This chapter focuses cleanly on **three scientific and clinical acoustic frontiers** beyond fluent adult airborne speech: (1) accessible stuttering/dysarthria interfaces and deconfounded clinical auscultation biomarkers; (2) invasive cortical ECoG and SPARC articulatory speech neuroprostheses; and (3) ultrasonic bioacoustics and DCASE industrial rotating-machinery anomaly detection.
+> **`[★★ Interdisciplinary Scientific Acoustics Elective]` & Core-Spine Routing Note**: Two core multilingual speech modules have graduated directly into the main curriculum—**tonal $f_0$ collapse and `ToneUnit` pitch-preserving quantization** now live in **[Chapter 3 §3.3.4](03_neural-codecs-tokenizers.md#sec-3-3-4)** (Figure 80, `E03-19..20`), and **intra-sentential code-switching BPE fertility with frame-level LAL alignment** lives in **[Chapter 4 §4.2.5](04_asr-translation-speaker.md#sec-4-2-5)** (Figure 80b, `E04-19..20`). This chapter focuses cleanly on **three scientific and clinical acoustic frontiers** beyond fluent adult airborne speech: (1) accessible stuttering/dysarthria interfaces and deconfounded clinical auscultation biomarkers; (2) invasive cortical ECoG and SPARC articulatory speech neuroprostheses; and (3) ultrasonic bioacoustics and DCASE industrial rotating-machinery anomaly detection.
 
 ![Figure 138: Overview of Four Orthogonal Domain-Shift Axes Breaking Clean Adult Speech Tokenizer Inductive Biases](../figures_en/fig138_concept_four_domain_shift_axes.png)
 
@@ -443,7 +443,7 @@ Adapting with 16 target-normal clips restores Mahalanobis $\mathrm{pAUC}_{0.1}$ 
 
 ### 19.4.1 Chapter-Wide Domain-Shift Selection and Failure-Boundary Table (Axes 2–4)
 
-Before executing the 11 zero-GPU experiments, review this concise ledger mapping Axes 2–4 (Axis 1 on tonal pitch and code-switching moved to Chapter 3 §3.3.4 and Chapter 5 §5.2.5) to the clean-speech assumption each breaks, its one-sentence falsifiable failure boundary, and verified engineering remedies:
+Before executing the 11 zero-GPU experiments, review this concise ledger mapping Axes 2–4 (Axis 1 on tonal pitch and code-switching moved to Chapter 3 §3.3.4 and Chapter 4 §4.2.5) to the clean-speech assumption each breaks, its one-sentence falsifiable failure boundary, and verified engineering remedies:
 
 | Domain-Shift Axis | Clean-Speech Assumption Broken | One-Sentence Falsifiable Failure Boundary | Verified Engineering Remedies |
 |---|---|---|---|
@@ -867,7 +867,7 @@ The envelope peak locks onto $107.422\ \mathrm{Hz}$ (within $0.1\ \mathrm{Hz}$ o
 
 ## Further Reading and Primary References
 
-*Note: Entries `#1–#17` document Axis-1 tonal and code-switching background migrated to Chapter 3 §3.3.4 and Chapter 5 §5.2.5; entries `#18+` cover Axes 2–4 in this chapter.*
+*Note: Entries `#1–#17` document Axis-1 tonal and code-switching background migrated to Chapter 3 §3.3.4 and Chapter 4 §4.2.5; entries `#18+` cover Axes 2–4 in this chapter.*
 
 1. Shen, G., Watkins, M., Alishahi, A., Bisazza, A., & Chrupała, G. (2024). *Encoding of Lexical Tone in Self-Supervised Models of Spoken Language*. `arXiv:2403.16865`.
 2. Tao, D., Tan, D., Yeung, Y. T., Chen, X., & Lee, T. (2024). *ToneUnit: A Speech Discretization Approach for Tonal Language Speech Synthesis*. `arXiv:2406.08989`.

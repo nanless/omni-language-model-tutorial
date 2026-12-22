@@ -788,7 +788,7 @@ main.course .course-online-note {
         <g class="mode-duplex" font-family="'Helvetica Neue',Arial,sans-serif">
           <text x="552" y="352" fill="#237263" font-size="11" font-weight="700">● 320 ms vs. 1150 ms: 3.59× faster V2V turn</text>
           <text x="552" y="374" fill="#1F5A92" font-size="11" font-weight="700">● 12.5 Hz dual streams retain tone &amp; affect</text>
-          <text x="552" y="396" fill="#5D5951" font-size="10.4">See Ch 4 Omni Backbones · Ch 11 Full-Duplex</text>
+          <text x="552" y="396" fill="#5D5951" font-size="10.4">See Ch 6 Omni Backbones · Ch 11 Full-Duplex</text>
         </g>
         <g class="mode-cascade" font-family="'Helvetica Neue',Arial,sans-serif">
           <text x="552" y="352" fill="#B84A2E" font-size="11" font-weight="700">● Main bottleneck: VAD 300 + LLM TTFT 350 ms</text>
@@ -828,7 +828,7 @@ main.course .course-online-note {
         <ol class="course-track3-steps">
           <li>Audition <a href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a> (tone collapse) and <a href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a> (cascade vs. full-duplex barge-in), then run <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/00a_quickstart.html">00a Quickstart</a> (15-min pure-NumPy run).</li>
           <li>Open the <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/01_problem-definition.html#sec-1-4-5">Ch01 §1.4.5 Card</a> for 5 model classes, 6,000× rate ladder, Paradigms A–F, Voice Tax, 11 metrics, and 4 license layers.</li>
-          <li>Skim <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/04_multistream-omni-architectures.html">Ch04</a> → <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/11_full-duplex-dialogue.html">Ch11</a>–<a href="https://nanless.github.io/omni-language-model-tutorial/site_en/12_voice-agent-engineering.html">Ch12</a> → <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/14_evaluation-benchmarks-selection.html">Ch14</a> for Pareto selection and red lines.</li>
+          <li>Skim <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/06_multistream-omni-architectures.html">Ch06</a> → <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/11_full-duplex-dialogue.html">Ch11</a>–<a href="https://nanless.github.io/omni-language-model-tutorial/site_en/12_voice-agent-engineering.html">Ch12</a> → <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/14_evaluation-benchmarks-selection.html">Ch14</a> for Pareto selection and red lines.</li>
         </ol>
         <div class="course-track3-cta">
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/00a_quickstart.html">Start at 00a</a>
@@ -841,7 +841,7 @@ main.course .course-online-note {
         <p class="course-track3-who">For beginners, students, and speech or text-LLM engineers building mastery from waveforms to Voice Agents.</p>
         <ol class="course-track3-steps">
           <li><a href="https://nanless.github.io/omni-language-model-tutorial/site_en/00a_quickstart.html">00a</a> → <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/00_math-foundations.html">Ch00</a> — <strong>Gate 1A</strong> sampling/KL → <strong>Gate 1B</strong> STFT/GQA/RoPE &amp; <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/00_math-foundations.html#sec-0-2-6">§0.2.6 MDP</a> (skip table: Track C).</li>
-          <li>Study Ch01–<a href="https://nanless.github.io/omni-language-model-tutorial/site_en/04_multistream-omni-architectures.html">Ch04</a> and Ch05–Ch06 (front-ends, RVQ/FSQ, Thinker//Talker, streaming ASR/ST, OT-CFM TTS).</li>
+          <li>Study Ch01–Ch03 and <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/04_asr-translation-speaker.html">Ch04</a>–<a href="https://nanless.github.io/omni-language-model-tutorial/site_en/06_multistream-omni-architectures.html">Ch06</a> (front-ends, RVQ/FSQ, streaming ASR/ST, OT-CFM TTS, and Thinker–Talker omni backbones).</li>
           <li><strong>Part III causal order</strong>: <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/09_data-engineering-and-multimodal-pretraining.html">Ch09</a> → <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/11_full-duplex-dialogue.html">Ch11</a> → <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/10_sft-preference-and-audio-rl.html">Ch10</a> → <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/12_voice-agent-engineering.html">Ch12</a> → Ch13–<a href="https://nanless.github.io/omni-language-model-tutorial/site_en/14_evaluation-benchmarks-selection.html">Ch14</a> (duplex dynamics before §10.5 DuplexPO).</li>
         </ol>
         <div class="course-track3-cta">
@@ -1014,22 +1014,22 @@ main.course .course-online-note {
         </div>
       </article>
       <article class="course-task-card">
-        <div class="course-task-meta"><span>02 · Ch 4</span><strong>Spatiotemporal Sync</strong></div>
-        <h3>Multi-Stream &amp; Omni-Modal Backbones</h3>
-        <p>Reconcile mismatched text (~4 Hz), speech (12.5–75 Hz), and video frame rates by comparing Flatten, Parallel, Delay Pattern, Thinker–Talker decoupling, and 3D time-aligned rotary embeddings (TMRoPE).</p>
+        <div class="course-task-meta"><span>02 · Ch 4–5, 7–8</span><strong>Listen, Speak, Reason &amp; Generate</strong></div>
+        <h3>ASR, Flow-Matching TTS &amp; General Audio Tasks</h3>
+        <p>Master single-stream listening and speaking first—streaming ASR, simultaneous translation, and zero-shot OT-CFM TTS—then extend to emotion, audio chain-of-thought reasoning, music/SFX, and joint audio-video diffusion.</p>
         <div class="course-task-links">
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/04_multistream-omni-architectures.html">Enter Ch 4 · Multi-Stream Omni Backbones →</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/04_asr-translation-speaker.html">Ch 4 ASR</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/05_tts-speech-generation.html">Ch 5 TTS</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/07_audio-understanding-reasoning.html">Ch 7 Reasoning</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/08_music-sfx-av-generation.html">Ch 8 Music/AV →</a>
         </div>
       </article>
       <article class="course-task-card">
-        <div class="course-task-meta"><span>03 · Ch 5–8</span><strong>Listen, Reason &amp; Generate</strong></div>
-        <h3>Core Speech &amp; General Audio Tasks</h3>
-        <p>Cover streaming ASR and simultaneous translation, zero-shot voice cloning with flow matching (OT-CFM), emotion and audio chain-of-thought reasoning, plus music/SFX, joint audio-video diffusion, and prompted separation.</p>
+        <div class="course-task-meta"><span>03 · Ch 6</span><strong>Unified Brain &amp; Spatiotemporal Sync</strong></div>
+        <h3>Multi-Stream &amp; Unified Omni Backbones</h3>
+        <p>Fuse listening and speaking across mismatched text (~4 Hz), speech (12.5–75 Hz), and video rates by comparing Flatten, Parallel, Delay Pattern, Thinker–Talker decoupling, and 3D time-aligned rotary embeddings (TMRoPE).</p>
         <div class="course-task-links">
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/05_asr-translation-speaker.html">Ch 5 ASR</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/06_tts-speech-generation.html">Ch 6 TTS</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/07_audio-understanding-reasoning.html">Ch 7 Reasoning</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/08_music-sfx-av-generation.html">Ch 8 Music/AV →</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/06_multistream-omni-architectures.html">Enter Ch 6 · Multi-Stream Omni Backbones →</a>
         </div>
       </article>
       <article class="course-task-card">
@@ -1083,13 +1083,13 @@ main.course .course-online-note {
         <span class="course-lab-fail">Failure toggle: ultra-low bitrate flattens Mandarin four tones</span>
       </a>
       <a class="course-lab-card" href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">
-        <div class="course-lab-top"><span class="course-lab-id">LAB 02</span><span class="course-lab-ch">Ch 4</span></div>
+        <div class="course-lab-top"><span class="course-lab-id">LAB 02</span><span class="course-lab-ch">Ch 6</span></div>
         <strong>How Do Text, Audio &amp; Video Share One Model Clock?</strong>
         <span class="course-lab-desc">Step cell by cell across Flatten, Parallel, Delay Pattern, and 3D time grids to budget sequence length.</span>
         <span class="course-lab-fail">Failure toggle: 10-min flattened audio overflows GPU memory</span>
       </a>
       <a class="course-lab-card" href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab03_flow_matching_ode.html?lang=en">
-        <div class="course-lab-top"><span class="course-lab-id">LAB 03</span><span class="course-lab-ch">Ch 6, 8, 13</span></div>
+        <div class="course-lab-top"><span class="course-lab-id">LAB 03</span><span class="course-lab-ch">Ch 5, 8, 13</span></div>
         <strong>Sculpting Speech From Noise: Why Straight Flows Win</strong>
         <span class="course-lab-desc">Compare straight OT-CFM, curved diffusion, and 2-step distillation while auditioning live formants.</span>
         <span class="course-lab-fail">Failure toggle: high guidance metallic clip &amp; 2-step collapse</span>
@@ -1140,17 +1140,18 @@ main.course .course-online-note {
       <li>
         <div class="course-route-meta"><span class="course-route-id">TRACK B</span><span class="course-route-time">Core Spine · ~6 weeks</span></div>
         <h3>Core Algorithms &amp; Voice Agent Spine</h3>
-        <p>Built for beginners and speech/ML/voice engineers: progress through Gates 1A → 1B → 2a → 2b and Chapters 0–14 (Part III order: Ch09 → Ch11 → Ch10 → Ch12; skip Appendix C on pass one), connect tone contours (§3.3.4) to code-switching (§5.2.5) and interpreting (§5.3), then try HB-07.</p>
+        <p>Built for beginners and speech/ML/voice engineers: progress through Gates 1A → 1B → 2a → 2b and Chapters 0–14 (Part III order: Ch09 → Ch11 → Ch10 → Ch12; skip Appendix C on pass one), connect tone contours (§3.3.4) to code-switching (§4.2.5) and interpreting (§4.3), then try HB-07.</p>
         <div class="course-route-chips">
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/00_math-foundations.html">00 Gates 1A–1B</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/02_acoustic-frontends-ssl.html">02–03 Codecs</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/04_multistream-omni-architectures.html">04 Backbones</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/05_asr-translation-speaker.html#sec-5-3">5.3 Interpreting</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/04_asr-translation-speaker.html#sec-4-3">4.3 Interpreting</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/05_tts-speech-generation.html">05 TTS</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/06_multistream-omni-architectures.html">06 Backbones</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/09_data-engineering-and-multimodal-pretraining.html">09 Data/Pretrain</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/11_full-duplex-dialogue.html">11 Duplex</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/10_sft-preference-and-audio-rl.html">10 SFT / RL</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/03_neural-codecs-tokenizers.html#sec-3-3-4">3.3.4 Tone</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/05_asr-translation-speaker.html#sec-5-2-5">5.2.5 Code-switching</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/04_asr-translation-speaker.html#sec-4-2-5">4.2.5 Code-switching</a>
           <a href="https://github.com/nanless/omni-language-model-tutorial/blob/main/docs/learning-path-en.md">Four checkpoints</a>
           <a href="https://github.com/nanless/omni-language-model-tutorial/blob/main/docs/evidence-review.md#english">Source finder</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Capstone</a>
@@ -1163,7 +1164,7 @@ main.course .course-online-note {
         <div class="course-route-chips">
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/00_math-foundations.html">00 Self-Check</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/02_acoustic-frontends-ssl.html">02–03 Acoustics</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/04_multistream-omni-architectures.html">04 Backbones</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/06_multistream-omni-architectures.html">06 Backbones</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/12_voice-agent-engineering.html">12 Transport</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/13_streaming-serving-edge.html">13 Quantization</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/15_spatial-array-enhancement-bridge.html">15 Array Bridge</a>

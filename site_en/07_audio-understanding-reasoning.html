@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="4d011fa3ada9">
+<meta name="tutorial-source-digest" content="3cdbf1bf7d35">
 <title>Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -777,28 +777,28 @@ window.MathJax = {
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
-<div class="nav-part">Overview &amp; Foundations</div><ul class="nav-list">
+<div class="nav-part">Part 0: Zero-GPU Entry &amp; Panoramic Navigation</div><ul class="nav-list">
 <li><a href="index.html">Overview &amp; Navigation</a>
 </li>
-<li><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab</a>
-</li>
-<li><a href="00_math-foundations.html">Chapter 0: Math, Signal &amp; Deep Learning Foundations</a>
+<li><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Acoustic &amp; Latency Lab</a>
 </li>
 </ul>
-<div class="nav-part">Part I · Core Principles &amp; Architectures</div><ul class="nav-list">
+<div class="nav-part">Part I: Foundations, Problem Definition &amp; Audio Representations</div><ul class="nav-list">
+<li><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
 <li><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
 </li>
 <li><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
 </li>
 <li><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
 </li>
-<li><a href="04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures</a>
-</li>
 </ul>
-<div class="nav-part">Part II · Core Speech &amp; Audio Tasks</div><ul class="nav-list">
-<li><a href="05_asr-translation-speaker.html">Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+<div class="nav-part">Part II: Single-Stream Listen &amp; Speak to Unified Omni Backbone</div><ul class="nav-list">
+<li><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
 </li>
-<li><a href="06_tts-speech-generation.html">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a>
+<li><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
 </li>
 <li><a href="07_audio-understanding-reasoning.html" class="active">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
 <ul class="toc-sub">
@@ -893,7 +893,6 @@ window.MathJax = {
   <div class="page-col">
   <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="index.html#course-three-tracks"><span>3-Track Guide</span></a><a class="topnav-link" href="00a_quickstart.html"><span>15-Min Start</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="Research handbooks menu"><span>Handbooks (HB-00-07)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">Source &amp; GPU Reproduction Handbooks Index</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">Neural Audio Codecs &amp; Speech Tokenizers</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR, TTS &amp; Open-Weight Omni Inference</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">Corpora Catalog, 2026-12 Snapshots &amp; 251-Repo Licenses</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="Interactive browser labs menu"><span>Browser Labs (Lab 1-6)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel Spectrogram &amp; RVQ Bitrate-Distortion</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">Multi-Stream Delay Pattern &amp; 3D TMRoPE</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">Full-Duplex Barge-In, Backchannels &amp; V2V Latency</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO, DiffRO &amp; DuplexPO Alignment</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</span></a></div></details><a class="topnav-link" href="../docs/glossary.md#english"><span>Glossary</span></a></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search (shortcut / or Ctrl+K)" aria-haspopup="dialog"><span>Search</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/07_audio-understanding-reasoning.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
-    
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <span><a href="index.html">Home</a> / Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</span>
       <span class="lang-pill">
@@ -912,7 +911,7 @@ window.MathJax = {
 <li>🔬 <strong>Second-Pass Advanced &amp; Lineages</strong>: §7.4.4–§7.4.5 long-horizon multi-hop and test-time compute, §7.5 <code>[★★]</code> mechanistic interpretability and AudioSAE, collapsed reading lists in each section, and <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>.</li>
 </ul>
 </blockquote>
-<p>Chapters 5 and 6 examined converting speech into text and generating speech from text. Yet the real auditory world extends far beyond clean read speech: a single ten-second clip may layer an approaching siren, a speaker's restrained scoff, and intensifying rain. Collapsing such a scene through ASR into plain text erases sarcastic intonation, physical causality, and exact event ordering at the text bottleneck.</p>
+<p>Chapters 4 and 5 examined converting speech into text and generating speech from text. Yet the real auditory world extends far beyond clean read speech: a single ten-second clip may layer an approaching siren, a speaker's restrained scoff, and intensifying rain. Collapsing such a scene through ASR into plain text erases sarcastic intonation, physical causality, and exact event ordering at the text bottleneck.</p>
 <p>This chapter builds general audio intelligence across four progressive layers. We begin with general acoustic perception and symmetric contrastive language-audio pretraining (CLAP); next dissect Large Audio-Language Models (LALMs) for captioning, QA, and their temporal blind spots; then examine speech emotion recognition (SER), paralinguistic physics, and cross-corpus failures; and subsequently diagnose "inverted scaling" in audio chain-of-thought reasoning. Finally, the advanced track opens the black box using linear probes, causal patching, and AudioSAE to trace internal auditory circuits and hallucination pathways.</p>
 <h3 id="h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Chapter Highlight / Equations)"><table>
@@ -1131,7 +1130,7 @@ $$</p>
 <li><strong>Audio Flamingo 3 &amp; AF-Next (<code>arXiv:2507.08128</code>, <code>2604.10905</code>) — 30-minute long audio and temporal grounding</strong>. Evolving from sliding-window CLAP to unified single-tower <strong>AF-Whisper + lightweight MLP</strong>, <strong>AF-Next</strong> extends continuous comprehension to <strong>30 minutes</strong> with timestamp-anchored <strong>Temporal Audio CoT</strong> (note its noncommercial weights license <code>L12</code>; see Chapter 14 for commercial auditing).</li>
 <li><strong>Anti-forgetting &amp; efficient 5 Hz open tracks (DeSTA2.5-Audio, MiDashengLM-7B, Fun-Audio-Chat)</strong>. <strong>DeSTA2.5-Audio</strong> (<code>2507.02768</code>) lets the base LLM self-generate 5M <code>DeSTA-AQA5M</code> alignment targets to help preserve text reasoning. <strong>MiDashengLM-7B</strong> (<code>2508.03983</code>, Apache-2.0) downsamples audio tokens to 5 Hz and speeds up first-token generation by up to <code>4x</code> over Qwen2.5-Omni-7B. In Table 13 throughput is <code>3.2x</code> at equal batch size 8. The 20.2x figure compares batch sizes 512 and 8. Meanwhile, <strong>Fun-Audio-Chat</strong> (<code>2512.20156</code>, Apache-2.0) uses 5 Hz dual-resolution tokens for high-efficiency audio QA and voice chat.</li>
 </ol>
-<p>Full backbone architectures for <strong>Kimi-Audio</strong>, <strong>Mistral Voxtral</strong> (40-min window), <strong>Qwen3.5-Omni</strong> (256K hybrid MoE), and <strong>MiMo-Audio</strong> reside in Chapter 4. For local recipes covering additional models (<code>GAMA</code>, <code>MiDashengLM-Gen/Spatial</code>) plus the complete 20+ model selection matrix and license ledger, consult <a href="research/02_asr_tts_and_omni_models.html"><code>HB-02</code></a> and <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>; the milestone card below summarizes the main text:</p>
+<p>Full backbone architectures for <strong>Kimi-Audio</strong>, <strong>Mistral Voxtral</strong> (40-min window), <strong>Qwen3.5-Omni</strong> (256K hybrid MoE), and <strong>MiMo-Audio</strong> reside in Chapter 6. For local recipes covering additional models (<code>GAMA</code>, <code>MiDashengLM-Gen/Spatial</code>) plus the complete 20+ model selection matrix and license ledger, consult <a href="research/02_asr_tts_and_omni_models.html"><code>HB-02</code></a> and <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>; the milestone card below summarizes the main text:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Milestone Track / Representative Systems (Access))"><table>
 <thead>
 <tr>
@@ -1384,7 +1383,7 @@ $$</p>
 </ol>
 <details class="tutorial-disclosure">
 <summary>📚 Further Reading: General Omni Models with Native Emotion and Paralinguistic Tags</summary>
-<p>General omni models—including Qwen2-Audio (<code>arXiv:2407.10759</code>), SenseVoice (<code>arXiv:2407.04051</code>), OSUM (<code>arXiv:2501.13306</code>), and Step-Audio (<code>arXiv:2502.11946</code>)—likewise incorporate emotion, gender, age, laughter, and crying tags natively (their primary backbones and ASR details reside in Chapters 4 and 5).</p>
+<p>General omni models—including Qwen2-Audio (<code>arXiv:2407.10759</code>), SenseVoice (<code>arXiv:2407.04051</code>), OSUM (<code>arXiv:2501.13306</code>), and Step-Audio (<code>arXiv:2502.11946</code>)—likewise incorporate emotion, gender, age, laughter, and crying tags natively (their primary backbones and ASR details reside in Chapters 6 and 4).</p>
 <p>See <a href="research/02_asr_tts_and_omni_models.html">HB-02</a> for the full omni backbone deployment matrix.</p>
 </details>
 <h3 id="sec-7-3-3">7.3.3 Two Core Engineering Traps: Cross-Corpus Domain Shift and Text-Shortcut Dominance</h3>
@@ -1933,7 +1932,7 @@ $$</p>
 <td><strong>Speech emotion recognition &amp; sarcasm understanding</strong></td>
 <td>emotion2vec+ (features) + SECap / Emotion-LLaMA v2 / Omni-Emotion</td>
 <td>Track UA &amp; Macro-F1 jointly; enforce deployment speaker z-norm</td>
-<td>Ch. 5 ASR+X; Ch. 14 eval</td>
+<td>Ch. 4 ASR+X; Ch. 14 eval</td>
 </tr>
 <tr>
 <td><strong>Multi-hop reasoning, long CoT &amp; streaming thinking</strong></td>
@@ -1945,7 +1944,7 @@ $$</p>
 <td><strong>Hallucination diagnosis &amp; training-free steering</strong></td>
 <td>Ridge probes + LatentLens / Sun et al. (<code>2611.25789</code>) + AudioSAE + SARSteer</td>
 <td>Patch causally before intervening; preserve residual for SAE/orthogonal steering</td>
-<td>Ch. 5 Whisper loops; Ch. 17 safety</td>
+<td>Ch. 4 Whisper loops; Ch. 17 safety</td>
 </tr>
 </tbody>
 </table></div>
@@ -2600,10 +2599,10 @@ $$</p>
 <li><strong>Mechanistic Interpretability, AudioSAE &amp; Steering</strong>: Pasad, A. et al. (2021/2022), <em>Layer-wise Analysis of Self-Supervised Speech Representations</em> (<a href="https://arxiv.org/abs/2107.04734">arXiv:2107.04734</a>, <a href="https://arxiv.org/abs/2211.03929">arXiv:2211.03929</a>); Glazer, N. et al. (2025), <em>Beyond Transcription: Mechanistic Interpretability in ASR</em> (<a href="https://arxiv.org/abs/2508.15882">arXiv:2508.15882</a>); Ma, Y. et al. (2025), <em>Mechanistic Interpretability of LoRA-adapted Whisper for SER</em> (<a href="https://arxiv.org/abs/2509.08454">arXiv:2509.08454</a>); Mariotte, T. et al. (2025), <em>Sparse Autoencoders Make Audio Foundation Models more Explainable</em> (<a href="https://arxiv.org/abs/2509.24793">arXiv:2509.24793</a>); Lin, W. et al. (2025), <em>SARSteer</em> (<a href="https://arxiv.org/abs/2510.17633">arXiv:2510.17633</a>); Huang, T. et al. (2025), <em>Rebellion</em> (<a href="https://arxiv.org/abs/2511.09682">arXiv:2511.09682</a>); Krojer, B. et al. (2026), <em>LatentLens</em> (<a href="https://arxiv.org/abs/2602.00462">arXiv:2602.00462</a>); Sun, T., Lv, M., Yu, C. et al. (2026), <em>From Attention to Semantics: Detecting and Mitigating Sound Event Hallucinations in Large Audio-Language Models</em> (<a href="https://arxiv.org/abs/2611.25789">arXiv:2611.25789</a>); Maghsoudi, M., Mishra, A. et al. (2026), <em>Causal Subspaces in Brain-to-Speech Decoders</em> (<a href="https://arxiv.org/abs/2602.01247">arXiv:2602.01247</a>, <a href="https://arxiv.org/abs/2609.31992">arXiv:2609.31992</a>); Aparin, G. et al. (2026), <em>AudioSAE</em> (<a href="https://arxiv.org/abs/2602.05027">arXiv:2602.05027</a>) &amp; <em>Whisper Hallucination Steering</em> (<a href="https://arxiv.org/abs/2606.07473">arXiv:2606.07473</a>); Pluth, D. et al. (2026), <em>Interpretability of Whisper Encodings Using SAEs</em> (<a href="https://arxiv.org/abs/2605.12225">arXiv:2605.12225</a>); Lin, T.-E., &amp; Lee, H.-Y. (2026), <em>Steering Where to Listen</em> (<a href="https://arxiv.org/abs/2606.11400">arXiv:2606.11400</a>).</li>
 </ol>
     </div>
-    <nav class="pager" aria-label="Chapter Pagination"><a href="06_tts-speech-generation.html">← Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation →</a></nav>
+    <nav class="pager" aria-label="Chapter Pagination"><a href="06_multistream-omni-architectures.html">← Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4d011fa3ada9</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>3cdbf1bf7d35</code></div>
     </footer>
   </main>
   </div>

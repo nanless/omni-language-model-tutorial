@@ -11,7 +11,7 @@
 > - 🌱 **First-Pass Core**: [§7.1](#sec-7-1) CLAP contrastive alignment, [§7.2.1–§7.2.3](#sec-7-2-1) four LALM milestones and three blind spots, [§7.3.1](#sec-7-3-1)/[§7.3.3](#sec-7-3-3) emotion physics and text-shortcut traps, [§7.4.1–§7.4.3](#sec-7-4-1) acoustic CoT inverted scaling, and [§7.6](#sec-7-6) failure boundaries and selection matrix.
 > - 🔬 **Second-Pass Advanced & Lineages**: §7.4.4–§7.4.5 long-horizon multi-hop and test-time compute, §7.5 `[★★]` mechanistic interpretability and AudioSAE, collapsed reading lists in each section, and [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md).
 
-Chapters 5 and 6 examined converting speech into text and generating speech from text. Yet the real auditory world extends far beyond clean read speech: a single ten-second clip may layer an approaching siren, a speaker's restrained scoff, and intensifying rain. Collapsing such a scene through ASR into plain text erases sarcastic intonation, physical causality, and exact event ordering at the text bottleneck.
+Chapters 4 and 5 examined converting speech into text and generating speech from text. Yet the real auditory world extends far beyond clean read speech: a single ten-second clip may layer an approaching siren, a speaker's restrained scoff, and intensifying rain. Collapsing such a scene through ASR into plain text erases sarcastic intonation, physical causality, and exact event ordering at the text bottleneck.
 
 This chapter builds general audio intelligence across four progressive layers. We begin with general acoustic perception and symmetric contrastive language-audio pretraining (CLAP); next dissect Large Audio-Language Models (LALMs) for captioning, QA, and their temporal blind spots; then examine speech emotion recognition (SER), paralinguistic physics, and cross-corpus failures; and subsequently diagnose "inverted scaling" in audio chain-of-thought reasoning. Finally, the advanced track opens the black box using linear probes, causal patching, and AudioSAE to trace internal auditory circuits and hallucination pathways.
 
@@ -190,7 +190,7 @@ Early pioneers (**LTU / LTU-AS** and **Pengi**) established the end-to-end "audi
 3. **Audio Flamingo 3 & AF-Next (`arXiv:2507.08128`, `2604.10905`) — 30-minute long audio and temporal grounding**. Evolving from sliding-window CLAP to unified single-tower **AF-Whisper + lightweight MLP**, **AF-Next** extends continuous comprehension to **30 minutes** with timestamp-anchored **Temporal Audio CoT** (note its noncommercial weights license `L12`; see Chapter 14 for commercial auditing).
 4. **Anti-forgetting & efficient 5 Hz open tracks (DeSTA2.5-Audio, MiDashengLM-7B, Fun-Audio-Chat)**. **DeSTA2.5-Audio** (`2507.02768`) lets the base LLM self-generate 5M `DeSTA-AQA5M` alignment targets to help preserve text reasoning. **MiDashengLM-7B** (`2508.03983`, Apache-2.0) downsamples audio tokens to 5 Hz and speeds up first-token generation by up to `4x` over Qwen2.5-Omni-7B. In Table 13 throughput is `3.2x` at equal batch size 8. The 20.2x figure compares batch sizes 512 and 8. Meanwhile, **Fun-Audio-Chat** (`2512.20156`, Apache-2.0) uses 5 Hz dual-resolution tokens for high-efficiency audio QA and voice chat.
 
-Full backbone architectures for **Kimi-Audio**, **Mistral Voxtral** (40-min window), **Qwen3.5-Omni** (256K hybrid MoE), and **MiMo-Audio** reside in Chapter 4. For local recipes covering additional models (`GAMA`, `MiDashengLM-Gen/Spatial`) plus the complete 20+ model selection matrix and license ledger, consult [`HB-02`](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) and [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md); the milestone card below summarizes the main text:
+Full backbone architectures for **Kimi-Audio**, **Mistral Voxtral** (40-min window), **Qwen3.5-Omni** (256K hybrid MoE), and **MiMo-Audio** reside in Chapter 6. For local recipes covering additional models (`GAMA`, `MiDashengLM-Gen/Spatial`) plus the complete 20+ model selection matrix and license ledger, consult [`HB-02`](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) and [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md); the milestone card below summarizes the main text:
 
 | Milestone Track | Representative Systems (Access) | Core Front-End & Adapter | Key Engineering Bottleneck Solved |
 |---|---|---|---|
@@ -329,7 +329,7 @@ Speech emotion understanding has shifted decisively from handcrafted OpenSMILE f
 <details>
 <summary>📚 Further Reading: General Omni Models with Native Emotion and Paralinguistic Tags</summary>
 
-General omni models—including Qwen2-Audio (`arXiv:2407.10759`), SenseVoice (`arXiv:2407.04051`), OSUM (`arXiv:2501.13306`), and Step-Audio (`arXiv:2502.11946`)—likewise incorporate emotion, gender, age, laughter, and crying tags natively (their primary backbones and ASR details reside in Chapters 4 and 5).
+General omni models—including Qwen2-Audio (`arXiv:2407.10759`), SenseVoice (`arXiv:2407.04051`), OSUM (`arXiv:2501.13306`), and Step-Audio (`arXiv:2502.11946`)—likewise incorporate emotion, gender, age, laughter, and crying tags natively (their primary backbones and ASR details reside in Chapters 6 and 4).
 
 See [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) for the full omni backbone deployment matrix.
 </details>
@@ -794,9 +794,9 @@ Audit audio understanding, emotion, reasoning, and mechanistic steering modules 
 |---|---|---|---|
 | **Zero-shot retrieval, tagging & generative scoring** | LAION-CLAP / MS-CLAP | Large negative batches + clamped learnable temperature; fine prompts for confusable classes | Ch. 8 generative reranking |
 | **Open audio captioning & long-form QA (up to 30 min)** | Audio Flamingo Next (NC) / MiDashengLM-7B (Apache-2.0) / Qwen3-Omni-Captioner / Fun-Audio-Chat | Retain $\ge 12.5\ \mathrm{Hz}$ frame rate + timestamp tokens; avoid NC weights `L12` commercially | Ch. 2 adapters; Ch. 14 boards |
-| **Speech emotion recognition & sarcasm understanding** | emotion2vec+ (features) + SECap / Emotion-LLaMA v2 / Omni-Emotion | Track UA & Macro-F1 jointly; enforce deployment speaker z-norm | Ch. 5 ASR+X; Ch. 14 eval |
+| **Speech emotion recognition & sarcasm understanding** | emotion2vec+ (features) + SECap / Emotion-LLaMA v2 / Omni-Emotion | Track UA & Macro-F1 jointly; enforce deployment speaker z-norm | Ch. 4 ASR+X; Ch. 14 eval |
 | **Multi-hop reasoning, long CoT & streaming thinking** | Step-Audio-R1 / R1.5 / Audio-R1 / StepAudio 3 Realtime / Gemini 4 Live | Use MGRD, counterfactual verification, or tool zoom-in; Dual-Brain or `thinking_level` live | Chapters 11–12 for duplex dialogue and tools, Chapter 10 §10.4–10.5 for training |
-| **Hallucination diagnosis & training-free steering** | Ridge probes + LatentLens / Sun et al. (`2611.25789`) + AudioSAE + SARSteer | Patch causally before intervening; preserve residual for SAE/orthogonal steering | Ch. 5 Whisper loops; Ch. 17 safety |
+| **Hallucination diagnosis & training-free steering** | Ridge probes + LatentLens / Sun et al. (`2611.25789`) + AudioSAE + SARSteer | Patch causally before intervening; preserve residual for SAE/orthogonal steering | Ch. 4 Whisper loops; Ch. 17 safety |
 
 <a name="sec-7-6-3"></a>
 

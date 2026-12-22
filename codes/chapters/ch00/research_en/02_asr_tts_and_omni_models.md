@@ -2,11 +2,11 @@
 
 🌐 [简体中文](../research/02_asr_tts_and_omni_models.md) ｜ **English**
 
-> **Handbook Scope**: Companion to [Chapter 5](../../../../chapters_en/05_asr-translation-speaker.md), [Chapter 6](../../../../chapters_en/06_tts-speech-generation.md), [Chapter 7](../../../../chapters_en/07_audio-understanding-reasoning.md), and [Chapter 8](../../../../chapters_en/08_music-sfx-av-generation.md), structured in four progressive steps—**20-line CPU Hello-World → line-by-line streaming ASR, projector & Thinker–Talker source anatomy → critical flag red-line table → hardware-tiered eight-task recipes & postponed model-lineage dictionary**—so beginners run a faster-than-real-time speech model on a laptop before scaling up to single-24 GiB and multi-80 GiB omni inference.
+> **Handbook Scope**: Companion to [Chapter 4](../../../../chapters_en/04_asr-translation-speaker.md), [Chapter 5](../../../../chapters_en/05_tts-speech-generation.md), [Chapter 7](../../../../chapters_en/07_audio-understanding-reasoning.md), and [Chapter 8](../../../../chapters_en/08_music-sfx-av-generation.md), structured in four progressive steps—**20-line CPU Hello-World → line-by-line streaming ASR, projector & Thinker–Talker source anatomy → critical flag red-line table → hardware-tiered eight-task recipes & postponed model-lineage dictionary**—so beginners run a faster-than-real-time speech model on a laptop before scaling up to single-24 GiB and multi-80 GiB omni inference.
 >
 > **Evidence Badges & Canonical Sources**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**; upstream licenses align with [`SOURCES.lock.json`](../SOURCES.lock.json), while exhaustive quantitative matrices live canonically in [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) (`HB-06`).
 >
-> **Layer-2 Back-Links**: This handbook pairs with the main textbook chapters—see [Chapter 5 §5.1.5 / §5.4.3](../../../../chapters_en/05_asr-translation-speaker.md#sec-5-1-5) for ASR lineage and multi-talker transcription, and [Chapter 6 §6.1.2 / §6.4.3](../../../../chapters_en/06_tts-speech-generation.md) for TTS and omni-modal speech generation.
+> **Layer-2 Back-Links**: This handbook pairs with the main textbook chapters—see [Chapter 4 §4.1.5 / §4.4.3](../../../../chapters_en/04_asr-translation-speaker.md#sec-4-1-5) for ASR lineage and multi-talker transcription, and [Chapter 5 §5.1.2 / §5.4.3](../../../../chapters_en/05_tts-speech-generation.md) for TTS and omni-modal speech generation.
 
 ---
 
@@ -157,7 +157,7 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
     return cross_attn(q, x_win, x_win).reshape(b, n_win, q.shape[-1])
 ```
 
-Four locally source-verified streaming ASR codebases (contrasted with adaptive wait-when-uncertain `X2Streaming-ASR`, `arXiv:2609.08672`) are distilled below alongside Chapter 5 [Figure 28](../../../../figures_en/fig28_ch05_post_asr_stabilizer.png) and [Figure 105](../../../../figures_en/fig105_concept_rnnt_lattice_stabilizer.png):
+Four locally source-verified streaming ASR codebases (contrasted with adaptive wait-when-uncertain `X2Streaming-ASR`, `arXiv:2609.08672`) are distilled below alongside Chapter 4 [Figure 28](../../../../figures_en/fig28_ch05_post_asr_stabilizer.png) and [Figure 105](../../../../figures_en/fig105_concept_rnnt_lattice_stabilizer.png):
 
 | Local Repo | Paradigm & Key Source Files | Chunking, Endpointing & Anti-Flicker Mechanisms | Measured Latency & Accuracy Profile |
 | :--- | :--- | :--- | :--- |
@@ -483,7 +483,7 @@ print(requests.post("http://localhost:8000/v1/chat/completions", json=payload, t
 
 Match the language before the device and precision. [TranscribePsy2](https://huggingface.co/blog/qvac/transcribepsy2) covers 25 European languages in its 0.6B version and eight in 250M-EU-sub. Compare latency and word error rate on their shared languages and the same device, then account for missing coverage. [Phonon](https://huggingface.co/blog/phonon-15-languages) now supports 15 languages for on-device synthesis. Round-trip ASR errors probe intelligibility. Use paired listening to judge expression.
 
-### 5.1 Open ASR 2026 Pareto Frontier & Speaker Diarization (Ch. 5, `[B-Official Docs & Paper]`)
+### 5.1 Open ASR 2026 Pareto Frontier & Speaker Diarization (Ch. 4, `[B-Official Docs & Paper]`)
 
 | Model / Repository | Official Source & Verified Paper | Code License | Weight License | Architecture, Metrics & Commercial Notes |
 | :--- | :--- | :--- | :--- | :--- |
@@ -497,7 +497,7 @@ Match the language before the device and precision. [TranscribePsy2](https://hug
 | **Streaming Sortformer v2 / v2.1** | [NVIDIA/NeMo](https://github.com/NVIDIA/NeMo)<br>`arXiv:2507.18446` (Granary `2505.13404` ecosystem) | Apache-2.0 | **v2: CC-BY-4.0**<br>**v2.1: NVIDIA Open Model Lic** | **License correction**: Both v2 and v2.1 allow **commercial use** (only offline v1 `2409.06656` was CC-BY-NC-4.0); >200× RTFx streaming |
 | **pyannote.audio, DiariZen & EEND** | [pyannote/pyannote-audio](https://github.com/pyannote/pyannote-audio) (`1911.01255`)<br>[BUTSpeechFIT/DiariZen](https://github.com/BUTSpeechFIT/DiariZen) (`2409.09408`) | MIT / Apache-2.0 | **pyannote 3.1: MIT**<br>**community-1: CC-BY-4.0** | **License correction**: Both `3.1` and `community-1` are HF-gated yet **commercially permissible** (not NC); `DiariZen` fuses WavLM + EEND (`1909.05952`) |
 
-### 5.2 Omni-Modal & Audio Understanding / Reasoning LMs (Ch. 4, 7, 10, 11, `[B-Official Docs & Paper]`)
+### 5.2 Omni-Modal & Audio Understanding / Reasoning LMs (Ch. 6, 7, 10, 11, `[B-Official Docs & Paper]`)
 
 | Model / Repository | Official Source & Verified Paper | Code License | Weight License | Architecture, Metrics & Commercial Notes |
 | :--- | :--- | :--- | :--- | :--- |
@@ -509,7 +509,7 @@ Match the language before the device and precision. [TranscribePsy2](https://hug
 | **LFM2 / LFM2.5 / LFM3-Audio** | [Liquid4All/liquid-audio](https://github.com/Liquid4All/liquid-audio)<br>`arXiv:2511.23404` | LFM Open Lic v1.0 | **LFM Open Lic v1.0 (10M USD revenue cap)** | Edge hybrid gated short-conv + GQA interleaved S2S (1.5B–2B + 74M `LiquidCodec`); free commercial only for orgs with **$\le$ 10M USD** annual revenue |
 | **Gemma 4 (Audio-Capable Subset)** | [google-deepmind/gemma](https://github.com/google-deepmind/gemma)<br>`arXiv:2607.02770` | Apache-2.0 | **Apache-2.0** | **Critical scope**: **ONLY `E2B`, `E4B`, and `12B Unified`** (encoder-free patches) support native audio; `26B-A4B` and `31B` are Vision+Text ONLY |
 
-### 5.3 TTS, Voice Conversion, V2A Foley & Music Generation Flagships (Ch. 6, 8, `[B-Official Docs & Paper]`)
+### 5.3 TTS, Voice Conversion, V2A Foley & Music Generation Flagships (Ch. 5, 8, `[B-Official Docs & Paper]`)
 
 | Model / Repository | Official Source & Verified Paper | Code License | Weight License | Architecture, Metrics & Commercial Notes |
 | :--- | :--- | :--- | :--- | :--- |
@@ -541,8 +541,8 @@ When comparing reproduction runs against those canonical tables, enforce four 20
 
 ### Further Navigation
 
-- **[Chapter 4: Multi-Stream Omni-Modal Architectures](../../../../chapters_en/04_multistream-omni-architectures.md)** & **[Chapter 5: Streaming ASR, Speech Translation & Diarization](../../../../chapters_en/05_asr-translation-speaker.md)**: Thinker–Talker and streaming ASR stabilizer alignment appear in [`fig28`](../../../../figures_en/fig28_ch05_post_asr_stabilizer.png) and [`fig105`](../../../../figures_en/fig105_concept_rnnt_lattice_stabilizer.png).
-- **[Chapter 6: Neural TTS, Zero-Shot Cloning & Flow Matching](../../../../chapters_en/06_tts-speech-generation.md)** & **[Chapter 8: Music, SFX, AV Generation & Separation](../../../../chapters_en/08_music-sfx-av-generation.md)**: Masked OT-CFM and Sway-CFG sampling paths are illustrated in [`fig147`](../../../../figures_en/fig147_concept_masked_otcfm_sway_cfg.png).
+- **[Chapter 6: Multi-Stream Omni-Modal Architectures](../../../../chapters_en/06_multistream-omni-architectures.md)** & **[Chapter 4: Streaming ASR, Speech Translation & Diarization](../../../../chapters_en/04_asr-translation-speaker.md)**: Thinker–Talker and streaming ASR stabilizer alignment appear in [`fig28`](../../../../figures_en/fig28_ch05_post_asr_stabilizer.png) and [`fig105`](../../../../figures_en/fig105_concept_rnnt_lattice_stabilizer.png).
+- **[Chapter 5: Neural TTS, Zero-Shot Cloning & Flow Matching](../../../../chapters_en/05_tts-speech-generation.md)** & **[Chapter 8: Music, SFX, AV Generation & Separation](../../../../chapters_en/08_music-sfx-av-generation.md)**: Masked OT-CFM and Sway-CFG sampling paths are illustrated in [`fig147`](../../../../figures_en/fig147_concept_masked_otcfm_sway_cfg.png).
 - **[Chapter 7: General Audio Understanding, Reasoning & Event Grounding](../../../../chapters_en/07_audio-understanding-reasoning.md)** & **[Chapter 16: Continuous Latent & Block-Diffusion Audio LMs](../../../../chapters_en/16_continuous-and-diffusion-audio-lm.md)**: Inverted scaling and MGRD appear in [`fig111`](../../../../figures_en/fig111_concept_inverted_scaling_mgrd.png), polyphonic counting blind spots in [`fig161`](../../../../figures_en/fig161_ch07_event_counting_polyphonic_blindspot.png), and block-diffusion KV masks in [`fig167`](../../../../figures_en/fig167_concept_block_diffusion_kv_masks.png).
 
 ---

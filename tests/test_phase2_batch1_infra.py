@@ -36,7 +36,7 @@ def _sha256_text(text: str) -> str:
 class TestLegacyRedirectsInfrastructure(unittest.TestCase):
     def test_active_and_staged_option_c_closure_match_blueprint(self) -> None:
         spec = lr.load_redirect_spec()
-        self.assertEqual(len(spec["active_redirects"]), 14)
+        self.assertEqual(len(spec["active_redirects"]), 17)
         self.assertEqual(spec["in_page_fragment_redirects"], {})
 
         staged = spec["staged_option_c_flattened"]

@@ -6,7 +6,7 @@
 
 第 5～7 章聚焦于语音识别、语音合成与音频理解推理。本章进入第二部分的收官篇——**音乐、音效、原生音视频生成与指令分离**。全章围绕一条统一的技术主线展开：为什么 2024～2026 年的非语音生成系统几乎全部从 U-Net 潜扩散转向基于 `AdaLN-Zero` 与最优传输条件流匹配（OT-CFM）的扩散变换器（DiT），以及这一连续生成底座如何进一步扩展到多分钟全曲结构、原生音视频联合扩散与双轨混音一致性分离。
 
-> **前置门槛与双轨阅读指引（首遍速通 vs. 二遍深挖）**：本章属于 **关卡 2b（Gate 2b）**，默认读者已掌握[第 0 章](00_math-foundations.md)的 STFT/梅尔谱与注意力/RoPE、[第 6 章 §6.2](06_tts-speech-generation.md#sec-6-2) 的 OT-CFM 直线流、Euler/中点积分与 CFG 基础，并了解第 3 章的连续 VAE 与神经编解码器。全部 16 道零 GPU 纯 NumPy 验证实验位于 [`chapter08_experiments.py`](../codes/chapters/ch08/chapter08_experiments.py)。
+> **前置门槛与双轨阅读指引（首遍速通 vs. 二遍深挖）**：本章属于 **关卡 2b（Gate 2b）**，默认读者已掌握[第 0 章](00_math-foundations.md)的 STFT/梅尔谱与注意力/RoPE、[第 5 章 §5.2](05_tts-speech-generation.md#sec-5-2) 的 OT-CFM 直线流、Euler/中点积分与 CFG 基础，并了解第 3 章的连续 VAE 与神经编解码器。全部 16 道零 GPU 纯 NumPy 验证实验位于 [`chapter08_experiments.py`](../codes/chapters/ch08/chapter08_experiments.py)。
 >
 > - **🌱 首遍主干必读**：§8.1（DiT AdaLN-Zero、$v$-预测与 Dual-CFG）、§8.2.1～§8.2.2（长时音乐帧率预算与全曲架构收敛）、§8.3.1～§8.3.3（音画同步容差窗口与 MMAudio/JAVG）、§8.4.2～§8.4.3（SAM Audio 提示分离与 SI-SDR）。
 > - **🔬 二遍进阶与谱系选读**：§8.2.3 `[★★ 进阶选读]` 符号对齐与混音母带、各节折叠的早期模型谱系，以及配套手册 [HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md) / [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
@@ -117,7 +117,7 @@ $$\begin{aligned}
 
 式 (8-3) 中，系数 $(\sigma_\tau,\alpha_\tau)$ 沿单位圆走过四分之一圈。潜空间中的轨迹由两个端点向量加权合成，只有它们相互正交且均为单位向量时才是同样的单位圆弧。逐项求导得到 $\dot{\mathbf{z}}_\tau = \tfrac{\pi}{2}(\cos(\tfrac{\pi}{2}\tau)\mathbf{z}_1 - \sin(\tfrac{\pi}{2}\tau)\mathbf{z}_0)$。
 
-**方案 B：最优传输条件流匹配（OT-CFM / Rectified Flow）**。AudioBox、TangoFlux、MMAudio、ACE-Step 与 SAM Audio 等系统均采用此路线。如[第 6 章 §6.2](06_tts-speech-generation.md#sec-6-2) 所示，OT-CFM 直接构造匀速直线插值与常速度目标：
+**方案 B：最优传输条件流匹配（OT-CFM / Rectified Flow）**。AudioBox、TangoFlux、MMAudio、ACE-Step 与 SAM Audio 等系统均采用此路线。如[第 5 章 §5.2](05_tts-speech-generation.md#sec-5-2) 所示，OT-CFM 直接构造匀速直线插值与常速度目标：
 
 $$\mathbf{z}_\tau = (1 - \tau)\mathbf{z}_0 + \tau \mathbf{z}_1, \qquad \mathbf{u}_\tau(\mathbf{z}_\tau \mid \mathbf{z}_0, \mathbf{z}_1) = \mathbf{z}_1 - \mathbf{z}_0, \qquad \mathcal{L}_{\mathrm{CFM}}(\theta) = \mathbb{E}_{\tau,\mathbf{z}_0,\mathbf{z}_1}\!\Big[\big\|\mathbf{v}_\theta(\mathbf{z}_\tau, \tau, \mathbf{c}) - (\mathbf{z}_1 - \mathbf{z}_0)\big\|_2^2\Big] \tag{8-5}$$
 
@@ -251,7 +251,7 @@ $$L_{\mathrm{seq}} = D \cdot f_r \cdot Q_{\mathrm{eff}} \tag{8-10}$$
 
 代入四套主流音乐编解码帧率手算：
 
-- **MusicGen（$50\ \mathrm{Hz} \times 4$ 码本）**：$240 \times 50 \times 4 = 48{,}000$ 个码元（采用第 4 章延迟模式可将主干步数压至 $12{,}003$ 步）；
+- **MusicGen（$50\ \mathrm{Hz} \times 4$ 码本）**：$240 \times 50 \times 4 = 48{,}000$ 个码元（采用第 6 章延迟模式可将主干步数压至 $12{,}003$ 步）；
 - **Stable Audio 2（$21.5\ \mathrm{Hz}$ 连续立体声 VAE）**：$240 \times 21.5 = 5{,}160$ 帧；
 - **HeartCodec（$12.5\ \mathrm{Hz}$ 低帧率高保真音乐编解码器）**：$240 \times 12.5 = 3{,}000$ 帧；
 - **DiffRhythm 2（$5\ \mathrm{Hz}$ 超压缩音乐 VAE）**：$240 \times 5 = 1{,}200$ 帧，相较 MusicGen 码元总数缩减 $40\times$。
@@ -288,7 +288,7 @@ $$\begin{aligned}
 #### 第一代奠基：器乐与可控条件（2023～2024）
 
 - **MusicLM**（Google, `arXiv:2301.11325`）：沿袭 AudioLM 三级层次自回归框架，借助 **MuLan** 音乐-文本联合嵌入桥接 w2v-BERT 语义 token 与 24 kHz SoundStream 声学 token，开启了文本生成长程器乐的先河。
-- **MusicGen 与 MAGNeT**（Meta, `arXiv:2306.05284` / `arXiv:2401.04577`）：MusicGen 用单阶段 Transformer 建模 32 kHz、4 码本 EnCodec 序列并提出**码本延迟模式**（详见第 4 章 §4.1）与色度图旋律引导；同门 **MAGNeT** 改用单阶段非自回归掩码预测，成为迈向并行扩散/流匹配的过渡桥梁。
+- **MusicGen 与 MAGNeT**（Meta, `arXiv:2306.05284` / `arXiv:2401.04577`）：MusicGen 用单阶段 Transformer 建模 32 kHz、4 码本 EnCodec 序列并提出**码本延迟模式**（详见第 6 章 §6.1）与色度图旋律引导；同门 **MAGNeT** 改用单阶段非自回归掩码预测，成为迈向并行扩散/流匹配的过渡桥梁。
 - **JASCO**（Meta, `arXiv:2406.10970`）与 **Stable Audio 2**（Stability AI, `arXiv:2404.10301`）：JASCO 在连续 EnCodec 潜空间用 CFM 联合注入和弦、旋律与鼓点轨道；Stable Audio 2 在 $21.5\ \mathrm{Hz}$ 的 VAE 潜序列上用带时长条件的 DiT 生成立体声音乐，最长 4 分 45 秒。
 
 #### 第二代全曲浪潮：一个解剖锚点看懂混合 LM–DiT（2025～2026）
@@ -629,7 +629,7 @@ $$\mathbf{x}_1 = \bigl[\mathbf{z}_{\mathrm{tgt}} \;\|\; \mathbf{z}_{\mathrm{res}
 
 #### 3. 模型规格、时间调制与辅助声音事件检测（AED）对齐损失
 
-> **跨章缩写消歧（必读！）**：本小节的 **`AED`** 是原论文使用的 **Audio Event Detection（声音事件检测，与第 7 章 §7.1 所讲的声学事件检测 SED 同义）**，用于识别每一帧里出现了什么声音事件；它**完全不同于**第 5 章 ASR 语境里的 **Attention-based Encoder–Decoder（注意力编解码器，亦简称 AED）**。初学者看到“冻结 AED 教师”时，切记把它读作“冻结的声音事件检测教师网络”，而非 Whisper 式转写编解码器。
+> **跨章缩写消歧（必读！）**：本小节的 **`AED`** 是原论文使用的 **Audio Event Detection（声音事件检测，与第 7 章 §7.1 所讲的声学事件检测 SED 同义）**，用于识别每一帧里出现了什么声音事件；它**完全不同于**第 4 章 ASR 语境里的 **Attention-based Encoder–Decoder（注意力编解码器，亦简称 AED）**。初学者看到“冻结 AED 教师”时，切记把它读作“冻结的声音事件检测教师网络”，而非 Whisper 式转写编解码器。
 
 SAM Audio 开源了三档流匹配 DiT 主干（仅计 DiT 参数，视觉提示用 **PE**，`PE-AV` 仅用于裁判 `SAJ`）：**`sam-audio-small`**（约 500M，12 层，隐藏维 `1536`，第 2 块对齐）、**`sam-audio-base`**（约 1B，16 层，隐藏维 `2048`，第 4 块对齐）与 **`sam-audio-large`**（约 3B，22 层，隐藏维 `2816`，第 6 块对齐）。据原论文 Table 8，三档隐藏维已公开，但注意力头数、$\lambda_{\mathrm{aux}}$ 与外部 AED 教师 checkpoint 仍未公开。
 

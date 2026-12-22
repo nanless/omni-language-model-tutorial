@@ -1,17 +1,17 @@
-# Chapter 4: Multi-Stream Autoregressive & Omni Architectures
+# Chapter 6: Multi-Stream Autoregressive & Omni Architectures
 
-🌐 [简体中文](../chapters/04_multistream-omni-architectures.md) ｜ **English**
+🌐 [简体中文](../chapters/06_multistream-omni-architectures.md) ｜ **English**
 
 Picture a live audio-video conversation. A camera streams two visual frames per second, a microphone streams dozens of acoustic tokens per second, and the user speaks at roughly three to four text tokens per second. The model must read tone of voice and visual context, reply within two to three hundred milliseconds with reasoned text and natural speech, and never lose text intelligence just because it learned to talk.
 
-Chapters 2 and 3 showed how waveforms compress into continuous features or discrete codebooks. This chapter closes Part I with **multi-stream autoregressive and omni-modal backbones**, tackling four structural questions: how multi-codebook streams factorize, why single-stream interleaving creates vocabulary competition, how decoupled Thinker–Talker systems with 3D TMRoPE eliminate the "speech tax" and audio-visual drift, and how open and commercial flagships balance sparse MoE, hybrid linear attention, and long contexts.
+Chapters 2 through 5 have placed every single-modality building block in your hands: Chapters 2–3 compressed raw waveforms into SSL features and multi-codebook RVQ tokens, [Chapter 4](04_asr-translation-speaker.md) solved single-stream listening (Whisper / SenseVoice continuous encoders, CTC/AED, and LLM-ASR), and [Chapter 5](05_tts-speech-generation.md) solved single-stream speaking (CosyVoice / Step-Audio discrete token streams and 1D `OT-CFM` flow-matching decoders). Now we fuse listening and speaking into one brain—**multi-stream autoregressive and unified omni-modal backbones**—tackling four structural questions: how multi-codebook streams factorize across time and depth, why single-stream speech-text interleaving triggers vocabulary softmax competition, how decoupled Thinker–Talker dual systems with `3D TMRoPE` eliminate both the "speech intelligence tax" and audio-visual drift, and how 2025–2026 open and commercial flagships balance sparse MoE, hybrid linear attention, and long contexts.
 
-> **Prerequisites & Hands-On Resources**: Review Chapter 0 (GQA, KV cache, 1D RoPE) and Chapter 3 (RVQ matrices) before starting. First-pass readers may skip subsections marked `[★★ Advanced]`. Pure-NumPy zero-GPU verification lives in [`chapter04_experiments.py`](../codes/chapters/ch04/chapter04_experiments.py), interactive visualizations in **[Lab 2: Multi-Stream Delay Pattern & 3D TMRoPE](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en)**, and codebook-alignment listening clips in [`MANIFEST.json`](../codes/chapters/ch04/audio/MANIFEST.json).
+> **Prerequisites & Hands-On Resources**: Complete Chapter 0 (GQA, KV cache, 1D RoPE), [Chapter 3](03_neural-codecs-tokenizers.md) (RVQ matrices), and the single-stream ASR & TTS foundations in [Chapter 4](04_asr-translation-speaker.md) and [Chapter 5](05_tts-speech-generation.md) first so every Whisper front-end, CosyVoice / Step-Audio chunked flow-matching decoder, and causal Code2Wav upsampler in this chapter builds on familiar ground. First-pass readers may skip subsections marked `[★★ Advanced]`. Pure-NumPy zero-GPU verification lives in frozen package [`chapter04_experiments.py`](../codes/chapters/ch04/chapter04_experiments.py) (accepting both canonical IDs `E06-01..E06-18` and legacy aliases `E04-01..E04-18`), interactive visualizations in **[Lab 2: Multi-Stream Delay Pattern & 3D TMRoPE](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en)**, and codebook-alignment listening clips in [`MANIFEST.json`](../codes/chapters/ch04/audio/MANIFEST.json).
 >
 > **Dual-Track Reading Roadmap (Core First, Frontier Second)**:
 >
-> - **🌱 First-Pass Core**: §4.1–§4.4.2, §4.5–§4.6 (multi-codebook factorization, single-stream interleaving, Thinker–Talker + 3D TMRoPE, and sparse MoE).
-> - **🔬 Second-Pass Advanced & Frontier**: §4.4.3 `[★★]` 3:1 Gated DeltaNet & ARIA, §4.4.4 `[★★]` MiMo-Audio, and collapsible early-exploration notes.
+> - **🌱 First-Pass Core**: §6.1–§6.4.2, §6.5–§6.6 (multi-codebook factorization, single-stream interleaving, Thinker–Talker + 3D TMRoPE, and sparse MoE).
+> - **🔬 Second-Pass Advanced & Frontier**: §6.4.3 `[★★]` 3:1 Gated DeltaNet & ARIA, §6.4.4 `[★★]` MiMo-Audio, and collapsible early-exploration notes.
 
 > **Companion Handbooks & Browser Labs**: Consult [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) for Thinker–Talker and omni flagship source anatomy plus four-layer licenses, [HB-04](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md) for streaming multi-stream inference and `MiniCPM-o 4.5` / `llama.cpp-omni` runtime stacks, and [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en) to step through Flatten, Parallel, Delay Pattern, and the 3D `TMRoPE` clock grid.
 
@@ -19,32 +19,32 @@ Chapters 2 and 3 showed how waveforms compress into continuous features or discr
 
 | Chapter Highlight | Equations | Figures | Experiments / Exercises |
 |---|---|---|---|
-| Multi-Stream AR: Flatten, Parallel, Delay & RQ-Transformer ([§4.1](#sec-4-1)) | Eq. (4-1)–Eq. (4-10) | Fig. 20, Fig. 101 | [`E04-01`](#e04-01)–[`E04-05`](#e04-05) |
-| Interleaved Speech-Text AR, Inner Monologue & Softmax Leak ([§4.2](#sec-4-2)) | Eq. (4-11)–Eq. (4-16) | Fig. 146 | [`E04-06`](#e04-06)–[`E04-08`](#e04-08) |
-| Thinker–Talker Decoupling & 3D Time-Aligned TMRoPE ([§4.3](#sec-4-3)) | Eq. (4-17)–Eq. (4-23) | Fig. 102, Fig. 21, Fig. 103 | [`E04-09`](#e04-09)–[`E04-12`](#e04-12) |
-| Sparse MoE, Gated DeltaNet & Flagship Omni Trade-Offs ([§4.4–§4.5](#sec-4-4)) | Eq. (4-24)–Eq. (4-33) | Fig. 152, Fig. 22, Fig. 23, Fig. 24 | [`E04-13`](#e04-13)–[`E04-18`](#e04-18) |
+| Multi-Stream AR: Flatten, Parallel, Delay & RQ-Transformer ([§6.1](#sec-6-1)) | Eq. (6-1)–Eq. (6-10) | Fig. 20, Fig. 101 | [`E06-01`](#e06-01)–[`E06-05`](#e06-05) |
+| Interleaved Speech-Text AR, Inner Monologue & Softmax Leak ([§6.2](#sec-6-2)) | Eq. (6-11)–Eq. (6-16) | Fig. 146 | [`E06-06`](#e06-06)–[`E06-08`](#e06-08) |
+| Thinker–Talker Decoupling & 3D Time-Aligned TMRoPE ([§6.3](#sec-6-3)) | Eq. (6-17)–Eq. (6-23) | Fig. 102, Fig. 21, Fig. 103 | [`E06-09`](#e06-09)–[`E06-12`](#e06-12) |
+| Sparse MoE, Gated DeltaNet & Flagship Omni Trade-Offs ([§6.4–§6.5](#sec-6-4)) | Eq. (6-24)–Eq. (6-33) | Fig. 152, Fig. 22, Fig. 23, Fig. 24 | [`E06-13`](#e06-13)–[`E06-18`](#e06-18) |
 
 ---
 
-<a name="sec-4-1"></a>
+<a name="sec-6-1"></a>
 
-## 4.1 Multi-Stream Autoregressive Factorization: Flattening, Parallel, Delay Pattern, and RQ-Transformer
+## 6.1 Multi-Stream Autoregressive Factorization: Flattening, Parallel, Delay Pattern, and RQ-Transformer
 
 After RVQ or Split-RVQ encoding (Chapter 3), a $D$-second audio clip is no longer a 1D chain like text, but a 2D discrete integer matrix:
 
-$$\mathbf{C} \in \prod_{q=1}^{Q}\{1,\dots,V_q\}^{T_a}, \qquad T_a = \lfloor f_r D \rfloor \tag{4-1}$$
+$$\mathbf{C} \in \prod_{q=1}^{Q}\{1,\dots,V_q\}^{T_a}, \qquad T_a = \lfloor f_r D \rfloor \tag{6-1}$$
 
 Throughout this section we use **1-based codebook and frame indices** matching Figure 101 identically: $t \in \{1,\dots,T_a\}$ indexes frames at rate $f_r$, while $q \in \{1,\dots,Q\}$ (`CB1..CBQ`) indexes coarse-to-fine codebooks (`CB1` carries semantics or coarse structure; $V_q$ is vocabulary size). Under Appendix A's cross-repo axis rule (`N9`), derivations order batched code grids logically as `(B, T_a, Q)`, whereas PyTorch codecs such as EnCodec, Mimi, and MusicGen store them channel-first as `(B, Q, T_a)`—transpose the last two axes when translating equations to code.
 
 To unify all single-stage multi-codebook autoregressive schemes, Copet et al. in MusicGen (`arXiv:2306.05284`) define a **Pattern Map** $\mathcal{P}:\{1,\dots,S\} \to 2^{\{1,\dots,T_a\}\times\{1,\dots,Q\}}$ specifying which $(t,q)$ cells are predicted together at step $s$:
 
-$$P(\mathbf{C}) = \prod_{s=1}^{S} \prod_{(t,q)\in\mathcal{P}(s)} P_{\theta}\!\left(c_{t,q} \;\middle|\; \mathbf{C}_{\mathcal{P}(<s)}\right) \tag{4-2}$$
+$$P(\mathbf{C}) = \prod_{s=1}^{S} \prod_{(t,q)\in\mathcal{P}(s)} P_{\theta}\!\left(c_{t,q} \;\middle|\; \mathbf{C}_{\mathcal{P}(<s)}\right) \tag{6-2}$$
 
-Eq. (4-2) exposes the core tension of multi-stream modeling: emitting one code per step preserves exact dependencies yet stretches length $Q$-fold; emitting all $Q$ codes together maximizes speed yet assumes intra-frame independence, potentially affecting harmonic detail. Below we dissect flattening, parallel, delay pattern, and RQ-Transformer in turn.
+Eq. (6-2) exposes the core tension of multi-stream modeling: emitting one code per step preserves exact dependencies yet stretches length $Q$-fold; emitting all $Q$ codes together maximizes speed yet assumes intra-frame independence, potentially affecting harmonic detail. Below we dissect flattening, parallel, delay pattern, and RQ-Transformer in turn.
 
-<a name="sec-4-1-1"></a>
+<a name="sec-6-1-1"></a>
 
-### 4.1.1 Physical and Information-Theoretic Intuition: The Step-Coupling-Latency Trilemma
+### 6.1.1 Physical and Information-Theoretic Intuition: The Step-Coupling-Latency Trilemma
 
 Think of the $Q$ RVQ codebooks (`CB1..CBQ`) as a $Q$-piece chamber ensemble: the principal player (`CB1`) sets pitch and semantics on each beat, while players `CB2..CBQ` add residual harmonics.
 
@@ -53,9 +53,9 @@ Think of the $Q$ RVQ codebooks (`CB1..CBQ`) as a $Q$-piece chamber ensemble: the
 - **Delay Pattern**: Player `CBq` enters $q - 1$ beats after `CB1`—preserving coarse-to-fine causality at near-minimal steps, at the cost of waiting $Q - 1$ beats for the first full chord;
 - **RQ-Transformer**: A master conductor (Temporal trunk) sets each beat while a rapid micro-relay (Depth trunk) fires `CB1→CBQ` within the beat, keeping both global steps and first-frame latency low.
 
-<a name="sec-4-1-2"></a>
+<a name="sec-6-1-2"></a>
 
-### 4.1.2 Minimal Hand-Worked Example: $T_a=4,\ Q=4$ (`CB1..CB4`) Grid and Dual-Codebook Mutual Information Gap
+### 6.1.2 Minimal Hand-Worked Example: $T_a=4,\ Q=4$ (`CB1..CB4`) Grid and Dual-Codebook Mutual Information Gap
 
 Let us hand-work a miniature clip matching Figure 101 cell for cell: $T_a = 4$ frames, $Q = 4$ codebooks (`CB1..CB4`), and $f_r = 12.5\ \mathrm{Hz}$ ($80\ \mathrm{ms}$/frame):
 
@@ -79,14 +79,14 @@ Let us hand-work a miniature clip matching Figure 101 cell for cell: $T_a = 4$ f
 - Step $s=2$ input: $\mathbf{x}_2^{\mathrm{in}} = \mathbf{E}_1(c_{1,1}) + \mathbf{E}_2(\text{BOS}) + \mathbf{E}_3(\text{PAD}) + \mathbf{E}_4(\text{PAD})$ $\to$ emits $c_{2,1}$ and $c_{1,2}$ (note that `CB2` now sees $c_{1,1}$!);
 - Step $s=4$ input: summing $\mathbf{E}_1(c_{3,1}) + \mathbf{E}_2(c_{2,2}) + \mathbf{E}_3(c_{1,3}) + \mathbf{E}_4(\text{BOS})$ into **one $d_{\mathrm{llm}}$ vector** lets 4 parallel heads emit `(4,1), (3,2), (2,3), (1,4)`—completing all 4 layers of `t=1`!
 
-Now quantify the exact penalty of parallel independence on a $2 \times 2$ toy distribution (`E04-03`). Let intra-frame `CB1, CB2` $\in \{0, 1\}$ have joint probabilities $P(0,0) = P(1,1) = 0.45$ and $P(0,1) = P(1,0) = 0.05$, with uniform marginals $(0.5, 0.5)$:
+Now quantify the exact penalty of parallel independence on a $2 \times 2$ toy distribution (`E06-03`). Let intra-frame `CB1, CB2` $\in \{0, 1\}$ have joint probabilities $P(0,0) = P(1,1) = 0.45$ and $P(0,1) = P(1,0) = 0.05$, with uniform marginals $(0.5, 0.5)$:
 
 - **Exact coupled factorization** (Flatten, Delay, or RQ-Transformer): Fits $P(c_1)P(c_2\mid c_1)$ exactly, attaining joint entropy $H(c_1, c_2) = -2(0.45\ln 0.45 + 0.05\ln 0.05) \approx 1.018230\ \mathrm{nats}$ and perplexity $\mathrm{PPL}_{\mathrm{exact}} \approx 2.7683$.
 - **Parallel independent factorization**: Regardless of capacity, the best parallel head emits $0.25$ everywhere, hitting minimum cross-entropy $\ln 4 \approx 1.386294\ \mathrm{nats}$ ($\mathrm{PPL} = 4.0000$)—an irreducible penalty of $0.368064\ \mathrm{nats}$ ($0.5310\ \mathrm{bits}$).
 
-<a name="sec-4-1-3"></a>
+<a name="sec-6-1-3"></a>
 
-### 4.1.3 Zero-Skip Mathematical Derivation and Degenerate-Limit Checks
+### 6.1.3 Zero-Skip Mathematical Derivation and Degenerate-Limit Checks
 
 Below we derive exact factorizations, the mutual-information floor on parallel heads, and the causality criterion for generalized delay patterns.
 
@@ -94,7 +94,7 @@ Below we derive exact factorizations, the mutual-information floor on parallel h
 
 Flattening sets $s = (t-1)Q + q$ for $S_{\mathrm{flat}} = Q T_a$ total steps:
 
-$$P_{\mathrm{flat}}(\mathbf{C}) = \prod_{t=1}^{T_a} \prod_{q=1}^{Q} P_{\theta}\!\left(c_{t,q} \;\middle|\; \mathbf{C}_{<t},\, c_{t,1:q-1}\right), \qquad N_{\mathrm{attn}}^{\mathrm{flat}} = \frac{Q T_a(Q T_a + 1)}{2} \tag{4-3}$$
+$$P_{\mathrm{flat}}(\mathbf{C}) = \prod_{t=1}^{T_a} \prod_{q=1}^{Q} P_{\theta}\!\left(c_{t,q} \;\middle|\; \mathbf{C}_{<t},\, c_{t,1:q-1}\right), \qquad N_{\mathrm{attn}}^{\mathrm{flat}} = \frac{Q T_a(Q T_a + 1)}{2} \tag{6-3}$$
 
 For $T_a \gg 1$, global self-attention grows by $Q^2$ ($64\times$ at $Q=8$). Under parallel decoding $Q_1(c_{t,1})Q_2(c_{t,2})$, expanding the KL divergence from true joint distribution $P(c_{t,1}, c_{t,2})$ yields:
 
@@ -106,7 +106,7 @@ $$\begin{aligned}
 &\qquad + \sum_{c_2} P(c_2)\log\frac{P(c_2)}{Q_2(c_2)} \\
 &\quad = I(c_{t,1};\, c_{t,2}) + D_{\mathrm{KL}}\!\left(P(c_{t,1}) \,\|\, Q_1(c_{t,1})\right) + D_{\mathrm{KL}}\!\left(P(c_{t,2}) \,\|\, Q_2(c_{t,2})\right) \\
 &\quad \ge I(c_{t,1};\, c_{t,2})
-\end{aligned} \tag{4-4}$$
+\end{aligned} \tag{6-4}$$
 
 For a fixed shared history $H=h$, the two marginal KL terms vanish when the heads match the conditional marginals. Averaging the remaining gap over histories gives $I(C_1;C_2\mid H)=\sum_h P(h)I(C_1;C_2\mid H=h)$. The table above treats history as constant.
 
@@ -116,11 +116,11 @@ For a counterexample, let $H$ be a fair bit and $C_1=C_2=H$. Marginal mutual inf
 
 Assigning offset $\Delta_q \in \mathbb{Z}_{\ge 0}$ to codebook $q$ generates $(t, q)$ at step $s = t + \Delta_q$. Because frames end at $t = T_a$, the last emitted cell sits at $S_{\mathrm{delay}} = \max_{t,q}(t + \Delta_q) = T_a + \max_q \Delta_q$; likewise, frame $t = 1$ finishes its slowest layer at $s = 1 + \max_q \Delta_q$, giving total steps and frame-1 completion latency:
 
-$$S_{\mathrm{delay}} = T_a + \max_{1 \le q \le Q}\Delta_q, \qquad L_{\mathrm{delay}} = \frac{1 + \max_{1 \le q \le Q}\Delta_q}{f_r} \tag{4-5}$$
+$$S_{\mathrm{delay}} = T_a + \max_{1 \le q \le Q}\Delta_q, \qquad L_{\mathrm{delay}} = \frac{1 + \max_{1 \le q \le Q}\Delta_q}{f_r} \tag{6-5}$$
 
 Predicting $c_{t,q}$ can condition on coarser layer $c_{t,q'}$ ($q' < q$) if and only if offsets increase strictly:
 
-$$\Delta_{q'} < \Delta_q \quad \forall\, 1 \le q' < q \le Q \tag{4-6}$$
+$$\Delta_{q'} < \Delta_q \quad \forall\, 1 \le q' < q \le Q \tag{6-6}$$
 
 Inspecting the causal cone reveals a free lookahead bonus: at step $s = t + \Delta_q$, causal history $\{s' < s\}$ includes every pair $(t', q')$ with $t' + \Delta_{q'} < t + \Delta_q$, i.e., $t' \le t + (\Delta_q - \Delta_{q'}) - 1$. Whenever $\Delta_q - \Delta_{q'} \ge 2$, a finer layer predicting frame $t$ sees not only same-frame $c_{t,q'}$ but also **future-frame coarse codes** up to $t' = t + (\Delta_q - \Delta_{q'}) - 1 > t$—for instance, under linear delay, `CB4` at frame $t$ already sees `CB1` through frame $t + 2$ at zero extra step cost.
 
@@ -129,30 +129,30 @@ The minimal integer solution is MusicGen's linear delay $\Delta_q = q - 1$, givi
 $$\begin{aligned}
 P_{\mathrm{delay}}(\mathbf{C}) &= \prod_{s=1}^{T_a + Q - 1} \prod_{q=1}^{Q} P_{\theta}\!\left(c_{s-q+1,\,q} \;\middle|\; \{c_{s'-q'+1,\,q'}\}_{s' < s,\, 1 \le q' \le Q}\right), \\
 \mathbf{x}_s^{\mathrm{in}} &= \sum_{q=1}^{Q} \mathbf{E}_q\!\left(c_{s-q,\,q}\right) \in \mathbb{R}^{d_{\mathrm{llm}}}
-\end{aligned} \tag{4-7}$$
+\end{aligned} \tag{6-7}$$
 
-Out-of-bounds indices map to `<BOS>` / `<PAD>` embeddings. Degenerate check: $\Delta_q \equiv 0$ reduces to Parallel; $Q = 1$ merges all three into 1D autoregression. In `E04-01` ($8\ \mathrm{s}, 12.5\ \mathrm{Hz}, T_a=100, Q=8$), delay needs only $107$ steps vs. $800$ for Flatten ($1.80\%$ attention pairs), yet pushes frame-1 latency to $640\ \mathrm{ms}$.
+Out-of-bounds indices map to `<BOS>` / `<PAD>` embeddings. Degenerate check: $\Delta_q \equiv 0$ reduces to Parallel; $Q = 1$ merges all three into 1D autoregression. In `E06-01` ($8\ \mathrm{s}, 12.5\ \mathrm{Hz}, T_a=100, Q=8$), delay needs only $107$ steps vs. $800$ for Flatten ($1.80\%$ attention pairs), yet pushes frame-1 latency to $640\ \mathrm{ms}$.
 
 #### 3. RQ-Transformer (Temporal–Depth Hierarchy) and Acoustic Delay $\Delta_{\mathrm{ac}}$
 
 Waiting $640\ \mathrm{ms}$ at $Q = 8$ is too sluggish for full-duplex dialogue. **Moshi** (`arXiv:2410.00037`; duplex state machines in Chapter 11) splits temporal and intra-frame depth modeling across an **RQ-Transformer** paired with time-aligned **Inner Monologue** text tokens $W_t$:
 
 1. **Temporal Transformer (once per frame)**: Sums all $17$ previous-frame embeddings (1 text + 8 system + 8 user codes) into a 7B trunk:
-   $$\mathbf{e}_t^{\mathrm{in}} = \mathbf{E}_{\mathrm{txt}}(W_{t-1}) + \sum_{q=1}^{Q} \mathbf{E}_q^{(\mathrm{sys})}(\tilde{c}_{t-1,q}^{(\mathrm{sys})}) + \sum_{q=1}^{Q} \mathbf{E}_q^{(\mathrm{usr})}(\tilde{c}_{t-1,q}^{(\mathrm{usr})}), \qquad \mathbf{h}_t = \mathrm{TempTransformer}(\mathbf{e}_{1:t}^{\mathrm{in}}) \tag{4-8}$$
+   $$\mathbf{e}_t^{\mathrm{in}} = \mathbf{E}_{\mathrm{txt}}(W_{t-1}) + \sum_{q=1}^{Q} \mathbf{E}_q^{(\mathrm{sys})}(\tilde{c}_{t-1,q}^{(\mathrm{sys})}) + \sum_{q=1}^{Q} \mathbf{E}_q^{(\mathrm{usr})}(\tilde{c}_{t-1,q}^{(\mathrm{usr})}), \qquad \mathbf{h}_t = \mathrm{TempTransformer}(\mathbf{e}_{1:t}^{\mathrm{in}}) \tag{6-8}$$
 2. **Depth Transformer ($Q$ micro-steps per frame)**: Predicts Inner Monologue $W_t$ from $\mathbf{h}_t$, then runs a compact 6-layer depth network ($d_{\mathrm{dep}} = 1024$, separate weights $\mathbf{W}^{(q)}$ per depth slot) to decode all codebooks autoregressively:
-   $$P\!\left(W_t, \tilde{\mathbf{c}}_t \;\middle|\; \mathbf{h}_t\right) = P_{\mathrm{temp}}\!\left(W_t \;\middle|\; \mathbf{h}_t\right) \prod_{q=1}^{Q} P_{\mathrm{dep}}^{(q)}\!\left(\tilde{c}_{t,q} \;\middle|\; \mathbf{h}_t,\, W_t,\, \tilde{c}_{t,1:q-1}\right) \tag{4-9}$$
+   $$P\!\left(W_t, \tilde{\mathbf{c}}_t \;\middle|\; \mathbf{h}_t\right) = P_{\mathrm{temp}}\!\left(W_t \;\middle|\; \mathbf{h}_t\right) \prod_{q=1}^{Q} P_{\mathrm{dep}}^{(q)}\!\left(\tilde{c}_{t,q} \;\middle|\; \mathbf{h}_t,\, W_t,\, \tilde{c}_{t,1:q-1}\right) \tag{6-9}$$
 
 To ease deciding semantics and acoustics in the same instant, Moshi adds a small **Acoustic Delay** $\Delta_{\mathrm{ac}} \in \{1, 2\}$ shifting `CB2..CB8` uniformly:
 
-$$L_{\mathrm{RQ}} = \frac{1 + \Delta_{\mathrm{ac}}}{f_r} \tag{4-10}$$
+$$L_{\mathrm{RQ}} = \frac{1 + \Delta_{\mathrm{ac}}}{f_r} \tag{6-10}$$
 
 **Complete single-frame walkthrough at $t = 3$ ($\Delta_{\mathrm{ac}} = 1$)**: When beat $t = 3$ ($240\ \mathrm{ms}$) arrives, summing all $17$ prior embeddings feeds $1$ vector into the 7B Temporal Transformer to produce $\mathbf{h}_3$, which predicts Inner Monologue token $W_3$.
 
-Next, the 6-layer Depth Transformer executes $8$ rapid micro-steps inside the frame—emitting **frame 3's semantic code $c_{3,1}$ (`CB1`)**, followed by **frame 2's acoustic residuals $c_{2,2..8}$ (`CB2..CB8`)**. First-frame latency drops to $L_{\mathrm{RQ}} = (1 + 1) \times 80 = \mathbf{160\ \mathrm{ms}}$ ($480\ \mathrm{ms}$ faster than linear delay). Keep this motif in mind: §4.3.1's **Qwen3-Omni 5-layer MTP head** is a direct descendant of Moshi's Depth Transformer!
+Next, the 6-layer Depth Transformer executes $8$ rapid micro-steps inside the frame—emitting **frame 3's semantic code $c_{3,1}$ (`CB1`)**, followed by **frame 2's acoustic residuals $c_{2,2..8}$ (`CB2..CB8`)**. First-frame latency drops to $L_{\mathrm{RQ}} = (1 + 1) \times 80 = \mathbf{160\ \mathrm{ms}}$ ($480\ \mathrm{ms}$ faster than linear delay). Keep this motif in mind: §6.3.1's **Qwen3-Omni 5-layer MTP head** is a direct descendant of Moshi's Depth Transformer!
 
-Because the Depth Transformer runs fresh $Q$-micro-step causal attention strictly inside frame $t$ and discards its tiny $Q$-token state at frame end, it carries **zero cross-frame KV cache** ($O(1)$ across utterance length). Its true bottleneck is **weight-streaming bandwidth physics** (`E04-04`): 8 depth-specific weight sets expand a shared 6-layer stack from $75.50\ \mathrm{M}$ to $603.98\ \mathrm{M}$ parameters. In BF16 ($2\ \mathrm{B}$/param), reading $1.208\ \mathrm{GB}$ ($1.125\ \mathrm{GiB}$) every $80\ \mathrm{ms}$ frame consumes $1.208 \times 12.5 = \mathbf{15.1\ \mathrm{GB/s}}$ ($14.06\ \mathrm{GiB/s}$) per stream before touching the 7B Temporal trunk. Extending Moshi to vision, **MoshiVis** (`2503.15633`) freezes the PaliGemma image encoder and Moshi backbone, fusing vision via ~206M gated cross-attention adapters.
+Because the Depth Transformer runs fresh $Q$-micro-step causal attention strictly inside frame $t$ and discards its tiny $Q$-token state at frame end, it carries **zero cross-frame KV cache** ($O(1)$ across utterance length). Its true bottleneck is **weight-streaming bandwidth physics** (`E06-04`): 8 depth-specific weight sets expand a shared 6-layer stack from $75.50\ \mathrm{M}$ to $603.98\ \mathrm{M}$ parameters. In BF16 ($2\ \mathrm{B}$/param), reading $1.208\ \mathrm{GB}$ ($1.125\ \mathrm{GiB}$) every $80\ \mathrm{ms}$ frame consumes $1.208 \times 12.5 = \mathbf{15.1\ \mathrm{GB/s}}$ ($14.06\ \mathrm{GiB/s}$) per stream before touching the 7B Temporal trunk. Extending Moshi to vision, **MoshiVis** (`2503.15633`) freezes the PaliGemma image encoder and Moshi backbone, fusing vision via ~206M gated cross-attention adapters.
 
-The table below compares all five multi-codebook schemes at $T_a = 100,\ Q = 8,\ f_r = 12.5\ \mathrm{Hz}$ (`E04-01`, `E04-05`):
+The table below compares all five multi-codebook schemes at $T_a = 100,\ Q = 8,\ f_r = 12.5\ \mathrm{Hz}$ (`E06-01`, `E06-05`):
 
 | Factorization Scheme | Global Steps $S$ | Attn Pair Share | Intra-Frame Causal | Theoretical Frame-1 Lag | Primary Engineering Bottleneck |
 |---|---|---|---|---|---|
@@ -162,11 +162,11 @@ The table below compares all five multi-codebook schemes at $T_a = 100,\ Q = 8,\
 | **RQ-Transformer (Moshi)** | $100$ (+ depth steps) | $1.58\%$ | Yes | $160\ \mathrm{ms}$ ($\Delta_{\mathrm{ac}}=1$) | 8-slot depth weight bandwidth hotspot |
 | **Patch Grouping (MiMo $P=4$)** | $25$ | $0.10\%$ | Yes (in patch) | $320\ \mathrm{ms}$ ($160\ \mathrm{ms}$ @ 25 Hz) | Must buffer $P$ frames for first patch |
 
-Mapped back to §4.1.1's step–coupling–latency trilemma, all five schemes above navigate a 2D multi-codebook grid (patch grouping is detailed in §4.4.4). Section 4.2 introduces a fifth engineering axis—**single-stream speech–text interleaving**—which sidesteps the multi-codebook trilemma by compressing audio to 1–2 codebooks and trading codebook depth for serialized text–audio sequence length.
+Mapped back to §6.1.1's step–coupling–latency trilemma, all five schemes above navigate a 2D multi-codebook grid (patch grouping is detailed in §6.4.4). Section 6.2 introduces a fifth engineering axis—**single-stream speech–text interleaving**—which sidesteps the multi-codebook trilemma by compressing audio to 1–2 codebooks and trading codebook depth for serialized text–audio sequence length.
 
-<a name="sec-4-1-4"></a>
+<a name="sec-6-1-4"></a>
 
-### 4.1.4 Companion Figures, Multi-Stream Listening Comparison, and Lab 2 Guide
+### 6.1.4 Companion Figures, Multi-Stream Listening Comparison, and Lab 2 Guide
 
 Interactive tip: open **[Lab 2: Delay Pattern & 3D TMRoPE](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en)** to toggle Flatten / Parallel / Delay schedules live and watch the frame-1 completion line move with $Q$.
 
@@ -176,11 +176,11 @@ Interactive tip: open **[Lab 2: Delay Pattern & 3D TMRoPE](../assets/readme/lab/
 
 1. **Check linear step scaling in panel (a) ($12.5\ \mathrm{Hz}, Q=8$)**: Both axes are linear—at $60\ \mathrm{s}$, red Flatten shoots to **`6,000` steps**, while Delay (`757`) and Parallel/Moshi (`750`) differ by just $Q - 1 = 7$ steps and visually overlap along the bottom (**`7.9×`** fewer steps).
 2. **Read panel (b)'s fixed-$Q=8$ ($10\ \mathrm{s}$) scatter plot**: Log-scaled y-axis tracks quadratic attention FLOPs—Flatten sits high at `(80 ms, 64.0×)`, MusicGen Delay drops FLOPs to `1.1×` at `640 ms`, and Moshi RQ ($\Delta=1$) lands at `(160 ms, 1.0×)`.
-3. **Heed the open-ring "false champion" warning at lower-left**: `Qwen3 Talker+MTP` (§4.3) and `Parallel` overlap at `(80 ms, 1.0×)` (marked with an open ring), yet the red warning box flags that **Parallel breaks cross-codebook conditioning and degrades audio quality**—only intra-frame conditional MTP / Depth decoding genuinely occupies that sweet spot!
+3. **Heed the open-ring "false champion" warning at lower-left**: `Qwen3 Talker+MTP` (§6.3) and `Parallel` overlap at `(80 ms, 1.0×)` (marked with an open ring), yet the red warning box flags that **Parallel breaks cross-codebook conditioning and degrades audio quality**—only intra-frame conditional MTP / Depth decoding genuinely occupies that sweet spot!
 
 ![Figure 101: Topology comparison of Flattening, Parallel, Delay Pattern, and RQ-Transformer on a 1-based CB1..CB4 four-frame grid](../figures_en/fig101_concept_four_ar_patterns.png)
 
-**Three Steps to Read Figure 101** (unified **1-based `CB1..CB4`, `t=1..4`, `s=1..7`** matching §4.1.2):
+**Three Steps to Read Figure 101** (unified **1-based `CB1..CB4`, `t=1..4`, `s=1..7`** matching §6.1.2):
 
 1. **Compare top panels ① Flatten vs. ② Parallel**: Flatten unrolls 16 cells into a 16-step snake (`×16` FLOPs); Parallel cuts to 4 steps, yet `CB2..CB4` never see `CB1` within the column, causing harmonic clashes.
 2. **Trace ③ Delay Pattern's red arrow and dashed green line**: After `s = 1` emits `1,1`, the red arrow carries conditioning to `1,2` at `s = 2` (`CB2` sees `CB1`!); frame 1 finally completes at the **`s = 4` dashed green line**.
@@ -195,25 +195,25 @@ How jarring is a single-frame codebook alignment bug or parallel harmonic mismat
 | [`ch04_multistream_aligned.wav`](../codes/chapters/ch04/audio/ch04_multistream_aligned.wav) | $-15.38$ / $-3.69$ | `0.0 ms` / **`0.8071`** | `0.16 / 0.76 / 1.36 / 1.96 s`: `CB1` and `CB2..8` lock tight; crisp bursts and focused harmonics |
 | [`ch04_multistream_misaligned.wav`](../codes/chapters/ch04/audio/ch04_multistream_misaligned.wav) | $-15.76$ / $-1.41$ | `+80.0 ms` / **`0.6007`** | Same four onsets: `CB2..8` harmonics and bursts arrive 1 frame (80 ms) late—eerie "double-echo" smearing |
 
-> **Auditory Takeaway**: Inside a $12.5\ \mathrm{Hz}$ codec, an off-by-one delay-index bug (misaligning `s - Δ_q` or forgetting to re-align `CB2..8` to `CB1`) drops cross-band zero-lag correlation from `0.8071` to `0.6007` and trails every consonant with an $80\ \mathrm{ms}$ ghost echo! That is why verifying §4.1.2's schedule cell by cell matters in production.
+> **Auditory Takeaway**: Inside a $12.5\ \mathrm{Hz}$ codec, an off-by-one delay-index bug (misaligning `s - Δ_q` or forgetting to re-align `CB2..8` to `CB1`) drops cross-band zero-lag correlation from `0.8071` to `0.6007` and trails every consonant with an $80\ \mathrm{ms}$ ghost echo! That is why verifying §6.1.2's schedule cell by cell matters in production.
 
-<a name="sec-4-1-5"></a>
+<a name="sec-6-1-5"></a>
 
-### 4.1.5 Failure Boundary
+### 6.1.5 Failure Boundary
 
 > **Section Failure Boundary**: At $Q \ge 16$ codebooks and $f_r = 12.5\ \mathrm{Hz}$, classic linear delay pushes frame-1 completion to at least $1.28\ \mathrm{s}$, breaking the ~$300\ \mathrm{ms}$ live-conversation threshold; switch to a depth subnetwork (RQ-Transformer / MTP) or a low-rate single codebook with a streaming decoder.
 
 ---
 
-<a name="sec-4-2"></a>
+<a name="sec-6-2"></a>
 
-## 4.2 Single-Stream and Interleaved Speech-Text Autoregression: GLM-4-Voice, Step-Audio, and Kimi-Audio
+## 6.2 Single-Stream and Interleaved Speech-Text Autoregression: GLM-4-Voice, Step-Audio, and Kimi-Audio
 
 A minimalist alternative asks: if we compress speech into a **single codebook (or small pair)**, can we merge audio IDs directly into a text LLM vocabulary and unify listening, thinking, and speaking inside one standard causal Transformer?
 
 Forming $\mathcal{V}_{\mathrm{uni}} = \mathcal{V}_{\mathrm{txt}} \cup \mathcal{V}_{\mathrm{aud}} \cup \mathcal{V}_{\mathrm{ctrl}}$, a single-stream model optimizes standard next-token cross-entropy over sequence $\mathbf{u} = (u_1,\dots,u_N)$:
 
-$$\mathcal{L}_{\mathrm{AR}}(\theta) = -\sum_{m=1}^{N} \log P_{\theta}\!\left(u_m \;\middle|\; u_{<m}\right), \qquad P_{\theta}\!\left(u_m \;\middle|\; u_{<m}\right) = \operatorname{softmax}\!\left(\mathbf{W}_{\mathrm{uni}} \mathbf{h}_m\right)_{u_m} \tag{4-11}$$
+$$\mathcal{L}_{\mathrm{AR}}(\theta) = -\sum_{m=1}^{N} \log P_{\theta}\!\left(u_m \;\middle|\; u_{<m}\right), \qquad P_{\theta}\!\left(u_m \;\middle|\; u_{<m}\right) = \operatorname{softmax}\!\left(\mathbf{W}_{\mathrm{uni}} \mathbf{h}_m\right)_{u_m} \tag{6-11}$$
 
 For an architectural and license comparison of early discrete multimodal models, see [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md); the historical survey note below is folded for second-pass reading.
 
@@ -225,18 +225,18 @@ For an architectural and license comparison of early discrete multimodal models,
 </details>
 **GLM-4-Voice (short `13:26` interleave cuts onset lag) $\to$ Step-Audio (`2:3` dual codebooks restore singing prosody) $\to$ Kimi-Audio (continuous+discrete input + split dual heads end softmax competition)**.
 
-<a name="sec-4-2-1"></a>
+<a name="sec-6-2-1"></a>
 
-### 4.2.1 GLM-4-Voice: 12.5 Hz Ultra-Low-Bitrate Single Codebook and 13:26 Interleaving
+### 6.2.1 GLM-4-Voice: 12.5 Hz Ultra-Low-Bitrate Single Codebook and 13:26 Interleaving
 
 Zhipu AI's **GLM-4-Voice** (`arXiv:2412.02612`, `zai-org/GLM-4-Voice`) launched practical single-stream voice chat via two crisp choices:
 
 1. **Ultra-low-bitrate single codebook**: Inserts one VQ bottleneck inside Whisper ($V_a = 16{,}384 \Rightarrow 14\ \mathrm{bits}$) at $12.5\ \mathrm{Hz}$, yielding just:
-   $$R_{\mathrm{GLM}} = f_r \log_2 V_a = 12.5 \times 14 = 175\ \mathrm{bps} \tag{4-12}$$
+   $$R_{\mathrm{GLM}} = f_r \log_2 V_a = 12.5 \times 14 = 175\ \mathrm{bps} \tag{6-12}$$
    This bypasses multi-codebook scheduling completely, leaving fine timbre to a downstream streaming CosyVoice flow-matching decoder.
 2. **Exact `13:26` text–speech interleaving**: Continually pretrained from GLM-4-9B, output strictly alternates **13 text tokens followed by 26 speech tokens** ($1:2$ ratio):
-   $$\mathbf{u}_{\mathrm{out}} = \big[\underbrace{w_1,\dots,w_{13}}_{13\ \text{text}},\; \underbrace{a_1,\dots,a_{26}}_{26\ \text{speech}\ (2.08\ \mathrm{s})},\; w_{14},\dots,w_{26},\; a_{27},\dots,a_{52},\;\dots\big] \tag{4-13}$$
-   **Why `1:2` instead of natural speaking ratio `1:3.5`?** Over-budgeting text slightly guarantees that **text always runs ahead of speech like a teleprompter**! Once text finishes `<EOS>`, remaining tail audio emits continuously; playback starts after buffering just 10 speech tokens (at global step 23, `E04-06`).
+   $$\mathbf{u}_{\mathrm{out}} = \big[\underbrace{w_1,\dots,w_{13}}_{13\ \text{text}},\; \underbrace{a_1,\dots,a_{26}}_{26\ \text{speech}\ (2.08\ \mathrm{s})},\; w_{14},\dots,w_{26},\; a_{27},\dots,a_{52},\;\dots\big] \tag{6-13}$$
+   **Why `1:2` instead of natural speaking ratio `1:3.5`?** Over-budgeting text slightly guarantees that **text always runs ahead of speech like a teleprompter**! Once text finishes `<EOS>`, remaining tail audio emits continuously; playback starts after buffering just 10 speech tokens (at global step 23, `E06-06`).
 
 ![Figure 146: Comparison of audio-only single-stream autoregression versus GLM-4-Voice fixed 13:26 text-speech interleaving and dynamic interleaving](../figures_en/fig146_concept_interleaved_ar_strip.png)
 
@@ -246,24 +246,24 @@ Zhipu AI's **GLM-4-Voice** (`arXiv:2412.02612`, `zai-org/GLM-4-Voice`) launched 
 2. **Trace GLM-4-Voice's fixed `13:26` ribbon and red dashed TTFA playback line in panel (b)**: The model rapidly drafts 13 text tokens `T1..T13`, crosses the red dashed TTFA boundary to begin streaming speech (starting playback after the first 10 audio tokens), and emits 26 speech tokens `A1..A26` ($2.08\ \mathrm{s}$). The blue arc anchors speech to the preceding 13 text tokens, while the green arc lets `T14..T26` attend back to past acoustic prosody.
 3. **Notice the purple unified KV pointer and schedule attribution**: Text and speech share **one causal attention chain and unified KV cache append pointer**; note that the fixed `13:26` chunk schedule belongs specifically to **GLM-4-Voice** (`arXiv:2412.02612`), whereas **Step-Audio-2** and **Qwen3.5 ARIA** evolve toward semantic-adaptive dynamic interleaving.
 
-<a name="sec-4-2-2"></a>
+<a name="sec-6-2-2"></a>
 
-### 4.2.2 Step-Audio: 2:3 Cadence Alignment Across 16.7 Hz and 25 Hz Dual Codebooks
+### 6.2.2 Step-Audio: 2:3 Cadence Alignment Across 16.7 Hz and 25 Hz Dual Codebooks
 
-**Single-codebook prosody bottleneck**: A $175\ \mathrm{bps}$ single codebook struggles with singing, rap, and rich dialectal prosody. **Step-Audio** (`arXiv:2502.11946`, 130B backbone + 3B TTS) keeps a single stream using **dual-rate `2:3` interleaving**: a $50/3 \approx 16.7\ \mathrm{Hz}$ linguistic codebook ($V = 1{,}024, 10\ \mathrm{bits}$) paired with a $25\ \mathrm{Hz}$ semantic codebook ($V = 4{,}096, 12\ \mathrm{bits}$). In Eq. (4-14) and `E04-07` the subscripts $\mathrm{sem}$ and $\mathrm{ac}$ refer to the first and second streams, respectively. Compare their block durations in that order.
+**Single-codebook prosody bottleneck**: A $175\ \mathrm{bps}$ single codebook struggles with singing, rap, and rich dialectal prosody. **Step-Audio** (`arXiv:2502.11946`, 130B backbone + 3B TTS) keeps a single stream using **dual-rate `2:3` interleaving**: a $50/3 \approx 16.7\ \mathrm{Hz}$ linguistic codebook ($V = 1{,}024, 10\ \mathrm{bits}$) paired with a $25\ \mathrm{Hz}$ semantic codebook ($V = 4{,}096, 12\ \mathrm{bits}$). In Eq. (6-14) and `E06-07` the subscripts $\mathrm{sem}$ and $\mathrm{ac}$ refer to the first and second streams, respectively. Compare their block durations in that order.
 
-$$\Delta T_{\mathrm{sem}} = \frac{2}{50/3\ \mathrm{Hz}} = 0.12\ \mathrm{s}, \qquad \Delta T_{\mathrm{ac}} = \frac{3}{25\ \mathrm{Hz}} = 0.12\ \mathrm{s} \tag{4-14}$$
+$$\Delta T_{\mathrm{sem}} = \frac{2}{50/3\ \mathrm{Hz}} = 0.12\ \mathrm{s}, \qquad \Delta T_{\mathrm{ac}} = \frac{3}{25\ \mathrm{Hz}} = 0.12\ \mathrm{s} \tag{6-14}$$
 
 Every $120\ \mathrm{ms}$ aligns $2$ linguistic and $3$ semantic tokens at roughly $467\ \mathrm{bps}$. The combined rate is $41.7\ \mathrm{tok/s}$, about $14\times$ the example text rate. **Step-Audio-AQAA** (`2506.08967`) retains two codebooks. **Step-Audio 2** (`2507.16632`) downsamples the encoder’s 25 Hz features to 12.5 Hz in an adapter before the LLM and supports tool calls. **StepAudio 3 Realtime** (`2609.14005`) supports full-duplex interaction and concurrent reasoning during speech. See Chapters 7 and 10 for Step-Audio-R1.
 
-<a name="sec-4-2-3"></a>
+<a name="sec-6-2-3"></a>
 
-### 4.2.3 Kimi-Audio: Hybrid Continuous+Discrete Inputs and Dual Parallel Output Heads
+### 6.2.3 Kimi-Audio: Hybrid Continuous+Discrete Inputs and Dual Parallel Output Heads
 
 **Input quantization loss and shared-softmax competition**: Quantizing inputs drops ambient cues and sighs permanently, while sharing one softmax causes cross-modal competition. **Kimi-Audio** (`arXiv:2504.18425`, Qwen2.5-7B base, ~9.8B total) performs an asymmetric upgrade:
 
 1. **Continuous + discrete input fusion**: Every $12.5\ \mathrm{Hz}$ frame sums a discrete semantic VQ embedding with a projected continuous Whisper vector, keeping both semantic alignment and ambient fidelity:
-   $$\mathbf{x}_t^{\mathrm{in}} = \mathbf{E}_{\mathrm{sem}}\!\left(c_t^{\mathrm{sem}}\right) + \mathbf{W}_{\mathrm{ac}} \mathbf{h}_t^{\mathrm{Whisper}} \in \mathbb{R}^{d_{\mathrm{llm}}} \tag{4-15}$$
+   $$\mathbf{x}_t^{\mathrm{in}} = \mathbf{E}_{\mathrm{sem}}\!\left(c_t^{\mathrm{sem}}\right) + \mathbf{W}_{\mathrm{ac}} \mathbf{h}_t^{\mathrm{Whisper}} \in \mathbb{R}^{d_{\mathrm{llm}}} \tag{6-15}$$
 2. **Dual parallel output heads**: The top of the trunk splits into separate text ($\mathbf{W}_{\mathrm{txt}}$) and audio semantic ($\mathbf{W}_{\mathrm{aud}}$) heads advancing in lockstep (emitting `<PAD>` on text when silent), feeding a chunk-wise streaming flow-matching detokenizer.
 
 The table below contrasts all three single-stream and quasi-single-stream architectures:
@@ -276,13 +276,13 @@ The table below contrasts all three single-stream and quasi-single-stream archit
 | **Output Heads** | Unified vocab (`13:26`) | Unified vocab (`2:3`) | **Split parallel text + audio heads** |
 | **Strength / Limit** | Ultra-low bitrate; relies on vocoder | Strong singing; $14\times$ bloat | Unifies QA + chat; no native vision |
 
-<a name="sec-4-2-4"></a>
+<a name="sec-6-2-4"></a>
 
-### 4.2.4 Unified-Vocab Softmax Competition vs. Separate Parallel Heads: Derivation and Hand Example
+### 6.2.4 Unified-Vocab Softmax Competition vs. Separate Parallel Heads: Derivation and Hand Example
 
 Kimi-Audio's split heads cure one of multimodal training's sneakiest numerical bugs: **Unified-Vocabulary Softmax Partition-Function Competition**.
 
-#### 1. Intuition and Hand Example (`E04-08`)
+#### 1. Intuition and Hand Example (`E06-08`)
 
 In a unified vocabulary, even when emitting text, the softmax denominator $Z_{\mathrm{uni}}$ sums exponentials over every audio token. Take target text token $y^* = 0$, text logits `[2.5, 1.0, 0.2, -0.5]`, and audio logits `[1.2, 0.8, 0.5, 0.1, -0.2, -0.6]`:
 
@@ -302,47 +302,47 @@ P_{\mathrm{leak}}^{\mathrm{aud}} \triangleq \frac{Z_{\mathrm{aud}}}{Z_{\mathrm{t
 \frac{\partial \mathcal{L}_{\mathrm{uni}}}{\partial \ell_u}
 &= \frac{e^{\ell_u}}{Z_{\mathrm{txt}} + Z_{\mathrm{aud}}} = P_{\mathrm{uni}}(u) > 0 \quad \forall\, u \in \mathcal{V}_{\mathrm{aud}}, \qquad
 \sum_{u \in \mathcal{V}_{\mathrm{aud}}} \left|\frac{\partial \mathcal{L}_{\mathrm{uni}}}{\partial \ell_u}\right| = P_{\mathrm{leak}}^{\mathrm{aud}}
-\end{aligned} \tag{4-16}$$
+\end{aligned} \tag{6-16}$$
 
 **Why did Chameleon (`2405.09818`) add `QK-Norm` and `z-loss`?** The former normalizes queries and keys inside attention. Adding $+50$ to every output logit leaves softmax probabilities unchanged but increases $\log Z_{\mathrm{uni}}$ by $50$. Probabilities alone cannot constrain this common shift. The **`z-loss`** term $\lambda_z \log^2 Z_{\mathrm{uni}}$ penalizes deviations from $0$ without enforcing equality. Separate heads allow text and speech to use independent normalization and sampling temperatures.
 
-<a name="sec-4-2-5"></a>
+<a name="sec-6-2-5"></a>
 
-### 4.2.5 Failure Boundary
+### 6.2.5 Failure Boundary
 
 > **Section Failure Boundary**: In a unified vocabulary, if the audio frame rate exceeds $4$ times the text token rate and text replay is scarce, compare text perplexity before and after training to check whether partition competition coincides with text degradation ("speech tax"). The multiplier describes the example rate gap. Ultra-low single codebooks (e.g., $175\ \mathrm{bps}$) fail on overlapping speech, music, and rich ambient scenes.
 
 ---
 
-<a name="sec-4-3"></a>
+<a name="sec-6-3"></a>
 
-## 4.3 Decoupled Thinker–Talker Dual Systems and 3D Time-Aligned RoPE (TMRoPE)
+## 6.3 Decoupled Thinker–Talker Dual Systems and 3D Time-Aligned RoPE (TMRoPE)
 
-Section 4.2 exposed single-stream trade-offs: sharing one softmax invites the speech tax, yet classical cascades (ASR $\to$ LLM $\to$ TTS) strip tone, sarcasm, and ambient cues at the discrete text interface.
+Section 6.2 exposed single-stream trade-offs: sharing one softmax invites the speech tax, yet classical cascades (ASR $\to$ LLM $\to$ TTS) strip tone, sarcasm, and ambient cues at the discrete text interface.
 
 Two questions guide this section on **Thinker–Talker systems** and **time-aligned multimodal rotary position encoding (TMRoPE)**. Which cues from the user's voice reach the speech generator alongside the reply text? How does a model tell whether events in two streams with different sampling rates occurred together? Trace the feature paths for the first question and check the units of the time coordinates for the second.
 
-<a name="sec-4-3-1"></a>
+<a name="sec-6-3-1"></a>
 
-### 4.3.1 From Dual-Track Hidden Bridge to Direct Multimodal Conditioning: Why Thinker–Talker Is Not a Cascade
+### 6.3.1 From Dual-Track Hidden Bridge to Direct Multimodal Conditioning: Why Thinker–Talker Is Not a Cascade
 
 Given time-aligned multimodal context $\mathbf{Z}_{\mathrm{omni}}$, Thinker ($\theta_T$) autoregressively reasons and generates text just like a standard multimodal LLM:
 
-$$\mathbf{h}_i^{\mathrm{think}} = \mathrm{Thinker}_{\theta_T}\!\left(\mathbf{Z}_{\mathrm{omni}},\, w_{<i}\right) \in \mathbb{R}^{d_T}, \qquad P_{\mathrm{think}}\!\left(w_i \;\middle|\; w_{<i}, \mathbf{Z}_{\mathrm{omni}}\right) = \operatorname{softmax}\!\left(\mathbf{W}_{\mathrm{txt}} \mathbf{h}_i^{\mathrm{think}}\right)_{w_i} \tag{4-17}$$
+$$\mathbf{h}_i^{\mathrm{think}} = \mathrm{Thinker}_{\theta_T}\!\left(\mathbf{Z}_{\mathrm{omni}},\, w_{<i}\right) \in \mathbb{R}^{d_T}, \qquad P_{\mathrm{think}}\!\left(w_i \;\middle|\; w_{<i}, \mathbf{Z}_{\mathrm{omni}}\right) = \operatorname{softmax}\!\left(\mathbf{W}_{\mathrm{txt}} \mathbf{h}_i^{\mathrm{think}}\right)_{w_i} \tag{6-17}$$
 
-The decisive split from a cascade is **sub-textual acoustic conditioning**, which evolved cleanly across three generations. **Qwen2.5-Omni** (`arXiv:2503.20215`) feeds both Thinker's top **continuous hidden state $\mathbf{h}_i^{\mathrm{think}}$** and **discrete text embedding $\mathbf{E}_{\mathrm{txt}}(w_i)$** into Talker (Eq. 4-18).
+The decisive split from a cascade is **sub-textual acoustic conditioning**, which evolved cleanly across three generations. **Qwen2.5-Omni** (`arXiv:2503.20215`) feeds both Thinker's top **continuous hidden state $\mathbf{h}_i^{\mathrm{think}}$** and **discrete text embedding $\mathbf{E}_{\mathrm{txt}}(w_i)$** into Talker (Eq. 6-18).
 
 The [Qwen3-Omni report, §§2.1 and 2.4](https://arxiv.org/html/2509.17765v1) separates text from audiovisual conditioning. Talker reads streamed text tokens $w_i$, text history and multimodal features $\mathbf{Z}_{\mathrm{mm}}$, dropping the dependency on Thinker's high-level text states. In [Qwen3.5-Omni, §§2.2–2.4](https://arxiv.org/html/2604.15804v1), $6.25\ \mathrm{Hz}$ describes the **AuT input encoder**, with $160\ \mathrm{ms}$ between temporal positions. ARIA separately schedules the interleaving of text and speech units at the output. We can represent the bridge as
 
-$$\mathbf{c}_i = \phi_{\mathrm{bridge}}\!\left(\mathbf{h}_i^{\mathrm{think}}\ \text{or}\ \mathbf{Z}_{\mathrm{mm}},\, \mathbf{E}_{\mathrm{txt}}(w_i)\right) \in \mathbb{R}^{d_S} \tag{4-18}$$
+$$\mathbf{c}_i = \phi_{\mathrm{bridge}}\!\left(\mathbf{h}_i^{\mathrm{think}}\ \text{or}\ \mathbf{Z}_{\mathrm{mm}},\, \mathbf{E}_{\mathrm{txt}}(w_i)\right) \in \mathbb{R}^{d_S} \tag{6-18}$$
 
-Instantiating Eq. (4-18) as a convex linear bridge $\mathbf{c}_i = \alpha \mathbf{W}_h \mathbf{h}_i^{\mathrm{think}} + (1 - \alpha)\mathbf{W}_e \mathbf{E}_{\mathrm{txt}}(w_i)$ with mixing weight $\alpha \in [0, 1]$ (where $\mathbf{W}_h, \mathbf{W}_e$ project into $\mathbb{R}^{d_S}$, or identity when dimensions match), `E04-09` illustrates the stakes. Two replies share identical wording `"Great job"` ($\mathbf{e}_{\mathrm{same}}$), yet sincere vs. sarcastic Thinker states $\mathbf{h}_1 = [0.8, 0.6, 0.4, 0.2]^\top$ and $\mathbf{h}_2 = [-0.8, -0.6, 0.4, 0.2]^\top$ sit distance $2.0$ apart. Setting $\alpha = 0$ (hard text cascade) collapses Talker separation to **`0.0`**, wiping out sarcasm; enabling the continuous bridge ($\alpha = 0.5$) preserves a crisp **`1.0`** affect separation.
+Instantiating Eq. (6-18) as a convex linear bridge $\mathbf{c}_i = \alpha \mathbf{W}_h \mathbf{h}_i^{\mathrm{think}} + (1 - \alpha)\mathbf{W}_e \mathbf{E}_{\mathrm{txt}}(w_i)$ with mixing weight $\alpha \in [0, 1]$ (where $\mathbf{W}_h, \mathbf{W}_e$ project into $\mathbb{R}^{d_S}$, or identity when dimensions match), `E06-09` illustrates the stakes. Two replies share identical wording `"Great job"` ($\mathbf{e}_{\mathrm{same}}$), yet sincere vs. sarcastic Thinker states $\mathbf{h}_1 = [0.8, 0.6, 0.4, 0.2]^\top$ and $\mathbf{h}_2 = [-0.8, -0.6, 0.4, 0.2]^\top$ sit distance $2.0$ apart. Setting $\alpha = 0$ (hard text cascade) collapses Talker separation to **`0.0`**, wiping out sarcasm; enabling the continuous bridge ($\alpha = 0.5$) preserves a crisp **`1.0`** affect separation.
 
 Hold the words fixed and mask $\mathbf{Z}_{\mathrm{mm}}$ to test whether Talker uses prosodic cues. [Qwen3-Omni](https://arxiv.org/html/2509.17765v1) permits edits to the reply before synthesis while retaining audiovisual conditioning. Removing the high-level text path $\mathbf{h}_i^{\mathrm{think}}$ leaves a separate question about gradients. To infer $\nabla_{\theta_T}\mathcal{L}_{\mathrm{talk}} = \mathbf{0}$ from the architecture, check that every differentiable path from speech loss to Thinker parameters is blocked. Test text retention separately on matched tasks.
 
-**Formalizing the streaming cursor $\pi(t)$**: Let $\pi:\{1,\dots,T_a\} \to \{1,\dots,L_y\}$ be the monotonic non-decreasing cursor mapping each acoustic frame $t$ to the latest text condition available to Talker ($1 \le \pi(1) \le \dots \le \pi(T_a) \le L_y$). Assume playback consumes about $3\text{–}4$ text tokens/s vs. $12.5\ \mathrm{Hz}$ audio, $\pi(t)$ advances by $1$ roughly every $3\text{–}4$ frames. Thinker may generate text faster than playback consumes it. Talker attends strictly causally to arrived conditions $\mathbf{c}_{\le \pi(t)}$ to predict `CB0` (Qwen3-Omni 0-based $a_{t,0}$), while a lightweight 5-layer **MTP sub-net** fills residuals `CB1..15` inside the frame—a direct descendant of §4.1.3's Moshi Depth Transformer:
+**Formalizing the streaming cursor $\pi(t)$**: Let $\pi:\{1,\dots,T_a\} \to \{1,\dots,L_y\}$ be the monotonic non-decreasing cursor mapping each acoustic frame $t$ to the latest text condition available to Talker ($1 \le \pi(1) \le \dots \le \pi(T_a) \le L_y$). Assume playback consumes about $3\text{–}4$ text tokens/s vs. $12.5\ \mathrm{Hz}$ audio, $\pi(t)$ advances by $1$ roughly every $3\text{–}4$ frames. Thinker may generate text faster than playback consumes it. Talker attends strictly causally to arrived conditions $\mathbf{c}_{\le \pi(t)}$ to predict `CB0` (Qwen3-Omni 0-based $a_{t,0}$), while a lightweight 5-layer **MTP sub-net** fills residuals `CB1..15` inside the frame—a direct descendant of §6.1.3's Moshi Depth Transformer:
 
-$$P_{\mathrm{talk}}\!\left(\mathbf{a}_{1:T_a} \;\middle|\; \mathbf{c}_{1:L_y}\right) = \prod_{t=1}^{T_a} \underbrace{P_{\theta_S}\!\left(a_{t,0} \;\middle|\; \mathbf{a}_{<t},\, \mathbf{c}_{\le \pi(t)}\right)}_{\mathrm{Talker\ AR:\ CB\ 0}} \cdot \underbrace{\prod_{q=1}^{Q-1} P_{\theta_{\mathrm{MTP}}}\!\left(a_{t,q} \;\middle|\; \mathbf{h}_t^{\mathrm{talk}},\, a_{t,<q}\right)}_{\mathrm{MTP:\ residual\ CBs\ }1\dots Q-1} \tag{4-19}$$
+$$P_{\mathrm{talk}}\!\left(\mathbf{a}_{1:T_a} \;\middle|\; \mathbf{c}_{1:L_y}\right) = \prod_{t=1}^{T_a} \underbrace{P_{\theta_S}\!\left(a_{t,0} \;\middle|\; \mathbf{a}_{<t},\, \mathbf{c}_{\le \pi(t)}\right)}_{\mathrm{Talker\ AR:\ CB\ 0}} \cdot \underbrace{\prod_{q=1}^{Q-1} P_{\theta_{\mathrm{MTP}}}\!\left(a_{t,q} \;\middle|\; \mathbf{h}_t^{\mathrm{talk}},\, a_{t,<q}\right)}_{\mathrm{MTP:\ residual\ CBs\ }1\dots Q-1} \tag{6-19}$$
 
 ![Figure 102: Qwen3-Omni sparse MoE Thinker-Talker omni architecture with discrete text plus direct bottom multimodal conditioning](../figures_en/fig102_concept_thinker_talker_qwen3.png)
 
@@ -362,13 +362,13 @@ Alongside progressively aligned **VITA-1.5** (`2501.01957`), **Ola** (`2502.0432
 
 Note: **MiniCPM-o 2.6** (8B: SigLIP-400M + Qwen2.5-7B + ChatTTS) and **4.5** (9B) are distinct generations; keep them separate when selecting weights (Omni-Flow duplex in Chapter 11).
 
-<a name="sec-4-3-2"></a>
+<a name="sec-6-3-2"></a>
 
-### 4.3.2 3D Time-Aligned Multimodal RoPE (TMRoPE): From Qwen2.5 `40 ms` to Qwen3 `80 ms` Interleaved Clocks
+### 6.3.2 3D Time-Aligned Multimodal RoPE (TMRoPE): From Qwen2.5 `40 ms` to Qwen3 `80 ms` Interleaved Clocks
 
 When Thinker ingests text, audio, and video together, standard 1D RoPE hits a **physical time-misalignment wall**.
 
-#### 1. Physical Intuition and 4-Second Hand Example (`E04-11`, Qwen2.5-Omni `40 ms` Baseline)
+#### 1. Physical Intuition and 4-Second Hand Example (`E06-11`, Qwen2.5-Omni `40 ms` Baseline)
 
 Standard 1D RoPE rotates strictly by sequence index $m = 0, 1, 2, \dots$. Yet $2\ \mathrm{s}$ of $25\ \mathrm{Hz}$ audio takes only $50$ tokens, while $2\ \mathrm{fps}$, $16\times 16$ video takes $4 \times 256 = 1{,}024$ tokens! In Qwen2.5-Omni's $4\ \mathrm{s}$ stream split into two $2\ \mathrm{s}$ chunks (1,024 video followed by 50 audio per chunk), check wall-clock instant $t_{\mathrm{c}} = 1.0\ \mathrm{s}$:
 
@@ -381,7 +381,7 @@ Check a tiny 4D vector $\mathbf{q} = [1, 0, 1, 0]^\top$ split into 2D time + 2D 
 
 Scaling to $d_h = 128$ ($64$ rotation pairs, $\theta_j = B_{\mathrm{rope}}^{-2j/d_h}$), `mrope_section = [16, 24, 24]` splits 16 time pairs (32 dims), 24 height pairs (48 dims), and 24 width pairs (48 dims):
 
-$$\mathbf{R}_{\Theta}(\mathbf{p}) = \operatorname{diag}\!\Big(\underbrace{\mathbf{R}_{\Theta^{(t)}}(p_t)}_{32\ \mathrm{dims}},\; \underbrace{\mathbf{R}_{\Theta^{(h)}}(p_h)}_{48\ \mathrm{dims}},\; \underbrace{\mathbf{R}_{\Theta^{(w)}}(p_w)}_{48\ \mathrm{dims}}\Big) \in \mathbb{R}^{128 \times 128} \tag{4-20}$$
+$$\mathbf{R}_{\Theta}(\mathbf{p}) = \operatorname{diag}\!\Big(\underbrace{\mathbf{R}_{\Theta^{(t)}}(p_t)}_{32\ \mathrm{dims}},\; \underbrace{\mathbf{R}_{\Theta^{(h)}}(p_h)}_{48\ \mathrm{dims}},\; \underbrace{\mathbf{R}_{\Theta^{(w)}}(p_w)}_{48\ \mathrm{dims}}\Big) \in \mathbb{R}^{128 \times 128} \tag{6-20}$$
 
 All modalities assign 3D coordinates on the shared `40 ms` clock (preceding offset $p_0$):
 
@@ -389,30 +389,30 @@ $$\begin{aligned}
 \mathbf{p}_{\mathrm{txt}}(n) &= (n,\; n,\; n), \\
 \mathbf{p}_{\mathrm{aud}}(t_{\mathrm{c}}) &= \big(p_t(t_{\mathrm{c}}),\; p_t(t_{\mathrm{c}}),\; p_t(t_{\mathrm{c}})\big), \qquad p_t(t_{\mathrm{c}}) = \left\lfloor \frac{t_{\mathrm{c}}}{\Delta t_{\mathrm{tick}}} \right\rfloor + p_0, \\
 \mathbf{p}_{\mathrm{vid}}(t_{\mathrm{c}}, r, c) &= \big(p_t(t_{\mathrm{c}}),\; r,\; c\big)
-\end{aligned} \tag{4-21}$$
+\end{aligned} \tag{6-21}$$
 
 > **Essential Q&A: Audio has no height or width—why assign diagonal `(p_t, p_t, p_t)` instead of `(p_t, 0, 0)`?**
 >
 > Setting `(p_t, 0, 0)` zeroes the 48 spatial pairs, wasting **75%** of rotational capacity and degrading long-audio positional resolution. Tracing the 3D diagonal `(p_t, p_t, p_t)` wins twice: (1) pure audio reduces identically to **full-capacity 1D RoPE**, inheriting pretrained long-context geometry; (2) dot products against video `(p_t, r, c)` still achieve exact $\Delta p_t = 0$ across the **16 highest-frequency temporal pairs** governing lip-sync!
 
-Applying $\mathbf{R}_2(\phi)^\top \mathbf{R}_2(\psi) = \mathbf{R}_2(\psi - \phi)$ proves exact 1D reduction and 3D shift invariance (`E04-10` shift error $7.1 \times 10^{-15}$):
+Applying $\mathbf{R}_2(\phi)^\top \mathbf{R}_2(\psi) = \mathbf{R}_2(\psi - \phi)$ proves exact 1D reduction and 3D shift invariance (`E06-10` shift error $7.1 \times 10^{-15}$):
 
 $$\begin{aligned}
 \left\langle \mathbf{R}_{\Theta}(\mathbf{p}_q)\mathbf{q},\; \mathbf{R}_{\Theta}(\mathbf{p}_k)\mathbf{k} \right\rangle
 &= \mathbf{q}^\top \mathbf{R}_{\Theta}(\mathbf{p}_q)^\top \mathbf{R}_{\Theta}(\mathbf{p}_k) \mathbf{k} \\
 &= \sum_{a \in \{t,h,w\}} \left(\mathbf{q}^{(a)}\right)^\top \mathbf{R}_{\Theta^{(a)}}(p_{q,a})^\top \mathbf{R}_{\Theta^{(a)}}(p_{k,a}) \mathbf{k}^{(a)} \\
 &= \sum_{a \in \{t,h,w\}} \left(\mathbf{q}^{(a)}\right)^\top \mathbf{R}_{\Theta^{(a)}}\!\left(p_{k,a} - p_{q,a}\right) \mathbf{k}^{(a)}
-\end{aligned} \tag{4-22}$$
+\end{aligned} \tag{6-22}$$
 
 A concrete wavelength calculation explains why Qwen3-Omni moved from contiguous `[16, 24, 24]` to interleaved `[24, 20, 20]`. At $B_{\mathrm{rope}} = 10{,}000$ and $d_h = 128$ (Figure 21(b)), contiguous `[16, 24, 24]` confines time to the highest-frequency pairs $j = 0\dots 15$. Its slowest temporal pair $j = 15$ has $\theta_{15} = 10{,}000^{-30/128} \approx 0.1155\ \mathrm{rad/tick}$, yielding a maximum wavelength of just $\lambda_{15} = 2\pi / \theta_{15} \approx \mathbf{54.4\ \mathrm{ticks}}$—only **$2.18\ \mathrm{s}$** at `40 ms/tick` before wrapping cyclically. Interleaved `[24, 20, 20]` spreads 24 temporal pairs all the way to the low-frequency tail ($j \approx 60\text{–}63$, $\lambda_j > 3.5 \times 10^4\ \mathrm{ticks}$ even at $B_{\mathrm{rope}}=10^4$, spanning over $47\ \mathrm{min}$ at `80 ms/tick`), uniting millisecond lip-sync with long-context order.
 
-Meanwhile, Eq. (4-21)'s causal floor rule creates a one-sided discretization error $t_{\mathrm{c}} - \lfloor t_{\mathrm{c}} / \Delta t_{\mathrm{tick}} \rfloor \Delta t_{\mathrm{tick}} \in [0, \Delta t_{\mathrm{tick}})$, bounded strictly in **$[0, 40)\ \mathrm{ms}$** on Qwen2.5-Omni's `40 ms` clock. Under broadcast standards **ITU-R BT.1359-1** ($[-125, +45]\ \mathrm{ms}$) and **EBU R37** (close-up window $[-60, +40]\ \mathrm{ms}$, audio-lead positive $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$; Chapters 8 and 18), `40 ms` matches the $+40\ \mathrm{ms}$ edge in magnitude; still, this bounds positional discretization only, and true end-to-end AV offset requires direct measurement. Qwen3-Omni's `80 ms` tick locks 1:1 onto $12.5\ \mathrm{Hz}$ AuT frames ($\Delta p_t = 1$). Open **[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en)** to toggle live between the `Qwen2.5-Omni (40 ms)` and `Qwen3-Omni (80 ms)` presets!
+Meanwhile, Eq. (6-21)'s causal floor rule creates a one-sided discretization error $t_{\mathrm{c}} - \lfloor t_{\mathrm{c}} / \Delta t_{\mathrm{tick}} \rfloor \Delta t_{\mathrm{tick}} \in [0, \Delta t_{\mathrm{tick}})$, bounded strictly in **$[0, 40)\ \mathrm{ms}$** on Qwen2.5-Omni's `40 ms` clock. Under broadcast standards **ITU-R BT.1359-1** ($[-125, +45]\ \mathrm{ms}$) and **EBU R37** (close-up window $[-60, +40]\ \mathrm{ms}$, audio-lead positive $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$; Chapters 8 and 18), `40 ms` matches the $+40\ \mathrm{ms}$ edge in magnitude; still, this bounds positional discretization only, and true end-to-end AV offset requires direct measurement. Qwen3-Omni's `80 ms` tick locks 1:1 onto $12.5\ \mathrm{Hz}$ AuT frames ($\Delta p_t = 1$). Open **[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en)** to toggle live between the `Qwen2.5-Omni (40 ms)` and `Qwen3-Omni (80 ms)` presets!
 
 ![Figure 21: Qwen2.5-Omni baseline four-track 40 ms wall-clock alignment in 3D TMRoPE and mrope_section 16-24-24 rotational wavelength spectrum](../figures_en/fig21_ch04_tmrope_40ms_timeline.png)
 
 **Three Steps to Read Figure 21 (Qwen2.5-Omni `40 ms` Baseline vs. Qwen3 `80 ms`)**:
 
-1. **Trace all four tracks on the `40 ms` baseline clock in panel (a)**: $p_t \in [0, 100)$ spans $0\text{–}4.0\ \mathrm{s}$ across Qwen2.5-Omni's two $2\ \mathrm{s}$ chunks, stepping $25\ \mathrm{Hz}$ audio by $\Delta p_t = 1$ and $12.5\ \mathrm{Hz}$ reference audio by $\Delta p_t = 2$ (simplifying to $\Delta p_t = 1$ without $2\ \mathrm{s}$ chunks under Qwen3-Omni's native `80 ms` clock). Note on half-ticks: for $2\ \mathrm{fps}$ frames at $1.5\ \mathrm{s}$ ($37.5$ ticks) and $3.5\ \mathrm{s}$ ($87.5$ ticks), Eq. (4-21)'s causal `floor` yields `37/87`, whereas Figure 21(a) plots IEEE nearest-tick round-to-even at `38/88`.
+1. **Trace all four tracks on the `40 ms` baseline clock in panel (a)**: $p_t \in [0, 100)$ spans $0\text{–}4.0\ \mathrm{s}$ across Qwen2.5-Omni's two $2\ \mathrm{s}$ chunks, stepping $25\ \mathrm{Hz}$ audio by $\Delta p_t = 1$ and $12.5\ \mathrm{Hz}$ reference audio by $\Delta p_t = 2$ (simplifying to $\Delta p_t = 1$ without $2\ \mathrm{s}$ chunks under Qwen3-Omni's native `80 ms` clock). Note on half-ticks: for $2\ \mathrm{fps}$ frames at $1.5\ \mathrm{s}$ ($37.5$ ticks) and $3.5\ \mathrm{s}$ ($87.5$ ticks), Eq. (6-21)'s causal `floor` yields `37/87`, whereas Figure 21(a) plots IEEE nearest-tick round-to-even at `38/88`.
 2. **Inspect the log wavelength curve in panel (b)**: In Qwen2.5-Omni's contiguous `[16, 24, 24]` split, the first 16 pairs (red, time $T$) claim the highest frequencies while pairs 16–63 cover spatial $H, W$; Qwen3-Omni interleaves `[24, 20, 20]` across all frequencies so time gains long-context extrapolation too.
 3. **Pair with Figure 103(b)'s bottom strip**: Figure 21(a) displays aligned 40 ms ticks, while Figure 103(b) contrasts $t = 1.0\ \mathrm{s}$ under 1D indexing (`#512` vs. `#1049`, `537`-token gap) against physical-clock alignment ($\Delta p_t = 0$).
 
@@ -424,17 +424,17 @@ Meanwhile, Eq. (4-21)'s causal floor rule creates a one-sided discretization err
 2. **Read panel (b)'s top and middle bands**: The top band confirms the 128D head splits `32 + 48 + 48`; the middle band illustrates the streaming `2 s` interleave protocol sharing $p_t \in [0, 50)$ across paired audio-video blocks.
 3. **Check the yellow callout at bottom right**: Shows how $t = 1.0\ \mathrm{s}$'s `537`-token 1D gap snaps instantly to $\Delta p_t = 0$ on the `40 ms` clock.
 
-<a name="sec-4-3-3"></a>
+<a name="sec-6-3-3"></a>
 
-### 4.3.3 Dual-System KV Cache Memory Budget: Thinker + Talker + Streaming Encoder
+### 6.3.3 Dual-System KV Cache Memory Budget: Thinker + Talker + Streaming Encoder
 
 Decoupling eliminates the speech tax, yet serving engines must hold three states simultaneously. In BF16 ($b = 2\ \mathrm{B}$, binary $\mathrm{MiB} = 2^{20}\ \mathrm{B}$, $\mathrm{GiB} = 2^{30}\ \mathrm{B}$), total single-session bytes are:
 
-$$M_{\mathrm{KV}}^{\mathrm{omni}} = \underbrace{2 L_T B H_{\mathrm{kv}}^{(T)} S_{\mathrm{think}} d_h^{(T)} b}_{\mathrm{Thinker\ KV}} + \underbrace{2 L_S B H_{\mathrm{kv}}^{(S)} S_{\mathrm{talk}} d_h^{(S)} b}_{\mathrm{Talker\ KV}} + \underbrace{2 L_E B H_{\mathrm{kv}}^{(E)} S_{\mathrm{win}} d_h^{(E)} b}_{\mathrm{Encoder\ window\ KV,\ }O(1)} \tag{4-23}$$
+$$M_{\mathrm{KV}}^{\mathrm{omni}} = \underbrace{2 L_T B H_{\mathrm{kv}}^{(T)} S_{\mathrm{think}} d_h^{(T)} b}_{\mathrm{Thinker\ KV}} + \underbrace{2 L_S B H_{\mathrm{kv}}^{(S)} S_{\mathrm{talk}} d_h^{(S)} b}_{\mathrm{Talker\ KV}} + \underbrace{2 L_E B H_{\mathrm{kv}}^{(E)} S_{\mathrm{win}} d_h^{(E)} b}_{\mathrm{Encoder\ window\ KV,\ }O(1)} \tag{6-23}$$
 
-Evaluating Eq. (4-23) factor by factor for a $B = 1$, BF16 ($b = 2\ \mathrm{B}$) Qwen3-Omni-scale layout: Thinker ($48\mathrm{L}, H_{\mathrm{kv}}=4, d_h=128$) costs $2\ (\mathrm{K/V}) \times 48 \times 4 \times 128 \times 2\ \mathrm{B} = 98{,}304\ \mathrm{B} = \mathbf{96\ \mathrm{KiB/tok}}$. Consuming $12.5\ \mathrm{Hz}$ audio plus $3.5\ \mathrm{Hz}$ text ($16\ \mathrm{tok/s}$) accumulates $960\ \mathrm{tok/min}$, or $960 \times 96\ \mathrm{KiB} = \mathbf{90.00\ \mathrm{MiB/min}}$.
+Evaluating Eq. (6-23) factor by factor for a $B = 1$, BF16 ($b = 2\ \mathrm{B}$) Qwen3-Omni-scale layout: Thinker ($48\mathrm{L}, H_{\mathrm{kv}}=4, d_h=128$) costs $2\ (\mathrm{K/V}) \times 48 \times 4 \times 128 \times 2\ \mathrm{B} = 98{,}304\ \mathrm{B} = \mathbf{96\ \mathrm{KiB/tok}}$. Consuming $12.5\ \mathrm{Hz}$ audio plus $3.5\ \mathrm{Hz}$ text ($16\ \mathrm{tok/s}$) accumulates $960\ \mathrm{tok/min}$, or $960 \times 96\ \mathrm{KiB} = \mathbf{90.00\ \mathrm{MiB/min}}$.
 
-Talker ($24\mathrm{L}, H_{\mathrm{kv}}=4, d_h=128$) has half the layers ($48\ \mathrm{KiB/tok}$); in two-way dialogue the assistant speaks at roughly a **$50\%$ duty cycle**, averaging $0.5 \times 16 = \mathbf{8\ \mathrm{tok/s}}$ ($480\ \mathrm{tok/min} \Rightarrow \mathbf{22.50\ \mathrm{MiB/min}}$). The AuT encoder ($32\mathrm{L}, H_{\mathrm{kv}}=16, d_h=80$) costs $160\ \mathrm{KiB/frame}$ but caps at its $8\ \mathrm{s}$ sliding window ($100$ frames), locking at $16{,}000\ \mathrm{KiB} = 15.625\ \mathrm{MiB}$ (shown rounded to `15.62 MiB`). `E04-12` yields:
+Talker ($24\mathrm{L}, H_{\mathrm{kv}}=4, d_h=128$) has half the layers ($48\ \mathrm{KiB/tok}$); in two-way dialogue the assistant speaks at roughly a **$50\%$ duty cycle**, averaging $0.5 \times 16 = \mathbf{8\ \mathrm{tok/s}}$ ($480\ \mathrm{tok/min} \Rightarrow \mathbf{22.50\ \mathrm{MiB/min}}$). The AuT encoder ($32\mathrm{L}, H_{\mathrm{kv}}=16, d_h=80$) costs $160\ \mathrm{KiB/frame}$ but caps at its $8\ \mathrm{s}$ sliding window ($100$ frames), locking at $16{,}000\ \mathrm{KiB} = 15.625\ \mathrm{MiB}$ (shown rounded to `15.62 MiB`). `E06-12` yields:
 
 | Single-Session Duration ($B=1$) | Thinker Seq / VRAM | Talker Seq / VRAM | Encoder Window / VRAM | 3-Subsystem Total | Thinker Share |
 |---|---|---|---|---|---|
@@ -442,27 +442,27 @@ Talker ($24\mathrm{L}, H_{\mathrm{kv}}=4, d_h=128$) has half the layers ($48\ \m
 | **10 min (600 s)** | 9,600 / 900.00 MiB | 4,800 / 225.00 MiB | 100 / 15.62 MiB | **1,140.62 MiB (1.11 GiB)** | 78.90% |
 | **60 min (3600 s)** | 57,600 / 5.2734 GiB | 28,800 / 1.3184 GiB | 100 / 15.62 MiB | **6.6071 GiB** | 79.82% |
 
-**Video-stream warning**: The table covers audio alone! Adding $2\ \mathrm{fps}$ video (64 visual tokens/frame $\Rightarrow +128\ \mathrm{tok/s}$) jumps Thinker from $16$ to $144\ \mathrm{tok/s}$ (an exact **$9\times$** surge), inflating 10-minute Thinker KV to $9 \times 900 = 8{,}100\ \mathrm{MiB}$; adding Talker ($225\ \mathrm{MiB}$) and the encoder ($15.625\ \mathrm{MiB}$) totals $8{,}340.625\ \mathrm{MiB} \approx \mathbf{8.15\ \mathrm{GiB}}$ (overflowing a 24 GiB GPU at 8 concurrent streams). That directly motivates §4.4.3's **3:1 Gated DeltaNet hybrid linear attention** (Figures 152 and 22).
+**Video-stream warning**: The table covers audio alone! Adding $2\ \mathrm{fps}$ video (64 visual tokens/frame $\Rightarrow +128\ \mathrm{tok/s}$) jumps Thinker from $16$ to $144\ \mathrm{tok/s}$ (an exact **$9\times$** surge), inflating 10-minute Thinker KV to $9 \times 900 = 8{,}100\ \mathrm{MiB}$; adding Talker ($225\ \mathrm{MiB}$) and the encoder ($15.625\ \mathrm{MiB}$) totals $8{,}340.625\ \mathrm{MiB} \approx \mathbf{8.15\ \mathrm{GiB}}$ (overflowing a 24 GiB GPU at 8 concurrent streams). That directly motivates §6.4.3's **3:1 Gated DeltaNet hybrid linear attention** (Figures 152 and 22).
 
-<a name="sec-4-3-4"></a>
+<a name="sec-6-3-4"></a>
 
-### 4.3.4 Failure Boundary
+### 6.3.4 Failure Boundary
 
 > **Section Failure Boundary**: Decoupled Thinker–Talker systems suffer from **acoustic-feedback blindness**—unless Talker's actual cut-off point on user barge-in is written back into Thinker history, the brain will not know which word it finished speaking; likewise, a fixed `40 ms` clock cannot resolve sub-frame plosive transients.
 
 ---
 
-<a name="sec-4-4"></a>
+<a name="sec-6-4"></a>
 
-## 4.4 Open-Source Omni Flagships: Qwen2.5/3/3.5/3.8-Omni, MiMo-Audio, and Gemma 4
+## 6.4 Open-Source Omni Flagships: Qwen2.5/3/3.5/3.8-Omni, MiMo-Audio, and Gemma 4
 
 Open omni-modal backbones shifted decisively from dense Transformers to **Sparse Mixture-of-Experts (Sparse MoE)** and **hybrid linear attention**—decoupling tens-to-hundreds-of-billions knowledge capacity from sub-100 ms streaming decode bandwidth.
 
 > **Prerequisite Micro-Bridge: Sparse Top-$k$ MoE and Gated DeltaNet Intuition**. **Sparse MoE** replaces one dense FFN with $E$ smaller experts, waking only the top-$k$ per token via a lightweight router while auxiliary load balancing prevents collapse. **Gated DeltaNet** compresses history into a fixed matrix $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$ with decay gate $\alpha_t$ and targeted overwrite step $\beta_t$, cutting long-audio KV memory by ~75% in a `3:1` hybrid with full Softmax GQA.
 
-<a name="sec-4-4-1"></a>
+<a name="sec-6-4-1"></a>
 
-### 4.4.1 Sparse Top-$k$ MoE Router: Formulation, Load Balancing, and Active-Parameter Arithmetic
+### 6.4.1 Sparse Top-$k$ MoE Router: Formulation, Load Balancing, and Active-Parameter Arithmetic
 
 #### 1. Tiny 4-Expert Top-2 Walkthrough and Three-Matrix SwiGLU Intuition
 
@@ -472,15 +472,15 @@ Take a layer with $E = 4$ experts activating Top-2, where one token's router sof
 - **Renormalize locally**: $\tilde{g}_0 = \frac{0.50}{0.50 + 0.30} = 0.625$ and $\tilde{g}_1 = \frac{0.30}{0.80} = 0.375$ (summing strictly to $1.0$);
 - **Weighted sum**: $\mathbf{y} = 0.625\,\mathrm{FFN}_0(\mathbf{x}) + 0.375\,\mathrm{FFN}_1(\mathbf{x})$.
 
-Modern experts use **SwiGLU** $\mathrm{FFN}(\mathbf{x}) = \mathbf{W}_{\mathrm{down}}\!\left(\mathrm{SiLU}(\mathbf{W}_{\mathrm{gate}}\mathbf{x}) \odot (\mathbf{W}_{\mathrm{up}}\mathbf{x})\right)$—with **three matrices** (Gate, Up, Down), one expert holds exact **$3 \times d \times d_{\mathrm{ff}}$** parameters ($4.72\ \mathrm{M}$ in `E04-14`).
+Modern experts use **SwiGLU** $\mathrm{FFN}(\mathbf{x}) = \mathbf{W}_{\mathrm{down}}\!\left(\mathrm{SiLU}(\mathbf{W}_{\mathrm{gate}}\mathbf{x}) \odot (\mathbf{W}_{\mathrm{up}}\mathbf{x})\right)$—with **three matrices** (Gate, Up, Down), one expert holds exact **$3 \times d \times d_{\mathrm{ff}}$** parameters ($4.72\ \mathrm{M}$ in `E06-14`).
 
-In `E04-13`, each of eight tokens picks one expert. If each of the eight experts receives one token, the auxiliary loss is $1$. If all tokens pick expert 0, let $P_0$ denote its mean routing probability before local renormalization. Then $\mathcal{L}_{\mathrm{aux}}=8P_0$. For example, $P_0=0.20$ gives a loss of $1.60$. The loss approaches $8$ only as $P_0\to1$.
+In `E06-13`, each of eight tokens picks one expert. If each of the eight experts receives one token, the auxiliary loss is $1$. If all tokens pick expert 0, let $P_0$ denote its mean routing probability before local renormalization. Then $\mathcal{L}_{\mathrm{aux}}=8P_0$. For example, $P_0=0.20$ gives a loss of $1.60$. The loss approaches $8$ only as $P_0\to1$.
 
 #### 2. Exact Routing Formulation and Sparse FFN Speedup
 
 For token $\mathbf{x}_i \in \mathbb{R}^d$, compute $\mathbf{p}_i = \operatorname{softmax}(\mathbf{W}_r \mathbf{x}_i)$, pick top-$k$ set $\mathcal{S}_k(\mathbf{x}_i)$, renormalize, and sum:
 
-$$\tilde{g}_{i,e} = \frac{p_{i,e}}{\sum_{j \in \mathcal{S}_k(\mathbf{x}_i)} p_{i,j}} \quad (e \in \mathcal{S}_k(\mathbf{x}_i)), \qquad \mathbf{y}_i = \sum_{e \in \mathcal{S}_k(\mathbf{x}_i)} \tilde{g}_{i,e}\,\mathrm{FFN}_e(\mathbf{x}_i) \tag{4-24}$$
+$$\tilde{g}_{i,e} = \frac{p_{i,e}}{\sum_{j \in \mathcal{S}_k(\mathbf{x}_i)} p_{i,j}} \quad (e \in \mathcal{S}_k(\mathbf{x}_i)), \qquad \mathbf{y}_i = \sum_{e \in \mathcal{S}_k(\mathbf{x}_i)} \tilde{g}_{i,e}\,\mathrm{FFN}_e(\mathbf{x}_i) \tag{6-24}$$
 
 Over $N$ tokens, dispatch fraction $f_e$ and mean routing probability $P_e$ form the Switch/GShard auxiliary load-balancing loss:
 
@@ -489,28 +489,28 @@ f_e &= \frac{1}{k N}\sum_{i=1}^{N}\mathbb{I}\!\left[e \in \mathcal{S}_k(\mathbf{
 P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 \sum_{e=1}^{E} f_e = \sum_{e=1}^{E} P_e = 1, \\
 \mathcal{L}_{\mathrm{aux}} &= E \sum_{e=1}^{E} f_e P_e
-\end{aligned} \tag{4-25}$$
+\end{aligned} \tag{6-25}$$
 
 Uniform dispatch gives a reference value of 1. Each expert is selected at most once per token, so $f_e\le 1/k$ and $\mathcal{L}_{\mathrm{aux}}\le(E/k)\sum_eP_e=E/k$. For $k=1$, concentrating all probability on one expert approaches $E$.
 
-The identity $\mathbf f^\top\mathbf P=\|\mathbf f\|_2^2$ holds exactly when $\mathbf f^\top(\mathbf P-\mathbf f)=0$. Under that condition, Cauchy–Schwarz gives $E\|\mathbf f\|_2^2\ge(\sum_e f_e)^2=1$. Equality of the two vectors is sufficient. In general, a frequently selected expert can win by a small margin and have low average probability. See E04-13 for a value below 1.
+The identity $\mathbf f^\top\mathbf P=\|\mathbf f\|_2^2$ holds exactly when $\mathbf f^\top(\mathbf P-\mathbf f)=0$. Under that condition, Cauchy–Schwarz gives $E\|\mathbf f\|_2^2\ge(\sum_e f_e)^2=1$. Equality of the two vectors is sufficient. In general, a frequently selected expert can win by a small margin and have low average probability. See E06-13 for a value below 1.
 
-Holding the dispatch fixed, write $z_{i,j}$ for router logits. Substituting $\partial p_{i,e}/\partial z_{i,j}=p_{i,e}(\mathbb I[e=j]-p_{i,j})$ into Eq. (4-25) gives $\partial\mathcal L_{\mathrm{aux}}/\partial z_{i,j}=(E/N)p_{i,j}(f_j-\sum_e f_e p_{i,e})$. At a routing tie the selected set may change. Without shared experts, the ideal FFN compute ratio is
+Holding the dispatch fixed, write $z_{i,j}$ for router logits. Substituting $\partial p_{i,e}/\partial z_{i,j}=p_{i,e}(\mathbb I[e=j]-p_{i,j})$ into Eq. (6-25) gives $\partial\mathcal L_{\mathrm{aux}}/\partial z_{i,j}=(E/N)p_{i,j}(f_j-\sum_e f_e p_{i,e})$. At a routing tie the selected set may change. Without shared experts, the ideal FFN compute ratio is
 
-$$\rho_{\mathrm{FFN}} = \frac{k}{E}, \qquad \mathrm{Speedup}_{\mathrm{FFN}} = \frac{E}{k} \tag{4-26}$$
+$$\rho_{\mathrm{FFN}} = \frac{k}{E}, \qquad \mathrm{Speedup}_{\mathrm{FFN}} = \frac{E}{k} \tag{6-26}$$
 
-For **Qwen3-Omni Thinker** (48 layers, $d=2048, E=128$, Top-8, $d_{\mathrm{ff}}=768$, `E04-14`), this yields **$30.53\ \mathrm{B}$** total and **$3.35\ \mathrm{B}$** active parameters ($1/16$ FFN sparsity), closely matching official figures. Autoregressive decoding requires roughly **$2 N_{\mathrm{active}}$ FLOPs per token** for linear projections, tying step latency to active rather than total weights. By **Amdahl's law**, however, ~`1.54 B` attention, router, and untied embedding parameters stay dense, so end-to-end active share is $3.35 / 30.53 \approx \mathbf{10.97\%}$ (~$9.1\times$ overall reduction rather than the $16\times$ FFN-only ceiling).
+For **Qwen3-Omni Thinker** (48 layers, $d=2048, E=128$, Top-8, $d_{\mathrm{ff}}=768$, `E06-14`), this yields **$30.53\ \mathrm{B}$** total and **$3.35\ \mathrm{B}$** active parameters ($1/16$ FFN sparsity), closely matching official figures. Autoregressive decoding requires roughly **$2 N_{\mathrm{active}}$ FLOPs per token** for linear projections, tying step latency to active rather than total weights. By **Amdahl's law**, however, ~`1.54 B` attention, router, and untied embedding parameters stay dense, so end-to-end active share is $3.35 / 30.53 \approx \mathbf{10.97\%}$ (~$9.1\times$ overall reduction rather than the $16\times$ FFN-only ceiling).
 
-<a name="sec-4-4-2"></a>
+<a name="sec-6-4-2"></a>
 
-### 4.4.2 Qwen2.5-Omni to Qwen3-Omni: Two Generations Breaking Three Engineering Bottlenecks
+### 6.4.2 Qwen2.5-Omni to Qwen3-Omni: Two Generations Breaking Three Engineering Bottlenecks
 
 Upgrading from **Qwen2.5-Omni** (`2503.20215`, 7B dense Apache-2.0; note 3B is non-commercial) to **Qwen3-Omni** (`2509.17765`, full Apache-2.0, **`234 ms`** theoretical cold-start TTFA) systematically cleared three real-time bottlenecks:
 
 1. **Bottleneck 1 (Whisper 30 s padding & ASR bias) $\to$ Native 12.5 Hz AuT (~0.6B)**: Pretrained from scratch on 20M hours of mixed audio, $8\times$ Conv2D emits $12.5\ \mathrm{Hz}$. [Section 2.2](https://arxiv.org/html/2509.17765v1#S2.SS2) gives $1\text{–}8\ \mathrm{s}$ dynamic attention windows. The separate figure of over 40 minutes describes audio input duration.
 2. **Bottleneck 2 (Dense decode bandwidth) $\to$ All-MoE Thinker (30.5B-A3.3B) + Talker (3B-A0.3B) + 5L MTP**: Note for VRAM budgeting that `30.5B` counts Thinker alone; the full `Instruct` bundle (Thinker + Talker + AuT + ViT + MTP + Code2Wav) totals **`~35.3B`** (`65.75 GiB` in BF16).
 3. **Bottleneck 3 (Sliding DiT 48-token wait & 10-step ODE) $\to$ Causal Code2Wav (~200M)**: Replaces Qwen2.5-Omni's 22-layer sliding DiT with a single-pass zero-lookahead causal conv upsampler straight to 24 kHz (see [Chapter 3 §3.5.4](03_neural-codecs-tokenizers.md#sec-3-5-4) for the authoritative causal vocoder upsampling and streaming latency breakdown):
-   $$U_{\mathrm{total}} = (8 \times 5 \times 4 \times 3) \times (2 \times 2) = 480 \times 4 = 1{,}920 \implies 12.5\ \mathrm{Hz} \times 1{,}920 = 24{,}000\ \mathrm{Hz} \tag{4-27}$$
+   $$U_{\mathrm{total}} = (8 \times 5 \times 4 \times 3) \times (2 \times 2) = 480 \times 4 = 1{,}920 \implies 12.5\ \mathrm{Hz} \times 1{,}920 = 24{,}000\ \mathrm{Hz} \tag{6-27}$$
 
 | Dimension | Qwen2.5-Omni (`2503.20215`) | Qwen3-Omni (`2509.17765`) | Qwen3.5-Omni (`2604.15804`) | Qwen3.8-Omni-Flash (`2609.25611`) |
 |---|---|---|---|---|
@@ -521,9 +521,9 @@ Upgrading from **Qwen2.5-Omni** (`2503.20215`, 7B dense Apache-2.0; note 3B is n
 | **Bridge & Vocoder** | Hidden+text $\to$ DiT+BigVGAN | **Text+MM only** $\to$ **Code2Wav** | Single-stream **ARIA** | Low-latency + agentic plan |
 | **Post-Training RL** | SFT / RLHF | **GSPO sequence RL** (Ch. 10) | GSPO-family RL | Multimodal agentic RL |
 
-<a name="sec-4-4-3"></a>
+<a name="sec-6-4-3"></a>
 
-### 4.4.3 `[★★ Advanced]` Qwen3.5-Omni and Qwen3.8-Omni-Flash: 3:1 Gated DeltaNet Hybrid Attention and ARIA
+### 6.4.3 `[★★ Advanced]` Qwen3.5-Omni and Qwen3.8-Omni-Flash: 3:1 Gated DeltaNet Hybrid Attention and ARIA
 
 > **Count input positions before budgeting cache.** [Qwen3.5-Omni](https://arxiv.org/html/2604.15804v1#S2) reports a 256K context and audio understanding beyond 10 hours. At 6.25 Hz, 10 hours already consume 225,000 temporal positions. Timestamps, video and text also take space. [Qwen3.8-Omni-Flash](https://arxiv.org/html/2609.25611v1#S2.SS1) used 256K during pretraining and extended the window to 1M after post-training. The 3:1 layer ratio below illustrates a memory calculation. Budget each deployment from its own configuration.
 
@@ -531,13 +531,13 @@ Upgrading from **Qwen2.5-Omni** (`2503.20215`, 7B dense Apache-2.0; note 3B is n
 
 **How does attention shrink into a constant $O(1)$ matrix?** Drop the Softmax exponential and apply matrix-multiplication **associativity**:
 
-$$\mathbf{o}_t = \sum_{\tau \le t} \mathbf{v}_\tau (\mathbf{k}_\tau^\top \mathbf{q}_t) = \left(\sum_{\tau \le t} \mathbf{v}_\tau \mathbf{k}_\tau^\top\right)\mathbf{q}_t = \mathbf{S}_t \mathbf{q}_t \tag{4-27a}$$
+$$\mathbf{o}_t = \sum_{\tau \le t} \mathbf{v}_\tau (\mathbf{k}_\tau^\top \mathbf{q}_t) = \left(\sum_{\tau \le t} \mathbf{v}_\tau \mathbf{k}_\tau^\top\right)\mathbf{q}_t = \mathbf{S}_t \mathbf{q}_t \tag{6-27a}$$
 
-With the associativity regrouping in Eq. (4-27a), computing $\mathbf{k}^\top \mathbf{q}$ first forces storing all past KV pairs ($O(S)$ memory blow-up); accumulating $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$ instead locks memory at constant $O(d^2)$!
+With the associativity regrouping in Eq. (6-27a), computing $\mathbf{k}^\top \mathbf{q}$ first forces storing all past KV pairs ($O(S)$ memory blow-up); accumulating $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$ instead locks memory at constant $O(d^2)$!
 
 Plain additive updates $\mathbf{S}_t = \mathbf{S}_{t-1} + \mathbf{v}_t\mathbf{k}_t^\top$ accumulate both old and new values when writing repeatedly to the same key. **Gated DeltaNet** (`2412.06464`) applies global decay $\alpha_t$ and controls the update along the current key with $\beta_t$. We include both endpoints of $[0,1]$ in the examples. Inference stores $O(d_k d_v)$ state per head.
 
-$$\mathbf{S}_t = \mathbf{S}_{t-1}\!\Big(\alpha_t\big(\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top\big)\Big) + \beta_t \mathbf{v}_t \mathbf{k}_t^\top, \qquad \mathbf{o}_t = \mathbf{S}_t \mathbf{q}_t \tag{4-28}$$
+$$\mathbf{S}_t = \mathbf{S}_{t-1}\!\Big(\alpha_t\big(\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top\big)\Big) + \beta_t \mathbf{v}_t \mathbf{k}_t^\top, \qquad \mathbf{o}_t = \mathbf{S}_t \mathbf{q}_t \tag{6-28}$$
 
 Expanding gives global decay, erasure along the key, and a new write. If $\mathbf{k}_t^\top\mathbf{k}_\perp=0$, multiplying the last two terms on the right by $\mathbf{k}_\perp$ gives zero. Thus $\mathbf{S}_t\mathbf{k}_\perp=\alpha_t\mathbf{S}_{t-1}\mathbf{k}_\perp$ still reflects global decay. Now read along the current key:
 
@@ -547,13 +547,13 @@ $$\begin{aligned}
 \mathbf{S}_t \mathbf{k}_t
 &= \alpha_t (\mathbf{S}_{t-1}\mathbf{k}_t)\!\left(1 - \beta_t \|\mathbf{k}_t\|_2^2\right) + \beta_t \|\mathbf{k}_t\|_2^2\,\mathbf{v}_t
 \;\xrightarrow{\|\mathbf{k}_t\|_2=1,\; \alpha_t=\beta_t=1}\; \mathbf{v}_t
-\end{aligned} \tag{4-29}$$
+\end{aligned} \tag{6-29}$$
 
-For a unit key, the old value has coefficient $\alpha_t(1-\beta_t)$. In part 1 of `E04-16`, $\alpha_t=0.9$ and $\beta_t=0.7$ give weights $0.27$ on the old value and $0.7$ on the new one. In part 2, $\alpha_t=\beta_t=1$ eliminates the old value and reduces the additive readout error of `3.7749` to $1.1\times10^{-16}$.
+For a unit key, the old value has coefficient $\alpha_t(1-\beta_t)$. In part 1 of `E06-16`, $\alpha_t=0.9$ and $\beta_t=0.7$ give weights $0.27$ on the old value and $0.7$ on the new one. In part 2, $\alpha_t=\beta_t=1$ eliminates the old value and reduces the additive readout error of `3.7749` to $1.1\times10^{-16}$.
 
 **2D $2\times 2$ Rank-1 "Directional Blackboard Eraser" Worked Example (bridging Fig. 152b)**: Picture $\mathbf{S}_{t-1} \in \mathbb{R}^{2\times 2}$ as a two-column blackboard where unit key $\mathbf{e}_1 = [1, 0]^\top$ owns column 1 and orthogonal unit key $\mathbf{e}_2 = [0, 1]^\top$ owns column 2. Suppose at step $t-1$, slot 1 stores $\mathbf{v}_1^{\mathrm{old}} = [2.0, 4.0]^\top$ ("departure city = Beijing") and slot 2 stores $\mathbf{v}_2^{\mathrm{old}} = [-1.0, 3.0]^\top$ ("date = tomorrow"), so $\mathbf{S}_{t-1} = \mathbf{v}_1^{\mathrm{old}}\mathbf{e}_1^\top + \mathbf{v}_2^{\mathrm{old}}\mathbf{e}_2^\top$ has columns $[2.0, 4.0]^\top$ and $[-1.0, 3.0]^\top$.
 
-Now the user corrects only slot 1 ($\mathbf{k}_t = \mathbf{e}_1 = [1, 0]^\top$) to $\mathbf{v}_t = [5.0, -2.0]^\top$ ("change departure city to Shanghai"). The projection matrix $\mathbf{I} - \beta_t \mathbf{k}_t\mathbf{k}_t^\top = \operatorname{diag}(1-\beta_t, 1)$ acts exclusively on column 1 while multiplying column 2 by $1$ (row 3 uses $\alpha_t=0.9, \beta_t=0.5$ as a 2D warm-up distinct from 4D `E04-16`):
+Now the user corrects only slot 1 ($\mathbf{k}_t = \mathbf{e}_1 = [1, 0]^\top$) to $\mathbf{v}_t = [5.0, -2.0]^\top$ ("change departure city to Shanghai"). The projection matrix $\mathbf{I} - \beta_t \mathbf{k}_t\mathbf{k}_t^\top = \operatorname{diag}(1-\beta_t, 1)$ acts exclusively on column 1 while multiplying column 2 by $1$ (row 3 uses $\alpha_t=0.9, \beta_t=0.5$ as a 2D warm-up distinct from 4D `E06-16`):
 
 | Update Rule | Gate Settings | Slot 1 Readout $\mathbf{S}_t\mathbf{e}_1$ | Orthogonal Slot 2 $\mathbf{S}_t\mathbf{e}_2$ | Geometric Effect & Trade-Off |
 |---|---|---|---|---|
@@ -562,13 +562,13 @@ Now the user corrects only slot 1 ($\mathbf{k}_t = \mathbf{e}_1 = [1, 0]^\top$) 
 | **Gated Blended Overwrite** | $\alpha_t=0.9, \beta_t=0.5$ | $[3.4, 0.8]^\top$ | $[-0.9, 2.7]^\top$ | Old-value weight $\alpha_t(1-\beta_t)=0.45$; slot 1 is $0.45[2,4]^\top+0.5[5,-2]^\top$, slot 2 decays to $0.9[-1,3]^\top$ |
 | **Non-Orthogonal Key Limit** | $\alpha_t=1.0, \beta_t=1.0$, query $\mathbf{k}'=[0.6,0.8]^\top$ | — | — | Original $0.6[2,4]^\top+0.8[-1,3]^\top=[0.4,4.8]^\top$ shifts to $[2.2,1.2]^\top$; collateral drift $\Delta=[1.8,-3.6]^\top$ |
 
-Row 4 exposes the geometric ceiling of pure linear attention: a $d_k$-dimensional key space holds at most $d_k$ mutually orthogonal unit keys. Once a long conversation packs more than $d_k$ topics, new key $\mathbf{k}_t$ overlaps neighboring key $\mathbf{k}'$ ($\cos\phi = \mathbf{k}_t^\top\mathbf{k}' \neq 0$), so erasing along $\mathbf{k}_t$ unavoidably perturbs $\mathbf{k}'$. That is why Qwen3.5-Omni keeps 1 full Softmax GQA layer per 4 layers (Eq. (4-30) and Fig. 152a) for exact needle-in-a-haystack retrieval.
+Row 4 exposes the geometric ceiling of pure linear attention: a $d_k$-dimensional key space holds at most $d_k$ mutually orthogonal unit keys. Once a long conversation packs more than $d_k$ topics, new key $\mathbf{k}_t$ overlaps neighboring key $\mathbf{k}'$ ($\cos\phi = \mathbf{k}_t^\top\mathbf{k}' \neq 0$), so erasing along $\mathbf{k}_t$ unavoidably perturbs $\mathbf{k}'$. That is why Qwen3.5-Omni keeps 1 full Softmax GQA layer per 4 layers (Eq. (6-30) and Fig. 152a) for exact needle-in-a-haystack retrieval.
 
 Arranging every 4 layers as **3 Gated DeltaNet layers + 1 full Softmax GQA layer** combines constant-memory compression with periodic exact cross-span lookup:
 
-$$M_{\mathrm{KV}}^{\mathrm{hyb}}(S) = \frac{1}{4} \cdot 2 L B H_{\mathrm{kv}} S d_h b + \frac{3}{4} \cdot L B H_{\mathrm{lin}} d_v d_k b_{\mathrm{state}} \tag{4-30}$$
+$$M_{\mathrm{KV}}^{\mathrm{hyb}}(S) = \frac{1}{4} \cdot 2 L B H_{\mathrm{kv}} S d_h b + \frac{3}{4} \cdot L B H_{\mathrm{lin}} d_v d_k b_{\mathrm{state}} \tag{6-30}$$
 
-At 256k context (`E04-16`), 48-layer full GQA takes `24.00 GiB`, whereas a 3:1 hybrid—including all 36 fixed FP32 states (`36.00 MiB` $\approx 0.0352\ \mathrm{GiB}$)—needs only **`6.0352 GiB`**, saving **`74.85%`**! Checking the single-layer **break-even length** sharpens the trade-off: one BF16 GQA layer costs $2 \times 4 \times 128 \times 2\ \mathrm{B} = \mathbf{2\ \mathrm{KiB/tok}}$, whereas one FP32 DeltaNet layer holds a fixed $16 \times 128^2 \times 4\ \mathrm{B} = \mathbf{1.00\ \mathrm{MiB}}$, crossing over at $S^* = 1.00\ \mathrm{MiB} / (2\ \mathrm{KiB/tok}) = \mathbf{512\ \mathrm{tokens}}$ (~$32\ \mathrm{s}$ at $16\ \mathrm{tok/s}$)—short turns slightly favor GQA, while longer streams converge monotonically toward $75\%$ savings.
+At 256k context (`E06-16`), 48-layer full GQA takes `24.00 GiB`, whereas a 3:1 hybrid—including all 36 fixed FP32 states (`36.00 MiB` $\approx 0.0352\ \mathrm{GiB}$)—needs only **`6.0352 GiB`**, saving **`74.85%`**! Checking the single-layer **break-even length** sharpens the trade-off: one BF16 GQA layer costs $2 \times 4 \times 128 \times 2\ \mathrm{B} = \mathbf{2\ \mathrm{KiB/tok}}$, whereas one FP32 DeltaNet layer holds a fixed $16 \times 128^2 \times 4\ \mathrm{B} = \mathbf{1.00\ \mathrm{MiB}}$, crossing over at $S^* = 1.00\ \mathrm{MiB} / (2\ \mathrm{KiB/tok}) = \mathbf{512\ \mathrm{tokens}}$ (~$32\ \mathrm{s}$ at $16\ \mathrm{tok/s}$)—short turns slightly favor GQA, while longer streams converge monotonically toward $75\%$ savings.
 
 ![Figure 152: 3:1 Gated DeltaNet and full-attention hybrid backbone topology with constant-memory state-update recurrence](../figures_en/fig152_concept_hybrid_deltanet_kv_budget.png)
 
@@ -576,7 +576,7 @@ At 256k context (`E04-16`), 48-layer full GQA takes `24.00 GiB`, whereas a 3:1 h
 
 1. **Inspect the "3 green + 1 blue" block in panel (a)**: Layers 1–3 run Gated DeltaNet with constant $O(1)$ matrix state $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$, while Layer 4 keeps full Softmax GQA for periodic global exact retrieval, offsetting linear-state key collisions.
 2. **Trace panel (b)'s constant-memory state-update recurrence (Eq. `4-28`–`4-29`)**: The upper card decays $\mathbf{S}_{t-1} \in \mathbb{R}^{d_v \times d_k}$ by $\alpha_t$ and adds the residual delta correction $\beta_t(\mathbf{v}_t - \alpha_t\mathbf{S}_{t-1}\mathbf{k}_t)\mathbf{k}_t^\top$ in place to produce same-size $\mathbf{S}_t$; the lower card contrasts this against full attention appending a new $(k_t, v_t)$ column every step ($O(T)$ growth)—see Figure 22 below for quantitative 60-minute VRAM curves and breakdowns.
-3. **Estimate concurrency from the state budget**. Per-session state falls to nearly one quarter, but the session count rounds down. In the 48-layer example from `E04-16`, a dedicated `24 GiB` state budget fits $1$ full GQA session or $\lfloor24/6.0352\rfloor=3$ hybrid sessions. Model weights, activations, compute and scheduling also constrain concurrency in deployment.
+3. **Estimate concurrency from the state budget**. Per-session state falls to nearly one quarter, but the session count rounds down. In the 48-layer example from `E06-16`, a dedicated `24 GiB` state budget fits $1$ full GQA session or $\lfloor24/6.0352\rfloor=3$ hybrid sessions. Model weights, activations, compute and scheduling also constrain concurrency in deployment.
 
 Zooming out to **$C = 8$ concurrent omni calls**, compare full attention, sliding windows, and 3:1 hybrid attention against a 24 GiB VRAM ceiling:
 
@@ -592,32 +592,32 @@ Zooming out to **$C = 8$ concurrent omni calls**, compare full attention, slidin
 
 Fixed `1:2` interleaving can exhaust speech frames early on numbers or leave a long tail on slow speech. [ARIA in Qwen3.5-Omni](https://arxiv.org/html/2604.15804v1#S2.SS4) caps each prefix's cumulative speech-to-text token ratio at the whole item's ratio. The example knows both totals and tests whether another speech token fits after at least one text token. An online system with unknown final lengths also needs a way to estimate the ratio.
 
-$$\frac{N_{\mathrm{sp}}(\mathrm{prefix}) + 1}{N_{\mathrm{txt}}(\mathrm{prefix})} \le \frac{N_{\mathrm{sp}}^{\mathrm{total}}}{N_{\mathrm{txt}}^{\mathrm{total}}} = R_{\mathrm{global}} \tag{4-31}$$
+$$\frac{N_{\mathrm{sp}}(\mathrm{prefix}) + 1}{N_{\mathrm{txt}}(\mathrm{prefix})} \le \frac{N_{\mathrm{sp}}^{\mathrm{total}}}{N_{\mathrm{txt}}^{\mathrm{total}}} = R_{\mathrm{global}} \tag{6-31}$$
 
 **Seven-step hand trace**. With $3$ text tokens (`T1, T2, T3`) and $4$ audio frames (`A1..A4`), the global ratio is $R_{\mathrm{global}}=4/3$. Emit `T1` first. Then test $3(N_{\mathrm{sp}}+1)\le 4N_{\mathrm{txt}}$ with integers. Emit audio if true and text otherwise. Truncating the threshold to $1.333$ would reject the final frame.
 
-- After `T1`, the successive tests give `3 ≤ 4` for `A1`, `6 > 4` for `T2`, `6 ≤ 8` for `A2`, `9 > 8` for `T3` and `9 ≤ 12` for `A3`. The final test `12 ≤ 12` admits `A4` by equality. The sequence is **`T1 → A1 → T2 → A2 → T3 → A3 → A4`**. In the two examples in `E04-17`, digit-stream overshoot peaks at `0.0` and the slow speech tail falls from `47` to `5` frames.
+- After `T1`, the successive tests give `3 ≤ 4` for `A1`, `6 > 4` for `T2`, `6 ≤ 8` for `A2`, `9 > 8` for `T3` and `9 ≤ 12` for `A3`. The final test `12 ≤ 12` admits `A4` by equality. The sequence is **`T1 → A1 → T2 → A2 → T3 → A3 → A4`**. In the two examples in `E06-17`, digit-stream overshoot peaks at `0.0` and the slow speech tail falls from `47` to `5` frames.
 
 Identical words can come from the left or right. [Qwen3.8-Omni-Flash](https://arxiv.org/html/2609.25611v1#S2.SS1) uses general AuT at 6.25 Hz for audio content. A parallel Spatial AuT reads real and imaginary components of the short-time Fourier spectra of first-order ambisonic (FOA) channels, retaining interchannel amplitude and phase relationships. Mix the channels down to mono first and the same directional evidence is lost. Test the effect in [Chapter 15](15_spatial-array-enhancement-bridge.md#e15-08).
 
-<a name="sec-4-4-4"></a>
+<a name="sec-6-4-4"></a>
 
-### 4.4.4 `[★★ Advanced]` MiMo-Audio: 20-RVQ, 4× Patch Encoding, and Emergent Audio ICL
+### 6.4.4 `[★★ Advanced]` MiMo-Audio: 20-RVQ, 4× Patch Encoding, and Emergent Audio ICL
 
 Xiaomi's **MiMo-Audio** (`arXiv:2512.23808`, Apache-2.0) proves a striking alternative: **compress audio down to text-token density and pre-train past 100M hours to unlock Emergent Audio In-Context Learning (ICL)**.
 
 Separate two often-confused specs: `MiMo-Audio-Tokenizer` (1.2B pure Transformer, $25\ \mathrm{Hz}$) trains with 20-layer asymmetric RVQ `[1024, 1024, 128×18]`, while **`MiMo-Audio-7B` uses only the first 8 layers** ($25 \times 8 = 200\ \mathrm{tok/s}$).
 
-**1-second tensor trace**: At $200\ \mathrm{tok/s}$ (~$50\times$ text speed), MiMo-Audio's **6-layer Patch Encoder ($P = 4$)** packs 4 consecutive frames ($4 \times 8 = 32$ codes) into one vector—turning `200` codes/s into **`6.25` patches/s ($160\ \mathrm{ms}$/patch)** matching text BPE density ($3\text{–}6\ \mathrm{tok/s}$), cutting flattened attention by $(PQ)^2 = \mathbf{1{,}024\times}$ (`E04-05`), and decoding via a 16-layer Patch Decoder:
+**1-second tensor trace**: At $200\ \mathrm{tok/s}$ (~$50\times$ text speed), MiMo-Audio's **6-layer Patch Encoder ($P = 4$)** packs 4 consecutive frames ($4 \times 8 = 32$ codes) into one vector—turning `200` codes/s into **`6.25` patches/s ($160\ \mathrm{ms}$/patch)** matching text BPE density ($3\text{–}6\ \mathrm{tok/s}$), cutting flattened attention by $(PQ)^2 = \mathbf{1{,}024\times}$ (`E06-05`), and decoding via a 16-layer Patch Decoder:
 
 $$\begin{aligned}
 \mathbf{u}_m &= \mathbf{W}_{\mathrm{up}}\,\operatorname{Pool}\!\left(\mathrm{PatchEnc}_{6\mathrm{L}}\!\left(\{\mathbf{E}_q(c_{4m+p,\,q})\}_{p=0..3,\,q=1..8}\right)\right) \in \mathbb{R}^{d_{\mathrm{llm}}}, \\
 P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{q=1}^{8} P_{\mathrm{PatchDec}}\!\left(c_{4m+p,\,q} \;\middle|\; \mathbf{h}_m,\, \mathbf{C}_{m,\mathrm{causal}}\right)
-\end{aligned} \tag{4-32}$$
+\end{aligned} \tag{6-32}$$
 
-<a name="sec-4-4-5"></a>
+<a name="sec-6-4-5"></a>
 
-### 4.4.5 Broader Open Omni Ecosystem and Why Llama 4 Open Weights Omit Native Audio
+### 6.4.5 Broader Open Omni Ecosystem and Why Llama 4 Open Weights Omit Native Audio
 
 Organized across **compact edge, cloud sparse MoE, and vision-only control**, the slimmed matrix below maps the open ecosystem:
 
@@ -645,23 +645,23 @@ Note also that Figure 23(b)'s weight-bandwidth advantage concentrates at **small
 
 Why did **Meta Llama 4** (alongside **Chameleon** and **Emu3**) omit native audio from open weights? Porting 2D vision architectures to live speech faces three structural mismatches: (1) a **strict 1D causal clock** ticking every 40–80 ms; (2) **intertwined discrete semantics and continuous prosody**; and (3) **full-duplex simultaneous listen-and-speak dynamics** (Chapter 11).
 
-<a name="sec-4-4-6"></a>
+<a name="sec-6-4-6"></a>
 
-### 4.4.6 Failure Boundary
+### 6.4.6 Failure Boundary
 
 > **Section Failure Boundary**: Even with sparse routing, keeping all BF16 weights on one device requires VRAM for the full model, and peak allocations (weights, KV, and runtime) must be measured at target concurrency. Routing jitter can also amplify token-level training variance, discussed in Chapter 10. In addition, MiMo-Audio buffers $4$ frames at $25\ \mathrm{Hz}$ ($160\ \mathrm{ms}$), which cannot meet a `< 100 ms` interactive latency budget.
 
 ---
 
-<a name="sec-4-5"></a>
+<a name="sec-6-5"></a>
 
-## 4.5 Closed Commercial Omni Frontiers (2026-12 Snapshot) and Architectural Selection Boundaries
+## 6.5 Closed Commercial Omni Frontiers (2026-12 Snapshot) and Architectural Selection Boundaries
 
 > **Snapshot Isolation Notice (2026-12 Snapshot)**: Commercial API names and pricing shift quarterly. This section extracts **two enduring architectural laws** first, then indexes leading commercial stacks concisely (full leaderboards and cost tables live in Chapters 12 and 14).
 
-<a name="sec-4-5-1"></a>
+<a name="sec-6-5-1"></a>
 
-### 4.5.1 Two Enduring Architectural Laws and Commercial Frontier Snapshot (2026-12)
+### 6.5.1 Two Enduring Architectural Laws and Commercial Frontier Snapshot (2026-12)
 
 When reading reports on **GPT-4o** (`2410.21276`), **Gemini 1.5 / 2.5** (`2403.05530`, `2507.06261`) and newer voice assistants, separate the decision to speak from the decision to state a conclusion.
 
@@ -697,13 +697,13 @@ Before reading the dual-panel landscape below, note what each benchmark tests (f
 2. **Read panel (b) `WorldSense × Daily-Omni` (synchronized AV alignment)**: The upper-right frontier connects `Qwen3.5-Omni-Plus` and `Gemini 3.1 Pro`. Compact 9B open `MiniCPM-o 4.5` impresses past `80%` on `Daily-Omni`, yet open weights overall still trail top closed APIs on fine AV temporal alignment.
 3. **Draw the selection takeaway**: For voice comprehension and spoken dialogue, self-hosted open weights (`Qwen3-Omni` / `MiniCPM-o 4.5`) already deliver outstanding ROI; for complex real-time AV spatiotemporal reasoning, frontier closed APIs retain a generational lead.
 
-<a name="sec-4-5-2"></a>
+<a name="sec-6-5-2"></a>
 
-### 4.5.2 Engineering Selection Boundaries and Multi-Constraint Feasibility Filtering
+### 6.5.2 Engineering Selection Boundaries and Multi-Constraint Feasibility Filtering
 
-Filter candidate architectures first using an explicit **hard-constraint feasibility predicate** (`E04-18`):
+Filter candidate architectures first using an explicit **hard-constraint feasibility predicate** (`E06-18`):
 
-$$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\max} \;\wedge\; L_{\mathrm{TTFA}}(m) \le L_{\max} \;\wedge\; H_{\mathrm{aud}}(m) \ge H_{\min} \;\wedge\; \mathrm{Lic}(m) \models \mathcal{C}_{\mathrm{biz}} \Big\} \tag{4-33}$$
+$$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\max} \;\wedge\; L_{\mathrm{TTFA}}(m) \le L_{\max} \;\wedge\; H_{\mathrm{aud}}(m) \ge H_{\min} \;\wedge\; \mathrm{Lic}(m) \models \mathcal{C}_{\mathrm{biz}} \Big\} \tag{6-33}$$
 
 Its four gates audit VRAM ceiling $V_{\max}$, first-audio latency $L_{\max}$, continuous audio duration $H_{\min}$, and commercial license compliance $\mathcal{C}_{\mathrm{biz}}$ (registry in [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json)):
 
@@ -714,21 +714,21 @@ Its four gates audit VRAM ceiling $V_{\max}$, first-audio latency $L_{\max}$, co
 | **Multi-hour AV QA (>2 h)** | Continuous audio $\ge 10\ \mathrm{h}$, 256K–1M | **Qwen3.5 / 3.8-Omni API** or pruning | Qwen3.5/3.8 are closed APIs with no public weights |
 | **On-device short-clip audio-to-text** | VRAM $<8\ \mathrm{GiB}$, clip $\le 30\ \mathrm{s}$, text output only | **Gemma 4 E2B/E4B**, **Phi-4-MM** | Gemma 4 caps clips at 30 s; 26B/31B and Llama 4 lack audio |
 
-<a name="sec-4-5-3"></a>
+<a name="sec-6-5-3"></a>
 
-### 4.5.3 Failure Boundary
+### 6.5.3 Failure Boundary
 
 > **Section Failure Boundary**: Closed commercial omni APIs remove multi-GPU ops overhead, yet impose non-transferable supply-chain risk whenever workloads require on-premise data residency, custom microphone-array front-ends (Chapter 15), or insulation from vendor pricing changes and service shutdowns (such as Hume AI's permanent November 2026 shutdown).
 
 ---
 
-<a name="sec-4-6"></a>
+<a name="sec-6-6"></a>
 
-## 4.6 Failure Boundaries and 18 Exercises (E04-01 to E04-18)
+## 6.6 Failure Boundaries and 18 Exercises (E06-01 to E06-18)
 
-<a name="sec-4-6-1"></a>
+<a name="sec-6-6-1"></a>
 
-### 4.6.1 Chapter Master Ledger of Falsifiable Failure Boundaries
+### 6.6.1 Chapter Master Ledger of Falsifiable Failure Boundaries
 
 Audit these five falsifiable engineering boundaries before diving into the exercises:
 
@@ -740,9 +740,9 @@ Audit these five falsifiable engineering boundaries before diving into the exerc
 | **Sparse Top-$k$ MoE + 3:1 DeltaNet** | High-concurrency serving or 256k+ context | Single-GPU serving still holds all BF16 weights; expert fetches saturate by $B \ge 64$; linear state weakens under key collisions; MiMo patch buffering sets a $160\ \mathrm{ms}$ floor | Keep 1/4 full-attention refresh layers + quantization (Ch. 13) |
 | **Fixed-ratio interleave (1:2)** | Uniform-rate read speech | Digit/code bursts cause speech overshoot; slow expressive delivery strands long audio tails | Adopt ARIA monotonic prefix-rate interleaving |
 
-<a name="sec-4-6-2"></a>
+<a name="sec-6-6-2"></a>
 
-### 4.6.2 Eighteen Zero-GPU Exercises (E04-01 to E04-18)
+### 6.6.2 Eighteen Zero-GPU Exercises (E06-01 to E06-18)
 
 All 18 deterministic pure-NumPy exercises run from [`chapter04_experiments.py`](../codes/chapters/ch04/chapter04_experiments.py) using kernels [`delay_pattern.py`](../codes/chapters/ch04/core/delay_pattern.py), [`rope_tmrope.py`](../codes/chapters/ch04/core/rope_tmrope.py), and [`attention_kv_cache.py`](../codes/chapters/ch04/core/attention_kv_cache.py). Run from the repository root to verify all 18 outputs ($<0.05\ \mathrm{s}$) and check both listening WAVs:
 
@@ -755,18 +755,18 @@ Follow this **4-tier progressive roadmap** from warmups to frontier audits—fee
 
 | Study Tier | Recommended Exercises | Core Training Goal | Suggested Approach |
 |---|---|---|---|
-| **Tier 1 · Multi-Stream & Delay Warmup** | [E04-01](#e04-01), [E04-02](#e04-02), [E04-05](#e04-05), [E04-06](#e04-06) | Step counts, $Q$-frame lag, patch speedup & `13:26` startup buffer | Hand math first, verify in Lab 2 |
-| **Tier 2 · Core Probability & Alignment** | [E04-03](#e04-03), [E04-07](#e04-07), [E04-08](#e04-08), [E04-09](#e04-09) | MI lower bound, harmonic zero-drift, softmax leakage & continuous bridge | Hand math + script check |
-| **Tier 3 · Depth Nets & 3D Clocks** | [E04-04](#e04-04), [E04-10](#e04-10), [E04-11](#e04-11), [E04-12](#e04-12) | RQ chain rule, 3D TMRoPE norm/shift invariance & dual-system KV ledger | Code check + Figures 21 & 103 |
-| **Tier 4 · Frontier Sparsity & Selection** | [E04-13](#e04-13)–[E04-18](#e04-18) | Top-$k$ MoE, Code2Wav, DeltaNet overwrite/VRAM, ARIA & selection audit | System math + constraint audit |
+| **Tier 1 · Multi-Stream & Delay Warmup** | [E06-01](#e06-01), [E06-02](#e06-02), [E06-05](#e06-05), [E06-06](#e06-06) | Step counts, $Q$-frame lag, patch speedup & `13:26` startup buffer | Hand math first, verify in Lab 2 |
+| **Tier 2 · Core Probability & Alignment** | [E06-03](#e06-03), [E06-07](#e06-07), [E06-08](#e06-08), [E06-09](#e06-09) | MI lower bound, harmonic zero-drift, softmax leakage & continuous bridge | Hand math + script check |
+| **Tier 3 · Depth Nets & 3D Clocks** | [E06-04](#e06-04), [E06-10](#e06-10), [E06-11](#e06-11), [E06-12](#e06-12) | RQ chain rule, 3D TMRoPE norm/shift invariance & dual-system KV ledger | Code check + Figures 21 & 103 |
+| **Tier 4 · Frontier Sparsity & Selection** | [E06-13](#e06-13)–[E06-18](#e06-18) | Top-$k$ MoE, Code2Wav, DeltaNet overwrite/VRAM, ARIA & selection audit | System math + constraint audit |
 
-> **10-Second Warmup**: Suppose a $12.5\ \mathrm{Hz}$ audio stream has $Q = 8$ codebooks ($80\ \mathrm{ms}$/frame) staggered 1 frame apart into a staircase. When frame 1 finally finishes all 8 codebooks, have $8$ frames elapsed or $7$? Carry that intuition into `E04-01`!
+> **10-Second Warmup**: Suppose a $12.5\ \mathrm{Hz}$ audio stream has $Q = 8$ codebooks ($80\ \mathrm{ms}$/frame) staggered 1 frame apart into a staircase. When frame 1 finally finishes all 8 codebooks, have $8$ frames elapsed or $7$? Carry that intuition into `E06-01`!
 
-<a id="e04-01"></a>
+<a id="e06-01"></a>
 
-#### E04-01: Step Counts, Attention Overhead, and First-Frame Lag Across Four Factorizations
+#### E06-01: Step Counts, Attention Overhead, and First-Frame Lag Across Four Factorizations
 
-**Problem** `[hand math + check]`: Given an $8\ \mathrm{s}$ audio stream at $f_r = 12.5\ \mathrm{Hz}$ ($T_a = 100$ frames) with $Q = 8$ codebooks, apply Eqs. (4-3), (4-5), and (4-10) to compare Flatten, Parallel, MusicGen Linear Delay ($\Delta_q = q - 1$), and RQ-Transformer ($\Delta_{\mathrm{ac}} = 1$) on:
+**Problem** `[hand math + check]`: Given an $8\ \mathrm{s}$ audio stream at $f_r = 12.5\ \mathrm{Hz}$ ($T_a = 100$ frames) with $Q = 8$ codebooks, apply Eqs. (6-3), (6-5), and (6-10) to compare Flatten, Parallel, MusicGen Linear Delay ($\Delta_q = q - 1$), and RQ-Transformer ($\Delta_{\mathrm{ac}} = 1$) on:
 
 1. Global autoregressive steps $S$;
 2. Causal attention pairs, plus linear delay's share relative to Flatten;
@@ -799,13 +799,13 @@ With frame period $1/f_r = 80.0\ \mathrm{ms}$:
 
 </details>
 
-<a id="e04-02"></a>
+<a id="e06-02"></a>
 
-#### E04-02: Generalized Delay Causality $\Delta_q$ and Moshi Acoustic Delay Comparison
+#### E06-02: Generalized Delay Causality $\Delta_q$ and Moshi Acoustic Delay Comparison
 
 **Problem** `[hand math + check]`: Let $Q = 8$ and $f_r = 12.5\ \mathrm{Hz}$.
 
-1. Using Eq. (4-6) ($\Delta_{q'} < \Delta_q$), count how many intra-frame causal pairs are covered by temporal steps under MusicGen linear delay $\Delta_q = q - 1$ vs. Moshi acoustic delay $\boldsymbol{\Delta} = (0, \Delta_{\mathrm{ac}}, \dots, \Delta_{\mathrm{ac}})$;
+1. Using Eq. (6-6) ($\Delta_{q'} < \Delta_q$), count how many intra-frame causal pairs are covered by temporal steps under MusicGen linear delay $\Delta_q = q - 1$ vs. Moshi acoustic delay $\boldsymbol{\Delta} = (0, \Delta_{\mathrm{ac}}, \dots, \Delta_{\mathrm{ac}})$;
 2. Compute frame-1 latency for MusicGen and Moshi at $\Delta_{\mathrm{ac}} = 1$ and $\Delta_{\mathrm{ac}} = 2$;
 3. On a $T_a = 4, Q = 4$ linear-delay toy grid, give the grid shape and frame indices emitted at step 4 (Python 0-based $s = 3$; Figure 101 1-based $s = 4$).
 
@@ -813,7 +813,7 @@ With frame period $1/f_r = 80.0\ \mathrm{ms}$:
 <summary>💡 Hint</summary>
 
 - **Ordered pairs**: $Q = 8$ codebooks form $\binom{8}{2} = 28$ ordered pairs $(q', q)$ ($q' < q$). In Moshi, all acoustic layers share equal offset, so temporal steps cover only semantic-to-acoustic pairs.
-- **Common pitfall (0-based vs. 1-based)**: Figure 101 and §4.1.2 use 1-based steps $s = 1\dots 7$, emitting 1-based frames $(4, 3, 2, 1)$ at $s = 4$; Python uses 0-based $s = 0\dots 6$, emitting 0-based frames $(3, 2, 1, 0)$ at $s = 3$—both mark the exact same frame-1 completion step!
+- **Common pitfall (0-based vs. 1-based)**: Figure 101 and §6.1.2 use 1-based steps $s = 1\dots 7$, emitting 1-based frames $(4, 3, 2, 1)$ at $s = 4$; Python uses 0-based $s = 0\dots 6$, emitting 0-based frames $(3, 2, 1, 0)$ at $s = 3$—both mark the exact same frame-1 completion step!
 
 </details>
 
@@ -834,15 +834,15 @@ Out of $\binom{8}{2} = 28$ ordered pairs:
 
 </details>
 
-<a id="e04-03"></a>
+<a id="e06-03"></a>
 
-#### E04-03: Irreducible Mutual-Information Lower Bound of Parallel Decoding
+#### E06-03: Irreducible Mutual-Information Lower Bound of Parallel Decoding
 
 **Problem** `[hand math + check]`: Given coupled dual-codebook joint probabilities $P(0, 0) = P(1, 1) = 0.45$ and $P(0, 1) = P(1, 0) = 0.05$, compute:
 
 1. Joint entropy $H(c_1, c_2)$ and optimal coupled-model perplexity;
 2. Minimum cross-entropy and perplexity of an independent parallel head $P(c_1)P(c_2)$;
-3. The irreducible KL lower bound in bits (Eq. 4-4) and perplexity inflation factor.
+3. The irreducible KL lower bound in bits (Eq. 6-4) and perplexity inflation factor.
 
 <details>
 <summary>💡 Hint</summary>
@@ -869,19 +869,19 @@ Both marginals equal $(0.5, 0.5)$, assigning $0.25$ to every cell under independ
 
 </details>
 
-<a id="e04-04"></a>
+<a id="e06-04"></a>
 
-#### E04-04: RQ-Transformer Chain Rule and Depth-Specific Weight Inflation
+#### E06-04: RQ-Transformer Chain Rule and Depth-Specific Weight Inflation
 
 **Problem** `[zero-GPU code experiment]`:
 
-1. Run `chapter04_experiments.py`'s miniature Temporal–Depth stack ($d_{\mathrm{temp}} = 8, d_{\mathrm{dep}} = 4, V_{\mathrm{txt}} = 6, V_{\mathrm{aud}} = 4, Q = 4$, target codes `(1, 0, 3, 2)`) to verify Eq. (4-9)'s chain-rule sum equals joint frame log-probability;
+1. Run `chapter04_experiments.py`'s miniature Temporal–Depth stack ($d_{\mathrm{temp}} = 8, d_{\mathrm{dep}} = 4, V_{\mathrm{txt}} = 6, V_{\mathrm{aud}} = 4, Q = 4$, target codes `(1, 0, 3, 2)`) to verify Eq. (6-9)'s chain-rule sum equals joint frame log-probability;
 2. Hand-compute parameters for a 6-layer, $d = 1024$ Depth Transformer ($\approx 12 d^2$ params/layer) comparing shared weights vs. $K = 8$ depth-specific weight sets.
 
 <details>
 <summary>💡 Hint</summary>
 
-- **Part (1) intuition**: Eq. (4-9) is the exact log probability chain rule $\ln P(a, b, c) = \ln P(a) + \ln P(b|a) + \ln P(c|a, b)$, so factorization error must be strictly $0.0$.
+- **Part (1) intuition**: Eq. (6-9) is the exact log probability chain rule $\ln P(a, b, c) = \ln P(a) + \ln P(b|a) + \ln P(c|a, b)$, so factorization error must be strictly $0.0$.
 - **Part (2) pitfall**: $12 d^2$ counts attention ($4 d^2$) + standard FFN ($8 d^2$). Multiply by 6 layers and 8 slots; note that per-step FLOPs stay unchanged while decode weight-streaming bandwidth multiplies by $8\times$.
 
 </details>
@@ -902,9 +902,9 @@ Evaluating the seeded network on target codes `(1, 0, 3, 2)`:
 
 </details>
 
-<a id="e04-05"></a>
+<a id="e06-05"></a>
 
-#### E04-05: MiMo-Audio $P = 4$ Patch Compression and Quadratic Attention Speedup
+#### E06-05: MiMo-Audio $P = 4$ Patch Compression and Quadratic Attention Speedup
 
 **Problem** `[hand math + check]`: An $8.0\ \mathrm{s}$, $25\ \mathrm{Hz}$, $Q = 8$ RVQ audio stream feeds a MiMo-Audio patch encoder ($P = 4$ frames/patch, $d_{\mathrm{llm}} = 24$). Compute:
 
@@ -937,11 +937,11 @@ Eight seconds at $25\ \mathrm{Hz}$ produce $T = 200$ frames:
 
 </details>
 
-<a id="e04-06"></a>
+<a id="e06-06"></a>
 
-#### E04-06: GLM-4-Voice `13:26` Interleaving and 175 bps Playback Buffer
+#### E06-06: GLM-4-Voice `13:26` Interleaving and 175 bps Playback Buffer
 
-**Problem** `[hand math + check]`: GLM-4-Voice uses a single $12.5\ \mathrm{Hz}$ codebook ($V_a = 16{,}384$) with `13:26` text-to-speech interleaving. Given $26$ text tokens and $52$ speech tokens, use Eqs. (4-12)–(4-13) to compute:
+**Problem** `[hand math + check]`: GLM-4-Voice uses a single $12.5\ \mathrm{Hz}$ codebook ($V_a = 16{,}384$) with `13:26` text-to-speech interleaving. Given $26$ text tokens and $52$ speech tokens, use Eqs. (6-12)–(6-13) to compute:
 
 1. Bits per speech token and exact bitrate;
 2. Total interleaved sequence length;
@@ -972,11 +972,11 @@ Evaluating bitrate and schedule positions:
 
 </details>
 
-<a id="e04-07"></a>
+<a id="e06-07"></a>
 
-#### E04-07: Step-Audio `2:3` Dual-Codebook Harmonic Alignment and Bitrate Audit
+#### E06-07: Step-Audio `2:3` Dual-Codebook Harmonic Alignment and Bitrate Audit
 
-**Problem** `[hand math + check]`. Step-Audio interleaves the linguistic codebook ($V_{\mathrm{sem}} = 1{,}024$) and semantic codebook ($25\ \mathrm{Hz}, V_{\mathrm{ac}} = 4{,}096$) in a `2:3` cadence. Use the subscript convention of Eq. (4-14).
+**Problem** `[hand math + check]`. Step-Audio interleaves the linguistic codebook ($V_{\mathrm{sem}} = 1{,}024$) and semantic codebook ($25\ \mathrm{Hz}, V_{\mathrm{ac}} = 4{,}096$) in a `2:3` cadence. Use the subscript convention of Eq. (6-14).
 
 1. Verify block duration and temporal skew at the exact harmonic rate $50/3\ \mathrm{Hz}$;
 2. Compute combined token rate at the rounded nominal rate $16.7\ \mathrm{Hz}$;
@@ -1007,11 +1007,11 @@ Each linguistic token uses $10\ \mathrm{bits}$ and each semantic token uses $12\
 
 </details>
 
-<a id="e04-08"></a>
+<a id="e06-08"></a>
 
-#### E04-08: Unified-Vocabulary Softmax Competition and Cross-Modal Gradient Leakage
+#### E06-08: Unified-Vocabulary Softmax Competition and Cross-Modal Gradient Leakage
 
-**Problem** `[hand math + check]`: Given text logits $[2.5, 1.0, 0.2, -0.5]$ (target index $0$) and audio logits $[1.2, 0.8, 0.5, 0.1, -0.2, -0.6]$, compare separate parallel heads against a unified vocabulary and verify Eq. (4-16) under:
+**Problem** `[hand math + check]`: Given text logits $[2.5, 1.0, 0.2, -0.5]$ (target index $0$) and audio logits $[1.2, 0.8, 0.5, 0.1, -0.2, -0.6]$, compare separate parallel heads against a unified vocabulary and verify Eq. (6-16) under:
 
 1. Zero audio-logit drift;
 2. A uniform $+2.0$ upward shift in audio logits.
@@ -1042,13 +1042,13 @@ Computing $Z_T = e^{2.5} + e^{1.0} + e^{0.2} + e^{-0.5} \approx 16.728709$:
 
 </details>
 
-<a id="e04-09"></a>
+<a id="e06-09"></a>
 
-#### E04-09: Thinker–Talker Continuous Hidden-State Bridge Versus Hard Text Cascade
+#### E06-09: Thinker–Talker Continuous Hidden-State Bridge Versus Hard Text Cascade
 
 **Problem** `[hand math + check]`: Two responses share text embedding $\mathbf{e}_{\mathrm{txt}} = [1.0, 0.5, -0.5, 0.2]^\top$ while Thinker encodes opposite affects $\mathbf{h}_1 = [0.8, 0.6, 0.4, 0.2]^\top$ and $\mathbf{h}_2 = [-0.8, -0.6, 0.4, 0.2]^\top$.
 
-Under $\mathbf{c}_i = \alpha \mathbf{h}_i + (1 - \alpha)\mathbf{e}_{\mathrm{txt}}$ (Eq. 4-18), find raw Thinker separation and compare $\alpha = 0$ (hard text cascade) against $\alpha = 0.5$ (continuous bridge).
+Under $\mathbf{c}_i = \alpha \mathbf{h}_i + (1 - \alpha)\mathbf{e}_{\mathrm{txt}}$ (Eq. 6-18), find raw Thinker separation and compare $\alpha = 0$ (hard text cascade) against $\alpha = 0.5$ (continuous bridge).
 
 <details>
 <summary>💡 Hint</summary>
@@ -1075,11 +1075,11 @@ Difference vector is $\mathbf{h}_1 - \mathbf{h}_2 = [1.6, 1.2, 0.0, 0.0]^\top$:
 
 </details>
 
-<a id="e04-10"></a>
+<a id="e06-10"></a>
 
-#### E04-10: 3D TMRoPE `[16, 24, 24]` Orthogonality, 1D Reduction, and Shift Invariance
+#### E06-10: 3D TMRoPE `[16, 24, 24]` Orthogonality, 1D Reduction, and Shift Invariance
 
-**Problem** `[zero-GPU code experiment]`: Apply `[16, 24, 24]` 3D TMRoPE (Eqs. 4-20–4-22) to 128D vectors $\mathbf{q}, \mathbf{k}$. Verify:
+**Problem** `[zero-GPU code experiment]`: Apply `[16, 24, 24]` 3D TMRoPE (Eqs. 6-20–6-22) to 128D vectors $\mathbf{q}, \mathbf{k}$. Verify:
 
 1. Max absolute error between text coordinate $(37, 37, 37)$ and standard 1D RoPE at position $37$;
 2. Euclidean norm change before vs. after rotation;
@@ -1110,9 +1110,9 @@ The $16 + 24 + 24 = 64$ pairs span all $128$ dimensions:
 
 </details>
 
-<a id="e04-11"></a>
+<a id="e06-11"></a>
 
-#### E04-11: 40 ms Wall-Clock 2-Second Chronological AV Chunk Alignment
+#### E06-11: 40 ms Wall-Clock 2-Second Chronological AV Chunk Alignment
 
 **Problem** `[hand math + check]`: Interleave $4.0\ \mathrm{s}$ of $25\ \mathrm{Hz}$ audio and $2\ \mathrm{fps}$, $16\times 16$-patch video in $2.0\ \mathrm{s}$ chunks (video before audio per chunk) on a $40.0\ \mathrm{ms}$ TMRoPE clock. Find:
 
@@ -1145,9 +1145,9 @@ Counting tokens across the two $2.0\ \mathrm{s}$ windows:
 
 </details>
 
-<a id="e04-12"></a>
+<a id="e06-12"></a>
 
-#### E04-12: Dual-System Thinker + Talker + Streaming Encoder KV Cache Ledger
+#### E06-12: Dual-System Thinker + Talker + Streaming Encoder KV Cache Ledger
 
 **Problem** `[hand math + check]`: For a single BF16 ($b = 2\ \mathrm{B}$) session:
 
@@ -1155,12 +1155,12 @@ Counting tokens across the two $2.0\ \mathrm{s}$ windows:
 - **Talker**: $24$ layers, $H_{\mathrm{kv}}=4, d_h=128$, speaking at $50\%$ duty cycle ($8\ \mathrm{tok/s}$ average);
 - **AuT Encoder**: $32$ layers, $H_{\mathrm{kv}}=16, d_h=80$, fixed $8.0\ \mathrm{s}$ sliding window.
 
-Using Eq. (4-23), compute total KV memory at $1$, $10$, and $60\ \mathrm{min}$, plus subsystem shares at $60\ \mathrm{min}$.
+Using Eq. (6-23), compute total KV memory at $1$, $10$, and $60\ \mathrm{min}$, plus subsystem shares at $60\ \mathrm{min}$.
 
 <details>
 <summary>💡 Hint</summary>
 
-- **Per-token bytes**: Factor $2$ in Eq. (4-23) accounts for both **K and V**: bytes/token $= 2 L H_{\mathrm{kv}} d_h b$.
+- **Per-token bytes**: Factor $2$ in Eq. (6-23) accounts for both **K and V**: bytes/token $= 2 L H_{\mathrm{kv}} d_h b$.
 - **Common pitfall 1 (capped window)**: The AuT encoder caps at $8 \times 12.5 = 100$ frames, locking its cache at a constant $15.62\ \mathrm{MiB}$ regardless of call length.
 - **Common pitfall 2 (binary units)**: Use $1\ \mathrm{MiB} = 1{,}024^2\ \mathrm{B}$ and $1\ \mathrm{GiB} = 1{,}024\ \mathrm{MiB}$.
 
@@ -1183,11 +1183,11 @@ Per-token costs are $98{,}304\ \mathrm{B/tok}$ (Thinker), $49{,}152\ \mathrm{B/t
 
 </details>
 
-<a id="e04-13"></a>
+<a id="e06-13"></a>
 
-#### E04-13: ★ Sparse Top-$k$ MoE Router Forward Pass and Load-Balancing Bounds
+#### E06-13: ★ Sparse Top-$k$ MoE Router Forward Pass and Load-Balancing Bounds
 
-**Problem** `[hand math + check]`: On an $E = 8, k = 1, N = 8$ toy MoE layer, use Eqs. (4-24)–(4-25) to find:
+**Problem** `[hand math + check]`: On an $E = 8, k = 1, N = 8$ toy MoE layer, use Eqs. (6-24)–(6-25) to find:
 
 1. Auxiliary loss $\mathcal{L}_{\mathrm{aux}}$ under uniform routing ($f_e = P_e = 1/8$);
 2. Upper bound of $\mathcal{L}_{\mathrm{aux}}$ under full collapse onto expert 0 ($f_0 = P_0 = 1$);
@@ -1196,7 +1196,7 @@ Per-token costs are $98{,}304\ \mathrm{B/tok}$ (Thinker), $49{,}152\ \mathrm{B/t
 <details>
 <summary>💡 Hint</summary>
 
-- **Uniform reference.** With $f_e=P_e=1/8$, Eq. (4-25) sums eight identical products. For a different distribution, check the dot product before applying a sum-of-squares bound.
+- **Uniform reference.** With $f_e=P_e=1/8$, Eq. (6-25) sums eight identical products. For a different distribution, check the dot product before applying a sum-of-squares bound.
 - **Common pitfall**: $f_e$ is the non-differentiable hard dispatch fraction while $P_e$ is the differentiable mean softmax probability carrying gradients back to the router.
 
 </details>
@@ -1214,15 +1214,15 @@ Evaluating $\mathcal{L}_{\mathrm{aux}} = E \sum_{e=1}^{E} f_e P_e$:
 <summary>✅ Final Answer</summary>
 
 - **Single-expert limit** gives $8\times1\times1=8$. The winning logit's derivative is $(8/N)p(1-p)$ for fixed dispatch to this expert. It tends to zero as $p\to1$.
-- **Gate conservation**: Local renormalization in Eq. (4-24) satisfies $\sum \tilde{g}_{i,e} = 1$ with $0.0$ error.
+- **Gate conservation**: Local renormalization in Eq. (6-24) satisfies $\sum \tilde{g}_{i,e} = 1$ with $0.0$ error.
 
 </details>
 
-<a id="e04-14"></a>
+<a id="e06-14"></a>
 
-#### E04-14: ★ Open Omni MoE Parameter Budgets and Sparse FFN Speedup
+#### E06-14: ★ Open Omni MoE Parameter Budgets and Sparse FFN Speedup
 
-**Problem** `[hand math + check]`: For Qwen3-Omni Thinker ($48$ layers, $d = 2048, E = 128$, Top-$8$, SwiGLU $d_{\mathrm{ff}} = 768, H_q = 32, H_{\mathrm{kv}} = 4, d_h = 128$, untied vocab $V = 151{,}936$), compute total parameters, active parameters, and FFN speedup (Eq. 4-26), and compare active ratios across five flagship omni MoEs (§4.4.2, §4.4.5, Figure 23).
+**Problem** `[hand math + check]`: For Qwen3-Omni Thinker ($48$ layers, $d = 2048, E = 128$, Top-$8$, SwiGLU $d_{\mathrm{ff}} = 768, H_q = 32, H_{\mathrm{kv}} = 4, d_h = 128$, untied vocab $V = 151{,}936$), compute total parameters, active parameters, and FFN speedup (Eq. 6-26), and compare active ratios across five flagship omni MoEs (§6.4.2, §6.4.5, Figure 23).
 
 <details>
 <summary>💡 Hint</summary>
@@ -1249,13 +1249,13 @@ Each expert holds $3 \times 2048 \times 768 = 4.719\ \mathrm{M}$ ($603.98\ \math
 
 </details>
 
-<a id="e04-15"></a>
+<a id="e06-15"></a>
 
-#### E04-15: ★ Causal Code2Wav Upsampling Versus Sliding-Window DiT Lookahead
+#### E06-15: ★ Causal Code2Wav Upsampling Versus Sliding-Window DiT Lookahead
 
 **Problem** `[hand math + check]`:
 
-1. Verify total upsampling, output sample rate, and minimum onset delay of Qwen3-Omni's causal Code2Wav mapping $12.5\ \mathrm{Hz}$ through `[8, 5, 4, 3]` and `[2, 2]` (Eq. 4-27);
+1. Verify total upsampling, output sample rate, and minimum onset delay of Qwen3-Omni's causal Code2Wav mapping $12.5\ \mathrm{Hz}$ through `[8, 5, 4, 3]` and `[2, 2]` (Eq. 6-27);
 2. Compare against Qwen2.5-Omni's sliding-window DiT (block $24$, lookback $2$ blocks, lookahead $1$ block, evaluated at $50\ \mathrm{Hz}$): receptive-field blocks, first-chunk token wait, and algorithmic delay.
 
 <details>
@@ -1282,15 +1282,15 @@ Evaluating both vocoders' algorithmic startup floors:
 
 </details>
 
-<a id="e04-16"></a>
+<a id="e06-16"></a>
 
-#### E04-16: ★ Gated DeltaNet Overwrite Identity and 256k Hybrid VRAM Savings
+#### E06-16: ★ Gated DeltaNet Overwrite Identity and 256k Hybrid VRAM Savings
 
 **Problem** `[hand math + code check]`: Perform three Gated DeltaNet checks:
 
-1. At $\alpha_t = 0.9, \beta_t = 0.7$, check equivalence between compact Eq. (4-28) and three-term Eq. (4-29);
+1. At $\alpha_t = 0.9, \beta_t = 0.7$, check equivalence between compact Eq. (6-28) and three-term Eq. (6-29);
 2. Overwrite unit key $\mathbf{k} = [0.6, 0.8, 0, 0]^\top$ from $\mathbf{v}_{\mathrm{old}} = [2, -1, 3, 0.5]^\top$ to $\mathbf{v}_{\mathrm{new}} = [-0.5, 4, 1, -2]^\top$ ($\alpha_t = \beta_t = 1$), comparing additive linear attention vs. DeltaNet readout error;
-3. Using Eq. (4-30), compute single-stream 256k ($262{,}144$) VRAM savings of a 48-layer 3:1 hybrid (12 GQA + 36 FP32 linear layers, $H_k=16, d_k=d_v=128$) vs. 48-layer full GQA ($H_{\mathrm{kv}}=4, d_h=128$, BF16).
+3. Using Eq. (6-30), compute single-stream 256k ($262{,}144$) VRAM savings of a 48-layer 3:1 hybrid (12 GQA + 36 FP32 linear layers, $H_k=16, d_k=d_v=128$) vs. 48-layer full GQA ($H_{\mathrm{kv}}=4, d_h=128$, BF16).
 
 <details>
 <summary>💡 Hint</summary>
@@ -1317,11 +1317,11 @@ Verifying algebra and long-context memory:
 
 </details>
 
-<a id="e04-17"></a>
+<a id="e06-17"></a>
 
-#### E04-17: ★ ARIA Adaptive Interleaving Versus Fixed `1:2` Robustness
+#### E06-17: ★ ARIA Adaptive Interleaving Versus Fixed `1:2` Robustness
 
-**Problem** `[hand math + check]`: Compare Eq. (4-31) ARIA scheduling against fixed `1:2` interleaving across a digit-dense stream ($40$ text / $50$ speech, $R_{\mathrm{global}} = 1.25$) and a slow expressive stream ($20$ text / $85$ speech, $R_{\mathrm{global}} = 4.25$):
+**Problem** `[hand math + check]`: Compare Eq. (6-31) ARIA scheduling against fixed `1:2` interleaving across a digit-dense stream ($40$ text / $50$ speech, $R_{\mathrm{global}} = 1.25$) and a slow expressive stream ($20$ text / $85$ speech, $R_{\mathrm{global}} = 4.25$):
 
 1. Prefix-rate overshoot on the digit-dense stream (max prefix ratio minus $R_{\mathrm{global}}$);
 2. Trailing un-interleaved audio frames on the slow expressive stream.
@@ -1350,11 +1350,11 @@ Enforcing $(N_{\mathrm{sp}} + 1)/N_{\mathrm{txt}} \le R_{\mathrm{global}}$ step 
 
 </details>
 
-<a id="e04-18"></a>
+<a id="e06-18"></a>
 
-#### E04-18: ★ Multi-Constraint Omni Architecture Selection Audit
+#### E06-18: ★ Multi-Constraint Omni Architecture Selection Audit
 
-**Problem** `[hand math + system audit]`. Apply Eq. (4-33) to four deployment profiles. The five rows below use assumed values for the exercise. For deployment, verify memory use and first-audio latency on the target hardware at the intended concurrency, then check the exact model version and license.
+**Problem** `[hand math + system audit]`. Apply Eq. (6-33) to four deployment profiles. The five rows below use assumed values for the exercise. For deployment, verify memory use and first-audio latency on the target hardware at the intended concurrency, then check the exact model version and license.
 
 | Candidate Model | VRAM $V$ (GiB) | TTFA (ms) | Max Audio $H_{\mathrm{aud}}$ (h) | Commercial Open | Audio Out |
 |---|---:|---:|---:|:---:|:---:|

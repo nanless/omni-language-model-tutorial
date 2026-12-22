@@ -153,6 +153,34 @@ def main(argv: list[str] | None = None) -> int:
     run_step("Evidence line relocation check", [py, "scripts/relocate_evidence_lines.py", "--check"])
     run_step("Exercise references and bilingual trace", [py, "scripts/check_exercise_catalog.py", "--run"])
     run_step("Portable Figure & 99-Report Checks", [py, "scripts/portable_figure_report_checks.py"])
+    run_step(
+        "Phase 2 Conservation vs 2996be9 (Migration + Approved Deltas)",
+        [
+            py,
+            "scripts/verify_phase2_conservation.py",
+            "--verify",
+            "--mode",
+            "migration",
+            "--baseline",
+            "reports/phase2_conservation_baseline_2996be9.json",
+            "--chapter-mapping",
+            "reports/carbon_phase2_chapter_mapping_2026-12-21.json",
+            "--allow-approved-deltas",
+            "reports/phase2_batch2_approved_deltas.json",
+        ],
+    )
+    run_step(
+        "Phase 2 Conservation vs Batch 2 Snapshot (Exact Baseline Lock)",
+        [
+            py,
+            "scripts/verify_phase2_conservation.py",
+            "--verify",
+            "--mode",
+            "baseline",
+            "--baseline",
+            "reports/phase2_conservation_batch2.json",
+        ],
+    )
 
     # 3. Executable Zero-GPU Labs, Experiments & Audio Manifests
     run_step("Quickstart Demo", [py, "-m", "codes.chapters.ch00.quickstart_demo"])

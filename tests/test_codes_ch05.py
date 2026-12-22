@@ -1,5 +1,5 @@
 """Independent unit tests for Chapter 5 zero-GPU ASR, simultaneous S2ST,
-speaker verification/diarization cores, E05-01..E05-18 experiments, and
+speaker verification/diarization cores, E04-01..E04-18 experiments, and
 deterministic WAV + MANIFEST assets.
 """
 from __future__ import annotations
@@ -412,42 +412,42 @@ class TestChapter05ExperimentsAndAudioAssets(unittest.TestCase):
         t0 = time.perf_counter()
         results = run_all_experiments()
         elapsed = time.perf_counter() - t0
-        expected_ids = [f"E05-{i:02d}" for i in range(1, 21)]
+        expected_ids = [f"E04-{i:02d}" for i in range(1, 21)]
         self.assertEqual(list(results.keys()), expected_ids)
         self.assertLess(elapsed, 0.5, f"Chapter 5 experiments exceeded 0.5 s budget: {elapsed:.3f} s")
 
         # Key numerical assertions (non-tautological physical & algebraic invariants)
-        example = results["E05-01"]["worked_example"]
+        example = results["E04-01"]["worked_example"]
         for key, counts, rate in (("raw", (2, 1, 0), 3/7), ("normalized", (0, 0, 0), 0),
                                   ("mandarin", (2, 0, 0), .25)):
             self.assertEqual(tuple(example[key][k] for k in ("n_sub", "n_del", "n_ins")), counts)
             self.assertAlmostEqual(example[key]["error_rate"], rate)
-        self.assertEqual(results["E05-01"]["wer_raw_pct"], 112.5)
-        self.assertEqual(results["E05-01"]["cer_zh_pct"], 20)
-        tdt = results["E05-04"]["worked_example"]
+        self.assertEqual(results["E04-01"]["wer_raw_pct"], 112.5)
+        self.assertEqual(results["E04-01"]["cer_zh_pct"], 20)
+        tdt = results["E04-04"]["worked_example"]
         self.assertEqual(tdt["trailing_silence_frames"], 4)
         self.assertEqual(tdt["rnnt_joint_evals"], 116)
         self.assertEqual(tdt["tdt_d1_evals"], 100)
         self.assertEqual(tdt["tdt_d4_evals"], 16 + 1 + 15 + 1)
-        self.assertEqual(results["E05-04"]["tdt_d3_joint_evals"], 64)
-        self.assertGreater(results["E05-01"]["wer_raw_pct"], 100.0)
-        self.assertLess(results["E05-01"]["wer_itn_keep_filler_pct"], 15.0)
-        self.assertEqual(results["E05-01"]["wer_norm_pct"], 0.0)
-        self.assertEqual(results["E05-02"]["beam_top_tokens"], [1])
-        self.assertLess(results["E05-03"]["t3_u2_dp_vs_bf_err"], 1e-12)
-        self.assertLess(results["E05-04"]["tdt_rnnt_degen_err"], 1e-12)
+        self.assertEqual(results["E04-04"]["tdt_d3_joint_evals"], 64)
+        self.assertGreater(results["E04-01"]["wer_raw_pct"], 100.0)
+        self.assertLess(results["E04-01"]["wer_itn_keep_filler_pct"], 15.0)
+        self.assertEqual(results["E04-01"]["wer_norm_pct"], 0.0)
+        self.assertEqual(results["E04-02"]["beam_top_tokens"], [1])
+        self.assertLess(results["E04-03"]["t3_u2_dp_vs_bf_err"], 1e-12)
+        self.assertLess(results["E04-04"]["tdt_rnnt_degen_err"], 1e-12)
         # Standard RNN-T requires T + U = 170 joint evals (vertical d=0 label + post-label d=1 blank),
         # whereas TDT(max_dur=1) advances 1 frame on every emission (T = 150 = rnnt_joint_evals - U),
         # and TDT(max_dur=3) skips multi-frame blank/token spans (64 < 150 < 170).
-        self.assertEqual(results["E05-04"]["rnnt_joint_evals"] - results["E05-04"]["tdt_d1_evals"], 20)
-        self.assertLess(results["E05-04"]["tdt_d3_joint_evals"], results["E05-04"]["tdt_d1_evals"])
-        self.assertGreater(results["E05-04"]["tdt_d3_speedup_x"], 2.5)
-        self.assertTrue(results["E05-09"]["strictly_monotonic"])
-        self.assertTrue(results["E05-10"]["preserved_valid_reduplications"])
-        self.assertTrue(results["E05-10"]["removed_stutters"])
-        self.assertEqual(results["E05-11"]["guarded_forbid_preserve"], 1.0)
-        self.assertEqual(results["E05-11"]["naive_forbid_preserve"], 0.0)
-        self.assertGreater(results["E05-15"]["aam_m02_loss"], results["E05-15"]["cosine_m0_loss"])
+        self.assertEqual(results["E04-04"]["rnnt_joint_evals"] - results["E04-04"]["tdt_d1_evals"], 20)
+        self.assertLess(results["E04-04"]["tdt_d3_joint_evals"], results["E04-04"]["tdt_d1_evals"])
+        self.assertGreater(results["E04-04"]["tdt_d3_speedup_x"], 2.5)
+        self.assertTrue(results["E04-09"]["strictly_monotonic"])
+        self.assertTrue(results["E04-10"]["preserved_valid_reduplications"])
+        self.assertTrue(results["E04-10"]["removed_stutters"])
+        self.assertEqual(results["E04-11"]["guarded_forbid_preserve"], 1.0)
+        self.assertEqual(results["E04-11"]["naive_forbid_preserve"], 0.0)
+        self.assertGreater(results["E04-15"]["aam_m02_loss"], results["E04-15"]["cosine_m0_loss"])
 
     def test_audio_manifest_and_check_mode(self):
         check_audio(AUDIO_DIR)
@@ -479,6 +479,6 @@ class TestCh05CodeSwitchingAdditions(unittest.TestCase):
     def test_e05_19_and_20_codeswitching_lal_and_mer(self):
         res = run_all_experiments()
         self.assertEqual(len(res), 20)
-        self.assertTrue(res['E05-19']['lal_correct'])
-        self.assertAlmostEqual(res['E05-20']['mer_pct'], 22.2222, places=2)
-        self.assertAlmostEqual(res['E05-20']['whitespace_wer_pct'], 60.0, places=2)
+        self.assertTrue(res['E04-19']['lal_correct'])
+        self.assertAlmostEqual(res['E04-20']['mer_pct'], 22.2222, places=2)
+        self.assertAlmostEqual(res['E04-20']['whitespace_wer_pct'], 60.0, places=2)

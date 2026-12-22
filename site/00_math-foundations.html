@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="a8cc62fd3719">
-<title>第 0 章 · 全书数学、信号与深度学习预备 · 全模态与语音语言模型教程</title>
+<meta name="tutorial-source-digest" content="4d2739a44eb6">
+<title>第 0 章 · 声音信号、信息论与序列注意力按需基石 · 全模态与语音语言模型教程</title>
 <style>
 :root {
   color-scheme: light;
@@ -771,12 +771,14 @@ window.MathJax = {
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
-<div class="nav-part">导读与预备</div><ul class="nav-list">
+<div class="nav-part">第 0 部分 · 零 GPU 入门与全景导览</div><ul class="nav-list">
 <li><a href="index.html">导读与导航</a>
 </li>
-<li><a href="00a_quickstart.html">入门前哨 · 15 分钟零 GPU 上手</a>
+<li><a href="00a_quickstart.html">入门前哨 · 15 分钟零 GPU 听觉与延迟体验</a>
 </li>
-<li><a href="00_math-foundations.html" class="active">第 0 章 · 全书数学、信号与深度学习预备</a>
+</ul>
+<div class="nav-part">第一部分 · 信号数学基石、问题定义与音频表征</div><ul class="nav-list">
+<li><a href="00_math-foundations.html" class="active">第 0 章 · 声音信号、信息论与序列注意力按需基石</a>
 <ul class="toc-sub">
 <li><a href="#h3-本章关卡与全书按需数学路线总览">本章关卡与全书按需数学路线总览</a></li>
 <li><a href="#h3-dsp-与纯文本大模型双背景自检跳读表">DSP 与纯文本大模型双背景自检跳读表</a></li>
@@ -798,21 +800,19 @@ window.MathJax = {
 <li><a href="#sec-0-3-2">0.3.2 本章练习（E00-01 ～ E00-08）</a></li>
 </ul>
 </li>
-</ul>
-<div class="nav-part">第一部分 · 底层原理与核心架构</div><ul class="nav-list">
-<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：问题定义与六大范式</a>
+<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a>
 </li>
 <li><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
 </li>
 <li><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
 </li>
-<li><a href="04_multistream-omni-architectures.html">第 4 章 · 多流自回归与全模态主干架构</a>
-</li>
 </ul>
-<div class="nav-part">第二部分 · 核心任务体系</div><ul class="nav-list">
-<li><a href="05_asr-translation-speaker.html">第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+<div class="nav-part">第二部分 · 单流听觉与发声能力到全模态多流主干</div><ul class="nav-list">
+<li><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
 </li>
-<li><a href="06_tts-speech-generation.html">第 6 章 · 语音合成、零样本克隆与对话式发声</a>
+<li><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>
+</li>
+<li><a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>
 </li>
 <li><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
 </li>
@@ -877,18 +877,17 @@ window.MathJax = {
   <div class="page-col">
   <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><a class="topnav-link" href="index.html#course-three-tracks"><span>三轨入口</span></a><a class="topnav-link" href="00a_quickstart.html"><span>15min 上手</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="实战研究手册菜单"><span>实战手册 (HB-00–07)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">源码与 GPU 复现研究手册总索引</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="免安装浏览器实验室菜单"><span>浏览器实验 (Lab 1–6)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel 谱与 RVQ 比特率失真实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">多流延迟模式与 3D TMRoPE 时空同步实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM 流匹配、CFG 与少步蒸馏实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">全双工打断、回馈词与 V2V 延迟瀑布实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">异构量化、显存预算与 FOA 空间坍缩实验室</span></a></div></details><a class="topnav-link" href="../docs/glossary.md"><span>术语表</span></a></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索 (快捷键 / 或 Ctrl+K)" aria-haspopup="dialog"><span>全文搜索</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/00_math-foundations.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
-    
     <nav class="breadcrumb" aria-label="当前位置">
-      <span><a href="index.html">首页</a> / 第 0 章 · 全书数学、信号与深度学习预备</span>
+      <span><a href="index.html">首页</a> / 第 0 章 · 声音信号、信息论与序列注意力按需基石</span>
       <span class="lang-pill">
         <a href="../site_en/00_math-foundations.html" lang="en" hreflang="en">English</a>
         <a href="../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
       </span>
     </nav>
     <div class="content">
-      <h1>第 0 章 全书数学、信号与深度学习预备</h1>
+      <h1>第 0 章 声音信号、信息论与序列注意力按需基石</h1>
 <p>语音、通用音频与全模态语言模型之所以常常让初学者望而生畏，并非架构图本身复杂，而是横跨声学信号处理、信息论与序列深度学习的三套记号交替出现。本章聚焦<strong>读懂第 1～2 章及全书工程账本真正必需的最小数学与信号底座</strong>，按严格线性、零前向依赖的顺序分为两关推进：<strong>关卡 1A（实数采样、吉布斯现象、量化信噪比积分、分贝与离散概率）→ 关卡 1B（时频分析、1D 因果卷积与 SEANet 感受野、缩放点积注意力与 GQA 显存账、1D 旋转位置编码及极简序列决策重要性采样）</strong>。</p>
-<p>为避免在尚未接触具体模型前一次性堆砌过多专用推导，离散向量量化、跨模态时钟 <code>TMRoPE</code>、连接主义时序分类 <code>CTC</code> 与流匹配 <code>OT-CFM</code> 等下游专题数学，全部遵循“<strong>用时即推、单一主讲</strong>”原则归口至第 3～6 章主线，映射见 <a href="#sec-0-3-1">§0.3.1</a>；强化学习高阶方差界、离散扩散与海森量化等定理统一收录于附录 C（<a href="22_appendix-advanced-math.html">第 22 章</a>，关卡 3）。读完本章前两节，即可无障碍进入第 1 章。</p>
+<p>为避免在尚未接触具体模型前一次性堆砌过多专用推导，离散向量量化、连接主义时序分类 <code>CTC</code>、一维流匹配 <code>OT-CFM</code> 与多流延迟/跨模态时钟 <code>TMRoPE</code> 等下游专题数学，全部遵循“<strong>用时即推、单一主讲</strong>”原则按认知梯度归口至第 3～6 章主线，映射见 <a href="#sec-0-3-1">§0.3.1</a>；强化学习高阶方差界、离散扩散与海森量化等定理统一收录于附录 C（<a href="22_appendix-advanced-math.html">第 22 章</a>，关卡 3）。读完本章前两节，即可无障碍进入第 1 章。</p>
 <blockquote>
 <p><strong>适用范围与复现提示</strong>：本章包含 2 组可纸笔复算的<strong>锚点手算</strong>（<code>锚点手算 0-1</code> ～ <code>0-2</code>）、多组 3～4 点极小手算表、8 张定量与概念配图、4 段固定增益合成试听 WAV 以及 8 道零 GPU 练习（<code>E00-01</code> ～ <code>E00-08</code>），全部由纯 NumPy 数学核 <a href="../codes/chapters/ch00/core/math_foundations.py"><code>math_foundations.py</code></a> 与练习入口 <a href="../codes/chapters/ch00/chapter00_exercises.py"><code>chapter00_exercises.py</code></a> 确定性复现；试听音频由 <a href="../codes/chapters/ch00/examples/generate_ch00_audio.py"><code>generate_ch00_audio.py</code></a> 生成并支持 <code>--check</code> 校验。建议同步配合 <a href="research/index.html">HB-00 手册总索引</a>、<a href="research/05_exercises_audio_and_labs.html">HB-05 练习与音频手册</a> 以及免安装浏览器实验 <a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1</a>、<a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2</a>、<a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5</a> 与 <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6</a> 动手对照。</p>
 <p><strong>全书公式速读约定盒（首次阅读记住这三条就够用）</strong></p>
@@ -897,6 +896,14 @@ window.MathJax = {
 <li><strong>四类时间索引各司其职</strong>：$n$ 表示原始波形采样点（如 $16{,}000\ \mathrm{Hz}$）；$\ell$ 表示 STFT 短时分析帧（如 $100\ \mathrm{Hz}$），网络层号统一用 $l \in \{1, \dots, L_{\mathrm{lyr}}\}$；$t$ 表示大模型离散 token 步（如 $12.5\ \mathrm{Hz}$）；$\tau \in [0, 1]$ 专指流匹配连续时间。</li>
 <li><strong>容量与码率单位分清</strong>：通信码率采用十进制 <code>bps / kbps</code>（底数 $1{,}000$）；显存与内存占用采用二进制 <code>KiB / MiB / GiB</code>（底数 $1{,}024$）；完整全局符号基准见<a href="20_appendix-symbols-math.html">附录 A</a>。</li>
 </ul>
+<p><strong>Track A 与零基础约 45 分钟直觉首通指引（四大重证明已折叠缓读）</strong></p>
+<p>首次翻开本章无需逐行硬啃长积分与三角恒等式——全章 4 处最耗时的代数证明均已收进可点击展开的折叠抽屉，只看正文主干即可拿齐全部核心公式与工程结论：</p>
+<ol>
+<li><strong>采样与吉布斯过冲（<a href="#sec-0-1-1">§0.1.1</a>，约 10 分钟）</strong>：看懂频闪车轮混叠手算表、<a class="eq-ref" href="#eq-0-1">式 (0-1)</a> 与砖墙滤波恒有 <code>8.95%</code> 阶跃过冲的工程结论（跳过 $\operatorname{Si}(\pi)$ 积分抽屉）。</li>
+<li><strong>量化与分贝陷阱（<a href="#sec-0-1-2">§0.1.2</a>，约 10 分钟）</strong>：顺一遍 <code>3-bit</code> 阶梯尺手算、<a class="eq-ref" href="#eq-0-2">式 (0-2)</a> 每比特 <code>+6.02 dB</code> 斜率以及“分贝不能直接求算术平均”的排雷规则（跳过 $\Delta_{\mathrm{pcm}}^2 / 12$ 定积分抽屉）。</li>
+<li><strong>Softmax 与非对称 KL（<a href="#sec-0-1-3">§0.1.3</a>–<a href="#sec-0-1-4">§0.1.4</a>，约 10 分钟）</strong>：核对最大值平移防溢出与前向/反向 KL 的 <code>32×</code> 惩罚差异表（跳过吉布斯不等式切线证明抽屉）。</li>
+<li><strong>因果掩码与 GQA 显存账（<a href="#sec-0-2-4">§0.2.4</a>，约 15 分钟）</strong>：Track A 读者直接跳读 <code>§0.2.4</code> 的 $2\times 2$ 因果注意力手算与 <code>87.89 GiB → 5.49 GiB</code>（$16\times$ 压缩）KV 显存账本，45 分钟内即可无障碍进入<a href="01_problem-definition.html">第 1 章</a>；准备读<a href="02_acoustic-frontends-ssl.html">第 2 章</a>前再补完 <code>§0.2.1–§0.2.3</code> 与 <code>§0.2.5</code>（其中 WOLA 二倍角证明同样可首遍折叠跳过）。</li>
+</ol>
 </blockquote>
 <h3 id="h3-本章关卡与全书按需数学路线总览">本章关卡与全书按需数学路线总览</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（关卡与定位 / 章节归口）"><table>
@@ -919,12 +926,12 @@ window.MathJax = {
 <td><strong>关卡 1B</strong>（时频与序列底座）</td>
 <td>本章 <a href="#sec-0-2">§0.2</a></td>
 <td>复相量与 4 点 DFT/STFT、Hann 窗 NOLA/COLA 重建、三角梅尔滤波聚合、1D 因果卷积与 Mimi SEANet 感受野、$2\times 2$ 因果注意力与 GQA 显存账、1D RoPE、极简 MDP 与离策略重要性采样</td>
-<td>第 2 章听觉前端、第 3～4 章卷积与注意力底座、第 7 与 10 章音频 RL 前置</td>
+<td>第 2 章听觉前端、第 3～6 章卷积与注意力底座、第 7 与 10 章音频 RL 前置</td>
 </tr>
 <tr>
 <td><strong>关卡 2a / 2b</strong>（专用主干即时推导）</td>
 <td>第 3～6 章主讲节（索引见 <a href="#sec-0-3-1">§0.3.1</a>）</td>
-<td>VQ-VAE / STE / RVQ / FSQ（第 3 章）、Delay Pattern / 3D TMRoPE / 双流 KV（第 4 章）、CTC 动态规划（第 5 章）、OT-CFM 流匹配与 CFG（第 6 章）</td>
+<td>VQ-VAE / STE / RVQ / FSQ（第 3 章）、CTC 动态规划（第 4 章）、一维 OT-CFM 流匹配与 CFG（第 5 章）、Delay Pattern / 3D TMRoPE / 双流 KV（第 6 章）</td>
 <td>第 3～14 章核心架构、训练与实时工程主线</td>
 </tr>
 <tr>
@@ -948,8 +955,8 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><strong>零基础初学者</strong></td>
-<td>无（建议顺序通读）</td>
-<td>§0.1 ～ §0.3 全部内容</td>
+<td>4 个折叠证明框（首遍缓读）</td>
+<td>§0.1 ～ §0.3 正文主干与手算例</td>
 <td>跑通 <code>E00-01</code> ～ <code>E00-08</code> 并核对 2 组锚点手算与各节自检题</td>
 </tr>
 <tr>
@@ -1020,7 +1027,7 @@ window.MathJax = {
 <p>关卡 1A 回答一个看似简单却贯穿整本多模态教程的根本问题：<strong>大自然里连续起伏的空气压强波，究竟是怎样一步步变成计算机显卡里离散的整数索引、浮点张量和概率分布的？</strong></p>
 <p>整个数字化旅程包含四次关键转换：先在<strong>时间轴</strong>上切片（§0.1.1 采样与抗混叠），再在<strong>幅度轴</strong>上刻尺（§0.1.2 量化与分贝），接着在<strong>向量空间</strong>里度量相似度并稳定地归一化打分（§0.1.3 点积、余弦与 Softmax），最后在<strong>概率空间</strong>里衡量“预测有多惊讶”以及“两个分布有多像”（§0.1.4 熵、交叉熵与 KL 散度）。</p>
 <figure id="fig-88" class="book-figure"><a class="figure-original" href="../figures/fig88_concept_gate_roadmap.png" title="点击查看原尺寸图"><img alt="图88 四关卡数学进阶路线与全书章节依赖地图" src="../figures/fig88_concept_gate_roadmap.png" /></a><figcaption>图88 四关卡数学进阶路线与全书章节依赖地图</figcaption></figure>
-<p>读<a class="fig-ref" href="#fig-88">图 88</a> 时按从左到右把握三层递进关系：左端<strong>关卡 1A → 1B</strong> 构成本章最小信号、注意力与序列决策底座；中段<strong>关卡 2a → 2b</strong> 在第 3～6 章遇到具体模块时就地推导离散量化、多流延迟、CTC 与流匹配；右端紫色虚线<strong>关卡 3</strong> 收录于<a href="22_appendix-advanced-math.html">附录 C</a> 供高阶章节按需查阅。</p>
+<p>读<a class="fig-ref" href="#fig-88">图 88</a> 时按从左到右把握三层递进关系：左端<strong>关卡 1A → 1B</strong> 构成本章最小信号、注意力与序列决策底座；中段<strong>关卡 2a → 2b</strong> 在第 3～6 章遇到具体模块时按序就地推导离散量化、CTC、一维流匹配与多流延迟；右端紫色虚线<strong>关卡 3</strong> 收录于<a href="22_appendix-advanced-math.html">附录 C</a> 供高阶章节按需查阅。</p>
 <h3 id="sec-0-1-1">0.1.1 采样定理、奈奎斯特混叠折返与吉布斯现象</h3>
 <h4 id="sec-1">1. 日常直觉：频闪车轮与人声频带</h4>
 <p>你一定在电影或视频里见过这样的画面：汽车明明正在向前加速，镜头里的轮毂辐条却好像变慢、静止，甚至开始倒转。原因并不是车轮真的倒转，而是摄像机每秒拍摄的帧数有限；当辐条在两帧之间转过将近一整圈时，人眼和大脑会自动用“转得最少的那条近路”把它脑补成缓慢倒转。</p>
@@ -1114,16 +1121,20 @@ $$</p>
 </ul>
 <h4 id="sec-4">4. 吉布斯现象：为什么不能用“刀切式”理想低通滤波器？</h4>
 <p>刚学完混叠后，一个非常自然的想法是：“既然高于 $f_c = f_s / 2$ 的频率有害，那我们在频域乘以一个刀切般锋利的矩形窗 $H_{\mathrm{ideal}}(f) = \mathbb{I}(\lvert f \rvert \le f_c)$ ，把高频瞬间全部归零不就完美了吗？”</p>
-<p>可惜自然界会用<strong>吉布斯现象</strong>（时域振铃过冲）给你上一课。把频域中的矩形低通函数做逆傅里叶变换，它在时域对应的卷积核不是一个光滑的小钟形，而是一个向正负无穷远缓慢衰减、不断正负震荡的 $\operatorname{sinc}$ 函数：</p>
+<p>可惜自然界会用<strong>吉布斯现象</strong>（时域振铃过冲）给你上一课：频域一刀切的矩形窗在时域对应向两侧无限震荡衰减的 $\operatorname{sinc}$ 卷积核，遇到爆破音 <code>/p/, /t/, /k/</code> 这类陡峭阶跃时，会在跳变前后激发出“预振铃”与“后振铃”（首遍可直接看下方 $8.95\%$ 工程结论，完整积分推导见折叠框）：</p>
+<details class="tutorial-disclosure" data-pdf-mode="open-compact">
+<summary>📐 选读推导 1：理想低通 sinc 逆变换与威尔布拉汉姆–吉布斯常数 Si(π)（首遍可跳过）</summary>
+<p>把频域中的矩形低通函数做逆傅里叶变换，它在时域对应的卷积核不是光滑的小钟形，而是向正负无穷远按 $1 / \lvert t_{\mathrm{c}} \rvert$ 缓慢衰减、不断正负震荡的 $\operatorname{sinc}$ 函数：</p>
 <p>$$
 h_{\mathrm{ideal}}(t_{\mathrm{c}}) = \int_{-f_c}^{+f_c} e^{\mathrm{j} 2\pi f t_{\mathrm{c}}}\,\mathrm{d}f = \frac{e^{\mathrm{j} 2\pi f_c t_{\mathrm{c}}} - e^{-\mathrm{j} 2\pi f_c t_{\mathrm{c}}}}{\mathrm{j} 2\pi t_{\mathrm{c}}} = 2 f_c \frac{\sin(2\pi f_c t_{\mathrm{c}})}{2\pi f_c t_{\mathrm{c}}} = 2 f_c \operatorname{sinc}(2 f_c t_{\mathrm{c}})
 $$</p>
 <p>观察这个公式的尾巴衰减速度：$\lvert h_{\mathrm{ideal}}(t_{\mathrm{c}}) \rvert \propto 1 / \lvert t_{\mathrm{c}} \rvert$ 。它衰减得非常慢，而且在主瓣左右两侧无限交替出现正负波纹。</p>
 <p>当语音中出现一个陡峭的瞬态跳变——比如爆破音 <code>/p/, /t/, /k/</code> 突然从静音跳到高能量，数学上可以近似成单位阶跃函数 $u(t_{\mathrm{c}})$ （从 $0$ 跃升至 $1$ ）——用理想低通核去卷积它，输出波形在跳变点之前就会出现“<strong>预振铃</strong>”，在跳变点之后会出现“<strong>后振铃</strong>”。</p>
-<p>更令人意外的是第一个过冲峰的高度。把截断后的傅里叶阶跃近似在 $t_{\mathrm{c}} = 1 / (2 f_c)$ 处求极限，过冲比例由著名的<strong>威尔布拉汉姆–吉布斯常数</strong>决定：</p>
+<p>把截断后的傅里叶阶跃近似在第一个极值点 $t_{\mathrm{c}} = 1 / (2 f_c)$ 处求极限，过冲比例由著名的<strong>威尔布拉汉姆–吉布斯常数</strong>决定：</p>
 <p>$$
 G_{\mathrm{Gibbs}} = \frac{1}{\pi}\int_{0}^{\pi} \frac{\sin u}{u}\,\mathrm{d}u - \frac{1}{2} = \frac{\operatorname{Si}(\pi)}{\pi} - \frac{1}{2} \approx \frac{1.851937}{3.141593} - 0.5 \approx 0.08949
 $$</p>
+</details>
 <p>这个数字的工程含义极深：<strong>无论你把截止频率 $f_c$ 提得多高、保留多少谐波，阶跃跳变旁的第一个过冲峰始终高出阶跃幅度的 $\approx 8.95\%$</strong>（对于对称的 $-1 \to +1$ 双边跳变，正负两侧合计峰峰值过冲约为总跳变高度的 $17.90\%$ ）。提高截止频率只能把振铃在时间轴上<strong>挤得更窄</strong>，却永远无法压低那根 $8.95\%$ 的尖刺。</p>
 <p>这就是为什么工程上的抗混叠重采样器（例如 <code>torchaudio</code> 或 <code>scipy</code> 的多相 Kaiser 窗 FIR 滤波器）从不使用刀切矩形响应，而是故意在奈奎斯特频率前留出一段平滑的<strong>过渡带</strong>（如 $0.45 f_s \to 0.50 f_s$ ）。平滑的频域滚降会让时域冲激响应以指数级速度衰减，从而彻底消解爆破音前的假回声。同样，§0.2.1 也会在时域用平滑的 Hann 窗替代矩形截断窗来抑制频谱泄漏。注意不要把信号处理里的<strong>吉布斯现象</strong>与 <a href="#sec-0-1-4">§0.1.4</a> 信息论里的<strong>吉布斯不等式</strong>混为一谈：前者刻画频域硬截断的 $\approx 8.95\%$ 时域振铃，后者证明 KL 散度恒非负。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（抗混叠滤波器设计 / 过渡带宽度（相对 ））"><table>
@@ -1221,18 +1232,22 @@ $$</p>
 <li><strong>局部平滑假设</strong>：信号概率密度在单个窄台阶 $\Delta_{\mathrm{pcm}}$ 内变化极其平缓，近似常数。</li>
 <li><strong>充分激励假设</strong>：信号在毫秒级内频繁跨越大量台阶，误差序列 $e[n]$ 近似与原信号不相关且时间上白化。</li>
 </ol>
-<p>满足上述四条假设时，我们可以<strong>零跳步地走完三步定积分推导</strong>，算出满量程正弦波的量化信噪比（SQNR）：</p>
+<p>满足上述四条假设时，均匀量化噪声功率精确为 $\sigma_e^2 = \Delta_{\mathrm{pcm}}^2 / 12$，满量程正弦波平均功率为 $P_s = A_{\max}^2 / 2$，代入 $\Delta_{\mathrm{pcm}} = 2 A_{\max} / 2^{B_{\mathrm{bit}}}$ 即可上下消去振幅得到下方<a class="eq-ref" href="#eq-0-2">式 (0-2)</a>（三步定积分细节见折叠框）：</p>
+<details class="tutorial-disclosure" data-pdf-mode="open-compact">
+<summary>📐 选读推导 2：均匀量化噪声方差 Δ²/12 与满量程正弦功率定积分（首遍可跳过）</summary>
 <p><strong>第一步：写出均匀误差概率密度并验证归一与零均值。</strong> 误差 $E$ 在 $[-\Delta_{\mathrm{pcm}}/2, +\Delta_{\mathrm{pcm}}/2]$ 上等可能分布，常数密度为 $p_E(e) = 1 / \Delta_{\mathrm{pcm}}$ 。检查积分总面积为 $\int_{-\Delta_{\mathrm{pcm}}/2}^{+\Delta_{\mathrm{pcm}}/2} \frac{1}{\Delta_{\mathrm{pcm}}}\,\mathrm{d}e = 1$ ；因为被积函数 $e$ 是奇函数且积分区间关于原点对称，平均误差为 $\mathbb{E}[E] = 0$ 。</p>
 <p><strong>第二步：计算量化噪声方差（平均功率） $\sigma_e^2$ 。</strong> 由于均值为零，方差等于二阶矩定积分：</p>
 <p>$$
 \sigma_e^2 = \int_{-\Delta_{\mathrm{pcm}}/2}^{+\Delta_{\mathrm{pcm}}/2} \frac{1}{\Delta_{\mathrm{pcm}}}\, e^2\,\mathrm{d}e = \frac{1}{\Delta_{\mathrm{pcm}}}\left[\frac{e^3}{3}\right]_{-\Delta_{\mathrm{pcm}}/2}^{+\Delta_{\mathrm{pcm}}/2} = \frac{1}{3\Delta_{\mathrm{pcm}}}\left(\frac{\Delta_{\mathrm{pcm}}^3}{8} - \left(-\frac{\Delta_{\mathrm{pcm}}^3}{8}\right)\right) = \frac{\Delta_{\mathrm{pcm}}^2}{12}
 $$</p>
 <p>这就是信号处理领域随处可见的“$\Delta^2 / 12$ ”方差公式的完整来历：两个八分之一相加变成四分之一，再除以三恰好得到十二分之一。</p>
-<p><strong>第三步：计算满量程正弦波平均功率并化简分贝公式。</strong> 满量程正弦波 $x(t_{\mathrm{c}}) = A_{\max}\sin(2\pi f_0 t_{\mathrm{c}})$ 在一个完整周期 $T_0 = 1/f_0$ 内的平均功率，利用倍角公式 $\sin^2\theta = \frac{1 - \cos 2\theta}{2}$ 求得：</p>
+<p><strong>第三步：计算满量程正弦波平均功率。</strong> 满量程正弦波 $x(t_{\mathrm{c}}) = A_{\max}\sin(2\pi f_0 t_{\mathrm{c}})$ 在一个完整周期 $T_0 = 1/f_0$ 内的平均功率，利用倍角公式 $\sin^2\theta = \frac{1 - \cos 2\theta}{2}$ 求得：</p>
 <p>$$
 P_s = \frac{1}{T_0}\int_{0}^{T_0} A_{\max}^2 \sin^2(2\pi f_0 t_{\mathrm{c}})\,\mathrm{d}t_{\mathrm{c}} = \frac{A_{\max}^2}{2 T_0}\int_{0}^{T_0} \left(1 - \cos(4\pi f_0 t_{\mathrm{c}})\right)\,\mathrm{d}t_{\mathrm{c}} = \frac{A_{\max}^2}{2}
 $$</p>
-<p>因为 $\cos(4\pi f_0 t_{\mathrm{c}})$ 在两个完整周期上的积分为零，剩下常数 $1$ 的平均值为 $1/2$ 。现在把 $\Delta_{\mathrm{pcm}} = 2 A_{\max} / 2^{B_{\mathrm{bit}}}$ 代入信噪比定义，振幅 $A_{\max}^2$ 会干净地上下消掉：</p>
+<p>因为 $\cos(4\pi f_0 t_{\mathrm{c}})$ 在两个完整周期上的积分为零，剩下常数 $1$ 的平均值为 $1/2$ 。</p>
+</details>
+<p>把 $P_s = A_{\max}^2 / 2$ 与 $\sigma_e^2 = \Delta_{\mathrm{pcm}}^2 / 12$ 代入分贝信噪比定义，振幅 $A_{\max}^2$ 干净地上下消去：</p>
 <p id="eq-0-2" class="equation-anchor">$$
 \mathrm{SQNR}_{\mathrm{dB}} = 10\log_{10}\!\left(\frac{P_s}{\sigma_e^2}\right) = 10\log_{10}\!\left(\frac{A_{\max}^2 / 2}{(4 A_{\max}^2 / 2^{2 B_{\mathrm{bit}}}) / 12}\right) = 10\log_{10}\!\left(\frac{3}{2}\cdot 2^{2 B_{\mathrm{bit}}}\right) \approx 6.0206\,B_{\mathrm{bit}} + 1.7609 \tag{0-2}
 $$</p>
@@ -1549,24 +1564,25 @@ $$</p>
 </blockquote>
 <h4 id="sec-2-4">2. 吉布斯不等式的切线几何与代数完整证明</h4>
 <p>为什么模型无论怎么胡乱预测，KL 散度永远不会是负数？这条核心定理被称为<strong>吉布斯不等式</strong>：$D_{\mathrm{KL}}(\mathbf{p} \parallel \mathbf{q}) \ge 0$ ，且等号成立当且仅当 $\mathbf{p} = \mathbf{q}$ 。虽同样以物理学家 J. W. Gibbs 命名，它与 <a href="#sec-0-1-1">§0.1.1</a> 的<strong>吉布斯现象</strong>（傅里叶频域硬截断的 $\approx 8.95\%$ 时域振铃过冲）分属完全不同的数学分支。</p>
-<p>我们不需要死记硬背，只需要画一条自然对数曲线 $y = \ln u$ （$u > 0$ ）在 $u = 1$ 处的切线：</p>
-<ol>
-<li><strong>求切线方程</strong>：函数 $\ln u$ 的导数是 $1/u$ ，在 $u = 1$ 处函数值为 $\ln 1 = 0$ 、斜率为 $1/1 = 1$ ，因此切线方程是 $y = u - 1$ 。</li>
-<li>
-<p><strong>验证对数曲线永远在切线下方</strong>：构造差值函数 $g(u) = (u - 1) - \ln u$ ，求导得到 $g'(u) = 1 - 1/u$ 。当 $0 \lt  u \lt  1$ 时 $g'(u) \lt  0$ （函数严格递减）；当 $u > 1$ 时 $g'(u) > 0$ （函数严格递增）。因此 $u = 1$ 是 $g(u)$ 的<strong>唯一全局最小值点</strong>，且 $g(1) = 0$ 。这给出核心基本不等式：</p>
+<p>几何直觉上，这一非负性直接源于凹函数 $\ln u$ 永远位于其 $u = 1$ 切线 $y = u - 1$ 的下方（三步代数证明见折叠框，首遍可直接跳至下方锚点手算 0-1）：</p>
+<details class="tutorial-disclosure" data-pdf-mode="open-compact">
+<summary>📐 选读推导 3：利用对数切线不等式 ln u ≤ u - 1 证明吉布斯不等式（首遍可跳过）</summary>
+<p>只需画一条自然对数曲线 $y = \ln u$ （$u > 0$ ）在 $u = 1$ 处的切线，分三步即可完成证明：</p>
+<ul>
+<li><strong>第一步（求切线方程）</strong>：函数 $\ln u$ 的导数是 $1/u$ ，在 $u = 1$ 处函数值为 $\ln 1 = 0$ 、斜率为 $1/1 = 1$ ，因此切线方程是 $y = u - 1$ 。</li>
+<li><strong>第二步（验证对数曲线永远在切线下方）</strong>：构造差值函数 $g(u) = (u - 1) - \ln u$ ，求导得到 $g'(u) = 1 - 1/u$ 。当 $0 \lt  u \lt  1$ 时 $g'(u) \lt  0$ （严格递减）；当 $u > 1$ 时 $g'(u) > 0$ （严格递增）。因此 $u = 1$ 是唯一全局最小值点且 $g(1) = 0$ ，给出基本不等式（等号当且仅当 $u = 1$ 成立）：</li>
+</ul>
 <p>$$
-   \ln u \le u - 1 \quad (\forall u > 0)
-   $$</p>
-<p>其中等号成立当且仅当 $u = 1$ 。</p>
-</li>
-<li>
-<p><strong>代入概率比值 $u_i = q_i / p_i$ </strong>：记真实分布的正支撑集为 $S = \{i : p_i > 0\}$ 。（若存在某个 $i \in S$ 使得 $q_i = 0$ ，则 $-p_i \ln q_i = +\infty$ ，KL 直接为 $+\infty > 0$ ，不等式平凡成立。）假定在 $S$ 上处处 $q_i > 0$ ，我们写出负 KL 散度并应用上述不等式：</p>
-</li>
-</ol>
+\ln u \le u - 1 \quad (\forall u > 0)
+$$</p>
+<ul>
+<li><strong>第三步（代入概率比值 $u_i = q_i / p_i$）</strong>：记真实分布的正支撑集为 $S = \{i : p_i > 0\}$ 。若存在 $i \in S$ 使得 $q_i = 0$ ，则 $-p_i \ln q_i = +\infty$ ，KL 平凡非负。假定在 $S$ 上处处 $q_i > 0$ ，对负 KL 散度逐项套用切线不等式：</li>
+</ul>
 <p>$$
 -D_{\mathrm{KL}}(\mathbf{p} \parallel \mathbf{q}) = \sum_{i \in S} p_i \ln\!\left(\frac{q_i}{p_i}\right) \le \sum_{i \in S} p_i \left(\frac{q_i}{p_i} - 1\right) = \sum_{i \in S} q_i - \sum_{i \in S} p_i = \sum_{i \in S} q_i - 1 \le 1 - 1 = 0
 $$</p>
-<p>两侧同时乘以 $-1$ 并翻转不等号，于是得到 $D_{\mathrm{KL}}(\mathbf{p} \parallel \mathbf{q}) \ge 0$ 。等号成立需要同时满足两个条件：第一，对所有 $i \in S$ 都有 $q_i / p_i = 1$ （即 $q_i = p_i$ ）；第二，$\sum_{i \in S} q_i = 1$ （说明 $S$ 之外的所有 $q_i$ 也都必须为 $0$ ）。合起来就是 $\mathbf{p} = \mathbf{q}$ 。</p>
+<p>两侧同时乘以 $-1$ 并翻转不等号，就得到 $D_{\mathrm{KL}}(\mathbf{p} \parallel \mathbf{q}) \ge 0$ 。等号成立需同时满足对所有 $i \in S$ 有 $q_i = p_i$ 且 $\sum_{i \in S} q_i = 1$ ，即 $\mathbf{p} = \mathbf{q}$ 。</p>
+</details>
 <h4 id="sec-3-4">3. 锚点手算 0-1：从 Logits 到交叉熵与困惑度（PPL）</h4>
 <p>沿用 §0.1.3 的标准锚点向量 $\mathbf{z} = [2.0, 1.0, 0.0]^\top$ ，假设真实标签是第 1 类（即 one-hot 分布 $\mathbf{p} = [1, 0, 0]^\top$ ）。我们完整算一遍每一步中间值：</p>
 <ul>
@@ -1767,8 +1783,10 @@ $$</p>
 W_2[n] = \sum_{\ell} w^2[n - \ell H] \begin{cases} > 0 & (\text{NOLA}) \\ = C & (\text{COLA},\ C > 0) \end{cases} \tag{0-8}
 $$</p>
 <p><a class="eq-ref" href="#eq-0-8">式 (0-8)</a> 的两条分支分别对应两种重建模式：满足 <strong>NOLA</strong>（非零叠加相加）时，只需在合成端逐点除以 $W_2[n]$ 即可精确还原波形；满足更严格的 <strong>COLA</strong>（常数叠加相加）时，无需逐点除窗即可直接叠加输出。</p>
-<p>下面我们不跳任何一步，用中学三角恒等式完整证明周期 Hann 窗 $w_{\mathrm{Hann}}[m] = \frac{1}{2}\left(1 - \cos\phi_m\right)$（其中相位角 $\phi_m = \frac{2\pi m}{N_{\mathrm{win}}}$，$m = 0, \dots, N_{\mathrm{win}}-1$）在 <strong>50% 重叠</strong>与 <strong>75% 重叠</strong>下的精确行为。</p>
-<p>先利用二倍角公式 $\cos^2\phi = \frac{1 + \cos(2\phi)}{2}$ 展开平方窗：</p>
+<p>对周期 Hann 窗而言，记住两条直接用于写代码的结论即可：<strong>50% 重叠</strong>下平方窗包络在 $[0.5, 1.0]$ 间周期波动，仅满足 <strong>NOLA</strong>（<code>torch.istft</code> 默认逐点除以 $W_2[n]$ 即可无损还原）；<strong>75% 重叠</strong>下四相余弦全部抵消为平坦常数 $W_2[n] = 1.5$，满足免除法的<strong>常数 COLA</strong>（完整二倍角三角证明见折叠框）：</p>
+<details class="tutorial-disclosure" data-pdf-mode="open-compact">
+<summary>📐 选读推导 4：周期 Hann 窗 50% NOLA 与 75% 常数 COLA（W₂[n] = 1.5）三角恒等式证明（首遍可跳过）</summary>
+<p>设周期 Hann 窗 $w_{\mathrm{Hann}}[m] = \frac{1}{2}\left(1 - \cos\phi_m\right)$（相位角 $\phi_m = \frac{2\pi m}{N_{\mathrm{win}}}$，$m = 0, \dots, N_{\mathrm{win}}-1$），先利用二倍角公式 $\cos^2\phi = \frac{1 + \cos(2\phi)}{2}$ 展开平方窗：</p>
 <p>$$
 \begin{aligned}
 w_{\mathrm{Hann}}^2[m]
@@ -1777,7 +1795,7 @@ w_{\mathrm{Hann}}^2[m]
 &= \frac{3}{8} - \frac{1}{2}\cos\phi_m + \frac{1}{8}\cos(2\phi_m)
 \end{aligned}
 $$</p>
-<p>这三项非常清晰：第一项是直流常数 $\frac{3}{8}$，第二项是基频余弦 $-\frac{1}{2}\cos\phi_m$，第三项是二倍频余弦 $+\frac{1}{8}\cos(2\phi_m)$。</p>
+<p>展开式包含三项：直流常数 $\frac{3}{8}$、基频余弦 $-\frac{1}{2}\cos\phi_m$ 与二倍频余弦 $+\frac{1}{8}\cos(2\phi_m)$。</p>
 <p><strong>情况 A：50% 重叠（$H = N_{\mathrm{win}}/2$，任意时刻有 $2$ 帧重叠）。</strong> 相邻两帧在同一采样点上的相位相差 $\pi$，即 $\phi$ 与 $\phi + \pi$。把两项相加：</p>
 <p>$$
 \begin{aligned}
@@ -1787,7 +1805,7 @@ W_2^{(50\%)}[n]
 &= \frac{3}{4} + \frac{1}{4}\cos\left(\frac{4\pi n}{N_{\mathrm{win}}}\right) \in [0.5, 1.0]
 \end{aligned}
 $$</p>
-<p>看！基频余弦刚好正负抵消，但<strong>二倍频余弦的相位偏移变成了 $2\pi$，不仅没有抵消，反而同相叠加翻了一倍</strong>！因此 50% 重叠下的平方窗包络会在 $[0.5, 1.0]$ 之间剧烈起伏，破坏了“免除归一化”的常数 COLA 条件；不过由于它的最小值严格等于 $0.5 > 0$，仍然满足 <strong>NOLA（Nonzero Overlap-Add）</strong>条件，只要在合成端逐点除以 $W_2[n]$ 就能精确恢复原波形（这也是 <code>torch.istft</code> 的默认做法）。</p>
+<p>基频余弦刚好正负抵消，但<strong>二倍频余弦的相位偏移变成了 $2\pi$，同相叠加翻了一倍</strong>，故平方窗包络在 $[0.5, 1.0]$ 之间起伏，不满足常数 COLA；因其最小值严格为 $0.5 > 0$，仍满足 <strong>NOLA（Nonzero Overlap-Add）</strong>，逐点除以 $W_2[n]$ 即可精确恢复原波形。</p>
 <p><strong>情况 B：75% 重叠（$H = N_{\mathrm{win}}/4$，任意时刻有 $4$ 帧重叠）。</strong> 四帧在同一时刻的相位分别为 $\phi, \phi+\frac{\pi}{2}, \phi+\pi, \phi+\frac{3\pi}{2}$。逐项求和：</p>
 <p>$$
 \begin{aligned}
@@ -1796,7 +1814,8 @@ $$</p>
 W_2^{(75\%)}[n] &= 4 \times \frac{3}{8} = 1.5
 \end{aligned}
 $$</p>
-<p>无论是基频余弦还是二倍频余弦，四相叠加都精确归零！最终得到的 $W_2[n]$ 恒等于绝对平坦的常数 $1.5$，严格满足<strong>常数 COLA</strong>。</p>
+<p>基频与二倍频余弦四相叠加均精确归零，$W_2[n]$ 恒等于平坦常数 $1.5$，严格满足<strong>常数 COLA</strong>。</p>
+</details>
 <blockquote>
 <p><strong>工程排雷（三个最易忽略的边界条件）</strong></p>
 <ul>
@@ -2309,8 +2328,8 @@ $$</p>
 </tbody>
 </table></div>
 <p>这张表揭示了第 2 章与第 3 章为什么不惜重金把音频 token 率压到 $12.5\ \mathrm{Hz}$：<strong>帧率降为 $1/4$（$50 \to 12.5\ \mathrm{Hz}$）叠加 GQA-4 头部共享（$32 \to 8$），两者相乘带来了整整 $16\times$ 的 KV 显存与解码带宽下降（$87.89\ \mathrm{GiB} \to 5.49\ \mathrm{GiB}$）</strong>。再做一步最实在的带宽核算：在 $T = 45{,}000$ 的小时级会话末端，单路流哪怕每步只读一次 $5.49\ \mathrm{GiB}$ 的 GQA-4 KV 缓存，要跟上 $12.5\ \mathrm{Hz}$ 的实时生成节拍，也需要 $5.49 \times 12.5 \approx 68.66\ \mathrm{GiB/s}$ 的持续显存读取带宽；如果是 $B = 16$ 路独立会话并发，仅 KV 缓存读取就需要约 $1{,}098.63\ \mathrm{GiB/s}$ 的带宽，这正是第 12 章与第 13 章必须引入量化 KV 缓存与滑动窗口淘汰的根本动力。</p>
-<p>顺带一提，在<strong>训练阶段</strong>（整个 $T$ 长序列同时并行计算），显存压力则来自另一张矩阵：$\mathbf{Q}\mathbf{K}^\top$ 的尺寸是 $T \times T$。同样以 $T = 45{,}000$、FP16（$2\ \mathrm{B}$）计算，如果朴素实现把这张注意力打分矩阵完整写回显存，仅<strong>单个头</strong>就需要 $45{,}000^2 \times 2\ \mathrm{B} = 4.05 \times 10^9\ \mathrm{B} \approx 3.77\ \mathrm{GiB}$；<strong>单层</strong> 32 个头就是 $120.70\ \mathrm{GiB}$，直接撑爆单卡。第 4 章与第 12 章使用的 FlashAttention 分块融合算子，核心思路就是不把完整 $T \times T$ 矩阵落盘到高带宽主显存（HBM），而是在极小的片上高速缓存（SRAM）里边算分块最大值 $m$、边做在线 Softmax 归约，从而把训练显存从 $\mathcal{O}(T^2)$ 压回 $\mathcal{O}(T)$。</p>
-<p><strong>从单个注意力头到完整 Transformer 解码器层（4 步串联）</strong>：每当你读到第 4 章的音频主干架构图时，都可以按这条极简数据流把本章前几节的工具全部串起来：第一步对输入做 <code>RMSNorm</code>（<code>§0.1.3</code>）；第二步送入本节的因果 GQA 注意力与 <code>RoPE</code>（<code>§0.2.5</code>）完成跨帧信息汇聚；第三步加上残差跳连 $\mathbf{h} = \mathbf{x} + \operatorname{Attn}(\operatorname{RMSNorm}(\mathbf{x}))$ 保护梯度畅通；第四步再经一次 <code>RMSNorm</code> 与前馈网络（FFN）做逐帧非线性特征变换并再次残差相加。整座 32 层音频大模型，就是把这 4 步干净地堆叠 32 遍。</p>
+<p>顺带一提，在<strong>训练阶段</strong>（整个 $T$ 长序列同时并行计算），显存压力则来自另一张矩阵：$\mathbf{Q}\mathbf{K}^\top$ 的尺寸是 $T \times T$。同样以 $T = 45{,}000$、FP16（$2\ \mathrm{B}$）计算，如果朴素实现把这张注意力打分矩阵完整写回显存，仅<strong>单个头</strong>就需要 $45{,}000^2 \times 2\ \mathrm{B} = 4.05 \times 10^9\ \mathrm{B} \approx 3.77\ \mathrm{GiB}$；<strong>单层</strong> 32 个头就是 $120.70\ \mathrm{GiB}$，直接撑爆单卡。第 9 章与第 10 章使用的 FlashAttention 分块融合算子，核心思路就是不把完整 $T \times T$ 矩阵落盘到高带宽主显存（HBM），而是在极小的片上高速缓存（SRAM）里边算分块最大值 $m$、边做在线 Softmax 归约，从而把训练显存从 $\mathcal{O}(T^2)$ 压回 $\mathcal{O}(T)$。</p>
+<p><strong>从单个注意力头到完整 Transformer 解码器层（4 步串联）</strong>：每当你读到第 6 章的全模态音频主干架构图时，都可以按这条极简数据流把本章前几节的工具全部串起来：第一步对输入做 <code>RMSNorm</code>（<code>§0.1.3</code>）；第二步送入本节的因果 GQA 注意力与 <code>RoPE</code>（<code>§0.2.5</code>）完成跨帧信息汇聚；第三步加上残差跳连 $\mathbf{h} = \mathbf{x} + \operatorname{Attn}(\operatorname{RMSNorm}(\mathbf{x}))$ 保护梯度畅通；第四步再经一次 <code>RMSNorm</code> 与前馈网络（FFN）做逐帧非线性特征变换并再次残差相加。整座 32 层音频大模型，就是把这 4 步干净地堆叠 32 遍。</p>
 <p><strong>工程实现细节提醒（分组复制与循环平铺的差异）</strong>：在手写 GQA 张量扩展逻辑时，若需要将 $n_{\mathrm{kv}} = 2$ 个键值头扩展到 $n_h = 4$ 个查询头，正确的分组复制顺序是<strong>连续重复（<code>repeat</code>）</strong>，即头索引映射为 <code>[0, 0, 1, 1]</code>，让第 0、1 个查询头共享键值头 0，第 2、3 个查询头共享键值头 1。若误用循环平铺（<code>tile</code>）得到 <code>[0, 1, 0, 1]</code>，虽然张量形状完全相同、程序不会报错，但与预训练权重对应的查询/键值配对关系会被彻底打乱，输出表现为隐蔽的语义崩塌（完整排障实验见附录 A 的 <code>E20-14</code>）。若想直观拖动序列长度与 GQA 组数观察 KV 显存曲线变化，可打开浏览器实验 <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6：量化显存与空间声学实验室</a>。</p>
 <h3 id="sec-0-2-5">0.2.5 一维旋转位置编码（1D RoPE）：相对距离正交旋转与长音频频段衰减</h3>
 <p>注意力点积 $\mathbf{q}_m^\top \mathbf{k}_n$ 本身对输入 token 的顺序完全不敏感——把一段语音的 token 倒序打乱，如果不加位置编码，输出只是按同样顺序打乱，模型根本听不出“我打你”和“你打我”的区别。因此，我们必须把位置信息 $m, n$ 编码进注意力打分里。</p>
@@ -2409,7 +2428,7 @@ $$</p>
 <p><a class="fig-ref" href="#fig-4">图 4</a>(b) 汇总 <code>§0.2.4</code> 显存账本：1 小时会话从 $50\ \mathrm{Hz}$ MHA（$87.89\ \mathrm{GiB}$）切至 $12.5\ \mathrm{Hz}$ GQA-4（$5.49\ \mathrm{GiB}$），精确压缩 $16\times$。</p>
 </blockquote>
 <p><strong>KV 缓存写入时机与流式分块位置索引</strong>：工程实现里通常在<strong>写入 KV 缓存之前</strong>就把绝对旋转角 $n\theta_i$ 施加到 $\mathbf{k}_n$ 上；这样后续每步解码只需要旋转当前新来的 $\mathbf{q}_m$ 一次，不必把历史缓存里的数万个 $\mathbf{k}$ 向量反复重新旋转。做分块流式推理时，最常见的一处错误是在第 2 块语音（实际始于全局帧 $t = 500$）到来时不小心把局部位置编号重置回 $m = 0$，这会让第 500 帧误以为自己与第 0 帧重叠，摧毁相对距离 $m - n$。正确做法是维持<strong>全局单调递增位置索引</strong>，或在淘汰窗口前缀时对缓存的键向量施加一次固定反向平移旋转。</p>
-<p><strong>向 3D <code>TMRoPE</code> 的自然推广</strong>：当系统进入第 4 章的多模态全双工阶段，画面帧、麦克风音频帧与文本 token 不再排成一条均匀的单维时间线，此时就会把 1D RoPE 推广为沿时间、高度、宽度三轴分别分配频段的 <strong>3D <code>TMRoPE</code></strong>。读者可在浏览器实验 <a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2：多流排布与时空位置编码实验室</a> 中亲手拖动时间与空间偏移，观察不同子平面的相位旋转。</p>
+<p><strong>向 3D <code>TMRoPE</code> 的自然推广</strong>：当系统进入第 6 章的多流全模态架构阶段，画面帧、麦克风音频帧与文本 token 不再排成一条均匀的单维时间线，此时就会把 1D RoPE 推广为沿时间、高度、宽度三轴分别分配频段的 <strong>3D <code>TMRoPE</code></strong>。读者可在浏览器实验 <a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2：多流排布与时空位置编码实验室</a> 中亲手拖动时间与空间偏移，观察不同子平面的相位旋转。</p>
 <h3 id="sec-0-2-6">0.2.6 极简序列决策（MDP）与离策略重要性采样桥接</h3>
 <p>前面五小节已经足以读懂预训练与监督微调（SFT）的主干。但当第 7 章与第 10 章要求语音大模型在真实对话里<strong>降低词错率（WER）、保持说话人音色一致、在用户打断时及时闭嘴</strong>时，仅靠交叉熵教师强制（<code>§0.1.4</code>）就不够用了：交叉熵只惩罚“这一步猜错 token”，训练时喂入的永远是标准答案前缀，推理时一旦某个早期声学 token 猜偏，错误就会逐帧滚雪球放大（即<strong>暴露偏差</strong>），而且 WER、音色余弦相似度与格式合规判定往往<strong>不可微</strong>，根本无法对它们直接求导。</p>
 <p>为了把整句自回归生成接进强化学习优化框架，我们需要先用最少的数学语言建立三座桥梁：序列决策模型（MDP）与策略梯度、离策略重要性采样与裁剪、以及无需价值网络的组内相对优势（GRPO）。</p>
@@ -2598,7 +2617,7 @@ $$</p>
 <td>4 点 DFT、STFT、Hann 窗 NOLA/COLA 与对数梅尔投影</td>
 <td>式 <a class="eq-ref" href="#eq-0-7">(0-7)</a>–<a class="eq-ref" href="#eq-0-9">(0-9)</a> WOLA $W_2[n]=1.5$ 与 $\mathbf{W}_{\mathrm{mel}}\lvert\mathbf{X}\rvert^2$</td>
 <td>本章 <a href="#sec-0-2-1">§0.2.1</a>–<a href="#sec-0-2-2">§0.2.2</a>，HTK/Slaney 见<a href="02_acoustic-frontends-ssl.html#sec-2-1">第 2 章 §2.1</a></td>
-<td>第 2、3、5、6、8 章</td>
+<td>第 2、3、4、5、8 章</td>
 </tr>
 <tr>
 <td>1D 因果步长/空洞卷积与 10 层 Mimi SEANet 感受野</td>
@@ -2622,31 +2641,31 @@ $$</p>
 <td>VQ-VAE、直通估计 STE、EMA 死码重启与 RVQ</td>
 <td>承诺损失、旋转技巧、多级残差逼近</td>
 <td><strong>迁入<a href="03_neural-codecs-tokenizers.html#sec-3-1">第 3 章 §3.1–§3.2</a></strong></td>
-<td>第 3、4、6、8 章离散编解码</td>
+<td>第 3、5、6、8 章离散编解码</td>
 </tr>
 <tr>
 <td>有限标量量化 FSQ / LFQ / BSQ 隐式格点</td>
 <td>偶数级预平移、混合进制双射与双项熵</td>
 <td><strong>迁入<a href="03_neural-codecs-tokenizers.html#sec-3-2-4">第 3 章 §3.2.4</a></strong>（含图 91）</td>
-<td>第 3、5、6 章单流 Tokenizer</td>
-</tr>
-<tr>
-<td>多码本 Delay Pattern、3D TMRoPE 与双流 KV 账本</td>
-<td>阶梯延迟步数 $T_a + Q - 1$、音画毫秒时钟、双流 KV</td>
-<td><strong>迁入<a href="04_multistream-omni-architectures.html#sec-4-1">第 4 章 §4.1、§4.3.2、§4.4</a></strong></td>
-<td>第 4、11、13、18 章全模态主干</td>
+<td>第 3、4、5 章单流 Tokenizer</td>
 </tr>
 <tr>
 <td>连接主义时序分类（CTC）空白折叠与前后向梯度</td>
 <td>$\mathcal{B}$ 折叠算子、前向—后向动态规划与前缀束搜索</td>
-<td><strong>迁入<a href="05_asr-translation-speaker.html#sec-5-1">第 5 章 §5.1</a></strong>（含图 144）</td>
-<td>第 2、5 章语音识别与翻译</td>
+<td><strong>迁入<a href="04_asr-translation-speaker.html#sec-4-1">第 4 章 §4.1</a></strong>（含图 144）</td>
+<td>第 2、4 章语音识别与翻译</td>
 </tr>
 <tr>
 <td>最优传输条件流匹配（OT-CFM）、ODE 积分与 CFG</td>
 <td>直线条件速度场、Euler/Midpoint 阶数、Sway 与 $w_{\mathrm{cfg}}$</td>
-<td><strong>迁入<a href="06_tts-speech-generation.html#sec-6-2">第 6 章 §6.2</a></strong>（含图 92）</td>
-<td>第 6、8、13、16 章连续生成</td>
+<td><strong>迁入<a href="05_tts-speech-generation.html#sec-5-2">第 5 章 §5.2</a></strong>（含图 92）</td>
+<td>第 5、8、13、16 章连续生成</td>
+</tr>
+<tr>
+<td>多码本 Delay Pattern、3D TMRoPE 与双流 KV 账本</td>
+<td>阶梯延迟步数 $T_a + Q - 1$、音画毫秒时钟、双流 KV</td>
+<td><strong>迁入<a href="06_multistream-omni-architectures.html#sec-6-1">第 6 章 §6.1、§6.3.2、§6.4</a></strong></td>
+<td>第 6、11、13、18 章全模态主干</td>
 </tr>
 <tr>
 <td>关卡 3 高阶定理与边界证明</td>
@@ -2858,10 +2877,10 @@ $$</p>
 </ul>
 </details>
     </div>
-    <nav class="pager" aria-label="章节翻页"><a href="00a_quickstart.html">← 入门前哨 · 15 分钟零 GPU 上手</a><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：问题定义与六大范式 →</a></nav>
+    <nav class="pager" aria-label="章节翻页"><a href="00a_quickstart.html">← 入门前哨 · 15 分钟零 GPU 听觉与延迟体验</a><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>a8cc62fd3719</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4d2739a44eb6</code></div>
     </footer>
   </main>
   </div>

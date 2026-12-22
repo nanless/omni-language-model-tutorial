@@ -150,8 +150,8 @@ def _ref_e05_16(*, p_high: float = 0.92) -> dict[str, Any]:
 
 
 STUDENT_TASKS: dict[str, StudentTaskSpec] = {
-    "E05-02": StudentTaskSpec(
-        id="E05-02",
+    "E04-02": StudentTaskSpec(
+        id="E04-02",
         stub_file="codes/chapters/ch05/student/stubs.py",
         todo_fn_name="todo_e05_02_ctc_prefix_marginal",
         fn=_run_e05_02_student,
@@ -172,8 +172,8 @@ STUDENT_TASKS: dict[str, StudentTaskSpec] = {
         hint_zh="同一折叠前缀需合并 blank 与 non-blank 结尾两项概率。",
         hint_en="Merge blank-ending and non-blank-ending probabilities for each collapsed prefix.",
     ),
-    "E05-13": StudentTaskSpec(
-        id="E05-13",
+    "E04-13": StudentTaskSpec(
+        id="E04-13",
         stub_file="codes/chapters/ch05/student/stubs.py",
         todo_fn_name="todo_e05_13_laal_latency",
         fn=_run_e05_13_student,
@@ -194,8 +194,8 @@ STUDENT_TASKS: dict[str, StudentTaskSpec] = {
         hint_zh="LAAL 使用 gamma_star = max(|y|, |y*|) / |x| 消除过生成与欠生成负延迟漏洞。",
         hint_en="Use gamma_star = max(|y|, |y*|) / |x| in LAAL to eliminate over- and under-generation loopholes.",
     ),
-    "E05-16": StudentTaskSpec(
-        id="E05-16",
+    "E04-16": StudentTaskSpec(
+        id="E04-16",
         stub_file="codes/chapters/ch05/student/stubs.py",
         todo_fn_name="todo_e05_16_pit_bce",
         fn=_run_e05_16_student,

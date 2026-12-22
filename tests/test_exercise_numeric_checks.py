@@ -59,7 +59,7 @@ class ExerciseChecks(unittest.TestCase):
             default = schedule._run_e04_01()
         self.assertEqual(spy.call_args_list[0].kwargs, dict(n_frames=100, n_codebooks=8, frame_rate_hz=12.5))
         self.assertEqual(spy.call_args_list[1].kwargs["n_frames"], 300)
-        verify_result("E04-01", default)
+        verify_result("E06-01", default)
 
         def injected(**kwargs):
             if kwargs["n_frames"] == 100:
@@ -70,8 +70,8 @@ class ExerciseChecks(unittest.TestCase):
             mutated = schedule._run_e04_01()
         # The altered input must propagate. A constant answer would not detect the extra frame.
         self.assertEqual(mutated["worked_example"]["delay"]["global_steps"], 108)
-        with self.assertRaisesRegex(ValueError, "E04-01"):
-            verify_result("E04-01", mutated)
+        with self.assertRaisesRegex(ValueError, "E06-01"):
+            verify_result("E06-01", mutated)
 
     def test_transfer_includes_all_designated_rows(self):
         counts = Counter()
@@ -87,14 +87,14 @@ class ExerciseChecks(unittest.TestCase):
             row = next(r for r in self.rows if r["id"] == key)
             return {c["field"]: c["observed"] for c in row["checks"]}
 
-        asr = fields("E05-05")
+        asr = fields("E04-05")
         original = asr["legacy_8set"]
         with self.assertRaisesRegex(ValueError, "legacy_8set"):
-            verify_result("E05-05", dict(asr, legacy_8set=[None] * 6))
+            verify_result("E04-05", dict(asr, legacy_8set=[None] * 6))
         changed = list(original)
         changed[1] = dict(changed[1], wer=5.85, rtfx=31.0)
         with self.assertRaisesRegex(ValueError, "legacy_8set"):
-            verify_result("E05-05", dict(asr, legacy_8set=changed))
+            verify_result("E04-05", dict(asr, legacy_8set=changed))
         support = fields("E14-12")
         with self.assertRaisesRegex(ValueError, "s1_pareto_names"):
             verify_result("E14-12", {"s1_pareto_names": support["s2_pareto_names"],

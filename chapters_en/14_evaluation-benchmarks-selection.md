@@ -809,7 +809,7 @@ Follow the **four-tier exercise roadmap** below for progressive study (read the 
 
 #### E14-01 `[Warm-Up · Paper & Pencil]`: Minimum Edit Distance WER / CER and Unbounded Silence-Loop Hallucination
 
-*Cross-chapter spiral: extends Chapter 5 [E05-01](05_asr-translation-speaker.md#e05-01) single-sentence hand calculation to 400% silence-loop extremes and Appendix A [E20-15](20_appendix-symbols-math.md#e20-15).*
+*Cross-chapter spiral: extends Chapter 4 [E04-01](04_asr-translation-speaker.md#e04-01) single-sentence hand calculation to 400% silence-loop extremes and Appendix A [E20-15](20_appendix-symbols-math.md#e20-15).*
 
 Using Eqs. `(14-2)`–`(14-4)`, align reference `"we test clean speech models on real data"` against hypothesis `"we build clean speech on real audio data"`, finding $N_{\mathrm{ref}}, N_C, N_S, N_D, N_I$, and WER. If 2-word reference `"hello world"` is followed by 4 hallucinated repeats of `"thank you"`, what is WER? Also compute CER on a 7-character Mandarin clip (*jintian tianqi feichang hao*) with 1 deleted character and 1 inserted character.
 

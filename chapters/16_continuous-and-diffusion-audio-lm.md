@@ -10,7 +10,7 @@
 
 第二条路线则把自回归主干替换为双向**吸收掩码离散扩散模型（MDM / dLLM）**，代表系统包括 **DIFFA / DIFFA-2、LLaDA-TTS 与 Omni-Diffusion**。围绕该路线，本章还将深入剖析降低流式首包延迟的**块扩散（Block Diffusion）**与扩散偏好对齐算法 **VRPO**。
 
-> **前置门槛与双轨阅读指引**：本章属于 **关卡 3（Gate 3）**，默认读者已掌握第 0 章的高斯似然与 KL 散度，第 3 章的 RVQ/FSQ 编解码器，[第 6 章 §6.2](06_tts-speech-generation.md#sec-6-2) 的连续流匹配（OT-CFM）及流式与掩码 TTS，第 10 章的离线偏好优化 DPO，以及第 13 章的少步流蒸馏思想。正文采用双轨编排：**§16.1～§16.3** 为核心主干，首遍阅读可跳过标有 [★★ 进阶选读] 的 **§16.4**。本章系统归口 **MELLE、CALM/Pocket-TTS、VibeVoice、VoxCPM2、DIFFA/DIFFA-2、LLaDA-TTS、Omni-Diffusion 与 VRPO**；连续时间吸收态 ELBO 的完整测度与生成器证明见[附录 C §22.2](22_appendix-advanced-math.md#sec-22-2)。全部 14 道零 GPU 纯 NumPy 实验位于 [`chapter16_experiments.py`](../codes/chapters/ch16/chapter16_experiments.py)，配套 6 段确定性试听音频由 [`generate_ch16_audio.py`](../codes/chapters/ch16/examples/generate_ch16_audio.py) 生成。
+> **前置门槛与双轨阅读指引**：本章属于 **关卡 3（Gate 3）**，默认读者已掌握第 0 章的高斯似然与 KL 散度，第 3 章的 RVQ/FSQ 编解码器，[第 5 章 §5.2](05_tts-speech-generation.md#sec-5-2) 的连续流匹配（OT-CFM）及流式与掩码 TTS，第 10 章的离线偏好优化 DPO，以及第 13 章的少步流蒸馏思想。正文采用双轨编排：**§16.1～§16.3** 为核心主干，首遍阅读可跳过标有 [★★ 进阶选读] 的 **§16.4**。本章系统归口 **MELLE、CALM/Pocket-TTS、VibeVoice、VoxCPM2、DIFFA/DIFFA-2、LLaDA-TTS、Omni-Diffusion 与 VRPO**；连续时间吸收态 ELBO 的完整测度与生成器证明见[附录 C §22.2](22_appendix-advanced-math.md#sec-22-2)。全部 14 道零 GPU 纯 NumPy 实验位于 [`chapter16_experiments.py`](../codes/chapters/ch16/chapter16_experiments.py)，配套 6 段确定性试听音频由 [`generate_ch16_audio.py`](../codes/chapters/ch16/examples/generate_ch16_audio.py) 生成。
 
 | 阅读轨道 | 建议覆盖范围 | 跳过或按需查阅部分 |
 |---|---|---|
@@ -40,7 +40,7 @@
 
 第一重代价是**不可逆的速率-失真量化天花板**。任何以帧率 $f_r$ 和 $Q$ 层码本（每层词表 $V_q$）工作的离散编解码器，其每帧信息容量被严格锁死在 $\sum_{q=1}^{Q}\log_2 V_q$ 比特以内。单码本超低码率方案如第 3 章的 $12.5\ \mathrm{Hz}$、$175\ \mathrm{bps}$ 语音 token，虽便于文本对齐，却丢弃了细腻气声、混响空间感、叠音与高频擦音，迫使声码器凭空补全声学细节。
 
-第二重代价是**多码本展开带来的延迟与显存带宽墙**。为冲破单码本音质天花板，工程上通常把码本叠到 $Q = 8$ 或 $Q = 16$ 层。然而这立刻把难题抛回语言模型侧：若将 $Q$ 层展平为一维序列，上下文长度直接膨胀 $Q$ 倍，自注意力算力暴涨 $Q^2$ 倍；若采用第 4 章的延迟模式（Delay Pattern），则至少引入 $Q - 1$ 帧固有延迟；若引入深度变换器（Depth Transformer）或多 token 预测模块（MTP），则每帧必须串联多次小矩阵访存，在低批量推理下受困于显存带宽瓶颈。
+第二重代价是**多码本展开带来的延迟与显存带宽墙**。为冲破单码本音质天花板，工程上通常把码本叠到 $Q = 8$ 或 $Q = 16$ 层。然而这立刻把难题抛回语言模型侧：若将 $Q$ 层展平为一维序列，上下文长度直接膨胀 $Q$ 倍，自注意力算力暴涨 $Q^2$ 倍；若采用第 6 章的延迟模式（Delay Pattern），则至少引入 $Q - 1$ 帧固有延迟；若引入深度变换器（Depth Transformer）或多 token 预测模块（MTP），则每帧必须串联多次小矩阵访存，在低批量推理下受困于显存带宽瓶颈。
 
 第三重代价是**语义与声学的内生张力及码本坍缩**。离散编码器在训练期常依赖直通估计器（STE）跨越不可微的最近邻查找，极易出现死码与梯度方向偏差；即便借助 Mimi 的 Split-RVQ 并行分支或 FSQ 隐式格点（详见第 3 章 §3.2～§3.3），离散 token 仍强制把连续平滑的基频与共振峰演化切碎为硬跳变索引，放大了细微韵律与声调的表达损耗。
 
@@ -74,7 +74,7 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 - **路线 F-A（无 Tokenizer 连续潜空间自回归与局域扩散）**：保留因果主干对可变时长与流式输出的天然亲和，但彻底移除离散 VQ/RVQ 瓶颈，改为由主干隐状态 $\mathbf{h}_t$ 驱动连续分布采样头——包括变分高斯头（MELLE）、1 步拉格朗日自蒸馏流映射头（CALM / Pocket-TTS）、逐 token 扩散头（SALAD / VibeVoice）以及局域块流匹配头（DiTAR / VoxCPM2）。
 - **路线 F-B（吸收掩码离散扩散音频与全模态语言模型）**：改变序列生成范式本身，将单向因果注意力改为双向自注意力，在扩散连续时间 $\tau \in [0, 1]$ 上把目标 token 逐步替换为吸收态 `[MASK]`，推理时在固定步数 $S \ll L$ 内并行解蔽并迭代重掩码。代表模型涵盖理解型 **DIFFA / DIFFA-2**、语音合成与零样本编辑统一的 **LLaDA-TTS**，以及首个文本/语音/图像统一离散扩散全模态模型 **Omni-Diffusion**。
 
-下表将范式 F 两条路线与前文详述的范式 C、D、E 放在同一坐标系中对比（范式 C/D/E 细节见第 4 章）：
+下表将范式 F 两条路线与前文详述的范式 C、D、E 放在同一坐标系中对比（范式 C/D/E 细节见第 6 章）：
 
 | 维度 | 范式 C/D（单流/多流离散 AR） | 范式 E（Thinker–Talker 解耦） | 路线 F-A（无 Tokenizer 连续潜空间 LM） | 路线 F-B（吸收掩码离散扩散 LM） |
 |---|---|---|---|---|
@@ -662,9 +662,9 @@ $$\begin{aligned}
 
 <a name="sec-16-3-4"></a>
 
-### 16.3.4 跨路线应用汇总：连续流匹配 vs. 离散扩散在语音编辑与声音转换中的分工（衔接第 6 章 §6.4.3）
+### 16.3.4 跨路线应用汇总：连续流匹配 vs. 离散扩散在语音编辑与声音转换中的分工（衔接第 5 章 §5.4.3）
 
-局部语音编辑（增、删、替、风格改写）与零样本声音转换（Voice Conversion, VC）既需要**路线 F-A 连续流匹配**的细粒度音色重建，也受益于**路线 F-B 双向离散扩散**的原位双侧上下文冻结填空。本节将两类路线放进同一张选型总账，并与[第 6 章四象限 TTS 谱系及 §6.4.3](06_tts-speech-generation.md#sec-6-4-3)（`VoiceCraft`、`SSR-Speech`、`FreeVC`、`OpenVoice`）及[第 8 章 §8.4](08_music-sfx-av-generation.md#sec-8-4)衔接。
+局部语音编辑（增、删、替、风格改写）与零样本声音转换（Voice Conversion, VC）既需要**路线 F-A 连续流匹配**的细粒度音色重建，也受益于**路线 F-B 双向离散扩散**的原位双侧上下文冻结填空。本节将两类路线放进同一张选型总账，并与[第 5 章四象限 TTS 谱系及 §5.4.3](05_tts-speech-generation.md#sec-5-4-3)（`VoiceCraft`、`SSR-Speech`、`FreeVC`、`OpenVoice`）及[第 8 章 §8.4](08_music-sfx-av-generation.md#sec-8-4)衔接。
 
 下表以单一权威总账收束 2023～2026 年最具工程代表性的八大语音编辑与声音转换系统，涵盖免训练近邻检索、流匹配/扩散转换、迭代指令编辑与终身发音适配四类范式：
 
@@ -679,7 +679,7 @@ $$\begin{aligned}
 | **Audio-Omni**（`arXiv:2604.10708`） | arXiv 预印本 | 融合 Qwen2.5-Omni 多模态理解与 DiT 扩散生成，构建通用音频编辑体系 `AudioEdit` | 打通音频理解推理与通用连续扩散编辑的统一多模态接口 |
 | **FlowEdit**（`arXiv:2606.20518`） | arXiv 预印本 | 引入现代 Hopfield 联想记忆模块，在冻结流匹配 TTS 主干上执行终身发音修订 | 免重训增量纠正专有名词与罕见词发音，避免主干权重遗忘 |
 
-将此表与 §16.3.2 的 **LLaDA-TTS**（`arXiv:2603.26364`，借助内部对齐头加双向边界裕量实现免重训零样本词级填空）及[第 6 章 §6.4.3](06_tts-speech-generation.md#sec-6-4-3) 的因果重排方案合并对照，工程选型脉络清晰可循。
+将此表与 §16.3.2 的 **LLaDA-TTS**（`arXiv:2603.26364`，借助内部对齐头加双向边界裕量实现免重训零样本词级填空）及[第 5 章 §5.4.3](05_tts-speech-generation.md#sec-5-4-3) 的因果重排方案合并对照，工程选型脉络清晰可循。
 
 需直接开箱的宽松许可商用声音转换优先 **kNN-VC（MIT）**；若选用 **Vevo**（Amphion **MIT** 代码），则须避开其继承 Emilia **`CC-BY-NC-4.0`**（`L05`）的公开预训练权重，并在洁净合规语料上重新训练，同时严守 **Seed-VC** 的 **`GPL-3.0` `strong_copyleft`**（`L23`）合规边界；需多轮情感与副语言精修优先 **Step-Audio-EditX（Apache-2.0）**；需双侧无缝字词替换则启用 **LLaDA-TTS** 或 **FluentEditor2**；完整许可审计见[第 14 章 §14.5.2](14_evaluation-benchmarks-selection.md#sec-14-5-2)与 [`HB-06 §3.3`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
 

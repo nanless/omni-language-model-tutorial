@@ -1,4 +1,4 @@
-"""Independent unit tests for Chapter 6 zero-GPU TTS cores, E06-01..E06-18
+"""Independent unit tests for Chapter 6 zero-GPU TTS cores, E05-01..E05-18
 experiments, and deterministic WAV + MANIFEST assets.
 """
 from __future__ import annotations
@@ -216,7 +216,7 @@ class TestChapter06AlignProsodyCore(unittest.TestCase):
         self.assertLess(fa_s[1]["gop_fa"], -1.5)
         self.assertGreater(sf_s["per_phoneme"][1]["gop_sf"], -0.1)
 
-        # E06-17, Figure 34. Count collapsed paths directly so that substituting
+        # E05-17, Figure 34. Count collapsed paths directly so that substituting
         # another fixed window for the green bars cannot pass the regression.
         report = Path(__file__).resolve().parents[1] / "codes/chapters/ch06/reports/figure34_ch06_capt_gop_scoring.json"
         bars = strict_json_loads(report.read_bytes())["metrics"]["vowel_gop_scores"]
@@ -462,28 +462,28 @@ class TestChapter06ExperimentsAndAudio(unittest.TestCase):
         elapsed = time.perf_counter() - t0
         res2 = run_all_experiments()
 
-        expected_keys = [f"E06-{i:02d}" for i in range(1, 19)]
+        expected_keys = [f"E05-{i:02d}" for i in range(1, 19)]
         self.assertEqual(sorted(res1.keys()), expected_keys)
         self.assertEqual(res1, res2)
         self.assertLess(elapsed, 0.5)
 
         # Spot-check key quantitative properties (non-circular)
-        self.assertAlmostEqual(res1["E06-01"]["max_entropy_bits"], 5.0, places=4)
-        self.assertTrue(res1["E06-01"]["loop_below_half_bit_trigger"])
-        self.assertGreater(res1["E06-01"]["healthy_step0_bits"], res1["E06-01"]["loop_step8_bits"] + 2.5)
-        self.assertEqual(res1["E06-01"]["rep_tok1_prob_after"], 0.0)
-        self.assertEqual(res1["E06-04"]["qwen3_12hz_ttfa_ms"], 97.0)
-        self.assertLess(res1["E06-05"]["grad_fd_err"], 1e-9)
-        self.assertGreater(res1["E06-06"]["midpoint_empirical_order"], res1["E06-06"]["euler_empirical_order"])
-        self.assertGreater(res1["E06-07"]["sway_err_reduction_pct"], 0.0)
-        self.assertLess(res1["E06-08"]["w2_dist"], res1["E06-08"]["w1_dist"])
-        self.assertGreater(res1["E06-08"]["w8_overshoot"], res1["E06-08"]["w3_overshoot"])
-        self.assertEqual(res1["E06-10"]["residual_non_speakable_glyphs"], 0)
-        self.assertEqual(res1["E06-11"]["forbidden_mass_after"], 0.0)
-        self.assertEqual(res1["E06-12"]["invalid_mass_g2pw"], 0.0)
-        self.assertTrue(res1["E06-16"]["unedited_preserved_exact"])
-        self.assertLess(res1["E06-17"]["fa_shift_vowel"], -1.0)
-        self.assertGreater(res1["E06-17"]["sf_shift_vowel"], -0.05)
+        self.assertAlmostEqual(res1["E05-01"]["max_entropy_bits"], 5.0, places=4)
+        self.assertTrue(res1["E05-01"]["loop_below_half_bit_trigger"])
+        self.assertGreater(res1["E05-01"]["healthy_step0_bits"], res1["E05-01"]["loop_step8_bits"] + 2.5)
+        self.assertEqual(res1["E05-01"]["rep_tok1_prob_after"], 0.0)
+        self.assertEqual(res1["E05-04"]["qwen3_12hz_ttfa_ms"], 97.0)
+        self.assertLess(res1["E05-05"]["grad_fd_err"], 1e-9)
+        self.assertGreater(res1["E05-06"]["midpoint_empirical_order"], res1["E05-06"]["euler_empirical_order"])
+        self.assertGreater(res1["E05-07"]["sway_err_reduction_pct"], 0.0)
+        self.assertLess(res1["E05-08"]["w2_dist"], res1["E05-08"]["w1_dist"])
+        self.assertGreater(res1["E05-08"]["w8_overshoot"], res1["E05-08"]["w3_overshoot"])
+        self.assertEqual(res1["E05-10"]["residual_non_speakable_glyphs"], 0)
+        self.assertEqual(res1["E05-11"]["forbidden_mass_after"], 0.0)
+        self.assertEqual(res1["E05-12"]["invalid_mass_g2pw"], 0.0)
+        self.assertTrue(res1["E05-16"]["unedited_preserved_exact"])
+        self.assertLess(res1["E05-17"]["fa_shift_vowel"], -1.0)
+        self.assertGreater(res1["E05-17"]["sf_shift_vowel"], -0.05)
 
     def test_worked_entropy_and_rewards(self):
         paper = _run_e06_01()["worked_example"]

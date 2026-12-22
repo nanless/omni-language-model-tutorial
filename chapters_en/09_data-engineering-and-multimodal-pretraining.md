@@ -463,11 +463,11 @@ S(\Delta\tau) &= \frac{1}{T}\sum_{t=1}^{T} \frac{\langle \mathbf{v}_t, \mathbf{a
 \tag{9-6}
 $$
 
-In Eq. `(9-6)`, lag notation $\Delta\tau \equiv \Delta t = t_{\mathrm{audio}} - t_{\mathrm{video}}$ denotes discrete audiovisual shift (distinct from Chapter 4 continuous flow time $\tau \in [0, 1]$). At `25 fps` (`40 ms`/frame), discrete frame lag $\Delta k = \operatorname{round}(\Delta\tau \cdot f_{\mathrm{fps}})$ maps `[-45, +125] ms` onto $\Delta k \in \{-1, 0, +1, +2, +3\}$ (`{-40, 0, +40, +80, +120} ms`), averaged over the $T - |\Delta k|$ overlapping frames.
+In Eq. `(9-6)`, lag notation $\Delta\tau \equiv \Delta t = t_{\mathrm{audio}} - t_{\mathrm{video}}$ denotes discrete audiovisual shift (distinct from Chapter 6 continuous flow time $\tau \in [0, 1]$). At `25 fps` (`40 ms`/frame), discrete frame lag $\Delta k = \operatorname{round}(\Delta\tau \cdot f_{\mathrm{fps}})$ maps `[-45, +125] ms` onto $\Delta k \in \{-1, 0, +1, +2, +3\}$ (`{-40, 0, +40, +80, +120} ms`), averaged over the $T - |\Delta k|$ overlapping frames.
 
 The intuition is direct: an on-screen speaker yields a sharp cosine spike at the true lag, and using `median` instead of `mean` resists periodic speech or music sidelobes. For unrelated off-screen voiceover, the uncorrelated noise floor scales as $\mathrm{std}(S) \approx 1/\sqrt{T d}$—giving $1/\sqrt{80 \times 16} = 0.028$ on `E09-05`, matching its spurious peak `0.026`.
 
-Why is the **ITU-R BT.1359** broadcast sync window $\Delta t = t_{\mathrm{audio}} - t_{\mathrm{video}} \in [-45, +125]\ \mathrm{ms}$ **asymmetric** (Chapters 4 §4.3.2 & 8 §8.3.1)? Light reaches our eyes virtually instantaneously while sound travels at `340 m/s`, so human perception tolerates audio arriving up to `+125 ms` late yet flags audio arriving more than `45 ms` early. The table below traces `E09-05`'s five speaker lags plus one off-screen voiceover (`margin >= 0.20`):
+Why is the **ITU-R BT.1359** broadcast sync window $\Delta t = t_{\mathrm{audio}} - t_{\mathrm{video}} \in [-45, +125]\ \mathrm{ms}$ **asymmetric** (Chapters 6 §6.3.2 & 8 §8.3.1)? Light reaches our eyes virtually instantaneously while sound travels at `340 m/s`, so human perception tolerates audio arriving up to `+125 ms` late yet flags audio arriving more than `45 ms` early. The table below traces `E09-05`'s five speaker lags plus one off-screen voiceover (`margin >= 0.20`):
 
 | Video Archetype (`E09-05`, `25 fps`) | True Lag $\Delta t$ | Peak Lag $\Delta\hat{\tau}$ | Peak $S(\Delta\hat{\tau})$ | $\mathrm{SyncMargin}$ | ITU `[-45,+125]` | Pipeline Routing Verdict |
 |---|---:|---:|---:|---:|---|---|
@@ -575,7 +575,7 @@ Beginners often ask which modules stay frozen and what learning rates apply in e
 | **Stage 4: Multimodal SFT** | Frozen or LoRA | Fine-tuned | **LoRA / light unfreeze** | Joint instruction & turn timing | Mix `20%–50%` text instructions |
 | **Stage 5: Preference & RL** | Frozen | Frozen | **DPO/GRPO/GSPO/RLHF** | **DiffRO / Flow-GRPO** | KL anchor + prosody guardrails |
 
-The table below compares verified pretraining recipes across eleven flagship open and closed omni models. Architectural dissections live in Chapter 4; `3:1 Gated DeltaNet` pairs three linear gated-recurrence layers per full-attention layer for long windows, and NIAH denotes needle-in-a-haystack retrieval across multi-hour audio:
+The table below compares verified pretraining recipes across eleven flagship open and closed omni models. Architectural dissections live in Chapter 6; `3:1 Gated DeltaNet` pairs three linear gated-recurrence layers per full-attention layer for long windows, and NIAH denotes needle-in-a-haystack retrieval across multi-hour audio:
 
 | Flagship System & Verified Source | Pretraining Scale & Stages 1–3 Curriculum | Interleaving & Anti-Forgetting Mechanism |
 |---|---|---|

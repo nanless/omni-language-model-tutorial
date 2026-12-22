@@ -41,7 +41,7 @@ from scripts.pdf_input_identity import html_input_identity
 from scripts.pdf_optimize import write_pdf_with_object_streams
 
 MAX_RELEASE_PDF_BYTES = 50 * 1024 * 1024  # 50 MiB = 52,428,800 bytes
-MIN_EXPECTED_OUTLINE_TOTAL = 630
+MIN_EXPECTED_OUTLINE_TOTAL = 620  # Batch 2 00_overview 19->6 slimming yields exact 623 ZH/EN outlines
 A4_WIDTH_PT = 595.28
 A4_HEIGHT_PT = 841.89
 
@@ -1248,9 +1248,10 @@ class TestCompiledReleasePdfContracts(unittest.TestCase):
 
     def test_release_pdf_toc_page_numbers_and_630_outlines(self) -> None:
         self._require_release_pdfs()
-        for pdf_path, html_fn in (
-            (self.ZH_PDF, build_pdf.build_combined_html),
-            (self.EN_PDF, build_pdf_en.build_combined_html_en),
+        edition_totals: list[int] = []
+        for pdf_path, html_fn, exp_ch456 in (
+            (self.ZH_PDF, build_pdf.build_combined_html, ("第 4 章 · 语音识别", "第 5 章 · 语音合成", "第 6 章 · 多流")),
+            (self.EN_PDF, build_pdf_en.build_combined_html_en, ("Chapter 4: ASR", "Chapter 5: Text-to-Speech", "Chapter 6: Multi-Stream")),
         ):
             reader = PdfReader(str(pdf_path))
             build_date = str((reader.metadata or {}).get("/BuildDate", "2026-12-20"))
@@ -1263,9 +1264,31 @@ class TestCompiledReleasePdfContracts(unittest.TestCase):
                 f"Expected right-aligned numeric page numbers on page 2 of {pdf_path.name}",
             )
             verified = build_pdf.validate_pdf_toc_page_numbers(reader, outline)
-            expected_total = len(build_pdf._flatten_outline_items(outline))
+            flat_items = build_pdf._flatten_outline_items(outline)
+            expected_total = len(flat_items)
             self.assertGreaterEqual(expected_total, MIN_EXPECTED_OUTLINE_TOTAL)
             self.assertEqual(len(verified), expected_total)
+            edition_totals.append(expected_total)
+
+            # Verify PDF outline / bookmark order for Batch 2 reordered Chapters 04 -> 05 -> 06
+            raw_titles = []
+            def _walk_pdf_outline(nodes: Any) -> None:
+                for node in nodes:
+                    if isinstance(node, list):
+                        _walk_pdf_outline(node)
+                    else:
+                        title = str(getattr(node, "title", "") or node.get("/Title", ""))
+                        if title:
+                            raw_titles.append(title)
+            _walk_pdf_outline(reader.outline)
+            joined_idx = []
+            for marker in exp_ch456:
+                matches = [i for i, t in enumerate(raw_titles) if marker in t]
+                self.assertEqual(len(matches), 1, f"Expected 1 PDF bookmark matching {marker!r} in {pdf_path.name}, got {matches}")
+                joined_idx.append(matches[0])
+            self.assertLess(joined_idx[0], joined_idx[1], f"Ch04 bookmark must precede Ch05 in {pdf_path.name}")
+            self.assertLess(joined_idx[1], joined_idx[2], f"Ch05 bookmark must precede Ch06 in {pdf_path.name}")
+        self.assertEqual(edition_totals[0], edition_totals[1], "ZH and EN PDF outline totals must match 1-to-1")
 
     def test_release_pdf_zero_narrow_table_orphan_wraps(self) -> None:
         self._require_release_pdfs()
@@ -1280,11 +1303,35 @@ class TestCompiledReleasePdfContracts(unittest.TestCase):
 
     def test_release_pdf_phase2_to_4_prose_spot_checks(self) -> None:
         self._require_release_pdfs()
-        zh_text = "\n".join((p.extract_text() or "") for p in PdfReader(str(self.ZH_PDF)).pages)
-        en_text = "\n".join((p.extract_text() or "") for p in PdfReader(str(self.EN_PDF)).pages)
+        zh_reader = PdfReader(str(self.ZH_PDF))
+        en_reader = PdfReader(str(self.EN_PDF))
+        for label, rdr in (("ZH", zh_reader), ("EN", en_reader)):
+            sparse_hits: list[int] = []
+            formula_idx = None
+            for pno, page in enumerate(rdr.pages, 1):
+                ptxt = page.extract_text() or ""
+                img_cnt = len(page.images)
+                assess = ptxt
+                if img_cnt == 0 and (not ptxt.strip() or build_pdf.pdf_page_is_sparse(ptxt, 0, pno)):
+                    if formula_idx is None:
+                        formula_idx = build_pdf.pdf_formula_index(rdr)
+                    f_speech = build_pdf.pdf_formula_page_text(rdr, pno - 1, formula_idx.get(pno - 1, []))
+                    if not ptxt.strip() or len(re.sub(r"\s+", "", f_speech)) >= 320:
+                        assess = ptxt + "\n" + f_speech
+                if build_pdf.pdf_page_is_sparse(assess, img_cnt, pno):
+                    sparse_hits.append(pno)
+            self.assertEqual(
+                sparse_hits,
+                [],
+                f"{label} release PDF contains sparse orphan pages (<120 chars, 0 images): {sparse_hits}",
+            )
+        zh_text = "\n".join((p.extract_text() or "") for p in zh_reader.pages)
+        en_text = "\n".join((p.extract_text() or "") for p in en_reader.pages)
 
         for label, text in (("ZH", zh_text), ("EN", en_text)):
-            self.assertIn("4-27a", text, f"Missing Ch04 equation (4-27a) in {label} PDF")
+            self.assertIn("6-27a", text, f"Missing Ch06 equation (6-27a) in {label} PDF")
+            self.assertIn("4-25", text, f"Missing Ch04 ASR equation (4-25) in {label} PDF")
+            self.assertIn("5-24", text, f"Missing Ch05 TTS equation (5-24) in {label} PDF")
             self.assertIn("DuplexPO", text, f"Missing Ch10 DuplexPO micro-bridge in {label} PDF")
             self.assertTrue(
                 ("importance sampling" in text.lower()) or ("重要性采样" in text),

@@ -4,7 +4,7 @@
   "claims": [
     {
       "id": "tm-rope",
-      "document": "ch04",
+      "document": "ch06",
       "same_line": [
         "24, 20, 20",
         "80 ms",
@@ -20,11 +20,11 @@
         "zh": "50833e1443f1044e782ccfdd851ff2e7cb688b1d56ee836deab6ca16dca92529",
         "en": "87ab6ba5d9e05d8025de5499d63a63342f66a1427a476a1a3d1668343b951f2f"
       },
-      "reading_sha256": "00fd0ad9ef5f76824fd59a2ca5574dfc02f8e11735f4d5a5562813ec47c6ee8f"
+      "reading_sha256": "94f1d290c86f21d1d1c9f977fe3963bae505b41c1b5d119281a224b7fbe83db8"
     },
     {
       "id": "omni-latency",
-      "document": "ch04",
+      "document": "ch06",
       "same_line": [
         "2509.17765",
         "234 ms"
@@ -39,13 +39,13 @@
         "zh": "74d8515a3c8ab1a0226bee62d164b810c0529dc05289e484268833dbe5330665",
         "en": "c6a45fce909beee4997070487ba946bbecacf1dbe6df255f3e89445ddff77f33"
       },
-      "reading_sha256": "8d14af201ffb53289acff1f90f3d4d4ccf4594587f0eede63493e172417c0139"
+      "reading_sha256": "682e2e8a827a1507e6a01e1316f798795a8311d44f4176569ae3f4c89a6b4a1d"
     },
     {
       "id": "aria-prefix",
-      "document": "ch04",
+      "document": "ch06",
       "same_line": [
-        "\\tag{4-31}",
+        "\\tag{6-31}",
         "prefix",
         "+ 1"
       ],
@@ -53,13 +53,13 @@
       "source": "https://arxiv.org/html/2604.15804v1",
       "locator": "ARIA 前缀约束",
       "review": "source_read",
-      "statement": "累计语音与文本 token 之比不超过该样本总比。式 4-31 检验再发一个语音 token 的情形。",
+      "statement": "累计语音与文本 token 之比不超过该样本总比。式 6-31 检验再发一个语音 token 的情形。",
       "boundary": "需要正的文本计数与给定总比。报告中的约束本身不能决定未知终长时的估计方法。",
       "text_sha256": {
-        "zh": "1281c472cc463e84f64e28b7916b8b84ba3f97994c36a42d1e48e883aa5f4e49",
-        "en": "1281c472cc463e84f64e28b7916b8b84ba3f97994c36a42d1e48e883aa5f4e49"
+        "zh": "ac8a50f1939c1bbf929dad9077e53c2138cac8f49c6308e73ee1385f1408bc5a",
+        "en": "ac8a50f1939c1bbf929dad9077e53c2138cac8f49c6308e73ee1385f1408bc5a"
       },
-      "reading_sha256": "4da9cd0c55e42dfe2fc9f84c223e41bb9e694e4cac1ab2e50d332df7384b8efd"
+      "reading_sha256": "8c89a2a018b1e185adc5620e0ebd17cd9ce8a1ad50709525bc64df77b158d9f0"
     },
     {
       "id": "listening",
@@ -781,7 +781,7 @@
     },
     {
       "id": "musicgen-delay",
-      "document": "ch04",
+      "document": "ch06",
       "same_line": [
         "MusicGen Delay",
         "4 + 4"
@@ -798,7 +798,7 @@
         "zh": "d46cca3d789ba42fd4c5d28689af2a93479fd5e5b99a16e2de677aed6781ea7b",
         "en": "5f9d45df08381e998758544a4412de222e2dc2168b23f2a2fb97d3f7fb0e5817"
       },
-      "reading_sha256": "d6c8272500d3816c66f743e3ba70c73d5b6c7fb6c2214bde77aef1f4ea565a80"
+      "reading_sha256": "3bde857b5dafe7f372124baf89ec73a1154b12b6447ef1a5e39e5084c1cbfa1e"
     },
     {
       "id": "vap-discrete",
@@ -843,7 +843,7 @@
     },
     {
       "id": "cpwer-assignment",
-      "document": "ch05",
+      "document": "ch04",
       "same_line": [
         "cpWER",
         "\\min_{\\pi}",
@@ -861,7 +861,7 @@
         "zh": "7093d10e918a9f6e31f5bc0c0dcb30acd7d6a9f7f3ea96802b2bf802e0754a6f",
         "en": "7093d10e918a9f6e31f5bc0c0dcb30acd7d6a9f7f3ea96802b2bf802e0754a6f"
       },
-      "reading_sha256": "f577a1a42bc6e7e3d1f5f40e5f669152af138a33e9b36e59bb847a942f5d96a9"
+      "reading_sha256": "e2eefe02b87f9ba886a1eb3786bfaedba8061225bcd3b306bdd68d120e3c07c8"
     },
     {
       "id": "gander-routing",
@@ -1499,7 +1499,7 @@
     },
     {
       "id": "whisper-training",
-      "document": "ch05",
+      "document": "ch04",
       "same_line": [
         "Whisper",
         "AED",
@@ -1516,7 +1516,7 @@
         "zh": "069c890eba789e69ff373a4e7cc16cc889ac3db2a660244ad50624c4875c1343",
         "en": "95f29e85ad29d74b0699e31942ed1aeeb57c4fa97bd99dda2f2f4b5afa9163d6"
       },
-      "reading_sha256": "431f7d3a6839a86ea3262102b5e822b93589e7797c7c42961035ddf16d0186c4"
+      "reading_sha256": "c79857d08f5208e638e1113d3558fc284f15d081092dc0fbdc775e1df5116d3a"
     },
     {
       "id": "encodec-balancer",

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="4d011fa3ada9">
+<meta name="tutorial-source-digest" content="3cdbf1bf7d35">
 <title>Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -777,28 +777,28 @@ window.MathJax = {
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
-<div class="nav-part">Overview &amp; Foundations</div><ul class="nav-list">
+<div class="nav-part">Part 0: Zero-GPU Entry &amp; Panoramic Navigation</div><ul class="nav-list">
 <li><a href="index.html">Overview &amp; Navigation</a>
 </li>
-<li><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab</a>
-</li>
-<li><a href="00_math-foundations.html">Chapter 0: Math, Signal &amp; Deep Learning Foundations</a>
+<li><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Acoustic &amp; Latency Lab</a>
 </li>
 </ul>
-<div class="nav-part">Part I · Core Principles &amp; Architectures</div><ul class="nav-list">
+<div class="nav-part">Part I: Foundations, Problem Definition &amp; Audio Representations</div><ul class="nav-list">
+<li><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
 <li><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
 </li>
 <li><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
 </li>
 <li><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
 </li>
-<li><a href="04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures</a>
-</li>
 </ul>
-<div class="nav-part">Part II · Core Speech &amp; Audio Tasks</div><ul class="nav-list">
-<li><a href="05_asr-translation-speaker.html">Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+<div class="nav-part">Part II: Single-Stream Listen &amp; Speak to Unified Omni Backbone</div><ul class="nav-list">
+<li><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
 </li>
-<li><a href="06_tts-speech-generation.html">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a>
+<li><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
 </li>
 <li><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
 </li>
@@ -839,7 +839,7 @@ window.MathJax = {
 <li><a href="#sec-16-3-1">16.3.1 Absorbing [MASK] Forward Corruption, Cosine Schedules, and Parallel Confidence Remasking</a></li>
 <li><a href="#sec-16-3-2">16.3.2 Block Diffusion Streaming KV Cache and Three Flagships: DIFFA-2, LLaDA-TTS, and Omni-Diffusion</a></li>
 <li><a href="#sec-16-3-3">16.3.3 VRPO: Variance-Reduced Preference Optimization via Antithetic ELBO for Discrete Diffusion</a></li>
-<li><a href="#sec-16-3-4">16.3.4 Speech Editing and Voice Conversion Across Continuous Flows and Discrete Diffusion (Bridging Chapter 6)</a></li>
+<li><a href="#sec-16-3-4">16.3.4 Speech Editing and Voice Conversion Across Continuous Flows and Discrete Diffusion (Bridging Chapter 5)</a></li>
 <li><a href="#sec-16-3-5">16.3.5 Failure Boundaries of Discrete Diffusion and Block Diffusion</a></li>
 <li><a href="#sec-16-4">16.4 [★★ Advanced] Continuous-Time Absorbing ELBO Tightness and $\sigma$-VAE Exposure-Bias Stability Analysis</a></li>
 <li><a href="#sec-16-4-1">16.4.1 Exact Tightness and Schedule Invariance of the Continuous-Time Absorbing ELBO (→ Appendix C §22.2)</a></li>
@@ -890,7 +890,6 @@ window.MathJax = {
   <div class="page-col">
   <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="index.html#course-three-tracks"><span>3-Track Guide</span></a><a class="topnav-link" href="00a_quickstart.html"><span>15-Min Start</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="Research handbooks menu"><span>Handbooks (HB-00-07)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">Source &amp; GPU Reproduction Handbooks Index</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">Neural Audio Codecs &amp; Speech Tokenizers</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR, TTS &amp; Open-Weight Omni Inference</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">Corpora Catalog, 2026-12 Snapshots &amp; 251-Repo Licenses</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="Interactive browser labs menu"><span>Browser Labs (Lab 1-6)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel Spectrogram &amp; RVQ Bitrate-Distortion</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">Multi-Stream Delay Pattern &amp; 3D TMRoPE</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">Full-Duplex Barge-In, Backchannels &amp; V2V Latency</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO, DiffRO &amp; DuplexPO Alignment</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</span></a></div></details><a class="topnav-link" href="../docs/glossary.md#english"><span>Glossary</span></a></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search (shortcut / or Ctrl+K)" aria-haspopup="dialog"><span>Search</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/16_continuous-and-diffusion-audio-lm.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
-    
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <span><a href="index.html">Home</a> / Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</span>
       <span class="lang-pill">
@@ -908,7 +907,7 @@ window.MathJax = {
 <p>As Frontier Extension II, this chapter systematically unpacks <strong>Paradigm F</strong> (introduced in Chapter 1), breaking those two constraints along two orthogonal axes. The first removes the discrete quantization bottleneck so language models predict continuous acoustic latent vectors directly, exemplified by <strong>MELLE, Kyutai CALM / Pocket-TTS, Microsoft VibeVoice, and OpenBMB VoxCPM2</strong>.</p>
 <p>The second replaces the causal autoregressive backbone with bidirectional <strong>absorbing-mask discrete diffusion language models (MDM / dLLM)</strong>—represented by <strong>DIFFA / DIFFA-2, LLaDA-TTS, and Omni-Diffusion</strong>—together with streaming <strong>Block Diffusion</strong> and the diffusion preference-alignment algorithm <strong>VRPO</strong>.</p>
 <blockquote>
-<p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter belongs to <strong>Gate 3</strong> and assumes familiarity with Chapter 0 Gaussian likelihoods and KL divergence; Chapter 3 RVQ/FSQ codecs; <a href="06_tts-speech-generation.html#sec-6-2">Chapter 6 §6.2</a> continuous flow matching (OT-CFM) plus Chapter 6 streaming and masked TTS; Chapter 10 offline preference optimization (DPO); and Chapter 13 few-step flow distillation. Under our dual-track layout, <strong>§16.1–§16.3</strong> form the required core; on a first read you may skip [★★ Advanced] <strong>§16.4</strong>. This chapter serves as the canonical reference for <strong>MELLE, CALM/Pocket-TTS, VibeVoice, VoxCPM2, DIFFA/DIFFA-2, LLaDA-TTS, Omni-Diffusion, and VRPO</strong>; full continuous-time absorbing-state measure and generator proofs reside in <a href="22_appendix-advanced-math.html#sec-22-2">Appendix C §22.2</a>. All 14 pure-NumPy, zero-GPU verification experiments run via <a href="../codes/chapters/ch16/chapter16_experiments.py"><code>chapter16_experiments.py</code></a>, paired with 6 deterministic audition clips generated by <a href="../codes/chapters/ch16/examples/generate_ch16_audio.py"><code>generate_ch16_audio.py</code></a>.</p>
+<p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter belongs to <strong>Gate 3</strong> and assumes familiarity with Chapter 0 Gaussian likelihoods and KL divergence; Chapter 3 RVQ/FSQ codecs; <a href="05_tts-speech-generation.html#sec-5-2">Chapter 5 §5.2</a> continuous flow matching (OT-CFM) plus Chapter 5 streaming and masked TTS; Chapter 10 offline preference optimization (DPO); and Chapter 13 few-step flow distillation. Under our dual-track layout, <strong>§16.1–§16.3</strong> form the required core; on a first read you may skip [★★ Advanced] <strong>§16.4</strong>. This chapter serves as the canonical reference for <strong>MELLE, CALM/Pocket-TTS, VibeVoice, VoxCPM2, DIFFA/DIFFA-2, LLaDA-TTS, Omni-Diffusion, and VRPO</strong>; full continuous-time absorbing-state measure and generator proofs reside in <a href="22_appendix-advanced-math.html#sec-22-2">Appendix C §22.2</a>. All 14 pure-NumPy, zero-GPU verification experiments run via <a href="../codes/chapters/ch16/chapter16_experiments.py"><code>chapter16_experiments.py</code></a>, paired with 6 deterministic audition clips generated by <a href="../codes/chapters/ch16/examples/generate_ch16_audio.py"><code>generate_ch16_audio.py</code></a>.</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Reading Track / Recommended Coverage)"><table>
 <thead>
@@ -974,7 +973,7 @@ window.MathJax = {
 <p>Turning a continuous sound wave into discrete tokens resembles forcing an oil painting into a finite-palette tile mosaic. When tiles are tiny and the palette huge, the image still looks lifelike from afar; shrink the frame rate and codebook budget to fit a language model's context window, however, and three structural costs surface together.</p>
 <p>The first cost is an <strong>irreversible rate–distortion quantization ceiling</strong>. Any discrete codec running at frame rate $f_r$ with $Q$ codebooks (vocabulary $V_q$ per layer) caps per-frame information strictly at $\sum_{q=1}^{Q}\log_2 V_q$ bits. Ultra-low-bitrate single-codebook tokens—such as Chapter 3's $12.5\ \mathrm{Hz}$, $175\ \mathrm{bps}$ speech tokens—align easily with text yet strip delicate breathiness, room acoustics, overlapping voices, and high-frequency fricatives, forcing the vocoder to hallucinate missing detail.</p>
 <p>The second cost is <strong>multi-codebook sequence expansion and the memory-bandwidth wall</strong>. Raising fidelity by stacking $Q = 8$ or $Q = 16$ codebooks shifts the pain straight into the LLM: flattening $Q$ streams multiplies sequence length by $Q$ and self-attention cost by $Q^2$.</p>
-<p>Using Chapter 4's Delay Pattern injects at least $Q - 1$ frames of structural latency, while inserting a Depth Transformer or Multi-Token Prediction (MTP) head forces repeated tiny matrix reads per frame that stall on memory bandwidth at low batch sizes.</p>
+<p>Using Chapter 6's Delay Pattern injects at least $Q - 1$ frames of structural latency, while inserting a Depth Transformer or Multi-Token Prediction (MTP) head forces repeated tiny matrix reads per frame that stall on memory bandwidth at low batch sizes.</p>
 <p>The third cost is <strong>semantic–acoustic tension and codebook collapse</strong>. Discrete encoders rely on Straight-Through Estimators (STE) across non-differentiable nearest-neighbor lookups, risking dead codes and gradient bias. Even with Mimi's Split-RVQ or FSQ implicit grids (Chapter 3 §3.2–§3.3), hard indices chop smooth pitch and formant contours into staircase jumps, amplifying fine prosodic and tonal loss.</p>
 <p>A minimal hand calculation (verified in <code>E16-01</code>) makes the trade-off unmistakable. Take a $10\ \mathrm{s}$ utterance sampled at $24\ \mathrm{kHz}$ and framed at $12.5\ \mathrm{Hz}$ ($80\ \mathrm{ms}$/frame, $1{,}920\times$ downsampling, $125$ frames total):</p>
 <ol>
@@ -1020,7 +1019,7 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 <li><strong>Track F-A (Tokenizer-Free Continuous Latent AR &amp; Local Diffusion)</strong>: Retains a causal backbone's natural support for variable length and streaming output, while removing VQ/RVQ entirely so hidden state $\mathbf{h}_t$ drives a continuous sampling head—variational Gaussian (MELLE), 1-step Lagrangian Self-Distillation flow map (CALM / Pocket-TTS), per-token diffusion (SALAD / VibeVoice), or local patch flow matching (DiTAR / VoxCPM2).</li>
 <li><strong>Track F-B (Absorbing-Mask Discrete Diffusion Audio &amp; Omni LLMs)</strong>: Replaces left-to-right causality with bidirectional self-attention, corrupting tokens gradually into an absorbing <code>[MASK]</code> state across diffusion time $\tau \in [0, 1]$ and unmasking in parallel over $S \ll L$ steps—spanning understanding (<strong>DIFFA / DIFFA-2</strong>), synthesis and editing (<strong>LLaDA-TTS</strong>), and unified text-audio-image generation (<strong>Omni-Diffusion</strong>).</li>
 </ul>
-<p>The table below places both Paradigm F tracks alongside Paradigms C, D, and E from Chapter 4:</p>
+<p>The table below places both Paradigm F tracks alongside Paradigms C, D, and E from Chapter 6:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Dimension / Paradigms C/D (Single/Multi-Stream Discrete AR))"><table>
 <thead>
 <tr>
@@ -1681,8 +1680,8 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <li><strong>Panel (b)</strong> starts at 2 s. With $L$ target frames at 12.5 Hz the full-sequence cost is $32[4+0.0004(32+L)^2]$ ms. It reaches 200 ms at 43 frames (3.44 s). At 4 s the model predicts 214.07 ms. These intermediate durations are calculated from the formula, not plotted samples.</li>
 <li><strong>Flat teal line (<code>Block Diffusion</code>, <code>17.2 ms</code>)</strong>: Inter-block causal KV caching keeps TTFA invariant to total length—<strong><code>26.4×</code></strong> faster at <strong><code>10.24 s</code></strong> and <strong><code>130×</code></strong> faster at <strong><code>30 s</code></strong>—staying safely below the <strong><code>200 ms</code></strong> real-time line near the pure causal AR compute baseline (<code>4.0 ms</code>).</li>
 </ol>
-<h3 id="sec-16-3-4">16.3.4 Speech Editing and Voice Conversion Across Continuous Flows and Discrete Diffusion (Bridging Chapter 6)</h3>
-<p>Local speech editing (insert, delete, replace, expressive restyling) and zero-shot voice conversion (VC) demand either bidirectional context awareness or clean content–timbre disentanglement. This section forms a unified hub linking <a href="06_tts-speech-generation.html#sec-6-4-3">Chapter 6's four-quadrant TTS design space and §6.4.3</a> (<code>VoiceCraft</code> token rearrangement, <code>SSR-Speech</code>, <code>FreeVC</code>, <code>OpenVoice</code>), <a href="08_music-sfx-av-generation.html#sec-8-4">Chapter 8 §8.4</a> (general audio editing and separation), and this chapter's continuous-flow and discrete-diffusion engines.</p>
+<h3 id="sec-16-3-4">16.3.4 Speech Editing and Voice Conversion Across Continuous Flows and Discrete Diffusion (Bridging Chapter 5)</h3>
+<p>Local speech editing (insert, delete, replace, expressive restyling) and zero-shot voice conversion (VC) demand either bidirectional context awareness or clean content–timbre disentanglement. This section forms a unified hub linking <a href="05_tts-speech-generation.html#sec-5-4-3">Chapter 5's four-quadrant TTS design space and §5.4.3</a> (<code>VoiceCraft</code> token rearrangement, <code>SSR-Speech</code>, <code>FreeVC</code>, <code>OpenVoice</code>), <a href="08_music-sfx-av-generation.html#sec-8-4">Chapter 8 §8.4</a> (general audio editing and separation), and this chapter's continuous-flow and discrete-diffusion engines.</p>
 <p>The reference table below consolidates eight foundational and frontier editing and voice-conversion systems spanning nearest-neighbor retrieval, diffusion/flow conversion, iterative expressive editing, and lifelong pronunciation adaptation:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (System &amp; Verified arXiv ID / Open-Source Repo &amp; License Warning)"><table>
 <thead>
@@ -1744,7 +1743,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </tr>
 </tbody>
 </table></div>
-<p>Reading this ledger alongside §16.3.2's <strong>LLaDA-TTS</strong> (<code>arXiv:2603.26364</code>, zero-shot bidirectional infilling via alignment heads with $C=5 / \Delta L_{\mathrm{edit}}=3$ margins) and <a href="06_tts-speech-generation.html#sec-6-4-3">Chapter 6 §6.4.3</a> clarifies production selection. Choose <strong>kNN-VC (MIT)</strong> for permissive VC; adopting <strong>Vevo</strong> (<code>MIT</code> Amphion code) commercially requires clean retraining because public checkpoints inherit Emilia <strong><code>CC-BY-NC-4.0</code> (<code>L05</code>)</strong>, and <strong>Seed-VC</strong> carries <strong><code>GPL-3.0</code> <code>strong_copyleft</code> (<code>L23</code>)</strong> (see <a href="14_evaluation-benchmarks-selection.html#sec-14-5-2">Ch. 14 §14.5.2</a> &amp; <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §3.3</code></a>). Pick <strong>Step-Audio-EditX (Apache-2.0)</strong> for iterative restyling, and <strong>LLaDA-TTS</strong> or <strong>FluentEditor2</strong> for two-sided word substitution.</p>
+<p>Reading this ledger alongside §16.3.2's <strong>LLaDA-TTS</strong> (<code>arXiv:2603.26364</code>, zero-shot bidirectional infilling via alignment heads with $C=5 / \Delta L_{\mathrm{edit}}=3$ margins) and <a href="05_tts-speech-generation.html#sec-5-4-3">Chapter 5 §5.4.3</a> clarifies production selection. Choose <strong>kNN-VC (MIT)</strong> for permissive VC; adopting <strong>Vevo</strong> (<code>MIT</code> Amphion code) commercially requires clean retraining because public checkpoints inherit Emilia <strong><code>CC-BY-NC-4.0</code> (<code>L05</code>)</strong>, and <strong>Seed-VC</strong> carries <strong><code>GPL-3.0</code> <code>strong_copyleft</code> (<code>L23</code>)</strong> (see <a href="14_evaluation-benchmarks-selection.html#sec-14-5-2">Ch. 14 §14.5.2</a> &amp; <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §3.3</code></a>). Pick <strong>Step-Audio-EditX (Apache-2.0)</strong> for iterative restyling, and <strong>LLaDA-TTS</strong> or <strong>FluentEditor2</strong> for two-sided word substitution.</p>
 <h3 id="sec-16-3-5">16.3.5 Failure Boundaries of Discrete Diffusion and Block Diffusion</h3>
 <blockquote>
 <p><strong>Section Failure Boundary</strong>: Absorbing-mask discrete diffusion still carries three practical constraints. First, full-sequence bidirectional models require pre-specifying target length $L$—too short truncates speech, too long wastes tail-pad compute—and cannot stream (requiring Block Diffusion). Second, squeezing unmasking steps too far ($S \le 2$) triggers conditionally independent seam glitches. Third, choosing tiny blocks ($B_{\mathrm{blk}} \le 2$) in Block Diffusion makes multi-step overhead slower than single-pass AR.</p>
@@ -2467,7 +2466,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     <nav class="pager" aria-label="Chapter Pagination"><a href="15_spatial-array-enhancement-bridge.html">← Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a><a href="17_safety-watermarking-privacy.html">Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4d011fa3ada9</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>3cdbf1bf7d35</code></div>
     </footer>
   </main>
   </div>

@@ -1,4 +1,4 @@
-"""Independent unit tests for Chapter 4 pure-NumPy core modules and E04-01..E04-18."""
+"""Independent unit tests for Chapter 4 pure-NumPy core modules and E06-01..E06-18."""
 from __future__ import annotations
 
 import math
@@ -347,45 +347,45 @@ class TestChapter04Experiments(unittest.TestCase):
         elapsed = time.perf_counter() - t0
         self.assertEqual(len(res), 18)
         for idx in range(1, 19):
-            self.assertIn(f"E04-{idx:02d}", res)
+            self.assertIn(f"E06-{idx:02d}", res)
         self.assertLess(elapsed, 0.6, f"Ch04 experiments took {elapsed:.3f}s (> 0.6s budget)")
 
-        paper = res["E04-01"]["worked_example"]
+        paper = res["E06-01"]["worked_example"]
         self.assertEqual(paper["flatten"]["global_steps"], 800)
         self.assertEqual(paper["delay"]["global_steps"], 107)
         self.assertEqual(paper["delay"]["causal_attn_pairs"], 5778)
         self.assertAlmostEqual(paper["delay"]["attn_ratio_vs_flatten"], 5778 / 320400, places=6)
-        logits = res["E04-08"]["worked_example"]
+        logits = res["E06-08"]["worked_example"]
         for key, expected in (("nll_sep_nats", .317126), ("nll_uni_base_nats", .773205),
                               ("nll_uni_drift2_nats", 1.979147)):
             self.assertAlmostEqual(logits[key], expected, places=6)
-        self.assertAlmostEqual(res["E04-13"]["counterexample_aux_loss"], .408)
-        self.assertEqual(res["E04-12"]["bundle_bf16_weights_gib"], 65.7514)
-        available = res["E04-12"]["nonweight_budget_80gib"]
+        self.assertAlmostEqual(res["E06-13"]["counterexample_aux_loss"], .408)
+        self.assertEqual(res["E06-12"]["bundle_bf16_weights_gib"], 65.7514)
+        available = res["E06-12"]["nonweight_budget_80gib"]
         self.assertTrue(10 < available < 16)
         # Key analytical sanity assertions on experiment outputs (T_a=300, Q=16 @ 25 Hz)
-        self.assertEqual(res["E04-01"]["flatten_steps"], 300 * 16)
-        self.assertEqual(res["E04-01"]["delay_steps"], 300 + (16 - 1))
-        self.assertEqual(res["E04-01"]["stride2_delay_steps"], 300 + 2 * (16 - 1))
-        self.assertAlmostEqual(res["E04-01"]["stride2_first_frame_ms"], (2 * 15 + 1) * 40.0, places=6)
+        self.assertEqual(res["E06-01"]["flatten_steps"], 300 * 16)
+        self.assertEqual(res["E06-01"]["delay_steps"], 300 + (16 - 1))
+        self.assertEqual(res["E06-01"]["stride2_delay_steps"], 300 + 2 * (16 - 1))
+        self.assertAlmostEqual(res["E06-01"]["stride2_first_frame_ms"], (2 * 15 + 1) * 40.0, places=6)
         # Partition penalty identity: nll_uni - nll_sep == -ln(1 - audio_leak)
         self.assertAlmostEqual(
-            res["E04-08"]["nll_uni_base_nats"] - res["E04-08"]["nll_sep_nats"],
-            -math.log(1.0 - res["E04-08"]["audio_leak_base"]),
+            res["E06-08"]["nll_uni_base_nats"] - res["E06-08"]["nll_sep_nats"],
+            -math.log(1.0 - res["E06-08"]["audio_leak_base"]),
             places=5,
         )
-        self.assertEqual(res["E04-05"]["patch_llm_rate_hz"], 6.25)
-        self.assertEqual(res["E04-06"]["bitrate_bps"], 175.0)
-        self.assertLess(res["E04-10"]["text_1d_degen_max_err"], 1e-13)
-        self.assertEqual(res["E04-11"]["max_tmrope_tick_skew"], 0)
-        self.assertEqual(res["E04-15"]["code2wav_total_upsample"], 1920)
-        self.assertEqual(res["E04-15"]["code2wav_output_sr_hz"], 24000.0)
-        self.assertAlmostEqual(res["E04-16"]["deltanet_overwrite_err"], 0.0, places=12)
-        self.assertTrue(res["E04-17"]["dense_txt_aria_invariant"])
-        self.assertEqual(res["E04-18"]["edge_laptop_12g"], ["MiniCPM-o-4.5"])
-        self.assertEqual(res["E04-18"]["prod_selfhost_low_latency"], ["Qwen3-Omni-30B-A3B"])
-        self.assertEqual(res["E04-18"]["long_audio_10h_api"], ["Qwen3.5-Omni-Flash-API"])
-        self.assertEqual(res["E04-18"]["edge_audio_to_text"], ["Gemma-4-E4B"])
+        self.assertEqual(res["E06-05"]["patch_llm_rate_hz"], 6.25)
+        self.assertEqual(res["E06-06"]["bitrate_bps"], 175.0)
+        self.assertLess(res["E06-10"]["text_1d_degen_max_err"], 1e-13)
+        self.assertEqual(res["E06-11"]["max_tmrope_tick_skew"], 0)
+        self.assertEqual(res["E06-15"]["code2wav_total_upsample"], 1920)
+        self.assertEqual(res["E06-15"]["code2wav_output_sr_hz"], 24000.0)
+        self.assertAlmostEqual(res["E06-16"]["deltanet_overwrite_err"], 0.0, places=12)
+        self.assertTrue(res["E06-17"]["dense_txt_aria_invariant"])
+        self.assertEqual(res["E06-18"]["edge_laptop_12g"], ["MiniCPM-o-4.5"])
+        self.assertEqual(res["E06-18"]["prod_selfhost_low_latency"], ["Qwen3-Omni-30B-A3B"])
+        self.assertEqual(res["E06-18"]["long_audio_10h_api"], ["Qwen3.5-Omni-Flash-API"])
+        self.assertEqual(res["E06-18"]["edge_audio_to_text"], ["Gemma-4-E4B"])
 
 
 if __name__ == "__main__":

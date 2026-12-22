@@ -1,4 +1,4 @@
-"""Chapter 4 student micro-lab registry (E04-02, E04-10, E04-16)."""
+"""Chapter 4 student micro-lab registry (E06-02, E06-10, E06-16)."""
 from __future__ import annotations
 
 from typing import Any
@@ -31,7 +31,7 @@ def student_run_e04_02(*, acoustic_delay: int = 1, trace: bool = False) -> dict[
     _, m1_covered, _ = _stubs.todo_e04_02_delay_grid_and_causality(4, d_moshi_t1)
     grid_mg, _, _ = _stubs.todo_e04_02_delay_grid_and_causality(4, d_musicgen[:4])
     if trace:
-        print(f"[E04-02] acoustic_delay={ad} covered={m1_covered}")
+        print(f"[E06-02] acoustic_delay={ad} covered={m1_covered}")
     return {
         "musicgen_q8_all_causal": bool(mg_all_causal),
         "musicgen_q8_lag_ms": (int(np.max(d_musicgen)) + 1) * 80.0,
@@ -88,7 +88,7 @@ def student_run_e04_10(*, pos_t: int = 37, trace: bool = False) -> dict[str, Any
     )
     dot_err = abs(dot_a - dot_b)
     if trace:
-        print(f"[E04-10] pos_t={pt} degen_err={degen_err:.2e}")
+        print(f"[E06-10] pos_t={pt} degen_err={degen_err:.2e}")
     return {
         "text_1d_degen_max_err": degen_err,
         "norm_preservation_err": norm_err,
@@ -144,7 +144,7 @@ def student_run_e04_16(*, full_attn_layers: int = 12, trace: bool = False) -> di
     )
     kv_saving_pct = 100.0 * (1.0 - float(hybrid_bytes) / float(full_bytes))
     if trace:
-        print(f"[E04-16] full_layers={fal} saving={kv_saving_pct:.2f}%")
+        print(f"[E06-16] full_layers={fal} saving={kv_saving_pct:.2f}%")
     return {
         "decomp_max_err": step_check["decomposition_max_err"],
         "additive_overwrite_err": round(float(ov["additive_l2_error"]), 6),
@@ -193,8 +193,8 @@ def _ref_e04_16(*, full_attn_layers: int = 12) -> dict[str, Any]:
 
 
 STUDENT_TASKS: dict[str, StudentTaskSpec] = {
-    "E04-02": StudentTaskSpec(
-        id="E04-02",
+    "E06-02": StudentTaskSpec(
+        id="E06-02",
         stub_file="codes/chapters/ch04/student/stubs.py",
         todo_fn_name="todo_e04_02_delay_grid_and_causality",
         fn=student_run_e04_02,
@@ -215,8 +215,8 @@ STUDENT_TASKS: dict[str, StudentTaskSpec] = {
         hint_zh="码本 q 在步 s 预测帧 t = s - delays[q]，仅当 0 <= t < n_frames 时有效。",
         hint_en="Codebook q predicts frame t = s - delays[q] at step s whenever 0 <= t < n_frames.",
     ),
-    "E04-10": StudentTaskSpec(
-        id="E04-10",
+    "E06-10": StudentTaskSpec(
+        id="E06-10",
         stub_file="codes/chapters/ch04/student/stubs.py",
         todo_fn_name="todo_e04_10_tmrope_3d_rotate",
         fn=student_run_e04_10,
@@ -237,8 +237,8 @@ STUDENT_TASKS: dict[str, StudentTaskSpec] = {
         hint_zh="当 (p_t, p_h, p_w) 三轴相等时，3D TMRoPE 严格退化为标准 1D RoPE。",
         hint_en="When (p_t, p_h, p_w) are equal, 3D TMRoPE strictly degenerates to standard 1D RoPE.",
     ),
-    "E04-16": StudentTaskSpec(
-        id="E04-16",
+    "E06-16": StudentTaskSpec(
+        id="E06-16",
         stub_file="codes/chapters/ch04/student/stubs.py",
         todo_fn_name="todo_e04_16_hybrid_kv_bytes",
         fn=student_run_e04_16,

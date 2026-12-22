@@ -41,8 +41,8 @@
 为避免超宽表格折行，下按六大教学模块列出全部 25 篇主文档、前置关卡与配套实验入口：
 
 - **模块 1 · 入门与数学基石**（零门槛 → 关卡 1A）：[导读](00_overview.md)、[入门前哨](00a_quickstart.md)、[第 0 章](00_math-foundations.md)（关卡 1A–1B，索引 2a–2b）、[第 1 章](01_problem-definition.md)；配套 `quickstart_demo.py` 与 `E00`–`E01`。
-- **模块 2 · 前端、编解码与全模态主干**（关卡 1B → 2b）：[第 2 章](02_acoustic-frontends-ssl.md)（前端/SSL）、[第 3 章](03_neural-codecs-tokenizers.md)（Codec）、[第 4 章](04_multistream-omni-architectures.md)（多流主干）；配套 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html)、[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html) 与 `E02`–`E04`。
-- **模块 3 · 核心语音与音视频任务**（关卡 2b）：[第 5 章](05_asr-translation-speaker.md)（ASR/同传）、[第 6 章](06_tts-speech-generation.md)（TTS/克隆）、[第 7 章](07_audio-understanding-reasoning.md)（理解/推理）、[第 8 章](08_music-sfx-av-generation.md)（音乐/音效/AV）；配套 [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html) 与 `E05`–`E08`。
+- **模块 2 · 前端、编解码与全模态主干**（关卡 1B → 2b）：[第 2 章](02_acoustic-frontends-ssl.md)（前端/SSL）、[第 3 章](03_neural-codecs-tokenizers.md)（Codec）、[第 6 章](06_multistream-omni-architectures.md)（多流主干）；配套 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html)、[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html) 与 `E02`–`E04`。
+- **模块 3 · 核心语音与音视频任务**（关卡 2b）：[第 4 章](04_asr-translation-speaker.md)（ASR/同传）、[第 5 章](05_tts-speech-generation.md)（TTS/克隆）、[第 7 章](07_audio-understanding-reasoning.md)（理解/推理）、[第 8 章](08_music-sfx-av-generation.md)（音乐/音效/AV）；配套 [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html) 与 `E05`–`E08`。
 - **模块 4 · 数据工程与多模态后训练**（关卡 2b + 3；第三篇推荐因果顺序 `Ch09 → Ch11 → Ch10 → Ch12`）：[第 9 章](09_data-engineering-and-multimodal-pretraining.md)（数据工程/预训练）、[第 10 章](10_sft-preference-and-audio-rl.md)（SFT 与音频 RL，建议先读 `Ch11`）；配套 [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html) 与 `E09`–`E10`。
 - **模块 5 · 全双工、智能体、Serving 与评测选型**（关卡 2b + 3；`Ch11` 仅需关卡 2b）：[第 11 章](11_full-duplex-dialogue.md)（全双工）、[第 12 章](12_voice-agent-engineering.md)（Voice Agent 与经济学）、[第 13 章](13_streaming-serving-edge.md)（Serving/量化）、[第 14 章](14_evaluation-benchmarks-selection.md)（四红线/选型）；配套 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html)、[Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html) 与 `E11`–`E14`。
 - **模块 6 · 五大扩展专题与三篇附录**（关卡 3 按需）：[第 15 章](15_spatial-array-enhancement-bridge.md)（空间阵列）、[第 16 章](16_continuous-and-diffusion-audio-lm.md)（连续/扩散）、[第 17 章](17_safety-watermarking-privacy.md)（安全水印）、[第 18 章](18_embodied-av-avatars-gui-agents.md)（具身 AV）、[第 19 章](19_clinical-neuro-and-scientific-acoustics.md)（临床、神经与科学声学）、[附录 A](20_appendix-symbols-math.md) / 本附录 / [附录 C](22_appendix-advanced-math.md)；配套 `E15`–`E19`、`verify_appendix_a.py`、`verify_appendix_b.py` 与 `verify_gate3.py`。
@@ -124,7 +124,7 @@
 | **音视频全模态** | `OmniBench`、`WorldSense`、`OVO-Bench` | 跨模态准确率↑、在线记忆↑ | 筛除仅看画面可猜的伪多模态题 |
 | **安全与生物声学** | `ASVspoof 5`、`PartialSpoof`、`BEANS-Next` | EER↓、tIoU↑、ASR↓、水印 BER↓ | 局部篡改报 tIoU；测重编码水印存活 |
 
-> **高频指标一句通**：`PESQ/STOI/UTMOS` 测语音质量与可懂度，`dWER` 需说明参照转写（如 ZipCodec 对照原音与重建音的 Whisper-small 转写结果）；`DER` 衡量说话人日志错误，[`cpWER`](05_asr-translation-speaker.md#sec-5-4-3) 将参考和假设分别按说话人拼接，遍历一一配对后取最小总编辑数，除以参考总词数；`SIM-o` 测相对原声的音色余弦相似，`DeSync/SI-SDRi` 测音画同步与分离增益；`TOR/BC` 测全双工轮次接管与短回馈穿越；`EER/tIoU/BER` 测伪造等错率、篡改定位交并比与水印误码率。
+> **高频指标一句通**：`PESQ/STOI/UTMOS` 测语音质量与可懂度，`dWER` 需说明参照转写（如 ZipCodec 对照原音与重建音的 Whisper-small 转写结果）；`DER` 衡量说话人日志错误，[`cpWER`](04_asr-translation-speaker.md#sec-4-4-3) 将参考和假设分别按说话人拼接，遍历一一配对后取最小总编辑数，除以参考总词数；`SIM-o` 测相对原声的音色余弦相似，`DeSync/SI-SDRi` 测音画同步与分离增益；`TOR/BC` 测全双工轮次接管与短回馈穿越；`EER/tIoU/BER` 测伪造等错率、篡改定位交并比与水印误码率。
 
 <a name="sec-21-2-3"></a>
 
@@ -157,8 +157,8 @@
 |---|---|---|---|
 | **前端与表征** | wav2vec 2.0（`2006.11477`）、HuBERT（`2106.07447`）、WavLM（`2110.13900`） | Ch 2 | 离散伪标签迭代、掩码声学建模与去噪说话人解耦预训练 |
 | **编解码与量化** | FSQ（`2309.15505`）、Mimi/Moshi（`2410.00037`）、SimVQ（`2411.02038`）、Qwen-TTS-12Hz（`2601.15621`）、ZipCodec（`2609.11642`） | Ch 3 | 偶数级预平移 FSQ、Split-RVQ 语义蒸馏与 6.25～12.5 Hz 因果压缩边界 |
-| **全模态主干** | Qwen2.5-Omni（`2503.20215`）、Phi-4-Multimodal（`2503.01743`）、Qwen3-Omni（`2509.17765`）、MiMo-Audio（`2512.23808`）、Qwen3.5-Omni（`2604.15804`） | Ch 4 | Thinker–Talker 解耦、3D TMRoPE 时钟、MoLoRA、Patch-ICL 与 3:1 混合注意力 |
-| **识别、合成与生成** | CosyVoice 3（`2505.17589`）、Hibiki-Zero（`2602.11072`）、Audio Flamingo 3（`2507.08128`）、Step-Audio-R1（`2511.15848`）、Meta SAM Audio（`2512.18099`）、AudioSAE（`2602.05027`）、LTX-2（`2601.03233`） | Ch 5–8 | 同传无词级对齐、倒置扩展 MGRD、双轨提示分离、音频稀疏自编码器与音画联合扩散 |
+| **全模态主干** | Qwen2.5-Omni（`2503.20215`）、Phi-4-Multimodal（`2503.01743`）、Qwen3-Omni（`2509.17765`）、MiMo-Audio（`2512.23808`）、Qwen3.5-Omni（`2604.15804`） | Ch 6 | Thinker–Talker 解耦、3D TMRoPE 时钟、MoLoRA、Patch-ICL 与 3:1 混合注意力 |
+| **识别、合成与生成** | CosyVoice 3（`2505.17589`）、Hibiki-Zero（`2602.11072`）、Audio Flamingo 3（`2507.08128`）、Step-Audio-R1（`2511.15848`）、Meta SAM Audio（`2512.18099`）、AudioSAE（`2602.05027`）、LTX-2（`2601.03233`） | Ch 4–8 | 同传无词级对齐、倒置扩展 MGRD、双轨提示分离、音频稀疏自编码器与音画联合扩散 |
 | **全双工与智能体** | SyncLLM（`2409.15594`）、SALMONN-omni（`2505.17060`）、PersonaPlex-7B（`2602.06053`）、全双工 L0–L3 综述（`2606.19453`）、Gander（`2609.08977`） | Ch 11–12 | 440 Hz Prefill KV 钉住、五态交互本体论与小脑-大脑代际围栏 |
 | **数据、音频 RL 与 Serving** | YODAS（`2406.00899`）、DiffRO（`2507.05911`）、GSPO（`2507.18071`）、T-Mimi（`2601.20094`）、VoxServe（`2602.00269`）、DuplexPO（`2607.07148`）、量化副语言退化实证（`2609.26823`） | Ch 9–10, 13 | 百万小时数据清洗去重、Gumbel-Softmax token 梯度、序列级 MoE 稳定、SM 切分与异构量化边界 |
 | **评测与前沿专题** | SELM（`2312.09747`）、*Mind the Gap!*（`2502.15919`）、AudioSafetyBench（`2604.08867`）、Redwing（`2609.33774`）、BEANS-Next（`2610.10663`） | Ch 14–19 | 交互式竞技场偏差、生成式增强衔接、token 内生水印与跨类群生物声学评测 |
@@ -798,13 +798,13 @@ $$
 | 题号 | 归属层级 | 跨章范围 | 核心定量核验结果 | 归因故障码 |
 |---|---|---|---|---|
 | `E21-01` | Layer 1 | Ch 12 + Ch 15 | 残余回声 `0.0040` vs. `0.5012`（越门限自打断） | `AEC_REFERENCE_BYPASS` |
-| `E21-02` | Layer 1 | Ch 5/7/12 | 擦音保留比：WebRTC `100%` / mSBC `99.94%` / HFP `0%` | `HFP_OR_PSTN_NARROWBAND` |
+| `E21-02` | Layer 1 | Ch 4/7/12 | 擦音保留比：WebRTC `100%` / mSBC `99.94%` / HFP `0%` | `HFP_OR_PSTN_NARROWBAND` |
 | `E21-03` | Layer 2 | Ch 3 §3.3.4 | 四声 $f_0$ 误差：`357.96` vs. `21.31 cents`（`16.8×`） | `CODEC_TONAL_F0_COLLAPSE` |
 | `E21-04` | Layer 2 | Ch 3 + Ch 13 | 边界跳变 `1.70` → OLA `0.047`（降幅 `36.19×`） | `VOCODER_CHUNK_BOUNDARY_CLICK` |
-| `E21-05` | Layer 3 | Ch 4 + Ch 18 | TMRoPE 截断 5 s 漂移 `180 ms` vs. 四舍五入 `20 ms` | `TMROPE_MULTICLOCK_DRIFT` |
-| `E21-06` | Layer 3 | Ch 4 + Ch 13 | 15 min KV `5.49` vs. `1.37 GiB`；RoPE 平移误差 `7.15e-14` | `KV_PRESSURE_OR_ROPE_SHIFT_BUG` |
+| `E21-05` | Layer 3 | Ch 6 + Ch 18 | TMRoPE 截断 5 s 漂移 `180 ms` vs. 四舍五入 `20 ms` | `TMROPE_MULTICLOCK_DRIFT` |
+| `E21-06` | Layer 3 | Ch 6 + Ch 13 | 15 min KV `5.49` vs. `1.37 GiB`；RoPE 平移误差 `7.15e-14` | `KV_PRESSURE_OR_ROPE_SHIFT_BUG` |
 | `E21-07` | Layer 4 | Ch 7 + Ch 10 | GRPO $p=0.95$ 坍塌 `66.34%`；长 CoT 音频注意力跌至 `10%` | `GRPO_ZERO_VARIANCE_COLLAPSE` |
-| `E21-08` | Layer 4 | Ch 6/10/14 | WER 降 `14.86 pp` 但 MOS 崩 `-0.88`（红线 2 告警） | `REWARD_HACKING_PROSODY_COLLAPSE` |
+| `E21-08` | Layer 4 | Ch 5/10/14 | WER 降 `14.86 pp` 但 MOS 崩 `-0.88`（红线 2 告警） | `REWARD_HACKING_PROSODY_COLLAPSE` |
 | `E21-09` | Layer 5 | Ch 11 + Ch 12 | 幻影 token 占比 `85.0%`；代际围栏拦截 `1` 条过时回调 | `BARGEIN_ROLLBACK_OR_STALE_TOOL_RACE` |
 | `E21-10` | Layer 5 | Ch 11 + Ch 12 | 级联 `p95=1297 ms`（LLM `46.9%` + VAD `35.6%`）vs. 全双工 `363 ms` | `V2V_TAIL_LATENCY_AMPLIFICATION` |
 | `E21-11` | Layer 6 | Ch 3 + Ch 13 | H100 并发 `174` → `368 路`；异构量化失真降 `1874.3×` | `QUANT_LEXICAL_BLINDSPOT_OR_VOCODER_CLIFF` |
@@ -844,11 +844,11 @@ $$
 
 #### 实战主线二：双语数据清洗 → `ms-swift` 全模态 LoRA SFT → 四红线审计 → 异构量化部署
 
-本主线直连 **[HB-07 Workshop 2](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**，打通第 9～10 章、第 13～14 章与第 3、5 章的声调和语码转换专题，将中英双语原始录音演进为可在云端高并发服务并支持端侧降级运行的专业域全模态模型。
+本主线直连 **[HB-07 Workshop 2](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**，打通第 9～10 章、第 13～14 章与第 3、4 章的声调和语码转换专题，将中英双语原始录音演进为可在云端高并发服务并支持端侧降级运行的专业域全模态模型。
 
 1. **阶段一 · 数据工程与合规门禁（第 9 章）**：构建 500 条中英双语垂直领域对话语料；执行 SNR 与 DNSMOS 声学质检、声学 shingle **MinHash 近似去重**（清除 Jaccard $\ge 0.80$ 重复段）及**四层许可门禁**，从源头拦截所有 `NC` 与 `strong_copyleft`（`GPL-3.0`）污染样本。
 2. **阶段二 · `ms-swift` 两阶段全模态 LoRA SFT（第 10 章）**：基于商用合规基座 `Qwen2.5-Omni-7B`（Apache-2.0，LoRA $r=16$，BF16）或 `Qwen3-ASR-1.7B`，按 **$\rho_{\mathrm{txt}} \approx 0.50$ 文本回放比例**实施持续微调，守住基础文本推理能力不发生灾难性遗忘；若启用 DeepSpeed ZeRO-3 须显式设置 `ENABLE_AUDIO_OUTPUT=0` 防止 Talker 挂起。
-3. **阶段三 · 四红线与声调上线前审计（第 14 章、第 3 章 §3.3.4 与第 5 章 §5.2.5）**：在隔离测试集与普通话四声探针上联合验收双语混合错误率（MER）、文本退化上限、四声基频精度、配对 CMOS 盲听置信区间及零样本说话人相似度 `SIM-o`。
+3. **阶段三 · 四红线与声调上线前审计（第 14 章、第 3 章 §3.3.4 与第 4 章 §4.2.5）**：在隔离测试集与普通话四声探针上联合验收双语混合错误率（MER）、文本退化上限、四声基频精度、配对 CMOS 盲听置信区间及零样本说话人相似度 `SIM-o`。
 4. **阶段四 · 异构量化与双端流式 Serving（第 13 章）**：云端使用 **`vLLM-Omni`** / **`SGLang-Omni`** 启用 FP8 权重与 Thinker–Talker 解耦服务；端侧使用 **`llama.cpp-omni`** / **`sherpa-onnx`** 降级运行，严格锁死声码器末两层为 FP16/FP32，并在 10 分钟连续流压测中核验帧移实时率与副语言情感不掉分。
 
 > **可选专项分支（编解码与安全水印审计台）**：偏好底层表征与安全方向的读者，可将主线二微调阶段替换为跨至少 3 款开源 Codec（如 Mimi、Qwen-TTS-12Hz、FSQ 系列）的声调 $f_0$、FOA 空间保真与神经重编码水印存活全维度审计（第 3、14、15、17 章与 `HB-01`/`HB-06`），同样适用下方统一验收量表。

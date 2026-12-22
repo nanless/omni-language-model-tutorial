@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="4d011fa3ada9">
+<meta name="tutorial-source-digest" content="3cdbf1bf7d35">
 <title>Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -777,28 +777,28 @@ window.MathJax = {
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
-<div class="nav-part">Overview &amp; Foundations</div><ul class="nav-list">
+<div class="nav-part">Part 0: Zero-GPU Entry &amp; Panoramic Navigation</div><ul class="nav-list">
 <li><a href="index.html">Overview &amp; Navigation</a>
 </li>
-<li><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab</a>
-</li>
-<li><a href="00_math-foundations.html">Chapter 0: Math, Signal &amp; Deep Learning Foundations</a>
+<li><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Acoustic &amp; Latency Lab</a>
 </li>
 </ul>
-<div class="nav-part">Part I · Core Principles &amp; Architectures</div><ul class="nav-list">
+<div class="nav-part">Part I: Foundations, Problem Definition &amp; Audio Representations</div><ul class="nav-list">
+<li><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
 <li><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
 </li>
 <li><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
 </li>
 <li><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
 </li>
-<li><a href="04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures</a>
-</li>
 </ul>
-<div class="nav-part">Part II · Core Speech &amp; Audio Tasks</div><ul class="nav-list">
-<li><a href="05_asr-translation-speaker.html">Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+<div class="nav-part">Part II: Single-Stream Listen &amp; Speak to Unified Omni Backbone</div><ul class="nav-list">
+<li><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
 </li>
-<li><a href="06_tts-speech-generation.html">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a>
+<li><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
 </li>
 <li><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
 </li>
@@ -889,7 +889,6 @@ window.MathJax = {
   <div class="page-col">
   <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="index.html#course-three-tracks"><span>3-Track Guide</span></a><a class="topnav-link" href="00a_quickstart.html"><span>15-Min Start</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="Research handbooks menu"><span>Handbooks (HB-00-07)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">Source &amp; GPU Reproduction Handbooks Index</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">Neural Audio Codecs &amp; Speech Tokenizers</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR, TTS &amp; Open-Weight Omni Inference</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">Corpora Catalog, 2026-12 Snapshots &amp; 251-Repo Licenses</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="Interactive browser labs menu"><span>Browser Labs (Lab 1-6)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel Spectrogram &amp; RVQ Bitrate-Distortion</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">Multi-Stream Delay Pattern &amp; 3D TMRoPE</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">Full-Duplex Barge-In, Backchannels &amp; V2V Latency</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO, DiffRO &amp; DuplexPO Alignment</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</span></a></div></details><a class="topnav-link" href="../docs/glossary.md#english"><span>Glossary</span></a></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search (shortcut / or Ctrl+K)" aria-haspopup="dialog"><span>Search</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/18_embodied-av-avatars-gui-agents.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
-    
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <span><a href="index.html">Home</a> / Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</span>
       <span class="lang-pill">
@@ -907,7 +906,7 @@ window.MathJax = {
 <p>The previous seventeen chapters built a complete stack from waveform codecs, omni-modal backbones, and full-duplex dialogue to production Voice Agents and safety governance. This chapter enters Part IV's fourth frontier extension—<strong>real-time audiovisual interaction, talking avatars, Voice-to-GUI agents, and embodied Audio-VLA</strong>—bound together across physics and modeling by one unifying thread: <strong>Multi-Clock Audio-Driven Synchronization Interfaces</strong>.</p>
 <p>Whether driving a $25\text{–}90\ \mathrm{FPS}$ avatar renderer from $16\text{–}24\ \mathrm{kHz}$ continuous audio, coupling a $0.3\text{–}10\ \mathrm{FPS}$ screen feed with asynchronous desktop clicks, or feeding acoustic contact feedback into a $50\text{–}1{,}000\ \mathrm{Hz}$ robotic servo loop, every system solves the same core tension. Heterogeneous clocks spanning over four orders of magnitude must cooperate inside strict causal latency budgets, falsifiable perceptual thresholds, and physical safety margins.</p>
 <blockquote>
-<p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter spans <strong>Gate 2b + 3</strong>. Readers should know Chapter 0's STFT, sampling theorem, and elementary probability derivations, along with Chapter 4's omni-modal spatiotemporal alignment, Chapter 8's audiovisual sync fundamentals, Chapter 11's full-duplex barge-in, and Chapter 12's dual-brain Voice Agent orchestration. Under our dual-track layout, the <strong>core track</strong> covers §18.1, §18.2, §18.4, and §18.5; on a first read you may skip <code>[★★ Advanced]</code> §18.3. The pure-NumPy algorithm kernel resides in <a href="../codes/chapters/ch18/core/multiclock_avatar_vla.py"><code>multiclock_avatar_vla.py</code></a>, all 12 zero-GPU exercises run via <a href="../codes/chapters/ch18/chapter18_experiments.py"><code>chapter18_experiments.py</code></a>, and the 4 deterministic listening WAVs are generated by <a href="../codes/chapters/ch18/examples/generate_ch18_audio.py"><code>generate_ch18_audio.py</code></a>.</p>
+<p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter spans <strong>Gate 2b + 3</strong>. Readers should know Chapter 0's STFT, sampling theorem, and elementary probability derivations, along with Chapter 6's omni-modal spatiotemporal alignment, Chapter 8's audiovisual sync fundamentals, Chapter 11's full-duplex barge-in, and Chapter 12's dual-brain Voice Agent orchestration. Under our dual-track layout, the <strong>core track</strong> covers §18.1, §18.2, §18.4, and §18.5; on a first read you may skip <code>[★★ Advanced]</code> §18.3. The pure-NumPy algorithm kernel resides in <a href="../codes/chapters/ch18/core/multiclock_avatar_vla.py"><code>multiclock_avatar_vla.py</code></a>, all 12 zero-GPU exercises run via <a href="../codes/chapters/ch18/chapter18_experiments.py"><code>chapter18_experiments.py</code></a>, and the 4 deterministic listening WAVs are generated by <a href="../codes/chapters/ch18/examples/generate_ch18_audio.py"><code>generate_ch18_audio.py</code></a>.</p>
 <p><strong>Minimal Operational Metrics Box (Multi-Clock Interaction Protocols; Evaluation Red Lines in Chapter 14)</strong></p>
 <ul>
 <li><strong>Audio-Lead Lip-Sync Offset</strong> $\Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ (in $\mathrm{ms}$): Positive values mean audio leads video and negative values mean audio lags video—sharing the <strong>exact same ITU-R BT.1359 sign convention</strong> as Chapter 8 Eq. <code>(8-12)</code> ($\Delta_{\mathrm{sync}} = \Delta_{\mathrm{AV}} \in [-125, +45]\ \mathrm{ms}$); only the script lag variable $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{sync}} \in [-45, +125]\ \mathrm{ms}$ takes the opposite sign. The strict close-up EBU R37 avatar window is $[-60, +40]\ \mathrm{ms}$.</li>
@@ -1390,7 +1389,7 @@ window.MathJax = {
 <p>Differentiating gives $w'(u) = \frac{\pi}{2}\sin(\pi u)$, confirming $w'(0) = w'(1) = 0$ (strict $C^1$ velocity continuity) so the jaw closes naturally into listening micro-expressions within $120\ \mathrm{ms}$. Experiment <code>E18-05</code> quantifies all three policies cleanly: hard drop spikes to peak velocity <strong><code>0.5713</code></strong> and acceleration <strong><code>0.5718</code></strong>; queue drain leaves <strong><code>320.0 ms</code></strong> of silent mouth motion; whereas $120\ \mathrm{ms}$ raised-cosine damping cuts peak velocity <strong><code>1.91×</code></strong> to <strong><code>0.2987</code></strong> and peak acceleration <strong>$3.74\times$</strong> to <strong><code>0.1527</code></strong> while finishing mouth closure inside a barely noticeable $60\ \mathrm{ms}$ half-decay window.</p>
 <hr />
 <h2 id="sec-18-3">18.3 <code>[★★ Advanced]</code> Audiovisual Perception Enhancement and Co-Speech Gestures: ASD, AV-ASR, and Body Synergy</h2>
-<p>The first two sections focused on audio-driven generation. On the perception side of omni-modal interaction, vision equally feeds back into audio front-ends, overcoming attribution and noise bottlenecks from Chapters 5 and 15 that microphones alone cannot solve in crowded scenes.</p>
+<p>The first two sections focused on audio-driven generation. On the perception side of omni-modal interaction, vision equally feeds back into audio front-ends, overcoming attribution and noise bottlenecks from Chapters 4 and 15 that microphones alone cannot solve in crowded scenes.</p>
 <h3 id="sec-18-3-1">18.3.1 Active Speaker Detection (ASD) and Bayesian Log-Odds Fusion</h3>
 <p>Consider a camera viewing $M$ faces simultaneously in a living room, vehicle cabin, or conference room. Single-channel voice activity detection (VAD) yields only an aggregate speech probability $p_{\mathrm{vad}} \in [0, 1]$, leaving a uniform attribution probability $p_{\mathrm{vad}} / M$ and $\log_2 M$ bits of speaker uncertainty.</p>
 <p><strong>Active Speaker Detection (ASD)</strong> extracts each face $m$'s lip-opening envelope, scores its short-window cross-correlation (or audiovisual embedding similarity) $c_m$ against incoming speech energy, and forms a temperature-scaled attribution posterior ($T_{\mathrm{temp}} > 0$):</p>
@@ -2446,7 +2445,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Chapter Pagination"><a href="17_safety-watermarking-privacy.html">← Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy</a><a href="19_clinical-neuro-and-scientific-acoustics.html">Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4d011fa3ada9</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>3cdbf1bf7d35</code></div>
     </footer>
   </main>
   </div>

@@ -11,7 +11,7 @@
 > - 🌱 **首遍主干必读**：[§7.1](#sec-7-1) CLAP 对比对齐、[§7.2.1–§7.2.3](#sec-7-2-1) LALM 四大里程碑与三大感知盲区、[§7.3.1](#sec-7-3-1)/[§7.3.3](#sec-7-3-3) 情感物理量与文本捷径陷阱、[§7.4.1–§7.4.3](#sec-7-4-1) 声学 CoT 倒置扩展机理、[§7.6](#sec-7-6) 失效边界与选型矩阵。
 > - 🔬 **二遍进阶与谱系选读**：§7.4.4–§7.4.5 长时多跳与测试时计算、§7.5 `[★★]` 机理可解释性与 AudioSAE、各节折叠文献清单与 [HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)。
 
-第 5 章与第 6 章分别探讨了语音到文字的转写翻译与文字到语音的发声合成。然而，真实听觉世界远不止干净的朗读文字：一段十秒音频里可能同时交织着由远及近的警报声、说话人隐忍的冷笑以及渐密的雨点。若模型只依赖自动语音识别把声音压成纯文本，语调里的反讽、背景里的因果线索与精确的事件先后顺序都会在文本瓶颈处彻底流失。
+第 4 章与第 5 章分别探讨了语音到文字的转写翻译与文字到语音的发声合成。然而，真实听觉世界远不止干净的朗读文字：一段十秒音频里可能同时交织着由远及近的警报声、说话人隐忍的冷笑以及渐密的雨点。若模型只依赖自动语音识别把声音压成纯文本，语调里的反讽、背景里的因果线索与精确的事件先后顺序都会在文本瓶颈处彻底流失。
 
 本章从四个递进层次构建通用音频智能的知识体系。首先解析广义声学感知任务与对比语言音频预训练（CLAP）的对称损失几何；其次剖析大型音频语言模型在字幕与问答上的架构演进及时间盲区；再次解剖语音情感识别与副语言感知的声学物理量及跨域失效机制；随后揭示声学思维链的“倒置扩展”病理与模态锚定思路；最后在进阶选读中打开黑箱，用探针、因果修补与音频稀疏自编码器追踪模型内部的听觉表征与幻觉回路。
 
@@ -197,7 +197,7 @@ CLAP 把声音与文本映射到同一向量点，适合检索和打分，却无
 3. **Audio Flamingo 3 与 AF-Next（`arXiv:2507.08128`、`2604.10905`）——突破 30 分钟长音频与时间锚定**。该系列从早期滑窗 CLAP 演进至统一单塔 **AF-Whisper + 轻量 MLP**，**AF-Next** 将连续理解推至 **30 分钟**并引入锚定时间戳的 **Temporal Audio CoT**（须留意其非商用权重许可 `L12`，商用审计见第 14 章）。
 4. **防遗忘与高效 5 Hz 开源路线（DeSTA2.5-Audio、MiDashengLM-7B、Fun-Audio-Chat）**。**DeSTA2.5-Audio**（`2507.02768`）让基座 LLM 自生成 500 万条 `DeSTA-AQA5M` 对齐数据，以减少文本能力遗忘；**MiDashengLM-7B**（`2508.03983`，Apache-2.0）将音频 token 降至 5 Hz，相对 Qwen2.5-Omni-7B 首词生成最高加速 $4\times$。表 13 同批量 8 时吞吐为对照的 $3.2\times$，20.2 倍对应批量 512 对 8；**Fun-Audio-Chat**（`2512.20156`，Apache-2.0）则以 5 Hz 双分辨率支撑高效音频理解与语音对话。
 
-上述四类里程碑之外，**Kimi-Audio**、**Mistral Voxtral**（40 min 窗）、**Qwen3.5-Omni**（256K 混合 MoE）与 **MiMo-Audio** 等全模态主干详解归口第 4 章；更多前沿型号（含 `GAMA`、`MiDashengLM-Gen/Spatial` 等）的本地部署配方与全量 20+ 模型选型矩阵、许可清单，请查阅 [`HB-02`](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md) 与 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)，正文仅留下方里程碑对比卡作总览：
+上述四类里程碑之外，**Kimi-Audio**、**Mistral Voxtral**（40 min 窗）、**Qwen3.5-Omni**（256K 混合 MoE）与 **MiMo-Audio** 等全模态主干详解归口第 6 章；更多前沿型号（含 `GAMA`、`MiDashengLM-Gen/Spatial` 等）的本地部署配方与全量 20+ 模型选型矩阵、许可清单，请查阅 [`HB-02`](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md) 与 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)，正文仅留下方里程碑对比卡作总览：
 
 | 里程碑路线 | 代表系统（开放度） | 核心前端与适配器 | 解决的关键工程痛点 |
 |---|---|---|---|
@@ -336,7 +336,7 @@ $$
 <details>
 <summary>📚 扩展阅读：通用全模态模型中的情感与副语言标签支持清单</summary>
 
-在通用语音全模态家族中，Qwen2-Audio（`arXiv:2407.10759`）、SenseVoice（`arXiv:2407.04051`）、OSUM（`arXiv:2501.13306`）与 Step-Audio（`arXiv:2502.11946`）也已将情绪、性别、年龄、笑声与哭泣事件纳入统一多任务指令或富文本标签（其完整主干与 ASR 细节分别归口第 4 章与第 5 章）。
+在通用语音全模态家族中，Qwen2-Audio（`arXiv:2407.10759`）、SenseVoice（`arXiv:2407.04051`）、OSUM（`arXiv:2501.13306`）与 Step-Audio（`arXiv:2502.11946`）也已将情绪、性别、年龄、笑声与哭泣事件纳入统一多任务指令或富文本标签（其完整主干与 ASR 细节分别归口第 6 章与第 4 章）。
 
 更多全模态主干部署与对照见 [HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)。
 </details>
@@ -809,9 +809,9 @@ $$
 |---|---|---|---|
 | **零样本音频检索、标签与生成打分** | LAION-CLAP / MS-CLAP | 保持大批量负例与可学习截断温度；近义类细化提示模板 | 第 8 章生成重排 |
 | **开放音频字幕与长录音问答（至 30 min）** | Audio Flamingo Next（NC）/ MiDashengLM-7B（Apache-2.0）/ Qwen3-Omni-Captioner / Fun-Audio-Chat | 复杂计数与时序任务保留 $\ge 12.5\ \mathrm{Hz}$ 帧率并配时间戳 token；商用项目规避 NC 权重 `L12` | 第 2 章适配器；第 14 章榜单 |
-| **语音情感识别与反讽副语言理解** | emotion2vec+（特征）+ SECap / Emotion-LLaMA v2 / Omni-Emotion | 强制同步监控 UA 与 Macro-F1；部署期启用说话人 z-norm | 第 5 章 ASR+X；第 14 章评测 |
+| **语音情感识别与反讽副语言理解** | emotion2vec+（特征）+ SECap / Emotion-LLaMA v2 / Omni-Emotion | 强制同步监控 UA 与 Macro-F1；部署期启用说话人 z-norm | 第 4 章 ASR+X；第 14 章评测 |
 | **多跳声学推理、长程 CoT 与流式思考** | Step-Audio-R1 / R1.5 / Audio-R1 / StepAudio 3 Realtime / Gemini 4 Live | 用 MGRD、声学反事实验证或工具放大回听防文本替身；实时场景启用双脑或 `thinking_level` | 第 11～12 章双工与工具调用，训练见第 10 章 §10.4～10.5 |
-| **音频模型幻觉诊断与免重训治理** | 岭回归探针 + LatentLens / Sun 等（`2611.25789`）+ AudioSAE + SARSteer | 先因果修补定位核心层，再保留残差实施 SAE 或正交干预 | 第 5 章 Whisper 幻觉；第 17 章安全 |
+| **音频模型幻觉诊断与免重训治理** | 岭回归探针 + LatentLens / Sun 等（`2611.25789`）+ AudioSAE + SARSteer | 先因果修补定位核心层，再保留残差实施 SAE 或正交干预 | 第 4 章 Whisper 幻觉；第 17 章安全 |
 
 <a name="sec-7-6-3"></a>
 

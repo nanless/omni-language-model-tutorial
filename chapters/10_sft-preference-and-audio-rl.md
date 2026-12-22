@@ -260,7 +260,7 @@ $$
 
 经过阶段 1～4 的监督训练后，语音合成与音频生成模型仍受困于自回归序列建模的顽疾——**暴露偏差（Exposure Bias）**。想象一条 25 Hz 的 TTS 语音流：训练期每一步教师强制都把完美的真实前序码本交到模型手里；到了推理期，只要第 12 帧不小心采样出一个略微走音的声学 token，模型在第 13～20 帧只能被迫在自己的错误前缀上继续接龙，微小误差像滚雪球一样放大成漏词、复读、难词崩坏或平淡机械腔。
 
-第 6 章 §6.5 与第 8 章 §8.1 已明确界定 TTS 与音效生成的四维可验证质量信号（可懂度、说话人相似度、自然度与副语言情感）。很多初学者翻开音频后训练文献，面对 DPO、SimPO、KTO、GRPO、GSPO、DiffRO、DAPO、Flow-GRPO、DuplexPO 与 MGRD 等十余个缩写，常误以为它们是十几套互不相干的数学体系。
+第 5 章 §5.5 与第 8 章 §8.1 已明确界定 TTS 与音效生成的四维可验证质量信号（可懂度、说话人相似度、自然度与副语言情感）。很多初学者翻开音频后训练文献，面对 DPO、SimPO、KTO、GRPO、GSPO、DiffRO、DAPO、Flow-GRPO、DuplexPO 与 MGRD 等十余个缩写，常误以为它们是十几套互不相干的数学体系。
 
 事实恰恰相反。**在认识任何一个具体算法名字之前，你只需要先掌握一条统一的主音频强化学习方程**。回想最朴素的 REINFORCE 策略梯度：让模型对音频提示 $x$ 生成回复 $y$，如果裁判给它打的相对优势 $A(x, y) > 0$（比平均水平更好），就沿 $+\nabla_\theta \ln \pi_\theta(y \mid x)$ 拉高这条轨迹的概率；如果 $A(x, y) < 0$，就拉低它的概率；为了防止模型学偏遗忘，再减去一项与冻结参考模型 $\pi_{\mathrm{ref}}$ 的 KL 锚定惩罚。
 
@@ -407,7 +407,7 @@ $$
 
 在实验 `E10-09` 中，对同一组时长相差两倍的音色对（160 token 胜出 vs 80 token 落败），取 $\beta_{\mathrm{SimPO}}=2.0, \gamma=0.3$ 时，SimPO 归一化奖励分别为 `-2.20` 与 `-2.70`，准确给出正向边距 `+0.20`（损失 `0.598139`）；将两段长度与对数似然同步放大两倍时，SimPO 损失变化误差为精确 **`0.0`**，严格满足长度缩放不变性。
 
-> **SimPO 与同传论文的名称。** SimPO（`arXiv:2405.14734`）是一种无参考模型的偏好优化方法。Tan 等人的同声传译论文第一版称为 [SimPOTrans](https://arxiv.org/abs/2610.35042v1)，[第二版](https://arxiv.org/abs/2610.35042v2)改名为 **SimEvolve**。该文通过两阶段强化学习将离线翻译模型适配到同传，详见第 5 章 §5.3.4。
+> **SimPO 与同传论文的名称。** SimPO（`arXiv:2405.14734`）是一种无参考模型的偏好优化方法。Tan 等人的同声传译论文第一版称为 [SimPOTrans](https://arxiv.org/abs/2610.35042v1)，[第二版](https://arxiv.org/abs/2610.35042v2)改名为 **SimEvolve**。该文通过两阶段强化学习将离线翻译模型适配到同传，详见第 4 章 §4.3.4。
 
 另一类音频工业痛点在于**成对偏好难以齐备**。线上语音客服或 TTS 生产日志里，工程师拥有海量单条二元反馈（例如用户点踩的错读音频或高分留存录音），却很难针对同一句话凑齐胜负两版音频。
 
@@ -758,7 +758,7 @@ $$
 
 **二、连续流匹配与少步蒸馏 TTS 的在线强化学习**
 
-第 6 章的现代 TTS 与第 8 章的音效模型普遍采用连续时间最优传输流匹配（OT-CFM / Rectified Flow）。初学者常问：**“为什么不能直接把 GRPO 套在流匹配 TTS 上？”**
+第 5 章的现代 TTS 与第 8 章的音效模型普遍采用连续时间最优传输流匹配（OT-CFM / Rectified Flow）。初学者常问：**“为什么不能直接把 GRPO 套在流匹配 TTS 上？”**
 
 原因非常物理：标准流匹配推理走的是**确定性常微分方程（ODE）**——给定初始噪声 $\mathbf{x}_1$，每一步去噪后的下一个状态 $\mathbf{x}_{\tau-\Delta\tau}$ 唯一确定，条件分布退化成一个没有宽度的狄拉克 $\delta$ 尖峰！既没有随机探索多样性，也算不出有限的步级对数似然 $\ln \pi_\theta(\mathbf{x}_{\tau-\Delta\tau} \mid \mathbf{x}_\tau)$，策略梯度根本无从下手。2025 年的三项代表工作漂亮地打通了这条通道：
 
@@ -1061,8 +1061,8 @@ Step-Audio-R1 消融同时表明，严格检查 `<think>...</think>` 结构的�
 |---|---|---|---|
 | **零文本掉分语音理解与 SFT（小中算力）** | 冻结 LLM + MoLoRA（Phi-4-Multimodal）或自蒸馏（DiVA / DeSTA2.5 / SALAD） | 文本通路严格绕过音频适配器；用 `IFEval-Audio`/`Speech-IFEval` 审计遗忘 | 第 9 章 §9.1；`HB-03`；`HB-07` 工作坊 2 |
 | **原生全模态预训练与野生数据治理** | 五阶段课程 + 四层许可 CI 门禁 + 声学 MinHash + ~50% 纯文本回放 | 完整缩放律、清洗漏斗、音画同步与防合成塌缩规则统一归口第 9 章 | **第 9 章（全章）**；`HB-06 §1A` |
-| **离线 TTS 与风格对话偏好对齐** | SimPO（长短差异大/省显存）、KTO/TKTO（非成对日志）或 `UltraVoice` 风格对齐 | 核对时长分布避免加速抢读；注意区分 SimPO 与同传强化学习 `SimEvolve`（初版名 `SimPOTrans`） | 第 6 章四维奖励接口 |
-| **离散/连续流匹配 TTS 在线强化对齐** | 离散 token 选 **DiffRO**；连续流匹配选 **Flow-GRPO / DanceGRPO / DMOSpeech 2** | DiffRO 守 $T_g \in [0.5, 1.0]$；Flow-GRPO 控 SDE 噪声；抽检真实声码器防对抗 | 第 3 章 FSQ/RVQ；第 6 章 CFM；[附录 C §22.1](22_appendix-advanced-math.md#sec-22-1) |
+| **离线 TTS 与风格对话偏好对齐** | SimPO（长短差异大/省显存）、KTO/TKTO（非成对日志）或 `UltraVoice` 风格对齐 | 核对时长分布避免加速抢读；注意区分 SimPO 与同传强化学习 `SimEvolve`（初版名 `SimPOTrans`） | 第 5 章四维奖励接口 |
+| **离散/连续流匹配 TTS 在线强化对齐** | 离散 token 选 **DiffRO**；连续流匹配选 **Flow-GRPO / DanceGRPO / DMOSpeech 2** | DiffRO 守 $T_g \in [0.5, 1.0]$；Flow-GRPO 控 SDE 噪声；抽检真实声码器防对抗 | 第 3 章 FSQ/RVQ；第 5 章 CFM；[附录 C §22.1](22_appendix-advanced-math.md#sec-22-1) |
 | **稠密/MoE 声学推理与全双工交互 RL** | 稠密用 **GRPO / DAPO / Dr. GRPO**；MoE 用 **GSPO / SAPO / CISPO**；长思考配 **MGRD**；全双工配 **DuplexPO** | GSPO 裁剪 $\varepsilon \approx 4\times 10^{-4}$；DAPO 开动态过滤与 Clip-Higher；DuplexPO 锁 $W_i$ | 第 7 章倒置扩展；[第 11 章](11_full-duplex-dialogue.md) 全双工；[HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) |
 | **开放式多轮自然语音对话后训练** | **三元混合后训练**：RLVR 守客观精度 + **Rubric 生成式 RM 音频 RLHF**（`Step-Audio-R1.5` / `StepAudio 2.5`） | 避开纯客观题“答题机”退化；以 `Audio MultiChallenge` 验收多轮对话连贯度 | [HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) §2.6/§3.2；`TRL`/`OpenRLHF` |
 | **掩码离散扩散音频模型偏好对齐** | **VRPO**（首创 `LLaDA 1.5`，音频落地 `DIFFA-2`） | 归口 [第 16 章 §16.3](16_continuous-and-diffusion-audio-lm.md#sec-16-3) 与 [附录 C §22.2](22_appendix-advanced-math.md#sec-22-2)，不套用自回归精确似然假设 | [第 16 章 §16.3](16_continuous-and-diffusion-audio-lm.md#sec-16-3)；[附录 C §22.2](22_appendix-advanced-math.md#sec-22-2) |

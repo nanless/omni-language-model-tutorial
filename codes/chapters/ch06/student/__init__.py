@@ -163,8 +163,8 @@ def _ref_e06_07(*, sway_coef: float = -1.0) -> dict[str, Any]:
 
 
 STUDENT_TASKS: dict[str, StudentTaskSpec] = {
-    "E06-01": StudentTaskSpec(
-        id="E06-01",
+    "E05-01": StudentTaskSpec(
+        id="E05-01",
         stub_file="codes/chapters/ch06/student/stubs.py",
         todo_fn_name="todo_e06_01_entropy_loop_guard",
         fn=_run_e06_01_student,
@@ -185,8 +185,8 @@ STUDENT_TASKS: dict[str, StudentTaskSpec] = {
         hint_zh="结合 log(V) 熵峰阈值与滑窗内 n-gram 重复标记高置信复读步。",
         hint_en="Combine near-uniform entropy spike thresholds with sliding-window n-gram repetition for loop flags.",
     ),
-    "E06-07": StudentTaskSpec(
-        id="E06-07",
+    "E05-07": StudentTaskSpec(
+        id="E05-07",
         stub_file="codes/chapters/ch06/student/stubs.py",
         todo_fn_name="todo_e06_07_sway_grid",
         fn=_run_e06_07_student,

@@ -97,7 +97,7 @@ class ReadingRoutes(unittest.TestCase):
 
     def test_six_paradigms_map_to_the_same_owners_in_both_editions(self):
         import re
-        owners = [[5, 6, 12], [2, 7], [3, 4], [4, 11], [4, 11, 13], [6, 16]]
+        owners = [[4, 5, 12], [2, 7], [3, 6], [6, 11], [6, 11, 13], [5, 16]]
         for dirname, title in [("chapters", "深入主责章节"), ("chapters_en", "Owning Chapters")]:
             lines = next((self.root / dirname).glob("01_*.md")).read_text(encoding="utf-8").splitlines()
             row, = [line for line in lines if line.startswith(f"| **{title}**")]
@@ -116,7 +116,13 @@ class ReadingRoutes(unittest.TestCase):
             rows = [line.split("|") for line in source.splitlines() if line.startswith("| **Lab ")]
             self.assertEqual(len(rows), 6)
             for row in rows:
-                owners = {int(n) for n in re.findall(r"ch(\d+)/core/", row[-2])}
+                from scripts.manifest_utils import load_manifest
+                pkg_to_num = {
+                    ch.get("code_pkg", ch["id"]): int(re.match(r"(\d+)", ch["file"]).group(1))
+                    for ch in load_manifest()["chapters"]
+                    if re.match(r"\d+_", ch["file"])
+                }
+                owners = {pkg_to_num.get(f"ch{int(n):02d}", int(n)) for n in re.findall(r"ch(\d+)/core/", row[-2])}
                 references = {int(n) for n in re.findall(r"\d+", row[3])}
                 self.assertTrue(owners and owners <= references, row[1])
             tabs = re.split(r"Tab [1-4]", rows[4][4])[1:]

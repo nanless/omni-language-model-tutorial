@@ -216,40 +216,40 @@
         "boundary": "并列多篇的汇总条目不能按条目数当论文数。"
       }
     ],
-    "chapters/04_multistream-omni-architectures.md": [
+    "chapters/06_multistream-omni-architectures.md": [
       {
-        "zh": "4.1 多流自回归因子分解：展平、并行、延迟模式与 RQ-Transformer",
-        "en": "4.1 Multi-Stream Autoregressive Factorization: Flattening, Parallel, Delay Pattern, and RQ-Transformer",
+        "zh": "6.1 多流自回归因子分解：展平、并行、延迟模式与 RQ-Transformer",
+        "en": "6.1 Multi-Stream Autoregressive Factorization: Flattening, Parallel, Delay Pattern, and RQ-Transformer",
         "claim": "延迟模式以跨帧错位换取同帧码本的依赖关系。",
         "boundary": "首帧集齐按帧钟推进，不能从码本深度单独推出实测延迟。"
       },
       {
-        "zh": "4.2 单流与交错式语音-文本自回归架构：GLM-4-Voice、Step-Audio 与 Kimi-Audio",
-        "en": "4.2 Single-Stream and Interleaved Speech-Text Autoregression: GLM-4-Voice, Step-Audio, and Kimi-Audio",
+        "zh": "6.2 单流与交错式语音-文本自回归架构：GLM-4-Voice、Step-Audio 与 Kimi-Audio",
+        "en": "6.2 Single-Stream and Interleaved Speech-Text Autoregression: GLM-4-Voice, Step-Audio, and Kimi-Audio",
         "claim": "固定比例交错让文字提示先行，分离输出头减少同一归一化分母中的跨模态竞争。",
         "boundary": "码元数与生成用时不同，语料中的文字密度随语言、数字读法变化。"
       },
       {
-        "zh": "4.3 解耦 Thinker–Talker 双系统与 3D 时间对齐位置编码（TMRoPE）",
-        "en": "4.3 Decoupled Thinker–Talker Dual Systems and 3D Time-Aligned RoPE (TMRoPE)",
+        "zh": "6.3 解耦 Thinker–Talker 双系统与 3D 时间对齐位置编码（TMRoPE）",
+        "en": "6.3 Decoupled Thinker–Talker Dual Systems and 3D Time-Aligned RoPE (TMRoPE)",
         "claim": "推理和发声可独立推进，但需回传实际已播位置。",
         "boundary": "时间刻度决定离散位置分辨率，解码器生成进度不能代替播放进度。"
       },
       {
-        "zh": "4.4 开源全模态旗舰深度剖析：Qwen2.5/3/3.5/3.8-Omni、MiMo-Audio 与 Gemma 4",
-        "en": "4.4 Open-Source Omni Flagships: Qwen2.5/3/3.5/3.8-Omni, MiMo-Audio, and Gemma 4",
+        "zh": "6.4 开源全模态旗舰深度剖析：Qwen2.5/3/3.5/3.8-Omni、MiMo-Audio 与 Gemma 4",
+        "en": "6.4 Open-Source Omni Flagships: Qwen2.5/3/3.5/3.8-Omni, MiMo-Audio, and Gemma 4",
         "claim": "按键向量投影展开全局衰减、局部擦除与写入三项。",
         "boundary": "沿单位键的旧值系数为 α(1−β)。即使新键与旧键正交，α 小于 1 仍会缩小旧键读数。"
       },
       {
-        "zh": "4.5 闭源商业全模态前沿（2026-12 快照）与架构选型边界",
-        "en": "4.5 Closed Commercial Omni Frontiers (2026-12 Snapshot) and Architectural Selection Boundaries",
+        "zh": "6.5 闭源商业全模态前沿（2026-12 快照）与架构选型边界",
+        "en": "6.5 Closed Commercial Omni Frontiers (2026-12 Snapshot) and Architectural Selection Boundaries",
         "claim": "按实时响应和后台推理的分工比较架构，再筛选部署候选。",
         "boundary": "显存要分开算权重、KV、激活与运行时；产品表带有日期。"
       },
       {
-        "zh": "4.6 失效边界与 18 道练习（E04-01 ～ E04-18）",
-        "en": "4.6 Failure Boundaries and 18 Exercises (E04-01 to E04-18)",
+        "zh": "6.6 失效边界与 18 道练习（E06-01 ～ E06-18）",
+        "en": "6.6 Failure Boundaries and 18 Exercises (E06-01 to E06-18)",
         "claim": "汇总表把训练、在线调度、播放回写三个层次放在一起。",
         "boundary": "应按故障发生位置找主责章节。"
       },
@@ -260,34 +260,34 @@
         "boundary": "条目组数和其中的文献数口径不同，按编号只能核对引用的一致性。"
       }
     ],
-    "chapters/05_asr-translation-speaker.md": [
+    "chapters/04_asr-translation-speaker.md": [
       {
-        "zh": "5.1 语音识别范式演进：CTC、RNN-T 格点、AED 与 LLM-ASR",
-        "en": "5.1 Evolution of ASR Paradigms: CTC, RNN-T Lattice, AED, and LLM-ASR",
+        "zh": "4.1 语音识别范式演进：CTC、RNN-T 格点、AED 与 LLM-ASR",
+        "en": "4.1 Evolution of ASR Paradigms: CTC, RNN-T Lattice, AED, and LLM-ASR",
         "claim": "编码器输出先降帧，再映到语言模型的特征宽度。",
         "boundary": "按例中 10 ms 帧移、两倍下采样且尾组补齐计算，不能套用到不同前端。"
       },
       {
-        "zh": "5.2 流式转写、热词偏置、幻觉抑制与后 ASR 文本层",
-        "en": "5.2 Streaming Transcription, Hotword Biasing, Hallucination Suppression, and the Post-ASR Text Layer",
+        "zh": "4.2 流式转写、热词偏置、幻觉抑制与后 ASR 文本层",
+        "en": "4.2 Streaming Transcription, Hotword Biasing, Hallucination Suppression, and the Post-ASR Text Layer",
         "claim": "用可提交前缀隔离逐步修订的字幕尾部，再做格式与口语保真处理。",
         "boundary": "保留字符、按词切分和去尾空格会给出不同公共前缀。"
       },
       {
-        "zh": "5.3 语音翻译、同声传译与等时配音：SeamlessM4T、AlignAtt、Hibiki 与 Seed-LiveInterpret 2.0",
-        "en": "5.3 Speech Translation, Simultaneous Interpretation & Isochronic Dubbing: SeamlessM4T, AlignAtt, Hibiki & Seed-LiveInterpret 2.0",
+        "zh": "4.3 [★★ 进阶选读] 语音翻译、同声传译与等时配音：SeamlessM4T、AlignAtt、Hibiki 与 Seed-LiveInterpret 2.0",
+        "en": "4.3 [★★ Advanced] Speech Translation, Simultaneous Interpretation & Isochronic Dubbing: SeamlessM4T, AlignAtt, Hibiki & Seed-LiveInterpret 2.0",
         "claim": "同声翻译用注意力峰到边界的距离决定读写，配音另约束语句时长。",
         "boundary": "峰位置可随新音频移动，总时长约束未约束句内气口。"
       },
       {
-        "zh": "5.4 说话人验证、多说话人日志与重叠语音识别",
-        "en": "5.4 Speaker Verification, Speaker Diarization, and Overlapped Speech Recognition",
+        "zh": "4.4 [★★ 进阶选读] 说话人验证、多说话人日志与重叠语音识别",
+        "en": "4.4 [★★ Advanced] Speaker Verification, Speaker Diarization, and Overlapped Speech Recognition",
         "claim": "说话人日志需要能同时表达重叠说话人，串行转写另解决词序与归属。",
         "boundary": "合成轨道给出了规定的起止位置，并未测量真实会议的重叠比例。"
       },
       {
-        "zh": "5.5 失效边界与 20 道练习（E05-01 ～ E05-20）",
-        "en": "5.5 Failure Boundaries and 20 Exercises (E05-01 to E05-20)",
+        "zh": "4.5 失效边界与 20 道练习（E04-01 ～ E04-20）",
+        "en": "4.5 Failure Boundaries and 20 Exercises (E04-01 to E04-20)",
         "claim": "总表把解码器、语言规则和同传策略的失效条件放回部署语境。",
         "boundary": "给定录音的路径后验和数据集上的漏字概率属于不同统计量。"
       },
@@ -298,34 +298,34 @@
         "boundary": "同条可列多篇或多版本，重复出现要单独处理。"
       }
     ],
-    "chapters/06_tts-speech-generation.md": [
+    "chapters/05_tts-speech-generation.md": [
       {
-        "zh": "6.1 自回归语音合成与混合流式架构：VALL-E、CosyVoice 2/3、Qwen3-TTS 与 Spark-TTS",
-        "en": "6.1 Autoregressive TTS and Hybrid Streaming Architectures: VALL-E, CosyVoice 2/3, Qwen3-TTS, and Spark-TTS",
+        "zh": "5.1 自回归语音合成与混合流式架构：VALL-E、CosyVoice 2/3、Qwen3-TTS 与 Spark-TTS",
+        "en": "5.1 Autoregressive TTS and Hybrid Streaming Architectures: VALL-E, CosyVoice 2/3, Qwen3-TTS, and Spark-TTS",
         "claim": "用恒速直线路径解释流匹配与逐帧续写的区别。",
         "boundary": "一次并行生成避开逐步反馈循环，仍可能得到重复音节。"
       },
       {
-        "zh": "6.2 非自回归流匹配与掩码生成 TTS：F5-TTS、Matcha-TTS、MaskGCT 与 Kokoro",
-        "en": "6.2 Non-Autoregressive Flow Matching and Masked Generation TTS: F5-TTS, Matcha-TTS, MaskGCT, and Kokoro",
+        "zh": "5.2 非自回归流匹配与掩码生成 TTS：F5-TTS、Matcha-TTS、MaskGCT 与 Kokoro",
+        "en": "5.2 Non-Autoregressive Flow Matching and Masked Generation TTS: F5-TTS, Matcha-TTS, MaskGCT, and Kokoro",
         "claim": "由分量内协方差导出条件速度，试听用合成信号演示过强引导的听觉表象。",
         "boundary": "协方差需独立噪声与目标，试听还改变带宽、谐波衰减、振幅与过驱动。"
       },
       {
-        "zh": "6.3 前 TTS 文本卫生层：口语改写、多音字 G2P 与禁用 token 屏蔽",
-        "en": "6.3 The Pre-TTS Text Hygiene Layer: Spoken Rewriting, Homograph/Polyphone G2P, and Forbidden-Token Masking",
+        "zh": "5.3 前 TTS 文本卫生层：口语改写、多音字 G2P 与禁用 token 屏蔽",
+        "en": "5.3 The Pre-TTS Text Hygiene Layer: Spoken Rewriting, Homograph/Polyphone G2P, and Forbidden-Token Masking",
         "claim": "口语改写、符号屏蔽和读音选择各自承担清洗的一部分。",
         "boundary": "清除视觉字符不代表数字、日期已经转成逐字朗读文本。"
       },
       {
-        "zh": "6.4 副语言情感控制、多人对话合成、声音编辑与发音评测（CAPT）",
-        "en": "6.4 Paralinguistic Emotion Control, Multi-Speaker Dialogue Synthesis, Speech Editing, and Pronunciation Assessment (CAPT)",
+        "zh": "5.4 副语言情感控制、多人对话合成、声音编辑与发音评测（CAPT）",
+        "en": "5.4 Paralinguistic Emotion Control, Multi-Speaker Dialogue Synthesis, Speech Editing, and Pronunciation Assessment (CAPT)",
         "claim": "以不同基频、语速、频谱和气声组合展示表达差异，随后区分换声与改词。",
         "boundary": "多参数联动的合成例适于听辨整体差异，不能单独归因于音高。"
       },
       {
-        "zh": "6.5 TTS 失效模式、奖励信号接口（零 RL 推导）与 18 道练习（E06-01 ～ E06-18）",
-        "en": "6.5 TTS Failure Modes, Reward Signal Interfaces (Zero RL Derivation), and 18 Exercises (E06-01 to E06-18)",
+        "zh": "5.5 TTS 失效模式、奖励信号接口（零 RL 推导）与 18 道练习（E05-01 ～ E05-18）",
+        "en": "5.5 TTS Failure Modes, Reward Signal Interfaces (Zero RL Derivation), and 18 Exercises (E05-01 to E05-18)",
         "claim": "把可懂度、音色、时长、重复分开，说明单独提高一个分量的副作用。",
         "boundary": "时长比必须为正，对数绝对值惩罚相同倍数的伸长和缩短。"
       },
@@ -1322,13 +1322,13 @@
     ]
   },
   "display_differences": {
-    "chapters/05_asr-translation-speaker.md": [
+    "chapters/04_asr-translation-speaker.md": [
       {
         "sha256": "1ca56ff4ee9d8cf8a740000a1c338e890ff00c6aee260c6fedf7b5d930c4705f",
         "reading": "波形、频谱、卷积与堆叠的箭头标签互译，80000→500→250→63 的形状相同。第 63 个堆叠需给最后两帧补齐。"
       }
     ],
-    "chapters/06_tts-speech-generation.md": [
+    "chapters/05_tts-speech-generation.md": [
       {
         "sha256": "7491b30d9c93610d4c5d7df4c04379dbcefe95dce8399e6df8db730063aa2cf0",
         "reading": "英文省略两个坐标逐项展开的中间式，检查 0.2+1.6+0.9=2.7、−0.1−0.6−1.5=−2.2。"

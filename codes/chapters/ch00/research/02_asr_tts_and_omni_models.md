@@ -2,11 +2,11 @@
 
 🌐 **简体中文** ｜ [English](../research_en/02_asr_tts_and_omni_models.md)
 
-> **手册定位**：本手册对应正文[第 5 章](../../../../chapters/05_asr-translation-speaker.md)、[第 6 章](../../../../chapters/06_tts-speech-generation.md)、[第 7 章](../../../../chapters/07_audio-understanding-reasoning.md)与[第 8 章](../../../../chapters/08_music-sfx-av-generation.md)，按**“20 行纯 CPU Hello-World → 流式 ASR / 投影器 / Thinker–Talker 源码逐行解剖 → 关键参数红线表 → 按硬件阶梯编排的八大任务配方与后置模型谱系字典”**四步展开，帮助初学者先在普通笔记本上跑通第一个超实时语音模型，再平滑过渡到单卡 24 GiB 与多卡 80 GiB 全模态推理。
+> **手册定位**：本手册对应正文[第 4 章](../../../../chapters/04_asr-translation-speaker.md)、[第 5 章](../../../../chapters/05_tts-speech-generation.md)、[第 7 章](../../../../chapters/07_audio-understanding-reasoning.md)与[第 8 章](../../../../chapters/08_music-sfx-av-generation.md)，按**“20 行纯 CPU Hello-World → 流式 ASR / 投影器 / Thinker–Talker 源码逐行解剖 → 关键参数红线表 → 按硬件阶梯编排的八大任务配方与后置模型谱系字典”**四步展开，帮助初学者先在普通笔记本上跑通第一个超实时语音模型，再平滑过渡到单卡 24 GiB 与多卡 80 GiB 全模态推理。
 >
 > **证据徽章与权威口径**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；上游仓库许可与 [`SOURCES.lock.json`](../SOURCES.lock.json) 对齐，完整定量榜单统一归口 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md)（`HB-06`）。
 >
-> **Layer-2 反向章节索引**：本手册与正文双轨联动——ASR 谱系与多说话人转写见 [第 5 章 §5.1.5 / §5.4.3](../../../../chapters/05_asr-translation-speaker.md#sec-5-1-5)，TTS 与全模态语音合成谱系见 [第 6 章 §6.1.2 / §6.4.3](../../../../chapters/06_tts-speech-generation.md)。
+> **Layer-2 反向章节索引**：本手册与正文双轨联动——ASR 谱系与多说话人转写见 [第 4 章 §4.1.5 / §4.4.3](../../../../chapters/04_asr-translation-speaker.md#sec-4-1-5)，TTS 与全模态语音合成谱系见 [第 5 章 §5.1.2 / §5.4.3](../../../../chapters/05_tts-speech-generation.md)。
 
 ---
 
@@ -157,7 +157,7 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
     return cross_attn(q, x_win, x_win).reshape(b, n_win, q.shape[-1])
 ```
 
-四套本地源码核验流式 ASR 仓库（含 2026 流式不确定等待策略 `X2Streaming-ASR` `arXiv:2609.08672` 对照）的架构特征汇总如下（详见[第 5 章图 28](../../../../figures/fig28_ch05_post_asr_stabilizer.png)与[图 105](../../../../figures/fig105_concept_rnnt_lattice_stabilizer.png)）：
+四套本地源码核验流式 ASR 仓库（含 2026 流式不确定等待策略 `X2Streaming-ASR` `arXiv:2609.08672` 对照）的架构特征汇总如下（详见[第 4 章图 28](../../../../figures/fig28_ch05_post_asr_stabilizer.png)与[图 105](../../../../figures/fig105_concept_rnnt_lattice_stabilizer.png)）：
 
 | 本地仓库 | 范式与核心源码文件 | 流式分块、端点与防闪烁机制 | 实测延迟与精度特征 |
 | :--- | :--- | :--- | :--- |
@@ -483,7 +483,7 @@ print(requests.post("http://localhost:8000/v1/chat/completions", json=payload, t
 
 按目标语种选模型，再固定设备和精度。例如 [TranscribePsy2](https://huggingface.co/blog/qvac/transcribepsy2) 的 0.6B 版覆盖 25 种欧洲语言，较小的 250M-EU-sub 版覆盖其中 8 种。先在共同语种上比较同设备的延迟与词错率，再评估缺少语种的代价。[Phonon](https://huggingface.co/blog/phonon-15-languages) 的端侧合成已扩至 15 种语言。识别器回转的词错率主要检查可懂度，表现力仍要靠同组听测。
 
-### 5.1 开源 ASR 2026 Pareto 前沿与说话人分离（第 5 章，`[B-官方文档与论文]`）
+### 5.1 开源 ASR 2026 Pareto 前沿与说话人分离（第 4 章，`[B-官方文档与论文]`）
 
 | 模型 / 仓库 | 官方源码与核验论文 | 代码许可 | 权重许可 | 关键架构、指标与商用准入提示 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -497,7 +497,7 @@ print(requests.post("http://localhost:8000/v1/chat/completions", json=payload, t
 | **Streaming Sortformer v2 / v2.1** | [NVIDIA/NeMo](https://github.com/NVIDIA/NeMo)<br>`arXiv:2507.18446`（基于 Granary `2505.13404` 生态） | Apache-2.0 | **v2: CC-BY-4.0**<br>**v2.1: NVIDIA Open Model Lic** | **重要纠偏**：v2 与 v2.1 均**允许商用**（仅离线 v1 `2409.06656` 为 CC-BY-NC-4.0）；流式分离 >200× RTFx |
 | **pyannote.audio & DiariZen & EEND** | [pyannote/pyannote-audio](https://github.com/pyannote/pyannote-audio)（`1911.01255`）<br>[BUTSpeechFIT/DiariZen](https://github.com/BUTSpeechFIT/DiariZen)（`2409.09408`） | MIT / Apache-2.0 | **pyannote 3.1: MIT**<br>**community-1: CC-BY-4.0** | **重要纠偏**：`pyannote 3.1` 与 `community-1` 仅 HF 门控而非 NC，均**可商用**；`DiariZen` 融合 WavLM 与 EEND（`1909.05952`） |
 
-### 5.2 全模态与音频理解/推理 LM 谱系（第 4、7、10、11 章，`[B-官方文档与论文]`）
+### 5.2 全模态与音频理解/推理 LM 谱系（第 6、7、10、11 章，`[B-官方文档与论文]`）
 
 | 模型 / 仓库 | 官方源码与核验论文 | 代码许可 | 权重许可 | 关键架构、指标与商用准入提示 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -509,7 +509,7 @@ print(requests.post("http://localhost:8000/v1/chat/completions", json=payload, t
 | **LFM2 / LFM2.5 / LFM3-Audio** | [Liquid4All/liquid-audio](https://github.com/Liquid4All/liquid-audio)<br>`arXiv:2511.23404` | LFM Open Lic v1.0 | **LFM Open Lic v1.0（10M USD 营收上限）** | 端侧门控短卷积 + GQA 交错 S2S（1.5B～2B + 74M `LiquidCodec`）；年营收 **$\le$ 10M USD** 免费商用，超额须商业授权 |
 | **Gemma 4（音频能力子集边界）** | [google-deepmind/gemma](https://github.com/google-deepmind/gemma)<br>`arXiv:2607.02770` | Apache-2.0 | **Apache-2.0** | **关键边界**：仅 **`E2B`、`E4B` 与 `12B Unified`（无编码器原生块）**支持原生音频输入；`26B-A4B` 与 `31B` 仅限图文视频，无音频能力 |
 
-### 5.3 TTS、语音转换、V2A 拟音与音乐生成旗舰（第 6、8 章，`[B-官方文档与论文]`）
+### 5.3 TTS、语音转换、V2A 拟音与音乐生成旗舰（第 5、8 章，`[B-官方文档与论文]`）
 
 | 模型 / 仓库 | 官方源码与核验论文 | 代码许可 | 权重许可 | 关键架构、指标与商用准入提示 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -541,8 +541,8 @@ print(requests.post("http://localhost:8000/v1/chat/completions", json=payload, t
 
 ### 延伸与关联导航
 
-- **[第 4 章：多流全模态统一架构](../../../../chapters/04_multistream-omni-architectures.md)**与**[第 5 章：流式 ASR、语音翻译与说话人日志](../../../../chapters/05_asr-translation-speaker.md)**：Thinker–Talker 与流式前端投影/稳定器衔接详见 [`fig28`](../../../../figures/fig28_ch05_post_asr_stabilizer.png) 与 [`fig105`](../../../../figures/fig105_concept_rnnt_lattice_stabilizer.png)。
-- **[第 6 章：神经 TTS、零样本克隆与流匹配](../../../../chapters/06_tts-speech-generation.md)**与**[第 8 章：音乐、音效与音视频生成及分离](../../../../chapters/08_music-sfx-av-generation.md)**：掩码 OT-CFM 与 Sway-CFG 采样路径见 [`fig147`](../../../../figures/fig147_concept_masked_otcfm_sway_cfg.png)。
+- **[第 6 章：多流全模态统一架构](../../../../chapters/06_multistream-omni-architectures.md)**与**[第 4 章：流式 ASR、语音翻译与说话人日志](../../../../chapters/04_asr-translation-speaker.md)**：Thinker–Talker 与流式前端投影/稳定器衔接详见 [`fig28`](../../../../figures/fig28_ch05_post_asr_stabilizer.png) 与 [`fig105`](../../../../figures/fig105_concept_rnnt_lattice_stabilizer.png)。
+- **[第 5 章：神经 TTS、零样本克隆与流匹配](../../../../chapters/05_tts-speech-generation.md)**与**[第 8 章：音乐、音效与音视频生成及分离](../../../../chapters/08_music-sfx-av-generation.md)**：掩码 OT-CFM 与 Sway-CFG 采样路径见 [`fig147`](../../../../figures/fig147_concept_masked_otcfm_sway_cfg.png)。
 - **[第 7 章：通用音频理解、推理与声音事件定位](../../../../chapters/07_audio-understanding-reasoning.md)**与**[第 16 章：连续潜空间与块扩散音频语言模型](../../../../chapters/16_continuous-and-diffusion-audio-lm.md)**：倒置扩展与 MGRD 见 [`fig111`](../../../../figures/fig111_concept_inverted_scaling_mgrd.png)，多声部计数盲区见 [`fig161`](../../../../figures/fig161_ch07_event_counting_polyphonic_blindspot.png)，块扩散 KV 掩码见 [`fig167`](../../../../figures/fig167_concept_block_diffusion_kv_masks.png)。
 
 ---

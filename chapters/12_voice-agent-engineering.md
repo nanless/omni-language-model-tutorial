@@ -19,7 +19,7 @@
 > 5. **多轮账单与自建算账（§12.4）**：这通 5 分钟 10 轮通话到底花多少钱？为何缓存失效会引发 $O(K^2)$ 复利暴涨 `3.52×`？月量跨过何种门槛才值得自建 H100？
 > 6. **百毫秒记忆与双声道取证（§12.5）**：下次来电如何在 `<100 ms` 记住旅客常飞偏好？线上被投诉卡顿，如何用双声道录音抓出服务端漏报的 `110 ms` 盲区？
 
-> **前置门槛与双轨阅读指引**：本章属于 **关卡 1A + 2b**，假定读者已掌握第 0 章基础信号处理与概率直觉，并按推荐因果路径 `Ch09 → Ch11 → Ch10 → Ch12`（或 Track A 的 `Ch11 → Ch12`）掌握第 4 章全模态主干与第 11 章全双工轮次概念。正文采用双轨编排：**§12.1～§12.4**（跳过进阶小节）为生产上线必修主干，首遍阅读可跳过标有 `[★★ 进阶选读]` 的 **§12.1.3** 与 **§12.5**。建议先打开免安装的[浏览器实验室 4（全双工打断与延迟）](../assets/readme/lab/lab04_duplex_latency_bargein.html)直观感受延迟墙；本章纯 NumPy 算法核位于 [`latency_simulator.py`](../codes/chapters/ch12/core/latency_simulator.py) 与 [`turn_rollback_memory.py`](../codes/chapters/ch12/core/turn_rollback_memory.py)，18 道练习入口为 [`chapter12_experiments.py`](../codes/chapters/ch12/chapter12_experiments.py)，6 段失真试听由 [`generate_ch12_audio.py`](../codes/chapters/ch12/examples/generate_ch12_audio.py) 确定性生成；详细厂商 SKU 档案与源码剖析归口 [HB-04](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md) 与 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)，端到端 WebRTC + Remote MCP 实战见 [HB-07 实战一](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
+> **前置门槛与双轨阅读指引**：本章属于 **关卡 1A + 2b**，假定读者已掌握第 0 章基础信号处理与概率直觉，并按推荐因果路径 `Ch09 → Ch11 → Ch10 → Ch12`（或 Track A 的 `Ch11 → Ch12`）掌握第 6 章全模态主干与第 11 章全双工轮次概念。正文采用双轨编排：**§12.1～§12.4**（跳过进阶小节）为生产上线必修主干，首遍阅读可跳过标有 `[★★ 进阶选读]` 的 **§12.1.3** 与 **§12.5**。建议先打开免安装的[浏览器实验室 4（全双工打断与延迟）](../assets/readme/lab/lab04_duplex_latency_bargein.html)直观感受延迟墙；本章纯 NumPy 算法核位于 [`latency_simulator.py`](../codes/chapters/ch12/core/latency_simulator.py) 与 [`turn_rollback_memory.py`](../codes/chapters/ch12/core/turn_rollback_memory.py)，18 道练习入口为 [`chapter12_experiments.py`](../codes/chapters/ch12/chapter12_experiments.py)，6 段失真试听由 [`generate_ch12_audio.py`](../codes/chapters/ch12/examples/generate_ch12_audio.py) 确定性生成；详细厂商 SKU 档案与源码剖析归口 [HB-04](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md) 与 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)，端到端 WebRTC + Remote MCP 实战见 [HB-07 实战一](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
 
 > **最小操作指标盒（Voice Agent 延迟、打断与成本口径，完整评测框架见第 14 章）**
 >
@@ -52,7 +52,7 @@
 回到那通“改签明天上午十点航班”的客服来电——站在架构师位置，第一道决策就是选哪种拓扑来接这通电话。三种范式分别对应第 11 章 Lu 等人（2026，`arXiv:2606.19453`）全双工分级中的 L0 外置控制、L2/L3 原生双流与混合双脑，在**自然度、合规确定性、可观测性与单价**四维各自占优；详细商业 SKU 发布日程归档于 [`HB-04`](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md) 与 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)，此处聚焦三大恒久原型：
 
 1. **级联管线（`VAD/EOT → ASR → LLM → Chunker → TTS`）**：用显式文本边界把听、想、说完全解耦。比如旅客报出身份证号或机票订单号，文本边界天然适合做正则脱敏（**PII 个人敏感信息掩码**）和精确 JSON 函数调用，且每分钟文本推理极便宜。代价则是信息加工瓶颈导致笑声、焦急语调在转写后流失，且多跳串联带来较高延迟（典型 `510～850 ms`，投机优化后 `270～480 ms`；首音延迟简称 **TTFA**）。
-2. **原生语音到语音（Native S2S）**。模型可以直接接收并生成音频，例如 GPT-4o（`arXiv:2410.21276`）。选型时先问谁负责推理和工具调用。[GPT-Realtime-2.1](https://developers.openai.com/api/docs/models/gpt-realtime-2.1) 支持调节推理强度，可在语音交互中调用工具。[GPT-Live-1.1](https://developers.openai.com/api/docs/models/gpt-live-1.1) 可以边说边听，把复杂推理或工具任务委托给后端。前者按 token 计费，后者还要分别核算语音会话时长和后端用量。Moshi、PersonaPlex 与 Qwen3-Omni 的架构分别见第 11、4 章。
+2. **原生语音到语音（Native S2S）**。模型可以直接接收并生成音频，例如 GPT-4o（`arXiv:2410.21276`）。选型时先问谁负责推理和工具调用。[GPT-Realtime-2.1](https://developers.openai.com/api/docs/models/gpt-realtime-2.1) 支持调节推理强度，可在语音交互中调用工具。[GPT-Live-1.1](https://developers.openai.com/api/docs/models/gpt-live-1.1) 可以边说边听，把复杂推理或工具任务委托给后端。前者按 token 计费，后者还要分别核算语音会话时长和后端用量。Moshi、PersonaPlex 与 Qwen3-Omni 的架构分别见第 11、6 章。
 3. **混合双脑架构（Hybrid Dual-Brain）**：面对“既要像真人般 `200 ms` 自然打断，又要稳准调用航空改签 API”的复杂业务，这是当前最实用的折中路线——把实时听觉、打断与安抚垫话交给轻量**语音前脑**，把多步查库、合规校验与长程规划异步外派给强推理**文本后脑**。常见三种落地形态：前脑-主管委托（Chat-Supervisor）、原生听觉 + 文本护栏 + 流式 TTS，以及像 NVIDIA `NemotronLabs VoiceChat` 或下文深剖的 **`Gander`**（`arXiv:2609.08977`）那样原生分离快慢通道。
 
 `E12-01` 在三个教学配置中分别累加各跳中位数，得到 `785.0 ms`、`370.0 ms` 和 `295.0 ms`。最后一种配置的延迟预算比第一种低 `62.42%`。实际会话的中位数需要对每轮端到端延迟取分位数，计算方法见 §12.2。
@@ -320,7 +320,7 @@ $$P(\text{at least one tail hop}) = 1 - (1 - \alpha)^M \tag{12-5}$$
 
     即便虚警续说率升至 `25%`，系统仍能净赚 `120.0 ms`（算力倍率 `1.1625`）。由于文本 LLM 在级联账单中占比不足 2%，这是一笔性价比极高的“算力换时间”交易。
 
-2. **自适应首分句切分与有状态 TTS 延续**：流式 LLM 逐词吐出，流式 TTS 若按 1～2 词碎块立即合成会丢失句法韵律（语调僵硬断续），若死等整句（如 14 词）又平白多等数百毫秒。生产标准解法分三步：首先做上游文本卫生清洗（剥离 Markdown 并保护 `$4.50` 与 `Dr. Smith`，详见第 6 章）；其次执行 **首短分句 + 后续整句** 调度——首块仅攒 $N_1$ 词（如 4 词或首个逗号）立即触发 TTS，趁首块音频在扬声器播放的窗口 $T_{\mathrm{play},1} = N_1 / r_{\mathrm{spk}}$ 内并行生成并合成后续整句（只要第二块就绪时刻不晚于首块播完即可无缝衔接）：
+2. **自适应首分句切分与有状态 TTS 延续**：流式 LLM 逐词吐出，流式 TTS 若按 1～2 词碎块立即合成会丢失句法韵律（语调僵硬断续），若死等整句（如 14 词）又平白多等数百毫秒。生产标准解法分三步：首先做上游文本卫生清洗（剥离 Markdown 并保护 `$4.50` 与 `Dr. Smith`，详见第 5 章）；其次执行 **首短分句 + 后续整句** 调度——首块仅攒 $N_1$ 词（如 4 词或首个逗号）立即触发 TTS，趁首块音频在扬声器播放的窗口 $T_{\mathrm{play},1} = N_1 / r_{\mathrm{spk}}$ 内并行生成并合成后续整句（只要第二块就绪时刻不晚于首块播完即可无缝衔接）：
 
 $$\Delta L_{\mathrm{chunk}} = \frac{N_{\mathrm{sent}} - N_1}{r_{\mathrm{LLM}}}, \qquad T_{\mathrm{ready},2} \le \frac{N_1}{r_{\mathrm{spk}}} \tag{12-7}$$
 
@@ -757,7 +757,7 @@ $$\mathbb{E}\!\left[L_{\mathrm{mem,eff}}\right] = p_{\mathrm{hit}}\,\max\!\left(
 
 #### 声学说话人记忆与生物识别隐私红线
 
-除了记住“用户说过什么”，生产智能体还可以借助轻量零样本声纹提取器（如 ECAPA-TDNN、TitaNet 或 WeSpeaker，见第 5 章），在积累 `2.5～4.0 s` 干净近端语音后通过余弦匹配识别回头客或家庭共享音箱中的具体成员，进而自动加载其个性化记忆与语速设定。
+除了记住“用户说过什么”，生产智能体还可以借助轻量零样本声纹提取器（如 ECAPA-TDNN、TitaNet 或 WeSpeaker，见第 4 章），在积累 `2.5～4.0 s` 干净近端语音后通过余弦匹配识别回头客或家庭共享音箱中的具体成员，进而自动加载其个性化记忆与语速设定。
 
 然而，一旦从普通录音中提取用于唯一身份识别的声纹向量，音频在法律上即刻升级为 **受严厉监管的生物识别标识（Voiceprint）**。生产部署必须前置隐私设计（完整全球音频法规与水印治理剖析见第 17 章）：
 

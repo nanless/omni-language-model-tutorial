@@ -12,7 +12,7 @@ We address five foundational engineering questions that govern online throughput
 
 Second, why do omni models obey a three-subsystem heterogeneous quantization law? Finally, how do few-step flow distillation, dynamic pruning, and edge runtimes with sliding KV windows and RoPE suffix shifting sustain real-time dialogue within 12 GiB of RAM?
 
-> **Prerequisites & Dual-Track Reading Guide**: This chapter spans **Gate 1B + 2b + 3**. Readers should know Chapter 0's PCM quantization SQNR, KV-cache byte arithmetic, and 1D RoPE, plus OT-CFM straight-flow basics from [Chapter 6 §6.2](06_tts-speech-generation.md#sec-6-2) and Chapters 3–4's neural codecs and Thinker–Talker dual-system architectures. Under our dual-track layout, the **core track** covers §13.1–§13.3 and §13.5–§13.6; on a first pass you may skip the `[★★ Advanced]` sections (§13.4 on few-step flow-matching distillation and long-audio dynamic compute, plus second-order Hessian sensitivity at the end of §13.3.1). The three pure-NumPy, zero-GPU kernels reside in [`kv_cache_vram.py`](../codes/chapters/ch13/core/kv_cache_vram.py), [`hetero_quantization.py`](../codes/chapters/ch13/core/hetero_quantization.py), and [`consistency_pruning_toy.py`](../codes/chapters/ch13/core/consistency_pruning_toy.py), with all 18 exercises in [`chapter13_experiments.py`](../codes/chapters/ch13/chapter13_experiments.py).
+> **Prerequisites & Dual-Track Reading Guide**: This chapter spans **Gate 1B + 2b + 3**. Readers should know Chapter 0's PCM quantization SQNR, KV-cache byte arithmetic, and 1D RoPE, plus OT-CFM straight-flow basics from [Chapter 5 §5.2](05_tts-speech-generation.md#sec-5-2) and Chapters 3–4's neural codecs and Thinker–Talker dual-system architectures. Under our dual-track layout, the **core track** covers §13.1–§13.3 and §13.5–§13.6; on a first pass you may skip the `[★★ Advanced]` sections (§13.4 on few-step flow-matching distillation and long-audio dynamic compute, plus second-order Hessian sensitivity at the end of §13.3.1). The three pure-NumPy, zero-GPU kernels reside in [`kv_cache_vram.py`](../codes/chapters/ch13/core/kv_cache_vram.py), [`hetero_quantization.py`](../codes/chapters/ch13/core/hetero_quantization.py), and [`consistency_pruning_toy.py`](../codes/chapters/ch13/core/consistency_pruning_toy.py), with all 18 exercises in [`chapter13_experiments.py`](../codes/chapters/ch13/chapter13_experiments.py).
 >
 > **🧪 Interactive Companion Lab (Recommended While Reading)**: This chapter pairs directly with the zero-install offline browser lab [**Lab 6: Heterogeneous Quantization Vocoder Audition & VRAM Concurrency Calculator**](../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en). Select a model and subsystem precisions in tab 6A. Read VRAM use and estimated concurrency as outputs. Lower the volume before trying the INT4 vocoder.
 
@@ -132,7 +132,7 @@ Read **Figure 59** in three steps—single-layer bottleneck on the left, concurr
 
 ### 13.1.3 Dual-Stream Thinker–Talker GQA KV Cache and Audio Context Memory Ledger
 
-Production omni systems (such as Qwen2.5-Omni `arXiv:2503.20215`, Qwen3-Omni, and MiniCPM-o 4.5 from Chapter 4) do not maintain a single KV cache. Instead, they concurrently hold four heterogeneous stateful buffers: causal audio encoder ring/window caches, the global Thinker multimodal KV cache, the Talker acoustic autoregressive KV cache, and the streaming vocoder's latent sliding workspace.
+Production omni systems (such as Qwen2.5-Omni `arXiv:2503.20215`, Qwen3-Omni, and MiniCPM-o 4.5 from Chapter 6) do not maintain a single KV cache. Instead, they concurrently hold four heterogeneous stateful buffers: causal audio encoder ring/window caches, the global Thinker multimodal KV cache, the Talker acoustic autoregressive KV cache, and the streaming vocoder's latent sliding workspace.
 
 | Cache / State Component | Stored Content | Scaling with Call Duration | Key Production Serving Implication |
 |---|---|---|---|
@@ -141,7 +141,7 @@ Production omni systems (such as Qwen2.5-Omni `arXiv:2503.20215`, Qwen3-Omni, an
 | **Talker KV Cache** | Acoustic codebook autoregressive backbone (12.5–50 Hz) K/V tensors | $O(B \cdot S_{\mathrm{talk}})$ linear growth | Narrower hidden width but stepped every 20–80 ms; heavily dependent on CUDA Graphs |
 | **Depth / MTP State** | Intra-frame $Q$-layer residual codebook micro-step state (DepFormer / MTP) | $O(Q)$ reset every frame | Tiny memory footprint, yet sits on the innermost per-frame latency critical path |
 
-How can an architecture break this linear $O(B \cdot S_{\mathrm{think}})$ KV memory wall during 30–60 minute conversations? Closing the loop with [Eq. (4-30) and Figure 152 in Chapter 4 §4.4.3](04_multistream-omni-architectures.md#sec-4-4-3), a 32-layer, 8-KV-head ($d_k=128$) FP16 backbone uses $128\ \mathrm{KiB/tok}$, so 60 minutes of 12.5 Hz speech ($45{,}000$ tokens) requires $128\ \mathrm{KiB} \times 45{,}000 = \mathbf{5.493\ \mathrm{GiB}}$ under full GQA.
+How can an architecture break this linear $O(B \cdot S_{\mathrm{think}})$ KV memory wall during 30–60 minute conversations? Closing the loop with [Eq. (6-30) and Figure 152 in Chapter 6 §6.4.3](06_multistream-omni-architectures.md#sec-6-4-3), a 32-layer, 8-KV-head ($d_k=128$) FP16 backbone uses $128\ \mathrm{KiB/tok}$, so 60 minutes of 12.5 Hz speech ($45{,}000$ tokens) requires $128\ \mathrm{KiB} \times 45{,}000 = \mathbf{5.493\ \mathrm{GiB}}$ under full GQA.
 
 A **3:1 hybrid attention backbone** retains 8 GQA layers ($5.493 / 4 = \mathbf{1.373\ \mathrm{GiB}}$) plus 24 fixed $O(d_k d_v)$ Gated DeltaNet state matrices ($\approx 0.01\text{–}0.02\ \mathrm{GiB}$), totaling $\approx \mathbf{1.38\ \mathrm{GiB}}$ (**-75%**) and quadrupling single-GPU $C_{\max}^{\mathrm{VRAM}}$. **Failure boundary**: verbatim long-range recall still relies on the 1/4 GQA layers (growing linearly at 1/4 slope), and recurrent DeltaNet states cannot be prefix-evicted in place like sliding-window KV (§13.5.1) without state checkpointing.
 
@@ -199,7 +199,7 @@ Experiment `E13-04` exposes two pervasive engineering illusions:
 
 Against the original clock, chunks 3–5 are late by 40, 22 and 2 ms. A player that shifts later deadlines when it pauses stops once for 40 ms. A 40 ms buffer just suffices. At 45 ms both counts are zero with 5 ms to spare.
 
-Beyond Chapter 4's delay patterns, Depth Transformers, and Multi-Token Prediction (MTP), 2025–2026 decoding acceleration expanded to **Codec-Level Speculative Decoding**. Beginners often ask: why does verifying $K+1$ draft tokens in parallel cost roughly `1` target step instead of `K+1` steps?
+Beyond Chapter 6's delay patterns, Depth Transformers, and Multi-Token Prediction (MTP), 2025–2026 decoding acceleration expanded to **Codec-Level Speculative Decoding**. Beginners often ask: why does verifying $K+1$ draft tokens in parallel cost roughly `1` target step instead of `K+1` steps?
 
 The answer returns straight to §13.1.2's Roofline model: in the $B=1$ memory-bound regime ($I \approx 1 \ll 295$), raising parallel verification rows from $M=1$ to $M=5$ ($K=4$) still streams weights from HBM only once. Idle Tensor Cores compute all five passes almost for free—trading spare compute for fewer serial steps.
 
@@ -243,7 +243,7 @@ Cross-GPU disaggregation splits an omni pipeline into independently scaled stage
 
 By Little's Law and M/G/1 queuing stability (see [Appendix C §22.5](22_appendix-advanced-math.md#sec-22-5) for the general G/G/1 derivation), each stage pool must satisfy $N_s\mu_s > \lambda$, with queuing delay growing with $\frac{\rho_s}{1-\rho_s}$ and the service-time squared coefficient of variation $C_v^2$. Physically isolating high-variance `400 ms` Prefill bursts from `80 ms` Vocoder pools is therefore the queuing foundation for controlling p99 jitter.
 
-In decoupled dual-system models like Qwen2.5/3-Omni (Chapter 4), the Thinker sends the Talker **high-dimensional continuous hidden states** $\mathbf{h}_t \in \mathbb{R}^{d_{\mathrm{think}}}$ carrying prosody, emphasis, and emotion. At batch size $B$, sync rate $f_r$, width $d_{\mathrm{think}}$, and byte width $b_h$, hidden-state bandwidth relative to a baseline of 4-byte integer token IDs is:
+In decoupled dual-system models like Qwen2.5/3-Omni (Chapter 6), the Thinker sends the Talker **high-dimensional continuous hidden states** $\mathbf{h}_t \in \mathbb{R}^{d_{\mathrm{think}}}$ carrying prosody, emphasis, and emotion. At batch size $B$, sync rate $f_r$, width $d_{\mathrm{think}}$, and byte width $b_h$, hidden-state bandwidth relative to a baseline of 4-byte integer token IDs is:
 
 $$\mathrm{BW}_{\mathrm{hid}} = B \cdot f_r \cdot d_{\mathrm{think}} \cdot b_h, \qquad \frac{\mathrm{BW}_{\mathrm{hid}}}{\mathrm{BW}_{\mathrm{id}}} = \frac{d_{\mathrm{think}} \cdot b_h}{4} \tag{13-7}$$
 

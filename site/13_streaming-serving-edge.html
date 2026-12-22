@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="a8cc62fd3719">
+<meta name="tutorial-source-digest" content="4d2739a44eb6">
 <title>第 13 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -771,28 +771,28 @@ window.MathJax = {
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
-<div class="nav-part">导读与预备</div><ul class="nav-list">
+<div class="nav-part">第 0 部分 · 零 GPU 入门与全景导览</div><ul class="nav-list">
 <li><a href="index.html">导读与导航</a>
 </li>
-<li><a href="00a_quickstart.html">入门前哨 · 15 分钟零 GPU 上手</a>
-</li>
-<li><a href="00_math-foundations.html">第 0 章 · 全书数学、信号与深度学习预备</a>
+<li><a href="00a_quickstart.html">入门前哨 · 15 分钟零 GPU 听觉与延迟体验</a>
 </li>
 </ul>
-<div class="nav-part">第一部分 · 底层原理与核心架构</div><ul class="nav-list">
-<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：问题定义与六大范式</a>
+<div class="nav-part">第一部分 · 信号数学基石、问题定义与音频表征</div><ul class="nav-list">
+<li><a href="00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a>
+</li>
+<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a>
 </li>
 <li><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
 </li>
 <li><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
 </li>
-<li><a href="04_multistream-omni-architectures.html">第 4 章 · 多流自回归与全模态主干架构</a>
-</li>
 </ul>
-<div class="nav-part">第二部分 · 核心任务体系</div><ul class="nav-list">
-<li><a href="05_asr-translation-speaker.html">第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+<div class="nav-part">第二部分 · 单流听觉与发声能力到全模态多流主干</div><ul class="nav-list">
+<li><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
 </li>
-<li><a href="06_tts-speech-generation.html">第 6 章 · 语音合成、零样本克隆与对话式发声</a>
+<li><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>
+</li>
+<li><a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>
 </li>
 <li><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
 </li>
@@ -887,7 +887,6 @@ window.MathJax = {
   <div class="page-col">
   <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><a class="topnav-link" href="index.html#course-three-tracks"><span>三轨入口</span></a><a class="topnav-link" href="00a_quickstart.html"><span>15min 上手</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="实战研究手册菜单"><span>实战手册 (HB-00–07)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">源码与 GPU 复现研究手册总索引</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="免安装浏览器实验室菜单"><span>浏览器实验 (Lab 1–6)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel 谱与 RVQ 比特率失真实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">多流延迟模式与 3D TMRoPE 时空同步实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM 流匹配、CFG 与少步蒸馏实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">全双工打断、回馈词与 V2V 延迟瀑布实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">异构量化、显存预算与 FOA 空间坍缩实验室</span></a></div></details><a class="topnav-link" href="../docs/glossary.md"><span>术语表</span></a></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索 (快捷键 / 或 Ctrl+K)" aria-haspopup="dialog"><span>全文搜索</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/13_streaming-serving-edge.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
-    
     <nav class="breadcrumb" aria-label="当前位置">
       <span><a href="index.html">首页</a> / 第 13 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</span>
       <span class="lang-pill">
@@ -900,7 +899,7 @@ window.MathJax = {
 <p>一台标称近千 TFLOPS 算力的 H100 显卡，运行一个 70 亿参数的全模态语音模型，在单路实时对话中往往只用到不到百分之一的矩阵计算单元；而一旦并发路数抬高，显存带宽与声码器排队抖动会迅速把首包音频延迟推过两百毫秒的人类交互红线。反过来，如果把同一个模型直接搬到笔记本或手机上，粗暴套用全模型 4-bit 量化虽然省下了显存，却会让合成人声瞬间出现刺耳的金属滋滋声，甚至在文本指标看似毫无波动的情况下悄然抹杀情感识别能力。</p>
 <p>前面十二章已经完整打通了全模态与语音语言模型的表征、架构、核心任务、数据工程与预训练、微调与强化学习、全双工对话及 Voice Agent 系统工程。本章进入第三部分的系统落地攻坚篇——<strong>流式推理引擎、少步蒸馏、异构量化与端侧部署</strong>，系统回答五个决定线上吞吐、延迟与端侧可用性的底层工程问题：流式音频解码为何受制于 HBM 带宽墙而非算力墙、生产级解耦引擎与单卡 SM 空间切分如何压住尾延迟、为何全模态模型必须服从“三子系统异构量化铁律”、少步流匹配蒸馏与长音频动态剪枝如何成倍削减计算，以及端侧全模态运行时如何借滑窗 KV 与 RoPE 后缀平移在 12 GiB 内存内实现持续实时交互。</p>
 <blockquote>
-<p><strong>前置门槛与双轨阅读指引</strong>：本章跨越 <strong>关卡 1B + 2b + 3（Gate 1B+2b+3）</strong>，默认读者已掌握第 0 章的 PCM 量化信噪比、KV 缓存字节算术与 1D RoPE，以及<a href="06_tts-speech-generation.html#sec-6-2">第 6 章 §6.2</a> 的 OT-CFM 直线流基础，并了解第 3～4 章的神经编解码器与 Thinker–Talker 双系统架构。正文采用双轨编排：<strong>核心主干</strong>涵盖 §13.1～§13.3 与 §13.5～§13.6，首遍阅读可跳过标有 <code>[★★ 进阶选读]</code> 的 §13.4 少步流匹配蒸馏与长音频动态计算以及 §13.3.1 末的二阶 Hessian 量化灵敏度。本章三个纯 NumPy 零 GPU 算法核位于 <a href="../codes/chapters/ch13/core/kv_cache_vram.py"><code>kv_cache_vram.py</code></a>、<a href="../codes/chapters/ch13/core/hetero_quantization.py"><code>hetero_quantization.py</code></a> 与 <a href="../codes/chapters/ch13/core/consistency_pruning_toy.py"><code>consistency_pruning_toy.py</code></a>，18 道练习入口为 <a href="../codes/chapters/ch13/chapter13_experiments.py"><code>chapter13_experiments.py</code></a>。</p>
+<p><strong>前置门槛与双轨阅读指引</strong>：本章跨越 <strong>关卡 1B + 2b + 3（Gate 1B+2b+3）</strong>，默认读者已掌握第 0 章的 PCM 量化信噪比、KV 缓存字节算术与 1D RoPE，以及<a href="05_tts-speech-generation.html#sec-5-2">第 5 章 §5.2</a> 的 OT-CFM 直线流基础，并了解第 3～4 章的神经编解码器与 Thinker–Talker 双系统架构。正文采用双轨编排：<strong>核心主干</strong>涵盖 §13.1～§13.3 与 §13.5～§13.6，首遍阅读可跳过标有 <code>[★★ 进阶选读]</code> 的 §13.4 少步流匹配蒸馏与长音频动态计算以及 §13.3.1 末的二阶 Hessian 量化灵敏度。本章三个纯 NumPy 零 GPU 算法核位于 <a href="../codes/chapters/ch13/core/kv_cache_vram.py"><code>kv_cache_vram.py</code></a>、<a href="../codes/chapters/ch13/core/hetero_quantization.py"><code>hetero_quantization.py</code></a> 与 <a href="../codes/chapters/ch13/core/consistency_pruning_toy.py"><code>consistency_pruning_toy.py</code></a>，18 道练习入口为 <a href="../codes/chapters/ch13/chapter13_experiments.py"><code>chapter13_experiments.py</code></a>。</p>
 <p><strong>🧪 配套交互实验室（强烈推荐边读边试）</strong>：本章与全书专属的浏览器零安装实验室 <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><strong>Lab 6：异构量化声码器试听与显存并发计算器</strong></a>。在面板 A 切换模型与各子系统精度，读取显存占用和估算并发路数。并发是计算结果。请调低音量，再试听声码器 INT4 的反例。</p>
 <p><strong>初学者四格直觉速览卡（读本章前先建立四把标尺，完整评测规范见第 14 章）</strong></p>
 <ul>
@@ -1077,7 +1076,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<p>如果对话长达 30～60 分钟，如何从架构根源打破上述 $O(B \cdot S_{\mathrm{think}})$ 的线性 KV 显存墙？这里与 <a href="04_multistream-omni-architectures.html#sec-4-4-3">第 4 章 §4.4.3 式 (4-30) 及图 152</a> 形成闭环：对 32 层、8 KV 头、$d_k=128$ 的 FP16 主干，单 token 占 $128\ \mathrm{KiB}$，60 分钟 12.5 Hz 语音（45,000 token）全 GQA 需 $128\ \mathrm{KiB} \times 45{,}000 = \mathbf{5.493\ \mathrm{GiB}}$。</p>
+<p>如果对话长达 30～60 分钟，如何从架构根源打破上述 $O(B \cdot S_{\mathrm{think}})$ 的线性 KV 显存墙？这里与 <a href="06_multistream-omni-architectures.html#sec-6-4-3">第 6 章 §6.4.3 式 (6-30) 及图 152</a> 形成闭环：对 32 层、8 KV 头、$d_k=128$ 的 FP16 主干，单 token 占 $128\ \mathrm{KiB}$，60 分钟 12.5 Hz 语音（45,000 token）全 GQA 需 $128\ \mathrm{KiB} \times 45{,}000 = \mathbf{5.493\ \mathrm{GiB}}$。</p>
 <p>改用 <strong>3:1 混合注意力骨干</strong>后，仅留 8 层标准 GQA（$5.493 / 4 = \mathbf{1.373\ \mathrm{GiB}}$），其余 24 层改为固定 $O(d_k d_v)$ 尺寸的 Gated DeltaNet 状态矩阵（合计仅约 $0.01\text{–}0.02\ \mathrm{GiB}$），总状态压至约 <strong><code>1.38 GiB</code></strong>（<strong>-75%</strong>），使长对话 $C_{\max}^{\mathrm{VRAM}}$ 翻 4 倍。其失效边界在于：逐字长程回溯仍依赖 1/4 GQA 层并按 1/4 斜率线性增长，且循环 DeltaNet 状态无法像 §13.5.1 滑窗 KV 那样原地驱逐前缀，须借助状态检查点才能回滚。</p>
 <p>按照全局符号 <code>N4</code>（双系统上标 $^{\mathrm{think}}, ^{\mathrm{talk}}$）与 <code>N7</code>（严格二进制 <code>MiB</code>/<code>GiB</code>），服务 $B$ 路并发会话的总显存需求可精确展开为六项之和：</p>
 <p id="eq-13-4" class="equation-anchor">$$\begin{aligned}
@@ -1191,7 +1190,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </tbody>
 </table></div>
 <p>对照原时钟，第 3～5 块分别迟到 40、22、2 ms。若播放器遇缺块就等待并把后续时限一起顺延，只暂停一次共 40 ms。预缓冲 40 ms 恰好消除迟到，示例取 45 ms，额外留出 5 ms，两种计数均为零。</p>
-<p>除第 4 章的延迟模式、Depth Transformer 与多 token 预测（MTP）外，2025～2026 年的解码加速前沿延伸到了<strong>编解码器级投机解码（Codec-Level Speculative Decoding）</strong>。初学者常疑惑：“主模型一次性校验 $K+1$ 个候选 token，为何在耗时上只算 <code>1</code> 步而不是 <code>K+1</code> 步？”</p>
+<p>除第 6 章的延迟模式、Depth Transformer 与多 token 预测（MTP）外，2025～2026 年的解码加速前沿延伸到了<strong>编解码器级投机解码（Codec-Level Speculative Decoding）</strong>。初学者常疑惑：“主模型一次性校验 $K+1$ 个候选 token，为何在耗时上只算 <code>1</code> 步而不是 <code>K+1</code> 步？”</p>
 <p>答案正好回扣 §13.1.2 的 Roofline 模型：在 $B=1$ 带宽受限区（$I \approx 1 \ll 295$），把单步校验数从 $M=1$ 提到 $M=5$（$K=4$），权重依然只从 HBM 搬运一次，空转的 Tensor Core 顺手算完 5 个并行前向，耗时几乎与 1 步持平。这就是投机解码“借空闲算力换串行步数”的物理根源。</p>
 <p>设轻量草稿模型连续猜测 $K$ 个 token，单步草稿成本为主模型单步的 $\gamma$ 倍（如 $\gamma = 0.12$），目标模型并行一次校验的几何逐词接受率为 $\alpha \in [0, 1)$，则单次校验期望接收 token 数与有效提速比为：</p>
 <p id="eq-13-6" class="equation-anchor">$$\mathbb{E}\bigl[L_{\mathrm{acc}}\bigr] = \sum_{j=0}^{K}\alpha^j = \frac{1 - \alpha^{K+1}}{1 - \alpha}, \qquad S_{\mathrm{spec}}(\alpha, K, \gamma) = \frac{\mathbb{E}\bigl[L_{\mathrm{acc}}\bigr]}{1 + K\gamma} \tag{13-6}$$</p>
@@ -1216,7 +1215,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <h3 id="sec-13-2-2">13.2.2 跨卡阶段解耦：<code>vLLM-Omni</code>、<code>SGLang-Omni</code> 与 <code>TRT-LLM + Triton</code></h3>
 <p>跨卡解耦将全模态推理拆成独立扩缩容的阶段副本池，各阶段按自身计算瓶颈匹配最合适的并行策略与卡数，但同时也引入了一项纯文本引擎从未面对的跨阶段通信难题。</p>
 <p>按利特尔定律与 M/G/1 排队模型（一般 G/G/1 推导见<a href="22_appendix-advanced-math.html#sec-22-5">附录 C §22.5</a>），各阶段副本数 $N_s$ 与单副本服务率 $\mu_s$ 须满足稳态条件 $N_s \mu_s > \lambda$，排队等待时间随利用率 $\rho_s = \lambda/(N_s\mu_s)$ 按 $\frac{\rho_s}{1-\rho_s}$ 及服务时间变异系数平方 $C_v^2$ 急剧放大；将高方差 <code>400 ms</code> Prefill 突发与 <code>80 ms</code> 声码器池物理隔离，正是压住 p99 抖动的排队论根基。</p>
-<p>在第 4 章介绍的 Qwen2.5/3-Omni 等解耦双系统模型中，Thinker 传给 Talker 的不只是 4 字节的整数 token ID，而是保留了语调、重音与情绪线索的<strong>高维连续隐状态向量</strong> $\mathbf{h}_t \in \mathbb{R}^{d_{\mathrm{think}}}$。对并发路数 $B$、音频/文本同步速率 $f_r$、隐藏维 $d_{\mathrm{think}}$、字节宽 $b_h$ 的集群，跨阶段隐状态带宽与离散 token ID 带宽之比为：</p>
+<p>在第 6 章介绍的 Qwen2.5/3-Omni 等解耦双系统模型中，Thinker 传给 Talker 的不只是 4 字节的整数 token ID，而是保留了语调、重音与情绪线索的<strong>高维连续隐状态向量</strong> $\mathbf{h}_t \in \mathbb{R}^{d_{\mathrm{think}}}$。对并发路数 $B$、音频/文本同步速率 $f_r$、隐藏维 $d_{\mathrm{think}}$、字节宽 $b_h$ 的集群，跨阶段隐状态带宽与离散 token ID 带宽之比为：</p>
 <p id="eq-13-7" class="equation-anchor">$$\mathrm{BW}_{\mathrm{hid}} = B \cdot f_r \cdot d_{\mathrm{think}} \cdot b_h, \qquad \frac{\mathrm{BW}_{\mathrm{hid}}}{\mathrm{BW}_{\mathrm{id}}} = \frac{d_{\mathrm{think}} \cdot b_h}{4} \tag{13-7}$$</p>
 <p>以 $d_{\mathrm{think}} = 4096$、FP16（$b_h = 2$）为例，实验 <code>E13-05</code> 核算该膨胀倍数为精确的 <strong><code>2048.0×</code></strong>。在 32 路 $12.5\ \mathrm{Hz}$ 并发下，隐状态带宽达 <code>3.277 MB/s</code> 而 token ID 仅 <code>1.6 KB/s</code>，高并发千路级与多模态视觉特征交接时会迅速升至 GB/s 量级，因此生产引擎必须采用零拷贝共享内存（SHM）、NVLink/NCCL 或 RDMA（NIXL / Mooncake）作为数据面通道，而非 JSON/HTTP 序列化。</p>
 <figure id="fig-125" class="book-figure"><a class="figure-original" href="../figures/fig125_concept_disaggregated_serving.png" title="点击查看原尺寸图"><img alt="图125 全模态多阶段解耦 Serving 与 VoxServe 单卡 H100 132 SM 空间切分拓扑" src="../figures/fig125_concept_disaggregated_serving.png" /></a><figcaption>图125 全模态多阶段解耦 Serving 与 VoxServe 单卡 H100 132 SM 空间切分拓扑</figcaption></figure>
@@ -2586,7 +2585,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
     <nav class="pager" aria-label="章节翻页"><a href="12_voice-agent-engineering.html">← 第 12 章 · 端到端 Voice Agent 系统工程与成本经济学</a><a href="14_evaluation-benchmarks-selection.html">第 14 章 · 数据集、定量榜单、评测红线与系统选型验收 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>a8cc62fd3719</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4d2739a44eb6</code></div>
     </footer>
   </main>
   </div>

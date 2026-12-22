@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="a8cc62fd3719">
+<meta name="tutorial-source-digest" content="4d2739a44eb6">
 <title>第 8 章 · 音乐、音效、原生音视频生成与指令分离 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -771,28 +771,28 @@ window.MathJax = {
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
-<div class="nav-part">导读与预备</div><ul class="nav-list">
+<div class="nav-part">第 0 部分 · 零 GPU 入门与全景导览</div><ul class="nav-list">
 <li><a href="index.html">导读与导航</a>
 </li>
-<li><a href="00a_quickstart.html">入门前哨 · 15 分钟零 GPU 上手</a>
-</li>
-<li><a href="00_math-foundations.html">第 0 章 · 全书数学、信号与深度学习预备</a>
+<li><a href="00a_quickstart.html">入门前哨 · 15 分钟零 GPU 听觉与延迟体验</a>
 </li>
 </ul>
-<div class="nav-part">第一部分 · 底层原理与核心架构</div><ul class="nav-list">
-<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：问题定义与六大范式</a>
+<div class="nav-part">第一部分 · 信号数学基石、问题定义与音频表征</div><ul class="nav-list">
+<li><a href="00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a>
+</li>
+<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a>
 </li>
 <li><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
 </li>
 <li><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
 </li>
-<li><a href="04_multistream-omni-architectures.html">第 4 章 · 多流自回归与全模态主干架构</a>
-</li>
 </ul>
-<div class="nav-part">第二部分 · 核心任务体系</div><ul class="nav-list">
-<li><a href="05_asr-translation-speaker.html">第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+<div class="nav-part">第二部分 · 单流听觉与发声能力到全模态多流主干</div><ul class="nav-list">
+<li><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
 </li>
-<li><a href="06_tts-speech-generation.html">第 6 章 · 语音合成、零样本克隆与对话式发声</a>
+<li><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>
+</li>
+<li><a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>
 </li>
 <li><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
 </li>
@@ -885,7 +885,6 @@ window.MathJax = {
   <div class="page-col">
   <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><a class="topnav-link" href="index.html#course-three-tracks"><span>三轨入口</span></a><a class="topnav-link" href="00a_quickstart.html"><span>15min 上手</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="实战研究手册菜单"><span>实战手册 (HB-00–07)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">源码与 GPU 复现研究手册总索引</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="免安装浏览器实验室菜单"><span>浏览器实验 (Lab 1–6)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel 谱与 RVQ 比特率失真实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">多流延迟模式与 3D TMRoPE 时空同步实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM 流匹配、CFG 与少步蒸馏实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">全双工打断、回馈词与 V2V 延迟瀑布实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">异构量化、显存预算与 FOA 空间坍缩实验室</span></a></div></details><a class="topnav-link" href="../docs/glossary.md"><span>术语表</span></a></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索 (快捷键 / 或 Ctrl+K)" aria-haspopup="dialog"><span>全文搜索</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/08_music-sfx-av-generation.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
-    
     <nav class="breadcrumb" aria-label="当前位置">
       <span><a href="index.html">首页</a> / 第 8 章 · 音乐、音效、原生音视频生成与指令分离</span>
       <span class="lang-pill">
@@ -898,7 +897,7 @@ window.MathJax = {
 <p>推开一扇虚拟录音棚的大门，你会立刻遭遇三类与纯语音截然不同的听觉任务：第一类是根据一句“暴雨夜中玻璃杯坠落瓷砖”生成逼真的宽带环境音效；第二类是把一段歌词与风格提示变成四分钟主歌副歌分明、人声与伴奏严丝合缝的完整立体声歌曲；第三类则是看着一段无声视频为其精准配出毫秒级贴合的拟音，或者像图像分割那样，只凭一句描述、一帧视觉掩码或几段时间戳，就把混音里的单一乐器干净地剥离出来。</p>
 <p>第 5～7 章聚焦于语音识别、语音合成与音频理解推理。本章进入第二部分的收官篇——<strong>音乐、音效、原生音视频生成与指令分离</strong>。全章围绕一条统一的技术主线展开：为什么 2024～2026 年的非语音生成系统几乎全部从 U-Net 潜扩散转向基于 <code>AdaLN-Zero</code> 与最优传输条件流匹配（OT-CFM）的扩散变换器（DiT），以及这一连续生成底座如何进一步扩展到多分钟全曲结构、原生音视频联合扩散与双轨混音一致性分离。</p>
 <blockquote>
-<p><strong>前置门槛与双轨阅读指引（首遍速通 vs. 二遍深挖）</strong>：本章属于 <strong>关卡 2b（Gate 2b）</strong>，默认读者已掌握<a href="00_math-foundations.html">第 0 章</a>的 STFT/梅尔谱与注意力/RoPE、<a href="06_tts-speech-generation.html#sec-6-2">第 6 章 §6.2</a> 的 OT-CFM 直线流、Euler/中点积分与 CFG 基础，并了解第 3 章的连续 VAE 与神经编解码器。全部 16 道零 GPU 纯 NumPy 验证实验位于 <a href="../codes/chapters/ch08/chapter08_experiments.py"><code>chapter08_experiments.py</code></a>。</p>
+<p><strong>前置门槛与双轨阅读指引（首遍速通 vs. 二遍深挖）</strong>：本章属于 <strong>关卡 2b（Gate 2b）</strong>，默认读者已掌握<a href="00_math-foundations.html">第 0 章</a>的 STFT/梅尔谱与注意力/RoPE、<a href="05_tts-speech-generation.html#sec-5-2">第 5 章 §5.2</a> 的 OT-CFM 直线流、Euler/中点积分与 CFG 基础，并了解第 3 章的连续 VAE 与神经编解码器。全部 16 道零 GPU 纯 NumPy 验证实验位于 <a href="../codes/chapters/ch08/chapter08_experiments.py"><code>chapter08_experiments.py</code></a>。</p>
 <ul>
 <li><strong>🌱 首遍主干必读</strong>：§8.1（DiT AdaLN-Zero、$v$-预测与 Dual-CFG）、§8.2.1～§8.2.2（长时音乐帧率预算与全曲架构收敛）、§8.3.1～§8.3.3（音画同步容差窗口与 MMAudio/JAVG）、§8.4.2～§8.4.3（SAM Audio 提示分离与 SI-SDR）。</li>
 <li><strong>🔬 二遍进阶与谱系选读</strong>：§8.2.3 <code>[★★ 进阶选读]</code> 符号对齐与混音母带、各节折叠的早期模型谱系，以及配套手册 <a href="research/02_asr_tts_and_omni_models.html">HB-02</a> / <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>。</li>
@@ -1035,7 +1034,7 @@ window.MathJax = {
 \end{aligned} \tag{8-4}$$</p>
 <p>对应训练目标为 $\mathcal{L}_{v\text{-LDM}}(\theta) = \mathbb{E}_{\tau,\mathbf{z}_0,\mathbf{z}_1}[\|\mathbf{v}_\theta(\mathbf{z}_\tau,\tau,\mathbf{c}) - \mathbf{v}_\tau\|_2^2]$。</p>
 <p><a class="eq-ref" href="#eq-8-3">式 (8-3)</a> 中，系数 $(\sigma_\tau,\alpha_\tau)$ 沿单位圆走过四分之一圈。潜空间中的轨迹由两个端点向量加权合成，只有它们相互正交且均为单位向量时才是同样的单位圆弧。逐项求导得到 $\dot{\mathbf{z}}_\tau = \tfrac{\pi}{2}(\cos(\tfrac{\pi}{2}\tau)\mathbf{z}_1 - \sin(\tfrac{\pi}{2}\tau)\mathbf{z}_0)$。</p>
-<p><strong>方案 B：最优传输条件流匹配（OT-CFM / Rectified Flow）</strong>。AudioBox、TangoFlux、MMAudio、ACE-Step 与 SAM Audio 等系统均采用此路线。如<a href="06_tts-speech-generation.html#sec-6-2">第 6 章 §6.2</a> 所示，OT-CFM 直接构造匀速直线插值与常速度目标：</p>
+<p><strong>方案 B：最优传输条件流匹配（OT-CFM / Rectified Flow）</strong>。AudioBox、TangoFlux、MMAudio、ACE-Step 与 SAM Audio 等系统均采用此路线。如<a href="05_tts-speech-generation.html#sec-5-2">第 5 章 §5.2</a> 所示，OT-CFM 直接构造匀速直线插值与常速度目标：</p>
 <p id="eq-8-5" class="equation-anchor">$$\mathbf{z}_\tau = (1 - \tau)\mathbf{z}_0 + \tau \mathbf{z}_1, \qquad \mathbf{u}_\tau(\mathbf{z}_\tau \mid \mathbf{z}_0, \mathbf{z}_1) = \mathbf{z}_1 - \mathbf{z}_0, \qquad \mathcal{L}_{\mathrm{CFM}}(\theta) = \mathbb{E}_{\tau,\mathbf{z}_0,\mathbf{z}_1}\!\Big[\big\|\mathbf{v}_\theta(\mathbf{z}_\tau, \tau, \mathbf{c}) - (\mathbf{z}_1 - \mathbf{z}_0)\big\|_2^2\Big] \tag{8-5}$$</p>
 <p>对起点与终点不同的路径，定义<strong>路径曲折度（Tortuosity）</strong> $\rho_{\mathrm{len}}$ 与 <strong>Rectified Flow 速度曲率泛函</strong> $S_{\mathrm{curv}}$。前者比较路程与直线距离，后者量化瞬时速度偏离平均速度的程度。若路径绕一圈回到起点，分母为零，曲折度无定义。</p>
 <p id="eq-8-6" class="equation-anchor">$$\rho_{\mathrm{len}} = \frac{\int_0^1 \|\dot{\mathbf{z}}_\tau\|_2\,\mathrm{d}\tau}{\|\mathbf{z}_1 - \mathbf{z}_0\|_2} \ge 1, \qquad S_{\mathrm{curv}} = \int_0^1 \big\|\dot{\mathbf{z}}_\tau - (\mathbf{z}_1 - \mathbf{z}_0)\big\|_2^2\,\mathrm{d}\tau \ge 0 \tag{8-6}$$</p>
@@ -1180,7 +1179,7 @@ window.MathJax = {
 <p id="eq-8-10" class="equation-anchor">$$L_{\mathrm{seq}} = D \cdot f_r \cdot Q_{\mathrm{eff}} \tag{8-10}$$</p>
 <p>代入四套主流音乐编解码帧率手算：</p>
 <ul>
-<li><strong>MusicGen（$50\ \mathrm{Hz} \times 4$ 码本）</strong>：$240 \times 50 \times 4 = 48{,}000$ 个码元（采用第 4 章延迟模式可将主干步数压至 $12{,}003$ 步）；</li>
+<li><strong>MusicGen（$50\ \mathrm{Hz} \times 4$ 码本）</strong>：$240 \times 50 \times 4 = 48{,}000$ 个码元（采用第 6 章延迟模式可将主干步数压至 $12{,}003$ 步）；</li>
 <li><strong>Stable Audio 2（$21.5\ \mathrm{Hz}$ 连续立体声 VAE）</strong>：$240 \times 21.5 = 5{,}160$ 帧；</li>
 <li><strong>HeartCodec（$12.5\ \mathrm{Hz}$ 低帧率高保真音乐编解码器）</strong>：$240 \times 12.5 = 3{,}000$ 帧；</li>
 <li><strong>DiffRhythm 2（$5\ \mathrm{Hz}$ 超压缩音乐 VAE）</strong>：$240 \times 5 = 1{,}200$ 帧，相较 MusicGen 码元总数缩减 $40\times$。</li>
@@ -1207,7 +1206,7 @@ window.MathJax = {
 <h4 id="h4-第一代奠基-器乐与可控条件-2023-2024">第一代奠基：器乐与可控条件（2023～2024）</h4>
 <ul>
 <li><strong>MusicLM</strong>（Google, <code>arXiv:2301.11325</code>）：沿袭 AudioLM 三级层次自回归框架，借助 <strong>MuLan</strong> 音乐-文本联合嵌入桥接 w2v-BERT 语义 token 与 24 kHz SoundStream 声学 token，开启了文本生成长程器乐的先河。</li>
-<li><strong>MusicGen 与 MAGNeT</strong>（Meta, <code>arXiv:2306.05284</code> / <code>arXiv:2401.04577</code>）：MusicGen 用单阶段 Transformer 建模 32 kHz、4 码本 EnCodec 序列并提出<strong>码本延迟模式</strong>（详见第 4 章 §4.1）与色度图旋律引导；同门 <strong>MAGNeT</strong> 改用单阶段非自回归掩码预测，成为迈向并行扩散/流匹配的过渡桥梁。</li>
+<li><strong>MusicGen 与 MAGNeT</strong>（Meta, <code>arXiv:2306.05284</code> / <code>arXiv:2401.04577</code>）：MusicGen 用单阶段 Transformer 建模 32 kHz、4 码本 EnCodec 序列并提出<strong>码本延迟模式</strong>（详见第 6 章 §6.1）与色度图旋律引导；同门 <strong>MAGNeT</strong> 改用单阶段非自回归掩码预测，成为迈向并行扩散/流匹配的过渡桥梁。</li>
 <li><strong>JASCO</strong>（Meta, <code>arXiv:2406.10970</code>）与 <strong>Stable Audio 2</strong>（Stability AI, <code>arXiv:2404.10301</code>）：JASCO 在连续 EnCodec 潜空间用 CFM 联合注入和弦、旋律与鼓点轨道；Stable Audio 2 在 $21.5\ \mathrm{Hz}$ 的 VAE 潜序列上用带时长条件的 DiT 生成立体声音乐，最长 4 分 45 秒。</li>
 </ul>
 <h4 id="h4-第二代全曲浪潮-一个解剖锚点看懂混合-lm-dit-2025-2026">第二代全曲浪潮：一个解剖锚点看懂混合 LM–DiT（2025～2026）</h4>
@@ -1715,7 +1714,7 @@ window.MathJax = {
 <p>实验 <code>E08-15</code> 在一段 $3.0\ \mathrm{s}$（$75$ 帧）的音频上对两段起止跨度 $[(0.4, 1.0), (1.8, 2.4)]\ \mathrm{s}$ 执行编码，精确激活 $30$ 帧 <code>+</code> 锚点（占比 $40.0\%$）；与双轨潜状态、混音及视觉通道拼接后，DiT 单帧入口宽度正好等于 <code>256 + 128 + 64 + 16 = 464</code>。</p>
 <h4 id="sec-3-4">3. 模型规格、时间调制与辅助声音事件检测（AED）对齐损失</h4>
 <blockquote>
-<p><strong>跨章缩写消歧（必读！）</strong>：本小节的 <strong><code>AED</code></strong> 是原论文使用的 <strong>Audio Event Detection（声音事件检测，与第 7 章 §7.1 所讲的声学事件检测 SED 同义）</strong>，用于识别每一帧里出现了什么声音事件；它<strong>完全不同于</strong>第 5 章 ASR 语境里的 <strong>Attention-based Encoder–Decoder（注意力编解码器，亦简称 AED）</strong>。初学者看到“冻结 AED 教师”时，切记把它读作“冻结的声音事件检测教师网络”，而非 Whisper 式转写编解码器。</p>
+<p><strong>跨章缩写消歧（必读！）</strong>：本小节的 <strong><code>AED</code></strong> 是原论文使用的 <strong>Audio Event Detection（声音事件检测，与第 7 章 §7.1 所讲的声学事件检测 SED 同义）</strong>，用于识别每一帧里出现了什么声音事件；它<strong>完全不同于</strong>第 4 章 ASR 语境里的 <strong>Attention-based Encoder–Decoder（注意力编解码器，亦简称 AED）</strong>。初学者看到“冻结 AED 教师”时，切记把它读作“冻结的声音事件检测教师网络”，而非 Whisper 式转写编解码器。</p>
 </blockquote>
 <p>SAM Audio 开源了三档流匹配 DiT 主干（仅计 DiT 参数，视觉提示用 <strong>PE</strong>，<code>PE-AV</code> 仅用于裁判 <code>SAJ</code>）：<strong><code>sam-audio-small</code></strong>（约 500M，12 层，隐藏维 <code>1536</code>，第 2 块对齐）、<strong><code>sam-audio-base</code></strong>（约 1B，16 层，隐藏维 <code>2048</code>，第 4 块对齐）与 <strong><code>sam-audio-large</code></strong>（约 3B，22 层，隐藏维 <code>2816</code>，第 6 块对齐）。据原论文 Table 8，三档隐藏维已公开，但注意力头数、$\lambda_{\mathrm{aux}}$ 与外部 AED 教师 checkpoint 仍未公开。</p>
 <p>架构细节上，DiT 使用共享 MLP 将流时间 $\tau \in [0, 1]$ 映射为全局调制向量，再叠加每层独立学习的深度偏置调制 AdaLN 与残差门控。训练损失将 OT-CFM 速度回归与早期中间层的冻结<strong>声音事件检测（AED / SED）教师表征对齐损失</strong>相加（与 §8.1.3 的 REPA 思想同源）：</p>
@@ -2461,7 +2460,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="07_audio-understanding-reasoning.html">← 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a><a href="09_data-engineering-and-multimodal-pretraining.html">第 9 章 · 音频数据工程、数据集治理与多模态预训练 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>a8cc62fd3719</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4d2739a44eb6</code></div>
     </footer>
   </main>
   </div>

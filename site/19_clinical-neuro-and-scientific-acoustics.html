@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="a8cc62fd3719">
+<meta name="tutorial-source-digest" content="4d2739a44eb6">
 <title>第 19 章 · 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -771,28 +771,28 @@ window.MathJax = {
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
-<div class="nav-part">导读与预备</div><ul class="nav-list">
+<div class="nav-part">第 0 部分 · 零 GPU 入门与全景导览</div><ul class="nav-list">
 <li><a href="index.html">导读与导航</a>
 </li>
-<li><a href="00a_quickstart.html">入门前哨 · 15 分钟零 GPU 上手</a>
-</li>
-<li><a href="00_math-foundations.html">第 0 章 · 全书数学、信号与深度学习预备</a>
+<li><a href="00a_quickstart.html">入门前哨 · 15 分钟零 GPU 听觉与延迟体验</a>
 </li>
 </ul>
-<div class="nav-part">第一部分 · 底层原理与核心架构</div><ul class="nav-list">
-<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：问题定义与六大范式</a>
+<div class="nav-part">第一部分 · 信号数学基石、问题定义与音频表征</div><ul class="nav-list">
+<li><a href="00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a>
+</li>
+<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a>
 </li>
 <li><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
 </li>
 <li><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
 </li>
-<li><a href="04_multistream-omni-architectures.html">第 4 章 · 多流自回归与全模态主干架构</a>
-</li>
 </ul>
-<div class="nav-part">第二部分 · 核心任务体系</div><ul class="nav-list">
-<li><a href="05_asr-translation-speaker.html">第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+<div class="nav-part">第二部分 · 单流听觉与发声能力到全模态多流主干</div><ul class="nav-list">
+<li><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
 </li>
-<li><a href="06_tts-speech-generation.html">第 6 章 · 语音合成、零样本克隆与对话式发声</a>
+<li><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>
+</li>
+<li><a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>
 </li>
 <li><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
 </li>
@@ -882,7 +882,6 @@ window.MathJax = {
   <div class="page-col">
   <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><a class="topnav-link" href="index.html#course-three-tracks"><span>三轨入口</span></a><a class="topnav-link" href="00a_quickstart.html"><span>15min 上手</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="实战研究手册菜单"><span>实战手册 (HB-00–07)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">源码与 GPU 复现研究手册总索引</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="免安装浏览器实验室菜单"><span>浏览器实验 (Lab 1–6)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel 谱与 RVQ 比特率失真实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">多流延迟模式与 3D TMRoPE 时空同步实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM 流匹配、CFG 与少步蒸馏实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">全双工打断、回馈词与 V2V 延迟瀑布实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">异构量化、显存预算与 FOA 空间坍缩实验室</span></a></div></details><a class="topnav-link" href="../docs/glossary.md"><span>术语表</span></a></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索 (快捷键 / 或 Ctrl+K)" aria-haspopup="dialog"><span>全文搜索</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/19_clinical-neuro-and-scientific-acoustics.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
-    
     <nav class="breadcrumb" aria-label="当前位置">
       <span><a href="index.html">首页</a> / 第 19 章 · 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</span>
       <span class="lang-pill">
@@ -894,7 +893,7 @@ window.MathJax = {
       <h1>第 19 章 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</h1>
 <blockquote>
 <p><strong>实战手册与互动实验联动</strong>：查阅 <a href="research/05_exercises_audio_and_labs.html">HB-05</a> 获取 <code>ch19</code> 临床与生物声学确定性 WAV 套件及纯 NumPy 核，在 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a> 核对领域数据集与合规条款；在 <a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1</a> 观察窄带与低比特率下共振峰及基频 <code>f0</code> 退化，在 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4</a> 对比构音障碍或口吃停顿与固定 VAD 过早截断。</p>
-<p><strong><code>[★★ 跨学科科学声学选修]</code> 与核心主线分工提示</strong>：原专题中的中文工程师核心必读模块——<strong>声调语言低码率 $f_0$ 坍塌与 <code>ToneUnit</code> 保调量化</strong>已前移归入 <strong><a href="03_neural-codecs-tokenizers.html#sec-3-3-4">第 3 章 §3.3.4</a></strong>（图 80，<code>E03-19..20</code>），<strong>中英句内语码转换 BPE 膨胀与帧级 LAL 对齐</strong>已前移归入 <strong><a href="05_asr-translation-speaker.html#sec-5-2-5">第 5 章 §5.2.5</a></strong>（图 80b，<code>E05-19..20</code>）。本章纯粹聚焦打破“流利青年成人空气可听语音”温室假设的<strong>三大跨学科科学声学前沿</strong>：（1）无障碍口吃/构音障碍与临床呼吸听诊去混杂；（2）侵入式皮层脑电（ECoG）与 SPARC 构音运动学神经语音假体；（3）高频鸟鸣超声生物声学与 DCASE 工业旋转轴承故障检测。</p>
+<p><strong><code>[★★ 跨学科科学声学选修]</code> 与核心主线分工提示</strong>：原专题中的中文工程师核心必读模块——<strong>声调语言低码率 $f_0$ 坍塌与 <code>ToneUnit</code> 保调量化</strong>已前移归入 <strong><a href="03_neural-codecs-tokenizers.html#sec-3-3-4">第 3 章 §3.3.4</a></strong>（图 80，<code>E03-19..20</code>），<strong>中英句内语码转换 BPE 膨胀与帧级 LAL 对齐</strong>已前移归入 <strong><a href="04_asr-translation-speaker.html#sec-4-2-5">第 4 章 §4.2.5</a></strong>（图 80b，<code>E04-19..20</code>）。本章纯粹聚焦打破“流利青年成人空气可听语音”温室假设的<strong>三大跨学科科学声学前沿</strong>：（1）无障碍口吃/构音障碍与临床呼吸听诊去混杂；（2）侵入式皮层脑电（ECoG）与 SPARC 构音运动学神经语音假体；（3）高频鸟鸣超声生物声学与 DCASE 工业旋转轴承故障检测。</p>
 </blockquote>
 <figure id="fig-138" class="book-figure"><a class="figure-original" href="../figures/fig138_concept_four_domain_shift_axes.png" title="点击查看原尺寸图"><img alt="图138 打破洁净成人语音 Tokenizer 归纳偏置的四条正交域偏移轴全景" src="../figures/fig138_concept_four_domain_shift_axes.png" /></a><figcaption>图138 打破洁净成人语音 Tokenizer 归纳偏置的四条正交域偏移轴全景</figcaption></figure>
 <p>读<a class="fig-ref" href="#fig-138">图 138</a> 把握跨学科声学迁移的物理诊断铁律：任何语音基础模型的跨界上限，取决于采样率 $f_s$、滤波频带、端点挂起窗与物理传感器载体是否同构——默认 <code>600 ms</code> VAD 会误截口吃静默阻塞，整句缓冲会令脑机语音失去对话交互感，未经抗混叠滤波就采样到 <code>8 kHz</code> 会让 <code>6.2 kHz</code> 鸟鸣折返，而 <code>16 kHz / 80-Mel</code> 前端的高频通道过宽，会模糊轴承调制边带。本章包含 11 道零 GPU 实验（<a href="../codes/chapters/ch19/chapter19_experiments.py"><code>chapter19_experiments.py</code></a>）与配套合成试听 WAV（<a href="../codes/chapters/ch19/examples/generate_ch19_audio.py"><code>generate_ch19_audio.py</code></a>）。</p>
@@ -1453,7 +1452,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <hr />
 <h2 id="sec-19-4">19.4 四轴域偏移失效边界总表与 11 道零 GPU 练习（E19-01 ～ E19-11）</h2>
 <h3 id="sec-19-4-1">19.4.1 全章域偏移工程选型与失效边界总表（轴二～轴四）</h3>
-<p>在动手运行本章全部 11 道零 GPU 实验之前，先用一张速查表收束轴二～轴四打破的洁净语音假设、一句话可证伪失效边界与经实证验证的工程对策（轴一声调基频与语码转换已移入第 3 章 §3.3.4 与第 5 章 §5.2.5）：</p>
+<p>在动手运行本章全部 11 道零 GPU 实验之前，先用一张速查表收束轴二～轴四打破的洁净语音假设、一句话可证伪失效边界与经实证验证的工程对策（轴一声调基频与语码转换已移入第 3 章 §3.3.4 与第 4 章 §4.2.5）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（域偏移轴 / 打破的洁净成人语音假设）"><table>
 <thead>
 <tr>
@@ -1949,7 +1948,7 @@ $$</p>
 </details>
 <hr />
 <h2 id="h2-延伸阅读与核心文献">延伸阅读与核心文献</h2>
-<p><em>注：条目 <code>#1–#17</code> 保留为已迁至第 3 章 §3.3.4 与第 5 章 §5.2.5 的轴一声调及语码转换背景文献，条目 <code>#18</code> 起对应本章轴二至轴四。</em></p>
+<p><em>注：条目 <code>#1–#17</code> 保留为已迁至第 3 章 §3.3.4 与第 4 章 §4.2.5 的轴一声调及语码转换背景文献，条目 <code>#18</code> 起对应本章轴二至轴四。</em></p>
 <ol>
 <li>Shen, G., Watkins, M., Alishahi, A., Bisazza, A., &amp; Chrupała, G. (2024). <em>Encoding of Lexical Tone in Self-Supervised Models of Spoken Language</em>. <code>arXiv:2403.16865</code>.</li>
 <li>Tao, D., Tan, D., Yeung, Y. T., Chen, X., &amp; Lee, T. (2024). <em>ToneUnit: A Speech Discretization Approach for Tonal Language Speech Synthesis</em>. <code>arXiv:2406.08989</code>.</li>
@@ -2000,7 +1999,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="18_embodied-av-avatars-gui-agents.html">← 第 18 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a><a href="20_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>a8cc62fd3719</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4d2739a44eb6</code></div>
     </footer>
   </main>
   </div>

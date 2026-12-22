@@ -16,9 +16,9 @@
 
 | 实战环节 | 串联章节与手册 | 验证核心原理 |
 | :--- | :--- | :--- |
-| **实战一 · 2.1–2.2** WebRTC + VAD/EOT + MCP | `Ch 00–02`、`Ch 05–06`、`Ch 11–12`、[HB-04](04_serving_edge_and_voice_agents.md) | 20 ms Opus/UDP 防队头阻塞；Smart-Turn 语义 EOT；非阻塞 MCP 心跳 |
+| **实战一 · 2.1–2.2** WebRTC + VAD/EOT + MCP | `Ch 00–02`、`Ch 04–05`、`Ch 11–12`、[HB-04](04_serving_edge_and_voice_agents.md) | 20 ms Opus/UDP 防队头阻塞；Smart-Turn 语义 EOT；非阻塞 MCP 心跳 |
 | **实战一 · 2.3–2.4** 回滚、AEC3 与取证 | `Ch 11–12`、`Ch 14`、`Ch 17`、`Ch 21` | `conversation.item.truncate` 同步已播毫秒；ERLE 查回声；防 $O(K^2)$ 账单 |
-| **实战二 · 3.1** 清洗、MinHash 与许可 | `Ch 02`、`Ch 05`、`Ch 9`、`Ch 14`、[HB-06](06_benchmarks_errata_and_licenses.md) | DNSMOS/SNR 拐点；声学 MinHash 防污；四层许可零 `NC`/`GPL-3.0` |
+| **实战二 · 3.1** 清洗、MinHash 与许可 | `Ch 02`、`Ch 04`、`Ch 9`、`Ch 14`、[HB-06](06_benchmarks_errata_and_licenses.md) | DNSMOS/SNR 拐点；声学 MinHash 防污；四层许可零 `NC`/`GPL-3.0` |
 | **实战二 · 3.2** `ms-swift` LoRA 回放 | `Ch 03–04`、`Ch 9`、`Ch 10`、[HB-03](03_training_sft_and_rl_recipes.md) | `ρ_txt ≈ 0.50` 帕累托膝点抑语音税；ZeRO-3 设 `ENABLE_AUDIO_OUTPUT=0` |
 | **实战二 · 3.3–3.4** 红线与云边部署 | `Ch 07–08`、`Ch 13–14`、`Ch 17`、`Ch 03 §3.3.4`、`Ch 19–21` | 词义盲点 SER 探针；声调 $f_0$ 与擦音；帧移 $\mathrm{RTF}_{\mathrm{hop}}$；FP8 与端侧 |
 

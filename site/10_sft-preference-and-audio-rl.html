@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="a8cc62fd3719">
+<meta name="tutorial-source-digest" content="4d2739a44eb6">
 <title>第 10 章 · 多模态微调、偏好优化与音频强化学习 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -771,28 +771,28 @@ window.MathJax = {
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
-<div class="nav-part">导读与预备</div><ul class="nav-list">
+<div class="nav-part">第 0 部分 · 零 GPU 入门与全景导览</div><ul class="nav-list">
 <li><a href="index.html">导读与导航</a>
 </li>
-<li><a href="00a_quickstart.html">入门前哨 · 15 分钟零 GPU 上手</a>
-</li>
-<li><a href="00_math-foundations.html">第 0 章 · 全书数学、信号与深度学习预备</a>
+<li><a href="00a_quickstart.html">入门前哨 · 15 分钟零 GPU 听觉与延迟体验</a>
 </li>
 </ul>
-<div class="nav-part">第一部分 · 底层原理与核心架构</div><ul class="nav-list">
-<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：问题定义与六大范式</a>
+<div class="nav-part">第一部分 · 信号数学基石、问题定义与音频表征</div><ul class="nav-list">
+<li><a href="00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a>
+</li>
+<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a>
 </li>
 <li><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
 </li>
 <li><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
 </li>
-<li><a href="04_multistream-omni-architectures.html">第 4 章 · 多流自回归与全模态主干架构</a>
-</li>
 </ul>
-<div class="nav-part">第二部分 · 核心任务体系</div><ul class="nav-list">
-<li><a href="05_asr-translation-speaker.html">第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+<div class="nav-part">第二部分 · 单流听觉与发声能力到全模态多流主干</div><ul class="nav-list">
+<li><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
 </li>
-<li><a href="06_tts-speech-generation.html">第 6 章 · 语音合成、零样本克隆与对话式发声</a>
+<li><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>
+</li>
+<li><a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>
 </li>
 <li><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
 </li>
@@ -887,7 +887,6 @@ window.MathJax = {
   <div class="page-col">
   <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><a class="topnav-link" href="index.html#course-three-tracks"><span>三轨入口</span></a><a class="topnav-link" href="00a_quickstart.html"><span>15min 上手</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="实战研究手册菜单"><span>实战手册 (HB-00–07)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">源码与 GPU 复现研究手册总索引</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="免安装浏览器实验室菜单"><span>浏览器实验 (Lab 1–6)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel 谱与 RVQ 比特率失真实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">多流延迟模式与 3D TMRoPE 时空同步实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM 流匹配、CFG 与少步蒸馏实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">全双工打断、回馈词与 V2V 延迟瀑布实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">异构量化、显存预算与 FOA 空间坍缩实验室</span></a></div></details><a class="topnav-link" href="../docs/glossary.md"><span>术语表</span></a></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索 (快捷键 / 或 Ctrl+K)" aria-haspopup="dialog"><span>全文搜索</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/10_sft-preference-and-audio-rl.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
-    
     <nav class="breadcrumb" aria-label="当前位置">
       <span><a href="index.html">首页</a> / 第 10 章 · 多模态微调、偏好优化与音频强化学习</span>
       <span class="lang-pill">
@@ -1164,7 +1163,7 @@ $$</p>
 </ol>
 </blockquote>
 <p>经过阶段 1～4 的监督训练后，语音合成与音频生成模型仍受困于自回归序列建模的顽疾——<strong>暴露偏差（Exposure Bias）</strong>。想象一条 25 Hz 的 TTS 语音流：训练期每一步教师强制都把完美的真实前序码本交到模型手里；到了推理期，只要第 12 帧不小心采样出一个略微走音的声学 token，模型在第 13～20 帧只能被迫在自己的错误前缀上继续接龙，微小误差像滚雪球一样放大成漏词、复读、难词崩坏或平淡机械腔。</p>
-<p>第 6 章 §6.5 与第 8 章 §8.1 已明确界定 TTS 与音效生成的四维可验证质量信号（可懂度、说话人相似度、自然度与副语言情感）。很多初学者翻开音频后训练文献，面对 DPO、SimPO、KTO、GRPO、GSPO、DiffRO、DAPO、Flow-GRPO、DuplexPO 与 MGRD 等十余个缩写，常误以为它们是十几套互不相干的数学体系。</p>
+<p>第 5 章 §5.5 与第 8 章 §8.1 已明确界定 TTS 与音效生成的四维可验证质量信号（可懂度、说话人相似度、自然度与副语言情感）。很多初学者翻开音频后训练文献，面对 DPO、SimPO、KTO、GRPO、GSPO、DiffRO、DAPO、Flow-GRPO、DuplexPO 与 MGRD 等十余个缩写，常误以为它们是十几套互不相干的数学体系。</p>
 <p>事实恰恰相反。<strong>在认识任何一个具体算法名字之前，你只需要先掌握一条统一的主音频强化学习方程</strong>。回想最朴素的 REINFORCE 策略梯度：让模型对音频提示 $x$ 生成回复 $y$，如果裁判给它打的相对优势 $A(x, y) > 0$（比平均水平更好），就沿 $+\nabla_\theta \ln \pi_\theta(y \mid x)$ 拉高这条轨迹的概率；如果 $A(x, y) \lt  0$，就拉低它的概率；为了防止模型学偏遗忘，再减去一项与冻结参考模型 $\pi_{\mathrm{ref}}$ 的 KL 锚定惩罚。</p>
 <p>把这一直觉写成一个带六枚可调旋钮的<strong>统一音频策略更新骨架</strong>（不额外编号，全章全部算法均可从该骨架特化得到）：</p>
 <p>$$
@@ -1333,7 +1332,7 @@ $$</p>
 <p>为何必须设 $\gamma > 0$？去掉 $\pi_{\mathrm{ref}}$ 后若取 $\gamma = 0$，只要胜者均对数似然仅微弱高出 <code>0.01</code>，边距即转正而衰减梯度，难以抵御解码噪声；$\gamma > 0$ 强制拉出至少 $\gamma / \beta_{\mathrm{SimPO}}$ 的逐 token 安全间隔。</p>
 <p>在实验 <code>E10-09</code> 中，对同一组时长相差两倍的音色对（160 token 胜出 vs 80 token 落败），取 $\beta_{\mathrm{SimPO}}=2.0, \gamma=0.3$ 时，SimPO 归一化奖励分别为 <code>-2.20</code> 与 <code>-2.70</code>，准确给出正向边距 <code>+0.20</code>（损失 <code>0.598139</code>）；将两段长度与对数似然同步放大两倍时，SimPO 损失变化误差为精确 <strong><code>0.0</code></strong>，严格满足长度缩放不变性。</p>
 <blockquote>
-<p><strong>SimPO 与同传论文的名称。</strong> SimPO（<code>arXiv:2405.14734</code>）是一种无参考模型的偏好优化方法。Tan 等人的同声传译论文第一版称为 <a href="https://arxiv.org/abs/2610.35042v1">SimPOTrans</a>，<a href="https://arxiv.org/abs/2610.35042v2">第二版</a>改名为 <strong>SimEvolve</strong>。该文通过两阶段强化学习将离线翻译模型适配到同传，详见第 5 章 §5.3.4。</p>
+<p><strong>SimPO 与同传论文的名称。</strong> SimPO（<code>arXiv:2405.14734</code>）是一种无参考模型的偏好优化方法。Tan 等人的同声传译论文第一版称为 <a href="https://arxiv.org/abs/2610.35042v1">SimPOTrans</a>，<a href="https://arxiv.org/abs/2610.35042v2">第二版</a>改名为 <strong>SimEvolve</strong>。该文通过两阶段强化学习将离线翻译模型适配到同传，详见第 4 章 §4.3.4。</p>
 </blockquote>
 <p>另一类音频工业痛点在于<strong>成对偏好难以齐备</strong>。线上语音客服或 TTS 生产日志里，工程师拥有海量单条二元反馈（例如用户点踩的错读音频或高分留存录音），却很难针对同一句话凑齐胜负两版音频。</p>
 <p><strong>卡尼曼-特沃斯基优化（KTO，Ethayarajh et al., <code>arXiv:2402.01306</code>）</strong> 借鉴行为经济学前景理论的<strong>损失厌恶（Loss Aversion）</strong>原理——人类对“听到一次刺耳破音”的厌恶远强于对“听到一次正常好声音”的喜悦——仅凭非成对二元标签 $(x, y, s \in \{+1, -1\})$ 即可对齐策略。</p>
@@ -1757,7 +1756,7 @@ $$</p>
 <figure id="fig-158" class="book-figure"><a class="figure-original" href="../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png" title="点击查看原尺寸图"><img alt="图158 GRPO、DAPO、SAPO 与 CISPO 梯度门控曲线及 Dr. GRPO 消除长错句惩罚稀释对比" src="../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png" /></a><figcaption>图158 GRPO、DAPO、SAPO 与 CISPO 梯度门控曲线及 Dr. GRPO 消除长错句惩罚稀释对比</figcaption></figure>
 <p><a class="fig-ref" href="#fig-158">图 158</a> 直观刻画了上述四项修正的代数差异：左栏 <code>(a)</code> 显示原版 GRPO 在 $\rho = 1.3$ 处梯度骤降归零，DAPO 将上界放宽至 <code>1.28</code>，SAPO 以连续软门控在 $\rho = 1.5$ 保留 <code>0.422</code> 衰减权重，而 CISPO 将比率权重封顶于 <code>1.28</code> 并始终保留 $\nabla\ln\pi_\theta$ 通道。右栏 <code>(b)</code> 对比了长度归一化效应：当错误回答由 40 增至 400 token 时，GRPO 逐句除以长度使单步负罚稀释 <code>10×</code>，而 Dr. GRPO 改用固定 $1/L_{\max}$（$L_{\max}=200$）彻底消除了这一刷长度漏洞。</p>
 <p><strong>二、连续流匹配与少步蒸馏 TTS 的在线强化学习</strong></p>
-<p>第 6 章的现代 TTS 与第 8 章的音效模型普遍采用连续时间最优传输流匹配（OT-CFM / Rectified Flow）。初学者常问：<strong>“为什么不能直接把 GRPO 套在流匹配 TTS 上？”</strong></p>
+<p>第 5 章的现代 TTS 与第 8 章的音效模型普遍采用连续时间最优传输流匹配（OT-CFM / Rectified Flow）。初学者常问：<strong>“为什么不能直接把 GRPO 套在流匹配 TTS 上？”</strong></p>
 <p>原因非常物理：标准流匹配推理走的是<strong>确定性常微分方程（ODE）</strong>——给定初始噪声 $\mathbf{x}_1$，每一步去噪后的下一个状态 $\mathbf{x}_{\tau-\Delta\tau}$ 唯一确定，条件分布退化成一个没有宽度的狄拉克 $\delta$ 尖峰！既没有随机探索多样性，也算不出有限的步级对数似然 $\ln \pi_\theta(\mathbf{x}_{\tau-\Delta\tau} \mid \mathbf{x}_\tau)$，策略梯度根本无从下手。2025 年的三项代表工作漂亮地打通了这条通道：</p>
 <ul>
 <li><strong>Flow-GRPO（Liu et al., <code>arXiv:2505.05470</code>）与 DanceGRPO（Xue et al., <code>arXiv:2505.07818</code>）</strong>：将确定性流匹配 ODE 改写为边际分布严格等价的反向随机微分方程（SDE），沿连续流时间 $\tau \in [0, 1]$ 每步注入微量高斯探索噪声 $\sigma_\tau d\bar{\mathbf{w}}_\tau$：</li>
@@ -2213,13 +2212,13 @@ $$</p>
 <td><strong>离线 TTS 与风格对话偏好对齐</strong></td>
 <td>SimPO（长短差异大/省显存）、KTO/TKTO（非成对日志）或 <code>UltraVoice</code> 风格对齐</td>
 <td>核对时长分布避免加速抢读；注意区分 SimPO 与同传强化学习 <code>SimEvolve</code>（初版名 <code>SimPOTrans</code>）</td>
-<td>第 6 章四维奖励接口</td>
+<td>第 5 章四维奖励接口</td>
 </tr>
 <tr>
 <td><strong>离散/连续流匹配 TTS 在线强化对齐</strong></td>
 <td>离散 token 选 <strong>DiffRO</strong>；连续流匹配选 <strong>Flow-GRPO / DanceGRPO / DMOSpeech 2</strong></td>
 <td>DiffRO 守 $T_g \in [0.5, 1.0]$；Flow-GRPO 控 SDE 噪声；抽检真实声码器防对抗</td>
-<td>第 3 章 FSQ/RVQ；第 6 章 CFM；<a href="22_appendix-advanced-math.html#sec-22-1">附录 C §22.1</a></td>
+<td>第 3 章 FSQ/RVQ；第 5 章 CFM；<a href="22_appendix-advanced-math.html#sec-22-1">附录 C §22.1</a></td>
 </tr>
 <tr>
 <td><strong>稠密/MoE 声学推理与全双工交互 RL</strong></td>
@@ -2953,7 +2952,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="09_data-engineering-and-multimodal-pretraining.html">← 第 9 章 · 音频数据工程、数据集治理与多模态预训练</a><a href="11_full-duplex-dialogue.html">第 11 章 · 全双工对话、轮次预测与自然打断 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>a8cc62fd3719</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4d2739a44eb6</code></div>
     </footer>
   </main>
   </div>

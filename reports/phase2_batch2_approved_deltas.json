@@ -1,0 +1,430 @@
+{
+  "batch": "phase2_batch2",
+  "baseline_commit": "2996be9d4a969bb37532578df87d506019e577e2",
+  "rationale": "Strict minimal Batch 2 renumbering delta lock: 0 equation deltas (549/549 conserved), 0 figure/report/stub/WAV/lockfile/catalog deltas, 14 exercise raw-chunk SHA-256 locks (6 bilingual multi-eq + 8 EN multi-eq/outer-paren equation-number citations; remaining 324/338 match 2996be9 normalizer bit-for-bit), 1 claim text_sha256 lock (aria-prefix) + 5 pure document-move claim seals, and 20 cross-reference-renumbered paper_readings row seals.",
+  "exercises": [
+    "e04-03",
+    "e04-04",
+    "e05-03",
+    "e05-05",
+    "e05-06",
+    "e05-17",
+    "e06-01",
+    "e06-03",
+    "e06-06",
+    "e06-09",
+    "e06-10",
+    "e06-13",
+    "e06-14",
+    "e06-15"
+  ],
+  "exercise_locks": {
+    "e04-03": {
+      "old_id": "e05-03",
+      "old_file": "05_asr-translation-speaker.md",
+      "new_file": "04_asr-translation-speaker.md",
+      "zh_raw_chunk_sha256": "97fe542efbab0caef8168bba2bdcb4c368fd64a5e99b7886d9a78f84e9986c1c",
+      "en_raw_chunk_sha256": "67efd10c664e23a30b47bc5645349950865e034a98e2ef12bff6115c02d2484a",
+      "reason": "Multi-equation citation renumber in ASR RNN-T exercise: 式 (5-3) 与 (5-4) / Eqs. (5-3) and (5-4) -> (4-3) and (4-4)"
+    },
+    "e04-04": {
+      "old_id": "e05-04",
+      "old_file": "05_asr-translation-speaker.md",
+      "new_file": "04_asr-translation-speaker.md",
+      "zh_raw_chunk_sha256": "6251133f63b3a86c13e4a50726ee5d3818781081695dae0e4f722cd8792e8c4d",
+      "en_raw_chunk_sha256": "b761c35ee1367e0e3d3c9f8241cfe4d108fafe24e92591ebc796f7311e6c2638",
+      "reason": "Multi-equation citation renumber in ASR TDT exercise: 式 (5-6) 与 (5-7) / Eqs. (5-6) and (5-7) -> (4-6) and (4-7)"
+    },
+    "e05-03": {
+      "old_id": "e06-03",
+      "old_file": "06_tts-speech-generation.md",
+      "new_file": "05_tts-speech-generation.md",
+      "zh_raw_chunk_sha256": "51ae748d2db56472b8acbc343e77d07da9523f8f606120e565258bcc1d502808",
+      "en_raw_chunk_sha256": "24df3e0f9e3a2bbf029c0bc2607c2de5baeab31c5e50ee87a347f01aef636880",
+      "reason": "Multi-equation range renumber in TTS prompt prefix exercise: 式 (6-1)～(6-3) / Eqs. (6-1)–(6-3) -> (5-1)–(5-3)"
+    },
+    "e05-05": {
+      "old_id": "e06-05",
+      "old_file": "06_tts-speech-generation.md",
+      "new_file": "05_tts-speech-generation.md",
+      "zh_raw_chunk_sha256": "af842bf5fa1f6f5b6f8c0017ebd4f1179880e17848b25f9b77df74f1a8e2b2ae",
+      "en_raw_chunk_sha256": "c1dd17229e91e9e4aa9ddc753268181dd2bc3721e78e0088eaf862d288c43e26",
+      "reason": "Multi-equation citation renumber in TTS masked OT-CFM exercise: 式 (6-8) 与 (6-10) / Eqs. (6-8) and (6-10) -> (5-8) and (5-10)"
+    },
+    "e05-06": {
+      "old_id": "e06-06",
+      "old_file": "06_tts-speech-generation.md",
+      "new_file": "05_tts-speech-generation.md",
+      "zh_raw_chunk_sha256": "df5e260c1b944c2d7ff59242b03f3cd21df9cf97487ae32e8c86878809efd2d1",
+      "en_raw_chunk_sha256": "2ea1d6f7907ea1ee0b01e080a5d893f13b033f1b3bfb2e3c9fc160a5c21eb3c1",
+      "reason": "Multi-equation citation/range renumber in TTS 2D formant flow exercise: 式 (6-11) 与 (6-12) / Eqs. (6-11)–(6-12) -> (5-11)–(5-12)"
+    },
+    "e05-17": {
+      "old_id": "e06-17",
+      "old_file": "06_tts-speech-generation.md",
+      "new_file": "05_tts-speech-generation.md",
+      "zh_raw_chunk_sha256": "05420446cfff78a8a49ecabbf9d0d52d517201f71d8b1417a9216806be182ab3",
+      "en_raw_chunk_sha256": "2d85862e1d43df8276bdfbcc140f48fcffe0b9d2c22ebb57b29a26c5a81126a0",
+      "reason": "Multi-equation range renumber in TTS CAPT GOP-SF exercise: 式 (6-23)～(6-24) / Eqs. (6-23)–(6-24) -> (5-23)–(5-24)"
+    },
+    "e06-01": {
+      "old_id": "e04-01",
+      "old_file": "04_multistream-omni-architectures.md",
+      "new_file": "06_multistream-omni-architectures.md",
+      "zh_raw_chunk_sha256": "f41f63292695065965d92718cdc9ec19b5bad61d54bed96729029d398cb83337",
+      "en_raw_chunk_sha256": "24dfb84d93a3cf14f6c12cc019c6be69f41c99c6e5e7808258870e680aca21c3",
+      "reason": "EN multi-equation list renumber in Multi-Stream factorizations exercise: Eqs. (4-2), (4-5), and (4-10) -> (6-2), (6-5), and (6-10)"
+    },
+    "e06-03": {
+      "old_id": "e04-03",
+      "old_file": "04_multistream-omni-architectures.md",
+      "new_file": "06_multistream-omni-architectures.md",
+      "zh_raw_chunk_sha256": "aaaed34369b64a038367cf58b850b00e12d1fd78308009fee8aec2643f5a095b",
+      "en_raw_chunk_sha256": "17aabfe67423014cfd553378c3bef7323e53617c02262f335bab8d13d2b38bf2",
+      "reason": "EN outer-paren single equation citation renumber: (Eq. 4-4) -> (Eq. 6-4)"
+    },
+    "e06-06": {
+      "old_id": "e04-06",
+      "old_file": "04_multistream-omni-architectures.md",
+      "new_file": "06_multistream-omni-architectures.md",
+      "zh_raw_chunk_sha256": "7be095b31ed9f6957dca3e5574140522d7387babbd8c8e3100359ceb5b44ba6e",
+      "en_raw_chunk_sha256": "4b5b920c28727bdf83a16a1ea74d4ff93bd3fc75e6ac8363577e2e11571d657e",
+      "reason": "EN multi-equation range renumber in GLM-4-Voice exercise: Eqs. (4-11)–(4-13) -> (6-11)–(6-13)"
+    },
+    "e06-09": {
+      "old_id": "e04-09",
+      "old_file": "04_multistream-omni-architectures.md",
+      "new_file": "06_multistream-omni-architectures.md",
+      "zh_raw_chunk_sha256": "cbe15ad27f616cff779497020c01c2ad9d74410b750abf058f99f30ce37f2494",
+      "en_raw_chunk_sha256": "3d76cecec68230a7369fee21386bbd2e9a2112adda874aedcd7da73ec5aeed75",
+      "reason": "EN outer-paren single equation citation renumber: (Eq. 4-18) -> (Eq. 6-18)"
+    },
+    "e06-10": {
+      "old_id": "e04-10",
+      "old_file": "04_multistream-omni-architectures.md",
+      "new_file": "06_multistream-omni-architectures.md",
+      "zh_raw_chunk_sha256": "98d86e0714a0e6de4b53d00632257aacf0ed34b5f6b7ffb0e584151c230d9f65",
+      "en_raw_chunk_sha256": "cab603efee80fdf45443ab4b5bdc921c0dc876ac15454215216106405f1a425c",
+      "reason": "EN outer-paren multi-equation range renumber in 3D TMRoPE exercise: (Eqs. 4-20–4-22) -> (Eqs. 6-20–6-22)"
+    },
+    "e06-13": {
+      "old_id": "e04-13",
+      "old_file": "04_multistream-omni-architectures.md",
+      "new_file": "06_multistream-omni-architectures.md",
+      "zh_raw_chunk_sha256": "4af16da1000e5492573896c555a6a92b6be86d401e9ec9b0236735921d3d040c",
+      "en_raw_chunk_sha256": "0c3532d28fb2a51d1abaf194bb1573ca3e83a06e95ca42b5d35cdb191516a573",
+      "reason": "EN multi-equation range renumber in Sparse MoE exercise: Eqs. (4-23)–(4-25) -> (6-23)–(6-25)"
+    },
+    "e06-14": {
+      "old_id": "e04-14",
+      "old_file": "04_multistream-omni-architectures.md",
+      "new_file": "06_multistream-omni-architectures.md",
+      "zh_raw_chunk_sha256": "f26708f4213a23d99654ff9af43e7be5f37dceb24f217556b018d01ef4e17d07",
+      "en_raw_chunk_sha256": "f09acd540046661d7b0a6623f4bfee98732a9a4c23a60778051e6305b8b2a1de",
+      "reason": "EN outer-paren single equation citation renumber: (Eq. 4-26) -> (Eq. 6-26)"
+    },
+    "e06-15": {
+      "old_id": "e04-15",
+      "old_file": "04_multistream-omni-architectures.md",
+      "new_file": "06_multistream-omni-architectures.md",
+      "zh_raw_chunk_sha256": "c21c8ac0017fb3c492955237e81031bc2d99ba1eac361e086c6c06d555b0a149",
+      "en_raw_chunk_sha256": "52723770a4b35ddf3f7edaeafcdc8db592dcd4c16797046277f80660d1b523bc",
+      "reason": "EN outer-paren single equation citation renumber: (Eq. 4-27) -> (Eq. 6-27)"
+    }
+  },
+  "claims": [
+    "aria-prefix"
+  ],
+  "claim_locks": {
+    "aria-prefix": {
+      "old_document": "ch04",
+      "new_document": "ch06",
+      "text_sha256_changed": true,
+      "text_sha256": {
+        "zh": "ac8a50f1939c1bbf929dad9077e53c2138cac8f49c6308e73ee1385f1408bc5a",
+        "en": "ac8a50f1939c1bbf929dad9077e53c2138cac8f49c6308e73ee1385f1408bc5a"
+      },
+      "reading_sha256": "8c89a2a018b1e185adc5620e0ebd17cd9ce8a1ad50709525bc64df77b158d9f0",
+      "reason": "Cross-chapter reference renumbering on cited body line during ch04 -> ch06 migration"
+    },
+    "cpwer-assignment": {
+      "old_document": "ch05",
+      "new_document": "ch04",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "7093d10e918a9f6e31f5bc0c0dcb30acd7d6a9f7f3ea96802b2bf802e0754a6f",
+        "en": "7093d10e918a9f6e31f5bc0c0dcb30acd7d6a9f7f3ea96802b2bf802e0754a6f"
+      },
+      "reading_sha256": "e2eefe02b87f9ba886a1eb3786bfaedba8061225bcd3b306bdd68d120e3c07c8",
+      "reason": "Pure chapter document ID migration (ch05 -> ch04) with identical zh/en text_sha256"
+    },
+    "musicgen-delay": {
+      "old_document": "ch04",
+      "new_document": "ch06",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "d46cca3d789ba42fd4c5d28689af2a93479fd5e5b99a16e2de677aed6781ea7b",
+        "en": "5f9d45df08381e998758544a4412de222e2dc2168b23f2a2fb97d3f7fb0e5817"
+      },
+      "reading_sha256": "3bde857b5dafe7f372124baf89ec73a1154b12b6447ef1a5e39e5084c1cbfa1e",
+      "reason": "Pure chapter document ID migration (ch04 -> ch06) with identical zh/en text_sha256"
+    },
+    "omni-latency": {
+      "old_document": "ch04",
+      "new_document": "ch06",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "74d8515a3c8ab1a0226bee62d164b810c0529dc05289e484268833dbe5330665",
+        "en": "c6a45fce909beee4997070487ba946bbecacf1dbe6df255f3e89445ddff77f33"
+      },
+      "reading_sha256": "682e2e8a827a1507e6a01e1316f798795a8311d44f4176569ae3f4c89a6b4a1d",
+      "reason": "Pure chapter document ID migration (ch04 -> ch06) with identical zh/en text_sha256"
+    },
+    "tm-rope": {
+      "old_document": "ch04",
+      "new_document": "ch06",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "50833e1443f1044e782ccfdd851ff2e7cb688b1d56ee836deab6ca16dca92529",
+        "en": "87ab6ba5d9e05d8025de5499d63a63342f66a1427a476a1a3d1668343b951f2f"
+      },
+      "reading_sha256": "94f1d290c86f21d1d1c9f977fe3963bae505b41c1b5d119281a224b7fbe83db8",
+      "reason": "Pure chapter document ID migration (ch04 -> ch06) with identical zh/en text_sha256"
+    },
+    "whisper-training": {
+      "old_document": "ch05",
+      "new_document": "ch04",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "069c890eba789e69ff373a4e7cc16cc889ac3db2a660244ad50624c4875c1343",
+        "en": "95f29e85ad29d74b0699e31942ed1aeeb57c4fa97bd99dda2f2f4b5afa9163d6"
+      },
+      "reading_sha256": "c79857d08f5208e638e1113d3558fc284f15d081092dc0fbdc775e1df5116d3a",
+      "reason": "Pure chapter document ID migration (ch05 -> ch04) with identical zh/en text_sha256"
+    }
+  },
+  "paper_readings": [
+    "1810.08398v5",
+    "2005.08595v2",
+    "2012.09841v3",
+    "2310.14853v1",
+    "2312.04515v1",
+    "2408.16589v1",
+    "2412.02612v1",
+    "2412.10117v3",
+    "2501.13306v2",
+    "2502.07243v1",
+    "2502.14786v1",
+    "2503.15633v1",
+    "2503.20215v1",
+    "2504.18425v1",
+    "2505.17589v2",
+    "2507.16838v3",
+    "2606.07473v1",
+    "2607.18934v1",
+    "2609.02901v1",
+    "2610.19492v1"
+  ],
+  "paper_locks": [
+    {
+      "index": 10,
+      "reference": "1810.08398v5",
+      "old_zh": "chapters/05_asr-translation-speaker.md:552",
+      "new_zh": "chapters/04_asr-translation-speaker.md:552",
+      "old_en": "chapters_en/05_asr-translation-speaker.md:540",
+      "new_en": "chapters_en/04_asr-translation-speaker.md:540",
+      "reading_sha256": "80fabfd36ffac69c20c2cae0f4a09118d08dd0292cae39c8794e0d05b22d31fb",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 35,
+      "reference": "2005.08595v2",
+      "old_zh": "chapters/05_asr-translation-speaker.md:552",
+      "new_zh": "chapters/04_asr-translation-speaker.md:552",
+      "old_en": "chapters_en/05_asr-translation-speaker.md:540",
+      "new_en": "chapters_en/04_asr-translation-speaker.md:540",
+      "reading_sha256": "d0db10b288c0615f99822e8395f79c0e549b55e59c47469c923bba3dfceeb542",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 52,
+      "reference": "2012.09841v3",
+      "old_zh": "chapters/03_neural-codecs-tokenizers.md:84",
+      "new_zh": "chapters/03_neural-codecs-tokenizers.md:84",
+      "old_en": "chapters_en/03_neural-codecs-tokenizers.md:85",
+      "new_en": "chapters_en/03_neural-codecs-tokenizers.md:85",
+      "reading_sha256": "d4f347618b765c3e791cfc88e6e94378f3dd966fea464648dc8f464be3036004",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 207,
+      "reference": "2310.14853v1",
+      "old_zh": "chapters/05_asr-translation-speaker.md:552",
+      "new_zh": "chapters/04_asr-translation-speaker.md:552",
+      "old_en": "chapters_en/05_asr-translation-speaker.md:540",
+      "new_en": "chapters_en/04_asr-translation-speaker.md:540",
+      "reading_sha256": "e7522fa8fd1e4ab7e3317293b5515c9f1dae902cac1db5f1e1a864242269b14e",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 219,
+      "reference": "2312.04515v1",
+      "old_zh": "chapters/05_asr-translation-speaker.md:595",
+      "new_zh": "chapters/04_asr-translation-speaker.md:595",
+      "old_en": "chapters_en/05_asr-translation-speaker.md:579",
+      "new_en": "chapters_en/04_asr-translation-speaker.md:579",
+      "reading_sha256": "ed64c93f99a04289783e06c12ae38755befe97af96bf5fd08b77052120e7e435",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 343,
+      "reference": "2408.16589v1",
+      "old_zh": "chapters/05_asr-translation-speaker.md:451",
+      "new_zh": "chapters/04_asr-translation-speaker.md:451",
+      "old_en": "chapters_en/05_asr-translation-speaker.md:439",
+      "new_en": "chapters_en/04_asr-translation-speaker.md:439",
+      "reading_sha256": "f509732c41a67ed2fb22e6595a71f82f241291eaeba929442d37d4060b7ca6ab",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 424,
+      "reference": "2412.02612v1",
+      "old_zh": "chapters/04_multistream-omni-architectures.md:236-241",
+      "new_zh": "chapters/06_multistream-omni-architectures.md:236-241",
+      "old_en": "chapters_en/04_multistream-omni-architectures.md:232-237",
+      "new_en": "chapters_en/06_multistream-omni-architectures.md:232-237",
+      "reading_sha256": "248be7a473fc96ba3d7582c8b7b55069367fa7c8bcd4080a49ecd588afc986ba",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 432,
+      "reference": "2412.10117v3",
+      "old_zh": "chapters/03_neural-codecs-tokenizers.md:499",
+      "new_zh": "chapters/03_neural-codecs-tokenizers.md:499",
+      "old_en": "chapters_en/03_neural-codecs-tokenizers.md:489",
+      "new_en": "chapters_en/03_neural-codecs-tokenizers.md:489",
+      "reading_sha256": "2408f6d317efececf056004d0f90b8d8d3ea78a603f6ac5a186e822aef555be1",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 446,
+      "reference": "2501.13306v2",
+      "old_zh": "chapters/07_audio-understanding-reasoning.md:339",
+      "new_zh": "chapters/07_audio-understanding-reasoning.md:339",
+      "old_en": "chapters_en/07_audio-understanding-reasoning.md:332",
+      "new_en": "chapters_en/07_audio-understanding-reasoning.md:332",
+      "reading_sha256": "f5dbb638e45278a970813d25d22bfcf3bdb409c22b74ed7b5bde2d0b87cb07b8",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 467,
+      "reference": "2502.07243v1",
+      "old_zh": "chapters/05_asr-translation-speaker.md:647",
+      "new_zh": "chapters/04_asr-translation-speaker.md:647",
+      "old_en": "chapters_en/05_asr-translation-speaker.md:631",
+      "new_en": "chapters_en/04_asr-translation-speaker.md:631",
+      "reading_sha256": "8f53812203056770a8c3964f8c124479130d7ef7777f8c1187f65f8dc46b4a00",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 476,
+      "reference": "2502.14786v1",
+      "old_zh": "chapters/02_acoustic-frontends-ssl.md:760",
+      "new_zh": "chapters/02_acoustic-frontends-ssl.md:760",
+      "old_en": "chapters_en/02_acoustic-frontends-ssl.md:743",
+      "new_en": "chapters_en/02_acoustic-frontends-ssl.md:743",
+      "reading_sha256": "b85569a5a3fa43baf1ea0fc2bb386729e4528bd35cacbcca47024329faf59a81",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 500,
+      "reference": "2503.15633v1",
+      "old_zh": "chapters/04_multistream-omni-architectures.md:157",
+      "new_zh": "chapters/06_multistream-omni-architectures.md:157",
+      "old_en": "chapters_en/04_multistream-omni-architectures.md:153",
+      "new_en": "chapters_en/06_multistream-omni-architectures.md:153",
+      "reading_sha256": "89c0341952a1c4975ccc71961e12349b8117f81b5f2b20a3045712308085084e",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 503,
+      "reference": "2503.20215v1",
+      "old_zh": "chapters/04_multistream-omni-architectures.md:337",
+      "new_zh": "chapters/06_multistream-omni-architectures.md:337",
+      "old_en": "chapters_en/04_multistream-omni-architectures.md:333",
+      "new_en": "chapters_en/06_multistream-omni-architectures.md:333",
+      "reading_sha256": "3b984d39fa416b32fb1fabae0d1d5fa3b6e9cf9724c7f19bd4ecc36067b609c7",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 518,
+      "reference": "2504.18425v1",
+      "old_zh": "chapters/03_neural-codecs-tokenizers.md:499",
+      "new_zh": "chapters/03_neural-codecs-tokenizers.md:499",
+      "old_en": "chapters_en/03_neural-codecs-tokenizers.md:489",
+      "new_en": "chapters_en/03_neural-codecs-tokenizers.md:489",
+      "reading_sha256": "8c6f9669004e23a3d471dc38dffd5ac58a25e128b22cea105e69d0ed9fab956c",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 549,
+      "reference": "2505.17589v2",
+      "old_zh": "chapters/03_neural-codecs-tokenizers.md:499",
+      "new_zh": "chapters/03_neural-codecs-tokenizers.md:499",
+      "old_en": "chapters_en/03_neural-codecs-tokenizers.md:489",
+      "new_en": "chapters_en/03_neural-codecs-tokenizers.md:489",
+      "reading_sha256": "3d5a139472914ad133013a2b44ea69771af78beb4321656af95e7c362228e12b",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 603,
+      "reference": "2507.16838v3",
+      "old_zh": "chapters/05_asr-translation-speaker.md:453",
+      "new_zh": "chapters/04_asr-translation-speaker.md:453",
+      "old_en": "chapters_en/05_asr-translation-speaker.md:441",
+      "new_en": "chapters_en/04_asr-translation-speaker.md:441",
+      "reading_sha256": "d2dae822f1ce4343c4d11f2dc33654d476897880af1b271452d550bbe3f9fd93",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 774,
+      "reference": "2606.07473v1",
+      "old_zh": "chapters/05_asr-translation-speaker.md:405",
+      "new_zh": "chapters/04_asr-translation-speaker.md:405",
+      "old_en": "chapters_en/05_asr-translation-speaker.md:395",
+      "new_en": "chapters_en/04_asr-translation-speaker.md:395",
+      "reading_sha256": "304a8627001859e286898d9d6a957f8f7928f36b3abd0d9b1de624bd4bc25ed9",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 787,
+      "reference": "2607.18934v1",
+      "old_zh": "chapters/05_asr-translation-speaker.md:451",
+      "new_zh": "chapters/04_asr-translation-speaker.md:451",
+      "old_en": "chapters_en/05_asr-translation-speaker.md:439",
+      "new_en": "chapters_en/04_asr-translation-speaker.md:439",
+      "reading_sha256": "20034d65218ae6e5651d8854ef9a2de8eebc0d4fd3197f08d8257e33334c2420",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 799,
+      "reference": "2609.02901v1",
+      "old_zh": "chapters/05_asr-translation-speaker.md:432",
+      "new_zh": "chapters/04_asr-translation-speaker.md:432",
+      "old_en": "chapters_en/05_asr-translation-speaker.md:422",
+      "new_en": "chapters_en/04_asr-translation-speaker.md:422",
+      "reading_sha256": "6206f12d8bea21139873d84ce7503a7e81a7f0fd21909950c8a2aa5f4c253271",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 832,
+      "reference": "2610.19492v1",
+      "old_zh": "chapters/05_asr-translation-speaker.md:432",
+      "new_zh": "chapters/04_asr-translation-speaker.md:432",
+      "old_en": "chapters_en/05_asr-translation-speaker.md:422",
+      "new_en": "chapters_en/04_asr-translation-speaker.md:422",
+      "reading_sha256": "141e7cf8005e3e3c223cb75b941d106ed8799215a89684340eb8743d93a4d5d0",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    }
+  ]
+}

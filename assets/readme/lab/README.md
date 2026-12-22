@@ -9,8 +9,8 @@
 | 实验室 | 难度 / 耗时 | 文件名 | 关联章节 | 核心实验、聚焦页签与一键关键反例 | 状态 |
 |---|---|---|---|---|---|
 | **Lab 1** | ★ 入门 · 3 分钟 | [`lab01_mel_rvq_codec.html`](lab01_mel_rvq_codec.html) | 入门前哨、第 2、3、19 章 | Mel 谱与 RVQ 码本深度（$Q=1\sim 8$）码率失真听辨；反例：普通话四声轮廓在 $Q=1$ 极低码率下被拉平为阶梯 | 已发布 |
-| **Lab 2** | ★★ 进阶 · 4 分钟 | [`lab02_delay_pattern_tmrope.html`](lab02_delay_pattern_tmrope.html) | 第 4 章 | 六种多流自回归与音视频同步排布：Flatten / Parallel / MusicGen Delay / Moshi RQ-Depth / Qwen2.5 40 ms & Qwen3 80 ms 3D TMRoPE；反例：10 分钟 75 Hz × 8 码本展平引发 KV Cache 与步数爆炸 | 已发布 |
-| **Lab 3** | ★★ 进阶 · 4 分钟 | [`lab03_flow_matching_ode.html`](lab03_flow_matching_ode.html) | 第 6、8 章 | OT-CFM 直线流、弯曲扩散 VP-SDE 与 2 步 MeanFlow 蒸馏 ODE 求解与共振峰音频合成；反例 A：$w_{\mathrm{cfg}}=8.0$ 过冲金属削波；反例 B：2 步朴素 Euler 弯曲扩散坍缩 | 已发布 |
+| **Lab 2** | ★★ 进阶 · 4 分钟 | [`lab02_delay_pattern_tmrope.html`](lab02_delay_pattern_tmrope.html) | 第 6 章 | 六种多流自回归与音视频同步排布：Flatten / Parallel / MusicGen Delay / Moshi RQ-Depth / Qwen2.5 40 ms & Qwen3 80 ms 3D TMRoPE；反例：10 分钟 75 Hz × 8 码本展平引发 KV Cache 与步数爆炸 | 已发布 |
+| **Lab 3** | ★★ 进阶 · 4 分钟 | [`lab03_flow_matching_ode.html`](lab03_flow_matching_ode.html) | 第 5、8 章 | OT-CFM 直线流、弯曲扩散 VP-SDE 与 2 步 MeanFlow 蒸馏 ODE 求解与共振峰音频合成；反例 A：$w_{\mathrm{cfg}}=8.0$ 过冲金属削波；反例 B：2 步朴素 Euler 弯曲扩散坍缩 | 已发布 |
 | **Lab 4** | ★ 入门 · 3 分钟 | [`lab04_duplex_latency_bargein.html`](lab04_duplex_latency_bargein.html) | 入门前哨、第 11、12 章 | 级联管线（1150 ms）vs 原生全双工（320 ms）五态机、延迟瀑布与打断回滚追踪；反例：咖啡馆噪声叠加用户“嗯/对”回馈词误打断 | 已发布 |
 | **Lab 5** | ★★★ 深潜 · 5 分钟 | [`lab05_grpo_diffro_alignment.html`](lab05_grpo_diffro_alignment.html) | 第 10 章、附录 C（§22.1） | **Tab 1** 对照合成语音、代理 WER 与模拟自然度。DuplexPO 掩码只隔离窗外位置对策略代理项的直接贡献，共享参数仍会更新。**Tab 2** 观察 GRPO 同分组。**Tab 3** 比较 GSPO 与 GRPO 路由波动。**Tab 4** 调节 DiffRO 温度，比较软采样与直通估计的偏差和方差。 | 已发布 |
 | **Lab 6** | ★★★ 深潜 · 5 分钟 | [`lab06_quantization_vram_spatial.html`](lab06_quantization_vram_spatial.html) | 第 13、15 章、附录 C（§22.6） | **6A** 估算 H100 并发并调节激活峰度。T-Mimi 表 2 在 50k 步时报告混合精度、全 INT8、全 INT4 的 PESQ-WB 为 2.99、2.74、2.32。播放器用合成音演示蜂鸣。**6B** 拖动方位罗盘，对照 AmbiX FOA 有功声强和双耳听感。 | 已发布 |

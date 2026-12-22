@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="4d011fa3ada9">
+<meta name="tutorial-source-digest" content="3cdbf1bf7d35">
 <title>Overview &amp; Navigation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1234,17 +1234,11 @@ window.MathJax = {
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
-<div class="nav-part">Overview &amp; Foundations</div><ul class="nav-list">
+<div class="nav-part">Part 0: Zero-GPU Entry &amp; Panoramic Navigation</div><ul class="nav-list">
 <li><a href="index.html" class="active">Overview &amp; Navigation</a>
 <ul class="toc-sub">
-<li><a href="#h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</a></li>
 <li><a href="#sec-1">1. What Kind of Tutorial Is This?</a></li>
 <li><a href="#sec-2">2. Overview of All 25 Chapters and 8 Handbooks</a></li>
-<li><a href="#h3-stage-0-onboarding-foundations-4-doc">Stage 0: Onboarding &amp; Foundations (4 Docs · 16 Figures)</a></li>
-<li><a href="#h3-stage-1-front-ends-codecs-multi-stre">Stage 1: Front-Ends, Codecs &amp; Multi-Stream Backbones (3 Docs · 29 Figures)</a></li>
-<li><a href="#h3-stage-2-core-auditory-speech-tasks-4">Stage 2: Core Auditory &amp; Speech Tasks (4 Docs · 37 Figures)</a></li>
-<li><a href="#h3-stage-3-data-rl-full-duplex-producti">Stage 3: Data, RL, Full-Duplex &amp; Production Systems (6 Docs · 49 Figures)</a></li>
-<li><a href="#h3-stage-4-five-frontier-extensions-thr">Stage 4: Five Frontier Extensions &amp; Three Appendices (8 Docs · 38 Figures)</a></li>
 <li><a href="#sec-3">3. Four Reading Tracks &amp; Four-Gate Math Ladder (Tracks A–D)</a></li>
 <li><a href="#h3-track-a-weekend-architecture-sprint-">Track A · Weekend Architecture Sprint (6–8 hours)</a></li>
 <li><a href="#h3-track-b-core-algorithms-voice-agent-">Track B · Core Algorithms &amp; Voice Agent Spine (~6 weeks)</a></li>
@@ -1252,42 +1246,37 @@ window.MathJax = {
 <li><a href="#h3-track-d-frontier-research-capstone-d">Track D · Frontier Research &amp; Capstone Deployment (10–14 weeks)</a></li>
 <li><a href="#sec-4">4. Chapter-by-Chapter Learning Objectives: What You Will Be Able to Solve</a></li>
 <li><a href="#h3-onboarding-foundations-00-overview-c">Onboarding &amp; Foundations (00_overview – Ch. 1)</a></li>
-<li><a href="#h3-front-ends-codecs-omni-backbones-ch-">Front-Ends, Codecs &amp; Omni Backbones (Ch. 2–4)</a></li>
-<li><a href="#h3-core-auditory-speech-tasks-ch-5-8">Core Auditory &amp; Speech Tasks (Ch. 5–8)</a></li>
+<li><a href="#h3-front-ends-neural-codecs-ch-2-3">Front-Ends &amp; Neural Codecs (Ch. 2–3)</a></li>
+<li><a href="#h3-single-stream-asr-tts-multi-stream-o">Single-Stream ASR/TTS, Multi-Stream Omni &amp; Audio Tasks (Ch. 4–8)</a></li>
 <li><a href="#h3-data-rl-full-duplex-production-engin">Data, RL, Full-Duplex &amp; Production Engineering (Ch. 9–14)</a></li>
 <li><a href="#h3-frontier-extensions-appendices-ch-15">Frontier Extensions &amp; Appendices (Ch. 15–19, App. A/B/C)</a></li>
 <li><a href="#sec-5">5. Visual Navigation Map: All 169 Bilingual Figures</a></li>
-<li><a href="#h3-onboarding-quickstart-ch-0-ch-1-16-f">Onboarding, Quickstart, Ch. 0 &amp; Ch. 1 (16 Figures)</a></li>
-<li><a href="#h3-ch-2-4-front-ends-codecs-backbones-2">Ch. 2–4: Front-Ends, Codecs &amp; Backbones (29 Figures)</a></li>
-<li><a href="#h3-ch-5-8-core-speech-audio-tasks-37-fi">Ch. 5–8: Core Speech &amp; Audio Tasks (37 Figures)</a></li>
-<li><a href="#h3-ch-9-14-data-rl-full-duplex-producti">Ch. 9–14: Data, RL, Full-Duplex &amp; Production (49 Figures)</a></li>
-<li><a href="#h3-ch-15-19-appendices-a-b-c-38-figures">Ch. 15–19 &amp; Appendices A/B/C (38 Figures)</a></li>
 <li><a href="#sec-6">6. Ten Conceptual Threads Connecting All 25 Chapters</a></li>
 <li><a href="#sec-7">7. Local Reproduction &amp; Complete 18-Chapter, 112-WAV Audio Map</a></li>
-<li><a href="#h3-complete-18-chapter-112-wav-audition">Complete 18-Chapter, 112-WAV Audition Map (Grouped by Audible Failure Mode)</a></li>
+<li><a href="#h3-complete-18-chapter-112-wav-audition">Complete 18-Chapter, 112-WAV Audition Map (Indexed by Audible Failure Mode)</a></li>
 <li><a href="#sec-8">8. Frequently Asked Questions (FAQ)</a></li>
 <li><a href="#sec-9">9. Week-1 Hands-On Starter Checklist</a></li>
 </ul>
 </li>
-<li><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab</a>
-</li>
-<li><a href="00_math-foundations.html">Chapter 0: Math, Signal &amp; Deep Learning Foundations</a>
+<li><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Acoustic &amp; Latency Lab</a>
 </li>
 </ul>
-<div class="nav-part">Part I · Core Principles &amp; Architectures</div><ul class="nav-list">
+<div class="nav-part">Part I: Foundations, Problem Definition &amp; Audio Representations</div><ul class="nav-list">
+<li><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
 <li><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
 </li>
 <li><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
 </li>
 <li><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
 </li>
-<li><a href="04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures</a>
-</li>
 </ul>
-<div class="nav-part">Part II · Core Speech &amp; Audio Tasks</div><ul class="nav-list">
-<li><a href="05_asr-translation-speaker.html">Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+<div class="nav-part">Part II: Single-Stream Listen &amp; Speak to Unified Omni Backbone</div><ul class="nav-list">
+<li><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
 </li>
-<li><a href="06_tts-speech-generation.html">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a>
+<li><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
 </li>
 <li><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
 </li>
@@ -1671,7 +1660,7 @@ window.MathJax = {
         <g class="mode-duplex" font-family="'Helvetica Neue',Arial,sans-serif">
           <text x="552" y="352" fill="#237263" font-size="11" font-weight="700">● 320 ms vs. 1150 ms: 3.59× faster V2V turn</text>
           <text x="552" y="374" fill="#1F5A92" font-size="11" font-weight="700">● 12.5 Hz dual streams retain tone &amp; affect</text>
-          <text x="552" y="396" fill="#5D5951" font-size="10.4">See Ch 4 Omni Backbones · Ch 11 Full-Duplex</text>
+          <text x="552" y="396" fill="#5D5951" font-size="10.4">See Ch 6 Omni Backbones · Ch 11 Full-Duplex</text>
         </g>
         <g class="mode-cascade" font-family="'Helvetica Neue',Arial,sans-serif">
           <text x="552" y="352" fill="#B84A2E" font-size="11" font-weight="700">● Main bottleneck: VAD 300 + LLM TTFT 350 ms</text>
@@ -1711,7 +1700,7 @@ window.MathJax = {
         <ol class="course-track3-steps">
           <li>Audition <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a> (tone collapse) and <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a> (cascade vs. full-duplex barge-in), then run <a href="00a_quickstart.html">00a Quickstart</a> (15-min pure-NumPy run).</li>
           <li>Open the <a href="01_problem-definition.html#sec-1-4-5">Ch01 §1.4.5 Card</a> for 5 model classes, 6,000× rate ladder, Paradigms A–F, Voice Tax, 11 metrics, and 4 license layers.</li>
-          <li>Skim <a href="04_multistream-omni-architectures.html">Ch04</a> → <a href="11_full-duplex-dialogue.html">Ch11</a>–<a href="12_voice-agent-engineering.html">Ch12</a> → <a href="14_evaluation-benchmarks-selection.html">Ch14</a> for Pareto selection and red lines.</li>
+          <li>Skim <a href="06_multistream-omni-architectures.html">Ch06</a> → <a href="11_full-duplex-dialogue.html">Ch11</a>–<a href="12_voice-agent-engineering.html">Ch12</a> → <a href="14_evaluation-benchmarks-selection.html">Ch14</a> for Pareto selection and red lines.</li>
         </ol>
         <div class="course-track3-cta">
           <a href="00a_quickstart.html">Start at 00a</a>
@@ -1724,7 +1713,7 @@ window.MathJax = {
         <p class="course-track3-who">For beginners, students, and speech or text-LLM engineers building mastery from waveforms to Voice Agents.</p>
         <ol class="course-track3-steps">
           <li><a href="00a_quickstart.html">00a</a> → <a href="00_math-foundations.html">Ch00</a> — <strong>Gate 1A</strong> sampling/KL → <strong>Gate 1B</strong> STFT/GQA/RoPE &amp; <a href="00_math-foundations.html#sec-0-2-6">§0.2.6 MDP</a> (skip table: Track C).</li>
-          <li>Study Ch01–<a href="04_multistream-omni-architectures.html">Ch04</a> and Ch05–Ch06 (front-ends, RVQ/FSQ, Thinker//Talker, streaming ASR/ST, OT-CFM TTS).</li>
+          <li>Study Ch01–Ch03 and <a href="04_asr-translation-speaker.html">Ch04</a>–<a href="06_multistream-omni-architectures.html">Ch06</a> (front-ends, RVQ/FSQ, streaming ASR/ST, OT-CFM TTS, and Thinker–Talker omni backbones).</li>
           <li><strong>Part III causal order</strong>: <a href="09_data-engineering-and-multimodal-pretraining.html">Ch09</a> → <a href="11_full-duplex-dialogue.html">Ch11</a> → <a href="10_sft-preference-and-audio-rl.html">Ch10</a> → <a href="12_voice-agent-engineering.html">Ch12</a> → Ch13–<a href="14_evaluation-benchmarks-selection.html">Ch14</a> (duplex dynamics before §10.5 DuplexPO).</li>
         </ol>
         <div class="course-track3-cta">
@@ -1897,22 +1886,22 @@ window.MathJax = {
         </div>
       </article>
       <article class="course-task-card">
-        <div class="course-task-meta"><span>02 · Ch 4</span><strong>Spatiotemporal Sync</strong></div>
-        <h3>Multi-Stream &amp; Omni-Modal Backbones</h3>
-        <p>Reconcile mismatched text (~4 Hz), speech (12.5–75 Hz), and video frame rates by comparing Flatten, Parallel, Delay Pattern, Thinker–Talker decoupling, and 3D time-aligned rotary embeddings (TMRoPE).</p>
+        <div class="course-task-meta"><span>02 · Ch 4–5, 7–8</span><strong>Listen, Speak, Reason &amp; Generate</strong></div>
+        <h3>ASR, Flow-Matching TTS &amp; General Audio Tasks</h3>
+        <p>Master single-stream listening and speaking first—streaming ASR, simultaneous translation, and zero-shot OT-CFM TTS—then extend to emotion, audio chain-of-thought reasoning, music/SFX, and joint audio-video diffusion.</p>
         <div class="course-task-links">
-          <a href="04_multistream-omni-architectures.html">Enter Ch 4 · Multi-Stream Omni Backbones →</a>
+          <a href="04_asr-translation-speaker.html">Ch 4 ASR</a>
+          <a href="05_tts-speech-generation.html">Ch 5 TTS</a>
+          <a href="07_audio-understanding-reasoning.html">Ch 7 Reasoning</a>
+          <a href="08_music-sfx-av-generation.html">Ch 8 Music/AV →</a>
         </div>
       </article>
       <article class="course-task-card">
-        <div class="course-task-meta"><span>03 · Ch 5–8</span><strong>Listen, Reason &amp; Generate</strong></div>
-        <h3>Core Speech &amp; General Audio Tasks</h3>
-        <p>Cover streaming ASR and simultaneous translation, zero-shot voice cloning with flow matching (OT-CFM), emotion and audio chain-of-thought reasoning, plus music/SFX, joint audio-video diffusion, and prompted separation.</p>
+        <div class="course-task-meta"><span>03 · Ch 6</span><strong>Unified Brain &amp; Spatiotemporal Sync</strong></div>
+        <h3>Multi-Stream &amp; Unified Omni Backbones</h3>
+        <p>Fuse listening and speaking across mismatched text (~4 Hz), speech (12.5–75 Hz), and video rates by comparing Flatten, Parallel, Delay Pattern, Thinker–Talker decoupling, and 3D time-aligned rotary embeddings (TMRoPE).</p>
         <div class="course-task-links">
-          <a href="05_asr-translation-speaker.html">Ch 5 ASR</a>
-          <a href="06_tts-speech-generation.html">Ch 6 TTS</a>
-          <a href="07_audio-understanding-reasoning.html">Ch 7 Reasoning</a>
-          <a href="08_music-sfx-av-generation.html">Ch 8 Music/AV →</a>
+          <a href="06_multistream-omni-architectures.html">Enter Ch 6 · Multi-Stream Omni Backbones →</a>
         </div>
       </article>
       <article class="course-task-card">
@@ -1966,13 +1955,13 @@ window.MathJax = {
         <span class="course-lab-fail">Failure toggle: ultra-low bitrate flattens Mandarin four tones</span>
       </a>
       <a class="course-lab-card" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">
-        <div class="course-lab-top"><span class="course-lab-id">LAB 02</span><span class="course-lab-ch">Ch 4</span></div>
+        <div class="course-lab-top"><span class="course-lab-id">LAB 02</span><span class="course-lab-ch">Ch 6</span></div>
         <strong>How Do Text, Audio &amp; Video Share One Model Clock?</strong>
         <span class="course-lab-desc">Step cell by cell across Flatten, Parallel, Delay Pattern, and 3D time grids to budget sequence length.</span>
         <span class="course-lab-fail">Failure toggle: 10-min flattened audio overflows GPU memory</span>
       </a>
       <a class="course-lab-card" href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">
-        <div class="course-lab-top"><span class="course-lab-id">LAB 03</span><span class="course-lab-ch">Ch 6, 8, 13</span></div>
+        <div class="course-lab-top"><span class="course-lab-id">LAB 03</span><span class="course-lab-ch">Ch 5, 8, 13</span></div>
         <strong>Sculpting Speech From Noise: Why Straight Flows Win</strong>
         <span class="course-lab-desc">Compare straight OT-CFM, curved diffusion, and 2-step distillation while auditioning live formants.</span>
         <span class="course-lab-fail">Failure toggle: high guidance metallic clip &amp; 2-step collapse</span>
@@ -2023,17 +2012,18 @@ window.MathJax = {
       <li>
         <div class="course-route-meta"><span class="course-route-id">TRACK B</span><span class="course-route-time">Core Spine · ~6 weeks</span></div>
         <h3>Core Algorithms &amp; Voice Agent Spine</h3>
-        <p>Built for beginners and speech/ML/voice engineers: progress through Gates 1A → 1B → 2a → 2b and Chapters 0–14 (Part III order: Ch09 → Ch11 → Ch10 → Ch12; skip Appendix C on pass one), connect tone contours (§3.3.4) to code-switching (§5.2.5) and interpreting (§5.3), then try HB-07.</p>
+        <p>Built for beginners and speech/ML/voice engineers: progress through Gates 1A → 1B → 2a → 2b and Chapters 0–14 (Part III order: Ch09 → Ch11 → Ch10 → Ch12; skip Appendix C on pass one), connect tone contours (§3.3.4) to code-switching (§4.2.5) and interpreting (§4.3), then try HB-07.</p>
         <div class="course-route-chips">
           <a href="00_math-foundations.html">00 Gates 1A–1B</a>
           <a href="02_acoustic-frontends-ssl.html">02–03 Codecs</a>
-          <a href="04_multistream-omni-architectures.html">04 Backbones</a>
-          <a href="05_asr-translation-speaker.html#sec-5-3">5.3 Interpreting</a>
+          <a href="04_asr-translation-speaker.html#sec-4-3">4.3 Interpreting</a>
+          <a href="05_tts-speech-generation.html">05 TTS</a>
+          <a href="06_multistream-omni-architectures.html">06 Backbones</a>
           <a href="09_data-engineering-and-multimodal-pretraining.html">09 Data/Pretrain</a>
           <a href="11_full-duplex-dialogue.html">11 Duplex</a>
           <a href="10_sft-preference-and-audio-rl.html">10 SFT / RL</a>
           <a href="03_neural-codecs-tokenizers.html#sec-3-3-4">3.3.4 Tone</a>
-          <a href="05_asr-translation-speaker.html#sec-5-2-5">5.2.5 Code-switching</a>
+          <a href="04_asr-translation-speaker.html#sec-4-2-5">4.2.5 Code-switching</a>
           <a href="../docs/learning-path-en.md">Four checkpoints</a>
           <a href="../docs/evidence-review.md#english">Source finder</a>
           <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Capstone</a>
@@ -2046,7 +2036,7 @@ window.MathJax = {
         <div class="course-route-chips">
           <a href="00_math-foundations.html">00 Self-Check</a>
           <a href="02_acoustic-frontends-ssl.html">02–03 Acoustics</a>
-          <a href="04_multistream-omni-architectures.html">04 Backbones</a>
+          <a href="06_multistream-omni-architectures.html">06 Backbones</a>
           <a href="12_voice-agent-engineering.html">12 Transport</a>
           <a href="13_streaming-serving-edge.html">13 Quantization</a>
           <a href="15_spatial-array-enhancement-bridge.html">15 Array Bridge</a>
@@ -2138,54 +2128,24 @@ window.MathJax = {
 <p>Starting from basic one-dimensional audio sampling, this tutorial guides you step by step through the math, training and reinforcement learning methods, and real-time systems engineering of speech, general-audio, and omni-modal language models.</p>
 <ul>
 <li><strong>First-time readers</strong>: Open the zero-install <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Browser Lab 1 (Compression &amp; Distortion)</a> and <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Browser Lab 4 (Full-Duplex Barge-In &amp; Latency)</a> first to hear ultra-low bitrates flatten Mandarin tones and feel the one-second conversational pause. Browse all six labs in the <a href="../assets/readme/lab/README_EN.md">Browser Labs Index</a>, then spend 15 minutes running the pure-NumPy <a href="00a_quickstart.html">Quickstart</a> on your laptop.</li>
-<li><strong>Choose an entry point.</strong> Chapter 0 covers the signal, linear algebra and probability foundations for Gates 1A and 1B. Chapters 3–6 introduce Gates 2a and 2b alongside coding and generation. Readers with DSP or text model experience can use <strong>Track C</strong> in Section 3.</li>
+<li><strong>Follow a beginner-friendly causal ramp</strong>: After the <a href="00a_quickstart.html">Quickstart</a>, <a href="00_math-foundations.html">Chapter 0</a> builds the minimal signal, information, and attention bedrock for Gates 1A and 1B (with four heavy proofs tucked into collapsible drawers and a ~45-minute Track A intuition pass), before progressing smoothly through Problem Definition (Ch. 1) → Front-Ends &amp; Codecs (Ch. 2–3) → Single-Stream Hearing (Ch. 4 ASR) → Single-Stream Speaking (Ch. 5 TTS) → Multi-Stream Omni Synthesis (Ch. 6). Readers with DSP or text-LLM experience can jump in via <strong>Track C</strong> in Section 3.</li>
 <li><strong>Engineering and reproduction</strong>: When ready for multi-GPU fine-tuning or live production deployment, pair the main chapters with the <strong><a href="research/index.html">8 Source &amp; Capstone Handbooks</a></strong>—including the <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 End-to-End Capstone</a>—and the <a href="../codes/chapters/ch00/upstream/README_EN.md">Upstream Repository Guide</a>.</li>
 </ul>
 <blockquote>
 <p><strong>Information cutoff: 2026-12-15</strong>. This edition adds 22 papers and technical reports from December 2026 plus an earlier analysis of binary gradient estimators. Check the model version, split and measurement conditions before reusing a benchmark or cost estimate.</p>
+<p><strong>Four-Stop Page Compass (Formula-Free Guide · <a class="fig-ref" href="#fig-0">Figs. 0</a> &amp; 143)</strong></p>
+<ul>
+<li><strong>See the three core tensions first (<a href="#sec-1">§1</a>)</strong>: Pair <a class="fig-ref" href="#fig-0">Fig. 0</a> with <code>Lab 1</code> and <code>Lab 4</code> to grasp modality rate mismatch, diminishing RVQ returns, and the three V2V latency tiers.</li>
+<li><strong>Scan all 25 chapters &amp; 8 handbooks in one table (<a href="#sec-2">§2</a>)</strong>: Check prerequisites, figure counts, and companion <code>HB-00</code>–<code>HB-07</code> manuals at a glance.</li>
+<li><strong>Lock in your study track (<a href="#sec-3">§3</a>)</strong>: Trace the <a class="fig-ref" href="#fig-143">Fig. 143</a> subway map, test four hands-on prediction cases, pick <strong>Track A, B, C, or D</strong>, and run <code>first_omni_lab.py</code>.</li>
+<li><strong>Navigate by figure or audible failure mode (<a href="#sec-5">§5–§9</a>)</strong>: Use the consolidated 169-figure map, the unified 18-chapter 112-WAV audition table, and <code>chapter00_exercises.py</code> to launch Week 1.</li>
+</ul>
 </blockquote>
-<h3 id="h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Chapter Highlight / Equations)"><table>
-<thead>
-<tr>
-<th scope="col">Chapter Highlight</th>
-<th scope="col">Equations</th>
-<th scope="col">Figures</th>
-<th scope="col">Experiments / Exercises</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Six-Stage Pipeline &amp; Monograph Map (<a href="#sec-1">§1</a>)</td>
-<td>— (Formula-free guide)</td>
-<td><a class="fig-ref" href="#fig-0">Fig. 0</a></td>
-<td><code>Lab 1</code>, <code>Lab 4</code></td>
-</tr>
-<tr>
-<td>25 Chapters &amp; 8 Research Handbooks (<a href="#sec-2">§2</a>)</td>
-<td>—</td>
-<td>—</td>
-<td><code>HB-00</code>–<code>HB-07</code></td>
-</tr>
-<tr>
-<td>Four Reader Tracks &amp; Four Math Gates (<a href="#sec-3">§3</a>)</td>
-<td>—</td>
-<td><a class="fig-ref" href="#fig-143">Fig. 143</a></td>
-<td><code>first_omni_lab.py</code></td>
-</tr>
-<tr>
-<td>169-Figure &amp; 112-Audio First-Week Checklist (<a href="#sec-5">§5–§9</a>)</td>
-<td>—</td>
-<td><a class="fig-ref" href="#fig-0">Fig. 0</a>, <a class="fig-ref" href="#fig-143">Fig. 143</a></td>
-<td><code>chapter00_exercises.py</code></td>
-</tr>
-</tbody>
-</table></div>
 <hr />
 <h2 id="sec-1">1. What Kind of Tutorial Is This?</h2>
 <p>Traditional voice assistants chain three modules in series—speech recognition (ASR), a text LLM, and text-to-speech (TTS)—much like talking over a walkie-talkie. You stop talking, wait over a second while the system transcribes, thinks, and speaks back, and lose tone, laughter, hesitation, and room sounds at the text choke point.</p>
-<p>Modern speech and omni language models bridge acoustic waveforms and semantic reasoning directly. The table below maps the six core stages of this book:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Core Stage / Real-World Problem Solved)"><table>
+<p>Modern speech and omni language models bridge acoustic waveforms and semantic reasoning directly. The table below maps the six progressive core stages of this book:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Core Stage / Real-World Problem Solved)"><table>
 <thead>
 <tr>
 <th scope="col">Core Stage</th>
@@ -2202,16 +2162,16 @@ window.MathJax = {
 <td>Ch. 2–3</td>
 </tr>
 <tr>
-<td><strong>Omni Backbones</strong></td>
-<td>Align text, speech, and video running at different frame rates</td>
-<td>Delay Pattern, Thinker–Talker, 3D TMRoPE</td>
-<td>Ch. 4</td>
+<td><strong>Single-Stream &amp; Gen Tasks</strong></td>
+<td>Master single-stream hearing (ASR) and speaking (TTS), then reasoning &amp; AV</td>
+<td>LLM-ASR/RNN-T, OT-CFM flow-matching TTS, Audio CoT</td>
+<td>Ch. 4–5, 7–8</td>
 </tr>
 <tr>
-<td><strong>Core Audio Tasks</strong></td>
-<td>Cover streaming ASR, translation, zero-shot TTS, reasoning &amp; AV</td>
-<td>LLM-ASR/RNN-T, flow-matching TTS, Audio CoT</td>
-<td>Ch. 5–8</td>
+<td><strong>Multi-Stream Omni Backbones</strong></td>
+<td>Align text, speech, and video running at different frame rates in one brain</td>
+<td>Delay Pattern, RQ-Transformer, Thinker–Talker, 3D TMRoPE</td>
+<td>Ch. 6</td>
 </tr>
 <tr>
 <td><strong>Full-Duplex Agents</strong></td>
@@ -2245,7 +2205,7 @@ window.MathJax = {
 <p><strong>Scope &amp; Listen-First Tip</strong>: <a class="fig-ref" href="#fig-0">Figure 0</a> uses a controlled synthetic vowel clip to isolate bitrate vs. distortion cleanly without background noise; real-model leaderboards live in Chapter 14 and <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>. To build auditory intuition first, audition the <strong><a href="https://nanless.github.io/omni-language-model-tutorial/site_en/#course-cases">4 Featured A/B Contrasts on the Course Homepage</a></strong> or browse the <a href="#audio-assets">Section 7 Audio Map</a>.</p>
 </blockquote>
 <p>To keep numbers consistent across chapters, the table below summarizes the three canonical Voice-to-Voice (V2V) latency tiers; detailed hop-by-hop breakdowns and P95 tail curves appear in <a href="12_voice-agent-engineering.html#sec-12-1">Chapter 12</a> and <a href="21_appendix-guide.html#sec-21-3">Appendix B</a>:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (V2V Latency Tier / Typical Total Latency)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (V2V Latency Tier / Typical Total Latency)"><table>
 <thead>
 <tr>
 <th scope="col">V2V Latency Tier</th>
@@ -2278,12 +2238,14 @@ window.MathJax = {
 <hr />
 <h2 id="sec-2">2. Overview of All 25 Chapters and 8 Handbooks</h2>
 <p>This tutorial uses clean separation of concerns: <strong>25 core chapters</strong> focus on durable principles, step-by-step derivations, hand-worked anchors, and failure boundaries, while <strong>8 source and capstone handbooks (<code>HB-00</code>–<code>HB-07</code>)</strong> cover multi-GPU training recipes, upstream code walkthroughs, and production deployment. The repository ships <strong>36 pure-NumPy zero-GPU kernel modules (58 source files), 338 runnable exercises, 169 bilingual figures, 112 deterministic audition WAVs, and 6 offline browser labs</strong>.</p>
-<p>For easy scanning, all 25 chapters are grouped into five progressive stages below:</p>
-<h3 id="h3-stage-0-onboarding-foundations-4-doc">Stage 0: Onboarding &amp; Foundations (4 Docs · 16 Figures)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Doc / File &amp; Prerequisite)"><table>
+<blockquote>
+<p><strong>Pedagogical Progression &amp; Recommended Causal Reading Order</strong>: Parts I–II follow a beginner-first climb—master acoustic representations and neural codecs (Ch. 2–3), build single-stream hearing (Ch. 4 ASR) and single-stream speaking (Ch. 5 TTS/OT-CFM), then synthesize multi-stream omni backbones (Ch. 6) before general audio reasoning and AV generation (Ch. 7–8). In Part III, file numbering stays fixed below, and first-time readers should follow <strong><code>Ch09 → Ch11 → Ch10 → Ch12 → Ch13–Ch14</code></strong>: mastering <code>Ch11</code>'s zero-RL five-state full-duplex machine first makes <code>Ch10 §10.5.1 DuplexPO</code> click immediately, while sequential <code>Ch09 → Ch10 → Ch11</code> readers remain supported via in-chapter micro-bridges.</p>
+</blockquote>
+<p>The unified roadmap table below indexes all 25 chapters (169 figures total) across five progressive stages:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Stage &amp; Doc / File &amp; Prerequisite)"><table>
 <thead>
 <tr>
-<th scope="col">Doc</th>
+<th scope="col">Stage &amp; Doc</th>
 <th scope="col">File &amp; Prerequisite</th>
 <th scope="col">Figs</th>
 <th scope="col">One-Line Core Focus</th>
@@ -2291,188 +2253,133 @@ window.MathJax = {
 </thead>
 <tbody>
 <tr>
-<td>Overview</td>
+<td>Stage 0 · Overview</td>
 <td><a href="index.html"><code>00_overview.md</code></a> (None)</td>
 <td>2</td>
 <td>Motivation, <a class="fig-ref" href="#fig-0">Fig. 0</a> tensions, <a class="fig-ref" href="#fig-143">Fig. 143</a> track map &amp; roadmap</td>
 </tr>
 <tr>
-<td>Quickstart</td>
+<td>Stage 0 · Quickstart</td>
 <td><a href="00a_quickstart.html"><code>00a_quickstart.md</code></a> (None)</td>
 <td>1</td>
-<td>Zero-install labs, 5-min setup &amp; pure-NumPy starter lab</td>
+<td>Zero-install labs, rate/irony hooks &amp; 15-min pure-NumPy starter lab</td>
 </tr>
 <tr>
-<td>Ch. 0</td>
+<td>Stage 0 · Ch. 0</td>
 <td><a href="00_math-foundations.html"><code>00_math-foundations.md</code></a> (Linear Gates)</td>
 <td>8</td>
-<td>Gates 1A–1B math, signals &amp; deep learning + 8 exercises</td>
+<td>Gates 1A–1B signal, info &amp; attention bedrock (folded proofs + 8 exercises)</td>
 </tr>
 <tr>
-<td>Ch. 1</td>
+<td>Stage 0 · Ch. 1</td>
 <td><a href="01_problem-definition.html"><code>01_problem-definition.md</code></a> (Gate 1A)</td>
 <td>5</td>
 <td>Five model boundaries, rate gap, six paradigms &amp; voice tax</td>
 </tr>
-</tbody>
-</table></div>
-<h3 id="h3-stage-1-front-ends-codecs-multi-stre">Stage 1: Front-Ends, Codecs &amp; Multi-Stream Backbones (3 Docs · 29 Figures)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Doc / File &amp; Prerequisite)"><table>
-<thead>
 <tr>
-<th scope="col">Doc</th>
-<th scope="col">File &amp; Prerequisite</th>
-<th scope="col">Figs</th>
-<th scope="col">One-Line Core Focus</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Ch. 2</td>
+<td>Stage 1 · Ch. 2</td>
 <td><a href="02_acoustic-frontends-ssl.html"><code>02_acoustic-frontends-ssl.md</code></a> (Gate 1B)</td>
 <td>8</td>
 <td>STFT/Mel, causal conv receptive fields, SSL encoders &amp; adapters</td>
 </tr>
 <tr>
-<td>Ch. 3</td>
+<td>Stage 1 · Ch. 3</td>
 <td><a href="03_neural-codecs-tokenizers.html"><code>03_neural-codecs-tokenizers.md</code></a> (Gate 2a)</td>
 <td>11</td>
 <td>VQ/RVQ/FSQ, semantic distillation, low-rate codecs &amp; vocoders</td>
 </tr>
 <tr>
-<td>Ch. 4</td>
-<td><a href="04_multistream-omni-architectures.html"><code>04_multistream-omni-architectures.md</code></a> (Gate 2b)</td>
+<td>Stage 2 · Ch. 4</td>
+<td><a href="04_asr-translation-speaker.html"><code>04_asr-translation-speaker.md</code></a> (Gate 2b)</td>
 <td>10</td>
-<td>Delay patterns, RQ-Transformer, Thinker–Talker &amp; 3D TMRoPE</td>
+<td>Single-stream hearing: CTC/RNN-T, LLM-ASR, text stabilizers, S2ST &amp; diarization</td>
 </tr>
-</tbody>
-</table></div>
-<h3 id="h3-stage-2-core-auditory-speech-tasks-4">Stage 2: Core Auditory &amp; Speech Tasks (4 Docs · 37 Figures)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Doc / File &amp; Prerequisite)"><table>
-<thead>
 <tr>
-<th scope="col">Doc</th>
-<th scope="col">File &amp; Prerequisite</th>
-<th scope="col">Figs</th>
-<th scope="col">One-Line Core Focus</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Ch. 5</td>
-<td><a href="05_asr-translation-speaker.html"><code>05_asr-translation-speaker.md</code></a> (Gate 2b)</td>
+<td>Stage 2 · Ch. 5</td>
+<td><a href="05_tts-speech-generation.html"><code>05_tts-speech-generation.md</code></a> (Gate 2b)</td>
 <td>10</td>
-<td>LLM-ASR, streaming RNN-T, text stabilizers, S2ST &amp; diarization</td>
+<td>Single-stream speaking: 4-quadrant TTS, 1D OT-CFM/CFG, cloning &amp; prosody</td>
 </tr>
 <tr>
-<td>Ch. 6</td>
-<td><a href="06_tts-speech-generation.html"><code>06_tts-speech-generation.md</code></a> (Gate 2b)</td>
+<td>Stage 2 · Ch. 6</td>
+<td><a href="06_multistream-omni-architectures.html"><code>06_multistream-omni-architectures.md</code></a> (Gate 2b)</td>
 <td>10</td>
-<td>4-quadrant TTS, OT-CFM flow matching, cloning &amp; dialogue prosody</td>
+<td>Multi-stream omni synthesis: Delay Pattern, RQ-Transformer, Thinker–Talker &amp; TMRoPE</td>
 </tr>
 <tr>
-<td>Ch. 7</td>
+<td>Stage 2 · Ch. 7</td>
 <td><a href="07_audio-understanding-reasoning.html"><code>07_audio-understanding-reasoning.md</code></a> (Gate 2b)</td>
 <td>9</td>
 <td>CLAP, Audio QA, emotion/SER, Audio CoT &amp; interpretability</td>
 </tr>
 <tr>
-<td>Ch. 8</td>
+<td>Stage 2 · Ch. 8</td>
 <td><a href="08_music-sfx-av-generation.html"><code>08_music-sfx-av-generation.md</code></a> (Gate 2b)</td>
 <td>8</td>
 <td>Music &amp; SFX, native joint audio-video diffusion &amp; separation</td>
 </tr>
-</tbody>
-</table></div>
-<h3 id="h3-stage-3-data-rl-full-duplex-producti">Stage 3: Data, RL, Full-Duplex &amp; Production Systems (6 Docs · 49 Figures)</h3>
-<blockquote>
-<p><strong>Recommended causal reading order</strong>: File numbering stays fixed below, but first-time readers should follow <strong><code>Ch09 → Ch11 → Ch10 → Ch12 → Ch13–Ch14</code></strong>. Mastering <code>Ch11</code>'s zero-RL five-state full-duplex machine first makes <code>Ch10 §10.5.1 DuplexPO</code> click immediately, while sequential <code>Ch09 → Ch10 → Ch11</code> readers remain supported via in-chapter micro-bridges.</p>
-</blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Doc / File &amp; Prerequisite)"><table>
-<thead>
 <tr>
-<th scope="col">Doc</th>
-<th scope="col">File &amp; Prerequisite</th>
-<th scope="col">Figs</th>
-<th scope="col">One-Line Core Focus</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Ch. 9</td>
+<td>Stage 3 · Ch. 9</td>
 <td><a href="09_data-engineering-and-multimodal-pretraining.html"><code>09_data-engineering-and-multimodal-pretraining.md</code></a> (Gate 2b)</td>
 <td>6</td>
 <td>Audio scaling laws, corpus curation, dedup &amp; 4-modality pretraining</td>
 </tr>
 <tr>
-<td>Ch. 10</td>
+<td>Stage 3 · Ch. 10</td>
 <td><a href="10_sft-preference-and-audio-rl.html"><code>10_sft-preference-and-audio-rl.md</code></a> (Gate 2b+3)</td>
 <td>9</td>
 <td>Anti-forgetting SFT, DPO/GRPO/GSPO/DiffRO &amp; DuplexPO</td>
 </tr>
 <tr>
-<td>Ch. 11</td>
+<td>Stage 3 · Ch. 11</td>
 <td><a href="11_full-duplex-dialogue.html"><code>11_full-duplex-dialogue.md</code></a> (Gate 2b)</td>
 <td>10</td>
 <td>L0–L3 full-duplex, 5-state FSM, semantic EOT &amp; backchannels</td>
 </tr>
 <tr>
-<td>Ch. 12</td>
+<td>Stage 3 · Ch. 12</td>
 <td><a href="12_voice-agent-engineering.html"><code>12_voice-agent-engineering.md</code></a> (Gate 1A+2b)</td>
 <td>8</td>
 <td>WebRTC/SIP, barge-in rollback, Bluetooth traps &amp; unit economics</td>
 </tr>
 <tr>
-<td>Ch. 13</td>
+<td>Stage 3 · Ch. 13</td>
 <td><a href="13_streaming-serving-edge.html"><code>13_streaming-serving-edge.md</code></a> (Gate 1B+2b+3)</td>
 <td>9</td>
 <td>Disaggregated serving, few-step distillation, mixed quant &amp; edge</td>
 </tr>
 <tr>
-<td>Ch. 14</td>
+<td>Stage 3 · Ch. 14</td>
 <td><a href="14_evaluation-benchmarks-selection.html"><code>14_evaluation-benchmarks-selection.md</code></a> (Gate 1A+2b)</td>
 <td>7</td>
 <td>Four evaluation red lines, SOTA matrices, licenses &amp; selection</td>
 </tr>
-</tbody>
-</table></div>
-<h3 id="h3-stage-4-five-frontier-extensions-thr">Stage 4: Five Frontier Extensions &amp; Three Appendices (8 Docs · 38 Figures)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Doc / File &amp; Prerequisite)"><table>
-<thead>
 <tr>
-<th scope="col">Doc</th>
-<th scope="col">File &amp; Prerequisite</th>
-<th scope="col">Figs</th>
-<th scope="col">One-Line Core Focus</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Ch. 15</td>
+<td>Stage 4 · Ch. 15</td>
 <td><a href="15_spatial-array-enhancement-bridge.html"><code>15_spatial-array-enhancement-bridge.md</code></a> (Gate 3)</td>
 <td>7</td>
 <td>FOA spatial audio, mic-array front-end bridge &amp; generative SE</td>
 </tr>
 <tr>
-<td>Ch. 16</td>
+<td>Stage 4 · Ch. 16</td>
 <td><a href="16_continuous-and-diffusion-audio-lm.html"><code>16_continuous-and-diffusion-audio-lm.md</code></a> (Gate 3)</td>
 <td>6</td>
 <td>Tokenizer-free continuous latent AR &amp; discrete diffusion audio LMs</td>
 </tr>
 <tr>
-<td>Ch. 17</td>
+<td>Stage 4 · Ch. 17</td>
 <td><a href="17_safety-watermarking-privacy.html"><code>17_safety-watermarking-privacy.md</code></a> (Gate 2b+3)</td>
 <td>7</td>
 <td>Audio jailbreaks, partial spoof localization, watermarks &amp; privacy</td>
 </tr>
 <tr>
-<td>Ch. 18</td>
+<td>Stage 4 · Ch. 18</td>
 <td><a href="18_embodied-av-avatars-gui-agents.html"><code>18_embodied-av-avatars-gui-agents.md</code></a> (Gate 2b+3)</td>
 <td>5</td>
 <td>AV clock sync, live talking avatars, Voice-to-GUI &amp; Audio-VLA</td>
 </tr>
 <tr>
-<td>Ch. 19</td>
+<td>Stage 4 · Ch. 19</td>
 <td><a href="19_clinical-neuro-and-scientific-acoustics.html"><code>19_clinical-neuro-and-scientific-acoustics.md</code></a> (Gate 2b+3)</td>
 <td>5</td>
 <td>Clinical, neural &amp; bioacoustics</td>
@@ -2504,49 +2411,18 @@ window.MathJax = {
 <ol>
 <li><strong>Gate 1A (<a href="00_math-foundations.html#sec-0-1">Ch. 0 §0.1</a>) → Unlocks Ch. 1</strong>: Real sampling, decibels, dot products, and entropy—no complex numbers and no backpropagation.</li>
 <li><strong>Gate 1B (<a href="00_math-foundations.html#sec-0-2">Ch. 0 §0.2</a>) → Unlocks Ch. 2</strong>: Complex phasors, STFT/Mel, 1D convolution receptive fields, attention and 1D RoPE.</li>
-<li><strong>Gates 2a &amp; 2b (derived just in time across Ch. 3–6; indexed in <a href="00_math-foundations.html#sec-0-3-1">Ch. 0 §0.3.1</a>) → Unlocks Ch. 3–14</strong>: VQ/RVQ/FSQ in Chapter 3, followed by delay patterns, 3D TMRoPE, CTC, and OT-CFM in Chapters 4–6 with zero front-loaded bloat.</li>
+<li><strong>Gates 2a &amp; 2b (derived just in time across Ch. 3–6; indexed in <a href="00_math-foundations.html#sec-0-3-1">Ch. 0 §0.3.1</a>) → Unlocks Ch. 3–14</strong>: VQ/RVQ/FSQ in Chapter 3, followed by CTC in Chapter 4, 1D OT-CFM and CFG in Chapter 5, and multi-codebook delay patterns plus 3D TMRoPE in Chapter 6 with zero front-loaded bloat.</li>
 <li><strong>Gate 3 (<a href="22_appendix-advanced-math.html">Appendix C</a>) → On Demand</strong>: Graduate derivations (RL variance, discrete diffusion ELBO, FOA harmonics, Hessian quantization) live separately—skip on your first pass.</li>
 </ol>
-<p>Use the compact table below to pick your track, then follow the matching steps underneath:</p>
-<p><strong>Try four cases as you read.</strong> The time estimates below are planning aids. Cover the last column and predict the outcome before looking at the answer.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Case and prerequisite / Expected result)"><table>
-<thead>
-<tr>
-<th scope="col">Case and prerequisite</th>
-<th scope="col">Expected result</th>
-<th scope="col">If it fails</th>
-<th scope="col">Change one condition and check</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="00a_quickstart.html">Synthesize a vowel</a> with NumPy, then read <a href="01_problem-definition.html#sec-1-4">§1.4</a></td>
-<td>Pool two frames. The token hop is 20 ms and the first group needs 35 ms of audio.</td>
-<td>Seeing 63 frames? Switch from <code>quickstart_demo</code> to <code>first_omni_lab</code>.</td>
-<td>Pool eight. Does the first packet arrive at 80 ms? The first group needs 95 ms, and this offline fit cannot time delivery.</td>
-</tr>
-<tr>
-<td><a href="11_full-duplex-dialogue.html">Interrupt an order lookup</a> after Lab 4, then read <a href="12_voice-agent-engineering.html#sec-12-1">§12.1</a></td>
-<td>Replace order A with B. Stop playback and advance the main task generation.</td>
-<td>If A still plays, check both the playback queue and the generation on the callback.</td>
-<td>A returns after B. Should the agent read it? Discard A even if the lookup succeeded.</td>
-</tr>
-<tr>
-<td><a href="01_problem-definition.html#sec-1-4-3">Test sarcasm</a> after Gate 1A, then revisit <a href="07_audio-understanding-reasoning.html">audio reasoning</a></td>
-<td>In the independent XOR example, a 25% chance of sarcasm gives 75% best text-only accuracy.</td>
-<td>Above 75%? Check speaker leakage and the assumed independence.</td>
-<td>Raise sarcasm to 50%. Text alone now gives 50% accuracy and zero bits about intent.</td>
-</tr>
-<tr>
-<td><a href="19_clinical-neuro-and-scientific-acoustics.html#sec-19-3">Check birdsong</a> after <a href="00_math-foundations.html#sec-0-1-1">sampling</a></td>
-<td>Change the tone to 6412 Hz and sample it at 8 kHz without filtering. It folds to 1588 Hz.</td>
-<td>If the peak vanishes, inspect the anti-alias filter.</td>
-<td>Switch to 16 kHz. The tone is in band. Hold site and recorder fixed before attributing an accuracy change to bandwidth.</td>
-</tr>
-</tbody>
-</table></div>
-<p>See the companion <a href="../docs/learning-path-en.md">Four-Station Learning Path</a> for walkthroughs, or run <code>.venv/bin/python scripts/learning_path.py --quiz</code> from the repository root.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Track / Best For)"><table>
+<p><strong>Try four prediction cases as you pick your route</strong> (time budgets below are planning aids; predict each outcome before checking the perturbation):</p>
+<ol>
+<li><strong>Frame pooling and first-group span</strong> (<a href="00a_quickstart.html">synthesize a vowel</a> with NumPy, then read <a href="01_problem-definition.html#sec-1-4">§1.4</a>): Pooling two frames gives a <code>20 ms</code> token hop while the first group needs <code>35 ms</code> of audio (if you see <code>63</code> frames, switch from <code>quickstart_demo</code> to <code>first_omni_lab</code>). <em>Change one condition</em>: Pool eight frames—does the first packet arrive at <code>80 ms</code>? No: the first group requires <code>95 ms</code> of audio, and offline fitting cannot time live packet delivery.</li>
+<li><strong>Barge-in and stale callback generations</strong> (<a href="11_full-duplex-dialogue.html">interrupt an order lookup</a> after Lab 4, then read <a href="12_voice-agent-engineering.html#sec-12-1">§12.1</a>): When the user replaces order A with B mid-reply, halt playback immediately and advance the main task generation (if A keeps playing, inspect both the playback queue and the callback's generation tag). <em>Change one condition</em>: If lookup A returns after B and succeeds, should the agent read A aloud? Never—discard stale-generation results.</li>
+<li><strong>Text-only ceiling on sarcastic speech</strong> (<a href="01_problem-definition.html#sec-1-4-3">test sarcasm</a> after Gate 1A, then revisit <a href="07_audio-understanding-reasoning.html">audio reasoning</a>): In the independent XOR model, a <code>25%</code> sarcasm rate caps optimal text-only accuracy at <code>75%</code> even at zero WER (scores above <code>75%</code> point to speaker leakage or broken independence). <em>Change one condition</em>: Raise sarcasm to <code>50%</code> and text-only accuracy drops to <code>50%</code>, carrying <code>0 bit</code> of mutual information about intent.</li>
+<li><strong>Undersampling aliasing and recording confounders</strong> (<a href="19_clinical-neuro-and-scientific-acoustics.html#sec-19-3">check birdsong</a> after <a href="00_math-foundations.html#sec-0-1-1">sampling</a>): Change the pure tone to <code>6412 Hz</code> and sample at <code>8 kHz</code> without filtering—it folds back to <code>1588 Hz</code> (if the peak vanishes, inspect the anti-alias filter). <em>Change one condition</em>: Switch to <code>16 kHz</code> so the tone stays in band, and hold site plus recorder fixed before attributing accuracy changes to bandwidth.</li>
+</ol>
+<p>See the companion <a href="../docs/learning-path-en.md">Four-Station Learning Path</a> for walkthroughs, or run <code>.venv/bin/python scripts/learning_path.py --quiz</code> from the repository root. Use the compact selector table below to pick your track, then follow <a class="fig-ref" href="#fig-143">Figure 143</a> and the steps underneath:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Track / Best For)"><table>
 <thead>
 <tr>
 <th scope="col">Track</th>
@@ -2586,32 +2462,32 @@ window.MathJax = {
 <figure id="fig-143" class="book-figure"><a class="figure-original" href="../figures_en/fig143_concept_quickstart_tracks_map.png" title="Open full-size figure"><img alt="Figure 143: Four reading tracks and four-gate linear math ladder subway map" src="../figures_en/fig143_concept_quickstart_tracks_map.png" /></a><figcaption>Figure 143: Four reading tracks and four-gate linear math ladder subway map</figcaption></figure>
 <p>Read <a class="fig-ref" href="#fig-143">Figure 143</a> in three quick steps to lock in your route:</p>
 <ol>
-<li><strong>Start with the four vertical shaded gate columns</strong>: Moving left to right, they mark Gate 1A (Sampling · dB · Entropy), Gate 1B (STFT · Conv1D · Attention), Gates 2a/2b (RVQ · CTC · Multi-Stream · OT-CFM), and Gate 3 (Appendix C advanced math and frontier extensions). Each column supports the chapter stations framed inside it.</li>
+<li><strong>Start with the four vertical shaded gate columns</strong>: Moving left to right, they mark Gate 1A (Sampling · dB · Entropy), Gate 1B (STFT · Conv1D · Attention), Gates 2a/2b (RVQ · CTC · OT-CFM · Multi-Stream), and Gate 3 (Appendix C advanced math and frontier extensions). Each column supports the chapter stations framed inside it.</li>
 <li><strong>Trace the four horizontal colored lines and dashed arches</strong>: Solid rings mark required core stops; dashed arches mark sections you can safely skip on pass one. Track A (red-orange) jumps past codecs after Chapter 1 straight to the Ch. 11/12/14 guides; Track B (dark green) finishes the core spine, skips Chapters 15–19 on pass one, and lands on the HB-07 capstone (the Appendix C audit at that stop is only for Track D); Track C (blue) skips familiar basics to tackle cross-domain blind spots; Track D (purple) makes zero skips.</li>
 <li><strong>Pick your starting card</strong>: Choose the card on the left that matches your time budget and clear only the shaded math gates along your line instead of trying to swallow the whole book upfront.</li>
 </ol>
 <h3 id="h3-track-a-weekend-architecture-sprint-">Track A · Weekend Architecture Sprint (6–8 hours)</h3>
 <ul>
 <li><strong>Step 1 (1 hour)</strong>: Finish the <a href="00a_quickstart.html">Quickstart</a> plus Browser Labs 1 and 4 to feel rate distortion and the one-second latency wall.</li>
-<li><strong>Step 2 (3 hours)</strong>: Read <a href="00_math-foundations.html#sec-0-1">Gate 1A</a> and <a href="01_problem-definition.html">Chapter 1</a> to internalize the five model boundaries, rate gap, and six architectural paradigms.</li>
+<li><strong>Step 2 (3 hours)</strong>: Follow the <a href="00_math-foundations.html#sec-0-1">Ch. 0 ~45-minute Track A intuition pass</a> for Gate 1A takeaways (skipping folded proof drawers on pass one), then read <a href="01_problem-definition.html">Chapter 1</a> to internalize the five model boundaries, rate gap, and six architectural paradigms.</li>
 <li><strong>Step 3 (3 hours)</strong>: Focus on <a href="11_full-duplex-dialogue.html#sec-11-1">Ch. 11 §11.1–§11.2</a>, <a href="12_voice-agent-engineering.html#sec-12-1">Ch. 12 §12.1 &amp; §12.4</a>, <a href="09_data-engineering-and-multimodal-pretraining.html#sec-9-2">Ch. 9 §9.2</a>, and <a href="14_evaluation-benchmarks-selection.html">Chapter 14</a>.</li>
 <li><strong>Exit capability</strong>: Classify all six paradigms, budget V2V latency and per-minute costs, catch evaluation and license traps, and defend architecture choices.</li>
 </ul>
 <h3 id="h3-track-b-core-algorithms-voice-agent-">Track B · Core Algorithms &amp; Voice Agent Spine (~6 weeks)</h3>
 <ul>
 <li><strong>Week 1 (Foundations)</strong>: Complete <a href="00a_quickstart.html">Quickstart</a> → Gate 1A → <a href="01_problem-definition.html">Ch. 1</a> → Gate 1B → <a href="02_acoustic-frontends-ssl.html">Ch. 2</a>.</li>
-<li><strong>Weeks 2–3 (Codecs &amp; Core Tasks)</strong>: Learn Gate 2a just in time inside <a href="03_neural-codecs-tokenizers.html">Ch. 3</a> (VQ/RVQ/FSQ), then learn Gate 2b inside <a href="04_multistream-omni-architectures.html">Chapters 4–6</a> (Delay Pattern/TMRoPE/CTC/OT-CFM) and finish Chapters 7–8 (skip <code>[★★]</code> subsections on pass one).</li>
-<li><strong>Weeks 4–5 (Training, Duplex, Serving &amp; Evaluation)</strong>: Study <a href="09_data-engineering-and-multimodal-pretraining.html">Ch. 9</a> → <a href="11_full-duplex-dialogue.html">Ch. 11 (five-state full-duplex &amp; turn-taking physics first)</a> → <a href="10_sft-preference-and-audio-rl.html">Ch. 10 (post-training, audio RL &amp; DuplexPO)</a> → <a href="12_voice-agent-engineering.html">Ch. 12</a> → <a href="13_streaming-serving-edge.html">Ch. 13–14</a>, pairing <a href="03_neural-codecs-tokenizers.html#sec-3-3-4">Ch. 3 §3.3.4 (Mandarin tones)</a>, <a href="05_asr-translation-speaker.html#sec-5-2-5">Ch. 5 §5.2.5 (Code-switching)</a>, and <a href="05_asr-translation-speaker.html#sec-5-3">§5.3 (Simultaneous translation)</a>.</li>
+<li><strong>Weeks 2–3 (Codecs, Single-Stream ASR/TTS &amp; Multi-Stream Omni)</strong>: Learn Gate 2a just in time inside <a href="03_neural-codecs-tokenizers.html">Ch. 3</a> (VQ/RVQ/FSQ), then progress smoothly through <a href="04_asr-translation-speaker.html">Ch. 4 (single-stream ASR &amp; CTC)</a> → <a href="05_tts-speech-generation.html">Ch. 5 (single-stream TTS &amp; 1D OT-CFM)</a> → <a href="06_multistream-omni-architectures.html">Ch. 6 (multi-stream omni Delay Pattern &amp; TMRoPE)</a> and finish Chapters 7–8 (skip <code>[★★]</code> advanced sections on pass one).</li>
+<li><strong>Weeks 4–5 (Training, Duplex, Serving &amp; Evaluation)</strong>: Study <a href="09_data-engineering-and-multimodal-pretraining.html">Ch. 9</a> → <a href="11_full-duplex-dialogue.html">Ch. 11 (five-state full-duplex &amp; turn-taking physics first)</a> → <a href="10_sft-preference-and-audio-rl.html">Ch. 10 (post-training, audio RL &amp; DuplexPO)</a> → <a href="12_voice-agent-engineering.html">Ch. 12</a> → <a href="13_streaming-serving-edge.html">Ch. 13–14</a>, pairing <a href="03_neural-codecs-tokenizers.html#sec-3-3-4">Ch. 3 §3.3.4 (Mandarin tones)</a>, <a href="04_asr-translation-speaker.html#sec-4-2-5">Ch. 4 §4.2.5 (Code-switching)</a>, and <a href="04_asr-translation-speaker.html#sec-4-3">§4.3 (Simultaneous translation)</a>.</li>
 <li><strong>Week 6 (Capstone)</strong>: Practice troubleshooting with <a href="20_appendix-symbols-math.html">Appendices A &amp; B</a> and build the live WebRTC Voice Agent and Omni LoRA in <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a> (skip Appendix C on pass one).</li>
 </ul>
 <h3 id="h3-track-c-dsp-llm-background-fast-trac">Track C · DSP &amp; LLM Background Fast-Track (2–4 weeks)</h3>
 <ul>
-<li><strong>Speech DSP / Mic-Array background</strong>: Skim sampling and STFT/Mel in Ch. 0 (§0.1.1–0.1.2, §0.2.1–0.2.2) and focus on convolutions, attention, and RoPE (§0.2.3–0.2.5). Advance through Ch. 3–4, 6, 9–14 (recommended Part III order: <code>Ch09 → Ch11 → Ch10 → Ch12</code>), <a href="15_spatial-array-enhancement-bridge.html">Ch. 15</a> (bridging from <em>Microphone Array Signal Processing</em>), and <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a>.</li>
-<li><strong>Text-only LLM background</strong>: Skim probability and standard attention in Ch. 0 (§0.1.3–0.1.4, §0.2.4) and study sampling aliasing, STFT/Mel, and 1D RoPE (§0.1.1–0.1.2, §0.2.1–0.2.2, §0.2.5). Advance through Ch. 1–5, 9–14 (recommended Part III order: <code>Ch09 → Ch11 → Ch10 → Ch12</code>), and <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a> to close acoustic blind spots including bandwidth cutoffs, KV memory walls, INT4 vocoder buzz, and tone collapse.</li>
+<li><strong>Speech DSP / Mic-Array background</strong>: Skim sampling and STFT/Mel in Ch. 0 (§0.1.1–0.1.2, §0.2.1–0.2.2) and focus on convolutions, attention, and RoPE (§0.2.3–0.2.5). Advance through Ch. 3, 5, 6, 9–14 (recommended Part III order: <code>Ch09 → Ch11 → Ch10 → Ch12</code>), <a href="15_spatial-array-enhancement-bridge.html">Ch. 15</a> (bridging from <em>Microphone Array Signal Processing</em>), and <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a>.</li>
+<li><strong>Text-only LLM background</strong>: Skim probability and standard attention in Ch. 0 (§0.1.3–0.1.4, §0.2.4) and study sampling aliasing, STFT/Mel, and 1D RoPE (§0.1.1–0.1.2, §0.2.1–0.2.2, §0.2.5). Advance through Ch. 1–6, 9–14 (recommended Part III order: <code>Ch09 → Ch11 → Ch10 → Ch12</code>), and <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a> to close acoustic blind spots including bandwidth cutoffs, KV memory walls, INT4 vocoder buzz, and tone collapse.</li>
 </ul>
 <h3 id="h3-track-d-frontier-research-capstone-d">Track D · Frontier Research &amp; Capstone Deployment (10–14 weeks)</h3>
 <ul>
-<li><strong>Core mastery</strong>: Complete Track B in full, including pure-NumPy kernel checks and all <code>[★★]</code> advanced subsections.</li>
+<li><strong>Core mastery</strong>: Complete Track B in full, including pure-NumPy kernel checks, all four unfolded Chapter 0 proof drawers, and all <code>[★★]</code> advanced sections.</li>
 <li><strong>Advanced math &amp; extensions</strong>: Work through all six toolboxes in <a href="22_appendix-advanced-math.html">Appendix C Gate 3</a> alongside all five Frontier Extensions (<a href="15_spatial-array-enhancement-bridge.html">Chapters 15–19</a>).</li>
 <li><strong>Reproduction</strong>: Pair all <a href="research/index.html">8 Layer-2 Handbooks</a> with pinned upstream repositories for multi-GPU reproduction and full-stack triage.</li>
 </ul>
@@ -2621,22 +2497,22 @@ window.MathJax = {
 <h3 id="h3-onboarding-foundations-00-overview-c">Onboarding &amp; Foundations (<code>00_overview</code> – Ch. 1)</h3>
 <ul>
 <li><strong><a href="index.html">Overview (<code>00_overview.md</code>)</a></strong> (this page): Gives you the global map—what to hear first, what to run first, and which sections you can safely skip.</li>
-<li><strong><a href="00a_quickstart.html">Quickstart (<code>00a_quickstart.md</code>)</a></strong>: Sets up a zero-GPU Python workbench in 5 minutes, walks through a clean standalone waveform → Mel → RVQ → latency-budget script, and exports a playable vowel WAV.</li>
-<li><strong><a href="00_math-foundations.html">Ch. 0 · Math, Signal &amp; Deep Learning Foundations</a></strong>. Compute sampling rates, entropy, STFT frames, convolutional spans and RoPE dot products. The index points ahead to quantization, CTC and flow matching.</li>
+<li><strong><a href="00a_quickstart.html">Quickstart (<code>00a_quickstart.md</code>)</a></strong>: Sets up a zero-GPU Python workbench in 5 minutes, verifies the 6,000× rate gap and cascade irony collapse firsthand, walks through a standalone waveform → Mel → RVQ → latency-budget script, and exports a playable vowel WAV.</li>
+<li><strong><a href="00_math-foundations.html">Ch. 0 · Just-in-Time Signal, Information &amp; Attention Foundations</a></strong>: Compute sampling rates, entropy, STFT frames, convolutional spans, and RoPE dot products—with a ~45-minute first-pass guide, four collapsible proof drawers, and a downstream index pointing to quantization, CTC, flow matching, and multi-stream schedules.</li>
 <li><strong><a href="01_problem-definition.html">Ch. 1 · Problem Definition &amp; Six Paradigms</a></strong>: Explains why native omni models replace cascades. You will classify five model types, calculate 6,000× rate-gap context growth, and explain the "voice tax" drop in reasoning.</li>
 </ul>
-<h3 id="h3-front-ends-codecs-omni-backbones-ch-">Front-Ends, Codecs &amp; Omni Backbones (Ch. 2–4)</h3>
+<h3 id="h3-front-ends-neural-codecs-ch-2-3">Front-Ends &amp; Neural Codecs (Ch. 2–3)</h3>
 <ul>
 <li><strong><a href="02_acoustic-frontends-ssl.html">Ch. 2 · Acoustic Front-Ends, SSL Encoders &amp; Projectors</a></strong>: Shows how raw sound turns into LLM-ready features. You will hand-compute STFT frame rates and receptive fields, compare speech vs. general-audio SSL encoders, and choose memory-safe adapters.</li>
 <li><strong><a href="03_neural-codecs-tokenizers.html">Ch. 3 · Neural Audio Codecs, Tokenizers &amp; Vocoders</a></strong>: Solves how to compress waveforms to ~12.5 Hz discrete tokens and decode them without clicks. You will fix codebook collapse, separate semantic and acoustic streams, and eliminate chunk-seam pops with Hann OLA.</li>
-<li><strong><a href="04_multistream-omni-architectures.html">Ch. 4 · Multi-Stream &amp; Omni-Modal Backbones</a></strong>: Solves mismatched text, speech, and video rates inside one model. You will compare Flatten, Parallel, Delay Pattern, and RQ-Transformer costs, explain Thinker–Talker decoupling, and compare 3D TMRoPE clocks of 40 ms (Qwen2.5-Omni) and 80 ms (Qwen3-Omni).</li>
 </ul>
-<h3 id="h3-core-auditory-speech-tasks-ch-5-8">Core Auditory &amp; Speech Tasks (Ch. 5–8)</h3>
+<h3 id="h3-single-stream-asr-tts-multi-stream-o">Single-Stream ASR/TTS, Multi-Stream Omni &amp; Audio Tasks (Ch. 4–8)</h3>
 <ul>
-<li><strong><a href="05_asr-translation-speaker.html">Ch. 5 · ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a></strong>: Covers everything from batch transcription to low-jitter live captions and multi-speaker meetings. You will stabilize partial captions, tune Wait-k translation lag, and separate overlapping speakers.</li>
-<li><strong><a href="06_tts-speech-generation.html">Ch. 6 · TTS, Zero-Shot Cloning &amp; Conversational Generation</a></strong>: Shows how modern TTS clones a voice from 3 seconds of audio with natural laughter and pacing. You will compare AR vs. OT-CFM flows, tune CFG without clipping, and clean raw text before synthesis.</li>
+<li><strong><a href="04_asr-translation-speaker.html">Ch. 4 · ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a></strong>: Grounds single-stream "sound-to-text" first, from batch transcription to low-jitter live captions and multi-speaker meetings (with §4.3 S2ST and §4.4 speaker intelligence tiered <code>[★★]</code> Advanced). You will compare CTC/RNN-T/LLM-ASR, stabilize partial captions, and tame Chinese stutter loops and Inverse Text Normalization (ITN).</li>
+<li><strong><a href="05_tts-speech-generation.html">Ch. 5 · TTS, Zero-Shot Cloning &amp; Conversational Generation</a></strong>: Grounds single-stream "text-to-sound" next, pairing Ch. 4's ITN with its inverse G2P front-end and showing how modern TTS clones a voice from 3 seconds of audio with natural laughter and pacing. You will derive 1D OT-CFM flow matching and Classifier-Free Guidance (CFG) from scratch and tune CFG without clipping.</li>
+<li><strong><a href="06_multistream-omni-architectures.html">Ch. 6 · Multi-Stream &amp; Omni-Modal Backbones</a></strong>: Synthesizes single-stream hearing and speaking into one multi-stream brain across mismatched text, multi-codebook speech, and video frame rates. You will compare Flatten, Parallel, Delay Pattern, and RQ-Transformer costs, explain Thinker–Talker decoupling, and compare 3D TMRoPE clocks of 40 ms (Qwen2.5-Omni) and 80 ms (Qwen3-Omni).</li>
 <li><strong><a href="07_audio-understanding-reasoning.html">Ch. 7 · General Audio Understanding, SER, Reasoning &amp; Interpretability</a></strong>: Tackles why models hear words yet miss sarcasm or audio events. You will align audio and text, diagnose inverted scaling in long audio chain-of-thought, and inspect hallucinations with probes and AudioSAE.</li>
-<li><strong><a href="08_music-sfx-av-generation.html">Ch. 8 · Music, SFX, Native AV Generation &amp; Prompted Separation</a></strong>: Expands beyond speech to the full acoustic scene. You will understand DiT conditioning, long-form music stability, joint audio-video sync, and text/visual-prompted stem separation.</li>
+<li><strong><a href="08_music-sfx-av-generation.html">Ch. 8 · Music, SFX, Native AV Generation &amp; Prompted Separation</a></strong>: Extends Ch. 5's 1D flow matching beyond speech to the full audiovisual scene. You will understand DiT conditioning, long-form music stability, joint audio-video sync, and text/visual-prompted stem separation.</li>
 </ul>
 <h3 id="h3-data-rl-full-duplex-production-engin">Data, RL, Full-Duplex &amp; Production Engineering (Ch. 9–14)</h3>
 <blockquote>
@@ -2664,179 +2540,40 @@ window.MathJax = {
 <hr />
 <h2 id="sec-5">5. Visual Navigation Map: All 169 Bilingual Figures</h2>
 <p>The textbook includes <strong>169 numbered bilingual figures</strong>: 99 deterministic pure-NumPy quantitative plots (<code>Fig. 0</code>–<code>Fig. 4</code>, <code>Fig. 6</code>–<code>Fig. 87</code>, including <code>80b / 82b</code>, plus <code>Fig. 155</code>–<code>Fig. 164</code>) and 70 conceptual architecture and mechanism diagrams (<code>Fig. 88</code>–<code>Fig. 154</code> and <code>Fig. 165</code>–<code>Fig. 167</code>).</p>
-<p><strong>Three tips for reading figures</strong>: (1) On <strong>architecture diagrams</strong>, locate input and output first, then follow arrows to watch tensor rates shrink; (2) on <strong>quantitative plots</strong>, check axis units, log scales, and red threshold lines before comparing curves; (3) on <strong>comparison charts</strong>, look for knees, crossovers, and failure boundaries first, then read the algebra.</p>
-<h3 id="h3-onboarding-quickstart-ch-0-ch-1-16-f">Onboarding, Quickstart, Ch. 0 &amp; Ch. 1 (16 Figures)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Document / Figure IDs (Count))"><table>
+<p><strong>Three tips for reading figures</strong>: (1) On <strong>architecture diagrams</strong>, locate input and output first, then follow arrows to watch tensor rates shrink; (2) on <strong>quantitative plots</strong>, check axis units, log scales, and red threshold lines before comparing curves; (3) on <strong>comparison charts</strong>, look for knees, crossovers, and failure boundaries first, then read the algebra. The consolidated five-stage map below summarizes all 169 figures:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Stage Scope / Total Figs)"><table>
 <thead>
 <tr>
-<th scope="col">Document</th>
-<th scope="col">Figure IDs (Count)</th>
-<th scope="col">Visual Focus &amp; What to Look For</th>
+<th scope="col">Stage Scope</th>
+<th scope="col" style="text-align: right;">Total Figs</th>
+<th scope="col">Per-Chapter Figure IDs &amp; Visual Focus</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Overview <code>00_overview.md</code></td>
-<td>Figs. <a class="fig-ref" href="#fig-0">0</a>, <a class="fig-ref" href="#fig-143">143</a> (2)</td>
-<td>Rate gap (log scale), RVQ SNR curve, full-duplex latency &amp; 4-track subway map</td>
+<td><strong>Overview, Quickstart &amp; Ch. 0–1</strong> (4 Docs)</td>
+<td style="text-align: right;">16</td>
+<td>Overview (Figs. <a class="fig-ref" href="#fig-0">0</a>, <a class="fig-ref" href="#fig-143">143</a>; 2), Quickstart (Fig. 165; 1), Ch. 0 (Figs. 1–4, 88–90, 145; 8), Ch. 1 (Figs. 6–8, 93–94; 5): log rate gap, 4-track subway map, sampling/STFT/GQA/RoPE &amp; six paradigm topologies</td>
 </tr>
 <tr>
-<td>Quickstart <code>00a_quickstart.md</code></td>
-<td>Fig. 165 (1)</td>
-<td>15-minute lab signal flow: vowel waveform, Log-Mel, pooling, RVQ &amp; TTFA comparison</td>
+<td><strong>Ch. 2–3: Front-Ends &amp; Codecs</strong> (2 Docs)</td>
+<td style="text-align: right;">19</td>
+<td>Ch. 2 (Figs. 9–13, 95–97; 8), Ch. 3 (Figs. 14–19, 80, 91, 98–100; 11): HTK/Slaney Mel, SSL RF, STE/RVQ/FSQ, Mandarin pitch contours &amp; causal vocoder latency</td>
 </tr>
 <tr>
-<td>Ch. 0 <code>00_math-foundations.md</code></td>
-<td>Figs. 1–4, 88–90, 145 (8)</td>
-<td>Gate map, aliasing/PCM, STFT, COLA/Mel, causal padding, receptive fields, GQA &amp; RoPE</td>
+<td><strong>Ch. 4–8: ASR, TTS, Omni &amp; Gen Audio</strong> (5 Docs)</td>
+<td style="text-align: right;">47</td>
+<td>Ch. 4 ASR (Figs. 25–29, 80b, 104–106, 144; 10), Ch. 5 TTS (Figs. 30–34, 92, 107–109, 147; 10), Ch. 6 Multi-Stream Omni (Figs. 20–24, 101–103, 146, 152; 10), Ch. 7 Reasoning (Figs. 35–39, 110–112, 161; 9), Ch. 8 Music/AV (Figs. 40–44, 113–115; 8)</td>
 </tr>
 <tr>
-<td>Ch. 1 <code>01_problem-definition.md</code></td>
-<td>Figs. 6–8, 93–94 (5)</td>
-<td>Five model scopes, rate ladder &amp; hyperbolic lag, KV explosion, six distinct paradigm topologies &amp; two voice taxes</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="h3-ch-2-4-front-ends-codecs-backbones-2">Ch. 2–4: Front-Ends, Codecs &amp; Backbones (29 Figures)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Document / Figure IDs (Count))"><table>
-<thead>
-<tr>
-<th scope="col">Document</th>
-<th scope="col">Figure IDs (Count)</th>
-<th scope="col">Visual Focus &amp; What to Look For</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Ch. 2 <code>02_acoustic-frontends-ssl.md</code></td>
-<td>Figs. 9–13, 95–97 (8)</td>
-<td>Waveform-to-LLM chain, HTK/Slaney Mel, SSL RF &amp; purity, 5 adapter curves</td>
+<td><strong>Ch. 9–14: Data, RL, Full-Duplex &amp; Serving</strong> (6 Docs)</td>
+<td style="text-align: right;">49</td>
+<td>Ch. 9 Data (6), Ch. 10 SFT/RL (9), Ch. 11 Full-Duplex 5-State FSM (10), Ch. 12 WebRTC/Economics (8), Ch. 13 Disaggregated/Quant (9), Ch. 14 Four Red Lines (7)</td>
 </tr>
 <tr>
-<td>Ch. 3 <code>03_neural-codecs-tokenizers.md</code></td>
-<td>Figs. 14–19, 80, 91, 98–100 (11)</td>
-<td>STE, RVQ/FSQ, Split-RVQ, Pareto frontier, tone contours &amp; vocoder latency</td>
-</tr>
-<tr>
-<td>Ch. 4 <code>04_multistream-omni-architectures.md</code></td>
-<td>Figs. 20–24, 101–103, 146, 152 (10)</td>
-<td>Four AR schedules, single-stream interleaved strip, Thinker–Talker, 3D TMRoPE, dual KV &amp; hybrid DeltaNet budget</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="h3-ch-5-8-core-speech-audio-tasks-37-fi">Ch. 5–8: Core Speech &amp; Audio Tasks (37 Figures)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Document / Figure IDs (Count))"><table>
-<thead>
-<tr>
-<th scope="col">Document</th>
-<th scope="col">Figure IDs (Count)</th>
-<th scope="col">Visual Focus &amp; What to Look For</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Ch. 5 <code>05_asr-translation-speaker.md</code></td>
-<td>Figs. 25–29, 80b, 104–106, 144 (10)</td>
-<td>CTC collapse, LLM-ASR, streaming ASR, code-switching, S2ST &amp; diarization</td>
-</tr>
-<tr>
-<td>Ch. 6 <code>06_tts-speech-generation.md</code></td>
-<td>Figs. 30–34, 92, 107–109, 147 (10)</td>
-<td>AR entropy loops, OT-CFM, Sway sampling, CFG, Seed-TTS &amp; dialogue prosody</td>
-</tr>
-<tr>
-<td>Ch. 7 <code>07_audio-understanding-reasoning.md</code></td>
-<td>Figs. 35–39, 110–112, 161 (9)</td>
-<td>CLAP matrix, pulse-counting &amp; polyphonic blind spot, SER confusion, CoT scaling &amp; AudioSAE</td>
-</tr>
-<tr>
-<td>Ch. 8 <code>08_music-sfx-av-generation.md</code></td>
-<td>Figs. 40–44, 113–115 (8)</td>
-<td>AdaLN-Zero DiT, straight/curved flows, Dual-CFG, music drift, AV &amp; stems</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="h3-ch-9-14-data-rl-full-duplex-producti">Ch. 9–14: Data, RL, Full-Duplex &amp; Production (49 Figures)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Document / Figure IDs (Count))"><table>
-<thead>
-<tr>
-<th scope="col">Document</th>
-<th scope="col">Figure IDs (Count)</th>
-<th scope="col">Visual Focus &amp; What to Look For</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Ch. 9 <code>09_data-engineering-and-multimodal-pretraining.md</code></td>
-<td>Figs. 54–55, 122, 148, 155–156 (6)</td>
-<td>Scaling tax, curation funnel, LSH &amp; synthetic collapse, 5-stage matrix, packing &amp; replay</td>
-</tr>
-<tr>
-<td>Ch. 10 <code>10_sft-preference-and-audio-rl.md</code></td>
-<td>Figs. 56–58, 123–124, 151, 157–158, 166 (9)</td>
-<td>Multi-stream SFT mask &amp; anti-forgetting, DPO/SimPO/KTO, GRPO/GSPO/DAPO/SAPO, DiffRO &amp; dual gating</td>
-</tr>
-<tr>
-<td>Ch. 11 <code>11_full-duplex-dialogue.md</code></td>
-<td>Figs. 45–49, 116–118, 150, 159 (10)</td>
-<td>200 ms gap, VAD Schmitt empty feasible region, 5-state FSM, AEC &amp; VAP heatmap, backchannels &amp; TDM</td>
-</tr>
-<tr>
-<td>Ch. 12 <code>12_voice-agent-engineering.md</code></td>
-<td>Figs. 50–53, 119–121, 149 (8)</td>
-<td>Dual-brain fence, V2V waterfall, WebRTC UDP vs. TCP HoL blocking, PLC, rollback &amp; cost curves</td>
-</tr>
-<tr>
-<td>Ch. 13 <code>13_streaming-serving-edge.md</code></td>
-<td>Figs. 59–64, 125–127 (9)</td>
-<td>Roofline, disaggregated SM split, mixed quant, distillation &amp; edge KV</td>
-</tr>
-<tr>
-<td>Ch. 14 <code>14_evaluation-benchmarks-selection.md</code></td>
-<td>Figs. 65–68, 128–129, 160 (7)</td>
-<td>Four red lines, normalizer bias, proxy flips, SOTA, BT-Elo CIs &amp; FAD_inf extrapolation</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="h3-ch-15-19-appendices-a-b-c-38-figures">Ch. 15–19 &amp; Appendices A/B/C (38 Figures)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Document / Figure IDs (Count))"><table>
-<thead>
-<tr>
-<th scope="col">Document</th>
-<th scope="col">Figure IDs (Count)</th>
-<th scope="col">Visual Focus &amp; What to Look For</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Ch. 15 <code>15_spatial-array-enhancement-bridge.md</code></td>
-<td>Figs. 69–71, 130–131, 153, 162 (7)</td>
-<td>Array bridge, generative SE hallucination cliff &amp; URGENT profile, binaural cone, FOA &amp; 5 ms wall</td>
-</tr>
-<tr>
-<td>Ch. 16 <code>16_continuous-and-diffusion-audio-lm.md</code></td>
-<td>Figs. 72–74, 132–133, 167 (6)</td>
-<td>Continuous LMs, sigma-VAE stability, Block Diffusion KV masks, masked diffusion &amp; VRPO</td>
-</tr>
-<tr>
-<td>Ch. 17 <code>17_safety-watermarking-privacy.md</code></td>
-<td>Figs. 75–77, 134–135, 154, 163 (7)</td>
-<td>Four-layer defense stack, psychoacoustic masking, partial spoof, watermarks &amp; McAdams Pareto</td>
-</tr>
-<tr>
-<td>Ch. 18 <code>18_embodied-av-avatars-gui-agents.md</code></td>
-<td>Figs. 78–79, 136–137, 164 (5)</td>
-<td>Shared-PTS AV lock, lip-sync window, dual-anchor drift control, Voice-to-GUI &amp; contact stop</td>
-</tr>
-<tr>
-<td>Ch. 19 <code>19_clinical-neuro-and-scientific-acoustics.md</code></td>
-<td>Figs. 81–82, 82b, 138–139 (5)</td>
-<td>Stuttering, breath sounds, neural speech &amp; birdsong/bearing shift</td>
-</tr>
-<tr>
-<td>App. A / B / C (3 Docs)</td>
-<td>Figs. 83–87, 140–142 (8)</td>
-<td>Tensor axes &amp; traps (A), 6-layer triage (B), RL/queue/Hessian &amp; Gate 3 (C)</td>
+<td><strong>Ch. 15–19 &amp; Appendices A/B/C</strong> (8 Docs)</td>
+<td style="text-align: right;">38</td>
+<td>Ch. 15 Spatial/Arrays (7), Ch. 16 Continuous/Diffusion (6), Ch. 17 Safety/Watermarks (7), Ch. 18 Avatars/Embodied (5), Ch. 19 Clinical/Bioacoustics (5), App. A/B/C (Figs. 83–87, 140–142; 8)</td>
 </tr>
 </tbody>
 </table></div>
@@ -2845,11 +2582,11 @@ window.MathJax = {
 <p>When studying any single chapter, anchor it back to one of these ten threads running across the entire book:</p>
 <ol>
 <li><strong>Three-Stage Rate Compression</strong>: Raw waveforms (16–48 kHz) → Mel spectrograms (100 Hz) → encoders/codecs (50–12.5 Hz) → spoken semantics (~4 tokens/s). Quantified in Ch. 1, built in Ch. 2–3, and trimmed further via dynamic pruning in Ch. 13.</li>
-<li><strong>Causality &amp; Streaming Latency</strong>: Speaking while listening forbids peeking at future frames—linking causal convolutions (Ch. 0), Hann OLA and causal vocoders (Ch. 3), streaming ASR (Ch. 5), full-duplex turns (Ch. 11), and the 5 ms hearing-aid wall (Ch. 15).</li>
-<li><strong>Modality Gap &amp; "Voice Tax"</strong>: Naively feeding speech into a text LLM erodes reasoning. Ch. 1 measures the drop, Ch. 4 decouples Thinker–Talker brains, and Ch. 9–10 protect text skills via replay and surgical masks.</li>
+<li><strong>Causality &amp; Streaming Latency</strong>: Speaking while listening forbids peeking at future frames—linking causal convolutions (Ch. 0), Hann OLA and causal vocoders (Ch. 3), streaming ASR (Ch. 4), full-duplex turns (Ch. 11), and the 5 ms hearing-aid wall (Ch. 15).</li>
+<li><strong>Modality Gap &amp; "Voice Tax"</strong>: Naively feeding speech into a text LLM erodes reasoning. Ch. 1 measures the drop, Ch. 6 decouples Thinker–Talker brains, and Ch. 9–10 protect text skills via replay and surgical masks.</li>
 <li><strong>Quantization &amp; Distortion Trade-Offs</strong>: From PCM bit depth (Ch. 0) and RVQ/FSQ depth (Ch. 3) to Mandarin pitch collapse (Ch. 3) and mixed-precision vocoder tails (Ch. 13), every bit saved trades off a specific audible cue.</li>
-<li><strong>Multi-Modal Spatiotemporal Alignment</strong>: How do mismatched rates share one backbone? Ch. 4 contrasts Flatten, Parallel, Delay Pattern, RQ-Transformer, and 3D TMRoPE; Ch. 8 and Ch. 18 extend sync to live video and avatars.</li>
-<li><strong>Evolution of Generative Modeling</strong>: Audio generation progresses from discrete autoregressive tokens to straight-line OT-CFM flow matching, few-step distillation, and tokenizer-free continuous and discrete diffusion (Ch. 6, 8, 13, 16).</li>
+<li><strong>Multi-Modal Spatiotemporal Alignment</strong>: How do mismatched rates share one backbone? Ch. 6 contrasts Flatten, Parallel, Delay Pattern, RQ-Transformer, and 3D TMRoPE; Ch. 8 and Ch. 18 extend sync to live video and avatars.</li>
+<li><strong>Evolution of Generative Modeling</strong>: Audio generation progresses from discrete autoregressive tokens to straight-line OT-CFM flow matching, few-step distillation, and tokenizer-free continuous and discrete diffusion (Ch. 5, 8, 13, 16).</li>
 <li><strong>Full-Duplex Timing &amp; Rollback</strong>: Natural conversation demands four tight links: echo cancellation (AEC), semantic endpointing, <code>DUAL</code> hold for backchannels, and 150 ms barge-in with millisecond-exact history rollback (Ch. 11–12).</li>
 <li><strong>Data Curation &amp; Reward Alignment</strong>: Model ceilings start with clean deduplicated corpora (Ch. 9) and finish with audio-aware post-training addressing GRPO zero-variance collapse, spikes in DiffRO gradient variance at low temperatures, and WER reward hacking (Ch. 10).</li>
 <li><strong>Evaluation Red Lines &amp; Unit Economics</strong>: Every leaderboard claim must pass four evaluation red lines and four-layer license checks (Ch. 14), then survive Roofline VRAM and per-minute cost math (Ch. 13, 12).</li>
@@ -2864,13 +2601,12 @@ window.MathJax = {
 </code></pre>
 <p>Entry points for all 338 exercises live in the <a href="../codes/chapters/README_EN.md">Code Directory Guide</a> and <a href="research/05_exercises_audio_and_labs.html">HB-05 Exercises &amp; Audio Manual</a>.</p>
 <p><a id="audio-assets"></a></p>
-<h3 id="h3-complete-18-chapter-112-wav-audition">Complete 18-Chapter, 112-WAV Audition Map (Grouped by Audible Failure Mode)</h3>
+<h3 id="h3-complete-18-chapter-112-wav-audition">Complete 18-Chapter, 112-WAV Audition Map (Indexed by Audible Failure Mode)</h3>
 <blockquote>
 <p><strong>Listening Safety Notice</strong>: Lower your playback volume before opening any <code>.wav</code> clip—pure tones, clicks, high-CFG clipping, INT4 buzzing, and fault alarms sound markedly louder than speech. Headphones are recommended for stereo full-duplex (Ch. 11) and binaural 3D spatial clips (Ch. 15).</p>
 </blockquote>
-<p>The <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/#course-cases">Course Homepage Contrast Showcase</a> features <strong>4 quick-start A/B pairs (8 WAVs)</strong>; the four tables below index all <strong>112 deterministic WAV clips across 18 chapters</strong> by what your ears can actually hear:</p>
-<h4 id="sec-1-2">1. Sampling, Compression, Codecs &amp; Multi-Stream Timing (4 Chapters · 20 WAVs)</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Chapter / WAVs)"><table>
+<p>The <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/#course-cases">Course Homepage Contrast Showcase</a> features <strong>4 quick-start A/B pairs (8 WAVs)</strong>; the unified table below indexes all <strong>112 deterministic WAV clips across 18 chapters</strong> by what your ears can hear (Chapters 4–6 bind to frozen <code>ch05</code>/<code>ch06</code>/<code>ch04</code> audio folders for reproducible paths):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Chapter / WAVs)"><table>
 <thead>
 <tr>
 <th scope="col">Chapter</th>
@@ -2900,34 +2636,21 @@ window.MathJax = {
 </tr>
 <tr>
 <td>Ch. 4</td>
-<td style="text-align: right;">2</td>
-<td>Aligned multi-codebook speech vs. missing 1-frame (80 ms) delay smear</td>
-<td><a href="04_multistream-omni-architectures.html">Ch. 4</a> · <a href="../codes/chapters/ch04/audio/MANIFEST.json"><code>ch04 Manifest</code></a></td>
+<td style="text-align: right;">6</td>
+<td>5 dB noise, two overlapping speakers &amp; long silence that triggers hallucinations</td>
+<td><a href="04_asr-translation-speaker.html">Ch. 4</a> · <a href="../codes/chapters/ch05/audio/MANIFEST.json"><code>ch05 Manifest</code></a></td>
 </tr>
-</tbody>
-</table></div>
-<h4 id="sec-2-2">2. Recognition, Synthesis, Reasoning &amp; AV Sync (4 Chapters · 24 WAVs)</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Chapter / WAVs)"><table>
-<thead>
-<tr>
-<th scope="col">Chapter</th>
-<th scope="col" style="text-align: right;">WAVs</th>
-<th scope="col">What You Can Hear</th>
-<th scope="col">Chapter &amp; Manifest</th>
-</tr>
-</thead>
-<tbody>
 <tr>
 <td>Ch. 5</td>
 <td style="text-align: right;">6</td>
-<td>5 dB noise, two overlapping speakers &amp; long silence that triggers hallucinations</td>
-<td><a href="05_asr-translation-speaker.html">Ch. 5</a> · <a href="../codes/chapters/ch05/audio/MANIFEST.json"><code>ch05 Manifest</code></a></td>
+<td>High-CFG metallic clipping (lower volume!) &amp; neutral/happy/sad prosody</td>
+<td><a href="05_tts-speech-generation.html">Ch. 5</a> · <a href="../codes/chapters/ch06/audio/MANIFEST.json"><code>ch06 Manifest</code></a></td>
 </tr>
 <tr>
 <td>Ch. 6</td>
-<td style="text-align: right;">6</td>
-<td>High-CFG metallic clipping (lower volume!) &amp; neutral/happy/sad prosody</td>
-<td><a href="06_tts-speech-generation.html">Ch. 6</a> · <a href="../codes/chapters/ch06/audio/MANIFEST.json"><code>ch06 Manifest</code></a></td>
+<td style="text-align: right;">2</td>
+<td>Aligned multi-codebook speech vs. missing 1-frame (80 ms) delay smear</td>
+<td><a href="06_multistream-omni-architectures.html">Ch. 6</a> · <a href="../codes/chapters/ch04/audio/MANIFEST.json"><code>ch04 Manifest</code></a></td>
 </tr>
 <tr>
 <td>Ch. 7</td>
@@ -2941,19 +2664,6 @@ window.MathJax = {
 <td>Blind chord vs. percussion stem separation &amp; audiovisual timing examples</td>
 <td><a href="08_music-sfx-av-generation.html">Ch. 8</a> · <a href="../codes/chapters/ch08/audio/MANIFEST.json"><code>ch08 Manifest</code></a></td>
 </tr>
-</tbody>
-</table></div>
-<h4 id="sec-3-2">3. Data, RL, Full-Duplex Dialogue, Telephony &amp; Quantization (5 Chapters · 32 WAVs)</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Chapter / WAVs)"><table>
-<thead>
-<tr>
-<th scope="col">Chapter</th>
-<th scope="col" style="text-align: right;">WAVs</th>
-<th scope="col">What You Can Hear</th>
-<th scope="col">Chapter &amp; Manifest</th>
-</tr>
-</thead>
-<tbody>
 <tr>
 <td>Ch. 9</td>
 <td style="text-align: right;">4</td>
@@ -2984,19 +2694,6 @@ window.MathJax = {
 <td>Full-INT4 vocoder metallic buzz, W4A4 fricative crunch &amp; 2-step ODE collapse</td>
 <td><a href="13_streaming-serving-edge.html">Ch. 13</a> · <a href="../codes/chapters/ch13/audio/MANIFEST.json"><code>ch13 Manifest</code></a></td>
 </tr>
-</tbody>
-</table></div>
-<h4 id="sec-4-2">4. Frontiers: Spatial, Diffusion, Safety, Embodied &amp; Vertical (5 Chapters · 36 WAVs)</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Chapter / WAVs)"><table>
-<thead>
-<tr>
-<th scope="col">Chapter</th>
-<th scope="col" style="text-align: right;">WAVs</th>
-<th scope="col">What You Can Hear</th>
-<th scope="col">Chapter &amp; Manifest</th>
-</tr>
-</thead>
-<tbody>
 <tr>
 <td>Ch. 15</td>
 <td style="text-align: right;">8</td>
@@ -3035,7 +2732,7 @@ window.MathJax = {
 <p><strong>Can I learn the entire book on a regular laptop with zero GPU?</strong></p>
 <p>Yes. All 25 chapters, 6 zero-install browser labs, 112 audition WAVs, 36 pure-NumPy kernel modules (58 source files), and 338 exercises run in seconds on a laptop CPU. You only need a GPU when you follow the multi-GPU fine-tuning or production serving recipes in <a href="research/index.html">HB-01 through HB-07</a>.</p>
 <p><strong>Where should I start if my math or signal-processing background is rusty?</strong></p>
-<p>Do not read all of Chapter 0 upfront. Audition the four homepage contrasts, run the <a href="00a_quickstart.html">Quickstart</a>, then read only <a href="00_math-foundations.html#sec-0-1">Gate 1A (§0.1)</a> before jumping straight into <a href="01_problem-definition.html">Chapter 1</a>. Return to Gate 1B (§0.2) right before Chapter 2, and learn Gates 2a/2b just in time inside Chapters 3–6 (indexed in <a href="00_math-foundations.html#sec-0-3-1">Ch. 0 §0.3.1</a>), skipping <a href="22_appendix-advanced-math.html">Appendix C</a> on your first pass.</p>
+<p>Do not read all of Chapter 0 upfront. Audition the four homepage contrasts, run the <a href="00a_quickstart.html">Quickstart</a>, then read only the visible intuition spine of <a href="00_math-foundations.html#sec-0-1">Gate 1A (§0.1)</a> (skipping the four collapsible proof drawers on pass one) before jumping straight into <a href="01_problem-definition.html">Chapter 1</a>. Return to Gate 1B (§0.2) right before Chapter 2, and learn Gates 2a/2b just in time inside Chapters 3–6 (indexed in <a href="00_math-foundations.html#sec-0-3-1">Ch. 0 §0.3.1</a>), skipping <a href="22_appendix-advanced-math.html">Appendix C</a> on your first pass.</p>
 <p><strong>Which chapters matter most if I only want architecture selection or a Voice Agent?</strong></p>
 <p>Follow <strong>Track A (Weekend Architecture Sprint)</strong>: start with the <a href="00a_quickstart.html">Quickstart</a> and <a href="01_problem-definition.html">Chapter 1</a>, then focus on <a href="11_full-duplex-dialogue.html">Chapters 11–12</a> (full-duplex, WebRTC &amp; costs), <a href="13_streaming-serving-edge.html#sec-13-2">Ch. 13 §13.2–§13.3</a> (disaggregated serving &amp; quantization), and <a href="14_evaluation-benchmarks-selection.html">Chapter 14</a> (red lines &amp; selection). Keep <a href="21_appendix-guide.html#sec-21-3">Appendix B §21.3</a> bookmarked for live triage.</p>
 <p><strong>How should bilingual readers pair the Chinese and English editions?</strong></p>
@@ -3057,13 +2754,13 @@ window.MathJax = {
 </ul>
 <hr />
 <blockquote>
-<p>📄 Page Info: 2 figures (Figs. <a class="fig-ref" href="#fig-0">0</a>, <a class="fig-ref" href="#fig-143">143</a>) | Next: <a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab</a> | <a href="00_math-foundations.html">Chapter 0: Math, Signal &amp; Deep Learning Foundations</a> | <a href="22_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox</a></p>
+<p>📄 Page Info: 2 figures (Figs. <a class="fig-ref" href="#fig-0">0</a>, <a class="fig-ref" href="#fig-143">143</a>) | Next: <a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab</a> | <a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a> | <a href="22_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox</a></p>
 </blockquote>
     </div>
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4d011fa3ada9</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>3cdbf1bf7d35</code></div>
     </footer>
   </main>
   </div>

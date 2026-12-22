@@ -27,7 +27,7 @@ This appendix forms the book's **Gate 3 on-demand advanced math toolbox**. To pr
 
 ## 22.1 Audio Reinforcement Learning, Preference Alignment, and Straight-Through Gumbel-Softmax
 
-This section provides complete derivations for the reinforcement learning interfaces in [Chapter 10](10_sft-preference-and-audio-rl.md) (and Chapters 5, 6, 7, and 11): score-function expectations, trust-region clipped gradients, variational Gibbs optima, unbiased KL estimators, sequence-level importance variance compression, and differentiable discrete sampling gradients.
+This section provides complete derivations for the reinforcement learning interfaces in [Chapter 10](10_sft-preference-and-audio-rl.md) (and Chapters 4, 5, 7, and 11): score-function expectations, trust-region clipped gradients, variational Gibbs optima, unbiased KL estimators, sequence-level importance variance compression, and differentiable discrete sampling gradients.
 
 <a name="sec-22-1-1"></a>
 
@@ -1021,7 +1021,7 @@ The table below records the deterministic numerical verification fingerprints pr
 
 | Proof Module & Anchor | Core Theorems & Verified Objects | Key Machine Verification Fingerprints (`verify_gate3.py`) | Calling Chapters |
 |---|---|---|---|
-| **§22.1 · [`E22-01`](#e22-01)** | REINFORCE baseline, PPO, DPO/SimPO, $k_3$ KL, GRPO/GSPO & DiffRO | DPO cancel err `<= 2.22e-16`; $k_3$ var cut `62.5×`; GSPO linear var cut `249.5×`; DiffRO grad err `< 5e-11` | Ch 10 (and Ch 5/6/7/11) |
+| **§22.1 · [`E22-01`](#e22-01)** | REINFORCE baseline, PPO, DPO/SimPO, $k_3$ KL, GRPO/GSPO & DiffRO | DPO cancel err `<= 2.22e-16`; $k_3$ var cut `62.5×`; GSPO linear var cut `249.5×`; DiffRO grad err `< 5e-11` | Ch 10 (and Ch 4/5/7/11) |
 | **§22.2 · [`E22-02`](#e22-02)** | Absorbing CTMC anti-idempotence, continuous ELBO & VRPO antithetics | Anti-idempotence `0.0`; matrix exp err `<= 2.22e-16`; ELBO err `0.0012`; VRPO var cut `12,475×` | Ch 16 (DIFFA-2 / Omni-Diffusion) |
 | **§22.3 · [`E22-03`](#e22-03)** | InfoNCE MI lower bound & PSD-safe Bures–Wasserstein FAD | Truth `1.2819 nats` ($K=4/16/64 \to 0.76/1.12/1.25$); diag FAD err `0.0`; rank-def FAD `17.7858` | Ch 7, Ch 8, Ch 14 |
 | **§22.4 · [`E22-04`](#e22-04)** | FOA AmbiX active intensity, diffuseness & $\mathrm{SO}(3)$ Wigner-D | DOA err `3.55e-15°`; free/diffuse $\psi = 0.0 / 1.0$; equivariance `<= 4.5e-16`; mono downmix `0.0` | Ch 15 (Mic-Array companion bridge) |

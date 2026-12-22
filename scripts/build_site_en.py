@@ -273,6 +273,7 @@ def render_page_en(
         )
     main_open = '<main class="main">' if course_home is not None else '<main class="main" id="main-content" tabindex="-1">'
     content_open = '<div id="main-content" class="content" tabindex="-1">' if course_home is not None else '<div class="content">'
+    course_block = f"\n    {course_html}" if course_html.strip() else ""
     page = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -306,8 +307,7 @@ window.MathJax = {{
   <script>(function(){{if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){{var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}}}})();</script>
   <div class="page-col">
   {topbar_html}
-  {main_open}
-    {course_html}
+  {main_open}{course_block}
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <span><a href="{prefix}index.html">Home</a> / {escape(breadcrumb_label)}</span>
       <span class="lang-pill">

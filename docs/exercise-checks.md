@@ -5,13 +5,13 @@
 先按题号确定要算的例子。在仓库根目录运行下面的命令。第一条列出中英题干、练习方式和配套命令。第二条执行同号示例并比较指定字段。第三条改变条件，第四条核对全书所有登记项。
 
 ~~~sh
-.venv/bin/python scripts/review_exercises.py --id E04-01 --json
-.venv/bin/python scripts/review_exercises.py --id E04-01 --verify
+.venv/bin/python scripts/review_exercises.py --id E06-01 --json
+.venv/bin/python scripts/review_exercises.py --id E06-01 --verify
 .venv/bin/python scripts/review_exercises.py --id E15-09 --transfer
 .venv/bin/python scripts/review_exercises.py --verify --json
 ~~~
 
-例如，E04-01 的 100 帧、8 层、12.5 Hz 与扩展例的 300 帧、16 层、25 Hz 都要等 640 ms 才能拼齐首帧。若只核对这一个数，就无法辨认两个输入。先在 `worked_example` 下找出题面的展平步数 800 和延迟排程步数 107，再对照扩展字段中的 4,800 步和 315 步。换成 101 帧时，题面分支的延迟排程应增加一步。
+例如，E06-01 的 100 帧、8 层、12.5 Hz 与扩展例的 300 帧、16 层、25 Hz 都要等 640 ms 才能拼齐首帧。若只核对这一个数，就无法辨认两个输入。先在 `worked_example` 下找出题面的展平步数 800 和延迟排程步数 107，再对照扩展字段中的 4,800 步和 315 步。换成 101 帧时，题面分支的延迟排程应增加一步。
 
 ## 怎样看核验范围
 
@@ -21,7 +21,7 @@
 - `--transfer` 单独执行 57 个对照，覆盖 20 个标成参数迁移的条目，另含前哨、E03-11、E13-01、E15-09。E09-11 的固定示例没有可换参的入口，迁移题单独从重复文本计数，默认回调的结果仍须用 `--verify` 核对。参见[换参条件](../scripts/exercise_transfer_checks.py)。
 - 附录 C 的六个程序分别检查章节中的推导与极限。E22-05 题设利用率为 0.75，程序另以 0.8 为例。E13-01 的 H100 和 E15-09 的 45° 手算例，请用 `--transfer` 检查。默认程序分别使用其他硬件档和角度。
 
-核对列表时逐个比较元素。例如，E05-05 检查六个模型的名称、词错率和吞吐量。E14-12 的两个场景各有三个候选，交换名单仍会报错。指定 `--transfer --id E19-06` 只执行该题。将输入从线性轨迹换成中间帧为 1 的三点脉冲，平滑系数从 0 变为 4 时，末值应从 0 变为 8/25。线性轨迹的二阶差分始终为零，无法发现平滑参数被忽略。
+核对列表时逐个比较元素。例如，E04-05 检查六个模型的名称、词错率和吞吐量。E14-12 的两个场景各有三个候选，交换名单仍会报错。指定 `--transfer --id E19-06` 只执行该题。将输入从线性轨迹换成中间帧为 1 的三点脉冲，平滑系数从 0 变为 4 时，末值应从 0 变为 8/25。线性轨迹的二阶差分始终为零，无法发现平滑参数被忽略。
 
 新增或改动练习时，先从题干、独立推导或固定的手算小例写出对照，再运行题目。不要用同一个函数的输出反写期望值。[变异测试](../tests/test_exercise_numeric_checks.py)检查字段对调、错误单位、非有限值、输入错配和合并卡串题。[换参测试](../tests/test_revision_review.py)还会检查输入种子、相同结果来自不同配方以及常量输出。
 
@@ -29,7 +29,7 @@
 
 Run the commands above from the repository root. The first shows bilingual prompts, suggested practice modes and CLI commands. The second checks named output fields. The third changes an input. The fourth runs the entire ledger.
 
-In E04-01 the paper example (100 frames, 8 codebooks, 12.5 Hz) and extension (300 frames, 16 codebooks, 25 Hz) both take 640 ms to assemble the first frame. Check 800 flattened and 107 delayed steps in `worked_example` separately from the extension's 4,800 and 315 steps. One extra input frame must add one delayed step.
+In E06-01 the paper example (100 frames, 8 codebooks, 12.5 Hz) and extension (300 frames, 16 codebooks, 25 Hz) both take 640 ms to assemble the first frame. Check 800 flattened and 107 delayed steps in `worked_example` separately from the extension's 4,800 and 315 steps. One extra input frame must add one delayed step.
 
 The 342 rows cover 338 textbook IDs and four CLI-only cases, E09-09 through E09-12. The two exercises sharing an Appendix B card use different output fields. Use textbook IDs with `--id`. For example, E21-03 checks pitch and E21-04 checks a seam in the second CLI card.
 
@@ -37,7 +37,7 @@ The 751 checks report a field path, reference, observation and absolute toleranc
 
 The 57 separate controls include all 20 transfer rows. E09-11 varies the repeated text in an independent paper count since its CLI example has fixed inputs. The H100 example in E13-01 and 45-degree example in E15-09 use `--transfer`. The section-level verifier for E22-05 uses 0.8 utilization, while the paper question uses 0.75.
 
-List checks compare entries, including the six models and their measurements in E05-05 and the two distinct candidate lists in E14-12. Use `--transfer --id E19-06` to run just that exercise. A three-frame impulse [0, 1, 0] changes its last value from 0 to 8/25 as the smoothing penalty rises from 0 to 4. A linear ramp has zero second differences and would hide an ignored penalty.
+List checks compare entries, including the six models and their measurements in E04-05 and the two distinct candidate lists in E14-12. Use `--transfer --id E19-06` to run just that exercise. A three-frame impulse [0, 1, 0] changes its last value from 0 to 8/25 as the smoothing penalty rises from 0 to 4. A linear ramp has zero second differences and would hide an ignored penalty.
 
 Write references from independent reasoning before running the exercise. For regression tests run the following command.
 

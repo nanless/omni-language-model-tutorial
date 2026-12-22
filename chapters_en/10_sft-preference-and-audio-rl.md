@@ -260,7 +260,7 @@ Self-attention FLOPs explode even faster, jumping from real block-diagonal work 
 
 Even after Stages 1–4 supervised training, autoregressive speech and audio generators suffer **exposure bias**. Picture a `25 Hz` TTS stream: during teacher-forced training, the model always receives ground-truth prior codebooks; at inference, one slightly off-pitch token at frame 12 forces frames 13–20 to condition on a noisy prefix, snowballing into skipped words, repetition loops, hard-word collapse, or robotic monotone prosody.
 
-Chapter 6 §6.5 and Chapter 8 §8.1 defined four verifiable perceptual axes (intelligibility, speaker similarity, naturalness, and paralinguistic affect). Readers opening audio post-training papers often confront over a dozen acronyms—DPO, SimPO, KTO, GRPO, GSPO, DiffRO, DAPO, Flow-GRPO, DuplexPO, and MGRD—and mistake them for a dozen unrelated mathematical frameworks.
+Chapter 5 §5.5 and Chapter 8 §8.1 defined four verifiable perceptual axes (intelligibility, speaker similarity, naturalness, and paralinguistic affect). Readers opening audio post-training papers often confront over a dozen acronyms—DPO, SimPO, KTO, GRPO, GSPO, DiffRO, DAPO, Flow-GRPO, DuplexPO, and MGRD—and mistake them for a dozen unrelated mathematical frameworks.
 
 The opposite is true. **Before memorizing a single acronym, you only need one unified Master Audio-RL Equation.** Recall plain REINFORCE: sample reply $y$ for audio prompt $x$; if its relative advantage $A(x, y) > 0$, push its log-probability up along $+\nabla_\theta \ln \pi_\theta(y \mid x)$; if $A(x, y) < 0$, push it down; then subtract a KL anchor against frozen reference policy $\pi_{\mathrm{ref}}$ to prevent forgetting.
 
@@ -738,7 +738,7 @@ Figure 158 visualizes these four surgical upgrades side by side. In panel `(a)`,
 
 **2. Online RL for Continuous Flow-Matching & Few-Step Distilled TTS**
 
-Modern TTS (Chapter 6) and SFX generators (Chapter 8) rely on continuous Optimal-Transport Flow Matching (OT-CFM / Rectified Flow). Readers often ask: **why cannot we run GRPO directly on a flow-matching TTS model?**
+Modern TTS (Chapter 5) and SFX generators (Chapter 8) rely on continuous Optimal-Transport Flow Matching (OT-CFM / Rectified Flow). Readers often ask: **why cannot we run GRPO directly on a flow-matching TTS model?**
 
 The obstacle is physical: standard flow-matching inference integrates a **deterministic ODE**—given initial noise $\mathbf{x}_1$, the next state $\mathbf{x}_{\tau-\Delta\tau}$ is a zero-width Dirac $\delta$ spike with no stochastic exploration and no finite step log-likelihood $\ln \pi_\theta(\mathbf{x}_{\tau-\Delta\tau} \mid \mathbf{x}_\tau)$. Three 2025 milestones broke this barrier:
 
@@ -1023,8 +1023,8 @@ Before launching multimodal SFT, preference optimization, or audio RL at cluster
 |---|---|---|---|
 | **Zero-regression speech SFT (small/mid GPU)** | Frozen LLM + MoLoRA (Phi-4-Multimodal) or self-distillation (DiVA / DeSTA2.5 / SALAD) | Bypass audio adapters on text paths; audit forgetting via `IFEval-Audio`/`Speech-IFEval` | Ch. 9 §9.1; `HB-03`; `HB-07` Workshop 2 |
 | **Native omni pretraining & wild data curation** | 5-stage curriculum + 4-layer CI license gate + acoustic MinHash + `~50%` text replay | Full scaling laws, curation funnels, A/V sync, and collapse defenses live in Chapter 9 | **Chapter 9 (full)**; `HB-06 §1A` |
-| **Offline TTS & expressive dialogue alignment** | SimPO (wide duration spread / VRAM saving), KTO/TKTO (unpaired logs), or `UltraVoice` | Audit length ratios against rushed speech; distinguish SimPO vs. `SimEvolve` (originally `SimPOTrans`) | Ch. 6 4D reward interface |
-| **Discrete or flow-matching TTS online RL** | Discrete tokens: **DiffRO**; continuous flow: **Flow-GRPO / DanceGRPO / DMOSpeech 2** | Hold DiffRO $T_g \in [0.5, 1.0]$; bound Flow-GRPO SDE noise; audit real vocoder waveforms | Ch. 3 FSQ/RVQ; Ch. 6 CFM; [App. C §22.1](22_appendix-advanced-math.md#sec-22-1) |
+| **Offline TTS & expressive dialogue alignment** | SimPO (wide duration spread / VRAM saving), KTO/TKTO (unpaired logs), or `UltraVoice` | Audit length ratios against rushed speech; distinguish SimPO vs. `SimEvolve` (originally `SimPOTrans`) | Ch. 5 4D reward interface |
+| **Discrete or flow-matching TTS online RL** | Discrete tokens: **DiffRO**; continuous flow: **Flow-GRPO / DanceGRPO / DMOSpeech 2** | Hold DiffRO $T_g \in [0.5, 1.0]$; bound Flow-GRPO SDE noise; audit real vocoder waveforms | Ch. 3 FSQ/RVQ; Ch. 5 CFM; [App. C §22.1](22_appendix-advanced-math.md#sec-22-1) |
 | **Dense/MoE audio reasoning & full-duplex RL** | Dense: **GRPO / DAPO / Dr. GRPO**; MoE: **GSPO / SAPO / CISPO**; CoT: **MGRD**; duplex: **DuplexPO** | GSPO $\varepsilon \approx 4\times 10^{-4}$; DAPO dynamic filter & Clip-Higher; lock DuplexPO $W_i$ | Ch. 7 CoT; [Ch. 11](11_full-duplex-dialogue.md) duplex; [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) |
 | **Open multi-turn natural spoken dialogue** | **Post-RLVR Triad**: RLVR for objective accuracy + **Rubric Gen-RM Audio RLHF** (`Step-Audio-R1.5` / `StepAudio 2.5`) | Avoid closed-form "answering-machine" degradation; audit on `Audio MultiChallenge` | [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) §2.6/§3.2; `TRL`/`OpenRLHF` |
 | **Masked discrete diffusion audio LM alignment** | **VRPO** (origin `LLaDA 1.5`; audio `DIFFA-2`) | Sole home in [Ch. 16 §16.3](16_continuous-and-diffusion-audio-lm.md#sec-16-3) & [App. C §22.2](22_appendix-advanced-math.md#sec-22-2); do not apply AR exact likelihoods | [Ch. 16 §16.3](16_continuous-and-diffusion-audio-lm.md#sec-16-3); [App. C §22.2](22_appendix-advanced-math.md#sec-22-2) |

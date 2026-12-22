@@ -2,7 +2,7 @@
 
 [English](#english)
 
-先为每一节选一个可反驳的断言。例如第 4 章的更新若只改写当前键方向，是否就能保证正交方向的旧值不变？将另一键的旧值设为 5，衰减门设为 0.9。两个定向项在这个键上的投影都为零，全局衰减仍会让读数变成 4.5。
+先为每一节选一个可反驳的断言。例如第 6 章的更新若只改写当前键方向，是否就能保证正交方向的旧值不变？将另一键的旧值设为 5，衰减门设为 0.9。两个定向项在这个键上的投影都为零，全局衰减仍会让读数变成 4.5。
 
 [逐节记录](../reports/bilingual_readings.json)为 25 篇主文档和 8 篇手册的 209 对二级节逐一列出两语标题、主张和边界。两语各自的行号、首见行内公式、量纲、条件和脚注位置从当前 Markdown 读取。首见位置仅指本节内首次匹配的表达式。围栏代码、标题和表格不参与段落配对，表格另按表头与数据行核对。
 
@@ -12,7 +12,7 @@
 
 共读 1,912 条条件与方向提示。1,234 条在原位置相符，600 条重定位后相符，78 条存在差异。表中保留了核读时的判断与原因。`edited_lines` 列出提交 `5ea7cf3` 中相关的修改位置。74 条差异已据此修订。另有 2188 号双语说法相同，但两版均须按 $500\ln(1.2)$ 复算裁剪端点。
 
-四条保留两版的详略差异。1909 号与 2991 号涉及许可说明，实际核对时查阅手册的同一条款。2397 号补充的相关研究不参与六样本计算。2721 号的预算比较仅取两版共同列出的 Nova 2.5。第 6 章英文第 554 行另补明 3.6 为施加 Softmax 前索引 4 的原始分数。
+四条保留两版的详略差异。1909 号与 2991 号涉及许可说明，实际核对时查阅手册的同一条款。2397 号补充的相关研究不参与六样本计算。2721 号的预算比较仅取两版共同列出的 Nova 2.5。第 5 章英文第 554 行另补明 3.6 为施加 Softmax 前索引 4 的原始分数。
 
 复核记录针对这两类线索，不能外推到每条数值和未配对段落。正文编辑会改变自动队列，后续版本请按段落内容重定位。
 
@@ -40,9 +40,9 @@
 
 | 基线位置 | 条数 | 对照计算或例外 |
 |---|---:|---|
-| 第 3 章流式还原、第 4 章式 (4-28) | 2 | 中文上标负指数与英文 TeX 的指数均为 −16。单位键回读的旧值系数为 α(1−β)，两门等于 1 是完全覆写的一个例子。 |
-| 第 4 章式 (4-6)、(4-25) | 2 | 同一帧内更粗层的偏移须严格更小。同帧同一步不能互读。均衡损失等式要求 f 与 P−f 正交。取 f=(0.5,0.5)、P=(0.72,0.28)，内积为零，两向量仍不同。 |
-| 第 6 章式 (6-14)、E06-07 | 6 | 按 s 的符号分开找端点。两端导数非负要求 −1≤s≤2/(π−2)。当 s=−1，早期条件为 u 小于 2 arccos(0.7)/π，八等分内部七点中有四点满足。中文两步和英文分行位置不同。 |
+| 第 3 章流式还原、第 6 章式 (6-28) | 2 | 中文上标负指数与英文 TeX 的指数均为 −16。单位键回读的旧值系数为 α(1−β)，两门等于 1 是完全覆写的一个例子。 |
+| 第 6 章式 (6-6)、(6-25) | 2 | 同一帧内更粗层的偏移须严格更小。同帧同一步不能互读。均衡损失等式要求 f 与 P−f 正交。取 f=(0.5,0.5)、P=(0.72,0.28)，内积为零，两向量仍不同。 |
+| 第 5 章式 (5-14)、E05-07 | 6 | 按 s 的符号分开找端点。两端导数非负要求 −1≤s≤2/(π−2)。当 s=−1，早期条件为 u 小于 2 arccos(0.7)/π，八等分内部七点中有四点满足。中文两步和英文分行位置不同。 |
 | 第 7 章停顿比例、E07-08 | 2 | 比峰值低 18 dB 与相对峰值 −18 dB 同向，恰在边界的帧不计为停顿。跨域 WA 和 UA 变化分别是 100×(0.6970−0.9152)=−21.82 与 100×(0.7042−0.8875)=−18.33 个百分点。 |
 | 第 11 章式 (11-18) | 1 | 两频点功率都为 4 时，两均值都为 4+ε，等于 1 的量是平坦度。有限正保护项使单峰比值仍为正。 |
 | 第 13 章分层量化和声码器对照表 | 2 | 同收敛条件下 PESQ 变化为 3.16−3.21=−0.05，体积减幅约 58%。SI-SDR 由 41.54 变为 37.33 dB，损失幅度为 4.21 dB。 |
@@ -65,7 +65,7 @@ git archive 8ef26cc -- scripts/book_manifest.json chapters chapters_en codes/cha
 
 The [reading table](../reports/bilingual_conditions.tsv) records 1,912 condition and direction flags in revision `061d576`. The index starts at 1 after the TSV header. Of these, 1,234 matched at the proposed locations, 600 matched after realignment and 78 differed. The table preserves the earlier findings. The `edited_lines` column points to changes in `5ea7cf3` for 74 differences and one shared mathematical error.
 
-Rows 1909 and 2991 retain differences in license detail. Check the same handbook terms. The extra studies in row 2397 do not enter the six-sample calculation. For row 2721 restrict the comparison to Nova 2.5. In Chapter 6, line 554, read 3.6 as the pre-Softmax logit at index 4. Softmax converts the logits to probabilities. Line numbers and queue positions can change when the manuscript changes.
+Rows 1909 and 2991 retain differences in license detail. Check the same handbook terms. The extra studies in row 2397 do not enter the six-sample calculation. For row 2721 restrict the comparison to Nova 2.5. In Chapter 5, line 554, read 3.6 as the pre-Softmax logit at index 4. Softmax converts the logits to probabilities. Line numbers and queue positions can change when the manuscript changes.
 
 Run `.venv/bin/python scripts/bilingual_triage.py --json --tsv review.tsv > review.json` from the repository root. For each numbered section in the review output, compare the two source locations, first-use evidence, units and conditions. Group zero is the preamble. The [reading notes](../reports/bilingual_readings.json) pair both headings with a claim and a limiting condition in Chinese. The 27 display notes use fingerprints of both TeX strings to detect stale observations.
 

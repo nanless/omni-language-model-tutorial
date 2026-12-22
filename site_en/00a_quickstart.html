@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="4d011fa3ada9">
-<title>Quickstart: 15-Minute Zero-GPU Lab · Omni &amp; Speech LM Tutorial</title>
+<meta name="tutorial-source-digest" content="3cdbf1bf7d35">
+<title>Quickstart: 15-Minute Zero-GPU Acoustic &amp; Latency Lab · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
   color-scheme: light;
@@ -777,14 +777,15 @@ window.MathJax = {
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
-<div class="nav-part">Overview &amp; Foundations</div><ul class="nav-list">
+<div class="nav-part">Part 0: Zero-GPU Entry &amp; Panoramic Navigation</div><ul class="nav-list">
 <li><a href="index.html">Overview &amp; Navigation</a>
 </li>
-<li><a href="00a_quickstart.html" class="active">Quickstart: 15-Minute Zero-GPU Lab</a>
+<li><a href="00a_quickstart.html" class="active">Quickstart: 15-Minute Zero-GPU Acoustic &amp; Latency Lab</a>
 <ul class="toc-sub">
 <li><a href="#h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</a></li>
 <li><a href="#sec-1">1. Zero-Install Audition &amp; 5-Minute Local Setup</a></li>
 <li><a href="#h3-step-1-build-auditory-intuition-firs">Step 1: Build Auditory Intuition First (3 Minutes, No Python Needed)</a></li>
+<li><a href="#h3-two-eye-opening-numbers-first-why-sp">Two Eye-Opening Numbers First: Why Speech Is Not Just &quot;Faster Text&quot;</a></li>
 <li><a href="#h3-step-2-know-the-5-top-folders-instal">Step 2: Know the 5 Top Folders &amp; Install Zero-GPU Python in 5 Minutes</a></li>
 <li><a href="#sec-2">2. Your First 15-Minute Omni Speech Lab (End-to-End Pure NumPy)</a></li>
 <li><a href="#h3-predict-the-numbers-by-hand-before-r">Predict the Numbers by Hand Before Running</a></li>
@@ -795,23 +796,23 @@ window.MathJax = {
 <li><a href="#sec-15">15-Minute Readiness Check Before Chapter 0</a></li>
 </ul>
 </li>
-<li><a href="00_math-foundations.html">Chapter 0: Math, Signal &amp; Deep Learning Foundations</a>
-</li>
 </ul>
-<div class="nav-part">Part I · Core Principles &amp; Architectures</div><ul class="nav-list">
+<div class="nav-part">Part I: Foundations, Problem Definition &amp; Audio Representations</div><ul class="nav-list">
+<li><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
 <li><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
 </li>
 <li><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
 </li>
 <li><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
 </li>
-<li><a href="04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures</a>
-</li>
 </ul>
-<div class="nav-part">Part II · Core Speech &amp; Audio Tasks</div><ul class="nav-list">
-<li><a href="05_asr-translation-speaker.html">Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+<div class="nav-part">Part II: Single-Stream Listen &amp; Speak to Unified Omni Backbone</div><ul class="nav-list">
+<li><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
 </li>
-<li><a href="06_tts-speech-generation.html">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a>
+<li><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
 </li>
 <li><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
 </li>
@@ -876,9 +877,8 @@ window.MathJax = {
   <div class="page-col">
   <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="index.html#course-three-tracks"><span>3-Track Guide</span></a><a class="topnav-link" href="00a_quickstart.html" aria-current="page"><span>15-Min Start</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="Research handbooks menu"><span>Handbooks (HB-00-07)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">Source &amp; GPU Reproduction Handbooks Index</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">Neural Audio Codecs &amp; Speech Tokenizers</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR, TTS &amp; Open-Weight Omni Inference</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">Corpora Catalog, 2026-12 Snapshots &amp; 251-Repo Licenses</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="Interactive browser labs menu"><span>Browser Labs (Lab 1-6)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel Spectrogram &amp; RVQ Bitrate-Distortion</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">Multi-Stream Delay Pattern &amp; 3D TMRoPE</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">Full-Duplex Barge-In, Backchannels &amp; V2V Latency</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO, DiffRO &amp; DuplexPO Alignment</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</span></a></div></details><a class="topnav-link" href="../docs/glossary.md#english"><span>Glossary</span></a></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search (shortcut / or Ctrl+K)" aria-haspopup="dialog"><span>Search</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/00a_quickstart.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
-    
     <nav class="breadcrumb" aria-label="Breadcrumb">
-      <span><a href="index.html">Home</a> / Quickstart: 15-Minute Zero-GPU Lab</span>
+      <span><a href="index.html">Home</a> / Quickstart: 15-Minute Zero-GPU Acoustic &amp; Latency Lab</span>
       <span class="lang-pill">
         <a href="../site/00a_quickstart.html" lang="zh-CN" hreflang="zh-CN">简体中文</a>
         <a href="../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
@@ -887,11 +887,11 @@ window.MathJax = {
     <div class="content">
       <h1>Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</h1>
 <blockquote>
-<p>Quickstart · Previous: <a href="index.html">Overview &amp; Navigation</a> | Next: <a href="00_math-foundations.html">Chapter 0 Math, Signal &amp; Deep Learning Foundations</a> | <a href="22_appendix-advanced-math.html">Appendix C Advanced Math Toolbox</a></p>
+<p>Quickstart · Previous: <a href="index.html">Overview &amp; Navigation</a> | Next: <a href="00_math-foundations.html">Chapter 0 Just-in-Time Signal, Information &amp; Attention Foundations</a> | <a href="22_appendix-advanced-math.html">Appendix C Advanced Math Toolbox</a></p>
 </blockquote>
 <hr />
-<p>Right after reading <a href="index.html">Overview &amp; Navigation</a>, take 15 minutes before Chapter 0 to hear the core tensions of speech language models and run your first end-to-end CPU experiment. Newcomers rarely stall because the math is hard; they stall because they hit cross-disciplinary symbols before ever hearing quantization artifacts or feeling a one-second latency wall.</p>
-<p>This guide skips heavy proofs and downloads zero model weights. It walks you through four quick wins: zero-install browser auditioning, a 5-minute pure-NumPy setup, a readable standalone speech lab (with an option to export a playable <code>.wav</code> file), and choosing your study track.</p>
+<p>Right after reading <a href="index.html">Overview &amp; Navigation</a>, take 15 minutes before Chapter 0 to hear the core tensions of speech language models and run your first end-to-end CPU experiment. Newcomers rarely stall because the math is hard; they stall because they hit cross-disciplinary symbols before ever hearing quantization artifacts or seeing the 6,000× rate cliff and zero-WER sarcasm collapse with their own eyes.</p>
+<p>This guide skips heavy proofs and downloads zero model weights. It walks you through four quick wins: zero-install browser auditioning, two eye-opening quantitative hooks, a 5-minute pure-NumPy setup with a standalone speech lab (including an option to export a playable <code>.wav</code> file), and choosing your study track.</p>
 <h3 id="h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Chapter Highlight / Equations)"><table>
 <thead>
@@ -904,10 +904,10 @@ window.MathJax = {
 </thead>
 <tbody>
 <tr>
-<td>Zero-Install Ear Intuition: Bitrate &amp; Barge-In (<a href="#sec-1">§1</a>)</td>
+<td>Zero-Install Ear Intuition + Rate &amp; Irony Hooks (<a href="#sec-1">§1</a>)</td>
 <td>— (Zero-theorem quickstart)</td>
 <td>— (Browser synth)</td>
-<td><code>Lab 1</code>, <code>Lab 4</code></td>
+<td><code>Lab 1</code>, <code>Lab 4</code>, <code>E01-02</code>, <code>E01-11</code></td>
 </tr>
 <tr>
 <td>5-Minute Pure-NumPy Local Setup (<a href="#sec-1">§1</a>)</td>
@@ -918,7 +918,7 @@ window.MathJax = {
 <tr>
 <td>15-Minute First Lab: Waveform→Mel→RVQ→Latency (<a href="#sec-2">§2</a>)</td>
 <td>—</td>
-<td>—</td>
+<td><a class="fig-ref" href="#fig-165">Fig. 165</a></td>
 <td><code>first_omni_lab.py --save-wav</code></td>
 </tr>
 <tr>
@@ -944,9 +944,106 @@ window.MathJax = {
 </ul>
 </li>
 </ol>
+<h3 id="h3-two-eye-opening-numbers-first-why-sp">Two Eye-Opening Numbers First: Why Speech Is Not Just "Faster Text"</h3>
+<p>Readers arriving from pure-text LLMs almost always ask two natural questions: (1) <em>"If Transformers handle token sequences, why not feed raw microphone numbers directly into the LLM?"</em> and (2) <em>"Even if raw waveforms are too long, why isn't an accurate <code>ASR → LLM → TTS</code> text pipeline good enough?"</em> Two zero-theorem ledgers make the physical barrier unmistakable:</p>
+<p><strong>Hook 1: The <code>6,000×</code> sequence-length cliff in one minute of everyday speech.</strong> Normal conversation produces roughly <code>240</code> text tokens per minute (<code>~4 tok/s</code>, carrying only <code>~48–60 bps</code> of lexical content). Yet that exact same 60-second mono clip expands dramatically across representation tiers—and blows up quadratically under $O(N^2)$ full self-attention:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Representation of 60 s Spoken Audio / Raw Bitrate / Frame Rate)"><table>
+<thead>
+<tr>
+<th scope="col">Representation of 60 s Spoken Audio</th>
+<th scope="col">Raw Bitrate / Frame Rate</th>
+<th scope="col" style="text-align: right;">60 s Sequence Units $N$</th>
+<th scope="col" style="text-align: right;">Ratio vs. Text Length</th>
+<th scope="col" style="text-align: right;">Full $N^2$ Attention Cost Ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>24 kHz 16-bit raw PCM</strong> (16 kHz is <code>256 kbps</code> / <code>960,000</code> samples)</td>
+<td><code>384 kbps</code> (<code>24,000</code> samples/s)</td>
+<td style="text-align: right;"><code>1,440,000</code></td>
+<td style="text-align: right;"><code>6,000.0×</code></td>
+<td style="text-align: right;"><code>36,000,000×</code> (<code>16,000,000×</code> at 16 kHz)</td>
+</tr>
+<tr>
+<td><strong>100 Hz Log-Mel spectrogram</strong> (10 ms hop)</td>
+<td><code>100</code> frames/s</td>
+<td style="text-align: right;"><code>6,000</code></td>
+<td style="text-align: right;"><code>25.0×</code></td>
+<td style="text-align: right;"><code>625×</code></td>
+</tr>
+<tr>
+<td><strong>50 Hz SSL encoder features</strong> (Whisper / HuBERT tier)</td>
+<td><code>50</code> frames/s</td>
+<td style="text-align: right;"><code>3,000</code></td>
+<td style="text-align: right;"><code>12.5×</code></td>
+<td style="text-align: right;"><code>156.25×</code></td>
+</tr>
+<tr>
+<td><strong>12.5 Hz neural codec steps</strong> (Mimi; 8 RVQ streams flatten to <code>6,000</code>)</td>
+<td><code>12.5</code> steps/s (<code>1.65 kbps</code> tier)</td>
+<td style="text-align: right;"><code>750</code></td>
+<td style="text-align: right;"><code>3.125×</code></td>
+<td style="text-align: right;"><code>9.77×</code></td>
+</tr>
+<tr>
+<td><strong>Spoken text transcript baseline</strong></td>
+<td><code>~48–60 bps</code> (<code>4 tok/s</code>)</td>
+<td style="text-align: right;"><code>240</code></td>
+<td style="text-align: right;"><code>1.0×</code></td>
+<td style="text-align: right;"><code>1.0×</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Feeding one minute of raw audio straight into standard self-attention inflates the attention matrix by <strong>16 million to 36 million times</strong> relative to text—which is why <a href="02_acoustic-frontends-ssl.html">Chapters 2–3</a> must compress waveforms down to <code>50 Hz</code> and <code>12.5 Hz</code> tokens first.</p>
+<p><strong>Hook 2: Even at <code>0%</code> Word Error Rate (WER), a text choke point erases <code>81.13%</code> of speaker intent under sarcasm.</strong> Picture a tired teammate sighing flatly at 6 PM: <em>"Oh, that's just wonderful."</em> Suppose literal wording $W \in \{0:\text{negative},\ 1:\text{positive}\}$ is balanced ($P(W=1)=0.5$), while speakers use an ironic tone $p_{\mathrm{irony}} = 25\%$ of the time ($S=1$ flips true intent via XOR: $Y = W \oplus S$). Even if your ASR achieves <strong>perfect <code>0%</code> WER</strong> ($\hat{W} = W$) before passing text to the LLM:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Literal Wording &amp; Prosody / Probability)"><table>
+<thead>
+<tr>
+<th scope="col">Literal Wording $W$ &amp; Prosody $S$</th>
+<th scope="col" style="text-align: right;">Probability</th>
+<th scope="col"><code>0%</code> WER Transcript $\hat{W}$</th>
+<th scope="col" style="text-align: right;">True Speaker Intent $Y = W \oplus S$</th>
+<th scope="col">Optimal Text-Only Guess $\hat{Y}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Literal complaint $W=0$ + Sincere $S=0$</td>
+<td style="text-align: right;"><code>0.375</code></td>
+<td><code>"That's awful"</code></td>
+<td style="text-align: right;"><code>0</code> (truly upset)</td>
+<td><code>0</code> (correct)</td>
+</tr>
+<tr>
+<td>Literal complaint $W=0$ + Playful irony $S=1$</td>
+<td style="text-align: right;"><code>0.125</code></td>
+<td><code>"That's awful"</code></td>
+<td style="text-align: right;"><code>1</code> (teasing praise)</td>
+<td><code>0</code> (<strong>blind prosody miss</strong>)</td>
+</tr>
+<tr>
+<td>Literal praise $W=1$ + Sincere $S=0$</td>
+<td style="text-align: right;"><code>0.375</code></td>
+<td><code>"That's wonderful"</code></td>
+<td style="text-align: right;"><code>1</code> (truly pleased)</td>
+<td><code>1</code> (correct)</td>
+</tr>
+<tr>
+<td>Literal praise $W=1$ + Flat sarcasm $S=1$</td>
+<td style="text-align: right;"><code>0.125</code></td>
+<td><code>"That's wonderful"</code></td>
+<td style="text-align: right;"><code>0</code> (sarcastic complaint)</td>
+<td><code>1</code> (<strong>blind prosody miss</strong>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Because sincere praise and flat sarcasm produce the exact same transcript <code>"That's wonderful"</code>, no text-only LLM—regardless of parameter count—can ever beat <strong><code>0.375 + 0.375 = 75.0%</code> Bayes accuracy</strong>! In information-theoretic terms, full speech carries $I(Y; X) = 1.0000\ \mathrm{bit}$ about intent, whereas the <code>0%</code> WER transcript retains only $I(Y; \hat{W}) = 0.1887\ \mathrm{bit}$—<strong>permanently destroying <code>81.13%</code> of intent information</strong> at the text bottleneck. At $p_{\mathrm{irony}} = 50\%$, text mutual information hits <code>0.0000 bit</code> (<code>50.0%</code> coin-flip accuracy); even over a noisy channel with $\varepsilon_a=0.10, \varepsilon_w=0.05$, native audio keeps <code>0.6010 bit</code> vs. <code>0.1515 bit</code> for text (<strong><code>3.97×</code></strong> more signal). Right after the 5-minute <code>.venv</code> setup in Step 2 below, verify every single figure here with one command (derived in <a href="01_problem-definition.html#sec-1-2">Ch. 1 §1.2 &amp; §1.4.3</a>):</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch01.chapter01_experiments --exercise E01-02,E01-11 --trace --lang en
+</code></pre>
 <h3 id="h3-step-2-know-the-5-top-folders-instal">Step 2: Know the 5 Top Folders &amp; Install Zero-GPU Python in 5 Minutes</h3>
 <p>After cloning the repository, five top-level folders tell you where everything lives:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Folder / What Lives Inside)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Folder / What Lives Inside)"><table>
 <thead>
 <tr>
 <th scope="col">Folder</th>
@@ -996,7 +1093,7 @@ window.MathJax = {
 .\.venv\Scripts\python.exe -m codes.chapters.ch00.chapter00_exercises --lang en
 </code></pre>
 <p>The final command runs all 8 zero-GPU foundational math exercises in Chapter 0 (<code>E00-01</code> through <code>E00-08</code>), exiting with code <code>0</code>. If setup hits a snag, check these four common fixes:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Common Symptom / Likely Cause)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Common Symptom / Likely Cause)"><table>
 <thead>
 <tr>
 <th scope="col">Common Symptom</th>
@@ -1043,7 +1140,7 @@ window.MathJax = {
 <ol>
 <li><strong>Nyquist frequency and frame rate</strong>: At sampling rate $f_s = 16000\ \mathrm{Hz}$, to preserve arbitrary phase keep the highest frequency strictly below the Nyquist limit $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$. An STFT hop of $H = 160$ samples equals $160 / 16000 = 10\ \mathrm{ms}$ ($100\ \mathrm{Hz}$); pooling by $2\times$ yields a token frame rate of $f_r = 50\ \mathrm{Hz}$ ($20\ \mathrm{ms}$ per token).</li>
 <li>
-<p><strong>RVQ bitrate, hop and PCM baseline</strong>. Each codebook has $V_q=8$ entries, so an index takes 3 bits. With fixed codebooks, RVQ stages process residuals within the same frame without waiting for another frame. Frame rate sets the token hop $L_{\mathrm{buf}}$. Chapter 4 covers the separate generation schedule.</p>
+<p><strong>RVQ bitrate, hop and PCM baseline</strong>. Each codebook has $V_q=8$ entries, so an index takes 3 bits. With fixed codebooks, RVQ stages process residuals within the same frame without waiting for another frame. Frame rate sets the token hop $L_{\mathrm{buf}}$. Chapter 6 covers the separate generation schedule.</p>
 <p>$$
     R = f_r \cdot Q \cdot \log_2 V_q = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, \qquad
     L_{\mathrm{buf}} = \frac{1}{f_r}.
@@ -1213,7 +1310,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 <p>You may notice that the repo's quick check <code>codes/chapters/ch00/quickstart_demo.py</code> (which draws <a href="index.html">Overview Figure 0</a>) prints <code>3.35 → 9.43 dB</code>, whereas <code>first_omni_lab.py</code> above prints <code>6.86 → 15.19 dB</code>. Both share the same four-vowel idea and <code>1150 ms / 320 ms</code> latency budget, with two intentional teaching settings: <code>quickstart_demo.py</code> runs a lighter <strong><code>25 Hz / Q=4 / bits=2</code></strong> configuration (<code>50–200 bps</code>, scored on 25 Hz pooled frames) for Figure 0, while this lab expands to <strong><code>50 Hz / Q=8 / bits=3</code></strong> (<code>0.15–1.20 kbps</code>, upsampled back to a fixed 100 Hz reference) so you can watch 8-stage in-frame residual refinement clearly.</p>
 </blockquote>
 <p>These four rows summarize what each block of the script does:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Code Block / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Code Block / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Code Block</th>
@@ -1240,14 +1337,14 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 <tr>
 <td>Block 4 (<code>cascaded_ms / duplex_ms</code>)</td>
 <td>Sums cascaded vs. native full-duplex TTFA</td>
-<td>Contrasts 5 serial waits vs. 4 causal dual-stream stages (<code>3.59×</code> faster); downstream diagonal scheduling without a depth head adds cross-frame lag only during generation (Chapter 4)</td>
+<td>Contrasts 5 serial waits vs. 4 causal dual-stream stages (<code>3.59×</code> faster); downstream diagonal scheduling without a depth head adds cross-frame lag only during generation (Chapter 6)</td>
 </tr>
 </tbody>
 </table></div>
 <p>Take away three core physical intuitions from these seven lines of output:</p>
 <ol>
 <li><strong>Attention and hop size</strong>. The 40960 samples yield 254 Mel frames and then 127 tokens. Holding all else fixed reduces the full attention matrix to $(127/254)^2=1/4$ as many entries and doubles the hop from 10 to 20 ms.</li>
-<li><strong>Pure RVQ encoding adds zero cross-frame delay with diminishing SNR returns</strong>: Jumping from $Q=1 \to 2$ gains <code>+2.13 dB</code>, $Q=2 \to 4$ averages <code>+1.62 dB</code>/stage, and $Q=4 \to 8$ averages only <code>+0.74 dB</code>/stage—while stacking all 8 residual stages inside the same frame keeps the token hop fixed at <code>20.0 ms</code>. Routing semantic content into stage 1 while avoiding cross-frame scheduling lag during downstream generation is the heart of <a href="03_neural-codecs-tokenizers.html">Chapter 3</a> and <a href="04_multistream-omni-architectures.html">Chapter 4</a>.</li>
+<li><strong>Pure RVQ encoding adds zero cross-frame delay with diminishing SNR returns</strong>: Jumping from $Q=1 \to 2$ gains <code>+2.13 dB</code>, $Q=2 \to 4$ averages <code>+1.62 dB</code>/stage, and $Q=4 \to 8$ averages only <code>+0.74 dB</code>/stage—while stacking all 8 residual stages inside the same frame keeps the token hop fixed at <code>20.0 ms</code>. Routing semantic content into stage 1 while avoiding cross-frame scheduling lag during downstream generation is the heart of <a href="03_neural-codecs-tokenizers.html">Chapter 3</a> and <a href="06_multistream-omni-architectures.html">Chapter 6</a>.</li>
 <li><strong>Serial waiting—not single-step compute—builds the half-duplex wall</strong>: Even with an identical <code>80 ms</code> network buffer, the cascaded silence wait alone (<code>300 ms</code>) nearly equals the entire native full-duplex budget (<code>320 ms</code>).</li>
 </ol>
 <h3 id="h3-change-one-line-four-verified-intuit">Change One Line: Four Verified Intuition Experiments</h3>
@@ -1260,7 +1357,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 <h4 id="h4-experiment-b-squeeze-to-ultra-low-12">Experiment B: Squeeze to Ultra-Low 12.5 Hz (<code>pool = 2</code> → <code>pool = 8</code>)</h4>
 <ul>
 <li><strong>What you see</strong>: Frame count falls from <code>127</code> to <code>31</code>, $Q=8$ bitrate drops 4× (<code>1.20</code> → <code>0.30 kbps</code>), SNR dips only <code>-2.13 dB</code> (<code>15.19</code> → <code>13.06 dB</code>), while the nominal token hop quadruples (<code>20.0</code> → <code>80.0 ms</code>).</li>
-<li><strong>Interpretation</strong>. The input hop is 80 ms, but the first group requires 95 ms of audio. The TTFA budget assumes a separate <code>Codec 80 ms</code>. See <a href="04_multistream-omni-architectures.html#sec-4-1">§4.1</a> for scheduling across codebooks during generation.</li>
+<li><strong>Interpretation</strong>. The input hop is 80 ms, but the first group requires 95 ms of audio. The TTFA budget assumes a separate <code>Codec 80 ms</code>. See <a href="06_multistream-omni-architectures.html#sec-6-1">§6.1</a> for scheduling across codebooks during generation.</li>
 </ul>
 <h4 id="h4-experiment-c-drop-one-bit-per-stage-">Experiment C: Drop One Bit Per Stage (<code>bits = 3</code> → <code>bits = 2</code>)</h4>
 <ul>
@@ -1274,9 +1371,9 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 </ul>
 <hr />
 <h2 id="sec-3">3. Pick Your Study Track &amp; Verify Your Workbench</h2>
-<p>Core prerequisites follow three tiers: <strong>Gate 1A → 1B</strong> progress strictly linearly inside <a href="00_math-foundations.html">Chapter 0</a> with zero forward jumps, while <strong>Gate 2a → 2b</strong> are derived just in time in Chapters 3–6 (indexed in <a href="00_math-foundations.html#sec-0-3-1">Ch. 0 §0.3.1</a>). Specialized <strong>Gate 3</strong> proofs live in <a href="22_appendix-advanced-math.html">Appendix C</a>—skip them on your first pass and consult on demand.</p>
+<p>Core prerequisites follow three tiers: <strong>Gate 1A → 1B</strong> progress strictly linearly inside <a href="00_math-foundations.html">Chapter 0</a> with zero forward jumps (and four collapsible proof drawers), while <strong>Gate 2a → 2b</strong> are derived just in time in Chapters 3–6 (indexed in <a href="00_math-foundations.html#sec-0-3-1">Ch. 0 §0.3.1</a>). Specialized <strong>Gate 3</strong> proofs live in <a href="22_appendix-advanced-math.html">Appendix C</a>—skip them on your first pass and consult on demand.</p>
 <p>Pick one of the four canonical site-wide tracks (<strong>Tracks A–D</strong>) below; detailed week-by-week sequences and dual-background fast-tracks live in <a href="index.html#sec-3">Section 3 of Overview &amp; Navigation</a>:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Study Track / Time Budget)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Study Track / Time Budget)"><table>
 <thead>
 <tr>
 <th scope="col">Study Track</th>
@@ -1289,13 +1386,13 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 <tr>
 <td><strong>Track A · Weekend Architecture Sprint</strong></td>
 <td><code>6–8 hours</code></td>
-<td>Gate 1A → Ch. 1, 11–12, §9.2, Ch. 14</td>
+<td>Gate 1A (~45-min intuition pass) → Ch. 1, 11–12, §9.2, Ch. 14</td>
 <td>Six paradigms, latency/cost math &amp; red lines</td>
 </tr>
 <tr>
 <td><strong>Track B · Core Algorithms &amp; Voice Agent Spine</strong></td>
 <td><code>~6 weeks</code></td>
-<td>Gates 1A–2b → Ch. 0–14 + §3.3.4 + §5.2.5 + §5.3 + HB-07</td>
+<td>Gates 1A–2b → Ch. 0–14 + §3.3.4 + §4.2.5 + §4.3 + HB-07</td>
 <td>Full core mastery &amp; a live Voice Agent</td>
 </tr>
 <tr>
@@ -1334,7 +1431,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 <p>Indexes for all 338 exercises, 112 WAV clips, and 6 browser labs live in <a href="research/05_exercises_audio_and_labs.html">HB-05 Exercises &amp; Audio Manual</a>, and all 8 source handbooks are indexed in <a href="research/index.html">HB-00</a>.</p>
 <h3 id="sec-15">15-Minute Readiness Check Before Chapter 0</h3>
 <ul>
-<li><strong>Auditory intuition locked in</strong>: You have heard chunk-seam clicks, flattened Mandarin tones, INT4 vocoder buzz, and the one-second cascaded pause firsthand.</li>
+<li><strong>Auditory &amp; quantitative hooks locked in</strong>: You have heard chunk-seam clicks, flattened Mandarin tones, INT4 vocoder buzz, and the cascaded pause, and seen the <code>6,000×</code> 60-second rate cliff plus the <code>81.13%</code> zero-WER sarcasm intent loss.</li>
 <li><strong>Zero-GPU workbench verified</strong>: <code>.venv</code> passed <code>chapter00_exercises</code> and ran <code>first_omni_lab.py</code> (optionally exporting <code>first_vowel.wav</code>).</li>
 <li><strong>Four system trade-offs tested</strong>: Editing <code>q_max</code>, <code>pool</code>, <code>bits</code>, and <code>vad_eot</code> showed how bitrate, fidelity, frame rate, and conversational latency push against one another.</li>
 <li><strong>Study track selected</strong>: You know whether you are taking <strong>Track A, B, C, or D</strong>, and you know you can skip <a href="22_appendix-advanced-math.html">Appendix C</a> on your first pass.</li>
@@ -1342,13 +1439,13 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 <p>Your zero-GPU workbench is ready—continue into <a href="00_math-foundations.html#sec-0-1">Chapter 0 Gate 1A</a> or <a href="01_problem-definition.html">Chapter 1</a>!</p>
 <hr />
 <blockquote>
-<p>📄 Page Info: 0 figures | Previous: <a href="index.html">Overview &amp; Navigation</a> | Next: <a href="00_math-foundations.html">Chapter 0 Math, Signal &amp; Deep Learning Foundations</a></p>
+<p>📄 Page Info: 1 figure (<a class="fig-ref" href="#fig-165">Fig. 165</a>) | Previous: <a href="index.html">Overview &amp; Navigation</a> | Next: <a href="00_math-foundations.html">Chapter 0 Just-in-Time Signal, Information &amp; Attention Foundations</a></p>
 </blockquote>
     </div>
-    <nav class="pager" aria-label="Chapter Pagination"><a href="index.html">← Overview &amp; Navigation</a><a href="00_math-foundations.html">Chapter 0: Math, Signal &amp; Deep Learning Foundations →</a></nav>
+    <nav class="pager" aria-label="Chapter Pagination"><a href="index.html">← Overview &amp; Navigation</a><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4d011fa3ada9</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>3cdbf1bf7d35</code></div>
     </footer>
   </main>
   </div>

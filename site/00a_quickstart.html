@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="a8cc62fd3719">
-<title>入门前哨 · 15 分钟零 GPU 上手 · 全模态与语音语言模型教程</title>
+<meta name="tutorial-source-digest" content="4d2739a44eb6">
+<title>入门前哨 · 15 分钟零 GPU 听觉与延迟体验 · 全模态与语音语言模型教程</title>
 <style>
 :root {
   color-scheme: light;
@@ -771,14 +771,15 @@ window.MathJax = {
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
-<div class="nav-part">导读与预备</div><ul class="nav-list">
+<div class="nav-part">第 0 部分 · 零 GPU 入门与全景导览</div><ul class="nav-list">
 <li><a href="index.html">导读与导航</a>
 </li>
-<li><a href="00a_quickstart.html" class="active">入门前哨 · 15 分钟零 GPU 上手</a>
+<li><a href="00a_quickstart.html" class="active">入门前哨 · 15 分钟零 GPU 听觉与延迟体验</a>
 <ul class="toc-sub">
 <li><a href="#h3-本章要点快速索引-要点-公式-配图-实验">本章要点快速索引（要点 → 公式 / 配图 / 实验）</a></li>
 <li><a href="#sec-1">1. 零安装听觉体验与 5 分钟本地环境配置</a></li>
 <li><a href="#h3-第一步-用耳朵建立直觉-3-分钟-无需装-python">第一步：用耳朵建立直觉（3 分钟，无需装 Python）</a></li>
+<li><a href="#h3-先看两组数字-为什么不能把语音直接当成-更快一点的文字">先看两组数字：为什么不能把语音直接当成“更快一点的文字”？</a></li>
 <li><a href="#h3-第二步-认清-5-个目录-5-分钟配好零-gpu-环境">第二步：认清 5 个目录，5 分钟配好零 GPU 环境</a></li>
 <li><a href="#sec-2">2. 15 分钟第一个语音实验：波形、Log-Mel、RVQ 与全双工延迟</a></li>
 <li><a href="#h3-运行前先用三步纸笔心算预测结果">运行前先用三步纸笔心算预测结果</a></li>
@@ -789,23 +790,23 @@ window.MathJax = {
 <li><a href="#sec-15">15 分钟通关自检：带走这四件事再翻第 0 章</a></li>
 </ul>
 </li>
-<li><a href="00_math-foundations.html">第 0 章 · 全书数学、信号与深度学习预备</a>
-</li>
 </ul>
-<div class="nav-part">第一部分 · 底层原理与核心架构</div><ul class="nav-list">
-<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：问题定义与六大范式</a>
+<div class="nav-part">第一部分 · 信号数学基石、问题定义与音频表征</div><ul class="nav-list">
+<li><a href="00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a>
+</li>
+<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a>
 </li>
 <li><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
 </li>
 <li><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
 </li>
-<li><a href="04_multistream-omni-architectures.html">第 4 章 · 多流自回归与全模态主干架构</a>
-</li>
 </ul>
-<div class="nav-part">第二部分 · 核心任务体系</div><ul class="nav-list">
-<li><a href="05_asr-translation-speaker.html">第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+<div class="nav-part">第二部分 · 单流听觉与发声能力到全模态多流主干</div><ul class="nav-list">
+<li><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
 </li>
-<li><a href="06_tts-speech-generation.html">第 6 章 · 语音合成、零样本克隆与对话式发声</a>
+<li><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>
+</li>
+<li><a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>
 </li>
 <li><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
 </li>
@@ -870,9 +871,8 @@ window.MathJax = {
   <div class="page-col">
   <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><a class="topnav-link" href="index.html#course-three-tracks"><span>三轨入口</span></a><a class="topnav-link" href="00a_quickstart.html" aria-current="page"><span>15min 上手</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="实战研究手册菜单"><span>实战手册 (HB-00–07)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">源码与 GPU 复现研究手册总索引</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="免安装浏览器实验室菜单"><span>浏览器实验 (Lab 1–6)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel 谱与 RVQ 比特率失真实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">多流延迟模式与 3D TMRoPE 时空同步实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM 流匹配、CFG 与少步蒸馏实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">全双工打断、回馈词与 V2V 延迟瀑布实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">异构量化、显存预算与 FOA 空间坍缩实验室</span></a></div></details><a class="topnav-link" href="../docs/glossary.md"><span>术语表</span></a></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索 (快捷键 / 或 Ctrl+K)" aria-haspopup="dialog"><span>全文搜索</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/00a_quickstart.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
-    
     <nav class="breadcrumb" aria-label="当前位置">
-      <span><a href="index.html">首页</a> / 入门前哨 · 15 分钟零 GPU 上手</span>
+      <span><a href="index.html">首页</a> / 入门前哨 · 15 分钟零 GPU 听觉与延迟体验</span>
       <span class="lang-pill">
         <a href="../site_en/00a_quickstart.html" lang="en" hreflang="en">English</a>
         <a href="../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
@@ -881,11 +881,11 @@ window.MathJax = {
     <div class="content">
       <h1>入门前哨：15 分钟零 GPU 上手与学习路线指南</h1>
 <blockquote>
-<p>入门前哨 · 前篇：<a href="index.html">全书导读</a> ｜ 后篇：<a href="00_math-foundations.html">第 0 章 数学、信号与深度学习预备</a> ｜ <a href="22_appendix-advanced-math.html">附录 C 高阶数学工具箱</a></p>
+<p>入门前哨 · 前篇：<a href="index.html">全书导读</a> ｜ 后篇：<a href="00_math-foundations.html">第 0 章 声音信号、信息论与序列注意力按需基石</a> ｜ <a href="22_appendix-advanced-math.html">附录 C 高阶数学工具箱</a></p>
 </blockquote>
 <hr />
-<p>刚读完<a href="index.html">全书导读</a>，准备翻开第 0 章数学预备前，先花 15 分钟亲耳听听语音大模型最核心的物理矛盾，并在普通笔记本 CPU 上跑通第一个端到端实验。初学者容易受挫，往往不是因为公式太难，而是在还没听见失真、也没体会过一秒延迟墙之前，就先被一堆跨学科记号拦住了脚步。</p>
-<p>本篇不堆砌定理推导，也不下载任何模型权重，只帮你轻松办妥四件事：免安装听懂编解码失真与全双工延迟、5 分钟搭好纯 NumPy 环境、用一段逐行注释的独立脚本跑通“波形 → 梅尔谱 → 残差量化 → 延迟预算”（并可选导出可播放的 <code>.wav</code> 亲耳试听），最后选定贴合自己背景的学习轨道。</p>
+<p>刚读完<a href="index.html">全书导读</a>，准备翻开第 0 章数学预备前，先花 15 分钟亲耳听听语音大模型最核心的物理矛盾，并在普通笔记本 CPU 上跑通第一个端到端实验。初学者容易受挫，往往不是因为公式太难，而是在还没听见失真、也没见识过“6,000 倍速率悬崖”和“零字错率反讽坍塌”之前，就先被一堆跨学科记号拦住了脚步。</p>
+<p>本篇不堆砌定理推导，也不下载任何模型权重，只帮你轻松办妥四件事：免安装听懂编解码失真与全双工延迟、用两组一眼看懂的数字建立底层动机、5 分钟搭好纯 NumPy 环境并跑通“波形 → 梅尔谱 → 残差量化 → 延迟预算”（支持导出 <code>.wav</code> 亲耳试听），最后选定贴合自己背景的学习轨道。</p>
 <h3 id="h3-本章要点快速索引-要点-公式-配图-实验">本章要点快速索引（要点 → 公式 / 配图 / 实验）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（本章要点 / 对应公式）"><table>
 <thead>
@@ -898,10 +898,10 @@ window.MathJax = {
 </thead>
 <tbody>
 <tr>
-<td>零安装听觉直觉：码率失真与全双工打断（<a href="#sec-1">§1</a>）</td>
+<td>零安装听觉直觉 + 速率失配与反讽坍塌钩子（<a href="#sec-1">§1</a>）</td>
 <td>—（前哨零定理）</td>
 <td>—（浏览器合成）</td>
-<td><code>Lab 1</code>、<code>Lab 4</code></td>
+<td><code>Lab 1</code>、<code>Lab 4</code>、<code>E01-02</code>、<code>E01-11</code></td>
 </tr>
 <tr>
 <td>5 分钟纯 NumPy 本地环境与依赖自检（<a href="#sec-1">§1</a>）</td>
@@ -912,7 +912,7 @@ window.MathJax = {
 <tr>
 <td>15 分钟端到端脚本：波形→梅尔谱→RVQ→延迟（<a href="#sec-2">§2</a>）</td>
 <td>—</td>
-<td>—</td>
+<td><a class="fig-ref" href="#fig-165">图 165</a></td>
 <td><code>first_omni_lab.py --save-wav</code></td>
 </tr>
 <tr>
@@ -938,9 +938,106 @@ window.MathJax = {
 </ul>
 </li>
 </ol>
+<h3 id="h3-先看两组数字-为什么不能把语音直接当成-更快一点的文字">先看两组数字：为什么不能把语音直接当成“更快一点的文字”？</h3>
+<p>很多刚从文本大模型转过来的读者会问两个直觉问题：① <em>“既然 Transformer 能喂文字，为什么不直接把麦克风采到的数字塞进大模型？”</em> ② <em>“就算不直接塞波形，先用现成语音识别（ASR）转成零差错文字再交给 LLM，难道还不够吗？”</em> 无需任何高深定理，下面两张确定性算账表直接给出答案：</p>
+<p><strong>钩子一：1 分钟日常口语的 <code>6,000×</code> 序列长度悬崖。</strong> 人类正常说话每分钟大约吐出 <code>240</code> 个文本 token（约 <code>4 tok/s</code>，有效语义信息率仅 <code>~48–60 bps</code>）。但同样 60 秒单声道语音，在逐级压缩前的序列长度与自注意力 $O(N^2)$ 算力倍率如下：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（60 秒同一段口语的表征层级 / 原始码率 / 帧率）"><table>
+<thead>
+<tr>
+<th scope="col">60 秒同一段口语的表征层级</th>
+<th scope="col">原始码率 / 帧率</th>
+<th scope="col" style="text-align: right;">60 秒离散单元数 $N$</th>
+<th scope="col" style="text-align: right;">相对文本长度倍率</th>
+<th scope="col" style="text-align: right;">全序列注意力 $N^2$ 相对代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>24 kHz 16-bit 原始波形</strong>（16 kHz 为 <code>256 kbps</code> / <code>960,000</code> 点）</td>
+<td><code>384 kbps</code>（<code>24,000</code> 点/秒）</td>
+<td style="text-align: right;"><code>1,440,000</code></td>
+<td style="text-align: right;"><code>6,000.0×</code></td>
+<td style="text-align: right;"><code>36,000,000×</code>（16 kHz 为 <code>16,000,000×</code>）</td>
+</tr>
+<tr>
+<td><strong>100 Hz 对数梅尔频谱</strong>（10 ms 帧移）</td>
+<td><code>100</code> 帧/秒</td>
+<td style="text-align: right;"><code>6,000</code></td>
+<td style="text-align: right;"><code>25.0×</code></td>
+<td style="text-align: right;"><code>625×</code></td>
+</tr>
+<tr>
+<td><strong>50 Hz 自监督编码特征</strong>（Whisper / HuBERT 级）</td>
+<td><code>50</code> 帧/秒</td>
+<td style="text-align: right;"><code>3,000</code></td>
+<td style="text-align: right;"><code>12.5×</code></td>
+<td style="text-align: right;"><code>156.25×</code></td>
+</tr>
+<tr>
+<td><strong>12.5 Hz 神经编解码时间步</strong>（Mimi；8 层展平为 <code>6,000</code>）</td>
+<td><code>12.5</code> 步/秒（<code>1.65 kbps</code> 级）</td>
+<td style="text-align: right;"><code>750</code></td>
+<td style="text-align: right;"><code>3.125×</code></td>
+<td style="text-align: right;"><code>9.77×</code></td>
+</tr>
+<tr>
+<td><strong>口语转写文本基准</strong></td>
+<td><code>~48–60 bps</code>（<code>4 tok/s</code>）</td>
+<td style="text-align: right;"><code>240</code></td>
+<td style="text-align: right;"><code>1.0×</code></td>
+<td style="text-align: right;"><code>1.0×</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>一眼就能看清：直接把 1 分钟原始波形塞进标准自注意力，计算矩阵会比同等文本暴涨 <strong>1,600 万到 3,600 万倍</strong>，连显卡显存的零头都装不下——这正是<a href="02_acoustic-frontends-ssl.html">第 2～3 章</a>必须把声音一路压到 <code>50 Hz</code> 乃至 <code>12.5 Hz</code> 的物理根源。</p>
+<p><strong>钩子二：哪怕语音识别做到 <code>0%</code> 字错率，纯文本瓶颈仍会弄丢 <code>81.13%</code> 的真实意图信息。</strong> 假设同事加班时叹着气拉长音说了一句：<em>“那可真是太棒了。”</em> 字面用词 $W \in \{0, 1\}$（$0$ 为负面，$1$ 为正面） 正负各半（$P(W=1)=0.5$），而说话人有 $p_{\mathrm{irony}} = 25\%$ 的概率使用反讽语调（$S=1$ 时真实意图翻转，即异或关系 $Y = W \oplus S$）。假设你的 ASR 转写器达到了<strong>神级 <code>0%</code> 字错率</strong>（$\hat{W} = W$），只把字面文本交给下游 LLM：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（字面用词 与声学语调 / 发生概率）"><table>
+<thead>
+<tr>
+<th scope="col">字面用词 $W$ 与声学语调 $S$</th>
+<th scope="col" style="text-align: right;">发生概率</th>
+<th scope="col"><code>0%</code> 字错率转写文本 $\hat{W}$</th>
+<th scope="col" style="text-align: right;">说话人真实意图 $Y = W \oplus S$</th>
+<th scope="col">只看文字的最优猜测 $\hat{Y}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>字面抱怨 $W=0$ + 真心直说 $S=0$</td>
+<td style="text-align: right;"><code>0.375</code></td>
+<td><code>“真是太糟了”</code></td>
+<td style="text-align: right;"><code>0</code>（真不满）</td>
+<td><code>0</code>（猜对）</td>
+</tr>
+<tr>
+<td>字面抱怨 $W=0$ + 玩笑反话 $S=1$</td>
+<td style="text-align: right;"><code>0.125</code></td>
+<td><code>“真是太糟了”</code></td>
+<td style="text-align: right;"><code>1</code>（实为调侃夸奖）</td>
+<td><code>0</code>（<strong>语调丢失必错</strong>）</td>
+</tr>
+<tr>
+<td>字面夸奖 $W=1$ + 真心直说 $S=0$</td>
+<td style="text-align: right;"><code>0.375</code></td>
+<td><code>“真是太棒了”</code></td>
+<td style="text-align: right;"><code>1</code>（真赞同）</td>
+<td><code>1</code>（猜对）</td>
+</tr>
+<tr>
+<td>字面夸奖 $W=1$ + 叹气反讽 $S=1$</td>
+<td style="text-align: right;"><code>0.125</code></td>
+<td><code>“真是太棒了”</code></td>
+<td style="text-align: right;"><code>0</code>（实为反讽吐槽）</td>
+<td><code>1</code>（<strong>语调丢失必错</strong>）</td>
+</tr>
+</tbody>
+</table></div>
+<p>看最后两列：因为“真心夸奖”和“叹气反讽”写下来都是完全相同的五个字 <code>“真是太棒了”</code>，哪怕把 LLM 换得再大，只看文字的贝叶斯理论准确率天花板也被死死锁在 <code>0.375 + 0.375 = 75.0%</code>！用信息论衡量，完整语音携带 $I(Y; X) = 1.0000\ \mathrm{bit}$ 意图信息，而 <code>0%</code> 字错率文本只剩 $I(Y; \hat{W}) = 0.1887\ \mathrm{bit}$，<strong>单在文字瓶颈处就永久蒸发了 <code>81.13%</code> 的信息</strong>。若反讽率升到 $50\%$，纯文本互信息彻底归零为 <code>0.0000 bit</code>（准确率跌成 <code>50.0%</code>）；即便在 $\varepsilon_a=0.10, \varepsilon_w=0.05$ 的有噪信道下，原生音频仍保留 <code>0.6010 bit</code>，是纯文本 <code>0.1515 bit</code> 的 <strong><code>3.97×</code></strong>。装好下方第二步的 <code>.venv</code> 后，只需一行命令即可亲手复算这两张表里的每一个数字（理论展开见<a href="01_problem-definition.html#sec-1-2">第 1 章 §1.2 与 §1.4.3</a>）：</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch01.chapter01_experiments --exercise E01-02,E01-11 --trace
+</code></pre>
 <h3 id="h3-第二步-认清-5-个目录-5-分钟配好零-gpu-环境">第二步：认清 5 个目录，5 分钟配好零 GPU 环境</h3>
 <p>把仓库克隆到本地后，只需记住下面 5 个顶层目录，就能轻松找到全书所有正文、代码、插图与音频：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（仓库目录 / 里面放了什么）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（仓库目录 / 里面放了什么）"><table>
 <thead>
 <tr>
 <th scope="col">仓库目录</th>
@@ -990,7 +1087,7 @@ window.MathJax = {
 .\.venv\Scripts\python.exe -m codes.chapters.ch00.chapter00_exercises
 </code></pre>
 <p>最后一条命令会运行第 0 章全部 8 道零 GPU 基础数学练习（<code>E00-01</code> ～ <code>E00-08</code>），以退出码 <code>0</code> 结束并打印各题确定性核对结果。首次配环境如果遇到报错，直接按下方四行速查表排查：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（常见现象 / 常见原因）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（常见现象 / 常见原因）"><table>
 <thead>
 <tr>
 <th scope="col">常见现象</th>
@@ -1037,7 +1134,7 @@ window.MathJax = {
 <ol>
 <li><strong>奈奎斯特频率与帧率算术</strong>：采样率 $f_s = 16000\ \mathrm{Hz}$ 时，要保留任意相位，信号最高频率应严格低于奈奎斯特频率 $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$。STFT 帧移 $H = 160$ 个采样点对应时间间隔 $160 / 16000 = 10\ \mathrm{ms}$，即每秒 $100$ 帧（$100\ \mathrm{Hz}$）；再经 $2\times$ 时域平均池化，token 帧率变为 $f_r = 50\ \mathrm{Hz}$（每帧 $20\ \mathrm{ms}$）。</li>
 <li>
-<p><strong>RVQ 码率、帧移与原始 PCM 对比</strong>。每级码本含 $V_q=8$ 个码字，每个索引占 3 位。码本固定后，各级只在同一帧内处理残差，无需等待下一帧。输出步进 $L_{\mathrm{buf}}$ 由帧率决定，下游自回归生成的排程另见第 4 章。</p>
+<p><strong>RVQ 码率、帧移与原始 PCM 对比</strong>。每级码本含 $V_q=8$ 个码字，每个索引占 3 位。码本固定后，各级只在同一帧内处理残差，无需等待下一帧。输出步进 $L_{\mathrm{buf}}$ 由帧率决定，下游自回归生成的排程另见第 6 章。</p>
 <p>$$
     R = f_r \cdot Q \cdot \log_2 V_q = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, \qquad
     L_{\mathrm{buf}} = \frac{1}{f_r}.
@@ -1207,7 +1304,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 <p>你可能注意到，仓库里的快速演示脚本 <code>codes/chapters/ch00/quickstart_demo.py</code>（即<a href="index.html">导读图 0</a>的数据源）输出的是 <code>3.35 → 9.43 dB</code>，而上面的 <code>first_omni_lab.py</code> 输出的是 <code>6.86 → 15.19 dB</code>。两者共享完全相同的四元音思路与 <code>1150 ms / 320 ms</code> 延迟口径，区别在于教学侧重不同：<code>quickstart_demo.py</code> 采用更轻量的 <strong><code>25 Hz / Q=4 / bits=2</code></strong>（每级 4 个码字、总码率 50～200 bps），并在 25 Hz 池化帧上算误差，用来清爽地画出图 0；本节脚本扩展为 <strong><code>50 Hz / Q=8 / bits=3</code></strong>（每级 8 个码字、总码率 0.15～1.20 kbps），并把重建结果统一还原到 100 Hz 梅尔谱上打分，方便你清楚观察 8 级帧内残差逼近的过程。</p>
 </blockquote>
 <p>对照下方四行分工表，就能一眼读懂整段脚本的骨架：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（代码段 / 干了什么）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（代码段 / 干了什么）"><table>
 <thead>
 <tr>
 <th scope="col">代码段</th>
@@ -1234,14 +1331,14 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 <tr>
 <td>第 4 段（<code>cascaded_ms / duplex_ms</code>）</td>
 <td>汇总级联与原生全双工首响预算</td>
-<td>把 5 段串行等待与 4 段因果双流相加算出 <code>3.59×</code> 提速比；下游生成端若用无深度头的对角排程才会另加跨帧开销（第 4 章）</td>
+<td>把 5 段串行等待与 4 段因果双流相加算出 <code>3.59×</code> 提速比；下游生成端若用无深度头的对角排程才会另加跨帧开销（第 6 章）</td>
 </tr>
 </tbody>
 </table></div>
 <p>对着屏幕上的七行输出，先收下贯穿全书的三条物理直觉：</p>
 <ol>
 <li><strong>注意力计算与步进</strong>。40960 点波形得到 254 帧梅尔谱，再汇成 127 帧 token。若其余参数相同，完整注意力矩阵的元素数降至 $(127/254)^2=1/4$，步进从 10 增至 20 ms。</li>
-<li><strong>纯 RVQ 编码跨帧零延迟，且逐级提质边际收益递减</strong>：从 $Q=1 \to 2$ 一口气涨了 <code>+2.13 dB</code>，从 $Q=2 \to 4$ 每级平均涨 <code>+1.62 dB</code>，到 $Q=4 \to 8$ 每级只剩 <code>+0.74 dB</code>，而同一时间帧内叠满 8 层残差并不会增加名义帧间隔（恒为 <code>20.0 ms</code>）。如何让第一级挑大梁抓语义、并在下游自回归生成时避免跨帧排程拖慢首音，正是<a href="03_neural-codecs-tokenizers.html">第 3 章</a>与<a href="04_multistream-omni-architectures.html">第 4 章</a>的焦点。</li>
+<li><strong>纯 RVQ 编码跨帧零延迟，且逐级提质边际收益递减</strong>：从 $Q=1 \to 2$ 一口气涨了 <code>+2.13 dB</code>，从 $Q=2 \to 4$ 每级平均涨 <code>+1.62 dB</code>，到 $Q=4 \to 8$ 每级只剩 <code>+0.74 dB</code>，而同一时间帧内叠满 8 层残差并不会增加名义帧间隔（恒为 <code>20.0 ms</code>）。如何让第一级挑大梁抓语义、并在下游自回归生成时避免跨帧排程拖慢首音，正是<a href="03_neural-codecs-tokenizers.html">第 3 章</a>与<a href="06_multistream-omni-architectures.html">第 6 章</a>的焦点。</li>
 <li><strong>半双工的延迟墙主要来自串行等待而非单次前向</strong>：即便网络抖动同为 <code>80 ms</code>，级联管线单单一个静音等待（<code>300 ms</code>）就几乎追平了原生全双工整条链路的全部耗时（<code>320 ms</code>）。</li>
 </ol>
 <h3 id="h3-动手改一行-四个亲自验证系统规律的小实验">动手改一行：四个亲自验证系统规律的小实验</h3>
@@ -1254,7 +1351,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 <h4 id="h4-实验-b-把帧率压到超低-12-5-hz-将-pool-2-改为-poo">实验 B：把帧率压到超低 12.5 Hz（将 <code>pool = 2</code> 改为 <code>pool = 8</code>）</h4>
 <ul>
 <li><strong>你会看到</strong>：总帧数从 <code>127</code> 锐减到 <code>31</code> 帧，$Q=8$ 码率降 4 倍（<code>1.20</code> → <code>0.30 kbps</code>），SNR 仅微降 <code>-2.13 dB</code>（<code>15.19</code> → <code>13.06 dB</code>），同时名义帧间隔扩大 4 倍（<code>20.0</code> → <code>80.0 ms</code>）。</li>
-<li><strong>解释</strong>。输入步进为 80 ms，首组观测需 95 ms。下方延迟预算中的 <code>Codec 80 ms</code> 是另设的示例值。生成端如何按帧安排多层码本见<a href="04_multistream-omni-architectures.html#sec-4-1">第 4 章 §4.1</a>。</li>
+<li><strong>解释</strong>。输入步进为 80 ms，首组观测需 95 ms。下方延迟预算中的 <code>Codec 80 ms</code> 是另设的示例值。生成端如何按帧安排多层码本见<a href="06_multistream-omni-architectures.html#sec-6-1">第 6 章 §6.1</a>。</li>
 </ul>
 <h4 id="h4-实验-c-每级少给-1-比特-将-bits-3-改为-bits-2">实验 C：每级少给 1 比特（将 <code>bits = 3</code> 改为 <code>bits = 2</code>）</h4>
 <ul>
@@ -1268,9 +1365,9 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 </ul>
 <hr />
 <h2 id="sec-3">3. 选定学习轨道与本地实验台自检</h2>
-<p>本书把前置数学分成三层：入门必需的<strong>关卡 1A → 1B</strong> 严格按顺序排在<a href="00_math-foundations.html">第 0 章</a>（零前向跳读），专用主干的<strong>关卡 2a → 2b</strong> 在第 3～6 章用时即推（映射索引见<a href="00_math-foundations.html#sec-0-3-1">第 0 章 §0.3.1</a>），前沿专题所需的<strong>关卡 3</strong> 高阶证明独立收在<a href="22_appendix-advanced-math.html">附录 C</a>，首遍放心跳过即可。</p>
+<p>本书把前置数学分成三层：入门必需的<strong>关卡 1A → 1B</strong> 严格按顺序排在<a href="00_math-foundations.html">第 0 章</a>（零前向跳读，4 段重证明折叠缓读），专用主干的<strong>关卡 2a → 2b</strong> 在第 3～6 章用时即推（映射索引见<a href="00_math-foundations.html#sec-0-3-1">第 0 章 §0.3.1</a>），前沿专题所需的<strong>关卡 3</strong> 高阶证明独立收在<a href="22_appendix-advanced-math.html">附录 C</a>，首遍放心跳过即可。</p>
 <p>根据你的背景与时间预算，直接从下方全站统一的四条轨道（<strong>Track A–D</strong>）中选一条起步，详细分周计划与双背景跳读表见<a href="index.html#sec-3">全书导读第 3 节</a>：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（学习轨道 / 预计投入）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（学习轨道 / 预计投入）"><table>
 <thead>
 <tr>
 <th scope="col">学习轨道</th>
@@ -1283,13 +1380,13 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 <tr>
 <td><strong>Track A · 周末全景速览</strong></td>
 <td><code>6～8 小时</code></td>
-<td>关卡 1A → 第 1、11～12 章、§9.2、第 14 章</td>
+<td>关卡 1A（约 45 分钟直觉首通）→ 第 1、11～12 章、§9.2、第 14 章</td>
 <td>吃透六大范式、延迟成本与选型红线</td>
 </tr>
 <tr>
 <td><strong>Track B · 核心算法与 Voice Agent 主线</strong></td>
 <td><code>约 6 周</code></td>
-<td>关卡 1A→2b 线性通关第 0～14 章 + §3.3.4 + §5.2.5 + §5.3 + HB-07</td>
+<td>关卡 1A→2b 线性通关第 0～14 章 + §3.3.4 + §4.2.5 + §4.3 + HB-07</td>
 <td>复现核心算法并上线实时 Voice Agent</td>
 </tr>
 <tr>
@@ -1327,7 +1424,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 <p>全书 338 道练习、112 段音频与 6 个实验室的速查索引见 <a href="research/05_exercises_audio_and_labs.html">HB-05 练习与音频手册</a>，全部 8 篇源码手册见 <a href="research/index.html">HB-00 总索引</a>。</p>
 <h3 id="sec-15">15 分钟通关自检：带走这四件事再翻第 0 章</h3>
 <ul>
-<li><strong>听觉直觉已建立</strong>：亲耳分辨过分块硬切爆音、普通话四声拉平、声码器 INT4 蜂鸣与超过 1 秒的级联冷场。</li>
+<li><strong>听觉与量化动机已建立</strong>：亲耳分辨过分块硬切爆音、普通话四声拉平、声码器 INT4 蜂鸣与级联冷场，并记住了 1 分钟语音的 <code>6,000×</code> 速率悬崖与 <code>0%</code> 字错率下的 <code>81.13%</code> 反讽意图损失。</li>
 <li><strong>零 GPU 环境已就绪</strong>：<code>.venv</code> 虚拟环境跑通了 <code>chapter00_exercises</code> 与 <code>first_omni_lab.py</code>，且听过了自己合成的 <code>first_vowel.wav</code>。</li>
 <li><strong>四个系统旋钮已亲测</strong>：亲手改过 <code>q_max</code>、<code>pool</code>、<code>bits</code> 与 <code>vad_eot</code>，见过码率、音质、帧率与响应延迟之间的硬权衡。</li>
 <li><strong>学习轨道已选定</strong>：明确了接下来走 <strong>Track A / B / C / D</strong> 中的哪一条，首遍跳过<a href="22_appendix-advanced-math.html">附录 C</a> 轻松启程。</li>
@@ -1335,13 +1432,13 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 <p>现在就按选定轨道进入<a href="00_math-foundations.html#sec-0-1">第 0 章关卡 1A</a> 或<a href="01_problem-definition.html">第 1 章</a>吧！</p>
 <hr />
 <blockquote>
-<p>📄 本篇信息：配图 0 张 ｜ 前篇：<a href="index.html">全书导读</a> ｜ 后篇：<a href="00_math-foundations.html">第 0 章 数学、信号与深度学习预备</a></p>
+<p>📄 本篇信息：配图 1 张（<a class="fig-ref" href="#fig-165">图 165</a>） ｜ 前篇：<a href="index.html">全书导读</a> ｜ 后篇：<a href="00_math-foundations.html">第 0 章 声音信号、信息论与序列注意力按需基石</a></p>
 </blockquote>
     </div>
-    <nav class="pager" aria-label="章节翻页"><a href="index.html">← 导读与导航</a><a href="00_math-foundations.html">第 0 章 · 全书数学、信号与深度学习预备 →</a></nav>
+    <nav class="pager" aria-label="章节翻页"><a href="index.html">← 导读与导航</a><a href="00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>a8cc62fd3719</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4d2739a44eb6</code></div>
     </footer>
   </main>
   </div>

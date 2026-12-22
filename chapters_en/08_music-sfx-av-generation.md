@@ -4,9 +4,9 @@
 
 Step into a virtual recording studio and you immediately meet three auditory tasks wholly distinct from speech alone. First, synthesizing full-band sound effects from a prompt like *"a glass shattering on tile during a midnight storm."* Second, turning lyrics and style tags into a four-minute stereo song with structured verses, choruses, intelligible vocals, and tight accompaniment. Third, scoring a silent video with millisecond-locked Foley—or isolating a single instrument from a dense mix using text, a visual mask, or timestamp spans.
 
-Chapters 5–7 covered speech recognition, speech synthesis, and audio understanding. This chapter closes Part II with **music, sound effects (SFX), native joint audio-video generation, and prompted separation**. One unifying architectural thread ties the entire chapter together: why non-speech generation shifted decisively from 2D U-Net latent diffusion to Diffusion Transformers (DiT) powered by `AdaLN-Zero` and optimal-transport conditional flow matching (OT-CFM), and how that continuous foundation scales to full-length songs, joint audio-video diffusion, and mixture-consistent dual-stem separation.
+Chapters 4–7 covered speech recognition, speech synthesis, multi-stream omni backbones, and audio understanding. This chapter closes Part II with **music, sound effects (SFX), native joint audio-video generation, and prompted separation**. One unifying architectural thread ties the entire chapter together: why non-speech generation shifted decisively from 2D U-Net latent diffusion to Diffusion Transformers (DiT) powered by `AdaLN-Zero` and optimal-transport conditional flow matching (OT-CFM), and how that continuous foundation scales to full-length songs, joint audio-video diffusion, and mixture-consistent dual-stem separation.
 
-> **Prerequisites & Dual-Track Reading Guide (First Pass vs. Deep Dive)**: This chapter belongs to **Gate 2b** and assumes [Chapter 0](00_math-foundations.md)'s STFT/Mel and attention/RoPE, [Chapter 6 §6.2](06_tts-speech-generation.md#sec-6-2)'s OT-CFM straight flows, Euler/Midpoint ODE solvers, and CFG, plus Chapter 3's continuous VAEs and neural codecs. All 16 pure-NumPy, zero-GPU verification experiments reside in [`chapter08_experiments.py`](../codes/chapters/ch08/chapter08_experiments.py).
+> **Prerequisites & Dual-Track Reading Guide (First Pass vs. Deep Dive)**: This chapter belongs to **Gate 2b** and assumes [Chapter 0](00_math-foundations.md)'s STFT/Mel and attention/RoPE, [Chapter 5 §5.2](05_tts-speech-generation.md#sec-5-2)'s OT-CFM straight flows, Euler/Midpoint ODE solvers, and CFG, plus Chapter 3's continuous VAEs and neural codecs. All 16 pure-NumPy, zero-GPU verification experiments reside in [`chapter08_experiments.py`](../codes/chapters/ch08/chapter08_experiments.py).
 >
 > - **🌱 First-Pass Core Track**: §8.1 (DiT AdaLN-Zero, $v$-prediction, and Dual-CFG), §8.2.1–§8.2.2 (long-form music frame-rate budgets and full-song architectures), §8.3.1–§8.3.3 (AV sync tolerance windows, MMAudio, and JAVG), and §8.4.2–§8.4.3 (SAM Audio prompted separation and SI-SDR).
 > - **🔬 Second-Pass Advanced & Lineage Reading**: `[★★ Advanced]` §8.2.3 (symbolic alignment and mastering), collapsed early-stage model lineages across subsections, plus companion handbooks [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) / [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md).
@@ -111,7 +111,7 @@ $$\begin{aligned}
 
 Training minimizes $\mathcal{L}_{v\text{-LDM}}(\theta) = \mathbb{E}_{\tau,\mathbf{z}_0,\mathbf{z}_1}[\|\mathbf{v}_\theta(\mathbf{z}_\tau,\tau,\mathbf{c}) - \mathbf{v}_\tau\|_2^2]$. In Eq. (8-3), the coefficients $(\sigma_\tau,\alpha_\tau)$ trace a unit quarter circle. The latent path does so only for orthonormal endpoints. Differentiating gives $\dot{\mathbf{z}}_\tau = \tfrac{\pi}{2}(\cos(\tfrac{\pi}{2}\tau)\mathbf{z}_1 - \sin(\tfrac{\pi}{2}\tau)\mathbf{z}_0)$.
 
-**Path B: Optimal-Transport Conditional Flow Matching (OT-CFM / Rectified Flow)**. Adopted by AudioBox, TangoFlux, MMAudio, ACE-Step, and SAM Audio ([Chapter 6 §6.2](06_tts-speech-generation.md#sec-6-2)), OT-CFM uses a constant-velocity straight line:
+**Path B: Optimal-Transport Conditional Flow Matching (OT-CFM / Rectified Flow)**. Adopted by AudioBox, TangoFlux, MMAudio, ACE-Step, and SAM Audio ([Chapter 5 §5.2](05_tts-speech-generation.md#sec-5-2)), OT-CFM uses a constant-velocity straight line:
 
 $$\mathbf{z}_\tau = (1 - \tau)\mathbf{z}_0 + \tau \mathbf{z}_1, \qquad \mathbf{u}_\tau(\mathbf{z}_\tau \mid \mathbf{z}_0, \mathbf{z}_1) = \mathbf{z}_1 - \mathbf{z}_0, \qquad \mathcal{L}_{\mathrm{CFM}}(\theta) = \mathbb{E}_{\tau,\mathbf{z}_0,\mathbf{z}_1}\!\Big[\big\|\mathbf{v}_\theta(\mathbf{z}_\tau, \tau, \mathbf{c}) - (\mathbf{z}_1 - \mathbf{z}_0)\big\|_2^2\Big] \tag{8-5}$$
 
@@ -237,7 +237,7 @@ $$L_{\mathrm{seq}} = D \cdot f_r \cdot Q_{\mathrm{eff}} \tag{8-10}$$
 
 Plugging in four mainstream frame rates for $D = 240\ \mathrm{s}$:
 
-- **MusicGen ($50\ \mathrm{Hz} \times 4$ codebooks)**: $240 \times 50 \times 4 = 48{,}000$ codes (compressed to $12{,}003$ backbone steps via Chapter 4's delay pattern).
+- **MusicGen ($50\ \mathrm{Hz} \times 4$ codebooks)**: $240 \times 50 \times 4 = 48{,}000$ codes (compressed to $12{,}003$ backbone steps via Chapter 6's delay pattern).
 - **Stable Audio 2 ($21.5\ \mathrm{Hz}$ continuous stereo VAE)**: $240 \times 21.5 = 5{,}160$ frames.
 - **HeartCodec ($12.5\ \mathrm{Hz}$ compact music codec)**: $240 \times 12.5 = 3{,}000$ frames.
 - **DiffRhythm 2 ($5\ \mathrm{Hz}$ ultra-compact music VAE)**: $240 \times 5 = 1{,}200$ frames—a $40\times$ reduction vs. MusicGen codes.
@@ -274,7 +274,7 @@ Music generation crossed a generational divide from short instrumental loops to 
 #### First Generation: Instrumental & Symbolic Conditioning (2023–2024)
 
 - **MusicLM** (Google, `arXiv:2301.11325`): adopted AudioLM's three-stage AR hierarchy using **MuLan** music-text embeddings to bridge w2v-BERT semantic tokens and 24 kHz SoundStream acoustic tokens.
-- **MusicGen & MAGNeT** (Meta, `arXiv:2306.05284` / `arXiv:2401.04577`): MusicGen models 32 kHz 4-codebook EnCodec in one AR Transformer using the **codebook delay pattern** (Chapter 4 §4.1) plus chromagram melody conditioning; sibling **MAGNeT** switches to single-stage non-autoregressive masked-token prediction, bridging pure AR codecs and modern flow models.
+- **MusicGen & MAGNeT** (Meta, `arXiv:2306.05284` / `arXiv:2401.04577`): MusicGen models 32 kHz 4-codebook EnCodec in one AR Transformer using the **codebook delay pattern** (Chapter 6 §6.1) plus chromagram melody conditioning; sibling **MAGNeT** switches to single-stage non-autoregressive masked-token prediction, bridging pure AR codecs and modern flow models.
 - **JASCO** (Meta, `arXiv:2406.10970`) & **Stable Audio 2** (Stability AI, `arXiv:2404.10301`): JASCO injects chords, melody, and drum tracks jointly via CFM over continuous EnCodec latents; Stable Audio 2 uses a timing-conditioned DiT over $21.5\ \mathrm{Hz}$ VAE latents to generate stereo music up to 4 minutes and 45 seconds long.
 
 #### Second Generation: Full-Song Hybrid LM–DiT Convergence via One Concrete Anchor (2025–2026)
@@ -612,7 +612,7 @@ In `E08-15`, encoding two spans $[(0.4, 1.0), (1.8, 2.4)]\ \mathrm{s}$ across $3
 
 #### 3. Model Sizes, Time Modulation, and Auxiliary Audio Event Detection (AED) Alignment Loss
 
-> **Cross-Chapter Acronym Disambiguation (Must Read)**: Here, **`AED`** follows the original paper's **Audio Event Detection** (synonymous with Chapter 7 §7.1's Sound Event Detection, SED), recognizing which sound events occur in each frame. It is **completely distinct** from Chapter 5's ASR acronym **Attention-based Encoder–Decoder (AED)**. Whenever you read "frozen AED teacher" below, read it as a frozen *sound-event detector*, never a Whisper-style transcription encoder–decoder.
+> **Cross-Chapter Acronym Disambiguation (Must Read)**: Here, **`AED`** follows the original paper's **Audio Event Detection** (synonymous with Chapter 7 §7.1's Sound Event Detection, SED), recognizing which sound events occur in each frame. It is **completely distinct** from Chapter 4's ASR acronym **Attention-based Encoder–Decoder (AED)**. Whenever you read "frozen AED teacher" below, read it as a frozen *sound-event detector*, never a Whisper-style transcription encoder–decoder.
 
 SAM Audio releases three open DiT scales (counting DiT parameters only, excluding frozen T5-base, visual **PE**, and DAC-VAE; `PE-AV` is used only inside judge `SAJ`): **`sam-audio-small`** (~500M, 12 layers, hidden width `1536`, auxiliary alignment at block 2), **`sam-audio-base`** (~1B, 16 layers, width `2048`, block 4), and **`sam-audio-large`** (~3B, 22 layers, width `2816`, block 6). While Table 8 discloses hidden widths, exact head counts, auxiliary weight $\lambda_{\mathrm{aux}}$, and the external AED teacher checkpoint ID remain undisclosed.
 

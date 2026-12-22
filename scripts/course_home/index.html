@@ -320,7 +320,7 @@
         <g class="mode-duplex" font-family="system-ui,-apple-system,'PingFang SC',sans-serif">
           <text x="553" y="352" fill="#237263" font-size="11.4" font-weight="700">● 320 ms vs 1150 ms：端到端提速 3.59×</text>
           <text x="553" y="374" fill="#1F5A92" font-size="11.4" font-weight="700">● 12.5 Hz 双流保留声调、情绪与笑声</text>
-          <text x="553" y="396" fill="#5D5951" font-size="10.8">关联章节：第 4 章多流主干 · 第 11 章全双工</text>
+          <text x="553" y="396" fill="#5D5951" font-size="10.8">关联章节：第 6 章多流主干 · 第 11 章全双工</text>
         </g>
         <g class="mode-cascade" font-family="system-ui,-apple-system,'PingFang SC',sans-serif">
           <text x="553" y="352" fill="#B84A2E" font-size="11.4" font-weight="700">● 核心瓶颈：VAD 300 ms + LLM 首词 350 ms</text>
@@ -360,7 +360,7 @@
         <ol class="course-track3-steps">
           <li>免安装试听 <a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1</a>（声调坍缩）与 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4</a>（级联对全双工与打断），再完成 <a href="00a_quickstart.html">00a 快速上手</a>（15 分钟纯 NumPy 首跑）。</li>
           <li>精读 <a href="01_problem-definition.html#sec-1-4-5">Ch01 §1.4.5 速查卡</a>，掌握五类模型、6,000× 速率阶梯、范式 A–F、Voice Tax 与 11 项指标及 4 层许可证。</li>
-          <li>跳读 <a href="04_multistream-omni-architectures.html">Ch04</a> → <a href="11_full-duplex-dialogue.html">Ch11</a>–<a href="12_voice-agent-engineering.html">Ch12</a> → <a href="14_evaluation-benchmarks-selection.html">Ch14</a> 完成选型与红线审计。</li>
+          <li>跳读 <a href="06_multistream-omni-architectures.html">Ch06</a> → <a href="11_full-duplex-dialogue.html">Ch11</a>–<a href="12_voice-agent-engineering.html">Ch12</a> → <a href="14_evaluation-benchmarks-selection.html">Ch14</a> 完成选型与红线审计。</li>
         </ol>
         <div class="course-track3-cta">
           <a href="00a_quickstart.html">从 00a 开始</a>
@@ -373,7 +373,7 @@
         <p class="course-track3-who">面向初学者、学生与语音或纯文本 LLM 工程师，从原始波形系统通关到实时智能体。</p>
         <ol class="course-track3-steps">
           <li><a href="00a_quickstart.html">00a</a> → <a href="00_math-foundations.html">Ch00</a>：<strong>关卡 1A</strong> 采样与 KL → <strong>关卡 1B</strong> STFT/GQA/RoPE 与 <a href="00_math-foundations.html#sec-0-2-6">§0.2.6 最小 MDP</a>（跳读见双背景表）。</li>
-          <li>顺序通关 Ch01–<a href="04_multistream-omni-architectures.html">Ch04</a> 与 Ch05–Ch06（前端、RVQ/FSQ、Thinker//Talker、ASR/ST 与 OT-CFM TTS）。</li>
+          <li>顺序通关 Ch01–Ch03 与 <a href="04_asr-translation-speaker.html">Ch04</a>–<a href="06_multistream-omni-architectures.html">Ch06</a>（前端、RVQ/FSQ、单流 ASR/ST、OT-CFM TTS 与多流 Thinker–Talker）。</li>
           <li><strong>第三篇因果顺序</strong>：<a href="09_data-engineering-and-multimodal-pretraining.html">Ch09</a> → <a href="11_full-duplex-dialogue.html">Ch11</a> → <a href="10_sft-preference-and-audio-rl.html">Ch10</a> → <a href="12_voice-agent-engineering.html">Ch12</a> → Ch13–<a href="14_evaluation-benchmarks-selection.html">Ch14</a>，先读全双工再读 §10.5 DuplexPO。</li>
         </ol>
         <div class="course-track3-cta">
@@ -546,22 +546,22 @@
         </div>
       </article>
       <article class="course-task-card">
-        <div class="course-task-meta"><span>02 · 第 4 章</span><strong>多模态时空对齐</strong></div>
-        <h3>多流与全模态主干架构</h3>
-        <p>解决文字（约 4 Hz）、语音（12.5～75 Hz）和视频帧率各不相同的排布难题：由浅入深对比展平、并行、斜梯延迟模式（Delay Pattern）、Thinker–Talker 双脑解耦与 3D 时钟位置编码（TMRoPE）。</p>
+        <div class="course-task-meta"><span>02 · 第 4～5、7～8 章</span><strong>单流听与说、推理与生成</strong></div>
+        <h3>语音识别、流匹配合成与通用音频任务</h3>
+        <p>先学单流怎么听与怎么说：系统贯通流式语音识别与同声传译、零样本声音克隆与流匹配合成（OT-CFM），并在合脑后延伸到情绪副语言与声学思维链、音乐音效及原生音视频同步。</p>
         <div class="course-task-links">
-          <a href="04_multistream-omni-architectures.html">进入第 4 章 · 多流全模态架构 →</a>
+          <a href="04_asr-translation-speaker.html">第 4 章 ASR</a>
+          <a href="05_tts-speech-generation.html">第 5 章 TTS</a>
+          <a href="07_audio-understanding-reasoning.html">第 7 章理解推理</a>
+          <a href="08_music-sfx-av-generation.html">第 8 章音乐/AV →</a>
         </div>
       </article>
       <article class="course-task-card">
-        <div class="course-task-meta"><span>03 · 第 5～8 章</span><strong>听懂、推理与生成</strong></div>
-        <h3>核心语音与通用音频任务</h3>
-        <p>系统贯通流式语音识别与同声传译、零样本声音克隆与流匹配合成（OT-CFM）、情绪副语言与声学思维链，进一步延伸到音乐音效生成、原生音视频同步与指令提示音轨分离。</p>
+        <div class="course-task-meta"><span>03 · 第 6 章</span><strong>听说合脑与时空对齐</strong></div>
+        <h3>多流自回归与统一全模态主干</h3>
+        <p>在掌握单流 ASR 与 TTS 后解决文字（约 4 Hz）、语音（12.5～75 Hz）和视频帧率悬殊的排布难题：对比展平、并行、斜梯延迟模式（Delay Pattern）、Thinker–Talker 双脑解耦与 3D 时钟位置编码（TMRoPE）。</p>
         <div class="course-task-links">
-          <a href="05_asr-translation-speaker.html">第 5 章 ASR</a>
-          <a href="06_tts-speech-generation.html">第 6 章 TTS</a>
-          <a href="07_audio-understanding-reasoning.html">第 7 章理解推理</a>
-          <a href="08_music-sfx-av-generation.html">第 8 章音乐/AV →</a>
+          <a href="06_multistream-omni-architectures.html">进入第 6 章 · 多流全模态架构 →</a>
         </div>
       </article>
       <article class="course-task-card">
@@ -615,13 +615,13 @@
         <span class="course-lab-fail">一键反例：极低码率下普通话四声拉成同一平调</span>
       </a>
       <a class="course-lab-card" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">
-        <div class="course-lab-top"><span class="course-lab-id">LAB 02</span><span class="course-lab-ch">第 4 章</span></div>
+        <div class="course-lab-top"><span class="course-lab-id">LAB 02</span><span class="course-lab-ch">第 6 章</span></div>
         <strong>文字、语音、画面不同步，怎么排进同一个模型？</strong>
         <span class="course-lab-desc">逐格演示展平、并行、斜梯延迟（Delay Pattern）与 3D 物理时钟如何平衡步数与显存。</span>
         <span class="course-lab-fail">一键反例：10 分钟多码本直接展平撑爆 GPU 显存</span>
       </a>
       <a class="course-lab-card" href="../assets/readme/lab/lab03_flow_matching_ode.html">
-        <div class="course-lab-top"><span class="course-lab-id">LAB 03</span><span class="course-lab-ch">第 6、8、13 章</span></div>
+        <div class="course-lab-top"><span class="course-lab-id">LAB 03</span><span class="course-lab-ch">第 5、8、13 章</span></div>
         <strong>把纯噪声雕成人声：为何直线比弯路快 10 倍？</strong>
         <span class="course-lab-desc">拖动采样步数与听话旋钮（CFG），对比直线流匹配、弯曲扩散与 2 步蒸馏并实时试听。</span>
         <span class="course-lab-fail">一键反例：引导过猛出现金属破音 &amp; 2 步弯曲扩散糊掉</span>
@@ -672,17 +672,18 @@
       <li>
         <div class="course-route-meta"><span class="course-route-id">TRACK B</span><span class="course-route-time">核心主线 · 约 6 周</span></div>
         <h3>核心算法与 Voice Agent 主线</h3>
-        <p>适合零基础初学者与算法/语音工程师：顺着关卡 1A → 1B → 2a → 2b 通关第 0～14 章（第三篇推荐 <code>Ch09 → Ch11 → Ch10 → Ch12</code>，首遍跳过附录 C），把声调轮廓（§3.3.4）、语码转换（§5.2.5）和同声传译（§5.3）联系起来，再做 HB-07 综合实战。</p>
+        <p>适合零基础初学者与算法/语音工程师：顺着关卡 1A → 1B → 2a → 2b 通关第 0～14 章（第三篇推荐 <code>Ch09 → Ch11 → Ch10 → Ch12</code>，首遍跳过附录 C），把声调轮廓（§3.3.4）、语码转换（§4.2.5）和同声传译（§4.3）联系起来，再做 HB-07 综合实战。</p>
         <div class="course-route-chips">
           <a href="00_math-foundations.html">00 关卡 1A–1B</a>
           <a href="02_acoustic-frontends-ssl.html">02–03 编解码</a>
-          <a href="04_multistream-omni-architectures.html">04 主干</a>
-          <a href="05_asr-translation-speaker.html#sec-5-3">5.3 同声传译</a>
+          <a href="04_asr-translation-speaker.html#sec-4-3">4.3 同声传译</a>
+          <a href="05_tts-speech-generation.html">05 TTS</a>
+          <a href="06_multistream-omni-architectures.html">06 主干</a>
           <a href="09_data-engineering-and-multimodal-pretraining.html">09 数据/预训练</a>
           <a href="11_full-duplex-dialogue.html">11 全双工</a>
           <a href="10_sft-preference-and-audio-rl.html">10 SFT / RL</a>
           <a href="03_neural-codecs-tokenizers.html#sec-3-3-4">3.3.4 声调</a>
-          <a href="05_asr-translation-speaker.html#sec-5-2-5">5.2.5 语码转换</a>
+          <a href="04_asr-translation-speaker.html#sec-4-2-5">4.2.5 语码转换</a>
           <a href="../docs/learning-path.md">四站练习</a>
           <a href="../docs/evidence-review.md">查找原始依据</a>
           <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 实战</a>
@@ -695,7 +696,7 @@
         <div class="course-route-chips">
           <a href="00_math-foundations.html">00 双背景自检</a>
           <a href="02_acoustic-frontends-ssl.html">02–03 声学补课</a>
-          <a href="04_multistream-omni-architectures.html">04 多流主干</a>
+          <a href="06_multistream-omni-architectures.html">06 多流主干</a>
           <a href="12_voice-agent-engineering.html">12 传输延迟</a>
           <a href="13_streaming-serving-edge.html">13 异构量化</a>
           <a href="15_spatial-array-enhancement-bridge.html">15 阵列衔接</a>

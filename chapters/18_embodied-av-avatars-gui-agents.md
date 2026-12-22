@@ -10,7 +10,7 @@
 
 无论是把 $16\sim 24\ \mathrm{kHz}$ 连续音频送往 $25\sim 90\ \mathrm{FPS}$ 渲染管线的数字人，还是衔接 $0.3\sim 10\ \mathrm{FPS}$ 屏幕流与异步界面点击的桌面代理，抑或把声学反馈耦合进 $50\sim 1{,}000\ \mathrm{Hz}$ 机械臂伺服环的具身策略，背后都在求解同一类核心矛盾：如何让速率相差四个数量级以上的异构时钟在严格因果延迟、可证伪感知门槛与物理安全边界内协同运转。
 
-> **前置门槛与双轨阅读指引**：本章属于 **关卡 2b + 3（Gate 2b+3）**，假定读者已熟悉第 0 章的 STFT、采样定理与基础概率推导，了解第 4 章全模态时空对齐、第 8 章音画同步基础、第 11 章全双工打断与第 12 章双脑 Voice Agent 编排。正文采用双轨编排：**核心主干**覆盖 §18.1、§18.2、§18.4 与 §18.5；首遍阅读可跳过标有 `[★★ 进阶选读]` 的 §18.3。本章纯 NumPy 算法核位于 [`multiclock_avatar_vla.py`](../codes/chapters/ch18/core/multiclock_avatar_vla.py)，12 道零 GPU 练习入口为 [`chapter18_experiments.py`](../codes/chapters/ch18/chapter18_experiments.py)，4 段确定性试听音频由 [`generate_ch18_audio.py`](../codes/chapters/ch18/examples/generate_ch18_audio.py) 生成。
+> **前置门槛与双轨阅读指引**：本章属于 **关卡 2b + 3（Gate 2b+3）**，假定读者已熟悉第 0 章的 STFT、采样定理与基础概率推导，了解第 6 章全模态时空对齐、第 8 章音画同步基础、第 11 章全双工打断与第 12 章双脑 Voice Agent 编排。正文采用双轨编排：**核心主干**覆盖 §18.1、§18.2、§18.4 与 §18.5；首遍阅读可跳过标有 `[★★ 进阶选读]` 的 §18.3。本章纯 NumPy 算法核位于 [`multiclock_avatar_vla.py`](../codes/chapters/ch18/core/multiclock_avatar_vla.py)，12 道零 GPU 练习入口为 [`chapter18_experiments.py`](../codes/chapters/ch18/chapter18_experiments.py)，4 段确定性试听音频由 [`generate_ch18_audio.py`](../codes/chapters/ch18/examples/generate_ch18_audio.py) 生成。
 
 > **最小操作指标盒（本章多时钟交互口径，评测红线见第 14 章）**
 >
@@ -330,7 +330,7 @@ $$\mathbf{m}(t_{\mathrm{int}} + k - 1) = \bigl(1 - w(u_k)\bigr)\,\mathbf{m}_{\ma
 
 ## 18.3 `[★★ 进阶选读]` 音视频感知增强与伴随手势：ASD、AV-ASR 与躯干协同
 
-前两节聚焦“音频驱动画面”的生成端；在全模态交互的感知端，视觉画面同样能反哺音频前端，解决第 5 章与第 15 章在多人嘈杂环境下单凭麦克风难以攻克的归属与噪声瓶颈。
+前两节聚焦“音频驱动画面”的生成端；在全模态交互的感知端，视觉画面同样能反哺音频前端，解决第 4 章与第 15 章在多人嘈杂环境下单凭麦克风难以攻克的归属与噪声瓶颈。
 
 <a name="sec-18-3-1"></a>
 

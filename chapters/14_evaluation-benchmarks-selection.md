@@ -821,7 +821,7 @@ $$
 
 #### E14-01 `[热身 · 纸笔手算]`：最小编辑距离 WER / CER 与静音循环幻觉上界
 
-*跨章螺旋复现：衔接第 5 章 [E05-01](05_asr-translation-speaker.md#e05-01) 单句手算，进一步推至 400% 静音幻觉极值与附录 A [E20-15](20_appendix-symbols-math.md#e20-15)。*
+*跨章螺旋复现：衔接第 4 章 [E04-01](04_asr-translation-speaker.md#e04-01) 单句手算，进一步推至 400% 静音幻觉极值与附录 A [E20-15](20_appendix-symbols-math.md#e20-15)。*
 
 按式 `(14-2)`～`(14-4)` 比较参考句 `"we test clean speech models on real data"` 与假设句 `"we build clean speech on real audio data"`，求最优对齐下的 $N_{\mathrm{ref}}, N_C, N_S, N_D, N_I$ 及 WER。若 2 词参考 `"hello world"` 之后被模型循环插入 4 遍 `"thank you"`，其 WER 是多少？再对 7 字中文参考 `"今天天气非常好"` 与假设 `"今天气非常的好"` 求 CER。
 

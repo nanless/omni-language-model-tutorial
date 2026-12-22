@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="a8cc62fd3719">
+<meta name="tutorial-source-digest" content="4d2739a44eb6">
 <title>第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -771,16 +771,16 @@ window.MathJax = {
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
-<div class="nav-part">导读与预备</div><ul class="nav-list">
+<div class="nav-part">第 0 部分 · 零 GPU 入门与全景导览</div><ul class="nav-list">
 <li><a href="index.html">导读与导航</a>
 </li>
-<li><a href="00a_quickstart.html">入门前哨 · 15 分钟零 GPU 上手</a>
-</li>
-<li><a href="00_math-foundations.html">第 0 章 · 全书数学、信号与深度学习预备</a>
+<li><a href="00a_quickstart.html">入门前哨 · 15 分钟零 GPU 听觉与延迟体验</a>
 </li>
 </ul>
-<div class="nav-part">第一部分 · 底层原理与核心架构</div><ul class="nav-list">
-<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：问题定义与六大范式</a>
+<div class="nav-part">第一部分 · 信号数学基石、问题定义与音频表征</div><ul class="nav-list">
+<li><a href="00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a>
+</li>
+<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a>
 </li>
 <li><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
 </li>
@@ -818,13 +818,13 @@ window.MathJax = {
 <li><a href="#h2-原始资料与延伸阅读">原始资料与延伸阅读</a></li>
 </ul>
 </li>
-<li><a href="04_multistream-omni-architectures.html">第 4 章 · 多流自回归与全模态主干架构</a>
-</li>
 </ul>
-<div class="nav-part">第二部分 · 核心任务体系</div><ul class="nav-list">
-<li><a href="05_asr-translation-speaker.html">第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+<div class="nav-part">第二部分 · 单流听觉与发声能力到全模态多流主干</div><ul class="nav-list">
+<li><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
 </li>
-<li><a href="06_tts-speech-generation.html">第 6 章 · 语音合成、零样本克隆与对话式发声</a>
+<li><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>
+</li>
+<li><a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>
 </li>
 <li><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
 </li>
@@ -889,7 +889,6 @@ window.MathJax = {
   <div class="page-col">
   <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><a class="topnav-link" href="index.html#course-three-tracks"><span>三轨入口</span></a><a class="topnav-link" href="00a_quickstart.html"><span>15min 上手</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="实战研究手册菜单"><span>实战手册 (HB-00–07)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">源码与 GPU 复现研究手册总索引</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="免安装浏览器实验室菜单"><span>浏览器实验 (Lab 1–6)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel 谱与 RVQ 比特率失真实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">多流延迟模式与 3D TMRoPE 时空同步实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM 流匹配、CFG 与少步蒸馏实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">全双工打断、回馈词与 V2V 延迟瀑布实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">异构量化、显存预算与 FOA 空间坍缩实验室</span></a></div></details><a class="topnav-link" href="../docs/glossary.md"><span>术语表</span></a></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索 (快捷键 / 或 Ctrl+K)" aria-haspopup="dialog"><span>全文搜索</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/03_neural-codecs-tokenizers.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
-    
     <nav class="breadcrumb" aria-label="当前位置">
       <span><a href="index.html">首页</a> / 第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</span>
       <span class="lang-pill">
@@ -900,7 +899,7 @@ window.MathJax = {
     <div class="content">
       <h1>第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</h1>
 <blockquote>
-<p><strong>前置知识与复现提示</strong>：本章承接<a href="00_math-foundations.html">第 0 章</a>的信号与卷积感受野底座以及<a href="02_acoustic-frontends-ssl.html">第 2 章</a>听觉前端，从零完整推导离散量化数学，系统剖析 <strong>Mimi、Qwen-TTS-Tokenizer-12Hz、S3Tokenizer、X-Codec 2.0 与 Code2Wav</strong>。多码本自回归排布见第 4 章，全双工调度见第 11 章，评测总账见第 14 章，无离散化的连续方案见第 16 章。全章 20 道零 GPU 实验与 8 段音频见 <a href="../codes/chapters/ch03/chapter03_experiments.py"><code>chapter03_experiments.py</code></a> 与 <a href="../codes/chapters/ch03/audio/MANIFEST.json"><code>MANIFEST.json</code></a>，强烈推荐配合交互实验室 <strong><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1：梅尔、RVQ 与神经编解码器</a></strong> 边调参数边试听。</p>
+<p><strong>前置知识与复现提示</strong>：本章承接<a href="00_math-foundations.html">第 0 章</a>的信号与卷积感受野底座以及<a href="02_acoustic-frontends-ssl.html">第 2 章</a>听觉前端，从零完整推导离散量化数学，系统剖析 <strong>Mimi、Qwen-TTS-Tokenizer-12Hz、S3Tokenizer、X-Codec 2.0 与 Code2Wav</strong>。多码本自回归排布见第 6 章，全双工调度见第 11 章，评测总账见第 14 章，无离散化的连续方案见第 16 章。全章 20 道零 GPU 实验与 8 段音频见 <a href="../codes/chapters/ch03/chapter03_experiments.py"><code>chapter03_experiments.py</code></a> 与 <a href="../codes/chapters/ch03/audio/MANIFEST.json"><code>MANIFEST.json</code></a>，强烈推荐配合交互实验室 <strong><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1：梅尔、RVQ 与神经编解码器</a></strong> 边调参数边试听。</p>
 <p><strong>双轨阅读路线（新手建议先走首遍主干，二遍再展开进阶证明与折叠谱系）</strong>：</p>
 <ul>
 <li><strong>🌱 首遍主干必读</strong>：§3.1.1–§3.2.5（重点掌握 STE、RVQ/FSQ 与合成/真实人声听觉对照）、§3.3.1–§3.3.3（Mimi Split-RVQ 与四大流派决策总表）、§3.5.3–§3.6.2（因果流式重建与章节收束）。</li>
@@ -989,7 +988,7 @@ window.MathJax = {
 <p>当 $\hat{x} \equiv x$ 时各项严格归零。在 <code>E03-01</code> 的 $16\ \mathrm{kHz}$ 双谐波信号上（三尺度 <code>256/512/1024</code>），核心函数 <code>multi_resolution_stft_loss</code> 给出鲜明对照：恒等输入损失为 <strong><code>0.0</code></strong>；纯相移（$+0.8 / -1.1\ \mathrm{rad}$）下谱收敛项仅 <strong><code>0.0021</code></strong>（总损失 <code>0.3490</code>）；改变高频谐波包络后，谱收敛项增至 <strong><code>0.4814</code></strong>（总损失 <code>1.3313</code>）。三尺度均用周期 Hann 窗，帧移为窗长的四分之一。用未舍入的两组平均谱收敛项相除得约 <strong>224.25 倍</strong>，用展示值反除会高估倍率。</p>
 <h3 id="sec-3-1-2">3.1.2 对抗 GAN Hinge 损失、特征匹配与梯度平衡</h3>
 <blockquote>
-<p><strong>前置微桥接：GAN 对抗与流匹配直觉</strong>。<strong>Hinge GAN</strong>（在离散编解码中由 VQGAN <code>arXiv:2012.09841</code> 与音频编解码器普及）让判别器给真语音打分超过 $+1$、假语音低于 $-1$，生成器则借特征匹配对齐中层声学统计；而 §3.5.2 还将遇到的 <strong>DiT / 条件流匹配（CFM）</strong>则把噪声沿速度场分步积分为梅尔谱（详见第 6、8 章），高保真但需多步迭代。</p>
+<p><strong>前置微桥接：GAN 对抗与流匹配直觉</strong>。<strong>Hinge GAN</strong>（在离散编解码中由 VQGAN <code>arXiv:2012.09841</code> 与音频编解码器普及）让判别器给真语音打分超过 $+1$、假语音低于 $-1$，生成器则借特征匹配对齐中层声学统计；而 §3.5.2 还将遇到的 <strong>DiT / 条件流匹配（CFM）</strong>则把噪声沿速度场分步积分为梅尔谱（详见第 5、8 章），高保真但需多步迭代。</p>
 </blockquote>
 <p>纯幅度谱损失抹去了相位耦合，在 $1\sim 3\ \mathrm{kbps}$ 下易出现金属嗡鸣。工业编解码器因此引入三类互补判别器：</p>
 <ul>
@@ -1193,7 +1192,7 @@ N_k^{(t)} &= \gamma N_k^{(t-1)} + (1 - \gamma)\, n_k^{(t)}, \qquad \mathbf{m}_k^
 </tbody>
 </table></div>
 <h3 id="sec-3-2-3">3.2.3 单码本浪潮：WavTokenizer、BigCodec 与 Single-Codec</h3>
-<p>为避免多码本展平或延迟模式改写大语言模型（第 4 章），三条路线验证了把深度压成<strong>单层码本（$Q=1$）</strong>在亚千比特上的可行性：</p>
+<p>为避免多码本展平或延迟模式改写大语言模型（第 6 章），三条路线验证了把深度压成<strong>单层码本（$Q=1$）</strong>在亚千比特上的可行性：</p>
 <ol>
 <li><strong>WavTokenizer（<code>2408.16532</code>）</strong>：单码本（$Q=1, V=4{,}096$）搭配 Vocos 风格 iSTFT 注意力解码器，在 24 kHz 上以 $40\ \mathrm{Hz}$（$0.48\ \mathrm{kbps}$）或 $75\ \mathrm{Hz}$（$0.90\ \mathrm{kbps}$）于 LibriTTS 达到 <code>UTMOS</code> $4.02 / 4.26$。</li>
 <li><strong>BigCodec（<code>2409.05377</code>）</strong>。模型有 $159\ \mathrm{M}$ 参数，编码器含两层单向 LSTM。单码本配置为 $Q=1,V=8{,}192,80\ \mathrm{Hz}$，理论码率 $1.04\ \mathrm{kbps}$。LibriSpeech test-clean 的 2620 句上，<code>PESQ-WB</code> 为 <strong>$2.68$</strong>。从中随机抽取 10 句做 <code>MUSHRA</code> 听测，29 名有效听者给 BigCodec 和 $6\ \mathrm{kbps}$ EnCodec 的均分及 $95\%$ 置信区间分别为 <strong>$92.33\pm1.29$</strong> 和 $70.11\pm2.32$。</li>
@@ -1371,7 +1370,7 @@ v_{t,q} = \arg\min_{k \in \{1,\dots,2048\}} \left\|\mathbf{r}_t^{(q-1)} - \mathb
 <p><strong>跨章释疑。第 2 章图 11 的音素纯度在第 8 层达峰，为什么这里可以用另一模型的第 6 层作示例？</strong>
 图 11 描述一组模拟数据。教师层要按蒸馏目标实测选择。还要区分训练与推理。双向教师在训练时可以利用未来信息，学生在流式推理时只运行自己的因果网络。可以比较不同教师层对应的音素辨别误差和重构听测结果，检验哪一层更合适。</p>
 </blockquote>
-<p><code>E03-10</code> 在 8 维正交语义/声学潜态上复现了上述参数：进入注意力前 SEANet 步幅 <code>960</code>（<code>25 Hz</code>）、纯卷积局部感受野 <strong><code>4,280</code> 点（<code>178.33 ms</code>）</strong>，注意力后总步幅 <code>1,920</code>（<code>12.5 Hz</code>）、并行重构 MSE <code>0.196548</code>、余弦蒸馏损失 <code>0.208828</code>。Mimi 自身算法延迟仅 $80\ \mathrm{ms}$，在 Moshi 中叠加 1 帧声学偏移 $\Delta_{\mathrm{ac}} = 1$ 后理论延迟 $160\ \mathrm{ms}$、实测约 $200\ \mathrm{ms}$（第 4、11 章）。</p>
+<p><code>E03-10</code> 在 8 维正交语义/声学潜态上复现了上述参数：进入注意力前 SEANet 步幅 <code>960</code>（<code>25 Hz</code>）、纯卷积局部感受野 <strong><code>4,280</code> 点（<code>178.33 ms</code>）</strong>，注意力后总步幅 <code>1,920</code>（<code>12.5 Hz</code>）、并行重构 MSE <code>0.196548</code>、余弦蒸馏损失 <code>0.208828</code>。Mimi 自身算法延迟仅 $80\ \mathrm{ms}$，在 Moshi 中叠加 1 帧声学偏移 $\Delta_{\mathrm{ac}} = 1$ 后理论延迟 $160\ \mathrm{ms}$、实测约 $200\ \mathrm{ms}$（第 6、11 章）。</p>
 <h4 id="sec-3-4">3. 文献评测陷阱：Mimi 三档截断码率（0.83 / 1.10 / 2.20 kbps）</h4>
 <p>Mimi 官方权重支持最高 $Q = 32$ 并在推理期任意截断。不同论文选取的截断层数悬殊，直接跨表比较会造成巨大误判；代入<a class="eq-ref" href="#eq-3-11">式 (3-11)</a>（$12.5\ \mathrm{Hz}, V_q = 2048 \Rightarrow 11\ \mathrm{bit}$）核算三档工作点：</p>
 <p id="eq-3-21" class="equation-anchor">$$\begin{aligned}
@@ -1433,11 +1432,11 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <summary>📚 扩展阅读：四大语义-声学解耦流派 16 款代表模型完整谱系（更多源码细节见 HB-01）</summary>
 <ol>
 <li><strong>流派一：并行多码本因果流式（Mimi $\to$ Qwen-TTS-12Hz $\to$ MOSS-Audio-Tokenizer）</strong>。<ul>
-<li><strong>Qwen-TTS-Tokenizer-12Hz</strong>（<code>arXiv:2601.15621</code>，与 Qwen3-Omni 同源）将 Mimi 的 8 层扩至 $12.5\ \mathrm{Hz} \times 16$ 层 RVQ（$2.20\ \mathrm{kbps}$，1 语义 + 15 声学），在 LibriSpeech 上取得 <code>PESQ-WB</code> <strong>$3.21$</strong>、<code>UTMOS</code> <strong>$4.16$</strong>、<code>SIM-o</code> <strong>$0.95$</strong>。原论文只标 <code>SIM</code>、未区分 <code>SIM-o</code> / <code>SIM-r</code>；此处按重建音对原始参考的评测协议归为 <code>SIM-o</code>（§14.3.3）。推理期主干只预测 <code>CB0</code>，再由轻量 5 层 <strong>MTP（多 token 预测子网，本质上与第 4 章 Moshi 深度解码器同源）</strong>在单帧内补齐 <code>CB1..15</code> 并送入因果 Code2Wav（§3.5.2）。</li>
+<li><strong>Qwen-TTS-Tokenizer-12Hz</strong>（<code>arXiv:2601.15621</code>，与 Qwen3-Omni 同源）将 Mimi 的 8 层扩至 $12.5\ \mathrm{Hz} \times 16$ 层 RVQ（$2.20\ \mathrm{kbps}$，1 语义 + 15 声学），在 LibriSpeech 上取得 <code>PESQ-WB</code> <strong>$3.21$</strong>、<code>UTMOS</code> <strong>$4.16$</strong>、<code>SIM-o</code> <strong>$0.95$</strong>。原论文只标 <code>SIM</code>、未区分 <code>SIM-o</code> / <code>SIM-r</code>；此处按重建音对原始参考的评测协议归为 <code>SIM-o</code>（§14.3.3）。推理期主干只预测 <code>CB0</code>，再由轻量 5 层 <strong>MTP（多 token 预测子网，本质上与第 6 章 Moshi 深度解码器同源）</strong>在单帧内补齐 <code>CB1..15</code> 并送入因果 Code2Wav（§3.5.2）。</li>
 <li><strong>MOSS-Audio-Tokenizer</strong>（<code>arXiv:2602.10934</code>，Apache-2.0）进一步抛弃 CNN，采用纯因果同构 Transformer（CAT）缩放到 1.6B 参数（$12.5\ \mathrm{Hz}$），以 $2.00\ \mathrm{kbps}$（16-cb）在 LibriSpeech test-clean 上测得 <code>PESQ-WB</code> <strong>$3.41$</strong>。同路线还包括 $16.67\ \mathrm{Hz}$ 的 <strong>LongCat-Audio-Codec</strong>（<code>2510.15227</code>，MIT）、$25\ \mathrm{Hz}$ 统一语音/音乐/音效的 <strong>Higgs Audio v2 Tokenizer</strong>（社区许可，$2.00\ \mathrm{kbps}$ 同表 <code>PESQ-WB</code> $3.11$），以及 $12.5\ \mathrm{Hz}$ 8-RVQ（$1.00\ \mathrm{kbps}$）的 <strong>XY-Tokenizer</strong>（<code>2506.23325</code>）与 <strong>FireRedTTS-2</strong>；其中 XY-Tokenizer 在 <code>Qwen3-TTS</code>（<code>2601.15621</code> 表 4）统一 LibriSpeech test-clean 横评中 <code>PESQ-WB</code> 为 $2.41$，原论文表 1 自测子集报告 $2.49$。</li>
 </ul>
 </li>
-<li><strong>流派二：有监督语音编码器中的语义单流（S3Tokenizer / GLM-4-Voice / Kimi-Audio）</strong>。<strong>S3Tokenizer</strong> 在 CosyVoice 2（<code>2412.10117</code>）中将 FSQ 插入 SenseVoice-Large 编码器，CosyVoice 3（<code>2505.17589</code>）则插入 MinMo 语音编码器。以 v2 为例，$25\ \mathrm{Hz}$、$3^8=6{,}561$ 个码字按词表容量计算约为 <strong>$316.99\ \mathrm{bps}$</strong>，按每帧 $13$ 位定长存储则为 $325\ \mathrm{bps}$。<strong>GLM-4-Voice</strong>（<code>2412.02612</code>）在 Whisper 编码器中引入离散瓶颈，<strong>Kimi-Audio</strong>（<code>2504.18425</code>）沿用其 $12.5\ \mathrm{Hz},V=16{,}384$ 的离散流（<strong>$175.0\ \mathrm{bps}$</strong>），输入端还叠加连续声学特征。流匹配解码见第 6 章。</li>
+<li><strong>流派二：有监督语音编码器中的语义单流（S3Tokenizer / GLM-4-Voice / Kimi-Audio）</strong>。<strong>S3Tokenizer</strong> 在 CosyVoice 2（<code>2412.10117</code>）中将 FSQ 插入 SenseVoice-Large 编码器，CosyVoice 3（<code>2505.17589</code>）则插入 MinMo 语音编码器。以 v2 为例，$25\ \mathrm{Hz}$、$3^8=6{,}561$ 个码字按词表容量计算约为 <strong>$316.99\ \mathrm{bps}$</strong>，按每帧 $13$ 位定长存储则为 $325\ \mathrm{bps}$。<strong>GLM-4-Voice</strong>（<code>2412.02612</code>）在 Whisper 编码器中引入离散瓶颈，<strong>Kimi-Audio</strong>（<code>2504.18425</code>）沿用其 $12.5\ \mathrm{Hz},V=16{,}384$ 的离散流（<strong>$175.0\ \mathrm{bps}$</strong>），输入端还叠加连续声学特征。流匹配解码见第 5 章。</li>
 <li><strong>流派三：语义与声学特征融合（X-Codec 2.0 &amp; DualCodec）</strong>。<strong>X-Codec 2.0</strong>（Llasa，<code>2502.04128</code>）融合 w2v-BERT 2.0 语义与声学特征，采用单层 FSQ（$4^8 = 65{,}536$）在 $50\ \mathrm{Hz}$ 实现 $0.80\ \mathrm{kbps}$ 扁平单流，让纯文本 Llama 无需多码本改造即可发声（社区另提供 <code>xcodec2-25TPS-24k</code> 25 Hz 变体，<code>2601.20185</code>）。<strong>DualCodec</strong>（<code>2505.13000</code>）采用双流编码。表 3 的 G5 配置使用六层 RVQ，在 $12.5\ \mathrm{Hz}$、$0.93\ \mathrm{kbps}$ 下重构 LibriSpeech test-clean，<code>MUSHRA</code> 为 $88.2$。表 4 的下游 TTS 比较使用八层 RVQ，在 Seed-TTS-Eval 上的词错率低于同表的 Mimi 与 SpeechTokenizer。</li>
 <li><strong>流派四：全局音色解耦与连续统一表征桥接</strong>。<strong>BiCodec</strong>（<code>2503.01710</code>）用 32 个全局音色 token 拼接 50 Hz 语义流；<strong>SemantiCodec</strong>（<code>2405.00233</code>）借 Audio-MAE + 扩散覆盖音乐与环境声；<strong>MingTok-Audio</strong>（<code>2511.05516</code>）与 <strong>DashengTokenizer</strong>（<code>2602.23765</code>）采用连续潜空间，直接衔接第 16 章连续音频主干。</li>
 </ol>
@@ -1778,7 +1777,7 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
 <p id="eq-3-32" class="equation-anchor">$$L_{\mathrm{total}} = \underbrace{\frac{B_{\mathrm{blk}}}{f_r}}_{L_{\mathrm{chunk}}} + \underbrace{\frac{B_{\mathrm{la}}}{f_r}}_{L_{\mathrm{lookahead}}} + \underbrace{\frac{\Delta_{\mathrm{ac}}}{f_r}}_{L_{\mathrm{delay}}} + L_{\mathrm{compute}}, \qquad U_{\mathrm{Code2Wav}} = (8 \times 5 \times 4 \times 3) \times (2 \times 2) = 1{,}920 \tag{3-32}$$</p>
 <p>核算<a class="eq-ref" href="#eq-3-32">式 (3-32)</a> 时须区分<strong>编码端实时采集</strong>与<strong>解码端自回归生成</strong>：编码端（如 Mimi）必须按物理时钟等齐 $B_{\mathrm{blk}}/f_r = 80\ \mathrm{ms}$ 采样；解码端（TTS / Talker）生成 token 远快于实时（$\mathrm{RTF}\ll 1$），等待 $B_{\mathrm{blk}}+B_{\mathrm{la}}$ 个输出 token 消耗的是 LM 计算时间而非整段音频时长。</p>
 <p>这解释了为何 Qwen3-TTS-12Hz 实测首包为 <code>93 ms</code> LM TTFP 加 <code>4 ms</code> 解码（<code>97 ms</code>），而 CosyVoice 2 实测约 <code>150 ms</code>：<a class="fig-ref" href="#fig-19">图 19</a> 对应 2 token 前瞻 <code>40+80+30=150 ms</code>，<code>E03-16</code> 另测 3 token 前瞻 <code>40+120=160 ms</code> 算法口径。</p>
-<p>读<a class="fig-ref" href="#fig-19">图 19</a> 前先明确右图两个高频术语：<strong>NFE（神经函数评估次数）</strong>指扩散/流匹配求解 ODE 时必须连续前向运行神经网络的步数（例如默认 $10$ 步 Euler 积分即 $\mathrm{NFE} = 10$）；<strong>CFG（无分类器引导）</strong>为提升生成清晰度，每步 ODE 需把“有条件 + 无条件”两路同时前向一次再外推，令单步算力直接翻倍（详见第 6、8 章）。</p>
+<p>读<a class="fig-ref" href="#fig-19">图 19</a> 前先明确右图两个高频术语：<strong>NFE（神经函数评估次数）</strong>指扩散/流匹配求解 ODE 时必须连续前向运行神经网络的步数（例如默认 $10$ 步 Euler 积分即 $\mathrm{NFE} = 10$）；<strong>CFG（无分类器引导）</strong>为提升生成清晰度，每步 ODE 需把“有条件 + 无条件”两路同时前向一次再外推，令单步算力直接翻倍（详见第 5、8 章）。</p>
 <figure id="fig-19" class="book-figure"><a class="figure-original" href="../figures/fig19_ch03_causal_vs_dit_latency.png" title="点击查看原尺寸图"><img alt="图19 因果直解与滑窗 DiT 首包延迟分解以及 NFE 步数与 CFG 计算放大倍数" src="../figures/fig19_ch03_causal_vs_dit_latency.png" /></a><figcaption>图19 因果直解与滑窗 DiT 首包延迟分解以及 NFE 步数与 CFG 计算放大倍数</figcaption></figure>
 <p><strong>三步读懂<a class="fig-ref" href="#fig-19">图 19</a></strong>（对照 <code>E03-16</code> 核算口径）：</p>
 <ol>
@@ -1858,14 +1857,14 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
 <td><strong>MOSS-Audio-Tokenizer</strong> / <strong>Mimi（8/16-cb）</strong> / <strong>Qwen-TTS-12Hz</strong></td>
 <td>内置因果解码器 / <strong>Code2Wav</strong></td>
 <td>12.5 Hz · 1.1～2.2 kbps · 80～97 ms</td>
-<td>严格因果环形缓存零前瞻，首帧即播无咔哒（第 4、11 章）</td>
+<td>严格因果环形缓存零前瞻，首帧即播无咔哒（第 6、11 章）</td>
 </tr>
 <tr>
 <td><strong>零样本高表现力 TTS</strong></td>
 <td><strong>S3Tokenizer（$3^8$）</strong> / <strong>Qwen-TTS-12Hz</strong> / <strong>LongCat-Audio-Codec</strong></td>
 <td><strong>CosyVoice 2/3 OT-CFM + HiFTNet</strong> / <strong>Code2Wav</strong></td>
 <td>12.5～25 Hz · 0.32～2.2 kbps · 97～150 ms</td>
-<td>语义纯净易克隆，或以 16-cb MTP 免去大窗 ODE（第 6 章）</td>
+<td>语义纯净易克隆，或以 16-cb MTP 免去大窗 ODE（第 5 章）</td>
 </tr>
 <tr>
 <td><strong>最小改动适配文本 LLM</strong></td>
@@ -2394,10 +2393,10 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
 <li><strong>声调语言量化坍塌与保调分词</strong>：Shen, G. et al. (2024), <em>Encoding of Lexical Tone in Self-Supervised Models of Spoken Language</em> (<code>arXiv:2403.16865</code>); Tao, D. et al. (2024), <em>ToneUnit: A Speech Discretization Approach for Tonal Language Speech Synthesis</em> (<code>arXiv:2406.08989</code>); Osakuade, O. &amp; King, S. (2026), <em>Lexical Tone is Hard to Quantize: Probing Discrete Speech Units in Mandarin and Yorùbá</em> (<code>arXiv:2604.07467</code>).</li>
 </ol>
     </div>
-    <nav class="pager" aria-label="章节翻页"><a href="02_acoustic-frontends-ssl.html">← 第 2 章 · 听觉前端、自监督编码器与跨模态投影</a><a href="04_multistream-omni-architectures.html">第 4 章 · 多流自回归与全模态主干架构 →</a></nav>
+    <nav class="pager" aria-label="章节翻页"><a href="02_acoustic-frontends-ssl.html">← 第 2 章 · 听觉前端、自监督编码器与跨模态投影</a><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>a8cc62fd3719</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4d2739a44eb6</code></div>
     </footer>
   </main>
   </div>

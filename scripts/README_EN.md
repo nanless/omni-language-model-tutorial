@@ -58,9 +58,9 @@ The two quantitative scripts (`make_quant_part1.py` and `make_quant_part2.py`) s
 | Script | Assigned Figures (Count) | Target Chapters | Generated Outputs |
 |---|---|---|---|
 | [`make_quant_part1.py`](make_quant_part1.py) | `fig00`–`fig44` (excl. retired `fig05`, 44 quantitative figures) | Overview, Ch. 0–8 | `figures/fig00`–`fig44_*.png` + 44 JSON reports under `codes/chapters/ch00`–`ch08/reports/` + [`reports/quant_part1_data.json`](../reports/quant_part1_data.json) |
-| [`make_quant_part2.py`](make_quant_part2.py) | `fig45`–`fig87` (`fig80b`/`fig82b`, excl. retired `fig57b`) + `fig155`–`fig164` (55 quantitative figures) | Ch. 3/5/7/9–19, Appendices A–C | `figures/fig45`–`fig87_*.png` & `fig155`–`fig164_*.png` + 55 JSON reports under `codes/chapters/ch{03,05,07,09..19,appendix_a..c}/reports/` + [`reports/quant_part2_data.json`](../reports/quant_part2_data.json) |
-| [`concept_part1.py`](concept_part1.py) | `fig88`–`fig103` (16 concept/visual-proof diagrams) | Ch. 0–4, 6 | `figures/fig88`–`fig103_*.png` (256-color quantized) |
-| [`concept_part2.py`](concept_part2.py) | `fig104`–`fig115` (12 concept/visual-proof diagrams) | Ch. 5–8 | `figures/fig104`–`fig115_*.png` (256-color quantized) |
+| [`make_quant_part2.py`](make_quant_part2.py) | `fig45`–`fig87` (`fig80b`/`fig82b`, excl. retired `fig57b`) + `fig155`–`fig164` (55 quantitative figures) | Ch. 3/4/7/9–19, Appendices A–C | `figures/fig45`–`fig87_*.png` & `fig155`–`fig164_*.png` + 55 JSON reports under `codes/chapters/ch{03,05,07,09..19,appendix_a..c}/reports/` + [`reports/quant_part2_data.json`](../reports/quant_part2_data.json) |
+| [`concept_part1.py`](concept_part1.py) | `fig88`–`fig103` (16 concept/visual-proof diagrams) | Ch. 0–3, 5–6 | `figures/fig88`–`fig103_*.png` (256-color quantized) |
+| [`concept_part2.py`](concept_part2.py) | `fig104`–`fig115` (12 concept/visual-proof diagrams) | Ch. 4–5, 7–8 | `figures/fig104`–`fig115_*.png` (256-color quantized) |
 | [`concept_part3.py`](concept_part3.py) | `fig116`–`fig129` (14 concept/visual-proof diagrams) | Ch. 9–14 | `figures/fig116`–`fig129_*.png` (256-color quantized) |
 | [`concept_part4.py`](concept_part4.py) | `fig130`–`fig142` (13 concept/visual-proof diagrams) | Ch. 15–19, Appendices A–C | `figures/fig130`–`fig142_*.png` (256-color quantized) |
 | [`concept_part5.py`](concept_part5.py) | `fig143`–`fig154` + `fig165`–`fig167` (15 beginner concept diagrams) | Overview, Quickstart & Ch. 0–17 intuition bridges | `figures/fig143`–`fig154_*.png` & `fig165`–`fig167_*.png` (256-color quantized) |

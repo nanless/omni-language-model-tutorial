@@ -6,7 +6,7 @@
 
 前面十二章已经完整打通了全模态与语音语言模型的表征、架构、核心任务、数据工程与预训练、微调与强化学习、全双工对话及 Voice Agent 系统工程。本章进入第三部分的系统落地攻坚篇——**流式推理引擎、少步蒸馏、异构量化与端侧部署**，系统回答五个决定线上吞吐、延迟与端侧可用性的底层工程问题：流式音频解码为何受制于 HBM 带宽墙而非算力墙、生产级解耦引擎与单卡 SM 空间切分如何压住尾延迟、为何全模态模型必须服从“三子系统异构量化铁律”、少步流匹配蒸馏与长音频动态剪枝如何成倍削减计算，以及端侧全模态运行时如何借滑窗 KV 与 RoPE 后缀平移在 12 GiB 内存内实现持续实时交互。
 
-> **前置门槛与双轨阅读指引**：本章跨越 **关卡 1B + 2b + 3（Gate 1B+2b+3）**，默认读者已掌握第 0 章的 PCM 量化信噪比、KV 缓存字节算术与 1D RoPE，以及[第 6 章 §6.2](06_tts-speech-generation.md#sec-6-2) 的 OT-CFM 直线流基础，并了解第 3～4 章的神经编解码器与 Thinker–Talker 双系统架构。正文采用双轨编排：**核心主干**涵盖 §13.1～§13.3 与 §13.5～§13.6，首遍阅读可跳过标有 `[★★ 进阶选读]` 的 §13.4 少步流匹配蒸馏与长音频动态计算以及 §13.3.1 末的二阶 Hessian 量化灵敏度。本章三个纯 NumPy 零 GPU 算法核位于 [`kv_cache_vram.py`](../codes/chapters/ch13/core/kv_cache_vram.py)、[`hetero_quantization.py`](../codes/chapters/ch13/core/hetero_quantization.py) 与 [`consistency_pruning_toy.py`](../codes/chapters/ch13/core/consistency_pruning_toy.py)，18 道练习入口为 [`chapter13_experiments.py`](../codes/chapters/ch13/chapter13_experiments.py)。
+> **前置门槛与双轨阅读指引**：本章跨越 **关卡 1B + 2b + 3（Gate 1B+2b+3）**，默认读者已掌握第 0 章的 PCM 量化信噪比、KV 缓存字节算术与 1D RoPE，以及[第 5 章 §5.2](05_tts-speech-generation.md#sec-5-2) 的 OT-CFM 直线流基础，并了解第 3～4 章的神经编解码器与 Thinker–Talker 双系统架构。正文采用双轨编排：**核心主干**涵盖 §13.1～§13.3 与 §13.5～§13.6，首遍阅读可跳过标有 `[★★ 进阶选读]` 的 §13.4 少步流匹配蒸馏与长音频动态计算以及 §13.3.1 末的二阶 Hessian 量化灵敏度。本章三个纯 NumPy 零 GPU 算法核位于 [`kv_cache_vram.py`](../codes/chapters/ch13/core/kv_cache_vram.py)、[`hetero_quantization.py`](../codes/chapters/ch13/core/hetero_quantization.py) 与 [`consistency_pruning_toy.py`](../codes/chapters/ch13/core/consistency_pruning_toy.py)，18 道练习入口为 [`chapter13_experiments.py`](../codes/chapters/ch13/chapter13_experiments.py)。
 >
 > **🧪 配套交互实验室（强烈推荐边读边试）**：本章与全书专属的浏览器零安装实验室 [**Lab 6：异构量化声码器试听与显存并发计算器**](../assets/readme/lab/lab06_quantization_vram_spatial.html)。在面板 A 切换模型与各子系统精度，读取显存占用和估算并发路数。并发是计算结果。请调低音量，再试听声码器 INT4 的反例。
 
@@ -135,7 +135,7 @@ $$t_{\mathrm{step}}(C) = \frac{W_{\mathrm{bytes}} + C \cdot S \cdot K_{\mathrm{t
 | **Talker KV 缓存** | 声学码本自回归主干（12.5～50 Hz）键值张量 | $O(B \cdot S_{\mathrm{talk}})$ 线性增长 | 隐藏维较小但每 20～80 ms 高频步进；极度依赖 CUDA Graph |
 | **深度 / MTP 状态** | 单帧内 $Q$ 层残差码本预测微步状态（DepFormer / MTP） | $O(Q)$ 逐帧重置 | 显存极小，位于每帧最内层延迟关键路径 |
 
-如果对话长达 30～60 分钟，如何从架构根源打破上述 $O(B \cdot S_{\mathrm{think}})$ 的线性 KV 显存墙？这里与 [第 4 章 §4.4.3 式 (4-30) 及图 152](04_multistream-omni-architectures.md#sec-4-4-3) 形成闭环：对 32 层、8 KV 头、$d_k=128$ 的 FP16 主干，单 token 占 $128\ \mathrm{KiB}$，60 分钟 12.5 Hz 语音（45,000 token）全 GQA 需 $128\ \mathrm{KiB} \times 45{,}000 = \mathbf{5.493\ \mathrm{GiB}}$。
+如果对话长达 30～60 分钟，如何从架构根源打破上述 $O(B \cdot S_{\mathrm{think}})$ 的线性 KV 显存墙？这里与 [第 6 章 §6.4.3 式 (6-30) 及图 152](06_multistream-omni-architectures.md#sec-6-4-3) 形成闭环：对 32 层、8 KV 头、$d_k=128$ 的 FP16 主干，单 token 占 $128\ \mathrm{KiB}$，60 分钟 12.5 Hz 语音（45,000 token）全 GQA 需 $128\ \mathrm{KiB} \times 45{,}000 = \mathbf{5.493\ \mathrm{GiB}}$。
 
 改用 **3:1 混合注意力骨干**后，仅留 8 层标准 GQA（$5.493 / 4 = \mathbf{1.373\ \mathrm{GiB}}$），其余 24 层改为固定 $O(d_k d_v)$ 尺寸的 Gated DeltaNet 状态矩阵（合计仅约 $0.01\text{–}0.02\ \mathrm{GiB}$），总状态压至约 **`1.38 GiB`**（**-75%**），使长对话 $C_{\max}^{\mathrm{VRAM}}$ 翻 4 倍。其失效边界在于：逐字长程回溯仍依赖 1/4 GQA 层并按 1/4 斜率线性增长，且循环 DeltaNet 状态无法像 §13.5.1 滑窗 KV 那样原地驱逐前缀，须借助状态检查点才能回滚。
 
@@ -195,7 +195,7 @@ $$\begin{aligned}
 
 对照原时钟，第 3～5 块分别迟到 40、22、2 ms。若播放器遇缺块就等待并把后续时限一起顺延，只暂停一次共 40 ms。预缓冲 40 ms 恰好消除迟到，示例取 45 ms，额外留出 5 ms，两种计数均为零。
 
-除第 4 章的延迟模式、Depth Transformer 与多 token 预测（MTP）外，2025～2026 年的解码加速前沿延伸到了**编解码器级投机解码（Codec-Level Speculative Decoding）**。初学者常疑惑：“主模型一次性校验 $K+1$ 个候选 token，为何在耗时上只算 `1` 步而不是 `K+1` 步？”
+除第 6 章的延迟模式、Depth Transformer 与多 token 预测（MTP）外，2025～2026 年的解码加速前沿延伸到了**编解码器级投机解码（Codec-Level Speculative Decoding）**。初学者常疑惑：“主模型一次性校验 $K+1$ 个候选 token，为何在耗时上只算 `1` 步而不是 `K+1` 步？”
 
 答案正好回扣 §13.1.2 的 Roofline 模型：在 $B=1$ 带宽受限区（$I \approx 1 \ll 295$），把单步校验数从 $M=1$ 提到 $M=5$（$K=4$），权重依然只从 HBM 搬运一次，空转的 Tensor Core 顺手算完 5 个并行前向，耗时几乎与 1 步持平。这就是投机解码“借空闲算力换串行步数”的物理根源。
 
@@ -239,7 +239,7 @@ $$\mathbb{E}\bigl[L_{\mathrm{acc}}\bigr] = \sum_{j=0}^{K}\alpha^j = \frac{1 - \a
 
 按利特尔定律与 M/G/1 排队模型（一般 G/G/1 推导见[附录 C §22.5](22_appendix-advanced-math.md#sec-22-5)），各阶段副本数 $N_s$ 与单副本服务率 $\mu_s$ 须满足稳态条件 $N_s \mu_s > \lambda$，排队等待时间随利用率 $\rho_s = \lambda/(N_s\mu_s)$ 按 $\frac{\rho_s}{1-\rho_s}$ 及服务时间变异系数平方 $C_v^2$ 急剧放大；将高方差 `400 ms` Prefill 突发与 `80 ms` 声码器池物理隔离，正是压住 p99 抖动的排队论根基。
 
-在第 4 章介绍的 Qwen2.5/3-Omni 等解耦双系统模型中，Thinker 传给 Talker 的不只是 4 字节的整数 token ID，而是保留了语调、重音与情绪线索的**高维连续隐状态向量** $\mathbf{h}_t \in \mathbb{R}^{d_{\mathrm{think}}}$。对并发路数 $B$、音频/文本同步速率 $f_r$、隐藏维 $d_{\mathrm{think}}$、字节宽 $b_h$ 的集群，跨阶段隐状态带宽与离散 token ID 带宽之比为：
+在第 6 章介绍的 Qwen2.5/3-Omni 等解耦双系统模型中，Thinker 传给 Talker 的不只是 4 字节的整数 token ID，而是保留了语调、重音与情绪线索的**高维连续隐状态向量** $\mathbf{h}_t \in \mathbb{R}^{d_{\mathrm{think}}}$。对并发路数 $B$、音频/文本同步速率 $f_r$、隐藏维 $d_{\mathrm{think}}$、字节宽 $b_h$ 的集群，跨阶段隐状态带宽与离散 token ID 带宽之比为：
 
 $$\mathrm{BW}_{\mathrm{hid}} = B \cdot f_r \cdot d_{\mathrm{think}} \cdot b_h, \qquad \frac{\mathrm{BW}_{\mathrm{hid}}}{\mathrm{BW}_{\mathrm{id}}} = \frac{d_{\mathrm{think}} \cdot b_h}{4} \tag{13-7}$$
 

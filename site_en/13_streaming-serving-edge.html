@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="4d011fa3ada9">
+<meta name="tutorial-source-digest" content="3cdbf1bf7d35">
 <title>Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -777,28 +777,28 @@ window.MathJax = {
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
-<div class="nav-part">Overview &amp; Foundations</div><ul class="nav-list">
+<div class="nav-part">Part 0: Zero-GPU Entry &amp; Panoramic Navigation</div><ul class="nav-list">
 <li><a href="index.html">Overview &amp; Navigation</a>
 </li>
-<li><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab</a>
-</li>
-<li><a href="00_math-foundations.html">Chapter 0: Math, Signal &amp; Deep Learning Foundations</a>
+<li><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Acoustic &amp; Latency Lab</a>
 </li>
 </ul>
-<div class="nav-part">Part I · Core Principles &amp; Architectures</div><ul class="nav-list">
+<div class="nav-part">Part I: Foundations, Problem Definition &amp; Audio Representations</div><ul class="nav-list">
+<li><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
 <li><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
 </li>
 <li><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
 </li>
 <li><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
 </li>
-<li><a href="04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures</a>
-</li>
 </ul>
-<div class="nav-part">Part II · Core Speech &amp; Audio Tasks</div><ul class="nav-list">
-<li><a href="05_asr-translation-speaker.html">Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+<div class="nav-part">Part II: Single-Stream Listen &amp; Speak to Unified Omni Backbone</div><ul class="nav-list">
+<li><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
 </li>
-<li><a href="06_tts-speech-generation.html">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a>
+<li><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
 </li>
 <li><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
 </li>
@@ -893,7 +893,6 @@ window.MathJax = {
   <div class="page-col">
   <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="index.html#course-three-tracks"><span>3-Track Guide</span></a><a class="topnav-link" href="00a_quickstart.html"><span>15-Min Start</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="Research handbooks menu"><span>Handbooks (HB-00-07)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">Source &amp; GPU Reproduction Handbooks Index</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">Neural Audio Codecs &amp; Speech Tokenizers</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR, TTS &amp; Open-Weight Omni Inference</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">Corpora Catalog, 2026-12 Snapshots &amp; 251-Repo Licenses</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="Interactive browser labs menu"><span>Browser Labs (Lab 1-6)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel Spectrogram &amp; RVQ Bitrate-Distortion</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">Multi-Stream Delay Pattern &amp; 3D TMRoPE</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">Full-Duplex Barge-In, Backchannels &amp; V2V Latency</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO, DiffRO &amp; DuplexPO Alignment</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</span></a></div></details><a class="topnav-link" href="../docs/glossary.md#english"><span>Glossary</span></a></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search (shortcut / or Ctrl+K)" aria-haspopup="dialog"><span>Search</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/13_streaming-serving-edge.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
-    
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <span><a href="index.html">Home</a> / Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge</span>
       <span class="lang-pill">
@@ -909,7 +908,7 @@ window.MathJax = {
 <p>We address five foundational engineering questions that govern online throughput, latency, and edge usability. First, why does streaming audio decoding hit the HBM bandwidth wall rather than the compute wall, and how do disaggregated engines and intra-GPU SM spatial partitioning tame tail latency?</p>
 <p>Second, why do omni models obey a three-subsystem heterogeneous quantization law? Finally, how do few-step flow distillation, dynamic pruning, and edge runtimes with sliding KV windows and RoPE suffix shifting sustain real-time dialogue within 12 GiB of RAM?</p>
 <blockquote>
-<p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter spans <strong>Gate 1B + 2b + 3</strong>. Readers should know Chapter 0's PCM quantization SQNR, KV-cache byte arithmetic, and 1D RoPE, plus OT-CFM straight-flow basics from <a href="06_tts-speech-generation.html#sec-6-2">Chapter 6 §6.2</a> and Chapters 3–4's neural codecs and Thinker–Talker dual-system architectures. Under our dual-track layout, the <strong>core track</strong> covers §13.1–§13.3 and §13.5–§13.6; on a first pass you may skip the <code>[★★ Advanced]</code> sections (§13.4 on few-step flow-matching distillation and long-audio dynamic compute, plus second-order Hessian sensitivity at the end of §13.3.1). The three pure-NumPy, zero-GPU kernels reside in <a href="../codes/chapters/ch13/core/kv_cache_vram.py"><code>kv_cache_vram.py</code></a>, <a href="../codes/chapters/ch13/core/hetero_quantization.py"><code>hetero_quantization.py</code></a>, and <a href="../codes/chapters/ch13/core/consistency_pruning_toy.py"><code>consistency_pruning_toy.py</code></a>, with all 18 exercises in <a href="../codes/chapters/ch13/chapter13_experiments.py"><code>chapter13_experiments.py</code></a>.</p>
+<p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter spans <strong>Gate 1B + 2b + 3</strong>. Readers should know Chapter 0's PCM quantization SQNR, KV-cache byte arithmetic, and 1D RoPE, plus OT-CFM straight-flow basics from <a href="05_tts-speech-generation.html#sec-5-2">Chapter 5 §5.2</a> and Chapters 3–4's neural codecs and Thinker–Talker dual-system architectures. Under our dual-track layout, the <strong>core track</strong> covers §13.1–§13.3 and §13.5–§13.6; on a first pass you may skip the <code>[★★ Advanced]</code> sections (§13.4 on few-step flow-matching distillation and long-audio dynamic compute, plus second-order Hessian sensitivity at the end of §13.3.1). The three pure-NumPy, zero-GPU kernels reside in <a href="../codes/chapters/ch13/core/kv_cache_vram.py"><code>kv_cache_vram.py</code></a>, <a href="../codes/chapters/ch13/core/hetero_quantization.py"><code>hetero_quantization.py</code></a>, and <a href="../codes/chapters/ch13/core/consistency_pruning_toy.py"><code>consistency_pruning_toy.py</code></a>, with all 18 exercises in <a href="../codes/chapters/ch13/chapter13_experiments.py"><code>chapter13_experiments.py</code></a>.</p>
 <p><strong>🧪 Interactive Companion Lab (Recommended While Reading)</strong>: This chapter pairs directly with the zero-install offline browser lab <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><strong>Lab 6: Heterogeneous Quantization Vocoder Audition &amp; VRAM Concurrency Calculator</strong></a>. Select a model and subsystem precisions in tab 6A. Read VRAM use and estimated concurrency as outputs. Lower the volume before trying the INT4 vocoder.</p>
 <p><strong>Beginner Four-Yardstick Quick-Scan Card (Establish These Four Rulers First; Full Specs in Chapter 14)</strong></p>
 <ul>
@@ -1049,7 +1048,7 @@ window.MathJax = {
 <p><strong>Failure Boundary</strong>: <a class="eq-ref" href="#eq-13-3">Eq. (13-3)</a> assumes negligible kernel-launch and host-scheduling overhead and yields only the <em>bandwidth</em> ceiling. Without CUDA Graphs, small-batch Python launch latency clips throughput early; moreover, high-concurrency long-context workloads often hit VRAM capacity $M_{\mathrm{VRAM}}$ before bandwidth. Production sizing must evaluate $\min(C_{\max}^{\mathrm{BW}},\, C_{\max}^{\mathrm{VRAM}})$.</p>
 </blockquote>
 <h3 id="sec-13-1-3">13.1.3 Dual-Stream Thinker–Talker GQA KV Cache and Audio Context Memory Ledger</h3>
-<p>Production omni systems (such as Qwen2.5-Omni <code>arXiv:2503.20215</code>, Qwen3-Omni, and MiniCPM-o 4.5 from Chapter 4) do not maintain a single KV cache. Instead, they concurrently hold four heterogeneous stateful buffers: causal audio encoder ring/window caches, the global Thinker multimodal KV cache, the Talker acoustic autoregressive KV cache, and the streaming vocoder's latent sliding workspace.</p>
+<p>Production omni systems (such as Qwen2.5-Omni <code>arXiv:2503.20215</code>, Qwen3-Omni, and MiniCPM-o 4.5 from Chapter 6) do not maintain a single KV cache. Instead, they concurrently hold four heterogeneous stateful buffers: causal audio encoder ring/window caches, the global Thinker multimodal KV cache, the Talker acoustic autoregressive KV cache, and the streaming vocoder's latent sliding workspace.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Cache / State Component / Stored Content)"><table>
 <thead>
 <tr>
@@ -1086,7 +1085,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<p>How can an architecture break this linear $O(B \cdot S_{\mathrm{think}})$ KV memory wall during 30–60 minute conversations? Closing the loop with <a href="04_multistream-omni-architectures.html#sec-4-4-3">Eq. (4-30) and Figure 152 in Chapter 4 §4.4.3</a>, a 32-layer, 8-KV-head ($d_k=128$) FP16 backbone uses $128\ \mathrm{KiB/tok}$, so 60 minutes of 12.5 Hz speech ($45{,}000$ tokens) requires $128\ \mathrm{KiB} \times 45{,}000 = \mathbf{5.493\ \mathrm{GiB}}$ under full GQA.</p>
+<p>How can an architecture break this linear $O(B \cdot S_{\mathrm{think}})$ KV memory wall during 30–60 minute conversations? Closing the loop with <a href="06_multistream-omni-architectures.html#sec-6-4-3">Eq. (6-30) and Figure 152 in Chapter 6 §6.4.3</a>, a 32-layer, 8-KV-head ($d_k=128$) FP16 backbone uses $128\ \mathrm{KiB/tok}$, so 60 minutes of 12.5 Hz speech ($45{,}000$ tokens) requires $128\ \mathrm{KiB} \times 45{,}000 = \mathbf{5.493\ \mathrm{GiB}}$ under full GQA.</p>
 <p>A <strong>3:1 hybrid attention backbone</strong> retains 8 GQA layers ($5.493 / 4 = \mathbf{1.373\ \mathrm{GiB}}$) plus 24 fixed $O(d_k d_v)$ Gated DeltaNet state matrices ($\approx 0.01\text{–}0.02\ \mathrm{GiB}$), totaling $\approx \mathbf{1.38\ \mathrm{GiB}}$ (<strong>-75%</strong>) and quadrupling single-GPU $C_{\max}^{\mathrm{VRAM}}$. <strong>Failure boundary</strong>: verbatim long-range recall still relies on the 1/4 GQA layers (growing linearly at 1/4 slope), and recurrent DeltaNet states cannot be prefix-evicted in place like sliding-window KV (§13.5.1) without state checkpointing.</p>
 <p>Following global notation <code>N4</code> (dual-system superscripts $^{\mathrm{think}}, ^{\mathrm{talk}}$) and <code>N7</code> (strict binary <code>MiB</code>/<code>GiB</code>), total VRAM for $B$ concurrent sessions expands into six exact terms:</p>
 <p id="eq-13-4" class="equation-anchor">$$\begin{aligned}
@@ -1199,7 +1198,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </tbody>
 </table></div>
 <p>Against the original clock, chunks 3–5 are late by 40, 22 and 2 ms. A player that shifts later deadlines when it pauses stops once for 40 ms. A 40 ms buffer just suffices. At 45 ms both counts are zero with 5 ms to spare.</p>
-<p>Beyond Chapter 4's delay patterns, Depth Transformers, and Multi-Token Prediction (MTP), 2025–2026 decoding acceleration expanded to <strong>Codec-Level Speculative Decoding</strong>. Beginners often ask: why does verifying $K+1$ draft tokens in parallel cost roughly <code>1</code> target step instead of <code>K+1</code> steps?</p>
+<p>Beyond Chapter 6's delay patterns, Depth Transformers, and Multi-Token Prediction (MTP), 2025–2026 decoding acceleration expanded to <strong>Codec-Level Speculative Decoding</strong>. Beginners often ask: why does verifying $K+1$ draft tokens in parallel cost roughly <code>1</code> target step instead of <code>K+1</code> steps?</p>
 <p>The answer returns straight to §13.1.2's Roofline model: in the $B=1$ memory-bound regime ($I \approx 1 \ll 295$), raising parallel verification rows from $M=1$ to $M=5$ ($K=4$) still streams weights from HBM only once. Idle Tensor Cores compute all five passes almost for free—trading spare compute for fewer serial steps.</p>
 <p>Suppose a lightweight draft model proposes $K$ tokens at relative per-step cost $\gamma$ (e.g., $\gamma = 0.12$), and parallel target verification accepts each step with geometric rate $\alpha \in [0, 1)$. Expected accepted tokens and effective speedup are:</p>
 <p id="eq-13-6" class="equation-anchor">$$\mathbb{E}\bigl[L_{\mathrm{acc}}\bigr] = \sum_{j=0}^{K}\alpha^j = \frac{1 - \alpha^{K+1}}{1 - \alpha}, \qquad S_{\mathrm{spec}}(\alpha, K, \gamma) = \frac{\mathbb{E}\bigl[L_{\mathrm{acc}}\bigr]}{1 + K\gamma} \tag{13-6}$$</p>
@@ -1224,7 +1223,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <h3 id="sec-13-2-2">13.2.2 Cross-GPU Stage Disaggregation: <code>vLLM-Omni</code>, <code>SGLang-Omni</code>, and <code>TRT-LLM + Triton</code></h3>
 <p>Cross-GPU disaggregation splits an omni pipeline into independently scaled stage pools, matching each stage to its ideal parallelism and GPU count, while introducing an inter-stage transport problem text-only engines never faced.</p>
 <p>By Little's Law and M/G/1 queuing stability (see <a href="22_appendix-advanced-math.html#sec-22-5">Appendix C §22.5</a> for the general G/G/1 derivation), each stage pool must satisfy $N_s\mu_s > \lambda$, with queuing delay growing with $\frac{\rho_s}{1-\rho_s}$ and the service-time squared coefficient of variation $C_v^2$. Physically isolating high-variance <code>400 ms</code> Prefill bursts from <code>80 ms</code> Vocoder pools is therefore the queuing foundation for controlling p99 jitter.</p>
-<p>In decoupled dual-system models like Qwen2.5/3-Omni (Chapter 4), the Thinker sends the Talker <strong>high-dimensional continuous hidden states</strong> $\mathbf{h}_t \in \mathbb{R}^{d_{\mathrm{think}}}$ carrying prosody, emphasis, and emotion. At batch size $B$, sync rate $f_r$, width $d_{\mathrm{think}}$, and byte width $b_h$, hidden-state bandwidth relative to a baseline of 4-byte integer token IDs is:</p>
+<p>In decoupled dual-system models like Qwen2.5/3-Omni (Chapter 6), the Thinker sends the Talker <strong>high-dimensional continuous hidden states</strong> $\mathbf{h}_t \in \mathbb{R}^{d_{\mathrm{think}}}$ carrying prosody, emphasis, and emotion. At batch size $B$, sync rate $f_r$, width $d_{\mathrm{think}}$, and byte width $b_h$, hidden-state bandwidth relative to a baseline of 4-byte integer token IDs is:</p>
 <p id="eq-13-7" class="equation-anchor">$$\mathrm{BW}_{\mathrm{hid}} = B \cdot f_r \cdot d_{\mathrm{think}} \cdot b_h, \qquad \frac{\mathrm{BW}_{\mathrm{hid}}}{\mathrm{BW}_{\mathrm{id}}} = \frac{d_{\mathrm{think}} \cdot b_h}{4} \tag{13-7}$$</p>
 <p>For $d_{\mathrm{think}} = 4096$ in FP16 ($b_h = 2$), <code>E13-05</code> verifies an exact <strong><code>2048.0×</code></strong> inflation factor. At 32 streams and $12.5\ \mathrm{Hz}$, hidden-state traffic reaches <code>3.277 MB/s</code> versus <code>1.6 KB/s</code> for token IDs. At thousand-stream scale—or when transferring multimodal visual features—traffic hits GB/s, demanding zero-copy shared memory (SHM), NVLink/NCCL, or RDMA (NIXL / Mooncake) data planes instead of JSON/HTTP serialization.</p>
 <figure id="fig-125" class="book-figure"><a class="figure-original" href="../figures_en/fig125_concept_disaggregated_serving.png" title="Open full-size figure"><img alt="Figure 125: Multi-Stage Disaggregated Omni Serving and VoxServe Single-H100 132-SM Spatial Partitioning Topology" src="../figures_en/fig125_concept_disaggregated_serving.png" /></a><figcaption>Figure 125: Multi-Stage Disaggregated Omni Serving and VoxServe Single-H100 132-SM Spatial Partitioning Topology</figcaption></figure>
@@ -2616,7 +2615,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
     <nav class="pager" aria-label="Chapter Pagination"><a href="12_voice-agent-engineering.html">← Chapter 12: End-to-End Voice Agent Engineering &amp; Economics</a><a href="14_evaluation-benchmarks-selection.html">Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4d011fa3ada9</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>3cdbf1bf7d35</code></div>
     </footer>
   </main>
   </div>

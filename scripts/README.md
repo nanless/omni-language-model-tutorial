@@ -54,9 +54,9 @@
 | 脚本 | 负责图号（张数） | 对应章节范围 | 同步输出产物 |
 |---|---|---|---|
 | [`make_quant_part1.py`](make_quant_part1.py) | `fig00`～`fig44`（不含已退役 `fig05`，44 张定量图） | 导读、第 0～8 章 | `figures/fig00`～`fig44_*.png` + 44 份 `codes/chapters/ch00`～`ch08/reports/*.json` + [`reports/quant_part1_data.json`](../reports/quant_part1_data.json) |
-| [`make_quant_part2.py`](make_quant_part2.py) | `fig45`～`fig87`（含 `fig80b`/`fig82b`，不含已退役 `fig57b`）与 `fig155`～`fig164`（55 张定量图） | 第 3/5/7/9～19 章、附录 A～C | `figures/fig45`～`fig87_*.png`、`fig155`～`fig164_*.png` + 55 份 `codes/chapters/ch{03,05,07,09..19,appendix_a..c}/reports/*.json` + [`reports/quant_part2_data.json`](../reports/quant_part2_data.json) |
-| [`concept_part1.py`](concept_part1.py) | `fig88`～`fig103`（16 张概念/视觉证明图） | 第 0～4、6 章 | `figures/fig88`～`fig103_*.png`（256 色量化） |
-| [`concept_part2.py`](concept_part2.py) | `fig104`～`fig115`（12 张概念/视觉证明图） | 第 5～8 章 | `figures/fig104`～`fig115_*.png`（256 色量化） |
+| [`make_quant_part2.py`](make_quant_part2.py) | `fig45`～`fig87`（含 `fig80b`/`fig82b`，不含已退役 `fig57b`）与 `fig155`～`fig164`（55 张定量图） | 第 3/4/7/9～19 章、附录 A～C | `figures/fig45`～`fig87_*.png`、`fig155`～`fig164_*.png` + 55 份 `codes/chapters/ch{03,05,07,09..19,appendix_a..c}/reports/*.json` + [`reports/quant_part2_data.json`](../reports/quant_part2_data.json) |
+| [`concept_part1.py`](concept_part1.py) | `fig88`～`fig103`（16 张概念/视觉证明图） | 第 0～3、5～6 章 | `figures/fig88`～`fig103_*.png`（256 色量化） |
+| [`concept_part2.py`](concept_part2.py) | `fig104`～`fig115`（12 张概念/视觉证明图） | 第 4～5、7～8 章 | `figures/fig104`～`fig115_*.png`（256 色量化） |
 | [`concept_part3.py`](concept_part3.py) | `fig116`～`fig129`（14 张概念/视觉证明图） | 第 9～14 章 | `figures/fig116`～`fig129_*.png`（256 色量化） |
 | [`concept_part4.py`](concept_part4.py) | `fig130`～`fig142`（13 张概念/视觉证明图） | 第 15～19 章、附录 A～C | `figures/fig130`～`fig142_*.png`（256 色量化） |
 | [`concept_part5.py`](concept_part5.py) | `fig143`～`fig154` 与 `fig165`～`fig167`（15 张入门概念引导图） | 导读、入门前哨与第 0～17 章重点直觉桥接 | `figures/fig143`～`fig154_*.png` 与 `fig165`～`fig167_*.png`（256 色量化） |

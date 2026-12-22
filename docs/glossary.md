@@ -31,13 +31,13 @@
 | **`BSQ`** | 二值球面量化 | `Ch 3 §3.2` | [跳转分组](#group-2) |
 | **`CALM`** | 无离散分词连续自回归音频语言模型 | `Ch 16 §16.2` | [跳转分组](#group-7) |
 | **`CF`** | 峰均比（波峰因数） | `Ch 0 §0.1` | [跳转分组](#group-1) |
-| **`CFG`** | 无分类器引导 | `Ch 6 §6.2` | [跳转分组](#group-3) |
+| **`CFG`** | 无分类器引导 | `Ch 5 §5.2` | [跳转分组](#group-3) |
 | **`CIF`** | 连续积分激发机制 | `Ch 2 §2.4` | [跳转分组](#group-1) |
 | **`CLAP`** | 对比语言-音频预训练 | `Ch 7 §7.1` | [跳转分组](#group-3) |
 | **`CMVN`** | 倒谱均值方差归一化 | `App A §20.3 / App B §21.3` | [跳转分组](#group-1) |
 | **`COLA`** | 恒定重叠相加条件 | `Ch 0 §0.2` | [跳转分组](#group-1) |
 | **`cpWER`** | 多说话人拼接最小置换词错率 | `Ch 14 §14.3` | [跳转分组](#group-6) |
-| **`CTC`** | 连接主义时序分类 | `Ch 5 §5.1` | [跳转分组](#group-3) |
+| **`CTC`** | 连接主义时序分类 | `Ch 4 §4.1` | [跳转分组](#group-3) |
 | **`CTMC`** | 连续时间马尔可夫轮次风险模型 | `Ch 11 §11.4` | [跳转分组](#group-5) |
 | **`DiffRO`** | 可微奖励直通优化 | `Ch 10 §10.4` | [跳转分组](#group-4) |
 | **`DiT`** | 自适应层归一化零门控扩散变换器 | `Ch 8 §8.1` | [跳转分组](#group-3) |
@@ -48,24 +48,24 @@
 | **`FAD-inf`** | 无偏渐近弗雷歇音频距离 | `Ch 14 §14.7 (§14.3)` | [跳转分组](#group-6) |
 | **`FOA`** | 一阶全景声（AmbiX 标准） | `Ch 15 §15.3` | [跳转分组](#group-7) |
 | **`FSQ`** | 有限标量量化 | `Ch 3 §3.2` | [跳转分组](#group-2) |
-| **`G2P`** | 字素到音素转换 | `Ch 6 §6.3` | [跳转分组](#group-3) |
-| **`GOP-SF`** | 无强制切分发音优度 | `Ch 6 §6.4` | [跳转分组](#group-3) |
-| **`GQA`** | 分组查询注意力 | `Ch 0 §0.2 / Ch 4 §4.4` | [跳转分组](#group-3) |
+| **`G2P`** | 字素到音素转换 | `Ch 5 §5.3` | [跳转分组](#group-3) |
+| **`GOP-SF`** | 无强制切分发音优度 | `Ch 5 §5.4` | [跳转分组](#group-3) |
+| **`GQA`** | 分组查询注意力 | `Ch 0 §0.2 / Ch 6 §6.4` | [跳转分组](#group-3) |
 | **`GRPO`** | 群体相对策略优化 | `Ch 10 §10.4` | [跳转分组](#group-4) |
 | **`GSPO`** | 群体序列策略优化 | `Ch 10 §10.4` | [跳转分组](#group-4) |
 | **`HFP`** | 蓝牙免提窄带降级陷阱 | `Ch 12 §12.2` | [跳转分组](#group-5) |
 | **`ITD/ILD`** | 双耳时间差与双耳声级差 | `Ch 15 §15.3` | [跳转分组](#group-7) |
-| **`ITN`** | 逆文本归一化 | `Ch 5 §5.2` | [跳转分组](#group-3) |
+| **`ITN`** | 逆文本归一化 | `Ch 4 §4.2` | [跳转分组](#group-3) |
 | **`JB/PLC`** | 自适应抖动缓冲与丢包隐藏 | `Ch 12 §12.2` | [跳转分组](#group-5) |
 | **`KL`** | Kullback–Leibler 散度 | `Ch 0 §0.1` | [跳转分组](#group-1) |
 | **`L1–L4`** | 四层商用许可传染门禁 | `Ch 9 §9.2` | [跳转分组](#group-4) |
 | **`LFQ`** | 无查表二值量化 | `Ch 3 §3.2` | [跳转分组](#group-2) |
 | **`MDLM`** | 吸收态掩码离散扩散音频语言模型 | `Ch 16 §16.3` | [跳转分组](#group-7) |
-| **`MER`** | 中英混说语码转换与混合错误率 | `Ch 5 §5.2` | [跳转分组](#group-3) |
+| **`MER`** | 中英混说语码转换与混合错误率 | `Ch 4 §4.2` | [跳转分组](#group-3) |
 | **`MFCC`** | 梅尔频率倒谱系数 | `Ch 2 §2.1` | [跳转分组](#group-1) |
 | **`MGRD`** | 模态锚定推理蒸馏 | `Ch 10 §10.5` | [跳转分组](#group-4) |
 | **`minDCF`** | 综合检测代价函数与对数似然比代价 | `Ch 17 §17.2` | [跳转分组](#group-7) |
-| **`MoE`** | 稀疏混合专家路由 | `Ch 4 §4.4` | [跳转分组](#group-3) |
+| **`MoE`** | 稀疏混合专家路由 | `Ch 6 §6.4` | [跳转分组](#group-3) |
 | **`MoLoRA`** | 模态隔离混合低秩专家 | `Ch 10 §10.1` | [跳转分组](#group-4) |
 | **`MPD/MSD`** | 多周期/多尺度判别器 | `Ch 3 §3.1` | [跳转分组](#group-2) |
 | **`MR-STFT`** | 多分辨率短时谱损失 | `Ch 3 §3.1` | [跳转分组](#group-2) |
@@ -73,23 +73,23 @@
 | **`NOLA`** | 非零重叠相加条件 | `Ch 0 §0.2` | [跳转分组](#group-1) |
 | **`OA`** | 增强-识别失配与观测叠加 | `Ch 15 §15.1` | [跳转分组](#group-7) |
 | **`OLM`** | 全模态语言模型 | `Ch 1 §1.1` | [跳转分组](#group-1) |
-| **`OT-CFM`** | 最优传输条件流匹配 | `Ch 6 §6.2` | [跳转分组](#group-3) |
+| **`OT-CFM`** | 最优传输条件流匹配 | `Ch 5 §5.2` | [跳转分组](#group-3) |
 | **`PAM/ASD`** | 被动声学监测与工业异常声检测 | `Ch 19 §19.3` | [跳转分组](#group-7) |
 | **`PCM`** | 脉冲编码调制 | `Ch 0 §0.1` | [跳转分组](#group-1) |
-| **`PIT`** | 置换不变训练 | `Ch 5 §5.4` | [跳转分组](#group-3) |
+| **`PIT`** | 置换不变训练 | `Ch 4 §4.4` | [跳转分组](#group-3) |
 | **`Q-Former`** | 滑动窗口查询变换器 | `Ch 2 §2.4` | [跳转分组](#group-1) |
-| **`RAS`** | 重复感知采样抑制 | `Ch 6 §6.1` | [跳转分组](#group-3) |
-| **`RNN-T`** | 循环神经网络换能器 | `Ch 5 §5.1` | [跳转分组](#group-3) |
+| **`RAS`** | 重复感知采样抑制 | `Ch 5 §5.1` | [跳转分组](#group-3) |
+| **`RNN-T`** | 循环神经网络换能器 | `Ch 4 §4.1` | [跳转分组](#group-3) |
 | **`RoPE`** | 旋转位置编码 | `Ch 0 §0.2` | [跳转分组](#group-1) |
 | **`RTF`** | 实时率 | `Ch 1 §1.4` | [跳转分组](#group-1) |
 | **`RVQ`** | 残差向量量化 | `Ch 3 §3.2` | [跳转分组](#group-2) |
 | **`SARSteer`** | 正交安全拒绝投影 | `Ch 7 §7.5` | [跳转分组](#group-3) |
-| **`SD`** | 说话人日志 | `Ch 5 §5.4` | [跳转分组](#group-3) |
+| **`SD`** | 说话人日志 | `Ch 4 §4.4` | [跳转分组](#group-3) |
 | **`SDM`** | 口语对话模型 | `Ch 1 §1.1` | [跳转分组](#group-1) |
 | **`SELD`** | 空间声源定位与事件检测 | `Ch 15 §15.3` | [跳转分组](#group-7) |
 | **`SimPO`** | 无参考长度归一化偏好优化 | `Ch 10 §10.3` | [跳转分组](#group-4) |
 | **`SLM`** | 语音语言模型 | `Ch 1 §1.1` | [跳转分组](#group-1) |
-| **`SOT`** | 串行输出训练 | `Ch 5 §5.4` | [跳转分组](#group-3) |
+| **`SOT`** | 串行输出训练 | `Ch 4 §4.4` | [跳转分组](#group-3) |
 | **`Speech SSL`** | 自监督语音表征学习 | `Ch 2 §2.3` | [跳转分组](#group-1) |
 | **`Split-RVQ`** | 分裂残差向量量化 | `Ch 3 §3.3` | [跳转分组](#group-2) |
 | **`SQNR`** | 信号量化噪声比 | `Ch 0 §0.1` | [跳转分组](#group-1) |
@@ -97,8 +97,8 @@
 | **`STFT`** | 短时傅里叶变换 | `Ch 0 §0.2` | [跳转分组](#group-1) |
 | **`TCU/TRP`** | 轮次构造单元与转换相关位置 | `Ch 11 §11.1` | [跳转分组](#group-5) |
 | **`TDM`** | 时分复用单流全双工 | `Ch 11 §11.3` | [跳转分组](#group-5) |
-| **`TDT`** | 词与时长联合换能器 | `Ch 5 §5.1` | [跳转分组](#group-3) |
-| **`TMRoPE`** | 三维时间对齐旋转位置编码 | `Ch 4 §4.3` | [跳转分组](#group-3) |
+| **`TDT`** | 词与时长联合换能器 | `Ch 4 §4.1` | [跳转分组](#group-3) |
+| **`TMRoPE`** | 三维时间对齐旋转位置编码 | `Ch 6 §6.3` | [跳转分组](#group-3) |
 | **`TOR/BAR`** | 停顿误接管率与回馈恢复率 | `Ch 14 §14.3 / Ch 11 §11.1` | [跳转分组](#group-6) |
 | **`TTFA`** | 首音频帧抵达时间 | `Ch 13 §13.1` | [跳转分组](#group-6) |
 | **`V2V`** | 端到端语音往返延迟 | `Ch 1 §1.4` | [跳转分组](#group-1) |
@@ -176,30 +176,30 @@
 
 | # | 中文规范术语 | 英文规范术语（含简称） | 一句话定义 | 首次出现章节 |
 |---:|---|---|---|---|
-| `048` | **分组查询注意力** | Grouped-Query Attention (GQA) | 令多个查询头共享同一组键值投影头，在保持推理精度的同时成倍削减流式 KV 缓存容量与访存带宽。 | `Ch 0 §0.2 / Ch 4 §4.4` |
-| `049` | **多流展平交错模式** | Flattened Multi-Codebook Interleaving | 将每帧 $Q$ 层音频码本展开为单条长度为 $T\cdot Q$ 的一维因果序列，代价是注意力复杂度膨胀 $Q^2$ 倍。 | `Ch 4 §4.1` |
-| `050` | **多码本延迟排布模式** | Multi-Stream Delay Pattern | 令第 $q$ 层声学码本相对第 1 层顺延 $q-1$ 个时间步并行输出，在不拉长主干步数的前提下保留层间条件依赖。 | `Ch 4 §4.1` |
-| `051` | **层次时间-深度变换器** | RQ-Transformer (Temporal + Depth Transformer) | 用慢速时间主干建模跨帧上下文、再用轻量深度变换器在单帧内自回归展开 $Q$ 层码本的双级架构。 | `Ch 4 §4.1` |
-| `052` | **内部独白文本前缀** | Inner Monologue Text Prefix | 在同一时间步先预测对齐的文本 token 再以此为条件生成语义与声学音频 token，锚定长程语义连贯性。 | `Ch 4 §4.1 / Ch 11 §11.3` |
-| `053` | **思考者-发声者解耦架构** | Thinker–Talker Decoupled Architecture | 将负责跨模态推理与文本生成的重型主干（Thinker）同负责低延迟流式声学合成的轻量模块（Talker）解耦。 | `Ch 4 §4.3` |
-| `054` | **三维时间对齐旋转位置编码** | Time-Aligned Multimodal RoPE (TMRoPE) | 把位置通道拆分为绝对物理时间轴与画面高宽三维并按真实毫秒时钟同步文本、音频与视频的旋转位置编码。 | `Ch 4 §4.3` |
-| `055` | **稀疏混合专家路由** | Sparse Mixture-of-Experts (MoE) | 每步仅由门控网络激活 Top-$k$ 个前馈专家子网，以恒定单步激活算力换取数倍模型参数容量的稀疏架构。 | `Ch 4 §4.4` |
-| `056` | **门控增量网络混合注意力** | Gated DeltaNet Hybrid Attention | 将线性复杂度状态空间增量更新层与周期性全局注意力层交替堆叠以支撑超长音视频上下文的混合主干。 | `Ch 4 §4.4` |
-| `057` | **连接主义时序分类** | Connectionist Temporal Classification (CTC) | 引入空白符 $\varnothing$ 并通过前向动态规划对所有折叠等价单调帧路径边缘化求和的无强制对齐序列损失。 | `Ch 5 §5.1` |
-| `058` | **循环神经网络换能器** | Recurrent Neural Network Transducer (RNN-T) | 通过声学编码器、预测网络与二维时间-标签联合网格支持单帧吐出多字的低延迟流式语音识别架构。 | `Ch 5 §5.1` |
-| `059` | **词与时长联合换能器** | Token-and-Duration Transducer (TDT) | 在换能器输出端联合预测识别 token 与跨帧跳跃步长，跳过连续空白帧以成倍减少解码步数的加速机制。 | `Ch 5 §5.1` |
-| `060` | **逆文本归一化** | Inverse Text Normalization (ITN) | 将口语读音形式的数字、日期、金额与缩略词确定性还原为标准书面符号格式的后处理模块。 | `Ch 5 §5.2` |
-| `061` | **中英混说语码转换与混合错误率** | Code-Switching & Mixed Error Rate (MER) | 针对句内多语种交替发言，按汉字单字与英文整词混合切分编辑单元以避免空格切分失真的评测与建模体系。 | `Ch 5 §5.2` |
-| `062` | **置换不变训练** | Permutation Invariant Training (PIT) | 对多说话人输出通道的所有排列枚举损失并取最小配对反传梯度，化解鸡尾酒会标签归属歧义的训练准则。 | `Ch 5 §5.4` |
-| `063` | **串行输出训练** | Serialized Output Training (SOT) | 将重叠多说话人转写按首次开口时间顺序以特殊分隔符拼接为单条序列供注意力解码器生成的识别范式。 | `Ch 5 §5.4` |
-| `064` | **说话人日志** | Speaker Diarization (SD) | 在多人对话录音中自动切分时间区间并聚类标注“谁在什么时间段说话”的时序归属任务。 | `Ch 5 §5.4` |
-| `065` | **重复感知采样抑制** | Repetition-Aware Sampling (RAS) | 监测离散语音生成窗口内近期高频重复 token 并动态退避采样，阻断自回归合成死循环卡顿的解码策略。 | `Ch 6 §6.1` |
-| `066` | **最优传输条件流匹配** | Optimal-Transport Conditional Flow Matching (OT-CFM) | 构造标准高斯噪声到目标声学特征的直线恒速条件概率路径，令网络直接回归确定性速度向量场的生成框架。 | `Ch 6 §6.2` |
-| `067` | **摇摆时间步调度** | Sway Sampling Schedule | 将流匹配推理的均匀积分步向高曲率起音初段非线性加密，在少步欧拉积分下提升合成清晰度的采样调度。 | `Ch 6 §6.2` |
-| `068` | **无分类器引导** | Classifier-Free Guidance (CFG) | 推理时将有条件预测沿偏离无条件预测的方向线性外推 $w_{\mathrm{cfg}}$ 倍以强化文本与音色依从性的机制。 | `Ch 6 §6.2` |
-| `069` | **零样本音色克隆** | Zero-Shot Voice Cloning | 无需梯度微调，仅凭数秒参考语音提示即可提取或上下文延续说话人音色与韵律合成任意新文本的能力。 | `Ch 6 §6.1` |
-| `070` | **字素到音素转换** | Grapheme-to-Phoneme Conversion (G2P) | 结合词法上下文将书面字符消歧映射为精确发音音素与声调序列（如多音字消歧）的前端语言学模块。 | `Ch 6 §6.3` |
-| `071` | **无强制切分发音优度** | Segmentation-Free Goodness of Pronunciation (GOP-SF) | 免除脆弱的外部音素边界硬切分，直接在帧级声学后验格点上边缘化评估非母语发音准确度的评分指标。 | `Ch 6 §6.4` |
+| `048` | **分组查询注意力** | Grouped-Query Attention (GQA) | 令多个查询头共享同一组键值投影头，在保持推理精度的同时成倍削减流式 KV 缓存容量与访存带宽。 | `Ch 0 §0.2 / Ch 6 §6.4` |
+| `049` | **多流展平交错模式** | Flattened Multi-Codebook Interleaving | 将每帧 $Q$ 层音频码本展开为单条长度为 $T\cdot Q$ 的一维因果序列，代价是注意力复杂度膨胀 $Q^2$ 倍。 | `Ch 6 §6.1` |
+| `050` | **多码本延迟排布模式** | Multi-Stream Delay Pattern | 令第 $q$ 层声学码本相对第 1 层顺延 $q-1$ 个时间步并行输出，在不拉长主干步数的前提下保留层间条件依赖。 | `Ch 6 §6.1` |
+| `051` | **层次时间-深度变换器** | RQ-Transformer (Temporal + Depth Transformer) | 用慢速时间主干建模跨帧上下文、再用轻量深度变换器在单帧内自回归展开 $Q$ 层码本的双级架构。 | `Ch 6 §6.1` |
+| `052` | **内部独白文本前缀** | Inner Monologue Text Prefix | 在同一时间步先预测对齐的文本 token 再以此为条件生成语义与声学音频 token，锚定长程语义连贯性。 | `Ch 6 §6.1 / Ch 11 §11.3` |
+| `053` | **思考者-发声者解耦架构** | Thinker–Talker Decoupled Architecture | 将负责跨模态推理与文本生成的重型主干（Thinker）同负责低延迟流式声学合成的轻量模块（Talker）解耦。 | `Ch 6 §6.3` |
+| `054` | **三维时间对齐旋转位置编码** | Time-Aligned Multimodal RoPE (TMRoPE) | 把位置通道拆分为绝对物理时间轴与画面高宽三维并按真实毫秒时钟同步文本、音频与视频的旋转位置编码。 | `Ch 6 §6.3` |
+| `055` | **稀疏混合专家路由** | Sparse Mixture-of-Experts (MoE) | 每步仅由门控网络激活 Top-$k$ 个前馈专家子网，以恒定单步激活算力换取数倍模型参数容量的稀疏架构。 | `Ch 6 §6.4` |
+| `056` | **门控增量网络混合注意力** | Gated DeltaNet Hybrid Attention | 将线性复杂度状态空间增量更新层与周期性全局注意力层交替堆叠以支撑超长音视频上下文的混合主干。 | `Ch 6 §6.4` |
+| `057` | **连接主义时序分类** | Connectionist Temporal Classification (CTC) | 引入空白符 $\varnothing$ 并通过前向动态规划对所有折叠等价单调帧路径边缘化求和的无强制对齐序列损失。 | `Ch 4 §4.1` |
+| `058` | **循环神经网络换能器** | Recurrent Neural Network Transducer (RNN-T) | 通过声学编码器、预测网络与二维时间-标签联合网格支持单帧吐出多字的低延迟流式语音识别架构。 | `Ch 4 §4.1` |
+| `059` | **词与时长联合换能器** | Token-and-Duration Transducer (TDT) | 在换能器输出端联合预测识别 token 与跨帧跳跃步长，跳过连续空白帧以成倍减少解码步数的加速机制。 | `Ch 4 §4.1` |
+| `060` | **逆文本归一化** | Inverse Text Normalization (ITN) | 将口语读音形式的数字、日期、金额与缩略词确定性还原为标准书面符号格式的后处理模块。 | `Ch 4 §4.2` |
+| `061` | **中英混说语码转换与混合错误率** | Code-Switching & Mixed Error Rate (MER) | 针对句内多语种交替发言，按汉字单字与英文整词混合切分编辑单元以避免空格切分失真的评测与建模体系。 | `Ch 4 §4.2` |
+| `062` | **置换不变训练** | Permutation Invariant Training (PIT) | 对多说话人输出通道的所有排列枚举损失并取最小配对反传梯度，化解鸡尾酒会标签归属歧义的训练准则。 | `Ch 4 §4.4` |
+| `063` | **串行输出训练** | Serialized Output Training (SOT) | 将重叠多说话人转写按首次开口时间顺序以特殊分隔符拼接为单条序列供注意力解码器生成的识别范式。 | `Ch 4 §4.4` |
+| `064` | **说话人日志** | Speaker Diarization (SD) | 在多人对话录音中自动切分时间区间并聚类标注“谁在什么时间段说话”的时序归属任务。 | `Ch 4 §4.4` |
+| `065` | **重复感知采样抑制** | Repetition-Aware Sampling (RAS) | 监测离散语音生成窗口内近期高频重复 token 并动态退避采样，阻断自回归合成死循环卡顿的解码策略。 | `Ch 5 §5.1` |
+| `066` | **最优传输条件流匹配** | Optimal-Transport Conditional Flow Matching (OT-CFM) | 构造标准高斯噪声到目标声学特征的直线恒速条件概率路径，令网络直接回归确定性速度向量场的生成框架。 | `Ch 5 §5.2` |
+| `067` | **摇摆时间步调度** | Sway Sampling Schedule | 将流匹配推理的均匀积分步向高曲率起音初段非线性加密，在少步欧拉积分下提升合成清晰度的采样调度。 | `Ch 5 §5.2` |
+| `068` | **无分类器引导** | Classifier-Free Guidance (CFG) | 推理时将有条件预测沿偏离无条件预测的方向线性外推 $w_{\mathrm{cfg}}$ 倍以强化文本与音色依从性的机制。 | `Ch 5 §5.2` |
+| `069` | **零样本音色克隆** | Zero-Shot Voice Cloning | 无需梯度微调，仅凭数秒参考语音提示即可提取或上下文延续说话人音色与韵律合成任意新文本的能力。 | `Ch 5 §5.1` |
+| `070` | **字素到音素转换** | Grapheme-to-Phoneme Conversion (G2P) | 结合词法上下文将书面字符消歧映射为精确发音音素与声调序列（如多音字消歧）的前端语言学模块。 | `Ch 5 §5.3` |
+| `071` | **无强制切分发音优度** | Segmentation-Free Goodness of Pronunciation (GOP-SF) | 免除脆弱的外部音素边界硬切分，直接在帧级声学后验格点上边缘化评估非母语发音准确度的评分指标。 | `Ch 5 §5.4` |
 | `072` | **对比语言-音频预训练** | Contrastive Language-Audio Pretraining (CLAP) | 利用对称批内 InfoNCE 损失将配对音频与文本投影到共享单位超球面的跨模态检索与零样本分类基座。 | `Ch 7 §7.1` |
 | `073` | **声学思维链倒置扩展** | Audio Chain-of-Thought Inverted Scaling | 冗长无声学锚定的纯文本推理链反而冲淡早期听觉注意力权重、导致音频问答准确率随链长下降的现象。 | `Ch 7 §7.4` |
 | `074` | **音频稀疏自编码器** | Audio Sparse Autoencoder (AudioSAE) | 将混叠的多义隐藏层激活分解为过完备单义稀疏字典特征，用于幻觉诊断与免重训概念钳制的机理工具。 | `Ch 7 §7.5` |
@@ -380,34 +380,34 @@ For plain-language intuition cards, the nine global notation disambiguation rule
 
 <a id="en-group-3"></a>
 
-### 3. Multi-Stream Omni Backbones, ASR, TTS & Audio-Visual Generation (Chapters 4–8)
+### 3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation (Chapters 4–8)
 
 | # | English Term (Abbrev.) | One-Sentence Definition & Pitfall | Canonical Ch. |
 |---:|---|---|---|
-| `#048` | **Grouped-Query Attention (GQA)** | Shares one key–value head across multiple query heads, slashing streaming KV-cache memory and bandwidth while preserving accuracy; expand with `repeat`, never `tile`. | `Ch 0 §0.2 / Ch 4 §4.4` |
-| `#049` | **Flattened Multi-Codebook Interleaving** | Unrolls $Q$ codec streams per frame into one causal sequence of length $T\cdot Q$, trading simplicity for quadratic $Q^2$ attention growth. | `Ch 4 §4.1` |
-| `#050` | **Multi-Stream Delay Pattern** | Staggers acoustic codebook stream $q$ by $q-1$ steps relative to stream 1 so parallel generation preserves causal inter-codebook conditioning without lengthening $T$. | `Ch 4 §4.1` |
-| `#051` | **RQ-Transformer (Temporal + Depth Transformer)** | Two-level hierarchy pairing a slow temporal Transformer across frames with a lightweight depth Transformer expanding $Q$ codebooks inside each frame. | `Ch 4 §4.1` |
-| `#052` | **Inner Monologue Text Prefix** | Predicts aligned text tokens just before semantic and acoustic audio tokens at each step, anchoring long-horizon semantic coherence and spelling accuracy. | `Ch 4 §4.1 / Ch 11 §11.3` |
-| `#053` | **Thinker–Talker Decoupled Architecture** | Separates the heavy cross-modal reasoning backbone (Thinker) from the lightweight low-latency acoustic synthesis module (Talker) for independent scaling. | `Ch 4 §4.3` |
-| `#054` | **Time-Aligned Multimodal RoPE (TMRoPE)** | Splits rotary dimensions across shared physical wall-clock time plus spatial height/width axes so text, audio, and video align on one real-time grid. | `Ch 4 §4.3` |
-| `#055` | **Sparse Mixture-of-Experts (MoE)** | Routes each token to only Top-$k$ feed-forward experts, multiplying parameter capacity while keeping per-token active FLOPs roughly constant. | `Ch 4 §4.4` |
-| `#056` | **Gated DeltaNet Hybrid Attention** | Interleaves linear-time gated state-space delta updates with periodic global attention layers to support ultra-long audio-visual contexts efficiently. | `Ch 4 §4.4` |
-| `#057` | **Connectionist Temporal Classification (CTC)** | Alignment-free sequence loss introducing a blank symbol $\varnothing$ and summing all monotonic frame paths that collapse to the target transcript via dynamic programming. | `Ch 5 §5.1` |
-| `#058` | **Recurrent Neural Network Transducer (RNN-T)** | Low-latency streaming ASR architecture combining acoustic encoder, prediction network, and 2D time–label joint grid to emit multiple tokens per frame. | `Ch 5 §5.1` |
-| `#059` | **Token-and-Duration Transducer (TDT)** | Jointly predicts output tokens and frame-skip durations, jumping past consecutive blanks to accelerate decoding steps substantially. | `Ch 5 §5.1` |
-| `#060` | **Inverse Text Normalization (ITN)** | Deterministic post-processing stage converting spoken ASR phrases for numbers, dates, currencies, and acronyms into standard written notation. | `Ch 5 §5.2` |
-| `#061` | **Code-Switching & Mixed Error Rate (MER)** | Modeling and evaluation framework for intra-sentence multilingual speech, scoring Chinese characters individually and English words whole to avoid tokenization bias. | `Ch 5 §5.2` |
-| `#062` | **Permutation Invariant Training (PIT)** | Resolves multi-speaker label ambiguity by evaluating all output-to-target channel permutations and backpropagating only the minimum-loss pairing. | `Ch 5 §5.4` |
-| `#063` | **Serialized Output Training (SOT)** | Concatenates overlapping multi-speaker transcripts chronologically by utterance onset with special separators into a single sequence for attention decoders. | `Ch 5 §5.4` |
-| `#064` | **Speaker Diarization (SD)** | Task of partitioning multi-speaker recordings into time segments and clustering them to answer 'who spoke when'. | `Ch 5 §5.4` |
-| `#065` | **Repetition-Aware Sampling (RAS)** | Decoding guard monitoring recent token repetition windows and dynamically backing off sampling probabilities to prevent autoregressive speech loops. | `Ch 6 §6.1` |
-| `#066` | **Optimal-Transport Conditional Flow Matching (OT-CFM)** | Generative framework defining straight constant-velocity paths from Gaussian noise to target audio features so networks regress velocity fields directly. | `Ch 6 §6.2` |
-| `#067` | **Sway Sampling Schedule** | Non-uniform ODE time schedule concentrating integration steps near high-curvature onset regions to boost clarity during few-step Euler flow sampling. | `Ch 6 §6.2` |
-| `#068` | **Classifier-Free Guidance (CFG)** | Inference extrapolation pushing conditional predictions away from unconditional predictions by scale $w_{\mathrm{cfg}}$ to strengthen text and timbre adherence. | `Ch 6 §6.2` |
-| `#069` | **Zero-Shot Voice Cloning** | Synthesizing arbitrary new text in an unseen speaker's timbre and prosody from just a few seconds of reference audio without gradient fine-tuning. | `Ch 6 §6.1` |
-| `#070` | **Grapheme-to-Phoneme Conversion (G2P)** | Linguistic front-end disambiguating written text in context (e.g., polyphones and heteronyms) into exact pronunciation phoneme and tone sequences. | `Ch 6 §6.3` |
-| `#071` | **Segmentation-Free Goodness of Pronunciation (GOP-SF)** | Non-native pronunciation metric marginalizing frame-level acoustic posteriors directly without brittle external forced phoneme boundaries. | `Ch 6 §6.4` |
+| `#048` | **Grouped-Query Attention (GQA)** | Shares one key–value head across multiple query heads, slashing streaming KV-cache memory and bandwidth while preserving accuracy; expand with `repeat`, never `tile`. | `Ch 0 §0.2 / Ch 6 §6.4` |
+| `#049` | **Flattened Multi-Codebook Interleaving** | Unrolls $Q$ codec streams per frame into one causal sequence of length $T\cdot Q$, trading simplicity for quadratic $Q^2$ attention growth. | `Ch 6 §6.1` |
+| `#050` | **Multi-Stream Delay Pattern** | Staggers acoustic codebook stream $q$ by $q-1$ steps relative to stream 1 so parallel generation preserves causal inter-codebook conditioning without lengthening $T$. | `Ch 6 §6.1` |
+| `#051` | **RQ-Transformer (Temporal + Depth Transformer)** | Two-level hierarchy pairing a slow temporal Transformer across frames with a lightweight depth Transformer expanding $Q$ codebooks inside each frame. | `Ch 6 §6.1` |
+| `#052` | **Inner Monologue Text Prefix** | Predicts aligned text tokens just before semantic and acoustic audio tokens at each step, anchoring long-horizon semantic coherence and spelling accuracy. | `Ch 6 §6.1 / Ch 11 §11.3` |
+| `#053` | **Thinker–Talker Decoupled Architecture** | Separates the heavy cross-modal reasoning backbone (Thinker) from the lightweight low-latency acoustic synthesis module (Talker) for independent scaling. | `Ch 6 §6.3` |
+| `#054` | **Time-Aligned Multimodal RoPE (TMRoPE)** | Splits rotary dimensions across shared physical wall-clock time plus spatial height/width axes so text, audio, and video align on one real-time grid. | `Ch 6 §6.3` |
+| `#055` | **Sparse Mixture-of-Experts (MoE)** | Routes each token to only Top-$k$ feed-forward experts, multiplying parameter capacity while keeping per-token active FLOPs roughly constant. | `Ch 6 §6.4` |
+| `#056` | **Gated DeltaNet Hybrid Attention** | Interleaves linear-time gated state-space delta updates with periodic global attention layers to support ultra-long audio-visual contexts efficiently. | `Ch 6 §6.4` |
+| `#057` | **Connectionist Temporal Classification (CTC)** | Alignment-free sequence loss introducing a blank symbol $\varnothing$ and summing all monotonic frame paths that collapse to the target transcript via dynamic programming. | `Ch 4 §4.1` |
+| `#058` | **Recurrent Neural Network Transducer (RNN-T)** | Low-latency streaming ASR architecture combining acoustic encoder, prediction network, and 2D time–label joint grid to emit multiple tokens per frame. | `Ch 4 §4.1` |
+| `#059` | **Token-and-Duration Transducer (TDT)** | Jointly predicts output tokens and frame-skip durations, jumping past consecutive blanks to accelerate decoding steps substantially. | `Ch 4 §4.1` |
+| `#060` | **Inverse Text Normalization (ITN)** | Deterministic post-processing stage converting spoken ASR phrases for numbers, dates, currencies, and acronyms into standard written notation. | `Ch 4 §4.2` |
+| `#061` | **Code-Switching & Mixed Error Rate (MER)** | Modeling and evaluation framework for intra-sentence multilingual speech, scoring Chinese characters individually and English words whole to avoid tokenization bias. | `Ch 4 §4.2` |
+| `#062` | **Permutation Invariant Training (PIT)** | Resolves multi-speaker label ambiguity by evaluating all output-to-target channel permutations and backpropagating only the minimum-loss pairing. | `Ch 4 §4.4` |
+| `#063` | **Serialized Output Training (SOT)** | Concatenates overlapping multi-speaker transcripts chronologically by utterance onset with special separators into a single sequence for attention decoders. | `Ch 4 §4.4` |
+| `#064` | **Speaker Diarization (SD)** | Task of partitioning multi-speaker recordings into time segments and clustering them to answer 'who spoke when'. | `Ch 4 §4.4` |
+| `#065` | **Repetition-Aware Sampling (RAS)** | Decoding guard monitoring recent token repetition windows and dynamically backing off sampling probabilities to prevent autoregressive speech loops. | `Ch 5 §5.1` |
+| `#066` | **Optimal-Transport Conditional Flow Matching (OT-CFM)** | Generative framework defining straight constant-velocity paths from Gaussian noise to target audio features so networks regress velocity fields directly. | `Ch 5 §5.2` |
+| `#067` | **Sway Sampling Schedule** | Non-uniform ODE time schedule concentrating integration steps near high-curvature onset regions to boost clarity during few-step Euler flow sampling. | `Ch 5 §5.2` |
+| `#068` | **Classifier-Free Guidance (CFG)** | Inference extrapolation pushing conditional predictions away from unconditional predictions by scale $w_{\mathrm{cfg}}$ to strengthen text and timbre adherence. | `Ch 5 §5.2` |
+| `#069` | **Zero-Shot Voice Cloning** | Synthesizing arbitrary new text in an unseen speaker's timbre and prosody from just a few seconds of reference audio without gradient fine-tuning. | `Ch 5 §5.1` |
+| `#070` | **Grapheme-to-Phoneme Conversion (G2P)** | Linguistic front-end disambiguating written text in context (e.g., polyphones and heteronyms) into exact pronunciation phoneme and tone sequences. | `Ch 5 §5.3` |
+| `#071` | **Segmentation-Free Goodness of Pronunciation (GOP-SF)** | Non-native pronunciation metric marginalizing frame-level acoustic posteriors directly without brittle external forced phoneme boundaries. | `Ch 5 §5.4` |
 | `#072` | **Contrastive Language-Audio Pretraining (CLAP)** | Dual-encoder cross-modal retrieval and zero-shot classification backbone aligning paired audio and text onto a shared unit hypersphere via symmetric InfoNCE. | `Ch 7 §7.1` |
 | `#073` | **Audio Chain-of-Thought Inverted Scaling** | Failure mode where verbose ungrounded text reasoning chains dilute early acoustic attention weights, lowering audio QA accuracy as chain length grows. | `Ch 7 §7.4` |
 | `#074` | **Audio Sparse Autoencoder (AudioSAE)** | Mechanistic interpretability tool decomposing polysemantic hidden activations into overcomplete sparse dictionary features for hallucination diagnosis and steering. | `Ch 7 §7.5` |

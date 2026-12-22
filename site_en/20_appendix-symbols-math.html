@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="4d011fa3ada9">
+<meta name="tutorial-source-digest" content="3cdbf1bf7d35">
 <title>Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -777,28 +777,28 @@ window.MathJax = {
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
-<div class="nav-part">Overview &amp; Foundations</div><ul class="nav-list">
+<div class="nav-part">Part 0: Zero-GPU Entry &amp; Panoramic Navigation</div><ul class="nav-list">
 <li><a href="index.html">Overview &amp; Navigation</a>
 </li>
-<li><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab</a>
-</li>
-<li><a href="00_math-foundations.html">Chapter 0: Math, Signal &amp; Deep Learning Foundations</a>
+<li><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Acoustic &amp; Latency Lab</a>
 </li>
 </ul>
-<div class="nav-part">Part I · Core Principles &amp; Architectures</div><ul class="nav-list">
+<div class="nav-part">Part I: Foundations, Problem Definition &amp; Audio Representations</div><ul class="nav-list">
+<li><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
 <li><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
 </li>
 <li><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
 </li>
 <li><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
 </li>
-<li><a href="04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures</a>
-</li>
 </ul>
-<div class="nav-part">Part II · Core Speech &amp; Audio Tasks</div><ul class="nav-list">
-<li><a href="05_asr-translation-speaker.html">Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+<div class="nav-part">Part II: Single-Stream Listen &amp; Speak to Unified Omni Backbone</div><ul class="nav-list">
+<li><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
 </li>
-<li><a href="06_tts-speech-generation.html">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a>
+<li><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
 </li>
 <li><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
 </li>
@@ -884,7 +884,6 @@ window.MathJax = {
   <div class="page-col">
   <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="index.html#course-three-tracks"><span>3-Track Guide</span></a><a class="topnav-link" href="00a_quickstart.html"><span>15-Min Start</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="Research handbooks menu"><span>Handbooks (HB-00-07)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">Source &amp; GPU Reproduction Handbooks Index</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">Neural Audio Codecs &amp; Speech Tokenizers</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR, TTS &amp; Open-Weight Omni Inference</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">Corpora Catalog, 2026-12 Snapshots &amp; 251-Repo Licenses</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="Interactive browser labs menu"><span>Browser Labs (Lab 1-6)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel Spectrogram &amp; RVQ Bitrate-Distortion</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">Multi-Stream Delay Pattern &amp; 3D TMRoPE</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">Full-Duplex Barge-In, Backchannels &amp; V2V Latency</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO, DiffRO &amp; DuplexPO Alignment</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</span></a></div></details><a class="topnav-link" href="../docs/glossary.md#english"><span>Glossary</span></a></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search (shortcut / or Ctrl+K)" aria-haspopup="dialog"><span>Search</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/20_appendix-symbols-math.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
-    
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <span><a href="index.html">Home</a> / Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</span>
       <span class="lang-pill">
@@ -1033,19 +1032,19 @@ window.MathJax = {
 <td>$T$</td>
 <td>Audio frame length vs. Softmax temperature vs. reverberation time vs. text set</td>
 <td>$T$: audio token length; $T_{\mathrm{temp}}$: sampling temp; $T_g$: Gumbel temp; $T_{\mathrm{mix}}$: mixing temp; $T_{60}$: reverb time</td>
-<td>Ch 0, 4, 9, 10, 15</td>
+<td>Ch 0, 6, 9, 10, 15</td>
 </tr>
 <tr>
 <td>$w,\ W,\ \mathbf{W}$</td>
 <td>Text token vs. STFT window vs. CFG scale vs. weight matrix vs. FOA pressure</td>
 <td>$w_i$: text token; $w_{\mathrm{win}}[n]$: window; $w_{\mathrm{cfg}}$: guidance weight; $\mathbf{W}$: weight matrix; $W_{\mathrm{FOA}}$: Ambisonics pressure</td>
-<td>Ch 0, 2, 6, 8, 15</td>
+<td>Ch 0, 2, 5, 8, 15</td>
 </tr>
 <tr>
 <td>$Q,\ \mathbf{Q}$</td>
 <td>RVQ codebook count vs. attention query matrix vs. Markov generator</td>
 <td>$Q$: codebook layers; $\mathbf{Q}$: query matrix; $\mathbf{Q}_{\mathrm{abs}}$: discrete diffusion generator; $\mathbf{Q}_{\mathrm{ctmc}}$: turn generator</td>
-<td>Ch 0, 3, 4, 11, 16, App C</td>
+<td>Ch 0, 3, 6, 11, 16, App C</td>
 </tr>
 <tr>
 <td>$B,\ b$</td>
@@ -1069,19 +1068,19 @@ window.MathJax = {
 <td>$D,\ \mathcal{D}$</td>
 <td>Hidden dim vs. GAN discriminator vs. divergence vs. WER deletions</td>
 <td>$d_{\mathrm{model}}$: model dim; $\mathcal{D}_\phi$: discriminator; $D_{\mathrm{KL}}$: KL divergence; $N_D$: WER deletions; $D_{\mathrm{hop}}$: hop duration</td>
-<td>Ch 0, 3, 5, 10, 13, 14</td>
+<td>Ch 0, 3, 4, 10, 13, 14</td>
 </tr>
 <tr>
 <td>$M,\ \mathbf{M}$</td>
 <td>Mel spectrogram vs. mask matrix vs. microphone count vs. speaker count</td>
 <td>$\mathbf{M}_{\mathrm{mel}}$: Mel spec; $\mathbf{m}_{\mathrm{bin}}$: binary mask; $M_{\mathrm{mic}}$: mic count; $M_{\mathrm{spk}}$: speaker count</td>
-<td>Ch 0, 2, 5, 8, 15</td>
+<td>Ch 0, 2, 4, 8, 15</td>
 </tr>
 <tr>
 <td>$f$</td>
 <td>Continuous frequency vs. sampling rate vs. token rate vs. vocal pitch</td>
 <td>$f$: frequency ($\mathrm{Hz}$); $f_s$: sampling rate; $f_{\mathrm{stft}}$: STFT rate; $f_r$: token frame rate; $f_0$: pitch</td>
-<td>Ch 0, 1, 2, 3, 6, 19</td>
+<td>Ch 0, 1, 2, 3, 5, 19</td>
 </tr>
 <tr>
 <td>$r,\ \rho,\ s$</td>
@@ -1093,31 +1092,31 @@ window.MathJax = {
 <td>$\alpha$</td>
 <td>Cosine signal amplitude vs. survival prob vs. CTC forward var vs. sampling exponent</td>
 <td>$\alpha_\tau,\bar{\alpha}_\tau$: schedule/survival; $\alpha_t(s)$: CTC forward prob; $\alpha_{\mathrm{cfg}}=w_{\mathrm{cfg}}-1$: offset CFG; $\alpha_{\mathrm{mix}}=1/T_{\mathrm{mix}}$</td>
-<td>Ch 5, 6, 8, 9, 10, 16, App C</td>
+<td>Ch 4, 5, 8, 9, 10, 16, App C</td>
 </tr>
 <tr>
 <td>$H,\ \mathbf{H}$</td>
 <td>STFT hop size vs. Shannon entropy vs. Hessian matrix vs. frame height</td>
 <td>$H$: STFT hop samples; $H(p)$: Shannon entropy; $\mathbf{H}_l$: layer-$l$ Hessian; $H_{\mathrm{img}}$: video height</td>
-<td>Ch 0, 2, 4, 13, App C</td>
+<td>Ch 0, 2, 6, 13, App C</td>
 </tr>
 <tr>
 <td>$V,\ \mathcal{V}$</td>
 <td>Codebook/vocab size vs. attention value matrix vs. particle velocity</td>
 <td>$V_{\mathrm{txt}},V_q$: vocab/codebook size; $\mathbf{V}$: value matrix; $\vec{V}$: acoustic particle velocity vector</td>
-<td>Ch 0, 3, 4, 15, App C</td>
+<td>Ch 0, 3, 6, 15, App C</td>
 </tr>
 <tr>
 <td>$K,\ \mathbf{K}$</td>
 <td>Kernel width vs. negative count vs. iteration steps vs. attention key matrix</td>
 <td>$k_l$: layer-$l$ conv kernel; $K$: batch/negatives or sampling steps; $\mathbf{K}$: attention key matrix</td>
-<td>Ch 0, 2, 4, 7, 16, App C</td>
+<td>Ch 0, 2, 6, 7, 16, App C</td>
 </tr>
 <tr>
 <td>$u,\ \vec{u}$</td>
 <td>RNN-T output step vs. conditional velocity field vs. unit DOA vector</td>
 <td>$u$: RNN-T label step; $\mathbf{u}_\tau$: OT-CFM conditional velocity; $\vec{u}$: 3D unit source direction vector</td>
-<td>Ch 5, 6, 8, 15, App C</td>
+<td>Ch 4, 5, 8, 15, App C</td>
 </tr>
 </tbody>
 </table></div>
@@ -1239,7 +1238,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<h4 id="sec-3">3. Omni Backbones, Attention, Positional Embeddings &amp; Speech Alignment (Chapters 4–6)</h4>
+<h4 id="sec-3">3. Omni Backbones, Attention, Positional Embeddings &amp; Speech Alignment (Chapters 6–6)</h4>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Symbol / Meaning &amp; Mathematical Definition)"><table>
 <thead>
 <tr>
@@ -1254,59 +1253,59 @@ window.MathJax = {
 <td>$\mathbf{Q},\mathbf{K},\mathbf{V},\ d_k$</td>
 <td>Attention query, key, and value matrices and per-head dimension $d_{\mathrm{model}}/n_h$</td>
 <td>$\mathbb{R}^{T\times d_k}$ (7B backbones commonly use $d_k=128$)</td>
-<td>Ch 0 §0.2, Ch 4</td>
+<td>Ch 0 §0.2, Ch 6</td>
 </tr>
 <tr>
 <td>$n_h,\ n_{\mathrm{kv}},\ g_{\mathrm{gqa}}$</td>
 <td>Query head count, KV head count, and GQA sharing ratio $n_h/n_{\mathrm{kv}}$</td>
 <td>Example: Qwen 7B $n_h=28,\ n_{\mathrm{kv}}=4,\ g_{\mathrm{gqa}}=7$</td>
-<td>Ch 0 §0.2, Ch 4, 13</td>
+<td>Ch 0 §0.2, Ch 6, 13</td>
 </tr>
 <tr>
 <td>$\mathbf{R}(\theta_j m),\ \theta_{\mathrm{base}}$</td>
 <td>RoPE 2D rotation matrix and rotary base frequency</td>
 <td>$\mathrm{SO}(2)$ matrix; short context $10^4$, long audio context $10^6$</td>
-<td>Ch 0 §0.2, Ch 4, 13</td>
+<td>Ch 0 §0.2, Ch 6, 13</td>
 </tr>
 <tr>
 <td>$(t_{\mathrm{clk}}, h_{\mathrm{pos}}, w_{\mathrm{pos}})$</td>
 <td>3D TMRoPE shared physical clock coordinate and spatial coordinates</td>
 <td>Non-negative integer triple (Qwen2.5-Omni: $40\ \mathrm{ms}$/tick)</td>
-<td>Ch 4 §4.3</td>
+<td>Ch 6 §6.3</td>
 </tr>
 <tr>
 <td>$\Delta_q,\ \Delta_{\mathrm{ac}}$</td>
 <td>Codebook-$q$ delay offset steps in multi-stream delay patterns</td>
 <td>Moshi delays acoustic streams by $\Delta_{\mathrm{ac}}=1$ frame ($80\ \mathrm{ms}$)</td>
-<td>Ch 4 §4.1, Ch 11</td>
+<td>Ch 6 §6.1, Ch 11</td>
 </tr>
 <tr>
 <td>$\mathbf{h}^{\mathrm{think}},\ \mathbf{h}^{\mathrm{talk}}$</td>
 <td>Thinker semantic-reasoning hidden state and Talker acoustic-generation state</td>
 <td>$\mathbb{R}^{d_{\mathrm{model}}}$ (decoupled semantic conditioning)</td>
-<td>Ch 4, Ch 12, Ch 13</td>
+<td>Ch 6, Ch 12, Ch 13</td>
 </tr>
 <tr>
 <td>$\mathcal{B}(\boldsymbol{\pi}),\ \varnothing$</td>
 <td>CTC many-to-one path collapsing map and blank symbol</td>
 <td>Symbol sequence (merge adjacent repeats first, then strip $\varnothing$)</td>
-<td>Ch 5 §5.1</td>
+<td>Ch 4 §4.1</td>
 </tr>
 <tr>
 <td>$\alpha_t(s),\ \beta_t(s)$</td>
 <td>CTC forward and backward dynamic-programming probability variables</td>
 <td>$[0, 1]$ or log domain (<code>logsumexp</code> to prevent underflow)</td>
-<td>Ch 5 §5.1</td>
+<td>Ch 4 §4.1</td>
 </tr>
 <tr>
 <td>$\mathrm{AL},\ \mathrm{LAAL}$</td>
 <td>Simultaneous translation Average Lagging and Length-Adaptive Average Lagging</td>
 <td>Words or $\mathrm{ms}$ (live interpretation typically $1.5\text{–}3.0\ \mathrm{s}$)</td>
-<td>Ch 5 §5.3</td>
+<td>Ch 4 §4.3</td>
 </tr>
 </tbody>
 </table></div>
-<h4 id="sec-4">4. Flow Matching, Contrastive Learning &amp; Discrete Diffusion (Chapters 6, 7, 8, 16)</h4>
+<h4 id="sec-4">4. Flow Matching, Contrastive Learning &amp; Discrete Diffusion (Chapters 5, 7, 8, 16)</h4>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Symbol / Meaning &amp; Mathematical Definition)"><table>
 <thead>
 <tr>
@@ -1321,19 +1320,19 @@ window.MathJax = {
 <td>$\tau\in[0,1]$</td>
 <td>Normalized continuous flow and diffusion time (default $\tau=0$ noise, $\tau=1$ data; Ch 16 MDLM reverses: $\tau=0$ clean $\to \tau=1$ masked)</td>
 <td>Dimensionless $[0, 1]$ (typically $4\text{–}32$ Euler ODE steps)</td>
-<td>Ch 6, 8, 16</td>
+<td>Ch 5, 8, 16</td>
 </tr>
 <tr>
 <td>$\mathbf{x}_\tau,\ \mathbf{u}_\tau,\ \mathbf{v}_\theta$</td>
 <td>OT-CFM linear interpolation state, conditional velocity, and learned velocity field</td>
 <td>$\mathbb{R}^{T\times D}$ (constant velocity $\mathbf{u}_\tau=\mathbf{x}_1-\mathbf{x}_0$)</td>
-<td>Ch 6, 8</td>
+<td>Ch 5, 8</td>
 </tr>
 <tr>
 <td>$w_{\mathrm{cfg}},\ (w_1, w_2)$</td>
 <td>Single-condition CFG weight and Dual-CFG two-modality guidance weights</td>
 <td>$w_{\mathrm{cfg}}\ge 1$ (speech/SFX typically $2.0\text{–}4.5$)</td>
-<td>Ch 6, 8</td>
+<td>Ch 5, 8</td>
 </tr>
 <tr>
 <td>$\rho_{\mathrm{len}},\ S_{\mathrm{curv}}$</td>
@@ -1461,13 +1460,13 @@ window.MathJax = {
 <td>$\mathrm{WER},\ \mathrm{CER},\ \mathrm{cpWER}$</td>
 <td>Word Error Rate, Character Error Rate, and concatenated minimum-permutation WER</td>
 <td>$\%$ ($\downarrow$; LibriSpeech clean SOTA $\lt 2\%$)</td>
-<td>Ch 5, Ch 14</td>
+<td>Ch 4, Ch 14</td>
 </tr>
 <tr>
 <td>$\mathrm{SIM\text{-}o},\ \mathrm{SIM\text{-}r}$</td>
 <td>Speaker cosine similarity against original prompt vs. codec-reconstructed prompt</td>
 <td>$[-1, 1]$ ($\uparrow$; lock on $\mathrm{SIM\text{-}o}$ across models)</td>
-<td>Ch 3, Ch 6, Ch 14</td>
+<td>Ch 3, Ch 5, Ch 14</td>
 </tr>
 <tr>
 <td>$\mathrm{FAD},\ \mathrm{FAD}_\infty$</td>
@@ -1509,13 +1508,13 @@ window.MathJax = {
 <td>$f_0,\ F_1 / F_2$</td>
 <td>Vocal pitch fundamental frequency and first two vocal-tract vowel formants</td>
 <td>Male $f_0\approx 85\text{–}180\ \mathrm{Hz}$; <code>/a/</code> $(F_1,F_2)\approx(730,1090)\ \mathrm{Hz}$</td>
-<td>Ch 3 §3.3.4, Ch 6, Ch 19 §19.1</td>
+<td>Ch 3 §3.3.4, Ch 5, Ch 19 §19.1</td>
 </tr>
 <tr>
 <td>$\mathrm{VSA},\ \mathrm{FCR},\ \mathrm{CMI}$</td>
 <td>Vowel Space Area, Formant Centralization Ratio, and Code-Mixing Index</td>
 <td>Healthy $\mathrm{FCR}\approx 1.0$ (rises in dysarthria); $\mathrm{CMI}\in[0,50]$</td>
-<td>Ch 19 §19.1, Ch 5 §5.2.5</td>
+<td>Ch 19 §19.1, Ch 4 §4.2.5</td>
 </tr>
 <tr>
 <td>$\mathrm{BPFO},\ \mathrm{pAUC}_{0.1}$</td>
@@ -1733,7 +1732,7 @@ good_btq = np.swapaxes(codes_bqt, 1, 2)
 </tr>
 <tr>
 <td><a href="../docs/glossary.md#group-3"><code>#048–#078</code></a></td>
-<td><strong>Multi-Stream Omni Backbones, ASR, TTS &amp; Audio-Visual Generation</strong></td>
+<td><strong>ASR, TTS, Multi-Stream Omni Backbones &amp; Audio-Visual Generation</strong></td>
 <td><code>Ch 4–8</code></td>
 <td style="text-align: right;"><code>31</code></td>
 </tr>
@@ -1832,7 +1831,7 @@ good_btq = np.swapaxes(codes_bqt, 1, 2)
 <td>Omni Language Model (Any-to-Any MLLM)</td>
 <td>Single unified backbone that understands and generates text, speech, general audio, and video streams jointly in real time</td>
 <td>OLM</td>
-<td>Ch 1 §1.1, Ch 4</td>
+<td>Ch 1 §1.1, Ch 6</td>
 </tr>
 <tr>
 <td>Self-Supervised Speech Representation Learning</td>
@@ -1966,115 +1965,115 @@ good_btq = np.swapaxes(codes_bqt, 1, 2)
 <td>Grouped-Query Attention</td>
 <td>Shares one key–value head across a group of $g_{\mathrm{gqa}}$ query heads, slashing streaming KV-cache memory and bandwidth with minimal quality loss</td>
 <td>GQA</td>
-<td>Ch 0 §0.2, Ch 4</td>
+<td>Ch 0 §0.2, Ch 6</td>
 </tr>
 <tr>
 <td>Rotary Position Embedding</td>
 <td>Rotates paired feature dimensions in the complex plane by position-proportional angles so attention dot products depend solely on relative distance</td>
 <td>RoPE</td>
-<td>Ch 0 §0.2, Ch 4</td>
+<td>Ch 0 §0.2, Ch 6</td>
 </tr>
 <tr>
 <td>Time-Aligned Multimodal RoPE</td>
 <td>Anchors text, audio, and video tokens onto one shared physical wall-clock grid (e.g., <code>40 ms</code>/tick) so cross-modal events stay synchronized</td>
 <td>TMRoPE</td>
-<td>Ch 4 §4.3</td>
+<td>Ch 6 §6.3</td>
 </tr>
 <tr>
 <td>Multi-Stream Delay Pattern</td>
 <td>Shifts finer acoustic codebooks later by $\Delta_q$ frames so parallel per-step generation lets fine layers causally condition on coarse ones</td>
 <td>—</td>
-<td>Ch 4 §4.1</td>
+<td>Ch 6 §6.1</td>
 </tr>
 <tr>
 <td>Residual Quantization Transformer (Temporal + Depth)</td>
 <td>Two-level hierarchy pairing a slow temporal Transformer across frames with a fast depth Transformer inside each frame to shorten sequence length</td>
 <td>RQ-Transformer</td>
-<td>Ch 4 §4.1</td>
+<td>Ch 6 §6.1</td>
 </tr>
 <tr>
 <td>Inner Monologue Text Prefix</td>
 <td>Generates silent aligned text tokens just ahead of speech tokens, stabilizing semantics, spelling, and factual accuracy during spoken replies</td>
 <td>—</td>
-<td>Ch 4 §4.2, Ch 11 §11.3</td>
+<td>Ch 6 §6.2, Ch 11 §11.3</td>
 </tr>
 <tr>
 <td>Thinker–Talker Decoupled Architecture</td>
 <td>Splits high-level reasoning ("Thinker" brain) from low-latency speech generation ("Talker" mouth) so both intelligence and speed scale cleanly</td>
 <td>Thinker–Talker</td>
-<td>Ch 4 §4.3</td>
+<td>Ch 6 §6.3</td>
 </tr>
 <tr>
 <td>Sparse Mixture-of-Experts Routing</td>
 <td>Per-token router activates only a few feed-forward experts per step, multiplying model capacity while holding per-token FLOPs nearly flat</td>
 <td>MoE</td>
-<td>Ch 4 §4.4, Ch 10</td>
+<td>Ch 6 §6.4, Ch 10</td>
 </tr>
 <tr>
 <td>Gated DeltaNet Hybrid Attention</td>
 <td>Interleaves linear-time gated delta-rule recurrence layers with occasional full attention layers, slashing KV-cache growth on long streams</td>
 <td>—</td>
-<td>Ch 4 §4.4</td>
+<td>Ch 6 §6.4</td>
 </tr>
 <tr>
 <td>Connectionist Temporal Classification</td>
 <td>Alignment-free ASR loss summing all monotonic frame-to-label paths using blanks (e.g., <code>h_e_l_l_o</code>) without manual frame timestamps</td>
 <td>CTC</td>
-<td>Ch 5 §5.1</td>
+<td>Ch 4 §4.1</td>
 </tr>
 <tr>
 <td>Recurrent Neural Network Transducer</td>
 <td>Classic on-device streaming ASR architecture combining encoder, text predictor, and joint lattice to emit words live while listening</td>
 <td>RNN-T</td>
-<td>Ch 5 §5.1</td>
+<td>Ch 4 §4.1</td>
 </tr>
 <tr>
 <td>Inverse Text Normalization</td>
 <td>Formats raw spoken ASR words into written conventions—turning "twenty twenty six twenty dollars" into <code>2026 $20</code></td>
 <td>ITN</td>
-<td>Ch 5 §5.2</td>
+<td>Ch 4 §4.2</td>
 </tr>
 <tr>
 <td>Permutation Invariant / Serialized Output Training</td>
 <td>Solves multi-speaker label ambiguity by picking the best speaker permutation (PIT) or serializing overlapping utterances in start-time order (SOT)</td>
 <td>PIT / SOT</td>
-<td>Ch 5 §5.4</td>
+<td>Ch 4 §4.4</td>
 </tr>
 <tr>
 <td>Speaker Diarization / Speaker Verification</td>
 <td>Diarization segments audio by "who spoke when," whereas verification compares voiceprints to decide "is this the same speaker?"</td>
 <td>SD / SV</td>
-<td>Ch 5 §5.4</td>
+<td>Ch 4 §4.4</td>
 </tr>
 <tr>
 <td>Optimal-Transport Conditional Flow Matching</td>
 <td>Regresses constant-velocity straight-line paths from Gaussian noise to target audio features, enabling high-quality synthesis in only a few ODE steps</td>
 <td>OT-CFM</td>
-<td>Ch 6, 8</td>
+<td>Ch 5, 8</td>
 </tr>
 <tr>
 <td>Classifier-Free Guidance / Dual-CFG</td>
 <td>Extrapolates along the conditional-minus-unconditional velocity direction by weight $w_{\mathrm{cfg}}$ at inference to sharpen prompt adherence</td>
 <td>CFG / Dual-CFG</td>
-<td>Ch 6, 8</td>
+<td>Ch 5, 8</td>
 </tr>
 <tr>
 <td>Zero-Shot Voice Cloning</td>
 <td>Synthesizes speech in an unseen person's voice from just <code>3–10 s</code> of reference audio with zero gradient updates</td>
 <td>—</td>
-<td>Ch 6 §6.1–6.2</td>
+<td>Ch 5 §5.1–5.2</td>
 </tr>
 <tr>
 <td>Grapheme-to-Phoneme Conversion</td>
 <td>Translates written spelling into phonetic pronunciation to disambiguate heteronyms and polyphones (e.g., "read" present vs. past)</td>
 <td>G2P</td>
-<td>Ch 6 §6.3</td>
+<td>Ch 5 §5.3</td>
 </tr>
 <tr>
 <td>Computer-Assisted Pronunciation Training</td>
 <td>Acts like an automated language coach, using forced alignment and phoneme posteriors (GOP) to score pronunciation error phoneme by phoneme</td>
 <td>CAPT / GOP</td>
-<td>Ch 6 §6.4</td>
+<td>Ch 5 §5.4</td>
 </tr>
 <tr>
 <td>Contrastive Language-Audio Pretraining</td>
@@ -2455,7 +2454,7 @@ good_btq = np.swapaxes(codes_bqt, 1, 2)
 <td>Tonal Pitch Collapse &amp; Code-Switching</td>
 <td>Low-bitrate codecs flattening lexical tones (e.g., Mandarin pitch contours), and speakers switching languages smoothly mid-sentence</td>
 <td>CS</td>
-<td>Ch 3 §3.3.4, Ch 5 §5.2.5</td>
+<td>Ch 3 §3.3.4, Ch 4 §4.2.5</td>
 </tr>
 <tr>
 <td>Neural Speech Decoding &amp; Articulatory Inversion</td>
@@ -2524,7 +2523,7 @@ good_btq = np.swapaxes(codes_bqt, 1, 2)
 <li>
 <p><strong>CTC path-collapsing likelihood and exact logit gradient</strong>: Over expanded target sequence $\mathbf{y}' = (\varnothing, y_1, \varnothing, \dots, y_U, \varnothing)$, forward–backward summation yields total likelihood and exact gradients:</p>
 <p id="eq-20-13" class="equation-anchor">$$P(\mathbf{y}\mid \mathbf{X}) = \sum_{\boldsymbol{\pi}\in \mathcal{B}^{-1}(\mathbf{y})} \prod_{t=1}^{T} p_{t,\pi_t}, \qquad \frac{\partial \mathcal{L}_{\mathrm{CTC}}}{\partial z_{t,k}} = p_{t,k} - \frac{1}{P(\mathbf{y}\mid \mathbf{X})}\sum_{s:\, y'_s = k} \alpha_t(s)\,\beta_t(s) \tag{20-13}$$</p>
-<p>Here $\beta_t(s)$ follows Chapter 5's <strong>exclusive</strong> backward convention, excluding the step-$t$ emission $p_{t,y'_s}$ (Graves' inclusive convention divides the sum term by $p_{t,k}$).</p>
+<p>Here $\beta_t(s)$ follows Chapter 4's <strong>exclusive</strong> backward convention, excluding the step-$t$ emission $p_{t,y'_s}$ (Graves' inclusive convention divides the sum term by $p_{t,k}$).</p>
 </li>
 <li>
 <p><strong>OT-CFM straight-line flow matching and Dual-CFG</strong>: Under Rule <code>N2</code>'s default direction, flow time $\tau \in [0, 1]$ transports Gaussian noise $\mathbf{x}_0$ linearly to target data $\mathbf{x}_1$:</p>
@@ -2596,7 +2595,7 @@ good_btq = np.swapaxes(codes_bqt, 1, 2)
 <tr>
 <td><strong><code>[T1 Warmup]</code> Warmup Intuition</strong></td>
 <td><a href="#e20-01">E20-01</a>, <a href="#e20-09">E20-09</a>, <a href="#e20-11">E20-11</a>, <a href="#e20-15">E20-15</a></td>
-<td>Half-precision overflow, <code>GiB/GB</code> &amp; <code>kbps</code>, CTC order, WER normalization (back-links <code>E05-01</code> / <code>E14-01</code>)</td>
+<td>Half-precision overflow, <code>GiB/GB</code> &amp; <code>kbps</code>, CTC order, WER normalization (back-links <code>E04-01</code> / <code>E14-01</code>)</td>
 </tr>
 <tr>
 <td><strong><code>[T2 Derive]</code> Hand Derivation</strong></td>
@@ -3169,14 +3168,14 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <td>OT-CFM sign flip</td>
 <td>Reversed endpoint, error <code>7.2111</code> ($2\times$ chord)</td>
 <td>Unified $\tau:0\to 1$ direction, error <code>0.0</code></td>
-<td>Ch 6, 8</td>
+<td>Ch 5, 8</td>
 </tr>
 <tr>
 <td><code>E20-07</code></td>
 <td>CFG $w$ vs. $w-1$</td>
 <td>Implicit boost to $w=4$, error <code>1.5621</code></td>
 <td>Map $\alpha=w-1$, diff <code>8.88e-16</code></td>
-<td>Ch 6, 8</td>
+<td>Ch 5, 8</td>
 </tr>
 <tr>
 <td><code>E20-08</code></td>
@@ -3197,14 +3196,14 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <td><code>SIM-o</code> vs. <code>SIM-r</code></td>
 <td><code>SIM-r = 0.9437</code> inflated <code>+0.1168</code></td>
 <td>Pin original prompt <code>SIM-o = 0.8269</code></td>
-<td>Ch 3, 6, 14</td>
+<td>Ch 3, 5, 14</td>
 </tr>
 <tr>
 <td><code>E20-11</code></td>
 <td>CTC collapse order</td>
 <td>Deletes double letters (<code>"book"→"bok"</code>, <code>3/4</code> fail)</td>
 <td>Deduplicate then strip blanks, <code>4/4</code> exact</td>
-<td>Ch 5 §5.1</td>
+<td>Ch 4 §4.1</td>
 </tr>
 <tr>
 <td><code>E20-12</code></td>
@@ -3218,21 +3217,21 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <td>RoPE base mismatch</td>
 <td>Lag 3000 flips to <code>-0.1646</code>, breaks invariance</td>
 <td>Shared $\theta_{\mathrm{base}}=10^6$, error <code>0.0</code></td>
-<td>Ch 0 §0.2, Ch 4, 13</td>
+<td>Ch 0 §0.2, Ch 6, 13</td>
 </tr>
 <tr>
 <td><code>E20-14</code></td>
 <td>GQA <code>tile</code> vs. <code>repeat</code></td>
 <td>Corrupts 4/8 query heads, error <code>4.0</code></td>
 <td><code>np.repeat</code> exact group pairing</td>
-<td>Ch 0 §0.2, Ch 4, 13</td>
+<td>Ch 0 §0.2, Ch 6, 13</td>
 </tr>
 <tr>
 <td><code>E20-15</code></td>
 <td>WER normalization</td>
 <td>Raw <code>100.0%</code> vs. basic <code>84.62%</code></td>
 <td>Generic rules <code>28.57%</code>; custom 7 regexes <code>0.0%</code> (anti-pattern only, <code>100 pp</code> swing)</td>
-<td>Ch 5, Ch 14</td>
+<td>Ch 4, Ch 14</td>
 </tr>
 </tbody>
 </table></div>
@@ -3281,7 +3280,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
     <nav class="pager" aria-label="Chapter Pagination"><a href="19_clinical-neuro-and-scientific-acoustics.html">← Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a><a href="21_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4d011fa3ada9</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>3cdbf1bf7d35</code></div>
     </footer>
   </main>
   </div>

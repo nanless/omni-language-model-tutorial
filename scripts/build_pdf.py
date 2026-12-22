@@ -150,6 +150,7 @@ body {
 .toc-page { page-break-after: always; }
 .toc-page h2 { font-size: 16pt; border-bottom: 1.5px solid #1F5A92; padding-bottom: 3mm; margin: 0 0 5mm; }
 .toc-list { list-style: none; padding: 0; margin: 0; font-size: 10pt; line-height: 1.72; }
+html[lang="zh-CN"] .toc-list { line-height: 1.66; }
 .toc-list li { padding-right: 46pt; }
 .toc-list a { color: #1C1E21; text-decoration: none; }
 .toc-l1 { break-after: avoid; page-break-after: avoid; }
@@ -246,6 +247,13 @@ details.tutorial-solution-box {
   border: 0.75px solid #CFE0DA; border-left: 3.5px solid #237263;
   background: #F3F6F4; border-radius: 0 3px 3px 0;
   break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3;
+}
+html[lang="zh-CN"] section.chap[data-chapter-id="ch00"] details.tutorial-disclosure,
+html[lang="zh-CN"] section.chap[data-chapter-id="ch00"] details.tutorial-solution {
+  margin: 5px 0 8px; padding: 5px 10px;
+}
+html[lang="zh-CN"] section.chap[data-chapter-id="ch00"] details.tutorial-solution li {
+  break-inside: avoid; page-break-inside: avoid;
 }
 details > summary {
   display: block; list-style: none; font-weight: 700; font-size: 0.96em; line-height: 1.45;

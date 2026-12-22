@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/02_acoustic-frontends-ssl.md)
 
-> **前置知识建议**：读本章前，建议先熟悉第 0 章的离散采样、短时傅里叶变换（STFT）、恒定重叠相加条件（COLA）、一维卷积感受野与缩放点积注意力。端到端语音识别（CTC / RNN-T）的微调与解码均归口第 5 章。
+> **前置知识建议**：读本章前，建议先熟悉第 0 章的离散采样、短时傅里叶变换（STFT）、恒定重叠相加条件（COLA）、一维卷积感受野与缩放点积注意力。端到端语音识别（CTC / RNN-T）的微调与解码均归口第 4 章。
 
 > **实战手册与互动实验联动**：配合本章声学前端与 SSL 表征主线，可查阅 [HB-01](../codes/chapters/ch00/research/01_codecs_and_tokenizers.md) 衔接连续特征到离散 token的设计轴，[HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md) 核对流式编码器与 SSL 投影层源码，以及 [HB-05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md) 定位 `ch02` 纯 NumPy 核与测试 WAV 指南；同时在 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html) 中交互对比 HTK 与 Slaney Mel 滤波器组及分辨率权衡。
 
@@ -397,7 +397,7 @@ $$
 > 1. **连续掩码跨度**：对 $T$ 帧序列 $\{\mathbf{h}_t\}_{t=1}^T$，随机挑出若干连续片段构成掩码集 $\mathcal{M}$ 并替换为可学习向量 `[M]`（连续遮多帧可防止模型靠左右相邻 1 帧简单插值作弊）。
 > 2. **Lloyd $k$-means**：交替执行“按最近质心归队”与“按队内均值更新质心”，把连续语音帧划成 $K$ 个声学原型。
 > 3. **掩码对比 InfoNCE（wav2vec 2.0）**：在 $t \in \mathcal{M}$ 处，以温度 $\kappa$ 缩放余弦相似度，从 $N_{\mathrm{neg}}$ 个同句干扰向量中挑出真量化目标 $\mathbf{q}_t$。
-> 4. **掩码离散交叉熵（HuBERT）**：用离线 $k$-means 伪标签 $z_t$ 替代在线负采样，在 $t \in \mathcal{M}$ 处对 $K$ 个聚类嵌入做多分类交叉熵（下游 CTC 识别微调归口第 5 章）。
+> 4. **掩码离散交叉熵（HuBERT）**：用离线 $k$-means 伪标签 $z_t$ 替代在线负采样，在 $t \in \mathcal{M}$ 处对 $K$ 个聚类嵌入做多分类交叉熵（下游 CTC 识别微调归口第 4 章）。
 
 <a name="sec-2-3-1"></a>
 
@@ -502,7 +502,7 @@ $$
 | **BEST-RQ / USM / Omnilingual** | 冻结随机量化或百语种 SSL | Mel / PCM $\to$ 25～50 Hz | 预训练覆盖 300～4,000+ 语种（USM/XEUS/MMS） | 重计算、通常面向离线编码 |
 | **SPARC / Sylber** | 声道运动学 / 音节自监督切分 | 16 kHz PCM $\to$ 50 / 4–5 Hz | 发音生理可解释解耦、极低率音节语义 | 专注人声，不适合复合环境声 |
 | **Whisper 编码器** | 大规模弱监督多语种转写 | 16 kHz Mel $\to$ 50 Hz | 强噪声多口音鲁棒；LALM 常用起点 | 30 s 固定补零、非因果 |
-| **Qwen3-Omni AuT** | 两千万小时语音+通用音频 | 16 kHz 128-Mel $\to$ 12.5 Hz | 原生 12.5 Hz、免补零、语音环境兼顾 | 完整双脑架构见第 4 章 |
+| **Qwen3-Omni AuT** | 两千万小时语音+通用音频 | 16 kHz 128-Mel $\to$ 12.5 Hz | 原生 12.5 Hz、免补零、语音环境兼顾 | 完整双脑架构见第 6 章 |
 
 <a name="sec-2-3-4"></a>
 
@@ -757,7 +757,7 @@ $$
 2. **锁定浅绿色的“$12.5\ \mathrm{Hz}$ 流式全模态收敛甜点带”**：无论靠前端原生 $8\times$ 卷积直接输出 $12.5\ \mathrm{Hz}$（Qwen3-Omni AuT、Phi-4-Multimodal、FastConformer / Parakeet），还是靠 $50\ \mathrm{Hz}$ 因果注意力主干后接 $4\times$ 帧拼接 MLP（Voxtral Realtime），蓝条都不约而同汇集在 **`12.5 Hz`（$80\ \mathrm{ms}$/帧）**。
 3. **识别两极权衡**：偏右侧 $25\text{–}50\ \mathrm{Hz}$ 保细粒度但显存沉重；最顶部 Ultravox 与 Qwen3.5-Omni 压到 `6.25 Hz` 极致省上下文，却要付出 $160\ \mathrm{ms}$ 帧缓冲代价。
 
-> **全模态桥接：音频编码器如何与视觉编码器（SigLIP 2 / Qwen-ViT）汇入同一主干**。在全模态大模型中，上述 $12.5\text{–}25\ \mathrm{Hz}$ 音频编码器与可变分辨率视觉编码器并行接入同一主干——例如 Qwen2.5-Omni（`arXiv:2503.20215`）承袭 Qwen2-VL 的动态分块 **Qwen-ViT**，而 **Qwen3-Omni**（`arXiv:2509.17765`，见第 4 章图 102）采用约 `543M` 参数的 Qwen3-VL 视觉编码器，初始权重来自 **SigLIP 2** 的 `SigLIP2-So400m`（原版约 `400M`，`arXiv:2502.14786`）。MiniCPM-o 4.5 使用 SigLIP ViT。Gemma 4 的配置随版本而异，12B 版没有独立视觉编码器。三模态速率悬殊：口语文本约 $2.5\text{–}4\ \mathrm{tok/s}$，低率音频为 $12.5\text{–}25\ \mathrm{tok/s}$，$2\ \mathrm{fps}$ 视频经空间合并后仍达 $130\text{–}500\ \mathrm{tok/s}$。三维时间位置编码（TMRoPE）对齐见第 4 章 §4.3，预训练梯度平衡见第 9 章 §9.4。
+> **全模态桥接：音频编码器如何与视觉编码器（SigLIP 2 / Qwen-ViT）汇入同一主干**。在全模态大模型中，上述 $12.5\text{–}25\ \mathrm{Hz}$ 音频编码器与可变分辨率视觉编码器并行接入同一主干——例如 Qwen2.5-Omni（`arXiv:2503.20215`）承袭 Qwen2-VL 的动态分块 **Qwen-ViT**，而 **Qwen3-Omni**（`arXiv:2509.17765`，见第 6 章图 102）采用约 `543M` 参数的 Qwen3-VL 视觉编码器，初始权重来自 **SigLIP 2** 的 `SigLIP2-So400m`（原版约 `400M`，`arXiv:2502.14786`）。MiniCPM-o 4.5 使用 SigLIP ViT。Gemma 4 的配置随版本而异，12B 版没有独立视觉编码器。三模态速率悬殊：口语文本约 $2.5\text{–}4\ \mathrm{tok/s}$，低率音频为 $12.5\text{–}25\ \mathrm{tok/s}$，$2\ \mathrm{fps}$ 视频经空间合并后仍达 $130\text{–}500\ \mathrm{tok/s}$。三维时间位置编码（TMRoPE）对齐见第 6 章 §6.3，预训练梯度平衡见第 9 章 §9.4。
 
 ---
 
@@ -787,7 +787,7 @@ $$
 
 | 目标应用场景 | 推荐听觉前端与编码器 | 推荐跨模态适配器 | 目标输出帧率 | 核心权衡依据与跨章衔接 |
 |---|---|---|---|---|
-| **高精多语种语音转写与 LLM-ASR** | Whisper-v3-turbo / SenseVoice / FastConformer | Frame-Stack MLP ($r=4$ 或 $r=5$) 或 LFR | 10～16.7 Hz | 保持帧级对齐、训练简单稳定；解码与后处理见第 5 章 |
+| **高精多语种语音转写与 LLM-ASR** | Whisper-v3-turbo / SenseVoice / FastConformer | Frame-Stack MLP ($r=4$ 或 $r=5$) 或 LFR | 10～16.7 Hz | 保持帧级对齐、训练简单稳定；解码与后处理见第 4 章 |
 | **通用音频理解（语音+音乐+音效）** | Qwen3-Omni AuT 或 Whisper + BEATs / EAT 双路 | 轻量 MLP / 步幅 Conv（或超长音频用窗口 Q-Former） | 3～12.5 Hz | 二维频谱块补齐多声部环境音盲区；推理与 CoT 见第 7 章 |
 | **低延迟流式转写与全双工语音交互** | Voxtral Realtime 因果编码器 / 因果 FastConformer | `4×` 帧拼接 MLP（`1280×4→3072`）/ 因果步幅 Conv | 12.5 Hz（80 ms） | 按组末帧标时可避免使用未来帧，全双工调度见第 11～12 章 |
 | **超长录音（10 分钟～数小时）问答** | AuT 动态窗口 / 滑窗 CLAP / Whisper 分块 | 高倍率 MLP ($r=8$) / Window Q-Former / XATTN-Dense | 2.9～6.25 Hz | 控制 KV 缓存与平方注意力爆炸；服务期优化见第 13 章 |

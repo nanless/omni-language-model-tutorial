@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="4d011fa3ada9">
+<meta name="tutorial-source-digest" content="3cdbf1bf7d35">
 <title>Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -777,15 +777,15 @@ window.MathJax = {
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
-<div class="nav-part">Overview &amp; Foundations</div><ul class="nav-list">
+<div class="nav-part">Part 0: Zero-GPU Entry &amp; Panoramic Navigation</div><ul class="nav-list">
 <li><a href="index.html">Overview &amp; Navigation</a>
 </li>
-<li><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab</a>
-</li>
-<li><a href="00_math-foundations.html">Chapter 0: Math, Signal &amp; Deep Learning Foundations</a>
+<li><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Acoustic &amp; Latency Lab</a>
 </li>
 </ul>
-<div class="nav-part">Part I · Core Principles &amp; Architectures</div><ul class="nav-list">
+<div class="nav-part">Part I: Foundations, Problem Definition &amp; Audio Representations</div><ul class="nav-list">
+<li><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
 <li><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
 </li>
 <li><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
@@ -824,13 +824,13 @@ window.MathJax = {
 <li><a href="#h2-primary-references-and-further-readi">Primary References and Further Reading</a></li>
 </ul>
 </li>
-<li><a href="04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures</a>
-</li>
 </ul>
-<div class="nav-part">Part II · Core Speech &amp; Audio Tasks</div><ul class="nav-list">
-<li><a href="05_asr-translation-speaker.html">Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+<div class="nav-part">Part II: Single-Stream Listen &amp; Speak to Unified Omni Backbone</div><ul class="nav-list">
+<li><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
 </li>
-<li><a href="06_tts-speech-generation.html">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a>
+<li><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
 </li>
 <li><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
 </li>
@@ -895,7 +895,6 @@ window.MathJax = {
   <div class="page-col">
   <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="index.html#course-three-tracks"><span>3-Track Guide</span></a><a class="topnav-link" href="00a_quickstart.html"><span>15-Min Start</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="Research handbooks menu"><span>Handbooks (HB-00-07)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">Source &amp; GPU Reproduction Handbooks Index</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">Neural Audio Codecs &amp; Speech Tokenizers</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR, TTS &amp; Open-Weight Omni Inference</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">Corpora Catalog, 2026-12 Snapshots &amp; 251-Repo Licenses</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="Interactive browser labs menu"><span>Browser Labs (Lab 1-6)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel Spectrogram &amp; RVQ Bitrate-Distortion</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">Multi-Stream Delay Pattern &amp; 3D TMRoPE</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">Full-Duplex Barge-In, Backchannels &amp; V2V Latency</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO, DiffRO &amp; DuplexPO Alignment</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</span></a></div></details><a class="topnav-link" href="../docs/glossary.md#english"><span>Glossary</span></a></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search (shortcut / or Ctrl+K)" aria-haspopup="dialog"><span>Search</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/03_neural-codecs-tokenizers.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
-    
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <span><a href="index.html">Home</a> / Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</span>
       <span class="lang-pill">
@@ -906,7 +905,7 @@ window.MathJax = {
     <div class="content">
       <h1>Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</h1>
 <blockquote>
-<p><strong>Prerequisites &amp; Reproducibility</strong>: Building on the signal and receptive-field bedrock of <a href="00_math-foundations.html">Chapter 0</a> and the acoustic front-ends of <a href="02_acoustic-frontends-ssl.html">Chapter 2</a>, this chapter derives discrete quantization from first principles and dissects <strong>Mimi, Qwen-TTS-Tokenizer-12Hz, S3Tokenizer, X-Codec 2.0, and Code2Wav</strong>. Multi-codebook autoregressive layouts live in Chapter 4, full-duplex scheduling in Chapter 11, benchmark ledgers in Chapter 14, and continuous alternatives in Chapter 16. All 20 zero-GPU experiments and 8 audio clips reside in <a href="../codes/chapters/ch03/chapter03_experiments.py"><code>chapter03_experiments.py</code></a> and <a href="../codes/chapters/ch03/audio/MANIFEST.json"><code>MANIFEST.json</code></a>; pair your reading with interactive <strong><a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1: Mel, RVQ &amp; Neural Codecs</a></strong> to sweep parameters and listen live.</p>
+<p><strong>Prerequisites &amp; Reproducibility</strong>: Building on the signal and receptive-field bedrock of <a href="00_math-foundations.html">Chapter 0</a> and the acoustic front-ends of <a href="02_acoustic-frontends-ssl.html">Chapter 2</a>, this chapter derives discrete quantization from first principles and dissects <strong>Mimi, Qwen-TTS-Tokenizer-12Hz, S3Tokenizer, X-Codec 2.0, and Code2Wav</strong>. Multi-codebook autoregressive layouts live in Chapter 6, full-duplex scheduling in Chapter 11, benchmark ledgers in Chapter 14, and continuous alternatives in Chapter 16. All 20 zero-GPU experiments and 8 audio clips reside in <a href="../codes/chapters/ch03/chapter03_experiments.py"><code>chapter03_experiments.py</code></a> and <a href="../codes/chapters/ch03/audio/MANIFEST.json"><code>MANIFEST.json</code></a>; pair your reading with interactive <strong><a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1: Mel, RVQ &amp; Neural Codecs</a></strong> to sweep parameters and listen live.</p>
 <p><strong>Dual-Track Reading Map (beginners: follow the first-pass backbone first; revisit proofs and folded catalogs on pass two)</strong>:</p>
 <ul>
 <li><strong>🌱 First-Pass Backbone (Core Path)</strong>: §3.1.1–§3.2.5 (STE, RVQ/FSQ, and synthetic vs. real-speech listening checks), §3.3.1–§3.3.3 (Mimi Split-RVQ and the 4-school decision table), §3.5.3–§3.6.2 (causal streaming synthesis and chapter synthesis).</li>
@@ -995,7 +994,7 @@ window.MathJax = {
 <p>Every term vanishes identically when $\hat{x} \equiv x$. On <code>E03-01</code>'s $16\ \mathrm{kHz}$ two-harmonic test (<code>256/512/1024</code> scales), <code>multi_resolution_stft_loss</code> yields exact <strong><code>0.0</code></strong> on identical inputs, just <strong><code>0.0021</code></strong> spectral convergence (<code>0.3490</code> total) under pure phase shifts ($+0.8 / -1.1\ \mathrm{rad}$), and spectral convergence rises to <strong><code>0.4814</code></strong> (<code>1.3313</code> total) under high-frequency envelope distortion. With periodic Hann windows and quarter-window hops, divide the unrounded mean spectral convergence values to obtain a factor of <strong>224.25</strong>. Dividing the rounded displays would inflate the ratio.</p>
 <h3 id="sec-3-1-2">3.1.2 Adversarial GAN Hinge Loss, Feature Matching, and Gradient Balancing</h3>
 <blockquote>
-<p><strong>Prerequisite Micro-Bridge: Hinge GAN and Flow Matching Intuition</strong>. <strong>Hinge GANs</strong> (popularized alongside VQGAN <code>arXiv:2012.09841</code>) push discriminators to score real speech above $+1$ and fake speech below $-1$, while feature matching aligns intermediate acoustic statistics. <strong>DiT / Conditional Flow Matching (CFM)</strong>—which we meet in §3.5.2—integrates noise along a learned velocity field into Mel spectra (Chapters 6 and 8), trading multi-step ODE compute for rich fidelity.</p>
+<p><strong>Prerequisite Micro-Bridge: Hinge GAN and Flow Matching Intuition</strong>. <strong>Hinge GANs</strong> (popularized alongside VQGAN <code>arXiv:2012.09841</code>) push discriminators to score real speech above $+1$ and fake speech below $-1$, while feature matching aligns intermediate acoustic statistics. <strong>DiT / Conditional Flow Matching (CFM)</strong>—which we meet in §3.5.2—integrates noise along a learned velocity field into Mel spectra (Chapters 5 and 8), trading multi-step ODE compute for rich fidelity.</p>
 </blockquote>
 <p>Magnitude-only losses erase phase coupling and sound buzzy at $1\text{–}3\ \mathrm{kbps}$. Production codecs therefore combine three complementary discriminator families:</p>
 <ul>
@@ -1196,7 +1195,7 @@ N_k^{(t)} &= \gamma N_k^{(t-1)} + (1 - \gamma)\, n_k^{(t)}, \qquad \mathbf{m}_k^
 </tbody>
 </table></div>
 <h3 id="sec-3-2-3">3.2.3 The Single-Codebook Wave: WavTokenizer, BigCodec, and Single-Codec</h3>
-<p>To avoid multi-codebook flattening or delay patterns inside an LLM (Chapter 4), three architectures proved <strong>single-codebook ($Q=1$)</strong> codecs work below $1.1\ \mathrm{kbps}$:</p>
+<p>To avoid multi-codebook flattening or delay patterns inside an LLM (Chapter 6), three architectures proved <strong>single-codebook ($Q=1$)</strong> codecs work below $1.1\ \mathrm{kbps}$:</p>
 <ol>
 <li><strong>WavTokenizer (<code>2408.16532</code>)</strong>: Single codebook ($Q=1, V=4{,}096$) with a Vocos-style attention iSTFT decoder on 24 kHz audio at $40\ \mathrm{Hz}$ ($0.48\ \mathrm{kbps}$) or $75\ \mathrm{Hz}$ ($0.90\ \mathrm{kbps}$), scoring LibriTTS <code>UTMOS</code> $4.02 / 4.26$.</li>
 <li><strong>BigCodec (<code>2409.05377</code>)</strong>. This $159\ \mathrm{M}$-parameter model uses a two-layer unidirectional LSTM in the encoder. Its single codebook ($Q=1,V=8{,}192,80\ \mathrm{Hz}$) gives a nominal bitrate of $1.04\ \mathrm{kbps}$. <code>PESQ-WB</code> reached <strong>$2.68$</strong> on 2,620 LibriSpeech test-clean utterances. On 10 randomly selected utterances, 29 retained listeners gave BigCodec and $6\ \mathrm{kbps}$ EnCodec mean <code>MUSHRA</code> scores of <strong>$92.33\pm1.29$</strong> and $70.11\pm2.32$, respectively, with $95\%$ confidence intervals.</li>
@@ -1371,7 +1370,7 @@ v_{t,q} = \arg\min_{k \in \{1,\dots,2048\}} \left\|\mathbf{r}_t^{(q-1)} - \mathb
 <p><strong>Cross-chapter question. Phoneme purity peaks at layer 8 in Figure 11 of Chapter 2. Why can this example use layer 6 of a different model?</strong></p>
 <p>Figure 11 uses simulated data. Choose the teacher layer empirically for the distillation objective. During training, a bidirectional teacher may use future context. At streaming inference, only the causal student runs. Compare phonetic discrimination errors and reconstruction listening scores across candidate teacher layers.</p>
 </blockquote>
-<p><code>E03-10</code> reproduces these parameters on 8D orthogonal latents: pre-attention SEANet stride <code>960</code> (<code>25 Hz</code>) and local conv receptive field <strong><code>4,280</code> samples (<code>178.33 ms</code>)</strong>, post-attention total stride <code>1,920</code> (<code>12.5 Hz</code>), Split-RVQ MSE <code>0.196548</code>, and cosine distillation loss <code>0.208828</code>. Mimi alone incurs $80\ \mathrm{ms}$ algorithmic latency; adding Moshi's 1-frame acoustic offset ($\Delta_{\mathrm{ac}} = 1$) yields $160\ \mathrm{ms}$ theoretical and ~$200\ \mathrm{ms}$ measured latency (Chapters 4 and 11).</p>
+<p><code>E03-10</code> reproduces these parameters on 8D orthogonal latents: pre-attention SEANet stride <code>960</code> (<code>25 Hz</code>) and local conv receptive field <strong><code>4,280</code> samples (<code>178.33 ms</code>)</strong>, post-attention total stride <code>1,920</code> (<code>12.5 Hz</code>), Split-RVQ MSE <code>0.196548</code>, and cosine distillation loss <code>0.208828</code>. Mimi alone incurs $80\ \mathrm{ms}$ algorithmic latency; adding Moshi's 1-frame acoustic offset ($\Delta_{\mathrm{ac}} = 1$) yields $160\ \mathrm{ms}$ theoretical and ~$200\ \mathrm{ms}$ measured latency (Chapters 6 and 11).</p>
 <h4 id="sec-3-4">3. Literature Pitfall: Mimi's Three Truncated Bitrates (0.83 / 1.10 / 2.20 kbps)</h4>
 <p>Official Mimi weights support up to $Q = 32$ with inference-time truncation. Papers evaluate different depths, causing hidden apples-to-oranges errors; plugging $12.5\ \mathrm{Hz}$ and $V_q = 2048$ ($11\ \mathrm{bits}$) into <a class="eq-ref" href="#eq-3-11">Eq. (3-11)</a> gives the three common operating points:</p>
 <p id="eq-3-21" class="equation-anchor">$$\begin{aligned}
@@ -1433,11 +1432,11 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <summary>📚 Extended Reading: Full 16-Model Lineage Across Four Semantic-Acoustic Schools (details in HB-01)</summary>
 <ol>
 <li><strong>School 1: Parallel Multi-Codebook Causal Streaming (Mimi $\to$ Qwen-TTS-12Hz $\to$ MOSS-Audio-Tokenizer)</strong>.<ul>
-<li><strong>Qwen-TTS-Tokenizer-12Hz</strong> (<code>arXiv:2601.15621</code>, shared with Qwen3-Omni) expands Mimi to $12.5\ \mathrm{Hz} \times 16$-layer RVQ ($2.20\ \mathrm{kbps}$, 1 semantic + 15 acoustic), hitting LibriSpeech <code>PESQ-WB</code> <strong>$3.21$</strong>, <code>UTMOS</code> <strong>$4.16$</strong>, and <code>SIM-o</code> <strong>$0.95$</strong>. The original paper labels it only <code>SIM</code> without distinguishing <code>SIM-o</code>/<code>SIM-r</code>; we classify it as <code>SIM-o</code> because the reconstruction is compared against the original reference (§14.3.3). The backbone predicts <code>CB0</code>, a lightweight 5-layer <strong>MTP (Multi-Token Prediction sub-net, conceptually akin to Chapter 4's Moshi Depth Transformer)</strong> completes <code>CB1..15</code> within the frame, and causal Code2Wav decodes immediately (§3.5.2).</li>
+<li><strong>Qwen-TTS-Tokenizer-12Hz</strong> (<code>arXiv:2601.15621</code>, shared with Qwen3-Omni) expands Mimi to $12.5\ \mathrm{Hz} \times 16$-layer RVQ ($2.20\ \mathrm{kbps}$, 1 semantic + 15 acoustic), hitting LibriSpeech <code>PESQ-WB</code> <strong>$3.21$</strong>, <code>UTMOS</code> <strong>$4.16$</strong>, and <code>SIM-o</code> <strong>$0.95$</strong>. The original paper labels it only <code>SIM</code> without distinguishing <code>SIM-o</code>/<code>SIM-r</code>; we classify it as <code>SIM-o</code> because the reconstruction is compared against the original reference (§14.3.3). The backbone predicts <code>CB0</code>, a lightweight 5-layer <strong>MTP (Multi-Token Prediction sub-net, conceptually akin to Chapter 6's Moshi Depth Transformer)</strong> completes <code>CB1..15</code> within the frame, and causal Code2Wav decodes immediately (§3.5.2).</li>
 <li><strong>MOSS-Audio-Tokenizer</strong> (<code>arXiv:2602.10934</code>, Apache-2.0) drops CNNs completely for a 1.6B strictly causal homogeneous Transformer (CAT) at $12.5\ \mathrm{Hz}$, reporting LibriSpeech test-clean <code>PESQ-WB</code> at $2.00\ \mathrm{kbps}$ (16 codebooks) of <strong>$3.41$</strong>. Related multi-codebook designs include $16.67\ \mathrm{Hz}$ <strong>LongCat-Audio-Codec</strong> (<code>2510.15227</code>, MIT), $25\ \mathrm{Hz}$ unified speech/music/SFX <strong>Higgs Audio v2 Tokenizer</strong> (Community License, $2.00\ \mathrm{kbps}$, <code>PESQ-WB</code> $3.11$ in the same table), <strong>XY-Tokenizer</strong> (<code>2506.23325</code>, $12.5\ \mathrm{Hz}$ 8-RVQ at $1.00\ \mathrm{kbps}$, LibriSpeech test-clean <code>PESQ-WB</code> $2.41$ in <code>Qwen3-TTS</code> <code>2601.15621</code> Table 4 vs. $2.49$ in the original paper's Table 1), and <strong>FireRedTTS-2</strong>.</li>
 </ul>
 </li>
-<li><strong>School 2. A single semantic token stream in a supervised speech encoder (S3Tokenizer / GLM-4-Voice / Kimi-Audio)</strong>. <strong>S3Tokenizer</strong> uses FSQ inside SenseVoice-Large in CosyVoice 2 (<code>2412.10117</code>) and inside the MinMo voice encoder in CosyVoice 3 (<code>2505.17589</code>). For v2, $25\ \mathrm{Hz}$ and $3^8=6{,}561$ codes give <strong>$316.99\ \mathrm{bps}$</strong> by log vocabulary size or $325\ \mathrm{bps}$ at $13$ fixed bits per frame. <strong>GLM-4-Voice</strong> (<code>2412.02612</code>) inserts a discrete bottleneck into Whisper. <strong>Kimi-Audio</strong> (<code>2504.18425</code>) uses the same discrete stream at $12.5\ \mathrm{Hz},V=16{,}384$ (<strong>$175.0\ \mathrm{bps}$</strong>) and adds continuous acoustic features at the input. See Chapter 6 for flow-matching decoding.</li>
+<li><strong>School 2. A single semantic token stream in a supervised speech encoder (S3Tokenizer / GLM-4-Voice / Kimi-Audio)</strong>. <strong>S3Tokenizer</strong> uses FSQ inside SenseVoice-Large in CosyVoice 2 (<code>2412.10117</code>) and inside the MinMo voice encoder in CosyVoice 3 (<code>2505.17589</code>). For v2, $25\ \mathrm{Hz}$ and $3^8=6{,}561$ codes give <strong>$316.99\ \mathrm{bps}$</strong> by log vocabulary size or $325\ \mathrm{bps}$ at $13$ fixed bits per frame. <strong>GLM-4-Voice</strong> (<code>2412.02612</code>) inserts a discrete bottleneck into Whisper. <strong>Kimi-Audio</strong> (<code>2504.18425</code>) uses the same discrete stream at $12.5\ \mathrm{Hz},V=16{,}384$ (<strong>$175.0\ \mathrm{bps}$</strong>) and adds continuous acoustic features at the input. See Chapter 5 for flow-matching decoding.</li>
 <li><strong>School 3: Semantic-Acoustic Fusion (X-Codec 2.0 &amp; DualCodec)</strong>. <strong>X-Codec 2.0</strong> (Llasa, <code>2502.04128</code>) fuses w2v-BERT 2.0 semantics with acoustics into one FSQ codebook ($4^8 = 65{,}536$) at $50\ \mathrm{Hz}$ ($0.80\ \mathrm{kbps}$), letting plain Llama speak with zero architectural changes (a community $25\ \mathrm{Hz}$ variant <code>xcodec2-25TPS-24k</code> also exists, <code>2601.20185</code>). <strong>DualCodec</strong> (<code>2505.13000</code>) uses dual-stream encoding. Configuration G5 in Table 3 uses six RVQ stages at $12.5\ \mathrm{Hz}$ and $0.93\ \mathrm{kbps}$ for reconstruction on LibriSpeech test-clean, with a <code>MUSHRA</code> score of $88.2$. The downstream TTS comparison in Table 4 uses eight stages and reports lower WER on Seed-TTS-Eval than the Mimi and SpeechTokenizer baselines.</li>
 <li><strong>School 4: Global Timbre Disentanglement &amp; Continuous Bridges</strong>. <strong>BiCodec</strong> (<code>2503.01710</code>) prepends 32 global timbre tokens to a 50 Hz semantic stream; <strong>SemantiCodec</strong> (<code>2405.00233</code>) pairs Audio-MAE + diffusion for music and SFX; <strong>MingTok-Audio</strong> (<code>2511.05516</code>) and <strong>DashengTokenizer</strong> (<code>2602.23765</code>) operate in continuous latent space, bridging straight to Chapter 16.</li>
 </ol>
@@ -1777,7 +1776,7 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
 <p id="eq-3-32" class="equation-anchor">$$L_{\mathrm{total}} = \underbrace{\frac{B_{\mathrm{blk}}}{f_r}}_{L_{\mathrm{chunk}}} + \underbrace{\frac{B_{\mathrm{la}}}{f_r}}_{L_{\mathrm{lookahead}}} + \underbrace{\frac{\Delta_{\mathrm{ac}}}{f_r}}_{L_{\mathrm{delay}}} + L_{\mathrm{compute}}, \qquad U_{\mathrm{Code2Wav}} = (8 \times 5 \times 4 \times 3) \times (2 \times 2) = 1{,}920 \tag{3-32}$$</p>
 <p>When applying <a class="eq-ref" href="#eq-3-32">Eq. (3-32)</a>, distinguish <strong>real-time encoder capture</strong> from <strong>autoregressive decoder generation</strong>: a streaming encoder (such as Mimi) must wait on the physical wall clock to collect $B_{\mathrm{blk}}/f_r = 80\ \mathrm{ms}$ of audio samples, whereas a TTS or Talker decoder generates tokens much faster than real time ($\mathrm{RTF} \ll 1$), so waiting for $B_{\mathrm{blk}} + B_{\mathrm{la}}$ output tokens spends LM compute time rather than full audio duration.</p>
 <p>This explains why Qwen3-TTS-12Hz measures <code>93 ms</code> LM TTFP plus <code>4 ms</code> decoding (<code>97 ms</code> total) while CosyVoice 2 measures roughly <code>150 ms</code>: <a class="fig-ref" href="#fig-19">Figure 19</a> shows the 2-token lookahead budget (<code>40 + 80 + 30 = 150 ms</code>), while <code>E03-16</code> separately evaluates the 3-token lookahead algorithmic budget (<code>40 + 120 = 160 ms</code>).</p>
-<p>Before reading <a class="fig-ref" href="#fig-19">Figure 19</a>(b), lock in two recurring diffusion terms: <strong>NFE (Number of Function Evaluations)</strong> counts how many sequential neural forward passes an ODE solver runs (e.g., 10 Euler steps $= \mathrm{NFE} = 10$); <strong>CFG (Classifier-Free Guidance)</strong> runs both conditional and unconditional branches at every ODE step to sharpen output, doubling per-step compute (Chapters 6 and 8).</p>
+<p>Before reading <a class="fig-ref" href="#fig-19">Figure 19</a>(b), lock in two recurring diffusion terms: <strong>NFE (Number of Function Evaluations)</strong> counts how many sequential neural forward passes an ODE solver runs (e.g., 10 Euler steps $= \mathrm{NFE} = 10$); <strong>CFG (Classifier-Free Guidance)</strong> runs both conditional and unconditional branches at every ODE step to sharpen output, doubling per-step compute (Chapters 5 and 8).</p>
 <figure id="fig-19" class="book-figure"><a class="figure-original" href="../figures_en/fig19_ch03_causal_vs_dit_latency.png" title="Open full-size figure"><img alt="Figure 19: First-packet latency breakdown comparing causal direct decoding vs. sliding-window DiT, plus NFE and CFG compute amplification" src="../figures_en/fig19_ch03_causal_vs_dit_latency.png" /></a><figcaption>Figure 19: First-packet latency breakdown comparing causal direct decoding vs. sliding-window DiT, plus NFE and CFG compute amplification</figcaption></figure>
 <p><strong>Three Steps to Read <a class="fig-ref" href="#fig-19">Figure 19</a></strong> (paired with <code>E03-16</code>):</p>
 <ol>
@@ -1857,14 +1856,14 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
 <td><strong>MOSS-Audio-Tokenizer</strong> / <strong>Mimi (8/16-cb)</strong> / <strong>Qwen-TTS-12Hz</strong></td>
 <td>Built-in causal decoder / <strong>Code2Wav</strong></td>
 <td>12.5 Hz · 1.1–2.2 kbps · 80–97 ms</td>
-<td>Strictly causal ring cache, zero lookahead, click-free first-frame play (Ch. 4, 11)</td>
+<td>Strictly causal ring cache, zero lookahead, click-free first-frame play (Ch. 6, 11)</td>
 </tr>
 <tr>
 <td><strong>Zero-shot expressive TTS</strong></td>
 <td><strong>S3Tokenizer ($3^8$)</strong> / <strong>Qwen-TTS-12Hz</strong> / <strong>LongCat-Audio-Codec</strong></td>
 <td><strong>CosyVoice 2/3 OT-CFM + HiFTNet</strong> / <strong>Code2Wav</strong></td>
 <td>12.5–25 Hz · 0.32–2.2 kbps · 97–150 ms</td>
-<td>Clean semantics for cloning, or 16-cb MTP skipping large-window ODE (Ch. 6)</td>
+<td>Clean semantics for cloning, or 16-cb MTP skipping large-window ODE (Ch. 5)</td>
 </tr>
 <tr>
 <td><strong>Minimal-diff text LLM adaptation</strong></td>
@@ -2393,10 +2392,10 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
 <li><strong>Tonal Pitch Collapse &amp; Tone-Preserving Discretization</strong>: Shen, G. et al. (2024), <em>Encoding of Lexical Tone in Self-Supervised Models of Spoken Language</em> (<code>arXiv:2403.16865</code>); Tao, D. et al. (2024), <em>ToneUnit</em> (<code>arXiv:2406.08989</code>); Osakuade, O. &amp; King, S. (2026), <em>Lexical Tone is Hard to Quantize</em> (<code>arXiv:2604.07467</code>).</li>
 </ol>
     </div>
-    <nav class="pager" aria-label="Chapter Pagination"><a href="02_acoustic-frontends-ssl.html">← Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a><a href="04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures →</a></nav>
+    <nav class="pager" aria-label="Chapter Pagination"><a href="02_acoustic-frontends-ssl.html">← Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4d011fa3ada9</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>3cdbf1bf7d35</code></div>
     </footer>
   </main>
   </div>

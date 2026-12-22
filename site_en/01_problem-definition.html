@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="4d011fa3ada9">
+<meta name="tutorial-source-digest" content="3cdbf1bf7d35">
 <title>Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -777,15 +777,15 @@ window.MathJax = {
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
-<div class="nav-part">Overview &amp; Foundations</div><ul class="nav-list">
+<div class="nav-part">Part 0: Zero-GPU Entry &amp; Panoramic Navigation</div><ul class="nav-list">
 <li><a href="index.html">Overview &amp; Navigation</a>
 </li>
-<li><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab</a>
-</li>
-<li><a href="00_math-foundations.html">Chapter 0: Math, Signal &amp; Deep Learning Foundations</a>
+<li><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Acoustic &amp; Latency Lab</a>
 </li>
 </ul>
-<div class="nav-part">Part I · Core Principles &amp; Architectures</div><ul class="nav-list">
+<div class="nav-part">Part I: Foundations, Problem Definition &amp; Audio Representations</div><ul class="nav-list">
+<li><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
 <li><a href="01_problem-definition.html" class="active">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
 <ul class="toc-sub">
 <li><a href="#h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</a></li>
@@ -815,13 +815,13 @@ window.MathJax = {
 </li>
 <li><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
 </li>
-<li><a href="04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures</a>
-</li>
 </ul>
-<div class="nav-part">Part II · Core Speech &amp; Audio Tasks</div><ul class="nav-list">
-<li><a href="05_asr-translation-speaker.html">Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+<div class="nav-part">Part II: Single-Stream Listen &amp; Speak to Unified Omni Backbone</div><ul class="nav-list">
+<li><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
 </li>
-<li><a href="06_tts-speech-generation.html">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a>
+<li><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
 </li>
 <li><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
 </li>
@@ -886,7 +886,6 @@ window.MathJax = {
   <div class="page-col">
   <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="index.html#course-three-tracks"><span>3-Track Guide</span></a><a class="topnav-link" href="00a_quickstart.html"><span>15-Min Start</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="Research handbooks menu"><span>Handbooks (HB-00-07)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">Source &amp; GPU Reproduction Handbooks Index</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">Neural Audio Codecs &amp; Speech Tokenizers</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR, TTS &amp; Open-Weight Omni Inference</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">Corpora Catalog, 2026-12 Snapshots &amp; 251-Repo Licenses</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="Interactive browser labs menu"><span>Browser Labs (Lab 1-6)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel Spectrogram &amp; RVQ Bitrate-Distortion</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">Multi-Stream Delay Pattern &amp; 3D TMRoPE</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">Full-Duplex Barge-In, Backchannels &amp; V2V Latency</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO, DiffRO &amp; DuplexPO Alignment</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</span></a></div></details><a class="topnav-link" href="../docs/glossary.md#english"><span>Glossary</span></a></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search (shortcut / or Ctrl+K)" aria-haspopup="dialog"><span>Search</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/01_problem-definition.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
-    
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <span><a href="index.html">Home</a> / Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</span>
       <span class="lang-pill">
@@ -1003,7 +1002,7 @@ window.MathJax = {
 <li><strong>Audio Language Model (ALM / LALM)</strong>: Operates over the general acoustic domain $\mathcal{A}$ for understanding or generation. Understanding LALMs follow $\mathcal{A} \times \mathcal{T} \to \mathcal{T}$ (SALMONN, Qwen2-Audio, Audio Flamingo 3), whereas generative ALMs follow $\mathcal{A} \cup \mathcal{T} \to \mathcal{A} \cup \mathcal{T}$ (AudioLM, MusicGen). Their acoustic scope is strictly wider than speech-only models, and most understanding LALMs run offline in turn-based mode.</li>
 <li><strong>Speech Language Model (SLM / SpeechLM)</strong>: Focuses on spoken language $\mathcal{S}$ while bypassing an explicit transcribe-then-synthesize text bottleneck. Following Arora et al. (<code>arXiv:2504.08528</code>) and Cui et al. (<code>arXiv:2410.03751</code>), SLMs include textless speech-only models $\mathcal{S} \to \mathcal{S}$ (GSLM, TWIST) and joint speech–text models $\mathcal{S} \cup \mathcal{T} \to \mathcal{S} \cup \mathcal{T}$ (Spirit-LM, GLM-4-Voice, MiMo-Audio).</li>
 <li><strong>Spoken Dialogue Model (SDM)</strong>: A real-time, multi-turn conversational branch of SLMs or omni models that explicitly handles turn-taking, pauses, backchannels, and interruptions. <strong>Half-duplex SDMs</strong> alternate listening and speaking (e.g., LLaMA-Omni), whereas <strong>full-duplex SDMs</strong> simultaneously process user stream $\mathbf{x}^{(\mathrm{usr})}(t)$ and system stream $\mathbf{y}^{(\mathrm{sys})}(t)$ on a shared clock (dGSLM, Moshi, Freeze-Omni, PersonaPlex; see Chapter 11).</li>
-<li><strong>Omni-Modal Language Model (OLM / Omni-MLLM)</strong>: A single unified architecture natively ingesting at least three heterogeneous modalities—such as $\mathcal{T} \cup \mathcal{A} \cup \mathcal{I} \cup \mathcal{V}$—and natively outputting at least two (typically synchronized streaming text and speech). Representatives include GPT-4o, Gemini Live, Qwen2.5/3/3.5-Omni, and MiniCPM-o 4.5, adding visual perception and audiovisual time alignment (see Chapter 4).</li>
+<li><strong>Omni-Modal Language Model (OLM / Omni-MLLM)</strong>: A single unified architecture natively ingesting at least three heterogeneous modalities—such as $\mathcal{T} \cup \mathcal{A} \cup \mathcal{I} \cup \mathcal{V}$—and natively outputting at least two (typically synchronized streaming text and speech). Representatives include GPT-4o, Gemini Live, Qwen2.5/3/3.5-Omni, and MiniCPM-o 4.5, adding visual perception and audiovisual time alignment (see Chapter 6).</li>
 <li><strong>Voice Agent</strong>. We study voice agents as systems. Negi et al. (<code>arXiv:2609.30798</code>) focus on when to speak, how to recover from interruption, and how to verify task outcomes. Agents can use streaming cascades (LiveKit, Pipecat) or native speech interfaces (OpenAI / Gemini Live API). Deployment needs determine how to configure real-time transport, acoustic echo cancellation (AEC), interruption handling, external tool execution $\mathcal{U}_{\mathrm{tool}}$, and persistent state (see Chapter 12).</li>
 </ol>
 <p>The table below summarizes the formal I/O contracts of all five families:</p>
@@ -1095,7 +1094,7 @@ window.MathJax = {
 <p>Let mono audio have duration $D$ seconds, frame rate $f_r\ \mathrm{Hz}$, and $Q$ parallel discrete streams per step. The temporal step count $T_{\mathrm{aud}}$ and flattened token count $N_{\mathrm{flat}}$ are:</p>
 <p id="eq-1-2" class="equation-anchor">$$T_{\mathrm{aud}} = \lfloor f_r D \rfloor, \qquad N_{\mathrm{flat}} = T_{\mathrm{aud}} \cdot Q = \lfloor f_r D \rfloor \cdot Q. \tag{1-2}$$</p>
 <blockquote>
-<p><strong><code>[Forward Preview]</code> Delay-Pattern Intuition</strong>: Concatenating $Q$ parallel streams end to end multiplies sequence length by $Q$. A <strong>delay pattern</strong> staggers adjacent codebooks by one step—like voices entering a musical canon—so all $Q$ streams advance concurrently at the cost of only $Q - 1$ warm-up steps; see <a href="04_multistream-omni-architectures.html#sec-4-1">Ch. 4 §4.1</a> for full scheduling mechanics.</p>
+<p><strong><code>[Forward Preview]</code> Delay-Pattern Intuition</strong>: Concatenating $Q$ parallel streams end to end multiplies sequence length by $Q$. A <strong>delay pattern</strong> staggers adjacent codebooks by one step—like voices entering a musical canon—so all $Q$ streams advance concurrently at the cost of only $Q - 1$ warm-up steps; see <a href="06_multistream-omni-architectures.html#sec-6-1">Ch. 6 §6.1</a> for full scheduling mechanics.</p>
 </blockquote>
 <p>Accordingly, diagonal delay patterns or parallel temporal steps reduce backbone step counts to:</p>
 <p id="eq-1-3" class="equation-anchor">$$N_{\mathrm{delay}} = T_{\mathrm{aud}} + Q - 1, \qquad N_{\mathrm{par}} = T_{\mathrm{aud}}. \tag{1-3}$$</p>
@@ -1362,19 +1361,19 @@ window.MathJax = {
 <li><strong>Failure boundary</strong>: Ultra-low single-codebook bitrates (e.g., 175 bps) struggle with rich timbre and complex backgrounds, and full-parameter joint training risks text-reasoning degradation without massive text replay.</li>
 </ul>
 <p><strong>Paradigm D: Multi-Stream, Hierarchical &amp; Temporal–Depth Autoregressive Models</strong></p>
-<p>When high-fidelity speech, music, or full-duplex audio requires $Q \in \{4, 8, 16\}$ parallel codebooks per frame, Paradigm D avoids flattening by using multi-stage cascades (AudioLM, VALL-E), diagonal delay patterns (MusicGen, Mini-Omni, adding only $Q - 1$ steps), or Temporal–Depth hierarchies. Moshi's temporal backbone, for instance, merges 8 user codebooks, 8 system codebooks, and 1 Inner Monologue text token (17 streams) every 80 ms before a lightweight depth network decodes layers sequentially (Chapters 4 &amp; 11).</p>
+<p>When high-fidelity speech, music, or full-duplex audio requires $Q \in \{4, 8, 16\}$ parallel codebooks per frame, Paradigm D avoids flattening by using multi-stage cascades (AudioLM, VALL-E), diagonal delay patterns (MusicGen, Mini-Omni, adding only $Q - 1$ steps), or Temporal–Depth hierarchies. Moshi's temporal backbone, for instance, merges 8 user codebooks, 8 system codebooks, and 1 Inner Monologue text token (17 streams) every 80 ms before a lightweight depth network decodes layers sequentially (Chapters 6 &amp; 11).</p>
 <ul>
 <li><strong>Contract &amp; strengths</strong>: Locks backbone length to 12.5 Hz while retaining multi-codebook fidelity, enabling native L2 synchronous full-duplex dialogue at 160–250 ms latency.</li>
 <li><strong>Failure boundary</strong>: Rigid frame-synchronous ticking executes forward passes and consumes KV cache even during silence, and lockstep speaking leaves little room for extended chain-of-thought reasoning.</li>
 </ul>
 <p><strong>Paradigm E: Decoupled Thinker–Talker Dual-System Architecture</strong></p>
-<p>Paradigm E has become the dominant industrial omni-modal design, represented by Qwen2.5/3/3.5-Omni, Freeze-Omni, LLaMA-Omni 2, MinMo, and the on-device 9B full-duplex MiniCPM-o 4.5. It decouples a multimodal reasoning backbone (<strong>Thinker</strong>) from a streaming acoustic backbone (<strong>Talker</strong>), bridging them via continuous hidden states for semantic and prosodic context (Chapters 4, 11 &amp; 13).</p>
+<p>Paradigm E has become the dominant industrial omni-modal design, represented by Qwen2.5/3/3.5-Omni, Freeze-Omni, LLaMA-Omni 2, MinMo, and the on-device 9B full-duplex MiniCPM-o 4.5. It decouples a multimodal reasoning backbone (<strong>Thinker</strong>) from a streaming acoustic backbone (<strong>Talker</strong>), bridging them via continuous hidden states for semantic and prosodic context (Chapters 6, 11 &amp; 13).</p>
 <ul>
 <li><strong>Contract &amp; strengths</strong>: Decoupling or freezing the text backbone (as in Freeze-Omni) nearly eliminates Voice Tax; paired with a causal vocoder (such as Qwen3-Omni's Code2Wav), it delivers 210–250 ms cold-start streaming and supports L1 sidecar or L2 time-division-multiplexed full-duplex control.</li>
 <li><strong>Failure boundary</strong>: Serving must manage dual KV caches and cross-module scheduling, complicating memory and batching; if interrupted speech progress from Talker is not written back to Thinker, dialogue state drifts.</li>
 </ul>
 <p><strong>Paradigm F: Tokenizer-Free Continuous Latent &amp; Non-AR / Discrete Diffusion Models</strong></p>
-<p>Paradigm F breaks either discrete quantization or strict left-to-right frame autoregression. Continuous approaches predict Mel spectrograms or continuous autoencoder patches either autoregressively or via whole-utterance or local flow matching (MELLE, SALAD, DiTAR, F5-TTS, Kyutai CALM, VibeVoice, VoxCPM2; Chapters 6 &amp; 16), while discrete diffusion LMs recover audio or text via few-step parallel denoising (MaskGCT, DIFFA-2, Whisper-LLaDA, LLaDA-TTS; Chapter 16).</p>
+<p>Paradigm F breaks either discrete quantization or strict left-to-right frame autoregression. Continuous approaches predict Mel spectrograms or continuous autoencoder patches either autoregressively or via whole-utterance or local flow matching (MELLE, SALAD, DiTAR, F5-TTS, Kyutai CALM, VibeVoice, VoxCPM2; Chapters 5 &amp; 16), while discrete diffusion LMs recover audio or text via few-step parallel denoising (MaskGCT, DIFFA-2, Whisper-LLaDA, LLaDA-TTS; Chapter 16).</p>
 <ul>
 <li><strong>Contract &amp; strengths</strong>: Continuous models eliminate quantization distortion and shrink sequence lengths through patching; bidirectional diffusion leverages both past and future context natively for seamless local audio editing and parallel decoding.</li>
 <li><strong>Failure boundary</strong>: Whole-utterance non-AR and global diffusion typically require specifying total length upfront, complicating open-ended streaming dialogue (mitigated via chunked flow matching or block diffusion); iterative denoising also raises per-chunk compute latency.</li>
@@ -1466,12 +1465,12 @@ window.MathJax = {
 </tr>
 <tr>
 <td><strong>Owning Chapters</strong></td>
-<td>Chapters 5, 6, 12</td>
+<td>Chapters 4, 5, 12</td>
 <td>Chapters 2, 7</td>
-<td>Chapters 3, 4</td>
-<td>Chapters 4, 11</td>
-<td>Chapters 4, 11, 13</td>
-<td>Chapters 6, 16</td>
+<td>Chapters 3, 6</td>
+<td>Chapters 6, 11</td>
+<td>Chapters 6, 11, 13</td>
+<td>Chapters 5, 16</td>
 </tr>
 </tbody>
 </table></div>
@@ -1586,7 +1585,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 <ol>
 <li><strong>Panel (a) two classic text-vs.-speech cliffs</strong>: On <strong>VERA Competition Math</strong>, accuracy plunges from blue $74.8\%$ to hatched red $6.1\%$ (<strong>$-68.7\ \mathrm{pp}$</strong>), with the gold dotted line marking the <strong>VERA low-latency streaming base ($\approx 10\%$)</strong>; on <strong>Big-Bench Audio</strong>, GPT-4o (2024 baseline) still drops from $92.0\%$ to $66.0\%$ (<strong>$-26.0\ \mathrm{pp}$</strong>).</li>
 <li><strong>Panel (b) isolating the second "speaking tax" (S2T → S2S)</strong>: Switching only the output from text (green) to speech (hatched tan) on Big-Bench Audio drops <code>MiMo-Audio 7B</code> from <code>72.9%</code> to <code>60.2%</code> (<code>-12.7 pp</code>), <code>Kimi-Audio 7B</code> by <code>-8.4 pp</code>, <code>Step-Audio 2-mini-7B</code> by <code>-3.4 pp</code>, and <code>Gemini 2.5 Flash</code> by <code>-3.0 pp</code>, whereas decoupled Thinker–Talker <code>Qwen2.5 Omni-7B</code> (<code>54.2% → 53.6%</code>) loses only <strong><code>-0.6 pp</code></strong>!</li>
-<li><strong>Connect §1.4.3 and <a class="fig-ref" href="#fig-8">Figure 8</a></strong>: In the XOR example the transcript loses $81.13\%$ of the mutual information about intent. On a separate evaluation, voice models pay a $26\text{–}69\ \mathrm{pp}$ Voice Tax on deep logic—resolving this tension drives Chapters 4, 7, 9, and 10.</li>
+<li><strong>Connect §1.4.3 and <a class="fig-ref" href="#fig-8">Figure 8</a></strong>: In the XOR example the transcript loses $81.13\%$ of the mutual information about intent. On a separate evaluation, voice models pay a $26\text{–}69\ \mathrm{pp}$ Voice Tax on deep logic—resolving this tension drives Chapters 6, 7, 9, and 10.</li>
 </ol>
 <p>Four mitigation strategies have emerged in response: decoupled or frozen Thinker–Talker backbones (Qwen3-Omni, Freeze-Omni), Inner Monologue and text-interleaved scaffolding (Moshi, GLM-4-Voice), representation- and behavior-level audio RL—such as TARS (<code>arXiv:2601.05543</code>), R1-AQA, and Audio-Reasoner (Chapters 7 &amp; 10)—and fast/slow dual-speed asynchronous reasoning (fast conversational acknowledgment paired with background slow thinking; Chapter 12).</p>
 <blockquote>
@@ -1613,7 +1612,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>CER / MER</code></strong> ($\downarrow$, <code>%</code>)</td>
-<td style="text-align: left;">Character Error Rate (CJK without word spaces) and Mixed Error Rate (CJK characters + English whole words for code-switching, Ch. 5 <code>§5.2.5</code>)</td>
+<td style="text-align: left;">Character Error Rate (CJK without word spaces) and Mixed Error Rate (CJK characters + English whole words for code-switching, Ch. 4 <code>§4.2.5</code>)</td>
 <td style="text-align: left;">Clean Mandarin <code>&lt; 2%–4%</code></td>
 <td style="text-align: left;">Applying space-delimited <code>WER</code> to Chinese or intra-sentence Mandarin–English code-switching distorts error accounting</td>
 </tr>
@@ -2074,10 +2073,10 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 <li><strong>Xiaomi MiMo Core Team, Zhang, D., Wang, G., et al.</strong> (2025). <em>MiMo-Audio: Audio Language Models are Few-Shot Learners</em>. <code>arXiv:2512.23808</code>.</li>
 </ol>
     </div>
-    <nav class="pager" aria-label="Chapter Pagination"><a href="00_math-foundations.html">← Chapter 0: Math, Signal &amp; Deep Learning Foundations</a><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors →</a></nav>
+    <nav class="pager" aria-label="Chapter Pagination"><a href="00_math-foundations.html">← Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4d011fa3ada9</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>3cdbf1bf7d35</code></div>
     </footer>
   </main>
   </div>

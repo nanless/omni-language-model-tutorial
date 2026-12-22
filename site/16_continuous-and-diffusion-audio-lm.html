@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="a8cc62fd3719">
+<meta name="tutorial-source-digest" content="4d2739a44eb6">
 <title>第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -771,28 +771,28 @@ window.MathJax = {
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
-<div class="nav-part">导读与预备</div><ul class="nav-list">
+<div class="nav-part">第 0 部分 · 零 GPU 入门与全景导览</div><ul class="nav-list">
 <li><a href="index.html">导读与导航</a>
 </li>
-<li><a href="00a_quickstart.html">入门前哨 · 15 分钟零 GPU 上手</a>
-</li>
-<li><a href="00_math-foundations.html">第 0 章 · 全书数学、信号与深度学习预备</a>
+<li><a href="00a_quickstart.html">入门前哨 · 15 分钟零 GPU 听觉与延迟体验</a>
 </li>
 </ul>
-<div class="nav-part">第一部分 · 底层原理与核心架构</div><ul class="nav-list">
-<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：问题定义与六大范式</a>
+<div class="nav-part">第一部分 · 信号数学基石、问题定义与音频表征</div><ul class="nav-list">
+<li><a href="00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a>
+</li>
+<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a>
 </li>
 <li><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
 </li>
 <li><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
 </li>
-<li><a href="04_multistream-omni-architectures.html">第 4 章 · 多流自回归与全模态主干架构</a>
-</li>
 </ul>
-<div class="nav-part">第二部分 · 核心任务体系</div><ul class="nav-list">
-<li><a href="05_asr-translation-speaker.html">第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+<div class="nav-part">第二部分 · 单流听觉与发声能力到全模态多流主干</div><ul class="nav-list">
+<li><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
 </li>
-<li><a href="06_tts-speech-generation.html">第 6 章 · 语音合成、零样本克隆与对话式发声</a>
+<li><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>
+</li>
+<li><a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>
 </li>
 <li><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
 </li>
@@ -833,7 +833,7 @@ window.MathJax = {
 <li><a href="#sec-16-3-1">16.3.1 吸收态 [MASK] 前向加噪、余弦调度与并行置信度重掩码</a></li>
 <li><a href="#sec-16-3-2">16.3.2 块扩散流式 KV 缓存与三大旗舰：DIFFA-2、LLaDA-TTS 与 Omni-Diffusion</a></li>
 <li><a href="#sec-16-3-3">16.3.3 VRPO：离散扩散对偶 ELBO 方差缩减偏好优化</a></li>
-<li><a href="#sec-16-3-4">16.3.4 跨路线应用汇总：连续流匹配 vs. 离散扩散在语音编辑与声音转换中的分工（衔接第 6 章 §6.4.3）</a></li>
+<li><a href="#sec-16-3-4">16.3.4 跨路线应用汇总：连续流匹配 vs. 离散扩散在语音编辑与声音转换中的分工（衔接第 5 章 §5.4.3）</a></li>
 <li><a href="#sec-16-3-5">16.3.5 离散扩散与块扩散路线的失效边界</a></li>
 <li><a href="#sec-16-4">16.4 [★★ 进阶选读] 连续时间吸收态 ELBO 似然界与 $\sigma$-VAE 暴露偏差稳定性分析</a></li>
 <li><a href="#sec-16-4-1">16.4.1 连续时间吸收态 ELBO 的精确紧性与调度不变性（→ 附录 C §22.2）</a></li>
@@ -884,7 +884,6 @@ window.MathJax = {
   <div class="page-col">
   <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><a class="topnav-link" href="index.html#course-three-tracks"><span>三轨入口</span></a><a class="topnav-link" href="00a_quickstart.html"><span>15min 上手</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="实战研究手册菜单"><span>实战手册 (HB-00–07)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">源码与 GPU 复现研究手册总索引</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="免安装浏览器实验室菜单"><span>浏览器实验 (Lab 1–6)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel 谱与 RVQ 比特率失真实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">多流延迟模式与 3D TMRoPE 时空同步实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM 流匹配、CFG 与少步蒸馏实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">全双工打断、回馈词与 V2V 延迟瀑布实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">异构量化、显存预算与 FOA 空间坍缩实验室</span></a></div></details><a class="topnav-link" href="../docs/glossary.md"><span>术语表</span></a></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索 (快捷键 / 或 Ctrl+K)" aria-haspopup="dialog"><span>全文搜索</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/16_continuous-and-diffusion-audio-lm.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
-    
     <nav class="breadcrumb" aria-label="当前位置">
       <span><a href="index.html">首页</a> / 第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</span>
       <span class="lang-pill">
@@ -901,7 +900,7 @@ window.MathJax = {
 <p>本章作为前沿扩展专题 Ⅱ，系统剖析第 1 章确立的<strong>范式 F（Paradigm F）</strong>，从两个正交维度突破上述束缚。第一条路线取消离散量化瓶颈，让语言模型直接预测连续声学潜向量，代表系统为 <strong>MELLE、Kyutai CALM / Pocket-TTS、Microsoft VibeVoice 与 OpenBMB VoxCPM2</strong>。</p>
 <p>第二条路线则把自回归主干替换为双向<strong>吸收掩码离散扩散模型（MDM / dLLM）</strong>，代表系统包括 <strong>DIFFA / DIFFA-2、LLaDA-TTS 与 Omni-Diffusion</strong>。围绕该路线，本章还将深入剖析降低流式首包延迟的<strong>块扩散（Block Diffusion）</strong>与扩散偏好对齐算法 <strong>VRPO</strong>。</p>
 <blockquote>
-<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 3（Gate 3）</strong>，默认读者已掌握第 0 章的高斯似然与 KL 散度，第 3 章的 RVQ/FSQ 编解码器，<a href="06_tts-speech-generation.html#sec-6-2">第 6 章 §6.2</a> 的连续流匹配（OT-CFM）及流式与掩码 TTS，第 10 章的离线偏好优化 DPO，以及第 13 章的少步流蒸馏思想。正文采用双轨编排：<strong>§16.1～§16.3</strong> 为核心主干，首遍阅读可跳过标有 [★★ 进阶选读] 的 <strong>§16.4</strong>。本章系统归口 <strong>MELLE、CALM/Pocket-TTS、VibeVoice、VoxCPM2、DIFFA/DIFFA-2、LLaDA-TTS、Omni-Diffusion 与 VRPO</strong>；连续时间吸收态 ELBO 的完整测度与生成器证明见<a href="22_appendix-advanced-math.html#sec-22-2">附录 C §22.2</a>。全部 14 道零 GPU 纯 NumPy 实验位于 <a href="../codes/chapters/ch16/chapter16_experiments.py"><code>chapter16_experiments.py</code></a>，配套 6 段确定性试听音频由 <a href="../codes/chapters/ch16/examples/generate_ch16_audio.py"><code>generate_ch16_audio.py</code></a> 生成。</p>
+<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 3（Gate 3）</strong>，默认读者已掌握第 0 章的高斯似然与 KL 散度，第 3 章的 RVQ/FSQ 编解码器，<a href="05_tts-speech-generation.html#sec-5-2">第 5 章 §5.2</a> 的连续流匹配（OT-CFM）及流式与掩码 TTS，第 10 章的离线偏好优化 DPO，以及第 13 章的少步流蒸馏思想。正文采用双轨编排：<strong>§16.1～§16.3</strong> 为核心主干，首遍阅读可跳过标有 [★★ 进阶选读] 的 <strong>§16.4</strong>。本章系统归口 <strong>MELLE、CALM/Pocket-TTS、VibeVoice、VoxCPM2、DIFFA/DIFFA-2、LLaDA-TTS、Omni-Diffusion 与 VRPO</strong>；连续时间吸收态 ELBO 的完整测度与生成器证明见<a href="22_appendix-advanced-math.html#sec-22-2">附录 C §22.2</a>。全部 14 道零 GPU 纯 NumPy 实验位于 <a href="../codes/chapters/ch16/chapter16_experiments.py"><code>chapter16_experiments.py</code></a>，配套 6 段确定性试听音频由 <a href="../codes/chapters/ch16/examples/generate_ch16_audio.py"><code>generate_ch16_audio.py</code></a> 生成。</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（阅读轨道 / 建议覆盖范围）"><table>
 <thead>
@@ -966,7 +965,7 @@ window.MathJax = {
 <h3 id="sec-16-1-1">16.1.1 物理与信息论直觉：离散音频 Tokenizer 的三重结构性代价</h3>
 <p>把声波压成离散 token，就像把一幅油画强行转成有限色板的马赛克拼图。只要格子够密、色板够大，远看依然栩栩如生；可一旦为了迎合语言模型的上下文窗口而缩减帧率与码本数，三类根植于离散化本身的代价便会同时显现。</p>
 <p>第一重代价是<strong>不可逆的速率-失真量化天花板</strong>。任何以帧率 $f_r$ 和 $Q$ 层码本（每层词表 $V_q$）工作的离散编解码器，其每帧信息容量被严格锁死在 $\sum_{q=1}^{Q}\log_2 V_q$ 比特以内。单码本超低码率方案如第 3 章的 $12.5\ \mathrm{Hz}$、$175\ \mathrm{bps}$ 语音 token，虽便于文本对齐，却丢弃了细腻气声、混响空间感、叠音与高频擦音，迫使声码器凭空补全声学细节。</p>
-<p>第二重代价是<strong>多码本展开带来的延迟与显存带宽墙</strong>。为冲破单码本音质天花板，工程上通常把码本叠到 $Q = 8$ 或 $Q = 16$ 层。然而这立刻把难题抛回语言模型侧：若将 $Q$ 层展平为一维序列，上下文长度直接膨胀 $Q$ 倍，自注意力算力暴涨 $Q^2$ 倍；若采用第 4 章的延迟模式（Delay Pattern），则至少引入 $Q - 1$ 帧固有延迟；若引入深度变换器（Depth Transformer）或多 token 预测模块（MTP），则每帧必须串联多次小矩阵访存，在低批量推理下受困于显存带宽瓶颈。</p>
+<p>第二重代价是<strong>多码本展开带来的延迟与显存带宽墙</strong>。为冲破单码本音质天花板，工程上通常把码本叠到 $Q = 8$ 或 $Q = 16$ 层。然而这立刻把难题抛回语言模型侧：若将 $Q$ 层展平为一维序列，上下文长度直接膨胀 $Q$ 倍，自注意力算力暴涨 $Q^2$ 倍；若采用第 6 章的延迟模式（Delay Pattern），则至少引入 $Q - 1$ 帧固有延迟；若引入深度变换器（Depth Transformer）或多 token 预测模块（MTP），则每帧必须串联多次小矩阵访存，在低批量推理下受困于显存带宽瓶颈。</p>
 <p>第三重代价是<strong>语义与声学的内生张力及码本坍缩</strong>。离散编码器在训练期常依赖直通估计器（STE）跨越不可微的最近邻查找，极易出现死码与梯度方向偏差；即便借助 Mimi 的 Split-RVQ 并行分支或 FSQ 隐式格点（详见第 3 章 §3.2～§3.3），离散 token 仍强制把连续平滑的基频与共振峰演化切碎为硬跳变索引，放大了细微韵律与声调的表达损耗。</p>
 <p>下面通过一个极简手算例直观比较连续潜空间与离散多码本的账本（对应实验 <code>E16-01</code>）。考虑 $24\ \mathrm{kHz}$ 语音、$12.5\ \mathrm{Hz}$ 帧率（每帧 $80\ \mathrm{ms}$，压缩比 $1{,}920\times$）的一段 $10\ \mathrm{s}$ 语音（共 $125$ 帧）：</p>
 <ol>
@@ -1012,7 +1011,7 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 <li><strong>路线 F-A（无 Tokenizer 连续潜空间自回归与局域扩散）</strong>：保留因果主干对可变时长与流式输出的天然亲和，但彻底移除离散 VQ/RVQ 瓶颈，改为由主干隐状态 $\mathbf{h}_t$ 驱动连续分布采样头——包括变分高斯头（MELLE）、1 步拉格朗日自蒸馏流映射头（CALM / Pocket-TTS）、逐 token 扩散头（SALAD / VibeVoice）以及局域块流匹配头（DiTAR / VoxCPM2）。</li>
 <li><strong>路线 F-B（吸收掩码离散扩散音频与全模态语言模型）</strong>：改变序列生成范式本身，将单向因果注意力改为双向自注意力，在扩散连续时间 $\tau \in [0, 1]$ 上把目标 token 逐步替换为吸收态 <code>[MASK]</code>，推理时在固定步数 $S \ll L$ 内并行解蔽并迭代重掩码。代表模型涵盖理解型 <strong>DIFFA / DIFFA-2</strong>、语音合成与零样本编辑统一的 <strong>LLaDA-TTS</strong>，以及首个文本/语音/图像统一离散扩散全模态模型 <strong>Omni-Diffusion</strong>。</li>
 </ul>
-<p>下表将范式 F 两条路线与前文详述的范式 C、D、E 放在同一坐标系中对比（范式 C/D/E 细节见第 4 章）：</p>
+<p>下表将范式 F 两条路线与前文详述的范式 C、D、E 放在同一坐标系中对比（范式 C/D/E 细节见第 6 章）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（维度 / 范式 C/D（单流/多流离散 AR））"><table>
 <thead>
 <tr>
@@ -1686,8 +1685,8 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <li><strong>右图 (b)</strong> 从 2 秒开始。目标音频含 $L$ 帧，帧率为 12.5 Hz。全序列首包预算为 $32[4+0.0004(32+L)^2]$ ms。取 43 帧即 3.44 秒时恰为 200 ms，取 4 秒时已达 214.07 ms。这两个中间时长由公式换算，图中只画离散采样点。</li>
 <li><strong>盯紧绿色水平线（块扩散 <code>17.2 ms</code>）</strong>：凭借块间因果 KV 缓存，块扩散首包延迟完全不随总时长增长——在 <strong><code>10.24 s</code></strong> 音频上快 <strong><code>26.4×</code></strong>，在 <strong><code>30 s</code></strong> 长音频上快 <strong><code>130×</code></strong>，恒定稳守 <strong><code>200 ms</code> 实时线</strong>之下，逼近纯因果 AR 基线（<code>4.0 ms</code>）。</li>
 </ol>
-<h3 id="sec-16-3-4">16.3.4 跨路线应用汇总：连续流匹配 vs. 离散扩散在语音编辑与声音转换中的分工（衔接第 6 章 §6.4.3）</h3>
-<p>局部语音编辑（增、删、替、风格改写）与零样本声音转换（Voice Conversion, VC）既需要<strong>路线 F-A 连续流匹配</strong>的细粒度音色重建，也受益于<strong>路线 F-B 双向离散扩散</strong>的原位双侧上下文冻结填空。本节将两类路线放进同一张选型总账，并与<a href="06_tts-speech-generation.html#sec-6-4-3">第 6 章四象限 TTS 谱系及 §6.4.3</a>（<code>VoiceCraft</code>、<code>SSR-Speech</code>、<code>FreeVC</code>、<code>OpenVoice</code>）及<a href="08_music-sfx-av-generation.html#sec-8-4">第 8 章 §8.4</a>衔接。</p>
+<h3 id="sec-16-3-4">16.3.4 跨路线应用汇总：连续流匹配 vs. 离散扩散在语音编辑与声音转换中的分工（衔接第 5 章 §5.4.3）</h3>
+<p>局部语音编辑（增、删、替、风格改写）与零样本声音转换（Voice Conversion, VC）既需要<strong>路线 F-A 连续流匹配</strong>的细粒度音色重建，也受益于<strong>路线 F-B 双向离散扩散</strong>的原位双侧上下文冻结填空。本节将两类路线放进同一张选型总账，并与<a href="05_tts-speech-generation.html#sec-5-4-3">第 5 章四象限 TTS 谱系及 §5.4.3</a>（<code>VoiceCraft</code>、<code>SSR-Speech</code>、<code>FreeVC</code>、<code>OpenVoice</code>）及<a href="08_music-sfx-av-generation.html#sec-8-4">第 8 章 §8.4</a>衔接。</p>
 <p>下表以单一权威总账收束 2023～2026 年最具工程代表性的八大语音编辑与声音转换系统，涵盖免训练近邻检索、流匹配/扩散转换、迭代指令编辑与终身发音适配四类范式：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（系统与核验 arXiv / 开源与许可风险）"><table>
 <thead>
@@ -1749,7 +1748,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </tr>
 </tbody>
 </table></div>
-<p>将此表与 §16.3.2 的 <strong>LLaDA-TTS</strong>（<code>arXiv:2603.26364</code>，借助内部对齐头加双向边界裕量实现免重训零样本词级填空）及<a href="06_tts-speech-generation.html#sec-6-4-3">第 6 章 §6.4.3</a> 的因果重排方案合并对照，工程选型脉络清晰可循。</p>
+<p>将此表与 §16.3.2 的 <strong>LLaDA-TTS</strong>（<code>arXiv:2603.26364</code>，借助内部对齐头加双向边界裕量实现免重训零样本词级填空）及<a href="05_tts-speech-generation.html#sec-5-4-3">第 5 章 §5.4.3</a> 的因果重排方案合并对照，工程选型脉络清晰可循。</p>
 <p>需直接开箱的宽松许可商用声音转换优先 <strong>kNN-VC（MIT）</strong>；若选用 <strong>Vevo</strong>（Amphion <strong>MIT</strong> 代码），则须避开其继承 Emilia <strong><code>CC-BY-NC-4.0</code></strong>（<code>L05</code>）的公开预训练权重，并在洁净合规语料上重新训练，同时严守 <strong>Seed-VC</strong> 的 <strong><code>GPL-3.0</code> <code>strong_copyleft</code></strong>（<code>L23</code>）合规边界；需多轮情感与副语言精修优先 <strong>Step-Audio-EditX（Apache-2.0）</strong>；需双侧无缝字词替换则启用 <strong>LLaDA-TTS</strong> 或 <strong>FluentEditor2</strong>；完整许可审计见<a href="14_evaluation-benchmarks-selection.html#sec-14-5-2">第 14 章 §14.5.2</a>与 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §3.3</code></a>。</p>
 <h3 id="sec-16-3-5">16.3.5 离散扩散与块扩散路线的失效边界</h3>
 <blockquote>
@@ -2474,7 +2473,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     <nav class="pager" aria-label="章节翻页"><a href="15_spatial-array-enhancement-bridge.html">← 第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a><a href="17_safety-watermarking-privacy.html">第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>a8cc62fd3719</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4d2739a44eb6</code></div>
     </footer>
   </main>
   </div>

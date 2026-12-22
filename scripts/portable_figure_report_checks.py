@@ -573,7 +573,7 @@ _quickstart_kernel_matches_pinned_ast = _quickstart_module_matches_pinned_ast
 
 
 _PRE_PHASE2_BOOK_MANIFEST_SHA256 = "935ddf0be75cec661ca4dee67a632e3cfb137533fa92307b0f641580cbfc35c6"
-_PINNED_BOOK_MANIFEST_ASR_SLICE_SHA256 = "04d52f07d74edee7a66d4c3fa593a044cb313dff941e6bb016d625e338fe4339"
+_PINNED_BOOK_MANIFEST_ASR_SLICE_SHA256 = "799a56e1e5e80bb60ab3ed792a1787b4519e431592acf49165920b8f34a6ebe3"
 _VALID_MANIFEST_CODE_PKG_RE = re.compile(r"^(?:ch[0-9]{2}|appendix_[abc])$")
 
 
@@ -623,10 +623,21 @@ def _book_manifest_matches_pinned_asr_slice(path: Path) -> bool:
             if repo_root is not None and (repo_root / "codes" / "chapters").is_dir():
                 if not (repo_root / "codes" / "chapters" / pkg).is_dir():
                     return False
+    figures = manifest.get("figures")
+    if not isinstance(figures, list) or not figures:
+        return False
+    projected_figures: list[dict[str, object]] = []
+    for fig in figures:
+        if type(fig) is not dict:
+            return False
+        fchap = fig.get("chapter")
+        if type(fchap) is not str or fchap not in seen_files:
+            return False
+        projected_figures.append({k: v for k, v in fig.items() if k != "chapter"})
     slice_obj = {
         "denylisted_arxiv_ids": manifest.get("denylisted_arxiv_ids"),
         "retired_acronyms": manifest.get("retired_acronyms"),
-        "figures": manifest.get("figures"),
+        "figures": projected_figures,
     }
     slice_bytes = json.dumps(slice_obj, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(slice_bytes).hexdigest() == _PINNED_BOOK_MANIFEST_ASR_SLICE_SHA256

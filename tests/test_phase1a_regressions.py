@@ -116,7 +116,7 @@ class TestPhase1AEntryPromises(unittest.TestCase):
 
     def test_readme_ch3_to_6_enum_order_and_ch13_ch16_sec_6_2_links(self) -> None:
         readme_zh = _read_utf8("README.md")
-        self.assertIn("（量化、延迟模式、CTC 与流匹配）", readme_zh)
+        self.assertIn("（量化、CTC、流匹配与延迟模式）", readme_zh)
         for rel in (
             "chapters/13_streaming-serving-edge.md",
             "chapters_en/13_streaming-serving-edge.md",
@@ -124,7 +124,7 @@ class TestPhase1AEntryPromises(unittest.TestCase):
             "chapters_en/16_continuous-and-diffusion-audio-lm.md",
         ):
             header = "\n".join(_read_utf8(rel).splitlines()[:25])
-            self.assertIn("06_tts-speech-generation.md#sec-6-2", header, rel)
+            self.assertIn("05_tts-speech-generation.md#sec-5-2", header, rel)
 
 
 class TestPhase1AGlossaryAndAnchors(unittest.TestCase):

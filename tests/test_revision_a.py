@@ -35,7 +35,9 @@ def check_audio_rows(text):
         label, target = re.search(r"`(ch\d+)[^`]*`\]\(../codes/chapters/(ch\d+)/audio", links).groups()
         book_ref = re.search(r"\((\d+)_", links)[1]
         manifest = json.loads((ROOT / "codes/chapters" / target / "audio/MANIFEST.json").read_text())
-        if not (key == label == target == manifest["chapter"] == "ch" + book_ref):
+        from scripts.manifest_utils import chapter_by_id, load_manifest
+        expected_pkg = chapter_by_id(key, load_manifest()).get("code_pkg", key)
+        if not (key == "ch" + book_ref and label == target == manifest["chapter"] == expected_pkg):
             raise ValueError(row)
         if len(manifest["files"]) != int(count) or key in keys:
             raise ValueError(row)

@@ -64,8 +64,8 @@
       "html": "index.html",
       "title_zh": "导读与导航",
       "title_en": "Overview & Navigation",
-      "part_zh": "导读与预备",
-      "part_en": "Overview & Foundations",
+      "part_zh": "第 0 部分 · 零 GPU 入门与全景导览",
+      "part_en": "Part 0: Zero-GPU Entry & Panoramic Navigation",
       "difficulty": "入门",
       "gate": "None",
       "authored": true,
@@ -76,10 +76,10 @@
       "topic_no": 0,
       "file": "00a_quickstart.md",
       "html": "00a_quickstart.html",
-      "title_zh": "入门前哨 · 15 分钟零 GPU 上手",
-      "title_en": "Quickstart: 15-Minute Zero-GPU Lab",
-      "part_zh": "导读与预备",
-      "part_en": "Overview & Foundations",
+      "title_zh": "入门前哨 · 15 分钟零 GPU 听觉与延迟体验",
+      "title_en": "Quickstart: 15-Minute Zero-GPU Acoustic & Latency Lab",
+      "part_zh": "第 0 部分 · 零 GPU 入门与全景导览",
+      "part_en": "Part 0: Zero-GPU Entry & Panoramic Navigation",
       "difficulty": "入门",
       "gate": "None",
       "authored": true,
@@ -90,10 +90,10 @@
       "topic_no": 0,
       "file": "00_math-foundations.md",
       "html": "00_math-foundations.html",
-      "title_zh": "第 0 章 · 全书数学、信号与深度学习预备",
-      "title_en": "Chapter 0: Math, Signal & Deep Learning Foundations",
-      "part_zh": "导读与预备",
-      "part_en": "Overview & Foundations",
+      "title_zh": "第 0 章 · 声音信号、信息论与序列注意力按需基石",
+      "title_en": "Chapter 0: Just-in-Time Signal, Information & Attention Foundations",
+      "part_zh": "第一部分 · 信号数学基石、问题定义与音频表征",
+      "part_en": "Part I: Foundations, Problem Definition & Audio Representations",
       "difficulty": "入门→进阶",
       "gate": "Gate 1A→1B",
       "authored": true,
@@ -104,10 +104,10 @@
       "topic_no": 1,
       "file": "01_problem-definition.md",
       "html": "01_problem-definition.html",
-      "title_zh": "第 1 章 · 从波形到全模态智能：问题定义与六大范式",
+      "title_zh": "第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式",
       "title_en": "Chapter 1: Problem Definition, Rate Mismatch & Six Paradigms",
-      "part_zh": "第一部分 · 底层原理与核心架构",
-      "part_en": "Part I · Core Principles & Architectures",
+      "part_zh": "第一部分 · 信号数学基石、问题定义与音频表征",
+      "part_en": "Part I: Foundations, Problem Definition & Audio Representations",
       "difficulty": "入门",
       "gate": "Gate 1A",
       "authored": true,
@@ -120,8 +120,8 @@
       "html": "02_acoustic-frontends-ssl.html",
       "title_zh": "第 2 章 · 听觉前端、自监督编码器与跨模态投影",
       "title_en": "Chapter 2: Acoustic Front-Ends, SSL Encoders & Projectors",
-      "part_zh": "第一部分 · 底层原理与核心架构",
-      "part_en": "Part I · Core Principles & Architectures",
+      "part_zh": "第一部分 · 信号数学基石、问题定义与音频表征",
+      "part_en": "Part I: Foundations, Problem Definition & Audio Representations",
       "difficulty": "入门→进阶",
       "gate": "Gate 1B",
       "authored": true,
@@ -134,8 +134,8 @@
       "html": "03_neural-codecs-tokenizers.html",
       "title_zh": "第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器",
       "title_en": "Chapter 3: Neural Audio Codecs, Tokenizers & Streaming Vocoders",
-      "part_zh": "第一部分 · 底层原理与核心架构",
-      "part_en": "Part I · Core Principles & Architectures",
+      "part_zh": "第一部分 · 信号数学基石、问题定义与音频表征",
+      "part_en": "Part I: Foundations, Problem Definition & Audio Representations",
       "difficulty": "进阶",
       "gate": "Gate 2a",
       "authored": true,
@@ -144,44 +144,44 @@
     {
       "id": "ch04",
       "topic_no": 4,
-      "file": "04_multistream-omni-architectures.md",
-      "html": "04_multistream-omni-architectures.html",
-      "title_zh": "第 4 章 · 多流自回归与全模态主干架构",
-      "title_en": "Chapter 4: Multi-Stream Autoregressive & Omni Architectures",
-      "part_zh": "第一部分 · 底层原理与核心架构",
-      "part_en": "Part I · Core Principles & Architectures",
-      "difficulty": "进阶→较难",
-      "gate": "Gate 2b",
-      "authored": true,
-      "code_pkg": "ch04"
-    },
-    {
-      "id": "ch05",
-      "topic_no": 5,
-      "file": "05_asr-translation-speaker.md",
-      "html": "05_asr-translation-speaker.html",
-      "title_zh": "第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能",
-      "title_en": "Chapter 5: ASR, Post-ASR Text, Simultaneous Translation & Speaker Intelligence",
-      "part_zh": "第二部分 · 核心任务体系",
-      "part_en": "Part II · Core Speech & Audio Tasks",
+      "file": "04_asr-translation-speaker.md",
+      "html": "04_asr-translation-speaker.html",
+      "title_zh": "第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能",
+      "title_en": "Chapter 4: ASR, Post-ASR Text, Simultaneous Translation & Speaker Intelligence",
+      "part_zh": "第二部分 · 单流听觉与发声能力到全模态多流主干",
+      "part_en": "Part II: Single-Stream Listen & Speak to Unified Omni Backbone",
       "difficulty": "进阶",
       "gate": "Gate 2b",
       "authored": true,
       "code_pkg": "ch05"
     },
     {
-      "id": "ch06",
-      "topic_no": 6,
-      "file": "06_tts-speech-generation.md",
-      "html": "06_tts-speech-generation.html",
-      "title_zh": "第 6 章 · 语音合成、零样本克隆与对话式发声",
-      "title_en": "Chapter 6: Text-to-Speech, Voice Cloning & Conversational Generation",
-      "part_zh": "第二部分 · 核心任务体系",
-      "part_en": "Part II · Core Speech & Audio Tasks",
+      "id": "ch05",
+      "topic_no": 5,
+      "file": "05_tts-speech-generation.md",
+      "html": "05_tts-speech-generation.html",
+      "title_zh": "第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声",
+      "title_en": "Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching & Conversational Generation",
+      "part_zh": "第二部分 · 单流听觉与发声能力到全模态多流主干",
+      "part_en": "Part II: Single-Stream Listen & Speak to Unified Omni Backbone",
       "difficulty": "进阶",
       "gate": "Gate 2b",
       "authored": true,
       "code_pkg": "ch06"
+    },
+    {
+      "id": "ch06",
+      "topic_no": 6,
+      "file": "06_multistream-omni-architectures.md",
+      "html": "06_multistream-omni-architectures.html",
+      "title_zh": "第 6 章 · 多流自回归与统一全模态主干架构",
+      "title_en": "Chapter 6: Multi-Stream Autoregressive & Unified Omni Architectures",
+      "part_zh": "第二部分 · 单流听觉与发声能力到全模态多流主干",
+      "part_en": "Part II: Single-Stream Listen & Speak to Unified Omni Backbone",
+      "difficulty": "进阶→较难",
+      "gate": "Gate 2b",
+      "authored": true,
+      "code_pkg": "ch04"
     },
     {
       "id": "ch07",
@@ -190,8 +190,8 @@
       "html": "07_audio-understanding-reasoning.html",
       "title_zh": "第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性",
       "title_en": "Chapter 7: General Audio Understanding, SER, Reasoning & Interpretability",
-      "part_zh": "第二部分 · 核心任务体系",
-      "part_en": "Part II · Core Speech & Audio Tasks",
+      "part_zh": "第二部分 · 单流听觉与发声能力到全模态多流主干",
+      "part_en": "Part II: Single-Stream Listen & Speak to Unified Omni Backbone",
       "difficulty": "进阶→较难",
       "gate": "Gate 2b",
       "authored": true,
@@ -204,8 +204,8 @@
       "html": "08_music-sfx-av-generation.html",
       "title_zh": "第 8 章 · 音乐、音效、原生音视频生成与指令分离",
       "title_en": "Chapter 8: Music, SFX, Native Audio-Video Generation & Prompted Separation",
-      "part_zh": "第二部分 · 核心任务体系",
-      "part_en": "Part II · Core Speech & Audio Tasks",
+      "part_zh": "第二部分 · 单流听觉与发声能力到全模态多流主干",
+      "part_en": "Part II: Single-Stream Listen & Speak to Unified Omni Backbone",
       "difficulty": "进阶→较难",
       "gate": "Gate 2b",
       "authored": true,
@@ -662,105 +662,105 @@
       "id": "fig20",
       "file": "figures/fig20_ch04_delay_pattern_steps.png",
       "script": "scripts/make_quant_part1.py",
-      "chapter": "04_multistream-omni-architectures.md",
+      "chapter": "06_multistream-omni-architectures.md",
       "authored": true
     },
     {
       "id": "fig21",
       "file": "figures/fig21_ch04_tmrope_40ms_timeline.png",
       "script": "scripts/make_quant_part1.py",
-      "chapter": "04_multistream-omni-architectures.md",
+      "chapter": "06_multistream-omni-architectures.md",
       "authored": true
     },
     {
       "id": "fig22",
       "file": "figures/fig22_ch04_dual_kv_memory.png",
       "script": "scripts/make_quant_part1.py",
-      "chapter": "04_multistream-omni-architectures.md",
+      "chapter": "06_multistream-omni-architectures.md",
       "authored": true
     },
     {
       "id": "fig23",
       "file": "figures/fig23_ch04_moe_active_params.png",
       "script": "scripts/make_quant_part1.py",
-      "chapter": "04_multistream-omni-architectures.md",
+      "chapter": "06_multistream-omni-architectures.md",
       "authored": true
     },
     {
       "id": "fig24",
       "file": "figures/fig24_ch04_omni_model_landscape.png",
       "script": "scripts/make_quant_part1.py",
-      "chapter": "04_multistream-omni-architectures.md",
+      "chapter": "06_multistream-omni-architectures.md",
       "authored": true
     },
     {
       "id": "fig25",
       "file": "figures/fig25_ch05_ctc_vs_aed_wer.png",
       "script": "scripts/make_quant_part1.py",
-      "chapter": "05_asr-translation-speaker.md",
+      "chapter": "04_asr-translation-speaker.md",
       "authored": true
     },
     {
       "id": "fig26",
       "file": "figures/fig26_ch05_open_asr_frontier.png",
       "script": "scripts/make_quant_part1.py",
-      "chapter": "05_asr-translation-speaker.md",
+      "chapter": "04_asr-translation-speaker.md",
       "authored": true
     },
     {
       "id": "fig27",
       "file": "figures/fig27_ch05_rnnt_streaming_latency.png",
       "script": "scripts/make_quant_part1.py",
-      "chapter": "05_asr-translation-speaker.md",
+      "chapter": "04_asr-translation-speaker.md",
       "authored": true
     },
     {
       "id": "fig28",
       "file": "figures/fig28_ch05_post_asr_stabilizer.png",
       "script": "scripts/make_quant_part1.py",
-      "chapter": "05_asr-translation-speaker.md",
+      "chapter": "04_asr-translation-speaker.md",
       "authored": true
     },
     {
       "id": "fig29",
       "file": "figures/fig29_ch05_s2st_waitk_lagging.png",
       "script": "scripts/make_quant_part1.py",
-      "chapter": "05_asr-translation-speaker.md",
+      "chapter": "04_asr-translation-speaker.md",
       "authored": true
     },
     {
       "id": "fig30",
       "file": "figures/fig30_ch06_ar_tts_entropy_loop.png",
       "script": "scripts/make_quant_part1.py",
-      "chapter": "06_tts-speech-generation.md",
+      "chapter": "05_tts-speech-generation.md",
       "authored": true
     },
     {
       "id": "fig31",
       "file": "figures/fig31_ch06_otcfm_nfe_tradeoff.png",
       "script": "scripts/make_quant_part1.py",
-      "chapter": "06_tts-speech-generation.md",
+      "chapter": "05_tts-speech-generation.md",
       "authored": true
     },
     {
       "id": "fig32",
       "file": "figures/fig32_ch06_cfg_formant_overshoot.png",
       "script": "scripts/make_quant_part1.py",
-      "chapter": "06_tts-speech-generation.md",
+      "chapter": "05_tts-speech-generation.md",
       "authored": true
     },
     {
       "id": "fig33",
       "file": "figures/fig33_ch06_seed_tts_frontier.png",
       "script": "scripts/make_quant_part1.py",
-      "chapter": "06_tts-speech-generation.md",
+      "chapter": "05_tts-speech-generation.md",
       "authored": true
     },
     {
       "id": "fig34",
       "file": "figures/fig34_ch06_capt_gop_scoring.png",
       "script": "scripts/make_quant_part1.py",
-      "chapter": "06_tts-speech-generation.md",
+      "chapter": "05_tts-speech-generation.md",
       "authored": true
     },
     {
@@ -1089,7 +1089,7 @@
       "id": "fig80b",
       "file": "figures/fig80b_ch18_codeswitch_bpe_lal.png",
       "script": "scripts/make_quant_part2.py",
-      "chapter": "05_asr-translation-speaker.md",
+      "chapter": "04_asr-translation-speaker.md",
       "authored": true
     },
     {
@@ -1180,7 +1180,7 @@
       "id": "fig92",
       "file": "figures/fig92_concept_otcfm_vs_diffusion.png",
       "script": "scripts/concept_part1.py",
-      "chapter": "06_tts-speech-generation.md",
+      "chapter": "05_tts-speech-generation.md",
       "authored": true
     },
     {
@@ -1243,63 +1243,63 @@
       "id": "fig101",
       "file": "figures/fig101_concept_four_ar_patterns.png",
       "script": "scripts/concept_part1.py",
-      "chapter": "04_multistream-omni-architectures.md",
+      "chapter": "06_multistream-omni-architectures.md",
       "authored": true
     },
     {
       "id": "fig102",
       "file": "figures/fig102_concept_thinker_talker_qwen3.png",
       "script": "scripts/concept_part1.py",
-      "chapter": "04_multistream-omni-architectures.md",
+      "chapter": "06_multistream-omni-architectures.md",
       "authored": true
     },
     {
       "id": "fig103",
       "file": "figures/fig103_concept_tmrope_3d_cube.png",
       "script": "scripts/concept_part1.py",
-      "chapter": "04_multistream-omni-architectures.md",
+      "chapter": "06_multistream-omni-architectures.md",
       "authored": true
     },
     {
       "id": "fig104",
       "file": "figures/fig104_concept_llm_asr_pipeline.png",
       "script": "scripts/concept_part2.py",
-      "chapter": "05_asr-translation-speaker.md",
+      "chapter": "04_asr-translation-speaker.md",
       "authored": true
     },
     {
       "id": "fig105",
       "file": "figures/fig105_concept_rnnt_lattice_stabilizer.png",
       "script": "scripts/concept_part2.py",
-      "chapter": "05_asr-translation-speaker.md",
+      "chapter": "04_asr-translation-speaker.md",
       "authored": true
     },
     {
       "id": "fig106",
       "file": "figures/fig106_concept_sot_pit_diarization.png",
       "script": "scripts/concept_part2.py",
-      "chapter": "05_asr-translation-speaker.md",
+      "chapter": "04_asr-translation-speaker.md",
       "authored": true
     },
     {
       "id": "fig107",
       "file": "figures/fig107_concept_ar_vs_cfm_maskgct.png",
       "script": "scripts/concept_part2.py",
-      "chapter": "06_tts-speech-generation.md",
+      "chapter": "05_tts-speech-generation.md",
       "authored": true
     },
     {
       "id": "fig108",
       "file": "figures/fig108_concept_pre_tts_text_hygiene.png",
       "script": "scripts/concept_part2.py",
-      "chapter": "06_tts-speech-generation.md",
+      "chapter": "05_tts-speech-generation.md",
       "authored": true
     },
     {
       "id": "fig109",
       "file": "figures/fig109_concept_podcast_dialogue_prosody.png",
       "script": "scripts/concept_part2.py",
-      "chapter": "06_tts-speech-generation.md",
+      "chapter": "05_tts-speech-generation.md",
       "authored": true
     },
     {
@@ -1544,7 +1544,7 @@
       "id": "fig144",
       "file": "figures/fig144_concept_ctc_trellis_collapse.png",
       "script": "scripts/concept_part5.py",
-      "chapter": "05_asr-translation-speaker.md",
+      "chapter": "04_asr-translation-speaker.md",
       "authored": true
     },
     {
@@ -1558,14 +1558,14 @@
       "id": "fig146",
       "file": "figures/fig146_concept_interleaved_ar_strip.png",
       "script": "scripts/concept_part5.py",
-      "chapter": "04_multistream-omni-architectures.md",
+      "chapter": "06_multistream-omni-architectures.md",
       "authored": true
     },
     {
       "id": "fig147",
       "file": "figures/fig147_concept_masked_otcfm_sway_cfg.png",
       "script": "scripts/concept_part5.py",
-      "chapter": "06_tts-speech-generation.md",
+      "chapter": "05_tts-speech-generation.md",
       "authored": true
     },
     {
@@ -1600,7 +1600,7 @@
       "id": "fig152",
       "file": "figures/fig152_concept_hybrid_deltanet_kv_budget.png",
       "script": "scripts/concept_part5.py",
-      "chapter": "04_multistream-omni-architectures.md",
+      "chapter": "06_multistream-omni-architectures.md",
       "authored": true
     },
     {

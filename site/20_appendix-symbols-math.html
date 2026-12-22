@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="a8cc62fd3719">
+<meta name="tutorial-source-digest" content="4d2739a44eb6">
 <title>附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -771,28 +771,28 @@ window.MathJax = {
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
-<div class="nav-part">导读与预备</div><ul class="nav-list">
+<div class="nav-part">第 0 部分 · 零 GPU 入门与全景导览</div><ul class="nav-list">
 <li><a href="index.html">导读与导航</a>
 </li>
-<li><a href="00a_quickstart.html">入门前哨 · 15 分钟零 GPU 上手</a>
-</li>
-<li><a href="00_math-foundations.html">第 0 章 · 全书数学、信号与深度学习预备</a>
+<li><a href="00a_quickstart.html">入门前哨 · 15 分钟零 GPU 听觉与延迟体验</a>
 </li>
 </ul>
-<div class="nav-part">第一部分 · 底层原理与核心架构</div><ul class="nav-list">
-<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：问题定义与六大范式</a>
+<div class="nav-part">第一部分 · 信号数学基石、问题定义与音频表征</div><ul class="nav-list">
+<li><a href="00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a>
+</li>
+<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a>
 </li>
 <li><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
 </li>
 <li><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
 </li>
-<li><a href="04_multistream-omni-architectures.html">第 4 章 · 多流自回归与全模态主干架构</a>
-</li>
 </ul>
-<div class="nav-part">第二部分 · 核心任务体系</div><ul class="nav-list">
-<li><a href="05_asr-translation-speaker.html">第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+<div class="nav-part">第二部分 · 单流听觉与发声能力到全模态多流主干</div><ul class="nav-list">
+<li><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
 </li>
-<li><a href="06_tts-speech-generation.html">第 6 章 · 语音合成、零样本克隆与对话式发声</a>
+<li><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>
+</li>
+<li><a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>
 </li>
 <li><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
 </li>
@@ -878,7 +878,6 @@ window.MathJax = {
   <div class="page-col">
   <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><a class="topnav-link" href="index.html#course-three-tracks"><span>三轨入口</span></a><a class="topnav-link" href="00a_quickstart.html"><span>15min 上手</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="实战研究手册菜单"><span>实战手册 (HB-00–07)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">源码与 GPU 复现研究手册总索引</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="免安装浏览器实验室菜单"><span>浏览器实验 (Lab 1–6)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel 谱与 RVQ 比特率失真实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">多流延迟模式与 3D TMRoPE 时空同步实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM 流匹配、CFG 与少步蒸馏实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">全双工打断、回馈词与 V2V 延迟瀑布实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">异构量化、显存预算与 FOA 空间坍缩实验室</span></a></div></details><a class="topnav-link" href="../docs/glossary.md"><span>术语表</span></a></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索 (快捷键 / 或 Ctrl+K)" aria-haspopup="dialog"><span>全文搜索</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/20_appendix-symbols-math.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
-    
     <nav class="breadcrumb" aria-label="当前位置">
       <span><a href="index.html">首页</a> / 附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱</span>
       <span class="lang-pill">
@@ -1026,19 +1025,19 @@ window.MathJax = {
 <td>$T$</td>
 <td>音频帧长 vs. Softmax 温度 vs. 混响时间 vs. 文本集合</td>
 <td>$T$：音频 token 长度；$T_{\mathrm{temp}}$：采样温度；$T_g$：Gumbel 温度；$T_{\mathrm{mix}}$：混合温度；$T_{60}$：混响时间</td>
-<td>Ch 0, 4, 9, 10, 15</td>
+<td>Ch 0, 6, 9, 10, 15</td>
 </tr>
 <tr>
 <td>$w,\ W,\ \mathbf{W}$</td>
 <td>文本 token vs. STFT 窗 vs. CFG 系数 vs. 投影权重 vs. FOA 压力</td>
 <td>$w_i$：文本 token；$w_{\mathrm{win}}[n]$：窗函数；$w_{\mathrm{cfg}}$：引导权重；$\mathbf{W}$：权重矩阵；$W_{\mathrm{FOA}}$：全景声压力</td>
-<td>Ch 0, 2, 6, 8, 15</td>
+<td>Ch 0, 2, 5, 8, 15</td>
 </tr>
 <tr>
 <td>$Q,\ \mathbf{Q}$</td>
 <td>RVQ 码本层数 vs. 注意力查询矩阵 vs. 马尔可夫生成元</td>
 <td>$Q$：码本层数；$\mathbf{Q}$：注意力查询矩阵；$\mathbf{Q}_{\mathrm{abs}}$：离散扩散生成元；$\mathbf{Q}_{\mathrm{ctmc}}$：轮次生成元</td>
-<td>Ch 0, 3, 4, 11, 16, App C</td>
+<td>Ch 0, 3, 6, 11, 16, App C</td>
 </tr>
 <tr>
 <td>$B,\ b$</td>
@@ -1062,19 +1061,19 @@ window.MathJax = {
 <td>$D,\ \mathcal{D}$</td>
 <td>隐维度 vs. GAN 判别器 vs. 距离/散度 vs. WER 删除错误</td>
 <td>$d_{\mathrm{model}}$：模型维度；$\mathcal{D}_\phi$：判别器；$D_{\mathrm{KL}}$：KL 散度；$N_D$：WER 删除数；$D_{\mathrm{hop}}$：帧移时长</td>
-<td>Ch 0, 3, 5, 10, 13, 14</td>
+<td>Ch 0, 3, 4, 10, 13, 14</td>
 </tr>
 <tr>
 <td>$M,\ \mathbf{M}$</td>
 <td>梅尔谱 vs. 掩码矩阵 vs. 麦克风数 vs. 说话人数</td>
 <td>$\mathbf{M}_{\mathrm{mel}}$：梅尔谱；$\mathbf{m}_{\mathrm{bin}}$：二值掩码；$M_{\mathrm{mic}}$：阵元数；$M_{\mathrm{spk}}$：说话人数</td>
-<td>Ch 0, 2, 5, 8, 15</td>
+<td>Ch 0, 2, 4, 8, 15</td>
 </tr>
 <tr>
 <td>$f$</td>
 <td>连续频率 vs. 采样率 vs. token 帧率 vs. 语音基频</td>
 <td>$f$：频率（$\mathrm{Hz}$）；$f_s$：采样率；$f_{\mathrm{stft}}$：STFT 帧率；$f_r$：token 帧率；$f_0$：基频音高</td>
-<td>Ch 0, 1, 2, 3, 6, 19</td>
+<td>Ch 0, 1, 2, 3, 5, 19</td>
 </tr>
 <tr>
 <td>$r,\ \rho,\ s$</td>
@@ -1086,31 +1085,31 @@ window.MathJax = {
 <td>$\alpha$</td>
 <td>余弦调度信号幅值 vs. 存活概率 vs. CTC 前向变量 vs. 采样指数</td>
 <td>$\alpha_\tau,\bar{\alpha}_\tau$：扩散调度/存活率；$\alpha_t(s)$：CTC 前向概率；$\alpha_{\mathrm{cfg}}=w_{\mathrm{cfg}}-1$：偏移型引导；$\alpha_{\mathrm{mix}}=1/T_{\mathrm{mix}}$</td>
-<td>Ch 5, 6, 8, 9, 10, 16, App C</td>
+<td>Ch 4, 5, 8, 9, 10, 16, App C</td>
 </tr>
 <tr>
 <td>$H,\ \mathbf{H}$</td>
 <td>STFT 帧移 vs. 香农熵 vs. 海森矩阵 vs. 空间高度</td>
 <td>$H$：STFT 帧移采样点；$H(p)$：香农熵；$\mathbf{H}_l$：第 $l$ 层海森矩阵；$H_{\mathrm{img}}$：视频帧高</td>
-<td>Ch 0, 2, 4, 13, App C</td>
+<td>Ch 0, 2, 6, 13, App C</td>
 </tr>
 <tr>
 <td>$V,\ \mathcal{V}$</td>
 <td>码本/词表大小 vs. 注意力值矩阵 vs. 粒子速度</td>
 <td>$V_{\mathrm{txt}},V_q$：词表/码本大小；$\mathbf{V}$：注意力值矩阵；$\vec{V}$：声学粒子速度矢量</td>
-<td>Ch 0, 3, 4, 15, App C</td>
+<td>Ch 0, 3, 6, 15, App C</td>
 </tr>
 <tr>
 <td>$K,\ \mathbf{K}$</td>
 <td>卷积核宽 vs. 负样本数 vs. 迭代步数 vs. 注意力键矩阵</td>
 <td>$k_l$：第 $l$ 层卷积核宽；$K$：batch size/负例数或采样步数；$\mathbf{K}$：注意力键矩阵</td>
-<td>Ch 0, 2, 4, 7, 16, App C</td>
+<td>Ch 0, 2, 6, 7, 16, App C</td>
 </tr>
 <tr>
 <td>$u,\ \vec{u}$</td>
 <td>RNN-T 输出步 vs. 条件速度场 vs. 声源单位方向矢量</td>
 <td>$u$：RNN-T 文本标签步；$\mathbf{u}_\tau$：OT-CFM 条件速度；$\vec{u}$：三维声源单位方向矢量</td>
-<td>Ch 5, 6, 8, 15, App C</td>
+<td>Ch 4, 5, 8, 15, App C</td>
 </tr>
 </tbody>
 </table></div>
@@ -1247,59 +1246,59 @@ window.MathJax = {
 <td>$\mathbf{Q},\mathbf{K},\mathbf{V},\ d_k$</td>
 <td>注意力查询、键、值矩阵与单头维度 $d_{\mathrm{model}}/n_h$</td>
 <td>$\mathbb{R}^{T\times d_k}$（7B 模型常用 $d_k=128$）</td>
-<td>Ch 0 §0.2, Ch 4</td>
+<td>Ch 0 §0.2, Ch 6</td>
 </tr>
 <tr>
 <td>$n_h,\ n_{\mathrm{kv}},\ g_{\mathrm{gqa}}$</td>
 <td>查询头数、键值头数与 GQA 分组复用倍率 $n_h/n_{\mathrm{kv}}$</td>
 <td>例：Qwen 7B $n_h=28,\ n_{\mathrm{kv}}=4,\ g_{\mathrm{gqa}}=7$</td>
-<td>Ch 0 §0.2, Ch 4, 13</td>
+<td>Ch 0 §0.2, Ch 6, 13</td>
 </tr>
 <tr>
 <td>$\mathbf{R}(\theta_j m),\ \theta_{\mathrm{base}}$</td>
 <td>RoPE 二维旋转矩阵与旋转频率基数</td>
 <td>$\mathrm{SO}(2)$ 矩阵；短窗 $10^4$，长音频上下文 $10^6$</td>
-<td>Ch 0 §0.2, Ch 4, 13</td>
+<td>Ch 0 §0.2, Ch 6, 13</td>
 </tr>
 <tr>
 <td>$(t_{\mathrm{clk}}, h_{\mathrm{pos}}, w_{\mathrm{pos}})$</td>
 <td>3D TMRoPE 共享物理时钟坐标与空间坐标</td>
 <td>非负整数三元组（Qwen2.5-Omni 取 $40\ \mathrm{ms}$/格）</td>
-<td>Ch 4 §4.3</td>
+<td>Ch 6 §6.3</td>
 </tr>
 <tr>
 <td>$\Delta_q,\ \Delta_{\mathrm{ac}}$</td>
 <td>多流延迟模式中第 $q$ 层码本延迟偏移步数</td>
 <td>Moshi 声学流滞后 $\Delta_{\mathrm{ac}}=1$ 帧（$80\ \mathrm{ms}$）</td>
-<td>Ch 4 §4.1, Ch 11</td>
+<td>Ch 6 §6.1, Ch 11</td>
 </tr>
 <tr>
 <td>$\mathbf{h}^{\mathrm{think}},\ \mathbf{h}^{\mathrm{talk}}$</td>
 <td>Thinker 语义推理隐状态与 Talker 声学生成隐状态</td>
 <td>$\mathbb{R}^{d_{\mathrm{model}}}$（双系统解耦传递语义条件）</td>
-<td>Ch 4, Ch 12, Ch 13</td>
+<td>Ch 6, Ch 12, Ch 13</td>
 </tr>
 <tr>
 <td>$\mathcal{B}(\boldsymbol{\pi}),\ \varnothing$</td>
 <td>CTC 多对一路径折叠映射与空白符</td>
 <td>字符序列（先合并相邻重复，再移除空白符 $\varnothing$）</td>
-<td>Ch 5 §5.1</td>
+<td>Ch 4 §4.1</td>
 </tr>
 <tr>
 <td>$\alpha_t(s),\ \beta_t(s)$</td>
 <td>CTC 前向与后向动态规划概率变量</td>
 <td>$[0, 1]$ 或对数域（<code>logsumexp</code> 防下溢）</td>
-<td>Ch 5 §5.1</td>
+<td>Ch 4 §4.1</td>
 </tr>
 <tr>
 <td>$\mathrm{AL},\ \mathrm{LAAL}$</td>
 <td>同声传译平均滞后（Average Lagging）与长度自适应滞后</td>
 <td>词数或 $\mathrm{ms}$（实时同传常控在 $1.5\sim 3.0\ \mathrm{s}$）</td>
-<td>Ch 5 §5.3</td>
+<td>Ch 4 §4.3</td>
 </tr>
 </tbody>
 </table></div>
-<h4 id="sec-4">4. 生成式流匹配、对比学习与离散扩散（第 6、7、8、16 章）</h4>
+<h4 id="sec-4">4. 生成式流匹配、对比学习与离散扩散（第 5、7、8、16 章）</h4>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（符号 / 含义与数学定义）"><table>
 <thead>
 <tr>
@@ -1314,19 +1313,19 @@ window.MathJax = {
 <td>$\tau\in[0,1]$</td>
 <td>连续流匹配与扩散归一化时间（默认 $\tau=0$ 噪声，$\tau=1$ 数据）；Ch 16 MDLM 反向（$\tau=0$ 洁净 $\to \tau=1$ 掩码）</td>
 <td>无量纲 $[0, 1]$（Euler $4\sim 32$ 步离散积分）</td>
-<td>Ch 6, 8, 16</td>
+<td>Ch 5, 8, 16</td>
 </tr>
 <tr>
 <td>$\mathbf{x}_\tau,\ \mathbf{u}_\tau,\ \mathbf{v}_\theta$</td>
 <td>OT-CFM 线性插值状态、条件速度与神经预测速度场</td>
 <td>$\mathbb{R}^{T\times D}$（$\mathbf{u}_\tau=\mathbf{x}_1-\mathbf{x}_0$ 恒定速度）</td>
-<td>Ch 6, 8</td>
+<td>Ch 5, 8</td>
 </tr>
 <tr>
 <td>$w_{\mathrm{cfg}},\ (w_1, w_2)$</td>
 <td>单条件无分类器引导权重与 Dual-CFG 双模态权重</td>
 <td>$w_{\mathrm{cfg}}\ge 1$（语音/音效常用 $2.0\sim 4.5$）</td>
-<td>Ch 6, 8</td>
+<td>Ch 5, 8</td>
 </tr>
 <tr>
 <td>$\rho_{\mathrm{len}},\ S_{\mathrm{curv}}$</td>
@@ -1454,13 +1453,13 @@ window.MathJax = {
 <td>$\mathrm{WER},\ \mathrm{CER},\ \mathrm{cpWER}$</td>
 <td>词错率、字错率与多说话人最优置换拼接词错率</td>
 <td>$\%$（$\downarrow$；LibriSpeech clean SOTA $\lt 2\%$）</td>
-<td>Ch 5, Ch 14</td>
+<td>Ch 4, Ch 14</td>
 </tr>
 <tr>
 <td>$\mathrm{SIM\text{-}o},\ \mathrm{SIM\text{-}r}$</td>
 <td>相对原始提示波形 vs. 相对编解码重建提示的说话人余弦相似度</td>
 <td>$[-1, 1]$（$\uparrow$；跨模型对比锁定 $\mathrm{SIM\text{-}o}$）</td>
-<td>Ch 3, Ch 6, Ch 14</td>
+<td>Ch 3, Ch 5, Ch 14</td>
 </tr>
 <tr>
 <td>$\mathrm{FAD},\ \mathrm{FAD}_\infty$</td>
@@ -1502,13 +1501,13 @@ window.MathJax = {
 <td>$f_0,\ F_1 / F_2$</td>
 <td>语音基频音高与口腔声道第一、二元音共振峰频率</td>
 <td>男声 $f_0\approx 85\sim 180\ \mathrm{Hz}$；<code>/a/</code> $(F_1,F_2)\approx(730,1090)\ \mathrm{Hz}$</td>
-<td>Ch 3 §3.3.4, Ch 6, Ch 19 §19.1</td>
+<td>Ch 3 §3.3.4, Ch 5, Ch 19 §19.1</td>
 </tr>
 <tr>
 <td>$\mathrm{VSA},\ \mathrm{FCR},\ \mathrm{CMI}$</td>
 <td>元音三角形面积、共振峰集中比与语码转换混合指数</td>
 <td>健康 $\mathrm{FCR}\approx 1.0$（构音塌缩时升高）；$\mathrm{CMI}\in[0,50]$</td>
-<td>Ch 19 §19.1, Ch 5 §5.2.5</td>
+<td>Ch 19 §19.1, Ch 4 §4.2.5</td>
 </tr>
 <tr>
 <td>$\mathrm{BPFO},\ \mathrm{pAUC}_{0.1}$</td>
@@ -1835,7 +1834,7 @@ good_btq = np.swapaxes(codes_bqt, 1, 2)   # frame0=['s0','a0'], frame1=['s1','a1
 <td>Omni Language Model (Any-to-Any MLLM)</td>
 <td>单一统一主干同时听懂并实时生成文本、语音、通用音频与视频流的任意到任意多模态大模型</td>
 <td>OLM</td>
-<td>Ch 1 §1.1, Ch 4</td>
+<td>Ch 1 §1.1, Ch 6</td>
 </tr>
 <tr>
 <td>自监督语音表征学习</td>
@@ -1989,133 +1988,133 @@ good_btq = np.swapaxes(codes_bqt, 1, 2)   # frame0=['s0','a0'], frame1=['s1','a1
 <td>Grouped-Query Attention</td>
 <td>让每组多个查询头共享同一份键值（KV）头，在几乎不掉精度的前提下把流式 KV 缓存显存与带宽砍掉数倍</td>
 <td>GQA</td>
-<td>Ch 0 §0.2, Ch 4</td>
+<td>Ch 0 §0.2, Ch 6</td>
 </tr>
 <tr>
 <td>旋转位置编码</td>
 <td>Rotary Position Embedding</td>
 <td>把向量两两成对在复平面上按位置角度旋转，使点积天然只取决于两个 token 的相对距离</td>
 <td>RoPE</td>
-<td>Ch 0 §0.2, Ch 4</td>
+<td>Ch 0 §0.2, Ch 6</td>
 </tr>
 <tr>
 <td>三维时间对齐多模态旋转位置编码</td>
 <td>Time-Aligned Multimodal RoPE</td>
 <td>给文本、音频和视频帧挂上同一张物理挂钟网格（如 <code>40 ms</code> 一格），让跨模态事件按真实时间轴对齐</td>
 <td>TMRoPE</td>
-<td>Ch 4 §4.3</td>
+<td>Ch 6 §6.3</td>
 </tr>
 <tr>
 <td>延迟模式多流自回归</td>
 <td>Multi-Stream Delay Pattern</td>
 <td>故意把精细声学码本比粗粒度语义码本晚排几步，让模型每步并行吐全层时细层能因果看见粗层</td>
 <td>—</td>
-<td>Ch 4 §4.1</td>
+<td>Ch 6 §6.1</td>
 </tr>
 <tr>
 <td>层次时间-深度变换器</td>
 <td>Residual Quantization Transformer (Temporal + Depth)</td>
 <td>大脑管时间步推进、小脑专管单帧内多层码本展开的双层主干，大幅缩短长音频序列展开长度</td>
 <td>RQ-Transformer</td>
-<td>Ch 4 §4.1</td>
+<td>Ch 6 §6.1</td>
 </tr>
 <tr>
 <td>内部独白文本前缀</td>
 <td>Inner Monologue Text Prefix</td>
 <td>让模型开口吐出音频 token 前先默念对齐的文本 token，显著减少胡言乱语、漏字和事实幻觉</td>
 <td>—</td>
-<td>Ch 4 §4.2, Ch 11 §11.3</td>
+<td>Ch 6 §6.2, Ch 11 §11.3</td>
 </tr>
 <tr>
 <td>思考者-发声者解耦双系统</td>
 <td>Thinker–Talker Decoupled Architecture</td>
 <td>把“想清楚说什么”的语义大脑（Thinker）与“低延迟发声”的声学嘴巴（Talker）拆开部署，兼顾智商与语速</td>
 <td>Thinker–Talker</td>
-<td>Ch 4 §4.3</td>
+<td>Ch 6 §6.3</td>
 </tr>
 <tr>
 <td>稀疏混合专家路由</td>
 <td>Sparse Mixture-of-Experts Routing</td>
 <td>每个 token 仅由门控路由器挑出少数几个前馈专家激活计算，参数扩容数倍而单步计算量不变</td>
 <td>MoE</td>
-<td>Ch 4 §4.4, Ch 10</td>
+<td>Ch 6 §6.4, Ch 10</td>
 </tr>
 <tr>
 <td>门控增量网络混合注意力</td>
 <td>Gated DeltaNet Hybrid Attention</td>
 <td>将线性复杂度的门控状态更新层与少量全局注意力层交替混排，在超长音视频流上省下巨量 KV 缓存</td>
 <td>—</td>
-<td>Ch 4 §4.4</td>
+<td>Ch 6 §6.4</td>
 </tr>
 <tr>
 <td>连接主义时序分类</td>
 <td>Connectionist Temporal Classification</td>
 <td>不需逐帧人工标字边界，借空白符把所有单调重复帧路径折叠相加来训练语音识别（如 <code>h_e_l_l_o</code>）</td>
 <td>CTC</td>
-<td>Ch 5 §5.1</td>
+<td>Ch 4 §4.1</td>
 </tr>
 <tr>
 <td>循环神经网络换能器</td>
 <td>Recurrent Neural Network Transducer</td>
 <td>由声学编码器、文本预测网和联合网格组成，一边听音频一边流式吐字，是端侧流式 ASR 经典架构</td>
 <td>RNN-T</td>
-<td>Ch 5 §5.1</td>
+<td>Ch 4 §4.1</td>
 </tr>
 <tr>
 <td>逆文本归一化</td>
 <td>Inverse Text Normalization</td>
 <td>把语音识别出的口语文字整理成标准书面格式，例如把“二零二六年二十美元”转为 <code>2026年 $20</code></td>
 <td>ITN</td>
-<td>Ch 5 §5.2</td>
+<td>Ch 4 §4.2</td>
 </tr>
 <tr>
 <td>置换不变训练 / 串行输出训练</td>
 <td>Permutation Invariant / Serialized Output Training</td>
 <td>解决多人同时讲话“谁对应哪条标签”的歧义：前者枚举最优配对，后者按开口先后串成单条序列</td>
 <td>PIT / SOT</td>
-<td>Ch 5 §5.4</td>
+<td>Ch 4 §4.4</td>
 </tr>
 <tr>
 <td>说话人日志 / 声纹验证</td>
 <td>Speaker Diarization / Speaker Verification</td>
 <td>前者回答多人在场时“谁在什么时间说话”，后者比对两段语音声纹确认“是不是同一个人”</td>
 <td>SD / SV</td>
-<td>Ch 5 §5.4</td>
+<td>Ch 4 §4.4</td>
 </tr>
 <tr>
 <td>最优传输条件流匹配</td>
 <td>Optimal-Transport Conditional Flow Matching</td>
 <td>让随机噪声沿笔直匀速路线直奔目标声学特征，无需迭代采样即可回归速度场，推理仅需数步 ODE</td>
 <td>OT-CFM</td>
-<td>Ch 6, 8</td>
+<td>Ch 5, 8</td>
 </tr>
 <tr>
 <td>无分类器引导 / 双条件引导</td>
 <td>Classifier-Free Guidance / Dual-CFG</td>
 <td>推理时把“有条件预测减去无条件预测”的方向放大 $w_{\mathrm{cfg}}$ 倍，让生成音频更紧贴文本或画面提示</td>
 <td>CFG / Dual-CFG</td>
-<td>Ch 6, 8</td>
+<td>Ch 5, 8</td>
 </tr>
 <tr>
 <td>零样本音色克隆</td>
 <td>Zero-Shot Voice Cloning</td>
 <td>无需微调模型参数，仅给 <code>3～10</code> 秒陌生人参考录音就能用该音色朗读任意新文本</td>
 <td>—</td>
-<td>Ch 6 §6.1–6.2</td>
+<td>Ch 5 §5.1–5.2</td>
 </tr>
 <tr>
 <td>字素到音素转换</td>
 <td>Grapheme-to-Phoneme Conversion</td>
 <td>把书面文字翻译成准确读音音标，专治多音字与异读词（如中文“银行”与“行走”、英文 <code>read</code>）</td>
 <td>G2P</td>
-<td>Ch 6 §6.3</td>
+<td>Ch 5 §5.3</td>
 </tr>
 <tr>
 <td>计算机辅助发音评测</td>
 <td>Computer-Assisted Pronunciation Training</td>
 <td>借助强制对齐与音素后验概率，像外语私教一样逐个音素打分并挑出发音偏误（GOP 指标）</td>
 <td>CAPT / GOP</td>
-<td>Ch 6 §6.4</td>
+<td>Ch 5 §5.4</td>
 </tr>
 <tr>
 <td>对比语言-音频预训练</td>
@@ -2556,7 +2555,7 @@ good_btq = np.swapaxes(codes_bqt, 1, 2)   # frame0=['s0','a0'], frame1=['s1','a1
 <td>Tonal Pitch Collapse &amp; Code-Switching</td>
 <td>低码率编码磨平汉语等语言的音高声调曲线；语码转换则指说话人在一句话内自然夹杂多门语言</td>
 <td>CS</td>
-<td>Ch 3 §3.3.4, Ch 5 §5.2.5</td>
+<td>Ch 3 §3.3.4, Ch 4 §4.2.5</td>
 </tr>
 <tr>
 <td>神经语音解码与构音反演</td>
@@ -2627,7 +2626,7 @@ good_btq = np.swapaxes(codes_bqt, 1, 2)   # frame0=['s0','a0'], frame1=['s1','a1
 <li>
 <p><strong>CTC 路径折叠概率与精确对数几率梯度</strong>：扩展标签序列 $\mathbf{y}' = (\varnothing, y_1, \varnothing, \dots, y_U, \varnothing)$，前向后向求和得总似然：</p>
 <p id="eq-20-13" class="equation-anchor">$$P(\mathbf{y}\mid \mathbf{X}) = \sum_{\boldsymbol{\pi}\in \mathcal{B}^{-1}(\mathbf{y})} \prod_{t=1}^{T} p_{t,\pi_t}, \qquad \frac{\partial \mathcal{L}_{\mathrm{CTC}}}{\partial z_{t,k}} = p_{t,k} - \frac{1}{P(\mathbf{y}\mid \mathbf{X})}\sum_{s:\, y'_s = k} \alpha_t(s)\,\beta_t(s) \tag{20-13}$$</p>
-<p>此处与第 5 章统一采用<strong>排他型（exclusive）</strong>后向变量 $\beta_t(s)$，不含第 $t$ 步发射概率 $p_{t,y'_s}$；若改用 Graves 包含型定义，上式求和项须再除以 $p_{t,k}$。</p>
+<p>此处与第 4 章统一采用<strong>排他型（exclusive）</strong>后向变量 $\beta_t(s)$，不含第 $t$ 步发射概率 $p_{t,y'_s}$；若改用 Graves 包含型定义，上式求和项须再除以 $p_{t,k}$。</p>
 </li>
 <li>
 <p><strong>OT-CFM 直线流匹配与 Dual-CFG</strong>：遵循铁律 <code>N2</code> 默认方向，流时间 $\tau \in [0, 1]$ 从高斯噪声 $\mathbf{x}_0$ 匀速直达目标数据 $\mathbf{x}_1$：</p>
@@ -2698,7 +2697,7 @@ good_btq = np.swapaxes(codes_bqt, 1, 2)   # frame0=['s0','a0'], frame1=['s1','a1
 <tr>
 <td><strong>[T1 热身] 热身直觉</strong></td>
 <td><a href="#e20-01">E20-01</a>、<a href="#e20-09">E20-09</a>、<a href="#e20-11">E20-11</a>、<a href="#e20-15">E20-15</a></td>
-<td>半精度上溢、<code>GiB/GB</code> 与 <code>kbps</code>、CTC 折叠次序、WER 归一化（回链 <code>E05-01</code> / <code>E14-01</code>）</td>
+<td>半精度上溢、<code>GiB/GB</code> 与 <code>kbps</code>、CTC 折叠次序、WER 归一化（回链 <code>E04-01</code> / <code>E14-01</code>）</td>
 </tr>
 <tr>
 <td><strong>[T2 推导] 手算推导</strong></td>
@@ -3182,7 +3181,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <p><a id="e20-15"></a></p>
 <h4 id="e20-15-heading">E20-15：<code>[T1 热身]</code> 自定义正则与通用规则：高达 100 pp 的幽灵 WER 波动</h4>
 <p><strong>题目</strong>：考察语义与读音完全等价的英文参考句 <code>"In 2026, Dr. Lee is going to buy the color kit for $20."</code>（原始 $N = 13$ 词）与转写结果 <code>"in two thousand twenty six uh doctor lee is gonna buy the colour kit for twenty dollars"</code>。</p>
-<p>本题承接第 5 章 <code>E05-01</code> 与第 14 章 <code>E14-01</code>，对比原始逐词比对、基础去标点小写、为该句对临时定制的 7 条正则与第 14 章 §14.3.2 的通用 <code>whisper_style_normalize</code> 四种流水线的编辑操作与词错率（WER），说明归一化口径不同为何会让同一句对在 $100.00\%$、$0.00\%$ 与 $28.57\%$ 之间切换。</p>
+<p>本题承接第 4 章 <code>E04-01</code> 与第 14 章 <code>E14-01</code>，对比原始逐词比对、基础去标点小写、为该句对临时定制的 7 条正则与第 14 章 §14.3.2 的通用 <code>whisper_style_normalize</code> 四种流水线的编辑操作与词错率（WER），说明归一化口径不同为何会让同一句对在 $100.00\%$、$0.00\%$ 与 $28.57\%$ 之间切换。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ul>
@@ -3286,14 +3285,14 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <td>OT-CFM 符号反转</td>
 <td>终点反冲，误差 <code>7.2111</code>（$2\times$ 弦长）</td>
 <td>统一 $\tau:0\to 1$ 方向，误差 <code>0.0</code></td>
-<td>Ch 6, 8</td>
+<td>Ch 5, 8</td>
 </tr>
 <tr>
 <td><code>E20-07</code></td>
 <td>CFG $w$ vs. $w-1$</td>
 <td>隐式放大至 $w=4$，误差 <code>1.5621</code></td>
 <td>换算 $\alpha=w-1$，偏差 <code>8.88e-16</code></td>
-<td>Ch 6, 8</td>
+<td>Ch 5, 8</td>
 </tr>
 <tr>
 <td><code>E20-08</code></td>
@@ -3314,14 +3313,14 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <td><code>SIM-o</code> vs. <code>SIM-r</code></td>
 <td><code>SIM-r = 0.9437</code> 虚高 <code>+0.1168</code></td>
 <td>统一锁定原声参考 <code>SIM-o = 0.8269</code></td>
-<td>Ch 3, 6, 14</td>
+<td>Ch 3, 5, 14</td>
 </tr>
 <tr>
 <td><code>E20-11</code></td>
 <td>CTC 折叠顺序</td>
 <td>错删双字母（<code>"book"→"bok"</code>，<code>3/4</code> 错）</td>
 <td>先合并重复后去空白，<code>4/4</code> 精确</td>
-<td>Ch 5 §5.1</td>
+<td>Ch 4 §4.1</td>
 </tr>
 <tr>
 <td><code>E20-12</code></td>
@@ -3335,21 +3334,21 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <td>RoPE 基数混用</td>
 <td>滞后 3000 翻负 <code>-0.1646</code>，失平移不变</td>
 <td>同用 $\theta_{\mathrm{base}}=10^6$，误差 <code>0.0</code></td>
-<td>Ch 0 §0.2, Ch 4, 13</td>
+<td>Ch 0 §0.2, Ch 6, 13</td>
 </tr>
 <tr>
 <td><code>E20-14</code></td>
 <td>GQA <code>tile</code> vs. <code>repeat</code></td>
 <td>污染 4/8 查询头，误差 <code>4.0</code></td>
 <td><code>np.repeat</code> 精确分组配对</td>
-<td>Ch 0 §0.2, Ch 4, 13</td>
+<td>Ch 0 §0.2, Ch 6, 13</td>
 </tr>
 <tr>
 <td><code>E20-15</code></td>
 <td>WER 归一化陷阱</td>
 <td>原始 <code>100.0%</code> vs. 基本 <code>84.62%</code></td>
 <td>通用规则 <code>28.57%</code>；定制 7 条正则 <code>0.0%</code>（仅作反例，波动 <code>100 pp</code>）</td>
-<td>Ch 5, Ch 14</td>
+<td>Ch 4, Ch 14</td>
 </tr>
 </tbody>
 </table></div>
@@ -3398,7 +3397,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
     <nav class="pager" aria-label="章节翻页"><a href="19_clinical-neuro-and-scientific-acoustics.html">← 第 19 章 · 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a><a href="21_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>a8cc62fd3719</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4d2739a44eb6</code></div>
     </footer>
   </main>
   </div>

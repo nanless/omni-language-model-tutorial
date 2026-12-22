@@ -87,4 +87,4 @@ class RevisionContracts(unittest.TestCase):
             )
             self.assertIn("37.5%", result.stdout)
             self.assertIn("-1.200 -> +1.595", result.stdout)
-            self.assertIn("[E05-20]", result.stdout)
+            self.assertIn("[E04-20]", result.stdout)

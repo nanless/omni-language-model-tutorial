@@ -1,10 +1,10 @@
-# Chapter 0: Math, Signal & Deep Learning Foundations
+# Chapter 0: Just-in-Time Signal, Information & Attention Foundations
 
 🌐 [简体中文](../chapters/00_math-foundations.md) ｜ **English**
 
 What slows newcomers down in speech, general-audio, and omni-modal language models is rarely the block diagram itself—it is the constant context-switching across acoustic signal processing, information theory, and sequence deep learning notation. This chapter distills the **minimal signal, attention, and sequential-decision bedrock truly required to read Chapters 1–2 and every engineering budget in the book**, organized in a strictly linear, zero-forward-dependency sequence across two foundational gates: **Gate 1A** (sampling, Gibbs ringing, uniform PCM integral, decibels, discrete probability) → **Gate 1B** (STFT, SEANet RF, $2\times 2$ attention & GQA, 1D RoPE, minimal MDP IS).
 
-Rather than front-loading specialized paradigm derivations before you meet the models that motivate them, downstream mathematical tools—discrete vector quantization (`VQ/RVQ/FSQ`), 3D cross-modal clocks (`TMRoPE`) and dual-stream KV memory, Connectionist Temporal Classification (`CTC`) and multi-stream delay grids, and Optimal-Transport Conditional Flow Matching (`OT-CFM`) with `CFG`—are derived **just in time, once and completely** in Chapters 3–6 (indexed in [§0.3.1](#sec-0-3-1)). Graduate-level variance bounds for audio RL, discrete diffusion, spatial spherical harmonics, queueing tail latency, and Hessian quantization live on demand in Appendix C ([Chapter 22](22_appendix-advanced-math.md), Gate 3). Finishing `§0.1–§0.2` unlocks Chapter 1 immediately.
+Rather than front-loading specialized paradigm derivations before you meet the models that motivate them, downstream mathematical tools—discrete vector quantization (`VQ/RVQ/FSQ`), Connectionist Temporal Classification (`CTC`), 1D Optimal-Transport Conditional Flow Matching (`OT-CFM`) with `CFG`, and multi-stream delay grids plus 3D cross-modal clocks (`TMRoPE`)—are derived **just in time, once and completely** along a gentle causal progression in Chapters 3–6 (indexed in [§0.3.1](#sec-0-3-1)). Graduate-level variance bounds for audio RL, discrete diffusion, spatial spherical harmonics, queueing tail latency, and Hessian quantization live on demand in Appendix C ([Chapter 22](22_appendix-advanced-math.md), Gate 3). Finishing `§0.1–§0.2` unlocks Chapter 1 immediately.
 
 > **Scope & Reproducibility Note**: This chapter provides 2 pencil-and-paper **Anchor Calculations** (`Anchor Calculation 0-1` and `0-2`), step-by-step tiny hand-worked tables, 8 quantitative and conceptual figures, 4 fixed-gain synthetic audition WAV clips, and 8 zero-GPU exercises (`E00-01` through `E00-08`). All calculations and exercises are deterministically reproduced by [`math_foundations.py`](../codes/chapters/ch00/core/math_foundations.py) and [`chapter00_exercises.py`](../codes/chapters/ch00/chapter00_exercises.py); audition WAVs are generated and checked (`--check`) by [`generate_ch00_audio.py`](../codes/chapters/ch00/examples/generate_ch00_audio.py). Keep [HB-00 Handbook Index](../codes/chapters/ch00/research_en/README.md), [HB-05 Exercises & Audio Handbook](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md), and zero-install browser labs [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en), [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en), and [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en) open alongside the text.
 
@@ -14,20 +14,28 @@ Rather than front-loading specialized paradigm derivations before you meet the m
 > - **Four time indices keep domains distinct**: $n$ indexes raw waveform samples (e.g., $16{,}000\ \mathrm{Hz}$); $\ell$ indexes STFT analysis frames (e.g., $100\ \mathrm{Hz}$), while network layer depth always uses $l \in \{1, \dots, L_{\mathrm{lyr}}\}$; $t$ indexes discrete language-model token steps (e.g., $12.5\ \mathrm{Hz}$); $\tau \in [0, 1]$ is reserved for continuous flow-matching time.
 > - **Decimal bitrates vs. binary memory**: Communication bitrates use decimal `bps / kbps` (base $1{,}000$), whereas VRAM/RAM capacities use binary `KiB / MiB / GiB` (base $1{,}024$). Consult [Appendix A](20_appendix-symbols-math.md) for the full notation reference.
 
+> **Track A & First-Time Reader ~45-Minute Intuition Pass Guide (4 Heavy Proofs Folded)**
+>
+> You do not need to grind through long definite integrals or trigonometric expansions on your first visit—the chapter's 4 heaviest algebraic proofs are tucked into collapsible drawers so reading the visible spine gives you every core equation and engineering rule right away:
+> 1. **Sampling & Gibbs overshoot ([§0.1.1](#sec-0-1-1), ~10 min)**: Trace the stroboscopic aliasing table, Eq. `(0-1)`, and the universal `8.95%` brick-wall step overshoot rule (skip the $\operatorname{Si}(\pi)$ integral drawer).
+> 2. **Quantization & decibel traps ([§0.1.2](#sec-0-1-2), ~10 min)**: Follow the `3-bit` staircase example, Eq. `(0-2)`'s `+6.02 dB/bit` slope, and why decibels can never be averaged arithmetically (skip the $\Delta_{\mathrm{pcm}}^2 / 12$ definite-integral drawer).
+> 3. **Stable Softmax & asymmetric KL ([§0.1.3](#sec-0-1-3)–[§0.1.4](#sec-0-1-4), ~10 min)**: Check max-shift overflow protection and the `32×` forward-vs.-reverse KL asymmetry table (skip the Gibbs' inequality tangent-proof drawer).
+> 4. **Causal mask & GQA VRAM ledger ([§0.2.4](#sec-0-2-4), ~15 min)**: Track A readers can jump straight to `§0.2.4`'s $2\times 2$ causal attention trace and the `87.89 GiB → 5.49 GiB` ($16\times$ smaller) KV-cache ledger to unlock [Chapter 1](01_problem-definition.md) in ~45 minutes, returning for `§0.2.1–§0.2.3` and `§0.2.5` right before [Chapter 2](02_acoustic-frontends-ssl.md) (where the WOLA double-angle proof is likewise folded).
+
 ### Gate Progression & On-Demand Mathematical Roadmap
 
 | Gate & Role | Canonical Home | Core Math & Signal Tools | Unlocks Directly |
 |---|---|---|---|
 | **Gate 1A** (Zero-Barrier Bedrock) | This chapter [§0.1](#sec-0-1) | Sampling theorem, aliasing & Gibbs phenomenon, uniform PCM integral SQNR, bitrate arithmetic, decibels, dot product & cosine, stable Softmax, Gibbs' inequality & asymmetric KL | Chapter 1 rate mismatch, book-wide latency/cost & metric ledgers |
-| **Gate 1B** (Time–Frequency & Sequence Base) | This chapter [§0.2](#sec-0-2) | Complex phasors & 4-point DFT/STFT, Hann NOLA/COLA reconstruction, triangular Mel aggregation, 1D causal conv & Mimi SEANet receptive fields, $2\times 2$ causal attention & GQA VRAM ledger, 1D RoPE, minimal MDP & off-policy importance sampling | Chapter 2 front-ends, Ch. 3–4 conv & attention foundations, Ch. 7 & 10 audio RL bridge |
-| **Gates 2a / 2b** (Just-in-Time Core Derivations) | Chapters 3–6 home sections (see [§0.3.1](#sec-0-3-1)) | VQ-VAE / STE / RVQ / FSQ (Ch. 3), Delay Pattern / 3D TMRoPE / dual KV (Ch. 4), CTC dynamic programming (Ch. 5), OT-CFM & CFG (Ch. 6) | Chapters 3–14 core modeling, training & real-time engineering spine |
+| **Gate 1B** (Time–Frequency & Sequence Base) | This chapter [§0.2](#sec-0-2) | Complex phasors & 4-point DFT/STFT, Hann NOLA/COLA reconstruction, triangular Mel aggregation, 1D causal conv & Mimi SEANet receptive fields, $2\times 2$ causal attention & GQA VRAM ledger, 1D RoPE, minimal MDP & off-policy importance sampling | Chapter 2 front-ends, Ch. 3–6 conv & attention foundations, Ch. 7 & 10 audio RL bridge |
+| **Gates 2a / 2b** (Just-in-Time Core Derivations) | Chapters 3–6 home sections (see [§0.3.1](#sec-0-3-1)) | VQ-VAE / STE / RVQ / FSQ (Ch. 3), CTC dynamic programming (Ch. 4), 1D OT-CFM & CFG (Ch. 5), Delay Pattern / 3D TMRoPE / dual KV (Ch. 6) | Chapters 3–14 core modeling, training & real-time engineering spine |
 | **Gate 3** (On-Demand Advanced Proofs) | [Appendix C](22_appendix-advanced-math.md) | Sequence RL variance bounds, absorbing discrete diffusion ELBO, InfoNCE/FAD, FOA spherical harmonics, Kingman queueing, Hessian bit allocation | Extension chapters & advanced starred sections (skippable on first pass) |
 
 ### Dual-Background Self-Check & Skip Table (DSP vs. Pure-Text LLM)
 
 | Reader Background | Sections to Skim | Sections to Study Closely | Three-Second Self-Check Before Skipping |
 |---|---|---|---|
-| **Beginners** | None (read sequentially) | All of §0.1–§0.3 | Run `E00-01`–`E00-08` and check both anchor calculations and subsection self-checks |
+| **Beginners** | 4 folded proof drawers (optional on pass 1) | Main spine & hand traces of §0.1–§0.3 | Run `E00-01`–`E00-08` and check both anchor calculations and subsection self-checks |
 | **Speech & DSP Engineers** | §0.1.1–§0.1.2, §0.2.1 | §0.1.3–§0.1.4, §0.2.3–§0.2.6 | Explain the dB-averaging trap, trace $2\times 2$ causal attention, GQA binary VRAM & IS clipping |
 | **Pure-Text LLM Engineers** | §0.1.3–§0.1.4, §0.2.4 | §0.1.1–§0.1.2, §0.2.1–§0.2.3, §0.2.5–§0.2.6 | Contrast Gibbs phenomenon vs. Gibbs' inequality, NOLA vs. COLA, and recur 10-layer SEANet receptive fields |
 | **Architects & Product Leaders** | Derivations in §0.2 | All of §0.1, §0.2.4 GQA VRAM ledger, §0.3.1 index | Compute bitrate, sequence-length, and KV-memory ratios between $16\ \mathrm{kHz}$ PCM and $12.5\ \mathrm{Hz}$ tokens |
@@ -54,7 +62,7 @@ The digitization journey performs four distinct translations. First, we slice th
 
 ![Figure 88: Four-gate mathematical progression and chapter dependency roadmap](../figures_en/fig88_concept_gate_roadmap.png)
 
-Read Figure 88 from left to right across three tiers: **Gate 1A → 1B** on the left builds this chapter's signal, attention, and sequential-decision bedrock; **Gate 2a → 2b** in the center introduces discrete quantization, multi-stream delay grids, CTC, and flow matching right where Chapters 3–6 first deploy them; the dashed purple **Gate 3** column on the right points to [Appendix C](22_appendix-advanced-math.md) on demand.
+Read Figure 88 from left to right across three tiers: **Gate 1A → 1B** on the left builds this chapter's signal, attention, and sequential-decision bedrock; **Gate 2a → 2b** in the center introduces discrete quantization, CTC, 1D flow matching, and multi-stream delay grids in causal order right where Chapters 3–6 first deploy them; the dashed purple **Gate 3** column on the right points to [Appendix C](22_appendix-advanced-math.md) on demand.
 
 <a name="sec-0-1-1"></a>
 
@@ -127,7 +135,12 @@ Now test the degenerate boundary $f = f_s / 2$ where the strict inequality fails
 
 After learning about aliasing, a natural reaction is to ask: "If frequencies above $f_c = f_s / 2$ cause trouble, why not multiply the spectrum by a razor-sharp rectangular box $H_{\mathrm{ideal}}(f) = \mathbb{I}(\lvert f \rvert \le f_c)$ and zero out everything above $f_c$ instantly?"
 
-Nature pushes back with the **Gibbs phenomenon** (time-domain ringing overshoot). Taking the inverse Fourier transform of a rectangular frequency box produces not a neat local bell curve, but an infinitely wide, slowly decaying $\operatorname{sinc}$ kernel:
+Nature pushes back with the **Gibbs phenomenon** (time-domain ringing overshoot): a razor-sharp rectangular frequency box acts in time as convolution with an infinitely oscillating $\operatorname{sinc}$ kernel, exciting pre-ringing and post-ringing around sharp plosive steps like `/p/, /t/, /k/` (skip straight to the $8.95\%$ engineering takeaway below on pass one, or expand the integral derivation):
+
+<details data-pdf-mode="open-compact">
+<summary>📐 Optional Proof 1: Ideal Low-Pass sinc Inverse Transform & Wilbraham–Gibbs Constant Si(π) (Skippable on Pass 1)</summary>
+
+Taking the inverse Fourier transform of a rectangular frequency box produces not a neat local bell curve, but an infinitely wide $\operatorname{sinc}$ kernel decaying slowly as $1 / \lvert t_{\mathrm{c}} \rvert$:
 
 $$
 h_{\mathrm{ideal}}(t_{\mathrm{c}}) = \int_{-f_c}^{+f_c} e^{\mathrm{j} 2\pi f t_{\mathrm{c}}}\,\mathrm{d}f = \frac{e^{\mathrm{j} 2\pi f_c t_{\mathrm{c}}} - e^{-\mathrm{j} 2\pi f_c t_{\mathrm{c}}}}{\mathrm{j} 2\pi t_{\mathrm{c}}} = 2 f_c \frac{\sin(2\pi f_c t_{\mathrm{c}})}{2\pi f_c t_{\mathrm{c}}} = 2 f_c \operatorname{sinc}(2 f_c t_{\mathrm{c}})
@@ -137,11 +150,13 @@ Notice the decay rate of its tails: $\lvert h_{\mathrm{ideal}}(t_{\mathrm{c}}) \
 
 Whenever speech hits a sharp transient—such as a plosive burst `/p/, /t/, /k/` modeled as a unit step $u(t_{\mathrm{c}})$ jumping from $0$ to $1$ —convolving with this ideal low-pass kernel creates **pre-ringing** before the sound starts and **post-ringing** after it arrives.
 
-Even more surprising is the height of that first overshoot peak. Evaluating the truncated Fourier step at $t_{\mathrm{c}} = 1 / (2 f_c)$ gives the universal **Wilbraham–Gibbs constant**:
+Evaluating the truncated Fourier step at its first extremum $t_{\mathrm{c}} = 1 / (2 f_c)$ gives the universal **Wilbraham–Gibbs constant**:
 
 $$
 G_{\mathrm{Gibbs}} = \frac{1}{\pi}\int_{0}^{\pi} \frac{\sin u}{u}\,\mathrm{d}u - \frac{1}{2} = \frac{\operatorname{Si}(\pi)}{\pi} - \frac{1}{2} \approx \frac{1.851937}{3.141593} - 0.5 \approx 0.08949
 $$
+
+</details>
 
 The engineering consequence is profound: **no matter how high you raise the cutoff frequency $f_c$ or how many Fourier harmonics you keep, the first overshoot beside a step jump remains $\approx 8.95\%$ of the step height** (or $\approx 17.90\%$ peak-to-peak across a symmetric $-1 \to +1$ jump). Raising the cutoff squeezes the ringing narrower in time, yet never shrinks that $8.95\%$ spike.
 
@@ -202,7 +217,10 @@ Deriving the famous $6.02\,B_{\mathrm{bit}} + 1.76\ \mathrm{dB}$ rule rests on *
 3. **Locally smooth PDF**: the signal's probability density is nearly flat across any single narrow bin $\Delta_{\mathrm{pcm}}$ .
 4. **Sufficient excitation**: the waveform crosses many bins per millisecond, making the error sequence $e[n]$ approximately uncorrelated with the signal and spectrally white.
 
-Under those four assumptions, we walk through the **three-step definite integral derivation** for a full-scale sine wave without skipping a single algebraic step:
+Under those four assumptions, uniform quantization noise power equals $\sigma_e^2 = \Delta_{\mathrm{pcm}}^2 / 12$ and full-scale sine power equals $P_s = A_{\max}^2 / 2$, so substituting $\Delta_{\mathrm{pcm}} = 2 A_{\max} / 2^{B_{\mathrm{bit}}}$ cancels $A_{\max}^2$ directly to yield Eq. `(0-2)` below (open the drawer for the three definite integrals):
+
+<details data-pdf-mode="open-compact">
+<summary>📐 Optional Proof 2: Uniform Noise Variance Δ²/12 & Full-Scale Sine Power Integrals (Skippable on Pass 1)</summary>
 
 **Step 1: Define the uniform error density and verify normalization and zero mean.** Error $E$ is equally likely anywhere in $[-\Delta_{\mathrm{pcm}}/2, +\Delta_{\mathrm{pcm}}/2]$, giving constant density $p_E(e) = 1 / \Delta_{\mathrm{pcm}}$ . Its total area integrates to $\int_{-\Delta_{\mathrm{pcm}}/2}^{+\Delta_{\mathrm{pcm}}/2} \frac{1}{\Delta_{\mathrm{pcm}}}\,\mathrm{d}e = 1$ . Because $e$ is an odd function integrated over a symmetric interval around zero, the mean error is $\mathbb{E}[E] = 0$ .
 
@@ -214,13 +232,17 @@ $$
 
 That is the entire origin of the ubiquitous "$\Delta^2 / 12$" noise-power rule: two eighths add up to one quarter, and dividing by three produces one twelfth.
 
-**Step 3: Integrate full-scale sine power and simplify to decibels.** Using the double-angle identity $\sin^2\theta = (1 - \cos 2\theta) / 2$, the average power of $x(t_{\mathrm{c}}) = A_{\max}\sin(2\pi f_0 t_{\mathrm{c}})$ over one period $T_0 = 1 / f_0$ is:
+**Step 3: Integrate full-scale sine power.** Using the double-angle identity $\sin^2\theta = (1 - \cos 2\theta) / 2$, the average power of $x(t_{\mathrm{c}}) = A_{\max}\sin(2\pi f_0 t_{\mathrm{c}})$ over one period $T_0 = 1 / f_0$ is:
 
 $$
 P_s = \frac{1}{T_0}\int_{0}^{T_0} A_{\max}^2 \sin^2(2\pi f_0 t_{\mathrm{c}})\,\mathrm{d}t_{\mathrm{c}} = \frac{A_{\max}^2}{2 T_0}\int_{0}^{T_0} \left(1 - \cos(4\pi f_0 t_{\mathrm{c}})\right)\,\mathrm{d}t_{\mathrm{c}} = \frac{A_{\max}^2}{2}
 $$
 
-The $\cos(4\pi f_0 t_{\mathrm{c}})$ term integrates to zero over two complete cycles, leaving $A_{\max}^2 / 2$ . Substituting $\Delta_{\mathrm{pcm}} = 2 A_{\max} / 2^{B_{\mathrm{bit}}}$ cancels $A_{\max}^2$ cleanly from numerator and denominator:
+The $\cos(4\pi f_0 t_{\mathrm{c}})$ term integrates to zero over two complete cycles, leaving $A_{\max}^2 / 2$ .
+
+</details>
+
+Plugging $P_s = A_{\max}^2 / 2$ and $\sigma_e^2 = \Delta_{\mathrm{pcm}}^2 / 12$ into the decibel SQNR definition cancels $A_{\max}^2$ cleanly:
 
 $$
 \mathrm{SQNR}_{\mathrm{dB}} = 10\log_{10}\!\left(\frac{P_s}{\sigma_e^2}\right) = 10\log_{10}\!\left(\frac{A_{\max}^2 / 2}{(4 A_{\max}^2 / 2^{2 B_{\mathrm{bit}}}) / 12}\right) = 10\log_{10}\!\left(\frac{3}{2}\cdot 2^{2 B_{\mathrm{bit}}}\right) \approx 6.0206\,B_{\mathrm{bit}} + 1.7609 \tag{0-2}
@@ -396,24 +418,29 @@ $$
 
 Why can KL divergence never dip below zero, no matter how badly a model guesses? That fundamental result is **Gibbs' inequality**: $D_{\mathrm{KL}}(\mathbf{p} \parallel \mathbf{q}) \ge 0$ , with equality if and only if $\mathbf{p} = \mathbf{q}$ . Although both honor physicist J. W. Gibbs, it is completely distinct from [§0.1.1](#sec-0-1-1)'s **Gibbs phenomenon** ($\approx 8.95\%$ Fourier step-truncation overshoot).
 
-Instead of memorizing it, draw the natural logarithm $y = \ln u$ ($u > 0$ ) and its tangent line at $u = 1$ :
+Geometrically, non-negativity follows because the concave curve $\ln u$ never rises above its tangent line $y = u - 1$ at $u = 1$ (expand the three-step proof below, or continue straight to Anchor Calculation 0-1):
 
-1. **Tangent line at $u = 1$**: the derivative is $(\ln u)' = 1 / u$ . At $u = 1$ we have value $\ln 1 = 0$ and slope $1 / 1 = 1$ , giving the tangent line $y = u - 1$ .
-2. **Prove $\ln u$ never rises above its tangent**: define $g(u) = (u - 1) - \ln u$ . Its derivative $g'(u) = 1 - 1 / u$ is strictly negative on $(0, 1)$ and strictly positive on $(1, \infty)$ . Thus $u = 1$ is the **unique global minimum**, with $g(1) = 0$ . That yields the core inequality:
+<details data-pdf-mode="open-compact">
+<summary>📐 Optional Proof 3: Proving Gibbs' Inequality via the Tangent Bound ln u ≤ u - 1 (Skippable on Pass 1)</summary>
 
-   $$
-   \ln u \le u - 1 \quad (\forall u > 0)
-   $$
+Draw the natural logarithm $y = \ln u$ ($u > 0$ ) and its tangent line at $u = 1$ in three steps:
 
-   with equality if and only if $u = 1$ .
+- **Step 1 (tangent line at $u = 1$)**: the derivative is $(\ln u)' = 1 / u$ . At $u = 1$ we have value $\ln 1 = 0$ and slope $1 / 1 = 1$ , giving the tangent line $y = u - 1$ .
+- **Step 2 (prove $\ln u$ never rises above its tangent)**: define $g(u) = (u - 1) - \ln u$ . Its derivative $g'(u) = 1 - 1 / u$ is strictly negative on $(0, 1)$ and strictly positive on $(1, \infty)$ , making $u = 1$ the unique global minimum with $g(1) = 0$ (equality holds if and only if $u = 1$):
 
-3. **Substitute $u_i = q_i / p_i$**: let $S = \{i : p_i > 0\}$ be the positive support of $\mathbf{p}$ . If any $i \in S$ has $q_i = 0$ , then $-p_i \ln q_i = +\infty$ and KL is trivially $+\infty > 0$. Assuming $q_i > 0$ throughout $S$ , apply the tangent bound to negative KL divergence:
+$$
+\ln u \le u - 1 \quad (\forall u > 0)
+$$
+
+- **Step 3 (substitute $u_i = q_i / p_i$)**: let $S = \{i : p_i > 0\}$ be the positive support of $\mathbf{p}$ . If any $i \in S$ has $q_i = 0$ , then $-p_i \ln q_i = +\infty$ and KL is trivially non-negative. Assuming $q_i > 0$ throughout $S$ , apply the tangent bound to negative KL divergence:
 
 $$
 -D_{\mathrm{KL}}(\mathbf{p} \parallel \mathbf{q}) = \sum_{i \in S} p_i \ln\!\left(\frac{q_i}{p_i}\right) \le \sum_{i \in S} p_i \left(\frac{q_i}{p_i} - 1\right) = \sum_{i \in S} q_i - \sum_{i \in S} p_i = \sum_{i \in S} q_i - 1 \le 1 - 1 = 0
 $$
 
-Multiplying both sides by $-1$ flips the sign and gives $D_{\mathrm{KL}}(\mathbf{p} \parallel \mathbf{q}) \ge 0$ . Equality requires both conditions simultaneously: $q_i / p_i = 1$ for every $i \in S$ , and $\sum_{i \in S} q_i = 1$ (forcing every $q_i$ outside $S$ to be $0$ ), which together imply $\mathbf{p} = \mathbf{q}$ .
+Multiplying both sides by $-1$ flips the sign to yield $D_{\mathrm{KL}}(\mathbf{p} \parallel \mathbf{q}) \ge 0$ . Equality requires $q_i = p_i$ for every $i \in S$ together with $\sum_{i \in S} q_i = 1$ , i.e., $\mathbf{p} = \mathbf{q}$ .
+
+</details>
 
 #### 3. Anchor Calculation 0-1: From Logits to Cross-Entropy & Perplexity
 
@@ -558,7 +585,12 @@ $$
 
 The two branches of Eq. `(0-8)` define distinct guarantees. Under **NOLA** (Nonzero Overlap-Add), $W_2[n]$ may ripple as long as it stays strictly bounded away from zero, allowing exact recovery by dividing each output sample by $W_2[n]$. Under the stricter **COLA** (Constant Overlap-Add) condition, $W_2[n]$ equals a flat positive constant $C$, allowing direct summation with no per-sample division.
 
-Let us verify the periodic Hann window $w_{\mathrm{Hann}}[m] = \frac{1}{2}(1 - \cos\phi_m)$ with $\phi_m = \frac{2\pi m}{N_{\mathrm{win}}}$ ($m = 0, \dots, N_{\mathrm{win}}-1$) step by step using the double-angle identity $\cos^2\phi = \frac{1 + \cos(2\phi)}{2}$:
+For a periodic Hann window, two direct coding rules summarize the behavior: **50% overlap** ripples across $[0.5, 1.0]$ and satisfies **NOLA** (`torch.istft` divides pointwise by $W_2[n]$ for exact inversion), whereas **75% overlap** cancels all harmonics to a flat constant $W_2[n] = 1.5$ satisfying division-free **constant COLA** (expand the full double-angle trigonometric proof below):
+
+<details data-pdf-mode="open-compact">
+<summary>📐 Optional Proof 4: Periodic Hann 50% NOLA vs. 75% Constant COLA (W₂[n] = 1.5) Trigonometric Proof (Skippable on Pass 1)</summary>
+
+Take the periodic Hann window $w_{\mathrm{Hann}}[m] = \frac{1}{2}(1 - \cos\phi_m)$ with $\phi_m = \frac{2\pi m}{N_{\mathrm{win}}}$ ($m = 0, \dots, N_{\mathrm{win}}-1$), and expand its square via the double-angle identity $\cos^2\phi = \frac{1 + \cos(2\phi)}{2}$:
 
 $$
 \begin{aligned}
@@ -569,7 +601,7 @@ w_{\mathrm{Hann}}^2[m]
 \end{aligned}
 $$
 
-Notice how cleanly the squared window splits into three terms: a DC constant $\frac{3}{8}$, a fundamental cosine $-\frac{1}{2}\cos\phi_m$, and a double-frequency harmonic $+\frac{1}{8}\cos(2\phi_m)$.
+The squared window splits into three terms: DC constant $\frac{3}{8}$, fundamental cosine $-\frac{1}{2}\cos\phi_m$, and second harmonic $+\frac{1}{8}\cos(2\phi_m)$.
 
 **Case A: 50% overlap ($H = N_{\mathrm{win}}/2$, two active frames per sample).** The two overlapping frames sit at phases $\phi$ and $\phi + \pi$. Adding them term-by-term gives:
 
@@ -582,7 +614,7 @@ W_2^{(50\%)}[n]
 \end{aligned}
 $$
 
-The fundamental cosine cancels cleanly, **yet the double-angle phase shift becomes $2\pi$, so the second harmonic adds in phase and doubles in amplitude!** The resulting envelope oscillates between $0.5$ and $1.0$, failing division-free constant COLA. Still, because its minimum stays strictly positive at $0.5 > 0$, 50% overlap satisfies **NOLA** and reconstructs cleanly once divided by $W_2[n]$ (the default behavior of `torch.istft`).
+The fundamental cancels, **yet the double-angle shift becomes $2\pi$ so the second harmonic adds in phase and doubles**, causing $W_2[n]$ to ripple across $[0.5, 1.0]$; because its minimum is $0.5 > 0$, it satisfies **NOLA** and inverts cleanly once divided by $W_2[n]$.
 
 **Case B: 75% overlap ($H = N_{\mathrm{win}}/4$, four active frames per sample).** The four overlapping frames sit at phases $\phi, \phi+\frac{\pi}{2}, \phi+\pi, \phi+\frac{3\pi}{2}$. Summing across all four phases gives:
 
@@ -594,7 +626,9 @@ W_2^{(75\%)}[n] &= 4 \times \frac{3}{8} = 1.5
 \end{aligned}
 $$
 
-Both the fundamental and double-angle cosines vanish identically across the four phases, leaving an absolutely flat constant envelope $W_2[n] = 1.5$ that strictly satisfies **constant COLA**.
+Both harmonics vanish identically across the four phases, leaving flat $W_2[n] = 1.5$ and satisfying **constant COLA**.
+
+</details>
 
 > **Engineering Checklist (Three Subtle Boundary Failures)**
 >
@@ -929,9 +963,9 @@ For a representative backbone with $L_{\mathrm{lyr}} = 32$, $n_h = 32$, $d_k = 1
 
 This ledger explains why Chapters 2 and 3 invest heavily in compressing speech token rates down to $12.5\ \mathrm{Hz}$: **cutting frame rate by $4\times$ ($50 \to 12.5\ \mathrm{Hz}$) and adding GQA-4 head sharing ($32 \to 8$) multiply together for a full $16\times$ reduction in KV memory and decode bandwidth ($87.89\ \mathrm{GiB} \to 5.49\ \mathrm{GiB}$)**. A quick bandwidth sanity check makes the hardware stakes immediate: at the end of a 1-hour session ($T = 45{,}000$), keeping up with real-time $12.5\ \mathrm{Hz}$ decoding on just one GQA-4 stream demands reading $5.49 \times 12.5 \approx 68.66\ \mathrm{GiB/s}$ of sustained memory bandwidth; serving $B = 16$ independent streams concurrently demands roughly $1{,}098.63\ \mathrm{GiB/s}$ just for KV-cache reads—the exact pressure driving KV quantization and sliding-window eviction in Chapters 12 and 13.
 
-During **training** (when all $T$ tokens run in parallel), the dominant memory spike comes from a different matrix: the $T \times T$ score matrix $\mathbf{Q}\mathbf{K}^\top$. At $T = 45{,}000$ in FP16 ($2\ \mathrm{B}$), materializing that matrix in HBM requires $45{,}000^2 \times 2\ \mathrm{B} = 4.05 \times 10^9\ \mathrm{B} \approx 3.77\ \mathrm{GiB}$ for a **single head**, and $120.70\ \mathrm{GiB}$ for 32 heads in **just one layer**. FlashAttention (used in Chapters 4 and 12) avoids ever writing the full $T \times T$ matrix to HBM by tiling blocks inside tiny on-chip SRAM and tracking online running maxima $m$, collapsing attention activation memory from $\mathcal{O}(T^2)$ back down to $\mathcal{O}(T)$.
+During **training** (when all $T$ tokens run in parallel), the dominant memory spike comes from a different matrix: the $T \times T$ score matrix $\mathbf{Q}\mathbf{K}^\top$. At $T = 45{,}000$ in FP16 ($2\ \mathrm{B}$), materializing that matrix in HBM requires $45{,}000^2 \times 2\ \mathrm{B} = 4.05 \times 10^9\ \mathrm{B} \approx 3.77\ \mathrm{GiB}$ for a **single head**, and $120.70\ \mathrm{GiB}$ for 32 heads in **just one layer**. FlashAttention (used in Chapters 9 and 10) avoids ever writing the full $T \times T$ matrix to HBM by tiling blocks inside tiny on-chip SRAM and tracking online running maxima $m$, collapsing attention activation memory from $\mathcal{O}(T^2)$ back down to $\mathcal{O}(T)$.
 
-**From one attention head to a full Transformer block (4-step pipeline)**: Whenever you inspect an audio backbone diagram in Chapter 4, trace this simple four-step loop: (1) apply `RMSNorm` (`§0.1.3`); (2) run causal GQA attention with `RoPE` (`§0.2.5`) to mix context across frames; (3) add a residual skip connection $\mathbf{h} = \mathbf{x} + \operatorname{Attn}(\operatorname{RMSNorm}(\mathbf{x}))$ so gradients flow cleanly; and (4) apply a second `RMSNorm` plus a feed-forward network (FFN) with another residual skip. A 32-layer audio language model simply repeats those four steps 32 times.
+**From one attention head to a full Transformer block (4-step pipeline)**: Whenever you inspect an omni audio backbone diagram in Chapter 6, trace this simple four-step loop: (1) apply `RMSNorm` (`§0.1.3`); (2) run causal GQA attention with `RoPE` (`§0.2.5`) to mix context across frames; (3) add a residual skip connection $\mathbf{h} = \mathbf{x} + \operatorname{Attn}(\operatorname{RMSNorm}(\mathbf{x}))$ so gradients flow cleanly; and (4) apply a second `RMSNorm` plus a feed-forward network (FFN) with another residual skip. A 32-layer audio language model simply repeats those four steps 32 times.
 
 **Implementation caveat (group-repeat vs. cycle-tile)**: When expanding $n_{\mathrm{kv}} = 2$ key/value heads to match $n_h = 4$ query heads in custom GQA code, the correct mapping is **contiguous group-repeat (`repeat`)**, producing head order `[0, 0, 1, 1]` so query heads 0–1 share K/V head 0 and query heads 2–3 share K/V head 1. Mistakenly using cycle-tile (`tile`) yields `[0, 1, 0, 1]`—the tensor shape matches and no runtime error fires, yet the pretrained query/key pairing is silently scrambled, causing severe semantic degradation (see Appendix A `E20-14` for the full debugging walkthrough). To drag sequence length and GQA ratio interactively, open [Lab 6: Quantization, VRAM & Spatial Acoustics Lab](../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en).
 
@@ -1012,7 +1046,7 @@ $$
 
 **KV-cache rotation order and streaming chunk offsets**: Implementations normally apply the absolute rotation $n\theta_i$ to $\mathbf{k}_n$ *before* storing it in the KV cache, so each decode step rotates only the single new $\mathbf{q}_m$ instead of re-rotating tens of thousands of cached keys. A notorious streaming bug occurs when chunk 2 (starting at global frame $t = 500$) accidentally resets its local position ID back to $m = 0$, tricking frame 500 into colliding with frame 0 and destroying relative distances $m - n$. Always maintain **globally monotonic position IDs** across chunks (or apply a uniform inverse shift rotation upon sliding-window eviction).
 
-**Generalizing to 3D `TMRoPE`**: When Chapter 4 moves to full-duplex multimodal streams—where video frames, microphone audio frames, and text tokens no longer sit on a single 1D timeline—1D RoPE generalizes naturally to **3D `TMRoPE`**, allocating separate rotary bands to time, height, and width. Explore those phase rotations interactively in [Lab 2: Multi-Stream Layout & Spatio-Temporal RoPE Lab](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en).
+**Generalizing to 3D `TMRoPE`**: When Chapter 6 moves to multi-stream omni-modal architectures—where video frames, microphone audio frames, and text tokens no longer sit on a single 1D timeline—1D RoPE generalizes naturally to **3D `TMRoPE`**, allocating separate rotary bands to time, height, and width. Explore those phase rotations interactively in [Lab 2: Multi-Stream Layout & Spatio-Temporal RoPE Lab](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en).
 
 <a name="sec-0-2-6"></a>
 
@@ -1141,15 +1175,15 @@ Completing `§0.1–§0.2` equips you for Chapters 1 and 2 as well as every audi
 | Sampling, Aliasing & Gibbs Ringing | Eq. (0-1) $f_{\mathrm{alias}} = \lvert f - k f_s\rvert$ & $\approx 8.95\%$ step overshoot | This chapter [§0.1.1](#sec-0-1-1) | Chapters 1, 2, 3, 12, 15, 19 |
 | Uniform PCM Variance Integral, Crest Factor, Bitrate & Decibels | Eqs. (0-2)–(0-3) $\Delta_{\mathrm{pcm}}^2 / 12$ & $6.0206\,B_{\mathrm{bit}} + 1.7609\ \mathrm{dB}$ | This chapter [§0.1.2](#sec-0-1-2) | Chapters 1, 3, 12, 13 |
 | Cosine Similarity, Stable Softmax, Gibbs' Inequality & Asymmetric KL | Eqs. (0-4)–(0-6) $\operatorname{LSE}$, $\ln u \le u - 1$ & $D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q})$ | This chapter [§0.1.3](#sec-0-1-3)–[§0.1.4](#sec-0-1-4) | Book-wide classification, distillation & RL |
-| 4-Point DFT, STFT, Hann NOLA/COLA & Log-Mel Projection | Eqs. (0-7)–(0-9) WOLA $W_2[n]=1.5$ & $\mathbf{W}_{\mathrm{mel}}\lvert\mathbf{X}\rvert^2$ | This chapter [§0.2.1](#sec-0-2-1)–[§0.2.2](#sec-0-2-2) (HTK vs. Slaney in [Ch. 2 §2.1](02_acoustic-frontends-ssl.md#sec-2-1)) | Chapters 2, 3, 5, 6, 8 |
+| 4-Point DFT, STFT, Hann NOLA/COLA & Log-Mel Projection | Eqs. (0-7)–(0-9) WOLA $W_2[n]=1.5$ & $\mathbf{W}_{\mathrm{mel}}\lvert\mathbf{X}\rvert^2$ | This chapter [§0.2.1](#sec-0-2-1)–[§0.2.2](#sec-0-2-2) (HTK vs. Slaney in [Ch. 2 §2.1](02_acoustic-frontends-ssl.md#sec-2-1)) | Chapters 2, 3, 4, 5, 8 |
 | 1D Causal Strided/Dilated Conv & 10-Layer Mimi SEANet RF | Eq. (0-10) $R_l = R_{l-1} + (k_l-1)d_l S_{l-1}$ ($4{,}280$ samples / $178.33\ \mathrm{ms}$) | This chapter [§0.2.3](#sec-0-2-3) | Chapters 2, 3 encoders & vocoders |
 | $2\times 2$ Causal Attention, Binary GQA Memory Ledger & 1D RoPE | Eqs. (0-11)–(0-12) $M_{\mathrm{KV}}$ & $\mathbf{q}^\top\mathbf{R}_{n-m}\mathbf{k}$ | This chapter [§0.2.4](#sec-0-2-4)–[§0.2.5](#sec-0-2-5) | Book-wide Transformer backbones & KV caches |
 | Minimal Episodic MDP, Off-Policy IS Clipping & Group Advantage | Eqs. (0-13)–(0-15) $\rho_t = \pi_\theta / \pi_{\mathrm{old}}$, $\operatorname{clip}$ & `ddof=0` advantage | This chapter [§0.2.6](#sec-0-2-6) | Chapter 7 reasoning & [Chapter 10](10_sft-preference-and-audio-rl.md) audio RL |
-| VQ-VAE, STE, EMA Dead-Code Reset & RVQ | Commitment loss, rotation trick & multi-stage residual decay | **Migrated to [Chapter 3 §3.1–§3.2](03_neural-codecs-tokenizers.md#sec-3-1)** | Chapters 3, 4, 6, 8 discrete codecs |
-| Implicit Lattice Quantization (FSQ / LFQ / BSQ) | Even-level pre-shift, mixed-radix bijection & two-term entropy | **Migrated to [Chapter 3 §3.2.4](03_neural-codecs-tokenizers.md#sec-3-2-4)** (with Fig. 91) | Chapters 3, 5, 6 single-stream tokenizers |
-| Multi-Stream Delay Pattern, 3D TMRoPE & Dual-Stream KV Ledger | Diagonal step count $T_a + Q - 1$, millisecond AV clock, dual KV | **Migrated to [Chapter 4 §4.1, §4.3.2, §4.4](04_multistream-omni-architectures.md#sec-4-1)** | Chapters 4, 11, 13, 18 omni backbones |
-| Connectionist Temporal Classification (CTC) | Collapse operator $\mathcal{B}$, forward–backward DP & prefix beam search | **Migrated to [Chapter 5 §5.1](05_asr-translation-speaker.md#sec-5-1)** (with Fig. 144) | Chapters 2, 5 ASR & speech translation |
-| Optimal-Transport Flow Matching (OT-CFM) & CFG | Straight velocity fields, Euler/Midpoint order, Sway & $w_{\mathrm{cfg}}$ | **Migrated to [Chapter 6 §6.2](06_tts-speech-generation.md#sec-6-2)** (with Fig. 92) | Chapters 6, 8, 13, 16 continuous generation |
+| VQ-VAE, STE, EMA Dead-Code Reset & RVQ | Commitment loss, rotation trick & multi-stage residual decay | **Migrated to [Chapter 3 §3.1–§3.2](03_neural-codecs-tokenizers.md#sec-3-1)** | Chapters 3, 5, 6, 8 discrete codecs |
+| Implicit Lattice Quantization (FSQ / LFQ / BSQ) | Even-level pre-shift, mixed-radix bijection & two-term entropy | **Migrated to [Chapter 3 §3.2.4](03_neural-codecs-tokenizers.md#sec-3-2-4)** (with Fig. 91) | Chapters 3, 4, 5 single-stream tokenizers |
+| Connectionist Temporal Classification (CTC) | Collapse operator $\mathcal{B}$, forward–backward DP & prefix beam search | **Migrated to [Chapter 4 §4.1](04_asr-translation-speaker.md#sec-4-1)** (with Fig. 144) | Chapters 2, 4 ASR & speech translation |
+| Optimal-Transport Flow Matching (OT-CFM) & CFG | Straight velocity fields, Euler/Midpoint order, Sway & $w_{\mathrm{cfg}}$ | **Migrated to [Chapter 5 §5.2](05_tts-speech-generation.md#sec-5-2)** (with Fig. 92) | Chapters 5, 8, 13, 16 continuous generation |
+| Multi-Stream Delay Pattern, 3D TMRoPE & Dual-Stream KV Ledger | Diagonal step count $T_a + Q - 1$, millisecond AV clock, dual KV | **Migrated to [Chapter 6 §6.1, §6.3.2, §6.4](06_multistream-omni-architectures.md#sec-6-1)** | Chapters 6, 11, 13, 18 omni backbones |
 | Gate 3 Advanced Proofs & Failure Bounds | GSPO variance bound, CTMC ELBO, FOA harmonics, Kingman & Hessian | **On demand in [Appendix C](22_appendix-advanced-math.md)** | Advanced RL, diffusion, spatial & quantization |
 
 **Gate 1A / 1B Symptom-to-Math Debugging Cheat Sheet**: Keep this quick lookup table handy whenever a minimal prototype or audio pipeline behaves unexpectedly:

@@ -44,25 +44,25 @@ def alternate_inputs(selected=None):
             yield "E01-12", f"text={text}, voice={voice}", "abs_drop_pp", gap["abs_drop_pp"], text - voice
             yield "E01-12", f"text={text}, voice={voice}", "retention_ratio", gap["retention_ratio"], voice / text
 
-    if selected in (None, "E05-12"):
+    if selected in (None, "E04-12"):
         for k, visible in [(2, 3), (5, 5)]:
             row = wait_k_read_write_schedule(5, 3, k)
-            yield "E05-12", f"source=5, k={k}", "g(2)", row["g_steps"][1], visible
+            yield "E04-12", f"source=5, k={k}", "g(2)", row["g_steps"][1], visible
 
-    if selected in (None, "E05-14"):
+    if selected in (None, "E04-14"):
         alpha = emma_monotonic_expected_alpha(np.array([[0., .5, .5], [0., 0., 1.]]))
         # First two nonzero stops have mass 1/2, 1/4. The next row receives all 3/4.
-        yield "E05-14", "p_stop=[[0,.5,.5],[0,0,1]]", "mass[1]", float(alpha["row_sums"][1]), .75
+        yield "E04-14", "p_stop=[[0,.5,.5],[0,0,1]]", "mass[1]", float(alpha["row_sums"][1]), .75
 
-    if selected in (None, "E05-18"):
+    if selected in (None, "E04-18"):
         for delta, edits in [(1, 0), (1.01, 2)]:
             row = compute_tcpwer({"A": [("x", 0.)]}, {"A": [("x", delta)]}, collar_s=1)
-            yield "E05-18", f"collar=1s, shift={delta}s", "edits", row["edits"], edits
+            yield "E04-18", f"collar=1s, shift={delta}s", "edits", row["edits"], edits
 
-    if selected in (None, "E06-16"):
+    if selected in (None, "E05-16"):
         edited = voicecraft_token_rearrangement(np.arange(5), 3, 5, replacement_tokens=np.array([7]))
-        yield "E06-16", "[0,1,2,3,4], [3,5) -> [7]", "last_token", int(edited["reconstructed"][-1]), 7
-        yield "E06-16", "[0,1,2,3,4], [3,5) -> [7]", "length", len(edited["reconstructed"]), 4
+        yield "E05-16", "[0,1,2,3,4], [3,5) -> [7]", "last_token", int(edited["reconstructed"][-1]), 7
+        yield "E05-16", "[0,1,2,3,4], [3,5) -> [7]", "length", len(edited["reconstructed"]), 4
 
     if selected in (None, "E09-08"):
         for count, shards in [(8, 2), (9, 3)]:

@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../chapters/02_acoustic-frontends-ssl.md) ｜ **English**
 
-> **Recommended Prerequisites**: Before reading this chapter, review Chapter 0 on discrete sampling, the short-time Fourier transform (STFT), the constant overlap-add (COLA) condition, 1D convolutional receptive fields, and scaled dot-product attention. End-to-end ASR fine-tuning and decoding (CTC / RNN-T) are covered in Chapter 5.
+> **Recommended Prerequisites**: Before reading this chapter, review Chapter 0 on discrete sampling, the short-time Fourier transform (STFT), the constant overlap-add (COLA) condition, 1D convolutional receptive fields, and scaled dot-product attention. End-to-end ASR fine-tuning and decoding (CTC / RNN-T) are covered in Chapter 4.
 
 > **Companion Handbooks & Browser Labs**: Pair this chapter's acoustic frontend and SSL pipeline with [HB-01](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md) to bridge continuous features and discrete tokenizers, [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) for streaming encoder and SSL projector source anatomy, and [HB-05](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md) for the `ch02` pure-NumPy kernel and test WAV guide; use [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) to interactively compare HTK versus Slaney Mel filterbanks and resolution trade-offs.
 
@@ -396,7 +396,7 @@ Every breakthrough in speech self-supervised learning (SSL) attacks this single 
 > 1. **Contiguous mask spans**: From $T$ frames $\{\mathbf{h}_t\}_{t=1}^T$, replace randomly sampled contiguous spans $\mathcal{M}$ with a learnable `[M]` vector (masking multiple adjacent frames prevents trivial 1-frame interpolation shortcuts).
 > 2. **Lloyd $k$-means**: Alternate nearest-centroid assignment and cluster-mean updates to partition continuous speech frames into $K$ acoustic prototypes.
 > 3. **Masked contrastive InfoNCE (wav2vec 2.0)**: At $t \in \mathcal{M}$, use temperature-$\kappa$ scaled cosine similarity to pick the true quantized target $\mathbf{q}_t$ from $N_{\mathrm{neg}}$ in-utterance distractors.
-> 4. **Masked discrete cross-entropy (HuBERT)**: Replace online negative sampling with offline $k$-means pseudo-labels $z_t$ and compute $K$-way cross-entropy at $t \in \mathcal{M}$ (downstream CTC ASR fine-tuning lives in Chapter 5).
+> 4. **Masked discrete cross-entropy (HuBERT)**: Replace online negative sampling with offline $k$-means pseudo-labels $z_t$ and compute $K$-way cross-entropy at $t \in \mathcal{M}$ (downstream CTC ASR fine-tuning lives in Chapter 4).
 
 <a name="sec-2-3-1"></a>
 
@@ -495,7 +495,7 @@ For massively multilingual scaling (Meta XLS-R, MMS, Omnilingual ASR 7B, mHuBERT
 | **BEST-RQ / USM / Omnilingual** | Frozen random quantizer or massive SSL | Mel / PCM $\to$ 25–50 Hz | Pretraining across 300–4,000+ languages (USM / XEUS / MMS) | Heavy compute; mostly offline encoding |
 | **SPARC / Sylber** | Vocal-tract kinematics / syllabic SSL | 16 kHz PCM $\to$ 50 / 4–5 Hz | Disentangled articulation; ultra-low-rate syllables | Speech-focused; unsuitable for complex SFX |
 | **Whisper Encoder** | Massive weakly supervised ASR/ST | 16 kHz Mel $\to$ 50 Hz | Strong noise & accent robustness; standard LALM start | 30 s fixed zero-padding; non-causal |
-| **Qwen3-Omni AuT** | 20M hours mixed speech & general audio | 16 kHz 128-Mel $\to$ 12.5 Hz | Native 12.5 Hz, no padding, covers speech & SFX | Full dual-brain design in Chapter 4 |
+| **Qwen3-Omni AuT** | 20M hours mixed speech & general audio | 16 kHz 128-Mel $\to$ 12.5 Hz | Native 12.5 Hz, no padding, covers speech & SFX | Full dual-brain design in Chapter 6 |
 
 <a name="sec-2-3-4"></a>
 
@@ -740,7 +740,7 @@ Under gated cross-attention, backbone self-attention KV cache is **completely in
 2. **Spot the green "$12.5\ \mathrm{Hz}$ streaming omni sweet spot"**: Whether via native $8\times$ front-end convolutions (Qwen3-Omni AuT, Phi-4-Multimodal, FastConformer / Parakeet) or a $50\ \mathrm{Hz}$ causal attention trunk plus $4\times$ frame-stacking MLP (Voxtral Realtime), blue interface bars converge cleanly on **`12.5 Hz` ($80\ \mathrm{ms}$/frame)**.
 3. **Note the extremes**: Staying at $25\text{–}50\ \mathrm{Hz}$ preserves fine acoustic detail at steep KV cost; pushing down to `6.25 Hz` (Ultravox and Qwen3.5-Omni) maximizes context length at the price of a $160\ \mathrm{ms}$ frame-buffering hop.
 
-> **Omni Vision-Audio Bridge: Joining Audio Encoders with Vision Encoders (SigLIP 2 / Qwen-ViT)**. In full omni-modal LLMs, these $12.5\text{–}25\ \mathrm{Hz}$ audio encoders run side by side with dynamic-resolution vision encoders—**Qwen-ViT** in Qwen2.5-Omni (`arXiv:2503.20215`), and the Qwen3-VL vision encoder initialized from **SigLIP 2** (`SigLIP2-So400m`, originally about `400M`, `arXiv:2502.14786`) in **Qwen3-Omni** (`arXiv:2509.17765`, Chapter 4 Figure 102). Qwen3-Omni reports about `543M` parameters for its vision encoder. MiniCPM-o 4.5 uses a SigLIP ViT. Gemma 4 configurations vary, with no separate vision encoder in the 12B model. Token densities differ dramatically: spoken text runs at ~$2.5\text{–}4\ \mathrm{tok/s}$, low-rate audio at $12.5\text{–}25\ \mathrm{tok/s}$, and $2\ \mathrm{fps}$ spatially merged video at $130\text{–}500\ \mathrm{tok/s}$. Chapter 4 §4.3 derives 3D TMRoPE alignment, and Chapter 9 §9.4 covers multimodal gradient balancing.
+> **Omni Vision-Audio Bridge: Joining Audio Encoders with Vision Encoders (SigLIP 2 / Qwen-ViT)**. In full omni-modal LLMs, these $12.5\text{–}25\ \mathrm{Hz}$ audio encoders run side by side with dynamic-resolution vision encoders—**Qwen-ViT** in Qwen2.5-Omni (`arXiv:2503.20215`), and the Qwen3-VL vision encoder initialized from **SigLIP 2** (`SigLIP2-So400m`, originally about `400M`, `arXiv:2502.14786`) in **Qwen3-Omni** (`arXiv:2509.17765`, Chapter 6 Figure 102). Qwen3-Omni reports about `543M` parameters for its vision encoder. MiniCPM-o 4.5 uses a SigLIP ViT. Gemma 4 configurations vary, with no separate vision encoder in the 12B model. Token densities differ dramatically: spoken text runs at ~$2.5\text{–}4\ \mathrm{tok/s}$, low-rate audio at $12.5\text{–}25\ \mathrm{tok/s}$, and $2\ \mathrm{fps}$ spatially merged video at $130\text{–}500\ \mathrm{tok/s}$. Chapter 6 §6.3 derives 3D TMRoPE alignment, and Chapter 9 §9.4 covers multimodal gradient balancing.
 
 ---
 
@@ -770,7 +770,7 @@ Combining the math and cost ledgers from §§2.1–2.4, the matrix below provide
 
 | Target Application | Recommended Front-End & Encoder | Recommended Adapter | Target Rate | Key Trade-Offs & Cross-Chapter Links |
 |---|---|---|---|---|
-| **High-accuracy multilingual ASR & LLM-ASR** | Whisper-v3-turbo / SenseVoice / FastConformer | Frame-Stack MLP ($r=4$ or $r=5$) or LFR | 10–16.7 Hz | Frame-aligned, simple and stable training; decoding & post-ASR in Chapter 5 |
+| **High-accuracy multilingual ASR & LLM-ASR** | Whisper-v3-turbo / SenseVoice / FastConformer | Frame-Stack MLP ($r=4$ or $r=5$) or LFR | 10–16.7 Hz | Frame-aligned, simple and stable training; decoding & post-ASR in Chapter 4 |
 | **General audio understanding (speech + music + SFX)** | Qwen3-Omni AuT or Whisper + BEATs / EAT dual-path | Lightweight MLP / Strided Conv (or Window Q-Former for long clips) | 3–12.5 Hz | 2D spectrogram patches close polyphonic ambient blind spots; reasoning in Chapter 7 |
 | **Low-latency streaming ASR & full-duplex voice** | Voxtral Realtime causal encoder / causal FastConformer | `4×` Frame-Stack MLP (`1280×4→3072`) / causal Strided Conv | 12.5 Hz (80 ms) | Timestamp a stack at its final frame to avoid lookahead. See Chapters 11–12 for duplex scheduling. |
 | **Ultra-long audio QA (10 min to multi-hour)** | AuT dynamic window / sliding CLAP / chunked Whisper | High-ratio MLP ($r=8$) / Window Q-Former / XATTN-Dense | 2.9–6.25 Hz | Controls KV cache and quadratic attention blow-up; serving optimizations in Chapter 13 |

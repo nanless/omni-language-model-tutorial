@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="4d011fa3ada9">
+<meta name="tutorial-source-digest" content="3cdbf1bf7d35">
 <title>Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -777,28 +777,28 @@ window.MathJax = {
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
-<div class="nav-part">Overview &amp; Foundations</div><ul class="nav-list">
+<div class="nav-part">Part 0: Zero-GPU Entry &amp; Panoramic Navigation</div><ul class="nav-list">
 <li><a href="index.html">Overview &amp; Navigation</a>
 </li>
-<li><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab</a>
-</li>
-<li><a href="00_math-foundations.html">Chapter 0: Math, Signal &amp; Deep Learning Foundations</a>
+<li><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Acoustic &amp; Latency Lab</a>
 </li>
 </ul>
-<div class="nav-part">Part I · Core Principles &amp; Architectures</div><ul class="nav-list">
+<div class="nav-part">Part I: Foundations, Problem Definition &amp; Audio Representations</div><ul class="nav-list">
+<li><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
 <li><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
 </li>
 <li><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
 </li>
 <li><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
 </li>
-<li><a href="04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures</a>
-</li>
 </ul>
-<div class="nav-part">Part II · Core Speech &amp; Audio Tasks</div><ul class="nav-list">
-<li><a href="05_asr-translation-speaker.html">Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+<div class="nav-part">Part II: Single-Stream Listen &amp; Speak to Unified Omni Backbone</div><ul class="nav-list">
+<li><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
 </li>
-<li><a href="06_tts-speech-generation.html">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a>
+<li><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
 </li>
 <li><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
 </li>
@@ -891,7 +891,6 @@ window.MathJax = {
   <div class="page-col">
   <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="index.html#course-three-tracks"><span>3-Track Guide</span></a><a class="topnav-link" href="00a_quickstart.html"><span>15-Min Start</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="Research handbooks menu"><span>Handbooks (HB-00-07)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">Source &amp; GPU Reproduction Handbooks Index</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">Neural Audio Codecs &amp; Speech Tokenizers</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR, TTS &amp; Open-Weight Omni Inference</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">Corpora Catalog, 2026-12 Snapshots &amp; 251-Repo Licenses</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="Interactive browser labs menu"><span>Browser Labs (Lab 1-6)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel Spectrogram &amp; RVQ Bitrate-Distortion</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">Multi-Stream Delay Pattern &amp; 3D TMRoPE</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">Full-Duplex Barge-In, Backchannels &amp; V2V Latency</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO, DiffRO &amp; DuplexPO Alignment</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</span></a></div></details><a class="topnav-link" href="../docs/glossary.md#english"><span>Glossary</span></a></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search (shortcut / or Ctrl+K)" aria-haspopup="dialog"><span>Search</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/08_music-sfx-av-generation.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
-    
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <span><a href="index.html">Home</a> / Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</span>
       <span class="lang-pill">
@@ -902,9 +901,9 @@ window.MathJax = {
     <div class="content">
       <h1>Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</h1>
 <p>Step into a virtual recording studio and you immediately meet three auditory tasks wholly distinct from speech alone. First, synthesizing full-band sound effects from a prompt like <em>"a glass shattering on tile during a midnight storm."</em> Second, turning lyrics and style tags into a four-minute stereo song with structured verses, choruses, intelligible vocals, and tight accompaniment. Third, scoring a silent video with millisecond-locked Foley—or isolating a single instrument from a dense mix using text, a visual mask, or timestamp spans.</p>
-<p>Chapters 5–7 covered speech recognition, speech synthesis, and audio understanding. This chapter closes Part II with <strong>music, sound effects (SFX), native joint audio-video generation, and prompted separation</strong>. One unifying architectural thread ties the entire chapter together: why non-speech generation shifted decisively from 2D U-Net latent diffusion to Diffusion Transformers (DiT) powered by <code>AdaLN-Zero</code> and optimal-transport conditional flow matching (OT-CFM), and how that continuous foundation scales to full-length songs, joint audio-video diffusion, and mixture-consistent dual-stem separation.</p>
+<p>Chapters 4–7 covered speech recognition, speech synthesis, multi-stream omni backbones, and audio understanding. This chapter closes Part II with <strong>music, sound effects (SFX), native joint audio-video generation, and prompted separation</strong>. One unifying architectural thread ties the entire chapter together: why non-speech generation shifted decisively from 2D U-Net latent diffusion to Diffusion Transformers (DiT) powered by <code>AdaLN-Zero</code> and optimal-transport conditional flow matching (OT-CFM), and how that continuous foundation scales to full-length songs, joint audio-video diffusion, and mixture-consistent dual-stem separation.</p>
 <blockquote>
-<p><strong>Prerequisites &amp; Dual-Track Reading Guide (First Pass vs. Deep Dive)</strong>: This chapter belongs to <strong>Gate 2b</strong> and assumes <a href="00_math-foundations.html">Chapter 0</a>'s STFT/Mel and attention/RoPE, <a href="06_tts-speech-generation.html#sec-6-2">Chapter 6 §6.2</a>'s OT-CFM straight flows, Euler/Midpoint ODE solvers, and CFG, plus Chapter 3's continuous VAEs and neural codecs. All 16 pure-NumPy, zero-GPU verification experiments reside in <a href="../codes/chapters/ch08/chapter08_experiments.py"><code>chapter08_experiments.py</code></a>.</p>
+<p><strong>Prerequisites &amp; Dual-Track Reading Guide (First Pass vs. Deep Dive)</strong>: This chapter belongs to <strong>Gate 2b</strong> and assumes <a href="00_math-foundations.html">Chapter 0</a>'s STFT/Mel and attention/RoPE, <a href="05_tts-speech-generation.html#sec-5-2">Chapter 5 §5.2</a>'s OT-CFM straight flows, Euler/Midpoint ODE solvers, and CFG, plus Chapter 3's continuous VAEs and neural codecs. All 16 pure-NumPy, zero-GPU verification experiments reside in <a href="../codes/chapters/ch08/chapter08_experiments.py"><code>chapter08_experiments.py</code></a>.</p>
 <ul>
 <li><strong>🌱 First-Pass Core Track</strong>: §8.1 (DiT AdaLN-Zero, $v$-prediction, and Dual-CFG), §8.2.1–§8.2.2 (long-form music frame-rate budgets and full-song architectures), §8.3.1–§8.3.3 (AV sync tolerance windows, MMAudio, and JAVG), and §8.4.2–§8.4.3 (SAM Audio prompted separation and SI-SDR).</li>
 <li><strong>🔬 Second-Pass Advanced &amp; Lineage Reading</strong>: <code>[★★ Advanced]</code> §8.2.3 (symbolic alignment and mastering), collapsed early-stage model lineages across subsections, plus companion handbooks <a href="research/02_asr_tts_and_omni_models.html">HB-02</a> / <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>.</li>
@@ -1038,7 +1037,7 @@ window.MathJax = {
 \sigma_\tau \mathbf{z}_\tau + \alpha_\tau \mathbf{v}_\tau &= \sigma_\tau(\alpha_\tau \mathbf{z}_1 + \sigma_\tau \mathbf{z}_0) + \alpha_\tau(\alpha_\tau \mathbf{z}_0 - \sigma_\tau \mathbf{z}_1) = (\sigma_\tau^2 + \alpha_\tau^2)\mathbf{z}_0 = \mathbf{z}_0
 \end{aligned} \tag{8-4}$$</p>
 <p>Training minimizes $\mathcal{L}_{v\text{-LDM}}(\theta) = \mathbb{E}_{\tau,\mathbf{z}_0,\mathbf{z}_1}[\|\mathbf{v}_\theta(\mathbf{z}_\tau,\tau,\mathbf{c}) - \mathbf{v}_\tau\|_2^2]$. In <a class="eq-ref" href="#eq-8-3">Eq. (8-3)</a>, the coefficients $(\sigma_\tau,\alpha_\tau)$ trace a unit quarter circle. The latent path does so only for orthonormal endpoints. Differentiating gives $\dot{\mathbf{z}}_\tau = \tfrac{\pi}{2}(\cos(\tfrac{\pi}{2}\tau)\mathbf{z}_1 - \sin(\tfrac{\pi}{2}\tau)\mathbf{z}_0)$.</p>
-<p><strong>Path B: Optimal-Transport Conditional Flow Matching (OT-CFM / Rectified Flow)</strong>. Adopted by AudioBox, TangoFlux, MMAudio, ACE-Step, and SAM Audio (<a href="06_tts-speech-generation.html#sec-6-2">Chapter 6 §6.2</a>), OT-CFM uses a constant-velocity straight line:</p>
+<p><strong>Path B: Optimal-Transport Conditional Flow Matching (OT-CFM / Rectified Flow)</strong>. Adopted by AudioBox, TangoFlux, MMAudio, ACE-Step, and SAM Audio (<a href="05_tts-speech-generation.html#sec-5-2">Chapter 5 §5.2</a>), OT-CFM uses a constant-velocity straight line:</p>
 <p id="eq-8-5" class="equation-anchor">$$\mathbf{z}_\tau = (1 - \tau)\mathbf{z}_0 + \tau \mathbf{z}_1, \qquad \mathbf{u}_\tau(\mathbf{z}_\tau \mid \mathbf{z}_0, \mathbf{z}_1) = \mathbf{z}_1 - \mathbf{z}_0, \qquad \mathcal{L}_{\mathrm{CFM}}(\theta) = \mathbb{E}_{\tau,\mathbf{z}_0,\mathbf{z}_1}\!\Big[\big\|\mathbf{v}_\theta(\mathbf{z}_\tau, \tau, \mathbf{c}) - (\mathbf{z}_1 - \mathbf{z}_0)\big\|_2^2\Big] \tag{8-5}$$</p>
 <p>For distinct endpoints, <strong>tortuosity</strong> $\rho_{\mathrm{len}}$ compares distance traveled with chord length. <strong>Rectified Flow curvature</strong> $S_{\mathrm{curv}}$ measures squared deviations from average velocity. A path returning to its starting point has zero chord length and undefined tortuosity.</p>
 <p id="eq-8-6" class="equation-anchor">$$\rho_{\mathrm{len}} = \frac{\int_0^1 \|\dot{\mathbf{z}}_\tau\|_2\,\mathrm{d}\tau}{\|\mathbf{z}_1 - \mathbf{z}_0\|_2} \ge 1, \qquad S_{\mathrm{curv}} = \int_0^1 \big\|\dot{\mathbf{z}}_\tau - (\mathbf{z}_1 - \mathbf{z}_0)\big\|_2^2\,\mathrm{d}\tau \ge 0 \tag{8-6}$$</p>
@@ -1179,7 +1178,7 @@ window.MathJax = {
 <p id="eq-8-10" class="equation-anchor">$$L_{\mathrm{seq}} = D \cdot f_r \cdot Q_{\mathrm{eff}} \tag{8-10}$$</p>
 <p>Plugging in four mainstream frame rates for $D = 240\ \mathrm{s}$:</p>
 <ul>
-<li><strong>MusicGen ($50\ \mathrm{Hz} \times 4$ codebooks)</strong>: $240 \times 50 \times 4 = 48{,}000$ codes (compressed to $12{,}003$ backbone steps via Chapter 4's delay pattern).</li>
+<li><strong>MusicGen ($50\ \mathrm{Hz} \times 4$ codebooks)</strong>: $240 \times 50 \times 4 = 48{,}000$ codes (compressed to $12{,}003$ backbone steps via Chapter 6's delay pattern).</li>
 <li><strong>Stable Audio 2 ($21.5\ \mathrm{Hz}$ continuous stereo VAE)</strong>: $240 \times 21.5 = 5{,}160$ frames.</li>
 <li><strong>HeartCodec ($12.5\ \mathrm{Hz}$ compact music codec)</strong>: $240 \times 12.5 = 3{,}000$ frames.</li>
 <li><strong>DiffRhythm 2 ($5\ \mathrm{Hz}$ ultra-compact music VAE)</strong>: $240 \times 5 = 1{,}200$ frames—a $40\times$ reduction vs. MusicGen codes.</li>
@@ -1206,7 +1205,7 @@ window.MathJax = {
 <h4 id="h4-first-generation-instrumental-symbol">First Generation: Instrumental &amp; Symbolic Conditioning (2023–2024)</h4>
 <ul>
 <li><strong>MusicLM</strong> (Google, <code>arXiv:2301.11325</code>): adopted AudioLM's three-stage AR hierarchy using <strong>MuLan</strong> music-text embeddings to bridge w2v-BERT semantic tokens and 24 kHz SoundStream acoustic tokens.</li>
-<li><strong>MusicGen &amp; MAGNeT</strong> (Meta, <code>arXiv:2306.05284</code> / <code>arXiv:2401.04577</code>): MusicGen models 32 kHz 4-codebook EnCodec in one AR Transformer using the <strong>codebook delay pattern</strong> (Chapter 4 §4.1) plus chromagram melody conditioning; sibling <strong>MAGNeT</strong> switches to single-stage non-autoregressive masked-token prediction, bridging pure AR codecs and modern flow models.</li>
+<li><strong>MusicGen &amp; MAGNeT</strong> (Meta, <code>arXiv:2306.05284</code> / <code>arXiv:2401.04577</code>): MusicGen models 32 kHz 4-codebook EnCodec in one AR Transformer using the <strong>codebook delay pattern</strong> (Chapter 6 §6.1) plus chromagram melody conditioning; sibling <strong>MAGNeT</strong> switches to single-stage non-autoregressive masked-token prediction, bridging pure AR codecs and modern flow models.</li>
 <li><strong>JASCO</strong> (Meta, <code>arXiv:2406.10970</code>) &amp; <strong>Stable Audio 2</strong> (Stability AI, <code>arXiv:2404.10301</code>): JASCO injects chords, melody, and drum tracks jointly via CFM over continuous EnCodec latents; Stable Audio 2 uses a timing-conditioned DiT over $21.5\ \mathrm{Hz}$ VAE latents to generate stereo music up to 4 minutes and 45 seconds long.</li>
 </ul>
 <h4 id="h4-second-generation-full-song-hybrid-l">Second Generation: Full-Song Hybrid LM–DiT Convergence via One Concrete Anchor (2025–2026)</h4>
@@ -1714,7 +1713,7 @@ window.MathJax = {
 <p>In <code>E08-15</code>, encoding two spans $[(0.4, 1.0), (1.8, 2.4)]\ \mathrm{s}$ across $3.0\ \mathrm{s}$ ($75$ frames) activates exactly $30$ <code>+</code> frames ($40.0\%$), giving a concatenated DiT frame width of <code>256 + 128 + 64 + 16 = 464</code>.</p>
 <h4 id="sec-3-4">3. Model Sizes, Time Modulation, and Auxiliary Audio Event Detection (AED) Alignment Loss</h4>
 <blockquote>
-<p><strong>Cross-Chapter Acronym Disambiguation (Must Read)</strong>: Here, <strong><code>AED</code></strong> follows the original paper's <strong>Audio Event Detection</strong> (synonymous with Chapter 7 §7.1's Sound Event Detection, SED), recognizing which sound events occur in each frame. It is <strong>completely distinct</strong> from Chapter 5's ASR acronym <strong>Attention-based Encoder–Decoder (AED)</strong>. Whenever you read "frozen AED teacher" below, read it as a frozen <em>sound-event detector</em>, never a Whisper-style transcription encoder–decoder.</p>
+<p><strong>Cross-Chapter Acronym Disambiguation (Must Read)</strong>: Here, <strong><code>AED</code></strong> follows the original paper's <strong>Audio Event Detection</strong> (synonymous with Chapter 7 §7.1's Sound Event Detection, SED), recognizing which sound events occur in each frame. It is <strong>completely distinct</strong> from Chapter 4's ASR acronym <strong>Attention-based Encoder–Decoder (AED)</strong>. Whenever you read "frozen AED teacher" below, read it as a frozen <em>sound-event detector</em>, never a Whisper-style transcription encoder–decoder.</p>
 </blockquote>
 <p>SAM Audio releases three open DiT scales (counting DiT parameters only, excluding frozen T5-base, visual <strong>PE</strong>, and DAC-VAE; <code>PE-AV</code> is used only inside judge <code>SAJ</code>): <strong><code>sam-audio-small</code></strong> (~500M, 12 layers, hidden width <code>1536</code>, auxiliary alignment at block 2), <strong><code>sam-audio-base</code></strong> (~1B, 16 layers, width <code>2048</code>, block 4), and <strong><code>sam-audio-large</code></strong> (~3B, 22 layers, width <code>2816</code>, block 6). While Table 8 discloses hidden widths, exact head counts, auxiliary weight $\lambda_{\mathrm{aux}}$, and the external AED teacher checkpoint ID remain undisclosed.</p>
 <p>A shared MLP maps flow time $\tau \in [0, 1]$ to global modulation parameters combined with per-layer learned depth biases for AdaLN and residual gating. Training sums OT-CFM velocity regression with early-layer <strong>Audio Event Detection (AED / SED) teacher alignment</strong> (cognate with §8.1.3 REPA):</p>
@@ -2456,7 +2455,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="07_audio-understanding-reasoning.html">← Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a><a href="09_data-engineering-and-multimodal-pretraining.html">Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4d011fa3ada9</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>3cdbf1bf7d35</code></div>
     </footer>
   </main>
   </div>

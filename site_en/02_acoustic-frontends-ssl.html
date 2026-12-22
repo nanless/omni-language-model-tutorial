@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="4d011fa3ada9">
+<meta name="tutorial-source-digest" content="3cdbf1bf7d35">
 <title>Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -777,15 +777,15 @@ window.MathJax = {
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
-<div class="nav-part">Overview &amp; Foundations</div><ul class="nav-list">
+<div class="nav-part">Part 0: Zero-GPU Entry &amp; Panoramic Navigation</div><ul class="nav-list">
 <li><a href="index.html">Overview &amp; Navigation</a>
 </li>
-<li><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab</a>
-</li>
-<li><a href="00_math-foundations.html">Chapter 0: Math, Signal &amp; Deep Learning Foundations</a>
+<li><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Acoustic &amp; Latency Lab</a>
 </li>
 </ul>
-<div class="nav-part">Part I · Core Principles &amp; Architectures</div><ul class="nav-list">
+<div class="nav-part">Part I: Foundations, Problem Definition &amp; Audio Representations</div><ul class="nav-list">
+<li><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
 <li><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
 </li>
 <li><a href="02_acoustic-frontends-ssl.html" class="active">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
@@ -821,13 +821,13 @@ window.MathJax = {
 </li>
 <li><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
 </li>
-<li><a href="04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures</a>
-</li>
 </ul>
-<div class="nav-part">Part II · Core Speech &amp; Audio Tasks</div><ul class="nav-list">
-<li><a href="05_asr-translation-speaker.html">Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+<div class="nav-part">Part II: Single-Stream Listen &amp; Speak to Unified Omni Backbone</div><ul class="nav-list">
+<li><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
 </li>
-<li><a href="06_tts-speech-generation.html">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a>
+<li><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
 </li>
 <li><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
 </li>
@@ -892,7 +892,6 @@ window.MathJax = {
   <div class="page-col">
   <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="index.html#course-three-tracks"><span>3-Track Guide</span></a><a class="topnav-link" href="00a_quickstart.html"><span>15-Min Start</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="Research handbooks menu"><span>Handbooks (HB-00-07)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">Source &amp; GPU Reproduction Handbooks Index</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">Neural Audio Codecs &amp; Speech Tokenizers</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR, TTS &amp; Open-Weight Omni Inference</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">Corpora Catalog, 2026-12 Snapshots &amp; 251-Repo Licenses</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="Interactive browser labs menu"><span>Browser Labs (Lab 1-6)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel Spectrogram &amp; RVQ Bitrate-Distortion</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">Multi-Stream Delay Pattern &amp; 3D TMRoPE</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">Full-Duplex Barge-In, Backchannels &amp; V2V Latency</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO, DiffRO &amp; DuplexPO Alignment</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</span></a></div></details><a class="topnav-link" href="../docs/glossary.md#english"><span>Glossary</span></a></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search (shortcut / or Ctrl+K)" aria-haspopup="dialog"><span>Search</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/02_acoustic-frontends-ssl.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
-    
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <span><a href="index.html">Home</a> / Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</span>
       <span class="lang-pill">
@@ -903,7 +902,7 @@ window.MathJax = {
     <div class="content">
       <h1>Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</h1>
 <blockquote>
-<p><strong>Recommended Prerequisites</strong>: Before reading this chapter, review Chapter 0 on discrete sampling, the short-time Fourier transform (STFT), the constant overlap-add (COLA) condition, 1D convolutional receptive fields, and scaled dot-product attention. End-to-end ASR fine-tuning and decoding (CTC / RNN-T) are covered in Chapter 5.</p>
+<p><strong>Recommended Prerequisites</strong>: Before reading this chapter, review Chapter 0 on discrete sampling, the short-time Fourier transform (STFT), the constant overlap-add (COLA) condition, 1D convolutional receptive fields, and scaled dot-product attention. End-to-end ASR fine-tuning and decoding (CTC / RNN-T) are covered in Chapter 4.</p>
 <p><strong>Companion Handbooks &amp; Browser Labs</strong>: Pair this chapter's acoustic frontend and SSL pipeline with <a href="research/01_codecs_and_tokenizers.html">HB-01</a> to bridge continuous features and discrete tokenizers, <a href="research/02_asr_tts_and_omni_models.html">HB-02</a> for streaming encoder and SSL projector source anatomy, and <a href="research/05_exercises_audio_and_labs.html">HB-05</a> for the <code>ch02</code> pure-NumPy kernel and test WAV guide; use <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a> to interactively compare HTK versus Slaney Mel filterbanks and resolution trade-offs.</p>
 </blockquote>
 <p>Chapter 1 exposed the <strong>rate mismatch</strong> facing speech and omni-modal language models: 16,000 continuous waveform samples per second far exceed what an LLM context window can absorb directly.</p>
@@ -1341,7 +1340,7 @@ $$</p>
 <li><strong>Contiguous mask spans</strong>: From $T$ frames $\{\mathbf{h}_t\}_{t=1}^T$, replace randomly sampled contiguous spans $\mathcal{M}$ with a learnable <code>[M]</code> vector (masking multiple adjacent frames prevents trivial 1-frame interpolation shortcuts).</li>
 <li><strong>Lloyd $k$-means</strong>: Alternate nearest-centroid assignment and cluster-mean updates to partition continuous speech frames into $K$ acoustic prototypes.</li>
 <li><strong>Masked contrastive InfoNCE (wav2vec 2.0)</strong>: At $t \in \mathcal{M}$, use temperature-$\kappa$ scaled cosine similarity to pick the true quantized target $\mathbf{q}_t$ from $N_{\mathrm{neg}}$ in-utterance distractors.</li>
-<li><strong>Masked discrete cross-entropy (HuBERT)</strong>: Replace online negative sampling with offline $k$-means pseudo-labels $z_t$ and compute $K$-way cross-entropy at $t \in \mathcal{M}$ (downstream CTC ASR fine-tuning lives in Chapter 5).</li>
+<li><strong>Masked discrete cross-entropy (HuBERT)</strong>: Replace online negative sampling with offline $k$-means pseudo-labels $z_t$ and compute $K$-way cross-entropy at $t \in \mathcal{M}$ (downstream CTC ASR fine-tuning lives in Chapter 4).</li>
 </ol>
 </blockquote>
 <h3 id="sec-2-3-1">2.3.1 Deterministic $k$-Means Objective, Monotonic Convergence, and Cluster Purity</h3>
@@ -1467,7 +1466,7 @@ $$</p>
 <td>20M hours mixed speech &amp; general audio</td>
 <td>16 kHz 128-Mel $\to$ 12.5 Hz</td>
 <td>Native 12.5 Hz, no padding, covers speech &amp; SFX</td>
-<td>Full dual-brain design in Chapter 4</td>
+<td>Full dual-brain design in Chapter 6</td>
 </tr>
 </tbody>
 </table></div>
@@ -1721,7 +1720,7 @@ $$</p>
 <li><strong>Note the extremes</strong>: Staying at $25\text{–}50\ \mathrm{Hz}$ preserves fine acoustic detail at steep KV cost; pushing down to <code>6.25 Hz</code> (Ultravox and Qwen3.5-Omni) maximizes context length at the price of a $160\ \mathrm{ms}$ frame-buffering hop.</li>
 </ol>
 <blockquote>
-<p><strong>Omni Vision-Audio Bridge: Joining Audio Encoders with Vision Encoders (SigLIP 2 / Qwen-ViT)</strong>. In full omni-modal LLMs, these $12.5\text{–}25\ \mathrm{Hz}$ audio encoders run side by side with dynamic-resolution vision encoders—<strong>Qwen-ViT</strong> in Qwen2.5-Omni (<code>arXiv:2503.20215</code>), and the Qwen3-VL vision encoder initialized from <strong>SigLIP 2</strong> (<code>SigLIP2-So400m</code>, originally about <code>400M</code>, <code>arXiv:2502.14786</code>) in <strong>Qwen3-Omni</strong> (<code>arXiv:2509.17765</code>, Chapter 4 Figure 102). Qwen3-Omni reports about <code>543M</code> parameters for its vision encoder. MiniCPM-o 4.5 uses a SigLIP ViT. Gemma 4 configurations vary, with no separate vision encoder in the 12B model. Token densities differ dramatically: spoken text runs at ~$2.5\text{–}4\ \mathrm{tok/s}$, low-rate audio at $12.5\text{–}25\ \mathrm{tok/s}$, and $2\ \mathrm{fps}$ spatially merged video at $130\text{–}500\ \mathrm{tok/s}$. Chapter 4 §4.3 derives 3D TMRoPE alignment, and Chapter 9 §9.4 covers multimodal gradient balancing.</p>
+<p><strong>Omni Vision-Audio Bridge: Joining Audio Encoders with Vision Encoders (SigLIP 2 / Qwen-ViT)</strong>. In full omni-modal LLMs, these $12.5\text{–}25\ \mathrm{Hz}$ audio encoders run side by side with dynamic-resolution vision encoders—<strong>Qwen-ViT</strong> in Qwen2.5-Omni (<code>arXiv:2503.20215</code>), and the Qwen3-VL vision encoder initialized from <strong>SigLIP 2</strong> (<code>SigLIP2-So400m</code>, originally about <code>400M</code>, <code>arXiv:2502.14786</code>) in <strong>Qwen3-Omni</strong> (<code>arXiv:2509.17765</code>, Chapter 6 Figure 102). Qwen3-Omni reports about <code>543M</code> parameters for its vision encoder. MiniCPM-o 4.5 uses a SigLIP ViT. Gemma 4 configurations vary, with no separate vision encoder in the 12B model. Token densities differ dramatically: spoken text runs at ~$2.5\text{–}4\ \mathrm{tok/s}$, low-rate audio at $12.5\text{–}25\ \mathrm{tok/s}$, and $2\ \mathrm{fps}$ spatially merged video at $130\text{–}500\ \mathrm{tok/s}$. Chapter 6 §6.3 derives 3D TMRoPE alignment, and Chapter 9 §9.4 covers multimodal gradient balancing.</p>
 </blockquote>
 <hr />
 <h2 id="sec-2-5">2.5 Failure Boundaries, Encoder Selection, and 16 Exercises (E02-01 to E02-16)</h2>
@@ -1754,7 +1753,7 @@ $$</p>
 <td>Whisper-v3-turbo / SenseVoice / FastConformer</td>
 <td>Frame-Stack MLP ($r=4$ or $r=5$) or LFR</td>
 <td>10–16.7 Hz</td>
-<td>Frame-aligned, simple and stable training; decoding &amp; post-ASR in Chapter 5</td>
+<td>Frame-aligned, simple and stable training; decoding &amp; post-ASR in Chapter 4</td>
 </tr>
 <tr>
 <td><strong>General audio understanding (speech + music + SFX)</strong></td>
@@ -2203,7 +2202,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="01_problem-definition.html">← Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4d011fa3ada9</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>3cdbf1bf7d35</code></div>
     </footer>
   </main>
   </div>

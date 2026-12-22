@@ -66,7 +66,7 @@ class ReaderRoutes(unittest.TestCase):
                 self.assertEqual(int(number), int(path))
             track = next(line for line in intro.splitlines() if line.startswith("- **Track B"))
             home = template.split(">TRACK B<", 1)[1].split("</li>", 1)[0]
-            for anchor in ("#sec-3-3-4", "#sec-5-2-5", "#sec-5-3"):
+            for anchor in ("#sec-3-3-4", "#sec-4-2-5", "#sec-4-3"):
                 self.assertIn(anchor + ")", track)
                 self.assertIn(anchor + '"', home)
             lesson = "learning-path-en.md" if suffix else "learning-path.md"

@@ -4,7 +4,7 @@
 
 > **实战手册与互动实验联动**：查阅 [HB-05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md) 获取 `ch19` 临床与生物声学确定性 WAV 套件及纯 NumPy 核，在 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 核对领域数据集与合规条款；在 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html) 观察窄带与低比特率下共振峰及基频 `f0` 退化，在 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 对比构音障碍或口吃停顿与固定 VAD 过早截断。
 
-> **`[★★ 跨学科科学声学选修]` 与核心主线分工提示**：原专题中的中文工程师核心必读模块——**声调语言低码率 $f_0$ 坍塌与 `ToneUnit` 保调量化**已前移归入 **[第 3 章 §3.3.4](03_neural-codecs-tokenizers.md#sec-3-3-4)**（图 80，`E03-19..20`），**中英句内语码转换 BPE 膨胀与帧级 LAL 对齐**已前移归入 **[第 5 章 §5.2.5](05_asr-translation-speaker.md#sec-5-2-5)**（图 80b，`E05-19..20`）。本章纯粹聚焦打破“流利青年成人空气可听语音”温室假设的**三大跨学科科学声学前沿**：（1）无障碍口吃/构音障碍与临床呼吸听诊去混杂；（2）侵入式皮层脑电（ECoG）与 SPARC 构音运动学神经语音假体；（3）高频鸟鸣超声生物声学与 DCASE 工业旋转轴承故障检测。
+> **`[★★ 跨学科科学声学选修]` 与核心主线分工提示**：原专题中的中文工程师核心必读模块——**声调语言低码率 $f_0$ 坍塌与 `ToneUnit` 保调量化**已前移归入 **[第 3 章 §3.3.4](03_neural-codecs-tokenizers.md#sec-3-3-4)**（图 80，`E03-19..20`），**中英句内语码转换 BPE 膨胀与帧级 LAL 对齐**已前移归入 **[第 4 章 §4.2.5](04_asr-translation-speaker.md#sec-4-2-5)**（图 80b，`E04-19..20`）。本章纯粹聚焦打破“流利青年成人空气可听语音”温室假设的**三大跨学科科学声学前沿**：（1）无障碍口吃/构音障碍与临床呼吸听诊去混杂；（2）侵入式皮层脑电（ECoG）与 SPARC 构音运动学神经语音假体；（3）高频鸟鸣超声生物声学与 DCASE 工业旋转轴承故障检测。
 
 ![图138 打破洁净成人语音 Tokenizer 归纳偏置的四条正交域偏移轴全景](../figures/fig138_concept_four_domain_shift_axes.png)
 
@@ -452,7 +452,7 @@ $$d_{\mathrm{adapt}}^2(\mathbf{z}) = \min\!\Bigl(d_M^2(\mathbf{z};\,\boldsymbol{
 
 ### 19.4.1 全章域偏移工程选型与失效边界总表（轴二～轴四）
 
-在动手运行本章全部 11 道零 GPU 实验之前，先用一张速查表收束轴二～轴四打破的洁净语音假设、一句话可证伪失效边界与经实证验证的工程对策（轴一声调基频与语码转换已移入第 3 章 §3.3.4 与第 5 章 §5.2.5）：
+在动手运行本章全部 11 道零 GPU 实验之前，先用一张速查表收束轴二～轴四打破的洁净语音假设、一句话可证伪失效边界与经实证验证的工程对策（轴一声调基频与语码转换已移入第 3 章 §3.3.4 与第 4 章 §4.2.5）：
 
 | 域偏移轴 | 打破的洁净成人语音假设 | 一句话可证伪失效边界 | 工程对策与关键技术路线 |
 |---|---|---|---|
@@ -891,7 +891,7 @@ $$
 
 ## 延伸阅读与核心文献
 
-*注：条目 `#1–#17` 保留为已迁至第 3 章 §3.3.4 与第 5 章 §5.2.5 的轴一声调及语码转换背景文献，条目 `#18` 起对应本章轴二至轴四。*
+*注：条目 `#1–#17` 保留为已迁至第 3 章 §3.3.4 与第 4 章 §4.2.5 的轴一声调及语码转换背景文献，条目 `#18` 起对应本章轴二至轴四。*
 
 1. Shen, G., Watkins, M., Alishahi, A., Bisazza, A., & Chrupała, G. (2024). *Encoding of Lexical Tone in Self-Supervised Models of Spoken Language*. `arXiv:2403.16865`.
 2. Tao, D., Tan, D., Yeung, Y. T., Chen, X., & Lee, T. (2024). *ToneUnit: A Speech Discretization Approach for Tonal Language Speech Synthesis*. `arXiv:2406.08989`.
