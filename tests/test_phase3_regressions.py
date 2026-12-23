@@ -8,7 +8,7 @@ Covers all 8 Phase 3 contract areas (20 deterministic positive + negative tests)
   5. TestCh10RLBridgeAndIsolation (2 tests: micro-bridge/5-state card/Eq 10-21 ordering, E10-15 isolation)
   6. TestCoreChapterWorkedExamplesAndDetails (2 tests: <details> offloading, worked math & license links)
   7. TestRealVoiceAudioAndNegativeMutation (4 tests: MANIFEST schema, live HTML parity, synthetic tags, fake.wav rejected)
-  8. TestEditorialBilingualAndEvidenceIntegrity (4 tests: zero forbidden calques, zero EN CJK, ref titles & 1131 locks, style_lint)
+  8. TestEditorialBilingualAndEvidenceIntegrity (4 tests: zero forbidden calques, zero EN CJK, ref titles & 1134 locks, style_lint)
 """
 
 from __future__ import annotations
@@ -420,10 +420,10 @@ class TestEditorialBilingualAndEvidenceIntegrity(unittest.TestCase):
         from scripts import relocate_evidence_lines
 
         ref_titles = json.loads((ROOT / "reports/reference_titles.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(ref_titles), 892)
+        self.assertEqual(len(ref_titles), 895)
         report = relocate_evidence_lines.relocate_workspace(ROOT, mode="check")
         self.assertEqual(report.status, "ok")
-        self.assertEqual(report.unchanged_count, 1131)
+        self.assertEqual(report.unchanged_count, 1134)
         self.assertEqual(report.errors, [])
 
     def test_style_lint_zero_errors_and_soft_warnings_on_phase3_chapters(self):

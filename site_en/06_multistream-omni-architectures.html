@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="27f552c2a9c7">
+<meta name="tutorial-source-digest" content="f28e90476263">
 <title>Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1879,6 +1879,16 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <blockquote>
 <p><strong>Section Failure Boundary</strong>: Closed commercial omni APIs remove multi-GPU ops overhead, yet impose non-transferable supply-chain risk whenever workloads require on-premise data residency, custom microphone-array front-ends (Chapter 18), or insulation from vendor pricing changes and service shutdowns (such as Hume AI's permanent November 2026 shutdown).</p>
 </blockquote>
+<p><a id="omni-mini-5"></a></p>
+<blockquote>
+<p><strong>🔧 Omni-Mini Zero-GPU Station 5 / 9 (Day 7 · Multi-Stream Fusion: Delay Pattern &amp; 3D TMRoPE)</strong>
+Building on <a href="05_tts-speech-generation.html#omni-mini-4">Stations 2–4</a>, inspect staggered multi-codebook scheduling in <a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Browser Lab 02</a>, then code causal <code>Delay Pattern</code> indexing and 3D time-aligned RoPE (<code>ch04</code>).</p>
+<ul>
+<li><strong>Verify reference oracle</strong>: <code>python3 -m codes.chapters.ch04.chapter04_experiments --exercise E06-02</code></li>
+<li><strong>Zero-leakage student workspace</strong>: Implement <code>todo_e04_02_delay_grid_and_causality</code> and <code>todo_e04_10_tmrope_3d_rotate</code> in <code>codes/chapters/ch04/student/stubs.py</code>, then check via <code>--mode student --check-student</code>.</li>
+<li><strong>Next stop</strong>: Advance to <a href="09_full-duplex-dialogue.html#omni-mini-6">Chapter 9 · Station 6</a> to equip your multi-stream backbone with real-time full-duplex turn-taking.</li>
+</ul>
+</blockquote>
 <hr />
 <h2 id="sec-6-6">6.6 Failure Boundaries and 18 Exercises (E06-01 to E06-18)</h2>
 <h3 id="sec-6-6-1">6.6.1 Chapter Master Ledger of Falsifiable Failure Boundaries</h3>
@@ -2551,7 +2561,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
     <nav class="pager" aria-label="Chapter Pagination"><a href="05_tts-speech-generation.html">← Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>27f552c2a9c7</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f28e90476263</code></div>
     </footer>
   </main>
   </div>

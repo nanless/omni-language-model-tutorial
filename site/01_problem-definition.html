@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7161dc32834f">
+<meta name="tutorial-source-digest" content="c5f6cb1d46d7">
 <title>第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1574,7 +1574,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 \eta_{\mathrm{tax}} = \frac{A_{\mathrm{text}} - A_{\mathrm{voice}}}{A_{\mathrm{text}}}. \tag{1-14}$$</p>
 <p>四项一手研究共同勾勒出语音税的实证幅度与内部机理：</p>
 <ol>
-<li><strong>实证悬崖（VERA，<code>arXiv:2509.26542</code>）</strong>：跨 2,931 条语音原生推理任务，竞赛数学项的文本前沿模型达 <strong>$74.8\%$</strong>，对应语音原生模型骤降至 <strong>$6.1\%$</strong>——绝对跌幅 $\Delta_{\mathrm{tax}} = \mathbf{68.7}$ 个百分点，智力保留率仅 <strong>$8.16\%$</strong>，相对语音税达 <strong>$91.84\%$</strong>；同时快速流式模型普遍卡在约 <strong>$10\%$</strong> 的低延迟平台期。</li>
+<li><strong>实证悬崖（VERA，<code>arXiv:2509.26542</code>）</strong>：该基准覆盖数学、网页检索、科学、长上下文与事实问答 5 条口语推理赛道，将同源题干合成为自然语音提示以对齐文本与原生语音双协议比较（基准八要素审计规范详见第 15 章 §15.2）。跨 2,931 条语音原生推理任务，竞赛数学项的文本前沿模型达 <strong>$74.8\%$</strong>，对应语音原生模型骤降至 <strong>$6.1\%$</strong>——绝对跌幅 $\Delta_{\mathrm{tax}} = \mathbf{68.7}$ 个百分点，智力保留率仅 <strong>$8.16\%$</strong>，相对语音税达 <strong>$91.84\%$</strong>；同时快速流式模型普遍卡在约 <strong>$10\%$</strong> 的低延迟平台期。</li>
 <li><strong>跨阶段量化（S2SBench，<code>arXiv:2505.14438</code>）</strong>：分别以语音和等义文本为输入，比较合理与不合理两种文字续写的困惑度差值 $\Delta\mathrm{PPL}$。合理续写的困惑度更低即判对，再对照各训练阶段的准确率与损失。</li>
 <li><strong>方向与距离（<code>arXiv:2510.12116</code>）及几何对齐的局限（Hsu 等人，<code>arXiv:2603.01502</code>）</strong>：语音和文本表征的余弦与欧氏距离可随层深同增，Qwen2.5-Omni 与 MiniCPM-o 中层对齐后层答案间隔仍存差异。<strong>二维 Softmax 算例</strong>揭示机理：设 $\mathbf{w}_1=[1,0]^\top,\mathbf{w}_2=[0,0]^\top$（无偏置），间隔 $\Delta z = (\mathbf{w}_1-\mathbf{w}_2)^\top\mathbf{h} = \lVert\mathbf{h}\rVert_2\cos\theta$ 随模长放大而余弦对模长盲视。文本 $[10,0]^\top$ 与语音 $[1,0]^\top$ 余弦同为 <strong><code>1.00</code></strong>，间隔却为 $10$ 对比 $1$，单步概率 $99.995\%$ 对比 $73.1\%$，五步连对率分化为 $0.99995^5 \approx \mathbf{99.98\%}$ 对比 $0.731^5 \approx \mathbf{20.9\%}$。</li>
 <li><strong>双层落差实证（Big-Bench Audio &amp; <code>arXiv:2512.23808</code>）</strong>：语音税不只发生在“听语音输入”（纯文本 → 语音入文字出 S2T），还会继续叠加在“开口说语音输出”（S2T → 语音入语音出 S2S）。例如 2024 基线 GPT-4o 在 Big-Bench Audio 上从纯文本 <strong>$92.0\%$</strong> 跌至语音 <strong>$66.0\%$</strong>（<strong>$-26.0\ \mathrm{pp}$</strong>）；而在同一评测框架下，即便是前沿开源 7B 模型从 S2T 切到 S2S 仍会再掉 $0.6\text{–}12.7\ \mathrm{pp}$。</li>
@@ -2079,7 +2079,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     <nav class="pager" aria-label="章节翻页"><a href="00_math-foundations.html">← 第 0 章 · 声音信号、信息论与序列注意力按需基石</a><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7161dc32834f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c5f6cb1d46d7</code></div>
     </footer>
   </main>
   </div>

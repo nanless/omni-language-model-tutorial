@@ -720,6 +720,15 @@ Its four gates audit VRAM ceiling $V_{\max}$, first-audio latency $L_{\max}$, co
 
 > **Section Failure Boundary**: Closed commercial omni APIs remove multi-GPU ops overhead, yet impose non-transferable supply-chain risk whenever workloads require on-premise data residency, custom microphone-array front-ends (Chapter 18), or insulation from vendor pricing changes and service shutdowns (such as Hume AI's permanent November 2026 shutdown).
 
+<a id="omni-mini-5"></a>
+
+> **🔧 Omni-Mini Zero-GPU Station 5 / 9 (Day 7 · Multi-Stream Fusion: Delay Pattern & 3D TMRoPE)**
+> Building on [Stations 2–4](05_tts-speech-generation.md#omni-mini-4), inspect staggered multi-codebook scheduling in [Browser Lab 02](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en), then code causal `Delay Pattern` indexing and 3D time-aligned RoPE (`ch04`).
+>
+> - **Verify reference oracle**: `python3 -m codes.chapters.ch04.chapter04_experiments --exercise E06-02`
+> - **Zero-leakage student workspace**: Implement `todo_e04_02_delay_grid_and_causality` and `todo_e04_10_tmrope_3d_rotate` in `codes/chapters/ch04/student/stubs.py`, then check via `--mode student --check-student`.
+> - **Next stop**: Advance to [Chapter 9 · Station 6](09_full-duplex-dialogue.md#omni-mini-6) to equip your multi-stream backbone with real-time full-duplex turn-taking.
+
 ---
 
 <a name="sec-6-6"></a>

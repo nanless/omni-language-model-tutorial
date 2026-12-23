@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="27f552c2a9c7">
+<meta name="tutorial-source-digest" content="f28e90476263">
 <title>Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1107,7 +1107,7 @@ window.MathJax = {
 <p>Human perception therefore evolved an asymmetric sensitivity. Brains immediately flag <strong>audio leading video</strong> as an unnatural causal inversion, yet forgive <strong>audio lagging slightly behind video</strong> far more generously.</p>
 <p>To avoid sign confusion across papers, this book standardizes on the broadcast <strong>ITU-R BT.1359 / EBU R37 audio-lead convention</strong> everywhere: <a href="08_music-sfx-av-generation.html#sec-8-3">Chapter 8 §8.3</a> Eq. <code>(8-12)</code>'s $\Delta_{\mathrm{AV}}$ and this chapter's <a class="eq-ref" href="#eq-19-4">Eq. (19-4)</a> $\Delta_{\mathrm{sync}}$ share the <strong>exact same sign definition</strong> $\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ (negative = audio lags video, positive = audio leads video).</p>
 <p>Under this unified convention, detectability spans $[-125, +45]\ \mathrm{ms}$ and EBU R37 tight sync spans $[-60, +40]\ \mathrm{ms}$; only the script lag variable $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{sync}} \in [-45, +125]\ \mathrm{ms}$ takes the opposite sign:</p>
-<p>$$\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}} = -\tau_{\mathrm{lag}} \;\Longleftrightarrow\; \begin{cases} \text{ITU-R BT.1359 (Eqs. 8-12, 18-4):} & -125 \le \Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} \le +45\ \mathrm{ms},\; \text{EBU R37 } [-60, +40]\ \mathrm{ms} \\ \text{Script lag } \tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}}: & -45 \le \tau_{\mathrm{lag}} \le +125\ \mathrm{ms},\; \text{EBU R37 } [-40, +60]\ \mathrm{ms} \end{cases}$$</p>
+<p>$$\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}} = -\tau_{\mathrm{lag}} \;\Longleftrightarrow\; \begin{cases} \text{ITU-R BT.1359 (Eqs. 8-12, 19-4):} & -125 \le \Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} \le +45\ \mathrm{ms},\; \text{EBU R37 } [-60, +40]\ \mathrm{ms} \\ \text{Script lag } \tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}}: & -45 \le \tau_{\mathrm{lag}} \le +125\ \mathrm{ms},\; \text{EBU R37 } [-40, +60]\ \mathrm{ms} \end{cases}$$</p>
 <p>Both express the exact same physical asymmetry (strict on audio leading, looser on audio lagging; see the cross-book mapping in <a href="22_appendix-guide.html#sec-22-3-1">Appendix B §22.3.1</a>). The three tolerance tiers are:</p>
 <p id="eq-19-4" class="equation-anchor">$$\begin{aligned}
 \text{Tight Avatar Window (EBU R37 / BT.1359 prod):} &\quad -60\ \mathrm{ms} \le \Delta_{\mathrm{sync}} \le +40\ \mathrm{ms} \\
@@ -2451,7 +2451,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Chapter Pagination"><a href="18_spatial-array-enhancement-bridge.html">← Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>27f552c2a9c7</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f28e90476263</code></div>
     </footer>
   </main>
   </div>

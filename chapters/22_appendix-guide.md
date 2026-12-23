@@ -199,7 +199,7 @@
 
     $$\Delta t_{\mathrm{skew}}(k) = \big\lvert k\cdot 500 - k\cdot \lfloor 500 / 40 \rfloor \cdot 40 \big\rvert = 20\,k\ \mathrm{ms} \tag{22-3}$$
 
-    > **全书 ITU-R BT.1359 vs. EBU R37 符号统一对照**：[第 8 章 §8.3](08_music-sfx-av-generation.md#sec-8-3)式 `(8-12)` 与[第 19 章 §19.2.1](19_embodied-av-avatars-gui-agents.md#sec-19-2-1)式 `(19-4)` 及本附录均采用完全一致的 **ITU-R BT.1359 / EBU R37 音频提前量口径** $\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$（负值 = 声滞后、正值 = 声超前），对应可察觉带 $[-125, +45]\ \mathrm{ms}$、EBU R37 数字人严窗 $[-60, +40]\ \mathrm{ms}$；仅脚本滞后量 $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{sync}} \in [-45, +125]\ \mathrm{ms}$ 取相反号，二者描述完全同一的心理声学不对称窗。
+    > **全书 ITU-R BT.1359 vs. EBU R37 符号统一对照**：[第 8 章 §8.3](08_music-sfx-av-generation.md#sec-8-3)式 `(8-12)`、[第 11 章 §11.4.2](11_data-engineering-and-multimodal-pretraining.md#sec-11-4-2)、[第 19 章 §19.2.1](19_embodied-av-avatars-gui-agents.md#sec-19-2-1)式 `(19-4)` 及本附录均采用完全一致的 **ITU-R BT.1359-1 / EBU R37 音频提前量口径** $\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$（负值 = 声滞后、正值 = 声超前），对应可察觉带 $[-125, +45]\ \mathrm{ms}$、EBU R37 数字人严窗 $[-60, +40]\ \mathrm{ms}$；仅互相关脚本滞后量 $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{AV}} \in [-45, +125]\ \mathrm{ms}$（如第 11 章式 `(11-6)`）取相反号，二者描述完全同一的心理声学不对称窗。
 
 4. **Layer 4 GRPO 零方差坍塌率与声学思维链注意力稀释**：独立采样、二元通过率 $p$、组规模 $G$ 时的组内奖励零方差概率，以及 $N_{\mathrm{aud}}$ 音频 token 面对长度 $L_{\mathrm{cot}}$ 冗长文本思维链时的等权注意力占比。后者是等权假设下的基准值，实际占比可以更低：
 
@@ -347,12 +347,12 @@ $$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\math
 
 正文 12 道题与 `verify_appendix_b.py` 的 8 张 CLI 排障卡对应关系为：`01/02→01`、`03/04→02`、`05/06→03`、`07/08→04`、`09→05`、`10→06`、`11→07`、`12→08`。
 
-| 练习阶梯 | 题号范围 | 核心排查主题与跨章串联 |
-|---|---|---|
-| **[T1 热身] 热身直觉** | [E22-01](#e22-01)、[E22-02](#e22-02)、[E22-08](#e22-08) | AEC 残余回声功率、蓝牙/PSTN 擦音墙、TTS 单指标剪刀差告警 |
-| **[T2 推导] 手算推导** | [E22-04](#e22-04)、[E22-05](#e22-05)、[E22-07](#e22-07)、[E22-09](#e22-09)、[E22-12](#e22-12) | 互补 Hann OLA 消噪、TMRoPE 漂移、GRPO 坍塌与 CoT 稀释、幻影围栏、$O(K^2)$ 账单 |
-| **[T3 实验] 代码实验** | [E22-03](#e22-03)、[E22-06](#e22-06)、[E22-10](#e22-10) | 声调音分 RMSE 诊断、15 min 滑窗 KV/RoPE 平移、五阶段尾延迟方差分解 |
-| **[T4 系统] 系统设计** | [E22-11](#e22-11) | H100 带宽并发上限与三子系统异构混合精度分配 |
+| 练习阶梯 | 题号范围 | 对应 CLI 排障卡 (`verify_appendix_b`) | 核心排查主题与跨章串联 |
+|---|---|---|---|
+| **[T1 热身] 热身直觉** | [E22-01](#e22-01)、[E22-02](#e22-02)、[E22-08](#e22-08) | `Card 01`（`01/02`）、`Card 04`（`08`） | AEC 残余回声功率、蓝牙/PSTN 擦音墙、TTS 单指标剪刀差告警 |
+| **[T2 推导] 手算推导** | [E22-04](#e22-04)、[E22-05](#e22-05)、[E22-07](#e22-07)、[E22-09](#e22-09)、[E22-12](#e22-12) | `Card 02`（`04`）、`Card 03`（`05`）、`Card 04`（`07`）、`Card 05`（`09`）、`Card 08`（`12`） | 互补 Hann OLA 消噪、TMRoPE 漂移、GRPO 坍塌与 CoT 稀释、幻影围栏、$O(K^2)$ 账单 |
+| **[T3 实验] 代码实验** | [E22-03](#e22-03)、[E22-06](#e22-06)、[E22-10](#e22-10) | `Card 02`（`03`）、`Card 03`（`06`）、`Card 06`（`10`） | 声调音分 RMSE 诊断、15 min 滑窗 KV/RoPE 平移、五阶段尾延迟方差分解 |
+| **[T4 系统] 系统设计** | [E22-11](#e22-11) | `Card 07`（`11`） | H100 带宽并发上限与三子系统异构混合精度分配 |
 
 <a name="sec-22-4-1"></a>
 

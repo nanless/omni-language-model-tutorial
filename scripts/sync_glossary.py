@@ -264,21 +264,71 @@ EN_ENTRIES: dict[str, tuple[str, str, str]] = {
 }
 
 
+EN_EXTRA_ACRONYMS: dict[str, str] = {
+    "079": "L1–L4",
+    "122": "FAD-inf",
+    "124": "Bradley–Terry",
+}
+
+
+def _english_group_for_id(idx: int) -> tuple[int, str]:
+    for g_no, (anchor, _heading, _span, start, end) in enumerate(EN_GROUPS, 1):
+        if start <= idx <= end:
+            return g_no, anchor
+    raise ValueError(f"Term index out of range: {idx}")
+
+
+def _extract_english_az_rows() -> list[tuple[str, str, str, str, int, str]]:
+    """Build deterministic A–Z acronym rows from EN_ENTRIES."""
+    rows: list[tuple[str, str, str, str, int, str]] = []
+    for idx in range(1, 152):
+        key = f"{idx:03d}"
+        term, _defn, ch = EN_ENTRIES[key]
+        acro = EN_EXTRA_ACRONYMS.get(key)
+        base_term = term
+        m = re.search(r"\(([^()]+)\)\s*$", term)
+        if m:
+            cand = m.group(1).strip()
+            if acro is None and len(cand) <= 18 and "Temporal + Depth" not in cand and "Front–Back" not in cand:
+                acro = cand
+            if acro == cand:
+                base_term = term[: m.start()].strip()
+        if not acro:
+            continue
+        if acro == "SIM-o vs. SIM-r":
+            acro = "SIM-o / SIM-r"
+        g_no, g_anchor = _english_group_for_id(idx)
+        rows.append((acro, key, base_term, ch, g_no, g_anchor))
+    rows.sort(key=lambda r: (r[0].replace("–", "-").lower(), r[1]))
+    return rows
+
+
 def render_english_section(
     app_a_file: str = "21_appendix-symbols-math.md",
     app_a_sec: str = "20",
     chapter_count: int = 25,
 ) -> str:
+    az_rows = _extract_english_az_rows()
     lines: list[str] = [
         "## English",
         "",
         f"This bilingual glossary catalogs **151 core technical terms** across all {chapter_count} chapters and appendices of *Omni & Speech Language Model Tutorial* (cutoff `2026-12-15`). Chinese rows use `` `001`–`151` `` above; English rows below use `` `#001`–`#151` `` to preserve automated guard assertions in `tests/test_skills_and_layout_guards.py`.",
         "",
-        "Jump to the [A–Z acronym index](#az-index) or browse the seven English thematic groups: [Group 1](#en-group-1) (`#001–#030`, Ch 0–2), [Group 2](#en-group-2) (`#031–#047`, Ch 3), [Group 3](#en-group-3) (`#048–#078`, Ch 4–8), [Group 4](#en-group-4) (`#079–#092`, Ch 11–13), [Group 5](#en-group-5) (`#093–#109`, Ch 9–10), [Group 6](#en-group-6) (`#110–#124`, Ch 14–15), and [Group 7](#en-group-7) (`#125–#151`, Ch 16–23).",
+        "Jump to the [English A–Z acronym index](#en-az-index) (or the [Chinese A–Z index](#az-index)) or browse the seven English thematic groups: [Group 1](#en-group-1) (`#001–#030`, Ch 0–2), [Group 2](#en-group-2) (`#031–#047`, Ch 3), [Group 3](#en-group-3) (`#048–#078`, Ch 4–8), [Group 4](#en-group-4) (`#079–#092`, Ch 11–13), [Group 5](#en-group-5) (`#093–#109`, Ch 9–10), [Group 6](#en-group-6) (`#110–#124`, Ch 14–15), and [Group 7](#en-group-7) (`#125–#151`, Ch 16–23).",
         "",
         f"For plain-language intuition cards, the nine global notation disambiguation rules (`N1–N9`), and cross-repository tensor axis conversion tables, see [Appendix A §{app_a_sec}.3](../chapters_en/{app_a_file}#sec-{app_a_sec}-3).",
         "",
+        '<a id="en-az-index"></a>',
+        "",
+        "### English Acronym A–Z Quick Index",
+        "",
+        "| Acronym | Canonical English Term (`#ID`) | Canonical Ch. | Thematic Group |",
+        "|---|---|---|---|",
     ]
+    for acro, key, base_term, ch, g_no, g_anchor in az_rows:
+        lines.append(f"| **`{acro}`** | {base_term} (`#{key}`) | {ch} | [Group {g_no}](#{g_anchor}) |")
+    lines.append("")
+
     for anchor, heading, _span, start, end in EN_GROUPS:
         lines.extend([
             f'<a id="{anchor}"></a>',

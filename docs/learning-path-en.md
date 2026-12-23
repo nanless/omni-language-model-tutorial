@@ -33,7 +33,7 @@ The default two-frame group advances by 20 ms. The first window spans 25 ms and 
 
 ## 2　Interrupt a lookup. What happens to a late result?
 
-Start with [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) and [interruptions](../site_en/09_full-duplex-dialogue.html#sec-9-2). Distinguish [playback rollback](../site_en/10_voice-agent-engineering.html#sec-10-3-2) from [task generations](../site_en/10_voice-agent-engineering.html#e10-11). Lower the volume before listening. Recommended Part III causal order is `Ch11 → Ch09 → Ch13 → Ch10`: master `Ch09` turn-taking and barge-in before `Ch13 §13.3.1 DuplexPO` and `Ch10` generation-id rollback.
+Start with [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) and [interruptions](../site_en/09_full-duplex-dialogue.html#sec-9-2). Distinguish [playback rollback](../site_en/10_voice-agent-engineering.html#sec-10-3-2) from [task generations](../site_en/10_voice-agent-engineering.html#e10-11). Lower the volume before listening. Follow Part III directly in natural `Ch09 → Ch10` order: master `Ch09` turn-taking and barge-in before `Ch10` generation-id rollback, then connect online RL alignment in Part IV `Ch13 §13.3.1 DuplexPO`.
 
 Chunks end at 300 and 500 ms. Playback stops at 350 ms. Keeping only fully acknowledged chunks retains the first one. The receipt cannot tell us whether the listener understood the first 50 ms of the next chunk. Playback is the same in both rounds. The user's request changes.
 
@@ -61,3 +61,12 @@ A 6412 Hz tone produces peaks at 1588 and 6412 Hz when sampled at 8 and 16 kHz r
 ## Transfer the reasoning
 
 A caller says “That was fast” and then changes the order number. How would you check the reply? Examine packet timing, playback progress, tool generation and evidence about tone separately. Measuring one does not settle the other three.
+
+## Combining Chapter Code with the Capstone
+
+After completing the four-station reasoning checks, turn your intuition into executable code in three steps:
+
+1. **Zero-leakage student workspace**: Fill in `todo_*` functions under `codes/chapters/ch00..ch19/student/` and run `--mode student --check-student` to verify implementations without leaking reference answers; pass `--param KEY=VAL` to test perturbed inputs.
+2. **Parameterized A/B listening**: All 18 deterministic audio generators support `--guide --lang {zh,en}`; for `ch00`, `ch03`, `ch05`, `ch12`, `ch13`, and `ch15`, pass `--custom-*` flags to export gain-matched A/B WAV pairs, `MANIFEST.json`, and an offline `index.html` player to `/tmp/omni_custom_audio/<ch>` so you can hear sample-rate, bitrate, SNR, packet-loss, and reverberation trade-offs directly.
+3. **End-to-end capstone**: Proceed to [HB-07 End-to-End Voice Agent & Omni SFT Capstone](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) and work through its four-stage `Stage A–D` roadmap and six-dimension rubric.
+4. **14-day 9-station `Omni-Mini` zero-GPU build thread**: Follow the [14-day sprint schedule](../site_en/index.html#omni-mini-14d) across Station 1a (`Ch00` PCM/causal SDPA) → Station 1b (`Ch02` receptive field & projector) → Station 2 (`Ch03` RVQ loop) → Station 3 (`Ch04` CTC marginals) → Station 4 (`Ch05` 1D OT-CFM) → Station 5 (`Ch06` Delay Pattern/TMRoPE) → Station 6 (`Ch09` 5-state duplex FSM) → Station 7 (`Ch10` `played_ms` rollback into `HB-07 Stage A`) → Stations 8a/8b (`Ch12–13` text-replay knee, DPO & GRPO) → Stations 9a/9b (`Ch14–15` hop-normalized RTF, hetero quant & 4-layer license sign-off).

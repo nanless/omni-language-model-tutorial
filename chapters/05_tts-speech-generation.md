@@ -793,6 +793,15 @@ $$\begin{aligned}
 
 > **本节失效边界**：属性因子分解若缺少对抗或互信息惩罚，在跨性别、极端情绪迁移时仍会出现音色泄露；多人播客合成在超过 $10\sim 15$ 分钟的超长轮次后易发说话人角色漂移（需长上下文或持续状态锚定）；而无切分 `GOP-SF` 虽可减轻帧边界偏移的影响，但每次槽位替换需重跑一次 CTC 前向动态规划（复杂度与词表大小 $|\mathcal{V}|$ 线性成正比），在超长句子上需采用 Top-$K$ 竞争音素剪枝或对数格（lattice）复用以控制在线延迟。
 
+<a id="omni-mini-4"></a>
+
+> **🔧 Omni-Mini 零 GPU 贯通站 4 / 9（Day 6 · 单流发声：1D OT-CFM 流匹配采样与防复读护栏）**
+> 承接 [站 3](04_asr-translation-speaker.md#omni-mini-3)，先在浏览器 [Lab 03](../assets/readme/lab/lab03_flow_matching_ode.html) 观察直线传输流场与 Sway 时间网格，再动手编写非均匀 ODE 采样网格与自回归熵循环护栏（代码包 `ch06`）。
+>
+> - **一键核验参考解**：`python3 -m codes.chapters.ch06.chapter06_experiments --exercise E05-07`
+> - **零泄露动手填空**：补全 `codes/chapters/ch06/student/stubs.py` 中的 `todo_e06_01_entropy_loop_guard` 与 `todo_e06_07_sway_grid`，运行 `--mode student --check-student`。
+> - **下一站衔接**：单流听、说全部就绪，前往 [第 6 章 · 站 5](06_multistream-omni-architectures.md#omni-mini-5) 把文字与多层语音码本合进同一主干。
+
 ---
 
 <a name="sec-5-5"></a>

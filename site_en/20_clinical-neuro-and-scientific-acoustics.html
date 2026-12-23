@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="27f552c2a9c7">
+<meta name="tutorial-source-digest" content="f28e90476263">
 <title>Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1170,6 +1170,70 @@ window.MathJax = {
 <ul>
 <li><strong>Shared 2023 origin of both routes</strong>: Willett et al. (<em>Nature</em> 620, 1031–1036, 2023), archived as <code>doi:10.1038/s41586-023-06377-x</code> decoded attempted speech from intracortical microelectrode arrays at <strong>62 words/min</strong>, establishing the "single-neuron signal to large-vocabulary text" route; Metzger et al. (<em>Nature</em> 620, 1037–1046, 2023), archived as <code>doi:10.1038/s41586-023-06443-4</code> reached <strong>78 words/min</strong> with high-density ECoG while driving a talking avatar with lip and expression control. Together they fix the microelectrode-vs-ECoG coordinate origin that every later neural speech system has to state, and they anchor the rate references used in this section.</li>
 <li><strong>From brain signals to text.</strong> <a href="https://www.nejm.org/doi/10.1056/NEJMoa2314132">Card et al. (2024)</a> studied one participant with severe dysarthria due to ALS. On day one, 30 minutes of cortical recordings supported calibration for a 50-word vocabulary. On day two, an additional 1.4 hours of training data supported expansion to 125,000 words. The participant later communicated at about 32 WPM in self-paced conversation.</li>
+</ul>
+<p>Aligning these three clinical milestones across Chapter 15's eight-element reporting protocol exposes the hardware trade-offs among vocabulary scale, calibration hours, WER, and signal stability:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Eight-Element Dimension / Willett et al. (Nature, 2023))"><table>
+<thead>
+<tr>
+<th scope="col">Eight-Element Dimension</th>
+<th scope="col">Willett et al. (<em>Nature</em>, 2023)</th>
+<th scope="col">Metzger et al. (<em>Nature</em>, 2023)</th>
+<th scope="col">Card et al. (<em>NEJM</em>, 2024)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Modality &amp; Electrode Array</strong></td>
+<td>Intracortical Utah arrays (<code>4×64</code> = <code>256</code> ch); sentence decoding used <code>128</code> ch in left ventral premotor area <code>6v</code></td>
+<td>Subdural high-density <code>ECoG</code> grid (<code>253</code> disc electrodes, <code>3 mm</code> pitch) over left sensorimotor and temporal cortex</td>
+<td>Intracortical Utah arrays (<code>4×64</code> = <code>256</code> ch) across left precentral gyrus (<code>6v / 4 / 55b</code>)</td>
+</tr>
+<tr>
+<td><strong>2. Cohort &amp; Individual Calibration</strong></td>
+<td><code>n = 1</code> (bulbar-onset ALS, T12); zero cross-patient transfer; day-specific input layers + rolling z-score</td>
+<td><code>n = 1</code> (brainstem-stroke anarthria <code>&gt;18</code> yr, Bravo-3); patient-specific training + <code>30 s</code> sliding z-score</td>
+<td><code>n = 1</code> (severe ALS dysarthria); individualized fMRI/HCP targeting + multi-day online fine-tuning</td>
+</tr>
+<tr>
+<td><strong>3. Calibration &amp; Training Budget</strong></td>
+<td><code>10,850</code> sentences across <code>15</code> days (<code>~16.8 h</code> attempted speech)</td>
+<td><code>13</code> days: <code>9,506</code> text/avatar trials and <code>6,449</code> synthesis trials (<code>~17.7 h</code>)</td>
+<td>Day 1 <strong><code>30 min</code></strong> (<code>213</code> sentences, 50-w); Day 2 <strong><code>+1.4 h</code></strong> (125k-w); <code>248.3 h</code> cumulative use over <code>32</code> weeks</td>
+</tr>
+<tr>
+<td><strong>4. Decoder &amp; LM Pipeline</strong></td>
+<td><code>5</code>-layer unidirectional GRU + CTC <code>39</code> phonemes → Kaldi <code>125k</code>-word <code>3-gram</code> online beam search (+ offline rescoring)</td>
+<td>1D Conv + <code>4</code>-layer biGRU + CTC → KenLM <code>5-gram</code>; parallel biGRU→HuBERT vocoder and facial VQ-VAE</td>
+<td>RNN phoneme decoder (<code>80 ms</code> step) + open-source word assembly and two-stage open-source LM rescoring</td>
+</tr>
+<tr>
+<td><strong>5. Vocabulary Sizes Tested</strong></td>
+<td><code>50</code> words and <code>125,000</code> words</td>
+<td><code>50</code>-phrase (<code>119</code> w), <code>529</code>-phrase (<code>372</code> w), online <code>1,024</code> words, and offline <code>39,378</code> words</td>
+<td><code>50</code> words and <code>125,000</code> words (both prompted Copy Task and self-initiated Conversation Mode)</td>
+</tr>
+<tr>
+<td><strong>6. Word Error Rate (WER)</strong></td>
+<td>Online <code>50</code>-w <code>9.1%</code>; online <code>125k</code>-w <strong><code>23.8%</code></strong> (<code>11.8%</code> offline rescored + proximal; <code>~30%</code> without daily retraining)</td>
+<td>Online <code>1,024</code>-w text median <strong><code>25.5%</code></strong> (human-transcribed audio <code>54.4%</code>); offline <code>39,378</code>-w <code>27.6%</code>; <code>50</code>-phrase <code>4.92%</code></td>
+<td>Day-1 <code>50</code>-w <code>0.44%</code> (Day-2 <code>0%</code>); <code>125k</code>-w Day-2 <code>9.8%</code> improving to <strong><code>2.5%</code></strong>; Conversation Mode <strong><code>3.7%</code></strong></td>
+</tr>
+<tr>
+<td><strong>7. Communication Rate (WPM)</strong></td>
+<td><strong><code>62 WPM</code></strong> mean on cued Copy Task (<code>3.4×</code> faster than <code>18 WPM</code> handwriting BCI)</td>
+<td><strong><code>78.3 WPM</code></strong> median online <code>1,024</code>-w (with <code>300–500 ms</code> inter-word pauses; <code>101 WPM</code> offline <code>50</code>-phrase)</td>
+<td><strong><code>31.6 WPM</code></strong> self-paced Copy Task (vs. <code>6.8 WPM</code> residual dysarthric baseline)</td>
+</tr>
+<tr>
+<td><strong>8. Output Modality &amp; Step / Latency</strong></td>
+<td>Real-time streaming screen text (button-triggered sentence TTS); <code>20 ms</code> feature bins, <code>80 ms</code> phoneme step</td>
+<td>Text + personalized voice synthesis + 3D facial avatar; <code>120 ms</code> text step / <code>8 s</code> window, <code>5 ms</code> audio chunks, <code>50 ms</code> avatar latency</td>
+<td>Real-time text + Bluetooth keyboard + sentence-end pre-ALS voice-cloned TTS; <code>80 ms</code> phoneme emission step</td>
+</tr>
+</tbody>
+</table></div>
+<p>All three demonstrations remain tethered percutaneous <strong><code>n = 1</code> individual implants</strong>: intracortical Utah arrays push <code>125,000</code>-word conversational WER down to <code>2.5%–3.7%</code> via single-neuron SNR while managing microelectrode drift (requiring only three <code>~7.5 min</code> user-requested recalibrations across 29 personal-use days in Card et al.), whereas subdural ECoG trades finer spatial resolution for long-term surface stability (<code>96.8%</code> accuracy on a frozen discrete classifier even after a <code>61</code>-day recording gap).</p>
+<ul>
 <li><strong>From brain signals to speech.</strong> <a href="https://www.nature.com/articles/s41593-025-01905-6">Littlejohn et al. (2025)</a> used a recurrent neural transducer on high-density electrocorticography (ECoG) signals from another participant. The model decoded every 80 ms to stream personalized speech. This step specifies the update interval. The next example estimates onset latency with separate assumptions about processing time.</li>
 <li><strong>Noninvasive MEG and EEG decoding</strong>. In recordings from <strong>723 participants exposed to about five million words</strong>, d'Ascoli et al. (<code>arXiv:2412.17829</code>) found roughly log-linear improvement with training data volume and easier word decoding from MEG than EEG. In a typing task, Brain2Qwerty v1 (<code>2502.17480</code>) achieved mean CER of $32\%$ on MEG (best $19\%$) and $67\%$ on EEG. Version 2 (<code>2608.18114</code>) reported mean WER of $39\%$ (best $22\%$) on nine participants' MEG, a different metric. Two studies (<code>2602.01247</code>, <code>2609.31992</code>) used activation patching to probe shared representations of vocalized, mimed and imagined speech within decoders.</li>
 <li><strong>Surface EMG (sEMG) silent speech interfaces</strong>. <strong><code>emg2speech</code></strong> (Gowda et al., <code>2510.23969</code>) maps orofacial EMG to self-supervised speech representations (S3). The authors demonstrated synthesis from silent articulation by one participant with amyotrophic lateral sclerosis (ALS). <strong><code>EMG-to-Speech with Fewer Channels</code></strong> (<code>2602.06460</code>) used random channel dropout during eight-channel pretraining. Fine-tuning on four to six channels outperformed training from scratch. The survey <code>arXiv:2603.11877</code> discusses language models as priors for sparse physiological signals.</li>
@@ -1214,7 +1278,7 @@ window.MathJax = {
 <li><strong>Transition right into Panel <code>(b)</code></strong>: Previews how §20.3 widens the <code>0–8 kHz</code> human speech gate to <code>32–96 kHz</code> (paired with PCEN against field wind noise) to unlock Perch 2.0 bioacoustics and DCASE industrial anomaly monitoring.</li>
 </ol>
 <h3 id="sec-20-2-4">20.2.4 Comparative Summary of Neural Speech, sEMG, and Articulatory Coding</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Signal Carrier or Coding Paradigm / Primary Work &amp; Verified Source)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Signal Carrier or Coding Paradigm / Primary Work &amp; Verified Source)"><table>
 <thead>
 <tr>
 <th scope="col">Signal Carrier or Coding Paradigm</th>
@@ -1347,7 +1411,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 </ol>
 <blockquote>
 <p><strong>Listening Comparison (Groups D &amp; E Mechanism-Verification Synthetic Audio, Shared Gain Within Each Group; lower volume first, no autoplay)</strong>: These four $16\ \mathrm{kHz}$ clips let you hear high-frequency birdsong folding into low-frequency "ghost downward chirps" under $8\ \mathrm{kHz}$ aliasing, alongside healthy versus BPFO-spalled ($107.325\ \mathrm{Hz}$) rolling-bearing audio.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Audio File / Group &amp; Shared Gain)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Audio File / Group &amp; Shared Gain)"><table>
 <thead>
 <tr>
 <th scope="col">Audio File</th>
@@ -1386,7 +1450,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <p><strong>Listening check.</strong> Compare the original with the 8 kHz aliased version. The first chirp starts at <code>0.12 s</code> and sweeps upward. Its aliased peak rises and then falls after crossing 4 kHz. The second chirp starts at <code>0.76 s</code> and originally sweeps downward. In the bearing pair, listen for short impulses over the low hum.</p>
 </blockquote>
 <h3 id="sec-20-3-4">20.3.4 Evolution of Bioacoustic and Industrial Anomaly Foundation Models</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Model or Challenge / Institution &amp; Verified Source)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Model or Challenge / Institution &amp; Verified Source)"><table>
 <thead>
 <tr>
 <th scope="col">Model or Challenge</th>
@@ -1460,7 +1524,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <h2 id="sec-20-4">20.4 Four-Axis Failure-Boundary Ledger and 11 Zero-GPU Exercises (<code>E20-01</code> – <code>E20-11</code>)</h2>
 <h3 id="sec-20-4-1">20.4.1 Chapter-Wide Domain-Shift Selection and Failure-Boundary Table (Axes 2–4)</h3>
 <p>Before executing the 11 zero-GPU experiments, review this concise ledger mapping Axes 2–4 (Axis 1 on tonal pitch and code-switching moved to Chapter 3 §3.3.4 and Chapter 4 §4.2.5) to the clean-speech assumption each breaks, its one-sentence falsifiable failure boundary, and verified engineering remedies:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Domain-Shift Axis / Clean-Speech Assumption Broken)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Domain-Shift Axis / Clean-Speech Assumption Broken)"><table>
 <thead>
 <tr>
 <th scope="col">Domain-Shift Axis</th>
@@ -1497,8 +1561,8 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 # The generator prints its listening guide in Chinese. Follow the English notes below.
 .venv/bin/python -m codes.chapters.ch19.examples.generate_ch19_audio --guide
 </code></pre>
-<p>All 11 exercises are organized into a four-tier progression roadmap (IDs <code>E20-01</code>–<code>E20-11</code> remain stable, each paired with collapsible intuition hints and reference answers; solve independently before expanding):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Tier / Exercise IDs)"><table>
+<p>All 11 exercises follow a four-tier progression roadmap; IDs <code>E20-01</code>–<code>E20-11</code> remain stable with collapsible intuition hints and reference answers (solve independently before expanding):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Tier / Exercise IDs)"><table>
 <thead>
 <tr>
 <th scope="col">Tier</th>
@@ -1589,7 +1653,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
 <p>Classifier AUC across all four evaluation protocols (matching <strong><a class="fig-ref" href="#fig-81">Figure 81</a>(b)</strong> bar for bar) exposes classic shortcut learning:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Classifier Pipeline / Random-Split AUC)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Classifier Pipeline / Random-Split AUC)"><table>
 <thead>
 <tr>
 <th scope="col">Classifier Pipeline</th>
@@ -1636,7 +1700,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
 <p>Deterministic time–frequency descriptors on the ear-safe calibrated probes cleanly separate impulsive airway clearance from resonant airway obstruction:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Respiratory Acoustic Probe / Excess Kurtosis)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Respiratory Acoustic Probe / Excess Kurtosis)"><table>
 <thead>
 <tr>
 <th scope="col">Respiratory Acoustic Probe</th>
@@ -1728,7 +1792,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
 <p>Multiplying each representation's frame rate by $60\ \mathrm{s}$ and applying its bit-width assumptions gives the ladder below:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Speech Representation / Frame / Unit Rate)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Speech Representation / Frame / Unit Rate)"><table>
 <thead>
 <tr>
 <th scope="col">Speech Representation</th>
@@ -1818,7 +1882,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
 <p>Evaluation across the $150$ unseen marine test queries highlights the geometric effect of supervision granularity:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Simulated supervision / Projection effective rank)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Simulated supervision / Projection effective rank)"><table>
 <thead>
 <tr>
 <th scope="col">Simulated supervision</th>
@@ -1868,7 +1932,7 @@ $$</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <p>Demodulating the $2\text{–}6.5\ \mathrm{kHz}$ structural resonance band via the Hilbert envelope separates healthy operation from outer-race spalling cleanly:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Bearing State / Detected Peak)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Bearing State / Detected Peak)"><table>
 <thead>
 <tr>
 <th scope="col">Bearing State</th>
@@ -1911,7 +1975,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
 <p>(1) On in-domain source data, Mahalanobis whitening achieves $\mathrm{AUC} = 1.0000$ and $\mathrm{pAUC}_{0.1} = 1.0000$. Under mixed domain shift, <a class="eq-ref" href="#eq-20-14">Eq. (20-14)</a> predicts an analytic mean-distance inflation of $62.58$ (empirical $60.17$), flooding normal target samples with false alarms:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Evaluation Regime / Mahalanobis)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Evaluation Regime / Mahalanobis)"><table>
 <thead>
 <tr>
 <th scope="col">Evaluation Regime</th>
@@ -1999,7 +2063,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="19_embodied-av-avatars-gui-agents.html">← Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>27f552c2a9c7</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f28e90476263</code></div>
     </footer>
   </main>
   </div>

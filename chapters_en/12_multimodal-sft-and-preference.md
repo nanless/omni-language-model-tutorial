@@ -429,6 +429,15 @@ Figure 157 contrasts both offline preference families directly. In panel `(a)`, 
 
 Offline preference optimization is clean and stable, yet capped by static datasets—the policy cannot explore better reasoning chains or prosodic pacing online. In [Chapter 13](13_audio-reinforcement-learning.md), we cross into the right and upper quadrants of Figure 123—starting from a self-contained three-page episodic MDP and clipped importance-sampling primer (§13.1) before dissecting online verifiable RL, flow-matching RL, differentiable token optimization, and critical-window full-duplex alignment.
 
+<a id="omni-mini-8a"></a>
+
+> **🔧 Omni-Mini Zero-GPU Station 8a / 9 (Day 12 · Anti-Voice-Tax Text Replay Knee & Offline DPO Gradients)**
+> Building on [Station 7](10_voice-agent-engineering.md#omni-mini-7), solve for the text-replay Pareto knee during multimodal SFT and compute exact offline `DPO` implicit reward margins and gradient weights in pure NumPy (sharing package `ch10` with Chapter 13).
+>
+> - **Verify reference oracle**: `python3 -m codes.chapters.ch10.chapter10_experiments --exercise E12-02` and `--exercise E12-08`
+> - **Zero-leakage student workspace**: Complete `todo_e10_02_text_replay_pareto` and `todo_e10_08_dpo_margin_and_grad` in `codes/chapters/ch10/student/stubs.py`, then check with `--mode student --check-student`.
+> - **Next stop**: For non-differentiable black-box metrics like `WER` and barge-in yield windows, continue to [Chapter 13 · Station 8b](13_audio-reinforcement-learning.md#omni-mini-8b).
+
 ---
 
 <a name="sec-12-4"></a>
@@ -572,19 +581,18 @@ Compare in-sample results on 160 simulated eight-dimensional, four-class example
 <details>
 <summary>🔑 Key Step</summary>
 
-At fixed seed, the five defenses separate cleanly across accuracy and drift:
-
-| Anti-Forgetting Defense | Text Acc ($\uparrow$) | Audio Acc ($\uparrow$) | Key Drift Characteristic |
-|---|---:|---:|---|
-| **Naive full fine-tuning** | $0.6750$ | $0.7937$ | Overwrites text weights heavily |
+Split the five defenses by whether base text weights move: unfrozen full fine-tuning drops text accuracy to $0.6750$ while replay and activation tuning trade off text retention against audio adaptation; freezing the text backbone under MoLoRA or self-generated KL distillation algebraically locks pure-text KL drift at exactly $0.0$.
 
 </details>
 
 <details>
 <summary>✅ Final Answer</summary>
 
+At fixed seed, all five defenses compare head-to-head in a single unified table:
+
 | Anti-Forgetting Defense | Text Acc ($\uparrow$) | Audio Acc ($\uparrow$) | Key Drift Characteristic |
 |---|---:|---:|---|
+| **Naive full fine-tuning** | $0.6750$ | $0.7937$ | Overwrites text weights heavily |
 | **$50\%$ text replay** | $0.8438$ | $0.6813$ | Recovers text; dilutes audio gradients |
 | **SALMONN activation tuning** | $0.7688$ | $0.7438$ | 12 lightweight steps partially restore text |
 | **MoLoRA frozen backbone** | $1.0000$ | $0.7375$ | Exact $0.0$ text KL drift via routing |

@@ -48,7 +48,11 @@ def run(script: str, argv: list[str], label: str) -> tuple[str, int, float, str]
     tail = (proc.stdout or "").strip().splitlines()
     out = tail[-1] if tail else ""
     if proc.returncode != 0 and proc.stderr:
-        out = (out + "\n" + proc.stderr.strip()[-800:]).strip()
+        err_lines = [ln.strip() for ln in proc.stderr.splitlines() if ln.strip()]
+        non_diag = [ln for ln in err_lines if not ln.startswith("[DIAG]")]
+        fatal_line = non_diag[-1] if non_diag else (err_lines[-1] if err_lines else "")
+        fatal_prefix = f"FATAL: {fatal_line}\n" if fatal_line else ""
+        out = (out + "\n" + fatal_prefix + proc.stderr.strip()[-800:]).strip()
     print(f"[{label}] exit={proc.returncode} {elapsed:.1f}s :: {out}", flush=True)
     return label, proc.returncode, elapsed, out
 

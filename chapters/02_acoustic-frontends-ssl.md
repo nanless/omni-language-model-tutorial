@@ -34,7 +34,7 @@
 
 1. **顺着顶部速率标签看压缩**：一段 $10\ \mathrm{s}$、$16\ \mathrm{kHz}$、16-bit（`256 kbps`）的波形包含 $160{,}000$ 个采样点，经 STFT 压至 $1{,}000$ 帧（稳态补齐口径 $100\ \mathrm{Hz}$；无填充有效 STFT 为 $998$ 帧），再经编码器与 $4\times$ 跨模态投影降至 $125$ 步（$12.5\ \mathrm{Hz}$），总压缩比高达 **$1{,}280\times$**，自注意力二次计算量直降 **$1.64 \times 10^6$ 倍**。
 2. **盯紧白框里的张量形状与轴序转置陷阱**：第 2 框 STFT `(B, 201, 1000)` 与第 3 框 Log-Mel `(B, 80, 1000)` 遵循音频工程惯例 `(B, 频率 F, 时间 T)`；进入第 4 框音频编码器 `(B, 500, d_a)` 时，**频率与时间轴悄然转置为 Transformer 惯例 `(B, 时间 T, 通道 D)`**。写代码漏掉这次转置，是新手最高频的维度报错来源。
-3. **区分“无损整理”与“有损丢弃”**：第 1 框到第 2 框保留了完整复数幅度与相位，几乎零损耗；第 2 框到第 3 框丢弃相位并合并频带，才开始引入不可逆信息压缩。
+3. **区分“无损整理”、“有损丢弃”与原始波形旁路**：第 1 框到第 2 框保留了完整复数幅度与相位，几乎零损耗；第 2 框到第 3 框丢弃相位并合并频带，才开始引入不可逆信息压缩。注：§2.2.2 的原始波形自监督编码器（`wav2vec 2.0 / HuBERT / WavLM`）会绕开第 2～3 框的 STFT/Log-Mel，改用 7 层总步幅 320 的一维卷积干直接将 $16\ \mathrm{kHz}$ 波形压成第 4 框的 `(B, 500, d_a)`（$50\ \mathrm{Hz}$）。
 
 <a name="sec-2-1-1"></a>
 
@@ -758,6 +758,15 @@ $$
 3. **识别两极权衡**：偏右侧 $25\text{–}50\ \mathrm{Hz}$ 保细粒度但显存沉重；最顶部 Ultravox 与 Qwen3.5-Omni 压到 `6.25 Hz` 极致省上下文，却要付出 $160\ \mathrm{ms}$ 帧缓冲代价。
 
 > **全模态桥接：音频编码器如何与视觉编码器（SigLIP 2 / Qwen-ViT）汇入同一主干**。在全模态大模型中，上述 $12.5\text{–}25\ \mathrm{Hz}$ 音频编码器与可变分辨率视觉编码器并行接入同一主干——例如 Qwen2.5-Omni（`arXiv:2503.20215`）承袭 Qwen2-VL 的动态分块 **Qwen-ViT**，而 **Qwen3-Omni**（`arXiv:2509.17765`，见第 6 章图 102）采用约 `543M` 参数的 Qwen3-VL 视觉编码器，初始权重来自 **SigLIP 2** 的 `SigLIP2-So400m`（原版约 `400M`，`arXiv:2502.14786`）。MiniCPM-o 4.5 使用 SigLIP ViT。Gemma 4 的配置随版本而异，12B 版没有独立视觉编码器。三模态速率悬殊：口语文本约 $2.5\text{–}4\ \mathrm{tok/s}$，低率音频为 $12.5\text{–}25\ \mathrm{tok/s}$，$2\ \mathrm{fps}$ 视频经空间合并后仍达 $130\text{–}500\ \mathrm{tok/s}$。三维时间位置编码（TMRoPE）对齐见第 6 章 §6.3，预训练梯度平衡见第 11 章 §11.4。
+
+<a id="omni-mini-1b"></a>
+
+> **🔧 Omni-Mini 零 GPU 贯通站 1b / 9（Day 3 · 听觉前端感受野与帧堆叠降采样）**
+> 承接 [站 1a](00_math-foundations.md#omni-mini-1a) 的 STFT 帧序列，本站核验梅尔空带边界、多层一维卷积物理感受野，以及把 `100 Hz / 50 Hz` 声学特征压缩到 LLM 可承受步率的投影降采样。
+>
+> - **一键核验参考解**：`python3 -m codes.chapters.ch02.chapter02_experiments --exercise E02-05`
+> - **零泄露动手填空**：在 `codes/chapters/ch02/student/stubs.py` 中完成 `todo_e02_01_empty_mel_bands` 与 `todo_e02_05_conv_rf_and_waveform_span`，运行 `--mode student --check-student`。
+> - **下一站衔接**：连续特征只能喂入理解侧，前往 [第 3 章 · 站 2](03_neural-codecs-tokenizers.md#omni-mini-2) 构建可双向读写的离散音频 RVQ 码本。
 
 ---
 

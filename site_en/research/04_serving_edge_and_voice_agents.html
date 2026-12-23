@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="27f552c2a9c7">
+<meta name="tutorial-source-digest" content="f28e90476263">
 <title>HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -925,7 +925,7 @@ uv pip install &quot;vllm==0.34.0&quot; &quot;vllm-omni==0.34.0&quot; &quot;soxr
 uv venv ~/venvs/omni-voice-agent --python 3.11
 source ~/venvs/omni-voice-agent/bin/activate
 uv pip install &quot;livekit-agents[openai]==1.9.3&quot; &quot;livekit-plugins-openai==1.9.3&quot; \
-               &quot;pipecat-ai[daily,silero,deepgram,openai,cartesia]==1.18.0&quot; \
+               &quot;pipecat-ai[daily,silero,local-smart-turn,deepgram,openai,cartesia]==1.18.0&quot; \
                &quot;mcp&quot; &quot;pytest&quot; &quot;pytest-asyncio&quot; &quot;python-dotenv&quot;
 </code></pre>
 <h3 id="sec-1-3">1.3 Critical Flag Red-Line Table: Why Set It &amp; Failure Modes</h3>
@@ -1833,7 +1833,7 @@ async def test_barge_in_backchannel_and_generation_fence():
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>27f552c2a9c7</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f28e90476263</code></div>
     </footer>
   </main>
   </div>

@@ -30,15 +30,15 @@ The book's **canonical home** for weekly reading routes—covering Tracks A–D,
 | Learner Profile & Goal | Recommended Track (Full Schedule in `00_overview.md` §3) | Priority Starting Chapters | Typical Ramp-Up |
 |---|---|---|---|
 | **Product Architect / Big-Picture Sprint** | **Track A (Weekend Architecture Sprint)** | `00a` → Ch 0 (1A) → Ch 1 → Ch 11 §11.2, Ch 9–10, Ch 15 Red Lines | `6–8 hours` |
-| **Beginner / Speech & Voice Engineer** | **Track B (Full Core Spine Track)** | Ch 0–16 core spine (Part III: `Ch11 → Ch09 → Ch12–13 → Ch10`) → `HB-07` | `~6 weeks` |
+| **Beginner / Speech & Voice Engineer** | **Track B (Full Core Spine Track)** | Ch 0–16 core spine → `HB-07` | `~6 weeks` |
 | **Speech DSP or Text-LLM Engineer** | **Track C (Dual-Background Fast Track)** | Skip familiar basics; target Ch 1–6 / 9–13 / 15 gaps | `2–4 weeks` |
 | **Researcher / Full-Stack Technical Lead** | **Track D (Frontier Research Track)** | Full spine + Ch 17–20 + App C + `HB-06` | `10–14 weeks` |
 
 <a name="sec-22-1-1"></a>
 
-### 22.1.1 Quick-Jump Index: All 25 Chapters, 8 Handbooks, and Repository Assets
+### 22.1.1 Quick-Jump Index: All 26 Main Documents, 8 Handbooks, and Repository Assets
 
-> **Canonical Repository Truth Counts (2026-12 Freeze)**: **25** main documents (including Chapter 11), **8** Layer-2 source & capstone handbooks (`HB-00`–`HB-07`), **251** pinned upstream repositories across **9** categories (`SOURCES.lock.json`), **112** deterministic mechanism-verification WAVs, **169** static/conceptual figures (99 quant + 70 concept), **99** machine-verified JSON reports, **36** zero-GPU pure-NumPy core algorithm kernels, **338** runnable exercises, **6** zero-install browser labs, **7** apples-to-apples SOTA matrices (`HB-06` & `2026-12.json`), and **25** documented license traps (`L01–L25`).
+> **Canonical Repository Truth Counts (2026-12 Freeze)**: **26** main documents (Overview, Quickstart, Chapters 0–20, and Appendices A–C), **8** Layer-2 source & capstone handbooks (`HB-00`–`HB-07`), **251** pinned upstream repositories across **9** categories (`SOURCES.lock.json`), **112** deterministic mechanism-verification WAVs, **169** static/conceptual figures (99 quant + 70 concept), **99** machine-verified JSON reports, **36** zero-GPU pure-NumPy core algorithm kernels, **338** runnable exercises, **6** zero-install browser labs, **7** apples-to-apples SOTA matrices (`HB-06` & `2026-12.json`), and **25** documented license traps (`L01–L25`).
 
 To keep navigation scannable without wide multi-link table wrapping, all 26 core documents, prerequisite gates, and paired lab entries are grouped below into six curriculum modules:
 
@@ -201,7 +201,7 @@ When automating on-call alerts (mirroring [`cascade_triage.py`](../codes/chapter
 
     $$\Delta t_{\mathrm{skew}}(k) = \big\lvert k\cdot 500 - k\cdot \lfloor 500 / 40 \rfloor \cdot 40 \big\rvert = 20\,k\ \mathrm{ms} \tag{22-3}$$
 
-    > **Unified ITU-R BT.1359 vs. EBU R37 Sign Convention**: [Chapter 8 §8.3](08_music-sfx-av-generation.md#sec-8-3) Eq. `(8-12)`, [Chapter 19 §19.2.1](19_embodied-av-avatars-gui-agents.md#sec-19-2-1) Eq. `(19-4)`, and this appendix all adopt the identical **ITU-R BT.1359 / EBU R37 audio-lead convention** $\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ (negative = audio lags video, positive = audio leads video), yielding detectability $[-125, +45]\ \mathrm{ms}$ and EBU R37 tight avatar window $[-60, +40]\ \mathrm{ms}$. Only the script lag variable $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{sync}} \in [-45, +125]\ \mathrm{ms}$ takes the opposite sign; both describe the exact same asymmetric psychoacoustic window.
+    > **Unified ITU-R BT.1359 vs. EBU R37 Sign Convention**: [Chapter 8 §8.3](08_music-sfx-av-generation.md#sec-8-3) Eq. `(8-12)`, [Chapter 11 §11.4.2](11_data-engineering-and-multimodal-pretraining.md#sec-11-4-2), [Chapter 19 §19.2.1](19_embodied-av-avatars-gui-agents.md#sec-19-2-1) Eq. `(19-4)`, and this appendix all adopt the identical **ITU-R BT.1359-1 / EBU R37 audio-lead convention** $\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ (negative = audio lags video, positive = audio leads video), yielding detectability $[-125, +45]\ \mathrm{ms}$ and EBU R37 tight avatar window $[-60, +40]\ \mathrm{ms}$. Only the cross-correlation script lag variable $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{AV}} \in [-45, +125]\ \mathrm{ms}$ (as in Chapter 11 Eq. `(11-6)`) takes the opposite sign; both describe the exact same asymmetric psychoacoustic window.
 
 4. **Layer 4 GRPO zero-variance collapse probability and Audio-CoT attention dilution**: For independent rollouts with binary pass rate $p$ and group size $G$, the first expression gives the probability of zero reward variance. For $N_{\mathrm{aud}}$ audio tokens competing against a text chain of length $L_{\mathrm{cot}}$, the equal-weight audio share provides a baseline. Learned attention can assign a smaller share:
 
@@ -349,12 +349,12 @@ Because Appendix B serves as an **on-call triage reference**, these 12 incident-
 
 The 12 textbook exercises map to the 8 CLI triage cards in `verify_appendix_b.py` as `01/02→01`, `03/04→02`, `05/06→03`, `07/08→04`, `09→05`, `10→06`, `11→07`, `12→08`.
 
-| Tier | Exercise IDs | Core Triage Topics & Cross-Chapter Links |
-|---|---|---|
-| **`[T1 Warmup]` Warmup Intuition** | [E22-01](#e22-01), [E22-02](#e22-02), [E22-08](#e22-08) | Residual AEC echo power, Bluetooth/PSTN fricative wall, single-metric TTS scissor alarm |
-| **`[T2 Derive]` Hand Derivation** | [E22-04](#e22-04), [E22-05](#e22-05), [E22-07](#e22-07), [E22-09](#e22-09), [E22-12](#e22-12) | Complementary Hann OLA, TMRoPE drift, GRPO collapse & CoT dilution, phantom fencing, $O(K^2)$ billing |
-| **`[T3 Lab]` Coding Experiment** | [E22-03](#e22-03), [E22-06](#e22-06), [E22-10](#e22-10) | Tonal pitch RMSE audit, 15-min sliding KV/RoPE shift, 5-stage tail-latency variance decomposition |
-| **`[T4 System]` System Design** | [E22-11](#e22-11) | H100 bandwidth concurrency ceiling and three-subsystem heterogeneous mixed precision |
+| Tier | Exercise IDs | CLI Triage Card (`verify_appendix_b`) | Core Triage Topics & Cross-Chapter Links |
+|---|---|---|---|
+| **`[T1 Warmup]` Warmup Intuition** | [E22-01](#e22-01), [E22-02](#e22-02), [E22-08](#e22-08) | `Card 01` (`01/02`), `Card 04` (`08`) | Residual AEC echo power, Bluetooth/PSTN fricative wall, single-metric TTS scissor alarm |
+| **`[T2 Derive]` Hand Derivation** | [E22-04](#e22-04), [E22-05](#e22-05), [E22-07](#e22-07), [E22-09](#e22-09), [E22-12](#e22-12) | `Card 02` (`04`), `Card 03` (`05`), `Card 04` (`07`), `Card 05` (`09`), `Card 08` (`12`) | Complementary Hann OLA, TMRoPE drift, GRPO collapse & CoT dilution, phantom fencing, $O(K^2)$ billing |
+| **`[T3 Lab]` Coding Experiment** | [E22-03](#e22-03), [E22-06](#e22-06), [E22-10](#e22-10) | `Card 02` (`03`), `Card 03` (`06`), `Card 06` (`10`) | Tonal pitch RMSE audit, 15-min sliding KV/RoPE shift, 5-stage tail-latency variance decomposition |
+| **`[T4 System]` System Design** | [E22-11](#e22-11) | `Card 07` (`11`) | H100 bandwidth concurrency ceiling and three-subsystem heterogeneous mixed precision |
 
 <a name="sec-22-4-1"></a>
 

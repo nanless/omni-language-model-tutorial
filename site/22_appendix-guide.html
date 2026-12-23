@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7161dc32834f">
+<meta name="tutorial-source-digest" content="c5f6cb1d46d7">
 <title>附录 B · 学习路线、领域地图、六级排障树与综合实战 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1305,7 +1305,7 @@ window.MathJax = {
 <p><strong>Layer 3 3D TMRoPE 整数截断时钟漂移与全书音画同步统一口径</strong>：若 2 fps 视频（周期 $500\ \mathrm{ms}$）对接 $40\ \mathrm{ms}$ 共享时钟格（精确间距 $12.5$ 格/帧）时被错误向下取整为 $12$ 格/帧（$480\ \mathrm{ms}$），第 $k$ 帧的累积音画偏移随时间线性发散，很快突破 ITU-R BT.1359 / EBU R37 严格口型窗：</p>
 <p id="eq-22-3" class="equation-anchor">$$\Delta t_{\mathrm{skew}}(k) = \big\lvert k\cdot 500 - k\cdot \lfloor 500 / 40 \rfloor \cdot 40 \big\rvert = 20\,k\ \mathrm{ms} \tag{22-3}$$</p>
 <blockquote>
-<p><strong>全书 ITU-R BT.1359 vs. EBU R37 符号统一对照</strong>：<a href="08_music-sfx-av-generation.html#sec-8-3">第 8 章 §8.3</a>式 <code>(8-12)</code> 与<a href="19_embodied-av-avatars-gui-agents.html#sec-19-2-1">第 19 章 §19.2.1</a>式 <code>(19-4)</code> 及本附录均采用完全一致的 <strong>ITU-R BT.1359 / EBU R37 音频提前量口径</strong> $\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$（负值 = 声滞后、正值 = 声超前），对应可察觉带 $[-125, +45]\ \mathrm{ms}$、EBU R37 数字人严窗 $[-60, +40]\ \mathrm{ms}$；仅脚本滞后量 $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{sync}} \in [-45, +125]\ \mathrm{ms}$ 取相反号，二者描述完全同一的心理声学不对称窗。</p>
+<p><strong>全书 ITU-R BT.1359 vs. EBU R37 符号统一对照</strong>：<a href="08_music-sfx-av-generation.html#sec-8-3">第 8 章 §8.3</a>式 <code>(8-12)</code>、<a href="11_data-engineering-and-multimodal-pretraining.html#sec-11-4-2">第 11 章 §11.4.2</a>、<a href="19_embodied-av-avatars-gui-agents.html#sec-19-2-1">第 19 章 §19.2.1</a>式 <code>(19-4)</code> 及本附录均采用完全一致的 <strong>ITU-R BT.1359-1 / EBU R37 音频提前量口径</strong> $\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$（负值 = 声滞后、正值 = 声超前），对应可察觉带 $[-125, +45]\ \mathrm{ms}$、EBU R37 数字人严窗 $[-60, +40]\ \mathrm{ms}$；仅互相关脚本滞后量 $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{AV}} \in [-45, +125]\ \mathrm{ms}$（如第 11 章式 <code>(11-6)</code>）取相反号，二者描述完全同一的心理声学不对称窗。</p>
 </blockquote>
 </li>
 <li>
@@ -1674,6 +1674,7 @@ window.MathJax = {
 <tr>
 <th scope="col">练习阶梯</th>
 <th scope="col">题号范围</th>
+<th scope="col">对应 CLI 排障卡 (<code>verify_appendix_b</code>)</th>
 <th scope="col">核心排查主题与跨章串联</th>
 </tr>
 </thead>
@@ -1681,21 +1682,25 @@ window.MathJax = {
 <tr>
 <td><strong>[T1 热身] 热身直觉</strong></td>
 <td><a href="#e22-01">E22-01</a>、<a href="#e22-02">E22-02</a>、<a href="#e22-08">E22-08</a></td>
+<td><code>Card 01</code>（<code>01/02</code>）、<code>Card 04</code>（<code>08</code>）</td>
 <td>AEC 残余回声功率、蓝牙/PSTN 擦音墙、TTS 单指标剪刀差告警</td>
 </tr>
 <tr>
 <td><strong>[T2 推导] 手算推导</strong></td>
 <td><a href="#e22-04">E22-04</a>、<a href="#e22-05">E22-05</a>、<a href="#e22-07">E22-07</a>、<a href="#e22-09">E22-09</a>、<a href="#e22-12">E22-12</a></td>
+<td><code>Card 02</code>（<code>04</code>）、<code>Card 03</code>（<code>05</code>）、<code>Card 04</code>（<code>07</code>）、<code>Card 05</code>（<code>09</code>）、<code>Card 08</code>（<code>12</code>）</td>
 <td>互补 Hann OLA 消噪、TMRoPE 漂移、GRPO 坍塌与 CoT 稀释、幻影围栏、$O(K^2)$ 账单</td>
 </tr>
 <tr>
 <td><strong>[T3 实验] 代码实验</strong></td>
 <td><a href="#e22-03">E22-03</a>、<a href="#e22-06">E22-06</a>、<a href="#e22-10">E22-10</a></td>
+<td><code>Card 02</code>（<code>03</code>）、<code>Card 03</code>（<code>06</code>）、<code>Card 06</code>（<code>10</code>）</td>
 <td>声调音分 RMSE 诊断、15 min 滑窗 KV/RoPE 平移、五阶段尾延迟方差分解</td>
 </tr>
 <tr>
 <td><strong>[T4 系统] 系统设计</strong></td>
 <td><a href="#e22-11">E22-11</a></td>
+<td><code>Card 07</code>（<code>11</code>）</td>
 <td>H100 带宽并发上限与三子系统异构混合精度分配</td>
 </tr>
 </tbody>
@@ -2309,7 +2314,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="21_appendix-symbols-math.html">← 附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱</a><a href="23_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅） →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7161dc32834f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c5f6cb1d46d7</code></div>
     </footer>
   </main>
   </div>

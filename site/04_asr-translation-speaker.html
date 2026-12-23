@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7161dc32834f">
+<meta name="tutorial-source-digest" content="c5f6cb1d46d7">
 <title>第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1892,6 +1892,16 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <blockquote>
 <p><strong>听辨提示</strong>。两人发声区间的交集从 0.92 s 延伸到 1.62 s。A 在 1.10～1.14 s 停顿，B 在 1.40～1.44 s 停顿，故两人同时发声共约 0.62 s。在这些双讲帧上，每帧只允许一个说话人标签的系统必然漏掉一人。</p>
 </blockquote>
+<p><a id="omni-mini-3"></a></p>
+<blockquote>
+<p><strong>🔧 Omni-Mini 零 GPU 贯通站 3 / 9（Day 5 · 单流听写：CTC 前缀边缘概率与编辑距离）</strong>
+承接 <a href="03_neural-codecs-tokenizers.html#omni-mini-2">站 2</a>，本站用纯 NumPy 打通“帧级声学后验 → 去空白折叠文本”的单流识别闭环（内部代码包冻结为 <code>ch05</code>，CLI 原生支持 <code>E04-*</code> 题号）。</p>
+<ul>
+<li><strong>一键核验参考解</strong>：<code>python3 -m codes.chapters.ch05.chapter05_experiments --exercise E04-02</code></li>
+<li><strong>零泄露动手填空</strong>：在 <code>codes/chapters/ch05/student/stubs.py</code> 中完成 <code>todo_e05_02_ctc_prefix_marginal</code>，运行 <code>--mode student --check-student</code> 验证先折叠重复再删 blank 的精确概率。</li>
+<li><strong>下一站衔接</strong>：打通“单流怎么听”后，前往 <a href="05_tts-speech-generation.html#omni-mini-4">第 5 章 · 站 4</a> 构建“单流怎么说（1D OT-CFM 流匹配发声）”。</li>
+</ul>
+</blockquote>
 <hr />
 <h2 id="sec-4-5">4.5 失效边界与 20 道练习（E04-01 ～ E04-20）</h2>
 <h3 id="sec-4-5-1">4.5.1 全章核心机制失效边界总表</h3>
@@ -2578,7 +2588,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
     <nav class="pager" aria-label="章节翻页"><a href="03_neural-codecs-tokenizers.html">← 第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7161dc32834f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c5f6cb1d46d7</code></div>
     </footer>
   </main>
   </div>

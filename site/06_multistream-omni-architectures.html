@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7161dc32834f">
+<meta name="tutorial-source-digest" content="c5f6cb1d46d7">
 <title>第 6 章 · 多流自回归与统一全模态主干架构 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1884,6 +1884,16 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <blockquote>
 <p><strong>本节失效边界</strong>：闭源全模态 API 虽免去了多卡运维，但在数据不出域、多麦阵列定制前端（第 18 章）或需规避云厂商停服与涨价风险（如 2026 年 11 月 Hume AI 永久停服）的场景下，存在不可转移的供应链风险。</p>
 </blockquote>
+<p><a id="omni-mini-5"></a></p>
+<blockquote>
+<p><strong>🔧 Omni-Mini 零 GPU 贯通站 5 / 9（Day 7 · 多流合脑：RVQ Delay Pattern 因果调度与 3D TMRoPE）</strong>
+承接 <a href="05_tts-speech-generation.html#omni-mini-4">站 2–4</a>，配合浏览器 <a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 02</a> 可视化多码本阶梯错位，用纯 NumPy 实现零同帧偷看的 <code>Delay Pattern</code> 编排与三维时间旋转位置编码（代码包 <code>ch04</code>）。</p>
+<ul>
+<li><strong>一键核验参考解</strong>：<code>python3 -m codes.chapters.ch04.chapter04_experiments --exercise E06-02</code></li>
+<li><strong>零泄露动手填空</strong>：在 <code>codes/chapters/ch04/student/stubs.py</code> 中补全 <code>todo_e04_02_delay_grid_and_causality</code> 与 <code>todo_e04_10_tmrope_3d_rotate</code>，运行 <code>--mode student --check-student</code>。</li>
+<li><strong>下一站衔接</strong>：模型已具备双脑多流读写能力，前往 <a href="09_full-duplex-dialogue.html#omni-mini-6">第 9 章 · 站 6</a> 赋予它边听边说的实时全双工轮次控制。</li>
+</ul>
+</blockquote>
 <hr />
 <h2 id="sec-6-6">6.6 失效边界与 18 道练习（E06-01 ～ E06-18）</h2>
 <h3 id="sec-6-6-1">6.6.1 全章核心机制失效边界总表</h3>
@@ -2556,7 +2566,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
     <nav class="pager" aria-label="章节翻页"><a href="05_tts-speech-generation.html">← 第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7161dc32834f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c5f6cb1d46d7</code></div>
     </footer>
   </main>
   </div>

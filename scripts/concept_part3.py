@@ -1416,7 +1416,7 @@ def make_fig127_concept_llamacpp_omni_sliding_kv() -> Path:
         ax.text(gx + gw / 2.0, gy + 0.17, glbl, ha="center", va="center", fontsize=8.0, color="#FFFFFF", fontweight=600, zorder=5)
 
     draw_arrow(ax, (1.06, 1.54), (5.88, 1.54), color=PALETTE["slate"], lw=1.1, style="-|>,head_length=4.5,head_width=2.6")
-    ax.text(5.84, 1.44, "时间 t", ha="right", va="center", fontsize=8.0, color=PALETTE["muted"])
+    ax.text(5.76, 1.40, "时间 t", ha="right", va="center", fontsize=8.0, color=PALETTE["muted"])
 
     draw_box(ax, 0.38, 0.38, 5.66, 0.78,
              "端侧实测：M4 Max 首包 < 650 ms · RTX 4090 < 550 ms\n"

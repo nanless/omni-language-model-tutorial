@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="27f552c2a9c7">
+<meta name="tutorial-source-digest" content="f28e90476263">
 <title>Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1790,6 +1790,20 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
 <li><strong>Check Qwen2.5-Omni sliding-window DiT's clock</strong>: Its first window waits for <code>24</code> current frames + <code>24</code> lookahead frames (48 frames total). In the HF DiT implementation, <code>repeats=2</code> expands the upstream $25\ \mathrm{Hz}$ Talker tokens into <strong>$50\ \mathrm{Hz}$</strong> mel frames (two frames per token), while <code>block_size</code> uses the config default of 24 and counts this 48-frame window. On the $50\ \mathrm{Hz}$ acoustic clock, $48 \times 20 = 960\ \mathrm{ms}$ of buffering plus ~$80\ \mathrm{ms}$ of ODE compute gives <strong><code>1,040 ms</code></strong>; there is no second $25\ \mathrm{Hz}$ clock. Large lookahead blocks still push onset into the second range.</li>
 <li><strong>Compare compute slopes in panel (b)</strong>: Bottom green dash-dot single-step causal conv (Code2Wav / Mimi) stays constant at <strong><code>1×</code></strong> regardless of NFE, whereas sliding-window DiT sums a fixed <code>0.55×</code> BigVGAN vocoding cost plus per-step ODE cost—reaching $0.55 + 1.65 \times 10 = \mathbf{17.05\times}$ with CFG at the default 10-step Euler line (red solid, annotated <code>~17×</code>) and $0.55 + 0.85 \times 10 = \mathbf{9.05\times}$ even without CFG.</li>
 </ol>
+<blockquote>
+<p><strong>⚠️ Multi-Microphone Far-Field Phase-Collapse Warning (Mono Codecs → Ch. 18 Spatial Array Bridge)</strong>
+Every discrete neural codec in this chapter (EnCodec, DAC, Mimi, Qwen-TTS-Tokenizer) optimizes <strong>monaural perceptual reconstruction</strong>: running RVQ and neural vocoding independently per microphone channel before beamforming injects uncorrelated phase jitter that destroys inter-channel phase differences and First-Order Ambisonics (FOA) active intensity vectors (see <a href="18_spatial-array-enhancement-bridge.html#sec-18-2">Chapter 18 §18.2 &amp; Figure 70</a>). Always run linear beamforming and observation adding upstream of single-channel neural tokenization.</p>
+</blockquote>
+<p><a id="omni-mini-2"></a></p>
+<blockquote>
+<p><strong>🔧 Omni-Mini Zero-GPU Station 2 / 9 (Day 4 · Residual Vector Quantization &amp; Bitrate Ledger)</strong>
+Building on <a href="02_acoustic-frontends-ssl.html#omni-mini-1b">Station 1b</a>, audition codebook depth in <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Browser Lab 01</a>, then code the multi-stage RVQ residual loop and exact bitrate formula.</p>
+<ul>
+<li><strong>Verify reference oracle</strong>: <code>python3 -m codes.chapters.ch03.chapter03_experiments --exercise E03-08</code> and <code>--exercise E03-11</code></li>
+<li><strong>Zero-leakage student workspace</strong>: Implement <code>todo_e03_08_rvq_loop</code> and <code>todo_e03_11_codec_bitrate_bps</code> in <code>codes/chapters/ch03/student/stubs.py</code>, then run <code>--mode student --check-student</code>.</li>
+<li><strong>Next stop</strong>: Proceed to <a href="04_asr-translation-speaker.html#omni-mini-3">Chapter 4 · Station 3</a> to master single-stream listening via CTC decoding.</li>
+</ul>
+</blockquote>
 <hr />
 <h2 id="sec-3-6-2">3.6 Failure Boundaries, Codec Selection, and 20 Exercises (E03-01 to E03-20)</h2>
 <h3 id="sec-3-6-1">3.6.1 Out-of-Domain Artifact Probe and Chapter Failure Ledger</h3>
@@ -2401,7 +2415,7 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
     <nav class="pager" aria-label="Chapter Pagination"><a href="02_acoustic-frontends-ssl.html">← Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>27f552c2a9c7</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f28e90476263</code></div>
     </footer>
   </main>
   </div>

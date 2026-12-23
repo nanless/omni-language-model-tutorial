@@ -400,6 +400,24 @@ Geng 等人在 *Text Scores Do Not Establish Performance on Lexically Non-Diagno
 
 实验 `E14-08` 在 32 维隐空间复现了这一分叉：6-bit 下词义准确率维持 `100.0%`（降幅 `0.0 pp`），情感准确率下跌 **`-3.6 pp`**；把玩具步长继续推到 4-bit（超出论文 6/7-bit 的实验范围，仅作敏感性外推），情感降幅扩大到 **`-34.0 pp`**。因此按本书**音频评测红线 #4**，验收量化后的语音/全模态 LLM 时，除了核查 ASR WER 与翻译 chrF，必须加跑情感、讽刺语调与声调辨别探针。
 
+**现代正交旋转消群值直觉（QuaRot 与 SpinQuant）**：要在 LLM 骨干上把激活与权重同时压进 4-bit（`W4A4KV4`），首要障碍是少数固定通道长期携带数十倍于均值的激活离群尖峰，直接撑爆整块对称量化步长。将对角 RMSNorm 缩放吸收进相邻线性层后，任意满足 $\mathbf{Q}\mathbf{Q}^\top = \mathbf{I}$ 的正交矩阵都保持内积严格不变：
+
+$$(\mathbf{X}\mathbf{Q}^\top)(\mathbf{Q}\mathbf{W}) = \mathbf{X}\mathbf{W}, \qquad \mathbf{H}_2 = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$$
+
+拿一组 $2\times 2$ Walsh–Hadamard 旋转即可手算看清消峰机理：设单通道离群激活 $\mathbf{x} = [10.0,\ 0.2]$，原始峰值 $\|\mathbf{x}\|_\infty = 10.0$ 会迫使量化步长放大，微弱分量 $0.2$ 直接跌入零死区；右乘 $\mathbf{H}_2$ 后变为 $\mathbf{x}\mathbf{H}_2 = \frac{1}{\sqrt{2}}[10.2,\ 9.8] \approx [7.212,\ 6.930]$，单点尖峰被均匀摊平到全部通道，最大幅值立降约 $\sqrt{2}$ 倍，推广至 $d$ 维仅需 $\mathcal{O}(d\log_2 d)$ 快速 Walsh–Hadamard 变换。
+
+**QuaRot**（Ashkboos 等，NeurIPS 2024，`arXiv:2404.00456v2`）将随机符号 Hadamard 旋转离线融合进残差流权重，每层仅保留 $1.5$ 次在线变换（含 RoPE 之后的注意力 $Q/K$ 头内旋转），在零保留离群通道下实现 Llama-2-70B `W4A4KV4`（WikiText-2 困惑度 `3.32 → 3.79`，6 项零样本准确率 `77.07% → 75.98%`）。
+
+**SpinQuant**（Liu 等，ICLR 2025，`arXiv:2405.16406v4`）进一步指出随机 Hadamard 旋转在 `W4A4` 下仍有最高 `6～13` 个百分点的随机种子波动，转而在 Stiefel 流形上用 Cayley SGD 学习可离线合并的旋转阵 $(\mathbf{R}_1, \mathbf{R}_2)$，仅把无法合并的在线 $(\mathbf{R}_3, \mathbf{R}_4)$ 留给快速 Hadamard 变换，将 Mistral-7B `W4A4KV4` 的 8 任务均分从随机 Hadamard 的 `52.4%` 拉升至 **`68.6%`**。但对全模态音频骨干而言，旋转只能削平大离群通道、防止词义崩溃，却无法改变 4-bit 粗网格对微弱副语言方向的量化噪声——上线前仍须执行红线 #4 三探针验收。
+
+**长音频流式 KV 缓存的非对称 2-bit 压缩（KIVI）**：当分钟级语音或多轮全双工对话令 KV 缓存成为显存主导项时，**KIVI**（Liu 等，ICML 2024，`arXiv:2402.02750v2`）揭示 Key 与 Value 具有截然不同的离群几何，必须采用**非对称量化轴 + 近期 FP16 滑窗残差**：
+
+| KV 缓存组件 | 激活离群与注意力混洗几何 | KIVI 2-bit 量化轴与默认粒度 | 错配量化轴的实测退化对照（Llama-2-13B / 7B） |
+|---|---|---|---|
+| **Key 缓存（$\mathbf{X}_K$）** | 少数**固定通道**跨所有时间步持续出现大离群值 | **按通道量化（Per-Channel）**：固定通道内每 $G = 32$ 个历史 token 共享一组零点与步长 | 若误改为按 token 量化，单通道尖峰污染同帧其余维，相对注意力分数误差从 `9.60` 飙至 `47.00`，CoQA 从 `63.53` 跌至 `52.93` |
+| **Value 缓存（$\mathbf{X}_V$）** | 无固定离群通道；Softmax 稀疏行加权 $[\mathbf{A}\mathbf{X}_V]_{i*}$ 要求把误差隔离在单帧内 | **按 token 量化（Per-Token）**：单个时间步内每 $G = 32$ 个通道分组量化 | 若误改为按通道量化，不重要帧的极值拖垮高权重关键帧，相对输出误差从 `3.55` 暴涨至 `49.89`，CoQA / TruthfulQA 崩至 `2.88 / 0.74` |
+| **近期滑窗残差（$\mathbf{X}_{K_r}, \mathbf{X}_{V_r}$）** | 最近刚到达的局部声学帧与推理链 token 对微小相位/语义误差最敏感 | **全精度 FP16 滑窗缓冲**：保留上限 $R = 128$ 步（满块刷入 2-bit，期望留存 $R/2$ 个 Key 与 $R$ 个 Value） | 若砍掉 FP16 残差窗，Llama-2-7B GSM8K 从 `12.74` 断崖跌至 `5.76`（FP16 为 `13.50`）；完整 KIVI-2 峰值显存降 **`2.6×`**、吞吐提速 **`2.35×～3.47×`** |
+
 <a name="sec-14-3-3"></a>
 
 ### 14.3.3 子系统二：音频编码器的激活量化边界（Conformer 与 Whisper 实证）
@@ -694,6 +712,15 @@ $$\begin{aligned}
 3. **速率口径提示**：右图 `(b)` 模拟纯语音流式对话（约 `17 tok/s`，约第 220 秒首次触顶），而在 `E14-17` 同时接入 64 视觉 + 25 音频 + 11 文本的多模态 1 秒单元（`100 tok/s`）时，仅 38 秒就会触发首次 `4000 → 3500` 锯齿——物理机制完全相同，只是视频流把锯齿周期压密了 6 倍。
 
 若需直接运行云端 FP8 服务与端侧量化回退命令，涵盖 `vLLM-Omni` FP8 + Prometheus TTFA 探测、`SGLang-Omni` RadixAttention FP8、`llama.cpp-omni` 五 GGUF 与 `sherpa-onnx` CPU 回退，请配合操作 Layer-2 实战手册 [**手册 07（HB-07）工坊 2 §3.4**](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
+
+<a id="omni-mini-9a"></a>
+
+> **🔧 Omni-Mini 零 GPU 贯通站 9a / 9（Day 13 · 帧移口径流式 RTF 与三子系统异构量化预算）**
+> 承接 [站 8b](13_audio-reinforcement-learning.md#omni-mini-8b)，配合浏览器 [Lab 06](../assets/readme/lab/lab06_quantization_vram_spatial.html) 交互验算显存与位宽，用纯 NumPy 锁死“单步耗时必除帧移 $D_{\mathrm{hop}}$”红线与主干/编码器/声码器异构量化信噪比（代码包 `ch13`）。
+>
+> - **一键核验参考解**：`python3 -m codes.chapters.ch13.chapter13_experiments --exercise E14-04` 与 `--exercise E14-07`
+> - **零泄露动手填空**：补全 `codes/chapters/ch13/student/stubs.py` 中的 `todo_e13_04_hop_normalized_rtf` 与 `todo_e13_07_hetero_quant_sqnr`，运行 `--mode student --check-student`。
+> - **下一站衔接**：抵达收官站 [第 15 章 · 站 9b](15_evaluation-benchmarks-selection.md#omni-mini-9b)，完成评测红线复核与四层商用许可证签收。
 
 ---
 

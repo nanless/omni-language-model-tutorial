@@ -696,6 +696,15 @@ $$P_{\mathrm{shift}}(t) = \sum_{s \in \mathcal{S}_{\mathrm{sys}>\mathrm{usr}}} p
 
 > **本节失效边界**：齐次 CTMC 假设各状态的离开速率与已经停留的时间无关（无记忆指数分布），但真实人类话语长度呈单峰对数正态分布而非指数衰减；因此齐次马尔可夫模型仅适合刻画亚秒级局部瞬时风险或作为解析基准，生产级轮次预测必须以神经网络（如 VAP 或全双工 Transformer）动态输出随历史上下文演化的时变风险率。
 
+<a id="omni-mini-6"></a>
+
+> **🔧 Omni-Mini 零 GPU 贯通站 6 / 9（Day 9 · 全双工五态状态机与施密特迟滞门控）**
+> 承接 [站 5](06_multistream-omni-architectures.md#omni-mini-5)，先在浏览器 [Lab 04](../assets/readme/lab/lab04_duplex_latency_bargein.html) 体验句中犹豫、附和词与真实抢话的边界，再实现带施密特迟滞 VAD 的五态全双工控制器（代码包 `ch11`）。
+>
+> - **一键核验参考解**：`python3 -m codes.chapters.ch11.chapter11_experiments --exercise E09-05`
+> - **零泄露动手填空**：在 `codes/chapters/ch11/student/stubs.py` 中补全 `todo_e11_02_vad_schmitt_hysteresis` 与 `todo_e11_05_duplex_five_state_fsm`，运行 `--mode student --check-student`。
+> - **下一站衔接**：状态机发出打断指令后，前往 [第 10 章 · 站 7](10_voice-agent-engineering.md#omni-mini-7) 闭合客户端已播毫秒回滚与端到端 Voice Agent。
+
 ---
 
 <a name="sec-9-5"></a>

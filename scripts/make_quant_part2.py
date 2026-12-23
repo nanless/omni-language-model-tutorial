@@ -16,7 +16,7 @@ Generates all 55 Part-2 quantitative figures across Chapters 3, 5, 7, 9–19 & A
 - Ch 17 (fig75–fig77, fig163): Voice jailbreak/AdvWave, PartialSpoof TFL IoU, watermark survival, McAdams z-plane & privacy-utility Pareto
 - Ch 18 (fig78–fig79, fig164): ITU-R BT.1359 lip-sync & SyncNet, Audio-VLA & VoiceGuard braking, avatar drift & talking-head paradigms
 - Ch 19 (fig81–fig82 + fig82b): Stutter VAD & clinical confound, neuro/bio & industrial DCASE shift
-- App A/B/C (fig83–fig87): 15 numerical traps, 6-layer fault triage, Gate 3 §22.1 / §22.5 / §22.6 proofs
+- App A/B/C (fig83–fig87): 15 numerical traps, 6-layer fault triage, Gate 3 §23.1 / §23.5 / §23.6 proofs
 
 Also writes per-chapter deterministic strict JSON verification reports under
 codes/chapters/<ch>/reports/figure*.json and the summary ledger
@@ -1710,7 +1710,7 @@ def make_fig57_ch11_diffro_gumbel_temp() -> tuple[Path, dict[str, Any]]:
     # Split #2 (Part A): DiffRO Gumbel-Softmax temperature sweep (zero hidden backward-time 3rd variable!)
     from codes.chapters.ch10.chapter10_experiments import run_all_experiments as _run_ch11
 
-    e11_14 = _run_ch11()["E10-14"]
+    e11_14 = _run_ch11()["E13-04"]
     rf_var = float(e11_14["reinforce_var"])
     temps = np.array([0.1, 0.3, 0.5, 1.0, 2.0, 4.0], dtype=float)
     sweep = e11_14["temp_sweep"]
@@ -3414,7 +3414,7 @@ def make_fig73_ch15_masked_diffusion_steps() -> tuple[Path, dict[str, Any]]:
     fig.subplots_adjust(wspace=0.35, top=0.82)
     add_takeaway_suptitle(fig, "置信度优先解蔽 4 步即达 99.1% 恢复率，余弦调度在低噪声收尾区分配更细精修")
 
-    # (a) Parallel unmasking steps S = 1..16 (E16-09 exact numbers)
+    # (a) Parallel unmasking steps S = 1..16 (E17-09 exact numbers)
     ax = axes[0]
     steps = np.array([1, 2, 4, 8, 16], dtype=float)
     target = np.rint(4.0 + 3.5 * np.sin(np.linspace(0, 3 * np.pi, 64))).astype(np.int64) % 12
@@ -3460,7 +3460,7 @@ def make_fig73_ch15_masked_diffusion_steps() -> tuple[Path, dict[str, Any]]:
     ax.set_yticks([50, 60, 70, 80, 90, 100])
     ax.set_xlabel("吸收掩码离散扩散并行解蔽步数 $S$（对数刻度）")
     ax.set_ylabel("64 帧局部耦合序列恢复准确率（%）")
-    ax.set_title("(a) 吸收掩码并行解蔽策略与步数相变曲线（E16-09 机理仿真）", fontsize=9.8, pad=8)
+    ax.set_title("(a) 吸收掩码并行解蔽策略与步数相变曲线（E17-09 机理仿真）", fontsize=9.8, pad=8)
     ax.grid(True, which="both", alpha=0.45)
     ax.legend(loc="lower right", fontsize=8.0, frameon=True)
 
@@ -3474,15 +3474,15 @@ def make_fig73_ch15_masked_diffusion_steps() -> tuple[Path, dict[str, Any]]:
     w_lin = np.asarray(sch_lin["elbo_weight"], dtype=np.float64)
     w_cos = np.asarray(sch_cos["elbo_weight"], dtype=np.float64)
 
-    ax.plot(tau, alpha_lin, color=PALETTE["blue"], linewidth=2.2, linestyle="--", label="线性留存率 $\\bar{\\alpha}_{\\mathrm{lin}}=1-\\tau$ (左)")
-    ax.plot(tau, alpha_cos, color=PALETTE["teal"], linewidth=2.5, label="余弦留存率 $\\bar{\\alpha}_{\\mathrm{cos}}=\\cos(\\frac{\\pi}{2}\\tau)$ (左)")
+    ax.plot(tau, alpha_lin, color=PALETTE["blue"], linewidth=2.2, linestyle="--", label="线性留存率 $\\bar{\\alpha}_{\\mathrm{lin}}=1-\\tau_{\\mathrm{mask}}$ (左)")
+    ax.plot(tau, alpha_cos, color=PALETTE["teal"], linewidth=2.5, label="余弦留存率 $\\bar{\\alpha}_{\\mathrm{cos}}=\\cos(\\frac{\\pi}{2}\\tau_{\\mathrm{mask}})$ (左)")
     ax_r = ax.twinx()
-    ax_r.plot(tau, w_lin, color="#9A6B16", linewidth=1.9, linestyle=":", label="线性 ELBO 权重 $w_{\\mathrm{lin}}=1/\\tau$ (右)")
+    ax_r.plot(tau, w_lin, color="#9A6B16", linewidth=1.9, linestyle=":", label="线性 ELBO 权重 $w_{\\mathrm{lin}}=1/\\tau_{\\mathrm{mask}}$ (右)")
     ax_r.plot(tau, w_cos, color=PALETTE["rust"], linewidth=2.1, linestyle="-.", label="余弦 ELBO 权重 $w_{\\mathrm{cos}}$ (右)")
 
     ax.axvspan(0.03, 0.25, color=PALETTE["teal"], alpha=0.10)
     # Move green box completely into open center-bottom whitespace OFF all curves!
-    ax.annotate("低噪声收尾区 ($\\tau < 0.25$)：\n余弦分配更细精修步数",
+    ax.annotate("低噪声收尾区 ($\\tau_{\\mathrm{mask}} < 0.25$)：\n余弦分配更细精修步数",
                 xy=(0.18, 0.45), xytext=(0.30, 0.28),
                 ha="left", va="center", fontsize=8.1, fontweight="bold", color=PALETTE["teal"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 0.95},
@@ -3491,9 +3491,9 @@ def make_fig73_ch15_masked_diffusion_steps() -> tuple[Path, dict[str, Any]]:
     ax.set_ylim(-0.04, 1.12)
     ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax_r.set_ylim(0.0, 28.0)
-    ax.set_xlabel("连续扩散噪声时间 $\\tau \\in (0, 1)$")
-    ax.set_ylabel("未掩码 token 留存概率 $\\bar{\\alpha}(\\tau)$（左轴）")
-    ax_r.set_ylabel("连续时间 ELBO 损失权重 $w(\\tau)$（右轴）")
+    ax.set_xlabel("吸收掩码离散扩散时间 $\\tau_{\\mathrm{mask}} \\in (0, 1)$")
+    ax.set_ylabel("未掩码 token 留存概率 $\\bar{\\alpha}(\\tau_{\\mathrm{mask}})$（左轴）")
+    ax_r.set_ylabel("连续时间 ELBO 损失权重 $w(\\tau_{\\mathrm{mask}})$（右轴）")
     style_dual_axis(ax, ax_r, PALETTE["teal"], PALETTE["rust"])
     ax.set_title("(b) 线性 vs. 余弦掩码调度及连续时间 ELBO 权重剖面", fontsize=10.1, pad=8)
     ax.grid(True, alpha=0.55)
@@ -4989,7 +4989,7 @@ def make_fig84_appb_fault_triage_latency_budget() -> tuple[Path, dict[str, Any]]
 
 
 def make_fig85_appc_grpo_gspo_ratio_variance() -> tuple[Path, dict[str, Any]]:
-    # Exact Gate 3 §22.1 numerical simulation matching verify_gate3.py!
+    # Exact Gate 3 §23.1 numerical simulation matching verify_gate3.py!
     rng = np.random.default_rng(2026)
     n_seq, seq_len = 500, 64
     mask_jit = rng.random((n_seq, seq_len)) < 0.15
@@ -5025,17 +5025,17 @@ def make_fig85_appc_grpo_gspo_ratio_variance() -> tuple[Path, dict[str, Any]]:
     ax.set_ylim(1e-2, 75.0)
     ax.set_xlabel("策略重要性采样比率（截断绘至 3.2）")
     ax.set_ylabel("概率密度（对数刻度，暴露重尾离群尖峰）")
-    ax.set_title("(a) 附录 C §22.1：MoE 路由抖动 GRPO 重尾 vs. GSPO（蒙特卡洛仿真）", fontsize=9.6, pad=8)
+    ax.set_title("(a) 附录 C §23.1：MoE 路由抖动 GRPO 重尾 vs. GSPO（蒙特卡洛仿真）", fontsize=9.6, pad=8)
     ax.grid(True, which="both", alpha=0.45)
     ax.legend(loc="upper right", fontsize=8.0, frameon=True)
 
-    # (b) App C §22.1.5 Schulman KL estimators k1 = -log(r) vs k3 = (r - 1) - log(r)
+    # (b) App C §23.1.5 Schulman KL estimators k1 = -log(r) vs k3 = (r - 1) - log(r)
     ax = axes[1]
     r_grid = np.linspace(0.20, 3.00, 300)
     k1_curve = -np.log(r_grid)
     k3_curve = (r_grid - 1.0) - np.log(r_grid)
 
-    # Exact App C §22.1.5 (verify_gate3.py) 4-outcome unbiased variance comparison
+    # Exact App C §23.1.5 (verify_gate3.py) 4-outcome unbiased variance comparison
     pi_ref = _softmax(np.array([0.2, 0.5, -0.3, 0.1], dtype=np.float64))
     pi_th = _softmax(np.array([0.8, 0.1, -0.4, -0.5], dtype=np.float64))
     log_r4 = np.log(pi_ref / pi_th)
@@ -5049,27 +5049,27 @@ def make_fig85_appc_grpo_gspo_ratio_variance() -> tuple[Path, dict[str, Any]]:
     ax.axhline(0.0, color="#333333", linewidth=1.0)
     ax.axvline(1.0, color=PALETTE["slate"], linestyle=":", linewidth=1.2)
     ax.fill_between(r_grid, k1_curve, 0.0, where=(k1_curve < 0.0), color=PALETTE["rust"], alpha=0.14,
-                    label="$k_1 < 0$ 非法负估计区 ($r > 1$)")
+                    label="$k_1 < 0$ 非法负估计区 ($\\rho_{\\mathrm{ref}} > 1$)")
     ax.plot(r_grid, k1_curve, color=PALETTE["rust"], linewidth=2.3, linestyle="--",
-            label="$k_1(r) = -\\ln r$（一阶涨落未抵消）")
+            label="$k_1(\\rho_{\\mathrm{ref}}) = -\\ln \\rho_{\\mathrm{ref}}$（一阶涨落未抵消）")
     ax.plot(r_grid, k3_curve, color=PALETTE["teal"], linewidth=2.6,
-            label="$k_3(r) = (r - 1) - \\ln r \\geq 0$（恒非负无偏）")
+            label="$k_3(\\rho_{\\mathrm{ref}}) = (\\rho_{\\mathrm{ref}} - 1) - \\ln \\rho_{\\mathrm{ref}} \\geq 0$（恒非负无偏）")
     ax.scatter([1.0], [0.0], color=PALETTE["teal"], s=74, edgecolor="#111111", zorder=6)
-    ax.annotate("切点 $r=1$：$k_3(1+\\delta) \\approx \\frac{1}{2}\\delta^2$\n精确消去线性涨落 $-\\delta$",
+    ax.annotate("切点 $\\rho_{\\mathrm{ref}}=1$：$k_3(1+\\delta) \\approx \\frac{1}{2}\\delta^2$\n精确消去线性涨落 $-\\delta$",
                 xy=(1.0, 0.0), xytext=(1.22, 1.05), fontsize=8.1, fontweight=600, color=PALETTE["teal"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.0},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#F2FAF8", "edgecolor": PALETTE["teal"], "lw": 0.7})
     ax.text(0.24, -1.02,
-            f"§22.1.5 4 态核验 (真 KL={kl_exact:.4f})：\n"
+            f"§23.1.5 4 态核验 (真 KL={kl_exact:.4f})：\n"
             f"Var($k_1$)={k1_var:.4f} → Var($k_3$)={k3_var:.4f}\n"
             f"方差压缩 {kl_var_red:.1f}×（均值均精确无偏）",
             ha="left", va="center", fontsize=8.0, fontweight=600, color=PALETTE["blue"],
             bbox={"boxstyle": "round,pad=0.24", "facecolor": "#F2F7FB", "edgecolor": PALETTE["blue"], "lw": 0.75})
     ax.set_xlim(0.18, 3.04)
     ax.set_ylim(-1.46, 2.08)
-    ax.set_xlabel("似然比 $r = \\pi_{\\mathrm{ref}}(y) / \\pi_\\theta(y)$")
+    ax.set_xlabel("似然比 $\\rho_{\\mathrm{ref}} = \\pi_{\\mathrm{ref}}(y) / \\pi_\\theta(y)$")
     ax.set_ylabel("单样本 KL 估计值")
-    ax.set_title("(b) 附录 C §22.1.5：Schulman $k_1$ vs. $k_3$ 估计量非负与降方差", fontsize=10.0, pad=8)
+    ax.set_title("(b) 附录 C §23.1.5：Schulman $k_1$ vs. $k_3$ 估计量非负与降方差", fontsize=10.0, pad=8)
     ax.grid(True, alpha=0.50)
     ax.legend(loc="upper center", fontsize=8.0, frameon=True)
 
@@ -5091,7 +5091,7 @@ def make_fig85_appc_grpo_gspo_ratio_variance() -> tuple[Path, dict[str, Any]]:
 
 
 def make_fig86_appc_ctmc_gg1_tail_latency() -> tuple[Path, dict[str, Any]]:
-    # Exact Gate 3 §22.5 math matching verify_gate3.py!
+    # Exact Gate 3 §23.5 math matching verify_gate3.py!
     mean_s = 20.0  # ms
     rhos = np.linspace(0.10, 0.95, 120)
 
@@ -5149,7 +5149,7 @@ def make_fig86_appc_ctmc_gg1_tail_latency() -> tuple[Path, dict[str, Any]]:
     ax.set_ylim(1.7, 6500)
     ax.set_xlabel("GPU 队列利用率 $\\rho_{\\mathrm{util}}$（$E[S]=20\\ \\mathrm{ms}$）")
     ax.set_ylabel("排队等待延迟（ms，对数刻度）")
-    ax.set_title("(a) 附录 C §22.5：G/G/1 Kingman 重负载尾延迟爆炸", fontsize=10.0, pad=8)
+    ax.set_title("(a) 附录 C §23.5：G/G/1 Kingman 重负载尾延迟爆炸", fontsize=10.0, pad=8)
     ax.grid(True, which="both", alpha=0.45)
     ax.legend(loc="upper left", fontsize=8.0, frameon=True)
 
@@ -5184,7 +5184,7 @@ def make_fig86_appc_ctmc_gg1_tail_latency() -> tuple[Path, dict[str, Any]]:
     ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax.set_xlabel("停顿后演化时间 $t$（秒）")
     ax.set_ylabel("状态转移概率 $P_{0,k}(t)$ / 生存概率 $S(t)$")
-    ax.set_title("(b) 附录 C §22.5：CTMC 四态演化与竞争风险停顿生存曲线", fontsize=10.0, pad=8)
+    ax.set_title("(b) 附录 C §23.5：CTMC 四态演化与竞争风险停顿生存曲线", fontsize=10.0, pad=8)
     ax.grid(True, alpha=0.55)
     ax.legend(loc="upper right", fontsize=8.0, frameon=True)
 
@@ -5203,7 +5203,7 @@ def make_fig86_appc_ctmc_gg1_tail_latency() -> tuple[Path, dict[str, Any]]:
 
 
 def make_fig87_appc_hessian_quant_sensitivity() -> tuple[Path, dict[str, Any]]:
-    # Exact Gate 3 §22.6 math matching verify_gate3.py!
+    # Exact Gate 3 §23.6 math matching verify_gate3.py!
     n_l = np.array([7000.0, 300.0, 40.0], dtype=np.float64)
     rho_l = np.array([1.0, 16.0, 4096.0], dtype=np.float64)
     c_l = rho_l * n_l
@@ -5265,7 +5265,7 @@ def make_fig87_appc_hessian_quant_sensitivity() -> tuple[Path, dict[str, Any]]:
     ax.set_ylabel("分配量化位宽（bits / 参数，左轴）")
     ax_r.set_ylabel("相对海森敏感度 $\\rho_\\ell$（右轴，对数）")
     style_dual_axis(ax, ax_r, PALETTE["teal"], PALETTE["blue"])
-    ax.set_title("(a) 附录 C §22.6：逐子系统海森敏感度与 KKT 最优位宽", fontsize=10.0, pad=8)
+    ax.set_title("(a) 附录 C §23.6：逐子系统海森敏感度与 KKT 最优位宽", fontsize=10.0, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
     h_unif = Patch(facecolor=PALETTE["slate"], alpha=0.68, edgecolor="#222222", lw=0.6, label="均匀 6.0-bit 量化配比")
     h_kkt = Patch(facecolor=PALETTE["teal"], edgecolor="#222222", lw=0.6, label="KKT 最优位宽 (LLM / 编码器)")
@@ -5313,7 +5313,7 @@ def make_fig87_appc_hessian_quant_sensitivity() -> tuple[Path, dict[str, Any]]:
     ax.set_ylim(-4, 48)
     ax.set_xlabel("对称均匀量化位宽 $B$")
     ax.set_ylabel("量化信噪比 SQNR（dB，越高越好）")
-    ax.set_title("(b) 附录 C §22.6：重尾离群值峰度引发 4-bit SQNR 塌陷（机理仿真）", fontsize=9.8, pad=8)
+    ax.set_title("(b) 附录 C §23.6：重尾离群值峰度引发 4-bit SQNR 塌陷（机理仿真）", fontsize=9.8, pad=8)
     ax.grid(True, alpha=0.55)
     ax.legend(loc="lower right", fontsize=8.0, frameon=True)
 
@@ -5999,7 +5999,7 @@ def make_fig160_ch14_bt_elo_ci_fad_inf() -> tuple[Path, dict[str, Any]]:
     ax.set_xlim(765, 1295)
     ax.set_ylim(-1.18, 5.65)
     ax.set_xlabel("Bradley–Terry MLE 竞技场 Elo（含 200 次自助法 95% CI）")
-    ax.set_title("(a) 6 模型竞技场 Elo 森林图（E14-14 统计仿真）", fontsize=9.8, pad=8)
+    ax.set_title("(a) 6 模型竞技场 Elo 森林图（E15-14 统计仿真）", fontsize=9.8, pad=8)
     ax.grid(True, axis="x", alpha=0.50)
     ax.legend(loc="lower left", fontsize=8.5, frameon=True)
 
@@ -6038,7 +6038,7 @@ def make_fig160_ch14_bt_elo_ci_fad_inf() -> tuple[Path, dict[str, Any]]:
     ax.set_ylim(0.85, 4.78)
     ax.set_xlabel("样本量倒数 $1 / n$（左端 $1/n=0$ 为大样本极限）")
     ax.set_ylabel("有限样本 $\\widehat{\\mathrm{FAD}}(n)$")
-    ax.set_title("(b) 有限样本 FAD 正偏与 $1/n \\to 0$ 外推（E14-16 仿真）", fontsize=9.8, pad=8)
+    ax.set_title("(b) 有限样本 FAD 正偏与 $1/n \\to 0$ 外推（E15-16 仿真）", fontsize=9.8, pad=8)
     ax.grid(True, alpha=0.50)
     ax.legend(loc="lower right", fontsize=8.3, frameon=True)
 

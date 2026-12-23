@@ -266,7 +266,8 @@ class TestCh09SynchformerFilter(unittest.TestCase):
         self.assertEqual(suite["offscreen_clip"]["route"], "ROUTE_AUDIO_ONLY")
         self.assertLess(suite["offscreen_clip"]["sync_margin"], 0.20)
 
-        # Exact ITU-R BT.1359 [-45, +125] ms inclusive boundary check at 1000 fps (1 ms/frame)
+        # Exact ITU-R BT.1359-1 Δ_AV = t_video - t_audio in [-125, +45] ms
+        # <=> cross-correlation lag tau_lag = t_audio - t_video = -Δ_AV in [-45, +125] ms
         rng = np.random.default_rng(9)
         v = rng.normal(0.0, 1.0, size=(300, 12))
         for lag_ms, expected_itu in ((-46, False), (-45, True), (0, True), (125, True), (126, False)):
@@ -277,6 +278,8 @@ class TestCh09SynchformerFilter(unittest.TestCase):
                 a[: 300 + lag_ms] = v[-lag_ms:]
             res = synchformer_av_lag_scores(v, a, candidate_lags_ms=(-100, lag_ms, 180), fps=1000.0)
             self.assertEqual(res["est_lag_ms"], lag_ms)
+            delta_av_ms = -int(res["est_lag_ms"])
+            self.assertEqual(-125 <= delta_av_ms <= 45, expected_itu)
             self.assertEqual(res["in_itu_window"], expected_itu)
             self.assertEqual(res["av_sync_pass"], expected_itu)
 

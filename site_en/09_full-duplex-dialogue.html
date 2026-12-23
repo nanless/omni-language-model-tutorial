@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="27f552c2a9c7">
+<meta name="tutorial-source-digest" content="f28e90476263">
 <title>Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1941,6 +1941,16 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 <blockquote>
 <p><strong>Section Failure Boundary</strong>: Homogeneous CTMCs assume memoryless exponential sojourn times independent of elapsed duration, whereas real utterance lengths follow unimodal log-normal curves. Homogeneous chains therefore serve best for sub-second hazard analysis or analytical baselines; production predictors require neural models (such as VAP or duplex Transformers) emitting context-dependent time-varying hazards.</p>
 </blockquote>
+<p><a id="omni-mini-6"></a></p>
+<blockquote>
+<p><strong>🔧 Omni-Mini Zero-GPU Station 6 / 9 (Day 9 · Five-State Full-Duplex FSM &amp; Schmitt Hysteresis)</strong>
+Building on <a href="06_multistream-omni-architectures.html#omni-mini-5">Station 5</a>, test hesitation pauses, backchannels, and true barge-ins in <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Browser Lab 04</a>, then code the Schmitt-trigger VAD and five-state turn controller (<code>ch11</code>).</p>
+<ul>
+<li><strong>Verify reference oracle</strong>: <code>python3 -m codes.chapters.ch11.chapter11_experiments --exercise E09-05</code></li>
+<li><strong>Zero-leakage student workspace</strong>: Complete <code>todo_e11_02_vad_schmitt_hysteresis</code> and <code>todo_e11_05_duplex_five_state_fsm</code> in <code>codes/chapters/ch11/student/stubs.py</code>, then validate with <code>--mode student --check-student</code>.</li>
+<li><strong>Next stop</strong>: Connect your barge-in signal to <code>played_ms</code> phantom-KV rollback in <a href="10_voice-agent-engineering.html#omni-mini-7">Chapter 10 · Station 7</a>.</li>
+</ul>
+</blockquote>
 <hr />
 <h2 id="sec-9-5">9.5 Full-Duplex Quantitative Frontier, Licensing &amp; 18 Zero-GPU Exercises</h2>
 <h3 id="sec-9-5-1">9.5.1 Full-Duplex-Bench Frontier &amp; the "Realization Gap"</h3>
@@ -2933,7 +2943,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="08_music-sfx-av-generation.html">← Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>27f552c2a9c7</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f28e90476263</code></div>
     </footer>
   </main>
   </div>

@@ -1,0 +1,2842 @@
+{
+  "batch": "phase2_batch5",
+  "baseline_commit": "2996be9d7783c6b91d8f0bc5caae68a6d82cb4c6",
+  "rationale": "Strict minimal Batch 5 + Wave 5 Red-Team closeout (P1-H01..05, SA-01..08, 9-station Omni-Mini & 14-day Track A) delta lock measured against frozen 2996be9 baseline: 11 P1-H02 \\tau_{\\mathrm{mask}} tagged equation locks (538/549 unchanged), 2 replaced untagged equations (P1-H02 + Ch19 Eq. 19-4 cross-ref fix) + 1 SA-03 Hadamard H_2 untagged equation, 69 exercise raw-chunk SHA-256 locks (64 Option C renumbering + 5 Batch 5 items), 169 regenerated figures (169 EN strict-layout sync + ZH Part3/Part4/Quant2 incl. fig73 E17-09 & fig85-87 App C §23.x) & 55 quant JSON reports, 2 zero-leakage student/stubs.py files (48/48 TODO signatures conserved), 9 real_voice WAVs with 15 ms half-cosine tail fade, and 1,134 cryptographic evidence locks (+3 SA-03 QuaRot/SpinQuant/KIVI citations, 0 claim text_sha256 changes vs Batch 3, 0 catalog changes vs Batch 3).",
+  "figures": [
+    "fig00_omni_overview.png",
+    "fig01_ch00_sampling_aliasing.png",
+    "fig02_ch00_stft_cola_mel.png",
+    "fig03_ch00_conv_rf_scaling.png",
+    "fig04_ch00_rope_kv_growth.png",
+    "fig06_ch01_rate_mismatch_ladder.png",
+    "fig07_ch01_context_token_explosion.png",
+    "fig08_ch01_voice_tax_gap.png",
+    "fig09_ch02_htk_vs_slaney_mel.png",
+    "fig100_concept_code2wav_vs_dit.png",
+    "fig101_concept_four_ar_patterns.png",
+    "fig102_concept_thinker_talker_qwen3.png",
+    "fig103_concept_tmrope_3d_cube.png",
+    "fig104_concept_llm_asr_pipeline.png",
+    "fig105_concept_rnnt_lattice_stabilizer.png",
+    "fig106_concept_sot_pit_diarization.png",
+    "fig107_concept_ar_vs_cfm_maskgct.png",
+    "fig108_concept_pre_tts_text_hygiene.png",
+    "fig109_concept_podcast_dialogue_prosody.png",
+    "fig10_ch02_ssl_stride_rf_compare.png",
+    "fig110_concept_lalm_caption_aqa.png",
+    "fig111_concept_inverted_scaling_mgrd.png",
+    "fig112_concept_audio_sae_patching.png",
+    "fig113_concept_adaln_zero_dit.png",
+    "fig114_concept_joint_av_ltx2.png",
+    "fig115_concept_sam_audio_dual_stem.png",
+    "fig116_concept_l0_l3_duplex_levels.png",
+    "fig117_concept_moshi_minicpm_tdm.png",
+    "fig118_concept_backchannel_vs_bargein.png",
+    "fig119_concept_gander_dual_brain.png",
+    "fig11_ch02_kmeans_purity_layers.png",
+    "fig120_concept_bargein_rollback_state.png",
+    "fig121_concept_voice_agent_4tier_qa.png",
+    "fig122_concept_five_stage_training.png",
+    "fig123_concept_audio_rl_taxonomy.png",
+    "fig124_concept_duplexpo_mgrd_windows.png",
+    "fig125_concept_disaggregated_serving.png",
+    "fig126_concept_hetero_quant_3subsystems.png",
+    "fig127_concept_llamacpp_omni_sliding_kv.png",
+    "fig128_concept_four_eval_redlines.png",
+    "fig129_concept_selection_decision_tree.png",
+    "fig12_ch02_projector_compression.png",
+    "fig130_concept_array_to_omni_bridge.png",
+    "fig131_concept_foa_so3_sing_sensing.png",
+    "fig132_concept_continuous_lm_calm_vibevoice.png",
+    "fig133_concept_discrete_diffusion_diffa.png",
+    "fig134_concept_audio_attack_defense_stack.png",
+    "fig135_concept_latent_watermark_compliance.png",
+    "fig136_concept_avatar_multiclock_sync.png",
+    "fig137_concept_voice_gui_audiovla.png",
+    "fig138_concept_four_domain_shift_axes.png",
+    "fig139_concept_neuro_sparc_bioacoustics.png",
+    "fig13_ch02_audio_encoder_rates.png",
+    "fig140_concept_tensor_axis_bridge.png",
+    "fig141_concept_six_layer_triage_map.png",
+    "fig142_concept_gate3_math_unification.png",
+    "fig143_concept_quickstart_tracks_map.png",
+    "fig144_concept_ctc_trellis_collapse.png",
+    "fig145_concept_conv1d_causal_padding.png",
+    "fig146_concept_interleaved_ar_strip.png",
+    "fig147_concept_masked_otcfm_sway_cfg.png",
+    "fig148_concept_packing_block_diag_mask.png",
+    "fig149_concept_webrtc_udp_vs_tcp_hol.png",
+    "fig14_ch03_rvq_residual_decay.png",
+    "fig150_concept_aec_loop_vap_heatmap.png",
+    "fig151_concept_grpo_vs_gspo_moe_routing.png",
+    "fig152_concept_hybrid_deltanet_kv_budget.png",
+    "fig153_concept_binaural_itd_ild_cone.png",
+    "fig154_concept_psychoacoustic_masking_tdcf.png",
+    "fig155_ch09_scaling_laws_bit_penalty.png",
+    "fig156_ch09_lsh_scurve_synthetic_collapse.png",
+    "fig157_ch10_dpo_duration_bias_simpo_kto.png",
+    "fig158_ch10_rl_gate_dapo_sapo_cispo.png",
+    "fig159_ch11_vad_schmitt_empty_feasible.png",
+    "fig15_ch03_codebook_collapse_vs_fsq.png",
+    "fig160_ch14_bt_elo_ci_fad_inf.png",
+    "fig161_ch07_event_counting_polyphonic_blindspot.png",
+    "fig162_ch15_gen_se_hallucination_urgent.png",
+    "fig163_ch17_mcadams_zplane_privacy_pareto.png",
+    "fig164_ch18_avatar_drift_and_paradigms.png",
+    "fig165_concept_quickstart_lab_pipeline.png",
+    "fig166_concept_multistream_sft_mask_antiforget.png",
+    "fig167_concept_block_diffusion_kv_masks.png",
+    "fig16_ch03_mimi_three_bitrates.png",
+    "fig17_ch03_codec_bitrate_pesq_pareto.png",
+    "fig18_ch03_vocoder_streaming_ola.png",
+    "fig19_ch03_causal_vs_dit_latency.png",
+    "fig20_ch04_delay_pattern_steps.png",
+    "fig21_ch04_tmrope_40ms_timeline.png",
+    "fig22_ch04_dual_kv_memory.png",
+    "fig23_ch04_moe_active_params.png",
+    "fig24_ch04_omni_model_landscape.png",
+    "fig25_ch05_ctc_vs_aed_wer.png",
+    "fig26_ch05_open_asr_frontier.png",
+    "fig27_ch05_rnnt_streaming_latency.png",
+    "fig28_ch05_post_asr_stabilizer.png",
+    "fig29_ch05_s2st_waitk_lagging.png",
+    "fig30_ch06_ar_tts_entropy_loop.png",
+    "fig31_ch06_otcfm_nfe_tradeoff.png",
+    "fig32_ch06_cfg_formant_overshoot.png",
+    "fig33_ch06_seed_tts_frontier.png",
+    "fig34_ch06_capt_gop_scoring.png",
+    "fig35_ch07_clap_infonce_matrix.png",
+    "fig36_ch07_mmau_mmar_leaderboard.png",
+    "fig37_ch07_ser_prosody_confusion.png",
+    "fig38_ch07_audio_cot_inverted_scaling.png",
+    "fig39_ch07_mech_interp_probing_sae.png",
+    "fig40_ch08_dual_cfg_pareto.png",
+    "fig41_ch08_otcfm_vs_curved_dit.png",
+    "fig42_ch08_music_longform_drift.png",
+    "fig43_ch08_av_sync_offset_curve.png",
+    "fig44_ch08_sam_audio_stem_snr.png",
+    "fig45_ch09_trp_human_gap_hist.png",
+    "fig46_ch09_duplex_fsm_timeline.png",
+    "fig47_ch09_vad_vs_eot_roc.png",
+    "fig48_ch09_personaplex_kv_prefill.png",
+    "fig49_ch09_fullduplex_bench_frontier.png",
+    "fig50_ch10_v2v_latency_waterfall.png",
+    "fig51_ch10_plc_hfp_spectrum_loss.png",
+    "fig52_ch10_quadratic_billing_curves.png",
+    "fig53_ch10_selfhost_breakeven_scale.png",
+    "fig54_ch11_emilia_data_funnel.png",
+    "fig55_ch11_multistage_curriculum_mix.png",
+    "fig56_ch11_grpo_zero_variance_collapse.png",
+    "fig57_ch11_diffro_gumbel_temp.png",
+    "fig58_ch11_duplexpo_fcdr_pareto.png",
+    "fig59_ch12_prefill_decode_roofline.png",
+    "fig60_ch12_voxserve_sm_partition.png",
+    "fig61_ch12_hetero_quant_tmimi.png",
+    "fig62_ch12_fewstep_distill_nfe.png",
+    "fig63_ch12_dynamic_token_pruning.png",
+    "fig64_ch12_edge_llamacpp_ram_latency.png",
+    "fig65_ch13_wer_normalizer_bias.png",
+    "fig66_ch13_proxy_vs_human_mos.png",
+    "fig67_ch13_sota_pareto_2026_12.png",
+    "fig68_ch13_license_4layer_risk.png",
+    "fig69_ch14_se_asr_opd_oa.png",
+    "fig70_ch14_foa_spatial_collapse.png",
+    "fig71_ch14_hearing_aid_comb_wall.png",
+    "fig72_ch15_sigma_vae_posterior.png",
+    "fig73_ch15_masked_diffusion_steps.png",
+    "fig74_ch15_vrpo_block_diffusion.png",
+    "fig75_ch16_voice_jailbreak_asr.png",
+    "fig76_ch16_partial_spoof_tfl_iou.png",
+    "fig77_ch16_watermark_codec_survival.png",
+    "fig78_ch17_lipsync_itu_bt1359.png",
+    "fig79_ch17_audiovla_multiclock_control.png",
+    "fig80_ch18_tonal_f0_collapse.png",
+    "fig80b_ch18_codeswitch_bpe_lal.png",
+    "fig81_ch18_stutter_vad_and_clinical_confound.png",
+    "fig82_ch18_neuro_bio_domain_shift.png",
+    "fig82b_ch18_industrial_dcase_shift.png",
+    "fig83_appa_numerical_traps_error.png",
+    "fig84_appb_fault_triage_latency_budget.png",
+    "fig85_appc_grpo_gspo_ratio_variance.png",
+    "fig86_appc_ctmc_gg1_tail_latency.png",
+    "fig87_appc_hessian_quant_sensitivity.png",
+    "fig88_concept_gate_roadmap.png",
+    "fig89_concept_stft_uncertainty.png",
+    "fig90_concept_causal_gqa.png",
+    "fig91_concept_rvq_fsq_geometry.png",
+    "fig92_concept_otcfm_vs_diffusion.png",
+    "fig93_concept_five_model_boundaries.png",
+    "fig94_concept_six_paradigms_io.png",
+    "fig95_concept_waveform_to_llm_chain.png",
+    "fig96_concept_ssl_masking_hubert_beats.png",
+    "fig97_concept_five_adapters.png",
+    "fig98_concept_vq_ste_gradient.png",
+    "fig99_concept_split_rvq_mimi.png",
+    "codes/chapters/appendix_a/reports/figure83_appa_numerical_traps_error.json",
+    "codes/chapters/appendix_b/reports/figure84_appb_fault_triage_latency_budget.json",
+    "codes/chapters/appendix_c/reports/figure85_appc_grpo_gspo_ratio_variance.json",
+    "codes/chapters/appendix_c/reports/figure86_appc_ctmc_gg1_tail_latency.json",
+    "codes/chapters/appendix_c/reports/figure87_appc_hessian_quant_sensitivity.json",
+    "codes/chapters/ch03/reports/figure80_ch18_tonal_f0_collapse.json",
+    "codes/chapters/ch05/reports/figure80b_ch18_codeswitch_bpe_lal.json",
+    "codes/chapters/ch07/reports/figure161_ch07_event_counting_polyphonic_blindspot.json",
+    "codes/chapters/ch09/reports/figure155_ch09_scaling_laws_bit_penalty.json",
+    "codes/chapters/ch09/reports/figure156_ch09_lsh_scurve_synthetic_collapse.json",
+    "codes/chapters/ch09/reports/figure54_ch11_emilia_data_funnel.json",
+    "codes/chapters/ch09/reports/figure55_ch11_multistage_curriculum_mix.json",
+    "codes/chapters/ch10/reports/figure157_ch10_dpo_duration_bias_simpo_kto.json",
+    "codes/chapters/ch10/reports/figure158_ch10_rl_gate_dapo_sapo_cispo.json",
+    "codes/chapters/ch10/reports/figure56_ch11_grpo_zero_variance_collapse.json",
+    "codes/chapters/ch10/reports/figure57_ch11_diffro_gumbel_temp.json",
+    "codes/chapters/ch10/reports/figure58_ch11_duplexpo_fcdr_pareto.json",
+    "codes/chapters/ch11/reports/figure159_ch11_vad_schmitt_empty_feasible.json",
+    "codes/chapters/ch11/reports/figure45_ch09_trp_human_gap_hist.json",
+    "codes/chapters/ch11/reports/figure46_ch09_duplex_fsm_timeline.json",
+    "codes/chapters/ch11/reports/figure47_ch09_vad_vs_eot_roc.json",
+    "codes/chapters/ch11/reports/figure48_ch09_personaplex_kv_prefill.json",
+    "codes/chapters/ch11/reports/figure49_ch09_fullduplex_bench_frontier.json",
+    "codes/chapters/ch12/reports/figure50_ch10_v2v_latency_waterfall.json",
+    "codes/chapters/ch12/reports/figure51_ch10_plc_hfp_spectrum_loss.json",
+    "codes/chapters/ch12/reports/figure52_ch10_quadratic_billing_curves.json",
+    "codes/chapters/ch12/reports/figure53_ch10_selfhost_breakeven_scale.json",
+    "codes/chapters/ch13/reports/figure59_ch12_prefill_decode_roofline.json",
+    "codes/chapters/ch13/reports/figure60_ch12_voxserve_sm_partition.json",
+    "codes/chapters/ch13/reports/figure61_ch12_hetero_quant_tmimi.json",
+    "codes/chapters/ch13/reports/figure62_ch12_fewstep_distill_nfe.json",
+    "codes/chapters/ch13/reports/figure63_ch12_dynamic_token_pruning.json",
+    "codes/chapters/ch13/reports/figure64_ch12_edge_llamacpp_ram_latency.json",
+    "codes/chapters/ch14/reports/figure160_ch14_bt_elo_ci_fad_inf.json",
+    "codes/chapters/ch14/reports/figure65_ch13_wer_normalizer_bias.json",
+    "codes/chapters/ch14/reports/figure66_ch13_proxy_vs_human_mos.json",
+    "codes/chapters/ch14/reports/figure67_ch13_sota_pareto_2026_12.json",
+    "codes/chapters/ch14/reports/figure68_ch13_license_4layer_risk.json",
+    "codes/chapters/ch15/reports/figure162_ch15_gen_se_hallucination_urgent.json",
+    "codes/chapters/ch15/reports/figure69_ch14_se_asr_opd_oa.json",
+    "codes/chapters/ch15/reports/figure70_ch14_foa_spatial_collapse.json",
+    "codes/chapters/ch15/reports/figure71_ch14_hearing_aid_comb_wall.json",
+    "codes/chapters/ch16/reports/figure72_ch15_sigma_vae_posterior.json",
+    "codes/chapters/ch16/reports/figure73_ch15_masked_diffusion_steps.json",
+    "codes/chapters/ch16/reports/figure74_ch15_vrpo_block_diffusion.json",
+    "codes/chapters/ch17/reports/figure163_ch17_mcadams_zplane_privacy_pareto.json",
+    "codes/chapters/ch17/reports/figure75_ch16_voice_jailbreak_asr.json",
+    "codes/chapters/ch17/reports/figure76_ch16_partial_spoof_tfl_iou.json",
+    "codes/chapters/ch17/reports/figure77_ch16_watermark_codec_survival.json",
+    "codes/chapters/ch18/reports/figure164_ch18_avatar_drift_and_paradigms.json",
+    "codes/chapters/ch18/reports/figure78_ch17_lipsync_itu_bt1359.json",
+    "codes/chapters/ch18/reports/figure79_ch17_audiovla_multiclock_control.json",
+    "codes/chapters/ch19/reports/figure81_ch18_stutter_vad_and_clinical_confound.json",
+    "codes/chapters/ch19/reports/figure82_ch18_neuro_bio_domain_shift.json",
+    "codes/chapters/ch19/reports/figure82b_ch18_industrial_dcase_shift.json"
+  ],
+  "equations": [
+    "17-13",
+    "17-14",
+    "17-19",
+    "17-21",
+    "17-22",
+    "17-23",
+    "17-24",
+    "17-25",
+    "23-17",
+    "23-20",
+    "23-23"
+  ],
+  "equation_locks": {
+    "17-13": {
+      "file": "17_continuous-and-diffusion-audio-lm.md",
+      "zh_invariant_math_sha256": "c2e7ab8878bfdc744e914f74b70baad7d38cb53dbc45894d0f31b6bda709821a",
+      "en_invariant_math_sha256": "c2e7ab8878bfdc744e914f74b70baad7d38cb53dbc45894d0f31b6bda709821a",
+      "reason": "Batch 5 P1-H02 symbol unification: absorbing discrete diffusion forward masking time \\tau -> \\tau_{\\mathrm{mask}}"
+    },
+    "17-14": {
+      "file": "17_continuous-and-diffusion-audio-lm.md",
+      "zh_invariant_math_sha256": "a649e82dfffa77e6d9eb3d7f90809579abe816f09a200e8705d921dd21a03ad0",
+      "en_invariant_math_sha256": "a649e82dfffa77e6d9eb3d7f90809579abe816f09a200e8705d921dd21a03ad0",
+      "reason": "Batch 5 P1-H02 symbol unification: absorbing discrete diffusion forward masking time \\tau -> \\tau_{\\mathrm{mask}}"
+    },
+    "17-19": {
+      "file": "17_continuous-and-diffusion-audio-lm.md",
+      "zh_invariant_math_sha256": "4ee6f0988845737043d7cf34de2af612b92b1858d4d9908c680b01b0b872c4f3",
+      "en_invariant_math_sha256": "4ee6f0988845737043d7cf34de2af612b92b1858d4d9908c680b01b0b872c4f3",
+      "reason": "Batch 5 P1-H02 symbol unification: absorbing discrete diffusion forward masking time \\tau -> \\tau_{\\mathrm{mask}}"
+    },
+    "17-21": {
+      "file": "17_continuous-and-diffusion-audio-lm.md",
+      "zh_invariant_math_sha256": "dc0fca20f1c4b1baa19128846f2eed6057dbdda5b0b32a478dba29a90aaf258d",
+      "en_invariant_math_sha256": "dc0fca20f1c4b1baa19128846f2eed6057dbdda5b0b32a478dba29a90aaf258d",
+      "reason": "Batch 5 P1-H02 symbol unification: absorbing discrete diffusion forward masking time \\tau -> \\tau_{\\mathrm{mask}}"
+    },
+    "17-22": {
+      "file": "17_continuous-and-diffusion-audio-lm.md",
+      "zh_invariant_math_sha256": "f247b04d134ad1393ba05111c796adc47652e4f60b652ca03e6bbb23faf6e735",
+      "en_invariant_math_sha256": "f247b04d134ad1393ba05111c796adc47652e4f60b652ca03e6bbb23faf6e735",
+      "reason": "Batch 5 P1-H02 symbol unification: absorbing discrete diffusion forward masking time \\tau -> \\tau_{\\mathrm{mask}}"
+    },
+    "17-23": {
+      "file": "17_continuous-and-diffusion-audio-lm.md",
+      "zh_invariant_math_sha256": "10832a3b25fd95fd32d645794c17863305df84173e320f10139e6f60da301c3e",
+      "en_invariant_math_sha256": "10832a3b25fd95fd32d645794c17863305df84173e320f10139e6f60da301c3e",
+      "reason": "Batch 5 P1-H02 symbol unification: absorbing discrete diffusion forward masking time \\tau -> \\tau_{\\mathrm{mask}}"
+    },
+    "17-24": {
+      "file": "17_continuous-and-diffusion-audio-lm.md",
+      "zh_invariant_math_sha256": "2a4c84898dbaa71845cffb06aacd7a1a748437dbd03a08bf2fde477a3c1bf0ac",
+      "en_invariant_math_sha256": "2a4c84898dbaa71845cffb06aacd7a1a748437dbd03a08bf2fde477a3c1bf0ac",
+      "reason": "Batch 5 P1-H02 symbol unification: absorbing discrete diffusion forward masking time \\tau -> \\tau_{\\mathrm{mask}}"
+    },
+    "17-25": {
+      "file": "17_continuous-and-diffusion-audio-lm.md",
+      "zh_invariant_math_sha256": "02b90a6329f165c58165908083edd9a15c872cb9bd61772aa02db9959d8f194e",
+      "en_invariant_math_sha256": "02b90a6329f165c58165908083edd9a15c872cb9bd61772aa02db9959d8f194e",
+      "reason": "Batch 5 P1-H02 symbol unification: absorbing discrete diffusion forward masking time \\tau -> \\tau_{\\mathrm{mask}}"
+    },
+    "23-17": {
+      "file": "23_appendix-advanced-math.md",
+      "zh_invariant_math_sha256": "1e027d91c993ba6f98ff1f5dd9b05fc676a5f936a86b0b7d86a6521835cd81b0",
+      "en_invariant_math_sha256": "1e027d91c993ba6f98ff1f5dd9b05fc676a5f936a86b0b7d86a6521835cd81b0",
+      "reason": "Batch 5 P1-H02 symbol unification: absorbing discrete diffusion forward masking time \\tau -> \\tau_{\\mathrm{mask}}"
+    },
+    "23-20": {
+      "file": "23_appendix-advanced-math.md",
+      "zh_invariant_math_sha256": "022a00b2dfa45098d3e3e0c352e9c564998e0788a49edbb8888b6b09bf455a50",
+      "en_invariant_math_sha256": "022a00b2dfa45098d3e3e0c352e9c564998e0788a49edbb8888b6b09bf455a50",
+      "reason": "Batch 5 P1-H02 symbol unification: absorbing discrete diffusion forward masking time \\tau -> \\tau_{\\mathrm{mask}}"
+    },
+    "23-23": {
+      "file": "23_appendix-advanced-math.md",
+      "zh_invariant_math_sha256": "80eea6ccdd99d01cff00d75cbeacd505c6b083608af5d8bf551779444e8b23ef",
+      "en_invariant_math_sha256": "80eea6ccdd99d01cff00d75cbeacd505c6b083608af5d8bf551779444e8b23ef",
+      "reason": "Batch 5 P1-H02 symbol unification: absorbing discrete diffusion forward masking time \\tau -> \\tau_{\\mathrm{mask}}"
+    }
+  },
+  "untagged_equations": [
+    "7319953bb543ce15c905280e4fd43647a1840b8b1010c49493f9504fdf565a0c",
+    "db7ee7592f5a6f57a1b1b3e88926e153e671caa14118b61f51d08e9ab69b180d"
+  ],
+  "added_untagged_equations": [
+    "09e6402d270ca0c65f9917785ab6416bae72fa9bff631c71af1e7c983e2d1e4e",
+    "59a7bab5c6f48ec8c8c187afc8847930748fd2bda7c1d158eaf43754846dec90",
+    "b835b17a965a9b1bcdbe4328b8e6b4cf9f52a0802233141b196e79be27e4110e"
+  ],
+  "exercises": [
+    "e04-01",
+    "e04-03",
+    "e04-04",
+    "e05-03",
+    "e05-05",
+    "e05-06",
+    "e05-17",
+    "e06-01",
+    "e06-03",
+    "e06-06",
+    "e06-09",
+    "e06-10",
+    "e06-13",
+    "e06-14",
+    "e06-15",
+    "e09-01",
+    "e09-05",
+    "e09-10",
+    "e09-11",
+    "e09-17",
+    "e10-02",
+    "e10-09",
+    "e10-13",
+    "e10-15",
+    "e11-01",
+    "e11-02",
+    "e11-05",
+    "e11-07",
+    "e12-01",
+    "e12-02",
+    "e12-03",
+    "e12-08",
+    "e13-01",
+    "e13-03",
+    "e13-04",
+    "e13-05",
+    "e14-01",
+    "e14-07",
+    "e15-01",
+    "e15-06",
+    "e15-14",
+    "e16-02",
+    "e16-05",
+    "e16-07",
+    "e16-10",
+    "e16-11",
+    "e16-13",
+    "e17-05",
+    "e17-08",
+    "e17-12",
+    "e17-13",
+    "e17-14",
+    "e18-01",
+    "e18-03",
+    "e18-04",
+    "e18-07",
+    "e18-11",
+    "e18-12",
+    "e18-13",
+    "e19-02",
+    "e19-06",
+    "e19-09",
+    "e19-10",
+    "e20-05",
+    "e20-06",
+    "e20-11",
+    "e23-02",
+    "e23-04",
+    "e23-05"
+  ],
+  "exercise_locks": {
+    "e04-01": {
+      "old_id": "e05-01",
+      "old_file": "05_asr-translation-speaker.md",
+      "new_file": "04_asr-translation-speaker.md",
+      "zh_raw_chunk_sha256": "ead043e9bf3b2bce5d5b1cd283b40d19923ed8a7a1303a213e75eacda39784b5",
+      "en_raw_chunk_sha256": "3d1b89f2f19b6a09b362d4ed4bc30214cb4fa80eb69e73873cdb35310c091a44",
+      "reason": "Batch 5 SA-07: replace UTF-16 hex CER riddle in EN E04-01 with romanized Mandarin tonal syllable tokens preserving exact CER=25.0%"
+    },
+    "e04-03": {
+      "old_id": "e05-03",
+      "old_file": "05_asr-translation-speaker.md",
+      "new_file": "04_asr-translation-speaker.md",
+      "zh_raw_chunk_sha256": "97fe542efbab0caef8168bba2bdcb4c368fd64a5e99b7886d9a78f84e9986c1c",
+      "en_raw_chunk_sha256": "67efd10c664e23a30b47bc5645349950865e034a98e2ef12bff6115c02d2484a",
+      "reason": "Multi-equation citation renumber in ASR RNN-T exercise: 式 (5-3) 与 (5-4) / Eqs. (5-3) and (5-4) -> (4-3) and (4-4)"
+    },
+    "e04-04": {
+      "old_id": "e05-04",
+      "old_file": "05_asr-translation-speaker.md",
+      "new_file": "04_asr-translation-speaker.md",
+      "zh_raw_chunk_sha256": "6251133f63b3a86c13e4a50726ee5d3818781081695dae0e4f722cd8792e8c4d",
+      "en_raw_chunk_sha256": "b761c35ee1367e0e3d3c9f8241cfe4d108fafe24e92591ebc796f7311e6c2638",
+      "reason": "Multi-equation citation renumber in ASR TDT exercise: 式 (5-6) 与 (5-7) / Eqs. (5-6) and (5-7) -> (4-6) and (4-7)"
+    },
+    "e05-03": {
+      "old_id": "e06-03",
+      "old_file": "06_tts-speech-generation.md",
+      "new_file": "05_tts-speech-generation.md",
+      "zh_raw_chunk_sha256": "51ae748d2db56472b8acbc343e77d07da9523f8f606120e565258bcc1d502808",
+      "en_raw_chunk_sha256": "24df3e0f9e3a2bbf029c0bc2607c2de5baeab31c5e50ee87a347f01aef636880",
+      "reason": "Multi-equation range renumber in TTS prompt prefix exercise: 式 (6-1)～(6-3) / Eqs. (6-1)–(6-3) -> (5-1)–(5-3)"
+    },
+    "e05-05": {
+      "old_id": "e06-05",
+      "old_file": "06_tts-speech-generation.md",
+      "new_file": "05_tts-speech-generation.md",
+      "zh_raw_chunk_sha256": "af842bf5fa1f6f5b6f8c0017ebd4f1179880e17848b25f9b77df74f1a8e2b2ae",
+      "en_raw_chunk_sha256": "c1dd17229e91e9e4aa9ddc753268181dd2bc3721e78e0088eaf862d288c43e26",
+      "reason": "Multi-equation citation renumber in TTS masked OT-CFM exercise: 式 (6-8) 与 (6-10) / Eqs. (6-8) and (6-10) -> (5-8) and (5-10)"
+    },
+    "e05-06": {
+      "old_id": "e06-06",
+      "old_file": "06_tts-speech-generation.md",
+      "new_file": "05_tts-speech-generation.md",
+      "zh_raw_chunk_sha256": "df5e260c1b944c2d7ff59242b03f3cd21df9cf97487ae32e8c86878809efd2d1",
+      "en_raw_chunk_sha256": "2ea1d6f7907ea1ee0b01e080a5d893f13b033f1b3bfb2e3c9fc160a5c21eb3c1",
+      "reason": "Multi-equation citation/range renumber in TTS 2D formant flow exercise: 式 (6-11) 与 (6-12) / Eqs. (6-11)–(6-12) -> (5-11)–(5-12)"
+    },
+    "e05-17": {
+      "old_id": "e06-17",
+      "old_file": "06_tts-speech-generation.md",
+      "new_file": "05_tts-speech-generation.md",
+      "zh_raw_chunk_sha256": "05420446cfff78a8a49ecabbf9d0d52d517201f71d8b1417a9216806be182ab3",
+      "en_raw_chunk_sha256": "2d85862e1d43df8276bdfbcc140f48fcffe0b9d2c22ebb57b29a26c5a81126a0",
+      "reason": "Multi-equation range renumber in TTS CAPT GOP-SF exercise: 式 (6-23)～(6-24) / Eqs. (6-23)–(6-24) -> (5-23)–(5-24)"
+    },
+    "e06-01": {
+      "old_id": "e04-01",
+      "old_file": "04_multistream-omni-architectures.md",
+      "new_file": "06_multistream-omni-architectures.md",
+      "zh_raw_chunk_sha256": "f41f63292695065965d92718cdc9ec19b5bad61d54bed96729029d398cb83337",
+      "en_raw_chunk_sha256": "24dfb84d93a3cf14f6c12cc019c6be69f41c99c6e5e7808258870e680aca21c3",
+      "reason": "EN multi-equation list renumber in Multi-Stream factorizations exercise: Eqs. (4-2), (4-5), and (4-10) -> (6-2), (6-5), and (6-10)"
+    },
+    "e06-03": {
+      "old_id": "e04-03",
+      "old_file": "04_multistream-omni-architectures.md",
+      "new_file": "06_multistream-omni-architectures.md",
+      "zh_raw_chunk_sha256": "aaaed34369b64a038367cf58b850b00e12d1fd78308009fee8aec2643f5a095b",
+      "en_raw_chunk_sha256": "17aabfe67423014cfd553378c3bef7323e53617c02262f335bab8d13d2b38bf2",
+      "reason": "EN outer-paren single equation citation renumber: (Eq. 4-4) -> (Eq. 6-4)"
+    },
+    "e06-06": {
+      "old_id": "e04-06",
+      "old_file": "04_multistream-omni-architectures.md",
+      "new_file": "06_multistream-omni-architectures.md",
+      "zh_raw_chunk_sha256": "7be095b31ed9f6957dca3e5574140522d7387babbd8c8e3100359ceb5b44ba6e",
+      "en_raw_chunk_sha256": "4b5b920c28727bdf83a16a1ea74d4ff93bd3fc75e6ac8363577e2e11571d657e",
+      "reason": "EN multi-equation range renumber in GLM-4-Voice exercise: Eqs. (4-11)–(4-13) -> (6-11)–(6-13)"
+    },
+    "e06-09": {
+      "old_id": "e04-09",
+      "old_file": "04_multistream-omni-architectures.md",
+      "new_file": "06_multistream-omni-architectures.md",
+      "zh_raw_chunk_sha256": "cbe15ad27f616cff779497020c01c2ad9d74410b750abf058f99f30ce37f2494",
+      "en_raw_chunk_sha256": "3d76cecec68230a7369fee21386bbd2e9a2112adda874aedcd7da73ec5aeed75",
+      "reason": "EN outer-paren single equation citation renumber: (Eq. 4-18) -> (Eq. 6-18)"
+    },
+    "e06-10": {
+      "old_id": "e04-10",
+      "old_file": "04_multistream-omni-architectures.md",
+      "new_file": "06_multistream-omni-architectures.md",
+      "zh_raw_chunk_sha256": "98d86e0714a0e6de4b53d00632257aacf0ed34b5f6b7ffb0e584151c230d9f65",
+      "en_raw_chunk_sha256": "cab603efee80fdf45443ab4b5bdc921c0dc876ac15454215216106405f1a425c",
+      "reason": "EN outer-paren multi-equation range renumber in 3D TMRoPE exercise: (Eqs. 4-20–4-22) -> (Eqs. 6-20–6-22)"
+    },
+    "e06-13": {
+      "old_id": "e04-13",
+      "old_file": "04_multistream-omni-architectures.md",
+      "new_file": "06_multistream-omni-architectures.md",
+      "zh_raw_chunk_sha256": "4af16da1000e5492573896c555a6a92b6be86d401e9ec9b0236735921d3d040c",
+      "en_raw_chunk_sha256": "0c3532d28fb2a51d1abaf194bb1573ca3e83a06e95ca42b5d35cdb191516a573",
+      "reason": "EN multi-equation range renumber in Sparse MoE exercise: Eqs. (4-23)–(4-25) -> (6-23)–(6-25)"
+    },
+    "e06-14": {
+      "old_id": "e04-14",
+      "old_file": "04_multistream-omni-architectures.md",
+      "new_file": "06_multistream-omni-architectures.md",
+      "zh_raw_chunk_sha256": "f26708f4213a23d99654ff9af43e7be5f37dceb24f217556b018d01ef4e17d07",
+      "en_raw_chunk_sha256": "f09acd540046661d7b0a6623f4bfee98732a9a4c23a60778051e6305b8b2a1de",
+      "reason": "EN outer-paren single equation citation renumber: (Eq. 4-26) -> (Eq. 6-26)"
+    },
+    "e06-15": {
+      "old_id": "e04-15",
+      "old_file": "04_multistream-omni-architectures.md",
+      "new_file": "06_multistream-omni-architectures.md",
+      "zh_raw_chunk_sha256": "c21c8ac0017fb3c492955237e81031bc2d99ba1eac361e086c6c06d555b0a149",
+      "en_raw_chunk_sha256": "52723770a4b35ddf3f7edaeafcdc8db592dcd4c16797046277f80660d1b523bc",
+      "reason": "EN outer-paren single equation citation renumber: (Eq. 4-27) -> (Eq. 6-27)"
+    },
+    "e09-01": {
+      "old_id": "e11-01",
+      "old_file": "11_full-duplex-dialogue.md",
+      "new_file": "09_full-duplex-dialogue.md",
+      "zh_raw_chunk_sha256": "c9017d2b4f7d1fc0f85a5a0c863ad3272998a71edd229f7760e6e454d77d4568",
+      "en_raw_chunk_sha256": "9b4e0bcc4b64c651e293258bf0fd2a46a9c80f70c067d1944db3db63d1f88c20",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 11_full-duplex-dialogue.md (E11-01) -> 09_full-duplex-dialogue.md (E09-01)"
+    },
+    "e09-05": {
+      "old_id": "e11-05",
+      "old_file": "11_full-duplex-dialogue.md",
+      "new_file": "09_full-duplex-dialogue.md",
+      "zh_raw_chunk_sha256": "539fa3e2b4dba9578ee3eca26af75da701bd06045c63ff14f9b44070156b666c",
+      "en_raw_chunk_sha256": "5ad48a7d81b56a8f86207add9a3242a84370291dde8991ea86562f4f0d796b53",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 11_full-duplex-dialogue.md (E11-05) -> 09_full-duplex-dialogue.md (E09-05)"
+    },
+    "e09-10": {
+      "old_id": "e11-10",
+      "old_file": "11_full-duplex-dialogue.md",
+      "new_file": "09_full-duplex-dialogue.md",
+      "zh_raw_chunk_sha256": "2390b42435f944b35c577e53544d9509374ec3c5c366bada6ff8621ba8b861bf",
+      "en_raw_chunk_sha256": "42d2ac164c00cd2613d43b45c410474a08681ef60a3ef6adfe2a83d662232806",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 11_full-duplex-dialogue.md (E11-10) -> 09_full-duplex-dialogue.md (E09-10)"
+    },
+    "e09-11": {
+      "old_id": "e11-11",
+      "old_file": "11_full-duplex-dialogue.md",
+      "new_file": "09_full-duplex-dialogue.md",
+      "zh_raw_chunk_sha256": "13e5d64adb3711c8719d9fc9e545a915521bfa0401384f1f7ec5c203cd7e32bc",
+      "en_raw_chunk_sha256": "6fd2fe3aee9f2b0bb896fe3df1887c35db3094f6052a70f41da5a08a8edc6481",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 11_full-duplex-dialogue.md (E11-11) -> 09_full-duplex-dialogue.md (E09-11)"
+    },
+    "e09-17": {
+      "old_id": "e11-17",
+      "old_file": "11_full-duplex-dialogue.md",
+      "new_file": "09_full-duplex-dialogue.md",
+      "zh_raw_chunk_sha256": "0e6ed9fc3f6c2fa6b9bd5a77897c8a2d377e511ea137c452f6b486efa1646639",
+      "en_raw_chunk_sha256": "b2c1820eb3a83a61b4c50813bc8cbaa5c7995e876efdbd61812cfd13a9069a51",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 11_full-duplex-dialogue.md (E11-17) -> 09_full-duplex-dialogue.md (E09-17)"
+    },
+    "e10-02": {
+      "old_id": "e12-02",
+      "old_file": "12_voice-agent-engineering.md",
+      "new_file": "10_voice-agent-engineering.md",
+      "zh_raw_chunk_sha256": "ff39494380d24cc1403b9db2ea9f0cbcb6e24e1cad2a6fd3162762360935a640",
+      "en_raw_chunk_sha256": "169f35844f1b9e9af917c66f5e189408c45150a46c09bcc1d951ba7754c5da32",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 12_voice-agent-engineering.md (E12-02) -> 10_voice-agent-engineering.md (E10-02)"
+    },
+    "e10-09": {
+      "old_id": "e12-09",
+      "old_file": "12_voice-agent-engineering.md",
+      "new_file": "10_voice-agent-engineering.md",
+      "zh_raw_chunk_sha256": "ea2964a09ab7c99afec970aec5e508aa38542ad481243a18d40621cba2d9e1b2",
+      "en_raw_chunk_sha256": "addb811059a55df3eea9872fac34d9e79defb20dc545fbe24d98a2bb250880f1",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 12_voice-agent-engineering.md (E12-09) -> 10_voice-agent-engineering.md (E10-09)"
+    },
+    "e10-13": {
+      "old_id": "e12-13",
+      "old_file": "12_voice-agent-engineering.md",
+      "new_file": "10_voice-agent-engineering.md",
+      "zh_raw_chunk_sha256": "da0381fbdc1404e8ca6fc02f93d76fea836de100d9a1a1b2d8223fbe92a1610e",
+      "en_raw_chunk_sha256": "41cbe8a9e8f02bd85b24fa40d25dedb61c836204c691f89005d307f101219c96",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 12_voice-agent-engineering.md (E12-13) -> 10_voice-agent-engineering.md (E10-13)"
+    },
+    "e10-15": {
+      "old_id": "e12-15",
+      "old_file": "12_voice-agent-engineering.md",
+      "new_file": "10_voice-agent-engineering.md",
+      "zh_raw_chunk_sha256": "6c529de79903c5122b3dd4336939970cf9d712df8f33bf6ce7ed015e0f1100ab",
+      "en_raw_chunk_sha256": "a4476d196092722139715617211bb9baf196ee2121852d1e4a44a991f5493cb2",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 12_voice-agent-engineering.md (E12-15) -> 10_voice-agent-engineering.md (E10-15)"
+    },
+    "e11-01": {
+      "old_id": "e09-01",
+      "old_file": "09_data-engineering-and-multimodal-pretraining.md",
+      "new_file": "11_data-engineering-and-multimodal-pretraining.md",
+      "zh_raw_chunk_sha256": "e0e36d233db078a91d8cbc51ba11ab4fbb92982b1bec3b82563a3bef1f6d16c1",
+      "en_raw_chunk_sha256": "52a8b406e51a575e4db4e96c744a99c2cec8a000fba747579c66e13aa9cb2acd",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 09_data-engineering-and-multimodal-pretraining.md (E09-01) -> 11_data-engineering-and-multimodal-pretraining.md (E11-01)"
+    },
+    "e11-02": {
+      "old_id": "e09-02",
+      "old_file": "09_data-engineering-and-multimodal-pretraining.md",
+      "new_file": "11_data-engineering-and-multimodal-pretraining.md",
+      "zh_raw_chunk_sha256": "e0bf53fbe6464f68c4dfb9f908f995988856a5e0c116b0a23a07e01e214b20b0",
+      "en_raw_chunk_sha256": "3068825496d7f005629998c9da60177c8eeaffd7b7ec0177d3282031fe782a81",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 09_data-engineering-and-multimodal-pretraining.md (E09-02) -> 11_data-engineering-and-multimodal-pretraining.md (E11-02)"
+    },
+    "e11-05": {
+      "old_id": "e09-05",
+      "old_file": "09_data-engineering-and-multimodal-pretraining.md",
+      "new_file": "11_data-engineering-and-multimodal-pretraining.md",
+      "zh_raw_chunk_sha256": "012da10dea0a10f2b86fe7fffb05b78caefe81a540f50c4ce332f0fa29015eb7",
+      "en_raw_chunk_sha256": "a09f7ef80ece0c3810265a4b71c997fced7c55636a1cf5b45489225b692b3b3f",
+      "reason": "Batch 5 SA-01: unify ITU-R BT.1359-1 \\Delta_{\\mathrm{AV}} \\in [-125,+45] ms vs cross-correlation lag \\tau_{\\mathrm{lag}} = -\\Delta_{\\mathrm{AV}} \\in [-45,+125] ms"
+    },
+    "e11-07": {
+      "old_id": "e09-07",
+      "old_file": "09_data-engineering-and-multimodal-pretraining.md",
+      "new_file": "11_data-engineering-and-multimodal-pretraining.md",
+      "zh_raw_chunk_sha256": "b536b0934acb631fc4bee837bb3283f406b7ae03afb04544cdcbf17ad06c1ebc",
+      "en_raw_chunk_sha256": "5cd2e96df36ef8b865cbf781e60ae8a2347bc980e1a6de8c8431e4490edb151f",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 09_data-engineering-and-multimodal-pretraining.md (E09-07) -> 11_data-engineering-and-multimodal-pretraining.md (E11-07)"
+    },
+    "e12-01": {
+      "old_id": "e10-01",
+      "old_file": "10_sft-preference-and-audio-rl.md",
+      "new_file": "12_multimodal-sft-and-preference.md",
+      "zh_raw_chunk_sha256": "512e88314042643584ce0fbcf843b73ec44cc760563a4a30bc7a6f99afb68e32",
+      "en_raw_chunk_sha256": "2a7155a424aff28cb0a5efb9a32337dbce1e76de320e410fa78373dcf3374893",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 10_sft-preference-and-audio-rl.md (E10-01) -> 12_multimodal-sft-and-preference.md (E12-01)"
+    },
+    "e12-02": {
+      "old_id": "e10-02",
+      "old_file": "10_sft-preference-and-audio-rl.md",
+      "new_file": "12_multimodal-sft-and-preference.md",
+      "zh_raw_chunk_sha256": "684c2c3f3981abd1b832588eb9c57100b6ef073a7c4f997717e10e0edf772a66",
+      "en_raw_chunk_sha256": "97d9137a023d9703572f9fe2cec7e89745f9659bda86c4214dfaffad7e4b5ac7",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 10_sft-preference-and-audio-rl.md (E10-02) -> 12_multimodal-sft-and-preference.md (E12-02)"
+    },
+    "e12-03": {
+      "old_id": "e10-03",
+      "old_file": "10_sft-preference-and-audio-rl.md",
+      "new_file": "12_multimodal-sft-and-preference.md",
+      "zh_raw_chunk_sha256": "f817dc199cbafa65592dc96871a8d1beb60c646b8c15778813771acd585c9516",
+      "en_raw_chunk_sha256": "aa76dc60ee391aaeac5093bf2b20c42baa231f0086085f7285680a7b8e8d9c2e",
+      "reason": "Batch 5 SA-08: unify torn 1+4-row E12-03 table into mechanistic Key Step + complete 5-row Final Answer table"
+    },
+    "e12-08": {
+      "old_id": "e10-08",
+      "old_file": "10_sft-preference-and-audio-rl.md",
+      "new_file": "12_multimodal-sft-and-preference.md",
+      "zh_raw_chunk_sha256": "252c7902473c73d35d2a8c4f6b0ab9021642d6ec1eebc181434ef78464dcdb00",
+      "en_raw_chunk_sha256": "2980ec0e431a89ef87abaa249b182fc69c65fc507d2b63795131582f62081ece",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 10_sft-preference-and-audio-rl.md (E10-08) -> 12_multimodal-sft-and-preference.md (E12-08)"
+    },
+    "e13-01": {
+      "old_id": "e10-11",
+      "old_file": "10_sft-preference-and-audio-rl.md",
+      "new_file": "13_audio-reinforcement-learning.md",
+      "zh_raw_chunk_sha256": "ca2912e31970039e9844b70c149ad32a8ae98ae0cfb67facc97b6a9626659fa3",
+      "en_raw_chunk_sha256": "1ff0d771de1c667f15ab41e9511953b9d5e111ecc697e5cd7022e4ef5db0d63e",
+      "reason": "Batch 5 P1-H01: rename Schulman k_3 KL likelihood ratio r -> \\rho_{\\mathrm{ref}} in E13-01"
+    },
+    "e13-03": {
+      "old_id": "e10-13",
+      "old_file": "10_sft-preference-and-audio-rl.md",
+      "new_file": "13_audio-reinforcement-learning.md",
+      "zh_raw_chunk_sha256": "87b691ef09d2b4e4e86da7d03d6649498beb53a19ee239a2679a8483edf0bf02",
+      "en_raw_chunk_sha256": "32f05ecef4d0e1857bf81770044342d20727511ea00f913c3bd5bae86e2df39f",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 10_sft-preference-and-audio-rl.md (E10-13) -> 13_audio-reinforcement-learning.md (E13-03)"
+    },
+    "e13-04": {
+      "old_id": "e10-14",
+      "old_file": "10_sft-preference-and-audio-rl.md",
+      "new_file": "13_audio-reinforcement-learning.md",
+      "zh_raw_chunk_sha256": "02c5e9c84ec7cbdfe944d1f3e19a33edfd9117ba65946f93802501c8a2d57685",
+      "en_raw_chunk_sha256": "388c44dce8bb8945fbfa1680cda96c87e8c86fb8b8abf9726b291fb292c1a855",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 10_sft-preference-and-audio-rl.md (E10-14) -> 13_audio-reinforcement-learning.md (E13-04)"
+    },
+    "e13-05": {
+      "old_id": "e10-15",
+      "old_file": "10_sft-preference-and-audio-rl.md",
+      "new_file": "13_audio-reinforcement-learning.md",
+      "zh_raw_chunk_sha256": "5532f161664f5b2e0860b3a5cbfb5c11cd4572f16ae959b045a148cdb9baba48",
+      "en_raw_chunk_sha256": "624ca8c15849e934a3ca29fb4d6c7a81718d8782c06eaad0b9095294368f26bf",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 10_sft-preference-and-audio-rl.md (E10-15) -> 13_audio-reinforcement-learning.md (E13-05)"
+    },
+    "e14-01": {
+      "old_id": "e13-01",
+      "old_file": "13_streaming-serving-edge.md",
+      "new_file": "14_streaming-serving-edge.md",
+      "zh_raw_chunk_sha256": "3329dcad250362a6a7c51bac1b76891ac26b7ab602bee1b0b986367723b5c227",
+      "en_raw_chunk_sha256": "6733bafb8a90db9a95ee3e93a00a9fdd85b4ba98c8e274b55c3d573ad7c99706",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 13_streaming-serving-edge.md (E13-01) -> 14_streaming-serving-edge.md (E14-01)"
+    },
+    "e14-07": {
+      "old_id": "e13-07",
+      "old_file": "13_streaming-serving-edge.md",
+      "new_file": "14_streaming-serving-edge.md",
+      "zh_raw_chunk_sha256": "96bb2e97fef32ef489178ad0230093ea669da7c12221fb4886b68806f06a7a27",
+      "en_raw_chunk_sha256": "72354cd3f6727d8f9d288d933a7eeab88ef42d78e0cfcee86cd18bf74554c0c6",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 13_streaming-serving-edge.md (E13-07) -> 14_streaming-serving-edge.md (E14-07)"
+    },
+    "e15-01": {
+      "old_id": "e14-01",
+      "old_file": "14_evaluation-benchmarks-selection.md",
+      "new_file": "15_evaluation-benchmarks-selection.md",
+      "zh_raw_chunk_sha256": "6a4a7b48f2057b3893a274784687fb60002054eace18943c7bea1fa18e6fb386",
+      "en_raw_chunk_sha256": "9f75440cd627763997f6460ab2c1c1b4f13c45e063532cee59c66675e7328f1e",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 14_evaluation-benchmarks-selection.md (E14-01) -> 15_evaluation-benchmarks-selection.md (E15-01)"
+    },
+    "e15-06": {
+      "old_id": "e14-06",
+      "old_file": "14_evaluation-benchmarks-selection.md",
+      "new_file": "15_evaluation-benchmarks-selection.md",
+      "zh_raw_chunk_sha256": "3ff74b2d80b9f816d03e43fef9c9548f84daa7c441fc0a21936fc9f16ea6da15",
+      "en_raw_chunk_sha256": "4714040c4c232f7d3af9cbf0ccbfae13a5d714f47af93a2b64eb0a25cfcdc1fb",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 14_evaluation-benchmarks-selection.md (E14-06) -> 15_evaluation-benchmarks-selection.md (E15-06)"
+    },
+    "e15-14": {
+      "old_id": "e14-14",
+      "old_file": "14_evaluation-benchmarks-selection.md",
+      "new_file": "15_evaluation-benchmarks-selection.md",
+      "zh_raw_chunk_sha256": "6f3058bdab879c57087a2635f032ff0116589dae1c82202bad00ac762e5a4b54",
+      "en_raw_chunk_sha256": "aba8bdca7cbdeb65b15f203751ae8004b096b04e7b666e621d8fb9b1517d5e58",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 14_evaluation-benchmarks-selection.md (E14-14) -> 15_evaluation-benchmarks-selection.md (E15-14)"
+    },
+    "e16-02": {
+      "old_id": "e17-02",
+      "old_file": "17_safety-watermarking-privacy.md",
+      "new_file": "16_safety-watermarking-privacy.md",
+      "zh_raw_chunk_sha256": "c417c792f0b09fe7b9f01572f96fee7c91f1e47702f61634f5517c7e5b9b23ab",
+      "en_raw_chunk_sha256": "c21fc26d278eabe5960c8452fc15c2b58090f0df107cadc81c7cf2ef419783c9",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 17_safety-watermarking-privacy.md (E17-02) -> 16_safety-watermarking-privacy.md (E16-02)"
+    },
+    "e16-05": {
+      "old_id": "e17-05",
+      "old_file": "17_safety-watermarking-privacy.md",
+      "new_file": "16_safety-watermarking-privacy.md",
+      "zh_raw_chunk_sha256": "a1b76544c8e1d768e49975e53adbc14aba6b2e3e5c95c3cfe6417a7e0e547ac6",
+      "en_raw_chunk_sha256": "b27b9bb24e6105b33fb793ebf30cf557ed59b34c7c16e17d3764eb6198f599dc",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 17_safety-watermarking-privacy.md (E17-05) -> 16_safety-watermarking-privacy.md (E16-05)"
+    },
+    "e16-07": {
+      "old_id": "e17-07",
+      "old_file": "17_safety-watermarking-privacy.md",
+      "new_file": "16_safety-watermarking-privacy.md",
+      "zh_raw_chunk_sha256": "601f361bf08300ad9fe4c7d7cac3b044ddb40b5b32f82d79619ed6d407cc84b1",
+      "en_raw_chunk_sha256": "fddb950ab0b8b930bf0e54c592eabfdf490a54808a4ebbd833976ecedb0411d0",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 17_safety-watermarking-privacy.md (E17-07) -> 16_safety-watermarking-privacy.md (E16-07)"
+    },
+    "e16-10": {
+      "old_id": "e17-10",
+      "old_file": "17_safety-watermarking-privacy.md",
+      "new_file": "16_safety-watermarking-privacy.md",
+      "zh_raw_chunk_sha256": "e763aa4990802a82a5a31fe25772a657bbf61107a2798b31921d85b053c9cd60",
+      "en_raw_chunk_sha256": "2a78cf4e975d5c4a83357d406c679a11b081c0ea21e59d45795be74bffc8fa65",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 17_safety-watermarking-privacy.md (E17-10) -> 16_safety-watermarking-privacy.md (E16-10)"
+    },
+    "e16-11": {
+      "old_id": "e17-11",
+      "old_file": "17_safety-watermarking-privacy.md",
+      "new_file": "16_safety-watermarking-privacy.md",
+      "zh_raw_chunk_sha256": "5f55f2f3f98e02c16fab7bf9fbe8d419b4e419b98424aaeb610477720b6deb49",
+      "en_raw_chunk_sha256": "0cb96baf82e878b3bfadc19c1c9632e3d35f5796ee3d615b49af662140d10b38",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 17_safety-watermarking-privacy.md (E17-11) -> 16_safety-watermarking-privacy.md (E16-11)"
+    },
+    "e16-13": {
+      "old_id": "e17-13",
+      "old_file": "17_safety-watermarking-privacy.md",
+      "new_file": "16_safety-watermarking-privacy.md",
+      "zh_raw_chunk_sha256": "936ef00376cb43391c5d4949575fac6b0d97dddadcb4640b330428763c840a3a",
+      "en_raw_chunk_sha256": "eb874ab34473f93ce066870c239b0f413ae66078a5b0e8027eac9e133d32b334",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 17_safety-watermarking-privacy.md (E17-13) -> 16_safety-watermarking-privacy.md (E16-13)"
+    },
+    "e17-05": {
+      "old_id": "e16-05",
+      "old_file": "16_continuous-and-diffusion-audio-lm.md",
+      "new_file": "17_continuous-and-diffusion-audio-lm.md",
+      "zh_raw_chunk_sha256": "ffde54ef6f8751d975d38f9d01926397e3b9cd9a20a2e136f019e7d6c6dcc182",
+      "en_raw_chunk_sha256": "0fa149bdf6a5af4723d55a73cc72e94ebc82a256f37fce10f14475258171c00d",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 16_continuous-and-diffusion-audio-lm.md (E16-05) -> 17_continuous-and-diffusion-audio-lm.md (E17-05)"
+    },
+    "e17-08": {
+      "old_id": "e16-08",
+      "old_file": "16_continuous-and-diffusion-audio-lm.md",
+      "new_file": "17_continuous-and-diffusion-audio-lm.md",
+      "zh_raw_chunk_sha256": "efdf290cda4628929e00e50deae0990816f88219b407ac066b7b499e0d9317d9",
+      "en_raw_chunk_sha256": "3e82272f2bb6d36e5822e0cef1acb1cb251bae7098001666f392ba8d559ea956",
+      "reason": "Batch 5 P1-H02: unify absorbing discrete diffusion masking time \\tau -> \\tau_{\\mathrm{mask}} in E17-08"
+    },
+    "e17-12": {
+      "old_id": "e16-12",
+      "old_file": "16_continuous-and-diffusion-audio-lm.md",
+      "new_file": "17_continuous-and-diffusion-audio-lm.md",
+      "zh_raw_chunk_sha256": "c65a696e44958211ca450850c902f74754048c1c43164c3a271c2bcac16f284b",
+      "en_raw_chunk_sha256": "c52ae4e5ee05d62d6c3da9ff4638fc1f30b28a854bfa1ec57bab3868f3dd277b",
+      "reason": "Batch 5 P1-H02: unify absorbing discrete diffusion masking time \\tau -> \\tau_{\\mathrm{mask}} in E17-12"
+    },
+    "e17-13": {
+      "old_id": "e16-13",
+      "old_file": "16_continuous-and-diffusion-audio-lm.md",
+      "new_file": "17_continuous-and-diffusion-audio-lm.md",
+      "zh_raw_chunk_sha256": "e6e90dd31ef905c085b2579ef4f1d917ae43a0e47fb1c6dcf19f3099f438c7ea",
+      "en_raw_chunk_sha256": "03aa91f6c9a3b12e018f4d2a16214f4e4e78d4f6218c85bb58a064252ac0468e",
+      "reason": "Batch 5 P1-H02: unify absorbing discrete diffusion masking time \\tau -> \\tau_{\\mathrm{mask}} in E17-13"
+    },
+    "e17-14": {
+      "old_id": "e16-14",
+      "old_file": "16_continuous-and-diffusion-audio-lm.md",
+      "new_file": "17_continuous-and-diffusion-audio-lm.md",
+      "zh_raw_chunk_sha256": "d18db22b2c33098ebe24980c7566cceff7c30a922d8062e4a020214c871b32cd",
+      "en_raw_chunk_sha256": "f35ac0c4245365fd1bf7e827f01b5c9055264772d02378b8d1c81673166f4c8d",
+      "reason": "Batch 5 P1-H02: unify absorbing discrete diffusion masking time \\tau -> \\tau_{\\mathrm{mask}} in E17-14"
+    },
+    "e18-01": {
+      "old_id": "e15-01",
+      "old_file": "15_spatial-array-enhancement-bridge.md",
+      "new_file": "18_spatial-array-enhancement-bridge.md",
+      "zh_raw_chunk_sha256": "344c771fc12c0772e2cc2d0b00978d88b28073140d922beff11bdccbcccccc12",
+      "en_raw_chunk_sha256": "f5e75ccd4b734d5f28b3d6bae306accaf2ea6474869432cd02eb3199caefddae",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 15_spatial-array-enhancement-bridge.md (E15-01) -> 18_spatial-array-enhancement-bridge.md (E18-01)"
+    },
+    "e18-03": {
+      "old_id": "e15-03",
+      "old_file": "15_spatial-array-enhancement-bridge.md",
+      "new_file": "18_spatial-array-enhancement-bridge.md",
+      "zh_raw_chunk_sha256": "223ae9a29be90f8843e1f8e10a126c00068b524f99a625b8c83405fd5a2f56af",
+      "en_raw_chunk_sha256": "ed9a0e6638d4ec593922cd2832c901e51b7d566073d6e0642f7fd43ce32eed74",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 15_spatial-array-enhancement-bridge.md (E15-03) -> 18_spatial-array-enhancement-bridge.md (E18-03)"
+    },
+    "e18-04": {
+      "old_id": "e15-04",
+      "old_file": "15_spatial-array-enhancement-bridge.md",
+      "new_file": "18_spatial-array-enhancement-bridge.md",
+      "zh_raw_chunk_sha256": "c184f338eccddd93e5e27dd32d3a4c07d6a3463458ba563f00462c6abb91fe56",
+      "en_raw_chunk_sha256": "daca00e806a5e1bb0324609bf4b42e3931c74b61728b62b76db2e187cb59df51",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 15_spatial-array-enhancement-bridge.md (E15-04) -> 18_spatial-array-enhancement-bridge.md (E18-04)"
+    },
+    "e18-07": {
+      "old_id": "e15-07",
+      "old_file": "15_spatial-array-enhancement-bridge.md",
+      "new_file": "18_spatial-array-enhancement-bridge.md",
+      "zh_raw_chunk_sha256": "bda31fdcb34454ac6d24bd26d8ad5fa29d2934b4dfdb26749d48d5398d03e6c8",
+      "en_raw_chunk_sha256": "18e0aae596897b87deeda192ed57f3da7b2d982c717aab62dfb246ec714c9745",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 15_spatial-array-enhancement-bridge.md (E15-07) -> 18_spatial-array-enhancement-bridge.md (E18-07)"
+    },
+    "e18-11": {
+      "old_id": "e15-11",
+      "old_file": "15_spatial-array-enhancement-bridge.md",
+      "new_file": "18_spatial-array-enhancement-bridge.md",
+      "zh_raw_chunk_sha256": "bf410a4267728574a38459b4f876a061348620f9e4b6f7eddf5193d53c64ae98",
+      "en_raw_chunk_sha256": "42362c9c42a4f6793922ad5e7ed2317e99f7708b86b795c1d6fbdb33c282b413",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 15_spatial-array-enhancement-bridge.md (E15-11) -> 18_spatial-array-enhancement-bridge.md (E18-11)"
+    },
+    "e18-12": {
+      "old_id": "e15-12",
+      "old_file": "15_spatial-array-enhancement-bridge.md",
+      "new_file": "18_spatial-array-enhancement-bridge.md",
+      "zh_raw_chunk_sha256": "38f439b7b6b729490e38938a601897762392502b3cffab998315ef6fc1895049",
+      "en_raw_chunk_sha256": "6b66c8c7f7dd5b45627c64fad7a24323b6ea7f64639949bb858b7755d69a375d",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 15_spatial-array-enhancement-bridge.md (E15-12) -> 18_spatial-array-enhancement-bridge.md (E18-12)"
+    },
+    "e18-13": {
+      "old_id": "e15-13",
+      "old_file": "15_spatial-array-enhancement-bridge.md",
+      "new_file": "18_spatial-array-enhancement-bridge.md",
+      "zh_raw_chunk_sha256": "5168b177de8c06c4f41322dce85c365045ec1b5383cdb46a7649e2a759bdeafc",
+      "en_raw_chunk_sha256": "a0d3b0d686570036d067d45cfaf98e2bde03f40938e18e93865986c34cc265ff",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 15_spatial-array-enhancement-bridge.md (E15-13) -> 18_spatial-array-enhancement-bridge.md (E18-13)"
+    },
+    "e19-02": {
+      "old_id": "e18-02",
+      "old_file": "18_embodied-av-avatars-gui-agents.md",
+      "new_file": "19_embodied-av-avatars-gui-agents.md",
+      "zh_raw_chunk_sha256": "27301ca2a3279561365e8d990f8e8af05066004807afee12fbbe6eff38a6356d",
+      "en_raw_chunk_sha256": "aee61b230a5a9ab9c850ab93fec2491b59ed7180780ae61c6d89d3efbcaad1d3",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 18_embodied-av-avatars-gui-agents.md (E18-02) -> 19_embodied-av-avatars-gui-agents.md (E19-02)"
+    },
+    "e19-06": {
+      "old_id": "e18-06",
+      "old_file": "18_embodied-av-avatars-gui-agents.md",
+      "new_file": "19_embodied-av-avatars-gui-agents.md",
+      "zh_raw_chunk_sha256": "8271ceb60796818d4b2eb7285f45679199dc77ebe665044b2acd44558d606bbe",
+      "en_raw_chunk_sha256": "1c0ab17acc6e0a1cc3519354ce0f9cdfeb42809de63e7df2456ee5c0f0b17b7b",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 18_embodied-av-avatars-gui-agents.md (E18-06) -> 19_embodied-av-avatars-gui-agents.md (E19-06)"
+    },
+    "e19-09": {
+      "old_id": "e18-09",
+      "old_file": "18_embodied-av-avatars-gui-agents.md",
+      "new_file": "19_embodied-av-avatars-gui-agents.md",
+      "zh_raw_chunk_sha256": "50daf413d1871eace48a8c4c9c93aaf95dde1ae75b36ffe20cb88cf54a14441f",
+      "en_raw_chunk_sha256": "e314b7b326782895df36f45a268d7a721851a58b2538913978a9ba194c2430dc",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 18_embodied-av-avatars-gui-agents.md (E18-09) -> 19_embodied-av-avatars-gui-agents.md (E19-09)"
+    },
+    "e19-10": {
+      "old_id": "e18-10",
+      "old_file": "18_embodied-av-avatars-gui-agents.md",
+      "new_file": "19_embodied-av-avatars-gui-agents.md",
+      "zh_raw_chunk_sha256": "21aba1b757dd9245d5dc5eb5679feb9d03b1c49468406ce87e62f258aad98fda",
+      "en_raw_chunk_sha256": "9b105335a6afb9e989a1c43992a84d74548438406594526556a8d9c1e2b12009",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 18_embodied-av-avatars-gui-agents.md (E18-10) -> 19_embodied-av-avatars-gui-agents.md (E19-10)"
+    },
+    "e20-05": {
+      "old_id": "e19-05",
+      "old_file": "19_clinical-neuro-and-scientific-acoustics.md",
+      "new_file": "20_clinical-neuro-and-scientific-acoustics.md",
+      "zh_raw_chunk_sha256": "a091aab412bde3cbb5d544e4750b5b9037d577af07c9d40587359b2cd42f3af0",
+      "en_raw_chunk_sha256": "97991b3fe7451d2529bfa11bb4a46f6641160b625ea001cdd62d5c981a316202",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 19_clinical-neuro-and-scientific-acoustics.md (E19-05) -> 20_clinical-neuro-and-scientific-acoustics.md (E20-05)"
+    },
+    "e20-06": {
+      "old_id": "e19-06",
+      "old_file": "19_clinical-neuro-and-scientific-acoustics.md",
+      "new_file": "20_clinical-neuro-and-scientific-acoustics.md",
+      "zh_raw_chunk_sha256": "a006351a28d4476f8e424df8f831c112e15fa258aac85c53b931be04856a3c67",
+      "en_raw_chunk_sha256": "8e54158f6b335c6b7d0dd53822b3ce260c4e5bce1e3ec649541703b48cea30f0",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 19_clinical-neuro-and-scientific-acoustics.md (E19-06) -> 20_clinical-neuro-and-scientific-acoustics.md (E20-06)"
+    },
+    "e20-11": {
+      "old_id": "e19-11",
+      "old_file": "19_clinical-neuro-and-scientific-acoustics.md",
+      "new_file": "20_clinical-neuro-and-scientific-acoustics.md",
+      "zh_raw_chunk_sha256": "749dffeff75c9d75e6be6d393268c4777f2c08f6532b581a501956fb7439f1cd",
+      "en_raw_chunk_sha256": "00a99589be7952825a90bbbee09c69e51eb73a1fc5842cc8f6eafae969afc15d",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 19_clinical-neuro-and-scientific-acoustics.md (E19-11) -> 20_clinical-neuro-and-scientific-acoustics.md (E20-11)"
+    },
+    "e23-02": {
+      "old_id": "e22-02",
+      "old_file": "22_appendix-advanced-math.md",
+      "new_file": "23_appendix-advanced-math.md",
+      "zh_raw_chunk_sha256": "b3ca3a71498f56b654f7e264d9bd3e9fa2d54736c139fc1f2b997d85df3f90b8",
+      "en_raw_chunk_sha256": "701b9981af93b0743e386d27a82737f18ae1112f2f13d1f14306b78a84fbe068",
+      "reason": "Batch 5 P1-H02: unify absorbing discrete diffusion masking time \\tau -> \\tau_{\\mathrm{mask}} in E23-02"
+    },
+    "e23-04": {
+      "old_id": "e22-04",
+      "old_file": "22_appendix-advanced-math.md",
+      "new_file": "23_appendix-advanced-math.md",
+      "zh_raw_chunk_sha256": "e5f4fb2bf64c4cd4375b9d1514949c0ad17d77a34fd571a688dbf407c0b410ef",
+      "en_raw_chunk_sha256": "82a9c76a3116d1ef803ac3fd8e47e721d03fcd8cf0860801970d4975f9289512",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 22_appendix-advanced-math.md (E22-04) -> 23_appendix-advanced-math.md (E23-04)"
+    },
+    "e23-05": {
+      "old_id": "e22-05",
+      "old_file": "22_appendix-advanced-math.md",
+      "new_file": "23_appendix-advanced-math.md",
+      "zh_raw_chunk_sha256": "b9e222cab436a6895899cb6b147abfaf2c4553ad7adbf86a7fd6cb455e8c5e87",
+      "en_raw_chunk_sha256": "f5d9bb0b47cfe3fa7a0325c76f7632fbc6de6425175e390b31ea0a353ac97edb",
+      "reason": "Option C v2.5 cross-equation/CLI/chapter citation renumbering during 22_appendix-advanced-math.md (E22-05) -> 23_appendix-advanced-math.md (E23-05)"
+    }
+  },
+  "student_stubs": [
+    "codes/chapters/ch09/student/stubs.py",
+    "codes/chapters/ch11/student/stubs.py"
+  ],
+  "audio": [
+    "assets/audio/real_voice/rv_001_20.wav",
+    "assets/audio/real_voice/rv_001_50.wav",
+    "assets/audio/real_voice/rv_001_80.wav",
+    "assets/audio/real_voice/rv_002_20.wav",
+    "assets/audio/real_voice/rv_002_50.wav",
+    "assets/audio/real_voice/rv_002_80.wav",
+    "assets/audio/real_voice/rv_003_20.wav",
+    "assets/audio/real_voice/rv_003_50.wav",
+    "assets/audio/real_voice/rv_003_80.wav"
+  ],
+  "claims": [
+    "aria-prefix",
+    "cache-price",
+    "coppock-matching",
+    "gap-scope",
+    "gdpr-scope",
+    "hipaa-subjects",
+    "tau-exercise",
+    "tau-macro",
+    "twilio-clear",
+    "twilio-format"
+  ],
+  "claim_locks": {
+    "E14-08": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "1316a645ce88ce032b85cadd0f6c34d1fab8331349e7ffb0eb3b87f561c0a858",
+        "en": "37fdb42b5271d0d2fe8ca240c2750c1315aafeada8c37da125c53d3b8775e137"
+      },
+      "reading_sha256": "566e747651e4e7ccaebe9994e98777a1d914cb8e73412b5740f0a773cab296dc",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "aria-prefix": {
+      "old_document": "ch04",
+      "new_document": "ch06",
+      "text_sha256_changed": true,
+      "text_sha256": {
+        "zh": "ac8a50f1939c1bbf929dad9077e53c2138cac8f49c6308e73ee1385f1408bc5a",
+        "en": "ac8a50f1939c1bbf929dad9077e53c2138cac8f49c6308e73ee1385f1408bc5a"
+      },
+      "reading_sha256": "8c89a2a018b1e185adc5620e0ebd17cd9ce8a1ad50709525bc64df77b158d9f0",
+      "reason": "Cross-chapter reference renumbering on cited body line during ch04 -> ch06 migration"
+    },
+    "asr-dialects": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "ecda28c72e945d1b90b0ad202d9244f512ae225f5f8673d2f41317fab46dae8f",
+        "en": "af1d2c123fd340ad29a5eec7fde5ef83e7d7a3541811918b3ee9852d36bcc9ec"
+      },
+      "reading_sha256": "3f1250688e57fb9d0b9810242d0165c7370c9c4ceeb85b6513448e788f80b408",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "asr-hardware": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "e52b93d99385a2d9df87ab1bd21e3c32c273b1d296ec6a22445e518a66fc0da8",
+        "en": "f5a34341fc536e01104ee28a356b1d4a2bf9bafdd46cb15dbbefcd9c197c15dc"
+      },
+      "reading_sha256": "908b2fea15eadd0c449e261af1231137a84cab4deadf35fa284173fedc9a80a5",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "asr-mandarin": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "ecda28c72e945d1b90b0ad202d9244f512ae225f5f8673d2f41317fab46dae8f",
+        "en": "af1d2c123fd340ad29a5eec7fde5ef83e7d7a3541811918b3ee9852d36bcc9ec"
+      },
+      "reading_sha256": "4a5f1a38a88f5a965be14fe5de6b5d1c3aa561116d37d46b59594f4aaed532bc",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "audioseal-bits": {
+      "old_document": "ch17",
+      "new_document": "ch16",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "484c7a1c4a535b18407a3a931a2d25db178a24f9df22ab1652d0df6b9922bc76",
+        "en": "36a93ec3f509f8fa8076d87b9818542ff1772049504af4b6f6a98a9e923e6cd2"
+      },
+      "reading_sha256": "29392daca92231dc2049d4288a44b5df96a615a5df874facdcc0059dfbc65a2f",
+      "reason": "Option C v2.5 pure chapter document relocation (ch17 -> ch16) with unchanged text_sha256"
+    },
+    "cache-price": {
+      "old_document": "hb06",
+      "new_document": "hb06",
+      "text_sha256_changed": true,
+      "text_sha256": {
+        "zh": "88d7f1ad4acad9dfec9a0773d63d215814276c213a6a10c19ecc80f2974bb2f0",
+        "en": "74ad2bbf51b95285c59c62311b28136797fdc7aa48900d0caf158120ed58ac1d"
+      },
+      "reading_sha256": "df6fddb5387b499b066ccf08c07482a04db0a5990094d956d42d54b17f747cb4",
+      "reason": "Option C v2.5 cross-chapter citation renumbering on cited body line (hb06 -> hb06)"
+    },
+    "card-calibration": {
+      "old_document": "ch19",
+      "new_document": "ch20",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "4f6687aa139726c6d007f7b2991004e698ce9522a2d3ba957d34acc8937fd2ef",
+        "en": "60662bdfdf53a2cd58865fa1fbc1a79ecf6a00898a1951a6370484131b98255c"
+      },
+      "reading_sha256": "2fcfc6b1e9d0a410f233f9561dd1770666807722abb709b43448dda605e03e25",
+      "reason": "Option C v2.5 pure chapter document relocation (ch19 -> ch20) with unchanged text_sha256"
+    },
+    "card-table": {
+      "old_document": "ch19",
+      "new_document": "ch20",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "aeb937b62ee27e61d5c02c7f0c0b1a1a027e7dc9ae960cdd0218d4c012cf4ff6",
+        "en": "4831318ee3ea6fb6be8c69e380cad46594eeb4b44d82fee0e44cef534829967f"
+      },
+      "reading_sha256": "eaaac471ee79078e10bc2c7d26633748e94635c6850124b6452693b4c46acb2e",
+      "reason": "Option C v2.5 pure chapter document relocation (ch19 -> ch20) with unchanged text_sha256"
+    },
+    "codec-pair": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "7adadfbf3fe078746a90b7ef8b5a30be8e33e90358d04b3c5b5c9261a579d54d",
+        "en": "52a9246f79d7fcdcd06f22c2345311fc947278ce8f799c34c1c5bcbed01c28b7"
+      },
+      "reading_sha256": "ed4e86847a0f7aacbbd3723b73fa89ddd7d778a12191193e7cc3874630f3c034",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "codec-self": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "3bdf5becc90d80350b9c10c294155f594352d5eea4ab5fb6074e0e87d4435c1c",
+        "en": "718840c2f6dc969a884215ee97f6fc2580f92631ca45419c7237754fbeafc864"
+      },
+      "reading_sha256": "f2df4ab581d16da09797a23e15d6fd22251f378d72171bf73e81132f9878ea3d",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "coppock-matching": {
+      "old_document": "ch19",
+      "new_document": "ch20",
+      "text_sha256_changed": true,
+      "text_sha256": {
+        "zh": "0452ff19e5d4e5c6ea8a6d578b8a393989edb06a0003a7cd2bfd7c0839fe5db6",
+        "en": "0ed5fec07923bcc662bbb527565e279c0782bb0ac0aef462afb1f0e297f323a3"
+      },
+      "reading_sha256": "13752513795ba42a9eb07f9e796a9d08fd2737714d6c21dc30574b092f0cb3a5",
+      "reason": "Option C v2.5 cross-chapter citation renumbering on cited body line (ch19 -> ch20)"
+    },
+    "cpwer-assignment": {
+      "old_document": "ch05",
+      "new_document": "ch04",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "7093d10e918a9f6e31f5bc0c0dcb30acd7d6a9f7f3ea96802b2bf802e0754a6f",
+        "en": "7093d10e918a9f6e31f5bc0c0dcb30acd7d6a9f7f3ea96802b2bf802e0754a6f"
+      },
+      "reading_sha256": "e2eefe02b87f9ba886a1eb3786bfaedba8061225bcd3b306bdd68d120e3c07c8",
+      "reason": "Pure chapter document ID migration (ch05 -> ch04) with identical zh/en text_sha256"
+    },
+    "daily-denominator": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "e7c813b5719780ea6d602f1c0d6fc154a60125bc2b2d705733b2d2f69d55f1ff",
+        "en": "d1ced0d3a5d4650a64e1b483913296681559b293628a8fd23a3f6785540ca034"
+      },
+      "reading_sha256": "994866c5fa71e3ca50a6d1ceb6007e4a0e305a0cbcb047d7e2674990b4a1afd3",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "desync": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "3ce8e57372d54e044199028d1a068e1751e4ac227e42ee34b23477354cf13435",
+        "en": "2b2e64f55b5d6cdff204be93f1497279835ba15c1ea65082a8a921297f50fecf"
+      },
+      "reading_sha256": "a9a37f4a4f7b88531f2f4681e18feb43f3baae9531d36e2b2a2c78b7b152aec4",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "dpo-objective": {
+      "old_document": "ch10",
+      "new_document": "ch12",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "395c89389423c5aa1415ba04dbfb53d65553813ae862563d6f63f13ffb928c0c",
+        "en": "9d57422ea31ce9bff718fc49f158c975e52a9ac77808830d58daf3dc10161300"
+      },
+      "reading_sha256": "1a721398dae3b8cc80bb4533ead33ac862b1c4695f7497bf2ae230248cef224e",
+      "reason": "Option C v2.5 pure chapter document relocation (ch10 -> ch12) with unchanged text_sha256"
+    },
+    "fdb-cascaded": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "6ed0a2d3e1fab26c013396fcc031478819f548952f44890e91b1cdad4fe43ccd",
+        "en": "9c3283abf8ecaf33c2c6d5448ccb67ee51892f88cae60bd01bdf3412fdb7a04e"
+      },
+      "reading_sha256": "546fc7918e9c92db0d2b5ff22f9554da9dcd9ba2ac71c1376f6c02a13eeccfe3",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "fdb-three-metrics": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "36129026bb69e91641269af7203c68ae8bd2da2bd85155731314d6aaa01ee748",
+        "en": "6db001c1190105d2d9354564c5457e0d55deba705afabeacea2415ed2a647950"
+      },
+      "reading_sha256": "f65f23eb51316400508b0c172ebe172592b7a3f239bb90020026cce1be03a0ff",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "fdb-turn": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "3870e5c3c50008bc56e7e114dc57079a80bf0f4c87b532e6c5b18e799626a3c4",
+        "en": "6c219333f241360525afd59e8bcad1032c06d81246d993596e0ac85d6e20c5d7"
+      },
+      "reading_sha256": "10e308395f87f0dd1808683bde30e371c8546725fe8b654f15267d1c1183acd3",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "gander-routing": {
+      "old_document": "ch12",
+      "new_document": "ch10",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "d82acdf4b5260c5f83cb717196eb07c76d6af83a14a28c83b542a03572e0f17b",
+        "en": "44583c8b263febafd1be2e9a8d0911fc310f9438a29e73bf7b3abd5ef06debe8"
+      },
+      "reading_sha256": "071d48d0c4618e2d639cbea8f444f1b3f9f7b282a15fc1951c768d175a9f5ec8",
+      "reason": "Option C v2.5 pure chapter document relocation (ch12 -> ch10) with unchanged text_sha256"
+    },
+    "gap-panel": {
+      "old_document": "ch12",
+      "new_document": "ch10",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "599e56d8d8c93c07faaa0266558fcf8bead994dc87c482c8a00c2a497cba9c59",
+        "en": "69e2fad2b8d92ebd30968a4314392e4ae0b5c71e77d5ffc2eeb4ec6e859f25b6"
+      },
+      "reading_sha256": "20649d570037652c843ff8f723899f79d1bfcec62d6c7ce311f377fca52df530",
+      "reason": "Option C v2.5 pure chapter document relocation (ch12 -> ch10) with unchanged text_sha256"
+    },
+    "gap-scope": {
+      "old_document": "ch11",
+      "new_document": "ch09",
+      "text_sha256_changed": true,
+      "text_sha256": {
+        "zh": "091c210ec525e4c947e681dcbdbdb5529e049c28245b140e49999fbf6338cc99",
+        "en": "c5736fa21fd42fc91e1d4e4248c5af7568dd4852c475d64c6f47f51a9821018d"
+      },
+      "reading_sha256": "af53ca1a00c653e543d1a0277750e5eed4a9827bc677a0168c1c0aa6c5cece44",
+      "reason": "Option C v2.5 cross-chapter citation renumbering on cited body line (ch11 -> ch09)"
+    },
+    "gb-date": {
+      "old_document": "ch17",
+      "new_document": "ch16",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "77f167eb627b81fcc9a813063bb847425d26ae96cc46b5bcfc71b693f018c494",
+        "en": "06ded4814a9a9969c40bf0fb1f40d138fcd6aa9c14afd68a16a156835656ed51"
+      },
+      "reading_sha256": "c5539c36702bedd491f80ee146cbe116b7cbd3770ceaaf77db7ee56c0dc9c56c",
+      "reason": "Option C v2.5 pure chapter document relocation (ch17 -> ch16) with unchanged text_sha256"
+    },
+    "gdpr-scope": {
+      "old_document": "ch19",
+      "new_document": "ch20",
+      "text_sha256_changed": true,
+      "text_sha256": {
+        "zh": "9101c779b1c9c55e5ead88c595e89528d650e7f94069b962c55814cecd2c5b39",
+        "en": "090b8d2c91262a3c1d8c0f4157482208f4cc86936ed0972eced4f4ccfd7c48b3"
+      },
+      "reading_sha256": "cece80dee7139a86ac9f0e0e6a712c8f9b8c5539938d6a2d53b4b3b27a826de6",
+      "reason": "Option C v2.5 cross-chapter citation renumbering on cited body line (ch19 -> ch20)"
+    },
+    "grpo-outcome": {
+      "old_document": "ch10",
+      "new_document": "ch13",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "6c4998c2e515e5c4cbf93c5710c53eab48e34017427e82499a6a73af04737554",
+        "en": "f0c3e175ce68c9ade4e94b781de17dbb3acd8d4476251381a53d927beff56a83"
+      },
+      "reading_sha256": "13d1f3f5be5c73be456a4fd5af4a24aa565f90d88568087169f79b1e94fe2d99",
+      "reason": "Option C v2.5 pure chapter document relocation (ch10 -> ch13) with unchanged text_sha256"
+    },
+    "hipaa-subjects": {
+      "old_document": "ch19",
+      "new_document": "ch20",
+      "text_sha256_changed": true,
+      "text_sha256": {
+        "zh": "9101c779b1c9c55e5ead88c595e89528d650e7f94069b962c55814cecd2c5b39",
+        "en": "090b8d2c91262a3c1d8c0f4157482208f4cc86936ed0972eced4f4ccfd7c48b3"
+      },
+      "reading_sha256": "82ac32d7d92673393222a665f71a5f1c7200464263c4adb88ac98718acb259dc",
+      "reason": "Option C v2.5 cross-chapter citation renumbering on cited body line (ch19 -> ch20)"
+    },
+    "listening": {
+      "old_document": "ch13",
+      "new_document": "ch14",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "fdc3dfd3ab21bf50f623ea51f69d0771e6ea791a876b892b76264514462e0e38",
+        "en": "4f09d6e0376a7d6218d2b95a3a3d1a16c701c3fc30e754e864528716d5055e06"
+      },
+      "reading_sha256": "30f4234b64c9fa7ff48275fb51518599888e82be73a5d594ac89bdcd8087f3ff",
+      "reason": "Option C v2.5 pure chapter document relocation (ch13 -> ch14) with unchanged text_sha256"
+    },
+    "littlejohn-budget": {
+      "old_document": "ch19",
+      "new_document": "ch20",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "8ff7e5229a734d172856d42b5ac4ca4d9465ed524de2d8ce0d4bfdfa1be30452",
+        "en": "7cf2cdfa5f0a5070e6f40a75feb17769b9ffc95b5d1e2ae5aacedcb3f6673770"
+      },
+      "reading_sha256": "b239179ecea5e44833b84581036f8cad7fa8f4a863a34fdefd1cc628f57ead40",
+      "reason": "Option C v2.5 pure chapter document relocation (ch19 -> ch20) with unchanged text_sha256"
+    },
+    "littlejohn-step": {
+      "old_document": "ch19",
+      "new_document": "ch20",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "2e3466815ebfa8872a658a3902714791cc5635edeb24ad56d1f527e05996ae89",
+        "en": "15151db476b7cf8a451d38722674b6661012e345a7799ef6f79dbbb705870f1b"
+      },
+      "reading_sha256": "fcec0508a02dcb5794c780aa8cce3473a472b0aa3746ac7998728bc07a817429",
+      "reason": "Option C v2.5 pure chapter document relocation (ch19 -> ch20) with unchanged text_sha256"
+    },
+    "marvel-input": {
+      "old_document": "ch19",
+      "new_document": "ch20",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "b2d27a597b4decfda303ba2e44ccd35bb087d4f9aa3cca208ac45326aa9c13e9",
+        "en": "eaed601d7b636a51c00c690c0507124025a736e1d19b5cd0193b140e373d812c"
+      },
+      "reading_sha256": "641202d48d551f476faf4a57327beba9a8d522aba3dd8d57b81de63d4630a566",
+      "reason": "Option C v2.5 pure chapter document relocation (ch19 -> ch20) with unchanged text_sha256"
+    },
+    "moshi-delay": {
+      "old_document": "ch11",
+      "new_document": "ch09",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "7c1dca5b86375c088c61acb0417cf9c2e2943fec3312d505741e114324916545",
+        "en": "c2559af3be0fa42b4a620a23edb1b500fd1b7b4f94863b73d61a9e313fb26efd"
+      },
+      "reading_sha256": "adf0aa02ff7fa09742c58b68be099d4d5e6a597a8d30c1f23f0a79e40cabed39",
+      "reason": "Option C v2.5 pure chapter document relocation (ch11 -> ch09) with unchanged text_sha256"
+    },
+    "musicgen-delay": {
+      "old_document": "ch04",
+      "new_document": "ch06",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "d46cca3d789ba42fd4c5d28689af2a93479fd5e5b99a16e2de677aed6781ea7b",
+        "en": "5f9d45df08381e998758544a4412de222e2dc2168b23f2a2fb97d3f7fb0e5817"
+      },
+      "reading_sha256": "3bde857b5dafe7f372124baf89ec73a1154b12b6447ef1a5e39e5084c1cbfa1e",
+      "reason": "Pure chapter document ID migration (ch04 -> ch06) with identical zh/en text_sha256"
+    },
+    "omni-audio": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "e674037fc8e001ea13e924a2aad014829637d9e85f8f55e2ad90bd48eddefd4f",
+        "en": "25b47559e9e66d09d0d8dd8078663566540c0d7950f22fc8483ae5fbe225f9dc"
+      },
+      "reading_sha256": "a61de8e030dac50fdc58e992c9a33b5b403e74d159e5d90e8473ffaf58d218f5",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "omni-latency": {
+      "old_document": "ch04",
+      "new_document": "ch06",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "74d8515a3c8ab1a0226bee62d164b810c0529dc05289e484268833dbe5330665",
+        "en": "c6a45fce909beee4997070487ba946bbecacf1dbe6df255f3e89445ddff77f33"
+      },
+      "reading_sha256": "682e2e8a827a1507e6a01e1316f798795a8311d44f4176569ae3f4c89a6b4a1d",
+      "reason": "Pure chapter document ID migration (ch04 -> ch06) with identical zh/en text_sha256"
+    },
+    "opus-rate": {
+      "old_document": "ch12",
+      "new_document": "ch10",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "9e956e122e60d24e1adc419c775f791f7a8c73ae769fb48abb6c927e2237b25f",
+        "en": "fe6fc12f7f0ebcb8da6c5ef5438fa9f334f317d7a274592526edfcddb91a51da"
+      },
+      "reading_sha256": "abc5f46e06595a159c676f44e56707cd2c30388959e0262b248a718a33e55199",
+      "reason": "Option C v2.5 pure chapter document relocation (ch12 -> ch10) with unchanged text_sha256"
+    },
+    "pccp-scope": {
+      "old_document": "ch19",
+      "new_document": "ch20",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "9cc74f4437767d3384d811dadc017ef616cccee67e5dbb386f8bea5d347965d0",
+        "en": "157238fed0c0c53d8cd6802e8f567fedaa4f6ad9e70821edd6f3d5e12db1ddf7"
+      },
+      "reading_sha256": "1ea33ea5f0a09e945f5cf7fd143fa4f59b60eaf1809ce4349687bd284dc8e315",
+      "reason": "Option C v2.5 pure chapter document relocation (ch19 -> ch20) with unchanged text_sha256"
+    },
+    "qwen-video-mme": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "ed459498aea3e57b0bf902d0fb05b014a42d696bc33ecb3feddfa5ac2bbe0f97",
+        "en": "ed2fcd398648ed50f9a0945421d78d73b7dbcae992a6d41db7c68cd80ea46087"
+      },
+      "reading_sha256": "6aefb9c8255b6c1fd8f3e4f5fe25c9334c762e566aad2275fd49e5f6e92ce19f",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "qwen-worldsense": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "ed459498aea3e57b0bf902d0fb05b014a42d696bc33ecb3feddfa5ac2bbe0f97",
+        "en": "ed2fcd398648ed50f9a0945421d78d73b7dbcae992a6d41db7c68cd80ea46087"
+      },
+      "reading_sha256": "ca7940a37a0554b20a5fdd17aa2e3b8599db381b430358db748699cc7663d14e",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "ravdess": {
+      "old_document": "ch13",
+      "new_document": "ch14",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "91855545984f3ad2533aab9c36900a1d17afa58afcd6663f8b4fb180e8d3a4f0",
+        "en": "4112e0a3d62709395a6e5b567e495a207b3248bd6034964a9138c42611b2dc70"
+      },
+      "reading_sha256": "0b47e5d8c0f6c513a9b17490248a036936ffb171b18ea49d6acbb791222079e9",
+      "reason": "Option C v2.5 pure chapter document relocation (ch13 -> ch14) with unchanged text_sha256"
+    },
+    "rt-25-turns": {
+      "old_document": "ch12",
+      "new_document": "ch10",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "91031fd0f5348769e5903fb7c8dfaeef47528d24b2a8ab059767419c627b3d44",
+        "en": "f5e216b630e066f8301a1a06499573fd186e778eaa5270e91e56400e0380ba05"
+      },
+      "reading_sha256": "459e768cf8dc6247bbbf22125cfbe8a3cd45b720ac6ae474196b21fab9fc810e",
+      "reason": "Option C v2.5 pure chapter document relocation (ch12 -> ch10) with unchanged text_sha256"
+    },
+    "rt-cap": {
+      "old_document": "ch12",
+      "new_document": "ch10",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "28d51ac7fb1b557919f11132e746845a7666f0240caf8e37daeb20b6597bf1fb",
+        "en": "177ab098c742ad954877bb6ee51112990751c305e0d012ffaa3e7753de7e0bde"
+      },
+      "reading_sha256": "449a59787d76f21473e1411941939a571076bfbc3f27d9ae144ac5036514b9b3",
+      "reason": "Option C v2.5 pure chapter document relocation (ch12 -> ch10) with unchanged text_sha256"
+    },
+    "rt-hit": {
+      "old_document": "ch12",
+      "new_document": "ch10",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "00b2099631da56e34eccaa644800b7382bc22316f7718d9936ce9cf67fa4048c",
+        "en": "8a984060feadb52e6f3214d3a509a9b8a9f58b5c299a11359eacca1e7440c861"
+      },
+      "reading_sha256": "11cad51e4a799edae86fcf96b2730d4d0cd19f6d8a1314ccb3e3bfe2385223e3",
+      "reason": "Option C v2.5 pure chapter document relocation (ch12 -> ch10) with unchanged text_sha256"
+    },
+    "rt-rates": {
+      "old_document": "ch12",
+      "new_document": "ch10",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "e9092e68210f7507172c91bdf2c5a56f66ae0f5212851218f97fb35a09eec3b9",
+        "en": "04b7f3c1bc82e6e61b0266df662f1ee9e38da85c19314c1af94b31432c8c72c3"
+      },
+      "reading_sha256": "2d0932e8442aebbf406af0b19cb86072dd695ac905339e2483c64745909f8619",
+      "reason": "Option C v2.5 pure chapter document relocation (ch12 -> ch10) with unchanged text_sha256"
+    },
+    "rt-truncate": {
+      "old_document": "ch12",
+      "new_document": "ch10",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "a78a3a80298c503fc49e27a820b52b1803e8c248b21c0db4022da15c527282d8",
+        "en": "747c1c9dacceed59b1fb9833480fced35bbb58fd22d083a0d5f0c21aff739f4c"
+      },
+      "reading_sha256": "af1606924882c59a4ad67f646b490f59256495142d3603d6c7c1536957b7ba5c",
+      "reason": "Option C v2.5 pure chapter document relocation (ch12 -> ch10) with unchanged text_sha256"
+    },
+    "rtp-dtmf": {
+      "old_document": "ch12",
+      "new_document": "ch10",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "c0b938ecf60c8f7a26204e959fcb818a74e0f263c8182b8c919326993b653cfc",
+        "en": "335bb1098f5006d1e615f7e48151092d094ec9521b7f212d9e806151b69999f7"
+      },
+      "reading_sha256": "a93713668d8e87de41da4a1f005817892c9d3f714ac24bc381f40e6bd091a61b",
+      "reason": "Option C v2.5 pure chapter document relocation (ch12 -> ch10) with unchanged text_sha256"
+    },
+    "rtp-pcm": {
+      "old_document": "ch12",
+      "new_document": "ch10",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "c5b4cd73a1c7479bfcdbc2bbd10cdc0cd45fbbb9fc6f1bc5a6ee08c9a7622b0a",
+        "en": "ec951ab9cf3c6c713513af8afd47ae0a3557ea959bbdf6d85a78c56dd4143107"
+      },
+      "reading_sha256": "7c0a17ec5de8262d430fff6a4adc33bdf066756827575fb3ce6f84265aaa7580",
+      "reason": "Option C v2.5 pure chapter document relocation (ch12 -> ch10) with unchanged text_sha256"
+    },
+    "selection-s1": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "4bf38e16439f36ec8241353dcc657e9a69c60e3dba07f34cb1b83137b9424851",
+        "en": "ede7b5aa94e0f6ae7ece107aad2ab6d8ea30343dcfa4b5f6b6ac332c615d35fd"
+      },
+      "reading_sha256": "4a45253ed3332056f72ebfc0ed4c56f56939d69b482bb63ec71232dfe6aea965",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "selection-s2": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "9e6c581d5bd96c2379efe7ccaef92a2905fd2c17afb2858d79979d5fc4f102dd",
+        "en": "a31a6283eb678730b6bbb159f1cc6fa2e1298fd16458996e9897f68113e817f7"
+      },
+      "reading_sha256": "409bb58647335fa736e524f3fb1251152e834995e7a101467c054d7fcc7c7096",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "song-budget": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "f927bd65f254b55f80235d7a1bc902c0d9255bd7fa494c1eb4f4815f97e1f1c0",
+        "en": "28899b619dbd9e7982b6d7051f89f1637918a1f1d8e5d44f6832b9f195953af1"
+      },
+      "reading_sha256": "0ca964600cff7ce22dd81b425f4f2264b87dae7116ee36a477c6e1173dccc6f6",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "task-latency": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "36129026bb69e91641269af7203c68ae8bd2da2bd85155731314d6aaa01ee748",
+        "en": "6db001c1190105d2d9354564c5457e0d55deba705afabeacea2415ed2a647950"
+      },
+      "reading_sha256": "8b047757f8d6ed648095e8487d05b219b48a8f63b6559b4046248f9952066330",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "tau-ava": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "0954c275629643e5777e722a54b9fb30e46db47253725be228725624a45fa0fe",
+        "en": "34011ab500cd8aafc076ba869b98df3e6130eb0f548e4a3829a95d9ef2e02c0f"
+      },
+      "reading_sha256": "804c606e351fd3041015d9a7a73cb9be0d76a643b612684f37a805f927963f89",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "tau-exercise": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": true,
+      "text_sha256": {
+        "zh": "13fdeb55fa16fd35c1c978b5f68f9cad5c68443b9a19e4a97f17fa65ef114c02",
+        "en": "11610ea12afae5f21f8c1ad72f78cf6d8eda177536260a259e97d95c6805f065"
+      },
+      "reading_sha256": "59b3287ca56f467b265c12a0447e34b8088831468648462c2951c32af2622ad8",
+      "reason": "Option C v2.5 cross-chapter citation renumbering on cited body line (ch14 -> ch15)"
+    },
+    "tau-gpt": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "4546e79474339bc8d6d42daff61ccb0485ee25d4389eabb966ee6ab2a006c8d2",
+        "en": "16cbd23c6574b1ac671706ccaff76cb5ea83da72b3a3a2626b075a7125ec0ee6"
+      },
+      "reading_sha256": "42e270fb2baf7e6497776e6a07fddb3c2dd8cfc8b40ccbc903d5da78d669f664",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "tau-livekit": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "3d47092cb07114f15b26ddf11750f276ab2df0e97259bc417c081c0c43669a94",
+        "en": "26f3d132fff83ff63723682cf4c051800e0a9038460bb80fbbb35386b4b23ee7"
+      },
+      "reading_sha256": "ae9fd65f76d26880b3415c37968b013025f824f4e28fc2c84cb5a7e884709f7c",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "tau-macro": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": true,
+      "text_sha256": {
+        "zh": "12a3b0abf1d2bce3ca5b5e204114f79d09bf80d2c8bc4419707f39e7943b0e61",
+        "en": "0df0168824fadd47e36e08fb89e2f8ba268d7087efd76d847a54c27f9e320981"
+      },
+      "reading_sha256": "cabc7f99dab349de2671eb4ec3721a6e105099962c9d0b34936aa996a5efc201",
+      "reason": "Option C v2.5 cross-chapter citation renumbering on cited body line (ch14 -> ch15)"
+    },
+    "tau-phonic": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "70211ffa103aa54dd9749eae66cc5160921422c3e2ebcf0bca02b6f821f430dc",
+        "en": "bb40c731d12a34b1f5ce0823ef2c88e7bf0538567064ff2d1038c529966ab34c"
+      },
+      "reading_sha256": "bac236e5ccbb9c8a52e8f7b08fd7c8e403be669382e9d4a7c9ba1faad29804bb",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "tau-repeat": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "2aa8b760a5e2ada39c67922c535674d49a0629b6b5a70e0e50728dc54ad93da0",
+        "en": "fac2cd46d10c32afdb82b43df5f9af09f22ae4bfff491f1c53f1466f3e8b3967"
+      },
+      "reading_sha256": "86108b494e9b1931005968e84ac7b2305404fe052da69cb520de5ab2add41b1b",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "tm-rope": {
+      "old_document": "ch04",
+      "new_document": "ch06",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "50833e1443f1044e782ccfdd851ff2e7cb688b1d56ee836deab6ca16dca92529",
+        "en": "87ab6ba5d9e05d8025de5499d63a63342f66a1427a476a1a3d1668343b951f2f"
+      },
+      "reading_sha256": "94f1d290c86f21d1d1c9f977fe3963bae505b41c1b5d119281a224b7fbe83db8",
+      "reason": "Pure chapter document ID migration (ch04 -> ch06) with identical zh/en text_sha256"
+    },
+    "tool-selection": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "d58ab550e489450ca995ac6c6903c566609fda6e8ab77be2103ceb93f9f00f1f",
+        "en": "f1141aa4096a8d5fe4410eb087ed27910b0fc23737392f22b12a91be6761b783"
+      },
+      "reading_sha256": "9c0709afb0cd06fba3026c06c879aebd7849b68243e1ae5e407527700c49fd53",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "tts-packet": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "144b93375833b48a78eeabdaf5e4c5d1e8546bf06862dc7a936d68ef8357f1bb",
+        "en": "82062315582adc143b0a1011ac5de9642359a0c97f40e66aa53531717fa9bb2e"
+      },
+      "reading_sha256": "6c64d27f345286dd1e51da36d3464962ebf0da115d46ee75fb8243497ca5179a",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "twilio-clear": {
+      "old_document": "ch12",
+      "new_document": "ch10",
+      "text_sha256_changed": true,
+      "text_sha256": {
+        "zh": "1f5398f01dc905ce27c1e2efe07c4369dac502278d856a977fd19a1a764f77c4",
+        "en": "a3f23e17b1f81a6f98a7704d5d64b8e917e5cce871318b1666a0aefd1f102349"
+      },
+      "reading_sha256": "872559e34fd9581a046ee17eb617dbb072ebecbcf3cf4a9fc1b220f7110ae54a",
+      "reason": "Option C v2.5 cross-chapter citation renumbering on cited body line (ch12 -> ch10)"
+    },
+    "twilio-format": {
+      "old_document": "ch12",
+      "new_document": "ch10",
+      "text_sha256_changed": true,
+      "text_sha256": {
+        "zh": "a5be3ac53e0d21c6d2bb43098806878c898d42671a0a2409021c6b3330601aee",
+        "en": "49a03016b55f7499cc89e551a9189d727e33572d2a3248aa4d2a55bfebbf83f4"
+      },
+      "reading_sha256": "53c412b0b60652572d56b87e6d74a1eed79284a71de89d8ebd8d49a6f0b9d5b3",
+      "reason": "Option C v2.5 cross-chapter citation renumbering on cited body line (ch12 -> ch10)"
+    },
+    "vap-discrete": {
+      "old_document": "ch11",
+      "new_document": "ch09",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "f53e8e5360a0ae2c5fff3ae17fb04be33ecb074150a18831217ebf1a6a3dcade",
+        "en": "d3a2a8857672bf8ebacef9b9c84d07b1d8ec6b35e091a99962d4e6298fbad92b"
+      },
+      "reading_sha256": "623f01fd85fdb39b8e3ee2a3285b9cda58f6ce72702b77488f95682249dc3ed5",
+      "reason": "Option C v2.5 pure chapter document relocation (ch11 -> ch09) with unchanged text_sha256"
+    },
+    "vap-shift": {
+      "old_document": "ch11",
+      "new_document": "ch09",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "242a8dd18cc02d55db72cefe054e0e72e122d5cd1b026c8c164a4ac2d313eddf",
+        "en": "c81248020ed3c6a377ce8bb16c150b9297810a96bab7919028a2e8d5546f3e8f"
+      },
+      "reading_sha256": "8b685f1fdf30ed360795f402351cbf9b086a57ad3d3a344b0428804572f924ff",
+      "reason": "Option C v2.5 pure chapter document relocation (ch11 -> ch09) with unchanged text_sha256"
+    },
+    "video-mme": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "fb91262f4ae6e420c6998dc027749b9fb1c36835561b92b3f952812232823a37",
+        "en": "35caf9b9d86af98f988bdb435c4dbe9fc623a06fb4066549f81a2f0a5841dfa2"
+      },
+      "reading_sha256": "80a926296d2401b93f4582e0f0f62971c16465bbfe0f432b45f5a10c2bdd3d54",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "watermark-scope": {
+      "old_document": "ch14",
+      "new_document": "ch15",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "e3d57973d8889572ec45fdd434b569d69e9d24a3b50208411fc683bf02287127",
+        "en": "881b4f6c72740c9673270464625e8df78533156b66ba9bf3dbe1c8e93b7b5f5c"
+      },
+      "reading_sha256": "4a020e1439e1a2515553c140a07b914c8fda906a0878c3617f95ec02deee3457",
+      "reason": "Option C v2.5 pure chapter document relocation (ch14 -> ch15) with unchanged text_sha256"
+    },
+    "whisper-training": {
+      "old_document": "ch05",
+      "new_document": "ch04",
+      "text_sha256_changed": false,
+      "text_sha256": {
+        "zh": "069c890eba789e69ff373a4e7cc16cc889ac3db2a660244ad50624c4875c1343",
+        "en": "95f29e85ad29d74b0699e31942ed1aeeb57c4fa97bd99dda2f2f4b5afa9163d6"
+      },
+      "reading_sha256": "c79857d08f5208e638e1113d3558fc284f15d081092dc0fbdc775e1df5116d3a",
+      "reason": "Pure chapter document ID migration (ch05 -> ch04) with identical zh/en text_sha256"
+    }
+  },
+  "paper_readings": [
+    "2005.01387v3",
+    "2012.09841v3",
+    "2405.00233v2",
+    "2412.10117v3",
+    "2501.13306v2",
+    "2502.14786v1",
+    "2503.01710v1",
+    "2503.11197v4",
+    "2504.18425v1",
+    "2505.17589v2",
+    "2507.02915v2",
+    "2507.13264v1",
+    "2509.23238v3",
+    "2509.26542v1",
+    "2511.05516v1",
+    "2511.09682v1",
+    "2512.14865v1",
+    "2601.05543v2",
+    "2601.11846v1",
+    "2602.11298v3",
+    "2602.23765v2",
+    "2604.10708v2",
+    "2604.10905v1",
+    "2604.18187v1",
+    "2609.30798v2"
+  ],
+  "paper_locks": [
+    {
+      "index": 30,
+      "reference": "2005.01387v3",
+      "old_zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:308",
+      "new_zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:308",
+      "old_en": "codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md:308",
+      "new_en": "codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md:308",
+      "reading_sha256": "d3f402d1967deade8e696e97b5f91e11c1dc4292737345fc8881bfb75b0e84aa",
+      "reason": "Option C v2.5 cross-chapter/section/exercise citation renumbering (codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:308 -> codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:308)"
+    },
+    {
+      "index": 52,
+      "reference": "2012.09841v3",
+      "old_zh": "chapters/03_neural-codecs-tokenizers.md:84",
+      "new_zh": "chapters/03_neural-codecs-tokenizers.md:84",
+      "old_en": "chapters_en/03_neural-codecs-tokenizers.md:85",
+      "new_en": "chapters_en/03_neural-codecs-tokenizers.md:85",
+      "reading_sha256": "d4f347618b765c3e791cfc88e6e94378f3dd966fea464648dc8f464be3036004",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 268,
+      "reference": "2405.00233v2",
+      "old_zh": "chapters/03_neural-codecs-tokenizers.md:501",
+      "new_zh": "chapters/03_neural-codecs-tokenizers.md:501",
+      "old_en": "chapters_en/03_neural-codecs-tokenizers.md:491",
+      "new_en": "chapters_en/03_neural-codecs-tokenizers.md:491",
+      "reading_sha256": "0d0615e8f154d81b1a8c88b03c939585b6dffa53ec60f5985e14d0dc47d17a9e",
+      "reason": "Option C v2.5 cross-chapter/section/exercise citation renumbering (chapters/03_neural-codecs-tokenizers.md:501 -> chapters/03_neural-codecs-tokenizers.md:501)"
+    },
+    {
+      "index": 432,
+      "reference": "2412.10117v3",
+      "old_zh": "chapters/03_neural-codecs-tokenizers.md:499",
+      "new_zh": "chapters/03_neural-codecs-tokenizers.md:499",
+      "old_en": "chapters_en/03_neural-codecs-tokenizers.md:489",
+      "new_en": "chapters_en/03_neural-codecs-tokenizers.md:489",
+      "reading_sha256": "2408f6d317efececf056004d0f90b8d8d3ea78a603f6ac5a186e822aef555be1",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 446,
+      "reference": "2501.13306v2",
+      "old_zh": "chapters/07_audio-understanding-reasoning.md:339",
+      "new_zh": "chapters/07_audio-understanding-reasoning.md:339",
+      "old_en": "chapters_en/07_audio-understanding-reasoning.md:332",
+      "new_en": "chapters_en/07_audio-understanding-reasoning.md:332",
+      "reading_sha256": "f5dbb638e45278a970813d25d22bfcf3bdb409c22b74ed7b5bde2d0b87cb07b8",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 476,
+      "reference": "2502.14786v1",
+      "old_zh": "chapters/02_acoustic-frontends-ssl.md:760",
+      "new_zh": "chapters/02_acoustic-frontends-ssl.md:760",
+      "old_en": "chapters_en/02_acoustic-frontends-ssl.md:743",
+      "new_en": "chapters_en/02_acoustic-frontends-ssl.md:743",
+      "reading_sha256": "7522c4a1fb4fc9f749ccb3feaa703b8af9975a428418d10fb30ae07df62e07e1",
+      "reason": "Option C v2.5 cross-chapter/section/exercise citation renumbering (chapters/02_acoustic-frontends-ssl.md:760 -> chapters/02_acoustic-frontends-ssl.md:760)"
+    },
+    {
+      "index": 487,
+      "reference": "2503.01710v1",
+      "old_zh": "chapters/03_neural-codecs-tokenizers.md:501",
+      "new_zh": "chapters/03_neural-codecs-tokenizers.md:501",
+      "old_en": "chapters_en/03_neural-codecs-tokenizers.md:491",
+      "new_en": "chapters_en/03_neural-codecs-tokenizers.md:491",
+      "reading_sha256": "0cb9343c0b43c4fd8d8ba18a809bec78b829c9eb78b14a0b8dd17156a3fb99e9",
+      "reason": "Option C v2.5 cross-chapter/section/exercise citation renumbering (chapters/03_neural-codecs-tokenizers.md:501 -> chapters/03_neural-codecs-tokenizers.md:501)"
+    },
+    {
+      "index": 498,
+      "reference": "2503.11197v4",
+      "old_zh": "chapters/07_audio-understanding-reasoning.md:421",
+      "new_zh": "chapters/07_audio-understanding-reasoning.md:421",
+      "old_en": "chapters_en/07_audio-understanding-reasoning.md:414",
+      "new_en": "chapters_en/07_audio-understanding-reasoning.md:414",
+      "reading_sha256": "f09c7507c56236cc40e61ad506c866bc2d0873c5678c61b25567adc8d78e5d57",
+      "reason": "Option C v2.5 cross-chapter/section/exercise citation renumbering (chapters/07_audio-understanding-reasoning.md:421 -> chapters/07_audio-understanding-reasoning.md:421)"
+    },
+    {
+      "index": 518,
+      "reference": "2504.18425v1",
+      "old_zh": "chapters/03_neural-codecs-tokenizers.md:499",
+      "new_zh": "chapters/03_neural-codecs-tokenizers.md:499",
+      "old_en": "chapters_en/03_neural-codecs-tokenizers.md:489",
+      "new_en": "chapters_en/03_neural-codecs-tokenizers.md:489",
+      "reading_sha256": "8c6f9669004e23a3d471dc38dffd5ac58a25e128b22cea105e69d0ed9fab956c",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 549,
+      "reference": "2505.17589v2",
+      "old_zh": "chapters/03_neural-codecs-tokenizers.md:499",
+      "new_zh": "chapters/03_neural-codecs-tokenizers.md:499",
+      "old_en": "chapters_en/03_neural-codecs-tokenizers.md:489",
+      "new_en": "chapters_en/03_neural-codecs-tokenizers.md:489",
+      "reading_sha256": "3d5a139472914ad133013a2b44ea69771af78beb4321656af95e7c362228e12b",
+      "reason": "Cross-chapter/section/exercise number updated on cited line during Part II 05->04 / 06->05 / 04->06 reorder"
+    },
+    {
+      "index": 592,
+      "reference": "2507.02915v2",
+      "old_zh": "chapters/02_acoustic-frontends-ssl.md:556",
+      "new_zh": "chapters/02_acoustic-frontends-ssl.md:556",
+      "old_en": "chapters_en/02_acoustic-frontends-ssl.md:549",
+      "new_en": "chapters_en/02_acoustic-frontends-ssl.md:549",
+      "reading_sha256": "985635a148ec576c0a8aaf850b3b33522832427fa17fe556635af27f2001577d",
+      "reason": "Option C v2.5 cross-chapter/section/exercise citation renumbering (chapters/02_acoustic-frontends-ssl.md:556 -> chapters/02_acoustic-frontends-ssl.md:556)"
+    },
+    {
+      "index": 599,
+      "reference": "2507.13264v1",
+      "old_zh": "chapters/02_acoustic-frontends-ssl.md:355",
+      "new_zh": "chapters/02_acoustic-frontends-ssl.md:355",
+      "old_en": "chapters_en/02_acoustic-frontends-ssl.md:354",
+      "new_en": "chapters_en/02_acoustic-frontends-ssl.md:354",
+      "reading_sha256": "5aa9f42a3fda97dbbdda2e66ac67d2766e7789c483fbc19a7a81cb3f43c2b470",
+      "reason": "Batch 5 prose/symbol/walkthrough refinement on stationary citation line"
+    },
+    {
+      "index": 645,
+      "reference": "2509.23238v3",
+      "old_zh": "chapters/02_acoustic-frontends-ssl.md:556",
+      "new_zh": "chapters/02_acoustic-frontends-ssl.md:556",
+      "old_en": "chapters_en/02_acoustic-frontends-ssl.md:549",
+      "new_en": "chapters_en/02_acoustic-frontends-ssl.md:549",
+      "reading_sha256": "e15ea371d7cf10ec7358f6f4889d20ab2b2b44872d55d403d7196328983a17e0",
+      "reason": "Option C v2.5 cross-chapter/section/exercise citation renumbering (chapters/02_acoustic-frontends-ssl.md:556 -> chapters/02_acoustic-frontends-ssl.md:556)"
+    },
+    {
+      "index": 648,
+      "reference": "2509.26542v1",
+      "old_zh": "chapters/01_problem-definition.md:445",
+      "new_zh": "chapters/01_problem-definition.md:445",
+      "old_en": "chapters_en/01_problem-definition.md:445",
+      "new_en": "chapters_en/01_problem-definition.md:445",
+      "reading_sha256": "bb9a6fd35c6db9cc27e8edcbfed347ec60d0ec45be33202a0240a7e2ba6fc59c",
+      "reason": "Batch 5 prose/symbol/walkthrough refinement on stationary citation line"
+    },
+    {
+      "index": 675,
+      "reference": "2511.05516v1",
+      "old_zh": "chapters/03_neural-codecs-tokenizers.md:501",
+      "new_zh": "chapters/03_neural-codecs-tokenizers.md:501",
+      "old_en": "chapters_en/03_neural-codecs-tokenizers.md:491",
+      "new_en": "chapters_en/03_neural-codecs-tokenizers.md:491",
+      "reading_sha256": "a5a646af4da258627319b18d66876a755fc37eb00b68b985f45eda9ab0730256",
+      "reason": "Option C v2.5 cross-chapter/section/exercise citation renumbering (chapters/03_neural-codecs-tokenizers.md:501 -> chapters/03_neural-codecs-tokenizers.md:501)"
+    },
+    {
+      "index": 677,
+      "reference": "2511.09682v1",
+      "old_zh": "chapters/07_audio-understanding-reasoning.md:767",
+      "new_zh": "chapters/07_audio-understanding-reasoning.md:767",
+      "old_en": "chapters_en/07_audio-understanding-reasoning.md:752",
+      "new_en": "chapters_en/07_audio-understanding-reasoning.md:752",
+      "reading_sha256": "89517ffc16d132e8482fab8dbd4edce457d2a371469a2d2ea8ecbb0cbd6dbacc",
+      "reason": "Option C v2.5 cross-chapter/section/exercise citation renumbering (chapters/07_audio-understanding-reasoning.md:767 -> chapters/07_audio-understanding-reasoning.md:767)"
+    },
+    {
+      "index": 693,
+      "reference": "2512.14865v1",
+      "old_zh": "chapters/07_audio-understanding-reasoning.md:523",
+      "new_zh": "chapters/07_audio-understanding-reasoning.md:523",
+      "old_en": "chapters_en/07_audio-understanding-reasoning.md:514",
+      "new_en": "chapters_en/07_audio-understanding-reasoning.md:514",
+      "reading_sha256": "4c7d39b79e82735961e7edb7506df2aec8eebefde3dd0d499ff9f20266789c99",
+      "reason": "Option C v2.5 cross-chapter/section/exercise citation renumbering (chapters/07_audio-understanding-reasoning.md:523 -> chapters/07_audio-understanding-reasoning.md:523)"
+    },
+    {
+      "index": 703,
+      "reference": "2601.05543v2",
+      "old_zh": "chapters/01_problem-definition.md:460",
+      "new_zh": "chapters/01_problem-definition.md:460",
+      "old_en": "chapters_en/01_problem-definition.md:460",
+      "new_en": "chapters_en/01_problem-definition.md:460",
+      "reading_sha256": "394ba06789c18cb7fe38888b1c4e291369e342023d6ee81bce01d933bbe41580",
+      "reason": "Option C v2.5 cross-chapter/section/exercise citation renumbering (chapters/01_problem-definition.md:460 -> chapters/01_problem-definition.md:460)"
+    },
+    {
+      "index": 707,
+      "reference": "2601.11846v1",
+      "old_zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:308",
+      "new_zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:308",
+      "old_en": "codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md:308",
+      "new_en": "codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md:308",
+      "reading_sha256": "227cf88f5f810f13edb67cebb5072762c09c218b178abce6553e222882214bb5",
+      "reason": "Option C v2.5 cross-chapter/section/exercise citation renumbering (codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:308 -> codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:308)"
+    },
+    {
+      "index": 729,
+      "reference": "2602.11298v3",
+      "old_zh": "chapters/02_acoustic-frontends-ssl.md:355",
+      "new_zh": "chapters/02_acoustic-frontends-ssl.md:355",
+      "old_en": "chapters_en/02_acoustic-frontends-ssl.md:354",
+      "new_en": "chapters_en/02_acoustic-frontends-ssl.md:354",
+      "reading_sha256": "5b8d7e0ce0015b5cad24c7d7d0107d025d266e59db59e25aac60d0549232593e",
+      "reason": "Batch 5 prose/symbol/walkthrough refinement on stationary citation line"
+    },
+    {
+      "index": 732,
+      "reference": "2602.23765v2",
+      "old_zh": "chapters/03_neural-codecs-tokenizers.md:501",
+      "new_zh": "chapters/03_neural-codecs-tokenizers.md:501",
+      "old_en": "chapters_en/03_neural-codecs-tokenizers.md:491",
+      "new_en": "chapters_en/03_neural-codecs-tokenizers.md:491",
+      "reading_sha256": "ddced5f264d81b21aebff8c8417744305cda3e636fde84a9207d47a9010a1834",
+      "reason": "Option C v2.5 cross-chapter/section/exercise citation renumbering (chapters/03_neural-codecs-tokenizers.md:501 -> chapters/03_neural-codecs-tokenizers.md:501)"
+    },
+    {
+      "index": 751,
+      "reference": "2604.10708v2",
+      "old_zh": "chapters/08_music-sfx-av-generation.md:220",
+      "new_zh": "chapters/08_music-sfx-av-generation.md:220",
+      "old_en": "chapters_en/08_music-sfx-av-generation.md:206",
+      "new_en": "chapters_en/08_music-sfx-av-generation.md:206",
+      "reading_sha256": "d4ab6a08c0ce3cfcf43cfd4c742806335017c89daba9b9e10d00c576c8a61e26",
+      "reason": "Option C v2.5 cross-chapter/section/exercise citation renumbering (chapters/08_music-sfx-av-generation.md:220 -> chapters/08_music-sfx-av-generation.md:220)"
+    },
+    {
+      "index": 752,
+      "reference": "2604.10905v1",
+      "old_zh": "chapters/07_audio-understanding-reasoning.md:197",
+      "new_zh": "chapters/07_audio-understanding-reasoning.md:197",
+      "old_en": "chapters_en/07_audio-understanding-reasoning.md:190",
+      "new_en": "chapters_en/07_audio-understanding-reasoning.md:190",
+      "reading_sha256": "600dbaa65780eb1780d91ffe73b2d241446aa55b2f1e18af87f21a9bf7437117",
+      "reason": "Option C v2.5 cross-chapter/section/exercise citation renumbering (chapters/07_audio-understanding-reasoning.md:197 -> chapters/07_audio-understanding-reasoning.md:197)"
+    },
+    {
+      "index": 757,
+      "reference": "2604.18187v1",
+      "old_zh": "chapters/07_audio-understanding-reasoning.md:525",
+      "new_zh": "chapters/07_audio-understanding-reasoning.md:525",
+      "old_en": "chapters_en/07_audio-understanding-reasoning.md:516",
+      "new_en": "chapters_en/07_audio-understanding-reasoning.md:516",
+      "reading_sha256": "c3864a81fa2361667b83659a279a92da1446db8018abb92a6726caa0709008bf",
+      "reason": "Option C v2.5 cross-chapter/section/exercise citation renumbering (chapters/07_audio-understanding-reasoning.md:525 -> chapters/07_audio-understanding-reasoning.md:525)"
+    },
+    {
+      "index": 818,
+      "reference": "2609.30798v2",
+      "old_zh": "chapters/01_problem-definition.md:63",
+      "new_zh": "chapters/01_problem-definition.md:63",
+      "old_en": "chapters_en/01_problem-definition.md:67",
+      "new_en": "chapters_en/01_problem-definition.md:67",
+      "reading_sha256": "9432832076db26475f33fff2045997f494599ac551963ae421ea8a83b8296955",
+      "reason": "Option C v2.5 cross-chapter/section/exercise citation renumbering (chapters/01_problem-definition.md:63 -> chapters/01_problem-definition.md:63)"
+    }
+  ],
+  "added_paper_readings": [
+    "2402.02750v2",
+    "2404.00456v2",
+    "2405.16406v4"
+  ],
+  "added_paper_locks": [
+    {
+      "index": 863,
+      "reference": "2404.00456v2",
+      "zh": "chapters/14_streaming-serving-edge.md:409",
+      "en": "chapters_en/14_streaming-serving-edge.md:415",
+      "reading_sha256": "d890d99d85e4363821c2f0224d70d7deff3e20bc114e15d0b1123706fbe4183c",
+      "reason": "Batch 5 SA-03: primary-source citation for QuaRot Walsh-Hadamard outlier rotation in Ch 14 §14.3.2"
+    },
+    {
+      "index": 864,
+      "reference": "2405.16406v4",
+      "zh": "chapters/14_streaming-serving-edge.md:411",
+      "en": "chapters_en/14_streaming-serving-edge.md:417",
+      "reading_sha256": "e66bc50cbd2eb750e5dd23d4d43b320aed1c09edc9dd2ffe4ef335a895fd0dd4",
+      "reason": "Batch 5 SA-03: primary-source citation for SpinQuant Cayley Stiefel rotation learning in Ch 14 §14.3.2"
+    },
+    {
+      "index": 865,
+      "reference": "2402.02750v2",
+      "zh": "chapters/14_streaming-serving-edge.md:413",
+      "en": "chapters_en/14_streaming-serving-edge.md:419",
+      "reading_sha256": "329733dda7c77a544730d92e3cee07c36b073cf929dc52e73f6b665617276b0b",
+      "reason": "Batch 5 SA-03: primary-source citation for KIVI asymmetric per-channel Key / per-token Value 2-bit KV cache in Ch 14 §14.3.2"
+    }
+  ],
+  "catalog_readings": [
+    "D82",
+    "B12",
+    "B25",
+    "B47",
+    "B72",
+    "B84"
+  ],
+  "catalog_locks": {
+    "D82": {
+      "name": "BirdSet",
+      "old_zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:157",
+      "old_en": "codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md:157",
+      "zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:157",
+      "en": "codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md:157",
+      "old_reading_sha256": "f6603ad015b9d05b59712279d129ed3c660a6d8aaef680a8404d31cdc9efedce",
+      "reading_sha256": "8547028da7bc055a67073e44498ccec112f28f6c13cef70f2981dca0c9609c2c",
+      "reason": "Option C v2.5 HB-06 chapter-number cross-reference update on D82 (BirdSet)"
+    },
+    "B12": {
+      "name": "LALM-as-a-Judge",
+      "old_zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:206",
+      "old_en": "codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md:206",
+      "zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:206",
+      "en": "codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md:206",
+      "old_reading_sha256": "9a8d05206ba55b2322fc495c8e27573fb16d097f848bb428c7c5c54ab1d15d1a",
+      "reading_sha256": "0be72c46b788fd4200963e993f916b26905841878cd7a575b056572f749e0a18",
+      "reason": "Option C v2.5 HB-06 chapter-number cross-reference update on B12 (LALM-as-a-Judge)"
+    },
+    "B25": {
+      "name": "Speech-IFEval",
+      "old_zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:219",
+      "old_en": "codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md:219",
+      "zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:219",
+      "en": "codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md:219",
+      "old_reading_sha256": "da78771a67a2a6ffdf6cbab524dffe91e03499cbe96f6198e257bae2262f2f03",
+      "reading_sha256": "0b7d2baf6963b8f855f1c54228db0160cafcae7fadd31fcdc6def1a12c252339",
+      "reason": "Option C v2.5 HB-06 chapter-number cross-reference update on B25 (Speech-IFEval)"
+    },
+    "B47": {
+      "name": "Talking Turns",
+      "old_zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:251",
+      "old_en": "codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md:251",
+      "zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:251",
+      "en": "codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md:251",
+      "old_reading_sha256": "1db642f3e6bda37b5b3de76acbb5f771091c095eca9325fb3b7a46076857984c",
+      "reading_sha256": "342cfbf8cfe4b2b19c00999dfc916b4ee9c8ba6735d6884d3af35f59674680a3",
+      "reason": "Option C v2.5 HB-06 chapter-number cross-reference update on B47 (Talking Turns)"
+    },
+    "B72": {
+      "name": "PartialSpoof",
+      "old_zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:296",
+      "old_en": "codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md:296",
+      "zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:296",
+      "en": "codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md:296",
+      "old_reading_sha256": "f680a6655cb6dabd4ff5b188572c015cdf69ae01d835b044dc72aab2e2e0ffe5",
+      "reading_sha256": "1926cc8c6c43b07f56c85db57842fbd5176fc275481df6b716242f77ae24db30",
+      "reason": "Option C v2.5 HB-06 chapter-number cross-reference update on B72 (PartialSpoof)"
+    },
+    "B84": {
+      "name": "VoicePrivacy Challenge",
+      "old_zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:308",
+      "old_en": "codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md:308",
+      "zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:308",
+      "en": "codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md:308",
+      "old_reading_sha256": "9a2e881b377d11d2700a954d901822c611753ff122f463592b9569d801d232f3",
+      "reading_sha256": "0c91deae282c5a26cafaffd32b814c6e044f99faa83fcd486b4e810307740dd6",
+      "reason": "Option C v2.5 HB-06 chapter-number cross-reference update on B84 (VoicePrivacy Challenge)"
+    }
+  },
+  "figure_locks": {
+    "fig00_omni_overview.png": {
+      "zh_sha256": "c969310a42bdc6b6a15b6baaaa4ae26afcee1070b211d58e2f44275e491e2b7d",
+      "en_sha256": "f0428221612d2ac9141dbc307d93149423245ddec786b72e40a9b94d874cf188"
+    },
+    "fig01_ch00_sampling_aliasing.png": {
+      "zh_sha256": "931af34c08f5ea8f40d95a8e231ae831a8b36ceebe2bf5d4e951ea53a1cca7d2",
+      "en_sha256": "1794de189d3611bcdc0641543d1dc15e1d9a88a1454e4787d869dbf7d752e67a"
+    },
+    "fig02_ch00_stft_cola_mel.png": {
+      "zh_sha256": "41877aaabaa07d1520657e10b0e94eb49d30fac7fc09fee146aad899a05c3faf",
+      "en_sha256": "17ad052b439d2787c9f836cdfa91be2c4c40007ea05313c17a9f3eb143a434fd"
+    },
+    "fig03_ch00_conv_rf_scaling.png": {
+      "zh_sha256": "565432d58735956029058c03f63612ab522420ae5b57eef86938bfd3957e33d9",
+      "en_sha256": "b70c28887ca2474a5143b81144dec0b1a1486f96c66ee308ba46a8835fc38079"
+    },
+    "fig04_ch00_rope_kv_growth.png": {
+      "zh_sha256": "fcaa183fcdb6bbe24145750c4657b45d0789205fd5a5f22d0b770ad2c2d28d18",
+      "en_sha256": "38c7343fd8697aba1fa1d26821ce0316ea6deab028ee218ab66eaeb222ce47a6"
+    },
+    "fig06_ch01_rate_mismatch_ladder.png": {
+      "zh_sha256": "9b38434cf98ebd2fa584e90ce2cb54665c9b722aa875c7aed30dab1d82d62f7b",
+      "en_sha256": "147cb47426d42a98b35455a573e7454df15ab94b1f59004cdc1f89beee205d1e"
+    },
+    "fig07_ch01_context_token_explosion.png": {
+      "zh_sha256": "62f53e7c35a162738e439c24bcb44813a09d77259ef8cca5e4bfd1717c756dca",
+      "en_sha256": "735cfc39db1c6ae1e280ddb85840764e2a550197d39be863ebf67dfb27090f15"
+    },
+    "fig08_ch01_voice_tax_gap.png": {
+      "zh_sha256": "435a0fef537c68bb3fef4656addd71272c0fc3e288ebbc94ae3d5be118c9e4c3",
+      "en_sha256": "e2010223007790089def815d84bc7149821de38451126a22be1bbfa6f43cf404"
+    },
+    "fig09_ch02_htk_vs_slaney_mel.png": {
+      "zh_sha256": "d6684fba31a5a257a6d24e1223b5d3393752b8b5df57f08c24c3dc6f3c15c5bc",
+      "en_sha256": "032b738cdbd0aa003b2df731e3e8eb75b6b11324aa66f079b049e8400ee23091"
+    },
+    "fig100_concept_code2wav_vs_dit.png": {
+      "zh_sha256": "dd4fdcf1a815c80e67a13dd825c0dd967a84900c297e2583bcad0b8b48df910d",
+      "en_sha256": "4b77e22bc6498b6c810eb390d5b5fd773d72db8e077f54fac58bf5a04c59d696"
+    },
+    "fig101_concept_four_ar_patterns.png": {
+      "zh_sha256": "32d37b4687924356a779a3f3a956f4934918104577a98800f39cdafd1c23b0cb",
+      "en_sha256": "85d1f9d901291224904dc1f7568be365f75211c9042f5c7a16e485aef82a6a0d"
+    },
+    "fig102_concept_thinker_talker_qwen3.png": {
+      "zh_sha256": "3d876553211e3b108fd404865c0af541252121753ee17efd45b721c19834fbfc",
+      "en_sha256": "20cf849ec16ef0c714c399223f88c22a0057d39fd44fc00a2baf98c3c8157b93"
+    },
+    "fig103_concept_tmrope_3d_cube.png": {
+      "zh_sha256": "7d0301698ae2db16fdb193cbb611bfa827bc60de6b7cd1784c9be34ace18f86d",
+      "en_sha256": "5d9c4709c12bbd4b42fa918ebeaa9f1f815e1ceae8170942d22aa42ac0b25c45"
+    },
+    "fig104_concept_llm_asr_pipeline.png": {
+      "zh_sha256": "7d82e98282a87f1250aeb960e715a6eb37de16d3f9b8a40c194824b8da3ca457",
+      "en_sha256": "a7802b04a68b315c6e81e4d1a6e1c6636295f4a8ec80cae2b33c51dd9cd7b8ec"
+    },
+    "fig105_concept_rnnt_lattice_stabilizer.png": {
+      "zh_sha256": "a2e3b734ad5b53c7a31d128a9c5a7e1be74b083fb156b49d6105e9519aa93b16",
+      "en_sha256": "e4c5480020bfd5b8dbc7a8323d4de63984b85a5df941fce2c0c2b58c54b14382"
+    },
+    "fig106_concept_sot_pit_diarization.png": {
+      "zh_sha256": "9e41bb2b3ec752886cd0db10e9798f3bcdb7ad0ea8e269c8297011be88832a54",
+      "en_sha256": "8a23ff99a58d55db88d4102f8d938dd7005d827efbba6eef6a8824f5d4b28503"
+    },
+    "fig107_concept_ar_vs_cfm_maskgct.png": {
+      "zh_sha256": "70fb6750575370a3107cc3ad6bce534a729ece7ba9d054fe0d5e39eb0c4aebfd",
+      "en_sha256": "b9f0eb1cb367f0b668f67d45b6e36cae1eaed44cf89ccf998c9a3f2a5d6018c8"
+    },
+    "fig108_concept_pre_tts_text_hygiene.png": {
+      "zh_sha256": "91746fefbcf178d1a75355fd283588920123432c9242408d9960d012de063154",
+      "en_sha256": "9c4e6d0381ae212851cc6dcde1f3849e3910df2a60fd5a2ed0eab324c06bb583"
+    },
+    "fig109_concept_podcast_dialogue_prosody.png": {
+      "zh_sha256": "ded55e8b130bce5fbd95e896d2a96582dac24c83fdf0e74cad3d6981e1ccf7ba",
+      "en_sha256": "a845cce7d97be5554fbcbfb6bf7e7b76ba6abbb70fe618da2382406a6b0e8a84"
+    },
+    "fig10_ch02_ssl_stride_rf_compare.png": {
+      "zh_sha256": "890b723be417a2a62f0182cd14b2d5ab23fe99710d8c69368b61a775af13e6a6",
+      "en_sha256": "43ba8cd99bb01e409250b5758ad9026da9f268243767dfe8f3327012ab8be0eb"
+    },
+    "fig110_concept_lalm_caption_aqa.png": {
+      "zh_sha256": "ae7ee2cf7c86d43d95ecf223ee1389d1528c7ac361c6459fcdf9bd06ebd38eeb",
+      "en_sha256": "d428282117fae1d9b620e707de761e288dc65d240f4bde082d53d40422dec11d"
+    },
+    "fig111_concept_inverted_scaling_mgrd.png": {
+      "zh_sha256": "3262ef72d1a74e1266979c6d9baf5c8e0db1b6c8b55d5eb3f043576bccf3a0b9",
+      "en_sha256": "c3c577297c69c9b3d88082cec7293d4fd7adc747676a877908f749d073093b10"
+    },
+    "fig112_concept_audio_sae_patching.png": {
+      "zh_sha256": "1a2665bcaec40c06f0b6f9a91cd60401459f16d8f25abb3c02b6282b3f47afd3",
+      "en_sha256": "3ec2aa1819a9ae2082796df7572bd4961419ffba407a8a74aa08a6d34100b48d"
+    },
+    "fig113_concept_adaln_zero_dit.png": {
+      "zh_sha256": "e0d85315f2868b71dc169dedaa64718eed040761633b9d0d5895e942d5b55523",
+      "en_sha256": "55a33a3df93bd08530830edd6024bffcb5a8de6d4b5762437ddf010e4e5b5f24"
+    },
+    "fig114_concept_joint_av_ltx2.png": {
+      "zh_sha256": "2866166d7aa7f984846c535007a8df42a0fb75f219e085751ae2b80404610de3",
+      "en_sha256": "24d27125714c813705996e1ca9b8c268403de4c5e0628cb9f9fde24ea73d8c24"
+    },
+    "fig115_concept_sam_audio_dual_stem.png": {
+      "zh_sha256": "8dd782a75dc5269a10d27424b009506a58334778b875a7b0d07b2fddb0c0e4a6",
+      "en_sha256": "84dd63ea1b50e28f5613557fa0370915759ab5d031140a8b216a6fd0c095dccb"
+    },
+    "fig116_concept_l0_l3_duplex_levels.png": {
+      "zh_sha256": "35053490b0f473ad78f14e07d8043f493cafec0bfea248c2ae904f32399a9071",
+      "en_sha256": "5f5cdbf90e9f470a8305eb80fa95784612bf981994d1d47f127e619465406c2c"
+    },
+    "fig117_concept_moshi_minicpm_tdm.png": {
+      "zh_sha256": "aed2b89fb83360862380570fdab1d874dc5810ee299e076b0e33e06b62b8cf70",
+      "en_sha256": "a553d970ef97a6881e6a9535503623fe20cce209ac668157e8409c5ca0478160"
+    },
+    "fig118_concept_backchannel_vs_bargein.png": {
+      "zh_sha256": "c7254d5e74809948c1c6a428e89502f1017dd29de816d17437a7a8caa04c75cf",
+      "en_sha256": "1204add911fab7106124e5a0cf4dde1d573ea15a9d6de0ebf7643c65132b229b"
+    },
+    "fig119_concept_gander_dual_brain.png": {
+      "zh_sha256": "7359e949aa94ed392c2b03e06373b284ae916aaaa693b75c597d3bbd2fcd0166",
+      "en_sha256": "553a711e7a7bd16494e2e6f4a7e4bf07210582add61fb893967096e24671d99f"
+    },
+    "fig11_ch02_kmeans_purity_layers.png": {
+      "zh_sha256": "ec800e96937ec82c2a55e5d187291c066b005d4b42bd80bdd33818b2d5ae5274",
+      "en_sha256": "f86a86c11451058bf38f79e06a3135622c6334af4b4dc5fd369729e056ff3f41"
+    },
+    "fig120_concept_bargein_rollback_state.png": {
+      "zh_sha256": "aa3d1f0c17b1933db89520cffdf8315732542dbf6ad0fa091b312d3a5a529666",
+      "en_sha256": "a5bc60a125f4a8234000f7576f9c622f321dc67bf4e0904aa06d1f661d9e2a5e"
+    },
+    "fig121_concept_voice_agent_4tier_qa.png": {
+      "zh_sha256": "491fa8bd58db9e2bd832162825e5c153658700536adb675cdce973fa4a0dddb3",
+      "en_sha256": "d6a47dc5e40f47492aee94971614e1934b81a2685420e59c1cc3fdcffa9af0f3"
+    },
+    "fig122_concept_five_stage_training.png": {
+      "zh_sha256": "1f098951840b95544717dc12dda62fb060827920684a6b4500ea92bd39e0c3af",
+      "en_sha256": "8348d00d217443fc49d300a80446eb01fe264795899b611ab005efd55ff8c84e"
+    },
+    "fig123_concept_audio_rl_taxonomy.png": {
+      "zh_sha256": "0c83bd45b43489a99f19d7d02852319f5d5ce1f003b9288ea9dbb71b2b3c4fd8",
+      "en_sha256": "63c879417d7238fdea3e859a5ae39ff90df37591c8c65c1ba24876b930e13cfa"
+    },
+    "fig124_concept_duplexpo_mgrd_windows.png": {
+      "zh_sha256": "2bf3bf1c67eb5fb8afffea37173430338c3428a1a85605c5aa93bbb7349c965a",
+      "en_sha256": "afbe36947500bb47e37f3d795fa7d532b29a7146e066615ac57130251921a1a4"
+    },
+    "fig125_concept_disaggregated_serving.png": {
+      "zh_sha256": "2b4cc42e51c2d79e6e8e7fc0a83e1b2ccb5f9c807114a5b4e66159eded25859b",
+      "en_sha256": "1b37eb804b2c88860b78c88d6fc325c072344619adfca2b519d70226dc7d22be"
+    },
+    "fig126_concept_hetero_quant_3subsystems.png": {
+      "zh_sha256": "4f06f08a9d9433024da44890333504e7e50c09b991df20d841faa766c0177d73",
+      "en_sha256": "123f289cdbc22b7e7b69a34474ec1fc4f7730f618fe091865591a8c2a1c9dd0b"
+    },
+    "fig127_concept_llamacpp_omni_sliding_kv.png": {
+      "zh_sha256": "af1b25510ecccdc9059a34a039996a4403e4d3c991cb02833aaaf46cd2acf6c3",
+      "en_sha256": "72789e3405e6fec9c087fb15cd714d3a0082a8e8abaeb085b95857351d2404a0"
+    },
+    "fig128_concept_four_eval_redlines.png": {
+      "zh_sha256": "5f4c975adcdaf45a0f873e4db536f75b41ceccb4bddad2caf256f95d71fa60f6",
+      "en_sha256": "61d4df8aa577acaa47f81786965cd1ec4bf20fb7a9c82b6953f0ee10526bd226"
+    },
+    "fig129_concept_selection_decision_tree.png": {
+      "zh_sha256": "4ab9703ead2da78000cec9221002a629e74bcba1c6d7415a112cceb828760e38",
+      "en_sha256": "5f25072a57fb3476f396721d05e1af97d4b7cbef255e0723e38ac70bb6fd0a24"
+    },
+    "fig12_ch02_projector_compression.png": {
+      "zh_sha256": "74a3f6c209aacf6a62b800d363bd6f06d9740966fd6c1bee3b1bc8bcfac55edd",
+      "en_sha256": "f1684d1183bff6821ca4098ce950706877e72634f04cef9a9432861d6cd74876"
+    },
+    "fig130_concept_array_to_omni_bridge.png": {
+      "zh_sha256": "03f56a48251987face417fbce523db50237effbc7b8057bb8134c32985d560ef",
+      "en_sha256": "c3cd0e44758253d79cb9b40f3bc6ee215f0d91083c13cb28d3dea04a937d8fb6"
+    },
+    "fig131_concept_foa_so3_sing_sensing.png": {
+      "zh_sha256": "ca234e5df07514198211770796980ce2d248f8dd305473a12af86de8956f7300",
+      "en_sha256": "8980356a636dca57856a52d40487830a9e9893cfec035eedee96a552183bb456"
+    },
+    "fig132_concept_continuous_lm_calm_vibevoice.png": {
+      "zh_sha256": "7c2865ea4c1b0460e336d3dd7222225b3d09d0c991d228c1c80e1332b5b6c0a3",
+      "en_sha256": "aed75d09c857ab17192ded3efa347a5e69056179a8281aeb99e978993473fa3a"
+    },
+    "fig133_concept_discrete_diffusion_diffa.png": {
+      "zh_sha256": "4afcf3281139378311a40fff6d762d62220a0894ce1ce1f5d0522ae84d2ff5d1",
+      "en_sha256": "3997fab888615db5095aff1a59f4e235d50a0b0ca19398ea9798d456450f07b5"
+    },
+    "fig134_concept_audio_attack_defense_stack.png": {
+      "zh_sha256": "c26881963f3963db3cac5cc5fb2dc993dfe407609e94efa06d60df8fb9b82707",
+      "en_sha256": "5c400e2415e996c908188509307a6acaff1e01bea2785a2a273a23b55a799156"
+    },
+    "fig135_concept_latent_watermark_compliance.png": {
+      "zh_sha256": "3d2838fc2b3e26f1a03a8f4173be0ebd1584a058b56599f26b474ebba1a7a074",
+      "en_sha256": "b362dc811a748a1c3fb5f829defa0c35a0a31ed7ddfc175eacf275c848b0438f"
+    },
+    "fig136_concept_avatar_multiclock_sync.png": {
+      "zh_sha256": "5e5f78bfeab1390f952be7785f033d09ba788ea9da054d8bb0aff8d1dd360988",
+      "en_sha256": "0a53592ffe4d97c2d1220a78b9bcc140d1444f87f21086f1b250700ce3fc3c31"
+    },
+    "fig137_concept_voice_gui_audiovla.png": {
+      "zh_sha256": "b5ed2631d77be35b7e26f5ac000211cf9c15127eec76970045fdb7467aadbe29",
+      "en_sha256": "602c63bb48a44aca731e3f24a1491f36fd08f8b8be80da3111f882798dc3943d"
+    },
+    "fig138_concept_four_domain_shift_axes.png": {
+      "zh_sha256": "06e7a1abcf92b86b3a4e7293a8a88ca52cdaa512bdff5342a9b1fc95a2881257",
+      "en_sha256": "c1a89bc079d3b0cd2ad63fc3933e0bf3f26dad6e1639b2a64b22724756741ff6"
+    },
+    "fig139_concept_neuro_sparc_bioacoustics.png": {
+      "zh_sha256": "a975053b4764a1efc5747ba1ba6fbbbf586a2e06dda8831b30e011e9204cc657",
+      "en_sha256": "e279c36563d97325ed5af325db84e651a2b495e558ecd373ed8a27e16ecd9291"
+    },
+    "fig13_ch02_audio_encoder_rates.png": {
+      "zh_sha256": "e4e4b5c52118198def6ee175b3dd49e60f0e425f905a683bbb73be6a43a70441",
+      "en_sha256": "6799e6a4dbe9ae674ed13acc54ba62858fc5f9c15a05c685782d63af9439e4af"
+    },
+    "fig140_concept_tensor_axis_bridge.png": {
+      "zh_sha256": "3c9392bfeb2939f2d78759dc47202259307090a25f577e56f7b82bf855b026d6",
+      "en_sha256": "46d21a670eef710feb6de6340ec6cb5778128a12d5eaacaa67e9459c822758cb"
+    },
+    "fig141_concept_six_layer_triage_map.png": {
+      "zh_sha256": "d5d7f8a75fc0357f6ffb98a28bdeb0fe660c6a41b815fc1c1da2f8171081181d",
+      "en_sha256": "7a56d727dd3b14f8ade8e52766329ea79442a3a045e55b9b2fdb68e0b56bca20"
+    },
+    "fig142_concept_gate3_math_unification.png": {
+      "zh_sha256": "13935be0d283f914f4dbada7e8a0c3e0c3f3030b747155f9ec0b36598ac72c3a",
+      "en_sha256": "22f71823a1e2ec84896e144e63a0622b68af67247853d00191471c3e9245a950"
+    },
+    "fig143_concept_quickstart_tracks_map.png": {
+      "zh_sha256": "26b23fc012272b66b926b3bde9432d6cc4e405fbdea434ee548f3960327696b8",
+      "en_sha256": "ec30396c0591e5fe532a41089d9c92ae1ba7afcfc34c658bb4d500cbfa1c9ad5"
+    },
+    "fig144_concept_ctc_trellis_collapse.png": {
+      "zh_sha256": "4054f91fba13771f2ee1eff0e58b888fb5681872fda9f5fea971bd69837ece41",
+      "en_sha256": "dbcae996b1900a36e1a89ef7d5683913a99ad798f8cd55373eaf97c32312c5e3"
+    },
+    "fig145_concept_conv1d_causal_padding.png": {
+      "zh_sha256": "a6371722e8c0d1503d864b2bdfbf123783df90142088e2c8bf6a82a52ed01334",
+      "en_sha256": "9015dbe1c6c484b096fcdd0e3965d0a154ff910edc089057bdc2b6d9a1cfd102"
+    },
+    "fig146_concept_interleaved_ar_strip.png": {
+      "zh_sha256": "c187981431e2533701affa0a9d5ca9c1e1ea55ff6578be791625abbecf04b948",
+      "en_sha256": "bc448dfdfd257154664054d8a524ba48894de6973605a7ad35000e975746fbfb"
+    },
+    "fig147_concept_masked_otcfm_sway_cfg.png": {
+      "zh_sha256": "edcc59b6de6594e56013ba005a1f7d574a8841beade9428f249b85323fb616c4",
+      "en_sha256": "c1db76a37684d0190547d1856640f0228ddcb7ea4e3e9f70e931003d7d00cb01"
+    },
+    "fig148_concept_packing_block_diag_mask.png": {
+      "zh_sha256": "9ca7fc79bffdf857a0a85f337ad03efc2e7021be1af751f42d1620fbadf9b059",
+      "en_sha256": "a7e82a3ee4a4017cdf82b2551c71b0ce6f734392e82a628bd23f04064c838bf2"
+    },
+    "fig149_concept_webrtc_udp_vs_tcp_hol.png": {
+      "zh_sha256": "ccf3aa9fa3a58e8d5a5e6d9972c76f8097fe78c13f7088659adb1d179ae64c15",
+      "en_sha256": "82726fe2206a7295bc600ec79493a74154c7c8bc563b23325b4f0ffa3c6115ed"
+    },
+    "fig14_ch03_rvq_residual_decay.png": {
+      "zh_sha256": "e34302aabfc627ac98d69dc3000509e0e733823612aa62c75a62a3a9e1fd04c4",
+      "en_sha256": "1fcc1f591932fe7b17ef2f9e6976f358144887a28e0a8cce0e858a0aa00e7980"
+    },
+    "fig150_concept_aec_loop_vap_heatmap.png": {
+      "zh_sha256": "1fd651844307567f62561e1502f73caa1846e5860b44b9a2a7449454f20cec75",
+      "en_sha256": "47e9fa76dc1bab6c1008807c7d51f9e56283d72df0ad3a677c69ad8af19bca3c"
+    },
+    "fig151_concept_grpo_vs_gspo_moe_routing.png": {
+      "zh_sha256": "c00a3ef89b54e5078518933cc2a7d225bbbdc9435d7cec2d9206ffe5834d67ad",
+      "en_sha256": "2b73693a6c2c12ff03bfb4b0a365e1fd87695203783088881e348d551f190f9e"
+    },
+    "fig152_concept_hybrid_deltanet_kv_budget.png": {
+      "zh_sha256": "3621067cab5744eb09e6ecad8b3b034c272f8bec8ebe8a4d2c84f572d845c3dd",
+      "en_sha256": "75a663e14958a274fc20e7919f07739aa54c77b10f6b01ac35719b89632eb69c"
+    },
+    "fig153_concept_binaural_itd_ild_cone.png": {
+      "zh_sha256": "267fc284555e144b7938c347195687b5594215582e0b598012e89240ea848168",
+      "en_sha256": "aa6d4451cb77a6fab4deba57de915b41b6a8da24746d06b0bbcc60c22c6536ed"
+    },
+    "fig154_concept_psychoacoustic_masking_tdcf.png": {
+      "zh_sha256": "5b8f90c4e43eb3b5cd84251c9192d465dea4bdcaec3e9c70359710598c975a5d",
+      "en_sha256": "5c7543bad3b8d96a8569840f59f87876e0ada4b79532e567ee14a2f65214b71a"
+    },
+    "fig155_ch09_scaling_laws_bit_penalty.png": {
+      "zh_sha256": "502edc1c7130daa4c8437b9af04db1d2f285716e11e9486e1ea1cc6d408a1790",
+      "en_sha256": "ce69cd9fa8c05ce682010d789b03a366f4991ee75ac27ebe004aad7ff0da7521"
+    },
+    "fig156_ch09_lsh_scurve_synthetic_collapse.png": {
+      "zh_sha256": "4d29f71ac2ffbe57986fbdb48026cb6948293f55a2d8bdaab21c6de01fc176c8",
+      "en_sha256": "9e5903eb428149e40dddee4aee59fad1434e68a8bf3bda1edc6a583f2e02a052"
+    },
+    "fig157_ch10_dpo_duration_bias_simpo_kto.png": {
+      "zh_sha256": "3b63ea7dc740c77900f32ced14703a3d0874a519c3d1d2dd554da3521d8b55cd",
+      "en_sha256": "bbefd864f54cae93eb9607cb6e7f31511bfe7d62ea96cd9ea94851295b40a252"
+    },
+    "fig158_ch10_rl_gate_dapo_sapo_cispo.png": {
+      "zh_sha256": "cc331068dcbfdddac9a43d7d1f33df2de1463a1df2abfec7081143318b6a2901",
+      "en_sha256": "51bed3b8b217caa225a73622ef38109476f903da8617fc5bb1f64a43479d6b34"
+    },
+    "fig159_ch11_vad_schmitt_empty_feasible.png": {
+      "zh_sha256": "8e6002092ce28bfba3243d03970395b2a75f058a484ce3873b293ac067d0a1ae",
+      "en_sha256": "6cdb3cecb4bb54b9389a07df14f3747f1d2181c99aebad2c8e95fa9ec65a7586"
+    },
+    "fig15_ch03_codebook_collapse_vs_fsq.png": {
+      "zh_sha256": "fb2a00f43cb6d5a210d7b584b66b39951c05143c6da79f23dcdf5fc188c56672",
+      "en_sha256": "1c96710c9aacb5cf630cd880e914eca6bff1ea7ff16b51838176b3b5a08a0c84"
+    },
+    "fig160_ch14_bt_elo_ci_fad_inf.png": {
+      "zh_sha256": "8e9c893914adfe85e1241544e5b1fa00fe5947fbe0fe20225d71e3852bfcb2e7",
+      "en_sha256": "0fa826ec0219a9ef78c4d1ef6c56d40bf981edb06e47b5895f3afbc983acec21"
+    },
+    "fig161_ch07_event_counting_polyphonic_blindspot.png": {
+      "zh_sha256": "646f2580ddfaed7779b882b990cc0b0d927fb572f7e8d5e00e2fad0970a236bf",
+      "en_sha256": "7a65382be49f58fc740af667ae561661e4d6f09ad87ae2bfb35dcbcac115295c"
+    },
+    "fig162_ch15_gen_se_hallucination_urgent.png": {
+      "zh_sha256": "9f6b05f33a77ef62f566030fe91d6629d843930633584c82d8fcd98328f43d99",
+      "en_sha256": "9774dc1b0b7fc6c650984eda1a217c136d1edc1050eda28e6cd2cea8f4e216ba"
+    },
+    "fig163_ch17_mcadams_zplane_privacy_pareto.png": {
+      "zh_sha256": "4bdb88f5e052fb001b1323e339e1cea9d6ac4b7cf5c10a25c2fe21aa76e02da1",
+      "en_sha256": "72ca075ab00945e3aca0f49c7315ab22c193c33a155b7d48007e7396f282d5b3"
+    },
+    "fig164_ch18_avatar_drift_and_paradigms.png": {
+      "zh_sha256": "3be963966e8c2b73f1bb7bb20f61244d8e8b8b02a9ea4b98a6ad9c163b5f0493",
+      "en_sha256": "a9ffab0d5569fae6975b5b33c368fd94d8489d0a79c3d29856aa5968c03ed955"
+    },
+    "fig165_concept_quickstart_lab_pipeline.png": {
+      "zh_sha256": "5349b61ec7ab5e011b1b0d5c6f1adb48702129f0f79d79a60ade313957fdcc34",
+      "en_sha256": "5b628415e5cccb9323a1bceb7bb21918f5230dc4f57fdcfc33531ba1698fe85e"
+    },
+    "fig166_concept_multistream_sft_mask_antiforget.png": {
+      "zh_sha256": "d8b044af76f53388700bd592046e3262e950928ee48df358d2674fb5885c03ec",
+      "en_sha256": "0ec327c2a3ffcf932a6dcec850593c80bba25be94d0f33ac9edc3bcfd84bc0ed"
+    },
+    "fig167_concept_block_diffusion_kv_masks.png": {
+      "zh_sha256": "6f816901ae2e3eb772d39287bce08384fc4b3b4cbbb45e69abd63d70da849beb",
+      "en_sha256": "03afdb6c8200b6759d3be6c01fbf9fb15fc76ce0d475875f7e7d1adc1cb7d136"
+    },
+    "fig16_ch03_mimi_three_bitrates.png": {
+      "zh_sha256": "171ee23be8c90760d9101f5a4caed2e0f13852648c4a1c25b62be7b92972dc2b",
+      "en_sha256": "7489f8a2bfb9307e7f5d6f55934095de59d8150dd35eda2c284b9443c367bb96"
+    },
+    "fig17_ch03_codec_bitrate_pesq_pareto.png": {
+      "zh_sha256": "5d09dc9394b42bbcb78ff741a432d1747fa93c0cfd3a380100d11e67390745e9",
+      "en_sha256": "1058b17f6f39515258ce3b684950f6b99de18eecdd89dcb778e6a041ecb6d104"
+    },
+    "fig18_ch03_vocoder_streaming_ola.png": {
+      "zh_sha256": "7eed47e08a4ab4999c396eeba7ba84f2c26c1194a72937bd682229919415fba0",
+      "en_sha256": "e4ba09d7a0e64937f25389054e8ee2003d5eccbd6a0a1620b9b7b8285e9ae0e9"
+    },
+    "fig19_ch03_causal_vs_dit_latency.png": {
+      "zh_sha256": "1f4a882757ae60211b1e142504acf79e6a664175a513cc715441b4d74b073ff9",
+      "en_sha256": "794d12fb7ddb542edd934ba536eab7fbefe89b21baee59e6e6bcd2c6488687d7"
+    },
+    "fig20_ch04_delay_pattern_steps.png": {
+      "zh_sha256": "adbe12f396c2f81d1b98f51ac9df29abea96921131b3c03432bbcce73e6bdaa6",
+      "en_sha256": "805a8a6765706ef2b135b2f79e3f970c6b0f031769928dcda6468cccf63b8b15"
+    },
+    "fig21_ch04_tmrope_40ms_timeline.png": {
+      "zh_sha256": "3d9cd5f98ac7ffdfed7fcc614a0bb958b3368805678eb520c711135129a9346e",
+      "en_sha256": "c2a638d457588f1cb86769af6c308fdae22684628929c4c4695ad5c24a88d844"
+    },
+    "fig22_ch04_dual_kv_memory.png": {
+      "zh_sha256": "fda0e5a55ed700da4aeef8b3690ad953bd6ad825bb78ee476daa0ee9b13d4c3d",
+      "en_sha256": "6ba0c0bef075551c8712c37deae3a42b911fb9330799e0ef626dc7d72f551807"
+    },
+    "fig23_ch04_moe_active_params.png": {
+      "zh_sha256": "529507d01ab4071cdfdb9d658382f5e5cdc4f58b1281ab03be45922e29ca048b",
+      "en_sha256": "cb1e055c42befae59354b8e0ebd624c711ce5e89046d66e75e408bf734fd8746"
+    },
+    "fig24_ch04_omni_model_landscape.png": {
+      "zh_sha256": "8d0da742ff8fa805601f7f974dcd398a70d6d19690d9f0b0aa101305f97d0dbe",
+      "en_sha256": "ecda04bc355ed3b8ef5a5bc1492dfeab072f6620a9be0569db883dd769efe4d3"
+    },
+    "fig25_ch05_ctc_vs_aed_wer.png": {
+      "zh_sha256": "737d2b0b8ce5048f95234187148f9bff77755e887c4095d80c40d6d74df00fb9",
+      "en_sha256": "c7ce95ecf1ef847b39463d58812ca50928f0f9c006d6308fbe09bab3bbfc2b06"
+    },
+    "fig26_ch05_open_asr_frontier.png": {
+      "zh_sha256": "ab3c62d52c55a0654ef575d2a90c7381940993e39b128671d937bec4725b4878",
+      "en_sha256": "c2f2c3f64cbf9cccd56a7c56b11f183d0b667252e50051b96fcf4523e0eb5773"
+    },
+    "fig27_ch05_rnnt_streaming_latency.png": {
+      "zh_sha256": "dbba98707b3c0c494d2b897c9679dfc09ca5f08fcb1dffd010ebda53a3d11e1e",
+      "en_sha256": "225579950d712d9f2bd1892f0d9fd259397339e23558ec4ce3e4ac5ac581b82e"
+    },
+    "fig28_ch05_post_asr_stabilizer.png": {
+      "zh_sha256": "193569d8066ac648d992ce5c6a98eb41c78a495295e7774da8448b6d57389dac",
+      "en_sha256": "a58acbe87d1a1cbc6e01635b3c314188f333872a3c04882368ed7dadaecb6b6a"
+    },
+    "fig29_ch05_s2st_waitk_lagging.png": {
+      "zh_sha256": "517cd50fb20739a007172143904546b9fea37b4df578b541197889eda7f11a52",
+      "en_sha256": "6543d5fcc33cdff58f462fb157bfac3407c1467b86a4a9619bcc0dced394439e"
+    },
+    "fig30_ch06_ar_tts_entropy_loop.png": {
+      "zh_sha256": "85635ecd7b0a6ad94bbf4215c857146edd626446c85f80d992edc9c8f8ab2509",
+      "en_sha256": "2e86a73603c0947651d8409b22011dd76244893fb026f1a0cf711f4af467522d"
+    },
+    "fig31_ch06_otcfm_nfe_tradeoff.png": {
+      "zh_sha256": "9a238df83f4b1a1779f783a46cb1e84b5ad585e1d7369e28d55f47054aea418e",
+      "en_sha256": "581b17db35e628f826dc186275a3ce52a41edbbf1e529a1d5c963df31321e061"
+    },
+    "fig32_ch06_cfg_formant_overshoot.png": {
+      "zh_sha256": "c26c0ab176a37ea648f914c1849a165bdec5ba14e18bc3aab1ccbca5e3e61bdf",
+      "en_sha256": "5fd5dfc565217f25b122417cca3cd26cbc597ff2332d74b17396ca1f6014c251"
+    },
+    "fig33_ch06_seed_tts_frontier.png": {
+      "zh_sha256": "05a92d5b0619e600be59e1abeeb859f4fa41c70a87aa10a84a50fc9097b35147",
+      "en_sha256": "123843813c616cb30a65bf97cdd1e0aed92ac18e391bed07deae44265ba0d0bd"
+    },
+    "fig34_ch06_capt_gop_scoring.png": {
+      "zh_sha256": "aea4a7aedce1748059df4160d4085e31a528eca242b7d508844e8bf4d8c70adc",
+      "en_sha256": "0f6b0e2a36070c89081f9854db8ecd9273b25331b77bab92f977dc98659f8794"
+    },
+    "fig35_ch07_clap_infonce_matrix.png": {
+      "zh_sha256": "9a58e03507b72cae52027e980de1e16af1310af49e2a2a149a04ea77e5e11c52",
+      "en_sha256": "e8f60419a9f1a6b00f1900d91c2dde89cbbcd787a1bba325f601fe01f0505fe3"
+    },
+    "fig36_ch07_mmau_mmar_leaderboard.png": {
+      "zh_sha256": "96666429aa2db3ac8e7b82ae24aeef33c7306833928f5014b823f91bbb8cb34d",
+      "en_sha256": "c459b7b7b8aeda18be8b2a70aedcfb46c2ce73e9981de3b10265a20f86ebdc7a"
+    },
+    "fig37_ch07_ser_prosody_confusion.png": {
+      "zh_sha256": "2a0538422a012462f4ac9f59b3d81bdafb291a826622c57ad1c6441235e38a66",
+      "en_sha256": "6642dddbcc061270b17beacddf452528cd52cdbd7b1ba02371faf5146b55a777"
+    },
+    "fig38_ch07_audio_cot_inverted_scaling.png": {
+      "zh_sha256": "5d57ea5ea76495e3b7493ca473bb25f2267640cece3a4f75d902ba5792c642fb",
+      "en_sha256": "4f3f7e17fd1b3bd9e5eb838b3f6c862c666bf771ca3d2925e68808d557457a1a"
+    },
+    "fig39_ch07_mech_interp_probing_sae.png": {
+      "zh_sha256": "0e59e576eb4a2daa7894baea090474a6ca48c9fd202ec581281e71178e5b75ca",
+      "en_sha256": "108537d7bb51f279e9ed48b10020ff1d3f43d0b82c0cb2674e8706e403ff4734"
+    },
+    "fig40_ch08_dual_cfg_pareto.png": {
+      "zh_sha256": "1bbc1bf1e3e5070ad4608118a7b58fb51c8c114951c67599e805cbcafb30de3f",
+      "en_sha256": "51584c90fcb8ca84c8604598187e0bb6859d975eb3e6b45b72e8e92f6c0289eb"
+    },
+    "fig41_ch08_otcfm_vs_curved_dit.png": {
+      "zh_sha256": "3e9d70e8570baefed62a9db6a5a60f314e37c9713b644e703526472266b315c6",
+      "en_sha256": "6e504f513ea9e3286d8a45388ad9082ab322540be321a290505fa4ed4fb4afae"
+    },
+    "fig42_ch08_music_longform_drift.png": {
+      "zh_sha256": "116796d3708f31e46239d8328c060e47a81f9b439e5aa8ea8a191af062d0edb6",
+      "en_sha256": "5d445eb412e381ae5a01ef743b07f472b13229b45747f80a3385ea89ab331e07"
+    },
+    "fig43_ch08_av_sync_offset_curve.png": {
+      "zh_sha256": "07a53fde3a32c065bf5727b6db55b7f3fa957f11f4a54adec7bf9f5ba709c345",
+      "en_sha256": "c88088866d3d534e5855a6108cae186dfa28df3bf3072edf298c9fc651bfb038"
+    },
+    "fig44_ch08_sam_audio_stem_snr.png": {
+      "zh_sha256": "11d563b8d68152c5bb7d64290bc392efaafcf61a66d0158ff6cabdb6ccbf169e",
+      "en_sha256": "d61668c7c9765954ba01a23a2be508c928bc7d257e7dc868bf21aca826b686a4"
+    },
+    "fig45_ch09_trp_human_gap_hist.png": {
+      "zh_sha256": "6e4e40196dbb73eca26785bc2ea12dd02b642e2a15539515bb2dd0f7bbc1e168",
+      "en_sha256": "d64ce1ce577fc6000945700ac059f4499664c183d11593fd89b09634c0971cab"
+    },
+    "fig46_ch09_duplex_fsm_timeline.png": {
+      "zh_sha256": "86c2fa4edd50b45cccd0a12846bfa2245f286103f965d14af3b22345c636be60",
+      "en_sha256": "0bd84b967bb223eb9789ee27872e396e2e8e5bc4376a8ff4f1e85e19761e9355"
+    },
+    "fig47_ch09_vad_vs_eot_roc.png": {
+      "zh_sha256": "e1c5086266ef7a8e2552adaee8e4fc5f9ef51994d2222b8d85b7ed635b5c013a",
+      "en_sha256": "00dbee0b38c3922ba9ad254f8918c2f46d995cd4cfbd142581ef51d1d16887e7"
+    },
+    "fig48_ch09_personaplex_kv_prefill.png": {
+      "zh_sha256": "05ecd85fb8ab28c2f4989ee7636a0dc90e105f193e240bdda3e6a4e7e5101c2d",
+      "en_sha256": "e4abf8e6fa4992411a805f7ec038b8503fb1d7131d9da7f553ec0e516b13901a"
+    },
+    "fig49_ch09_fullduplex_bench_frontier.png": {
+      "zh_sha256": "6857df681d7a4c205ec4a16e8ee6f3e7a305308b974d6672538ea381c6b0a4fb",
+      "en_sha256": "2a0390dd8123a40837d0bf9799b941c5430399c22fa44cdbcd0d28193e7c3182"
+    },
+    "fig50_ch10_v2v_latency_waterfall.png": {
+      "zh_sha256": "fde0225dd6503132892628116e1d6924f4d3f6d5c8aea976b542d50e89594ad8",
+      "en_sha256": "0cf97a5881bdb65150544cdd40c10e9b2403b2a317d1501b215c0013b99d2bdf"
+    },
+    "fig51_ch10_plc_hfp_spectrum_loss.png": {
+      "zh_sha256": "235d793abe45cfd6d24a724fd024c0f265b0b6076ca3ea040e178b6a58ac261b",
+      "en_sha256": "2783041c6d9eff88c1506298661e3f2c11766ef51080cac2b7bace166834ee6a"
+    },
+    "fig52_ch10_quadratic_billing_curves.png": {
+      "zh_sha256": "a14e3fb31eb9c4900e6b0a98e296ddd9dc152ab5d6a929f91243e4522d1a24bc",
+      "en_sha256": "d59d2891aa07ee12193182183dcc7c7e6a7b9f7e38b6f896fb3e706e61800603"
+    },
+    "fig53_ch10_selfhost_breakeven_scale.png": {
+      "zh_sha256": "9ade847f93fd3748255672326721db83c18884bca7da51010429c4dbebc246c4",
+      "en_sha256": "54c37ce00ea99cfe4978fa5b9980922db5418efc1f5f62eb940fe11aade7618e"
+    },
+    "fig54_ch11_emilia_data_funnel.png": {
+      "zh_sha256": "7de60db7cd04ee9333c5aae97264238d7fb6fc8a7c3acc6d237ce4ad13156cb1",
+      "en_sha256": "08297a9c72a641de64713f7e8441ccb9d8b8ac65f3bb304bae4171a7012ae339"
+    },
+    "fig55_ch11_multistage_curriculum_mix.png": {
+      "zh_sha256": "5fe0eb668589bb4937ae03a7c6dd4234f4029541c42bf40527c19bb5fff073f5",
+      "en_sha256": "97b37beab2d8686be412b2f505bc58c45b4ced5bac76fc0fe55e6f2eaf557ec1"
+    },
+    "fig56_ch11_grpo_zero_variance_collapse.png": {
+      "zh_sha256": "da9544f5beeac9d8e3f396056dede134f53ce9ec2627eb7b0300e8a54379a97a",
+      "en_sha256": "390aaa9bf2fc999ec259b8cf26ecd586314fb14dc24dbab64efe5fa468a4cbd6"
+    },
+    "fig57_ch11_diffro_gumbel_temp.png": {
+      "zh_sha256": "693a463320615bdf3b4c6a486c9badf636a967fe345c737a2387d5af00bfa7bf",
+      "en_sha256": "72fb4430d2fc012c42f922c28aa0f7de1639ae33bfec4e201026cba2bafa567f"
+    },
+    "fig58_ch11_duplexpo_fcdr_pareto.png": {
+      "zh_sha256": "66bdf30efa632798a65a22bf1f727003514136acd93b43e005407bb88c3f3c48",
+      "en_sha256": "5695b621780bb09e68bebcfaa858b311ff3b0dc32aec48c1cbe8fdd828b37bd8"
+    },
+    "fig59_ch12_prefill_decode_roofline.png": {
+      "zh_sha256": "fca92685e69714ccc86e1212da3985fd4d7afc8cee9bd2cf1ad24e2c770bdf47",
+      "en_sha256": "960d4da65ed9ef0fc21caadfb29e847584d8d68674826b52890dbd3455a1a240"
+    },
+    "fig60_ch12_voxserve_sm_partition.png": {
+      "zh_sha256": "3fa0d1f8b79cc0c8cf9f8f937386b9fb26167c35a61fc82601226cb00c70db83",
+      "en_sha256": "e34e56000545958c84af423c11eab5b1ea6e5198399ce5f4c38f9869ec1c1c85"
+    },
+    "fig61_ch12_hetero_quant_tmimi.png": {
+      "zh_sha256": "1d9bfeb589377b83ac389f80823a2c1a1c1b07954a4d9154abbd701ce52fdd26",
+      "en_sha256": "a2d1a545c62466f752f1ff035f4119efa9c689f47f45775b905d267f1a88f90b"
+    },
+    "fig62_ch12_fewstep_distill_nfe.png": {
+      "zh_sha256": "497d2b983fd49c4affa0fe53e9aecb90630898c321ae807e1a7df294f3b34414",
+      "en_sha256": "5f8a54e97a3659b641111f8279cd1c570bb7b3df1c09429cc8dbe5e0188a52ab"
+    },
+    "fig63_ch12_dynamic_token_pruning.png": {
+      "zh_sha256": "d08f0c604a79c5c9ac2979d8f143728d59836c73afdbe68d7c593619728d16df",
+      "en_sha256": "24204c42b77262db494f45f1128d7f4fdc77ed4c1faacc17a3cdb0b55e869f39"
+    },
+    "fig64_ch12_edge_llamacpp_ram_latency.png": {
+      "zh_sha256": "09c4fbe90aa1c18960def6c0bdeaa9a066bd5af01d94f4cf2c9802a548a42e7f",
+      "en_sha256": "1ee127c7bb95c194aab85b4c0411dcad9b32f7cd81298a5602e31201d78d5852"
+    },
+    "fig65_ch13_wer_normalizer_bias.png": {
+      "zh_sha256": "ab687a6c679b490960e207ae9f079f79942ff3d511cd1fbedfc99bf2da0d42f5",
+      "en_sha256": "69358a6f7bc4733c4802bf37c46522c7200c7535f39bfde3a73d213c9394face"
+    },
+    "fig66_ch13_proxy_vs_human_mos.png": {
+      "zh_sha256": "708e4a352ff23be269596432ecde75a9c651d58cd9d0d73baff734247155fabb",
+      "en_sha256": "6a8e08a31c7e1bd221c99212bbdfda47cc879d23c7be96b980ea4c67163469f6"
+    },
+    "fig67_ch13_sota_pareto_2026_12.png": {
+      "zh_sha256": "addfe3c628fb858231bdcf655d3b9a95643868ca61d6c9bb46f97ea2cf494e76",
+      "en_sha256": "22a015f8b40d162966ddab4b3c20144cb24821f69b87b10c1ed9c3e4678f68ad"
+    },
+    "fig68_ch13_license_4layer_risk.png": {
+      "zh_sha256": "d7be369430639951f977151f6b70ea0eec705724dc9b69e79c86c7e8ba0ef208",
+      "en_sha256": "6c07aaae4bfa672ef0f70114cb5c192b27706392a70e23d8e3c5093b3dbe5591"
+    },
+    "fig69_ch14_se_asr_opd_oa.png": {
+      "zh_sha256": "02a0bfaa9c0616251ef2b3c6a3f49e7e768af13972be2fc2844d9af3362848f1",
+      "en_sha256": "0fde337e8d7b674336cb5fa6efe5af7101d5ab122c65c669dfbc7207ddc3b4da"
+    },
+    "fig70_ch14_foa_spatial_collapse.png": {
+      "zh_sha256": "a29e36bd23cc3c8106d5dee885b711da2acd929f444862834eee5924c1b107cc",
+      "en_sha256": "46aff6ae3eb7f7ca1d7f673cfc6d324cb36e39bf6a5563e1f87f842a4a1bd3bf"
+    },
+    "fig71_ch14_hearing_aid_comb_wall.png": {
+      "zh_sha256": "3c4c78e5fe85ddde2953e4b0dc0b3a69cfd381692e68e6369e49e3838883ecd9",
+      "en_sha256": "e2ea3031241fc0b6b1fd8b76a80e2444da489c317afa1e8c50a603b1e971271e"
+    },
+    "fig72_ch15_sigma_vae_posterior.png": {
+      "zh_sha256": "1e1e1fc324d92913bcb56bc340bf8988a9be294a497d94c392f03062f9a5ad0a",
+      "en_sha256": "146e0690b85eaea90a1fc768c52b8f7061a1bdd8108d47e78a0948d0507ab60f"
+    },
+    "fig73_ch15_masked_diffusion_steps.png": {
+      "zh_sha256": "d308f2601eedcd8ec0cf5e59e1273eb7619fceabb3eb313a4b3cf0bf7ab6f335",
+      "en_sha256": "37a14e60eba0ad462768859b31014dafcd6bf29141710093f61fce4bafed10eb"
+    },
+    "fig74_ch15_vrpo_block_diffusion.png": {
+      "zh_sha256": "cb08e1351e25e795b8fe761c7ced085dd07f7c49ea66894eff63fbdde548505c",
+      "en_sha256": "24213213b6a0bd7c3f7e8c0b4bbc642bba333e7b035c89c217dc6f68fc64389e"
+    },
+    "fig75_ch16_voice_jailbreak_asr.png": {
+      "zh_sha256": "5da68663c88652c48807f836c2f5801e2ead48e5f973b7a091a2b9dd92f332bf",
+      "en_sha256": "e5bf8c67b9a0d55ff65b443fb6b641e69459cbe5c1cc10fa59ee663f01293fcd"
+    },
+    "fig76_ch16_partial_spoof_tfl_iou.png": {
+      "zh_sha256": "4f77ed35e797b890497fd26772430a1975505b5f8e7d79562a16819a9cedbee3",
+      "en_sha256": "4cb9ae2938aaad0f82f5335b395c0d6440142c4795118f7b84cd79c0f7492c0c"
+    },
+    "fig77_ch16_watermark_codec_survival.png": {
+      "zh_sha256": "08527d7561078ba281a71b6f54229f630ba403e81aaf9cd8031592f982005b85",
+      "en_sha256": "9d04dedaef1deb44f28ad63c29d930e69f7ea588682b944af8111007c2dbd0b7"
+    },
+    "fig78_ch17_lipsync_itu_bt1359.png": {
+      "zh_sha256": "97df3992c7dc38b1cf67f7370b240dab52481a7d660acadfb6341d15ac313649",
+      "en_sha256": "b5e4fa53be8a78b642abecb9c81ea62f9b896e63b1bfde7b90dc81c50a861a5c"
+    },
+    "fig79_ch17_audiovla_multiclock_control.png": {
+      "zh_sha256": "00fdb99091bb5ede4eaf7b844180b913410e528ce49163706f2e237881bd79d5",
+      "en_sha256": "37de1a34f2ca0976cf697d43b805f5803ee9f862c51eb93370c57bda2ff16479"
+    },
+    "fig80_ch18_tonal_f0_collapse.png": {
+      "zh_sha256": "979297864fac324426f0ce169628b355cad471b436c17a20dc27b85fdbdd0a63",
+      "en_sha256": "090d1e1a6b1193e167e6da1be892bcf159a9ab19bb54e38ac258d3cd9c2e3749"
+    },
+    "fig80b_ch18_codeswitch_bpe_lal.png": {
+      "zh_sha256": "3fb951252c0e862cf35a9824b9261adcd1e719d42bfe513d9e66140447345e38",
+      "en_sha256": "a6a332bd3444bfb248c15e2a3b502847a4b29d92c89c01dcd805d1a546b591d7"
+    },
+    "fig81_ch18_stutter_vad_and_clinical_confound.png": {
+      "zh_sha256": "7fa75fe492fd0fe9f2c80ef083e0b86a894c3f0ad47f6cd834ef3154fa94a559",
+      "en_sha256": "920784f6ba6c09118cc6aa31b8f44d266ebaf1a5c29d146a0698a31a8cd54e07"
+    },
+    "fig82_ch18_neuro_bio_domain_shift.png": {
+      "zh_sha256": "e318425a760b4d0680e6b7d7b0215e1991cbf5ec6e4bb804fd51b789723b93e8",
+      "en_sha256": "bb0135afb6e40249647e8817b328bf8611b67f1fe8758f91b7bd2d6bdc2aaf62"
+    },
+    "fig82b_ch18_industrial_dcase_shift.png": {
+      "zh_sha256": "9e576ad18709b01fc3ccee375f8a70a99ee44a87ebc75c5c1f3ef765183010ed",
+      "en_sha256": "9127964f93f22652682cccc04dbd2a5b09ffefed50cb9374739ff587a6732d84"
+    },
+    "fig83_appa_numerical_traps_error.png": {
+      "zh_sha256": "d3e60481fdbbebc18a70f10b8606df73363aae74fca7ff07df3c1caba17cf0c1",
+      "en_sha256": "069b0448b665f226ad69765099d9b17cfc1d288a72c6a23af7b3c838f4a526fa"
+    },
+    "fig84_appb_fault_triage_latency_budget.png": {
+      "zh_sha256": "817aec093657747fcfae4f2ddc92c87b4c0ba4385622eb36bf8db8e6dd25c68b",
+      "en_sha256": "07b725122927b0d328c9b1afe14b00be044d392996f160a538939442e8f118cf"
+    },
+    "fig85_appc_grpo_gspo_ratio_variance.png": {
+      "zh_sha256": "1eee52aa490ae7cfd862c0a69ce47daded0d62ef8fa80199eef7442552a032af",
+      "en_sha256": "aebbabb2c337b59c027909913ba96ed59e1af8c59c805d6b8e21287c80ad1c4a"
+    },
+    "fig86_appc_ctmc_gg1_tail_latency.png": {
+      "zh_sha256": "b2a7e379e375cf31baf82078bb2f707c6cc59e969190ba2eb17bac5b05da88a0",
+      "en_sha256": "89266199de5a567b371c2a0ee3028127b59d325979ac1d2365fdbbd9fec907b5"
+    },
+    "fig87_appc_hessian_quant_sensitivity.png": {
+      "zh_sha256": "3e4de18544d2b5780a8027cd287816f132efc97ea82db93969edf3b4380f3f61",
+      "en_sha256": "140b37041ea965fb3f004407a045c8263158533755450e07f2d4acd533800356"
+    },
+    "fig88_concept_gate_roadmap.png": {
+      "zh_sha256": "84145e35daa470bfd6e211fb1aa86734883cc76987af2058b3db76191e96198c",
+      "en_sha256": "5b39fc3d7d4e05c36280d37e03f6534e0627a15845480201dee9abb23345e67d"
+    },
+    "fig89_concept_stft_uncertainty.png": {
+      "zh_sha256": "8082c41cac441cf87be305664cbb9f38f8d66e8f8430c361c88c5158293e55ec",
+      "en_sha256": "19c643c30eab9817ddb73f9281259f18c261f290592506df0b322405435e8615"
+    },
+    "fig90_concept_causal_gqa.png": {
+      "zh_sha256": "f90a03d145b83ffac1cb05d38b53d3b42937b43412c31cd2f0c9c5c5f67e778a",
+      "en_sha256": "c682f238bd5844e8f03a4dbe275321dd88bf07d170f0c624d713fca04f3ea38f"
+    },
+    "fig91_concept_rvq_fsq_geometry.png": {
+      "zh_sha256": "e21fe92805d67b47e2e1386f1f301ce2d4628936be546ef1de129b22977cb3c9",
+      "en_sha256": "623405cc9d888b47aa93ad50d421d9fe499f0205c04c1c0a89b4847c35430ada"
+    },
+    "fig92_concept_otcfm_vs_diffusion.png": {
+      "zh_sha256": "0be1a610ba34ff612c0738b1e721231558d2ab4e083963146f07ef82cca5cedb",
+      "en_sha256": "4aef5bc2cbee6232b90e93d64f4e943bb3a88df426289a33e5d903c849f95c9d"
+    },
+    "fig93_concept_five_model_boundaries.png": {
+      "zh_sha256": "84e6cec643c7726d91ed73512cf1bce1b221ab59b8da4eec872de26102db73e3",
+      "en_sha256": "6859882243c714f73595b2687f5783a7c37cd4c97e38f7171dd2a3a804e7f203"
+    },
+    "fig94_concept_six_paradigms_io.png": {
+      "zh_sha256": "48965b6f6a75da6f3620f455c307d48958c414d3ef9ffb05a684d0d6977bc748",
+      "en_sha256": "a391e12b1bc927e3aeafa8a9eac7afbe3560b1d278cd514900b2583537c13605"
+    },
+    "fig95_concept_waveform_to_llm_chain.png": {
+      "zh_sha256": "953cc3a503bffb930c2c2cc4afc33e3d1ec2cd1e683c6add77cde144a8191acf",
+      "en_sha256": "21380ff8b25471b57f4d791e1ef2f6257baf54fcff649af885ef4c76677e7ac4"
+    },
+    "fig96_concept_ssl_masking_hubert_beats.png": {
+      "zh_sha256": "948fd3cee91126258c0ddc09d1fa32231ed120bdf43ac4c7cf1f54477e6311d8",
+      "en_sha256": "673383e33172f635b4e5cbeef89e49b1d5f32ee05461852c914b1a8aa2fa287e"
+    },
+    "fig97_concept_five_adapters.png": {
+      "zh_sha256": "fd34375d086a58156b05c04884bd258213cdc6aadeb4370b3938c58579d0790a",
+      "en_sha256": "4f41355fa06da8f492f11a88d8943fc67916c227602320c4f267d6841ab53415"
+    },
+    "fig98_concept_vq_ste_gradient.png": {
+      "zh_sha256": "926ad84133c1df223eb071be136dc2c45f319882d78d840440f30d8c1b86c3a7",
+      "en_sha256": "b2a04b1c8bf44094a6ab7aaf51f51a8684348ac5a6078c67c82230a581abeac7"
+    },
+    "fig99_concept_split_rvq_mimi.png": {
+      "zh_sha256": "fbdc1c3038b21a1267252c2db965cfed2d3ebfaecf776d1392cba87c61cbf59b",
+      "en_sha256": "12f80c1e6c10785508f62e56b2396e48c143da2e3ea442f3c26ecb8dc7421f6e"
+    }
+  },
+  "quant_report_locks": {
+    "codes/chapters/appendix_a/reports/figure83_appa_numerical_traps_error.json": "a5ff17ff8234e8c4adafe78c45a015b44c9183d4c6d62614d2ecc146ab18984d",
+    "codes/chapters/appendix_b/reports/figure84_appb_fault_triage_latency_budget.json": "ca7e77b123adbfb36359b34b1aa3e613d4977a759f726c0c974f9c9b68bb45a0",
+    "codes/chapters/appendix_c/reports/figure85_appc_grpo_gspo_ratio_variance.json": "d0d455c6ed10a0c2745356e18b66ab9e66086450c90e0613998b58d217927b77",
+    "codes/chapters/appendix_c/reports/figure86_appc_ctmc_gg1_tail_latency.json": "6d8067aa3a00211771f91fb5ebb9eda8c63cbad9ff0f8b318268ea76889c5e39",
+    "codes/chapters/appendix_c/reports/figure87_appc_hessian_quant_sensitivity.json": "46395f7e8a8dce337c7c3458b7ad3bab217ebfbc5d7a41964cd16ed3a400bafe",
+    "codes/chapters/ch03/reports/figure80_ch18_tonal_f0_collapse.json": "224e248fb8b6c33159ae5a4313736098c32ecee3bff9c087fbad88fa86628285",
+    "codes/chapters/ch05/reports/figure80b_ch18_codeswitch_bpe_lal.json": "4673e6ae582188f634fc7c81abcf4d6493f418f438756700dd640c52894b408e",
+    "codes/chapters/ch07/reports/figure161_ch07_event_counting_polyphonic_blindspot.json": "db65a1512db3480d412112c465be9514080b2919342ab55f9907b873d8327297",
+    "codes/chapters/ch09/reports/figure155_ch09_scaling_laws_bit_penalty.json": "387764f16e379886922a8dc11f9c46153395031d7925439c813f66e312c276d9",
+    "codes/chapters/ch09/reports/figure156_ch09_lsh_scurve_synthetic_collapse.json": "b20b817b9416e16d4b83afba010031c69d73d009a39cffa8fb069e7ea42bb6c4",
+    "codes/chapters/ch09/reports/figure54_ch11_emilia_data_funnel.json": "14ee187099eb34e93ff0c9fecb763c87b2165a3cffa1b57078645064fcb7e3e2",
+    "codes/chapters/ch09/reports/figure55_ch11_multistage_curriculum_mix.json": "0cec5f3d95ba8091561f4140ed989446c480b0ad14498c369f9b594e299f26f0",
+    "codes/chapters/ch10/reports/figure157_ch10_dpo_duration_bias_simpo_kto.json": "87b595ed959a03549d00ab9c6f64eb395dae9608a3ff0cb41f71ac36c7c7641a",
+    "codes/chapters/ch10/reports/figure158_ch10_rl_gate_dapo_sapo_cispo.json": "0e5dccb52eb9557b5f6affec532fb841f8bbd8ca28d58d877ddefaf244bffc95",
+    "codes/chapters/ch10/reports/figure56_ch11_grpo_zero_variance_collapse.json": "bfa4066b2a9facc3f4aaf96cd6a531d88d4822aa2f51791c43abaa117fb6e440",
+    "codes/chapters/ch10/reports/figure57_ch11_diffro_gumbel_temp.json": "70f05a3a932bacf66fd03bd290d90cd2e8bf112ef71c6244b3ca530ca32fc74c",
+    "codes/chapters/ch10/reports/figure58_ch11_duplexpo_fcdr_pareto.json": "c7a096c17efc817ef311ed759c1d8c4db677a449ed08fab509f8104316f0712b",
+    "codes/chapters/ch11/reports/figure159_ch11_vad_schmitt_empty_feasible.json": "6cfa2df5da95855b1c24d9814769d813239c29eb3c2e5ba0e5e06d25594a05e2",
+    "codes/chapters/ch11/reports/figure45_ch09_trp_human_gap_hist.json": "9fd57499bacecf400e3c85cdab3a6fe7262dc88410aceedee2583361d9127ac0",
+    "codes/chapters/ch11/reports/figure46_ch09_duplex_fsm_timeline.json": "9c96994875b3ae82b4568b0bfba09cc3718c50e6868577ad7c113eafdf3e0815",
+    "codes/chapters/ch11/reports/figure47_ch09_vad_vs_eot_roc.json": "6ef30e6f97c140dc25baef41d339001ea44ac390c66888d15b5db8987915e2df",
+    "codes/chapters/ch11/reports/figure48_ch09_personaplex_kv_prefill.json": "0a86a035977a040ea4882aa7bd6bf62e541713f360c27269080bef37b3ce812b",
+    "codes/chapters/ch11/reports/figure49_ch09_fullduplex_bench_frontier.json": "a3148046ab3cdc8ebe9319488b9dbd9cfd41439e48fad981446e6b3f8ec601a5",
+    "codes/chapters/ch12/reports/figure50_ch10_v2v_latency_waterfall.json": "df3e8e019b914d3819d58fc83106321eccf259ad3c6353536962d992f35e770d",
+    "codes/chapters/ch12/reports/figure51_ch10_plc_hfp_spectrum_loss.json": "b5ee0e078facb439bf9195c5b8f6291562e2b94127cace0c0fa8ff9624a1f10e",
+    "codes/chapters/ch12/reports/figure52_ch10_quadratic_billing_curves.json": "20aa71e4c690eba185aeac0cdb0cb37c5cbba5336d4010aa514e3ca1f49b8be4",
+    "codes/chapters/ch12/reports/figure53_ch10_selfhost_breakeven_scale.json": "6c00b3c2810115e98daa08152b86949db18758a717d7f8d6bd1afc64debf7572",
+    "codes/chapters/ch13/reports/figure59_ch12_prefill_decode_roofline.json": "6f29353eb2073060ab7e6bffe017c4b92e88497ab429f97278a0009cb3037a2a",
+    "codes/chapters/ch13/reports/figure60_ch12_voxserve_sm_partition.json": "8fd213aaf07383f305cd536e4b1cb14fd7f49c2f4c1b36156249559faf1210ea",
+    "codes/chapters/ch13/reports/figure61_ch12_hetero_quant_tmimi.json": "9f0e1242f9efbe576b46ea0191648bdadfcd27fcc28002a3328eb9ab8309ff78",
+    "codes/chapters/ch13/reports/figure62_ch12_fewstep_distill_nfe.json": "9e805cee780f44cb848f8de243d9b0bd374f398b1c8a2b019acd7177a1dd269e",
+    "codes/chapters/ch13/reports/figure63_ch12_dynamic_token_pruning.json": "cfc9d294a9915a14e756becc9cb15d7c8e9fb5b2968381732c709389eb0abfef",
+    "codes/chapters/ch13/reports/figure64_ch12_edge_llamacpp_ram_latency.json": "edc5908e47270001e10e68db64d53a89b7c065c19aed40d68e3c7fedadc760eb",
+    "codes/chapters/ch14/reports/figure160_ch14_bt_elo_ci_fad_inf.json": "29b64e7d98b476f34ffbe8dadeabecac95f762bbb51ef90f48de2ae01ff32b94",
+    "codes/chapters/ch14/reports/figure65_ch13_wer_normalizer_bias.json": "2ffb007e151804d408e664908c3f4541f6c634a8bd690c8b448a8cc98d9d320e",
+    "codes/chapters/ch14/reports/figure66_ch13_proxy_vs_human_mos.json": "07404ba7c08cef60a73b49d4e81fd11b060af92785331f6e38cc9cb06725d6ff",
+    "codes/chapters/ch14/reports/figure67_ch13_sota_pareto_2026_12.json": "69303c0bed2a6c536384546c800dd48c39d175754759cd8cbc354baa081ee2e7",
+    "codes/chapters/ch14/reports/figure68_ch13_license_4layer_risk.json": "71fbf5a5ac52e4ffa1d0c9b4055dfe808dcdd07b4557c7692e9ba4cbbd8b9722",
+    "codes/chapters/ch15/reports/figure162_ch15_gen_se_hallucination_urgent.json": "0892a269eb8d6c109e0cbb80cba2c6765401cdf774ca646e4b5fccc75d723784",
+    "codes/chapters/ch15/reports/figure69_ch14_se_asr_opd_oa.json": "20ff242b603654f46c540ab9c1fbf5b48f767f9ddba666b7ec276b8b513501cb",
+    "codes/chapters/ch15/reports/figure70_ch14_foa_spatial_collapse.json": "4b5f51a527b81e7f57bac19bc93928071f664a1eed4c68fde3882b29a702f89b",
+    "codes/chapters/ch15/reports/figure71_ch14_hearing_aid_comb_wall.json": "2c4eef0d4980cc367ac832e473d733c8f1a5bf79e9e2aed8b89a2416d36638eb",
+    "codes/chapters/ch16/reports/figure72_ch15_sigma_vae_posterior.json": "5efc5ab28ff54f77801be69ecab7e35d1f432fa8183daa70d5adf38b3c43c3a8",
+    "codes/chapters/ch16/reports/figure73_ch15_masked_diffusion_steps.json": "e4500e62208f26d482521b155dcdc2e640860033d71b5e58507acd718c9106e3",
+    "codes/chapters/ch16/reports/figure74_ch15_vrpo_block_diffusion.json": "6736e4c4157ab51454e14db09bfcd55ca92a80eb43fc6be7d8dec583844913a8",
+    "codes/chapters/ch17/reports/figure163_ch17_mcadams_zplane_privacy_pareto.json": "061d287db8bb4a83939249dd11d640cdaa6bf7ecf286fd930cd6a4769d9a3ca6",
+    "codes/chapters/ch17/reports/figure75_ch16_voice_jailbreak_asr.json": "0ac5f24ea3589e5e5a52e39b34f14145ea1378c9950f2a5dc9f2d07cbafdf269",
+    "codes/chapters/ch17/reports/figure76_ch16_partial_spoof_tfl_iou.json": "a4d069fb464b86c0d17393ba50aed9c7b362d5b3bd7b8ee86406a43b5041f13b",
+    "codes/chapters/ch17/reports/figure77_ch16_watermark_codec_survival.json": "b36cf1f9a88624b454a24439745b91dc4b766ed314fdd16db0b0af6d49d9cf91",
+    "codes/chapters/ch18/reports/figure164_ch18_avatar_drift_and_paradigms.json": "1e0a1b1e46cba67be2222cb5f3018b1706d144d8446638ed0fc1653f4e64c566",
+    "codes/chapters/ch18/reports/figure78_ch17_lipsync_itu_bt1359.json": "00e96257e18716e9fe1ac4e17205abe1f457b9bef030a762c3ae4e7c477867b5",
+    "codes/chapters/ch18/reports/figure79_ch17_audiovla_multiclock_control.json": "24a5f0810d9ddb5c180c50ff7e92f889dbe3590a78c24054664bb43b911892f9",
+    "codes/chapters/ch19/reports/figure81_ch18_stutter_vad_and_clinical_confound.json": "c127fb9628952b5261578d5157da0a80d8c71c3b05542bb40ee40d198c5de87b",
+    "codes/chapters/ch19/reports/figure82_ch18_neuro_bio_domain_shift.json": "75678e4f5ea051a8df1364b2b2f7cb3b5ccad6ef450c5b3161d74f1bdd141433",
+    "codes/chapters/ch19/reports/figure82b_ch18_industrial_dcase_shift.json": "5de3dbece8090233b2d317348973ae573dd80a8c79e27f34945b8949c935ae1b"
+  },
+  "student_stub_locks": {
+    "codes/chapters/ch09/student/stubs.py": "c10a3daea963280d1e1b488380fc2da76a4574ea5d36376942b9768b2fe1cb93",
+    "codes/chapters/ch11/student/stubs.py": "56b4fb72e77a85bc1c50d9c6b49c909cf8981ce5353dcbe9c9dd6308332a0907"
+  },
+  "audio_locks": {
+    "assets/audio/real_voice/rv_001_20.wav": "fd667e1ca1d32ea74c7e9355863359b52fa5d3cb319d1a4ba5b2a22bf06a20a3",
+    "assets/audio/real_voice/rv_001_50.wav": "38b31c2f590f9f28658a38c162ce17e1d1d15fe28c59363171c01d29e28e299e",
+    "assets/audio/real_voice/rv_001_80.wav": "6d192881e964688d43a62099b30314d62b56cc9977e3fe0c8a530d6a73c3ff52",
+    "assets/audio/real_voice/rv_002_20.wav": "eb57e86d8b73735e6fb7339ab10e57e89351578cda0f70db925491c2bf6c3de1",
+    "assets/audio/real_voice/rv_002_50.wav": "a95f01ba107808c7c0ebf988327c1f5ca59397fcd78cf346f69cad8c2de9d6a0",
+    "assets/audio/real_voice/rv_002_80.wav": "b62066cab4a811be45fdd34f0f353f2051b8e10690289c78ecf5871fde50227e",
+    "assets/audio/real_voice/rv_003_20.wav": "6dd87dc9f8f23d41e787a937fe9b57f2f647bb05fd7da98f405d85514ba06c57",
+    "assets/audio/real_voice/rv_003_50.wav": "c78f11a6f09f7a53543d2501284de1dd1649a5a895ea9df71000e8a6110e09e3",
+    "assets/audio/real_voice/rv_003_80.wav": "893ae6dc4e77ada812a1b7b0c1474e996c97940c34f5ca2d22297197caeab898"
+  }
+}

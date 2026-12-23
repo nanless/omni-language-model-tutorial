@@ -231,7 +231,7 @@ class TestCapstone(unittest.TestCase):
 
         for guide in GUIDES:
             forwarded = []
-            ns = dict(__name__=__name__, FrameProcessor=Base, StartInterruptionFrame=Interrupt,
+            ns = dict(__name__=__name__, FrameProcessor=Base, InterruptionFrame=Interrupt,
                       TTSSpeakFrame=Speak, logging=logging, dataclass=dataclasses.dataclass)
             exec(snippet(guide, 7, "class PhantomRollbackController"), ns)
             tree = ast.parse(snippet(guide, 7, "class BargeInFenceProcessor"))

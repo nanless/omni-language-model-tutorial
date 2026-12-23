@@ -168,14 +168,24 @@ li { margin: 0.24em 0; }
 ol.tutorial-bib-list, ul.tutorial-bib-list { font-size: 0.89em; line-height: 1.40; }
 ol.tutorial-bib-list li, ul.tutorial-bib-list li { margin: 0.08em 0; orphans: 3; widows: 3; }
 /* Per-chapter bibliography & onboarding tail fine-fit calibrated to Option C v2.5 chapter IDs. */
-html[lang="zh-CN"] section.chap:is([data-chapter-id="ch01"], [data-chapter-id="ch02"], [data-chapter-id="ch08"], [data-chapter-id="ch09"], [data-chapter-id="ch11"], [data-chapter-id="ch18"]) .tutorial-bib-list,
-html[lang="en"] section.chap:is([data-chapter-id="ch06"], [data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="ch13"], [data-chapter-id="ch19"]) .tutorial-bib-list {
+html[lang="zh-CN"] section.chap:is([data-chapter-id="ch01"], [data-chapter-id="ch02"], [data-chapter-id="ch07"], [data-chapter-id="ch08"], [data-chapter-id="ch09"], [data-chapter-id="ch11"], [data-chapter-id="ch18"]) .tutorial-bib-list,
+html[lang="en"] section.chap:is([data-chapter-id="ch05"], [data-chapter-id="ch06"], [data-chapter-id="ch08"], [data-chapter-id="ch09"], [data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="ch13"], [data-chapter-id="ch15"], [data-chapter-id="ch17"], [data-chapter-id="ch19"], [data-chapter-id="ch20"]) .tutorial-bib-list {
   font-size: 0.84em; line-height: 1.32;
 }
-html[lang="zh-CN"] section.chap:is([data-chapter-id="ch01"], [data-chapter-id="ch02"], [data-chapter-id="ch08"], [data-chapter-id="ch09"], [data-chapter-id="ch11"], [data-chapter-id="ch18"]) .tutorial-bib-list li,
-html[lang="en"] section.chap:is([data-chapter-id="ch06"], [data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="ch13"], [data-chapter-id="ch19"]) .tutorial-bib-list li {
+html[lang="zh-CN"] section.chap:is([data-chapter-id="ch01"], [data-chapter-id="ch02"], [data-chapter-id="ch07"], [data-chapter-id="ch08"], [data-chapter-id="ch09"], [data-chapter-id="ch11"], [data-chapter-id="ch18"]) .tutorial-bib-list li,
+html[lang="en"] section.chap:is([data-chapter-id="ch05"], [data-chapter-id="ch06"], [data-chapter-id="ch08"], [data-chapter-id="ch09"], [data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="ch13"], [data-chapter-id="ch15"], [data-chapter-id="ch17"], [data-chapter-id="ch19"], [data-chapter-id="ch20"]) .tutorial-bib-list li {
   margin: 0.03em 0;
 }
+html[lang="zh-CN"] section.chap[data-chapter-id="ch12"] .tutorial-bib-list,
+html[lang="en"] section.chap:is([data-chapter-id="ch11"], [data-chapter-id="ch12"]) .tutorial-bib-list {
+  font-size: 0.80em; line-height: 1.25;
+}
+html[lang="zh-CN"] section.chap[data-chapter-id="ch12"] .tutorial-bib-list li,
+html[lang="en"] section.chap:is([data-chapter-id="ch11"], [data-chapter-id="ch12"]) .tutorial-bib-list li {
+  margin: 0.015em 0;
+}
+html[lang="zh-CN"] section.chap[data-chapter-id="ch00"] p { margin: 0 0 0.85em; }
+html[lang="zh-CN"] section.chap[data-chapter-id="ch00"] :is(ul, ol) li { margin: 0.18em 0; }
 html[lang="en"] section.chap[data-chapter-id="overview"] #ch-overview-sec-4 ~ h2 { margin: 18px 0 7px; }
 html[lang="en"] section.chap[data-chapter-id="overview"] #ch-overview-sec-4 ~ h3 { margin: 15px 0 6px; }
 html[lang="en"] section.chap[data-chapter-id="overview"] #ch-overview-sec-4 ~ :is(ul, ol) { margin: 0.32em 0 0.72em; }
@@ -277,17 +287,46 @@ details.tutorial-disclosure > p.tutorial-solution-lead,
 details.tutorial-disclosure > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
 .tutorial-disclosure-toolbar { display: none !important; }
 /* Post-figure chapter-end exercise disclosure rhythm for split/renumbered Option C chapters. */
-html[lang="zh-CN"] section.chap:is([data-chapter-id="ch01"], [data-chapter-id="ch09"]) h4.tutorial-exercise-heading ~ details.tutorial-disclosure:not([data-pdf-mode="open-compact"]) {
+html[lang="zh-CN"] section.chap:is([data-chapter-id="ch01"], [data-chapter-id="ch02"], [data-chapter-id="ch07"], [data-chapter-id="ch09"]) h4.tutorial-exercise-heading ~ details.tutorial-disclosure:not([data-pdf-mode="open-compact"]),
+html[lang="en"] section.chap:is([data-chapter-id="ch05"], [data-chapter-id="ch15"], [data-chapter-id="ch17"], [data-chapter-id="appendix_b"]) h4.tutorial-exercise-heading ~ details.tutorial-disclosure:not([data-pdf-mode="open-compact"]) {
   margin: 6px 0 9px; padding: 6px 10px;
 }
-html[lang="en"] section.chap:is([data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="ch13"]) h4.tutorial-exercise-heading ~ details.tutorial-disclosure:not([data-pdf-mode="open-compact"]) {
+html[lang="zh-CN"] section.chap[data-chapter-id="ch02"] h4.tutorial-exercise-heading ~ .tutorial-problem-box,
+html[lang="en"] section.chap[data-chapter-id="appendix_b"] h4.tutorial-exercise-heading ~ .tutorial-problem-box {
+  margin: 6px 0 8px; padding: 6px 10px;
+}
+html[lang="zh-CN"] section.chap[data-chapter-id="ch00"] h4.tutorial-exercise-heading ~ .tutorial-problem-box {
+  margin: 5px 0 7px; padding: 5px 10px;
+}
+html[lang="zh-CN"] section.chap:is([data-chapter-id="ch12"], [data-chapter-id="appendix_b"], [data-chapter-id="appendix_c"]) h4.tutorial-exercise-heading ~ details.tutorial-disclosure:not([data-pdf-mode="open-compact"]),
+html[lang="en"] section.chap:is([data-chapter-id="ch00"], [data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="ch13"], [data-chapter-id="appendix_c"]) h4.tutorial-exercise-heading ~ details.tutorial-disclosure:not([data-pdf-mode="open-compact"]) {
   margin: 5px 0 8px; padding: 5px 10px;
 }
-html[lang="en"] section.chap:is([data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="ch13"]) h4.tutorial-exercise-heading ~ details.tutorial-disclosure:not([data-pdf-mode="open-compact"]) > summary {
+html[lang="zh-CN"] section.chap:is([data-chapter-id="ch12"], [data-chapter-id="appendix_b"], [data-chapter-id="appendix_c"]) h4.tutorial-exercise-heading ~ details.tutorial-disclosure:not([data-pdf-mode="open-compact"]) > summary,
+html[lang="en"] section.chap:is([data-chapter-id="ch00"], [data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="ch13"], [data-chapter-id="appendix_c"]) h4.tutorial-exercise-heading ~ details.tutorial-disclosure:not([data-pdf-mode="open-compact"]) > summary {
   margin: 0 0 3px; padding: 0 0 2px;
 }
-html[lang="en"] section.chap:is([data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="ch13"]) h4.tutorial-exercise-heading ~ .tutorial-problem-box {
+html[lang="zh-CN"] section.chap:is([data-chapter-id="ch12"], [data-chapter-id="appendix_b"], [data-chapter-id="appendix_c"]) h4.tutorial-exercise-heading ~ .tutorial-problem-box,
+html[lang="en"] section.chap:is([data-chapter-id="ch00"], [data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="ch13"], [data-chapter-id="appendix_c"]) h4.tutorial-exercise-heading ~ .tutorial-problem-box {
   margin: 5px 0 7px; padding: 5px 10px;
+}
+html[lang="zh-CN"] section.chap[data-chapter-id="appendix_c"] h4.tutorial-exercise-heading,
+html[lang="en"] section.chap:is([data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="appendix_c"]) h4.tutorial-exercise-heading {
+  margin: 11px 0 4px; padding: 4px 10px;
+}
+html[lang="zh-CN"] section.chap[data-chapter-id="appendix_c"] h4.tutorial-exercise-heading ~ details.tutorial-disclosure:not([data-pdf-mode="open-compact"]),
+html[lang="zh-CN"] section.chap[data-chapter-id="appendix_c"] h4.tutorial-exercise-heading ~ .tutorial-problem-box,
+html[lang="en"] section.chap:is([data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="appendix_c"]) h4.tutorial-exercise-heading ~ details.tutorial-disclosure:not([data-pdf-mode="open-compact"]),
+html[lang="en"] section.chap:is([data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="appendix_c"]) h4.tutorial-exercise-heading ~ .tutorial-problem-box {
+  margin: 3.5px 0 5.5px; padding: 4px 9px;
+}
+html[lang="zh-CN"] section.chap[data-chapter-id="appendix_c"] h4.tutorial-exercise-heading ~ :is(details.tutorial-disclosure:not([data-pdf-mode="open-compact"]), .tutorial-problem-box) p,
+html[lang="en"] section.chap:is([data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="appendix_c"]) h4.tutorial-exercise-heading ~ :is(details.tutorial-disclosure:not([data-pdf-mode="open-compact"]), .tutorial-problem-box) p {
+  margin: 0 0 0.70em;
+}
+html[lang="zh-CN"] section.chap[data-chapter-id="appendix_c"] h4.tutorial-exercise-heading ~ :is(details.tutorial-disclosure:not([data-pdf-mode="open-compact"]), .tutorial-problem-box) li,
+html[lang="en"] section.chap:is([data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="appendix_c"]) h4.tutorial-exercise-heading ~ :is(details.tutorial-disclosure:not([data-pdf-mode="open-compact"]), .tutorial-problem-box) li {
+  margin: 0.12em 0;
 }
 details[data-pdf-mode="open-compact"] {
   font-size: 9pt; line-height: 1.42;
@@ -1049,7 +1088,12 @@ def validate_combined_html_links(html_text: str) -> None:
         )
 
 
-def label_pdf_math_sources(page: str) -> str:
+def label_pdf_math_sources(
+    page: str,
+    *,
+    check_tex_syntax: bool = True,
+    check_han_labels: bool = False,
+) -> str:
     """Bind each rendered HTML math occurrence to its exact authored TeX bytes and SHA-256.
 
     Uses HTML tag/code boundaries (never Markdown backtick scanning on rendered HTML)
@@ -1085,6 +1129,12 @@ def label_pdf_math_sources(page: str) -> str:
         )
         cursor = end
     out.append(body[cursor:])
+    if check_tex_syntax or check_han_labels:
+        try:
+            from scripts.verify_pdf_math_preflight import validate_pdf_math_sources_tex
+        except ImportError:
+            from verify_pdf_math_preflight import validate_pdf_math_sources_tex  # type: ignore
+        validate_pdf_math_sources_tex(sources, check_han_labels=check_han_labels)
     labeled_body = "".join(out)
     data = json.dumps(sources, ensure_ascii=False).replace("<", "\\u003c")
     return (
@@ -1937,7 +1987,7 @@ def build_combined_html_for_edition(
         f"{chapters_joined}\n"
         "</body>\n</html>\n"
     )
-    page = label_pdf_math_sources(page)
+    page = label_pdf_math_sources(page, check_tex_syntax=True, check_han_labels=True)
     validate_url_schemes(page)
     validate_combined_html_links(page)
     return page, outline
@@ -4776,6 +4826,14 @@ def publish_edition(args, manifest, identity, html_text, outline, language, dige
         dest.write_bytes(html_text.encode("utf-8"))
         print(f"Wrote {dest.relative_to(ROOT)} (digest={identity.source_digest}, date={identity.build_date})")
         return 0
+
+    # Offline MathJax 3.2.2 <merror> preflight before launching headless Chrome (~1.5s vs ~150s).
+    try:
+        from scripts.verify_pdf_math_preflight import verify_math_sources_with_mathjax_node
+    except ImportError:
+        from verify_pdf_math_preflight import verify_math_sources_with_mathjax_node  # type: ignore
+    if 'id="pdf-math-sources"' in html_text:
+        verify_math_sources_with_mathjax_node(pdf_math_sources(html_text), require_node=False)
 
     # A private HTML beside dist PDFs preserves the ../scripts and ../figures URLs.
     with tempfile.TemporaryDirectory(dir=OUT, prefix=".print-") as temp:

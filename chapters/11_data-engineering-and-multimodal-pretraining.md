@@ -2,9 +2,9 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/11_data-engineering-and-multimodal-pretraining.md)
 
-> **前置门槛与阅读指引**：本章属于 **关卡 2b（Gate 2b）**，默认读者已掌握第 0 章的对数似然、KL 散度与交叉熵基础，以及第 2～3 章声学前端与离散编解码器、第 6 章多流全模态主干及第 9～10 章全双工 Voice Agent 系统目标。本章是全书**语音/全模态缩放律、开源语料与四层数据许可治理、野生音频清洗去重、音画同步与四模态联合预训练**的唯一主讲章节；推荐因果阅读路径先衔接 [第 9 章](09_full-duplex-dialogue.md) 再进入多模态微调（SFT）、偏好优化与强化学习的 [第 12 章](12_multimodal-sft-and-preference.md)（`Ch11 → Ch09 → Ch13 → Ch10`），88 项语料全表归口 Layer-2 手册 [HB-06（数据集与许可全谱）](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)，可运行清洗与 LoRA 脚本归口 [HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) 与 [HB-07 工作坊 2](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。本章正文配套 **8 道零 GPU 练习**（`E11-01`～`E11-08`），[`chapter09_experiments.py`](../codes/chapters/ch09/chapter09_experiments.py) 另附 4 道 CLI 扩展实验（`E11-09`～`E11-12`，共 12 题）及 **4 段确定性对比试听音频**（[`MANIFEST.json`](../codes/chapters/ch09/audio/MANIFEST.json)）。
+> **前置门槛与阅读指引**：本章属于 **关卡 2b（Gate 2b）**，默认读者已掌握第 0 章的对数似然、KL 散度与交叉熵基础，以及第 2～3 章声学前端与离散编解码器、第 6 章多流全模态主干及第 9～10 章全双工 Voice Agent 系统目标。本章是全书**语音/全模态缩放律、开源语料与四层数据许可治理、野生音频清洗去重、音画同步与四模态联合预训练**的唯一主讲章节；按线性主干路径承接 [第 9 章](09_full-duplex-dialogue.md) 与 [第 10 章](10_voice-agent-engineering.md) 的实时交互系统需求，并为 [第 12 章](12_multimodal-sft-and-preference.md) 多模态微调（SFT）、偏好优化与 [第 13 章](13_audio-reinforcement-learning.md) 在线音频强化学习筑牢洁净预训练底座（`Ch09–10 → Ch11 → Ch12–13`），88 项语料全表归口 Layer-2 手册 [HB-06（数据集与许可全谱）](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)，可运行清洗与 LoRA 脚本归口 [HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) 与 [HB-07 工作坊 2](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。本章正文配套 **8 道零 GPU 练习**（`E11-01`～`E11-08`），[`chapter09_experiments.py`](../codes/chapters/ch09/chapter09_experiments.py) 另附 4 道 CLI 扩展实验（`E11-09`～`E11-12`，共 12 题）及 **4 段确定性对比试听音频**（[`MANIFEST.json`](../codes/chapters/ch09/audio/MANIFEST.json)）。
 
-> **实战手册与互动实验联动**：结合 [HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) 查阅分布式训练、SFT 与数据配方，在 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 确认语料与基准许可证；用 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html) 估算帧率与码本比特率对语料 token预算的缩放效应，在 [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html) 直观复现 10 分钟多码本展平后的上下文膨胀。
+> **实战手册与互动实验联动**：结合 [HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) 查阅分布式训练、SFT 与数据配方，在 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 确认语料与基准许可证；用 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html) 估算帧率与码本比特率对语料 token 预算的缩放效应，在 [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html) 直观复现 10 分钟多码本展平后的上下文膨胀。
 
 | 阅读轨道 | 建议覆盖范围 | 配套实验、试听与实战入口 |
 |---|---|---|
@@ -467,19 +467,19 @@ S(\Delta\tau) &= \frac{1}{T}\sum_{t=1}^{T} \frac{\langle \mathbf{v}_t, \mathbf{a
 \tag{11-6}
 $$
 
-式 `(11-6)` 中 $\Delta\tau \equiv \Delta t = t_{\mathrm{audio}} - t_{\mathrm{video}}$ 表示音画时延偏移，区别于第 6 章的连续流时间 $\tau \in [0, 1]$。在 `25 fps`（每帧 `40 ms`）下，离散帧移 $\Delta k = \operatorname{round}(\Delta\tau \cdot f_{\mathrm{fps}})$ 将 `[-45, +125] ms` 映射到 $\Delta k \in \{-1, 0, +1, +2, +3\}$（即 `{-40, 0, +40, +80, +120} ms`），求均值时按 $T - |\Delta k|$ 个重叠帧归一化。
+式 `(11-6)` 中 $\Delta\tau \equiv \tau_{\mathrm{lag}} = t_{\mathrm{audio}} - t_{\mathrm{video}} = -\Delta_{\mathrm{AV}}$ 为互相关检索滞后量（正值声滞后、负值声超前），与全书 **ITU-R BT.1359-1** 音频提前量 $\Delta_{\mathrm{AV}} = t_{\mathrm{video}} - t_{\mathrm{audio}} \in [-125, +45]\ \mathrm{ms}$（[第 8 章 §8.3.1](08_music-sfx-av-generation.md#sec-8-3-1)）互为相反数，且区别于第 6 章流时间 $\tau \in [0, 1]$。在 `25 fps`（`40 ms`/帧）下，$\Delta k = \operatorname{round}(\Delta\tau f_{\mathrm{fps}})$ 将 $\Delta_{\mathrm{AV}} \in [-125, +45]\ \mathrm{ms}$（$\tau_{\mathrm{lag}} \in [-45, +125]\ \mathrm{ms}$）映射为 $\{-1, 0, +1, +2, +3\}$（`{-40..+120} ms`），按 $T - |\Delta k|$ 帧求均值。
 
 物理直觉很清晰：画面说话人只在真实时延处撞出高余弦尖峰，其余时延接近于零；采用 `median` 而非 `mean` 能抵御周期性语速或配乐旁瓣抬高基线。若音频为无关画外旁白，无相关随机向量的相关噪声底约为 $1/\sqrt{T d}$——对 `E11-05` 的 `80` 帧 `16` 维特征恰好给出 $1/\sqrt{80 \times 16} = 0.028$，与实测离屏假峰 `0.026` 高度吻合。
 
-另外，为何 **ITU-R BT.1359** 广播同步窗 $\Delta t = t_{\mathrm{audio}} - t_{\mathrm{video}} \in [-45, +125]\ \mathrm{ms}$ 是**不对称**的（详见第 6 章 §6.3.2 与第 8 章 §8.3.1）？这源于物理世界的光声速差：日常对话里，光几乎瞬时到达人眼，声音却以 `340 m/s` 慢半拍到达人耳，因此人类大脑天生宽容声音晚到 `+125 ms`，但只要声音比嘴型提前超过 `45 ms` 就会立刻觉得违和！下表给出 `E11-05` 的 5 时延说话人 + 1 离屏旁白完整过滤演示（`margin >= 0.20`）：
+另外，为何 **ITU-R BT.1359-1（1998）** 广播同步窗 $\Delta_{\mathrm{AV}} \in [-125, +45]\ \mathrm{ms}$（等价滞后窗 $\tau_{\mathrm{lag}} \in [-45, +125]\ \mathrm{ms}$，见第 6 章 §6.3.2、第 8 章 §8.3.1 与附录 B 式 `(22-3)`）是**不对称**的？日常对话中光几乎瞬时入眼，声以 `340 m/s` 随后抵耳，大脑天生宽容声音晚到 $125\ \mathrm{ms}$（$\Delta_{\mathrm{AV}} = -125\ \mathrm{ms}$），但声音提前超 $45\ \mathrm{ms}$（$\Delta_{\mathrm{AV}} > +45\ \mathrm{ms}$）便立感违和。下表给出 `E11-05` 过滤演示（`margin >= 0.20`）：
 
-| 视频片段类型（`E11-05`，25 fps） | 真实偏移 $\Delta t$ | 检出峰值偏移 $\Delta\hat{\tau}$ | 峰值 $S(\Delta\hat{\tau})$ | 同步边距 $\mathrm{SyncMargin}$ | ITU `[-45,+125]` | 管线最终路由决策 |
+| 视频片段类型（`E11-05`，25 fps） | 滞后 $\tau_{\mathrm{lag}}$（$\Delta_{\mathrm{AV}}$） | 检出峰值 $\Delta\hat{\tau}$ | 峰值 $S(\Delta\hat{\tau})$ | 同步边距 $\mathrm{SyncMargin}$ | ITU $\Delta_{\mathrm{AV}}\in[-125,+45]$ | 管线最终路由决策 |
 |---|---:|---:|---:|---:|---|---|
-| 严重提前配音 | `-240 ms` | `-240 ms` | `0.943` | `0.899` | 未通过 | **`REJECT_OR_RESYNC`**（须平移校正） |
-| 轻度提前配音 | `-120 ms` | `-120 ms` | `0.939` | `0.944` | 未通过 | **`REJECT_OR_RESYNC`**（触发早到违和） |
-| 精确同步口播 | **`0 ms`** | **`0 ms`** | **`0.938`** | `0.924` | **通过** | **`KEEP_AV_SYNC`**（进入强同步视听集） |
-| 轻度滞后口播 | **`+80 ms`** | **`+80 ms`** | **`0.942`** | `0.949` | **通过** | **`KEEP_AV_SYNC`**（人类自然宽容区内） |
-| 严重滞后口播 | `+200 ms` | `+200 ms` | `0.941` | `0.937` | 未通过 | **`REJECT_OR_RESYNC`**（嘴动完声才到） |
+| 严重提前配音 | `-240 ms`（`+240 ms`） | `-240 ms` | `0.943` | `0.899` | 未通过 | **`REJECT_OR_RESYNC`**（须平移校正） |
+| 轻度提前配音 | `-120 ms`（`+120 ms`） | `-120 ms` | `0.939` | `0.944` | 未通过 | **`REJECT_OR_RESYNC`**（超 `+45 ms` 红线） |
+| 精确同步口播 | **`0 ms`（`0 ms`）** | **`0 ms`** | **`0.938`** | `0.924` | **通过** | **`KEEP_AV_SYNC`**（进入强同步视听集） |
+| 轻度滞后口播 | **`+80 ms`（`-80 ms`）** | **`+80 ms`** | **`0.942`** | `0.949` | **通过** | **`KEEP_AV_SYNC`**（`-125 ms` 宽容区内） |
+| 严重滞后口播 | `+200 ms`（`-200 ms`） | `+200 ms` | `0.941` | `0.937` | 未通过 | **`REJECT_OR_RESYNC`**（嘴动完声才到） |
 | 离屏画外旁白 | 无对应 | `+80 ms`（假峰） | `0.026` | **`0.021`** | 边距不足 | **`ROUTE_AUDIO_ONLY`**（分流纯音频集） |
 
 请重点观察最后一行：离屏画外旁白的随机最高噪点恰好落在 `+80 ms` 窗口内，若不校验 $\mathrm{SyncMargin}$（`0.0205 < 0.20`）就会把它误放进强同步音视频训练集；加入边距门控后，系统干净利落地将其路由至纯音频分片。**失效边界**：对话镜头切到沉默倾听者（有效人声被分出强同步集）或强周期打击乐/固定节拍音乐（等高多峰压扁 `SyncMargin`）都会触发误路由，需结合人脸说话检测复核。
@@ -717,7 +717,7 @@ $$
 | **混合仓库 NC / SA 静默传染** | 整包加载 `Emilia-Dataset`、`People's Speech` 或 `WavCaps` 未按子分片过滤 | 商用模型权重遭 CC-BY-NC / SA / BBC SFX 污染 | 编入四层许可硬 CI 门禁；严格隔离 `Emilia-YODAS` 与 CC-BY 子集 |
 | **DNSMOS 过度严苛误杀多样性** | 预训练阶段把门限拉至 $\mathrm{DNSMOS} \ge 3.5\text{–}4.0$ | 时长存活率跌至 `4%～22%`，高情绪与低沉音色遭清空 | 预训练守 `3.0` 拐点；仅后期精品 SFT 局部提档 |
 | **声学近重复与说话人泄露** | 仅靠文件名/转写去重而缺声学 LSH 与说话人连通分量切分 | 评测集指标虚高、零样本克隆在真实陌生人上掉分 | 部署 $b=16, r=8$ 语义 token MinHash + 说话人聚类互斥切分 |
-| **音画错位与离屏旁白污染** | 未按镜头切分与 ITU-R BT.1359 $[-45, +125]\ \mathrm{ms}$ 过滤 | 全模态模型学会忽略声画对应或生成嘴型漂移视频 | `PySceneDetect` + `Synchformer` 同步边距门控分流 |
+| **音画错位与离屏旁白污染** | 未按镜头切分与 ITU-R BT.1359-1 $\Delta_{\mathrm{AV}} \in [-125, +45]\ \mathrm{ms}$（$\tau_{\mathrm{lag}} \in [-45, +125]\ \mathrm{ms}$）过滤 | 全模态模型学会忽略声画对应或生成嘴型漂移视频 | `PySceneDetect` + `Synchformer` 同步边距门控分流 |
 | **递归合成语音韵律塌缩** | 两组均值相同，$0<\alpha<1$ | $\rho_{\mathrm{real}}=0$ 时方差趋于零，固定正比例时趋于正值 | 按式 (11-7) 求稳态，另检查说话人与韵律多样性 |
 | **文本遗忘与回放** | 在 `E11-07` 的教学模型中固定 5% 纯文本回放 | 训练 100 步后文本准确率下降 9.646 个百分点，1,000 步后下降 39.204 个百分点 | 固定训练步数再比较回放比例，同时检查文本与音频表现 |
 
@@ -915,7 +915,7 @@ $$
 
 #### E11-05：`[T3 实验]` Synchformer 5 时延音画对齐过滤与 ITU-R BT.1359 同步窗
 
-按 §11.4.2 式 `(11-6)` 构造 `25 fps`（单帧 `40 ms`）、80 帧 16 维音画对齐序列，含 5 条真实偏移为 `[-240, -120, 0, +80, +200] ms` 的正面说话人视频（噪声标准差 `0.35`）与 1 条离屏画外旁白视频。以 ITU-R BT.1359 同步窗 `[-45, +125] ms` 与显著度边距阈值 `0.20` 联合门控，核验：
+按 §11.4.2 式 `(11-6)` 构造 `25 fps`（单帧 `40 ms`）、80 帧 16 维音画对齐序列，含 5 条真实互相关滞后量 $\tau_{\mathrm{lag}} = t_{\mathrm{audio}} - t_{\mathrm{video}}$ 为 `[-240, -120, 0, +80, +200] ms`（对应全书 ITU-R BT.1359-1 音频提前量 $\Delta_{\mathrm{AV}} = -\tau_{\mathrm{lag}}$ 为 `[+240, +120, 0, -80, -200] ms`）的正面说话人视频（噪声标准差 `0.35`）与 1 条离屏画外旁白视频。以 ITU-R BT.1359-1 同步窗 $\Delta_{\mathrm{AV}} \in [-125, +45]\ \mathrm{ms}$（即 $\tau_{\mathrm{lag}} \in [-45, +125]\ \mathrm{ms}$）与显著度边距阈值 `0.20` 联合门控，核验：
 
 1. Synchformer 跨时延余弦曲线能否 100% 精确恢复全部 5 个真实偏移量，哪些时延通过 ITU 窗口；
 2. 离屏旁白视频的 $\mathrm{SyncMargin}$ 是多少，为何即便其随机假峰落在 `+80 ms` 仍会被正确路由至纯音频分片？
@@ -926,7 +926,7 @@ $$
 <details>
 <summary>💡 提示</summary>
 
-1. **正负号含义**：$\Delta t = t_{\mathrm{audio}} - t_{\mathrm{video}}$，因此 `+80 ms` 代表声音比画面晚到 80 ms（落在 `[-45, +125] ms` 宽容区内），而 `-120 ms` 代表声音提前 120 ms（超出 `-45 ms` 红线被拒）。
+1. **全书统一正负号换算**：全书 ITU-R BT.1359-1 音频提前量为 $\Delta_{\mathrm{AV}} = t_{\mathrm{video}} - t_{\mathrm{audio}} \in [-125, +45]\ \mathrm{ms}$，式 `(11-6)` 互相关检索滞后量为 $\tau_{\mathrm{lag}} = t_{\mathrm{audio}} - t_{\mathrm{video}} = -\Delta_{\mathrm{AV}} \in [-45, +125]\ \mathrm{ms}$。因此滞后 `+80 ms`（$\Delta_{\mathrm{AV}} = -80\ \mathrm{ms}$）代表声音晚到 80 ms 而落在宽容区内；提前 `-120 ms`（$\Delta_{\mathrm{AV}} = +120\ \mathrm{ms} > +45\ \mathrm{ms}$）超出提前红线被拒。
 2. **假峰陷阱**：纯噪声曲线永远有一个最大值点，光看 $\arg\max$ 落在窗内不够，必须同时检查 `SyncMargin >= 0.20`。
 
 </details>
@@ -934,7 +934,7 @@ $$
 <details>
 <summary>🔑 关键一步</summary>
 
-1. **5 时延说话人恢复与非对称窗口判决**：检出时延精确还原为 `[-240, -120, 0, +80, +200] ms`（`exact_lag_recovery = True`），5 条说话人最小显著度边距高达 **`0.8986`**（`0 ms` 峰值 **`0.9383`**，`+80 ms` 峰值 **`0.9416`**）。ITU-R BT.1359 掩码为 **`[False, False, True, True, False]`**，仅 **`0 ms`** 与 **`+80 ms`** 两条通过并保留入强同步音视频集（`n_passed = 2`），其余三条须重对齐或拒收。
+1. **5 时延说话人恢复与非对称窗口判决**：检出滞后量精确还原为 `[-240, -120, 0, +80, +200] ms`（对应 $\Delta_{\mathrm{AV}} = [+240, +120, 0, -80, -200]\ \mathrm{ms}$，`exact_lag_recovery = True`），5 条说话人最小显著度边距高达 **`0.8986`**（`0 ms` 峰值 **`0.9383`**，`+80 ms` 滞后峰值 **`0.9416`**）。ITU-R BT.1359-1 掩码为 **`[False, False, True, True, False]`**，仅 **`0 ms`** 与 **`+80 ms` 滞后（$\Delta_{\mathrm{AV}} = -80\ \mathrm{ms}$）** 两条通过并保留入强同步音视频集（`n_passed = 2`），其余三条须重对齐或拒收。
 
 </details>
 

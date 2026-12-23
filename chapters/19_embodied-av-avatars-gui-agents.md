@@ -144,7 +144,7 @@ $$\tau_{\mathrm{hold}}^* = \frac{L_{\mathrm{la}}}{f_v} + \tau_{\mathrm{ren}}, \q
 
 该口径下可察觉带为 $[-125, +45]\ \mathrm{ms}$，EBU R37 严格窗为 $[-60, +40]\ \mathrm{ms}$；仅代码与日志中记录的脚本滞后量 $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{sync}} \in [-45, +125]\ \mathrm{ms}$ 取相反号：
 
-$$\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}} = -\tau_{\mathrm{lag}} \;\Longleftrightarrow\; \begin{cases} \text{ITU-R BT.1359 (Eqs. 8-12, 18-4):} & -125 \le \Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} \le +45\ \mathrm{ms},\; \text{EBU R37 } [-60, +40]\ \mathrm{ms} \\ \text{Script lag } \tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}}: & -45 \le \tau_{\mathrm{lag}} \le +125\ \mathrm{ms},\; \text{EBU R37 } [-40, +60]\ \mathrm{ms} \end{cases}$$
+$$\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}} = -\tau_{\mathrm{lag}} \;\Longleftrightarrow\; \begin{cases} \text{ITU-R BT.1359 (Eqs. 8-12, 19-4):} & -125 \le \Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} \le +45\ \mathrm{ms},\; \text{EBU R37 } [-60, +40]\ \mathrm{ms} \\ \text{Script lag } \tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}}: & -45 \le \tau_{\mathrm{lag}} \le +125\ \mathrm{ms},\; \text{EBU R37 } [-40, +60]\ \mathrm{ms} \end{cases}$$
 
 二者描述的物理不对称窗完全同一（声音早到最严、晚到略宽），详见[附录 B §22.3.1](22_appendix-guide.md#sec-22-3-1)全书统一口径对照。本章三级容忍边界写作：
 

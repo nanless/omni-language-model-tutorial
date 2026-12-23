@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7161dc32834f">
+<meta name="tutorial-source-digest" content="c5f6cb1d46d7">
 <title>第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1179,9 +1179,9 @@ $$</p>
 <p>手算上面三步齿轮运转：第一，奖励均值 $\mu_R = (1+1+0+0)/4 = 0.5$，标准差 $\sigma_R = 0.5$，于是 $\hat{\mathbf{A}} = (+1, +1, -1, -1)$；第二，在轨迹 2 首 token 上，新策略已把概率拉高 <code>28.4%</code>（超 <code>20%</code> 上限），$\min(\rho \hat{A}, 1.2\hat{A})$ 选中常数 <code>1.2</code> 使导数为零，防止单步步子迈太大把策略拉崩（即 §13.2.4 <code>SAPO</code>/<code>CISPO</code> 所称的硬裁剪零梯度死区）。</p>
 <p>第三，若奖励全 1 或全 0，组内标准差为零。约定全平局时令优势为零，纯代理项梯度随之消失。非零 KL 权重仍可能留下梯度。</p>
 <p><strong>GRPO 目标方程、Schulman $k_3$ KL 与两大音频病灶</strong>：对同一提示 $x$ 采样 $G$ 条回复 $\{y_j\}_{j=1}^{G} \sim \pi_{\mathrm{old}}(\cdot \mid x)$，记 token 重要性采样比率 $\rho_{j,t}(\theta) = \frac{\pi_\theta(y_{j,t} \mid x, y_{j,\lt t})}{\pi_{\mathrm{old}}(y_{j,t} \mid x, y_{j,\lt t})}$。</p>
-<p>固定同一前缀，令 $p$ 为当前分布、$q$ 为参考分布，两者支撑集相同。记 $r=q/p$，由 $\ln r\le r-1$ 得 $k_3=r-\ln r-1\ge0$。因 $\mathbb E_p[r]=\sum_y q(y)=1$，故 $\mathbb E_p[k_3]=D_{\mathrm{KL}}(p\|q)$。直接按旧策略平均通常不满足这一等式。</p>
-<p>令 $r = 1 + \delta$，由泰勒展开 $\ln(1+\delta) = \delta - \frac{1}{2}\delta^2 + \frac{1}{3}\delta^3 - \cdots$ 可见 $k_3 = r - \ln r - 1 = \frac{1}{2}\delta^2 + O(\delta^3)$，线性项 $\delta$ 精确抵消；普通对数比 $-\ln r = -\delta + O(\delta^2)$ 则保留一阶涨落。</p>
-<p>取二点均匀参考 $q=(0.5, 0.5)$ 并按 $p_1 p_2 (x_1 - x_2)^2$ 算方差：$p_1 = 0.6$ 时，$k_3$ 方差仅 <code>0.00003</code>，远低于普通对数比的 <code>0.03946</code>。但当 $p_1 = 0.99$ 时，$p_2 = 0.01$ 触发 $r_2 = 0.5 / 0.01 = 50$（$k_3(50) \approx 45.09$），$k_3$ 方差暴涨至 <code>19.95835</code>（普通对数比仅 <code>0.20904</code>）；若按均匀旧策略平均，$k_3$ 均值为 <code>22.63806</code>，而当前 KL 仅 <code>0.63715</code>（见附录 C §23.1）。</p>
+<p>固定同一前缀，令 $p$ 为当前分布、$q$ 为参考分布，两者支撑集相同。记 $\rho_{\mathrm{ref}}=q/p$，由 $\ln\rho_{\mathrm{ref}}\le\rho_{\mathrm{ref}}-1$ 得 $k_3=\rho_{\mathrm{ref}}-\ln\rho_{\mathrm{ref}}-1\ge0$。因 $\mathbb E_p[\rho_{\mathrm{ref}}]=\sum_y q(y)=1$，故 $\mathbb E_p[k_3]=D_{\mathrm{KL}}(p\|q)$。直接按旧策略平均通常不满足这一等式。</p>
+<p>令 $\rho_{\mathrm{ref}} = 1 + \delta$，由泰勒展开 $\ln(1+\delta) = \delta - \frac{1}{2}\delta^2 + \frac{1}{3}\delta^3 - \cdots$ 可见 $k_3 = \rho_{\mathrm{ref}} - \ln\rho_{\mathrm{ref}} - 1 = \frac{1}{2}\delta^2 + O(\delta^3)$，线性项 $\delta$ 精确抵消；普通对数比 $-\ln\rho_{\mathrm{ref}} = -\delta + O(\delta^2)$ 则保留一阶涨落。</p>
+<p>取二点均匀参考 $q=(0.5, 0.5)$ 并按 $p_1 p_2 (x_1 - x_2)^2$ 算方差：$p_1 = 0.6$ 时，$k_3$ 方差仅 <code>0.00003</code>，远低于普通对数比的 <code>0.03946</code>。但当 $p_1 = 0.99$ 时，$p_2 = 0.01$ 触发 $\rho_{\mathrm{ref},2} = 0.5 / 0.01 = 50$（$k_3(50) \approx 45.09$），$k_3$ 方差暴涨至 <code>19.95835</code>（普通对数比仅 <code>0.20904</code>）；若按均匀旧策略平均，$k_3$ 均值为 <code>22.63806</code>，而当前 KL 仅 <code>0.63715</code>（见附录 C §23.1）。</p>
 <p id="eq-13-5" class="equation-anchor">$$
 \begin{aligned}
 \hat{A}_j &= \frac{r_j - \mu_R}{\sigma_R + \delta}, \qquad
@@ -1477,9 +1477,9 @@ $$</p>
 <tbody>
 <tr>
 <td><strong>DAPO</strong>（<code>2503.14476</code>）</td>
-<td>非对称裁剪 $[\!1-\varepsilon_l, 1+\varepsilon_h\!]$（<code>0.20 / 0.28</code>）+ 丢弃 $\sigma_R=0$ 组 + 全局 token 聚合</td>
-<td>探索熵坍缩、全平局零梯度空转、长错句惩罚稀释</td>
-<td>给罕见声学推理 token 多留 <code>40%</code> 上行探索空间</td>
+<td>非对称裁剪 $[1-\varepsilon_l, 1+\varepsilon_h]$（<code>0.20 / 0.28</code>）+ 置 $\beta_{\mathrm{KL}}=0$ + 丢弃 $\sigma_R=0$ 组 + 全局 token 聚合</td>
+<td>探索熵坍缩、KL 束缚长推理、全平局空转、长错句惩罚稀释</td>
+<td>放宽上侧裁剪（<code>0.20 → 0.28</code>）并移除参考策略锚定束缚</td>
 </tr>
 <tr>
 <td><strong>Dr. GRPO</strong>（<code>2503.20783</code>）</td>
@@ -1495,13 +1495,13 @@ $$</p>
 </tr>
 <tr>
 <td><strong>CISPO</strong>（<code>2506.13585</code>）</td>
-<td>改为 $\operatorname{sg}(\operatorname{clip}(\rho_{j,t}, 1-\varepsilon_l, 1+\varepsilon_h)) \cdot \hat{A}_j \ln \pi_\theta$</td>
-<td>PPO/GRPO 的常数分支可能截断纠错 token 的梯度</td>
-<td>比率超过上界时权重封顶，仍可经 $\nabla \ln\pi_\theta$ 更新</td>
+<td>置 $\beta_{\mathrm{KL}}=0$，改为 $\operatorname{sg}(\operatorname{clip}(\rho_{j,t}, 1-\varepsilon_l, 1+\varepsilon_h)) \cdot \hat{A}_j \ln \pi_\theta$（实验仅调上界）</td>
+<td>PPO/GRPO 的常数裁剪分支可能截断纠错 token 的梯度</td>
+<td>比率超过上界时权重封顶，仍可经 $\nabla_\theta \ln\pi_\theta$ 更新</td>
 </tr>
 </tbody>
 </table></div>
-<p>对<a class="eq-ref" href="#eq-13-5">式 (13-5)</a> 中不含 KL 的 $\min(\rho A,\operatorname{clip}(\rho,0.8,1.2)A)$ 求比率偏导。取 $\rho=1.3$，正优势 $A=1$ 选常数分支，导数为 0，负优势 $A=-1$ 选原分支，导数为 $-1$。取 $\rho=0.7$，对应导数为 $+1$ 和 0。只有正优势上越界或负优势下越界才出现平台。CISPO 将裁剪后的比率作为停止梯度的权重，仍可通过对数概率求导。</p>
+<p>对<a class="eq-ref" href="#eq-13-5">式 (13-5)</a> 不含 KL 的 $\min(\rho A,\operatorname{clip}(\rho,0.8,1.2)A)$ 求 $\rho$ 偏导：$\rho=1.3$ 时 $A=1$ 落入常数分支导数为 <code>0</code>、$A=-1$ 导数为 <code>-1</code>；$\rho=0.7$ 时导数依次为 <code>+1</code> 与 <code>0</code>，仅正优势上越界或负优势下越界出现零梯度平台，而 CISPO 将裁剪比率停止梯度后仍对 $\ln\pi_\theta$ 求导。此外，<strong>DAPO</strong>（§2.3 式 <code>(8)</code>）与 <strong>CISPO</strong>（§3.1 式 <code>(4)</code>）在长思维链 RLVR 中均显式移除参考 KL 项（令 $\beta_{\mathrm{KL}} = 0$），因长程推理策略需显著偏离初始 $\pi_{\mathrm{ref}}$，保留 KL 会束缚探索并多耗一次参考前向。<strong>音频迁移边界</strong>：$\beta_{\mathrm{KL}} = 0$ 适用于有客观验证器把关的 Thinker 推理或转写；开放式语音生成（Talker）若缺独立韵律与音质护栏，仍须保留温和 $\beta_{\mathrm{KL}} > 0$（§13.2.1 <code>E13-02</code>）以防机械拖腔与音色漂移。</p>
 <figure id="fig-158" class="book-figure"><a class="figure-original" href="../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png" title="点击查看原尺寸图"><img alt="图158 GRPO、DAPO、SAPO 与 CISPO 梯度门控曲线及 Dr. GRPO 消除长错句惩罚稀释对比" src="../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png" /></a><figcaption>图158 GRPO、DAPO、SAPO 与 CISPO 梯度门控曲线及 Dr. GRPO 消除长错句惩罚稀释对比</figcaption></figure>
 <p><a class="fig-ref" href="#fig-158">图 158</a> 直观刻画了上述四项修正的代数差异：左栏 <code>(a)</code> 显示原版 GRPO 在 $\rho = 1.3$ 处梯度骤降归零，DAPO 将上界放宽至 <code>1.28</code>，SAPO 以连续软门控在 $\rho = 1.5$ 保留 <code>0.422</code> 衰减权重，而 CISPO 将比率权重封顶于 <code>1.28</code> 并始终保留 $\nabla\ln\pi_\theta$ 通道。右栏 <code>(b)</code> 对比了长度归一化效应：当错误回答由 40 增至 400 token 时，GRPO 逐句除以长度使单步负罚稀释 <code>10×</code>，而 Dr. GRPO 改用固定 $1/L_{\max}$（$L_{\max}=200$）彻底消除了这一刷长度漏洞。</p>
 <p><strong>二、连续流匹配与少步蒸馏 TTS 的在线强化学习</strong></p>
@@ -1912,6 +1912,16 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+<p><a id="omni-mini-8b"></a></p>
+<blockquote>
+<p><strong>🔧 Omni-Mini 零 GPU 贯通站 8b / 9（Day 12 进阶 · GRPO 组相对优势防零方差与 DuplexPO 关键窗掩码）</strong>
+承接 <a href="12_multimodal-sft-and-preference.html#omni-mini-8a">站 8a</a>，配合浏览器 <a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 05</a> 观察全平局零方差坍塌与低温直通方差，动手实现总体标准差 <code>GRPO</code> 组优势与 <code>DuplexPO</code> 时间窗梯度手术（代码包 <code>ch10</code>）。</p>
+<ul>
+<li><strong>一键核验参考解</strong>：<code>python3 -m codes.chapters.ch10.chapter10_experiments --exercise E13-01</code> 与 <code>--exercise E13-05</code></li>
+<li><strong>零泄露动手填空</strong>：补全 <code>codes/chapters/ch10/student/stubs.py</code> 中的 <code>todo_e10_11_grpo_group_advantage</code>（锁定 <code>ddof=0</code> 与 <code>k_3(\rho_{\mathrm{ref}})</code> 非负惩罚），运行 <code>--mode student --check-student</code>。</li>
+<li><strong>下一站衔接</strong>：模型训好对齐后，前往 <a href="14_streaming-serving-edge.html#omni-mini-9a">第 14 章 · 站 9a</a> 核算帧移流式 <code>RTF</code> 与异构量化部署预算。</li>
+</ul>
+</blockquote>
 <hr />
 <h2 id="sec-13-4">13.4 失效边界、工程选型矩阵与 8 道零 GPU 动手练习（<code>E13-01</code> ～ <code>E13-08</code>）</h2>
 <h3 id="sec-13-4-1">13.4.1 本章核心机制的一句话可证伪失效边界总账</h3>
@@ -2001,7 +2011,7 @@ $$</p>
 <summary>💡 提示</summary>
 <ol>
 <li><strong>只数真正被截断的方向</strong>：正优势（$\hat{A}_j > 0$）只在 $\rho > 1+\varepsilon$ 时触发上裁剪；负优势（$\hat{A}_j \lt  0$）只在 $\rho \lt  1-\varepsilon$ 时触发下裁剪。</li>
-<li><strong>Schulman $k_3$ 比值方向</strong>：注意<a class="eq-ref" href="#eq-13-5">式 (13-5)</a> 中 $r = \pi_{\mathrm{ref}} / \pi_\theta = \exp(\ln\pi_{\mathrm{ref}} - \ln\pi_\theta)$，不是 $\pi_\theta / \pi_{\mathrm{ref}}$。</li>
+<li><strong>Schulman $k_3$ 比值方向</strong>：注意<a class="eq-ref" href="#eq-13-5">式 (13-5)</a> 中 $\rho_{\mathrm{ref}} = \pi_{\mathrm{ref}} / \pi_\theta = \exp(\ln\pi_{\mathrm{ref}} - \ln\pi_\theta)$，不是 $\pi_\theta / \pi_{\mathrm{ref}}$。</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
@@ -2245,7 +2255,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="12_multimodal-sft-and-preference.html">← 第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a><a href="14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7161dc32834f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c5f6cb1d46d7</code></div>
     </footer>
   </main>
   </div>

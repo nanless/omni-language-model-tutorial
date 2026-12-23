@@ -154,7 +154,10 @@ function englishFormulaSpeech(rawSpeech, identity) {
       if (!source || seen.has(source.id) || source.sha256 !== wrapper.dataset.pdfMathSha)
         throw Error("Unknown, repeated or mismatched mathematical source");
       const mml = MathJax.startup.toMML(item.root);
-      if (/<merror(?:\s|>)/.test(mml)) throw Error("Unknown or invalid TeX: " + source.id);
+      if (/<merror(?:\s|>)/.test(mml)) {
+        const errMatch = mml.match(/data-mjx-error="([^"]*)"/);
+        throw Error("Unknown or invalid TeX: " + source.id + (errMatch ? " (" + errMatch[1] + ")" : ""));
+      }
       const rawSpeech = engine.toSpeech(mml);
       const speech = englishFormulaSpeech(rawSpeech, source.id);
       const svgs = root.querySelectorAll(":scope > svg");

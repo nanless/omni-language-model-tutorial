@@ -430,23 +430,25 @@ def _run_e09_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
     if trace:
         hdr = (
-            "  Clip                 | TrueLag | EstLag | Peak   | Median | Margin | ITU[-45,+125] | Route"
+            "  Clip                 | TrueLag | EstLag | DeltaAV | Peak   | Median | Margin | ITU[-125,+45] | Route"
             if lang == "en"
-            else "  视频片段             | 真时延  | 估时延 | 峰值   | 中位值 | 显著度 | ITU[-45,+125] | 路由决策"
+            else "  视频片段             | 真滞后  | 估滞后 | Δ_AV    | 峰值   | 中位值 | 显著度 | ITU[-125,+45] | 路由决策"
         )
         print(hdr)
-        print("  " + "-" * 92)
+        print("  " + "-" * 102)
         for c in [*suite["clips"], suite["offscreen_clip"]]:
             tl = "  None " if c["true_lag_ms"] is None else f"{c['true_lag_ms']:+5d}ms"
+            dav = f"{-int(c['est_lag_ms']):+5d}ms"
             itu = "PASS" if c["in_itu_window"] else "FAIL"
             print(
-                f"  {c['clip_label']:<20} | {tl} | {c['est_lag_ms']:+4d}ms | {c['peak_score']:6.3f} | "
+                f"  {c['clip_label']:<20} | {tl} | {c['est_lag_ms']:+4d}ms | {dav} | {c['peak_score']:6.3f} | "
                 f"{c['median_score']:6.3f} | {c['sync_margin']:6.3f} |     {itu}      | {c['route']}"
             )
 
     return {
         "candidate_lags_ms": suite["candidate_lags_ms"],
         "est_lags_ms": suite["est_lags_ms"],
+        "est_delta_av_ms": [-int(x) for x in suite["est_lags_ms"]],
         "exact_lag_recovery": suite["exact_lag_recovery"],
         "itu_pass_mask": suite["pass_mask"],
         "n_passed_five_lags": suite["n_passed_five_lags"],
@@ -942,8 +944,8 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
         "epistemic": "mechanistic_toy",
         "section": "§11.4.2",
         "kernel": "ch09/core/data_pretraining.py",
-        "try_it_zh": "验证 +80 ms 延迟通过而 -120 ms 提前被拒的非对称听觉容忍边界及离屏旁白分流。",
-        "try_it_en": "Verify asymmetric ITU tolerance (+80 ms passes, -120 ms fails) and off-screen voiceover routing.",
+        "try_it_zh": "验证滞后 +80 ms（Δ_AV=-80 ms）通过而提前 -120 ms（Δ_AV=+120 ms）越过 [-125,+45] ms 红线被拒及离屏旁白分流。",
+        "try_it_en": "Verify ITU-R BT.1359-1 Δ_AV∈[-125,+45] ms (lag +80 ms / Δ_AV=-80 ms passes; lag -120 ms / Δ_AV=+120 ms fails) and voiceover routing.",
         "fn": _run_e09_05,
     },
     {

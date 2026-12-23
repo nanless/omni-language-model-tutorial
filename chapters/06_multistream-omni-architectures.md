@@ -741,6 +741,15 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 
 > **本节失效边界**：闭源全模态 API 虽免去了多卡运维，但在数据不出域、多麦阵列定制前端（第 18 章）或需规避云厂商停服与涨价风险（如 2026 年 11 月 Hume AI 永久停服）的场景下，存在不可转移的供应链风险。
 
+<a id="omni-mini-5"></a>
+
+> **🔧 Omni-Mini 零 GPU 贯通站 5 / 9（Day 7 · 多流合脑：RVQ Delay Pattern 因果调度与 3D TMRoPE）**
+> 承接 [站 2–4](05_tts-speech-generation.md#omni-mini-4)，配合浏览器 [Lab 02](../assets/readme/lab/lab02_delay_pattern_tmrope.html) 可视化多码本阶梯错位，用纯 NumPy 实现零同帧偷看的 `Delay Pattern` 编排与三维时间旋转位置编码（代码包 `ch04`）。
+>
+> - **一键核验参考解**：`python3 -m codes.chapters.ch04.chapter04_experiments --exercise E06-02`
+> - **零泄露动手填空**：在 `codes/chapters/ch04/student/stubs.py` 中补全 `todo_e04_02_delay_grid_and_causality` 与 `todo_e04_10_tmrope_3d_rotate`，运行 `--mode student --check-student`。
+> - **下一站衔接**：模型已具备双脑多流读写能力，前往 [第 9 章 · 站 6](09_full-duplex-dialogue.md#omni-mini-6) 赋予它边听边说的实时全双工轮次控制。
+
 ---
 
 <a name="sec-6-6"></a>

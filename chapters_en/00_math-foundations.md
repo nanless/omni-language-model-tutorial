@@ -559,9 +559,9 @@ Returning to real speech, how long should $N_{\mathrm{win}}$ be? A hard physical
 
 Figure 89 illustrates the three canonical speech window scales at $f_s = 16\ \mathrm{kHz}$:
 
-- **Short window (`5 ms`, $N_{\mathrm{win}} = 80$, $H = 40$, $N_{\mathrm{fft}} = 128$)**: The frame rate jumps to $400.0\ \mathrm{Hz}$, pinning stop-consonant bursts (`/p/, /t/, /k/`) to a couple of milliseconds. The price is a wide Rayleigh spacing of $f_s / N_{\mathrm{win}} = 200.0\ \mathrm{Hz}$, which cannot resolve adjacent pitch harmonics in a typical male voice ($100\text{–}130\ \mathrm{Hz}$).
-- **Standard speech window (`25 ms`, $N_{\mathrm{win}} = 400$, $H = 160$, $N_{\mathrm{fft}} = 512$)**: The frame rate lands at exactly $16000 / 160 = 100.0\ \mathrm{Hz}$ (`10 ms` hop), with a Rayleigh spacing of $40.0\ \mathrm{Hz}$ (`31.25 Hz` bin spacing after zero-padding). This sweet spot matches quasi-stationary vowel frames and vocal-tract formant transitions, explaining its dominance in ASR and Mel front-ends.
-- **Long window (`64 ms`, $N_{\mathrm{win}} = 1024$, $H = 256$, $N_{\mathrm{fft}} = 1024$)**: The frame rate drops to $62.5\ \mathrm{Hz}$, tightening Rayleigh spacing to $15.6\ \mathrm{Hz}$ so dense low-frequency harmonics stand out crisply, but fast consonant transitions smear together inside one frame. This exact trade-off is why neural vocoders and codecs rely on *multi-resolution STFT losses* combining short, medium, and long windows simultaneously.
+- **Panel `(a)` Short window (`5 ms`, $N_{\mathrm{win}} = 80$, $H = 40$, $50\%$ overlap, $N_{\mathrm{fft}} = 128$)**: The frame rate jumps to $400.0\ \mathrm{Hz}$, pinning stop-consonant bursts (`/p/, /t/, /k/`) to a couple of milliseconds. The price is a wide Rayleigh spacing of $f_s / N_{\mathrm{win}} = 200.0\ \mathrm{Hz}$, which cannot resolve adjacent pitch harmonics in a typical male voice ($100\text{–}130\ \mathrm{Hz}$).
+- **Panel `(b)` Standard speech window (`25 ms`, $N_{\mathrm{win}} = 400$, $H = 160$, $60\%$ overlap, $N_{\mathrm{fft}} = 512$)**: The frame rate lands at exactly $16000 / 160 = 100.0\ \mathrm{Hz}$ (`10 ms` hop), with a Rayleigh spacing of $40.0\ \mathrm{Hz}$ (`31.25 Hz` bin spacing after zero-padding). This sweet spot matches quasi-stationary vowel frames and vocal-tract formant transitions, explaining its dominance in ASR and Mel front-ends.
+- **Panel `(c)` Long window (`64 ms`, $N_{\mathrm{win}} = 1024$, $H = 256$, $75\%$ overlap, $N_{\mathrm{fft}} = 1024$)**: The frame rate drops to $62.5\ \mathrm{Hz}$, tightening Rayleigh spacing to $15.6\ \mathrm{Hz}$ so dense low-frequency harmonics stand out crisply, but fast consonant transitions smear together inside one frame. This exact trade-off is why neural vocoders and codecs rely on *multi-resolution STFT losses* combining short, medium, and long windows simultaneously.
 
 Window *shape* matters just as much as window *length*. Cutting a raw waveform abruptly with a rectangular window creates sharp step discontinuities at both frame edges. Just like the Gibbs ringing studied in `§0.1.1`, sharp time-domain edges excite tall, slowly decaying frequency sidelobes (the rectangular window's highest sidelobe sits at $-13.3\ \mathrm{dB}$). Strong frequencies spill energy across the entire spectrum, a phenomenon called **spectral leakage**. Tapering frame edges smoothly to zero with a periodic Hann window widens the mainlobe slightly, yet suppresses the highest sidelobe to $-31.5\ \mathrm{dB}$ so quiet upper harmonics remain visible.
 
@@ -1046,6 +1046,15 @@ $$
 **KV-cache rotation order and streaming chunk offsets**: Implementations normally apply the absolute rotation $n\theta_i$ to $\mathbf{k}_n$ *before* storing it in the KV cache, so each decode step rotates only the single new $\mathbf{q}_m$ instead of re-rotating tens of thousands of cached keys. A notorious streaming bug occurs when chunk 2 (starting at global frame $t = 500$) accidentally resets its local position ID back to $m = 0$, tricking frame 500 into colliding with frame 0 and destroying relative distances $m - n$. Always maintain **globally monotonic position IDs** across chunks (or apply a uniform inverse shift rotation upon sliding-window eviction).
 
 **Generalizing to 3D `TMRoPE`**: When Chapter 6 moves to multi-stream omni-modal architectures—where video frames, microphone audio frames, and text tokens no longer sit on a single 1D timeline—1D RoPE generalizes naturally to **3D `TMRoPE`**, allocating separate rotary bands to time, height, and width. Explore those phase rotations interactively in [Lab 2: Multi-Stream Layout & Spatio-Temporal RoPE Lab](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en).
+
+<a id="omni-mini-1a"></a>
+
+> **🔧 Omni-Mini Zero-GPU Station 1a / 9 (Day 1 · PCM Quantization & Causal Attention Kernel)**
+> This stop launches the 9-station pure-CPU/NumPy build thread across the book: quantize continuous waveforms into fixed-point PCM frames with exact SQNR accounting, then run causal scaled dot-product attention with zero future leakage.
+>
+> - **Verify reference oracle**: `python3 -m codes.chapters.ch00.chapter00_exercises --exercise E00-01` and `--exercise E00-08`
+> - **Zero-leakage student workspace**: Implement `todo_e00_01_pcm_sqnr_and_db` and `todo_e00_08_causal_sdpa` in `codes/chapters/ch00/student/stubs.py`, then validate with `--mode student --check-student`.
+> - **Next stop**: Carry your framing and KV budget intuition to [Chapter 2 · Station 1b](02_acoustic-frontends-ssl.md#omni-mini-1b) to build a leak-free acoustic projector.
 
 ---
 

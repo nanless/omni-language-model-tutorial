@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7161dc32834f">
+<meta name="tutorial-source-digest" content="c5f6cb1d46d7">
 <title>第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1818,6 +1818,16 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <blockquote>
 <p><strong>本节失效边界</strong>：属性因子分解若缺少对抗或互信息惩罚，在跨性别、极端情绪迁移时仍会出现音色泄露；多人播客合成在超过 $10\sim 15$ 分钟的超长轮次后易发说话人角色漂移（需长上下文或持续状态锚定）；而无切分 <code>GOP-SF</code> 虽可减轻帧边界偏移的影响，但每次槽位替换需重跑一次 CTC 前向动态规划（复杂度与词表大小 $|\mathcal{V}|$ 线性成正比），在超长句子上需采用 Top-$K$ 竞争音素剪枝或对数格（lattice）复用以控制在线延迟。</p>
 </blockquote>
+<p><a id="omni-mini-4"></a></p>
+<blockquote>
+<p><strong>🔧 Omni-Mini 零 GPU 贯通站 4 / 9（Day 6 · 单流发声：1D OT-CFM 流匹配采样与防复读护栏）</strong>
+承接 <a href="04_asr-translation-speaker.html#omni-mini-3">站 3</a>，先在浏览器 <a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 03</a> 观察直线传输流场与 Sway 时间网格，再动手编写非均匀 ODE 采样网格与自回归熵循环护栏（代码包 <code>ch06</code>）。</p>
+<ul>
+<li><strong>一键核验参考解</strong>：<code>python3 -m codes.chapters.ch06.chapter06_experiments --exercise E05-07</code></li>
+<li><strong>零泄露动手填空</strong>：补全 <code>codes/chapters/ch06/student/stubs.py</code> 中的 <code>todo_e06_01_entropy_loop_guard</code> 与 <code>todo_e06_07_sway_grid</code>，运行 <code>--mode student --check-student</code>。</li>
+<li><strong>下一站衔接</strong>：单流听、说全部就绪，前往 <a href="06_multistream-omni-architectures.html#omni-mini-5">第 6 章 · 站 5</a> 把文字与多层语音码本合进同一主干。</li>
+</ul>
+</blockquote>
 <hr />
 <h2 id="sec-5-5">5.5 TTS 失效模式、奖励信号接口（零 RL 推导）与 18 道练习（E05-01 ～ E05-18）</h2>
 <h3 id="sec-5-5-1">5.5.1 TTS 生产失效模式总览与奖励信号接口（零强化学习公式推导）</h3>
@@ -2507,7 +2517,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
     <nav class="pager" aria-label="章节翻页"><a href="04_asr-translation-speaker.html">← 第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a><a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7161dc32834f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c5f6cb1d46d7</code></div>
     </footer>
   </main>
   </div>

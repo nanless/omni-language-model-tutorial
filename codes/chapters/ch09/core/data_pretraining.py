@@ -975,9 +975,9 @@ def synchformer_av_lag_scores(
         Delta_tau_hat = argmax S(Delta_tau)
         SyncMargin    = S(Delta_tau_hat) - median_tau S(tau)
 
-    Sign convention matches ITU-R BT.1359 (Delta_t = t_audio - t_video):
-    positive lag means audio arrives late (tolerable up to +125 ms); negative lag
-    means audio arrives early (tolerable only down to -45 ms).
+    Cross-correlation lag uses Delta_tau = t_audio - t_video = -Delta_AV:
+    positive lag means audio arrives late (Delta_tau in [-45, +125] ms), matching
+    ITU-R BT.1359-1 / ITU-T J.248 Delta_AV = t_video - t_audio in [-125, +45] ms.
 
     Epistemic badge: [Exact Algorithm].
     """
@@ -1030,6 +1030,7 @@ def synchformer_av_lag_scores(
         "candidate_lags_ms": lags_ms,
         "lag_scores": scores,
         "est_lag_ms": est_lag_ms,
+        "est_delta_av_ms": -est_lag_ms,
         "peak_score": peak_score,
         "median_score": median_score,
         "sync_margin": sync_margin,
@@ -1123,6 +1124,7 @@ def simulate_synchformer_five_lag_suite(
     return {
         "candidate_lags_ms": list(candidate_lags_ms),
         "itu_window_ms": [-45, 125],
+        "itu_bt1359_delta_av_window_ms": [-125, 45],
         "margin_threshold": float(margin_threshold),
         "pass_mask": pass_mask,
         "est_lags_ms": est_lags,

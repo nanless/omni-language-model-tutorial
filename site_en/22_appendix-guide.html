@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="27f552c2a9c7">
+<meta name="tutorial-source-digest" content="f28e90476263">
 <title>Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -844,7 +844,7 @@ window.MathJax = {
 <ul class="toc-sub">
 <li><a href="#h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</a></li>
 <li><a href="#sec-22-1">22.1 Canonical Reading-Route Pointer, 26-Document &amp; 8-Handbook Asset Index, and Oral Gate Self-Check</a></li>
-<li><a href="#sec-22-1-1">22.1.1 Quick-Jump Index: All 25 Chapters, 8 Handbooks, and Repository Assets</a></li>
+<li><a href="#sec-22-1-1">22.1.1 Quick-Jump Index: All 26 Main Documents, 8 Handbooks, and Repository Assets</a></li>
 <li><a href="#sec-22-1-2">22.1.2 Six Oral Gate-Promotion Self-Checks</a></li>
 <li><a href="#sec-22-2">22.2 Speech, Audio, and Omni Field Landscape Map (2020–2026)</a></li>
 <li><a href="#sec-22-2-1">22.2.1 Top Academic Conferences and Journals Navigation Map</a></li>
@@ -963,7 +963,7 @@ window.MathJax = {
 <tr>
 <td><strong>Beginner / Speech &amp; Voice Engineer</strong></td>
 <td><strong>Track B (Full Core Spine Track)</strong></td>
-<td>Ch 0–16 core spine (Part III: <code>Ch11 → Ch09 → Ch12–13 → Ch10</code>) → <code>HB-07</code></td>
+<td>Ch 0–16 core spine → <code>HB-07</code></td>
 <td><code>~6 weeks</code></td>
 </tr>
 <tr>
@@ -980,9 +980,9 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-22-1-1">22.1.1 Quick-Jump Index: All 25 Chapters, 8 Handbooks, and Repository Assets</h3>
+<h3 id="sec-22-1-1">22.1.1 Quick-Jump Index: All 26 Main Documents, 8 Handbooks, and Repository Assets</h3>
 <blockquote>
-<p><strong>Canonical Repository Truth Counts (2026-12 Freeze)</strong>: <strong>25</strong> main documents (including Chapter 11), <strong>8</strong> Layer-2 source &amp; capstone handbooks (<code>HB-00</code>–<code>HB-07</code>), <strong>251</strong> pinned upstream repositories across <strong>9</strong> categories (<code>SOURCES.lock.json</code>), <strong>112</strong> deterministic mechanism-verification WAVs, <strong>169</strong> static/conceptual figures (99 quant + 70 concept), <strong>99</strong> machine-verified JSON reports, <strong>36</strong> zero-GPU pure-NumPy core algorithm kernels, <strong>338</strong> runnable exercises, <strong>6</strong> zero-install browser labs, <strong>7</strong> apples-to-apples SOTA matrices (<code>HB-06</code> &amp; <code>2026-12.json</code>), and <strong>25</strong> documented license traps (<code>L01–L25</code>).</p>
+<p><strong>Canonical Repository Truth Counts (2026-12 Freeze)</strong>: <strong>26</strong> main documents (Overview, Quickstart, Chapters 0–20, and Appendices A–C), <strong>8</strong> Layer-2 source &amp; capstone handbooks (<code>HB-00</code>–<code>HB-07</code>), <strong>251</strong> pinned upstream repositories across <strong>9</strong> categories (<code>SOURCES.lock.json</code>), <strong>112</strong> deterministic mechanism-verification WAVs, <strong>169</strong> static/conceptual figures (99 quant + 70 concept), <strong>99</strong> machine-verified JSON reports, <strong>36</strong> zero-GPU pure-NumPy core algorithm kernels, <strong>338</strong> runnable exercises, <strong>6</strong> zero-install browser labs, <strong>7</strong> apples-to-apples SOTA matrices (<code>HB-06</code> &amp; <code>2026-12.json</code>), and <strong>25</strong> documented license traps (<code>L01–L25</code>).</p>
 </blockquote>
 <p>To keep navigation scannable without wide multi-link table wrapping, all 26 core documents, prerequisite gates, and paired lab entries are grouped below into six curriculum modules:</p>
 <ul>
@@ -1312,7 +1312,7 @@ window.MathJax = {
 <p><strong>Layer 3 3D TMRoPE integer-truncation clock drift and cross-book AV sync convention</strong>: Flooring 2 fps video ($500\ \mathrm{ms}$/frame) onto a $40\ \mathrm{ms}$ clock grid (exact spacing $12.5$ ticks/frame) as $12$ ticks/frame ($480\ \mathrm{ms}$) accumulates linear AV skew that rapidly breaches the tight ITU-R BT.1359 / EBU R37 lip-sync window:</p>
 <p id="eq-22-3" class="equation-anchor">$$\Delta t_{\mathrm{skew}}(k) = \big\lvert k\cdot 500 - k\cdot \lfloor 500 / 40 \rfloor \cdot 40 \big\rvert = 20\,k\ \mathrm{ms} \tag{22-3}$$</p>
 <blockquote>
-<p><strong>Unified ITU-R BT.1359 vs. EBU R37 Sign Convention</strong>: <a href="08_music-sfx-av-generation.html#sec-8-3">Chapter 8 §8.3</a> Eq. <code>(8-12)</code>, <a href="19_embodied-av-avatars-gui-agents.html#sec-19-2-1">Chapter 19 §19.2.1</a> Eq. <code>(19-4)</code>, and this appendix all adopt the identical <strong>ITU-R BT.1359 / EBU R37 audio-lead convention</strong> $\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ (negative = audio lags video, positive = audio leads video), yielding detectability $[-125, +45]\ \mathrm{ms}$ and EBU R37 tight avatar window $[-60, +40]\ \mathrm{ms}$. Only the script lag variable $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{sync}} \in [-45, +125]\ \mathrm{ms}$ takes the opposite sign; both describe the exact same asymmetric psychoacoustic window.</p>
+<p><strong>Unified ITU-R BT.1359 vs. EBU R37 Sign Convention</strong>: <a href="08_music-sfx-av-generation.html#sec-8-3">Chapter 8 §8.3</a> Eq. <code>(8-12)</code>, <a href="11_data-engineering-and-multimodal-pretraining.html#sec-11-4-2">Chapter 11 §11.4.2</a>, <a href="19_embodied-av-avatars-gui-agents.html#sec-19-2-1">Chapter 19 §19.2.1</a> Eq. <code>(19-4)</code>, and this appendix all adopt the identical <strong>ITU-R BT.1359-1 / EBU R37 audio-lead convention</strong> $\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ (negative = audio lags video, positive = audio leads video), yielding detectability $[-125, +45]\ \mathrm{ms}$ and EBU R37 tight avatar window $[-60, +40]\ \mathrm{ms}$. Only the cross-correlation script lag variable $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{AV}} \in [-45, +125]\ \mathrm{ms}$ (as in Chapter 11 Eq. <code>(11-6)</code>) takes the opposite sign; both describe the exact same asymmetric psychoacoustic window.</p>
 </blockquote>
 </li>
 <li>
@@ -1681,6 +1681,7 @@ window.MathJax = {
 <tr>
 <th scope="col">Tier</th>
 <th scope="col">Exercise IDs</th>
+<th scope="col">CLI Triage Card (<code>verify_appendix_b</code>)</th>
 <th scope="col">Core Triage Topics &amp; Cross-Chapter Links</th>
 </tr>
 </thead>
@@ -1688,21 +1689,25 @@ window.MathJax = {
 <tr>
 <td><strong><code>[T1 Warmup]</code> Warmup Intuition</strong></td>
 <td><a href="#e22-01">E22-01</a>, <a href="#e22-02">E22-02</a>, <a href="#e22-08">E22-08</a></td>
+<td><code>Card 01</code> (<code>01/02</code>), <code>Card 04</code> (<code>08</code>)</td>
 <td>Residual AEC echo power, Bluetooth/PSTN fricative wall, single-metric TTS scissor alarm</td>
 </tr>
 <tr>
 <td><strong><code>[T2 Derive]</code> Hand Derivation</strong></td>
 <td><a href="#e22-04">E22-04</a>, <a href="#e22-05">E22-05</a>, <a href="#e22-07">E22-07</a>, <a href="#e22-09">E22-09</a>, <a href="#e22-12">E22-12</a></td>
+<td><code>Card 02</code> (<code>04</code>), <code>Card 03</code> (<code>05</code>), <code>Card 04</code> (<code>07</code>), <code>Card 05</code> (<code>09</code>), <code>Card 08</code> (<code>12</code>)</td>
 <td>Complementary Hann OLA, TMRoPE drift, GRPO collapse &amp; CoT dilution, phantom fencing, $O(K^2)$ billing</td>
 </tr>
 <tr>
 <td><strong><code>[T3 Lab]</code> Coding Experiment</strong></td>
 <td><a href="#e22-03">E22-03</a>, <a href="#e22-06">E22-06</a>, <a href="#e22-10">E22-10</a></td>
+<td><code>Card 02</code> (<code>03</code>), <code>Card 03</code> (<code>06</code>), <code>Card 06</code> (<code>10</code>)</td>
 <td>Tonal pitch RMSE audit, 15-min sliding KV/RoPE shift, 5-stage tail-latency variance decomposition</td>
 </tr>
 <tr>
 <td><strong><code>[T4 System]</code> System Design</strong></td>
 <td><a href="#e22-11">E22-11</a></td>
+<td><code>Card 07</code> (<code>11</code>)</td>
 <td>H100 bandwidth concurrency ceiling and three-subsystem heterogeneous mixed precision</td>
 </tr>
 </tbody>
@@ -2304,7 +2309,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="21_appendix-symbols-math.html">← Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a><a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand) →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>27f552c2a9c7</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f28e90476263</code></div>
     </footer>
   </main>
   </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7161dc32834f">
+<meta name="tutorial-source-digest" content="c5f6cb1d46d7">
 <title>第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1101,7 +1101,7 @@ window.MathJax = {
 <p>现实世界里光速约 $3\times 10^8\ \mathrm{m/s}$，声速在常温空气中仅约 $343\ \mathrm{m/s}$。站在 $20\ \mathrm{m}$ 外听人拍手，声音天然比画面晚到约 $58.3\ \mathrm{ms}$；但自然界几乎从不发生“尚未张嘴就先听见爆破音”的因果倒置。人类大脑因此对<strong>声音早于画面（audio leading）</strong>极为敏感，而对<strong>声音略晚于画面（audio lagging）</strong>宽容得多。</p>
 <p>为避免文献中的正负号混淆，全书统一采用国际广播标准 <strong>ITU-R BT.1359 / EBU R37</strong> 的<strong>音频提前量口径</strong>：<a href="08_music-sfx-av-generation.html#sec-8-3">第 8 章 §8.3</a>式 <code>(8-12)</code> 的 $\Delta_{\mathrm{AV}}$ 与本章<a class="eq-ref" href="#eq-19-4">式 (19-4)</a> 的 $\Delta_{\mathrm{sync}}$ 共享<strong>完全一致</strong>的符号定义 $\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$（负值 = 声滞后、正值 = 声超前）。</p>
 <p>该口径下可察觉带为 $[-125, +45]\ \mathrm{ms}$，EBU R37 严格窗为 $[-60, +40]\ \mathrm{ms}$；仅代码与日志中记录的脚本滞后量 $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{sync}} \in [-45, +125]\ \mathrm{ms}$ 取相反号：</p>
-<p>$$\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}} = -\tau_{\mathrm{lag}} \;\Longleftrightarrow\; \begin{cases} \text{ITU-R BT.1359 (Eqs. 8-12, 18-4):} & -125 \le \Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} \le +45\ \mathrm{ms},\; \text{EBU R37 } [-60, +40]\ \mathrm{ms} \\ \text{Script lag } \tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}}: & -45 \le \tau_{\mathrm{lag}} \le +125\ \mathrm{ms},\; \text{EBU R37 } [-40, +60]\ \mathrm{ms} \end{cases}$$</p>
+<p>$$\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}} = -\tau_{\mathrm{lag}} \;\Longleftrightarrow\; \begin{cases} \text{ITU-R BT.1359 (Eqs. 8-12, 19-4):} & -125 \le \Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} \le +45\ \mathrm{ms},\; \text{EBU R37 } [-60, +40]\ \mathrm{ms} \\ \text{Script lag } \tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}}: & -45 \le \tau_{\mathrm{lag}} \le +125\ \mathrm{ms},\; \text{EBU R37 } [-40, +60]\ \mathrm{ms} \end{cases}$$</p>
 <p>二者描述的物理不对称窗完全同一（声音早到最严、晚到略宽），详见<a href="22_appendix-guide.html#sec-22-3-1">附录 B §22.3.1</a>全书统一口径对照。本章三级容忍边界写作：</p>
 <p id="eq-19-4" class="equation-anchor">$$\begin{aligned}
 \text{Tight Avatar Window (EBU R37 / BT.1359 prod):} &\quad -60\ \mathrm{ms} \le \Delta_{\mathrm{sync}} \le +40\ \mathrm{ms} \\
@@ -2522,7 +2522,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="18_spatial-array-enhancement-bridge.html">← 第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a><a href="20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7161dc32834f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c5f6cb1d46d7</code></div>
     </footer>
   </main>
   </div>

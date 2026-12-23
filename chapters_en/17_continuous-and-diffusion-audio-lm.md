@@ -76,7 +76,7 @@ Without adding a single LLM step or multi-codebook delay, one 32-dim continuous 
 Stepping outside the twin assumptions of discrete tokens and left-to-right autoregression splits Paradigm F into two complementary frontier tracks:
 
 - **Track F-A (Tokenizer-Free Continuous Latent AR & Local Diffusion)**: Retains a causal backbone's natural support for variable length and streaming output, while removing VQ/RVQ entirely so hidden state $\mathbf{h}_t$ drives a continuous sampling head—variational Gaussian (MELLE), 1-step Lagrangian Self-Distillation flow map (CALM / Pocket-TTS), per-token diffusion (SALAD / VibeVoice), or local patch flow matching (DiTAR / VoxCPM2).
-- **Track F-B (Absorbing-Mask Discrete Diffusion Audio & Omni LLMs)**: Replaces left-to-right causality with bidirectional self-attention, corrupting tokens gradually into an absorbing `[MASK]` state across diffusion time $\tau \in [0, 1]$ and unmasking in parallel over $S \ll L$ steps—spanning understanding (**DIFFA / DIFFA-2**), synthesis and editing (**LLaDA-TTS**), and unified text-audio-image generation (**Omni-Diffusion**).
+- **Track F-B (Absorbing-Mask Discrete Diffusion Audio & Omni LLMs)**: Replaces left-to-right causality with bidirectional self-attention, corrupting tokens gradually into an absorbing `[MASK]` state across forward masking time $\tau_{\mathrm{mask}} \in [0, 1]$ and unmasking in parallel over $S \ll L$ steps—spanning understanding (**DIFFA / DIFFA-2**), synthesis and editing (**LLaDA-TTS**), and unified text-audio-image generation (**Omni-Diffusion**).
 
 The table below places both Paradigm F tracks alongside Paradigms C, D, and E from Chapter 6:
 
@@ -409,13 +409,13 @@ Where §17.2 broke the discrete-token assumption, this section breaks the strict
 
 An autoregressive model writes like a typewriter locked left-to-right from slot $1$ to slot $L$: even if slot $1$ is ambiguous while slot $50$ is obvious, it must commit blindly to slot $1$ first, propagating errors downstream.
 
-Absorbing-mask discrete diffusion works like a jigsaw puzzle. Forward corruption across continuous diffusion time $\tau \in [0, 1]$ randomly blacks out tokens into an absorbing state $[\mathrm{M}]$ (never reverting until $\tau = 1$ masks the entire canvas). During reverse inference, bidirectional attention scans the whole sequence at once, locks in the **highest-confidence (or lowest-entropy)** anchor tokens first, remasks uncertain transitions, and fills gaps seamlessly using freshly revealed left and right neighbors.
+Absorbing-mask discrete diffusion works like a jigsaw puzzle. Forward corruption across continuous diffusion time $\tau_{\mathrm{mask}} \in [0, 1]$ randomly blacks out tokens into an absorbing state $[\mathrm{M}]$ (never reverting until $\tau_{\mathrm{mask}} = 1$ masks the entire canvas). During reverse inference, bidirectional attention scans the whole sequence at once, locks in the **highest-confidence (or lowest-entropy)** anchor tokens first, remasks uncertain transitions, and fills gaps seamlessly using freshly revealed left and right neighbors.
 
 ![Figure 133: Three-Stage Evolution of Absorbing Discrete Diffusion — ① DIFFA-2 Parallel Unmasking (Noise Time τ: 1→0 & Slots y_1..y_6) + VRPO Antithetic Sampling; ② LLaDA-TTS Frozen-Context Infilling; ③ Streaming Block Diffusion with Inter-Block Causal KV Cache](../figures_en/fig133_concept_discrete_diffusion_diffa.png)
 
 Read **Figure 133** top-to-bottom along the **`① → ② → ③`** evolution arc:
 
-1. **Top `①` (Full-sequence parallel unmasking + VRPO)**: Dual semantic and acoustic adapters feed audio prompt $\mathbf{p}_0$ into a bidirectional LLaDA backbone. The central grid separates vertical **noise time $\tau: 1.0 \to 0.6 \to 0.2 \to 0.0$** from horizontal **token slots $y_1 \dots y_6$**, locking high-confidence tokens permanently once unmasked, while VRPO on the right backpropagates low-variance antithetic $\widehat{\Delta\mathrm{ELBO}}$ gradients.
+1. **Top `①` (Full-sequence parallel unmasking + VRPO)**: Dual semantic and acoustic adapters feed audio prompt $\mathbf{p}_0$ into a bidirectional LLaDA backbone. The central grid separates vertical **noise time $\tau_{\mathrm{mask}}: 1.0 \to 0.6 \to 0.2 \to 0.0$** from horizontal **token slots $y_1 \dots y_6$**, locking high-confidence tokens permanently once unmasked, while VRPO on the right backpropagates low-variance antithetic $\widehat{\Delta\mathrm{ELBO}}$ gradients.
 2. **Middle `②` (Frozen-context infilling)**: Prefix `"The morning meeting moves"` and suffix `"in Conference Room #3"` remain frozen while four central `[M]` slots unmask bidirectionally into `"to 3:00 PM sharp today"`, matching both left timbre and right prosody seamlessly (impossible for causal AR).
 3. **Bottom `③` (Streaming Block Diffusion)**: The $3\times 3$ block attention grid sets inter-block attention to causal `KV` (blocking future chunk $B_3$ with $-\infty$) while keeping intra-block attention bidirectional (`Bidir`). As soon as $B_1$ finishes, its KV cache locks and audio streams out, cutting TTFA to a single chunk.
 
@@ -424,32 +424,32 @@ Read **Figure 133** top-to-bottom along the **`① → ② → ③`** evolution 
 > **⚠️ Diffusion Time-Axis Direction Warning (Do Not Confuse with §17.2.3)**
 >
 > - **§17.2.3 Continuous Flow Matching (OT-CFM / LSD)**: $\tau = 0$ is pure noise and $\tau = 1$ is clean data; inference advances forward along $\tau: 0 \to 1$. By contrast, §17.2.2 Eq. `(17-7)`'s DDPM diffusion head already uses the forward-corruption convention $\tau: 0 \to 1$ (clean to noise).
-> - **This section's Absorbing Discrete Diffusion (MDLM / LLaDA)**: Follows forward-corruption convention—$\tau = 0$ is clean tokens, $\tau = 1$ is fully masked $[\mathrm{M}]$, and survival $\bar{\alpha}_\tau$ drops from $1$ to $0$. **Reverse generation moves along $\tau: 1.0 \to 0.0$**, matching [Appendix C §23.2](23_appendix-advanced-math.md#sec-23-2) and Figure 133.
+> - **This section's Absorbing Discrete Diffusion (MDLM / LLaDA)**: Denotes forward masking time by $\tau_{\mathrm{mask}} = 1 - \tau \in [0, 1]$—$\tau_{\mathrm{mask}} = 0$ is clean tokens, $\tau_{\mathrm{mask}} = 1$ is fully masked $[\mathrm{M}]$, and survival $\bar{\alpha}_{\tau_{\mathrm{mask}}}$ drops from $1$ to $0$. **Reverse generation moves along $\tau_{\mathrm{mask}}: 1.0 \to 0.0$**, matching [Appendix A §21.4.3](21_appendix-symbols-math.md#sec-21-4-3), [Appendix C §23.2](23_appendix-advanced-math.md#sec-23-2), and Figure 133.
 
-Following book notation `N1–N2`, continuous diffusion time is always $\tau \in (0, 1]$, and token position is $i \in \{1, \dots, L\}$ (output tokens $y_1, \dots, y_6$ in Fig. 133) to stay distinct from discrete frame step $t$. Compare two standard schedules:
+Following book notation `N1–N2`, continuous diffusion time is always $\tau_{\mathrm{mask}} \in (0, 1]$, and token position is $i \in \{1, \dots, L\}$ (output tokens $y_1, \dots, y_6$ in Fig. 133) to stay distinct from discrete frame step $t$. Compare two standard schedules:
 
-1. **Linear schedule**: $\bar{\alpha}_\tau = 1 - \tau$ with $\bar{\alpha}'_\tau = -1$. At $\tau = 0.25$, mask rate is $1 - \bar{\alpha}_{0.25} = 0.25$ and continuous-time ELBO weight is $w(\tau) = -\bar{\alpha}'_\tau / (1 - \bar{\alpha}_\tau) = 1 / 0.25 = 4.0$.
-2. **Cosine schedule**: $\bar{\alpha}_\tau = \cos\!\bigl(\frac{\pi}{2}\tau\bigr)$ with $\bar{\alpha}'_\tau = -\frac{\pi}{2}\sin\!\bigl(\frac{\pi}{2}\tau\bigr)$. At $\tau = 0.25$, retention stays high at $\cos(\pi/8) \approx 0.9239$ (mask rate `0.0761`, weight `7.8969`), and at $\tau = 0.50$, mask rate is only $1 - \frac{\sqrt{2}}{2} \approx 0.2929$. Cosine schedules concentrate refinement budget in the low-noise regime instead of rushing final acoustic details (verified in `E17-08`).
+1. **Linear schedule**: $\bar{\alpha}_{\tau_{\mathrm{mask}}} = 1 - \tau_{\mathrm{mask}}$ with $\bar{\alpha}'_{\tau_{\mathrm{mask}}} = -1$. At $\tau_{\mathrm{mask}} = 0.25$, mask rate is $1 - \bar{\alpha}_{0.25} = 0.25$ and continuous-time ELBO weight is $w(\tau_{\mathrm{mask}}) = -\bar{\alpha}'_{\tau_{\mathrm{mask}}} / (1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}) = 1 / 0.25 = 4.0$.
+2. **Cosine schedule**: $\bar{\alpha}_{\tau_{\mathrm{mask}}} = \cos\!\bigl(\frac{\pi}{2}\tau_{\mathrm{mask}}\bigr)$ with $\bar{\alpha}'_{\tau_{\mathrm{mask}}} = -\frac{\pi}{2}\sin\!\bigl(\frac{\pi}{2}\tau_{\mathrm{mask}}\bigr)$. At $\tau_{\mathrm{mask}} = 0.25$, retention stays high at $\cos(\pi/8) \approx 0.9239$ (mask rate `0.0761`, weight `7.8969`), and at $\tau_{\mathrm{mask}} = 0.50$, mask rate is only $1 - \frac{\sqrt{2}}{2} \approx 0.2929$. Cosine schedules concentrate refinement budget in the low-noise regime instead of rushing final acoustic details (verified in `E17-08`).
 
 #### 3. Zero-Skip Derivation: Absorbing Forward Kernel, Continuous-Time ELBO, and Parallel Remasking
 
 Let clean discrete sequence $\mathbf{x}_0 = (x_{0,1}, \dots, x_{0,L}) \in \mathcal{V}^L$ reside over extended vocabulary $\mathcal{V}_{\mathrm{M}} = \mathcal{V} \cup \{[\mathrm{M}]\}$.
 
-**Factorized absorbing Markov forward kernel**. In continuous time, define the single-site absorbing rate generator $\mathbf{Q}_\tau = \sigma(\tau)\mathbf{Q}_{\mathrm{abs}}$, where $\mathbf{Q}_{\mathrm{abs}} = \mathbf{1}\mathbf{e}_{[\mathrm{M}]}^\top - \mathbf{I}$ satisfies $\mathbf{Q}_{\mathrm{abs}}^2 = -\mathbf{Q}_{\mathrm{abs}}$ (so $-\mathbf{Q}_{\mathrm{abs}}$ is idempotent, and $\mathbf{Q}_{\mathrm{abs}}^k = (-1)^{k-1}\mathbf{Q}_{\mathrm{abs}}$ for $k \ge 1$).
+**Factorized absorbing Markov forward kernel**. In continuous time, define the single-site absorbing rate generator $\mathbf{Q}_{\tau_{\mathrm{mask}}} = \sigma(\tau_{\mathrm{mask}})\mathbf{Q}_{\mathrm{abs}}$, where $\mathbf{Q}_{\mathrm{abs}} = \mathbf{1}\mathbf{e}_{[\mathrm{M}]}^\top - \mathbf{I}$ satisfies $\mathbf{Q}_{\mathrm{abs}}^2 = -\mathbf{Q}_{\mathrm{abs}}$ (so $-\mathbf{Q}_{\mathrm{abs}}$ is idempotent, and $\mathbf{Q}_{\mathrm{abs}}^k = (-1)^{k-1}\mathbf{Q}_{\mathrm{abs}}$ for $k \ge 1$).
 
-Setting integrated noise $\bar{\sigma}(\tau) = \int_0^\tau \sigma(s)\,\mathrm{d}s$ and survival $\bar{\alpha}_\tau = e^{-\bar{\sigma}(\tau)}$, the Kolmogorov matrix exponential evaluates in closed form: $\mathbf{P}_{0\to\tau} = \exp(\bar{\sigma}(\tau)\mathbf{Q}_{\mathrm{abs}}) = \mathbf{I} + (1 - \bar{\alpha}_\tau)\mathbf{Q}_{\mathrm{abs}} = \bar{\alpha}_\tau\mathbf{I} + (1-\bar{\alpha}_\tau)\mathbf{1}\mathbf{e}_{[\mathrm{M}]}^\top$. This confirms $[\mathrm{M}]$ is an absorbing fixed point ($\mathbf{e}_{[\mathrm{M}]}^\top\mathbf{P}_{0\to\tau} = \mathbf{e}_{[\mathrm{M}]}^\top$) and yields the exact marginal:
+Setting integrated noise $\bar{\sigma}(\tau_{\mathrm{mask}}) = \int_0^{\tau_{\mathrm{mask}}} \sigma(s)\,\mathrm{d}s$ and survival $\bar{\alpha}_{\tau_{\mathrm{mask}}} = e^{-\bar{\sigma}(\tau_{\mathrm{mask}})}$, the Kolmogorov matrix exponential evaluates in closed form: $\mathbf{P}_{0\to\tau_{\mathrm{mask}}} = \exp(\bar{\sigma}(\tau_{\mathrm{mask}})\mathbf{Q}_{\mathrm{abs}}) = \mathbf{I} + (1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})\mathbf{Q}_{\mathrm{abs}} = \bar{\alpha}_{\tau_{\mathrm{mask}}}\mathbf{I} + (1-\bar{\alpha}_{\tau_{\mathrm{mask}}})\mathbf{1}\mathbf{e}_{[\mathrm{M}]}^\top$. This confirms $[\mathrm{M}]$ is an absorbing fixed point ($\mathbf{e}_{[\mathrm{M}]}^\top\mathbf{P}_{0\to\tau_{\mathrm{mask}}} = \mathbf{e}_{[\mathrm{M}]}^\top$) and yields the exact marginal:
 
-$$q(\mathbf{x}_\tau \mid \mathbf{x}_0) = \prod_{i=1}^{L} q(x_{\tau,i} \mid x_{0,i}), \qquad q(x_{\tau,i} \mid x_{0,i}) = \bar{\alpha}_\tau\,\delta_{x_{\tau,i},\, x_{0,i}} + (1 - \bar{\alpha}_\tau)\,\delta_{x_{\tau,i},\, [\mathrm{M}]} \tag{17-13}$$
+$$q(\mathbf{x}_{\tau_{\mathrm{mask}}} \mid \mathbf{x}_0) = \prod_{i=1}^{L} q(x_{\tau_{\mathrm{mask}},i} \mid x_{0,i}), \qquad q(x_{\tau_{\mathrm{mask}},i} \mid x_{0,i}) = \bar{\alpha}_{\tau_{\mathrm{mask}}}\,\delta_{x_{\tau_{\mathrm{mask}},i},\, x_{0,i}} + (1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})\,\delta_{x_{\tau_{\mathrm{mask}},i},\, [\mathrm{M}]} \tag{17-13}$$
 
 **Conditional continuous-time negative ELBO (full CTMC proof in [Appendix C §23.2](23_appendix-advanced-math.md#sec-23-2))**. Given unmasked multimodal prompt $\mathbf{p}_0$ and target response $\mathbf{r}_0 \in \mathcal{V}^{L'}$, corrupting only $\mathbf{r}_0$ via Eq. `(17-13)` yields the Rao-Blackwellized **weighted masked cross-entropy** bound formalized by **MDLM** (Sahoo et al., NeurIPS 2024, `arXiv:2406.07524`, Apache-2.0):
 
-$$\mathcal{L}_{\mathrm{MDM}}(\theta) = -\mathbb{E}_{\tau \sim \mathcal{U}(0,1],\, (\mathbf{p}_0, \mathbf{r}_0),\, \mathbf{r}_\tau \sim q(\cdot \mid \mathbf{r}_0)}\!\left[\frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau}\sum_{i=1}^{L'} \mathbb{I}\!\bigl[r_{\tau,i} = [\mathrm{M}]\bigr]\,\ln p_\theta\!\bigl(r_{0,i} \mid \mathbf{p}_0, \mathbf{r}_\tau\bigr)\right] \tag{17-14}$$
+$$\mathcal{L}_{\mathrm{MDM}}(\theta) = -\mathbb{E}_{\tau_{\mathrm{mask}} \sim \mathcal{U}(0,1],\, (\mathbf{p}_0, \mathbf{r}_0),\, \mathbf{r}_{\tau_{\mathrm{mask}}} \sim q(\cdot \mid \mathbf{r}_0)}\!\left[\frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}}\sum_{i=1}^{L'} \mathbb{I}\!\bigl[r_{\tau_{\mathrm{mask}},i} = [\mathrm{M}]\bigr]\,\ln p_\theta\!\bigl(r_{0,i} \mid \mathbf{p}_0, \mathbf{r}_{\tau_{\mathrm{mask}}}\bigr)\right] \tag{17-14}$$
 
-**Degenerate-Limit & Hazard-Rate Intuition**: How should you read the leading weight $w(\tau) = -\bar{\alpha}'_\tau / (1 - \bar{\alpha}_\tau)$ in Eq. `(17-14)`? It is the statistical **unmasking hazard rate**: numerator $-\bar{\alpha}'_\tau$ is the instantaneous rate of newly revealed tokens, while denominator $1 - \bar{\alpha}_\tau$ is the fraction still masked.
+**Degenerate-Limit & Hazard-Rate Intuition**: How should you read the leading weight $w(\tau_{\mathrm{mask}}) = -\bar{\alpha}'_{\tau_{\mathrm{mask}}} / (1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})$ in Eq. `(17-14)`? It is the statistical **unmasking hazard rate**: numerator $-\bar{\alpha}'_{\tau_{\mathrm{mask}}}$ is the instantaneous rate of newly revealed tokens, while denominator $1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}$ is the fraction still masked.
 
-Under the linear schedule $\bar{\alpha}_\tau = 1 - \tau$, this simplifies to $1/\tau$—the exact training loss of 8B **LLaDA** (Nie et al., `arXiv:2502.09992`, MIT), DIFFA-2, and LLaDA-TTS. Because the expected masked count scales linearly with $\tau$, multiplying by $1/\tau$ balances every noise level identically (§17.4.1 proves zero variational gap under the Bayes-optimal denoiser).
+Under the linear schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}} = 1 - \tau_{\mathrm{mask}}$, this simplifies to $1/\tau_{\mathrm{mask}}$—the exact training loss of 8B **LLaDA** (Nie et al., `arXiv:2502.09992`, MIT), DIFFA-2, and LLaDA-TTS. Because the expected masked count scales linearly with $\tau_{\mathrm{mask}}$, multiplying by $1/\tau_{\mathrm{mask}}$ balances every noise level identically (§17.4.1 proves zero variational gap under the Bayes-optimal denoiser).
 
-**Reverse parallel unmasking and confidence / negative-entropy remasking (ReMDM, `arXiv:2503.00307`)**. Starting from fully masked $\mathbf{x}_1 = ([\mathrm{M}], \dots, [\mathrm{M}])$ over $S$ annealing steps $1 = \tau_0 > \tau_1 > \dots > \tau_S = 0$—where Wang et al.'s **ReMDM** further permits iterative remasking of low-confidence unmasked tokens for error correction and inference-time scaling—stepping from $\tau_{\mathrm{src}} = \tau_{s-1}$ to $\tau_{\mathrm{dst}} = \tau_s$ evaluates the bidirectional Transformer **once** across all masked sites $\mathcal{M}_s = \{i : x_{\tau_{\mathrm{src}}, i} = [\mathrm{M}]\}$:
+**Reverse parallel unmasking and confidence / negative-entropy remasking (ReMDM, `arXiv:2503.00307`)**. Starting from fully masked $\mathbf{x}_1 = ([\mathrm{M}], \dots, [\mathrm{M}])$ over $S$ annealing steps $1 = \tau_{\mathrm{mask},0} > \tau_{\mathrm{mask},1} > \dots > \tau_{\mathrm{mask},S} = 0$—where Wang et al.'s **ReMDM** further permits iterative remasking of low-confidence unmasked tokens for error correction and inference-time scaling—stepping from $\tau_{\mathrm{src}} = \tau_{\mathrm{mask},s-1}$ to $\tau_{\mathrm{dst}} = \tau_{\mathrm{mask},s}$ evaluates the bidirectional Transformer **once** across all masked sites $\mathcal{M}_s = \{i : x_{\tau_{\mathrm{src}}, i} = [\mathrm{M}]\}$:
 
 1. Sample candidates $\hat{x}_i \sim p_\theta(\cdot \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})$ with temperature $T_{\mathrm{temp}}$ (or top-$p$) for all $i \in \mathcal{M}_s$;
 2. Score each masked site by **maximum confidence** $c_i = p_\theta(\hat{x}_i \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})$ or **negative Shannon entropy** (Omni-Diffusion):
@@ -458,18 +458,18 @@ Under the linear schedule $\bar{\alpha}_\tau = 1 - \tau$, this simplifies to $1/
 
 3. Keep only the top-$K_s$ highest-scoring tokens needed to match target remaining masks $\lfloor L'(1 - \bar{\alpha}_{\tau_{\mathrm{dst}}}) \rfloor$, leaving (or remasking in ReMDM) lower-confidence sites as $[\mathrm{M}]$ for re-prediction with richer bidirectional context.
 
-Why do too few steps create audible glitches? Walk through **Figure 133 `①`**'s six slots $y_1 \dots y_6$ across **3 reverse unmasking steps** ($\tau: 1.0 \to 0.6 \to 0.2 \to 0.0$):
+Why do too few steps create audible glitches? Walk through **Figure 133 `①`**'s six slots $y_1 \dots y_6$ across **3 reverse unmasking steps** ($\tau_{\mathrm{mask}}: 1.0 \to 0.6 \to 0.2 \to 0.0$):
 
-| Step & Noise Time $\tau$ | Current 6-Slot Sequence | Bidirectional Top Confidence per Masked Slot | Action (Lock Highest-Confidence Slots) |
+| Step & Noise Time $\tau_{\mathrm{mask}}$ | Current 6-Slot Sequence | Bidirectional Top Confidence per Masked Slot | Action (Lock Highest-Confidence Slots) |
 |---|---|---|---|
-| **Init** ($\tau = 1.0$) | `[ [M], [M], [M], [M], [M], [M] ]` | — | Fully masked canvas; no tokens committed |
-| **Step 1** ($\tau \to 0.6$) | `[ [M], y_2, [M], [M], y_5, [M] ]` | `[0.42, 0.91*, 0.55, 0.38, 0.88*, 0.49]` | Lock high-confidence anchors $y_2, y_5$ first |
-| **Step 2** ($\tau \to 0.2$) | `[ y_1, y_2, y_3, [M], y_5, y_6 ]` | `[0.89*, –, 0.84*, 0.61, –, 0.86*]` | Seeing $y_2, y_5$ boosts neighbor confidence; lock $y_1, y_3, y_6$ |
-| **Step 3** ($\tau \to 0.0$) | `[ y_1, y_2, y_3, y_4, y_5, y_6 ]` | `[–, –, –, 0.96*, –, –]` | Full L/R context resolves bridge slot $y_4$ cleanly |
+| **Init** ($\tau_{\mathrm{mask}} = 1.0$) | `[ [M], [M], [M], [M], [M], [M] ]` | — | Fully masked canvas; no tokens committed |
+| **Step 1** ($\tau_{\mathrm{mask}} \to 0.6$) | `[ [M], y_2, [M], [M], y_5, [M] ]` | `[0.42, 0.91*, 0.55, 0.38, 0.88*, 0.49]` | Lock high-confidence anchors $y_2, y_5$ first |
+| **Step 2** ($\tau_{\mathrm{mask}} \to 0.2$) | `[ y_1, y_2, y_3, [M], y_5, y_6 ]` | `[0.89*, –, 0.84*, 0.61, –, 0.86*]` | Seeing $y_2, y_5$ boosts neighbor confidence; lock $y_1, y_3, y_6$ |
+| **Step 3** ($\tau_{\mathrm{mask}} \to 0.0$) | `[ y_1, y_2, y_3, y_4, y_5, y_6 ]` | `[–, –, –, 0.96*, –, –]` | Full L/R context resolves bridge slot $y_4$ cleanly |
 
 This walkthrough exposes the root cause: tokens revealed in the same step are sampled **conditionally independently**. Crushing inference to $S = 1$ forces slots 1, 3, 4, and 6 to guess blindly at `38%–55%` confidence without seeing anchors $y_2, y_5$, producing formant jumps and syllable seams.
 
-Information-theoretically, unmasking site subset $\mathcal{U}$ in parallel replaces the true joint conditional $p(\mathbf{x}_{\mathcal{U}} \mid \mathbf{x}_{\bar{\mathcal{U}}})$ with the product of marginals $\prod_{i\in \mathcal{U}} p(x_i \mid \mathbf{x}_{\bar{\mathcal{U}}})$, incurring exact KL factorization error equal to conditional total correlation: $D_{\mathrm{KL}}\bigl(p(\mathbf{x}_{\mathcal{U}} \mid \mathbf{x}_{\bar{\mathcal{U}}}) \,\|\, \prod_{i\in \mathcal{U}} p(x_i \mid \mathbf{x}_{\bar{\mathcal{U}}})\bigr) = \sum_{i\in \mathcal{U}} H(X_i \mid \mathbf{x}_{\bar{\mathcal{U}}}) - H(\mathbf{x}_{\mathcal{U}} \mid \mathbf{x}_{\bar{\mathcal{U}}})$.
+Information-theoretically, unmasking site subset $\mathcal{U}$ in parallel replaces the true joint conditional $p(\mathbf{x}_{\mathcal{U}} \mid \mathbf{x}_{\bar{\mathcal{U}}})$ with the marginal product $q(\mathbf{x}_{\mathcal{U}} \mid \mathbf{x}_{\bar{\mathcal{U}}}) = \prod_{i\in \mathcal{U}} p(x_i \mid \mathbf{x}_{\bar{\mathcal{U}}})$. Its exact KL factorization error equals the conditional total correlation, $D_{\mathrm{KL}}(p \,\|\, q) = \sum_{i\in \mathcal{U}} H(X_i \mid \mathbf{x}_{\bar{\mathcal{U}}}) - H(\mathbf{x}_{\mathcal{U}} \mid \mathbf{x}_{\bar{\mathcal{U}}})$.
 
 For any pair $i, j \in \mathcal{U}$, conditional mutual information satisfies $I(X_i; X_j \mid \mathbf{x}_{\bar{\mathcal{U}}}) \le \min\bigl(H(X_i \mid \mathbf{x}_{\bar{\mathcal{U}}}), H(X_j \mid \mathbf{x}_{\bar{\mathcal{U}}})\bigr)$. Selecting low-entropy, high-confidence sites ($H(X_i \mid \mathbf{x}_{\bar{\mathcal{U}}}) \approx 0$) therefore directly suppresses parallel factorization mismatch while deferring strongly coupled prosody tokens to later steps.
 
@@ -480,8 +480,8 @@ On a 64-frame locally coupled sequence in `E17-09`, confidence unmasking jumps s
 Read **Figure 73** from `(a)` to `(b)` in three steps:
 
 1. **Compare equal step counts in panel (a).** The plot uses the 64-frame sequence from `E17-09` and averages token accuracy over 12 seeds. At four steps, confidence-first, negative-entropy-first and random unmasking reach `99.09%`, `72.40%` and `67.06%`, respectively. At eight steps they reach `99.61%`, `85.03%` and `69.01%`. The listening example below uses a different five-vowel sequence.
-2. **Right panel `(b)` (direction note)**: The x-axis plots forward corruption $\tau: 0.0 \to 1.0$ left-to-right (clean to masked), so **read reverse generation right-to-left ($\tau: 1.0 \to 0.0$)**. Teal/blue curves read the left axis ($\bar{\alpha}(\tau)$); red/ochre curves read the right axis ($w(\tau)$).
-3. **Green low-noise tail ($\tau < 0.25$)**: Cosine survival (teal solid) stays flatter than linear (blue dashed) while cosine ELBO weight (red dash-dot) rises higher, concentrating fine unmasking steps on final acoustic polishing.
+2. **Right panel `(b)` (direction note)**: The x-axis plots forward corruption $\tau_{\mathrm{mask}}: 0.0 \to 1.0$ left-to-right (clean to masked), so **read reverse generation right-to-left ($\tau_{\mathrm{mask}}: 1.0 \to 0.0$)**. Teal/blue curves read the left axis ($\bar{\alpha}(\tau_{\mathrm{mask}})$); red/ochre curves read the right axis ($w(\tau_{\mathrm{mask}})$).
+3. **Green low-noise tail ($\tau_{\mathrm{mask}} < 0.25$)**: Cosine survival (teal solid) stays flatter than linear (blue dashed) while cosine ELBO weight (red dash-dot) rises higher, concentrating fine unmasking steps on final acoustic polishing.
 
 > **🎧 Listen-as-You-Learn 16-C: Hear "2-Step Parallel Seam Glitches vs. 8-Step Smooth Refinement" (Shared gain `1.3255`)**
 >
@@ -569,7 +569,7 @@ The master table below consolidates all seven Paradigm F flagship systems covere
 
 #### 1. Physical and Statistical Intuition: Why Noisy ELBOs Inside DPO Both Jitter and Drift
 
-Recall Chapter 12 §12.3: given audio prompt $\mathbf{x}$ and preference pair $(\mathbf{y}_w, \mathbf{y}_l)$, DPO relies on exact log-likelihood ratios $\ln[\pi_\theta(\mathbf{y}\mid\mathbf{x}) / \pi_{\mathrm{ref}}(\mathbf{y}\mid\mathbf{x})]$. Bidirectional discrete diffusion lacks closed-form $\ln\pi_\theta(\mathbf{y}\mid\mathbf{x})$, forcing a Monte Carlo **ELBO estimator** $\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y})$ over random time $\tau$ and masks $\mathbf{m}$.
+Recall Chapter 12 §12.3: given audio prompt $\mathbf{x}$ and preference pair $(\mathbf{y}_w, \mathbf{y}_l)$, DPO relies on exact log-likelihood ratios $\ln[\pi_\theta(\mathbf{y}\mid\mathbf{x}) / \pi_{\mathrm{ref}}(\mathbf{y}\mid\mathbf{x})]$. Bidirectional discrete diffusion lacks closed-form $\ln\pi_\theta(\mathbf{y}\mid\mathbf{x})$, forcing a Monte Carlo **ELBO estimator** $\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y})$ over random time $\tau_{\mathrm{mask}}$ and masks $\mathbf{m}$.
 
 A subtle statistical trap lurks here: **even when $\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y})$ is strictly unbiased for the true ELBO, passing it through the strictly convex function $f(z) = -\ln\sigma(z) = \ln(1 + e^{-z})$ induces systematic positive Jensen bias**:
 
@@ -585,18 +585,18 @@ Cutting $\mathrm{Var}(\hat{\Delta})$ by `5.94×` therefore reduces Jensen bias b
 
 #### 2. Minimal Hand-Calculated Toy Example: The Playground Seesaw Effect of Antithetic Pairing
 
-Picture **VRPO Antithetic Pairing** as a **playground seesaw**: drawing one random point tilts the plank up or down unpredictably, whereas seating balanced partners at $(u, 1-u)$ and $(\tau, 1-\tau)$ forces a $+0.3$ swing on one side to meet a $-0.3$ offset on the other—canceling linear slope noise when averaged.
+Picture **VRPO Antithetic Pairing** as a **playground seesaw**: drawing one random point tilts the plank up or down unpredictably, whereas seating balanced partners at $(u, 1-u)$ and $(\tau_{\mathrm{mask}}, 1-\tau_{\mathrm{mask}})$ forces a $+0.3$ swing on one side to meet a $-0.3$ offset on the other—canceling linear slope noise when averaged.
 
-Verify in one line of algebra: suppose $X(\tau) = 1 - \tau$ ($\tau \sim \mathcal{U}(0, 1]$), with single-draw variance $\mathrm{Var}(X) = \frac{1}{12} \approx 0.0833$:
+Verify in one line of algebra: suppose $X(\tau_{\mathrm{mask}}) = 1 - \tau_{\mathrm{mask}}$ ($\tau_{\mathrm{mask}} \sim \mathcal{U}(0, 1]$), with single-draw variance $\mathrm{Var}(X) = \frac{1}{12} \approx 0.0833$:
 
-1. **Two i.i.d. draws**: $\bar{X}_{\mathrm{iid}} = \frac{1}{2}(X(\tau_1) + X(\tau_2))$ halves variance to $\frac{1}{24} \approx 0.0417$.
-2. **Antithetic pairing**: Set $\tau_2 = 1 - \tau_1$, forming $\tilde{X}_{\mathrm{anti}} = \frac{1}{2}(X(\tau_1) + X(1 - \tau_1)) = \frac{1}{2}((1-\tau_1) + \tau_1) \equiv 0.5$. Because the paired draws are negatively correlated ($\rho = -1$), combined variance $\mathrm{Var}(\tilde{X}_{\mathrm{anti}}) = \frac{1}{2}(1 + \rho)\mathrm{Var}(X)$ collapses straight to **`0`**. In real masked-diffusion ELBOs, strong negative correlation ($\rho \approx -0.48$) still eliminates nearly half the remaining variance at zero extra compute.
+1. **Two i.i.d. draws**: $\bar{X}_{\mathrm{iid}} = \frac{1}{2}(X(\tau_{\mathrm{mask},1}) + X(\tau_{\mathrm{mask},2}))$ halves variance to $\frac{1}{24} \approx 0.0417$.
+2. **Antithetic pairing**: Set $\tau_{\mathrm{mask},2} = 1 - \tau_{\mathrm{mask},1}$, forming $\tilde{X}_{\mathrm{anti}} = \frac{1}{2}(X(\tau_{\mathrm{mask},1}) + X(1 - \tau_{\mathrm{mask},1})) = \frac{1}{2}((1-\tau_{\mathrm{mask},1}) + \tau_{\mathrm{mask},1}) \equiv 0.5$. Because the paired draws are negatively correlated ($\rho = -1$), combined variance $\mathrm{Var}(\tilde{X}_{\mathrm{anti}}) = \frac{1}{2}(1 + \rho)\mathrm{Var}(X)$ collapses straight to **`0`**. In real masked-diffusion ELBOs, strong negative correlation ($\rho \approx -0.48$) still eliminates nearly half the remaining variance at zero extra compute.
 
 #### 3. Zero-Skip Derivation: DPO-ELBO Analytical Gradients, Optimal Allocation, and Antithetic Estimator
 
-**DPO-ELBO loss and exact analytical gradients**. For Monte Carlo draw $k$ with time $\tau_k \in (0, 1]$, mask $m_{k,i} = \mathbb{I}[y_{\tau_k, i} = [\mathrm{M}]]$, and weight $w(\tau_k) = -\bar{\alpha}'_{\tau_k}/(1 - \bar{\alpha}_{\tau_k})$, the conditional ELBO estimate is:
+**DPO-ELBO loss and exact analytical gradients**. For Monte Carlo draw $k$ with time $\tau_{\mathrm{mask},k} \in (0, 1]$, mask $m_{k,i} = \mathbb{I}[y_{\tau_{\mathrm{mask},k}, i} = [\mathrm{M}]]$, and weight $w(\tau_{\mathrm{mask},k}) = -\bar{\alpha}'_{\tau_{\mathrm{mask},k}}/(1 - \bar{\alpha}_{\tau_{\mathrm{mask},k}})$, the conditional ELBO estimate is:
 
-$$\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) = \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}} w(\tau_k)\sum_{i=1}^{L} m_{k,i}\,\ln p_\theta\!\bigl(y_i \mid \mathbf{x}, \mathbf{y}_{\tau_k}\bigr) \tag{17-19}$$
+$$\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) = \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}} w(\tau_{\mathrm{mask},k})\sum_{i=1}^{L} m_{k,i}\,\ln p_\theta\!\bigl(y_i \mid \mathbf{x}, \mathbf{y}_{\tau_{\mathrm{mask},k}}\bigr) \tag{17-19}$$
 
 Defining net ELBO advantage $\hat{\Delta}_{\mathrm{ELBO}} = \bigl(\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}_w) - \hat{\mathcal{B}}_{\pi_{\mathrm{ref}}}(\mathbf{y}_w)\bigr) - \bigl(\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}_l) - \hat{\mathcal{B}}_{\pi_{\mathrm{ref}}}(\mathbf{y}_l)\bigr)$, the discrete-diffusion DPO-ELBO loss is:
 
@@ -605,34 +605,34 @@ $$\mathcal{L}_{\mathrm{DPO\text{-}E}}(\theta) = -\ln \sigma\!\bigl(\beta_{\mathr
 Using $\frac{\mathrm{d}}{\mathrm{d}z}\ln(1 + e^{-z}) = -(1 - \sigma(z))$ and $\frac{\partial \ln p_\theta(y_i)}{\partial u_{k,i,v}} = \mathbb{I}[v = y_i] - p_\theta(v)$, the chain rule yields exact gradients with respect to winning and losing policy logits $u_{k,i,v}^{(w)}$ and $u_{k,i,v}^{(l)}$:
 
 $$\begin{aligned}
-\frac{\partial \mathcal{L}_{\mathrm{DPO\text{-}E}}}{\partial u_{k,i,v}^{(w)}} &= -\frac{\beta_{\mathrm{DPO}}\,\bigl(1 - \sigma(\beta_{\mathrm{DPO}}\hat{\Delta}_{\mathrm{ELBO}})\bigr)}{N_{\mathrm{mc}}}\,w(\tau_k)\,m_{k,i}^{(w)}\,\Bigl(\mathbb{I}[v = y_{w,i}] - p_\theta(v \mid \mathbf{x}, \mathbf{y}_{w,\tau_k})\Bigr), \\
-\frac{\partial \mathcal{L}_{\mathrm{DPO\text{-}E}}}{\partial u_{k,i,v}^{(l)}} &= +\frac{\beta_{\mathrm{DPO}}\,\bigl(1 - \sigma(\beta_{\mathrm{DPO}}\hat{\Delta}_{\mathrm{ELBO}})\bigr)}{N_{\mathrm{mc}}}\,w(\tau_k)\,m_{k,i}^{(l)}\,\Bigl(\mathbb{I}[v = y_{l,i}] - p_\theta(v \mid \mathbf{x}, \mathbf{y}_{l,\tau_k})\Bigr)
+\frac{\partial \mathcal{L}_{\mathrm{DPO\text{-}E}}}{\partial u_{k,i,v}^{(w)}} &= -\frac{\beta_{\mathrm{DPO}}\,\bigl(1 - \sigma(\beta_{\mathrm{DPO}}\hat{\Delta}_{\mathrm{ELBO}})\bigr)}{N_{\mathrm{mc}}}\,w(\tau_{\mathrm{mask},k})\,m_{k,i}^{(w)}\,\Bigl(\mathbb{I}[v = y_{w,i}] - p_\theta(v \mid \mathbf{x}, \mathbf{y}_{w,\tau_{\mathrm{mask},k}})\Bigr), \\
+\frac{\partial \mathcal{L}_{\mathrm{DPO\text{-}E}}}{\partial u_{k,i,v}^{(l)}} &= +\frac{\beta_{\mathrm{DPO}}\,\bigl(1 - \sigma(\beta_{\mathrm{DPO}}\hat{\Delta}_{\mathrm{ELBO}})\bigr)}{N_{\mathrm{mc}}}\,w(\tau_{\mathrm{mask},k})\,m_{k,i}^{(l)}\,\Bigl(\mathbb{I}[v = y_{l,i}] - p_\theta(v \mid \mathbf{x}, \mathbf{y}_{l,\tau_{\mathrm{mask},k}})\Bigr)
 \end{aligned} \tag{17-21}$$
 
 Experiment `E17-12` checks three winner coordinates and two loser coordinates by central differences. The largest sampled error is `8.79e-11`.
 
-**Variance by time and mask.** Fix an equal-cost forward budget $N_{\mathrm{mc}}=n_\tau n_{\mathrm{mask}}$. Sample time groups independently and draw conditionally independent, identically distributed masks within each group. The variance comparison needs finite second moments.
+**Variance by time and mask.** Fix an equal-cost forward budget $N_{\mathrm{mc}}=n_{\tau_{\mathrm{mask}}} n_{\mathrm{mask}}$. Sample time groups independently and draw conditionally independent, identically distributed masks within each group. The variance comparison needs finite second moments.
 
-Consider one token with log probability $-\ln 2$ when masked. Under a linear schedule the indicator $M$ has conditional probability $\tau$. Its contribution $-M\ln 2/\tau$ has constant conditional mean $-\ln 2$, but its conditional second moment is $(\ln 2)^2/\tau$. Uniform time arbitrarily close to zero leads to the divergent integral $\int_0^1\mathrm{d}\tau/\tau$. `E17-13` uses $[0.02,1]$ for both sampling and the reference expectation.
+Consider one token with log probability $-\ln 2$ when masked. Under a linear schedule the indicator $M$ has conditional probability $\tau_{\mathrm{mask}}$. Its contribution $-M\ln 2/\tau_{\mathrm{mask}}$ has constant conditional mean $-\ln 2$, but its conditional second moment is $(\ln 2)^2/\tau_{\mathrm{mask}}$. Uniform time arbitrarily close to zero leads to the divergent integral $\int_0^1\mathrm{d}\tau_{\mathrm{mask}}/\tau_{\mathrm{mask}}$. `E17-13` uses $[0.02,1]$ for both sampling and the reference expectation.
 
-**VRPO Pillar 1 — Law of Total Variance proves $n_{\mathrm{mask}} = 1$ optimal**. Split fixed budget $N_{\mathrm{mc}} = n_\tau \times n_{\mathrm{mask}}$ into $n_\tau$ independent times $\tau_j$ with $n_{\mathrm{mask}}$ masks each. With $\mu(\tau) = \mathbb{E}[Z \mid \tau]$ and $v(\tau) = \mathrm{Var}(Z \mid \tau)$, the law of total variance gives:
+**VRPO Pillar 1 — Law of Total Variance proves $n_{\mathrm{mask}} = 1$ optimal**. Split fixed budget $N_{\mathrm{mc}} = n_{\tau_{\mathrm{mask}}} \times n_{\mathrm{mask}}$ into $n_{\tau_{\mathrm{mask}}}$ independent times $\tau_{\mathrm{mask},j}$ with $n_{\mathrm{mask}}$ masks each. With $\mu(\tau_{\mathrm{mask}}) = \mathbb{E}[Z \mid \tau_{\mathrm{mask}}]$ and $v(\tau_{\mathrm{mask}}) = \mathrm{Var}(Z \mid \tau_{\mathrm{mask}})$, the law of total variance gives:
 
-$$\mathrm{Var}\!\bigl(\bar{Z}_{n_\tau, n_{\mathrm{mask}}}\bigr) = \frac{\mathrm{Var}_\tau\bigl(\mu(\tau)\bigr)}{n_\tau} + \frac{\mathbb{E}_\tau\bigl[v(\tau)\bigr]}{n_\tau\, n_{\mathrm{mask}}} = \frac{\mathrm{Var}_\tau\bigl(\mu(\tau)\bigr)}{n_\tau} + \frac{\mathbb{E}_\tau\bigl[v(\tau)\bigr]}{N_{\mathrm{mc}}} \tag{17-22}$$
+$$\mathrm{Var}\!\bigl(\bar{Z}_{n_{\tau_{\mathrm{mask}}}, n_{\mathrm{mask}}}\bigr) = \frac{\mathrm{Var}_{\tau_{\mathrm{mask}}}\bigl(\mu(\tau_{\mathrm{mask}})\bigr)}{n_{\tau_{\mathrm{mask}}}} + \frac{\mathbb{E}_{\tau_{\mathrm{mask}}}\bigl[v(\tau_{\mathrm{mask}})\bigr]}{n_{\tau_{\mathrm{mask}}}\, n_{\mathrm{mask}}} = \frac{\mathrm{Var}_{\tau_{\mathrm{mask}}}\bigl(\mu(\tau_{\mathrm{mask}})\bigr)}{n_{\tau_{\mathrm{mask}}}} + \frac{\mathbb{E}_{\tau_{\mathrm{mask}}}\bigl[v(\tau_{\mathrm{mask}})\bigr]}{N_{\mathrm{mc}}} \tag{17-22}$$
 
-Read the physical meaning of both terms in Eq. `(17-22)`: outer $\mathrm{Var}_\tau(\mu(\tau))$ captures the difficulty swing between lightly masked and heavily masked timesteps, while inner $\mathbb{E}_\tau[v(\tau)]$ captures random slot-selection noise at a fixed mask ratio.
+Read the physical meaning of both terms in Eq. `(17-22)`: outer $\mathrm{Var}_{\tau_{\mathrm{mask}}}(\mu(\tau_{\mathrm{mask}}))$ captures the difficulty swing between lightly masked and heavily masked timesteps, while inner $\mathbb{E}_{\tau_{\mathrm{mask}}}[v(\tau_{\mathrm{mask}})]$ captures random slot-selection noise at a fixed mask ratio.
 
-At fixed budget the second term stays constant. A single mask per time uniquely minimizes variance only if $\mathrm{Var}_\tau(\mu(\tau))>0$. With a constant conditional mean, unit conditional variance and eight draws, every allocation gives $1/8$.
+At fixed budget the second term stays constant. A single mask per time uniquely minimizes variance only if $\mathrm{Var}_{\tau_{\mathrm{mask}}}(\mu(\tau_{\mathrm{mask}}))>0$. With a constant conditional mean, unit conditional variance and eight draws, every allocation gives $1/8$.
 
-**VRPO Pillar 2 — Antithetic Sampling**. Denote a single-draw ELBO estimator by $\hat{\mathcal{B}}_1(\mathbf{y}; \tau, \mathbf{u}) \triangleq w(\tau)\sum_{i=1}^{L} m_i(\tau, \mathbf{u})\ln p_\theta(y_i \mid \mathbf{x}, \mathbf{y}_\tau)$. On top of $n_{\mathrm{mask}} = 1$, pair an even budget $N_{\mathrm{mc}}$ into $N_{\mathrm{mc}}/2$ symmetric couples $(\tau_k, \mathbf{u}_k)$ and $(\tau'_k = 1 - \tau_k, \mathbf{u}'_k = \mathbf{1} - \mathbf{u}_k)$ (using $1 + \epsilon_\tau - \tau_k$ when clipped to $[\epsilon_\tau, 1]$), shared across both policy and reference models (matching [Appendix C Eq. `(23-22)`](23_appendix-advanced-math.md#sec-23-2-3)):
+**VRPO Pillar 2 — Antithetic Sampling**. Denote a single-draw ELBO estimator by $\hat{\mathcal{B}}_1(\mathbf{y}; \tau_{\mathrm{mask}}, \mathbf{u}) \triangleq w(\tau_{\mathrm{mask}})\sum_{i=1}^{L} m_i(\tau_{\mathrm{mask}}, \mathbf{u})\ln p_\theta(y_i \mid \mathbf{x}, \mathbf{y}_{\tau_{\mathrm{mask}}})$. On top of $n_{\mathrm{mask}} = 1$, pair an even budget $N_{\mathrm{mc}}$ into $N_{\mathrm{mc}}/2$ symmetric couples $(\tau_{\mathrm{mask},k}, \mathbf{u}_k)$ and $(\tau'_{\mathrm{mask},k} = 1 - \tau_{\mathrm{mask},k}, \mathbf{u}'_k = \mathbf{1} - \mathbf{u}_k)$ (using $1 + \epsilon_{\tau_{\mathrm{mask}}} - \tau_{\mathrm{mask},k}$ when clipped to $[\epsilon_{\tau_{\mathrm{mask}}}, 1]$), shared across both policy and reference models (matching [Appendix C Eq. `(23-22)`](23_appendix-advanced-math.md#sec-23-2-3)):
 
 $$\begin{aligned}
-\tilde{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) &= \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}/2}\Bigl[\hat{\mathcal{B}}_1(\mathbf{y};\, \tau_k, \mathbf{u}_k) + \hat{\mathcal{B}}_1(\mathbf{y};\, \tau'_k, \mathbf{1}-\mathbf{u}_k)\Bigr], \\
+\tilde{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) &= \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}/2}\Bigl[\hat{\mathcal{B}}_1(\mathbf{y};\, \tau_{\mathrm{mask},k}, \mathbf{u}_k) + \hat{\mathcal{B}}_1(\mathbf{y};\, \tau'_{\mathrm{mask},k}, \mathbf{1}-\mathbf{u}_k)\Bigr], \\
 \mathrm{Var}\!\bigl(\tilde{\mathcal{B}}\bigr) &= \frac{1 + \rho}{N_{\mathrm{mc}}}\,\mathrm{Var}\!\bigl(\hat{\mathcal{B}}_1\bigr) = (1 + \rho)\,\mathrm{Var}\!\bigl(\hat{\mathcal{B}}_{N_{\mathrm{mc}}}^{\mathrm{iid}}\bigr)
 \end{aligned} \tag{17-23}$$
 
-Why does coupling both $(\tau'_k, \mathbf{u}'_k)$ yield strong negative correlation? When $\tau_k$ is small (few masks, large $w(\tau_k)$), $\tau'_k = 1 + \epsilon_\tau - \tau_k$ is large (many masks, small $w(\tau'_k)$), balancing schedule weights; simultaneously $\mathbf{u}'_k = \mathbf{1} - \mathbf{u}_k$ keeps sites masked at $\tau_k$ preferentially unmasked at $\tau'_k$, giving complementary sequence coverage and driving $\rho < 0$.
+Why does coupling both $(\tau'_{\mathrm{mask},k}, \mathbf{u}'_k)$ yield strong negative correlation? When $\tau_{\mathrm{mask},k}$ is small (few masks, large $w(\tau_{\mathrm{mask},k})$), $\tau'_{\mathrm{mask},k} = 1 + \epsilon_{\tau_{\mathrm{mask}}} - \tau_{\mathrm{mask},k}$ is large (many masks, small $w(\tau'_{\mathrm{mask},k})$), balancing schedule weights; simultaneously $\mathbf{u}'_k = \mathbf{1} - \mathbf{u}_k$ keeps sites masked at $\tau_{\mathrm{mask},k}$ preferentially unmasked at $\tau'_{\mathrm{mask},k}$, giving complementary sequence coverage and driving $\rho < 0$.
 
-Pairing reduces variance relative to independent draws at equal cost only when $\rho<0$. Complementary times cancel a linear trend, but $X(\tau)=(\tau-0.5)^2$ takes identical values at those times, doubling the variance of the mean. This experiment estimates variance from 240 trials and correlation separately from 400 pairs. Each estimate has sampling error.
+Pairing reduces variance relative to independent draws at equal cost only when $\rho<0$. Complementary times cancel a linear trend, but $X(\tau_{\mathrm{mask}})=(\tau_{\mathrm{mask}}-0.5)^2$ takes identical values at those times, doubling the variance of the mean. This experiment estimates variance from 240 trials and correlation separately from 400 pairs. Each estimate has sampling error.
 
 At fixed budget $N_{\mathrm{mc}} = 8$ in `E17-13`, naive $1 \times 8$ allocation suffers advantage variance **`3.4186`** and Jensen bias `0.02284`; VRPO optimal $8 \times 1$ allocation drops variance `3.60×` to **`0.9498`**. Adding antithetic pairing yields $\rho = \mathbf{-0.4769}$, slashing variance to **`0.5753`** (**`5.94×`** total reduction) and Jensen bias to **`0.00356`** (**`6.4×`** reduction).
 
@@ -683,33 +683,33 @@ This advanced section provides zero-skip proofs for two foundational theoretical
 
 ### 17.4.1 Exact Tightness and Schedule Invariance of the Continuous-Time Absorbing ELBO (→ Appendix C §23.2)
 
-In an $N$-step discrete absorbing Markov chain (following **MDLM**, `arXiv:2406.07524`) with $\Delta\tau = 1/N$ and grid $\tau_k = k/N$, Bayes' rule gives two exact single-site reverse transitions given $\mathbf{x}_0$. If a site is unmasked ($x_{\tau,i} \ne [\mathrm{M}]$), irreversibility forces the previous state to remain $x_{0,i}$ with probability $1$ (zero KL). If masked ($x_{\tau,i} = [\mathrm{M}]$), it unmasks to $x_{0,i}$ with probability:
+In an $N$-step discrete absorbing Markov chain (following **MDLM**, `arXiv:2406.07524`) with $\Delta\tau_{\mathrm{mask}} = 1/N$ and grid $\tau_{\mathrm{mask},k} = k/N$, Bayes' rule gives two exact single-site reverse transitions given $\mathbf{x}_0$. If a site is unmasked ($x_{\tau_{\mathrm{mask}},i} \ne [\mathrm{M}]$), irreversibility forces the previous state to remain $x_{0,i}$ with probability $1$ (zero KL). If masked ($x_{\tau_{\mathrm{mask}},i} = [\mathrm{M}]$), it unmasks to $x_{0,i}$ with probability:
 
-$$p_{\mathrm{unmask}}(\tau, \Delta\tau) = \frac{\bar{\alpha}_{\tau - \Delta\tau} - \bar{\alpha}_\tau}{1 - \bar{\alpha}_\tau} \approx \frac{-\bar{\alpha}'_\tau\,\Delta\tau}{1 - \bar{\alpha}_\tau}$$
+$$p_{\mathrm{unmask}}(\tau_{\mathrm{mask}}, \Delta\tau_{\mathrm{mask}}) = \frac{\bar{\alpha}_{\tau_{\mathrm{mask}} - \Delta\tau_{\mathrm{mask}}} - \bar{\alpha}_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}} \approx \frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}\,\Delta\tau_{\mathrm{mask}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}}$$
 
-Use the exact probability on the left for finite steps. When $\tau=\Delta\tau=0.1$, the last step must unmask every remaining site. Its probability is 1. The derivative expression also gives 1 for a linear schedule, but gives 1.99589 for a cosine schedule. Use this approximation only as the step tends to zero at fixed positive time.
+Use the exact probability on the left for finite steps. When $\tau_{\mathrm{mask}}=\Delta\tau_{\mathrm{mask}}=0.1$, the last step must unmask every remaining site. Its probability is 1. The derivative expression also gives 1 for a linear schedule, but gives 1.99589 for a cosine schedule. Use this approximation only as the step tends to zero at fixed positive time.
 
-At a masked site $x_{\tau,i} = [\mathrm{M}]$, the true reverse posterior stays at $[\mathrm{M}]$ with probability $1 - p_{\mathrm{unmask}}$ and jumps to $x_{0,i}$ with probability $p_{\mathrm{unmask}}$. Under SUBS parameterization, $p_\theta$ matches the exact stay probability $1 - p_{\mathrm{unmask}}$ and assigns $p_{\mathrm{unmask}}\,p_\theta(v \mid \mathbf{x}_\tau)$ to non-mask tokens $v$ (zero mass on $[\mathrm{M}]$).
+At a masked site $x_{\tau_{\mathrm{mask}},i} = [\mathrm{M}]$, the true reverse posterior stays at $[\mathrm{M}]$ with probability $1 - p_{\mathrm{unmask}}$ and jumps to $x_{0,i}$ with probability $p_{\mathrm{unmask}}$. Under SUBS parameterization, $p_\theta$ matches the exact stay probability $1 - p_{\mathrm{unmask}}$ and assigns $p_{\mathrm{unmask}}\,p_\theta(v \mid \mathbf{x}_{\tau_{\mathrm{mask}}})$ to non-mask tokens $v$ (zero mass on $[\mathrm{M}]$).
 
-Substituting into the two-outcome KL cancels the stay term identically—$(1 - p_{\mathrm{unmask}})\ln\frac{1 - p_{\mathrm{unmask}}}{1 - p_{\mathrm{unmask}}} = 0$—leaving $p_{\mathrm{unmask}}\ln\frac{p_{\mathrm{unmask}}}{p_{\mathrm{unmask}}p_\theta(x_{0,i} \mid \mathbf{x}_\tau)} = p_{\mathrm{unmask}}\bigl(-\ln p_\theta(x_{0,i} \mid \mathbf{x}_\tau)\bigr)$. Keeping $O(\Delta\tau)$ terms and letting $N \to \infty$ converges the Riemann sum to:
+Substituting into the two-outcome KL cancels the stay term identically—$(1 - p_{\mathrm{unmask}})\ln\frac{1 - p_{\mathrm{unmask}}}{1 - p_{\mathrm{unmask}}} = 0$—leaving $p_{\mathrm{unmask}}\ln\frac{p_{\mathrm{unmask}}}{p_{\mathrm{unmask}}p_\theta(x_{0,i} \mid \mathbf{x}_{\tau_{\mathrm{mask}}})} = p_{\mathrm{unmask}}\bigl(-\ln p_\theta(x_{0,i} \mid \mathbf{x}_{\tau_{\mathrm{mask}}})\bigr)$. Keeping $O(\Delta\tau_{\mathrm{mask}})$ terms and letting $N \to \infty$ converges the Riemann sum to:
 
-$$\mathcal{L}_{\mathrm{ELBO}}^{\infty}(\theta) = \int_{0}^{1} \frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau}\,\mathbb{E}_{q(\mathbf{x}_\tau \mid \mathbf{x}_0)}\!\left[\sum_{i=1}^{L} \mathbb{I}\!\bigl[x_{\tau,i} = [\mathrm{M}]\bigr]\,\bigl(-\ln p_\theta(x_{0,i} \mid \mathbf{x}_\tau)\bigr)\right]\mathrm{d}\tau \tag{17-24}$$
+$$\mathcal{L}_{\mathrm{ELBO}}^{\infty}(\theta) = \int_{0}^{1} \frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}}\,\mathbb{E}_{q(\mathbf{x}_{\tau_{\mathrm{mask}}} \mid \mathbf{x}_0)}\!\left[\sum_{i=1}^{L} \mathbb{I}\!\bigl[x_{\tau_{\mathrm{mask}},i} = [\mathrm{M}]\bigr]\,\bigl(-\ln p_\theta(x_{0,i} \mid \mathbf{x}_{\tau_{\mathrm{mask}}})\bigr)\right]\mathrm{d}\tau_{\mathrm{mask}} \tag{17-24}$$
 
 Test Eq. `(17-24)` explicitly on a coupled **2-token joint distribution $p(x_1, x_2)$** (verified in `E17-14`; general $L$-token CTMC proof in [Appendix C §23.2](23_appendix-advanced-math.md#sec-23-2)). First build intuition with two perfectly synced coins ($p(0,0)=p(1,1)=0.5$): joint entropy is $H(X_1, X_2) = \ln 2$, marginals are $\ln 2$, and conditional entropy is $H(X_1 \mid X_2) = 0$—once one token unmasks, the other is certain. The integral below generalizes this identity to any coupling:
 
-For any strictly monotone schedule $\bar{\alpha}_\tau$ ($\bar{\alpha}_0 = 1, \bar{\alpha}_1 = 0$) and Bayes-optimal denoiser $p^*(x_{0,i} \mid \mathbf{x}_\tau)$, the four mask events contribute:
+For any strictly monotone schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}}$ ($\bar{\alpha}_0 = 1, \bar{\alpha}_1 = 0$) and Bayes-optimal denoiser $p^*(x_{0,i} \mid \mathbf{x}_{\tau_{\mathrm{mask}}})$, the four mask events contribute:
 
-- Only token 1 masked: probability $(1 - \bar{\alpha}_\tau)\bar{\alpha}_\tau$, cross-entropy $H(X_1 \mid X_2)$;
-- Only token 2 masked: probability $\bar{\alpha}_\tau(1 - \bar{\alpha}_\tau)$, cross-entropy $H(X_2 \mid X_1)$;
-- Both tokens masked: probability $(1 - \bar{\alpha}_\tau)^2$, cross-entropy $H(X_1) + H(X_2)$;
+- Only token 1 masked: probability $(1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})\bar{\alpha}_{\tau_{\mathrm{mask}}}$, cross-entropy $H(X_1 \mid X_2)$;
+- Only token 2 masked: probability $\bar{\alpha}_{\tau_{\mathrm{mask}}}(1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})$, cross-entropy $H(X_2 \mid X_1)$;
+- Both tokens masked: probability $(1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})^2$, cross-entropy $H(X_1) + H(X_2)$;
 - Neither masked: cross-entropy $0$.
 
-Substituting into Eq. `(17-24)`, canceling $(1 - \bar{\alpha}_\tau)$, and substituting $u = \bar{\alpha}_\tau$ ($\mathrm{d}u = \bar{\alpha}'_\tau\,\mathrm{d}\tau$, flipping limits $u(0) = 1 \to u(1) = 0$ to cancel the minus sign) yields:
+Substituting into Eq. `(17-24)`, canceling $(1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})$, and substituting $u = \bar{\alpha}_{\tau_{\mathrm{mask}}}$ ($\mathrm{d}u = \bar{\alpha}'_{\tau_{\mathrm{mask}}}\,\mathrm{d}\tau_{\mathrm{mask}}$, flipping limits $u(0) = 1 \to u(1) = 0$ to cancel the minus sign) yields:
 
 $$\begin{aligned}
 &\mathcal{L}_{\mathrm{ELBO}}^{\infty}(p^*) \\
-&\quad = \int_{0}^{1} (-\bar{\alpha}'_\tau)\Bigl[\bar{\alpha}_\tau\bigl(H(X_1 \mid X_2) + H(X_2 \mid X_1)\bigr) \\
-&\qquad\qquad\qquad + (1 - \bar{\alpha}_\tau)\bigl(H(X_1) + H(X_2)\bigr)\Bigr]\mathrm{d}\tau \\
+&\quad = \int_{0}^{1} (-\bar{\alpha}'_{\tau_{\mathrm{mask}}})\Bigl[\bar{\alpha}_{\tau_{\mathrm{mask}}}\bigl(H(X_1 \mid X_2) + H(X_2 \mid X_1)\bigr) \\
+&\qquad\qquad\qquad + (1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})\bigl(H(X_1) + H(X_2)\bigr)\Bigr]\mathrm{d}\tau_{\mathrm{mask}} \\
 &\quad = \int_{0}^{1} \Bigl[u\bigl(H(X_1 \mid X_2) + H(X_2 \mid X_1)\bigr) \\
 &\qquad\qquad + (1 - u)\bigl(H(X_1) + H(X_2)\bigr)\Bigr]\mathrm{d}u \\
 &\quad = \frac{1}{2}\bigl(H(X_1 \mid X_2) + H(X_2 \mid X_1)\bigr) + \frac{1}{2}\bigl(H(X_1) + H(X_2)\bigr) \\
@@ -719,7 +719,7 @@ $$\begin{aligned}
 
 Equation `(17-25)` uses the **negative ELBO** as the loss. For a Bayes-optimal denoiser and the stated endpoints, changing variables eliminates the schedule. Linear, cosine and cosine-squared schedules all give $H(X_1, X_2)$ for this continuous-time loss. The corresponding log-likelihood lower bound has the opposite sign.
 
-Second, if a model ignores bidirectional coupling and factorizes independently ($q(x_{0,i} \mid \mathbf{x}_\tau) = p(x_i)$), conditional entropies collapse to marginals and the integral equals $H(X_1) + H(X_2) = H(X_1, X_2) + I(X_1; X_2)$—exceeding the optimum by exact mutual information $I(X_1; X_2)$.
+Second, if a model ignores bidirectional coupling and factorizes independently ($q(x_{0,i} \mid \mathbf{x}_{\tau_{\mathrm{mask}}}) = p(x_i)$), conditional entropies collapse to marginals and the integral equals $H(X_1) + H(X_2) = H(X_1, X_2) + I(X_1; X_2)$—exceeding the optimum by exact mutual information $I(X_1; X_2)$.
 
 In `E17-14`, 400-point Gauss-Legendre quadrature on a strongly coupled $4 \times 4$ distribution ($H = 2.044659$, $I = 0.521609$ nats) verifies machine-zero gaps (`0.0` linear, `8.88e-16` cosine). The factorized negative ELBO rises to `2.566268 nats`, an increase of `0.521609 nats` equal to the mutual information at the displayed precision.
 
@@ -1077,15 +1077,15 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 
 #### E17-08: `[Core · Derivation]` Absorbing Discrete-Diffusion Schedules and Empirical Mask Rates
 
-**Problem**: Compare linear ($\bar{\alpha}_\tau = 1 - \tau$) and cosine ($\bar{\alpha}_\tau = \cos(\frac{\pi}{2}\tau)$) absorbing schedules via Eqs. `(17-13)`–`(17-14)`:
+**Problem**: Compare linear ($\bar{\alpha}_{\tau_{\mathrm{mask}}} = 1 - \tau_{\mathrm{mask}}$) and cosine ($\bar{\alpha}_{\tau_{\mathrm{mask}}} = \cos(\frac{\pi}{2}\tau_{\mathrm{mask}})$) absorbing schedules via Eqs. `(17-13)`–`(17-14)`:
 
-1. Hand-calculate $w_{\mathrm{lin}}(0.25)$, cosine mask probability $1 - \bar{\alpha}_{\mathrm{cos}}(0.25)$, cosine ELBO weight $w_{\mathrm{cos}}(0.25)$, and cosine mask probability at $\tau = 0.50$;
-2. Verify empirical mask rates over $20{,}000$ forward-corruption draws for linear ($\tau = 0.40$) and cosine ($\tau = 0.50$).
+1. Hand-calculate $w_{\mathrm{lin}}(0.25)$, cosine mask probability $1 - \bar{\alpha}_{\mathrm{cos}}(0.25)$, cosine ELBO weight $w_{\mathrm{cos}}(0.25)$, and cosine mask probability at $\tau_{\mathrm{mask}} = 0.50$;
+2. Verify empirical mask rates over $20{,}000$ forward-corruption draws for linear ($\tau_{\mathrm{mask}} = 0.40$) and cosine ($\tau_{\mathrm{mask}} = 0.50$).
 
 <details>
 <summary>💡 Hint</summary>
 
-1. Use $w(\tau) = -\bar{\alpha}'_\tau / (1 - \bar{\alpha}_\tau)$; keep the chain-rule factor $\frac{\pi}{2}$ when differentiating $\cos(\frac{\pi}{2}\tau)$.
+1. Use $w(\tau_{\mathrm{mask}}) = -\bar{\alpha}'_{\tau_{\mathrm{mask}}} / (1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})$; keep the chain-rule factor $\frac{\pi}{2}$ when differentiating $\cos(\frac{\pi}{2}\tau_{\mathrm{mask}})$.
 2. Handy values: $\cos(\pi/8) \approx 0.92388$, $\sin(\pi/8) \approx 0.38268$, $\cos(\pi/4) = \sqrt{2}/2 \approx 0.70711$.
 
 </details>
@@ -1094,18 +1094,18 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 <summary>🔑 Key Step</summary>
 
 1. **Analytical schedules & weights**:
-   - Linear $\tau = 0.25$: $\bar{\alpha}'_\tau = -1$, $1 - \bar{\alpha}_{0.25} = 0.25 \implies w_{\mathrm{lin}}(0.25) = 1/0.25 = \mathbf{4.0}$.
-   - Cosine $\tau = 0.25$: mask rate $1 - \cos(\pi/8) = \mathbf{0.0761}$; $-\bar{\alpha}'_{0.25} = \frac{\pi}{2}\sin(\pi/8) \approx 0.60111 \implies w_{\mathrm{cos}}(0.25) = \mathbf{7.8969}$.
-   - Cosine $\tau = 0.50$: mask rate $1 - \cos(\pi/4) = \mathbf{0.2929}$.
+   - Linear $\tau_{\mathrm{mask}} = 0.25$: $\bar{\alpha}'_{\tau_{\mathrm{mask}}} = -1$, $1 - \bar{\alpha}_{0.25} = 0.25 \implies w_{\mathrm{lin}}(0.25) = 1/0.25 = \mathbf{4.0}$.
+   - Cosine $\tau_{\mathrm{mask}} = 0.25$: mask rate $1 - \cos(\pi/8) = \mathbf{0.0761}$; $-\bar{\alpha}'_{0.25} = \frac{\pi}{2}\sin(\pi/8) \approx 0.60111 \implies w_{\mathrm{cos}}(0.25) = \mathbf{7.8969}$.
+   - Cosine $\tau_{\mathrm{mask}} = 0.50$: mask rate $1 - \cos(\pi/4) = \mathbf{0.2929}$.
 2. **20,000-token empirical check**:
-   - Linear ($\tau = 0.40$): **`0.4037`** (theory `0.4000`); cosine ($\tau = 0.50$): **`0.2946`** (theory `0.2929`), about 1.07 and 0.53 standard errors from theory, respectively. For independent draws with mask probability $p$, the standard error of the sample proportion is $\sqrt{p(1-p)/20000}$.
+   - Linear ($\tau_{\mathrm{mask}} = 0.40$): **`0.4037`** (theory `0.4000`); cosine ($\tau_{\mathrm{mask}} = 0.50$): **`0.2946`** (theory `0.2929`), about 1.07 and 0.53 standard errors from theory, respectively. For independent draws with mask probability $p$, the standard error of the sample proportion is $\sqrt{p(1-p)/20000}$.
 
 </details>
 
 <details>
 <summary>✅ Final Answer</summary>
 
-- **Common pitfall**: Dropping $\frac{\pi}{2}$ in the cosine derivative, or swapping survival probability $\bar{\alpha}_\tau$ with mask rate $1 - \bar{\alpha}_\tau$.
+- **Common pitfall**: Dropping $\frac{\pi}{2}$ in the cosine derivative, or swapping survival probability $\bar{\alpha}_{\tau_{\mathrm{mask}}}$ with mask rate $1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}$.
 - **Physical takeaway**: Cosine scheduling lowers mask density and raises ELBO weight in the low-noise tail, allocating finer steps to final acoustic polishing.
 - **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments --lang en` (check key `E17-08`).
 
@@ -1219,7 +1219,7 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 
 #### E17-12: `[Challenge ★ · Lab]` VRPO Discrete-Diffusion DPO-ELBO Loss and Finite-Difference Gradients
 
-**Problem**: Run `chapter16_experiments.py` (`E17-12`, seed `1512`) with $N_{\mathrm{mc}} = 4$ Monte Carlo draws ($\tau \in \{0.2, 0.4, 0.6, 0.8\}$), $L = 6$, $V = 5$, and $\beta_{\mathrm{DPO}} = 0.15$. Compute the DPO-ELBO loss and margin $\hat{\Delta}_{\mathrm{ELBO}}$ via Eqs. `(17-19)`–`(17-21)`, and verify analytical policy-logit gradients for preferred and dispreferred outputs against central finite differences ($\epsilon = 10^{-6}$).
+**Problem**: Run `chapter16_experiments.py` (`E17-12`, seed `1512`) with $N_{\mathrm{mc}} = 4$ Monte Carlo draws ($\tau_{\mathrm{mask}} \in \{0.2, 0.4, 0.6, 0.8\}$), $L = 6$, $V = 5$, and $\beta_{\mathrm{DPO}} = 0.15$. Compute the DPO-ELBO loss and margin $\hat{\Delta}_{\mathrm{ELBO}}$ via Eqs. `(17-19)`–`(17-21)`, and verify analytical policy-logit gradients for preferred and dispreferred outputs against central finite differences ($\epsilon = 10^{-6}$).
 
 <details>
 <summary>💡 Hint</summary>
@@ -1243,7 +1243,7 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 <details>
 <summary>✅ Final Answer</summary>
 
-- **Common pitfall**: Dropping schedule weight $w(\tau_k) = 1/\tau_k$ or dividing factor $N_{\mathrm{mc}}$, which shifts gradient magnitudes off-scale.
+- **Common pitfall**: Dropping schedule weight $w(\tau_{\mathrm{mask},k}) = 1/\tau_{\mathrm{mask},k}$ or dividing factor $N_{\mathrm{mc}}$, which shifts gradient magnitudes off-scale.
 - **Physical takeaway**: Exact gradient verification secures a reliable backpropagation path before layering VRPO variance reduction on top.
 - **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments --lang en` (check key `E17-12`).
 
@@ -1253,16 +1253,16 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 
 #### E17-13: `[Challenge ★ · Lab]` VRPO Fixed-Budget Variance Reduction and Nonlinear Jensen Bias
 
-**Problem**: Run `chapter16_experiments.py` (`E17-13`, seed `1513`) at fixed compute budget $N_{\mathrm{mc}} = n_\tau \times n_{\mathrm{mask}} = 8$ ($L = 16, \beta_{\mathrm{DPO}} = 0.25$, 240 trials) to compare margin variance and Jensen bias $|\mathbb{E}[\hat{\mathcal{L}}] - \mathcal{L}_{\mathrm{exact}}|$ via Eqs. `(17-18)` and `(17-22)`–`(17-23)` across:
+**Problem**: Run `chapter16_experiments.py` (`E17-13`, seed `1513`) at fixed compute budget $N_{\mathrm{mc}} = n_{\tau_{\mathrm{mask}}} \times n_{\mathrm{mask}} = 8$ ($L = 16, \beta_{\mathrm{DPO}} = 0.25$, 240 trials) to compare margin variance and Jensen bias $|\mathbb{E}[\hat{\mathcal{L}}] - \mathcal{L}_{\mathrm{exact}}|$ via Eqs. `(17-18)` and `(17-22)`–`(17-23)` across:
 
 1. Naive allocation $1 \times 8$;
 2. VRPO optimal allocation $8 \times 1$;
-3. VRPO antithetic pairing: complementary times $(\tau, 1 + \epsilon_\tau - \tau)$ and complementary masks $(\mathbf{u}, \mathbf{1}-\mathbf{u})$.
+3. VRPO antithetic pairing: complementary times $(\tau_{\mathrm{mask}}, 1 + \epsilon_{\tau_{\mathrm{mask}}} - \tau_{\mathrm{mask}})$ and complementary masks $(\mathbf{u}, \mathbf{1}-\mathbf{u})$.
 
 <details>
 <summary>💡 Hint</summary>
 
-1. Predict qualitatively via Eq. `(17-22)`: the inner mask term divides by fixed $N_{\mathrm{mc}} = 8$, so only increasing $n_\tau$ shrinks outer timestep variance.
+1. Predict qualitatively via Eq. `(17-22)`: the inner mask term divides by fixed $N_{\mathrm{mc}} = 8$, so only increasing $n_{\tau_{\mathrm{mask}}}$ shrinks outer timestep variance.
 2. Multiply the $8 \times 1$ variance by $(1 + \rho)$ from Eq. `(17-23)` to check consistency with measured antithetic variance.
 
 </details>
@@ -1296,7 +1296,7 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 <details>
 <summary>💡 Hint</summary>
 
-1. Recall the substitution $u = \bar{\alpha}_\tau$ in Eq. `(17-25)`: for any strictly monotone schedule from $1$ to $0$, $-\bar{\alpha}'_\tau\,\mathrm{d}\tau$ turns directly into $\mathrm{d}u$, erasing schedule dependence.
+1. Recall the substitution $u = \bar{\alpha}_{\tau_{\mathrm{mask}}}$ in Eq. `(17-25)`: for any strictly monotone schedule from $1$ to $0$, $-\bar{\alpha}'_{\tau_{\mathrm{mask}}}\,\mathrm{d}\tau_{\mathrm{mask}}$ turns directly into $\mathrm{d}u$, erasing schedule dependence.
 2. A factorized denoiser replaces $H(X_1 \mid X_2)$ with marginal $H(X_1)$, and $H(X_1) + H(X_2) - H(X_1, X_2) = I(X_1; X_2)$.
 
 </details>

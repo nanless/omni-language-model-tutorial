@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7161dc32834f">
+<meta name="tutorial-source-digest" content="c5f6cb1d46d7">
 <title>第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1336,6 +1336,16 @@ $$</p>
 <figure id="fig-157" class="book-figure"><a class="figure-original" href="../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png" title="点击查看原尺寸图"><img alt="图157 DPO 音频时长缩放导致隐式奖励边界翻号陷阱对比 SimPO 长度不变边界与 KTO 损失厌恶曲线" src="../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png" /></a><figcaption>图157 DPO 音频时长缩放导致隐式奖励边界翻号陷阱对比 SimPO 长度不变边界与 KTO 损失厌恶曲线</figcaption></figure>
 <p><a class="fig-ref" href="#fig-157">图 157</a> 将 §12.3 的离线偏好机理同屏对照：左栏 <code>(a)</code> 显示原始 DPO 在胜出句相对败出句时长比超过 <code>1.227×</code> 后即跌入负边界危险区（时长比 <code>2.0×</code> 时 <code>E12-08</code> 边界跌至 <code>-1.84</code>），而长度归一化的 SimPO 始终稳守 <code>+0.20</code> 的时长不变边界；右栏 <code>(b)</code> 绘制了 KTO 在 $\lambda_U = 1.33$ 下的有界非对称损失曲线，直观复现正例 <code>0.4626</code> 与负例 <code>0.5823</code> 的损失厌恶放大效应。</p>
 <p>离线偏好优化虽然简明稳健，却受限于静态离线数据集的天花板——模型无法通过自己探索发现更好的推理链或发声节奏。下面我们向右半象限与上半象限跨出关键一步，进入在线可验证强化学习与可微 token 优化阵地 §13.2。</p>
+<p><a id="omni-mini-8a"></a></p>
+<blockquote>
+<p><strong>🔧 Omni-Mini 零 GPU 贯通站 8a / 9（Day 12 · 防语音税文本回放膝点与离线 DPO 梯度）</strong>
+承接 <a href="10_voice-agent-engineering.html#omni-mini-7">站 7</a>，本站用纯 NumPy 求解多模态微调期的纯文本回放帕累托膝点，并亲手推算离线成对偏好 <code>DPO</code> 的隐式奖励边际与梯度权重（与第 13 章共享代码包 <code>ch10</code>）。</p>
+<ul>
+<li><strong>一键核验参考解</strong>：<code>python3 -m codes.chapters.ch10.chapter10_experiments --exercise E12-02</code> 与 <code>--exercise E12-08</code></li>
+<li><strong>零泄露动手填空</strong>：在 <code>codes/chapters/ch10/student/stubs.py</code> 中完成 <code>todo_e10_02_text_replay_pareto</code> 与 <code>todo_e10_08_dpo_margin_and_grad</code>，运行 <code>--mode student --check-student</code>。</li>
+<li><strong>下一站衔接</strong>：当目标变成不可微的 <code>WER</code> 或打断退让窗口时，前往 <a href="13_audio-reinforcement-learning.html#omni-mini-8b">第 13 章 · 站 8b</a> 切换至在线组采样强化学习。</li>
+</ul>
+</blockquote>
 <hr />
 <h2 id="sec-12-4">12.4 失效边界、工程选型矩阵与 10 道零 GPU 动手练习（<code>E12-01</code> ～ <code>E12-10</code>）</h2>
 <h3 id="sec-12-4-1">12.4.1 本章核心机制的一句话可证伪失效边界总账</h3>
@@ -1526,7 +1536,11 @@ $$</p>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
-<p>五种机制在固定随机种子下的完整同场表现如下表所示：</p>
+<p>先按主干参数是否冻结把五种防线分成两类：未冻结主干的朴素全参微调会把文本准确率压低至 $0.6750$，文本回放与激活微调只能在文本保留与音频适应之间折中；而冻结文本主干的 MoLoRA 与自生成 KL 蒸馏在代数结构上严格保证纯文本通路 KL 漂移恒为 $0.0$。</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 最终答案</summary>
+<p>五种防线在固定随机种子下的完整同场对照表如下：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（反遗忘防线 / 文本准确率 ()）"><table>
 <thead>
 <tr>
@@ -1543,21 +1557,6 @@ $$</p>
 <td style="text-align: right;">$0.7937$</td>
 <td>文本权重遭覆盖，大幅掉分</td>
 </tr>
-</tbody>
-</table></div>
-</details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ 最终答案</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（反遗忘防线 / 文本准确率 ()）"><table>
-<thead>
-<tr>
-<th scope="col">反遗忘防线</th>
-<th scope="col" style="text-align: right;">文本准确率 ($\uparrow$)</th>
-<th scope="col" style="text-align: right;">音频准确率 ($\uparrow$)</th>
-<th scope="col">关键漂移指标</th>
-</tr>
-</thead>
-<tbody>
 <tr>
 <td><strong>50% 文本回放</strong></td>
 <td style="text-align: right;">$0.8438$</td>
@@ -1624,7 +1623,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
 <p>五档 DNSMOS 阈值的帕累托前沿数值如下：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（DNSMOS 阈值 / 时长留存率）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（DNSMOS 阈值 / 时长留存率）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">DNSMOS 阈值</th>
@@ -1711,7 +1710,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
 <p>语音语料时长跨越数十倍，固定随机凑批会让短音频被迫向同批最长音频补零，不仅浪费吞吐，还会触发 $O(L_{\max}^2)$ 的二次方注意力灾难：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（批处理与打包策略 / 填充浪费率 ()）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（批处理与打包策略 / 填充浪费率 ()）"><table>
 <thead>
 <tr>
 <th scope="col">批处理与打包策略</th>
@@ -1839,7 +1838,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="11_data-engineering-and-multimodal-pretraining.html">← 第 11 章 · 音频数据工程、数据集治理与多模态预训练</a><a href="13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7161dc32834f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c5f6cb1d46d7</code></div>
     </footer>
   </main>
   </div>

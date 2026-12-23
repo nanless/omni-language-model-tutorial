@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="27f552c2a9c7">
+<meta name="tutorial-source-digest" content="f28e90476263">
 <title>Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1338,6 +1338,16 @@ $$</p>
 <figure id="fig-157" class="book-figure"><a class="figure-original" href="../figures_en/fig157_ch10_dpo_duration_bias_simpo_kto.png" title="Open full-size figure"><img alt="Figure 157: DPO duration-scale sign-flip trap vs. length-invariant SimPO margin and unpaired KTO loss-aversion curves" src="../figures_en/fig157_ch10_dpo_duration_bias_simpo_kto.png" /></a><figcaption>Figure 157: DPO duration-scale sign-flip trap vs. length-invariant SimPO margin and unpaired KTO loss-aversion curves</figcaption></figure>
 <p><a class="fig-ref" href="#fig-157">Figure 157</a> contrasts both offline preference families directly. In panel <code>(a)</code>, raw DPO enters the sign-flip danger zone past length ratio <code>1.227×</code> (dropping to <code>-1.84</code> in <code>E12-08</code> at <code>2.0×</code>), whereas length-normalized SimPO holds an invariant <code>+0.20</code> margin; in panel <code>(b)</code>, unpaired KTO with $\lambda_U = 1.33$ exhibits bounded loss-aversion weighting (<code>0.4626</code> positive vs. <code>0.5823</code> negative).</p>
 <p>Offline preference optimization is clean and stable, yet capped by static datasets—the policy cannot explore better reasoning chains or prosodic pacing online. In <a href="13_audio-reinforcement-learning.html">Chapter 13</a>, we cross into the right and upper quadrants of <a class="fig-ref" href="#fig-123">Figure 123</a>—starting from a self-contained three-page episodic MDP and clipped importance-sampling primer (§13.1) before dissecting online verifiable RL, flow-matching RL, differentiable token optimization, and critical-window full-duplex alignment.</p>
+<p><a id="omni-mini-8a"></a></p>
+<blockquote>
+<p><strong>🔧 Omni-Mini Zero-GPU Station 8a / 9 (Day 12 · Anti-Voice-Tax Text Replay Knee &amp; Offline DPO Gradients)</strong>
+Building on <a href="10_voice-agent-engineering.html#omni-mini-7">Station 7</a>, solve for the text-replay Pareto knee during multimodal SFT and compute exact offline <code>DPO</code> implicit reward margins and gradient weights in pure NumPy (sharing package <code>ch10</code> with Chapter 13).</p>
+<ul>
+<li><strong>Verify reference oracle</strong>: <code>python3 -m codes.chapters.ch10.chapter10_experiments --exercise E12-02</code> and <code>--exercise E12-08</code></li>
+<li><strong>Zero-leakage student workspace</strong>: Complete <code>todo_e10_02_text_replay_pareto</code> and <code>todo_e10_08_dpo_margin_and_grad</code> in <code>codes/chapters/ch10/student/stubs.py</code>, then check with <code>--mode student --check-student</code>.</li>
+<li><strong>Next stop</strong>: For non-differentiable black-box metrics like <code>WER</code> and barge-in yield windows, continue to <a href="13_audio-reinforcement-learning.html#omni-mini-8b">Chapter 13 · Station 8b</a>.</li>
+</ul>
+</blockquote>
 <hr />
 <h2 id="sec-12-4">12.4 Failure Boundaries, Engineering Selection Matrix &amp; 10 Zero-GPU Exercises (<code>E12-01</code> – <code>E12-10</code>)</h2>
 <h3 id="sec-12-4-1">12.4.1 Falsifiable Failure-Boundary Ledger</h3>
@@ -1528,7 +1538,11 @@ $$</p>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
-<p>At fixed seed, the five defenses separate cleanly across accuracy and drift:</p>
+<p>Split the five defenses by whether base text weights move: unfrozen full fine-tuning drops text accuracy to $0.6750$ while replay and activation tuning trade off text retention against audio adaptation; freezing the text backbone under MoLoRA or self-generated KL distillation algebraically locks pure-text KL drift at exactly $0.0$.</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<p>At fixed seed, all five defenses compare head-to-head in a single unified table:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Anti-Forgetting Defense / Text Acc ())"><table>
 <thead>
 <tr>
@@ -1545,21 +1559,6 @@ $$</p>
 <td style="text-align: right;">$0.7937$</td>
 <td>Overwrites text weights heavily</td>
 </tr>
-</tbody>
-</table></div>
-</details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Final Answer</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Anti-Forgetting Defense / Text Acc ())"><table>
-<thead>
-<tr>
-<th scope="col">Anti-Forgetting Defense</th>
-<th scope="col" style="text-align: right;">Text Acc ($\uparrow$)</th>
-<th scope="col" style="text-align: right;">Audio Acc ($\uparrow$)</th>
-<th scope="col">Key Drift Characteristic</th>
-</tr>
-</thead>
-<tbody>
 <tr>
 <td><strong>$50\%$ text replay</strong></td>
 <td style="text-align: right;">$0.8438$</td>
@@ -1626,7 +1625,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
 <p>Sweeping the acoustic threshold maps a sharp Pareto elbow:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (DNSMOS Threshold / Hour Retention)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (DNSMOS Threshold / Hour Retention)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">DNSMOS Threshold</th>
@@ -1713,7 +1712,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
 <p>Because clip durations span over an order of magnitude, fixed random batches pad short utterances to the batch maximum and pay quadratic $O(L_{\max}^2)$ attention waste:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Batching / Packing Method / Padding Waste ())"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Batching / Packing Method / Padding Waste ())"><table>
 <thead>
 <tr>
 <th scope="col">Batching / Packing Method</th>
@@ -1841,7 +1840,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="11_data-engineering-and-multimodal-pretraining.html">← Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>27f552c2a9c7</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f28e90476263</code></div>
     </footer>
   </main>
   </div>

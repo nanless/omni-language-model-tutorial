@@ -172,7 +172,7 @@ $$\begin{aligned}
 
 The final approximation $e^u(e^u - 1) \approx u$ relies on the small-variance regime $u = \sigma_{\mathrm{jit}}^2/L \ll 1$. Intuitively, one rogue MoE routing spike of $e^5 \approx 148$ wrecks an arithmetic average in linear space, whereas GSPO averages in log space first to dilute single-token glitches by $1/L$. However, if adjacent tokens share router correlation length $\tau_{\mathrm{corr}}$, sequence-ratio variance degrades from $O(1/L)$ to $O(\tau_{\mathrm{corr}}/L)$.
 
-On `verify_gate3.py` ($L=64$, non-Gaussian mixture where 15% of tokens incur $\sigma=0.9$ routing spikes—heavier-tailed with roughly $3\times$ larger token linear variance than a matched-variance Gaussian), GSPO compresses log-variance by **`69.05×`** and linear ratio variance by **`249.5×`**. The scaling $\operatorname{Std}(s_j) = O(\sigma_{\mathrm{jit}}/\sqrt{L})$ describes fluctuations. Chapter 13 also considers how the joint likelihood ratio changes with length when narrowing $\varepsilon_{\mathrm{GSPO}}$ from the PPO example of `0.2` to $3\times 10^{-4}\text{–}4\times 10^{-4}$. Variance alone cannot determine the clip width.
+On `verify_gate3.py` at $L=64$—using a non-Gaussian mixture where 15% of tokens incur $\sigma=0.9$ routing spikes, giving roughly $3\times$ larger token linear variance than a matched-variance Gaussian—GSPO compresses log-variance by **`69.05×`** and linear ratio variance by **`249.5×`**. The scaling $\operatorname{Std}(s_j) = O(\sigma_{\mathrm{jit}}/\sqrt{L})$ describes fluctuations. Chapter 13 also considers how the joint likelihood ratio changes with length when narrowing $\varepsilon_{\mathrm{GSPO}}$ from the PPO example of `0.2` to $3\times 10^{-4}\text{–}4\times 10^{-4}$. Variance alone cannot determine the clip width.
 
 In full-duplex **DuplexPO**, timing advantage $\hat{A}^{\mathrm{time}}$ multiplies only tokens inside turn-transition and barge-in windows, while semantic advantage $\hat{A}^{\mathrm{cont}}$ governs content windows. Orthogonal temporal masking prevents interruption penalties from washing out knowledge-QA gradients.
 
@@ -276,9 +276,9 @@ This section gives complete derivations for absorbing-mask discrete diffusion au
 
 ### 23.2.1 Intuition, Minimal Toy Example, and Closed-Form Generator Exponential
 
-Consider a length-$L$ discrete audio token sequence $\mathbf{x}_0 = (x_{0,1},\dots,x_{0,L}) \in \{1,\dots,V\}^L$. Following discrete-diffusion convention, $\tau=0$ here denotes clean tokens and $\tau=1$ denotes the fully masked state so integration follows forward corruption.
+Consider a length-$L$ discrete audio token sequence $\mathbf{x}_0 = (x_{0,1},\dots,x_{0,L}) \in \{1,\dots,V\}^L$. Following discrete-diffusion convention, $\tau_{\mathrm{mask}}=0$ here denotes clean tokens and $\tau_{\mathrm{mask}}=1$ denotes the fully masked state so integration follows forward corruption.
 
-As $\tau$ increases from $0$ to $1$, each position independently jumps at rate $\sigma(\tau) \ge 0$ into an absorbing mask state $\mathrm{[M]}$ (index $V+1$) from which it never leaves.
+As $\tau_{\mathrm{mask}}$ increases from $0$ to $1$, each position independently jumps at rate $\sigma(\tau_{\mathrm{mask}}) \ge 0$ into an absorbing mask state $\mathrm{[M]}$ (index $V+1$) from which it never leaves.
 
 Start with a hand-worked $V=2$ ($S=3$ states: `[a, b, M]`) transition matrix. At cumulative noise integral $\Lambda = \ln 2 \approx 0.6931$, survival probability is $\bar{\alpha} = e^{-\Lambda} = 0.5$: each clean token stays unchanged with `50%` probability or enters $\mathrm{[M]}$ with `50%` probability, while $\mathrm{[M]}$ stays absorbed with `100%` probability:
 
@@ -293,23 +293,23 @@ $$\mathbf{Q}_{\mathrm{abs}}^2 = \bigl(\mathbf{1}\mathbf{e}_{\mathrm{M}}^\top - \
 
 Thus $\mathbf{Q}_{\mathrm{abs}}$ is **anti-idempotent** ($\mathbf{Q}_{\mathrm{abs}}^2 = -\mathbf{Q}_{\mathrm{abs}}$), **not idempotent**: an idempotent matrix satisfies $\mathbf{M}^2 = +\mathbf{M}$ (so $-\mathbf{Q}_{\mathrm{abs}}$ is an idempotent projection), whereas $\mathbf{Q}_{\mathrm{abs}}$ itself has eigenvalues $0$ and $-1$. Physically, absorbing state $\mathrm{[M]}$ acts like a one-way black hole—once a token falls in, repeated transitions cannot send it anywhere new, so all higher powers collapse onto one line with alternating signs.
 
-By induction, $\mathbf{Q}_{\mathrm{abs}}^k = (-1)^{k-1}\mathbf{Q}_{\mathrm{abs}} = -(-1)^k\mathbf{Q}_{\mathrm{abs}}$ for all $k \ge 1$. In the time-inhomogeneous ODE $\frac{\mathrm{d}\mathbf{P}}{\mathrm{d}\tau} = \mathbf{P}(\tau)\sigma(\tau)\mathbf{Q}_{\mathrm{abs}}$, rate matrices at any two times are scalar multiples of the same constant $\mathbf{Q}_{\mathrm{abs}}$ and thus commute, yielding $\mathbf{P}(\tau) = \exp(\Lambda(\tau)\mathbf{Q}_{\mathrm{abs}})$ with $\Lambda(\tau) = \int_0^\tau \sigma(u)\,\mathrm{d}u$ without Magnus time ordering:
+By induction, $\mathbf{Q}_{\mathrm{abs}}^k = (-1)^{k-1}\mathbf{Q}_{\mathrm{abs}} = -(-1)^k\mathbf{Q}_{\mathrm{abs}}$ for all $k \ge 1$. In the time-inhomogeneous ODE $\frac{\mathrm{d}\mathbf{P}}{\mathrm{d}\tau_{\mathrm{mask}}} = \mathbf{P}(\tau_{\mathrm{mask}})\sigma(\tau_{\mathrm{mask}})\mathbf{Q}_{\mathrm{abs}}$, rate matrices at any two times are scalar multiples of the same constant $\mathbf{Q}_{\mathrm{abs}}$ and thus commute, yielding $\mathbf{P}(\tau_{\mathrm{mask}}) = \exp(\Lambda(\tau_{\mathrm{mask}})\mathbf{Q}_{\mathrm{abs}})$ with $\Lambda(\tau_{\mathrm{mask}}) = \int_0^{\tau_{\mathrm{mask}}} \sigma(u)\,\mathrm{d}u$ without Magnus time ordering:
 
 $$\begin{aligned}
-\mathbf{P}(\tau)
-&= \mathbf{I} + \sum_{k=1}^{\infty} \frac{\Lambda(\tau)^k}{k!}\,\mathbf{Q}_{\mathrm{abs}}^k
-= \mathbf{I} - \left(\sum_{k=1}^{\infty}\frac{(-\Lambda(\tau))^k}{k!}\right)\mathbf{Q}_{\mathrm{abs}} \\
-&= \mathbf{I} - \bigl(e^{-\Lambda(\tau)} - 1\bigr)\bigl(\mathbf{1}\mathbf{e}_{\mathrm{M}}^\top - \mathbf{I}\bigr)
-= \bar{\alpha}_\tau\,\mathbf{I} + (1 - \bar{\alpha}_\tau)\,\mathbf{1}\mathbf{e}_{\mathrm{M}}^\top,
+\mathbf{P}(\tau_{\mathrm{mask}})
+&= \mathbf{I} + \sum_{k=1}^{\infty} \frac{\Lambda(\tau_{\mathrm{mask}})^k}{k!}\,\mathbf{Q}_{\mathrm{abs}}^k
+= \mathbf{I} - \left(\sum_{k=1}^{\infty}\frac{(-\Lambda(\tau_{\mathrm{mask}}))^k}{k!}\right)\mathbf{Q}_{\mathrm{abs}} \\
+&= \mathbf{I} - \bigl(e^{-\Lambda(\tau_{\mathrm{mask}})} - 1\bigr)\bigl(\mathbf{1}\mathbf{e}_{\mathrm{M}}^\top - \mathbf{I}\bigr)
+= \bar{\alpha}_{\tau_{\mathrm{mask}}}\,\mathbf{I} + (1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})\,\mathbf{1}\mathbf{e}_{\mathrm{M}}^\top,
 \end{aligned} \tag{23-17}$$
 
-where $\bar{\alpha}_\tau = e^{-\Lambda(\tau)} \in [0, 1]$ is the exact survival probability at time $\tau$. Numerical checks use scaling-and-squaring $\exp(\mathbf{A}) = (\exp(\mathbf{A}/2^s))^{2^s}$ with $s$ chosen so $\|\mathbf{A}/2^s\|_\infty \le 1/2$, avoiding catastrophic alternating-sign cancellation in Taylor or Padé series. On `verify_gate3.py` ($V=4,\ \Lambda=0.75$), anti-idempotence error is **`0.0`**, matrix-exponential deviation is **`2.22e-16`**, and row-sum error is **`0.0`**.
+where $\bar{\alpha}_{\tau_{\mathrm{mask}}} = e^{-\Lambda(\tau_{\mathrm{mask}})} \in [0, 1]$ is the exact survival probability at time $\tau_{\mathrm{mask}}$. Numerical checks use scaling-and-squaring $\exp(\mathbf{A}) = (\exp(\mathbf{A}/2^s))^{2^s}$ with $s$ chosen so $\|\mathbf{A}/2^s\|_\infty \le 1/2$, avoiding catastrophic alternating-sign cancellation in Taylor or Padé series. On `verify_gate3.py` ($V=4,\ \Lambda=0.75$), anti-idempotence error is **`0.0`**, matrix-exponential deviation is **`2.22e-16`**, and row-sum error is **`0.0`**.
 
 <a name="sec-23-2-2"></a>
 
 ### 23.2.2 Step-by-Step Continuous-Time Discrete Diffusion ELBO Proof
 
-Divide $[0, 1]$ into $N$ steps of size $\delta = 1/N$ with $\tau_k = k\delta$ and $\bar{\alpha}_k = \bar{\alpha}_{\tau_k}$. The ELBO lower-bounds the log likelihood. Its negative (NELBO) upper-bounds the negative log likelihood. Jensen's inequality and the Markov factorization give prior, reverse KL and reconstruction terms:
+Divide $[0, 1]$ into $N$ steps of size $\delta = 1/N$ with $\tau_{\mathrm{mask},k} = k\delta$ and $\bar{\alpha}_k = \bar{\alpha}_{\tau_{\mathrm{mask},k}}$. The ELBO lower-bounds the log likelihood. Its negative (NELBO) upper-bounds the negative log likelihood. Jensen's inequality and the Markov factorization give prior, reverse KL and reconstruction terms:
 
 $$\begin{aligned}
 -\ln p_\theta(\mathbf{x}_0)
@@ -319,7 +319,7 @@ $$\begin{aligned}
 - \mathbb{E}_{q(\mathbf{x}_1\mid \mathbf{x}_0)}\!\left[\ln p_\theta(\mathbf{x}_0\mid \mathbf{x}_1)\right].
 \end{aligned}$$
 
-In the forward absorbing chain, any token still clean at $\tau_k$ must have been that exact clean token at $\tau_{k-1}$, giving zero KL. Uncertainty arises only when $x_k = \mathrm{[M]}$: the semigroup transition $\mathbf{P}(\tau_{k-1},\tau_k) = \exp((\Lambda_k - \Lambda_{k-1})\mathbf{Q}_{\mathrm{abs}})$ gives one-step survival $e^{-(\Lambda_k-\Lambda_{k-1})} = \bar{\alpha}_k / \bar{\alpha}_{k-1}$ and masking jump probability $1 - \bar{\alpha}_k/\bar{\alpha}_{k-1}$. Applying Bayes' rule gives:
+In the forward absorbing chain, any token still clean at $\tau_{\mathrm{mask},k}$ must have been that exact clean token at $\tau_{\mathrm{mask},k-1}$, giving zero KL. Uncertainty arises only when $x_k = \mathrm{[M]}$: the semigroup transition $\mathbf{P}(\tau_{\mathrm{mask},k-1},\tau_{\mathrm{mask},k}) = \exp((\Lambda_k - \Lambda_{k-1})\mathbf{Q}_{\mathrm{abs}})$ gives one-step survival $e^{-(\Lambda_k-\Lambda_{k-1})} = \bar{\alpha}_k / \bar{\alpha}_{k-1}$ and masking jump probability $1 - \bar{\alpha}_k/\bar{\alpha}_{k-1}$. Applying Bayes' rule gives:
 
 $$q(x_{k-1}=x_0 \mid x_k=\mathrm{[M]},\, x_0) = \frac{q(x_k=\mathrm{[M]}\mid x_{k-1}=x_0)\,q(x_{k-1}=x_0\mid x_0)}{q(x_k=\mathrm{[M]}\mid x_0)} = \frac{\bigl(1 - \bar{\alpha}_k/\bar{\alpha}_{k-1}\bigr)\bar{\alpha}_{k-1}}{1 - \bar{\alpha}_k} = \frac{\bar{\alpha}_{k-1} - \bar{\alpha}_k}{1 - \bar{\alpha}_k}.$$
 
@@ -335,29 +335,29 @@ D_{\mathrm{KL}}\!\left(q(x_{k-1}\mid x_k=\mathrm{[M]}, x_0) \,\|\, p_\theta(x_{k
 &= \frac{\bar{\alpha}_{k-1} - \bar{\alpha}_k}{1 - \bar{\alpha}_k}\,\bigl(-\ln \hat{p}_\theta(x_0\mid \mathbf{x}_k)\bigr).
 \end{aligned} \tag{23-19}$$
 
-Because both $q(\mathbf{x}_{k-1}\mid\mathbf{x}_k,\mathbf{x}_0)$ and factorized $p_\theta(\mathbf{x}_{k-1}\mid\mathbf{x}_k)$ are conditionally independent across positions given $\mathbf{x}_k$, the joint KL splits identically into $\sum_{i=1}^L$. Under $\bar{\alpha}_0 = 1$, $\bar{\alpha}_1 = 0$, and $\bar{\alpha}_\delta = 1 - O(\delta)$, the prior term vanishes and only $O(L\delta)$ positions are masked at step 1 so the reconstruction term vanishes as $O(L\delta) \to 0$. Taking $\delta \to 0^+$ with $\bar{\alpha}_{k-1} - \bar{\alpha}_k = -\bar{\alpha}'_\tau\,\mathrm{d}\tau + o(\mathrm{d}\tau)$ yields the **continuous-time negative ELBO (NELBO)**:
+Because both $q(\mathbf{x}_{k-1}\mid\mathbf{x}_k,\mathbf{x}_0)$ and factorized $p_\theta(\mathbf{x}_{k-1}\mid\mathbf{x}_k)$ are conditionally independent across positions given $\mathbf{x}_k$, the joint KL splits identically into $\sum_{i=1}^L$. Under $\bar{\alpha}_0 = 1$, $\bar{\alpha}_1 = 0$, and $\bar{\alpha}_\delta = 1 - O(\delta)$, the prior term vanishes and only $O(L\delta)$ positions are masked at step 1 so the reconstruction term vanishes as $O(L\delta) \to 0$. Taking $\delta \to 0^+$ with $\bar{\alpha}_{k-1} - \bar{\alpha}_k = -\bar{\alpha}'_{\tau_{\mathrm{mask}}}\,\mathrm{d}\tau_{\mathrm{mask}} + o(\mathrm{d}\tau_{\mathrm{mask}})$ yields the **continuous-time negative ELBO (NELBO)**:
 
-$$-\ln p_\theta(\mathbf{x}_0) \le \mathcal{L}_{\mathrm{NELBO}}(\theta) = \int_0^1 \frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau}\,\mathbb{E}_{q(\mathbf{x}_\tau\mid \mathbf{x}_0)}\!\left[\sum_{i=1}^{L} \mathbb{I}\!\left[x_{\tau,i} = \mathrm{[M]}\right]\bigl(-\ln \hat{p}_\theta(x_{0,i}\mid \mathbf{x}_\tau)\bigr)\right]\mathrm{d}\tau \tag{23-20}$$
+$$-\ln p_\theta(\mathbf{x}_0) \le \mathcal{L}_{\mathrm{NELBO}}(\theta) = \int_0^1 \frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}}\,\mathbb{E}_{q(\mathbf{x}_{\tau_{\mathrm{mask}}}\mid \mathbf{x}_0)}\!\left[\sum_{i=1}^{L} \mathbb{I}\!\left[x_{\tau_{\mathrm{mask}},i} = \mathrm{[M]}\right]\bigl(-\ln \hat{p}_\theta(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}})\bigr)\right]\mathrm{d}\tau_{\mathrm{mask}} \tag{23-20}$$
 
-**Singularity cancellation and convergence check**: Under a linear schedule $\bar{\alpha}_\tau = 1 - \tau$, the prefactor $\frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau} = \frac{1}{\tau}$ looks singular as $\tau \to 0^+$. Yet the marginal mask indicator probability is $\mathbb{E}[\mathbb{I}[x_{\tau,i}=\mathrm{[M]}]] = 1 - \bar{\alpha}_\tau = \tau$, cancelling $1/\tau$ identically in expectation.
+**Singularity cancellation and convergence check**: Under a linear schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}} = 1 - \tau_{\mathrm{mask}}$, the prefactor $\frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}} = \frac{1}{\tau_{\mathrm{mask}}}$ looks singular as $\tau_{\mathrm{mask}} \to 0^+$. Yet the marginal mask indicator probability is $\mathbb{E}[\mathbb{I}[x_{\tau_{\mathrm{mask}},i}=\mathrm{[M]}]] = 1 - \bar{\alpha}_{\tau_{\mathrm{mask}}} = \tau_{\mathrm{mask}}$, cancelling $1/\tau_{\mathrm{mask}}$ identically in expectation.
 
-For per-mask cross-entropy $c(\tau) = 0.40 + 1.20\tau$, Eq. `(23-20)` averaged over positions integrates exactly to $\int_0^1 (0.40 + 1.20\tau)\,\mathrm{d}\tau = \mathbf{1.0000\ \mathrm{nats}}$. A 500-step discrete KL sum in `verify_gate3.py` converges within **`0.0012`**.
+For per-mask cross-entropy $c(\tau_{\mathrm{mask}}) = 0.40 + 1.20\tau_{\mathrm{mask}}$, Eq. `(23-20)` averaged over positions integrates exactly to $\int_0^1 (0.40 + 1.20\tau_{\mathrm{mask}})\,\mathrm{d}\tau_{\mathrm{mask}} = \mathbf{1.0000\ \mathrm{nats}}$. A 500-step discrete KL sum in `verify_gate3.py` converges within **`0.0012`**.
 
 <a name="sec-23-2-3"></a>
 
 ### 23.2.3 VRPO Discrete-Diffusion Preference Optimization and Antithetic Variance Reduction
 
-Discrete diffusion audio models—such as `DIFFA-2`, which adopts **VRPO** originally introduced by `LLaDA 1.5` for masked diffusion LMs—lack exact autoregressive log-likelihoods $\ln \pi_\theta(y\mid x)$, relying instead on Monte Carlo ELBO estimates $\widehat{\mathrm{ELBO}}_\theta(y\mid x) = -\widehat{\mathcal{L}}_{\mathrm{NELBO}}(\theta; y)$. Denote the single-time unbiased negative loss on preferred and dispreferred outputs by $g_w(\tau)$ and $g_l(\tau)$.
+Discrete diffusion audio models—such as `DIFFA-2`, which adopts **VRPO** originally introduced by `LLaDA 1.5` for masked diffusion LMs—lack exact autoregressive log-likelihoods $\ln \pi_\theta(y\mid x)$, relying instead on Monte Carlo ELBO estimates $\widehat{\mathrm{ELBO}}_\theta(y\mid x) = -\widehat{\mathcal{L}}_{\mathrm{NELBO}}(\theta; y)$. Denote the single-time unbiased negative loss on preferred and dispreferred outputs by $g_w(\tau_{\mathrm{mask}})$ and $g_l(\tau_{\mathrm{mask}})$.
 
 Assume $g_w$ and $g_l$ each have a finite second moment under uniform sampling. Their difference alone can have a finite variance even when a shared term with infinite variance cancels out.
 
-Drawing $K$ independent uniform times $\tau_k^{(w)}, \tau_k^{(l)} \sim \mathcal{U}(0,1)$ for each response makes the variance of $\widehat{\Delta}_{\mathrm{ind}} = \frac{1}{K}\sum_{k=1}^K g_w(\tau_k^{(w)}) - \frac{1}{K}\sum_{k=1}^K g_l(\tau_k^{(l)})$ the direct sum of both variances:
+Drawing $K$ independent uniform times $\tau_{\mathrm{mask},k}^{(w)}, \tau_{\mathrm{mask},k}^{(l)} \sim \mathcal{U}(0,1)$ for each response makes the variance of $\widehat{\Delta}_{\mathrm{ind}} = \frac{1}{K}\sum_{k=1}^K g_w(\tau_{\mathrm{mask},k}^{(w)}) - \frac{1}{K}\sum_{k=1}^K g_l(\tau_{\mathrm{mask},k}^{(l)})$ the direct sum of both variances:
 
 $$\operatorname{Var}\!\left(\widehat{\Delta}_{\mathrm{ind}}\right) = \frac{1}{K}\Bigl(\operatorname{Var}(g_w) + \operatorname{Var}(g_l)\Bigr) \tag{23-21}$$
 
-**Variance-Reduced Preference Optimization (VRPO)** applies two stacked variance-cancellation layers. First, share identical times $\tau_k$ across $(y_w, y_l)$ so positively correlated mask-rate trends cancel out. Second, couple the $K$ times into **antithetic pairs** $(u_m, 1 - u_m)$ for $m = 1,\dots,K/2$.
+**Variance-Reduced Preference Optimization (VRPO)** applies two stacked variance-cancellation layers. First, share identical times $\tau_{\mathrm{mask},k}$ across $(y_w, y_l)$ so positively correlated mask-rate trends cancel out. Second, couple the $K$ times into **antithetic pairs** $(u_m, 1 - u_m)$ for $m = 1,\dots,K/2$.
 
-Set $h(\tau) = g_w(\tau) - g_l(\tau)$. Because $u$ and $1-u$ share identical marginal distributions, one antithetic pair has variance:
+Set $h(\tau_{\mathrm{mask}}) = g_w(\tau_{\mathrm{mask}}) - g_l(\tau_{\mathrm{mask}})$. Because $u$ and $1-u$ share identical marginal distributions, one antithetic pair has variance:
 
 $$\operatorname{Var}\!\left(\frac{h(u)+h(1-u)}{2}\right) = \frac{1}{4}\Bigl(\operatorname{Var}(h(u)) + \operatorname{Var}(h(1-u)) + 2\operatorname{Cov}(h(u), h(1-u))\Bigr).$$
 
@@ -371,9 +371,9 @@ $$\begin{aligned}
 
 A linear loss has a constant pair average at $u$ and $1-u$. A nonlinear monotone loss need not straddle its mean at every pair. For $h(u)=u^{20}$, both $h(0.2)$ and $h(0.8)$ are below $1/21$.
 
-Take linear loss curves $g_w(\tau) = -(0.30 + 1.0\tau)$ and $g_l(\tau) = -(0.65 + 1.1\tau)$, whose true margin is $+0.40$. A hand-worked $K=2$ example shows both variance hedges immediately:
+Take linear loss curves $g_w(\tau_{\mathrm{mask}}) = -(0.30 + 1.0\tau_{\mathrm{mask}})$ and $g_l(\tau_{\mathrm{mask}}) = -(0.65 + 1.1\tau_{\mathrm{mask}})$, whose true margin is $+0.40$. A hand-worked $K=2$ example shows both variance hedges immediately:
 
-| Sampling Strategy ($K=2$ Evaluations) | Winner Times $\tau^{(w)}$ | Loser Times $\tau^{(l)}$ | Estimated Margin $\widehat{\Delta}$ | Error vs. Truth $+0.40$ |
+| Sampling Strategy ($K=2$ Evaluations) | Winner Times $\tau_{\mathrm{mask}}^{(w)}$ | Loser Times $\tau_{\mathrm{mask}}^{(l)}$ | Estimated Margin $\widehat{\Delta}$ | Error vs. Truth $+0.40$ |
 |---|---|---|---|---|
 | Independent draws | $(0.20,\ 0.85)$ | $(0.70,\ 0.15)$ | $+0.2925$ | $-0.1075$ (high noise) |
 | Shared times (no antithetic pairing) | $(0.20,\ 0.85)$ | $(0.20,\ 0.85)$ | $+0.4025$ | $+0.0025$ (sharp drop) |
@@ -381,7 +381,7 @@ Take linear loss curves $g_w(\tau) = -(0.30 + 1.0\tau)$ and $g_l(\tau) = -(0.65 
 
 For square-integrable monotone $h$ and independent uniform $U,V$, the product $(h(U)-h(V))(h(1-U)-h(1-V))$ is nonpositive. Its expectation equals twice the covariance by expansion. The covariance is strictly negative if $h$ is not almost surely constant. Near-monotonicity alone gives no such guarantee. With $h(u)=(u-0.5)^2$ the pair repeats one value and has twice the variance of the mean of two independent draws.
 
-For linear $h(\tau)$, antithetic variance collapses to machine zero (`3.36e-32` in `verify_gate3.py`). Even with nonlinear quadratic curvature (true margin `0.416667`), VRPO stays unbiased (**`0.416665`**) while slashing variance from **`0.086902`** down to **`6.97e-06`**—a **`12,475.0×`** reduction.
+For linear $h(\tau_{\mathrm{mask}})$, antithetic variance collapses to machine zero (`3.36e-32` in `verify_gate3.py`). Even with nonlinear quadratic curvature (true margin `0.416667`), VRPO stays unbiased (**`0.416665`**) while slashing variance from **`0.086902`** down to **`6.97e-06`**—a **`12,475.0×`** reduction.
 
 > **Section Failure Boundary**: Eq. `(23-20)` approximates multi-token parallel unmasking with a conditionally independent factorized reverse step. Unmasking too many strongly correlated neighboring audio tokens simultaneously opens a joint entropy gap that causes timbre jitter, requiring confidence-guided multi-step schedules or block-diffusion hybrids.
 
@@ -389,12 +389,12 @@ For linear $h(\tau)$, antithetic variance collapses to machine zero (`3.36e-32` 
 
 ### 23.2.4 Parallel Decoding Joint Entropy Gap Bound and Streaming Block Diffusion
 
-Fix the observed context $\mathbf x_\tau$ and the subset $\mathcal U$ unmasked in this step. Suppose the **true conditional marginals** are available. To measure dependence lost through independent sampling, compare the true joint posterior with the product of its own marginals.
+Fix the observed context $\mathbf x_{\tau_{\mathrm{mask}}}$ and the subset $\mathcal U$ unmasked in this step. Suppose the **true conditional marginals** are available. To measure dependence lost through independent sampling, compare the true joint posterior with the product of its own marginals.
 
 $$\begin{aligned}
-D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \,\Big\|\, \prod_{i\in\mathcal{U}} p(x_{0,i}\mid \mathbf{x}_\tau)\right)
-&= \sum_{i\in\mathcal{U}} H(x_{0,i}\mid \mathbf{x}_\tau) - H(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \\
-&= \mathcal{I}\!\left(\mathbf{x}_{0,\mathcal{U}} \mid \mathbf{x}_\tau\right) \ge 0.
+D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_{\tau_{\mathrm{mask}}}) \,\Big\|\, \prod_{i\in\mathcal{U}} p(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}})\right)
+&= \sum_{i\in\mathcal{U}} H(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}}) - H(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_{\tau_{\mathrm{mask}}}) \\
+&= \mathcal{I}\!\left(\mathbf{x}_{0,\mathcal{U}} \mid \mathbf{x}_{\tau_{\mathrm{mask}}}\right) \ge 0.
 \end{aligned} \tag{23-23}$$
 
 The right side of Eq. `(23-23)` is conditional total correlation. Suppress the fixed context and denote the true joint by $p$, its marginals by $p_i$ and model predictions by $q_i$, positive wherever $p_i>0$. Insert $\prod_i p_i$ into the log ratio and take expectations under $p$. Each position-specific term averages under $p_i$, giving $D_{\mathrm{KL}}(p\|\prod_i q_i)=\mathcal I+\sum_i D_{\mathrm{KL}}(p_i\|q_i)$.
@@ -407,26 +407,26 @@ Unmasking one position gives zero total correlation. Yet for a true marginal $[0
 
 #### E23-02: Theorem Proof & Degenerate Boundary Check (§23.2 · CLI `--exercise E23-02`)
 
-**Question**: Under linear schedule $\bar{\alpha}_\tau = 1 - \tau$, the prefactor $\frac{-\bar{\alpha}'_\tau}{1-\bar{\alpha}_\tau} = \frac{1}{\tau}$ in Eq. `(23-20)` blows up as $\tau \to 0^+$. Why is the negative ELBO finite if the mean cross-entropy conditional on masking is uniformly bounded?
+**Question**: Under linear schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}} = 1 - \tau_{\mathrm{mask}}$, the prefactor $\frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1-\bar{\alpha}_{\tau_{\mathrm{mask}}}} = \frac{1}{\tau_{\mathrm{mask}}}$ in Eq. `(23-20)` blows up as $\tau_{\mathrm{mask}} \to 0^+$. Why is the negative ELBO finite if the mean cross-entropy conditional on masking is uniformly bounded?
 
 <details>
 <summary>💡 Hint</summary>
 
-Inspect the integrand of Eq. `(23-20)` as $\tau \to 0^+$: check the marginal probability of the masking indicator $\mathbb{I}[x_{\tau,i} = \mathrm{[M]}]$.
+Inspect the integrand of Eq. `(23-20)` as $\tau_{\mathrm{mask}} \to 0^+$: check the marginal probability of the masking indicator $\mathbb{I}[x_{\tau_{\mathrm{mask}},i} = \mathrm{[M]}]$.
 
 </details>
 
 <details>
 <summary>🔑 Key Step</summary>
 
-Under the linear schedule $\bar{\alpha}_\tau = 1 - \tau$, each token is masked at time $\tau$ with probability $P(x_{\tau,i} = \mathrm{[M]}) = 1 - \bar{\alpha}_\tau = \tau$; multiply this expectation against the outer factor $1/\tau$.
+Under the linear schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}} = 1 - \tau_{\mathrm{mask}}$, each token is masked at time $\tau_{\mathrm{mask}}$ with probability $P(x_{\tau_{\mathrm{mask}},i} = \mathrm{[M]}) = 1 - \bar{\alpha}_{\tau_{\mathrm{mask}}} = \tau_{\mathrm{mask}}$; multiply this expectation against the outer factor $1/\tau_{\mathrm{mask}}$.
 
 </details>
 
 <details>
 <summary>✅ Final Answer</summary>
 
-The $1/\tau$ singularity cancels identically in expectation: $\frac{1}{\tau} \cdot P(x_{\tau,i} = \mathrm{[M]}) = \frac{1}{\tau} \cdot \tau \equiv \mathbf{1}$. The remaining sum of conditional mean cross-entropies is uniformly bounded by assumption over $\tau \in (0, 1]$.
+The $1/\tau_{\mathrm{mask}}$ singularity cancels identically in expectation: $\frac{1}{\tau_{\mathrm{mask}}} \cdot P(x_{\tau_{\mathrm{mask}},i} = \mathrm{[M]}) = \frac{1}{\tau_{\mathrm{mask}}} \cdot \tau_{\mathrm{mask}} \equiv \mathbf{1}$. The remaining sum of conditional mean cross-entropies is uniformly bounded by assumption over $\tau_{\mathrm{mask}} \in (0, 1]$.
 
 </details>
 
@@ -1033,7 +1033,7 @@ Before turning any Gate 3 theorem into production code or a new research objecti
 | Gate 3 Module | Core Mathematical Assumptions | Mandatory Degenerate-Limit Unit Checks | Engineering Safeguard When Violated |
 |---|---|---|---|
 | **§23.1 RL & DiffRO** | Absolute continuity, active KL anchor, bounded scorer domain shift | On-policy $\rho_t \equiv 1$ recovers PG; $L=1$ GSPO matches GRPO; $\rho_{\mathrm{ref}} \equiv 1 \Rightarrow k_3 = 0$ | Filter prompt difficulty; tighten $\varepsilon_{\mathrm{GSPO}}$ & KL weight; run blind vocoder checks |
-| **§23.2 Discrete Diffusion & VRPO** | Independent forward corruption; fine reverse steps bounding total correlation | Linear $\tau\cdot(1/\tau)=1$ cancellation; $\lvert\mathcal{U}\rvert=1$ gives $\mathcal{I} = 0$ | Switch to streaming block diffusion; enforce shared-time antithetic VRPO pairing |
+| **§23.2 Discrete Diffusion & VRPO** | Independent forward corruption; fine reverse steps bounding total correlation | Linear $\tau_{\mathrm{mask}}\cdot(1/\tau_{\mathrm{mask}})=1$ cancellation; $\lvert\mathcal{U}\rvert=1$ gives $\mathcal{I} = 0$ | Switch to streaming block diffusion; enforce shared-time antithetic VRPO pairing |
 | **§23.3 InfoNCE and FAD** | Independent negatives from the marginal, Gaussian fit for FAD | Independent data with constant scores give loss $\ln K$. Population self-FAD is zero | Check negative sampling and test $1/n$ extrapolation across repeated samples |
 | **§23.4 FOA & $\mathrm{SO}(3)$** | Far-field in-phase plane wave; calibrated inter-channel gain & phase | Free-field $\psi = 0$, 6-wave diffuse $\psi = 1$; exact $\lVert\vec{I}_a\rVert_2$ rotation invariance | Weight by diffuseness or upgrade to HOA; use joint phase-preserving spatial codecs |
 | **§23.5 Kingman & CTMC** | Stationary independent arrivals/service; finite irreducible Markov chain | $c_a=c_s=1$ gives M/M/1; $c_s=0$ gives M/D/1; $\mathbf{P}(t)\mathbf{1}=\mathbf{1}$ for all $t$ | Provision headroom $\rho_{\mathrm{util}} < 0.75$; use neural time-varying pause hazards |

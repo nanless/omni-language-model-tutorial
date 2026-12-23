@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7161dc32834f">
+<meta name="tutorial-source-digest" content="c5f6cb1d46d7">
 <title>第 9 章 · 全双工对话、轮次预测与自然打断 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1934,6 +1934,16 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 <blockquote>
 <p><strong>本节失效边界</strong>：齐次 CTMC 假设各状态的离开速率与已经停留的时间无关（无记忆指数分布），但真实人类话语长度呈单峰对数正态分布而非指数衰减；因此齐次马尔可夫模型仅适合刻画亚秒级局部瞬时风险或作为解析基准，生产级轮次预测必须以神经网络（如 VAP 或全双工 Transformer）动态输出随历史上下文演化的时变风险率。</p>
 </blockquote>
+<p><a id="omni-mini-6"></a></p>
+<blockquote>
+<p><strong>🔧 Omni-Mini 零 GPU 贯通站 6 / 9（Day 9 · 全双工五态状态机与施密特迟滞门控）</strong>
+承接 <a href="06_multistream-omni-architectures.html#omni-mini-5">站 5</a>，先在浏览器 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 04</a> 体验句中犹豫、附和词与真实抢话的边界，再实现带施密特迟滞 VAD 的五态全双工控制器（代码包 <code>ch11</code>）。</p>
+<ul>
+<li><strong>一键核验参考解</strong>：<code>python3 -m codes.chapters.ch11.chapter11_experiments --exercise E09-05</code></li>
+<li><strong>零泄露动手填空</strong>：在 <code>codes/chapters/ch11/student/stubs.py</code> 中补全 <code>todo_e11_02_vad_schmitt_hysteresis</code> 与 <code>todo_e11_05_duplex_five_state_fsm</code>，运行 <code>--mode student --check-student</code>。</li>
+<li><strong>下一站衔接</strong>：状态机发出打断指令后，前往 <a href="10_voice-agent-engineering.html#omni-mini-7">第 10 章 · 站 7</a> 闭合客户端已播毫秒回滚与端到端 Voice Agent。</li>
+</ul>
+</blockquote>
 <hr />
 <h2 id="sec-9-5">9.5 全双工定量前沿、许可选型与 18 道零 GPU 练习</h2>
 <h3 id="sec-9-5-1">9.5.1 Full-Duplex-Bench 定量前沿与“实现鸿沟（Realization Gap）”</h3>
@@ -2923,7 +2933,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="08_music-sfx-av-generation.html">← 第 8 章 · 音乐、音效、原生音视频生成与指令分离</a><a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7161dc32834f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c5f6cb1d46d7</code></div>
     </footer>
   </main>
   </div>

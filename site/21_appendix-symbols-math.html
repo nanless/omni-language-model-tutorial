@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7161dc32834f">
+<meta name="tutorial-source-digest" content="c5f6cb1d46d7">
 <title>附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -962,7 +962,7 @@ window.MathJax = {
 <tr>
 <td><strong>N2</strong></td>
 <td>连续流时间与流式延迟分离</td>
-<td>流匹配与连续/离散扩散时间恒记 $\tau\in[0,1]$，默认采用 OT-CFM 噪声到数据方向（$\tau=0$ 为高斯先验 $\mathbf{x}_0$，$\tau=1$ 为目标数据 $\mathbf{x}_1$）；MeanFlow 与 Shortcut 两端时间记 $\tau_{\mathrm{src}},\tau_{\mathrm{dst}}$；多流延迟偏移恒记 $\Delta\in\mathbb{Z}_{\ge 0}$（第 $q$ 层码本延迟 $\Delta_q$，物理延迟 $\Delta/f_r$）</td>
+<td>连续流匹配时间恒记 $\tau\in[0,1]$，默认采用 OT-CFM 噪声到数据方向（$\tau=0$ 为高斯先验 $\mathbf{x}_0$，$\tau=1$ 为目标数据 $\mathbf{x}_1$）；吸收态离散扩散前向掩码时间专记 $\tau_{\mathrm{mask}}=1-\tau\in[0,1]$（$0$ 洁净 $\to 1$ 全掩码）；MeanFlow 与 Shortcut 两端时间记 $\tau_{\mathrm{src}},\tau_{\mathrm{dst}}$；多流延迟偏移恒记 $\Delta\in\mathbb{Z}_{\ge 0}$（第 $q$ 层码本延迟 $\Delta_q$，物理延迟 $\Delta/f_r$）</td>
 <td>不得与离散 token 步 $t$ 或采样索引 $n$ 混用；引用 DDPM 逆向 $t:T\to 0$ 论文时，必须在公式旁显式标明方向换算</td>
 </tr>
 <tr>
@@ -1024,8 +1024,8 @@ window.MathJax = {
 <tr>
 <td>$t,\ \tau$</td>
 <td>扩散时间 vs. 离散 token 步 vs. 连续物理秒数 vs. 阵元时延差</td>
-<td>$t$：离散 token 步；$\tau\in[0,1]$：流/扩散时间；$t_{\mathrm{c}}$：连续秒数；$\tau_{ij}$：双麦到达时延差</td>
-<td>全书；Ch 18</td>
+<td>$t$：离散 token 步；$\tau,\tau_{\mathrm{mask}}\in[0,1]$：连续流/离散掩码时间；$t_{\mathrm{c}}$：连续秒数；$\tau_{ij}$：双麦到达时延差</td>
+<td>全书；Ch 17–18</td>
 </tr>
 <tr>
 <td>$T$</td>
@@ -1083,15 +1083,15 @@ window.MathJax = {
 </tr>
 <tr>
 <td>$r,\ \rho,\ s$</td>
-<td>奖励 vs. 残差向量 vs. 重要性比率 vs. 文本回放比与利用率</td>
-<td>$r(x,y)$：奖励；$\mathbf{r}_{t,q}$：RVQ 残差；$\rho_{j,t}$：token 比率；$s_j$：GSPO 序列比率；$\rho_{\mathrm{txt}}$：文本回放比；$\rho_{\mathrm{util}}$：利用率</td>
-<td>Ch 3, 9, 10, 12, App C</td>
+<td>奖励 vs. 残差向量 vs. 重要性比率 vs. 参考似然比、回放比与利用率</td>
+<td>$r(x,y)$：奖励；$\mathbf{r}_{t,q}$：RVQ 残差；$\rho_{j,t}$：token 比率；$\rho_{\mathrm{ref}}$：$k_3$ 参考似然比；$s_j$：GSPO 序列比率；$\rho_{\mathrm{txt}}$：文本回放比；$\rho_{\mathrm{util}}$：利用率</td>
+<td>Ch 3, 11, 13, 14, App C</td>
 </tr>
 <tr>
 <td>$\alpha$</td>
 <td>余弦调度信号幅值 vs. 存活概率 vs. CTC 前向变量 vs. 采样指数</td>
-<td>$\alpha_\tau,\bar{\alpha}_\tau$：扩散调度/存活率；$\alpha_t(s)$：CTC 前向概率；$\alpha_{\mathrm{cfg}}=w_{\mathrm{cfg}}-1$：偏移型引导；$\alpha_{\mathrm{mix}}=1/T_{\mathrm{mix}}$</td>
-<td>Ch 4, 5, 8, 9, 10, 16, App C</td>
+<td>$\alpha_\tau,\bar{\alpha}_{\tau_{\mathrm{mask}}}$：扩散调度/洁净存活率；$\alpha_t(s)$：CTC 前向概率；$\alpha_{\mathrm{cfg}}=w_{\mathrm{cfg}}-1$：偏移型引导；$\alpha_{\mathrm{mix}}=1/T_{\mathrm{mix}}$</td>
+<td>Ch 4, 5, 8, 11, 13, 17, App C</td>
 </tr>
 <tr>
 <td>$H,\ \mathbf{H}$</td>
@@ -1316,10 +1316,10 @@ window.MathJax = {
 </thead>
 <tbody>
 <tr>
-<td>$\tau\in[0,1]$</td>
-<td>连续流匹配与扩散归一化时间（默认 $\tau=0$ 噪声，$\tau=1$ 数据）；Ch 17 MDLM 反向（$\tau=0$ 洁净 $\to \tau=1$ 掩码）</td>
-<td>无量纲 $[0, 1]$（Euler $4\sim 32$ 步离散积分）</td>
-<td>Ch 5, 8, 16</td>
+<td>$\tau,\ \tau_{\mathrm{mask}}\in[0,1]$</td>
+<td>连续流匹配归一化时间（$\tau=0$ 噪声 $\to \tau=1$ 数据）；吸收态离散扩散前向掩码时间 $\tau_{\mathrm{mask}}=1-\tau$（$0$ 洁净 $\to 1$ 全掩码）</td>
+<td>无量纲 $[0, 1]$（Euler / 并行解蔽 $4\sim 32$ 步）</td>
+<td>Ch 5, 8, 14, 17</td>
 </tr>
 <tr>
 <td>$\mathbf{x}_\tau,\ \mathbf{u}_\tau,\ \mathbf{v}_\theta$</td>
@@ -1352,9 +1352,9 @@ window.MathJax = {
 <td>Ch 7 §7.1, App C §23.3</td>
 </tr>
 <tr>
-<td>$\mathbf{Q}_{\mathrm{abs}},\ \bar{\alpha}_\tau$</td>
+<td>$\mathbf{Q}_{\mathrm{abs}},\ \bar{\alpha}_{\tau_{\mathrm{mask}}}$</td>
 <td>吸收态离散扩散转移速率生成元与洁净 token 存活概率</td>
-<td>$\mathbf{Q}_{\mathrm{abs}}^2=-\mathbf{Q}_{\mathrm{abs}}$（反幂等）；$\bar{\alpha}_\tau\in[0,1]$</td>
+<td>$\mathbf{Q}_{\mathrm{abs}}^2=-\mathbf{Q}_{\mathrm{abs}}$（反幂等）；$\bar{\alpha}_{\tau_{\mathrm{mask}}}\in[0,1]$</td>
 <td>Ch 17 §17.3, App C §23.2</td>
 </tr>
 </tbody>
@@ -1555,11 +1555,11 @@ window.MathJax = {
 </tr>
 <tr>
 <td><strong>希腊 $\alpha$ – $\kappa$</strong></td>
-<td>$\alpha_t(s), \beta_t(s)$（表 3）、$\bar{\alpha}_\tau$（表 4）、$\beta_{\mathrm{cmt}}$（表 2）、$\beta_{\mathrm{KL}}, \beta_{\mathrm{DPO}}$（§21.1.2）、$\Delta_q$（表 3）、$\Delta_{\mathrm{TRP}}$（表 5）、$\Delta_{\mathrm{sync}}$（表 6）、$\theta_{\mathrm{base}}$（表 3）、$\kappa$（表 5）</td>
+<td>$\alpha_t(s), \beta_t(s)$（表 3）、$\bar{\alpha}_{\tau_{\mathrm{mask}}}$（表 4）、$\beta_{\mathrm{cmt}}$（表 2）、$\beta_{\mathrm{KL}}, \beta_{\mathrm{DPO}}$（§21.1.2）、$\Delta_q$（表 3）、$\Delta_{\mathrm{TRP}}$（表 5）、$\Delta_{\mathrm{sync}}$（表 6）、$\theta_{\mathrm{base}}$（表 3）、$\kappa$（表 5）</td>
 </tr>
 <tr>
 <td><strong>希腊 $\pi$ – $\psi$</strong></td>
-<td>$\pi_\theta, \pi_{\mathrm{ref}}, \pi_{\mathrm{old}}$（表 6）、$\rho_{\mathrm{len}}$（表 4）、$\rho_{\mathrm{phantom}}$（表 5）、$\rho_{\mathrm{txt}}, \rho_{j,t}$（表 6）、$\tau, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}$（表 4）、$\psi$（表 6）、$\varnothing$（表 3）</td>
+<td>$\pi_\theta, \pi_{\mathrm{ref}}, \pi_{\mathrm{old}}$（表 6）、$\rho_{\mathrm{len}}$（表 4）、$\rho_{\mathrm{phantom}}$（表 5）、$\rho_{\mathrm{ref}}, \rho_{\mathrm{txt}}, \rho_{j,t}$（表 6）、$\tau, \tau_{\mathrm{mask}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}$（表 4）、$\psi$（表 6）、$\varnothing$（表 3）</td>
 </tr>
 </tbody>
 </table></div>
@@ -2640,7 +2640,7 @@ good_btq = np.swapaxes(codes_bqt, 1, 2)   # frame0=['s0','a0'], frame1=['s1','a1
     \mathcal{L}_{\mathrm{CFM}}(\theta) &= \mathbb{E}_{\tau,\mathbf{x}_0,\mathbf{x}_1}\!\left[\big\|\mathbf{v}_\theta(\mathbf{x}_\tau,\tau,\mathbf{c}) - (\mathbf{x}_1 - \mathbf{x}_0)\big\|_2^2\right], \\
     \tilde{\mathbf{v}} &= \mathbf{v}(\varnothing,\varnothing) + w_1\bigl(\mathbf{v}(\mathbf{c}_1,\varnothing) - \mathbf{v}(\varnothing,\varnothing)\bigr) + w_2\bigl(\mathbf{v}(\mathbf{c}_1,\mathbf{c}_2) - \mathbf{v}(\mathbf{c}_1,\varnothing)\bigr).
     \end{aligned} \tag{21-14}$$</p>
-<p><strong>吸收态离散扩散（MDLM）ELBO（铁律 <code>N2</code> 反向时间换算）</strong>：与 OT-CFM 相反，第 17 章 §17.3 与附录 C 式 <code>(23-20)</code> 沿前向加噪时间 $\tau_{\mathrm{mask}} = 1 - \tau \in [0, 1]$ 将洁净离散 token 序列 $\mathbf{x}_0$ 逐步吸收为 <code>[M]</code>。<strong>注意：第 17 章与附录 C §23.2 正文仍简记为 $\tau$（$0$ 洁净 $\to 1$ 全掩码），阅读时须留意其方向与 OT-CFM 相反</strong>；连续时间变分上界为：</p>
+<p><strong>吸收态离散扩散（MDLM）ELBO（铁律 <code>N2</code> 反向时间换算）</strong>：与 OT-CFM 相反，第 17 章 §17.3 与附录 C 式 <code>(23-20)</code> 统一采用前向掩码时间 $\tau_{\mathrm{mask}} = 1 - \tau \in [0, 1]$（$0$ 洁净 $\to 1$ 全掩码，方向与 OT-CFM 的 $\tau$ 相反）将洁净离散 token 序列 $\mathbf{x}_0$ 逐步吸收为 <code>[M]</code>，连续时间变分上界为：</p>
 <p>$$-\ln p_\theta(\mathbf{x}_0) \le \int_0^1 \frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}}\,\mathbb{E}_{q(\mathbf{x}_{\tau_{\mathrm{mask}}}\mid \mathbf{x}_0)}\!\left[\sum_{i:\, x_{\tau_{\mathrm{mask}},i}=\mathrm{[M]}} -\ln p_\theta(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}})\right]\mathrm{d}\tau_{\mathrm{mask}}.$$</p>
 </li>
 <li>
@@ -3403,7 +3403,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
     <nav class="pager" aria-label="章节翻页"><a href="20_clinical-neuro-and-scientific-acoustics.html">← 第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a><a href="22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7161dc32834f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c5f6cb1d46d7</code></div>
     </footer>
   </main>
   </div>

@@ -17,7 +17,7 @@ class SearchTest(unittest.TestCase):
 
     def test_scope_and_keys(self):
         rows = list(index_rows())
-        self.assertEqual(Counter(r[0] for r in rows), dict(claim=92, paper=863, catalog=176, matrix=1154))
+        self.assertEqual(Counter(r[0] for r in rows), dict(claim=92, paper=866, catalog=176, matrix=1154))
         self.assertTrue(all(len(row) == 8 and all(isinstance(field, str) for field in row) for row in rows))
         self.assertTrue(any("B46" in row[1] and "撤回" in row[3] for row in rows))
         self.assertTrue(any(r[1] == "rt-cap" and r[2] == "pending" for r in rows))

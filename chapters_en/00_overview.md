@@ -137,7 +137,7 @@ Inspect the subway map in Figure 143 below to see at a glance how the four track
 Read Figure 143 in three quick steps to lock in your route:
 
 1. **Start with the four vertical shaded gate columns**: Moving left to right, they mark Gate 1A (Sampling · dB · Entropy), Gate 1B (STFT · Conv1D · Attention), Gates 2a/2b (RVQ · CTC · OT-CFM · Multi-Stream), and Gate 3 (Appendix C advanced math and frontier extensions). Each column supports the chapter stations framed inside it.
-2. **Trace the four horizontal colored lines and dashed arches**: Solid rings mark required core stops; dashed arches mark sections you can safely skip on pass one. Track A (red-orange) jumps past codecs after Chapter 1 straight to the Ch. 9/12/14 guides; Track B (dark green) finishes the core spine, skips Chapters 17–20 on pass one, and lands on the HB-07 capstone (the Appendix C audit at that stop is only for Track D); Track C (blue) skips familiar basics to tackle cross-domain blind spots; Track D (purple) makes zero skips.
+2. **Trace the four horizontal colored lines and dashed arches**: Solid rings mark required core stops; dashed arches mark sections you can safely skip on pass one. Track A (red-orange) jumps past codecs after Chapter 1 straight to the Ch. 9/10/15 selection ledgers; Track B (dark green) finishes the core spine, skips Chapters 17–20 on pass one, and lands on the HB-07 capstone (the Appendix C audit at that stop is only for Track D); Track C (blue) skips familiar basics to tackle cross-domain blind spots; Track D (purple) makes zero skips.
 3. **Pick your starting card**: Choose the card on the left that matches your time budget and clear only the shaded math gates along your line instead of trying to swallow the whole book upfront.
 
 ### Track A · Weekend Architecture Sprint (6–8 hours)
@@ -154,15 +154,26 @@ Read Figure 143 in three quick steps to lock in your route:
 - **Weeks 4–5 (Full-Duplex, Post-Training, Serving & Safety)**: Progress in physical chapter order through [Ch. 9 (five-state full-duplex & turn-taking physics)](09_full-duplex-dialogue.md) → [Ch. 10 (Voice Agent systems)](10_voice-agent-engineering.md) → [Ch. 11 (data curation & pretraining)](11_data-engineering-and-multimodal-pretraining.md) → [Ch. 12 (anti-forgetting SFT & offline preference)](12_multimodal-sft-and-preference.md) → [Ch. 13 (online audio RL & DuplexPO)](13_audio-reinforcement-learning.md) → [Ch. 14–16 (serving, evaluation red lines & safety governance)](14_streaming-serving-edge.md), pairing [Ch. 3 §3.3.4 (Mandarin tones)](03_neural-codecs-tokenizers.md#sec-3-3-4), [Ch. 4 §4.2.5 (Code-switching)](04_asr-translation-speaker.md#sec-4-2-5), and [§4.3 (Simultaneous translation)](04_asr-translation-speaker.md#sec-4-3).
 - **Week 6 (Capstone)**: Practice troubleshooting with [Appendices A & B](21_appendix-symbols-math.md) and build the live WebRTC Voice Agent and Omni LoRA in [HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) (skip Appendix C on pass one).
 
+<a id="omni-mini-14d"></a>
+
+> **🚀 14-Day Zero-GPU Sprint & 9-Station `Omni-Mini` Hands-On Build Thread** (for beginners who want to wire together an end-to-end voice agent spine in two weeks using pure CPU/NumPy while skipping folded proof drawers and `[★★]` sections on pass one):
+>
+> - **Days 1–2 (Signal Rulers & Problem Map)**: `Overview` → `Quickstart` → [Ch. 0 · Station 1a](00_math-foundations.md#omni-mini-1a) (PCM SQNR & causal attention) → [Ch. 1](01_problem-definition.md) (rate wall & sarcasm collapse).
+> - **Days 3–4 (Acoustic Front-Ends & Discrete Codecs)**: [Ch. 2 · Station 1b](02_acoustic-frontends-ssl.md#omni-mini-1b) (conv receptive field & projector pooling) → [Ch. 3 · Station 2](03_neural-codecs-tokenizers.md#omni-mini-2) (RVQ loop & `Lab 01`).
+> - **Days 5–7 (Single-Stream ASR/TTS Before Multi-Stream Fusion)**: [Ch. 4 · Station 3](04_asr-translation-speaker.md#omni-mini-3) (CTC prefix decoding) → [Ch. 5 · Station 4](05_tts-speech-generation.md#omni-mini-4) (1D OT-CFM & `Lab 03`) → [Ch. 6 · Station 5](06_multistream-omni-architectures.md#omni-mini-5) (Delay Pattern / 3D TMRoPE & `Lab 02`).
+> - **Days 8–10 (Reasoning, Full-Duplex & Voice Agent Milestone)**: Ch. 7–8 core (`TSR` & `ITU-R BT.1359`) → [Ch. 9 · Station 6](09_full-duplex-dialogue.md#omni-mini-6) (5-state FSM & `Lab 04`) → [Ch. 10 · Station 7](10_voice-agent-engineering.md#omni-mini-7) (`played_ms` phantom rollback + **`HB-07 Stage A` 6-script pure-CPU loop**).
+> - **Days 11–12 (Data Curation, Anti-Forgetting SFT & Audio RL)**: Ch. 11 cleaning funnel → [Ch. 12 · Station 8a](12_multimodal-sft-and-preference.md#omni-mini-8a) (text-replay knee & DPO) → [Ch. 13 · Station 8b](13_audio-reinforcement-learning.md#omni-mini-8b) (`§13.1–13.2.1` GRPO intuition & `Lab 05`).
+> - **Days 13–14 (Streaming Quantization & Release Sign-Off)**: [Ch. 14 · Station 9a](14_streaming-serving-edge.md#omni-mini-9a) (hop-normalized RTF, hetero quant & `Lab 06`) → [Ch. 15 · Station 9b](15_evaluation-benchmarks-selection.md#omni-mini-9b) (4 eval red lines & 4-layer license sign-off) + Ch. 16 safety guardrails and [Appendix B](22_appendix-guide.md) triage.
+
 ### Track C · DSP & LLM Background Fast-Track (2–4 weeks)
 
-- **Speech DSP / Mic-Array background**: Skim sampling and STFT/Mel in Ch. 0 (§0.1.1–0.1.2, §0.2.1–0.2.2) and focus on convolutions, attention, and RoPE (§0.2.3–0.2.5). Advance through Ch. 3, 5, 6, 9–14 [Ch. 18](18_spatial-array-enhancement-bridge.md) (bridging from *Microphone Array Signal Processing*), and [HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
+- **Speech DSP / Mic-Array background**: Skim sampling and STFT/Mel in Ch. 0 (§0.1.1–0.1.2, §0.2.1–0.2.2) and focus on convolutions, attention, and RoPE (§0.2.3–0.2.5). Advance through Ch. 3, 5, 6, 9–14, [Ch. 18](18_spatial-array-enhancement-bridge.md) (bridging from *Microphone Array Signal Processing*), and [HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
 - **Text-only LLM background**: Skim probability and standard attention in Ch. 0 (§0.1.3–0.1.4, §0.2.4) and study sampling aliasing, STFT/Mel, and 1D RoPE (§0.1.1–0.1.2, §0.2.1–0.2.2, §0.2.5). Advance through Ch. 1–6, 9–14 and [HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) to close acoustic blind spots including bandwidth cutoffs, KV memory walls, INT4 vocoder buzz, and tone collapse.
 
 ### Track D · Frontier Research & Capstone Deployment (10–14 weeks)
 
 - **Core mastery**: Complete Track B in full, including pure-NumPy kernel checks, all four unfolded Chapter 0 proof drawers, and all `[★★]` advanced sections.
-- **Advanced math & extensions**: Work through all six toolboxes in [Appendix C Gate 3](23_appendix-advanced-math.md) alongside all four Frontier Extensions ([Chapters 17–20](18_spatial-array-enhancement-bridge.md)).
+- **Advanced math & extensions**: Work through all six toolboxes in [Appendix C Gate 3](23_appendix-advanced-math.md) alongside all four Frontier Extensions ([Chapters 17–20](17_continuous-and-diffusion-audio-lm.md)).
 - **Reproduction**: Pair all [8 Layer-2 Handbooks](../codes/chapters/ch00/research_en/README.md) with pinned upstream repositories for multi-GPU reproduction and full-stack triage.
 
 ---

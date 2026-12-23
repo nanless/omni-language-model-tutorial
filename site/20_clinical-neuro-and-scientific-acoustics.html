@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7161dc32834f">
+<meta name="tutorial-source-digest" content="c5f6cb1d46d7">
 <title>第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1166,6 +1166,70 @@ window.MathJax = {
 <ul>
 <li><strong>两条路线的共同原点（2023）</strong>：Willett 等（<em>Nature</em> 620, 1031–1036, 2023）以 <code>doi:10.1038/s41586-023-06377-x</code> 存档在皮层内微电极上把瘫痪受试者的意图语音解码到 <strong>62 词/分</strong>，确立了"高信噪比单神经元 → 大词表文本"路线；同期的 Metzger 等（<em>Nature</em> 620, 1037–1046, 2023）以 <code>doi:10.1038/s41586-023-06443-4</code> 存档用高密度 ECoG 达到 <strong>78 词/分</strong>，并同时驱动口型与表情的数字人。两篇工作把"微电极 vs ECoG"作为后续所有神经语音系统必须交代的坐标原点，也给出了本节的速率参照。</li>
 <li><strong>从脑信号到文字</strong>。<a href="https://www.nejm.org/doi/10.1056/NEJMoa2314132">Card 等（2024）</a>研究了 1 位因 ALS 出现重度构音障碍的参与者。首日采集 30 分钟皮层信号用于校准，测试词表有 50 词。次日再增加 1.4 小时训练数据，词表才扩至 125,000 词。约 32 WPM 是后续自主对话时的交流速率。</li>
+</ul>
+<p>把这三项奠基临床试验按第 15 章八要素同口径拆开，微电极与皮层脑电在词表规模、校准工时、词错率与电极漂移上的工程权衡便一目了然：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（八要素同口径维度 / Willett 等（Nature, 2023））"><table>
+<thead>
+<tr>
+<th scope="col">八要素同口径维度</th>
+<th scope="col">Willett 等（<em>Nature</em>, 2023）</th>
+<th scope="col">Metzger 等（<em>Nature</em>, 2023）</th>
+<th scope="col">Card 等（<em>NEJM</em>, 2024）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 采集模态与电极阵列</strong></td>
+<td>皮层内 Utah 微电极 <code>4×64</code> 共 <code>256</code> 通道；句级解码仅用左腹侧运动前区 <code>6v</code> 的 <code>128</code> 通道</td>
+<td>左感觉运动与颞叶皮层表面高密度 <code>ECoG</code> 网格，单阵列 <code>253</code> 个圆盘电极（间距 <code>3 mm</code>）</td>
+<td>左侧中央前回（<code>6v / 4 / 55b</code>）皮层内 Utah 微电极 <code>4×64</code> 共 <code>256</code> 通道</td>
+</tr>
+<tr>
+<td><strong>2. 受试者与个体校准边界</strong></td>
+<td><code>n = 1</code>（延髓型 ALS，T12）；无跨患者零样本迁移，按日独立输入层加滚动标准化</td>
+<td><code>n = 1</code>（脑干卒中无构音逾 18 年，Bravo-3）；个体专项训练配 <code>30 s</code> 滑窗标准化</td>
+<td><code>n = 1</code>（重度构音障碍 ALS）；个体功能磁共振定位配跨日在线微调</td>
+</tr>
+<tr>
+<td><strong>3. 校准与累计训练预算</strong></td>
+<td><code>15</code> 天采集 <code>10,850</code> 句（约 <code>16.8 h</code> 尝试发声数据）</td>
+<td><code>13</code> 天采集文本/虚拟人 <code>9,506</code> 句、语音合成 <code>6,449</code> 句（约 <code>17.7 h</code>）</td>
+<td>首日 <strong><code>30 min</code></strong>（<code>213</code> 句）跑通 50 词；次日 <strong><code>+1.4 h</code></strong> 扩至 125k 词；<code>32</code> 周累计使用 <code>248.3 h</code></td>
+</tr>
+<tr>
+<td><strong>4. 解码架构与语言模型</strong></td>
+<td><code>5</code> 层单向 GRU + CTC <code>39</code> 音素 → Kaldi <code>125k</code> 词 <code>3-gram</code> 在线束搜索（支持离线重打分）</td>
+<td>1D 卷积 + <code>4</code> 层双向 GRU + CTC → KenLM <code>5-gram</code>；并联 biGRU→HuBERT 声码器与面部 VQ-VAE</td>
+<td>RNN 音素解码器（<code>80 ms</code> 步）接开源词级解码与两级开源语言模型重打分</td>
+</tr>
+<tr>
+<td><strong>5. 评测词表规模</strong></td>
+<td><code>50</code> 词小词表与 <code>125,000</code> 词大词表</td>
+<td><code>50</code> 短语（<code>119</code> 词）、<code>529</code> 短语（<code>372</code> 词）、实时 <code>1,024</code> 词与离线 <code>39,378</code> 词</td>
+<td><code>50</code> 词与 <code>125,000</code> 词（含屏幕抄写与自由自主对话两种模式）</td>
+</tr>
+<tr>
+<td><strong>6. 各词表词错率（WER）</strong></td>
+<td>在线 <code>50</code> 词 <code>9.1%</code>；在线 <code>125k</code> 词 <strong><code>23.8%</code></strong>（离线重打分加近邻集降至 <code>11.8%</code>；不重训约 <code>30%</code>）</td>
+<td>在线 <code>1,024</code> 词文本中位 <strong><code>25.5%</code></strong>（合成语音人工听写 <code>54.4%</code>）；离线 <code>39,378</code> 词 <code>27.6%</code>；<code>50</code> 短语 <code>4.92%</code></td>
+<td>首日 <code>50</code> 词 <code>0.44%</code>（次日 <code>0%</code>）；<code>125k</code> 词次日 <code>9.8%</code>、后期稳至 <strong><code>2.5%</code></strong>；自由对话 <strong><code>3.7%</code></strong></td>
+</tr>
+<tr>
+<td><strong>7. 沟通速率（WPM）</strong></td>
+<td>提示抄写平均 <strong><code>62 WPM</code></strong>（手写脑机接口 <code>18 WPM</code> 的 <code>3.4×</code>）</td>
+<td>实时 <code>1,024</code> 词中位 <strong><code>78.3 WPM</code></strong>（词间需留 <code>300～500 ms</code> 停顿；50 短语离线 <code>101 WPM</code>）</td>
+<td>自主节奏抄写 <strong><code>31.6 WPM</code></strong>（患者残余构音基线仅 <code>6.8 WPM</code>）</td>
+</tr>
+<tr>
+<td><strong>8. 输出模态与时间步/延迟</strong></td>
+<td>实时流式屏幕文本（按键触发整句 TTS）；<code>20 ms</code> 特征帧、<code>80 ms</code> 音素步</td>
+<td>文本 + 个性化合成语音 + 3D 面部虚拟人；文本 <code>120 ms</code> 步 / <code>8 s</code> 窗，语音 <code>5 ms</code> 块，虚拟人 <code>50 ms</code> 延迟</td>
+<td>实时屏幕文本 + 蓝牙键盘 + 句末病前音色克隆 TTS；<code>80 ms</code> 音素发射步</td>
+</tr>
+</tbody>
+</table></div>
+<p>三套系统均为经皮有线底座的 <strong><code>n = 1</code> 个体植入实证</strong>：皮层内 Utah 微电极凭借单神经元高信噪比把 <code>125,000</code> 词开放对话 WER 压进 <code>2.5%～3.7%</code>，但需应对微电极跨日漂移（Card 等在 29 个自主使用日内仅需 3 次约 <code>7.5 min</code> 的快速重校准）；硬膜下 ECoG 空间分辨率较粗，却在冻结离散分类器后跨越 <code>61</code> 天停录期仍维持 <code>96.8%</code> 稳定准确率。</p>
+<ul>
 <li><strong>从脑信号到语音</strong>。<a href="https://www.nature.com/articles/s41593-025-01905-6">Littlejohn 等（2025）</a>在另一位参与者的高密度皮层脑电（ECoG）信号上使用循环神经换能器，每隔 80 ms 解码一次，连续合成个性化语音。这个步长只说明更新频率。下文另设各模块耗时来估算首音延迟。</li>
 <li><strong>无创脑磁与脑电解码</strong>。d'Ascoli 等（<code>arXiv:2412.17829</code>）分析了 <strong>723 名受试者、约 500 万词</strong>的记录，发现单词解码表现随训练数据量近似对数线性增长，MEG 比 EEG 更容易解码。打字任务中，Brain2Qwerty v1（<code>2502.17480</code>）的 MEG 平均 CER 为 $32\%$（最佳 $19\%$），EEG 为 $67\%$。v2（<code>2608.18114</code>）对 9 人 MEG 报告平均 WER $39\%$（最佳 $22\%$），计量单位不同。另两项研究（<code>2602.01247</code>、<code>2609.31992</code>）用激活修补探查解码器内部有声、无声口型与想象言语的共享表征。</li>
 <li><strong>表面肌电（sEMG）无声语音接口</strong>。<strong><code>emg2speech</code></strong>（Gowda 等，<code>2510.23969</code>）将口面部肌电映射至自监督语音表征（S3），展示了一名肌萎缩侧索硬化症（ALS）参与者无声构音时的语音合成。<strong><code>EMG-to-Speech with Fewer Channels</code></strong>（<code>2602.06460</code>）在 8 通道预训练时随机丢弃通道，再用 4～6 通道微调，表现优于从头训练。综述 <code>arXiv:2603.11877</code> 讨论如何用语言模型提供先验，缓解生理信号稀疏问题。</li>
@@ -1212,7 +1276,7 @@ window.MathJax = {
 <li>最后顺势向右过渡到右栏 <code>(b)</code>：预告下一节如何将 <code>0–8 kHz</code> 人声窄门拓宽至 <code>32–96 kHz</code>（辅以逐通道能量归一化 PCEN 抗野外风噪），分别支撑生物声学 Perch 2.0 与工业 DCASE 异常监测。</li>
 </ol>
 <h3 id="sec-20-2-4">20.2.4 神经语音、sEMG 与构音编码前沿对照表</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（信号载体或编码范式 / 代表工作与核验出处）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（信号载体或编码范式 / 代表工作与核验出处）"><table>
 <thead>
 <tr>
 <th scope="col">信号载体或编码范式</th>
@@ -1346,7 +1410,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 </ol>
 <blockquote>
 <p><strong>试听对比（Groups D &amp; E 机制验证合成音频，各组内共享导出增益，请先调低音量，勿开自动播放）</strong>：以下四段 $16\ \mathrm{kHz}$ 音频直观演示高频鸟鸣遭遇 $8\ \mathrm{kHz}$ 窄带采样混叠后的“幽灵降调折叠”，以及健康轴承与外圈剥落故障轴承在 $107.325\ \mathrm{Hz}$ 周期冲击谐波上的听觉剧变。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（音频文件 / 组别与共享增益）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（音频文件 / 组别与共享增益）"><table>
 <thead>
 <tr>
 <th scope="col">音频文件</th>
@@ -1385,7 +1449,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <p><strong>盲听自测</strong>。比较原始与 8 kHz 混叠版本。第一声从 <code>0.12 s</code> 起上扫，越过 4 kHz 后折返，主峰总体先升后降。第二声从 <code>0.76 s</code> 起是下扫。再听轴承对照，注意低频轴鸣上的短促脉冲。</p>
 </blockquote>
 <h3 id="sec-20-3-4">20.3.4 生物声学与工业异常检测基础模型演进表</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（模型或挑战赛 / 机构与核验出处）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（模型或挑战赛 / 机构与核验出处）"><table>
 <thead>
 <tr>
 <th scope="col">模型或挑战赛</th>
@@ -1459,7 +1523,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <h2 id="sec-20-4">20.4 四轴域偏移失效边界总表与 11 道零 GPU 练习（E20-01 ～ E20-11）</h2>
 <h3 id="sec-20-4-1">20.4.1 全章域偏移工程选型与失效边界总表（轴二～轴四）</h3>
 <p>在动手运行本章全部 11 道零 GPU 实验之前，先用一张速查表收束轴二～轴四打破的洁净语音假设、一句话可证伪失效边界与经实证验证的工程对策（轴一声调基频与语码转换已移入第 3 章 §3.3.4 与第 4 章 §4.2.5）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（域偏移轴 / 打破的洁净成人语音假设）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（域偏移轴 / 打破的洁净成人语音假设）"><table>
 <thead>
 <tr>
 <th scope="col">域偏移轴</th>
@@ -1496,7 +1560,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 .venv/bin/python -m codes.chapters.ch19.examples.generate_ch19_audio --guide
 </code></pre>
 <p>全部 11 道练习按难度与教学功能划分为四阶刷题路线（题号 <code>E20-01</code>～<code>E20-11</code> 保持稳定，每题均配折叠思路提示与参考答案，建议先独立演算再点击核对）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（练习阶梯 / 题号范围）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（练习阶梯 / 题号范围）"><table>
 <thead>
 <tr>
 <th scope="col">练习阶梯</th>
@@ -1590,7 +1654,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
 <p>两种分类器在四类评测协议上的实测 AUC 对比如下（与<strong><a class="fig-ref" href="#fig-81">图 81</a>(b)</strong> 逐柱对应）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（模型方案 / 随机混杂 AUC）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（模型方案 / 随机混杂 AUC）"><table>
 <thead>
 <tr>
 <th scope="col">模型方案</th>
@@ -1636,7 +1700,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
 <p>两类合成呼吸声学探针（听觉安全平衡版）的确定性时频统计量对比如下：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（呼吸声学类型 / 时域超额峰度）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（呼吸声学类型 / 时域超额峰度）"><table>
 <thead>
 <tr>
 <th scope="col">呼吸声学类型</th>
@@ -1731,7 +1795,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
 <p>按时长 $60\ \mathrm{s}$、帧率与各方案位宽假设逐项核算如下表：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（语音表征方案 / 帧率 / 单元率）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（语音表征方案 / 帧率 / 单元率）"><table>
 <thead>
 <tr>
 <th scope="col">语音表征方案</th>
@@ -1822,7 +1886,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
 <p>对两类编码器在未见海洋查询集（每类 25 样本，共 150 次评测）的实测结果汇总如下：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（模拟的监督粒度 / 投影有效秩）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（模拟的监督粒度 / 投影有效秩）"><table>
 <thead>
 <tr>
 <th scope="col">模拟的监督粒度</th>
@@ -1873,7 +1937,7 @@ $$</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
 <p>在 $2\sim 6.5\ \mathrm{kHz}$ 高频共振带内解调希尔伯特包络谱后，健康态与故障态呈现出鲜明对比：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（轴承运行状态 / 检出故障峰值）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（轴承运行状态 / 检出故障峰值）"><table>
 <thead>
 <tr>
 <th scope="col">轴承运行状态</th>
@@ -1917,7 +1981,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
 <p>（1）在单一源域上，马氏距离达到完美的 $\mathrm{AUC} = 1.0000$ 与 $\mathrm{pAUC}_{0.1} = 1.0000$。一旦混入工况偏移，<a class="eq-ref" href="#eq-20-14">式 (20-14)</a> 预言目标域正常样本的马氏得分出现高达 $62.58$ 的解析膨胀（实测膨胀 $60.17$），将正常工况误报为异常：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（检测方案与工况 / 马氏）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 16（检测方案与工况 / 马氏）"><table>
 <thead>
 <tr>
 <th scope="col">检测方案与工况</th>
@@ -2005,7 +2069,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="19_embodied-av-avatars-gui-agents.html">← 第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a><a href="21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7161dc32834f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c5f6cb1d46d7</code></div>
     </footer>
   </main>
   </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7161dc32834f">
+<meta name="tutorial-source-digest" content="c5f6cb1d46d7">
 <title>第 15 章 · 数据集、定量榜单、评测红线与系统选型验收 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1066,8 +1066,8 @@ window.MathJax = {
 <figure id="fig-128" class="book-figure"><a class="figure-original" href="../figures/fig128_concept_four_eval_redlines.png" title="点击查看原尺寸图"><img alt="图128 四条音频评测红线（视觉机理证明）与八要素同口径底座" src="../figures/fig128_concept_four_eval_redlines.png" /></a><figcaption>图128 四条音频评测红线（视觉机理证明）与八要素同口径底座</figcaption></figure>
 <p>按“逐一扫过四个视觉证明框 → 落地底部八要素底座”读 <strong><a class="fig-ref" href="#fig-128">图 128</a></strong>：</p>
 <ol>
-<li><strong>先看上排红线 1 与红线 2（主观与代理失真）</strong>：左上图直观画出同一音频在低质组（<code>3.82</code>）与高质组（<code>2.99</code>）之间竟差出 <code>+0.83 分</code> 的虚差，右侧给出规范解法——同组并排盲听 <code>CMOS [-3..+3]</code> + 95% CI；右上图则展示 <code>UTMOS</code> 代理分在接近真人天花板处拐入淡红 <code>饱和/反转区</code>，并警示 Audio-LLM 裁判换序翻转高达 <code>52%</code>，须双序互换 + 100–200 条真人锚点校准。</li>
-<li><strong>再看下排红线 3 与红线 4（时延作弊与声学探针）</strong>：左下图把 75% 重叠滑窗画成具体时间条——窗长 $D_{\mathrm{win}} = 320\ \mathrm{ms}$、帧移 $D_{\mathrm{hop}} = 80\ \mathrm{ms}$，单步耗时 $T_{\mathrm{compute}} = 91\ \mathrm{ms}$ 时，误除窗长把真实超时的 <code>RTF = 1.14</code> 虚压 4 倍成 <code>0.28</code>；右下图用绿实线与红虚线拆穿 <code>SIM-o</code>（直连原始参考）与 <code>SIM-r</code>（连向 Codec 重构参考而虚高）的区别，并钉死底部三类放行探针（副语言情感 + 声调 $f_0$ + 4–8 kHz 擦音）。</li>
+<li><strong>先看上排红线 1 与红线 2（主观盲听与代理/声纹口径）</strong>：左上第 1 卡画出同一音频在低质组 <code>3.82</code> 与高质组 <code>2.99</code> 之间差出 <code>+0.83 分</code> 虚差，右侧给出同组并排盲听 <code>CMOS [-3..+3]</code> + 95% CI 正解；右上第 2 卡左侧展示 <code>UTMOS</code> 代理分在真人天花板附近拐入淡红 <code>反转区</code>，右侧用绿实线 <code>SIM-o</code>（比对原始参考）与红虚线 <code>SIM-r</code>（比对 Codec 重构而虚高）区分声纹口径，并警示裁判换序翻转达 <code>52%</code>，须双序互换加真人锚点校准。</li>
+<li><strong>再看下排红线 3 与红线 4（流式时延口径与声学三探针）</strong>：左下第 3 卡画出 75% 重叠滑窗——窗长 $D_{\mathrm{win}} = 320\ \mathrm{ms}$、帧移 $D_{\mathrm{hop}} = 80\ \mathrm{ms}$、单步耗时 $T_{\mathrm{compute}} = 91\ \mathrm{ms}$ 时，误除窗长会把真实超时的 <code>RTF = 1.14</code> 虚压 4 倍成 <code>0.28</code>；右下第 4 卡并列三项上线前声学伪影探针——① 副语言情感（6-bit 翻译仅跌 <code>0.13</code> 而 <code>RAVDESS</code> 跌 <code>3.71 pp</code>）、② 声调基频 $f_0$ 轨迹连续性、③ <code>4–8 kHz</code> 高频擦音与 <code>INT4</code> 金属蜂鸣检查，钉死量化与低码率上线须三探针齐过、绝不可仅凭 <code>WER</code> 签字放行。</li>
 <li><strong>最后落到底部八要素蓝条</strong>：四条红线如同四道串联闸门，只要任意一道失守，线上听感或交互体验依然可能溃败。</li>
 </ol>
 <p>下面逐条给出这四条红线的定量支撑：</p>
@@ -1075,6 +1075,7 @@ window.MathJax = {
 <p>在实验 <code>E15-05</code> 中，我们将真实质量为 3.6 的同一系统同时放入低质量面板与高质量面板（各 30 名听评员），其绝对 MOS 分别录得 <strong><code>3.818</code></strong> 与 <strong><code>2.989</code></strong>，仅因面板组合不同就凭空产生 <strong><code>+0.830</code> 分</strong>的虚假落差。相比之下，在同一面板内执行并排对比平均意见分（CMOS，$-3$～$+3$）或带隐藏参考与低通锚点的 <strong>MUSHRA</strong>（ITU-R BS.1534，0～100 连续标尺），能把配对 95% 置信区间半宽收紧至 <strong><code>0.091</code></strong>，稳健复原真实排位。</p>
 <p>这背后有直接的方差抵消证明：设评委 $u$ 对系统 $s$ 的打分为 $Y_{u,s} = q_s + b_u + \epsilon_{u,s}$，其中 $b_u \sim (0, \sigma_b^2)$ 为评委与面板锚点偏移，$\epsilon_{u,s} \sim (0, \sigma_\epsilon^2)$ 为独立随机误差。</p>
 <p>跨面板取两评委之差 $Y_{u,A} - Y_{v,B}$ 时，方差为 $2\sigma_b^2 + 2\sigma_\epsilon^2$ 且面板偏移不抵消；同面板由同一评委配对得 $Y_{u,A} - Y_{u,B} = (q_A - q_B) + (\epsilon_{u,A} - \epsilon_{u,B})$，消去 $b_u$ 并把方差压至 $2\sigma_\epsilon^2$。</p>
+<p>执行国际电联 <strong><a href="https://www.itu.int/dms_pubrec/itu-r/rec/bs/R-REC-BS.1534-3-201510-I!!PDF-E.pdf">ITU-R BS.1534-3（2015）</a></strong> 标准 MUSHRA 盲听时，须在 <code>0～100</code> 连续质量标尺（每 20 分依次对应 <code>Bad / Poor / Fair / Good / Excellent</code>，单条刺激建议约 <code>10 s</code> 且不超过 <code>12 s</code>）上同屏并排放入<strong>未处理隐藏参考（Hidden Reference）</strong>、<strong><code>3.5 kHz</code> 低通标准锚点</strong>与 <strong><code>7.0 kHz</code> 低通中等质量锚点</strong>（§5.1），并严格执行两条<strong>被试后筛剔除红线（§4.1.2）</strong>：凡将隐藏参考打在 <code>&lt; 90</code> 分的题项比例 <code>&gt; 15%</code>，或将 <code>7.0 kHz</code> 中锚点打在 <code>&gt; 90</code> 分的题项比例 <code>&gt; 15%</code> 的评委，其整卷数据必须自动剔除；若多数待测系统得分已挤入 <code>80～100</code> 高分区，BS.1534-3 亦明确警示 MUSHRA 分辨力趋于饱和，应改用小损伤标准 ITU-R BS.1116 或并排 CMOS。</p>
 <p><strong>红线二：代理指标与模型裁判不等同于真人盲听。</strong> <a href="https://arxiv.org/html/2612.18832v1">VoiceJudge</a> 把中文合成语音按相同文本和参考音配对。在该研究的内部自然度听测中，跨系统的一致率高于同系统。若上线时只给一个合成器的多个候选排序，应单列同系统内与听者一致的比例，并保留独立听测集。</p>
 <ul>
 <li><strong>UTMOS 天花板压缩</strong>：当语音合成质量逼近真人（MOS $> 4.1$）时，UTMOS 倾向奖励过度平滑、语调平淡的合成声音，反而惩罚带有自然气声、笑声或强韵律起伏的真人参考（<code>E15-15</code> 将展示前 4 名高质量系统的 UTMOS 秩相关性可反转为 <code>-1.0</code>）。</li>
@@ -1181,6 +1182,8 @@ $$</p>
 <p>工程求解<a class="eq-ref" href="#eq-15-5">式 (15-5)</a> 并不需要穷举全部 $K!$ 种置换。以 $C_{s,r} = \mathrm{Edit}(R_s, H_r)$ 构造 $K \times K$ 二分图代价矩阵后，最优一一匹配属于线性指派问题，可用<strong>匈牙利算法（Kuhn–Munkres）</strong>在多项式时间 $O(K^3)$ 内精确求全局最优：当 $K = 15$ 时仅需 $15^3 = \mathbf{3{,}375}$ 次量级运算，远小于 $15! \approx 1.3 \times 10^{12}$。</p>
 <p>与之相对的是 <strong>ORC-WER（最优参考组合词错率）</strong>：<code>cpWER</code> 强制整场会议共享同一说话人映射以惩罚跨句标签漂移，而 <code>ORC-WER</code> 允许逐条参考语段自由归入任意输出通道，用于在无说话人日志或通道数未知时单独评估转写内容。</p>
 <p><strong>退化极限与数值自检</strong>：第一，当模型在静音或强噪声段陷入重复幻觉（例如参考仅 2 词 <code>"hello world"</code>，假设在其后重复 4 遍 <code>"thank you"</code>），此时 $N_I = 8$、$N = 2$，得 $\mathrm{WER} = 4.00$（即 <strong>400%</strong>，<code>E15-01</code> 验证），说明 WER 上界无封顶，单条极端幻觉句即可拉爆整个语料库的微平均 WER；第二，在 <code>E15-04</code> 的 3 人 25 词会议样本中，仅因两位说话人标签互换且有 1 词替换，朴素未置换 WER 飙升至 <strong><code>72.00%</code></strong>，而按<a class="eq-ref" href="#eq-15-5">式 (15-5)</a> 求得的 <code>cpWER</code> 精确回落至 <strong><code>4.00%</code></strong>（$1/25$）。</p>
+<p><strong>ASR 统计显著性检验：配对自助法（$B = 10{,}000$）与 MAPSSWE</strong>。当两套识别系统在同一测试集上的微平均 WER 仅相差 <code>0.2～0.4 pp</code> 时，既不能凭点估计直接宣称刷榜胜出，也不能对逐句 WER 做未加权配对 $t$ 检验——因为长短句词数不等且同一说话人的多条语段高度相关。工程标准做法是 <strong>Bisani &amp; Ney 配对自助重采样</strong>（ICASSP 2004，<code>doi:10.1109/ICASSP.2004.1326009</code>）：以句子（或说话人分块以保留人内相关性）为单位有放回重抽 $M$ 条样本共 $B = 10{,}000$ 轮，在每轮重算<strong>词数加权微平均差</strong> $\Delta\mathrm{WER}^{(b)} = \bigl[\sum_{m=1}^{M}(e_{A,i_m^{(b)}} - e_{B,i_m^{(b)}})\bigr] / \sum_{m=1}^{M} N_{i_m^{(b)}}$，取 $2.5\%$ 与 $97.5\%$ 分位数构造 $95\%$ 置信区间，并以改进概率 $\mathrm{POI} = B^{-1}\sum_{b=1}^{B}\mathbb{I}[\Delta\mathrm{WER}^{(b)} \lt  0]$ 判定稳健性。</p>
+<p>在此基础上，还可配合 NIST <code>sclite</code> 内置的 <strong>MAPSSWE</strong>（匹配对句段词错检验，Gillick &amp; Cox，ICASSP 1989，<code>doi:10.1109/ICASSP.1989.266481</code>），在两系统共同对齐正确的词边界处切分出近似独立句段，检验配对句段错词差均值是否显著偏离零。</p>
 <p><strong>本节失效边界</strong>：单报语料级微平均 WER 会被极端静音循环插入与单边文本归一化偏差同时掩盖；工程评测应按语种固定选用 WER/CER/MER，多说话人会议固定改用 <code>cpWER</code>，并同步披露 $N_S / N_D / N_I$ 分项与中位数。</p>
 <h3 id="sec-15-3-2">15.3.2 Whisper 文本归一化器的五大实证陷阱与 5 句原文对照</h3>
 <p>Hugging Face Open ASR Leaderboard 默认在计算 WER 前先经过 OpenAI Whisper 英文文本归一化器，统一大小写、标点、英美拼写与数字表达。这一工具虽有助于剥离纯格式差异，却在工程评审中频繁诱发<strong>五大陷阱</strong>：</p>
@@ -1973,7 +1976,7 @@ $$</p>
 <p>按“顶栏过门禁 → 沿 Yes/No 菱形 3 次提问 → 落入 5 类可行架构叶”三步读 <strong><a class="fig-ref" href="#fig-129">图 129</a></strong>：</p>
 <ol>
 <li><strong>先过顶部深灰硬约束门禁</strong>：四层许可、时延红线、显存上限与预算任意一项不达标即一票否决，不进入后续比较。</li>
-<li><strong>再沿左侧 <code>Yes</code> 支路（实时全双工 <code>TTFA &lt; 350 ms</code>）下探</strong>：问是否需要<code>端侧离线内存 &lt; 8 GiB</code>？选 <code>Yes</code> 直接落入 <strong><code>Gemma 3n/4 Edge</code> / <code>MiniCPM-o + Mimi</code> 端侧实时方案</strong>；选 <code>No</code> 再问<code>月呼量 &gt; 30 万分是否自建</code>？选 <code>Yes</code> 走 <strong>云端自建全双工（<code>Qwen2.5/3-Omni</code> 或 <code>Moshi + Mimi</code>，配 <code>vLLM-Omni</code> 解耦）</strong>，选 <code>No</code> 走 <strong>托管实时 API</strong>（低量免运维起步，严查前缀缓存防 $O(K^2)$ 账单）。</li>
+<li><strong>再沿左侧 <code>Yes</code> 支路（实时全双工 <code>TTFA &lt; 350 ms</code>）下探</strong>：问是否需要<code>端侧离线内存 &lt; 8 GiB</code>？选 <code>Yes</code> 直接落入 <strong><code>Gemma 3n/4 Edge</code> / <code>MiniCPM-o + Mimi</code> 端侧实时方案</strong>；选 <code>No</code> 再问<code>月呼量 &gt; 30 万分是否自建</code>？选 <code>Yes</code> 走 <strong>云端自建全双工（<code>Qwen2.5-Omni-7B / 3-Omni</code> 或 <code>Moshi + Mimi</code>，配 <code>vLLM-Omni</code> 解耦）</strong>，选 <code>No</code> 走 <strong>托管实时 API</strong>（低量免运维起步，严查前缀缓存防 $O(K^2)$ 账单）。</li>
 <li><strong>最后看右侧 <code>No</code> 支路（专用离线/单任务）</strong>：问核心任务是否为<code>流式 TTS 合成</code>？选 <code>Yes</code> 紧接着过<code>严格商用许可 Apache/MIT</code> 菱形——通过则落入 <strong><code>CosyVoice 3 / Qwen3-TTS</code> 配 MIT 水印 <code>AudioSeal</code>（零 Emilia-NC 污染）</strong>，未通过则直接打入红框警示区（NC / 学术模型不可直接商用）；若非 TTS（转写/日志），直接落入最右叶 <strong><code>Qwen3-ASR</code> / <code>Parakeet-TDT</code>/ <code>Whisper + pyannote</code> 私有化企业转写栈</strong>。</li>
 </ol>
 <h3 id="sec-15-6-2">15.6.2 四大真实工程场景的帕累托选型与 2026-12 成本验收</h3>
@@ -2221,6 +2224,16 @@ $$</p>
 <p><a class="fig-ref" href="#fig-160">图 160</a> 将 §15.7.1 与 §15.7.3 的两项统计防错工具合并呈现：左栏 <code>(a)</code> 展示 6 模型擂台的 Bradley–Terry Elo 95% 置信区间，榜首与第二名区间分离、但第二名（<code>1068.0</code>）与第三名（<code>1051.6</code>）显著重叠（要可靠分辨 20 / 10 Elo 差值须约 <code>1,160</code> / <code>4,640</code> 次投票）；右栏 <code>(b)</code> 沿 $1/n$ 轴拟合有限样本 $\mathrm{FAD}(n)$（$R^2 = 0.9975$），将 $n = 40$ 时高达 <code>3.9252</code> 的正偏稳健拉回至贴近真值 <code>1.25</code> 的外推截距 <code>1.3058</code>。</p>
 <blockquote>
 <p><strong>失效边界</strong>。无正则 Bradley–Terry 模型中，不连通组之间的相对实力无法识别。FAD 对 1/n 的线性近似需检查拟合区间，样本不足可能使截距向任一方向偏移。</p>
+</blockquote>
+<p><a id="omni-mini-9b"></a></p>
+<blockquote>
+<p><strong>🔧 Omni-Mini 零 GPU 贯通站 9b / 9（Day 14 收官 · 双边归一化 WER/MER 与四层商用许可证一票否决签收）</strong>
+承接 <a href="14_streaming-serving-edge.html#omni-mini-9a">站 9a</a>，全书 9 站零 GPU 造物主线在此正式收官：对候选全模态系统执行双边一致编辑距离核验与“代码 × 权重 × 语料遗传 × 第三方依赖”四层商用许可证一票否决签收（代码包 <code>ch14</code>）。</p>
+<ul>
+<li><strong>一键核验参考解</strong>：<code>python3 -m codes.chapters.ch14.chapter14_experiments --exercise E15-01</code> 与 <code>--exercise E15-10</code></li>
+<li><strong>零泄露动手填空</strong>：在 <code>codes/chapters/ch14/student/stubs.py</code> 中完成 <code>todo_e14_01_levenshtein_wer_cer</code> 与 <code>todo_e14_10_four_layer_license_audit</code>，运行 <code>--mode student --check-student</code>。</li>
+<li><strong>全栈毕业延伸</strong>：通关全部 9 站后，可继续挑战 <a href="16_safety-watermarking-privacy.html">第 16 章安全与水印门禁</a>、<a href="22_appendix-guide.html">附录 B 六级排障树</a> 以及 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Stage B–D</a> 真机部署。</li>
+</ul>
 </blockquote>
 <hr />
 <h2 id="sec-15-8">15.8 本章失效边界总账与 16 道零 GPU 动手练习（E15-01 ～ E15-16）</h2>
@@ -2640,7 +2653,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="14_streaming-serving-edge.html">← 第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a><a href="16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7161dc32834f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c5f6cb1d46d7</code></div>
     </footer>
   </main>
   </div>

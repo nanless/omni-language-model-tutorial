@@ -185,9 +185,9 @@ Third, identical rewards give zero group standard deviation. We assign zero adva
 
 **GRPO Objective, Schulman $k_3$ KL & Two Audio Failure Modes**: For rollouts $\{y_j\}_{j=1}^{G} \sim \pi_{\mathrm{old}}(\cdot \mid x)$, let token importance ratio be $\rho_{j,t}(\theta) = \frac{\pi_\theta(y_{j,t} \mid x, y_{j,<t})}{\pi_{\mathrm{old}}(y_{j,t} \mid x, y_{j,<t})}$.
 
-Fix a prefix. Let $p$ be the current distribution and $q$ the reference on the same support. For $r=q/p$, $\ln r\le r-1$ gives $k_3=r-\ln r-1\ge0$. Since $\mathbb E_p[r]=\sum_y q(y)=1$, $\mathbb E_p[k_3]=D_{\mathrm{KL}}(p\|q)$. Averaging directly under the old policy generally breaks this equality.
+Fix a prefix. Let $p$ be the current distribution and $q$ the reference on the same support. For $\rho_{\mathrm{ref}}=q/p$, $\ln\rho_{\mathrm{ref}}\le\rho_{\mathrm{ref}}-1$ gives $k_3=\rho_{\mathrm{ref}}-\ln\rho_{\mathrm{ref}}-1\ge0$. Since $\mathbb E_p[\rho_{\mathrm{ref}}]=\sum_y q(y)=1$, $\mathbb E_p[k_3]=D_{\mathrm{KL}}(p\|q)$. Averaging directly under the old policy generally breaks this equality.
 
-Setting $r = 1 + \delta$, the Taylor series $\ln(1+\delta) = \delta - \frac{1}{2}\delta^2 + \frac{1}{3}\delta^3 - \cdots$ cancels the first-order term identically in $k_3 = r - \ln r - 1 = \frac{1}{2}\delta^2 + O(\delta^3)$, whereas $-\ln r = -\delta + O(\delta^2)$ retains linear noise. With uniform binary reference $q = (0.5, 0.5)$ and variance $p_1 p_2 (x_1 - x_2)^2$, at $p_1 = 0.6$ ($r$ near `1`) $k_3$ cuts variance to `0.00003` vs. `0.03946` for the plain log ratio. Conversely, at $p_1 = 0.99$, the rare outcome $p_2 = 0.01$ hits $r_2 = 0.5 / 0.01 = 50$ ($k_3(50) \approx 45.09$), blowing $k_3$ variance up to `19.95835` vs. `0.20904`; averaging $k_3$ under a uniform old policy then gives `22.63806` against true KL `0.63715` (see Appendix C §23.1).
+Setting $\rho_{\mathrm{ref}} = 1 + \delta$, the Taylor series $\ln(1+\delta) = \delta - \frac{1}{2}\delta^2 + \frac{1}{3}\delta^3 - \cdots$ cancels the first-order term identically in $k_3 = \rho_{\mathrm{ref}} - \ln\rho_{\mathrm{ref}} - 1 = \frac{1}{2}\delta^2 + O(\delta^3)$, whereas $-\ln\rho_{\mathrm{ref}} = -\delta + O(\delta^2)$ retains linear noise. With uniform binary reference $q = (0.5, 0.5)$ and variance $p_1 p_2 (x_1 - x_2)^2$, at $p_1 = 0.6$ ($\rho_{\mathrm{ref}}$ near `1`) $k_3$ cuts variance to `0.00003` vs. `0.03946` for the plain log ratio. Conversely, at $p_1 = 0.99$, the rare outcome $p_2 = 0.01$ hits $\rho_{\mathrm{ref},2} = 0.5 / 0.01 = 50$ ($k_3(50) \approx 45.09$), blowing $k_3$ variance up to `19.95835` vs. `0.20904`; averaging $k_3$ under a uniform old policy then gives `22.63806` against true KL `0.63715` (see Appendix C §23.1).
 
 $$
 \begin{aligned}
@@ -212,7 +212,7 @@ $$
 Anchored by Eqs. `(13-4)`–`(13-5)`, audio RLVR expanded across both understanding and generation in 2025–2026: verifiable QA and rubrics drive long-horizon acoustic reasoning, while verifiable acoustic rewards improve alignment-free simultaneous translation, synthesis, and representation learning (multi-GPU recipes in [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md)).
 
 <details><summary>📚 Further Reading: 2025–2026 Audio RLVR System Lineage (Understanding & Generation)</summary>
-Anchored by Eqs. `(13-4)`–`(13-5)`, audio RLVR scaled rapidly across understanding and generation in 2025–2026. On the understanding side, GRPO powers **R1-AQA** (`2503.11197`, `64.5%` MMAU), **R1-Omni** (`2503.05379`), **SARI** (`2504.15900`), **EchoInk-R1** (`2505.04623`), **Audio-Thinker** (`2508.08039`), and **AudioRubrics** (`2608.02831`).
+On the understanding side, GRPO powers **R1-AQA** (`2503.11197`, `64.5%` MMAU), **R1-Omni** (`2503.05379`), **SARI** (`2504.15900`), **EchoInk-R1** (`2505.04623`), **Audio-Thinker** (`2508.08039`), and **AudioRubrics** (`2608.02831`).
 
 On the generation and self-supervised side, key systems include **F5R-TTS** (`2504.02407`), **Hibiki-Zero** (`2602.11072`, alignment-free real-time simultaneous translation), and **Audio-R1** (`2610.34609`, label-free acoustic mask-infilling RLVR).
 </details>
@@ -431,12 +431,12 @@ Rather than memorizing four acronyms, read the **equation-diff table** below sho
 
 | Algorithm & Source | Exact Change Relative to GRPO Eq. `(13-5)` | Audio RL Pathology Cured | Concrete Numerical Effect |
 |---|---|---|---|
-| **DAPO** (`2503.14476`) | Asymmetric clip $[1-\varepsilon_l, 1+\varepsilon_h]$ (`0.20 / 0.28`) + drop $\sigma_R = 0$ groups + global token mean | Entropy collapse, zero-grad ties, long-wrong penalty dilution | Gives rare acoustic reasoning tokens `40%` wider upward room |
+| **DAPO** (`2503.14476`) | Asymmetric clip $[1-\varepsilon_l, 1+\varepsilon_h]$ (`0.20 / 0.28`) + set $\beta_{\mathrm{KL}} = 0$ + drop $\sigma_R = 0$ groups + global token mean | Entropy collapse, KL over-constraint on long CoT, zero-grad ties, penalty dilution | Widens upward clip room (`0.20 → 0.28`) and drops reference anchoring for long reasoning |
 | **Dr. GRPO** (`2503.20783`) | Replace $1/\lvert y_j\rvert$ with a fixed $1/L_{\max}$ and drop $1/\sigma_R$ for centered $A_j = r_j - \mu_R$ | Verbose wrong answers diluting penalties; tiny-std noise spikes | Reduces length bias and avoids amplification by a small standard deviation |
 | **SAPO** (`2511.20347`) | Replace hard $\operatorname{clip}(\cdot)$ with smooth temperature soft gate $g_\tau(\rho_{j,t})$ | Hard-clipping dead zones from sparse MoE ratio jitter | Attenuates outlier ratios smoothly without abrupt zeroing |
-| **CISPO** (`2506.13585`) | Use $\operatorname{sg}(\operatorname{clip}(\rho_{j,t}, 1-\varepsilon_l, 1+\varepsilon_h)) \cdot \hat{A}_j \ln \pi_\theta$ | The constant branch of PPO/GRPO can suppress gradients on corrective tokens | Caps the ratio weight while retaining the gradient path through $\nabla \ln\pi_\theta$ |
+| **CISPO** (`2506.13585`) | Set $\beta_{\mathrm{KL}} = 0$ and use $\operatorname{sg}(\operatorname{clip}(\rho_{j,t}, 1-\varepsilon_l, 1+\varepsilon_h)) \cdot \hat{A}_j \ln \pi_\theta$ (tuning upper clip in experiments) | The constant branch of PPO/GRPO can suppress gradients on corrective tokens | Caps the detached IS weight while retaining the gradient path through $\nabla_\theta \ln\pi_\theta$ |
 
-Differentiate $\min(\rho A,\operatorname{clip}(\rho,0.8,1.2)A)$ in Eq. (13-5) with respect to the ratio, excluding KL. At $\rho=1.3$, $A=1$ selects a constant with derivative 0 and $A=-1$ keeps the original derivative $-1$. At $\rho=0.7$ the derivatives are $+1$ and 0 respectively. Plateaus require positive advantage above the interval or negative advantage below it. CISPO treats the clipped ratio as a stopped weight and still differentiates the log probability.
+Differentiate $\min(\rho A,\operatorname{clip}(\rho,0.8,1.2)A)$ in Eq. `(13-5)` with respect to $\rho$, excluding KL: at $\rho=1.3$, $A=1$ hits the constant branch with derivative `0` whereas $A=-1$ keeps `-1`; at $\rho=0.7$, derivatives are `+1` and `0`, so zero-gradient plateaus arise only above the upper clip for $A>0$ or below the lower clip for $A<0$, whereas CISPO detaches the clipped ratio weight and still differentiates $\ln\pi_\theta$. Notably, both **DAPO** (§2.3, Eq. `(8)`) and **CISPO** (§3.1, Eq. `(4)`) explicitly omit the reference KL penalty ($\beta_{\mathrm{KL}} = 0$ in Eq. `(13-5)`): during long-CoT verifiable RL, a reasoning policy must diverge substantially from its initial reference $\pi_{\mathrm{ref}}$, so anchoring to $\pi_{\mathrm{ref}}$ throttles exploration and wastes reference forward passes. **Audio transfer boundary**: $\beta_{\mathrm{KL}} = 0$ is effective when objective verifiers guard Thinker reasoning or ASR (RLVR), whereas open-ended spoken Talker generation still requires $\beta_{\mathrm{KL}} > 0$ or explicit prosody/acoustic reward guardrails (§13.2.1 `E13-02`) to prevent prosodic collapse and robotic drawl.
 
 ![Figure 158: GRPO, DAPO, SAPO, and CISPO importance-ratio gradient gates plus Dr. GRPO length-bias normalization fix](../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png)
 
@@ -692,6 +692,15 @@ The table below maps major 2025–2026 open audio/omni training stacks; full mul
 | **`Amphion` / `CosyVoice`** | Speech/music generation, codecs, and `Emilia-Pipe` curation | 6-stage wild curation, flow-matching TTS, DiffRO | Top toolkit for TTS corpus building & differentiable token RL |
 | **`SLAM-LLM` / `ESPnet` / `LLaMA-Factory`** | Modular academic SpeechLM suites & low-friction YAML single-GPU tuning | Fast encoder+adapter ablations, single-GPU LoRA/QLoRA/DPO | Small/mid-compute research & rapid voice prototyping |
 
+<a id="omni-mini-8b"></a>
+
+> **🔧 Omni-Mini Zero-GPU Station 8b / 9 (Day 12 · GRPO Group Advantage & DuplexPO Window Masking)**
+> Building on [Station 8a](12_multimodal-sft-and-preference.md#omni-mini-8a), explore tie-group zero-variance collapse in [Browser Lab 05](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en), then implement `ddof=0` `GRPO` group normalization and `DuplexPO` critical-window masking (`ch10`).
+>
+> - **Verify reference oracle**: `python3 -m codes.chapters.ch10.chapter10_experiments --exercise E13-01` and `--exercise E13-05`
+> - **Zero-leakage student workspace**: Implement `todo_e10_11_grpo_group_advantage` (with `ddof=0` and non-negative `k_3(\rho_{\mathrm{ref}})`) in `codes/chapters/ch10/student/stubs.py` and verify via `--mode student --check-student`.
+> - **Next stop**: Take your aligned model to [Chapter 14 · Station 9a](14_streaming-serving-edge.md#omni-mini-9a) for hop-normalized streaming `RTF` and heterogeneous quantization budgeting.
+
 ---
 
 <a name="sec-13-4"></a>
@@ -754,7 +763,7 @@ Compute group advantages, objective value, Schulman KL, clipped fraction, and al
 <summary>💡 Hint</summary>
 
 1. **Count only active clip directions**: Positive advantage ($\hat{A}_j > 0$) clips only when $\rho > 1 + \varepsilon$, while negative advantage ($\hat{A}_j < 0$) clips only when $\rho < 1 - \varepsilon$.
-2. **Schulman $k_3$ ratio direction**: Eq. `(13-5)` uses $r = \pi_{\mathrm{ref}} / \pi_\theta = \exp(\ln\pi_{\mathrm{ref}} - \ln\pi_\theta)$, not $\pi_\theta / \pi_{\mathrm{ref}}$.
+2. **Schulman $k_3$ ratio direction**: Eq. `(13-5)` uses $\rho_{\mathrm{ref}} = \pi_{\mathrm{ref}} / \pi_\theta = \exp(\ln\pi_{\mathrm{ref}} - \ln\pi_\theta)$, not $\pi_\theta / \pi_{\mathrm{ref}}$.
 
 </details>
 

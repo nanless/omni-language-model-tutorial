@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="27f552c2a9c7">
+<meta name="tutorial-source-digest" content="f28e90476263">
 <title>Overview &amp; Navigation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -2480,7 +2480,7 @@ window.MathJax = {
 <p>Read <a class="fig-ref" href="#fig-143">Figure 143</a> in three quick steps to lock in your route:</p>
 <ol>
 <li><strong>Start with the four vertical shaded gate columns</strong>: Moving left to right, they mark Gate 1A (Sampling · dB · Entropy), Gate 1B (STFT · Conv1D · Attention), Gates 2a/2b (RVQ · CTC · OT-CFM · Multi-Stream), and Gate 3 (Appendix C advanced math and frontier extensions). Each column supports the chapter stations framed inside it.</li>
-<li><strong>Trace the four horizontal colored lines and dashed arches</strong>: Solid rings mark required core stops; dashed arches mark sections you can safely skip on pass one. Track A (red-orange) jumps past codecs after Chapter 1 straight to the Ch. 9/12/14 guides; Track B (dark green) finishes the core spine, skips Chapters 17–20 on pass one, and lands on the HB-07 capstone (the Appendix C audit at that stop is only for Track D); Track C (blue) skips familiar basics to tackle cross-domain blind spots; Track D (purple) makes zero skips.</li>
+<li><strong>Trace the four horizontal colored lines and dashed arches</strong>: Solid rings mark required core stops; dashed arches mark sections you can safely skip on pass one. Track A (red-orange) jumps past codecs after Chapter 1 straight to the Ch. 9/10/15 selection ledgers; Track B (dark green) finishes the core spine, skips Chapters 17–20 on pass one, and lands on the HB-07 capstone (the Appendix C audit at that stop is only for Track D); Track C (blue) skips familiar basics to tackle cross-domain blind spots; Track D (purple) makes zero skips.</li>
 <li><strong>Pick your starting card</strong>: Choose the card on the left that matches your time budget and clear only the shaded math gates along your line instead of trying to swallow the whole book upfront.</li>
 </ol>
 <h3 id="h3-track-a-weekend-architecture-sprint-">Track A · Weekend Architecture Sprint (6–8 hours)</h3>
@@ -2497,15 +2497,27 @@ window.MathJax = {
 <li><strong>Weeks 4–5 (Full-Duplex, Post-Training, Serving &amp; Safety)</strong>: Progress in physical chapter order through <a href="09_full-duplex-dialogue.html">Ch. 9 (five-state full-duplex &amp; turn-taking physics)</a> → <a href="10_voice-agent-engineering.html">Ch. 10 (Voice Agent systems)</a> → <a href="11_data-engineering-and-multimodal-pretraining.html">Ch. 11 (data curation &amp; pretraining)</a> → <a href="12_multimodal-sft-and-preference.html">Ch. 12 (anti-forgetting SFT &amp; offline preference)</a> → <a href="13_audio-reinforcement-learning.html">Ch. 13 (online audio RL &amp; DuplexPO)</a> → <a href="14_streaming-serving-edge.html">Ch. 14–16 (serving, evaluation red lines &amp; safety governance)</a>, pairing <a href="03_neural-codecs-tokenizers.html#sec-3-3-4">Ch. 3 §3.3.4 (Mandarin tones)</a>, <a href="04_asr-translation-speaker.html#sec-4-2-5">Ch. 4 §4.2.5 (Code-switching)</a>, and <a href="04_asr-translation-speaker.html#sec-4-3">§4.3 (Simultaneous translation)</a>.</li>
 <li><strong>Week 6 (Capstone)</strong>: Practice troubleshooting with <a href="21_appendix-symbols-math.html">Appendices A &amp; B</a> and build the live WebRTC Voice Agent and Omni LoRA in <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a> (skip Appendix C on pass one).</li>
 </ul>
+<p><a id="omni-mini-14d"></a></p>
+<blockquote>
+<p><strong>🚀 14-Day Zero-GPU Sprint &amp; 9-Station <code>Omni-Mini</code> Hands-On Build Thread</strong> (for beginners who want to wire together an end-to-end voice agent spine in two weeks using pure CPU/NumPy while skipping folded proof drawers and <code>[★★]</code> sections on pass one):</p>
+<ul>
+<li><strong>Days 1–2 (Signal Rulers &amp; Problem Map)</strong>: <code>Overview</code> → <code>Quickstart</code> → <a href="00_math-foundations.html#omni-mini-1a">Ch. 0 · Station 1a</a> (PCM SQNR &amp; causal attention) → <a href="01_problem-definition.html">Ch. 1</a> (rate wall &amp; sarcasm collapse).</li>
+<li><strong>Days 3–4 (Acoustic Front-Ends &amp; Discrete Codecs)</strong>: <a href="02_acoustic-frontends-ssl.html#omni-mini-1b">Ch. 2 · Station 1b</a> (conv receptive field &amp; projector pooling) → <a href="03_neural-codecs-tokenizers.html#omni-mini-2">Ch. 3 · Station 2</a> (RVQ loop &amp; <code>Lab 01</code>).</li>
+<li><strong>Days 5–7 (Single-Stream ASR/TTS Before Multi-Stream Fusion)</strong>: <a href="04_asr-translation-speaker.html#omni-mini-3">Ch. 4 · Station 3</a> (CTC prefix decoding) → <a href="05_tts-speech-generation.html#omni-mini-4">Ch. 5 · Station 4</a> (1D OT-CFM &amp; <code>Lab 03</code>) → <a href="06_multistream-omni-architectures.html#omni-mini-5">Ch. 6 · Station 5</a> (Delay Pattern / 3D TMRoPE &amp; <code>Lab 02</code>).</li>
+<li><strong>Days 8–10 (Reasoning, Full-Duplex &amp; Voice Agent Milestone)</strong>: Ch. 7–8 core (<code>TSR</code> &amp; <code>ITU-R BT.1359</code>) → <a href="09_full-duplex-dialogue.html#omni-mini-6">Ch. 9 · Station 6</a> (5-state FSM &amp; <code>Lab 04</code>) → <a href="10_voice-agent-engineering.html#omni-mini-7">Ch. 10 · Station 7</a> (<code>played_ms</code> phantom rollback + <strong><code>HB-07 Stage A</code> 6-script pure-CPU loop</strong>).</li>
+<li><strong>Days 11–12 (Data Curation, Anti-Forgetting SFT &amp; Audio RL)</strong>: Ch. 11 cleaning funnel → <a href="12_multimodal-sft-and-preference.html#omni-mini-8a">Ch. 12 · Station 8a</a> (text-replay knee &amp; DPO) → <a href="13_audio-reinforcement-learning.html#omni-mini-8b">Ch. 13 · Station 8b</a> (<code>§13.1–13.2.1</code> GRPO intuition &amp; <code>Lab 05</code>).</li>
+<li><strong>Days 13–14 (Streaming Quantization &amp; Release Sign-Off)</strong>: <a href="14_streaming-serving-edge.html#omni-mini-9a">Ch. 14 · Station 9a</a> (hop-normalized RTF, hetero quant &amp; <code>Lab 06</code>) → <a href="15_evaluation-benchmarks-selection.html#omni-mini-9b">Ch. 15 · Station 9b</a> (4 eval red lines &amp; 4-layer license sign-off) + Ch. 16 safety guardrails and <a href="22_appendix-guide.html">Appendix B</a> triage.</li>
+</ul>
+</blockquote>
 <h3 id="h3-track-c-dsp-llm-background-fast-trac">Track C · DSP &amp; LLM Background Fast-Track (2–4 weeks)</h3>
 <ul>
-<li><strong>Speech DSP / Mic-Array background</strong>: Skim sampling and STFT/Mel in Ch. 0 (§0.1.1–0.1.2, §0.2.1–0.2.2) and focus on convolutions, attention, and RoPE (§0.2.3–0.2.5). Advance through Ch. 3, 5, 6, 9–14 <a href="18_spatial-array-enhancement-bridge.html">Ch. 18</a> (bridging from <em>Microphone Array Signal Processing</em>), and <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a>.</li>
+<li><strong>Speech DSP / Mic-Array background</strong>: Skim sampling and STFT/Mel in Ch. 0 (§0.1.1–0.1.2, §0.2.1–0.2.2) and focus on convolutions, attention, and RoPE (§0.2.3–0.2.5). Advance through Ch. 3, 5, 6, 9–14, <a href="18_spatial-array-enhancement-bridge.html">Ch. 18</a> (bridging from <em>Microphone Array Signal Processing</em>), and <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a>.</li>
 <li><strong>Text-only LLM background</strong>: Skim probability and standard attention in Ch. 0 (§0.1.3–0.1.4, §0.2.4) and study sampling aliasing, STFT/Mel, and 1D RoPE (§0.1.1–0.1.2, §0.2.1–0.2.2, §0.2.5). Advance through Ch. 1–6, 9–14 and <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a> to close acoustic blind spots including bandwidth cutoffs, KV memory walls, INT4 vocoder buzz, and tone collapse.</li>
 </ul>
 <h3 id="h3-track-d-frontier-research-capstone-d">Track D · Frontier Research &amp; Capstone Deployment (10–14 weeks)</h3>
 <ul>
 <li><strong>Core mastery</strong>: Complete Track B in full, including pure-NumPy kernel checks, all four unfolded Chapter 0 proof drawers, and all <code>[★★]</code> advanced sections.</li>
-<li><strong>Advanced math &amp; extensions</strong>: Work through all six toolboxes in <a href="23_appendix-advanced-math.html">Appendix C Gate 3</a> alongside all four Frontier Extensions (<a href="18_spatial-array-enhancement-bridge.html">Chapters 17–20</a>).</li>
+<li><strong>Advanced math &amp; extensions</strong>: Work through all six toolboxes in <a href="23_appendix-advanced-math.html">Appendix C Gate 3</a> alongside all four Frontier Extensions (<a href="17_continuous-and-diffusion-audio-lm.html">Chapters 17–20</a>).</li>
 <li><strong>Reproduction</strong>: Pair all <a href="research/index.html">8 Layer-2 Handbooks</a> with pinned upstream repositories for multi-GPU reproduction and full-stack triage.</li>
 </ul>
 <hr />
@@ -2781,7 +2793,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>27f552c2a9c7</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f28e90476263</code></div>
     </footer>
   </main>
   </div>

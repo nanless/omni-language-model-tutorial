@@ -109,8 +109,8 @@ Built atop the eight-element protocol, acoustic physics and human psychoacoustic
 
 Read **Figure 128** across all four visual proof boxes and down to the eight-element base:
 
-1. **Top row — Red Lines 1 & 2 (Subjective & proxy distortion)**: Top-left shows identical audio shifting from `3.82` (low-qual panel) to `2.99` (high-qual panel)—a **`+0.83` fake gap** cured by side-by-side blind `CMOS [-3..+3]` + 95% CI. Top-right shows `UTMOS Proxy` bending into `Sat./inversion` near the human ceiling while Audio-LLM judge `Order swap flips 52%`, requiring dual-order swaps plus 100–200 human calibration anchors.
-2. **Bottom row — Red Lines 3 & 4 (Timing cheats & acoustic probes)**: Bottom-left draws a 75%-overlap window ($D_{\mathrm{win}} = 320\ \mathrm{ms}$, $D_{\mathrm{hop}} = 80\ \mathrm{ms}$, $T_{\mathrm{compute}} = 91\ \mathrm{ms}$): dividing by $D_{\mathrm{win}}$ fabricates `Fake RTF = 0.28` (`4× low`) while true hop division gives `True RTF = 1.14 (over RT!)`. Bottom-right separates raw `SIM-o` (green solid) from inflated `SIM-r` (red dashed) and locks the 3 release gates (SER + tone $f_0$ + 4–8 kHz fricatives).
+1. **Top row — Red Lines 1 & 2 (Blind panels, proxy ceiling & `SIM-o` rule)**: Top-left Card 1 shows identical audio shifting from `3.82` (low-qual) to `2.99` (high-qual)—a **`+0.83` fake gap** cured by side-by-side blind `CMOS [-3..+3]` + 95% CI. Top-right Card 2 pairs the `UTMOS` curve bending into `Inversion` near the human ceiling with the green solid `SIM-o` arrow against `Raw ref` versus the inflated red dashed `SIM-r` arrow against `Codec rec`, plus `Judge swap flips 52%` requiring swap-order runs and human calibration.
+2. **Bottom row — Red Lines 3 & 4 (Streaming hop RTF & 3-probe artifact gate)**: Bottom-left Card 3 draws a 75%-overlap window ($D_{\mathrm{win}} = 320\ \mathrm{ms}$, $D_{\mathrm{hop}} = 80\ \mathrm{ms}$, $T_{\mathrm{compute}} = 91\ \mathrm{ms}$): dividing by $D_{\mathrm{win}}$ fabricates `Fake RTF = 0.28` (`4× low`) whereas dividing by $D_{\mathrm{hop}}$ reveals `True RTF = 1.14 (over RT!)`. Bottom-right Card 4 lines up the three mandatory artifact probes—① `Emotion / SER` (`6-bit` ST `-0.13 chrF` vs. `RAVDESS -3.71 pp!`), ② `Tonal Pitch` $f_0$ contour continuity, and ③ `4–8 kHz Fricative` sibilant blur / `INT4` metallic buzz—enforcing that quantized or low-bitrate releases pass all three probes rather than signing off on `WER` alone.
 3. **Bottom blue foundation**: All four red lines act as serial gates atop the eight-factor reporting base—failing any one can sink production audio quality.
 
 Below are the quantitative proofs behind each red line:
@@ -120,6 +120,8 @@ Below are the quantitative proofs behind each red line:
 In experiment `E15-05`, placing a system with true quality 3.6 into a weak-anchor panel versus a strong-anchor panel (30 raters each) yields absolute MOS scores of **`3.818`** and **`2.989`**—a **`+0.830`-point phantom gap** caused purely by panel composition. By contrast, within-panel side-by-side Comparative MOS (CMOS, $-3$ to $+3$) or **MUSHRA** (ITU-R BS.1534, 0–100 continuous scale with hidden reference and low-pass anchors that auto-screen unreliable raters) tightens paired 95% CI half-width to **`0.091`** and faithfully recovers true ordering.
 
 A one-line variance calculation explains why pairing works. Model listener $u$'s rating on system $s$ as $Y_{u,s} = q_s + b_u + \epsilon_{u,s}$, where $b_u \sim (0, \sigma_b^2)$ is the listener-and-panel offset and $\epsilon_{u,s} \sim (0, \sigma_\epsilon^2)$ is independent noise. Subtracting unpaired ratings $Y_{u,A} - Y_{v,B}$ across two panels leaves variance $2\sigma_b^2 + 2\sigma_\epsilon^2$ plus any non-zero panel bias, whereas pairing the same listener $u$ gives $Y_{u,A} - Y_{u,B} = (q_A - q_B) + (\epsilon_{u,A} - \epsilon_{u,B})$, canceling $b_u$ and collapsing variance from $2\sigma_b^2 + 2\sigma_\epsilon^2$ to $2\sigma_\epsilon^2$.
+
+When running **[ITU-R BS.1534-3 (2015)](https://www.itu.int/dms_pubrec/itu-r/rec/bs/R-REC-BS.1534-3-201510-I!!PDF-E.pdf)** MUSHRA trials on its `0–100` continuous scale (`Bad / Poor / Fair / Good / Excellent` in 20-point bands, stimuli around `10 s` and $\le 12\ \mathrm{s}$), every screen must include an **unprocessed hidden reference**, a **`3.5 kHz` low-pass standard anchor**, and a **`7.0 kHz` low-pass mid-quality anchor** (§5.1), followed by two mandatory **post-screening assessor exclusion gates (§4.1.2)**: discard any assessor who scores the hidden reference `< 90` on `> 15%` of test items, or scores the `7.0 kHz` mid-range anchor `> 90` on `> 15%` of test items. When most test systems cluster inside `80–100`, BS.1534-3 warns that MUSHRA saturates and evaluations should switch to ITU-R BS.1116 or side-by-side CMOS.
 
 **Red Line 2. Compare proxy judgments with human listening.** [VoiceJudge](https://arxiv.org/html/2612.18832v1) pairs Chinese synthetic utterances with the same text and reference voice. On internal naturalness pairs, agreement with listeners was higher across systems than within a system. For reranking samples from one synthesizer, report within-system agreement separately and reserve an independent listening set.
 
@@ -221,6 +223,10 @@ Solving Eq. `(15-5)` does not require brute-forcing all $K!$ permutations. Formi
 **Degenerate Limit & Numerical Checks**: First, when an ASR model loops during silence or noise (e.g., 2-word reference `"hello world"` followed by four hallucinated repeats of `"thank you"`, $N_I = 8, N = 2$), $\mathrm{WER} = 4.00$ (**400%**, verified in `E15-01`). Because WER is unbounded above, a single hallucination loop can skew corpus-wide micro-average WER.
 
 Second, in `E15-04`'s 3-speaker, 25-word meeting with two swapped speaker labels and 1 real substitution, naive unpermuted WER explodes to **`72.00%`**, whereas Eq. `(15-5)` recovers the exact **`4.00%`** `cpWER` ($1/25$).
+
+**ASR Statistical Significance: Paired Bootstrap ($B = 10{,}000$) and MAPSSWE**. When two ASR systems differ by `0.2–0.4 pp` WER on the same test set, point estimates cannot separate real gains from test-set luck, and unweighted paired $t$-tests on sentence WERs distort length weighting while ignoring speaker correlation. Follow **Bisani & Ney paired bootstrap resampling** (ICASSP 2004, `doi:10.1109/ICASSP.2004.1326009`): draw $M$ paired utterances (or speaker blocks to preserve within-speaker dependence) with replacement across $B = 10{,}000$ replicates, recompute the **length-weighted micro-average difference** $\Delta\mathrm{WER}^{(b)} = \bigl[\sum_{m=1}^{M}(e_{A,i_m^{(b)}} - e_{B,i_m^{(b)}})\bigr] / \sum_{m=1}^{M} N_{i_m^{(b)}}$ on each replicate, extract the $2.5\%$ and $97.5\%$ quantiles for the $95\%$ CI, and report Probability of Improvement $\mathrm{POI} = B^{-1}\sum_{b=1}^{B}\mathbb{I}[\Delta\mathrm{WER}^{(b)} < 0]$.
+
+Pair this bootstrap interval with NIST `sclite`'s **MAPSSWE** (Matched-Pairs Sentence-Segment Word Error test, Gillick & Cox, ICASSP 1989, `doi:10.1109/ICASSP.1989.266481`), which cuts transcripts at doubly-correct alignment boundaries into quasi-independent segments to test paired error differences.
 
 **Failure Boundary**: Reporting corpus micro-average WER alone conceals both silence-loop insertion spikes and asymmetric text normalization; production audits should fix WER/CER/MER by script, require `cpWER` for multi-speaker transcripts, and disclose $N_S / N_D / N_I$ alongside per-utterance medians.
 
@@ -545,7 +551,7 @@ Rather than memorizing 25 dense legal rows, master the **four license-risk arche
 
 Read **Figure 68** in three steps—per-layer traffic lights on the left, ecosystem base rate on the right, then automated CI gates:
 
-1. **Panel `(a)` 4-layer blocking matrix across 10 open stacks**: As the top legend states, `Green PASS = commercial-OK | Red BLOCK = any layer blocks full stack`. The top 4 stacks (`Qwen3-Omni / Qwen2.5-7B`, `Gemma 4`, `PersonaPlex-7B`, `Pipecat + Smart-Turn v3`) pass all four layers. The bottom 6 show exact single-layer vetoes: `F5-TTS` fails L2+L3 (`Emilia`), `LiveKit Turn-Det (External)` fails **L2 (`LK Only`)**, `TEN-VAD (Commercial Edge)` fails L1 (`Non-OSI`) and L2 (`No Compete`), `LivePortrait` fails L4 (`InsFace`), and `LTX-2 (>$10M Annual Rev)` fails **L2 (`Rev Cap`)**.
+1. **Panel `(a)` 4-layer blocking matrix across 10 open stacks**: As the top legend states, `Green PASS = commercial-OK | Red BLOCK = any layer blocks full stack`. The top 4 stacks—`Qwen3-Omni / Qwen2.5-7B`, `Gemma 4`, `PersonaPlex-7B`, and `Pipecat + Smart-Turn v3`—pass all four layers. The bottom 6 show exact single-layer vetoes: `F5-TTS` fails L2+L3 on `Emilia`, `LiveKit Turn-Det (External)` fails **L2** (`LK Only`), `TEN-VAD (Commercial Edge)` fails L1 (`Non-OSI`) and L2 (`No Compete`), `LivePortrait` fails L4 on `InsFace`, and `LTX-2` above USD 10M annual revenue fails **L2** (`Rev Cap`).
 2. **Panel (b)** counts 251 records: 184 permissive, 4 weak copyleft, 61 noncommercial/research, 2 strong copyleft, and 0 metadata-only. The two `strong_copyleft` repos are `C4-07 unslothai/unsloth` (Apache-2.0 core / AGPL-3.0 Studio, `L09`) and `C9-08 Plachtaa/seed-vc` (GPL-3.0 code and weights, `L23`), isolated for share-alike obligations rather than NC bans. The fetcher selects 188 by default and requires explicit flags such as `--allow-copyleft` for the remaining 63; always verify all four layers.
 3. **CI gate validation (`E15-10`, `E15-11`)**: In commercial Pipecat tests, 5 of 8 common stacks are blocked (specifically legacy offline `Sortformer v1`, cleared upon upgrading to `v2/v2.1`). The `LTX-2` exercise returns `WARN` at USD 3M ARR and `BLOCK` at USD 25M ARR.
 
@@ -591,14 +597,14 @@ Third is **missing-data quarantine (`None → pending`)**: any candidate missing
 Read **Figure 129** in three steps—clear the top gate, answer three Yes/No diamonds, and land in one of five architecture leaves:
 
 1. **Top dark hard-constraint veto**: Any violation across 4-layer license, latency cap, VRAM limit, or budget eliminates the candidate immediately.
-2. **Left `Yes (Real-Time)` branch (`TTFA < 350 ms`)**: Need `Offline edge deploy RAM < 8 GiB`? `Yes` lands on **On-device real-time (`Gemma 3n/4 Edge` / `MiniCPM-o + Mimi`)**. `No` asks `>300k min/mo Self-host OSS?`: `Yes` selects **Self-Hosted Duplex (`Qwen2.5/3-Omni` or `Moshi + Mimi` on `vLLM-Omni`)**, while `No` selects **Managed Realtime API** (zero-ops startup, auditing prefix cache hits against $O(K^2)$ bills).
+2. **Left `Yes (Real-Time)` branch (`TTFA < 350 ms`)**: Need `Offline edge deploy RAM < 8 GiB`? `Yes` lands on **On-device real-time (`Gemma 3n/4 Edge` / `MiniCPM-o + Mimi`)**. `No` asks `>300k min/mo Self-host OSS?`: `Yes` selects **Self-Hosted Duplex (`Qwen2.5-Omni-7B / 3-Omni` or `Moshi + Mimi` on `vLLM-Omni`)**, while `No` selects **Managed Realtime API** (zero-ops startup, auditing prefix cache hits against $O(K^2)$ bills).
 3. **Right `No (dedicated)` branch**: Is the core task `streaming TTS`? `Yes` checks `Strict commercial Apache / MIT?`—passing selects **Clean commercial streaming TTS (`CosyVoice 3 / Qwen3-TTS + AudioSeal`, zero Emilia-NC taint)**, while failing routes to the red **NC / Academic (No commercial)** box. Otherwise, `No (ASR / logs)` lands on **Private enterprise ASR (`Qwen3-ASR` / `Parakeet-TDT` / `Whisper + pyannote`)**.
 
 <a name="sec-15-6-2"></a>
 
 ### 15.6.2 Pareto Selection and 2026-12 Cost Acceptance Across Four Production Scenarios
 
-Before comparing scenarios, anchor December 2026 unit economics on a standard 5-minute, 10-turn call (full rate cards and $O(K^2)$ compounding derivations live in [Chapter 10 §10.4](10_voice-agent-engineering.md#sec-10-4) and [`2026-12.json`](../reports/snapshots/2026-12.json); Hume AI EVI/Octave shut down on 2026-11-13 and is retired):
+Before comparing scenarios, anchor December 2026 unit economics on a standard 5-minute, 10-turn call; full rate cards and $O(K^2)$ compounding derivations live in [Chapter 10 §10.4](10_voice-agent-engineering.md#sec-10-4) and [`2026-12.json`](../reports/snapshots/2026-12.json), while Hume AI EVI/Octave shut down on 2026-11-13 and is retired:
 
 | Cost Tier (2026-12 Matched Anchor) | Representative Stacks & Cost (USD/min) | Key Selection Boundary |
 |---|---|---|
@@ -710,7 +716,7 @@ $$
 
 ### 15.7.2 Proxy-Metric Calibration Curves and Ceiling-Failure Diagnostics
 
-Even when rapid offline iteration relies on UTMOS, SCOREQ, or Audiobox Aesthetics, every major release review should test proxy predictions $\hat{y}$ against 100–200 real blind human scores $y$ using **rank correlations**—Spearman $\rho_S$ and Kendall $\tau_a$ (the fraction of model pairs ranked concordantly minus pairs ranked discordantly: `+1` for perfect agreement, `-1` for complete inversion).
+Even when rapid offline iteration relies on UTMOS, SCOREQ, or Audiobox Aesthetics, every major release review should test proxy predictions $\hat{y}$ against 100–200 real blind human scores $y$ using **rank correlations**: Spearman $\rho_S$ and Kendall $\tau_a$, defined as the fraction of model pairs ranked concordantly minus pairs ranked discordantly (`+1` for perfect agreement, `-1` for complete inversion).
 
 `E15-15` uses eight synthetic systems and simulated listening scores. Fit a line with an intercept from UTMOS to MOS on all eight points. Global Spearman correlation is 0.7619 and calibrated RMSE is 0.2324. Select the top four by simulated MOS and evaluate the same line without refitting.
 
@@ -764,6 +770,15 @@ Linear extrapolation across $n \in \{100, 160, 250, 400, 800\}$ via Eq. `(15-17)
 Figure 160 unifies the statistical safeguards of §15.7.1 and §15.7.3. Panel `(a)` plots 95% bootstrap Elo intervals across six arena systems, separating #1 from #2 while flagging the overlapping tie between #2 (`1068.0`) and #3 (`1051.6`, as resolving 20 / 10 Elo points needs `1,160` / `4,640` votes); panel `(b)` fits $\mathrm{FAD}(n)$ linearly against $1/n$ ($R^2 = 0.9975$), pulling the inflated $n=40$ estimate (`3.9252`) back to $\mathrm{FAD}_\infty = 1.3058$ near ground truth `1.25`.
 
 > **Failure boundary.** In unregularized Bradley–Terry fits, disconnected groups have unidentified relative strengths. Check the fitting range for the linear FAD approximation. Finite samples can move the intercept in either direction.
+
+<a id="omni-mini-9b"></a>
+
+> **🔧 Omni-Mini Zero-GPU Station 9b / 9 (Day 14 Finale · Bilateral WER/MER & Four-Layer License Sign-Off)**
+> Building on [Station 9a](14_streaming-serving-edge.md#omni-mini-9a), close out the 9-station zero-GPU build thread by running bilateral edit-distance verification and the four-layer commercial license veto (`code × weights × data lineage × dependencies`, package `ch14`).
+>
+> - **Verify reference oracle**: `python3 -m codes.chapters.ch14.chapter14_experiments --exercise E15-01` and `--exercise E15-10`
+> - **Zero-leakage student workspace**: Implement `todo_e14_01_levenshtein_wer_cer` and `todo_e14_10_four_layer_license_audit` in `codes/chapters/ch14/student/stubs.py`, then validate with `--mode student --check-student`.
+> - **Full-stack graduation**: Continue to [Chapter 16 safety & watermarking](16_safety-watermarking-privacy.md), [Appendix B 6-layer fault triage](22_appendix-guide.md), and [HB-07 Stages B–D](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
 
 ---
 

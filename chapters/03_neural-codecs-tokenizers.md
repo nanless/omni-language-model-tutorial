@@ -781,6 +781,18 @@ $$L_{\mathrm{total}} = \underbrace{\frac{B_{\mathrm{blk}}}{f_r}}_{L_{\mathrm{chu
 2. **核对 Qwen2.5-Omni 滑窗 DiT 的时钟**：首块需等 `24` 帧当前块加 `24` 帧前瞻块（共 48 帧）。HF DiT 实现通过 `repeats=2` 将 $25\ \mathrm{Hz}$ Talker token 展开为 **$50\ \mathrm{Hz}$** 梅尔帧，48 帧窗口严格对应 $48 \times 20 = 960\ \mathrm{ms}$ 缓冲，加上约 $80\ \mathrm{ms}$ ODE 计算后首包合计约 **`1,040 ms`**，大窗前瞻仍把延迟推至秒级。
 3. **再看右图 (b) 的算力斜率对比**：底部绿色点划线（单步因果卷积 Code2Wav / Mimi）无视 ODE 步数，算力恒定为 **`1×`**；滑窗 DiT 则按“固定 `0.55×` BigVGAN 声码开销 + 逐 step ODE 开销”累加，在默认 10 步 Euler 竖虚线处，带 CFG 达 $0.55 + 1.65 \times 10 = \mathbf{17.05\times}$（红实线，图面标约 `17×`），单路无 CFG 亦达 $0.55 + 0.85 \times 10 = \mathbf{9.05\times}$。
 
+> **⚠️ 多麦克风远场相位坍塌前向警示（单声道 Codec → 第 18 章空间阵列桥接）**
+> 本章所有离散神经编解码器（EnCodec、DAC、Mimi、Qwen-TTS-Tokenizer）均为**单声道幅度/感知重构**设计：若在多麦克风波束形成之前对各通道独立运行 RVQ 量化与声码器，逐通道独立相位抖动会彻底摧毁通道间相位差与一阶全景声（FOA）有功声强矢量（详见 [第 18 章 §18.2 与图 70](18_spatial-array-enhancement-bridge.md#sec-18-2)）。多麦远场硬件务必遵循“先线性波束形成 + 观测回混，后入单声道神经编码器”的物理顺序。
+
+<a id="omni-mini-2"></a>
+
+> **🔧 Omni-Mini 零 GPU 贯通站 2 / 9（Day 4 · 残差矢量量化 RVQ 与码率账本）**
+> 承接 [站 1b](02_acoustic-frontends-ssl.md#omni-mini-1b)，先在免安装浏览器实验室 [Lab 01](../assets/readme/lab/lab01_mel_rvq_codec.html) 试听码本深度对音色的影响，再亲手实现多层残差量化循环与比特率核算。
+>
+> - **一键核验参考解**：`python3 -m codes.chapters.ch03.chapter03_experiments --exercise E03-08` 与 `--exercise E03-11`
+> - **零泄露动手填空**：补全 `codes/chapters/ch03/student/stubs.py` 中的 `todo_e03_08_rvq_loop` 与 `todo_e03_11_codec_bitrate_bps`，执行 `--mode student --check-student`。
+> - **下一站衔接**：有了离散声学 token 后，前往 [第 4 章 · 站 3](04_asr-translation-speaker.md#omni-mini-3) 打通单流“怎么听（CTC 听写）”。
+
 ---
 
 <a name="sec-3-6"></a>

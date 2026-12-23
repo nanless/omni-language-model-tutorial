@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="27f552c2a9c7">
+<meta name="tutorial-source-digest" content="f28e90476263">
 <title>Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -906,7 +906,7 @@ window.MathJax = {
     <div class="content">
       <h1>Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</h1>
 <blockquote>
-<p><strong>Prerequisites &amp; Reading Guide</strong>: This chapter sits at <strong>Gate 2b</strong> and assumes Chapter 0 foundations (log-likelihood, KL divergence, cross-entropy) alongside acoustic front-ends, discrete codecs, and omni backbones from Chapters 2–4. It is the book's sole authoritative home for <strong>speech/omni scaling laws, open corpora and four-layer data licensing, wild-audio curation, deduplication, A/V synchronization, and four-modality pretraining</strong>. Under the recommended causal sequence <code>Ch11 → Ch09 → Ch13 → Ch10</code>, read <a href="09_full-duplex-dialogue.html">Chapter 9</a> next before multimodal SFT, preference optimization, and audio RL in <a href="12_multimodal-sft-and-preference.html">Chapter 12</a>; the exhaustive 88-corpus catalog lives in Layer-2 Handbook <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 (Datasets, Benchmarks &amp; Licenses)</a>; runnable curation and LoRA scripts live in <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> and <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Workshop 2</a>. This chapter includes <strong>8 textbook zero-GPU exercises</strong> (<code>E11-01</code>–<code>E11-08</code>) alongside 4 CLI extension labs (<code>E11-09</code>–<code>E11-12</code>, 12 total) in <a href="../codes/chapters/ch09/chapter09_experiments.py"><code>chapter09_experiments.py</code></a> and <strong>4 deterministic comparison audio clips</strong> (<a href="../codes/chapters/ch09/audio/MANIFEST.json"><code>MANIFEST.json</code></a>).</p>
+<p><strong>Prerequisites &amp; Reading Guide</strong>: This chapter sits at <strong>Gate 2b</strong> and assumes Chapter 0 foundations (log-likelihood, KL divergence, cross-entropy) alongside acoustic front-ends, discrete codecs, omni backbones, and full-duplex voice agent objectives from Chapters 2–3, 6, and 9–10. It is the book's sole authoritative home for <strong>speech/omni scaling laws, open corpora and four-layer data licensing, wild-audio curation, deduplication, A/V synchronization, and four-modality pretraining</strong>—connecting real-time interaction requirements from <a href="09_full-duplex-dialogue.html">Chapter 9</a> and <a href="10_voice-agent-engineering.html">Chapter 10</a> directly into multimodal SFT and preference optimization in <a href="12_multimodal-sft-and-preference.html">Chapter 12</a> and online audio RL in <a href="13_audio-reinforcement-learning.html">Chapter 13</a> (<code>Ch09–10 → Ch11 → Ch12–13</code>). The exhaustive 88-corpus catalog lives in Layer-2 Handbook <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 (Datasets, Benchmarks &amp; Licenses)</a>; runnable curation and LoRA scripts live in <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> and <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Workshop 2</a>. This chapter includes <strong>8 textbook zero-GPU exercises</strong> (<code>E11-01</code>–<code>E11-08</code>) alongside 4 CLI extension labs (<code>E11-09</code>–<code>E11-12</code>, 12 total) in <a href="../codes/chapters/ch09/chapter09_experiments.py"><code>chapter09_experiments.py</code></a> and <strong>4 deterministic comparison audio clips</strong> (<a href="../codes/chapters/ch09/audio/MANIFEST.json"><code>MANIFEST.json</code></a>).</p>
 <p><strong>Companion Handbooks &amp; Browser Labs</strong>: Pair this chapter with <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> for distributed training, SFT, and data recipes and <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a> for corpus and benchmark license checks; quantify frame-rate and codebook bitrate scaling on token budgets in <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a>, and inspect the 10-minute multi-codebook flattening context explosion in <a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2</a>.</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Reading Track / Recommended Coverage)"><table>
@@ -1682,25 +1682,25 @@ S(\Delta\tau) &= \frac{1}{T}\sum_{t=1}^{T} \frac{\langle \mathbf{v}_t, \mathbf{a
 \end{aligned}
 \tag{11-6}
 $$</p>
-<p>In <a class="eq-ref" href="#eq-11-6">Eq. (11-6)</a>, lag notation $\Delta\tau \equiv \Delta t = t_{\mathrm{audio}} - t_{\mathrm{video}}$ denotes discrete audiovisual shift (distinct from Chapter 6 continuous flow time $\tau \in [0, 1]$). At <code>25 fps</code> (<code>40 ms</code>/frame), discrete frame lag $\Delta k = \operatorname{round}(\Delta\tau \cdot f_{\mathrm{fps}})$ maps <code>[-45, +125] ms</code> onto $\Delta k \in \{-1, 0, +1, +2, +3\}$ (<code>{-40, 0, +40, +80, +120} ms</code>), averaged over the $T - |\Delta k|$ overlapping frames.</p>
+<p>In <a class="eq-ref" href="#eq-11-6">Eq. (11-6)</a>, cross-correlation lag $\Delta\tau \equiv \tau_{\mathrm{lag}} = t_{\mathrm{audio}} - t_{\mathrm{video}} = -\Delta_{\mathrm{AV}}$ (positive = audio lags video, negative = audio leads video) is the exact sign opposite of the book's unified <strong>ITU-R BT.1359-1</strong> audio-lead offset $\Delta_{\mathrm{AV}} = t_{\mathrm{video}} - t_{\mathrm{audio}} \in [-125, +45]\ \mathrm{ms}$ (<a href="08_music-sfx-av-generation.html#sec-8-3-1">Chapter 8 §8.3.1</a>, positive = audio leads, negative = audio lags), and is distinct from Chapter 6 continuous flow time $\tau \in [0, 1]$. At <code>25 fps</code> (<code>40 ms</code>/frame), discrete frame lag $\Delta k = \operatorname{round}(\Delta\tau \cdot f_{\mathrm{fps}})$ maps $\Delta_{\mathrm{AV}} \in [-125, +45]\ \mathrm{ms}$ (equivalently $\tau_{\mathrm{lag}} \in [-45, +125]\ \mathrm{ms}$) onto $\Delta k \in \{-1, 0, +1, +2, +3\}$ (<code>{-40, 0, +40, +80, +120} ms</code>), averaged over the $T - |\Delta k|$ overlapping frames.</p>
 <p>The intuition is direct: an on-screen speaker yields a sharp cosine spike at the true lag, and using <code>median</code> instead of <code>mean</code> resists periodic speech or music sidelobes. For unrelated off-screen voiceover, the uncorrelated noise floor scales as $\mathrm{std}(S) \approx 1/\sqrt{T d}$—giving $1/\sqrt{80 \times 16} = 0.028$ on <code>E11-05</code>, matching its spurious peak <code>0.026</code>.</p>
-<p>Why is the <strong>ITU-R BT.1359</strong> broadcast sync window $\Delta t = t_{\mathrm{audio}} - t_{\mathrm{video}} \in [-45, +125]\ \mathrm{ms}$ <strong>asymmetric</strong> (Chapters 6 §6.3.2 &amp; 8 §8.3.1)? Light reaches our eyes virtually instantaneously while sound travels at <code>340 m/s</code>, so human perception tolerates audio arriving up to <code>+125 ms</code> late yet flags audio arriving more than <code>45 ms</code> early. The table below traces <code>E11-05</code>'s five speaker lags plus one off-screen voiceover (<code>margin &gt;= 0.20</code>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Video Archetype (E11-05, 25 fps) / True Lag)"><table>
+<p>Why is the <strong>ITU-R BT.1359-1 (1998)</strong> broadcast detectability window $\Delta_{\mathrm{AV}} = t_{\mathrm{video}} - t_{\mathrm{audio}} \in [-125, +45]\ \mathrm{ms}$ (equivalently script lag $\tau_{\mathrm{lag}} \in [-45, +125]\ \mathrm{ms}$; see Chapters 6 §6.3.2, 8 §8.3.1, and Appendix B Eq. <code>(22-3)</code>) <strong>asymmetric</strong>? Light reaches our eyes virtually instantaneously while sound travels at <code>340 m/s</code>, so human perception tolerates audio arriving up to <code>125 ms</code> late ($\Delta_{\mathrm{AV}} = -125\ \mathrm{ms}$, $\tau_{\mathrm{lag}} = +125\ \mathrm{ms}$) yet flags audio arriving more than <code>45 ms</code> early ($\Delta_{\mathrm{AV}} > +45\ \mathrm{ms}$, $\tau_{\mathrm{lag}} \lt  -45\ \mathrm{ms}$). The table below traces <code>E11-05</code>'s five speaker lags plus one off-screen voiceover (<code>margin &gt;= 0.20</code>):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Video Archetype (E11-05, 25 fps) / Lag ())"><table>
 <thead>
 <tr>
 <th scope="col">Video Archetype (<code>E11-05</code>, <code>25 fps</code>)</th>
-<th scope="col" style="text-align: right;">True Lag $\Delta t$</th>
+<th scope="col" style="text-align: right;">Lag $\tau_{\mathrm{lag}}$ ($\Delta_{\mathrm{AV}}$)</th>
 <th scope="col" style="text-align: right;">Peak Lag $\Delta\hat{\tau}$</th>
 <th scope="col" style="text-align: right;">Peak $S(\Delta\hat{\tau})$</th>
 <th scope="col" style="text-align: right;">$\mathrm{SyncMargin}$</th>
-<th scope="col">ITU <code>[-45,+125]</code></th>
+<th scope="col">ITU $\Delta_{\mathrm{AV}}\in[-125,+45]$</th>
 <th scope="col">Pipeline Routing Verdict</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Severe early audio</td>
-<td style="text-align: right;"><code>-240 ms</code></td>
+<td style="text-align: right;"><code>-240 ms</code> (<code>+240 ms</code>)</td>
 <td style="text-align: right;"><code>-240 ms</code></td>
 <td style="text-align: right;"><code>0.943</code></td>
 <td style="text-align: right;"><code>0.899</code></td>
@@ -1709,16 +1709,16 @@ $$</p>
 </tr>
 <tr>
 <td>Mild early audio</td>
-<td style="text-align: right;"><code>-120 ms</code></td>
+<td style="text-align: right;"><code>-120 ms</code> (<code>+120 ms</code>)</td>
 <td style="text-align: right;"><code>-120 ms</code></td>
 <td style="text-align: right;"><code>0.939</code></td>
 <td style="text-align: right;"><code>0.944</code></td>
 <td>Fail</td>
-<td><strong><code>REJECT_OR_RESYNC</code></strong> (early-audio jolt)</td>
+<td><strong><code>REJECT_OR_RESYNC</code></strong> (<code>&gt;+45 ms</code> lead limit)</td>
 </tr>
 <tr>
 <td>Exact synced speech</td>
-<td style="text-align: right;"><strong><code>0 ms</code></strong></td>
+<td style="text-align: right;"><strong><code>0 ms</code> (<code>0 ms</code>)</strong></td>
 <td style="text-align: right;"><strong><code>0 ms</code></strong></td>
 <td style="text-align: right;"><strong><code>0.938</code></strong></td>
 <td style="text-align: right;"><code>0.924</code></td>
@@ -1727,16 +1727,16 @@ $$</p>
 </tr>
 <tr>
 <td>Mild late audio</td>
-<td style="text-align: right;"><strong><code>+80 ms</code></strong></td>
+<td style="text-align: right;"><strong><code>+80 ms</code> (<code>-80 ms</code>)</strong></td>
 <td style="text-align: right;"><strong><code>+80 ms</code></strong></td>
 <td style="text-align: right;"><strong><code>0.942</code></strong></td>
 <td style="text-align: right;"><code>0.949</code></td>
 <td><strong>Pass</strong></td>
-<td><strong><code>KEEP_AV_SYNC</code></strong> (inside natural tolerance)</td>
+<td><strong><code>KEEP_AV_SYNC</code></strong> (within <code>-125 ms</code> lag)</td>
 </tr>
 <tr>
 <td>Severe late audio</td>
-<td style="text-align: right;"><code>+200 ms</code></td>
+<td style="text-align: right;"><code>+200 ms</code> (<code>-200 ms</code>)</td>
 <td style="text-align: right;"><code>+200 ms</code></td>
 <td style="text-align: right;"><code>0.941</code></td>
 <td style="text-align: right;"><code>0.937</code></td>
@@ -2156,7 +2156,7 @@ $$</p>
 </tr>
 <tr>
 <td><strong>Desynced A/V &amp; Off-Screen Voiceovers</strong></td>
-<td>Skipping shot cuts or ITU-R BT.1359 $[-45, +125]\ \mathrm{ms}$ gate</td>
+<td>Skipping shot cuts or ITU-R BT.1359-1 $\Delta_{\mathrm{AV}} \in [-125, +45]\ \mathrm{ms}$ ($\tau_{\mathrm{lag}} \in [-45, +125]\ \mathrm{ms}$) gate</td>
 <td>Models ignore A/V alignment or generate lip-sync drift</td>
 <td><code>PySceneDetect</code> + <code>Synchformer</code> sync-margin routing</td>
 </tr>
@@ -2433,7 +2433,7 @@ $$</p>
 </details>
 <p><a id="e11-05"></a></p>
 <h4 id="e11-05-heading">E11-05: <code>[T3 Code Lab]</code> Synchformer 5-Lag Audiovisual Alignment Filter &amp; ITU-R BT.1359 Gate</h4>
-<p>Construct <code>25 fps</code> (<code>40 ms</code>/frame), 80-frame 16-D audiovisual alignment streams per §11.4.2 <a class="eq-ref" href="#eq-11-6">Eq. (11-6)</a>: five talking-head clips at true lags <code>[-240, -120, 0, +80, +200] ms</code> (noise std <code>0.35</code>) plus one off-screen voiceover clip. Applying the ITU-R BT.1359 window <code>[-45, +125] ms</code> paired with sync-margin threshold <code>0.20</code>, verify:</p>
+<p>Construct <code>25 fps</code> (<code>40 ms</code>/frame), 80-frame 16-D audiovisual alignment streams per §11.4.2 <a class="eq-ref" href="#eq-11-6">Eq. (11-6)</a>: five talking-head clips at true cross-correlation lags $\tau_{\mathrm{lag}} = t_{\mathrm{audio}} - t_{\mathrm{video}} \in \{-240, -120, 0, +80, +200\}\ \mathrm{ms}$ (corresponding to ITU-R BT.1359-1 audio-lead offsets $\Delta_{\mathrm{AV}} = -\tau_{\mathrm{lag}} \in \{+240, +120, 0, -80, -200\}\ \mathrm{ms}$, noise std <code>0.35</code>) plus one off-screen voiceover clip. Applying the ITU-R BT.1359-1 detectability window $\Delta_{\mathrm{AV}} \in [-125, +45]\ \mathrm{ms}$ (equivalently $\tau_{\mathrm{lag}} \in [-45, +125]\ \mathrm{ms}$) paired with sync-margin threshold <code>0.20</code>, verify:</p>
 <ol>
 <li>Whether Synchformer cross-lag cosine correlation recovers all five true lags exactly and which lags pass the asymmetric ITU window.</li>
 <li>What $\mathrm{SyncMargin}$ the off-screen voiceover yields, and why it still routes to audio-only shards even when its spurious noise peak lands at <code>+80 ms</code>.</li>
@@ -2443,14 +2443,14 @@ $$</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ol>
-<li><strong>Sign convention</strong>: $\Delta t = t_{\mathrm{audio}} - t_{\mathrm{video}}$, so <code>+80 ms</code> means audio arrives <code>80 ms</code> late (inside <code>[-45, +125] ms</code>), whereas <code>-120 ms</code> means audio arrives <code>120 ms</code> early (beyond the <code>-45 ms</code> limit).</li>
+<li><strong>Unified book sign conversion</strong>: The book's ITU-R BT.1359-1 audio-lead offset is $\Delta_{\mathrm{AV}} = t_{\mathrm{video}} - t_{\mathrm{audio}} \in [-125, +45]\ \mathrm{ms}$, while <a class="eq-ref" href="#eq-11-6">Eq. (11-6)</a> indexes cross-correlation lag $\tau_{\mathrm{lag}} = t_{\mathrm{audio}} - t_{\mathrm{video}} = -\Delta_{\mathrm{AV}} \in [-45, +125]\ \mathrm{ms}$. Thus lag <code>+80 ms</code> ($\Delta_{\mathrm{AV}} = -80\ \mathrm{ms}$) means audio arrives <code>80 ms</code> late (inside tolerance), whereas lag <code>-120 ms</code> ($\Delta_{\mathrm{AV}} = +120\ \mathrm{ms} > +45\ \mathrm{ms}$) exceeds the <code>+45 ms</code> audio-lead limit.</li>
 <li><strong>Spurious-peak trap</strong>: Every random curve has an $\arg\max$; checking lag location without enforcing <code>SyncMargin &gt;= 0.20</code> falsely accepts voiceovers.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
 <ol>
-<li><strong>5-lag recovery and asymmetric ITU gating</strong>: Estimated lags match ground truth identically at <code>[-240, -120, 0, +80, +200] ms</code> (<code>exact_lag_recovery = True</code>), with minimum talking-head margin <strong><code>0.8986</code></strong> (<code>0 ms</code> peak <strong><code>0.9383</code></strong>, <code>+80 ms</code> peak <strong><code>0.9416</code></strong>). The ITU-R BT.1359 mask is <strong><code>[False, False, True, True, False]</code></strong>, keeping only <strong><code>0 ms</code></strong> and <strong><code>+80 ms</code></strong> (<code>n_passed_five_lags = 2</code>) for tightly synced AV training.</li>
+<li><strong>5-lag recovery and asymmetric ITU gating</strong>: Estimated lags match ground truth identically at <code>[-240, -120, 0, +80, +200] ms</code> ($\Delta_{\mathrm{AV}} = [+240, +120, 0, -80, -200]\ \mathrm{ms}$, <code>exact_lag_recovery = True</code>), with minimum talking-head margin <strong><code>0.8986</code></strong> (<code>0 ms</code> peak <strong><code>0.9383</code></strong>, <code>+80 ms</code> lag peak <strong><code>0.9416</code></strong>). The ITU-R BT.1359-1 mask is <strong><code>[False, False, True, True, False]</code></strong>, keeping only <strong><code>0 ms</code></strong> and <strong><code>+80 ms</code> lag ($\Delta_{\mathrm{AV}} = -80\ \mathrm{ms}$)</strong> (<code>n_passed_five_lags = 2</code>) for tightly synced AV training.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
@@ -2609,7 +2609,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="10_voice-agent-engineering.html">← Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>27f552c2a9c7</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f28e90476263</code></div>
     </footer>
   </main>
   </div>

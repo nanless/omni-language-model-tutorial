@@ -72,7 +72,7 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 跳出“离散 token + 从左到右自回归”的双重定式后，2024～2026 年的范式 F 清晰分化出两条互补的前沿主线：
 
 - **路线 F-A（无 Tokenizer 连续潜空间自回归与局域扩散）**：保留因果主干对可变时长与流式输出的天然亲和，但彻底移除离散 VQ/RVQ 瓶颈，改为由主干隐状态 $\mathbf{h}_t$ 驱动连续分布采样头——包括变分高斯头（MELLE）、1 步拉格朗日自蒸馏流映射头（CALM / Pocket-TTS）、逐 token 扩散头（SALAD / VibeVoice）以及局域块流匹配头（DiTAR / VoxCPM2）。
-- **路线 F-B（吸收掩码离散扩散音频与全模态语言模型）**：改变序列生成范式本身，将单向因果注意力改为双向自注意力，在扩散连续时间 $\tau \in [0, 1]$ 上把目标 token 逐步替换为吸收态 `[MASK]`，推理时在固定步数 $S \ll L$ 内并行解蔽并迭代重掩码。代表模型涵盖理解型 **DIFFA / DIFFA-2**、语音合成与零样本编辑统一的 **LLaDA-TTS**，以及首个文本/语音/图像统一离散扩散全模态模型 **Omni-Diffusion**。
+- **路线 F-B（吸收掩码离散扩散音频与全模态语言模型）**：改变序列生成范式本身，将单向因果注意力改为双向自注意力，在前向掩码时间 $\tau_{\mathrm{mask}} \in [0, 1]$ 上把目标 token 逐步替换为吸收态 `[MASK]`，推理时在固定步数 $S \ll L$ 内并行解蔽并迭代重掩码。代表模型涵盖理解型 **DIFFA / DIFFA-2**、语音合成与零样本编辑统一的 **LLaDA-TTS**，以及首个文本/语音/图像统一离散扩散全模态模型 **Omni-Diffusion**。
 
 下表将范式 F 两条路线与前文详述的范式 C、D、E 放在同一坐标系中对比（范式 C/D/E 细节见第 6 章）：
 
@@ -409,13 +409,13 @@ $$\rho_{\mathrm{asym}} = \frac{R_{\mathrm{dec}}}{R_{\mathrm{enc}}} = \frac{1{,}9
 
 #### 1. 物理与信息论直觉：像拼图一样“先填最确定的 token，再逐步细化”
 
-自回归模型写一句话或吐一段语音，必须像打字机一样从第 1 格严格敲到第 $L$ 格——即使第 1 格很模糊而第 50 格非常明确，也必须硬着头皮先猜第 1 格，错一步则步步歪。吸收掩码离散扩散则更像拼图：前向过程在连续扩散时间 $\tau \in [0, 1]$ 上把干净 token 随机涂黑为吸收态 $[\mathrm{M}]$（一旦涂黑便不再变回原词，直到 $\tau = 1$ 全序列变为掩码）；反向推理时，双向注意力一次性扫视全序列，优先揭开**置信度最高（或香农熵最低）**的骨干 token，把尚未拿准的过渡帧重新涂回掩码，在下一轮借着刚揭开的左右邻居把模糊处填得严丝合缝。
+自回归模型写一句话或吐一段语音，必须像打字机一样从第 1 格严格敲到第 $L$ 格——即使第 1 格很模糊而第 50 格非常明确，也必须硬着头皮先猜第 1 格，错一步则步步歪。吸收掩码离散扩散则更像拼图：前向过程在连续扩散时间 $\tau_{\mathrm{mask}} \in [0, 1]$ 上把干净 token 随机涂黑为吸收态 $[\mathrm{M}]$（一旦涂黑便不再变回原词，直到 $\tau_{\mathrm{mask}} = 1$ 全序列变为掩码）；反向推理时，双向注意力一次性扫视全序列，优先揭开**置信度最高（或香农熵最低）**的骨干 token，把尚未拿准的过渡帧重新涂回掩码，在下一轮借着刚揭开的左右邻居把模糊处填得严丝合缝。
 
 ![图133 吸收态离散扩散三阶演进：① DIFFA-2 全句并行解蔽（噪声时间 τ: 1→0 与序列位 y_1..y_6）与 VRPO 对偶采样；② LLaDA-TTS 冻结左右语境原位填空；③ 块扩散块间因果 KV 缓存与块内双向去噪](../figures/fig133_concept_discrete_diffusion_diffa.png)
 
 读**图 133** 请自上而下按 **`① → ② → ③`** 三阶演进主线把握离散扩散如何一步步走向实用：
 
-1. **先看顶层 `①`（全句并行解蔽 + VRPO）**：音频经双路适配器送入双向 LLaDA 主干；中央网格严格区分纵轴**噪声时间 $\tau: 1.0 \to 0.6 \to 0.2 \to 0.0$** 与横轴**序列位 $y_1 \dots y_6$**，展示高置信位一旦解蔽即被锁定；最右侧 VRPO 用**对偶采样**估算 $\widehat{\Delta\mathrm{ELBO}}$ 并回传低方差梯度。
+1. **先看顶层 `①`（全句并行解蔽 + VRPO）**：音频经双路适配器送入双向 LLaDA 主干；中央网格严格区分纵轴**噪声时间 $\tau_{\mathrm{mask}}: 1.0 \to 0.6 \to 0.2 \to 0.0$** 与横轴**序列位 $y_1 \dots y_6$**，展示高置信位一旦解蔽即被锁定；最右侧 VRPO 用**对偶采样**估算 $\widehat{\Delta\mathrm{ELBO}}$ 并回传低方差梯度。
 2. **再看中层 `②`（冻结左右语境原位填空）**：把`“明天上午会议改为”`与`“在三号会议室举行”`两侧冻结，仅对中段 4 个 `[M]` 做双向并行解蔽，一口气填出`“下午三点准时开始”`，天然承接左右音色与韵律（单向自回归模型无法看见右侧韵律）。
 3. **最后看底层 `③`（块扩散流式化）**：左侧 $3\times 3$ 注意力矩阵把块间设为因果 `KV`（右上角 $-\infty$ 禁止偷看未来块 $B_3$）、块内保留 `双向`；块 $B_1$ 解蔽完立即写入 KV 缓存并流式吐音，从而把首包延迟压至单块时长。
 
@@ -424,36 +424,36 @@ $$\rho_{\mathrm{asym}} = \frac{R_{\mathrm{dec}}}{R_{\mathrm{enc}}} = \frac{1{,}9
 > **⚠️ 扩散时间轴方向提醒（避免与 §17.2.3 混淆）**
 >
 > - **§17.2.3 连续流匹配（OT-CFM / LSD）**：$\tau = 0$ 是纯噪声，$\tau = 1$ 是干净数据，推理沿 $\tau: 0 \to 1$ 前进；而前文 §17.2.2 式 `(17-7)` 的 DDPM 扩散头已沿用 $\tau: 0 \to 1$ 加噪惯例。
-> - **本节吸收态离散扩散（MDLM / LLaDA）**：遵循前向加噪惯例，$\tau = 0$ 是洁净 token，$\tau = 1$ 是全掩码态 $[\mathrm{M}]$，留存概率 $\bar{\alpha}_\tau$ 从 $1$ 单调降至 $0$；**反向生成推理沿 $\tau: 1.0 \to 0.0$ 推进**，与[附录 C §23.2](23_appendix-advanced-math.md#sec-23-2)及图 133 完全一致。
+> - **本节吸收态离散扩散（MDLM / LLaDA）**：记前向掩码时间 $\tau_{\mathrm{mask}} = 1 - \tau \in [0, 1]$，$\tau_{\mathrm{mask}} = 0$ 是洁净 token，$\tau_{\mathrm{mask}} = 1$ 是全掩码态 $[\mathrm{M}]$，留存概率 $\bar{\alpha}_{\tau_{\mathrm{mask}}}$ 从 $1$ 单调降至 $0$；**反向生成推理沿 $\tau_{\mathrm{mask}}: 1.0 \to 0.0$ 推进**，与[附录 A §21.4.3](21_appendix-symbols-math.md#sec-21-4-3)、[附录 C §23.2](23_appendix-advanced-math.md#sec-23-2)及图 133 完全一致。
 
-遵循全书符号规范 `N1–N2`：连续扩散时间一律记为 $\tau \in (0, 1]$，序列位置记为 $i \in \{1, \dots, L\}$（图中输出 token 记为 $y_1, \dots, y_6$），避免与离散帧步 $t$ 混淆。下面对比两种常用调度：
+遵循全书符号规范 `N1–N2`：连续扩散时间一律记为 $\tau_{\mathrm{mask}} \in (0, 1]$，序列位置记为 $i \in \{1, \dots, L\}$（图中输出 token 记为 $y_1, \dots, y_6$），避免与离散帧步 $t$ 混淆。下面对比两种常用调度：
 
-1. **线性调度**：$\bar{\alpha}_\tau = 1 - \tau$，导数 $\bar{\alpha}'_\tau = -1$。在 $\tau = 0.25$ 处，掩码率为 $1 - \bar{\alpha}_{0.25} = 0.25$，连续时间 ELBO 权重 $w(\tau) = -\bar{\alpha}'_\tau / (1 - \bar{\alpha}_\tau) = 1 / 0.25 = 4.0$。
-2. **余弦调度**：$\bar{\alpha}_\tau = \cos\!\bigl(\frac{\pi}{2}\tau\bigr)$，导数 $\bar{\alpha}'_\tau = -\frac{\pi}{2}\sin\!\bigl(\frac{\pi}{2}\tau\bigr)$。在 $\tau = 0.25$ 处，留存率高达 $\cos(\pi/8) \approx 0.9239$，掩码率仅 $0.0761$，权重 $w(0.25) \approx 7.8969$；在 $\tau = 0.50$ 处，掩码率仅 $1 - \frac{\sqrt{2}}{2} \approx 0.2929$。可见余弦调度在低噪声段（$\tau$ 较小）保留了更细腻的局部声学细化预算，避免了线性调度在收尾阶段过早耗尽解蔽步数（对应实验 `E17-08`）。
+1. **线性调度**：$\bar{\alpha}_{\tau_{\mathrm{mask}}} = 1 - \tau_{\mathrm{mask}}$，导数 $\bar{\alpha}'_{\tau_{\mathrm{mask}}} = -1$。在 $\tau_{\mathrm{mask}} = 0.25$ 处，掩码率为 $1 - \bar{\alpha}_{0.25} = 0.25$，连续时间 ELBO 权重 $w(\tau_{\mathrm{mask}}) = -\bar{\alpha}'_{\tau_{\mathrm{mask}}} / (1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}) = 1 / 0.25 = 4.0$。
+2. **余弦调度**：$\bar{\alpha}_{\tau_{\mathrm{mask}}} = \cos\!\bigl(\frac{\pi}{2}\tau_{\mathrm{mask}}\bigr)$，导数 $\bar{\alpha}'_{\tau_{\mathrm{mask}}} = -\frac{\pi}{2}\sin\!\bigl(\frac{\pi}{2}\tau_{\mathrm{mask}}\bigr)$。在 $\tau_{\mathrm{mask}} = 0.25$ 处，留存率高达 $\cos(\pi/8) \approx 0.9239$，掩码率仅 $0.0761$，权重 $w(0.25) \approx 7.8969$；在 $\tau_{\mathrm{mask}} = 0.50$ 处，掩码率仅 $1 - \frac{\sqrt{2}}{2} \approx 0.2929$。可见余弦调度在低噪声段（$\tau_{\mathrm{mask}}$ 较小）保留了更细腻的局部声学细化预算，避免了线性调度在收尾阶段过早耗尽解蔽步数（对应实验 `E17-08`）。
 
 #### 3. 零跳步数学推导：吸收态前向核、连续时间 ELBO 与并行置信度重掩码
 
 设干净离散 token 序列为 $\mathbf{x}_0 = (x_{0,1}, \dots, x_{0,L}) \in \mathcal{V}^L$，扩充吸收掩码态 $[\mathrm{M}]$ 得到词表 $\mathcal{V}_{\mathrm{M}} = \mathcal{V} \cup \{[\mathrm{M}]\}$。
 
-**独立坐标吸收态马尔可夫前向核**。从连续时间马尔可夫链出发，定义单坐标吸收速率生成元 $\mathbf{Q}_\tau = \sigma(\tau)\mathbf{Q}_{\mathrm{abs}}$，其中 $\mathbf{Q}_{\mathrm{abs}} = \mathbf{1}\mathbf{e}_{[\mathrm{M}]}^\top - \mathbf{I}$ 满足负幂等关系 $\mathbf{Q}_{\mathrm{abs}}^2 = -\mathbf{Q}_{\mathrm{abs}}$，故 $k \ge 1$ 时有 $\mathbf{Q}_{\mathrm{abs}}^k = (-1)^{k-1}\mathbf{Q}_{\mathrm{abs}}$。
+**独立坐标吸收态马尔可夫前向核**。从连续时间马尔可夫链出发，定义单坐标吸收速率生成元 $\mathbf{Q}_{\tau_{\mathrm{mask}}} = \sigma(\tau_{\mathrm{mask}})\mathbf{Q}_{\mathrm{abs}}$，其中 $\mathbf{Q}_{\mathrm{abs}} = \mathbf{1}\mathbf{e}_{[\mathrm{M}]}^\top - \mathbf{I}$ 满足负幂等关系 $\mathbf{Q}_{\mathrm{abs}}^2 = -\mathbf{Q}_{\mathrm{abs}}$，故 $k \ge 1$ 时有 $\mathbf{Q}_{\mathrm{abs}}^k = (-1)^{k-1}\mathbf{Q}_{\mathrm{abs}}$。
 
-令累积噪声积分 $\bar{\sigma}(\tau) = \int_0^\tau \sigma(s)\,\mathrm{d}s$ 且 $\bar{\alpha}_\tau = e^{-\bar{\sigma}(\tau)}$，矩阵指数闭合为 $\mathbf{P}_{0\to\tau} = \exp(\bar{\sigma}(\tau)\mathbf{Q}_{\mathrm{abs}}) = \bar{\alpha}_\tau\mathbf{I} + (1-\bar{\alpha}_\tau)\mathbf{1}\mathbf{e}_{[\mathrm{M}]}^\top$。
+令累积噪声积分 $\bar{\sigma}(\tau_{\mathrm{mask}}) = \int_0^{\tau_{\mathrm{mask}}} \sigma(s)\,\mathrm{d}s$ 且 $\bar{\alpha}_{\tau_{\mathrm{mask}}} = e^{-\bar{\sigma}(\tau_{\mathrm{mask}})}$，矩阵指数闭合为 $\mathbf{P}_{0\to\tau_{\mathrm{mask}}} = \exp(\bar{\sigma}(\tau_{\mathrm{mask}})\mathbf{Q}_{\mathrm{abs}}) = \bar{\alpha}_{\tau_{\mathrm{mask}}}\mathbf{I} + (1-\bar{\alpha}_{\tau_{\mathrm{mask}}})\mathbf{1}\mathbf{e}_{[\mathrm{M}]}^\top$。
 
-代入吸收态单位向量可见 $\mathbf{e}_{[\mathrm{M}]}^\top\mathbf{P}_{0\to\tau} = \mathbf{e}_{[\mathrm{M}]}^\top$，这确认 $[\mathrm{M}]$ 是吸收不动点，并零近似导出前向边缘分布：
+代入吸收态单位向量可见 $\mathbf{e}_{[\mathrm{M}]}^\top\mathbf{P}_{0\to\tau_{\mathrm{mask}}} = \mathbf{e}_{[\mathrm{M}]}^\top$，这确认 $[\mathrm{M}]$ 是吸收不动点，并零近似导出前向边缘分布：
 
-$$q(\mathbf{x}_\tau \mid \mathbf{x}_0) = \prod_{i=1}^{L} q(x_{\tau,i} \mid x_{0,i}), \qquad q(x_{\tau,i} \mid x_{0,i}) = \bar{\alpha}_\tau\,\delta_{x_{\tau,i},\, x_{0,i}} + (1 - \bar{\alpha}_\tau)\,\delta_{x_{\tau,i},\, [\mathrm{M}]} \tag{17-13}$$
+$$q(\mathbf{x}_{\tau_{\mathrm{mask}}} \mid \mathbf{x}_0) = \prod_{i=1}^{L} q(x_{\tau_{\mathrm{mask}},i} \mid x_{0,i}), \qquad q(x_{\tau_{\mathrm{mask}},i} \mid x_{0,i}) = \bar{\alpha}_{\tau_{\mathrm{mask}}}\,\delta_{x_{\tau_{\mathrm{mask}},i},\, x_{0,i}} + (1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})\,\delta_{x_{\tau_{\mathrm{mask}},i},\, [\mathrm{M}]} \tag{17-13}$$
 
-**条件连续时间负 ELBO 目标（完整证明见[附录 C §23.2](23_appendix-advanced-math.md#sec-23-2)）**。给定不加掩码的多模态提示 $\mathbf{p}_0$（如音频特征或文本指令）与目标响应 $\mathbf{r}_0 \in \mathcal{V}^{L'}$，仅对 $\mathbf{r}_0$ 按式 `(17-13)` 加噪得 $\mathbf{r}_\tau$。由 **MDLM**（Sahoo 等，NeurIPS 2024，`arXiv:2406.07524`，Apache-2.0）系统化简的 Rao-Blackwellized 连续时间吸收态变分下界收敛为简洁的**加权掩码交叉熵**：
+**条件连续时间负 ELBO 目标（完整证明见[附录 C §23.2](23_appendix-advanced-math.md#sec-23-2)）**。给定不加掩码的多模态提示 $\mathbf{p}_0$（如音频特征或文本指令）与目标响应 $\mathbf{r}_0 \in \mathcal{V}^{L'}$，仅对 $\mathbf{r}_0$ 按式 `(17-13)` 加噪得 $\mathbf{r}_{\tau_{\mathrm{mask}}}$。由 **MDLM**（Sahoo 等，NeurIPS 2024，`arXiv:2406.07524`，Apache-2.0）系统化简的 Rao-Blackwellized 连续时间吸收态变分下界收敛为简洁的**加权掩码交叉熵**：
 
-$$\mathcal{L}_{\mathrm{MDM}}(\theta) = -\mathbb{E}_{\tau \sim \mathcal{U}(0,1],\, (\mathbf{p}_0, \mathbf{r}_0),\, \mathbf{r}_\tau \sim q(\cdot \mid \mathbf{r}_0)}\!\left[\frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau}\sum_{i=1}^{L'} \mathbb{I}\!\bigl[r_{\tau,i} = [\mathrm{M}]\bigr]\,\ln p_\theta\!\bigl(r_{0,i} \mid \mathbf{p}_0, \mathbf{r}_\tau\bigr)\right] \tag{17-14}$$
+$$\mathcal{L}_{\mathrm{MDM}}(\theta) = -\mathbb{E}_{\tau_{\mathrm{mask}} \sim \mathcal{U}(0,1],\, (\mathbf{p}_0, \mathbf{r}_0),\, \mathbf{r}_{\tau_{\mathrm{mask}}} \sim q(\cdot \mid \mathbf{r}_0)}\!\left[\frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}}\sum_{i=1}^{L'} \mathbb{I}\!\bigl[r_{\tau_{\mathrm{mask}},i} = [\mathrm{M}]\bigr]\,\ln p_\theta\!\bigl(r_{0,i} \mid \mathbf{p}_0, \mathbf{r}_{\tau_{\mathrm{mask}}}\bigr)\right] \tag{17-14}$$
 
-**退化极限与权重直觉**：怎样直观理解式 `(17-14)` 前面的权重 $w(\tau) = -\bar{\alpha}'_\tau / (1 - \bar{\alpha}_\tau)$？它正是统计学里的**解蔽失效率（Unmasking Hazard Rate）**：分子 $-\bar{\alpha}'_\tau$ 是当前瞬间新揭开的 token 速率，分母 $1 - \bar{\alpha}_\tau$ 是此刻仍被盖住的掩码比例。
+**退化极限与权重直觉**：怎样直观理解式 `(17-14)` 前面的权重 $w(\tau_{\mathrm{mask}}) = -\bar{\alpha}'_{\tau_{\mathrm{mask}}} / (1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})$？它正是统计学里的**解蔽失效率（Unmasking Hazard Rate）**：分子 $-\bar{\alpha}'_{\tau_{\mathrm{mask}}}$ 是当前瞬间新揭开的 token 速率，分母 $1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}$ 是此刻仍被盖住的掩码比例。
 
-代入线性调度 $\bar{\alpha}_\tau = 1 - \tau$，权重化简为 $1/\tau$——这正是开源 8B 基座 **LLaDA**（Nie 等，`arXiv:2502.09992`，MIT）以及 DIFFA-2 与 LLaDA-TTS 的核心公式。随机掩码下期望被盖住的 token 数正比于 $\tau$，乘以 $1/\tau$ 恰好抵消掩码个数缩放，使每个噪声时间段对似然界的贡献严格平衡（§17.4.1 将证明该界零间隙）。
+代入线性调度 $\bar{\alpha}_{\tau_{\mathrm{mask}}} = 1 - \tau_{\mathrm{mask}}$，权重化简为 $1/\tau_{\mathrm{mask}}$——这正是开源 8B 基座 **LLaDA**（Nie 等，`arXiv:2502.09992`，MIT）以及 DIFFA-2 与 LLaDA-TTS 的核心公式。随机掩码下期望被盖住的 token 数正比于 $\tau_{\mathrm{mask}}$，乘以 $1/\tau_{\mathrm{mask}}$ 恰好抵消掩码个数缩放，使每个噪声时间段对似然界的贡献严格平衡（§17.4.1 将证明该界零间隙）。
 
-**反向并行解蔽与置信度/负熵重掩码（ReMDM，`arXiv:2503.00307`）**。推理从全掩码目标 $\mathbf{x}_1 = ([\mathrm{M}], \dots, [\mathrm{M}])$ 出发，划分 $S$ 个离散退火步 $1 = \tau_0 > \tau_1 > \dots > \tau_S = 0$；Wang 等人提出的 **ReMDM** 进一步允许对已解蔽但低置信的 token 执行迭代重掩码纠错，解锁推理期算力扩展（Inference-Time Scaling）。
+**反向并行解蔽与置信度/负熵重掩码（ReMDM，`arXiv:2503.00307`）**。推理从全掩码目标 $\mathbf{x}_1 = ([\mathrm{M}], \dots, [\mathrm{M}])$ 出发，划分 $S$ 个离散退火步 $1 = \tau_{\mathrm{mask},0} > \tau_{\mathrm{mask},1} > \dots > \tau_{\mathrm{mask},S} = 0$；Wang 等人提出的 **ReMDM** 进一步允许对已解蔽但低置信的 token 执行迭代重掩码纠错，解锁推理期算力扩展（Inference-Time Scaling）。
 
-在第 $s$ 步从 $\tau_{\mathrm{src}} = \tau_{s-1}$ 推进至 $\tau_{\mathrm{dst}} = \tau_s$ 时，双向 Transformer 仅做 **1 次前向**即可并行输出全部当前掩码集合 $\mathcal{M}_s = \{i : x_{\tau_{\mathrm{src}}, i} = [\mathrm{M}]\}$ 的后验分布 $p_\theta(\cdot \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})$：
+在第 $s$ 步从 $\tau_{\mathrm{src}} = \tau_{\mathrm{mask},s-1}$ 推进至 $\tau_{\mathrm{dst}} = \tau_{\mathrm{mask},s}$ 时，双向 Transformer 仅做 **1 次前向**即可并行输出全部当前掩码集合 $\mathcal{M}_s = \{i : x_{\tau_{\mathrm{src}}, i} = [\mathrm{M}]\}$ 的后验分布 $p_\theta(\cdot \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})$：
 
 1. 对所有 $i \in \mathcal{M}_s$，以温度 $T_{\mathrm{temp}}$（或核采样 top-$p$）采样候选 token $\hat{x}_i \sim p_\theta(\cdot \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})$；
 2. 按**最大置信度** $c_i = p_\theta(\hat{x}_i \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})$ 或**负香农熵**（Omni-Diffusion 方案）为每个掩码位打分：
@@ -462,14 +462,14 @@ $$\mathcal{L}_{\mathrm{MDM}}(\theta) = -\mathbb{E}_{\tau \sim \mathcal{U}(0,1],\
 
 3. 依据调度目标剩余掩码数 $\lfloor L' (1 - \bar{\alpha}_{\tau_{\mathrm{dst}}}) \rfloor$，仅保留得分最高的 $K_s$ 个位置写入 $\hat{x}_i$，其余低置信度位置继续保持（或在 ReMDM 中重新置回）$[\mathrm{M}]$，留待下一步在更完整双向上下文中重新预测。
 
-为什么步数过少会触发严重语音毛刺？我们直接把**图 133 顶层 `①`** 的 6 个 token 位 $y_1 \dots y_6$ 拿来做一次 **3 步解蔽全流程走查**（对应 $\tau: 1.0 \to 0.6 \to 0.2 \to 0.0$）：
+为什么步数过少会触发严重语音毛刺？我们直接把**图 133 顶层 `①`** 的 6 个 token 位 $y_1 \dots y_6$ 拿来做一次 **3 步解蔽全流程走查**（对应 $\tau_{\mathrm{mask}}: 1.0 \to 0.6 \to 0.2 \to 0.0$）：
 
-| 推理轮次与噪声时间 $\tau$ | 当前 6 位序列状态 | 双向主干预测各掩码位最高置信度 | 本轮动作（锁定最高置信位） |
+| 推理轮次与噪声时间 $\tau_{\mathrm{mask}}$ | 当前 6 位序列状态 | 双向主干预测各掩码位最高置信度 | 本轮动作（锁定最高置信位） |
 |---|---|---|---|
-| **初始**（$\tau = 1.0$） | `[ [M], [M], [M], [M], [M], [M] ]` | — | 全画布涂黑，尚未落子 |
-| **第 1 步**（$\tau \to 0.6$） | `[ [M], y_2, [M], [M], y_5, [M] ]` | `[0.42, 0.91*, 0.55, 0.38, 0.88*, 0.49]` | 优先锁定高把握的 $y_2, y_5$ 作双向锚点 |
-| **第 2 步**（$\tau \to 0.2$） | `[ y_1, y_2, y_3, [M], y_5, y_6 ]` | `[0.89*, –, 0.84*, 0.61, –, 0.86*]` | 看见 $y_2, y_5$ 后，邻位 $y_1, y_3, y_6$ 置信度暴涨并锁定 |
-| **第 3 步**（$\tau \to 0.0$） | `[ y_1, y_2, y_3, y_4, y_5, y_6 ]` | `[–, –, –, 0.96*, –, –]` | 左右语境齐备，补全最难衔接位 $y_4$ 收官 |
+| **初始**（$\tau_{\mathrm{mask}} = 1.0$） | `[ [M], [M], [M], [M], [M], [M] ]` | — | 全画布涂黑，尚未落子 |
+| **第 1 步**（$\tau_{\mathrm{mask}} \to 0.6$） | `[ [M], y_2, [M], [M], y_5, [M] ]` | `[0.42, 0.91*, 0.55, 0.38, 0.88*, 0.49]` | 优先锁定高把握的 $y_2, y_5$ 作双向锚点 |
+| **第 2 步**（$\tau_{\mathrm{mask}} \to 0.2$） | `[ y_1, y_2, y_3, [M], y_5, y_6 ]` | `[0.89*, –, 0.84*, 0.61, –, 0.86*]` | 看见 $y_2, y_5$ 后，邻位 $y_1, y_3, y_6$ 置信度暴涨并锁定 |
+| **第 3 步**（$\tau_{\mathrm{mask}} \to 0.0$） | `[ y_1, y_2, y_3, y_4, y_5, y_6 ]` | `[–, –, –, 0.96*, –, –]` | 左右语境齐备，补全最难衔接位 $y_4$ 收官 |
 
 对照上表一眼就能明白症结所在：同一轮中并行解蔽的所有 token 彼此**条件独立采样**。若强行压缩到 $S = 1$ 步，位置 1、3、4、6 只能在看不见 $y_2, y_5$ 的情况下凭 $38\%\text{–}55\%$ 的低置信盲猜，极易拼出不合法的共振峰跳变与音节断裂。
 
@@ -486,8 +486,8 @@ $$\mathcal{L}_{\mathrm{MDM}}(\theta) = -\mathbb{E}_{\tau \sim \mathcal{U}(0,1],\
 读**图 73** 请按 `(a) → (b)` 三步把握并行解蔽的步数门槛与调度设计：
 
 1. **比较左图 (a) 的同一步数。** 沿用 `E17-09` 的 64 帧序列，取 12 个种子的平均 token 准确率。四步时，置信度优先为 `99.09%`，负熵优先为 `72.40%`，随机解蔽为 `67.06%`。八步时三者依次为 `99.61%`、`85.03%` 和 `69.01%`。下方试听采用另一条五元音序列。
-2. **再看右图 `(b)` 的阅读方向提示**：横轴 $\tau$ 从左到右画的是前向加噪 `0.0 → 1.0`（洁净到全掩码），因此**反向生成推理时请从右往左看（$\tau: 1.0 \to 0.0$）**；左侧青蓝纵轴画留存率 $\bar{\alpha}(\tau)$，右侧棕红纵轴画 ELBO 权重 $w(\tau)$。
-3. **聚焦最左绿色阴影带（$\tau < 0.25$ 低噪声收尾区）**：余弦留存曲线（绿实线）在此段比线性（蓝虚线）更平缓、ELBO 权重（红点划线）抬得更高，把更多精修步数留给最后的声学细节打磨。
+2. **再看右图 `(b)` 的阅读方向提示**：横轴 $\tau_{\mathrm{mask}}$ 从左到右画的是前向加噪 `0.0 → 1.0`（洁净到全掩码），因此**反向生成推理时请从右往左看（$\tau_{\mathrm{mask}}: 1.0 \to 0.0$）**；左侧青蓝纵轴画留存率 $\bar{\alpha}(\tau_{\mathrm{mask}})$，右侧棕红纵轴画 ELBO 权重 $w(\tau_{\mathrm{mask}})$。
+3. **聚焦最左绿色阴影带（$\tau_{\mathrm{mask}} < 0.25$ 低噪声收尾区）**：余弦留存曲线（绿实线）在此段比线性（蓝虚线）更平缓、ELBO 权重（红点划线）抬得更高，把更多精修步数留给最后的声学细节打磨。
 
 > **🎧 即学即听 16-C：亲耳分辨“2 步并行拼缝毛刺 vs. 8 步迭代平滑精修”（共享增益 `1.3255`）**
 >
@@ -577,7 +577,7 @@ $$\mathrm{Score}_i^{\mathrm{omni}} = -H_i - \mathbb{I}\!\bigl[i \ge 100\bigr]\,\
 
 回忆第 12 章 §12.3 的 DPO 目标：给定音频提示 $\mathbf{x}$ 与偏好对 $(\mathbf{y}_w, \mathbf{y}_l)$（$\mathbf{y}_w$ 胜出、$\mathbf{y}_l$ 落败），DPO 依赖策略相对参考模型的精确对数似然比 $\ln[\pi_\theta(\mathbf{y}\mid\mathbf{x}) / \pi_{\mathrm{ref}}(\mathbf{y}\mid\mathbf{x})]$ 之差。
 
-然而双向离散扩散模型缺乏闭式 $\ln \pi_\theta(\mathbf{y} \mid \mathbf{x})$，只能借随机扩散时间 $\tau$ 与掩码 $\mathbf{m}$ 构造蒙特卡洛 **ELBO 估计量** $\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y})$。
+然而双向离散扩散模型缺乏闭式 $\ln \pi_\theta(\mathbf{y} \mid \mathbf{x})$，只能借随机扩散时间 $\tau_{\mathrm{mask}}$ 与掩码 $\mathbf{m}$ 构造蒙特卡洛 **ELBO 估计量** $\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y})$。
 
 这里潜藏着一个关键统计陷阱：**即便 $\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y})$ 对真实 ELBO 无偏，代入严格凸函数 $f(z) = -\ln\sigma(z) = \ln(1 + e^{-z})$ 后，由琴生不等式必然引发系统性正向偏差**：
 
@@ -595,18 +595,18 @@ $$\mathbb{E}[f(\hat{\Delta})] = \frac{1}{2}\bigl[-\ln\sigma(+2) - \ln\sigma(-2)\
 
 #### 2. 极小手算玩具例：像“跷跷板”一样的对偶采样如何零算力消方差
 
-把 **VRPO 对偶采样（Antithetic Sampling）**想成游乐场里的**跷跷板**：如果每次随机抽样都把木板一端抬高或压低，单点读数就会剧烈晃动；可只要每次同时在对称位置 $(u, 1-u)$（以及互补时间 $(\tau, 1-\tau)$）各坐一个人，一端偏高 $+0.3$ 时另一端正好偏低 $-0.3$，两端一平均就把线性斜率带来的抖动完全抵消！
+把 **VRPO 对偶采样（Antithetic Sampling）**想成游乐场里的**跷跷板**：如果每次随机抽样都把木板一端抬高或压低，单点读数就会剧烈晃动；可只要每次同时在对称位置 $(u, 1-u)$（以及互补时间 $(\tau_{\mathrm{mask}}, 1-\tau_{\mathrm{mask}})$）各坐一个人，一端偏高 $+0.3$ 时另一端正好偏低 $-0.3$，两端一平均就把线性斜率带来的抖动完全抵消！
 
-用一行代数验证这个跷跷板效应。设单次估计量随扩散时间线性递减 $X(\tau) = 1 - \tau$（$\tau \sim \mathcal{U}(0, 1]$），单次抽样方差为 $\mathrm{Var}(X) = \frac{1}{12} \approx 0.0833$：
+用一行代数验证这个跷跷板效应。设单次估计量随扩散时间线性递减 $X(\tau_{\mathrm{mask}}) = 1 - \tau_{\mathrm{mask}}$（$\tau_{\mathrm{mask}} \sim \mathcal{U}(0, 1]$），单次抽样方差为 $\mathrm{Var}(X) = \frac{1}{12} \approx 0.0833$：
 
-1. **两次独立抽样平均**：$\bar{X}_{\mathrm{iid}} = \frac{1}{2}(X(\tau_1) + X(\tau_2))$，方差减半为 $\frac{1}{24} \approx 0.0417$。
-2. **对偶配对（Antithetic Pairing）**：令 $\tau_2 = 1 - \tau_1$，构造 $\tilde{X}_{\mathrm{anti}} = \frac{1}{2}(X(\tau_1) + X(1 - \tau_1)) = \frac{1}{2}((1-\tau_1) + \tau_1) \equiv 0.5$。由于两次抽样完美负相关（$\rho = -1$），组合方差 $\mathrm{Var}(\tilde{X}_{\mathrm{anti}}) = \frac{1}{2}(1 + \rho)\mathrm{Var}(X)$ 直接归 **`0`**。在真实随机掩码扩散 ELBO 中，$\rho$ 虽不至于达到 $-1$，但仍稳落在强负相关区间（如 $\rho \approx -0.48$），零额外算力即可再斩断近半方差。
+1. **两次独立抽样平均**：$\bar{X}_{\mathrm{iid}} = \frac{1}{2}(X(\tau_{\mathrm{mask},1}) + X(\tau_{\mathrm{mask},2}))$，方差减半为 $\frac{1}{24} \approx 0.0417$。
+2. **对偶配对（Antithetic Pairing）**：令 $\tau_{\mathrm{mask},2} = 1 - \tau_{\mathrm{mask},1}$，构造 $\tilde{X}_{\mathrm{anti}} = \frac{1}{2}(X(\tau_{\mathrm{mask},1}) + X(1 - \tau_{\mathrm{mask},1})) = \frac{1}{2}((1-\tau_{\mathrm{mask},1}) + \tau_{\mathrm{mask},1}) \equiv 0.5$。由于两次抽样完美负相关（$\rho = -1$），组合方差 $\mathrm{Var}(\tilde{X}_{\mathrm{anti}}) = \frac{1}{2}(1 + \rho)\mathrm{Var}(X)$ 直接归 **`0`**。在真实随机掩码扩散 ELBO 中，$\rho$ 虽不至于达到 $-1$，但仍稳落在强负相关区间（如 $\rho \approx -0.48$），零额外算力即可再斩断近半方差。
 
 #### 3. 零跳步数学推导：DPO-ELBO 解析梯度、最优预算分配与对偶估计量
 
-**DPO-ELBO 目标与精确解析梯度**。设第 $k$ 次蒙特卡洛实现抽取扩散时间 $\tau_k \in (0, 1]$ 与二值掩码 $m_{k,i} = \mathbb{I}[y_{\tau_k, i} = [\mathrm{M}]]$，并记调度权重为 $w(\tau_k) = -\bar{\alpha}'_{\tau_k} / (1 - \bar{\alpha}_{\tau_k})$，则条件 ELBO 估计为：
+**DPO-ELBO 目标与精确解析梯度**。设第 $k$ 次蒙特卡洛实现抽取扩散时间 $\tau_{\mathrm{mask},k} \in (0, 1]$ 与二值掩码 $m_{k,i} = \mathbb{I}[y_{\tau_{\mathrm{mask},k}, i} = [\mathrm{M}]]$，并记调度权重为 $w(\tau_{\mathrm{mask},k}) = -\bar{\alpha}'_{\tau_{\mathrm{mask},k}} / (1 - \bar{\alpha}_{\tau_{\mathrm{mask},k}})$，则条件 ELBO 估计为：
 
-$$\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) = \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}} w(\tau_k)\sum_{i=1}^{L} m_{k,i}\,\ln p_\theta\!\bigl(y_i \mid \mathbf{x}, \mathbf{y}_{\tau_k}\bigr) \tag{17-19}$$
+$$\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) = \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}} w(\tau_{\mathrm{mask},k})\sum_{i=1}^{L} m_{k,i}\,\ln p_\theta\!\bigl(y_i \mid \mathbf{x}, \mathbf{y}_{\tau_{\mathrm{mask},k}}\bigr) \tag{17-19}$$
 
 记策略与冻结参考模型的 ELBO 净优势差为 $\hat{\Delta}_{\mathrm{ELBO}} = \bigl(\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}_w) - \hat{\mathcal{B}}_{\pi_{\mathrm{ref}}}(\mathbf{y}_w)\bigr) - \bigl(\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}_l) - \hat{\mathcal{B}}_{\pi_{\mathrm{ref}}}(\mathbf{y}_l)\bigr)$，则离散扩散的 DPO-ELBO 损失为：
 
@@ -617,36 +617,36 @@ $$\mathcal{L}_{\mathrm{DPO\text{-}E}}(\theta) = -\ln \sigma\!\bigl(\beta_{\mathr
 利用 $\frac{\mathrm{d}}{\mathrm{d}z}\ln(1 + e^{-z}) = -(1 - \sigma(z))$ 与 $\frac{\partial \ln p_\theta(y_i)}{\partial u_{k,i,v}} = \mathbb{I}[v = y_i] - p_\theta(v)$，链式法则给出：
 
 $$\begin{aligned}
-\frac{\partial \mathcal{L}_{\mathrm{DPO\text{-}E}}}{\partial u_{k,i,v}^{(w)}} &= -\frac{\beta_{\mathrm{DPO}}\,\bigl(1 - \sigma(\beta_{\mathrm{DPO}}\hat{\Delta}_{\mathrm{ELBO}})\bigr)}{N_{\mathrm{mc}}}\,w(\tau_k)\,m_{k,i}^{(w)}\,\Bigl(\mathbb{I}[v = y_{w,i}] - p_\theta(v \mid \mathbf{x}, \mathbf{y}_{w,\tau_k})\Bigr), \\
-\frac{\partial \mathcal{L}_{\mathrm{DPO\text{-}E}}}{\partial u_{k,i,v}^{(l)}} &= +\frac{\beta_{\mathrm{DPO}}\,\bigl(1 - \sigma(\beta_{\mathrm{DPO}}\hat{\Delta}_{\mathrm{ELBO}})\bigr)}{N_{\mathrm{mc}}}\,w(\tau_k)\,m_{k,i}^{(l)}\,\Bigl(\mathbb{I}[v = y_{l,i}] - p_\theta(v \mid \mathbf{x}, \mathbf{y}_{l,\tau_k})\Bigr)
+\frac{\partial \mathcal{L}_{\mathrm{DPO\text{-}E}}}{\partial u_{k,i,v}^{(w)}} &= -\frac{\beta_{\mathrm{DPO}}\,\bigl(1 - \sigma(\beta_{\mathrm{DPO}}\hat{\Delta}_{\mathrm{ELBO}})\bigr)}{N_{\mathrm{mc}}}\,w(\tau_{\mathrm{mask},k})\,m_{k,i}^{(w)}\,\Bigl(\mathbb{I}[v = y_{w,i}] - p_\theta(v \mid \mathbf{x}, \mathbf{y}_{w,\tau_{\mathrm{mask},k}})\Bigr), \\
+\frac{\partial \mathcal{L}_{\mathrm{DPO\text{-}E}}}{\partial u_{k,i,v}^{(l)}} &= +\frac{\beta_{\mathrm{DPO}}\,\bigl(1 - \sigma(\beta_{\mathrm{DPO}}\hat{\Delta}_{\mathrm{ELBO}})\bigr)}{N_{\mathrm{mc}}}\,w(\tau_{\mathrm{mask},k})\,m_{k,i}^{(l)}\,\Bigl(\mathbb{I}[v = y_{l,i}] - p_\theta(v \mid \mathbf{x}, \mathbf{y}_{l,\tau_{\mathrm{mask},k}})\Bigr)
 \end{aligned} \tag{17-21}$$
 
 实验 `E17-12` 用中心差分抽查式 `(17-21)` 胜出分支的三个坐标和落败分支的两个坐标，最大偏差为 `8.79e-11`。
 
-**按时间与掩码拆解方差**。固定等成本前向预算 $N_{\mathrm{mc}}=n_\tau n_{\mathrm{mask}}$，各时间独立抽取，各组互相独立，每组掩码在给定时间后条件独立同分布。下面的方差比较要求估计量有有限二阶矩。
+**按时间与掩码拆解方差**。固定等成本前向预算 $N_{\mathrm{mc}}=n_{\tau_{\mathrm{mask}}} n_{\mathrm{mask}}$，各时间独立抽取，各组互相独立，每组掩码在给定时间后条件独立同分布。下面的方差比较要求估计量有有限二阶矩。
 
-考虑一个 token。它被掩盖时，模型为正确答案给出的对数概率恒为 $-\ln 2$。在线性调度下，掩码 $M$ 给定 $\tau$ 后为参数 $\tau$ 的伯努利变量。单次贡献 $-M\ln 2/\tau$ 的条件均值恒为 $-\ln 2$，但条件二阶矩为 $(\ln 2)^2/\tau$。均匀时间若一直取到零附近，积分 $\int_0^1\mathrm{d}\tau/\tau$ 发散。`E17-13` 在 $[0.02,1]$ 上采样，比较基准也使用同一区间。
+考虑一个 token。它被掩盖时，模型为正确答案给出的对数概率恒为 $-\ln 2$。在线性调度下，掩码 $M$ 给定 $\tau_{\mathrm{mask}}$ 后为参数 $\tau_{\mathrm{mask}}$ 的伯努利变量。单次贡献 $-M\ln 2/\tau_{\mathrm{mask}}$ 的条件均值恒为 $-\ln 2$，但条件二阶矩为 $(\ln 2)^2/\tau_{\mathrm{mask}}$。均匀时间若一直取到零附近，积分 $\int_0^1\mathrm{d}\tau_{\mathrm{mask}}/\tau_{\mathrm{mask}}$ 发散。`E17-13` 在 $[0.02,1]$ 上采样，比较基准也使用同一区间。
 
-记条件期望 $\mu(\tau) = \mathbb{E}[Z \mid \tau]$、条件方差 $v(\tau) = \mathrm{Var}(Z \mid \tau)$，应用全方差定律展开样本均值 $\bar{Z}_{n_\tau, n_{\mathrm{mask}}}$ 的总方差：
+记条件期望 $\mu(\tau_{\mathrm{mask}}) = \mathbb{E}[Z \mid \tau_{\mathrm{mask}}]$、条件方差 $v(\tau_{\mathrm{mask}}) = \mathrm{Var}(Z \mid \tau_{\mathrm{mask}})$，应用全方差定律展开样本均值 $\bar{Z}_{n_{\tau_{\mathrm{mask}}}, n_{\mathrm{mask}}}$ 的总方差：
 
-$$\mathrm{Var}\!\bigl(\bar{Z}_{n_\tau, n_{\mathrm{mask}}}\bigr) = \frac{\mathrm{Var}_\tau\bigl(\mu(\tau)\bigr)}{n_\tau} + \frac{\mathbb{E}_\tau\bigl[v(\tau)\bigr]}{n_\tau\, n_{\mathrm{mask}}} = \frac{\mathrm{Var}_\tau\bigl(\mu(\tau)\bigr)}{n_\tau} + \frac{\mathbb{E}_\tau\bigl[v(\tau)\bigr]}{N_{\mathrm{mc}}} \tag{17-22}$$
+$$\mathrm{Var}\!\bigl(\bar{Z}_{n_{\tau_{\mathrm{mask}}}, n_{\mathrm{mask}}}\bigr) = \frac{\mathrm{Var}_{\tau_{\mathrm{mask}}}\bigl(\mu(\tau_{\mathrm{mask}})\bigr)}{n_{\tau_{\mathrm{mask}}}} + \frac{\mathbb{E}_{\tau_{\mathrm{mask}}}\bigl[v(\tau_{\mathrm{mask}})\bigr]}{n_{\tau_{\mathrm{mask}}}\, n_{\mathrm{mask}}} = \frac{\mathrm{Var}_{\tau_{\mathrm{mask}}}\bigl(\mu(\tau_{\mathrm{mask}})\bigr)}{n_{\tau_{\mathrm{mask}}}} + \frac{\mathbb{E}_{\tau_{\mathrm{mask}}}\bigl[v(\tau_{\mathrm{mask}})\bigr]}{N_{\mathrm{mc}}} \tag{17-22}$$
 
-仔细审视式 `(17-22)` 的物理含义：外层 $\mathrm{Var}_\tau(\mu(\tau))$ 衡量“抽到轻掩码（简单）还是重掩码（极难）带来的难度跨度”，内层 $\mathbb{E}_\tau[v(\tau)]$ 衡量“固定掩码比例下随机挑哪几个词被盖住的抖动”。
+仔细审视式 `(17-22)` 的物理含义：外层 $\mathrm{Var}_{\tau_{\mathrm{mask}}}(\mu(\tau_{\mathrm{mask}}))$ 衡量“抽到轻掩码（简单）还是重掩码（极难）带来的难度跨度”，内层 $\mathbb{E}_{\tau_{\mathrm{mask}}}[v(\tau_{\mathrm{mask}})]$ 衡量“固定掩码比例下随机挑哪几个词被盖住的抖动”。
 
-第二项在固定预算下保持不变。仅当 $\mathrm{Var}_\tau(\mu(\tau))>0$ 时，第一项才严格随时间样本数递减，此时每个时间只抽一个掩码是唯一最优分配。若条件均值恒定、条件方差为 1 且预算为 8，所有分配的方差均为 $1/8$。
+第二项在固定预算下保持不变。仅当 $\mathrm{Var}_{\tau_{\mathrm{mask}}}(\mu(\tau_{\mathrm{mask}}))>0$ 时，第一项才严格随时间样本数递减，此时每个时间只抽一个掩码是唯一最优分配。若条件均值恒定、条件方差为 1 且预算为 8，所有分配的方差均为 $1/8$。
 
-**VRPO 支柱二——对偶采样（Antithetic Sampling）**。记单次前向的 ELBO 估计量为 $\hat{\mathcal{B}}_1(\mathbf{y}; \tau, \mathbf{u}) \triangleq w(\tau)\sum_{i=1}^{L} m_i(\tau, \mathbf{u})\ln p_\theta(y_i \mid \mathbf{x}, \mathbf{y}_\tau)$。
+**VRPO 支柱二——对偶采样（Antithetic Sampling）**。记单次前向的 ELBO 估计量为 $\hat{\mathcal{B}}_1(\mathbf{y}; \tau_{\mathrm{mask}}, \mathbf{u}) \triangleq w(\tau_{\mathrm{mask}})\sum_{i=1}^{L} m_i(\tau_{\mathrm{mask}}, \mathbf{u})\ln p_\theta(y_i \mid \mathbf{x}, \mathbf{y}_{\tau_{\mathrm{mask}}})$。
 
-在 $n_{\mathrm{mask}} = 1$ 基础上，把偶数预算 $N_{\mathrm{mc}}$ 两两配对：抽取 $N_{\mathrm{mc}}/2$ 组扩散时间 $\tau_k$ 与均匀随机数 $\mathbf{u}_k$，构造对称对偶搭档 $\tau'_k = 1 - \tau_k$（截断于 $[\epsilon_\tau, 1]$ 时改取 $1 + \epsilon_\tau - \tau_k$）与 $\mathbf{u}'_k = \mathbf{1} - \mathbf{u}_k$，并共享给策略与参考模型（同构于[附录 C 式 `(23-22)`](23_appendix-advanced-math.md#sec-23-2-3)）：
+在 $n_{\mathrm{mask}} = 1$ 基础上，把偶数预算 $N_{\mathrm{mc}}$ 两两配对：抽取 $N_{\mathrm{mc}}/2$ 组扩散时间 $\tau_{\mathrm{mask},k}$ 与均匀随机数 $\mathbf{u}_k$，构造对称对偶搭档 $\tau'_{\mathrm{mask},k} = 1 - \tau_{\mathrm{mask},k}$，截断于 $[\epsilon_{\tau_{\mathrm{mask}}}, 1]$ 时改取 $1 + \epsilon_{\tau_{\mathrm{mask}}} - \tau_{\mathrm{mask},k}$，并与 $\mathbf{u}'_k = \mathbf{1} - \mathbf{u}_k$，并共享给策略与参考模型（同构于[附录 C 式 `(23-22)`](23_appendix-advanced-math.md#sec-23-2-3)）：
 
 $$\begin{aligned}
-\tilde{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) &= \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}/2}\Bigl[\hat{\mathcal{B}}_1(\mathbf{y};\, \tau_k, \mathbf{u}_k) + \hat{\mathcal{B}}_1(\mathbf{y};\, \tau'_k, \mathbf{1}-\mathbf{u}_k)\Bigr], \\
+\tilde{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) &= \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}/2}\Bigl[\hat{\mathcal{B}}_1(\mathbf{y};\, \tau_{\mathrm{mask},k}, \mathbf{u}_k) + \hat{\mathcal{B}}_1(\mathbf{y};\, \tau'_{\mathrm{mask},k}, \mathbf{1}-\mathbf{u}_k)\Bigr], \\
 \mathrm{Var}\!\bigl(\tilde{\mathcal{B}}\bigr) &= \frac{1 + \rho}{N_{\mathrm{mc}}}\,\mathrm{Var}\!\bigl(\hat{\mathcal{B}}_1\bigr) = (1 + \rho)\,\mathrm{Var}\!\bigl(\hat{\mathcal{B}}_{N_{\mathrm{mc}}}^{\mathrm{iid}}\bigr)
 \end{aligned} \tag{17-23}$$
 
-为何同时耦合 $(\tau'_k, \mathbf{u}'_k)$ 能稳定拉出强负相关？当 $\tau_k$ 较小时掩码少而权重 $w(\tau_k)$ 高，$\tau'_k = 1 + \epsilon_\tau - \tau_k$ 恰好掩码多而权重 $w(\tau'_k)$ 低，平衡了调度波动；同时 $\mathbf{u}'_k = \mathbf{1} - \mathbf{u}_k$ 让 $\tau_k$ 处被遮住的位置在 $\tau'_k$ 处优先保留，实现互补覆盖并驱动 $\rho < 0$。
+为何同时耦合 $(\tau'_{\mathrm{mask},k}, \mathbf{u}'_k)$ 能稳定拉出强负相关？当 $\tau_{\mathrm{mask},k}$ 较小时掩码少而权重 $w(\tau_{\mathrm{mask},k})$ 高，$\tau'_{\mathrm{mask},k} = 1 + \epsilon_{\tau_{\mathrm{mask}}} - \tau_{\mathrm{mask},k}$ 恰好掩码多而权重 $w(\tau'_{\mathrm{mask},k})$ 低，平衡了调度波动；同时 $\mathbf{u}'_k = \mathbf{1} - \mathbf{u}_k$ 让 $\tau_{\mathrm{mask},k}$ 处被遮住的位置在 $\tau'_{\mathrm{mask},k}$ 处优先保留，实现互补覆盖并驱动 $\rho < 0$。
 
-只有 $\rho<0$ 时，对偶配对才比同预算独立采样更省方差。线性函数的配对方差为零，但 $X(\tau)=(\tau-0.5)^2$ 在互补时间完全相同，配对方差反而加倍。实验用 240 次试验估计方差，另抽 400 对估计相关系数，二者存在各自的抽样误差。
+只有 $\rho<0$ 时，对偶配对才比同预算独立采样更省方差。线性函数的配对方差为零，但 $X(\tau_{\mathrm{mask}})=(\tau_{\mathrm{mask}}-0.5)^2$ 在互补时间完全相同，配对方差反而加倍。实验用 240 次试验估计方差，另抽 400 对估计相关系数，二者存在各自的抽样误差。
 
 实验 `E17-13` 在固定预算 $N_{\mathrm{mc}} = 8$ 上完成三组同预算实测：朴素分配 $1\times 8$ 的 ELBO 优势方差高达 **`3.4186`**、琴生偏差 `22.84×10^-3`；切换至 VRPO 最优分配 $8\times 1$ 后方差骤降至 **`0.9498`**（缩小 `3.60×`）、琴生偏差同步降至 **`8.20×10^-3`**。
 
@@ -701,33 +701,33 @@ $$\begin{aligned}
 
 ### 17.4.1 连续时间吸收态 ELBO 的精确紧性与调度不变性（→ 附录 C §23.2）
 
-在离散时间 $N$ 步吸收态马尔可夫链中（遵循 **MDLM**，`arXiv:2406.07524`），令步长 $\Delta\tau = 1 / N$、网格点 $\tau_k = k / N$。由贝叶斯规则，在 $\mathbf{x}_0$ 已知时，从 $\tau$ 退至 $\tau_{\mathrm{dst}} = \tau - \Delta\tau$ 的真实单坐标后验转移只有两种情形：若当前位未掩码（$x_{\tau,i} \neq [\mathrm{M}]$），由于吸收态不可逆，上一时刻必为 $x_{0,i}$，后验概率为 $1$（KL 为 $0$）；若处于吸收态（$x_{\tau,i} = [\mathrm{M}]$），则以概率
+在离散时间 $N$ 步吸收态马尔可夫链中（遵循 **MDLM**，`arXiv:2406.07524`），令步长 $\Delta\tau_{\mathrm{mask}} = 1 / N$、网格点 $\tau_{\mathrm{mask},k} = k / N$。由贝叶斯规则，在 $\mathbf{x}_0$ 已知时，从 $\tau_{\mathrm{mask}}$ 退至 $\tau_{\mathrm{dst}} = \tau_{\mathrm{mask}} - \Delta\tau_{\mathrm{mask}}$ 的真实单坐标后验转移只有两种情形：若当前位未掩码（$x_{\tau_{\mathrm{mask}},i} \neq [\mathrm{M}]$），由于吸收态不可逆，上一时刻必为 $x_{0,i}$，后验概率为 $1$（KL 为 $0$）；若处于吸收态（$x_{\tau_{\mathrm{mask}},i} = [\mathrm{M}]$），则以概率
 
-$$p_{\mathrm{unmask}}(\tau, \Delta\tau) = \frac{\bar{\alpha}_{\tau - \Delta\tau} - \bar{\alpha}_\tau}{1 - \bar{\alpha}_\tau} \approx \frac{-\bar{\alpha}'_\tau\,\Delta\tau}{1 - \bar{\alpha}_\tau}$$
+$$p_{\mathrm{unmask}}(\tau_{\mathrm{mask}}, \Delta\tau_{\mathrm{mask}}) = \frac{\bar{\alpha}_{\tau_{\mathrm{mask}} - \Delta\tau_{\mathrm{mask}}} - \bar{\alpha}_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}} \approx \frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}\,\Delta\tau_{\mathrm{mask}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}}$$
 
-有限步用左侧的精确概率。若 $\tau=\Delta\tau=0.1$，末步必须解开所有剩余位置，精确值为 1。线性调度的导数式也给 1，但余弦调度的一阶近似给出 1.99589，已经越出概率范围。右侧仅在固定正时间、步长趋零时用于推导。
+有限步用左侧的精确概率。若 $\tau_{\mathrm{mask}}=\Delta\tau_{\mathrm{mask}}=0.1$，末步必须解开所有剩余位置，精确值为 1。线性调度的导数式也给 1，但余弦调度的一阶近似给出 1.99589，已经越出概率范围。右侧仅在固定正时间、步长趋零时用于推导。
 
-在已掩码位 $x_{\tau,i} = [\mathrm{M}]$ 上，真实反向后验 $q$ 以概率 $1 - p_{\mathrm{unmask}}$ 留在 $[\mathrm{M}]$，以概率 $p_{\mathrm{unmask}}$ 跳回 $x_{0,i}$。SUBS 参数化让模型 $p_\theta$ 精确匹配停留概率 $1 - p_{\mathrm{unmask}}$，并将脱掩质量 $p_{\mathrm{unmask}}\,p_\theta(v \mid \mathbf{x}_\tau)$ 分配给非掩码词 $v$（对 $[\mathrm{M}]$ 置零）。
+在已掩码位 $x_{\tau_{\mathrm{mask}},i} = [\mathrm{M}]$ 上，真实反向后验 $q$ 以概率 $1 - p_{\mathrm{unmask}}$ 留在 $[\mathrm{M}]$，以概率 $p_{\mathrm{unmask}}$ 跳回 $x_{0,i}$。SUBS 参数化让模型 $p_\theta$ 精确匹配停留概率 $1 - p_{\mathrm{unmask}}$，并将脱掩质量 $p_{\mathrm{unmask}}\,p_\theta(v \mid \mathbf{x}_{\tau_{\mathrm{mask}}})$ 分配给非掩码词 $v$（对 $[\mathrm{M}]$ 置零）。
 
-代入二元 KL 散度，停留项恒等抵消：$(1 - p_{\mathrm{unmask}})\ln\frac{1 - p_{\mathrm{unmask}}}{1 - p_{\mathrm{unmask}}} = 0$，仅余 $p_{\mathrm{unmask}}\ln\frac{p_{\mathrm{unmask}}}{p_{\mathrm{unmask}}p_\theta(x_{0,i} \mid \mathbf{x}_\tau)} = p_{\mathrm{unmask}}\bigl(-\ln p_\theta(x_{0,i} \mid \mathbf{x}_\tau)\bigr)$。保留 $O(\Delta\tau)$ 一阶项并令 $N \to \infty$，黎曼和收敛为积分：
+代入二元 KL 散度，停留项恒等抵消：$(1 - p_{\mathrm{unmask}})\ln\frac{1 - p_{\mathrm{unmask}}}{1 - p_{\mathrm{unmask}}} = 0$，仅余 $p_{\mathrm{unmask}}\ln\frac{p_{\mathrm{unmask}}}{p_{\mathrm{unmask}}p_\theta(x_{0,i} \mid \mathbf{x}_{\tau_{\mathrm{mask}}})} = p_{\mathrm{unmask}}\bigl(-\ln p_\theta(x_{0,i} \mid \mathbf{x}_{\tau_{\mathrm{mask}}})\bigr)$。保留 $O(\Delta\tau_{\mathrm{mask}})$ 一阶项并令 $N \to \infty$，黎曼和收敛为积分：
 
-$$\mathcal{L}_{\mathrm{ELBO}}^{\infty}(\theta) = \int_{0}^{1} \frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau}\,\mathbb{E}_{q(\mathbf{x}_\tau \mid \mathbf{x}_0)}\!\left[\sum_{i=1}^{L} \mathbb{I}\!\bigl[x_{\tau,i} = [\mathrm{M}]\bigr]\,\bigl(-\ln p_\theta(x_{0,i} \mid \mathbf{x}_\tau)\bigr)\right]\mathrm{d}\tau \tag{17-24}$$
+$$\mathcal{L}_{\mathrm{ELBO}}^{\infty}(\theta) = \int_{0}^{1} \frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}}\,\mathbb{E}_{q(\mathbf{x}_{\tau_{\mathrm{mask}}} \mid \mathbf{x}_0)}\!\left[\sum_{i=1}^{L} \mathbb{I}\!\bigl[x_{\tau_{\mathrm{mask}},i} = [\mathrm{M}]\bigr]\,\bigl(-\ln p_\theta(x_{0,i} \mid \mathbf{x}_{\tau_{\mathrm{mask}}})\bigr)\right]\mathrm{d}\tau_{\mathrm{mask}} \tag{17-24}$$
 
 下面在一个可完全手算的 **2 token 耦合联合分布 $p(x_1, x_2)$** 上检验式 `(17-24)` 的两项深刻性质（对应实验 `E17-14`，一般 $L$ 维连续时间生成器推广见[附录 C §23.2](23_appendix-advanced-math.md#sec-23-2)）。先看一个极简 $2\times 2$ 直觉检验：设两枚硬币永远同步正反（$p(0,0)=p(1,1)=0.5$），则联合熵 $H(X_1, X_2)=\ln 2$、条件熵 $H(X_1\mid X_2)=0$、边缘熵 $H(X_1)=H(X_2)=\ln 2$；只要一个位置已经揭开，另一个位置毫无悬念。下面的积分正是把这个直觉推广到任意相关性：
 
-对任意严格单调的调度函数 $\bar{\alpha}_\tau$（$\bar{\alpha}_0 = 1, \bar{\alpha}_1 = 0$），设贝叶斯最优去噪器精确输出条件后验 $p^*(x_{0,i} \mid \mathbf{x}_\tau)$。在时间 $\tau$，四个掩码事件对应的条件交叉熵期望分别为：
+对任意严格单调的调度函数 $\bar{\alpha}_{\tau_{\mathrm{mask}}}$（$\bar{\alpha}_0 = 1, \bar{\alpha}_1 = 0$），设贝叶斯最优去噪器精确输出条件后验 $p^*(x_{0,i} \mid \mathbf{x}_{\tau_{\mathrm{mask}}})$。在时间 $\tau_{\mathrm{mask}}$，四个掩码事件对应的条件交叉熵期望分别为：
 
-- 仅第 1 位被掩码：概率 $(1 - \bar{\alpha}_\tau)\bar{\alpha}_\tau$，交叉熵 $H(X_1 \mid X_2)$；
-- 仅第 2 位被掩码：概率 $\bar{\alpha}_\tau(1 - \bar{\alpha}_\tau)$，交叉熵 $H(X_2 \mid X_1)$；
-- 两位同时被掩码：概率 $(1 - \bar{\alpha}_\tau)^2$，交叉熵 $H(X_1) + H(X_2)$；
+- 仅第 1 位被掩码：概率 $(1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})\bar{\alpha}_{\tau_{\mathrm{mask}}}$，交叉熵 $H(X_1 \mid X_2)$；
+- 仅第 2 位被掩码：概率 $\bar{\alpha}_{\tau_{\mathrm{mask}}}(1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})$，交叉熵 $H(X_2 \mid X_1)$；
+- 两位同时被掩码：概率 $(1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})^2$，交叉熵 $H(X_1) + H(X_2)$；
 - 两位均未掩码：交叉熵为 $0$。
 
-代入式 `(17-24)`，先消去公因子 $(1 - \bar{\alpha}_\tau)$，再做变量代换 $u = \bar{\alpha}_\tau$。由于 $\mathrm{d}u = \bar{\alpha}'_\tau\,\mathrm{d}\tau$ 且积分限从 $u(0) = 1$ 翻至 $u(1) = 0$，负号恰好消去：
+代入式 `(17-24)`，先消去公因子 $(1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})$，再做变量代换 $u = \bar{\alpha}_{\tau_{\mathrm{mask}}}$。由于 $\mathrm{d}u = \bar{\alpha}'_{\tau_{\mathrm{mask}}}\,\mathrm{d}\tau_{\mathrm{mask}}$ 且积分限从 $u(0) = 1$ 翻至 $u(1) = 0$，负号恰好消去：
 
 $$\begin{aligned}
 &\mathcal{L}_{\mathrm{ELBO}}^{\infty}(p^*) \\
-&\quad = \int_{0}^{1} (-\bar{\alpha}'_\tau)\Bigl[\bar{\alpha}_\tau\bigl(H(X_1 \mid X_2) + H(X_2 \mid X_1)\bigr) \\
-&\qquad\qquad\qquad + (1 - \bar{\alpha}_\tau)\bigl(H(X_1) + H(X_2)\bigr)\Bigr]\mathrm{d}\tau \\
+&\quad = \int_{0}^{1} (-\bar{\alpha}'_{\tau_{\mathrm{mask}}})\Bigl[\bar{\alpha}_{\tau_{\mathrm{mask}}}\bigl(H(X_1 \mid X_2) + H(X_2 \mid X_1)\bigr) \\
+&\qquad\qquad\qquad + (1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})\bigl(H(X_1) + H(X_2)\bigr)\Bigr]\mathrm{d}\tau_{\mathrm{mask}} \\
 &\quad = \int_{0}^{1} \Bigl[u\bigl(H(X_1 \mid X_2) + H(X_2 \mid X_1)\bigr) \\
 &\qquad\qquad + (1 - u)\bigl(H(X_1) + H(X_2)\bigr)\Bigr]\mathrm{d}u \\
 &\quad = \frac{1}{2}\bigl(H(X_1 \mid X_2) + H(X_2 \mid X_1)\bigr) + \frac{1}{2}\bigl(H(X_1) + H(X_2)\bigr) \\
@@ -737,7 +737,7 @@ $$\begin{aligned}
 
 式 `(17-25)` 以**负 ELBO** 为损失。在贝叶斯最优去噪器与上述端点条件下，换元消去了调度函数。线性、余弦与余弦平方调度的连续时间最优损失均为真实联合熵 $H(X_1, X_2)$。对应的对数似然下界与此损失符号相反。
 
-第二，若参数化模型退化为忽略双向上下文耦合的独立分解模型 $q(x_{0,i} \mid \mathbf{x}_\tau) = p(x_i)$，第一项中的条件熵变为边缘熵，积分结果精确为 $H(X_1) + H(X_2) = H(X_1, X_2) + I(X_1; X_2)$，超额损失恰好等于互信息 $I(X_1; X_2)$。
+第二，若参数化模型退化为忽略双向上下文耦合的独立分解模型 $q(x_{0,i} \mid \mathbf{x}_{\tau_{\mathrm{mask}}}) = p(x_i)$，第一项中的条件熵变为边缘熵，积分结果精确为 $H(X_1) + H(X_2) = H(X_1, X_2) + I(X_1; X_2)$，超额损失恰好等于互信息 $I(X_1; X_2)$。
 
 实验 `E17-14` 在强相关 $4\times 4$ 联合分布上以 400 点高斯-勒让德求积验算（联合熵 `2.044659`，互信息 `0.521609` nats）：线性与余弦调度的贝叶斯最优间隙分别为 `0.0` 与 `8.88e-16`，独立分解模型的负 ELBO 为 `2.566268 nats`，超额部分与互信息偏差精确为 `0.0`。
 
@@ -1097,15 +1097,15 @@ $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 
 
 #### E17-08：`[核心 · 推导]` 吸收态离散扩散线性与余弦调度及经验掩码率核验
 
-**题目**：按式 `(17-13)`～`(17-14)` 对比吸收态离散扩散的线性调度 $\bar{\alpha}_\tau = 1 - \tau$ 与余弦调度 $\bar{\alpha}_\tau = \cos(\frac{\pi}{2}\tau)$：
+**题目**：按式 `(17-13)`～`(17-14)` 对比吸收态离散扩散的线性调度 $\bar{\alpha}_{\tau_{\mathrm{mask}}} = 1 - \tau_{\mathrm{mask}}$ 与余弦调度 $\bar{\alpha}_{\tau_{\mathrm{mask}}} = \cos(\frac{\pi}{2}\tau_{\mathrm{mask}})$：
 
-1. 手算 $\tau = 0.25$ 处的线性 ELBO 权重 $w_{\mathrm{lin}}(0.25)$、余弦掩码概率 $1 - \bar{\alpha}_{\mathrm{cos}}(0.25)$、余弦 ELBO 权重 $w_{\mathrm{cos}}(0.25)$，以及 $\tau = 0.50$ 处的余弦掩码概率；
-2. 在脚本的 $20{,}000$ token 前向加噪抽样上核验线性（$\tau = 0.40$）与余弦（$\tau = 0.50$）的经验掩码率。
+1. 手算 $\tau_{\mathrm{mask}} = 0.25$ 处的线性 ELBO 权重 $w_{\mathrm{lin}}(0.25)$、余弦掩码概率 $1 - \bar{\alpha}_{\mathrm{cos}}(0.25)$、余弦 ELBO 权重 $w_{\mathrm{cos}}(0.25)$，以及 $\tau_{\mathrm{mask}} = 0.50$ 处的余弦掩码概率；
+2. 在脚本的 $20{,}000$ token 前向加噪抽样上核验线性（$\tau_{\mathrm{mask}} = 0.40$）与余弦（$\tau_{\mathrm{mask}} = 0.50$）的经验掩码率。
 
 <details>
 <summary>💡 提示</summary>
 
-1. ELBO 权重通式为 $w(\tau) = -\bar{\alpha}'_\tau / (1 - \bar{\alpha}_\tau)$；对余弦调度求导别忘链式法则因子 $\frac{\pi}{2}$。
+1. ELBO 权重通式为 $w(\tau_{\mathrm{mask}}) = -\bar{\alpha}'_{\tau_{\mathrm{mask}}} / (1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})$；对余弦调度求导别忘链式法则因子 $\frac{\pi}{2}$。
 2. $\cos(\pi/8) \approx 0.92388$，$\sin(\pi/8) \approx 0.38268$，$\cos(\pi/4) = \sqrt{2}/2 \approx 0.70711$。
 
 </details>
@@ -1114,18 +1114,18 @@ $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 
 <summary>🔑 关键一步</summary>
 
 1. **解析调度与权重手算**：
-   - 线性 $\tau = 0.25$：$\bar{\alpha}'_\tau = -1$，$1 - \bar{\alpha}_{0.25} = 0.25 \implies w_{\mathrm{lin}}(0.25) = 1 / 0.25 = \mathbf{4.0}$。
-   - 余弦 $\tau = 0.25$：掩码概率 $1 - \cos(\pi/8) = 1 - 0.92388 = \mathbf{0.0761}$；导数 $-\bar{\alpha}'_{0.25} = \frac{\pi}{2}\sin(\pi/8) \approx 0.60111 \implies w_{\mathrm{cos}}(0.25) = 0.60111 / 0.07612 = \mathbf{7.8969}$。
-   - 余弦 $\tau = 0.50$：掩码概率 $1 - \cos(\pi/4) = 1 - 0.70711 = \mathbf{0.2929}$。
+   - 线性 $\tau_{\mathrm{mask}} = 0.25$：$\bar{\alpha}'_{\tau_{\mathrm{mask}}} = -1$，$1 - \bar{\alpha}_{0.25} = 0.25 \implies w_{\mathrm{lin}}(0.25) = 1 / 0.25 = \mathbf{4.0}$。
+   - 余弦 $\tau_{\mathrm{mask}} = 0.25$：掩码概率 $1 - \cos(\pi/8) = 1 - 0.92388 = \mathbf{0.0761}$；导数 $-\bar{\alpha}'_{0.25} = \frac{\pi}{2}\sin(\pi/8) \approx 0.60111 \implies w_{\mathrm{cos}}(0.25) = 0.60111 / 0.07612 = \mathbf{7.8969}$。
+   - 余弦 $\tau_{\mathrm{mask}} = 0.50$：掩码概率 $1 - \cos(\pi/4) = 1 - 0.70711 = \mathbf{0.2929}$。
 2. **20,000 token 蒙特卡洛验算**：
-   - 线性 $\tau = 0.40$ 经验掩码率 **`0.4037`**（理论 `0.4000`）；余弦 $\tau = 0.50$ 经验掩码率 **`0.2946`**（理论 `0.2929`），偏差分别约为 1.07 和 0.53 个标准误。这里按独立抽样计算，掩码概率为 $p$ 时，经验比例的标准误为 $\sqrt{p(1-p)/20000}$。
+   - 线性 $\tau_{\mathrm{mask}} = 0.40$ 经验掩码率 **`0.4037`**（理论 `0.4000`）；余弦 $\tau_{\mathrm{mask}} = 0.50$ 经验掩码率 **`0.2946`**（理论 `0.2929`），偏差分别约为 1.07 和 0.53 个标准误。这里按独立抽样计算，掩码概率为 $p$ 时，经验比例的标准误为 $\sqrt{p(1-p)/20000}$。
 
 </details>
 
 <details>
 <summary>✅ 最终答案</summary>
 
-- **⚠️ 常见错误陷阱**：把余弦求导漏乘 $\frac{\pi}{2}$，或者混淆 $\bar{\alpha}_\tau$（留存率）与 $1 - \bar{\alpha}_\tau$（掩码率）。
+- **⚠️ 常见错误陷阱**：把余弦求导漏乘 $\frac{\pi}{2}$，或者混淆 $\bar{\alpha}_{\tau_{\mathrm{mask}}}$（留存率）与 $1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}$（掩码率）。
 - **物理启示**：余弦调度在低噪声收尾区保持较低掩码率与更高 ELBO 权重，把精修算力集中在声学细节定型阶段。
 - **💻 零 GPU 复现**：`.venv/bin/python -m codes.chapters.ch16.chapter16_experiments`（核对输出键 `E17-08`）。
 
@@ -1239,7 +1239,7 @@ $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 
 
 #### E17-12：`[挑战 ★ · 实验]` VRPO 离散扩散 DPO-ELBO 损失与解析梯度有限差分检验
 
-**题目**：运行 `chapter16_experiments.py` 的 `E17-12` 模块：在 $N_{\mathrm{mc}} = 4$ 组蒙特卡洛掩码实现（$\tau \in \{0.2, 0.4, 0.6, 0.8\}$）、序列长 $L = 6$、词表 $V = 5$、偏好温度 $\beta_{\mathrm{DPO}} = 0.15$（固定种子 `1512`）下，依据式 `(17-19)`～`(17-21)` 计算离散扩散 DPO-ELBO 损失值与偏好优势边际 $\hat{\Delta}_{\mathrm{ELBO}}$，并以步长 $\epsilon = 10^{-6}$ 的中心有限差分核验胜出与落败策略 logits 的解析梯度最大绝对误差。
+**题目**：运行 `chapter16_experiments.py` 的 `E17-12` 模块：在 $N_{\mathrm{mc}} = 4$ 组蒙特卡洛掩码实现（$\tau_{\mathrm{mask}} \in \{0.2, 0.4, 0.6, 0.8\}$）、序列长 $L = 6$、词表 $V = 5$、偏好温度 $\beta_{\mathrm{DPO}} = 0.15$（固定种子 `1512`）下，依据式 `(17-19)`～`(17-21)` 计算离散扩散 DPO-ELBO 损失值与偏好优势边际 $\hat{\Delta}_{\mathrm{ELBO}}$，并以步长 $\epsilon = 10^{-6}$ 的中心有限差分核验胜出与落败策略 logits 的解析梯度最大绝对误差。
 
 <details>
 <summary>💡 提示</summary>
@@ -1263,7 +1263,7 @@ $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 
 <details>
 <summary>✅ 最终答案</summary>
 
-- **⚠️ 常见错误陷阱**：忘记给每个掩码位乘上调度权重 $w(\tau_k) = 1/\tau_k$ 或漏除 $N_{\mathrm{mc}}$，导致梯度量级漂移。
+- **⚠️ 常见错误陷阱**：忘记给每个掩码位乘上调度权重 $w(\tau_{\mathrm{mask},k}) = 1/\tau_{\mathrm{mask},k}$ 或漏除 $N_{\mathrm{mc}}$，导致梯度量级漂移。
 - **物理启示**：有限差分校验确认离散扩散偏好反传梯度的精确性，是部署 VRPO 方差缩减的可靠基座。
 - **💻 零 GPU 复现**：`.venv/bin/python -m codes.chapters.ch16.chapter16_experiments`（核对输出键 `E17-12`）。
 
@@ -1273,16 +1273,16 @@ $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 
 
 #### E17-13：`[挑战 ★ · 实验]` VRPO 固定预算方差缩减与非线性琴生偏差实证
 
-**题目**：运行 `chapter16_experiments.py` 的 `E17-13` 模块，在固定预算 $N_{\mathrm{mc}} = n_\tau \times n_{\mathrm{mask}} = 8$（$L = 16, \beta_{\mathrm{DPO}} = 0.25$、240 次试验、种子 `1513`）下，按式 `(17-18)` 与 `(17-22)`～`(17-23)` 对比三组方案的偏好边际方差与琴生偏差 $|\mathbb{E}[\hat{\mathcal{L}}] - \mathcal{L}_{\mathrm{exact}}|$：
+**题目**：运行 `chapter16_experiments.py` 的 `E17-13` 模块，在固定预算 $N_{\mathrm{mc}} = n_{\tau_{\mathrm{mask}}} \times n_{\mathrm{mask}} = 8$（$L = 16, \beta_{\mathrm{DPO}} = 0.25$、240 次试验、种子 `1513`）下，按式 `(17-18)` 与 `(17-22)`～`(17-23)` 对比三组方案的偏好边际方差与琴生偏差 $|\mathbb{E}[\hat{\mathcal{L}}] - \mathcal{L}_{\mathrm{exact}}|$：
 
 1. 朴素分配 $1 \times 8$；
 2. VRPO 最优分配 $8 \times 1$；
-3. VRPO 对偶配对：扩散时间 $\tau$ 与 $1 + \epsilon_\tau - \tau$ 互补，且掩码均匀随机数 $\mathbf{u}$ 与 $\mathbf{1}-\mathbf{u}$ 反向偶合。
+3. VRPO 对偶配对：扩散时间 $\tau_{\mathrm{mask}}$ 与 $1 + \epsilon_{\tau_{\mathrm{mask}}} - \tau_{\mathrm{mask}}$ 互补，且掩码均匀随机数 $\mathbf{u}$ 与 $\mathbf{1}-\mathbf{u}$ 反向偶合。
 
 <details>
 <summary>💡 提示</summary>
 
-1. 用全方差公式 `(17-22)` 先做定性预判：内层掩码项除以总预算 $N_{\mathrm{mc}} = 8$ 不变，唯有拉大 $n_\tau$ 才能压低外层时间方差。
+1. 用全方差公式 `(17-22)` 先做定性预判：内层掩码项除以总预算 $N_{\mathrm{mc}} = 8$ 不变，唯有拉大 $n_{\tau_{\mathrm{mask}}}$ 才能压低外层时间方差。
 2. 已知 $8 \times 1$ 方差与对偶相关系数 $\rho$，用式 `(17-23)` 的 $(1 + \rho)$ 估算对偶方差，看看是否与实测一致。
 
 </details>
@@ -1301,7 +1301,7 @@ $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 
 <details>
 <summary>✅ 最终答案</summary>
 
-- **⚠️ 常见错误陷阱**：误把 $n_\tau \times n_{\mathrm{mask}}$ 的对称采样当成“增加了 2 倍算力”——实际上 $4$ 对对偶样本总计仍是 $8$ 次前向，算力预算丝毫未增。
+- **⚠️ 常见错误陷阱**：误把 $n_{\tau_{\mathrm{mask}}} \times n_{\mathrm{mask}}$ 的对称采样当成“增加了 2 倍算力”——实际上 $4$ 对对偶样本总计仍是 $8$ 次前向，算力预算丝毫未增。
 - **物理启示**：在同等显存与算力下，“时间步拉满 + 对偶配对”是稳住离散扩散 RL/DPO 训练的零成本利器。
 - **💻 零 GPU 复现**：`.venv/bin/python -m codes.chapters.ch16.chapter16_experiments`（核对输出键 `E17-13`）。
 
@@ -1316,7 +1316,7 @@ $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 
 <details>
 <summary>💡 提示</summary>
 
-1. 回顾式 `(17-25)` 的换元技巧 $u = \bar{\alpha}_\tau$：只要调度严格单调从 $1$ 降到 $0$，导数因子 $-\bar{\alpha}'_\tau\,\mathrm{d}\tau$ 自动变成 $\mathrm{d}u$，因此积分结果完全不依赖调度形状。
+1. 回顾式 `(17-25)` 的换元技巧 $u = \bar{\alpha}_{\tau_{\mathrm{mask}}}$：只要调度严格单调从 $1$ 降到 $0$，导数因子 $-\bar{\alpha}'_{\tau_{\mathrm{mask}}}\,\mathrm{d}\tau_{\mathrm{mask}}$ 自动变成 $\mathrm{d}u$，因此积分结果完全不依赖调度形状。
 2. 独立分解模型把条件熵 $H(X_1\mid X_2)$ 错估为边缘熵 $H(X_1)$，由 $H(X_1) + H(X_2) - H(X_1, X_2) = I(X_1; X_2)$ 即可预判超额量。
 
 </details>

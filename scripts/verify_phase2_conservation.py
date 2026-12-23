@@ -57,16 +57,24 @@ ALLOWED_APPROVED_DELTA_KEYS = frozenset(
         "baseline_commit",
         "rationale",
         "figures",
+        "figure_locks",
+        "quant_report_locks",
         "equations",
+        "equation_locks",
         "untagged_equations",
+        "added_untagged_equations",
         "exercises",
         "exercise_locks",
         "student_stubs",
+        "student_stub_locks",
         "audio",
+        "audio_locks",
         "claims",
         "claim_locks",
         "paper_readings",
         "paper_locks",
+        "added_paper_readings",
+        "added_paper_locks",
         "catalog_readings",
         "catalog_locks",
     }
@@ -808,6 +816,45 @@ def _validate_approved_deltas(
         if item not in known_figs:
             errs.append(f"approved_deltas['figures'] references unknown figure/report {item!r}")
 
+    fig_locks = approved_deltas.get("figure_locks")
+    if fig_locks is not None:
+        if not isinstance(fig_locks, dict):
+            errs.append("approved_deltas['figure_locks'] must be a dict keyed by figure filename")
+        else:
+            known_fig_fnames = {f["filename"] for f in baseline["figures"]}
+            for fn, lk in sorted(fig_locks.items()):
+                if fn not in known_fig_fnames or fn not in set(approved_deltas.get("figures", [])):
+                    errs.append(f"figure_locks key {fn!r} must be an approved figure filename")
+                elif not (
+                    isinstance(lk, dict)
+                    and set(lk.keys()) == {"zh_sha256", "en_sha256"}
+                    and SHA256_HEX_RE.fullmatch(str(lk.get("zh_sha256", "")))
+                    and SHA256_HEX_RE.fullmatch(str(lk.get("en_sha256", "")))
+                ):
+                    errs.append(f"figure_locks[{fn!r}] must pin 64-hex zh_sha256 and en_sha256")
+
+    qrep_locks = approved_deltas.get("quant_report_locks")
+    if qrep_locks is not None:
+        if not isinstance(qrep_locks, dict):
+            errs.append("approved_deltas['quant_report_locks'] must be a dict keyed by quant report path")
+        else:
+            known_qrep_paths = {r["path"] for r in baseline["quant_reports"]}
+            for qp, sha in sorted(qrep_locks.items()):
+                if qp not in known_qrep_paths or qp not in set(approved_deltas.get("figures", [])):
+                    errs.append(f"quant_report_locks key {qp!r} must be an approved quant report path")
+                elif not SHA256_HEX_RE.fullmatch(str(sha)):
+                    errs.append(f"quant_report_locks[{qp!r}] must be a 64-hex canonical_sha256")
+
+    if bool(approved_deltas.get("figures")):
+        locked_fig_keys = set(fig_locks.keys()) if isinstance(fig_locks, dict) else set()
+        locked_qrep_keys = set(qrep_locks.keys()) if isinstance(qrep_locks, dict) else set()
+        if locked_fig_keys & locked_qrep_keys:
+            errs.append("figure_locks and quant_report_locks keys must be disjoint")
+        if (locked_fig_keys | locked_qrep_keys) != set(approved_deltas.get("figures", [])):
+            errs.append(
+                "approved_deltas['figures'] requires every entry to be pinned in figure_locks or quant_report_locks"
+            )
+
     known_eqs = (
         {t["tag"] for t in baseline["zh"]["all_tags"]}
         | {t["tag"] for t in current["zh"]["all_tags"]}
@@ -816,10 +863,52 @@ def _validate_approved_deltas(
         if item not in known_eqs:
             errs.append(f"approved_deltas['equations'] references unknown equation tag {item!r}")
 
+    eq_locks = approved_deltas.get("equation_locks")
+    if bool(approved_deltas.get("equations")) and eq_locks is None:
+        errs.append("approved_deltas['equations'] requires matching approved_deltas['equation_locks']")
+    if eq_locks is not None:
+        if not isinstance(eq_locks, dict):
+            errs.append("approved_deltas['equation_locks'] must be a dict keyed by current equation tag")
+        else:
+            if set(eq_locks.keys()) != set(approved_deltas.get("equations", [])):
+                errs.append("approved_deltas['equation_locks'] keys must match approved_deltas['equations'] exactly")
+            cur_tags = {e["tag"] for e in current["zh"]["tagged_display_equations"]}
+            for etag, lk in sorted(eq_locks.items()):
+                if etag not in cur_tags:
+                    errs.append(f"equation_locks key {etag!r} not found in current tagged equations")
+                if not isinstance(lk, dict):
+                    errs.append(f"equation_locks[{etag!r}] must be an object")
+                    continue
+                _allowed_eq_keys = frozenset({
+                    "file", "zh_invariant_math_sha256", "en_invariant_math_sha256", "reason",
+                })
+                _extra_eq = sorted(set(lk.keys()) - _allowed_eq_keys)
+                if _extra_eq:
+                    errs.append(f"equation_locks[{etag!r}] has unknown keys: {_extra_eq}")
+                for sha_k in ("zh_invariant_math_sha256", "en_invariant_math_sha256"):
+                    if not SHA256_HEX_RE.fullmatch(str(lk.get(sha_k, ""))):
+                        errs.append(f"equation_locks[{etag!r}].{sha_k} is not a 64-hex SHA-256")
+                if not str(lk.get("file", "")).endswith(".md") or not str(lk.get("reason", "")).strip():
+                    errs.append(f"equation_locks[{etag!r}] missing valid file or non-empty reason")
+
     known_untagged = set(baseline["zh"]["untagged_display_hashes"]) | set(baseline["en"]["untagged_display_hashes"])
     for item in approved_deltas.get("untagged_equations", []):
         if item not in known_untagged:
             errs.append(f"approved_deltas['untagged_equations'] references unknown baseline hash {item!r}")
+
+    if bool(approved_deltas.get("untagged_equations")) and "added_untagged_equations" not in approved_deltas:
+        errs.append("approved_deltas['untagged_equations'] requires matching approved_deltas['added_untagged_equations']")
+    if "added_untagged_equations" in approved_deltas:
+        added_un = approved_deltas.get("added_untagged_equations")
+        if not isinstance(added_un, list):
+            errs.append("approved_deltas['added_untagged_equations'] must be a list of 64-hex SHA-256 digests")
+        else:
+            cur_untagged_all = set(current["zh"]["untagged_display_hashes"]) | set(current["en"]["untagged_display_hashes"])
+            for item in added_un:
+                if not SHA256_HEX_RE.fullmatch(str(item)):
+                    errs.append(f"approved_deltas['added_untagged_equations'] contains non-SHA256 entry {item!r}")
+                elif item not in cur_untagged_all:
+                    errs.append(f"approved_deltas['added_untagged_equations'] references absent current hash {item!r}")
 
     known_exs = (
         {e["id"] for e in baseline["zh"]["exercises"]}
@@ -838,6 +927,28 @@ def _validate_approved_deltas(
     for item in approved_deltas.get("audio", []):
         if item not in known_wavs:
             errs.append(f"approved_deltas['audio'] references unknown WAV path {item!r}")
+
+    stub_locks = approved_deltas.get("student_stub_locks")
+    if bool(approved_deltas.get("student_stubs")) and stub_locks is None:
+        errs.append("approved_deltas['student_stubs'] requires matching approved_deltas['student_stub_locks']")
+    if stub_locks is not None:
+        if not isinstance(stub_locks, dict) or set(stub_locks.keys()) != set(approved_deltas.get("student_stubs", [])):
+            errs.append("student_stub_locks keys must match approved_deltas['student_stubs'] exactly")
+        else:
+            for sp, sha in sorted(stub_locks.items()):
+                if not SHA256_HEX_RE.fullmatch(str(sha)):
+                    errs.append(f"student_stub_locks[{sp!r}] is not a 64-hex SHA-256")
+
+    aud_locks = approved_deltas.get("audio_locks")
+    if bool(approved_deltas.get("audio")) and aud_locks is None:
+        errs.append("approved_deltas['audio'] requires matching approved_deltas['audio_locks']")
+    if aud_locks is not None:
+        if not isinstance(aud_locks, dict) or set(aud_locks.keys()) != set(approved_deltas.get("audio", [])):
+            errs.append("audio_locks keys must match approved_deltas['audio'] exactly")
+        else:
+            for wp, sha in sorted(aud_locks.items()):
+                if not SHA256_HEX_RE.fullmatch(str(sha)):
+                    errs.append(f"audio_locks[{wp!r}] is not a 64-hex SHA-256")
 
     known_claims = {c["id"] for c in baseline["evidence_locks"]["claim_readings"]}
     for item in approved_deltas.get("claims", []):
@@ -979,6 +1090,44 @@ def _validate_approved_deltas(
                 if not str(lk.get("reason", "")).strip():
                     errs.append(f"paper_locks[{idx_item}] missing non-empty reason")
 
+    add_p_refs = approved_deltas.get("added_paper_readings")
+    add_p_locks = approved_deltas.get("added_paper_locks")
+    if bool(add_p_refs) and add_p_locks is None:
+        errs.append("approved_deltas['added_paper_readings'] requires matching approved_deltas['added_paper_locks']")
+    if add_p_locks is not None:
+        if not isinstance(add_p_locks, list):
+            errs.append("approved_deltas['added_paper_locks'] must be a list of locked added paper row objects")
+        else:
+            c_paper_list = current["evidence_locks"]["paper_readings"]
+            add_lock_refs = {str(item.get("reference", "")) for item in add_p_locks if isinstance(item, dict)}
+            if add_lock_refs != set(add_p_refs or []):
+                errs.append("added_paper_locks reference set must match approved_deltas['added_paper_readings'] exactly")
+            seen_add_indices: set[int] = set()
+            for idx_item, lk in enumerate(add_p_locks):
+                if not isinstance(lk, dict):
+                    errs.append(f"added_paper_locks[{idx_item}] must be an object")
+                    continue
+                _allowed_ap_keys = frozenset({
+                    "index", "reference", "zh", "en", "reading_sha256", "reason",
+                })
+                _extra_ap = sorted(set(lk.keys()) - _allowed_ap_keys)
+                if _extra_ap:
+                    errs.append(f"added_paper_locks[{idx_item}] has unknown keys: {_extra_ap}")
+                raw_idx = lk.get("index")
+                if isinstance(raw_idx, bool) or not isinstance(raw_idx, int) or not (0 <= raw_idx < len(c_paper_list)):
+                    errs.append(f"added_paper_locks[{idx_item}].index {raw_idx!r} out of range for paper_readings (len={len(c_paper_list)})")
+                    continue
+                if raw_idx in seen_add_indices:
+                    errs.append(f"Duplicate index {raw_idx} in added_paper_locks")
+                seen_add_indices.add(raw_idx)
+                for loc_col in ("zh", "en"):
+                    if not LOCATOR_PATH_LINE_RE.match(str(lk.get(loc_col, ""))):
+                        errs.append(f"added_paper_locks[{idx_item}].{loc_col} has invalid path:line locator")
+                if not SHA256_HEX_RE.fullmatch(str(lk.get("reading_sha256", ""))):
+                    errs.append(f"added_paper_locks[{idx_item}].reading_sha256 is not a 64-hex SHA-256")
+                if not str(lk.get("reason", "")).strip():
+                    errs.append(f"added_paper_locks[{idx_item}] missing non-empty reason")
+
     known_catalogs = {r["id"]: r for r in baseline["evidence_locks"]["catalog_readings"]}
     for item in approved_deltas.get("catalog_readings", []):
         if item not in known_catalogs:
@@ -1108,6 +1257,7 @@ def verify_conservation(
 
     approved_fig_sha_overrides: set[str] = set(approved_deltas.get("figures", []))
     approved_eq_tags: set[str] = set(approved_deltas.get("equations", []))
+    equation_locks: dict[str, Any] = approved_deltas.get("equation_locks") or {}
     approved_untagged_eqs: set[str] = set(approved_deltas.get("untagged_equations", []))
     approved_exercises: set[str] = set(approved_deltas.get("exercises", []))
     approved_stubs: set[str] = set(approved_deltas.get("student_stubs", []))
@@ -1116,6 +1266,7 @@ def verify_conservation(
     exercise_locks: dict[str, Any] = approved_deltas.get("exercise_locks") or {}
     claim_locks: dict[str, Any] = approved_deltas.get("claim_locks") or {}
     paper_locks: list[dict[str, Any]] = approved_deltas.get("paper_locks") or []
+    added_paper_locks: list[dict[str, Any]] = approved_deltas.get("added_paper_locks") or []
     catalog_locks: dict[str, Any] = (
         approved_deltas.get("catalog_locks") if isinstance(approved_deltas.get("catalog_locks"), dict) else {}
     )
@@ -1304,13 +1455,35 @@ def verify_conservation(
                         f"[{lang}] Split-chapter tagged equation LaTeX mismatch across {sorted(grp)}"
                     )
 
+            if equation_locks:
+                for etag, lk in sorted(equation_locks.items()):
+                    exp_f = lk.get("file", "")
+                    exp_sha = lk.get(f"{lang}_invariant_math_sha256", "")
+                    c_eq_locked = c_eq_by_ft.get((exp_f, etag))
+                    if c_eq_locked is None or c_eq_locked["invariant_math_sha256"] != exp_sha:
+                        errors.append(
+                            f"[{lang}] Approved tagged equation LaTeX mismatch from pinned equation_locks at ({exp_f!r}, {etag!r})"
+                        )
+
             b_untagged = Counter(baseline[lang]["untagged_display_hashes"])
             c_untagged = Counter(current[lang]["untagged_display_hashes"])
             approved_untagged_counter = Counter(approved_deltas.get("untagged_equations", []))
             missing_untagged_counter = b_untagged - c_untagged
-            added_untagged = sum((c_untagged - b_untagged).values())
+            actual_added_untagged_counter = c_untagged - b_untagged
+            added_untagged = sum(actual_added_untagged_counter.values())
             unapproved_missing_untagged = missing_untagged_counter - approved_untagged_counter
-            if not approved_untagged_eqs and b_untagged != c_untagged:
+            if "added_untagged_equations" in approved_deltas:
+                added_approved_counter = Counter(approved_deltas.get("added_untagged_equations", []))
+                if (
+                    missing_untagged_counter != approved_untagged_counter
+                    or actual_added_untagged_counter != added_approved_counter
+                ):
+                    errors.append(
+                        f"[{lang}] Untagged display equation multiset mismatch / unapproved hash mutation "
+                        f"(unapproved_missing={list(unapproved_missing_untagged.keys())[:3]}, "
+                        f"unapproved_added={list((actual_added_untagged_counter - added_approved_counter).keys())[:3]})"
+                    )
+            elif not approved_untagged_eqs and b_untagged != c_untagged:
                 errors.append(
                     f"[{lang}] Untagged display equation multiset mismatch "
                     f"(missing={sum(missing_untagged_counter.values())}, added={added_untagged})"
@@ -1500,7 +1673,12 @@ def verify_conservation(
                         f"Figure {fname} misassigned to unauthorized chapter {zh_ch!r} "
                         f"(allowed: {sorted(allowed_targets.get(fname, {bf['manifest_chapter']}))})"
                     )
-                if fname not in approved_fig_sha_overrides and cf["id"] not in approved_fig_sha_overrides:
+                fig_locks_map: dict[str, Any] = approved_deltas.get("figure_locks") or {}
+                if fname in fig_locks_map:
+                    flk = fig_locks_map[fname]
+                    if cf["zh_sha256"] != flk.get("zh_sha256") or cf["en_sha256"] != flk.get("en_sha256"):
+                        errors.append(f"Figure {fname} PNG SHA-256 drifted from pinned figure_locks")
+                elif fname not in approved_fig_sha_overrides and cf["id"] not in approved_fig_sha_overrides:
                     if cf["zh_sha256"] != bf["zh_sha256"] or cf["en_sha256"] != bf["en_sha256"]:
                         errors.append(f"Figure {fname} PNG SHA-256 mutated without approved figure delta")
 
@@ -1514,8 +1692,12 @@ def verify_conservation(
             cr = c_qrep[qpath]
             if mode == "baseline" and cr["sha256"] != br["sha256"]:
                 errors.append(f"Quantitative report mutated in baseline mode: {qpath}")
-            elif mode == "migration" and qpath not in approved_fig_sha_overrides:
-                if cr["canonical_sha256"] != br["canonical_sha256"]:
+            elif mode == "migration":
+                qrep_locks_map: dict[str, Any] = approved_deltas.get("quant_report_locks") or {}
+                if qpath in qrep_locks_map:
+                    if cr["canonical_sha256"] != qrep_locks_map[qpath]:
+                        errors.append(f"Quantitative report JSON drifted from pinned quant_report_locks: {qpath}")
+                elif qpath not in approved_fig_sha_overrides and cr["canonical_sha256"] != br["canonical_sha256"]:
                     errors.append(f"Quantitative report JSON mutated without approved delta: {qpath}")
 
     # 6. Student TODO Stubs (20 files, 48 def todo_* with top-level StudentTodoError + file SHA lock)
@@ -1542,8 +1724,13 @@ def verify_conservation(
             cf_s = c_stub_files[spath]
             if mode == "baseline" and cf_s != bf_s:
                 errors.append(f"Student stubs.py file SHA-256 drifted in baseline mode: {spath}")
-            elif mode == "migration" and spath not in approved_stubs and cf_s["sha256"] != bf_s["sha256"]:
-                errors.append(f"Student stubs.py mutated without approved student_stubs delta: {spath}")
+            elif mode == "migration":
+                stub_locks_map: dict[str, Any] = approved_deltas.get("student_stub_locks") or {}
+                if spath in stub_locks_map:
+                    if cf_s["sha256"] != stub_locks_map[spath]:
+                        errors.append(f"Student stubs.py drifted from pinned student_stub_locks: {spath}")
+                elif spath not in approved_stubs and cf_s["sha256"] != bf_s["sha256"]:
+                    errors.append(f"Student stubs.py mutated without approved student_stubs delta: {spath}")
 
     # 7. Audio Inventory (18 synthetic manifests, 36 exact gain groups, 112 synthetic + 9 recorded = 121 WAVs)
     b_aud = baseline["audio"]
@@ -1586,8 +1773,12 @@ def verify_conservation(
                 errors.append(f"WAV is not 16-bit PCM: {wpath}")
             if mode == "baseline" and cw["sha256"] != bw["sha256"]:
                 errors.append(f"WAV bytes mutated in baseline mode: {wpath}")
-            elif mode == "migration" and wpath not in set(approved_deltas.get("audio", [])):
-                if cw["sha256"] != bw["sha256"]:
+            elif mode == "migration":
+                aud_locks_map: dict[str, Any] = approved_deltas.get("audio_locks") or {}
+                if wpath in aud_locks_map:
+                    if cw["sha256"] != aud_locks_map[wpath]:
+                        errors.append(f"WAV bytes drifted from pinned audio_locks: {wpath}")
+                elif wpath not in set(approved_deltas.get("audio", [])) and cw["sha256"] != bw["sha256"]:
                     errors.append(f"WAV bytes mutated without approved audio delta: {wpath}")
 
     # 8. SOURCES.lock.json (251 pinned repositories with 40-lowercase-hex commit_sha)
@@ -1610,14 +1801,17 @@ def verify_conservation(
     if mode == "baseline" and current["sources_lock"]["sha256"] != baseline["sources_lock"]["sha256"]:
         errors.append("SOURCES.lock.json file SHA-256 drifted in baseline mode")
 
-    # 9. Evidence Locks (863 paper + 176 catalog + 92 claim = 1,131 reading_sha256 locks + live file:line checks)
+    # 9. Evidence Locks (863+added paper + 176 catalog + 92 claim reading_sha256 locks + live file:line checks)
     b_ev = baseline["evidence_locks"]
     c_ev = current["evidence_locks"]
 
     for ev_key in ("paper_readings", "catalog_readings", "claim_readings"):
-        if len(c_ev[ev_key]) != len(b_ev[ev_key]):
+        exp_ev_count = len(b_ev[ev_key]) + (
+            len(added_paper_locks) if (mode == "migration" and ev_key == "paper_readings") else 0
+        )
+        if len(c_ev[ev_key]) != exp_ev_count:
             errors.append(
-                f"Evidence ledger {ev_key} count mismatch: current={len(c_ev[ev_key])} != baseline={len(b_ev[ev_key])}"
+                f"Evidence ledger {ev_key} count mismatch: current={len(c_ev[ev_key])} != baseline={exp_ev_count}"
             )
         for idx, row in enumerate(c_ev[ev_key]):
             if not SHA256_HEX_RE.fullmatch(row.get("reading_sha256", "")):
@@ -1643,18 +1837,33 @@ def verify_conservation(
 
         b_paper = b_ev["paper_readings"]
         c_paper = c_ev["paper_readings"]
-        if [r["reference"] for r in b_paper] != [r["reference"] for r in c_paper]:
+        added_paper_by_cidx = {int(lk["index"]): lk for lk in added_paper_locks if "index" in lk}
+        retained_c_paper = [(c_idx, r) for c_idx, r in enumerate(c_paper) if c_idx not in added_paper_by_cidx]
+        if [r["reference"] for r in b_paper] != [r["reference"] for _, r in retained_c_paper]:
             errors.append("paper_readings.tsv reference sequence/multiset drifted")
         else:
+            for c_idx, lk in sorted(added_paper_by_cidx.items()):
+                c_row = c_paper[c_idx]
+                if (
+                    c_row["reference"] != lk.get("reference")
+                    or c_row["zh"] != lk.get("zh")
+                    or c_row["en"] != lk.get("en")
+                    or c_row["reading_sha256"] != lk.get("reading_sha256")
+                ):
+                    errors.append(
+                        f"paper_readings.tsv[{c_idx}] ({c_row['reference']}) drifted from pinned added_paper_locks entry"
+                    )
+                needs_live_seal_verify = True
+
             paper_locks_by_idx = {int(lk["index"]): lk for lk in paper_locks if "index" in lk}
-            for idx, (b_row, c_row) in enumerate(zip(b_paper, c_paper)):
+            for idx, (b_row, (c_idx, c_row)) in enumerate(zip(b_paper, retained_c_paper)):
                 for col in ("zh", "en"):
                     b_f = b_row[col].split(":", 1)[0]
                     c_f = c_row[col].split(":", 1)[0]
                     allowed_f = allowed_rel_targets.get(b_f, {b_f})
                     if c_f not in allowed_f:
                         errors.append(
-                            f"paper_readings.tsv[{idx}] ({c_row['reference']}) {col} moved to unauthorized file "
+                            f"paper_readings.tsv[{c_idx}] ({c_row['reference']}) {col} moved to unauthorized file "
                             f"{c_f!r} (allowed: {sorted(allowed_f)})"
                         )
                 if idx in paper_locks_by_idx:
@@ -1666,14 +1875,14 @@ def verify_conservation(
                         or c_row["reading_sha256"] != lk.get("reading_sha256")
                     ):
                         errors.append(
-                            f"paper_readings.tsv[{idx}] ({c_row['reference']}) drifted from pinned paper_locks entry"
+                            f"paper_readings.tsv[{c_idx}] ({c_row['reference']}) drifted from pinned paper_locks entry"
                         )
                     needs_live_seal_verify = True
                 elif (c_row["zh"], c_row["en"]) == (b_row["zh"], b_row["en"]):
                     if c_row["reading_sha256"] != b_row["reading_sha256"]:
                         if c_row["reference"] not in approved_papers or paper_locks:
                             errors.append(
-                                f"paper_readings.tsv[{idx}] ({c_row['reference']}) reading_sha256 mutated at stationary "
+                                f"paper_readings.tsv[{c_idx}] ({c_row['reference']}) reading_sha256 mutated at stationary "
                                 f"locator {c_row['zh']} without pinned paper_locks approval"
                             )
                         else:
@@ -1682,7 +1891,7 @@ def verify_conservation(
                     if c_row["reading_sha256"] != b_row["reading_sha256"]:
                         needs_live_seal_verify = True
 
-            # Verify cryptographic record_digest & citation span on every moved/mutated paper_readings row (even when extracted_state is passed)
+            # Verify cryptographic record_digest & citation span on every moved/mutated/added paper_readings row (even when extracted_state is passed)
             paper_tsv_path = root / "reports/paper_readings.tsv"
             if _is_real_file(paper_tsv_path):
                 from scripts import paper_readings as _pr_mod
@@ -1698,11 +1907,13 @@ def verify_conservation(
                     return line_cache_pr[rel_p]
 
                 if len(disk_pr_rows) == len(c_paper):
-                    for idx, (b_row, c_row, d_row) in enumerate(zip(b_paper, c_paper, disk_pr_rows)):
-                        if (c_row["zh"], c_row["en"], c_row["reading_sha256"]) == (
-                            b_row["zh"],
-                            b_row["en"],
-                            b_row["reading_sha256"],
+                    retained_b_by_cidx = {c_idx: b_row for b_row, (c_idx, _) in zip(b_paper, retained_c_paper)}
+                    for c_idx, (c_row, d_row) in enumerate(zip(c_paper, disk_pr_rows)):
+                        b_row_opt = retained_b_by_cidx.get(c_idx)
+                        if b_row_opt is not None and (c_row["zh"], c_row["en"], c_row["reading_sha256"]) == (
+                            b_row_opt["zh"],
+                            b_row_opt["en"],
+                            b_row_opt["reading_sha256"],
                         ):
                             continue
                         src_m = _pr_mod.SOURCE.fullmatch(d_row.get("source", ""))
@@ -1712,7 +1923,7 @@ def verify_conservation(
                         for col in ("zh", "en"):
                             loc_m = LOCATOR_PATH_LINE_RE.match(c_row.get(col, ""))
                             if not loc_m:
-                                errors.append(f"paper_readings.tsv[{idx}] invalid {col} locator {c_row.get(col)!r}")
+                                errors.append(f"paper_readings.tsv[{c_idx}] invalid {col} locator {c_row.get(col)!r}")
                                 span_ok = False
                                 break
                             rp, s_str, e_str = loc_m.group(1), loc_m.group(2), loc_m.group(3)
@@ -1721,14 +1932,14 @@ def verify_conservation(
                             en_no = int(e_str) if e_str else st_no
                             if flines is None or not (1 <= st_no <= en_no <= len(flines)) or (en_no - st_no > 8):
                                 errors.append(
-                                    f"paper_readings.tsv[{idx}] ({c_row['reference']}) out-of-range {col} span {c_row.get(col)!r}"
+                                    f"paper_readings.tsv[{c_idx}] ({c_row['reference']}) out-of-range {col} span {c_row.get(col)!r}"
                                 )
                                 span_ok = False
                                 break
                             span_txt = "\n".join(flines[st_no - 1 : en_no])
                             if not re.search(r"(?<![.\d])" + re.escape(base_id) + r"(?!\d)", span_txt):
                                 errors.append(
-                                    f"paper_readings.tsv[{idx}] ({c_row['reference']}) missing citation {base_id!r} at {c_row.get(col)!r}"
+                                    f"paper_readings.tsv[{c_idx}] ({c_row['reference']}) missing citation {base_id!r} at {c_row.get(col)!r}"
                                 )
                                 span_ok = False
                                 break
@@ -1741,7 +1952,7 @@ def verify_conservation(
                             exp_digest = _pr_mod.record_digest(eff_row, spans_check)
                             if c_row["reading_sha256"] != exp_digest:
                                 errors.append(
-                                    f"paper_readings.tsv[{idx}] ({c_row['reference']}) cryptographic reading_sha256 mismatch "
+                                    f"paper_readings.tsv[{c_idx}] ({c_row['reference']}) cryptographic reading_sha256 mismatch "
                                     f"at ({c_row['zh']}, {c_row['en']})"
                                 )
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="27f552c2a9c7">
+<meta name="tutorial-source-digest" content="f28e90476263">
 <title>Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1185,8 +1185,8 @@ $$</p>
 <p>Trace all three gears by hand. First, mean $\mu_R = (1+1+0+0)/4 = 0.5$ and std $\sigma_R = 0.5$, yielding $\hat{\mathbf{A}} = (+1, +1, -1, -1)$. Second, on Rollout 2's first token, probability jumped <code>28.4%</code> (beyond the <code>20%</code> cap), so $\min(\rho\hat{A}, 1.2\hat{A})$ picks the constant <code>1.2</code> and zeros its derivative—protecting trust-region stability while creating the hard-clip dead zone addressed by <code>SAPO</code>/<code>CISPO</code> (§13.2.4).</p>
 <p>Third, identical rewards give zero group standard deviation. We assign zero advantages for ties. This removes the surrogate gradient. A nonzero KL weight can still supply a gradient.</p>
 <p><strong>GRPO Objective, Schulman $k_3$ KL &amp; Two Audio Failure Modes</strong>: For rollouts $\{y_j\}_{j=1}^{G} \sim \pi_{\mathrm{old}}(\cdot \mid x)$, let token importance ratio be $\rho_{j,t}(\theta) = \frac{\pi_\theta(y_{j,t} \mid x, y_{j,\lt t})}{\pi_{\mathrm{old}}(y_{j,t} \mid x, y_{j,\lt t})}$.</p>
-<p>Fix a prefix. Let $p$ be the current distribution and $q$ the reference on the same support. For $r=q/p$, $\ln r\le r-1$ gives $k_3=r-\ln r-1\ge0$. Since $\mathbb E_p[r]=\sum_y q(y)=1$, $\mathbb E_p[k_3]=D_{\mathrm{KL}}(p\|q)$. Averaging directly under the old policy generally breaks this equality.</p>
-<p>Setting $r = 1 + \delta$, the Taylor series $\ln(1+\delta) = \delta - \frac{1}{2}\delta^2 + \frac{1}{3}\delta^3 - \cdots$ cancels the first-order term identically in $k_3 = r - \ln r - 1 = \frac{1}{2}\delta^2 + O(\delta^3)$, whereas $-\ln r = -\delta + O(\delta^2)$ retains linear noise. With uniform binary reference $q = (0.5, 0.5)$ and variance $p_1 p_2 (x_1 - x_2)^2$, at $p_1 = 0.6$ ($r$ near <code>1</code>) $k_3$ cuts variance to <code>0.00003</code> vs. <code>0.03946</code> for the plain log ratio. Conversely, at $p_1 = 0.99$, the rare outcome $p_2 = 0.01$ hits $r_2 = 0.5 / 0.01 = 50$ ($k_3(50) \approx 45.09$), blowing $k_3$ variance up to <code>19.95835</code> vs. <code>0.20904</code>; averaging $k_3$ under a uniform old policy then gives <code>22.63806</code> against true KL <code>0.63715</code> (see Appendix C §23.1).</p>
+<p>Fix a prefix. Let $p$ be the current distribution and $q$ the reference on the same support. For $\rho_{\mathrm{ref}}=q/p$, $\ln\rho_{\mathrm{ref}}\le\rho_{\mathrm{ref}}-1$ gives $k_3=\rho_{\mathrm{ref}}-\ln\rho_{\mathrm{ref}}-1\ge0$. Since $\mathbb E_p[\rho_{\mathrm{ref}}]=\sum_y q(y)=1$, $\mathbb E_p[k_3]=D_{\mathrm{KL}}(p\|q)$. Averaging directly under the old policy generally breaks this equality.</p>
+<p>Setting $\rho_{\mathrm{ref}} = 1 + \delta$, the Taylor series $\ln(1+\delta) = \delta - \frac{1}{2}\delta^2 + \frac{1}{3}\delta^3 - \cdots$ cancels the first-order term identically in $k_3 = \rho_{\mathrm{ref}} - \ln\rho_{\mathrm{ref}} - 1 = \frac{1}{2}\delta^2 + O(\delta^3)$, whereas $-\ln\rho_{\mathrm{ref}} = -\delta + O(\delta^2)$ retains linear noise. With uniform binary reference $q = (0.5, 0.5)$ and variance $p_1 p_2 (x_1 - x_2)^2$, at $p_1 = 0.6$ ($\rho_{\mathrm{ref}}$ near <code>1</code>) $k_3$ cuts variance to <code>0.00003</code> vs. <code>0.03946</code> for the plain log ratio. Conversely, at $p_1 = 0.99$, the rare outcome $p_2 = 0.01$ hits $\rho_{\mathrm{ref},2} = 0.5 / 0.01 = 50$ ($k_3(50) \approx 45.09$), blowing $k_3$ variance up to <code>19.95835</code> vs. <code>0.20904</code>; averaging $k_3$ under a uniform old policy then gives <code>22.63806</code> against true KL <code>0.63715</code> (see Appendix C §23.1).</p>
 <p id="eq-13-5" class="equation-anchor">$$
 \begin{aligned}
 \hat{A}_j &= \frac{r_j - \mu_R}{\sigma_R + \delta}, \qquad
@@ -1209,7 +1209,7 @@ $$</p>
 <p>Anchored by Eqs. <a class="eq-ref" href="#eq-13-4">(13-4)</a>–<a class="eq-ref" href="#eq-13-5">(13-5)</a>, audio RLVR expanded across both understanding and generation in 2025–2026: verifiable QA and rubrics drive long-horizon acoustic reasoning, while verifiable acoustic rewards improve alignment-free simultaneous translation, synthesis, and representation learning (multi-GPU recipes in <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a>).</p>
 <details class="tutorial-disclosure">
 <summary>📚 Further Reading: 2025–2026 Audio RLVR System Lineage (Understanding & Generation)</summary>
-<p>Anchored by Eqs. <a class="eq-ref" href="#eq-13-4">(13-4)</a>–<a class="eq-ref" href="#eq-13-5">(13-5)</a>, audio RLVR scaled rapidly across understanding and generation in 2025–2026. On the understanding side, GRPO powers <strong>R1-AQA</strong> (<code>2503.11197</code>, <code>64.5%</code> MMAU), <strong>R1-Omni</strong> (<code>2503.05379</code>), <strong>SARI</strong> (<code>2504.15900</code>), <strong>EchoInk-R1</strong> (<code>2505.04623</code>), <strong>Audio-Thinker</strong> (<code>2508.08039</code>), and <strong>AudioRubrics</strong> (<code>2608.02831</code>).</p>
+<p>On the understanding side, GRPO powers <strong>R1-AQA</strong> (<code>2503.11197</code>, <code>64.5%</code> MMAU), <strong>R1-Omni</strong> (<code>2503.05379</code>), <strong>SARI</strong> (<code>2504.15900</code>), <strong>EchoInk-R1</strong> (<code>2505.04623</code>), <strong>Audio-Thinker</strong> (<code>2508.08039</code>), and <strong>AudioRubrics</strong> (<code>2608.02831</code>).</p>
 <p>On the generation and self-supervised side, key systems include <strong>F5R-TTS</strong> (<code>2504.02407</code>), <strong>Hibiki-Zero</strong> (<code>2602.11072</code>, alignment-free real-time simultaneous translation), and <strong>Audio-R1</strong> (<code>2610.34609</code>, label-free acoustic mask-infilling RLVR).</p>
 </details>
 <p>Two audio RLVR failure modes now admit exact closed-form analysis:</p>
@@ -1477,9 +1477,9 @@ $$</p>
 <tbody>
 <tr>
 <td><strong>DAPO</strong> (<code>2503.14476</code>)</td>
-<td>Asymmetric clip $[1-\varepsilon_l, 1+\varepsilon_h]$ (<code>0.20 / 0.28</code>) + drop $\sigma_R = 0$ groups + global token mean</td>
-<td>Entropy collapse, zero-grad ties, long-wrong penalty dilution</td>
-<td>Gives rare acoustic reasoning tokens <code>40%</code> wider upward room</td>
+<td>Asymmetric clip $[1-\varepsilon_l, 1+\varepsilon_h]$ (<code>0.20 / 0.28</code>) + set $\beta_{\mathrm{KL}} = 0$ + drop $\sigma_R = 0$ groups + global token mean</td>
+<td>Entropy collapse, KL over-constraint on long CoT, zero-grad ties, penalty dilution</td>
+<td>Widens upward clip room (<code>0.20 → 0.28</code>) and drops reference anchoring for long reasoning</td>
 </tr>
 <tr>
 <td><strong>Dr. GRPO</strong> (<code>2503.20783</code>)</td>
@@ -1495,13 +1495,13 @@ $$</p>
 </tr>
 <tr>
 <td><strong>CISPO</strong> (<code>2506.13585</code>)</td>
-<td>Use $\operatorname{sg}(\operatorname{clip}(\rho_{j,t}, 1-\varepsilon_l, 1+\varepsilon_h)) \cdot \hat{A}_j \ln \pi_\theta$</td>
+<td>Set $\beta_{\mathrm{KL}} = 0$ and use $\operatorname{sg}(\operatorname{clip}(\rho_{j,t}, 1-\varepsilon_l, 1+\varepsilon_h)) \cdot \hat{A}_j \ln \pi_\theta$ (tuning upper clip in experiments)</td>
 <td>The constant branch of PPO/GRPO can suppress gradients on corrective tokens</td>
-<td>Caps the ratio weight while retaining the gradient path through $\nabla \ln\pi_\theta$</td>
+<td>Caps the detached IS weight while retaining the gradient path through $\nabla_\theta \ln\pi_\theta$</td>
 </tr>
 </tbody>
 </table></div>
-<p>Differentiate $\min(\rho A,\operatorname{clip}(\rho,0.8,1.2)A)$ in <a class="eq-ref" href="#eq-13-5">Eq. (13-5)</a> with respect to the ratio, excluding KL. At $\rho=1.3$, $A=1$ selects a constant with derivative 0 and $A=-1$ keeps the original derivative $-1$. At $\rho=0.7$ the derivatives are $+1$ and 0 respectively. Plateaus require positive advantage above the interval or negative advantage below it. CISPO treats the clipped ratio as a stopped weight and still differentiates the log probability.</p>
+<p>Differentiate $\min(\rho A,\operatorname{clip}(\rho,0.8,1.2)A)$ in <a class="eq-ref" href="#eq-13-5">Eq. (13-5)</a> with respect to $\rho$, excluding KL: at $\rho=1.3$, $A=1$ hits the constant branch with derivative <code>0</code> whereas $A=-1$ keeps <code>-1</code>; at $\rho=0.7$, derivatives are <code>+1</code> and <code>0</code>, so zero-gradient plateaus arise only above the upper clip for $A>0$ or below the lower clip for $A\lt 0$, whereas CISPO detaches the clipped ratio weight and still differentiates $\ln\pi_\theta$. Notably, both <strong>DAPO</strong> (§2.3, Eq. <code>(8)</code>) and <strong>CISPO</strong> (§3.1, Eq. <code>(4)</code>) explicitly omit the reference KL penalty ($\beta_{\mathrm{KL}} = 0$ in <a class="eq-ref" href="#eq-13-5">Eq. (13-5)</a>): during long-CoT verifiable RL, a reasoning policy must diverge substantially from its initial reference $\pi_{\mathrm{ref}}$, so anchoring to $\pi_{\mathrm{ref}}$ throttles exploration and wastes reference forward passes. <strong>Audio transfer boundary</strong>: $\beta_{\mathrm{KL}} = 0$ is effective when objective verifiers guard Thinker reasoning or ASR (RLVR), whereas open-ended spoken Talker generation still requires $\beta_{\mathrm{KL}} > 0$ or explicit prosody/acoustic reward guardrails (§13.2.1 <code>E13-02</code>) to prevent prosodic collapse and robotic drawl.</p>
 <figure id="fig-158" class="book-figure"><a class="figure-original" href="../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png" title="Open full-size figure"><img alt="Figure 158: GRPO, DAPO, SAPO, and CISPO importance-ratio gradient gates plus Dr. GRPO length-bias normalization fix" src="../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png" /></a><figcaption>Figure 158: GRPO, DAPO, SAPO, and CISPO importance-ratio gradient gates plus Dr. GRPO length-bias normalization fix</figcaption></figure>
 <p><a class="fig-ref" href="#fig-158">Figure 158</a> visualizes these four surgical upgrades side by side. In panel <code>(a)</code>, GRPO's gradient drops to zero at $\rho = 1.3$, DAPO widens the upper clip to <code>1.28</code>, SAPO decays smoothly (<code>0.422</code> at $\rho = 1.5$), and CISPO caps the weight at <code>1.28</code> while keeping $\nabla\ln\pi_\theta$ active; in panel <code>(b)</code>, Dr. GRPO's fixed $1/L_{\max}$ ($L_{\max}=200$) removes GRPO's <code>10×</code> penalty dilution across <code>40 → 400</code> tokens.</p>
 <p><strong>2. Online RL for Continuous Flow-Matching &amp; Few-Step Distilled TTS</strong></p>
@@ -1903,6 +1903,16 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+<p><a id="omni-mini-8b"></a></p>
+<blockquote>
+<p><strong>🔧 Omni-Mini Zero-GPU Station 8b / 9 (Day 12 · GRPO Group Advantage &amp; DuplexPO Window Masking)</strong>
+Building on <a href="12_multimodal-sft-and-preference.html#omni-mini-8a">Station 8a</a>, explore tie-group zero-variance collapse in <a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Browser Lab 05</a>, then implement <code>ddof=0</code> <code>GRPO</code> group normalization and <code>DuplexPO</code> critical-window masking (<code>ch10</code>).</p>
+<ul>
+<li><strong>Verify reference oracle</strong>: <code>python3 -m codes.chapters.ch10.chapter10_experiments --exercise E13-01</code> and <code>--exercise E13-05</code></li>
+<li><strong>Zero-leakage student workspace</strong>: Implement <code>todo_e10_11_grpo_group_advantage</code> (with <code>ddof=0</code> and non-negative <code>k_3(\rho_{\mathrm{ref}})</code>) in <code>codes/chapters/ch10/student/stubs.py</code> and verify via <code>--mode student --check-student</code>.</li>
+<li><strong>Next stop</strong>: Take your aligned model to <a href="14_streaming-serving-edge.html#omni-mini-9a">Chapter 14 · Station 9a</a> for hop-normalized streaming <code>RTF</code> and heterogeneous quantization budgeting.</li>
+</ul>
+</blockquote>
 <hr />
 <h2 id="sec-13-4">13.4 Failure Boundaries, Engineering Selection Matrix &amp; 8 Zero-GPU Exercises (<code>E13-01</code> – <code>E13-08</code>)</h2>
 <h3 id="sec-13-4-1">13.4.1 Falsifiable Failure-Boundary Ledger</h3>
@@ -1992,7 +2002,7 @@ $$</p>
 <summary>💡 Hint</summary>
 <ol>
 <li><strong>Count only active clip directions</strong>: Positive advantage ($\hat{A}_j > 0$) clips only when $\rho > 1 + \varepsilon$, while negative advantage ($\hat{A}_j \lt  0$) clips only when $\rho \lt  1 - \varepsilon$.</li>
-<li><strong>Schulman $k_3$ ratio direction</strong>: <a class="eq-ref" href="#eq-13-5">Eq. (13-5)</a> uses $r = \pi_{\mathrm{ref}} / \pi_\theta = \exp(\ln\pi_{\mathrm{ref}} - \ln\pi_\theta)$, not $\pi_\theta / \pi_{\mathrm{ref}}$.</li>
+<li><strong>Schulman $k_3$ ratio direction</strong>: <a class="eq-ref" href="#eq-13-5">Eq. (13-5)</a> uses $\rho_{\mathrm{ref}} = \pi_{\mathrm{ref}} / \pi_\theta = \exp(\ln\pi_{\mathrm{ref}} - \ln\pi_\theta)$, not $\pi_\theta / \pi_{\mathrm{ref}}$.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
@@ -2234,7 +2244,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="12_multimodal-sft-and-preference.html">← Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>27f552c2a9c7</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f28e90476263</code></div>
     </footer>
   </main>
   </div>

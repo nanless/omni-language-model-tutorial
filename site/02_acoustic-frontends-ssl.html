@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7161dc32834f">
+<meta name="tutorial-source-digest" content="c5f6cb1d46d7">
 <title>第 2 章 · 听觉前端、自监督编码器与跨模态投影 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -955,7 +955,7 @@ window.MathJax = {
 <ol>
 <li><strong>顺着顶部速率标签看压缩</strong>：一段 $10\ \mathrm{s}$、$16\ \mathrm{kHz}$、16-bit（<code>256 kbps</code>）的波形包含 $160{,}000$ 个采样点，经 STFT 压至 $1{,}000$ 帧（稳态补齐口径 $100\ \mathrm{Hz}$；无填充有效 STFT 为 $998$ 帧），再经编码器与 $4\times$ 跨模态投影降至 $125$ 步（$12.5\ \mathrm{Hz}$），总压缩比高达 <strong>$1{,}280\times$</strong>，自注意力二次计算量直降 <strong>$1.64 \times 10^6$ 倍</strong>。</li>
 <li><strong>盯紧白框里的张量形状与轴序转置陷阱</strong>：第 2 框 STFT <code>(B, 201, 1000)</code> 与第 3 框 Log-Mel <code>(B, 80, 1000)</code> 遵循音频工程惯例 <code>(B, 频率 F, 时间 T)</code>；进入第 4 框音频编码器 <code>(B, 500, d_a)</code> 时，<strong>频率与时间轴悄然转置为 Transformer 惯例 <code>(B, 时间 T, 通道 D)</code></strong>。写代码漏掉这次转置，是新手最高频的维度报错来源。</li>
-<li><strong>区分“无损整理”与“有损丢弃”</strong>：第 1 框到第 2 框保留了完整复数幅度与相位，几乎零损耗；第 2 框到第 3 框丢弃相位并合并频带，才开始引入不可逆信息压缩。</li>
+<li><strong>区分“无损整理”、“有损丢弃”与原始波形旁路</strong>：第 1 框到第 2 框保留了完整复数幅度与相位，几乎零损耗；第 2 框到第 3 框丢弃相位并合并频带，才开始引入不可逆信息压缩。注：§2.2.2 的原始波形自监督编码器（<code>wav2vec 2.0 / HuBERT / WavLM</code>）会绕开第 2～3 框的 STFT/Log-Mel，改用 7 层总步幅 320 的一维卷积干直接将 $16\ \mathrm{kHz}$ 波形压成第 4 框的 <code>(B, 500, d_a)</code>（$50\ \mathrm{Hz}$）。</li>
 </ol>
 <h3 id="sec-2-1-1">2.1.1 STFT 复谱、时频测不准与 WOLA 重建基准</h3>
 <p><strong>从 2 帧具体切法建立直觉</strong>。先不急着看求和公式：人类说话时，口腔与声道在 $20\text{–}30\ \mathrm{ms}$ 内近似保持静止，超过这个时间就会滑向下一个音素。短时傅里叶变换（STFT）的做法非常朴素——拿一把宽 $25\ \mathrm{ms}$ 的“滑窗”（在 $16\ \mathrm{kHz}$ 下正好是 $N_{\mathrm{win}} = 400$ 个采样点），每次向右滑动 $10\ \mathrm{ms}$（帧移 $H = 160$ 个采样点）切片做频谱分析：</p>
@@ -1731,6 +1731,16 @@ $$</p>
 <blockquote>
 <p><strong>全模态桥接：音频编码器如何与视觉编码器（SigLIP 2 / Qwen-ViT）汇入同一主干</strong>。在全模态大模型中，上述 $12.5\text{–}25\ \mathrm{Hz}$ 音频编码器与可变分辨率视觉编码器并行接入同一主干——例如 Qwen2.5-Omni（<code>arXiv:2503.20215</code>）承袭 Qwen2-VL 的动态分块 <strong>Qwen-ViT</strong>，而 <strong>Qwen3-Omni</strong>（<code>arXiv:2509.17765</code>，见第 6 章图 102）采用约 <code>543M</code> 参数的 Qwen3-VL 视觉编码器，初始权重来自 <strong>SigLIP 2</strong> 的 <code>SigLIP2-So400m</code>（原版约 <code>400M</code>，<code>arXiv:2502.14786</code>）。MiniCPM-o 4.5 使用 SigLIP ViT。Gemma 4 的配置随版本而异，12B 版没有独立视觉编码器。三模态速率悬殊：口语文本约 $2.5\text{–}4\ \mathrm{tok/s}$，低率音频为 $12.5\text{–}25\ \mathrm{tok/s}$，$2\ \mathrm{fps}$ 视频经空间合并后仍达 $130\text{–}500\ \mathrm{tok/s}$。三维时间位置编码（TMRoPE）对齐见第 6 章 §6.3，预训练梯度平衡见第 11 章 §11.4。</p>
 </blockquote>
+<p><a id="omni-mini-1b"></a></p>
+<blockquote>
+<p><strong>🔧 Omni-Mini 零 GPU 贯通站 1b / 9（Day 3 · 听觉前端感受野与帧堆叠降采样）</strong>
+承接 <a href="00_math-foundations.html#omni-mini-1a">站 1a</a> 的 STFT 帧序列，本站核验梅尔空带边界、多层一维卷积物理感受野，以及把 <code>100 Hz / 50 Hz</code> 声学特征压缩到 LLM 可承受步率的投影降采样。</p>
+<ul>
+<li><strong>一键核验参考解</strong>：<code>python3 -m codes.chapters.ch02.chapter02_experiments --exercise E02-05</code></li>
+<li><strong>零泄露动手填空</strong>：在 <code>codes/chapters/ch02/student/stubs.py</code> 中完成 <code>todo_e02_01_empty_mel_bands</code> 与 <code>todo_e02_05_conv_rf_and_waveform_span</code>，运行 <code>--mode student --check-student</code>。</li>
+<li><strong>下一站衔接</strong>：连续特征只能喂入理解侧，前往 <a href="03_neural-codecs-tokenizers.html#omni-mini-2">第 3 章 · 站 2</a> 构建可双向读写的离散音频 RVQ 码本。</li>
+</ul>
+</blockquote>
 <hr />
 <h2 id="sec-2-5">2.5 失效边界、编码器选型与 16 道练习（E02-01 ～ E02-16）</h2>
 <h3 id="sec-2-5-1">2.5.1 本章核心机制的一句话可证伪失效边界总账</h3>
@@ -2210,7 +2220,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="01_problem-definition.html">← 第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7161dc32834f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c5f6cb1d46d7</code></div>
     </footer>
   </main>
   </div>

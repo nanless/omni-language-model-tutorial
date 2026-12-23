@@ -751,6 +751,15 @@ Under the optimal 1-to-1 speaker mapping, let $n_{\mathrm{ref},t}$, $n_{\mathrm{
 
 > **Listening cue.** The overlap spans 0.92–1.62 s. A pauses at 1.10–1.14 s and B at 1.40–1.44 s, leaving about 0.62 s of simultaneous speech. A single-label system must miss one speaker on those double-talk frames.
 
+<a id="omni-mini-3"></a>
+
+> **🔧 Omni-Mini Zero-GPU Station 3 / 9 (Day 5 · Single-Stream Listening: CTC Prefix Marginals)**
+> Building on [Station 2](03_neural-codecs-tokenizers.md#omni-mini-2), bridge frame-level acoustic posteriors to collapsed transcripts in pure NumPy (internal package frozen as `ch05` with native `E04-*` CLI aliases).
+>
+> - **Verify reference oracle**: `python3 -m codes.chapters.ch05.chapter05_experiments --exercise E04-02`
+> - **Zero-leakage student workspace**: Implement `todo_e05_02_ctc_prefix_marginal` in `codes/chapters/ch05/student/stubs.py` and verify repeat-before-blank marginalization via `--mode student --check-student`.
+> - **Next stop**: Move to [Chapter 5 · Station 4](05_tts-speech-generation.md#omni-mini-4) to build single-stream speech synthesis with 1D OT-CFM flow matching.
+
 ---
 
 <a name="sec-4-5"></a>
@@ -797,7 +806,7 @@ The table below organizes all $20$ exercises into a **4-tier progressive roadmap
 
 #### E04-01: `[Warm-Up]` Exact WER/CER Edit Distance and the Text Normalization Trap
 
-**Problem**. Compare `Hello, uh, it costs twenty dollars today.` against `hello it costs twenty dollars today`. Count substitutions, deletions and insertions and compute WER before and after lowercasing and removing punctuation and the filler `uh`. For Mandarin, use the eight characters of “meeting at three this afternoon” (Unicode code points in hex: `4ECA 5929 4E0B 5348 4E09 70B9 5F00 4F1A`). In the hypothesis, replace character 5 with `56DB` (four) and character 8 with `56DE` (same syllable, different tone). Both strings end in `3002`. Remove this punctuation and compute CER.
+**Problem**. Compare `Hello, uh, it costs twenty dollars today.` against `hello it costs twenty dollars today`. Count substitutions, deletions and insertions and compute WER before and after lowercasing and removing punctuation and the filler `uh`. For Mandarin character-level CER, treat each romanized tonal syllable token as one character: compare reference `["jin1", "tian1", "xia4", "wu3", "san1", "dian3", "kai1", "hui4", "."]` ("meeting at three this afternoon") against hypothesis `["jin1", "tian1", "xia4", "wu3", "si4", "dian3", "kai1", "hui2", "."]`, which substitutes character 5 (`san1` "three" -> `si4` "four") and character 8 (`hui4` "meeting" -> tonal minimal pair `hui2` "return"). Strip the trailing period token `"."` from both sequences and compute CER.
 
 <details>
 <summary>💡 Hint</summary>
@@ -818,7 +827,7 @@ The table below organizes all $20$ exercises into a **4-tier progressive roadmap
 <summary>✅ Final Answer</summary>
 
 - **Step 2 (Normalized English)**: Lowercasing and removing punctuation plus filler `"uh"` yields identical 6-word sequences `["hello", "it", "costs", "twenty", "dollars", "today"]`, giving $0$ edits and $\mathrm{WER} = \mathbf{0.0\%}$.
-- **Step 3 (Mandarin CER)**: After stripping the period, the 8-character reference incurs $N_S=2, N_D=0, N_I=0$, yielding exact $\mathrm{CER} = 2/8 = \mathbf{25.0\%}$.
+- **Step 3 (Mandarin CER)**: After stripping `"."`, the 8-character reference incurs two substitutions (`san1 -> si4` and tonal error `hui4 -> hui2`), so $N_S=2, N_D=0, N_I=0$ and exact $\mathrm{CER} = 2/8 = \mathbf{25.0\%}$.
 - See `worked_example` for the given sentences. The extension adds currency and spelling changes.
 
 </details>

@@ -507,8 +507,8 @@ def make_fig131_concept_foa_so3_sing_sensing() -> Path:
     y_th2 = py0 + ph * (0.68 - 0.44 * np.exp(-((t_norm - 0.60) / 0.065) ** 2) - 0.24 * np.exp(-((t_norm - 0.16) / 0.06) ** 2))
     ax.plot(fx, y_th1, color=PALETTE["blue"], lw=1.6, zorder=5)
     ax.plot(fx, y_th2, color=PALETTE["teal"], lw=1.6, ls="--", zorder=5)
-    ax.plot([px0 + 0.28 * pw] * 2, [py0, py0 + 0.34 * ph], color=PALETTE["blue"], lw=0.9, ls=":", zorder=5)
-    ax.plot([px0 + 0.60 * pw] * 2, [py0, py0 + 0.24 * ph], color=PALETTE["teal"], lw=0.9, ls=":", zorder=5)
+    ax.plot([px0 + 0.28 * pw] * 2, [py0 + 0.28, py0 + 0.34 * ph], color=PALETTE["blue"], lw=0.9, ls=":", zorder=5)
+    ax.plot([px0 + 0.60 * pw] * 2, [py0 + 0.28, py0 + 0.24 * ph], color=PALETTE["teal"], lw=0.9, ls=":", zorder=5)
     notch_bbox = {"boxstyle": "round,pad=0.10", "facecolor": "#FFFFFF", "edgecolor": "none", "alpha": 0.96}
     ax.text(px0 + 0.28 * pw, py0 + 0.05, r"$f(\phi_1)$", ha="center", va="bottom", fontsize=7.5, color=PALETTE["blue"], fontweight=600, zorder=6, bbox=notch_bbox)
     ax.text(px0 + 0.60 * pw, py0 + 0.05, r"$f(\phi_2)$", ha="center", va="bottom", fontsize=7.5, color=PALETTE["teal"], fontweight=600, zorder=6, bbox=notch_bbox)
@@ -679,7 +679,7 @@ def make_fig133_concept_discrete_diffusion_diffa() -> Path:
     # ---- Band 1 (Top): DIFFA-2 Absorbing [MASK] Parallel Unmasking Lattice (tau = 1 -> 0) + VRPO ----
     draw_box(ax, 0.18, 4.44, 13.24, 2.16, "", fc=PALETTE["bg"], ec=PALETTE["blue"], lw=1.25, rounding=0.10)
     draw_box(ax, 0.34, 6.14, 12.92, 0.34,
-             r"① 全句双向并行解蔽：DIFFA-2 吸收态 [MASK] 网格（噪声时间 $\tau: 1\to 0$，序列位 $y_1\dots y_6$）+ VRPO",
+             r"① 全句双向并行解蔽：DIFFA-2 吸收态 [MASK] 网格（掩码时间 $\tau_{\mathrm{mask}}: 1\to 0$，序列位 $y_1\dots y_6$）+ VRPO",
              fc=PALETTE["blue"], ec=PALETTE["blue"], lw=0.8, fontsize=8.1, text_color="#FFFFFF", rounding=0.06, fontweight=600)
 
     draw_box(ax, 0.36, 4.78, 2.02, 1.22,
@@ -691,13 +691,13 @@ def make_fig133_concept_discrete_diffusion_diffa() -> Path:
     ax.text(5.14, 5.86, r"吸收态 $\mathbf{Q}_{\mathrm{abs}}$：高置信并行解蔽（[M] 一旦解蔽即锁定）",
             ha="center", va="center", fontsize=7.6, fontweight=600, color=PALETTE["teal"], zorder=5)
     lattice_rows = [
-        (r"$\tau=1.0$", [("[M]", 0), ("[M]", 0), ("[M]", 0), ("[M]", 0), ("[M]", 0), ("[M]", 0)]),
-        (r"$\tau=0.6$", [("[M]", 0), (r"$y_2$", 1), ("[M]", 0), ("[M]", 0), (r"$y_5$", 1), ("[M]", 0)]),
-        (r"$\tau=0.2$", [(r"$y_1$", 1), (r"$y_2$", 2), (r"$y_3$", 1), ("[M]", 0), (r"$y_5$", 2), (r"$y_6$", 1)]),
-        (r"$\tau=0.0$", [(r"$y_1$", 2), (r"$y_2$", 2), (r"$y_3$", 2), (r"$y_4$", 1), (r"$y_5$", 2), (r"$y_6$", 2)]),
+        (r"$\tau_{\mathrm{mask}}=1.0$", [("[M]", 0), ("[M]", 0), ("[M]", 0), ("[M]", 0), ("[M]", 0), ("[M]", 0)]),
+        (r"$\tau_{\mathrm{mask}}=0.6$", [("[M]", 0), (r"$y_2$", 1), ("[M]", 0), ("[M]", 0), (r"$y_5$", 1), ("[M]", 0)]),
+        (r"$\tau_{\mathrm{mask}}=0.2$", [(r"$y_1$", 1), (r"$y_2$", 2), (r"$y_3$", 1), ("[M]", 0), (r"$y_5$", 2), (r"$y_6$", 1)]),
+        (r"$\tau_{\mathrm{mask}}=0.0$", [(r"$y_1$", 2), (r"$y_2$", 2), (r"$y_3$", 2), (r"$y_4$", 1), (r"$y_5$", 2), (r"$y_6$", 2)]),
     ]
-    lx0, ly_top = 3.74, 5.54
-    cw, ch, cx_gap, cy_gap = 0.54, 0.18, 0.08, 0.045
+    lx0, ly_top = 3.96, 5.54
+    cw, ch, cx_gap, cy_gap = 0.51, 0.18, 0.075, 0.045
     for r_idx, (t_lbl, cells) in enumerate(lattice_rows):
         ry = ly_top - r_idx * (ch + cy_gap)
         ax.text(lx0 - 0.10, ry + ch / 2, t_lbl, ha="right", va="center", fontsize=7.5, color=PALETTE["slate"], fontweight=600, zorder=5)

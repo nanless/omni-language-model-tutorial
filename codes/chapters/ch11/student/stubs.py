@@ -81,9 +81,9 @@ def todo_e11_02_vad_schmitt_hysteresis(
 def todo_e11_05_duplex_five_state_fsm(
     frames: Sequence[dict[str, Any]],
     *,
-    vad_thresh: float = 0.5,
-    eot_thresh: float = 0.65,
-    int_thresh: float = 0.60,
+    vad_thresh: float,
+    eot_thresh: float,
+    int_thresh: float,
     sys_turn_frames: int = 12,
 ) -> dict[str, Any]:
     """E11-05: Lu et al. 5-state full-duplex FSM vs naive binary VAD trace.

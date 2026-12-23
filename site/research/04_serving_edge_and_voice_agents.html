@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7161dc32834f">
+<meta name="tutorial-source-digest" content="c5f6cb1d46d7">
 <title>手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -919,7 +919,7 @@ uv pip install &quot;vllm==0.34.0&quot; &quot;vllm-omni==0.34.0&quot; &quot;soxr
 uv venv ~/venvs/omni-voice-agent --python 3.11
 source ~/venvs/omni-voice-agent/bin/activate
 uv pip install &quot;livekit-agents[openai]==1.9.3&quot; &quot;livekit-plugins-openai==1.9.3&quot; \
-               &quot;pipecat-ai[daily,silero,deepgram,openai,cartesia]==1.18.0&quot; \
+               &quot;pipecat-ai[daily,silero,local-smart-turn,deepgram,openai,cartesia]==1.18.0&quot; \
                &quot;mcp&quot; &quot;pytest&quot; &quot;pytest-asyncio&quot; &quot;python-dotenv&quot;
 </code></pre>
 <h3 id="sec-1-3">1.3 关键参数红线表：为什么设它与设错的故障后果</h3>
@@ -1822,7 +1822,7 @@ async def test_barge_in_backchannel_and_generation_fence():
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7161dc32834f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c5f6cb1d46d7</code></div>
     </footer>
   </main>
   </div>

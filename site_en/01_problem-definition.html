@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="27f552c2a9c7">
+<meta name="tutorial-source-digest" content="f28e90476263">
 <title>Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1580,7 +1580,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 \eta_{\mathrm{tax}} = \frac{A_{\mathrm{text}} - A_{\mathrm{voice}}}{A_{\mathrm{text}}}. \tag{1-14}$$</p>
 <p>Four primary empirical findings establish both the magnitude and mechanistic origin of the Voice Tax:</p>
 <ol>
-<li><strong>Empirical cliff (VERA, <code>arXiv:2509.26542</code>)</strong>: Across 2,931 voice-native reasoning items, frontier text models hit <strong>$74.8\%$</strong> on competition math while voice-native models plunge to <strong>$6.1\%$</strong>—an absolute drop $\Delta_{\mathrm{tax}} = \mathbf{68.7}$ points, intelligence retention of just <strong>$8.16\%$</strong>, and relative Voice Tax of <strong>$91.84\%$</strong>, with fast streaming models clustering near a <strong>$10\%$</strong> low-latency plateau.</li>
+<li><strong>Empirical cliff (VERA, <code>arXiv:2509.26542</code>)</strong>: Spanning five spoken-reasoning tracks—Math, Web, Science, Long-Context, and Factual QA—synthesized into natural voice prompts for matched text-versus-speech scoring (see Chapter 15 §15.2 for the 8-element reporting rubric), VERA evaluates 2,931 voice-native reasoning items. On competition math, frontier text models hit <strong>$74.8\%$</strong> while voice-native models plunge to <strong>$6.1\%$</strong>—an absolute drop $\Delta_{\mathrm{tax}} = \mathbf{68.7}$ points, intelligence retention of just <strong>$8.16\%$</strong>, and relative Voice Tax of <strong>$91.84\%$</strong>, with fast streaming models clustering near a <strong>$10\%$</strong> low-latency plateau.</li>
 <li><strong>Stage-wise quantification (S2SBench, <code>arXiv:2505.14438</code>)</strong>. For each speech or matched text prompt, S2SBench compares the perplexities of a plausible and an implausible text continuation ($\Delta\mathrm{PPL}$). A lower perplexity for the plausible continuation counts as correct. The study compares accuracy and losses across training stages.</li>
 <li><strong>Direction and distance (<code>arXiv:2510.12116</code>) and limits of geometric alignment (Hsu et al., <code>arXiv:2603.01502</code>)</strong>: Cosine similarity and Euclidean distance between speech and text states can rise together with depth, and Qwen2.5-Omni and MiniCPM-o align in middle layers yet differ in late-layer margins. In a <strong>2D Softmax example</strong> with $\mathbf{w}_1=[1,0]^\top, \mathbf{w}_2=[0,0]^\top$ (no bias), the logit margin $\Delta z = (\mathbf{w}_1-\mathbf{w}_2)^\top\mathbf{h} = \lVert\mathbf{h}\rVert_2\cos\theta$ scales with norm while cosine ignores norm: text $[10,0]^\top$ and speech $[1,0]^\top$ share <strong><code>1.00</code></strong> cosine yet have margins $10$ vs. $1$ (single-step probabilities $99.995\%$ vs. $73.1\%$), separating 5-step accuracy into $0.99995^5 \approx \mathbf{99.98\%}$ vs. $0.731^5 \approx \mathbf{20.9\%}$.</li>
 <li><strong>Two-layer empirical gap (Big-Bench Audio &amp; <code>arXiv:2512.23808</code>)</strong>: Voice Tax hits twice—first on speech input (text $\to$ S2T), and again on speech output (S2T $\to$ S2S). On Big-Bench Audio, the 2024 GPT-4o baseline drops from <strong>$92.0\%$</strong> text to <strong>$66.0\%$</strong> speech (<strong>$-26.0\ \mathrm{pp}$</strong>), and even strong open 7B models lose an extra $0.6\text{–}12.7\ \mathrm{pp}$ when switching their reply from text (S2T) to speech (S2S).</li>
@@ -2082,7 +2082,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="00_math-foundations.html">← Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>27f552c2a9c7</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f28e90476263</code></div>
     </footer>
   </main>
   </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7161dc32834f">
+<meta name="tutorial-source-digest" content="c5f6cb1d46d7">
 <title>手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1033,7 +1033,7 @@ window.MathJax = {
 <h3 id="sec-2-1">2.1 隔离环境搭建与版本锁定（<code>[C-隔离环境复现配方]</code>）</h3>
 <pre><code class="language-bash">mkdir -p ~/omni-capstone/ws1 &amp;&amp; cd ~/omni-capstone/ws1
 uv venv --python 3.11 .venv &amp;&amp; source .venv/bin/activate
-uv pip install &quot;pipecat-ai[daily,silero,local-smart-turn-v3,deepgram,openai,cartesia]==0.0.68&quot; \
+uv pip install &quot;pipecat-ai[daily,silero,local-smart-turn,deepgram,openai,cartesia]==1.18.0&quot; \
   &quot;mcp==1.27.0&quot; &quot;onnxruntime==1.21.1&quot; &quot;numpy==2.2.4&quot; &quot;soundfile==0.13.1&quot; \
   &quot;opentelemetry-sdk==1.33.1&quot; &quot;python-dotenv==1.1.0&quot; &quot;pytest==8.3.5&quot; &quot;pytest-asyncio==0.26.0&quot;
 
@@ -1075,10 +1075,10 @@ from mcp.client.streamable_http import streamable_http_client
 from pipecat.audio.turn.smart_turn.local_smart_turn_v3 import LocalSmartTurnAnalyzerV3
 from pipecat.audio.vad.silero import SileroVADAnalyzer
 from pipecat.audio.vad.vad_analyzer import VADParams
-from pipecat.frames.frames import Frame, StartInterruptionFrame, TTSSpeakFrame
+from pipecat.frames.frames import Frame, InterruptionFrame, TTSSpeakFrame
 from pipecat.pipeline.pipeline import Pipeline
-from pipecat.pipeline.runner import PipelineRunner
-from pipecat.pipeline.task import PipelineParams, PipelineTask
+from pipecat.pipeline.worker import PipelineParams, PipelineWorker
+from pipecat.workers.runner import WorkerRunner
 from pipecat.processors.aggregators.llm_context import LLMContext
 from pipecat.processors.aggregators.llm_response_universal import (
     LLMContextAggregatorPair,
@@ -1119,7 +1119,7 @@ class NonBlockingMCPBridge:
         self.url = url
         self.fence = fence
         self.rollback = rollback
-        self.task: PipelineTask | None = None
+        self.worker: PipelineWorker | None = None
 
     def on_user_barge_in(self, played_ms: int | None = None, *, item_id: str | None = None) -&gt; tuple[int, dict[str, Any] | None]:
         &quot;&quot;&quot;Truncate unspoken phantom text at played_ms and invalidate in-flight MCP replies.&quot;&quot;&quot;
@@ -1148,10 +1148,10 @@ class NonBlockingMCPBridge:
         await asyncio.sleep(0.35)
         filler = &quot;Checking now.&quot;
         while not tool_task.done() and call_gen == self.fence.gen:
-            if self.task is not None:
+            if self.worker is not None:
                 frame = TTSSpeakFrame(filler)
                 frame.filler_generation = call_gen
-                await self.task.queue_frame(frame)
+                await self.worker.queue_frame(frame)
             filler = &quot;Still fetching.&quot;
             await asyncio.sleep(3.0)
 
@@ -1185,7 +1185,7 @@ class NonBlockingMCPBridge:
 
 
 class BargeInFenceProcessor(FrameProcessor):
-    &quot;&quot;&quot;Wires StartInterruptionFrame directly into PhantomRollbackController and LLMContext.&quot;&quot;&quot;
+    &quot;&quot;&quot;Wires InterruptionFrame directly into PhantomRollbackController and LLMContext.&quot;&quot;&quot;
 
     def __init__(
         self,
@@ -1233,7 +1233,7 @@ class BargeInFenceProcessor(FrameProcessor):
                 logging.warning(&quot;Missing or duplicate playback ID; cannot bind this turn&quot;)
             else:
                 self.rollback.start_turn(turn_id, frame.text, total_ms=est_ms)
-        elif isinstance(frame, StartInterruptionFrame):
+        elif isinstance(frame, InterruptionFrame):
             item_id = getattr(frame, &quot;item_id&quot;, None)
             played_ms = getattr(frame, &quot;played_ms&quot;, None)
             targets = [m for m in self.context.messages
@@ -1262,15 +1262,20 @@ async def main() -&gt; None:
         DailyParams(
             audio_in_enabled=True,
             audio_out_enabled=True,
-            vad_analyzer=SileroVADAnalyzer(params=VADParams(stop_secs=0.2)),
         ),
     )
     # Swap STT + LLM + TTS with OpenAIRealtimeBetaLLMService for Native S2S.
     llm = OpenAILLMService(api_key=os.environ[&quot;OPENAI_API_KEY&quot;], model=&quot;gpt-4o-mini&quot;)
     llm.register_function(&quot;lookup_order_status&quot;, bridge.handle_tool)
     context = LLMContext(messages=[{&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: STATIC_PROMPT}])
-    strategies = UserTurnStrategies(stop=[TurnAnalyzerUserTurnStopStrategy(LocalSmartTurnAnalyzerV3())])
-    agg = LLMContextAggregatorPair(context, user_params=LLMUserAggregatorParams(strategies=strategies))
+    strategies = UserTurnStrategies(
+        stop=[TurnAnalyzerUserTurnStopStrategy(turn_analyzer=LocalSmartTurnAnalyzerV3())]
+    )
+    user_params = LLMUserAggregatorParams(
+        user_turn_strategies=strategies,
+        vad_analyzer=SileroVADAnalyzer(params=VADParams(stop_secs=0.2)),
+    )
+    agg = LLMContextAggregatorPair(context, user_params=user_params)
     pipeline = Pipeline(
         [
             transport.input(),
@@ -1286,16 +1291,16 @@ async def main() -&gt; None:
             agg.assistant(),
         ]
     )
-    task = PipelineTask(pipeline, PipelineParams(allow_interruptions=True, enable_metrics=True))
-    bridge.task = task
-    await PipelineRunner().run(task)
+    worker = PipelineWorker(pipeline, params=PipelineParams(enable_metrics=True))
+    bridge.worker = worker
+    await WorkerRunner().run(worker)
 
 
 if __name__ == &quot;__main__&quot;:
     asyncio.run(main())
 </code></pre>
 <blockquote>
-<p><strong>Pipecat 帧流适配与时间戳截断说明</strong>：在上方 <code>main()</code> 拓扑中，<code>BargeInFenceProcessor</code> 位于 <code>llm</code> 上游，因此可第一时间拦截 <code>StartInterruptionFrame</code> 与入队垫话，但看不到 <code>llm</code> 下游流式吐出的 <code>LLMTextFrame</code> 回复分片，且 <code>agg.assistant()</code> 位于 <code>transport.output()</code> 之后。生产落地须在 <code>llm</code> 与 TTS 之间挂载下游回复组装拦截器，把分片聚合为带唯一 <code>item_id</code> 的整轮记录后再登记回滚；同时优先采用 TTS 返回的词级时间戳，而非简单按字符数比例估算，避免中英混说或语速波动导致截断漂移。</p>
+<p><strong>Pipecat 帧流适配与时间戳截断说明</strong>：在上方 <code>main()</code> 拓扑中，<code>BargeInFenceProcessor</code> 位于 <code>llm</code> 上游，因此可第一时间拦截 <code>InterruptionFrame</code> 与入队垫话，但看不到 <code>llm</code> 下游流式吐出的 <code>LLMTextFrame</code> 回复分片，且 <code>agg.assistant()</code> 位于 <code>transport.output()</code> 之后。生产落地须在 <code>llm</code> 与 TTS 之间挂载下游回复组装拦截器，把分片聚合为带唯一 <code>item_id</code> 的整轮记录后再登记回滚；同时优先采用 TTS 返回的词级时间戳，而非简单按字符数比例估算，避免中英混说或语速波动导致截断漂移。</p>
 </blockquote>
 <h3 id="sec-2-3">2.3 幻影上下文回滚与客户端 AEC / 打断闭环（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
 <p>流式 TTS 以 $\mathrm{RTF}_{\mathrm{tts}} = 0.15$ 超前合成时，0.90 s 处打断会留下 $\rho_{\mathrm{phantom}} = 85\%$ 未播幻影文本（第 10 章 §10.3.2、<code>E22-09</code> / CLI <code>E22-05</code>）。<strong>请先将下方模块保存为 <code>ws1/phantom_rollback.py</code>（供 §2.2 <code>voice_agent_mcp.py</code> 导入，勿与 §2.2 颠倒顺序）</strong>，也可直接在根 <code>.venv</code> 零依赖执行 <code>python phantom_rollback.py</code> 验收回滚载荷：</p>
@@ -2604,7 +2609,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7161dc32834f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c5f6cb1d46d7</code></div>
     </footer>
   </main>
   </div>

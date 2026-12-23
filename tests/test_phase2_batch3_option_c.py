@@ -152,18 +152,30 @@ class TestPhase2Batch3ConservationAndCatalogLocks(unittest.TestCase):
         cls.d2 = json.loads((ROOT / "reports/phase2_batch2_approved_deltas.json").read_text(encoding="utf-8"))
         cls.b3 = json.loads((ROOT / "reports/phase2_conservation_batch3.json").read_text(encoding="utf-8"))
         cls.d3 = json.loads((ROOT / "reports/phase2_batch3_approved_deltas.json").read_text(encoding="utf-8"))
+        cls.b5 = json.loads((ROOT / "reports/phase2_conservation_batch5.json").read_text(encoding="utf-8"))
+        cls.d5 = json.loads((ROOT / "reports/phase2_batch5_approved_deltas.json").read_text(encoding="utf-8"))
         cls.mapping = json.loads((ROOT / "reports/carbon_phase2_chapter_mapping_2026-12-21.json").read_text(encoding="utf-8"))
 
     def test_historical_snapshots_untouched_and_batch3_dual_conservation_passes(self) -> None:
         self.assertEqual(hashlib.sha256(self.b0_bytes).hexdigest(), FROZEN_2996BE9_SHA256)
         self.assertEqual(vpc._validate_approved_deltas(self.d2, self.b0, self.b2), [])
         self.assertEqual(vpc._validate_approved_deltas(self.d3, self.b0, self.b3), [])
+        self.assertEqual(vpc._validate_approved_deltas(self.d5, self.b0, self.b5), [])
 
-        # Live Batch 3 passes both baseline self-lock and migration vs 2996be9 + d3
-        self.assertEqual(vpc.verify_conservation(ROOT, self.b3, mode="baseline"), [])
+        # Historical Batch 3 snapshot remains untampered and passes migration check vs 2996be9 + d3
+        self.assertEqual(vpc.verify_conservation(ROOT, self.b3, mode="baseline", extracted_state=self.b3), [])
         self.assertEqual(
             vpc.verify_conservation(
-                ROOT, self.b0, mode="migration", mapping_json=self.mapping, approved_deltas=self.d3
+                ROOT, self.b0, mode="migration", mapping_json=self.mapping, approved_deltas=self.d3, extracted_state=self.b3
+            ),
+            [],
+        )
+
+        # Live Batch 5 passes both baseline self-lock and migration vs 2996be9 + d5
+        self.assertEqual(vpc.verify_conservation(ROOT, self.b5, mode="baseline"), [])
+        self.assertEqual(
+            vpc.verify_conservation(
+                ROOT, self.b0, mode="migration", mapping_json=self.mapping, approved_deltas=self.d5
             ),
             [],
         )

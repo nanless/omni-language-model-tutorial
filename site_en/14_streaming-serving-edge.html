@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="27f552c2a9c7">
+<meta name="tutorial-source-digest" content="f28e90476263">
 <title>Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1413,6 +1413,42 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <li>Vertical $\pm 0.36$ sits right beside the deadzone edge, getting crushed to <code>0</code> or sign-flipped so emotion classification collapses immediately.</li>
 </ul>
 <p>Experiment <code>E14-08</code> reproduces this split in a 32-dim space: at 6 bits lexical accuracy stays at <code>100.0%</code> (<code>0.0 pp</code> drop) while emotion accuracy drops <strong><code>-3.6 pp</code></strong>; pushing the toy step size to 4 bits—an extrapolation beyond the paper's 6/7-bit scope—widens the emotion drop to <strong><code>-34.0 pp</code></strong>. Per <strong>Audio Evaluation Red Line #4</strong>, signing off any quantized speech or omni LLM requires mandatory paralinguistic probes (emotion, sarcasm, lexical tone) alongside ASR WER and translation chrF.</p>
+<p><strong>Orthogonal Outlier Rotation Intuition (<code>QuaRot</code> and <code>SpinQuant</code>)</strong>: Compressing both LLM backbone weights and activations to 4 bits (<code>W4A4KV4</code>) normally fails because a few fixed hidden channels carry persistent activation outliers tens of times larger than the mean, blowing up symmetric step sizes. Once diagonal RMSNorm scales are absorbed into adjacent linear weights, any orthogonal matrix $\mathbf{Q}$ ($\mathbf{Q}\mathbf{Q}^\top = \mathbf{I}$) preserves inner products identically:</p>
+<p>$$(\mathbf{X}\mathbf{Q}^\top)(\mathbf{Q}\mathbf{W}) = \mathbf{X}\mathbf{W}, \qquad \mathbf{H}_2 = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$$</p>
+<p>A $2\times 2$ Walsh–Hadamard check makes the outlier-spreading mechanism concrete: an activation vector $\mathbf{x} = [10.0,\ 0.2]$ has peak magnitude $\|\mathbf{x}\|_\infty = 10.0$, forcing a coarse quantization grid that crushes $0.2$ toward zero; multiplying by $\mathbf{H}_2$ yields $\mathbf{x}\mathbf{H}_2 = \frac{1}{\sqrt{2}}[10.2,\ 9.8] \approx [7.212,\ 6.930]$, spreading energy evenly and cutting peak range by $\approx \sqrt{2}$ (generalizing across $d$ channels in $\mathcal{O}(d\log_2 d)$ via fast Walsh–Hadamard transforms).</p>
+<p><strong>QuaRot</strong> (Ashkboos et al., NeurIPS 2024, <code>arXiv:2404.00456v2</code>) fuses randomized Hadamard rotations offline into residual-stream weights while keeping $1.5$ online Hadamard transforms per layer (including head-wise post-RoPE $Q/K$ rotation), unlocking outlier-free <code>W4A4KV4</code> on Llama-2-70B (WikiText-2 PPL <code>3.32 → 3.79</code>, 6-task zero-shot <code>77.07% → 75.98%</code>).</p>
+<p><strong>SpinQuant</strong> (Liu et al., ICLR 2025, <code>arXiv:2405.16406v4</code>) observes that random Hadamard seeds still swing <code>W4A4</code> accuracy by up to <code>6–13</code> points, and instead optimizes offline mergeable rotations $(\mathbf{R}_1, \mathbf{R}_2)$ on the Stiefel manifold via Cayley SGD while leaving online $(\mathbf{R}_3, \mathbf{R}_4)$ as fast Hadamard—boosting Mistral-7B <code>W4A4KV4</code> 8-task accuracy from <code>52.4%</code> under random Hadamard to <strong><code>68.6%</code></strong>. For omni audio backbones, however, rotation only prevents outlier clipping; 4-bit rounding noise still perturbs low-energy prosodic subspaces, so Red Line #4 probes remain mandatory before release.</p>
+<p><strong>Asymmetric 2-Bit KV Cache Compression (<code>KIVI</code>)</strong>: When minute-long speech or multi-turn duplex sessions make KV cache the memory bottleneck, <strong>KIVI</strong> (Liu et al., ICML 2024, <code>arXiv:2402.02750v2</code>) shows that Key and Value caches exhibit opposite outlier geometries and require <strong>asymmetric quantization axes plus a local FP16 residual window</strong>:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (KV Cache Component / Outlier &amp; Attention-Mixing Geometry)"><table>
+<thead>
+<tr>
+<th scope="col">KV Cache Component</th>
+<th scope="col">Outlier &amp; Attention-Mixing Geometry</th>
+<th scope="col">KIVI 2-Bit Axis &amp; Default Granularity</th>
+<th scope="col">Mismatched-Axis Failure Control (Llama-2-13B / 7B)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Key Cache ($\mathbf{X}_K$)</strong></td>
+<td>A few <strong>fixed channels</strong> carry persistent large outliers across all tokens</td>
+<td><strong>Per-Channel</strong>: group every $G = 32$ tokens within each fixed channel</td>
+<td>Quantizing Key per-token lets outlier channels corrupt normal dimensions, inflating score error <code>9.60 → 47.00</code> and dropping CoQA <code>63.53 → 52.93</code></td>
+</tr>
+<tr>
+<td><strong>Value Cache ($\mathbf{X}_V$)</strong></td>
+<td>No fixed channel outliers; sparse softmax row-mixing $[\mathbf{A}\mathbf{X}_V]_{i*}$ must isolate errors per token</td>
+<td><strong>Per-Token</strong>: group every $G = 32$ channels within each individual token</td>
+<td>Quantizing Value per-channel lets low-weight tokens corrupt attended rows, inflating output error <code>3.55 → 49.89</code> and collapsing CoQA / TruthfulQA to <code>2.88 / 0.74</code></td>
+</tr>
+<tr>
+<td><strong>Local Residual Window ($\mathbf{X}_{K_r}, \mathbf{X}_{V_r}$)</strong></td>
+<td>Most recent acoustic and reasoning tokens carry peak local sensitivity</td>
+<td><strong>Full-Precision FP16 Buffer</strong>: cap $R = 128$ tokens (flushed in chunks, averaging $R/2$ Key and $R$ Value tokens in FP16)</td>
+<td>Removing the FP16 window drops Llama-2-7B GSM8K <code>12.74 → 5.76</code> (vs. FP16 <code>13.50</code>); full KIVI-2 cuts peak memory <strong><code>2.6×</code></strong> and speeds throughput <strong><code>2.35×–3.47×</code></strong></td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="sec-14-3-3">14.3.3 Subsystem II: Activation Quantization Boundaries of Audio Encoders (Conformer and Whisper Evidence)</h3>
 <p>Audio encoders (Conformer, Whisper Encoder, Qwen3-Omni AuT) ingest continuous log-Mel spectrograms whose internal activations span tens of dB between loud vowels and faint high-frequency fricatives (<code>/s/</code>, <code>/sh/</code>, <code>/f/</code> at 4–7 kHz), exhibiting high distribution kurtosis $\kappa$ (occasional sharp energy spikes).</p>
 <p>Defining the peak-to-RMS crest factor $\mathrm{CF} = x_{\max}/\sigma_x$ and substituting $\Delta_B \approx 2x_{\max}/2^B$ into <a class="eq-ref" href="#eq-14-11">Eq. (14-11)</a> gives the activation SQNR law $\mathrm{SQNR}_{\mathrm{dB}} \approx 6.02B + 4.77 - 20\log_{10}(\mathrm{CF})$. A sinusoid ($\mathrm{CF}=\sqrt{2}$) yields $+1.76\ \mathrm{dB}$, whereas a noisy vowel-to-fricative frame ($\mathrm{CF}\approx 8$) incurs a $-18.06\ \mathrm{dB}$ penalty, plunging INT4 activation SQNR to $\approx 10.8\ \mathrm{dB}$—matching <code>E14-09</code>'s <code>8.59 dB</code> versus <code>26.71 dB</code> for <code>W4A8</code>.</p>
@@ -1443,7 +1479,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <li><strong>GAN thin-manifold derailment</strong>: Generators shaped by multi-period and multi-resolution discriminators inhabit an ultra-thin natural-waveform manifold; 4-bit PTQ perturbations knock outputs off-manifold into broadband hiss or hard clipping.</li>
 </ol>
 <p>Meta’s <strong>T-Mimi</strong> (Wu et al., <code>arXiv:2601.20094</code>) uses 12 causal Transformer layers ($T_1 \dots T_{12}$) and a linear waveform projection $L$. The authors measured reconstruction on 100 random speech samples. <a href="https://arxiv.org/pdf/2601.20094v1#page=4">Table 2</a> compares quantization settings at 50k steps. The end of §4.2.2 reports PESQ after full training. Table 3 reports phone latency and storage. The sampling seed is unspecified, so restrict comparisons to this sample. See the <a href="../docs/source-authority.md#english">measurement notes</a>.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (T-Mimi Layer-Wise QAT Configuration / Model Size (MiB / Paper MB))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (T-Mimi Layer-Wise QAT Configuration / Model Size (MiB / Paper MB))"><table>
 <thead>
 <tr>
 <th scope="col">T-Mimi Layer-Wise QAT Configuration</th>
@@ -1592,7 +1628,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
    \end{aligned} \tag{14-18}$$</span>
     Kyutai's <strong>CALM</strong> (<code>arXiv:2509.06926</code>) and 100M <strong>Pocket-TTS</strong> use LSD to reach <strong><code>6×</code> real time</strong> on 2 M4 CPU cores (detailed in Chapter 17). Related families—<code>Consistency FM</code> (<code>2407.02398</code>), <code>Align Your Flow</code> (<code>2506.14603</code>), and distribution matching <code>DMD2 / DMOSpeech 1 &amp; 2</code> (<code>2405.14867</code>, <code>2507.14988</code>)—are summarized below (full configs and scripts in <a href="research/04_serving_edge_and_voice_agents.html">HB-04</a>).</li>
 </ol>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Representative System / Verified Source)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Representative System / Verified Source)"><table>
 <thead>
 <tr>
 <th scope="col">Representative System</th>
@@ -1699,7 +1735,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <h3 id="sec-14-5-1">14.5.1 Dissecting <code>llama.cpp-omni</code>: Five-GGUF Splitting, Three-Thread Async Pipelining, and Sliding KV + RoPE Shifting</h3>
 <p>OpenBMB's <strong><code>llama.cpp-omni</code></strong> is a pure C++/ggml full-duplex edge omni runtime extending upstream <code>llama.cpp</code> (whose core ships the unified <strong><code>libmtmd</code></strong> audio/vision adapter and <code>llama-tts</code> for standard multimodal inference) for MiniCPM-o 4.5. A line-by-line C++ walkthrough of <code>tools/omni/</code> lives in Research Handbook <a href="research/04_serving_edge_and_voice_agents.html"><strong>HB-04</strong></a>; here we focus on its generalizable architecture and core mathematics:</p>
 <ol>
-<li><strong>Five-GGUF modular splitting + standalone Token2Wav</strong>: The monolithic PyTorch checkpoint is surgically split into five independently quantized and scheduled GGUF modules: (1) <strong>VPM</strong> (SigLIP2 vision encoder + Resampler), (2) <strong>APM</strong> (Whisper-medium audio encoder + 16 kHz streaming Mel front-end + audio projector), (3) <strong>LLM</strong> (Qwen3-8B backbone, independently selectable as <code>Q8_0</code> or <code>Q4_K_M</code>), (4) <strong>TTS</strong> (20-layer 768-dim acoustic LM, kept FP16), and (5) <strong>Projector</strong> (2-layer <code>4096 → 768 → 768</code> hidden-state bridge MLP). Waveform synthesis runs in a pure C++/ggml CosyVoice2 <strong>Token2Wav</strong> engine (causal CFM DiT + HiFT) using a <strong>28-token sliding window (25 main tokens + 3 lookahead tokens, equal to <code>120.0 ms</code> algorithmic lookahead at 25 Hz)</strong> to emit 24 kHz PCM. This modular layout directly implements §14.3's heterogeneous quantization law.</li>
+<li><strong>Five-GGUF modular splitting + standalone Token2Wav</strong>: The monolithic PyTorch checkpoint splits into five independently quantized and scheduled GGUF modules—<strong>VPM</strong> (<code>SigLIP2</code> vision encoder + Resampler), <strong>APM</strong> (<code>Whisper-medium</code> audio encoder + 16 kHz streaming Mel front-end + audio projector), <strong>LLM</strong> (<code>Qwen3-8B</code> backbone selectable as <code>Q8_0</code> or <code>Q4_K_M</code>), <strong>TTS</strong> (20-layer 768-dim acoustic LM kept in FP16), and <strong>Projector</strong> (2-layer <code>4096 → 768 → 768</code> hidden-state bridge MLP). Waveform synthesis runs in a pure C++/ggml CosyVoice2 <strong>Token2Wav</strong> engine combining causal CFM DiT and HiFT over a <strong>28-token sliding window</strong>—25 main tokens plus 3 lookahead tokens, equal to <code>120.0 ms</code> algorithmic lookahead at 25 Hz—to emit 24 kHz PCM, directly realizing §14.3's heterogeneous quantization law.</li>
 <li><strong>Three-thread asynchronous pipeline</strong>: Three parallel threads decouple execution—<code>llm_thread</code> ingests real-time AV embeddings and streams text plus hidden states, <code>tts_thread</code> reads projected states and batches every 25 acoustic tokens, and <code>t2w_thread</code> asynchronously synthesizes 25-token chunks into waveforms, linked via a mutex/condition-variable thread-safe <code>text_queue</code> and an atomic <code>break_event</code> barge-in signal. With per-turn stage times $T_{\mathrm{LLM}}, T_{\mathrm{TTS}}, T_{\mathrm{T2W}}$, serial latency and pipelined throughput gain satisfy:
     <span id="eq-14-22" class="equation-anchor">$$T_{\mathrm{serial}} = T_{\mathrm{LLM}} + T_{\mathrm{TTS}} + T_{\mathrm{T2W}}, \qquad T_{\mathrm{pipe}} = \max\!\bigl(T_{\mathrm{LLM}},\, T_{\mathrm{TTS}},\, T_{\mathrm{T2W}}\bigr), \qquad G_{\mathrm{pipe}} = \frac{T_{\mathrm{serial}}}{T_{\mathrm{pipe}}} \tag{14-22}$$</span></li>
 <li><strong>CoreML Apple Neural Engine (ANE) heterogeneous offload</strong>: On macOS and iOS, the FP16 visual VPM + Resampler compiles to <code>.mlmodelc</code> and runs on the low-power ANE, leaving bandwidth-hungry LLM, TTS, and Token2Wav workloads on the Metal GPU in parallel. Measured end-to-end latency for the full 9B omni stack stays <strong><code>&lt; 650 ms</code> on Apple M4 Max</strong> and <strong><code>&lt; 550 ms</code> on RTX 4090</strong>. On a single RTX 4090, INT4 lifts MiniCPM-o 4.5 LLM throughput from <code>154.3 tok/s</code> (BF16) to <code>212.3 tok/s</code> while keeping full runtime RAM under <code>12 GiB</code>.</li>
@@ -1707,7 +1743,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <h4 id="h4-sliding-window-kv-eviction-hysteresi">Sliding-Window KV Eviction Hysteresis and RoPE Suffix Position Shifting (8-Slot Walkthrough + Exact Proof)</h4>
 <p>During multi-ten-minute on-device full-duplex calls, unbounded KV growth quickly exhausts consumer RAM. Conversely, evicting one token on every incoming step triggers constant cache compaction jitter. <code>llama.cpp-omni</code> resolves this with <strong>dual-watermark hysteresis eviction + unit-level pruning + RoPE suffix left-shifting</strong>: permanently pin the first $N_{\mathrm{keep}}$ system-prompt and voice-anchor tokens, and whenever $n_{\mathrm{past}} > H_{\mathrm{hi}} = 4000$, drop whole oldest 1-second units ($N_{\mathrm{disc}}$ tokens total) until $n_{\mathrm{past}} \le H_{\mathrm{lo}} = 3500$.</p>
 <p><strong>See why RoPE suffix left-shifting is mandatory on an 8-slot mini-cache</strong>: Pin system anchors <code>[0, 1]</code> ($N_{\mathrm{keep}} = 2$) with slots <code>[0..7]</code> occupied. Evict the oldest 3 non-system tokens <code>[2, 3, 4]</code> ($N_{\mathrm{disc}} = 3$), compact surviving suffix <code>[5, 6, 7]</code> into physical slots <code>[2, 3, 4]</code>, and append incoming query <code>m = 8</code> at compacted index <code>m' = 8 - 3 = 5</code>:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Cache State Comparison / Original Tokens in Slots [0..4])"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Cache State Comparison / Original Tokens in Slots [0..4])"><table>
 <thead>
 <tr>
 <th scope="col">Cache State Comparison</th>
@@ -1759,7 +1795,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </ol>
 <h3 id="sec-14-5-2">14.5.2 Mobile, Desktop, and Browser On-Device Selection Decision Card &amp; Ecosystem Anchors</h3>
 <p>Faced with twenty-plus edge frameworks and compact models, beginners naturally ask: <strong>"Given a MacBook, smartphone, embedded board, or web browser, which stack should I pick first?"</strong> Start with the four-row hardware decision card below (complete framework tables, build flags, and 20+ model specs are archived in <a href="research/04_serving_edge_and_voice_agents.html"><strong>HB-04</strong></a>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Target Edge Hardware / Primary On-Device Runtime Stack)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Target Edge Hardware / Primary On-Device Runtime Stack)"><table>
 <thead>
 <tr>
 <th scope="col">Target Edge Hardware</th>
@@ -1813,7 +1849,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </blockquote>
 <h3 id="sec-14-5-3">14.5.3 Heterogeneous Edge Silicon Deployment Realities and Engineering Constraints</h3>
 <p>Edge deployment succeeds or fails on hardware-algorithm alignment. The table below summarizes real bottlenecks and mitigations across the three primary edge accelerator platforms:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Edge Hardware Platform / Primary Software Stack)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Edge Hardware Platform / Primary Software Stack)"><table>
 <thead>
 <tr>
 <th scope="col">Edge Hardware Platform</th>
@@ -1851,11 +1887,21 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <li><strong>Token-rate scope note</strong>: Panel <code>(b)</code> simulates audio-only streaming (~<code>17 tok/s</code>, first eviction around <code>220 s</code>). When <code>E14-17</code> streams full 1-second multimodal units (64 vision + 25 audio + 11 text = <code>100 tok/s</code>), the identical <code>4000 → 3500</code> sawtooth triggers after just <code>38 s</code>—same mechanism, $6\times$ tighter period.</li>
 </ol>
 <p>For runnable end-to-end quantized serving recipes—covering <code>vLLM-Omni</code> FP8 with Prometheus TTFA alerts, <code>SGLang-Omni</code> RadixAttention FP8, <code>llama.cpp-omni</code> 5-GGUF, and <code>sherpa-onnx</code> CPU fallback—proceed to Layer-2 Capstone <a href="research/07_capstone_voice_agent_and_omni_sft.html"><strong>Handbook 07 (HB-07), Workshop 2 §3.4</strong></a>.</p>
+<p><a id="omni-mini-9a"></a></p>
+<blockquote>
+<p><strong>🔧 Omni-Mini Zero-GPU Station 9a / 9 (Day 13 · Hop-Normalized Streaming RTF &amp; Heterogeneous Quantization)</strong>
+Building on <a href="13_audio-reinforcement-learning.html#omni-mini-8b">Station 8b</a>, budget VRAM and bit-widths in <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Browser Lab 06</a>, then enforce hop-normalized streaming <code>RTF</code> ($T_{\mathrm{step}} / D_{\mathrm{hop}}$) and three-subsystem SQNR protections (<code>ch13</code>).</p>
+<ul>
+<li><strong>Verify reference oracle</strong>: <code>python3 -m codes.chapters.ch13.chapter13_experiments --exercise E14-04</code> and <code>--exercise E14-07</code></li>
+<li><strong>Zero-leakage student workspace</strong>: Complete <code>todo_e13_04_hop_normalized_rtf</code> and <code>todo_e13_07_hetero_quant_sqnr</code> in <code>codes/chapters/ch13/student/stubs.py</code>, then check with <code>--mode student --check-student</code>.</li>
+<li><strong>Final stop</strong>: Proceed to <a href="15_evaluation-benchmarks-selection.html#omni-mini-9b">Chapter 15 · Station 9b</a> for evaluation red-line verification and four-layer commercial license sign-off.</li>
+</ul>
+</blockquote>
 <hr />
 <h2 id="sec-14-6">14.6 Failure Boundaries, 8 Deterministic Listening Audios, and 18 Zero-GPU Exercises (E14-01 – E14-18)</h2>
 <h3 id="sec-14-6-1">14.6.1 Chapter-Wide Failure-Boundary Ledger</h3>
 <p>The table below condenses each engineering module in this chapter into a one-sentence falsifiable failure boundary and its concrete engineering remedy:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Mechanism Module / Valid Operating Premise)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Mechanism Module / Valid Operating Premise)"><table>
 <thead>
 <tr>
 <th scope="col">Mechanism Module</th>
@@ -1899,7 +1945,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </table></div>
 <h3 id="sec-14-6-2">14.6.2 Master Inventory of Eight Deterministic Zero-GPU Listening Audios (Shared-Gain Verified)</h3>
 <p>All 8 deterministic 16 kHz mono WAV files (2.56 s each) are embedded in place within their principle subsections (§14.3.3, §14.3.4, §14.4.1) and synthesized by <a href="../codes/chapters/ch13/examples/generate_ch13_audio.py"><code>generate_ch13_audio.py</code></a> using pure-NumPy kernels. Each comparison group shares one fixed export gain with SHA-256 digests locked in <a href="../codes/chapters/ch13/audio/MANIFEST.json"><code>MANIFEST.json</code></a>. <strong>Lower your device volume before listening</strong>:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Group &amp; In-Text Section / Listening Audio Link (16 kHz / 2.56 s))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Group &amp; In-Text Section / Listening Audio Link (16 kHz / 2.56 s))"><table>
 <thead>
 <tr>
 <th scope="col">Group &amp; In-Text Section</th>
@@ -1965,7 +2011,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 .venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --check
 </code></pre>
 <p>To support progressive self-study while preserving stable cross-chapter anchor IDs, follow the <strong>four-tier exercise roadmap</strong> below (expand the intuition hint first, work the math or run the script, then check the worked solution):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Exercise Tier / Recommended IDs)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Exercise Tier / Recommended IDs)"><table>
 <thead>
 <tr>
 <th scope="col">Exercise Tier</th>
@@ -2198,7 +2244,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Quantization Bit-Width / Lexical Accuracy)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Quantization Bit-Width / Lexical Accuracy)"><table>
 <thead>
 <tr>
 <th scope="col">Quantization Bit-Width</th>
@@ -2245,7 +2291,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Audio Encoder Quantization / Activation SQNR ())"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Audio Encoder Quantization / Activation SQNR ())"><table>
 <thead>
 <tr>
 <th scope="col">Audio Encoder Quantization</th>
@@ -2287,7 +2333,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Vocoder Precision Policy / Reconstructed SI-SDR ())"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Vocoder Precision Policy / Reconstructed SI-SDR ())"><table>
 <thead>
 <tr>
 <th scope="col">Vocoder Precision Policy</th>
@@ -2364,7 +2410,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (ODE Integrator / 2-Step Error)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (ODE Integrator / 2-Step Error)"><table>
 <thead>
 <tr>
 <th scope="col">ODE Integrator</th>
@@ -2408,7 +2454,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <p><strong>Streaming RTF Hand Audit</strong> ($80.0\ \mathrm{ms}$ hop, $3.2\ \mathrm{ms/NFE}$):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Solver / Distillation Regime / Total NFEs)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 20 (Solver / Distillation Regime / Total NFEs)"><table>
 <thead>
 <tr>
 <th scope="col">Solver / Distillation Regime</th>
@@ -2476,7 +2522,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 20 (Pruning Strategy at Elimination / Consonant-Burst Recall ())"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 21 (Pruning Strategy at Elimination / Consonant-Burst Recall ())"><table>
 <thead>
 <tr>
 <th scope="col">Pruning Strategy at $75\%$ Elimination</th>
@@ -2621,7 +2667,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
     <nav class="pager" aria-label="Chapter Pagination"><a href="13_audio-reinforcement-learning.html">← Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>27f552c2a9c7</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f28e90476263</code></div>
     </footer>
   </main>
   </div>

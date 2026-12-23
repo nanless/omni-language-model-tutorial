@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7161dc32834f">
+<meta name="tutorial-source-digest" content="c5f6cb1d46d7">
 <title>第 0 章 · 声音信号、信息论与序列注意力按需基石 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1729,9 +1729,9 @@ $$</p>
 <figure id="fig-89" class="book-figure"><a class="figure-original" href="../figures/fig89_concept_stft_uncertainty.png" title="点击查看原尺寸图"><img alt="图89 Gabor 时频不确定性原理：短窗、标准窗与长窗的三栏铺砌与多分辨率 STFT 动机" src="../figures/fig89_concept_stft_uncertainty.png" /></a><figcaption>图89 Gabor 时频不确定性原理：短窗、标准窗与长窗的三栏铺砌与多分辨率 STFT 动机</figcaption></figure>
 <p>如<a class="fig-ref" href="#fig-89">图 89</a> 所示，在 $f_s = 16\ \mathrm{kHz}$ 下，工程里最常对照三种窗口规格：</p>
 <ul>
-<li><strong>短窗（$5\ \mathrm{ms}$，$N_{\mathrm{win}} = 80$，$H = 40$，常用 $N_{\mathrm{fft}} = 128$）</strong>：帧率跃升至 $400.0\ \mathrm{Hz}$，能把清塞音 <code>/p/, /t/, /k/</code> 的爆破起振定在几毫秒之内；代价是瑞利主瓣频率间距宽达 $f_s / N_{\mathrm{win}} = 200.0\ \mathrm{Hz}$，很难分开男声约 $100\text{–}130\ \mathrm{Hz}$ 的相邻谐波。</li>
-<li><strong>标准语音窗（$25\ \mathrm{ms}$，$N_{\mathrm{win}} = 400$，$H = 160$，常用 $N_{\mathrm{fft}} = 512$）</strong>：帧率恰为 $16000 / 160 = 100.0\ \mathrm{Hz}$（每帧 $10\ \mathrm{ms}$），瑞利间距为 $40.0\ \mathrm{Hz}$（零填充后频点间距为 $31.25\ \mathrm{Hz}$）。这是语音识别与梅尔谱特征提取最经典的时间—频率折中，恰好落在人类声道共振峰变化与准平稳元音片段的甜蜜区。</li>
-<li><strong>长窗（$64\ \mathrm{ms}$，$N_{\mathrm{win}} = 1024$，$H = 256$，$N_{\mathrm{fft}} = 1024$）</strong>：帧率降到 $62.5\ \mathrm{Hz}$，瑞利间距收窄到 $15.6\ \mathrm{Hz}$，可以清晰分离密集的低频基频谐波与乐器泛音，但快速过渡音会被涂抹进同一个时间格里。这正是神经声码器与音频编解码器在训练损失中常用“多分辨率 STFT 损失”（同时用短、中、长三套窗口算误差）的根本原因。</li>
+<li><strong>子图 <code>(a)</code> 短窗（$5\ \mathrm{ms}$，$N_{\mathrm{win}} = 80$，$H = 40$，$50\%$ 帧移重叠，常用 $N_{\mathrm{fft}} = 128$）</strong>：帧率跃升至 $400.0\ \mathrm{Hz}$，能把清塞音 <code>/p/, /t/, /k/</code> 的爆破起振定在几毫秒之内；代价是瑞利主瓣频率间距宽达 $f_s / N_{\mathrm{win}} = 200.0\ \mathrm{Hz}$，很难分开男声约 $100\text{–}130\ \mathrm{Hz}$ 的相邻谐波。</li>
+<li><strong>子图 <code>(b)</code> 标准语音窗（$25\ \mathrm{ms}$，$N_{\mathrm{win}} = 400$，$H = 160$，$60\%$ 帧移重叠，常用 $N_{\mathrm{fft}} = 512$）</strong>：帧率恰为 $16000 / 160 = 100.0\ \mathrm{Hz}$（每帧 $10\ \mathrm{ms}$），瑞利间距为 $40.0\ \mathrm{Hz}$（零填充后频点间距为 $31.25\ \mathrm{Hz}$）。这是语音识别与梅尔谱特征提取最经典的时间—频率折中，恰好落在人类声道共振峰变化与准平稳元音片段的甜蜜区。</li>
+<li><strong>子图 <code>(c)</code> 长窗（$64\ \mathrm{ms}$，$N_{\mathrm{win}} = 1024$，$H = 256$，$75\%$ 帧移重叠，$N_{\mathrm{fft}} = 1024$）</strong>：帧率降到 $62.5\ \mathrm{Hz}$，瑞利间距收窄到 $15.6\ \mathrm{Hz}$，可以清晰分离密集的低频基频谐波与乐器泛音，但快速过渡音会被涂抹进同一个时间格里。这正是神经声码器与音频编解码器在训练损失中常用“多分辨率 STFT 损失”（同时用短、中、长三套窗口算误差）的根本原因。</li>
 </ul>
 <p>除了窗长之外，窗的<strong>形状</strong>同样关键。如果直接用不加修饰的矩形窗一刀切下 $N_{\mathrm{win}}$ 个采样点，帧边缘会出现剧烈的阶跃断层。正如 <code>§0.1.1</code> 讨论过的吉布斯现象，时域里的尖锐跳变会在频域激发出衰减很慢的高旁瓣（矩形窗第一旁瓣高达 $-13\ \mathrm{dB}$），强频点的能量会像漏水一样溅满整张频谱图，称为<strong>频谱泄漏</strong>。换用两端平滑归零的 Hann 窗后，主瓣虽然略微变宽，但第一旁瓣骤降到 $-31.5\ \mathrm{dB}$，能有效保护微弱的高频谐波不被邻近强峰淹没。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（窗函数（周期版） / 主瓣零点宽度（bin））"><table>
@@ -2428,6 +2428,16 @@ $$</p>
 </blockquote>
 <p><strong>KV 缓存写入时机与流式分块位置索引</strong>：工程实现里通常在<strong>写入 KV 缓存之前</strong>就把绝对旋转角 $n\theta_i$ 施加到 $\mathbf{k}_n$ 上；这样后续每步解码只需要旋转当前新来的 $\mathbf{q}_m$ 一次，不必把历史缓存里的数万个 $\mathbf{k}$ 向量反复重新旋转。做分块流式推理时，最常见的一处错误是在第 2 块语音（实际始于全局帧 $t = 500$）到来时不小心把局部位置编号重置回 $m = 0$，这会让第 500 帧误以为自己与第 0 帧重叠，摧毁相对距离 $m - n$。正确做法是维持<strong>全局单调递增位置索引</strong>，或在淘汰窗口前缀时对缓存的键向量施加一次固定反向平移旋转。</p>
 <p><strong>向 3D <code>TMRoPE</code> 的自然推广</strong>：当系统进入第 6 章的多流全模态架构阶段，画面帧、麦克风音频帧与文本 token 不再排成一条均匀的单维时间线，此时就会把 1D RoPE 推广为沿时间、高度、宽度三轴分别分配频段的 <strong>3D <code>TMRoPE</code></strong>。读者可在浏览器实验 <a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2：多流排布与时空位置编码实验室</a> 中亲手拖动时间与空间偏移，观察不同子平面的相位旋转。</p>
+<p><a id="omni-mini-1a"></a></p>
+<blockquote>
+<p><strong>🔧 Omni-Mini 零 GPU 贯通站 1a / 9（Day 1 · 信号量化与因果注意力底座）</strong>
+本站是全书 9 站纯 CPU/NumPy 造物主线的起点：先把连续声波压成定点 PCM 帧并核算量化信噪比，再用因果掩码缩放点积注意力搭出无未来泄漏的序列算子。</p>
+<ul>
+<li><strong>一键核验参考解</strong>：<code>python3 -m codes.chapters.ch00.chapter00_exercises --exercise E00-01</code> 与 <code>--exercise E00-08</code></li>
+<li><strong>零泄露动手填空</strong>：在 <code>codes/chapters/ch00/student/stubs.py</code> 中补全 <code>todo_e00_01_pcm_sqnr_and_db</code> 与 <code>todo_e00_08_causal_sdpa</code>，运行 <code>--mode student --check-student</code> 验证通过。</li>
+<li><strong>下一站衔接</strong>：带着帧长与采样率直觉前往 <a href="02_acoustic-frontends-ssl.html#omni-mini-1b">第 2 章 · 站 1b</a>，把原始波形压入跨模态投影器。</li>
+</ul>
+</blockquote>
 <hr />
 <h2 id="sec-0-3">0.3 全书按需数学工具即时索引与 8 道零 GPU 基础练习（E00-01 ～ E00-08）</h2>
 <p>恭喜读完第 0 章！你已经掌握了进入第 1～2 章及后续音频强化学习直觉所需的全部数学与信号底座。为了彻底消除跨章重复推导，下表列出本章 12 条核心公式（式 0-1～0-12）及迁入下游主讲章节（含迁至第 13 章 §13.1 的 3 条强化学习基石公式）的专用数学工具位置，遇到时按需翻阅即可。</p>
@@ -2727,7 +2737,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="00a_quickstart.html">← 入门前哨 · 15 分钟零 GPU 听觉与延迟体验</a><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7161dc32834f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c5f6cb1d46d7</code></div>
     </footer>
   </main>
   </div>

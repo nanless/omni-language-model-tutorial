@@ -694,6 +694,15 @@ Formal proofs of Perron–Frobenius stationary uniqueness for $\mathbf{Q}$, semi
 
 > **Section Failure Boundary**: Homogeneous CTMCs assume memoryless exponential sojourn times independent of elapsed duration, whereas real utterance lengths follow unimodal log-normal curves. Homogeneous chains therefore serve best for sub-second hazard analysis or analytical baselines; production predictors require neural models (such as VAP or duplex Transformers) emitting context-dependent time-varying hazards.
 
+<a id="omni-mini-6"></a>
+
+> **🔧 Omni-Mini Zero-GPU Station 6 / 9 (Day 9 · Five-State Full-Duplex FSM & Schmitt Hysteresis)**
+> Building on [Station 5](06_multistream-omni-architectures.md#omni-mini-5), test hesitation pauses, backchannels, and true barge-ins in [Browser Lab 04](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en), then code the Schmitt-trigger VAD and five-state turn controller (`ch11`).
+>
+> - **Verify reference oracle**: `python3 -m codes.chapters.ch11.chapter11_experiments --exercise E09-05`
+> - **Zero-leakage student workspace**: Complete `todo_e11_02_vad_schmitt_hysteresis` and `todo_e11_05_duplex_five_state_fsm` in `codes/chapters/ch11/student/stubs.py`, then validate with `--mode student --check-student`.
+> - **Next stop**: Connect your barge-in signal to `played_ms` phantom-KV rollback in [Chapter 10 · Station 7](10_voice-agent-engineering.md#omni-mini-7).
+
 ---
 
 <a name="sec-9-5"></a>

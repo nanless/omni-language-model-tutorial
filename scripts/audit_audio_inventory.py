@@ -45,11 +45,15 @@ def source_match(source_dir: Path, row: dict, clip: bytes) -> dict:
         y = np.frombuffer(reader.readframes(reader.getnframes()), dtype="<i2").astype(float)
     if x.shape != y.shape or not x.std() or not y.std():
         raise ValueError("Original and excerpt need equal lengths and nonconstant PCM")
-    correlation = float(np.corrcoef(x, y)[0, 1])
+    # Exclude 15 ms (240-sample @ 16 kHz) boundary fade-in/out windows when comparing against untapered source decode
+    edge = min(240, len(x) // 10)
+    x_cmp = x[edge:-edge] if edge > 0 else x
+    y_cmp = y[edge:-edge] if edge > 0 else y
+    correlation = float(np.corrcoef(x_cmp, y_cmp)[0, 1])
     if not correlation >= 0.999:
         raise ValueError(f"Check source position or decoder: {name}, r={correlation}")
     return {"original_sha256": SOURCE_SHA256[name], "zero_lag_r": correlation,
-            "fitted_gain": float((x @ y) / (x @ x))}
+            "fitted_gain": float((x_cmp @ y_cmp) / (x_cmp @ x_cmp))}
 
 
 def tone_probe(x: np.ndarray) -> list[list[float]]:

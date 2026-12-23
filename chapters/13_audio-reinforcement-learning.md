@@ -185,11 +185,11 @@ $$
 
 **GRPO 目标方程、Schulman $k_3$ KL 与两大音频病灶**：对同一提示 $x$ 采样 $G$ 条回复 $\{y_j\}_{j=1}^{G} \sim \pi_{\mathrm{old}}(\cdot \mid x)$，记 token 重要性采样比率 $\rho_{j,t}(\theta) = \frac{\pi_\theta(y_{j,t} \mid x, y_{j,<t})}{\pi_{\mathrm{old}}(y_{j,t} \mid x, y_{j,<t})}$。
 
-固定同一前缀，令 $p$ 为当前分布、$q$ 为参考分布，两者支撑集相同。记 $r=q/p$，由 $\ln r\le r-1$ 得 $k_3=r-\ln r-1\ge0$。因 $\mathbb E_p[r]=\sum_y q(y)=1$，故 $\mathbb E_p[k_3]=D_{\mathrm{KL}}(p\|q)$。直接按旧策略平均通常不满足这一等式。
+固定同一前缀，令 $p$ 为当前分布、$q$ 为参考分布，两者支撑集相同。记 $\rho_{\mathrm{ref}}=q/p$，由 $\ln\rho_{\mathrm{ref}}\le\rho_{\mathrm{ref}}-1$ 得 $k_3=\rho_{\mathrm{ref}}-\ln\rho_{\mathrm{ref}}-1\ge0$。因 $\mathbb E_p[\rho_{\mathrm{ref}}]=\sum_y q(y)=1$，故 $\mathbb E_p[k_3]=D_{\mathrm{KL}}(p\|q)$。直接按旧策略平均通常不满足这一等式。
 
-令 $r = 1 + \delta$，由泰勒展开 $\ln(1+\delta) = \delta - \frac{1}{2}\delta^2 + \frac{1}{3}\delta^3 - \cdots$ 可见 $k_3 = r - \ln r - 1 = \frac{1}{2}\delta^2 + O(\delta^3)$，线性项 $\delta$ 精确抵消；普通对数比 $-\ln r = -\delta + O(\delta^2)$ 则保留一阶涨落。
+令 $\rho_{\mathrm{ref}} = 1 + \delta$，由泰勒展开 $\ln(1+\delta) = \delta - \frac{1}{2}\delta^2 + \frac{1}{3}\delta^3 - \cdots$ 可见 $k_3 = \rho_{\mathrm{ref}} - \ln\rho_{\mathrm{ref}} - 1 = \frac{1}{2}\delta^2 + O(\delta^3)$，线性项 $\delta$ 精确抵消；普通对数比 $-\ln\rho_{\mathrm{ref}} = -\delta + O(\delta^2)$ 则保留一阶涨落。
 
-取二点均匀参考 $q=(0.5, 0.5)$ 并按 $p_1 p_2 (x_1 - x_2)^2$ 算方差：$p_1 = 0.6$ 时，$k_3$ 方差仅 `0.00003`，远低于普通对数比的 `0.03946`。但当 $p_1 = 0.99$ 时，$p_2 = 0.01$ 触发 $r_2 = 0.5 / 0.01 = 50$（$k_3(50) \approx 45.09$），$k_3$ 方差暴涨至 `19.95835`（普通对数比仅 `0.20904`）；若按均匀旧策略平均，$k_3$ 均值为 `22.63806`，而当前 KL 仅 `0.63715`（见附录 C §23.1）。
+取二点均匀参考 $q=(0.5, 0.5)$ 并按 $p_1 p_2 (x_1 - x_2)^2$ 算方差：$p_1 = 0.6$ 时，$k_3$ 方差仅 `0.00003`，远低于普通对数比的 `0.03946`。但当 $p_1 = 0.99$ 时，$p_2 = 0.01$ 触发 $\rho_{\mathrm{ref},2} = 0.5 / 0.01 = 50$（$k_3(50) \approx 45.09$），$k_3$ 方差暴涨至 `19.95835`（普通对数比仅 `0.20904`）；若按均匀旧策略平均，$k_3$ 均值为 `22.63806`，而当前 KL 仅 `0.63715`（见附录 C §23.1）。
 
 $$
 \begin{aligned}
@@ -443,12 +443,12 @@ $$
 
 | 算法与核验出处 | 相对 GRPO 式 `(13-5)` 的精准修改项 | 根治的音频 RL 病灶 | 直观数值效果 |
 |---|---|---|---|
-| **DAPO**（`2503.14476`） | 非对称裁剪 $[\!1-\varepsilon_l, 1+\varepsilon_h\!]$（`0.20 / 0.28`）+ 丢弃 $\sigma_R=0$ 组 + 全局 token 聚合 | 探索熵坍缩、全平局零梯度空转、长错句惩罚稀释 | 给罕见声学推理 token 多留 `40%` 上行探索空间 |
+| **DAPO**（`2503.14476`） | 非对称裁剪 $[1-\varepsilon_l, 1+\varepsilon_h]$（`0.20 / 0.28`）+ 置 $\beta_{\mathrm{KL}}=0$ + 丢弃 $\sigma_R=0$ 组 + 全局 token 聚合 | 探索熵坍缩、KL 束缚长推理、全平局空转、长错句惩罚稀释 | 放宽上侧裁剪（`0.20 → 0.28`）并移除参考策略锚定束缚 |
 | **Dr. GRPO**（`2503.20783`） | 将 $1/\lvert y_j\rvert$ 换成固定的 $1/L_{\max}$；删去 $1/\sigma_R$，纯中心化 $A_j = r_j - \mu_R$ | 长错句靠“写废话”摊薄负罚；极易/极难题小方差放大噪声 | 减弱长度偏差，避免小标准差带来的额外放大 |
 | **SAPO**（`2511.20347`） | 用温度可控连续软门控 $g_\tau(\rho_{j,t})$ 取代硬截断 $\operatorname{clip}(\cdot)$ | 稀疏 MoE 比率抖动触发硬截断零梯度死区 | 离群比率梯度平滑衰减而非骤断归零 |
-| **CISPO**（`2506.13585`） | 改为 $\operatorname{sg}(\operatorname{clip}(\rho_{j,t}, 1-\varepsilon_l, 1+\varepsilon_h)) \cdot \hat{A}_j \ln \pi_\theta$ | PPO/GRPO 的常数分支可能截断纠错 token 的梯度 | 比率超过上界时权重封顶，仍可经 $\nabla \ln\pi_\theta$ 更新 |
+| **CISPO**（`2506.13585`） | 置 $\beta_{\mathrm{KL}}=0$，改为 $\operatorname{sg}(\operatorname{clip}(\rho_{j,t}, 1-\varepsilon_l, 1+\varepsilon_h)) \cdot \hat{A}_j \ln \pi_\theta$（实验仅调上界） | PPO/GRPO 的常数裁剪分支可能截断纠错 token 的梯度 | 比率超过上界时权重封顶，仍可经 $\nabla_\theta \ln\pi_\theta$ 更新 |
 
-对式 (13-5) 中不含 KL 的 $\min(\rho A,\operatorname{clip}(\rho,0.8,1.2)A)$ 求比率偏导。取 $\rho=1.3$，正优势 $A=1$ 选常数分支，导数为 0，负优势 $A=-1$ 选原分支，导数为 $-1$。取 $\rho=0.7$，对应导数为 $+1$ 和 0。只有正优势上越界或负优势下越界才出现平台。CISPO 将裁剪后的比率作为停止梯度的权重，仍可通过对数概率求导。
+对式 `(13-5)` 不含 KL 的 $\min(\rho A,\operatorname{clip}(\rho,0.8,1.2)A)$ 求 $\rho$ 偏导：$\rho=1.3$ 时 $A=1$ 落入常数分支导数为 `0`、$A=-1$ 导数为 `-1`；$\rho=0.7$ 时导数依次为 `+1` 与 `0`，仅正优势上越界或负优势下越界出现零梯度平台，而 CISPO 将裁剪比率停止梯度后仍对 $\ln\pi_\theta$ 求导。此外，**DAPO**（§2.3 式 `(8)`）与 **CISPO**（§3.1 式 `(4)`）在长思维链 RLVR 中均显式移除参考 KL 项（令 $\beta_{\mathrm{KL}} = 0$），因长程推理策略需显著偏离初始 $\pi_{\mathrm{ref}}$，保留 KL 会束缚探索并多耗一次参考前向。**音频迁移边界**：$\beta_{\mathrm{KL}} = 0$ 适用于有客观验证器把关的 Thinker 推理或转写；开放式语音生成（Talker）若缺独立韵律与音质护栏，仍须保留温和 $\beta_{\mathrm{KL}} > 0$（§13.2.1 `E13-02`）以防机械拖腔与音色漂移。
 
 ![图158 GRPO、DAPO、SAPO 与 CISPO 梯度门控曲线及 Dr. GRPO 消除长错句惩罚稀释对比](../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png)
 
@@ -722,6 +722,15 @@ Step-Audio-R1 消融同时表明，严格检查 `<think>...</think>` 结构的�
 | **`Amphion` / `CosyVoice`** | 语音/音乐生成、神经编解码器与 `Emilia-Pipe` 清洗工具链 | 野生音频六阶段清洗、流匹配 TTS、DiffRO 后训练 | 建设 TTS 语料库与可微 token 奖励对齐首选 |
 | **`SLAM-LLM` / `ESPnet` / `LLaMA-Factory`** | 学术模块化 SpeechLM 套件与低门槛 YAML 单卡微调 | 编码器+适配器快速消融、单卡 LoRA/QLoRA/DPO | 中小算力科研复现与单卡音色原型验证 |
 
+<a id="omni-mini-8b"></a>
+
+> **🔧 Omni-Mini 零 GPU 贯通站 8b / 9（Day 12 进阶 · GRPO 组相对优势防零方差与 DuplexPO 关键窗掩码）**
+> 承接 [站 8a](12_multimodal-sft-and-preference.md#omni-mini-8a)，配合浏览器 [Lab 05](../assets/readme/lab/lab05_grpo_diffro_alignment.html) 观察全平局零方差坍塌与低温直通方差，动手实现总体标准差 `GRPO` 组优势与 `DuplexPO` 时间窗梯度手术（代码包 `ch10`）。
+>
+> - **一键核验参考解**：`python3 -m codes.chapters.ch10.chapter10_experiments --exercise E13-01` 与 `--exercise E13-05`
+> - **零泄露动手填空**：补全 `codes/chapters/ch10/student/stubs.py` 中的 `todo_e10_11_grpo_group_advantage`（锁定 `ddof=0` 与 `k_3(\rho_{\mathrm{ref}})` 非负惩罚），运行 `--mode student --check-student`。
+> - **下一站衔接**：模型训好对齐后，前往 [第 14 章 · 站 9a](14_streaming-serving-edge.md#omni-mini-9a) 核算帧移流式 `RTF` 与异构量化部署预算。
+
 ---
 
 <a name="sec-13-4"></a>
@@ -784,7 +793,7 @@ Step-Audio-R1 消融同时表明，严格检查 `<think>...</think>` 结构的�
 <summary>💡 提示</summary>
 
 1. **只数真正被截断的方向**：正优势（$\hat{A}_j > 0$）只在 $\rho > 1+\varepsilon$ 时触发上裁剪；负优势（$\hat{A}_j < 0$）只在 $\rho < 1-\varepsilon$ 时触发下裁剪。
-2. **Schulman $k_3$ 比值方向**：注意式 `(13-5)` 中 $r = \pi_{\mathrm{ref}} / \pi_\theta = \exp(\ln\pi_{\mathrm{ref}} - \ln\pi_\theta)$，不是 $\pi_\theta / \pi_{\mathrm{ref}}$。
+2. **Schulman $k_3$ 比值方向**：注意式 `(13-5)` 中 $\rho_{\mathrm{ref}} = \pi_{\mathrm{ref}} / \pi_\theta = \exp(\ln\pi_{\mathrm{ref}} - \ln\pi_\theta)$，不是 $\pi_\theta / \pi_{\mathrm{ref}}$。
 
 </details>
 

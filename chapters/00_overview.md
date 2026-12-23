@@ -150,6 +150,17 @@
 - **第 4～5 周（全双工、后训练、部署与评测安全）**：按物理顺读依次精读[第 9 章（五态全双工与端点/打断物理量）](09_full-duplex-dialogue.md) → [第 10 章（Voice Agent 系统工程）](10_voice-agent-engineering.md) → [第 11 章（数据治理与多模态预训练）](11_data-engineering-and-multimodal-pretraining.md) → [第 12 章（多模态防遗忘 SFT 与离线偏好）](12_multimodal-sft-and-preference.md) → [第 13 章（在线音频 RL 与 DuplexPO）](13_audio-reinforcement-learning.md) → [第 14～16 章（流式部署、评测红线与安全门禁）](14_streaming-serving-edge.md)，并联动研读[第 3 章 §3.3.4（中文声调）](03_neural-codecs-tokenizers.md#sec-3-3-4)、[第 4 章 §4.2.5（语码转换）](04_asr-translation-speaker.md#sec-4-2-5)与[§4.3（同声传译）](04_asr-translation-speaker.md#sec-4-3)。
 - **第 6 周（实战闭环）**：配合[附录 A/B](21_appendix-symbols-math.md) 巩固排障，按 [HB-07 毕业实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)上线实时 WebRTC Voice Agent 与全模态 LoRA（首遍跳过附录 C）。
 
+<a id="omni-mini-14d"></a>
+
+> **🚀 零基础 14 天零 GPU 快速通关课表与 9 站 `Omni-Mini` 造物贯通线**（适合希望两周内用纯 CPU/NumPy 亲手串起完整语音智能体主干的初学者，首遍自动跳过折叠推导与 `[★★]` 选读节）：
+>
+> - **Day 1–2（信号尺子与问题版图）**：`Overview` → `Quickstart` → [第 0 章 · 站 1a](00_math-foundations.md#omni-mini-1a)（PCM 量化与因果注意力）→ [第 1 章](01_problem-definition.md)（速率墙与反讽坍塌）。
+> - **Day 3–4（听觉前端与离散码本）**：[第 2 章 · 站 1b](02_acoustic-frontends-ssl.md#omni-mini-1b)（卷积感受野与降采样）→ [第 3 章 · 站 2](03_neural-codecs-tokenizers.md#omni-mini-2)（RVQ 码本与 `Lab 01`）。
+> - **Day 5–7（先单流听说，后双脑合流）**：[第 4 章 · 站 3](04_asr-translation-speaker.md#omni-mini-3)（单流 CTC 听写）→ [第 5 章 · 站 4](05_tts-speech-generation.md#omni-mini-4)（1D OT-CFM 发声与 `Lab 03`）→ [第 6 章 · 站 5](06_multistream-omni-architectures.md#omni-mini-5)（Delay Pattern / 3D TMRoPE 与 `Lab 02`）。
+> - **Day 8–10（声学推理、全双工与端到端 Agent 里程碑）**：第 7–8 章核心节（`TSR` 与 `ITU-R BT.1359`）→ [第 9 章 · 站 6](09_full-duplex-dialogue.md#omni-mini-6)（五态全双工与 `Lab 04`）→ [第 10 章 · 站 7](10_voice-agent-engineering.md#omni-mini-7)（`played_ms` 幻影回滚 + **直通 `HB-07 Stage A` 6 脚本闭环**）。
+> - **Day 11–12（数据清洗、防遗忘微调与音频 RL）**：第 11 章清洗漏斗 → [第 12 章 · 站 8a](12_multimodal-sft-and-preference.md#omni-mini-8a)（语音税回放膝点与 DPO）→ [第 13 章 · 站 8b](13_audio-reinforcement-learning.md#omni-mini-8b)（`§13.1–13.2.1` GRPO 直觉与 `Lab 05`）。
+> - **Day 13–14（流式量化部署与上线合规签收）**：[第 14 章 · 站 9a](14_streaming-serving-edge.md#omni-mini-9a)（帧移 RTF、异构量化与 `Lab 06`）→ [第 15 章 · 站 9b](15_evaluation-benchmarks-selection.md#omni-mini-9b)（四条评测红线与四层商用许可签收）+ 第 16 章安全护栏与[附录 B](22_appendix-guide.md)排障树。
+
 ### Track C · DSP / LLM 双背景直通（2～4 周）
 
 - **如果你来自语音 DSP / 麦克风阵列背景**：扫读第 0 章采样与 STFT/Mel（§0.1.1–0.1.2、§0.2.1–0.2.2），精读卷积、注意力与 RoPE（§0.2.3～0.2.5）；主干直攻第 3、5、6、9～14 章，再读[第 18 章](18_spatial-array-enhancement-bridge.md)无缝衔接《麦克风阵列信号处理》，最后用 [HB-07](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)落地。
@@ -158,7 +169,7 @@
 ### Track D · 前沿深研与毕业实战（10～14 周）
 
 - **主干夯实**：完整走完 Track B 全量内容与零 GPU 核复算，展开第 0 章全部推导抽屉并补齐各章标注 `[★★]` 的进阶推导小节。
-- **高阶数学与五大专题**：逐节研读[附录 C 关卡 3](23_appendix-advanced-math.md) 全部六大工具箱，依次深潜[第 17～20 章](18_spatial-array-enhancement-bridge.md)四大前沿扩展专题。
+- **高阶数学与四大专题**：逐节研读[附录 C 关卡 3](23_appendix-advanced-math.md) 全部六大工具箱，依次深潜[第 17～20 章](17_continuous-and-diffusion-audio-lm.md)四大前沿扩展专题。
 - **工程复现**：结合全部 [8 篇源码与实战手册](../codes/chapters/ch00/research/README.md)与上游仓库快照，完成多卡训练、流式引擎剖析与全栈生产级故障排查。
 
 ---

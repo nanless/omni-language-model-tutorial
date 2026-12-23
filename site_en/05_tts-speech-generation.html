@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="27f552c2a9c7">
+<meta name="tutorial-source-digest" content="f28e90476263">
 <title>Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1029,7 +1029,7 @@ window.MathJax = {
 <details class="tutorial-disclosure">
 <summary>📚 Extended Reading: Pure Discrete-Codec AR Model Catalog & License Notes (click to expand)</summary>
 <ul>
-<li><strong>Pure Discrete-Codec Autoregressive (Pure Codec AR)</strong>: An LLM predicts discrete audio tokens directly from text and a causal decoder reconstructs waveforms without iterative flow matching, fitting standard LLM serving stacks. Flagships include <strong>Llasa</strong> (<code>2502.04128</code>), <strong>Orpheus-TTS</strong>, <strong>Fish Audio S1 / S2 / Drama 3</strong> (<code>2411.01156</code>, <code>2603.08823</code>, <code>2610.18010</code>, dual-AR discrete codes), <strong>Kyutai DSM-TTS</strong> (<code>arXiv:2509.08753</code>, delayed streams over Mimi), <strong>StepAudio 3 Gen</strong> (<code>arXiv:2609.12945</code>, discrete AR over RVQ tokens), and <strong>Higgs Audio v2 / v3</strong> (Boson AI 5.8B DualFFN and ~4B 8-RVQ backbones); per-model rates, scores, and licenses are summarized in Route A below. Edge options include <strong>Zyphra Zonos-v0.1</strong> (1.6B Transformer/Mamba, Apache-2.0; isolate GPLv3 <code>espeak-ng</code>) and <strong>NeuTTS</strong> (0.5B Qwen2 + 50 Hz FSQ <code>NeuCodec</code>; <code>Air</code> Apache-2.0 vs. <code>Nano/2E</code> <code>&lt;$5M</code> revenue cap <code>L22</code>).</li>
+<li><strong>Pure Discrete-Codec Autoregressive (Pure Codec AR) Lineage</strong>: Flagships include <strong>Llasa</strong> (<code>2502.04128</code>), <strong>Orpheus-TTS</strong>, <strong>Fish Audio S1 / S2 / Drama 3</strong> (<code>2411.01156</code>, <code>2603.08823</code>, <code>2610.18010</code>, dual-AR discrete codes), <strong>Kyutai DSM-TTS</strong> (<code>arXiv:2509.08753</code>, delayed streams over Mimi), <strong>StepAudio 3 Gen</strong> (<code>arXiv:2609.12945</code>, discrete AR over RVQ tokens), and <strong>Higgs Audio v2 / v3</strong> (Boson AI 5.8B DualFFN and ~4B 8-RVQ backbones); per-model rates, scores, and licenses are summarized in Route A below. Edge options include <strong>Zyphra Zonos-v0.1</strong> (1.6B Transformer/Mamba, Apache-2.0; isolate GPLv3 <code>espeak-ng</code>) and <strong>NeuTTS</strong> (0.5B Qwen2 + 50 Hz FSQ <code>NeuCodec</code>; <code>Air</code> Apache-2.0 vs. <code>Nano/2E</code> <code>&lt;$5M</code> revenue cap <code>L22</code>).</li>
 </ul>
 </details>
 <ul>
@@ -1741,7 +1741,7 @@ After : Pricing summary. As of December seventh, twenty twenty-six, Qwen3-TTS ve
 <details class="tutorial-disclosure">
 <summary>📚 Extended Reading: Zero-Shot Voice Conversion (VC) Catalog & License Warning (click to expand)</summary>
 <ul>
-<li><strong>Zero-shot Voice Conversion (VC)</strong>: preserves source content and prosody while replacing timbre. <strong>FreeVC</strong> (<code>arXiv:2210.15418</code>) strips source timbre via a WavLM bottleneck and spectrogram resizing; <strong>kNN-VC</strong> (Baas et al., <code>arXiv:2305.18975</code>, MIT) provides a minimalist training-free baseline replacing each WavLM Layer-6 frame with the mean of its $k$ nearest target frames before HiFi-GAN; <strong>OpenVoice</strong> (<code>arXiv:2312.01479</code>) decouples an invertible tone-color converter for cross-lingual conversion; and <strong>Vevo / Vevo2</strong> (<code>arXiv:2502.07243</code>, <code>arXiv:2508.16332</code>) unify accent, style, speech, and singing imitation via self-supervised bottlenecks. <strong>Seed-VC</strong> (Liu, <code>arXiv:2411.09943</code>) pairs Diffusion Transformers with conditional flow matching for low-latency speech and singing VC—<strong>critical commercial warning (<code>L23</code>)</strong>: <code>Plachtaa/seed-vc</code> uses <strong><code>GPL-3.0</code> strong copyleft</strong>. For proprietary deployments, review the obligations for the chosen linking and distribution methods. Evaluate process isolation or an alternative component separately.</li>
+<li><strong>Zero-shot Voice Conversion (VC) Lineage</strong>: <strong>FreeVC</strong> (<code>arXiv:2210.15418</code>) strips source timbre via a WavLM bottleneck and spectrogram resizing; <strong>kNN-VC</strong> (Baas et al., <code>arXiv:2305.18975</code>, MIT) provides a minimalist training-free baseline replacing each WavLM Layer-6 frame with the mean of its $k$ nearest target frames before HiFi-GAN; <strong>OpenVoice</strong> (<code>arXiv:2312.01479</code>) decouples an invertible tone-color converter for cross-lingual conversion; and <strong>Vevo / Vevo2</strong> (<code>arXiv:2502.07243</code>, <code>arXiv:2508.16332</code>) unify accent, style, speech, and singing imitation via self-supervised bottlenecks. <strong>Seed-VC</strong> (Liu, <code>arXiv:2411.09943</code>) pairs Diffusion Transformers with conditional flow matching for low-latency speech and singing VC—<strong>critical commercial warning (<code>L23</code>)</strong>: <code>Plachtaa/seed-vc</code> uses <strong><code>GPL-3.0</code> strong copyleft</strong>. For proprietary deployments, review the obligations for the chosen linking and distribution methods. Evaluate process isolation or an alternative component separately.</li>
 </ul>
 </details>
 <ul>
@@ -1814,6 +1814,16 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <h3 id="sec-5-4-5">5.4.5 Failure Boundary</h3>
 <blockquote>
 <p><strong>Failure Boundary</strong>: Attribute factorization without adversarial or mutual-information penalties still leaks speaker timbre during cross-gender or extreme-emotion transfer. Multi-speaker podcast synthesis drifts in speaker identity beyond $10\text{–}15$ minutes without long-context anchors. Meanwhile, segmentation-free <code>GOP-SF</code> can reduce sensitivity to boundary shifts at a cost linear in vocabulary size $|\mathcal{V}|$ per slot, requiring Top-$K$ competitor pruning or lattice reuse on long utterances to meet interactive latency budgets.</p>
+</blockquote>
+<p><a id="omni-mini-4"></a></p>
+<blockquote>
+<p><strong>🔧 Omni-Mini Zero-GPU Station 4 / 9 (Day 6 · Single-Stream Speaking: 1D OT-CFM &amp; Sway ODE Grid)</strong>
+Building on <a href="04_asr-translation-speaker.html#omni-mini-3">Station 3</a>, explore straight-line flow fields in <a href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">Browser Lab 03</a>, then implement non-uniform Sway ODE step grids and autoregressive loop guards (<code>ch06</code>).</p>
+<ul>
+<li><strong>Verify reference oracle</strong>: <code>python3 -m codes.chapters.ch06.chapter06_experiments --exercise E05-07</code></li>
+<li><strong>Zero-leakage student workspace</strong>: Complete <code>todo_e06_01_entropy_loop_guard</code> and <code>todo_e06_07_sway_grid</code> in <code>codes/chapters/ch06/student/stubs.py</code>, then validate with <code>--mode student --check-student</code>.</li>
+<li><strong>Next stop</strong>: With single-stream listening and speaking in hand, advance to <a href="06_multistream-omni-architectures.html#omni-mini-5">Chapter 6 · Station 5</a> to fuse text and multi-codebook audio.</li>
+</ul>
 </blockquote>
 <hr />
 <h2 id="sec-5-5">5.5 TTS Failure Modes, Reward Signal Interfaces (Zero RL Derivation), and 18 Exercises (E05-01 to E05-18)</h2>
@@ -2496,7 +2506,7 @@ Details at https://example.com/docs/tts.
     <nav class="pager" aria-label="Chapter Pagination"><a href="04_asr-translation-speaker.html">← Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>27f552c2a9c7</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f28e90476263</code></div>
     </footer>
   </main>
   </div>

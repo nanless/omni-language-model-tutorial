@@ -42,14 +42,14 @@ except ImportError:
 def todo_e09_02_emilia_funnel(
     clips: Sequence[dict[str, Any]],
     *,
-    max_clipping_pct: float = 0.10,
-    min_sep_snr_db: float = 2.0,
-    max_diar_overlap: float = 0.20,
-    min_dur_s: float = 3.0,
-    max_dur_s: float = 30.0,
-    dnsmos_threshold: float = 3.0,
-    snr_threshold_db: float = 10.0,
-    max_wer: float = 0.25,
+    max_clipping_pct: float,
+    min_sep_snr_db: float,
+    max_diar_overlap: float,
+    min_dur_s: float,
+    max_dur_s: float,
+    dnsmos_threshold: float,
+    snr_threshold_db: float,
+    max_wer: float,
 ) -> dict[str, Any]:
     """Run the Emilia S1-S6 multiplicative cleaning funnel on a batch of clip dicts.
 

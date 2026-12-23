@@ -769,6 +769,15 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 
 > **听辨提示**。两人发声区间的交集从 0.92 s 延伸到 1.62 s。A 在 1.10～1.14 s 停顿，B 在 1.40～1.44 s 停顿，故两人同时发声共约 0.62 s。在这些双讲帧上，每帧只允许一个说话人标签的系统必然漏掉一人。
 
+<a id="omni-mini-3"></a>
+
+> **🔧 Omni-Mini 零 GPU 贯通站 3 / 9（Day 5 · 单流听写：CTC 前缀边缘概率与编辑距离）**
+> 承接 [站 2](03_neural-codecs-tokenizers.md#omni-mini-2)，本站用纯 NumPy 打通“帧级声学后验 → 去空白折叠文本”的单流识别闭环（内部代码包冻结为 `ch05`，CLI 原生支持 `E04-*` 题号）。
+>
+> - **一键核验参考解**：`python3 -m codes.chapters.ch05.chapter05_experiments --exercise E04-02`
+> - **零泄露动手填空**：在 `codes/chapters/ch05/student/stubs.py` 中完成 `todo_e05_02_ctc_prefix_marginal`，运行 `--mode student --check-student` 验证先折叠重复再删 blank 的精确概率。
+> - **下一站衔接**：打通“单流怎么听”后，前往 [第 5 章 · 站 4](05_tts-speech-generation.md#omni-mini-4) 构建“单流怎么说（1D OT-CFM 流匹配发声）”。
+
 ---
 
 <a name="sec-4-5"></a>

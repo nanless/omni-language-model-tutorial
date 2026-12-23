@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7161dc32834f">
+<meta name="tutorial-source-digest" content="c5f6cb1d46d7">
 <title>第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1791,6 +1791,20 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
 <li><strong>核对 Qwen2.5-Omni 滑窗 DiT 的时钟</strong>：首块需等 <code>24</code> 帧当前块加 <code>24</code> 帧前瞻块（共 48 帧）。HF DiT 实现通过 <code>repeats=2</code> 将 $25\ \mathrm{Hz}$ Talker token 展开为 <strong>$50\ \mathrm{Hz}$</strong> 梅尔帧，48 帧窗口严格对应 $48 \times 20 = 960\ \mathrm{ms}$ 缓冲，加上约 $80\ \mathrm{ms}$ ODE 计算后首包合计约 <strong><code>1,040 ms</code></strong>，大窗前瞻仍把延迟推至秒级。</li>
 <li><strong>再看右图 (b) 的算力斜率对比</strong>：底部绿色点划线（单步因果卷积 Code2Wav / Mimi）无视 ODE 步数，算力恒定为 <strong><code>1×</code></strong>；滑窗 DiT 则按“固定 <code>0.55×</code> BigVGAN 声码开销 + 逐 step ODE 开销”累加，在默认 10 步 Euler 竖虚线处，带 CFG 达 $0.55 + 1.65 \times 10 = \mathbf{17.05\times}$（红实线，图面标约 <code>17×</code>），单路无 CFG 亦达 $0.55 + 0.85 \times 10 = \mathbf{9.05\times}$。</li>
 </ol>
+<blockquote>
+<p><strong>⚠️ 多麦克风远场相位坍塌前向警示（单声道 Codec → 第 18 章空间阵列桥接）</strong>
+本章所有离散神经编解码器（EnCodec、DAC、Mimi、Qwen-TTS-Tokenizer）均为<strong>单声道幅度/感知重构</strong>设计：若在多麦克风波束形成之前对各通道独立运行 RVQ 量化与声码器，逐通道独立相位抖动会彻底摧毁通道间相位差与一阶全景声（FOA）有功声强矢量（详见 <a href="18_spatial-array-enhancement-bridge.html#sec-18-2">第 18 章 §18.2 与图 70</a>）。多麦远场硬件务必遵循“先线性波束形成 + 观测回混，后入单声道神经编码器”的物理顺序。</p>
+</blockquote>
+<p><a id="omni-mini-2"></a></p>
+<blockquote>
+<p><strong>🔧 Omni-Mini 零 GPU 贯通站 2 / 9（Day 4 · 残差矢量量化 RVQ 与码率账本）</strong>
+承接 <a href="02_acoustic-frontends-ssl.html#omni-mini-1b">站 1b</a>，先在免安装浏览器实验室 <a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 01</a> 试听码本深度对音色的影响，再亲手实现多层残差量化循环与比特率核算。</p>
+<ul>
+<li><strong>一键核验参考解</strong>：<code>python3 -m codes.chapters.ch03.chapter03_experiments --exercise E03-08</code> 与 <code>--exercise E03-11</code></li>
+<li><strong>零泄露动手填空</strong>：补全 <code>codes/chapters/ch03/student/stubs.py</code> 中的 <code>todo_e03_08_rvq_loop</code> 与 <code>todo_e03_11_codec_bitrate_bps</code>，执行 <code>--mode student --check-student</code>。</li>
+<li><strong>下一站衔接</strong>：有了离散声学 token 后，前往 <a href="04_asr-translation-speaker.html#omni-mini-3">第 4 章 · 站 3</a> 打通单流“怎么听（CTC 听写）”。</li>
+</ul>
+</blockquote>
 <hr />
 <h2 id="sec-3-6-2">3.6 失效边界、编解码器选型与 20 道练习（E03-01 ～ E03-20）</h2>
 <h3 id="sec-3-6-1">3.6.1 域外伪影探针与全章失效边界总账</h3>
@@ -2402,7 +2416,7 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
     <nav class="pager" aria-label="章节翻页"><a href="02_acoustic-frontends-ssl.html">← 第 2 章 · 听觉前端、自监督编码器与跨模态投影</a><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7161dc32834f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c5f6cb1d46d7</code></div>
     </footer>
   </main>
   </div>

@@ -769,6 +769,18 @@ Before reading Figure 19(b), lock in two recurring diffusion terms: **NFE (Numbe
 2. **Check Qwen2.5-Omni sliding-window DiT's clock**: Its first window waits for `24` current frames + `24` lookahead frames (48 frames total). In the HF DiT implementation, `repeats=2` expands the upstream $25\ \mathrm{Hz}$ Talker tokens into **$50\ \mathrm{Hz}$** mel frames (two frames per token), while `block_size` uses the config default of 24 and counts this 48-frame window. On the $50\ \mathrm{Hz}$ acoustic clock, $48 \times 20 = 960\ \mathrm{ms}$ of buffering plus ~$80\ \mathrm{ms}$ of ODE compute gives **`1,040 ms`**; there is no second $25\ \mathrm{Hz}$ clock. Large lookahead blocks still push onset into the second range.
 3. **Compare compute slopes in panel (b)**: Bottom green dash-dot single-step causal conv (Code2Wav / Mimi) stays constant at **`1×`** regardless of NFE, whereas sliding-window DiT sums a fixed `0.55×` BigVGAN vocoding cost plus per-step ODE cost—reaching $0.55 + 1.65 \times 10 = \mathbf{17.05\times}$ with CFG at the default 10-step Euler line (red solid, annotated `~17×`) and $0.55 + 0.85 \times 10 = \mathbf{9.05\times}$ even without CFG.
 
+> **⚠️ Multi-Microphone Far-Field Phase-Collapse Warning (Mono Codecs → Ch. 18 Spatial Array Bridge)**
+> Every discrete neural codec in this chapter (EnCodec, DAC, Mimi, Qwen-TTS-Tokenizer) optimizes **monaural perceptual reconstruction**: running RVQ and neural vocoding independently per microphone channel before beamforming injects uncorrelated phase jitter that destroys inter-channel phase differences and First-Order Ambisonics (FOA) active intensity vectors (see [Chapter 18 §18.2 & Figure 70](18_spatial-array-enhancement-bridge.md#sec-18-2)). Always run linear beamforming and observation adding upstream of single-channel neural tokenization.
+
+<a id="omni-mini-2"></a>
+
+> **🔧 Omni-Mini Zero-GPU Station 2 / 9 (Day 4 · Residual Vector Quantization & Bitrate Ledger)**
+> Building on [Station 1b](02_acoustic-frontends-ssl.md#omni-mini-1b), audition codebook depth in [Browser Lab 01](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), then code the multi-stage RVQ residual loop and exact bitrate formula.
+>
+> - **Verify reference oracle**: `python3 -m codes.chapters.ch03.chapter03_experiments --exercise E03-08` and `--exercise E03-11`
+> - **Zero-leakage student workspace**: Implement `todo_e03_08_rvq_loop` and `todo_e03_11_codec_bitrate_bps` in `codes/chapters/ch03/student/stubs.py`, then run `--mode student --check-student`.
+> - **Next stop**: Proceed to [Chapter 4 · Station 3](04_asr-translation-speaker.md#omni-mini-3) to master single-stream listening via CTC decoding.
+
 ---
 
 <a name="sec-3-6"></a>

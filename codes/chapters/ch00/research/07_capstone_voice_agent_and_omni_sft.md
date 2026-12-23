@@ -89,7 +89,7 @@
 ```bash
 mkdir -p ~/omni-capstone/ws1 && cd ~/omni-capstone/ws1
 uv venv --python 3.11 .venv && source .venv/bin/activate
-uv pip install "pipecat-ai[daily,silero,local-smart-turn-v3,deepgram,openai,cartesia]==0.0.68" \
+uv pip install "pipecat-ai[daily,silero,local-smart-turn,deepgram,openai,cartesia]==1.18.0" \
   "mcp==1.27.0" "onnxruntime==1.21.1" "numpy==2.2.4" "soundfile==0.13.1" \
   "opentelemetry-sdk==1.33.1" "python-dotenv==1.1.0" "pytest==8.3.5" "pytest-asyncio==0.26.0"
 
@@ -137,10 +137,10 @@ from mcp.client.streamable_http import streamable_http_client
 from pipecat.audio.turn.smart_turn.local_smart_turn_v3 import LocalSmartTurnAnalyzerV3
 from pipecat.audio.vad.silero import SileroVADAnalyzer
 from pipecat.audio.vad.vad_analyzer import VADParams
-from pipecat.frames.frames import Frame, StartInterruptionFrame, TTSSpeakFrame
+from pipecat.frames.frames import Frame, InterruptionFrame, TTSSpeakFrame
 from pipecat.pipeline.pipeline import Pipeline
-from pipecat.pipeline.runner import PipelineRunner
-from pipecat.pipeline.task import PipelineParams, PipelineTask
+from pipecat.pipeline.worker import PipelineParams, PipelineWorker
+from pipecat.workers.runner import WorkerRunner
 from pipecat.processors.aggregators.llm_context import LLMContext
 from pipecat.processors.aggregators.llm_response_universal import (
     LLMContextAggregatorPair,
@@ -181,7 +181,7 @@ class NonBlockingMCPBridge:
         self.url = url
         self.fence = fence
         self.rollback = rollback
-        self.task: PipelineTask | None = None
+        self.worker: PipelineWorker | None = None
 
     def on_user_barge_in(self, played_ms: int | None = None, *, item_id: str | None = None) -> tuple[int, dict[str, Any] | None]:
         """Truncate unspoken phantom text at played_ms and invalidate in-flight MCP replies."""
@@ -210,10 +210,10 @@ class NonBlockingMCPBridge:
         await asyncio.sleep(0.35)
         filler = "Checking now."
         while not tool_task.done() and call_gen == self.fence.gen:
-            if self.task is not None:
+            if self.worker is not None:
                 frame = TTSSpeakFrame(filler)
                 frame.filler_generation = call_gen
-                await self.task.queue_frame(frame)
+                await self.worker.queue_frame(frame)
             filler = "Still fetching."
             await asyncio.sleep(3.0)
 
@@ -247,7 +247,7 @@ class NonBlockingMCPBridge:
 
 
 class BargeInFenceProcessor(FrameProcessor):
-    """Wires StartInterruptionFrame directly into PhantomRollbackController and LLMContext."""
+    """Wires InterruptionFrame directly into PhantomRollbackController and LLMContext."""
 
     def __init__(
         self,
@@ -295,7 +295,7 @@ class BargeInFenceProcessor(FrameProcessor):
                 logging.warning("Missing or duplicate playback ID; cannot bind this turn")
             else:
                 self.rollback.start_turn(turn_id, frame.text, total_ms=est_ms)
-        elif isinstance(frame, StartInterruptionFrame):
+        elif isinstance(frame, InterruptionFrame):
             item_id = getattr(frame, "item_id", None)
             played_ms = getattr(frame, "played_ms", None)
             targets = [m for m in self.context.messages
@@ -324,15 +324,20 @@ async def main() -> None:
         DailyParams(
             audio_in_enabled=True,
             audio_out_enabled=True,
-            vad_analyzer=SileroVADAnalyzer(params=VADParams(stop_secs=0.2)),
         ),
     )
     # Swap STT + LLM + TTS with OpenAIRealtimeBetaLLMService for Native S2S.
     llm = OpenAILLMService(api_key=os.environ["OPENAI_API_KEY"], model="gpt-4o-mini")
     llm.register_function("lookup_order_status", bridge.handle_tool)
     context = LLMContext(messages=[{"role": "system", "content": STATIC_PROMPT}])
-    strategies = UserTurnStrategies(stop=[TurnAnalyzerUserTurnStopStrategy(LocalSmartTurnAnalyzerV3())])
-    agg = LLMContextAggregatorPair(context, user_params=LLMUserAggregatorParams(strategies=strategies))
+    strategies = UserTurnStrategies(
+        stop=[TurnAnalyzerUserTurnStopStrategy(turn_analyzer=LocalSmartTurnAnalyzerV3())]
+    )
+    user_params = LLMUserAggregatorParams(
+        user_turn_strategies=strategies,
+        vad_analyzer=SileroVADAnalyzer(params=VADParams(stop_secs=0.2)),
+    )
+    agg = LLMContextAggregatorPair(context, user_params=user_params)
     pipeline = Pipeline(
         [
             transport.input(),
@@ -348,16 +353,16 @@ async def main() -> None:
             agg.assistant(),
         ]
     )
-    task = PipelineTask(pipeline, PipelineParams(allow_interruptions=True, enable_metrics=True))
-    bridge.task = task
-    await PipelineRunner().run(task)
+    worker = PipelineWorker(pipeline, params=PipelineParams(enable_metrics=True))
+    bridge.worker = worker
+    await WorkerRunner().run(worker)
 
 
 if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-> **Pipecat 帧流适配与时间戳截断说明**：在上方 `main()` 拓扑中，`BargeInFenceProcessor` 位于 `llm` 上游，因此可第一时间拦截 `StartInterruptionFrame` 与入队垫话，但看不到 `llm` 下游流式吐出的 `LLMTextFrame` 回复分片，且 `agg.assistant()` 位于 `transport.output()` 之后。生产落地须在 `llm` 与 TTS 之间挂载下游回复组装拦截器，把分片聚合为带唯一 `item_id` 的整轮记录后再登记回滚；同时优先采用 TTS 返回的词级时间戳，而非简单按字符数比例估算，避免中英混说或语速波动导致截断漂移。
+> **Pipecat 帧流适配与时间戳截断说明**：在上方 `main()` 拓扑中，`BargeInFenceProcessor` 位于 `llm` 上游，因此可第一时间拦截 `InterruptionFrame` 与入队垫话，但看不到 `llm` 下游流式吐出的 `LLMTextFrame` 回复分片，且 `agg.assistant()` 位于 `transport.output()` 之后。生产落地须在 `llm` 与 TTS 之间挂载下游回复组装拦截器，把分片聚合为带唯一 `item_id` 的整轮记录后再登记回滚；同时优先采用 TTS 返回的词级时间戳，而非简单按字符数比例估算，避免中英混说或语速波动导致截断漂移。
 
 ### 2.3 幻影上下文回滚与客户端 AEC / 打断闭环（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 

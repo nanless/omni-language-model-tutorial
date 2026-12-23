@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7161dc32834f">
+<meta name="tutorial-source-digest" content="c5f6cb1d46d7">
 <title>第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1404,6 +1404,42 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <li>纵轴 $\pm 0.36$ 紧贴量化死区边缘，稍遇扰动就被拍扁到 <code>0</code> 甚至反号，情绪判别立刻崩塌。</li>
 </ul>
 <p>实验 <code>E14-08</code> 在 32 维隐空间复现了这一分叉：6-bit 下词义准确率维持 <code>100.0%</code>（降幅 <code>0.0 pp</code>），情感准确率下跌 <strong><code>-3.6 pp</code></strong>；把玩具步长继续推到 4-bit（超出论文 6/7-bit 的实验范围，仅作敏感性外推），情感降幅扩大到 <strong><code>-34.0 pp</code></strong>。因此按本书<strong>音频评测红线 #4</strong>，验收量化后的语音/全模态 LLM 时，除了核查 ASR WER 与翻译 chrF，必须加跑情感、讽刺语调与声调辨别探针。</p>
+<p><strong>现代正交旋转消群值直觉（QuaRot 与 SpinQuant）</strong>：要在 LLM 骨干上把激活与权重同时压进 4-bit（<code>W4A4KV4</code>），首要障碍是少数固定通道长期携带数十倍于均值的激活离群尖峰，直接撑爆整块对称量化步长。将对角 RMSNorm 缩放吸收进相邻线性层后，任意满足 $\mathbf{Q}\mathbf{Q}^\top = \mathbf{I}$ 的正交矩阵都保持内积严格不变：</p>
+<p>$$(\mathbf{X}\mathbf{Q}^\top)(\mathbf{Q}\mathbf{W}) = \mathbf{X}\mathbf{W}, \qquad \mathbf{H}_2 = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$$</p>
+<p>拿一组 $2\times 2$ Walsh–Hadamard 旋转即可手算看清消峰机理：设单通道离群激活 $\mathbf{x} = [10.0,\ 0.2]$，原始峰值 $\|\mathbf{x}\|_\infty = 10.0$ 会迫使量化步长放大，微弱分量 $0.2$ 直接跌入零死区；右乘 $\mathbf{H}_2$ 后变为 $\mathbf{x}\mathbf{H}_2 = \frac{1}{\sqrt{2}}[10.2,\ 9.8] \approx [7.212,\ 6.930]$，单点尖峰被均匀摊平到全部通道，最大幅值立降约 $\sqrt{2}$ 倍，推广至 $d$ 维仅需 $\mathcal{O}(d\log_2 d)$ 快速 Walsh–Hadamard 变换。</p>
+<p><strong>QuaRot</strong>（Ashkboos 等，NeurIPS 2024，<code>arXiv:2404.00456v2</code>）将随机符号 Hadamard 旋转离线融合进残差流权重，每层仅保留 $1.5$ 次在线变换（含 RoPE 之后的注意力 $Q/K$ 头内旋转），在零保留离群通道下实现 Llama-2-70B <code>W4A4KV4</code>（WikiText-2 困惑度 <code>3.32 → 3.79</code>，6 项零样本准确率 <code>77.07% → 75.98%</code>）。</p>
+<p><strong>SpinQuant</strong>（Liu 等，ICLR 2025，<code>arXiv:2405.16406v4</code>）进一步指出随机 Hadamard 旋转在 <code>W4A4</code> 下仍有最高 <code>6～13</code> 个百分点的随机种子波动，转而在 Stiefel 流形上用 Cayley SGD 学习可离线合并的旋转阵 $(\mathbf{R}_1, \mathbf{R}_2)$，仅把无法合并的在线 $(\mathbf{R}_3, \mathbf{R}_4)$ 留给快速 Hadamard 变换，将 Mistral-7B <code>W4A4KV4</code> 的 8 任务均分从随机 Hadamard 的 <code>52.4%</code> 拉升至 <strong><code>68.6%</code></strong>。但对全模态音频骨干而言，旋转只能削平大离群通道、防止词义崩溃，却无法改变 4-bit 粗网格对微弱副语言方向的量化噪声——上线前仍须执行红线 #4 三探针验收。</p>
+<p><strong>长音频流式 KV 缓存的非对称 2-bit 压缩（KIVI）</strong>：当分钟级语音或多轮全双工对话令 KV 缓存成为显存主导项时，<strong>KIVI</strong>（Liu 等，ICML 2024，<code>arXiv:2402.02750v2</code>）揭示 Key 与 Value 具有截然不同的离群几何，必须采用<strong>非对称量化轴 + 近期 FP16 滑窗残差</strong>：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（KV 缓存组件 / 激活离群与注意力混洗几何）"><table>
+<thead>
+<tr>
+<th scope="col">KV 缓存组件</th>
+<th scope="col">激活离群与注意力混洗几何</th>
+<th scope="col">KIVI 2-bit 量化轴与默认粒度</th>
+<th scope="col">错配量化轴的实测退化对照（Llama-2-13B / 7B）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Key 缓存（$\mathbf{X}_K$）</strong></td>
+<td>少数<strong>固定通道</strong>跨所有时间步持续出现大离群值</td>
+<td><strong>按通道量化（Per-Channel）</strong>：固定通道内每 $G = 32$ 个历史 token 共享一组零点与步长</td>
+<td>若误改为按 token 量化，单通道尖峰污染同帧其余维，相对注意力分数误差从 <code>9.60</code> 飙至 <code>47.00</code>，CoQA 从 <code>63.53</code> 跌至 <code>52.93</code></td>
+</tr>
+<tr>
+<td><strong>Value 缓存（$\mathbf{X}_V$）</strong></td>
+<td>无固定离群通道；Softmax 稀疏行加权 $[\mathbf{A}\mathbf{X}_V]_{i*}$ 要求把误差隔离在单帧内</td>
+<td><strong>按 token 量化（Per-Token）</strong>：单个时间步内每 $G = 32$ 个通道分组量化</td>
+<td>若误改为按通道量化，不重要帧的极值拖垮高权重关键帧，相对输出误差从 <code>3.55</code> 暴涨至 <code>49.89</code>，CoQA / TruthfulQA 崩至 <code>2.88 / 0.74</code></td>
+</tr>
+<tr>
+<td><strong>近期滑窗残差（$\mathbf{X}_{K_r}, \mathbf{X}_{V_r}$）</strong></td>
+<td>最近刚到达的局部声学帧与推理链 token 对微小相位/语义误差最敏感</td>
+<td><strong>全精度 FP16 滑窗缓冲</strong>：保留上限 $R = 128$ 步（满块刷入 2-bit，期望留存 $R/2$ 个 Key 与 $R$ 个 Value）</td>
+<td>若砍掉 FP16 残差窗，Llama-2-7B GSM8K 从 <code>12.74</code> 断崖跌至 <code>5.76</code>（FP16 为 <code>13.50</code>）；完整 KIVI-2 峰值显存降 <strong><code>2.6×</code></strong>、吞吐提速 <strong><code>2.35×～3.47×</code></strong></td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="sec-14-3-3">14.3.3 子系统二：音频编码器的激活量化边界（Conformer 与 Whisper 实证）</h3>
 <p>音频编码器（如 Conformer、Whisper Encoder、Qwen3-Omni AuT）直接接收连续对数梅尔谱，其内部激活值在元音强能量与辅音弱擦音（/s/、/sh/、/f/ 等 4～7 kHz 高频瞬态）之间横跨数十 dB 动态范围，且伴随极高的分布峰度 $\kappa$（偶发极大脉冲尖峰）。</p>
 <p>将峰值与均方根之比记为波峰因数 $\mathrm{CF} = x_{\max}/\sigma_x$，把 $\Delta_B \approx 2x_{\max}/2^B$ 代入<a class="eq-ref" href="#eq-14-11">式 (14-11)</a> 可得激活信噪比定律 $\mathrm{SQNR}_{\mathrm{dB}} \approx 6.02B + 4.77 - 20\log_{10}(\mathrm{CF})$。</p>
@@ -1433,7 +1469,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <li><strong>GAN 判别器窄流形脱轨</strong>：经多周期与多分辨率判别器对抗训练的生成器停留在自然声波的极薄流形上，PTQ 4-bit 扰动会将其输出推离自然声流形，表现为宽带沙沙底噪或硬削波。</li>
 </ol>
 <p>Meta 的 <strong>T-Mimi</strong>（Wu 等，<code>arXiv:2601.20094</code>）采用 12 层因果 Transformer（$T_1 \dots T_{12}$）和线性波形投射头 $L$。研究者随机选取 100 条语音评估重建质量。<a href="https://arxiv.org/pdf/2601.20094v1#page=4">论文表 2</a>固定 50k 步筛选量化配置。完整训练的 PESQ 见 §4.2.2 末段，表 3 另报手机耗时和存储。作者未给出抽样种子，数值比较限于这组样本。另见<a href="../docs/source-authority.md">口径说明</a>。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（T-Mimi 逐层 QAT 量化配置 / 模型体积（MiB / 论文 MB））"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（T-Mimi 逐层 QAT 量化配置 / 模型体积（MiB / 论文 MB））"><table>
 <thead>
 <tr>
 <th scope="col">T-Mimi 逐层 QAT 量化配置</th>
@@ -1580,7 +1616,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
    \end{aligned} \tag{14-18}$$</span>
     Kyutai 的 <strong>CALM</strong>（<code>arXiv:2509.06926</code>）与超轻量 <strong>Pocket-TTS</strong>（100M）借 LSD 在 M4 双核 CPU 上实现 <strong><code>6×</code> 实时</strong>单步合成（详归第 17 章）。同谱系的 <code>Consistency FM</code>（<code>2407.02398</code>）、<code>Align Your Flow</code>（<code>2506.14603</code>）与分布匹配路线 <code>DMD2 / DMOSpeech 1 &amp; 2</code>（<code>2405.14867</code>、<code>2507.14988</code>）汇总见下表（完整工程配置与复现脚本索引见 <a href="research/04_serving_edge_and_voice_agents.html">HB-04</a>）。</li>
 </ol>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（代表系统 / 核验出处）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（代表系统 / 核验出处）"><table>
 <thead>
 <tr>
 <th scope="col">代表系统</th>
@@ -1694,7 +1730,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <h4 id="h4-滑动窗口-kv-驱逐滞回与-rope-后缀位置平移-8-槽微演练-精确证">滑动窗口 KV 驱逐滞回与 RoPE 后缀位置平移（8 槽微演练 + 精确证明）</h4>
 <p>在持续数十分钟的端侧全双工通话中，如果放任 KV 缓存无限增长，几分钟就会撑爆设备内存；而如果达到上限后每来 1 个 token 就驱逐 1 个，又会频繁触发内存搬移抖动。<code>llama.cpp-omni</code> 采取<strong>双水位滞回驱逐 + 单元级清理 + RoPE 后缀左移</strong>：永久锁住最前端的系统提示与音色锚点 $N_{\mathrm{keep}}$ 个 token；每当 $n_{\mathrm{past}}$ 超过高水位 $H_{\mathrm{hi}} = 4000$，一次性驱逐最老的若干整秒单元（总计 $N_{\mathrm{disc}}$ 个 token）直至回落到低水位 $H_{\mathrm{lo}} = 3500$ 以下。</p>
 <p><strong>先用 8 槽微型缓存一眼看懂为何必须执行 RoPE 后缀左移</strong>：设系统锚点占槽位 <code>[0, 1]</code>（$N_{\mathrm{keep}}=2$），当前已存 <code>[0..7]</code> 共 8 个 token。现在驱逐最老的 3 个非系统 token <code>[2, 3, 4]</code>（$N_{\mathrm{disc}} = 3$），幸存后缀 <code>[5, 6, 7]</code> 搬到物理槽 <code>[2, 3, 4]</code>，紧接着新查询 token（原全局编号 <code>m=8</code>）按新槽位 <code>m' = 8 - 3 = 5</code> 进入：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（槽位状态对比 / 物理槽位 [0..4] 中存放的原 token）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（槽位状态对比 / 物理槽位 [0..4] 中存放的原 token）"><table>
 <thead>
 <tr>
 <th scope="col">槽位状态对比</th>
@@ -1746,7 +1782,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </ol>
 <h3 id="sec-14-5-2">14.5.2 移动、桌面与浏览器端侧选型决策卡与生态锚点</h3>
 <p>面对二十余种端侧框架与微型模型，初学者最迫切的问题是：<strong>“手里是 MacBook、手机、嵌入式板卡还是浏览器，第一步到底选哪一套？”</strong> 先看下表四行硬件选型决策卡（完整框架清单、编译参数与 20+ 模型生态详表统一归档于 <a href="research/04_serving_edge_and_voice_agents.html"><strong>HB-04</strong></a>）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（目标端侧硬件 / 首选端侧推理栈）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（目标端侧硬件 / 首选端侧推理栈）"><table>
 <thead>
 <tr>
 <th scope="col">目标端侧硬件</th>
@@ -1800,7 +1836,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </blockquote>
 <h3 id="sec-14-5-3">14.5.3 异构端侧芯片部署现实与工程约束</h3>
 <p>端侧部署成败往往取决于算法与芯片微架构的匹配度。下表总结三大主流边缘加速器的真实瓶颈与避障策略：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（端侧硬件平台 / 主力软件栈）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（端侧硬件平台 / 主力软件栈）"><table>
 <thead>
 <tr>
 <th scope="col">端侧硬件平台</th>
@@ -1838,11 +1874,21 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <li><strong>速率口径提示</strong>：右图 <code>(b)</code> 模拟纯语音流式对话（约 <code>17 tok/s</code>，约第 220 秒首次触顶），而在 <code>E14-17</code> 同时接入 64 视觉 + 25 音频 + 11 文本的多模态 1 秒单元（<code>100 tok/s</code>）时，仅 38 秒就会触发首次 <code>4000 → 3500</code> 锯齿——物理机制完全相同，只是视频流把锯齿周期压密了 6 倍。</li>
 </ol>
 <p>若需直接运行云端 FP8 服务与端侧量化回退命令，涵盖 <code>vLLM-Omni</code> FP8 + Prometheus TTFA 探测、<code>SGLang-Omni</code> RadixAttention FP8、<code>llama.cpp-omni</code> 五 GGUF 与 <code>sherpa-onnx</code> CPU 回退，请配合操作 Layer-2 实战手册 <a href="research/07_capstone_voice_agent_and_omni_sft.html"><strong>手册 07（HB-07）工坊 2 §3.4</strong></a>。</p>
+<p><a id="omni-mini-9a"></a></p>
+<blockquote>
+<p><strong>🔧 Omni-Mini 零 GPU 贯通站 9a / 9（Day 13 · 帧移口径流式 RTF 与三子系统异构量化预算）</strong>
+承接 <a href="13_audio-reinforcement-learning.html#omni-mini-8b">站 8b</a>，配合浏览器 <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 06</a> 交互验算显存与位宽，用纯 NumPy 锁死“单步耗时必除帧移 $D_{\mathrm{hop}}$”红线与主干/编码器/声码器异构量化信噪比（代码包 <code>ch13</code>）。</p>
+<ul>
+<li><strong>一键核验参考解</strong>：<code>python3 -m codes.chapters.ch13.chapter13_experiments --exercise E14-04</code> 与 <code>--exercise E14-07</code></li>
+<li><strong>零泄露动手填空</strong>：补全 <code>codes/chapters/ch13/student/stubs.py</code> 中的 <code>todo_e13_04_hop_normalized_rtf</code> 与 <code>todo_e13_07_hetero_quant_sqnr</code>，运行 <code>--mode student --check-student</code>。</li>
+<li><strong>下一站衔接</strong>：抵达收官站 <a href="15_evaluation-benchmarks-selection.html#omni-mini-9b">第 15 章 · 站 9b</a>，完成评测红线复核与四层商用许可证签收。</li>
+</ul>
+</blockquote>
 <hr />
 <h2 id="sec-14-6">14.6 失效边界、8 段确定性试听音频与 18 道零 GPU 练习（E14-01 ～ E14-18）</h2>
 <h3 id="sec-14-6-1">14.6.1 全章核心机制失效边界总表</h3>
 <p>下表收束本章五大工程模块的一句话可证伪失效边界与直接替代方案，供上线容量评审与压测排障速查：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（机制模块 / 适用前提）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（机制模块 / 适用前提）"><table>
 <thead>
 <tr>
 <th scope="col">机制模块</th>
@@ -1886,7 +1932,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </table></div>
 <h3 id="sec-14-6-2">14.6.2 8 段确定性零 GPU 试听音频总清单（同组共享增益校验）</h3>
 <p>以下 8 段 16 kHz 单声道 WAV 音频（各 2.56 s）已在对应原理小节（§14.3.3、§14.3.4、§14.4.1）原地嵌入精确试听锚点，由 <a href="../codes/chapters/ch13/examples/generate_ch13_audio.py"><code>generate_ch13_audio.py</code></a> 经纯 NumPy 核确定性合成，同组严格共用导出增益并锁存 SHA-256 于 <a href="../codes/chapters/ch13/audio/MANIFEST.json"><code>MANIFEST.json</code></a>。试听前请调低音量：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（实验组与对应正文章节 / 试听音频链接（16 kHz / 2.56 s））"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（实验组与对应正文章节 / 试听音频链接（16 kHz / 2.56 s））"><table>
 <thead>
 <tr>
 <th scope="col">实验组与对应正文章节</th>
@@ -1952,7 +1998,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 .venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --check
 </code></pre>
 <p>为兼顾初学者渐进刷题与稳定跨章锚点编号，下表给出 <strong>4 阶练习导览路线</strong>（建议先展开独立思考提示，动笔推导或运行脚本后再展开分步解答）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（练习阶梯 / 推荐题号）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（练习阶梯 / 推荐题号）"><table>
 <thead>
 <tr>
 <th scope="col">练习阶梯</th>
@@ -2180,7 +2226,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（量化位宽 / 词义准确率）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 16（量化位宽 / 词义准确率）"><table>
 <thead>
 <tr>
 <th scope="col">量化位宽</th>
@@ -2225,7 +2271,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 16（音频编码器量化方案 / 激活 SQNR ()）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 17（音频编码器量化方案 / 激活 SQNR ()）"><table>
 <thead>
 <tr>
 <th scope="col">音频编码器量化方案</th>
@@ -2267,7 +2313,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 17（声码器量化配置 / 重建 SI-SDR ()）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 18（声码器量化配置 / 重建 SI-SDR ()）"><table>
 <thead>
 <tr>
 <th scope="col">声码器量化配置</th>
@@ -2340,7 +2386,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 18（积分求解器 / 2 步末端误差）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 19（积分求解器 / 2 步末端误差）"><table>
 <thead>
 <tr>
 <th scope="col">积分求解器</th>
@@ -2384,7 +2430,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
 <p><strong>流式实时率纸笔核算</strong>（帧移 $80.0\ \mathrm{ms}$，$3.2\ \mathrm{ms/NFE}$）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 19（求解与蒸馏方案 / 总 NFE）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 20（求解与蒸馏方案 / 总 NFE）"><table>
 <thead>
 <tr>
 <th scope="col">求解与蒸馏方案</th>
@@ -2448,7 +2494,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 20（75% 淘汰率下的剪枝策略 / 辅音爆发召回率 ()）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 21（75% 淘汰率下的剪枝策略 / 辅音爆发召回率 ()）"><table>
 <thead>
 <tr>
 <th scope="col">75% 淘汰率下的剪枝策略</th>
@@ -2591,7 +2637,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
     <nav class="pager" aria-label="章节翻页"><a href="13_audio-reinforcement-learning.html">← 第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a><a href="15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7161dc32834f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c5f6cb1d46d7</code></div>
     </footer>
   </main>
   </div>

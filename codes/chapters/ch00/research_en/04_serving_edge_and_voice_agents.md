@@ -65,7 +65,7 @@ uv pip install "vllm==0.34.0" "vllm-omni==0.34.0" "soxr" "librosa" "soundfile" "
 uv venv ~/venvs/omni-voice-agent --python 3.11
 source ~/venvs/omni-voice-agent/bin/activate
 uv pip install "livekit-agents[openai]==1.9.3" "livekit-plugins-openai==1.9.3" \
-               "pipecat-ai[daily,silero,deepgram,openai,cartesia]==1.18.0" \
+               "pipecat-ai[daily,silero,local-smart-turn,deepgram,openai,cartesia]==1.18.0" \
                "mcp" "pytest" "pytest-asyncio" "python-dotenv"
 ```
 

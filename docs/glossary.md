@@ -313,9 +313,103 @@
 
 This bilingual glossary catalogs **151 core technical terms** across all 26 chapters and appendices of *Omni & Speech Language Model Tutorial* (cutoff `2026-12-15`). Chinese rows use `` `001`–`151` `` above; English rows below use `` `#001`–`#151` `` to preserve automated guard assertions in `tests/test_skills_and_layout_guards.py`.
 
-Jump to the [A–Z acronym index](#az-index) or browse the seven English thematic groups: [Group 1](#en-group-1) (`#001–#030`, Ch 0–2), [Group 2](#en-group-2) (`#031–#047`, Ch 3), [Group 3](#en-group-3) (`#048–#078`, Ch 4–8), [Group 4](#en-group-4) (`#079–#092`, Ch 11–13), [Group 5](#en-group-5) (`#093–#109`, Ch 9–10), [Group 6](#en-group-6) (`#110–#124`, Ch 14–15), and [Group 7](#en-group-7) (`#125–#151`, Ch 16–23).
+Jump to the [English A–Z acronym index](#en-az-index) (or the [Chinese A–Z index](#az-index)) or browse the seven English thematic groups: [Group 1](#en-group-1) (`#001–#030`, Ch 0–2), [Group 2](#en-group-2) (`#031–#047`, Ch 3), [Group 3](#en-group-3) (`#048–#078`, Ch 4–8), [Group 4](#en-group-4) (`#079–#092`, Ch 11–13), [Group 5](#en-group-5) (`#093–#109`, Ch 9–10), [Group 6](#en-group-6) (`#110–#124`, Ch 14–15), and [Group 7](#en-group-7) (`#125–#151`, Ch 16–23).
 
 For plain-language intuition cards, the nine global notation disambiguation rules (`N1–N9`), and cross-repository tensor axis conversion tables, see [Appendix A §21.3](../chapters_en/21_appendix-symbols-math.md#sec-21-3).
+
+<a id="en-az-index"></a>
+
+### English Acronym A–Z Quick Index
+
+| Acronym | Canonical English Term (`#ID`) | Canonical Ch. | Thematic Group |
+|---|---|---|---|
+| **`AEC/ERLE`** | Acoustic Echo Cancellation & Echo Return Loss Enhancement (`#108`) | `Ch 10 §10.3` | [Group 5](#en-group-5) |
+| **`ALM`** | Audio Language Model (`#015`) | `Ch 1 §1.1` | [Group 1](#en-group-1) |
+| **`Audio-VLA`** | Embodied Audio-Vision-Language-Action Policy (`#143`) | `Ch 19 §19.5` | [Group 7](#en-group-7) |
+| **`AudioSAE`** | Audio Sparse Autoencoder (`#074`) | `Ch 7 §7.5` | [Group 3](#en-group-3) |
+| **`BC`** | Backchanneling (`#095`) | `Ch 9 §9.1` | [Group 5](#en-group-5) |
+| **`Bradley–Terry`** | Bradley–Terry Pairwise Arena Rating (`#124`) | `Ch 15 §15.7` | [Group 6](#en-group-6) |
+| **`BSQ`** | Binary Spherical Quantization (`#041`) | `Ch 3 §3.2` | [Group 2](#en-group-2) |
+| **`CALM`** | Tokenizer-Free Continuous Latent Audio LM (`#131`) | `Ch 17 §17.2` | [Group 7](#en-group-7) |
+| **`CF`** | Crest Factor (`#005`) | `Ch 0 §0.1` | [Group 1](#en-group-1) |
+| **`CFG`** | Classifier-Free Guidance (`#068`) | `Ch 5 §5.2` | [Group 3](#en-group-3) |
+| **`CIF`** | Continuous Integrate-and-Fire (`#029`) | `Ch 2 §2.4` | [Group 1](#en-group-1) |
+| **`CLAP`** | Contrastive Language-Audio Pretraining (`#072`) | `Ch 7 §7.1` | [Group 3](#en-group-3) |
+| **`CMVN`** | Cepstral Mean and Variance Normalization (`#023`) | `App A §21.3 / App B §22.3` | [Group 1](#en-group-1) |
+| **`COLA`** | Constant Overlap-Add (`#010`) | `Ch 0 §0.2` | [Group 1](#en-group-1) |
+| **`cpWER`** | Concatenated Minimum-Permutation WER (`#120`) | `Ch 15 §15.3` | [Group 6](#en-group-6) |
+| **`CTC`** | Connectionist Temporal Classification (`#057`) | `Ch 4 §4.1` | [Group 3](#en-group-3) |
+| **`CTMC`** | Continuous-Time Markov Chain Turn-Taking Hazard (`#101`) | `Ch 9 §9.4` | [Group 5](#en-group-5) |
+| **`DiffRO`** | Differentiable Reward Optimization (`#090`) | `Ch 13 §13.2` | [Group 4](#en-group-4) |
+| **`DiT`** | Diffusion Transformer with AdaLN-Zero (`#076`) | `Ch 8 §8.1` | [Group 3](#en-group-3) |
+| **`DPO`** | Direct Preference Optimization (`#085`) | `Ch 12 §12.3` | [Group 4](#en-group-4) |
+| **`Dual-CFG`** | Dual Classifier-Free Guidance (`#077`) | `Ch 8 §8.1` | [Group 3](#en-group-3) |
+| **`DuplexPO`** | Dynamics-Critical Window Duplex Policy Optimization (`#092`) | `Ch 13 §13.3` | [Group 4](#en-group-4) |
+| **`EOT`** | Semantic End-of-Turn Prediction (`#097`) | `Ch 9 §9.2` | [Group 5](#en-group-5) |
+| **`FAD-inf`** | Unbiased Asymptotic Fréchet Audio Distance (`#122`) | `Ch 15 §15.7 (§14.3)` | [Group 6](#en-group-6) |
+| **`FOA`** | First-Order Ambisonics (`#127`) | `Ch 18 §18.3` | [Group 7](#en-group-7) |
+| **`FSQ`** | Finite Scalar Quantization (`#039`) | `Ch 3 §3.2` | [Group 2](#en-group-2) |
+| **`G2P`** | Grapheme-to-Phoneme Conversion (`#070`) | `Ch 5 §5.3` | [Group 3](#en-group-3) |
+| **`GOP-SF`** | Segmentation-Free Goodness of Pronunciation (`#071`) | `Ch 5 §5.4` | [Group 3](#en-group-3) |
+| **`GQA`** | Grouped-Query Attention (`#048`) | `Ch 0 §0.2 / Ch 6 §6.4` | [Group 3](#en-group-3) |
+| **`GRPO`** | Group Relative Policy Optimization (`#087`) | `Ch 13 §13.2` | [Group 4](#en-group-4) |
+| **`GSPO`** | Group Sequence Policy Optimization (`#088`) | `Ch 13 §13.2` | [Group 4](#en-group-4) |
+| **`HFP`** | Bluetooth Hands-Free Profile Downsampling Trap (`#107`) | `Ch 10 §10.2` | [Group 5](#en-group-5) |
+| **`ITD/ILD`** | Interaural Time & Level Difference (`#125`) | `Ch 18 §18.3` | [Group 7](#en-group-7) |
+| **`ITN`** | Inverse Text Normalization (`#060`) | `Ch 4 §4.2` | [Group 3](#en-group-3) |
+| **`JB/PLC`** | Adaptive Jitter Buffer & Packet-Loss Concealment (`#106`) | `Ch 10 §10.2` | [Group 5](#en-group-5) |
+| **`KL`** | Kullback–Leibler Divergence (`#007`) | `Ch 0 §0.1` | [Group 1](#en-group-1) |
+| **`L1–L4`** | Four-Layer Commercial License Gate (`#079`) | `Ch 11 §11.2` | [Group 4](#en-group-4) |
+| **`LFQ`** | Lookup-Free Quantization (`#040`) | `Ch 3 §3.2` | [Group 2](#en-group-2) |
+| **`MDLM`** | Absorbing-Mask Discrete Diffusion Audio LM (`#132`) | `Ch 17 §17.3` | [Group 7](#en-group-7) |
+| **`MER`** | Code-Switching & Mixed Error Rate (`#061`) | `Ch 4 §4.2` | [Group 3](#en-group-3) |
+| **`MFCC`** | Mel-Frequency Cepstral Coefficients (`#024`) | `Ch 2 §2.1` | [Group 1](#en-group-1) |
+| **`MGRD`** | Modality-Grounded Reasoning Distillation (`#091`) | `Ch 13 §13.3` | [Group 4](#en-group-4) |
+| **`minDCF`** | Detection Cost Function & Log-Likelihood-Ratio Cost (`#135`) | `Ch 16 §16.2` | [Group 7](#en-group-7) |
+| **`MoE`** | Sparse Mixture-of-Experts (`#055`) | `Ch 6 §6.4` | [Group 3](#en-group-3) |
+| **`MoLoRA`** | Modality-Routed Mixture of LoRA Experts (`#084`) | `Ch 12 §12.1` | [Group 4](#en-group-4) |
+| **`MPD/MSD`** | Multi-Period & Multi-Scale Discriminator (`#033`) | `Ch 3 §3.1` | [Group 2](#en-group-2) |
+| **`MR-STFT`** | Multi-Resolution STFT Loss (`#032`) | `Ch 3 §3.1` | [Group 2](#en-group-2) |
+| **`N1–N9`** | Global Notation & Tensor Axis Bridge (`#148`) | `App A §21.1` | [Group 7](#en-group-7) |
+| **`NOLA`** | Nonzero Overlap-Add (`#009`) | `Ch 0 §0.2` | [Group 1](#en-group-1) |
+| **`OA`** | SE–ASR Mismatch & Observation Adding (`#130`) | `Ch 18 §18.1` | [Group 7](#en-group-7) |
+| **`OLM`** | Omni Language Model (`#018`) | `Ch 1 §1.1` | [Group 1](#en-group-1) |
+| **`OT-CFM`** | Optimal-Transport Conditional Flow Matching (`#066`) | `Ch 5 §5.2` | [Group 3](#en-group-3) |
+| **`PAM/ASD`** | Passive Acoustic Monitoring & Anomalous Sound Detection (`#147`) | `Ch 20 §21.3` | [Group 7](#en-group-7) |
+| **`PCM`** | Pulse-Code Modulation (`#003`) | `Ch 0 §0.1` | [Group 1](#en-group-1) |
+| **`PIT`** | Permutation Invariant Training (`#062`) | `Ch 4 §4.4` | [Group 3](#en-group-3) |
+| **`Q-Former`** | Window-Level Querying Transformer (`#030`) | `Ch 2 §2.4` | [Group 1](#en-group-1) |
+| **`RAS`** | Repetition-Aware Sampling (`#065`) | `Ch 5 §5.1` | [Group 3](#en-group-3) |
+| **`RNN-T`** | Recurrent Neural Network Transducer (`#058`) | `Ch 4 §4.1` | [Group 3](#en-group-3) |
+| **`RoPE`** | Rotary Position Embedding (`#014`) | `Ch 0 §0.2` | [Group 1](#en-group-1) |
+| **`RTF`** | Real-Time Factor (`#020`) | `Ch 1 §1.4` | [Group 1](#en-group-1) |
+| **`RVQ`** | Residual Vector Quantization (`#038`) | `Ch 3 §3.2` | [Group 2](#en-group-2) |
+| **`SARSteer`** | Orthogonal Safety Refusal Steering (`#075`) | `Ch 7 §7.5` | [Group 3](#en-group-3) |
+| **`SD`** | Speaker Diarization (`#064`) | `Ch 4 §4.4` | [Group 3](#en-group-3) |
+| **`SDM`** | Spoken Dialogue Model (`#017`) | `Ch 1 §1.1` | [Group 1](#en-group-1) |
+| **`SELD`** | Sound Event Localization and Detection (`#129`) | `Ch 18 §18.3` | [Group 7](#en-group-7) |
+| **`SIM-o / SIM-r`** | Codec Coloration Similarity Bias (`#121`) | `Ch 15 §15.3` | [Group 6](#en-group-6) |
+| **`SimPO`** | Simple Preference Optimization (`#086`) | `Ch 12 §12.3` | [Group 4](#en-group-4) |
+| **`SLM`** | Speech Language Model (`#016`) | `Ch 1 §1.1` | [Group 1](#en-group-1) |
+| **`SOT`** | Serialized Output Training (`#063`) | `Ch 4 §4.4` | [Group 3](#en-group-3) |
+| **`Speech SSL`** | Self-Supervised Speech Representation Learning (`#026`) | `Ch 2 §2.3` | [Group 1](#en-group-1) |
+| **`Split-RVQ`** | Split Residual Vector Quantization (`#042`) | `Ch 3 §3.3` | [Group 2](#en-group-2) |
+| **`SQNR`** | Signal-to-Quantization-Noise Ratio (`#004`) | `Ch 0 §0.1` | [Group 1](#en-group-1) |
+| **`STE`** | Straight-Through Estimator (`#035`) | `Ch 3 §3.2` | [Group 2](#en-group-2) |
+| **`STFT`** | Short-Time Fourier Transform (`#008`) | `Ch 0 §0.2` | [Group 1](#en-group-1) |
+| **`TCU/TRP`** | Turn-Constructional Unit & Transition-Relevance Place (`#093`) | `Ch 9 §9.1` | [Group 5](#en-group-5) |
+| **`TDM`** | Time-Division Multiplexing Full-Duplex (`#100`) | `Ch 9 §9.3` | [Group 5](#en-group-5) |
+| **`TDT`** | Token-and-Duration Transducer (`#059`) | `Ch 4 §4.1` | [Group 3](#en-group-3) |
+| **`TMRoPE`** | Time-Aligned Multimodal RoPE (`#054`) | `Ch 6 §6.3` | [Group 3](#en-group-3) |
+| **`TOR/BAR`** | Pause Take-Over Rate & Backchannel Resumption Rate (`#123`) | `Ch 15 §15.3 / Ch 9 §9.1` | [Group 6](#en-group-6) |
+| **`TTFA`** | Time-to-First-Audio (`#111`) | `Ch 14 §14.1` | [Group 6](#en-group-6) |
+| **`V2V`** | Voice-to-Voice Latency (`#021`) | `Ch 1 §1.4` | [Group 1](#en-group-1) |
+| **`VAD`** | Voice Activity Detection (`#096`) | `Ch 9 §9.2` | [Group 5](#en-group-5) |
+| **`VAP`** | Voice Activity Projection (`#102`) | `Ch 9 §9.4` | [Group 5](#en-group-5) |
+| **`VQ-VAE`** | Vector-Quantized Variational Autoencoder (`#034`) | `Ch 3 §3.2` | [Group 2](#en-group-2) |
+| **`VRPO`** | Variance-Reduced Preference Optimization (`#133`) | `Ch 17 §17.3` | [Group 7](#en-group-7) |
+| **`VSA`** | Vowel Space Area (`#144`) | `Ch 20 §20.1` | [Group 7](#en-group-7) |
+| **`WER/CER`** | Word Error Rate / Character Error Rate (`#119`) | `Ch 15 §15.3` | [Group 6](#en-group-6) |
 
 <a id="en-group-1"></a>
 

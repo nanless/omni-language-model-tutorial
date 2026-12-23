@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7161dc32834f">
+<meta name="tutorial-source-digest" content="c5f6cb1d46d7">
 <title>第 8 章 · 音乐、音效、原生音视频生成与指令分离 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1666,7 +1666,7 @@ window.MathJax = {
 <h3 id="sec-8-4-2">8.4.2 Meta SAM Audio 深度架构解剖：DAC-VAE 双轨潜空间与三模态提示</h3>
 <p><strong>Meta SAM Audio</strong>（<code>arXiv:2512.18099</code>，2025-12）将计算机视觉中“万物分割（Segment Anything）”的交互范式完整迁移到了 $48\ \mathrm{kHz}$ 通用音频世界，以单一流匹配 DiT 底座统一语音、音乐与环境声分离。其底层设计可拆解为四项精妙的工程架构：</p>
 <h4 id="sec-1-6">1. 48 kHz DAC-VAE 连续潜空间与双轨通道拼接玩具例</h4>
-<p>先用一个 3 秒音频张量拼图（对应<a class="fig-ref" href="#fig-115">图 115</a> 与实验 <code>E08-15</code>）看懂 SAM Audio 的设计铁律。假设你录了一段 3 秒包含人声与敲键盘声的混音，要求系统按文本提示 <strong>“扣出敲键盘声”</strong> 把两路分开。SAM Audio 改造了 Descript Audio Codec（DAC），移除离散 RVQ 量化瓶颈并替换为连续高斯变分自编码器（<strong>DAC-VAE</strong>），把 $48\ \mathrm{kHz}$ 波形压到 <strong>$25\ \mathrm{Hz}$</strong>（压缩比 $1{,}920\times$，每帧 $40\ \mathrm{ms}$，3 秒正好 $T = 75$ 帧），每条音频流是 <code>[75, 128]</code> 的连续矩阵。</p>
+<p>先用一个 3 秒音频张量拼图（对应<a class="fig-ref" href="#fig-115">图 115</a> 与实验 <code>E08-15</code>）看懂 SAM Audio 的设计铁律。假设你录了一段 3 秒包含人声与敲键盘声的混音，要求系统按文本提示 <strong>“抠出敲键盘声”</strong> 把两路分开。SAM Audio 改造了 Descript Audio Codec（DAC），移除离散 RVQ 量化瓶颈并替换为连续高斯变分自编码器（<strong>DAC-VAE</strong>），把 $48\ \mathrm{kHz}$ 波形压到 <strong>$25\ \mathrm{Hz}$</strong>（压缩比 $1{,}920\times$，每帧 $40\ \mathrm{ms}$，3 秒正好 $T = 75$ 帧），每条音频流是 <code>[75, 128]</code> 的连续矩阵。</p>
 <p>与以往只预测单一目标音轨的分离器不同，SAM Audio 将<strong>目标声源潜变量</strong> $\mathbf{z}_{\mathrm{tgt}}$（键盘声，<code>128d</code>）与<strong>残余背景潜变量</strong> $\mathbf{z}_{\mathrm{res}}$（干净人声，<code>128d</code>）沿通道维直接拼接为 <code>256d</code> 联合目标；再把所有<strong>逐帧对齐的 25 Hz 模态</strong>全部沿通道维拼在一起送进 DiT，而把<strong>变长文本提示</strong>送进每层 Cross-Attention：</p>
 <p>完整的 464 维逐帧通道拼接——即 $\mathbf{x}_\tau$ <code>256d</code>、$\mathbf{z}_{\mathrm{mix}}$ <code>128d</code>、$\mathbf{c}_{\mathrm{vis}}$ <code>64d</code> 与 $\mathbf{c}_{\mathrm{span}}$ <code>16d</code>——以及冻结 T5-base 文本交叉注意力拓扑见下方 <strong><a class="fig-ref" href="#fig-115">图 115</a></strong>。</p>
 <p>这背后是一条极通用的多模态架构法则：<strong>与音频帧逐点同步的信号走通道拼接，变长全局语义走交叉注意力</strong>。写为标准 OT-CFM 双轨流匹配方程：</p>
@@ -1677,7 +1677,7 @@ window.MathJax = {
 <h4 id="sec-2-6">2. 图 115 左到右三步走读与三模态提示注入拓扑</h4>
 <p>沿<strong><a class="fig-ref" href="#fig-115">图 115</a></strong> 的严格 <strong><code>① → ② → ③</code></strong> 左到右顺序核对全部数据流：</p>
 <ul>
-<li><strong>① 混音与三模态提示</strong>：左侧将 48 kHz 混音编码为 25 Hz 潜态 <code>z_mix</code>，同时按需接入 SAM 2 视觉掩码 <code>c_vis</code>、起止时间跨度 <code>c_span</code>（<code>+ / &lt;sil&gt;</code>）以及 T5 文本描述（<code>"扣出敲键盘声"</code>）。</li>
+<li><strong>① 混音与三模态提示</strong>：左侧将 48 kHz 混音编码为 25 Hz 潜态 <code>z_mix</code>，同时按需接入 SAM 2 视觉掩码 <code>c_vis</code>、起止时间跨度 <code>c_span</code>（<code>+ / &lt;sil&gt;</code>）以及 T5 文本描述（<code>"抠出敲键盘声"</code>）。</li>
 <li><strong>② 双轨流匹配 DiT（500M / 1B / 3B）</strong>：通道维拼接 25 Hz 严格对齐的四路特征，T5 文本经每层 Cross-Attention 注入，并在早中层挂接辅助对齐损失。</li>
 <li><strong>③ 通道切分双路解码与 Best-of-$k$ 重排</strong>：把输出 $\hat{\mathbf{x}}_1$（<code>256d</code>）对半切开解码为 48 kHz 目标轨（键盘声）与残余轨（干净人声），再由无参考裁判 <strong>SAJ + CLAP</strong> 从默认 $k = 8$ 条候选中择优输出；GPU 复现配方详见 <a href="research/02_asr_tts_and_omni_models.html"><code>HB-02</code></a> §4.5/§5.3。</li>
 </ul>
@@ -2466,7 +2466,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="07_audio-understanding-reasoning.html">← 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a><a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7161dc32834f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c5f6cb1d46d7</code></div>
     </footer>
   </main>
   </div>

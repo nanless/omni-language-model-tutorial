@@ -282,9 +282,9 @@ $$\frac{\partial \tilde{y}_v}{\partial z_k} = \frac{1}{T_g}\,\tilde{y}_v\bigl(\d
 
 ### 23.2.1 物理直觉、极小手算例与吸收态生成元闭式指数
 
-想象一条长度为 $L$ 的离散音频 token 序列 $\mathbf{x}_0 = (x_{0,1},\dots,x_{0,L}) \in \{1,\dots,V\}^L$。按离散扩散文献惯例，本节记 $\tau=0$ 为原始洁净 token、$\tau=1$ 为全掩码态，以便与前向加噪积分方向一致。
+想象一条长度为 $L$ 的离散音频 token 序列 $\mathbf{x}_0 = (x_{0,1},\dots,x_{0,L}) \in \{1,\dots,V\}^L$。按离散扩散文献惯例，本节记 $\tau_{\mathrm{mask}}=0$ 为原始洁净 token、$\tau_{\mathrm{mask}}=1$ 为全掩码态，以便与前向加噪积分方向一致。
 
-随着扩散时间 $\tau$ 从 $0$ 增至 $1$，每个 token 位置独立按瞬时掩码速率 $\sigma(\tau) \ge 0$ 随机跳变至特殊的吸收态掩码符 $\mathrm{[M]}$（编号 $V+1$），一旦进入 $\mathrm{[M]}$ 便不再跳出。
+随着扩散时间 $\tau_{\mathrm{mask}}$ 从 $0$ 增至 $1$，每个 token 位置独立按瞬时掩码速率 $\sigma(\tau_{\mathrm{mask}}) \ge 0$ 随机跳变至特殊的吸收态掩码符 $\mathrm{[M]}$（编号 $V+1$），一旦进入 $\mathrm{[M]}$ 便不再跳出。
 
 先看一个可手算的 $V=2$（总状态数 $S=3$：`[a, b, M]`）极小转移矩阵算例。取累积噪声积分 $\Lambda = \ln 2 \approx 0.6931$，则存活率 $\bar{\alpha} = e^{-\Lambda} = 0.5$，每个洁净 token 以 `50%` 概率保持原样、以 `50%` 概率掉入吸收态 $\mathrm{[M]}$，而 $\mathrm{[M]}$ 以 `100%` 概率停留在自身：
 
@@ -301,23 +301,23 @@ $$\mathbf{Q}_{\mathrm{abs}}^2 = \bigl(\mathbf{1}\mathbf{e}_{\mathrm{M}}^\top - \
 
 由归纳法对一切正整数 $k \ge 1$ 恒有 $\mathbf{Q}_{\mathrm{abs}}^k = (-1)^{k-1}\mathbf{Q}_{\mathrm{abs}} = -(-1)^k\mathbf{Q}_{\mathrm{abs}}$。
 
-非齐次前向方程 $\frac{\mathrm{d}\mathbf{P}}{\mathrm{d}\tau} = \mathbf{P}(\tau)\sigma(\tau)\mathbf{Q}_{\mathrm{abs}}$ 在任意两时刻的速率阵均为同一常矩阵 $\mathbf{Q}_{\mathrm{abs}}$ 的标量倍、彼此可交换，故无需 Magnus 时间排序展开，直接以累积积分 $\Lambda(\tau) = \int_0^\tau \sigma(u)\,\mathrm{d}u$ 给出闭式矩阵指数 $\mathbf{P}(\tau) = \exp(\Lambda(\tau)\mathbf{Q}_{\mathrm{abs}})$：
+非齐次前向方程 $\frac{\mathrm{d}\mathbf{P}}{\mathrm{d}\tau_{\mathrm{mask}}} = \mathbf{P}(\tau_{\mathrm{mask}})\sigma(\tau_{\mathrm{mask}})\mathbf{Q}_{\mathrm{abs}}$ 在任意两时刻的速率阵均为同一常矩阵 $\mathbf{Q}_{\mathrm{abs}}$ 的标量倍、彼此可交换，故无需 Magnus 时间排序展开，直接以累积积分 $\Lambda(\tau_{\mathrm{mask}}) = \int_0^{\tau_{\mathrm{mask}}} \sigma(u)\,\mathrm{d}u$ 给出闭式矩阵指数 $\mathbf{P}(\tau_{\mathrm{mask}}) = \exp(\Lambda(\tau_{\mathrm{mask}})\mathbf{Q}_{\mathrm{abs}})$：
 
 $$\begin{aligned}
-\mathbf{P}(\tau)
-&= \mathbf{I} + \sum_{k=1}^{\infty} \frac{\Lambda(\tau)^k}{k!}\,\mathbf{Q}_{\mathrm{abs}}^k
-= \mathbf{I} - \left(\sum_{k=1}^{\infty}\frac{(-\Lambda(\tau))^k}{k!}\right)\mathbf{Q}_{\mathrm{abs}} \\
-&= \mathbf{I} - \bigl(e^{-\Lambda(\tau)} - 1\bigr)\bigl(\mathbf{1}\mathbf{e}_{\mathrm{M}}^\top - \mathbf{I}\bigr)
-= \bar{\alpha}_\tau\,\mathbf{I} + (1 - \bar{\alpha}_\tau)\,\mathbf{1}\mathbf{e}_{\mathrm{M}}^\top,
+\mathbf{P}(\tau_{\mathrm{mask}})
+&= \mathbf{I} + \sum_{k=1}^{\infty} \frac{\Lambda(\tau_{\mathrm{mask}})^k}{k!}\,\mathbf{Q}_{\mathrm{abs}}^k
+= \mathbf{I} - \left(\sum_{k=1}^{\infty}\frac{(-\Lambda(\tau_{\mathrm{mask}}))^k}{k!}\right)\mathbf{Q}_{\mathrm{abs}} \\
+&= \mathbf{I} - \bigl(e^{-\Lambda(\tau_{\mathrm{mask}})} - 1\bigr)\bigl(\mathbf{1}\mathbf{e}_{\mathrm{M}}^\top - \mathbf{I}\bigr)
+= \bar{\alpha}_{\tau_{\mathrm{mask}}}\,\mathbf{I} + (1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})\,\mathbf{1}\mathbf{e}_{\mathrm{M}}^\top,
 \end{aligned} \tag{23-17}$$
 
-其中 $\bar{\alpha}_\tau = e^{-\Lambda(\tau)} \in [0, 1]$ 即洁净 token 在时刻 $\tau$ 仍未被掩盖的精确存活概率。数值对照采用缩放平方矩阵指数 $\exp(\mathbf{A}) = (\exp(\mathbf{A}/2^s))^{2^s}$，选整数 $s$ 使 $\|\mathbf{A}/2^s\|_\infty \le 1/2$，避免高次泰勒或 Padé 级数中正负项灾难性相消。`verify_gate3.py` 在 $V=4,\ \Lambda=0.75$ 上核验了反幂等误差 **`0.0`**、式 `(23-17)` 与矩阵指数的偏差 **`2.22e-16`**，以及行和守恒误差 **`0.0`**。
+其中 $\bar{\alpha}_{\tau_{\mathrm{mask}}} = e^{-\Lambda(\tau_{\mathrm{mask}})} \in [0, 1]$ 即洁净 token 在时刻 $\tau_{\mathrm{mask}}$ 仍未被掩盖的精确存活概率。数值对照采用缩放平方矩阵指数 $\exp(\mathbf{A}) = (\exp(\mathbf{A}/2^s))^{2^s}$，选整数 $s$ 使 $\|\mathbf{A}/2^s\|_\infty \le 1/2$，避免高次泰勒或 Padé 级数中正负项灾难性相消。`verify_gate3.py` 在 $V=4,\ \Lambda=0.75$ 上核验了反幂等误差 **`0.0`**、式 `(23-17)` 与矩阵指数的偏差 **`2.22e-16`**，以及行和守恒误差 **`0.0`**。
 
 <a name="sec-23-2-2"></a>
 
 ### 23.2.2 连续时间离散扩散变分下界（ELBO）零跳步证明
 
-将 $[0, 1]$ 均分为 $N$ 步（步长 $\delta = 1/N$），记 $\tau_k = k\delta$、存活率 $\bar{\alpha}_k = \bar{\alpha}_{\tau_k}$。变分下界（ELBO）约束对数似然，取负后得到负对数似然的上界（NELBO）。应用琴生不等式，并按马尔可夫链拆出先验项、逐拍逆向 KL 之和与第 $1$ 步重构项：
+将 $[0, 1]$ 均分为 $N$ 步（步长 $\delta = 1/N$），记 $\tau_{\mathrm{mask},k} = k\delta$、存活率 $\bar{\alpha}_k = \bar{\alpha}_{\tau_{\mathrm{mask},k}}$。变分下界（ELBO）约束对数似然，取负后得到负对数似然的上界（NELBO）。应用琴生不等式，并按马尔可夫链拆出先验项、逐拍逆向 KL 之和与第 $1$ 步重构项：
 
 $$\begin{aligned}
 -\ln p_\theta(\mathbf{x}_0)
@@ -327,9 +327,9 @@ $$\begin{aligned}
 - \mathbb{E}_{q(\mathbf{x}_1\mid \mathbf{x}_0)}\!\left[\ln p_\theta(\mathbf{x}_0\mid \mathbf{x}_1)\right].
 \end{aligned}$$
 
-在前向吸收链中，若某位置在时刻 $\tau_k$ 仍是洁净 token，则它在更早的 $\tau_{k-1}$ 必为同一洁净 token，逆向转移确定无熵、KL 精确为零。
+在前向吸收链中，若某位置在时刻 $\tau_{\mathrm{mask},k}$ 仍是洁净 token，则它在更早的 $\tau_{\mathrm{mask},k-1}$ 必为同一洁净 token，逆向转移确定无熵、KL 精确为零。
 
-仅当 $x_k = \mathrm{[M]}$ 时存在不确定性：由半群转移阵 $\mathbf{P}(\tau_{k-1},\tau_k) = \exp((\Lambda_k - \Lambda_{k-1})\mathbf{Q}_{\mathrm{abs}})$ 得单步存活比 $q(x_k=x_0\mid x_{k-1}=x_0) = e^{-(\Lambda_k-\Lambda_{k-1})} = \bar{\alpha}_k / \bar{\alpha}_{k-1}$，故单步被掩盖概率为 $1 - \bar{\alpha}_k/\bar{\alpha}_{k-1}$。直接套用贝叶斯公式计算后验分子分母：
+仅当 $x_k = \mathrm{[M]}$ 时存在不确定性：由半群转移阵 $\mathbf{P}(\tau_{\mathrm{mask},k-1},\tau_{\mathrm{mask},k}) = \exp((\Lambda_k - \Lambda_{k-1})\mathbf{Q}_{\mathrm{abs}})$ 得单步存活比 $q(x_k=x_0\mid x_{k-1}=x_0) = e^{-(\Lambda_k-\Lambda_{k-1})} = \bar{\alpha}_k / \bar{\alpha}_{k-1}$，故单步被掩盖概率为 $1 - \bar{\alpha}_k/\bar{\alpha}_{k-1}$。直接套用贝叶斯公式计算后验分子分母：
 
 $$q(x_{k-1}=x_0 \mid x_k=\mathrm{[M]},\, x_0) = \frac{q(x_k=\mathrm{[M]}\mid x_{k-1}=x_0)\,q(x_{k-1}=x_0\mid x_0)}{q(x_k=\mathrm{[M]}\mid x_0)} = \frac{\bigl(1 - \bar{\alpha}_k/\bar{\alpha}_{k-1}\bigr)\bar{\alpha}_{k-1}}{1 - \bar{\alpha}_k} = \frac{\bar{\alpha}_{k-1} - \bar{\alpha}_k}{1 - \bar{\alpha}_k}.$$
 
@@ -347,29 +347,29 @@ D_{\mathrm{KL}}\!\left(q(x_{k-1}\mid x_k=\mathrm{[M]}, x_0) \,\|\, p_\theta(x_{k
 
 因前向后验 $q(\mathbf{x}_{k-1}\mid\mathbf{x}_k,\mathbf{x}_0)$ 与逆向分解模型 $p_\theta(\mathbf{x}_{k-1}\mid\mathbf{x}_k)$ 在给定 $\mathbf{x}_k$ 下各位置均条件独立，联合 KL 精确拆分为 $L$ 个位置之和。
 
-当 $\bar{\alpha}_0 = 1$、$\bar{\alpha}_1 = 0$ 且 $\bar{\alpha}_\delta = 1 - O(\delta)$ 时，先验端项归零，首步期望掩码位置数为 $O(L\delta)$ 故重构端项以 $O(L\delta)\to 0$ 消失；令 $\delta \to 0^+$ 且 $\bar{\alpha}_{k-1} - \bar{\alpha}_k = -\bar{\alpha}'_\tau\,\mathrm{d}\tau + o(\mathrm{d}\tau)$，离散负变分下界收敛为**加权掩码交叉熵连续积分**：
+当 $\bar{\alpha}_0 = 1$、$\bar{\alpha}_1 = 0$ 且 $\bar{\alpha}_\delta = 1 - O(\delta)$ 时，先验端项归零，首步期望掩码位置数为 $O(L\delta)$ 故重构端项以 $O(L\delta)\to 0$ 消失；令 $\delta \to 0^+$ 且 $\bar{\alpha}_{k-1} - \bar{\alpha}_k = -\bar{\alpha}'_{\tau_{\mathrm{mask}}}\,\mathrm{d}\tau_{\mathrm{mask}} + o(\mathrm{d}\tau_{\mathrm{mask}})$，离散负变分下界收敛为**加权掩码交叉熵连续积分**：
 
-$$-\ln p_\theta(\mathbf{x}_0) \le \mathcal{L}_{\mathrm{NELBO}}(\theta) = \int_0^1 \frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau}\,\mathbb{E}_{q(\mathbf{x}_\tau\mid \mathbf{x}_0)}\!\left[\sum_{i=1}^{L} \mathbb{I}\!\left[x_{\tau,i} = \mathrm{[M]}\right]\bigl(-\ln \hat{p}_\theta(x_{0,i}\mid \mathbf{x}_\tau)\bigr)\right]\mathrm{d}\tau \tag{23-20}$$
+$$-\ln p_\theta(\mathbf{x}_0) \le \mathcal{L}_{\mathrm{NELBO}}(\theta) = \int_0^1 \frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}}\,\mathbb{E}_{q(\mathbf{x}_{\tau_{\mathrm{mask}}}\mid \mathbf{x}_0)}\!\left[\sum_{i=1}^{L} \mathbb{I}\!\left[x_{\tau_{\mathrm{mask}},i} = \mathrm{[M]}\right]\bigl(-\ln \hat{p}_\theta(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}})\bigr)\right]\mathrm{d}\tau_{\mathrm{mask}} \tag{23-20}$$
 
-**奇点抵消与数值收敛自检**：选用线性调度 $\bar{\alpha}_\tau = 1 - \tau$ 时，外层权重 $\frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau} = \frac{1}{\tau}$ 看似在 $\tau \to 0^+$ 发散；但任意位置被掩盖的边缘概率恰为 $\mathbb{E}[\mathbb{I}[x_{\tau,i}=\mathrm{[M]}]] = 1 - \bar{\alpha}_\tau = \tau$，两者在期望意义下精确相消。
+**奇点抵消与数值收敛自检**：选用线性调度 $\bar{\alpha}_{\tau_{\mathrm{mask}}} = 1 - \tau_{\mathrm{mask}}$ 时，外层权重 $\frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}} = \frac{1}{\tau_{\mathrm{mask}}}$ 看似在 $\tau_{\mathrm{mask}} \to 0^+$ 发散；但任意位置被掩盖的边缘概率恰为 $\mathbb{E}[\mathbb{I}[x_{\tau_{\mathrm{mask}},i}=\mathrm{[M]}]] = 1 - \bar{\alpha}_{\tau_{\mathrm{mask}}} = \tau_{\mathrm{mask}}$，两者在期望意义下精确相消。
 
-设单掩码 token 交叉熵随掩码率线性增长为 $c(\tau) = 0.40 + 1.20\tau$，则式 `(23-20)` 按位置平均后的积分等于 $\int_0^1 (0.40 + 1.20\tau)\,\mathrm{d}\tau = \mathbf{1.0000\ \mathrm{nats}}$。`verify_gate3.py` 采用 500 步离散 KL 求和核验收敛误差仅 **`0.0012`**。
+设单掩码 token 交叉熵随掩码率线性增长为 $c(\tau_{\mathrm{mask}}) = 0.40 + 1.20\tau_{\mathrm{mask}}$，则式 `(23-20)` 按位置平均后的积分等于 $\int_0^1 (0.40 + 1.20\tau_{\mathrm{mask}})\,\mathrm{d}\tau_{\mathrm{mask}} = \mathbf{1.0000\ \mathrm{nats}}$。`verify_gate3.py` 采用 500 步离散 KL 求和核验收敛误差仅 **`0.0012`**。
 
 <a name="sec-23-2-3"></a>
 
 ### 23.2.3 VRPO 离散扩散偏好优化与对偶采样方差缩减证明
 
-离散扩散音频模型（如在吸收态掩码扩散中沿用 `LLaDA 1.5` 所提出 **VRPO** 方案的 `DIFFA-2`）不存在自回归逐 token 精确对数似然 $\ln \pi_\theta(y\mid x)$，只能用蒙特卡洛估计的变分下界 $\widehat{\mathrm{ELBO}}_\theta(y\mid x) = -\widehat{\mathcal{L}}_{\mathrm{NELBO}}(\theta; y)$ 替代偏好边际。记单次采样时刻 $\tau$ 下的无偏负损失为 $g_w(\tau)$ 与 $g_l(\tau)$。
+离散扩散音频模型（如在吸收态掩码扩散中沿用 `LLaDA 1.5` 所提出 **VRPO** 方案的 `DIFFA-2`）不存在自回归逐 token 精确对数似然 $\ln \pi_\theta(y\mid x)$，只能用蒙特卡洛估计的变分下界 $\widehat{\mathrm{ELBO}}_\theta(y\mid x) = -\widehat{\mathcal{L}}_{\mathrm{NELBO}}(\theta; y)$ 替代偏好边际。记单次采样时刻 $\tau_{\mathrm{mask}}$ 下的无偏负损失为 $g_w(\tau_{\mathrm{mask}})$ 与 $g_l(\tau_{\mathrm{mask}})$。
 
 以下假定 $g_w$ 与 $g_l$ 在均匀采样下各自的二阶矩有限。仅知道两者之差的二阶矩有限还不够，因为相减可能恰好消去一个方差无穷的公共项。
 
-若对胜负样本 $(y_w, y_l)$ 各自独立抽取 $K$ 个随机时刻 $\tau_k^{(w)}, \tau_k^{(l)} \sim \mathcal{U}(0,1)$，边际差估计量 $\widehat{\Delta}_{\mathrm{ind}} = \frac{1}{K}\sum_{k=1}^K g_w(\tau_k^{(w)}) - \frac{1}{K}\sum_{k=1}^K g_l(\tau_k^{(l)})$ 的方差是两者方差直接相加：
+若对胜负样本 $(y_w, y_l)$ 各自独立抽取 $K$ 个随机时刻 $\tau_{\mathrm{mask},k}^{(w)}, \tau_{\mathrm{mask},k}^{(l)} \sim \mathcal{U}(0,1)$，边际差估计量 $\widehat{\Delta}_{\mathrm{ind}} = \frac{1}{K}\sum_{k=1}^K g_w(\tau_{\mathrm{mask},k}^{(w)}) - \frac{1}{K}\sum_{k=1}^K g_l(\tau_{\mathrm{mask},k}^{(l)})$ 的方差是两者方差直接相加：
 
 $$\operatorname{Var}\!\left(\widehat{\Delta}_{\mathrm{ind}}\right) = \frac{1}{K}\Bigl(\operatorname{Var}(g_w) + \operatorname{Var}(g_l)\Bigr) \tag{23-21}$$
 
-**方差缩减偏好优化（VRPO）**同时施加两重方差对冲手段：第一，对同一偏好对 $(y_w, y_l)$ 共享完全相同的随机时刻 $\tau_k$，借助两者随掩码率同步变化的强正相关性抵消公共噪声；第二，将 $K$ 个时刻配对成**对偶对（antithetic pair）** $(u_m, 1 - u_m)$（$m = 1,\dots,K/2$）。
+**方差缩减偏好优化（VRPO）**同时施加两重方差对冲手段：第一，对同一偏好对 $(y_w, y_l)$ 共享完全相同的随机时刻 $\tau_{\mathrm{mask},k}$，借助两者随掩码率同步变化的强正相关性抵消公共噪声；第二，将 $K$ 个时刻配对成**对偶对（antithetic pair）** $(u_m, 1 - u_m)$（$m = 1,\dots,K/2$）。
 
-记单点差分 $h(\tau) = g_w(\tau) - g_l(\tau)$。因为 $u$ 与 $1-u$ 同分布，单组对偶均值的方差可展开为：
+记单点差分 $h(\tau_{\mathrm{mask}}) = g_w(\tau_{\mathrm{mask}}) - g_l(\tau_{\mathrm{mask}})$。因为 $u$ 与 $1-u$ 同分布，单组对偶均值的方差可展开为：
 
 $$\operatorname{Var}\!\left(\frac{h(u)+h(1-u)}{2}\right) = \frac{1}{4}\Bigl(\operatorname{Var}(h(u)) + \operatorname{Var}(h(1-u)) + 2\operatorname{Cov}(h(u), h(1-u))\Bigr).$$
 
@@ -383,9 +383,9 @@ $$\begin{aligned}
 
 若损失为线性函数，$u$ 与 $1-u$ 的平均损失恒定。单调的非线性函数没有这个保证。取 $h(u)=u^{20}$，则 $h(0.2)$ 和 $h(0.8)$ 都小于均值 $1/21$。
 
-设胜负损失曲线为 $g_w(\tau) = -(0.30 + 1.0\tau)$ 与 $g_l(\tau) = -(0.65 + 1.1\tau)$，真实边际差为 $+0.40$。下表通过一组 $K=2$ 的单样本手算对照，直观展示共享时刻与对偶配对的两重方差对冲效果：
+设胜负损失曲线为 $g_w(\tau_{\mathrm{mask}}) = -(0.30 + 1.0\tau_{\mathrm{mask}})$ 与 $g_l(\tau_{\mathrm{mask}}) = -(0.65 + 1.1\tau_{\mathrm{mask}})$，真实边际差为 $+0.40$。下表通过一组 $K=2$ 的单样本手算对照，直观展示共享时刻与对偶配对的两重方差对冲效果：
 
-| 采样策略（$K=2$ 次评估） | 胜例时刻 $\tau^{(w)}$ | 负例时刻 $\tau^{(l)}$ | 估计边际 $\widehat{\Delta}$ | 相对真值 $+0.40$ 误差 |
+| 采样策略（$K=2$ 次评估） | 胜例时刻 $\tau_{\mathrm{mask}}^{(w)}$ | 负例时刻 $\tau_{\mathrm{mask}}^{(l)}$ | 估计边际 $\widehat{\Delta}$ | 相对真值 $+0.40$ 误差 |
 |---|---|---|---|---|
 | 独立随机抽取 | $(0.20,\ 0.85)$ | $(0.70,\ 0.15)$ | $+0.2925$ | $-0.1075$（高噪声） |
 | 共享时刻（不配对偶） | $(0.20,\ 0.85)$ | $(0.20,\ 0.85)$ | $+0.4025$ | $+0.0025$（大幅收敛） |
@@ -393,7 +393,7 @@ $$\begin{aligned}
 
 设 $h$ 单调且二阶矩有限，$U,V$ 为独立均匀变量。乘积 $(h(U)-h(V))(h(1-U)-h(1-V))$ 非正。展开后，同一变量的两项期望相同，交叉项由独立性分解。因此乘积的期望等于协方差的两倍。若 $h$ 不几乎处处为常数，协方差严格为负。仅凭近似单调无法保证这一点。取 $h(u)=(u-0.5)^2$，两个对偶值相同，平均后的方差是两个独立值平均时的两倍。
 
-当 $h(\tau)$ 呈线性时对偶方差坍缩至机器零（`verify_gate3.py` 实测 `3.36e-32`）；即使引入非线性二次曲率（真值 `0.416667`），VRPO 保持无偏均值 **`0.416665`**，方差却由独立采样的 **`0.086902`** 锐减至 **`6.97e-06`**，压缩高达 **`12,475.0×`**。
+当 $h(\tau_{\mathrm{mask}})$ 呈线性时对偶方差坍缩至机器零（`verify_gate3.py` 实测 `3.36e-32`）；即使引入非线性二次曲率（真值 `0.416667`），VRPO 保持无偏均值 **`0.416665`**，方差却由独立采样的 **`0.086902`** 锐减至 **`6.97e-06`**，压缩高达 **`12,475.0×`**。
 
 > **本节失效边界**：式 `(23-20)` 的连续时间下界假设反向一步解码对多个并发掩码位置做条件独立因子化近似；若并行步长过大导致同帧高度相关的相邻声学 token 被一次性同时解锁，联合熵缺口会引发局部音色抖动，须采用多步置信度调度或块扩散自回归混合解码。
 
@@ -401,12 +401,12 @@ $$\begin{aligned}
 
 ### 23.2.4 并行解码联合熵缺口界与块扩散流式化推导
 
-固定已观测上下文 $\mathbf x_\tau$ 与本步解蔽位置集合 $\mathcal U$。先假设每个位置都能取得**真实条件边际**。独立抽取这些位置会丢失哪些依赖？用真实联合后验到真边际乘积的 KL 衡量。
+固定已观测上下文 $\mathbf x_{\tau_{\mathrm{mask}}}$ 与本步解蔽位置集合 $\mathcal U$。先假设每个位置都能取得**真实条件边际**。独立抽取这些位置会丢失哪些依赖？用真实联合后验到真边际乘积的 KL 衡量。
 
 $$\begin{aligned}
-D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \,\Big\|\, \prod_{i\in\mathcal{U}} p(x_{0,i}\mid \mathbf{x}_\tau)\right)
-&= \sum_{i\in\mathcal{U}} H(x_{0,i}\mid \mathbf{x}_\tau) - H(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \\
-&= \mathcal{I}\!\left(\mathbf{x}_{0,\mathcal{U}} \mid \mathbf{x}_\tau\right) \ge 0.
+D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_{\tau_{\mathrm{mask}}}) \,\Big\|\, \prod_{i\in\mathcal{U}} p(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}})\right)
+&= \sum_{i\in\mathcal{U}} H(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}}) - H(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_{\tau_{\mathrm{mask}}}) \\
+&= \mathcal{I}\!\left(\mathbf{x}_{0,\mathcal{U}} \mid \mathbf{x}_{\tau_{\mathrm{mask}}}\right) \ge 0.
 \end{aligned} \tag{23-23}$$
 
 式 `(23-23)` 右侧为条件总相关。省略固定上下文，记真实联合分布为 $p$，真边际为 $p_i$，网络预测为 $q_i$，且 $p_i>0$ 处有 $q_i>0$。在对数比中插入 $\prod_i p_i$，对 $p$ 取期望，每个仅依赖第 $i$ 项的期望可按 $p_i$ 计算。于是 $D_{\mathrm{KL}}(p\|\prod_i q_i)=\mathcal I+\sum_i D_{\mathrm{KL}}(p_i\|q_i)$。
@@ -419,26 +419,26 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \,\Big\
 
 #### E23-02：定理证明与退化边界核验（§23.2 · 机器核验 `--exercise E23-02`）
 
-**问题**：在线性调度 $\bar{\alpha}_\tau = 1 - \tau$ 下，式 `(23-20)` 的外层权重 $\frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau} = \frac{1}{\tau}$ 在 $\tau \to 0^+$ 发散。若被掩码位置的条件平均交叉熵一致有界，为什么负 ELBO 积分仍然有限？
+**问题**：在线性调度 $\bar{\alpha}_{\tau_{\mathrm{mask}}} = 1 - \tau_{\mathrm{mask}}$ 下，式 `(23-20)` 的外层权重 $\frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}} = \frac{1}{\tau_{\mathrm{mask}}}$ 在 $\tau_{\mathrm{mask}} \to 0^+$ 发散。若被掩码位置的条件平均交叉熵一致有界，为什么负 ELBO 积分仍然有限？
 
 <details>
 <summary>💡 提示</summary>
 
-当 $\tau \to 0^+$ 时，式 `(23-20)` 中的掩码指示变量 $\mathbb{I}[x_{\tau,i} = \mathrm{[M]}]$ 取 1 的概率如何变化？
+当 $\tau_{\mathrm{mask}} \to 0^+$ 时，式 `(23-20)` 中的掩码指示变量 $\mathbb{I}[x_{\tau_{\mathrm{mask}},i} = \mathrm{[M]}]$ 取 1 的概率如何变化？
 
 </details>
 
 <details>
 <summary>🔑 关键一步</summary>
 
-在线性调度 $\bar{\alpha}_\tau = 1 - \tau$ 下，时刻 $\tau$ 单个位置处于掩码态的边缘概率恰好为 $P(x_{\tau,i} = \mathrm{[M]}) = 1 - \bar{\alpha}_\tau = \tau$，将其对前向加噪分布求期望后与外层权重相乘。
+在线性调度 $\bar{\alpha}_{\tau_{\mathrm{mask}}} = 1 - \tau_{\mathrm{mask}}$ 下，时刻 $\tau_{\mathrm{mask}}$ 单个位置处于掩码态的边缘概率恰好为 $P(x_{\tau_{\mathrm{mask}},i} = \mathrm{[M]}) = 1 - \bar{\alpha}_{\tau_{\mathrm{mask}}} = \tau_{\mathrm{mask}}$，将其对前向加噪分布求期望后与外层权重相乘。
 
 </details>
 
 <details>
 <summary>✅ 最终答案</summary>
 
-外层发散权重与内层掩码出现概率在期望意义下精确对消：$\frac{1}{\tau} \cdot P(x_{\tau,i} = \mathrm{[M]}) = \frac{1}{\tau} \cdot \tau \equiv \mathbf{1}$，剩下的是各位置在被掩码条件下的平均交叉熵之和。由题设，它在 $\tau \in (0, 1]$ 上一致有界，故积分有限。
+外层发散权重与内层掩码出现概率在期望意义下精确对消：$\frac{1}{\tau_{\mathrm{mask}}} \cdot P(x_{\tau_{\mathrm{mask}},i} = \mathrm{[M]}) = \frac{1}{\tau_{\mathrm{mask}}} \cdot \tau_{\mathrm{mask}} \equiv \mathbf{1}$，剩下的是各位置在被掩码条件下的平均交叉熵之和。由题设，它在 $\tau_{\mathrm{mask}} \in (0, 1]$ 上一致有界，故积分有限。
 
 </details>
 
@@ -1073,7 +1073,7 @@ $$\widehat{M}_X + \widehat{M}_W = \frac{M_X}{s_j} + s_j M_W \ge 2\sqrt{M_X M_W},
 | 关卡 3 模块 | 核心数学前提 | 必跑退化极限自检（单元测试锚点） | 违背前提时的工程补偿机制 |
 |---|---|---|---|
 | **§23.1 RL 与 DiffRO** | 采样分布绝对连续、KL 锚定有效、token 奖励器无严重域偏移 | 同策略步 $\rho_t \equiv 1$ 回归标准策略梯度；$L=1$ 时 GSPO 退化为单步 GRPO；$\rho_{\mathrm{ref}} \equiv 1$ 时 $k_3 = 0$ | 难度过滤防零方差坍塌；收紧 $\varepsilon_{\mathrm{GSPO}}$ 与 KL 权重；定期真声码器盲听抽检 |
-| **§23.2 离散扩散与 VRPO** | 前向各位置独立加噪、反向步长足够细以压低联合熵缺口 | 线性调度下 $\tau\cdot(1/\tau) = 1$ 奇点相消；单步解锁 $\lvert\mathcal{U}\rvert=1$ 时总相关 $\mathcal{I} = 0$ | 改用块扩散流式化限制局部总相关；偏好对齐强制开启共享时刻加对偶对采样 |
+| **§23.2 离散扩散与 VRPO** | 前向各位置独立加噪、反向步长足够细以压低联合熵缺口 | 线性调度下 $\tau_{\mathrm{mask}}\cdot(1/\tau_{\mathrm{mask}}) = 1$ 奇点相消；单步解锁 $\lvert\mathcal{U}\rvert=1$ 时总相关 $\mathcal{I} = 0$ | 改用块扩散流式化限制局部总相关；偏好对齐强制开启共享时刻加对偶对采样 |
 | **§23.3 InfoNCE 与 FAD** | 负例独立取自边际，FAD 用高斯拟合 | 独立数据配常数打分时损失为 $\ln K$，同一总体自比 FAD 为零 | 检查负例来源，并以重复抽样检验 $1/n$ 外推 |
 | **§23.4 FOA 与 $\mathrm{SO}(3)$** | 远场平面波同相假设、通道间增益与相位严格校准 | 自由场扩散度 $\psi = 0$、六正交波扩散场 $\psi = 1$；三维旋转下 $\lVert\vec{I}_a\rVert_2$ 精确不变 | 强混响场结合扩散度加权或升级 HOA；编解码器采用联合保相空间残差量化 |
 | **§23.5 Kingman 与 CTMC** | 到达与服务近似平稳独立、有限状态链不可约遍历 | $c_a=c_s=1$ 精确还原 M/M/1；$c_s=0$ 精确还原 M/D/1；任意 $t$ 下 $\mathbf{P}(t)\mathbf{1}=\mathbf{1}$ | 并发服务预留 $\rho_{\mathrm{util}} < 0.75$ 冗余；长停顿建模改用神经时变非齐次风险率 |

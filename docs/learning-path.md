@@ -33,7 +33,7 @@
 
 ## 2　打断查单，迟到的结果怎么办？
 
-先看 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 和[打断条件](../site/09_full-duplex-dialogue.html#sec-9-2)，再区分[播放回滚](../site/10_voice-agent-engineering.html#sec-10-3-2)与[任务代际](../site/10_voice-agent-engineering.html#e10-11)。若试听，请先调低音量。第三篇推荐因果学习顺序为 `Ch11 → Ch09 → Ch13 → Ch10`：先掌握 `Ch09` 的轮次与打断物理量，再读 `Ch13 §13.3.1 DuplexPO` 与 `Ch10` 的代际回滚。
+先看 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 和[打断条件](../site/09_full-duplex-dialogue.html#sec-9-2)，再区分[播放回滚](../site/10_voice-agent-engineering.html#sec-10-3-2)与[任务代际](../site/10_voice-agent-engineering.html#e10-11)。若试听，请先调低音量。第三篇按现行章节顺序 `Ch09 → Ch10` 推进即可：先掌握 `Ch09` 的轮次与打断物理量，再读 `Ch10` 的代际回滚，并在第四篇 `Ch13 §13.3.1 DuplexPO` 衔接在线强化学习对齐。
 
 两块音频在 300 和 500 ms 结束，停止播放时走到 350 ms。按整块回执只保留第一块。第二块已播的 50 ms 不能凭这份回执判断是否被听懂。两轮的播放结果相同，差别在用户请求。
 
@@ -69,3 +69,4 @@
 1. **零泄露填空工作台**：按章在 `codes/chapters/ch00..ch19/student/` 补全待填函数，运行 `--mode student --check-student` 校验通过（不会泄露参考数值）；也可用 `--param KEY=VAL` 改变输入条件做对照。
 2. **参数化改参试听**：18 套音频生成器全部支持 `--guide --lang {zh,en}`；对 `ch00`、`ch03`、`ch05`、`ch12`、`ch13`、`ch15` 可用 `--custom-*` 将共享增益的 A/B 对比 WAV、`MANIFEST.json` 与离线 `index.html` 播放器导出到 `/tmp/omni_custom_audio/<ch>`，听清采样率、码率、信噪比、丢包与混响的物理影响。
 3. **进阶综合实战**：转入 [HB-07 端到端 Voice Agent 与 Omni 微调综合实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)，按 `Stage A–D` 四阶段路线图与六维验收量规推进。
+4. **14 天 9 站 `Omni-Mini` 零 GPU 造物主线**：沿导读[14 天通关课表](../site/index.html#omni-mini-14d)依次打通 站 1a（`Ch00` PCM/因果注意力）→ 站 1b（`Ch02` 感受野与投影）→ 站 2（`Ch03` RVQ 码本）→ 站 3（`Ch04` CTC 听写）→ 站 4（`Ch05` 1D OT-CFM 发声）→ 站 5（`Ch06` Delay Pattern/TMRoPE）→ 站 6（`Ch09` 五态全双工）→ 站 7（`Ch10` `played_ms` 回滚直连 `HB-07 Stage A`）→ 站 8a/8b（`Ch12–13` 回放膝点/DPO/GRPO）→ 站 9a/9b（`Ch14–15` 帧移 RTF/异构量化与四层许可签收）。

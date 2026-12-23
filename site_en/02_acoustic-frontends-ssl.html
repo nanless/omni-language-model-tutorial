@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="27f552c2a9c7">
+<meta name="tutorial-source-digest" content="f28e90476263">
 <title>Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -962,7 +962,7 @@ window.MathJax = {
 <ol>
 <li><strong>Follow the top rate badges for total compression</strong>: A $10\ \mathrm{s}$, $16\ \mathrm{kHz}$, 16-bit (<code>256 kbps</code>) waveform holds $160{,}000$ samples. STFT compresses it to $1{,}000$ steady-state padded frames ($998$ unpadded; $100\ \mathrm{Hz}$), and an encoder plus $4\times$ cross-modal projector brings it down to $125$ steps ($12.5\ \mathrm{Hz}$)—a <strong>$1{,}280\times$</strong> sequence reduction that slashes quadratic self-attention cost by <strong>$1.64 \times 10^6\times$</strong>.</li>
 <li><strong>Watch the white shape boxes for the silent axis transpose</strong>: Boxes 2 and 3—STFT <code>(B, 201, 1000)</code> and Log-Mel <code>(B, 80, 1000)</code>—use the audio-DSP layout <code>(B, Frequency F, Time T)</code>. Entering Box 4's audio encoder <code>(B, 500, d_a)</code>, <strong>frequency and time quietly swap to the Transformer layout <code>(B, Time T, Channel D)</code></strong>. Missing this transpose is the most frequent beginner shape bug.</li>
-<li><strong>Separate lossless reorganization from lossy compression</strong>: Moving from Box 1 to Box 2 preserves complete complex magnitude and phase with near-zero loss; irreversible compression only begins between Box 2 and Box 3 when phase is discarded and frequency bins merge into Mel bands.</li>
+<li><strong>Separate lossless reorganization, lossy compression, and the raw-waveform bypass</strong>: Moving from Box 1 to Box 2 preserves complete complex magnitude and phase with near-zero loss; irreversible compression only begins between Box 2 and Box 3 when phase is discarded and frequency bins merge into Mel bands. Note that raw-waveform SSL encoders (<code>wav2vec 2.0 / HuBERT / WavLM</code>, §2.2.2) bypass Boxes 2–3 altogether, passing $16\ \mathrm{kHz}$ PCM through a 7-layer stride-320 1D CNN stem directly into Box 4 <code>(B, 500, d_a)</code> ($50\ \mathrm{Hz}$).</li>
 </ol>
 <h3 id="sec-2-1-1">2.1.1 Complex STFT Spectra, Time-Frequency Uncertainty, and the WOLA Reconstruction Baseline</h3>
 <p><strong>Building intuition from 2 concrete frames</strong>. Before writing a summation, picture how human speech behaves: the vocal tract stays roughly stationary for $20\text{–}30\ \mathrm{ms}$, then glides into the next phoneme. The short-time Fourier transform (STFT) takes a straightforward approach—slide a $25\ \mathrm{ms}$ window ($N_{\mathrm{win}} = 400$ samples at $16\ \mathrm{kHz}$) across the waveform in $10\ \mathrm{ms}$ steps (hop $H = 160$ samples):</p>
@@ -1010,7 +1010,7 @@ W_{\mathrm{HTK}}[b, k] = T_b(f_k), \qquad W_{\mathrm{Slaney}}[b, k] = \frac{2}{f
 \tag{2-4}
 $$</p>
 <p>The area-normalization factor follows directly from integration: a unit-peak triangle of width $f_{b+2} - f_b$ has continuous area $\int_{f_b}^{f_{b+2}} T_b(f)\,\mathrm{d}f = \frac{f_{b+2} - f_b}{2}$, so dividing by this area yields $\frac{2}{f_{b+2} - f_b}$. Consequently, the discrete row sum $\sum_k W_{\mathrm{Slaney}}[b, k] \approx 1 / \Delta f$ remains constant across bands, whereas $\sum_k W_{\mathrm{HTK}}[b, k] \approx \frac{f_{b+2} - f_b}{2\Delta f}$ scales linearly with bandwidth.</p>
-<p>Running <code>compare_htk_slaney(16000, 512, 80)</code> in <code>stft_mel.py</code> reproduces the classic 80-band comparison below (while Exercise <code>E02-01</code> tests the low-frequency empty-band trap across HTK and Slaney upon upgrading to 128 bands under short FFT sizes):</p>
+<p>Running <code>compare_htk_slaney(16000, 512, 80)</code> in <code>stft_mel.py</code> reproduces the classic 80-band comparison below; Exercise <code>E02-01</code> separately tests the low-frequency empty-band trap across HTK and Slaney when upgrading to 128 bands under short FFT sizes:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Comparison Dimension (16 kHz, , 80 bands) / HTK (Unit Peak))"><table>
 <thead>
 <tr>
@@ -1262,7 +1262,7 @@ $$</p>
 <li><strong>Qwen3-Omni AuT</strong> (<code>arXiv:2509.17765</code>) places 3 Conv2D downsampling blocks on $100\ \mathrm{Hz}$, 128-band Mel inputs for native <strong>$12.5\ \mathrm{Hz}$</strong> ($80.0\ \mathrm{ms}$/frame). Evaluating standard centered $3\times 3$ stride-$(2, 2)$ blocks gives $R_3^{(t)} = R_3^{(f)} = 15$, compresses frequency $128 \to 16$, spans $R_{\mathrm{wav}} = 400 + 14\times 160 = \mathbf{2640}$ samples (<strong>$165.0\ \mathrm{ms}$</strong>), and incurs $70.0\ \mathrm{ms}$ lookahead; dynamic chunked attention eliminates Whisper's 30 s padding.</li>
 </ul>
 </li>
-<li><strong>Step 4 (Zeroing lookahead to lock the $80\ \mathrm{ms}$ streaming floor): Voxtral Realtime ($12.5\ \mathrm{Hz}$)</strong>. Building on Voxtral (<code>arXiv:2507.13264</code>), Mistral's Voxtral Realtime (<code>arXiv:2602.11298</code> Table 1 &amp; §2) applies a 2-layer strictly causal conv stem <code>[(3, 1, 1), (3, 2, 1)]</code> to downsample $100\ \mathrm{Hz}$ <code>128-Mel</code> inputs to $50\ \mathrm{Hz}$ ($R_{\mathrm{mel}} = 1 + 2\cdot 1 + 2\cdot 1 = 5$ Mel frames, local waveform RF $R_{\mathrm{wav}} = 400 + 4\times 160 = \mathbf{1{,}040}$ samples = <strong>$65.0\ \mathrm{ms}$</strong>, left padding $P_2 = 4 = R_{\mathrm{mel}} - 1$ giving $0.0\ \mathrm{ms}$ conv lookahead), followed by <strong>32 layers of <code>750</code>-frame ($15.0\ \mathrm{s}$) causal sliding-window self-attention</strong> and an exit <strong><code>4×</code> frame-stacking MLP (<code>1280×4 → 3072</code>)</strong> to <strong>$12.5\ \mathrm{Hz}$</strong> ($80.0\ \mathrm{ms}$ hop), with both conv and attention lookahead equal to zero.</li>
+<li><strong>Step 4 (Zeroing lookahead to lock the $80\ \mathrm{ms}$ streaming floor): Voxtral Realtime ($12.5\ \mathrm{Hz}$)</strong>. Building on Voxtral (<code>arXiv:2507.13264</code>), Mistral's Voxtral Realtime (<code>arXiv:2602.11298</code> Table 1 &amp; §2) applies a 2-layer strictly causal conv stem <code>[(3, 1, 1), (3, 2, 1)]</code> that downsamples $100\ \mathrm{Hz}$ <code>128-Mel</code> inputs to $50\ \mathrm{Hz}$: $R_{\mathrm{mel}} = 1 + 2\cdot 1 + 2\cdot 1 = 5$ Mel frames, local waveform RF $R_{\mathrm{wav}} = 400 + 4\times 160 = \mathbf{1{,}040}$ samples (<strong>$65.0\ \mathrm{ms}$</strong>), and left padding $P_2 = 4 = R_{\mathrm{mel}} - 1$ for $0.0\ \mathrm{ms}$ conv lookahead. It then runs <strong>32 layers of <code>750</code>-frame ($15.0\ \mathrm{s}$) causal sliding-window self-attention</strong> and an exit <strong><code>4×</code> frame-stacking MLP (<code>1280×4 → 3072</code>)</strong> to reach <strong>$12.5\ \mathrm{Hz}$</strong> ($80.0\ \mathrm{ms}$ hop) with zero conv or attention lookahead.</li>
 </ul>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Front-End Architecture / Input Domain)"><table>
 <thead>
@@ -1727,6 +1727,16 @@ $$</p>
 </ol>
 <blockquote>
 <p><strong>Omni Vision-Audio Bridge: Joining Audio Encoders with Vision Encoders (SigLIP 2 / Qwen-ViT)</strong>. In full omni-modal LLMs, these $12.5\text{–}25\ \mathrm{Hz}$ audio encoders run side by side with dynamic-resolution vision encoders—<strong>Qwen-ViT</strong> in Qwen2.5-Omni (<code>arXiv:2503.20215</code>), and the Qwen3-VL vision encoder initialized from <strong>SigLIP 2</strong> (<code>SigLIP2-So400m</code>, originally about <code>400M</code>, <code>arXiv:2502.14786</code>) in <strong>Qwen3-Omni</strong> (<code>arXiv:2509.17765</code>, Chapter 6 Figure 102). Qwen3-Omni reports about <code>543M</code> parameters for its vision encoder. MiniCPM-o 4.5 uses a SigLIP ViT. Gemma 4 configurations vary, with no separate vision encoder in the 12B model. Token densities differ dramatically: spoken text runs at ~$2.5\text{–}4\ \mathrm{tok/s}$, low-rate audio at $12.5\text{–}25\ \mathrm{tok/s}$, and $2\ \mathrm{fps}$ spatially merged video at $130\text{–}500\ \mathrm{tok/s}$. Chapter 6 §6.3 derives 3D TMRoPE alignment, and Chapter 11 §11.4 covers multimodal gradient balancing.</p>
+</blockquote>
+<p><a id="omni-mini-1b"></a></p>
+<blockquote>
+<p><strong>🔧 Omni-Mini Zero-GPU Station 1b / 9 (Day 3 · Acoustic Receptive Field &amp; Projector Downsampling)</strong>
+Building on <a href="00_math-foundations.html#omni-mini-1a">Station 1a</a>, audit empty Mel-filterbank traps, multi-layer 1D convolution waveform spans, and frame-stacking adapters that compress <code>100 Hz / 50 Hz</code> features to LLM-friendly rates.</p>
+<ul>
+<li><strong>Verify reference oracle</strong>: <code>python3 -m codes.chapters.ch02.chapter02_experiments --exercise E02-05</code></li>
+<li><strong>Zero-leakage student workspace</strong>: Complete <code>todo_e02_01_empty_mel_bands</code> and <code>todo_e02_05_conv_rf_and_waveform_span</code> in <code>codes/chapters/ch02/student/stubs.py</code>, then check with <code>--mode student --check-student</code>.</li>
+<li><strong>Next stop</strong>: Continuous features feed comprehension; head to <a href="03_neural-codecs-tokenizers.html#omni-mini-2">Chapter 3 · Station 2</a> to quantize audio into discrete RVQ tokens.</li>
+</ul>
 </blockquote>
 <hr />
 <h2 id="sec-2-5">2.5 Failure Boundaries, Encoder Selection, and 16 Exercises (E02-01 to E02-16)</h2>
@@ -2208,7 +2218,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="01_problem-definition.html">← Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>27f552c2a9c7</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f28e90476263</code></div>
     </footer>
   </main>
   </div>
