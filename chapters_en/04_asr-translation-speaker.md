@@ -37,7 +37,7 @@ Automatic speech recognition (ASR) maps a length-$T$ acoustic feature sequence $
 
 ### 4.1.1 CTC Blank Collapse, Exact Forward–Backward Recursion & Prefix Beam Search
 
-Why cannot speech recognition work like image classification, predicting one letter per audio frame? Consider a 1-second clip sliced into `50` acoustic frames where the speaker only says `"cat"`. Training data provides the audio plus the text `"cat"`, yet **nobody annotates frame-level boundaries** telling you that `'c'` spans frames 1–14, `'a'` spans frames 15–36, and `'t'` spans frames 37–50. Brute-force enumeration of all valid ways to slice `50` frames across `3` characters already produces over a thousand alignments, and full sentences explode combinatorially.
+Why can't speech recognition work like image classification, predicting one letter per audio frame? Consider a 1-second clip sliced into `50` acoustic frames where the speaker only says `"cat"`. Training data provides the audio plus the text `"cat"`, yet **nobody annotates frame-level boundaries** telling you that `'c'` spans frames 1–14, `'a'` spans frames 15–36, and `'t'` spans frames 37–50. Brute-force enumeration of all valid ways to slice `50` frames across `3` characters already produces over a thousand alignments, and full sentences explode combinatorially.
 
 **Connectionist Temporal Classification (CTC)** solves missing boundaries elegantly. It adds a dedicated blank symbol $\varnothing$ (drawn as `"_"` in the figure), predicts a probability distribution over $\mathcal{V} \cup \{\varnothing\}$ at every frame independently, and defines a deterministic collapse operator $\mathcal{B}$ that reduces any length-$T$ frame path into final text. Rather than guessing one single alignment, CTC **sums the probabilities of every valid frame path that collapses to the target transcript** and computes exact gradients in $O(TU)$ time via dynamic programming (DP).
 
@@ -47,7 +47,7 @@ Why cannot speech recognition work like image classification, predicting one let
 
 ![Figure 4-SVG-1 CTC Extended-Sequence Transitions and Forbidden Double-Letter Skips](../figures_en/svg/svg_ch04_ctc_trellis_rules.svg)
 
-**Three Questions to Read Figure 4-SVG-1**: (1) **Why does the extended track have $S=2U+1$ slots?** Inserting a blank before, between, and after every character yields `∅, y1, ∅, ..., yU, ∅`, giving sustained vowels, silence, and double letters legal parking spots. (2) **Why do some two-step jumps get green checkmarks while others get red crosses?** Distinct letters (such as `'b'` to `'o'`) may leap across the intervening blank, whereas identical letters (the two `'o'`s in `"book"`) or transitions into a blank strictly forbid two-step jumps. (3) **Why do start and end boundaries each span two states?** Frame 1 must begin at the leading blank or first letter ($s=1$ or $2$), and frame $T$ must sum paths ending on the final letter ($S-1$) or trailing blank ($S$).
+**Three Questions to Read Figure 4-SVG-1**: (1) **Why does the extended track have $S=2U+1$ slots?** Inserting a blank before, between, and after every character yields `∅, y1, ∅, ..., yU, ∅`, giving sustained vowels, silence, and double letters legal parking spots. (2) **Why do some two-step jumps get solid green arrows (`G1`/`G4`) while others get red crosses?** Distinct letters (such as `'b'` to `'o'`) may leap across the intervening blank, whereas identical letters (the two `'o'`s in `"book"`) or transitions into a blank strictly forbid two-step jumps. (3) **Why do start and end boundaries each span two states?** Frame 1 must begin at the leading blank or first letter ($s=1$ or $2$), and frame $T$ must sum paths ending on the final letter ($S-1$) or trailing blank ($S$).
 
 To make CTC dynamic programming transparent from first principles, let us walk through **four progressive steps**—using intuitive linear probabilities in Steps 1–3 before switching to the log-domain equation computers actually run in Step 4.
 
@@ -68,7 +68,7 @@ $$
 \tilde{\alpha}_t(s) = p_{t, y'_s}\sum_{r \in \mathcal{N}_{\mathrm{fwd}}(s)} \tilde{\alpha}_{t-1}(r), \qquad
 \mathcal{N}_{\mathrm{fwd}}(s) = \begin{cases}
 \{s,\, s-1,\, s-2\}, & s \ge 3 \wedge y'_s \ne \varnothing \wedge y'_s \ne y'_{s-2}, \\
-\{s,\, s-1\}, & \text{otherwise}
+\{s,\, s-1\} \cap \{1,\dots,S\}, & \text{otherwise}
 \end{cases}
 $$
 
@@ -81,7 +81,9 @@ $$
 \gamma_t(s) = \frac{\tilde{\alpha}_t(s)\,\tilde{\beta}_t(s)}{P_{\mathrm{CTC}}(\mathbf{y}\mid\mathbf{X})}
 $$
 
-Why does $\tilde{\beta}_t(s)$ deliberately omit frame $t$? Picture summing route weights from Beijing through Zhengzhou to Shanghai: forward $\tilde{\alpha}$ already pays the Zhengzhou station ticket, so backward $\tilde{\beta}$ counts only the onward leg after leaving Zhengzhou, ensuring the product $\tilde{\alpha}_t(s)\tilde{\beta}_t(s)$ never charges the Zhengzhou ticket twice. Dividing by total valid probability $P_{\mathrm{CTC}} = \tilde{\alpha}_T(S-1) + \tilde{\alpha}_T(S)$ yields $\gamma_t(s)$, the **soft-alignment target share** voted by all valid paths at frame $t$ (summing to $1$ across $s$). Here $\mathcal{N}_{\mathrm{bwd}}(s)$ mirrors the forward rule: it includes $s+2$ only when $s \le S-2$, $y'_{s+2} \ne \varnothing$, and $y'_{s+2} \ne y'_s$.
+Why does $\tilde{\beta}_t(s)$ deliberately omit frame $t$? Picture summing route weights from Beijing through Zhengzhou to Shanghai: forward $\tilde{\alpha}$ already pays the Zhengzhou station ticket, so backward $\tilde{\beta}$ counts only the onward leg after leaving Zhengzhou, ensuring the product $\tilde{\alpha}_t(s)\tilde{\beta}_t(s)$ never charges the Zhengzhou ticket twice. Dividing by total valid probability $P_{\mathrm{CTC}} = \tilde{\alpha}_T(S-1) + \tilde{\alpha}_T(S)$ yields $\gamma_t(s)$, the **soft-alignment target share** voted by all valid paths at frame $t$ (summing to $1$ across $s$).
+
+Here $\mathcal{N}_{\mathrm{bwd}}(s)$ mirrors the forward rule: it includes $s+2$ only when $s \le S-2$, $y'_{s+2} \ne \varnothing$, and $y'_{s+2} \ne y'_s$, and takes $\{s, s+1\} \cap \{1,\dots,S\}$ otherwise (specifically, $\mathcal{N}_{\mathrm{fwd}}(1)=\{1\}$ and $\mathcal{N}_{\mathrm{bwd}}(S)=\{S\}$ at the endpoints).
 
 **Step 4: Why Computers Use Log-Space `logsumexp` and the Gradient Intuition**. Multiplying dozens of frame probabilities smaller than $1$ quickly underflows floating-point precision to `0.000000`. Implementations work in log space with $\ell_{t,k} = \ln P(k \mid \mathbf{h}_t)$, $\alpha_t(s) = \ln \tilde{\alpha}_t(s)$, and $\beta_t(s) = \ln \tilde{\beta}_t(s)$, where multiplication becomes addition and addition becomes $\mathrm{logsumexp}(a,b) = \ln(e^a + e^b)$ (**addition in log space**). Remember two boundary conversions: **probability `1` becomes $\ln 1 = 0$, and probability `0` (unreachable states) becomes $\ln 0 = -\infty$**, explaining why terminal $\beta_T(S-1)=\beta_T(S)=0$ while all other terminal states equal $-\infty$. Combining all four steps produces the full log-domain recursion:
 
@@ -104,7 +106,7 @@ $$
 | $\ell_{t,k}$ | Input | Log-emission probability of symbol $k \in \mathcal{V} \cup \{\varnothing\}$ at frame $t$ | Scalar $\le 0$, $\ell_{t,k} = \ln P(k \mid \mathbf{h}_t)$ |
 | $\alpha_t(s)$ | State | Total log-probability of all valid prefix paths reaching state $s$ at frame $t$ (including frame-$t$ emission) | Scalar $\le 0$; init $\alpha_1(1)=\ell_{1,\varnothing},\ \alpha_1(2)=\ell_{1,y_1}$, others $-\infty$ |
 | $\beta_t(s)$ | State | Total log-probability from state $s$ at frame $t$ through frames $t+1\dots T$ (excluding frame-$t$ emission) | Scalar $\le 0$; terminal $\beta_T(S-1)=\beta_T(S)=0$, others $-\infty$ (since $\ln 1=0,\ \ln 0=-\infty$) |
-| $\mathcal{N}_{\mathrm{fwd}}(s),\ \mathcal{N}_{\mathrm{bwd}}(s)$ | Control | Valid predecessor / successor state sets allowing 2-step jumps across blanks | Includes $s-2$ if $y'_s \ne \varnothing \wedge y'_s \ne y'_{s-2}$; backward mirrors with $s+2$ |
+| $\mathcal{N}_{\mathrm{fwd}}(s),\ \mathcal{N}_{\mathrm{bwd}}(s)$ | Control | Valid predecessor / successor state sets allowing 2-step jumps across blanks | Intersected with $\{1,\dots,S\}$ ($\mathcal{N}_{\mathrm{fwd}}(1)=\{1\},\ \mathcal{N}_{\mathrm{bwd}}(S)=\{S\}$); includes $s-2$ if $s \ge 3 \wedge y'_s \ne \varnothing \wedge y'_s \ne y'_{s-2}$ (backward mirrors with $s \le S-2$ and $s+2$); out-of-bounds states are unreachable (`0` in linear space, $-\infty$ in log space) |
 | $\gamma_t(s),\ \mathcal{L}_{\mathrm{CTC}}$ | Target | Exact soft-alignment occupancy of state $s$ at frame $t$ and NLL loss $-\ln P_{\mathrm{CTC}}$ | $\sum_{s=1}^S \gamma_t(s) = 1$; $\mathcal{L}_{\mathrm{CTC}} \ge 0$ |
 
 The gradient on the last line of Eq. (4-1) has a remarkably simple meaning: $\frac{\partial \mathcal{L}_{\mathrm{CTC}}}{\partial z_{t,k}} = P(k \mid \mathbf{h}_t) - \sum_{s:\, y'_s = k} \gamma_t(s)$ is simply **"(model's current guess) minus (soft target share voted by all valid paths)"**. If the model guesses too high, the positive gradient pushes that logit down; if it guesses too low, the negative gradient pulls it up. This is the exact same rule as ordinary cross-entropy (`predicted prob − 0/1 label`), only replacing rigid `0/1` targets with soft DP occupancies $\sum \gamma_t(s)$.
@@ -134,7 +136,7 @@ Summing the two terminal states gives $P_{\mathrm{CTC}}(\text{"a"}) = 0.4500 + 0
 <details data-pdf-mode="open-compact"><summary>Derivation Proof: 1-Based Backward Skip Condition, Occupancy Normalization & Cross-Entropy Limit</summary>
 
 1. **Why $\beta_t(s)$ excludes frame-$t$ emission**: Forward $\alpha_t(s)$ already multiplies in $\ell_{t,y'_s}$. Defining $\beta_t(s)$ strictly over frames $t+1\dots T$ lets us add $\alpha_t(s) + \beta_t(s)$ directly without double-counting frame $t$. Explicitly, the backward neighborhood mirrors the forward rule:
-   $$\mathcal{N}_{\mathrm{bwd}}(s) = \begin{cases}\{s, s+1, s+2\}, & s \le S-2 \wedge y'_{s+2} \ne \varnothing \wedge y'_{s+2} \ne y'_s, \\ \{s, s+1\}, & \text{otherwise}.\end{cases}$$
+   $$\mathcal{N}_{\mathrm{bwd}}(s) = \begin{cases}\{s, s+1, s+2\}, & s \le S-2 \wedge y'_{s+2} \ne \varnothing \wedge y'_{s+2} \ne y'_s, \\ \{s, s+1\} \cap \{1,\dots,S\}, & \text{otherwise}.\end{cases}$$
    When $y'_{s+2} = y'_s$ (as with the two `'o'` letters in `"book"`), skipping the intervening blank is forbidden so the two letters never merge into `"bok"`. This symmetric 1-based recursion is self-contained here; Chapter 5 §5.4.4 directly reuses it in 0-based array indexing for segmentation-free pronunciation scoring (`GOP-SF`).
 2. **Degenerate limit check**: Any symbol $k \notin \mathbf{y}'$ satisfies $\sum_{s:y'_s=k}\gamma_t(s) = 0$. When $T = U = 1$, only the single path $(y_1)$ exists, and Eq. (4-1) reduces to standard single-frame cross-entropy gradient $P(k\mid \mathbf{h}_1) - \mathbb{I}[k=y_1]$.
 
@@ -186,7 +188,7 @@ To break both CTC's frame-independence assumption and its $U \le T$ length ceili
 >
 > | Paradigm | Forward Symbol | Includes Current-Cell Emission? | Terminal Likelihood & Why |
 > |---|---|---|---|
-> | **CTC (§4.1.1)** | $\alpha_t(s)$ | **Yes** (includes frame $t$) | Sum $\alpha_T(S-1)$ and $\alpha_T(S)$ (end on last letter or trailing blank) |
+> | **CTC (§4.1.1)** | $\alpha_t(s)$ | **Yes** (includes frame $t$) | Combine $\alpha_T(S-1)$ and $\alpha_T(S)$ (`logsumexp` in log space / sum $\tilde{\alpha}$ in linear space; end on last letter or trailing blank) |
 > | **RNN-T (§4.1.2)** | $\alpha(t, u)$ | **No** (arrived at $(t,u)$ before acting) | $\alpha(T, U)\,\varnothing(T, U)$ (all words emitted; must emit final blank to consume frame $T$) |
 > | **TDT (§4.1.3)** | $\alpha_{\mathrm{TDT}}(t, u)$ | **No** (arrived at $(t,u)$ before acting) | $\alpha_{\mathrm{TDT}}(T+1, U)$ (multi-frame skips can leap past $T$ straight onto virtual end $T+1$) |
 

@@ -47,7 +47,7 @@
 
 ![图 4-SVG-1 CTC 扩展序列跳格合法与禁止规则示意](../figures/svg/svg_ch04_ctc_trellis_rules.svg)
 
-**三问读懂图 4-SVG-1**：① **扩展轨为什么有 $S=2U+1$ 格？** 它把目标句的每个字前后与字间都插进一个空白停靠站，构成 `∅, y1, ∅, ..., yU, ∅`，让任何拖音、静音和双写字都有合法落脚点；② **为什么图中有的斜跳打绿勾、有的打红叉？** 普通不同字母（如 `'b'` 到 `'o'`）可以跨过中间空白直接跳两格，但遇到相邻相同字母（如 `"book"` 的两个 `'o'`）或目标格本身是空白时，跳两格会被红叉禁止；③ **首尾边界为何各占两格？** 第 1 帧只能停在开头空白或首字（$s=1$ 或 $2$），最后一帧也必须把停在末字（$S-1$）与停在尾空白（$S$）两条合法结局汇合相加。
+**三问读懂图 4-SVG-1**：① **扩展轨为什么有 $S=2U+1$ 格？** 它把目标句的每个字前后与字间都插进一个空白停靠站，构成 `∅, y1, ∅, ..., yU, ∅`，让任何拖音、静音和双写字都有合法落脚点；② **为什么图中有的斜跳标绿色实箭（`G1`/`G4`）、有的打红叉？** 普通不同字母（如 `'b'` 到 `'o'`）可以跨过中间空白直接跳两格，但遇到相邻相同字母（如 `"book"` 的两个 `'o'`）或目标格本身是空白时，跳两格会被红叉禁止；③ **首尾边界为何各占两格？** 第 1 帧只能停在开头空白或首字（$s=1$ 或 $2$），最后一帧也必须把停在末字（$S-1$）与停在尾空白（$S$）两条合法结局汇合相加。
 
 为了把 CTC 动态规划彻底拆透，下面按**四个递进步骤**逐一推演（前 3 步先用直觉更强的普通线性概率记法，第 4 步再切回计算机实际运行的对数域总式）：
 
@@ -68,7 +68,7 @@ $$
 \tilde{\alpha}_t(s) = p_{t, y'_s}\sum_{r \in \mathcal{N}_{\mathrm{fwd}}(s)} \tilde{\alpha}_{t-1}(r), \qquad
 \mathcal{N}_{\mathrm{fwd}}(s) = \begin{cases}
 \{s,\, s-1,\, s-2\}, & s \ge 3 \wedge y'_s \ne \varnothing \wedge y'_s \ne y'_{s-2}, \\
-\{s,\, s-1\}, & \text{otherwise}
+\{s,\, s-1\} \cap \{1,\dots,S\}, & \text{otherwise}
 \end{cases}
 $$
 
@@ -81,7 +81,9 @@ $$
 \gamma_t(s) = \frac{\tilde{\alpha}_t(s)\,\tilde{\beta}_t(s)}{P_{\mathrm{CTC}}(\mathbf{y}\mid\mathbf{X})}
 $$
 
-这里为什么 $\tilde{\beta}_t(s)$ 要刻意少乘第 $t$ 帧？好比计算“从北京经郑州到上海的所有路线总权重”：前向 $\tilde{\alpha}$ 已经把“在郑州买门票进站”的因子算进去了，后向 $\tilde{\beta}$ 就只算“离开郑州之后到上海”的费用，两者相乘 $\tilde{\alpha}_t(s)\tilde{\beta}_t(s)$ 才不会把郑州站的门票重复收两遍。除以全部合法路径总概率 $P_{\mathrm{CTC}} = \tilde{\alpha}_T(S-1) + \tilde{\alpha}_T(S)$ 后，得到的 $\gamma_t(s)$ 就是**全部合法路径共同投票算出的第 $t$ 帧软对齐真值占比**（每帧所有状态之和恒为 $1$）。后向邻居 $\mathcal{N}_{\mathrm{bwd}}(s)$ 与前向完全对称：仅当 $s \le S-2$ 且 $y'_{s+2} \ne \varnothing$ 且 $y'_{s+2} \ne y'_s$ 时允许向右跳到 $s+2$，否则只看 $\{s, s+1\}$。
+这里为什么 $\tilde{\beta}_t(s)$ 要刻意少乘第 $t$ 帧？好比计算“从北京经郑州到上海的所有路线总权重”：前向 $\tilde{\alpha}$ 已经把“在郑州买门票进站”的因子算进去了，后向 $\tilde{\beta}$ 就只算“离开郑州之后到上海”的费用，两者相乘 $\tilde{\alpha}_t(s)\tilde{\beta}_t(s)$ 才不会把郑州站的门票重复收两遍。除以全部合法路径总概率 $P_{\mathrm{CTC}} = \tilde{\alpha}_T(S-1) + \tilde{\alpha}_T(S)$ 后，得到的 $\gamma_t(s)$ 就是**全部合法路径共同投票算出的第 $t$ 帧软对齐真值占比**（每帧所有状态之和恒为 $1$）。
+
+后向邻居 $\mathcal{N}_{\mathrm{bwd}}(s)$ 与前向完全对称：仅当 $s \le S-2$ 且 $y'_{s+2} \ne \varnothing$ 且 $y'_{s+2} \ne y'_s$ 时允许向右跳到 $s+2$，否则取 $\{s, s+1\} \cap \{1,\dots,S\}$（端点处有 $\mathcal{N}_{\mathrm{fwd}}(1)=\{1\}$ 与 $\mathcal{N}_{\mathrm{bwd}}(S)=\{S\}$）。
 
 **第 4 步：切入对数域防下溢与梯度直觉**。几十帧小于 $1$ 的概率连乘在浮点硬件上会迅速下溢成 `0.000000`。工程实现把全部乘法放进对数域变成加法，令 $\ell_{t,k} = \ln P(k \mid \mathbf{h}_t)$、$\alpha_t(s) = \ln \tilde{\alpha}_t(s)$、$\beta_t(s) = \ln \tilde{\beta}_t(s)$；而普通加法则由 $\mathrm{logsumexp}(a,b) = \ln(e^a + e^b)$ 完成——它本质上就是**在对数世界里做加法**。同时记住两个边界换算：在线性概率里，**概率 `1` 进了对数世界变成 $\ln 1 = 0$，概率 `0`（不可达状态）变成 $\ln 0 = -\infty$**，这就是为何后向终值 $\beta_T(S-1) = \beta_T(S) = 0$ 而其余状态均为 $-\infty$。把上述四步合并为对数域完整总式：
 
@@ -104,7 +106,7 @@ $$
 | $\ell_{t,k}$ | 输入 | 第 $t$ 帧输出符号 $k \in \mathcal{V} \cup \{\varnothing\}$ 的对数发射概率 | 标量 $\le 0$，$\ell_{t,k} = \ln P(k \mid \mathbf{h}_t)$ |
 | $\alpha_t(s)$ | 状态 | 第 $t$ 帧走到扩展状态 $s$ 的所有前缀合法路径总对数概率（含帧 $t$ 发射） | 标量 $\le 0$，初值 $\alpha_1(1)=\ell_{1,\varnothing},\ \alpha_1(2)=\ell_{1,y_1}$，其余 $-\infty$ |
 | $\beta_t(s)$ | 状态 | 从第 $t$ 帧状态 $s$ 出发走完后续帧 $t+1\dots T$ 的总对数概率（不含帧 $t$ 发射） | 标量 $\le 0$，终值 $\beta_T(S-1)=\beta_T(S)=0$，其余 $-\infty$（因 $\ln 1=0,\ \ln 0=-\infty$） |
-| $\mathcal{N}_{\mathrm{fwd}}(s),\ \mathcal{N}_{\mathrm{bwd}}(s)$ | 调控 | 允许跨空白跳两格的前驱/后继状态集 | 当 $y'_s \ne \varnothing \wedge y'_s \ne y'_{s-2}$ 时含 $s-2$；后向对称当 $y'_{s+2} \ne \varnothing \wedge y'_{s+2} \ne y'_s$ 时含 $s+2$ |
+| $\mathcal{N}_{\mathrm{fwd}}(s),\ \mathcal{N}_{\mathrm{bwd}}(s)$ | 调控 | 允许跨空白跳两格的前驱/后继状态集 | 与 $\{1,\dots,S\}$ 取交（$\mathcal{N}_{\mathrm{fwd}}(1)=\{1\},\ \mathcal{N}_{\mathrm{bwd}}(S)=\{S\}$）；当 $s \ge 3 \wedge y'_s \ne \varnothing \wedge y'_s \ne y'_{s-2}$ 时含 $s-2$，后向对称当 $s \le S-2 \wedge y'_{s+2} \ne \varnothing \wedge y'_{s+2} \ne y'_s$ 时含 $s+2$；越界状态视作不可达，线性域取 `0`、对数域取 $-\infty$ |
 | $\gamma_t(s),\ \mathcal{L}_{\mathrm{CTC}}$ | 目标 | 帧 $t$ 占据状态 $s$ 的软对齐后验占比与负对数似然损失 $-\ln P_{\mathrm{CTC}}$ | $\sum_{s=1}^S \gamma_t(s) = 1$；$\mathcal{L}_{\mathrm{CTC}} \ge 0$ |
 
 式 (4-1) 末行的梯度公式极其直观：$\frac{\partial \mathcal{L}_{\mathrm{CTC}}}{\partial z_{t,k}} = P(k \mid \mathbf{h}_t) - \sum_{s:\, y'_s = k} \gamma_t(s)$ 正是 **“模型当前猜的概率 − 全部合法路径投票给符号 $k$ 的软真值占比”**。模型猜得比软真值高，梯度为正就把该 logit 往下压；猜得比软真值低，梯度为负就往上拉。这与普通单分类交叉熵的“预测概率 − 真实标签（0 或 1）”完全一脉相承，只不过把死板的 `0/1` 硬标签换成了动态规划自动算出的软对齐占比 $\sum \gamma_t(s)$。
@@ -134,7 +136,7 @@ $$
 <details data-pdf-mode="open-compact"><summary>推导证明：1-based 占据概率归一与交叉熵退化自检</summary>
 
 1. **为什么后向变量 $\beta_t(s)$ 不含帧 $t$ 发射概率**：前向 $\alpha_t(s)$ 已乘入第 $t$ 帧的 $\ell_{t,y'_s}$，令 $\beta_t(s)$ 只累加第 $t+1\dots T$ 帧的转移与发射，即可直接把 $\alpha_t(s) + \beta_t(s)$ 相加而不重复计算第 $t$ 帧。后向跳格集合与前向对称：
-   $$\mathcal{N}_{\mathrm{bwd}}(s) = \begin{cases}\{s, s+1, s+2\}, & s \le S-2 \wedge y'_{s+2} \ne \varnothing \wedge y'_{s+2} \ne y'_s, \\ \{s, s+1\}, & \text{otherwise}.\end{cases}$$
+   $$\mathcal{N}_{\mathrm{bwd}}(s) = \begin{cases}\{s, s+1, s+2\}, & s \le S-2 \wedge y'_{s+2} \ne \varnothing \wedge y'_{s+2} \ne y'_s, \\ \{s, s+1\} \cap \{1,\dots,S\}, & \text{otherwise}.\end{cases}$$
    若 $y'_{s+2} = y'_s$（如 `"book"` 中相邻的两个 `'o'`），不可跳过中间空白，否则会塌缩成单字符 `"bok"`。该对称 1-based 前后向框架在本章完整自洽；第 5 章 §5.4.4 构造无切分发音评分 `GOP-SF` 时只需换用 0-based 数组下标直接复用即可。
 2. **退化极限自检**：未出现字符 $k \notin \mathbf{y}'$ 恒满足 $\sum_{s:y'_s=k}\gamma_t(s) = 0$；当 $T = U = 1$ 时仅存唯一合法路径 $(y_1)$，式 (4-1) 退化为标准单帧交叉熵梯度 $P(k\mid \mathbf{h}_1) - \mathbb{I}[k=y_1]$。
 
@@ -186,7 +188,7 @@ $$
 >
 > | 识别范式 | 前向变量记号 | 是否已包含当前格发射 | 终局总似然取法与原因 |
 > |---|---|---|---|
-> | **CTC（§4.1.1）** | $\alpha_t(s)$ | **包含**第 $t$ 帧发射 | $\alpha_T(S-1)$ 与 $\alpha_T(S)$ 相加（末帧停在末字或尾空白） |
+> | **CTC（§4.1.1）** | $\alpha_t(s)$ | **包含**第 $t$ 帧发射 | $\alpha_T(S-1)$ 与 $\alpha_T(S)$ 汇合（对数域 `logsumexp` / 线性域 $\tilde{\alpha}$ 相加，末帧停在末字或尾空白） |
 > | **RNN-T（§4.1.2）** | $\alpha(t, u)$ | **不含**格点 $(t,u)$ 本格发射 | $\alpha(T, U)\,\varnothing(T, U)$（走到 $(T,U)$ 字已写完，须再发一空白把末帧音频翻篇） |
 > | **TDT（§4.1.3）** | $\alpha_{\mathrm{TDT}}(t, u)$ | **不含**格点 $(t,u)$ 本格发射 | $\alpha_{\mathrm{TDT}}(T+1, U)$（单步可跳多帧，末步可能直接跨过 $T$ 落到虚拟终点 $T+1$） |
 

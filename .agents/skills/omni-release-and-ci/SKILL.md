@@ -9,7 +9,7 @@ description: >-
 
 # Omni Release & CI Runbook
 
-Ground truth: **34** live HTML pages + **28** redirects per site (`site/`, `site_en/`), **86** language-bar docs, `edition_cutoff_date: "2026-12-25"`, **2** portable course intros, **2** tagged PDF/UA-1 volumes (`dist/omni-lm-tutorial.pdf` & `dist/omni-lm-tutorial-en.pdf`; hard limits `< 50 MiB`, `min_CTM >= 0.74`, clickable right-aligned TOC page numbers), and **79** unit test suites (tiered into 39 always-green Class A kernel/audio suites, 18 manifest-driven Class B suites, and 22 Phase B release-restored Class C suites).
+Ground truth: **36** live HTML pages + **28** redirects per site (`site/`, `site_en/`), **86** language-bar docs, `edition_cutoff_date: "2026-12-25"`, **2** portable course intros, **2** tagged PDF/UA-1 volumes (`dist/omni-lm-tutorial.pdf` & `dist/omni-lm-tutorial-en.pdf`; hard limits `< 50 MiB`, `min_CTM >= 0.74`, clickable right-aligned TOC page numbers), and **79** unit test suites (tiered into 39 always-green Class A kernel/audio suites, 18 manifest-driven Class B suites, and 22 Phase B release-restored Class C suites).
 
 > **Retired legacy locks**: byte-conservation snapshot checking (`verify_phase2_conservation.py`) and artificial volume floors (`min_equations: 520`, `EXPECTED_PDF_MIN_PAGES`, `EXPECTED_PDF_MIN_FORMULAS`) are retired in favor of semantic fact-preservation (`audit_fact_preservation.py` + Formula Diff Guard) and real browser CDP verification (`scripts/verify_site_browser.mjs`).
 
@@ -41,7 +41,7 @@ Never invert stages—downstream digests (`MANIFEST.json`, PNG `tEXt`, HTML asse
    .venv/bin/python scripts/generate_readme_svgs.py
    .venv/bin/python scripts/generate_readme_svgs.py --check
    ```
-5. **Static Course Sites** (`site/` + `site_en/`, 34 live HTML + 28 redirects each):
+5. **Static Course Sites** (`site/` + `site_en/`, 36 live HTML + 28 redirects each):
    ```bash
    .venv/bin/python scripts/build_site.py
    .venv/bin/python scripts/build_site_en.py
@@ -87,7 +87,7 @@ Run verification matching the active workflow profile (`zh-dev` during Phase A C
 #    --profile zh-dev       : Phase A fast gate (ZH style_lint, fact preservation via audit_fact_preservation.py,
 #                             G3/G7 hard checks, 57 Class A+B unit tests, skips EN 1:1 & PDF locks)
 #    --profile full-release : Full bilingual gate (anchors, 86 language bars, ZH/EN style_lint --strict,
-#                             portable course homes, README SVGs, export-labs --check, 251-repo lockfile,
+#                             portable course homes, README SVGs, export-labs --check, 268-repo lockfile,
 #                             benchmark/bilingual/figure/duplex/audio/evidence/exercise gates, 99 reports,
 #                             all 79 unit test suites, ZH/EN quality_check)
 .venv/bin/python scripts/run_portable_ci.py --profile zh-dev

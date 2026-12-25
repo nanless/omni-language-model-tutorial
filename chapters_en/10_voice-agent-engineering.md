@@ -519,7 +519,7 @@ The five-step 1-tap trace below ($h = 0.5$, $\mu_{\mathrm{step}} = 0.5$, constan
 | `1` | Pure echo ($d = 0.5$) | `0.2500` | `0.25 + 0.125 = 0.3750` | `0.3750` (error halves) |
 | `2` | Pure echo ($d = 0.5$) | `0.1250` | `0.375 + 0.0625 =` **`0.4375`** | **`0.4375`** (near `0.5`) |
 | `3` | Pure echo check (if silence continues) | `0.0625` | `0.4688` | `0.4688` |
-| `4` (from $w=0.4375$, shout) | Caller shouts $s = 2.0 \Rightarrow d = 2.5$ | `2.5 - 0.4375 = 2.0625` | **`1.4688`** (diverges!) | **`0.4375`** (`\|2.5\|>0.5` frozen) |
+| `4` (from $w=0.4375$, shout) | Caller shouts $s = 2.0 \Rightarrow d = 2.5$ | `2.5 - 0.4375 = 2.0625` | **`1.4688`** (diverges!) | **`0.4375`** ($\lvert 2.5\rvert > 0.5$ frozen) |
 
 In `E10-08`, missing reference (`ERLE = 0 dB`) triggers false self-barge-in on **`53.19%`** of playback frames (**`88.06%`**, or `59/67` frames, on the companion real-speech WAV), whereas `22 dB` AEC3 cuts false barge-in to **`0.0%`**. A 48-tap NLMS filter averages `8.94 dB` ERLE over the first `250 ms` and converges to **`29.11 dB`** in the final `250 ms`.
 

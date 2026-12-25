@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="290e0f1f4f64">
+<meta name="tutorial-source-digest" content="d3ef1df95c06">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -1013,7 +1013,7 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
 <p><img alt="Figure 16-SVG-2 Two-Gate min-tDCF Decision Tree and Dirty-Paper Watermark Geometry" src="../figures_en/svg/svg_ch16_tdcf_dirtypaper.svg" /></p>
 <p><strong>Two Questions to Read Figure 16-SVG-2</strong>:</p>
 <ul>
-<li><strong>(1) How does the left two-gate decision tree explain the minus sign in $C_1$ and the denominator of §16.2.2 <a class="eq-ref" href="#eq-16-4">Eq. (16-4)</a>?</strong> Follow the middle "human impostor" branch: whenever Gate 1 (CM) falsely flags a human impostor as spoofed, it accidentally blocks them before Gate 2 (ASV) can misaccept them—subtracting $P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}$ from $C_1$. Meanwhile, the two "lazy baseline" paths (always accept vs. always reject) define the denominator $C_0+\min(C_1,C_2)$.</li>
+<li><strong>(1) How does the left two-gate decision tree explain the minus sign in $C_1$ and the denominator of §16.2.2 <a class="eq-ref" href="#eq-16-4">Eq. (16-4)</a>?</strong> Follow the middle "human impostor" branch: whenever Gate 1 (CM) falsely flags a human impostor as spoofed, it accidentally blocks them before Gate 2 (ASV) can misaccept them—subtracting $P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}$ from $C_1$. The bottom coefficient breakdown card pairs this with the always-accept ($C_0+C_2$) vs. always-reject ($C_0+C_1$) denominator rule and normalized lower bound $\mathrm{ASV\ floor} = C_0/(C_0+\min(C_1,C_2)) = 0.3242$.</li>
 <li><strong>(2) How does the right 2D dirty-paper geometry guarantee zero host interference?</strong> The embedder projects the known host $\mathbf{z}$ onto secret direction $\mathbf{p}$ to cancel its original component, landing squarely on $\mathbf{p}^\top\mathbf{z}_{\mathrm{wm}}=+\Delta$; any unseen RVQ noise ball of radius $\lt \Delta$ cannot cross the decision line at the origin.</li>
 </ul>
 <p id="eq-16-8" class="equation-anchor">$$\mathbf{z}_{\mathrm{wm}} = \mathbf{z} + \mathbf{P}^\top\!\big(\Delta\,\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}\big), \qquad \hat{\mathbf{s}} = \mathbf{P}\hat{\mathbf{z}} = \Delta\,\tilde{\mathbf{b}} + \mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}}, \qquad \hat{b}_k = \mathbb{I}\!\left[\hat{s}_k \ge 0\right] \tag{16-8}$$</p>
@@ -1928,7 +1928,7 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
     <nav class="pager" aria-label="Chapter Pagination"><a href="15_evaluation-benchmarks-selection.html">← Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a><a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>290e0f1f4f64</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d3ef1df95c06</code></div>
     </footer>
   </main>
   </div>

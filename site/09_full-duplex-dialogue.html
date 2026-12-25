@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="56562bbeee6b">
+<meta name="tutorial-source-digest" content="f52e7c006939">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 9 章 · 全双工对话、轮次预测与自然打断 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -1020,8 +1020,8 @@ $$</p>
 <tr>
 <td><strong>句中犹豫</strong>（<code>0.15, 0.20</code>，静音 <code>420 ms</code>）</td>
 <td><code>0.1675</code></td>
-<td><code>0.8325^1.5 = 0.75959</code></td>
-<td><code>180 + 1020×0.75959 =</code> <strong><code>954.78 ms</code></strong> $\to$ 未满继续等待</td>
+<td><code>0.8325^1.5 = 0.759585</code></td>
+<td><code>180 + 1020×0.759585 =</code> <strong><code>954.78 ms</code></strong> $\to$ 未满继续等待</td>
 </tr>
 </tbody>
 </table></div>
@@ -1120,10 +1120,10 @@ $$</p>
 <h3 id="sec-9-2-3">9.2.3 前端回声接口、播报截断回滚与 2026 动态控制</h3>
 <p>在免提手机或外放场景下，开启全双工打断必须将<strong>客户端声学回声消除（AEC）</strong>置于硬件时钟边界且排在神经降噪器之前（如 DeepFilterNet 1/2/3 与 DTLN 不含扬声器参考路，无法替代 AEC；端侧神经回声消除 <strong>DTLN-aec</strong>，<code>arXiv:2010.14337</code> MIT，可与 WebRTC AEC3 协同）。客户端 NLMS AEC、Geigel 双讲冻结与 Chromium Bug 687574 推导归口<a href="10_voice-agent-engineering.html#sec-10-3-3">第 10 章 §10.3.3</a>，快于实时合成引发的“幻影上下文”截断协议（OpenAI <code>conversation.item.truncate</code> 与 Twilio <code>clear</code> + <code>mark</code>）归口<a href="10_voice-agent-engineering.html#sec-10-3-2">第 10 章 §10.3.2</a>。</p>
 <p>在看下方<a class="fig-ref" href="#fig-150">图 150</a> 之前，对首遍跳过选修 §9.4 的读者补一句 <strong>VAP（语音活动预测，Voice Activity Projection）</strong> 的白话导读：<strong>VAP 不靠死等静音秒数，而是根据眼前的语调起伏与语速，向前预测未来 <code>2.0 s</code> 内用户和系统谁更可能发声，从而在停顿瞬间直接判断该“继续等（Hold）”还是“立刻接（Shift）”（完整 256 态公式详见选修 §9.4）</strong>。把物理防线 AEC 与预测防线 VAP 放在同一张全景图里，两道关口的接力关系如下：</p>
-<figure id="fig-150" class="book-figure"><a class="figure-original" href="../figures/fig150_concept_aec_loop_vap_heatmap.png" title="点击查看原尺寸图"><img loading="lazy" alt="图150 全双工物理防线与未来预测：(a) 声学回声消除 AEC 闭环与 (b) VAP 未来 2.0 s 概率热图" src="../figures/fig150_concept_aec_loop_vap_heatmap.png" /></a><figcaption>图150 全双工物理防线与未来预测：(a) 声学回声消除 AEC 闭环与 (b) VAP 未来 2.0 s 概率热图</figcaption></figure>
+<figure id="fig-150" class="book-figure"><a class="figure-original" href="../figures/fig150_concept_aec_loop_vap_heatmap.png" title="点击查看原尺寸图"><img loading="lazy" alt="图150 全双工物理防线与未来预测：(a) 声学回声消除 AEC 消除回路与 (b) VAP 未来 2.0 s 概率热图" src="../figures/fig150_concept_aec_loop_vap_heatmap.png" /></a><figcaption>图150 全双工物理防线与未来预测：(a) 声学回声消除 AEC 消除回路与 (b) VAP 未来 2.0 s 概率热图</figcaption></figure>
 <p><strong>三步读懂<a class="fig-ref" href="#fig-150">图 150</a></strong>：</p>
 <ol>
-<li><strong>左栏 <code>(a)</code> 看 AEC 物理闭环</strong>：扬声器参考 $x(t)$ 经房间响应 $h(t)$ 变成回声混入麦克风 $y(t) = s(t) + h*x(t)$；自适应滤波器 $\hat{h}(t)$ 实时相减得到干净残差 $e(t) \approx s(t)$ 送入 VAD（<code>ERLE &gt; 25 dB</code>），彻底斩断自打断环路。</li>
+<li><strong>左栏 <code>(a)</code> 看 AEC 物理回路</strong>：扬声器参考 $x(t)$ 经房间响应 $h(t)$ 变成回声混入麦克风 $y(t) = s(t) + h*x(t)$；自适应滤波器 $\hat{h}(t)$ 实时相减得到干净残差 $e(t) \approx s(t)$ 送入 VAD（<code>ERLE &gt; 25 dB</code>），彻底斩断自打断环路。</li>
 <li><strong>右栏 <code>(b)</code> 读 VAP 未来热图</strong>：热图展示双方在未来四个时间窗的边际活跃概率，标牌 <code>0.91</code> 为按联合分布另设的保持概率示意值；由于各窗存在强相关性，联合保持概率不能直接按边际概率独立相乘估算，完整 256 态联合 Softmax 定义见选修 §9.4。</li>
 <li><strong>底部总结两道防线协同</strong>：AEC 先扣掉“智能体自己的声音”防自断，VAP 再朝前看 2 秒区分犹豫与交权。</li>
 </ol>
@@ -2195,7 +2195,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="08_music-sfx-av-generation.html">← 第 8 章 · 音乐、音效、原生音视频生成与指令分离</a><a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>56562bbeee6b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>f52e7c006939</code></div>
     </footer>
   </main>
   </div>

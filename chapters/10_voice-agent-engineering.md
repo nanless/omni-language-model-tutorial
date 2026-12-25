@@ -468,7 +468,7 @@ $$
 
 **三问读懂图 120**：
 
-- **上栏 `(a)` 怎样算出 `60%` 幻影比例？** `T_gen = 4.0 s` 语音在 `T_play = 1600 ms` 被打断，未播占比 `(4.0 - 1.6)/4.0 = 60%`，经读时钟、清缓冲、`item.truncate(1600 ms)` 与重置 KV 四步闭环清除。
+- **上栏 `(a)` 怎样算出 `60%` 幻影比例？** `T_gen = 4.0 s` 语音在 `T_play = 1600 ms` 被打断，未播占比 `(4.0 - 1.6)/4.0 = 60%`，经读时钟、清缓冲、`item.truncate(1600 ms)` 与重置 KV 四步依次清除。
 - **下栏 `(b)` 预告了哪项浏览器事故？** 红线 `AudioWorklet` 直连 `audioContext.destination` 会切断 WebRTC AEC 参考总线（`ERLE ≈ 0 dB`），绿线改经 `MediaStreamAudioDestinationNode` 接未静音 `<audio>` 才恢复 `ERLE ≥ 25 dB`。
 - **上下两栏缺一可行吗？** 上栏治模型记错已说内容的逻辑幻觉，下栏治模型听见自己回声的物理幻听，生产环境缺一不可。
 
@@ -510,7 +510,7 @@ $$
 | `1` | 纯回声（$d = 0.5$） | `0.2500` | `0.25 + 0.125 = 0.3750` | `0.3750`（误差减半） |
 | `2` | 纯回声（$d = 0.5$） | `0.1250` | `0.375 + 0.0625 =` **`0.4375`** | **`0.4375`**（逼近 `0.5`） |
 | `3` | 纯回声检验（若继续纯回声） | `0.0625` | `0.4688` | `0.4688` |
-| `4`（改从 $w=0.4375$ 遇大喊） | 近端大喊 $s = 2.0 \Rightarrow d = 2.5$ | `2.5 - 0.4375 = 2.0625` | **`1.4688`**（权重冲爆毁滤波器） | **`0.4375`**（`\|2.5\|>0.5` 立刻冻结） |
+| `4`（改从 $w=0.4375$ 遇大喊） | 近端大喊 $s = 2.0 \Rightarrow d = 2.5$ | `2.5 - 0.4375 = 2.0625` | **`1.4688`**（权重冲爆毁滤波器） | **`0.4375`**（$\lvert 2.5\rvert > 0.5$ 立刻冻结） |
 
 在 `E10-08` 中，无参考（`ERLE = 0 dB`）令纯播音段 **`53.19%`** 帧误触自打断（真实语音试听场景高达 **`88.06%`**，即 `59/67` 帧），接入 `22 dB` AEC3 后误打断降至 **`0.0%`**；48 抽头 NLMS 冷启动前 `250 ms` 平均 `ERLE` 仅 `8.94 dB`，末 `250 ms` 稳态收敛至 **`29.11 dB`**。
 
@@ -803,15 +803,15 @@ $$
 
 ## 10.5 `[★★ 进阶选读]` `<100 ms` 持久化记忆、4 层自动化 QA 与双声道取证
 
-前四节闭环了单通电话的速度、稳定与账本。要把语音智能体升级为记住回头客习惯、发版零回退、线上投诉可精确归因的企业级服务，须补齐两块高阶工程拼图：把记忆检索移出关键路径控制在 `<100 ms` 内（起呼预热、边缘 KV 偏好槽、异步事后抽提与部分 STT 投机预取），以及用 **4 层自动化语音 QA 金字塔 + 边缘双声道立体声独立裁判** 取代脆弱的纯文本单测——*Mind the Gap!*（Li 等人，2025，`arXiv:2502.15919`）对 484 位参与者的 7,500 次交互实证表明，20 项静态基准对交互偏好的预测力有限，轮次交接与抢话质量必须走真实声学回放验收。
+前四节梳理完单通电话的速度、稳定与账本。要把语音智能体升级为记住回头客习惯、发版零回退、线上投诉可精确归因的企业级服务，须补齐两块高阶工程拼图：把记忆检索移出关键路径控制在 `<100 ms` 内（起呼预热、边缘 KV 偏好槽、异步事后抽提与部分 STT 投机预取），以及用 **4 层自动化语音 QA 金字塔 + 边缘双声道立体声独立裁判** 取代脆弱的纯文本单测——*Mind the Gap!*（Li 等人，2025，`arXiv:2502.15919`）对 484 位参与者的 7,500 次交互实证表明，20 项静态基准对交互偏好的预测力有限，轮次交接与抢话质量必须走真实声学回放验收。
 
-![图121 Voice Agent 4 层自动化语音 QA 金字塔与双声道取证闭环](../figures/fig121_concept_voice_agent_4tier_qa.png)
+![图121 Voice Agent 4 层自动化语音 QA 金字塔与双声道取证反馈回路](../figures/fig121_concept_voice_agent_4tier_qa.png)
 
 **三问读懂图 121**：
 
 - **左栏 `(a)` 四层金字塔怎么控成本？** 底层 `Tier 1` PR 文本单测与 `Tier 2` 本地合成音频 CI 均零 API 费，`Tier 3` 对抗来电仿真仅在发版前压测，`Tier 4` 聚焦线上边缘取证。
 - **右栏 `(b)` 为何非录双声道不可？** 用户麦（`Ch0`）与扬声器实播（`Ch1`）同钟录制，直接抓出服务端 OTel 看不见的客户端缓冲盲区，并按 $s_m^{\mathrm{var}}$ 锁定拖垮 `P95` 的元凶模块。
-- **底部绿箭头形成什么闭环？** 线上异常双声道切片脱敏后直接固化为 `Tier 1 / Tier 2` 回归夹具，杜绝同类事故复发。
+- **底部绿箭头形成什么反馈回路？** 线上异常双声道切片脱敏后直接固化为 `Tier 1 / Tier 2` 回归夹具，杜绝同类事故复发。
 
 <details data-pdf-mode="open-compact"><summary>进阶实务：&lt;100 ms 持久化记忆、Voice RAG 与声纹合规红线（式 10-19）</summary>
 
@@ -894,7 +894,7 @@ $$
 <a id="omni-mini-7"></a>
 
 > **Omni-Mini 零 GPU 贯通站 7 / 9（Day 10 里程碑 · `played_ms` 幻影上下文回滚 → 直通 HB-07 Stage A）**
-> 承接 [站 6](09_full-duplex-dialogue.md#omni-mini-6)，本站实现按客户端已播时间戳裁剪未播“幻影 token”与过期任务代际，并汇入 `HB-07 Stage A` 零 GPU 闭环（代码包 `ch12`）。一键核验：`python3 -m codes.chapters.ch12.chapter12_experiments --exercise E10-09`；动手填空补全 `codes/chapters/ch12/student/stubs.py` 中 `todo_e12_01_v2v_latency_budget` 与 `todo_e12_09_played_ms_context_rollback`，跑通 [HB-07 Stage A](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md#sec-2-4) 后前往 [第 12 章 · 站 8a](12_multimodal-sft-and-preference.md#omni-mini-8a)。
+> 承接 [站 6](09_full-duplex-dialogue.md#omni-mini-6)，本站实现按客户端已播时间戳裁剪未播“幻影 token”与过期任务代际，并汇入 `HB-07 Stage A` 零 GPU 全流程验证（代码包 `ch12`）。一键核验：`python3 -m codes.chapters.ch12.chapter12_experiments --exercise E10-09`；动手填空补全 `codes/chapters/ch12/student/stubs.py` 中 `todo_e12_01_v2v_latency_budget` 与 `todo_e12_09_played_ms_context_rollback`，跑通 [HB-07 Stage A](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md#sec-2-4) 后前往 [第 12 章 · 站 8a](12_multimodal-sft-and-preference.md#omni-mini-8a)。
 
 ---
 

@@ -304,10 +304,10 @@
       "statement": "三种任务的填参分数为 1.25%、0%、0.29%，算术均值约为 0.5133%。",
       "boundary": "单工具选择率 99.75% 只覆盖一种任务。条件成功率需要同批查询的联合结果。",
       "text_sha256": {
-        "zh": "38624010b6be0ae9737da6f0bf968c187a4ddaec3a5c8ced78a09b702466f997",
+        "zh": "e82bd41b155ad71d272774ffb0d014365b33cbfddefaf68984567c6e973c708c",
         "en": "740ea0d8bc136a303edd749b4da17326828c1609930f85d96c5d8b3a24e3a9f3"
       },
-      "reading_sha256": "737c76341ba380cc206957fc75584e1bbe42feb1ea11525abbdc2c755323a558",
+      "reading_sha256": "ca7ed8196b05673eb9e6eb0272db614a30ab0224d0547904b1e02c4b51634f0b",
       "ordered": false
     },
     {
@@ -533,10 +533,10 @@
       "statement": "484 位有商用聊天模型使用经历的参与者，7,500 次交互，6 套语音输入、文字输出系统。",
       "boundary": "交互数与参与者人数分开统计。没有盲听合成语音。",
       "text_sha256": {
-        "zh": "271d2a0325ef8e70038ce7d65ddc72f6205e8f2065c87a23bec01aa94c06ea50",
+        "zh": "b94a6ceff90affecad627151bfa8561a35bf3946a4bce3ce9766e08dedec1209",
         "en": "49a5025a8b51badb1bf5de66adcc523b38ef8875da99a09ff2fb35dc78b88d52"
       },
-      "reading_sha256": "d298e500a9d37bde2a0495752d709e127d2a6e7e656ac5da54fa9a80e0c40e62"
+      "reading_sha256": "7428dc13910b5c52da931b57553d8614ca2bb748d5d6151dd20390948bb758d2"
     },
     {
       "id": "gap-publication",

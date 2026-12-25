@@ -486,7 +486,7 @@ $$
 
 ![Figure 157: DPO duration-scaling sign-flip trap versus length-invariant SimPO margin and unpaired KTO loss-aversion curves](../figures_en/fig157_ch10_dpo_duration_bias_simpo_kto.png)
 
-**Three-Question Guide to Figure 157**: (1) **Where does the raw DPO curve in left panel `(a)` cross zero into the danger zone?** Once the winner-to-loser duration ratio exceeds `1.227×`, the DPO margin drops below zero, reaching `-1.84` at `2.0×` (`E12-08`). (2) **Why does the green SimPO line stay completely flat?** Length normalization removes the sequence-step factor altogether, holding the margin steady at `+0.20`. (3) **How does right panel `(b)` visualize prospect-theoretic loss aversion?** At identical deviations, the red undesirable curve ($\lambda_U = 1.33$) stays strictly above the blue desirable curve ($\lambda_D = 1.0$), matching the hand-calculated `0.5823` versus `0.4626` gap.
+**Three-Question Guide to Figure 157**: (1) **Where does the raw DPO curve in left panel `(a)` cross zero into the danger zone?** The solid red curve (unnormalized total log-likelihood gap) drops below zero once the duration ratio exceeds `1.227×` and hits `-6.80` at `2.0×`, while the dashed brown curve (`E12-08` reference-mismatched DPO margin) reaches `-1.84` at `2.0×`. (2) **Why does the green SimPO line stay completely flat?** Length normalization removes the sequence-step factor altogether, holding the margin steady at `+0.20`. (3) **How does right panel `(b)` visualize prospect-theoretic loss aversion?** At identical deviations, the red undesirable curve ($\lambda_U = 1.33$) stays strictly above the blue desirable curve ($\lambda_D = 1.0$), matching the hand-calculated `0.5823` versus `0.4626` gap.
 
 <a id="omni-mini-8a"></a>
 

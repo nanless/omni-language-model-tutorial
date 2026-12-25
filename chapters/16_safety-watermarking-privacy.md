@@ -447,7 +447,7 @@ $$p_{\mathrm{val}}(M, K) = 2^{-K}\sum_{m=M}^{K}\binom{K}{m}, \qquad z = \frac{M 
 
 **两问读懂图 16-SVG-2**：
 
-- **① 左栏两道安检门决策树如何揭示 §16.2.2 式 `(16-4)` 中 $C_1$ 的减号与分母？** 顺着中间“非本人真人冒充”分支看：当第一道门 CM 把真人冒充者误判成假声挡在门外时，反而替第二道门 ASV 挡了一枪、省掉一次误放罚金，这正是 $C_1$ 减去 $P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}$ 的原因；底部两条“摆烂检测器（全放行或全拒绝）”基准线则给出了分母 $C_0+\min(C_1,C_2)$。
+- **① 左栏两道安检门决策树如何揭示 §16.2.2 式 `(16-4)` 中 $C_1$ 的减号与分母？** 顺着中间“非本人真人冒充”分支看：当第一道门 CM 把真人冒充者误判成假声挡在门外时，反而替第二道门 ASV 挡了一枪、省掉一次误放罚金，这正是 $C_1$ 减去 $P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}$ 的原因；底部三系数拆解卡片同步给出全放行 $C_0+C_2$ 与全拒绝 $C_0+C_1$ 取小作分母后的归一化下界 $\mathrm{ASV\ floor} = C_0/(C_0+\min(C_1,C_2)) = 0.3242$。
 - **② 右栏 2D 脏纸编码几何图如何保证零宿主干扰？** 嵌入端先将已知宿主向量 $\mathbf{z}$ 沿秘密方向 $\mathbf{p}$ 垂直投影并擦除原底纹，精准落到目标直线 $\mathbf{p}^\top\mathbf{z}_{\mathrm{wm}}=+\Delta$ 上；只要未见 RVQ 噪声圆半径小于 $\Delta$，接收点便不会越过原点决策线。
 
 $$\mathbf{z}_{\mathrm{wm}} = \mathbf{z} + \mathbf{P}^\top\!\big(\Delta\,\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}\big), \qquad \hat{\mathbf{s}} = \mathbf{P}\hat{\mathbf{z}} = \Delta\,\tilde{\mathbf{b}} + \mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}}, \qquad \hat{b}_k = \mathbb{I}\!\left[\hat{s}_k \ge 0\right] \tag{16-8}$$

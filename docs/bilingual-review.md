@@ -4,7 +4,7 @@
 
 先为每一节选一个可反驳的断言。例如第 6 章的更新若只改写当前键方向，是否就能保证正交方向的旧值不变？将另一键的旧值设为 5，衰减门设为 0.9。两个定向项在这个键上的投影都为零，全局衰减仍会让读数变成 4.5。
 
-[逐节记录](../reports/bilingual_readings.json)为 26 篇主文档和 8 篇手册的 209 对二级节逐一列出两语标题、主张和边界。两语各自的行号、首见行内公式、量纲、条件和脚注位置从当前 Markdown 读取。首见位置仅指本节内首次匹配的表达式。围栏代码、标题和表格不参与段落配对，表格另按表头与数据行核对。
+[逐节记录](../reports/bilingual_readings.json)为 26 篇主文档和 8 篇手册（共 34 篇文档）的 207 对二级节逐一列出两语标题、主张和边界。两语各自的行号、首见行内公式、量纲、条件和脚注位置从当前 Markdown 读取。首见位置仅指本节内首次匹配的表达式。围栏代码、标题和表格不参与段落配对，表格另按表头与数据行核对。
 
 ## 条件和方向怎样判读
 
@@ -26,11 +26,11 @@
 .venv/bin/python -m unittest tests.test_bilingual_triage tests.test_bilingual_examples
 ~~~
 
-每份文件的第 0 组是第一节前的导言，另有 209 个有标题的节。`sections` 包含每节两语的首见信息。`displays` 覆盖 544 对编号显示式与 137 对未编号显示式。`tables` 提供 483 对表的位置和行数，表头计一行，分隔线不计。每条线索都能回到对应的源文件和节。
+每份文件的第 0 组是第一节前的导言，另有 207 个有标题的节。`sections` 包含每节两语的首见信息。`displays` 覆盖 483 对编号显示式与 117 对未编号显示式（共 600 对）。`tables` 提供 751 对表的位置和行数，表头计一行，分隔线不计。每条线索都能回到对应的源文件和节。
 
 1. 先读 `original` 队列的 `zh`、`en` 和原始标志。差异可能来自漏译，也可能只是前面多拆了一段。若数字顺序或题号在本节两侧都只出现一次，脚本会按先后顺序尝试重配，并保留原始和建议的两组行号。多条原始提示可以指向同一对重配位置。一个重配建议仍须核对主语及上下文。
 2. 优先查 `direction` 的正负、量纲、比较方向和必要条件，再查 `condition` 的假设与例外、`numbers` 的数值差异、`unpaired` 的单边段落或单边表行。`format` 和 `realigned` 表示规范写法或调整对位后当前规则不再报警，仍要检查两边的结论是否等强。`additional` 队列另列原流程未报出的顺序变化。例如调换两个变量的负号或把两列阈值交换，值的集合可保持不变。
-3. 所有去空白后仍不相同的 27 对显示式均有单独的核算说明，按中英文 TeX 原文的 SHA-256 对应。`display_note` 只统计其中曾触发词面警报的子集。一个公式变更时，原说明不能自动沿用。请先按两语上下文复算，再更新说明和指纹。等式文本相同仍需检查适用前提。
+3. 所有去空白后仍不相同的 2 对显示式均有单独的核算说明，按中英文 TeX 原文的 SHA-256 对应。`display_note` 只统计其中曾触发词面警报的子集。一个公式变更时，原说明不能自动沿用。请先按两语上下文复算，再更新说明和指纹。等式文本相同仍需检查适用前提。
 
 无参数执行通过表示节标题、公式说明和结构能与当前版本对齐。若要把任何原始词面警报都视为失败，使用 `scripts/review_bilingual.py --strict`。本工具不会把自动重配视作人工逐句校译，也不会代替一手文献核实。
 
@@ -67,6 +67,6 @@ The [reading table](../reports/bilingual_conditions.tsv) records 1,912 condition
 
 Rows 1909 and 2991 retain differences in license detail. Check the same handbook terms. The extra studies in row 2397 do not enter the six-sample calculation. For row 2721 restrict the comparison to Nova 2.5. In Chapter 5, line 554, read 3.6 as the pre-Softmax logit at index 4. Softmax converts the logits to probabilities. Line numbers and queue positions can change when the manuscript changes.
 
-Run `.venv/bin/python scripts/bilingual_triage.py --json --tsv review.tsv > review.json` from the repository root. For each numbered section in the review output, compare the two source locations, first-use evidence, units and conditions. Group zero is the preamble. The [reading notes](../reports/bilingual_readings.json) pair both headings with a claim and a limiting condition in Chinese. The 27 display notes use fingerprints of both TeX strings to detect stale observations.
+Run `.venv/bin/python scripts/bilingual_triage.py --json --tsv review.tsv > review.json` from the repository root. For each numbered section in the review output, compare the two source locations, first-use evidence, units and conditions. Group zero is the preamble. The [reading notes](../reports/bilingual_readings.json) cover 34 documents (207 section pairs, 483 tagged + 117 untagged = 600 display pairs, and 751 table pairs), pairing both headings with a claim and a limiting condition in Chinese. The 2 display notes use fingerprints of both TeX strings to detect stale observations.
 
 Read the original locations before any suggested match. A unique numeric sequence can still identify unrelated claims. Prioritize sign, inequality, unit and implication differences. Inspect the separate additional queue for exchanges of values or operators that preserve the unordered totals. A successful structural check establishes neither translation equivalence nor source verification.

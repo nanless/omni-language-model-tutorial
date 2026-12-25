@@ -355,7 +355,7 @@ $$
 | Near-Tie Case | Group Rewards $\mathbf{r}$ | Pop. Std $\sigma_R$ | Amplified Advantage $\hat{A}$ | Engineering Risk |
 |---|---|---:|---:|---|
 | 7 pass, 1 fail ($G=8$) | `[1,1,1,1,1,1,1,0]` | `0.3307` ($\sqrt{7}/8$) | Lone fail **`-2.646`** ($-\sqrt{7}$) | Single-sample overshoot |
-| `0.1%` WER jitter ($G=4$) | `[0.040,0.041,0.040,0.040]` | `4.33e-4` | **`-1.732`** / `+0.577` | Noise becomes full gradient |
+| `0.1%` WER jitter ($G=4$) | `1 - WER = [0.960,0.959,0.960,0.960]` | `4.33e-4` | **`-1.732`** / `+0.577` | Noise becomes full gradient |
 
 Second, examine **single-metric reward hacking**. [WaveRL (`arXiv:2612.18324v1`)](https://arxiv.org/html/2612.18324v1) decodes student speech into waveforms and re-encodes them with a frozen TTS teacher to evaluate quality across differing vocabularies; empirically, inserting `0.5–3 s` of silence into 500 utterances without altering text content artificially inflates raw teacher likelihood rewards, requiring averaging strictly over valid prediction units alongside independent blind listening. To reproduce how a bare WER objective bends natural speech into robotic drawling, experiment `E13-02` defines a **pedagogical synthetic proxy function** in 2D style space $\boldsymbol{\theta} = (u_c, u_d)$ (an analytical teaching model, not a physical acoustic law):
 
@@ -751,7 +751,7 @@ In `E13-06`'s 8-trajectory benchmark (3 genuinely grounded correct traces, 2 low
 
 | Trajectory & Type (`E13-06`) | Acc $r_{\mathrm{acc}}$ / Fmt $r_{\mathrm{fmt}}$ | Grounding $r_{\mathrm{ground}}$ | Score $R_{\mathrm{MGRD}}$ | MGRD Adv $\hat{A}$ | Distillation Verdict |
 |---|---:|---:|---:|---:|---|
-| $y_1$ / $y_2$ / $y_3$ (grounded correct) | `1` / `1` | `0.92` / `0.85` / `0.78` | `1.752` / `1.710` / `1.668` | `+1.057` / `+0.988` / `+0.920` | **Kept in $\mathcal{D}_{\mathrm{ATT}}$** (mean `0.850`) |
+| $y_1$ / $y_2$ / $y_3$ (grounded correct) | `1` / `1` | `0.92` / `0.85` / `0.78` | `1.752` / `1.710` / `1.668` | `+1.056` / `+0.988` / `+0.920` | **Kept in $\mathcal{D}_{\mathrm{ATT}}$** (mean `0.850`) |
 | $y_4$ / $y_5$ (lucky text shortcuts) | `1` / `1` | **`0.22` / `0.18`** | `1.332` / `1.308` | **`+0.376` / `+0.337`** (cut) | **Rejected** (`< 0.65`) |
 | $y_6$ / $y_7$ (wrong, valid format) | `0` / `1` | `0.60` / `0.30` | `0.560` / `0.380` | `-0.875` / `-1.167` | Rejected (wrong) |
 | $y_8$ (wrong & bad format) | `0` / `0` | `0.15` | `0.090` | **`-1.637`** | Rejected (both fail) |

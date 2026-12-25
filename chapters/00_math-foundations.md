@@ -242,7 +242,7 @@ $$
 
 > **符号速译**：$P_{\mathrm{signal}}, P_{\mathrm{noise}}$ 为信号与噪声平均功率（输入，$>0$）；$A_{\mathrm{rms,sig}}, A_{\mathrm{rms,noise}}$ 为对应均方根振幅（输入，$>0$）；$\mathrm{SNR}_{\mathrm{dB}}$ 为分贝信噪比（输出）。量级锚点：功率翻 $4\times$ 为 $+6.02\ \mathrm{dB}$，振幅翻 $4\times$ 为 $+12.04\ \mathrm{dB}$。
 
-> **30 秒代入验算**：不要把不同音频的分贝值直接做算术平均——对数曲线是向上弯曲的，先取对数再平均会系统性拉低真实结果。设片段 A 为 $0\ \mathrm{dB}$（线性功率比 $10^0 = 1$），片段 B 为 $20\ \mathrm{dB}$（线性功率比 $10^2 = 100$）。直接平均 dB 得 $(0 + 20) / 2 = 10.00\ \mathrm{dB}$；先回线性域求平均得 $(1 + 100) / 2 = 50.50$，再取对数 $10\log_{10}(50.50) \approx 17.03\ \mathrm{dB}$，两者相差整整 **$7.03\ \mathrm{dB}$**。
+> **30 秒代入验算**：不要把不同音频的分贝值直接做算术平均——对数曲线是上凸的（严格凹函数），先取对数再平均会系统性拉低真实结果。设片段 A 为 $0\ \mathrm{dB}$（线性功率比 $10^0 = 1$），片段 B 为 $20\ \mathrm{dB}$（线性功率比 $10^2 = 100$）。直接平均 dB 得 $(0 + 20) / 2 = 10.00\ \mathrm{dB}$；先回线性域求平均得 $(1 + 100) / 2 = 50.50$，再取对数 $10\log_{10}(50.50) \approx 17.03\ \mathrm{dB}$，两者相差整整 **$7.03\ \mathrm{dB}$**。
 
 > **听觉对照**：佩戴耳机依次对比两组确定性 WAV，区分物理测试扫频与真实语音量化：① **受控线性扫频混叠组**（2.0 s、`400 → 3,600 Hz` 线性扫频，共享导出增益 `0.50`）：纯净基准 [ch00_alias_clean_16k.wav](../codes/chapters/ch00/audio/ch00_alias_clean_16k.wav)（$16\ \mathrm{kHz}$ 无折返）vs. 欠采样混叠 [ch00_alias_folded_4k.wav](../codes/chapters/ch00/audio/ch00_alias_folded_4k.wav)（$4\ \mathrm{kHz}$ 抽取使高频镜像折返成刺耳假音）；② **真实中文女声量化组**（2.0 s 真实中文女声 `zh_female_clean.wav`，LibriVox PD，实测波峰因数 $\mathrm{CF} = 16.08\ \mathrm{dB}$，共享导出增益 `0.65`）：`16-bit` [ch00_pcm_16bit.wav](../codes/chapters/ch00/audio/ch00_pcm_16bit.wav)（满幅正弦理论上限 $98.09\ \mathrm{dB}$，该真实女声实测 SQNR **$85.04\ \mathrm{dB}$**）vs. `4-bit` [ch00_pcm_4bit_quant.wav](../codes/chapters/ch00/audio/ch00_pcm_4bit_quant.wav)（满幅正弦理论上限 $25.84\ \mathrm{dB}$，实测 SQNR 仅 **$13.70\ \mathrm{dB}$**，尾音带明显颗粒沙沙声）。
 
@@ -750,7 +750,7 @@ $$
 
 纯注意力点积对顺序完全盲目——把语音 token 倒序打乱，输出也只是跟着打乱。如果直接把绝对位置向量加到内容特征上，点积展开为 $(\mathbf{x}_m+\mathbf{p}_m)^\top(\mathbf{x}_n+\mathbf{p}_n) = \mathbf{x}_m^\top\mathbf{x}_n + \mathbf{x}_m^\top\mathbf{p}_n + \mathbf{p}_m^\top\mathbf{x}_n + \mathbf{p}_m^\top\mathbf{p}_n$，其中间两项会把“内容”和“绝对坐标”胡乱交叉成噪声，且长语音滑动窗口淘汰旧缓存后会破坏平移不变性。
 
-**一维旋转位置编码（1D RoPE）**改用高中平面旋转公式：把二维点 $(x, y)$ 逆时针转过角度 $\alpha$，新坐标是 $(x\cos\alpha - y\sin\alpha,\ x\sin\alpha + y\cos\alpha)$，写成矩阵就是下方 $\mathbf{R}_{\Theta, m}^{(i)}$。RoPE 把偶数维 $d_h$ 两两配对拆成 $d_h/2$ 个互不干扰的二维平面，每个平面就像一只不同转速的时钟指针：因为一共有 $d_h/2$ 对平面，所以频率指数写成 $i / (d_h/2) = 2i/d_h$（这就是指数里因子 `2` 的来历），刚好让角速度从 $i=0$ 的最慢缩放（$\theta_0=1\ \mathrm{rad/token}$，每 $2\pi \approx 6.28$ 帧转一圈，分辨相邻辅音与 200 ms 内次序）均匀降到 $i=d_h/2-1$ 的超慢长针（跨越数分钟追踪段落）。给位置 $m$ 的查询与位置 $n$ 的键各自乘上旋转矩阵，绝对坐标在点积里自动相消，只剩**相对距离 $n - m$**：
+**一维旋转位置编码（1D RoPE）**改用高中平面旋转公式：把二维点 $(x, y)$ 逆时针转过角度 $\alpha$，新坐标是 $(x\cos\alpha - y\sin\alpha,\ x\sin\alpha + y\cos\alpha)$，写成矩阵就是下方 $\mathbf{R}_{\Theta, m}^{(i)}$。RoPE 把偶数维 $d_h$ 两两配对拆成 $d_h/2$ 个互不干扰的二维平面，每个平面就像一只不同转速的时钟指针：因为一共有 $d_h/2$ 对平面，所以频率指数写成 $i / (d_h/2) = 2i/d_h$（这就是指数里因子 `2` 的来历），刚好让角速度从 $i=0$ 的最快短针（$\theta_0=1\ \mathrm{rad/token}$，每 $2\pi \approx 6.28$ 帧转一圈，分辨相邻辅音与 200 ms 内次序）均匀降到 $i=d_h/2-1$ 的超慢长针（跨越数分钟追踪段落）。给位置 $m$ 的查询与位置 $n$ 的键各自乘上旋转矩阵，绝对坐标在点积里自动相消，只剩**相对距离 $n - m$**：
 
 $$
 \begin{aligned}
@@ -781,7 +781,7 @@ $$
 
 ![图 0-SVG-3 1D RoPE 二维指针旋转与相对夹角不变直觉图](../figures/svg/svg_ch00_rope_clock.svg)
 
-*图 0-SVG-3 导读：先看什么——左右两只表盘分别对应 $(m,n)=(2,3)$ 与整体平移 100 格后的 $(102,103)$，两根指针同步转过 $100\theta_i$；证明什么——虽然绝对指向彻底改变，但 $\mathbf{q}$ 与 $\mathbf{k}$ 之间的相对夹角始终锁死在 $(n-m)\theta_i$，因此点积值严格不变。*
+*图 0-SVG-3 导读：先看什么——左右两只表盘分别对应 $(m,n)=(2,3)$ 与整体平移 100 格后的 $(102,103)$，两根指针同步转过 $100\theta_i$；证明什么——虽然绝对指向彻底改变，但 $\mathbf{R}_m\mathbf{q}$ 与 $\mathbf{R}_n\mathbf{k}$ 之间的夹角始终锁死在 $\phi_0 + (n-m)\theta_i$（$\phi_0$ 为原始内容夹角，与绝对位置无关；若两者同向则恰为 $(n-m)\theta_i$），因此点积值严格不变。*
 
 > **30 秒代入验算（锚点手算 0-2：直接用 $n-m$ 检验相对距离不变性）**：设单平面 $d_h=2$、角速度 $\theta_0 = \pi/2$，固定内容 $\mathbf{q}=[2, 0]^\top$、$\mathbf{k}=[0, 3]^\top$，直接按式 `(0-12)` 计算 $\mathbf{q}^\top \mathbf{R}_{\Theta, n-m} \mathbf{k}$：
 >

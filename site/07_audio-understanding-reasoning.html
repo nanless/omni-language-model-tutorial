@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="56562bbeee6b">
+<meta name="tutorial-source-digest" content="f52e7c006939">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -1005,7 +1005,7 @@ $$</p>
 <p><img alt="图 7-SVG 长思维链音频注意力稀释与平均池化时序盲区" src="../figures/svg/svg_ch07_attn_dilution.svg" /></p>
 <p><strong>三问读懂图 7-SVG</strong>：</p>
 <ol>
-<li><strong>左面板在看什么？</strong> 在<a class="eq-ref" href="#eq-7-7">式 (7-7)</a> 统一参数（$T_a=200,\ \Delta_{\mathrm{mod}}=1.6$）下并列对比三条注意力轨迹：有自回声（$\lambda_{\mathrm{echo}}=0.004$）红线呈指数坍缩，无自回声（$\lambda_{\mathrm{echo}}=0$）橙虚线按 $O(1/s)$ 缓降、至 $s=500$ 尚留 <code>7.5%</code>，而 ATT 声学重锚定绿线将单步音频注意力稳守在 $\ge 45\%$ 保底线上（图中阴影区 <code>L* ≈ 40</code> 对应粗网格采样峰 <code>40</code>、<a class="eq-ref" href="#eq-7-8">式 (7-8)</a> 离散解析峰为 <code>44</code>）；下方 <code>s=1 / 60 / 500</code> 三组线性占比条进一步展示音频份额如何由 <code>97.6%</code> 滑落至 <code>34.6%</code> 再跌至 <code>1.08%</code>，最终让反讽句在 <code>98.9%</code> 的自生成文本回声中脱离原声。</li>
+<li><strong>左面板在看什么？</strong> 在<a class="eq-ref" href="#eq-7-7">式 (7-7)</a> 统一参数（$T_a=200,\ \Delta_{\mathrm{mod}}=1.6$）下并列对比三条注意力轨迹：有自回声（$\lambda_{\mathrm{echo}}=0.004$）红线呈指数坍缩，无自回声（$\lambda_{\mathrm{echo}}=0$）橙虚线按 $O(1/s)$ 缓降、至 $s=500$ 尚留 <code>7.5%</code>，而 ATT 声学重锚定绿线将单步音频注意力稳守在 $\ge 45\%$ 保底线上（图中阴影区 $L^* \approx 44$ 对应<a class="eq-ref" href="#eq-7-8">式 (7-8)</a> 精确解析峰 <code>44</code>，粗网格采样峰为 <code>40</code>）；下方 <code>s=1 / 60 / 500</code> 三组线性占比条进一步展示音频份额如何由 <code>97.6%</code> 滑落至 <code>34.6%</code> 再跌至 <code>1.08%</code>，最终让反讽句在 <code>98.9%</code> 的自生成文本回声中脱离原声。</li>
 <li><strong>右面板如何呼应<a class="eq-ref" href="#eq-7-4">式 (7-4)</a> 的时序盲区？</strong> 右面板以帧序列 $\mathbf{x}[\ell]$ 的时间平均池化为例，并排对照两段含义相反的 6 秒录音：样本 A“先笑后骂”情绪轨迹由 <code>+0.85</code> 骤降至 <code>-0.85</code>，样本 B“先骂后笑”由 <code>-0.85</code> 转为 <code>+0.85</code>。由于平均池化满足加法交换律，两段轨迹正负相消，最终同时塌缩为相同的 <code>0.00</code> 中性向量，直观说明只留全局均值会抹平情绪转折与事件先后，必须保留帧级序列与时间位置编码。</li>
 <li><strong>整幅矢量图共同支撑哪条工程底线？</strong> 无论是输入端的全局池化抹序，还是解码端的长链 TSR 注意力稀释，只要切断推理步与原始时序声学帧的因果绑定，模型就会退化为凭字面先验猜题。</li>
 </ol>
@@ -1870,7 +1870,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="06_multistream-omni-architectures.html">← 第 6 章 · 多流自回归与统一全模态主干架构</a><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>56562bbeee6b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>f52e7c006939</code></div>
     </footer>
   </main>
   </div>

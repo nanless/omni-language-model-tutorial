@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="290e0f1f4f64">
+<meta name="tutorial-source-digest" content="d3ef1df95c06">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -1116,7 +1116,7 @@ $$</p>
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: If unpaired production logs drift outside $\frac{\lambda_D n_D}{\lambda_U n_U} \in [1, 4/3]$ without rebalancing $\lambda_D / \lambda_U$, or if stop-gradient on $z_0$ is omitted, KTO suffers one-sided collapse and acoustic distortion.</p>
 </blockquote>
 <figure id="fig-157" class="book-figure"><a class="figure-original" href="../figures_en/fig157_ch10_dpo_duration_bias_simpo_kto.png" title="Open full-size figure"><img loading="lazy" alt="Figure 157: DPO duration-scaling sign-flip trap versus length-invariant SimPO margin and unpaired KTO loss-aversion curves" src="../figures_en/fig157_ch10_dpo_duration_bias_simpo_kto.png" /></a><figcaption>Figure 157: DPO duration-scaling sign-flip trap versus length-invariant SimPO margin and unpaired KTO loss-aversion curves</figcaption></figure>
-<p><strong>Three-Question Guide to <a class="fig-ref" href="#fig-157">Figure 157</a></strong>: (1) <strong>Where does the raw DPO curve in left panel <code>(a)</code> cross zero into the danger zone?</strong> Once the winner-to-loser duration ratio exceeds <code>1.227×</code>, the DPO margin drops below zero, reaching <code>-1.84</code> at <code>2.0×</code> (<code>E12-08</code>). (2) <strong>Why does the green SimPO line stay completely flat?</strong> Length normalization removes the sequence-step factor altogether, holding the margin steady at <code>+0.20</code>. (3) <strong>How does right panel <code>(b)</code> visualize prospect-theoretic loss aversion?</strong> At identical deviations, the red undesirable curve ($\lambda_U = 1.33$) stays strictly above the blue desirable curve ($\lambda_D = 1.0$), matching the hand-calculated <code>0.5823</code> versus <code>0.4626</code> gap.</p>
+<p><strong>Three-Question Guide to <a class="fig-ref" href="#fig-157">Figure 157</a></strong>: (1) <strong>Where does the raw DPO curve in left panel <code>(a)</code> cross zero into the danger zone?</strong> The solid red curve (unnormalized total log-likelihood gap) drops below zero once the duration ratio exceeds <code>1.227×</code> and hits <code>-6.80</code> at <code>2.0×</code>, while the dashed brown curve (<code>E12-08</code> reference-mismatched DPO margin) reaches <code>-1.84</code> at <code>2.0×</code>. (2) <strong>Why does the green SimPO line stay completely flat?</strong> Length normalization removes the sequence-step factor altogether, holding the margin steady at <code>+0.20</code>. (3) <strong>How does right panel <code>(b)</code> visualize prospect-theoretic loss aversion?</strong> At identical deviations, the red undesirable curve ($\lambda_U = 1.33$) stays strictly above the blue desirable curve ($\lambda_D = 1.0$), matching the hand-calculated <code>0.5823</code> versus <code>0.4626</code> gap.</p>
 <p><a id="omni-mini-8a"></a></p>
 <blockquote>
 <p><strong>Omni-Mini Zero-GPU Station 8a / 9 (Day 12 · Anti-Voice-Tax Text-Replay Knee and Offline DPO Gradients)</strong>
@@ -1345,7 +1345,7 @@ Continuing from <a href="10_voice-agent-engineering.html#omni-mini-7">Station 7<
     <nav class="pager" aria-label="Chapter Pagination"><a href="11_data-engineering-and-multimodal-pretraining.html">← Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>290e0f1f4f64</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d3ef1df95c06</code></div>
     </footer>
   </main>
   </div>

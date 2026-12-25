@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="56562bbeee6b">
+<meta name="tutorial-source-digest" content="f52e7c006939">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>源码与 GPU 复现研究手册总索引 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -141,7 +141,7 @@ window.MathJax = {
     <div class="beginner-banner" role="status"><span>当前为新手精简模式：已隐藏高阶推导证明与扩展阅读，可随时切回完整视图。</span><button type="button" class="page-tool-btn" data-toggle-beginner>切回完整推导</button></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">展开本页推导</button></div>
     <div class="content">
       <h1>Layer-2 源码剖析与 GPU 复现研究手册总索引（HB-00）</h1>
-<p>本目录存放全书 <strong>8 篇 Layer-2 源码与工程复现手册</strong>，与全书 <strong>26 篇主文档、169 张双语原理图与 99 份量化 JSON 报告（729 路径 / 54 预言机）、31 对章节教学 SVG、338 道可运行练习、817 项单元测试（79 个模块）、18 段真实音频母源 + 9 段独立 LibriVox 切片 + 18 套 112 段 WAV、14 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器）、268 个锁定上游仓库（259 GitHub + 9 Hugging Face；201 默认可拉取 / 67 显式隔离）及 36 个纯 NumPy 内核</strong>配套。Layer-1 主文档聚焦恒久原理与零 GPU 确定性实验，Layer-2 手册则承接上游开源仓库源码剖析、GPU 训练与推理配方、四层许可审计（<code>L01</code>–<code>L29</code>，29 条）及端到端交付。</p>
+<p>本目录存放全书 <strong>8 篇 Layer-2 源码与工程复现手册</strong>，与全书 <strong>26 篇主文档、169 张双语原理图与 99 份量化 JSON 报告（729 路径 / 54 预言机）、39 对章节教学 SVG、338 道可运行练习、817 项单元测试（79 个模块）、18 段真实音频母源 + 9 段独立 LibriVox 切片 + 18 套 112 段 WAV、14 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器）、268 个锁定上游仓库（259 GitHub + 9 Hugging Face；201 默认可拉取 / 67 显式隔离）及 36 个纯 NumPy 内核</strong>配套。Layer-1 主文档聚焦恒久原理与零 GPU 确定性实验，Layer-2 手册则承接上游开源仓库源码剖析、GPU 训练与推理配方、四层许可审计（<code>L01</code>–<code>L29</code>，29 条）及端到端交付。</p>
 <blockquote>
 <p><strong>信息截止日期：2026-12-25</strong>。本版在 <code>2026-12-15</code> 基线上同步增量核查 <code>2026-12-15～2026-12-25</code> 发布的全双工 API 与开源模型，包括 <code>gemini-live-1/duplex-1</code>、<code>gpt-live-1.2</code>、<code>Meta Muse Realtime Voice</code>、<code>Voxtral 3.1</code>、<code>ZONOS3-Small</code>、<code>LongCat-AudioDiT2</code>、<code>Hy-SimulMT</code> 与 <code>Ming-3.0</code>。语音模型的接口状态、实验版本和实际测量日期分开标注。引用榜单或估算成本前，请核对对应的数据划分与输入条件。</p>
 <p><strong>正文 26 章 ↔ 底层兼容代码目录 <code>chXX</code> 速查映射表</strong>：为保持 7,000+ 处历史测试与脚本导入稳定，物理目录名沿用初始编号，现行 26 章正文与底层兼容目录（<code>scripts/book_manifest.json</code> 的 <code>code_pkg</code>）对照如下（或直接使用统一语义入口 <code>omni-lab run &lt;chID&gt; &lt;exerciseID&gt;</code> 自动路由）：</p>
@@ -338,7 +338,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>HB-05</strong></td>
 <td style="text-align: left;"><a href="05_exercises_audio_and_labs.html"><code>05_exercises_audio_and_labs.md</code></a></td>
 <td style="text-align: left;">第 0～23 章</td>
-<td style="text-align: left;">338 道零 GPU 练习（含 <code>omni-lab</code> 语义 CLI 与 <code>--mode student</code> 填空工作台）、817 项单元测试（79 个模块）、36 个纯 NumPy 内核、18 段真实音频母源 + 9 段独立 LibriVox 切片 + 18 套 112 段 WAV（<code>--guide --lang {zh,en}</code> / <code>--custom-*</code>）、169 张双语图、31 对章节教学 SVG、99 份 JSON 报告（729 路径 / 54 预言机）及 14 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器）</td>
+<td style="text-align: left;">338 道零 GPU 练习（含 <code>omni-lab</code> 语义 CLI 与 <code>--mode student</code> 填空工作台）、817 项单元测试（79 个模块）、36 个纯 NumPy 内核、18 段真实音频母源 + 9 段独立 LibriVox 切片 + 18 套 112 段 WAV（<code>--guide --lang {zh,en}</code> / <code>--custom-*</code>）、169 张双语图、39 对章节教学 SVG、99 份 JSON 报告（729 路径 / 54 预言机）及 14 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器）</td>
 <td style="text-align: center;">已发布</td>
 </tr>
 <tr>
@@ -415,7 +415,7 @@ source ~/venvs/omni-layer2/bin/activate
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>56562bbeee6b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>f52e7c006939</code></div>
     </footer>
   </main>
   </div>

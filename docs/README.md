@@ -40,7 +40,7 @@ This directory indexes **16 active companion documents + 1 historical archive (1
 
 | 文档 / Document | 语种 / Lang | 内容与用途 / Scope & Purpose |
 |---|---|---|
-| [bilingual-review.md](bilingual-review.md) | 中英双语 / Bilingual | 双语段落、公式、483 对表格与条件/方向线索的分诊复核规程 / Bilingual section, formula, table, and condition/direction triage playbook. |
+| [bilingual-review.md](bilingual-review.md) | 中英双语 / Bilingual | 双语段落、600 对显示式、751 对表格与条件/方向线索的分诊复核规程 / Bilingual section, 600-display, 751-table, and condition/direction triage playbook. |
 | [exercise-checks.md](exercise-checks.md) | 中英双语 / Bilingual | 338 道正文练习 + 4 道 CLI 扩展（751 数值项与 57 迁移对照）核验说明 / Verification manual for 342 exercise mappings, 751 numeric checks, and 57 transfer controls. |
 | [pdf-reading-check.md](pdf-reading-check.md) | 简体中文 / ZH | 合订本 PDF 构建比对方法与每版视觉/读屏抽查表（中文主本）/ Bound PDF build comparison and per-release visual/screen-reader checklist (ZH). |
 | [pdf-reading-check-en.md](pdf-reading-check-en.md) | English / EN | English companion for bound PDF build comparison and per-release reading checks. |
@@ -66,7 +66,7 @@ The `reports/` directory holds **13 machine-readable ledgers and snapshots** bac
 | [`paper_readings.tsv`](../reports/paper_readings.tsv) | `scripts/paper_readings.py`、`scripts/relocate_evidence_lines.py`、`stage_pages.py` | 命题台账外 863 条 arXiv 编号的代表双语语境与核读判定 / Representative bilingual passages and verdicts for 863 arXiv IDs outside `claim_readings.json`. |
 | [`reference_titles.json`](../reports/reference_titles.json) | `scripts/review_evidence.py`、`evidence_search.py`、`stage_pages.py` | 全书 892 条可用 arXiv 编号离线题名索引 / Offline title index for all 892 active arXiv IDs powering course-site search. |
 | [`upstream_readings.json`](../reports/upstream_readings.json) | `scripts/review_evidence.py`、`evidence_search.py`、`stage_pages.py` | `2026-12-15` 基线 251 仓中，29 仓有 49 个文件的选段核读，未登记模型复跑（`2026-12-25` 增补的 17 仓详见 `evidence-review.md`） / Among the `2026-12-15` baseline of 251 pinned repositories, 29 have selected-passage readings across 49 files; no model reproduction is logged (the 17 repos added on `2026-12-25` are indexed in `evidence-review.md`). |
-| [`bilingual_readings.json`](../reports/bilingual_readings.json) | `scripts/bilingual_triage.py` | 33 篇文档 209 对二级节与 27 对异形显示式双语核读 / Bilingual reading records for 209 section pairs and 27 non-identical display equations. |
+| [`bilingual_readings.json`](../reports/bilingual_readings.json) | `scripts/bilingual_triage.py` | 34 篇文档 207 对二级节与 2 对异形显示式双语核读 / Bilingual reading records for 34 documents, 207 section pairs, and 2 non-identical display equations. |
 | [`bilingual_conditions.tsv`](../reports/bilingual_conditions.tsv) | `scripts/bilingual_triage.py`（核读归档） | 1,912 条双语条件与方向线索的逐项判定与修订行号 / Itemized verdicts and edited lines for 1,912 bilingual condition and direction cues. |
 | [`replay_duplex.json`](../reports/replay_duplex.json) | `scripts/replay_duplex.py`、`run_portable_ci.py`、`stage_pages.py` | 第 9 章 10 段双声道静音无头浏览器回放 20 项摘要存档 / Archived 20-digest headless-browser stereo mute replay record for Ch 9 audio. |
 

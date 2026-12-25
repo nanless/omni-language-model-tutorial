@@ -1046,7 +1046,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <details>
 <summary>Hint</summary>
 
-- **Key handle**: Tally casing, digits `2026`, title `Dr.`, contraction `gonna`, filler `uh`, spelling `colour`, and currency `` `$20` ``.
+- **Key handle**: Tally casing, digits `2026`, title `Dr.`, contraction `gonna`, filler `uh`, spelling `colour`, and currency `$20`.
 - **Common pitfall**: Combining WER numbers from different papers without pinning the exact text-normalizer version.
 
 </details>
@@ -1057,9 +1057,9 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 | Text Normalization Pipeline | Sub / Del / Ins ($N$) | Measured WER | Error Driver |
 |---|---|---|---|
 | Raw word-by-word comparison | $S=9,\ D=0,\ I=4$ ($N=13$) | $100.00\%$ | Case, punctuation, digits, currency, titles, and UK/US spelling all fail |
-| Lowercase & strip punctuation | $S=5,\ D=1,\ I=5$ ($N=13$) | $84.62\%$ | Still penalizes `2026`, `Dr.`, `` `$20` ``, `colour`, `gonna`, and `uh` |
+| Lowercase & strip punctuation | $S=5,\ D=1,\ I=5$ ($N=13$) | $84.62\%$ | Still penalizes `2026`, `Dr.`, `$20`, `colour`, `gonna`, and `uh` |
 | 7 bespoke regexes (counterexample only) | $S=0,\ D=0,\ I=0$ ($N=13$) | $0.00\%$ | Hardcodes dropping `uh` and expanding `gonna`/`Dr.`; invalid across corpora |
-| Ch 15 general `whisper_style_normalize` | $S=2,\ D=1,\ I=1$ ($N=14$) | $28.57\%$ | Normalizes year, currency (`` `$20` `` becomes two words, $N=14$), and spelling; keeps `uh/gonna/Dr.` |
+| Ch 15 general `whisper_style_normalize` | $S=2,\ D=1,\ I=1$ ($N=14$) | $28.57\%$ | Normalizes year, currency (`$20` becomes two words, $N=14$), and spelling; keeps `uh/gonna/Dr.` |
 
 </details>
 

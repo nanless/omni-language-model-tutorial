@@ -307,7 +307,7 @@ $$
 | Codec | Params $(\alpha,\ \gamma,\ \eta,\ \beta_{\mathrm{col}})$ | Shared $\beta_{\mathrm{col}}^2$ | `SIM-o` (Num / Denom) | `SIM-r` (Num / Denom) | Verdict |
 |---|---|---:|---|---|---|
 | **Clean A** | `(0.96, 0.80, 0.55, 0.08)` | `0.0064` | `0.80 / 0.9741` = **`0.8213`** | `0.7744 / 0.9384` = `0.8252` | True `SIM-o` winner |
-| **Colored B** | `(0.70, 0.65, 0.50, 0.72)` | **`0.5184`** | `0.65 / 1.0913` = `0.5956` | `0.9734 / 1.0958` = **`0.8883`** | Falsely overtakes `+0.063` |
+| **Colored B** | `(0.70, 0.65, 0.50, 0.72)` | **`0.5184`** | `0.65 / 1.0913` = `0.5956` | `0.9734 / 1.0959` ≈ **`0.8883`** | Falsely overtakes `+0.063` |
 
 In 64D noisy simulation `E15-06` (A $\beta_{\mathrm{col}}=0.10$, B $\beta_{\mathrm{col}}=0.68$), B's theoretical bias is `+0.2617`, and measured scores (A `0.7867 / 0.7911`, B `0.6019 / 0.8609`) cleanly reproduce the rank flip.
 

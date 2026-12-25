@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="56562bbeee6b">
+<meta name="tutorial-source-digest" content="f52e7c006939">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -1535,7 +1535,7 @@ $$</p>
 <p>在 <code>25 FPS</code>（每帧 <code>40 ms</code>）网关中，设 $\pi_0 = 0.05$、$\theta_{\mathrm{hold}} = 3.5$，未激活通道停在先验 <code>0.05</code>。第 5 帧 $p_g=0.42$，第 6 帧 $p_g=0.68, p_v=0.35$；口头停机第 13 帧 $p_s=0.48$，第 14 帧 $p_s=0.88$。按<a class="eq-ref" href="#eq-19-21">式 (19-21)</a> 求两条路径触发时刻与 <code>0.35 m/s</code> 臂速下避免的滑行距离。</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
-<p>基线先验对数几率 $\ln(0.05/0.95) \approx -2.9444$。多模态路径第 5 帧（<code>200 ms</code>）$\mathrm{LLR} = \ln(0.42/0.58) + 2.9444 = 2.6216 \lt  3.5$；第 6 帧（<strong><code>240.0 ms</code></strong>）$\mathrm{LLR} = 3.6982 + 2.3254 = \mathbf{6.0236} \ge 3.5$ 即刻触发。纯口头第 13 帧 <code>2.8644 &lt; 3.5</code>，第 14 帧（<strong><code>560.0 ms</code></strong>）<code>4.9368 &gt;= 3.5</code> 触发。多模态抢出 <strong><code>320.0 ms</code></strong>，少滑行 $0.35\times 0.320 = \mathbf{11.20\ \mathrm{cm}}$。</p>
+<p>基线先验对数几率 $\ln(0.05/0.95) \approx -2.9444$。多模态路径第 5 帧（<code>200 ms</code>）$\mathrm{LLR} = \ln(0.42/0.58) - \ln(0.05/0.95) \approx 2.6217 \lt  3.5$；第 6 帧（<strong><code>240.0 ms</code></strong>）$\mathrm{LLR} = 3.6982 + 2.3254 = \mathbf{6.0236} \ge 3.5$ 即刻触发。纯口头第 13 帧 <code>2.8644 &lt; 3.5</code>，第 14 帧（<strong><code>560.0 ms</code></strong>）<code>4.9369 &gt;= 3.5</code> 触发。多模态抢出 <strong><code>320.0 ms</code></strong>，少滑行 $0.35\times 0.320 = \mathbf{11.20\ \mathrm{cm}}$。</p>
 </details>
 <p><a id="e19-12"></a></p>
 <h4 id="e19-12-heading">E19-12：<code>[热身 · 纸笔]</code> 智能眼镜 770 mWh 端云协同功耗与温控续航核算</h4>
@@ -1557,7 +1557,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="18_spatial-array-enhancement-bridge.html">← 第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a><a href="20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>56562bbeee6b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>f52e7c006939</code></div>
     </footer>
   </main>
   </div>

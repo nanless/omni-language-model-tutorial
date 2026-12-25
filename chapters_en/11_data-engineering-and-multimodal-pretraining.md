@@ -693,7 +693,7 @@ $$
 |---|---:|---:|---:|---|
 | `1.0` (natural) | `50.00%` | `2.00%` | `1.00×` | Rare dialect starved |
 | **`2.0` (sqrt)** | `35.03%` | **`7.01%`** | **`3.50×`** | Balanced sweet spot |
-| **`3.0` (typical cap)** | `30.57%` | **`10.21%`** | **`5.11×`** | `3.83` epochs (inside 4-epoch limit) |
+| **`3.0` (typical cap)** | `29.87%` | **`10.21%`** | **`5.11×`** | `3.83` epochs (inside 4-epoch limit) |
 | `5.0` (over-heated) | `25.8%` | `13.6%` | `6.8×` | **`5.08` epochs** (memorization alert) |
 
 > **Failure Boundary**: Setting $T_{\mathrm{mix}}$ high enough to push rare-domain epochs past $E_i > 4$ shifts learning from cross-lingual generalization to rote utterance memorization. Conversely, $T_{\mathrm{mix}} \to 0^+$ collapses sampling onto the single largest domain (or splits $1/m$ equally among $m$ tied largest domains).

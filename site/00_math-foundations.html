@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="56562bbeee6b">
+<meta name="tutorial-source-digest" content="f52e7c006939">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 0 章 · 声音信号、信息论与序列注意力按需基石 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -582,7 +582,7 @@ $$</p>
 $$</p>
 <blockquote>
 <p><strong>符号速译</strong>：$P_{\mathrm{signal}}, P_{\mathrm{noise}}$ 为信号与噪声平均功率（输入，$>0$）；$A_{\mathrm{rms,sig}}, A_{\mathrm{rms,noise}}$ 为对应均方根振幅（输入，$>0$）；$\mathrm{SNR}_{\mathrm{dB}}$ 为分贝信噪比（输出）。量级锚点：功率翻 $4\times$ 为 $+6.02\ \mathrm{dB}$，振幅翻 $4\times$ 为 $+12.04\ \mathrm{dB}$。</p>
-<p><strong>30 秒代入验算</strong>：不要把不同音频的分贝值直接做算术平均——对数曲线是向上弯曲的，先取对数再平均会系统性拉低真实结果。设片段 A 为 $0\ \mathrm{dB}$（线性功率比 $10^0 = 1$），片段 B 为 $20\ \mathrm{dB}$（线性功率比 $10^2 = 100$）。直接平均 dB 得 $(0 + 20) / 2 = 10.00\ \mathrm{dB}$；先回线性域求平均得 $(1 + 100) / 2 = 50.50$，再取对数 $10\log_{10}(50.50) \approx 17.03\ \mathrm{dB}$，两者相差整整 <strong>$7.03\ \mathrm{dB}$</strong>。</p>
+<p><strong>30 秒代入验算</strong>：不要把不同音频的分贝值直接做算术平均——对数曲线是上凸的（严格凹函数），先取对数再平均会系统性拉低真实结果。设片段 A 为 $0\ \mathrm{dB}$（线性功率比 $10^0 = 1$），片段 B 为 $20\ \mathrm{dB}$（线性功率比 $10^2 = 100$）。直接平均 dB 得 $(0 + 20) / 2 = 10.00\ \mathrm{dB}$；先回线性域求平均得 $(1 + 100) / 2 = 50.50$，再取对数 $10\log_{10}(50.50) \approx 17.03\ \mathrm{dB}$，两者相差整整 <strong>$7.03\ \mathrm{dB}$</strong>。</p>
 <p><strong>听觉对照</strong>：佩戴耳机依次对比两组确定性 WAV，区分物理测试扫频与真实语音量化：① <strong>受控线性扫频混叠组</strong>（2.0 s、<code>400 → 3,600 Hz</code> 线性扫频，共享导出增益 <code>0.50</code>）：纯净基准 <a href="../codes/chapters/ch00/audio/ch00_alias_clean_16k.wav">ch00_alias_clean_16k.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch00_alias_clean_16k.wav" src="../codes/chapters/ch00/audio/ch00_alias_clean_16k.wav">请使用上方 WAV 链接下载。</audio>（$16\ \mathrm{kHz}$ 无折返）vs. 欠采样混叠 <a href="../codes/chapters/ch00/audio/ch00_alias_folded_4k.wav">ch00_alias_folded_4k.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch00_alias_folded_4k.wav" src="../codes/chapters/ch00/audio/ch00_alias_folded_4k.wav">请使用上方 WAV 链接下载。</audio>（$4\ \mathrm{kHz}$ 抽取使高频镜像折返成刺耳假音）；② <strong>真实中文女声量化组</strong>（2.0 s 真实中文女声 <code>zh_female_clean.wav</code>，LibriVox PD，实测波峰因数 $\mathrm{CF} = 16.08\ \mathrm{dB}$，共享导出增益 <code>0.65</code>）：<code>16-bit</code> <a href="../codes/chapters/ch00/audio/ch00_pcm_16bit.wav">ch00_pcm_16bit.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch00_pcm_16bit.wav" src="../codes/chapters/ch00/audio/ch00_pcm_16bit.wav">请使用上方 WAV 链接下载。</audio>（满幅正弦理论上限 $98.09\ \mathrm{dB}$，该真实女声实测 SQNR <strong>$85.04\ \mathrm{dB}$</strong>）vs. <code>4-bit</code> <a href="../codes/chapters/ch00/audio/ch00_pcm_4bit_quant.wav">ch00_pcm_4bit_quant.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch00_pcm_4bit_quant.wav" src="../codes/chapters/ch00/audio/ch00_pcm_4bit_quant.wav">请使用上方 WAV 链接下载。</audio>（满幅正弦理论上限 $25.84\ \mathrm{dB}$，实测 SQNR 仅 <strong>$13.70\ \mathrm{dB}$</strong>，尾音带明显颗粒沙沙声）。</p>
 <p><strong>失效边界</strong>：对于 <code>1-bit</code>/<code>2-bit</code> 极低位深、持续静音或过载削波信号，Bennett 四假设全部失效，不能套用<a class="eq-ref" href="#eq-0-2">式 (0-2)</a>；在评测脚本中直接对多句 dB 做算术平均会系统性低估高能量线性比值的真实均值。</p>
 </blockquote>
@@ -1673,7 +1673,7 @@ $$</p>
 </blockquote>
 <h3 id="sec-0-2-5">0.2.5 一维旋转位置编码（1D RoPE）：相对距离正交旋转与长音频频段衰减</h3>
 <p>纯注意力点积对顺序完全盲目——把语音 token 倒序打乱，输出也只是跟着打乱。如果直接把绝对位置向量加到内容特征上，点积展开为 $(\mathbf{x}_m+\mathbf{p}_m)^\top(\mathbf{x}_n+\mathbf{p}_n) = \mathbf{x}_m^\top\mathbf{x}_n + \mathbf{x}_m^\top\mathbf{p}_n + \mathbf{p}_m^\top\mathbf{x}_n + \mathbf{p}_m^\top\mathbf{p}_n$，其中间两项会把“内容”和“绝对坐标”胡乱交叉成噪声，且长语音滑动窗口淘汰旧缓存后会破坏平移不变性。</p>
-<p><strong>一维旋转位置编码（1D RoPE）</strong>改用高中平面旋转公式：把二维点 $(x, y)$ 逆时针转过角度 $\alpha$，新坐标是 $(x\cos\alpha - y\sin\alpha,\ x\sin\alpha + y\cos\alpha)$，写成矩阵就是下方 $\mathbf{R}_{\Theta, m}^{(i)}$。RoPE 把偶数维 $d_h$ 两两配对拆成 $d_h/2$ 个互不干扰的二维平面，每个平面就像一只不同转速的时钟指针：因为一共有 $d_h/2$ 对平面，所以频率指数写成 $i / (d_h/2) = 2i/d_h$（这就是指数里因子 <code>2</code> 的来历），刚好让角速度从 $i=0$ 的最慢缩放（$\theta_0=1\ \mathrm{rad/token}$，每 $2\pi \approx 6.28$ 帧转一圈，分辨相邻辅音与 200 ms 内次序）均匀降到 $i=d_h/2-1$ 的超慢长针（跨越数分钟追踪段落）。给位置 $m$ 的查询与位置 $n$ 的键各自乘上旋转矩阵，绝对坐标在点积里自动相消，只剩<strong>相对距离 $n - m$</strong>：</p>
+<p><strong>一维旋转位置编码（1D RoPE）</strong>改用高中平面旋转公式：把二维点 $(x, y)$ 逆时针转过角度 $\alpha$，新坐标是 $(x\cos\alpha - y\sin\alpha,\ x\sin\alpha + y\cos\alpha)$，写成矩阵就是下方 $\mathbf{R}_{\Theta, m}^{(i)}$。RoPE 把偶数维 $d_h$ 两两配对拆成 $d_h/2$ 个互不干扰的二维平面，每个平面就像一只不同转速的时钟指针：因为一共有 $d_h/2$ 对平面，所以频率指数写成 $i / (d_h/2) = 2i/d_h$（这就是指数里因子 <code>2</code> 的来历），刚好让角速度从 $i=0$ 的最快短针（$\theta_0=1\ \mathrm{rad/token}$，每 $2\pi \approx 6.28$ 帧转一圈，分辨相邻辅音与 200 ms 内次序）均匀降到 $i=d_h/2-1$ 的超慢长针（跨越数分钟追踪段落）。给位置 $m$ 的查询与位置 $n$ 的键各自乘上旋转矩阵，绝对坐标在点积里自动相消，只剩<strong>相对距离 $n - m$</strong>：</p>
 <p id="eq-0-12" class="equation-anchor">$$
 \begin{aligned}
 \mathbf{R}_{\Theta, m}^{(i)} &=
@@ -1739,7 +1739,7 @@ $$</p>
 </tbody>
 </table></div>
 <p><img alt="图 0-SVG-3 1D RoPE 二维指针旋转与相对夹角不变直觉图" src="../figures/svg/svg_ch00_rope_clock.svg" /></p>
-<p><em>图 0-SVG-3 导读：先看什么——左右两只表盘分别对应 $(m,n)=(2,3)$ 与整体平移 100 格后的 $(102,103)$，两根指针同步转过 $100\theta_i$；证明什么——虽然绝对指向彻底改变，但 $\mathbf{q}$ 与 $\mathbf{k}$ 之间的相对夹角始终锁死在 $(n-m)\theta_i$，因此点积值严格不变。</em></p>
+<p><em>图 0-SVG-3 导读：先看什么——左右两只表盘分别对应 $(m,n)=(2,3)$ 与整体平移 100 格后的 $(102,103)$，两根指针同步转过 $100\theta_i$；证明什么——虽然绝对指向彻底改变，但 $\mathbf{R}_m\mathbf{q}$ 与 $\mathbf{R}_n\mathbf{k}$ 之间的夹角始终锁死在 $\phi_0 + (n-m)\theta_i$（$\phi_0$ 为原始内容夹角，与绝对位置无关；若两者同向则恰为 $(n-m)\theta_i$），因此点积值严格不变。</em></p>
 <blockquote>
 <p><strong>30 秒代入验算（锚点手算 0-2：直接用 $n-m$ 检验相对距离不变性）</strong>：设单平面 $d_h=2$、角速度 $\theta_0 = \pi/2$，固定内容 $\mathbf{q}=[2, 0]^\top$、$\mathbf{k}=[0, 3]^\top$，直接按<a class="eq-ref" href="#eq-0-12">式 (0-12)</a> 计算 $\mathbf{q}^\top \mathbf{R}_{\Theta, n-m} \mathbf{k}$：</p>
 <ol>
@@ -2058,7 +2058,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="00a_quickstart.html">← 入门前哨 · 15 分钟零 GPU 听觉与延迟体验</a><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>56562bbeee6b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>f52e7c006939</code></div>
     </footer>
   </main>
   </div>

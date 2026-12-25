@@ -781,7 +781,7 @@ In a `25 FPS` (`40 ms/frame`) gateway with $\pi_0 = 0.05$, $\theta_{\mathrm{hold
 
 <details><summary>Reference Solution</summary>
 
-Prior log-odds $\ln(0.05/0.95) \approx -2.9444$. Multimodal frame 5 (`200 ms`): $\mathrm{LLR} = \ln(0.42/0.58) + 2.9444 = 2.6216 < 3.5$; frame 6 (**`240.0 ms`**): $\mathrm{LLR} = 3.6982 + 2.3254 = \mathbf{6.0236} \ge 3.5$ triggers immediately. Verbal-only frame 13 (`2.8644 < 3.5`) waits until frame 14 (**`560.0 ms`**, `4.9368 >= 3.5`). Multimodal saves **`320.0 ms`** and $0.35\times 0.320 = \mathbf{11.20\ \mathrm{cm}}$ of arm travel.
+Prior log-odds $\ln(0.05/0.95) \approx -2.9444$. Multimodal frame 5 (`200 ms`): $\mathrm{LLR} = \ln(0.42/0.58) - \ln(0.05/0.95) \approx 2.6217 < 3.5$; frame 6 (**`240.0 ms`**): $\mathrm{LLR} = 3.6982 + 2.3254 = \mathbf{6.0236} \ge 3.5$ triggers immediately. Verbal-only frame 13 (`2.8644 < 3.5`) waits until frame 14 (**`560.0 ms`**, `4.9369 >= 3.5`). Multimodal saves **`320.0 ms`** and $0.35\times 0.320 = \mathbf{11.20\ \mathrm{cm}}$ of arm travel.
 
 </details>
 

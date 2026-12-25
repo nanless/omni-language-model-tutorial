@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="56562bbeee6b">
+<meta name="tutorial-source-digest" content="f52e7c006939">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -1015,7 +1015,7 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
 <p><img alt="图 16-SVG-2 两道安检门 min-tDCF 决策树与脏纸潜空间水印几何示意" src="../figures/svg/svg_ch16_tdcf_dirtypaper.svg" /></p>
 <p><strong>两问读懂图 16-SVG-2</strong>：</p>
 <ul>
-<li><strong>① 左栏两道安检门决策树如何揭示 §16.2.2 <a class="eq-ref" href="#eq-16-4">式 (16-4)</a> 中 $C_1$ 的减号与分母？</strong> 顺着中间“非本人真人冒充”分支看：当第一道门 CM 把真人冒充者误判成假声挡在门外时，反而替第二道门 ASV 挡了一枪、省掉一次误放罚金，这正是 $C_1$ 减去 $P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}$ 的原因；底部两条“摆烂检测器（全放行或全拒绝）”基准线则给出了分母 $C_0+\min(C_1,C_2)$。</li>
+<li><strong>① 左栏两道安检门决策树如何揭示 §16.2.2 <a class="eq-ref" href="#eq-16-4">式 (16-4)</a> 中 $C_1$ 的减号与分母？</strong> 顺着中间“非本人真人冒充”分支看：当第一道门 CM 把真人冒充者误判成假声挡在门外时，反而替第二道门 ASV 挡了一枪、省掉一次误放罚金，这正是 $C_1$ 减去 $P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}$ 的原因；底部三系数拆解卡片同步给出全放行 $C_0+C_2$ 与全拒绝 $C_0+C_1$ 取小作分母后的归一化下界 $\mathrm{ASV\ floor} = C_0/(C_0+\min(C_1,C_2)) = 0.3242$。</li>
 <li><strong>② 右栏 2D 脏纸编码几何图如何保证零宿主干扰？</strong> 嵌入端先将已知宿主向量 $\mathbf{z}$ 沿秘密方向 $\mathbf{p}$ 垂直投影并擦除原底纹，精准落到目标直线 $\mathbf{p}^\top\mathbf{z}_{\mathrm{wm}}=+\Delta$ 上；只要未见 RVQ 噪声圆半径小于 $\Delta$，接收点便不会越过原点决策线。</li>
 </ul>
 <p id="eq-16-8" class="equation-anchor">$$\mathbf{z}_{\mathrm{wm}} = \mathbf{z} + \mathbf{P}^\top\!\big(\Delta\,\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}\big), \qquad \hat{\mathbf{s}} = \mathbf{P}\hat{\mathbf{z}} = \Delta\,\tilde{\mathbf{b}} + \mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}}, \qquad \hat{b}_k = \mathbb{I}\!\left[\hat{s}_k \ge 0\right] \tag{16-8}$$</p>
@@ -1930,7 +1930,7 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
     <nav class="pager" aria-label="章节翻页"><a href="15_evaluation-benchmarks-selection.html">← 第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a><a href="17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>56562bbeee6b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>f52e7c006939</code></div>
     </footer>
   </main>
   </div>

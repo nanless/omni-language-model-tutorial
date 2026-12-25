@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="56562bbeee6b">
+<meta name="tutorial-source-digest" content="f52e7c006939">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 2 章 · 听觉前端、自监督编码器与跨模态投影 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -1126,7 +1126,7 @@ $$</p>
 </table></div>
 <blockquote>
 <ul>
-<li><strong>② 严格因果与尾帧补零</strong>：在 $10\ \mathrm{s}$（$T'=500$）上取 $k=5, r=4, p_L=4, p_R=0$，代入<a class="eq-ref" href="#eq-2-12">式 (2-12)</a> 得 $T_a = \lfloor(500+4-5)/4\rfloor + 1 = \mathbf{125}$ token。对 $T'=100$ 得 <code>25</code> 步，在 $t\ge 41$ 注入 <code>+10.0</code> 扰动后前 <code>11</code> 步变化严格为 <strong><code>0.0</code></strong>。因第 24 步（最后 1 步）右端只盖到输入索引 <code>96</code> 而非末尾 <code>99</code>，流结束开启 <code>flush_tail=True</code> 右补 $(1 - T') \bmod r = 1$ 个零即可令新起点落到索引 <code>100</code> 覆盖尾帧（<code>1 - T'</code> 源自末帧索引 $T'-1$ 的取模补齐），输出变为 <code>26</code> 步。此外，音频特征未必只能注入第 0 层嵌入——<a href="https://arxiv.org/html/2612.14970v1">中间层语音对齐研究</a>用岭回归将语音特征对齐到冻结语言模型的不同中间层，实际最优注入层须在目标主干上实测。</li>
+<li><strong>② 严格因果与尾帧补零</strong>：在 $10\ \mathrm{s}$（$T'=500$）上取 $k=5, r=4, p_L=4, p_R=0$，代入<a class="eq-ref" href="#eq-2-12">式 (2-12)</a> 得 $T_a = \lfloor(500+4-5)/4\rfloor + 1 = \mathbf{125}$ token。对 $T'=100$ 得 <code>25</code> 步，在 $t\ge 41$ 注入 <code>+10.0</code> 扰动后前 <code>11</code> 步变化严格为 <strong><code>0.0</code></strong>。因第 24 步（最后 1 步）右端只盖到输入索引 <code>96</code> 而非末尾 <code>99</code>，流结束开启 <code>flush_tail=True</code> 右补 $(1 - T') \bmod r = 1$ 个零即可令新增第 25 步的右端对齐至索引 <code>100</code>（窗口覆及原输入 <code>96～99</code> 全部尾帧，其中 <code>1 - T'</code> 源自末帧索引 $T'-1$ 的取模补齐），输出变为 <code>26</code> 步。此外，音频特征未必只能注入第 0 层嵌入——<a href="https://arxiv.org/html/2612.14970v1">中间层语音对齐研究</a>用岭回归将语音特征对齐到冻结语言模型的不同中间层，实际最优注入层须在目标主干上实测。</li>
 </ul>
 <p><strong>失效边界</strong>：帧堆叠硬切块会拆散横跨分组边界的短促辅音；因果步幅卷积在流式分块推理时必须跨块持久化保存前 $k-1$ 帧环形缓存与全局步幅相位，逐块独立调用会重置相位并在块接缝处引入失真。</p>
 </blockquote>
@@ -1713,7 +1713,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="01_problem-definition.html">← 第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>56562bbeee6b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>f52e7c006939</code></div>
     </footer>
   </main>
   </div>

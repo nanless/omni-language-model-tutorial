@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="290e0f1f4f64">
+<meta name="tutorial-source-digest" content="d3ef1df95c06">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -430,7 +430,7 @@ window.MathJax = {
 <p>Here $N_+$ and $N_-$ denote positive and negative test sample counts, $s(\mathbf{x}_i)$ is the continuous classifier score for sample $i$, and $\mathbb{I}[\cdot]$ is the indicator function. Quick 2-pos / 2-neg check: positive scores <code>[0.9, 0.5]</code> vs. negative <code>[0.7, 0.2]</code> form <code>4</code> pairs, with <code>3</code> ranked correctly and <code>(0.5, 0.7)</code> inverted, giving exact $\mathrm{AUC} = 3/4 = \mathbf{0.75}$. A pure device shortcut $s = d$ scores expected AUC $\rho_{\mathrm{conf}}$ (<code>0.90</code>) on a confounded split, drops to <code>0.50</code> on a balanced split, and inverts to $1 - \rho_{\mathrm{conf}} = 0.10$ at a hospital using reversed hardware. To erase device shifts without wiping out pathology, compute the <strong>within-class</strong> device difference first, then apply orthogonal projection:</p>
 <p id="eq-20-5" class="equation-anchor">$$\mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymbol{\mu}_{d=1,y=c} - \boldsymbol{\mu}_{d=0,y=c}\bigr), \qquad \hat{\mathbf{u}}_{\mathrm{dev}} = \frac{\mathbf{v}_{\mathrm{within}}}{\|\mathbf{v}_{\mathrm{within}}\|_2}, \qquad \tilde{\mathbf{x}} = \mathbf{P}_\perp \mathbf{x} = \mathbf{x} - \bigl(\hat{\mathbf{u}}_{\mathrm{dev}}^\top \mathbf{x}\bigr)\hat{\mathbf{u}}_{\mathrm{dev}} \tag{20-5}$$</p>
 <blockquote>
-<p><strong>"Erase the Shadow" Intuition &amp; 2D Toy Check</strong>: Expanding $\mathbf{P}_\perp \mathbf{x}$ simply subtracts a feature vector's shadow along the device axis—measuring shadow length via inner product $\hat{\mathbf{u}}_{\mathrm{dev}}^\top \mathbf{x}$ and removing that exact component so $\tilde{\mathbf{x}}$ sits perpendicular to hardware shifts. Why avoid pooled subtraction $\boldsymbol{\mu}_{d=1} - \boldsymbol{\mu}_{d=0}$? Picture a 2D plane where horizontal = pathology ($\boldsymbol{\delta}_{\mathrm{bio}}=[1, 0]^\top$) and vertical = device ($\boldsymbol{\delta}_{\mathrm{dev}}=[0, 3]^\top$): if Device 1 holds <code>90%</code> patients and Device 0 holds <code>90%</code> controls, pooled subtraction yields tilted vector $[0.8, 3.0]^\top$ (in general $\boldsymbol{\delta}_{\mathrm{dev}} + (2\rho_{\mathrm{conf}} - 1)\boldsymbol{\delta}_{\mathrm{bio}}$), erasing <code>80%</code> of the pathology along with the mic. Subtracting inside each class first isolates pure vertical $[0, 3]^\top$, stripping only hardware.</p>
+<p><strong>"Erase the Shadow" Intuition &amp; 2D Toy Check</strong>: Expanding $\mathbf{P}_\perp \mathbf{x}$ simply subtracts a feature vector's shadow along the device axis—measuring shadow length via inner product $\hat{\mathbf{u}}_{\mathrm{dev}}^\top \mathbf{x}$ and removing that exact component so $\tilde{\mathbf{x}}$ sits perpendicular to hardware shifts. Why avoid pooled subtraction $\boldsymbol{\mu}_{d=1} - \boldsymbol{\mu}_{d=0}$? Picture a 2D plane where horizontal = pathology ($\boldsymbol{\delta}_{\mathrm{bio}}=[1, 0]^\top$) and vertical = device ($\boldsymbol{\delta}_{\mathrm{dev}}=[0, 3]^\top$): if Device 1 holds <code>90%</code> patients and Device 0 holds <code>90%</code> controls, pooled subtraction yields a 14.9°-tilted vector $[0.8, 3.0]^\top$ (in general $\boldsymbol{\delta}_{\mathrm{dev}} + (2\rho_{\mathrm{conf}} - 1)\boldsymbol{\delta}_{\mathrm{bio}}$): subtracting it directly erases 80% of the pathology shift, while projecting out its unit direction $\hat{\mathbf{u}}\approx[0.258, 0.966]^\top$ via <a class="eq-ref" href="#eq-20-5">Eq. (20-5)</a> both trims 6.6% of pathology energy and leaves an opposite-sign device residual of norm 0.773 (~77% of the pathology amplitude). Subtracting inside each class first isolates pure vertical $[0, 3]^\top$, projecting cleanly onto the horizontal axis to strip only hardware.</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Symbol / Role)"><table>
 <thead>
@@ -1439,7 +1439,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
     <nav class="pager" aria-label="Chapter Pagination"><a href="19_embodied-av-avatars-gui-agents.html">← Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>290e0f1f4f64</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d3ef1df95c06</code></div>
     </footer>
   </main>
   </div>

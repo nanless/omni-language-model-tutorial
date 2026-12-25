@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="56562bbeee6b">
+<meta name="tutorial-source-digest" content="f52e7c006939">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -233,7 +233,7 @@ window.MathJax = {
 <figure id="fig-144" class="book-figure"><a class="figure-original" href="../figures/fig144_concept_ctc_trellis_collapse.png" title="点击查看原尺寸图"><img loading="lazy" alt="图144 CTC 空白符折叠法则与 5 帧格点路径追踪（&quot;book&quot; vs. &quot;bok&quot;）" src="../figures/fig144_concept_ctc_trellis_collapse.png" /></a><figcaption>图144 CTC 空白符折叠法则与 5 帧格点路径追踪（&quot;book&quot; vs. &quot;bok&quot;）</figcaption></figure>
 <p><strong>三问读懂<a class="fig-ref" href="#fig-144">图 144</a></strong>：① <strong>空白符 $\varnothing$ 的真正职责是什么？</strong> 它不是普通静音，而是区分“单个元音拖长音”与“真实双写重复字母”的强制分隔符；② <strong>折叠顺序为何不可颠倒？</strong> 必须<strong>先合并相邻重复字符、再删除空白 $\varnothing$</strong>——绿色路径 <code>["b","o","∅","o","k"]</code> 保留中间 <code>∅</code> 精准还原 <code>"book"</code>，若先删 <code>∅</code> 再去重则会撞毁为 <code>"bok"</code>；③ <strong>红色路径为何出错？</strong> 路径 <code>["b","o","o","k"]</code> 缺少空白分隔，两个 <code>"o"</code> 相邻直接合并成单个 <code>"o"</code>。</p>
 <p><img alt="图 4-SVG-1 CTC 扩展序列跳格合法与禁止规则示意" src="../figures/svg/svg_ch04_ctc_trellis_rules.svg" /></p>
-<p><strong>三问读懂图 4-SVG-1</strong>：① <strong>扩展轨为什么有 $S=2U+1$ 格？</strong> 它把目标句的每个字前后与字间都插进一个空白停靠站，构成 <code>∅, y1, ∅, ..., yU, ∅</code>，让任何拖音、静音和双写字都有合法落脚点；② <strong>为什么图中有的斜跳打绿勾、有的打红叉？</strong> 普通不同字母（如 <code>'b'</code> 到 <code>'o'</code>）可以跨过中间空白直接跳两格，但遇到相邻相同字母（如 <code>"book"</code> 的两个 <code>'o'</code>）或目标格本身是空白时，跳两格会被红叉禁止；③ <strong>首尾边界为何各占两格？</strong> 第 1 帧只能停在开头空白或首字（$s=1$ 或 $2$），最后一帧也必须把停在末字（$S-1$）与停在尾空白（$S$）两条合法结局汇合相加。</p>
+<p><strong>三问读懂图 4-SVG-1</strong>：① <strong>扩展轨为什么有 $S=2U+1$ 格？</strong> 它把目标句的每个字前后与字间都插进一个空白停靠站，构成 <code>∅, y1, ∅, ..., yU, ∅</code>，让任何拖音、静音和双写字都有合法落脚点；② <strong>为什么图中有的斜跳标绿色实箭（<code>G1</code>/<code>G4</code>）、有的打红叉？</strong> 普通不同字母（如 <code>'b'</code> 到 <code>'o'</code>）可以跨过中间空白直接跳两格，但遇到相邻相同字母（如 <code>"book"</code> 的两个 <code>'o'</code>）或目标格本身是空白时，跳两格会被红叉禁止；③ <strong>首尾边界为何各占两格？</strong> 第 1 帧只能停在开头空白或首字（$s=1$ 或 $2$），最后一帧也必须把停在末字（$S-1$）与停在尾空白（$S$）两条合法结局汇合相加。</p>
 <p>为了把 CTC 动态规划彻底拆透，下面按<strong>四个递进步骤</strong>逐一推演（前 3 步先用直觉更强的普通线性概率记法，第 4 步再切回计算机实际运行的对数域总式）：</p>
 <p><strong>第 1 步：构造 $S = 2U + 1$ 扩展轨与起止规则</strong>。给定长度 $T$ 的编码器特征 $\mathbf{H} = (\mathbf{h}_1, \dots, \mathbf{h}_T)$ 与长度 $U$ 的目标序列 $\mathbf{y} = (y_1,\dots,y_U)$，在首、尾及每两个字之间各插入一个空白符 $\varnothing$，得到长度 $S = 2U + 1$ 的扩展轨（全书采用 <code>N1</code> 的 1-based 时间 $t \in \{1,\dots,T\}$ 与状态 $s \in \{1,\dots,S\}$）：</p>
 <pre><code class="language-text">状态编号 s :   1     2     3     4     5    ...   2U    2U+1
@@ -247,7 +247,7 @@ window.MathJax = {
 \tilde{\alpha}_t(s) = p_{t, y'_s}\sum_{r \in \mathcal{N}_{\mathrm{fwd}}(s)} \tilde{\alpha}_{t-1}(r), \qquad
 \mathcal{N}_{\mathrm{fwd}}(s) = \begin{cases}
 \{s,\, s-1,\, s-2\}, & s \ge 3 \wedge y'_s \ne \varnothing \wedge y'_s \ne y'_{s-2}, \\
-\{s,\, s-1\}, & \text{otherwise}
+\{s,\, s-1\} \cap \{1,\dots,S\}, & \text{otherwise}
 \end{cases}
 $$</p>
 <p>式中三条来路各对应一种物理动作：从 $s$ 过来表示<strong>留在原地</strong>（拖长音或继续静音）；从 $s-1$ 过来表示<strong>走一步</strong>（念完字进空白，或出空白念新字）；从 $s-2$ 过来表示<strong>跨过空白跳两步</strong>（紧接着念下一个字）。两条“禁跳令”决定何时不能跳两步：① 当前站是空白（$y'_s = \varnothing$）时禁止跳两步，否则会从上个空白直接飞跃中间的真字把字吃掉；② 前后两字相同（$y'_s = y'_{s-2}$，如 <code>"book"</code> 的两个 <code>'o'</code>）时禁止跳两步，否则跳过中间空白会让两个 <code>'o'</code> 贴在一起塌成 <code>"bok"</code>。</p>
@@ -256,7 +256,8 @@ $$</p>
 \tilde{\beta}_t(s) = \sum_{r \in \mathcal{N}_{\mathrm{bwd}}(s)} \tilde{\beta}_{t+1}(r)\, p_{t+1, y'_r}, \qquad
 \gamma_t(s) = \frac{\tilde{\alpha}_t(s)\,\tilde{\beta}_t(s)}{P_{\mathrm{CTC}}(\mathbf{y}\mid\mathbf{X})}
 $$</p>
-<p>这里为什么 $\tilde{\beta}_t(s)$ 要刻意少乘第 $t$ 帧？好比计算“从北京经郑州到上海的所有路线总权重”：前向 $\tilde{\alpha}$ 已经把“在郑州买门票进站”的因子算进去了，后向 $\tilde{\beta}$ 就只算“离开郑州之后到上海”的费用，两者相乘 $\tilde{\alpha}_t(s)\tilde{\beta}_t(s)$ 才不会把郑州站的门票重复收两遍。除以全部合法路径总概率 $P_{\mathrm{CTC}} = \tilde{\alpha}_T(S-1) + \tilde{\alpha}_T(S)$ 后，得到的 $\gamma_t(s)$ 就是<strong>全部合法路径共同投票算出的第 $t$ 帧软对齐真值占比</strong>（每帧所有状态之和恒为 $1$）。后向邻居 $\mathcal{N}_{\mathrm{bwd}}(s)$ 与前向完全对称：仅当 $s \le S-2$ 且 $y'_{s+2} \ne \varnothing$ 且 $y'_{s+2} \ne y'_s$ 时允许向右跳到 $s+2$，否则只看 $\{s, s+1\}$。</p>
+<p>这里为什么 $\tilde{\beta}_t(s)$ 要刻意少乘第 $t$ 帧？好比计算“从北京经郑州到上海的所有路线总权重”：前向 $\tilde{\alpha}$ 已经把“在郑州买门票进站”的因子算进去了，后向 $\tilde{\beta}$ 就只算“离开郑州之后到上海”的费用，两者相乘 $\tilde{\alpha}_t(s)\tilde{\beta}_t(s)$ 才不会把郑州站的门票重复收两遍。除以全部合法路径总概率 $P_{\mathrm{CTC}} = \tilde{\alpha}_T(S-1) + \tilde{\alpha}_T(S)$ 后，得到的 $\gamma_t(s)$ 就是<strong>全部合法路径共同投票算出的第 $t$ 帧软对齐真值占比</strong>（每帧所有状态之和恒为 $1$）。</p>
+<p>后向邻居 $\mathcal{N}_{\mathrm{bwd}}(s)$ 与前向完全对称：仅当 $s \le S-2$ 且 $y'_{s+2} \ne \varnothing$ 且 $y'_{s+2} \ne y'_s$ 时允许向右跳到 $s+2$，否则取 $\{s, s+1\} \cap \{1,\dots,S\}$（端点处有 $\mathcal{N}_{\mathrm{fwd}}(1)=\{1\}$ 与 $\mathcal{N}_{\mathrm{bwd}}(S)=\{S\}$）。</p>
 <p><strong>第 4 步：切入对数域防下溢与梯度直觉</strong>。几十帧小于 $1$ 的概率连乘在浮点硬件上会迅速下溢成 <code>0.000000</code>。工程实现把全部乘法放进对数域变成加法，令 $\ell_{t,k} = \ln P(k \mid \mathbf{h}_t)$、$\alpha_t(s) = \ln \tilde{\alpha}_t(s)$、$\beta_t(s) = \ln \tilde{\beta}_t(s)$；而普通加法则由 $\mathrm{logsumexp}(a,b) = \ln(e^a + e^b)$ 完成——它本质上就是<strong>在对数世界里做加法</strong>。同时记住两个边界换算：在线性概率里，<strong>概率 <code>1</code> 进了对数世界变成 $\ln 1 = 0$，概率 <code>0</code>（不可达状态）变成 $\ln 0 = -\infty$</strong>，这就是为何后向终值 $\beta_T(S-1) = \beta_T(S) = 0$ 而其余状态均为 $-\infty$。把上述四步合并为对数域完整总式：</p>
 <h4 id="h4-核心式-1-ctc-1-based-完整前向-后向递推与状态占据梯度">核心式 1：CTC 1-based 完整前向–后向递推与状态占据梯度</h4>
 <p id="eq-4-1" class="equation-anchor">$$
@@ -312,7 +313,7 @@ $$</p>
 <td>$\mathcal{N}_{\mathrm{fwd}}(s),\ \mathcal{N}_{\mathrm{bwd}}(s)$</td>
 <td>调控</td>
 <td>允许跨空白跳两格的前驱/后继状态集</td>
-<td>当 $y'_s \ne \varnothing \wedge y'_s \ne y'_{s-2}$ 时含 $s-2$；后向对称当 $y'_{s+2} \ne \varnothing \wedge y'_{s+2} \ne y'_s$ 时含 $s+2$</td>
+<td>与 $\{1,\dots,S\}$ 取交（$\mathcal{N}_{\mathrm{fwd}}(1)=\{1\},\ \mathcal{N}_{\mathrm{bwd}}(S)=\{S\}$）；当 $s \ge 3 \wedge y'_s \ne \varnothing \wedge y'_s \ne y'_{s-2}$ 时含 $s-2$，后向对称当 $s \le S-2 \wedge y'_{s+2} \ne \varnothing \wedge y'_{s+2} \ne y'_s$ 时含 $s+2$；越界状态视作不可达，线性域取 <code>0</code>、对数域取 $-\infty$</td>
 </tr>
 <tr>
 <td>$\gamma_t(s),\ \mathcal{L}_{\mathrm{CTC}}$</td>
@@ -413,7 +414,7 @@ $$</p>
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>推导证明：1-based 占据概率归一与交叉熵退化自检</summary>
 <ol>
 <li><strong>为什么后向变量 $\beta_t(s)$ 不含帧 $t$ 发射概率</strong>：前向 $\alpha_t(s)$ 已乘入第 $t$ 帧的 $\ell_{t,y'_s}$，令 $\beta_t(s)$ 只累加第 $t+1\dots T$ 帧的转移与发射，即可直接把 $\alpha_t(s) + \beta_t(s)$ 相加而不重复计算第 $t$ 帧。后向跳格集合与前向对称：
-    $$\mathcal{N}_{\mathrm{bwd}}(s) = \begin{cases}\{s, s+1, s+2\}, & s \le S-2 \wedge y'_{s+2} \ne \varnothing \wedge y'_{s+2} \ne y'_s, \\ \{s, s+1\}, & \text{otherwise}.\end{cases}$$
+    $$\mathcal{N}_{\mathrm{bwd}}(s) = \begin{cases}\{s, s+1, s+2\}, & s \le S-2 \wedge y'_{s+2} \ne \varnothing \wedge y'_{s+2} \ne y'_s, \\ \{s, s+1\} \cap \{1,\dots,S\}, & \text{otherwise}.\end{cases}$$
     若 $y'_{s+2} = y'_s$（如 <code>"book"</code> 中相邻的两个 <code>'o'</code>），不可跳过中间空白，否则会塌缩成单字符 <code>"bok"</code>。该对称 1-based 前后向框架在本章完整自洽；第 5 章 §5.4.4 构造无切分发音评分 <code>GOP-SF</code> 时只需换用 0-based 数组下标直接复用即可。</li>
 <li><strong>退化极限自检</strong>：未出现字符 $k \notin \mathbf{y}'$ 恒满足 $\sum_{s:y'_s=k}\gamma_t(s) = 0$；当 $T = U = 1$ 时仅存唯一合法路径 $(y_1)$，<a class="eq-ref" href="#eq-4-1">式 (4-1)</a> 退化为标准单帧交叉熵梯度 $P(k\mid \mathbf{h}_1) - \mathbb{I}[k=y_1]$。</li>
 </ol>
@@ -513,7 +514,7 @@ $$</p>
 <td><strong>CTC（§4.1.1）</strong></td>
 <td>$\alpha_t(s)$</td>
 <td><strong>包含</strong>第 $t$ 帧发射</td>
-<td>$\alpha_T(S-1)$ 与 $\alpha_T(S)$ 相加（末帧停在末字或尾空白）</td>
+<td>$\alpha_T(S-1)$ 与 $\alpha_T(S)$ 汇合（对数域 <code>logsumexp</code> / 线性域 $\tilde{\alpha}$ 相加，末帧停在末字或尾空白）</td>
 </tr>
 <tr>
 <td><strong>RNN-T（§4.1.2）</strong></td>
@@ -2050,7 +2051,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="03_neural-codecs-tokenizers.html">← 第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>56562bbeee6b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>f52e7c006939</code></div>
     </footer>
   </main>
   </div>

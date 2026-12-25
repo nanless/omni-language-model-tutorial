@@ -6,7 +6,7 @@
 
 ## 怎样复查
 
-当前全书包含 **169 对中英双语 PNG**（`99` 张定量图 + `70` 张概念图；单语含 `12` 张 `RGB` 热力图与 `157` 张 `P` 调色板图）、**99 份 JSON 数值报告**（`729` 条数值模式路径与 `54` 项领域真值预言机）以及 **6 张入口 SVG**（3 组中英文）。在仓库根目录运行以下命令：第一条做全量静态结构与链接核验，第二条展开图 81 的数据来源，第三条独立核对 PNG 来源摘要与数值报告，第四条以实时 Agg 渲染器审计全部 169 对图的排版与字号。
+当前全书包含 **169 对中英双语 PNG**（`99` 张定量图 + `70` 张概念图；单语含 `12` 张 `RGB` 热力图与 `157` 张 `P` 调色板图）、**99 份 JSON 数值报告**（`729` 条数值模式路径与 `54` 项领域真值预言机）、**6 张入口 SVG**（3 组中英文）以及 **39 对章节教学 SVG**（`figures/svg/` 与 `figures_en/svg/`）。在仓库根目录运行以下命令：前四条核验编号 PNG、数值报告、入口 SVG 与版面排版，后两条分别负责中文章节教学 SVG 渲染与英文双语 SVG 幂等/无头浏览器边界校验。
 
 除逐图 JSON 报告外，[`reports/quant_part1_data.json`](../reports/quant_part1_data.json)（`44` 张）与 [`reports/quant_part2_data.json`](../reports/quant_part2_data.json)（`55` 张）按组归档全部 `99` 张定量图的聚合数值汇总与源码摘要。
 
@@ -15,6 +15,8 @@
 .venv/bin/python scripts/figure_evidence.py --figure 81
 .venv/bin/python scripts/portable_figure_report_checks.py
 .venv/bin/python scripts/audit_figure_layout.py --lang both --fail-on-error
+.venv/bin/python scripts/svg_kit/render_pedagogy_svgs.py
+.venv/bin/python scripts/make_svgs_en.py --check
 ```
 
 - 将 `81` 换成其他图号，如 `0` 或 `80b`。用 `--json` 可一次输出所有明细。`zh`、`en` 包含双语标题、章节行号、像素尺寸、调色模式和 DPI。`source_lines` 标出绘图函数的完整行段。
@@ -25,7 +27,9 @@
 - 同一脚本同时核查：(d) A4 有效打印字号底线，按 `180 × 220 mm` 折算默认告警，加 `--strict-font-floor` 可对 `< 4.5 pt` 严格报错；(e) 双语字体与数学排版告警（`font_manager`、`mathtext` 与缺字告警）。单图定向排查可加 `--only <figID> --errors-only`。
 - `estimated_literal_font_px_by_width` 以最小显式字号、DPI 和图片宽度估算整图缩至 375 或 960 像素时的字高。它不含最终字体替换、排版调整和浏览器缩放。缩小后先检查两端刻度、重叠标签和虚实线，必要时通过原图链接放大。脚本不判定翻译自然度、灰度可辨性或真实阅读体验。
 
-## 入口 SVG
+## 入口 SVG 与章节教学 SVG
+
+### 入口 SVG（6 张）
 
 三组图均提供中英文。检查器核对标题、说明与无障碍引用，并列出带文字的填色。以下说明按源文件中的分区、图例和时间标记阅读。复核时还要隐藏颜色，确认能靠标签、轨道位置和数值区分。
 
@@ -34,6 +38,12 @@
 | [动态封面](../assets/readme/course-cover.svg) · [英文](../assets/readme/course-cover-en.svg) | 从波形到码本，再追踪 Thinker 与 Talker。右栏锈红标题对应级联，绿色对应双工。两条瀑布各自配有阶段文字，不能把相同颜色跨行理解为同一模块。 |
 | [静态封面](../assets/readme/course-cover-still.svg) · [英文](../assets/readme/course-cover-still-en.svg) | 不依赖动点，沿上下两行柱长、200 ms 参考线和 1150、320 ms 标记核对示例预算。回馈词与打断由各自事件标签区分。 |
 | [双工时间线](../assets/readme/duplex-compare.svg) · [英文](../assets/readme/duplex-compare-en.svg) | 蓝色用户轨、紫色状态轨和绿色系统轨各有文字。以用户结束线为基准，区分等待、DUAL 保流与 ROLLBACK 让话。150 ms 表示打断后的让话时间。 |
+
+### 章节教学 SVG（39 对）
+
+全书另配 **39 对章节教学 SVG**（中文位于 `figures/svg/`，英文位于 `figures_en/svg/`），由 [`scripts/svg_kit/`](../scripts/svg_kit/)（核心渲染入口含 [`scripts/svg_kit/render_pedagogy_svgs.py`](../scripts/svg_kit/render_pedagogy_svgs.py) 与共享布局原语 [`scripts/svg_kit/layouts.py`](../scripts/svg_kit/layouts.py)）统一生成，无外部字体或网络依赖，均带 `role="img"`、`<title>` 与 `<desc>` 无障碍标记。
+
+英文对应图由 [`scripts/make_svgs_en.py`](../scripts/make_svgs_en.py) 基于词表确定性翻译并自动重排多行文本，强制校验 1:1 文件名对齐、XML 格式完整与零残留中文/全角标点；运行 `--check` 做逐字节幂等比对，运行 `--chrome-audit` 启动无头 Chrome 通过真实 `getBBox()` 复查容器溢出与文本重叠。
 
 ## 定量图
 
@@ -218,14 +228,15 @@
 
 ## English
 
-This index maps all **169 bilingual PNG pairs** (`99` quant + `70` concept; `12` RGB heatmaps + `157` palette-`P` per language), **99 JSON reports** (`729` numeric paths, `54` domain oracles), and **6 entry SVGs** to chapters, source functions, and reading boundaries.
+This index maps all **169 bilingual PNG pairs** (`99` quant + `70` concept; `12` RGB heatmaps + `157` palette-`P` per language), **99 JSON reports** (`729` numeric paths, `54` domain oracles), **6 entry SVGs**, and **39 paired chapter pedagogical SVGs** (`figures/svg/` and `figures_en/svg/`) to chapters, source functions, and reading boundaries.
 
 Alongside the 99 per-figure JSON reports, [`reports/quant_part1_data.json`](../reports/quant_part1_data.json) (`44` figures) and [`reports/quant_part2_data.json`](../reports/quant_part2_data.json) (`55` figures) store the grouped quantitative data summaries.
 
-For print or grayscale reading, see [Reading 14 figures in grayscale](figure-grayscale.md#english). Run the four verification commands above from the repository root:
+For print or grayscale reading, see [Reading 14 figures in grayscale](figure-grayscale.md#english). Run the verification commands above from the repository root:
 
-- `scripts/figure_evidence.py` checks all 169 index rows, captions, 160 DPI PNG modes, SVG accessibility, and static provenance (use `--figure 80b` or `--json`).
+- `scripts/figure_evidence.py` checks all 169 index rows, captions, 160 DPI PNG modes, entry SVG accessibility, and static provenance (use `--figure 80b` or `--json`).
 - `scripts/portable_figure_report_checks.py` verifies embedded PNG SHA-256 digests, all 99 report schemas (`729` paths), and all `54` domain oracles.
 - `scripts/audit_figure_layout.py --lang both --fail-on-error` re-renders all 169 bilingual pairs in a temp dir and checks 2D box overflow, text/legend/badge overlaps, A4 print font floor (optional `--strict-font-floor` for strict `<4.5 pt` checks; `--only <figID> --errors-only` for single-figure checks), and ZH/EN font warnings.
+- `scripts/svg_kit/render_pedagogy_svgs.py` and `scripts/make_svgs_en.py` render and verify the **39 paired chapter pedagogical SVGs** (`figures/svg/` and `figures_en/svg/`); run `scripts/make_svgs_en.py --check` for byte-exact bilingual parity and zero-CJK checks, and `--chrome-audit` for headless Chrome `getBBox()` bounds and overlap verification.
 
 Static and geometric checks verify provenance and legibility, but do not replace human review of translation phrasing, grayscale contrast, or physical print readability.

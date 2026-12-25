@@ -113,10 +113,10 @@ def build_ch00_rope_clock() -> tuple[str, SvgCanvas]:
     half_w = (avail_w - col_gap) / 2.0
 
     title = "1D RoPE 二维钟表指针旋转与相对夹角不变直觉（Ch00 §0.2.5）"
-    subtitle = "将偶数维 d_h 拆为 d_h/2 个二维时钟平面：整体平移 100 帧仅同步拨转整张表盘，q 与 k 的相对夹角 Δφ = (n−m)θ_i 与点积严格不变"
+    subtitle = "将偶数维 d_h 拆为 d_h/2 个二维时钟平面：整体平移 100 帧仅同步拨转整张表盘，相对夹角 φ = φ_0 + (n−m)θ_i 与点积严格不变"
     footer = (
         "相对旋转恒等式：(R_m q)^T (R_n k) = q^T R_(n−m) k（式 0-12）。"
-        "锚点手算 0-2（θ_0 = π/2, q=[2,0]^T, k=[0,3]^T）：(m=2, n=3) 与 (m=102, n=103) 点积均为 −6，交换为 (3,2) 则精准翻号为 +6。"
+        "锚点 0-2（θ_0=π/2, φ_0=90°, q=[2,0]^T, k=[0,3]^T）：旋转后反向 180°，(2,3) 与 (102,103) 点积恒为 −6（交换为 (3,2) 翻号为 +6）。"
     )
 
     top_h = 342.0
@@ -147,9 +147,9 @@ def build_ch00_rope_clock() -> tuple[str, SvgCanvas]:
             x, y, w, h,
             header=header, color=color, fill=PALETTE["surface"], header_h=30.0, header_size=11.4,
         )
-        cx = ix + 156.0
-        cy = iy + 132.0
-        R = 96.0
+        cx = ix + 140.0
+        cy = iy + 126.0
+        R = 88.0
 
         # Outer dial circle & subtle quadrant axes
         c.circle(cx, cy, R, fill=PALETTE["panel"], stroke=PALETTE["line_strong"], stroke_width=1.4)
@@ -219,26 +219,35 @@ def build_ch00_rope_clock() -> tuple[str, SvgCanvas]:
         )
 
         # Right-side structured readouts inside card
-        rx = ix + 294.0
-        rw = iw - 298.0
-        c.rect(rx, iy + 14, rw, 74, fill=SEMANTIC[color]["tint"], stroke=SEMANTIC[color]["border"], stroke_width=1.1, rx=6)
-        c.text(rx + 12, iy + 32, f"绝对帧号：m = {m_val}, n = {n_val}", size=10.4, fill=SEMANTIC[color]["dark"], weight=700)
-        c.text(rx + 12, iy + 52, f"相对距离：n − m = +{n_val - m_val}", size=10.2, fill=PALETTE["ink_2"], weight=600, mono=True)
-        c.text(rx + 12, iy + 72, shift_note, size=9.6, fill=PALETTE["ink_3"])
+        rx = ix + 272.0
+        rw = iw - 276.0
+        c.rect(rx, iy + 12, rw, 72, fill=SEMANTIC[color]["tint"], stroke=SEMANTIC[color]["border"], stroke_width=1.1, rx=6)
+        c.text(rx + 12, iy + 29, f"绝对帧号：m = {m_val}, n = {n_val}", size=10.2, fill=SEMANTIC[color]["dark"], weight=700)
+        c.text(rx + 12, iy + 48, f"相对距离：n − m = +{n_val - m_val}", size=10.0, fill=PALETTE["ink_2"], weight=600, mono=True)
+        c.text(rx + 12, iy + 68, shift_note, size=9.4, fill=PALETTE["ink_3"])
 
-        c.rect(rx, iy + 100, rw, 74, fill=SEMANTIC["amber"]["tint"], stroke=SEMANTIC["amber"]["border"], stroke_width=1.1, rx=6)
-        c.text(rx + 12, iy + 118, "夹角严格守恒", size=10.4, fill=SEMANTIC["amber"]["dark"], weight=700)
-        c.text(rx + 12, iy + 138, "Δφ = (n − m) θ_i = 1·θ_i", size=10.0, fill=PALETTE["ink_2"], weight=700, mono=True)
-        c.text(rx + 12, iy + 158, "与绝对起点 m 无关", size=9.6, fill=PALETTE["ink_3"])
+        c.rect(rx, iy + 96, rw, 74, fill=SEMANTIC["amber"]["tint"], stroke=SEMANTIC["amber"]["border"], stroke_width=1.1, rx=6)
+        c.text(rx + 12, iy + 113, "夹角严格守恒（与 m 无关）", size=10.0, fill=SEMANTIC["amber"]["dark"], weight=700)
+        c.text(rx + 12, iy + 134, "φ = φ_0 + (n − m)θ_i", size=10.0, fill=PALETTE["ink_2"], weight=700, mono=True)
+        c.text(rx + 12, iy + 155, "同向 φ_0=0 时夹角即 1·θ_i", size=9.4, fill=PALETTE["ink_3"])
 
-        c.rect(rx, iy + 186, rw, 66, fill=SEMANTIC["green"]["tint"], stroke=SEMANTIC["green"]["border"], stroke_width=1.2, rx=6)
-        c.text(rx + 12, iy + 206, "正交保内积结论", size=10.2, fill=SEMANTIC["green"]["dark"], weight=700)
-        c.text(rx + 12, iy + 230, dot_note, size=9.8, fill=SEMANTIC["green"]["dark"], weight=700, mono=True)
+        c.rect(rx, iy + 182, rw, 76, fill=SEMANTIC["green"]["tint"], stroke=SEMANTIC["green"]["border"], stroke_width=1.2, rx=6)
+        c.text(rx + 12, iy + 199, "正交保内积结论", size=10.0, fill=SEMANTIC["green"]["dark"], weight=700)
+        c.multiline_text(
+            rx + 12,
+            iy + 214,
+            ["点积 = (R_m q)^T(R_n k) ", "= q^T R_(+1) k（前后恒等）"],
+            size=9.2,
+            line_height=1.52,
+            fill=SEMANTIC["green"]["dark"],
+            weight=700,
+            mono=True,
+        )
 
         # Bottom summary strip inside card
         c.text(ix + iw / 2.0, iy + ih - 14, "表盘整体刚性旋转，两针夹角扇形面积与余弦投影完全一致", size=9.8, fill=PALETTE["ink_3"], anchor="middle")
 
-    # Left dial: (m=2, n=3) with q at 35 deg, k at 80 deg (Δφ = +45 deg)
+    # Left dial: (m=2, n=3) with q at 35 deg, k at 80 deg (Δφ = +45 deg, general θ_i=45°, φ_0=0)
     draw_clock_card(
         pad_x, y_cur, half_w, top_h,
         header="(a) 句首局部窗：(m = 2, n = 3) — 指针位于第一象限",
@@ -247,21 +256,21 @@ def build_ch00_rope_clock() -> tuple[str, SvgCanvas]:
         k_deg=80.0,
         m_val=2,
         n_val=3,
-        shift_note="基准表盘：两针均刚起步",
-        dot_note="点积 = q^T R_(+1) k = −6",
+        shift_note="同向参考 φ_0=0，取 θ_i=45°",
+        dot_note="",
     )
 
-    # Right dial: (m=102, n=103) shifted by 100 steps -> dial rotated +150 deg (q at 185 deg, k at 230 deg)
+    # Right dial: (m=102, n=103) shifted by 100 steps -> 100*45 deg = 4500 deg == 180 deg (mod 360) -> q at 215 deg, k at 260 deg
     draw_clock_card(
         pad_x + half_w + col_gap, y_cur, half_w, top_h,
-        header="(b) 平移 100 帧后：(m = 102, n = 103) — 整盘拨转 100 格",
+        header="(b) 平移 100 帧后：(m = 102, n = 103) — 整盘转 180° 进第三象限",
         color="indigo",
-        q_deg=185.0,
-        k_deg=230.0,
+        q_deg=215.0,
+        k_deg=260.0,
         m_val=102,
         n_val=103,
-        shift_note="整体加转 100·θ_i 进第三象限",
-        dot_note="点积 = q^T R_(+1) k = −6",
+        shift_note="100×45°≡180° 整盘转入第三象限",
+        dot_note="",
     )
 
     # Center bridge badge between left and right clock cards
@@ -554,13 +563,13 @@ def build_ch04_ctc_trellis_rules() -> tuple[str, SvgCanvas]:
     )
 
     p_gap = 12.0
-    sum_w = 248.0
+    sum_w = 272.0
     p_w = (bw - sum_w - 4 * p_gap) / 4.0
     paths = [
         ("路径 1：(∅, ∅)", "折叠 → \"\"（非法）", "0.55 × 0.55 = 0.3025", "不计入 \"a\"", "slate"),
-        ("路径 2：(∅, a)", "折叠 → \"a\"（合法）", "0.55 × 0.45 = 0.2475", "汇入 α_2(2)", "green"),
-        ("路径 3：(a, a)", "折叠 → \"a\"（合法）", "0.45 × 0.45 = 0.2025", "汇入 α_2(2)", "green"),
-        ("路径 4：(a, ∅)", "折叠 → \"a\"（合法）", "0.45 × 0.55 = 0.2475", "汇入 α_2(3)", "green"),
+        ("路径 2：(∅, a)", "折叠 → \"a\"（合法）", "0.55 × 0.45 = 0.2475", "汇入 exp(α_2(2))", "green"),
+        ("路径 3：(a, a)", "折叠 → \"a\"（合法）", "0.45 × 0.45 = 0.2025", "汇入 exp(α_2(2))", "green"),
+        ("路径 4：(a, ∅)", "折叠 → \"a\"（合法）", "0.45 × 0.55 = 0.2475", "汇入 exp(α_2(3))", "green"),
     ]
     for idx, (ph1, ph2, ph3, ph4, pc) in enumerate(paths):
         px = bx + idx * (p_w + p_gap)
@@ -574,9 +583,9 @@ def build_ch04_ctc_trellis_rules() -> tuple[str, SvgCanvas]:
     # Right summary total box
     sx = bx + 4 * (p_w + p_gap)
     c.rect(sx, by + 4, sum_w, bh - 10, fill=SEMANTIC["green"]["soft"], stroke=SEMANTIC["green"]["fg"], stroke_width=1.6, rx=6)
-    c.text(sx + sum_w / 2.0, by + 24, "3 条合法路径总概率", size=10.4, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
+    c.text(sx + sum_w / 2.0, by + 24, "3 条合法路径总概率（线性域）", size=10.2, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
     c.text(sx + sum_w / 2.0, by + 53, "P_CTC(\"a\") = 0.6975", size=13.0, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle", mono=True)
-    c.text(sx + sum_w / 2.0, by + 81, "α_2(2)=0.4500 + α_2(3)=0.2475", size=9.2, fill=PALETTE["ink_2"], weight=600, anchor="middle", mono=True)
+    c.text(sx + sum_w / 2.0, by + 81, "exp(α_2(2))=0.4500 + exp(α_2(3))=0.2475", size=8.6, fill=PALETTE["ink_2"], weight=600, anchor="middle", mono=True)
 
     c.draw_footer(footer, bot_y + bot_h + 14.0, pad_x=pad_x, color="teal")
     return c.to_svg(), c
@@ -690,8 +699,8 @@ def build_ch05_flow_crossroads() -> tuple[str, SvgCanvas]:
     c.circle(p_top[0], p_top[1], 5.0, fill=SEMANTIC["teal"]["fg"], stroke="#FFFFFF", stroke_width=1.2)
     c.circle(p_bot[0], p_bot[1], 5.0, fill=SEMANTIC["amber"]["fg"], stroke="#FFFFFF", stroke_width=1.2)
 
-    # Labels on plot (well separated, zero overlap)
-    c.text(p_start[0] + 6, p_start[1] - 18, "起点 (0, 0.2)", size=9.2, fill=PALETTE["ink"], weight=700)
+    # Labels on plot (well separated, zero overlap with tug-of-war arrows or conditional lines)
+    c.text(p_start[0] + 6, p_start[1] + 52, "起点 (0, 0.2)", size=9.2, fill=PALETTE["ink"], weight=700)
     c.text(p_top[0] - 8, p_top[1] - 12, "条件直线 → x_1 = +2", size=9.2, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="end")
     c.text(p_bot[0] - 8, p_bot[1] + 14, "条件直线 → x_1 = −2", size=9.2, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="end")
 
@@ -736,10 +745,10 @@ def build_ch05_flow_crossroads() -> tuple[str, SvgCanvas]:
     c.text(gx0 + gw - 16, gy0 + gh - 9, "文本清晰度方向 Δv_txt →", size=9.2, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="end")
     c.text(gx0 + 28, gy0 + 18, "↑ 音色 / 口音相似度方向 Δv_spk", size=9.2, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="start")
 
-    # Red overshoot danger zone in upper-right corner
-    c.rect(gx0 + gw - 128, gy0 + 10, 118, 62, fill=SEMANTIC["red"]["soft"], stroke=SEMANTIC["red"]["fg"], stroke_width=1.2, rx=6, dash="4,3")
-    c.text(gx0 + gw - 69, gy0 + 30, "单标量高 CFG 过冲区", size=8.8, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle")
-    c.text(gx0 + gw - 69, gy0 + 50, "口音过重 / 共振峰削波", size=8.4, fill=SEMANTIC["red"]["dark"], anchor="middle")
+    # Red overshoot danger zone in upper-right corner (positioned so collinear single-CFG arrow points cleanly to its left edge)
+    c.rect(gx0 + gw - 122, gy0 + 8, 114, 60, fill=SEMANTIC["red"]["soft"], stroke=SEMANTIC["red"]["fg"], stroke_width=1.2, rx=6, dash="4,3")
+    c.text(gx0 + gw - 65, gy0 + 28, "单标量高 CFG 过冲区", size=8.6, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle")
+    c.text(gx0 + gw - 65, gy0 + 48, "口音过重 / 共振峰削波", size=8.2, fill=SEMANTIC["red"]["dark"], anchor="middle")
 
     # 3 base velocity points:
     # P0 = v(∅, ∅), P1 = v(c_txt, ∅), P2 = v(c_txt, c_spk)
@@ -751,10 +760,12 @@ def build_ch05_flow_crossroads() -> tuple[str, SvgCanvas]:
     p1_s = (p0[0] + w_txt * (p1[0] - p0[0]), p0[1] + w_txt * (p1[1] - p0[1]))
     p_dual = (p1_s[0] + w_spk * (p2[0] - p1[0]), p1_s[1] + w_spk * (p2[1] - p1[1]))
 
-    # Naive single-CFG line along P0 -> P2 (overshoots into upper-right red danger zone)
-    p_single = (p0[0] + 2.65 * (p2[0] - p0[0]), p0[1] + 2.25 * (p2[1] - p0[1]))
+    # Naive single-CFG line: strictly collinear scalar extrapolation p0 + w_single * (p2 - p0)
+    # Passes strictly through p2 and terminates cleanly at the left border of the red overshoot box
+    w_single = 2.12
+    p_single = (p0[0] + w_single * (p2[0] - p0[0]), p0[1] + w_single * (p2[1] - p0[1]))
     c.line(p0[0], p0[1], p_single[0], p_single[1], stroke=SEMANTIC["red"]["border"], stroke_width=1.6, dash="5,4", arrow_end="red")
-    c.text(p0[0] + 124, p0[1] - 184, "传统单 CFG 强绑外推", size=8.8, fill=SEMANTIC["red"]["dark"], weight=600, anchor="middle")
+    c.text(p0[0] + 150, p0[1] - 180, "传统单 CFG 强绑外推", size=8.8, fill=SEMANTIC["red"]["dark"], weight=600, anchor="middle")
 
     # Base segments P0 -> P1 (teal dashed) and P1 -> P2 (indigo dashed)
     c.line(p0[0], p0[1], p1[0], p1[1], stroke=SEMANTIC["teal"]["fg"], stroke_width=2.0, arrow_end="teal")
@@ -808,7 +819,7 @@ def build_ch08_sisdr_phase_trap() -> tuple[str, SvgCanvas]:
     title = "SI-SDR 正交投影几何与 250 Hz 纯音 1 ms 相移归零陷阱（Ch08 §8.4.2）"
     subtitle = "左栏展示去尺度正交分解对增益 c≠0 严格不变（却对反相 c=−1 失察）；右栏实绘 1 ms = 90° 相移如何把 SI-SDR 砸进 −∞ dB"
     footer = (
-        "工程启示：SI-SDR = 10 log10(cot^2 φ) 极度依赖逐采样点相位对齐；"
+        "工程启示：纯音相移 φ 即向量夹角 θ → SI-SDR = 10 log10(cot^2 θ)，极度依赖逐采样点相位对齐；"
         "生成式分轨模型即使听感完全无损，只要出现 1 ms（250 Hz 处 1/4 周期）相移就会得 −∞ dB，必须搭配无参考感知裁判 SAJ 与盲听评测。"
     )
 
@@ -941,7 +952,7 @@ def build_ch08_sisdr_phase_trap() -> tuple[str, SvgCanvas]:
     p_c4 = map_w(4.0, 1.0)
     p_s5 = map_w(5.0, 1.0)
     c.line(p_c4[0], p_c4[1] - 10, p_s5[0], p_s5[1] - 10, stroke=SEMANTIC["red"]["fg"], stroke_width=1.8, arrow_end="red", arrow_start="red")
-    c.text((p_c4[0] + p_s5[0]) / 2.0, wy0 + 11, "Δt = 1 ms (90°)", size=9.0, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle")
+    c.text((p_c4[0] + p_s5[0]) / 2.0, wy0 + 11, "Δt = 1 ms (φ = 90°)", size=9.0, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle")
 
     # Lower product plot: s(t)*s_hat(t) = 0.5 sin(2ωt) with positive (green) & negative (red) lobes canceling
     py_prod = wy0 + wh + 38.0
@@ -1224,15 +1235,15 @@ def build_ch13_flow_rl_zero_grid() -> tuple[str, SvgCanvas]:
     y1 = ly + 4.0
     c.rect(lx, y1, lw, lane_h, fill=SEMANTIC["slate"]["tint"], stroke=SEMANTIC["slate"]["border"], stroke_width=1.2, rx=6)
     c.text(lx + 12, y1 + 18, "① 基准：确定性流匹配 ODE 铁轨（无探索宽度）", size=10.2, fill=SEMANTIC["slate"]["dark"], weight=700)
-    rx0, rx1, rmid = lx + 42.0, lx + lw - 42.0, y1 + 64.0
+    rx0, rx1, rmid = lx + 48.0, lx + lw - 52.0, y1 + 64.0
     c.line(rx0, rmid, rx1, rmid, stroke=PALETTE["ink_2"], stroke_width=3.0, arrow_end="ink")
     c.circle(rx0, rmid, 5.0, fill=PALETTE["muted"], stroke="#FFFFFF", stroke_width=1.2)
     c.circle(rx1, rmid, 5.0, fill=SEMANTIC["teal"]["fg"], stroke="#FFFFFF", stroke_width=1.2)
-    c.text(rx0, rmid + 18, "x_0 噪声", size=9.0, fill=PALETTE["ink_3"], anchor="middle")
-    c.text(rx1, rmid + 18, "x_1 语音", size=9.0, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle")
+    c.text(rx0, rmid + 18, "ε (τ=1) 噪声", size=9.0, fill=PALETTE["ink_3"], anchor="middle")
+    c.text(rx1, rmid + 18, "x_0 (τ=0) 语音", size=9.0, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle")
     c.rect(lx + 150, rmid - 26, 212, 22, fill=PALETTE["surface"], stroke=PALETTE["line_strong"], stroke_width=1.0, rx=4)
     c.text(lx + 256, rmid - 15, "条件转移为狄拉克尖峰，无法算 log π", size=8.9, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle")
-    c.text(lx + 12, y1 + 108, "局限：给定初值轨迹唯一，外部不可微 WER / SIM-o 奖励无法反传。", size=9.2, fill=PALETTE["ink_2"])
+    c.text(lx + 12, y1 + 108, "局限：给定初值 ε 轨迹唯一，外部不可微 WER / SIM-o 奖励无法反传。", size=9.2, fill=PALETTE["ink_2"])
 
     # Lane 2: FlowTTS-GRPO Reverse SDE
     y2 = y1 + lane_h + lane_gap
@@ -1372,7 +1383,7 @@ def build_ch16_tdcf_dirtypaper() -> tuple[str, SvgCanvas]:
         "Costa 脏纸水印先沿秘密轴 p 抵消宿主投影再写入 +Δ，只要 RVQ 噪声圆半径 < Δ 即永不跨原点，实现零误码盲检。"
     )
 
-    body_h = 472.0
+    body_h = 496.0
     footer_lines = wrap_text(footer, avail_w - 30, font_size=10.8)
     footer_h = max(38.0, len(footer_lines) * 16.5 + 16.0)
     total_h = 84.0 + body_h + 14.0 + footer_h + 18.0
@@ -1387,11 +1398,11 @@ def build_ch16_tdcf_dirtypaper() -> tuple[str, SvgCanvas]:
         color="teal", fill=PALETTE["surface"], header_h=30.0, header_size=11.4,
     )
 
-    # Column x positions inside left card
-    c1_x, c1_w = lx + 4.0, 118.0
-    g1_x, g1_w = lx + 160.0, 110.0
-    g2_x, g2_w = lx + 308.0, 110.0
-    out_x, out_w = lx + 436.0, lw - 440.0
+    # Column x positions inside left card (widened CM column so "误拒 P_miss^cm / 放行" & EN fit comfortably)
+    c1_x, c1_w = lx + 4.0, 108.0
+    g1_x, g1_w = lx + 134.0, 142.0
+    g2_x, g2_w = lx + 298.0, 114.0
+    out_x, out_w = lx + 432.0, lw - 436.0
 
     # Gate headers
     c.text(c1_x + c1_w / 2.0, ly + 12, "三类访客先验", size=9.4, fill=PALETTE["ink_3"], weight=700, anchor="middle")
@@ -1401,43 +1412,43 @@ def build_ch16_tdcf_dirtypaper() -> tuple[str, SvgCanvas]:
 
     # 3 visitor rows
     rows_v = [
-        ("本人 Target", "P_tar = 0.9405", "green", ly + 30.0, "放行 1−P_miss^cm", "误拒 P_miss^asv", "C_miss = 1"),
-        ("真人冒充 Non", "P_non = 0.0095", "amber", ly + 106.0, "误拒 P_miss^cm*", "漏放 P_fa^asv", "C_fa = 10"),
-        ("深伪 Spoof", "P_spf = 0.0500", "red", ly + 182.0, "漏放 P_fa^cm", "漏放 P_fa,s^asv", "C_fa,s = 10"),
+        ("本人 Target", "P_tar = 0.9405", "green", ly + 28.0, "误拒 P_miss^cm / 放行", "误拒 P_miss^asv", "C_miss = 1"),
+        ("真人冒充 Non", "P_non = 0.0095", "amber", ly + 102.0, "放行 1−P_miss^cm*", "漏放 P_fa^asv", "C_fa = 10"),
+        ("深伪 Spoof", "P_spf = 0.0500", "red", ly + 176.0, "漏放 P_fa^cm", "漏放 P_fa,s^asv", "C_fa,s = 10"),
     ]
-    row_bh = 58.0
+    row_bh = 56.0
     # Draw tall gate columns behind row arrows
-    c.rect(g1_x, ly + 26, g1_w, 218, fill=SEMANTIC["teal"]["tint"], stroke=SEMANTIC["teal"]["border"], stroke_width=1.3, rx=6)
-    c.rect(g2_x, ly + 26, g2_w, 218, fill=SEMANTIC["indigo"]["tint"], stroke=SEMANTIC["indigo"]["border"], stroke_width=1.3, rx=6)
+    c.rect(g1_x, ly + 24, g1_w, 214, fill=SEMANTIC["teal"]["tint"], stroke=SEMANTIC["teal"]["border"], stroke_width=1.3, rx=6)
+    c.rect(g2_x, ly + 24, g2_w, 214, fill=SEMANTIC["indigo"]["tint"], stroke=SEMANTIC["indigo"]["border"], stroke_width=1.3, rx=6)
 
     for vname, vprior, vcol, vy, cm_lbl, asv_lbl, cost_lbl in rows_v:
         tk = color_token(vcol)
         yc = vy + row_bh / 2.0
         # Visitor box
         c.rect(c1_x, vy, c1_w, row_bh, fill=tk["soft"], stroke=tk["fg"], stroke_width=1.3, rx=6)
-        c.text(c1_x + c1_w / 2.0, vy + 20, vname, size=9.8, fill=tk["dark"], weight=700, anchor="middle")
-        c.text(c1_x + c1_w / 2.0, vy + 40, vprior, size=8.8, fill=PALETTE["ink_2"], anchor="middle", mono=True)
+        c.text(c1_x + c1_w / 2.0, vy + 19, vname, size=9.6, fill=tk["dark"], weight=700, anchor="middle")
+        c.text(c1_x + c1_w / 2.0, vy + 39, vprior, size=8.6, fill=PALETTE["ink_2"], anchor="middle", mono=True)
 
         # Arrow visitor -> CM
         c.line(c1_x + c1_w, yc, g1_x - 2, yc, stroke=tk["fg"], stroke_width=1.8, arrow_end=vcol)
         # CM internal label pill
-        c.rect(g1_x + 6, vy + 12, g1_w - 12, 34, fill=PALETTE["surface"], stroke=tk["border"], stroke_width=1.0, rx=4)
-        c.text(g1_x + g1_w / 2.0, yc, cm_lbl, size=8.5, fill=tk["dark"], weight=700, anchor="middle", mono=True)
+        c.rect(g1_x + 5, vy + 11, g1_w - 10, 34, fill=PALETTE["surface"], stroke=tk["border"], stroke_width=1.0, rx=4)
+        c.text(g1_x + g1_w / 2.0, yc, cm_lbl, size=8.2, fill=tk["dark"], weight=700, anchor="middle", mono=True)
 
         # Arrow CM -> ASV
         c.line(g1_x + g1_w, yc, g2_x - 2, yc, stroke=tk["fg"], stroke_width=1.8, arrow_end=vcol)
         # ASV internal label pill
-        c.rect(g2_x + 6, vy + 12, g2_w - 12, 34, fill=PALETTE["surface"], stroke=tk["border"], stroke_width=1.0, rx=4)
-        c.text(g2_x + g2_w / 2.0, yc, asv_lbl, size=8.5, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle", mono=True)
+        c.rect(g2_x + 5, vy + 11, g2_w - 10, 34, fill=PALETTE["surface"], stroke=tk["border"], stroke_width=1.0, rx=4)
+        c.text(g2_x + g2_w / 2.0, yc, asv_lbl, size=8.4, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle", mono=True)
 
         # Arrow ASV -> Cost
         c.line(g2_x + g2_w, yc, out_x - 2, yc, stroke=tk["fg"], stroke_width=1.6, arrow_end=vcol)
-        c.rect(out_x, vy + 10, out_w, 38, fill=tk["tint"], stroke=tk["border"], stroke_width=1.1, rx=5)
-        c.text(out_x + out_w / 2.0, yc, cost_lbl, size=8.6, fill=tk["dark"], weight=700, anchor="middle", mono=True)
+        c.rect(out_x, vy + 9, out_w, 38, fill=tk["tint"], stroke=tk["border"], stroke_width=1.1, rx=5)
+        c.text(out_x + out_w / 2.0, yc, cost_lbl, size=8.5, fill=tk["dark"], weight=700, anchor="middle", mono=True)
 
-    # Bottom C0 / C1 / C2 anatomy box explaining the minus sign in C1
-    cy_c = ly + 258.0
-    c.rect(lx, cy_c, lw, 162, fill=PALETTE["panel"], stroke=PALETTE["line_strong"], stroke_width=1.1, rx=6)
+    # Bottom C0 / C1 / C2 anatomy box explaining the minus sign in C1 + denominator note
+    cy_c = ly + 250.0
+    c.rect(lx, cy_c, lw, 192, fill=PALETTE["panel"], stroke=PALETTE["line_strong"], stroke_width=1.1, rx=6)
     c.text(lx + 12, cy_c + 18, "三系数精确拆解（默认先验下 ASV floor = C_0 / (C_0 + min(C_1,C_2)) = 0.3242）：", size=9.4, fill=SEMANTIC["teal"]["dark"], weight=700)
 
     c_rows = [
@@ -1446,15 +1457,19 @@ def build_ch16_tdcf_dirtypaper() -> tuple[str, SvgCanvas]:
         ("C_2 = 0.1000", "P_spoof C_fa,spoof P_fa,spoof^asv（CM 与 ASV 双重漏放深伪的净代价）", "red"),
     ]
     for i, (ck, cd, cc) in enumerate(c_rows):
-        ry_c = cy_c + 36.0 + i * 32.0
+        ry_c = cy_c + 34.0 + i * 31.0
         tk = color_token(cc)
         c.rect(lx + 10, ry_c, 92, 24, fill=tk["soft"], stroke=tk["fg"], stroke_width=1.1, rx=4)
         c.text(lx + 56, ry_c + 12, ck, size=8.9, fill=tk["dark"], weight=700, anchor="middle", mono=True)
         c.text(lx + 110, ry_c + 12, cd, size=8.8, fill=PALETTE["ink_2"], weight=600)
 
     # Explicit highlighted note on C1 minus sign
-    c.rect(lx + 10, cy_c + 132, lw - 20, 22, fill=SEMANTIC["amber"]["soft"], stroke=SEMANTIC["amber"]["border"], stroke_width=1.0, rx=4)
-    c.text(lx + lw / 2.0, cy_c + 143, "* C_1 减号由来：CM 误拒真人时顺带替 ASV 挡住了原本会漏放的真人冒充者！", size=8.9, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle")
+    c.rect(lx + 10, cy_c + 130, lw - 20, 24, fill=SEMANTIC["amber"]["soft"], stroke=SEMANTIC["amber"]["border"], stroke_width=1.0, rx=4)
+    c.text(lx + lw / 2.0, cy_c + 142, "* 被 CM 以 P_miss^cm 误拒的真人冒充者直接拦下、省去 C_fa，故 C_1 带减号", size=8.7, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle")
+
+    # Compact denominator note
+    c.rect(lx + 10, cy_c + 160, lw - 20, 24, fill=SEMANTIC["teal"]["tint"], stroke=SEMANTIC["teal"]["border"], stroke_width=1.0, rx=4)
+    c.text(lx + lw / 2.0, cy_c + 172, "分母 = 全放 C_0+C_2 与全拒 C_0+C_1 取小", size=8.8, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle")
 
     # ---------------- Right Panel: Costa Dirty-Paper 2D Projection ----------------
     rx, ry, rw, rh = c.card(
@@ -1496,40 +1511,41 @@ def build_ch16_tdcf_dirtypaper() -> tuple[str, SvgCanvas]:
 
     # Draw RVQ safe noise circle centered at z_wm
     c.circle(zwm_pt[0], zwm_pt[1], r_rvq, fill=SEMANTIC["green"]["soft"], stroke=SEMANTIC["green"]["fg"], stroke_width=1.6)
-    # Dashed margin line at x = +Δ
-    c.line(zwm_pt[0], py0 + 62, zwm_pt[0], origin_y, stroke=SEMANTIC["indigo"]["border"], stroke_width=1.2, dash="4,3")
+    # Dashed margin line at x = +Δ (broken cleanly around bottom caption text so zero line-text crossing)
+    c.line(zwm_pt[0], zwm_pt[1] + 6, zwm_pt[0], zwm_pt[1] + r_rvq + 2, stroke=SEMANTIC["indigo"]["border"], stroke_width=1.2, dash="4,3")
+    c.line(zwm_pt[0], zwm_pt[1] + 104, zwm_pt[0], origin_y, stroke=SEMANTIC["indigo"]["border"], stroke_width=1.2, dash="4,3")
     c.text(zwm_pt[0], origin_y + 16, "+Δ", size=10.2, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle", mono=True)
-    c.line(z_pt[0], z_pt[1], z_pt[0], origin_y, stroke=PALETTE["muted"], stroke_width=1.0, dash="3,3")
+    c.line(z_pt[0], z_pt[1] + 6, z_pt[0], origin_y, stroke=PALETTE["muted"], stroke_width=1.0, dash="3,3")
     c.text(z_pt[0], origin_y + 16, "p^T z", size=9.6, fill=PALETTE["ink_3"], weight=700, anchor="middle", mono=True)
 
     # Step 1 & Step 2 horizontal shift vector: subtract p^T z, then add +Δ (pure horizontal = zero p^⊥ distortion!)
     c.line(z_pt[0] + 6, z_pt[1], origin_x - 4, z_pt[1], stroke=SEMANTIC["amber"]["fg"], stroke_width=2.5, arrow_end="amber")
     c.line(origin_x + 4, z_pt[1], zwm_pt[0] - 7, zwm_pt[1], stroke=SEMANTIC["indigo"]["fg"], stroke_width=2.8, arrow_end="indigo")
     c.text((z_pt[0] + origin_x) / 2.0, z_pt[1] - 16, "① 先减底纹 −p^T z", size=9.0, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle")
-    c.text((origin_x + zwm_pt[0]) / 2.0, z_pt[1] - 16, "② 再写入 +Δ", size=9.2, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle")
+    c.text((origin_x + zwm_pt[0]) / 2.0 - 6, z_pt[1] - 16, "② 再写入 +Δ", size=9.2, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle")
 
     # RVQ noise perturbation arrow inside safe circle
     c.line(zwm_pt[0], zwm_pt[1], zhat_pt[0] + 3, zhat_pt[1] - 2, stroke=SEMANTIC["red"]["fg"], stroke_width=1.8, arrow_end="red")
-    c.text(zwm_pt[0], zwm_pt[1] + 80, "RVQ 噪声圆 r < Δ", size=9.0, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
-    c.text(zwm_pt[0], zwm_pt[1] + 97, "安全不跨原点边界！", size=8.9, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
+    c.text(zwm_pt[0], zwm_pt[1] + 78, "RVQ 噪声圆 r < Δ", size=9.0, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
+    c.text(zwm_pt[0], zwm_pt[1] + 95, "安全不跨原点边界！", size=8.9, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
 
-    # Points z, z_wm, z_hat
+    # Points z, z_wm, z_hat (labels offset cleanly away from dashed vertical guides)
     c.circle(z_pt[0], z_pt[1], 5.5, fill=PALETTE["muted"], stroke="#FFFFFF", stroke_width=1.4)
-    c.text(z_pt[0] - 8, z_pt[1] + 18, "宿主 z", size=9.6, fill=PALETTE["ink_2"], weight=700, anchor="middle")
+    c.text(z_pt[0] - 8, z_pt[1] + 18, "宿主 z", size=9.6, fill=PALETTE["ink_2"], weight=700, anchor="end")
 
     c.circle(zwm_pt[0], zwm_pt[1], 6.0, fill=SEMANTIC["indigo"]["fg"], stroke="#FFFFFF", stroke_width=1.5)
-    c.text(zwm_pt[0] + 10, zwm_pt[1] - 20, "含水印 z_wm", size=9.0, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle")
+    c.text(zwm_pt[0] + 6, zwm_pt[1] - 22, "含水印 z_wm", size=9.0, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="start")
 
     c.circle(zhat_pt[0], zhat_pt[1], 5.0, fill=SEMANTIC["red"]["fg"], stroke="#FFFFFF", stroke_width=1.3)
-    c.text(zhat_pt[0] - 10, zhat_pt[1] + 15, "接收 z_hat", size=9.0, fill=SEMANTIC["red"]["dark"], weight=700, anchor="end")
+    c.text(zhat_pt[0] - 8, zhat_pt[1] + 16, "接收 z_hat", size=9.0, fill=SEMANTIC["red"]["dark"], weight=700, anchor="end")
 
     # Bottom equation & numerical verification card
-    ey_d = py0 + ph + 12.0
-    c.rect(rx, ey_d, rw, 102, fill=SEMANTIC["indigo"]["tint"], stroke=SEMANTIC["indigo"]["border"], stroke_width=1.15, rx=6)
-    c.text(rx + 12, ey_d + 20, "Costa 脏纸正交写入与盲检（式 16-8）：", size=9.8, fill=SEMANTIC["indigo"]["dark"], weight=700)
-    c.text(rx + 12, ey_d + 42, "z_wm = z + P^T(Δ b_tilde − P z)   ⇒   P z_hat = Δ b_tilde + P η_rvq", size=9.2, fill=PALETTE["ink"], weight=700, mono=True)
-    c.text(rx + 12, ey_d + 64, "• 沿 p 轴精确清零宿主干扰，p^⊥ 音质维度零改动", size=9.2, fill=PALETTE["ink_2"])
-    c.text(rx + 12, ey_d + 84, "• 验算：Δ=+0.50，经 RVQ 噪声 −0.099 后得 +0.401 > 0（零误码）", size=9.2, fill=SEMANTIC["green"]["dark"], weight=700)
+    ey_d = py0 + ph + 16.0
+    c.rect(rx, ey_d, rw, 118, fill=SEMANTIC["indigo"]["tint"], stroke=SEMANTIC["indigo"]["border"], stroke_width=1.15, rx=6)
+    c.text(rx + 12, ey_d + 22, "Costa 脏纸正交写入与盲检（式 16-8）：", size=9.8, fill=SEMANTIC["indigo"]["dark"], weight=700)
+    c.text(rx + 12, ey_d + 48, "z_wm = z + P^T(Δ b_tilde − P z)   ⇒   P z_hat = Δ b_tilde + P η_rvq", size=9.2, fill=PALETTE["ink"], weight=700, mono=True)
+    c.text(rx + 12, ey_d + 74, "• 沿 p 轴精确清零宿主干扰，p^⊥ 音质维度零改动", size=9.2, fill=PALETTE["ink_2"])
+    c.text(rx + 12, ey_d + 98, "• 验算：Δ=+0.50，经 RVQ 噪声 −0.099 后得 +0.401 > 0（零误码）", size=9.2, fill=SEMANTIC["green"]["dark"], weight=700)
 
     c.draw_footer(footer, y_cur + body_h + 14.0, pad_x=pad_x, color="indigo")
     return c.to_svg(), c
@@ -1627,14 +1643,14 @@ def build_ch17_vrpo_jensen_antithetic() -> tuple[str, SvgCanvas]:
     c.circle(p_true[0], p_true[1], 5.8, fill=SEMANTIC["green"]["fg"], stroke="#FFFFFF", stroke_width=1.4)
     c.circle(p_chord[0], p_chord[1], 5.8, fill=SEMANTIC["red"]["fg"], stroke="#FFFFFF", stroke_width=1.4)
 
-    # Clean non-overlapping labels
+    # Clean non-overlapping labels (>= 20 px clearance from red dashed chord line)
     c.text(pa[0] + 10, pa[1] - 12, "z=−2 (50%): 2.1269", size=9.2, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="start", mono=True)
-    c.text(pb[0] + 18, pb[1] - 26, "z=+2 (50%): 0.1269", size=9.2, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="end", mono=True)
+    c.text(px0 + pw - 6, pb[1] - 48, "z=+2 (50%): 0.1269", size=9.2, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="end", mono=True)
 
-    # Jensen callout pill on right of z=0
-    c.rect(p_chord[0] + 18, p_chord[1] - 28, 186, 56, fill=SEMANTIC["red"]["soft"], stroke=SEMANTIC["red"]["fg"], stroke_width=1.2, rx=6)
-    c.text(p_chord[0] + 111, p_chord[1] - 10, "弦中点 E[f(z)] = 1.1269", size=9.4, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle", mono=True)
-    c.text(p_chord[0] + 111, p_chord[1] + 12, "琴生膨胀 +0.4338 (+62.6%)", size=9.2, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle")
+    # Jensen callout pill on right of z=0 (shifted slightly upward for generous vertical gap above z=+2 label)
+    c.rect(p_chord[0] + 18, p_chord[1] - 36, 186, 52, fill=SEMANTIC["red"]["soft"], stroke=SEMANTIC["red"]["fg"], stroke_width=1.2, rx=6)
+    c.text(p_chord[0] + 111, p_chord[1] - 19, "弦中点 E[f(z)] = 1.1269", size=9.4, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle", mono=True)
+    c.text(p_chord[0] + 111, p_chord[1] + 2, "琴生膨胀 +0.4338 (+62.6%)", size=9.2, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle")
     c.line(p_chord[0] + 6, p_chord[1], p_chord[0] + 17, p_chord[1], stroke=SEMANTIC["red"]["fg"], stroke_width=1.3)
 
     # True value callout on left of z=0

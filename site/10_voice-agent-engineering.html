@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="56562bbeee6b">
+<meta name="tutorial-source-digest" content="f52e7c006939">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 10 章 · 端到端 Voice Agent 系统工程与成本经济学 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -1174,7 +1174,7 @@ $$</p>
 <figure id="fig-120" class="book-figure"><a class="figure-original" href="../figures/fig120_concept_bargein_rollback_state.png" title="点击查看原尺寸图"><img loading="lazy" alt="图120 打断后按已播毫秒回滚上下文的状态机与幻影 token 清除流程" src="../figures/fig120_concept_bargein_rollback_state.png" /></a><figcaption>图120 打断后按已播毫秒回滚上下文的状态机与幻影 token 清除流程</figcaption></figure>
 <p><strong>三问读懂<a class="fig-ref" href="#fig-120">图 120</a></strong>：</p>
 <ul>
-<li><strong>上栏 <code>(a)</code> 怎样算出 <code>60%</code> 幻影比例？</strong> <code>T_gen = 4.0 s</code> 语音在 <code>T_play = 1600 ms</code> 被打断，未播占比 <code>(4.0 - 1.6)/4.0 = 60%</code>，经读时钟、清缓冲、<code>item.truncate(1600 ms)</code> 与重置 KV 四步闭环清除。</li>
+<li><strong>上栏 <code>(a)</code> 怎样算出 <code>60%</code> 幻影比例？</strong> <code>T_gen = 4.0 s</code> 语音在 <code>T_play = 1600 ms</code> 被打断，未播占比 <code>(4.0 - 1.6)/4.0 = 60%</code>，经读时钟、清缓冲、<code>item.truncate(1600 ms)</code> 与重置 KV 四步依次清除。</li>
 <li><strong>下栏 <code>(b)</code> 预告了哪项浏览器事故？</strong> 红线 <code>AudioWorklet</code> 直连 <code>audioContext.destination</code> 会切断 WebRTC AEC 参考总线（<code>ERLE ≈ 0 dB</code>），绿线改经 <code>MediaStreamAudioDestinationNode</code> 接未静音 <code>&lt;audio&gt;</code> 才恢复 <code>ERLE ≥ 25 dB</code>。</li>
 <li><strong>上下两栏缺一可行吗？</strong> 上栏治模型记错已说内容的逻辑幻觉，下栏治模型听见自己回声的物理幻听，生产环境缺一不可。</li>
 </ul>
@@ -1279,7 +1279,7 @@ $$</p>
 <td>近端大喊 $s = 2.0 \Rightarrow d = 2.5$</td>
 <td><code>2.5 - 0.4375 = 2.0625</code></td>
 <td><strong><code>1.4688</code></strong>（权重冲爆毁滤波器）</td>
-<td><strong><code>0.4375</code></strong>（<code>\|2.5\|&gt;0.5</code> 立刻冻结）</td>
+<td><strong><code>0.4375</code></strong>（$\lvert 2.5\rvert > 0.5$ 立刻冻结）</td>
 </tr>
 </tbody>
 </table></div>
@@ -1980,13 +1980,13 @@ $$</p>
 </ul>
 <hr />
 <h2 id="sec-10-5">10.5 <code>[★★ 进阶选读]</code> <code>&lt;100 ms</code> 持久化记忆、4 层自动化 QA 与双声道取证</h2>
-<p>前四节闭环了单通电话的速度、稳定与账本。要把语音智能体升级为记住回头客习惯、发版零回退、线上投诉可精确归因的企业级服务，须补齐两块高阶工程拼图：把记忆检索移出关键路径控制在 <code>&lt;100 ms</code> 内（起呼预热、边缘 KV 偏好槽、异步事后抽提与部分 STT 投机预取），以及用 <strong>4 层自动化语音 QA 金字塔 + 边缘双声道立体声独立裁判</strong> 取代脆弱的纯文本单测——<em>Mind the Gap!</em>（Li 等人，2025，<code>arXiv:2502.15919</code>）对 484 位参与者的 7,500 次交互实证表明，20 项静态基准对交互偏好的预测力有限，轮次交接与抢话质量必须走真实声学回放验收。</p>
-<figure id="fig-121" class="book-figure"><a class="figure-original" href="../figures/fig121_concept_voice_agent_4tier_qa.png" title="点击查看原尺寸图"><img loading="lazy" alt="图121 Voice Agent 4 层自动化语音 QA 金字塔与双声道取证闭环" src="../figures/fig121_concept_voice_agent_4tier_qa.png" /></a><figcaption>图121 Voice Agent 4 层自动化语音 QA 金字塔与双声道取证闭环</figcaption></figure>
+<p>前四节梳理完单通电话的速度、稳定与账本。要把语音智能体升级为记住回头客习惯、发版零回退、线上投诉可精确归因的企业级服务，须补齐两块高阶工程拼图：把记忆检索移出关键路径控制在 <code>&lt;100 ms</code> 内（起呼预热、边缘 KV 偏好槽、异步事后抽提与部分 STT 投机预取），以及用 <strong>4 层自动化语音 QA 金字塔 + 边缘双声道立体声独立裁判</strong> 取代脆弱的纯文本单测——<em>Mind the Gap!</em>（Li 等人，2025，<code>arXiv:2502.15919</code>）对 484 位参与者的 7,500 次交互实证表明，20 项静态基准对交互偏好的预测力有限，轮次交接与抢话质量必须走真实声学回放验收。</p>
+<figure id="fig-121" class="book-figure"><a class="figure-original" href="../figures/fig121_concept_voice_agent_4tier_qa.png" title="点击查看原尺寸图"><img loading="lazy" alt="图121 Voice Agent 4 层自动化语音 QA 金字塔与双声道取证反馈回路" src="../figures/fig121_concept_voice_agent_4tier_qa.png" /></a><figcaption>图121 Voice Agent 4 层自动化语音 QA 金字塔与双声道取证反馈回路</figcaption></figure>
 <p><strong>三问读懂<a class="fig-ref" href="#fig-121">图 121</a></strong>：</p>
 <ul>
 <li><strong>左栏 <code>(a)</code> 四层金字塔怎么控成本？</strong> 底层 <code>Tier 1</code> PR 文本单测与 <code>Tier 2</code> 本地合成音频 CI 均零 API 费，<code>Tier 3</code> 对抗来电仿真仅在发版前压测，<code>Tier 4</code> 聚焦线上边缘取证。</li>
 <li><strong>右栏 <code>(b)</code> 为何非录双声道不可？</strong> 用户麦（<code>Ch0</code>）与扬声器实播（<code>Ch1</code>）同钟录制，直接抓出服务端 OTel 看不见的客户端缓冲盲区，并按 $s_m^{\mathrm{var}}$ 锁定拖垮 <code>P95</code> 的元凶模块。</li>
-<li><strong>底部绿箭头形成什么闭环？</strong> 线上异常双声道切片脱敏后直接固化为 <code>Tier 1 / Tier 2</code> 回归夹具，杜绝同类事故复发。</li>
+<li><strong>底部绿箭头形成什么反馈回路？</strong> 线上异常双声道切片脱敏后直接固化为 <code>Tier 1 / Tier 2</code> 回归夹具，杜绝同类事故复发。</li>
 </ul>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>进阶实务：&lt;100 ms 持久化记忆、Voice RAG 与声纹合规红线（式 10-19）</summary>
@@ -2100,7 +2100,7 @@ $$</p>
 <p><a id="omni-mini-7"></a></p>
 <blockquote>
 <p><strong>Omni-Mini 零 GPU 贯通站 7 / 9（Day 10 里程碑 · <code>played_ms</code> 幻影上下文回滚 → 直通 HB-07 Stage A）</strong>
-承接 <a href="09_full-duplex-dialogue.html#omni-mini-6">站 6</a>，本站实现按客户端已播时间戳裁剪未播“幻影 token”与过期任务代际，并汇入 <code>HB-07 Stage A</code> 零 GPU 闭环（代码包 <code>ch12</code>）。一键核验：<code>python3 -m codes.chapters.ch12.chapter12_experiments --exercise E10-09</code>；动手填空补全 <code>codes/chapters/ch12/student/stubs.py</code> 中 <code>todo_e12_01_v2v_latency_budget</code> 与 <code>todo_e12_09_played_ms_context_rollback</code>，跑通 <a href="research/07_capstone_voice_agent_and_omni_sft.html#sec-2-4">HB-07 Stage A</a> 后前往 <a href="12_multimodal-sft-and-preference.html#omni-mini-8a">第 12 章 · 站 8a</a>。</p>
+承接 <a href="09_full-duplex-dialogue.html#omni-mini-6">站 6</a>，本站实现按客户端已播时间戳裁剪未播“幻影 token”与过期任务代际，并汇入 <code>HB-07 Stage A</code> 零 GPU 全流程验证（代码包 <code>ch12</code>）。一键核验：<code>python3 -m codes.chapters.ch12.chapter12_experiments --exercise E10-09</code>；动手填空补全 <code>codes/chapters/ch12/student/stubs.py</code> 中 <code>todo_e12_01_v2v_latency_budget</code> 与 <code>todo_e12_09_played_ms_context_rollback</code>，跑通 <a href="research/07_capstone_voice_agent_and_omni_sft.html#sec-2-4">HB-07 Stage A</a> 后前往 <a href="12_multimodal-sft-and-preference.html#omni-mini-8a">第 12 章 · 站 8a</a>。</p>
 </blockquote>
 <hr />
 <h2 id="sec-10-6">10.6 失效边界总表与 18 道零 GPU 练习（E10-01 ～ E10-18）</h2>
@@ -2362,7 +2362,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="09_full-duplex-dialogue.html">← 第 9 章 · 全双工对话、轮次预测与自然打断</a><a href="11_data-engineering-and-multimodal-pretraining.html">第 11 章 · 音频数据工程、数据集治理与多模态预训练 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>56562bbeee6b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>f52e7c006939</code></div>
     </footer>
   </main>
   </div>

@@ -1,6 +1,6 @@
 {
   "schema_version": "phase2_conservation_v1",
-  "baseline_git_head": "dd80303a6a8d4a712ceec281ef427f3dfa9ca352",
+  "baseline_git_head": "37f9a400fa8bed7ac2962b9fe16e62f7f3884eae",
   "baseline_commit_date": "2026-12-25",
   "summary_counts": {
     "chapters_zh": 26,
@@ -80,9 +80,9 @@
     "chapters": [
       {
         "file": "00_math-foundations.md",
-        "bytes": 105664,
+        "bytes": 105809,
         "lines": 1106,
-        "sha256": "84bbcc15198c00b1123b78e39684b80e11dd8db4476ec6c563a708c5081f6db6"
+        "sha256": "44d3a4159c739fbde40eca315d3d58ef1a79cdb25dabdf9c46198ad5002b899f"
       },
       {
         "file": "00_overview.md",
@@ -104,9 +104,9 @@
       },
       {
         "file": "02_acoustic-frontends-ssl.md",
-        "bytes": 105481,
+        "bytes": 105541,
         "lines": 1031,
-        "sha256": "d00c39b50baf7924f13ffb98ca7f64c024e5e4d6caf3c4e1d1a2f8f6ddc1d13e"
+        "sha256": "0aaaf38a1caf56381a317c2fbf9812b2e63af6ceff4ea58ac41012e148a5cc26"
       },
       {
         "file": "03_neural-codecs-tokenizers.md",
@@ -116,9 +116,9 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "bytes": 134314,
-        "lines": 1226,
-        "sha256": "2b9a9b885893bc92484666c4bcd76ef3f87b4d98e63d92ee47fe6530de307032"
+        "bytes": 134765,
+        "lines": 1228,
+        "sha256": "a6d2009402c955bdd5aaac42f28869c9c42c838d0f8927d6b0bc37b999d90636"
       },
       {
         "file": "05_tts-speech-generation.md",
@@ -134,9 +134,9 @@
       },
       {
         "file": "07_audio-understanding-reasoning.md",
-        "bytes": 108358,
+        "bytes": 108363,
         "lines": 1206,
-        "sha256": "588c26b28b9fe4775f91186a83b32b2e476d37aaed92cf67363344b7603c5dec"
+        "sha256": "6395d00984781e369f2e1461d1bf005ee7f750c11f5572d4fabc74c63189cfc5"
       },
       {
         "file": "08_music-sfx-av-generation.md",
@@ -146,33 +146,33 @@
       },
       {
         "file": "09_full-duplex-dialogue.md",
-        "bytes": 132874,
+        "bytes": 132882,
         "lines": 1061,
-        "sha256": "b0928f537c9709a8ada053c750a14bccdc6883db1ffa23ece344c39299db27e3"
+        "sha256": "85cbceffabd438f4bb4d44dfef9a7b8f18237f44b780f6486a2d5ba79209c7ca"
       },
       {
         "file": "10_voice-agent-engineering.md",
-        "bytes": 128773,
+        "bytes": 128805,
         "lines": 1176,
-        "sha256": "1768b7aedb4c936a5cf4592020107107d5c98e1c4c8e2fdbd12264e893317ba2"
+        "sha256": "a1f3b1616d3495c46f21754d02b6577b0ac391dad2dc81b9b4814b123128ec25"
       },
       {
         "file": "11_data-engineering-and-multimodal-pretraining.md",
         "bytes": 110345,
         "lines": 903,
-        "sha256": "77bcdc0518ef758356c19cd3ddb821637ec29aec917640b9659a34ba8bfc45f7"
+        "sha256": "d8b520fab2137929465bbb255a5f554697fc74dcce0fb7b48677cb7bb0e5fae3"
       },
       {
         "file": "12_multimodal-sft-and-preference.md",
-        "bytes": 77810,
+        "bytes": 77874,
         "lines": 741,
-        "sha256": "6d9e5d2594564355a47598a2d13f515277a2b426e4b0165aa1118378ec58d660"
+        "sha256": "e52c0d5bc01ce7d09a3bead96d6f45f56a5512be13d7cdbfd646a1678d2d6e71"
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "bytes": 116750,
+        "bytes": 116760,
         "lines": 1069,
-        "sha256": "0f5fab7f8a1e9b0141ee8da5a7f54ffe1e139922556ad5111797dfc503a4b81b"
+        "sha256": "7068f991088d8ce958d24b82c85a96db0a8bbc9faade18209b0536025a4eefff"
       },
       {
         "file": "14_streaming-serving-edge.md",
@@ -182,21 +182,21 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "bytes": 109267,
+        "bytes": 109268,
         "lines": 1022,
-        "sha256": "07b9096fc91dc726ac8f9146e09bd96d18e42cd76a19b618807a2a09a243cb77"
+        "sha256": "2cf87763854ca53b49520cb9a6774cb3d56f533587e7471b3bc2577857c9f4b7"
       },
       {
         "file": "16_safety-watermarking-privacy.md",
-        "bytes": 124182,
+        "bytes": 124250,
         "lines": 1007,
-        "sha256": "eb953eb5d6861b5cee8f47908349f4e90f6ba6d797737de62f25b207ef91887a"
+        "sha256": "ddeee30a1d0343dbe3823bc33d25c578f605a344cce5115a7a183aeb49be904c"
       },
       {
         "file": "17_continuous-and-diffusion-audio-lm.md",
-        "bytes": 120543,
+        "bytes": 120595,
         "lines": 951,
-        "sha256": "2c627aa2d105cd3a4166ab60010632bfd94c768151a0b8e348e171ed615b5c28"
+        "sha256": "c78047c26d6ddc1c320f99e51c468d92506437ae740491168271f9bd08b6dac1"
       },
       {
         "file": "18_spatial-array-enhancement-bridge.md",
@@ -206,15 +206,15 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "bytes": 102087,
+        "bytes": 102101,
         "lines": 811,
-        "sha256": "5f2ece112bc045dd3f86724a22f7dec082e738c2a6807b8d1665cbb5b088aeac"
+        "sha256": "5465f2be574119b423ab4a01cba75d2300abc2c969b1d0c049cb0eafdd786114"
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "bytes": 93667,
+        "bytes": 93947,
         "lines": 699,
-        "sha256": "40f3a0bbb61f82fa94e720490efae3012487a6126b66a65aab59912cdee06104"
+        "sha256": "a465d0079f35d253b5f01d483e164663be8a67f841b09a6b092635f587075bdd"
       },
       {
         "file": "21_appendix-symbols-math.md",
@@ -736,105 +736,105 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 97,
+        "line": 99,
         "tag": "4-1",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 157,
+        "line": 159,
         "tag": "4-2",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 209,
+        "line": 211,
         "tag": "4-3",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 259,
+        "line": 261,
         "tag": "4-4",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 325,
+        "line": 327,
         "tag": "4-5",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 438,
+        "line": 440,
         "tag": "4-6",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 456,
+        "line": 458,
         "tag": "4-7",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 505,
+        "line": 507,
         "tag": "4-8",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 538,
+        "line": 540,
         "tag": "4-9",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 598,
+        "line": 600,
         "tag": "4-10",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 649,
+        "line": 651,
         "tag": "4-11",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 693,
+        "line": 695,
         "tag": "4-12",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 777,
+        "line": 779,
         "tag": "4-13",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 813,
+        "line": 815,
         "tag": "4-14",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 871,
+        "line": 873,
         "tag": "4-15",
         "is_numeric": true,
         "in_display_math": true
@@ -4289,7 +4289,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 90,
+        "line": 92,
         "section": "sec-4-1-1",
         "tag": "4-1",
         "is_numeric": true,
@@ -4298,7 +4298,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 149,
+        "line": 151,
         "section": "sec-4-1-1",
         "tag": "4-2",
         "is_numeric": true,
@@ -4307,7 +4307,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 204,
+        "line": 206,
         "section": "sec-4-1-2",
         "tag": "4-3",
         "is_numeric": true,
@@ -4316,7 +4316,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 254,
+        "line": 256,
         "section": "sec-4-1-3",
         "tag": "4-4",
         "is_numeric": true,
@@ -4325,7 +4325,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 320,
+        "line": 322,
         "section": "sec-4-1-4",
         "tag": "4-5",
         "is_numeric": true,
@@ -4334,7 +4334,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 434,
+        "line": 436,
         "section": "sec-4-2-1",
         "tag": "4-6",
         "is_numeric": true,
@@ -4343,7 +4343,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 455,
+        "line": 457,
         "section": "sec-4-2-2",
         "tag": "4-7",
         "is_numeric": true,
@@ -4352,7 +4352,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 500,
+        "line": 502,
         "section": "sec-4-2-3",
         "tag": "4-8",
         "is_numeric": true,
@@ -4361,7 +4361,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 536,
+        "line": 538,
         "section": "sec-4-2-4",
         "tag": "4-9",
         "is_numeric": true,
@@ -4370,7 +4370,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 592,
+        "line": 594,
         "section": "sec-4-2-5",
         "tag": "4-10",
         "is_numeric": true,
@@ -4379,7 +4379,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 643,
+        "line": 645,
         "section": "sec-4-3-2",
         "tag": "4-11",
         "is_numeric": true,
@@ -4388,7 +4388,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 687,
+        "line": 689,
         "section": "sec-4-3-3",
         "tag": "4-12",
         "is_numeric": true,
@@ -4397,7 +4397,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 772,
+        "line": 774,
         "section": "sec-4-4-1",
         "tag": "4-13",
         "is_numeric": true,
@@ -4406,7 +4406,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 809,
+        "line": 811,
         "section": "sec-4-4-2",
         "tag": "4-14",
         "is_numeric": true,
@@ -4415,7 +4415,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 863,
+        "line": 865,
         "section": "sec-4-4-3",
         "tag": "4-15",
         "is_numeric": true,
@@ -6543,8 +6543,8 @@
         "section": "sec-17-3-1",
         "tag": "17-15",
         "is_numeric": true,
-        "raw_math_sha256": "bb63e2e84cc78d8a30e19064cbfa9beddc9e2427c654d988fb026542de04d78e",
-        "invariant_math_sha256": "99b2787f1664f3a5e8ab8ff0e5b6e0ba54c8282b947426bd058630e70492147e"
+        "raw_math_sha256": "b2e2632bb473f09b4f3a653091f310941abcd7cd2e3f852c3191add1c20baa47",
+        "invariant_math_sha256": "62dc87edab0e3ca11c3adcdd43c54004897f848fe1688aa873e2979a8b432eb2"
       },
       {
         "file": "17_continuous-and-diffusion-audio-lm.md",
@@ -8024,7 +8024,7 @@
       }
     ],
     "untagged_display_count": 114,
-    "untagged_display_multiset_sha256": "b832208dff0326eaccdbfc899082022236f9c72e5eca6a714e88b446cb636d53",
+    "untagged_display_multiset_sha256": "cea93a34d4dfd87e76a1700563c8919a156310dfe153f0e02f41aed4ec7287a0",
     "untagged_display_hashes": [
       "01787fe85aba238aef96b7905ae3e2cb3809fd30548f85edde22134d1bd510bb",
       "04fb16355a5ce1b09642e810abcc9d341ab627051106bd71025962d9af0fb089",
@@ -8073,6 +8073,7 @@
       "54bcc953263d2fa27f0aec7af73479a8fe8a71dd035aa8654c81c9520b7374de",
       "55792832cab12c1d1877d9fa7ac3c107366c670b56c99f7ba6caa3db44a2182c",
       "57f632e24a485e045e82be0e4150824b5438976391b25eb38b592e797b620f82",
+      "5c641f08236dfabad0c7f49d90b3cda66a5932e73eee762425d3da6637f8546d",
       "650b232f0e97a227b7530e71f6ca452ba5c84725adba011aef515c731e130289",
       "67879cf4457c53b48b7a34e558a8595bc24963024ed2dab7d3a0bc2c3e64c6fd",
       "6d314170d862ddb8e9c7d1e38482dc55b3fc77c58315b623c67b9171c88162c5",
@@ -8096,6 +8097,7 @@
       "848b21081cdaa245e39c3f0d3b48290742a4357d03598af96b8c0d3c40f0581e",
       "86248841158906363844e0326e1f3ec2782950c3474f2f4f5c5d1898b528260f",
       "8a7ddf69d0ef46e05b7a05b624f7e4157b215bb546122eed7a30a830d73e4a98",
+      "8ab83c433805f4bd605913943d175e12bd69c9e562e85d417524c1b40d86147f",
       "8b04e0f6b425b1eee644a3b605357e53b2a6ea830b56b5e7a39ae9713066b427",
       "8dba4df970f4d0da1b722f74463bef1fe50e5e02a1e785e07f10950a04cf136b",
       "8f030f1b5a6ea4f9835ed9dc63fab085fee263ffed589a747fde3e5a87a49df7",
@@ -8112,10 +8114,8 @@
       "aed6746c3dd2a8e68a9ad7c28f6ea69c5884c9510e26788a4582cda21d97c2b2",
       "b3f2396c6555f80af399637a785d14a9b5d5e45edd8a60483abe0bb6722dca87",
       "b469611a64e5b4f5028528776dc0be4a1128412373d74c1db97e077a96349e0e",
-      "b861a701001e18acf7048dbee473df0e14e4c955d67f98200208aa41e674269d",
       "bfbd44bb9a4bf206673479a9a7598df0c485b7aeb1ca4f2f0016ccda5903422c",
       "c02bb042e6c65290f628cd697c2bd5a7c130a6032fe38ae61de5b2fcff525a6a",
-      "c03cb61350ec8c733f72da46cd710454c74faf408e800b2f003bc71a7581b558",
       "c3176748948f9fee9327053796e7e3819717918233ef2b0cbde8e88db7579eb3",
       "c3d17c3059adb1cfaea8fbb6aa76b25817db7a68ce8cdc7c5d5886d461fc138f",
       "c440339b22fd037d0b5d652df01ca8481d2a3fc9c5d7a286599f2cceb0906b99",
@@ -9262,7 +9262,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 923,
+        "line": 925,
         "section": "sec-4-5-2",
         "id": "e04-02",
         "heading_code": "E04-02",
@@ -9284,7 +9284,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 945,
+        "line": 947,
         "section": "sec-4-5-2",
         "id": "e04-04",
         "heading_code": "E04-04",
@@ -9306,7 +9306,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 967,
+        "line": 969,
         "section": "sec-4-5-2",
         "id": "e04-05",
         "heading_code": "E04-05",
@@ -9328,7 +9328,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 989,
+        "line": 991,
         "section": "sec-4-5-2",
         "id": "e04-15",
         "heading_code": "E04-15",
@@ -9350,7 +9350,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1011,
+        "line": 1013,
         "section": "sec-4-5-2",
         "id": "e04-17",
         "heading_code": "E04-17",
@@ -9372,7 +9372,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1035,
+        "line": 1037,
         "section": "sec-4-5-2",
         "id": "e04-01",
         "heading_code": "E04-01",
@@ -9390,7 +9390,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1047,
+        "line": 1049,
         "section": "sec-4-5-2",
         "id": "e04-03",
         "heading_code": "E04-03",
@@ -9408,7 +9408,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1059,
+        "line": 1061,
         "section": "sec-4-5-2",
         "id": "e04-06",
         "heading_code": "E04-06",
@@ -9426,7 +9426,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1071,
+        "line": 1073,
         "section": "sec-4-5-2",
         "id": "e04-07",
         "heading_code": "E04-07",
@@ -9444,7 +9444,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1083,
+        "line": 1085,
         "section": "sec-4-5-2",
         "id": "e04-08",
         "heading_code": "E04-08",
@@ -9462,7 +9462,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1095,
+        "line": 1097,
         "section": "sec-4-5-2",
         "id": "e04-09",
         "heading_code": "E04-09",
@@ -9480,7 +9480,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1107,
+        "line": 1109,
         "section": "sec-4-5-2",
         "id": "e04-10",
         "heading_code": "E04-10",
@@ -9498,7 +9498,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1119,
+        "line": 1121,
         "section": "sec-4-5-2",
         "id": "e04-11",
         "heading_code": "E04-11",
@@ -9516,7 +9516,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1131,
+        "line": 1133,
         "section": "sec-4-5-2",
         "id": "e04-12",
         "heading_code": "E04-12",
@@ -9534,7 +9534,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1143,
+        "line": 1145,
         "section": "sec-4-5-2",
         "id": "e04-13",
         "heading_code": "E04-13",
@@ -9552,7 +9552,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1155,
+        "line": 1157,
         "section": "sec-4-5-2",
         "id": "e04-14",
         "heading_code": "E04-14",
@@ -9570,7 +9570,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1167,
+        "line": 1169,
         "section": "sec-4-5-2",
         "id": "e04-16",
         "heading_code": "E04-16",
@@ -9588,7 +9588,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1179,
+        "line": 1181,
         "section": "sec-4-5-2",
         "id": "e04-18",
         "heading_code": "E04-18",
@@ -9606,7 +9606,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1191,
+        "line": 1193,
         "section": "sec-4-5-2",
         "id": "e04-19",
         "heading_code": "E04-19",
@@ -9624,7 +9624,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1203,
+        "line": 1205,
         "section": "sec-4-5-2",
         "id": "e04-20",
         "heading_code": "E04-20",
@@ -12497,16 +12497,16 @@
         "id": "e15-08",
         "heading_code": "E15-08",
         "details_count": 1,
-        "raw_chunk_sha256": "92a58a0890f74fdcd2bbf0f07ee623770d1a5c101b2fab44e76c5928919f9ac3",
+        "raw_chunk_sha256": "fc9ff120668c4e4769782cb403e62c67f40d7a118f896c741741b0e53dbf2ac8",
         "raw_stem_sha256": "3d6b37840c88de8853f7e9e577e8cceb4cc48b1eabb0233d131955b72f33e381",
         "drawer_raw_sha256s": [
-          "1fc05ce99a4707fc9ae8f7f533768b977c935869177215749924dad0f350ed9b"
+          "f5e50b3f94d7db88f5893b3f87b991201cb1154cf0a98c300e11440d9ae165b8"
         ],
         "migration_stem_sha256": "065c6407a3c2560ebc0c0210959b8351d901860f061fb5c4c1e2a017a3db9ad4",
         "migration_drawers_sha256s": [
-          "1fc05ce99a4707fc9ae8f7f533768b977c935869177215749924dad0f350ed9b"
+          "f5e50b3f94d7db88f5893b3f87b991201cb1154cf0a98c300e11440d9ae165b8"
         ],
-        "migration_answer_sha256": "1fc05ce99a4707fc9ae8f7f533768b977c935869177215749924dad0f350ed9b"
+        "migration_answer_sha256": "f5e50b3f94d7db88f5893b3f87b991201cb1154cf0a98c300e11440d9ae165b8"
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
@@ -13523,16 +13523,16 @@
         "id": "e19-11",
         "heading_code": "E19-11",
         "details_count": 1,
-        "raw_chunk_sha256": "8dc391954dc9f16319658d941b1287458e67e44cad6bc24a6f1b8b994a4406f5",
+        "raw_chunk_sha256": "51b2abf0827b4ee7fc6968e55bdd41f1db1385bdfda46600f015cc0e86b6f131",
         "raw_stem_sha256": "a0ee9c8991c3f747ea48a74c8913f2476d4bc965f3c778ed9779669d60888547",
         "drawer_raw_sha256s": [
-          "c6f0370c0fa80d121aaa0587a7a680103ca15badf6e37805171a22db17c9d7b7"
+          "42f537e984a40b4ed2555bcce39732d80a9a911fd3505eddc3baee169a639f7d"
         ],
         "migration_stem_sha256": "575d6ba7640903200b9c6a28664810b9cb7aaff0d1e6cd4b9b81d5114c6b8771",
         "migration_drawers_sha256s": [
-          "c6f0370c0fa80d121aaa0587a7a680103ca15badf6e37805171a22db17c9d7b7"
+          "42f537e984a40b4ed2555bcce39732d80a9a911fd3505eddc3baee169a639f7d"
         ],
-        "migration_answer_sha256": "c6f0370c0fa80d121aaa0587a7a680103ca15badf6e37805171a22db17c9d7b7"
+        "migration_answer_sha256": "42f537e984a40b4ed2555bcce39732d80a9a911fd3505eddc3baee169a639f7d"
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
@@ -14757,61 +14757,61 @@
       {
         "figure": "svg/svg_ch04_ctc_rnnt_grid.svg",
         "chapter": "04_asr-translation-speaker.md",
-        "line": 181,
+        "line": 183,
         "section": "sec-4-1-2"
       },
       {
         "figure": "fig25_ch05_ctc_vs_aed_wer.png",
         "chapter": "04_asr-translation-speaker.md",
-        "line": 349,
+        "line": 351,
         "section": "sec-4-1-4"
       },
       {
         "figure": "fig104_concept_llm_asr_pipeline.png",
         "chapter": "04_asr-translation-speaker.md",
-        "line": 353,
+        "line": 355,
         "section": "sec-4-1-4"
       },
       {
         "figure": "fig26_ch05_open_asr_frontier.png",
         "chapter": "04_asr-translation-speaker.md",
-        "line": 389,
+        "line": 391,
         "section": "sec-4-1-5"
       },
       {
         "figure": "fig27_ch05_rnnt_streaming_latency.png",
         "chapter": "04_asr-translation-speaker.md",
-        "line": 443,
+        "line": 445,
         "section": "sec-4-2-1"
       },
       {
         "figure": "fig28_ch05_post_asr_stabilizer.png",
         "chapter": "04_asr-translation-speaker.md",
-        "line": 522,
+        "line": 524,
         "section": "sec-4-2-3"
       },
       {
         "figure": "fig105_concept_rnnt_lattice_stabilizer.png",
         "chapter": "04_asr-translation-speaker.md",
-        "line": 569,
+        "line": 571,
         "section": "sec-4-2-4"
       },
       {
         "figure": "fig80b_ch18_codeswitch_bpe_lal.png",
         "chapter": "04_asr-translation-speaker.md",
-        "line": 610,
+        "line": 612,
         "section": "sec-4-2-5"
       },
       {
         "figure": "fig29_ch05_s2st_waitk_lagging.png",
         "chapter": "04_asr-translation-speaker.md",
-        "line": 713,
+        "line": 715,
         "section": "sec-4-3-3"
       },
       {
         "figure": "fig106_concept_sot_pit_diarization.png",
         "chapter": "04_asr-translation-speaker.md",
-        "line": 849,
+        "line": 851,
         "section": "sec-4-4-2"
       },
       {
@@ -15732,9 +15732,9 @@
     "chapters": [
       {
         "file": "00_math-foundations.md",
-        "bytes": 112367,
+        "bytes": 112540,
         "lines": 1110,
-        "sha256": "7ee40de721d3642d6a74383294493e8b8a427d2368331ec9fc0cf15710a002ce"
+        "sha256": "845a02eca7ed8afd934d41a832b83bbee383c629752dec577fd6b81f858c98aa"
       },
       {
         "file": "00_overview.md",
@@ -15756,9 +15756,9 @@
       },
       {
         "file": "02_acoustic-frontends-ssl.md",
-        "bytes": 110329,
+        "bytes": 110374,
         "lines": 1032,
-        "sha256": "555b6a42fded1ccbb20e4f08a10944587f68cecdeee54b1d7528e1955ad3fa35"
+        "sha256": "e1cf076e73c5cd30852cf3ef91dc9acbbf5db2e18db4a74384ebbd2b37589101"
       },
       {
         "file": "03_neural-codecs-tokenizers.md",
@@ -15768,9 +15768,9 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "bytes": 136399,
-        "lines": 1226,
-        "sha256": "ba28855fae431942e4d73bca6521f7bd35dbf79a10c12626f2337531b66bc812"
+        "bytes": 136914,
+        "lines": 1228,
+        "sha256": "27bb289c30d29e49f0e6a031fcf11938a45d2ff0a97f3d0571ba86043d4b0146"
       },
       {
         "file": "05_tts-speech-generation.md",
@@ -15786,9 +15786,9 @@
       },
       {
         "file": "07_audio-understanding-reasoning.md",
-        "bytes": 102698,
+        "bytes": 102695,
         "lines": 1206,
-        "sha256": "8d70b33bd3b0c8480cdd9fa7094c21590f4418bc5b724f425aa82265fc8b329d"
+        "sha256": "e822e6386db0bc8d816fe173c05b217005060c664335f6248f708f0a7e9c4363"
       },
       {
         "file": "08_music-sfx-av-generation.md",
@@ -15798,33 +15798,33 @@
       },
       {
         "file": "09_full-duplex-dialogue.md",
-        "bytes": 138301,
+        "bytes": 138303,
         "lines": 1061,
-        "sha256": "9cd032bed9d80128af8858efabe130d052d1ea74c9221060eee45cc295ab8f48"
+        "sha256": "03d94ef3da781c9c0222517cef662a582230a89f597541bf0f54bdf89a78fe2b"
       },
       {
         "file": "10_voice-agent-engineering.md",
-        "bytes": 138475,
+        "bytes": 138486,
         "lines": 1186,
-        "sha256": "a50e831dbae28f2cfb7bff6f106cb3c812d4002721600cfdfd65ef2557141605"
+        "sha256": "bade3981b6404af7ca04d7cfd1f22b85b7e99c2f07127d882fcfb964b906cbb0"
       },
       {
         "file": "11_data-engineering-and-multimodal-pretraining.md",
         "bytes": 117684,
         "lines": 911,
-        "sha256": "04914a34daa692aa7055f6e4c6e0b1a5d72e2a672e9d45eeacc73f7058210e10"
+        "sha256": "a249a2873c200fc1e3c9c09ed6458345baa075e3a849f9cd73d96928d37b79ce"
       },
       {
         "file": "12_multimodal-sft-and-preference.md",
-        "bytes": 83340,
+        "bytes": 83456,
         "lines": 745,
-        "sha256": "8ef55bbc8f9ca42ad8bad6cb3ac6e094a6c239582c829fbf2dc2679a2f752a22"
+        "sha256": "5697a2eee03288c54f1cced9cd68c23ddc6813d0dbe667ef3a3d80268ec99e97"
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "bytes": 126688,
+        "bytes": 126698,
         "lines": 1070,
-        "sha256": "a60c00d21c2b5db7b9ea8338cfc0b6befaf33b160726ef7ca7ed91ee38659878"
+        "sha256": "bea64e5f86ee42527dde3c369acee0cf807538425cba75ec9b00a94b13d1043d"
       },
       {
         "file": "14_streaming-serving-edge.md",
@@ -15834,21 +15834,21 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "bytes": 110868,
+        "bytes": 110870,
         "lines": 1022,
-        "sha256": "e6631d5b8b545cfbcd669c368b34194bc31652bdfbb26c663bbf11e82a4ac4c6"
+        "sha256": "3c48958f55ef40a7f4ffc19222c4952d2a4d30e7ea02c4f780ad59a3084a13e2"
       },
       {
         "file": "16_safety-watermarking-privacy.md",
-        "bytes": 122538,
+        "bytes": 122635,
         "lines": 1003,
-        "sha256": "ea5362603bb3c97d71221672cc3f09d2bd85a51d4788722c6b8253d96f628675"
+        "sha256": "a93470ebd61e791548216e7ac910b96c7043e697d651232ed2f951b91a614e88"
       },
       {
         "file": "17_continuous-and-diffusion-audio-lm.md",
-        "bytes": 124121,
+        "bytes": 124172,
         "lines": 947,
-        "sha256": "20e0405f130e725ac3ba9abcfc583176e9ffccb00a37655c1162fc39ce76c11d"
+        "sha256": "a152961271d556f4c28b20a4c57e2905949586f1befbfece55b08881ffb0ac2f"
       },
       {
         "file": "18_spatial-array-enhancement-bridge.md",
@@ -15858,21 +15858,21 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "bytes": 98866,
+        "bytes": 98880,
         "lines": 809,
-        "sha256": "85a5962b3548a92be906134fe574aa2ed6c2c94063e4fd713d5f6bac1d657b82"
+        "sha256": "ad19c6a012226c90ed9fc5ea41cf4b887d097786e27eb24ac72ada46a0131e2b"
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "bytes": 88450,
+        "bytes": 88741,
         "lines": 697,
-        "sha256": "5bdff3951d397dc5dafc4213b19f605c179c60a65ddb5f8082e93a4026811153"
+        "sha256": "d2ff38742bc02a81c6145d54ea897e1e3b4d74f648d503d503b7f8d6fd1ad4fd"
       },
       {
         "file": "21_appendix-symbols-math.md",
-        "bytes": 99429,
+        "bytes": 99411,
         "lines": 1112,
-        "sha256": "9375d59b942ad1571b4a2e1b9ee4205aa63eb508350fab51ce6845ced4482c0f"
+        "sha256": "3822bfb56a2932ecdbb4792cdaa2a406b153927d4d6f01011db55b299344c40b"
       },
       {
         "file": "22_appendix-guide.md",
@@ -16388,105 +16388,105 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 97,
+        "line": 99,
         "tag": "4-1",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 157,
+        "line": 159,
         "tag": "4-2",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 209,
+        "line": 211,
         "tag": "4-3",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 259,
+        "line": 261,
         "tag": "4-4",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 325,
+        "line": 327,
         "tag": "4-5",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 438,
+        "line": 440,
         "tag": "4-6",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 456,
+        "line": 458,
         "tag": "4-7",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 505,
+        "line": 507,
         "tag": "4-8",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 538,
+        "line": 540,
         "tag": "4-9",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 598,
+        "line": 600,
         "tag": "4-10",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 649,
+        "line": 651,
         "tag": "4-11",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 693,
+        "line": 695,
         "tag": "4-12",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 777,
+        "line": 779,
         "tag": "4-13",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 813,
+        "line": 815,
         "tag": "4-14",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 871,
+        "line": 873,
         "tag": "4-15",
         "is_numeric": true,
         "in_display_math": true
@@ -19941,7 +19941,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 90,
+        "line": 92,
         "section": "sec-4-1-1",
         "tag": "4-1",
         "is_numeric": true,
@@ -19950,7 +19950,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 149,
+        "line": 151,
         "section": "sec-4-1-1",
         "tag": "4-2",
         "is_numeric": true,
@@ -19959,7 +19959,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 204,
+        "line": 206,
         "section": "sec-4-1-2",
         "tag": "4-3",
         "is_numeric": true,
@@ -19968,7 +19968,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 254,
+        "line": 256,
         "section": "sec-4-1-3",
         "tag": "4-4",
         "is_numeric": true,
@@ -19977,7 +19977,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 320,
+        "line": 322,
         "section": "sec-4-1-4",
         "tag": "4-5",
         "is_numeric": true,
@@ -19986,7 +19986,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 434,
+        "line": 436,
         "section": "sec-4-2-1",
         "tag": "4-6",
         "is_numeric": true,
@@ -19995,7 +19995,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 455,
+        "line": 457,
         "section": "sec-4-2-2",
         "tag": "4-7",
         "is_numeric": true,
@@ -20004,7 +20004,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 500,
+        "line": 502,
         "section": "sec-4-2-3",
         "tag": "4-8",
         "is_numeric": true,
@@ -20013,7 +20013,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 536,
+        "line": 538,
         "section": "sec-4-2-4",
         "tag": "4-9",
         "is_numeric": true,
@@ -20022,7 +20022,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 592,
+        "line": 594,
         "section": "sec-4-2-5",
         "tag": "4-10",
         "is_numeric": true,
@@ -20031,7 +20031,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 643,
+        "line": 645,
         "section": "sec-4-3-2",
         "tag": "4-11",
         "is_numeric": true,
@@ -20040,7 +20040,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 687,
+        "line": 689,
         "section": "sec-4-3-3",
         "tag": "4-12",
         "is_numeric": true,
@@ -20049,7 +20049,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 772,
+        "line": 774,
         "section": "sec-4-4-1",
         "tag": "4-13",
         "is_numeric": true,
@@ -20058,7 +20058,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 809,
+        "line": 811,
         "section": "sec-4-4-2",
         "tag": "4-14",
         "is_numeric": true,
@@ -20067,7 +20067,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 863,
+        "line": 865,
         "section": "sec-4-4-3",
         "tag": "4-15",
         "is_numeric": true,
@@ -22195,8 +22195,8 @@
         "section": "sec-17-3-1",
         "tag": "17-15",
         "is_numeric": true,
-        "raw_math_sha256": "bb63e2e84cc78d8a30e19064cbfa9beddc9e2427c654d988fb026542de04d78e",
-        "invariant_math_sha256": "99b2787f1664f3a5e8ab8ff0e5b6e0ba54c8282b947426bd058630e70492147e"
+        "raw_math_sha256": "b2e2632bb473f09b4f3a653091f310941abcd7cd2e3f852c3191add1c20baa47",
+        "invariant_math_sha256": "62dc87edab0e3ca11c3adcdd43c54004897f848fe1688aa873e2979a8b432eb2"
       },
       {
         "file": "17_continuous-and-diffusion-audio-lm.md",
@@ -23676,7 +23676,7 @@
       }
     ],
     "untagged_display_count": 114,
-    "untagged_display_multiset_sha256": "b832208dff0326eaccdbfc899082022236f9c72e5eca6a714e88b446cb636d53",
+    "untagged_display_multiset_sha256": "cea93a34d4dfd87e76a1700563c8919a156310dfe153f0e02f41aed4ec7287a0",
     "untagged_display_hashes": [
       "01787fe85aba238aef96b7905ae3e2cb3809fd30548f85edde22134d1bd510bb",
       "04fb16355a5ce1b09642e810abcc9d341ab627051106bd71025962d9af0fb089",
@@ -23725,6 +23725,7 @@
       "54bcc953263d2fa27f0aec7af73479a8fe8a71dd035aa8654c81c9520b7374de",
       "55792832cab12c1d1877d9fa7ac3c107366c670b56c99f7ba6caa3db44a2182c",
       "57f632e24a485e045e82be0e4150824b5438976391b25eb38b592e797b620f82",
+      "5c641f08236dfabad0c7f49d90b3cda66a5932e73eee762425d3da6637f8546d",
       "650b232f0e97a227b7530e71f6ca452ba5c84725adba011aef515c731e130289",
       "67879cf4457c53b48b7a34e558a8595bc24963024ed2dab7d3a0bc2c3e64c6fd",
       "6d314170d862ddb8e9c7d1e38482dc55b3fc77c58315b623c67b9171c88162c5",
@@ -23748,6 +23749,7 @@
       "848b21081cdaa245e39c3f0d3b48290742a4357d03598af96b8c0d3c40f0581e",
       "86248841158906363844e0326e1f3ec2782950c3474f2f4f5c5d1898b528260f",
       "8a7ddf69d0ef46e05b7a05b624f7e4157b215bb546122eed7a30a830d73e4a98",
+      "8ab83c433805f4bd605913943d175e12bd69c9e562e85d417524c1b40d86147f",
       "8b04e0f6b425b1eee644a3b605357e53b2a6ea830b56b5e7a39ae9713066b427",
       "8dba4df970f4d0da1b722f74463bef1fe50e5e02a1e785e07f10950a04cf136b",
       "8f030f1b5a6ea4f9835ed9dc63fab085fee263ffed589a747fde3e5a87a49df7",
@@ -23764,10 +23766,8 @@
       "aed6746c3dd2a8e68a9ad7c28f6ea69c5884c9510e26788a4582cda21d97c2b2",
       "b3f2396c6555f80af399637a785d14a9b5d5e45edd8a60483abe0bb6722dca87",
       "b469611a64e5b4f5028528776dc0be4a1128412373d74c1db97e077a96349e0e",
-      "b861a701001e18acf7048dbee473df0e14e4c955d67f98200208aa41e674269d",
       "bfbd44bb9a4bf206673479a9a7598df0c485b7aeb1ca4f2f0016ccda5903422c",
       "c02bb042e6c65290f628cd697c2bd5a7c130a6032fe38ae61de5b2fcff525a6a",
-      "c03cb61350ec8c733f72da46cd710454c74faf408e800b2f003bc71a7581b558",
       "c3176748948f9fee9327053796e7e3819717918233ef2b0cbde8e88db7579eb3",
       "c3d17c3059adb1cfaea8fbb6aa76b25817db7a68ce8cdc7c5d5886d461fc138f",
       "c440339b22fd037d0b5d652df01ca8481d2a3fc9c5d7a286599f2cceb0906b99",
@@ -24914,7 +24914,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 923,
+        "line": 925,
         "section": "sec-4-5-2",
         "id": "e04-02",
         "heading_code": "E04-02",
@@ -24936,7 +24936,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 945,
+        "line": 947,
         "section": "sec-4-5-2",
         "id": "e04-04",
         "heading_code": "E04-04",
@@ -24958,7 +24958,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 967,
+        "line": 969,
         "section": "sec-4-5-2",
         "id": "e04-05",
         "heading_code": "E04-05",
@@ -24980,7 +24980,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 989,
+        "line": 991,
         "section": "sec-4-5-2",
         "id": "e04-15",
         "heading_code": "E04-15",
@@ -25002,7 +25002,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1011,
+        "line": 1013,
         "section": "sec-4-5-2",
         "id": "e04-17",
         "heading_code": "E04-17",
@@ -25024,7 +25024,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1035,
+        "line": 1037,
         "section": "sec-4-5-2",
         "id": "e04-01",
         "heading_code": "E04-01",
@@ -25042,7 +25042,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1047,
+        "line": 1049,
         "section": "sec-4-5-2",
         "id": "e04-03",
         "heading_code": "E04-03",
@@ -25060,7 +25060,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1059,
+        "line": 1061,
         "section": "sec-4-5-2",
         "id": "e04-06",
         "heading_code": "E04-06",
@@ -25078,7 +25078,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1071,
+        "line": 1073,
         "section": "sec-4-5-2",
         "id": "e04-07",
         "heading_code": "E04-07",
@@ -25096,7 +25096,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1083,
+        "line": 1085,
         "section": "sec-4-5-2",
         "id": "e04-08",
         "heading_code": "E04-08",
@@ -25114,7 +25114,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1095,
+        "line": 1097,
         "section": "sec-4-5-2",
         "id": "e04-09",
         "heading_code": "E04-09",
@@ -25132,7 +25132,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1107,
+        "line": 1109,
         "section": "sec-4-5-2",
         "id": "e04-10",
         "heading_code": "E04-10",
@@ -25150,7 +25150,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1119,
+        "line": 1121,
         "section": "sec-4-5-2",
         "id": "e04-11",
         "heading_code": "E04-11",
@@ -25168,7 +25168,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1131,
+        "line": 1133,
         "section": "sec-4-5-2",
         "id": "e04-12",
         "heading_code": "E04-12",
@@ -25186,7 +25186,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1143,
+        "line": 1145,
         "section": "sec-4-5-2",
         "id": "e04-13",
         "heading_code": "E04-13",
@@ -25204,7 +25204,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1155,
+        "line": 1157,
         "section": "sec-4-5-2",
         "id": "e04-14",
         "heading_code": "E04-14",
@@ -25222,7 +25222,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1167,
+        "line": 1169,
         "section": "sec-4-5-2",
         "id": "e04-16",
         "heading_code": "E04-16",
@@ -25240,7 +25240,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1179,
+        "line": 1181,
         "section": "sec-4-5-2",
         "id": "e04-18",
         "heading_code": "E04-18",
@@ -25258,7 +25258,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1191,
+        "line": 1193,
         "section": "sec-4-5-2",
         "id": "e04-19",
         "heading_code": "E04-19",
@@ -25276,7 +25276,7 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "line": 1203,
+        "line": 1205,
         "section": "sec-4-5-2",
         "id": "e04-20",
         "heading_code": "E04-20",
@@ -29175,16 +29175,16 @@
         "id": "e19-11",
         "heading_code": "E19-11",
         "details_count": 1,
-        "raw_chunk_sha256": "0b37ec1d6ad4d512747aa712c72a4e496cf501faf1ccffc7bc2f7cccb6362ea5",
+        "raw_chunk_sha256": "33563d6b5bd2e774f43e30ede5161478814fdf2fb37400d56f4b0cf7143a404b",
         "raw_stem_sha256": "2dae737ed5d0c62bf8e5260c6a10387bd5db90f07c7730714a354f7cb161f0c2",
         "drawer_raw_sha256s": [
-          "66d322c31efab2095a5da9df197c57216cddf51f6a4ec9c14b488d6afb9f72ff"
+          "36b3ad953b3b2139a62a564d6e7e9ef03274b87f2b9d4f14512d5d469823caa2"
         ],
         "migration_stem_sha256": "0b35847a80d947c447343c97c06dddacc1d2829528773b7de15eede5973692f4",
         "migration_drawers_sha256s": [
-          "66d322c31efab2095a5da9df197c57216cddf51f6a4ec9c14b488d6afb9f72ff"
+          "36b3ad953b3b2139a62a564d6e7e9ef03274b87f2b9d4f14512d5d469823caa2"
         ],
-        "migration_answer_sha256": "66d322c31efab2095a5da9df197c57216cddf51f6a4ec9c14b488d6afb9f72ff"
+        "migration_answer_sha256": "36b3ad953b3b2139a62a564d6e7e9ef03274b87f2b9d4f14512d5d469823caa2"
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
@@ -29717,17 +29717,17 @@
         "id": "e21-15",
         "heading_code": "E21-15",
         "details_count": 3,
-        "raw_chunk_sha256": "ef5fa1c00a8af446569f62399eb12195f6e5ab9b9de48005975e4cde628bf922",
+        "raw_chunk_sha256": "63f48388ced83fe64f1a224db57b433e78544527a3d65a556c60ceb63ae66561",
         "raw_stem_sha256": "e6e073acce84f5768b964acfb35766ad05c1326c258bec564a195b7c6710bab0",
         "drawer_raw_sha256s": [
-          "4c4535baeedced614c7fbf3d3db7f93d456ae09d5c6e58ca2347eba51b679d9c",
-          "409af3f7fa9dc07ada1fcb9474491056a2cf1f8378df2d44dde9ac1fe5e5bd23",
+          "3fd896dfa4de6ad6c8ba93652833cd008ff8916da93b2dbc59e80ce887897c88",
+          "53800b6a40ba7bdbef8314d9da0e394df5e4aa2a39b6b3d2c64bfb1d5977fdfa",
           "2bcedbd65116ee2bbb1a85dc369231a368effd600ad6d1d2d7d1325da5a50ea0"
         ],
         "migration_stem_sha256": "4ff67b25f67a47ed0d95b84071ea604d48ca700770337f19c745bfd4ad085f80",
         "migration_drawers_sha256s": [
-          "4c4535baeedced614c7fbf3d3db7f93d456ae09d5c6e58ca2347eba51b679d9c",
-          "91e646608e486258ed2a80c1fee0b19dc95db843670e4ec0a8dd5fcf09e1511e",
+          "3fd896dfa4de6ad6c8ba93652833cd008ff8916da93b2dbc59e80ce887897c88",
+          "102883d39870a620545c291a4c45a002e799776e5ed1a645461ec3e897d26a77",
           "2bcedbd65116ee2bbb1a85dc369231a368effd600ad6d1d2d7d1325da5a50ea0"
         ],
         "migration_answer_sha256": "2bcedbd65116ee2bbb1a85dc369231a368effd600ad6d1d2d7d1325da5a50ea0"
@@ -30409,61 +30409,61 @@
       {
         "figure": "svg/svg_ch04_ctc_rnnt_grid.svg",
         "chapter": "04_asr-translation-speaker.md",
-        "line": 181,
+        "line": 183,
         "section": "sec-4-1-2"
       },
       {
         "figure": "fig25_ch05_ctc_vs_aed_wer.png",
         "chapter": "04_asr-translation-speaker.md",
-        "line": 349,
+        "line": 351,
         "section": "sec-4-1-4"
       },
       {
         "figure": "fig104_concept_llm_asr_pipeline.png",
         "chapter": "04_asr-translation-speaker.md",
-        "line": 353,
+        "line": 355,
         "section": "sec-4-1-4"
       },
       {
         "figure": "fig26_ch05_open_asr_frontier.png",
         "chapter": "04_asr-translation-speaker.md",
-        "line": 389,
+        "line": 391,
         "section": "sec-4-1-5"
       },
       {
         "figure": "fig27_ch05_rnnt_streaming_latency.png",
         "chapter": "04_asr-translation-speaker.md",
-        "line": 443,
+        "line": 445,
         "section": "sec-4-2-1"
       },
       {
         "figure": "fig28_ch05_post_asr_stabilizer.png",
         "chapter": "04_asr-translation-speaker.md",
-        "line": 522,
+        "line": 524,
         "section": "sec-4-2-3"
       },
       {
         "figure": "fig105_concept_rnnt_lattice_stabilizer.png",
         "chapter": "04_asr-translation-speaker.md",
-        "line": 569,
+        "line": 571,
         "section": "sec-4-2-4"
       },
       {
         "figure": "fig80b_ch18_codeswitch_bpe_lal.png",
         "chapter": "04_asr-translation-speaker.md",
-        "line": 610,
+        "line": 612,
         "section": "sec-4-2-5"
       },
       {
         "figure": "fig29_ch05_s2st_waitk_lagging.png",
         "chapter": "04_asr-translation-speaker.md",
-        "line": 713,
+        "line": 715,
         "section": "sec-4-3-3"
       },
       {
         "figure": "fig106_concept_sot_pit_diarization.png",
         "chapter": "04_asr-translation-speaker.md",
-        "line": 849,
+        "line": 851,
         "section": "sec-4-4-2"
       },
       {
@@ -31420,7 +31420,7 @@
       {
         "file": "README.md",
         "bytes": 13205,
-        "sha256": "434e0e8dde77997273a3cf077846055786e0108e74a015a34fb9c67b2a307420"
+        "sha256": "bd84172901aef701b9649808d3e5fd03b0a961701810bc2f5e0368002c09f08b"
       }
     ],
     "en": [
@@ -31462,7 +31462,7 @@
       {
         "file": "README.md",
         "bytes": 13856,
-        "sha256": "6170f0500584eaaa3091c49dfd1248284c0df72f2f1185003b6515affb3a905d"
+        "sha256": "231d28764b87fad71b6c45b681bb4309021b20d6b3d3dda1261144e4aa3b87d4"
       }
     ]
   },
@@ -31489,8 +31489,8 @@
     },
     {
       "file": "lab05_grpo_diffro_alignment.html",
-      "bytes": 134463,
-      "sha256": "b1856b677160cf46e775bb81abef156553b71e1e0adb0b29cfe32edf15898fa8"
+      "bytes": 134462,
+      "sha256": "0c82b980bd89c87876babd8194d5228a3e5dcff73b767c1f40d1658726577bf6"
     },
     {
       "file": "lab06_quantization_vram_spatial.html",
@@ -31524,8 +31524,8 @@
     },
     {
       "file": "sim13_watermark_privacy.html",
-      "bytes": 98177,
-      "sha256": "7377e7e05a2410725c86e1fc71d80ee3f724df3c61d26586a8d4a505a08b8909"
+      "bytes": 98193,
+      "sha256": "c352ec93420af6f12b51da7449a375f161126cf4412b3a7ca2ca37880feefd5e"
     },
     {
       "file": "sim14_masked_diffusion_lm.html",
@@ -40361,10 +40361,10 @@
   "evidence_locks": {
     "paper_readings": [
       {
-        "zh": "chapters/04_asr-translation-speaker.md:179",
-        "en": "chapters_en/04_asr-translation-speaker.md:179",
+        "zh": "chapters/04_asr-translation-speaker.md:181",
+        "en": "chapters_en/04_asr-translation-speaker.md:181",
         "reference": "1211.3711v1",
-        "reading_sha256": "2cb4b2066602b6d2cc36a334770e16c57e408f36ebd870678ef08dd59e6214fc"
+        "reading_sha256": "7cd3315db4df8deb67657b6cf6894ad9795823a3c28c1ed1539a8e009ac056ff"
       },
       {
         "zh": "chapters/02_acoustic-frontends-ssl.md:359",
@@ -40391,16 +40391,16 @@
         "reading_sha256": "7a9c472251f6cdfe02add0bd59b90cd450bfea85228b3153a348a9bfe29dd155"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:758",
-        "en": "chapters_en/04_asr-translation-speaker.md:758",
+        "zh": "chapters/04_asr-translation-speaker.md:760",
+        "en": "chapters_en/04_asr-translation-speaker.md:760",
         "reference": "1801.07698v4",
-        "reading_sha256": "3b161e858e687c802b12108bd207edf256e6d9edb6533793dcd25c3842b4b6ef"
+        "reading_sha256": "dd6e3cb70568023cac0afdc590ed5dcadbcdef2a2fa10f2ec9d8d007e01363d9"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:451",
-        "en": "chapters_en/04_asr-translation-speaker.md:451",
+        "zh": "chapters/04_asr-translation-speaker.md:453",
+        "en": "chapters_en/04_asr-translation-speaker.md:453",
         "reference": "1808.02480v1",
-        "reading_sha256": "0cd1d115154bf17deebc4f16418c59441a0217e614e30cdf7c2ab57d96eb511e"
+        "reading_sha256": "39c1751fe78c95d0471866220d21798ce7afa9b0b91b388a6db0145a30723b20"
       },
       {
         "zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:71",
@@ -40421,10 +40421,10 @@
         "reading_sha256": "11ea86a4e2ad2e42182aa3aa9f0ff79018ff5eadf66b85acc962454b2d6f5412"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:637",
-        "en": "chapters_en/04_asr-translation-speaker.md:637",
+        "zh": "chapters/04_asr-translation-speaker.md:639",
+        "en": "chapters_en/04_asr-translation-speaker.md:639",
         "reference": "1810.08398v5",
-        "reading_sha256": "c99ba59dd8475140c58256ad8d56de106ae09ab123fdc8e8aa1e878829663c2b"
+        "reading_sha256": "c747b509b6588cb1ae7c6b19cd5be411132f84ca17511563f2a9c4484db799bf"
       },
       {
         "zh": "chapters/15_evaluation-benchmarks-selection.md:1017",
@@ -40457,16 +40457,16 @@
         "reading_sha256": "ad639e48376b4fe2baa7f1428f843730d85ac6d409b7c7ce79957b9143de28a0"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:805",
-        "en": "chapters_en/04_asr-translation-speaker.md:805",
+        "zh": "chapters/04_asr-translation-speaker.md:807",
+        "en": "chapters_en/04_asr-translation-speaker.md:807",
         "reference": "1909.05952v1",
-        "reading_sha256": "9fdf6c87f47a4b558e8a36e7f1630f057dbf74eeb18a6d1c39961de1233a46cf"
+        "reading_sha256": "fec86b779624dceaf4d0593e556bc561b5ee2cfc9bb19d10b4a527d6baf1bc5e"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:805",
-        "en": "chapters_en/04_asr-translation-speaker.md:805",
+        "zh": "chapters/04_asr-translation-speaker.md:807",
+        "en": "chapters_en/04_asr-translation-speaker.md:807",
         "reference": "1909.06247v1",
-        "reading_sha256": "b81ed0d438866ae47b4da826c80bde0f0e44bbc8fffb06c490e3eed57b14f165"
+        "reading_sha256": "779c7a5a0e01dbc57722faa12dce132b9ef8c46fc3a4e0d7265c7509fad6e251"
       },
       {
         "zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:140",
@@ -40475,10 +40475,10 @@
         "reading_sha256": "d31362a93f3e3819b4fff2eeddd3e38704fa26132c550e5b4d1367fc81063dea"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:685",
-        "en": "chapters_en/04_asr-translation-speaker.md:685",
+        "zh": "chapters/04_asr-translation-speaker.md:687",
+        "en": "chapters_en/04_asr-translation-speaker.md:687",
         "reference": "1909.12406v1",
-        "reading_sha256": "253c37b06807f06d3646324af88f7b0cee544c55a5d7dbd3911e264d838a0a77"
+        "reading_sha256": "ce9f251a11f5be71f35cca1033330ccb0edaa2f217b7c8ab262e8c55764631f8"
       },
       {
         "zh": "chapters/07_audio-understanding-reasoning.md:1203",
@@ -40493,10 +40493,10 @@
         "reading_sha256": "9397a5c50403f7de1c6e9a16bcc2dd2e755f72521a7205ba35d76f0f8baf6bae"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:1226",
-        "en": "chapters_en/04_asr-translation-speaker.md:1226",
+        "zh": "chapters/04_asr-translation-speaker.md:1228",
+        "en": "chapters_en/04_asr-translation-speaker.md:1228",
         "reference": "1911.01255v1",
-        "reading_sha256": "590d6f07c0ab8e6a5dafebcd84c5065371a70db9c24b8493b7a96711317afb87"
+        "reading_sha256": "dc5cddc25ac6cf1c9f236eb073f794cb3840538bfa727f6455c12bf0b115a9cb"
       },
       {
         "zh": "chapters/23_appendix-advanced-math.md:784",
@@ -40529,10 +40529,10 @@
         "reading_sha256": "f411835691d6d9d12ee76afc016a09f7bf67e20ded892375e729112d01fc7385"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:805",
-        "en": "chapters_en/04_asr-translation-speaker.md:805",
+        "zh": "chapters/04_asr-translation-speaker.md:807",
+        "en": "chapters_en/04_asr-translation-speaker.md:807",
         "reference": "2003.12687v2",
-        "reading_sha256": "2ebf8461adb4c954a644a56881f2332bb14d3cfeb2eabc1bad598cc4478f96c0"
+        "reading_sha256": "1788964a8f52a454b0bbb09bec3349d6b73dd4d50b0e86722871b58a17c3257a"
       },
       {
         "zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:260",
@@ -40553,10 +40553,10 @@
         "reading_sha256": "f275b7d1b130ba33999aa3a3cd7659de2e7ca09ace1c57df96fd695a625975ab"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:756",
-        "en": "chapters_en/04_asr-translation-speaker.md:756",
+        "zh": "chapters/04_asr-translation-speaker.md:758",
+        "en": "chapters_en/04_asr-translation-speaker.md:758",
         "reference": "2005.07143v3",
-        "reading_sha256": "54abc0ecf17ce64bfd9f85622dc8d31ac5db55249aae2c8fdce699d8d50b9282"
+        "reading_sha256": "c80c70dd5cc3a6053fee3d9d29db7adbdd6955ca550c7461e445ce7f4fd32894"
       },
       {
         "zh": "chapters/09_full-duplex-dialogue.md:1042",
@@ -40595,10 +40595,10 @@
         "reading_sha256": "8efa85d2e3701d873761534e9686ea7ab3d905f860624e6b21100d8df0ba80ec"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:709",
-        "en": "chapters_en/04_asr-translation-speaker.md:709",
+        "zh": "chapters/04_asr-translation-speaker.md:711",
+        "en": "chapters_en/04_asr-translation-speaker.md:711",
         "reference": "2007.16193v1",
-        "reading_sha256": "5b7cef4e0f6a714c7f3f3411d6cec7533bd3c287f499f2d156fd609786484d20"
+        "reading_sha256": "cf0af4a6fd79094aaa1a63c6de793be1064448947df177f57c3f5b0d32402356"
       },
       {
         "zh": "chapters/19_embodied-av-avatars-gui-agents.md:142",
@@ -40739,10 +40739,10 @@
         "reading_sha256": "18da1ef27c740faf163eab8e404f76b5be7bb353d38de42490343acf85bd5bf3"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:451",
-        "en": "chapters_en/04_asr-translation-speaker.md:451",
+        "zh": "chapters/04_asr-translation-speaker.md:453",
+        "en": "chapters_en/04_asr-translation-speaker.md:453",
         "reference": "2109.00627v3",
-        "reading_sha256": "74f72aa0ca414a8a33b6debab543c199fb8a195d027e71744168d90b8b28fd3f"
+        "reading_sha256": "df46de2eb2ab74391bc8b21581c4cc85d4ca220dcf45e3d76a2ef1c5680f0dad"
       },
       {
         "zh": "chapters/16_safety-watermarking-privacy.md:187",
@@ -40817,28 +40817,28 @@
         "reading_sha256": "02f57f78e521525a161621baaf6d477cb47eb0d57f7c62de44a263fb42c19872"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:612",
-        "en": "chapters_en/04_asr-translation-speaker.md:612",
+        "zh": "chapters/04_asr-translation-speaker.md:614",
+        "en": "chapters_en/04_asr-translation-speaker.md:614",
         "reference": "2112.06223v6",
-        "reading_sha256": "e80cf837427588cc0605d298809ba76ffb6f6dd89fa3adc5a0f715f3ac05642a"
+        "reading_sha256": "37dfe0bb565c9689d4a77ab07bb77a1dc393e80c7d2483d1ae1630d0df943bd7"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:742",
-        "en": "chapters_en/04_asr-translation-speaker.md:742",
+        "zh": "chapters/04_asr-translation-speaker.md:744",
+        "en": "chapters_en/04_asr-translation-speaker.md:744",
         "reference": "2112.08548v2",
-        "reading_sha256": "d4e16a250d74906bac81f5cb777d8ec786d34376581cb01b8c6f0ebe6f90dbec"
+        "reading_sha256": "dc87e30481bcf7eb7fc950dca938697857ccbeeed4cf6c24ba42d2cd92836580"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:742",
-        "en": "chapters_en/04_asr-translation-speaker.md:742",
+        "zh": "chapters/04_asr-translation-speaker.md:744",
+        "en": "chapters_en/04_asr-translation-speaker.md:744",
         "reference": "2112.08682v3",
-        "reading_sha256": "2f30ea091248922d61dc1b8b46af2ebd7f2aa587f48d9208f2099550bd0711a6"
+        "reading_sha256": "425340a11609fdf4ff1b693332b9f9f5da7acc9399fbe7bf9e78d545a6a88536"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:709",
-        "en": "chapters_en/04_asr-translation-speaker.md:709",
+        "zh": "chapters/04_asr-translation-speaker.md:711",
+        "en": "chapters_en/04_asr-translation-speaker.md:711",
         "reference": "2201.03713v3",
-        "reading_sha256": "3554d03ecce28e148a603fde8b7c59440709a92b4c0330d6aeeba8145db9f892"
+        "reading_sha256": "c43f392ba1207bbb55dbff6b56c3e503acfe4310f0a90bce43fa7cff5b99aa18"
       },
       {
         "zh": "chapters/18_spatial-array-enhancement-bridge.md:176",
@@ -40901,10 +40901,10 @@
         "reading_sha256": "9600bbc088220ac2c6ba5255e1cbfd6cc1df8a99503839a6f989ccb873cfb843"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:407",
-        "en": "chapters_en/04_asr-translation-speaker.md:407",
+        "zh": "chapters/04_asr-translation-speaker.md:409",
+        "en": "chapters_en/04_asr-translation-speaker.md:409",
         "reference": "2203.16758v2",
-        "reading_sha256": "4f3fe2f39b492f12f1b8b8d9d3a2d63c09a1655020c34ec0ad97faf954f7e4fc"
+        "reading_sha256": "aa9d97d904477aa3be3476b92af21c69c387b81a40b8b7de3ddb174aeff52923"
       },
       {
         "zh": "chapters/11_data-engineering-and-multimodal-pretraining.md:229",
@@ -40943,10 +40943,10 @@
         "reading_sha256": "699052aebc92f8a8cf388122c42a8c87228dcb5e3a81711314894f22a4d1529e"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:711",
-        "en": "chapters_en/04_asr-translation-speaker.md:711",
+        "zh": "chapters/04_asr-translation-speaker.md:713",
+        "en": "chapters_en/04_asr-translation-speaker.md:713",
         "reference": "2205.12446v1",
-        "reading_sha256": "9b8160c10134ba5145f76a16c9a4030aba12d35322ff530b90ca53d7b597628a"
+        "reading_sha256": "8bbb25a15b366877eda0cfae0e20b50ba7eb16e117e09262de14adc9244a147f"
       },
       {
         "zh": "chapters/18_spatial-array-enhancement-bridge.md:527",
@@ -40967,10 +40967,10 @@
         "reading_sha256": "1b2c77213c59870a39e58de262d1af0590edb453d7980e9ef93edbdeb71b57ef"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:639",
-        "en": "chapters_en/04_asr-translation-speaker.md:639",
+        "zh": "chapters/04_asr-translation-speaker.md:641",
+        "en": "chapters_en/04_asr-translation-speaker.md:641",
         "reference": "2206.05807v3",
-        "reading_sha256": "97cd0eae02c284ee284221be646bc1d46a4dae20849ec289d654d1de62c5b2cd"
+        "reading_sha256": "6f79f86dbcf7450cb4ad1c6d4e4ac3dec62addd66ba350a0b9210b694996222b"
       },
       {
         "zh": "chapters/19_embodied-av-avatars-gui-agents.md:460",
@@ -40979,10 +40979,10 @@
         "reading_sha256": "a9e7bb1a777dff6b2cabe98302bf9d835b500844a973e6f175009f99fd2e5dbb"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:474",
-        "en": "chapters_en/04_asr-translation-speaker.md:474",
+        "zh": "chapters/04_asr-translation-speaker.md:476",
+        "en": "chapters_en/04_asr-translation-speaker.md:476",
         "reference": "2207.00857v1",
-        "reading_sha256": "8c31f18ad09cf76da8483d2e0b6d908ade75fd261650d1f35daf1cd6b00a29e2"
+        "reading_sha256": "1c216c9d6414ec48e2a6c77f3bdc58f903e05aa17b6faeab23292bec954d2917"
       },
       {
         "zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:113",
@@ -41039,10 +41039,10 @@
         "reading_sha256": "f74171f5aee53f8a08e3005a77d2eedd353b0316bd5151f1e15d98d23befc958"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:756",
-        "en": "chapters_en/04_asr-translation-speaker.md:756",
+        "zh": "chapters/04_asr-translation-speaker.md:758",
+        "en": "chapters_en/04_asr-translation-speaker.md:758",
         "reference": "2210.17016v2",
-        "reading_sha256": "0093370ee262d487aec21ea8d7f5cf1e842081ad0359cc64426004da1c574fc0"
+        "reading_sha256": "7e0b20fc7a3a602a955e35b65583546d3d7bd26cfec75c8abf564817ffd6b88a"
       },
       {
         "zh": "chapters/18_spatial-array-enhancement-bridge.md:901",
@@ -41105,16 +41105,16 @@
         "reading_sha256": "481960294d76f3392ca5f221ec2662d8effe2f0f5e4552c8bec078863aecec56"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:742",
-        "en": "chapters_en/04_asr-translation-speaker.md:742",
+        "zh": "chapters/04_asr-translation-speaker.md:744",
+        "en": "chapters_en/04_asr-translation-speaker.md:744",
         "reference": "2302.12979v1",
-        "reading_sha256": "0605d2e025c21d53d0355b49b27f2c2a6bd9b755e5b7cad86b014113cb904fef"
+        "reading_sha256": "f3cd794ad205be8f9b6e673d1e9c7ea97a418c509132fb760496102dda891612"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:343",
-        "en": "chapters_en/04_asr-translation-speaker.md:343",
+        "zh": "chapters/04_asr-translation-speaker.md:345",
+        "en": "chapters_en/04_asr-translation-speaker.md:345",
         "reference": "2303.00747v1",
-        "reading_sha256": "cd320ef14c8faeaab43a173a27a7f75f3955d2f9498c53fc3675e12eee21af69"
+        "reading_sha256": "5ce44643d16fd3bbc3cfec3c1179cf6989b41350fef623e9a5a9b19d973ba394"
       },
       {
         "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:592",
@@ -41141,10 +41141,10 @@
         "reading_sha256": "a2523ac84acf8717106e26d017fd6792dd8da028d058ee7cecb780054af2e688"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:248",
-        "en": "chapters_en/04_asr-translation-speaker.md:248",
+        "zh": "chapters/04_asr-translation-speaker.md:250",
+        "en": "chapters_en/04_asr-translation-speaker.md:250",
         "reference": "2304.06795v1",
-        "reading_sha256": "a9a141537fa362978ea386cd3e8bcd70cb30b042d1b9512945b1a33112b95abd"
+        "reading_sha256": "b7d5b19302df43d8ad609ac33e03a77b14521085a1cf0a97cd76baec20d97487"
       },
       {
         "zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:148",
@@ -41171,10 +41171,10 @@
         "reading_sha256": "8019593797927ead194da4b7da9610e13516232431b6835918965a39ca96f207"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:308",
-        "en": "chapters_en/04_asr-translation-speaker.md:308",
+        "zh": "chapters/04_asr-translation-speaker.md:310",
+        "en": "chapters_en/04_asr-translation-speaker.md:310",
         "reference": "2305.05084v6",
-        "reading_sha256": "2f4429e9fe9281842ac0a0cbdd3edee97cba3bde24f3c009d519194d1aa2478d"
+        "reading_sha256": "1a59ffcd7f75fe1bf27c23a7257b9a0b9dbb4728686d8839726df3343733c11f"
       },
       {
         "zh": "chapters/14_streaming-serving-edge.md:652",
@@ -41207,10 +41207,10 @@
         "reading_sha256": "3e80e988dae70be3129a53d7ac1071cbb83ea1314b31af5b34d1e7958028e027"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:683",
-        "en": "chapters_en/04_asr-translation-speaker.md:683",
+        "zh": "chapters/04_asr-translation-speaker.md:685",
+        "en": "chapters_en/04_asr-translation-speaker.md:685",
         "reference": "2305.11408v3",
-        "reading_sha256": "b91aaece643d2287b7667c11298d34d044ddf6e2636399c23129452926d89d3e"
+        "reading_sha256": "435f398cd1674bbc2b1631469fab1e7d1f035b1dfd527c9406619090360a1ae0"
       },
       {
         "zh": "chapters/01_problem-definition.md:288",
@@ -41297,10 +41297,10 @@
         "reading_sha256": "f6f67669a15b98086ce44d6340579a436aef765256bd9502673c087dca41072f"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:857",
-        "en": "chapters_en/04_asr-translation-speaker.md:857",
+        "zh": "chapters/04_asr-translation-speaker.md:859",
+        "en": "chapters_en/04_asr-translation-speaker.md:859",
         "reference": "2307.11394v3",
-        "reading_sha256": "5d2b19d7e20e619d02c81b93d1400dafc784b9bbf98e7ce7f0b4250130805fc3"
+        "reading_sha256": "334b3184c140d1ede8c470ec807bcde414eea6201487e0e6fb30958027d8a706"
       },
       {
         "zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:144",
@@ -41339,10 +41339,10 @@
         "reading_sha256": "3cefafb0e94a3a72caf5036ef3f849e5827c5137827ea8fc8592468189995988"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:1225",
-        "en": "chapters_en/04_asr-translation-speaker.md:1225",
+        "zh": "chapters/04_asr-translation-speaker.md:1227",
+        "en": "chapters_en/04_asr-translation-speaker.md:1227",
         "reference": "2308.11596v3",
-        "reading_sha256": "01a6809a85651492b1f04280de86a13e6202ea3677cb1f7c15eae88ad9902c90"
+        "reading_sha256": "d788fa3f326fa4cb18ed705b73d9d0d4f762bab4e1b970be34d3db0d804a0c6a"
       },
       {
         "zh": "chapters/16_safety-watermarking-privacy.md:345",
@@ -41495,16 +41495,16 @@
         "reading_sha256": "2c99fd15566b5c7e6cf87bd1a1792600d63b33a15b71ec5f9004b655f92ee9bf"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:685",
-        "en": "chapters_en/04_asr-translation-speaker.md:685",
+        "zh": "chapters/04_asr-translation-speaker.md:687",
+        "en": "chapters_en/04_asr-translation-speaker.md:687",
         "reference": "2312.04515v1",
-        "reading_sha256": "ed942f3c32f6ac54b24197bd9a049ce6048fc4fc9bac300b2ef68542f7cbb268"
+        "reading_sha256": "79607622f3ed77aa4ad14a3ed511f53a050088bbcdf912c33b5ee1d628579921"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:730",
-        "en": "chapters_en/04_asr-translation-speaker.md:730",
+        "zh": "chapters/04_asr-translation-speaker.md:732",
+        "en": "chapters_en/04_asr-translation-speaker.md:732",
         "reference": "2312.05187v1",
-        "reading_sha256": "21056c02ea8a68288817b2b002154bc329d4565782a7cd6d727a6954a1123a77"
+        "reading_sha256": "9aaf24600c00e17a869aafd9efae366618f2c2bb843701ced1d163d676aea4fb"
       },
       {
         "zh": "chapters/14_streaming-serving-edge.md:1095",
@@ -41549,10 +41549,10 @@
         "reading_sha256": "a67ad8854152c34cd3dddebeb19d10144befb775aeb46e3c2818c3ca62ddec8b"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:842",
-        "en": "chapters_en/04_asr-translation-speaker.md:842",
+        "zh": "chapters/04_asr-translation-speaker.md:844",
+        "en": "chapters_en/04_asr-translation-speaker.md:844",
         "reference": "2401.03506v13",
-        "reading_sha256": "8c9add0784de6a8568e5e6c02a4a999c07812fa6ba1a20d26047086b90785950"
+        "reading_sha256": "0d14a01d10ec9ccef88b10e5bd8240338994e43f1d21bbd02c501dba3d08f3d1"
       },
       {
         "zh": "chapters/18_spatial-array-enhancement-bridge.md:274",
@@ -41573,10 +41573,10 @@
         "reading_sha256": "6ed9ef4d8262b27f76a0ef4b84aa97430915d28b320cff8611fdff764426efcc"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:383",
-        "en": "chapters_en/04_asr-translation-speaker.md:383",
+        "zh": "chapters/04_asr-translation-speaker.md:385",
+        "en": "chapters_en/04_asr-translation-speaker.md:385",
         "reference": "2401.16658v3",
-        "reading_sha256": "071361a734e6c6bff01f799ef41e84b269aa34589be98e6336131170707d4b55"
+        "reading_sha256": "55e1b9f6d212361d8c4d7441c43c1a892a9949b8515cfc027e6ce4c76af6cd1f"
       },
       {
         "zh": "chapters/12_multimodal-sft-and-preference.md:441",
@@ -41627,10 +41627,10 @@
         "reading_sha256": "80a396cc71b4c848c8c079c9c3be4cd619b099da8ea3c1da7d947d671af28305"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:485",
-        "en": "chapters_en/04_asr-translation-speaker.md:485",
+        "zh": "chapters/04_asr-translation-speaker.md:487",
+        "en": "chapters_en/04_asr-translation-speaker.md:487",
         "reference": "2402.08021v2",
-        "reading_sha256": "fe114ac099308d92ff65e20f8481dbb27cc7062efaf8cefc2288ca0035f50827"
+        "reading_sha256": "f4b14e8b9df11e8b6e0b44af82fce7742646aabc09a3bb9cf0d4d65eb446a7d7"
       },
       {
         "zh": "chapters/02_acoustic-frontends-ssl.md:534",
@@ -41645,10 +41645,10 @@
         "reading_sha256": "42813140bfad5feaaa7d89a97adc6081a7b65b47708f68ac8539d38ea0c63d71"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:383",
-        "en": "chapters_en/04_asr-translation-speaker.md:383",
+        "zh": "chapters/04_asr-translation-speaker.md:385",
+        "en": "chapters_en/04_asr-translation-speaker.md:385",
         "reference": "2402.12654v3",
-        "reading_sha256": "c5be3607cc597a44c4e4f5f6584aa8551ef0b95edb7bc1fc03f8593551f75c64"
+        "reading_sha256": "628811903abe600153b61de4685ff2296867ab004f2870334d508748f822c87f"
       },
       {
         "zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:117",
@@ -41681,10 +41681,10 @@
         "reading_sha256": "dc448acbef47503fa5da3e7f165096a4d6324e32eb69b05ec638b3432fdb07f1"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:843",
-        "en": "chapters_en/04_asr-translation-speaker.md:843",
+        "zh": "chapters/04_asr-translation-speaker.md:845",
+        "en": "chapters_en/04_asr-translation-speaker.md:845",
         "reference": "2403.02010v1",
-        "reading_sha256": "43824499d707fd182441c340da9c972e6694d6e6feb71921e3b5efed2a001532"
+        "reading_sha256": "825083a70c0e57ded7951b0b12642832ee1289e3cc621ee0d70192a2add51b76"
       },
       {
         "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:179",
@@ -41843,10 +41843,10 @@
         "reading_sha256": "c0d9a714dd69af010c6ed4932b0fadc62cbaad18d33ca3074594602975603fd3"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:734",
-        "en": "chapters_en/04_asr-translation-speaker.md:734",
+        "zh": "chapters/04_asr-translation-speaker.md:736",
+        "en": "chapters_en/04_asr-translation-speaker.md:736",
         "reference": "2406.03049v1",
-        "reading_sha256": "578c2394845ffbb08191019758fd82db7362b294bc9264c6bbc3ded92faf9caa"
+        "reading_sha256": "734c62e468d0d684c2a5a6ddf89f22cc8798a4ebbd02fda6b5fb130beb9a2202"
       },
       {
         "zh": "chapters/16_safety-watermarking-privacy.md:347",
@@ -42005,10 +42005,10 @@
         "reading_sha256": "77523531d7c6fd20c7759851600db416654daff77791f1fb496c1e389ecd52cf"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:683",
-        "en": "chapters_en/04_asr-translation-speaker.md:683",
+        "zh": "chapters/04_asr-translation-speaker.md:685",
+        "en": "chapters_en/04_asr-translation-speaker.md:685",
         "reference": "2406.14177v1",
-        "reading_sha256": "8586da5550806fa8d95a28e412a17f020e28dc88f556d4a505bcd1c0813774ff"
+        "reading_sha256": "a76d1fd96e3c11196a072d8b9cb8cf905b1a059ffa68201639fd3849d0da746b"
       },
       {
         "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:583",
@@ -42065,10 +42065,10 @@
         "reading_sha256": "7c80d86d7d2f2e61a77e3cdacf932ded5e33cace59eed1759de7b77936e67c72"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:342",
-        "en": "chapters_en/04_asr-translation-speaker.md:342",
+        "zh": "chapters/04_asr-translation-speaker.md:344",
+        "en": "chapters_en/04_asr-translation-speaker.md:344",
         "reference": "2407.04675v2",
-        "reading_sha256": "f80d978810e37e38a38570fd17c4e3726b416ac8472a2dba78af10213e082d21"
+        "reading_sha256": "a6a8b5d9e871d7af5b89bda28275cdc3abf478744b2c49fcab8fff0dcdc9e527"
       },
       {
         "zh": "chapters/11_data-engineering-and-multimodal-pretraining.md:171",
@@ -42137,10 +42137,10 @@
         "reading_sha256": "2de806b2c68f72c45d398056d445c29940ccc28ebb05ee12ef5ca1dba0d73502"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:711",
-        "en": "chapters_en/04_asr-translation-speaker.md:711",
+        "zh": "chapters/04_asr-translation-speaker.md:713",
+        "en": "chapters_en/04_asr-translation-speaker.md:713",
         "reference": "2408.06227v1",
-        "reading_sha256": "934d9efcd4e1153a335f5ca5dac433da5468ed8e384049d3442fa98d86be85ce"
+        "reading_sha256": "6adfa8aaad34a4707aeb949edc36e6e92ae300a2a3a2407f9cea11c8de7dd4a2"
       },
       {
         "zh": "chapters/16_safety-watermarking-privacy.md:172",
@@ -42167,10 +42167,10 @@
         "reading_sha256": "53fe185594703ae6bb37a02755ac133a9915ca9fc3ed2b50056fb4bfd7f0c61b"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:562",
-        "en": "chapters_en/04_asr-translation-speaker.md:562",
+        "zh": "chapters/04_asr-translation-speaker.md:564",
+        "en": "chapters_en/04_asr-translation-speaker.md:564",
         "reference": "2408.16589v1",
-        "reading_sha256": "ea86dddc07654727bc2a004dbeb8dd2bc8f3b49080fe9174516aa4b2d367cf9b"
+        "reading_sha256": "9c5a6ef31b06857f2712a7a0f50b8b2ba702c20b090dcfb5fb6a59d2116282c1"
       },
       {
         "zh": "chapters/11_data-engineering-and-multimodal-pretraining.md:901",
@@ -42185,10 +42185,10 @@
         "reading_sha256": "402927855963af5a4aa86797041d8c81f3b3842d6aa22191cddb04716f1d8f1e"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:843",
-        "en": "chapters_en/04_asr-translation-speaker.md:843",
+        "zh": "chapters/04_asr-translation-speaker.md:845",
+        "en": "chapters_en/04_asr-translation-speaker.md:845",
         "reference": "2408.17431v1",
-        "reading_sha256": "7d5308e4f25f311e760d450a329e29aeed141c42c43c33d13636041fbd8dd86b"
+        "reading_sha256": "e638e42d50161147dc9d82e30d843c05c5c49ca8d9c1d31e8b51e078abbc1340"
       },
       {
         "zh": "chapters/05_tts-speech-generation.md:570",
@@ -42209,10 +42209,10 @@
         "reading_sha256": "c07d70397fca669399c1253562b65e97c0fd32859a4fb4d68a7d5b26f8d22386"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:841",
-        "en": "chapters_en/04_asr-translation-speaker.md:841",
+        "zh": "chapters/04_asr-translation-speaker.md:843",
+        "en": "chapters_en/04_asr-translation-speaker.md:843",
         "reference": "2409.06656v3",
-        "reading_sha256": "793ef97813f53cb36e63cfc59bb20a9b7eb2df1883611ece2d3d937b769905ab"
+        "reading_sha256": "0f7048f06128fe4fff9647fb1411f080b317e8a075001afcc1784e2cac9bdcf2"
       },
       {
         "zh": "chapters/12_multimodal-sft-and-preference.md:206",
@@ -42251,10 +42251,10 @@
         "reading_sha256": "3cb2aff9f3442b07f0a890e91616baf3e3f6f4be9fa3c8c5779aeb34515e3b6e"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:840",
-        "en": "chapters_en/04_asr-translation-speaker.md:840",
+        "zh": "chapters/04_asr-translation-speaker.md:842",
+        "en": "chapters_en/04_asr-translation-speaker.md:842",
         "reference": "2409.09408v3",
-        "reading_sha256": "2adef5be62f3f0f713f90778d714abc287e8a192950c128303df12309d561775"
+        "reading_sha256": "12e133f27e1365dff619d698365c1cfb84e95200ffcba39dc2662127494c6bbe"
       },
       {
         "zh": "chapters/12_multimodal-sft-and-preference.md:325",
@@ -42275,10 +42275,10 @@
         "reading_sha256": "f1fb0b7a4f917927ea7890313ade7c96fcb8321e12accc8154d0fc1ca51bcd9a"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:734",
-        "en": "chapters_en/04_asr-translation-speaker.md:734",
+        "zh": "chapters/04_asr-translation-speaker.md:736",
+        "en": "chapters_en/04_asr-translation-speaker.md:736",
         "reference": "2409.11538v2",
-        "reading_sha256": "789c575f0b1e1c966497d3e963921693fe844639d5fa4e6bbb13e6dcf8c98dda"
+        "reading_sha256": "8a06b2c9b885589bc01701cb22d2d715c66977a379832a884ca4f610ace07eee"
       },
       {
         "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:574",
@@ -42335,10 +42335,10 @@
         "reading_sha256": "4c35d0649f8517583f2d1bd743683c52019454ed0eab1e88a6d27b33c068ab56"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:734",
-        "en": "chapters_en/04_asr-translation-speaker.md:734",
+        "zh": "chapters/04_asr-translation-speaker.md:736",
+        "en": "chapters_en/04_asr-translation-speaker.md:736",
         "reference": "2409.19510v2",
-        "reading_sha256": "bb5b03bc68f7dd684c5b57fa6c7a107029840c2546b81a2ae79497c8ae9a75cc"
+        "reading_sha256": "0c99000b107482b0e0d7302396c7e21b7682ae7c064866749a2cc094c1888d1b"
       },
       {
         "zh": "chapters/16_safety-watermarking-privacy.md:347",
@@ -42371,10 +42371,10 @@
         "reading_sha256": "e296b44a742e3904029150ae0985c7f6daaf3207a3beec8f399fee2bb6d6bee2"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:407",
-        "en": "chapters_en/04_asr-translation-speaker.md:407",
+        "zh": "chapters/04_asr-translation-speaker.md:409",
+        "en": "chapters_en/04_asr-translation-speaker.md:409",
         "reference": "2410.03752v1",
-        "reading_sha256": "1ba9eed54ad318a71a1c700a931a7e5e7992b27e977b259f4a4c7ff929087191"
+        "reading_sha256": "3c1eb9ee2ab74256ad0e9c0e5e9d3c790c3c18db570471a1367893c48da227b7"
       },
       {
         "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:180",
@@ -42461,10 +42461,10 @@
         "reading_sha256": "ee820d51b5671556044303d48fa7c957642750a0fb313db7119eb99e0468a692"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:384",
-        "en": "chapters_en/04_asr-translation-speaker.md:384",
+        "zh": "chapters/04_asr-translation-speaker.md:386",
+        "en": "chapters_en/04_asr-translation-speaker.md:386",
         "reference": "2410.15608v1",
-        "reading_sha256": "7b2a8022c5792559e083d3d3736e6387913edec97a06620cc122b49b0693c987"
+        "reading_sha256": "f05a908f9e7c201a28c3966b39cc63ac0c0135024cbf7ef387e66c9f6fb36cec"
       },
       {
         "zh": "chapters/17_continuous-and-diffusion-audio-lm.md:169",
@@ -42755,10 +42755,10 @@
         "reading_sha256": "28f132ffb6f00b59855a69fe6c190503507d5777a2443576cc7c2bdf7d555ab2"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:728",
-        "en": "chapters_en/04_asr-translation-speaker.md:728",
+        "zh": "chapters/04_asr-translation-speaker.md:730",
+        "en": "chapters_en/04_asr-translation-speaker.md:730",
         "reference": "2502.03382v2",
-        "reading_sha256": "744b7f8c677bbbbe1ed93f942cb6c501aad68ead2f6e965ba81bb0d11b01689a"
+        "reading_sha256": "ef03fc4cc02545e831b19fad202f18a2884b9cf5eb5a51f6a11808e98a26382e"
       },
       {
         "zh": "chapters/17_continuous-and-diffusion-audio-lm.md:169",
@@ -42803,10 +42803,10 @@
         "reading_sha256": "78f5e451533dcf95b27a731820da9245d31bd00498d10e55cd4236d05f37b0a0"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:742",
-        "en": "chapters_en/04_asr-translation-speaker.md:742",
+        "zh": "chapters/04_asr-translation-speaker.md:744",
+        "en": "chapters_en/04_asr-translation-speaker.md:744",
         "reference": "2502.07243v1",
-        "reading_sha256": "d3820c8875a0ee6c454b610da844e979b96554ef38603cbd4ab8ae5be21f1c92"
+        "reading_sha256": "3d290c3a7e3560e91d8a417354d0a25967fabd387a91935e24ba4ec9040dc9fa"
       },
       {
         "zh": "chapters/17_continuous-and-diffusion-audio-lm.md:401",
@@ -42869,10 +42869,10 @@
         "reading_sha256": "a2a134e5714c167672f2a2d855a4988b7bbe81c64e847a2fbade314766b3e5be"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:612",
-        "en": "chapters_en/04_asr-translation-speaker.md:612",
+        "zh": "chapters/04_asr-translation-speaker.md:614",
+        "en": "chapters_en/04_asr-translation-speaker.md:614",
         "reference": "2502.18913v3",
-        "reading_sha256": "0a5663e5027235f60661a758d7c966f57fdfdc3bed5a1cee9c0e1dfdfeb53ea8"
+        "reading_sha256": "5aed2a4ac4f232e25cd9d37ffbf1173a176262010739f96ac6da1268f38e6d60"
       },
       {
         "zh": "chapters/05_tts-speech-generation.md:525",
@@ -42884,7 +42884,7 @@
         "zh": "chapters/17_continuous-and-diffusion-audio-lm.md:449",
         "en": "chapters_en/17_continuous-and-diffusion-audio-lm.md:447",
         "reference": "2503.00307v4",
-        "reading_sha256": "0b498316cc78f77dda37545e921221edfe01096391a0d70a4619df06f344d6cc"
+        "reading_sha256": "fad974bbecbc19ea481469640e8f84c8c8fb294070da0fc00f4c11b9b0c3d68e"
       },
       {
         "zh": "chapters/18_spatial-array-enhancement-bridge.md:312",
@@ -43001,10 +43001,10 @@
         "reading_sha256": "c8b9110af507ea86d321260cbf4ba0d8dcd0bc9934f65e895e41ad86138aa5a2"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:383",
-        "en": "chapters_en/04_asr-translation-speaker.md:383",
+        "zh": "chapters/04_asr-translation-speaker.md:385",
+        "en": "chapters_en/04_asr-translation-speaker.md:385",
         "reference": "2503.20212v1",
-        "reading_sha256": "e7e166b8b00d20f9b2ef084613a10de2afe35aeb2ec8a998c0b25aab074f6e04"
+        "reading_sha256": "d9ff50052e7dd56ceeeedd6dbd7c73eefe11f12794983f5ccdad1eed167fdc69"
       },
       {
         "zh": "chapters/06_multistream-omni-architectures.md:682",
@@ -43157,10 +43157,10 @@
         "reading_sha256": "147b998687047d5340b8ed10aeade9bd3988af2d0d1836a225d31774d58315a1"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:383",
-        "en": "chapters_en/04_asr-translation-speaker.md:383",
+        "zh": "chapters/04_asr-translation-speaker.md:385",
+        "en": "chapters_en/04_asr-translation-speaker.md:385",
         "reference": "2505.08699v2",
-        "reading_sha256": "52e1f55b49d062428373937eacb3147fd756f152e8bac6f925a05a595dd5a902"
+        "reading_sha256": "0d1515e0e80931fb399a6fed69dadc16b9d4a60816562f62f78f915b0210a95e"
       },
       {
         "zh": "chapters/13_audio-reinforcement-learning.md:793",
@@ -43175,10 +43175,10 @@
         "reading_sha256": "d973b7cdb82ea8ac98bcb810100f48a5c75d34063b0e11a65754800a7b813f70"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:485",
-        "en": "chapters_en/04_asr-translation-speaker.md:485",
+        "zh": "chapters/04_asr-translation-speaker.md:487",
+        "en": "chapters_en/04_asr-translation-speaker.md:487",
         "reference": "2505.12969v1",
-        "reading_sha256": "3fef0ff035dd9a0e9461be2fb583bb1f5c76259b8e0b04ba25676b35610e2a39"
+        "reading_sha256": "efc665c6fb8144f0d7b3b63cb456c4a01341dcaf135ac99ca3ee97ee4ce5263a"
       },
       {
         "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:661",
@@ -43337,16 +43337,16 @@
         "reading_sha256": "bc36ddc8af245e17a5b21d5e0de2bff6a994540b9d30da499f963bae4292bf5c"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:612",
-        "en": "chapters_en/04_asr-translation-speaker.md:612",
+        "zh": "chapters/04_asr-translation-speaker.md:614",
+        "en": "chapters_en/04_asr-translation-speaker.md:614",
         "reference": "2506.00087v1",
-        "reading_sha256": "83af7619e92b6d5860cf7ea2d9c0f5c23b576f5f62debb4a0d0f664546bf1a2f"
+        "reading_sha256": "090ae766c26029eba18077f00963128e08e153e4b1830156ab73657b5f0c661f"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:383",
-        "en": "chapters_en/04_asr-translation-speaker.md:383",
+        "zh": "chapters/04_asr-translation-speaker.md:385",
+        "en": "chapters_en/04_asr-translation-speaker.md:385",
         "reference": "2506.00338v1",
-        "reading_sha256": "0bc73dafb177ca519c16a751e1f1d7352e2091032c822f88be3b8c9b254ad524"
+        "reading_sha256": "ba1c890c3effe39d8dc42ca472dbdf15ea13060f616b42ff36a51ad77ffdca71"
       },
       {
         "zh": "chapters/18_spatial-array-enhancement-bridge.md:345",
@@ -43391,10 +43391,10 @@
         "reading_sha256": "500a01339e1ab03ff7419e7619eae22c67dec7ce19d8d1b9d83c5380553f3b1e"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:843",
-        "en": "chapters_en/04_asr-translation-speaker.md:843",
+        "zh": "chapters/04_asr-translation-speaker.md:845",
+        "en": "chapters_en/04_asr-translation-speaker.md:845",
         "reference": "2506.10349v1",
-        "reading_sha256": "2c1d7c7ac3e4c5252385403b4478a014971f5b4c68bd4e1679e879b117e5aba3"
+        "reading_sha256": "8cfe8d1d51fd129b2a54d714ae113e842f0e9963b926a207829c9b140c800402"
       },
       {
         "zh": "chapters/19_embodied-av-avatars-gui-agents.md:810",
@@ -43577,16 +43577,16 @@
         "reading_sha256": "bb348648a6a2391aa428892c825a0d7d08203027392743b6823189aa7106b308"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:563",
-        "en": "chapters_en/04_asr-translation-speaker.md:563",
+        "zh": "chapters/04_asr-translation-speaker.md:565",
+        "en": "chapters_en/04_asr-translation-speaker.md:565",
         "reference": "2507.16838v3",
-        "reading_sha256": "61189718ab847ae00f765d2d3f42db21ee6eb532bfe5366fbc7ab6c34cc691d3"
+        "reading_sha256": "4df5d1dea6dc627a5a1e3faed658442a99930c491cbec141a786994097c46fa9"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:729",
-        "en": "chapters_en/04_asr-translation-speaker.md:729",
+        "zh": "chapters/04_asr-translation-speaker.md:731",
+        "en": "chapters_en/04_asr-translation-speaker.md:731",
         "reference": "2507.17527v3",
-        "reading_sha256": "b74fca9c9d457df85d8bd46ce821ca102a37f530a0b0fa7eab7bbab9e77e2e62"
+        "reading_sha256": "491f472866cf147cba1425167c7a7c84696ada27b1e44525685012a26136e501"
       },
       {
         "zh": "chapters/13_audio-reinforcement-learning.md:402",
@@ -43595,10 +43595,10 @@
         "reading_sha256": "1dd78bbe119085d6c4e8a571dc490051a8ef9fd6598226cf6248340422258942"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:841",
-        "en": "chapters_en/04_asr-translation-speaker.md:841",
+        "zh": "chapters/04_asr-translation-speaker.md:843",
+        "en": "chapters_en/04_asr-translation-speaker.md:843",
         "reference": "2507.18446v1",
-        "reading_sha256": "5b8ba09bc04f914c450f1939bbef03dbbfcc04e25d863fef8fc6f0cce1ef3394"
+        "reading_sha256": "8bd79f87053198403ecf9fc5863b02695067b365f23caab1922e0a3f0cb5e1dc"
       },
       {
         "zh": "chapters/17_continuous-and-diffusion-audio-lm.md:520",
@@ -43619,10 +43619,10 @@
         "reading_sha256": "4f9ceb6b4bd1b29ba2be0e90ac368d09a746f333aded5835dc14dc8478185345"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:857",
-        "en": "chapters_en/04_asr-translation-speaker.md:857",
+        "zh": "chapters/04_asr-translation-speaker.md:859",
+        "en": "chapters_en/04_asr-translation-speaker.md:859",
         "reference": "2508.02112v1",
-        "reading_sha256": "26c0085a15d85fe7a6b90dd04eb53db777b4b7824572bd813fb5498dbf49293d"
+        "reading_sha256": "be32016540b13be56cbc681da1b42693cf2202c8cc876a53320aae41bdd57a3d"
       },
       {
         "zh": "chapters/18_spatial-array-enhancement-bridge.md:901",
@@ -43649,10 +43649,10 @@
         "reading_sha256": "2e13347c53da5dea73653a05846122a1dc7c506b5b8c2a851cc8a65c7be6121d"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:842",
-        "en": "chapters_en/04_asr-translation-speaker.md:842",
+        "zh": "chapters/04_asr-translation-speaker.md:844",
+        "en": "chapters_en/04_asr-translation-speaker.md:844",
         "reference": "2508.06372v3",
-        "reading_sha256": "ac251af068cfdec8ccdbc957b8e246d88f2f72c0a6d44cb668bc344699f17b51"
+        "reading_sha256": "28eed0bd029ed8e871c67e7fe474fdc410d53bd9d67e9ac2348bf546ca98e4ab"
       },
       {
         "zh": "chapters/18_spatial-array-enhancement-bridge.md:311",
@@ -43763,10 +43763,10 @@
         "reading_sha256": "51eef77d95c918390981347329b25c2653a65168e69b43f122c192f1c5f97372"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:843",
-        "en": "chapters_en/04_asr-translation-speaker.md:843",
+        "zh": "chapters/04_asr-translation-speaker.md:845",
+        "en": "chapters_en/04_asr-translation-speaker.md:845",
         "reference": "2509.04488v1",
-        "reading_sha256": "9a0bb0c113634256be4862213476adbe4326ca9ad5efda2a1236ea43d753de1d"
+        "reading_sha256": "30a94e12ef2a84c887f8e68d329180cde22ef56fc250f67513c7d0d296aae035"
       },
       {
         "zh": "chapters/14_streaming-serving-edge.md:656",
@@ -43793,16 +43793,16 @@
         "reading_sha256": "ff7e43a231ef837fe7b71556378ef905192886959016fa32d2dc01b179031112"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:383",
-        "en": "chapters_en/04_asr-translation-speaker.md:383",
+        "zh": "chapters/04_asr-translation-speaker.md:385",
+        "en": "chapters_en/04_asr-translation-speaker.md:385",
         "reference": "2509.12508v4",
-        "reading_sha256": "60ceea4213ea03a5982e1b82873e14397a9945bd1383daccd999a7ce7f070915"
+        "reading_sha256": "493e8f799e3a2250345cc9b5bbc49810850a8b8b295a7a1f08551dcae89f8a22"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:734",
-        "en": "chapters_en/04_asr-translation-speaker.md:734",
+        "zh": "chapters/04_asr-translation-speaker.md:736",
+        "en": "chapters_en/04_asr-translation-speaker.md:736",
         "reference": "2509.14128v2",
-        "reading_sha256": "2093c9c45028bb3b435a8bbd26638538c6757e4b58e20ecbef071faf3b1e24e3"
+        "reading_sha256": "2ad1788ea7161957cd3eeb36c2e295343cc66b20a68a38c786add0cd1f03c3d7"
       },
       {
         "zh": "chapters/05_tts-speech-generation.md:831",
@@ -44039,10 +44039,10 @@
         "reading_sha256": "59dd3f736daedaaa540700e9f9674ca3bd7be490bd6a1c030a571ce98ef7e6b7"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:384",
-        "en": "chapters_en/04_asr-translation-speaker.md:384",
+        "zh": "chapters/04_asr-translation-speaker.md:386",
+        "en": "chapters_en/04_asr-translation-speaker.md:386",
         "reference": "2511.09690v1",
-        "reading_sha256": "bdc318dccc0489012c7288114ed51fa01976e1a4fed874f62b9fc0d9fd396fb5"
+        "reading_sha256": "7ff90ccfcfc7c8a41a7dab1e62634ddd13213c9ce2a1637d9dc47c86b1eefd30"
       },
       {
         "zh": "chapters/19_embodied-av-avatars-gui-agents.md:454",
@@ -44141,10 +44141,10 @@
         "reading_sha256": "1e9b8ea185fe105907dff7fae5fc38c60e44c67fe905fc5097e73bdca435cd1a"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:474",
-        "en": "chapters_en/04_asr-translation-speaker.md:474",
+        "zh": "chapters/04_asr-translation-speaker.md:476",
+        "en": "chapters_en/04_asr-translation-speaker.md:476",
         "reference": "2512.21828v1",
-        "reading_sha256": "18e52353ee3ac5dda4d4cce7de082424c3b6c8543e55b0ab30fde645acdaba28"
+        "reading_sha256": "27b11a2889f8a3c9025f29797c92c5ce43729ab4705c8835cb039b385457e967"
       },
       {
         "zh": "chapters/19_embodied-av-avatars-gui-agents.md:290",
@@ -44225,10 +44225,10 @@
         "reading_sha256": "46858473abdcab4bd706c10bd7c2eae99f6d93753931a05de17b4f97dfaaf45c"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:384",
-        "en": "chapters_en/04_asr-translation-speaker.md:384",
+        "zh": "chapters/04_asr-translation-speaker.md:386",
+        "en": "chapters_en/04_asr-translation-speaker.md:386",
         "reference": "2601.18184v2",
-        "reading_sha256": "6e7d8bb6069185e30cae8ee90534caa62eda34d56169bef97a62f2f2189fd031"
+        "reading_sha256": "a92c4045255d2d237a27fe392f5ff1e00ca04a581662a59fe8f77c6568cfca24"
       },
       {
         "zh": "chapters/14_streaming-serving-edge.md:560",
@@ -44255,10 +44255,10 @@
         "reading_sha256": "29bf92ad80f9576afc84e59c08ffb4d08a03e0f6cd71830e7c901442238e9eea"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:407",
-        "en": "chapters_en/04_asr-translation-speaker.md:407",
+        "zh": "chapters/04_asr-translation-speaker.md:409",
+        "en": "chapters_en/04_asr-translation-speaker.md:409",
         "reference": "2601.22779v1",
-        "reading_sha256": "abf19a2721e820db82d15e8296a62d5e64df4d1330c041420b399a8cf58b5da6"
+        "reading_sha256": "b3a846fe629c5443e8ebe26df8f093d8cb98f9c650fc78a0bcf348f93e1349b3"
       },
       {
         "zh": "chapters/13_audio-reinforcement-learning.md:676",
@@ -44327,10 +44327,10 @@
         "reading_sha256": "a257ed576f006a6925a8624a83f76d54464fc8882775754d49a773f80a179d0f"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:728",
-        "en": "chapters_en/04_asr-translation-speaker.md:728",
+        "zh": "chapters/04_asr-translation-speaker.md:730",
+        "en": "chapters_en/04_asr-translation-speaker.md:730",
         "reference": "2602.11072v2",
-        "reading_sha256": "292e5ef14e6b82b8b1f6603776562d23c7184581f22ed94215bc5fda25f8d2b6"
+        "reading_sha256": "98497f9d325f71ce873dd6194dcc3caa81948701a65d92768ce17622d9a4201b"
       },
       {
         "zh": "chapters/02_acoustic-frontends-ssl.md:295",
@@ -44339,10 +44339,10 @@
         "reading_sha256": "a2571964bcadf07abc02234702817a06462d804af7d60652dc8a778fe9b4e9fa"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:384",
-        "en": "chapters_en/04_asr-translation-speaker.md:384",
+        "zh": "chapters/04_asr-translation-speaker.md:386",
+        "en": "chapters_en/04_asr-translation-speaker.md:386",
         "reference": "2602.12241v1",
-        "reading_sha256": "faa1db77a7dcfe206deb5bd2ef2bc19b34cefc8d61f9021c5b5e42f33ba75d06"
+        "reading_sha256": "9ccbe49e500ca8f010d41b1fdd03954fd9b234c4ff3a11c20afd73bbdd962d92"
       },
       {
         "zh": "chapters/01_problem-definition.md:525",
@@ -44387,10 +44387,10 @@
         "reading_sha256": "636906cd46bc21c3d74190d22e925775d866c8000bd5b429314b44117bb11bd1"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:1226",
-        "en": "chapters_en/04_asr-translation-speaker.md:1226",
+        "zh": "chapters/04_asr-translation-speaker.md:1228",
+        "en": "chapters_en/04_asr-translation-speaker.md:1228",
         "reference": "2603.11841v1",
-        "reading_sha256": "4a9a7f55ce32fe9e79610b059682a8a670dd3ba58966f31821caa839c511939c"
+        "reading_sha256": "fbdbc2b374b98a10ac3b62d1859a6293dc453a7d6a51454cdb2bdda354153e88"
       },
       {
         "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:313",
@@ -44489,10 +44489,10 @@
         "reading_sha256": "af09bc0bd796264b35199f0b82aef75d6a3dbb8ad8b7cbc568d7ae3f64c8083f"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:407",
-        "en": "chapters_en/04_asr-translation-speaker.md:407",
+        "zh": "chapters/04_asr-translation-speaker.md:409",
+        "en": "chapters_en/04_asr-translation-speaker.md:409",
         "reference": "2604.18105v2",
-        "reading_sha256": "4d05cd66db3da6d42360ffda60ebad1aba023da4fbbb2d9379f5cb4c8f0d9e42"
+        "reading_sha256": "03af50b3d7bb086362d88d5d24b84c3b8d2ac259de1a68620369e6a341e0fc8f"
       },
       {
         "zh": "chapters/07_audio-understanding-reasoning.md:186",
@@ -44543,10 +44543,10 @@
         "reading_sha256": "8c41ee0ca16e06095cd19739d00535fcc689b387577dd3b4d451dbe62970c5f1"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:475",
-        "en": "chapters_en/04_asr-translation-speaker.md:475",
+        "zh": "chapters/04_asr-translation-speaker.md:477",
+        "en": "chapters_en/04_asr-translation-speaker.md:477",
         "reference": "2605.18222v2",
-        "reading_sha256": "511438a812bf273bfc74fe4e0cd77feaeb066365d046fc960f71cc3c2bb0674e"
+        "reading_sha256": "1bdb102005073048b19001da6c9e7d0fd92dcd8d436a9c705c1fe4575dbea2f9"
       },
       {
         "zh": "chapters/09_full-duplex-dialogue.md:419",
@@ -44591,10 +44591,10 @@
         "reading_sha256": "9b44f7f9777d1ef55b1fc483ee0cf4cfce6ec15674e6b9c799de5ff110bfccb3"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:510",
-        "en": "chapters_en/04_asr-translation-speaker.md:510",
+        "zh": "chapters/04_asr-translation-speaker.md:512",
+        "en": "chapters_en/04_asr-translation-speaker.md:512",
         "reference": "2606.07473v1",
-        "reading_sha256": "e2b73eaeea0bf33fcb9e3b73449aa9e50f47e20c224a59e1082cf17cebfeca82"
+        "reading_sha256": "a74b0cb09abd8a2c3294a365a303fb47c8a9e687a1cbb15cb537ed3777aee06b"
       },
       {
         "zh": "chapters/18_spatial-array-enhancement-bridge.md:523",
@@ -44687,10 +44687,10 @@
         "reading_sha256": "1b0d98a3cad02d3fff1073cdaebe75464f8deed1739052a86032bc33048d24a2"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:562",
-        "en": "chapters_en/04_asr-translation-speaker.md:562",
+        "zh": "chapters/04_asr-translation-speaker.md:564",
+        "en": "chapters_en/04_asr-translation-speaker.md:564",
         "reference": "2607.18934v1",
-        "reading_sha256": "9a8b75311968f915d90cbbf57a2ac13237f59281d4c6b1836a59cbaa7eaa40b7"
+        "reading_sha256": "dcf865e55fc45e54930091d86e433b8a507b9766443e851f65c994d9c2ff51c9"
       },
       {
         "zh": "chapters/16_safety-watermarking-privacy.md:373",
@@ -44759,16 +44759,16 @@
         "reading_sha256": "58e649e38cd8fe5a47281c928f6d7770a2b01aa8a0527c3aaac65a8ac41bc320"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:561",
-        "en": "chapters_en/04_asr-translation-speaker.md:561",
+        "zh": "chapters/04_asr-translation-speaker.md:563",
+        "en": "chapters_en/04_asr-translation-speaker.md:563",
         "reference": "2609.02901v1",
-        "reading_sha256": "ef40b29f8362c9062e9f937d876190795175e3c4c2011b12010812dff6ed0171"
+        "reading_sha256": "c83541d3f9919d3662dae640f24bdef62cb33f0d7aaeb128b2301b28be4c1b0f"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:498",
-        "en": "chapters_en/04_asr-translation-speaker.md:498",
+        "zh": "chapters/04_asr-translation-speaker.md:500",
+        "en": "chapters_en/04_asr-translation-speaker.md:500",
         "reference": "2609.04561v1",
-        "reading_sha256": "da2f7c75f6445ba393262c252e0e2999ae4ddb2d7073f5473fe10ca9f530b6ab"
+        "reading_sha256": "e7061338b0ad8ab9e1e9e185f0e5e3b922c3fc3758c6d597027ebbeba717586b"
       },
       {
         "zh": "chapters/09_full-duplex-dialogue.md:418",
@@ -44783,10 +44783,10 @@
         "reading_sha256": "6ce0e1d1febf5feecdfe6a27957c51bc1c2da5726bc7cb8e6bea719eec7cfbb3"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:407",
-        "en": "chapters_en/04_asr-translation-speaker.md:407",
+        "zh": "chapters/04_asr-translation-speaker.md:409",
+        "en": "chapters_en/04_asr-translation-speaker.md:409",
         "reference": "2609.08672v4",
-        "reading_sha256": "42e64782ccd1046cbb5074fe3974f50021ebb08534fffe693d914da0191c11fb"
+        "reading_sha256": "8fbb1d7a6ffe4e66f384b53268571dc98c9fdeddcf5d3e51c514e4a98685cde2"
       },
       {
         "zh": "chapters/16_safety-watermarking-privacy.md:257",
@@ -44921,10 +44921,10 @@
         "reading_sha256": "e1b10ed8740dbdef10b08f6dd87d3b5ab402b31e1aafc9715c1a81ae39737cb2"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:407",
-        "en": "chapters_en/04_asr-translation-speaker.md:407",
+        "zh": "chapters/04_asr-translation-speaker.md:409",
+        "en": "chapters_en/04_asr-translation-speaker.md:409",
         "reference": "2610.04333v1",
-        "reading_sha256": "0a4e89498a9befa7dd7fb2b004d59560571e049885dae94c05623cc59c288065"
+        "reading_sha256": "d7ea98def34e911faac5787cc133471c23bb65c8541acc38308e5540e5c5de2e"
       },
       {
         "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:487",
@@ -44963,10 +44963,10 @@
         "reading_sha256": "578b57797bdccae8898e16af855f8cab5c7a67a0f2b12b267ca3d47fbddb5e75"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:561",
-        "en": "chapters_en/04_asr-translation-speaker.md:561",
+        "zh": "chapters/04_asr-translation-speaker.md:563",
+        "en": "chapters_en/04_asr-translation-speaker.md:563",
         "reference": "2610.19492v1",
-        "reading_sha256": "b95c79036c2e75511596c02c7d92925f67c50fb01b5f8b08486fcdea43e34b18"
+        "reading_sha256": "5f5f021778ec24186baa351e60ef682f4bf0ae2bb99ed9e9383a198948f19ee3"
       },
       {
         "zh": "chapters/18_spatial-array-enhancement-bridge.md:525",
@@ -44987,10 +44987,10 @@
         "reading_sha256": "e52f6615ba88555aff760c7364e7053b8c3390f24e635d8a6ff7921aad6b1fdb"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:734",
-        "en": "chapters_en/04_asr-translation-speaker.md:734",
+        "zh": "chapters/04_asr-translation-speaker.md:736",
+        "en": "chapters_en/04_asr-translation-speaker.md:736",
         "reference": "2610.35042v2",
-        "reading_sha256": "b90d553770376630df326f9d0604cb7d89f79a5c7047ba3445bb4bf5c7c0f2dd"
+        "reading_sha256": "f0e53a8efcf318d4d7013fa04dddd83bf0a8d8a15b6bbe961d526adc76c98ecb"
       },
       {
         "zh": "chapters/16_safety-watermarking-privacy.md:376",
@@ -45074,7 +45074,7 @@
         "zh": "chapters/02_acoustic-frontends-ssl.md:569",
         "en": "chapters_en/02_acoustic-frontends-ssl.md:570",
         "reference": "2612.14970v1",
-        "reading_sha256": "6e380028641c847e94e88ddd70d0d5a09740b53784235fb34ff8d02ec99a5aa2"
+        "reading_sha256": "facd86afa1de917f5847dee6c33d53781fcc1cbab1075334183a9b96ce45db36"
       },
       {
         "zh": "chapters/16_safety-watermarking-privacy.md:261",
@@ -45107,10 +45107,10 @@
         "reading_sha256": "9f2045807f9b798d24de25bb7fa012436673dd9f306f933824e1dab782c12cd3"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:363",
-        "en": "chapters_en/04_asr-translation-speaker.md:363",
+        "zh": "chapters/04_asr-translation-speaker.md:365",
+        "en": "chapters_en/04_asr-translation-speaker.md:365",
         "reference": "2612.19230v1",
-        "reading_sha256": "d1bbe0bf8e8e57033119cb06bd6868bd0dda4dd73a1ed6cedb41fa773ee8a714"
+        "reading_sha256": "1573cec4dbff97accde727c7a7a347d2f3e40aff8e37dc1a9c33c3d5912ddf29"
       },
       {
         "zh": "chapters/18_spatial-array-enhancement-bridge.md:529",
@@ -45155,10 +45155,10 @@
         "reading_sha256": "978dc926417f88b26d9f2b8ec6a42aaf0760149d7a21b5538a6e7dccc3f835bb"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:1222",
-        "en": "chapters_en/04_asr-translation-speaker.md:1222",
+        "zh": "chapters/04_asr-translation-speaker.md:1224",
+        "en": "chapters_en/04_asr-translation-speaker.md:1224",
         "reference": "2612.37240v1",
-        "reading_sha256": "aa1bb60141d7794e5d183766f4f080643beaabc7bd510921ea4184393344fe7b"
+        "reading_sha256": "3c6353cd35da847fca5126363c171978cb086d50c0fa1728a8e9949b4e7c0423"
       },
       {
         "zh": "chapters/09_full-duplex-dialogue.md:1061",
@@ -45167,10 +45167,10 @@
         "reading_sha256": "7f535c08c1243989f4dbc9912c4b49cb44dbde624b84f3e9ee2342dea37e3619"
       },
       {
-        "zh": "chapters/04_asr-translation-speaker.md:1222",
-        "en": "chapters_en/04_asr-translation-speaker.md:1222",
+        "zh": "chapters/04_asr-translation-speaker.md:1224",
+        "en": "chapters_en/04_asr-translation-speaker.md:1224",
         "reference": "2612.38649v1",
-        "reading_sha256": "3742022aace81759f89eefb97bf1cc23409aadc288b5f18bd4576bb363cc8f91"
+        "reading_sha256": "a9249948854604b9ab8e1b80a4ff5c4125b75ebdd346ad9e34172507766d1a96"
       }
     ],
     "catalog_readings": [
@@ -46552,9 +46552,9 @@
         "id": "E14-08",
         "document": "ch15",
         "reference": "2510.07978v1",
-        "reading_sha256": "737c76341ba380cc206957fc75584e1bbe42feb1ea11525abbdc2c755323a558",
+        "reading_sha256": "ca7ed8196b05673eb9e6eb0272db614a30ab0224d0547904b1e02c4b51634f0b",
         "text_sha256": {
-          "zh": "38624010b6be0ae9737da6f0bf968c187a4ddaec3a5c8ced78a09b702466f997",
+          "zh": "e82bd41b155ad71d272774ffb0d014365b33cbfddefaf68984567c6e973c708c",
           "en": "740ea0d8bc136a303edd749b4da17326828c1609930f85d96c5d8b3a24e3a9f3"
         }
       },
@@ -46662,9 +46662,9 @@
         "id": "gap-panel",
         "document": "ch10",
         "reference": "2502.15919v1",
-        "reading_sha256": "d298e500a9d37bde2a0495752d709e127d2a6e7e656ac5da54fa9a80e0c40e62",
+        "reading_sha256": "7428dc13910b5c52da931b57553d8614ca2bb748d5d6151dd20390948bb758d2",
         "text_sha256": {
-          "zh": "271d2a0325ef8e70038ce7d65ddc72f6205e8f2065c87a23bec01aa94c06ea50",
+          "zh": "b94a6ceff90affecad627151bfa8561a35bf3946a4bce3ce9766e08dedec1209",
           "en": "49a5025a8b51badb1bf5de66adcc523b38ef8875da99a09ff2fb35dc78b88d52"
         }
       },
@@ -47330,5 +47330,5 @@
       }
     ]
   },
-  "fingerprint_sha256": "8efe58c290276cc6efac399b60d7ce4611be2e37c032e51160c3941ecc2a3119"
+  "fingerprint_sha256": "f277e82c72bc78af764334e8000cbe1eb7be23f302fe133ba4d20d6461c054c4"
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="56562bbeee6b">
+<meta name="tutorial-source-digest" content="f52e7c006939">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -1114,7 +1114,7 @@ $$</p>
 <p><strong>失效边界</strong>：若非配对日志的正负样本比严重偏离 $\frac{\lambda_D n_D}{\lambda_U n_U} \in [1, 4/3]$ 而未同步重调 $\lambda_D / \lambda_U$，或忘记对基线 $z_0$ 施加停止梯度，KTO 训练会出现单边塌缩与发声失真。</p>
 </blockquote>
 <figure id="fig-157" class="book-figure"><a class="figure-original" href="../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png" title="点击查看原尺寸图"><img loading="lazy" alt="图157 DPO 音频时长缩放导致隐式奖励边界翻号陷阱对比 SimPO 长度不变边界与 KTO 损失厌恶曲线" src="../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png" /></a><figcaption>图157 DPO 音频时长缩放导致隐式奖励边界翻号陷阱对比 SimPO 长度不变边界与 KTO 损失厌恶曲线</figcaption></figure>
-<p><strong>三问读懂<a class="fig-ref" href="#fig-157">图 157</a></strong>：① <strong>左栏 <code>(a)</code> 曲线在哪一处越过零线进入危险区？</strong> 当胜出句相对落败句时长比超过 <code>1.227×</code> 后，原始 DPO 边距即跌破零线，到 <code>2.0×</code>（<code>E12-08</code>）更跌至 <code>-1.84</code>；② <strong>绿线 SimPO 为何保持水平直线？</strong> 长度归一化完全消去了序列步数因子，边距恒稳在 <code>+0.20</code>；③ <strong>右栏 <code>(b)</code> 如何体现前景理论损失厌恶？</strong> 在相同偏离幅度下，红线（负例 $\lambda_U = 1.33$）始终高于蓝线（正例 $\lambda_D = 1.0$），精确对应正例 <code>0.4626</code> 与负例 <code>0.5823</code> 的手算差值。</p>
+<p><strong>三问读懂<a class="fig-ref" href="#fig-157">图 157</a></strong>：① <strong>左栏 <code>(a)</code> 曲线在哪一处越过零线进入危险区？</strong> 红实线（未归一化总似然差）在时长比超过 <code>1.227×</code> 后跌破零线、至 <code>2.0×</code> 达 <code>-6.80</code>，而棕虚线（<code>E12-08</code> 含参考失配的 DPO 边距）在 <code>2.0×</code> 处亦深陷 <code>-1.84</code>；② <strong>绿线 SimPO 为何保持水平直线？</strong> 长度归一化完全消去了序列步数因子，边距恒稳在 <code>+0.20</code>；③ <strong>右栏 <code>(b)</code> 如何体现前景理论损失厌恶？</strong> 在相同偏离幅度下，红线（负例 $\lambda_U = 1.33$）始终高于蓝线（正例 $\lambda_D = 1.0$），精确对应正例 <code>0.4626</code> 与负例 <code>0.5823</code> 的手算差值。</p>
 <p><a id="omni-mini-8a"></a></p>
 <blockquote>
 <p><strong>Omni-Mini 零 GPU 贯通站 8a / 9（Day 12 · 防语音税文本回放膝点与离线 DPO 梯度）</strong>
@@ -1343,7 +1343,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="11_data-engineering-and-multimodal-pretraining.html">← 第 11 章 · 音频数据工程、数据集治理与多模态预训练</a><a href="13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>56562bbeee6b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>f52e7c006939</code></div>
     </footer>
   </main>
   </div>

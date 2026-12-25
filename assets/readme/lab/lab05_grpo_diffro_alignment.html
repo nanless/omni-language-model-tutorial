@@ -538,7 +538,7 @@ const Lab5 = (function () {
     return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
   }
 
-  // 1. GRPO Group Relative Advantages & Zero-Variance Collapse Law (Ch 13 Eq 13-5, 13-6)
+  // 1. GRPO Group Relative Advantages & Zero-Variance Collapse Law (Ch 13 Eq 13-3, 13-6)
   function computeGrpoGroup(G, p, sigmaR, forceCollapse) {
     const groupSize = Math.max(2, Math.min(16, Math.round(G)));
     const prob = Math.max(0.0, Math.min(1.0, Number(p)));
@@ -2293,12 +2293,12 @@ const Lab5 = (function () {
     // Math details drawer (safe DOM API)
     setRichParagraphs(document.getElementById("mathBody"), zh ? [
       [{ b: "• Tab 1 · 模拟自然度（式 13-7，E13-02）：" }, { code: "S = clip(2.65 + 1.85 R_pro + 0.50 (0.20 − WER), 1, 5)" }, "，WER 用小数表示。滑块联动 ", { code: "β_KL = 0.001 + 0.03 w_pro" }, "。"],
-      [{ b: "• Tab 2 · GRPO 组相对优势与坍塌律（式 13-5～13-6）：" }, { code: "Â_j = (r_j - μ_R) / (σ_R + δ)" }, "；二元奖励坍塌率 ", { code: "P_collapse(p, G) = p^G + (1 - p)^G" }, "，全对/全错时 ", { code: "σ_R = 0 ⇒ Â_j ≡ 0" }, "。"],
+      [{ b: "• Tab 2 · GRPO 组相对优势与坍塌律（式 13-3、13-6）：" }, { code: "Â_j = (r_j - μ_R) / (σ_R + δ)" }, "；二元奖励坍塌率 ", { code: "P_collapse(p, G) = p^G + (1 - p)^G" }, "，全对/全错时 ", { code: "σ_R = 0 ⇒ Â_j ≡ 0" }, "。"],
       [{ b: "• Tab 3 · GSPO 序列比率（式 13-8～13-9）：" }, { code: "s_i = exp(Σ_t ln r_{i,t} / L)" }, "。若各步对数比独立且标准差均为 σ，对数比均值的标准差为 σ/√L。取指数后，原比率的标准差之比需另算。"],
       [{ b: "• Tab 4 · DiffRO 纯软 vs 直通 ST Gumbel-Softmax（式 13-10～13-11，E13-04，图 57）：" }, "非线性冻结 MTR 损失 ", { code: "L(y) = ½‖yᵀE_MTR - e_tgt‖²" }, "；纯软前向用 ", { code: "y_soft" }, "，直通 ST 前向用离散 ", { code: "y_hard" }, "、反向沿 ", { code: "∂y_soft/∂z = (diag(y_soft) − y_soft y_softᵀ) / T_g" }, " 回传。", { code: "T_g=1.0" }, " 时纯软降噪 ", { code: "~5.2×" }, "、直通 ST 降噪 ", { code: "~1.4×" }, "。"]
     ] : [
       [{ b: "• Tab 1 · Simulated naturalness (Eq. 13-7, E13-02): " }, { code: "S = clip(2.65 + 1.85 R_pro + 0.50 (0.20 − WER), 1, 5)" }, " with WER as a fraction. The slider sets ", { code: "β_KL = 0.001 + 0.03 w_pro" }, "."],
-      [{ b: "• Tab 2 · GRPO Advantages & Collapse U-Wall (Eqs. 13-5–13-6): " }, { code: "Â_j = (r_j - μ_R)/(σ_R + δ)" }, "; for Bernoulli(p) rewards, ", { code: "P_collapse(p, G) = p^G + (1 - p)^G" }, "; identical ties force ", { code: "σ_R = 0 ⇒ Â_j ≡ 0" }, "."],
+      [{ b: "• Tab 2 · GRPO Advantages & Collapse U-Wall (Eqs. 13-3, 13-6): " }, { code: "Â_j = (r_j - μ_R)/(σ_R + δ)" }, "; for Bernoulli(p) rewards, ", { code: "P_collapse(p, G) = p^G + (1 - p)^G" }, "; identical ties force ", { code: "σ_R = 0 ⇒ Â_j ≡ 0" }, "."],
       [{ b: "• Tab 3 · GSPO sequence ratio (Eqs. 13-8–13-9): " }, { code: "s_i = exp(Σ_t ln r_{i,t} / L)" }, ". Independent log ratios with common SD σ give the mean log ratio SD σ/√L. Compute the SDs of the exponentiated ratios separately."],
       [{ b: "• Tab 4 · DiffRO Pure-Soft vs. Straight-Through Gumbel-Softmax (Eqs. 13-10–13-11, E13-04, Fig. 57): " }, "Under nonlinear frozen MTR loss ", { code: "L(y) = ½‖yᵀE_MTR - e_tgt‖²" }, ", Pure-Soft uses ", { code: "y_soft" }, " forward (~5.2× var reduction at ", { code: "T_g=1.0" }, ") while true ST uses discrete ", { code: "y_hard" }, " forward + soft Jacobian backward (~1.4× var reduction, high cosine alignment)."]
     ]);

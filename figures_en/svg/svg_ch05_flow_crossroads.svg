@@ -71,7 +71,7 @@
   <circle cx="80" cy="264.96" r="4.5" fill="#14191F" stroke="#FFFFFF" stroke-width="1.2" />
   <circle cx="533" cy="165.6" r="5" fill="#0F6A73" stroke="#FFFFFF" stroke-width="1.2" />
   <circle cx="533" cy="386.4" r="5" fill="#B45309" stroke="#FFFFFF" stroke-width="1.2" />
-  <text x="86" y="246.96" font-size="9.2" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Start (0, 0.2)</text>
+  <text x="86" y="316.96" font-size="9.2" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Start (0, 0.2)</text>
   <text x="525" y="153.6" font-size="9.2" fill="#0A4C53" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Conditional line → x_1 = +2</text>
   <text x="525" y="400.4" font-size="9.2" fill="#803905" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Conditional line → x_1 = −2</text>
   <rect x="316.5" y="248.12" width="178" height="40" fill="#F0EEF9" rx="5" stroke="#BEB5E0" stroke-width="1.1" />
@@ -111,11 +111,11 @@
   <line x1="651" y1="390" x2="651" y2="154" stroke="#4E5A67" stroke-width="1.3" marker-end="url(#arrow-ink)" />
   <text x="1078" y="405" font-size="9.2" fill="#0A4C53" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Text Intelligibility Δv_txt →</text>
   <text x="661" y="156" font-size="9.2" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">↑ Timbre / Accent Similarity Δv_spk</text>
-  <rect x="966" y="148" width="118" height="62" fill="#FCECEB" rx="6" stroke="#B42318" stroke-width="1.2" stroke-dasharray="4,3" />
-  <text x="1025" y="168" font-size="8.8" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Single-CFG Overshoot</text>
-  <text x="1025" y="188" font-size="8.4" fill="#821810" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Over-accent / clipping</text>
-  <line x1="689" y1="360" x2="1033.5" y2="162" stroke="#E9A9A4" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-red)" />
-  <text x="813" y="176" font-size="8.8" fill="#821810" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Coupled single-CFG line</text>
+  <rect x="972" y="146" width="114" height="60" fill="#FCECEB" rx="6" stroke="#B42318" stroke-width="1.2" stroke-dasharray="4,3" />
+  <text x="1029" y="166" font-size="8.6" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Single-CFG Overshoot</text>
+  <text x="1029" y="186" font-size="8.2" fill="#821810" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Over-accent / clipping</text>
+  <line x1="689" y1="360" x2="964.6" y2="173.44" stroke="#E9A9A4" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-red)" />
+  <text x="839" y="180" font-size="8.8" fill="#821810" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Coupled single-CFG line</text>
   <line x1="689" y1="360" x2="795" y2="344" stroke="#0F6A73" stroke-width="2" marker-end="url(#arrow-teal)" />
   <line x1="795" y1="344" x2="819" y2="272" stroke="#5B4B9A" stroke-width="2" marker-end="url(#arrow-indigo)" />
   <line x1="795" y1="344" x2="867.08" y2="333.12" stroke="#0F6A73" stroke-width="2.8" marker-end="url(#arrow-teal)" />

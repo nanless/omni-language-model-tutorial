@@ -477,29 +477,134 @@
     Psi: "\u03a8", Omega: "\u03a9",
     times: "\u00d7", cdot: "\u00b7", pm: "\u00b1", mp: "\u2213", div: "\u00f7",
     to: "\u2192", rightarrow: "\u2192", leftarrow: "\u2190", leftrightarrow: "\u2194",
-    Rightarrow: "\u21d2", Leftrightarrow: "\u21d4", mapsto: "\u21a6",
-    approx: "\u2248", equiv: "\u2261", sim: "\u223c", simeq: "\u2243",
+    longrightarrow: "\u2192", xrightarrow: "\u2192",
+    Rightarrow: "\u21d2", implies: "\u21d2", Longrightarrow: "\u21d2",
+    Leftrightarrow: "\u21d4", iff: "\u21d4", Longleftrightarrow: "\u21d4", mapsto: "\u21a6",
+    approx: "\u2248", equiv: "\u2261", sim: "\u223c", simeq: "\u2243", triangleq: "\u225c",
     neq: "\u2260", ne: "\u2260", le: "\u2264", leq: "\u2264", ge: "\u2265", geq: "\u2265",
-    ll: "\u226a", gg: "\u226b", infty: "\u221e", partial: "\u2202", nabla: "\u2207",
+    lt: "<", gt: ">", ll: "\u226a", gg: "\u226b",
+    prec: "\u227a", succ: "\u227b", preceq: "\u227c", succeq: "\u227d",
+    infty: "\u221e", partial: "\u2202", nabla: "\u2207",
     sum: "\u2211", prod: "\u220f", int: "\u222b", in: "\u2208", notin: "\u2209",
-    subset: "\u2282", subseteq: "\u2286", cup: "\u222a", cap: "\u2229",
+    subset: "\u2282", subseteq: "\u2286", subsetneq: "\u228a", cup: "\u222a", bigcup: "\u22c3", cap: "\u2229",
     forall: "\u2200", exists: "\u2203", propto: "\u221d",
+    wedge: "\u2227", land: "\u2227", vee: "\u2228", lor: "\u2228", neg: "\u00ac", models: "\u22a8",
     dots: "\u2026", ldots: "\u2026", cdots: "\u22ef", ell: "\u2113",
+    varnothing: "\u2205", emptyset: "\u2205",
     uparrow: "\u2191", downarrow: "\u2193",
-    quad: " ", qquad: " ", Vert: "\u2016"
+    quad: " ", qquad: " ",
+    top: "\u1d40", circ: "\u00b0", perp: "\u22a5", odot: "\u2299", oplus: "\u2295", star: "*", angle: "\u2220",
+    langle: "\u27e8", rangle: "\u27e9",
+    Vert: "\u2016", lVert: "\u2016", rVert: "\u2016", parallel: "\u2016",
+    lvert: "|", rvert: "|", vert: "|", mid: "|", middle: "", colon: ":",
+    lfloor: "\u230a", rfloor: "\u230b", lceil: "\u2308", rceil: "\u2309"
   };
+
+  function readBalancedBrace(str, pos) {
+    var n = str.length;
+    while (pos < n && /\s/.test(str.charAt(pos))) {
+      pos += 1;
+    }
+    if (pos >= n || str.charAt(pos) !== "{") {
+      return null;
+    }
+    var depth = 0;
+    var start = pos + 1;
+    for (var i = pos; i < n; i++) {
+      var ch = str.charAt(i);
+      if (ch === "\\" && i + 1 < n) {
+        i += 1;
+        continue;
+      }
+      if (ch === "{") {
+        depth += 1;
+      } else if (ch === "}") {
+        depth -= 1;
+        if (depth === 0) {
+          return { body: str.slice(start, i), next: i + 1 };
+        }
+      }
+    }
+    return null;
+  }
+
+  function replaceBalancedFracs(str) {
+    var out = "";
+    var i = 0;
+    var n = str.length;
+    var headRe = /^\\(?:d|t)?frac(?![A-Za-z])/;
+    while (i < n) {
+      if (str.charAt(i) === "\\") {
+        var m = headRe.exec(str.slice(i));
+        if (m) {
+          var numRes = readBalancedBrace(str, i + m[0].length);
+          if (numRes) {
+            var denRes = readBalancedBrace(str, numRes.next);
+            if (denRes) {
+              out += "(" + replaceBalancedFracs(numRes.body) + ")/(" + replaceBalancedFracs(denRes.body) + ")";
+              i = denRes.next;
+              continue;
+            }
+          }
+          i += m[0].length;
+          continue;
+        }
+      }
+      out += str.charAt(i);
+      i += 1;
+    }
+    return out;
+  }
+
+  function replaceBalancedSqrt(str) {
+    var out = "";
+    var i = 0;
+    var n = str.length;
+    var headRe = /^\\sqrt(?:\[[^\]]*\])?(?![A-Za-z])/;
+    while (i < n) {
+      if (str.charAt(i) === "\\") {
+        var m = headRe.exec(str.slice(i));
+        if (m) {
+          var argRes = readBalancedBrace(str, i + m[0].length);
+          if (argRes) {
+            out += "\u221a(" + replaceBalancedSqrt(argRes.body) + ")";
+            i = argRes.next;
+            continue;
+          }
+          i += m[0].length;
+          continue;
+        }
+      }
+      out += str.charAt(i);
+      i += 1;
+    }
+    return out;
+  }
 
   function flattenTexMath(inner) {
     var s = String(inner || "");
-    s = s.replace(/\\(?:left|right|bigl|bigr|Bigl|Bigr|big|Big|displaystyle)\b/g, "");
+    s = s.replace(/\\tag\*?\s*\{[^{}]*\}/g, "");
+    s = s.replace(/\\begin\{bmatrix\}/g, "[").replace(/\\end\{bmatrix\}/g, "]");
+    s = s.replace(/\\begin\{pmatrix\}/g, "(").replace(/\\end\{pmatrix\}/g, ")");
+    s = s.replace(/\\begin\{vmatrix\}/g, "|").replace(/\\end\{vmatrix\}/g, "|");
+    s = s.replace(/\\begin\{[A-Za-z*]+\}(?:\{[^}]*\})?(?:\[[^\]]*\])?/g, " ");
+    s = s.replace(/\\end\{[A-Za-z*]+\}/g, " ");
+    s = s.replace(/\\\\(?:\s*\[[^\]]*\])?/g, "; ");
+    s = s.replace(/(^|[^A-Za-z])&(?![A-Za-z]*;)/g, "$1 ");
+    s = s.replace(/(\\[A-Za-z]+)(?=\\)/g, "$1 ");
+    s = s.replace(/\\(?:left|right|bigl|bigr|Bigl|Bigr|biggl|biggr|Biggl|Biggr|bigg|Bigg|big|Big|middle|displaystyle)\b/g, "");
     s = s.replace(/\\(?:,|;|:|!|\s)/g, " ");
     s = s.replace(/\\%/g, "%").replace(/\\\|/g, "\u2016").replace(/\\\{/g, "{").replace(/\\\}/g, "}");
-    for (var pass = 0; pass < 3; pass++) {
-      s = s.replace(/\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, "($1)/($2)");
-      s = s.replace(/\\(?:mathrm|text|textbf|textit|mathbf|boldsymbol|mathit|mathcal|mathbb|mathsf|mathtt|operatorname|hat|bar|tilde|vec|overline|underline)\s*\{([^{}]*)\}/g, "$1");
-      s = s.replace(/\\sqrt\s*\{([^{}]+)\}/g, "\u221a($1)");
+    for (var pass = 0; pass < 4; pass++) {
+      s = s.replace(/\\(?:mathrm|text|textbf|textit|mathbf|boldsymbol|mathit|mathcal|mathbb|mathsf|mathtt|mathfrak|mathscr|operatorname|widehat|widetilde|hat|bar|tilde|vec|dot|ddot|overline|underline|underbrace|mathrel)\s*\{([^{}]*)\}/g, "$1");
+      s = replaceBalancedSqrt(s);
     }
-    s = s.replace(/\\(?:mathrm|text|textbf|textit|mathbf|boldsymbol|mathit|mathcal|mathbb|mathsf|mathtt|operatorname|hat|bar|tilde|vec|overline|underline)\s*\{/g, "");
+    s = replaceBalancedFracs(s);
+    for (var pass2 = 0; pass2 < 2; pass2++) {
+      s = s.replace(/\\(?:mathrm|text|textbf|textit|mathbf|boldsymbol|mathit|mathcal|mathbb|mathsf|mathtt|mathfrak|mathscr|operatorname|widehat|widetilde|hat|bar|tilde|vec|dot|ddot|overline|underline|underbrace|mathrel)\s*\{([^{}]*)\}/g, "$1");
+      s = replaceBalancedSqrt(s);
+    }
+    s = s.replace(/\\(?:mathrm|text|textbf|textit|mathbf|boldsymbol|mathit|mathcal|mathbb|mathsf|mathtt|mathfrak|mathscr|operatorname|widehat|widetilde|hat|bar|tilde|vec|dot|ddot|overline|underline|underbrace|mathrel)\s*\{/g, "");
     s = s.replace(/\\([A-Za-z]+)/g, function (_m, cmd) {
       if (Object.prototype.hasOwnProperty.call(LATEX_SYMBOL_MAP, cmd)) {
         return LATEX_SYMBOL_MAP[cmd];
@@ -510,10 +615,13 @@
       return m.charAt(0) + body;
     });
     s = s.replace(/[{}]/g, "");
+    s = s.replace(/\^\s*\u1d40/g, "\u1d40");
+    s = s.replace(/\^\s*\u00b0/g, "\u00b0");
+    s = s.replace(/\s*;\s*(?=[\]\)])/g, "").replace(/,\s*;\s*/g, "; ").replace(/\[\s+/g, "[").replace(/\s+\]/g, "]");
     return s.replace(/\s+/g, " ").trim();
   }
 
-  var CURRENCY_TOKEN_RE = /(^|[^\\])(\$[0-9]+(?:[.,][0-9]+)*(?:\s*(?:\/(?:(?:1M|1K|M|K|min|hr|sec|mo|yr|day|token|tokens|tok|char|chars|req|call|GB|MB)\b|[\u66f2\u6b21\u5206\u6708\u5e74\u5343\u4e07]|\u5206\u949f|\u5c0f\u65f6|\u767e\u4e07)|USD|CNY|RMB|ARR|[kKMB](?![A-Za-z_])|\u4e07|\u4ebf|\u7f8e\u5143|\u5143|\u6bcf))?)(?![0-9A-Za-z_\\^{\u0370-\u03ff\u2200-\u22ff$]|[.,][0-9]|\/(?!\$|\s)|\s*[\\+\-*=<>\u2264\u2265\u2260\u2248\u00d7\u00b7]|\s+\/\s+(?!\$|1[MK]\b|min\b|hr\b|mo\b|yr\b|token|\u6bcf|\u767e\u4e07)[0-9A-Za-z\\])/g;
+  var CURRENCY_TOKEN_RE = /(^|[^\\])(\$[0-9]+(?:[.,][0-9]+)*(?:[kKMB](?![A-Za-z_(])(?:\s*(?:USD|CNY|RMB|ARR))?|\s*(?:\/(?:(?:1[Mm]|1[Kk]|M|K|k|min|hr|sec|mo|yr|day|token|tokens|tok|char|chars|req|call|GB|MB)\b|[\u66f2\u6b21\u5206\u6708\u5e74\u5343\u4e07]|\u5206\u949f|\u5c0f\u65f6|\u767e\u4e07)|USD|CNY|RMB|ARR|\u4e07|\u4ebf|\u7f8e\u5143|\u5143|\u6bcf))?)(?![0-9A-Za-z_\\^{\u0370-\u03ff\u2200-\u22ff$]|[.,:][0-9]|\/(?!\$|\s)|\s*[\\+\-*=<>\u2264\u2265\u2260\u2248\u00d7\u00b7]|\s+\/\s+(?!\$|1[MmKk]\b|min\b|hr\b|mo\b|yr\b|token|\u6bcf|\u767e\u4e07)[0-9A-Za-z\\]|\s*\/\s*\(|\s+[A-Z](?:[_^\s\u00d7(]|$)|[A-Z]\(|\s+[a-z][_^])/g;
 
   function cleanLatexForDisplay(raw) {
     if (raw === null || raw === undefined) {
@@ -539,16 +647,17 @@
       protectedCurrencies.push(tok);
       return lead + "\uE000CUR" + idx + "\uE001";
     });
-    s = s.replace(/\$(?!\s)([^$\n]{1,180}?)(?!\s)\$/g, function (_full, inner) {
-      return flattenTexMath(inner);
+    s = s.replace(/(^|[^\\])\$(?!\s)([^$\n]{0,359}[^\s$\\])\$/g, function (_full, lead, inner) {
+      return lead + flattenTexMath(inner);
     });
-    if (/\\(?:mathrm|text|mathbf|boldsymbol|frac|sigma|alpha|beta|gamma|delta|Delta|eta|theta|lambda|mu|pi|omega|times|cdot|to|approx|le|leq|ge|geq|neq|sum|sqrt|left|right|uparrow|downarrow|%|,|\s)/i.test(s)) {
+    if (/\\(?:begin|end|tag|mathrm|text|mathbf|boldsymbol|frac|dfrac|tfrac|sigma|alpha|beta|gamma|delta|Delta|eta|theta|lambda|mu|pi|omega|top|langle|rangle|lVert|rVert|lvert|rvert|lfloor|rfloor|lceil|rceil|odot|middle|mid|varnothing|emptyset|times|cdot|to|approx|le|leq|ge|geq|neq|sum|sqrt|log|ln|exp|sin|cos|tan|left|right|uparrow|downarrow|%|,|\s)/.test(s)) {
       s = flattenTexMath(s);
     }
-    /* Strip dangling math delimiters (including orphan $ before math fractions like $1/eta_sem or $1/sqrt(d_k)) */
-    s = s.replace(/\$(?=[\\A-Za-z_^{\u0370-\u03ff\u2200-\u22ff])/g, "");
+    /* Strip dangling math delimiters (including orphan $ before math fractions, parens, brackets, or trailing = $) */
+    s = s.replace(/\$(?=[\\A-Za-z_^{(\[\u0370-\u03ff\u2200-\u22ff])/g, "");
     s = s.replace(/\$(?=[0-9][0-9.,]*\/[\\A-Za-z\u0370-\u03ff\u2200-\u22ff0-9])/g, "");
     s = s.replace(/([A-Za-z0-9)\u0370-\u03ff\u2200-\u22ff])\$/g, "$1");
+    s = s.replace(/([=<>\u2264\u2265\u2260\u2248])\s*\$(?=\s|$)/g, "$1");
     s = s.replace(/\\[A-Za-z]{0,16}\s*(?:\.{3}|\u2026)?$/g, "");
     if (protectedCurrencies.length) {
       s = s.replace(/\uE000CUR(\d+)\uE001/g, function (_m, idxStr) {
@@ -954,10 +1063,36 @@
     }
   }
 
+  function getLoadedKindTotal(kindKey) {
+    var idx = loadedIndex || (root.OMNI_SITE_SEARCH_INDEX && Array.isArray(root.OMNI_SITE_SEARCH_INDEX.entries) ? root.OMNI_SITE_SEARCH_INDEX : null);
+    if (!idx || kindKey === "all") {
+      return -1;
+    }
+    if (idx.counts && typeof idx.counts[kindKey] === "number") {
+      return idx.counts[kindKey];
+    }
+    if (Array.isArray(idx.entries)) {
+      var total = 0;
+      for (var j = 0; j < idx.entries.length; j++) {
+        if (idx.entries[j] && idx.entries[j].kind === kindKey) {
+          total += 1;
+        }
+      }
+      return total;
+    }
+    return -1;
+  }
+
   function renderFilterChips(counts) {
     clearNode(dom.chips);
+    if (activeKind !== "all" && getLoadedKindTotal(activeKind) === 0) {
+      activeKind = "all";
+    }
     for (var i = 0; i < FILTER_KINDS.length; i++) {
       (function (kindInfo) {
+        if (kindInfo.key !== "all" && getLoadedKindTotal(kindInfo.key) === 0) {
+          return;
+        }
         var btn = doc.createElement("button");
         btn.type = "button";
         btn.className = "omni-search-chip" + (activeKind === kindInfo.key ? " is-active" : "");

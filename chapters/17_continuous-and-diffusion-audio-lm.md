@@ -446,11 +446,11 @@ $$\mathcal{L}_{\mathrm{MDM}}(\theta) = -\mathbb{E}_{\tau_{\mathrm{mask}} \sim \m
 
 > **独立全屏版**：[微模拟器 Sim-14：吸收态掩码并行解蔽、1/τ 考分拉平与 σ-VAE 双级带检核台](../assets/readme/lab/sim14_masked_diffusion_lm.html)（零安装离线运行）。
 
-**反向并行解蔽与置信度/负熵重掩码（ReMDM，`arXiv:2503.00307`）**。推理从全掩码画布 $\mathbf{x}_1$ 出发，划分 $S$ 步退火网格 $1 = \tau_{\mathrm{mask},0} > \dots > \tau_{\mathrm{mask},S} = 0$。在第 $s$ 步中，双向主干 1 次前向输出全部当前掩码位 $\mathcal{M}_s$ 的后验，按最高置信度 $c_i = p_\theta(\hat{x}_i \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})$ 或负香农熵打分排序，仅锁定得分最高的 $K_s$ 个位置，其余位置留待下轮（ReMDM 还允许对低置信已解蔽位重新掩码纠错）：
+**反向并行解蔽与置信度/负熵重掩码（ReMDM，`arXiv:2503.00307`）**。推理从全掩码画布 $\mathbf{x}_1$ 出发，划分 $S$ 步退火网格 $1 = \tau_{\mathrm{mask},0} > \dots > \tau_{\mathrm{mask},S} = 0$。在第 $s$ 步中，双向主干 1 次前向输出全部当前掩码位 $\mathcal{M}_s$ 的后验，按最高置信度 $c_i = p_\theta(\hat{x}_i \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{mask},s-1}})$ 或负香农熵打分排序，仅锁定得分最高的 $K_s$ 个位置，其余位置留待下轮（ReMDM 还允许对低置信已解蔽位重新掩码纠错）：
 
-$$H_i = -\sum_{v \in \mathcal{V}} p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})\ln p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}}), \qquad \mathrm{Score}_i^{\mathrm{ent}} = -H_i \tag{17-15}$$
+$$H_i = -\sum_{v \in \mathcal{V}} p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{mask},s-1}})\ln p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{mask},s-1}}), \qquad \mathrm{Score}_i^{\mathrm{ent}} = -H_i \tag{17-15}$$
 
-其中 $H_i$ 为第 $i$ 掩码位（在当前轮掩码时刻 $\tau_{\mathrm{src}}$、剩余掩码集 $\mathcal{M}_s$ 中，本轮计划揭开 $K_s$ 位）预测分布的香农熵（单位 `nats`），$\mathrm{Score}_i^{\mathrm{ent}}$ 越高表示预测越笃定。以二词候选为例，笃定位 `(0.90, 0.10)` 的熵为 $-0.90\ln 0.90 - 0.10\ln 0.10 \approx \mathbf{0.3251\ \mathrm{nats}}$（得分 `-0.3251`），犹豫位 `(0.50, 0.50)` 的熵为 $\ln 2 \approx \mathbf{0.6931\ \mathrm{nats}}$（得分 `-0.6931`），前者自动优先解锁。
+其中 $H_i$ 为第 $i$ 掩码位（在当前轮掩码时刻 $\tau_{\mathrm{mask},s-1}$、剩余掩码集 $\mathcal{M}_s$ 中，本轮计划揭开 $K_s$ 位）预测分布的香农熵（单位 `nats`），$\mathrm{Score}_i^{\mathrm{ent}}$ 越高表示预测越笃定。以二词候选为例，笃定位 `(0.90, 0.10)` 的熵为 $-0.90\ln 0.90 - 0.10\ln 0.10 \approx \mathbf{0.3251\ \mathrm{nats}}$（得分 `-0.3251`），犹豫位 `(0.50, 0.50)` 的熵为 $\ln 2 \approx \mathbf{0.6931\ \mathrm{nats}}$（得分 `-0.6931`），前者自动优先解锁。
 
 为什么同时揭开太多空位会产生听感上的拼缝跳帧？好比相邻两个空位 `[M][M]` 的合理答案要么是“下雨”、要么是“刮风”；如果两格各自独立盲猜，第一格选了“下”、第二格选了“风”，就会拼出不合逻辑的“下风”。在信息论里，同时解蔽子集 $\mathcal{U}$ 用条件独立边缘积近似联合分布所付出的精确 KL 失配，正好等于两空之间的捆绑紧密度——条件总相关 $\sum_{i\in\mathcal{U}}H(X_i\mid\mathbf{x}_{\bar{\mathcal{U}}}) - H(\mathbf{x}_{\mathcal{U}}\mid\mathbf{x}_{\bar{\mathcal{U}}})$；优先锁定最笃定的低熵锚点，就能把并行盲猜的拼缝误差压到最低。
 
@@ -597,7 +597,7 @@ $$\begin{aligned}
 | $\tau'_{\mathrm{mask},k},\ \mathbf{1}-\mathbf{u}_k$ | 调控 | 互补对偶时间与互补掩码随机数（一轻一重互补覆盖） | 仅当成对相关 $\rho < 0$ 时获得净降噪收益 |
 | $\rho,\ \mathrm{Var}(\tilde{\mathcal{B}})$ | 目标 | 对偶搭档相关系数与配对后的总方差（缩小为独立采样 $(1+\rho)$ 倍） | `E17-13` 实测 $\rho = -0.4769$ |
 
-> **30 秒代入验算**：先看理想线性跷跷板 $X(\tau_{\mathrm{mask}})=1-\tau_{\mathrm{mask}}$：均匀分布 $\mathcal{U}[0,1]$ 单次方差为 `1/12`，两次独立抽样求平均的方差减半为 `1/24 ≈ 0.0417`，而对偶配对 $\frac{1}{2}[(1-\tau)+\tau]\equiv 0.5$ 直接把方差压成 `0`。下表汇总 `E17-13` 在固定 `8` 次前向预算下三种策略的实测方差与琴生偏差：
+> **30 秒代入验算**：先看理想线性跷跷板 $X(\tau_{\mathrm{mask}})=1-\tau_{\mathrm{mask}}$：均匀分布 $\mathcal{U}[0,1]$ 单次方差为 `1/12`，两次独立抽样求平均的方差减半为 `1/24 ≈ 0.0417`，而对偶配对 $\frac{1}{2}[(1-\tau_{\mathrm{mask}})+\tau_{\mathrm{mask}}]\equiv 0.5$ 直接把方差压成 `0`。下表汇总 `E17-13` 在固定 `8` 次前向预算下三种策略的实测方差与琴生偏差：
 >
 > | 采样策略（固定 $N_{\mathrm{mc}}=8$） | 前向分配 | 成对相关 $\rho$ | ELBO 估计方差 | 降噪倍率 | DPO 琴生偏差 |
 > |---|---|---:|---:|---:|---:|

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="290e0f1f4f64">
+<meta name="tutorial-source-digest" content="d3ef1df95c06">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -1127,7 +1127,7 @@ $$</p>
 </table></div>
 <blockquote>
 <ul>
-<li><strong>(2) Strict causality &amp; tail flushing</strong>: At $T'=500$ with causal $k=5, r=4, p_L=4, p_R=0$, <a class="eq-ref" href="#eq-2-12">Eq. (2-12)</a> gives $T_a = \lfloor(500+4-5)/4\rfloor + 1 = \mathbf{125}$ tokens. For $T'=100$, output length is <code>25</code> steps and injecting <code>+10.0</code> at $t\ge 41$ produces exact <strong><code>0.0</code></strong> drift across steps <code>0–10</code>. Because step 24 stops at input index <code>96</code> rather than the final index <code>99</code>, setting <code>flush_tail=True</code> right-pads $(1 - T') \bmod r = 1$ zero to align a final step onto index <code>100</code> (<code>1 - T'</code> comes from aligning the last index $T'-1$ modulo $r$), yielding <code>26</code> steps. Audio features need not enter only at Layer 0 either: a <a href="https://arxiv.org/html/2612.14970v1">mid-layer speech alignment study</a> used ridge regression to project speech into intermediate frozen LLM layers, though optimal injection depth must be measured per backbone.</li>
+<li><strong>(2) Strict causality &amp; tail flushing</strong>: At $T'=500$ with causal $k=5, r=4, p_L=4, p_R=0$, <a class="eq-ref" href="#eq-2-12">Eq. (2-12)</a> gives $T_a = \lfloor(500+4-5)/4\rfloor + 1 = \mathbf{125}$ tokens. For $T'=100$, output length is <code>25</code> steps and injecting <code>+10.0</code> at $t\ge 41$ produces exact <strong><code>0.0</code></strong> drift across steps <code>0–10</code>. Because step 24 stops at input index <code>96</code> rather than the final index <code>99</code>, setting <code>flush_tail=True</code> right-pads $(1 - T') \bmod r = 1$ zero so a final step 25 spans raw indices <code>96–99</code> plus the trailing pad at <code>100</code> (where <code>1 - T'</code> comes from aligning the last index $T'-1$ modulo $r$), yielding <code>26</code> steps. Audio features need not enter only at Layer 0 either: a <a href="https://arxiv.org/html/2612.14970v1">mid-layer speech alignment study</a> used ridge regression to project speech into intermediate frozen LLM layers, though optimal injection depth must be measured per backbone.</li>
 </ul>
 <p><strong>Failure Boundary</strong>: Hard frame-stacking splits brief consonants that straddle group boundaries; during chunked streaming, a causal strided Conv1D must persist a $(k-1)$-frame ring buffer and global stride phase across chunks, or independent chunk calls reset phase and inject seam artifacts.</p>
 </blockquote>
@@ -1714,7 +1714,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="01_problem-definition.html">← Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>290e0f1f4f64</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d3ef1df95c06</code></div>
     </footer>
   </main>
   </div>

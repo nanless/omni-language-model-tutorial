@@ -362,7 +362,7 @@ Why bend the mapping with **$\gamma = 1.5$** instead of a straight line ($\gamma
 | Pause Case ($p_{\mathrm{sem}}, p_{\mathrm{pros}}$) | Composite $p_{\mathrm{eot}}$ | Curved Factor $(1-p_{\mathrm{eot}})^{1.5}$ | Adaptive Window $\tau_{\mathrm{end}}$ & Action |
 |---|---|---|---|
 | **Complete question** (`0.90, 0.85`, `320 ms` silence) | `0.8825` | `0.1175^1.5 = 0.04028` | `180 + 1020×0.04028 =` **`221.08 ms`** $\to$ commits at `320 ms` |
-| **Mid-clause hesitation** (`0.15, 0.20`, `420 ms` silence) | `0.1675` | `0.8325^1.5 = 0.75959` | `180 + 1020×0.75959 =` **`954.78 ms`** $\to$ holds quietly |
+| **Mid-clause hesitation** (`0.15, 0.20`, `420 ms` silence) | `0.1675` | `0.8325^1.5 = 0.759585` | `180 + 1020×0.759585 =` **`954.78 ms`** $\to$ holds quietly |
 
 Across `400` simulated turns in `E09-03` (mean silence `460 ms` complete vs. `410 ms` hesitant), a fixed `400 ms` timer scores only **`AUC = 0.5895`** (`AUC` = Area Under the ROC Curve, where `1.0` is perfect separation and `0.5` is random guessing) with `59.5%` false cutoffs. Adaptive EOT climbs to **`AUC = 0.9918`** and **`3.0%`** false cutoffs, averaging `269.69 ms` configured timeout across all `200` complete turns (`261.19 ms` on the `182` triggered turns).
 

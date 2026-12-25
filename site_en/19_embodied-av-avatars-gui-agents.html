@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="290e0f1f4f64">
+<meta name="tutorial-source-digest" content="d3ef1df95c06">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -1534,7 +1534,7 @@ $$</p>
 <p>In a <code>25 FPS</code> (<code>40 ms/frame</code>) gateway with $\pi_0 = 0.05$, $\theta_{\mathrm{hold}} = 3.5$, inactive channels stay at <code>0.05</code>. Frame 5 has $p_g=0.42$; frame 6 has $p_g=0.68, p_v=0.35$; verbal stop hits $p_s=0.48$ at frame 13 and $p_s=0.88$ at frame 14. Compute both trigger times via <a class="eq-ref" href="#eq-19-21">Eq. (19-21)</a> and travel saved at <code>0.35 m/s</code>.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
-<p>Prior log-odds $\ln(0.05/0.95) \approx -2.9444$. Multimodal frame 5 (<code>200 ms</code>): $\mathrm{LLR} = \ln(0.42/0.58) + 2.9444 = 2.6216 \lt  3.5$; frame 6 (<strong><code>240.0 ms</code></strong>): $\mathrm{LLR} = 3.6982 + 2.3254 = \mathbf{6.0236} \ge 3.5$ triggers immediately. Verbal-only frame 13 (<code>2.8644 &lt; 3.5</code>) waits until frame 14 (<strong><code>560.0 ms</code></strong>, <code>4.9368 &gt;= 3.5</code>). Multimodal saves <strong><code>320.0 ms</code></strong> and $0.35\times 0.320 = \mathbf{11.20\ \mathrm{cm}}$ of arm travel.</p>
+<p>Prior log-odds $\ln(0.05/0.95) \approx -2.9444$. Multimodal frame 5 (<code>200 ms</code>): $\mathrm{LLR} = \ln(0.42/0.58) - \ln(0.05/0.95) \approx 2.6217 \lt  3.5$; frame 6 (<strong><code>240.0 ms</code></strong>): $\mathrm{LLR} = 3.6982 + 2.3254 = \mathbf{6.0236} \ge 3.5$ triggers immediately. Verbal-only frame 13 (<code>2.8644 &lt; 3.5</code>) waits until frame 14 (<strong><code>560.0 ms</code></strong>, <code>4.9369 &gt;= 3.5</code>). Multimodal saves <strong><code>320.0 ms</code></strong> and $0.35\times 0.320 = \mathbf{11.20\ \mathrm{cm}}$ of arm travel.</p>
 </details>
 <p><a id="e19-12"></a></p>
 <h4 id="e19-12-heading">E19-12: <code>[Warm-Up · Hand]</code> Smart-Glasses 770 mWh Edge–Cloud Power and Thermal Runtime Budget</h4>
@@ -1556,7 +1556,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="18_spatial-array-enhancement-bridge.html">← Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>290e0f1f4f64</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d3ef1df95c06</code></div>
     </footer>
   </main>
   </div>

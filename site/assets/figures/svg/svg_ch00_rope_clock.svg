@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 673" width="1140" height="673" role="img" aria-label="1D RoPE 二维钟表指针旋转与相对夹角不变直觉（Ch00 §0.2.5）">
   <title>1D RoPE 二维钟表指针旋转与相对夹角不变直觉（Ch00 §0.2.5）</title>
-  <desc>将偶数维 d_h 拆为 d_h/2 个二维时钟平面：整体平移 100 帧仅同步拨转整张表盘，q 与 k 的相对夹角 Δφ = (n−m)θ_i 与点积严格不变</desc>
+  <desc>将偶数维 d_h 拆为 d_h/2 个二维时钟平面：整体平移 100 帧仅同步拨转整张表盘，相对夹角 φ = φ_0 + (n−m)θ_i 与点积严格不变</desc>
   <defs>
     <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
     <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
@@ -15,87 +15,87 @@
   <rect x="0.75" y="0.75" width="1138.5" height="671.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
   <rect x="22" y="16" width="5" height="42" fill="#0F6A73" rx="2"/>
   <text x="36" y="27" font-size="16.2" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif">1D RoPE 二维钟表指针旋转与相对夹角不变直觉（Ch00 §0.2.5）</text>
-  <text x="36" y="50" font-size="11.2" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">将偶数维 d_h 拆为 d_h/2 个二维时钟平面：整体平移 100 帧仅同步拨转整张表盘，q 与 k 的相对夹角 Δφ = (n−m)θ_i 与点积严格不变</text>
+  <text x="36" y="50" font-size="11.2" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">将偶数维 d_h 拆为 d_h/2 个二维时钟平面：整体平移 100 帧仅同步拨转整张表盘，相对夹角 φ = φ_0 + (n−m)θ_i 与点积严格不变</text>
   <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1"/>
   <rect x="22" y="80" width="539" height="342" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35"/>
   <rect x="23" y="81" width="537" height="30" fill="#0F6A73" rx="6"/>
   <rect x="23" y="104" width="537" height="7" fill="#0F6A73"/>
   <text x="291.5" y="96" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">(a) 句首局部窗：(m = 2, n = 3) — 指针位于第一象限</text>
-  <circle cx="190" cy="252" r="96" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.4"/>
-  <circle cx="190" cy="252" r="59.52" fill="none" stroke="#ECE8DE" stroke-width="0.9"/>
-  <line x1="84" y1="252" x2="296" y2="252" stroke="#DBD5C7" stroke-width="1" stroke-dasharray="3,3"/>
-  <line x1="190" y1="146" x2="190" y2="358" stroke="#DBD5C7" stroke-width="1" stroke-dasharray="3,3"/>
-  <line x1="278" y1="252" x2="286" y2="252" stroke="#66707C" stroke-width="1.3"/>
-  <line x1="268.81" y1="206.5" x2="273.14" y2="204" stroke="#66707C" stroke-width="0.9"/>
-  <line x1="235.5" y1="173.19" x2="238" y2="168.86" stroke="#66707C" stroke-width="0.9"/>
-  <line x1="190" y1="164" x2="190" y2="156" stroke="#66707C" stroke-width="1.3"/>
-  <line x1="144.5" y1="173.19" x2="142" y2="168.86" stroke="#66707C" stroke-width="0.9"/>
-  <line x1="111.19" y1="206.5" x2="106.86" y2="204" stroke="#66707C" stroke-width="0.9"/>
-  <line x1="102" y1="252" x2="94" y2="252" stroke="#66707C" stroke-width="1.3"/>
-  <line x1="111.19" y1="297.5" x2="106.86" y2="300" stroke="#66707C" stroke-width="0.9"/>
-  <line x1="144.5" y1="330.81" x2="142" y2="335.14" stroke="#66707C" stroke-width="0.9"/>
-  <line x1="190" y1="340" x2="190" y2="348" stroke="#66707C" stroke-width="1.3"/>
-  <line x1="235.5" y1="330.81" x2="238" y2="335.14" stroke="#66707C" stroke-width="0.9"/>
-  <line x1="268.81" y1="297.5" x2="273.14" y2="300" stroke="#66707C" stroke-width="0.9"/>
-  <path d="M 190 252 L 235.87 219.88 A 56 56 0 0 0 199.72 196.85 Z" fill="#FDF3E2" stroke="#B45309" stroke-width="1.3" opacity="0.88"/>
-  <path d="M 240.79 216.44 A 62 62 0 0 0 200.77 190.94" fill="none" stroke="#B45309" stroke-width="1.8" marker-end="url(#arrow-amber)"/>
-  <line x1="190" y1="252" x2="257.17" y2="204.97" stroke="#0F6A73" stroke-width="2.8" marker-end="url(#arrow-teal)"/>
-  <line x1="190" y1="252" x2="205.28" y2="165.34" stroke="#5B4B9A" stroke-width="2.8" marker-end="url(#arrow-indigo)"/>
-  <circle cx="190" cy="252" r="4.5" fill="#14191F" stroke="#FFFFFF" stroke-width="1.4"/>
-  <text x="286.66" y="185.47" font-size="10.2" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">R_2 q</text>
-  <text x="210.84" y="135.79" font-size="10.2" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">R_3 k</text>
-  <text x="208.66" y="222.72" font-size="10" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Δφ</text>
-  <rect x="328" y="134" width="217" height="74" fill="#F2F9FA" rx="6" stroke="#8BC5CB" stroke-width="1.1"/>
-  <text x="340" y="152" font-size="10.4" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">绝对帧号：m = 2, n = 3</text>
-  <text x="340" y="172" font-size="10.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">相对距离：n − m = +1</text>
-  <text x="340" y="192" font-size="9.6" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">基准表盘：两针均刚起步</text>
-  <rect x="328" y="220" width="217" height="74" fill="#FFF9F0" rx="6" stroke="#E8C38A" stroke-width="1.1"/>
-  <text x="340" y="238" font-size="10.4" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">夹角严格守恒</text>
-  <text x="340" y="258" font-size="10" fill="#333E4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Δφ = (n − m) θ_i = 1·θ_i</text>
-  <text x="340" y="278" font-size="9.6" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">与绝对起点 m 无关</text>
-  <rect x="328" y="306" width="217" height="66" fill="#F3FAF6" rx="6" stroke="#92CCB1" stroke-width="1.2"/>
-  <text x="340" y="326" font-size="10.2" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">正交保内积结论</text>
-  <text x="340" y="350" font-size="9.8" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">点积 = q^T R_(+1) k = −6</text>
+  <circle cx="174" cy="246" r="88" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.4"/>
+  <circle cx="174" cy="246" r="54.56" fill="none" stroke="#ECE8DE" stroke-width="0.9"/>
+  <line x1="76" y1="246" x2="272" y2="246" stroke="#DBD5C7" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="174" y1="148" x2="174" y2="344" stroke="#DBD5C7" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="254" y1="246" x2="262" y2="246" stroke="#66707C" stroke-width="1.3"/>
+  <line x1="245.88" y1="204.5" x2="250.21" y2="202" stroke="#66707C" stroke-width="0.9"/>
+  <line x1="215.5" y1="174.12" x2="218" y2="169.79" stroke="#66707C" stroke-width="0.9"/>
+  <line x1="174" y1="166" x2="174" y2="158" stroke="#66707C" stroke-width="1.3"/>
+  <line x1="132.5" y1="174.12" x2="130" y2="169.79" stroke="#66707C" stroke-width="0.9"/>
+  <line x1="102.12" y1="204.5" x2="97.79" y2="202" stroke="#66707C" stroke-width="0.9"/>
+  <line x1="94" y1="246" x2="86" y2="246" stroke="#66707C" stroke-width="1.3"/>
+  <line x1="102.12" y1="287.5" x2="97.79" y2="290" stroke="#66707C" stroke-width="0.9"/>
+  <line x1="132.5" y1="317.88" x2="130" y2="322.21" stroke="#66707C" stroke-width="0.9"/>
+  <line x1="174" y1="326" x2="174" y2="334" stroke="#66707C" stroke-width="1.3"/>
+  <line x1="215.5" y1="317.88" x2="218" y2="322.21" stroke="#66707C" stroke-width="0.9"/>
+  <line x1="245.88" y1="287.5" x2="250.21" y2="290" stroke="#66707C" stroke-width="0.9"/>
+  <path d="M 174 246 L 219.87 213.88 A 56 56 0 0 0 183.72 190.85 Z" fill="#FDF3E2" stroke="#B45309" stroke-width="1.3" opacity="0.88"/>
+  <path d="M 224.79 210.44 A 62 62 0 0 0 184.77 184.94" fill="none" stroke="#B45309" stroke-width="1.8" marker-end="url(#arrow-amber)"/>
+  <line x1="174" y1="246" x2="234.62" y2="203.56" stroke="#0F6A73" stroke-width="2.8" marker-end="url(#arrow-teal)"/>
+  <line x1="174" y1="246" x2="187.89" y2="167.22" stroke="#5B4B9A" stroke-width="2.8" marker-end="url(#arrow-indigo)"/>
+  <circle cx="174" cy="246" r="4.5" fill="#14191F" stroke="#FFFFFF" stroke-width="1.4"/>
+  <text x="264.11" y="184.05" font-size="10.2" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">R_2 q</text>
+  <text x="193.45" y="137.67" font-size="10.2" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">R_3 k</text>
+  <text x="192.66" y="216.72" font-size="10" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Δφ</text>
+  <rect x="306" y="132" width="239" height="72" fill="#F2F9FA" rx="6" stroke="#8BC5CB" stroke-width="1.1"/>
+  <text x="318" y="149" font-size="10.2" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">绝对帧号：m = 2, n = 3</text>
+  <text x="318" y="168" font-size="10" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">相对距离：n − m = +1</text>
+  <text x="318" y="188" font-size="9.4" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">同向参考 φ_0=0，取 θ_i=45°</text>
+  <rect x="306" y="216" width="239" height="74" fill="#FFF9F0" rx="6" stroke="#E8C38A" stroke-width="1.1"/>
+  <text x="318" y="233" font-size="10" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">夹角严格守恒（与 m 无关）</text>
+  <text x="318" y="254" font-size="10" fill="#333E4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">φ = φ_0 + (n − m)θ_i</text>
+  <text x="318" y="275" font-size="9.4" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">同向 φ_0=0 时夹角即 1·θ_i</text>
+  <rect x="306" y="302" width="239" height="76" fill="#F3FAF6" rx="6" stroke="#92CCB1" stroke-width="1.2"/>
+  <text x="318" y="319" font-size="10" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">正交保内积结论</text>
+  <text x="318" y="338.6" font-size="9.2" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="318" dy="0">点积 = (R_m q)^T(R_n k) </tspan><tspan x="318" dy="13.98">= q^T R_(+1) k（前后恒等）</tspan></text>
   <text x="291.5" y="400" font-size="9.8" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">表盘整体刚性旋转，两针夹角扇形面积与余弦投影完全一致</text>
   <rect x="579" y="80" width="539" height="342" fill="#FFFFFF" rx="7" stroke="#BEB5E0" stroke-width="1.35"/>
   <rect x="580" y="81" width="537" height="30" fill="#5B4B9A" rx="6"/>
   <rect x="580" y="104" width="537" height="7" fill="#5B4B9A"/>
-  <text x="848.5" y="96" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">(b) 平移 100 帧后：(m = 102, n = 103) — 整盘拨转 100 格</text>
-  <circle cx="747" cy="252" r="96" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.4"/>
-  <circle cx="747" cy="252" r="59.52" fill="none" stroke="#ECE8DE" stroke-width="0.9"/>
-  <line x1="641" y1="252" x2="853" y2="252" stroke="#DBD5C7" stroke-width="1" stroke-dasharray="3,3"/>
-  <line x1="747" y1="146" x2="747" y2="358" stroke="#DBD5C7" stroke-width="1" stroke-dasharray="3,3"/>
-  <line x1="835" y1="252" x2="843" y2="252" stroke="#66707C" stroke-width="1.3"/>
-  <line x1="825.81" y1="206.5" x2="830.14" y2="204" stroke="#66707C" stroke-width="0.9"/>
-  <line x1="792.5" y1="173.19" x2="795" y2="168.86" stroke="#66707C" stroke-width="0.9"/>
-  <line x1="747" y1="164" x2="747" y2="156" stroke="#66707C" stroke-width="1.3"/>
-  <line x1="701.5" y1="173.19" x2="699" y2="168.86" stroke="#66707C" stroke-width="0.9"/>
-  <line x1="668.19" y1="206.5" x2="663.86" y2="204" stroke="#66707C" stroke-width="0.9"/>
-  <line x1="659" y1="252" x2="651" y2="252" stroke="#66707C" stroke-width="1.3"/>
-  <line x1="668.19" y1="297.5" x2="663.86" y2="300" stroke="#66707C" stroke-width="0.9"/>
-  <line x1="701.5" y1="330.81" x2="699" y2="335.14" stroke="#66707C" stroke-width="0.9"/>
-  <line x1="747" y1="340" x2="747" y2="348" stroke="#66707C" stroke-width="1.3"/>
-  <line x1="792.5" y1="330.81" x2="795" y2="335.14" stroke="#66707C" stroke-width="0.9"/>
-  <line x1="825.81" y1="297.5" x2="830.14" y2="300" stroke="#66707C" stroke-width="0.9"/>
-  <path d="M 747 252 L 691.21 256.88 A 56 56 0 0 0 711 294.9 Z" fill="#FDF3E2" stroke="#B45309" stroke-width="1.3" opacity="0.88"/>
-  <path d="M 685.24 257.4 A 62 62 0 0 0 707.15 299.49" fill="none" stroke="#B45309" stroke-width="1.8" marker-end="url(#arrow-amber)"/>
-  <line x1="747" y1="252" x2="665.31" y2="259.15" stroke="#0F6A73" stroke-width="2.8" marker-end="url(#arrow-teal)"/>
-  <line x1="747" y1="252" x2="690.43" y2="319.41" stroke="#5B4B9A" stroke-width="2.8" marker-end="url(#arrow-indigo)"/>
-  <circle cx="747" cy="252" r="4.5" fill="#14191F" stroke="#FFFFFF" stroke-width="1.4"/>
-  <text x="629.45" y="262.11" font-size="10.2" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">R_102 q</text>
-  <text x="669.87" y="342.39" font-size="10.2" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">R_103 k</text>
-  <text x="716.2" y="268.03" font-size="10" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Δφ</text>
-  <rect x="885" y="134" width="217" height="74" fill="#F8F7FC" rx="6" stroke="#BEB5E0" stroke-width="1.1"/>
-  <text x="897" y="152" font-size="10.4" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">绝对帧号：m = 102, n = 103</text>
-  <text x="897" y="172" font-size="10.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">相对距离：n − m = +1</text>
-  <text x="897" y="192" font-size="9.6" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">整体加转 100·θ_i 进第三象限</text>
-  <rect x="885" y="220" width="217" height="74" fill="#FFF9F0" rx="6" stroke="#E8C38A" stroke-width="1.1"/>
-  <text x="897" y="238" font-size="10.4" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">夹角严格守恒</text>
-  <text x="897" y="258" font-size="10" fill="#333E4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Δφ = (n − m) θ_i = 1·θ_i</text>
-  <text x="897" y="278" font-size="9.6" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">与绝对起点 m 无关</text>
-  <rect x="885" y="306" width="217" height="66" fill="#F3FAF6" rx="6" stroke="#92CCB1" stroke-width="1.2"/>
-  <text x="897" y="326" font-size="10.2" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">正交保内积结论</text>
-  <text x="897" y="350" font-size="9.8" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">点积 = q^T R_(+1) k = −6</text>
+  <text x="848.5" y="96" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">(b) 平移 100 帧后：(m = 102, n = 103) — 整盘转 180° 进第三象限</text>
+  <circle cx="731" cy="246" r="88" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.4"/>
+  <circle cx="731" cy="246" r="54.56" fill="none" stroke="#ECE8DE" stroke-width="0.9"/>
+  <line x1="633" y1="246" x2="829" y2="246" stroke="#DBD5C7" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="731" y1="148" x2="731" y2="344" stroke="#DBD5C7" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="811" y1="246" x2="819" y2="246" stroke="#66707C" stroke-width="1.3"/>
+  <line x1="802.88" y1="204.5" x2="807.21" y2="202" stroke="#66707C" stroke-width="0.9"/>
+  <line x1="772.5" y1="174.12" x2="775" y2="169.79" stroke="#66707C" stroke-width="0.9"/>
+  <line x1="731" y1="166" x2="731" y2="158" stroke="#66707C" stroke-width="1.3"/>
+  <line x1="689.5" y1="174.12" x2="687" y2="169.79" stroke="#66707C" stroke-width="0.9"/>
+  <line x1="659.12" y1="204.5" x2="654.79" y2="202" stroke="#66707C" stroke-width="0.9"/>
+  <line x1="651" y1="246" x2="643" y2="246" stroke="#66707C" stroke-width="1.3"/>
+  <line x1="659.12" y1="287.5" x2="654.79" y2="290" stroke="#66707C" stroke-width="0.9"/>
+  <line x1="689.5" y1="317.88" x2="687" y2="322.21" stroke="#66707C" stroke-width="0.9"/>
+  <line x1="731" y1="326" x2="731" y2="334" stroke="#66707C" stroke-width="1.3"/>
+  <line x1="772.5" y1="317.88" x2="775" y2="322.21" stroke="#66707C" stroke-width="0.9"/>
+  <line x1="802.88" y1="287.5" x2="807.21" y2="290" stroke="#66707C" stroke-width="0.9"/>
+  <path d="M 731 246 L 685.13 278.12 A 56 56 0 0 0 721.28 301.15 Z" fill="#FDF3E2" stroke="#B45309" stroke-width="1.3" opacity="0.88"/>
+  <path d="M 680.21 281.56 A 62 62 0 0 0 720.23 307.06" fill="none" stroke="#B45309" stroke-width="1.8" marker-end="url(#arrow-amber)"/>
+  <line x1="731" y1="246" x2="670.38" y2="288.44" stroke="#0F6A73" stroke-width="2.8" marker-end="url(#arrow-teal)"/>
+  <line x1="731" y1="246" x2="717.11" y2="324.78" stroke="#5B4B9A" stroke-width="2.8" marker-end="url(#arrow-indigo)"/>
+  <circle cx="731" cy="246" r="4.5" fill="#14191F" stroke="#FFFFFF" stroke-width="1.4"/>
+  <text x="640.89" y="307.95" font-size="10.2" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">R_102 q</text>
+  <text x="711.55" y="354.33" font-size="10.2" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">R_103 k</text>
+  <text x="712.34" y="275.28" font-size="10" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Δφ</text>
+  <rect x="863" y="132" width="239" height="72" fill="#F8F7FC" rx="6" stroke="#BEB5E0" stroke-width="1.1"/>
+  <text x="875" y="149" font-size="10.2" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">绝对帧号：m = 102, n = 103</text>
+  <text x="875" y="168" font-size="10" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">相对距离：n − m = +1</text>
+  <text x="875" y="188" font-size="9.4" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">100×45°≡180° 整盘转入第三象限</text>
+  <rect x="863" y="216" width="239" height="74" fill="#FFF9F0" rx="6" stroke="#E8C38A" stroke-width="1.1"/>
+  <text x="875" y="233" font-size="10" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">夹角严格守恒（与 m 无关）</text>
+  <text x="875" y="254" font-size="10" fill="#333E4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">φ = φ_0 + (n − m)θ_i</text>
+  <text x="875" y="275" font-size="9.4" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">同向 φ_0=0 时夹角即 1·θ_i</text>
+  <rect x="863" y="302" width="239" height="76" fill="#F3FAF6" rx="6" stroke="#92CCB1" stroke-width="1.2"/>
+  <text x="875" y="319" font-size="10" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">正交保内积结论</text>
+  <text x="875" y="338.6" font-size="9.2" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="875" dy="0">点积 = (R_m q)^T(R_n k) </tspan><tspan x="875" dy="13.98">= q^T R_(+1) k（前后恒等）</tspan></text>
   <text x="848.5" y="400" font-size="9.8" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">表盘整体刚性旋转，两针夹角扇形面积与余弦投影完全一致</text>
   <rect x="22" y="436" width="1096" height="152" fill="#FFFFFF" rx="7" stroke="#92CCB1" stroke-width="1.35"/>
   <rect x="23" y="437" width="1094" height="30" fill="#1F6F4A" rx="6"/>
@@ -133,5 +133,5 @@
   <text x="846" y="563" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">跨多轮对话追踪长程段落</text>
   <rect x="22" y="602" width="1096" height="49" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
   <rect x="22" y="602" width="4.5" height="49" fill="#0F6A73" rx="2"/>
-  <text x="37" y="618.55" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">相对旋转恒等式：(R_m q)^T (R_n k) = q^T R_(n−m) k（式 0-12）。锚点手算 0-2（θ_0 = π/2, q=[2,0]^T, k=[0,3]^T）：(m=2, n=3) 与 (m=102, n=103) 点积均为</tspan><tspan x="37" dy="15.9">−6，交换为 (3,2) 则精准翻号为 +6。</tspan></text>
+  <text x="37" y="618.55" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">相对旋转恒等式：(R_m q)^T (R_n k) = q^T R_(n−m) k（式 0-12）。锚点 0-2（θ_0=π/2, φ_0=90°, q=[2,0]^T, k=[0,3]^T）：旋转后反向 180°，(2,3) 与 (102,103)</tspan><tspan x="37" dy="15.9">点积恒为 −6（交换为 (3,2) 翻号为 +6）。</tspan></text>
 </svg>

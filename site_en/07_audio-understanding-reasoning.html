@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="290e0f1f4f64">
+<meta name="tutorial-source-digest" content="d3ef1df95c06">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -1005,7 +1005,7 @@ $$</p>
 <p><img alt="Figure 7-SVG: Long-CoT Audio Attention Dilution &amp; Temporal Mean-Pooling Blind Spot" src="../figures_en/svg/svg_ch07_attn_dilution.svg" /></p>
 <p><strong>Three Questions to Read Figure 7-SVG</strong>:</p>
 <ol>
-<li><strong>What does the left panel compare?</strong> Under <a class="eq-ref" href="#eq-7-7">Eq. (7-7)</a> ($T_a=200,\ \Delta_{\mathrm{mod}}=1.6$), red self-echo ($\lambda_{\mathrm{echo}}=0.004$) decays exponentially, orange no-echo ($\lambda_{\mathrm{echo}}=0$) decays slowly as $O(1/s)$ (<code>7.5%</code> at $s=500$), while green ATT acoustic re-anchoring holds step attention $\ge 45\%$ (the shaded peak band <code>L* ≈ 40</code> matches the coarse-grid peak <code>40</code>, while <a class="eq-ref" href="#eq-7-8">Eq. (7-8)</a>'s exact discrete peak sits at <code>44</code>). Bottom bars at <code>s=1 / 60 / 500</code> show audio mass falling from <code>97.6% → 34.6% → 1.08%</code>, detaching sarcasm from raw audio amid <code>98.9%</code> text echo.</li>
+<li><strong>What does the left panel compare?</strong> Under <a class="eq-ref" href="#eq-7-7">Eq. (7-7)</a> ($T_a=200,\ \Delta_{\mathrm{mod}}=1.6$), red self-echo ($\lambda_{\mathrm{echo}}=0.004$) decays exponentially, orange no-echo ($\lambda_{\mathrm{echo}}=0$) decays slowly as $O(1/s)$ (<code>7.5%</code> at $s=500$), while green ATT acoustic re-anchoring holds step attention $\ge 45\%$ (the shaded peak band $L^* \approx 44$ matches the exact analytic peak <code>44</code> of <a class="eq-ref" href="#eq-7-8">Eq. (7-8)</a>, with coarse-grid peak <code>40</code>). Bottom bars at <code>s=1 / 60 / 500</code> show audio mass falling from <code>97.6% → 34.6% → 1.08%</code>, detaching sarcasm from raw audio amid <code>98.9%</code> text echo.</li>
 <li><strong>How does the right panel illustrate <a class="eq-ref" href="#eq-7-4">Eq. (7-4)</a>?</strong> Two opposite 6 s clips—Sample A <em>"laugh then scold"</em> (<code>+0.85 → -0.85</code>) and Sample B <em>"scold then laugh"</em> (<code>-0.85 → +0.85</code>)—cancel identically to <code>0.00</code> neutral under commutative time-averaging, showing why frame order and time positional encodings are indispensable.</li>
 <li><strong>What shared engineering rule emerges?</strong> Whether input pooling erases order or long TSR chains dilute decoding attention, severing causal ties to ordered acoustic frames degrades models into text-prior guessing.</li>
 </ol>
@@ -1870,7 +1870,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="06_multistream-omni-architectures.html">← Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>290e0f1f4f64</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d3ef1df95c06</code></div>
     </footer>
   </main>
   </div>
