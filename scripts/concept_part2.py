@@ -894,7 +894,7 @@ def make_fig109_concept_podcast_dialogue_prosody() -> Path:
     draw_box(ax, 7.54, 4.58, 1.24, 0.50, "VibeVoice\nCSM / Dia", fc="#FFFFFF", ec=PALETTE["teal"], lw=0.85, fontsize=7.5, rounding=0.05, zorder=4)
 
     draw_box(ax, 9.30, 4.44, 4.10, 1.02, "", fc=TINTS["plum"], ec=PALETTE["plum"], lw=1.1, rounding=0.09, zorder=3)
-    ax.text(11.35, 5.24, "③ 音色锚点与基频协同公式 (6-20)", ha="center", va="center", fontsize=8.0, color=PALETTE["plum"], zorder=5)
+    ax.text(11.35, 5.24, "③ 音色锚点与基频协同公式 (5-20)", ha="center", va="center", fontsize=8.0, color=PALETTE["plum"], zorder=5)
     draw_box(ax, 9.44, 4.58, 3.82, 0.50,
              "$f_0^{\\mathrm{eff}}=(1-\\alpha)f_0^{\\mathrm{base}}+\\alpha f_0^{\\mathrm{prev}}$\n锚定 A (135 Hz) / B (215 Hz) 零漂移",
              fc="#FFFFFF", ec=PALETTE["line"], lw=0.8, fontsize=7.5, rounding=0.06, zorder=4)
@@ -1039,8 +1039,8 @@ def make_fig110_concept_lalm_caption_aqa() -> Path:
 
     draw_box(ax, 3.10, 0.54, 2.76, 1.76, "", fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.0, rounding=0.08, zorder=4)
     ax.text(4.48, 2.12, "当代统一单塔 (2025–26)", ha="center", va="center", fontsize=7.7, color=PALETTE["teal"], zorder=5)
-    draw_box(ax, 3.22, 1.36, 2.52, 0.56, "AF-Whisper / AuT 单塔\n统一覆盖 $S \\cup E \\cup M$",
-             fc="#FFFFFF", ec=PALETTE["teal"], lw=0.85, fontsize=7.45, rounding=0.05, zorder=5)
+    draw_box(ax, 3.22, 1.36, 2.52, 0.56, "AF-Whisper / AuT 单塔\n统一覆盖 S ∪ E ∪ M",
+             fc="#FFFFFF", ec=PALETTE["teal"], lw=0.85, fontsize=7.45, rounding=0.05, parse_math=False, zorder=5)
     ax.text(4.48, 0.90, "AF-Whisper: $[B, 500, d_a]$ (50 Hz)\nAuT 原生 12.5 Hz · 长窗 >10 min",
             ha="center", va="center", fontsize=7.25, color=PALETTE["ink"], linespacing=1.30, zorder=5)
 
@@ -1360,11 +1360,11 @@ def make_fig113_concept_adaln_zero_dit() -> Path:
         "音频流匹配 DiT 严格左→右数据流：AdaLN-Zero 显式调制连线 + 块外 Dual-CFG 与 REPA",
     )
 
-    # Left Column: ① Inputs (strictly aligned left-to-right into DiT)
+    # Left Column: ① Inputs (strictly aligned left-to-right into DiT; c feeds c_emb per Eq. 8-1!)
     draw_box(
         ax, 0.16, 3.92, 1.82, 1.38,
-        "① 流时间 $\\tau \\in [0,1]$\n+ 时长嵌入\nSiLU + 零初始 MLP\n→ $(\\gamma, \\beta, \\alpha)\\times 2$",
-        fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=1.2, fontsize=7.35, rounding=0.09, zorder=4,
+        "① 条件汇总嵌入 $c_{\\mathrm{emb}}$\n流时间 $\\tau$ + 时长 + 条件 $c$\nSiLU + 零初始 MLP\n→ $(\\gamma, \\beta, \\alpha)\\times 2$",
+        fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=1.2, fontsize=7.25, rounding=0.09, zorder=4,
     )
     draw_box(
         ax, 0.16, 2.18, 1.82, 1.36,
@@ -1373,107 +1373,92 @@ def make_fig113_concept_adaln_zero_dit() -> Path:
     )
     draw_box(
         ax, 0.16, 0.42, 1.82, 1.38,
-        "多模态条件 $c$\n文本 T5 / CLAP\n视频 SigLIP2",
-        fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.2, fontsize=7.4, rounding=0.09, zorder=4,
+        "全局多模态条件 $c$\n文本 T5 / CLAP\n视频 SigLIP2",
+        fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.2, fontsize=7.35, rounding=0.09, zorder=4,
     )
+    # Route global condition c cleanly along left outer rail into ① c_emb (zero crossings!)
+    ax.plot([2.00, 2.12, 2.12], [1.11, 1.11, 4.18], color=PALETTE["blue"], lw=1.35, ls="--", zorder=4)
+    draw_arrow(ax, (2.12, 4.18), (2.00, 4.18), color=PALETTE["blue"], lw=1.35, head_length=4.0, head_width=2.5, zorder=5)
 
-    # Center Card: ② AdaLN-Zero DiT Core Block (STRICTLY LEFT-TO-RIGHT + Residual Skip on Cross-Attn!)
+    # Center Card: ② Pure AdaLN-Zero DiT Block (EXACT Eq. 8-1/8-2: Self-Attn + FFN only -> exact ∂Z/∂X = I!)
     draw_header_card(
         ax, 2.24, 0.30, 8.12, 5.10,
-        "② AdaLN-Zero DiT 块（重复 L 层 · 严格左→右流 · 初始 $\\alpha_1=\\alpha_2=0$ 恒等直通）",
-        ec=PALETTE["blue"], fc=PALETTE["bg"], header_h=0.44, title_fs=8.0, rounding=0.14,
+        "② 标准 AdaLN-Zero DiT 块（式 8-1/8-2 · 重复 L 层 · 初始 $\\alpha_1=\\alpha_2=0$ 严格恒等直通）",
+        ec=PALETTE["blue"], fc=PALETTE["bg"], header_h=0.44, title_fs=7.95, rounding=0.14,
     )
 
-    # Top Ochre Modulation Bus carrying (γ, β, α) explicitly into Attn & FFN!
+    # Top Ochre Modulation Bus carrying (γ, β, α) explicitly into Self-Attn & FFN!
     bus_y = 4.46
-    ax.plot([2.00, 9.53], [bus_y, bus_y], color=PALETTE["ochre"], lw=1.8, zorder=4)
+    ax.plot([2.00, 9.28], [bus_y, bus_y], color=PALETTE["ochre"], lw=1.8, zorder=4)
     ax.text(5.86, 4.66, "AdaLN-Zero 六参数调制总线：尺度 $\\gamma$ · 平移 $\\beta$ · 残差门控 $\\alpha$",
             ha="center", va="center", fontsize=7.6, color=PALETTE["ochre"], zorder=5)
 
-    # Explicit downward modulation wires into Block 1 (Attn) and Block 3 (FFN)
+    # Explicit downward modulation wires into Sub-block 1 (Self-Attn) and Sub-block 2 (FFN)
     # Wire -> Mod1 (γ₁, β₁)
-    draw_arrow(ax, (3.01, bus_y), (3.01, 3.36), color=PALETTE["ochre"], lw=1.45, head_length=4.5, head_width=2.8, zorder=5)
-    ax.text(3.01, 3.94, "$\\gamma_1, \\beta_1$", ha="center", va="center", fontsize=7.4, color=PALETTE["ochre"],
+    draw_arrow(ax, (3.22, bus_y), (3.22, 3.36), color=PALETTE["ochre"], lw=1.45, head_length=4.5, head_width=2.8, zorder=5)
+    ax.text(3.22, 3.92, "$\\gamma_1, \\beta_1$", ha="center", va="center", fontsize=7.5, color=PALETTE["ochre"],
             bbox=dict(boxstyle="round,pad=0.08", facecolor="#FFFFFF", edgecolor=PALETTE["ochre"], lw=0.7), zorder=6)
     # Wire -> Gate1 (α₁)
-    draw_arrow(ax, (4.83, bus_y), (4.83, 3.24), color=PALETTE["ochre"], lw=1.45, head_length=4.5, head_width=2.8, zorder=5)
-    ax.text(4.83, 3.94, "$\\alpha_1$", ha="center", va="center", fontsize=7.4, color=PALETTE["ochre"],
+    draw_arrow(ax, (5.42, bus_y), (5.42, 3.24), color=PALETTE["ochre"], lw=1.45, head_length=4.5, head_width=2.8, zorder=5)
+    ax.text(5.42, 3.92, "$\\alpha_1$", ha="center", va="center", fontsize=7.5, color=PALETTE["ochre"],
             bbox=dict(boxstyle="round,pad=0.08", facecolor="#FFFFFF", edgecolor=PALETTE["ochre"], lw=0.7), zorder=6)
     # Wire -> Mod2 (γ₂, β₂)
-    draw_arrow(ax, (7.79, bus_y), (7.79, 3.36), color=PALETTE["ochre"], lw=1.45, head_length=4.5, head_width=2.8, zorder=5)
-    ax.text(7.79, 3.94, "$\\gamma_2, \\beta_2$", ha="center", va="center", fontsize=7.4, color=PALETTE["ochre"],
+    draw_arrow(ax, (7.16, bus_y), (7.16, 3.36), color=PALETTE["ochre"], lw=1.45, head_length=4.5, head_width=2.8, zorder=5)
+    ax.text(7.16, 3.92, "$\\gamma_2, \\beta_2$", ha="center", va="center", fontsize=7.5, color=PALETTE["ochre"],
             bbox=dict(boxstyle="round,pad=0.08", facecolor="#FFFFFF", edgecolor=PALETTE["ochre"], lw=0.7), zorder=6)
     # Wire -> Gate2 (α₂)
-    draw_arrow(ax, (9.53, bus_y), (9.53, 3.24), color=PALETTE["ochre"], lw=1.45, head_length=4.5, head_width=2.8, zorder=5)
-    ax.text(9.53, 3.94, "$\\alpha_2$", ha="center", va="center", fontsize=7.4, color=PALETTE["ochre"],
+    draw_arrow(ax, (9.28, bus_y), (9.28, 3.24), color=PALETTE["ochre"], lw=1.45, head_length=4.5, head_width=2.8, zorder=5)
+    ax.text(9.28, 3.92, "$\\alpha_2$", ha="center", va="center", fontsize=7.5, color=PALETTE["ochre"],
             bbox=dict(boxstyle="round,pad=0.08", facecolor="#FFFFFF", edgecolor=PALETTE["ochre"], lw=0.7), zorder=6)
 
-    # Main Left-to-Right Highway (y_mid = 2.86) with clear visible shafts on EVERY arrow!
+    # Main Left-to-Right Highway (y_mid = 2.86): TWO clean sub-blocks matching Eq. (8-2) exactly!
     ym = 2.86
-    # Sub-block 1: LN -> (1+γ₁)⊙·+β₁ -> Self-Attn -> ×α₁ -> ⊕
-    draw_box(ax, 2.44, 2.40, 1.14, 0.92, "LN(X)\n×(1+γ₁)+β₁",
-             fc="#FFFFFF", ec=PALETTE["ochre"], lw=1.0, fontsize=7.2, rounding=0.07, zorder=4)
-    draw_box(ax, 3.78, 2.46, 0.66, 0.80, "Self-\nAttn",
-             fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.0, fontsize=7.3, rounding=0.07, zorder=4)
-    draw_box(ax, 4.64, 2.52, 0.38, 0.68, "×α₁",
-             fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=1.0, fontsize=7.3, rounding=0.06, zorder=4)
-    ax.add_patch(Circle((5.36, ym), 0.14, facecolor="#FFFFFF", edgecolor=PALETTE["slate"], lw=1.2, zorder=5))
-    ax.text(5.36, ym, "+", ha="center", va="center", fontsize=9.8, color=PALETTE["slate"], zorder=6)
+    # Sub-block 1: LN(X) -> ×(1+γ₁)+β₁ -> Self-Attn -> ×α₁ -> ⊕ (= Y)
+    draw_box(ax, 2.54, 2.40, 1.36, 0.92, "LN(X)\n×(1+γ₁)+β₁",
+             fc="#FFFFFF", ec=PALETTE["ochre"], lw=1.05, fontsize=7.5, rounding=0.07, zorder=4)
+    draw_box(ax, 4.18, 2.44, 0.80, 0.84, "Self-\nAttn",
+             fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.05, fontsize=7.6, rounding=0.07, zorder=4)
+    draw_box(ax, 5.18, 2.50, 0.48, 0.72, "×α₁",
+             fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=1.05, fontsize=7.6, rounding=0.06, zorder=4)
+    ax.add_patch(Circle((6.02, ym), 0.16, facecolor="#FFFFFF", edgecolor=PALETTE["slate"], lw=1.25, zorder=5))
+    ax.text(6.02, ym, "+", ha="center", va="center", fontsize=10.2, color=PALETTE["slate"], zorder=6)
 
-    # Sub-block 2: Zero-init Cross-Attn(c) + explicit residual skip + ⊕ (ensures exact identity ∂Z/∂X = I!)
-    draw_box(ax, 5.74, 2.42, 0.76, 0.88, "Cross\nAttn\n(零初值)",
-             fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.0, fontsize=7.0, linespacing=1.18, rounding=0.07, zorder=4)
-    ax.add_patch(Circle((6.84, ym), 0.14, facecolor="#FFFFFF", edgecolor=PALETTE["slate"], lw=1.2, zorder=5))
-    ax.text(6.84, ym, "+", ha="center", va="center", fontsize=9.8, color=PALETTE["slate"], zorder=6)
+    # Sub-block 2: LN(Y) -> ×(1+γ₂)+β₂ -> FFN -> ×α₂ -> ⊕ (= Z)
+    draw_box(ax, 6.48, 2.40, 1.36, 0.92, "LN(Y)\n×(1+γ₂)+β₂",
+             fc="#FFFFFF", ec=PALETTE["ochre"], lw=1.05, fontsize=7.5, rounding=0.07, zorder=4)
+    draw_box(ax, 8.12, 2.44, 0.70, 0.84, "FFN",
+             fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.05, fontsize=7.6, rounding=0.07, zorder=4)
+    draw_box(ax, 9.04, 2.50, 0.48, 0.72, "×α₂",
+             fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=1.05, fontsize=7.6, rounding=0.06, zorder=4)
+    ax.add_patch(Circle((9.94, ym), 0.16, facecolor="#FFFFFF", edgecolor=PALETTE["slate"], lw=1.25, zorder=5))
+    ax.text(9.94, ym, "+", ha="center", va="center", fontsize=10.2, color=PALETTE["slate"], zorder=6)
 
-    # Sub-block 3: LN -> (1+γ₂)⊙·+β₂ -> FFN -> ×α₂ -> ⊕
-    draw_box(ax, 7.22, 2.40, 1.14, 0.92, "LN(Y)\n×(1+γ₂)+β₂",
-             fc="#FFFFFF", ec=PALETTE["ochre"], lw=1.0, fontsize=7.2, rounding=0.07, zorder=4)
-    draw_box(ax, 8.56, 2.46, 0.58, 0.80, "FFN",
-             fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.0, fontsize=7.4, rounding=0.07, zorder=4)
-    draw_box(ax, 9.34, 2.52, 0.38, 0.68, "×α₂",
-             fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=1.0, fontsize=7.3, rounding=0.06, zorder=4)
-    ax.add_patch(Circle((10.06, ym), 0.14, facecolor="#FFFFFF", edgecolor=PALETTE["slate"], lw=1.2, zorder=5))
-    ax.text(10.06, ym, "+", ha="center", va="center", fontsize=9.8, color=PALETTE["slate"], zorder=6)
+    # Highway arrows left -> right (generous spacing, crisp visible shafts)
+    draw_arrow(ax, (2.00, ym), (2.51, ym), color=PALETTE["teal"], lw=1.65)
+    draw_arrow(ax, (3.92, ym), (4.16, ym), color=PALETTE["ink"], lw=1.25, head_length=3.8, head_width=2.3)
+    draw_arrow(ax, (5.00, ym), (5.16, ym), color=PALETTE["ink"], lw=1.25, head_length=3.8, head_width=2.3)
+    draw_arrow(ax, (5.68, ym), (5.84, ym), color=PALETTE["ink"], lw=1.25, head_length=3.8, head_width=2.3)
+    draw_arrow(ax, (6.20, ym), (6.45, ym), color=PALETTE["ink"], lw=1.25, head_length=3.8, head_width=2.3)
+    draw_arrow(ax, (7.86, ym), (8.10, ym), color=PALETTE["ink"], lw=1.25, head_length=3.8, head_width=2.3)
+    draw_arrow(ax, (8.84, ym), (9.02, ym), color=PALETTE["ink"], lw=1.25, head_length=3.8, head_width=2.3)
+    draw_arrow(ax, (9.54, ym), (9.76, ym), color=PALETTE["ink"], lw=1.25, head_length=3.8, head_width=2.3)
 
-    # Highway arrows left -> right (every gap >= 0.18 with crisp visible shaft!)
-    draw_arrow(ax, (2.00, ym), (2.41, ym), color=PALETTE["teal"], lw=1.65)
-    draw_arrow(ax, (3.60, ym), (3.76, ym), color=PALETTE["ink"], lw=1.2, head_length=3.6, head_width=2.2)
-    draw_arrow(ax, (4.46, ym), (4.62, ym), color=PALETTE["ink"], lw=1.2, head_length=3.6, head_width=2.2)
-    draw_arrow(ax, (5.04, ym), (5.20, ym), color=PALETTE["ink"], lw=1.2, head_length=3.6, head_width=2.2)
-    draw_arrow(ax, (5.52, ym), (5.72, ym), color=PALETTE["ink"], lw=1.2, head_length=3.6, head_width=2.2)
-    draw_arrow(ax, (6.52, ym), (6.68, ym), color=PALETTE["ink"], lw=1.2, head_length=3.6, head_width=2.2)
-    draw_arrow(ax, (7.00, ym), (7.20, ym), color=PALETTE["ink"], lw=1.2, head_length=3.6, head_width=2.2)
-    draw_arrow(ax, (8.38, ym), (8.54, ym), color=PALETTE["ink"], lw=1.2, head_length=3.6, head_width=2.2)
-    draw_arrow(ax, (9.16, ym), (9.32, ym), color=PALETTE["ink"], lw=1.2, head_length=3.6, head_width=2.2)
-    draw_arrow(ax, (9.74, ym), (9.90, ym), color=PALETTE["ink"], lw=1.2, head_length=3.6, head_width=2.2)
+    # Residual bypass rail #1 (Self-Attn): X -> ⊕ (Y = X when α₁ = 0)
+    ax.plot([2.38, 2.38, 6.02], [ym, 1.84, 1.84], color=PALETTE["slate"], lw=1.2, ls=":", zorder=3)
+    draw_arrow(ax, (6.02, 1.84), (6.02, 2.68), color=PALETTE["slate"], lw=1.2, ls=":", head_length=4.2, head_width=2.6, zorder=4)
+    ax.text(4.20, 1.66, "残差直通 X（$\\alpha_1=0 \\Rightarrow Y=X$）", ha="center", va="center", fontsize=7.5, color=PALETTE["slate"], zorder=5)
 
-    # Residual bypass rail #1 (Self-Attn) cleanly below highway (y=1.96)
-    ax.plot([2.34, 2.34, 5.36], [ym, 1.96, 1.96], color=PALETTE["slate"], lw=1.15, ls=":", zorder=3)
-    draw_arrow(ax, (5.36, 1.96), (5.36, 2.70), color=PALETTE["slate"], lw=1.15, ls=":", head_length=4.0, head_width=2.5, zorder=4)
-    ax.text(3.85, 1.80, "残差直通 X", ha="center", va="center", fontsize=7.4, color=PALETTE["slate"], zorder=5)
+    # Residual bypass rail #2 (FFN): Y -> ⊕ (Z = Y when α₂ = 0)
+    ax.plot([6.30, 6.30, 9.94], [ym, 1.84, 1.84], color=PALETTE["slate"], lw=1.2, ls=":", zorder=3)
+    draw_arrow(ax, (9.94, 1.84), (9.94, 2.68), color=PALETTE["slate"], lw=1.2, ls=":", head_length=4.2, head_width=2.6, zorder=4)
+    ax.text(8.12, 1.66, "残差直通 Y（$\\alpha_2=0 \\Rightarrow Z=Y$）", ha="center", va="center", fontsize=7.5, color=PALETTE["slate"], zorder=5)
 
-    # Residual bypass rail #2 (Cross-Attn) cleanly ABOVE highway (y=3.58) — zero crossing with K/V=c wire below!
-    ax.plot([5.60, 5.60, 6.84], [ym, 3.58, 3.58], color=PALETTE["slate"], lw=1.15, ls=":", zorder=3)
-    draw_arrow(ax, (6.84, 3.58), (6.84, 3.02), color=PALETTE["slate"], lw=1.15, ls=":", head_length=4.0, head_width=2.5, zorder=4)
-    ax.text(6.22, 3.74, "残差直通", ha="center", va="center", fontsize=7.2, color=PALETTE["slate"], zorder=5)
-
-    # Residual bypass rail #3 (FFN) cleanly below highway (y=1.96)
-    ax.plot([7.09, 7.09, 10.06], [ym, 1.96, 1.96], color=PALETTE["slate"], lw=1.15, ls=":", zorder=3)
-    draw_arrow(ax, (10.06, 1.96), (10.06, 2.70), color=PALETTE["slate"], lw=1.15, ls=":", head_length=4.0, head_width=2.5, zorder=4)
-    ax.text(8.58, 1.80, "残差直通 Y", ha="center", va="center", fontsize=7.4, color=PALETTE["slate"], zorder=5)
-
-    # Condition c wire -> Cross-Attn from bottom (zero crossings!)
-    ax.plot([2.00, 6.12], [1.12, 1.12], color=PALETTE["blue"], lw=1.45, zorder=4)
-    draw_arrow(ax, (6.12, 1.12), (6.12, 2.39), color=PALETTE["blue"], lw=1.45, head_length=4.5, head_width=2.8, zorder=5)
-    ax.text(6.12, 1.54, "K/V = c", ha="center", va="center", fontsize=7.4, color=PALETTE["blue"],
-            bbox=dict(boxstyle="round,pad=0.08", facecolor="#FFFFFF", edgecolor=PALETTE["blue"], lw=0.7), zorder=6)
-
-    # Zero-Init Identity Valve Callout at bottom of DiT card
+    # Exact Zero-Init Identity Valve Callout at bottom of DiT card
     draw_box(
-        ax, 2.44, 0.46, 7.72, 0.50,
-        "零初始化门控 ($\\alpha_1=\\alpha_2=0$，Cross-Attn 零初值)：初始精确恒等直通 ($\\partial Z/\\partial X = I$)，保障深层稳定启动",
-        fc="#FFFFFF", ec=PALETTE["ochre"], lw=0.95, fontsize=7.35, text_color=PALETTE["ink"], rounding=0.07, zorder=4,
+        ax, 2.44, 0.46, 7.72, 0.88,
+        "零初始化水阀（式 8-1/8-2）：初始 $\\alpha_1=\\alpha_2=0$，严格保证恒等直通 $Y=Z=X$ 与 $\\partial Z/\\partial X = I$\n"
+        "无多余块内 Cross-Attn 破坏恒等映射；文本/视频条件通过 $c_{\\mathrm{emb}}$ 调制或序列拼接进入联合注意力",
+        fc="#FFFFFF", ec=PALETTE["ochre"], lw=0.95, fontsize=7.15, text_color=PALETTE["ink"], linespacing=1.38, rounding=0.07, zorder=4,
     )
 
     # Right Column (OUTSIDE DiT Block!): ③ Inference Dual-CFG + OT-CFM & Training REPA

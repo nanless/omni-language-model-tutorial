@@ -257,52 +257,54 @@ def setup_canvas(
 
 def make_fig143_concept_quickstart_tracks_map() -> Path:
     fig, ax = setup_canvas(
-        (13.4, 5.85), (0, 13.4), (0, 5.85),
+        (14.4, 6.05), (0, 14.4), (0, 6.05),
         "全书四条阅读轨道 (Track A–D) 与四关卡线性数学阶梯地铁图",
     )
 
-    # Background vertical Math-Gate zones (x from 2.45 to 13.15)
+    # Background vertical Math-Gate zones + independent HB-07 capstone exit (x from 2.38 to 14.20)
     gates = [
-        (2.45, 2.30, "关卡 1A (Ch0 §0.1)", "采样 · 分贝 · 熵", TINTS["slate"], PALETTE["slate"]),
-        (4.85, 1.85, "关卡 1B (§0.2)", "STFT · Conv1D · 注意力", TINTS["blue"], PALETTE["blue"]),
-        (6.80, 3.35, "关卡 2a / 2b (Ch3–6 · §0.3 索引)", "RVQ · CTC · 多流 · OT-CFM", TINTS["teal"], PALETTE["teal"]),
-        (10.25, 2.90, "关卡 3 (附录 C)", "高阶数学与前沿专题", TINTS["plum"], PALETTE["plum"]),
+        (2.38, 2.32, "关卡 1A (Ch0 §0.1)", "采样 · 分贝 · 熵", TINTS["slate"], PALETTE["slate"]),
+        (4.80, 1.90, "关卡 1B (§0.2)", "STFT · Conv1D · 注意力", TINTS["blue"], PALETTE["blue"]),
+        (6.80, 3.16, "关卡 2a / 2b (Ch3–6 · §0.3 索引)", "RVQ · CTC · 多流 · OT-CFM", TINTS["teal"], PALETTE["teal"]),
+        (10.06, 2.54, "关卡 3 (附录 C)", "高阶数学与前沿专题", TINTS["plum"], PALETTE["plum"]),
+        (12.70, 1.50, "工程实战出口", "无需关卡 3", TINTS["ochre"], PALETTE["ochre"]),
     ]
     for gx, gw, gtitle, gsub, gfc, gec in gates:
-        draw_box(ax, gx, 0.86, gw, 4.74, "", fc=gfc, ec=gec, lw=1.0, ls="--", rounding=0.08, zorder=1)
-        draw_box(ax, gx + 0.08, 5.16, gw - 0.16, 0.36, gtitle,
-                 fc=gec, ec=gec, lw=0.7, fontsize=8.0, text_color="#FFFFFF", fontweight=600, rounding=0.05, zorder=2)
-        ax.text(gx + gw / 2.0, 4.97, gsub, ha="center", va="center", fontsize=7.8, color=gec, fontweight=600, zorder=2)
+        draw_box(ax, gx, 0.90, gw, 4.90, "", fc=gfc, ec=gec, lw=1.0, ls="--", rounding=0.08, zorder=1)
+        draw_box(ax, gx + 0.08, 5.36, gw - 0.16, 0.36, gtitle,
+                 fc=gec, ec=gec, lw=0.7, fontsize=7.9, text_color="#FFFFFF", fontweight=600, rounding=0.05, zorder=2)
+        ax.text(gx + gw / 2.0, 5.15, gsub, ha="center", va="center", fontsize=7.4, color=gec, fontweight=600, zorder=2)
 
-    # 7 Station columns aligned cleanly across the 4 Math Gates
+    # 8 Station columns aligned cleanly across the 4 Math Gates + standalone HB-07 exit
     stations = [
-        (3.05, "00a 入门前哨\n4 实验 15 分钟"),
-        (4.20, "Ch1 问题定义\n六大范式"),
-        (5.78, "Ch2 声学前端\nMel 与 SSL"),
-        (7.50, "Ch3–4 编解码\n与多流主干"),
-        (9.35, "Ch5–14 任务\n双工/RL/部署"),
-        (11.05, "Ch15–19 空间\n安全/具身专题"),
-        (12.40, "HB-07 实战\n与附录 C 核验"),
+        (2.98, "00a 入门前哨\n4 实验 15 分钟"),
+        (4.12, "Ch1 问题定义\n六大范式"),
+        (5.75, "Ch2 声学前端\nMel 与 SSL"),
+        (7.58, "Ch3–6 编解码\n与多流主干"),
+        (9.14, "Ch7–16 理解\n双工/RL/部署"),
+        (10.74, "Ch17–20 扩散\n空间/具身/临床"),
+        (11.98, "附录 C\n高阶数学证明"),
+        (13.45, "HB-07\n端到端实战"),
     ]
     for sx, sname in stations:
-        ax.plot([sx, sx], [1.46, 4.44], color=PALETTE["line"], lw=0.95, ls=":", zorder=2)
-        ax.text(sx, 1.34, sname, ha="center", va="top", fontsize=7.9, color=PALETTE["ink"], linespacing=1.24, zorder=4)
+        ax.plot([sx, sx], [1.46, 4.52], color=PALETTE["line"], lw=0.95, ls=":", zorder=2)
+        ax.text(sx, 1.36, sname, ha="center", va="top", fontsize=7.7, color=PALETTE["ink"], linespacing=1.22, zorder=4)
 
-    # 4 Colored Metro Lines (Track A..D)
+    # 4 Colored Metro Lines (Track A..D), 100% aligned with 00_overview.md track table
     tracks = [
-        ("Track A · 周末速览", "6–8 小时", 4.18, PALETTE["rust"], [0, 1, 4], [2, 3]),
-        ("Track B · 核心主线", "约 6 周", 3.38, PALETTE["teal"], [0, 1, 2, 3, 4, 6], [5]),
-        ("Track C · DSP/LLM", "2–4 周", 2.58, PALETTE["blue"], [0, 2, 3, 4, 5, 6], [1]),
-        ("Track D · 前沿深研", "10–14 周", 1.78, PALETTE["plum"], [0, 1, 2, 3, 4, 5, 6], []),
+        ("Track A · 工程选型", "6～8 小时", 4.26, PALETTE["rust"], [0, 1, 4], [2, 3]),
+        ("Track B · 核心主线", "约 6 周", 3.40, PALETTE["teal"], [0, 1, 2, 3, 4, 7], [5, 6]),
+        ("Track C · DSP/LLM", "2～4 周", 2.54, PALETTE["blue"], [0, 3, 4, 7], [1, 2, 5, 6]),
+        ("Track D · 前沿深研", "10～14 周", 1.68, PALETTE["plum"], [0, 1, 2, 3, 4, 5, 6, 7], []),
     ]
 
     for tlabel, tdur, ty, tcol, stops, skips in tracks:
         # Left track badge card
-        draw_box(ax, 0.22, ty - 0.30, 2.08, 0.60, f"{tlabel}\n{tdur}",
-                 fc="#FFFFFF", ec=tcol, lw=1.45, fontsize=8.2, text_color=tcol, fontweight=600, rounding=0.07, zorder=4)
+        draw_box(ax, 0.20, ty - 0.30, 2.02, 0.60, f"{tlabel}\n{tdur}",
+                 fc="#FFFFFF", ec=tcol, lw=1.45, fontsize=8.1, text_color=tcol, fontweight=600, rounding=0.07, zorder=4)
         # Connector from badge to first stop
         first_x = stations[stops[0]][0]
-        ax.plot([2.32, first_x], [ty, ty], color=tcol, lw=2.8, zorder=3)
+        ax.plot([2.24, first_x], [ty, ty], color=tcol, lw=2.8, zorder=3)
 
         # Draw segments between consecutive stops (solid if adjacent, dashed bypass arc if skipping stations)
         for i in range(len(stops) - 1):
@@ -314,12 +316,15 @@ def make_fig143_concept_quickstart_tracks_map() -> Path:
                 # Subtle arched dashed express skip over bypassed stations
                 xs_arc = np.linspace(x0, x1, 40)
                 u = (xs_arc - x0) / (x1 - x0)
-                ys_arc = ty + 0.22 * np.sin(np.pi * u)
+                ys_arc = ty + 0.21 * np.sin(np.pi * u)
                 ax.plot(xs_arc, ys_arc, color=tcol, lw=2.1, ls="--", zorder=3)
+                lbl_x = (x0 + x1) / 2.0
+                if tcol == PALETTE["rust"] and s0 == 1 and s1 == 4:
+                    lbl_x = 5.75
                 ax.text(
-                    (x0 + x1) / 2.0, ty + 0.27, "跳读", ha="center", va="bottom",
+                    lbl_x, ty + 0.25, "跳读", ha="center", va="bottom",
                     fontsize=7.6, color=tcol, fontweight=600, zorder=6,
-                    bbox=dict(boxstyle="round,pad=0.18", fc="#FFFFFF", ec="none", alpha=1.0),
+                    bbox=dict(boxstyle="round,pad=0.16", fc="#FFFFFF", ec="none", alpha=1.0),
                 )
 
         # Draw crisp metro station dots
@@ -328,19 +333,27 @@ def make_fig143_concept_quickstart_tracks_map() -> Path:
             ax.add_patch(Circle((sx, ty), 0.13, facecolor=tcol, edgecolor="#FFFFFF", lw=1.5, zorder=6))
             ax.add_patch(Circle((sx, ty), 0.055, facecolor="#FFFFFF", edgecolor="none", zorder=7))
 
-        # Small hollow markers on skipped stations
+        # Small hollow markers on skipped / optional stations
         for s_idx in skips:
             sx = stations[s_idx][0]
-            ax.add_patch(Circle((sx, ty), 0.08, facecolor="#FFFFFF", edgecolor=tcol, lw=1.1, ls="--", zorder=5))
+            ax.add_patch(Circle((sx, ty), 0.085, facecolor="#FFFFFF", edgecolor=tcol, lw=1.15, ls="--", zorder=5))
 
-    # Special Track A terminal callout on Ch11/12, 9.2 & 14 (nudged down for clean clearance below subtitle!)
-    draw_box(ax, 8.06, 4.38, 2.00, 0.38, "Ch11/12、9.2 与 14",
-             fc="#FFFFFF", ec=PALETTE["rust"], lw=0.95, fontsize=7.8, text_color=PALETTE["rust"], fontweight=600, rounding=0.05, zorder=6)
+    # Track A exact coverage callout aligned with 00_overview.md (Ch9–10, 11.2, 14.2–14.3, 15)
+    draw_box(ax, 7.04, 4.55, 2.80, 0.37, "Ch9–10、11.2、14.2～14.3 与 15",
+             fc="#FFFFFF", ec=PALETTE["rust"], lw=0.95, fontsize=7.5, text_color=PALETTE["rust"], fontweight=600, rounding=0.05, zorder=6)
+
+    # Track C exact scope & cross-domain callouts (aligned with 00_overview.md)
+    draw_box(ax, 4.24, 2.04, 1.40, 0.33, "LLM 补 Ch1–2",
+             fc="#FFFFFF", ec=PALETTE["blue"], lw=0.90, ls="--", fontsize=7.3, text_color=PALETTE["blue"], fontweight=600, rounding=0.05, zorder=6)
+    draw_box(ax, 7.22, 2.75, 2.28, 0.34, "直通 Ch3、5–6 与 9–14",
+             fc="#FFFFFF", ec=PALETTE["blue"], lw=0.90, fontsize=7.5, text_color=PALETTE["blue"], fontweight=600, rounding=0.05, zorder=6)
+    draw_box(ax, 10.14, 2.04, 1.24, 0.33, "DSP 补 Ch18",
+             fc="#FFFFFF", ec=PALETTE["blue"], lw=0.90, ls="--", fontsize=7.3, text_color=PALETTE["blue"], fontweight=600, rounding=0.05, zorder=6)
 
     # Bottom concise legend bar
-    draw_box(ax, 0.22, 0.16, 12.93, 0.50,
-             "读图规则：实心彩圈 = 必停精读站点   |   虚线拱桥 = 首遍可跳过   |   横向背景色块 = 逐级解锁的线性数学关卡 (1A → 1B → 2a/2b → 关卡 3)",
-             fc=PALETTE["bg"], ec=PALETTE["slate"], lw=1.05, fontsize=8.4, text_color=PALETTE["ink"], rounding=0.06, zorder=4)
+    draw_box(ax, 0.20, 0.16, 14.00, 0.50,
+             "读图规则：实心彩圈 = 必停精读   |   虚线拱桥 / 空心圈 = 首遍跳过或按需选读   |   仅 Track D 实心停靠关卡 3（附录 C）；HB-07 实战独立于关卡 3 之外",
+             fc=PALETTE["bg"], ec=PALETTE["slate"], lw=1.05, fontsize=8.3, text_color=PALETTE["ink"], rounding=0.06, zorder=4)
 
     return save_concept_png(fig, FIG_DIR / "fig143_concept_quickstart_tracks_map.png")
 
@@ -1933,30 +1946,38 @@ def make_fig165_concept_quickstart_lab_pipeline() -> Path:
              fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.0, fontsize=8.0, text_color=PALETTE["teal"], fontweight=600, rounding=0.05, zorder=6)
     ax.text(xs[4] + cw / 2.0, 2.24, "压缩 >200× · 实时交互", ha="center", va="center", fontsize=7.8, color=PALETTE["slate"], fontweight=600, zorder=6)
 
-    # Dashed reference bypass from Stage 2 (100 Hz ref) under Stage 3 to Stage 4 (SNR check)
-    ax.plot([xs[1] + cw / 2.0, xs[1] + cw / 2.0, xs[3] + cw / 2.0], [1.04, 0.80, 0.80],
-            color=PALETTE["teal"], lw=1.3, ls="--", zorder=4)
-    draw_arrow(ax, (xs[3] + cw / 2.0, 0.80), (xs[3] + cw / 2.0, 1.04), color=PALETTE["teal"], lw=1.3, ls="--", zorder=5)
-    ax.text((xs[1] + xs[3] + cw) / 2.0, 0.80, "100 Hz 固定参考 ref → 核算 RVQ 重建 SNR (dB)",
-            ha="center", va="center", fontsize=7.9, color=PALETTE["teal"], fontweight=600,
-            bbox=dict(boxstyle="round,pad=0.14", fc="#FFFFFF", ec="none"), zorder=6)
+    # Dashed reference bypass from Stage 2 (100 Hz ref) under Stage 3 to Stage 4 (SNR check) — clean broken rail, ZERO line-through-text!
+    x_ref_l = xs[1] + cw / 2.0
+    x_ref_r = xs[3] + cw / 2.0
+    x_ref_mid = (x_ref_l + x_ref_r) / 2.0
+    y_ref = 0.80
+    pill_w = 3.74
+    ax.plot([x_ref_l, x_ref_l, x_ref_mid - pill_w / 2.0 - 0.04], [1.04, y_ref, y_ref],
+            color=PALETTE["teal"], lw=1.35, ls="--", zorder=4)
+    ax.plot([x_ref_mid + pill_w / 2.0 + 0.04, x_ref_r], [y_ref, y_ref],
+            color=PALETTE["teal"], lw=1.35, ls="--", zorder=4)
+    draw_arrow(ax, (x_ref_r, y_ref), (x_ref_r, 1.04), color=PALETTE["teal"], lw=1.35, ls="--", zorder=5)
+    draw_box(ax, x_ref_mid - pill_w / 2.0, y_ref - 0.14, pill_w, 0.28,
+             "100 Hz 固定参考 ref → 核算 RVQ 重建 SNR (dB)",
+             fc="#FFFFFF", ec=PALETTE["teal"], lw=0.85, fontsize=7.8, text_color=PALETTE["teal"],
+             fontweight=600, rounding=0.06, zorder=7)
 
     # Bottom summary banner
-    draw_box(ax, 0.19, 0.14, 10.82, 0.46,
-             "零 GPU 纯 NumPy 首实验：一条脚本走通全书核心脉络 — 声学前端 (Ch2) → 离散码率 (Ch3) → 全双工首响预算 (Ch11)",
+    draw_box(ax, 0.19, 0.12, 10.82, 0.44,
+             "零 GPU 纯 NumPy 首实验：一条脚本走通全书核心脉络 — 声学前端 (Ch2) → 离散码率 (Ch3) → 全双工首响预算 (Ch9)",
              fc=PALETTE["bg"], ec=PALETTE["slate"], lw=1.0, fontsize=8.2, text_color=PALETTE["ink"], fontweight=600, rounding=0.06, zorder=4)
 
     return save_concept_png(fig, FIG_DIR / "fig165_concept_quickstart_lab_pipeline.png")
 
 
 # ---------------------------------------------------------------------------
-# fig166: Ch 10 §10.2.2 & §10.1.2 — Multi-Stream SFT Mask Matrix & 5 Anti-Forgetting Defenses
+# fig166: Ch 12 §12.2.2 & §12.1.2 — Multi-Stream SFT Mask Matrix & 5 Anti-Forgetting Defenses
 # ---------------------------------------------------------------------------
 
 def make_fig166_concept_multistream_sft_mask_antiforget() -> Path:
     fig, ax = setup_canvas(
         (11.2, 5.85), (0, 11.2), (0, 5.85),
-        "多流 SFT 损失权重矩阵 (式 10-7) 与抑制“语音税”五大反遗忘防线",
+        "多流 SFT 损失权重矩阵 (式 12-7) 与抑制“语音税”五大反遗忘防线",
         title_fs=11.0,
     )
 
@@ -2019,10 +2040,10 @@ def make_fig166_concept_multistream_sft_mask_antiforget() -> Path:
              "阶段 2 · 联合发声\n" + r"$\mathbb{I}_{\mathrm{aud}} = 1$：全开 CB0–7" + "\nCB0 独享 10/17 = 58.8% 音频权",
              fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.05, fontsize=7.8, text_color=PALETTE["teal"], fontweight=600, rounding=0.05, zorder=5)
 
-    # ---- Bottom Panel (b): Five Anti-Forgetting Defenses (§10.1.2) ----
+    # ---- Bottom Panel (b): Five Anti-Forgetting Defenses (§12.1.2) ----
     draw_header_card(
         ax, 0.18, 0.16, 10.84, 1.64,
-        "(b) 抑制“语音税”与灾难性遗忘的五大工程防线（§10.1.2，对应实验 E10-03）",
+        "(b) 抑制“语音税”与灾难性遗忘的五大工程防线（§12.1.2，对应实验 E12-03）",
         ec=PALETTE["plum"], fc=PALETTE["bg"], header_h=0.38, title_fs=8.5,
     )
 
@@ -2047,13 +2068,13 @@ def make_fig166_concept_multistream_sft_mask_antiforget() -> Path:
 
 
 # ---------------------------------------------------------------------------
-# fig167: Ch 16 §16.3.2 (Eq. 16-16) — AR vs Full Diffusion vs Block-Diffusion Masks
+# fig167: Ch 17 §17.3.2 (Eq. 17-16) — AR vs Full Diffusion vs Block-Diffusion Masks
 # ---------------------------------------------------------------------------
 
 def make_fig167_concept_block_diffusion_kv_masks() -> Path:
     fig, ax = setup_canvas(
         (11.2, 5.75), (0, 11.2), (0, 5.75),
-        "自回归 AR、全序列离散扩散与块扩散 (式 16-16)：8×8 注意力掩码与流式延迟对比",
+        "自回归 AR、全序列离散扩散与块扩散 (式 17-16)：8×8 注意力掩码与流式延迟对比",
         title_fs=11.0,
     )
 
@@ -2163,7 +2184,7 @@ def make_fig167_concept_block_diffusion_kv_masks() -> Path:
     for sx, sfc, sec, slbl in swatches:
         ax.add_patch(Rectangle((sx, 0.29), 0.20, 0.18, facecolor=sfc, edgecolor=sec, lw=0.9, zorder=5))
         ax.text(sx + 0.26, 0.38, slbl, ha="left", va="center", fontsize=7.8, color=PALETTE["ink"], fontweight=600, zorder=5)
-    ax.text(10.86, 0.38, "式 16-16：B=1→AR · B=L→全扩散", ha="right", va="center",
+    ax.text(10.86, 0.38, "式 17-16：B=1→AR · B=L→全扩散", ha="right", va="center",
             fontsize=7.9, color=PALETTE["blue"], fontweight=600, zorder=5)
 
     return save_concept_png(fig, FIG_DIR / "fig167_concept_block_diffusion_kv_masks.png")

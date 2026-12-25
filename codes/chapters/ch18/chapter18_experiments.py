@@ -510,8 +510,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
 def _build_cli() -> ChapterCLI:
     return ChapterCLI(
         chapter_id="ch18",
-        title_zh="第 18 章 · 多时钟数字人、Voice-to-GUI 与具身 Audio-VLA",
-        title_en="Chapter 18: Multi-Clock Avatars, Voice-to-GUI & Embodied Audio-VLA",
+        title_zh="第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA",
+        title_en="Chapter 19: Extension III — Talking Avatars, Voice-to-GUI & Embodied Audio-VLA",
         specs=EXERCISE_SPECS,
     )
 

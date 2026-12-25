@@ -2,13 +2,13 @@
 
 🌐 **简体中文** ｜ [English](../research_en/06_benchmarks_errata_and_licenses.md)
 
-> **手册范围与信息截止日期 2026-12-15**。§0 给出选型入口，§1A 和 §1B 分别列出 88 项语料和 88 项基准。§2 汇集模型报告与定量快照。§3 对照 [251 个上游仓库](../SOURCES.lock.json)区分代码、权重、数据与依赖的许可，§4 记录勘误。
+> **手册范围与信息截止日期 2026-12-25**。§0 给出选型入口，§1A 和 §1B 分别列出 88 项语料和 88 组（89 行）基准。§2 汇集模型报告与定量快照。§3 对照 [251 个上游仓库](../SOURCES.lock.json)区分代码、权重、数据与依赖的许可，§4 记录勘误。
 >
 > **证据说明**。按[索引](README.md)区分源码、报告与官方文档。编号用于定位文献。复核具体结论时，还要检查对应表格、版本和评测条件。未报告的结果标为 `—`。
 
 ---
 
-## 0. 初学者速查：任务、基准与许可边界（`2026-12-15`）
+## 0. 初学者速查：任务、基准与许可边界（`2026-12-25`）
 
 从正文第 15 章跳转而来的读者，不必先从头翻阅 176 行长表。先用下面三张速查卡在 60 秒内锁定**六大赛道首选基准、商用洁净开源标杆、Top-10 必识资产与许可红绿灯**，再按编号直达后文完整明细。
 
@@ -211,7 +211,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | **B17** | **OpenAudioBench** | HF `baichuan-inc/OpenAudioBench` | **2,701** 样本（5 子集：Reasoning/LlamaQ/WebQ/TriviaQA/AlpacaEval）；EN | 语音问答、逻辑推理与开放指令；准确率 / GPT-4 裁判 | **Apache-2.0** | 高度源自 TTS 重录文本基准，须防文本预训练污染 |
 | **B18** | **Big-Bench Audio** | Artificial Analysis (2025)；HF `ArtificialAnalysis/big_bench_audio` | **1,000** 条 TTS 合成逻辑题（4 类 BBH）；EN | S2T 与 S2S 多步逻辑推理，量化相对纯文本 BBH 的“语音税” | 开放评测集（HF） | 源自 BBH 文本易受污染，S2T 迅速趋近饱和（`Step-Audio-R1` 98.7%） |
 | **B19** | **SD-Eval** | `arXiv:2406.13340`（NeurIPS 2024）；GH `amphionspace/SD-Eval` | **7,303** 句 / **8.76 h**（8 上游集）；EN | “言外之意”口语对话响应：情绪、口音、年龄、背景声；文本指标、LLM 裁判与人工评分 | 封装 **Apache-2.0**；混合上游音频 | 单轮评估；建议在最小声学对比对上测验以防文本捷径 |
-| **B20** | **URO-Bench** | `arXiv:2502.17810`（ACL 2025）；GH `Ruiqi-Yan/URO-Bench` | `Basic`/`Pro` 双轨 × 20 = **40 套集**（mini 1k）；EN、ZH 多语 | 理解（U）、推理（R）、多轮口语交互（O）全栈评测；多指标 | 框架 **MIT**；混合 40 集协议 | 须分轨报告 Basic 与 Pro 成绩，避免宏平均掩盖短板 |
+| **B20** | **URO-Bench** | `arXiv:2502.17810`（EMNLP 2025 Findings）；GH `Ruiqi-Yan/URO-Bench` | `Basic`/`Pro` 双轨 × 20 = **40 套集**（mini 1k）；EN、ZH 多语 | 理解（U）、推理（R）、多轮口语交互（O）全栈评测；多指标 | 框架 **MIT**；混合 40 集协议 | 须分轨报告 Basic 与 Pro 成绩，避免宏平均掩盖短板 |
 | **B21** | **WildSpeech-Bench** | `arXiv:2506.21875`（Tencent） | **1,100** 条英语查询，含合成语音和真人录音，另做噪声增强 | 5 类意图含**副语言主导型**（停顿/重音/语气/口吃/近音词）；准则裁判 | **CC-BY-4.0** | 按查询核对评分准则，单列 100 条副语言查询 |
 | **B22** | **VoxEval** | `arXiv:2501.04962`（ACL 2025） | **13,938** 组语音问答（MMLU + 口语数学公式）；EN 多音色/口音 | 纯音频进/出 S2S 知识、声学鲁棒与口语数学推理；S2S 准确率 | **CC-BY-4.0** | 测验口语数学公式“语音税”；须对照纯文本 MMLU 记忆基线 |
 | **B23** | **S2S-Arena** | `arXiv:2503.05085` | **1,243** 条口语查询，4 级交互 | 比较两段匿名语音回应对语义和副语言指令的遵循，按胜负更新 Elo | 学术研究 | 区分人工偏好与自动裁判评分，另报一致性 |
@@ -250,7 +250,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | **B46** | **Real-Time Audio Tool Bench** | Mao 等，[OpenReview 撤回稿](https://openreview.net/forum?id=Ik1wWn6iIr) | **1,040** 实时流式任务（**7 域 / 44 工具**）；EN | 按规则检查显式请求、隐式意图和中途改变主意时的工具、参数和时机 | 按来源核验 | 撤回稿仅供了解评测设计，不据此给接口排名 |
 | **B47** | **Talking Turns** | `arXiv:2503.01174` | 轮次转换韵律动态基准；EN | 流畅接话、重叠、尴尬静默与回馈词时机；有监督流畅度裁判 | 开放研究 | 补充第 9 章韵律节奏精细化诊断 |
 | **B48** | **Talk Arena（*Mind the Gap!*）** | `arXiv:2502.15919`（ACL 2025，一作 M. Li） | 6 套语音输入、文字输出系统 | 484 位参与者，7,500 次交互，按文字回答做配对偏好判断 | 开放学术 | 另见 `CAVA`。这项试验未评合成语音听感。 |
-| **B49** | **CAVA** | [官方仓库](https://github.com/SALT-NLP/CAVA) | 六维语音助手综合评测套件；EN | 轮次转换、指令遵循、函数调用、语气感知、安全与延迟 | 开放学术（GH） | 同团队独立发布的非 arXiv 评测套件，勿与 `2502.15919` 混为一篇 |
+| **B49** | **CAVA** | [官方仓库](https://github.com/SALT-NLP/CAVA) | 六维语音助手综合评测套件；EN | 轮次转换、指令遵循、函数调用、语气感知、安全与延迟 | 开放学术（GH） | 同团队独立发布的评测套件，勿与 `2502.15919` 混为一篇 |
 
 ### 1B.4 ASR、说话人日志与同声传译基准（9 项）
 
@@ -266,7 +266,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | **B57** | **FLEURS-R** | `arXiv:2408.06227` | 基于 FLEURS 经 Miipher 声学修复的 102 语平行集；**102 语种** | 多语高保真 TTS 与神经编解码器重建评估；UTMOS / PESQ / WER | **CC-BY-4.0** | 独立拆行，消除原 FLEURS 录制底噪并替代不存在的缩略名 |
 | **B58** | **RealSI** | `arXiv:2507.17527`（*Seed-LiveInterpret 2.0*） | 长程多人真实口语中英互译；**ZH ↔ EN** | 真实不流畅语流下的同声语音传译与音色保持；**FLAL**、BLEURT、人工准确度 | 闭源/研究评测集（ByteDance Seed） | 弥补切分洁净 CVSS 与真实长程同传延迟/质量评估的差距 |
 
-### 1B.5 TTS、美学与语音质量评估基准（7 项）
+### 1B.5 TTS、美学与语音质量评估基准（7 组 / 8 项）
 
 | 编号 | 基准名称 | 权威出处（arXiv / URL） | 规模与语种 | 核心评测维度与指标 | 许可协议 | 漂移、污染与误用警示 |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -276,7 +276,8 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | **B62** | **CV3-Eval** | `arXiv:2505.17589`（*CosyVoice 3*）；GH `FunAudioLLM/CosyVoice` | 野外客观与主观分片；**9+ 语种 + 中文多方言与口音** | 野外零样本克隆、跨语种、情绪/口音克隆与表达续写；WER/SIM-o/MOS | 脚本 **Apache-2.0**；混合上游音频 | 有效补足 `SEED-TTS-Eval` 仅限洁净英/普通话的盲区 |
 | **B63** | **InstructTTSEval** | `arXiv:2506.16381`；HF | **6,000** 测例（3 档 × 1k EN + 1k ZH）；EN、ZH | 三层自然语言控制 TTS：声学参数、风格指令、角色扮演；音频裁判 + 人工 | 开放研究（HF） | 提示可控 TTS 旗舰基准，使用时须持续校准音频裁判偏置 |
 | **B64** | **Meta Audiobox-Aesthetics** | `arXiv:2502.05139`；GH `facebookresearch/audiobox-aesthetics` | 覆盖语音、音乐与音效的统一无参考美学模型；通用音频 | 四轴无参考评分（1–10）：**CE** 愉悦度、**CU** 可用性、**PC** 复杂度、**PQ** 制作质量 | **CC-BY-4.0（署名可商用）** | 跨语/乐/效统一美学标尺；辅以 `UTMOSv2`（`2409.09305`）、`SCOREQ`（`2410.06675`）与 `NISQA`（`2104.09494`） |
-| **B65** | **TTS-Arena-V2 & Speech Arena** | GH `TTS-AGI/TTS-Arena-V2` + Artificial Analysis Speech Arena | 持续众包盲测 A/B 偏好投票；多语种 | 商业与开源 TTS 盲听综合偏好排名；Bradley-Terry / Elo 分 | 平台 **Apache-2.0** | 强主观代理指标，但易受短句偏好与提示词抽样分布倾斜影响 |
+| **B65** | **TTS-Arena-V2** | GH `TTS-AGI/TTS-Arena-V2` | 持续众包盲测 A/B 偏好投票；多语种 | 开源与商业 TTS 两匿名模型盲听成对偏好排名；Bradley-Terry / Elo 分 | 平台 **Apache-2.0** | 强主观代理指标，但易受短句偏好与提示词抽样分布倾斜影响；与 Artificial Analysis 独立计分不可合并 |
+| **B65b** | **Artificial Analysis Speech Arena** | [Artificial Analysis Speech Arena](https://artificialanalysis.ai/text-to-speech/arena) | 持续众包盲测 A/B 偏好投票（含 Provider Voice Arena）；多语种 | 商业与开源语音合成及语音智能体独立面板盲听偏好排名；Bradley-Terry / Elo 分 | 公开评测榜单（独立商业评测平台） | 每个面板独立拟合 Bradley-Terry 并换算 Elo，抽样池与 `TTS-Arena-V2` 不同，严禁跨榜直接拼接 Elo 分 |
 
 ### 1B.6 音乐推理与语音增强 / 分离基准（5 项）
 
@@ -334,7 +335,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 
 ## 2. 闭源技术报告、系统卡、2026 前沿实证与定量榜单快照（`[B-官方文档与论文]`）
 
-本节的[快照](../../../../reports/snapshots/2026-12.json)截止 **2026-12-15**。下表沿用 10 个家族、17 套系统的选读范围，保留已停服家族以说明迁移风险。接口生命周期、按负载估算的费用和历史评测各有依据。系统名称相近也可能使用不同的模型版本。
+本节的[快照](../../../../reports/snapshots/2026-12.json)截止 **2026-12-25**。下表沿用 10 个家族、17 套系统的选读范围，保留已停服家族以说明迁移风险。接口生命周期、按负载估算的费用和历史评测各有依据。系统名称相近也可能使用不同的模型版本。
 
 ### 2.1 十大闭源语音与全模态技术报告及系统卡总账（10 家族 / 17 系统）
 

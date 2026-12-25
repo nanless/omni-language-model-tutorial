@@ -27,7 +27,13 @@ from codes.chapters.appendix_b.core.cascade_triage import (
 from codes.chapters.ch00.io_contracts import strict_json_loads
 from scripts import quality_check
 from scripts.build_markdown_helpers import _math_ranges, code_block_ranges, render_markdown
-from scripts.manifest_utils import authored_chapters, authored_research, load_manifest
+from scripts.manifest_utils import (
+    authored_chapters,
+    authored_research,
+    edition_cutoff_date,
+    load_manifest,
+    workflow_stage,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 CHAPTERS_ZH = ROOT / "chapters"
@@ -405,6 +411,8 @@ class TestRound3Regressions(unittest.TestCase):
         self.assertEqual(set(manifest["denylisted_arxiv_ids"]), set(quality_check.DENYLISTED_ARXIV_IDS))
         self.assertEqual(len(manifest["retired_acronyms"]), 6)
         self.assertEqual(set(manifest["retired_acronyms"]), set(quality_check.RETIRED_ACRONYMS))
+        self.assertRegex(edition_cutoff_date(manifest), r"^\d{4}-\d{2}-\d{2}$")
+        self.assertIn(workflow_stage(manifest), {"zh_rewrite", "bilingual_release"})
 
     def test_e20_10_fault_code_and_l1_precedence_over_l5_tail_latency(self) -> None:
         res = e20_10_v2v_tail_latency_attribution()

@@ -425,13 +425,13 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
 
 
 def format_listening_guide(lang: str = "zh") -> str:
-    """Return concise 3-sentence blind-listening guides for every Chapter 16 audio comparison pair."""
+    """Return concise 3-sentence blind-listening guides for every Chapter 17 (package ch16) audio comparison pair."""
     if lang not in ("zh", "en"):
         raise ValueError(f"Unsupported lang: {lang!r}; expected 'zh' or 'en'")
     if lang == "zh":
         return "\n".join(
             [
-                "=== 第 16 章盲听指南（单一共享导出增益，16 kHz 单声道）===",
+                "=== 第 17 章盲听指南（单一共享导出增益，16 kHz 单声道）===",
                 "",
                 "[对比 A：干净连续参考 vs. 低码率离散单 VQ 蜂鸣伪影]",
                 "  文件：ch16_ref_clean_phrase.wav -> ch16_discrete_low_bitrate_buzz.wav",
@@ -454,7 +454,7 @@ def format_listening_guide(lang: str = "zh") -> str:
         )
     return "\n".join(
         [
-            "=== Chapter 16 Blind-Listening Guide (Single Shared Export Gain, 16 kHz Mono) ===",
+            "=== Chapter 17 Blind-Listening Guide (Single Shared Export Gain, 16 kHz Mono) ===",
             "",
             "[Pair A: Clean Continuous Reference vs. Low-Bitrate Discrete Single-VQ Buzz]",
             "  Files: ch16_ref_clean_phrase.wav -> ch16_discrete_low_bitrate_buzz.wav",

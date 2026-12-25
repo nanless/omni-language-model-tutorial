@@ -2,7 +2,7 @@
 
 🌐 [简体中文](COVERAGE.md) ｜ **English**
 
-This table registers the coverage classification of core algorithms and engineering topics across all 25 core chapters and 8 Layer-2 research handbooks.
+This table registers the coverage classification of core algorithms and engineering topics across all 26 documents (20 core chapters Ch. 1–20, 2 orientation guides, 1 math foundation chapter Ch. 0, and 3 appendices) and 8 Layer-2 research handbooks.
 
 Each row assigns a primary status from four tags (`Runnable Baseline in Repo`, `External Reference Implementation`, `Principles & Selection`, `Explicitly Excluded`). A secondary tag is added when zero-GPU kernels pair with upstream references; `Explicitly Excluded` is strictly mutually exclusive.
 

@@ -73,6 +73,8 @@ class LearningPathTests(unittest.TestCase):
         self.assertIn("Incomplete", err.getvalue())
 
     def test_offline_links_and_instructions(self):
+        from scripts.stage_pages import rewrite_guide_body
+
         for suffix in ("", "-en"):
             guide = lesson.ROOT / f"docs/learning-path{suffix}.md"
             text = guide.read_text(encoding="utf-8")
@@ -83,8 +85,29 @@ class LearningPathTests(unittest.TestCase):
                     target = guide.parent / url.path
                     self.assertTrue(target.is_file())
                     if url.fragment:
-                        self.assertIn(f'id="{url.fragment}"', target.read_text(encoding="utf-8"))
+                        target_text = target.read_text(encoding="utf-8")
+                        if target.suffix == ".md":
+                            self.assertTrue(
+                                f'id="{url.fragment}"' in target_text
+                                or f'name="{url.fragment}"' in target_text,
+                                f"Missing Markdown anchor id/name={url.fragment!r} in {target}",
+                            )
+                        else:
+                            self.assertIn(f'id="{url.fragment}"', target_text)
                     if suffix and "/site" in href:
                         self.assertIn("/site_en/", href)
                     if suffix and "/lab/" in href:
                         self.assertEqual(url.query, "lang=en")
+
+        # Verify stage_pages maps 00_overview.md -> index.html while preserving fragments.
+        rewritten = rewrite_guide_body(
+            '<a href="../chapters/00_overview.md#sec-3">导读</a>'
+            '<a href="../chapters/00_overview.md#omni-mini-14d">14天课表</a>'
+            '<a href="../chapters_en/00_overview.md#sec-3">Orientation</a>'
+            '<a href="../chapters/01_problem-definition.md#sec-1-4-2">Ch1</a>'
+        )
+        self.assertIn('href="../site/index.html#sec-3"', rewritten)
+        self.assertIn('href="../site/index.html#omni-mini-14d"', rewritten)
+        self.assertIn('href="../site_en/index.html#sec-3"', rewritten)
+        self.assertIn('href="../site/01_problem-definition.html#sec-1-4-2"', rewritten)
+        self.assertNotIn("00_overview.html", rewritten)

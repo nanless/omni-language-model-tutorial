@@ -1,9 +1,9 @@
 {
   "schema_version": "2.1",
-  "verified_date": "2026-12-15",
+  "verified_date": "2026-12-25",
   "commit_verified_date": "2026-12-15",
-  "total_repositories": 251,
-  "notes": "On 2026-12-15 all 244 GitHub and 7 Hugging Face repository identifiers and pinned revisions resolved. The dates cover repository and commit availability only, not a fresh license review. The default revision differed for 54 sources. Fixed source revisions for independent local Layer-2 research checkouts across Categories 1–9 (100% pinned to live-verified 40-char Git commit SHAs; zero unverified_upstream or HTTP 404 entries). Acquisition does not imply runtime validation, compilation, or redistribution permission. LFS objects, submodules, and common model/audio/video/archive binaries are omitted in sparse working trees; code, weights, training corpora, and embedded dependencies retain their respective four-layer license terms (including explicit strong_copyleft isolation for GPL-3.0/AGPL-3.0 repos).",
+  "total_repositories": 268,
+  "notes": "On 2026-12-15 all 244 GitHub and 7 Hugging Face baseline repository identifiers and pinned revisions resolved (existing entries retain their historical commit_verified_date='2026-12-15' without fabricated re-verification). On 2026-12-25 an incremental audit fixed stale chapter/URL annotations (C2-03, C2-31, C2-44..47, C3-26, C5-11, C7-18) and appended 17 newly live-verified 2025-2026 repositories (15 GitHub + 2 Hugging Face, marked verified_at='2026-12-25'), bringing the lockfile to 268 repositories (259 GitHub + 9 Hugging Face; 100% pinned to live-verified 40-char Git commit SHAs; zero unverified_upstream or HTTP 404 entries). The dates cover repository and commit availability only, not a fresh license review. Acquisition does not imply runtime validation, compilation, or redistribution permission. LFS objects, submodules, and common model/audio/video/archive binaries are omitted in sparse working trees; code, weights, training corpora, and embedded dependencies retain their respective four-layer license terms (including explicit strong_copyleft isolation for GPL-3.0/AGPL-3.0 repos).",
   "denylisted_arxiv_ids": [
     "1906.06735",
     "1909.06249",
@@ -853,7 +853,7 @@
     },
     {
       "id": "C2-01",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "QwenLM/Qwen2.5-Omni",
       "org": "Alibaba Qwen",
       "url": "https://github.com/QwenLM/Qwen2.5-Omni",
@@ -879,7 +879,7 @@
     },
     {
       "id": "C2-02",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "QwenLM/Qwen3-Omni",
       "org": "Alibaba Qwen",
       "url": "https://github.com/QwenLM/Qwen3-Omni",
@@ -905,15 +905,15 @@
     },
     {
       "id": "C2-03",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "OpenBMB/MiniCPM-V",
       "org": "OpenBMB / ModelBest",
       "url": "https://github.com/OpenBMB/MiniCPM-V",
       "language": "Python",
       "code_license": "Apache-2.0",
       "weight_license": "Apache-2.0",
-      "data_or_dep_notes": "Optional commercial registration questionnaire",
-      "capabilities": "**MiniCPM-o 2.6** (8B: SigLIP + Whisper-medium + Qwen2.5-7B + ChatTTS) & **MiniCPM-o 4.5** (9B: SigLIP2 + Whisper-medium + Qwen3-8B + CosyVoice2): edge full-duplex omni models with simultaneous see/hear/speak, proactive 1 Hz TDM triggers, and voice cloning.",
+      "data_or_dep_notes": "Optional commercial registration questionnaire; dedicated omni/speech repository is now https://github.com/OpenBMB/MiniCPM-o (indexed separately as C2-49)",
+      "capabilities": "**MiniCPM-o 2.6** (8B: SigLIP + Whisper-medium + Qwen2.5-7B + ChatTTS) & **MiniCPM-o 4.5** (9B: SigLIP2 + Whisper-medium + Qwen3-8B + CosyVoice2): edge full-duplex omni models with simultaneous see/hear/speak, proactive 1 Hz TDM triggers, and voice cloning. Dedicated standalone omni repository: `OpenBMB/MiniCPM-o` (`C2-49`).",
       "verified_date": "2026-12-15",
       "status": "indexed_verified",
       "license_tier": "permissive",
@@ -932,7 +932,7 @@
     },
     {
       "id": "C2-04",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "zai-org/GLM-4-Voice",
       "org": "Zhipu AI (Z.ai)",
       "url": "https://github.com/zai-org/GLM-4-Voice",
@@ -959,7 +959,7 @@
     },
     {
       "id": "C2-05",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "MoonshotAI/Kimi-Audio",
       "org": "Moonshot AI",
       "url": "https://github.com/MoonshotAI/Kimi-Audio",
@@ -986,7 +986,7 @@
     },
     {
       "id": "C2-06",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "stepfun-ai/Step-Audio",
       "org": "StepFun",
       "url": "https://github.com/stepfun-ai/Step-Audio",
@@ -1013,7 +1013,7 @@
     },
     {
       "id": "C2-07",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "stepfun-ai/Step-Audio2",
       "org": "StepFun",
       "url": "https://github.com/stepfun-ai/Step-Audio2",
@@ -1038,7 +1038,7 @@
     },
     {
       "id": "C2-08",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "stepfun-ai/Step-Audio-R1",
       "org": "StepFun",
       "url": "https://github.com/stepfun-ai/Step-Audio-R1",
@@ -1064,7 +1064,7 @@
     },
     {
       "id": "C2-09",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "XiaomiMiMo/MiMo-Audio",
       "org": "Xiaomi MiMo",
       "url": "https://github.com/XiaomiMiMo/MiMo-Audio",
@@ -1089,7 +1089,7 @@
     },
     {
       "id": "C2-10",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "NVIDIA/audio-flamingo",
       "org": "NVIDIA Research",
       "url": "https://github.com/NVIDIA/audio-flamingo",
@@ -1112,7 +1112,7 @@
     },
     {
       "id": "C2-11",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "NVIDIA/personaplex",
       "org": "NVIDIA",
       "url": "https://github.com/NVIDIA/personaplex",
@@ -1137,7 +1137,7 @@
     },
     {
       "id": "C2-13",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "ictnlp/LLaMA-Omni2",
       "org": "ICT CAS",
       "url": "https://github.com/ictnlp/LLaMA-Omni2",
@@ -1162,7 +1162,7 @@
     },
     {
       "id": "C2-14",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "mistralai/mistral-common",
       "org": "Mistral AI",
       "url": "https://github.com/mistralai/mistral-common",
@@ -1189,7 +1189,7 @@
     },
     {
       "id": "C2-15",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "inclusionAI/Ming",
       "org": "Ant Group / Inclusion AI",
       "url": "https://github.com/inclusionAI/Ming",
@@ -1216,7 +1216,7 @@
     },
     {
       "id": "C2-16",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "meituan-longcat/LongCat-Flash-Omni",
       "org": "Meituan LongCat",
       "url": "https://github.com/meituan-longcat/LongCat-Flash-Omni",
@@ -1243,7 +1243,7 @@
     },
     {
       "id": "C2-17",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "fixie-ai/ultravox",
       "org": "Fixie.ai",
       "url": "https://github.com/fixie-ai/ultravox",
@@ -1269,7 +1269,7 @@
     },
     {
       "id": "C2-18",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "bytedance/SALMONN",
       "org": "ByteDance / Tsinghua",
       "url": "https://github.com/bytedance/SALMONN",
@@ -1294,7 +1294,7 @@
     },
     {
       "id": "C2-19",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "VITA-MLLM/Freeze-Omni",
       "org": "Tencent / VITA-MLLM",
       "url": "https://github.com/VITA-MLLM/Freeze-Omni",
@@ -1321,7 +1321,7 @@
     },
     {
       "id": "C2-20",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "gpt-omni/mini-omni2",
       "org": "gpt-omni",
       "url": "https://github.com/gpt-omni/mini-omni2",
@@ -1348,7 +1348,7 @@
     },
     {
       "id": "C2-21",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "huggingface.co/microsoft/Phi-4-multimodal-instruct",
       "org": "Microsoft",
       "url": "https://huggingface.co/microsoft/Phi-4-multimodal-instruct",
@@ -1374,7 +1374,7 @@
     },
     {
       "id": "C2-22",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "google-deepmind/gemma",
       "org": "Google DeepMind",
       "url": "https://github.com/google-deepmind/gemma",
@@ -1400,7 +1400,7 @@
     },
     {
       "id": "C2-23",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "baichuan-inc/Baichuan-Omni-1.5",
       "org": "Baichuan Inc.",
       "url": "https://github.com/baichuan-inc/Baichuan-Omni-1.5",
@@ -1425,7 +1425,7 @@
     },
     {
       "id": "C2-24",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "OpenMOSS/MOSS-Speech",
       "org": "Fudan OpenMOSS",
       "url": "https://github.com/OpenMOSS/MOSS-Speech",
@@ -1452,7 +1452,7 @@
     },
     {
       "id": "C2-25",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "facebookresearch/seamless_communication",
       "org": "Meta AI",
       "url": "https://github.com/facebookresearch/seamless_communication",
@@ -1478,7 +1478,7 @@
     },
     {
       "id": "C2-26",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "QwenAudio/Fun-Audio-Chat",
       "org": "Alibaba FunAudioLLM / QwenAudio",
       "url": "https://github.com/QwenAudio/Fun-Audio-Chat",
@@ -1505,7 +1505,7 @@
     },
     {
       "id": "C2-27",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "xiaomi-research/dasheng-lm",
       "org": "Xiaomi Research",
       "url": "https://github.com/xiaomi-research/dasheng-lm",
@@ -1532,7 +1532,7 @@
     },
     {
       "id": "C2-28",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "xiaomi-research/midashenglm-gen",
       "org": "Xiaomi Research",
       "url": "https://github.com/xiaomi-research/midashenglm-gen",
@@ -1559,7 +1559,7 @@
     },
     {
       "id": "C2-29",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "xiaomi-research/midashenglm-spatial",
       "org": "Xiaomi Research",
       "url": "https://github.com/xiaomi-research/midashenglm-spatial",
@@ -1586,7 +1586,7 @@
     },
     {
       "id": "C2-30",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "Liquid4All/liquid-audio",
       "org": "Liquid AI",
       "url": "https://github.com/Liquid4All/liquid-audio",
@@ -1613,15 +1613,15 @@
     },
     {
       "id": "C2-31",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "NVIDIA-NeMo/Speech",
       "org": "NVIDIA",
       "url": "https://github.com/NVIDIA-NeMo/Speech",
       "language": "Python",
       "code_license": "Apache-2.0",
       "weight_license": "Apache-2.0 (code); check per-model HF cards (`OpenMDW v1.1` for VoiceChat 11B)",
-      "data_or_dep_notes": "Companion runtime & training suite for NVIDIA speech & full-duplex models",
-      "capabilities": "**NVIDIA-NeMo/Speech**: dedicated speech & conversational AI stack hosting ASR, TTS, streaming diarization, and full-duplex VoiceChat recipes.",
+      "data_or_dep_notes": "[Overlapping / Demoted vs. C3-06 NVIDIA/NeMo] Companion runtime & training suite overlapping NVIDIA/NeMo (`C3-06`); retain ID for compatibility and prefer `C3-06` as canonical entry",
+      "capabilities": "[Overlapping / Demoted vs. C3-06] **NVIDIA-NeMo/Speech**: dedicated speech & conversational AI stack hosting ASR, TTS, streaming diarization, and full-duplex VoiceChat recipes.",
       "verified_date": "2026-12-15",
       "status": "indexed_verified",
       "license_tier": "permissive",
@@ -1640,7 +1640,7 @@
     },
     {
       "id": "C2-32",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "huggingface.co/nvidia/NVIDIA-NemotronLabs-VoiceChat-11B",
       "org": "NVIDIA",
       "url": "https://huggingface.co/nvidia/NVIDIA-NemotronLabs-VoiceChat-11B",
@@ -1666,7 +1666,7 @@
     },
     {
       "id": "C2-33",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "kyutai-labs/moshivis",
       "org": "Kyutai Labs",
       "url": "https://github.com/kyutai-labs/moshivis",
@@ -1693,7 +1693,7 @@
     },
     {
       "id": "C2-34",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "inclusionAI/Ming-UniAudio",
       "org": "Ant Group / Inclusion AI",
       "url": "https://github.com/inclusionAI/Ming-UniAudio",
@@ -1720,7 +1720,7 @@
     },
     {
       "id": "C2-35",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "OpenMOSS/SpeechGPT-2.0-preview",
       "org": "OpenMOSS (Fudan Univ.)",
       "url": "https://github.com/OpenMOSS/SpeechGPT-2.0-preview",
@@ -1747,7 +1747,7 @@
     },
     {
       "id": "C2-36",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "VITA-MLLM/VITA",
       "org": "VITA MLLM / Tencent",
       "url": "https://github.com/VITA-MLLM/VITA",
@@ -1774,7 +1774,7 @@
     },
     {
       "id": "C2-37",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "Ola-Omni/Ola",
       "org": "Tsinghua Univ. / Tencent Hunyuan / NTU",
       "url": "https://github.com/Ola-Omni/Ola",
@@ -1801,7 +1801,7 @@
     },
     {
       "id": "C2-38",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "infinigence/Infini-Megrez-Omni",
       "org": "Infinigence AI",
       "url": "https://github.com/infinigence/Infini-Megrez-Omni",
@@ -1828,7 +1828,7 @@
     },
     {
       "id": "C2-39",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "kehanlu/DeSTA2.5-Audio",
       "org": "NTU Speech Lab",
       "url": "https://github.com/kehanlu/DeSTA2.5-Audio",
@@ -1855,7 +1855,7 @@
     },
     {
       "id": "C2-40",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "facebookresearch/spiritlm",
       "org": "Meta AI",
       "url": "https://github.com/facebookresearch/spiritlm",
@@ -1882,7 +1882,7 @@
     },
     {
       "id": "C2-41",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "QwenLM/Qwen2-Audio",
       "org": "Alibaba Qwen",
       "url": "https://github.com/QwenLM/Qwen2-Audio",
@@ -1908,7 +1908,7 @@
     },
     {
       "id": "C2-42",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "xzf-thu/Audio-Reasoner",
       "org": "Tsinghua Univ.",
       "url": "https://github.com/xzf-thu/Audio-Reasoner",
@@ -1934,7 +1934,7 @@
     },
     {
       "id": "C2-43",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "xiaomi-research/r1-aqa",
       "org": "Xiaomi Research",
       "url": "https://github.com/xiaomi-research/r1-aqa",
@@ -1961,7 +1961,7 @@
     },
     {
       "id": "C2-44",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "NKU-HLT/DIFFA",
       "org": "NKU HLT Lab / Tencent",
       "url": "https://github.com/NKU-HLT/DIFFA",
@@ -1969,7 +1969,7 @@
       "code_license": "No root LICENSE file",
       "weight_license": "Research / Unspecified (`L14`)",
       "data_or_dep_notes": "No root LICENSE file in upstream repository (`L14`); treat as non-commercial research until explicit license grant",
-      "capabilities": "**DIFFA**: discrete diffusion audio-language model introduced in Chapter 15 (`arXiv:2507.18107`) pairing dual semantic/acoustic speech adapters with masked discrete diffusion decoding.",
+      "capabilities": "**DIFFA**: discrete diffusion audio-language model introduced in Chapter 17 (`arXiv:2507.18107`) pairing dual semantic/acoustic speech adapters with masked discrete diffusion decoding.",
       "verified_date": "2026-12-15",
       "status": "indexed_verified",
       "license_tier": "non_commercial_research",
@@ -1983,7 +1983,7 @@
     },
     {
       "id": "C2-45",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "ML-GSAI/LLaDA",
       "org": "Renmin Univ. GSAI",
       "url": "https://github.com/ML-GSAI/LLaDA",
@@ -1991,7 +1991,7 @@
       "code_license": "MIT",
       "weight_license": "MIT",
       "data_or_dep_notes": "Commercial OK (MIT code and weights)",
-      "capabilities": "**LLaDA**: 8B Large Language Diffusion with Masking backbone referenced in Chapter 15 (`arXiv:2502.09992`) demonstrating competitive bidirectional masked discrete diffusion pretraining and SFT.",
+      "capabilities": "**LLaDA**: 8B Large Language Diffusion with Masking backbone referenced in Chapter 17 (`arXiv:2502.09992`) demonstrating competitive bidirectional masked discrete diffusion pretraining and SFT.",
       "verified_date": "2026-12-15",
       "status": "indexed_verified",
       "license_tier": "permissive",
@@ -2006,7 +2006,7 @@
     },
     {
       "id": "C2-46",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "kuleshov-group/mdlm",
       "org": "Cornell Univ. (Kuleshov Group)",
       "url": "https://github.com/kuleshov-group/mdlm",
@@ -2014,7 +2014,7 @@
       "code_license": "Apache-2.0",
       "weight_license": "Apache-2.0",
       "data_or_dep_notes": "Commercial OK (Apache-2.0)",
-      "capabilities": "**MDLM**: Masked Diffusion Language Modeling reference implementation for Chapter 15 (`arXiv:2406.07524`) deriving the continuous-time absorbing-state NELBO and Rao-Blackwellized objective.",
+      "capabilities": "**MDLM**: Masked Diffusion Language Modeling reference implementation for Chapter 17 (`arXiv:2406.07524`) deriving the continuous-time absorbing-state NELBO and Rao-Blackwellized objective.",
       "verified_date": "2026-12-15",
       "status": "indexed_verified",
       "license_tier": "permissive",
@@ -2029,7 +2029,7 @@
     },
     {
       "id": "C2-47",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
       "name": "kuleshov-group/bd3lms",
       "org": "Cornell Univ. (Kuleshov Group)",
       "url": "https://github.com/kuleshov-group/bd3lms",
@@ -2037,7 +2037,7 @@
       "code_license": "Apache-2.0",
       "weight_license": "Apache-2.0",
       "data_or_dep_notes": "Commercial OK (Apache-2.0)",
-      "capabilities": "**BD3-LMs**: Block Discrete Denoising Diffusion Language Models for Chapter 15 (`arXiv:2503.09573`) combining autoregressive block KV caching with intra-block bidirectional masked diffusion.",
+      "capabilities": "**BD3-LMs**: Block Discrete Denoising Diffusion Language Models for Chapter 17 (`arXiv:2503.09573`) combining autoregressive block KV caching with intra-block bidirectional masked diffusion.",
       "verified_date": "2026-12-15",
       "status": "indexed_verified",
       "license_tier": "permissive",
@@ -2051,8 +2051,55 @@
       ]
     },
     {
+      "id": "C2-48",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
+      "name": "Zyphra/ZONOS3-Small",
+      "org": "Zyphra",
+      "url": "https://github.com/Zyphra/ZONOS3-Small",
+      "language": "Python",
+      "code_license": "Apache-2.0",
+      "weight_license": "Apache-2.0",
+      "data_or_dep_notes": "Apache-2.0 declared in README & `LICENSES/Apache-2.0.txt` (released 2026-12-22); weights on `huggingface.co/Zyphra/ZONOS3-Small`",
+      "capabilities": "**ZONOS3-Small** (61B total / 3.9B active MoE, 48-layer Gated DeltaNet + Global Attention + 44.1 kHz ZAC 1 codec, 2026-12-22): unified Apache-2.0 omni audio-language model covering TTS, ASR, audio understanding, and tool calling.",
+      "verified_date": "2026-12-25",
+      "verified_at": "2026-12-25",
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "afdf4d000d1423b11fca777fa0a9ed2958ef740c",
+      "commit_verified_date": "2026-12-25",
+      "entrypoints": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "C2-49",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (48 Canonical Entries)",
+      "name": "OpenBMB/MiniCPM-o",
+      "org": "OpenBMB / ModelBest",
+      "url": "https://github.com/OpenBMB/MiniCPM-o",
+      "language": "Python",
+      "code_license": "Apache-2.0",
+      "weight_license": "Apache-2.0",
+      "data_or_dep_notes": "Commercial OK (Apache-2.0); dedicated omni repository complementing legacy `OpenBMB/MiniCPM-V` (`C2-03`)",
+      "capabilities": "**MiniCPM-o** (standalone omni repository for MiniCPM-o 2.6 / 4.5): real-time edge full-duplex vision-speech-text models with simultaneous see/hear/speak, proactive 1 Hz TDM triggers, and voice cloning.",
+      "verified_date": "2026-12-25",
+      "verified_at": "2026-12-25",
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "8d312b75aca6bc913717a15c08832d866511647b",
+      "commit_verified_date": "2026-12-25",
+      "entrypoints": [
+        "LICENSE",
+        "README.md"
+      ]
+    },
+    {
       "id": "C3-01",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "QwenLM/Qwen3-ASR",
       "org": "Alibaba Qwen",
       "url": "https://github.com/QwenLM/Qwen3-ASR",
@@ -2078,7 +2125,7 @@
     },
     {
       "id": "C3-02",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "QwenLM/Qwen3-TTS",
       "org": "Alibaba Qwen",
       "url": "https://github.com/QwenLM/Qwen3-TTS",
@@ -2104,7 +2151,7 @@
     },
     {
       "id": "C3-03",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "FunAudioLLM/CosyVoice",
       "org": "Alibaba Tongyi",
       "url": "https://github.com/FunAudioLLM/CosyVoice",
@@ -2131,7 +2178,7 @@
     },
     {
       "id": "C3-04",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "FunAudioLLM/SenseVoice",
       "org": "Alibaba Tongyi",
       "url": "https://github.com/FunAudioLLM/SenseVoice",
@@ -2158,7 +2205,7 @@
     },
     {
       "id": "C3-05",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "FireRedTeam/FireRedASR",
       "org": "Xiaohongshu FireRed",
       "url": "https://github.com/FireRedTeam/FireRedASR",
@@ -2185,7 +2232,7 @@
     },
     {
       "id": "C3-06",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "NVIDIA/NeMo",
       "org": "NVIDIA",
       "url": "https://github.com/NVIDIA/NeMo",
@@ -2212,7 +2259,7 @@
     },
     {
       "id": "C3-07",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "SWivid/F5-TTS",
       "org": "SJTU X-LANCE Lab",
       "url": "https://github.com/SWivid/F5-TTS",
@@ -2239,7 +2286,7 @@
     },
     {
       "id": "C3-08",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "SparkAudio/Spark-TTS",
       "org": "SparkAudio (HKUST/ASLP/Mobvoi)",
       "url": "https://github.com/SparkAudio/Spark-TTS",
@@ -2266,7 +2313,7 @@
     },
     {
       "id": "C3-09",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "index-tts/index-tts",
       "org": "Bilibili IndexTeam",
       "url": "https://github.com/index-tts/index-tts",
@@ -2293,7 +2340,7 @@
     },
     {
       "id": "C3-10",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "fishaudio/fish-speech",
       "org": "Fish Audio",
       "url": "https://github.com/fishaudio/fish-speech",
@@ -2320,7 +2367,7 @@
     },
     {
       "id": "C3-11",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "SesameAILabs/csm",
       "org": "Sesame AI Labs",
       "url": "https://github.com/SesameAILabs/csm",
@@ -2346,7 +2393,7 @@
     },
     {
       "id": "C3-12",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "nari-labs/dia",
       "org": "Nari Labs",
       "url": "https://github.com/nari-labs/dia",
@@ -2371,7 +2418,7 @@
     },
     {
       "id": "C3-13",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "resemble-ai/chatterbox",
       "org": "Resemble AI",
       "url": "https://github.com/resemble-ai/chatterbox",
@@ -2397,7 +2444,7 @@
     },
     {
       "id": "C3-14",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "hexgrad/kokoro",
       "org": "Hexgrad",
       "url": "https://github.com/hexgrad/kokoro",
@@ -2423,7 +2470,7 @@
     },
     {
       "id": "C3-15",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "microsoft/VibeVoice",
       "org": "Microsoft",
       "url": "https://github.com/microsoft/VibeVoice",
@@ -2450,7 +2497,7 @@
     },
     {
       "id": "C3-16",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "OpenBMB/VoxCPM",
       "org": "OpenBMB / ModelBest",
       "url": "https://github.com/OpenBMB/VoxCPM",
@@ -2477,7 +2524,7 @@
     },
     {
       "id": "C3-17",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "kyutai-labs/delayed-streams-modeling",
       "org": "Kyutai Labs",
       "url": "https://github.com/kyutai-labs/delayed-streams-modeling",
@@ -2503,7 +2550,7 @@
     },
     {
       "id": "C3-18",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "Zyphra/Zonos",
       "org": "Zyphra",
       "url": "https://github.com/Zyphra/Zonos",
@@ -2528,7 +2575,7 @@
     },
     {
       "id": "C3-19",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "canopyai/Orpheus-TTS",
       "org": "Canopy Labs",
       "url": "https://github.com/canopyai/Orpheus-TTS",
@@ -2554,7 +2601,7 @@
     },
     {
       "id": "C3-20",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "inclusionAI/Ming-omni-tts",
       "org": "Ant Group / Inclusion AI",
       "url": "https://github.com/inclusionAI/Ming-omni-tts",
@@ -2581,7 +2628,7 @@
     },
     {
       "id": "C3-21",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "facebookresearch/audiocraft",
       "org": "Meta AI",
       "url": "https://github.com/facebookresearch/audiocraft",
@@ -2608,7 +2655,7 @@
     },
     {
       "id": "C3-22",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "hkchengrex/MMAudio",
       "org": "UIUC / Sony AI",
       "url": "https://github.com/hkchengrex/MMAudio",
@@ -2635,7 +2682,7 @@
     },
     {
       "id": "C3-23",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "multimodal-art-projection/YuE",
       "org": "M-A-P / HKUST",
       "url": "https://github.com/multimodal-art-projection/YuE",
@@ -2662,7 +2709,7 @@
     },
     {
       "id": "C3-24",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "ACE-Music/ACE-Step-1.5",
       "org": "ACE Studio & StepFun",
       "url": "https://github.com/ACE-Music/ACE-Step-1.5",
@@ -2689,7 +2736,7 @@
     },
     {
       "id": "C3-25",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "ASLP-lab/DiffRhythm2",
       "org": "NWPU ASLP Lab",
       "url": "https://github.com/ASLP-lab/DiffRhythm2",
@@ -2716,15 +2763,15 @@
     },
     {
       "id": "C3-26",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "huggingface.co/spaces/tencent/SongGeneration",
       "org": "Tencent AI Lab",
       "url": "https://huggingface.co/spaces/tencent/SongGeneration",
       "language": "Python",
       "code_license": "Custom Tencent SongGeneration License (Non-Commercial / Research)",
       "weight_license": "**Tencent SongGeneration Non-Commercial Research License** (`L12`)",
-      "data_or_dep_notes": "Official HF Space source mirror (`github.com/tencent-ailab/SongGeneration` returned HTTP 404 on 2026-12-08); LeVo / SongGeneration v1–v2 lineage",
-      "capabilities": "**SongGeneration / LeVo** (Tencent AI Lab): hybrid LM + diffusion full-song generator with MuCodec dual-track vocal/accompaniment modeling; pinned to surviving official Hugging Face Space source tree.",
+      "data_or_dep_notes": "Official HF Space source mirror (`https://github.com/tencent-ailab/SongGeneration` remained HTTP 404 on 2026-12-25; the pinned HF Space resolves to `https://huggingface.co/spaces/tencent/SongPrep` and the companion GitHub repo is `https://github.com/tencent-ailab/SongPrep`); LeVo / SongGeneration v1-v2 lineage",
+      "capabilities": "**SongGeneration / LeVo** (Tencent AI Lab): hybrid LM + diffusion full-song generator with MuCodec dual-track vocal/accompaniment modeling; pinned to surviving official Hugging Face Space source tree. Note: upstream GitHub URL `https://github.com/tencent-ailab/SongGeneration` remained HTTP 404 on 2026-12-25 (companion GitHub pipeline: `https://github.com/tencent-ailab/SongPrep`).",
       "verified_date": "2026-12-15",
       "status": "indexed_verified",
       "license_tier": "non_commercial_research",
@@ -2743,7 +2790,7 @@
     },
     {
       "id": "C3-27",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "facebookresearch/sam-audio",
       "org": "Meta AI",
       "url": "https://github.com/facebookresearch/sam-audio",
@@ -2769,7 +2816,7 @@
     },
     {
       "id": "C3-28",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "Lightricks/LTX-2",
       "org": "Lightricks",
       "url": "https://github.com/Lightricks/LTX-2",
@@ -2794,7 +2841,7 @@
     },
     {
       "id": "C3-29",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "character-ai/Ovi",
       "org": "Character.AI",
       "url": "https://github.com/character-ai/Ovi",
@@ -2820,7 +2867,7 @@
     },
     {
       "id": "C3-30",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "facebookresearch/omnilingual-asr",
       "org": "Meta AI",
       "url": "https://github.com/facebookresearch/omnilingual-asr",
@@ -2847,7 +2894,7 @@
     },
     {
       "id": "C3-31",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc",
       "org": "IBM Research",
       "url": "https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc",
@@ -2873,7 +2920,7 @@
     },
     {
       "id": "C3-32",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "huggingface.co/CohereLabs/cohere-transcribe-2.0",
       "org": "Cohere Labs",
       "url": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0",
@@ -2899,7 +2946,7 @@
     },
     {
       "id": "C3-33",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "FireRedTeam/FireRedASR2S",
       "org": "Xiaohongshu FireRed",
       "url": "https://github.com/FireRedTeam/FireRedASR2S",
@@ -2926,7 +2973,7 @@
     },
     {
       "id": "C3-34",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "moonshine-ai/moonshine",
       "org": "Moonshine AI (Useful Sensors)",
       "url": "https://github.com/moonshine-ai/moonshine",
@@ -2953,7 +3000,7 @@
     },
     {
       "id": "C3-35",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "nyrahealth/CrisperWhisper",
       "org": "Nyra Health",
       "url": "https://github.com/nyrahealth/CrisperWhisper",
@@ -2980,7 +3027,7 @@
     },
     {
       "id": "C3-36",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "DataoceanAI/Dolphin",
       "org": "DataoceanAI / Tsinghua",
       "url": "https://github.com/DataoceanAI/Dolphin",
@@ -3007,7 +3054,7 @@
     },
     {
       "id": "C3-37",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "modelscope/FunASR",
       "org": "Alibaba DAMO / ModelScope",
       "url": "https://github.com/modelscope/FunASR",
@@ -3034,7 +3081,7 @@
     },
     {
       "id": "C3-38",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "m-bain/whisperX",
       "org": "Max Bain",
       "url": "https://github.com/m-bain/whisperX",
@@ -3061,7 +3108,7 @@
     },
     {
       "id": "C3-39",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "BUTSpeechFIT/DiariZen",
       "org": "Brno Univ. of Technology (Speech@FIT)",
       "url": "https://github.com/BUTSpeechFIT/DiariZen",
@@ -3088,7 +3135,7 @@
     },
     {
       "id": "C3-40",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "ddlBoJack/emotion2vec",
       "org": "SJTU X-LANCE Lab / Alibaba",
       "url": "https://github.com/ddlBoJack/emotion2vec",
@@ -3114,7 +3161,7 @@
     },
     {
       "id": "C3-41",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "boson-ai/higgs-audio",
       "org": "Boson AI",
       "url": "https://github.com/boson-ai/higgs-audio",
@@ -3141,7 +3188,7 @@
     },
     {
       "id": "C3-42",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "kyutai-labs/pocket-tts",
       "org": "Kyutai Labs",
       "url": "https://github.com/kyutai-labs/pocket-tts",
@@ -3169,7 +3216,7 @@
     },
     {
       "id": "C3-43",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "supertone-oss-archive/supertonic",
       "org": "Supertone",
       "url": "https://github.com/supertone-oss-archive/supertonic",
@@ -3197,7 +3244,7 @@
     },
     {
       "id": "C3-44",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "neuphonic/neutts",
       "org": "Neuphonic",
       "url": "https://github.com/neuphonic/neutts",
@@ -3224,7 +3271,7 @@
     },
     {
       "id": "C3-45",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "KittenML/KittenTTS",
       "org": "KittenML / Stellon Labs",
       "url": "https://github.com/KittenML/KittenTTS",
@@ -3251,7 +3298,7 @@
     },
     {
       "id": "C3-46",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "shivammehta25/Matcha-TTS",
       "org": "KTH Royal Inst. of Tech.",
       "url": "https://github.com/shivammehta25/Matcha-TTS",
@@ -3278,7 +3325,7 @@
     },
     {
       "id": "C3-47",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "bytedance/MegaTTS3",
       "org": "ByteDance",
       "url": "https://github.com/bytedance/MegaTTS3",
@@ -3305,7 +3352,7 @@
     },
     {
       "id": "C3-48",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "FireRedTeam/FireRedTTS2",
       "org": "Xiaohongshu FireRed",
       "url": "https://github.com/FireRedTeam/FireRedTTS2",
@@ -3332,7 +3379,7 @@
     },
     {
       "id": "C3-49",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "k2-fsa/ZipVoice",
       "org": "Xiaomi / k2-fsa",
       "url": "https://github.com/k2-fsa/ZipVoice",
@@ -3359,7 +3406,7 @@
     },
     {
       "id": "C3-50",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "yl4579/StyleTTS2",
       "org": "Columbia Univ.",
       "url": "https://github.com/yl4579/StyleTTS2",
@@ -3386,7 +3433,7 @@
     },
     {
       "id": "C3-51",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "Stability-AI/stable-audio-tools",
       "org": "Stability AI",
       "url": "https://github.com/Stability-AI/stable-audio-tools",
@@ -3413,7 +3460,7 @@
     },
     {
       "id": "C3-52",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "HeartMuLa/heartlib",
       "org": "HeartMuLa Team (Peking Univ. / Airo)",
       "url": "https://github.com/HeartMuLa/heartlib",
@@ -3440,7 +3487,7 @@
     },
     {
       "id": "C3-53",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "QwenAudio/ThinkSound",
       "org": "HKUST / Alibaba Tongyi Fun",
       "url": "https://github.com/QwenAudio/ThinkSound",
@@ -3467,7 +3514,7 @@
     },
     {
       "id": "C3-54",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "Tencent-Hunyuan/HunyuanVideo-Foley",
       "org": "Tencent Hunyuan",
       "url": "https://github.com/Tencent-Hunyuan/HunyuanVideo-Foley",
@@ -3494,7 +3541,7 @@
     },
     {
       "id": "C3-55",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "ZeyueT/AudioX",
       "org": "HKUST Audio",
       "url": "https://github.com/ZeyueT/AudioX",
@@ -3521,7 +3568,7 @@
     },
     {
       "id": "C3-56",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "declare-lab/TangoFlux",
       "org": "SUTD DeCLaRe Lab",
       "url": "https://github.com/declare-lab/TangoFlux",
@@ -3548,7 +3595,7 @@
     },
     {
       "id": "C3-57",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "LiuZH-19/SongGen",
       "org": "Shanghai AI Lab / CUHK",
       "url": "https://github.com/LiuZH-19/SongGen",
@@ -3575,7 +3622,7 @@
     },
     {
       "id": "C3-58",
-      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (58 Canonical Entries)",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
       "name": "QwenAudio/FunMusic",
       "org": "Alibaba FunAudioLLM / QwenAudio",
       "url": "https://github.com/QwenAudio/FunMusic",
@@ -3598,6 +3645,243 @@
         "requirements.txt",
         "Dockerfile",
         "app.py"
+      ]
+    },
+    {
+      "id": "C3-59",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
+      "name": "meituan-longcat/LongCat-AudioDiT2",
+      "org": "Meituan LongCat",
+      "url": "https://github.com/meituan-longcat/LongCat-AudioDiT2",
+      "language": "Python",
+      "code_license": "MIT",
+      "weight_license": "MIT",
+      "data_or_dep_notes": "Commercial OK (MIT, released 2026-12-09)",
+      "capabilities": "**LongCat-AudioDiT2** (2026-12-09): MIT-licensed audio diffusion-transformer TTS with NFT+DMDR 2-step distillation (33.6x RTFx; Seed-TTS-Eval ZH CER 1.08% / ZH SIM 0.822 / EN WER 1.31% / ZH-Hard 5.01%).",
+      "verified_date": "2026-12-25",
+      "verified_at": "2026-12-25",
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "9c8410e75de218d8b76eb2433c570822309f5955",
+      "commit_verified_date": "2026-12-25",
+      "entrypoints": [
+        "LICENSE",
+        "README.md"
+      ]
+    },
+    {
+      "id": "C3-60",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
+      "name": "OpenMOSS/MOVA",
+      "org": "OpenMOSS / Fudan NLP",
+      "url": "https://github.com/OpenMOSS/MOVA",
+      "language": "Python",
+      "code_license": "Apache-2.0",
+      "weight_license": "Apache-2.0",
+      "data_or_dep_notes": "Commercial OK (Apache-2.0, released 2026-02)",
+      "capabilities": "**MOVA** (`arXiv:2602.08794`, 32B MoE): Apache-2.0 open-source native joint audio-video generation (JAVG) foundation model supporting synchronized speech, sound effects, music, and video.",
+      "verified_date": "2026-12-25",
+      "verified_at": "2026-12-25",
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "b8cf0252c6e50dd5401b8f1f15f5298b02a2063f",
+      "commit_verified_date": "2026-12-25",
+      "entrypoints": [
+        "LICENSE",
+        "README.md"
+      ]
+    },
+    {
+      "id": "C3-61",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
+      "name": "OpenMOSS/MOSS-TTS",
+      "org": "OpenMOSS / Fudan NLP",
+      "url": "https://github.com/OpenMOSS/MOSS-TTS",
+      "language": "Python",
+      "code_license": "Apache-2.0",
+      "weight_license": "Apache-2.0",
+      "data_or_dep_notes": "Commercial OK (Apache-2.0, released 2026-03)",
+      "capabilities": "**MOSS-TTS** family (MOSS-TTS / TTSD / VoiceGenerator / Nano, 2026-03): Apache-2.0 speech synthesis and multi-speaker dialogue generation suite built over MOSS-Audio-Tokenizer.",
+      "verified_date": "2026-12-25",
+      "verified_at": "2026-12-25",
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0",
+      "commit_verified_date": "2026-12-25",
+      "entrypoints": [
+        "LICENSE",
+        "README.md"
+      ]
+    },
+    {
+      "id": "C3-62",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
+      "name": "FireRedTeam/FireRedTTS3",
+      "org": "Xiaohongshu FireRed",
+      "url": "https://github.com/FireRedTeam/FireRedTTS3",
+      "language": "Python",
+      "code_license": "Apache-2.0",
+      "weight_license": "Apache-2.0",
+      "data_or_dep_notes": "Commercial OK (Apache-2.0, released 2026-08)",
+      "capabilities": "**FireRedTTS3** (2026-08): third-generation multilingual streaming speech synthesis model covering 24 languages and 21 Chinese dialects with zero-shot cloning.",
+      "verified_date": "2026-12-25",
+      "verified_at": "2026-12-25",
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "7a1f3a7282ff184cc1c7f070556baaf5f08b5216",
+      "commit_verified_date": "2026-12-25",
+      "entrypoints": [
+        "LICENSE",
+        "README.md"
+      ]
+    },
+    {
+      "id": "C3-63",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
+      "name": "Tencent-Hunyuan/Hy-SimulMT",
+      "org": "Tencent Hunyuan",
+      "url": "https://github.com/Tencent-Hunyuan/Hy-SimulMT",
+      "language": "Python",
+      "code_license": "Apache-2.0",
+      "weight_license": "Apache-2.0 (verify HF model card)",
+      "data_or_dep_notes": "Released 2026-10-26 under Apache-2.0; confirm root LICENSE snapshot and per-checkpoint HF card before commercial deployment",
+      "capabilities": "**Hy-SimulMT** (30B-A3B MoE, 2026-10-26): open-source real-time simultaneous speech-to-speech translation model achieving ~3 s StreamLAAL on long-form RealSI evaluation.",
+      "verified_date": "2026-12-25",
+      "verified_at": "2026-12-25",
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "7efcb18c521a7025b37d4bc2230a1df8ade83950",
+      "commit_verified_date": "2026-12-25",
+      "entrypoints": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "C3-64",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
+      "name": "inclusionAI/Ming-3.0-tts",
+      "org": "Ant Group / inclusionAI",
+      "url": "https://github.com/inclusionAI/Ming-3.0-tts",
+      "language": "Python",
+      "code_license": "MIT",
+      "weight_license": "MIT",
+      "data_or_dep_notes": "Commercial OK (MIT, released 2026-10)",
+      "capabilities": "**Ming-3.0-tts** (2026-10): MIT-licensed third-generation speech synthesis branch of Ant inclusionAI's Ming-3.0 omni audio family.",
+      "verified_date": "2026-12-25",
+      "verified_at": "2026-12-25",
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "c88c023ea6ccc08fd1e7a1d289cb6246c21deff1",
+      "commit_verified_date": "2026-12-25",
+      "entrypoints": [
+        "LICENSE",
+        "README.md"
+      ]
+    },
+    {
+      "id": "C3-65",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
+      "name": "PalabraAI/redimnet2",
+      "org": "Palabra AI",
+      "url": "https://github.com/PalabraAI/redimnet2",
+      "language": "Python",
+      "code_license": "MIT",
+      "weight_license": "MIT (verify per-checkpoint HF card)",
+      "data_or_dep_notes": "Commercial OK code (MIT, released 2026-03); verify dataset/checkpoint terms per pretrained weight",
+      "capabilities": "**ReDimNet2** (`arXiv:2603.11841`, 2026-03): next-generation variable-length speaker verification and voiceprint embedding architecture reaching 0.287% VoxCeleb1-O EER.",
+      "verified_date": "2026-12-25",
+      "verified_at": "2026-12-25",
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "c5bbe0b76e37df698c403f8844e41304ceab6307",
+      "commit_verified_date": "2026-12-25",
+      "entrypoints": [
+        "LICENSE",
+        "README.md"
+      ]
+    },
+    {
+      "id": "C3-66",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
+      "name": "huggingface.co/gradium/phonon-4.5m-en-9voices",
+      "org": "Gradium",
+      "url": "https://huggingface.co/gradium/phonon-4.5m-en-9voices",
+      "language": "Python, ONNX",
+      "code_license": "CC-BY-NC-4.0 (HF gated)",
+      "weight_license": "**CC-BY-NC-4.0 (Gated Non-Commercial)**",
+      "data_or_dep_notes": "Gated auto-approval HF repo (released 2026-12-15); non-commercial license requires explicit opt-in",
+      "capabilities": "**Gradium Phonon 4.5M** (2026-12-15): ultra-compact 4.5M-parameter edge TTS paired with a 2.7M codec (~11.5 MB total download) targeting browser, wearable, and MCU deployment.",
+      "verified_date": "2026-12-25",
+      "verified_at": "2026-12-25",
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "2a60927c28589173ebd782be326de5a531dfc9e0",
+      "commit_verified_date": "2026-12-25",
+      "entrypoints": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "C3-67",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
+      "name": "huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
+      "org": "NVIDIA",
+      "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
+      "language": "Python",
+      "code_license": "OpenMDW License Agreement v1.1",
+      "weight_license": "**OpenMDW License Agreement v1.1** (`L12`)",
+      "data_or_dep_notes": "Verify OpenMDW v1.1 terms before commercial deployment (consistent with `C2-32`)",
+      "capabilities": "**NVIDIA Nemotron 3.5 Transcribe (30B-A4B MoE)**: long-context (up to 1 h) 40-language ASR, 31-language speech translation, and speaker diarization foundation model.",
+      "verified_date": "2026-12-25",
+      "verified_at": "2026-12-25",
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "c889ab03f31f12d73b74227bc56f3d3b22ac1fa6",
+      "commit_verified_date": "2026-12-25",
+      "entrypoints": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "C3-68",
+      "category": "Cat 3: ASR, TTS, Music & Audio/AV Generation Models (68 Canonical Entries)",
+      "name": "nari-labs/dia2",
+      "org": "Nari Labs",
+      "url": "https://github.com/nari-labs/dia2",
+      "language": "Python",
+      "code_license": "Apache-2.0",
+      "weight_license": "Apache-2.0",
+      "data_or_dep_notes": "Commercial OK (Apache-2.0); dedicated repository for Dia2 complementing `nari-labs/dia` (`C3-12`)",
+      "capabilities": "**Dia2** (dedicated repository): streaming multi-speaker conversational dialogue TTS with low-latency turn synthesis and paralinguistic cues.",
+      "verified_date": "2026-12-25",
+      "verified_at": "2026-12-25",
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "8687268f4ed3ed20704638fd353b51491de3b476",
+      "commit_verified_date": "2026-12-25",
+      "entrypoints": [
+        "LICENSE",
+        "README.md"
       ]
     },
     {
@@ -4027,7 +4311,7 @@
     },
     {
       "id": "C5-01",
-      "category": "Cat 5: Inference, Serving & Edge Deployment (16 Canonical Entries)",
+      "category": "Cat 5: Inference, Serving & Edge Deployment (18 Canonical Entries)",
       "name": "vllm-project/vllm-omni",
       "org": "vLLM Project",
       "url": "https://github.com/vllm-project/vllm-omni",
@@ -4054,7 +4338,7 @@
     },
     {
       "id": "C5-02",
-      "category": "Cat 5: Inference, Serving & Edge Deployment (16 Canonical Entries)",
+      "category": "Cat 5: Inference, Serving & Edge Deployment (18 Canonical Entries)",
       "name": "sgl-project/sglang",
       "org": "SGLang Project",
       "url": "https://github.com/sgl-project/sglang",
@@ -4080,7 +4364,7 @@
     },
     {
       "id": "C5-03",
-      "category": "Cat 5: Inference, Serving & Edge Deployment (16 Canonical Entries)",
+      "category": "Cat 5: Inference, Serving & Edge Deployment (18 Canonical Entries)",
       "name": "sgl-project/sglang-omni",
       "org": "SGLang Project",
       "url": "https://github.com/sgl-project/sglang-omni",
@@ -4107,7 +4391,7 @@
     },
     {
       "id": "C5-04",
-      "category": "Cat 5: Inference, Serving & Edge Deployment (16 Canonical Entries)",
+      "category": "Cat 5: Inference, Serving & Edge Deployment (18 Canonical Entries)",
       "name": "vox-serve/vox-serve",
       "org": "Univ. of Washington",
       "url": "https://github.com/vox-serve/vox-serve",
@@ -4133,7 +4417,7 @@
     },
     {
       "id": "C5-05",
-      "category": "Cat 5: Inference, Serving & Edge Deployment (16 Canonical Entries)",
+      "category": "Cat 5: Inference, Serving & Edge Deployment (18 Canonical Entries)",
       "name": "NVIDIA/TensorRT-LLM",
       "org": "NVIDIA",
       "url": "https://github.com/NVIDIA/TensorRT-LLM",
@@ -4160,7 +4444,7 @@
     },
     {
       "id": "C5-06",
-      "category": "Cat 5: Inference, Serving & Edge Deployment (16 Canonical Entries)",
+      "category": "Cat 5: Inference, Serving & Edge Deployment (18 Canonical Entries)",
       "name": "SYSTRAN/faster-whisper",
       "org": "SYSTRAN",
       "url": "https://github.com/SYSTRAN/faster-whisper",
@@ -4185,7 +4469,7 @@
     },
     {
       "id": "C5-07",
-      "category": "Cat 5: Inference, Serving & Edge Deployment (16 Canonical Entries)",
+      "category": "Cat 5: Inference, Serving & Edge Deployment (18 Canonical Entries)",
       "name": "ggml-org/whisper.cpp",
       "org": "ggml-org",
       "url": "https://github.com/ggml-org/whisper.cpp",
@@ -4212,7 +4496,7 @@
     },
     {
       "id": "C5-08",
-      "category": "Cat 5: Inference, Serving & Edge Deployment (16 Canonical Entries)",
+      "category": "Cat 5: Inference, Serving & Edge Deployment (18 Canonical Entries)",
       "name": "ggml-org/llama.cpp",
       "org": "ggml-org",
       "url": "https://github.com/ggml-org/llama.cpp",
@@ -4239,7 +4523,7 @@
     },
     {
       "id": "C5-09",
-      "category": "Cat 5: Inference, Serving & Edge Deployment (16 Canonical Entries)",
+      "category": "Cat 5: Inference, Serving & Edge Deployment (18 Canonical Entries)",
       "name": "OpenBMB/llama.cpp-omni",
       "org": "OpenBMB",
       "url": "https://github.com/OpenBMB/llama.cpp-omni",
@@ -4266,7 +4550,7 @@
     },
     {
       "id": "C5-10",
-      "category": "Cat 5: Inference, Serving & Edge Deployment (16 Canonical Entries)",
+      "category": "Cat 5: Inference, Serving & Edge Deployment (18 Canonical Entries)",
       "name": "k2-fsa/sherpa-onnx",
       "org": "Next-gen Kaldi (k2-fsa)",
       "url": "https://github.com/k2-fsa/sherpa-onnx",
@@ -4293,14 +4577,14 @@
     },
     {
       "id": "C5-11",
-      "category": "Cat 5: Inference, Serving & Edge Deployment (16 Canonical Entries)",
-      "name": "Blaizzy/mlx-audio",
+      "category": "Cat 5: Inference, Serving & Edge Deployment (18 Canonical Entries)",
+      "name": "Neywa-Labs/mlx-audio",
       "org": "Neywa Labs (Prince Canuma)",
-      "url": "https://github.com/Blaizzy/mlx-audio",
+      "url": "https://github.com/Neywa-Labs/mlx-audio",
       "language": "Python (Apple MLX)",
       "code_license": "MIT",
       "weight_license": "N/A (runtime)",
-      "data_or_dep_notes": "Inherits MLX-converted HF weights licenses",
+      "data_or_dep_notes": "Transferred from `Blaizzy/mlx-audio` (HTTP 301 -> `Neywa-Labs/mlx-audio`, verified 2026-12-25); inherits MLX-converted HF weights licenses",
       "capabilities": "Apple Silicon native TTS, STT & STS framework + OpenAI-compatible `/v1/realtime` server supporting Qwen3-TTS, Kokoro, CSM, Dia, Chatterbox, Whisper, Parakeet, Silero VAD.",
       "verified_date": "2026-12-15",
       "status": "indexed_verified",
@@ -4318,7 +4602,7 @@
     },
     {
       "id": "C5-12",
-      "category": "Cat 5: Inference, Serving & Edge Deployment (16 Canonical Entries)",
+      "category": "Cat 5: Inference, Serving & Edge Deployment (18 Canonical Entries)",
       "name": "pytorch/executorch",
       "org": "Meta / PyTorch",
       "url": "https://github.com/pytorch/executorch",
@@ -4345,7 +4629,7 @@
     },
     {
       "id": "C5-13",
-      "category": "Cat 5: Inference, Serving & Edge Deployment (16 Canonical Entries)",
+      "category": "Cat 5: Inference, Serving & Edge Deployment (18 Canonical Entries)",
       "name": "alibaba/MNN",
       "org": "Alibaba",
       "url": "https://github.com/alibaba/MNN",
@@ -4372,7 +4656,7 @@
     },
     {
       "id": "C5-14",
-      "category": "Cat 5: Inference, Serving & Edge Deployment (16 Canonical Entries)",
+      "category": "Cat 5: Inference, Serving & Edge Deployment (18 Canonical Entries)",
       "name": "google-ai-edge/LiteRT",
       "org": "Google AI Edge",
       "url": "https://github.com/google-ai-edge/LiteRT",
@@ -4399,7 +4683,7 @@
     },
     {
       "id": "C5-15",
-      "category": "Cat 5: Inference, Serving & Edge Deployment (16 Canonical Entries)",
+      "category": "Cat 5: Inference, Serving & Edge Deployment (18 Canonical Entries)",
       "name": "huggingface/transformers.js",
       "org": "Hugging Face",
       "url": "https://github.com/huggingface/transformers.js",
@@ -4425,7 +4709,7 @@
     },
     {
       "id": "C5-16",
-      "category": "Cat 5: Inference, Serving & Edge Deployment (16 Canonical Entries)",
+      "category": "Cat 5: Inference, Serving & Edge Deployment (18 Canonical Entries)",
       "name": "vllm-project/vllm",
       "org": "vLLM Project",
       "url": "https://github.com/vllm-project/vllm",
@@ -4451,8 +4735,56 @@
       ]
     },
     {
+      "id": "C5-17",
+      "category": "Cat 5: Inference, Serving & Edge Deployment (18 Canonical Entries)",
+      "name": "NVIDIA/TensorRT-Edge-LLM",
+      "org": "NVIDIA",
+      "url": "https://github.com/NVIDIA/TensorRT-Edge-LLM",
+      "language": "C++, Python",
+      "code_license": "Apache-2.0",
+      "weight_license": "N/A (runtime)",
+      "data_or_dep_notes": "Commercial OK runtime (Apache-2.0); inherits quantized model weight licenses",
+      "capabilities": "**TensorRT-Edge-LLM**: NVIDIA's C++/TensorRT runtime for quantized multimodal and speech-enabled LLMs on Jetson/embedded edge devices.",
+      "verified_date": "2026-12-25",
+      "verified_at": "2026-12-25",
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "7ad7470671b08f2061a94849f0ca85275ed55c00",
+      "commit_verified_date": "2026-12-25",
+      "entrypoints": [
+        "LICENSE",
+        "README.md"
+      ]
+    },
+    {
+      "id": "C5-18",
+      "category": "Cat 5: Inference, Serving & Edge Deployment (18 Canonical Entries)",
+      "name": "google-ai-edge/LiteRT-LM",
+      "org": "Google AI Edge",
+      "url": "https://github.com/google-ai-edge/LiteRT-LM",
+      "language": "C++, Python, Kotlin, Swift",
+      "code_license": "Apache-2.0",
+      "weight_license": "N/A (runtime)",
+      "data_or_dep_notes": "Commercial OK runtime (Apache-2.0); complements `google-ai-edge/LiteRT` (`C5-14`)",
+      "capabilities": "**LiteRT-LM**: on-device generative LLM and multimodal audio inference runtime for Android, iOS, desktop, and Web (LiteRT-LM.js).",
+      "verified_date": "2026-12-25",
+      "verified_at": "2026-12-25",
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "fc17a81321127fa4c75e377980af1991c6f475a2",
+      "commit_verified_date": "2026-12-25",
+      "entrypoints": [
+        "LICENSE",
+        "README.md"
+      ]
+    },
+    {
       "id": "C6-01",
-      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (21 Canonical Entries)",
+      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (23 Canonical Entries)",
       "name": "livekit/agents",
       "org": "LiveKit",
       "url": "https://github.com/livekit/agents",
@@ -4479,7 +4811,7 @@
     },
     {
       "id": "C6-02",
-      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (21 Canonical Entries)",
+      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (23 Canonical Entries)",
       "name": "huggingface.co/livekit/turn-detector",
       "org": "LiveKit",
       "url": "https://huggingface.co/livekit/turn-detector",
@@ -4504,7 +4836,7 @@
     },
     {
       "id": "C6-03",
-      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (21 Canonical Entries)",
+      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (23 Canonical Entries)",
       "name": "pipecat-ai/pipecat",
       "org": "Daily / Pipecat",
       "url": "https://github.com/pipecat-ai/pipecat",
@@ -4531,7 +4863,7 @@
     },
     {
       "id": "C6-04",
-      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (21 Canonical Entries)",
+      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (23 Canonical Entries)",
       "name": "pipecat-ai/smart-turn",
       "org": "Daily / Pipecat",
       "url": "https://github.com/pipecat-ai/smart-turn",
@@ -4556,7 +4888,7 @@
     },
     {
       "id": "C6-05",
-      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (21 Canonical Entries)",
+      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (23 Canonical Entries)",
       "name": "TEN-framework/ten-framework",
       "org": "TEN / Agora",
       "url": "https://github.com/TEN-framework/ten-framework",
@@ -4583,7 +4915,7 @@
     },
     {
       "id": "C6-06",
-      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (21 Canonical Entries)",
+      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (23 Canonical Entries)",
       "name": "TEN-framework/ten-vad",
       "org": "TEN / Agora",
       "url": "https://github.com/TEN-framework/ten-vad",
@@ -4610,7 +4942,7 @@
     },
     {
       "id": "C6-07",
-      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (21 Canonical Entries)",
+      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (23 Canonical Entries)",
       "name": "snakers4/silero-vad",
       "org": "Silero Team",
       "url": "https://github.com/snakers4/silero-vad",
@@ -4637,7 +4969,7 @@
     },
     {
       "id": "C6-08",
-      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (21 Canonical Entries)",
+      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (23 Canonical Entries)",
       "name": "gradio-app/fastrtc",
       "org": "Gradio / Hugging Face",
       "url": "https://github.com/gradio-app/fastrtc",
@@ -4664,7 +4996,7 @@
     },
     {
       "id": "C6-09",
-      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (21 Canonical Entries)",
+      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (23 Canonical Entries)",
       "name": "vocodedev/vocode-core",
       "org": "Vocode",
       "url": "https://github.com/vocodedev/vocode-core",
@@ -4692,7 +5024,7 @@
     },
     {
       "id": "C6-10",
-      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (21 Canonical Entries)",
+      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (23 Canonical Entries)",
       "name": "openai/openai-agents-python",
       "org": "OpenAI",
       "url": "https://github.com/openai/openai-agents-python",
@@ -4718,7 +5050,7 @@
     },
     {
       "id": "C6-11",
-      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (21 Canonical Entries)",
+      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (23 Canonical Entries)",
       "name": "google/adk-python",
       "org": "Google",
       "url": "https://github.com/google/adk-python",
@@ -4745,7 +5077,7 @@
     },
     {
       "id": "C6-12",
-      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (21 Canonical Entries)",
+      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (23 Canonical Entries)",
       "name": "Rikorose/DeepFilterNet",
       "org": "Hendrik Schröter",
       "url": "https://github.com/Rikorose/DeepFilterNet",
@@ -4772,7 +5104,7 @@
     },
     {
       "id": "C6-13",
-      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (21 Canonical Entries)",
+      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (23 Canonical Entries)",
       "name": "pyannote/pyannote-audio",
       "org": "pyannoteAI (Hervé Bredin)",
       "url": "https://github.com/pyannote/pyannote-audio",
@@ -4800,7 +5132,7 @@
     },
     {
       "id": "C6-14",
-      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (21 Canonical Entries)",
+      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (23 Canonical Entries)",
       "name": "modelcontextprotocol/python-sdk",
       "org": "Model Context Protocol (Anthropic / Linux Foundation)",
       "url": "https://github.com/modelcontextprotocol/python-sdk",
@@ -4827,7 +5159,7 @@
     },
     {
       "id": "C6-15",
-      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (21 Canonical Entries)",
+      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (23 Canonical Entries)",
       "name": "kyutai-labs/unmute",
       "org": "Kyutai Labs",
       "url": "https://github.com/kyutai-labs/unmute",
@@ -4854,7 +5186,7 @@
     },
     {
       "id": "C6-16",
-      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (21 Canonical Entries)",
+      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (23 Canonical Entries)",
       "name": "Omni-Interaction-Gander/Omni-Interaction-Agent",
       "org": "Gander Team",
       "url": "https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent",
@@ -4881,7 +5213,7 @@
     },
     {
       "id": "C6-17",
-      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (21 Canonical Entries)",
+      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (23 Canonical Entries)",
       "name": "QwenLM/Qwen-Live-Harness",
       "org": "Alibaba Qwen",
       "url": "https://github.com/QwenLM/Qwen-Live-Harness",
@@ -4908,7 +5240,7 @@
     },
     {
       "id": "C6-18",
-      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (21 Canonical Entries)",
+      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (23 Canonical Entries)",
       "name": "QwenLM/Qwen-MM-Plugins",
       "org": "Alibaba Qwen",
       "url": "https://github.com/QwenLM/Qwen-MM-Plugins",
@@ -4935,7 +5267,7 @@
     },
     {
       "id": "C6-19",
-      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (21 Canonical Entries)",
+      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (23 Canonical Entries)",
       "name": "OpenBMB/MiniCPM-o-Demo",
       "org": "OpenBMB / ModelBest",
       "url": "https://github.com/OpenBMB/MiniCPM-o-Demo",
@@ -4962,7 +5294,7 @@
     },
     {
       "id": "C6-20",
-      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (21 Canonical Entries)",
+      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (23 Canonical Entries)",
       "name": "breizhn/DTLN-aec",
       "org": "Nils L. Westhausen",
       "url": "https://github.com/breizhn/DTLN-aec",
@@ -4989,7 +5321,7 @@
     },
     {
       "id": "C6-21",
-      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (21 Canonical Entries)",
+      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (23 Canonical Entries)",
       "name": "kyutai-labs/hibiki",
       "org": "Kyutai Labs",
       "url": "https://github.com/kyutai-labs/hibiki",
@@ -5012,6 +5344,54 @@
         "pyproject.toml",
         "CONTRIBUTING.md",
         "hibiki-rs"
+      ]
+    },
+    {
+      "id": "C6-22",
+      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (23 Canonical Entries)",
+      "name": "FireRedTeam/FireRedVAD",
+      "org": "Xiaohongshu FireRed",
+      "url": "https://github.com/FireRedTeam/FireRedVAD",
+      "language": "Python, ONNX",
+      "code_license": "Apache-2.0",
+      "weight_license": "Apache-2.0",
+      "data_or_dep_notes": "Commercial OK (Apache-2.0, released 2026-03)",
+      "capabilities": "**FireRedVAD** (`arXiv:2603.10420`, 0.6M DFSMN, 2026-03): lightweight streaming/non-streaming acoustic VAD and audio event detector achieving 97.57% F1.",
+      "verified_date": "2026-12-25",
+      "verified_at": "2026-12-25",
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "c30ec49e8cc69642b0ee65362eba11b9d11c6e54",
+      "commit_verified_date": "2026-12-25",
+      "entrypoints": [
+        "LICENSE",
+        "README.md"
+      ]
+    },
+    {
+      "id": "C6-23",
+      "category": "Cat 6: Voice Agents, Full-Duplex, VAD & Turn-Taking (23 Canonical Entries)",
+      "name": "TEN-framework/ten-turn-detection",
+      "org": "TEN / Agora",
+      "url": "https://github.com/TEN-framework/ten-turn-detection",
+      "language": "Python",
+      "code_license": "**Apache-2.0 + Additional Restrictions (Non-OSI)**",
+      "weight_license": "**Apache-2.0 + Additional Restrictions**",
+      "data_or_dep_notes": "Same Agora no-end-user-device & anti-compete clauses as `ten-framework` (`C6-05`) and `ten-vad` (`C6-06`)",
+      "capabilities": "**TEN Turn Detection**: dedicated full-duplex semantic turn-taking and end-of-turn detector separating hesitation pauses from completed turns.",
+      "verified_date": "2026-12-25",
+      "verified_at": "2026-12-25",
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "b808d8a2eccc0e771965f31b74a04f136f55113f",
+      "commit_verified_date": "2026-12-25",
+      "entrypoints": [
+        "LICENSE",
+        "README.md"
       ]
     },
     {
@@ -5460,8 +5840,8 @@
       "language": "Python",
       "code_license": "Apache-2.0",
       "weight_license": "N/A (eval harness; mixed 9 datasets incl. URGENT24)",
-      "data_or_dep_notes": "Commercial OK harness; verify individual dataset split licenses",
-      "capabilities": "**HF Open ASR Leaderboard** (`arXiv:2510.06961`): canonical standardized ASR evaluation harness covering the 8 legacy English datasets plus the 2026 noisy `URGENT24` suite and RTFx profiling.",
+      "data_or_dep_notes": "Commercial OK harness; verify individual dataset split licenses. GitHub eval codebase remains `https://github.com/huggingface/open_asr_leaderboard` (HTTP 200; `github.com/hf-audio/open_asr_leaderboard` returns HTTP 404); live leaderboard Space migrated to `https://huggingface.co/spaces/hf-audio/open_asr_leaderboard` (HTTP 200, verified 2026-12-25)",
+      "capabilities": "**HF Open ASR Leaderboard** (`arXiv:2510.06961`): canonical standardized ASR evaluation harness covering the 8 legacy English datasets plus the 2026 noisy `URGENT24` suite and RTFx profiling. Official HF Space leaderboard: `https://huggingface.co/spaces/hf-audio/open_asr_leaderboard`.",
       "verified_date": "2026-12-15",
       "status": "indexed_verified",
       "license_tier": "permissive",
@@ -5827,7 +6207,7 @@
     },
     {
       "id": "C8-01",
-      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (15 Canonical Entries)",
+      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (16 Canonical Entries)",
       "name": "facebookresearch/audioseal",
       "org": "Meta AI",
       "url": "https://github.com/facebookresearch/audioseal",
@@ -5852,7 +6232,7 @@
     },
     {
       "id": "C8-02",
-      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (15 Canonical Entries)",
+      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (16 Canonical Entries)",
       "name": "wavmark/wavmark",
       "org": "MSRA / Renmin Univ.",
       "url": "https://github.com/wavmark/wavmark",
@@ -5878,7 +6258,7 @@
     },
     {
       "id": "C8-03",
-      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (15 Canonical Entries)",
+      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (16 Canonical Entries)",
       "name": "sony/silentcipher",
       "org": "Sony AI",
       "url": "https://github.com/sony/silentcipher",
@@ -5904,7 +6284,7 @@
     },
     {
       "id": "C8-04",
-      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (15 Canonical Entries)",
+      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (16 Canonical Entries)",
       "name": "asvspoof-challenge/asvspoof5",
       "org": "ASVspoof Consortium",
       "url": "https://github.com/asvspoof-challenge/asvspoof5",
@@ -5929,7 +6309,7 @@
     },
     {
       "id": "C8-05",
-      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (15 Canonical Entries)",
+      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (16 Canonical Entries)",
       "name": "TMElyralab/MuseTalk",
       "org": "Tencent Music Lyra Lab",
       "url": "https://github.com/TMElyralab/MuseTalk",
@@ -5956,7 +6336,7 @@
     },
     {
       "id": "C8-06",
-      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (15 Canonical Entries)",
+      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (16 Canonical Entries)",
       "name": "KwaiVGI/LivePortrait",
       "org": "Kuaishou VGI",
       "url": "https://github.com/KwaiVGI/LivePortrait",
@@ -5982,7 +6362,7 @@
     },
     {
       "id": "C8-07",
-      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (15 Canonical Entries)",
+      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (16 Canonical Entries)",
       "name": "antgroup/ditto-talkinghead",
       "org": "Ant Group",
       "url": "https://github.com/antgroup/ditto-talkinghead",
@@ -6007,7 +6387,7 @@
     },
     {
       "id": "C8-09",
-      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (15 Canonical Entries)",
+      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (16 Canonical Entries)",
       "name": "fudan-generative-vision/hallo3",
       "org": "Fudan Univ.",
       "url": "https://github.com/fudan-generative-vision/hallo3",
@@ -6034,7 +6414,7 @@
     },
     {
       "id": "C8-10",
-      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (15 Canonical Entries)",
+      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (16 Canonical Entries)",
       "name": "MeiGen-AI/InfiniteTalk",
       "org": "MeiGen-AI",
       "url": "https://github.com/MeiGen-AI/InfiniteTalk",
@@ -6061,7 +6441,7 @@
     },
     {
       "id": "C8-11",
-      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (15 Canonical Entries)",
+      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (16 Canonical Entries)",
       "name": "jixiaozhong/Sonic",
       "org": "Tencent / Zhejiang Univ.",
       "url": "https://github.com/jixiaozhong/Sonic",
@@ -6087,7 +6467,7 @@
     },
     {
       "id": "C8-12",
-      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (15 Canonical Entries)",
+      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (16 Canonical Entries)",
       "name": "clovaai/aasist",
       "org": "NAVER Clova AI",
       "url": "https://github.com/clovaai/aasist",
@@ -6114,7 +6494,7 @@
     },
     {
       "id": "C8-13",
-      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (15 Canonical Entries)",
+      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (16 Canonical Entries)",
       "name": "eurecom-asp/rawnet2-antispoofing",
       "org": "EURECOM",
       "url": "https://github.com/eurecom-asp/rawnet2-antispoofing",
@@ -6141,7 +6521,7 @@
     },
     {
       "id": "C8-14",
-      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (15 Canonical Entries)",
+      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (16 Canonical Entries)",
       "name": "NVIDIA/Audio2Face-3D-SDK",
       "org": "NVIDIA",
       "url": "https://github.com/NVIDIA/Audio2Face-3D-SDK",
@@ -6168,7 +6548,7 @@
     },
     {
       "id": "C8-15",
-      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (15 Canonical Entries)",
+      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (16 Canonical Entries)",
       "name": "Alibaba-Quark/LiveAvatar",
       "org": "Alibaba Quark",
       "url": "https://github.com/Alibaba-Quark/LiveAvatar",
@@ -6195,7 +6575,7 @@
     },
     {
       "id": "C8-16",
-      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (15 Canonical Entries)",
+      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (16 Canonical Entries)",
       "name": "GVCLab/PersonaLive",
       "org": "GVC Lab",
       "url": "https://github.com/GVCLab/PersonaLive",
@@ -6218,6 +6598,30 @@
         "configs",
         "data",
         "demo"
+      ]
+    },
+    {
+      "id": "C8-17",
+      "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (16 Canonical Entries)",
+      "name": "facebookresearch/omnisealbench",
+      "org": "Meta FAIR",
+      "url": "https://github.com/facebookresearch/omnisealbench",
+      "language": "Python",
+      "code_license": "CC-BY-NC-4.0",
+      "weight_license": "**CC-BY-NC-4.0 (Non-Commercial Benchmark)**",
+      "data_or_dep_notes": "Root `LICENSE.md` is CC-BY-NC-4.0 (non-commercial research only)",
+      "capabilities": "**OmniSealBench**: Meta FAIR unified watermarking robustness and localization evaluation suite spanning audio, image, video, and text codecs/attacks.",
+      "verified_date": "2026-12-25",
+      "verified_at": "2026-12-25",
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "bd141394a0dfeac0b4cfedfdb4feaebb2a2c6db6",
+      "commit_verified_date": "2026-12-25",
+      "entrypoints": [
+        "LICENSE.md",
+        "README.md"
       ]
     },
     {

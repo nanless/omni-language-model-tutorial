@@ -35,10 +35,10 @@
 
 在独立工作目录保留旧版的提交、构建日期和验收记录。按[生成脚本索引](../scripts/README.md)重建音频、定量图、概念图和英文图。插图摘要覆盖图源及声明的依赖，第二组定量图额外扫描本地核心实现的传递导入。改总翻译表后须重建英文全套。
 
-生成两站后再导出便携介绍。用同一个发行日调用 `build_pdf_both.py` 的正式模式，例如 `.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-15`。正式双册在独立目录校验后才进入带锁的最终替换，第二个文件替换失败时恢复前一版本；生成后按[合订本阅读验收记录](pdf-reading-check.md)与 [Reading checks for the bound editions](pdf-reading-check-en.md)留存抽查记录与版本比对 JSON。草稿（`--fast`）不用于正式验收。构建期间若同一组输入变化，重新构建受影响的版本。
+生成两站后再导出便携介绍。用同一个发行日调用 `build_pdf_both.py` 的正式模式，例如 `.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-25`。正式双册在独立目录校验后才进入带锁的最终替换，第二个文件替换失败时恢复前一版本；生成后按[合订本阅读验收记录](pdf-reading-check.md)与 [Reading checks for the bound editions](pdf-reading-check-en.md)留存抽查记录与版本比对 JSON。草稿（`--fast`）不用于正式验收。构建期间若同一组输入变化，重新构建受影响的版本。
 
 ~~~sh
-.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-15
+.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-25
 .venv/bin/python scripts/run_portable_ci.py
 .venv/bin/python scripts/stage_pages.py /path/to/empty-candidate
 .venv/bin/python scripts/release_record.py /path/to/empty-candidate /path/to/candidate.json --create
@@ -65,7 +65,7 @@ Before rebuilding, run the local verification scripts in Section 1 from the repo
 
 For figure layout audits, `scripts/audit_figure_layout.py --lang both --fail-on-error` is the baseline gate. Pass `--strict-font-floor` optionally for strict `< 4.5 pt` A4 effective print font checks, or `--only <figID> --errors-only` for a single figure.
 
-Rebuild upstream assets before both static sites, portable intros, and official bound PDFs (`build_pdf_both.py --build-date YYYY-MM-DD`; `--fast` is draft-only), then record visual and screen-reader checks in [pdf-reading-check-en.md](pdf-reading-check-en.md). Both `build_pdf_both.py` and `run_portable_ci.py` must preserve actual non-zero exit codes.
+Rebuild upstream assets before both static sites, portable intros, and official bound PDFs (`build_pdf_both.py --build-date 2026-12-25`; `--fast` is draft-only), then record visual and screen-reader checks in [pdf-reading-check-en.md](pdf-reading-check-en.md). Both `build_pdf_both.py` and `run_portable_ci.py` must preserve actual non-zero exit codes.
 
 When `run_portable_ci.py` fails, separate numerical accuracy regressions from wall-clock timeouts under host load. Record hardware, process time, wall clock, and concurrent load on reruns instead of dropping timing assertions or shrinking inputs.
 

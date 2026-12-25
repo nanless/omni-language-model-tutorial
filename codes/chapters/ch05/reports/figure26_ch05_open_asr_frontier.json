@@ -4,18 +4,18 @@
   "chapter": "ch05",
   "seed": null,
   "source_script": "scripts/make_quant_part1.py",
-  "source_script_sha256": "b797a6d477fbdf047e51d409f5ced865b14992d49ba0975d1ce88d4085da49ea",
+  "source_script_sha256": "82b90c8eb4c6762f10d8bdaed8819f20be55ee03ce5196663f6c45abf846db86",
   "generator_inputs": {
     "codes/chapters/ch00/core/math_foundations.py": "4f002fc35de87d7baac062c18e91ccd3384472d37fd4b5cb964f97c8ae048ba0",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch00/quickstart_demo.py": "78d776d7b002bbb3376930f921a1db9d45d56df3b364e7e230e8f34686f858f4",
-    "scripts/make_quant_part1.py": "b797a6d477fbdf047e51d409f5ced865b14992d49ba0975d1ce88d4085da49ea",
+    "scripts/make_quant_part1.py": "82b90c8eb4c6762f10d8bdaed8819f20be55ee03ce5196663f6c45abf846db86",
     "scripts/quant_style.py": "7525ac5b8004a69c8dac6752b7c46e467183da138737221096f61eee7c7edcef",
-    "reports/snapshots/2026-12.json": "db372ff2212225e25bc48507ef6ef1e3c00292ba576186784986c63c16dc3073",
-    "reports/benchmark_sources.json": "d26793c7e14936ea48e9a9dd04517b108292b9de50bbf373167538b0a06090a0",
-    "scripts/asr_plot_data.py": "df776084fc1316638b0626e95789a5ee05e607ea982a72b523fcfa63137ed7cd",
+    "reports/snapshots/2026-12.json": "ce0b2868804bde62f11e0892c92fdee4dc6220d87d1b7baef442c3c1d6d2768f",
+    "reports/benchmark_sources.json": "9be000320193741fcc3f07cc02357c1ea48b6a4f62545cf39a3f9fae06af8c7e",
+    "scripts/asr_plot_data.py": "043a1f772f72bb7eef21995de2372056015e51d4db688adcd7c9e6458aed37c3",
     "scripts/benchmark_evidence.py": "f93fe76920d008a1b1493e890804765c5572dacb46edcb4f865c188a8b6b92ec",
-    "scripts/book_manifest.json": "935ddf0be75cec661ca4dee67a632e3cfb137533fa92307b0f641580cbfc35c6"
+    "scripts/book_manifest.json": "f864354fe2846b39e26a266e04cf5587eec462a75f00dfd8b712bde438e4fa29"
   },
   "metrics": {
     "open_asr_ranking": [

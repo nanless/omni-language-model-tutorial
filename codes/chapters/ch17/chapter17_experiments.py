@@ -624,8 +624,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
 def _build_cli() -> ChapterCLI:
     return ChapterCLI(
         chapter_id="ch17",
-        title_zh="第 17 章 · 语音安全、深度伪造定位、水印指纹与合规治理",
-        title_en="Chapter 17: Audio Safety, Forgery Localization, Watermarking & Compliance",
+        title_zh="第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理",
+        title_en="Chapter 16: Audio Safety, Forgery Localization, Watermarking & Privacy",
         specs=EXERCISE_SPECS,
     )
 

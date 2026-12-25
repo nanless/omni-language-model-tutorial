@@ -23,7 +23,20 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.manifest_utils import authored_chapters, chapter_by_id, chapter_section_prefix, load_manifest
+from scripts.manifest_utils import (
+    authored_chapters,
+    chapter_by_id,
+    chapter_section_prefix,
+    edition_cutoff_date,
+    load_manifest,
+)
+
+
+def _edition_cutoff(root: Path = ROOT) -> str:
+    manifest_file = root / "scripts" / "book_manifest.json"
+    if not manifest_file.is_file():
+        return edition_cutoff_date({})
+    return edition_cutoff_date(load_manifest(root))
 
 
 def _appendix_a_spec(root: Path = ROOT) -> tuple[str, str, int]:
@@ -122,7 +135,7 @@ EN_ENTRIES: dict[str, tuple[str, str, str]] = {
     "022": ("Voice Tax", "Accuracy drop in reasoning or instruction following when the same multimodal backbone processes spoken audio rather than equivalent clean text.", "`Ch 1 §1.4`"),
     "023": ("Cepstral Mean and Variance Normalization (CMVN)", "Per-utterance or streaming z-normalization across time frames that subtracts mean and divides by std to cancel microphone gain and steady channel tilt.", "`App A §21.3 / App B §22.3`"),
     "024": ("Mel-Frequency Cepstral Coefficients (MFCC)", "Compact acoustic features formed by applying an orthogonal DCT-II transform to Log-Mel energies and keeping the low-order spectral envelope coefficients.", "`Ch 2 §2.1`"),
-    "025": ("SpecAugment", "Training-time regularization that randomly masks contiguous time-frame bands and frequency-channel bands on the Log-Mel spectrogram.", "`App A §21.3`"),
+    "025": ("SpecAugment", "Training-time regularization that randomly masks contiguous time-frame bands and frequency-channel bands on the Log-Mel spectrogram.", "`Ch 2 §2.1 (Glossary)`"),
     "026": ("Self-Supervised Speech Representation Learning (Speech SSL)", "Pre-training paradigm (e.g., HuBERT, WavLM) learning phonetic and semantic structure from unlabeled speech via masked frame prediction or pseudo-label clustering.", "`Ch 2 §2.3`"),
     "027": ("2D Convolutional Subsampling Front-End", "Encoder entry block applying strided 2D convolutions across Mel time and frequency axes to compress $100\\ \\mathrm{Hz}$ frames down to $25\\text{–}6.25\\ \\mathrm{Hz}$.", "`Ch 2 §2.2`"),
     "028": ("Cross-Modal Audio Adapter / Projector", "Bridge module using frame-stacking linear layers, convolutions, or cross-attention to downsample acoustic encoder features into the LLM embedding space.", "`Ch 2 §2.4`"),
@@ -229,7 +242,7 @@ EN_ENTRIES: dict[str, tuple[str, str, str]] = {
     "119": ("Word Error Rate / Character Error Rate (WER/CER)", "Standard transcription error metric dividing minimum dynamic-programming edit counts (substitutions + deletions + insertions) by reference length.", "`Ch 15 §15.3`"),
     "120": ("Concatenated Minimum-Permutation WER (cpWER)", "Multi-speaker ASR metric evaluating all one-to-one predicted-to-reference speaker permutations and reporting edit distance on the optimal concatenated pairing.", "`Ch 15 §15.3`"),
     "121": ("Codec Coloration Similarity Bias (SIM-o vs. SIM-r)", "Evaluation bias where scoring cloned speaker similarity against codec-resynthesized prompts (`SIM-r`) instead of raw recordings (`SIM-o`) artificially favors shared codec artifacts.", "`Ch 15 §15.3`"),
-    "122": ("Unbiased Asymptotic Fréchet Audio Distance (FAD-inf)", "Linearly extrapolates FAD along $1/n \\to 0$ to remove finite-sample covariance-trace positive bias on small evaluation sets.", "`Ch 15 §15.7 (§14.3)`"),
+    "122": ("Unbiased Asymptotic Fréchet Audio Distance (FAD-inf)", "Linearly extrapolates FAD along $1/n \\to 0$ to remove finite-sample covariance-trace positive bias on small evaluation sets.", "`Ch 15 §15.7`"),
     "123": ("Pause Take-Over Rate & Backchannel Resumption Rate (TOR/BAR)", "Full-duplex etiquette metrics measuring false interruptions during mid-sentence breaths (`TOR`, lower better) and smooth resumption after backchannels (`BAR`).", "`Ch 15 §15.3 / Ch 9 §9.1`"),
     "124": ("Bradley–Terry Pairwise Arena Rating", "Statistical ranking model fitting latent log-odds strengths and confidence intervals via MLE from blind pairwise win–loss comparisons.", "`Ch 15 §15.7`"),
 
@@ -256,7 +269,7 @@ EN_ENTRIES: dict[str, tuple[str, str, str]] = {
     "144": ("Vowel Space Area (VSA)", "Area of the triangle spanned by corner vowels `/a/, /i/, /u/` in the $(F_1, F_2)$ formant plane, quantifying articulatory collapse in dysarthria.", "`Ch 20 §20.1`"),
     "145": ("Clinical Acoustic Hardware Confounding Shortcut", "Statistical failure where clinical audio models latch onto clinic microphone response or room noise instead of pathology, collapsing on external hospital validation.", "`Ch 20 §20.1`"),
     "146": ("Intracortical / ECoG Speech Neuroprosthesis", "Brain–computer interface decoding motor-cortex microelectrode or ECoG signals in real time to restore phoneme text and personalized speech for anarthria patients.", "`Ch 20 §20.2`"),
-    "147": ("Passive Acoustic Monitoring & Anomalous Sound Detection (PAM/ASD)", "Applies self-supervised audio foundation models to wildlife field recordings and industrial rotating-machine noise for zero-shot species surveys and early fault alerts.", "`Ch 20 §21.3`"),
+    "147": ("Passive Acoustic Monitoring & Anomalous Sound Detection (PAM/ASD)", "Applies self-supervised audio foundation models to wildlife field recordings and industrial rotating-machine noise for zero-shot species surveys and early fault alerts.", "`Ch 20 §20.3`"),
     "148": ("Global Notation & Tensor Axis Bridge (N1–N9)", "Monograph-wide symbol contract separating sample, STFT, token, and continuous flow-time indices while bridging tensor memory layouts across open-source repos.", "`App A §21.1`"),
     "149": ("On-Call Production Symptom Triage Playbook", "Diagnostic guide tracing live failure symptoms (TTFA timeouts, phase clicks, tone flips, crosstalk) back to minimal mathematical root causes and fixes.", "`App B §22.3`"),
     "150": ("Pollaczek–Khinchine M/G/1 Queueing Waiting Law", "Queueing theorem proving streaming wait time scales linearly with service-time variance, showing why eliminating kernel jitter can halve tail latency.", "`App C §23.5`"),
@@ -307,12 +320,14 @@ def render_english_section(
     app_a_file: str = "21_appendix-symbols-math.md",
     app_a_sec: str = "20",
     chapter_count: int = 25,
+    cutoff_date: str | None = None,
 ) -> str:
+    cutoff = cutoff_date or _edition_cutoff(ROOT)
     az_rows = _extract_english_az_rows()
     lines: list[str] = [
         "## English",
         "",
-        f"This bilingual glossary catalogs **151 core technical terms** across all {chapter_count} chapters and appendices of *Omni & Speech Language Model Tutorial* (cutoff `2026-12-15`). Chinese rows use `` `001`–`151` `` above; English rows below use `` `#001`–`#151` `` to preserve automated guard assertions in `tests/test_skills_and_layout_guards.py`.",
+        f"This bilingual glossary catalogs **151 core technical terms** across all {chapter_count} chapters and appendices of *Omni & Speech Language Model Tutorial* (cutoff `{cutoff}`). Chinese rows use `` `001`–`151` `` above; English rows below use `` `#001`–`#151` `` to preserve automated guard assertions in `tests/test_skills_and_layout_guards.py`.",
         "",
         "Jump to the [English A–Z acronym index](#en-az-index) (or the [Chinese A–Z index](#az-index)) or browse the seven English thematic groups: [Group 1](#en-group-1) (`#001–#030`, Ch 0–2), [Group 2](#en-group-2) (`#031–#047`, Ch 3), [Group 3](#en-group-3) (`#048–#078`, Ch 4–8), [Group 4](#en-group-4) (`#079–#092`, Ch 11–13), [Group 5](#en-group-5) (`#093–#109`, Ch 9–10), [Group 6](#en-group-6) (`#110–#124`, Ch 14–15), and [Group 7](#en-group-7) (`#125–#151`, Ch 16–23).",
         "",
@@ -357,6 +372,7 @@ def _split_md_row(line: str) -> list[str]:
 
 def build_glossary_text(orig: str, *, root: Path = ROOT) -> str:
     app_a_file, app_a_sec, chapter_count = _appendix_a_spec(root)
+    cutoff = _edition_cutoff(root)
     updated = orig
     for row_id, replacement in (("020", ZH_020_NEW), ("083", ZH_083_NEW)):
         row_re = re.compile(rf"^\|\s*`{row_id}`\s*\|.*$", re.M)
@@ -367,7 +383,9 @@ def build_glossary_text(orig: str, *, root: Path = ROOT) -> str:
     en_match = re.search(r"(?m)^##\s+English\s*$", updated)
     if not en_match:
         raise ValueError("Missing '## English' heading in docs/glossary.md")
-    updated = updated[:en_match.start()] + render_english_section(app_a_file, app_a_sec, chapter_count)
+    updated = updated[:en_match.start()] + render_english_section(
+        app_a_file, app_a_sec, chapter_count, cutoff_date=cutoff
+    )
     return updated
 
 

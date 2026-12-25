@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.manifest_utils import chapter_file_prefix, load_manifest
+from scripts.manifest_utils import authored_chapters, chapter_file_prefix, load_manifest
 
 try:
     from scripts.build_markdown_helpers import code_block_ranges, math_punctuation_issues
@@ -208,6 +208,49 @@ REF_HEADING_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Wave 0 pedagogy telemetry & strict-chapter gates (G1 / G2 / G5 / G7)
+G1_DEFAULT_MIN_COVERAGE_PCT = 80.0
+G2_DEFAULT_MAX_NO_FIGURE_HAN = 2500
+
+G1_SYMBOL_CUE_RE = re.compile(
+    r"(?:符号速译|公式阅读卡|符号角色|符号说明|其中|式中|这里|记号|"
+    r"\bwhere\b|\bhere\b|\bdenotes?\b|\brepresents?\b|\bSymbol\b)",
+    re.IGNORECASE,
+)
+G1_SYMBOL_TABLE_HEADER_RE = re.compile(
+    r"^\|\s*(?:符号|记号|变量|参数|Symbol|Var|Param)\s*\|",
+    re.IGNORECASE,
+)
+G2_VISUAL_BREAK_RE = re.compile(
+    r"!\[[^\]]*\]\([^)]+\)|<(?:img|svg|figure|iframe)\b|微模拟器[：:]",
+    re.IGNORECASE,
+)
+# Decorative emoji blocks, explicitly exempting bilingual language bar globe 🌐 (U+1F310)
+# and difficulty rating stars ★/☆ (U+2605/U+2606).
+G5_DECORATIVE_EMOJI_RE = re.compile(
+    r"(?:[\U0001F300-\U0001F30F\U0001F311-\U0001F9FF\U0001FA70-\U0001FAFF"
+    r"\u2600-\u2604\u2607-\u26FF\u2700-\u27BF]\uFE0F?)"
+)
+# G7: Discontinued / imminent-EOL APIs barred from active (non-<details>) comparison tables.
+# Uses negative lookbehind/lookahead so e.g. `Qwen3-TTS-1.7B` never false-triggers `tts-1`.
+G7_EOL_API_RE = re.compile(
+    r"(?:"
+    r"(?<![A-Za-z0-9-])Sora\s+2(?:\s+Pro)?(?![A-Za-z0-9.])|"
+    r"(?<![A-Za-z0-9-])Hume\s+(?:AI\s+)?EVI(?![A-Za-z0-9.])|"
+    r"(?<![A-Za-z0-9-])Octave\s+TTS(?![A-Za-z0-9.])|"
+    r"(?<![A-Za-z0-9-])tts-1(?:-hd)?(?![A-Za-z0-9.])|"
+    r"(?<![A-Za-z0-9-])gpt-4o-mini-tts(?![A-Za-z0-9.])"
+    r")",
+    re.IGNORECASE,
+)
+G7_EOL_EXEMPT_ROW_RE = re.compile(
+    r"(?:已停服|硬停服|停服警示|历史归档|已退役|停止服务|下线通知|"
+    r"permanently\s+shut\s*down|discontinued|deprecated|shutdown|eol|historical\s+archive)",
+    re.IGNORECASE,
+)
+DETAILS_OPEN_RE = re.compile(r"<details\b", re.IGNORECASE)
+DETAILS_CLOSE_RE = re.compile(r"</details>", re.IGNORECASE)
+
 
 def _coerce_positive_int(val: object, name: str) -> int:
     if isinstance(val, bool) or not isinstance(val, int):
@@ -319,6 +362,19 @@ class FileReport:
             "survey_wall": 0,
         }
     )
+    pedagogy_telemetry: dict[str, float | int] = field(
+        default_factory=lambda: {
+            "g1_total_formulas": 0,
+            "g1_explained_formulas": 0,
+            "g1_coverage_pct": 100.0,
+            "g2_max_no_figure_han": 0,
+            "g2_wall_count": 0,
+            "g5_decorative_emoji": 0,
+            "g7_eol_api_active_table": 0,
+        }
+    )
+    pedagogy_findings: list[Finding] = field(default_factory=list)
+    strict_pedagogy: bool = False
 
 
 def _mask_spaces_preserve_newlines(span: str) -> str:
@@ -636,6 +692,199 @@ def english_paragraph_length(visible: str) -> tuple[int, int]:
     return words, sentences
 
 
+def _mask_details_blocks_lines(lines: list[str]) -> list[bool]:
+    """Return per-line boolean indicating whether the line is inside `<details>...</details>`."""
+    in_details: list[bool] = []
+    depth = 0
+    for line in lines:
+        opens = len(DETAILS_OPEN_RE.findall(line))
+        closes = len(DETAILS_CLOSE_RE.findall(line))
+        inside_now = depth > 0 or opens > 0
+        in_details.append(inside_now)
+        depth = max(0, depth + opens - closes)
+    return in_details
+
+
+def _evaluate_pedagogy_gates(
+    body: str,
+    display_path: str,
+    report: FileReport,
+    *,
+    english: bool,
+    strict_pedagogy: bool,
+    g1_min_coverage_pct: float = G1_DEFAULT_MIN_COVERAGE_PCT,
+    g2_max_no_figure_han: int = G2_DEFAULT_MAX_NO_FIGURE_HAN,
+) -> None:
+    """Compute G1 (formula symbol coverage), G2 (no-figure Han wall), G5 (emoji), G7 (EOL API table)."""
+    report.strict_pedagogy = strict_pedagogy
+    lines = body.splitlines()
+    in_details = _mask_details_blocks_lines(lines)
+
+    # --- G1: Display formula adjacent symbol explanation coverage (main body outside <details>) ---
+    disp_blocks: list[tuple[int, int]] = []  # (start_idx_0, end_idx_0) inclusive
+    in_disp = False
+    disp_start = 0
+    for idx, line in enumerate(lines):
+        if in_details[idx]:
+            if in_disp:
+                in_disp = False
+            continue
+        stripped = line.strip()
+        if stripped == "$$":
+            if not in_disp:
+                in_disp = True
+                disp_start = idx
+            else:
+                in_disp = False
+                disp_blocks.append((disp_start, idx))
+            continue
+        if in_disp:
+            continue
+        if stripped.startswith("$$") and stripped.endswith("$$") and len(stripped) > 4:
+            disp_blocks.append((idx, idx))
+
+    g1_total = len(disp_blocks)
+    g1_explained = 0
+    g1_unexplained_lines: list[int] = []
+    for start_i, end_i in disp_blocks:
+        explained = False
+        inspected_nonempty = 0
+        for look_i in range(end_i + 1, min(len(lines), end_i + 20)):
+            if in_details[look_i]:
+                continue
+            cand = lines[look_i].strip()
+            if not cand:
+                continue
+            if HEADING_RE.match(cand) or cand.startswith("$$"):
+                break
+            inspected_nonempty += 1
+            if G1_SYMBOL_TABLE_HEADER_RE.match(cand):
+                explained = True
+                break
+            if G1_SYMBOL_CUE_RE.search(cand) and ("$" in cand or "`" in cand or "：" in cand or ":" in cand):
+                explained = True
+                break
+            if re.match(r"^(?:>\s*)?[-*+]\s+\$[^$]+\$", cand):
+                explained = True
+                break
+            if inspected_nonempty >= 8:
+                break
+        if explained:
+            g1_explained += 1
+        else:
+            g1_unexplained_lines.append(start_i + 1)
+
+    g1_cov = 100.0 if g1_total == 0 else round(100.0 * g1_explained / g1_total, 1)
+    report.pedagogy_telemetry["g1_total_formulas"] = g1_total
+    report.pedagogy_telemetry["g1_explained_formulas"] = g1_explained
+    report.pedagogy_telemetry["g1_coverage_pct"] = g1_cov
+    if g1_total > 0 and g1_cov < g1_min_coverage_pct:
+        f_g1 = Finding(
+            display_path,
+            g1_unexplained_lines[0],
+            "g1_formula_symbol_coverage",
+            f"adjacent symbol explanation coverage {g1_explained}/{g1_total} ({g1_cov:.1f}%) "
+            f"< {g1_min_coverage_pct:.1f}%",
+        )
+        report.pedagogy_findings.append(f_g1)
+        if strict_pedagogy:
+            report.hard_fails.append(f_g1)
+
+    # --- G2: Consecutive no-figure Han character wall (>2500 Han chars outside <details>) ---
+    max_run = 0
+    wall_count = 0
+    if not english:
+        run_han = 0
+        run_start_line = 1
+        run_flagged = False
+        for idx, line in enumerate(lines):
+            if in_details[idx]:
+                continue
+            if G2_VISUAL_BREAK_RE.search(line):
+                if run_han > g2_max_no_figure_han:
+                    wall_count += 1
+                    f_g2 = Finding(
+                        display_path,
+                        run_start_line,
+                        "g2_no_figure_wall",
+                        f"{run_han} consecutive Han chars without figure/visual "
+                        f"(lines {run_start_line}..{idx + 1}, limit {g2_max_no_figure_han})",
+                    )
+                    report.pedagogy_findings.append(f_g2)
+                    if strict_pedagogy:
+                        report.hard_fails.append(f_g2)
+                run_han = 0
+                run_start_line = idx + 2
+                run_flagged = False
+                continue
+            han_cnt = len(MATH_HAN_RE.findall(line))
+            if han_cnt > 0 and run_han == 0:
+                run_start_line = idx + 1
+            run_han += han_cnt
+            if run_han > max_run:
+                max_run = run_han
+        if run_han > g2_max_no_figure_han and not run_flagged:
+            wall_count += 1
+            f_g2 = Finding(
+                display_path,
+                run_start_line,
+                "g2_no_figure_wall",
+                f"{run_han} consecutive Han chars without figure/visual "
+                f"(lines {run_start_line}..{len(lines)}, limit {g2_max_no_figure_han})",
+            )
+            report.pedagogy_findings.append(f_g2)
+            if strict_pedagogy:
+                report.hard_fails.append(f_g2)
+
+    report.pedagogy_telemetry["g2_max_no_figure_han"] = max_run
+    report.pedagogy_telemetry["g2_wall_count"] = wall_count
+
+    # --- G5: Decorative Emoji count (exempting 🌐 language bar and ★/☆ stars) ---
+    emoji_hits = list(G5_DECORATIVE_EMOJI_RE.finditer(body))
+    report.pedagogy_telemetry["g5_decorative_emoji"] = len(emoji_hits)
+    if emoji_hits:
+        first_line = _line_number_at(body, emoji_hits[0].start())
+        sample = "".join(m.group(0) for m in emoji_hits[:8])
+        f_g5 = Finding(
+            display_path,
+            first_line,
+            "g5_decorative_emoji",
+            f"{len(emoji_hits)} decorative emoji(s) found (sample: {sample})",
+        )
+        report.pedagogy_findings.append(f_g5)
+        if strict_pedagogy:
+            report.hard_fails.append(f_g5)
+
+    # --- G7: EOL / discontinued APIs inside active (non-<details>) Markdown tables ---
+    g7_hits = 0
+    in_eol_heading = False
+    for idx, line in enumerate(lines):
+        stripped = line.strip()
+        hm = HEADING_RE.match(stripped)
+        if hm:
+            in_eol_heading = bool(G7_EOL_EXEMPT_ROW_RE.search(hm.group(2)))
+            continue
+        if in_details[idx] or in_eol_heading:
+            continue
+        if not stripped.startswith("|"):
+            continue
+        if G7_EOL_EXEMPT_ROW_RE.search(stripped):
+            continue
+        for m in G7_EOL_API_RE.finditer(stripped):
+            g7_hits += 1
+            f_g7 = Finding(
+                display_path,
+                idx + 1,
+                "g7_eol_api_active_table",
+                f"Discontinued/EOL API {m.group(0)!r} in active (non-<details>) table: "
+                f"{_compact_snippet(stripped, 64)}",
+            )
+            report.pedagogy_findings.append(f_g7)
+            if strict_pedagogy:
+                report.hard_fails.append(f_g7)
+    report.pedagogy_telemetry["g7_eol_api_active_table"] = g7_hits
+
+
 def lint_text(
     text: str,
     display_path: str,
@@ -643,6 +892,9 @@ def lint_text(
     english: bool = False,
     manifest: dict | None = None,
     thresholds: LintThresholds | None = None,
+    strict_pedagogy: bool = False,
+    g1_min_coverage_pct: float = G1_DEFAULT_MIN_COVERAGE_PCT,
+    g2_max_no_figure_han: int = G2_DEFAULT_MAX_NO_FIGURE_HAN,
 ) -> FileReport:
     cfg = manifest if manifest is not None else load_manifest()
     th = thresholds if thresholds is not None else LintThresholds.from_manifest(cfg)
@@ -839,8 +1091,19 @@ def lint_text(
             report.soft_counts[key] += 1
             report.soft_warnings.append(Finding(display_path, _line_number_at(body, m.start()), rule, m.group(0)))
 
+    _evaluate_pedagogy_gates(
+        body,
+        display_path,
+        report,
+        english=english,
+        strict_pedagogy=strict_pedagogy,
+        g1_min_coverage_pct=g1_min_coverage_pct,
+        g2_max_no_figure_han=g2_max_no_figure_han,
+    )
+
     report.hard_fails.sort(key=lambda item: (item.line, item.rule))
     report.soft_warnings.sort(key=lambda item: (item.line, item.rule))
+    report.pedagogy_findings.sort(key=lambda item: (item.line, item.rule))
     return report
 
 
@@ -879,14 +1142,50 @@ def _is_english_target(path: Path, explicit_en: bool) -> bool:
     return stem_u.endswith("_EN") or path.name.lower().endswith(".en.md")
 
 
+def _resolve_strict_chapter_set(raw_items: list[str] | None, manifest: dict) -> set[str]:
+    if not raw_items:
+        return set()
+    by_id = {str(ch["id"]): str(ch["file"]) for ch in authored_chapters(manifest)}
+    tokens: set[str] = set()
+    for raw in raw_items:
+        for part in raw.split(","):
+            item = part.strip()
+            if not item:
+                continue
+            if item in by_id:
+                fname = by_id[item]
+                tokens.add(fname)
+                tokens.add(f"chapters/{fname}")
+                tokens.add(Path(fname).stem)
+            else:
+                p = Path(item)
+                tokens.add(p.as_posix())
+                tokens.add(p.name)
+                tokens.add(p.stem)
+    return tokens
+
+
+def _matches_strict_chapter(path: Path, display_path: str, strict_tokens: set[str]) -> bool:
+    if not strict_tokens:
+        return False
+    return (
+        display_path in strict_tokens
+        or path.name in strict_tokens
+        or path.stem in strict_tokens
+        or path.resolve().as_posix() in strict_tokens
+    )
+
+
 def print_summary(
     reports: list[FileReport],
     *,
     verbose: bool = False,
     paren_limit: int = PAREN_CHAR_LIMIT,
+    show_pedagogy_telemetry: bool = True,
 ) -> None:
     hard_total = sum(len(r.hard_fails) for r in reports)
     soft_total = sum(len(r.soft_warnings) for r in reports)
+    ped_total = sum(len(r.pedagogy_findings) for r in reports)
     if hard_total:
         print(f"=== HARD-FAIL VIOLATIONS ({hard_total}) ===")
         for rep in reports:
@@ -898,6 +1197,13 @@ def print_summary(
         for rep in reports:
             for item in rep.soft_warnings:
                 print(f"  [WARN] {item.path}:{item.line}: ({item.rule}) {item.detail}")
+        print()
+    if verbose and show_pedagogy_telemetry and ped_total:
+        print(f"=== PEDAGOGY TELEMETRY DETAILS (G1/G2/G5/G7: {ped_total}) ===")
+        for rep in reports:
+            mode = "STRICT" if rep.strict_pedagogy else "TELEM"
+            for item in rep.pedagogy_findings:
+                print(f"  [{mode}] {item.path}:{item.line}: ({item.rule}) {item.detail}")
         print()
     paren_col = f">{paren_limit}()"
     if len(paren_col) > 6:
@@ -917,6 +1223,31 @@ def print_summary(
             f"{sc['long_para']:>5} | {sc['long_paren']:>6} | {sc['nested_paren']:>4} | "
             f"{sc['speedrun']:>4} | {sc['alarmist']:>4} | {sc['slang']:>4} | {sc['survey_wall']:>4}"
         )
+    if show_pedagogy_telemetry and any(
+        r.pedagogy_findings
+        or r.pedagogy_telemetry["g1_total_formulas"] > 0
+        or r.pedagogy_telemetry["g5_decorative_emoji"] > 0
+        or r.pedagogy_telemetry["g7_eol_api_active_table"] > 0
+        or r.pedagogy_telemetry["g2_wall_count"] > 0
+        for r in reports
+    ):
+        p_header = (
+            f"{'File':<42} | {'Mode':<6} | {'G1 Expl%':>9} | {'G2 MaxHan':>9} | "
+            f"{'G2W':>3} | {'G5 Emj':>6} | {'G7 EOL':>6}"
+        )
+        print("\n=== PEDAGOGY TELEMETRY (G1/G2/G5/G7) ===")
+        print(p_header)
+        print("-" * len(p_header))
+        for rep in reports:
+            pt = rep.pedagogy_telemetry
+            name = rep.path if len(rep.path) <= 42 else "…" + rep.path[-41:]
+            mode = "STRICT" if rep.strict_pedagogy else "telem"
+            g1_str = f"{pt['g1_coverage_pct']:5.1f}%" if pt["g1_total_formulas"] else "   n/a"
+            print(
+                f"{name:<42} | {mode:<6} | {g1_str:>9} | {int(pt['g2_max_no_figure_han']):>9} | "
+                f"{int(pt['g2_wall_count']):>3} | {int(pt['g5_decorative_emoji']):>6} | "
+                f"{int(pt['g7_eol_api_active_table']):>6}"
+            )
     if soft_total > 0 and not verbose:
         print(
             f"Note: {soft_total} soft editorial warning(s) recorded as telemetry "
@@ -984,6 +1315,32 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--survey-wall-arxiv", type=int, default=None)
     parser.add_argument("--hard-citation-wall-arxiv", type=int, default=None)
     parser.add_argument("--hard-citation-wall-years", type=int, default=None)
+    parser.add_argument(
+        "--strict-chapters",
+        action="append",
+        default=None,
+        help=(
+            "Promote G1/G2/G5/G7 pedagogy telemetry findings to hard failures for refactored chapters "
+            "(accepts chapter IDs or filenames; repeat flag or pass comma-separated list)."
+        ),
+    )
+    parser.add_argument(
+        "--no-pedagogy-telemetry",
+        action="store_true",
+        help="Suppress the G1/G2/G5/G7 pedagogy telemetry summary table.",
+    )
+    parser.add_argument(
+        "--g1-min-coverage",
+        type=float,
+        default=G1_DEFAULT_MIN_COVERAGE_PCT,
+        help="Minimum G1 adjacent formula symbol explanation coverage percentage (default: 80.0).",
+    )
+    parser.add_argument(
+        "--g2-max-no-figure-han",
+        type=int,
+        default=G2_DEFAULT_MAX_NO_FIGURE_HAN,
+        help="Maximum consecutive Han characters without a figure/visual break (default: 2500).",
+    )
     args = parser.parse_args(argv)
 
     if args.max_soft_warnings is not None and args.max_soft_warnings < 0:
@@ -1001,6 +1358,7 @@ def main(argv: list[str] | None = None) -> int:
     if not targets:
         print("style_lint error: no Markdown files found.", file=sys.stderr)
         return 2
+    strict_tokens = _resolve_strict_chapter_set(args.strict_chapters, manifest)
     reports = [
         lint_text(
             path.read_text(encoding="utf-8"),
@@ -1008,10 +1366,18 @@ def main(argv: list[str] | None = None) -> int:
             english=_is_english_target(path, args.en),
             manifest=manifest,
             thresholds=thresholds,
+            strict_pedagogy=_matches_strict_chapter(path, format_rel(path), strict_tokens),
+            g1_min_coverage_pct=args.g1_min_coverage,
+            g2_max_no_figure_han=args.g2_max_no_figure_han,
         )
         for path in targets
     ]
-    print_summary(reports, verbose=args.verbose, paren_limit=thresholds.paren_char_limit)
+    print_summary(
+        reports,
+        verbose=args.verbose,
+        paren_limit=thresholds.paren_char_limit,
+        show_pedagogy_telemetry=not args.no_pedagogy_telemetry,
+    )
     hard_total = sum(len(r.hard_fails) for r in reports)
     soft_total = sum(len(r.soft_warnings) for r in reports)
     if hard_total > 0:

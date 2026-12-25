@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.manifest_utils import authored_chapters
+from scripts.manifest_utils import authored_chapters, workflow_stage
 from scripts.build_markdown_helpers import INLINE_CODE_RE
 from codes.chapters.ch00.cli_runner import to_jsonable
 
@@ -57,7 +57,10 @@ def expand_reference(ref):
 def check(execute=False):
     zh, tags = book_records(ROOT / "chapters")
     en, en_tags = book_records(ROOT / "chapters_en")
-    if zh != en or tags != en_tags:
+    stage = workflow_stage()
+    if zh != en:
+        raise ValueError("Bilingual exercise inventory differs")
+    if tags != en_tags and stage != "zh_rewrite":
         raise ValueError("Bilingual exercise or equation inventory differs")
     mapped, cli_keys, failures = Counter(), set(), []
     for module, cli in suites():

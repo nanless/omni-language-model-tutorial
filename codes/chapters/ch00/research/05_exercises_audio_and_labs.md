@@ -14,10 +14,13 @@
 
 ### 1.1 统一零 GPU 运行器 CLI 速查卡（Unified CLI Cheat Sheet）
 
-[统一命令入口](../cli_runner.py)覆盖 `ch00`～`ch19` 与三篇附录。先用 `--list` 查当前套件使用的命令主键。
+[统一命令入口](../cli_runner.py)覆盖全部 26 篇主文档对应的底层兼容源码包（`ch00`～`ch19` 与三篇附录 `appendix_a`～`appendix_c`）。**推荐使用新的统一语义 CLI `omni-lab`**（读取 `scripts/book_manifest.json` 自动路由，直接按**现行 26 章正文编号**调用，不必死记底层兼容目录名）；需要直连底层模块时，也可通过 `python -m codes.chapters.<code_pkg>.*` 运行并先用 `--list` 核对主键。
 
-| 统一标志 | 参数写法与含义 | 初学者典型用法 |
+| 统一入口 / 标志 | 参数写法与含义 | 初学者典型用法 |
 | :--- | :--- | :--- |
+| **`omni-lab run <chID> <EID>`** | 按**现行 26 章编号**自动路由到对应底层兼容包并运行单题（支持 `--trace` / `--json` / `--mode student`） | `omni-lab run ch04 E04-01 --trace` 或 `omni-lab run ch11 E11-01` |
+| **`omni-lab list <chID>`** | 按现行章号列出该章全部练习、难度徽章与底层兼容包路径 | `omni-lab list ch09` 或 `omni-lab list appendix_b` |
+| **`omni-lab audio <chID>`** | 按现行章号调用对应音频生成器的 `--guide` / `--check` / `--custom-*` | `omni-lab audio ch09 --guide --lang zh` |
 | `--list` | 仅列出本章练习表（不执行计算），含难度徽章、认识论标签与公式号 | 动手前先看清本章有哪些 `[T1 热身]` 与 `[T2 推导]` 题 |
 | `-e` / `--exercise` | 按稳定编号单跑或逗号多选（不区分大小写，输错提示相近题号） | `--exercise E11-01` 或 `-e E11-02,E11-03` |
 | `--tier` | 按难度分级筛选：`1`=`T1 热身`、`2`=`T2 推导`、`3`=`T3 实验`、`4`=`T4 系统` | `--tier 1` 先热身，或 `--tier 1,2` 连做热身与手算校验 |
@@ -26,7 +29,7 @@
 | `--lang` | 终端输出语言切换：`zh`（默认中文）或 `en`（英文） | `--list --lang en` |
 | `-q` / `--quiet` | 静默执行并返回结果字典，不向标准输出打印 | 供单元测试或二次教学脚本静默调用 |
 | `--mode` | 运行模式：`ref`（默认参考实现）或 `student`（零泄露学生填空工作台） | `--mode student --exercise E11-03` |
-| `--check-student` | 校验 `codes/chapters/ch00..ch19/student/`（`STUDENT_TASKS`）填空实现（失败返回码 `1`，零真值泄露） | `--mode student --check-student` |
+| `--check-student` | 校验 `codes/chapters/<code_pkg>/student/`（`STUDENT_TASKS`）填空实现（失败返回码 `1`，零真值泄露） | `--mode student --check-student` |
 | `--param` | `KEY=VAL` 参数覆盖（支持在 `ref` 与 `student` 下复现实验变体；越界返回码 `2`） | `--exercise E00-01 --param cf_db=15.0` |
 
 ```bash
@@ -34,11 +37,17 @@
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. 先跑 15 分钟入门前哨与第 0 章基础数学练习
+# 1. 推荐：统一语义 CLI omni-lab（直接按现行 26 章编号路由，零记忆负担）
+omni-lab list ch04                              # 第 4 章 ASR（自动路由至兼容包 ch05）
+omni-lab run ch04 E04-01 --trace                # 运行第 4 章第 1 题并打印分步追踪
+omni-lab run ch11 E11-01 --json                 # 运行第 11 章数据工程第 1 题（兼容包 ch09）
+omni-lab audio ch09 --guide --lang zh           # 第 9 章全双工音频导览（兼容包 ch11）
+
+# 2. 兼容模块直连：先跑 15 分钟入门前哨与第 0 章基础数学练习
 .venv/bin/python -m codes.chapters.ch00.quickstart_demo
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 
-# 2. 统一 CLI 速查演示（以第 11 章 8 道数据工程与预训练实验，源码包 ch09 为例）
+# 3. 底层模块 CLI 速查演示（以第 11 章 8 道数据工程与预训练实验，兼容包 ch09 为例）
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --list
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-01 --trace
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --tier 1 --trace
@@ -48,7 +57,8 @@ pip install -r requirements.txt
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises --mode student --check-student
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises --mode ref --exercise E00-01 --param cf_db=15.0
 
-# 3. 音频盲听双语导览模式（--guide --lang {zh,en}）与零写入完整性校验（--check）
+# 4. 音频盲听双语导览模式（--guide --lang {zh,en}）与零写入完整性校验（--check）
+# 括号内标明现行正文编号与兼容目录映射：第 6 章(ch04)、第 11 章(ch09)、第 12–13 章(ch10)、第 14 章(ch13)
 .venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide --lang zh
 .venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide --lang en
 .venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide --lang zh
@@ -64,18 +74,18 @@ pip install -r requirements.txt
 ### 1.2 只有 30 分钟？初学者三步听觉与实验起步路线
 
 1. **第 0～10 分钟（免安装双实验室）**：浏览器双击打开 [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html) 拖动 `Q=1→8` 并勾选“普通话四声反例”；再打开 [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html) 勾选“咖啡馆噪声回馈词”，亲眼看清级联 1150 ms 误切与全双工 320 ms 续说。
-2. **第 10～20 分钟**。按 `--guide` 提示试听 `ch04` 多流错位回声、`ch09` 递归塌缩、`ch10` 冻结 ASR 诱发的机械顿读与 `ch13` 声码器蜂鸣。
-3. **第 20～30 分钟（单题 `--trace` 亲手对拍）**：执行 `chapter09_experiments --exercise E11-01 --trace` 与 `quickstart_demo`（入门流水线全景见 [`fig165`](../../../../figures/fig165_concept_quickstart_lab_pipeline.png)），把终端逐步打印的形状和分贝值与正文公式逐项对应。
+2. **第 10～20 分钟**。按 `--guide` 提示试听第 6 章（兼容目录 `ch04`）多流错位回声、第 11 章（兼容目录 `ch09`）递归塌缩、第 13 章（兼容目录 `ch10`）冻结 ASR 诱发的机械顿读与第 14 章（兼容目录 `ch13`）声码器蜂鸣。
+3. **第 20～30 分钟（单题 `--trace` 亲手对拍）**：执行 `omni-lab run ch11 E11-01 --trace`（等价底层直连 `chapter09_experiments --exercise E11-01 --trace`）与 `quickstart_demo`（入门流水线全景见 [`fig165`](../../../../figures/fig165_concept_quickstart_lab_pipeline.png)），把终端逐步打印的形状和分贝值与正文公式逐项对应。
 
 ---
 
 ## 2. 全书 26 篇主文档 338 道零 GPU 练习与 36 个纯 NumPy 内核映射表（`[A-一手源码核验]`）
 
-下表按正文题号计数。正文题号与 CLI 主键各有 338 个，映射并非逐个同名。第 11 章有 8 道正文题，另有 4 个仅供命令行运行的扩展 `E11-09`～`E11-12`。附录 B 的 CLI 主键 `E22-01`～`E22-04` 依次对应正文 01～02、03～04、05～06、07～08 四组题，主键 05～08 依次对应正文 09～12。
+下表按**现行 26 章正文题号**计数，并同时标注底层兼容代码包路径（`scripts/book_manifest.json` 的 `code_pkg`；推荐直接用 `omni-lab run <现行章ID> <正文题号>` 避免记忆目录偏移）。第 11 章有 8 道正文题，另有 4 个仅供命令行运行的扩展 `E11-09`～`E11-12`（位于兼容包 `ch09`）。附录 B（第 22 篇）正在将正文 12 题（`--exercise E22-01..12`）与 8 张分诊卡（`--triage-card C01..C08`）解耦；兼容旧入口下 CLI 主键 `E22-01`～`E22-04` 依次对应正文 01～02、03～04、05～06、07～08 四组题，主键 05～08 依次对应正文 09～12。
 
-复现正文回滚题 `E22-09` 时，运行 `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-05`。附录 C 的 `E23-01`～`E23-06` 对应主键 `23.1`～`23.6`。在仓库根目录运行 `.venv/bin/python scripts/check_exercise_catalog.py` 核对双语映射。
+复现附录 B 正文回滚题 `E22-09` 时，推荐使用 `omni-lab run appendix_b E22-09`（或在旧兼容直连模式下运行 `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-05`）。附录 C（第 23 篇）的 `E23-01`～`E23-06` 对应主键 `23.1`～`23.6`。在仓库根目录运行 `.venv/bin/python scripts/check_exercise_catalog.py` 核对双语映射。
 
-全套套件共包含 **1 个基础练习脚本 + 19 个章级实验脚本 + 3 个附录验证器**（合计 **23 套**），底层共享 **36 个唯一实现的纯 NumPy 算法核**（跨章仅引用不重复复制，其中 `ch14`–`ch19` 6 个门面模块拆分为 20 个 `<= 570` 行聚焦子模块）。
+全套套件共包含 **1 个基础练习脚本 + 19 个章级实验脚本 + 3 个附录验证器**（合计 **23 套**），底层共享 **36 个唯一实现的纯 NumPy 算法核**（跨章仅引用不重复复制，其中对应第 15～20 章的兼容包 `ch14`–`ch19` 6 个门面模块拆分为 20 个 `<= 570` 行聚焦子模块）。
 
 ### 2.1 导读、数学预备与底层核心架构（第 0～3 章，共 56 题）
 
@@ -126,51 +136,51 @@ pip install -r requirements.txt
 
 ## 3. 全书 18 套确定性合成音频（112 段 WAV）与 `--guide` 盲听导览（`[A-一手源码核验]`）
 
-18 套清单共列出 112 段合成 WAV。第 1、15 章未设独立合成套件。请以较低且固定的播放音量做对比，无法试听时参照信号说明。
+18 套清单共列出 112 段合成 WAV。正文第 1 章与第 15 章未设独立合成套件。请以较低且固定的播放音量做对比，无法试听时参照信号说明。
 
-下表列出全部 **18 套 / 112 段 WAV** 的清单、脚本路径与核心听觉对照；全部 **18/18** 套生成器均同时支持零写入 **`--check`** 只读校验与 **`--guide`** 三步盲听导览卡片：
+下表列出全部 **18 套 / 112 段 WAV** 的**现行正文归属**、底层兼容目录、脚本路径与核心听觉对照；全部 **18/18** 套生成器均同时支持零写入 **`--check`** 只读校验与 **`--guide`** 三步盲听导览卡片（亦可通过 `omni-lab audio <现行章ID> --guide` 自动路由）：
 
-| 章节目录 | 音频数量 | 生成与校验脚本路径（均支持 `--check` 与 `--guide`） | 核心听觉对照机制与典型文件名 |
+| 现行正文归属（兼容音频目录） | 音频数量 | 生成与校验脚本路径（均支持 `--check` 与 `--guide`） | 核心听觉对照机制与典型文件名 |
 | :--- | :---: | :--- | :--- |
-| `ch00/audio/` | **4** | `ch00/examples/generate_ch00_audio.py`（`--check` / `--guide`） | 16 kHz 干净扫频 vs 4 kHz 混叠折返；16-bit vs 4-bit 均匀 PCM 量化噪声 |
-| `ch02/audio/` | **6** | `ch02/examples/generate_ch02_audio.py`（`--check` / `--guide`） | 干净元音、STFT COLA 完美重建、40-bin vs 8-bin Mel 逆重建、50 Hz vs 12.5 Hz 步幅压缩 |
-| `ch03/audio/` | **8** | `ch03/examples/generate_ch03_audio.py`（`--check` / `--guide`） | 参考音 vs RVQ `Q=1/2/4`（索引 50～200 bps，重建另用参考相位及不同强度的相位扰动）、FSQ 3 级 vs 8 级网格、硬切块爆音 vs OLA 平滑拼接 |
-| **`ch04/audio/`** | **2** | `ch04/examples/generate_ch04_audio.py`（`--check` / `--guide`） | **新增多流对齐对照**：`ch04_multistream_aligned.wav`（`q=1` 与 `q=2..8` 0 ms 融合）vs `ch04_multistream_misaligned.wav`（`+80 ms` 即 1 Mimi 帧错位诱发幽灵双回声金属涂抹） |
-| `ch05/audio/` | **6** | `ch05/examples/generate_ch05_audio.py`（`--check` / `--guide`） | 干净语音、全段信噪比 5 dB、静音幻觉诱发段、说话人 A/B 参考与双讲重叠混音 |
-| `ch06/audio/` | **6** | `ch06/examples/generate_ch06_audio.py`（`--check` / `--guide`） | 中性/高兴高基频/低沉慢速韵律对照；CFG `w=1` 欠引导、`w=3` 均衡与 `w=8` 共振峰过冲失真 |
-| `ch07/audio/` | **6** | `ch07/examples/generate_ch07_audio.py`（`--check` / `--guide`） | 兴奋/平静/迟疑副语言情绪、警报+人声与雨声+风铃声学场景（两段混音共用导出增益，不单独调平）、事件先后时序 `A→B` vs `B→A` |
-| `ch08/audio/` | **6** | `ch08/examples/generate_ch08_audio.py`（`--check` / `--guide`） | 和弦目标轨 + 打击乐残差轨 → 混合轨 → SAM Audio 分离目标轨；音画同步 vs 120 ms 音画失步 |
-| **`ch09/audio/`** | **4** | `ch09/examples/generate_ch09_audio.py`（`--check` / `--guide`） | **合成示例**。由干净参考添加干扰，两条音高轨迹独立设定，未做递归训练。`ch09_wild_noisy_bgm_clipped.wav`（2.88 dB SNR + 60 Hz 嗡声 + 2.71% 削波）vs `ch09_emilia_cleaned_speech.wav`（干净参考）；`ch09_collapse_gen0_natural_prosody.wav`（$f_0$ 标准差为 33.57 Hz）vs `ch09_collapse_gen8_monotone.wav`（模拟平调标准差为 1.44 Hz，方差降 99.82%） |
-| **`ch10/audio/`** | **4** | `ch10/examples/generate_ch10_audio.py`（`--check` / `--guide`） | **合成音频对照**。脚本设定基频并插入卡顿。数值取自合成器轨迹，不能用于比较训练算法。`ch10_wer_reward_hacking_robotic.wav`（3.20 s 机械平调 142 Hz + 240 ms 顿读）vs `ch10_prosody_kl_guarded_natural.wav`（2.20 s 自然韵律）；`ch10_grpo_collapse_high_temp_jitter.wav`（帧间跳变 63.31 Hz + 卡顿毛刺）vs `ch10_gspo_aligned_smooth_speech.wav`（3.50 Hz 顺滑基频） |
-| `ch11/audio/` | **10** | `ch11/examples/generate_ch11_audio.py`（`--check` / `--guide`） | 200 ms 平滑接话 vs 1200 ms 迟钝 VAD、迟疑误切 vs EOT 保持、回馈词续说 vs 误停、真打断退让、回声自打断循环 vs AEC 干净打断、440 Hz Prefill |
-| `ch12/audio/` | **6** | `ch12/examples/generate_ch12_audio.py`（`--check` / `--guide`） | 16 kHz 宽带原声、5% 丢包零填充 vs 线性 PLC 补包、蓝牙 HFP CVSD 8 kHz、PSTN G.711 3.4 kHz 截断与 AEC 回声泄漏 |
-| `ch13/audio/` | **8** | `ch13/examples/generate_ch13_audio.py`（`--check` / `--guide`） | FP32 参考音、混合精度（INT8+FP32 尾层）vs 全 INT4 声码器蜂鸣、编码器 W4A8 vs W4A4 擦音退化、16 步 ODE vs 2 步朴素 Euler 坍缩 vs 2 步 MeanFlow |
-| `ch15/audio/` | **8** | `ch15/examples/generate_ch15_audio.py`（`--check` / `--guide`） | 带噪混响输入、激进降噪音乐噪声、观测叠加平衡、干净合成参考、FOA 左右 $\pm 45^\circ$ 双耳渲染 vs 单声道空间坍缩、助听器 12 ms vs 2 ms 梳状滤波 |
-| `ch16/audio/` | **6** | `ch16/examples/generate_ch16_audio.py`（`--check` / `--guide`） | 参考短语、低码率离散化与人工添加的蜂鸣、无 $\sigma$-VAE 连续自回归漂移 vs $\sigma$-VAE 稳定生成、离散扩散 2 步 vs 8 步并行解掩 |
-| `ch17/audio/` | **8** | `ch17/examples/generate_ch17_audio.py`（`--check` / `--guide`） | 合成参考、局部拼接篡改、高频对抗扰动、环境音提示注入、波形水印洁净 vs RVQ 重编码被洗掉 vs 潜空间水印存活、McAdams 声纹匿名 |
-| `ch18/audio/` | **4** | `ch18/examples/generate_ch18_audio.py`（`--check` / `--guide`） | 数字人口型同步锚点 vs 120 ms 滞后失步、机器人接触滑动撞击声、车间噪声下 VoiceGuard 急停指令 |
-| `ch19/audio/` | **10** | `ch19/examples/generate_ch19_audio.py`（`--check` / `--guide`） | 普通话四声清晰 vs 低码率声调坍塌、口吃卡顿延长、构音障碍含糊、干咳与哮鸣呼吸音、鸟鸣调频啁啾与 8 kHz 混叠、健康轴承 vs 外圈故障 BPFO 冲击 |
+| **第 0 章**（`ch00/audio/`） | **4** | `ch00/examples/generate_ch00_audio.py`（`--check` / `--guide`） | 16 kHz 干净扫频 vs 4 kHz 混叠折返；16-bit vs 4-bit 均匀 PCM 量化噪声 |
+| **第 2 章**（`ch02/audio/`） | **6** | `ch02/examples/generate_ch02_audio.py`（`--check` / `--guide`） | 干净元音、STFT COLA 完美重建、40-bin vs 8-bin Mel 逆重建、50 Hz vs 12.5 Hz 步幅压缩 |
+| **第 3 章**（`ch03/audio/`） | **8** | `ch03/examples/generate_ch03_audio.py`（`--check` / `--guide`） | 参考音 vs RVQ `Q=1/2/4`（索引 50～200 bps，重建另用参考相位及不同强度的相位扰动）、FSQ 3 级 vs 8 级网格、硬切块爆音 vs OLA 平滑拼接 |
+| **第 6 章**（兼容目录 `ch04/audio/`） | **2** | `ch04/examples/generate_ch04_audio.py`（`--check` / `--guide`） | **多流对齐对照**：`ch04_multistream_aligned.wav`（`q=1` 与 `q=2..8` 0 ms 融合）vs `ch04_multistream_misaligned.wav`（`+80 ms` 即 1 Mimi 帧错位诱发幽灵双回声金属涂抹） |
+| **第 4 章**（兼容目录 `ch05/audio/`） | **6** | `ch05/examples/generate_ch05_audio.py`（`--check` / `--guide`） | 干净语音、全段信噪比 5 dB、静音幻觉诱发段、说话人 A/B 参考与双讲重叠混音 |
+| **第 5 章**（兼容目录 `ch06/audio/`） | **6** | `ch06/examples/generate_ch06_audio.py`（`--check` / `--guide`） | 中性/高兴高基频/低沉慢速韵律对照；CFG `w=1` 欠引导、`w=3` 均衡与 `w=8` 共振峰过冲失真 |
+| **第 7 章**（`ch07/audio/`） | **6** | `ch07/examples/generate_ch07_audio.py`（`--check` / `--guide`） | 兴奋/平静/迟疑副语言情绪、警报+人声与雨声+风铃声学场景（两段混音共用导出增益，不单独调平）、事件先后时序 `A→B` vs `B→A` |
+| **第 8 章**（`ch08/audio/`） | **6** | `ch08/examples/generate_ch08_audio.py`（`--check` / `--guide`） | 和弦目标轨 + 打击乐残差轨 → 混合轨 → SAM Audio 分离目标轨；音画同步 vs 120 ms 音画失步 |
+| **第 11 章**（兼容目录 `ch09/audio/`） | **4** | `ch09/examples/generate_ch09_audio.py`（`--check` / `--guide`） | **合成示例**。由干净参考添加干扰，两条音高轨迹独立设定，未做递归训练。`ch09_wild_noisy_bgm_clipped.wav`（2.88 dB SNR + 60 Hz 嗡声 + 2.71% 削波）vs `ch09_emilia_cleaned_speech.wav`（干净参考）；`ch09_collapse_gen0_natural_prosody.wav`（$f_0$ 标准差为 33.57 Hz）vs `ch09_collapse_gen8_monotone.wav`（模拟平调标准差为 1.44 Hz，方差降 99.82%） |
+| **第 12–13 章**（兼容目录 `ch10/audio/`） | **4** | `ch10/examples/generate_ch10_audio.py`（`--check` / `--guide`） | **合成音频对照**。脚本设定基频并插入卡顿。数值取自合成器轨迹，不能用于比较训练算法。`ch10_wer_reward_hacking_robotic.wav`（3.20 s 机械平调 142 Hz + 240 ms 顿读）vs `ch10_prosody_kl_guarded_natural.wav`（2.20 s 自然韵律）；`ch10_grpo_collapse_high_temp_jitter.wav`（帧间跳变 63.31 Hz + 卡顿毛刺）vs `ch10_gspo_aligned_smooth_speech.wav`（3.50 Hz 顺滑基频） |
+| **第 9 章**（兼容目录 `ch11/audio/`） | **10** | `ch11/examples/generate_ch11_audio.py`（`--check` / `--guide`） | 200 ms 平滑接话 vs 1200 ms 迟钝 VAD、迟疑误切 vs EOT 保持、回馈词续说 vs 误停、真打断退让、回声自打断循环 vs AEC 干净打断、440 Hz Prefill |
+| **第 10 章**（兼容目录 `ch12/audio/`） | **6** | `ch12/examples/generate_ch12_audio.py`（`--check` / `--guide`） | 16 kHz 宽带原声、5% 丢包零填充 vs 线性 PLC 补包、蓝牙 HFP CVSD 8 kHz、PSTN G.711 3.4 kHz 截断与 AEC 回声泄漏 |
+| **第 14 章**（兼容目录 `ch13/audio/`） | **8** | `ch13/examples/generate_ch13_audio.py`（`--check` / `--guide`） | FP32 参考音、混合精度（INT8+FP32 尾层）vs 全 INT4 声码器蜂鸣、编码器 W4A8 vs W4A4 擦音退化、16 步 ODE vs 2 步朴素 Euler 坍缩 vs 2 步 MeanFlow |
+| **第 18 章**（兼容目录 `ch15/audio/`） | **8** | `ch15/examples/generate_ch15_audio.py`（`--check` / `--guide`） | 带噪混响输入、激进降噪音乐噪声、观测叠加平衡、干净合成参考、FOA 左右 $\pm 45^\circ$ 双耳渲染 vs 单声道空间坍缩、助听器 12 ms vs 2 ms 梳状滤波 |
+| **第 17 章**（兼容目录 `ch16/audio/`） | **6** | `ch16/examples/generate_ch16_audio.py`（`--check` / `--guide`） | 参考短语、低码率离散化与人工添加的蜂鸣、无 $\sigma$-VAE 连续自回归漂移 vs $\sigma$-VAE 稳定生成、离散扩散 2 步 vs 8 步并行解掩 |
+| **第 16 章**（兼容目录 `ch17/audio/`） | **8** | `ch17/examples/generate_ch17_audio.py`（`--check` / `--guide`） | 合成参考、局部拼接篡改、高频对抗扰动、环境音提示注入、波形水印洁净 vs RVQ 重编码被洗掉 vs 潜空间水印存活、McAdams 声纹匿名 |
+| **第 19 章**（兼容目录 `ch18/audio/`） | **4** | `ch18/examples/generate_ch18_audio.py`（`--check` / `--guide`） | 数字人口型同步锚点 vs 120 ms 滞后失步、机器人接触滑动撞击声、车间噪声下 VoiceGuard 急停指令 |
+| **第 20 章**（兼容目录 `ch19/audio/`；声调原理见第 3 章 §3.3.4） | **10** | `ch19/examples/generate_ch19_audio.py`（`--check` / `--guide`） | 普通话四声清晰 vs 低码率声调坍塌、口吃卡顿延长、构音障碍含糊、干咳与哮鸣呼吸音、鸟鸣调频啁啾与 8 kHz 混叠、健康轴承 vs 外圈故障 BPFO 冲击 |
 
-> **听觉安全与盲听提示**：试听前请先调低设备音量并关闭系统自动响度均衡；多声道或双耳样本（如 `ch11`、`ch15`）建议佩戴耳机核对声像，同一实验组内所有文件均共享显式导出增益，确保响度变化忠实反映物理机制而非播放器自动增益。
+> **听觉安全与盲听提示**：试听前请先调低设备音量并关闭系统自动响度均衡；多声道或双耳样本（如第 9 章 `ch11`、第 18 章 `ch15`）建议佩戴耳机核对声像，同一实验组内所有文件均共享显式导出增益，确保响度变化忠实反映物理机制而非播放器自动增益。
 
 ### 3.1 参数化改参试听工作台（码率、量化、噪声、丢包与混响/阵列）
 
 全部 **18/18** 套生成器均支持 **`--guide --lang {zh,en}`** 双语导览输出（其中 `--lang en` 严格保证 **0 残留 CJK**）。此外，6 个核心章节生成器额外提供 **`--custom-*`** 参数化改参试听模式：在 `/tmp/omni_custom_audio/<ch>`（或自定义目录）导出同组共享 `export_gain` 的基线/改参 A/B 对比 16 kHz PCM16 WAV、含 `sha256` 与 `bytes` 的 `MANIFEST.json`（**不写入任何捏造的 `mos` 字段**）以及零外链离线 `index.html` 播放器（禁用 `autoplay` 并附 `.vol-warn` 音量提示），**绝不覆盖仓库内的 112 段规范 WAV**：
 
-| 章节 | 生成器 `--custom-*` 标志 | 典型改参试听命令（导出至 `/tmp/omni_custom_audio/<ch>`） |
+| 现行正文（兼容目录） | 生成器 `--custom-*` 标志 | 典型改参试听命令（导出至 `/tmp/omni_custom_audio/<ch>`） |
 | :--- | :--- | :--- |
-| `ch00` | `--custom-sr`, `--custom-bits`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --custom-sr 4000 --custom-bits 4 --custom-out /tmp/omni_custom_audio/ch00` |
-| `ch03` | `--custom-q`, `--custom-fsq-levels`, `--custom-overlap-ms`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch03.examples.generate_ch03_audio --custom-q 2 --custom-fsq-levels 4 --custom-overlap-ms 0 --custom-out /tmp/omni_custom_audio/ch03` |
-| `ch05` | `--custom-snr-db`, `--custom-sir-db`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch05.examples.generate_ch05_audio --custom-snr-db 0 --custom-sir-db -3 --custom-out /tmp/omni_custom_audio/ch05` |
-| `ch12` | `--custom-loss-rate`, `--custom-burst-prob`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch12.examples.generate_ch12_audio --custom-loss-rate 0.15 --custom-burst-prob 0.5 --custom-out /tmp/omni_custom_audio/ch12` |
-| `ch13` | `--custom-vocoder-bits`, `--custom-ode-steps`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --custom-vocoder-bits 4 --custom-ode-steps 2 --custom-out /tmp/omni_custom_audio/ch13` |
-| `ch15` | `--custom-rt60`, `--custom-oa-alpha`, `--custom-azimuth-deg`, `--custom-comb-ms`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio --custom-rt60 0.6 --custom-oa-alpha 0.3 --custom-azimuth-deg -60 --custom-comb-ms 10 --custom-out /tmp/omni_custom_audio/ch15` |
+| **第 0 章**（`ch00`） | `--custom-sr`, `--custom-bits`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --custom-sr 4000 --custom-bits 4 --custom-out /tmp/omni_custom_audio/ch00` |
+| **第 3 章**（`ch03`） | `--custom-q`, `--custom-fsq-levels`, `--custom-overlap-ms`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch03.examples.generate_ch03_audio --custom-q 2 --custom-fsq-levels 4 --custom-overlap-ms 0 --custom-out /tmp/omni_custom_audio/ch03` |
+| **第 4 章**（`ch05`） | `--custom-snr-db`, `--custom-sir-db`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch05.examples.generate_ch05_audio --custom-snr-db 0 --custom-sir-db -3 --custom-out /tmp/omni_custom_audio/ch05` |
+| **第 10 章**（`ch12`） | `--custom-loss-rate`, `--custom-burst-prob`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch12.examples.generate_ch12_audio --custom-loss-rate 0.15 --custom-burst-prob 0.5 --custom-out /tmp/omni_custom_audio/ch12` |
+| **第 14 章**（`ch13`） | `--custom-vocoder-bits`, `--custom-ode-steps`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --custom-vocoder-bits 4 --custom-ode-steps 2 --custom-out /tmp/omni_custom_audio/ch13` |
+| **第 18 章**（`ch15`） | `--custom-rt60`, `--custom-oa-alpha`, `--custom-azimuth-deg`, `--custom-comb-ms`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio --custom-rt60 0.6 --custom-oa-alpha 0.3 --custom-azimuth-deg -60 --custom-comb-ms 10 --custom-out /tmp/omni_custom_audio/ch15` |
 
 若参数越界或 `--custom-out` 指向仓库规范 `audio/` 目录，脚本会以返回码 `2` 拒绝执行且不改动规范 `MANIFEST.json`。
 
 ---
 
-## 4. 16 段 CC0 / CC-BY-4.0 真实短语音锚点治理规范（`[A-一手源码核验]`）
+## 4. 实有 9 段真人语音（附 16 段扩展锚点规划）（`[A-一手源码核验]`）
 
 > **音频清单**。[真人录音清单](../../../../assets/audio/real_voice/MANIFEST.json)另列 9 段 LibriVox 摘录，登记为 Public Domain Mark 1.0。与上述 112 段合成 WAV 分开核验。下述 16 段计划说明准入要求，不能再加到实有数量中。另见[听测记录规范](../../../../docs/audio-listening.md)。
 
@@ -272,7 +282,7 @@ print("Node Lab2 <-> Python generalized_delay_schedule parity OK:", grid.shape)
 单元测试遵循**非循环验证原则**：所有数值断言均来自纸笔闭式解析解（Nyquist 混叠频率、SQNR 理论值、CTC 6 路径穷举和）、中心有限差分梯度核对（STE、CTC、DPO、SimPO、GRPO、DiffRO 相对误差 `< 1e-6`）或物理守恒律（Parseval 能量守恒、CTMC 概率守恒与 $\mathrm{SO}(3)$ 等变性），不以被测函数自身的输出作为期望值。
 
 ```bash
-# 1. 运行全书 634 项单元测试（覆盖 ch00-ch19、三篇附录与对抗门禁）
+# 1. 运行全书单元测试（覆盖第 0～20 章兼容包 ch00-ch19、三篇附录与对抗门禁）
 .venv/bin/python -m unittest discover -s tests -v
 
 # 2. 执行音频、99 份分图 JSON 报告（729 条数值路径 + 54 项领域预言机，覆盖 169 张双语插图）、6 个实验室、版面/证据审计与双语 CI 门禁

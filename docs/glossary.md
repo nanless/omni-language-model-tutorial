@@ -2,7 +2,7 @@
 
 [English](#english)
 
-> **收录规模与覆盖范围**：本术语表共收录全书 **151 个**核心专业术语（满足 $\ge 120$ 规范门槛），完整覆盖《全模态与语音语言模型教程》26 篇主文档（导读、入门前哨、第 0～19 章及附录 A/B/C，信息截止 `2026-12-15`）。每条术语统一提供**中文规范译名**、**英文规范全称与简称**、**一句话精确定义**以及**全书首次出现/主讲章节**；跨学科数学符号约定与跨仓库张量轴序桥接请同步查阅[附录 A（第 21 章）](../chapters/21_appendix-symbols-math.md#sec-21-3)。
+> **收录规模与覆盖范围**：本术语表共收录全书 **151 个**核心专业术语（满足 $\ge 120$ 规范门槛），完整覆盖《全模态与语音语言模型教程》26 篇主文档（导读、入门前哨、第 0～20 章及附录 A/B/C，信息截止 `2026-12-25`）。每条术语统一提供**中文规范译名**、**英文规范全称与简称**、**一句话精确定义**以及**全书首次出现/主讲章节**；跨学科数学符号约定与跨仓库张量轴序桥接请同步查阅[附录 A（第 21 章）](../chapters/21_appendix-symbols-math.md#sec-21-3)。
 
 ## 主题分组快速导航
 
@@ -45,7 +45,7 @@
 | **`Dual-CFG`** | 双条件无分类器引导 | `Ch 8 §8.1` | [跳转分组](#group-3) |
 | **`DuplexPO`** | 关键窗口因子化全双工策略优化 | `Ch 13 §13.3` | [跳转分组](#group-4) |
 | **`EOT`** | 语义轮次结束预测 | `Ch 9 §9.2` | [跳转分组](#group-5) |
-| **`FAD-inf`** | 无偏渐近弗雷歇音频距离 | `Ch 15 §15.7 (§14.3)` | [跳转分组](#group-6) |
+| **`FAD-inf`** | 无偏渐近弗雷歇音频距离 | `Ch 15 §15.7` | [跳转分组](#group-6) |
 | **`FOA`** | 一阶全景声（AmbiX 标准） | `Ch 18 §18.3` | [跳转分组](#group-7) |
 | **`FSQ`** | 有限标量量化 | `Ch 3 §3.2` | [跳转分组](#group-2) |
 | **`G2P`** | 字素到音素转换 | `Ch 5 §5.3` | [跳转分组](#group-3) |
@@ -74,7 +74,7 @@
 | **`OA`** | 增强-识别失配与观测叠加 | `Ch 18 §18.1` | [跳转分组](#group-7) |
 | **`OLM`** | 全模态语言模型 | `Ch 1 §1.1` | [跳转分组](#group-1) |
 | **`OT-CFM`** | 最优传输条件流匹配 | `Ch 5 §5.2` | [跳转分组](#group-3) |
-| **`PAM/ASD`** | 被动声学监测与工业异常声检测 | `Ch 20 §21.3` | [跳转分组](#group-7) |
+| **`PAM/ASD`** | 被动声学监测与工业异常声检测 | `Ch 20 §20.3` | [跳转分组](#group-7) |
 | **`PCM`** | 脉冲编码调制 | `Ch 0 §0.1` | [跳转分组](#group-1) |
 | **`PIT`** | 置换不变训练 | `Ch 4 §4.4` | [跳转分组](#group-3) |
 | **`Q-Former`** | 滑动窗口查询变换器 | `Ch 2 §2.4` | [跳转分组](#group-1) |
@@ -139,7 +139,7 @@
 | `022` | **语音税** | Voice Tax | 同一多模态基座在口语音频输入下的逻辑推理与指令遵循准确率显著低于等价纯文本输入的退化差值。 | `Ch 1 §1.4` |
 | `023` | **倒谱均值方差归一化** | Cepstral Mean and Variance Normalization (CMVN) | 沿时间帧对声学特征减去均值并除以标准差以抵消麦克风增益和稳态信道失真的前端标准化操作。 | `App A §21.3 / App B §22.3` |
 | `024` | **梅尔频率倒谱系数** | Mel-Frequency Cepstral Coefficients (MFCC) | 对对数梅尔谱施加正交离散余弦变换（DCT-II）去相关后截取低阶包络分量的紧凑声学特征。 | `Ch 2 §2.1` |
-| `025` | **频谱增强掩码（频谱增强）** | SpecAugment | 在训练期随机遮蔽对数梅尔谱连续时间帧条带与连续频率通道条带的正则化数据增广方法。 | `App A §21.3` |
+| `025` | **频谱增强掩码（频谱增强）** | SpecAugment | 在训练期随机遮蔽对数梅尔谱连续时间帧条带与连续频率通道条带的正则化数据增广方法。 | `Ch 2 §2.1 (Glossary)` |
 | `026` | **自监督语音表征学习** | Self-Supervised Speech Representation Learning (Speech SSL) | 无需人工转写标签、依靠掩码帧预测或聚类伪标签从海量无标注语音中学习音素与语义结构的预训练范式。 | `Ch 2 §2.3` |
 | `027` | **二维卷积下采样前端** | 2D Convolutional Subsampling Front-End | 沿梅尔谱时间轴与频率轴同步跨步卷积降采样，将 $100\ \mathrm{Hz}$ 帧流压缩至 $25\sim 6.25\ \mathrm{Hz}$ 的编码器入口模块。 | `Ch 2 §2.2` |
 | `028` | **跨模态投影适配器** | Cross-Modal Audio Adapter / Projector | 通过帧堆叠线性映射、卷积或交叉注意力将声学编码器特征下采样并对齐至语言模型隐空间的桥接层。 | `Ch 2 §2.4` |
@@ -271,7 +271,7 @@
 | `119` | **词错率 / 字错率** | Word Error Rate / Character Error Rate (WER/CER) | 基于动态规划最小编辑距离统计替换、删除与插入操作总数并除以参考序列长度的标准转写误差指标。 | `Ch 15 §15.3` |
 | `120` | **多说话人拼接最小置换词错率** | Concatenated Minimum-Permutation WER (cpWER) | 遍历预测说话人与真实说话人的全部一一配对并在最优置换下汇总拼接文本计算编辑距离的多人识别指标。 | `Ch 15 §15.3` |
 | `121` | **编解码染色相似度偏置** | Codec Coloration Similarity Bias (SIM-o vs. SIM-r) | 用重合成参考语音（`SIM-r`）代替原始录音（`SIM-o`）评测音色克隆时因共享编解码器伪影导致劣质模型反超的偏置。 | `Ch 15 §15.3` |
-| `122` | **无偏渐近弗雷歇音频距离** | Unbiased Asymptotic Fréchet Audio Distance (FAD-inf) | 沿样本量倒数 $1/n \to 0$ 做线性回归外推，消除有限测试集样本协方差迹估计正偏置的生成音质评估指标。 | `Ch 15 §15.7 (§14.3)` |
+| `122` | **无偏渐近弗雷歇音频距离** | Unbiased Asymptotic Fréchet Audio Distance (FAD-inf) | 沿样本量倒数 $1/n \to 0$ 做线性回归外推，消除有限测试集样本协方差迹估计正偏置的生成音质评估指标。 | `Ch 15 §15.7` |
 | `123` | **停顿误接管率与回馈恢复率** | Pause Take-Over Rate & Backchannel Resumption Rate (TOR/BAR) | 分别量化全双工系统在用户句中换气时误抢话频率（越低越好）及发出附和词后不打断用户的礼仪指标。 | `Ch 15 §15.3 / Ch 9 §9.1` |
 | `124` | **Bradley–Terry 成对竞技场等级分** | Bradley–Terry Pairwise Arena Rating | 由盲测成对胜负矩阵经极大似然拟合模型潜在实力对数几率并给出置信区间的众包主观评测统计模型。 | `Ch 15 §15.7` |
 
@@ -303,7 +303,7 @@
 | `144` | **元音空间三角形面积** | Vowel Space Area (VSA) | 由极限角元音 `/a/, /i/, /u/` 在第一、第二共振峰 $(F_1, F_2)$ 平面围成的三角形面积，定量表征构音障碍清晰度塌缩。 | `Ch 20 §20.1` |
 | `145` | **临床声学设备混杂捷径** | Clinical Acoustic Hardware Confounding Shortcut | 医疗声学模型误将诊室麦克风频响或病房底噪当作疾病生物标志物而在跨院外部验证时彻底失效的统计陷阱。 | `Ch 20 §20.1` |
 | `146` | **皮层脑机语音神经假体** | Intracortical / ECoG Speech Neuroprosthesis | 实时解码运动皮层微电极阵列或皮层脑电神经脉冲以高语速恢复失语患者音素文本及个性化合成语音的脑机系统。 | `Ch 20 §20.2` |
-| `147` | **被动声学监测与工业异常声检测** | Passive Acoustic Monitoring & Anomalous Sound Detection (PAM/ASD) | 利用自监督声学基础模型在野外生态录音与工业旋转机械工况噪声中开展零样本物种普查与早期故障预警。 | `Ch 20 §21.3` |
+| `147` | **被动声学监测与工业异常声检测** | Passive Acoustic Monitoring & Anomalous Sound Detection (PAM/ASD) | 利用自监督声学基础模型在野外生态录音与工业旋转机械工况噪声中开展零样本物种普查与早期故障预警。 | `Ch 20 §20.3` |
 | `148` | **全局符号与张量轴序消歧基准** | Global Notation & Tensor Axis Bridge (N1–N9) | 严格隔离采样点、STFT 帧、token 步与连续流匹配时间并对齐跨开源仓库张量内存轴序的全书符号契约。 | `App A §21.1` |
 | `149` | **值班线上故障症状分诊卡** | On-Call Production Symptom Triage Playbook | 从首音超时、相位爆音、声调反转或打断串台等线上表象逆向锁定最小数学根因与修复开关的排障指南。 | `App B §22.3` |
 | `150` | **Pollaczek–Khinchine 排队尾延迟定律** | Pollaczek–Khinchine M/G/1 Queueing Waiting Law | 揭示流式推理排队等待与服务耗时方差线性正相关、证明消除内核抖动可直接砍半排队延迟的排队论定理。 | `App C §23.5` |
@@ -311,7 +311,7 @@
 
 ## English
 
-This bilingual glossary catalogs **151 core technical terms** across all 26 chapters and appendices of *Omni & Speech Language Model Tutorial* (cutoff `2026-12-15`). Chinese rows use `` `001`–`151` `` above; English rows below use `` `#001`–`#151` `` to preserve automated guard assertions in `tests/test_skills_and_layout_guards.py`.
+This bilingual glossary catalogs **151 core technical terms** across all 26 chapters and appendices of *Omni & Speech Language Model Tutorial* (cutoff `2026-12-25`). Chinese rows use `` `001`–`151` `` above; English rows below use `` `#001`–`#151` `` to preserve automated guard assertions in `tests/test_skills_and_layout_guards.py`.
 
 Jump to the [English A–Z acronym index](#en-az-index) (or the [Chinese A–Z index](#az-index)) or browse the seven English thematic groups: [Group 1](#en-group-1) (`#001–#030`, Ch 0–2), [Group 2](#en-group-2) (`#031–#047`, Ch 3), [Group 3](#en-group-3) (`#048–#078`, Ch 4–8), [Group 4](#en-group-4) (`#079–#092`, Ch 11–13), [Group 5](#en-group-5) (`#093–#109`, Ch 9–10), [Group 6](#en-group-6) (`#110–#124`, Ch 14–15), and [Group 7](#en-group-7) (`#125–#151`, Ch 16–23).
 
@@ -346,7 +346,7 @@ For plain-language intuition cards, the nine global notation disambiguation rule
 | **`Dual-CFG`** | Dual Classifier-Free Guidance (`#077`) | `Ch 8 §8.1` | [Group 3](#en-group-3) |
 | **`DuplexPO`** | Dynamics-Critical Window Duplex Policy Optimization (`#092`) | `Ch 13 §13.3` | [Group 4](#en-group-4) |
 | **`EOT`** | Semantic End-of-Turn Prediction (`#097`) | `Ch 9 §9.2` | [Group 5](#en-group-5) |
-| **`FAD-inf`** | Unbiased Asymptotic Fréchet Audio Distance (`#122`) | `Ch 15 §15.7 (§14.3)` | [Group 6](#en-group-6) |
+| **`FAD-inf`** | Unbiased Asymptotic Fréchet Audio Distance (`#122`) | `Ch 15 §15.7` | [Group 6](#en-group-6) |
 | **`FOA`** | First-Order Ambisonics (`#127`) | `Ch 18 §18.3` | [Group 7](#en-group-7) |
 | **`FSQ`** | Finite Scalar Quantization (`#039`) | `Ch 3 §3.2` | [Group 2](#en-group-2) |
 | **`G2P`** | Grapheme-to-Phoneme Conversion (`#070`) | `Ch 5 §5.3` | [Group 3](#en-group-3) |
@@ -375,7 +375,7 @@ For plain-language intuition cards, the nine global notation disambiguation rule
 | **`OA`** | SE–ASR Mismatch & Observation Adding (`#130`) | `Ch 18 §18.1` | [Group 7](#en-group-7) |
 | **`OLM`** | Omni Language Model (`#018`) | `Ch 1 §1.1` | [Group 1](#en-group-1) |
 | **`OT-CFM`** | Optimal-Transport Conditional Flow Matching (`#066`) | `Ch 5 §5.2` | [Group 3](#en-group-3) |
-| **`PAM/ASD`** | Passive Acoustic Monitoring & Anomalous Sound Detection (`#147`) | `Ch 20 §21.3` | [Group 7](#en-group-7) |
+| **`PAM/ASD`** | Passive Acoustic Monitoring & Anomalous Sound Detection (`#147`) | `Ch 20 §20.3` | [Group 7](#en-group-7) |
 | **`PCM`** | Pulse-Code Modulation (`#003`) | `Ch 0 §0.1` | [Group 1](#en-group-1) |
 | **`PIT`** | Permutation Invariant Training (`#062`) | `Ch 4 §4.4` | [Group 3](#en-group-3) |
 | **`Q-Former`** | Window-Level Querying Transformer (`#030`) | `Ch 2 §2.4` | [Group 1](#en-group-1) |
@@ -441,7 +441,7 @@ For plain-language intuition cards, the nine global notation disambiguation rule
 | `#022` | **Voice Tax** | Accuracy drop in reasoning or instruction following when the same multimodal backbone processes spoken audio rather than equivalent clean text. | `Ch 1 §1.4` |
 | `#023` | **Cepstral Mean and Variance Normalization (CMVN)** | Per-utterance or streaming z-normalization across time frames that subtracts mean and divides by std to cancel microphone gain and steady channel tilt. | `App A §21.3 / App B §22.3` |
 | `#024` | **Mel-Frequency Cepstral Coefficients (MFCC)** | Compact acoustic features formed by applying an orthogonal DCT-II transform to Log-Mel energies and keeping the low-order spectral envelope coefficients. | `Ch 2 §2.1` |
-| `#025` | **SpecAugment** | Training-time regularization that randomly masks contiguous time-frame bands and frequency-channel bands on the Log-Mel spectrogram. | `App A §21.3` |
+| `#025` | **SpecAugment** | Training-time regularization that randomly masks contiguous time-frame bands and frequency-channel bands on the Log-Mel spectrogram. | `Ch 2 §2.1 (Glossary)` |
 | `#026` | **Self-Supervised Speech Representation Learning (Speech SSL)** | Pre-training paradigm (e.g., HuBERT, WavLM) learning phonetic and semantic structure from unlabeled speech via masked frame prediction or pseudo-label clustering. | `Ch 2 §2.3` |
 | `#027` | **2D Convolutional Subsampling Front-End** | Encoder entry block applying strided 2D convolutions across Mel time and frequency axes to compress $100\ \mathrm{Hz}$ frames down to $25\text{–}6.25\ \mathrm{Hz}$. | `Ch 2 §2.2` |
 | `#028` | **Cross-Modal Audio Adapter / Projector** | Bridge module using frame-stacking linear layers, convolutions, or cross-attention to downsample acoustic encoder features into the LLM embedding space. | `Ch 2 §2.4` |
@@ -573,7 +573,7 @@ For plain-language intuition cards, the nine global notation disambiguation rule
 | `#119` | **Word Error Rate / Character Error Rate (WER/CER)** | Standard transcription error metric dividing minimum dynamic-programming edit counts (substitutions + deletions + insertions) by reference length. | `Ch 15 §15.3` |
 | `#120` | **Concatenated Minimum-Permutation WER (cpWER)** | Multi-speaker ASR metric evaluating all one-to-one predicted-to-reference speaker permutations and reporting edit distance on the optimal concatenated pairing. | `Ch 15 §15.3` |
 | `#121` | **Codec Coloration Similarity Bias (SIM-o vs. SIM-r)** | Evaluation bias where scoring cloned speaker similarity against codec-resynthesized prompts (`SIM-r`) instead of raw recordings (`SIM-o`) artificially favors shared codec artifacts. | `Ch 15 §15.3` |
-| `#122` | **Unbiased Asymptotic Fréchet Audio Distance (FAD-inf)** | Linearly extrapolates FAD along $1/n \to 0$ to remove finite-sample covariance-trace positive bias on small evaluation sets. | `Ch 15 §15.7 (§14.3)` |
+| `#122` | **Unbiased Asymptotic Fréchet Audio Distance (FAD-inf)** | Linearly extrapolates FAD along $1/n \to 0$ to remove finite-sample covariance-trace positive bias on small evaluation sets. | `Ch 15 §15.7` |
 | `#123` | **Pause Take-Over Rate & Backchannel Resumption Rate (TOR/BAR)** | Full-duplex etiquette metrics measuring false interruptions during mid-sentence breaths (`TOR`, lower better) and smooth resumption after backchannels (`BAR`). | `Ch 15 §15.3 / Ch 9 §9.1` |
 | `#124` | **Bradley–Terry Pairwise Arena Rating** | Statistical ranking model fitting latent log-odds strengths and confidence intervals via MLE from blind pairwise win–loss comparisons. | `Ch 15 §15.7` |
 
@@ -605,7 +605,7 @@ For plain-language intuition cards, the nine global notation disambiguation rule
 | `#144` | **Vowel Space Area (VSA)** | Area of the triangle spanned by corner vowels `/a/, /i/, /u/` in the $(F_1, F_2)$ formant plane, quantifying articulatory collapse in dysarthria. | `Ch 20 §20.1` |
 | `#145` | **Clinical Acoustic Hardware Confounding Shortcut** | Statistical failure where clinical audio models latch onto clinic microphone response or room noise instead of pathology, collapsing on external hospital validation. | `Ch 20 §20.1` |
 | `#146` | **Intracortical / ECoG Speech Neuroprosthesis** | Brain–computer interface decoding motor-cortex microelectrode or ECoG signals in real time to restore phoneme text and personalized speech for anarthria patients. | `Ch 20 §20.2` |
-| `#147` | **Passive Acoustic Monitoring & Anomalous Sound Detection (PAM/ASD)** | Applies self-supervised audio foundation models to wildlife field recordings and industrial rotating-machine noise for zero-shot species surveys and early fault alerts. | `Ch 20 §21.3` |
+| `#147` | **Passive Acoustic Monitoring & Anomalous Sound Detection (PAM/ASD)** | Applies self-supervised audio foundation models to wildlife field recordings and industrial rotating-machine noise for zero-shot species surveys and early fault alerts. | `Ch 20 §20.3` |
 | `#148` | **Global Notation & Tensor Axis Bridge (N1–N9)** | Monograph-wide symbol contract separating sample, STFT, token, and continuous flow-time indices while bridging tensor memory layouts across open-source repos. | `App A §21.1` |
 | `#149` | **On-Call Production Symptom Triage Playbook** | Diagnostic guide tracing live failure symptoms (TTFA timeouts, phase clicks, tone flips, crosstalk) back to minimal mathematical root causes and fixes. | `App B §22.3` |
 | `#150` | **Pollaczek–Khinchine M/G/1 Queueing Waiting Law** | Queueing theorem proving streaming wait time scales linearly with service-time variance, showing why eliminating kernel jitter can halve tail latency. | `App C §23.5` |

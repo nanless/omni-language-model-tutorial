@@ -1,4 +1,4 @@
-"""Chapter 16 student-facing zero-oracle-leakage micro-lab stubs (E16-03, E16-08)."""
+"""Chapter 17 student-facing zero-oracle-leakage micro-lab stubs (package ch16; E17-03, E17-08)."""
 from __future__ import annotations
 
 from typing import Any
@@ -72,17 +72,17 @@ def todo_e16_03_sigma_vae_encode(
           per-vector noise scale SECOND from a folded zero-mean normal with
           standard deviation ``c_sigma``; otherwise fill that shape with the
           constant ``c_sigma`` (``float64``).
-        - Moment definitions (Eq. 16-1, 16-5, 16-26 to 16-27): Measure signal
+        - Moment definitions (Eq. 17-1, 17-5, 17-26 to 17-27): Measure signal
           power using the **centered** variance of ``mu``, and noise power
           using the **uncentered** mean squared perturbation of ``z_noisy - mu``
           (do NOT use centered variance for the perturbation). Floor both
           ``noise_var`` and linear SNR at ``1e-12`` when converting to dB.
     """
     raise StudentTodoError(
-        "E16-03",
-        equation="Eq. (16-1), (16-5), (16-26)-(16-27)",
-        hint_zh="严格固定 RNG 采样顺序：先按 mu.shape 采样标准正态扰动；再确定尺度形状（ndim >= 2 时末维置 1 广播，一维时与 mu 同形），当 per_frame_random_scale=True 时第二次采样零均值、标准差 c_sigma 的折叠正态幅度作为 sigma，否则填充常数 c_sigma。信号功率取 mu 的中心化方差，噪声功率取扰动 (z_noisy - mu) 的非中心化均方（勿用中心化方差），再按式 (16-1) 与 (16-5) 计算 SNR(dB)（底限 1e-12）与单维容量（noise_var 为 0 时返回 inf）。",
-        hint_en="Preserve exact RNG draw order: draw the unit standard-normal perturbation with shape mu.shape FIRST; then determine the scale shape (trailing singleton axis for ndim >= 2, else mu.shape) and, if per_frame_random_scale is True, draw a folded zero-mean normal with std c_sigma SECOND (otherwise fill with constant c_sigma). Use centered variance for mu signal power and uncentered mean squared perturbation for noise power (NOT centered variance), floor noise_var and linear SNR at 1e-12 for dB, and compute Shannon capacity per dim per Eq. (16-1) and (16-5) (inf when noise_var is 0).",
+        "E17-03",
+        equation="Eq. (17-1), (17-5), (17-26)-(17-27)",
+        hint_zh="严格固定 RNG 采样顺序：先按 mu.shape 采样标准正态扰动；再确定尺度形状（ndim >= 2 时末维置 1 广播，一维时与 mu 同形），当 per_frame_random_scale=True 时第二次采样零均值、标准差 c_sigma 的折叠正态幅度作为 sigma，否则填充常数 c_sigma。信号功率取 mu 的中心化方差，噪声功率取扰动 (z_noisy - mu) 的非中心化均方（勿用中心化方差），再按式 (17-1) 与 (17-5) 计算 SNR(dB)（底限 1e-12）与单维容量（noise_var 为 0 时返回 inf）。",
+        hint_en="Preserve exact RNG draw order: draw the unit standard-normal perturbation with shape mu.shape FIRST; then determine the scale shape (trailing singleton axis for ndim >= 2, else mu.shape) and, if per_frame_random_scale is True, draw a folded zero-mean normal with std c_sigma SECOND (otherwise fill with constant c_sigma). Use centered variance for mu signal power and uncentered mean squared perturbation for noise power (NOT centered variance), floor noise_var and linear SNR at 1e-12 for dB, and compute Shannon capacity per dim per Eq. (17-1) and (17-5) (inf when noise_var is 0).",
         expected_contract="dict with keys: z_noisy (ndarray matching mu.shape, float64), sigma (ndarray broadcastable over last axis, float64), signal_var (float), noise_var (float), latent_snr_db (float), capacity_bits_per_dim (float)",
     )
 
@@ -109,16 +109,16 @@ def todo_e16_08_absorbing_mask_schedule(
     Contract:
         - Implement survival probability, its time derivative, complement mask
           probability, and continuous-time ELBO unmasking hazard weight for
-          ``linear``, ``cosine``, and ``cosine_sq`` schedules per Eq. (16-13)
-          to (16-15).
+          ``linear``, ``cosine``, and ``cosine_sq`` schedules per Eq. (17-13)
+          to (17-15).
         - Floor ``mask_prob`` at ``1e-12`` in the ELBO weight denominator to
           prevent division by zero near ``tau -> 0``.
     """
     raise StudentTodoError(
-        "E16-08",
-        equation="Eq. (16-13)-(16-15)",
-        hint_zh="支持 linear、cosine 与 cosine_sq 三种吸收态调度，校验 tau 严格位于 (0, 1] 内。按式 (16-13)–(16-15) 返回存活概率、掩码概率、存活率导数与连续时间 ELBO 权重（分母掩码概率下限 1e-12）；标量输入返回 float，数组输入返回同形 float64 ndarray。",
-        hint_en="Support linear, cosine, and cosine_sq absorbing schedules and validate tau in (0, 1]. Return survival probability, mask probability, survival derivative, and continuous-time ELBO hazard weight per Eq. (16-13)-(16-15) with mask_prob floored at 1e-12 in the denominator. Return Python floats for scalar tau and float64 ndarrays matching tau.shape for array tau.",
+        "E17-08",
+        equation="Eq. (17-13)-(17-15)",
+        hint_zh="支持 linear、cosine 与 cosine_sq 三种吸收态调度，校验 tau 严格位于 (0, 1] 内。按式 (17-13)–(17-15) 返回存活概率、掩码概率、存活率导数与连续时间 ELBO 权重（分母掩码概率下限 1e-12）；标量输入返回 float，数组输入返回同形 float64 ndarray。",
+        hint_en="Support linear, cosine, and cosine_sq absorbing schedules and validate tau in (0, 1]. Return survival probability, mask probability, survival derivative, and continuous-time ELBO hazard weight per Eq. (17-13)-(17-15) with mask_prob floored at 1e-12 in the denominator. Return Python floats for scalar tau and float64 ndarrays matching tau.shape for array tau.",
         expected_contract="dict with keys: alpha (float or float64 ndarray), mask_prob (float or float64 ndarray), alpha_prime (float or float64 ndarray), elbo_weight (float or float64 ndarray)",
     )
 

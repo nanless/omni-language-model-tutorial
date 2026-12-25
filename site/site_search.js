@@ -1,18 +1,50 @@
-/* Offline Site Search Engine & UI (dependency-free, zero-CDN, XSS-hardened) */
+/* Offline Site Search Engine & UI v2 (dependency-free, zero-CDN, XSS-hardened, synonym-aware) */
 (function (root) {
   "use strict";
 
-  var UI = {"dialog_label": "站内离线搜索", "input_placeholder": "搜索章节、术语、习题（如 E00-07）、手册或实验（如 L01）…", "close_label": "关闭搜索 (Esc)", "clear_label": "清空", "loading": "正在加载离线搜索索引…", "load_error": "离线搜索索引加载失败，请确认 search_index.js 与当前页面位于正确相对路径。", "retry": "重试", "empty_hint": "输入关键词开始搜索，或点击下方常用检索：", "no_results": "未找到与当前关键词匹配的内容。", "result_count_prefix": "找到 ", "result_count_suffix": " 条匹配结果", "result_truncated_prefix": "（显示前 ", "result_truncated_suffix": " 条）", "keyboard_hint": "↑↓ 选择 · Enter 跳转 · Esc 关闭 · Ctrl/Cmd+K 或 / 打开", "filter_all": "全部", "filter_chapter_section": "📖 章节正文", "filter_glossary": "🔖 术语词典", "filter_exercise": "✍️ 习题", "filter_handbook_section": "🛠️ 实战手册", "filter_lab": "🧪 实验室", "quick_queries": ["Gibbs", "SEANet", "GQA", "FCDR", "E00-07", "L01", "importance sampling", "感受野", "吉布斯"]};
+  var UI = {"dialog_label": "站内离线搜索", "input_placeholder": "搜索章节、术语/符号、生态模型/API、习题（如 E00-07）或实验（如 Lab 1）…", "close_label": "关闭搜索 (Esc)", "clear_label": "清空", "loading": "正在加载离线搜索索引…", "load_error": "离线搜索索引加载失败，请确认 search_index.js 与当前页面位于正确相对路径。", "retry": "重试", "empty_hint": "输入关键词开始搜索（支持中文同义词如“频谱图 / 打断 / 基频 / 停服”），或点击常用检索：", "no_results": "未找到与当前关键词匹配的内容。", "result_count_prefix": "找到 ", "result_count_suffix": " 条匹配结果", "result_truncated_prefix": "（显示前 ", "result_truncated_suffix": " 条）", "keyboard_hint": "↑↓ 选择 · Enter 跳转 · Esc 关闭 · Ctrl/Cmd+K 或 / 打开", "filter_all": "全部", "filter_chapter_section": "章节正文", "filter_glossary": "术语与符号", "filter_ecosystem": "生态与 API", "filter_exercise": "习题", "filter_handbook_section": "实战手册", "filter_lab": "实验室", "quick_queries": ["频谱图", "打断", "基频", "词错率", "量化", "流匹配", "停服", "GQA", "E00-07", "Lab 1"], "synonyms": [["频谱图", "梅尔谱", "对数梅尔", "log-mel", "mel", "stft", "短时傅里叶", "spectrogram"], ["打断", "插话", "抢话", "barge-in", "bargein", "回滚", "rollback", "全双工", "duplex"], ["基频", "音高", "f0", "pitch", "声调", "四声", "共振峰"], ["词错率", "字错率", "wer", "cer", "mer", "cpwer", "归一化"], ["量化", "rvq", "fsq", "int4", "int8", "sqnr", "异构量化", "压缩", "码本"], ["流匹配", "ot-cfm", "cfm", "flow matching", "直线流", "扩散", "ode", "蒸馏"], ["停服", "弃用", "退市", "下线", "倒计时", "eol", "deprecated", "shutdown", "lifecycle"], ["回声", "aec", "erle", "nlms", "自打断", "回声消除"], ["延迟", "ttfa", "v2v", "rtf", "rtfx", "itl", "实时率", "首音"], ["声码器", "vocoder", "code2wav", "snake", "ola", "爆音", "hann"], ["强化学习", "grpo", "gspo", "diffro", "duplexpo", "dpo", "simpo", "rl", "奖励"], ["许可证", "许可", "商用", "开源协议", "license", "apache", "cc-by-nc", "gpl", "红绿灯"], ["水印", "溯源", "c2pa", "synthid", "深伪", "watermark", "deepfake"], ["位置编码", "rope", "tmrope", "旋转位置编码", "时钟"], ["感受野", "seanet", "空洞卷积", "因果卷积", "dilated"], ["吉布斯", "gibbs", "振铃", "窗函数", "cola", "nola"]]};
   var MAX_RESULTS = 40;
   var SNIPPET_RADIUS = 64;
   var FILTER_KINDS = [
     { key: "all", label: UI.filter_all },
     { key: "chapter_section", label: UI.filter_chapter_section },
     { key: "glossary", label: UI.filter_glossary },
+    { key: "ecosystem", label: UI.filter_ecosystem || "Ecosystem" },
     { key: "exercise", label: UI.filter_exercise },
     { key: "handbook_section", label: UI.filter_handbook_section },
     { key: "lab", label: UI.filter_lab }
   ];
+  var SYNONYM_LOOKUP = (function () {
+    var map = Object.create(null);
+    var groups = Array.isArray(UI.synonyms) ? UI.synonyms : [];
+    for (var g = 0; g < groups.length; g++) {
+      var grp = groups[g];
+      if (!Array.isArray(grp)) continue;
+      var normGrp = [];
+      for (var i = 0; i < grp.length; i++) {
+        var v = String(grp[i] || "").toLowerCase().trim();
+        if (v) normGrp.push(v);
+      }
+      for (var j = 0; j < normGrp.length; j++) {
+        var key = normGrp[j];
+        if (!map[key]) map[key] = [];
+        for (var k = 0; k < normGrp.length; k++) {
+          if (normGrp[k] !== key && map[key].indexOf(normGrp[k]) === -1) {
+            map[key].push(normGrp[k]);
+          }
+        }
+      }
+    }
+    return map;
+  })();
+
+  function expandTokenVariants(tok) {
+    var alts = SYNONYM_LOOKUP[tok];
+    if (!alts || !alts.length) {
+      return [tok];
+    }
+    return [tok].concat(alts);
+  }
 
   /* ---------------- Security & URL Helpers ---------------- */
 
@@ -174,11 +206,23 @@
     var idCodes = extractIdCodes(entry);
 
     var combined = title + " " + docTitle + " " + keywords + " " + text + " " + badge + " " + idNorm;
-    /* Strict multi-token AND matching */
+    var matchedTerms = [];
+    /* Multi-token AND matching with synonym expansion per token */
     for (var k = 0; k < tokens.length; k++) {
-      if (combined.indexOf(tokens[k]) === -1) {
+      var variants = expandTokenVariants(tokens[k]);
+      var hitVariant = null;
+      var isDirect = false;
+      for (var v = 0; v < variants.length; v++) {
+        if (combined.indexOf(variants[v]) !== -1) {
+          hitVariant = variants[v];
+          isDirect = (v === 0);
+          break;
+        }
+      }
+      if (!hitVariant) {
         return 0;
       }
+      matchedTerms.push({ tok: hitVariant, direct: isDirect });
     }
 
     var score = 0;
@@ -202,8 +246,10 @@
       }
     }
 
-    for (var i = 0; i < tokens.length; i++) {
-      var tok = tokens[i];
+    for (var i = 0; i < matchedTerms.length; i++) {
+      var tok = matchedTerms[i].tok;
+      var factor = matchedTerms[i].direct ? 1 : 0.72;
+      var tokScore = 0;
       var tokMatchedExactCode = false;
       for (var j = 0; j < idCodes.length; j++) {
         if (idCodes[j] === tok) {
@@ -212,44 +258,45 @@
         }
       }
       if (tokMatchedExactCode) {
-        score += 200;
+        tokScore += 200;
       } else if (idNorm.indexOf(tok) !== -1) {
-        score += 40;
+        tokScore += 40;
       }
 
       if (title.indexOf(tok) === 0) {
-        score += 100;
+        tokScore += 100;
       } else if (title.indexOf(tok) !== -1) {
-        score += 80;
+        tokScore += 80;
       }
 
       if (keywords.indexOf(tok) !== -1) {
-        score += 50;
+        tokScore += 50;
       }
 
-      if (kind === "glossary" || kind === "exercise") {
+      if (kind === "glossary" || kind === "exercise" || kind === "ecosystem") {
         if (title === tok || hasExactWord(title, tok) || hasExactWord(keywords, tok)) {
-          score += 60;
+          tokScore += 60;
         }
       }
 
       if (docTitle.indexOf(tok) !== -1) {
-        score += 20;
+        tokScore += 20;
       }
 
       if (badge.indexOf(tok) !== -1) {
-        score += 25;
+        tokScore += 25;
       }
 
       if (text.indexOf(tok) !== -1) {
-        score += 20;
+        tokScore += 20;
       }
+      score += Math.round(tokScore * factor);
     }
 
     /* Slight deterministic nudge for curated definitions/chapters on ties */
     if (kind === "glossary" || kind === "chapter_section") {
       score += 2;
-    } else if (kind === "lab" || kind === "handbook_section") {
+    } else if (kind === "ecosystem" || kind === "lab" || kind === "handbook_section") {
       score += 1;
     }
     return score;
@@ -263,6 +310,7 @@
       all: 0,
       chapter_section: 0,
       glossary: 0,
+      ecosystem: 0,
       exercise: 0,
       handbook_section: 0,
       lab: 0
@@ -276,6 +324,16 @@
         totalForKind: 0,
         results: []
       };
+    }
+
+    var highlightTokens = [];
+    for (var ti = 0; ti < tokens.length; ti++) {
+      var vars = expandTokenVariants(tokens[ti]);
+      for (var vi = 0; vi < vars.length; vi++) {
+        if (highlightTokens.indexOf(vars[vi]) === -1) {
+          highlightTokens.push(vars[vi]);
+        }
+      }
     }
 
     for (var i = 0; i < entries.length; i++) {
@@ -301,6 +359,7 @@
 
     return {
       tokens: tokens,
+      highlightTokens: highlightTokens,
       counts: counts,
       totalForKind: matchedAll.length,
       results: matchedAll.slice(0, MAX_RESULTS)
@@ -450,6 +509,7 @@
       resolveEntryUrl: resolveEntryUrl,
       normalizeText: normalizeText,
       tokenize: tokenize,
+      expandTokenVariants: expandTokenVariants,
       scoreEntry: scoreEntry,
       searchIndex: searchIndex,
       extractSnippet: extractSnippet,
@@ -557,12 +617,16 @@
     if (!target) {
       return;
     }
-    var node = target;
-    while (node && node !== doc.body) {
-      if (node.tagName && node.tagName.toLowerCase() === "details" && !node.open) {
-        node.open = true;
+    if (typeof root.ensureArchiveOpenForTarget === "function") {
+      root.ensureArchiveOpenForTarget(target);
+    } else {
+      var node = target;
+      while (node && node !== doc.body) {
+        if (node.tagName && node.tagName.toLowerCase() === "details" && !node.open) {
+          node.open = true;
+        }
+        node = node.parentNode;
       }
-      node = node.parentNode;
     }
     if (typeof target.scrollIntoView === "function") {
       target.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -894,6 +958,7 @@
     }
 
     var searchOut = searchIndex(loadedIndex, query, activeKind);
+    var hlTokens = searchOut.highlightTokens || searchOut.tokens;
     renderFilterChips(searchOut.tokens.length ? searchOut.counts : null);
 
     if (!searchOut.tokens.length) {
@@ -962,14 +1027,14 @@
 
         var title = doc.createElement("div");
         title.className = "omni-search-title";
-        appendHighlightedText(doc, title, entry.title || entry.id || "", searchOut.tokens);
+        appendHighlightedText(doc, title, entry.title || entry.id || "", hlTokens);
         link.appendChild(title);
 
-        var snippetText = extractSnippet(entry.text || entry.keywords || "", searchOut.tokens);
+        var snippetText = extractSnippet(entry.text || entry.keywords || "", hlTokens);
         if (snippetText) {
           var snippet = doc.createElement("div");
           snippet.className = "omni-search-snippet";
-          appendHighlightedText(doc, snippet, snippetText, searchOut.tokens);
+          appendHighlightedText(doc, snippet, snippetText, hlTokens);
           link.appendChild(snippet);
         }
 

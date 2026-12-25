@@ -4,17 +4,17 @@
   "chapter": "ch17",
   "seed": 1606,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "72be66346239d4be1957d65a3debf68efecbaa53824468fec901b0a54fe54eaa",
+  "source_script_sha256": "1787151ded01f7b37757c2061da3d1a08dfa620c29be3bf9919fa6b6c0d19f0e",
   "generator_inputs": {
     "codes/chapters/ch00/core/math_foundations.py": "4f002fc35de87d7baac062c18e91ccd3384472d37fd4b5cb964f97c8ae048ba0",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch17/core/adversarial_pgd.py": "a019119759725ca2286aee51c2e7b7c7d35edcd07ccb8649cb46843e6df651cc",
     "codes/chapters/ch17/core/latent_watermarks.py": "4da1cf934af0bda3f4ce64fa777f87f39833ffa3743418fecb12b0b0e2dbb4fe",
-    "codes/chapters/ch17/core/privacy_fingerprint.py": "9030d6e9acf39810f8df2271d95bf6597f0c00bfd496478519effd52e7f2bf64",
+    "codes/chapters/ch17/core/privacy_fingerprint.py": "9961db6217d5134210ab71de1dd85f12001ece83ff05f71dff4cd04c579e26e3",
     "codes/chapters/ch17/core/spoof_tdcf_hysteresis.py": "8a14e5e2e6715871126354d1ed5cfdacaed5cfce31f98a55c5e414f9bb34a53a",
     "codes/chapters/ch17/core/watermark_forgery_toy.py": "94b636de072ecdaaf12428357c915517b5356ee51a402af896d9e723190dbe90",
     "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-    "scripts/make_quant_part2.py": "72be66346239d4be1957d65a3debf68efecbaa53824468fec901b0a54fe54eaa",
+    "scripts/make_quant_part2.py": "1787151ded01f7b37757c2061da3d1a08dfa620c29be3bf9919fa6b6c0d19f0e",
     "scripts/quant_style.py": "7525ac5b8004a69c8dac6752b7c46e467183da138737221096f61eee7c7edcef"
   },
   "metrics": {

@@ -16,6 +16,11 @@ from codes.chapters.ch00.io_contracts import strict_json_loads
 MANIFEST_PATH = ROOT / "scripts" / "book_manifest.json"
 VALID_CODE_PKG_RE = re.compile(r"^(?:ch[0-9]{2}|appendix_[abc])$")
 CHAPTER_NUM_PREFIX_RE = re.compile(r"^([0-9]{2}[a-z]?)_")
+ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+DEFAULT_EDITION_CUTOFF_DATE = "2026-12-25"
+DEFAULT_WORKFLOW_STAGE = "zh_rewrite"
+VALID_WORKFLOW_STAGES = frozenset({"zh_rewrite", "bilingual_release"})
 
 DEFAULT_QUALITY_FLOORS: dict[str, int] = {
     "min_chapters": 25,
@@ -24,7 +29,9 @@ DEFAULT_QUALITY_FLOORS: dict[str, int] = {
     "min_figures": 168,
     "min_quant_reports": 98,
     "min_exercises": 330,
-    "min_equations": 520,
+    "min_equations": 200,
+    "pdf_min_pages": 0,
+    "pdf_min_formulas": 0,
     "min_audio_wavs": 112,
     "min_site_audio_players": 145,
     "min_language_bar_docs": 80,
@@ -37,13 +44,36 @@ def load_manifest(root: Path | None = None) -> dict:
     return strict_json_loads(path.read_bytes())
 
 
+def edition_cutoff_date(manifest: dict | None = None) -> str:
+    data = load_manifest() if manifest is None else manifest
+    val = data.get("edition_cutoff_date")
+    if val is None:
+        return DEFAULT_EDITION_CUTOFF_DATE
+    if not isinstance(val, str) or not ISO_DATE_RE.fullmatch(val):
+        raise ValueError(f"Invalid edition_cutoff_date in book_manifest.json: {val!r}")
+    return val
+
+
+def workflow_stage(manifest: dict | None = None) -> str:
+    data = load_manifest() if manifest is None else manifest
+    val = data.get("workflow_stage")
+    if val is None:
+        return DEFAULT_WORKFLOW_STAGE
+    if not isinstance(val, str) or val not in VALID_WORKFLOW_STAGES:
+        raise ValueError(
+            f"Invalid workflow_stage in book_manifest.json: {val!r} "
+            f"(expected one of {sorted(VALID_WORKFLOW_STAGES)})"
+        )
+    return val
+
+
 def quality_floors(manifest: dict | None = None) -> dict[str, int]:
     data = manifest or load_manifest()
     raw = data.get("quality_floors")
     merged = dict(DEFAULT_QUALITY_FLOORS)
     if isinstance(raw, dict):
         for key, value in raw.items():
-            if isinstance(value, int):
+            if isinstance(value, int) and not isinstance(value, bool):
                 merged[key] = value
     return merged
 

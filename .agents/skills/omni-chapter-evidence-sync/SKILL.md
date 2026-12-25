@@ -9,34 +9,34 @@ description: >-
 
 # Omni Chapter & Evidence Sync Runbook
 
-Ground truth: **25 + 25** chapters, **8 + 8** Layer-2 handbooks, **84** language-bar docs, **209** H2 sections, **681** `$$` display blocks, **544** `\tag{c-k}` equations, **892** active arXiv IDs (**29** primary + **863** in `paper_readings.tsv`), **92** `claim_readings.json` records, and **176** catalog rows (**88** datasets + **88** benchmarks) / **1,154** benchmark fields.
+Ground truth: **26 + 26** chapters, **8 + 8** Layer-2 handbooks (`HB-00`–`HB-07`), **86** language-bar docs, `edition_cutoff_date: "2026-12-25"` (single source of truth in `scripts/book_manifest.json`), **892+** active arXiv IDs (`reports/reference_titles.json` & `reports/paper_readings.tsv`), **92** `claim_readings.json` records, and **176** catalog rows (**88** datasets + **88** benchmarks) / **1,154** benchmark fields.
 
-## 1. 1:1 Bilingual Structural Parity Contracts
+## 1. Two-Phase Bilingual Sync (`zh_rewrite` vs `bilingual_release`)
 
-Every edit to `chapters/*.md` MUST be mirrored in `chapters_en/*.md` (and `codes/chapters/ch00/research/*.md` <-> `codes/chapters/ch00/research_en/*.md`):
+Bilingual synchronization follows two explicit workflow stages tracked by `workflow_stage` (`"zh_rewrite" | "bilingual_release"`) and `scripts/run_portable_ci.py --profile zh-dev | full-release`:
 
-- **Display math (`681`) & tags (`544`)**: maintain exact 1:1 `$$` block counts and monotonic chapter-prefixed `\tag{c-k}` numbering across ZH and EN.
-- **H2 sections (`209`) & equation notes (`27`)**: `reports/bilingual_readings.json` tracks BOTH the `209` H2 sections across 33 docs (exact ZH/EN titles, `claim`, `boundary`) AND `27` SHA-256-keyed `display_differences` equation notes across `8` docs. Editing a covered `$$` block invalidates its SHA-256. Note that `reports/bilingual_conditions.tsv` (`1,912` rows) is an archival snapshot from commit `061d576`, NOT a live sync target.
-- **EN lab links & TeX CJK**: every EN Markdown link to `assets/readme/lab/lab0*.html` MUST include `?lang=en`; `scripts/pdf_math.js:englishLabels` checks EVERY Han phrase emitted by SRE inside any ZH TeX formula, not only `\text{...}`.
-- **Single-chapter budget**: soft target `<= 235 KB`, CI hard ceiling **`250 KB`**.
+- **Phase A (`zh_rewrite` / `--profile zh-dev`)**: edit `chapters/*.md` and `codes/chapters/ch00/research/*.md` cleanly without blocking on immediate 1:1 EN mirroring (`scripts/bilingual_triage.py`, `scripts/review_bilingual.py`, and EN strict parity gates are deferred to Phase B). Preserve factual fidelity via `audit_fact_preservation.py` (under `scripts/`: checks per-chapter number+unit sets, citation-key sets, and Formula Diff Guard) plus `scripts/style_lint.py --strict` and `edition_cutoff_date: "2026-12-25"` cross-file consistency.
+- **Phase B (`bilingual_release` / `--profile full-release`)**: mirror every `chapters/*.md` change into `chapters_en/*.md` (and `codes/chapters/ch00/research/*.md` <-> `codes/chapters/ch00/research_en/*.md`), restoring full 1:1 bilingual parity:
+  - **Display math & monotonic `\tag{c-k}`**: maintain exact 1:1 `$$` block counts and monotonic chapter-prefixed `\tag{c-k}` numbering across ZH and EN (no arbitrary repository-wide display-block floor).
+  - **H2 sections & equation notes**: `reports/bilingual_readings.json` tracks H2 section parity and SHA-256-keyed `display_differences` notes; `reports/bilingual_conditions.tsv` (`1,912` rows) is an archival snapshot from commit `061d576`, NOT a live sync target.
+  - **EN lab links & TeX CJK**: every EN Markdown link to `assets/readme/lab/lab0*.html` MUST include `?lang=en`; `scripts/pdf_math.js:englishLabels` checks EVERY Han phrase emitted by SRE inside any ZH TeX formula, not only `\text{...}`.
+- **Single-chapter budget**: soft target `<= 235 KB`, CI hard ceiling **`250 KB`**; visible prose follows zero-Emoji Chinese semantic callout prefixes and `<details data-pdf-mode="open-compact">` for long proofs.
 
-## 2. Cryptographic Evidence Ledgers
+## 2. Evidence Ledgers (De-Line-Numbered in Phase A, Full Re-Pin in Phase B)
 
-Editing text near citations, claims, or benchmarks invalidates SHA-256 digests or line-span anchors. Update affected ledgers in the same commit:
+Hard invariants ALWAYS enforced across both stages: zero `denylisted_arxiv_ids` (**21** in `scripts/book_manifest.json`), zero `retired_acronyms` (**6**), valid upstream SHAs (`codes/chapters/ch00/SOURCES.lock.json`), authoritative arXiv titles (`reports/reference_titles.json`), consistent `edition_cutoff_date: "2026-12-25"`, and zero silent factual loss verified by `audit_fact_preservation.py`.
 
-1. **Active arXiv Set (`reports/reference_titles.json` — exact `892` IDs)**:
-   - The active arXiv ID set extracted from ZH (`chapters/` + `research/`) MUST match the EN set AND `reports/reference_titles.json` with zero drift.
+1. **Active arXiv Set (`reports/reference_titles.json`)**:
    - Never introduce any of the **21** `denylisted_arxiv_ids` or **6** `retired_acronyms` in `scripts/book_manifest.json`.
-   - Adding/removing an arXiv ID requires updating BOTH ZH & EN, `reports/reference_titles.json`, and `reports/paper_readings.tsv`.
+   - Adding/removing an arXiv ID updates `reports/reference_titles.json` and `reports/paper_readings.tsv` (and mirrors ZH/EN in Phase B).
 2. **Claim & Upstream Ledgers (`reports/claim_readings.json` — `92` claims; `reports/upstream_readings.json` — `29` repos / `49` files)**:
-   - Each claim record pins `document`, `same_line` (a list of substring tokens), `text_sha256` (a bilingual dict `{"zh": ..., "en": ...}`), and `reading_sha256` (computed via `scripts/review_evidence.py:reading_digest(row)`).
-   - Inspect a specific claim with `.venv/bin/python scripts/review_evidence.py --claim <ID>`. `scripts/review_evidence.py --check` validates all four evidence ledgers (`reports/claim_readings.json`, `reports/upstream_readings.json`, `reports/paper_readings.tsv`, and `reports/reference_titles.json`). If you edit a tracked line, verify `same_line` matches uniquely, re-verify against the primary source, and recompute `text_sha256` and `reading_sha256`.
-3. **Paper Readings (`reports/paper_readings.tsv` — `863` rows) & Safe Line Relocation**:
-   - Columns `zh` and `en` pin `path:LINE` or `path:START-END` spans (same logical document, `end - start <= 8`, must contain the base arXiv ID), `source` requires a versioned arXiv URL (`...vN`), `verdict_at_review` in `{supported, limited, contradicted, bibliography}`, `passage` in `{unchanged, edited}`.
-   - When inserting/deleting lines shifts spans above a cited passage (and the cited passage text itself is unchanged), relocate line numbers or cross-file chapter moves/splits with `scripts/relocate_evidence_lines.py` (`--check` / `--dry-run` / `--apply` / `--backup` / `--rename-map <map.json>` / `--cross-file`). It relocates shifted or cross-file spans across `reports/paper_readings.tsv` (`863` rows), `reports/catalog_readings.tsv` (`176` `HB-06` rows), and `reports/claim_readings.json` (`92` claims, updating `document` and `reading_sha256` when chapters rename or split) via SHA-256 content identity (`reading_sha256` / `text_sha256`).
-   - Fail-closed contract: `scripts/relocate_evidence_lines.py` aborts on zero matches, `>= 2` duplicate/ambiguous matches, or any factual text modification (never blindly re-hashes altered claims—re-read the cited primary passage first!). When passing `--rename-map` without `--cross-file` while `claim` is selected, include a `"documents"` mapping alongside `"files"`/`"paths"` so `claim_readings.json` updates `document` IDs atomically. `--check` is wired into `scripts/run_portable_ci.py`.
+   - During Phase A (`zh_rewrite`), prose edits are NOT hard-blocked by brittle line-number or literal `text_sha256` drift; instead, factual preservation is guarded semantically via `audit_fact_preservation.py`.
+   - Before Phase B release (`bilingual_release`), re-verify any modified claim against its primary source (`scripts/review_evidence.py --claim <ID>`) and run `scripts/review_evidence.py --check`.
+3. **Paper Readings (`reports/paper_readings.tsv`) & Line Relocation**:
+   - When prose edits shift line spans without changing cited facts, relocate spans at the release barrier with `scripts/relocate_evidence_lines.py` (`--check` / `--dry-run` / `--apply` / `--backup` / `--rename-map <map.json>` / `--cross-file`).
+   - Fail-closed contract: `scripts/relocate_evidence_lines.py` aborts on zero matches, `>= 2` ambiguous matches, or altered factual text (never blindly re-hash changed claims—re-verify the primary source first).
 4. **Upstreams, Snapshots & Benchmark Catalogs (`176` rows / `1,154` fields)**:
-   - Follow [`omni-upstream-and-benchmarks`](../omni-upstream-and-benchmarks/SKILL.md) for `SOURCES.lock.json`, `reports/snapshots/2026-12.json`, `reports/benchmark_sources.json`, `reports/benchmark_followup.tsv`, and the `reports/catalog_readings.tsv` exact-line (`L56–L317`) + exact-raw-text SHA-256 pin on `HB-06`. If lines shift above `L592` in `HB-06`, run `scripts/relocate_evidence_lines.py --dry-run` (then `--apply --backup` only when passage digests match) and re-verify both `catalog_readings.tsv` and `paper_readings.tsv`.
+   - Follow [`omni-upstream-and-benchmarks`](../omni-upstream-and-benchmarks/SKILL.md) for `SOURCES.lock.json`, `reports/snapshots/2026-12.json` (`edition_cutoff_date: "2026-12-25"`), `reports/benchmark_sources.json`, `reports/benchmark_followup.tsv`, and key-anchored (non-line-locked) `HB-06` verification.
 
 ## 3. Editorial, Notation & Markdown Traps
 
@@ -45,14 +45,14 @@ Editing text near citations, claims, or benchmarks invalidates SHA-256 digests o
   - **Soft warnings (telemetry only; opt-in fail via `--fail-on-soft` / `--max-soft-warnings`)**: calibrated beginner-friendly prose target bands are ZH `200–520` chars (`long_para` `> 580`), EN `60–155` words (`long_para` `> 175`, single-sentence `> 110`), parentheticals (`long_paren` `> 120` chars—expand complex explanations into standalone prose sentences), moderate `survey_wall` (`>= 5` unique arXiv IDs or `>= 4` years in `> 300` chars), `nested_paren`, `speedrun`, `alarmist`, and `slang`. Thresholds are CLI-configurable (`--max-zh-chars`, `--max-en-words`, `--max-en-single-sentence-words`, `--max-paren-chars`).
 - **Forbidden ZH ML calques** (`tests/test_pedagogical_guardrails.py`): NEVER use `词元`, `分词器`, `屋顶线`, `预填充`, `奖励黑客`, `批大小`, `反义采样`, or `曝光偏差` in ZH chapters or handbooks.
 - **Unescaped `|` inside table math**: Markdown splits table cells on raw `|`. Inside `$...$` on any table row, ALWAYS write `\lvert x \rvert`, `\lVert x \rVert`, or `\mid` instead of `|`.
-- **Table width ceiling**: strictly **`<= 7` columns** across all 50 ZH/EN chapters.
+- **Table width ceiling**: strictly **`<= 7` columns** across all 52 ZH/EN chapters (`26 + 26`).
 - **Markdown, MathJax & notation hygiene**:
   - No collapsed blockquote bullet lists; no stray spaces inside HTTP(S) URLs; no raw MathJax text-mode backslash escapes; no Chinese punctuation inside `$`/`$$`; no worked-example clone declarations.
   - Binary memory units (`KiB/MiB/GiB`) vs decimal bitrates (`bps/kbps`) per Appendix A `N7`; no `\ell` layer collision (`N1`); no Layer-2/Layer-3 leaks (raw git SHAs, unit-test names, internal audit IDs) into Layer-1 prose.
 
 ## 4. Structural Metadata Sync & Validation Gates
 
-After any heading, exercise anchor, or chapter-list edit, sync anchors and check all 84 bilingual language bars:
+After any heading, exercise anchor, or chapter-list edit, sync anchors and check all 86 bilingual language bars:
 ```bash
 .venv/bin/python scripts/chapter_anchors.py --write
 .venv/bin/python scripts/chapter_anchors.py --check

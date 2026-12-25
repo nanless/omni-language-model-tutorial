@@ -1,8 +1,8 @@
 {
-  "schema_version": "1.1.0",
-  "snapshot_date": "2026-12-15",
+  "schema_version": "1.2.0",
+  "snapshot_date": "2026-12-25",
   "currency": "USD",
-  "verification_policy": "Edition cutoff 2026-12-15. Source-specific measurement dates and review scopes are retained. The seven comparison matrices preserve the original runs. Model availability and selected rate cards were checked separately. Use the specific protocol and source for each observation. Missing data are null. Only compare measurements with matching conditions.",
+  "verification_policy": "Edition cutoff 2026-12-25. Source-specific measurement dates and review scopes are retained. The seven comparison matrices preserve the original measurement dates and protocols while reconciling verified primary-table errata and late-December 2026 releases. Model availability, API lifecycles, and selected rate cards were checked separately through 2026-12-25. Use the specific protocol and source for each observation. Missing data are null. Only compare measurements with matching conditions.",
   "api_lifecycle_notices": [
     {
       "provider": "OpenAI",
@@ -15,7 +15,56 @@
       "notice_date": "2026-10-01",
       "scheduled_shutdown": "2027-01-06",
       "recommended_replacement": "gpt-realtime-2.1-mini",
-      "source": "https://developers.openai.com/api/docs/deprecations"
+      "source": "https://developers.openai.com/api/docs/deprecations",
+      "note": "Part 1 of OpenAI 2027 Q1 audio/model retirement wave (2027-01-06)."
+    },
+    {
+      "provider": "OpenAI",
+      "apis": [
+        "gpt-4o",
+        "gpt-4.1"
+      ],
+      "status": "deprecated",
+      "scheduled_shutdown": "2027-01-14",
+      "recommended_replacement": "GPT-5 / GPT-6 family",
+      "source": "https://developers.openai.com/api/docs/deprecations",
+      "note": "Part 2 of OpenAI 2027 Q1 retirement wave (2027-01-14)."
+    },
+    {
+      "provider": "OpenAI",
+      "apis": [
+        "gpt-realtime (legacy)",
+        "gpt-audio (legacy)"
+      ],
+      "status": "deprecated",
+      "scheduled_shutdown": "2027-01-20",
+      "recommended_replacement": "gpt-realtime-2.1 / gpt-live-1.2",
+      "source": "https://developers.openai.com/api/docs/deprecations",
+      "note": "Part 3 of OpenAI 2027 Q1 retirement wave (2027-01-20)."
+    },
+    {
+      "provider": "OpenAI",
+      "apis": [
+        "whisper-1",
+        "gpt-4o-transcribe",
+        "gpt-4o-mini-transcribe"
+      ],
+      "status": "deprecated",
+      "scheduled_shutdown": "2027-02-26",
+      "recommended_replacement": "gpt-transcribe / gpt-live-transcribe",
+      "source": "https://developers.openai.com/api/docs/deprecations",
+      "note": "Part 4 of OpenAI 2027 Q1 STT retirement wave (2027-02-26)."
+    },
+    {
+      "provider": "OpenAI",
+      "apis": [
+        "Sora 2",
+        "Sora 2 Pro"
+      ],
+      "status": "permanently_shutdown",
+      "effective_date": "2026-09-24",
+      "recommended_replacement": null,
+      "note": "Permanently shut down on 2026-09-24 with no direct API replacement; removed from active flagship tables."
     },
     {
       "provider": "OpenAI",
@@ -26,22 +75,107 @@
       "source": "https://help.openai.com/en/articles/20001274-chatgpt-voice"
     },
     {
-      "provider": "Google DeepMind",
-      "api": "gemini-4-live-translate",
-      "status": "announced",
-      "release_date": "2026-12-02",
-      "note": "Translation and conversational Live are distinct models.",
-      "source": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/"
+      "provider": "OpenAI",
+      "api": "gpt-live-1.2",
+      "status": "active",
+      "release_date": "2026-12-18",
+      "highlights": {
+        "audio_only_usd_per_min": 0.05,
+        "audio_video_usd_per_min": 0.07,
+        "standby_usd_per_min": 0.02,
+        "backend_llm_billed_separately": true,
+        "billing_unit": "per_second_session_frontend_plus_backend_tokens",
+        "architecture": "Full-duplex native audio + real-time video & screen sharing ($0.07/min AV; $0.05/min audio-only; $0.02/min standby) + separately billed backend LLM",
+        "note": "gpt-live-1.2 Quip is consumer ChatGPT-free only and has NO developer API."
+      }
     },
     {
-      "provider": "Hume AI",
+      "provider": "OpenAI",
+      "api": "gpt-live-1.1",
+      "status": "active",
+      "release_date": "2026-11-19",
+      "highlights": {
+        "active_usd_per_min": 0.05,
+        "standby_usd_per_min": 0.02,
+        "backend_llm_billed_separately": true,
+        "est_backend_cached_llm_usd_per_min": 0.008,
+        "est_10turn_fullstack_cached_usd_per_min": 0.058,
+        "billing_unit": "per_session_minute_frontend_plus_backend_tokens",
+        "architecture": "Decoupled full-duplex voice frontend ($0.05/min active; $0.02/min WebRTC paused standby) + separately billed backend LLM (e.g. GPT-6 Astra); superseded for AV by gpt-live-1.2"
+      }
+    },
+    {
+      "provider": "Google DeepMind",
+      "api": "gemini-live-1",
+      "status": "active",
+      "release_date": "2026-12-16",
+      "highlights": {
+        "transport": "Live Interactions API v1beta (WebRTC and WebSocket)",
+        "implicit_context_caching_discount_pct": 95,
+        "video_1fps_usd_per_min": 0.015,
+        "languages": "70+",
+        "voices": "2000+",
+        "note": "Production GA default Live model; introduces 95% implicit context caching (replaces the earlier no-cache Gemini Live cost model)."
+      }
+    },
+    {
+      "provider": "Google DeepMind",
+      "api": "gemini-live-duplex-1",
+      "status": "active",
+      "release_date": "2026-12-16",
+      "highlights": {
+        "audio_only_usd_per_min": 0.09,
+        "audio_video_usd_per_min": 0.105,
+        "standby_usd_per_min": 0.02,
+        "billing_unit": "per_second_session_plus_background_thinking_tokens",
+        "note": "Native full-duplex audiovisual peer model launched alongside gemini-live-1 on 2026-12-16."
+      }
+    },
+    {
+      "provider": "Google DeepMind",
       "apis": [
-        "EVI",
-        "Octave TTS"
+        "gemini-transcribe-live-1",
+        "gemini-transcribe-1"
       ],
+      "status": "active",
+      "release_date": "2026-12-10",
+      "note": "Dedicated Gemini live streaming and batch transcription APIs released 2026-12-10."
+    },
+    {
+      "provider": "Google DeepMind",
+      "api": "lyria-4",
+      "status": "active",
+      "release_date": "2026-12-15",
+      "highlights": {
+        "audio_spec": "48 kHz stereo, 45 s to 5 min full-song co-production",
+        "usd_per_track": 0.1,
+        "billing_unit": "per_request_track",
+        "note": "Supports song structure outlines, multi-turn local inpainting, and single-stem replacement; legacy lyria-realtime-exp permanently shut down on the same date (2026-12-15)."
+      }
+    },
+    {
+      "provider": "Google DeepMind",
+      "api": "lyria-realtime-exp",
       "status": "permanently_shutdown",
-      "effective_date": "2026-11-13",
-      "note": "Permanently shut down 2026-11-13 (12:01 a.m. EST); historical vendor-risk reference only."
+      "effective_date": "2026-12-15",
+      "recommended_replacement": "lyria-4",
+      "note": "Permanently shut down on 2026-12-15 upon Lyria 4 release."
+    },
+    {
+      "provider": "Google DeepMind",
+      "api": "gemini-3.1-flash-tts-preview",
+      "status": "deprecated",
+      "scheduled_shutdown": "2027-01-30",
+      "recommended_replacement": "gemini-3.8-flash-tts",
+      "note": "Shutdown extended to 2027-01-30 (do not treat as shut down on 2026-12-18)."
+    },
+    {
+      "provider": "Google DeepMind",
+      "api": "gemini-4-live-translate",
+      "status": "active",
+      "release_date": "2026-12-02",
+      "note": "General Availability (GA). Translation and conversational Live are distinct models.",
+      "source": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/"
     },
     {
       "provider": "Google DeepMind",
@@ -80,6 +214,9 @@
         "flash_tts_usd_per_1m_audio_out_from_2027": 18.0,
         "flash_lite_tts_usd_per_1m_audio_out_thru_2026": 6.0,
         "flash_lite_tts_usd_per_1m_audio_out_from_2027": 12.0,
+        "tts_promo_end_date": "2026-12-31",
+        "tts_price_2x_effective_date": "2027-01-01",
+        "pricing_notice": "gemini-3.8-flash-tts and gemini-3.8-flash-lite-tts promotional pricing ends 2026-12-31 and doubles (2x) on 2027-01-01 ($9->$18 and $6->$12 per 1M audio output tokens).",
         "protocol_changes": [
           "Standard gemini-3.8-live (and gemini-4-live default/MINIMAL) supports both NON_BLOCKING and BLOCKING tools plus INTERRUPT/WHEN_IDLE/SILENT response scheduling",
           "Extended-thinking mode (gemini-3.8-live-extended-thinking and gemini-4-live LOW/MEDIUM/HIGH) requires NON_BLOCKING (BLOCKING raises API error), disables response scheduling, and tracks server_content.interaction_status (IN_PROGRESS vs IDLE)",
@@ -98,18 +235,74 @@
       "note": "gemini-2.5-flash auto-routed to gemini-3.5-flash-lite on 2026-12-01; gemini-2.5-flash-preview-native-audio-dialog shut down 2025-10-20."
     },
     {
-      "provider": "OpenAI",
-      "api": "gpt-live-1.1",
+      "provider": "Meta",
+      "api": "muse-realtime-voice-1.0",
+      "product": "Meta Muse Realtime Voice",
       "status": "active",
-      "release_date": "2026-11-19",
+      "release_date": "2026-12-17",
       "highlights": {
-        "active_usd_per_min": 0.05,
-        "standby_usd_per_min": 0.02,
-        "backend_llm_billed_separately": true,
-        "est_backend_cached_llm_usd_per_min": 0.008,
-        "est_10turn_fullstack_cached_usd_per_min": 0.058,
-        "billing_unit": "per_session_minute_frontend_plus_backend_tokens",
-        "architecture": "Decoupled full-duplex voice frontend ($0.05/min active; $0.02/min WebRTC paused standby) + separately billed backend LLM (e.g. GPT-6 Astra)"
+        "usd_per_min": 0.02,
+        "protocol": "wss://api.meta.ai/v1/voice/realtime",
+        "features": [
+          "Native S2S foreground conversation",
+          "Asynchronous background task delegation"
+        ],
+        "note": "Meta flagship line pivoted from Llama to Muse (no Llama 5 native audio as of 2026-12-25)."
+      }
+    },
+    {
+      "provider": "Meta",
+      "models": [
+        "Llama 4 Scout",
+        "Llama 4 Maverick"
+      ],
+      "status": "active_no_native_audio_input",
+      "note": "Open-weight releases do not include native audio input encoders; cite official Meta Apr 2025 release blog/model card (prior arXiv submission was admin-removed)."
+    },
+    {
+      "provider": "Mistral AI",
+      "api": "Voxtral 3.1 Stack",
+      "status": "active",
+      "release_date": "2026-12-21",
+      "highlights": {
+        "mini_transcribe_3_1_usd_per_min": 0.0035,
+        "small_transcribe_3_1_usd_per_min": 0.004,
+        "realtime_transcribe_3_1_usd_per_min": 0.008,
+        "mini_tts_3_1_usd_per_1m_chars": 13.0,
+        "features": [
+          "Supersedes Oct 2026 Voxtral 3 stack",
+          "Realtime 3.1 <500 ms + built-in EOT",
+          "Mini TTS 3.1: 39 langs / 43 voices / ~90 ms TTFA / AA Voice Arena #4",
+          "EU-hosted Voice Agent SDK"
+        ]
+      }
+    },
+    {
+      "provider": "xAI",
+      "api": "Grok Voice 3.0",
+      "status": "active",
+      "highlights": {
+        "usd_per_min": 0.08,
+        "text_injection_usd_per_msg": 0.004,
+        "protocol": "OpenAI-Realtime-compatible WebSocket (wss://api.x.ai/v1/realtime)",
+        "features": [
+          "Zero Data Retention (ZDR)",
+          "DTMF telephony",
+          "Web/X Search + Remote MCP",
+          "20-25+ languages"
+        ],
+        "note": "Distinct from deprecated grok-voice-think-fast-1.0 (deprecated 2026-10-14); billed at $0.08/min + $0.004/message for text injection."
+      }
+    },
+    {
+      "provider": "xAI",
+      "api": "grok-voice-think-fast-1.0",
+      "status": "deprecated",
+      "effective_date": "2026-10-14",
+      "recommended_replacement": "Grok Voice 3.0",
+      "highlights": {
+        "historical_tau3_voice_pct": 67.3,
+        "note": "Deprecated 2026-10-14; historical Tau3-Voice 67.3% benchmark belongs to this retired model, not current Grok Voice 3.0."
       }
     },
     {
@@ -127,43 +320,9 @@
       }
     },
     {
-      "provider": "xAI",
-      "api": "Grok Voice 3.0 (grok-voice-think-fast-1.0)",
-      "status": "active",
-      "highlights": {
-        "usd_per_min": 0.08,
-        "tau3_voice_pct": 67.3,
-        "protocol": "OpenAI-Realtime-compatible WebSocket (wss://api.x.ai/v1/realtime)",
-        "features": [
-          "Zero Data Retention (ZDR)",
-          "DTMF telephony",
-          "Web/X Search + Remote MCP",
-          "20-25+ languages"
-        ]
-      }
-    },
-    {
-      "provider": "Mistral AI",
-      "api": "Voxtral 3 Stack",
-      "status": "active",
-      "release_date": "2026-10-20",
-      "highlights": {
-        "mini_transcribe_3_usd_per_min_low": 0.003,
-        "mini_transcribe_3_usd_per_min_high": 0.0035,
-        "small_transcribe_3_usd_per_min": 0.004,
-        "realtime_transcribe_3_usd_per_min": 0.008,
-        "mini_tts_3_usd_per_1m_chars_low": 13.0,
-        "mini_tts_3_usd_per_1m_chars_high": 14.3,
-        "features": [
-          "50+ STT langs",
-          "35+ TTS langs / ~90 ms TTFA",
-          "EU-hosted Voice Agent SDK"
-        ]
-      }
-    },
-    {
       "provider": "ElevenLabs",
       "apis": [
+        "Eleven Realtime v1",
         "Eleven v4 / v4 Turbo",
         "Scribe v3 / Scribe v3 Live Medical"
       ],
@@ -173,17 +332,19 @@
         "v4_tts_usd_per_1k_chars": 0.08,
         "v4_turbo_tts_usd_per_1k_chars": 0.04,
         "scribe_v3_usd_per_audio_hr_low": 0.2,
-        "scribe_v3_usd_per_audio_hr_high": 0.38
+        "scribe_v3_usd_per_audio_hr_high": 0.38,
+        "note": "Eleven Realtime v1 provides native low-latency conversational audio API alongside ElevenAgents managed orchestration."
       }
     },
     {
-      "provider": "Meta",
-      "models": [
-        "Llama 4 Scout",
-        "Llama 4 Maverick"
+      "provider": "Hume AI",
+      "apis": [
+        "EVI",
+        "Octave TTS"
       ],
-      "status": "active_no_native_audio_input",
-      "note": "Open-weight releases do not include native audio input encoders; cite official Meta Apr 2025 release blog/model card (prior arXiv submission was admin-removed)."
+      "status": "permanently_shutdown",
+      "effective_date": "2026-11-13",
+      "note": "Permanently shut down 2026-11-13 (12:01 a.m. EST); historical vendor-risk reference only."
     },
     {
       "provider": "Resemble AI",
@@ -196,13 +357,13 @@
   "sota_matrices": {
     "matrix_1_open_asr_leaderboard": {
       "protocol_8_elements": {
-        "dataset_and_split": "Explicitly version-split into (A) Legacy 8-Dataset HF Open ASR Suite (AMI, Earnings22, GigaSpeech, LibriSpeech test-clean/other, SPGISpeech, TED-LIUM v3, VoxPopuli) and (B) Revised 2026 9-Dataset Suite (v1.18.0, Dec 2026: 7 public sets incl. URGENT24 noisy track + 2 private Scripted/Conv sets)",
+        "dataset_and_split": "Explicitly version-split into (A) Legacy 8-Dataset HF Open ASR Suite (AMI, Earnings22, GigaSpeech, LibriSpeech test-clean/other, SPGISpeech, TED-LIUM v3, VoxPopuli), (B) Mid-2026 7-Dataset Suite without TED-LIUM (hf_2026_06_26_7set_no_tedlium), and (C) Revised 2026 9-Dataset Suite (v1.18.0, Dec 2026: 7 public sets incl. URGENT24 noisy track + 2 private Scripted/Conv sets)",
         "condition": "Short-form English transcription, standardized benchmark pipeline",
         "config": "Published open-weight checkpoints and API baselines on HF Open ASR Leaderboard / primary reports",
         "metric_definition": "Avg WER (%, lower is better, Whisper English normalizer); RTFx (audio duration / compute time, higher is better)",
         "baseline": "Whisper-large-v3 (7.44% legacy 8-set / 8.24% revised 9-set WER) and Whisper-large-v3-turbo (7.83% legacy 8-set)",
-        "stats_caveat": "Never mix Legacy 8-set WER with Revised 2026 9-set (URGENT24 noisy) WER: adding URGENT24 shifts identical models up by +0.5 to +1.8 pp (e.g., Qwen3-ASR-1.7B 5.59% legacy -> 6.15% 9-set; Parakeet-TDT-0.6B v3 6.32% -> 6.95%). Granite Speech 5.0 TurboCTC Oct 2026 multilingual release hits 5.51% EN WER (7-set paper robust FT 5.72% @ 13,715x RTFx; EN-only v1 on Dec 2026 9-set w/ URGENT24 = 7.41% @ 21,435x on H200).",
-        "hardware_context": "Legacy harness: single A100/H100; Dec 2026 v1.18.0 pooled 7-set RTFx measured on 1xH200",
+        "stats_caveat": "Never mix Legacy 8-set WER, June 2026 7-set (no TED-LIUM) WER, and Revised 2026 9-set (URGENT24 noisy) WER: Qwen3-ASR-1.7B 5.59% is from the June 2026 7-set (no TED-LIUM) rather than Legacy 8-set, and rises to 6.15% on Dec 2026 9-set; Parakeet-TDT-0.6B v3 shifts 6.32% -> 6.95%. Granite Speech 5.0 TurboCTC paper 7-set robust FT hits 5.72% WER at 13,715x RTFx on 1xH100 (batch 128, May 2026), which must not be transferred to the Oct 2026 multilingual release (5.51% on Oct 9-public-set EN chart) or confused with Dec 2026 H200 timing (EN-v1 = 7.41% @ 21,435x H200).",
+        "hardware_context": "Legacy 8-set Table 3 harness: single A100; Granite Speech 5.0 paper Table 6 RTFx: 1xH100 batch 128; Dec 2026 v1.18.0 pooled 7-set RTFx: 1xH200",
         "sources": [
           "arXiv:2510.06961",
           "arXiv:2503.01743",
@@ -214,15 +375,6 @@
         ]
       },
       "entries": [
-        {
-          "model": "Qwen3-ASR-1.7B",
-          "params": "1.7B",
-          "architecture": "AuT Encoder / Qwen3 LLM",
-          "avg_wer_pct": 5.59,
-          "rtfx": null,
-          "suite": "legacy_8set",
-          "note": "30 languages + 22 Chinese dialects; 6.15% on 9-set w/ URGENT24 (836x H200); 0.6B reaches 2,000x RTFx at C=128"
-        },
         {
           "model": "NVIDIA Canary-Qwen-2.5B",
           "params": "2.5B",
@@ -236,10 +388,10 @@
           "model": "IBM Granite-Speech-3.3-8B",
           "params": "8B",
           "architecture": "Conformer / Granite LLM",
-          "avg_wer_pct": 5.85,
-          "rtfx": 31.0,
+          "avg_wer_pct": 5.74,
+          "rtfx": 145.42,
           "suite": "legacy_8set",
-          "note": "Legacy IBM LLM-ASR reference; superseded by Granite Speech 5.0 TurboCTC"
+          "note": "arXiv:2510.06961v1 Table 3 legacy 8-set A100 baseline (5.74% / 145.42x); superseded by Granite Speech 5.0 TurboCTC"
         },
         {
           "model": "NVIDIA Parakeet-TDT-0.6B v2",
@@ -254,10 +406,10 @@
           "model": "Microsoft Phi-4-Multimodal",
           "params": "5.6B",
           "architecture": "Conformer / Phi-4 MoLoRA",
-          "avg_wer_pct": 6.14,
-          "rtfx": null,
+          "avg_wer_pct": 6.02,
+          "rtfx": 151.1,
           "suite": "legacy_8set",
-          "note": "MIT license"
+          "note": "MIT license; arXiv:2510.06961v1 Table 3 legacy 8-set A100 (Phi 4 Multimodal Instruct: 6.02% / 151.1x)"
         },
         {
           "model": "NVIDIA Parakeet-TDT-0.6B v3",
@@ -289,25 +441,25 @@
       ],
       "granite_speech_5_0_paper_7set": {
         "source": "arXiv:2609.20104 (IBM Granite Speech 5.0 TurboCTC, Apache-2.0) + Oct 2026 7-language checkpoint release",
-        "metrics": "Paper 7-set public EN Open ASR avg WER (%) & H200 RTFx; separate from Legacy 8-set and Dec 2026 9-set URGENT24",
+        "metrics": "Paper 7-set public EN Open ASR avg WER (%) & 1xH100 batch-128 RTFx (arXiv:2609.20104v1 Table 3 & Table 6); separate from Legacy 8-set and Dec 2026 9-set URGENT24",
         "entries": [
           {
             "model": "IBM Granite-Speech-5.0-470M-TurboCTC (Oct 2026 7-lang)",
             "params": "470M",
             "architecture": "Pyramidal Conformer / NAR CTC",
             "en_avg_wer_pct": 5.51,
-            "rtfx_h200": 13715.0,
             "license": "Apache-2.0",
-            "note": "7-language multilingual release; beats Granite 3.3-8B at 17x fewer params"
+            "note": "Oct 2026 7-language multilingual release (5.51% on Oct 9-public-set EN chart incl. LibriSpeech; no matched H100 b128 RTFx reported—do not carry over May 2026 Stage-1 13,715x)",
+            "rtfx_h100_b128": null
           },
           {
             "model": "IBM Granite-Speech-5.0-470M-TurboCTC (Paper 7-set robust FT)",
             "params": "470M",
             "architecture": "Pyramidal Conformer / NAR CTC",
             "en_avg_wer_pct": 5.72,
-            "rtfx_h200": 13715.0,
             "license": "Apache-2.0",
-            "note": "arXiv:2609.20104 Table 1 (EN-v1 on Dec 2026 9-set w/ URGENT24 = 7.41% @ 21,435x H200)"
+            "note": "arXiv:2609.20104v1 Table 3 (5.72% 7-set robust FT) & Table 6 (13,715x on 1xH100 batch 128); EN-v1 on Dec 2026 9-set w/ URGENT24 = 7.41% @ 21,435x H200",
+            "rtfx_h100_b128": 13715.0
           }
         ]
       },
@@ -336,14 +488,15 @@
             "license": "Apache-2.0"
           },
           {
-            "model": "Nemotron-3.5-Transcribe-30B",
+            "model": "Nemotron-3.5-Transcribe-30B-A4B",
             "open": true,
-            "params": "30B",
+            "params": "30B (4B active MoE)",
             "avg9_wer_pct": 6.13,
             "avg7_wer_pct": 5.51,
             "urgent24_wer_pct": 10.94,
             "rtfx_h200": 473,
-            "license": "NVIDIA"
+            "license": "OpenMDW-1.1",
+            "note": "1h context, 40-lang ASR + 31-lang AST + diarization; OpenMDW License Agreement v1.1"
           },
           {
             "model": "Qwen3-ASR-1.7B",
@@ -429,7 +582,7 @@
             "gigaspeech_wer": 8.45,
             "cv_en_wer": 7.39,
             "fleurs_en_wer": 3.35,
-            "mls_en_wer": 3.91,
+            "mls_en_wer": 4.58,
             "aishell2_cer": 2.71,
             "speechio_cer": 2.88,
             "fleurs_zh_cer": 2.41,
@@ -443,7 +596,7 @@
             "gigaspeech_wer": 8.88,
             "cv_en_wer": 9.92,
             "fleurs_en_wer": 4.39,
-            "mls_en_wer": 4.41,
+            "mls_en_wer": 6.0,
             "aishell2_cer": 3.15,
             "speechio_cer": 3.44,
             "fleurs_zh_cer": 2.88,
@@ -457,7 +610,7 @@
             "gigaspeech_wer": 9.76,
             "cv_en_wer": 9.9,
             "fleurs_en_wer": 4.08,
-            "mls_en_wer": 7.91,
+            "mls_en_wer": 4.87,
             "aishell2_cer": 5.06,
             "speechio_cer": 7.56,
             "fleurs_zh_cer": 4.09,
@@ -508,7 +661,7 @@
         ]
       },
       "same_harness_mandarin_4set_firered": {
-        "source": "arXiv:2501.14350 Table 1 & arXiv:2603.10420 (AISHELL-1 / AISHELL-2 / WenetSpeech-net / WenetSpeech-meeting avg CER %)",
+        "source": "arXiv:2501.14350v1 Table 2 & arXiv:2603.10420v1 Table 2 (AISHELL-1 / AISHELL-2 iOS / WenetSpeech-net / WenetSpeech-meeting avg CER %)",
         "entries": [
           {
             "model": "FireRedASR2-LLM (FireRedASR2S)",
@@ -576,16 +729,31 @@
             }
           }
         ]
+      },
+      "hf_2026_06_26_7set_no_tedlium": {
+        "source": "https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf (HF Open ASR 2026-06-26, 7 columns excluding TED-LIUM)",
+        "metrics": "Mean WER (%) across 7 public EN sets excluding TED-LIUM; NOT Legacy 8-set and NOT Dec 2026 9-set",
+        "entries": [
+          {
+            "model": "Qwen3-ASR-1.7B",
+            "params": "1.7B",
+            "architecture": "AuT Encoder / Qwen3 LLM",
+            "avg_wer_pct": 5.59,
+            "rtfx": null,
+            "suite": "hf_2026_06_26_7set_no_tedlium",
+            "note": "30 languages + 22 Chinese dialects; 5.59% is HF Open ASR 2026-06-26 7-set mean (no TED-LIUM, no RTFx); Dec 2026 9-set w/ URGENT24 is 6.15% (836x H200); 0.6B reaches 2,000x RTFx at C=128"
+          }
+        ]
       }
     },
     "matrix_2_seed_tts_and_emergent_tts": {
       "protocol_8_elements": {
-        "dataset_and_split": "Seed-TTS-Eval (test-en: 1,088 Common Voice EN utts; test-zh: ~2,000 DiDiSpeech-2 ZH utts; test-hard: 400 adversarial ZH utts), MiniMax Multilingual Testset (Fish Audio S2 / Voxtral TTS), EmergentTTS-Eval (1,645 complex prompts), plus CV3-Eval (arXiv:2505.17589) & InstructTTSEval (arXiv:2506.16381)",
+        "dataset_and_split": "Seed-TTS-Eval (test-en: 1,088 Common Voice EN utts; test-zh: ~2,000 DiDiSpeech-2 ZH utts; test-hard: 400 adversarial ZH utts), CV3-Eval multilingual voice cloning (arXiv:2603.08823v1 Tab. 3 / arXiv:2505.17589), EmergentTTS-Eval (1,645 complex prompts, 2025-05 static baseline), InstructTTSEval (arXiv:2506.16381), plus Artificial Analysis Provider Voice Arena (2026-12 blind ELO reference)",
         "condition": "Zero-shot voice cloning from original raw prompt waveform; separate harnesses explicitly segregated",
         "config": "Published base/RL checkpoints across AR, NAR flow matching, continuous-AR (CALM/VoxCPM2), and block diffusion",
         "metric_definition": "test-en WER (%) via Whisper-large-v3 (lower better); test-zh/hard CER (%) via Paraformer-zh (lower better); SIM-o (0-1 WavLM-large cosine vs ORIGINAL prompt, higher better)",
         "baseline": "Human ground truth (EN 2.14% / 0.734, ZH 1.26% / 0.755) & Seed-TTS proprietary baseline",
-        "stats_caveat": "Clean Seed-TTS-Eval EN/ZH is near-saturated (< human GT); pair with CV3-Eval (9+ langs & dialects), EmergentTTS-Eval (prosody), InstructTTSEval (6,000 control cases), and TTSDS2. CosyVoice 3 scores vary slightly across checkpoints (0.71% ZH / 1.45% EN in Qwen3-TTS Tab. 5 vs 1.12%/2.22% 1.5B in VoxCPM repo).",
+        "stats_caveat": "Clean Seed-TTS-Eval EN/ZH is near-saturated (< human GT); pair with CV3-Eval (9+ langs & dialects), EmergentTTS-Eval (2025-05 static prosody baseline), InstructTTSEval (6,000 control cases), TTSDS2, and Artificial Analysis Voice Arena 2026-12. CosyVoice 3 paper 1.5B RL weights are closed (0.71% ZH / 1.45% EN in arXiv:2505.17589 Tab. 4), distinct from the Apache-2.0 open-weight Fun-CosyVoice3-0.5B-2512 release.",
         "hardware_context": "Qwen3-TTS-12Hz single-request first packet: 0.6B 97 ms, 1.7B 101 ms (vLLM-Omni H100/H200 = 64 ms); Pocket TTS CPU TTFA ~200 ms (6x-25x RT); Supertonic RTX 4090 RTF 0.02",
         "sources": [
           "arXiv:2406.02430",
@@ -699,15 +867,27 @@
         },
         {
           "model": "CosyVoice 3 (RL / Qwen3 Tab.5)",
-          "open": true,
-          "params": "0.5B-1.5B",
+          "open": false,
+          "params": "1.5B (paper RL; weights closed)",
           "en_wer_pct": 1.45,
           "en_sim_o": 0.695,
           "zh_cer_pct": 0.71,
           "zh_sim_o": 0.775,
           "hard_cer_pct": 5.66,
           "hard_sim_o": 0.75,
-          "note": "Apache-2.0; arXiv:2505.17589 Tab. 4 (1.5B RL; hard SIM-o 0.750); VoxCPM 1.5B harness re-eval is a separate scope"
+          "note": "arXiv:2505.17589 Tab. 4 (1.5B RL paper checkpoint, weights closed; hard SIM-o 0.750); open-weight Apache-2.0 release is Fun-CosyVoice3-0.5B-2512 (separate row below)"
+        },
+        {
+          "model": "CosyVoice 3-0.5B-2512 (Open Weights)",
+          "open": true,
+          "params": "0.5B",
+          "en_wer_pct": null,
+          "en_sim_o": null,
+          "zh_cer_pct": null,
+          "zh_sim_o": null,
+          "hard_cer_pct": null,
+          "hard_sim_o": null,
+          "note": "Apache-2.0 open-weight checkpoint (Fun-CosyVoice3-0.5B-2512); CV3-Eval + DiffRO scores in CV3-Eval sub-table (2.89% ZH / 3.68% EN); do not attribute closed 1.5B RL Seed-TTS numbers to 0.5B."
         },
         {
           "model": "CosyVoice 2",
@@ -729,7 +909,7 @@
           "zh_cer_pct": 0.97,
           "zh_sim_o": 0.795,
           "hard_cer_pct": 8.13,
-          "hard_sim_o": null,
+          "hard_sim_o": 0.753,
           "note": "Apache-2.0 tokenizer-free 48 kHz latent DiT-AR"
         },
         {
@@ -858,10 +1038,22 @@
           "zh_sim_o": null,
           "hard_cer_pct": null,
           "hard_sim_o": null
+        },
+        {
+          "model": "LongCat-AudioDiT2 (NAR 3.5B / AR 2.5B)",
+          "open": true,
+          "params": "3.5B NAR / 2.5B AR",
+          "en_wer_pct": 1.31,
+          "en_sim_o": null,
+          "zh_cer_pct": 1.08,
+          "zh_sim_o": 0.822,
+          "hard_cer_pct": 5.01,
+          "hard_sim_o": null,
+          "note": "Released 2026-12-09/10 (MIT); NFT+DMDR 2-step distillation reaches 33.6x RTFx with strong ZH-Hard (5.01% CER) and ZH SIM-o (0.822)."
         }
       ],
       "minimax_multilingual_tts_fish_s2": {
-        "source": "arXiv:2603.08823 Table 3 (MiniMax Multilingual Testset WER %, lower is better)",
+        "source": "arXiv:2603.08823v1 Table 3 (CV3-Eval multilingual voice cloning WER %, lower is better; NOT MiniMax Multilingual)",
         "entries": [
           {
             "model": "Fish Audio S2",
@@ -911,7 +1103,8 @@
             "hard_zh_wer_pct": 9.06,
             "hard_en_wer_pct": 7.56
           }
-        ]
+        ],
+        "protocol": "CV3-Eval"
       },
       "edge_and_expressive_tts_2026": [
         {
@@ -948,11 +1141,19 @@
         },
         {
           "model": "Boson AI Higgs Audio v2 / Higgs TTS 3",
-          "params": "3B (v2) / ~4B (v3)",
+          "params": "5.77B (v2: 3B backbone + DualFFN) / ~4B (v3)",
           "harness": "100+ languages conversational expressive TTS (25 Hz 8-RVQ)",
           "en_wer_pct": null,
           "license": "Higgs 2 Community (<100k AAU + Llama 3) / Higgs TTS 3 Research & NC + Creator Grant (L16)",
           "source": "boson-ai/higgs-audio"
+        },
+        {
+          "model": "Fish Audio S2 (S2-Pro)",
+          "params": "4B Dual-AR + 44.1 kHz streaming DAC",
+          "harness": "CV3-Eval multilingual voice cloning (see minimax_multilingual_tts_fish_s2 / CV3-Eval sub-table: 2.65% ZH, 2.43% EN)",
+          "en_wer_pct": null,
+          "license": "Fish Audio Research License (0 free commercial tier; distinct from Drama 3 FACL <$500k)",
+          "source": "arXiv:2603.08823v1"
         }
       ],
       "emergent_tts_eval_winrate_vs_gpt4o_mini_tts_alloy": [
@@ -962,32 +1163,35 @@
           "emotions_pct": 88.84,
           "paralinguistics_pct": 82.14,
           "questions_pct": 56.96,
-          "syntactic_pct": null
+          "syntactic_pct": 59.53,
+          "note": "2025-05 static historical baseline (arXiv:2505.23009v1 Table 1)"
         },
         {
           "model": "GPT-4o-mini-tts (Strong Prompt)",
-          "overall_pct": null,
-          "emotions_pct": 56.0,
-          "paralinguistics_pct": null,
-          "questions_pct": null,
-          "syntactic_pct": null,
-          "note": "Baseline Alloy = 50.0% parity"
+          "overall_pct": 56.32,
+          "emotions_pct": 59.17,
+          "paralinguistics_pct": 58.75,
+          "questions_pct": 52.67,
+          "syntactic_pct": 57.14,
+          "note": "Baseline Alloy = 50.0% parity; 2025-05 static historical baseline (arXiv:2505.23009v1 Table 1)"
         },
         {
           "model": "Qwen2.5-Omni (Chelsie, Strong Prompt)",
-          "overall_pct": null,
+          "overall_pct": 28.77,
           "emotions_pct": 41.6,
-          "paralinguistics_pct": null,
+          "paralinguistics_pct": 20.25,
           "questions_pct": 51.78,
-          "syntactic_pct": null
+          "syntactic_pct": 38.57,
+          "note": "2025-05 static historical baseline (arXiv:2505.23009v1 Table 1)"
         },
         {
           "model": "MiniMax speech-02-hd",
-          "overall_pct": null,
+          "overall_pct": 36.58,
           "emotions_pct": 40.86,
-          "paralinguistics_pct": null,
+          "paralinguistics_pct": 34.28,
           "questions_pct": 47.32,
-          "syntactic_pct": null
+          "syntactic_pct": 43.92,
+          "note": "2025-05 static historical baseline (EmergentTTS-Eval public leaderboard, Gemini 2.5 Pro 05-06 judge, English_expressive_narrator)"
         },
         {
           "model": "ElevenLabs Multilingual v2 (Brian/Bella)",
@@ -995,15 +1199,17 @@
           "emotions_pct": 30.35,
           "paralinguistics_pct": 45.53,
           "questions_pct": 39.46,
-          "syntactic_pct": 35.53
+          "syntactic_pct": 35.53,
+          "note": "2025-05 static historical baseline (arXiv:2505.23009v1 Table 1, Brian voice only)"
         },
         {
           "model": "Sesame CSM-1B",
-          "overall_pct": null,
-          "emotions_pct": 15.96,
-          "paralinguistics_pct": null,
+          "overall_pct": 15.96,
+          "emotions_pct": 7.32,
+          "paralinguistics_pct": 18.92,
           "questions_pct": 31.78,
-          "syntactic_pct": null
+          "syntactic_pct": 18.88,
+          "note": "2025-05 static historical baseline (arXiv:2505.23009v1 Table 1; fixed column transposition where 15.96 overall was previously placed in emotions)"
         }
       ],
       "ttsds2_validation": {
@@ -1038,6 +1244,33 @@
       "modern_tts_benchmark_notes": {
         "cv3_eval": "arXiv:2505.17589 — in-the-wild zero-shot cloning across 9+ languages and Chinese dialects/accents",
         "instruct_tts_eval": "arXiv:2506.16381 — 6,000 hierarchical natural-language TTS control cases (EN/ZH)"
+      },
+      "artificial_analysis_voice_arena_2026_12": {
+        "source": "Artificial Analysis Provider Voice Arena (2026-12 blind human preference ELO snapshot)",
+        "note": "Independent blind preference arena; do not mix ELO with Seed-TTS-Eval WER/SIM or 2025-05 EmergentTTS-Eval win rates.",
+        "entries": [
+          {
+            "model": "Qwen-Audio-3.1-TTS",
+            "rank": 1,
+            "approx_elo": 1365,
+            "open": false,
+            "note": "Leading commercial TTS on Dec 2026 AA Voice Arena"
+          },
+          {
+            "model": "Mistral Voxtral Mini TTS 3.1",
+            "rank": 4,
+            "approx_elo": null,
+            "open": false,
+            "note": "Released 2026-12-21; 39 languages / 43 voices at unified $13/1M chars"
+          },
+          {
+            "model": "Fish Audio S3 Pro",
+            "rank": 5,
+            "approx_elo": null,
+            "open": false,
+            "note": "Closed commercial API released 2026-12-02 ($15/1M UTF-8 bytes); distinct from open S2-Pro research weights"
+          }
+        ]
       }
     },
     "matrix_3_neural_codec_reconstruction": {
@@ -1093,7 +1326,8 @@
           "utmos": 4.16,
           "sim": 0.95,
           "recon_wer_pct": null,
-          "mushra": null
+          "mushra": null,
+          "official_name": "Qwen3-TTS-Tokenizer-12Hz (16-cb)"
         },
         {
           "codec": "Mimi (16-cb)",
@@ -1115,13 +1349,30 @@
           "sr_khz": 24,
           "frame_rate_hz": 12.5,
           "bitrate_kbps": 1.1,
-          "pesq_wb": 2.26,
-          "pesq_nb": null,
-          "stoi": 0.9,
-          "utmos": 3.5,
-          "sim": 0.7,
-          "recon_wer_pct": 6.91,
-          "mushra": null
+          "pesq_wb": 2.25,
+          "pesq_nb": 2.8,
+          "stoi": 0.91,
+          "utmos": 3.56,
+          "sim": 0.73,
+          "recon_wer_pct": 2.96,
+          "mushra": null,
+          "source": "arXiv:2502.04128v1 Table 1 (Llasa retest on LibriSpeech test-clean; prints 'Mini' for Mimi 8x2048)",
+          "alternate_retests": [
+            {
+              "source": "SAC Table 1 (arXiv:2510.16841 / ACL 2026)",
+              "pesq_wb": 2.26,
+              "stoi": 0.9,
+              "utmos": 3.5,
+              "sim": 0.7,
+              "recon_wer_pct": 6.91,
+              "note": "Distinct retest harness used in legacy Fig 17/67(d) annotation"
+            },
+            {
+              "source": "FlowTokenizer retest",
+              "utmos": 3.63,
+              "note": "Separate UTMOS-only retest reference; do not blend with Llasa Table 1"
+            }
+          ]
         },
         {
           "codec": "Mimi (6-cb)",
@@ -1158,7 +1409,7 @@
           "frame_rate_hz": 50.0,
           "bitrate_kbps": 0.8,
           "pesq_wb": 2.43,
-          "pesq_nb": 3.05,
+          "pesq_nb": 3.04,
           "stoi": 0.92,
           "utmos": 4.13,
           "sim": 0.82,
@@ -1200,14 +1451,15 @@
           "sr_khz": 24,
           "frame_rate_hz": 75.0,
           "bitrate_kbps": 6.0,
-          "pesq_wb": 2.72,
-          "pesq_nb": 3.19,
+          "pesq_wb": 2.77,
+          "pesq_nb": 3.18,
           "stoi": 0.94,
           "utmos": null,
-          "sim": 0.92,
+          "sim": 0.89,
           "recon_wer_pct": null,
-          "mushra": 70.33,
-          "note": "24 kHz mono causal (strides 2,4,5,8); note 48 kHz stereo EnCodec is non-causal"
+          "mushra": 70.11,
+          "note": "24 kHz mono causal (strides 2,4,5,8); note 48 kHz stereo EnCodec is non-causal",
+          "source": "arXiv:2409.05377v1 Table I (BigCodec LibriSpeech panel)"
         },
         {
           "codec": "DAC-4k (Baseline)",
@@ -1215,13 +1467,15 @@
           "sr_khz": 16,
           "frame_rate_hz": 50.0,
           "bitrate_kbps": 4.0,
-          "pesq_wb": 2.59,
-          "pesq_nb": 3.13,
-          "stoi": 0.93,
+          "pesq_wb": 2.72,
+          "pesq_nb": 3.19,
+          "stoi": 0.94,
           "utmos": null,
-          "sim": 0.91,
+          "sim": 0.87,
           "recon_wer_pct": null,
-          "mushra": null
+          "mushra": 76.46,
+          "source": "arXiv:2409.05377v1 Table I (BigCodec LibriSpeech panel)",
+          "note": "Official 16 kHz checkpoint with downsampling strides [2,4,5,8] -> 50 Hz frame rate"
         },
         {
           "codec": "DAC-1k (Low-BR Baseline)",
@@ -1229,13 +1483,15 @@
           "sr_khz": 16,
           "frame_rate_hz": 50.0,
           "bitrate_kbps": 1.0,
-          "pesq_wb": 1.25,
+          "pesq_wb": 1.13,
           "pesq_nb": 1.4,
-          "stoi": 0.7,
+          "stoi": 0.73,
           "utmos": null,
-          "sim": 0.44,
+          "sim": 0.32,
           "recon_wer_pct": null,
-          "mushra": null
+          "mushra": 11.91,
+          "source": "arXiv:2409.05377v1 Table I (BigCodec LibriSpeech panel)",
+          "note": "Official 16 kHz checkpoint with downsampling strides [2,4,5,8] -> 50 Hz frame rate"
         }
       ],
       "librispeech_2026_transformer_codecs": [
@@ -1288,8 +1544,8 @@
           "pesq_nb": 3.4,
           "stoi": 0.95,
           "sim": 0.88,
-          "source": "arXiv:2602.10934",
-          "note": "22M compact 48 kHz stereo causal Transformer"
+          "source": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano (2026-04 Release; distinct from Feb 2026 arXiv:2602.10934)",
+          "note": "22M compact 48 kHz stereo causal Transformer released 2026-04 (do not attribute to Feb 2026 paper arXiv:2602.10934)"
         },
         {
           "codec": "Higgs Audio Tokenizer (8-cb)",
@@ -1314,7 +1570,7 @@
           "stoi": 0.95,
           "sim": 0.89,
           "source": "arXiv:2512.23808",
-          "note": "1.2B pure Transformer; 4-cb 0.85 kbps PESQ-WB 2.39"
+          "note": "1.2B pure Transformer; native 20-codebook non-uniform layout (2x1024 + 18x128); 12-cb 2.25 kbps evaluation is MOSS Table 2 retest; 4-cb 0.85 kbps PESQ-WB 2.39"
         },
         {
           "codec": "XY-Tokenizer (8-cb)",
@@ -1323,10 +1579,10 @@
           "frame_rate_hz": 12.5,
           "bitrate_kbps": 1.0,
           "pesq_wb": 2.41,
-          "pesq_nb": 3.1,
+          "pesq_nb": 3.0,
           "stoi": 0.91,
           "sim": 0.83,
-          "source": "arXiv:2506.23325; arXiv:2601.15621 Tab. 4 (author self-eval subset PESQ-WB 2.49, STOI 0.92, SIM 0.85)",
+          "source": "arXiv:2506.23325v1; arXiv:2601.15621v1 Tab. 4 (PESQ-WB 2.41, PESQ-NB 3.00, STOI 0.91, UTMOS 3.98, SIM 0.83)",
           "utmos": 3.98
         }
       ],
@@ -1366,12 +1622,13 @@
           "frame_rate_hz": 50.0,
           "bitrate_kbps": null,
           "eval_set": "Seed-TTS-Eval EN / ZH",
-          "seed_en_pesq_wb": 4.04,
-          "seed_zh_pesq_wb": 4.21,
           "seed_en_sim": 0.96,
           "seed_en_stoi": 0.98,
           "license": "MIT code / Apache-2.0 weights",
-          "source": "arXiv:2511.05516 Tab. 2"
+          "source": "arXiv:2511.05516 Tab. 2",
+          "seed_en_pesq": 4.04,
+          "seed_zh_pesq": 4.21,
+          "note": "arXiv:2511.05516v1 Tab. 2 prints PESQ without wideband/narrowband suffix"
         },
         {
           "codec": "LongCat-Audio-Codec (2-cb 24kHz Stage-2)",
@@ -1384,7 +1641,7 @@
           "utmos": 4.12,
           "nisqa": 4.33,
           "license": "MIT",
-          "source": "arXiv:2510.15227 Fig. 7"
+          "source": "arXiv:2510.15227v1 Tab. 7"
         }
       ],
       "ultra_low_bitrate_generative_codecs": [
@@ -1428,7 +1685,7 @@
           "bitrate_kbps": 0.8,
           "utmos": 3.89,
           "dwer_pct": 2.83,
-          "sim_pct": null,
+          "sim_pct": 98.0,
           "source": "arXiv:2609.11642"
         }
       ]
@@ -1456,7 +1713,11 @@
           "arXiv:2512.23808",
           "arXiv:2604.10905",
           "arXiv:2604.15804",
-          "arXiv:2604.25719"
+          "arXiv:2604.25719",
+          "arXiv:2604.12527",
+          "arXiv:2604.18187",
+          "arXiv:2608.02831",
+          "arXiv:2610.34609"
         ]
       },
       "entries": [
@@ -1501,7 +1762,7 @@
           "mmau_split": "Step-R1 Tab.1",
           "mmau_pro_pct": null,
           "mmar_pct": null,
-          "mmsu_pct": null,
+          "mmsu_pct": 82.9,
           "voicebench": null,
           "bba_s2t_pct": 92.1
         },
@@ -1536,7 +1797,7 @@
           "mmau_split": "Step-R1 Tab.1",
           "mmau_pro_pct": null,
           "mmar_pct": null,
-          "mmsu_pct": null,
+          "mmsu_pct": 75.9,
           "voicebench": null,
           "bba_s2t_pct": 98.7
         },
@@ -1583,7 +1844,7 @@
           "mmau_split": "Step-R1 Tab.1",
           "mmau_pro_pct": null,
           "mmar_pct": 74.7,
-          "mmsu_pct": null,
+          "mmsu_pct": 79.3,
           "voicebench": 89.6,
           "bba_s2t_pct": 96.1
         },
@@ -1616,12 +1877,24 @@
           "open": true,
           "mmau_pct": 75.76,
           "mmau_split": "v05.15.25 test",
-          "mmau_pro_pct": 58.7,
+          "mmau_pro_pct": null,
           "mmar_pct": 63.0,
           "mmsu_pct": 63.3,
           "voicebench": null,
           "bba_s2t_pct": null,
-          "note": "arXiv:2604.10905 (MMAU-Pro 58.7 is AF-Next-Think; NVIDIA OneWay NC license)"
+          "note": "arXiv:2604.10905v1 Table 1 (NVIDIA OneWay NC license; MMAU-Pro not reported for Captioner—58.7 belongs to separate AF-Next-Think row)"
+        },
+        {
+          "model": "Audio Flamingo Next (AF-Next-Think)",
+          "open": true,
+          "mmau_pct": null,
+          "mmau_split": "v05.15.25 test",
+          "mmau_pro_pct": 58.7,
+          "mmar_pct": null,
+          "mmsu_pct": null,
+          "voicebench": null,
+          "bba_s2t_pct": null,
+          "note": "arXiv:2604.10905v1 Table 1 (RoTE reasoning variant; NVIDIA OneWay NC license; separated from AF-Next-Captioner)"
         },
         {
           "model": "Audio Flamingo Next (AF-Next-Instruct)",
@@ -1644,29 +1917,32 @@
           "mmar_pct": 60.1,
           "mmsu_pct": null,
           "voicebench": null,
-          "bba_s2t_pct": null
+          "bba_s2t_pct": null,
+          "note": "arXiv:2507.08128v2 Table 2 (+Think row; effective total params ~8.2B incl. AF-Whisper encoder); MMAU-Pro 51.7 is unqualified AF3 retest in arXiv:2512.23808v1 Tab. 8"
         },
         {
           "model": "GPT-4o Audio (2412)",
           "open": false,
-          "mmau_pct": 72.9,
-          "mmau_split": "MiMo Tab.",
-          "mmau_pro_pct": 67.4,
+          "mmau_pct": 62.5,
+          "mmau_split": "v05.15.25 (Qwen3-Omni Tab. 7)",
+          "mmau_pro_pct": 52.5,
           "mmar_pct": 63.5,
           "mmsu_pct": null,
           "voicebench": 86.8,
-          "bba_s2t_pct": 60.2
+          "bba_s2t_pct": 70.2,
+          "note": "Corrected from prior erroneous values (72.9 / 67.4 / 60.2): MMAU 62.5 (arXiv:2509.17765v1 Tab. 7), MMAU-Pro 52.5 & MMAR 63.5 (arXiv:2512.23808v1 Tab. 8), Big-Bench Audio S2T 70.2 (gpt-4o-audio-preview-2024-12-17; old 60.2 was MiMo-Audio S2S)."
         },
         {
           "model": "MiMo-Audio-7B-Instruct",
           "open": true,
-          "mmau_pct": 81.68,
-          "mmau_split": "v05.15.25 test-mini (orig 59.2)",
-          "mmau_pro_pct": 56.8,
+          "mmau_pct": 74.7,
+          "mmau_split": "v05.15.25 test-mini avg (81.68 was Sound subset only; MiMo v1 paper reports 74.90)",
+          "mmau_pro_pct": 53.35,
           "mmar_pct": null,
           "mmsu_pct": null,
           "voicebench": null,
-          "bba_s2t_pct": 72.9
+          "bba_s2t_pct": 72.9,
+          "note": "MMAU-v05.15.25 leaderboard Avg Test-mini 74.7 (full test 72.59; paper v1 74.90); MMAU-Pro 53.35 & BBA S2T 72.9 from arXiv:2512.23808v1 Tab. 8."
         },
         {
           "model": "Kimi-Audio-7B-Instruct",
@@ -1712,6 +1988,54 @@
           "mmsu_pct": null,
           "voicebench": null,
           "bba_s2t_pct": null
+        },
+        {
+          "model": "Audio-DeepThinker",
+          "open": true,
+          "mmau_pct": 78.5,
+          "mmau_split": "v05.15.25 test-mini",
+          "mmau_pro_pct": null,
+          "mmar_pct": 74.0,
+          "mmsu_pct": null,
+          "voicebench": null,
+          "bba_s2t_pct": null,
+          "note": "arXiv:2604.18187 (Interspeech 2026 winner; MMAR 74.0%, MMAU 78.5%)"
+        },
+        {
+          "model": "Audio-Cogito",
+          "open": true,
+          "mmau_pct": null,
+          "mmau_split": null,
+          "mmau_pro_pct": null,
+          "mmar_pct": 71.7,
+          "mmsu_pct": null,
+          "voicebench": null,
+          "bba_s2t_pct": null,
+          "note": "arXiv:2604.12527 (MMAR 71.70%)"
+        },
+        {
+          "model": "AudioRubrics-7B",
+          "open": true,
+          "mmau_pct": 78.0,
+          "mmau_split": "v05.15.25 test-mini",
+          "mmau_pro_pct": null,
+          "mmar_pct": 65.8,
+          "mmsu_pct": null,
+          "voicebench": null,
+          "bba_s2t_pct": null,
+          "note": "arXiv:2608.02831 (MMAU 78.00%, MMAR 65.80%)"
+        },
+        {
+          "model": "Audio-R1-Qwen3-Omni",
+          "open": true,
+          "mmau_pct": null,
+          "mmau_split": null,
+          "mmau_pro_pct": null,
+          "mmar_pct": 70.3,
+          "mmsu_pct": null,
+          "voicebench": null,
+          "bba_s2t_pct": null,
+          "note": "arXiv:2610.34609 (MMAR 70.3%)"
         }
       ]
     },
@@ -1722,8 +2046,8 @@
         "config": "Native S2S, Moshi-derived duplex models, modular voice orchestrators (Ava Zero), and cascaded baselines",
         "metric_definition": "Pause/BC TOR (lower better), Smooth/Interrupt TOR (higher better), Latency (s, lower better), Pass@1 & Tool/Param Filling (%, higher better)",
         "baseline": "dGSLM (FDB v1) & Cascaded Whisper+GPT-4o+TTS (FDB v3: 45.0% Pass@1; Tau3-Voice: 31.2%)",
-        "stats_caveat": "Mind the Gap! (arXiv:2502.15919) is ACL 2025 Talk Arena analysis; CAVA (SALT-NLP/CAVA) is a separate non-arXiv suite. Ava Zero scores 91.0% on EN 3-domain Tau3-Voice vs 86.0% on 6-language multilingual split.",
-        "hardware_context": "PersonaPlex smooth turn latency = 0.070 s; NemotronLabs VoiceChat (OpenMDW v1.1) on H100; gemini-4-live TTFA = 0.39 s",
+        "stats_caveat": "Mind the Gap! (arXiv:2502.15919) is ACL 2025 Talk Arena analysis; CAVA (SALT-NLP/CAVA) is a separate non-arXiv suite. In Tau3-Voice / Tau2-Voice, never mix user_sim_v1.0, user_sim_v1.1, and Google's official Tau Voice v2 scores (each row now explicitly carries suite and caller_version). Ava Zero scores 91.0% on EN 3-domain Tau3-Voice (user_sim_v1.1) vs 86.0% on 6-language multilingual split.",
+        "hardware_context": "PersonaPlex smooth turn latency = 0.070 s (paper experiment; public released checkpoint ~0.170 s); NemotronLabs VoiceChat (OpenMDW v1.1) on H100; gemini-4-live TTFA = 0.39 s",
         "sources": [
           "arXiv:2502.15919",
           "arXiv:2503.04721",
@@ -1797,14 +2121,15 @@
           "interrupt_tor": 1.0,
           "interrupt_gpt4o": 4.21,
           "interrupt_lat_s": 0.4,
-          "fdb15_bc_through_pct": 41.8
+          "fdb15_bc_through_pct": 41.8,
+          "note": "Paper experiment smooth_lat_s = 0.070 s; public release checkpoint smooth turn latency ~0.170 s."
         },
         {
           "model": "NVIDIA NemotronLabs VoiceChat (11B)",
           "pause_tor_synth": 0.153,
           "pause_tor_candor": 0.255,
           "bc_tor": null,
-          "smooth_tor": 0.82,
+          "smooth_tor": 0.815,
           "smooth_lat_s": 0.448,
           "interrupt_tor": 1.0,
           "interrupt_gpt4o": 4.33,
@@ -1917,7 +2242,7 @@
           "resp_quality": 0.51,
           "task_lat_s": 8.4,
           "interruption_rate_pct": 47.9,
-          "turn_take_rate_pct": null
+          "turn_take_rate_pct": 96.0
         }
       ],
       "voice_agent_bench_table3": [
@@ -1959,21 +2284,27 @@
           "retail_pct": 83.3,
           "airline_pct": 94.0,
           "telecom_pct": 95.6,
-          "note": "Modular Qwen-ASR + DeepSeek-V4.1-Flash + Fish Audio TTS; 91.0% EN 3-domain split vs 86.0% 6-language split"
+          "note": "Modular Qwen-ASR + DeepSeek-V4.1-Flash + Fish Audio TTS; 91.0% EN 3-domain split vs 86.0% 6-language split",
+          "suite": "tau2_voice_en_3domain",
+          "caller_version": "user_sim_v1.1"
         },
         {
           "model": "phonic-1.1",
           "overall_pass1_pct": 89.9,
           "retail_pct": 84.2,
           "airline_pct": 88.0,
-          "telecom_pct": 97.4
+          "telecom_pct": 97.4,
+          "suite": "tau2_voice_en_3domain",
+          "caller_version": "user_sim_v1.1"
         },
         {
           "model": "gpt-live-1 (GPT-6 Astra med)",
           "overall_pass1_pct": 81.7,
-          "retail_pct": 79.0,
+          "retail_pct": 78.9,
           "airline_pct": 82.0,
-          "telecom_pct": 84.2
+          "telecom_pct": 84.2,
+          "suite": "tau2_voice_en_3domain",
+          "caller_version": "user_sim_v1.0"
         },
         {
           "model": "gemini-4-live (Tau Voice v2 official)",
@@ -1981,42 +2312,55 @@
           "retail_pct": null,
           "airline_pct": null,
           "telecom_pct": null,
-          "note": "Google official release 2026-12-02, 0.39 s TTFA (up from 65.1% on 3.8 Live)"
+          "note": "Google official release 2026-12-02, 0.39 s TTFA (up from 65.1% on 3.8 Live)",
+          "suite": "google_tau_voice_v2",
+          "caller_version": "google_official_v2"
         },
         {
           "model": "grok-voice-think-fast-1.0",
           "overall_pass1_pct": 67.3,
           "retail_pct": 62.3,
           "airline_pct": 66.0,
-          "telecom_pct": 73.7
+          "telecom_pct": 73.7,
+          "suite": "tau2_voice_en_3domain",
+          "caller_version": "user_sim_v1.0",
+          "note": "Deprecated 2026-10-14; historical caller v1.0 submission distinct from active Grok Voice 3.0 API."
         },
         {
           "model": "Qwen3.5-Omni-Plus-Realtime",
           "overall_pass1_pct": 53.7,
           "retail_pct": 46.5,
           "airline_pct": 54.0,
-          "telecom_pct": 60.5
+          "telecom_pct": 60.5,
+          "suite": "tau2_voice_en_3domain",
+          "caller_version": "user_sim_v1.0"
         },
         {
           "model": "Gemini 3.1 Flash Live Preview (thinking-high)",
-          "overall_pass1_pct": 43.9,
+          "overall_pass1_pct": 43.8,
           "retail_pct": 45.6,
           "airline_pct": 64.0,
-          "telecom_pct": 21.9
+          "telecom_pct": 21.9,
+          "suite": "tau2_voice_en_3domain",
+          "caller_version": "user_sim_v1.0"
         },
         {
           "model": "gpt-realtime-2 (xhigh)",
           "overall_pass1_pct": 42.4,
           "retail_pct": 47.4,
           "airline_pct": 58.0,
-          "telecom_pct": 21.9
+          "telecom_pct": 21.9,
+          "suite": "tau2_voice_en_3domain",
+          "caller_version": "user_sim_v1.0"
         },
         {
           "model": "Cascaded Baseline",
           "overall_pass1_pct": 31.2,
           "retail_pct": 28.9,
           "airline_pct": 48.0,
-          "telecom_pct": 16.7
+          "telecom_pct": 16.7,
+          "suite": "tau2_voice_en_3domain",
+          "caller_version": "user_sim_v1.0"
         }
       ]
     },
@@ -2026,8 +2370,8 @@
         "condition": "Explicitly tagged Video-MME modality mode (w/ audio vs w/o sub vs w/ sub) and OVO-Bench streaming mode",
         "config": "Tri-modal Omni LMs (5.6B to 560B MoE and closed frontier APIs)",
         "metric_definition": "Multi-choice accuracy (%, higher better; Daily-Omni random chance = 25.0%)",
-        "baseline": "Gemini 1.5 Pro (OmniBench 42.91%, OVO-Bench 65.3%) & GPT-4o (OmniBench 57.62%, Video-MME 71.9% w/o sub)",
-        "stats_caveat": "Never mix Video-MME w/ sub (ground-truth text subtitles) with w/ audio (native audio-visual) or w/o sub (frames only). VoiceGiraffe tests unedited hour-long recordings (avg 55.2 min), NOT multi-turn dialogue.",
+        "baseline": "Gemini 1.5 Pro (OmniBench 42.91% native audio, OVO-Bench 63.0% offline 1fps) & GPT-4o (OmniBench 57.62% Table 4 audio transcript [NOT native audio], Video-MME 71.9% w/o sub, OVO-Bench 59.54%)",
+        "stats_caveat": "Never mix Video-MME w/ sub (ground-truth text subtitles) with w/ audio (native audio-visual), w/o sub (frames only), or Video-MME-Short subset (MiniCPM-o 4.5 84.7% is isolated in video_mme_short_pct). Daily-Omni denominator note: full set has 1,197 items, while some API rows (e.g. Qwen3.5-Omni-Plus 84.68%) are scored over valid non-filtered responses only (1,175/1,197). GPT-4o OmniBench 57.62% is from Table 4 audio-transcript input, not native waveform audio. VoiceGiraffe tests unedited hour-long recordings (avg 55.2 min), NOT multi-turn dialogue.",
         "hardware_context": "Qwen3.5-Omni 1-conc first-packet latency: Flash 235 ms audio / 426 ms video, Plus 435 ms / 651 ms (arXiv:2604.15804 Tab. 2); Qwen3.8-Omni-Flash 6 s audio TTFT 591 ms / TTFC 978 ms / RTF 0.154 (arXiv:2609.25611 Tab. 10)",
         "sources": [
           "arXiv:2409.15272",
@@ -2042,7 +2386,11 @@
           "arXiv:2512.14865",
           "arXiv:2604.15804",
           "arXiv:2605.27976",
-          "arXiv:2609.25611"
+          "arXiv:2609.25611",
+          "arXiv:2503.20215",
+          "arXiv:2509.17765",
+          "arXiv:2511.00279",
+          "arXiv:2604.27393"
         ]
       },
       "entries": [
@@ -2065,7 +2413,7 @@
           "video_mme_pct": null,
           "video_mme_mode": null,
           "ovo_bench_pct": null,
-          "note": "arXiv:2609.25611; 201 text / 113 speech-in / 36 speech-out varieties; RTF 0.1538"
+          "note": "arXiv:2609.25611 (125B total / 6B active MoE + 51.2B Engram, Gated DeltaNet + QSA; 201 text / 113 speech-in / 36 speech-out varieties; RTF 0.1538); Daily-Omni 85.1% submitted by AGIBOT"
         },
         {
           "model": "Qwen3.5-Omni-Plus",
@@ -2076,7 +2424,7 @@
           "video_mme_pct": 83.7,
           "video_mme_mode": "w/ audio",
           "ovo_bench_pct": null,
-          "note": "arXiv:2604.15804; 3:1 GDN hybrid MoE + ARIA, 256K ctx, 435 ms audio / 651 ms video first-packet"
+          "note": "arXiv:2604.15804; 3:1 GDN hybrid MoE + ARIA, 256K ctx, 435 ms audio / 651 ms video first-packet; Daily-Omni 84.68% scored over 1,175/1,197 valid API responses"
         },
         {
           "model": "Gemini 3.1 Pro Preview",
@@ -2114,9 +2462,11 @@
           "omnibench_pct": null,
           "worldsense_pct": 55.7,
           "daily_omni_pct": 80.2,
-          "video_mme_pct": 84.7,
+          "video_mme_pct": null,
           "video_mme_mode": "Video-MME-Short w/ audio (simplex, arXiv:2604.27393v1 Table 7)",
-          "ovo_bench_pct": null
+          "ovo_bench_pct": null,
+          "video_mme_short_pct": 84.7,
+          "note": "Audio encoder: Whisper-medium; 84.7% is Video-MME-Short subset only (isolated in video_mme_short_pct, not full Video-MME)"
         },
         {
           "model": "Qwen3-Omni-30B-A3B-Thinking",
@@ -2166,7 +2516,8 @@
           "daily_omni_pct": null,
           "video_mme_pct": null,
           "video_mme_mode": null,
-          "ovo_bench_pct": 65.3
+          "ovo_bench_pct": 63.0,
+          "note": "OVO-Bench 63.0% (arXiv:2501.05510v2 Table 1, offline 1fps); OmniBench 42.91% native audio (arXiv:2409.15272v6 Table 3)"
         },
         {
           "model": "GPT-4o (2024-05-13 Ref)",
@@ -2176,7 +2527,9 @@
           "daily_omni_pct": null,
           "video_mme_pct": 71.9,
           "video_mme_mode": "w/o sub (77.2 w/ sub)",
-          "ovo_bench_pct": 60.1
+          "ovo_bench_pct": 59.54,
+          "omnibench_mode": "Table 4 Image & Audio Transcript (NOT native audio waveform)",
+          "note": "OmniBench 57.62% is arXiv:2409.15272v6 Table 4 Image & Audio Transcript (NOT native audio); OVO-Bench 59.54% is arXiv:2501.05510v2 Table 1 offline 64 frames."
         }
       ],
       "long_audio_benchmarks": [
@@ -2214,7 +2567,7 @@
         "config": "Flow-matching MM-DiT V2A generators, hybrid AR-NAR MoT/diffusion music models, dual-track DAC-VAE separation, and discriminative/generative SE models",
         "metric_definition": "FD/KL/DeSync/PER (lower better); IS/IB-score/CLAP/AudioBox (CE/CU/PC/PQ 1-10)/SongEval (1-5)/SI-SDRi (dB)/MOS (higher better)",
         "baseline": "FoleyCrafter / V-AURA (V2A); YuE1 / DiffRhythm+ / Suno v4.5-v5 (Music); AudioSep / TF-GridNet / VoiceFixer (Sep/SE)",
-        "stats_caveat": "Generative separation models (SAM Audio) alter waveform phase/amplitude, making raw SI-SDR invalid; evaluate via SAM Audio Judge (SAJ) and human subjective panels.",
+        "stats_caveat": "Generative separation models (SAM Audio) alter waveform phase/amplitude, making raw SI-SDR invalid; evaluate via SAM Audio Judge (SAJ) and human subjective panels. In WildSongBench, YuE2 (Bo8) uses 8-draw best-of-8 selection and must not be compared at equal compute against single-draw rows (sampling_budget explicitly tagged). Note: Meta AudioBox open-sources aesthetics evaluators only, not closed generation weights; OpenAI Sora 2 / Pro was permanently shut down on 2026-09-24.",
         "hardware_context": "MMAudio-L 1.96 s & ThinkSound 1.07 s per clip; ACE-Step 1.5 <2 s/song A100 (<4 GB VRAM); DiffRhythm 2 RTF 0.213",
         "sources": [
           "arXiv:2312.11825",
@@ -2379,15 +2732,19 @@
               "moviegen_desync_s": 0.91,
               "moviegen_mos_q": 3.2,
               "moviegen_mos_t": 3.02
-            },
+            }
+          ]
+        },
+        "vggsound_audiox_tab3": {
+          "source": "arXiv:2503.10522v3 Table 3 (VGGSound V2A & TV2A caption ablation, GeminiCap-aug; NOT Kling-Audio-Eval)",
+          "entries": [
             {
               "model": "AudioX (MAF Anything-to-Audio, VGGSound)",
-              "kling_fd_panns": null,
               "vggsound_v2a_is": 11.69,
               "vggsound_v2a_fad": 1.15,
               "vggsound_tv2a_is": 12.9,
               "vggsound_tv2a_fad": 1.48,
-              "source": "arXiv:2503.10522 Tab. 4"
+              "source": "arXiv:2503.10522v3 Table 3"
             }
           ]
         }
@@ -2403,7 +2760,8 @@
               "songeval_avg": 4.296,
               "audiobox_pq": 8.2714,
               "mulan": 0.5051,
-              "lyric_per": 0.0979
+              "lyric_per": 0.0979,
+              "sampling_budget": "Bo8 (best-of-8)"
             },
             {
               "model": "Mureka 9",
@@ -2412,7 +2770,8 @@
               "songeval_avg": 4.4111,
               "audiobox_pq": 8.0226,
               "mulan": 0.4394,
-              "lyric_per": 0.1169
+              "lyric_per": 0.1169,
+              "sampling_budget": "single (1 draw)"
             },
             {
               "model": "Suno v5",
@@ -2421,7 +2780,8 @@
               "songeval_avg": 4.3579,
               "audiobox_pq": 8.1698,
               "mulan": 0.5428,
-              "lyric_per": 0.081
+              "lyric_per": 0.081,
+              "sampling_budget": "single (1 draw)"
             },
             {
               "model": "YuE2 (Single, Symbolic Plan)",
@@ -2430,7 +2790,8 @@
               "songeval_avg": 4.2625,
               "audiobox_pq": 8.2598,
               "mulan": 0.5068,
-              "lyric_per": 0.0844
+              "lyric_per": 0.0844,
+              "sampling_budget": "single (1 draw)"
             },
             {
               "model": "LeVo 2 (SongGeneration v2)",
@@ -2439,16 +2800,19 @@
               "songeval_avg": 4.0234,
               "audiobox_pq": 8.3966,
               "mulan": 0.3542,
-              "lyric_per": 0.2612
+              "lyric_per": 0.2612,
+              "sampling_budget": "single (1 draw)"
             },
             {
               "model": "MiniMax Music 3",
-              "open": false,
+              "open": true,
               "songbench_avg": 6.283,
               "songeval_avg": 4.0994,
               "audiobox_pq": 8.2825,
               "mulan": 0.3928,
-              "lyric_per": 0.0627
+              "lyric_per": 0.0627,
+              "sampling_budget": "single (1 draw)",
+              "note": "Open-weighted 2026-08-13 (~11B hybrid); MiniMax Community License free commercial cap <$20M annual revenue"
             },
             {
               "model": "HeartMuLa",
@@ -2457,7 +2821,8 @@
               "songeval_avg": 4.5519,
               "audiobox_pq": 8.2933,
               "mulan": 0.3823,
-              "lyric_per": 0.1071
+              "lyric_per": 0.1071,
+              "sampling_budget": "single (1 draw)"
             },
             {
               "model": "ACE-Step 1.5",
@@ -2466,7 +2831,8 @@
               "songeval_avg": 3.8465,
               "audiobox_pq": 8.0518,
               "mulan": 0.4372,
-              "lyric_per": 0.0746
+              "lyric_per": 0.0746,
+              "sampling_budget": "single (1 draw)"
             },
             {
               "model": "DiffRhythm 2",
@@ -2475,7 +2841,8 @@
               "songeval_avg": 3.5245,
               "audiobox_pq": 7.9782,
               "mulan": 0.3782,
-              "lyric_per": 0.1841
+              "lyric_per": 0.1841,
+              "sampling_budget": "single (1 draw)"
             },
             {
               "model": "YuE1 (Baseline)",
@@ -2484,7 +2851,8 @@
               "songeval_avg": 3.215,
               "audiobox_pq": 7.8683,
               "mulan": 0.2623,
-              "lyric_per": 0.3638
+              "lyric_per": 0.3638,
+              "sampling_budget": "single (1 draw)"
             },
             {
               "model": "SongBloom",
@@ -2494,7 +2862,8 @@
               "audiobox_pq": 8.1539,
               "mulan": 0.2697,
               "lyric_per": 0.1919,
-              "note": "Relicensed Apache-2.0 -> MIT-NC (L20)"
+              "note": "Relicensed Apache-2.0 -> MIT-NC (L20)",
+              "sampling_budget": "single (1 draw)"
             }
           ]
         },
@@ -2624,46 +2993,69 @@
     "streaming_stt_usd_per_min": [
       {
         "provider_model": "Rime STT",
-        "usd_per_min": 0.002
+        "usd_per_min": 0.002,
+        "billing_basis": "audio_duration"
       },
       {
         "provider_model": "AssemblyAI Universal-Streaming",
-        "usd_per_min": 0.0025
+        "usd_per_min": 0.0025,
+        "billing_basis": "ws_connection_duration",
+        "note": "Billed on WebSocket connection duration"
       },
       {
-        "provider_model": "Mistral Voxtral Mini Transcribe 3 (Batch)",
-        "usd_per_min_low": 0.003,
-        "usd_per_min_high": 0.0035,
-        "note": "EU-hosted, 50+ langs"
+        "provider_model": "Mistral Voxtral Mini Transcribe 3.1 (Batch)",
+        "usd_per_min": 0.0035,
+        "billing_basis": "audio_duration",
+        "note": "Released 2026-12-21; supersedes Voxtral 3 ($0.003-$0.0035/min); EU-hosted"
       },
       {
         "provider_model": "ElevenLabs Scribe v3 (incl. Live Medical)",
         "usd_per_min_low": 0.0033,
         "usd_per_min_high": 0.0063,
+        "billing_basis": "audio_duration",
         "note": "$0.20-$0.38/audio hr, 90+ langs"
       },
       {
-        "provider_model": "Mistral Voxtral Small Transcribe 3 (Batch)",
-        "usd_per_min": 0.004
+        "provider_model": "Mistral Voxtral Small Transcribe 3.1 (Batch)",
+        "usd_per_min": 0.004,
+        "billing_basis": "audio_duration",
+        "note": "Released 2026-12-21"
+      },
+      {
+        "provider_model": "OpenAI gpt-transcribe",
+        "usd_per_min": 0.0045,
+        "billing_basis": "audio_duration",
+        "note": "Replacement for whisper-1 / gpt-4o-transcribe (retiring 2027-02-26)"
       },
       {
         "provider_model": "Deepgram Nova-3 (Streaming PAYG)",
         "usd_per_min_low": 0.0048,
-        "usd_per_min_high": 0.0077
+        "usd_per_min_high": 0.0077,
+        "billing_basis": "audio_duration"
       },
       {
         "provider_model": "Deepgram Flux (EN STT + EOT)",
         "usd_per_min_low": 0.0065,
-        "usd_per_min_high": 0.0077
+        "usd_per_min_high": 0.0077,
+        "billing_basis": "audio_duration"
       },
       {
-        "provider_model": "AssemblyAI Universal-3.6 Pro Realtime",
-        "usd_per_min": 0.0075
+        "provider_model": "AssemblyAI STT-3.7-Realtime",
+        "usd_per_min": 0.0075,
+        "billing_basis": "ws_connection_duration",
+        "note": "Supersedes Universal-3.6 Pro Realtime; billed by WebSocket connection duration (incl. silence), NOT active speech duration"
       },
       {
-        "provider_model": "Mistral Voxtral Realtime Transcribe 3",
+        "provider_model": "Mistral Voxtral Realtime Transcribe 3.1",
         "usd_per_min": 0.008,
-        "note": "Causal encoder + built-in semantic VAD/EOT"
+        "billing_basis": "audio_duration",
+        "note": "Released 2026-12-21; causal encoder (<500 ms) + built-in semantic VAD/EOT"
+      },
+      {
+        "provider_model": "OpenAI gpt-live-transcribe",
+        "usd_per_min": 0.017,
+        "billing_basis": "audio_duration",
+        "note": "Low-latency streaming transcription API"
       }
     ],
     "streaming_tts_rates": [
@@ -2671,63 +3063,115 @@
         "provider_model": "Google Gemini 3.8 Flash-Lite TTS",
         "usd_per_1m_audio_out": 6.0,
         "usd_per_1m_audio_out_2027": 12.0,
+        "est_usd_per_call_min_low": 0.0043,
+        "est_usd_per_call_min_high": 0.0055,
+        "est_usd_per_call_min_2027_low": 0.0086,
+        "est_usd_per_call_min_2027_high": 0.011,
         "languages": 101,
-        "note": "$6/1M thru 2026-12-31, $12/1M from 2027-01-01"
+        "billing_basis": "audio_output_tokens",
+        "note": "$6/1M thru 2026-12-31, doubles to $12/1M from 2027-01-01; call-min est. follows reference_workload (720-922 audio out tok/call-min)"
       },
       {
         "provider_model": "Google Gemini 3.8 Flash TTS",
         "usd_per_1m_audio_out": 9.0,
         "usd_per_1m_audio_out_2027": 18.0,
+        "est_usd_per_call_min_low": 0.0065,
+        "est_usd_per_call_min_high": 0.0083,
+        "est_usd_per_call_min_2027_low": 0.013,
+        "est_usd_per_call_min_2027_high": 0.0166,
         "languages": 130,
-        "note": "$9/1M thru 2026-12-31, $18/1M from 2027-01-01; supersedes 2.5 Flash Preview TTS"
+        "billing_basis": "audio_output_tokens",
+        "note": "$9/1M thru 2026-12-31, doubles to $18/1M from 2027-01-01; supersedes 2.5 Flash Preview TTS"
       },
       {
-        "provider_model": "Mistral Voxtral Mini TTS 3",
-        "usd_per_1k_chars_low": 0.013,
-        "usd_per_1k_chars_high": 0.0143,
+        "provider_model": "Inworld Realtime TTS-2",
+        "usd_per_1k_chars_low": 0.005,
+        "usd_per_1k_chars_high": 0.01,
+        "est_usd_per_call_min_low": 0.002,
+        "est_usd_per_call_min_high": 0.0041,
+        "billing_basis": "input_characters",
+        "note": "Mini $5/1M chars ($0.005/1k) to Max $10/1M chars ($0.010/1k); reference_workload 408 chars/call-min"
+      },
+      {
+        "provider_model": "Mistral Voxtral Mini TTS 3.1",
+        "usd_per_1k_chars": 0.013,
+        "est_usd_per_call_min": 0.0053,
         "ttfa_ms": 90,
-        "languages": 35,
-        "note": "$13.00-$14.30/1M chars"
+        "languages": 39,
+        "voices": 43,
+        "billing_basis": "input_characters",
+        "note": "Released 2026-12-21; unified $13.00/1M chars (supersedes Voxtral 3 $13-$14.30); AA Voice Arena #4"
       },
       {
         "provider_model": "Deepgram Aura-2",
         "usd_per_1k_chars": 0.03,
-        "est_usd_per_call_min": 0.0122
+        "est_usd_per_call_min": 0.0122,
+        "billing_basis": "input_characters"
       },
       {
         "provider_model": "Cartesia Sonic-3.6",
         "usd_per_1k_chars_low": 0.037,
         "usd_per_1k_chars_high": 0.05,
         "est_usd_per_call_min_low": 0.0151,
-        "est_usd_per_call_min_high": 0.0204
+        "est_usd_per_call_min_high": 0.0204,
+        "billing_basis": "input_characters"
       },
       {
         "provider_model": "ElevenLabs Flash/Turbo v2.5/v4",
         "usd_per_1k_chars": 0.04,
         "est_usd_per_call_min": 0.0163,
-        "ttfa_ms": 100
+        "ttfa_ms": 100,
+        "billing_basis": "input_characters"
       },
       {
-        "provider_model": "MiniMax Speech 2.5 / 2.6 Turbo",
+        "provider_model": "MiniMax Speech 2.8 Turbo / HD",
         "usd_per_1k_chars": 0.06,
+        "usd_per_1k_chars_hd": 0.1,
+        "est_usd_per_call_min": 0.0245,
+        "est_usd_per_call_min_hd": 0.0408,
         "languages": 40,
-        "note": "$60/1M chars Turbo; $100/1M chars HD ($0.10/1k)"
+        "billing_basis": "input_characters",
+        "note": "Upgraded from Speech 2.5/2.6 to 2.8; $60/1M chars Turbo ($0.0245/call-min), $100/1M chars HD ($0.0408/call-min)"
       },
       {
         "provider_model": "ElevenLabs Standard (v4/v3)",
         "usd_per_1k_chars": 0.08,
         "est_usd_per_call_min": 0.0326,
-        "languages": 90
+        "languages": 90,
+        "billing_basis": "input_characters"
       },
       {
         "provider_model": "Google Gemini 2.5 Flash Preview TTS (Legacy)",
         "usd_per_1m_audio_out": 10.0,
         "est_usd_per_call_min_low": 0.0072,
         "est_usd_per_call_min_high": 0.0092,
+        "billing_basis": "audio_output_tokens",
         "note": "Superseded by Gemini 3.8 Flash / Flash-Lite TTS"
       }
     ],
     "native_s2s_apis": [
+      {
+        "provider_model": "Meta Muse Realtime Voice (muse-realtime-voice-1.0)",
+        "usd_per_min": 0.02,
+        "billing_basis": "per_minute_session",
+        "note": "Launched 2026-12-17 (wss://api.meta.ai/v1/voice/realtime); native S2S foreground + async background delegation"
+      },
+      {
+        "provider_model": "Google gemini-live-1",
+        "context_caching": true,
+        "implicit_cache_discount_pct": 95,
+        "video_1fps_usd_per_min": 0.015,
+        "billing_basis": "token_with_95pct_implicit_cache",
+        "note": "Launched 2026-12-16 GA production default on Live Interactions v1beta (WebRTC/WS); 95% implicit context caching + $0.015/min 1 FPS video, 70+ langs / 2,000+ voices"
+      },
+      {
+        "provider_model": "Google gemini-live-duplex-1",
+        "audio_only_usd_per_min": 0.09,
+        "audio_video_usd_per_min": 0.105,
+        "standby_usd_per_min": 0.02,
+        "billing_basis": "per_second_session_plus_thinking_tokens",
+        "note": "Launched 2026-12-16; native full-duplex audiovisual peer model ($0.09/min audio, $0.105/min AV, $0.02/min standby + background thinking tokens)"
+      },
       {
         "provider_model": "Google gemini-4-live",
         "approx_usd_per_min": 0.023,
@@ -2740,7 +3184,8 @@
         "video_usd_per_min": 0.002,
         "ttfa_s": 0.39,
         "context_caching": false,
-        "note": "Launched 2026-12-02; identical $3/$12 per 1M audio token rate as 3.8-live ($0.023 1-turn floor; $0.0423 10-turn uncompressed, ~$0.029 w/ tight sliding compression)"
+        "billing_basis": "token_no_cache",
+        "note": "Launched 2026-12-02 ($3/$12 per 1M audio tokens: $0.023 1-turn floor; $0.0423 10-turn uncompressed, ~$0.029 w/ tight sliding compression); superseded as GA default by gemini-live-1 (95% cache)"
       },
       {
         "provider_model": "Google gemini-3.8-live / extended-thinking",
@@ -2750,6 +3195,7 @@
         "text_out_usd_per_1m": 4.5,
         "context_caching": false,
         "est_10turn_usd_per_min": 0.0423,
+        "billing_basis": "token_no_cache",
         "note": "Standard mode supports BLOCKING & NON_BLOCKING + 3-tier scheduling; extended-thinking requires NON_BLOCKING (no scheduling) & interaction_status"
       },
       {
@@ -2760,7 +3206,20 @@
         "text_out_usd_per_1m": 2.75,
         "est_10turn_usd_per_min_low": 0.025,
         "est_10turn_usd_per_min_high": 0.042,
+        "billing_basis": "token_no_cache",
         "note": "Nova 2.5 Sonic (2026-10-05) expands context to 256K across 7 langs at identical rate"
+      },
+      {
+        "provider_model": "OpenAI gpt-live-1.2",
+        "audio_only_usd_per_min": 0.05,
+        "audio_video_usd_per_min": 0.07,
+        "standby_usd_per_min": 0.02,
+        "backend_llm_billed_separately": true,
+        "est_backend_cached_llm_usd_per_min": 0.008,
+        "est_10turn_audio_fullstack_cached_usd_per_min": 0.058,
+        "est_10turn_av_fullstack_cached_usd_per_min": 0.078,
+        "billing_basis": "per_second_session_plus_backend_tokens",
+        "note": "Launched 2026-12-18; native full-duplex audio ($0.05/min) + video/screen-share ($0.07/min) + $0.02/min standby; backend LLM tokens billed separately. Quip is consumer-only with no API."
       },
       {
         "provider_model": "OpenAI gpt-live-1.1",
@@ -2769,39 +3228,52 @@
         "backend_llm_billed_separately": true,
         "est_backend_cached_llm_usd_per_min": 0.008,
         "est_10turn_fullstack_cached_usd_per_min": 0.058,
-        "note": "Launched 2026-11-19; $0.05/min covers voice frontend only ($0.02/min WebRTC paused standby); delegated backend LLM tokens billed separately (~$0.058/min cached 10-turn all-in)"
+        "billing_basis": "per_session_minute_plus_backend_tokens",
+        "note": "Launched 2026-11-19; $0.05/min voice frontend ($0.02/min standby) + separately billed backend LLM (~$0.058/min cached 10-turn all-in)"
+      },
+      {
+        "provider_model": "ElevenLabs Eleven Realtime v1",
+        "usd_per_min_low": 0.08,
+        "usd_per_min_high": 0.1,
+        "billing_basis": "per_minute_session",
+        "note": "Native low-latency conversational audio API (tier-dependent rate; distinct from ElevenAgents managed platform fees)"
       },
       {
         "provider_model": "xAI Grok Voice 3.0",
         "usd_per_min": 0.08,
-        "note": "Direct API $0.08/min (+10% US regional surcharge); OpenAI-Realtime WebSocket + ZDR"
+        "text_injection_usd_per_msg": 0.004,
+        "billing_basis": "per_minute_session_plus_text_msg",
+        "note": "Direct API $0.08/min + $0.004/message for text injection (+10% US regional surcharge); OpenAI-Realtime WebSocket + ZDR; distinct from deprecated grok-voice-think-fast-1.0"
       },
       {
-        "provider_model": "Mistral Voxtral 3 Voice Agent Stack",
+        "provider_model": "Mistral Voxtral 3.1 Voice Agent Stack",
         "usd_per_min_up_to": 0.08,
-        "note": "Full EU-hosted WebRTC/SIP voice agent stack"
+        "billing_basis": "component_or_managed_stack",
+        "note": "Updated 2026-12-21; full EU-hosted WebRTC/SIP voice agent stack"
       },
       {
         "provider_model": "OpenAI gpt-realtime-2.1 (Cached)",
         "audio_in_usd_per_1m": 32.0,
         "cached_audio_in_usd_per_1m": 0.4,
         "audio_out_usd_per_1m": 64.0,
-        "est_10turn_usd_per_min_low": 0.0431,
-        "est_10turn_usd_per_min_high": 0.11
+        "est_10turn_usd_per_min": 0.0431,
+        "billing_basis": "token_with_prefix_cache",
+        "note": "Exact 10-turn 5-min reference_workload calculation ($0.0431/min); removed unsupported legacy upper bound ($0.11)"
       },
       {
         "provider_model": "OpenAI gpt-realtime-2.1 (Cache-Busted)",
-        "est_10turn_usd_per_min_low": 0.152,
-        "est_10turn_usd_per_min_high": 0.47,
-        "note": "Prefix mutation triggers O(N^2) uncached re-billing (3.5x-8x jump)"
+        "est_10turn_usd_per_min": 0.152,
+        "billing_basis": "token_uncached_quadratic",
+        "note": "Exact 10-turn 5-min reference_workload when prefix mutation breaks cache ($0.1520/min, 3.53x jump); removed unsupported legacy upper bound ($0.47)"
       },
       {
         "provider_model": "OpenAI gpt-realtime-2.1-mini (Cached)",
         "audio_in_usd_per_1m": 10.0,
         "cached_audio_in_usd_per_1m": 0.3,
         "audio_out_usd_per_1m": 20.0,
-        "est_10turn_usd_per_min_low": 0.0134,
-        "est_10turn_usd_per_min_high": 0.036
+        "est_10turn_usd_per_min": 0.0134,
+        "billing_basis": "token_with_prefix_cache",
+        "note": "Exact 10-turn 5-min reference_workload calculation ($0.0134/min); removed unsupported legacy upper bound ($0.036)"
       }
     ],
     "architecture_cost_comparison_usd_per_min": [
@@ -2834,10 +3306,56 @@
     "self_hosted_breakeven_monthly_minutes": {
       "assumed_mlops_fte_usd_per_month": 15000,
       "assumed_self_host_compute_transport_usd_per_min": 0.006,
-      "vs_flagship_realtime_0060": 278000,
-      "vs_standard_cascaded_or_gemini_0035": 517000,
-      "vs_budget_cascaded_0020": 1071000
-    }
+      "assumed_dual_h100_ha_floor_usd_per_month": 5110,
+      "primary_basis": "dual_h100_ha_floor (2x H100 x 730 h x $3.50/h = $5,110/mo HA floor; aligned with Ch10 §10.4.3)",
+      "vs_flagship_realtime_0060": 346915,
+      "vs_standard_cascaded_or_gemini_0035": 609981,
+      "vs_budget_cascaded_0020": 1119197,
+      "dual_h100_ha_floor": {
+        "vs_flagship_realtime_0060": 346915,
+        "vs_standard_cascaded_or_gemini_0035": 609981,
+        "vs_budget_cascaded_0020": 1119197
+      },
+      "h_ha_0_no_redundancy_floor": {
+        "vs_flagship_realtime_0060": 278000,
+        "vs_standard_cascaded_or_gemini_0035": 517000,
+        "vs_budget_cascaded_0020": 1071000
+      }
+    },
+    "orchestration_platforms": [
+      {
+        "platform": "LiveKit Cloud",
+        "pricing_model": "WebRTC participant-minute + SIP/Egress + optional hosted Agents compute",
+        "platform_overhead_usd_per_min_range": [
+          0.002,
+          0.01
+        ],
+        "billing_basis": "transport_and_compute_addon",
+        "note": "Bring-your-own STT/LLM/TTS or LiveKit Inference pass-through; lowest managed transport overhead for custom stacks"
+      },
+      {
+        "platform": "Vapi",
+        "pricing_model": "Platform orchestration fee ($0.05/min) + pass-through STT/LLM/TTS/telephony",
+        "platform_fee_usd_per_min": 0.05,
+        "all_in_est_usd_per_min_range": [
+          0.09,
+          0.2
+        ],
+        "billing_basis": "per_minute_orchestration_plus_passthrough",
+        "note": "Turnkey voice-agent control plane with built-in evals, telephony routing, and multi-vendor model switching"
+      },
+      {
+        "platform": "Retell AI",
+        "pricing_model": "Voice engine base ($0.07/min+) + selectable LLM/telephony add-ons",
+        "base_usd_per_min": 0.07,
+        "all_in_est_usd_per_min_range": [
+          0.07,
+          0.18
+        ],
+        "billing_basis": "per_minute_bundled_plus_llm_tier",
+        "note": "Managed telephony & low-latency turn-taking platform; total rate varies with selected LLM and SIP trunking"
+      }
+    ]
   },
   "four_layer_license_gotchas": [
     {
@@ -2874,7 +3392,7 @@
       "id": "L06",
       "project": "EnCodec / AudioCraft / MMAudio / FlowDec",
       "code": "MIT / CC-BY-NC-4.0",
-      "weight_or_dep_trap": "Pretrained weights are CC-BY-NC-4.0 (contrast AudioSeal relicensed full MIT)"
+      "weight_or_dep_trap": "EnCodec / AudioCraft / MMAudio pretrained weights are CC-BY-NC-4.0 (contrast AudioSeal relicensed full MIT); FlowDec repository and weights are primarily CC-BY-NC-4.0 (non-commercial throughout, not MIT code)"
     },
     {
       "id": "L07",
@@ -2886,7 +3404,7 @@
       "id": "L08",
       "project": "TEN-framework / TEN-VAD",
       "code": "Apache-2.0 + Restrictions",
-      "weight_or_dep_trap": "Non-OSI clauses prohibit end-user device deployment and competing with Agora; use silero-vad (MIT)"
+      "weight_or_dep_trap": "Distinguish ten-vad vs ten-framework: ten-vad adds non-OSI restrictions prohibiting end-user device deployment and competing with Agora (use silero-vad MIT or FireRedVAD Apache-2.0 instead), whereas ten-framework core is Apache-2.0 while bundled third-party extensions carry their own separate terms"
     },
     {
       "id": "L09",
@@ -2896,9 +3414,9 @@
     },
     {
       "id": "L10",
-      "project": "LTX-2 / Fish Speech / IndexTTS / Baichuan-Omni-1.5",
+      "project": "LTX-2.5 / Fish Speech (S2-Pro vs Drama 3) / IndexTTS / Baichuan-Omni-1.5",
       "code": "Apache-2.0 / Custom",
-      "weight_or_dep_trap": "Commercial revenue/DAU/anti-compete thresholds: LTX-2 <$10M ARR; Fish S2-Pro <$500k; IndexTTS Bilibili terms; Baichuan-Omni-1.5 <1M DAU + formal written application (NOT pure Apache-2.0!)"
+      "weight_or_dep_trap": "Strict license boundaries: LTX-2.5 (22B, 2026-08-11; LTX-2.x Community License rev. 2026-11-11) caps free commercial use at <$10M combined entity+affiliates annual revenue (code Apache-2.0); Fish Audio S2-Pro uses Fish Audio Research License with ZERO free commercial tier (do NOT cite <$500k for S2-Pro); Fish Drama 3, fish-speech code, and realtime1-mini use FACL v1.0/1.1 (<$500k combined annual revenue free commercial, strictly prohibiting Hosted Services); IndexTTS carries Bilibili terms; Baichuan-Omni-1.5 caps at <1M DAU + formal written application (NOT pure Apache-2.0)"
     },
     {
       "id": "L11",
@@ -2920,9 +3438,9 @@
     },
     {
       "id": "L14",
-      "project": "asvspoof5 / dynamic-superb / XY-Tokenizer / DeSTA2.5-Audio / SAKURA / HalluAudio / OmniVideoBench / Codec-SUPERB / SPARC",
+      "project": "asvspoof5 / dynamic-superb / DeSTA2.5-Audio / SAKURA / HalluAudio / OmniVideoBench / Codec-SUPERB / SPARC",
       "code": "No root LICENSE file",
-      "weight_or_dep_trap": "Missing root LICENSE defaults to all-rights-reserved + mixed per-dataset non-commercial terms"
+      "weight_or_dep_trap": "Missing root LICENSE defaults to all-rights-reserved + mixed per-dataset non-commercial terms. NOTE: XY-Tokenizer was removed from L14 after HTTP 200 verification—despite lacking a root LICENSE file (GitHub API returns null), its official README and HF model cards (fdugyt/XY_Tokenizer, OpenMOSS-Team/XY_Tokenizer_TTSD_V0) explicitly declare Apache-2.0 (enterprises should archive a dated snapshot)."
     },
     {
       "id": "L15",
@@ -2970,7 +3488,7 @@
       "id": "L22",
       "project": "SupertonicTTS / Supertonic-3 / KittenTTS 2 / NeuTTS / Pocket-TTS",
       "code": "MIT / Apache-2.0",
-      "weight_or_dep_trap": "Supertonic weights use BigScience Open RAIL-M; KittenTTS 2 weights use Stellon Labs Community License; NeuTTS splits Apache-2.0 (Air) vs NeuTTS Open License v1.0 (<$5M USD revenue cap on Nano/2E); Kyutai Pocket-TTS uses gated CC-BY-4.0"
+      "weight_or_dep_trap": "Supertonic weights use BigScience Open RAIL-M (upstream repo archived under supertone-oss-archive); KittenTTS 2 (1.6-bit ternary 1.7B) weights use Stellon Labs Community License (<$1M annual revenue free commercial cap); NeuTTS splits Apache-2.0 (Air) vs NeuTTS Open License v1.0 (<$5M USD revenue cap on Nano/2E); Kyutai Pocket-TTS uses gated CC-BY-4.0"
     },
     {
       "id": "L23",
@@ -2988,7 +3506,31 @@
       "id": "L25",
       "project": "Google HeAR / BirdNET / NatureLM-audio / NVIDIA Audio2Face-3D-SDK",
       "code": "Apache-2.0 / MIT",
-      "weight_or_dep_trap": "HeAR gated under HAI-DEF clinical terms; BirdNET 3.0+ is Apache-2.0+AUP whereas <=2.4 is CC-BY-NC-SA-4.0; NatureLM-audio is CC-BY-NC-SA-4.0 + Llama-3.1; Audio2Face-3D-SDK uses NVIDIA Open Model License with emotion-recognition compliance clause"
+      "weight_or_dep_trap": "HeAR gated under HAI-DEF clinical terms; BirdNET 3.0+ is Apache-2.0 + Acceptable Use Policy (AUP prohibiting surveillance / non-bioacoustic misuse) whereas <=2.4 is CC-BY-NC-SA-4.0; NatureLM-audio is CC-BY-NC-SA-4.0 + Llama-3.1; Audio2Face-3D-SDK uses NVIDIA Open Model License with emotion-recognition compliance clause; regulatory note: California SB 1000 (signed 2026-09-30) repealed SB 942's 1M MAU exemption threshold for AI provenance/watermarking disclosure."
+    },
+    {
+      "id": "L26",
+      "project": "MiniMax-Music3",
+      "code": "MiniMax Community License",
+      "weight_or_dep_trap": "Open-weighted 2026-08-13 (~11B hybrid); free commercial use capped at <$20M annual revenue under MiniMax Community License"
+    },
+    {
+      "id": "L27",
+      "project": "DiffRhythm 2",
+      "code": "Apache-2.0 + NC Dependency",
+      "weight_or_dep_trap": "Main code and checkpoints are Apache-2.0, but default style conditioning depends on non-commercial MuQ-MuLan-large weights; must replace or strip for commercial deployment"
+    },
+    {
+      "id": "L28",
+      "project": "DiariZen (2026 Weights)",
+      "code": "MIT / Apache-2.0 / CC-BY-NC-4.0",
+      "weight_or_dep_trap": "Code is permissive, but 2026 pretrained speaker diarization checkpoints are licensed CC-BY-NC-4.0 (non-commercial) due to upstream training data/backbone terms"
+    },
+    {
+      "id": "L29",
+      "project": "US/EU Audio AI Provenance & Biometrics (CA SB 1000 / IL BIPA SB 2979 / EU Art. 50)",
+      "code": "Statutory Compliance",
+      "weight_or_dep_trap": "CA SB 1000 (2026-09-30) abolished SB 942's 1M MAU threshold for synthetic audio disclosure/watermarking; IL BIPA SB 2979 amended damages to per-person single accrual; EU AI Act Art. 50 implementation guidelines issued 2026-07-20 alongside C2PA 2.5 (2026-10) and FCC TCPA 10-business-day revocation (effective 2025-04-11)"
     }
   ]
 }

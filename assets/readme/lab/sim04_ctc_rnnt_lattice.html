@@ -1,0 +1,2938 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sim-04 · CTC 路径折叠与 RNN-T / TDT 二维格点动态规划实验室</title>
+<style>
+/* ==========================================================================
+   Sim-04 · Standalone Warm-Paper + Dark-Mode Theme
+   Compatible with site.css / lab_core.css CSS custom properties & ?embed=1
+   Zero CDN · 100% Offline Self-Contained
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  --bg: #F6F4EE;
+  --bg-panel: #FFFFFF;
+  --bg-soft: #FAF8F2;
+  --bg-stone: #EFEAE0;
+  --bg-inline-code: #EFEBE1;
+  --ink: #14191F;
+  --ink-2: #333E4A;
+  --ink-3: #56606C;
+  --line: #DBD5C7;
+  --line-strong: #B8B09E;
+
+  --vermilion: #C43724;
+  --vermilion-soft: #FCECE9;
+  --vermilion-border: #EABBB2;
+  --teal: #0C6B64;
+  --teal-soft: #E6F4F2;
+  --teal-border: #B2DBD5;
+  --cobalt: #1C4A86;
+  --cobalt-soft: #E9F0FA;
+  --cobalt-border: #BCCFE9;
+  --amber: #9E5207;
+  --amber-soft: #FCF2E2;
+  --amber-border: #ECCB99;
+  --plum: #603891;
+  --plum-soft: #F2ECFA;
+  --plum-border: #D2BDEA;
+
+  --panel: var(--bg-panel);
+  --panel-soft: var(--bg-soft);
+  --muted: var(--ink-3);
+  --accent: var(--cobalt);
+  --ok: var(--teal);
+
+  --svg-cell-empty: #F5F1E8;
+  --svg-grid-line: #D7D0C2;
+  --svg-edge: #9A9284;
+  --svg-node-bg: #FFFFFF;
+  --shadow-sm: 0 1px 3px rgba(20, 25, 31, 0.05);
+  --shadow-md: 0 6px 18px rgba(20, 25, 31, 0.06);
+
+  --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, ui-monospace, monospace;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101419;
+  --bg-panel: #171D25;
+  --bg-soft: #1C242E;
+  --bg-stone: #232C37;
+  --bg-inline-code: #232C37;
+  --ink: #EAE6DC;
+  --ink-2: #C8D1DC;
+  --ink-3: #93A1B2;
+  --line: #2A333E;
+  --line-strong: #414F60;
+
+  --vermilion: #F07A6A;
+  --vermilion-soft: rgba(240, 122, 106, 0.16);
+  --vermilion-border: rgba(240, 122, 106, 0.45);
+  --teal: #49B8AE;
+  --teal-soft: rgba(73, 184, 174, 0.16);
+  --teal-border: rgba(73, 184, 174, 0.42);
+  --cobalt: #79AEF2;
+  --cobalt-soft: rgba(121, 174, 242, 0.16);
+  --cobalt-border: rgba(121, 174, 242, 0.42);
+  --amber: #E9A64D;
+  --amber-soft: rgba(233, 166, 77, 0.16);
+  --amber-border: rgba(233, 166, 77, 0.42);
+  --plum: #B896EB;
+  --plum-soft: rgba(184, 150, 235, 0.16);
+  --plum-border: rgba(184, 150, 235, 0.42);
+
+  --svg-cell-empty: #1C242E;
+  --svg-grid-line: #313C4A;
+  --svg-edge: #6E7E91;
+  --svg-node-bg: #171D25;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.48);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.62;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+main.sim-shell {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 1.15rem 1.35rem 2.2rem;
+}
+
+html.is-embed main.sim-shell, html.lab-embed main.sim-shell {
+  max-width: 100%;
+  padding: 0.7rem 0.9rem 1.1rem;
+}
+
+/* Top Navigation (hidden in ?embed=1) */
+.top-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.9rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.95rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+html.is-embed .top-nav, html.lab-embed .top-nav { display: none; }
+
+.top-nav-links, .top-nav-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.75rem;
+}
+
+.top-nav a {
+  color: var(--cobalt);
+  text-decoration: none;
+  font-weight: 620;
+}
+.top-nav a:hover { text-decoration: underline; }
+.top-nav a.back-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.72rem;
+  border-radius: 999px;
+  background: var(--bg-panel);
+  border: 1px solid var(--line-strong);
+  color: var(--cobalt);
+  text-decoration: none;
+}
+.top-nav a.back-pill:hover {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: #fff;
+}
+
+/* Header & Tier A Badge */
+.sim-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem 1rem;
+  margin-bottom: 0.95rem;
+}
+.sim-header-main { flex: 1 1 560px; min-width: 0; }
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.35rem;
+}
+.tier-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.2rem 0.64rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  background: var(--teal-soft);
+  color: var(--teal);
+  border: 1px solid var(--teal-border);
+  font-family: var(--font-mono);
+}
+.chapter-tag {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--vermilion);
+  letter-spacing: 0.04em;
+}
+
+h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.38rem, 2.5vw, 1.88rem);
+  line-height: 1.24;
+  margin: 0.15rem 0 0.38rem;
+  color: var(--ink);
+}
+html.is-embed h1, html.lab-embed h1 { font-size: 1.28rem; }
+
+.lead {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 0.91rem;
+}
+html.is-embed .lead, html.lab-embed .lead { font-size: 0.85rem; }
+
+.embed-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* Buttons */
+button {
+  min-height: 34px;
+  padding: 0.32rem 0.74rem;
+  border-radius: 0.38rem;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-soft);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 620;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+button:hover {
+  border-color: var(--cobalt);
+  color: var(--cobalt);
+}
+button[aria-pressed="true"], button.active {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: #fff;
+}
+button.btn-teal[aria-pressed="true"], button.btn-teal.active {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #fff;
+}
+button.btn-warn {
+  background: var(--vermilion-soft);
+  border-color: var(--vermilion-border);
+  color: var(--vermilion);
+}
+button.btn-warn:hover, button.btn-warn[aria-pressed="true"] {
+  background: var(--vermilion);
+  border-color: var(--vermilion);
+  color: #fff;
+}
+button.btn-ghost {
+  background: var(--bg-panel);
+  color: var(--ink-2);
+}
+
+/* Primary Module Tabs */
+.module-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.95rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.65rem;
+}
+.module-tab {
+  min-height: 40px;
+  padding: 0.42rem 0.95rem;
+  border-radius: 0.45rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  background: var(--bg-panel);
+  border: 1px solid var(--line-strong);
+  color: var(--ink-2);
+}
+.module-tab[aria-selected="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.tab-panel[hidden] { display: none; }
+
+/* Cards & Grid */
+.layout-split {
+  display: grid;
+  grid-template-columns: minmax(290px, 370px) minmax(0, 1fr);
+  gap: 0.95rem;
+  align-items: start;
+}
+
+.panel-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-top: 2.5px solid var(--ink-2);
+  border-radius: 0.5rem;
+  padding: 0.95rem 1.05rem;
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+.panel-card.accent-teal { border-top-color: var(--teal); }
+.panel-card.accent-cobalt { border-top-color: var(--cobalt); }
+.panel-card.accent-vermilion { border-top-color: var(--vermilion); }
+
+.panel-title {
+  font-size: 0.96rem;
+  font-weight: 740;
+  margin: 0 0 0.55rem;
+  color: var(--ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.panel-sub {
+  font-size: 0.83rem;
+  color: var(--ink-3);
+  margin: 0 0 0.65rem;
+}
+
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.65rem;
+}
+
+.ctrl-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.83rem;
+  font-weight: 650;
+  color: var(--ink-2);
+  margin: 0.55rem 0 0.22rem;
+}
+.ctrl-val {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--cobalt);
+  font-weight: 700;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--cobalt);
+  cursor: pointer;
+  margin: 0.1rem 0 0.3rem;
+}
+
+/* Interactive CTC Path Editor */
+.path-editor {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 0.44rem;
+  padding: 0.68rem 0.75rem;
+  margin: 0.65rem 0;
+}
+.path-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.45rem 0 0.55rem;
+}
+.frame-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.22rem;
+  min-width: 44px;
+  padding: 0.34rem 0.42rem;
+  border-radius: 0.38rem;
+  border: 1.5px solid var(--line-strong);
+  background: var(--bg-panel);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  cursor: pointer;
+}
+.frame-slot:hover {
+  border-color: var(--cobalt);
+  background: var(--cobalt-soft);
+}
+.frame-slot.is-blank {
+  border-style: dashed;
+  color: var(--ink-3);
+}
+.frame-slot.is-char {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+.frame-slot .slot-t {
+  font-size: 0.68rem;
+  color: var(--ink-3);
+  line-height: 1;
+}
+.frame-slot .slot-sym {
+  font-size: 0.98rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.collapse-result {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  margin-top: 0.45rem;
+}
+.collapse-pill {
+  padding: 0.46rem 0.6rem;
+  border-radius: 0.38rem;
+  font-size: 0.81rem;
+  border: 1px solid var(--line);
+  background: var(--bg-panel);
+}
+.collapse-pill.ok {
+  background: var(--teal-soft);
+  border-color: var(--teal-border);
+}
+.collapse-pill.bad {
+  background: var(--vermilion-soft);
+  border-color: var(--vermilion-border);
+}
+.collapse-pill .cp-k {
+  display: block;
+  font-size: 0.73rem;
+  color: var(--ink-3);
+}
+.collapse-pill .cp-v {
+  display: block;
+  font-family: var(--font-mono);
+  font-weight: 750;
+  font-size: 0.92rem;
+  color: var(--ink);
+  margin-top: 0.1rem;
+}
+
+/* KPI Metric Strip */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin-bottom: 0.78rem;
+}
+.kpi-card {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 0.42rem;
+  padding: 0.55rem 0.68rem;
+  min-width: 0;
+}
+.kpi-card.kpi-teal { background: var(--teal-soft); border-color: var(--teal-border); }
+.kpi-card.kpi-warn { background: var(--vermilion-soft); border-color: var(--vermilion-border); }
+.kpi-card.kpi-cobalt { background: var(--cobalt-soft); border-color: var(--cobalt-border); }
+.kpi-card.kpi-amber { background: var(--amber-soft); border-color: var(--amber-border); }
+
+.kpi-k {
+  font-size: 0.74rem;
+  color: var(--ink-3);
+  margin: 0;
+  line-height: 1.25;
+}
+.kpi-v {
+  font-family: var(--font-mono);
+  font-size: 1.04rem;
+  font-weight: 780;
+  color: var(--ink);
+  margin: 0.16rem 0 0.08rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kpi-d {
+  font-size: 0.73rem;
+  color: var(--ink-3);
+  margin: 0;
+  line-height: 1.3;
+}
+
+/* SVG Stage */
+.viz-box {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  padding: 0.6rem;
+  overflow-x: auto;
+  min-width: 0;
+}
+.viz-box svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.svg-cell-hit { cursor: pointer; }
+.svg-cell-hit:hover rect, .svg-cell-hit:hover circle {
+  stroke: var(--amber);
+  stroke-width: 2.4;
+}
+
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.95rem;
+  align-items: center;
+  font-size: 0.78rem;
+  color: var(--ink-2);
+  margin: 0.55rem 0 0.2rem;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+}
+.legend-swatch {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  display: inline-block;
+  border: 1px solid var(--line-strong);
+}
+.legend-line {
+  width: 18px;
+  height: 3px;
+  display: inline-block;
+  border-radius: 2px;
+}
+
+/* Inspector & Callout */
+.inspector-box {
+  margin-top: 0.72rem;
+  padding: 0.62rem 0.78rem;
+  border-radius: 0.42rem;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-left: 3.5px solid var(--cobalt);
+  font-size: 0.83rem;
+}
+.inspector-box.alert {
+  background: var(--vermilion-soft);
+  border-color: var(--vermilion-border);
+  border-left-color: var(--vermilion);
+}
+.inspector-box.ok {
+  background: var(--teal-soft);
+  border-color: var(--teal-border);
+  border-left-color: var(--teal);
+}
+.inspector-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.35rem 0.75rem;
+  margin-top: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.79rem;
+}
+
+/* Comparison Table */
+.compare-section {
+  margin-top: 0.95rem;
+}
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+table.cmp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+  background: var(--bg-panel);
+}
+table.cmp-table th, table.cmp-table td {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+table.cmp-table th {
+  background: var(--bg-stone);
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+table.cmp-table td code {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  background: var(--bg-inline-code);
+  padding: 0.05rem 0.28rem;
+  border-radius: 0.22rem;
+}
+
+details.math-disclosure {
+  margin-top: 0.78rem;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 0.42rem;
+  padding: 0.55rem 0.82rem;
+  font-size: 0.83rem;
+}
+details.math-disclosure summary {
+  cursor: pointer;
+  font-weight: 680;
+  color: var(--cobalt);
+}
+.formula-block {
+  font-family: var(--font-mono);
+  font-size: 0.79rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  padding: 0.55rem 0.7rem;
+  margin: 0.45rem 0;
+  overflow-x: auto;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.prob-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  margin-top: 0.45rem;
+}
+.prob-bar-row {
+  display: grid;
+  grid-template-columns: 3.4rem 1fr 4.4rem;
+  gap: 0.45rem;
+  align-items: center;
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+}
+.prob-track {
+  height: 0.58rem;
+  background: var(--bg-stone);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.prob-fill {
+  height: 100%;
+  background: var(--cobalt);
+  border-radius: 999px;
+}
+.prob-fill.is-blank { background: var(--ink-3); }
+.prob-fill.is-target { background: var(--teal); }
+
+.mono { font-family: var(--font-mono); }
+
+@media (max-width: 960px) {
+  .layout-split { grid-template-columns: 1fr; }
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .collapse-result { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<main class="sim-shell">
+  <nav id="topNav" class="top-nav" aria-label="课程导航">
+    <div class="top-nav-links">
+      <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
+      <a href="../../../site/04_asr-translation-speaker.html" data-site-page="04_asr-translation-speaker.html" data-i18n="backCh04">返回第 4 章正文 →</a>
+    </div>
+    <div class="top-nav-tools">
+      <button id="themeBtnTop" type="button" class="btn-ghost" data-toggle-theme aria-pressed="false">暗黑</button>
+      <button id="langBtn" type="button" class="btn-ghost" lang="en">English</button>
+      <button id="resetBtnTop" type="button" class="btn-ghost" data-reset-all data-i18n="btnReset">一键复位</button>
+    </div>
+  </nav>
+
+  <header class="sim-header">
+    <div class="sim-header-main">
+      <div class="badge-row">
+        <span id="tierBadge" class="tier-badge" data-i18n="tierBadge">[Tier A · 真实动态规划核]</span>
+        <span class="chapter-tag" data-i18n="chapterTag">Ch 04 · Sim-04 · ASR 对齐与换能器微模拟器</span>
+      </div>
+      <h1 data-i18n="title">CTC 路径折叠与 RNN-T / TDT 二维格点动态规划</h1>
+      <p class="lead" data-i18n="lead">用浏览器本地精确对数域 DP（与教材 Python 真核 <code>ctc_forward_logprob</code> / <code>rnnt_forward_logprob</code> / <code>tdt_forward_logprob</code> 同口径）直击两个核心问题：为什么 CTC 必须插入空白符 ε，以及为什么 RNN-T 多出一维纵轴 u 就能打破条件独立与 U ≤ T 锁死。</p>
+    </div>
+    <div class="embed-tools" id="embedTools">
+      <button id="themeBtnEmbed" type="button" class="btn-ghost" data-toggle-theme aria-pressed="false">暗黑</button>
+      <button id="resetBtnEmbed" type="button" class="btn-ghost" data-reset-all data-i18n="btnReset">一键复位</button>
+    </div>
+  </header>
+
+  <div class="module-tabs" role="tablist" aria-label="模拟器模块切换">
+    <button id="tab-ctc" type="button" class="module-tab" role="tab" aria-selected="true" aria-controls="panel-ctc" data-tab="ctc" data-i18n="tabCtc">模块 A · CTC 路径折叠与前向-后向对数 DP</button>
+    <button id="tab-rnnt" type="button" class="module-tab" role="tab" aria-selected="false" aria-controls="panel-rnnt" data-tab="rnnt" data-i18n="tabRnnt">模块 B · RNN-T / TDT 二维 (t, u) 格点 DP</button>
+  </div>
+
+  <!-- ===================== MODULE A: CTC ===================== -->
+  <section id="panel-ctc" class="tab-panel" role="tabpanel" aria-labelledby="tab-ctc">
+    <div class="layout-split">
+      <div class="panel-card accent-teal">
+        <h2 class="panel-title" data-i18n="ctcCtrlTitle">01 / 选择目标词、编辑帧路径与调节尖峰</h2>
+        <p class="panel-sub" data-i18n="ctcCtrlSub">先选含双写字母的 SEE 或 BOOK，再点击下方任意帧槽位切换发射字符，实时验证空白 ε 的分隔作用。</p>
+
+        <div class="btn-group" role="group" aria-label="CTC preset words">
+          <button type="button" data-ctc-preset="see" aria-pressed="true" data-i18n="preSee">SEE（双写必插 ε）</button>
+          <button type="button" data-ctc-preset="cat" aria-pressed="false" data-i18n="preCat">CAT（3 字符对齐）</button>
+          <button type="button" data-ctc-preset="book" aria-pressed="false" data-i18n="preBook">BOOK（图 144 同款）</button>
+          <button type="button" data-ctc-preset="greedy2" aria-pressed="false" class="btn-warn" data-i18n="preGreedy2">2 帧贪心失配反例</button>
+        </div>
+
+        <div class="path-editor">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+            <strong style="font-size:0.84rem;" data-i18n="pathEditorTitle">帧级路径编辑（点击格子循环切换符号）</strong>
+            <span class="mono" style="font-size:0.77rem;color:var(--ink-3);" id="ctcTargetBadge">Target: SEE</span>
+          </div>
+          <div id="ctcPathSlots" class="path-slots" role="group" aria-label="Editable CTC path frames"></div>
+          <div id="ctcQuickPaths" class="btn-group" style="margin-bottom:0.35rem;"></div>
+          <div class="collapse-result">
+            <div id="ctcCorrectCollapseBox" class="collapse-pill ok">
+              <span class="cp-k" data-i18n="lblCorrectOrder">正确折叠 B(π)：先去相邻重复 → 再删 ε</span>
+              <span id="ctcCollapsedOut" class="cp-v">"SEE" ✓</span>
+            </div>
+            <div id="ctcWrongCollapseBox" class="collapse-pill">
+              <span class="cp-k" data-i18n="lblWrongOrder">错误顺序陷阱：先删 ε → 再去重</span>
+              <span id="ctcWrongCollapsedOut" class="cp-v">"SE" ✗</span>
+            </div>
+          </div>
+        </div>
+
+        <label class="ctrl-label" for="ctcBlankBias">
+          <span data-i18n="lblBlankBias">各帧空白 ε 尖峰置信度偏置</span>
+          <span id="ctcBlankBiasVal" class="ctrl-val">+0.20</span>
+        </label>
+        <input id="ctcBlankBias" type="range" min="-2.0" max="2.6" step="0.05" value="0.20">
+
+        <label class="ctrl-label" for="ctcSharpness">
+          <span data-i18n="lblSharpness">发射分布锐度（logit 缩放）</span>
+          <span id="ctcSharpnessVal" class="ctrl-val">1.00×</span>
+        </label>
+        <input id="ctcSharpness" type="range" min="0.3" max="2.4" step="0.05" value="1.00">
+
+        <div id="ctcInsightBox" class="inspector-box ok" aria-live="polite"></div>
+
+        <div id="ctcCellInspector" class="inspector-box" style="margin-top:0.55rem;">
+          <strong id="ctcCellTitle" data-i18n="ctcInspectDefault">点击右侧热力图任意 (t, s) 格点查看精确 α / β / γ</strong>
+          <div id="ctcCellMetrics" class="inspector-grid"></div>
+        </div>
+      </div>
+
+      <div class="panel-card accent-cobalt">
+        <h2 class="panel-title">
+          <span data-i18n="ctcVizTitle">02 / 真实 Forward-Backward 对数域 DP 格点与后验占用热力图 γ_t(s)</span>
+          <span id="ctcVerifyBadge" class="tier-badge">max|Σγ-1| = 0.00e+0</span>
+        </h2>
+
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-teal">
+            <p class="kpi-k" data-i18n="kCtcLoss">CTC Loss (-ln P)</p>
+            <p id="outCtcLoss" class="kpi-v">0.0000</p>
+            <p id="outCtcLogP" class="kpi-d">ln P = 0.0000</p>
+          </div>
+          <div class="kpi-card kpi-cobalt">
+            <p class="kpi-k" data-i18n="kCtcTotalP">全部合法路径总概率 P(y|x)</p>
+            <p id="outCtcTotalP" class="kpi-v">0.0000</p>
+            <p id="outCtcGap" class="kpi-d">相对贪心差值</p>
+          </div>
+          <div class="kpi-card kpi-amber">
+            <p class="kpi-k" data-i18n="kCtcGreedy">贪心路径 B(argmax)</p>
+            <p id="outCtcGreedy" class="kpi-v">SEE</p>
+            <p id="outCtcGreedyP" class="kpi-d">单路径 P = 0.0000</p>
+          </div>
+          <div class="kpi-card">
+            <p class="kpi-k" data-i18n="kCtcManual">当前手工路径概率</p>
+            <p id="outCtcManualP" class="kpi-v">0.0000</p>
+            <p id="outCtcManualShare" class="kpi-d">占合法总概率 0.0%</p>
+          </div>
+        </div>
+
+        <div class="viz-box">
+          <svg id="ctcSvg" viewBox="0 0 740 370" role="img" aria-label="CTC Forward-Backward lattice heatmap"></svg>
+        </div>
+
+        <div class="legend-row">
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--teal);"></span><span data-i18n="legGamma">热力深度 = 真实后验占据 γ_t(s)</span></span>
+          <span class="legend-item"><span class="legend-line" style="background:var(--cobalt);"></span><span data-i18n="legVit">Viterbi 最优合法路径</span></span>
+          <span class="legend-item"><span class="legend-line" style="background:var(--amber);border-top:2px dashed var(--amber);"></span><span data-i18n="legManual">手工编辑路径 π</span></span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--vermilion-soft);border-color:var(--vermilion);"></span><span data-i18n="legForbid">红叉 = 禁止跨 ε 直连重复字母</span></span>
+        </div>
+
+        <div id="ctcFrameDistBox" style="margin-top:0.65rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.81rem;color:var(--ink-2);">
+            <strong id="ctcFrameDistTitle">选中帧的 Softmax 发射分布 P(k | h_t)</strong>
+            <span id="ctcFrameDistMeta" class="mono" style="color:var(--ink-3);"></span>
+          </div>
+          <div id="ctcFrameDistBars" class="prob-bars"></div>
+        </div>
+
+        <details class="math-disclosure">
+          <summary data-i18n="ctcMathSum">展开查看本核精确递推公式（与 ch00/math_foundations.py 及第 4 章式 4-1 一致）</summary>
+          <div class="formula-block" id="ctcMathBody">扩展标签 y' = [ε, y_0, ε, y_1, ..., y_{U-1}, ε] (长度 S = 2U + 1, blank = 0)
+前向: α_t(s) = log P(y'_s | h_t) + logsumexp(α_{t-1}(r)),  r ∈ N(s)
+      N(s) = {s, s-1, s-2} 当 s≥2 且 y'_s ≠ ε 且 y'_s ≠ y'_{s-2}；否则 {s, s-1}
+后向: β_t(s) = logsumexp(β_{t+1}(r) + log P(y'_r | h_{t+1}))  (不含当前帧发射，与第 5 章式 5-23 一致)
+后验: γ_t(s) = exp(α_t(s) + β_t(s) - ln P_CTC(y|x)),  逐帧严格满足 Σ_s γ_t(s) = 1</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== MODULE B: RNN-T / TDT ===================== -->
+  <section id="panel-rnnt" class="tab-panel" role="tabpanel" aria-labelledby="tab-rnnt" hidden>
+    <div class="layout-split">
+      <div class="panel-card accent-vermilion">
+        <h2 class="panel-title" data-i18n="rnntCtrlTitle">01 / 选择二维格点场景、TDT 跳步与历史依赖</h2>
+        <p class="panel-sub" data-i18n="rnntCtrlSub">横轴 t 为输入声学帧，纵轴 u 为已发射文本前缀。向右箭头发射空白跳帧（Δt=1），向上箭头发射非空词元（Δu=1，不消耗帧！）。</p>
+
+        <div class="btn-group" role="group" aria-label="RNN-T scenarios">
+          <button type="button" data-rnnt-preset="see6x3" aria-pressed="true" data-i18n="rPreSee">标准对齐 (T=6, U=3: SEE)</button>
+          <button type="button" data-rnnt-preset="fast_ugt" aria-pressed="false" class="btn-warn" data-i18n="rPreUgt">极速说话 U &gt; T (T=3, U=4)</button>
+          <button type="button" data-rnnt-preset="toy2x1" aria-pressed="false" data-i18n="rPreToy">教材手算 (T=2, U=1: P=0.496)</button>
+          <button type="button" data-rnnt-preset="tdt8x3" aria-pressed="false" data-i18n="rPreTdt">长元音跳帧 (T=8, U=3)</button>
+        </div>
+
+        <div style="margin:0.55rem 0 0.3rem;font-size:0.83rem;font-weight:650;color:var(--ink-2);" data-i18n="lblDecoderMode">解码格点模式（标准 RNN-T vs TDT 跨帧跳步）：</div>
+        <div class="btn-group" role="group" aria-label="RNN-T vs TDT mode">
+          <button type="button" data-tdt-mode="rnnt" aria-pressed="true" class="btn-teal" data-i18n="mRnnt">标准 RNN-T (Δt∈{0,1})</button>
+          <button type="button" data-tdt-mode="tdt2" aria-pressed="false" class="btn-teal" data-i18n="mTdt2">TDT 跳步 (Δt∈{1,2})</button>
+          <button type="button" data-tdt-mode="tdt4" aria-pressed="false" class="btn-teal" data-i18n="mTdt4">TDT 跨帧 (Δt∈{1,2,4})</button>
+        </div>
+
+        <label class="ctrl-label" for="rnntBlankBias">
+          <span data-i18n="lblRnntBlank">空白换帧倾向（控制向右 vs 向上转移）</span>
+          <span id="rnntBlankBiasVal" class="ctrl-val">+0.00</span>
+        </label>
+        <input id="rnntBlankBias" type="range" min="-1.8" max="1.8" step="0.05" value="0.00">
+
+        <label class="ctrl-label" for="rnntLmStrength">
+          <span data-i18n="lblLmStrength">预测网络历史依赖强度 λ_LM（2D 纵向耦合）</span>
+          <span id="rnntLmStrengthVal" class="ctrl-val">1.20</span>
+        </label>
+        <input id="rnntLmStrength" type="range" min="0.0" max="2.4" step="0.1" value="1.20">
+
+        <label class="ctrl-label" for="tdtSkipBias">
+          <span data-i18n="lblSkipBias">TDT 大步长偏好（开启 TDT 时生效）</span>
+          <span id="tdtSkipBiasVal" class="ctrl-val">+1.10</span>
+        </label>
+        <input id="tdtSkipBias" type="range" min="-1.0" max="2.5" step="0.1" value="1.10">
+
+        <div id="rnntInsightBox" class="inspector-box ok" aria-live="polite"></div>
+
+        <div id="rnntNodeInspector" class="inspector-box" style="margin-top:0.55rem;">
+          <strong id="rnntNodeTitle" data-i18n="rnntInspectDefault">点击右侧二维格点任意 (t, u) 节点查看前向概率与上文历史</strong>
+          <div id="rnntNodeMetrics" class="inspector-grid"></div>
+          <div id="rnntNodeDistBars" class="prob-bars"></div>
+        </div>
+      </div>
+
+      <div class="panel-card accent-cobalt">
+        <h2 class="panel-title">
+          <span data-i18n="rnntVizTitle">02 / 二维 (t, u) 格点前向动态规划与最优路径</span>
+          <span id="rnntPathCountBadge" class="tier-badge">C(T+U-1, U) paths</span>
+        </h2>
+
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-teal">
+            <p class="kpi-k" data-i18n="kRnntLogP">前向总对数概率 ln P</p>
+            <p id="outRnntLogP" class="kpi-v">0.0000</p>
+            <p id="outRnntLoss" class="kpi-d">Loss = 0.0000</p>
+          </div>
+          <div class="kpi-card kpi-cobalt">
+            <p class="kpi-k" data-i18n="kRnntProb">总概率 P(y|x)</p>
+            <p id="outRnntProb" class="kpi-v">0.0000</p>
+            <p id="outRnntVitShare" class="kpi-d">最优路径占比</p>
+          </div>
+          <div class="kpi-card kpi-amber">
+            <p class="kpi-k" data-i18n="kRnntSteps">当前最优路径求值步数</p>
+            <p id="outRnntSteps" class="kpi-v">9 steps</p>
+            <p id="outRnntSpeedup" class="kpi-d">相对标准 RNN-T 1.00×</p>
+          </div>
+          <div class="kpi-card" id="rnntCtcCompareCard">
+            <p class="kpi-k" data-i18n="kRnntVsCtc">同条件下 CTC 可行性</p>
+            <p id="outRnntCtcStatus" class="kpi-v">可行 (U ≤ T)</p>
+            <p id="outRnntCtcNote" class="kpi-d">1D 条件独立</p>
+          </div>
+        </div>
+
+        <div class="viz-box">
+          <svg id="rnntSvg" viewBox="0 0 740 385" role="img" aria-label="2D RNN-T and TDT lattice dynamic programming graph"></svg>
+        </div>
+
+        <div class="legend-row">
+          <span class="legend-item"><span class="legend-line" style="background:var(--ink-3);"></span><span data-i18n="rLegRight">→ 发射空白 ε（Δt=1 跳帧）</span></span>
+          <span class="legend-item"><span class="legend-line" style="background:var(--cobalt);"></span><span data-i18n="rLegUp">↑ 发射非空词元 y_{u+1}（Δu=1）</span></span>
+          <span class="legend-item"><span class="legend-line" style="background:var(--teal);"></span><span data-i18n="rLegTdt">↗ TDT 跨帧跳步（Δt∈{1,2,4}）</span></span>
+          <span class="legend-item"><span class="legend-line" style="background:var(--vermilion);"></span><span data-i18n="rLegBest">高亮粗线 = 最优路径（Viterbi）</span></span>
+        </div>
+
+        <details class="math-disclosure">
+          <summary data-i18n="rnntMathSum">展开查看 RNN-T / TDT 精确递推公式（与 ch05/core/ctc_rnnt_beam.py 式 4-4 / 4-7 一致）</summary>
+          <div class="formula-block" id="rnntMathBody">标准 RNN-T (0-based t ∈ [0, T-1], u ∈ [0, U]):
+  α(0, 0) = 0 (对数域)
+  α(t, u) = logsumexp( α(t-1, u) + ln P(ε | t-1, u),  α(t, u-1) + ln P(y_u | t, u-1) )
+  ln P_RNNT(y | x) = α(T-1, U) + ln P(ε | T-1, U),   总路径数 = C(T + U - 1, U)
+
+TDT 因子化时长跳步 (d ∈ D, 吸收终帧 t = T):
+  P(v, d | t, u) = P_tok(v | t, u) · P_dur(d | t, u)
+  空白转移强制 d ≥ 1 (对 d ≥ 1 重归一化 P_dur^(ε))，推进 (t, u) → (t + d, u)
+  非空转移允许 d ≥ 0，推进 (t, u) → (t + d, u + 1)，末词 d ≥ 1 可直达吸收终帧 (T, U)
+  退化检验: D = {0, 1} 且非空仅 d=0、空白仅 d=1 时，TDT 与标准 RNN-T 精确重合（误差 0.0）</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== GEOMETRY COMPARISON ===================== -->
+  <section class="panel-card compare-section" aria-labelledby="cmp-heading">
+    <h2 id="cmp-heading" class="panel-title" data-i18n="cmpTitle">03 / CTC（1D 条件独立）vs RNN-T（2D 历史依赖）vs TDT（2D 跨帧跳步）几何本质对照</h2>
+    <div class="table-wrap">
+      <table class="cmp-table">
+        <thead>
+          <tr>
+            <th data-i18n="thDim">比较维度</th>
+            <th data-i18n="thCtc">CTC（1D 时间轴折叠）</th>
+            <th data-i18n="thRnnt">RNN-T（2D 声学×文本格点）</th>
+            <th data-i18n="thTdt">TDT（2D 词元与时长联合换能）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-i18n="rowSpaceK">格点几何维度</td>
+            <td data-i18n="rowSpaceCtc">一维帧序列 <code>t = 1..T</code>（扩展状态 <code>2U+1</code>），每帧仅吐 1 个符号</td>
+            <td data-i18n="rowSpaceRnnt">二维平面 <code>(t, u)</code>：向右 <code>Δt=1</code> 消耗帧，向上 <code>Δu=1</code> 吐字不消耗帧</td>
+            <td data-i18n="rowSpaceTdt">二维平面 + 离散跳帧弧 <code>Δt ∈ {0, 1, 2, 4}</code>（空白强制 <code>Δt ≥ 1</code>）</td>
+          </tr>
+          <tr>
+            <td data-i18n="rowIndepK">输出条件依赖</td>
+            <td data-i18n="rowIndepCtc"><strong>帧间条件独立</strong>：<code>P(π_t | h_t)</code> 看不到已吐出的前文，无内置语言模型</td>
+            <td data-i18n="rowIndepRnnt"><strong>严格 2D 历史依赖</strong>：联合网络融合声学 <code>h_t</code> 与预测网络上文 <code>g_u(y_1..y_u)</code></td>
+            <td data-i18n="rowIndepTdt">保持 RNN-T 完整历史依赖，额外解耦词元头 <code>P_tok</code> 与时长头 <code>P_dur</code></td>
+          </tr>
+          <tr>
+            <td data-i18n="rowBlankK">空白符 ε 的角色</td>
+            <td data-i18n="rowBlankCtc">既是占位符，又是<strong>双写重复字母的强制分隔符</strong>（<code>S E ε E → SEE</code>）</td>
+            <td data-i18n="rowBlankRnnt">纯粹的<strong>“换下一帧”控制动作</strong>（<code>t → t+1</code>），不靠 ε 区分重复字母</td>
+            <td data-i18n="rowBlankTdt">带步长的快进控制动作（<code>t → t+d, d ≥ 1</code>），一步跨越静音与长元音</td>
+          </tr>
+          <tr>
+            <td data-i18n="rowLenK">极速说话 <code>U &gt; T</code></td>
+            <td data-i18n="rowLenCtc"><strong>数学不可行</strong>（0 条合法路径；含重复字母时甚至需 <code>T ≥ U + 重复对数</code>）</td>
+            <td data-i18n="rowLenRnnt"><strong>原生可行</strong>（同一帧可多次向上发射，共 <code>C(T+U-1, U)</code> 条合法路径）</td>
+            <td data-i18n="rowLenTdt"><strong>原生可行</strong>（非空发射允许 <code>d = 0</code> 垂直推进）</td>
+          </tr>
+          <tr>
+            <td data-i18n="rowCostK">贪心解码联合求值步数</td>
+            <td data-i18n="rowCostCtc">仅需 <code>T</code> 次帧级投影（并行极快，但单路径贪心常输给前缀束边缘求和）</td>
+            <td data-i18n="rowCostRnnt">固定 <code>T + U</code> 次联合网络求值（大量空白步反复耗费算力）</td>
+            <td data-i18n="rowCostTdt">按跳过帧数锐减（例如教材 <code>T=100, U=16, D_max=4</code> 从 116 步降至 33 步，提速 3.52×）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- ===================== TIER A EXACT DP KERNEL ===================== -->
+<script id="sim-kernel">
+const Sim04Kernel = (function () {
+  "use strict";
+
+  const NEG_INF = -1e30;
+
+  function logAddExp(a, b) {
+    if (a <= NEG_INF / 2.0) return b;
+    if (b <= NEG_INF / 2.0) return a;
+    const m = a >= b ? a : b;
+    return m + Math.log(Math.exp(a - m) + Math.exp(b - m));
+  }
+
+  function logAddExpMany(vals) {
+    let m = NEG_INF;
+    let hasValid = false;
+    for (let i = 0; i < vals.length; i++) {
+      const v = vals[i];
+      if (Number.isFinite(v) && v > NEG_INF / 2.0) {
+        if (!hasValid || v > m) m = v;
+        hasValid = true;
+      }
+    }
+    if (!hasValid) return NEG_INF;
+    let s = 0.0;
+    for (let i = 0; i < vals.length; i++) {
+      const v = vals[i];
+      if (Number.isFinite(v) && v > NEG_INF / 2.0) {
+        s += Math.exp(v - m);
+      }
+    }
+    return m + Math.log(s);
+  }
+
+  function logSoftmaxRow(logits) {
+    let m = -Infinity;
+    for (let i = 0; i < logits.length; i++) {
+      if (logits[i] > m) m = logits[i];
+    }
+    let s = 0.0;
+    for (let i = 0; i < logits.length; i++) {
+      s += Math.exp(logits[i] - m);
+    }
+    const logZ = m + Math.log(s);
+    const out = new Array(logits.length);
+    for (let i = 0; i < logits.length; i++) {
+      out[i] = logits[i] - logZ;
+    }
+    return out;
+  }
+
+  function softmaxRow(logits) {
+    const lp = logSoftmaxRow(logits);
+    return lp.map(Math.exp);
+  }
+
+  // Exact CTC collapse B(pi): merge consecutive repeats, then remove blanks.
+  // Matches codes/chapters/ch05/core/ctc_rnnt_beam.py:ctc_collapse.
+  function ctcCollapse(path, blank = 0) {
+    const out = [];
+    let prev = null;
+    for (let i = 0; i < path.length; i++) {
+      const tok = path[i];
+      if (tok !== prev) {
+        if (tok !== blank) out.push(tok);
+        prev = tok;
+      }
+    }
+    return out;
+  }
+
+  // Wrong-order counterexample: drop blanks FIRST, then merge consecutive repeats.
+  function ctcWrongOrderCollapse(path, blank = 0) {
+    const noBlank = [];
+    for (let i = 0; i < path.length; i++) {
+      if (path[i] !== blank) noBlank.push(path[i]);
+    }
+    const out = [];
+    for (let i = 0; i < noBlank.length; i++) {
+      if (i === 0 || noBlank[i] !== noBlank[i - 1]) out.push(noBlank[i]);
+    }
+    return out;
+  }
+
+  // Minimum frames required for CTC to represent targets (U + number of adjacent equal pairs).
+  function ctcMinFrames(targets) {
+    if (targets.length === 0) return 0;
+    let need = targets.length;
+    for (let i = 1; i < targets.length; i++) {
+      if (targets[i] === targets[i - 1]) need += 1;
+    }
+    return need;
+  }
+
+  // Exact CTC Forward-Backward in log-space.
+  // Forward alpha matches codes/chapters/ch00/core/math_foundations.py:ctc_forward_logprob.
+  // Backward beta excludes current-frame emission (matches Ch05 Eq. 5-23), so gamma_t(s) = exp(alpha + beta - totalLogProb).
+  function ctcForwardBackward(logProbs, targets, blank = 0) {
+    const T = logProbs.length;
+    const V = logProbs[0].length;
+    const ext = [blank];
+    for (let i = 0; i < targets.length; i++) {
+      ext.push(targets[i], blank);
+    }
+    const S = ext.length;
+
+    const alpha = Array.from({ length: T }, () => new Array(S).fill(NEG_INF));
+    const vit = Array.from({ length: T }, () => new Array(S).fill(NEG_INF));
+    const back = Array.from({ length: T }, () => new Array(S).fill(-1));
+
+    alpha[0][0] = logProbs[0][ext[0]];
+    vit[0][0] = logProbs[0][ext[0]];
+    if (S > 1) {
+      alpha[0][1] = logProbs[0][ext[1]];
+      vit[0][1] = logProbs[0][ext[1]];
+    }
+
+    for (let t = 1; t < T; t++) {
+      for (let s = 0; s < S; s++) {
+        const cands = [alpha[t - 1][s]];
+        let bestPrev = s;
+        let bestVal = vit[t - 1][s];
+
+        if (s >= 1) {
+          cands.push(alpha[t - 1][s - 1]);
+          if (vit[t - 1][s - 1] > bestVal) {
+            bestVal = vit[t - 1][s - 1];
+            bestPrev = s - 1;
+          }
+        }
+        if (s >= 2 && ext[s] !== blank && ext[s] !== ext[s - 2]) {
+          cands.push(alpha[t - 1][s - 2]);
+          if (vit[t - 1][s - 2] > bestVal) {
+            bestVal = vit[t - 1][s - 2];
+            bestPrev = s - 2;
+          }
+        }
+        const emit = logProbs[t][ext[s]];
+        const sumPrev = logAddExpMany(cands);
+        alpha[t][s] = sumPrev > NEG_INF / 2.0 ? sumPrev + emit : NEG_INF;
+        if (bestVal > NEG_INF / 2.0) {
+          vit[t][s] = bestVal + emit;
+          back[t][s] = bestPrev;
+        }
+      }
+    }
+
+    const endVals = [alpha[T - 1][S - 1]];
+    if (S >= 2) endVals.push(alpha[T - 1][S - 2]);
+    const totalLogProb = logAddExpMany(endVals);
+    const feasible = totalLogProb > NEG_INF / 2.0;
+
+    // Exact backward recursion (excluding current frame emission)
+    const beta = Array.from({ length: T }, () => new Array(S).fill(NEG_INF));
+    beta[T - 1][S - 1] = 0.0;
+    if (S >= 2) beta[T - 1][S - 2] = 0.0;
+
+    for (let t = T - 2; t >= 0; t--) {
+      for (let s = 0; s < S; s++) {
+        const cands = [];
+        if (beta[t + 1][s] > NEG_INF / 2.0) {
+          cands.push(beta[t + 1][s] + logProbs[t + 1][ext[s]]);
+        }
+        if (s + 1 < S && beta[t + 1][s + 1] > NEG_INF / 2.0) {
+          cands.push(beta[t + 1][s + 1] + logProbs[t + 1][ext[s + 1]]);
+        }
+        if (s + 2 < S && ext[s + 2] !== blank && ext[s + 2] !== ext[s] && beta[t + 1][s + 2] > NEG_INF / 2.0) {
+          cands.push(beta[t + 1][s + 2] + logProbs[t + 1][ext[s + 2]]);
+        }
+        beta[t][s] = logAddExpMany(cands);
+      }
+    }
+
+    // Posterior occupancy gamma[t][s] and framewise symbol posteriors Q[t][k]
+    const gamma = Array.from({ length: T }, () => new Array(S).fill(0.0));
+    const symbolPosterior = Array.from({ length: T }, () => new Array(V).fill(0.0));
+    let maxRowSumErr = 0.0;
+
+    if (feasible) {
+      for (let t = 0; t < T; t++) {
+        let rowSum = 0.0;
+        for (let s = 0; s < S; s++) {
+          if (alpha[t][s] > NEG_INF / 2.0 && beta[t][s] > NEG_INF / 2.0) {
+            const g = Math.exp(alpha[t][s] + beta[t][s] - totalLogProb);
+            gamma[t][s] = g;
+            symbolPosterior[t][ext[s]] += g;
+            rowSum += g;
+          }
+        }
+        const err = Math.abs(rowSum - 1.0);
+        if (err > maxRowSumErr) maxRowSumErr = err;
+      }
+    }
+
+    // Backtrack Viterbi best legal alignment
+    let viterbiStates = [];
+    let viterbiLogProb = NEG_INF;
+    if (feasible) {
+      let endS = S - 1;
+      if (S >= 2 && vit[T - 1][S - 2] > vit[T - 1][S - 1]) endS = S - 2;
+      viterbiLogProb = vit[T - 1][endS];
+      if (viterbiLogProb > NEG_INF / 2.0) {
+        viterbiStates = new Array(T);
+        let cur = endS;
+        for (let t = T - 1; t >= 0; t--) {
+          viterbiStates[t] = cur;
+          cur = back[t][cur];
+        }
+      }
+    }
+
+    // Greedy decoding (argmax per frame)
+    const greedyRaw = new Array(T);
+    let greedyPathLogProb = 0.0;
+    for (let t = 0; t < T; t++) {
+      let bestK = 0;
+      let bestLp = logProbs[t][0];
+      for (let k = 1; k < V; k++) {
+        if (logProbs[t][k] > bestLp) {
+          bestLp = logProbs[t][k];
+          bestK = k;
+        }
+      }
+      greedyRaw[t] = bestK;
+      greedyPathLogProb += bestLp;
+    }
+    const greedyTokens = ctcCollapse(greedyRaw, blank);
+
+    return {
+      ext,
+      alpha,
+      beta,
+      gamma,
+      symbolPosterior,
+      totalLogProb,
+      totalProb: feasible ? Math.exp(totalLogProb) : 0.0,
+      ctcLoss: feasible ? -totalLogProb : null,
+      feasible,
+      maxRowSumErr,
+      viterbiStates,
+      viterbiLogProb,
+      viterbiProb: viterbiLogProb > NEG_INF / 2.0 ? Math.exp(viterbiLogProb) : 0.0,
+      greedyRaw,
+      greedyTokens,
+      greedyPathLogProb,
+      greedyPathProb: Math.exp(greedyPathLogProb)
+    };
+  }
+
+  // Exact 2D (t, u) RNN-T forward-backward + Viterbi in log space.
+  // Matches codes/chapters/ch05/core/ctc_rnnt_beam.py:rnnt_forward_logprob.
+  // logProbs shape: (T, U+1, V)
+  function rnntForwardBackward(logProbs, targets, blank = 0) {
+    const T = logProbs.length;
+    const U = targets.length;
+    const alpha = Array.from({ length: T }, () => new Array(U + 1).fill(NEG_INF));
+    const vit = Array.from({ length: T }, () => new Array(U + 1).fill(NEG_INF));
+    const prevMove = Array.from({ length: T }, () => new Array(U + 1).fill(null));
+
+    alpha[0][0] = 0.0;
+    vit[0][0] = 0.0;
+
+    for (let t = 0; t < T; t++) {
+      for (let u = 0; u <= U; u++) {
+        if (t === 0 && u === 0) continue;
+        const cands = [];
+        let bestV = NEG_INF;
+        let bestFrom = null;
+
+        if (t > 0) {
+          const fromLeft = alpha[t - 1][u] + logProbs[t - 1][u][blank];
+          cands.push(fromLeft);
+          const vLeft = vit[t - 1][u] + logProbs[t - 1][u][blank];
+          if (vLeft > bestV) {
+            bestV = vLeft;
+            bestFrom = { pt: t - 1, pu: u, type: "blank", d: 1 };
+          }
+        }
+        if (u > 0) {
+          const fromDown = alpha[t][u - 1] + logProbs[t][u - 1][targets[u - 1]];
+          cands.push(fromDown);
+          const vDown = vit[t][u - 1] + logProbs[t][u - 1][targets[u - 1]];
+          if (vDown > bestV) {
+            bestV = vDown;
+            bestFrom = { pt: t, pu: u - 1, type: "token", d: 0, tok: targets[u - 1] };
+          }
+        }
+        alpha[t][u] = logAddExpMany(cands);
+        vit[t][u] = bestV;
+        prevMove[t][u] = bestFrom;
+      }
+    }
+
+    const termBlankLp = logProbs[T - 1][U][blank];
+    const totalLogProb = alpha[T - 1][U] + termBlankLp;
+    const viterbiLogProb = vit[T - 1][U] + termBlankLp;
+
+    // Backward variable beta[t][u] = log P(complete from (t, u) to terminal)
+    const beta = Array.from({ length: T }, () => new Array(U + 1).fill(NEG_INF));
+    beta[T - 1][U] = termBlankLp;
+    for (let t = T - 1; t >= 0; t--) {
+      for (let u = U; u >= 0; u--) {
+        if (t === T - 1 && u === U) continue;
+        const cands = [];
+        if (t + 1 < T) {
+          cands.push(beta[t + 1][u] + logProbs[t][u][blank]);
+        }
+        if (u + 1 <= U) {
+          cands.push(beta[t][u + 1] + logProbs[t][u][targets[u]]);
+        }
+        beta[t][u] = logAddExpMany(cands);
+      }
+    }
+
+    const gamma = Array.from({ length: T }, () => new Array(U + 1).fill(0.0));
+    for (let t = 0; t < T; t++) {
+      for (let u = 0; u <= U; u++) {
+        if (alpha[t][u] > NEG_INF / 2.0 && beta[t][u] > NEG_INF / 2.0) {
+          gamma[t][u] = Math.exp(alpha[t][u] + beta[t][u] - totalLogProb);
+        }
+      }
+    }
+
+    // Reconstruct Viterbi path edges
+    const bestEdges = [];
+    let ct = T - 1;
+    let cu = U;
+    while (ct > 0 || cu > 0) {
+      const m = prevMove[ct][cu];
+      if (!m) break;
+      bestEdges.push({ fromT: m.pt, fromU: m.pu, toT: ct, toU: cu, type: m.type, d: m.d, tok: m.tok });
+      ct = m.pt;
+      cu = m.pu;
+    }
+    bestEdges.reverse();
+    bestEdges.push({ fromT: T - 1, fromU: U, toT: T, toU: U, type: "blank_end", d: 1 });
+
+    return {
+      alpha,
+      beta,
+      gamma,
+      totalLogProb,
+      totalProb: Math.exp(totalLogProb),
+      rnntLoss: -totalLogProb,
+      viterbiLogProb,
+      viterbiProb: Math.exp(viterbiLogProb),
+      bestEdges,
+      jointEvalsOnBestPath: bestEdges.length // Always T + U for standard RNN-T
+    };
+  }
+
+  // Exact 2D (t, u) TDT forward DP + Viterbi in log space.
+  // Matches codes/chapters/ch05/core/ctc_rnnt_beam.py:tdt_forward_logprob bit-for-bit.
+  function tdtForward(tokLogProbs, durLogProbs, targets, durations, blank = 0, blankDurLogProbs = null) {
+    const T = tokLogProbs.length;
+    const U = targets.length;
+    const D = durations.length;
+
+    const posDIndices = [];
+    for (let i = 0; i < D; i++) {
+      if (durations[i] >= 1) posDIndices.push(i);
+    }
+    if (posDIndices.length === 0) {
+      throw new Error("durations must include at least one positive skip d >= 1");
+    }
+
+    let bdlp;
+    if (blankDurLogProbs) {
+      bdlp = blankDurLogProbs;
+    } else {
+      bdlp = Array.from({ length: T }, () =>
+        Array.from({ length: U + 1 }, () => new Array(D).fill(NEG_INF))
+      );
+      for (let t = 0; t < T; t++) {
+        for (let u = 0; u <= U; u++) {
+          const vals = posDIndices.map(idx => durLogProbs[t][u][idx]);
+          const logZ = logAddExpMany(vals);
+          if (logZ > NEG_INF / 2.0) {
+            for (let j = 0; j < posDIndices.length; j++) {
+              const idx = posDIndices[j];
+              const v = durLogProbs[t][u][idx];
+              if (Number.isFinite(v) && v > NEG_INF / 2.0) {
+                bdlp[t][u][idx] = v - logZ;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // alpha[t][u] of shape (T+1, U+1), t == T is absorbing terminal frame
+    const alpha = Array.from({ length: T + 1 }, () => new Array(U + 1).fill(NEG_INF));
+    const vit = Array.from({ length: T + 1 }, () => new Array(U + 1).fill(NEG_INF));
+    const prevMove = Array.from({ length: T + 1 }, () => new Array(U + 1).fill(null));
+    alpha[0][0] = 0.0;
+    vit[0][0] = 0.0;
+
+    for (let t = 0; t < T; t++) {
+      for (let u = 0; u <= U; u++) {
+        const base = alpha[t][u];
+        const vBase = vit[t][u];
+        if (base <= NEG_INF / 2.0) continue;
+
+        // 1. Blank transition: d >= 1
+        const bLp = tokLogProbs[t][u][blank];
+        for (let j = 0; j < posDIndices.length; j++) {
+          const dIdx = posDIndices[j];
+          const dVal = durations[dIdx];
+          const tNext = t + dVal;
+          const bd = bdlp[t][u][dIdx];
+          if (tNext <= T && bd > NEG_INF / 2.0) {
+            const score = base + bLp + bd;
+            alpha[tNext][u] = logAddExp(alpha[tNext][u], score);
+            if (vBase > NEG_INF / 2.0) {
+              const vScore = vBase + bLp + bd;
+              if (vScore > vit[tNext][u]) {
+                vit[tNext][u] = vScore;
+                prevMove[tNext][u] = { pt: t, pu: u, type: tNext === T ? "blank_end" : "blank", d: dVal };
+              }
+            }
+          }
+        }
+
+        // 2. Non-blank transition: d >= 0
+        if (u < U) {
+          const yLp = tokLogProbs[t][u][targets[u]];
+          for (let dIdx = 0; dIdx < D; dIdx++) {
+            const dVal = durations[dIdx];
+            const tNext = t + dVal;
+            const validLand = (tNext < T) || (tNext === T && u + 1 === U && dVal >= 1);
+            const dl = durLogProbs[t][u][dIdx];
+            if (validLand && dl > NEG_INF / 2.0) {
+              const score = base + yLp + dl;
+              alpha[tNext][u + 1] = logAddExp(alpha[tNext][u + 1], score);
+              if (vBase > NEG_INF / 2.0) {
+                const vScore = vBase + yLp + dl;
+                if (vScore > vit[tNext][u + 1]) {
+                  vit[tNext][u + 1] = vScore;
+                  prevMove[tNext][u + 1] = { pt: t, pu: u, type: "token", d: dVal, tok: targets[u] };
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    const totalLogProb = alpha[T][U];
+    const viterbiLogProb = vit[T][U];
+    const bestEdges = [];
+    if (viterbiLogProb > NEG_INF / 2.0) {
+      let ct = T;
+      let cu = U;
+      let guard = 0;
+      while ((ct > 0 || cu > 0) && guard < (T + U + 5)) {
+        const m = prevMove[ct][cu];
+        if (!m) break;
+        bestEdges.push({ fromT: m.pt, fromU: m.pu, toT: ct, toU: cu, type: m.type, d: m.d, tok: m.tok });
+        ct = m.pt;
+        cu = m.pu;
+        guard += 1;
+      }
+      bestEdges.reverse();
+    }
+
+    return {
+      alpha,
+      totalLogProb,
+      totalProb: totalLogProb > NEG_INF / 2.0 ? Math.exp(totalLogProb) : 0.0,
+      tdtLoss: totalLogProb > NEG_INF / 2.0 ? -totalLogProb : null,
+      viterbiLogProb,
+      viterbiProb: viterbiLogProb > NEG_INF / 2.0 ? Math.exp(viterbiLogProb) : 0.0,
+      bestEdges,
+      jointEvalsOnBestPath: bestEdges.length
+    };
+  }
+
+  function comb(n, k) {
+    if (k < 0 || k > n) return 0;
+    if (k === 0 || k === n) return 1;
+    const kk = Math.min(k, n - k);
+    let res = 1;
+    for (let i = 1; i <= kk; i++) {
+      res = (res * (n - kk + i)) / i;
+    }
+    return Math.round(res);
+  }
+
+  return {
+    NEG_INF,
+    logAddExp,
+    logAddExpMany,
+    logSoftmaxRow,
+    softmaxRow,
+    ctcCollapse,
+    ctcWrongOrderCollapse,
+    ctcMinFrames,
+    ctcForwardBackward,
+    rnntForwardBackward,
+    tdtForward,
+    comb
+  };
+})();
+if (typeof window !== "undefined") {
+  window.Sim04Kernel = Sim04Kernel;
+}
+</script>
+
+<!-- ===================== INTERACTIVE UI CONTROLLER ===================== -->
+<script>
+(function () {
+  "use strict";
+
+  const K = window.Sim04Kernel;
+  const THEME_KEY = "omni_tutorial_theme";
+
+  function escHtml(s) {
+    return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, c =>
+      c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === '"' ? "&quot;" : "&#39;"
+    );
+  }
+
+  function fmtNum(x, digits = 4) {
+    if (x === null || x === undefined || !Number.isFinite(x)) return "—";
+    return Number(x).toFixed(digits);
+  }
+
+  function fmtPct(x, digits = 1) {
+    if (!Number.isFinite(x)) return "—";
+    return (x * 100).toFixed(digits) + "%";
+  }
+
+  // ---- URL params: ?embed=1, ?lang=en, ?theme=dark ----
+  const params = new URLSearchParams(window.location.search || "");
+  const isEmbed = params.get("embed") === "1" || params.get("embed") === "true";
+  if (isEmbed) {
+    document.documentElement.classList.add("is-embed", "lab-embed");
+  }
+
+  let heightTimer = null;
+  function postEmbedHeight() {
+    if (!isEmbed || !window.parent || window.parent === window) return;
+    try {
+      const h = Math.max(
+        document.body ? (document.body.scrollHeight || 0) : 0,
+        document.documentElement ? (document.documentElement.scrollHeight || 0) : 0
+      );
+      if (h > 0 && Number.isFinite(h)) {
+        window.parent.postMessage({ type: "omni-lab-height", labId: "sim04", height: Math.ceil(h) }, "*");
+      }
+    } catch (_e) {}
+  }
+  function scheduleEmbedHeight() {
+    if (!isEmbed) return;
+    clearTimeout(heightTimer);
+    heightTimer = setTimeout(postEmbedHeight, 50);
+  }
+
+  let lang = /^en/i.test(params.get("lang") || "") ? "en" : "zh";
+  let theme = "light";
+  try {
+    const qTheme = params.get("theme");
+    if (qTheme === "dark" || qTheme === "light") {
+      theme = qTheme;
+    } else {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === "dark" || saved === "light") theme = saved;
+    }
+  } catch (_e) {}
+
+  // ---- Bilingual Dictionary ----
+  const I18N = {
+    zh: {
+      backHome: "← 中文课程站",
+      backCh04: "返回第 4 章正文 →",
+      btnReset: "一键复位",
+      tierBadge: "[Tier A · 真实动态规划核]",
+      chapterTag: "Ch 04 · Sim-04 · ASR 对齐与换能器微模拟器",
+      title: "CTC 路径折叠与 RNN-T / TDT 二维格点动态规划",
+      lead: "用浏览器本地精确对数域 DP（与教材 Python 真核 ctc_forward_logprob / rnnt_forward_logprob / tdt_forward_logprob 同口径）直击两个核心问题：为什么 CTC 必须插入空白符 ε，以及为什么 RNN-T 多出一维纵轴 u 就能打破条件独立与 U ≤ T 锁死。",
+      tabCtc: "模块 A · CTC 路径折叠与前向-后向对数 DP",
+      tabRnnt: "模块 B · RNN-T / TDT 二维 (t, u) 格点 DP",
+      ctcCtrlTitle: "01 / 选择目标词、编辑帧路径与调节尖峰",
+      ctcCtrlSub: "先选含双写字母的 SEE 或 BOOK，再点击下方任意帧槽位切换发射字符，实时验证空白 ε 的分隔作用。",
+      preSee: "SEE（双写必插 ε）",
+      preCat: "CAT（3 字符对齐）",
+      preBook: "BOOK（图 144 同款）",
+      preGreedy2: "2 帧贪心失配反例",
+      pathEditorTitle: "帧级路径编辑（点击格子循环切换符号）",
+      lblCorrectOrder: "正确折叠 B(π)：先去相邻重复 → 再删 ε",
+      lblWrongOrder: "错误顺序陷阱：先删 ε → 再去重",
+      lblBlankBias: "各帧空白 ε 尖峰置信度偏置",
+      lblSharpness: "发射分布锐度（logit 缩放）",
+      ctcInspectDefault: "点击右侧热力图任意 (t, s) 格点查看精确 α / β / γ",
+      ctcVizTitle: "02 / 真实 Forward-Backward 对数域 DP 格点与后验占用热力图 γ_t(s)",
+      kCtcLoss: "CTC Loss (-ln P)",
+      kCtcTotalP: "全部合法路径总概率 P(y|x)",
+      kCtcGreedy: "贪心路径 B(argmax)",
+      kCtcManual: "当前手工路径概率",
+      legGamma: "热力深度 = 真实后验占据 γ_t(s)",
+      legVit: "Viterbi 最优合法路径",
+      legManual: "手工编辑路径 π",
+      legForbid: "红叉 = 禁止跨 ε 直连重复字母",
+      ctcMathSum: "展开查看本核精确递推公式（与 ch00/math_foundations.py 及第 4 章式 4-1 一致）",
+      rnntCtrlTitle: "01 / 选择二维格点场景、TDT 跳步与历史依赖",
+      rnntCtrlSub: "横轴 t 为输入声学帧，纵轴 u 为已发射文本前缀。向右箭头发射空白跳帧（Δt=1），向上箭头发射非空词元（Δu=1，不消耗帧！）。",
+      rPreSee: "标准对齐 (T=6, U=3: SEE)",
+      rPreUgt: "极速说话 U > T (T=3, U=4)",
+      rPreToy: "教材手算 (T=2, U=1: P=0.496)",
+      rPreTdt: "长元音跳帧 (T=8, U=3)",
+      lblDecoderMode: "解码格点模式（标准 RNN-T vs TDT 跨帧跳步）：",
+      mRnnt: "标准 RNN-T (Δt∈{0,1})",
+      mTdt2: "TDT 跳步 (Δt∈{1,2})",
+      mTdt4: "TDT 跨帧 (Δt∈{1,2,4})",
+      lblRnntBlank: "空白换帧倾向（控制向右 vs 向上转移）",
+      lblLmStrength: "预测网络历史依赖强度 λ_LM（2D 纵向耦合）",
+      lblSkipBias: "TDT 大步长偏好（开启 TDT 时生效）",
+      rnntInspectDefault: "点击右侧二维格点任意 (t, u) 节点查看前向概率与上文历史",
+      rnntVizTitle: "02 / 二维 (t, u) 格点前向动态规划与最优路径",
+      kRnntLogP: "前向总对数概率 ln P",
+      kRnntProb: "总概率 P(y|x)",
+      kRnntSteps: "当前最优路径求值步数",
+      kRnntVsCtc: "同条件下 CTC 可行性",
+      rLegRight: "→ 发射空白 ε（Δt=1 跳帧）",
+      rLegUp: "↑ 发射非空词元 y_{u+1}（Δu=1）",
+      rLegTdt: "↗ TDT 跨帧跳步（Δt∈{1,2,4}）",
+      rLegBest: "高亮粗线 = 最优路径（Viterbi）",
+      rnntMathSum: "展开查看 RNN-T / TDT 精确递推公式（与 ch05/core/ctc_rnnt_beam.py 式 4-4 / 4-7 一致）",
+      cmpTitle: "03 / CTC（1D 条件独立）vs RNN-T（2D 历史依赖）vs TDT（2D 跨帧跳步）几何本质对照",
+      thDim: "比较维度",
+      thCtc: "CTC（1D 时间轴折叠）",
+      thRnnt: "RNN-T（2D 声学×文本格点）",
+      thTdt: "TDT（2D 词元与时长联合换能）",
+      rowSpaceK: "格点几何维度",
+      rowSpaceCtc: "一维帧序列 t = 1..T（扩展状态 2U+1），每帧仅吐 1 个符号",
+      rowSpaceRnnt: "二维平面 (t, u)：向右 Δt=1 消耗帧，向上 Δu=1 吐字不消耗帧",
+      rowSpaceTdt: "二维平面 + 离散跳帧弧 Δt ∈ {0, 1, 2, 4}（空白强制 Δt ≥ 1）",
+      rowIndepK: "输出条件依赖",
+      rowIndepCtc: "帧间条件独立：P(π_t | h_t) 看不到已吐出的前文，无内置语言模型",
+      rowIndepRnnt: "严格 2D 历史依赖：联合网络融合声学 h_t 与预测网络上文 g_u(y_1..y_u)",
+      rowIndepTdt: "保持 RNN-T 完整历史依赖，额外解耦词元头 P_tok 与时长头 P_dur",
+      rowBlankK: "空白符 ε 的角色",
+      rowBlankCtc: "既是占位符，又是双写重复字母的强制分隔符（S E ε E → SEE）",
+      rowBlankRnnt: "纯粹的“换下一帧”控制动作（t → t+1），不靠 ε 区分重复字母",
+      rowBlankTdt: "带步长的快进控制动作（t → t+d, d ≥ 1），一步跨越静音与长元音",
+      rowLenK: "极速说话 U > T",
+      rowLenCtc: "数学不可行（0 条合法路径；含重复字母时甚至需 T ≥ U + 重复对数）",
+      rowLenRnnt: "原生可行（同一帧可多次向上发射，共 C(T+U-1, U) 条合法路径）",
+      rowLenTdt: "原生可行（非空发射允许 d = 0 垂直推进）",
+      rowCostK: "贪心解码联合求值步数",
+      rowCostCtc: "仅需 T 次帧级投影（并行极快，但单路径贪心常输给前缀束边缘求和）",
+      rowCostRnnt: "固定 T + U 次联合网络求值（大量空白步反复耗费算力）",
+      rowCostTdt: "按跳过帧数锐减（例如教材 T=100, U=16, D_max=4 从 116 步降至 33 步，提速 3.52×）"
+    },
+    en: {
+      backHome: "← Course Home",
+      backCh04: "Back to Ch 04 →",
+      btnReset: "Reset All",
+      tierBadge: "[Tier A · Exact DP Kernel]",
+      chapterTag: "Ch 04 · Sim-04 · ASR Alignment & Transducer Micro-Simulator",
+      title: "CTC Path Collapse & 2D RNN-T / TDT Lattice Dynamic Programming",
+      lead: "Exact browser log-space DP matching Python kernels (ctc_forward_logprob / rnnt_forward_logprob / tdt_forward_logprob): explore why CTC requires blank ε for repeated letters and why adding vertical label axis u in RNN-T / TDT breaks conditional independence and the U ≤ T cap.",
+      tabCtc: "Module A · CTC Path Collapse & Forward-Backward Log-DP",
+      tabRnnt: "Module B · 2D (t, u) RNN-T / TDT Lattice DP",
+      ctcCtrlTitle: "01 / Target Word, Editable Frame Path & Blank Spike",
+      ctcCtrlSub: "Pick SEE or BOOK with repeated letters, then click any frame slot below to cycle emitted tokens and inspect how blank ε separates duplicates.",
+      preSee: "SEE (blank splits EE)",
+      preCat: "CAT (3-char align)",
+      preBook: "BOOK (Fig 144)",
+      preGreedy2: "2-Frame Greedy Trap",
+      pathEditorTitle: "Frame Path Editor (click any frame to cycle symbol)",
+      lblCorrectOrder: "Correct B(π): merge repeats → drop ε",
+      lblWrongOrder: "Wrong Order Trap: drop ε → merge repeats",
+      lblBlankBias: "Blank ε Spike Confidence Bias",
+      lblSharpness: "Emission Sharpness (logit scale)",
+      ctcInspectDefault: "Click any (t, s) lattice cell on the right to inspect α / β / γ",
+      ctcVizTitle: "02 / Exact Forward-Backward Log-DP Lattice & Posterior γ_t(s)",
+      kCtcLoss: "CTC Loss (-ln P)",
+      kCtcTotalP: "Marginal Total P(y|x)",
+      kCtcGreedy: "Greedy B(argmax)",
+      kCtcManual: "Edited Path Prob",
+      legGamma: "Heatmap = Exact Posterior γ_t(s)",
+      legVit: "Viterbi Best Legal Path",
+      legManual: "Edited Path π",
+      legForbid: "Red X = Skip forbidden across ε for repeated char",
+      ctcMathSum: "Show exact CTC recursion (matches ch00/math_foundations.py & Ch 04 Eq. 4-1)",
+      rnntCtrlTitle: "01 / 2D Lattice Scenario, TDT Skips & History Coupling",
+      rnntCtrlSub: "Horizontal axis t is acoustic frames; vertical axis u is emitted prefix. Right arrow emits blank (Δt=1); up arrow emits non-blank token (Δu=1, consumes 0 frames).",
+      rPreSee: "Standard (T=6, U=3: SEE)",
+      rPreUgt: "Fast Speech U > T (T=3, U=4)",
+      rPreToy: "Textbook Toy (T=2, U=1: P=0.496)",
+      rPreTdt: "Long Vowel Skip (T=8, U=3)",
+      lblDecoderMode: "Lattice Transition Mode (Standard RNN-T vs TDT Duration Skip):",
+      mRnnt: "Standard RNN-T (Δt∈{0,1})",
+      mTdt2: "TDT Skip (Δt∈{1,2})",
+      mTdt4: "TDT Jump (Δt∈{1,2,4})",
+      lblRnntBlank: "Blank Advance Bias (rightward vs upward)",
+      lblLmStrength: "Prediction-Net History Strength λ_LM (2D coupling)",
+      lblSkipBias: "TDT Large-Skip Bias (active in TDT modes)",
+      rnntInspectDefault: "Click any (t, u) node on the right to inspect α(t,u) and prefix history",
+      rnntVizTitle: "02 / 2D (t, u) Forward Lattice DP & Optimal Path",
+      kRnntLogP: "Forward Log-Prob ln P",
+      kRnntProb: "Total Prob P(y|x)",
+      kRnntSteps: "Best-Path Joint Evals",
+      kRnntVsCtc: "CTC Feasibility",
+      rLegRight: "→ Emit blank ε (Δt=1 frame)",
+      rLegUp: "↑ Emit token y_{u+1} (Δu=1)",
+      rLegTdt: "↗ TDT Duration Skip (Δt∈{1,2,4})",
+      rLegBest: "Bold Path = Optimal (Viterbi)",
+      rnntMathSum: "Show exact RNN-T / TDT recursion (matches ch05/core/ctc_rnnt_beam.py Eq. 4-4 / 4-7)",
+      cmpTitle: "03 / Geometric Comparison: CTC (1D Independent) vs RNN-T (2D Autoregressive) vs TDT (Skip)",
+      thDim: "Dimension",
+      thCtc: "CTC (1D Time Collapse)",
+      thRnnt: "RNN-T (2D Acoustic × Label)",
+      thTdt: "TDT (Token-and-Duration Transducer)",
+      rowSpaceK: "Lattice Geometry",
+      rowSpaceCtc: "1D frame strip t=1..T (2U+1 extended states), at most 1 symbol per frame",
+      rowSpaceRnnt: "2D grid (t, u): right Δt=1 consumes frame, up Δu=1 emits without consuming frame",
+      rowSpaceTdt: "2D grid + discrete duration arcs Δt ∈ {0, 1, 2, 4} (blank requires Δt ≥ 1)",
+      rowIndepK: "Conditional Dependence",
+      rowIndepCtc: "Framewise conditionally independent: P(π_t | h_t) ignores prior emitted text",
+      rowIndepRnnt: "True 2D history dependence: Joint Net fuses encoder h_t with predictor g_u(y_1..y_u)",
+      rowIndepTdt: "Retains RNN-T history dependence while factorizing token head P_tok and duration head P_dur",
+      rowBlankK: "Role of Blank ε",
+      rowBlankCtc: "Placeholder AND mandatory delimiter between repeated characters (S E ε E → SEE)",
+      rowBlankRnnt: "Pure frame-advance control symbol (t → t+1); duplicates need no blank",
+      rowBlankTdt: "Multi-frame fast-forward control (t → t+d, d ≥ 1) across silence/long vowels",
+      rowLenK: "Fast Speech U > T",
+      rowLenCtc: "Infeasible (0 valid paths; repeated letters require T ≥ U + repeat pairs)",
+      rowLenRnnt: "Natively feasible via vertical emissions: C(T+U-1, U) monotonic paths",
+      rowLenTdt: "Natively feasible (non-blank emissions allow d = 0 vertical moves)",
+      rowCostK: "Greedy Joint Evals",
+      rowCostCtc: "T parallel frame projections (fast, but greedy single-path can lose to prefix-beam marginal)",
+      rowCostRnnt: "Always T + U joint evaluations (many blank steps spend compute)",
+      rowCostTdt: "Drops sharply with skips (e.g., Ch 04 T=100, U=16, D_max=4: 116 → 33 evals, 3.52× speedup)"
+    }
+  };
+
+  function tr(key) {
+    return (I18N[lang] && I18N[lang][key]) || I18N.zh[key] || key;
+  }
+
+  // ---- Module A Presets ----
+  const CTC_PRESETS = {
+    see: {
+      vocab: ["ε", "S", "E"],
+      target: [1, 2, 2],
+      word: "SEE",
+      baseLogits: [
+        [0.4, 2.2, -0.8],
+        [0.5, 0.2, 2.0],
+        [1.8, -0.7, 0.6],
+        [0.4, -0.8, 2.1],
+        [0.9, -0.9, 1.3],
+        [2.0, -1.0, -0.4]
+      ],
+      defaultPath: [1, 2, 0, 2, 2, 0],
+      quickPaths: [
+        { labelZh: "S E ε E E ε (合法→SEE)", labelEn: "S E ε E E ε (valid→SEE)", path: [1, 2, 0, 2, 2, 0] },
+        { labelZh: "S E E E ε ε (缺 ε 撞车→SE)", labelEn: "S E E E ε ε (no ε→SE!)", path: [1, 2, 2, 2, 0, 0] },
+        { labelZh: "S ε E ε E ε (双分隔→SEE)", labelEn: "S ε E ε E ε (valid→SEE)", path: [1, 0, 2, 0, 2, 0] }
+      ],
+      defaultBlankBias: 0.2,
+      defaultSharpness: 1.0
+    },
+    cat: {
+      vocab: ["ε", "C", "A", "T"],
+      target: [1, 2, 3],
+      word: "CAT",
+      baseLogits: [
+        [0.3, 2.1, -0.6, -0.8],
+        [1.4, 0.9, 0.2, -0.9],
+        [0.8, -0.6, 1.9, -0.5],
+        [0.4, -0.9, 1.8, 0.2],
+        [0.6, -1.0, -0.4, 2.2],
+        [1.9, -1.1, -0.9, 0.5]
+      ],
+      defaultPath: [1, 0, 0, 2, 2, 3],
+      quickPaths: [
+        { labelZh: "C ε ε A A T (→CAT)", labelEn: "C ε ε A A T (→CAT)", path: [1, 0, 0, 2, 2, 3] },
+        { labelZh: "C C A A T T (无 ε 也→CAT)", labelEn: "C C A A T T (no ε→CAT)", path: [1, 1, 2, 2, 3, 3] },
+        { labelZh: "C ε A ε T ε (→CAT)", labelEn: "C ε A ε T ε (→CAT)", path: [1, 0, 2, 0, 3, 0] }
+      ],
+      defaultBlankBias: 0.0,
+      defaultSharpness: 1.0
+    },
+    book: {
+      vocab: ["ε", "B", "O", "K"],
+      target: [1, 2, 2, 3],
+      word: "BOOK",
+      baseLogits: [
+        [0.3, 2.2, -0.7, -0.9],
+        [0.5, 0.1, 2.0, -0.9],
+        [1.9, -0.8, 0.7, -0.8],
+        [0.4, -0.9, 2.1, 0.0],
+        [0.5, -1.0, -0.3, 2.2],
+        [1.9, -1.1, -0.9, 0.4]
+      ],
+      defaultPath: [1, 2, 0, 2, 3, 0],
+      quickPaths: [
+        { labelZh: "B O ε O K ε (图 144 合法→BOOK)", labelEn: "B O ε O K ε (Fig 144→BOOK)", path: [1, 2, 0, 2, 3, 0] },
+        { labelZh: "B O O K ε ε (缺 ε 误塌→BOK)", labelEn: "B O O K ε ε (trap→BOK!)", path: [1, 2, 2, 3, 0, 0] }
+      ],
+      defaultBlankBias: 0.15,
+      defaultSharpness: 1.0
+    },
+    greedy2: {
+      vocab: ["ε", "A"],
+      target: [1],
+      word: "A",
+      // Exact E04-02 counterexample: P = [0.55, 0.45] at t=1 and t=2 when bias=0, sharpness=1
+      baseLogits: [
+        [Math.log(0.55), Math.log(0.45)],
+        [Math.log(0.55), Math.log(0.45)]
+      ],
+      defaultPath: [0, 0],
+      quickPaths: [
+        { labelZh: "ε ε (贪心单路径→空串 0.3025)", labelEn: "ε ε (greedy→empty 0.3025)", path: [0, 0] },
+        { labelZh: "ε A (合法→A 0.2475)", labelEn: "ε A (valid→A 0.2475)", path: [0, 1] },
+        { labelZh: "A A (合法→A 0.2025)", labelEn: "A A (valid→A 0.2025)", path: [1, 1] }
+      ],
+      defaultBlankBias: 0.0,
+      defaultSharpness: 1.0
+    }
+  };
+
+  // ---- Module B Presets ----
+  const RNNT_PRESETS = {
+    see6x3: {
+      vocab: ["ε", "S", "E"],
+      target: [1, 2, 2],
+      T: 6,
+      // Acoustic onset frames for each target token index u=0,1,2
+      onsets: [0, 2, 4],
+      defaultBlankBias: 0.0,
+      defaultLm: 1.2,
+      defaultSkipBias: 1.1
+    },
+    fast_ugt: {
+      vocab: ["ε", "D", "A", "T"],
+      target: [1, 2, 3, 2], // DATA (U=4 > T=3!)
+      T: 3,
+      onsets: [0, 0, 1, 2],
+      defaultBlankBias: -0.25,
+      defaultLm: 1.4,
+      defaultSkipBias: 0.8
+    },
+    toy2x1: {
+      vocab: ["ε", "A"],
+      target: [1],
+      T: 2,
+      // Exact Ch04 §4.1.2 worked example when blankBias=0, lm=1.2:
+      // P(a|1,0)=0.6, P(ε|1,0)=0.4; P(ε|1,1)=0.7; P(a|2,0)=0.5; P(ε|2,1)=0.8 -> P_RNNT = 0.496
+      exactToy: true,
+      defaultBlankBias: 0.0,
+      defaultLm: 1.2,
+      defaultSkipBias: 1.0
+    },
+    tdt8x3: {
+      vocab: ["ε", "N", "H", "A"], // "你/好/啊" style 8-frame 3-token long vowels
+      target: [1, 2, 3],
+      T: 8,
+      onsets: [0, 3, 6],
+      defaultBlankBias: 0.2,
+      defaultLm: 1.2,
+      defaultSkipBias: 1.5
+    }
+  };
+
+  // ---- App State ----
+  const state = {
+    activeTab: "ctc",
+    ctcPreset: "see",
+    ctcPath: CTC_PRESETS.see.defaultPath.slice(),
+    ctcBlankBias: CTC_PRESETS.see.defaultBlankBias,
+    ctcSharpness: CTC_PRESETS.see.defaultSharpness,
+    ctcSelectedCell: { t: 2, s: 4 },
+
+    rnntPreset: "see6x3",
+    tdtMode: "rnnt", // "rnnt" | "tdt2" | "tdt4"
+    rnntBlankBias: RNNT_PRESETS.see6x3.defaultBlankBias,
+    rnntLmStrength: RNNT_PRESETS.see6x3.defaultLm,
+    tdtSkipBias: RNNT_PRESETS.see6x3.defaultSkipBias,
+    rnntSelectedNode: { t: 2, u: 1 }
+  };
+
+  // ---- Build CTC Log-Probs from preset & sliders ----
+  function buildCtcLogProbs() {
+    const pre = CTC_PRESETS[state.ctcPreset];
+    const T = pre.baseLogits.length;
+    const V = pre.vocab.length;
+    const lp = new Array(T);
+    for (let t = 0; t < T; t++) {
+      const row = new Array(V);
+      for (let k = 0; k < V; k++) {
+        let z = pre.baseLogits[t][k] * state.ctcSharpness;
+        if (k === 0) z += state.ctcBlankBias;
+        row[k] = z;
+      }
+      lp[t] = K.logSoftmaxRow(row);
+    }
+    return lp;
+  }
+
+  // ---- Build RNN-T / TDT Log-Probs from preset & sliders ----
+  function buildRnntTensors() {
+    const pre = RNNT_PRESETS[state.rnntPreset];
+    const T = pre.T;
+    const U = pre.target.length;
+    const V = pre.vocab.length;
+
+    const tokLogProbs = Array.from({ length: T }, () =>
+      Array.from({ length: U + 1 }, () => new Array(V).fill(0.0))
+    );
+
+    if (pre.exactToy) {
+      // Exact Ch04 §4.1.2 table when sliders are at neutral (blankBias=0, lm=1.2)
+      const baseP = [
+        [[0.4, 0.6], [0.7, 0.3]], // t=0, u=0..1
+        [[0.5, 0.5], [0.8, 0.2]]  // t=1, u=0..1
+      ];
+      for (let t = 0; t < T; t++) {
+        for (let u = 0; u <= U; u++) {
+          const z0 = Math.log(baseP[t][u][0]) + state.rnntBlankBias;
+          const lmShift = (state.rnntLmStrength - 1.2) * (u === 0 ? 0.5 : -0.4);
+          const z1 = Math.log(baseP[t][u][1]) + lmShift;
+          tokLogProbs[t][u] = K.logSoftmaxRow([z0, z1]);
+        }
+      }
+    } else {
+      for (let t = 0; t < T; t++) {
+        for (let u = 0; u <= U; u++) {
+          const logits = new Array(V).fill(-1.1);
+          // Blank logit: higher once all target tokens are emitted or away from onset
+          let blankZ = 0.55 + state.rnntBlankBias;
+          if (u === U) {
+            blankZ += 1.65;
+          } else {
+            const expectedTok = pre.target[u];
+            const onset = pre.onsets[u];
+            const dist = Math.abs(t - onset);
+            // Acoustic alignment evidence peaks near onset
+            const acousticEvidence = 1.9 - 0.75 * dist;
+            // Prediction-network 2D history coupling: conditioned on prefix length u
+            const lmBoost = state.rnntLmStrength * (u === 0 ? 0.65 : 0.85);
+            logits[expectedTok] = acousticEvidence + lmBoost;
+            if (dist === 0) blankZ -= 0.45;
+            // Mild distraction on other non-blank tokens conditioned on acoustic frame
+            for (let k = 1; k < V; k++) {
+              if (k !== expectedTok) {
+                logits[k] = -0.9 + 0.3 * Math.cos((t + 1) * (k + 0.5));
+              }
+            }
+          }
+          logits[0] = blankZ;
+          tokLogProbs[t][u] = K.logSoftmaxRow(logits);
+        }
+      }
+    }
+
+    // Duration log-probs for TDT
+    let durations = [0, 1];
+    if (state.tdtMode === "tdt2") durations = [0, 1, 2];
+    if (state.tdtMode === "tdt4") durations = [0, 1, 2, 4];
+
+    const durLogProbs = Array.from({ length: T }, () =>
+      Array.from({ length: U + 1 }, () => new Array(durations.length).fill(0.0))
+    );
+
+    for (let t = 0; t < T; t++) {
+      for (let u = 0; u <= U; u++) {
+        const dz = durations.map(d => {
+          if (state.tdtMode === "rnnt") {
+            return d === 0 ? 0.0 : -10.0;
+          }
+          // Distance until next onset (ideal skip length)
+          let idealSpan = 1;
+          if (u < U) {
+            const nextOnset = (u + 1 < U) ? pre.onsets[u + 1] : T;
+            idealSpan = Math.max(0, nextOnset - t);
+          } else {
+            idealSpan = Math.max(1, T - t);
+          }
+          // Prefer d closer to idealSpan, scaled by tdtSkipBias for d >= 2
+          const fit = -0.55 * Math.abs(d - idealSpan);
+          const skipBoost = d >= 2 ? state.tdtSkipBias * (d === 4 ? 1.05 : 0.75) : (d === 0 ? -0.4 : 0.0);
+          return fit + skipBoost;
+        });
+        durLogProbs[t][u] = K.logSoftmaxRow(dz);
+      }
+    }
+
+    return { tokLogProbs, durLogProbs, durations };
+  }
+
+  // ---- Render Module A (CTC) ----
+  function renderCtc() {
+    const pre = CTC_PRESETS[state.ctcPreset];
+    const lp = buildCtcLogProbs();
+    const res = K.ctcForwardBackward(lp, pre.target, 0);
+    const T = lp.length;
+    const S = res.ext.length;
+
+    // Clamp selected cell
+    if (state.ctcSelectedCell.t >= T) state.ctcSelectedCell.t = T - 1;
+    if (state.ctcSelectedCell.s >= S) state.ctcSelectedCell.s = S - 1;
+
+    // Target badge & preset pressed states
+    document.querySelectorAll("[data-ctc-preset]").forEach(btn => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.ctcPreset === state.ctcPreset));
+    });
+    document.getElementById("ctcTargetBadge").textContent =
+      (lang === "en" ? "Target: " : "目标词: ") + pre.word + " (T=" + T + ", U=" + pre.target.length + ")";
+
+    // Update slider readouts
+    document.getElementById("ctcBlankBiasVal").textContent =
+      (state.ctcBlankBias >= 0 ? "+" : "") + state.ctcBlankBias.toFixed(2);
+    document.getElementById("ctcSharpnessVal").textContent = state.ctcSharpness.toFixed(2) + "×";
+
+    // Render clickable frame path slots
+    const slotsEl = document.getElementById("ctcPathSlots");
+    slotsEl.innerHTML = "";
+    for (let t = 0; t < T; t++) {
+      const symIdx = state.ctcPath[t] ?? 0;
+      const sym = pre.vocab[symIdx] || "ε";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "frame-slot " + (symIdx === 0 ? "is-blank" : "is-char");
+      btn.dataset.frameIdx = String(t);
+      btn.setAttribute("aria-label", "Frame t=" + (t + 1) + " symbol " + sym);
+      btn.innerHTML =
+        '<span class="slot-t">t=' + (t + 1) + "</span>" +
+        '<span class="slot-sym">' + escHtml(sym) + "</span>";
+      btn.addEventListener("click", () => {
+        state.ctcPath[t] = (state.ctcPath[t] + 1) % pre.vocab.length;
+        state.ctcSelectedCell.t = t;
+        renderCtc();
+      });
+      slotsEl.appendChild(btn);
+    }
+
+    // Quick path buttons
+    const qpEl = document.getElementById("ctcQuickPaths");
+    qpEl.innerHTML = "";
+    pre.quickPaths.forEach(qp => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn-ghost";
+      b.style.fontSize = "0.78rem";
+      b.style.minHeight = "30px";
+      b.textContent = lang === "en" ? qp.labelEn : qp.labelZh;
+      const isSame = qp.path.length === state.ctcPath.length &&
+        qp.path.every((v, idx) => v === state.ctcPath[idx]);
+      b.setAttribute("aria-pressed", String(isSame));
+      b.addEventListener("click", () => {
+        state.ctcPath = qp.path.slice();
+        renderCtc();
+      });
+      qpEl.appendChild(b);
+    });
+
+    // Compute collapse of edited path (correct vs wrong order)
+    const collapsedIds = K.ctcCollapse(state.ctcPath, 0);
+    const wrongIds = K.ctcWrongOrderCollapse(state.ctcPath, 0);
+    const idsToStr = arr => arr.length === 0 ? (lang === "en" ? '"" (empty)' : '""（空串）') : arr.map(i => pre.vocab[i]).join("");
+    const collapsedStr = idsToStr(collapsedIds);
+    const wrongStr = idsToStr(wrongIds);
+    const matchesTarget = collapsedIds.length === pre.target.length &&
+      collapsedIds.every((v, i) => v === pre.target[i]);
+    const wrongMatches = wrongIds.length === pre.target.length &&
+      wrongIds.every((v, i) => v === pre.target[i]);
+
+    const cBox = document.getElementById("ctcCorrectCollapseBox");
+    cBox.className = "collapse-pill " + (matchesTarget ? "ok" : "bad");
+    document.getElementById("ctcCollapsedOut").textContent =
+      collapsedStr + (matchesTarget ? (lang === "en" ? " ✓ Match" : " ✓ 命中目标") : (lang === "en" ? " ✗ Mismatch" : " ✗ 未命中"));
+
+    const wBox = document.getElementById("ctcWrongCollapseBox");
+    wBox.className = "collapse-pill " + (wrongMatches ? "" : "bad");
+    document.getElementById("ctcWrongCollapsedOut").textContent =
+      wrongStr + (wrongMatches ? "" : (lang === "en" ? " (Duplicate merged!)" : "（双写被误合并!）"));
+
+    // Edited path probability
+    let manualLogP = 0.0;
+    for (let t = 0; t < T; t++) {
+      manualLogP += lp[t][state.ctcPath[t]];
+    }
+    const manualProb = Math.exp(manualLogP);
+
+    // KPI Cards
+    document.getElementById("ctcVerifyBadge").textContent =
+      "max|Σγ-1| = " + res.maxRowSumErr.toExponential(1);
+    document.getElementById("outCtcLoss").textContent =
+      res.feasible ? fmtNum(res.ctcLoss, 4) : (lang === "en" ? "Infeasible" : "不可达");
+    document.getElementById("outCtcLogP").textContent =
+      res.feasible ? ("ln P = " + fmtNum(res.totalLogProb, 4)) : (lang === "en" ? "0 valid paths" : "0 条合法路径");
+    document.getElementById("outCtcTotalP").textContent = fmtNum(res.totalProb, 4);
+
+    const greedyStr = idsToStr(res.greedyTokens);
+    const greedyMatches = res.greedyTokens.length === pre.target.length &&
+      res.greedyTokens.every((v, i) => v === pre.target[i]);
+    document.getElementById("outCtcGreedy").textContent = greedyStr;
+    document.getElementById("outCtcGreedyP").textContent =
+      (lang === "en" ? "Single path P = " : "单路径 P = ") + fmtNum(res.greedyPathProb, 4);
+
+    const diffP = res.totalProb - res.greedyPathProb;
+    document.getElementById("outCtcGap").textContent =
+      (lang === "en" ? "vs greedy ΔP = " : "较贪心单路径 ") +
+      (diffP >= 0 ? "+" : "") + fmtNum(diffP, 4);
+
+    document.getElementById("outCtcManualP").textContent = fmtNum(manualProb, 4);
+    const shareText = matchesTarget && res.totalProb > 1e-12
+      ? ((lang === "en" ? "Share of P(y|x): " : "占合法总概率 ") + fmtPct(manualProb / res.totalProb, 1))
+      : (lang === "en" ? "Not in B⁻¹(y)" : "不在合法路径集 B⁻¹(y) 内");
+    document.getElementById("outCtcManualShare").textContent = shareText;
+
+    // Pedagogical insight box
+    const insightEl = document.getElementById("ctcInsightBox");
+    if (!greedyMatches && res.totalProb > res.greedyPathProb) {
+      insightEl.className = "inspector-box alert";
+      insightEl.innerHTML = lang === "en"
+        ? "<strong>Greedy vs Marginal Reversal:</strong> Framewise greedy outputs <code>" + escHtml(greedyStr) +
+          "</code> (single-path P = " + fmtNum(res.greedyPathProb, 4) + "), but summing all valid paths for <code>" +
+          escHtml(pre.word) + "</code> yields P(y|x) = <strong>" + fmtNum(res.totalProb, 4) +
+          "</strong> — demonstrating why CTC Prefix Beam Search beats argmax."
+        : "<strong>贪心与边缘求和反转：</strong>逐帧贪心选出了 <code>" + escHtml(greedyStr) +
+          "</code>（单路径概率 " + fmtNum(res.greedyPathProb, 4) + "），但把所有折叠为 <code>" +
+          escHtml(pre.word) + "</code> 的合法路径合并求和后总概率达到 <strong>" + fmtNum(res.totalProb, 4) +
+          "</strong>——这正是前缀束搜索优于贪心解码的直接证据。";
+    } else if (!matchesTarget) {
+      insightEl.className = "inspector-box alert";
+      insightEl.innerHTML = lang === "en"
+        ? "<strong>Invalid Alignment Path:</strong> Your edited path collapses to <code>" + escHtml(collapsedStr) +
+          "</code> instead of <code>" + escHtml(pre.word) +
+          "</code>. Notice that repeated letters (like EE in SEE or OO in BOOK) collapse into one letter unless separated by at least one blank ε."
+        : "<strong>当前手工路径未命中目标词：</strong>它折叠得到 <code>" + escHtml(collapsedStr) +
+          "</code> 而非 <code>" + escHtml(pre.word) +
+          "</code>。当存在相邻重复字母（如 SEE 的 EE、BOOK 的 OO）时，中间必须夹至少一个空白符 ε，否则会被第一步去重合并。";
+    } else {
+      insightEl.className = "inspector-box ok";
+      insightEl.innerHTML = lang === "en"
+        ? "<strong>Exact DP Verified:</strong> All valid alignments for <code>" + escHtml(pre.word) +
+          "</code> sum to P(y|x) = <strong>" + fmtNum(res.totalProb, 4) +
+          "</strong> (Viterbi best single alignment P = " + fmtNum(res.viterbiProb, 4) +
+          "). Raise the blank bias slider to observe CTC spiky posterior collapse."
+        : "<strong>精确前向-后向汇总：</strong>目标词 <code>" + escHtml(pre.word) +
+          "</code> 全部合法路径总概率为 <strong>" + fmtNum(res.totalProb, 4) +
+          "</strong>（最优单条 Viterbi 路径概率 " + fmtNum(res.viterbiProb, 4) +
+          "）。调高上方空白 ε 偏置滑块，可直观观察字符后验向单帧收窄的“CTC 尖峰现象”。";
+    }
+
+    renderCtcSvg(pre, lp, res);
+    renderCtcInspector(pre, lp, res);
+  }
+
+  function renderCtcSvg(pre, lp, res) {
+    const svg = document.getElementById("ctcSvg");
+    const T = lp.length;
+    const S = res.ext.length;
+    const isDark = theme === "dark";
+
+    const W = 740;
+    const leftPad = 86;
+    const rightPad = 24;
+    const topPad = 36;
+    const bottomPad = 42;
+    const cellW = Math.min(92, (W - leftPad - rightPad) / T);
+    const cellH = Math.min(40, Math.max(30, 290 / S));
+    const H = Math.round(topPad + S * cellH + bottomPad);
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+
+    const gridW = cellW * T;
+    const offsetX = leftPad + Math.max(0, (W - leftPad - rightPad - gridW) / 2);
+
+    const cx = t => offsetX + (t + 0.5) * cellW;
+    const cy = s => topPad + (s + 0.5) * cellH;
+
+    let parts = [];
+
+    // Defs for arrowheads
+    parts.push(
+      '<defs>' +
+      '<marker id="arrVit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">' +
+      '<path d="M0,1 L9,5 L0,9 z" fill="var(--cobalt)"/></marker>' +
+      '<marker id="arrMan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">' +
+      '<path d="M0,1 L9,5 L0,9 z" fill="var(--amber)"/></marker>' +
+      '</defs>'
+    );
+
+    // Axis titles
+    parts.push(
+      '<text x="' + (offsetX + gridW / 2) + '" y="19" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink-2)">' +
+      escHtml(lang === "en" ? "Acoustic Time Frame t (1 .. T)" : "输入声学帧 t（1 ～ T）") +
+      '</text>'
+    );
+    parts.push(
+      '<text x="16" y="' + (topPad + (S * cellH) / 2) + '" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink-2)" transform="rotate(-90 16 ' + (topPad + (S * cellH) / 2) + ')">' +
+      escHtml(lang === "en" ? "Extended State s (y')" : "扩展状态 s (y')") +
+      '</text>'
+    );
+
+    // Column headers (t=1..T)
+    for (let t = 0; t < T; t++) {
+      parts.push(
+        '<text x="' + cx(t) + '" y="' + (H - 14) + '" text-anchor="middle" font-size="11.5" font-family="var(--font-mono)" font-weight="700" fill="var(--ink-2)">t=' + (t + 1) + '</text>'
+      );
+    }
+
+    // Row labels (s=0..S-1)
+    for (let s = 0; s < S; s++) {
+      const sym = pre.vocab[res.ext[s]];
+      const isBlank = res.ext[s] === 0;
+      parts.push(
+        '<text x="' + (offsetX - 10) + '" y="' + (cy(s) + 4) + '" text-anchor="end" font-size="12" font-family="var(--font-mono)" font-weight="' + (isBlank ? "500" : "800") + '" fill="' + (isBlank ? "var(--ink-3)" : "var(--teal)") + '">s=' + s + ' ' + escHtml(sym) + '</text>'
+      );
+    }
+
+    // Allowed transition faint background lines + red X for forbidden skip across repeated letter
+    for (let t = 0; t < T - 1; t++) {
+      for (let s = 0; s < S; s++) {
+        // Horizontal stay
+        parts.push('<line x1="' + cx(t) + '" y1="' + cy(s) + '" x2="' + cx(t + 1) + '" y2="' + cy(s) + '" stroke="var(--svg-grid-line)" stroke-width="1" opacity="0.65"/>');
+        // Step +1
+        if (s + 1 < S) {
+          parts.push('<line x1="' + cx(t) + '" y1="' + cy(s) + '" x2="' + cx(t + 1) + '" y2="' + cy(s + 1) + '" stroke="var(--svg-grid-line)" stroke-width="1" opacity="0.65"/>');
+        }
+        // Step +2: allowed iff non-blank & different from source
+        if (s + 2 < S && res.ext[s + 2] !== 0) {
+          if (res.ext[s + 2] !== res.ext[s]) {
+            parts.push('<line x1="' + cx(t) + '" y1="' + cy(s) + '" x2="' + cx(t + 1) + '" y2="' + cy(s + 2) + '" stroke="var(--teal)" stroke-width="1" stroke-dasharray="3,3" opacity="0.45"/>');
+          } else if (t === Math.floor((T - 1) / 2)) {
+            // Mark forbidden skip across blank for repeated letter!
+            const mx = (cx(t) + cx(t + 1)) / 2;
+            const my = (cy(s) + cy(s + 2)) / 2;
+            parts.push('<line x1="' + cx(t) + '" y1="' + cy(s) + '" x2="' + cx(t + 1) + '" y2="' + cy(s + 2) + '" stroke="var(--vermilion)" stroke-width="1.4" stroke-dasharray="3,3" opacity="0.72"/>');
+            parts.push('<circle cx="' + mx + '" cy="' + my + '" r="8" fill="var(--vermilion-soft)" stroke="var(--vermilion)" stroke-width="1.4"/>');
+            parts.push('<text x="' + mx + '" y="' + (my + 3.8) + '" text-anchor="middle" font-size="11" font-weight="800" fill="var(--vermilion)">×</text>');
+          }
+        }
+      }
+    }
+
+    // Heatmap cells for gamma[t][s]
+    const padX = 8;
+    const padY = 4;
+    for (let t = 0; t < T; t++) {
+      for (let s = 0; s < S; s++) {
+        const g = res.gamma[t][s];
+        const reachable = res.alpha[t][s] > K.NEG_INF / 2.0 && res.beta[t][s] > K.NEG_INF / 2.0;
+        const isSel = state.ctcSelectedCell.t === t && state.ctcSelectedCell.s === s;
+        const x = offsetX + t * cellW + padX;
+        const y = topPad + s * cellH + padY;
+        const rw = cellW - padX * 2;
+        const rh = cellH - padY * 2;
+
+        let fill;
+        if (!reachable) {
+          fill = isDark ? "#141920" : "#EFECE4";
+        } else {
+          // Smooth teal intensity mapped to gamma in [0, 1]
+          const a = Math.max(0.06, Math.min(0.92, 0.08 + 0.84 * Math.pow(g, 0.72)));
+          fill = isDark
+            ? "rgba(73, 184, 174, " + a.toFixed(3) + ")"
+            : "rgba(12, 107, 100, " + a.toFixed(3) + ")";
+        }
+
+        const textCol = !reachable
+          ? "var(--ink-3)"
+          : (g > 0.45 ? (isDark ? "#0D1116" : "#FFFFFF") : "var(--ink)");
+
+        parts.push(
+          '<g class="svg-cell-hit" data-ctc-cell="' + t + ',' + s + '">' +
+          '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + rh.toFixed(1) +
+          '" rx="6" fill="' + fill + '" stroke="' + (isSel ? "var(--amber)" : (reachable ? "var(--line-strong)" : "var(--line)")) +
+          '" stroke-width="' + (isSel ? "2.6" : "1") + '"/>' +
+          '<text x="' + (x + rw / 2).toFixed(1) + '" y="' + (y + rh / 2 + 4).toFixed(1) +
+          '" text-anchor="middle" font-size="11" font-family="var(--font-mono)" font-weight="' + (g > 0.3 ? "750" : "550") +
+          '" fill="' + textCol + '">' + (reachable ? g.toFixed(2) : "—") + '</text>' +
+          '</g>'
+        );
+      }
+    }
+
+    // Overlay Viterbi optimal legal alignment
+    if (res.viterbiStates.length === T) {
+      let dStr = "";
+      for (let t = 0; t < T; t++) {
+        dStr += (t === 0 ? "M" : "L") + cx(t).toFixed(1) + "," + cy(res.viterbiStates[t]).toFixed(1) + " ";
+      }
+      parts.push('<path d="' + dStr + '" fill="none" stroke="var(--cobalt)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>');
+    }
+
+    // Overlay user's edited path if it maps monotonically onto extended states
+    const mappedStates = mapPathToExtendedStates(state.ctcPath, res.ext, 0);
+    if (mappedStates) {
+      let dStr = "";
+      for (let t = 0; t < T; t++) {
+        dStr += (t === 0 ? "M" : "L") + (cx(t)).toFixed(1) + "," + (cy(mappedStates[t]) - 6).toFixed(1) + " ";
+      }
+      parts.push('<path d="' + dStr + '" fill="none" stroke="var(--amber)" stroke-width="2.4" stroke-dasharray="6,3" stroke-linecap="round"/>');
+    }
+
+    svg.innerHTML = parts.join("");
+
+    // Attach cell click handlers
+    svg.querySelectorAll("[data-ctc-cell]").forEach(el => {
+      el.addEventListener("click", () => {
+        const [tt, ss] = el.dataset.ctcCell.split(",").map(Number);
+        state.ctcSelectedCell = { t: tt, s: ss };
+        renderCtc();
+      });
+    });
+  }
+
+  // Try to align user's edited path to a valid monotonic state sequence in ext
+  function mapPathToExtendedStates(path, ext, blank) {
+    const T = path.length;
+    const S = ext.length;
+    // Small DFS/DP to see if path corresponds to a valid trellis path in ext
+    const parent = Array.from({ length: T }, () => new Array(S).fill(-2));
+    if (path[0] === ext[0]) parent[0][0] = -1;
+    if (S > 1 && path[0] === ext[1]) parent[0][1] = -1;
+    for (let t = 1; t < T; t++) {
+      for (let s = 0; s < S; s++) {
+        if (path[t] !== ext[s]) continue;
+        if (parent[t - 1][s] !== -2) parent[t][s] = s;
+        else if (s >= 1 && parent[t - 1][s - 1] !== -2) parent[t][s] = s - 1;
+        else if (s >= 2 && ext[s] !== blank && ext[s] !== ext[s - 2] && parent[t - 1][s - 2] !== -2) parent[t][s] = s - 2;
+      }
+    }
+    let endS = -1;
+    if (parent[T - 1][S - 1] !== -2) endS = S - 1;
+    else if (S >= 2 && parent[T - 1][S - 2] !== -2) endS = S - 2;
+    if (endS === -1) return null;
+    const seq = new Array(T);
+    let cur = endS;
+    for (let t = T - 1; t >= 0; t--) {
+      seq[t] = cur;
+      cur = parent[t][cur];
+    }
+    return seq;
+  }
+
+  function renderCtcInspector(pre, lp, res) {
+    const { t, s } = state.ctcSelectedCell;
+    const sym = pre.vocab[res.ext[s]];
+    const a = res.alpha[t][s];
+    const b = res.beta[t][s];
+    const g = res.gamma[t][s];
+    const emitP = Math.exp(lp[t][res.ext[s]]);
+    const gradZ = emitP - res.symbolPosterior[t][res.ext[s]];
+
+    document.getElementById("ctcCellTitle").textContent =
+      (lang === "en" ? "Selected Cell " : "选中格点 ") +
+      "(t=" + (t + 1) + ", s=" + s + " · " + sym + ")";
+
+    const mEl = document.getElementById("ctcCellMetrics");
+    const unreachLbl = lang === "en" ? "−∞ (unreachable)" : "−∞ (不可达)";
+    mEl.innerHTML =
+      "<div>α_t(s) = <strong>" + (a > K.NEG_INF / 2 ? fmtNum(a, 4) : unreachLbl) + "</strong></div>" +
+      "<div>β_t(s) = <strong>" + (b > K.NEG_INF / 2 ? fmtNum(b, 4) : unreachLbl) + "</strong></div>" +
+      "<div>γ_t(s) = <strong>" + fmtNum(g, 4) + "</strong></div>" +
+      "<div>P(" + escHtml(sym) + "|h_t) = <strong>" + fmtNum(emitP, 4) + "</strong></div>" +
+      "<div>∂L/∂z = <strong>" + (gradZ >= 0 ? "+" : "") + fmtNum(gradZ, 4) + "</strong></div>";
+
+    // Frame Softmax emission bars
+    document.getElementById("ctcFrameDistTitle").textContent =
+      (lang === "en" ? "Frame t=" : "第 t=") + (t + 1) +
+      (lang === "en" ? " Softmax Distribution P(k | h_t)" : " 帧 Softmax 发射分布 P(k | h_t)");
+    document.getElementById("ctcFrameDistMeta").textContent =
+      "Σ_s γ_t(s) = " + res.gamma[t].reduce((acc, v) => acc + v, 0).toFixed(6);
+
+    const barsEl = document.getElementById("ctcFrameDistBars");
+    barsEl.innerHTML = "";
+    for (let k = 0; k < pre.vocab.length; k++) {
+      const pk = Math.exp(lp[t][k]);
+      const row = document.createElement("div");
+      row.className = "prob-bar-row";
+      row.innerHTML =
+        "<span>" + escHtml(pre.vocab[k]) + (k === 0 ? " (blank)" : "") + "</span>" +
+        '<div class="prob-track"><div class="prob-fill ' + (k === 0 ? "is-blank" : "is-target") + '" style="width:' + (pk * 100).toFixed(1) + '%"></div></div>' +
+        '<span style="text-align:right;">' + pk.toFixed(4) + "</span>";
+      barsEl.appendChild(row);
+    }
+  }
+
+  // ---- Render Module B (RNN-T / TDT) ----
+  function renderRnnt() {
+    const pre = RNNT_PRESETS[state.rnntPreset];
+    const { tokLogProbs, durLogProbs, durations } = buildRnntTensors();
+    const T = pre.T;
+    const U = pre.target.length;
+
+    // Update pressed states
+    document.querySelectorAll("[data-rnnt-preset]").forEach(btn => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.rnntPreset === state.rnntPreset));
+    });
+    document.querySelectorAll("[data-tdt-mode]").forEach(btn => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.tdtMode === state.tdtMode));
+    });
+
+    // Slider labels
+    document.getElementById("rnntBlankBiasVal").textContent =
+      (state.rnntBlankBias >= 0 ? "+" : "") + state.rnntBlankBias.toFixed(2);
+    document.getElementById("rnntLmStrengthVal").textContent = state.rnntLmStrength.toFixed(2);
+    document.getElementById("tdtSkipBiasVal").textContent =
+      (state.tdtSkipBias >= 0 ? "+" : "") + state.tdtSkipBias.toFixed(2);
+    document.getElementById("tdtSkipBias").disabled = state.tdtMode === "rnnt";
+
+    // Clamp selected node
+    if (state.rnntSelectedNode.t >= T) state.rnntSelectedNode.t = T - 1;
+    if (state.rnntSelectedNode.u > U) state.rnntSelectedNode.u = U;
+
+    // Run exact kernel
+    const rnntRes = K.rnntForwardBackward(tokLogProbs, pre.target, 0);
+    let activeRes = rnntRes;
+    let isTdt = state.tdtMode !== "rnnt";
+    if (isTdt) {
+      activeRes = K.tdtForward(tokLogProbs, durLogProbs, pre.target, durations, 0);
+    }
+
+    const totalPathsRnnt = K.comb(T + U - 1, U);
+    document.getElementById("rnntPathCountBadge").textContent = isTdt
+      ? ("TDT D=" + JSON.stringify(durations) + " · T=" + T + ", U=" + U)
+      : ("C(" + (T + U - 1) + ", " + U + ") = " + totalPathsRnnt + (lang === "en" ? " paths" : " 条单调路径"));
+
+    const totalLp = activeRes.totalLogProb;
+    const totalP = activeRes.totalProb;
+    const bestP = activeRes.viterbiProb;
+    const steps = activeRes.jointEvalsOnBestPath;
+    const rnntBaselineSteps = T + U;
+    const speedup = rnntBaselineSteps / Math.max(1, steps);
+
+    document.getElementById("outRnntLogP").textContent = fmtNum(totalLp, 4);
+    document.getElementById("outRnntLoss").textContent = "Loss = " + fmtNum(-totalLp, 4);
+    document.getElementById("outRnntProb").textContent = fmtNum(totalP, 4);
+    document.getElementById("outRnntVitShare").textContent =
+      (lang === "en" ? "Best path share: " : "最优路径占比 ") +
+      (totalP > 1e-12 ? fmtPct(bestP / totalP, 1) : "—");
+
+    document.getElementById("outRnntSteps").textContent =
+      steps + (lang === "en" ? " evals" : " 步");
+    document.getElementById("outRnntSpeedup").textContent = isTdt
+      ? ((lang === "en" ? "vs RNN-T (" + rnntBaselineSteps + "): " : "较标准 RNN-T (" + rnntBaselineSteps + " 步) ") + speedup.toFixed(2) + "×")
+      : (lang === "en" ? "Standard T + U baseline" : "标准 RNN-T 固定 T + U 步");
+
+    // CTC feasibility check on same (T, target)
+    const minCtcT = K.ctcMinFrames(pre.target);
+    const ctcOk = T >= minCtcT;
+    const cmpCard = document.getElementById("rnntCtcCompareCard");
+    cmpCard.className = "kpi-card " + (ctcOk ? "" : "kpi-warn");
+    document.getElementById("outRnntCtcStatus").textContent = ctcOk
+      ? (lang === "en" ? "Feasible (T ≥ " + minCtcT + ")" : "可行 (T ≥ " + minCtcT + ")")
+      : (lang === "en" ? "0 paths! (Need T≥" + minCtcT + ")" : "0 路径失效 (需 T≥" + minCtcT + ")");
+    document.getElementById("outRnntCtcNote").textContent = ctcOk
+      ? (lang === "en" ? "1D independent, no LM" : "仍受限于 1D 条件独立")
+      : (lang === "en" ? "RNN-T still has " + totalPathsRnnt + " paths!" : "RNN-T 仍有 " + totalPathsRnnt + " 条路径!");
+
+    // Insight box
+    const insEl = document.getElementById("rnntInsightBox");
+    if (!ctcOk) {
+      insEl.className = "inspector-box alert";
+      insEl.innerHTML = lang === "en"
+        ? "<strong>U &gt; T Counterexample:</strong> Target has U=" + U + " tokens in only T=" + T +
+          " acoustic frames. 1D CTC has <strong>0 valid paths</strong>, whereas 2D RNN-T emits multiple tokens vertically at the same frame t and sums <strong>" +
+          totalPathsRnnt + "</strong> valid paths (P = " + fmtNum(totalP, 4) + ")."
+        : "<strong>极速说话 U &gt; T 反例：</strong>目标共有 U=" + U + " 个词元，但输入声学仅有 T=" + T +
+          " 帧。1D CTC 合法路径数为 <strong>0</strong>（直接失效），而 2D RNN-T 允许在同一帧沿纵轴连续向上发射，保留 <strong>" +
+          totalPathsRnnt + "</strong> 条合法路径（总概率 P = " + fmtNum(totalP, 4) + "）。";
+    } else if (isTdt) {
+      const reduced = Math.round((1 - steps / rnntBaselineSteps) * 100);
+      insEl.className = "inspector-box ok";
+      insEl.innerHTML = lang === "en"
+        ? "<strong>TDT Duration Skipping Active:</strong> Optimal path takes <strong>" + steps +
+          "</strong> joint evaluations vs <strong>" + rnntBaselineSteps +
+          "</strong> for standard RNN-T (<strong>-" + reduced + "%</strong> evals, <strong>" + speedup.toFixed(2) +
+          "×</strong> fewer steps) by jumping Δt ∈ " + JSON.stringify(durations) + " across sustained frames."
+        : "<strong>TDT 跳帧加速生效：</strong>最优路径仅用 <strong>" + steps +
+          "</strong> 次联合网络求值，较标准 RNN-T 的 <strong>" + rnntBaselineSteps +
+          "</strong> 步减少 <strong>" + reduced + "%</strong>（步数压缩 <strong>" + speedup.toFixed(2) +
+          "×</strong>），沿青绿斜弧直接跨越长元音与静音帧。";
+    } else if (pre.exactToy && Math.abs(state.rnntBlankBias) < 1e-6 && Math.abs(state.rnntLmStrength - 1.2) < 1e-6) {
+      insEl.className = "inspector-box ok";
+      insEl.innerHTML = lang === "en"
+        ? "<strong>Textbook §4.1.2 Exact Hand-Calc Match:</strong> α(2,1) = 0.6200, terminal blank P(ε|2,1) = 0.8000 → P_RNN-T(a|x) = <strong>" +
+          fmtNum(totalP, 4) + "</strong> (matches 0.4960 exactly)."
+        : "<strong>复现第 4 章 §4.1.2 手算原题：</strong>α(2,1) = 0.6200，乘以末帧终止空白 P(ε|2,1) = 0.8000，精确得到 P_RNN-T(a|x) = <strong>" +
+          fmtNum(totalP, 4) + "</strong>（与手算 0.4960 逐位一致）。";
+    } else {
+      insEl.className = "inspector-box ok";
+      insEl.innerHTML = lang === "en"
+        ? "<strong>2D History Dependence:</strong> Click nodes in the same column t at different rows u to inspect how P(k | t, u) changes with emitted prefix y_1..y_u when λ_LM &gt; 0. Switch to TDT above to watch diagonal duration skips collapse the step count."
+        : "<strong>二维历史依赖检视：</strong>点击同一列（相同声学帧 t）但不同行（不同已吐前缀 u）的节点，可观察 λ_LM &gt; 0 时分布 P(k | t, u) 如何随历史文本变化；点击上方 TDT 模式即可开启斜向跨帧跳步。";
+    }
+
+    renderRnntSvg(pre, activeRes, isTdt);
+    renderRnntInspector(pre, tokLogProbs, durLogProbs, durations, activeRes, isTdt);
+  }
+
+  function renderRnntSvg(pre, res, isTdt) {
+    const svg = document.getElementById("rnntSvg");
+    const T = pre.T;
+    const U = pre.target.length;
+    const isDark = theme === "dark";
+
+    const W = 740;
+    const H = 385;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+
+    // Grid coordinates: t = 0..T (column T is absorbing END frame), u = 0..U (bottom-to-top!)
+    const cols = T + 1;
+    const leftPad = 94;
+    const rightPad = 36;
+    const topPad = 42;
+    const bottomPad = 56;
+    const stepX = (W - leftPad - rightPad) / Math.max(1, cols - 1);
+    const stepY = (H - topPad - bottomPad) / Math.max(1, U);
+
+    const gx = t => leftPad + t * stepX;
+    const gy = u => H - bottomPad - u * stepY;
+
+    let parts = [];
+    parts.push(
+      '<defs>' +
+      '<marker id="rArrRight" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">' +
+      '<path d="M0,1 L9,5 L0,9 z" fill="var(--svg-edge)"/></marker>' +
+      '<marker id="rArrUp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">' +
+      '<path d="M0,1 L9,5 L0,9 z" fill="var(--cobalt)"/></marker>' +
+      '<marker id="rArrBest" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">' +
+      '<path d="M0,1 L9,5 L0,9 z" fill="var(--vermilion)"/></marker>' +
+      '<marker id="rArrTdt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">' +
+      '<path d="M0,1 L9,5 L0,9 z" fill="var(--teal)"/></marker>' +
+      '</defs>'
+    );
+
+    // Axis captions
+    parts.push(
+      '<text x="' + (leftPad + (W - leftPad - rightPad) / 2) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink-2)">' +
+      escHtml(lang === "en" ? "Acoustic Frame Index t (→ Blank ε advances time)" : "声学帧时间轴 t（向右 → 发射空白 ε 跳帧）") +
+      '</text>'
+    );
+    parts.push(
+      '<text x="16" y="' + (topPad + (H - topPad - bottomPad) / 2) + '" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink-2)" transform="rotate(-90 16 ' + (topPad + (H - topPad - bottomPad) / 2) + ')">' +
+      escHtml(lang === "en" ? "Emitted Prefix Length u (↑ Non-blank token)" : "已输出文本轴 u（向上 ↑ 发射非空词元）") +
+      '</text>'
+    );
+
+    // Column labels
+    for (let t = 0; t <= T; t++) {
+      const lbl = t < T ? ("t=" + (t + 1)) : "END";
+      parts.push(
+        '<text x="' + gx(t).toFixed(1) + '" y="' + (H - 32) + '" text-anchor="middle" font-size="11" font-family="var(--font-mono)" font-weight="' + (t === T ? "800" : "650") + '" fill="' + (t === T ? "var(--teal)" : "var(--ink-2)") + '">' + lbl + '</text>'
+      );
+    }
+
+    // Row labels (u=0..U with prefix string)
+    for (let u = 0; u <= U; u++) {
+      const prefixStr = u === 0 ? "∅" : pre.target.slice(0, u).map(id => pre.vocab[id]).join("");
+      parts.push(
+        '<text x="' + (leftPad - 16) + '" y="' + (gy(u) + 4) + '" text-anchor="end" font-size="11.5" font-family="var(--font-mono)" font-weight="700" fill="var(--ink-2)">u=' + u + ' ' + escHtml(prefixStr) + '</text>'
+      );
+    }
+
+    // Standard lattice grid arrows (horizontal blank & vertical token)
+    const rNode = 15;
+    for (let t = 0; t < T; t++) {
+      for (let u = 0; u <= U; u++) {
+        // Horizontal blank move (t, u) -> (t+1, u)
+        if (t + 1 < T || u === U) {
+          parts.push(
+            '<line x1="' + (gx(t) + rNode + 2).toFixed(1) + '" y1="' + gy(u).toFixed(1) +
+            '" x2="' + (gx(t + 1) - rNode - 3).toFixed(1) + '" y2="' + gy(u).toFixed(1) +
+            '" stroke="var(--svg-edge)" stroke-width="1.2" opacity="0.45" marker-end="url(#rArrRight)"/>'
+          );
+        }
+        // Vertical non-blank move (t, u) -> (t, u+1)
+        if (u < U) {
+          parts.push(
+            '<line x1="' + gx(t).toFixed(1) + '" y1="' + (gy(u) - rNode - 2).toFixed(1) +
+            '" x2="' + gx(t).toFixed(1) + '" y2="' + (gy(u + 1) + rNode + 3).toFixed(1) +
+            '" stroke="var(--cobalt)" stroke-width="1.25" opacity="0.42" marker-end="url(#rArrUp)"/>'
+          );
+        }
+      }
+    }
+
+    // Highlight Viterbi optimal path edges
+    res.bestEdges.forEach((edge, idx) => {
+      const x1 = gx(edge.fromT);
+      const y1 = gy(edge.fromU);
+      const x2 = gx(edge.toT);
+      const y2 = gy(edge.toU);
+      const isJump = isTdt && (edge.d >= 2 || (edge.type === "token" && edge.d >= 1));
+
+      if (isJump) {
+        // Curved arc for TDT skip / diagonal jump
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2 - (edge.type === "token" ? 18 : 22);
+        parts.push(
+          '<path d="M' + x1.toFixed(1) + ',' + y1.toFixed(1) + ' Q' + mx.toFixed(1) + ',' + my.toFixed(1) + ' ' + x2.toFixed(1) + ',' + y2.toFixed(1) +
+          '" fill="none" stroke="var(--teal)" stroke-width="3.2" marker-end="url(#rArrTdt)"/>'
+        );
+        const tag = (edge.type === "token" ? pre.vocab[edge.tok] : "ε") + ",d=" + edge.d;
+        parts.push(
+          '<rect x="' + (mx - 22).toFixed(1) + '" y="' + (my - 11).toFixed(1) + '" width="44" height="17" rx="4" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1"/>' +
+          '<text x="' + mx.toFixed(1) + '" y="' + (my + 1).toFixed(1) + '" text-anchor="middle" font-size="10" font-family="var(--font-mono)" font-weight="800" fill="var(--teal)">' + escHtml(tag) + '</text>'
+        );
+      } else {
+        // Straight bold vermilion arrow for standard step
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const dist = Math.hypot(dx, dy) || 1;
+        const sx = x1 + (dx / dist) * (rNode + 1);
+        const sy = y1 + (dy / dist) * (rNode + 1);
+        const ex = x2 - (dx / dist) * (rNode + 3);
+        const ey = y2 - (dy / dist) * (rNode + 3);
+        parts.push(
+          '<line x1="' + sx.toFixed(1) + '" y1="' + sy.toFixed(1) + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) +
+          '" stroke="var(--vermilion)" stroke-width="3.2" marker-end="url(#rArrBest)"/>'
+        );
+        const tag = edge.type === "token" ? pre.vocab[edge.tok] : "ε";
+        const lx = (x1 + x2) / 2 + (edge.type === "token" ? 13 : 0);
+        const ly = (y1 + y2) / 2 + (edge.type === "token" ? 4 : -9);
+        parts.push(
+          '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" font-weight="800" fill="var(--vermilion)">' + escHtml(tag) + '</text>'
+        );
+      }
+      void idx;
+    });
+
+    // Draw nodes (t=0..T-1, u=0..U) + absorbing terminal node (T, U)
+    // Compute normalized heat from alpha[t][u]
+    let maxA = -1e9;
+    let minA = 0;
+    for (let t = 0; t < T; t++) {
+      for (let u = 0; u <= U; u++) {
+        const a = res.alpha[t][u];
+        if (a > K.NEG_INF / 2) {
+          if (a > maxA) maxA = a;
+          if (a < minA) minA = a;
+        }
+      }
+    }
+    const spanA = Math.max(1e-6, maxA - minA);
+
+    for (let t = 0; t < T; t++) {
+      for (let u = 0; u <= U; u++) {
+        const a = res.alpha[t][u];
+        const reachable = a > K.NEG_INF / 2;
+        const isSel = state.rnntSelectedNode.t === t && state.rnntSelectedNode.u === u;
+        const norm = reachable ? Math.max(0, Math.min(1, (a - minA) / spanA)) : 0;
+        const probDisplay = reachable ? Math.exp(a) : 0;
+        const fill = !reachable
+          ? "var(--svg-cell-empty)"
+          : (isDark
+            ? "rgba(121, 174, 242, " + (0.14 + 0.72 * Math.pow(norm, 1.3)).toFixed(3) + ")"
+            : "rgba(28, 74, 134, " + (0.09 + 0.76 * Math.pow(norm, 1.3)).toFixed(3) + ")");
+        const txtCol = norm > 0.55 ? (isDark ? "#0D1116" : "#FFFFFF") : "var(--ink)";
+
+        parts.push(
+          '<g class="svg-cell-hit" data-rnnt-node="' + t + ',' + u + '">' +
+          '<circle cx="' + gx(t).toFixed(1) + '" cy="' + gy(u).toFixed(1) + '" r="' + rNode +
+          '" fill="' + fill + '" stroke="' + (isSel ? "var(--amber)" : "var(--line-strong)") +
+          '" stroke-width="' + (isSel ? "3" : "1.3") + '"/>' +
+          '<text x="' + gx(t).toFixed(1) + '" y="' + (gy(u) + 3.5).toFixed(1) +
+          '" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" font-weight="700" fill="' + txtCol + '">' +
+          (probDisplay >= 0.01 ? probDisplay.toFixed(2) : (reachable ? a.toFixed(1) : "—")) +
+          '</text></g>'
+        );
+      }
+    }
+
+    // Absorbing terminal node (T, U)
+    parts.push(
+      '<rect x="' + (gx(T) - 22).toFixed(1) + '" y="' + (gy(U) - 15).toFixed(1) + '" width="44" height="30" rx="8" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="2"/>' +
+      '<text x="' + gx(T).toFixed(1) + '" y="' + (gy(U) + 4).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" font-weight="800" fill="var(--teal)">END</text>'
+    );
+
+    svg.innerHTML = parts.join("");
+
+    svg.querySelectorAll("[data-rnnt-node]").forEach(el => {
+      el.addEventListener("click", () => {
+        const [tt, uu] = el.dataset.rnntNode.split(",").map(Number);
+        state.rnntSelectedNode = { t: tt, u: uu };
+        renderRnnt();
+      });
+    });
+  }
+
+  function renderRnntInspector(pre, tokLogProbs, durLogProbs, durations, res, isTdt) {
+    const { t, u } = state.rnntSelectedNode;
+    const prefixStr = u === 0 ? "∅ (BOS)" : pre.target.slice(0, u).map(id => pre.vocab[id]).join("");
+    const a = res.alpha[t][u];
+    const nextTok = u < pre.target.length ? pre.vocab[pre.target[u]] : "—";
+
+    document.getElementById("rnntNodeTitle").textContent =
+      (lang === "en" ? "Selected Node " : "选中格点 ") +
+      "(t=" + (t + 1) + ", u=" + u + ") · " +
+      (lang === "en" ? "Prefix: " : "已吐上文: ") + prefixStr;
+
+    const mEl = document.getElementById("rnntNodeMetrics");
+    let extra = "";
+    if (!isTdt && res.gamma) {
+      extra = "<div>γ(t,u) = <strong>" + fmtNum(res.gamma[t][u], 4) + "</strong></div>";
+    }
+    mEl.innerHTML =
+      "<div>α(t,u) [ln] = <strong>" + (a > K.NEG_INF / 2 ? fmtNum(a, 4) : "−∞") + "</strong></div>" +
+      "<div>exp(α) = <strong>" + (a > K.NEG_INF / 2 ? fmtNum(Math.exp(a), 4) : "0.0000") + "</strong></div>" +
+      extra +
+      "<div>" + (lang === "en" ? "Next target: " : "待发射下词: ") + "<strong>" + escHtml(nextTok) + "</strong></div>";
+
+    // Joint distribution P(k | t, u)
+    const barsEl = document.getElementById("rnntNodeDistBars");
+    barsEl.innerHTML = "";
+    for (let k = 0; k < pre.vocab.length; k++) {
+      const pk = Math.exp(tokLogProbs[t][u][k]);
+      const isExpected = u < pre.target.length && pre.target[u] === k;
+      const row = document.createElement("div");
+      row.className = "prob-bar-row";
+      row.innerHTML =
+        "<span>" + escHtml(pre.vocab[k]) + (isExpected ? " *" : "") + "</span>" +
+        '<div class="prob-track"><div class="prob-fill ' + (k === 0 ? "is-blank" : (isExpected ? "is-target" : "")) + '" style="width:' + (pk * 100).toFixed(1) + '%"></div></div>' +
+        '<span style="text-align:right;">' + pk.toFixed(4) + "</span>";
+      barsEl.appendChild(row);
+    }
+
+    if (isTdt) {
+      const durLine = document.createElement("div");
+      durLine.style.marginTop = "0.35rem";
+      durLine.style.fontSize = "0.76rem";
+      durLine.style.color = "var(--ink-3)";
+      durLine.className = "mono";
+      const dStr = durations.map((d, i) => "P(d=" + d + ")=" + Math.exp(durLogProbs[t][u][i]).toFixed(2)).join(" · ");
+      durLine.textContent = "TDT P_dur: " + dStr;
+      barsEl.appendChild(durLine);
+    }
+  }
+
+  // ---- Theme & Language Sync ----
+  function applyTheme(nextTheme, persist) {
+    theme = nextTheme === "dark" ? "dark" : "light";
+    document.documentElement.dataset.theme = theme;
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, theme); } catch (_e) {}
+    }
+    document.querySelectorAll("[data-toggle-theme]").forEach(btn => {
+      const isDark = theme === "dark";
+      btn.setAttribute("aria-pressed", String(isDark));
+      btn.textContent = lang === "en" ? (isDark ? "Light" : "Dark") : (isDark ? "浅色" : "暗黑");
+    });
+    renderAll();
+  }
+
+  function applyLanguage(nextLang) {
+    lang = nextLang === "en" ? "en" : "zh";
+    document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
+    document.title = lang === "en"
+      ? "Sim-04 · CTC Path Collapse & 2D RNN-T / TDT Lattice DP Lab"
+      : "Sim-04 · CTC 路径折叠与 RNN-T / TDT 二维格点动态规划实验室";
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const key = el.dataset.i18n;
+      if (I18N[lang][key]) el.textContent = I18N[lang][key];
+    });
+    const ctcMathEl = document.getElementById("ctcMathBody");
+    if (ctcMathEl) {
+      ctcMathEl.textContent = lang === "en"
+        ? "Extended sequence y' = [ε, y_0, ε, y_1, ..., y_{U-1}, ε] (length S = 2U + 1, blank = 0)\n" +
+          "Forward:  α_t(s) = log P(y'_s | h_t) + logsumexp(α_{t-1}(r)),  r ∈ N(s)\n" +
+          "          N(s) = {s, s-1, s-2} if s >= 2 and y'_s != ε and y'_s != y'_{s-2}; else {s, s-1}\n" +
+          "Backward: β_t(s) = logsumexp(β_{t+1}(r) + log P(y'_r | h_{t+1}))  (excludes current-frame emission, Ch 05 Eq. 5-23)\n" +
+          "Posterior: γ_t(s) = exp(α_t(s) + β_t(s) - ln P_CTC(y|x)), strictly satisfying Σ_s γ_t(s) = 1 per frame"
+        : "扩展标签 y' = [ε, y_0, ε, y_1, ..., y_{U-1}, ε] (长度 S = 2U + 1, blank = 0)\n" +
+          "前向: α_t(s) = log P(y'_s | h_t) + logsumexp(α_{t-1}(r)),  r ∈ N(s)\n" +
+          "      N(s) = {s, s-1, s-2} 当 s≥2 且 y'_s ≠ ε 且 y'_s ≠ y'_{s-2}；否则 {s, s-1}\n" +
+          "后向: β_t(s) = logsumexp(β_{t+1}(r) + log P(y'_r | h_{t+1}))  (不含当前帧发射，与第 5 章式 5-23 一致)\n" +
+          "后验: γ_t(s) = exp(α_t(s) + β_t(s) - ln P_CTC(y|x)),  逐帧严格满足 Σ_s γ_t(s) = 1";
+    }
+    const rnntMathEl = document.getElementById("rnntMathBody");
+    if (rnntMathEl) {
+      rnntMathEl.textContent = lang === "en"
+        ? "Standard RNN-T (0-based t ∈ [0, T-1], u ∈ [0, U]):\n" +
+          "  α(0, 0) = 0 (log-space)\n" +
+          "  α(t, u) = logsumexp( α(t-1, u) + ln P(ε | t-1, u),  α(t, u-1) + ln P(y_u | t, u-1) )\n" +
+          "  ln P_RNNT(y | x) = α(T-1, U) + ln P(ε | T-1, U),   total paths = C(T + U - 1, U)\n\n" +
+          "TDT Factorized Duration Skip (d ∈ D, absorbing terminal frame t = T):\n" +
+          "  P(v, d | t, u) = P_tok(v | t, u) · P_dur(d | t, u)\n" +
+          "  Blank move requires d >= 1 (renormalized P_dur^(ε) over d >= 1), advancing (t, u) -> (t + d, u)\n" +
+          "  Non-blank allows d >= 0, advancing (t, u) -> (t + d, u + 1); final token with d >= 1 may land on (T, U)\n" +
+          "  Degenerate check: D = {0, 1} with non-blank d=0 and blank d=1 matches standard RNN-T identically (err = 0.0)"
+        : "标准 RNN-T (0-based t ∈ [0, T-1], u ∈ [0, U]):\n" +
+          "  α(0, 0) = 0 (对数域)\n" +
+          "  α(t, u) = logsumexp( α(t-1, u) + ln P(ε | t-1, u),  α(t, u-1) + ln P(y_u | t, u-1) )\n" +
+          "  ln P_RNNT(y | x) = α(T-1, U) + ln P(ε | T-1, U),   总路径数 = C(T + U - 1, U)\n\n" +
+          "TDT 因子化时长跳步 (d ∈ D, 吸收终帧 t = T):\n" +
+          "  P(v, d | t, u) = P_tok(v | t, u) · P_dur(d | t, u)\n" +
+          "  空白转移强制 d ≥ 1 (对 d ≥ 1 重归一化 P_dur^(ε))，推进 (t, u) → (t + d, u)\n" +
+          "  非空转移允许 d ≥ 0，推进 (t, u) → (t + d, u + 1)，末词 d ≥ 1 可直达吸收终帧 (T, U)\n" +
+          "  退化检验: D = {0, 1} 且非空仅 d=0、空白仅 d=1 时，TDT 与标准 RNN-T 精确重合（误差 0.0）";
+    }
+    const langBtn = document.getElementById("langBtn");
+    if (langBtn) {
+      langBtn.textContent = lang === "en" ? "简体中文" : "English";
+      langBtn.lang = lang === "en" ? "zh-CN" : "en";
+    }
+    // Sync nav links between site/ and site_en/
+    const root = lang === "en" ? "../../../site_en/" : "../../../site/";
+    document.querySelectorAll("a[data-site-page]").forEach(a => {
+      a.setAttribute("href", root + a.dataset.sitePage);
+    });
+    applyTheme(theme, false);
+    scheduleEmbedHeight();
+  }
+
+  function switchTab(tab) {
+    state.activeTab = tab === "rnnt" ? "rnnt" : "ctc";
+    document.querySelectorAll(".module-tab").forEach(btn => {
+      btn.setAttribute("aria-selected", String(btn.dataset.tab === state.activeTab));
+    });
+    document.getElementById("panel-ctc").hidden = state.activeTab !== "ctc";
+    document.getElementById("panel-rnnt").hidden = state.activeTab !== "rnnt";
+    renderAll();
+  }
+
+  function resetAll() {
+    state.ctcPreset = "see";
+    state.ctcPath = CTC_PRESETS.see.defaultPath.slice();
+    state.ctcBlankBias = CTC_PRESETS.see.defaultBlankBias;
+    state.ctcSharpness = CTC_PRESETS.see.defaultSharpness;
+    state.ctcSelectedCell = { t: 2, s: 4 };
+    document.getElementById("ctcBlankBias").value = String(state.ctcBlankBias);
+    document.getElementById("ctcSharpness").value = String(state.ctcSharpness);
+
+    state.rnntPreset = "see6x3";
+    state.tdtMode = "rnnt";
+    state.rnntBlankBias = RNNT_PRESETS.see6x3.defaultBlankBias;
+    state.rnntLmStrength = RNNT_PRESETS.see6x3.defaultLm;
+    state.tdtSkipBias = RNNT_PRESETS.see6x3.defaultSkipBias;
+    state.rnntSelectedNode = { t: 2, u: 1 };
+    document.getElementById("rnntBlankBias").value = String(state.rnntBlankBias);
+    document.getElementById("rnntLmStrength").value = String(state.rnntLmStrength);
+    document.getElementById("tdtSkipBias").value = String(state.tdtSkipBias);
+
+    renderAll();
+  }
+
+  function renderAll() {
+    renderCtc();
+    renderRnnt();
+    scheduleEmbedHeight();
+  }
+
+  // ---- Event Wiring ----
+  document.querySelectorAll(".module-tab").forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  document.querySelectorAll("[data-ctc-preset]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.ctcPreset;
+      const pre = CTC_PRESETS[id];
+      if (!pre) return;
+      state.ctcPreset = id;
+      state.ctcPath = pre.defaultPath.slice();
+      state.ctcBlankBias = pre.defaultBlankBias;
+      state.ctcSharpness = pre.defaultSharpness;
+      state.ctcSelectedCell = { t: Math.min(1, pre.baseLogits.length - 1), s: Math.min(2, pre.target.length * 2) };
+      document.getElementById("ctcBlankBias").value = String(state.ctcBlankBias);
+      document.getElementById("ctcSharpness").value = String(state.ctcSharpness);
+      renderCtc();
+    });
+  });
+
+  document.getElementById("ctcBlankBias").addEventListener("input", e => {
+    state.ctcBlankBias = Number(e.target.value);
+    renderCtc();
+  });
+  document.getElementById("ctcSharpness").addEventListener("input", e => {
+    state.ctcSharpness = Number(e.target.value);
+    renderCtc();
+  });
+
+  document.querySelectorAll("[data-rnnt-preset]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.rnntPreset;
+      const pre = RNNT_PRESETS[id];
+      if (!pre) return;
+      state.rnntPreset = id;
+      state.rnntBlankBias = pre.defaultBlankBias;
+      state.rnntLmStrength = pre.defaultLm;
+      state.tdtSkipBias = pre.defaultSkipBias;
+      state.rnntSelectedNode = { t: Math.min(1, pre.T - 1), u: Math.min(1, pre.target.length) };
+      document.getElementById("rnntBlankBias").value = String(state.rnntBlankBias);
+      document.getElementById("rnntLmStrength").value = String(state.rnntLmStrength);
+      document.getElementById("tdtSkipBias").value = String(state.tdtSkipBias);
+      renderRnnt();
+    });
+  });
+
+  document.querySelectorAll("[data-tdt-mode]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.tdtMode = btn.dataset.tdtMode;
+      renderRnnt();
+    });
+  });
+
+  document.getElementById("rnntBlankBias").addEventListener("input", e => {
+    state.rnntBlankBias = Number(e.target.value);
+    renderRnnt();
+  });
+  document.getElementById("rnntLmStrength").addEventListener("input", e => {
+    state.rnntLmStrength = Number(e.target.value);
+    renderRnnt();
+  });
+  document.getElementById("tdtSkipBias").addEventListener("input", e => {
+    state.tdtSkipBias = Number(e.target.value);
+    renderRnnt();
+  });
+
+  document.querySelectorAll("[data-toggle-theme]").forEach(btn => {
+    btn.addEventListener("click", () => applyTheme(theme === "dark" ? "light" : "dark", true));
+  });
+
+  document.getElementById("langBtn").addEventListener("click", () => {
+    applyLanguage(lang === "en" ? "zh" : "en");
+  });
+
+  document.querySelectorAll("[data-reset-all]").forEach(btn => {
+    btn.addEventListener("click", resetAll);
+  });
+
+  // Listen to parent course site theme & height broadcast (site.js / lab_core.js)
+  window.addEventListener("message", ev => {
+    if (!ev || !ev.data || typeof ev.data !== "object") return;
+    if (ev.data.type === "omni-theme") {
+      applyTheme(ev.data.theme, false);
+    } else if (ev.data.type === "omni-request-height") {
+      postEmbedHeight();
+    }
+  });
+  if (isEmbed) {
+    window.addEventListener("resize", scheduleEmbedHeight);
+    if (typeof window.ResizeObserver === "function" && document.body) {
+      try {
+        const ro = new window.ResizeObserver(scheduleEmbedHeight);
+        ro.observe(document.body);
+      } catch (_e) {}
+    }
+  }
+
+  // Hide embed-only tools when standalone top-nav is already visible
+  if (!isEmbed) {
+    const et = document.getElementById("embedTools");
+    if (et) et.style.display = "none";
+  }
+
+  // Initial boot
+  applyLanguage(lang);
+})();
+</script>
+</body>
+</html>

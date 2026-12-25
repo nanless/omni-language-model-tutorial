@@ -4,8 +4,8 @@
     "codes/chapters/ch00/core/math_foundations.py": "4f002fc35de87d7baac062c18e91ccd3384472d37fd4b5cb964f97c8ae048ba0",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch13/core/consistency_pruning_toy.py": "14ea5630b33782fb56d2b4fb51f58808bd41977154a371c9798287a6dfa8fe4c",
-    "codes/chapters/ch13/core/hetero_quantization.py": "d0d3a5845735070d9975e6754463cd4db1e00c5993a5bac97ad593ca5a5a94d5",
-    "codes/chapters/ch13/examples/generate_ch13_audio.py": "d4b0f1844720ec0658e2b869dc23fffbd9664b71a1f4f5509756a3d0f3d08cfd"
+    "codes/chapters/ch13/core/hetero_quantization.py": "c67d386b82bb6971c2669c1dbf281713ff227f83d117381f3b40456582aca1d1",
+    "codes/chapters/ch13/examples/generate_ch13_audio.py": "b8204d5bd07e6e5f8f0c7875a7476af495f598003704317eacd90c0c745658c4"
   },
   "schema_version": "1.0",
   "chapter": "ch13",

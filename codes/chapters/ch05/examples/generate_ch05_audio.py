@@ -376,7 +376,7 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
 
 
 def format_listening_guide(output_dir: Path = AUDIO_DIR, *, lang: str = "zh") -> str:
-    """Format a structured blind-listening guide for Chapter 5 audio demos (zero WAV changes)."""
+    """Format a structured blind-listening guide for Chapter 4 (package ch05) audio demos (zero WAV changes)."""
     manifest_path = output_dir / MANIFEST_NAME
     if manifest_path.exists():
         manifest = strict_json_loads(manifest_path.read_bytes())
@@ -393,7 +393,7 @@ def format_listening_guide(output_dir: Path = AUDIO_DIR, *, lang: str = "zh") ->
     if lang == "en":
         lines = [
             "========================================================================",
-            "Chapter 5 Blind-Listening Guide (ASR Noise, Hallucination & Overlap)",
+            "Chapter 4 Blind-Listening Guide (ASR Noise, Hallucination & Overlap)",
             "========================================================================",
             f"Asset directory: {output_dir}  (16 kHz mono PCM16, 2.56 s/clip, shared group gains)",
             "",
@@ -405,7 +405,7 @@ def format_listening_guide(output_dir: Path = AUDIO_DIR, *, lang: str = "zh") ->
             "  Listening Cues:",
             "    - Compare #1 vs #2 at fixed volume: speech-band babble masks consonant onsets & high formants.",
             "    - In #3, listen past 0.60 s: steady 60/120 Hz hum keeps low-energy frames non-zero,",
-            "      a test condition for possible AED silence hallucinations (see E05-08 AUDIORATIO collapse & subspace projection).",
+            "      a test condition for possible AED silence hallucinations (see E04-08 AUDIORATIO collapse & subspace projection).",
             "",
             "[Group B: Speaker Verification & Two-Talker Overlap — Shared Gain"
             f" = {manifest['shared_group_gains']['speaker_overlap_diarize']:.4f}]",
@@ -417,13 +417,13 @@ def format_listening_guide(output_dir: Path = AUDIO_DIR, *, lang: str = "zh") ->
             f"    - Proxy spectral cosine: cos(A_clean, A_ref)={sv['cos_clean_a_vs_ref_a']:.4f} vs"
             f" cos(A_clean, B_ref)={sv['cos_clean_a_vs_ref_b']:.4f} (gap={sv['cos_clean_a_vs_ref_a'] - sv['cos_clean_a_vs_ref_b']:.4f}).",
             f"    - Focus on [{ovl_w[0]:.2f}–{ovl_w[1]:.2f} s] in #6: A pauses at 1.10–1.14 s and B at 1.40–1.44 s.",
-            "      During simultaneous speech, a single-label system necessarily misses one speaker (E05-17).",
+            "      During simultaneous speech, a single-label system necessarily misses one speaker (E04-17).",
             "========================================================================",
         ]
     else:
         lines = [
             "========================================================================",
-            "第 5 章 · 音频盲听导览指南（ASR 噪声、静音幻觉与双人重叠对话）",
+            "第 4 章 · 音频盲听导览指南（ASR 噪声、静音幻觉与双人重叠对话）",
             "========================================================================",
             f"音频目录：{output_dir}（16 kHz 单声道 PCM16，每条 2.56 s，组内共享增益）",
             "",
@@ -433,7 +433,7 @@ def format_listening_guide(output_dir: Path = AUDIO_DIR, *, lang: str = "zh") ->
             f"  3. ch05_silence_halluc_trigger.wav  — 0.08–0.56 s 短语音 + 2.00 s 低电平房间工频嗡声（尾段 {halluc['silence_tail_rms_dbfs']:.2f} dBFS）",
             "  听辨要点：",
             "    - 固定音量对比 #1 与 #2：关注语音带噪声如何掩蔽辅音起音爆发与高共振峰。",
-            "    - 细听 #3 的 0.60 s 之后：持续 60/120 Hz 微弱嗡声容易诱发 AED 静音幻觉（对应 E05-08 注意力探针与正交投影）。",
+            "    - 细听 #3 的 0.60 s 之后：持续 60/120 Hz 微弱嗡声容易诱发 AED 静音幻觉（对应 E04-08 注意力探针与正交投影）。",
             "",
             f"【B 组：声纹验证与双说话人鸡尾酒会重叠 —— 共享增益 = {manifest['shared_group_gains']['speaker_overlap_diarize']:.4f}】",
             "  4. ch05_speaker_a_ref.wav           — 说话人 A 注册参考（低基频 f0≈122 Hz，共振峰缩放 0.95x）",
@@ -444,7 +444,7 @@ def format_listening_guide(output_dir: Path = AUDIO_DIR, *, lang: str = "zh") ->
             f"    - 谱包络声纹余弦：cos(A_clean, A_ref)={sv['cos_clean_a_vs_ref_a']:.4f} vs"
             f" cos(A_clean, B_ref)={sv['cos_clean_a_vs_ref_b']:.4f}（分离间隔 {sv['cos_clean_a_vs_ref_a'] - sv['cos_clean_a_vs_ref_b']:.4f}）。",
             f"    - 重点听 #6 的 [{ovl_w[0]:.2f}–{ovl_w[1]:.2f} s]：A 在 1.10～1.14 s 停顿，B 在 1.40～1.44 s 停顿。",
-            "      传统单人聚类每帧只能指派 1 人，必然产生不可突破的 DER 漏检地板（对应 E05-16 / E05-17）。",
+            "      传统单人聚类每帧只能指派 1 人，必然产生不可突破的 DER 漏检地板（对应 E04-16 / E04-17）。",
             "========================================================================",
         ]
     return "\n".join(lines)

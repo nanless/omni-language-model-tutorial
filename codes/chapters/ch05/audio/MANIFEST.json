@@ -5,7 +5,7 @@
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch05/core/ctc_rnnt_beam.py": "72dd813d31cc51368fa8b2e8152cb3ed8a7235cff3c2bbedf63873b73496dc91",
     "codes/chapters/ch05/core/s2st_waitk_diarize.py": "6534a391c0c1a8407bed3105206fdf97ee6bc227955c20647a8fd17b5733828d",
-    "codes/chapters/ch05/examples/generate_ch05_audio.py": "62cb6ed54c93e70863251c83ff44ab71301276b820c525f1849ea6b924748de9"
+    "codes/chapters/ch05/examples/generate_ch05_audio.py": "13e4523d6c49cc2a1af001d772339ad40432f50c1cf073c37e09ede83acc40cb"
   },
   "schema_version": "1.0",
   "chapter": "ch05",

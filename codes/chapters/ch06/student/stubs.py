@@ -1,4 +1,4 @@
-"""Student TODO stubs for Chapter 6 hands-on micro-labs (E06-01, E06-07).
+"""Student TODO stubs for Chapter 5 hands-on micro-labs (package ch06; E05-01, E05-07).
 
 Rules:
 - Each ``todo_*`` function raises ``StudentTodoError`` by default.
@@ -74,10 +74,10 @@ def todo_e06_01_entropy_loop_guard(
         - Numerical stability: natural-log entropy with floor eps = 1e-12 (skip entries <= eps).
     """
     raise StudentTodoError(
-        "E06-01",
-        equation="Ch 06 §6.1.3, Eq. (6-4): stepwise Shannon entropy H_t in nats and normalized entropy H_t / ln(V)",
+        "E05-01",
+        equation="Ch 05 §5.1.3, Eq. (5-4), Eq. (5-6): stepwise Shannon entropy H_t in nats and normalized entropy H_t / ln(V)",
         hint_zh=(
-            "参考第 6 章 §6.1.3 式 (6-4)。"
+            "参考第 5 章 §5.1.3 式 (5-4)。"
             "第一步：以自然对数计算每步香农熵（nats），对不大于下界 eps=1e-12 的概率项记 0 贡献，并除以 ln(V) 得到归一化熵。"
             "第二步：将归一化熵达到或超过 high_entropy_ratio（默认 0.78）的时间步记为熵峰步。"
             "第三步：追踪连续满足归一化熵不大于 low_entropy_ratio（默认 0.20）的步数，达到或超过 low_entropy_run（默认 3）后记为低熵锁定步。"
@@ -85,7 +85,7 @@ def todo_e06_01_entropy_loop_guard(
             "边界与回退：高置信循环步取重复步与低熵锁定步的升序交集；若交集为空，则回退返回重复步列表。无随机性且不做四舍五入。"
         ),
         hint_en=(
-            "Follow Ch 06 §6.1.3 Eq. (6-4). "
+            "Follow Ch 05 §5.1.3 Eq. (5-4). "
             "Step 1: Compute per-step natural-log Shannon entropy in nats using a clipping floor eps=1e-12 "
             "(ignore probability entries at or below eps), and normalize by ln(V). "
             "Step 2: Flag spike steps where normalized entropy is at or above high_entropy_ratio (default 0.78). "
@@ -123,16 +123,16 @@ def todo_e06_07_sway_grid(
           and strictly positive step increments across consecutive nodes.
     """
     raise StudentTodoError(
-        "E06-07",
-        equation="Ch 06 §6.2.3, Eq. (6-13)–(6-14): cosine sway warp f_sway(u; s) on uniform u in [0, 1]",
+        "E05-07",
+        equation="Ch 05 §5.2.3, Eq. (5-13)–(5-14): cosine sway warp f_sway(u; s) on uniform u in [0, 1]",
         hint_zh=(
-            "参考第 6 章 §6.2.3 式 (6-13)–(6-14)。"
+            "参考第 5 章 §5.2.3 式 (5-13)–(5-14)。"
             "在区间 [0, 1] 上取 n_steps + 1 个等距节点 u，并施加余弦摇摆映射以重分配采样密度。"
             "当 s < 0 时，内部节点向初始噪声端 tau=0 加密；当 s = 0 时退化为均匀网格。"
             "边界约束：n_steps >= 1，s 需落在单调区间 [-1.0, 2/(pi-2)] 内，首尾端点须精确保持 0.0 与 1.0，且相邻节点严格递增。无随机性且不做四舍五入。"
         ),
         hint_en=(
-            "Follow Ch 06 §6.2.3 Eq. (6-13)–(6-14). "
+            "Follow Ch 05 §5.2.3 Eq. (5-13)–(5-14). "
             "Construct a uniform grid of n_steps + 1 nodes on [0, 1] and apply the cosine sway warp to redistribute density. "
             "Negative sway_coef concentrates interior nodes near tau=0, while s = 0 reduces to the uniform grid. "
             "Boundary contract: require n_steps >= 1, enforce the monotonicity domain s in [-1.0, 2/(pi-2)], "

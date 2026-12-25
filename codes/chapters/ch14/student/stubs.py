@@ -1,4 +1,4 @@
-"""Student TODO stubs for Chapter 14 (Evaluation, Normalizers & License Gates).
+"""Student TODO stubs for Chapter 15 (package ch14; Evaluation, Normalizers & License Gates).
 
 Implement each ``todo_*`` function using pure Python / NumPy. Do NOT import
 target solution functions from ``codes.chapters.ch14.core``.
@@ -41,9 +41,9 @@ def todo_e14_01_levenshtein_wer_cer(
     ref_tokens: Sequence[str],
     hyp_tokens: Sequence[str],
 ) -> dict[str, Any]:
-    """E14-01: Minimum edit distance Levenshtein alignment on arbitrary token sequences.
+    """E15-01: Minimum edit distance Levenshtein alignment on arbitrary token sequences.
 
-    Implements Ch. 14 §14.3, Eq. (14-2), Eq. (14-3), and Eq. (14-4).
+    Implements Ch. 15 §15.3.1, Eq. (15-2), Eq. (15-3), and Eq. (15-4).
     The caller evaluates this function on the canonical 8-word toy pair, the
     silence-loop insertion hallucination pair, and the Chinese character CER pair.
 
@@ -63,22 +63,22 @@ def todo_e14_01_levenshtein_wer_cer(
               (``0.0`` when both sequences are empty; caller rounds to 4 decimals)
     """
     raise StudentTodoError(
-        "E14-01",
+        "E15-01",
         equation=(
-            "Ch. 14 §14.3, Eq. (14-2)–(14-4): Levenshtein minimum edit distance DP recurrence, "
+            "Ch. 15 §15.3.1, Eq. (15-2)–(15-4): Levenshtein minimum edit distance DP recurrence, "
             "WER/CER error rate, and alignment conservation laws."
         ),
         hint_zh=(
-            "按式 (14-3) 实现标准 (n_ref + 1) x (n_hyp + 1) 动态规划最小编辑距离与回溯。"
+            "按式 (15-3) 实现标准 (n_ref + 1) x (n_hyp + 1) 动态规划最小编辑距离与回溯。"
             "相等时优先走对角线 (n_correct += 1)，否则在替换、删除、插入中取最小代价路径。"
-            "按式 (14-4) 校验守恒律：n_correct + n_sub + n_del == n_ref 且 n_correct + n_sub + n_ins == n_hyp。"
+            "按式 (15-4) 校验守恒律：n_correct + n_sub + n_del == n_ref 且 n_correct + n_sub + n_ins == n_hyp。"
             "若参考与假设均为空序列，error_rate 返回 0.0；无需在此函数内四舍五入，调用方统一保留 4 位小数。"
         ),
         hint_en=(
-            "Build the (n_ref + 1) x (n_hyp + 1) DP edit-distance matrix per Eq. (14-3) and backtrace "
+            "Build the (n_ref + 1) x (n_hyp + 1) DP edit-distance matrix per Eq. (15-3) and backtrace "
             "from (n_ref, n_hyp) to (0, 0). When the reference and hypothesis tokens match, step diagonally "
             "(correct); otherwise follow the minimum-cost transition among substitution, deletion, and insertion. "
-            "Verify the Eq. (14-4) conservation laws. Return error_rate = 0.0 if both sequences are empty. "
+            "Verify the Eq. (15-4) conservation laws. Return error_rate = 0.0 if both sequences are empty. "
             "Do not round error_rate here; the caller rounds to 4 decimal places."
         ),
         expected_contract=(
@@ -93,9 +93,9 @@ def todo_e14_10_four_layer_license_audit(
     license_catalog: dict[str, dict[str, Any]],
     policy: dict[str, Any],
 ) -> dict[str, Any]:
-    """E14-10: Four-layer commercial license gate audit across open voice stacks.
+    """E15-10: Four-layer commercial license gate audit across open voice stacks.
 
-    Implements the max-rank veto propagation law in Ch. 14 §14.5.1, Eq. (14-9).
+    Implements the max-rank veto propagation law in Ch. 15 §15.5.1, Eq. (15-9).
 
     Args:
         stacks: ``dict[str, Sequence[dict[str, Any]]]`` mapping stack key to component dicts,
@@ -116,9 +116,9 @@ def todo_e14_10_four_layer_license_audit(
             - ``n_shippable`` (``int``): count of stacks with verdict ``!= 'BLOCK'``
     """
     raise StudentTodoError(
-        "E14-10",
+        "E15-10",
         equation=(
-            "Ch. 14 §14.5.1, Eq. (14-9): four-layer max-rank veto propagation "
+            "Ch. 15 §15.5.1, Eq. (15-9): four-layer max-rank veto propagation "
             "(PASS=0 < WARN=1 < BLOCK=2; empty stack fails closed to BLOCK)."
         ),
         hint_zh=(
@@ -153,7 +153,7 @@ def todo_e14_10_four_layer_license_audit(
             "(9) permissive tags {MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, NCSA, CC0-1.0, MPL-2.0, Unlicense, "
             "Clean-Commercial, Permissive-Synthetic} or ('None' on the 'dep' layer) -> PASS; "
             "(10) unknown tags fail closed -> BLOCK if commercial else WARN. "
-            "Per Eq. (14-9), aggregate the worst verdict per stack (empty stack -> BLOCK), then count "
+            "Per Eq. (15-9), aggregate the worst verdict per stack (empty stack -> BLOCK), then count "
             "n_blocked and n_shippable (verdict != 'BLOCK')."
         ),
         expected_contract=(

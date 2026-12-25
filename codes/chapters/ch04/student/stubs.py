@@ -1,4 +1,4 @@
-"""Chapter 4 student micro-lab scaffolds (E04-02, E04-10, E04-16).
+"""Chapter 6 student micro-lab scaffolds (package ch04; E06-02, E06-10, E06-16).
 
 Zero imports from ``codes.chapters.ch04.core``.
 """
@@ -51,8 +51,8 @@ def todo_e04_02_delay_grid_and_causality(
               intra-frame causal ordering.
     """
     raise StudentTodoError(
-        "E04-02",
-        equation="Eq. (4-5), Eq. (4-6)",
+        "E06-02",
+        equation="Eq. (6-5), Eq. (6-6), Eq. (6-10)",
         hint_zh=(
             "在广义延迟调度中，总自回归步数由帧数与最大延迟偏移之和决定，网格中的无效/填充位置以 -1 标记；"
             "每个码本将其帧索引序列按各自的非负延迟偏移整体平移写入对应列。"
@@ -93,8 +93,8 @@ def todo_e04_10_tmrope_3d_rotate(
         np.ndarray: ``float64`` array with the same shape as ``x`` after 3D rotary transformation.
     """
     raise StudentTodoError(
-        "E04-10",
-        equation="Eq. (4-20), Eq. (4-22)",
+        "E06-10",
+        equation="Eq. (6-20), Eq. (6-22)",
         hint_zh=(
             "按标准 RoPE 几何级数构造 d_h/2 个逆频率，并将频率对依次划分为时间、高度、宽度三段"
             "（各段长度之和须等于 d_h/2），分别乘以对应的三维坐标得到旋转角。"
@@ -145,8 +145,8 @@ def todo_e04_16_hybrid_kv_bytes(
             for batch size ``1``.
     """
     raise StudentTodoError(
-        "E04-16",
-        equation="Eq. (4-23), Eq. (4-30)",
+        "E06-16",
+        equation="Eq. (6-28), Eq. (6-29), Eq. (6-30)",
         hint_zh=(
             "以批大小 1 核算单层内存：全注意力 GQA 层需同时缓存 Key 与 Value，字节数随序列长度、"
             "KV 头数、头维度及元素字节宽线性增长；线性注意力层为每个头维护与序列长度无关的固定"

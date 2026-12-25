@@ -1,4 +1,4 @@
-"""Student TODO stubs for Chapter 5 hands-on micro-labs (E05-02, E05-13, E05-16).
+"""Student TODO stubs for Chapter 4 hands-on micro-labs (package ch05; E04-02, E04-13, E04-16).
 
 Rules:
 - Each ``todo_*`` function raises ``StudentTodoError`` by default.
@@ -61,8 +61,8 @@ def todo_e05_02_ctc_prefix_marginal(
             - ``beam_top_prob``: Marginal probability of the top prefix summed over its alignments (``float``).
     """
     raise StudentTodoError(
-        "E05-02",
-        equation="Eq. (5-1), Eq. (5-2)",
+        "E04-02",
+        equation="Eq. (4-1), Eq. (4-2)",
         hint_zh=(
             "贪心解码取每帧最大概率符号，折叠连续重复符号并剔除 blank 后得到单路径概率（全 blank 时返回空列表）。"
             "前缀束搜索需在对数域分别为每个折叠前缀维护以 blank 结尾与以 non-blank 结尾的对数概率："
@@ -102,8 +102,8 @@ def todo_e05_13_laal_latency(
         dict[str, float]: Dictionary with float keys ``al_hyp``, ``al_ref``, and ``laal``.
     """
     raise StudentTodoError(
-        "E05-13",
-        equation="Eq. (5-19)",
+        "E04-13",
+        equation="Eq. (4-19)",
         hint_zh=(
             "确定截断步 tau 为首个满足已读入全部源序列（即延迟达到 src_len，判等容差 1e-12）的 1-based 目标索引；"
             "若始终未达则取假设序列总长。校验输入延迟有限、非负且单调非减，src_len > 0，ref_len >= 1。"
@@ -144,8 +144,8 @@ def todo_e05_16_pit_bce(
             - ``loss_gap``: Difference ``fixed_order_loss - pit_loss`` (``float``).
     """
     raise StudentTodoError(
-        "E05-16",
-        equation="Eq. (5-23)",
+        "E04-16",
+        equation="Eq. (4-23)",
         hint_zh=(
             "输入 probs 与 targets 形状均为 (T, S)（扬声器通道位于第 1 轴，精确枚举支持 S <= 6）。"
             "先将预测概率裁剪至闭区间 [eps, 1 - eps]（默认 eps=1e-7）以防对数发散，"

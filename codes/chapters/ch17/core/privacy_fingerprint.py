@@ -33,6 +33,7 @@ from codes.chapters.ch17.core.spoof_tdcf_hysteresis import compute_roc_eer
 
 __all__ = [
     "audit_global_audio_compliance",
+    "audit_global_audio_compliance_2026_12_25",
     "build_peak_landmark_hashes",
     "evaluate_fingerprint_retrieval",
     "evaluate_mcadams_privacy_utility_curve",
@@ -469,6 +470,7 @@ def audit_global_audio_compliance(
                 )
 
     if "US" in regions:
+        is_2026_12_25_rules = str(as_of_date) >= "2026-12-25"
         if profile.get("outbound_ai_calls") and not profile.get("prior_express_consent"):
             findings.append(
                 {
@@ -478,11 +480,22 @@ def audit_global_audio_compliance(
                 }
             )
         if profile.get("stores_voiceprint_biometrics") and not profile.get("bipa_written_release"):
+            bipa_statute = (
+                "Illinois BIPA Section 15 (as amended by SB 2979: per-person single recovery)"
+                if is_2026_12_25_rules
+                else "Illinois BIPA Section 15"
+            )
+            bipa_issue = (
+                "Collecting/storing voiceprint biometrics requires written release and retention policy "
+                "(under SB 2979, statutory damages accrue once per aggrieved person rather than per scan)."
+                if is_2026_12_25_rules
+                else "Collecting/storing voiceprint biometrics requires written release and retention policy."
+            )
             findings.append(
                 {
-                    "statute": "Illinois BIPA Section 15",
+                    "statute": bipa_statute,
                     "severity": "NON_COMPLIANT",
-                    "issue": "Collecting/storing voiceprint biometrics requires written release and retention policy.",
+                    "issue": bipa_issue,
                 }
             )
         if profile.get("clones_third_party_voice") and not profile.get("voice_rights_license"):
@@ -498,29 +511,76 @@ def audit_global_audio_compliance(
                     "bill": "US Federal NO FAKES Act (S.4591 / H.R.8915)",
                     "status": "PENDING_NOT_ENACTED",
                     "note": (
-                        "Unanimously passed Senate Judiciary on 2026-06-18; still pending full "
-                        "Congressional passage as of 2026-12-07 (prepare DMCA-style takedown hooks)."
+                        f"Unanimously passed Senate Judiciary on 2026-06-18; still pending full "
+                        f"Congressional passage as of {as_of_date} (prepare DMCA-style takedown hooks)."
                     ),
                 }
             )
-        is_ca_sb942_covered = bool(profile.get("ca_sb942_covered_provider")) or (
-            int(profile.get("monthly_users", 0) or 0) >= 1_000_000
-        )
-        if profile.get("generates_synthetic_audio") and is_ca_sb942_covered:
-            has_latent = bool(profile.get("has_latent_disclosure")) or (
-                bool(profile.get("has_c2pa_metadata")) and bool(profile.get("has_robust_watermark"))
-            )
-            if not (bool(profile.get("has_free_detection_tool")) and has_latent):
-                findings.append(
-                    {
-                        "statute": "California SB 942 as amended by AB 853 (in force 2026-08-02)",
-                        "severity": "NON_COMPLIANT",
-                        "issue": (
-                            "Covered large generative AI provider (>=1M monthly users) must offer a free "
-                            "public AI detection tool and embed latent provenance disclosures."
-                        ),
-                    }
+
+        if is_2026_12_25_rules:
+            # California SB 1000 (signed 2026-09-30) repealed the 1M MAU threshold from SB 942 / AB 853.
+            # Public verification portals such as SynthID.com satisfy the free public detection tool rule.
+            is_ca_covered = bool(profile.get("ca_sb942_covered_provider", True))
+            if profile.get("generates_synthetic_audio") and is_ca_covered:
+                has_latent = bool(profile.get("has_latent_disclosure")) or (
+                    bool(profile.get("has_c2pa_metadata")) and bool(profile.get("has_robust_watermark"))
                 )
+                has_detector = bool(profile.get("has_free_detection_tool")) or bool(
+                    profile.get("uses_synthid_public_portal")
+                )
+                if not (has_detector and has_latent):
+                    findings.append(
+                        {
+                            "statute": "California SB 1000 (amending SB 942 / AB 853, signed 2026-09-30; 1M MAU threshold repealed)",
+                            "severity": "NON_COMPLIANT",
+                            "issue": (
+                                "California SB 1000 repealed the 1M monthly-user exemption: any generative audio "
+                                "provider serving California must offer a free public detection tool (e.g. SynthID.com "
+                                "or equivalent) and embed latent provenance disclosures."
+                            ),
+                        }
+                    )
+        else:
+            is_ca_sb942_covered = bool(profile.get("ca_sb942_covered_provider")) or (
+                int(profile.get("monthly_users", 0) or 0) >= 1_000_000
+            )
+            if profile.get("generates_synthetic_audio") and is_ca_sb942_covered:
+                has_latent = bool(profile.get("has_latent_disclosure")) or (
+                    bool(profile.get("has_c2pa_metadata")) and bool(profile.get("has_robust_watermark"))
+                )
+                if not (bool(profile.get("has_free_detection_tool")) and has_latent):
+                    findings.append(
+                        {
+                            "statute": "California SB 942 as amended by AB 853 (in force 2026-08-02)",
+                            "severity": "NON_COMPLIANT",
+                            "issue": (
+                                "Covered large generative AI provider (>=1M monthly users) must offer a free "
+                                "public AI detection tool and embed latent provenance disclosures."
+                            ),
+                        }
+                    )
+
+    if str(as_of_date) >= "2026-12-25":
+        c2pa_ver = str(profile.get("c2pa_version", "") or "").strip()
+        if profile.get("has_c2pa_metadata") and c2pa_ver and c2pa_ver < "2.5":
+            advisories.append(
+                {
+                    "standard": "C2PA 2.5 (released 2026-10)",
+                    "status": "UPGRADE_RECOMMENDED",
+                    "note": (
+                        f"Declared C2PA {c2pa_ver} predates C2PA 2.5 (which builds on 2.2 soft-binding APIs "
+                        "and 2.3 native OGG Vorbis audio manifest embedding)."
+                    ),
+                }
+            )
+        if profile.get("uses_synthid_public_portal"):
+            advisories.append(
+                {
+                    "portal": "SynthID.com (public verification portal)",
+                    "status": "PUBLICLY_AVAILABLE",
+                    "note": "Google SynthID.com is open to the public for watermark verification as of 2026-12-25.",
+                }
+            )
 
     if any(f["severity"] == "PROHIBITED" for f in findings):
         verdict = "PROHIBITED"
@@ -531,7 +591,7 @@ def audit_global_audio_compliance(
     else:
         verdict = "COMPLIANT"
 
-    return {
+    result: dict[str, Any] = {
         "as_of_date": as_of_date,
         "verdict": verdict,
         "n_violations": len(findings),
@@ -539,3 +599,22 @@ def audit_global_audio_compliance(
         "pending_legislation_advisories": advisories,
         "no_fakes_act_status": "PENDING_NOT_ENACTED",
     }
+    if str(as_of_date) >= "2026-12-25":
+        result["framework_updates_2026_12_25"] = {
+            "ca_sb1000_mau_threshold_repealed": True,
+            "bipa_sb2979_damages_basis": "per_person_single_recovery",
+            "c2pa_latest_version": "2.5",
+            "c2pa_supports_soft_binding_and_ogg": True,
+            "synthid_public_portal": "https://synthid.com",
+        }
+    return result
+
+
+def audit_global_audio_compliance_2026_12_25(profile: dict[str, Any]) -> dict[str, Any]:
+    """[Exact Algorithm] Convenience wrapper applying 2026-12-25 statutory rules.
+
+    Reflects California SB 1000 (1M MAU exemption repealed), Illinois BIPA SB 2979
+    (per-person single recovery), C2PA 2.5 (2.2 soft-binding + 2.3 OGG audio + 2.5 spec),
+    and the public SynthID.com verification portal.
+    """
+    return audit_global_audio_compliance(profile, as_of_date="2026-12-25")

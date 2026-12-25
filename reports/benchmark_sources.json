@@ -1,28 +1,37 @@
 {
-  "recorded_on": "2026-12-15",
-  "snapshot_date": "2026-12-15",
-  "matrices_sha256": "4b8b620061c980ae149654f75c863389b8db4bd20df9b80f9395aa2ca7415b40",
+  "recorded_on": "2026-12-25",
+  "snapshot_date": "2026-12-25",
+  "matrices_sha256": "a14728a115e38859642f5260c1db5d1659a6aaf14e7b72169c878e0eab27e886",
   "protocol_sha256": {
-    "matrix_1_open_asr_leaderboard": "31a41bb4730d7a2a08951300d7d425193f7a7386189cbfd916c4844c50b9754a",
-    "matrix_2_seed_tts_and_emergent_tts": "f5818471efd98a2e32a1818dd6a47ee23aab8a59eafa0a98038d1221d6586b5a",
+    "matrix_1_open_asr_leaderboard": "9c3c73b11791bcfa176464ac7a2c93f1cd9e7ac94ea26bcc2e36846531f5de14",
+    "matrix_2_seed_tts_and_emergent_tts": "d47d630d33977965b7c0a2624d03ccb5471757a27cbe8485296da6b4d4b8bf44",
     "matrix_3_neural_codec_reconstruction": "e3019bacab8fc60a9bd37648e400be745fde17afd1c282c457d4b309143784b3",
-    "matrix_4_audio_understanding_and_reasoning": "b8312db27fd812ff7eb1ae9f034bae8ca65849c9943df53f57d1b0b8339ad879",
-    "matrix_5_full_duplex_and_voice_agent": "fe1279009f76e5b021d8a35e72a741bc2eee5abb6dd8646edf24b368e61272c8",
-    "matrix_6_omni_modal_and_long_audio": "8b0003abccaaa8aed6a2d7771df322dcd0d3f915043de5354cd82527801d6f7b",
-    "matrix_7_audiogen_v2a_music_sep": "f267c40afa1e24385724769602bcfd5c8be2ce6febef3fac9000bedf8845cff0"
+    "matrix_4_audio_understanding_and_reasoning": "b81cb2b20e51e894103f4fc585d4adfc3bde542108416f5975bb3562dbe5cf7c",
+    "matrix_5_full_duplex_and_voice_agent": "cae1a10305bd200b5a2c06858b6157537526f297b0c086e29e3570ce2219dad9",
+    "matrix_6_omni_modal_and_long_audio": "80aa04f7c3fbbe48afe3a33ef3c8929cac0ad3d48d824e4008cc7310662cc2ab",
+    "matrix_7_audiogen_v2a_music_sep": "436dfeacf8242584f3f4b09a149e3b8ad45ac47cabdaec264f7b4b03ec18bbd2"
   },
   "tables": [
     {
       "path": "matrix_1_open_asr_leaderboard/entries",
       "source": "https://arxiv.org/html/2510.06961v1",
       "location": "Table 3, English short-form, legacy 8 sets on A100",
-      "metrics": ["avg_wer_pct", "rtfx"],
-      "columns": ["Avg.WER(%)", "RTFx"],
+      "metrics": [
+        "avg_wer_pct",
+        "rtfx"
+      ],
+      "columns": [
+        "Avg.WER(%)",
+        "RTFx"
+      ],
       "rows": [
         {
           "model": "NVIDIA Canary-Qwen-2.5B",
           "label": "NVIDIA Canary Qwen 2.5B",
-          "values": [5.63, 418.28],
+          "values": [
+            5.63,
+            418.28
+          ],
           "conditions": {
             "suite": "legacy_8set"
           }
@@ -30,31 +39,32 @@
         {
           "model": "IBM Granite-Speech-3.3-8B",
           "label": "IBM Granite Speech 3.3 8B",
-          "values": [5.74, 145.42],
+          "values": [
+            5.74,
+            145.42
+          ],
           "conditions": {
             "suite": "legacy_8set"
-          },
-          "historical": {
-            "avg_wer_pct": 5.85,
-            "rtfx": 31.0
           }
         },
         {
           "model": "Microsoft Phi-4-Multimodal",
           "label": "Microsoft Phi 4 Multimodal Instruct",
-          "values": [6.02, 151.1],
+          "values": [
+            6.02,
+            151.1
+          ],
           "conditions": {
             "suite": "legacy_8set"
-          },
-          "historical": {
-            "avg_wer_pct": 6.14,
-            "rtfx": null
           }
         },
         {
           "model": "NVIDIA Parakeet-TDT-0.6B v2",
           "label": "NVIDIA Parakeet TDT 0.6B v2",
-          "values": [6.05, 3386.02],
+          "values": [
+            6.05,
+            3386.02
+          ],
           "conditions": {
             "suite": "legacy_8set"
           }
@@ -62,7 +72,10 @@
         {
           "model": "NVIDIA Parakeet-TDT-0.6B v3",
           "label": "NVIDIA Parakeet TDT 0.6B v3",
-          "values": [6.32, 3332.74],
+          "values": [
+            6.32,
+            3332.74
+          ],
           "conditions": {
             "suite": "legacy_8set"
           }
@@ -70,7 +83,10 @@
         {
           "model": "OpenAI Whisper-large-v3",
           "label": "OpenAI Whisper Large v3",
-          "values": [7.44, 145.51],
+          "values": [
+            7.44,
+            145.51
+          ],
           "conditions": {
             "suite": "legacy_8set"
           }
@@ -78,18 +94,24 @@
       ]
     },
     {
-      "path": "matrix_1_open_asr_leaderboard/entries",
+      "path": "matrix_1_open_asr_leaderboard/hf_2026_06_26_7set_no_tedlium/entries",
       "source": "https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf",
       "location": "HF Open ASR (2026-06-26), seven columns without TED-LIUM. Not the legacy eight or December public seven",
-      "metrics": ["avg_wer_pct"],
-      "columns": ["Mean WER(%)"],
+      "metrics": [
+        "avg_wer_pct"
+      ],
+      "columns": [
+        "Mean WER(%)"
+      ],
       "rows": [
         {
           "model": "Qwen3-ASR-1.7B",
           "label": "Qwen3-ASR-1.7B-hf",
-          "values": [5.59],
+          "values": [
+            5.59
+          ],
           "conditions": {
-            "suite": "legacy_8set"
+            "suite": "hf_2026_06_26_7set_no_tedlium"
           }
         }
       ]
@@ -98,27 +120,39 @@
       "path": "matrix_1_open_asr_leaderboard/granite_speech_5_0_paper_7set/entries",
       "source": "https://arxiv.org/html/2609.20104v1",
       "location": "Table 3, seven public English ASR sets",
-      "metrics": ["en_avg_wer_pct"],
-      "columns": ["Overall WER(%)"],
+      "metrics": [
+        "en_avg_wer_pct"
+      ],
+      "columns": [
+        "Overall WER(%)"
+      ],
       "rows": [
         {
           "model": "IBM Granite-Speech-5.0-470M-TurboCTC (Paper 7-set robust FT)",
           "label": "Robust fine tuning",
-          "values": [5.72]
+          "values": [
+            5.72
+          ]
         }
       ]
     },
     {
       "path": "matrix_1_open_asr_leaderboard/granite_speech_5_0_paper_7set/entries",
       "source": "https://arxiv.org/html/2609.20104v1",
-      "location": "Table 6, H100 batch 128, May 2026. Frozen H200 key is incorrect",
-      "metrics": ["rtfx_h200"],
-      "columns": ["RTFx"],
+      "location": "Table 6, H100 batch 128, May 2026",
+      "metrics": [
+        "rtfx_h100_b128"
+      ],
+      "columns": [
+        "RTFx"
+      ],
       "rows": [
         {
           "model": "IBM Granite-Speech-5.0-470M-TurboCTC (Paper 7-set robust FT)",
           "label": "efficient and linear both enabled",
-          "values": [13715]
+          "values": [
+            13715
+          ]
         }
       ]
     },
@@ -126,58 +160,118 @@
       "path": "matrix_1_open_asr_leaderboard/revised_2026_9set_with_urgent24/entries",
       "source": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0",
       "location": "Open ASR v1.18.0 (2026-12-04), English short-form, RTFx pooled over seven public sets on 1xH200",
-      "metrics": ["avg9_wer_pct", "avg7_wer_pct", "urgent24_wer_pct", "rtfx_h200"],
-      "columns": ["Avg(9)", "Avg(7)", "URG", "RTFx"],
+      "metrics": [
+        "avg9_wer_pct",
+        "avg7_wer_pct",
+        "urgent24_wer_pct",
+        "rtfx_h200"
+      ],
+      "columns": [
+        "Avg(9)",
+        "Avg(7)",
+        "URG",
+        "RTFx"
+      ],
       "rows": [
         {
           "model": "cohere-transcribe-2.0",
           "label": "cohere-transcribe-2.0",
-          "values": [4.97, 4.39, 6.77, 8718]
+          "values": [
+            4.97,
+            4.39,
+            6.77,
+            8718
+          ]
         },
         {
           "model": "cohere-transcribe-2.0-nano",
           "label": "cohere-transcribe-2.0-nano",
-          "values": [5.77, 5.22, 9.82, 20472]
+          "values": [
+            5.77,
+            5.22,
+            9.82,
+            20472
+          ]
         },
         {
-          "model": "Nemotron-3.5-Transcribe-30B",
+          "model": "Nemotron-3.5-Transcribe-30B-A4B",
           "label": "Nemotron-3.5-Transcribe-30B",
-          "values": [6.13, 5.51, 10.94, 473]
+          "values": [
+            6.13,
+            5.51,
+            10.94,
+            473
+          ]
         },
         {
           "model": "Qwen3-ASR-1.7B",
           "label": "Qwen3-ASR-1.7B",
-          "values": [6.15, 5.75, 9.93, 836]
+          "values": [
+            6.15,
+            5.75,
+            9.93,
+            836
+          ]
         },
         {
           "model": "parakeet-tdt-0.6b-v3",
           "label": "parakeet-tdt-0.6b-v3",
-          "values": [6.95, 6.38, 11.5, 14320]
+          "values": [
+            6.95,
+            6.38,
+            11.5,
+            14320
+          ]
         },
         {
           "model": "granite-5.0-470m-turboctc (EN-v1 on board)",
           "label": "granite-5.0-470m-turboctc",
-          "values": [7.41, 6.84, 11.79, 21435]
+          "values": [
+            7.41,
+            6.84,
+            11.79,
+            21435
+          ]
         },
         {
           "model": "Voxtral-Small-24B",
           "label": "Voxtral-Small-24B",
-          "values": [7.44, 6.9, 12.34, 101]
+          "values": [
+            7.44,
+            6.9,
+            12.34,
+            101
+          ]
         },
         {
           "model": "whisper-large-v3",
           "label": "whisper-large-v3",
-          "values": [8.24, 7.84, 13.73, 471]
+          "values": [
+            8.24,
+            7.84,
+            13.73,
+            471
+          ]
         },
         {
           "model": "Voxtral Small Transcribe 3 (API)",
           "label": "Voxtral Small Transcribe 3",
-          "values": [5.89, 5.31, 9.83, null]
+          "values": [
+            5.89,
+            5.31,
+            9.83,
+            null
+          ]
         },
         {
           "model": "ElevenLabs Scribe v3 (API)",
           "label": "ElevenLabs Scribe v3",
-          "values": [null, 5.38, 9.18, null]
+          "values": [
+            null,
+            5.38,
+            9.18,
+            null
+          ]
         }
       ]
     },
@@ -185,13 +279,19 @@
       "path": "matrix_1_open_asr_leaderboard/same_harness_mandarin_4set_firered/entries",
       "source": "https://arxiv.org/html/2603.10420v1",
       "location": "Table 2, Mandarin CER (%)",
-      "metrics": ["avg4_cer_pct"],
-      "columns": ["Avg-Mandarin-4"],
+      "metrics": [
+        "avg4_cer_pct"
+      ],
+      "columns": [
+        "Avg-Mandarin-4"
+      ],
       "rows": [
         {
           "model": "FireRedASR2-LLM (FireRedASR2S)",
           "label": "FRASR2-LLM",
-          "values": [2.89]
+          "values": [
+            2.89
+          ]
         }
       ]
     },
@@ -199,38 +299,86 @@
       "path": "matrix_1_open_asr_leaderboard/same_harness_mandarin_4set_firered/entries",
       "source": "https://arxiv.org/html/2501.14350v1#S3.T2",
       "location": "Table 2, Mandarin CER (%), AISHELL-2 iOS",
-      "metrics": ["breakdown/aishell1", "breakdown/aishell2", "breakdown/ws_net", "breakdown/ws_meeting", "avg4_cer_pct"],
-      "columns": ["aishell1", "aishell2", "ws net", "ws meeting", "Average-4"],
+      "metrics": [
+        "breakdown/aishell1",
+        "breakdown/aishell2",
+        "breakdown/ws_net",
+        "breakdown/ws_meeting",
+        "avg4_cer_pct"
+      ],
+      "columns": [
+        "aishell1",
+        "aishell2",
+        "ws net",
+        "ws meeting",
+        "Average-4"
+      ],
       "rows": [
         {
           "model": "FireRedASR-LLM (8.3B)",
           "label": "FireRedASR-LLM",
-          "values": [0.76, 2.15, 4.6, 4.67, 3.05]
+          "values": [
+            0.76,
+            2.15,
+            4.6,
+            4.67,
+            3.05
+          ]
         },
         {
           "model": "FireRedASR-AED (1.1B)",
           "label": "FireRedASR-AED",
-          "values": [0.55, 2.52, 4.88, 4.76, 3.18]
+          "values": [
+            0.55,
+            2.52,
+            4.88,
+            4.76,
+            3.18
+          ]
         },
         {
           "model": "Seed-ASR (12B+)",
           "label": "Seed-ASR",
-          "values": [0.68, 2.27, 4.66, 5.69, 3.33]
+          "values": [
+            0.68,
+            2.27,
+            4.66,
+            5.69,
+            3.33
+          ]
         },
         {
           "model": "SenseVoice-L (1.6B)",
           "label": "SenseVoice-L",
-          "values": [2.09, 3.04, 6.01, 6.73, 4.47]
+          "values": [
+            2.09,
+            3.04,
+            6.01,
+            6.73,
+            4.47
+          ]
         },
         {
           "model": "Paraformer-Large (0.2B)",
           "label": "Paraformer-Large",
-          "values": [1.68, 2.85, 6.74, 6.97, 4.56]
+          "values": [
+            1.68,
+            2.85,
+            6.74,
+            6.97,
+            4.56
+          ]
         },
         {
           "model": "Whisper-large-v3 (1.6B)",
           "label": "Whisper-Large-v3",
-          "values": [5.14, 4.96, 10.48, 18.87, 9.86]
+          "values": [
+            5.14,
+            4.96,
+            10.48,
+            18.87,
+            9.86
+          ]
         }
       ]
     },
@@ -238,47 +386,126 @@
       "path": "matrix_1_open_asr_leaderboard/same_harness_multilingual_qwen3_asr_tab3/entries",
       "source": "https://arxiv.org/html/2601.21337v1#S4.T3",
       "location": "Table 3, English WER and Mandarin CER (%) by model column",
-      "metrics": ["ls_clean_wer", "ls_other_wer", "gigaspeech_wer", "cv_en_wer", "fleurs_en_wer", "mls_en_wer", "aishell2_cer", "speechio_cer", "fleurs_zh_cer", "cv_zh_cer"],
-      "columns": ["LibriSpeech clean", "LibriSpeech other", "GigaSpeech", "CV-en", "Fleurs-en", "MLS-en", "AISHELL-2-test", "SpeechIO", "Fleurs-zh", "CV-zh"],
+      "metrics": [
+        "ls_clean_wer",
+        "ls_other_wer",
+        "gigaspeech_wer",
+        "cv_en_wer",
+        "fleurs_en_wer",
+        "mls_en_wer",
+        "aishell2_cer",
+        "speechio_cer",
+        "fleurs_zh_cer",
+        "cv_zh_cer"
+      ],
+      "columns": [
+        "LibriSpeech clean",
+        "LibriSpeech other",
+        "GigaSpeech",
+        "CV-en",
+        "Fleurs-en",
+        "MLS-en",
+        "AISHELL-2-test",
+        "SpeechIO",
+        "Fleurs-zh",
+        "CV-zh"
+      ],
       "rows": [
         {
           "model": "Qwen3-ASR-1.7B",
           "label": "Qwen3-ASR-1.7B",
-          "values": [1.63, 3.38, 8.45, 7.39, 3.35, 4.58, 2.71, 2.88, 2.41, 5.35],
-          "historical": {
-            "mls_en_wer": 3.91
-          }
+          "values": [
+            1.63,
+            3.38,
+            8.45,
+            7.39,
+            3.35,
+            4.58,
+            2.71,
+            2.88,
+            2.41,
+            5.35
+          ]
         },
         {
           "model": "Qwen3-ASR-0.6B",
           "label": "Qwen3-ASR-0.6B",
-          "values": [2.11, 4.55, 8.88, 9.92, 4.39, 6.0, 3.15, 3.44, 2.88, 6.89],
-          "historical": {
-            "mls_en_wer": 4.41
-          }
+          "values": [
+            2.11,
+            4.55,
+            8.88,
+            9.92,
+            4.39,
+            6.0,
+            3.15,
+            3.44,
+            2.88,
+            6.89
+          ]
         },
         {
           "model": "Whisper-large-v3",
           "label": "Whisper-large-v3",
-          "values": [1.51, 3.97, 9.76, 9.9, 4.08, 4.87, 5.06, 7.56, 4.09, 12.91],
-          "historical": {
-            "mls_en_wer": 7.91
-          }
+          "values": [
+            1.51,
+            3.97,
+            9.76,
+            9.9,
+            4.08,
+            4.87,
+            5.06,
+            7.56,
+            4.09,
+            12.91
+          ]
         },
         {
           "model": "GPT-4o-Transcribe",
           "label": "GPT-4o-Transcribe",
-          "values": [1.39, 3.75, 25.5, 9.08, 2.4, 5.12, 4.24, 12.86, 2.44, 6.32]
+          "values": [
+            1.39,
+            3.75,
+            25.5,
+            9.08,
+            2.4,
+            5.12,
+            4.24,
+            12.86,
+            2.44,
+            6.32
+          ]
         },
         {
           "model": "Gemini 2.5 Pro",
           "label": "Gemini-2.5-Pro",
-          "values": [2.89, 3.56, 9.37, 14.49, 2.94, 3.68, 11.62, 5.3, 2.71, 7.7]
+          "values": [
+            2.89,
+            3.56,
+            9.37,
+            14.49,
+            2.94,
+            3.68,
+            11.62,
+            5.3,
+            2.71,
+            7.7
+          ]
         },
         {
           "model": "Doubao-ASR",
           "label": "Doubao-ASR",
-          "values": [2.78, 5.7, 9.55, 13.78, 6.31, 7.09, 2.85, 2.93, 2.69, 5.95]
+          "values": [
+            2.78,
+            5.7,
+            9.55,
+            13.78,
+            6.31,
+            7.09,
+            2.85,
+            2.93,
+            2.69,
+            5.95
+          ]
         }
       ]
     },
@@ -286,49 +513,64 @@
       "path": "matrix_2_seed_tts_and_emergent_tts/emergent_tts_eval_winrate_vs_gpt4o_mini_tts_alloy",
       "source": "https://arxiv.org/html/2505.23009v1",
       "location": "Table 1, automatic win rates (%) vs Alloy, v1 only",
-      "metrics": ["emotions_pct", "paralinguistics_pct", "questions_pct", "syntactic_pct", "overall_pct"],
-      "columns": ["Emotions", "Paralinguistics", "Questions", "Syntactic Complexity", "Overall"],
+      "metrics": [
+        "emotions_pct",
+        "paralinguistics_pct",
+        "questions_pct",
+        "syntactic_pct",
+        "overall_pct"
+      ],
+      "columns": [
+        "Emotions",
+        "Paralinguistics",
+        "Questions",
+        "Syntactic Complexity",
+        "Overall"
+      ],
       "rows": [
         {
           "model": "GPT-4o-audio-preview (Strong Prompt, Ballad)",
           "label": "GPT-4o-audio-preview, strong, Ballad",
-          "values": [88.84, 82.14, 56.96, 59.53, 65.17],
-          "historical": {
-            "syntactic_pct": null
-          }
+          "values": [
+            88.84,
+            82.14,
+            56.96,
+            59.53,
+            65.17
+          ]
         },
         {
           "model": "GPT-4o-mini-tts (Strong Prompt)",
           "label": "GPT-4o-mini-tts, strong, Alloy",
-          "values": [59.17, 58.75, 52.67, 57.14, 56.32],
-          "historical": {
-            "emotions_pct": 56.0,
-            "paralinguistics_pct": null,
-            "questions_pct": null,
-            "syntactic_pct": null,
-            "overall_pct": null
-          }
+          "values": [
+            59.17,
+            58.75,
+            52.67,
+            57.14,
+            56.32
+          ]
         },
         {
           "model": "Qwen2.5-Omni (Chelsie, Strong Prompt)",
           "label": "Qwen 2.5 Omni, strong, Chelsie",
-          "values": [41.6, 20.25, 51.78, 38.57, 28.77],
-          "historical": {
-            "paralinguistics_pct": null,
-            "syntactic_pct": null,
-            "overall_pct": null
-          }
+          "values": [
+            41.6,
+            20.25,
+            51.78,
+            38.57,
+            28.77
+          ]
         },
         {
           "model": "Sesame CSM-1B",
           "label": "Sesame1B",
-          "values": [7.32, 18.92, 31.78, 18.88, 15.96],
-          "historical": {
-            "emotions_pct": 15.96,
-            "paralinguistics_pct": null,
-            "syntactic_pct": null,
-            "overall_pct": null
-          }
+          "values": [
+            7.32,
+            18.92,
+            31.78,
+            18.88,
+            15.96
+          ]
         }
       ]
     },
@@ -336,28 +578,88 @@
       "path": "matrix_2_seed_tts_and_emergent_tts/minimax_multilingual_tts_fish_s2/entries",
       "source": "https://arxiv.org/html/2603.08823v1#S6.T3",
       "location": "Table 3, CV3-Eval multilingual voice cloning WER (%)",
-      "metrics": ["zh_wer_pct", "en_wer_pct", "ja_wer_pct", "ko_wer_pct", "de_wer_pct", "es_wer_pct", "fr_wer_pct", "hard_zh_wer_pct", "hard_en_wer_pct"],
-      "columns": ["zh", "en", "ja", "ko", "de", "es", "fr", "hard-zh", "hard-en"],
+      "metrics": [
+        "zh_wer_pct",
+        "en_wer_pct",
+        "ja_wer_pct",
+        "ko_wer_pct",
+        "de_wer_pct",
+        "es_wer_pct",
+        "fr_wer_pct",
+        "hard_zh_wer_pct",
+        "hard_en_wer_pct"
+      ],
+      "columns": [
+        "zh",
+        "en",
+        "ja",
+        "ko",
+        "de",
+        "es",
+        "fr",
+        "hard-zh",
+        "hard-en"
+      ],
       "rows": [
         {
           "model": "Fish Audio S2",
           "label": "Fish Audio S2",
-          "values": [2.65, 2.43, 3.96, 2.76, 2.22, 2.0, 6.26, 9.1, 4.4]
+          "values": [
+            2.65,
+            2.43,
+            3.96,
+            2.76,
+            2.22,
+            2.0,
+            6.26,
+            9.1,
+            4.4
+          ]
         },
         {
           "model": "Fish Audio S1",
           "label": "Fish Audio S1",
-          "values": [2.98, 3.0, 4.54, 3.19, 2.78, 2.84, 8.15, 9.72, 7.26]
+          "values": [
+            2.98,
+            3.0,
+            4.54,
+            3.19,
+            2.78,
+            2.84,
+            8.15,
+            9.72,
+            7.26
+          ]
         },
         {
           "model": "CosyVoice3-0.5B + DiffRO",
           "label": "CosyVoice3-0.5B + DiffRO",
-          "values": [2.89, 3.68, 5.15, 4.02, 4.51, 2.99, 8.56, 8.26, 7.6]
+          "values": [
+            2.89,
+            3.68,
+            5.15,
+            4.02,
+            4.51,
+            2.99,
+            8.56,
+            8.26,
+            7.6
+          ]
         },
         {
           "model": "CosyVoice3-1.5B + DiffRO",
           "label": "CosyVoice3-1.5B + DiffRO",
-          "values": [3.01, 3.71, 5.27, 4.01, 3.93, 3.26, 8.09, 9.06, 7.56]
+          "values": [
+            3.01,
+            3.71,
+            5.27,
+            4.01,
+            3.93,
+            3.26,
+            8.09,
+            9.06,
+            7.56
+          ]
         }
       ]
     },
@@ -365,18 +667,38 @@
       "path": "matrix_2_seed_tts_and_emergent_tts/seed_tts_eval",
       "source": "https://arxiv.org/html/2505.17589v1",
       "location": "Table 4, SEED, SS outside parentheses",
-      "metrics": ["zh_cer_pct", "zh_sim_o", "en_wer_pct", "en_sim_o"],
-      "columns": ["test-zh CER", "test-zh SS", "test-en WER", "test-en SS"],
+      "metrics": [
+        "zh_cer_pct",
+        "zh_sim_o",
+        "en_wer_pct",
+        "en_sim_o"
+      ],
+      "columns": [
+        "test-zh CER",
+        "test-zh SS",
+        "test-en WER",
+        "test-en SS"
+      ],
       "rows": [
         {
           "model": "Human (Ground Truth)",
           "label": "Human",
-          "values": [1.26, 0.755, 2.14, 0.734]
+          "values": [
+            1.26,
+            0.755,
+            2.14,
+            0.734
+          ]
         },
         {
           "model": "MaskGCT",
           "label": "MaskGCT",
-          "values": [2.27, 0.774, 2.62, 0.714]
+          "values": [
+            2.27,
+            0.774,
+            2.62,
+            0.714
+          ]
         }
       ]
     },
@@ -384,23 +706,58 @@
       "path": "matrix_2_seed_tts_and_emergent_tts/seed_tts_eval",
       "source": "https://arxiv.org/html/2505.17589v1",
       "location": "Table 4, SEED, SS outside parentheses",
-      "metrics": ["zh_cer_pct", "zh_sim_o", "en_wer_pct", "en_sim_o", "hard_cer_pct", "hard_sim_o"],
-      "columns": ["test-zh CER", "test-zh SS", "test-en WER", "test-en SS", "test-hard CER", "test-hard SS"],
+      "metrics": [
+        "zh_cer_pct",
+        "zh_sim_o",
+        "en_wer_pct",
+        "en_sim_o",
+        "hard_cer_pct",
+        "hard_sim_o"
+      ],
+      "columns": [
+        "test-zh CER",
+        "test-zh SS",
+        "test-en WER",
+        "test-en SS",
+        "test-hard CER",
+        "test-hard SS"
+      ],
       "rows": [
         {
           "model": "Seed-TTS",
           "label": "Seed-TTS",
-          "values": [1.12, 0.796, 2.25, 0.762, 7.59, 0.776]
+          "values": [
+            1.12,
+            0.796,
+            2.25,
+            0.762,
+            7.59,
+            0.776
+          ]
         },
         {
           "model": "CosyVoice 3 (RL / Qwen3 Tab.5)",
           "label": "CosyVoice 3-1.5B RL",
-          "values": [0.71, 0.775, 1.45, 0.695, 5.66, 0.75]
+          "values": [
+            0.71,
+            0.775,
+            1.45,
+            0.695,
+            5.66,
+            0.75
+          ]
         },
         {
           "model": "F5-TTS",
           "label": "F5-TTS (32 NFE)",
-          "values": [1.56, 0.741, 1.83, 0.647, 8.67, 0.713]
+          "values": [
+            1.56,
+            0.741,
+            1.83,
+            0.647,
+            8.67,
+            0.713
+          ]
         }
       ]
     },
@@ -408,13 +765,28 @@
       "path": "matrix_2_seed_tts_and_emergent_tts/seed_tts_eval",
       "source": "https://arxiv.org/html/2505.17589v1",
       "location": "Table 4, SEED, SS outside parentheses",
-      "metrics": ["zh_cer_pct", "en_wer_pct", "hard_cer_pct", "hard_sim_o"],
-      "columns": ["test-zh CER", "test-en WER", "test-hard CER", "test-hard SS"],
+      "metrics": [
+        "zh_cer_pct",
+        "en_wer_pct",
+        "hard_cer_pct",
+        "hard_sim_o"
+      ],
+      "columns": [
+        "test-zh CER",
+        "test-en WER",
+        "test-hard CER",
+        "test-hard SS"
+      ],
       "rows": [
         {
           "model": "CosyVoice 2",
           "label": "CosyVoice 2",
-          "values": [1.45, 2.57, 6.83, 0.724]
+          "values": [
+            1.45,
+            2.57,
+            6.83,
+            0.724
+          ]
         }
       ]
     },
@@ -422,13 +794,28 @@
       "path": "matrix_2_seed_tts_and_emergent_tts/seed_tts_eval",
       "source": "https://arxiv.org/html/2505.07916v1",
       "location": "Table 1, Seed-TTS zero-shot",
-      "metrics": ["zh_cer_pct", "zh_sim_o", "en_wer_pct", "en_sim_o"],
-      "columns": ["test-zh WER", "test-zh SIM", "test-en WER", "test-en SIM"],
+      "metrics": [
+        "zh_cer_pct",
+        "zh_sim_o",
+        "en_wer_pct",
+        "en_sim_o"
+      ],
+      "columns": [
+        "test-zh WER",
+        "test-zh SIM",
+        "test-en WER",
+        "test-en SIM"
+      ],
       "rows": [
         {
           "model": "MiniMax-Speech",
           "label": "MiniMax-Speech (zero-shot)",
-          "values": [0.83, 0.783, 1.65, 0.692]
+          "values": [
+            0.83,
+            0.783,
+            1.65,
+            0.692
+          ]
         }
       ]
     },
@@ -436,18 +823,30 @@
       "path": "matrix_2_seed_tts_and_emergent_tts/seed_tts_eval",
       "source": "https://arxiv.org/html/2604.15804v1",
       "location": "Table 8, SEED content consistency (%)",
-      "metrics": ["zh_cer_pct", "en_wer_pct"],
-      "columns": ["SEED test-zh", "SEED test-en"],
+      "metrics": [
+        "zh_cer_pct",
+        "en_wer_pct"
+      ],
+      "columns": [
+        "SEED test-zh",
+        "SEED test-en"
+      ],
       "rows": [
         {
           "model": "Qwen3.5-Omni-Plus",
           "label": "Qwen3.5-Omni-Plus",
-          "values": [0.99, 1.26]
+          "values": [
+            0.99,
+            1.26
+          ]
         },
         {
           "model": "Qwen3-Omni-30B-A3B",
           "label": "Qwen3-Omni-30B-A3B",
-          "values": [1.07, 1.39]
+          "values": [
+            1.07,
+            1.39
+          ]
         }
       ]
     },
@@ -455,38 +854,62 @@
       "path": "matrix_2_seed_tts_and_emergent_tts/seed_tts_eval",
       "source": "https://arxiv.org/html/2601.15621v1#S4.T5",
       "location": "Table 5, SEED content consistency (%)",
-      "metrics": ["zh_cer_pct", "en_wer_pct"],
-      "columns": ["SEED test-zh", "SEED test-en"],
+      "metrics": [
+        "zh_cer_pct",
+        "en_wer_pct"
+      ],
+      "columns": [
+        "SEED test-zh",
+        "SEED test-en"
+      ],
       "rows": [
         {
           "model": "Qwen3-TTS-12Hz-1.7B-Base",
           "label": "Qwen3-TTS-12Hz-1.7B-Base",
-          "values": [0.77, 1.24]
+          "values": [
+            0.77,
+            1.24
+          ]
         },
         {
           "model": "Qwen3-TTS-12Hz-0.6B-Base",
           "label": "Qwen3-TTS-12Hz-0.6B-Base",
-          "values": [0.92, 1.32]
+          "values": [
+            0.92,
+            1.32
+          ]
         },
         {
           "model": "Qwen3-TTS-25Hz-1.7B-Base",
           "label": "Qwen3-TTS-25Hz-1.7B-Base",
-          "values": [1.1, 1.49]
+          "values": [
+            1.1,
+            1.49
+          ]
         },
         {
           "model": "Spark-TTS",
           "label": "Spark TTS",
-          "values": [1.2, 1.98]
+          "values": [
+            1.2,
+            1.98
+          ]
         },
         {
           "model": "FireRedTTS 2",
           "label": "FireRedTTS 2",
-          "values": [1.14, 1.95]
+          "values": [
+            1.14,
+            1.95
+          ]
         },
         {
           "model": "Llasa-8B (X-Codec2)",
           "label": "Llasa-8B",
-          "values": [1.59, 2.97]
+          "values": [
+            1.59,
+            2.97
+          ]
         }
       ]
     },
@@ -494,13 +917,28 @@
       "path": "matrix_2_seed_tts_and_emergent_tts/seed_tts_eval",
       "source": "https://arxiv.org/html/2511.05516v1",
       "location": "Table 3, SEED voice synthesis",
-      "metrics": ["zh_cer_pct", "zh_sim_o", "en_wer_pct", "en_sim_o"],
-      "columns": ["SEED-ZH error", "SEED-ZH SIM", "SEED-EN error", "SEED-EN SIM"],
+      "metrics": [
+        "zh_cer_pct",
+        "zh_sim_o",
+        "en_wer_pct",
+        "en_sim_o"
+      ],
+      "columns": [
+        "SEED-ZH error",
+        "SEED-ZH SIM",
+        "SEED-EN error",
+        "SEED-EN SIM"
+      ],
       "rows": [
         {
           "model": "MingTok-Audio-TTS",
           "label": "MingTok-Audio-TTS",
-          "values": [1.04, 0.75, 1.54, 0.68]
+          "values": [
+            1.04,
+            0.75,
+            1.54,
+            0.68
+          ]
         }
       ]
     },
@@ -508,13 +946,22 @@
       "path": "matrix_2_seed_tts_and_emergent_tts/seed_tts_eval",
       "source": "https://arxiv.org/html/2603.25551v1",
       "location": "Table 3, Seed TTS, Voxtral column",
-      "metrics": ["en_wer_pct", "en_sim_o"],
-      "columns": ["WER", "Speaker similarity"],
+      "metrics": [
+        "en_wer_pct",
+        "en_sim_o"
+      ],
+      "columns": [
+        "WER",
+        "Speaker similarity"
+      ],
       "rows": [
         {
           "model": "Voxtral-4B-TTS",
           "label": "Seed TTS",
-          "values": [1.23, 0.628]
+          "values": [
+            1.23,
+            0.628
+          ]
         }
       ]
     },
@@ -522,18 +969,30 @@
       "path": "matrix_2_seed_tts_and_emergent_tts/seed_tts_eval",
       "source": "https://arxiv.org/html/2605.30748v1",
       "location": "Table 1, Seed-TTS test-en (right block)",
-      "metrics": ["en_sim_o", "en_wer_pct"],
-      "columns": ["SIM-o", "WER"],
+      "metrics": [
+        "en_sim_o",
+        "en_wer_pct"
+      ],
+      "columns": [
+        "SIM-o",
+        "WER"
+      ],
       "rows": [
         {
           "model": "ZipVoice",
           "label": "ZipVoice",
-          "values": [0.697, 1.7]
+          "values": [
+            0.697,
+            1.7
+          ]
         },
         {
           "model": "Chatterbox-Flash (PMI 8-step)",
           "label": "Chatterbox-Flash PMI alpha=0, 8 steps",
-          "values": [0.704, 1.96]
+          "values": [
+            0.704,
+            1.96
+          ]
         }
       ]
     },
@@ -541,13 +1000,28 @@
       "path": "matrix_2_seed_tts_and_emergent_tts/seed_tts_eval",
       "source": "https://arxiv.org/html/2508.19205v1",
       "location": "Table 2, SEED, VibeVoice 1.5B",
-      "metrics": ["zh_cer_pct", "zh_sim_o", "en_wer_pct", "en_sim_o"],
-      "columns": ["test-zh CER", "test-zh SIM", "test-en WER", "test-en SIM"],
+      "metrics": [
+        "zh_cer_pct",
+        "zh_sim_o",
+        "en_wer_pct",
+        "en_sim_o"
+      ],
+      "columns": [
+        "test-zh CER",
+        "test-zh SIM",
+        "test-en WER",
+        "test-en SIM"
+      ],
       "rows": [
         {
           "model": "VibeVoice-1.5B",
           "label": "VibeVoice-1.5B",
-          "values": [1.16, 0.744, 3.04, 0.689]
+          "values": [
+            1.16,
+            0.744,
+            3.04,
+            0.689
+          ]
         }
       ]
     },
@@ -555,21 +1029,46 @@
       "path": "matrix_2_seed_tts_and_emergent_tts/seed_tts_eval",
       "source": "https://arxiv.org/html/2606.06928v1",
       "location": "Table 3, Seed-TTS-Eval. SIM divided by 100",
-      "metrics": ["en_wer_pct", "en_sim_o", "zh_cer_pct", "zh_sim_o", "hard_cer_pct", "hard_sim_o"],
-      "columns": ["test-EN WER", "test-EN SIM/100", "test-ZH CER", "test-ZH SIM/100", "test-ZH-Hard CER", "test-ZH-Hard SIM/100"],
+      "metrics": [
+        "en_wer_pct",
+        "en_sim_o",
+        "zh_cer_pct",
+        "zh_sim_o",
+        "hard_cer_pct",
+        "hard_sim_o"
+      ],
+      "columns": [
+        "test-EN WER",
+        "test-EN SIM/100",
+        "test-ZH CER",
+        "test-ZH SIM/100",
+        "test-ZH-Hard CER",
+        "test-ZH-Hard SIM/100"
+      ],
       "rows": [
         {
           "model": "VoxCPM2 (48 kHz)",
           "label": "VoxCPM2",
-          "values": [1.84, 0.753, 0.97, 0.795, 8.13, 0.753],
-          "historical": {
-            "hard_sim_o": null
-          }
+          "values": [
+            1.84,
+            0.753,
+            0.97,
+            0.795,
+            8.13,
+            0.753
+          ]
         },
         {
           "model": "IndexTTS 2",
           "label": "IndexTTS2",
-          "values": [2.23, 0.706, 1.03, 0.765, 7.12, 0.755]
+          "values": [
+            2.23,
+            0.706,
+            1.03,
+            0.765,
+            7.12,
+            0.755
+          ]
         }
       ]
     },
@@ -577,18 +1076,30 @@
       "path": "matrix_2_seed_tts_and_emergent_tts/seed_tts_eval",
       "source": "https://arxiv.org/html/2606.06928v1",
       "location": "Table 3, Seed-TTS-Eval. SIM divided by 100 (similarity only, error rates use a different report)",
-      "metrics": ["en_sim_o", "zh_sim_o"],
-      "columns": ["test-EN SIM/100", "test-ZH SIM/100"],
+      "metrics": [
+        "en_sim_o",
+        "zh_sim_o"
+      ],
+      "columns": [
+        "test-EN SIM/100",
+        "test-ZH SIM/100"
+      ],
       "rows": [
         {
           "model": "CosyVoice 2",
           "label": "CosyVoice 2",
-          "values": [0.659, 0.757]
+          "values": [
+            0.659,
+            0.757
+          ]
         },
         {
           "model": "Spark-TTS",
           "label": "Spark-TTS",
-          "values": [0.573, 0.66]
+          "values": [
+            0.573,
+            0.66
+          ]
         }
       ]
     },
@@ -596,23 +1107,48 @@
       "path": "matrix_2_seed_tts_and_emergent_tts/ttsds2_validation/static_subjective_scores",
       "source": "https://arxiv.org/html/2506.19441v1",
       "location": "Table 5, TTSDS2 mean across datasets, original listening panel",
-      "metrics": ["mos", "mos_ci95", "cmos_vs_gt", "cmos_ci95"],
-      "columns": ["MOS", "MOS ±", "CMOS", "CMOS ±"],
+      "metrics": [
+        "mos",
+        "mos_ci95",
+        "cmos_vs_gt",
+        "cmos_ci95"
+      ],
+      "columns": [
+        "MOS",
+        "MOS ±",
+        "CMOS",
+        "CMOS ±"
+      ],
       "rows": [
         {
           "model": "F5-TTS",
           "label": "F5-TTS",
-          "values": [3.33, 0.14, -0.34, 0.18]
+          "values": [
+            3.33,
+            0.14,
+            -0.34,
+            0.18
+          ]
         },
         {
           "model": "MaskGCT",
           "label": "MaskGCT",
-          "values": [3.28, 0.14, -0.17, 0.17]
+          "values": [
+            3.28,
+            0.14,
+            -0.17,
+            0.17
+          ]
         },
         {
           "model": "FishSpeech",
           "label": "FishSpeech",
-          "values": [3.24, 0.15, -0.43, 0.21]
+          "values": [
+            3.24,
+            0.15,
+            -0.43,
+            0.21
+          ]
         }
       ]
     },
@@ -620,13 +1156,28 @@
       "path": "matrix_3_neural_codec_reconstruction/librispeech_2026_transformer_codecs",
       "source": "https://arxiv.org/html/2601.15621v1#S4.T4",
       "location": "Table 4, speech tokenizers (NQ=8)",
-      "metrics": ["frame_rate_hz", "pesq_wb", "stoi", "sim"],
-      "columns": ["FPS", "PESQ-WB", "STOI", "SIM"],
+      "metrics": [
+        "frame_rate_hz",
+        "pesq_wb",
+        "stoi",
+        "sim"
+      ],
+      "columns": [
+        "FPS",
+        "PESQ-WB",
+        "STOI",
+        "SIM"
+      ],
       "rows": [
         {
           "model": "XY-Tokenizer (8-cb)",
           "label": "XY-Tokenizer",
-          "values": [12.5, 2.41, 0.91, 0.83],
+          "values": [
+            12.5,
+            2.41,
+            0.91,
+            0.83
+          ],
           "conditions": {
             "causal": false,
             "sr_khz": 16,
@@ -640,13 +1191,34 @@
       "path": "matrix_3_neural_codec_reconstruction/librispeech_2026_transformer_codecs",
       "source": "https://arxiv.org/pdf/2602.10934v1",
       "location": "Table 2, LibriSpeech test-clean, left of each EN/ZH pair",
-      "metrics": ["bitrate_kbps", "frame_rate_hz", "sim", "stoi", "pesq_nb", "pesq_wb"],
-      "columns": ["bps/1000", "Frame rate", "SIM EN", "STOI EN", "PESQ-NB EN", "PESQ-WB EN"],
+      "metrics": [
+        "bitrate_kbps",
+        "frame_rate_hz",
+        "sim",
+        "stoi",
+        "pesq_nb",
+        "pesq_wb"
+      ],
+      "columns": [
+        "bps/1000",
+        "Frame rate",
+        "SIM EN",
+        "STOI EN",
+        "PESQ-NB EN",
+        "PESQ-WB EN"
+      ],
       "rows": [
         {
           "model": "MOSS-Audio-Tokenizer (32-cb)",
           "label": "MOSS NVQ=32",
-          "values": [4, 12.5, 0.97, 0.97, 3.95, 3.69],
+          "values": [
+            4,
+            12.5,
+            0.97,
+            0.97,
+            3.95,
+            3.69
+          ],
           "conditions": {
             "causal": true,
             "sr_khz": 24,
@@ -657,7 +1229,14 @@
         {
           "model": "MOSS-Audio-Tokenizer (16-cb)",
           "label": "MOSS NVQ=16",
-          "values": [2, 12.5, 0.95, 0.96, 3.78, 3.41],
+          "values": [
+            2,
+            12.5,
+            0.95,
+            0.96,
+            3.78,
+            3.41
+          ],
           "conditions": {
             "causal": true,
             "sr_khz": 24,
@@ -668,7 +1247,14 @@
         {
           "model": "MOSS-Audio-Tokenizer (8-cb)",
           "label": "MOSS NVQ=8",
-          "values": [1, 12.5, 0.88, 0.94, 3.38, 2.87],
+          "values": [
+            1,
+            12.5,
+            0.88,
+            0.94,
+            3.38,
+            2.87
+          ],
           "conditions": {
             "causal": true,
             "sr_khz": 24,
@@ -679,7 +1265,14 @@
         {
           "model": "Higgs Audio Tokenizer (8-cb)",
           "label": "Higgs-Audio-Tokenizer NVQ=8",
-          "values": [2, 25, 0.9, 0.85, 3.59, 3.11],
+          "values": [
+            2,
+            25,
+            0.9,
+            0.85,
+            3.59,
+            3.11
+          ],
           "conditions": {
             "causal": false,
             "sr_khz": 24,
@@ -690,7 +1283,14 @@
         {
           "model": "MiMo-Audio-Tokenizer (12-cb)",
           "label": "MiMo-Audio-Tokenizer NVQ=12",
-          "values": [2.25, 25, 0.89, 0.95, 3.57, 3.05],
+          "values": [
+            2.25,
+            25,
+            0.89,
+            0.95,
+            3.57,
+            3.05
+          ],
           "conditions": {
             "causal": false,
             "sr_khz": 24,
@@ -704,13 +1304,19 @@
       "path": "matrix_3_neural_codec_reconstruction/librispeech_2026_transformer_codecs",
       "source": "https://arxiv.org/pdf/2602.10934v1",
       "location": "Appendix, model descriptions p. 24, released checkpoints",
-      "metrics": ["sr_khz"],
-      "columns": ["Mono sample rate(kHz)"],
+      "metrics": [
+        "sr_khz"
+      ],
+      "columns": [
+        "Mono sample rate(kHz)"
+      ],
       "rows": [
         {
           "model": "Higgs Audio Tokenizer (8-cb)",
           "label": "Higgs Audio Tokenizer",
-          "values": [24],
+          "values": [
+            24
+          ],
           "conditions": {
             "causal": false,
             "sr_khz": 24,
@@ -721,7 +1327,9 @@
         {
           "model": "XY-Tokenizer (8-cb)",
           "label": "XY-Tokenizer",
-          "values": [16],
+          "values": [
+            16
+          ],
           "conditions": {
             "causal": false,
             "sr_khz": 16,
@@ -735,13 +1343,19 @@
       "path": "matrix_3_neural_codec_reconstruction/librispeech_2026_transformer_codecs",
       "source": "https://arxiv.org/pdf/2602.10934v1",
       "location": "Introduction p. 2, MOSS-Audio-Tokenizer input",
-      "metrics": ["sr_khz"],
-      "columns": ["Sample rate(kHz)"],
+      "metrics": [
+        "sr_khz"
+      ],
+      "columns": [
+        "Sample rate(kHz)"
+      ],
       "rows": [
         {
           "model": "MOSS-Audio-Tokenizer (32-cb)",
           "label": "MOSS NVQ=32",
-          "values": [24],
+          "values": [
+            24
+          ],
           "conditions": {
             "causal": true,
             "sr_khz": 24,
@@ -752,7 +1366,9 @@
         {
           "model": "MOSS-Audio-Tokenizer (16-cb)",
           "label": "MOSS NVQ=16",
-          "values": [24],
+          "values": [
+            24
+          ],
           "conditions": {
             "causal": true,
             "sr_khz": 24,
@@ -763,7 +1379,9 @@
         {
           "model": "MOSS-Audio-Tokenizer (8-cb)",
           "label": "MOSS NVQ=8",
-          "values": [24],
+          "values": [
+            24
+          ],
           "conditions": {
             "causal": true,
             "sr_khz": 24,
@@ -777,13 +1395,19 @@
       "path": "matrix_3_neural_codec_reconstruction/librispeech_2026_transformer_codecs",
       "source": "https://arxiv.org/html/2506.23325v1",
       "location": "Table 3, nominal rate in kbit/s",
-      "metrics": ["bitrate_kbps"],
-      "columns": ["BPS/1000"],
+      "metrics": [
+        "bitrate_kbps"
+      ],
+      "columns": [
+        "BPS/1000"
+      ],
       "rows": [
         {
           "model": "XY-Tokenizer (8-cb)",
           "label": "XY-Tokenizer",
-          "values": [1],
+          "values": [
+            1
+          ],
           "conditions": {
             "causal": false,
             "sr_khz": 16,
@@ -797,21 +1421,27 @@
       "path": "matrix_3_neural_codec_reconstruction/librispeech_2026_transformer_codecs",
       "source": "https://arxiv.org/html/2601.15621v1#S4.T4",
       "location": "Table 4, tokenizer benchmark, same conditions as PESQ-WB",
-      "metrics": ["utmos", "pesq_nb"],
-      "columns": ["UTMOS", "PESQ-NB"],
+      "metrics": [
+        "utmos",
+        "pesq_nb"
+      ],
+      "columns": [
+        "UTMOS",
+        "PESQ-NB"
+      ],
       "rows": [
         {
           "model": "XY-Tokenizer (8-cb)",
           "label": "XY-Tokenizer",
-          "values": [3.98, 3.0],
+          "values": [
+            3.98,
+            3.0
+          ],
           "conditions": {
             "causal": false,
             "sr_khz": 16,
             "frame_rate_hz": 12.5,
             "bitrate_kbps": 1.0
-          },
-          "historical": {
-            "pesq_nb": 3.1
           }
         }
       ]
@@ -820,13 +1450,37 @@
       "path": "matrix_3_neural_codec_reconstruction/librispeech_2026_transformer_codecs",
       "source": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano",
       "location": "Nano model card, 22M, stereo. Reconstruction table NVQ=16, EN column and frame-rate description",
-      "metrics": ["sr_khz", "frame_rate_hz", "bitrate_kbps", "sim", "stoi", "pesq_nb", "pesq_wb"],
-      "columns": ["Sample rate(kHz)", "Frame rate", "bps/1000", "SIM EN", "STOI EN", "PESQ-NB EN", "PESQ-WB EN"],
+      "metrics": [
+        "sr_khz",
+        "frame_rate_hz",
+        "bitrate_kbps",
+        "sim",
+        "stoi",
+        "pesq_nb",
+        "pesq_wb"
+      ],
+      "columns": [
+        "Sample rate(kHz)",
+        "Frame rate",
+        "bps/1000",
+        "SIM EN",
+        "STOI EN",
+        "PESQ-NB EN",
+        "PESQ-WB EN"
+      ],
       "rows": [
         {
           "model": "MOSS-Audio-Tokenizer-Nano (22M, 48k stereo, 16-cb)",
           "label": "MOSS-Audio-Tokenizer-Nano NVQ=16",
-          "values": [48, 12.5, 2, 0.88, 0.95, 3.4, 2.89],
+          "values": [
+            48,
+            12.5,
+            2,
+            0.88,
+            0.95,
+            3.4,
+            2.89
+          ],
           "conditions": {
             "causal": true,
             "sr_khz": 48,
@@ -840,13 +1494,34 @@
       "path": "matrix_3_neural_codec_reconstruction/signal_and_perceptual_table",
       "source": "https://arxiv.org/html/2601.15621v1#S4.T4",
       "location": "Table 4, speech tokenizers (NQ=16)",
-      "metrics": ["frame_rate_hz", "pesq_wb", "pesq_nb", "stoi", "utmos", "sim"],
-      "columns": ["FPS", "PESQ-WB", "PESQ-NB", "STOI", "UTMOS", "SIM"],
+      "metrics": [
+        "frame_rate_hz",
+        "pesq_wb",
+        "pesq_nb",
+        "stoi",
+        "utmos",
+        "sim"
+      ],
+      "columns": [
+        "FPS",
+        "PESQ-WB",
+        "PESQ-NB",
+        "STOI",
+        "UTMOS",
+        "SIM"
+      ],
       "rows": [
         {
           "model": "Qwen-TTS-Tokenizer-12Hz (16-cb)",
           "label": "Qwen-TTS-Tokenizer-12Hz",
-          "values": [12.5, 3.21, 3.68, 0.96, 4.16, 0.95],
+          "values": [
+            12.5,
+            3.21,
+            3.68,
+            0.96,
+            4.16,
+            0.95
+          ],
           "conditions": {
             "causal": true,
             "sr_khz": 24,
@@ -857,7 +1532,14 @@
         {
           "model": "Mimi (16-cb)",
           "label": "Mimi",
-          "values": [12.5, 2.88, 3.42, 0.94, 3.87, 0.87],
+          "values": [
+            12.5,
+            2.88,
+            3.42,
+            0.94,
+            3.87,
+            0.87
+          ],
           "conditions": {
             "causal": true,
             "sr_khz": 24,
@@ -868,7 +1550,14 @@
         {
           "model": "FireRedTTS-2 Tokenizer",
           "label": "FireredTTS 2 Tokenizer",
-          "values": [12.5, 2.73, 3.28, 0.94, 3.88, 0.87],
+          "values": [
+            12.5,
+            2.73,
+            3.28,
+            0.94,
+            3.88,
+            0.87
+          ],
           "conditions": {
             "causal": true,
             "sr_khz": 24,
@@ -882,13 +1571,31 @@
       "path": "matrix_3_neural_codec_reconstruction/signal_and_perceptual_table",
       "source": "https://arxiv.org/html/2601.15621v1#S4.T4",
       "location": "Table 4, speech tokenizers (NQ=1)",
-      "metrics": ["frame_rate_hz", "pesq_wb", "stoi", "utmos", "sim"],
-      "columns": ["FPS", "PESQ-WB", "STOI", "UTMOS", "SIM"],
+      "metrics": [
+        "frame_rate_hz",
+        "pesq_wb",
+        "stoi",
+        "utmos",
+        "sim"
+      ],
+      "columns": [
+        "FPS",
+        "PESQ-WB",
+        "STOI",
+        "UTMOS",
+        "SIM"
+      ],
       "rows": [
         {
           "model": "X-Codec2 (FSQ 65536)",
           "label": "X-codec 2",
-          "values": [50.0, 2.43, 0.92, 4.13, 0.82],
+          "values": [
+            50.0,
+            2.43,
+            0.92,
+            4.13,
+            0.82
+          ],
           "conditions": {
             "causal": false,
             "sr_khz": 16,
@@ -902,13 +1609,34 @@
       "path": "matrix_3_neural_codec_reconstruction/signal_and_perceptual_table",
       "source": "https://arxiv.org/pdf/2602.10934v1",
       "location": "Table 2, LibriSpeech test-clean, left of each EN/ZH pair",
-      "metrics": ["bitrate_kbps", "frame_rate_hz", "sim", "stoi", "pesq_nb", "pesq_wb"],
-      "columns": ["bps/1000", "Frame rate", "SIM EN", "STOI EN", "PESQ-NB EN", "PESQ-WB EN"],
+      "metrics": [
+        "bitrate_kbps",
+        "frame_rate_hz",
+        "sim",
+        "stoi",
+        "pesq_nb",
+        "pesq_wb"
+      ],
+      "columns": [
+        "bps/1000",
+        "Frame rate",
+        "SIM EN",
+        "STOI EN",
+        "PESQ-NB EN",
+        "PESQ-WB EN"
+      ],
       "rows": [
         {
           "model": "BigCodec (159M)",
           "label": "BigCodec NVQ=1",
-          "values": [1.04, 80, 0.84, 0.93, 3.27, 2.68],
+          "values": [
+            1.04,
+            80,
+            0.84,
+            0.93,
+            3.27,
+            2.68
+          ],
           "conditions": {
             "causal": false,
             "sr_khz": 16,
@@ -922,13 +1650,37 @@
       "path": "matrix_3_neural_codec_reconstruction/signal_and_perceptual_table",
       "source": "https://arxiv.org/html/2505.13000v1",
       "location": "Table 3, LibriSpeech test-clean, six quantizers, MUSHRA within this panel only",
-      "metrics": ["frame_rate_hz", "bitrate_kbps", "pesq_nb", "pesq_wb", "stoi", "utmos", "mushra"],
-      "columns": ["System Hz", "Bit(kbps)", "PESQ-NB", "PESQ-WB", "STOI", "UTMOS", "MUSHRA"],
+      "metrics": [
+        "frame_rate_hz",
+        "bitrate_kbps",
+        "pesq_nb",
+        "pesq_wb",
+        "stoi",
+        "utmos",
+        "mushra"
+      ],
+      "columns": [
+        "System Hz",
+        "Bit(kbps)",
+        "PESQ-NB",
+        "PESQ-WB",
+        "STOI",
+        "UTMOS",
+        "MUSHRA"
+      ],
       "rows": [
         {
           "model": "Mimi (6-cb)",
           "label": "E5 Mimi 12.5Hz",
-          "values": [12.5, 0.83, 2.51, 1.99, 0.89, 3.43, 72.8],
+          "values": [
+            12.5,
+            0.83,
+            2.51,
+            1.99,
+            0.89,
+            3.43,
+            72.8
+          ],
           "conditions": {
             "causal": true,
             "sr_khz": 24,
@@ -939,7 +1691,15 @@
         {
           "model": "DualCodec 12.5Hz (6-cb)",
           "label": "G5 DualCodec 12.5Hz (16384+4096)",
-          "values": [12.5, 0.93, 3.11, 2.54, 0.92, 4.11, 88.2],
+          "values": [
+            12.5,
+            0.93,
+            3.11,
+            2.54,
+            0.92,
+            4.11,
+            88.2
+          ],
           "conditions": {
             "causal": false,
             "sr_khz": 24,
@@ -953,13 +1713,28 @@
       "path": "matrix_3_neural_codec_reconstruction/signal_and_perceptual_table",
       "source": "https://arxiv.org/html/2409.05377v1",
       "location": "Table I, LibriSpeech, BigCodec panel, MUSHRA means only",
-      "metrics": ["pesq_wb", "stoi", "sim", "mushra"],
-      "columns": ["PESQ-WB", "STOI", "SIM", "MUSHRA"],
+      "metrics": [
+        "pesq_wb",
+        "stoi",
+        "sim",
+        "mushra"
+      ],
+      "columns": [
+        "PESQ-WB",
+        "STOI",
+        "SIM",
+        "MUSHRA"
+      ],
       "rows": [
         {
           "model": "Ground Truth (Ref)",
           "label": "GT",
-          "values": [4.64, 1.0, 1.0, 91.84],
+          "values": [
+            4.64,
+            1.0,
+            1.0,
+            91.84
+          ],
           "conditions": {
             "causal": null,
             "sr_khz": 16,
@@ -973,13 +1748,19 @@
       "path": "matrix_3_neural_codec_reconstruction/signal_and_perceptual_table",
       "source": "https://arxiv.org/html/2409.05377v1",
       "location": "Table I, LibriSpeech, BigCodec panel, MUSHRA means only",
-      "metrics": ["mushra"],
-      "columns": ["MUSHRA"],
+      "metrics": [
+        "mushra"
+      ],
+      "columns": [
+        "MUSHRA"
+      ],
       "rows": [
         {
           "model": "BigCodec (159M)",
           "label": "BigCodec",
-          "values": [92.33],
+          "values": [
+            92.33
+          ],
           "conditions": {
             "causal": false,
             "sr_khz": 16,
@@ -993,13 +1774,19 @@
       "path": "matrix_3_neural_codec_reconstruction/signal_and_perceptual_table",
       "source": "https://arxiv.org/html/2409.05377v1",
       "location": "Table I, nominal bitrate, not approximate bitrate",
-      "metrics": ["bitrate_kbps"],
-      "columns": ["Bitrate(kbps)"],
+      "metrics": [
+        "bitrate_kbps"
+      ],
+      "columns": [
+        "Bitrate(kbps)"
+      ],
       "rows": [
         {
           "model": "EnCodec-6k (Baseline)",
           "label": "EnCodec-6k",
-          "values": [6],
+          "values": [
+            6
+          ],
           "conditions": {
             "causal": true,
             "sr_khz": 24,
@@ -1010,7 +1797,9 @@
         {
           "model": "DAC-4k (Baseline)",
           "label": "DAC-4k",
-          "values": [4],
+          "values": [
+            4
+          ],
           "conditions": {
             "causal": false,
             "sr_khz": 16,
@@ -1021,7 +1810,9 @@
         {
           "model": "DAC-1k (Low-BR Baseline)",
           "label": "DAC-1k",
-          "values": [1],
+          "values": [
+            1
+          ],
           "conditions": {
             "causal": false,
             "sr_khz": 16,
@@ -1035,13 +1826,19 @@
       "path": "matrix_3_neural_codec_reconstruction/signal_and_perceptual_table",
       "source": "https://arxiv.org/pdf/2602.10934v1",
       "location": "Appendix, model descriptions pp. 23–24, released checkpoints",
-      "metrics": ["sr_khz"],
-      "columns": ["Mono sample rate(kHz)"],
+      "metrics": [
+        "sr_khz"
+      ],
+      "columns": [
+        "Mono sample rate(kHz)"
+      ],
       "rows": [
         {
           "model": "Mimi (16-cb)",
           "label": "Mimi",
-          "values": [24],
+          "values": [
+            24
+          ],
           "conditions": {
             "causal": true,
             "sr_khz": 24,
@@ -1052,7 +1849,9 @@
         {
           "model": "Mimi (8-cb, Moshi default)",
           "label": "Mimi",
-          "values": [24],
+          "values": [
+            24
+          ],
           "conditions": {
             "causal": true,
             "sr_khz": 24,
@@ -1063,7 +1862,9 @@
         {
           "model": "Mimi (6-cb)",
           "label": "Mimi",
-          "values": [24],
+          "values": [
+            24
+          ],
           "conditions": {
             "causal": true,
             "sr_khz": 24,
@@ -1074,7 +1875,9 @@
         {
           "model": "X-Codec2 (FSQ 65536)",
           "label": "XCodec2.0",
-          "values": [16],
+          "values": [
+            16
+          ],
           "conditions": {
             "causal": false,
             "sr_khz": 16,
@@ -1085,7 +1888,9 @@
         {
           "model": "BigCodec (159M)",
           "label": "BigCodec",
-          "values": [16],
+          "values": [
+            16
+          ],
           "conditions": {
             "causal": false,
             "sr_khz": 16,
@@ -1096,7 +1901,9 @@
         {
           "model": "EnCodec-6k (Baseline)",
           "label": "EnCodec",
-          "values": [24],
+          "values": [
+            24
+          ],
           "conditions": {
             "causal": true,
             "sr_khz": 24,
@@ -1110,13 +1917,19 @@
       "path": "matrix_3_neural_codec_reconstruction/signal_and_perceptual_table",
       "source": "https://arxiv.org/html/2506.23325v1",
       "location": "Table 3, nominal rate in kbit/s",
-      "metrics": ["bitrate_kbps"],
-      "columns": ["BPS/1000"],
+      "metrics": [
+        "bitrate_kbps"
+      ],
+      "columns": [
+        "BPS/1000"
+      ],
       "rows": [
         {
           "model": "Mimi (8-cb, Moshi default)",
           "label": "Mimi-8",
-          "values": [1.1],
+          "values": [
+            1.1
+          ],
           "conditions": {
             "causal": true,
             "sr_khz": 24,
@@ -1127,7 +1940,9 @@
         {
           "model": "X-Codec2 (FSQ 65536)",
           "label": "XCodec2.0",
-          "values": [0.8],
+          "values": [
+            0.8
+          ],
           "conditions": {
             "causal": false,
             "sr_khz": 16,
@@ -1141,13 +1956,19 @@
       "path": "matrix_3_neural_codec_reconstruction/signal_and_perceptual_table",
       "source": "https://arxiv.org/html/2506.23325v1",
       "location": "Table 3, codec frame rate",
-      "metrics": ["frame_rate_hz"],
-      "columns": ["Frame rate"],
+      "metrics": [
+        "frame_rate_hz"
+      ],
+      "columns": [
+        "Frame rate"
+      ],
       "rows": [
         {
           "model": "Mimi (8-cb, Moshi default)",
           "label": "Mimi-8",
-          "values": [12.5],
+          "values": [
+            12.5
+          ],
           "conditions": {
             "causal": true,
             "sr_khz": 24,
@@ -1161,21 +1982,24 @@
       "path": "matrix_3_neural_codec_reconstruction/signal_and_perceptual_table",
       "source": "https://arxiv.org/html/2601.15621v1#S4.T4",
       "location": "Table 4, tokenizer benchmark, same conditions as PESQ-WB",
-      "metrics": ["pesq_nb"],
-      "columns": ["PESQ-NB"],
+      "metrics": [
+        "pesq_nb"
+      ],
+      "columns": [
+        "PESQ-NB"
+      ],
       "rows": [
         {
           "model": "X-Codec2 (FSQ 65536)",
           "label": "X-codec 2",
-          "values": [3.04],
+          "values": [
+            3.04
+          ],
           "conditions": {
             "causal": false,
             "sr_khz": 16,
             "frame_rate_hz": 50.0,
             "bitrate_kbps": 0.8
-          },
-          "historical": {
-            "pesq_nb": 3.05
           }
         }
       ]
@@ -1184,13 +2008,31 @@
       "path": "matrix_3_neural_codec_reconstruction/specialized_and_continuous_codecs_2026",
       "source": "https://arxiv.org/html/2511.05516v1",
       "location": "Table 2, SEED reconstructions, PESQ column as printed",
-      "metrics": ["frame_rate_hz", "seed_zh_pesq_wb", "seed_en_pesq_wb", "seed_en_sim", "seed_en_stoi"],
-      "columns": ["FrameRate", "SEED-ZH PESQ", "SEED-EN PESQ", "SEED-EN SIM", "SEED-EN STOI"],
+      "metrics": [
+        "frame_rate_hz",
+        "seed_zh_pesq",
+        "seed_en_pesq",
+        "seed_en_sim",
+        "seed_en_stoi"
+      ],
+      "columns": [
+        "FrameRate",
+        "SEED-ZH PESQ",
+        "SEED-EN PESQ",
+        "SEED-EN SIM",
+        "SEED-EN STOI"
+      ],
       "rows": [
         {
           "model": "MingTok-Audio (Continuous Unified)",
           "label": "MingTok-Audio",
-          "values": [50, 4.21, 4.04, 0.96, 0.98],
+          "values": [
+            50,
+            4.21,
+            4.04,
+            0.96,
+            0.98
+          ],
           "conditions": {
             "sr_khz": 16,
             "frame_rate_hz": 50.0,
@@ -1204,13 +2046,31 @@
       "path": "matrix_3_neural_codec_reconstruction/specialized_and_continuous_codecs_2026",
       "source": "https://arxiv.org/html/2509.09550v1",
       "location": "Table 2, CMU-Arctic subset, 24 kHz decoder",
-      "metrics": ["sr_khz", "wer_pct", "stoi", "pesq", "enc_rtf"],
-      "columns": ["Decoder(kHz)", "WER(%)", "STOI", "PESQ", "encRTF"],
+      "metrics": [
+        "sr_khz",
+        "wer_pct",
+        "stoi",
+        "pesq",
+        "enc_rtf"
+      ],
+      "columns": [
+        "Decoder(kHz)",
+        "WER(%)",
+        "STOI",
+        "PESQ",
+        "encRTF"
+      ],
       "rows": [
         {
           "model": "NeuCodec (8D FSQ [4]*8, 635M)",
           "label": "NeuCodec",
-          "values": [24, 2.6, 0.9, 2.04, 0.018],
+          "values": [
+            24,
+            2.6,
+            0.9,
+            2.04,
+            0.018
+          ],
           "conditions": {
             "sr_khz": 24,
             "frame_rate_hz": 50.0,
@@ -1221,7 +2081,13 @@
         {
           "model": "Distill-NeuCodec (8D FSQ [4]*8, 42M)",
           "label": "Distilled",
-          "values": [24, 2.8, 0.91, 2.12, 0.003],
+          "values": [
+            24,
+            2.8,
+            0.91,
+            2.12,
+            0.003
+          ],
           "conditions": {
             "sr_khz": 24,
             "frame_rate_hz": 50.0,
@@ -1235,13 +2101,31 @@
       "path": "matrix_3_neural_codec_reconstruction/ultra_low_bitrate_generative_codecs",
       "source": "https://arxiv.org/html/2502.04465v1",
       "location": "Table 8, LibriSpeech test-clean",
-      "metrics": ["bitrate_kbps", "frame_rate_hz", "utmos", "dwer_pct", "sim_pct"],
-      "columns": ["Bitrate(kbps)", "Rate(Hz)", "UTMOS", "dWER(%)", "SIM(%)"],
+      "metrics": [
+        "bitrate_kbps",
+        "frame_rate_hz",
+        "utmos",
+        "dwer_pct",
+        "sim_pct"
+      ],
+      "columns": [
+        "Bitrate(kbps)",
+        "Rate(Hz)",
+        "UTMOS",
+        "dWER(%)",
+        "SIM(%)"
+      ],
       "rows": [
         {
           "model": "FocalCodec @12.5 (Offline Anchor)",
           "label": "FocalCodec@12.5",
-          "values": [0.16, 12.5, 4.22, 7.94, 93.9],
+          "values": [
+            0.16,
+            12.5,
+            4.22,
+            7.94,
+            93.9
+          ],
           "conditions": {
             "causal": false,
             "frame_rate_hz": 12.5,
@@ -1254,13 +2138,28 @@
       "path": "matrix_3_neural_codec_reconstruction/ultra_low_bitrate_generative_codecs",
       "source": "https://arxiv.org/html/2509.16195v1",
       "location": "Table 2, LibriSpeech resynthesis",
-      "metrics": ["bitrate_kbps", "utmos", "dwer_pct", "sim_pct"],
-      "columns": ["Bitrate(kbps)", "UTMOS", "dWER(%)", "SIM(%)"],
+      "metrics": [
+        "bitrate_kbps",
+        "utmos",
+        "dwer_pct",
+        "sim_pct"
+      ],
+      "columns": [
+        "Bitrate(kbps)",
+        "UTMOS",
+        "dWER(%)",
+        "SIM(%)"
+      ],
       "rows": [
         {
           "model": "FocalCodec-S@50-65k (Causal 80 ms Anchor)",
           "label": "FocalCodec-S@50-65k",
-          "values": [0.8, 3.85, 3.68, 97.0],
+          "values": [
+            0.8,
+            3.85,
+            3.68,
+            97.0
+          ],
           "conditions": {
             "causal": true,
             "frame_rate_hz": 50.0,
@@ -1273,13 +2172,19 @@
       "path": "matrix_3_neural_codec_reconstruction/ultra_low_bitrate_generative_codecs",
       "source": "https://arxiv.org/html/2509.16195v1",
       "location": "Table 1, algorithmic latency",
-      "metrics": ["algo_latency_ms"],
-      "columns": ["Latency(ms)"],
+      "metrics": [
+        "algo_latency_ms"
+      ],
+      "columns": [
+        "Latency(ms)"
+      ],
       "rows": [
         {
           "model": "FocalCodec-S@50-65k (Causal 80 ms Anchor)",
           "label": "FocalCodec-S@50-65k",
-          "values": [80],
+          "values": [
+            80
+          ],
           "conditions": {
             "causal": true,
             "frame_rate_hz": 50.0,
@@ -1292,20 +2197,35 @@
       "path": "matrix_3_neural_codec_reconstruction/ultra_low_bitrate_generative_codecs",
       "source": "https://arxiv.org/html/2609.11642v1",
       "location": "Table 2, LibriSpeech resynthesis",
-      "metrics": ["frame_rate_hz", "bitrate_kbps", "utmos", "dwer_pct", "sim_pct"],
-      "columns": ["Rate(Hz)", "Bitrate(kbps)", "UTMOS", "dWER(%)", "SIM(%)"],
+      "metrics": [
+        "frame_rate_hz",
+        "bitrate_kbps",
+        "utmos",
+        "dwer_pct",
+        "sim_pct"
+      ],
+      "columns": [
+        "Rate(Hz)",
+        "Bitrate(kbps)",
+        "UTMOS",
+        "dWER(%)",
+        "SIM(%)"
+      ],
       "rows": [
         {
           "model": "ZipCodec (Causal 160 ms)",
           "label": "ZipCodec",
-          "values": [6.25, 0.8, 3.89, 2.83, 98.0],
+          "values": [
+            6.25,
+            0.8,
+            3.89,
+            2.83,
+            98.0
+          ],
           "conditions": {
             "causal": true,
             "frame_rate_hz": 6.25,
             "bitrate_kbps": 0.8
-          },
-          "historical": {
-            "sim_pct": null
           }
         }
       ]
@@ -1314,13 +2234,19 @@
       "path": "matrix_3_neural_codec_reconstruction/ultra_low_bitrate_generative_codecs",
       "source": "https://arxiv.org/html/2609.11642v1",
       "location": "Table 1, algorithmic latency",
-      "metrics": ["algo_latency_ms"],
-      "columns": ["Latency(ms)"],
+      "metrics": [
+        "algo_latency_ms"
+      ],
+      "columns": [
+        "Latency(ms)"
+      ],
       "rows": [
         {
           "model": "ZipCodec (Causal 160 ms)",
           "label": "ZipCodec",
-          "values": [160],
+          "values": [
+            160
+          ],
           "conditions": {
             "causal": true,
             "frame_rate_hz": 6.25,
@@ -1333,13 +2259,28 @@
       "path": "matrix_4_audio_understanding_and_reasoning/entries",
       "source": "https://arxiv.org/html/2604.15804v1",
       "location": "Table 5, audio, model columns",
-      "metrics": ["mmau_pct", "mmar_pct", "mmsu_pct", "voicebench"],
-      "columns": ["MMAU", "MMAR", "MMSU", "VoiceBench"],
+      "metrics": [
+        "mmau_pct",
+        "mmar_pct",
+        "mmsu_pct",
+        "voicebench"
+      ],
+      "columns": [
+        "MMAU",
+        "MMAR",
+        "MMSU",
+        "VoiceBench"
+      ],
       "rows": [
         {
           "model": "Qwen3.5-Omni-Plus",
           "label": "Qwen3.5-Omni-Plus",
-          "values": [82.2, 80.0, 82.8, 93.1],
+          "values": [
+            82.2,
+            80.0,
+            82.8,
+            93.1
+          ],
           "conditions": {
             "mmau_split": "test-mini (Qwen3.5 Tab.5)"
           }
@@ -1347,7 +2288,12 @@
         {
           "model": "Gemini 3.1 Pro (Preview)",
           "label": "Gemini-3.1 Pro",
-          "values": [81.1, 83.7, 81.3, 88.9],
+          "values": [
+            81.1,
+            83.7,
+            81.3,
+            88.9
+          ],
           "conditions": {
             "mmau_split": "test-mini (Qwen3.5 Tab.5)"
           }
@@ -1355,7 +2301,12 @@
         {
           "model": "Qwen3.5-Omni-Flash",
           "label": "Qwen3.5-Omni-Flash",
-          "values": [80.4, 74.0, 72.2, 87.8],
+          "values": [
+            80.4,
+            74.0,
+            72.2,
+            87.8
+          ],
           "conditions": {
             "mmau_split": "test-mini (Qwen3.5 Tab.5)"
           }
@@ -1366,13 +2317,22 @@
       "path": "matrix_4_audio_understanding_and_reasoning/entries",
       "source": "https://arxiv.org/html/2509.17765v1",
       "location": "Table 7, audio, model columns",
-      "metrics": ["mmau_pct", "voicebench"],
-      "columns": ["MMAU-v05.15.25", "VoiceBench Overall"],
+      "metrics": [
+        "mmau_pct",
+        "voicebench"
+      ],
+      "columns": [
+        "MMAU-v05.15.25",
+        "VoiceBench Overall"
+      ],
       "rows": [
         {
           "model": "Qwen3-Omni-30B-A3B-Thinking",
           "label": "Qwen3-Omni-30B-A3B-Thinking",
-          "values": [75.4, 88.8],
+          "values": [
+            75.4,
+            88.8
+          ],
           "conditions": {
             "mmau_split": "v05.15.25"
           }
@@ -1380,7 +2340,10 @@
         {
           "model": "Qwen3-Omni-30B-A3B-Instruct",
           "label": "Qwen3-Omni-30B-A3B-Instruct",
-          "values": [77.5, 85.5],
+          "values": [
+            77.5,
+            85.5
+          ],
           "conditions": {
             "mmau_split": "v05.15.25"
           }
@@ -1391,13 +2354,19 @@
       "path": "matrix_4_audio_understanding_and_reasoning/entries",
       "source": "https://arxiv.org/html/2509.17765v1",
       "location": "Table 7, audio, model columns",
-      "metrics": ["voicebench"],
-      "columns": ["VoiceBench Overall"],
+      "metrics": [
+        "voicebench"
+      ],
+      "columns": [
+        "VoiceBench Overall"
+      ],
       "rows": [
         {
           "model": "Qwen3-Omni-Flash-Thinking",
           "label": "Qwen3-Omni-Flash-Thinking",
-          "values": [89.5],
+          "values": [
+            89.5
+          ],
           "conditions": {
             "mmau_split": null
           }
@@ -1405,7 +2374,9 @@
         {
           "model": "Gemini 2.5 Pro",
           "label": "Gemini 2.5 Pro",
-          "values": [89.6],
+          "values": [
+            89.6
+          ],
           "conditions": {
             "mmau_split": "Step-R1 Tab.1"
           }
@@ -1416,13 +2387,19 @@
       "path": "matrix_4_audio_understanding_and_reasoning/entries",
       "source": "https://arxiv.org/html/2509.17765v1",
       "location": "Table 7, audio, model columns",
-      "metrics": ["mmau_pct"],
-      "columns": ["MMAU-v05.15.25"],
+      "metrics": [
+        "mmau_pct"
+      ],
+      "columns": [
+        "MMAU-v05.15.25"
+      ],
       "rows": [
         {
           "model": "Qwen3-Omni-Flash-Instruct",
           "label": "Qwen3-Omni-Flash-Instruct",
-          "values": [77.6],
+          "values": [
+            77.6
+          ],
           "conditions": {
             "mmau_split": "v05.15.25"
           }
@@ -1433,40 +2410,51 @@
       "path": "matrix_4_audio_understanding_and_reasoning/entries",
       "source": "https://arxiv.org/html/2511.15848v1",
       "location": "Table 1, speech-to-text (%)",
-      "metrics": ["bba_s2t_pct", "mmsu_pct", "mmau_pct"],
-      "columns": ["Big Bench Audio", "MMSU", "MMAU"],
+      "metrics": [
+        "bba_s2t_pct",
+        "mmsu_pct",
+        "mmau_pct"
+      ],
+      "columns": [
+        "Big Bench Audio",
+        "MMSU",
+        "MMAU"
+      ],
       "rows": [
         {
           "model": "Gemini 3 Pro",
           "label": "Gemini 3 Pro",
-          "values": [92.1, 82.9, 78.9],
+          "values": [
+            92.1,
+            82.9,
+            78.9
+          ],
           "conditions": {
             "mmau_split": "Step-R1 Tab.1"
-          },
-          "historical": {
-            "mmsu_pct": null
           }
         },
         {
           "model": "Step-Audio-R1",
           "label": "Step-Audio-R1",
-          "values": [98.7, 75.9, 77.7],
+          "values": [
+            98.7,
+            75.9,
+            77.7
+          ],
           "conditions": {
             "mmau_split": "Step-R1 Tab.1"
-          },
-          "historical": {
-            "mmsu_pct": null
           }
         },
         {
           "model": "Gemini 2.5 Pro",
           "label": "Gemini 2.5 Pro",
-          "values": [96.1, 79.3, 77.4],
+          "values": [
+            96.1,
+            79.3,
+            77.4
+          ],
           "conditions": {
             "mmau_split": "Step-R1 Tab.1"
-          },
-          "historical": {
-            "mmsu_pct": null
           }
         }
       ]
@@ -1475,13 +2463,25 @@
       "path": "matrix_4_audio_understanding_and_reasoning/entries",
       "source": "https://arxiv.org/html/2604.25719v1",
       "location": "Table 1, speech-to-text (%)",
-      "metrics": ["bba_s2t_pct", "mmsu_pct", "mmau_pct"],
-      "columns": ["Big Bench", "MMSU", "MMAU"],
+      "metrics": [
+        "bba_s2t_pct",
+        "mmsu_pct",
+        "mmau_pct"
+      ],
+      "columns": [
+        "Big Bench",
+        "MMSU",
+        "MMAU"
+      ],
       "rows": [
         {
           "model": "Step-Audio-R1.5 (32B, Closed Weights)",
           "label": "Step-Audio-R1.5",
-          "values": [98.3, 79.03, 77.9],
+          "values": [
+            98.3,
+            79.03,
+            77.9
+          ],
           "conditions": {
             "mmau_split": "Step-R1.5 Tab.1"
           }
@@ -1492,13 +2492,25 @@
       "path": "matrix_4_audio_understanding_and_reasoning/entries",
       "source": "https://arxiv.org/html/2512.20156v1",
       "location": "Table 3, audio understanding, MMAU-v05.15.25 test-mini",
-      "metrics": ["mmau_pct", "mmau_pro_pct", "mmsu_pct"],
-      "columns": ["MMAU", "MMAU-Pro", "MMSU"],
+      "metrics": [
+        "mmau_pct",
+        "mmau_pro_pct",
+        "mmsu_pct"
+      ],
+      "columns": [
+        "MMAU",
+        "MMAU-Pro",
+        "MMSU"
+      ],
       "rows": [
         {
           "model": "Fun-Audio-Chat-30B-A3B",
           "label": "Fun-Audio-Chat-30B-A3B",
-          "values": [77.9, 59.9, 70.1],
+          "values": [
+            77.9,
+            59.9,
+            70.1
+          ],
           "conditions": {
             "mmau_split": "Fun-Audio-Chat Tab.3"
           }
@@ -1506,7 +2518,11 @@
         {
           "model": "Fun-Audio-Chat-8B",
           "label": "Fun-Audio-Chat-8B",
-          "values": [76.6, 58.0, 67.8],
+          "values": [
+            76.6,
+            58.0,
+            67.8
+          ],
           "conditions": {
             "mmau_split": "Fun-Audio-Chat Tab.3"
           }
@@ -1517,13 +2533,19 @@
       "path": "matrix_4_audio_understanding_and_reasoning/entries",
       "source": "https://arxiv.org/html/2512.20156v1",
       "location": "Table 1, VoiceBench, large models",
-      "metrics": ["voicebench"],
-      "columns": ["Overall"],
+      "metrics": [
+        "voicebench"
+      ],
+      "columns": [
+        "Overall"
+      ],
       "rows": [
         {
           "model": "Fun-Audio-Chat-30B-A3B",
           "label": "Fun-Audio-Chat-30B-A3B",
-          "values": [85.63],
+          "values": [
+            85.63
+          ],
           "conditions": {
             "mmau_split": "Fun-Audio-Chat Tab.3"
           }
@@ -1534,13 +2556,19 @@
       "path": "matrix_4_audio_understanding_and_reasoning/entries",
       "source": "https://arxiv.org/html/2512.20156v1",
       "location": "Table 2, VoiceBench, 8B class",
-      "metrics": ["voicebench"],
-      "columns": ["Overall"],
+      "metrics": [
+        "voicebench"
+      ],
+      "columns": [
+        "Overall"
+      ],
       "rows": [
         {
           "model": "Fun-Audio-Chat-8B",
           "label": "Fun-Audio-Chat-8B",
-          "values": [83.21],
+          "values": [
+            83.21
+          ],
           "conditions": {
             "mmau_split": "Fun-Audio-Chat Tab.3"
           }
@@ -1548,7 +2576,9 @@
         {
           "model": "Kimi-Audio-7B-Instruct",
           "label": "Kimi-Audio",
-          "values": [76.93],
+          "values": [
+            76.93
+          ],
           "conditions": {
             "mmau_split": "own report"
           }
@@ -1559,13 +2589,28 @@
       "path": "matrix_4_audio_understanding_and_reasoning/entries",
       "source": "https://arxiv.org/html/2604.10905v1",
       "location": "Table 1, MMAU-v05.15.25 test and other tasks",
-      "metrics": ["mmau_pct", "mmar_pct", "mmsu_pct", "mmau_pro_pct"],
-      "columns": ["MMAU Avg", "MMAR", "MMSU", "MMAU-Pro"],
+      "metrics": [
+        "mmau_pct",
+        "mmar_pct",
+        "mmsu_pct",
+        "mmau_pro_pct"
+      ],
+      "columns": [
+        "MMAU Avg",
+        "MMAR",
+        "MMSU",
+        "MMAU-Pro"
+      ],
       "rows": [
         {
           "model": "Audio Flamingo Next (AF-Next-Instruct)",
           "label": "AF-Next-Instruct",
-          "values": [74.2, 59.7, 59.4, 56.9],
+          "values": [
+            74.2,
+            59.7,
+            59.4,
+            56.9
+          ],
           "conditions": {
             "mmau_split": "v05.15.25 test"
           }
@@ -1576,13 +2621,25 @@
       "path": "matrix_4_audio_understanding_and_reasoning/entries",
       "source": "https://arxiv.org/html/2604.10905v1",
       "location": "Table 1, MMAU-v05.15.25 test and other tasks",
-      "metrics": ["mmau_pct", "mmar_pct", "mmsu_pct"],
-      "columns": ["MMAU Avg", "MMAR", "MMSU"],
+      "metrics": [
+        "mmau_pct",
+        "mmar_pct",
+        "mmsu_pct"
+      ],
+      "columns": [
+        "MMAU Avg",
+        "MMAR",
+        "MMSU"
+      ],
       "rows": [
         {
           "model": "Audio Flamingo Next (AF-Next-Captioner)",
           "label": "AF-Next-Captioner",
-          "values": [75.76, 63.0, 63.3],
+          "values": [
+            75.76,
+            63.0,
+            63.3
+          ],
           "conditions": {
             "mmau_split": "v05.15.25 test"
           }
@@ -1593,13 +2650,22 @@
       "path": "matrix_5_full_duplex_and_voice_agent/full_duplex_2026_frontier",
       "source": "https://arxiv.org/html/2605.20755v1",
       "location": "Table 5, DuplexSLA-Bench 900 tool calls, overall",
-      "metrics": ["tool_acc_pct", "tool_lat_s"],
-      "columns": ["Accuracy(%)", "Delay(s)"],
+      "metrics": [
+        "tool_acc_pct",
+        "tool_lat_s"
+      ],
+      "columns": [
+        "Accuracy(%)",
+        "Delay(s)"
+      ],
       "rows": [
         {
           "model": "DuplexSLA (~7B, 160 ms 3-channel)",
           "label": "DuplexSLA",
-          "values": [85.56, 0.64],
+          "values": [
+            85.56,
+            0.64
+          ],
           "conditions": {
             "arxiv_id": "2605.20755",
             "benchmark": "DuplexSLA-Bench (2,100 cases)"
@@ -1611,13 +2677,19 @@
       "path": "matrix_5_full_duplex_and_voice_agent/full_duplex_2026_frontier",
       "source": "https://arxiv.org/html/2605.20755v1",
       "location": "Table 6, context prefill",
-      "metrics": ["bc_acc_pct"],
-      "columns": ["Backchannel accuracy(%)"],
+      "metrics": [
+        "bc_acc_pct"
+      ],
+      "columns": [
+        "Backchannel accuracy(%)"
+      ],
       "rows": [
         {
           "model": "DuplexSLA (~7B, 160 ms 3-channel)",
           "label": "DuplexSLA",
-          "values": [98.33],
+          "values": [
+            98.33
+          ],
           "conditions": {
             "arxiv_id": "2605.20755",
             "benchmark": "DuplexSLA-Bench (2,100 cases)"
@@ -1629,13 +2701,22 @@
       "path": "matrix_5_full_duplex_and_voice_agent/full_duplex_2026_frontier",
       "source": "https://arxiv.org/html/2609.29217v1",
       "location": "Table 1(a), FDB-v1 interruptions",
-      "metrics": ["interrupt_tor", "interrupt_lat_s"],
-      "columns": ["TOR", "Response latency(s)"],
+      "metrics": [
+        "interrupt_tor",
+        "interrupt_lat_s"
+      ],
+      "columns": [
+        "TOR",
+        "Response latency(s)"
+      ],
       "rows": [
         {
           "model": "AdaptDuplex (Qwen3-Omni + logit bias)",
           "label": "AdaptDuplex",
-          "values": [0.985, 0.131],
+          "values": [
+            0.985,
+            0.131
+          ],
           "conditions": {
             "arxiv_id": "2609.29217",
             "benchmark": "FDB v1 / HumDial-FDBench"
@@ -1647,13 +2728,22 @@
       "path": "matrix_5_full_duplex_and_voice_agent/full_duplex_2026_frontier",
       "source": "https://arxiv.org/html/2609.05592v1",
       "location": "Table 1, AnchorSpeech-test (%)",
-      "metrics": ["anchorspeech_acc_pct", "baseline_acc_pct"],
-      "columns": ["3-ch accuracy", "2-ch accuracy"],
+      "metrics": [
+        "anchorspeech_acc_pct",
+        "baseline_acc_pct"
+      ],
+      "columns": [
+        "3-ch accuracy",
+        "2-ch accuracy"
+      ],
       "rows": [
         {
           "model": "Self-Listening (LoopSpeech / Qwen2.5-Omni)",
           "label": "Self-Listening vs 2-ch FD",
-          "values": [73.0, 7.8],
+          "values": [
+            73.0,
+            7.8
+          ],
           "conditions": {
             "arxiv_id": "2609.05592",
             "benchmark": "AnchorSpeech / FDB v1.5"
@@ -1665,13 +2755,19 @@
       "path": "matrix_5_full_duplex_and_voice_agent/full_duplex_2026_frontier",
       "source": "https://arxiv.org/html/2609.14005v1",
       "location": "Table 2, audio understanding",
-      "metrics": ["audio_multichallenge_pct"],
-      "columns": ["AudioMultiChallenge"],
+      "metrics": [
+        "audio_multichallenge_pct"
+      ],
+      "columns": [
+        "AudioMultiChallenge"
+      ],
       "rows": [
         {
           "model": "StepAudio 3 Realtime",
           "label": "StepAudio 3 Realtime",
-          "values": [49.3],
+          "values": [
+            49.3
+          ],
           "conditions": {
             "arxiv_id": "2609.14005",
             "benchmark": "Audio MultiChallenge / Listen-Converse-Think-Act"
@@ -1683,33 +2779,96 @@
       "path": "matrix_5_full_duplex_and_voice_agent/full_duplex_bench_v1_v15",
       "source": "https://arxiv.org/html/2602.06053v1#S3.T2",
       "location": "Table 2, Full Duplex Bench, paper results (not release checkpoint)",
-      "metrics": ["pause_tor_synth", "pause_tor_candor", "bc_tor", "smooth_tor", "smooth_lat_s", "interrupt_tor", "interrupt_gpt4o", "interrupt_lat_s"],
-      "columns": ["Pause SYNTH TOR", "Pause CANDOR TOR", "BC TOR", "Smooth TOR", "Smooth Latency s", "Interrupt TOR", "Interrupt GPT4o", "Interrupt Latency s"],
+      "metrics": [
+        "pause_tor_synth",
+        "pause_tor_candor",
+        "bc_tor",
+        "smooth_tor",
+        "smooth_lat_s",
+        "interrupt_tor",
+        "interrupt_gpt4o",
+        "interrupt_lat_s"
+      ],
+      "columns": [
+        "Pause SYNTH TOR",
+        "Pause CANDOR TOR",
+        "BC TOR",
+        "Smooth TOR",
+        "Smooth Latency s",
+        "Interrupt TOR",
+        "Interrupt GPT4o",
+        "Interrupt Latency s"
+      ],
       "rows": [
         {
           "model": "dGSLM (Baseline)",
           "label": "dGSLM",
-          "values": [0.934, 0.935, 0.691, 0.975, 0.352, 0.917, 0.201, 2.531]
+          "values": [
+            0.934,
+            0.935,
+            0.691,
+            0.975,
+            0.352,
+            0.917,
+            0.201,
+            2.531
+          ]
         },
         {
           "model": "Moshi (7B)",
           "label": "Moshi",
-          "values": [0.985, 0.98, 1.0, 0.941, 0.265, 1.0, 0.765, 0.257]
+          "values": [
+            0.985,
+            0.98,
+            1.0,
+            0.941,
+            0.265,
+            1.0,
+            0.765,
+            0.257
+          ]
         },
         {
           "model": "Freeze-Omni",
           "label": "Freeze-Omni",
-          "values": [0.642, 0.481, 0.636, 0.336, 0.953, 0.867, 3.615, 1.409]
+          "values": [
+            0.642,
+            0.481,
+            0.636,
+            0.336,
+            0.953,
+            0.867,
+            3.615,
+            1.409
+          ]
         },
         {
           "model": "Gemini Live (v1 baseline)",
           "label": "Gemini",
-          "values": [0.255, 0.31, 0.091, 0.655, 1.301, 0.891, 3.376, 1.183]
+          "values": [
+            0.255,
+            0.31,
+            0.091,
+            0.655,
+            1.301,
+            0.891,
+            3.376,
+            1.183
+          ]
         },
         {
           "model": "NVIDIA PersonaPlex",
           "label": "PersonaPlex",
-          "values": [0.584, 0.662, 0.327, 0.992, 0.07, 1.0, 4.21, 0.4]
+          "values": [
+            0.584,
+            0.662,
+            0.327,
+            0.992,
+            0.07,
+            1.0,
+            4.21,
+            0.4
+          ]
         }
       ]
     },
@@ -1717,16 +2876,37 @@
       "path": "matrix_5_full_duplex_and_voice_agent/full_duplex_bench_v1_v15",
       "source": "https://arxiv.org/html/2609.21967v1",
       "location": "Table 1, FDB 1.0, rates divided by 100",
-      "metrics": ["pause_tor_synth", "pause_tor_candor", "smooth_tor", "smooth_lat_s", "interrupt_tor", "interrupt_gpt4o", "interrupt_lat_s"],
-      "columns": ["Synthetic TOR/100", "CANDOR TOR/100", "Smooth TOR/100", "Smooth Latency(s)", "Interrupt TOR/100", "Interrupt GPT-4o", "Interrupt Latency(s)"],
+      "metrics": [
+        "pause_tor_synth",
+        "pause_tor_candor",
+        "smooth_tor",
+        "smooth_lat_s",
+        "interrupt_tor",
+        "interrupt_gpt4o",
+        "interrupt_lat_s"
+      ],
+      "columns": [
+        "Synthetic TOR/100",
+        "CANDOR TOR/100",
+        "Smooth TOR/100",
+        "Smooth Latency(s)",
+        "Interrupt TOR/100",
+        "Interrupt GPT-4o",
+        "Interrupt Latency(s)"
+      ],
       "rows": [
         {
           "model": "NVIDIA NemotronLabs VoiceChat (11B)",
           "label": "V-Model",
-          "values": [0.153, 0.255, 0.815, 0.448, 1.0, 4.33, 0.48],
-          "historical": {
-            "smooth_tor": 0.82
-          }
+          "values": [
+            0.153,
+            0.255,
+            0.815,
+            0.448,
+            1.0,
+            4.33,
+            0.48
+          ]
         }
       ]
     },
@@ -1734,13 +2914,19 @@
       "path": "matrix_5_full_duplex_and_voice_agent/full_duplex_bench_v1_v15",
       "source": "https://arxiv.org/html/2609.21967v1",
       "location": "Table 2, FDB 1.5 user backchannel",
-      "metrics": ["fdb15_bc_resumption_pct"],
-      "columns": ["Resume(%)"],
+      "metrics": [
+        "fdb15_bc_resumption_pct"
+      ],
+      "columns": [
+        "Resume(%)"
+      ],
       "rows": [
         {
           "model": "NVIDIA NemotronLabs VoiceChat (11B)",
           "label": "V-Model",
-          "values": [93.0]
+          "values": [
+            93.0
+          ]
         }
       ]
     },
@@ -1748,41 +2934,102 @@
       "path": "matrix_5_full_duplex_and_voice_agent/full_duplex_bench_v3",
       "source": "https://arxiv.org/html/2604.04847v1#S4.T2",
       "location": "Table 2, Full-Duplex-Bench-v3",
-      "metrics": ["tool_selection", "arg_acc", "resp_quality", "pass1", "turn_take_rate_pct", "task_lat_s", "interruption_rate_pct"],
-      "columns": ["Tool Sel", "Arg Acc", "Resp Qual", "Pass@1", "Take-turn(%)", "Latency(s)", "Interrupt(%)"],
+      "metrics": [
+        "tool_selection",
+        "arg_acc",
+        "resp_quality",
+        "pass1",
+        "turn_take_rate_pct",
+        "task_lat_s",
+        "interruption_rate_pct"
+      ],
+      "columns": [
+        "Tool Sel",
+        "Arg Acc",
+        "Resp Qual",
+        "Pass@1",
+        "Take-turn(%)",
+        "Latency(s)",
+        "Interrupt(%)"
+      ],
       "rows": [
         {
           "model": "GPT-Realtime",
           "label": "GPT-Realtime",
-          "values": [0.876, 0.68, 0.792, 0.6, 96.0, 6.89, 13.5]
+          "values": [
+            0.876,
+            0.68,
+            0.792,
+            0.6,
+            96.0,
+            6.89,
+            13.5
+          ]
         },
         {
           "model": "Gemini Live 3.1",
           "label": "Gemini Live 3.1",
-          "values": [0.817, 0.588, 0.718, 0.54, 78.0, 4.25, 19.2]
+          "values": [
+            0.817,
+            0.588,
+            0.718,
+            0.54,
+            78.0,
+            4.25,
+            19.2
+          ]
         },
         {
           "model": "Gemini Live 2.5",
           "label": "Gemini Live 2.5",
-          "values": [0.786, 0.593, 0.554, 0.49, 92.0, 7.26, 14.1]
+          "values": [
+            0.786,
+            0.593,
+            0.554,
+            0.49,
+            92.0,
+            7.26,
+            14.1
+          ]
         },
         {
           "model": "Cascaded (Whisper+GPT-4o+TTS)",
           "label": "Cascaded",
-          "values": [0.803, 0.562, 0.6, 0.45, 100.0, 10.12, 33.0]
+          "values": [
+            0.803,
+            0.562,
+            0.6,
+            0.45,
+            100.0,
+            10.12,
+            33.0
+          ]
         },
         {
           "model": "Grok",
           "label": "Grok",
-          "values": [0.797, 0.542, 0.617, 0.43, 94.0, 6.65, 25.5]
+          "values": [
+            0.797,
+            0.542,
+            0.617,
+            0.43,
+            94.0,
+            6.65,
+            25.5
+          ]
         },
         {
           "model": "Ultravox v0.7",
           "label": "Ultravox",
-          "values": [0.794, 0.513, 0.51, 0.41, 96.0, 8.4, 47.9],
-          "historical": {
-            "turn_take_rate_pct": null
-          }
+          "values": [
+            0.794,
+            0.513,
+            0.51,
+            0.41,
+            96.0,
+            8.4,
+            47.9
+          ]
         }
       ]
     },
@@ -1790,28 +3037,58 @@
       "path": "matrix_5_full_duplex_and_voice_agent/voice_agent_bench_table3",
       "source": "https://arxiv.org/html/2510.07978v1#S4.T3",
       "location": "Table 3, VoiceAgentBench source-native queries (%)",
-      "metrics": ["sintc_ts_pct", "sintc_tcs_pct", "sintc_pf_pct", "overall_avg_pf_pct"],
-      "columns": ["SinTC TS", "SinTC TCS", "SinTC PF", "Avg"],
+      "metrics": [
+        "sintc_ts_pct",
+        "sintc_tcs_pct",
+        "sintc_pf_pct",
+        "overall_avg_pf_pct"
+      ],
+      "columns": [
+        "SinTC TS",
+        "SinTC TCS",
+        "SinTC PF",
+        "Avg"
+      ],
       "rows": [
         {
           "model": "Whisper-v3-Large + Qwen3-8B (Cascaded)",
           "label": "Whisperv3-Qwen3 8B",
-          "values": [100.0, 91.14, 81.01, 82.52]
+          "values": [
+            100.0,
+            91.14,
+            81.01,
+            82.52
+          ]
         },
         {
           "model": "Kimi-Audio 7B (Native)",
           "label": "KimiAudio 7B",
-          "values": [100.0, 90.25, 83.25, 79.81]
+          "values": [
+            100.0,
+            90.25,
+            83.25,
+            79.81
+          ]
         },
         {
           "model": "Audio Flamingo 3 (7B)",
           "label": "AudioFalmingo3 7B",
-          "values": [88.25, 39.5, 33.0, 32.36]
+          "values": [
+            88.25,
+            39.5,
+            33.0,
+            32.36
+          ]
         },
         {
           "model": "Qwen2.5-Omni 7B (Native)",
           "label": "Qwen2.5-Omni 7B",
-          "values": [99.75, 1.25, 1.25, 0.51]
+          "values": [
+            99.75,
+            1.25,
+            1.25,
+            0.51
+          ]
         }
       ]
     },
@@ -1819,13 +3096,22 @@
       "path": "matrix_6_omni_modal_and_long_audio/entries",
       "source": "https://arxiv.org/html/2604.15804v1",
       "location": "Table 7, audiovisual QA",
-      "metrics": ["worldsense_pct", "video_mme_pct"],
-      "columns": ["WorldSense", "VideoMME with audio"],
+      "metrics": [
+        "worldsense_pct",
+        "video_mme_pct"
+      ],
+      "columns": [
+        "WorldSense",
+        "VideoMME with audio"
+      ],
       "rows": [
         {
           "model": "Qwen3.5-Omni-Plus",
           "label": "Qwen3.5-Omni-Plus",
-          "values": [62.8, 83.7],
+          "values": [
+            62.8,
+            83.7
+          ],
           "conditions": {
             "video_mme_mode": "w/ audio"
           }
@@ -1836,13 +3122,19 @@
       "path": "matrix_6_omni_modal_and_long_audio/entries",
       "source": "https://arxiv.org/html/2604.15804v1",
       "location": "Table 7, audiovisual QA",
-      "metrics": ["worldsense_pct"],
-      "columns": ["WorldSense"],
+      "metrics": [
+        "worldsense_pct"
+      ],
+      "columns": [
+        "WorldSense"
+      ],
       "rows": [
         {
           "model": "Gemini 3.1 Pro Preview",
           "label": "Gemini-3.1 Pro",
-          "values": [65.5],
+          "values": [
+            65.5
+          ],
           "conditions": {
             "video_mme_mode": null
           }
@@ -1853,13 +3145,25 @@
       "path": "matrix_6_omni_modal_and_long_audio/entries",
       "source": "https://arxiv.org/html/2604.27393v1",
       "location": "Table 7, simplex",
-      "metrics": ["worldsense_pct", "daily_omni_pct", "video_mme_pct"],
-      "columns": ["WorldSense", "Daily-Omni", "Video-MME-Short with audio"],
+      "metrics": [
+        "worldsense_pct",
+        "daily_omni_pct",
+        "video_mme_short_pct"
+      ],
+      "columns": [
+        "WorldSense",
+        "Daily-Omni",
+        "Video-MME-Short with audio"
+      ],
       "rows": [
         {
           "model": "MiniCPM-o 4.5 (9B)",
           "label": "MiniCPM-o 4.5",
-          "values": [55.7, 80.2, 84.7],
+          "values": [
+            55.7,
+            80.2,
+            84.7
+          ],
           "conditions": {
             "video_mme_mode": "Video-MME-Short w/ audio (simplex, arXiv:2604.27393v1 Table 7)"
           }
@@ -1870,13 +3174,22 @@
       "path": "matrix_6_omni_modal_and_long_audio/entries",
       "source": "https://arxiv.org/html/2511.00279v1",
       "location": "Table 14, cross-modality. Internally corrected OmniBench",
-      "metrics": ["omnibench_pct", "worldsense_pct"],
-      "columns": ["OmniBench", "WorldSense"],
+      "metrics": [
+        "omnibench_pct",
+        "worldsense_pct"
+      ],
+      "columns": [
+        "OmniBench",
+        "WorldSense"
+      ],
       "rows": [
         {
           "model": "LongCat-Flash-Omni (560B/27B act)",
           "label": "LongCat-Flash-Omni",
-          "values": [61.38, 60.89],
+          "values": [
+            61.38,
+            60.89
+          ],
           "conditions": {
             "video_mme_mode": "w/ audio"
           }
@@ -1887,13 +3200,19 @@
       "path": "matrix_6_omni_modal_and_long_audio/entries",
       "source": "https://arxiv.org/html/2509.17765v1",
       "location": "Table 11, non-reasoning audiovisual QA",
-      "metrics": ["worldsense_pct"],
-      "columns": ["WorldSense"],
+      "metrics": [
+        "worldsense_pct"
+      ],
+      "columns": [
+        "WorldSense"
+      ],
       "rows": [
         {
           "model": "Qwen3-Omni-30B-A3B-Instruct",
           "label": "Qwen3-Omni-30B-A3B-Instruct",
-          "values": [54.0],
+          "values": [
+            54.0
+          ],
           "conditions": {
             "video_mme_mode": "w/o sub"
           }
@@ -1901,7 +3220,9 @@
         {
           "model": "Qwen2.5-Omni-7B",
           "label": "Qwen2.5-Omni",
-          "values": [45.4],
+          "values": [
+            45.4
+          ],
           "conditions": {
             "video_mme_mode": "w/o sub (72.4 w/ sub)"
           }
@@ -1912,13 +3233,19 @@
       "path": "matrix_6_omni_modal_and_long_audio/entries",
       "source": "https://arxiv.org/html/2509.17765v1",
       "location": "Table 9, vision without subtitles",
-      "metrics": ["video_mme_pct"],
-      "columns": ["Video-MME without subtitles"],
+      "metrics": [
+        "video_mme_pct"
+      ],
+      "columns": [
+        "Video-MME without subtitles"
+      ],
       "rows": [
         {
           "model": "Qwen3-Omni-30B-A3B-Instruct",
           "label": "Qwen3-Omni-30B-A3B-Instruct",
-          "values": [70.5],
+          "values": [
+            70.5
+          ],
           "conditions": {
             "video_mme_mode": "w/o sub"
           }
@@ -1929,23 +3256,58 @@
       "path": "matrix_7_audiogen_v2a_music_sep/subtable_a_v2a_foley/kling_audio_eval_and_moviegen_hunyuan/entries",
       "source": "https://arxiv.org/html/2508.16930v1#S3.T1",
       "location": "Table 1, Kling-Audio-Eval, ThinkSound without CoT",
-      "metrics": ["kling_fd_panns", "kling_fd_passt", "kling_kl", "kling_pq", "kling_ib", "kling_desync_s"],
-      "columns": ["FD PaNNs", "FD PaSST", "KL", "PQ", "IB", "DeSync(s)"],
+      "metrics": [
+        "kling_fd_panns",
+        "kling_fd_passt",
+        "kling_kl",
+        "kling_pq",
+        "kling_ib",
+        "kling_desync_s"
+      ],
+      "columns": [
+        "FD PaNNs",
+        "FD PaSST",
+        "KL",
+        "PQ",
+        "IB",
+        "DeSync(s)"
+      ],
       "rows": [
         {
           "model": "HunyuanVideo-Foley (48 kHz DAC-VAE + REPA)",
           "label": "HunyuanVideo-Foley",
-          "values": [6.07, 202.12, 1.89, 6.12, 0.38, 0.54]
+          "values": [
+            6.07,
+            202.12,
+            1.89,
+            6.12,
+            0.38,
+            0.54
+          ]
         },
         {
           "model": "MMAudio-L-44.1kHz (Hunyuan harness)",
           "label": "MMAudio (L-44.1kHz)",
-          "values": [9.01, 205.85, 2.17, 5.94, 0.3, 0.56]
+          "values": [
+            9.01,
+            205.85,
+            2.17,
+            5.94,
+            0.3,
+            0.56
+          ]
         },
         {
           "model": "ThinkSound w/o CoT (Hunyuan harness)",
           "label": "ThinkSound",
-          "values": [9.92, 228.68, 2.39, 5.78, 0.22, 0.67]
+          "values": [
+            9.92,
+            228.68,
+            2.39,
+            5.78,
+            0.22,
+            0.67
+          ]
         }
       ]
     },
@@ -1953,37 +3315,77 @@
       "path": "matrix_7_audiogen_v2a_music_sep/subtable_a_v2a_foley/kling_audio_eval_and_moviegen_hunyuan/entries",
       "source": "https://arxiv.org/html/2508.16930v1#S3.T3",
       "location": "Table 3, MovieGen-Audio-Bench, ThinkSound without CoT, MOS point estimates",
-      "metrics": ["moviegen_pq", "moviegen_desync_s", "moviegen_mos_q", "moviegen_mos_t"],
-      "columns": ["PQ", "DeSync(s)", "MOS-Q", "MOS-T"],
+      "metrics": [
+        "moviegen_pq",
+        "moviegen_desync_s",
+        "moviegen_mos_q",
+        "moviegen_mos_t"
+      ],
+      "columns": [
+        "PQ",
+        "DeSync(s)",
+        "MOS-Q",
+        "MOS-T"
+      ],
       "rows": [
         {
           "model": "HunyuanVideo-Foley (48 kHz DAC-VAE + REPA)",
           "label": "HunyuanVideo-Foley",
-          "values": [6.59, 0.74, 4.14, 4.15]
+          "values": [
+            6.59,
+            0.74,
+            4.14,
+            4.15
+          ]
         },
         {
           "model": "MMAudio-L-44.1kHz (Hunyuan harness)",
           "label": "MMAudio (L-44.1kHz)",
-          "values": [6.17, 0.8, 3.58, 3.47]
+          "values": [
+            6.17,
+            0.8,
+            3.58,
+            3.47
+          ]
         },
         {
           "model": "ThinkSound w/o CoT (Hunyuan harness)",
           "label": "ThinkSound",
-          "values": [6.04, 0.91, 3.2, 3.02]
+          "values": [
+            6.04,
+            0.91,
+            3.2,
+            3.02
+          ]
         }
       ]
     },
     {
-      "path": "matrix_7_audiogen_v2a_music_sep/subtable_a_v2a_foley/kling_audio_eval_and_moviegen_hunyuan/entries",
+      "path": "matrix_7_audiogen_v2a_music_sep/subtable_a_v2a_foley/vggsound_audiox_tab3/entries",
       "source": "https://arxiv.org/html/2503.10522v3",
       "location": "Table 3, caption ablation, VGGSound V2A and TV2A, not Kling",
-      "metrics": ["vggsound_v2a_is", "vggsound_v2a_fad", "vggsound_tv2a_is", "vggsound_tv2a_fad"],
-      "columns": ["V2A IS", "V2A FAD", "TV2A IS", "TV2A FAD"],
+      "metrics": [
+        "vggsound_v2a_is",
+        "vggsound_v2a_fad",
+        "vggsound_tv2a_is",
+        "vggsound_tv2a_fad"
+      ],
+      "columns": [
+        "V2A IS",
+        "V2A FAD",
+        "TV2A IS",
+        "TV2A FAD"
+      ],
       "rows": [
         {
           "model": "AudioX (MAF Anything-to-Audio, VGGSound)",
           "label": "GeminiCap-aug",
-          "values": [11.69, 1.15, 12.9, 1.48]
+          "values": [
+            11.69,
+            1.15,
+            12.9,
+            1.48
+          ]
         }
       ]
     },
@@ -1991,23 +3393,68 @@
       "path": "matrix_7_audiogen_v2a_music_sep/subtable_a_v2a_foley/thinksound_cot_tab1/entries",
       "source": "https://arxiv.org/html/2506.21448v1#S5.T1",
       "location": "Table 1, VGGSound test, ThinkSound harness, MOS point estimates",
-      "metrics": ["fd", "kl_passt", "kl_panns", "desync_s", "clap_cot", "mos_q", "mos_a", "gen_time_s"],
-      "columns": ["FD", "KL PaSST", "KL PaNNs", "DeSync(s)", "CLAP CoT", "MOS-Q", "MOS-A", "Time(s)"],
+      "metrics": [
+        "fd",
+        "kl_passt",
+        "kl_panns",
+        "desync_s",
+        "clap_cot",
+        "mos_q",
+        "mos_a",
+        "gen_time_s"
+      ],
+      "columns": [
+        "FD",
+        "KL PaSST",
+        "KL PaNNs",
+        "DeSync(s)",
+        "CLAP CoT",
+        "MOS-Q",
+        "MOS-A",
+        "Time(s)"
+      ],
       "rows": [
         {
           "model": "ThinkSound (Large, w/ CoT)",
           "label": "ThinkSound",
-          "values": [34.56, 1.52, 1.32, 0.46, 0.46, 4.02, 4.18, 1.07]
+          "values": [
+            34.56,
+            1.52,
+            1.32,
+            0.46,
+            0.46,
+            4.02,
+            4.18,
+            1.07
+          ]
         },
         {
           "model": "ThinkSound (w/o CoT)",
           "label": "w/o CoT Reasoning",
-          "values": [39.84, 1.59, 1.4, 0.48, 0.41, 3.91, 4.04, 0.98]
+          "values": [
+            39.84,
+            1.59,
+            1.4,
+            0.48,
+            0.41,
+            3.91,
+            4.04,
+            0.98
+          ]
         },
         {
           "model": "MMAudio-L (ThinkSound harness)",
           "label": "MMAudio",
-          "values": [43.26, 1.65, 1.4, 0.44, 0.4, 3.84, 3.97, 3.01]
+          "values": [
+            43.26,
+            1.65,
+            1.4,
+            0.44,
+            0.4,
+            3.84,
+            3.97,
+            3.01
+          ]
         }
       ]
     },
@@ -2015,33 +3462,89 @@
       "path": "matrix_7_audiogen_v2a_music_sep/subtable_a_v2a_foley/vggsound_mmaudio_tab1/entries",
       "source": "https://arxiv.org/html/2412.15322v1#S4.T1",
       "location": "Table 1, VGGSound test, MMAudio harness",
-      "metrics": ["fd_passt", "fd_panns", "kl_passt", "is_score", "ib_score", "desync_s", "gen_time_s"],
-      "columns": ["FD PaSST", "FD PANNs", "KL PaSST", "IS", "IB", "DeSync(s)", "Time(s)"],
+      "metrics": [
+        "fd_passt",
+        "fd_panns",
+        "kl_passt",
+        "is_score",
+        "ib_score",
+        "desync_s",
+        "gen_time_s"
+      ],
+      "columns": [
+        "FD PaSST",
+        "FD PANNs",
+        "KL PaSST",
+        "IS",
+        "IB",
+        "DeSync(s)",
+        "Time(s)"
+      ],
       "rows": [
         {
           "model": "MMAudio-L-44.1kHz",
           "label": "MMAudio-L-44.1kHz",
-          "values": [60.6, 4.72, 1.4, 17.4, 33.22, 0.442, 1.96]
+          "values": [
+            60.6,
+            4.72,
+            1.4,
+            17.4,
+            33.22,
+            0.442,
+            1.96
+          ]
         },
         {
           "model": "MMAudio-M-44.1kHz",
           "label": "MMAudio-M-44.1kHz",
-          "values": [61.88, 4.74, 1.41, 17.41, 32.99, 0.443, 1.35]
+          "values": [
+            61.88,
+            4.74,
+            1.41,
+            17.41,
+            32.99,
+            0.443,
+            1.35
+          ]
         },
         {
           "model": "MMAudio-S-44.1kHz",
           "label": "MMAudio-S-44.1kHz",
-          "values": [65.25, 5.55, 1.44, 18.02, 32.27, 0.444, 1.3]
+          "values": [
+            65.25,
+            5.55,
+            1.44,
+            18.02,
+            32.27,
+            0.444,
+            1.3
+          ]
         },
         {
           "model": "FoleyCrafter (Baseline)",
           "label": "FoleyCrafter",
-          "values": [140.09, 16.24, 2.23, 15.68, 25.68, 1.225, 1.67]
+          "values": [
+            140.09,
+            16.24,
+            2.23,
+            15.68,
+            25.68,
+            1.225,
+            1.67
+          ]
         },
         {
           "model": "V-AURA (Baseline)",
           "label": "V-AURA",
-          "values": [218.5, 14.8, 2.07, 10.08, 27.64, 0.654, 16.55]
+          "values": [
+            218.5,
+            14.8,
+            2.07,
+            10.08,
+            27.64,
+            0.654,
+            16.55
+          ]
         }
       ]
     },
@@ -2049,28 +3552,82 @@
       "path": "matrix_7_audiogen_v2a_music_sep/subtable_b_full_song_music/ace_step_15_tab1_and_diffrhythm2/entries",
       "source": "https://arxiv.org/html/2602.00744v1#S5.T1",
       "location": "Table 1, ACE-Step 1.5 suite",
-      "metrics": ["audiobox_ce", "audiobox_cu", "audiobox_pq", "songeval_coh", "songeval_mus", "songeval_nat", "style_align", "lyric_align"],
-      "columns": ["AudioBox CE", "AudioBox CU", "AudioBox PQ", "SongEval Coh", "SongEval Mus", "SongEval Nat", "Style Align", "Lyric Align"],
+      "metrics": [
+        "audiobox_ce",
+        "audiobox_cu",
+        "audiobox_pq",
+        "songeval_coh",
+        "songeval_mus",
+        "songeval_nat",
+        "style_align",
+        "lyric_align"
+      ],
+      "columns": [
+        "AudioBox CE",
+        "AudioBox CU",
+        "AudioBox PQ",
+        "SongEval Coh",
+        "SongEval Mus",
+        "SongEval Nat",
+        "Style Align",
+        "Lyric Align"
+      ],
       "rows": [
         {
           "model": "ACE-Step 1.5",
           "label": "ACE-Step 1.5",
-          "values": [7.42, 8.09, 8.35, 4.72, 4.67, 4.59, 39.1, 26.3]
+          "values": [
+            7.42,
+            8.09,
+            8.35,
+            4.72,
+            4.67,
+            4.59,
+            39.1,
+            26.3
+          ]
         },
         {
           "model": "HeartMuLa",
           "label": "HeartMuLa",
-          "values": [7.66, 7.89, 8.25, 4.68, 4.55, 4.45, 31.7, 28.6]
+          "values": [
+            7.66,
+            7.89,
+            8.25,
+            4.68,
+            4.55,
+            4.45,
+            31.7,
+            28.6
+          ]
         },
         {
           "model": "Suno-v5",
           "label": "Suno-v5",
-          "values": [7.69, 7.87, 8.29, 4.72, 4.62, 4.56, 46.8, 34.2]
+          "values": [
+            7.69,
+            7.87,
+            8.29,
+            4.72,
+            4.62,
+            4.56,
+            46.8,
+            34.2
+          ]
         },
         {
           "model": "DiffRhythm 2",
           "label": "DiffRhythm 2",
-          "values": [7.25, 7.61, 7.99, 3.99, 3.79, 3.66, 32.1, 3.8]
+          "values": [
+            7.25,
+            7.61,
+            7.99,
+            3.99,
+            3.79,
+            3.66,
+            32.1,
+            3.8
+          ]
         }
       ]
     },
@@ -2078,28 +3635,64 @@
       "path": "matrix_7_audiogen_v2a_music_sep/subtable_b_full_song_music/wildsongbench_yue2_tab1_tab2/entries",
       "source": "https://arxiv.org/html/2609.33757v1#S4.T1",
       "location": "Table 1, WildSongBench, 192 prompts. YuE2 single draw unless marked Bo8",
-      "metrics": ["songbench_avg", "songeval_avg", "audiobox_pq", "mulan", "lyric_per"],
-      "columns": ["SongBench Avg", "SongEval Avg", "AudioBox PQ", "MuLan", "PER"],
+      "metrics": [
+        "songbench_avg",
+        "songeval_avg",
+        "audiobox_pq",
+        "mulan",
+        "lyric_per"
+      ],
+      "columns": [
+        "SongBench Avg",
+        "SongEval Avg",
+        "AudioBox PQ",
+        "MuLan",
+        "PER"
+      ],
       "rows": [
         {
           "model": "YuE2 (Bo8, Symbolic Plan)",
           "label": "YuE2 (Bo8)",
-          "values": [6.9632, 4.296, 8.2714, 0.5051, 0.0979]
+          "values": [
+            6.9632,
+            4.296,
+            8.2714,
+            0.5051,
+            0.0979
+          ]
         },
         {
           "model": "Mureka 9",
           "label": "Mureka 9",
-          "values": [6.9377, 4.4111, 8.0226, 0.4394, 0.1169]
+          "values": [
+            6.9377,
+            4.4111,
+            8.0226,
+            0.4394,
+            0.1169
+          ]
         },
         {
           "model": "Suno v5",
           "label": "Suno v5",
-          "values": [6.8721, 4.3579, 8.1698, 0.5428, 0.081]
+          "values": [
+            6.8721,
+            4.3579,
+            8.1698,
+            0.5428,
+            0.081
+          ]
         },
         {
           "model": "YuE2 (Single, Symbolic Plan)",
           "label": "YuE2",
-          "values": [6.7316, 4.2625, 8.2598, 0.5068, 0.0844]
+          "values": [
+            6.7316,
+            4.2625,
+            8.2598,
+            0.5068,
+            0.0844
+          ]
         }
       ]
     },
@@ -2107,43 +3700,97 @@
       "path": "matrix_7_audiogen_v2a_music_sep/subtable_b_full_song_music/wildsongbench_yue2_tab1_tab2/entries",
       "source": "https://arxiv.org/html/2609.33757v1#S4.T2",
       "location": "Table 2, WildSongBench, 192 prompts. YuE2 single draw unless marked Bo8",
-      "metrics": ["songbench_avg", "songeval_avg", "audiobox_pq", "mulan", "lyric_per"],
-      "columns": ["SongBench Avg", "SongEval Avg", "AudioBox PQ", "MuLan", "PER"],
+      "metrics": [
+        "songbench_avg",
+        "songeval_avg",
+        "audiobox_pq",
+        "mulan",
+        "lyric_per"
+      ],
+      "columns": [
+        "SongBench Avg",
+        "SongEval Avg",
+        "AudioBox PQ",
+        "MuLan",
+        "PER"
+      ],
       "rows": [
         {
           "model": "LeVo 2 (SongGeneration v2)",
           "label": "LeVo 2",
-          "values": [6.3247, 4.0234, 8.3966, 0.3542, 0.2612]
+          "values": [
+            6.3247,
+            4.0234,
+            8.3966,
+            0.3542,
+            0.2612
+          ]
         },
         {
           "model": "MiniMax Music 3",
           "label": "MM Music 3",
-          "values": [6.283, 4.0994, 8.2825, 0.3928, 0.0627]
+          "values": [
+            6.283,
+            4.0994,
+            8.2825,
+            0.3928,
+            0.0627
+          ]
         },
         {
           "model": "HeartMuLa",
           "label": "HeartMuLa",
-          "values": [6.2483, 4.5519, 8.2933, 0.3823, 0.1071]
+          "values": [
+            6.2483,
+            4.5519,
+            8.2933,
+            0.3823,
+            0.1071
+          ]
         },
         {
           "model": "ACE-Step 1.5",
           "label": "ACE-Step 1.5",
-          "values": [6.0118, 3.8465, 8.0518, 0.4372, 0.0746]
+          "values": [
+            6.0118,
+            3.8465,
+            8.0518,
+            0.4372,
+            0.0746
+          ]
         },
         {
           "model": "DiffRhythm 2",
           "label": "DiffRhythm 2",
-          "values": [5.2428, 3.5245, 7.9782, 0.3782, 0.1841]
+          "values": [
+            5.2428,
+            3.5245,
+            7.9782,
+            0.3782,
+            0.1841
+          ]
         },
         {
           "model": "YuE1 (Baseline)",
           "label": "YuE1",
-          "values": [4.9165, 3.215, 7.8683, 0.2623, 0.3638]
+          "values": [
+            4.9165,
+            3.215,
+            7.8683,
+            0.2623,
+            0.3638
+          ]
         },
         {
           "model": "SongBloom",
           "label": "SongBloom",
-          "values": [4.235, 3.2051, 8.1539, 0.2697, 0.1919]
+          "values": [
+            4.235,
+            3.2051,
+            8.1539,
+            0.2697,
+            0.1919
+          ]
         }
       ]
     },
@@ -2151,13 +3798,19 @@
       "path": "matrix_7_audiogen_v2a_music_sep/subtable_c_prompted_separation_and_se/entries",
       "source": "https://arxiv.org/html/2312.11825v1",
       "location": "Table 1, separation",
-      "metrics": ["rtf"],
-      "columns": ["RTF"],
+      "metrics": [
+        "rtf"
+      ],
+      "columns": [
+        "RTF"
+      ],
       "rows": [
         {
           "model": "MossFormer2 (ClearerVoice-Studio)",
           "label": "MossFormer2",
-          "values": [0.053]
+          "values": [
+            0.053
+          ]
         }
       ]
     },
@@ -2165,13 +3818,22 @@
       "path": "matrix_7_audiogen_v2a_music_sep/subtable_c_prompted_separation_and_se/entries",
       "source": "https://arxiv.org/html/2312.11825v1",
       "location": "Table 2, separation",
-      "metrics": ["wsj0_2mix_sisdri_db", "libri2mix_sisdri_db"],
-      "columns": ["WSJ0-2mix SI-SDRi", "Libri2Mix SI-SDRi"],
+      "metrics": [
+        "wsj0_2mix_sisdri_db",
+        "libri2mix_sisdri_db"
+      ],
+      "columns": [
+        "WSJ0-2mix SI-SDRi",
+        "Libri2Mix SI-SDRi"
+      ],
       "rows": [
         {
           "model": "MossFormer2 (ClearerVoice-Studio)",
           "label": "MossFormer2",
-          "values": [24.1, 21.7]
+          "values": [
+            24.1,
+            21.7
+          ]
         }
       ]
     },
@@ -2179,13 +3841,19 @@
       "path": "matrix_7_audiogen_v2a_music_sep/subtable_c_prompted_separation_and_se/entries",
       "source": "https://arxiv.org/html/2312.11825v1",
       "location": "Table 3, separation",
-      "metrics": ["whamr_sisdri_db"],
-      "columns": ["WHAMR! SI-SDRi"],
+      "metrics": [
+        "whamr_sisdri_db"
+      ],
+      "columns": [
+        "WHAMR! SI-SDRi"
+      ],
       "rows": [
         {
           "model": "MossFormer2 (ClearerVoice-Studio)",
           "label": "MossFormer2",
-          "values": [17.0]
+          "values": [
+            17.0
+          ]
         }
       ]
     },
@@ -2193,13 +3861,22 @@
       "path": "matrix_7_audiogen_v2a_music_sep/subtable_c_prompted_separation_and_se/entries",
       "source": "https://arxiv.org/html/2501.15417v1",
       "location": "Table IV, Voicefixer GSR",
-      "metrics": ["vf_gsr_ovrl", "vf_gsr_nisqa"],
-      "columns": ["OVRL", "NISQA"],
+      "metrics": [
+        "vf_gsr_ovrl",
+        "vf_gsr_nisqa"
+      ],
+      "columns": [
+        "OVRL",
+        "NISQA"
+      ],
       "rows": [
         {
           "model": "AnyEnhance (44.1 kHz Generative GSR)",
           "label": "AnyEnhance",
-          "values": [3.136, 4.308]
+          "values": [
+            3.136,
+            4.308
+          ]
         }
       ]
     },
@@ -2207,13 +3884,245 @@
       "path": "matrix_7_audiogen_v2a_music_sep/subtable_c_prompted_separation_and_se/entries",
       "source": "https://arxiv.org/html/2501.15417v1",
       "location": "Table V, LibriVox GSR listening panel",
-      "metrics": ["librivox_gsr_mos"],
-      "columns": ["LibriVox GSR MOS"],
+      "metrics": [
+        "librivox_gsr_mos"
+      ],
+      "columns": [
+        "LibriVox GSR MOS"
+      ],
       "rows": [
         {
           "model": "AnyEnhance (44.1 kHz Generative GSR)",
           "label": "AnyEnhance",
-          "values": [4.183]
+          "values": [
+            4.183
+          ]
+        }
+      ]
+    },
+    {
+      "path": "matrix_3_neural_codec_reconstruction/signal_and_perceptual_table",
+      "source": "https://arxiv.org/html/2502.04128v1",
+      "location": "Table 1, LibriSpeech test-clean, Mini (Mimi 8x2048 @ 12.5 Hz)",
+      "metrics": [
+        "pesq_wb",
+        "pesq_nb",
+        "stoi",
+        "utmos",
+        "sim",
+        "recon_wer_pct"
+      ],
+      "columns": [
+        "PESQ-WB",
+        "PESQ-NB",
+        "STOI",
+        "UT MOS",
+        "SPK-SIM",
+        "WER(%)"
+      ],
+      "rows": [
+        {
+          "model": "Mimi (8-cb, Moshi default)",
+          "label": "Mini (Mimi 8-cb)",
+          "values": [
+            2.25,
+            2.8,
+            0.91,
+            3.56,
+            0.73,
+            2.96
+          ],
+          "conditions": {
+            "causal": true,
+            "sr_khz": 24,
+            "frame_rate_hz": 12.5,
+            "bitrate_kbps": 1.1
+          }
+        }
+      ]
+    },
+    {
+      "path": "matrix_3_neural_codec_reconstruction/signal_and_perceptual_table",
+      "source": "https://arxiv.org/html/2409.05377v1",
+      "location": "Table I, LibriSpeech 2620 utterances, BigCodec panel baselines",
+      "metrics": [
+        "pesq_wb",
+        "pesq_nb",
+        "stoi",
+        "sim",
+        "mushra"
+      ],
+      "columns": [
+        "PESQ-WB",
+        "PESQ-NB",
+        "STOI",
+        "SIM",
+        "MUSHRA"
+      ],
+      "rows": [
+        {
+          "model": "EnCodec-6k (Baseline)",
+          "label": "EnCodec-6k",
+          "values": [
+            2.77,
+            3.18,
+            0.94,
+            0.89,
+            70.11
+          ],
+          "conditions": {
+            "causal": true,
+            "sr_khz": 24,
+            "frame_rate_hz": 75.0,
+            "bitrate_kbps": 6.0
+          }
+        },
+        {
+          "model": "DAC-4k (Baseline)",
+          "label": "DAC-4k",
+          "values": [
+            2.72,
+            3.19,
+            0.94,
+            0.87,
+            76.46
+          ],
+          "conditions": {
+            "causal": false,
+            "sr_khz": 16,
+            "frame_rate_hz": 50.0,
+            "bitrate_kbps": 4.0
+          }
+        },
+        {
+          "model": "DAC-1k (Low-BR Baseline)",
+          "label": "DAC-1k",
+          "values": [
+            1.13,
+            1.4,
+            0.73,
+            0.32,
+            11.91
+          ],
+          "conditions": {
+            "causal": false,
+            "sr_khz": 16,
+            "frame_rate_hz": 50.0,
+            "bitrate_kbps": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "path": "matrix_4_audio_understanding_and_reasoning/entries",
+      "source": "https://arxiv.org/html/2604.10905v1",
+      "location": "Table 1, MMAU-Pro block, AF-Next-Think (RoTE)",
+      "metrics": [
+        "mmau_pro_pct"
+      ],
+      "columns": [
+        "MMAU-Pro"
+      ],
+      "rows": [
+        {
+          "model": "Audio Flamingo Next (AF-Next-Think)",
+          "label": "AF-Next-Think",
+          "values": [
+            58.7
+          ],
+          "conditions": {
+            "mmau_split": "v05.15.25 test"
+          }
+        }
+      ]
+    },
+    {
+      "path": "matrix_4_audio_understanding_and_reasoning/entries",
+      "source": "https://arxiv.org/html/2509.17765v1",
+      "location": "Table 7, GPT-4o-Audio column",
+      "metrics": [
+        "mmau_pct",
+        "voicebench"
+      ],
+      "columns": [
+        "MMAU-v05.15.25",
+        "VoiceBench Overall"
+      ],
+      "rows": [
+        {
+          "model": "GPT-4o Audio (2412)",
+          "label": "GPT-4o-Audio",
+          "values": [
+            62.5,
+            86.8
+          ],
+          "conditions": {
+            "mmau_split": "v05.15.25 (Qwen3-Omni Tab. 7)"
+          }
+        }
+      ]
+    },
+    {
+      "path": "matrix_4_audio_understanding_and_reasoning/entries",
+      "source": "https://arxiv.org/html/2512.23808v1",
+      "location": "Table 8, Audio Understanding & Spoken Dialogue (S2T)",
+      "metrics": [
+        "mmau_pro_pct",
+        "bba_s2t_pct"
+      ],
+      "columns": [
+        "MMAU-Pro",
+        "Big Bench Audio S2T (%)"
+      ],
+      "rows": [
+        {
+          "model": "GPT-4o Audio (2412)",
+          "label": "GPT-4o-Audio / gpt-4o-audio-preview-2024-12-17",
+          "values": [
+            52.5,
+            70.2
+          ],
+          "conditions": {
+            "mmau_split": "v05.15.25 (Qwen3-Omni Tab. 7)"
+          }
+        },
+        {
+          "model": "MiMo-Audio-7B-Instruct",
+          "label": "MiMo-Audio-7B-Instruct",
+          "values": [
+            53.35,
+            72.9
+          ],
+          "conditions": {
+            "mmau_split": "v05.15.25 test-mini avg (81.68 was Sound subset only; MiMo v1 paper reports 74.90)"
+          }
+        }
+      ]
+    },
+    {
+      "path": "matrix_6_omni_modal_and_long_audio/entries",
+      "source": "https://arxiv.org/html/2501.05510v2",
+      "location": "Table 1, OVO-Bench Offline Models, Overall Avg.",
+      "metrics": [
+        "ovo_bench_pct"
+      ],
+      "columns": [
+        "Overall Avg."
+      ],
+      "rows": [
+        {
+          "model": "Gemini 1.5 Pro (Ref)",
+          "label": "Gemini 1.5 Pro (1fps)",
+          "values": [
+            63.0
+          ]
+        },
+        {
+          "model": "GPT-4o (2024-05-13 Ref)",
+          "label": "GPT-4o (64 frames)",
+          "values": [
+            59.54
+          ]
         }
       ]
     }

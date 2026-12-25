@@ -943,7 +943,7 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
 
 
 def format_listening_guide(lang: str = "zh") -> str:
-    """Return concise 3-sentence blind-listening guides for every Chapter 15 stereo/binaural audio group."""
+    """Return concise 3-sentence blind-listening guides for every Chapter 18 (package ch15) stereo/binaural audio group."""
     if lang not in ("zh", "en"):
         raise ValueError(f"Unsupported lang: {lang!r}; expected 'zh' or 'en'")
     # EXPECTED_WAVS follows the listening order and also defines the asset contract.
@@ -951,7 +951,7 @@ def format_listening_guide(lang: str = "zh") -> str:
     if lang == "zh":
         return "\n".join(
             [
-                "=== 第 15 章盲听指南（组内共享增益，16 kHz 立体声/双耳）===",
+                "=== 第 18 章盲听指南（组内共享增益，16 kHz 立体声/双耳）===",
                 "",
                 "[组 A：SE-ASR OPD 失配、观测回混（OA）与干声参考]",
                 f"  文件：{clips[0]} -> {clips[1]} -> {clips[2]} -> {clips[3]}",
@@ -974,7 +974,7 @@ def format_listening_guide(lang: str = "zh") -> str:
         )
     return "\n".join(
         [
-            "=== Chapter 15 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz Stereo/Binaural) ===",
+            "=== Chapter 18 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz Stereo/Binaural) ===",
             "",
             "[Group A: SE-ASR OPD Mismatch, Observation Adding & Dry Reference]",
             f"  Files: {clips[0]} -> {clips[1]} -> {clips[2]} -> {clips[3]}",

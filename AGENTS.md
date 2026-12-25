@@ -11,7 +11,7 @@
 
 本项目是一套中英双语开源系统教材《全模态与语音语言模型教程：从底层原理到 Voice Agent 工程实践》（`omni-language-model-tutorial`），对标姊妹书《麦克风阵列信号处理》，服务于本科生/研一初学者、算法研究者与实时语音系统工程师。
 
-全书完整双语版本已全部交付并由 `scripts/run_portable_ci.py` 持续守卫：涵盖 **26 篇中文 + 26 篇英文主文档**（导读、入门前哨、第 0 章数学、第 1～16 章核心主线、4 篇前沿与 3 篇附录）、**8 + 8 篇 Layer-2 源码与实战研究手册**（`HB-00`～`HB-07`，含新增 `HB-07` 综合实战）、**251 个全量锁定上游开源仓库**（9 大领域、5 级许可含 `strong_copyleft`，188 默认可拉取 + 63 显式授权）、**88 项数据集 + 88 项基准**、**17 个闭源系统技术报告**、**7 组同口径 SOTA 矩阵**与 `L01–L25` 四层许可陷阱。
+全书完整双语版本已全部交付并由 `scripts/run_portable_ci.py` 持续守卫：涵盖 **26 篇中文 + 26 篇英文主文档**（导读、入门前哨、第 0 章数学、第 1～16 章核心主线、4 篇前沿与 3 篇附录）、**8 + 8 篇 Layer-2 源码与实战研究手册**（`HB-00`～`HB-07`，含新增 `HB-07` 综合实战）、**268 个全量锁定上游开源仓库**（9 大领域、5 级许可含 `strong_copyleft`，201 默认可拉取 + 67 显式授权）、**88 项数据集 + 88 项基准**、**17 个闭源系统技术报告**、**7 组同口径 SOTA 矩阵**与 `L01–L25` 四层许可陷阱。
 
 全仓配套交付 **338 道可运行练习**、**169 + 169 张双语编号图**（99 定量 + 70 概念）、**99 份分图 JSON 数值核验报告**、**112 段确定性 WAV**（18 套音频 + 9 段独立真人切片与 16 段真实锚点规范）、**6 个双语浏览器实验室**、**34 活页/站**（另含 28 份旧章号重定向页）离线课程站（`site/` + `site_en/`）、**86 份双语语言栏文档**以及 PDF/UA 合订本（`dist/omni-lm-tutorial*.pdf`）。
 
@@ -32,7 +32,7 @@
 | **正文源** | `chapters/*.md` 与 `chapters_en/*.md` | 26 + 26 篇双语主文档（含重排后的第 9～10 章全双工与 Voice Agent、第 11 章数据预训练，以及拆分为第 12 章多模态 SFT/离线偏好与第 13 章在线音频 RL 的后训练双章） | 单章软目标 `<= 235 KB`，**CI 硬上限 `250 KB`**；核对跨章链接、标题层级与中英 `\tag{c-k}` 一致性 |
 | **零 GPU 教学代码核** | `codes/chapters/{ch00..ch19,appendix_a..c}/` | 36 个逻辑核（58 个 `core/*.py` 模块）、23 套统一 `cli_runner.py` 入口、338 道正文稳定编号练习（含 `codes/chapters/ch09/core/data_pretraining.py`）另附 4 道仅 CLI 扩展 `E11-09`–`E11-12` 与 `io_contracts.py` | 只改唯一真实实现，单章练习执行 `<= 0.6 s`，全量 668+ 项单测与便携 CI 离线 CPU 运行，测试期望不得循环自产自验 |
 | **试听音频资产** | `codes/chapters/ch00/audio/MANIFEST.json`、各章 `audio/` 与 `assets/audio/real_voice/` | 112 段确定性纯 NumPy 合成 WAV（18 套，均支持 `--guide`）+ 9 段随仓 LibriVox 真人语音切片（Public Domain Mark 1.0，`0.66 MiB`）+ 16 段规划中 CC0/CC-BY 真实短锚点规范 | 同组共用显式导出增益，禁止逐文件峰值归一化；HTML `<audio>` 禁用自动播放并提示调低音量 |
-| **Layer-2 源码手册与锁表** | `codes/chapters/ch00/research/*.md`、`research_en/*.md`、`SOURCES.lock.json`、`COVERAGE{,_EN}.md`、`THIRD_PARTY{,_EN}.md`、根目录 `THIRD_PARTY.md`、`docs/`（`docs/README.md`）与 `reports/`（含 `reports/snapshots/*.json`） | 8 + 8 篇源码与实战手册（含 `HB-07`）、251 仓 100% 锁定五级四层许可锁表（9 领域含 `strong_copyleft`、`L01–L25`）、88 语料/88 基准/17 闭源系统/7 组 SOTA 矩阵，以及 `docs/` 评审指引与 `reports/` 证据台账 | 仅记录一手官方源与四层许可（代码/权重/数据/依赖）；商业价格与榜单以日期戳隔离，不直接混作恒久正文 |
+| **Layer-2 源码手册与锁表** | `codes/chapters/ch00/research/*.md`、`research_en/*.md`、`SOURCES.lock.json`、`COVERAGE{,_EN}.md`、`THIRD_PARTY{,_EN}.md`、根目录 `THIRD_PARTY.md`、`docs/`（`docs/README.md`）与 `reports/`（含 `reports/snapshots/*.json`） | 8 + 8 篇源码与实战手册（含 `HB-07`）、268 仓 100% 锁定五级四层许可锁表（9 领域含 `strong_copyleft`、`L01–L25`）、88 语料/88 基准/17 闭源系统/7 组 SOTA 矩阵，以及 `docs/` 评审指引与 `reports/` 证据台账 | 仅记录一手官方源与四层许可（代码/权重/数据/依赖）；商业价格与榜单以日期戳隔离，不直接混作恒久正文 |
 | **绘图脚本与编号插图** | `scripts/make_quant_part{1,2}.py`、`scripts/quant_style.py`、`scripts/concept_part{1..5}.py`、`scripts/make_figures_en.py` → `figures/` 与 `figures_en/` | 169 + 169 张双语确定性编号 PNG 与 99 份 JSON 报告。每语种含 99 张 160 DPI 不透明定量图与 70 张不透明 256 色 `P` 模式概念图；折线/柱状/散点定量图用无抖动 256 色 `P` 模式，含 `imshow`/`pcolormesh`/`contourf` 的连续频谱热力图如 `fig02/16/32/34/35/37/40/42/51/71/84/161` 保持 24-bit `RGB` 防色带 | 统一经 `quant_style.save_figure_png(..., palette_quantize="auto")` 保留 160 DPI（`pHYs`）并嵌入 `SourceScript`/`SourceScriptDigest`、`NumericalReportDigest` 与 `TranslationTableDigest`；`pdf_optimize.py` 将 `<= 256` 色光栅图无损转为 PDF `/Indexed` 8-bit；不得手改 PNG 或烘焙审计术语 |
 | **交互式浏览器实验室** | `assets/readme/lab/lab01..lab06_*.html`、`export-labs.mjs`、`check-labs-browser.mjs` | 6 个零安装离线双语浏览器互动实验室，含 1 个 WebAudio `AudioContext`、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 可视化 | 每实验室必配“关键反例”开关与共享增益合成；与对应 Python 核交叉验证，经 `export-labs.mjs` 离线校验并由 `check-labs-browser.mjs` 做浏览器烟测 |
 | **构建与发布门禁** | `scripts/build_{site,pdf}{,_en}.py`、`build_pdf_both.py`、`pdf_optimize.py`、`quality_check.py`、`quality_check_en.py`、`portable_figure_report_checks.py`、`style_lint.py`、`chapter_anchors.py`、`language_bars.py`、`audit_figure_layout.py`、`figure_evidence.py`、`review_exercises.py`、`check_exercise_catalog.py`、`review_evidence.py`、`relocate_evidence_lines.py`、`benchmark_evidence.py`、`bilingual_triage.py`、`run_portable_ci.py`、`scripts/vendor/mathjax-3.2.2/` | 34 活页/站（+28 重定向页）中英静态课程站、86 份语言切换顶栏同步、证据行号重定位与哈希核验、离线 MathJax SVG 标签化 PDF/UA 合订本与自动化门禁 | `scripts/vendor/mathjax-3.2.2/` 保持原字节与 Apache-2.0；PDF 强制 `< 50 MiB`、CTM `>= 0.74` |
@@ -49,7 +49,7 @@
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 .venv/bin/python -m unittest discover -s tests -v
 
-# 2. 生成插图并同步章节锚点与 84 份双语顶栏
+# 2. 生成插图并同步章节锚点与 86 份双语顶栏
 .venv/bin/python scripts/make_quant_part1.py
 .venv/bin/python scripts/chapter_anchors.py --write
 .venv/bin/python scripts/language_bars.py --check
@@ -58,8 +58,8 @@
 .venv/bin/python scripts/build_site.py
 .venv/bin/python scripts/build_site_en.py
 # 中英并行（推荐，墙钟约省一半）；--fast 为草稿模式：跳过 UA 标记/深度校验/无损压缩
-.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-15
-.venv/bin/python scripts/build_pdf_both.py --fast --skip-if-unchanged --build-date 2026-12-15
+.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-25
+.venv/bin/python scripts/build_pdf_both.py --fast --skip-if-unchanged --build-date 2026-12-25
 
 # 4. 执行双语文风审计、证据行号核验、图表版面审计、发布质量门禁与全量便携 CI
 # 无参调用仅检查 chapters{,_en}/（26 篇）；8 目标全量 CI 调用见 run_portable_ci.py 与 omni-chapter-evidence-sync
@@ -90,7 +90,7 @@ node assets/readme/lab/check-labs-browser.mjs
 
 ### 2.2 单一事实来源（SSOT）防重复铁律
 
-- **模型、算法与基准唯一归口**：每个旗舰模型与核心模块只在主责章节做完整解剖——`Mimi`/`NeuCodec` 归第 3 章、`Qwen3/3.5-Omni` 归第 6 章、`Audio Flamingo 3`/`Step-Audio-R1` 归第 7 章、`Meta SAM Audio` 归第 8 章、`Moshi`/`PersonaPlex`/`MiniCPM-o 4.5` 归第 9 章、`Gander` 归第 10 章、数据治理与多模态预训练归**第 `9` 章**、多模态 SFT 与音频 RL 推导唯一归**第 12～13 章**与附录 C `§23.1`（第 5/7/9 章不得抢先推导 RL 公式）、七大 SOTA 矩阵与 88 语料/88 基准归第 15 章与 `HB-06`、`VibeVoice`/`VoxCPM2`/`DIFFA-2` 归第 17 章、端到端综合实战归 **`HB-07`**；其余章节仅允许 1～3 句对比与反向链接。同时，**第 3 章 §3.3.4**（声调 $f_0$）与**第 4 章 §4.2.5**（语码转换）与**第 4 章 `§4.3`**并列为 Track B 核心扩展。
+- **模型、算法与基准唯一归口**：每个旗舰模型与核心模块只在主责章节做完整解剖——`Mimi`/`NeuCodec` 归第 3 章、`Qwen3/3.5-Omni` 归第 6 章、`Audio Flamingo 3`/`Step-Audio-R1` 归第 7 章、`Meta SAM Audio` 归第 8 章、`Moshi`/`PersonaPlex`/`MiniCPM-o 4.5` 归第 9 章、`Gander` 归第 10 章、数据治理与多模态预训练归**第 `11` 章**、多模态 SFT 与音频 RL 推导唯一归**第 12～13 章**与附录 C `§23.1`（第 5/7/9 章不得抢先推导 RL 公式）、七大 SOTA 矩阵与 88 语料/88 基准归第 15 章与 `HB-06`、`VibeVoice`/`VoxCPM2`/`DIFFA-2` 归第 17 章、端到端综合实战归 **`HB-07`**；其余章节仅允许 1～3 句对比与反向链接。同时，**第 3 章 §3.3.4**（声调 $f_0$）与**第 4 章 §4.2.5**（语码转换）与**第 4 章 `§4.3`**并列为 Track B 核心扩展。
 - **零先用后定义（Zero-PUBD）**：第 3/4/8/11 章在首次提及评测指标时须配 5 行“最小操作指标盒”并指向第 15 章；不得把关卡 3 数学漏入第 0 章。
 - **无占位符发布**：发布版 Markdown、HTML 与 PDF 不得残留未完成占位标记或空白链接。
 

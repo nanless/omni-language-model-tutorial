@@ -1,0 +1,2394 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sim-12 · 中英混说 WER / CER / MER 归一化陷阱真编辑距离 Diff</title>
+<link rel="stylesheet" href="./lab_core.css">
+<script>
+(function () {
+  "use strict";
+  try {
+    var qs = new URLSearchParams(window.location.search);
+    if (qs.get("embed") === "1" || qs.get("embed") === "true") {
+      document.documentElement.classList.add("embed-mode", "lab-embed");
+    }
+    var qTheme = qs.get("theme");
+    var savedTheme = (qTheme === "dark" || qTheme === "light")
+      ? qTheme
+      : localStorage.getItem("omni_tutorial_theme");
+    if (savedTheme === "dark" || savedTheme === "light") {
+      document.documentElement.dataset.theme = savedTheme;
+    }
+  } catch (_e) {}
+})();
+</script>
+<style>
+  /* ==========================================================================
+     Sim-12 Warm-Paper & Dark-Mode Design System
+     100% Self-Contained (Zero CDN) & Compatible with site.css / lab_core.css
+     ========================================================================== */
+  :root {
+    color-scheme: light;
+    --bg: #F6F4EE;
+    --bg-panel: #FFFFFF;
+    --bg-soft: #FAF8F2;
+    --bg-stone: #EFEBE1;
+    --ink: #14191F;
+    --ink-2: #333E4A;
+    --ink-3: #5A554D;
+    --line: #DBD5C7;
+    --line-strong: #B8B09E;
+
+    --vermilion: #C43724;
+    --vermilion-soft: #FCECE9;
+    --vermilion-border: #EABBB2;
+    --teal: #0C6B64;
+    --teal-soft: #E6F4F2;
+    --teal-border: #B2DBD5;
+    --cobalt: #1C4A86;
+    --cobalt-soft: #E9F0FA;
+    --cobalt-border: #BCCFE9;
+    --amber: #9E5207;
+    --amber-soft: #FCF2E2;
+    --amber-border: #ECCB99;
+    --plum: #603891;
+    --plum-soft: #F2ECFA;
+    --plum-border: #D2BDEA;
+
+    /* Aliases compatible with lab_core.css / site.css */
+    --panel: var(--bg-panel);
+    --panel-soft: var(--bg-soft);
+    --muted: var(--ink-3);
+    --accent: var(--cobalt);
+    --accent-warm: var(--vermilion);
+    --ok: var(--teal);
+
+    --shadow-sm: 0 2px 6px rgba(20, 25, 31, 0.045);
+    --shadow-md: 0 6px 20px rgba(20, 25, 31, 0.06);
+    --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, ui-monospace, monospace;
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #101419;
+    --bg-panel: #171D25;
+    --bg-soft: #1C242E;
+    --bg-stone: #232C37;
+    --ink: #EAE6DC;
+    --ink-2: #C8D1DC;
+    --ink-3: #95A3B4;
+    --line: #2A333E;
+    --line-strong: #3E4B5B;
+
+    --vermilion: #F07A6A;
+    --vermilion-soft: rgba(240, 122, 106, 0.16);
+    --vermilion-border: rgba(240, 122, 106, 0.45);
+    --teal: #49B8AE;
+    --teal-soft: rgba(73, 184, 174, 0.16);
+    --teal-border: rgba(73, 184, 174, 0.42);
+    --cobalt: #79AEF2;
+    --cobalt-soft: rgba(121, 174, 242, 0.16);
+    --cobalt-border: rgba(121, 174, 242, 0.42);
+    --amber: #E9A64D;
+    --amber-soft: rgba(233, 166, 77, 0.16);
+    --amber-border: rgba(233, 166, 77, 0.42);
+    --plum: #B896EB;
+    --plum-soft: rgba(184, 150, 235, 0.16);
+    --plum-border: rgba(184, 150, 235, 0.42);
+
+    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { font-size: 15px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.62;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible { outline: 2.5px solid var(--cobalt); outline-offset: 2px; }
+
+  main {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: clamp(1rem, 2.5vw, 1.85rem) clamp(1rem, 2.5vw, 1.8rem) 2.2rem;
+  }
+
+  html.embed-mode main,
+  html.lab-embed main {
+    max-width: 100%;
+    padding: 0.75rem 0.9rem 1.1rem;
+  }
+  html.embed-mode .top-nav,
+  html.embed-mode .embed-hide,
+  html.lab-embed .top-nav,
+  html.lab-embed .embed-hide {
+    display: none !important;
+  }
+
+  /* Top Navigation */
+  .top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.55rem 0.9rem;
+    padding-bottom: 0.75rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.88rem;
+  }
+  .top-nav-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.85rem;
+  }
+  .top-nav a {
+    color: var(--cobalt);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .top-nav a:hover { text-decoration: underline; }
+  .top-nav a.back-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.24rem 0.72rem;
+    border-radius: 999px;
+    background: var(--bg-panel);
+    border: 1px solid var(--line-strong);
+    color: var(--cobalt);
+    font-weight: 650;
+  }
+  .top-nav a.back-pill:hover {
+    background: var(--cobalt);
+    color: #FFFFFF;
+    border-color: var(--cobalt);
+    text-decoration: none;
+  }
+
+  /* Header & Tier A Badge */
+  .hero {
+    margin-bottom: 1rem;
+  }
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.6rem;
+    margin-bottom: 0.45rem;
+  }
+  .tier-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.68rem;
+    border-radius: 999px;
+    background: var(--teal-soft);
+    border: 1px solid var(--teal-border);
+    color: var(--teal);
+    font-size: 0.78rem;
+    font-weight: 750;
+    letter-spacing: 0.02em;
+  }
+  .chapter-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: var(--cobalt-soft);
+    border: 1px solid var(--cobalt-border);
+    color: var(--cobalt);
+    font-size: 0.78rem;
+    font-weight: 650;
+  }
+  h1 {
+    font-size: clamp(1.42rem, 3.1vw, 1.98rem);
+    line-height: 1.22;
+    margin: 0.1rem 0 0.42rem;
+    color: var(--ink);
+  }
+  .hero-sub {
+    margin: 0;
+    color: var(--ink-3);
+    font-size: 0.94rem;
+    max-width: 64rem;
+  }
+
+  /* 3-Step Beginner Guide */
+  .guide-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--cobalt);
+    border-radius: 0.5rem;
+    padding: 0.75rem 0.95rem;
+    margin: 0 0 1rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .guide-title {
+    font-size: 0.84rem;
+    font-weight: 750;
+    color: var(--cobalt);
+    margin: 0 0 0.5rem;
+  }
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .guide-step {
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 0.4rem;
+    padding: 0.52rem 0.68rem;
+    font-size: 0.83rem;
+    line-height: 1.48;
+  }
+  .guide-step-h {
+    font-weight: 720;
+    color: var(--ink);
+    margin: 0 0 0.18rem;
+  }
+  .guide-step-p {
+    margin: 0;
+    color: var(--ink-3);
+  }
+
+  /* Panel / Card */
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-top: 2.5px solid var(--ink-2);
+    border-radius: 0.52rem;
+    padding: 0.95rem 1.1rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow-md);
+    min-width: 0;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.8rem;
+    margin-bottom: 0.68rem;
+  }
+  .card h2 {
+    font-size: 1.03rem;
+    margin: 0;
+    color: var(--ink);
+  }
+  .card-sub {
+    margin: 0 0 0.65rem;
+    font-size: 0.85rem;
+    color: var(--ink-3);
+  }
+
+  /* Buttons */
+  button {
+    min-height: 36px;
+    border-radius: 0.38rem;
+    padding: 0.32rem 0.78rem;
+    border: 1px solid var(--line-strong);
+    background: var(--bg-soft);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 620;
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+  button:hover {
+    border-color: var(--cobalt);
+    color: var(--cobalt);
+  }
+  button[aria-pressed="true"] {
+    background: var(--cobalt);
+    color: #FFFFFF;
+    border-color: var(--cobalt);
+  }
+  button.btn-subtle {
+    min-height: 32px;
+    padding: 0.24rem 0.66rem;
+    font-size: 0.82rem;
+  }
+  button.btn-danger-outline {
+    border-color: var(--vermilion-border);
+    color: var(--vermilion);
+    background: var(--vermilion-soft);
+  }
+  button.btn-danger-outline:hover {
+    background: var(--vermilion);
+    color: #FFFFFF;
+    border-color: var(--vermilion);
+  }
+
+  .preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: center;
+    margin-bottom: 0.72rem;
+  }
+  .preset-bar-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ink-3);
+    margin-right: 0.15rem;
+  }
+
+  /* Text Editors Grid */
+  .editor-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+  .editor-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.36rem;
+    min-width: 0;
+  }
+  .editor-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .editor-label-row label {
+    font-size: 0.88rem;
+    font-weight: 720;
+    color: var(--ink);
+  }
+  .editor-count {
+    font-family: var(--font-mono);
+    font-size: 0.77rem;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  textarea {
+    width: 100%;
+    min-height: 4.9rem;
+    resize: vertical;
+    padding: 0.58rem 0.72rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.42rem;
+    background: var(--bg-soft);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+  textarea:focus {
+    outline: none;
+    border-color: var(--cobalt);
+    box-shadow: 0 0 0 2px var(--cobalt-soft);
+  }
+  .norm-preview {
+    background: var(--bg-stone);
+    border: 1px solid var(--line);
+    border-radius: 0.36rem;
+    padding: 0.38rem 0.62rem;
+    font-size: 0.8rem;
+    color: var(--ink-2);
+    word-break: break-word;
+    min-height: 2.15rem;
+  }
+  .norm-preview-tag {
+    display: inline-block;
+    font-weight: 700;
+    color: var(--ink-3);
+    margin-right: 0.35rem;
+    font-size: 0.75rem;
+  }
+  .norm-preview-text {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  /* 6 Normalization Switches */
+  .switch-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .switch-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.58rem;
+    margin-top: 0.55rem;
+  }
+  .switch-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.52rem;
+    padding: 0.58rem 0.68rem;
+    border: 1px solid var(--line);
+    border-radius: 0.42rem;
+    background: var(--bg-soft);
+    cursor: pointer;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+    min-width: 0;
+  }
+  .switch-item:hover {
+    border-color: var(--cobalt);
+  }
+  .switch-item.is-on {
+    background: var(--cobalt-soft);
+    border-color: var(--cobalt-border);
+  }
+  .switch-item input[type="checkbox"] {
+    width: 1.05rem;
+    height: 1.05rem;
+    margin-top: 0.14rem;
+    accent-color: var(--cobalt);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .switch-body {
+    min-width: 0;
+  }
+  .switch-name {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .switch-ex {
+    display: block;
+    margin-top: 0.18rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-3);
+    word-break: break-word;
+  }
+
+  /* Asymmetric Trap Toggle Strip */
+  .trap-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.55rem 0.9rem;
+    margin-top: 0.72rem;
+    padding: 0.55rem 0.78rem;
+    border-radius: 0.42rem;
+    background: var(--vermilion-soft);
+    border: 1px solid var(--vermilion-border);
+  }
+  .trap-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 680;
+    color: var(--vermilion);
+  }
+  .trap-label input[type="checkbox"] {
+    width: 1.05rem;
+    height: 1.05rem;
+    accent-color: var(--vermilion);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .trap-hint {
+    font-size: 0.79rem;
+    color: var(--ink-2);
+  }
+
+  /* KPI Metric Cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.78rem;
+    margin-bottom: 0.85rem;
+  }
+  .kpi-card {
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 0.46rem;
+    padding: 0.74rem 0.86rem;
+    min-width: 0;
+  }
+  .kpi-card.is-primary {
+    border-color: var(--teal-border);
+    box-shadow: inset 0 2.5px 0 var(--teal);
+  }
+  .kpi-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.4rem;
+  }
+  .kpi-title {
+    font-size: 0.84rem;
+    font-weight: 740;
+    color: var(--ink-2);
+  }
+  .kpi-tag {
+    font-size: 0.72rem;
+    font-weight: 680;
+    padding: 0.1rem 0.42rem;
+    border-radius: 999px;
+    background: var(--bg-stone);
+    color: var(--ink-3);
+  }
+  .kpi-card.is-primary .kpi-tag {
+    background: var(--teal-soft);
+    color: var(--teal);
+  }
+  .kpi-value-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.55rem;
+    margin: 0.32rem 0 0.25rem;
+  }
+  .kpi-val {
+    font-family: var(--font-mono);
+    font-size: 1.56rem;
+    font-weight: 800;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .kpi-val.is-unbounded {
+    font-size: 1.05rem;
+    color: var(--vermilion);
+  }
+  .kpi-delta {
+    font-family: var(--font-mono);
+    font-size: 0.77rem;
+    font-weight: 720;
+    padding: 0.12rem 0.44rem;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-delta.is-drop {
+    background: var(--teal-soft);
+    color: var(--teal);
+    border: 1px solid var(--teal-border);
+  }
+  .kpi-delta.is-rise {
+    background: var(--vermilion-soft);
+    color: var(--vermilion);
+    border: 1px solid var(--vermilion-border);
+  }
+  .kpi-delta.is-flat {
+    background: var(--bg-stone);
+    color: var(--ink-3);
+    border: 1px solid var(--line);
+  }
+  .kpi-raw-ref {
+    font-size: 0.77rem;
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 0.38rem;
+  }
+  .kpi-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.28rem 0.38rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .cnt-pill {
+    padding: 0.1rem 0.38rem;
+    border-radius: 0.26rem;
+    border: 1px solid var(--line);
+    background: var(--bg-panel);
+    color: var(--ink-2);
+  }
+  .cnt-s { border-color: var(--amber-border); background: var(--amber-soft); color: var(--amber); }
+  .cnt-d { border-color: var(--vermilion-border); background: var(--vermilion-soft); color: var(--vermilion); }
+  .cnt-i { border-color: var(--cobalt-border); background: var(--cobalt-soft); color: var(--cobalt); }
+  .cnt-c { border-color: var(--teal-border); background: var(--teal-soft); color: var(--teal); }
+
+  /* SVG Comparison Chart */
+  .svg-box {
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 0.45rem;
+    padding: 0.65rem 0.75rem 0.5rem;
+    margin-bottom: 0.78rem;
+  }
+  .svg-box-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.8rem;
+    margin-bottom: 0.35rem;
+  }
+  .svg-box-title {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+  .svg-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 0.77rem;
+    color: var(--ink-3);
+  }
+  .svg-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+  }
+  .swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  #compareSvg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Diagnosis Callout */
+  .diag-box {
+    padding: 0.68rem 0.88rem;
+    border-radius: 0.42rem;
+    background: var(--teal-soft);
+    border: 1px solid var(--teal-border);
+    border-left: 4px solid var(--teal);
+    font-size: 0.88rem;
+    color: var(--ink);
+    line-height: 1.56;
+  }
+  .diag-box.is-warn {
+    background: var(--amber-soft);
+    border-color: var(--amber-border);
+    border-left-color: var(--amber);
+  }
+  .diag-box.is-alert {
+    background: var(--vermilion-soft);
+    border-color: var(--vermilion-border);
+    border-left-color: var(--vermilion);
+  }
+
+  /* Alignment Diff Stage */
+  .diff-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .diff-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.85rem;
+    margin: 0.25rem 0 0.68rem;
+    font-size: 0.8rem;
+    color: var(--ink-2);
+  }
+  .legend-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    font-weight: 620;
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  .dot-c { background: var(--teal); }
+  .dot-s { background: var(--amber); }
+  .dot-d { background: var(--vermilion); }
+  .dot-i { background: var(--cobalt); }
+
+  .diff-flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+    padding: 0.72rem;
+    border-radius: 0.45rem;
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    min-height: 4.1rem;
+    align-items: stretch;
+  }
+  .tok-chip {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.3rem 0.54rem;
+    border-radius: 0.38rem;
+    border: 1.5px solid transparent;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    line-height: 1.32;
+    max-width: 100%;
+    word-break: break-word;
+  }
+  .tok-op {
+    font-size: 0.66rem;
+    font-weight: 760;
+    letter-spacing: 0.03em;
+    opacity: 0.88;
+    margin-bottom: 0.08rem;
+  }
+  .tok-c {
+    background: var(--teal-soft);
+    border-color: var(--teal-border);
+    color: var(--teal);
+  }
+  .tok-s {
+    background: var(--amber-soft);
+    border-color: var(--amber-border);
+    color: var(--amber);
+  }
+  .tok-d {
+    background: var(--vermilion-soft);
+    border-color: var(--vermilion-border);
+    color: var(--vermilion);
+  }
+  .tok-i {
+    background: var(--cobalt-soft);
+    border-color: var(--cobalt-border);
+    color: var(--cobalt);
+  }
+  .tok-ref-del {
+    text-decoration: line-through;
+    text-decoration-thickness: 1.6px;
+  }
+  .tok-arrow {
+    margin: 0 0.25rem;
+    opacity: 0.75;
+  }
+  .tok-empty-msg {
+    color: var(--ink-3);
+    font-size: 0.86rem;
+    align-self: center;
+  }
+
+  /* Collapsible Raw Comparison & DP Matrix */
+  details.aux-fold {
+    margin-top: 0.72rem;
+    border: 1px solid var(--line);
+    border-radius: 0.42rem;
+    background: var(--bg-soft);
+    padding: 0.48rem 0.75rem;
+  }
+  details.aux-fold summary {
+    cursor: pointer;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--cobalt);
+    user-select: none;
+  }
+  details.aux-fold[open] summary {
+    margin-bottom: 0.55rem;
+  }
+  .dp-scroll {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  table.dp-table {
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+  }
+  table.dp-table th,
+  table.dp-table td {
+    border: 1px solid var(--line);
+    padding: 0.24rem 0.42rem;
+    text-align: center;
+    min-width: 2.2rem;
+    white-space: nowrap;
+  }
+  table.dp-table th {
+    background: var(--bg-stone);
+    color: var(--ink-2);
+    font-weight: 700;
+  }
+  table.dp-table td.dp-path-c { background: var(--teal-soft); color: var(--teal); font-weight: 800; }
+  table.dp-table td.dp-path-s { background: var(--amber-soft); color: var(--amber); font-weight: 800; }
+  table.dp-table td.dp-path-d { background: var(--vermilion-soft); color: var(--vermilion); font-weight: 800; }
+  table.dp-table td.dp-path-i { background: var(--cobalt-soft); color: var(--cobalt); font-weight: 800; }
+
+  .foot-note {
+    font-size: 0.8rem;
+    color: var(--ink-3);
+    margin: 0.4rem 0 0;
+  }
+
+  @media (max-width: 900px) {
+    .guide-grid,
+    .switch-grid,
+    .kpi-grid {
+      grid-template-columns: 1fr;
+    }
+    .editor-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+<main>
+  <nav id="topNav" class="top-nav" aria-label="课程导航">
+    <div class="top-nav-group">
+      <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
+      <a href="../../../site/15_evaluation-benchmarks-selection.html" data-site-page="15_evaluation-benchmarks-selection.html" data-i18n="backCh15">返回第 15 章 · 评测红线与选型 →</a>
+    </div>
+    <div class="top-nav-group">
+      <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false" data-i18n="themeToggle">暗黑模式</button>
+      <button id="langBtn" type="button" class="btn-subtle" lang="en" aria-label="Switch language">English</button>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-badges">
+      <span class="tier-badge" id="tierBadge" data-i18n="tierBadge">[Tier A · 真实 Levenshtein DP 对齐核]</span>
+      <span class="chapter-badge" data-i18n="chBadge">Sim-12 · 第 15 章 §15.3 评测红线微模拟器</span>
+    </div>
+    <h1 data-i18n="title">为什么同一段录音，不同论文能报出差一倍的 WER？</h1>
+    <p class="hero-sub" data-i18n="subtitle">拨动下方 6 枚文本归一化开关，或直接编辑参考文本与模型转写，用真实 Levenshtein 动态规划对齐引擎实时拆解 WER、CER 与中英混合 MER 的误差来源，一眼看穿榜单“格式刷分”与“单边归一化”陷阱。</p>
+  </header>
+
+  <div class="guide-card embed-hide" aria-label="30 秒速览指引">
+    <p class="guide-title" data-i18n="guideTitle">30 秒上手：分清“真听错”与“格式口径差”</p>
+    <div class="guide-grid">
+      <div class="guide-step">
+        <p class="guide-step-h" data-i18n="g1h">1. 先点一条翻车预设</p>
+        <p class="guide-step-p" data-i18n="g1p">默认预设是一句中英混说：录音本身一字没听错，但全关归一化时空格分词 WER 高达 100.00%。</p>
+      </div>
+      <div class="guide-step">
+        <p class="guide-step-h" data-i18n="g2h">2. 逐个拨动 6 枚开关</p>
+        <p class="guide-step-p" data-i18n="g2p">依次打开大小写、标点、中英切分与数字读法，观察误差如何从 100% 跌至 0%，再切预设 2 看真错如何现形。</p>
+      </div>
+      <div class="guide-step">
+        <p class="guide-step-h" data-i18n="g3h">3. 触发单边归一化反例</p>
+        <p class="guide-step-p" data-i18n="g3p">勾选底部红色陷阱开关（只处理模型输出、漏处理参考真值），看正确转写为何凭空炸出几十个百分点的幽灵错误。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 1: Presets & Live Editors -->
+  <section class="card" aria-labelledby="sec-input-h">
+    <div class="card-head">
+      <h2 id="sec-input-h" data-i18n="secInputH">01 / 选择典型翻车预设，或直接输入任意中英文对照</h2>
+      <button id="resetBtn" type="button" class="btn-subtle" data-i18n="resetBtn">一键复位</button>
+    </div>
+
+    <div class="preset-bar" role="group" aria-label="典型翻车预设">
+      <span class="preset-bar-label" data-i18n="presetLabel">翻车预设：</span>
+      <button type="button" data-preset="codeSwitch" aria-pressed="true" data-i18n="p1">1. 中英混说经典陷阱</button>
+      <button type="button" data-preset="numCurrency" aria-pressed="false" data-i18n="p2">2. 数字与货币格式陷阱</button>
+      <button type="button" data-preset="ukUsAbbrev" aria-pressed="false" data-i18n="p3">3. 英美拼写与缩写陷阱</button>
+      <button type="button" data-preset="punctFiller" aria-pressed="false" data-i18n="p4">4. 标点/口癖/顺滑删除</button>
+    </div>
+
+    <div class="editor-grid">
+      <div class="editor-col">
+        <div class="editor-label-row">
+          <label for="refInput" data-i18n="refLbl">参考文本（Reference · 人工真值）</label>
+          <span id="refCount" class="editor-count">0 字</span>
+        </div>
+        <textarea id="refInput" spellcheck="false" autocomplete="off"></textarea>
+        <div class="norm-preview">
+          <span class="norm-preview-tag" data-i18n="normPreviewTag">归一化后：</span>
+          <span id="refNormPreview" class="norm-preview-text"></span>
+        </div>
+      </div>
+
+      <div class="editor-col">
+        <div class="editor-label-row">
+          <label for="hypInput" data-i18n="hypLbl">模型转写（Hypothesis · ASR 输出）</label>
+          <span id="hypCount" class="editor-count">0 字</span>
+        </div>
+        <textarea id="hypInput" spellcheck="false" autocomplete="off"></textarea>
+        <div class="norm-preview">
+          <span class="norm-preview-tag" data-i18n="normPreviewTag">归一化后：</span>
+          <span id="hypNormPreview" class="norm-preview-text"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: 6 Normalization Switches -->
+  <section class="card" aria-labelledby="sec-norm-h">
+    <div class="card-head">
+      <h2 id="sec-norm-h" data-i18n="secNormH">02 / 六枚独立文本归一化开关（实时重算，满足幂等性）</h2>
+      <div class="switch-toolbar">
+        <button id="allOffBtn" type="button" class="btn-subtle" data-i18n="allOffBtn">全部关闭（原始严判）</button>
+        <button id="allOnBtn" type="button" class="btn-subtle" data-i18n="allOnBtn">全部开启（激进归一化）</button>
+      </div>
+    </div>
+
+    <div class="switch-grid">
+      <label class="switch-item" data-switch-wrap="caseFold">
+        <input id="sw_caseFold" type="checkbox">
+        <span class="switch-body">
+          <span class="switch-name" data-i18n="swCaseName">1. 大小写折叠</span>
+          <span class="switch-ex" data-i18n="swCaseEx">NFKC 全半角 + GPT-4o → gpt-4o</span>
+        </span>
+      </label>
+
+      <label class="switch-item" data-switch-wrap="stripPunct">
+        <input id="sw_stripPunct" type="checkbox">
+        <span class="switch-body">
+          <span class="switch-name" data-i18n="swPunctName">2. 标点与连字符剥离</span>
+          <span class="switch-ex" data-i18n="swPunctEx">剥离中英文标点与 -（保留 12.5 小数点）</span>
+        </span>
+      </label>
+
+      <label class="switch-item" data-switch-wrap="cjkSpaceSplit">
+        <input id="sw_cjkSpaceSplit" type="checkbox">
+        <span class="switch-body">
+          <span class="switch-name" data-i18n="swSplitName">3. 中英与字母数字切分</span>
+          <span class="switch-ex" data-i18n="swSplitEx">我今天用gpt4o → 我今天用 gpt 4 o</span>
+        </span>
+      </label>
+
+      <label class="switch-item" data-switch-wrap="numNorm">
+        <input id="sw_numNorm" type="checkbox">
+        <span class="switch-body">
+          <span class="switch-name" data-i18n="swNumName">4. 数字与货币读法统一</span>
+          <span class="switch-ex" data-i18n="swNumEx">100% ↔ 百分之百 · $12.50 ↔ 十二点五美元</span>
+        </span>
+      </label>
+
+      <label class="switch-item" data-switch-wrap="abbrevNorm">
+        <input id="sw_abbrevNorm" type="checkbox">
+        <span class="switch-body">
+          <span class="switch-name" data-i18n="swAbbrevName">5. 缩写展开与英美拼写</span>
+          <span class="switch-ex" data-i18n="swAbbrevEx">don't → do not · colour → color · Mr. → mister</span>
+        </span>
+      </label>
+
+      <label class="switch-item" data-switch-wrap="fillerStrip">
+        <input id="sw_fillerStrip" type="checkbox">
+        <span class="switch-body">
+          <span class="switch-name" data-i18n="swFillerName">6. 口癖与语气词剥离</span>
+          <span class="switch-ex" data-i18n="swFillerEx">嗯 / 呃 / 那个 / uh / um → ∅</span>
+        </span>
+      </label>
+    </div>
+
+    <div class="trap-strip">
+      <label class="trap-label">
+        <input id="sw_asymmetric" type="checkbox">
+        <span data-i18n="trapLabel">关键反例（陷阱 #4）：单边归一化（仅归一化模型转写 Hyp，参考真值 Ref 保持原样）</span>
+      </label>
+      <span class="trap-hint" data-i18n="trapHint">模拟榜单脚本只处理模型输出却漏掉真值的经典事故</span>
+    </div>
+  </section>
+
+  <!-- Section 3: Metrics & Before/After Linear Bar SVG -->
+  <section class="card" aria-labelledby="sec-metrics-h">
+    <div class="card-head">
+      <h2 id="sec-metrics-h" data-i18n="secMetricsH">03 / 实时误差读数与“归一化前 vs 归一化后”暴跌对比</h2>
+      <span class="editor-count" id="invariantBadge"></span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-title" data-i18n="mWerTitle">WER · 词错率</span>
+          <span class="kpi-tag" data-i18n="mWerTag">空格分词</span>
+        </div>
+        <div class="kpi-value-row">
+          <span id="outWer" class="kpi-val">0.00%</span>
+          <span id="deltaWer" class="kpi-delta is-flat">0.00 pp</span>
+        </div>
+        <div id="rawWer" class="kpi-raw-ref"></div>
+        <div id="cntWer" class="kpi-counts"></div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-title" data-i18n="mCerTitle">CER · 字错率</span>
+          <span class="kpi-tag" data-i18n="mCerTag">去空白逐字符</span>
+        </div>
+        <div class="kpi-value-row">
+          <span id="outCer" class="kpi-val">0.00%</span>
+          <span id="deltaCer" class="kpi-delta is-flat">0.00 pp</span>
+        </div>
+        <div id="rawCer" class="kpi-raw-ref"></div>
+        <div id="cntCer" class="kpi-counts"></div>
+      </div>
+
+      <div class="kpi-card is-primary">
+        <div class="kpi-top">
+          <span class="kpi-title" data-i18n="mMerTitle">MER · 混合错误率</span>
+          <span class="kpi-tag" data-i18n="mMerTag">中英混说推荐</span>
+        </div>
+        <div class="kpi-value-row">
+          <span id="outMer" class="kpi-val">0.00%</span>
+          <span id="deltaMer" class="kpi-delta is-flat">0.00 pp</span>
+        </div>
+        <div id="rawMer" class="kpi-raw-ref"></div>
+        <div id="cntMer" class="kpi-counts"></div>
+      </div>
+    </div>
+
+    <div class="svg-box">
+      <div class="svg-box-head">
+        <span class="svg-box-title" data-i18n="chartTitle">线性比例对比：归一化前（原始严格） vs 当前归一化设置</span>
+        <div class="svg-legend">
+          <span class="svg-legend-item"><span class="swatch" style="background:var(--vermilion)"></span><span data-i18n="legBefore">归一化前（全部关闭）</span></span>
+          <span class="svg-legend-item"><span class="swatch" style="background:var(--teal)"></span><span data-i18n="legAfter">当前归一化后</span></span>
+        </div>
+      </div>
+      <svg id="compareSvg" viewBox="0 0 860 176" role="img" aria-label="归一化前后 WER CER MER 线性比例对比柱状图"></svg>
+    </div>
+
+    <div id="diagBox" class="diag-box" aria-live="polite"></div>
+  </section>
+
+  <!-- Section 4: Token-by-Token Alignment Diff & Optional DP Matrix -->
+  <section class="card" aria-labelledby="sec-diff-h">
+    <div class="card-head">
+      <h2 id="sec-diff-h" data-i18n="secDiffH">04 / 真实 Levenshtein 动态规划逐词对齐视图</h2>
+      <div class="diff-tabs" role="group" aria-label="对齐粒度切换">
+        <button type="button" data-grain="mer" aria-pressed="true" data-i18n="tabMer">MER 混合粒度</button>
+        <button type="button" data-grain="wer" aria-pressed="false" data-i18n="tabWer">WER 空格词</button>
+        <button type="button" data-grain="cer" aria-pressed="false" data-i18n="tabCer">CER 逐字符</button>
+      </div>
+    </div>
+
+    <div class="diff-legend">
+      <span class="legend-chip"><span class="legend-dot dot-c"></span><span data-i18n="legC">匹配 C</span></span>
+      <span class="legend-chip"><span class="legend-dot dot-s"></span><span data-i18n="legS">替换 S（真值 → 转写）</span></span>
+      <span class="legend-chip"><span class="legend-dot dot-d"></span><span data-i18n="legD">删除 D（真值漏识）</span></span>
+      <span class="legend-chip"><span class="legend-dot dot-i"></span><span data-i18n="legI">插入 I（转写多吐）</span></span>
+    </div>
+
+    <div id="diffFlow" class="diff-flow" aria-live="polite"></div>
+
+    <details class="aux-fold" id="rawDiffFold">
+      <summary data-i18n="rawDiffSummary">展开对照：未归一化（全部关闭）时的原始对齐路径</summary>
+      <div id="rawDiffFlow" class="diff-flow"></div>
+    </details>
+
+    <details class="aux-fold" id="dpMatrixFold">
+      <summary data-i18n="dpMatrixSummary">展开透明内核：查看当前粒度的 Levenshtein DP 代价表 D(i, j) 与最优回溯路径</summary>
+      <p class="card-sub" id="dpMatrixNote"></p>
+      <div id="dpMatrixWrap" class="dp-scroll"></div>
+    </details>
+
+    <p class="foot-note" data-i18n="footNote">口径说明：本模拟器核心算法与教材 codes/chapters/ch14/core/text_normalization.py 保持一致（Wagner-Fischer 最小编辑距离 DP，确定性平局回溯优先级 S ≤ D ≤ I，严格满足守恒律 N_C + N_S + N_D = N）。离线纯前端运行，零外部依赖。</p>
+  </section>
+</main>
+
+<script src="./lab_core.js"></script>
+<script id="sim12-kernel">
+const Sim12Kernel = (function () {
+  "use strict";
+
+  // Deterministic lexicons aligned with codes/chapters/ch14/core/text_normalization.py (§15.3.2)
+  const CONTRACTION_MAP = {
+    "can't": "cannot",
+    "won't": "will not",
+    "don't": "do not",
+    "doesn't": "does not",
+    "didn't": "did not",
+    "isn't": "is not",
+    "aren't": "are not",
+    "wasn't": "was not",
+    "weren't": "were not",
+    "haven't": "have not",
+    "hasn't": "has not",
+    "hadn't": "had not",
+    "couldn't": "could not",
+    "wouldn't": "would not",
+    "shouldn't": "should not",
+    "i'm": "i am",
+    "i've": "i have",
+    "i'll": "i will",
+    "i'd": "i would",
+    "it's": "it is",
+    "that's": "that is",
+    "there's": "there is",
+    "we're": "we are",
+    "we've": "we have",
+    "they're": "they are",
+    "they've": "they have",
+    "you're": "you are",
+    "you've": "you have",
+    "let's": "let us"
+  };
+
+  const UK_TO_US_MAP = {
+    "colour": "color",
+    "colours": "colors",
+    "behaviour": "behavior",
+    "recognise": "recognize",
+    "recognised": "recognized",
+    "centre": "center",
+    "cancelled": "canceled",
+    "analyse": "analyze",
+    "favour": "favor",
+    "programme": "program",
+    "travelling": "traveling",
+    "organisation": "organization",
+    "honour": "honor",
+    "labour": "labor",
+    "flavour": "flavor",
+    "dialogue": "dialog",
+    "catalogue": "catalog"
+  };
+
+  const TITLE_ABBREV_MAP = {
+    "mr": "mister",
+    "mrs": "missus",
+    "ms": "miss",
+    "dr": "doctor",
+    "prof": "professor",
+    "st": "saint",
+    "vs": "versus"
+  };
+
+  const SMALL_NUMS = {
+    zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+    ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15,
+    sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19
+  };
+
+  const TENS_NUMS = {
+    twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90
+  };
+
+  const ZH_DIGIT_MAP = {
+    "零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4,
+    "五": 5, "六": 6, "七": 7, "八": 8, "九": 9
+  };
+
+  const ZH_UNIT_MAP = { "十": 10, "百": 100, "千": 1000 };
+
+  function cleanNumericString(raw) {
+    const s = String(raw);
+    if (!/^\d+\.\d+$/.test(s)) return s;
+    const trimmed = s.replace(/0+$/, "").replace(/\.$/, "");
+    return trimmed || "0";
+  }
+
+  function parseZhInteger(str) {
+    if (!str) return null;
+    if (/^[零〇一二两三四五六七八九]+$/.test(str)) {
+      let out = "";
+      for (const ch of str) out += String(ZH_DIGIT_MAP[ch]);
+      const n = Number(out);
+      return Number.isFinite(n) ? n : null;
+    }
+    let total = 0;
+    let section = 0;
+    let current = 0;
+    let hasDigit = false;
+    for (const ch of str) {
+      if (Object.prototype.hasOwnProperty.call(ZH_DIGIT_MAP, ch)) {
+        current = ZH_DIGIT_MAP[ch];
+        hasDigit = true;
+      } else if (Object.prototype.hasOwnProperty.call(ZH_UNIT_MAP, ch)) {
+        const unit = ZH_UNIT_MAP[ch];
+        const factor = hasDigit ? current : 1;
+        section += factor * unit;
+        current = 0;
+        hasDigit = false;
+      } else if (ch === "万") {
+        section = (section + current) * 10000;
+        total += section;
+        section = 0;
+        current = 0;
+        hasDigit = false;
+      } else if (ch === "亿") {
+        section = (section + current) * 100000000;
+        total += section;
+        section = 0;
+        current = 0;
+        hasDigit = false;
+      } else {
+        return null;
+      }
+    }
+    return total + section + current;
+  }
+
+  function parseZhNumber(str) {
+    if (!str) return null;
+    const parts = str.split("点");
+    if (parts.length > 2) return null;
+    const intVal = parseZhInteger(parts[0]);
+    if (intVal === null) return null;
+    if (parts.length === 1) return String(intVal);
+    const fracRaw = parts[1];
+    if (!fracRaw || !/^[零〇一二三四五六七八九]+$/.test(fracRaw)) return null;
+    let frac = "";
+    for (const ch of fracRaw) frac += String(ZH_DIGIT_MAP[ch]);
+    return cleanNumericString(String(intVal) + "." + frac);
+  }
+
+  function convertEnglishNumberWords(tokens) {
+    const out = [];
+    let i = 0;
+    const n = tokens.length;
+    while (i < n) {
+      const tok = tokens[i];
+      const low = tok.toLowerCase();
+      if ((low === "nineteen" || low === "twenty") && i + 1 < n && Object.prototype.hasOwnProperty.call(TENS_NUMS, tokens[i + 1].toLowerCase())) {
+        const century = Object.prototype.hasOwnProperty.call(SMALL_NUMS, low) ? SMALL_NUMS[low] : TENS_NUMS[low];
+        const tensVal = TENS_NUMS[tokens[i + 1].toLowerCase()];
+        if (i + 2 < n && Object.prototype.hasOwnProperty.call(SMALL_NUMS, tokens[i + 2].toLowerCase())) {
+          const uVal = SMALL_NUMS[tokens[i + 2].toLowerCase()];
+          if (uVal >= 1 && uVal <= 9) {
+            out.push(String(century * 100 + tensVal + uVal));
+            i += 3;
+            continue;
+          }
+        }
+        out.push(String(century * 100 + tensVal));
+        i += 2;
+        continue;
+      }
+
+      if (Object.prototype.hasOwnProperty.call(SMALL_NUMS, low) || Object.prototype.hasOwnProperty.call(TENS_NUMS, low)) {
+        let total = 0;
+        let current = 0;
+        let state = "start";
+        let j = i;
+        while (j < n) {
+          const w = tokens[j].toLowerCase();
+          if (Object.prototype.hasOwnProperty.call(SMALL_NUMS, w)) {
+            const v = SMALL_NUMS[w];
+            if (state === "start") {
+              current = v;
+              state = (v >= 1 && v <= 9) ? "unit" : "teen";
+              j += 1;
+            } else if (state === "tens" && v >= 1 && v <= 9) {
+              current += v;
+              state = "unit";
+              j += 1;
+            } else if (state === "hundred" || state === "thousand") {
+              current += v;
+              state = (v >= 1 && v <= 9) ? "unit" : "teen";
+              j += 1;
+            } else {
+              break;
+            }
+          } else if (Object.prototype.hasOwnProperty.call(TENS_NUMS, w)) {
+            const v = TENS_NUMS[w];
+            if (state === "start" || state === "hundred" || state === "thousand") {
+              current += v;
+              state = "tens";
+              j += 1;
+            } else {
+              break;
+            }
+          } else if (w === "hundred" && state === "unit" && current > 0) {
+            current *= 100;
+            state = "hundred";
+            j += 1;
+          } else if (w === "thousand" && (state === "unit" || state === "teen" || state === "tens" || state === "hundred") && current > 0) {
+            total += current * 1000;
+            current = 0;
+            state = "thousand";
+            j += 1;
+          } else if (w === "and" && (state === "hundred" || state === "thousand") && j + 1 < n &&
+              (Object.prototype.hasOwnProperty.call(SMALL_NUMS, tokens[j + 1].toLowerCase()) ||
+               Object.prototype.hasOwnProperty.call(TENS_NUMS, tokens[j + 1].toLowerCase()))) {
+            j += 1;
+          } else {
+            break;
+          }
+        }
+        out.push(String(total + current));
+        i = j;
+        continue;
+      }
+
+      out.push(tok);
+      i += 1;
+    }
+    return out;
+  }
+
+  function matchCase(source, targetLower) {
+    if (!source) return targetLower;
+    if (source === source.toUpperCase() && /[A-Z]/.test(source)) {
+      return targetLower.toUpperCase();
+    }
+    if (source[0] === source[0].toUpperCase() && source.slice(1) === source.slice(1).toLowerCase() && /[A-Z]/.test(source[0])) {
+      return targetLower[0].toUpperCase() + targetLower.slice(1);
+    }
+    return targetLower;
+  }
+
+  function normalizeText(text, opts) {
+    const o = Object.assign({
+      caseFold: false,
+      stripPunct: false,
+      cjkSpaceSplit: false,
+      numNorm: false,
+      abbrevNorm: false,
+      fillerStrip: false
+    }, opts || {});
+
+    let s = String(text === null || text === undefined ? "" : text);
+    if (!o.caseFold && !o.stripPunct && !o.cjkSpaceSplit && !o.numNorm && !o.abbrevNorm && !o.fillerStrip) {
+      return s.trim();
+    }
+
+    // 1. NFKC + case folding (always unify curly apostrophes when any rule runs)
+    s = s.replace(/[\u2018\u2019]/g, "'");
+    if (o.caseFold) {
+      s = s.normalize("NFKC").toLowerCase();
+    }
+
+    // 2. Contractions, title abbreviations & UK->US spelling (before punctuation stripping)
+    if (o.abbrevNorm) {
+      s = s.replace(/\b(mr|mrs|ms|dr|prof|st|vs)\./gi, function (m, base) {
+        const mapped = TITLE_ABBREV_MAP[base.toLowerCase()];
+        return o.caseFold ? mapped : matchCase(base, mapped);
+      });
+      s = s.replace(/\b[A-Za-z]+'[A-Za-z]+\b/g, function (m) {
+        const key = m.toLowerCase();
+        if (Object.prototype.hasOwnProperty.call(CONTRACTION_MAP, key)) {
+          const rep = CONTRACTION_MAP[key];
+          return o.caseFold ? rep : matchCase(m, rep);
+        }
+        return m;
+      });
+      s = s.replace(/\b[A-Za-z]+\b/g, function (m) {
+        const key = m.toLowerCase();
+        if (Object.prototype.hasOwnProperty.call(UK_TO_US_MAP, key)) {
+          const rep = UK_TO_US_MAP[key];
+          return o.caseFold ? rep : matchCase(m, rep);
+        }
+        return m;
+      });
+    }
+
+    // 3. Numbers, currencies, percentages & Chinese/English spoken numerals
+    if (o.numNorm) {
+      // Remove thousands commas inside digits: 1,200 -> 1200
+      s = s.replace(/(\d),(?=\d)/g, "$1");
+      // Currency symbols: $12.50 -> 12.5 dollars; ¥50 -> 50 yuan
+      s = s.replace(/\$\s*(\d+(?:\.\d+)?)/g, function (_m, num) {
+        return " " + cleanNumericString(num) + " dollars ";
+      });
+      s = s.replace(/[¥￥]\s*(\d+(?:\.\d+)?)/g, function (_m, num) {
+        return " " + cleanNumericString(num) + " yuan ";
+      });
+      // Percent symbol: 100% -> 100 percent
+      s = s.replace(/(\d+(?:\.\d+)?)\s*%/g, function (_m, num) {
+        return " " + cleanNumericString(num) + " percent ";
+      });
+      // Chinese percentage: 百分之百 -> 100 percent; 百分之十五 -> 15 percent
+      s = s.replace(/百分之([零〇一二两三四五六七八九十百千万亿点]+)/g, function (m, zh) {
+        const parsed = zh === "百" ? "100" : parseZhNumber(zh);
+        return parsed !== null ? (" " + parsed + " percent ") : m;
+      });
+      // Chinese currency: 十二点五美元 -> 12.5 dollars
+      s = s.replace(/([零〇一二两三四五六七八九十百千万亿点]+)\s*美元/g, function (m, zh) {
+        const parsed = parseZhNumber(zh);
+        return parsed !== null ? (" " + parsed + " dollars ") : m;
+      });
+      s = s.replace(/([零〇一二两三四五六七八九十百千万亿点]+)\s*(?:人民币|元|块)/g, function (m, zh) {
+        const parsed = parseZhNumber(zh);
+        return parsed !== null ? (" " + parsed + " yuan ") : m;
+      });
+      // Chinese 4-digit spoken year: 二零二六年 -> 2026年
+      s = s.replace(/([零〇一二三四五六七八九]{4})年/g, function (_m, zh) {
+        let out = "";
+        for (const ch of zh) out += String(ZH_DIGIT_MAP[ch]);
+        return out + "年";
+      });
+      // Chinese decimals: 十二点五 -> 12.5
+      s = s.replace(/([零〇一二两三四五六七八九十百千万]+)点([零〇一二三四五六七八九]+)/g, function (m, iPart, fPart) {
+        const parsed = parseZhNumber(iPart + "点" + fPart);
+        return parsed !== null ? parsed : m;
+      });
+      // Chinese integers before calendar/time/count units: 十二月 -> 12月, 二十五日 -> 25日
+      s = s.replace(/([零〇一二两三四五六七八九十百千万]+)(?=[年月日号时分秒天周岁层步倍])/g, function (m, zh) {
+        if (zh === "十" || zh === "一") {
+          const parsed = parseZhInteger(zh);
+          return parsed !== null ? String(parsed) : m;
+        }
+        const parsed = parseZhInteger(zh);
+        return parsed !== null ? String(parsed) : m;
+      });
+      // Normalize trailing zeros in standalone decimals: 12.50 -> 12.5
+      s = s.replace(/\b(\d+\.\d+)\b/g, function (_m, num) {
+        return cleanNumericString(num);
+      });
+      // Hyphenated English number words: thirty-five -> thirty five
+      s = s.replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)-(one|two|three|four|five|six|seven|eight|nine)\b/gi, "$1 $2");
+      // English spoken number phrases (aligned with text_normalization.py)
+      const chunks = s.split(/(\s+)/);
+      const wordIdxs = [];
+      const wordList = [];
+      for (let k = 0; k < chunks.length; k++) {
+        if (chunks[k] && !/^\s+$/.test(chunks[k])) {
+          wordIdxs.push(k);
+          wordList.push(chunks[k]);
+        }
+      }
+      if (wordList.length > 0) {
+        // Strip trailing punctuation temporarily only on pure English number words so "twenty six." works
+        const conv = [];
+        let idx = 0;
+        while (idx < wordList.length) {
+          const m = /^([A-Za-z]+)([^A-Za-z]*)$/.exec(wordList[idx]);
+          if (m && (Object.prototype.hasOwnProperty.call(SMALL_NUMS, m[1].toLowerCase()) ||
+                    Object.prototype.hasOwnProperty.call(TENS_NUMS, m[1].toLowerCase()))) {
+            // Collect contiguous English number-word run
+            const run = [];
+            let tailPunct = "";
+            let r = idx;
+            while (r < wordList.length) {
+              const mr = /^([A-Za-z]+)([^A-Za-z]*)$/.exec(wordList[r]);
+              if (!mr) break;
+              const wl = mr[1].toLowerCase();
+              const isNumWord = Object.prototype.hasOwnProperty.call(SMALL_NUMS, wl) ||
+                Object.prototype.hasOwnProperty.call(TENS_NUMS, wl) ||
+                wl === "hundred" || wl === "thousand" || wl === "and";
+              if (!isNumWord) break;
+              run.push(mr[1]);
+              if (mr[2]) {
+                tailPunct = mr[2];
+                r += 1;
+                break;
+              }
+              r += 1;
+            }
+            const parsedRun = convertEnglishNumberWords(run);
+            if (tailPunct && parsedRun.length > 0) {
+              parsedRun[parsedRun.length - 1] += tailPunct;
+            }
+            conv.push(parsedRun.join(" "));
+            idx = r;
+          } else {
+            conv.push(wordList[idx]);
+            idx += 1;
+          }
+        }
+        s = conv.join(" ");
+      }
+    }
+
+    // 4. Spoken fillers / disfluencies
+    if (o.fillerStrip) {
+      const zhFillerRe = /(^|[\s,，。！？!?、；;：:])(?:嗯+|呃+|额+|唉+|呐+|那个|就是说|然后呢)(?=$|[\s,，。！？!?、；;：:])/g;
+      let prev;
+      do {
+        prev = s;
+        s = s.replace(zhFillerRe, "$1");
+      } while (s !== prev);
+      s = s.replace(/\b(?:uh+|um+|erm+|hmm+|ah+)\b/gi, " ");
+    }
+
+    // 5. Punctuation & hyphen stripping (preserve decimal dots inside numbers like 12.5)
+    if (o.stripPunct) {
+      const DOT_PLACEHOLDER = "\uE000";
+      s = s.replace(/(\d)\.(\d)/g, "$1" + DOT_PLACEHOLDER + "$2");
+      s = s.replace(/[^\p{L}\p{N}\s\uE000]/gu, " ");
+      s = s.replace(/\uE000/g, ".");
+    }
+
+    // 6. CJK <-> Latin/Digit & Digit <-> Latin boundary spacing
+    if (o.cjkSpaceSplit) {
+      s = s.replace(/([\u4e00-\u9fff])([A-Za-z0-9])/g, "$1 $2");
+      s = s.replace(/([A-Za-z0-9])([\u4e00-\u9fff])/g, "$1 $2");
+      s = s.replace(/([A-Za-z])(\d)/g, "$1 $2");
+      s = s.replace(/(\d)([A-Za-z])/g, "$1 $2");
+    }
+
+    return s.replace(/\s+/g, " ").trim();
+  }
+
+  // Exact Tokenizers aligned with codes/chapters/ch14/core/text_normalization.py
+  function tokenizeWer(text) {
+    const s = String(text || "").trim();
+    return s ? s.split(/\s+/) : [];
+  }
+
+  function tokenizeCer(text) {
+    const s = String(text || "").replace(/\s+/g, "");
+    return Array.from(s);
+  }
+
+  function tokenizeMer(text, lowercaseLatin) {
+    let s = String(text || "").normalize("NFKC");
+    if (lowercaseLatin) s = s.toLowerCase();
+    const matches = s.match(/[\u4e00-\u9fff]|[A-Za-z0-9]+(?:\.[0-9]+)?(?:'[A-Za-z0-9]+)?/g);
+    return matches ? matches : [];
+  }
+
+  // Strict Python-parity tokenizeMer (for exact 1:1 Node<->Python verification on standard text)
+  function tokenizeMerStrict(text, lowercaseLatin) {
+    let s = String(text || "").normalize("NFKC");
+    if (lowercaseLatin) s = s.toLowerCase();
+    const matches = s.match(/[\u4e00-\u9fff]|[A-Za-z0-9]+(?:'[A-Za-z0-9]+)?/g);
+    return matches ? matches : [];
+  }
+
+  /**
+   * Exact Wagner-Fischer Levenshtein DP alignment.
+   * Deterministic tie-breaking: sub (1) <= del (2) <= ins (3), matching text_normalization.py.
+   */
+  function levenshteinAlign(refTokens, hypTokens, includeTable) {
+    const ref = Array.from(refTokens || []);
+    const hyp = Array.from(hypTokens || []);
+    const m = ref.length;
+    const n = hyp.length;
+    const stride = n + 1;
+    const dp = new Int32Array((m + 1) * stride);
+    const bp = new Uint8Array((m + 1) * stride); // 0=C, 1=S, 2=D, 3=I
+
+    for (let i = 1; i <= m; i++) {
+      dp[i * stride] = i;
+      bp[i * stride] = 2;
+    }
+    for (let j = 1; j <= n; j++) {
+      dp[j] = j;
+      bp[j] = 3;
+    }
+
+    for (let i = 1; i <= m; i++) {
+      const rTok = ref[i - 1];
+      const rowOff = i * stride;
+      const prevOff = (i - 1) * stride;
+      for (let j = 1; j <= n; j++) {
+        if (rTok === hyp[j - 1]) {
+          dp[rowOff + j] = dp[prevOff + j - 1];
+          bp[rowOff + j] = 0;
+        } else {
+          const cSub = dp[prevOff + j - 1] + 1;
+          const cDel = dp[prevOff + j] + 1;
+          const cIns = dp[rowOff + j - 1] + 1;
+          if (cSub <= cDel && cSub <= cIns) {
+            dp[rowOff + j] = cSub;
+            bp[rowOff + j] = 1;
+          } else if (cDel <= cIns) {
+            dp[rowOff + j] = cDel;
+            bp[rowOff + j] = 2;
+          } else {
+            dp[rowOff + j] = cIns;
+            bp[rowOff + j] = 3;
+          }
+        }
+      }
+    }
+
+    let i = m;
+    let j = n;
+    const ops = [];
+    const pathCoords = includeTable ? new Map() : null;
+    let nCorrect = 0;
+    let nSub = 0;
+    let nDel = 0;
+    let nIns = 0;
+
+    while (i > 0 || j > 0) {
+      const code = bp[i * stride + j];
+      if (pathCoords) pathCoords.set(i + "," + j, code);
+      if (code === 0) {
+        ops.push({ op: "C", ref: ref[i - 1], hyp: hyp[j - 1] });
+        nCorrect += 1;
+        i -= 1;
+        j -= 1;
+      } else if (code === 1) {
+        ops.push({ op: "S", ref: ref[i - 1], hyp: hyp[j - 1] });
+        nSub += 1;
+        i -= 1;
+        j -= 1;
+      } else if (code === 2) {
+        ops.push({ op: "D", ref: ref[i - 1], hyp: "" });
+        nDel += 1;
+        i -= 1;
+      } else {
+        ops.push({ op: "I", ref: "", hyp: hyp[j - 1] });
+        nIns += 1;
+        j -= 1;
+      }
+    }
+    if (pathCoords) pathCoords.set("0,0", 0);
+    ops.reverse();
+
+    const editDistance = nSub + nDel + nIns;
+    const isUnbounded = (m === 0 && editDistance > 0);
+    const errorRate = m === 0 ? (editDistance === 0 ? 0.0 : null) : (editDistance / m);
+
+    const result = {
+      n_ref: m,
+      n_hyp: n,
+      n_correct: nCorrect,
+      n_sub: nSub,
+      n_del: nDel,
+      n_ins: nIns,
+      edit_distance: editDistance,
+      error_rate: errorRate,
+      unbounded: isUnbounded,
+      ops: ops
+    };
+
+    if (includeTable) {
+      result.ref_tokens = ref;
+      result.hyp_tokens = hyp;
+      result.dp = dp;
+      result.stride = stride;
+      result.pathCoords = pathCoords;
+    }
+    return result;
+  }
+
+  function evaluatePair(refRaw, hypRaw, normOpts, asymmetricTrap, includeTableFor) {
+    const rNorm = asymmetricTrap ? String(refRaw || "").trim() : normalizeText(refRaw, normOpts);
+    const hNorm = normalizeText(hypRaw, normOpts);
+
+    const wer = levenshteinAlign(tokenizeWer(rNorm), tokenizeWer(hNorm), includeTableFor === "wer");
+    const cer = levenshteinAlign(tokenizeCer(rNorm), tokenizeCer(hNorm), includeTableFor === "cer");
+    // Respect user's caseFold switch inside MER so turning caseFold off exposes uppercase/lowercase diffs
+    const mer = levenshteinAlign(tokenizeMer(rNorm, false), tokenizeMer(hNorm, false), includeTableFor === "mer");
+
+    return {
+      ref_norm: rNorm,
+      hyp_norm: hNorm,
+      wer: wer,
+      cer: cer,
+      mer: mer
+    };
+  }
+
+  return {
+    normalizeText: normalizeText,
+    tokenizeWer: tokenizeWer,
+    tokenizeCer: tokenizeCer,
+    tokenizeMer: tokenizeMer,
+    tokenizeMerStrict: tokenizeMerStrict,
+    levenshteinAlign: levenshteinAlign,
+    evaluatePair: evaluatePair
+  };
+})();
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  function escHtml(s) {
+    if (window.LabCore && typeof window.LabCore.escHtml === "function") {
+      return window.LabCore.escHtml(s);
+    }
+    return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function (c) {
+      return c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === '"' ? "&quot;" : "&#39;";
+    });
+  }
+
+  const PRESETS = {
+    codeSwitch: {
+      ref: "我今天用 GPT-4o 跑了 100% 的 ASR 测试",
+      hyp: "我今天用gpt 4 o跑了百分之百的asr测试",
+      noteZh: "全句语义 100% 一致，但因中英无空格粘连、连字符、大小写与“100% vs 百分之百”格式分歧，原始空格分词 WER 竟高达 100.00%。",
+      noteEn: "Semantically identical, yet CJK-Latin gluing, hyphenation, casing, and '100% vs 百分之百' inflate raw whitespace WER to 100.00%."
+    },
+    numCurrency: {
+      ref: "2026年12月25日支付$12.50，飞往Boston。",
+      hyp: "二零二六年十二月二十五日支付十二点五美元，飞往Austin。",
+      noteZh: "全句只有末尾地名 Boston → Austin 这 1 处真错；开启数字、货币与切分归一化后，格式噪声清零，唯一真错立即现形（提醒：金融金额场景上线前仍须单独验收 ITN）。",
+      noteEn: "Only one real error exists (Boston → Austin). Enabling numeral/currency normalization strips format noise and isolates that single substitution."
+    },
+    ukUsAbbrev: {
+      ref: "We don't think Mr. Smith likes this colour.",
+      hyp: "We do not think mister smith likes this color.",
+      noteZh: "包含缩略词（don't）、称谓缩写（Mr.）、大小写与英美拼写（colour vs color）四类纯格式差异，原始 WER 达 62.50%。",
+      noteEn: "Combines contraction (don't), title (Mr.), casing, and UK/US spelling (colour vs color), inflating raw WER to 62.50%."
+    },
+    punctFiller: {
+      ref: "嗯，那个，其实挺好的。",
+      hyp: "其实挺好的",
+      noteZh: "口语识别常做顺滑删除（去掉犹豫口癖“嗯、那个”与标点）。全关时 WER=100.00%、CER=54.55%、MER=37.50%，拨开标点与口癖开关后三项同步归零。",
+      noteEn: "Disfluency smoothing drops fillers ('嗯', '那个') and punctuation. Raw WER is 100.00% and CER is 54.55%; toggling punctuation + filler stripping drops all to 0.00%."
+    }
+  };
+
+  const I18N = {
+    zh: {
+      backHome: "← 中文课程站",
+      backCh15: "返回第 15 章 · 评测红线与选型 →",
+      themeLight: "浅色模式",
+      themeDark: "暗黑模式",
+      langBtn: "English",
+      tierBadge: "[Tier A · 真实 Levenshtein DP 对齐核]",
+      chBadge: "Sim-12 · 第 15 章 §15.3 评测红线微模拟器",
+      title: "为什么同一段录音，不同论文能报出差一倍的 WER？",
+      subtitle: "拨动下方 6 枚文本归一化开关，或直接编辑参考文本与模型转写，用真实 Levenshtein 动态规划对齐引擎实时拆解 WER、CER 与中英混合 MER 的误差来源，一眼看穿榜单“格式刷分”与“单边归一化”陷阱。",
+      guideTitle: "30 秒上手：分清“真听错”与“格式口径差”",
+      g1h: "1. 先点一条翻车预设",
+      g1p: "默认预设是一句中英混说：录音本身一字没听错，但全关归一化时空格分词 WER 高达 100.00%。",
+      g2h: "2. 逐个拨动 6 枚开关",
+      g2p: "依次打开大小写、标点、中英切分与数字读法，观察误差如何从 100% 跌至 0%，再切预设 2 看真错如何现形。",
+      g3h: "3. 触发单边归一化反例",
+      g3p: "勾选底部红色陷阱开关（只处理模型输出、漏处理参考真值），看正确转写为何凭空炸出几十个百分点的幽灵错误。",
+      secInputH: "01 / 选择典型翻车预设，或直接输入任意中英文对照",
+      resetBtn: "一键复位",
+      presetLabel: "翻车预设：",
+      p1: "1. 中英混说经典陷阱",
+      p2: "2. 数字与货币格式陷阱",
+      p3: "3. 英美拼写与缩写陷阱",
+      p4: "4. 标点/口癖/顺滑删除",
+      refLbl: "参考文本（Reference · 人工真值）",
+      hypLbl: "模型转写（Hypothesis · ASR 输出）",
+      normPreviewTag: "归一化后：",
+      secNormH: "02 / 六枚独立文本归一化开关（实时重算，满足幂等性）",
+      allOffBtn: "全部关闭（原始严判）",
+      allOnBtn: "全部开启（激进归一化）",
+      swCaseName: "1. 大小写折叠",
+      swCaseEx: "NFKC 全半角 + GPT-4o → gpt-4o",
+      swPunctName: "2. 标点与连字符剥离",
+      swPunctEx: "剥离中英文标点与 -（保留 12.5 小数点）",
+      swSplitName: "3. 中英与字母数字切分",
+      swSplitEx: "我今天用gpt4o → 我今天用 gpt 4 o",
+      swNumName: "4. 数字与货币读法统一",
+      swNumEx: "100% ↔ 百分之百 · $12.50 ↔ 十二点五美元",
+      swAbbrevName: "5. 缩写展开与英美拼写",
+      swAbbrevEx: "don't → do not · colour → color · Mr. → mister",
+      swFillerName: "6. 口癖与语气词剥离",
+      swFillerEx: "嗯 / 呃 / 那个 / uh / um → ∅",
+      trapLabel: "关键反例（陷阱 #4）：单边归一化（仅归一化模型转写 Hyp，参考真值 Ref 保持原样）",
+      trapHint: "模拟榜单脚本只处理模型输出却漏掉真值的经典事故",
+      secMetricsH: "03 / 实时误差读数与“归一化前 vs 归一化后”暴跌对比",
+      mWerTitle: "WER · 词错率",
+      mWerTag: "空格分词",
+      mCerTitle: "CER · 字错率",
+      mCerTag: "去空白逐字符",
+      mMerTitle: "MER · 混合错误率",
+      mMerTag: "中英混说推荐",
+      chartTitle: "线性比例对比：归一化前（原始严格） vs 当前归一化设置",
+      legBefore: "归一化前（全部关闭）",
+      legAfter: "当前归一化后",
+      secDiffH: "04 / 真实 Levenshtein 动态规划逐词对齐视图",
+      tabMer: "MER 混合粒度",
+      tabWer: "WER 空格词",
+      tabCer: "CER 逐字符",
+      legC: "匹配 C",
+      legS: "替换 S（真值 → 转写）",
+      legD: "删除 D（真值漏识）",
+      legI: "插入 I（转写多吐）",
+      rawDiffSummary: "展开对照：未归一化（全部关闭）时的原始对齐路径",
+      dpMatrixSummary: "展开透明内核：查看当前粒度的 Levenshtein DP 代价表 D(i, j) 与最优回溯路径",
+      footNote: "口径说明：本模拟器核心算法与教材 codes/chapters/ch14/core/text_normalization.py 保持一致（Wagner-Fischer 最小编辑距离 DP，确定性平局回溯优先级 S ≤ D ≤ I，严格满足守恒律 N_C + N_S + N_D = N）。离线纯前端运行，零外部依赖。",
+      emptyStr: "（空）",
+      charUnit: "字",
+      tokUnit: "词",
+      unboundedFmt: "无界（空参考 +{ins} 插入）",
+      rawPrefix: "归一化前：",
+      opC: "匹配 C",
+      opS: "替换 S",
+      opD: "删除 D",
+      opI: "插入 I",
+      emptyDiff: "参考与转写均为空（0 编辑距离，误差率 0.00%）。",
+      dpNoteFull: "完整展示 {m} × {n} 动态规划表；彩色单元格为回溯最优对齐路径。",
+      dpNoteClip: "当前序列较长（{m} × {n}），此处仅预览左上角 {cm} × {cn} 子表以保持版面清晰；上方指标与逐词 Diff 仍为全量精确计算。"
+    },
+    en: {
+      backHome: "← English Site",
+      backCh15: "Back to Ch 15 · Evaluation Red Lines →",
+      themeLight: "Light Mode",
+      themeDark: "Dark Mode",
+      langBtn: "中文",
+      tierBadge: "[Tier A · Exact Levenshtein DP Alignment Kernel]",
+      chBadge: "Sim-12 · Ch 15 §15.3 Evaluation Red Lines Micro-Sim",
+      title: "Why Can Two Papers Report 2× Different WER on the Same Recording?",
+      subtitle: "Toggle the 6 text normalizer switches below or edit Reference/Hypothesis freely. Our exact Wagner-Fischer Levenshtein DP kernel decomposes WER, CER, and bilingual MER in real time—exposing leaderboard formatting inflation and one-sided normalizer bugs.",
+      guideTitle: "30-Second Walkthrough: Separate True ASR Errors from Format Drift",
+      g1h: "1. Pick a Failure Preset",
+      g1p: "The default code-switching sentence has zero semantic errors, yet raw whitespace WER hits 100.00% when all switches are off.",
+      g2h: "2. Toggle the 6 Normalizers",
+      g2p: "Enable casing, punctuation, CJK-Latin splitting, and numerals to watch WER drop from 100% to 0%, then try Preset 2 to isolate a real error.",
+      g3h: "3. Trigger One-Sided Trap",
+      g3p: "Turn on the red asymmetric switch (normalize Hyp only, leave Ref raw) to see phantom errors explode on clean transcripts.",
+      secInputH: "01 / Choose a Classic Trap Preset or Edit Texts Live",
+      resetBtn: "Reset",
+      presetLabel: "Presets:",
+      p1: "1. CJK-EN Code-Switching",
+      p2: "2. Numbers & Currency",
+      p3: "3. UK/US & Contractions",
+      p4: "4. Punctuation & Fillers",
+      refLbl: "Reference (Ground Truth)",
+      hypLbl: "Hypothesis (ASR Output)",
+      normPreviewTag: "Normalized: ",
+      secNormH: "02 / Six Independent Text Normalizer Switches (Idempotent)",
+      allOffBtn: "All Off (Raw Strict)",
+      allOnBtn: "All On (Aggressive)",
+      swCaseName: "1. Case Folding",
+      swCaseEx: "NFKC + GPT-4o → gpt-4o",
+      swPunctName: "2. Strip Punctuation & Hyphens",
+      swPunctEx: "Strip CJK/ASCII punct & - (keep 12.5 dot)",
+      swSplitName: "3. CJK & Alphanumeric Split",
+      swSplitEx: "我今天用gpt4o → 我今天用 gpt 4 o",
+      swNumName: "4. Spoken Numerals & Currency",
+      swNumEx: "100% ↔ 百分之百 · $12.50 ↔ 十二点五美元",
+      swAbbrevName: "5. Contractions & UK/US",
+      swAbbrevEx: "don't → do not · colour → color · Mr. → mister",
+      swFillerName: "6. Strip Fillers / Disfluencies",
+      swFillerEx: "嗯 / 呃 / 那个 / uh / um → ∅",
+      trapLabel: "Key Counterexample (Trap #4): Asymmetric Normalization (Normalize Hyp Only, Leave Ref Raw)",
+      trapHint: "Reproduces the leaderboard bug of forgetting to normalize ground-truth references",
+      secMetricsH: "03 / Live Error Rates & Before-vs-After Linear Comparison",
+      mWerTitle: "WER · Word Error Rate",
+      mWerTag: "Whitespace",
+      mCerTitle: "CER · Char Error Rate",
+      mCerTag: "Non-space chars",
+      mMerTitle: "MER · Mixed Error Rate",
+      mMerTag: "Best for CJK-EN",
+      chartTitle: "Linear-Scale Comparison: Raw Strict (All Off) vs Current Normalizer",
+      legBefore: "Before (All Off)",
+      legAfter: "After (Current)",
+      secDiffH: "04 / Exact Levenshtein DP Token Alignment Diff",
+      tabMer: "MER Mixed",
+      tabWer: "WER Words",
+      tabCer: "CER Chars",
+      legC: "Correct C",
+      legS: "Substitution S (Ref → Hyp)",
+      legD: "Deletion D (Missed Ref)",
+      legI: "Insertion I (Extra Hyp)",
+      rawDiffSummary: "Compare: Raw Unnormalized Alignment (All Switches Off)",
+      dpMatrixSummary: "Inspect Kernel: Exact Levenshtein DP Table D(i, j) & Optimal Backtrack Path",
+      footNote: "Parity note: Exact Wagner-Fischer DP kernel aligned with codes/chapters/ch14/core/text_normalization.py (deterministic tie-break S ≤ D ≤ I, invariant N_C + N_S + N_D = N). Zero CDN, runs fully offline.",
+      emptyStr: "(empty)",
+      charUnit: "chars",
+      tokUnit: "words",
+      unboundedFmt: "Unbounded (+{ins} ins on empty ref)",
+      rawPrefix: "Raw: ",
+      opC: "OK C",
+      opS: "SUB S",
+      opD: "DEL D",
+      opI: "INS I",
+      emptyDiff: "Both Reference and Hypothesis are empty (0 edits, 0.00% error).",
+      dpNoteFull: "Full {m} × {n} DP matrix; highlighted cells trace the optimal backtrack path.",
+      dpNoteClip: "Long sequence ({m} × {n}); showing top-left {cm} × {cn} preview. All metrics & diffs above remain 100% exact."
+    }
+  };
+
+  const SWITCH_KEYS = ["caseFold", "stripPunct", "cjkSpaceSplit", "numNorm", "abbrevNorm", "fillerStrip"];
+
+  const state = {
+    lang: (new URLSearchParams(window.location.search).get("lang") || "").toLowerCase().startsWith("en") ? "en" : "zh",
+    preset: "codeSwitch",
+    grain: "mer",
+    asymmetric: false,
+    switches: {
+      caseFold: false,
+      stripPunct: false,
+      cjkSpaceSplit: false,
+      numNorm: false,
+      abbrevNorm: false,
+      fillerStrip: false
+    }
+  };
+
+  const $ = function (id) { return document.getElementById(id); };
+
+  function t(key) {
+    return (I18N[state.lang] && I18N[state.lang][key]) || I18N.zh[key] || key;
+  }
+
+  function applyThemeUI() {
+    const isDark = document.documentElement.dataset.theme === "dark";
+    const btn = $("themeBtn");
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(isDark));
+      btn.textContent = isDark ? t("themeLight") : t("themeDark");
+    }
+  }
+
+  function setTheme(nextTheme, persist) {
+    const val = nextTheme === "dark" ? "dark" : "light";
+    document.documentElement.dataset.theme = val;
+    if (persist) {
+      try { localStorage.setItem("omni_tutorial_theme", val); } catch (_e) {}
+    }
+    applyThemeUI();
+  }
+
+  function applyLang() {
+    const isEn = state.lang === "en";
+    document.documentElement.lang = isEn ? "en" : "zh-CN";
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      const k = el.getAttribute("data-i18n");
+      if (k && Object.prototype.hasOwnProperty.call(I18N[state.lang], k)) {
+        el.textContent = I18N[state.lang][k];
+      }
+    });
+    const siteRoot = isEn ? "../../../site_en/" : "../../../site/";
+    document.querySelectorAll("a[data-site-page]").forEach(function (a) {
+      a.setAttribute("href", siteRoot + a.getAttribute("data-site-page"));
+    });
+    const lb = $("langBtn");
+    if (lb) {
+      lb.textContent = t("langBtn");
+      lb.setAttribute("lang", isEn ? "zh-CN" : "en");
+    }
+    applyThemeUI();
+  }
+
+  function fmtPct(res) {
+    if (res.unbounded) {
+      return t("unboundedFmt").replace("{ins}", String(res.n_ins));
+    }
+    return (res.error_rate * 100).toFixed(2) + "%";
+  }
+
+  function renderMetricCard(prefix, curRes, rawRes) {
+    const valEl = $("out" + prefix);
+    const deltaEl = $("delta" + prefix);
+    const rawEl = $("raw" + prefix);
+    const cntEl = $("cnt" + prefix);
+
+    valEl.textContent = fmtPct(curRes);
+    valEl.classList.toggle("is-unbounded", Boolean(curRes.unbounded));
+
+    rawEl.textContent = t("rawPrefix") + fmtPct(rawRes) + " (" + rawRes.edit_distance + "/" + rawRes.n_ref + ")";
+
+    if (curRes.unbounded || rawRes.unbounded) {
+      deltaEl.className = "kpi-delta is-rise";
+      deltaEl.textContent = curRes.unbounded
+        ? (state.lang === "en" ? "Empty Ref Hallucination" : "空参考幻觉")
+        : (state.lang === "en" ? "Recovered from Empty Ref" : "脱离空参考边界");
+    } else {
+      const diffPp = (curRes.error_rate - rawRes.error_rate) * 100;
+      if (Math.abs(diffPp) < 0.005) {
+        deltaEl.className = "kpi-delta is-flat";
+        deltaEl.textContent = "0.00 pp";
+      } else if (diffPp < 0) {
+        deltaEl.className = "kpi-delta is-drop";
+        deltaEl.textContent = diffPp.toFixed(2) + " pp";
+      } else {
+        deltaEl.className = "kpi-delta is-rise";
+        deltaEl.textContent = "+" + diffPp.toFixed(2) + " pp";
+      }
+    }
+
+    cntEl.innerHTML =
+      '<span class="cnt-pill cnt-s">S=' + curRes.n_sub + '</span>' +
+      '<span class="cnt-pill cnt-d">D=' + curRes.n_del + '</span>' +
+      '<span class="cnt-pill cnt-i">I=' + curRes.n_ins + '</span>' +
+      '<span class="cnt-pill cnt-c">C=' + curRes.n_correct + '</span>' +
+      '<span class="cnt-pill">N=' + curRes.n_ref + '</span>';
+  }
+
+  function renderCompareSvg(curEval, rawEval) {
+    const svg = $("compareSvg");
+    const rows = [
+      { label: "WER", raw: rawEval.wer, cur: curEval.wer },
+      { label: "CER", raw: rawEval.cer, cur: curEval.cer },
+      { label: "MER", raw: rawEval.mer, cur: curEval.mer }
+    ];
+
+    let maxPct = 100;
+    rows.forEach(function (r) {
+      if (!r.raw.unbounded && r.raw.error_rate * 100 > maxPct) maxPct = r.raw.error_rate * 100;
+      if (!r.cur.unbounded && r.cur.error_rate * 100 > maxPct) maxPct = r.cur.error_rate * 100;
+    });
+    const scaleMax = Math.ceil(maxPct / 20) * 20;
+
+    const leftPad = 62;
+    const rightPad = 166;
+    const barMaxW = 860 - leftPad - rightPad; // 632 px linear span
+    const topPad = 18;
+    const rowStep = 48;
+
+    const ticks = [0, scaleMax * 0.25, scaleMax * 0.5, scaleMax * 0.75, scaleMax];
+    let out = "";
+
+    // Grid lines & top axis labels
+    ticks.forEach(function (tk) {
+      const x = leftPad + (tk / scaleMax) * barMaxW;
+      out += '<line x1="' + x.toFixed(1) + '" y1="' + (topPad + 2) + '" x2="' + x.toFixed(1) + '" y2="156" stroke="var(--line)" stroke-width="1" stroke-dasharray="3,3" />';
+      out += '<text x="' + x.toFixed(1) + '" y="13" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--ink-3)">' + Math.round(tk) + '%</text>';
+    });
+
+    if (scaleMax > 100) {
+      const x100 = leftPad + (100 / scaleMax) * barMaxW;
+      out += '<line x1="' + x100.toFixed(1) + '" y1="' + (topPad + 2) + '" x2="' + x100.toFixed(1) + '" y2="156" stroke="var(--amber)" stroke-width="1.4" stroke-dasharray="4,2" />';
+    }
+
+    rows.forEach(function (r, idx) {
+      const y0 = topPad + 10 + idx * rowStep;
+      const rawPct = r.raw.unbounded ? scaleMax : (r.raw.error_rate * 100);
+      const curPct = r.cur.unbounded ? scaleMax : (r.cur.error_rate * 100);
+      const rawW = Math.max(0, Math.min(barMaxW, (rawPct / scaleMax) * barMaxW));
+      const curW = Math.max(0, Math.min(barMaxW, (curPct / scaleMax) * barMaxW));
+
+      out += '<text x="' + (leftPad - 10) + '" y="' + (y0 + 21) + '" text-anchor="end" font-size="13" font-weight="700" font-family="var(--font-mono)" fill="var(--ink)">' + escHtml(r.label) + '</text>';
+
+      // Track backgrounds
+      out += '<rect x="' + leftPad + '" y="' + y0 + '" width="' + barMaxW + '" height="14" rx="3" fill="var(--bg-stone)" />';
+      out += '<rect x="' + leftPad + '" y="' + (y0 + 18) + '" width="' + barMaxW + '" height="14" rx="3" fill="var(--bg-stone)" />';
+
+      // Before bar (vermilion)
+      if (rawW > 0) {
+        out += '<rect x="' + leftPad + '" y="' + y0 + '" width="' + rawW.toFixed(1) + '" height="14" rx="3" fill="var(--vermilion)" opacity="0.86" />';
+      }
+      // After bar (teal or vermilion if worse)
+      const afterFill = (r.cur.unbounded || (!r.raw.unbounded && curPct > rawPct + 0.01)) ? "var(--vermilion)" : "var(--teal)";
+      if (curW > 0) {
+        out += '<rect x="' + leftPad + '" y="' + (y0 + 18) + '" width="' + curW.toFixed(1) + '" height="14" rx="3" fill="' + afterFill + '" />';
+      }
+
+      const rawLabel = r.raw.unbounded ? ("+" + r.raw.n_ins + " I") : (rawPct.toFixed(2) + "%");
+      const curLabel = r.cur.unbounded ? ("+" + r.cur.n_ins + " I") : (curPct.toFixed(2) + "%");
+      const deltaStr = (!r.raw.unbounded && !r.cur.unbounded)
+        ? ((curPct - rawPct <= -0.005 ? "" : (curPct - rawPct >= 0.005 ? "+" : "")) + (curPct - rawPct).toFixed(1) + "pp")
+        : "";
+
+      out += '<text x="' + (leftPad + barMaxW + 8) + '" y="' + (y0 + 11) + '" font-size="11.5" font-family="var(--font-mono)" fill="var(--ink-3)">' + escHtml(rawLabel) + '</text>';
+      out += '<text x="' + (leftPad + barMaxW + 8) + '" y="' + (y0 + 29) + '" font-size="11.5" font-weight="700" font-family="var(--font-mono)" fill="' + afterFill + '">' + escHtml(curLabel + (deltaStr ? " (" + deltaStr + ")" : "")) + '</text>';
+    });
+
+    svg.innerHTML = out;
+  }
+
+  function renderDiffTokens(containerEl, alignRes) {
+    if (!alignRes.ops || alignRes.ops.length === 0) {
+      containerEl.innerHTML = '<span class="tok-empty-msg">' + escHtml(t("emptyDiff")) + '</span>';
+      return;
+    }
+    const htmlParts = [];
+    for (let k = 0; k < alignRes.ops.length; k++) {
+      const item = alignRes.ops[k];
+      if (item.op === "C") {
+        htmlParts.push(
+          '<span class="tok-chip tok-c"><span class="tok-op">' + escHtml(t("opC")) + '</span><span>' + escHtml(item.ref) + '</span></span>'
+        );
+      } else if (item.op === "S") {
+        htmlParts.push(
+          '<span class="tok-chip tok-s"><span class="tok-op">' + escHtml(t("opS")) + '</span><span><span class="tok-ref-del">' +
+          escHtml(item.ref) + '</span><span class="tok-arrow">→</span><strong>' + escHtml(item.hyp) + '</strong></span></span>'
+        );
+      } else if (item.op === "D") {
+        htmlParts.push(
+          '<span class="tok-chip tok-d"><span class="tok-op">' + escHtml(t("opD")) + '</span><span><span class="tok-ref-del">' +
+          escHtml(item.ref) + '</span><span class="tok-arrow">→</span>∅</span></span>'
+        );
+      } else {
+        htmlParts.push(
+          '<span class="tok-chip tok-i"><span class="tok-op">' + escHtml(t("opI")) + '</span><span>+<strong>' + escHtml(item.hyp) + '</strong></span></span>'
+        );
+      }
+    }
+    containerEl.innerHTML = htmlParts.join("");
+  }
+
+  function renderDpMatrix(alignRes) {
+    const noteEl = $("dpMatrixNote");
+    const wrapEl = $("dpMatrixWrap");
+    if (!alignRes || !alignRes.dp) {
+      wrapEl.innerHTML = "";
+      return;
+    }
+    const maxDim = 14;
+    const m = alignRes.n_ref;
+    const n = alignRes.n_hyp;
+    const cm = Math.min(m, maxDim);
+    const cn = Math.min(n, maxDim);
+
+    if (m > maxDim || n > maxDim) {
+      noteEl.textContent = t("dpNoteClip")
+        .replace("{m}", String(m)).replace("{n}", String(n))
+        .replace("{cm}", String(cm)).replace("{cn}", String(cn));
+    } else {
+      noteEl.textContent = t("dpNoteFull").replace("{m}", String(m)).replace("{n}", String(n));
+    }
+
+    const codeCls = ["dp-path-c", "dp-path-s", "dp-path-d", "dp-path-i"];
+    let html = '<table class="dp-table"><thead><tr><th>D(i,j)</th><th>∅</th>';
+    for (let j = 1; j <= cn; j++) {
+      html += '<th>' + escHtml(alignRes.hyp_tokens[j - 1]) + '</th>';
+    }
+    html += '</tr></thead><tbody>';
+
+    for (let i = 0; i <= cm; i++) {
+      const rowLabel = i === 0 ? "∅" : alignRes.ref_tokens[i - 1];
+      html += '<tr><th>' + escHtml(rowLabel) + '</th>';
+      for (let j = 0; j <= cn; j++) {
+        const val = alignRes.dp[i * alignRes.stride + j];
+        const key = i + "," + j;
+        const pCode = alignRes.pathCoords.has(key) ? alignRes.pathCoords.get(key) : -1;
+        const clsAttr = pCode >= 0 ? (' class="' + codeCls[pCode] + '"') : "";
+        html += '<td' + clsAttr + '>' + val + '</td>';
+      }
+      html += '</tr>';
+    }
+    html += '</tbody></table>';
+    wrapEl.innerHTML = html;
+  }
+
+  function renderDiagnosis(curEval, rawEval, activeCount) {
+    const box = $("diagBox");
+    const isEn = state.lang === "en";
+
+    if (curEval.wer.unbounded || curEval.cer.unbounded || curEval.mer.unbounded) {
+      box.className = "diag-box is-alert";
+      box.textContent = isEn
+        ? "Empty-reference boundary triggered: Reference has 0 tokens while Hypothesis emitted " + curEval.mer.n_ins +
+          " tokens. Edit distance divided by N=0 is mathematically unbounded (never report 0% on hallucinated silence—inspect total insertions N_I)."
+        : "触发空参考安全边界：参考文本长度为 0，而模型输出了 " + curEval.mer.n_ins +
+          " 个多余单元。编辑距离除以 N=0 在数学上无界（静音段循环幻觉绝不可写成 0%），请核对插入计数 I 并结合语料级微平均与中位数共同评估。";
+      return;
+    }
+
+    if (state.asymmetric && activeCount > 0) {
+      const deltaWerPp = (curEval.wer.error_rate - rawEval.wer.error_rate) * 100;
+      box.className = "diag-box is-alert";
+      box.textContent = isEn
+        ? "One-sided normalizer trap active (Ch 15 §15.3.2 Trap #4): Hypothesis was normalized with " + activeCount +
+          " rule(s) while Reference stayed raw. WER shifted by " + (deltaWerPp >= 0 ? "+" : "") + deltaWerPp.toFixed(2) +
+          " pp (to " + (curEval.wer.error_rate * 100).toFixed(2) + "%). Always run the exact same normalizer script on both sides."
+        : "单边归一化陷阱已触发（对应第 15 章 §15.3.2 陷阱 #4）：仅对模型转写应用了 " + activeCount +
+          " 项规则，参考真值保持原样，导致 WER 相对原始口径变化 " + (deltaWerPp >= 0 ? "+" : "") + deltaWerPp.toFixed(2) +
+          " pp（当前 " + (curEval.wer.error_rate * 100).toFixed(2) + "%）。工程评测铁律：参考与假设必须双边锁定同一脚本与版本。";
+      return;
+    }
+
+    const werDrop = (rawEval.wer.error_rate - curEval.wer.error_rate) * 100;
+    const merDrop = (rawEval.mer.error_rate - curEval.mer.error_rate) * 100;
+    const presetInfo = PRESETS[state.preset];
+
+    if (werDrop >= 10 || merDrop >= 10) {
+      box.className = "diag-box is-warn";
+      box.textContent = isEn
+        ? "Leaderboard red-line alert: Without changing a single word of the audio, turning on " + activeCount +
+          " normalizer switch(es) cut WER by " + werDrop.toFixed(2) + " pp (" + (rawEval.wer.error_rate * 100).toFixed(2) +
+          "% → " + (curEval.wer.error_rate * 100).toFixed(2) + "%) and MER by " + merDrop.toFixed(2) +
+          " pp. Always disclose both raw and normalized scores plus exact normalizer version."
+        : "榜单刷分红线警示：录音与识别结果一字未改，仅拨开 " + activeCount +
+          " 枚归一化开关，WER 就骤降 " + werDrop.toFixed(2) + " pp（" + (rawEval.wer.error_rate * 100).toFixed(2) +
+          "% → " + (curEval.wer.error_rate * 100).toFixed(2) + "%），MER 下降 " + merDrop.toFixed(2) +
+          " pp。任何正式论文与上线评审都须同时披露原始与归一化双读数，并注明是否掩盖了金额、日期等 ITN 格式错误。";
+      return;
+    }
+
+    box.className = "diag-box";
+    if (activeCount === 0 && presetInfo) {
+      box.textContent = (isEn ? presetInfo.noteEn : presetInfo.noteZh) +
+        (isEn ? " Toggle the switches above to watch format noise collapse." : " 试着逐个拨开上方开关，观察格式噪音如何逐项剥离。");
+    } else if (curEval.mer.edit_distance === 0 && curEval.wer.edit_distance === 0) {
+      box.textContent = isEn
+        ? "Zero edits across WER, CER, and MER under current settings. Check whether any critical ITN formatting (currency, dates, punctuation) was hidden by aggressive normalization."
+        : "当前归一化设置下 WER / CER / MER 均已归零（0 次编辑）。如果业务关心数字格式、货币符号或断句标点，请勿只看归一化后的 0% 放行。";
+    } else {
+      box.textContent = isEn
+        ? "Current alignment isolates " + curEval.mer.edit_distance + " edit(s) in MER (S=" + curEval.mer.n_sub +
+          ", D=" + curEval.mer.n_del + ", I=" + curEval.mer.n_ins + " over N=" + curEval.mer.n_ref +
+          "). Note how WER can exceed 100% only when insertions I exceed correct matches C."
+        : "当前设置下 MER 精确分离出 " + curEval.mer.edit_distance + " 处差异（S=" + curEval.mer.n_sub +
+          ", D=" + curEval.mer.n_del + ", I=" + curEval.mer.n_ins + "，参考长 N=" + curEval.mer.n_ref +
+          "）。根据守恒律 N_C + N_S + N_D = N，仅当插入数 I 超过匹配数 C 时错误率才会突破 100%。";
+    }
+  }
+
+  function postEmbedHeight() {
+    if (window.LabCore && typeof window.LabCore.schedulePostHeight === "function") {
+      window.LabCore.schedulePostHeight();
+      return;
+    }
+    if (!document.documentElement.classList.contains("embed-mode") && !document.documentElement.classList.contains("lab-embed")) return;
+    try {
+      const h = Math.ceil(document.documentElement.scrollHeight);
+      window.parent.postMessage({ type: "omni-lab-height", labId: "sim12", height: h }, "*");
+    } catch (_e) {}
+  }
+
+  function syncSwitchStyles() {
+    SWITCH_KEYS.forEach(function (k) {
+      const cb = $("sw_" + k);
+      const wrap = document.querySelector('[data-switch-wrap="' + k + '"]');
+      if (cb) cb.checked = Boolean(state.switches[k]);
+      if (wrap) wrap.classList.toggle("is-on", Boolean(state.switches[k]));
+    });
+    const asym = $("sw_asymmetric");
+    if (asym) asym.checked = Boolean(state.asymmetric);
+  }
+
+  function update() {
+    syncSwitchStyles();
+    const refRaw = $("refInput").value;
+    const hypRaw = $("hypInput").value;
+
+    const allOff = {
+      caseFold: false, stripPunct: false, cjkSpaceSplit: false,
+      numNorm: false, abbrevNorm: false, fillerStrip: false
+    };
+
+    const rawEval = Sim12Kernel.evaluatePair(refRaw, hypRaw, allOff, false, null);
+    const curEval = Sim12Kernel.evaluatePair(refRaw, hypRaw, state.switches, state.asymmetric, state.grain);
+
+    const activeCount = SWITCH_KEYS.reduce(function (acc, k) {
+      return acc + (state.switches[k] ? 1 : 0);
+    }, 0);
+
+    // Character / word counters
+    const rChars = Array.from(refRaw.replace(/\s+/g, "")).length;
+    const hChars = Array.from(hypRaw.replace(/\s+/g, "")).length;
+    $("refCount").textContent = rChars + " " + t("charUnit") + " / " + rawEval.wer.n_ref + " " + t("tokUnit");
+    $("hypCount").textContent = hChars + " " + t("charUnit") + " / " + rawEval.wer.n_hyp + " " + t("tokUnit");
+
+    $("refNormPreview").textContent = curEval.ref_norm || t("emptyStr");
+    $("hypNormPreview").textContent = curEval.hyp_norm || t("emptyStr");
+
+    renderMetricCard("Wer", curEval.wer, rawEval.wer);
+    renderMetricCard("Cer", curEval.cer, rawEval.cer);
+    renderMetricCard("Mer", curEval.mer, rawEval.mer);
+
+    // Verify conservation invariant N_C + N_S + N_D == N
+    const gRes = curEval[state.grain];
+    const okInv = (gRes.n_correct + gRes.n_sub + gRes.n_del === gRes.n_ref);
+    $("invariantBadge").textContent = state.grain.toUpperCase() + ": C(" + gRes.n_correct + ")+S(" + gRes.n_sub + ")+D(" + gRes.n_del + ")=" + gRes.n_ref + (okInv ? " ✓" : "");
+
+    renderCompareSvg(curEval, rawEval);
+    renderDiagnosis(curEval, rawEval, activeCount);
+
+    renderDiffTokens($("diffFlow"), curEval[state.grain]);
+    renderDiffTokens($("rawDiffFlow"), rawEval[state.grain]);
+    renderDpMatrix(curEval[state.grain]);
+
+    postEmbedHeight();
+  }
+
+  function loadPreset(key, resetSwitches) {
+    const p = PRESETS[key];
+    if (!p) return;
+    state.preset = key;
+    $("refInput").value = p.ref;
+    $("hypInput").value = p.hyp;
+    if (resetSwitches) {
+      SWITCH_KEYS.forEach(function (k) { state.switches[k] = false; });
+      state.asymmetric = false;
+    }
+    document.querySelectorAll("button[data-preset]").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-preset") === key));
+    });
+    update();
+  }
+
+  // Event bindings
+  document.querySelectorAll("button[data-preset]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      loadPreset(btn.getAttribute("data-preset"), false);
+    });
+  });
+
+  document.querySelectorAll("button[data-grain]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.grain = btn.getAttribute("data-grain");
+      document.querySelectorAll("button[data-grain]").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+      update();
+    });
+  });
+
+  SWITCH_KEYS.forEach(function (k) {
+    const cb = $("sw_" + k);
+    if (cb) {
+      cb.addEventListener("change", function () {
+        state.switches[k] = cb.checked;
+        update();
+      });
+    }
+  });
+
+  $("sw_asymmetric").addEventListener("change", function (e) {
+    state.asymmetric = e.target.checked;
+    update();
+  });
+
+  $("allOffBtn").addEventListener("click", function () {
+    SWITCH_KEYS.forEach(function (k) { state.switches[k] = false; });
+    state.asymmetric = false;
+    update();
+  });
+
+  $("allOnBtn").addEventListener("click", function () {
+    SWITCH_KEYS.forEach(function (k) { state.switches[k] = true; });
+    state.asymmetric = false;
+    update();
+  });
+
+  $("resetBtn").addEventListener("click", function () {
+    state.grain = "mer";
+    document.querySelectorAll("button[data-grain]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-grain") === "mer"));
+    });
+    loadPreset("codeSwitch", true);
+  });
+
+  $("refInput").addEventListener("input", function () {
+    state.preset = "";
+    document.querySelectorAll("button[data-preset]").forEach(function (b) {
+      b.setAttribute("aria-pressed", "false");
+    });
+    update();
+  });
+
+  $("hypInput").addEventListener("input", function () {
+    state.preset = "";
+    document.querySelectorAll("button[data-preset]").forEach(function (b) {
+      b.setAttribute("aria-pressed", "false");
+    });
+    update();
+  });
+
+  $("themeBtn").addEventListener("click", function () {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    setTheme(next, true);
+  });
+
+  $("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "zh" ? "en" : "zh";
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("lang", state.lang);
+      window.history.replaceState(window.history.state, "", url);
+    } catch (_e) {}
+    applyLang();
+    update();
+  });
+
+  // Sync theme with parent site via storage event or postMessage
+  window.addEventListener("storage", function (e) {
+    if (e.key === "omni_tutorial_theme" && (e.newValue === "dark" || e.newValue === "light")) {
+      setTheme(e.newValue, false);
+    }
+  });
+  window.addEventListener("message", function (e) {
+    if (!e || !e.data || typeof e.data !== "object") return;
+    if (e.data.type === "omni-theme" && (e.data.theme === "dark" || e.data.theme === "light")) {
+      setTheme(e.data.theme, false);
+    }
+  });
+  window.addEventListener("resize", postEmbedHeight);
+
+  if (window.LabCore && typeof window.LabCore.initThemeAndEmbed === "function") {
+    window.LabCore.initThemeAndEmbed({ labId: "sim12" });
+    window.LabCore.onThemeChange(function () { applyThemeUI(); });
+  }
+  applyLang();
+  loadPreset("codeSwitch", true);
+})();
+</script>
+</body>
+</html>

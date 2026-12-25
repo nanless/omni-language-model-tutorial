@@ -1,12 +1,16 @@
 # 文档索引 · Documentation Index
 
-本目录收录《全模态与语音语言模型教程》的 **16 份活跃配套文档**，分为读者指南（随 GitHub Pages 同步发布为离线 HTML）、单一事实源与证据总账、以及维护者质检与发布手册三类。面向编程代理的自动化操作规程（Agent Operational Runbooks）请参见仓库根目录下的 `.agents/skills/`。
+> **版次与信息截止**：`2026-12-25`（历史归档如 `errata-2026-12-15.md` 保留原档日期不改写）。
 
-This directory indexes all **16 active companion documents** for *Omni & Speech Language Model Tutorial*, grouped into reader-facing guides (staged as HTML on GitHub Pages), single-source-of-truth (SSOT) evidence ledgers, and maintainer QA & release playbooks. For agent operational runbooks, see `.agents/skills/` at the repository root.
+本目录收录《全模态与语音语言模型教程》的 **16 份活跃配套文档**，按读者角色严格区隔为**第一部分：读者指南（面向首次学习与动手实验者，随 GitHub Pages 同步发布为离线 HTML）**与**第二部分：维护与审计档案（面向审稿、核源与发布维护者，普通学习者不必先读）**。面向编程代理的自动化操作规程（Agent Operational Runbooks）位于仓库根目录 `.agents/skills/`。
 
-## 1. 读者指南 · Reader-Facing Guides (Staged to GitHub Pages HTML)
+This directory indexes all **16 active companion documents** for *Omni & Speech Language Model Tutorial* (edition cutoff `2026-12-25`), clearly separated into **Part I: Reader-Facing Guides** (staged as HTML on GitHub Pages) and **Part II: Maintainer & Audit Archives** (SSOT evidence ledgers, QA playbooks, and machine-readable audit records). For agent operational runbooks, see `.agents/skills/` at the repository root.
 
-下列 6 份指南由 [`scripts/stage_pages.py`](../scripts/stage_pages.py) 同步编译为静态课程站页面：
+---
+
+## 一、读者指南 · Reader-Facing Guides (Staged to GitHub Pages HTML)
+
+普通学习者只需按需阅读下列 6 份指南（由 [`scripts/stage_pages.py`](../scripts/stage_pages.py) 同步编译为静态课程站页面）：
 
 | 文档 / Document | 语种 / Lang | 内容与用途 / Scope & Purpose |
 |---|---|---|
@@ -17,7 +21,13 @@ This directory indexes all **16 active companion documents** for *Omni & Speech 
 | [evidence-review.md](evidence-review.md) | 中英双语 / Bilingual | 251 锁定仓、892 条 arXiv 题录与命题级原始依据检索指南 / Upstream lockfile, arXiv reference, and claim-level provenance guide. |
 | [replay-duplex.md](replay-duplex.md) | 中英双语 / Bilingual | 双声道静音回放验证与硬件/真人/辅助技术分层登记表 / Stereo mute replay verification and layered field-test ledger. |
 
-## 2. 单一事实源与证据总账 · SSOT & Evidence Ledgers
+---
+
+## 二、维护与审计档案 · Maintainer & Audit Archives
+
+> **读者提示**：以下第 2～5 节面向教材审稿、指标核源与版本发布维护者，包含机器台账、单测校验与合订本构建规程；初次阅读教程可跳过，仅在核对某项数字来源或参与贡献时查阅。
+
+### 2. 单一事实源与证据总账 · SSOT & Evidence Ledgers
 
 | 文档 / Document | 语种 / Lang | 内容与用途 / Scope & Purpose |
 |---|---|---|
@@ -26,7 +36,7 @@ This directory indexes all **16 active companion documents** for *Omni & Speech 
 | [figure-evidence.md](figure-evidence.md) | 中英双语 / Bilingual | 全部 169 对双语插图、99 份 JSON 报告与 6 张入口 SVG 的证据总索引 / Complete provenance and audit index for all 169 bilingual figures, 99 reports, and 6 SVGs. |
 | [figure-grayscale.md](figure-grayscale.md) | 中英双语 / Bilingual | 14 张多系列关键插图的无色彩/灰度打印读图指引 / Non-color and grayscale reading guide for 14 dense multi-series figures. |
 
-## 3. 维护者质检与发布手册 · Maintainer QA & Release Playbooks
+### 3. 维护者质检与发布手册 · Maintainer QA & Release Playbooks
 
 | 文档 / Document | 语种 / Lang | 内容与用途 / Scope & Purpose |
 |---|---|---|
@@ -34,10 +44,10 @@ This directory indexes all **16 active companion documents** for *Omni & Speech 
 | [exercise-checks.md](exercise-checks.md) | 中英双语 / Bilingual | 338 道正文练习 + 4 道 CLI 扩展（751 数值项与 57 迁移对照）核验说明 / Verification manual for 342 exercise mappings, 751 numeric checks, and 57 transfer controls. |
 | [pdf-reading-check.md](pdf-reading-check.md) | 简体中文 / ZH | 合订本 PDF 构建比对方法与每版视觉/读屏抽查表（中文主本）/ Bound PDF build comparison and per-release visual/screen-reader checklist (ZH). |
 | [pdf-reading-check-en.md](pdf-reading-check-en.md) | English / EN | English companion for bound PDF build comparison and per-release reading checks. |
-| [errata-2026-12-15.md](errata-2026-12-15.md) | 中英双语 / Bilingual | 本版 49 组修订的复算入口与适用条件 / Reproduction notes for the 49 correction groups. |
+| [errata-2026-12-15.md](errata-2026-12-15.md) | 中英双语 / Bilingual | 2026-12-15 版 49 组修订的历史归档复算入口与适用条件（保留原档） / Archived reproduction notes for the 49 correction groups from the 2026-12-15 edition. |
 | [release-verification.md](release-verification.md) | 中英双语 / Bilingual | 全量离线质检、正式双册 PDF 构建、Pages 暂存发布与回退演练手册 / End-to-end release verification, bound PDF build, staging, and rollback playbook. |
 
-## 4. `reports/` 机器可读证据台账（13 份） · Machine-Readable Evidence Ledgers
+### 4. `reports/` 机器可读证据台账（13 份） · Machine-Readable Evidence Ledgers
 
 仓库根目录下的 `reports/` 保存 **13 份**离线机器可读台账与快照，支撑全仓定量图、基准矩阵、arXiv 引用、上游源码摘录、双语复核与双声道回放校验：
 
@@ -46,7 +56,7 @@ The `reports/` directory holds **13 machine-readable ledgers and snapshots** bac
 | 台账文件 / Ledger File | 读写脚本 / Producer & Consumer Scripts | 用途 / Scope & Purpose |
 |---|---|---|
 | [`quant_part1_data.json`](../reports/quant_part1_data.json) | `scripts/make_quant_part1.py` | 第一组 44 张定量图（Ch 0–8）聚合数值与源码摘要 / Grouped numerical summary and source digest for 44 Part-1 quant figures (Ch 0–8). |
-| [`quant_part2_data.json`](../reports/quant_part2_data.json) | `scripts/make_quant_part2.py` | 第二组 55 张定量图（Ch 11–App C）聚合数值与源码摘要 / Grouped numerical summary and source digest for 55 Part-2 quant figures (Ch 11–App C). |
+| [`quant_part2_data.json`](../reports/quant_part2_data.json) | `scripts/make_quant_part2.py` | 第二组 55 张定量图（Ch 9–App C）聚合数值与源码摘要 / Grouped numerical summary and source digest for 55 Part-2 quant figures (Ch 9–App C). |
 | [`snapshots/2026-12.json`](../reports/snapshots/2026-12.json) | `scripts/benchmark_evidence.py`、`make_quant_part2.py`、`portable_figure_report_checks.py`、`stage_pages.py` | `2026-12` 基准快照（七组矩阵，目录核读另表） / Seven benchmark matrices. Catalog readings are separate. |
 | [`benchmark_sources.json`](../reports/benchmark_sources.json) | `scripts/benchmark_evidence.py`、`asr_plot_data.py`、`portable_figure_report_checks.py`、`stage_pages.py` | 1,154 项快照字段的原表出处、定位与校验状态 / Primary-table provenance, locators, and check status for 1,154 snapshot cells. |
 | [`benchmark_followup.tsv`](../reports/benchmark_followup.tsv) | `scripts/review_benchmark_cells.py`、`stage_pages.py` | `not_listed` 与 `unmatched` 字段的补查与异口径隔离记录 / Follow-up readings isolating `not_listed` and `unmatched` benchmark cells. |
@@ -59,7 +69,7 @@ The `reports/` directory holds **13 machine-readable ledgers and snapshots** bac
 | [`bilingual_conditions.tsv`](../reports/bilingual_conditions.tsv) | `scripts/bilingual_triage.py`（核读归档） | 1,912 条双语条件与方向线索的逐项判定与修订行号 / Itemized verdicts and edited lines for 1,912 bilingual condition and direction cues. |
 | [`replay_duplex.json`](../reports/replay_duplex.json) | `scripts/replay_duplex.py`、`run_portable_ci.py`、`stage_pages.py` | 第 9 章 10 段双声道静音无头浏览器回放 20 项摘要存档 / Archived 20-digest headless-browser stereo mute replay record for Ch 9 audio. |
 
-## 5. 代理工作流技能 · Agent Workspace Skills
+### 5. 代理工作流技能 · Agent Workspace Skills
 
 使用代理工作流的维护者可查阅 [`.agents/skills/`](../.agents/skills/) 下的全部 6 套技能：`omni-figure-pipeline`、`omni-chapter-evidence-sync`、`omni-release-and-ci`、`omni-audio-lab-authoring`、`omni-exercises-and-kernels` 与 `omni-upstream-and-benchmarks`。
 

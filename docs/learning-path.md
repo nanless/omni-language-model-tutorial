@@ -1,12 +1,14 @@
 # 四站练习 · 每次只改一个条件
 
-[English](learning-path-en.md) · [回到导读](../site/index.html#sec-3) · [运行脚本](../scripts/learning_path.py)
+[English](learning-path-en.md) · [回到导读](../chapters/00_overview.md#sec-3) · [运行脚本](../scripts/learning_path.py)
+
+> **链接说明**：本页章节链接直接指向仓库源路径 `../chapters/*.md`，便于在 GitHub 与本地编辑器中直接打开；构建静态课程站与 GitHub Pages 网页版时，站点构建器（`scripts/stage_pages.py`）会自动将其映射为对应的 `.html` 页面。
 
 一通查单电话中，助手听完了音频，工具也查到了结果。现在能把结论念给用户吗？先逐站预测，再用返回值说明你还缺哪条证据。最后把同样的判断方法用到鸟鸣上。
 
 ## 开始
 
-在仓库或完整解压的课程包根目录操作。脚本只需要 Python 3.12 或更高版本和 NumPy。先看下方第一条命令的版本。若环境不存在或版本过低，按[前哨](../site/00a_quickstart.html)建立环境。Windows PowerShell 把下方的 `.venv/bin/python` 换成 `.venv\Scripts\python.exe`。
+在仓库或完整解压的课程包根目录操作。脚本只需要 Python 3.12 或更高版本和 NumPy。先看下方第一条命令的版本。若环境不存在或版本过低，按[前哨](../chapters/00a_quickstart.md)建立环境。Windows PowerShell 把下方的 `.venv/bin/python` 换成 `.venv\Scripts\python.exe`。
 
 ```bash
 .venv/bin/python --version
@@ -20,7 +22,7 @@
 
 ## 1　合成元音，什么时候收齐第一组？
 
-先会把采样点换算成毫秒。运行前哨模块，再对照[首响预算](../site/01_problem-definition.html#sec-1-4-2)。
+先会把采样点换算成毫秒。运行前哨模块，再对照[首响预算](../chapters/01_problem-definition.md#sec-1-4-2)。
 
 ```bash
 .venv/bin/python -m codes.chapters.ch00.first_omni_lab
@@ -33,7 +35,7 @@
 
 ## 2　打断查单，迟到的结果怎么办？
 
-先看 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 和[打断条件](../site/09_full-duplex-dialogue.html#sec-9-2)，再区分[播放回滚](../site/10_voice-agent-engineering.html#sec-10-3-2)与[任务代际](../site/10_voice-agent-engineering.html#e10-11)。若试听，请先调低音量。第三篇按现行章节顺序 `Ch09 → Ch10` 推进即可：先掌握 `Ch09` 的轮次与打断物理量，再读 `Ch10` 的代际回滚，并在第四篇 `Ch13 §13.3.1 DuplexPO` 衔接在线强化学习对齐。
+先看 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 和[打断条件](../chapters/09_full-duplex-dialogue.md#sec-9-2)，再区分[播放回滚](../chapters/10_voice-agent-engineering.md#sec-10-3-2)与[任务代际](../chapters/10_voice-agent-engineering.md#e10-11)。若试听，请先调低音量。第三篇按现行章节顺序 `Ch09 → Ch10` 推进即可：先掌握 `Ch09` 的轮次与打断物理量，再读 `Ch10` 的代际回滚，并在第四篇 `Ch13 §13.3.1 DuplexPO` 衔接在线强化学习对齐。
 
 两块音频在 300 和 500 ms 结束，停止播放时走到 350 ms。按整块回执只保留第一块。第二块已播的 50 ms 不能凭这份回执判断是否被听懂。两轮的播放结果相同，差别在用户请求。
 
@@ -44,7 +46,7 @@
 
 ## 3　逐字听对，意图就一定对吗？
 
-复习[反讽例题](../site/01_problem-definition.html#e01-11)和[副语言线索](../site/07_audio-understanding-reasoning.html#sec-7-3)。字面正负各半，反讽独立翻转意图，转写无误。只看文本时，比较照字面猜和反着猜的命中率。
+复习[反讽例题](../chapters/01_problem-definition.md#e01-11)和[副语言线索](../chapters/07_audio-understanding-reasoning.md#sec-7-3)。字面正负各半，反讽独立翻转意图，转写无误。只看文本时，比较照字面猜和反着猜的命中率。
 
 反讽占 25% 时照字面猜，对 75%。占 50% 时两种都只对 50%，互信息为 0 bit。占 75% 时反着猜能对 75%，互信息回到约 0.1887 bit。第一种与第三种准确率相同，采用的规则却相反。
 
@@ -52,7 +54,7 @@
 
 ## 4　换到野外录音，峰值能证明什么？
 
-先读[采样](../site/00_math-foundations.html#sec-0-1-1)和[鸟鸣混叠](../site/20_clinical-neuro-and-scientific-acoustics.html#e20-08)。原题用 6200 Hz，直接以 8 kHz 采样得到 1800 Hz。这里用 1 秒整数频率的余弦模拟鸟鸣单音，直接采样，不加抗混叠滤波。程序把频谱峰与折叠公式对照。
+先读[采样](../chapters/00_math-foundations.md#sec-0-1-1)和[鸟鸣混叠](../chapters/20_clinical-neuro-and-scientific-acoustics.md#e20-08)。原题用 6200 Hz，直接以 8 kHz 采样得到 1800 Hz。这里用 1 秒整数频率的余弦模拟鸟鸣单音，直接采样，不加抗混叠滤波。程序把频谱峰与折叠公式对照。
 
 6412 Hz 在 8 和 16 kHz 采样下分别得到 1588 和 6412 Hz。改成 9600 Hz 后两次都折叠，分别得到 1600 和 6400 Hz。若原录音已被低通滤波，高频峰可能消失；给 8 kHz 文件升采样也无法恢复丢失的频率。
 
@@ -69,4 +71,4 @@
 1. **零泄露填空工作台**：按章在 `codes/chapters/ch00..ch19/student/` 补全待填函数，运行 `--mode student --check-student` 校验通过（不会泄露参考数值）；也可用 `--param KEY=VAL` 改变输入条件做对照。
 2. **参数化改参试听**：18 套音频生成器全部支持 `--guide --lang {zh,en}`；对 `ch00`、`ch03`、`ch05`、`ch12`、`ch13`、`ch15` 可用 `--custom-*` 将共享增益的 A/B 对比 WAV、`MANIFEST.json` 与离线 `index.html` 播放器导出到 `/tmp/omni_custom_audio/<ch>`，听清采样率、码率、信噪比、丢包与混响的物理影响。
 3. **进阶综合实战**：转入 [HB-07 端到端 Voice Agent 与 Omni 微调综合实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)，按 `Stage A–D` 四阶段路线图与六维验收量规推进。
-4. **14 天 9 站 `Omni-Mini` 零 GPU 造物主线**：沿导读[14 天通关课表](../site/index.html#omni-mini-14d)依次打通 站 1a（`Ch00` PCM/因果注意力）→ 站 1b（`Ch02` 感受野与投影）→ 站 2（`Ch03` RVQ 码本）→ 站 3（`Ch04` CTC 听写）→ 站 4（`Ch05` 1D OT-CFM 发声）→ 站 5（`Ch06` Delay Pattern/TMRoPE）→ 站 6（`Ch09` 五态全双工）→ 站 7（`Ch10` `played_ms` 回滚直连 `HB-07 Stage A`）→ 站 8a/8b（`Ch12–13` 回放膝点/DPO/GRPO）→ 站 9a/9b（`Ch14–15` 帧移 RTF/异构量化与四层许可签收）。
+4. **14 天 9 站 `Omni-Mini` 零 GPU 造物主线**：沿导读[14 天通关课表](../chapters/00_overview.md#omni-mini-14d)依次打通 站 1a（`Ch00` PCM/因果注意力）→ 站 1b（`Ch02` 感受野与投影）→ 站 2（`Ch03` RVQ 码本）→ 站 3（`Ch04` CTC 听写）→ 站 4（`Ch05` 1D OT-CFM 发声）→ 站 5（`Ch06` Delay Pattern/TMRoPE）→ 站 6（`Ch09` 五态全双工）→ 站 7（`Ch10` `played_ms` 回滚直连 `HB-07 Stage A`）→ 站 8a/8b（`Ch12–13` 回放膝点/DPO/GRPO）→ 站 9a/9b（`Ch14–15` 帧移 RTF/异构量化与四层许可签收）。

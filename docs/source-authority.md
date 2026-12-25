@@ -2,7 +2,7 @@
 
 [English](#english)
 
-> **权威契约与用途**：本文件确立全书 26 篇主文档、8 篇实战手册（`HB-00`～`HB-07`）、静态评测快照 [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json)、定量/概念制图脚本（`fig17`、`fig61`、`fig67`、`fig125`、`fig126`）与浏览器交互实验室（`Lab 6`）共同遵守的**单一事实源（Single Source of Truth，截止 `2026-12-15`）**。凡同一模型在不同论文或评测子集下存在多套数字，必须按本表区分**主表统一横评口径**与**原论文单独特例口径**，不得跨协议混排或跨模型嫁接。
+> **权威契约与用途**：本文件确立全书 26 篇主文档、8 篇实战手册（`HB-00`～`HB-07`）、静态评测快照 [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json)、定量/概念制图脚本（`fig17`、`fig61`、`fig67`、`fig125`、`fig126`）与浏览器交互实验室（`Lab 6`）共同遵守的**单一事实源（Single Source of Truth，截止 `2026-12-25`）**。凡同一模型在不同论文或评测子集下存在多套数字，必须按本表区分**主表统一横评口径**与**原论文单独特例口径**，不得跨协议混排或跨模型嫁接。
 
 ## 一、神经音频编解码器与语音 Tokenizer 权威指标表（LibriSpeech `test-clean` 统一口径）
 
@@ -60,7 +60,7 @@ Qwen 12 Hz 在本表为作者自报。若与 MOSS 进行同表比较，请用 [M
 
 ## English
 
-- **Scope.** This ledger is the repository's single source of truth (cutoff `2026-12-15`) across all 26 chapters, 8 handbooks (`HB-00`–`HB-07`), `reports/snapshots/2026-12.json`, figures (`fig16`, `fig17`, `fig61`, `fig67`, `fig125`, `fig126`), and `Lab 6`. Keep uniform benchmarks separate from paper-specific subsets.
+- **Scope.** This ledger is the repository's single source of truth (cutoff `2026-12-25`) across all 26 chapters, 8 handbooks (`HB-00`–`HB-07`), `reports/snapshots/2026-12.json`, figures (`fig16`, `fig17`, `fig61`, `fig67`, `fig125`, `fig126`), and `Lab 6`. Keep uniform benchmarks separate from paper-specific subsets.
 - **Mimi on LibriSpeech `test-clean`.** [Qwen3-TTS Table 4](https://arxiv.org/html/2601.15621v1) gives 16-codebook PESQ-WB 2.88. The eight-codebook Mini row in [Llasa Table 1](https://arxiv.org/html/2502.04128v1) gives WB/NB 2.25/2.80, STOI 0.91, UTMOS 3.56, SIM 0.73 and HuBERT-Large WER 2.96%. Figures 16, 17 and 67(d) use the [SAC Table 1 retest](https://aclanthology.org/2026.acl-long.138.pdf#page=6) of native 24 kHz Mimi on 16 kHz recordings. It gives WB/NB 2.26/2.80, STOI 0.91, UTMOS 3.63, WavLM SIM 0.74 and HuBERT WER 3.24%. The snapshot matches [FlowTokenizer Table 8](https://aclanthology.org/2026.findings-acl.1622.pdf#page=13), which omits the split and NB. Its [LibriSpeech Table 2](https://aclanthology.org/2026.findings-acl.1622.pdf#page=7) separately reports 2.92% WER and 2.27 WB in the unmarked eight-codebook Mimi row.
 - **Other codec anchors.** [Moshi](https://arxiv.org/html/2410.00037v1) reports ViSQOL, MOSNet and MUSHRA. Other PESQ-WB anchors include X-Codec 2.0 (2.43), XY-Tokenizer (2.41), DualCodec 6-cb (2.54) and MOSS 32-cb (3.69). Compare Qwen-12Hz (3.19) with MOSS under the [MOSS retest](https://arxiv.org/pdf/2602.10934#page=8), keeping Qwen’s own 3.21 separate. NeuCodec (2.04/2.12) uses CMU-Arctic.
 - **Meta `T-Mimi` quantization (`arXiv:2601.20094`):** Distinguish full-training scores in §4.2.2—FP32 `3.21` (`155.6 MiB`) and mixed $T_{1\text{–}10}$ INT8 + $T_{11\text{–}12}, L$ FP32 `3.16` (`65.5 MiB`, `4.4 ms` per `80 ms` chunk on Galaxy S22 CPU)—from `50k`-step Table 2 ablations (`2.99` mixed, `2.74` uniform INT8, `2.32` uniform INT4). Table 3 lists latency and storage. Lab 6 compares quality at 50k steps and uses FP16 for capacity estimates only.

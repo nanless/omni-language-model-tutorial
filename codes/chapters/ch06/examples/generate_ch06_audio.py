@@ -406,7 +406,7 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
 
 
 def format_listening_guide(output_dir: Path = AUDIO_DIR, *, lang: str = "zh") -> str:
-    """Format a structured blind-listening guide for Chapter 6 audio demos (zero WAV changes)."""
+    """Format a structured blind-listening guide for Chapter 5 (package ch06) audio demos (zero WAV changes)."""
     manifest_path = output_dir / MANIFEST_NAME
     if manifest_path.exists():
         manifest = strict_json_loads(manifest_path.read_bytes())
@@ -424,7 +424,7 @@ def format_listening_guide(output_dir: Path = AUDIO_DIR, *, lang: str = "zh") ->
     if lang == "en":
         lines = [
             "========================================================================",
-            "Chapter 6 Blind-Listening Guide (Prosody Control & OT-CFM CFG Overshoot)",
+            "Chapter 5 Blind-Listening Guide (Prosody Control & OT-CFM CFG Overshoot)",
             "========================================================================",
             f"Asset directory: {output_dir}  (16 kHz mono PCM16, 4-syllable /a-i-e-o/ phrase, shared group gains)",
             "",
@@ -451,7 +451,7 @@ def format_listening_guide(output_dir: Path = AUDIO_DIR, *, lang: str = "zh") ->
     else:
         lines = [
             "========================================================================",
-            "第 6 章 · 音频盲听导览指南（情感韵律可控性与 OT-CFM CFG 过引导失真）",
+            "第 5 章 · 音频盲听导览指南（情感韵律可控性与 OT-CFM CFG 过引导失真）",
             "========================================================================",
             f"音频目录：{output_dir}（16 kHz 单声道 PCM16，四元音 /a-i-e-o/ 乐句，组内共享增益）",
             "",

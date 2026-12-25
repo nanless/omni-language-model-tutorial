@@ -43,7 +43,10 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+CHAPTER_TEXT_LIMIT = 240
+HANDBOOK_TEXT_LIMIT = 200
+EXERCISE_TEXT_LIMIT = 180
 INDEX_FILENAME = "search_index.js"
 CLIENT_FILENAME = "site_search.js"
 INDEX_WRAPPER_HEADER = (
@@ -84,13 +87,13 @@ SEARCH_CSS = '/* Offline Site Search Modal (zero-CDN, mobile-friendly, matches S
 
 _UI_STRINGS_ZH = {
   "dialog_label": "站内离线搜索",
-  "input_placeholder": "搜索章节、术语、习题（如 E00-07）、手册或实验（如 L01）…",
+  "input_placeholder": "搜索章节、术语/符号、生态模型/API、习题（如 E00-07）或实验（如 Lab 1）…",
   "close_label": "关闭搜索 (Esc)",
   "clear_label": "清空",
   "loading": "正在加载离线搜索索引…",
   "load_error": "离线搜索索引加载失败，请确认 search_index.js 与当前页面位于正确相对路径。",
   "retry": "重试",
-  "empty_hint": "输入关键词开始搜索，或点击下方常用检索：",
+  "empty_hint": "输入关键词开始搜索（支持中文同义词如“频谱图 / 打断 / 基频 / 停服”），或点击常用检索：",
   "no_results": "未找到与当前关键词匹配的内容。",
   "result_count_prefix": "找到 ",
   "result_count_suffix": " 条匹配结果",
@@ -98,27 +101,47 @@ _UI_STRINGS_ZH = {
   "result_truncated_suffix": " 条）",
   "keyboard_hint": "↑↓ 选择 · Enter 跳转 · Esc 关闭 · Ctrl/Cmd+K 或 / 打开",
   "filter_all": "全部",
-  "filter_chapter_section": "📖 章节正文",
-  "filter_glossary": "🔖 术语词典",
-  "filter_exercise": "✍️ 习题",
-  "filter_handbook_section": "🛠️ 实战手册",
-  "filter_lab": "🧪 实验室",
+  "filter_chapter_section": "章节正文",
+  "filter_glossary": "术语与符号",
+  "filter_ecosystem": "生态与 API",
+  "filter_exercise": "习题",
+  "filter_handbook_section": "实战手册",
+  "filter_lab": "实验室",
   "quick_queries": [
-    "Gibbs",
-    "SEANet",
+    "频谱图",
+    "打断",
+    "基频",
+    "词错率",
+    "量化",
+    "流匹配",
+    "停服",
     "GQA",
-    "FCDR",
     "E00-07",
-    "L01",
-    "importance sampling",
-    "感受野",
-    "吉布斯"
+    "Lab 1"
+  ],
+  "synonyms": [
+    ["频谱图", "梅尔谱", "对数梅尔", "log-mel", "mel", "stft", "短时傅里叶", "spectrogram"],
+    ["打断", "插话", "抢话", "barge-in", "bargein", "回滚", "rollback", "全双工", "duplex"],
+    ["基频", "音高", "f0", "pitch", "声调", "四声", "共振峰"],
+    ["词错率", "字错率", "wer", "cer", "mer", "cpwer", "归一化"],
+    ["量化", "rvq", "fsq", "int4", "int8", "sqnr", "异构量化", "压缩", "码本"],
+    ["流匹配", "ot-cfm", "cfm", "flow matching", "直线流", "扩散", "ode", "蒸馏"],
+    ["停服", "弃用", "退市", "下线", "倒计时", "eol", "deprecated", "shutdown", "lifecycle"],
+    ["回声", "aec", "erle", "nlms", "自打断", "回声消除"],
+    ["延迟", "ttfa", "v2v", "rtf", "rtfx", "itl", "实时率", "首音"],
+    ["声码器", "vocoder", "code2wav", "snake", "ola", "爆音", "hann"],
+    ["强化学习", "grpo", "gspo", "diffro", "duplexpo", "dpo", "simpo", "rl", "奖励"],
+    ["许可证", "许可", "商用", "开源协议", "license", "apache", "cc-by-nc", "gpl", "红绿灯"],
+    ["水印", "溯源", "c2pa", "synthid", "深伪", "watermark", "deepfake"],
+    ["位置编码", "rope", "tmrope", "旋转位置编码", "时钟"],
+    ["感受野", "seanet", "空洞卷积", "因果卷积", "dilated"],
+    ["吉布斯", "gibbs", "振铃", "窗函数", "cola", "nola"]
   ]
 }
 
 _UI_STRINGS_EN = {
   "dialog_label": "Offline Site Search",
-  "input_placeholder": "Search chapters, glossary, exercises (e.g. E00-07), handbooks, or labs (L01)...",
+  "input_placeholder": "Search chapters, glossary, ecosystem/APIs, exercises (E00-07), handbooks, or labs...",
   "close_label": "Close search (Esc)",
   "clear_label": "Clear",
   "loading": "Loading offline search index...",
@@ -133,23 +156,33 @@ _UI_STRINGS_EN = {
   "result_truncated_suffix": ")",
   "keyboard_hint": "Up/Down navigate | Enter open | Esc close | Ctrl/Cmd+K or / open",
   "filter_all": "All",
-  "filter_chapter_section": "📖 Chapters",
-  "filter_glossary": "🔖 Glossary",
-  "filter_exercise": "✍️ Exercises",
-  "filter_handbook_section": "🛠️ Handbooks",
-  "filter_lab": "🧪 Labs",
+  "filter_chapter_section": "Chapters",
+  "filter_glossary": "Glossary",
+  "filter_ecosystem": "Ecosystem",
+  "filter_exercise": "Exercises",
+  "filter_handbook_section": "Handbooks",
+  "filter_lab": "Labs",
   "quick_queries": [
     "Gibbs",
     "SEANet",
     "GQA",
     "FCDR",
     "E00-07",
-    "L01",
+    "Lab 1",
     "importance sampling"
+  ],
+  "synonyms": [
+    ["spectrogram", "mel", "log-mel", "stft"],
+    ["barge-in", "bargein", "interrupt", "rollback", "duplex"],
+    ["pitch", "f0", "tone", "fundamental"],
+    ["wer", "cer", "mer", "cpwer"],
+    ["quantization", "rvq", "fsq", "int4", "int8", "sqnr"],
+    ["flow matching", "ot-cfm", "diffusion", "ode"],
+    ["sunset", "deprecated", "shutdown", "eol"]
   ]
 }
 
-_CLIENT_JS_TEMPLATE = '/* Offline Site Search Engine & UI (dependency-free, zero-CDN, XSS-hardened) */\n(function (root) {\n  "use strict";\n\n  var UI = __UI_JSON__;\n  var MAX_RESULTS = 40;\n  var SNIPPET_RADIUS = 64;\n  var FILTER_KINDS = [\n    { key: "all", label: UI.filter_all },\n    { key: "chapter_section", label: UI.filter_chapter_section },\n    { key: "glossary", label: UI.filter_glossary },\n    { key: "exercise", label: UI.filter_exercise },\n    { key: "handbook_section", label: UI.filter_handbook_section },\n    { key: "lab", label: UI.filter_lab }\n  ];\n\n  /* ---------------- Security & URL Helpers ---------------- */\n\n  function hasControlChars(str) {\n    for (var i = 0; i < str.length; i++) {\n      var code = str.charCodeAt(i);\n      if (code <= 0x1f || code === 0x7f) {\n        return true;\n      }\n    }\n    return false;\n  }\n\n  function isSafeRelativeUrl(raw) {\n    if (typeof raw !== "string") {\n      return false;\n    }\n    var url = raw.trim();\n    if (!url || hasControlChars(url)) {\n      return false;\n    }\n    if (url.charAt(0) === "/" || url.indexOf("\\\\") !== -1) {\n      return false;\n    }\n    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url)) {\n      return false;\n    }\n    /* Guard against percent-encoded control chars or scheme tricks in prefix */\n    var pathPart = url.split(/[?#]/)[0];\n    if (pathPart.indexOf(":") !== -1 && pathPart.indexOf(":") < (pathPart.indexOf("/") === -1 ? pathPart.length : pathPart.indexOf("/"))) {\n      return false;\n    }\n    return true;\n  }\n\n  function resolveBasePrefixFromSrc(src) {\n    if (typeof src !== "string" || !src) {\n      return "";\n    }\n    var clean = src.split(/[?#]/)[0].trim();\n    var slash = clean.lastIndexOf("/");\n    if (slash < 0) {\n      return "";\n    }\n    var prefix = clean.slice(0, slash + 1);\n    return isSafeRelativeUrl(prefix) ? prefix : "";\n  }\n\n  function detectBasePrefix(doc) {\n    if (!doc) {\n      return "";\n    }\n    if (doc.currentScript && typeof doc.currentScript.getAttribute === "function") {\n      var curSrc = doc.currentScript.getAttribute("src") || "";\n      if (/(?:^|\\/)site_search\\.js(?:[?#]|$)/.test(curSrc)) {\n        return resolveBasePrefixFromSrc(curSrc);\n      }\n    }\n    var scripts = doc.getElementsByTagName ? doc.getElementsByTagName("script") : [];\n    for (var i = scripts.length - 1; i >= 0; i--) {\n      var attr = scripts[i].getAttribute ? scripts[i].getAttribute("src") : "";\n      if (attr && /(?:^|\\/)site_search\\.js(?:[?#]|$)/.test(attr)) {\n        return resolveBasePrefixFromSrc(attr);\n      }\n    }\n    return "";\n  }\n\n  function resolveEntryUrl(entryUrl, basePrefix) {\n    if (!isSafeRelativeUrl(entryUrl)) {\n      return null;\n    }\n    var prefix = typeof basePrefix === "string" && isSafeRelativeUrl(basePrefix) ? basePrefix : "";\n    var combined = prefix + entryUrl.trim();\n    return isSafeRelativeUrl(combined) ? combined : null;\n  }\n\n  /* ---------------- Normalization, Tokenization & Ranking ---------------- */\n\n  function normalizeText(value) {\n    if (value === null || value === undefined) {\n      return "";\n    }\n    var s = String(value);\n    if (typeof s.normalize === "function") {\n      s = s.normalize("NFKC");\n    }\n    return s.toLowerCase();\n  }\n\n  function tokenize(query) {\n    var norm = normalizeText(query).trim();\n    if (!norm) {\n      return [];\n    }\n    var parts = norm.split(/\\s+/);\n    var seen = Object.create(null);\n    var tokens = [];\n    for (var i = 0; i < parts.length; i++) {\n      var t = parts[i];\n      if (t && !seen[t]) {\n        seen[t] = true;\n        tokens.push(t);\n      }\n    }\n    return tokens;\n  }\n\n  function extractIdCodes(entry) {\n    var codes = [];\n    if (entry.id) {\n      var idNorm = normalizeText(entry.id).trim();\n      codes.push(idNorm);\n      var colonIdx = idNorm.indexOf(":");\n      if (colonIdx >= 0 && colonIdx + 1 < idNorm.length) {\n        codes.push(idNorm.slice(colonIdx + 1));\n      }\n    }\n    if (entry.badge) {\n      var badgeNorm = normalizeText(entry.badge).trim();\n      codes.push(badgeNorm);\n      var segs = badgeNorm.split(/[·|\\s,/]+/);\n      for (var i = 0; i < segs.length; i++) {\n        if (segs[i]) {\n          codes.push(segs[i]);\n        }\n      }\n    }\n    return codes;\n  }\n\n  function hasExactWord(haystack, token) {\n    if (!haystack || !token) {\n      return false;\n    }\n    var idx = 0;\n    while ((idx = haystack.indexOf(token, idx)) !== -1) {\n      var beforeOk = idx === 0 || /[\\s,;:()\\[\\]{}<>"\'`/|·]/.test(haystack.charAt(idx - 1));\n      var end = idx + token.length;\n      var afterOk = end === haystack.length || /[\\s,;:()\\[\\]{}<>"\'`/|·]/.test(haystack.charAt(end));\n      if (beforeOk && afterOk) {\n        return true;\n      }\n      idx = end;\n    }\n    return false;\n  }\n\n  function scoreEntry(entry, tokens, fullQueryNorm) {\n    if (!entry || !tokens || !tokens.length) {\n      return 0;\n    }\n    var title = normalizeText(entry.title);\n    var docTitle = normalizeText(entry.doc_title);\n    var keywords = normalizeText(entry.keywords);\n    var text = normalizeText(entry.text);\n    var badge = normalizeText(entry.badge);\n    var idNorm = normalizeText(entry.id);\n    var idCodes = extractIdCodes(entry);\n\n    var combined = title + " " + docTitle + " " + keywords + " " + text + " " + badge + " " + idNorm;\n    /* Strict multi-token AND matching */\n    for (var k = 0; k < tokens.length; k++) {\n      if (combined.indexOf(tokens[k]) === -1) {\n        return 0;\n      }\n    }\n\n    var score = 0;\n    var kind = entry.kind || "";\n\n    /* Full-query exact ID match */\n    if (fullQueryNorm) {\n      for (var c = 0; c < idCodes.length; c++) {\n        if (idCodes[c] === fullQueryNorm) {\n          score += 200;\n          break;\n        }\n      }\n      if (title.indexOf(fullQueryNorm) === 0) {\n        score += 40;\n      } else if (tokens.length > 1 && title.indexOf(fullQueryNorm) !== -1) {\n        score += 35;\n      }\n      if (tokens.length > 1 && text.indexOf(fullQueryNorm) !== -1) {\n        score += 15;\n      }\n    }\n\n    for (var i = 0; i < tokens.length; i++) {\n      var tok = tokens[i];\n      var tokMatchedExactCode = false;\n      for (var j = 0; j < idCodes.length; j++) {\n        if (idCodes[j] === tok) {\n          tokMatchedExactCode = true;\n          break;\n        }\n      }\n      if (tokMatchedExactCode) {\n        score += 200;\n      } else if (idNorm.indexOf(tok) !== -1) {\n        score += 40;\n      }\n\n      if (title.indexOf(tok) === 0) {\n        score += 100;\n      } else if (title.indexOf(tok) !== -1) {\n        score += 80;\n      }\n\n      if (keywords.indexOf(tok) !== -1) {\n        score += 50;\n      }\n\n      if (kind === "glossary" || kind === "exercise") {\n        if (title === tok || hasExactWord(title, tok) || hasExactWord(keywords, tok)) {\n          score += 60;\n        }\n      }\n\n      if (docTitle.indexOf(tok) !== -1) {\n        score += 20;\n      }\n\n      if (badge.indexOf(tok) !== -1) {\n        score += 25;\n      }\n\n      if (text.indexOf(tok) !== -1) {\n        score += 20;\n      }\n    }\n\n    /* Slight deterministic nudge for curated definitions/chapters on ties */\n    if (kind === "glossary" || kind === "chapter_section") {\n      score += 2;\n    } else if (kind === "lab" || kind === "handbook_section") {\n      score += 1;\n    }\n    return score;\n  }\n\n  function searchIndex(indexData, query, activeKind) {\n    var tokens = tokenize(query);\n    var fullQueryNorm = normalizeText(query).trim();\n    var entries = indexData && Array.isArray(indexData.entries) ? indexData.entries : [];\n    var counts = {\n      all: 0,\n      chapter_section: 0,\n      glossary: 0,\n      exercise: 0,\n      handbook_section: 0,\n      lab: 0\n    };\n    var matchedAll = [];\n\n    if (!tokens.length) {\n      return {\n        tokens: tokens,\n        counts: counts,\n        totalForKind: 0,\n        results: []\n      };\n    }\n\n    for (var i = 0; i < entries.length; i++) {\n      var entry = entries[i];\n      var s = scoreEntry(entry, tokens, fullQueryNorm);\n      if (s > 0) {\n        counts.all += 1;\n        if (Object.prototype.hasOwnProperty.call(counts, entry.kind)) {\n          counts[entry.kind] += 1;\n        }\n        if (!activeKind || activeKind === "all" || entry.kind === activeKind) {\n          matchedAll.push({ entry: entry, score: s, order: i });\n        }\n      }\n    }\n\n    matchedAll.sort(function (a, b) {\n      if (b.score !== a.score) {\n        return b.score - a.score;\n      }\n      return a.order - b.order;\n    });\n\n    return {\n      tokens: tokens,\n      counts: counts,\n      totalForKind: matchedAll.length,\n      results: matchedAll.slice(0, MAX_RESULTS)\n    };\n  }\n\n  /* ---------------- Safe Highlighting & Snippet Extraction ---------------- */\n\n  function buildNormalizedCharMap(raw) {\n    var lower = "";\n    var map = [];\n    for (var i = 0; i < raw.length; i++) {\n      var ch = raw.charAt(i);\n      /* Handle surrogate pairs cleanly */\n      var code = raw.charCodeAt(i);\n      if (code >= 0xd800 && code <= 0xdbff && i + 1 < raw.length) {\n        var next = raw.charCodeAt(i + 1);\n        if (next >= 0xdc00 && next <= 0xdfff) {\n          ch = raw.slice(i, i + 2);\n        }\n      }\n      var normCh = normalizeText(ch);\n      for (var j = 0; j < normCh.length; j++) {\n        lower += normCh.charAt(j);\n        map.push({ start: i, end: i + ch.length });\n      }\n      if (ch.length === 2) {\n        i += 1;\n      }\n    }\n    return { norm: lower, map: map };\n  }\n\n  function findHighlightIntervals(rawText, tokens) {\n    if (!rawText || !tokens || !tokens.length) {\n      return [];\n    }\n    var mapped = buildNormalizedCharMap(rawText);\n    var norm = mapped.norm;\n    var map = mapped.map;\n    var intervals = [];\n\n    for (var i = 0; i < tokens.length; i++) {\n      var tok = tokens[i];\n      if (!tok) {\n        continue;\n      }\n      var pos = 0;\n      while ((pos = norm.indexOf(tok, pos)) !== -1) {\n        var startInfo = map[pos];\n        var endInfo = map[pos + tok.length - 1];\n        if (startInfo && endInfo) {\n          intervals.push([startInfo.start, endInfo.end]);\n        }\n        pos += tok.length;\n      }\n    }\n\n    if (!intervals.length) {\n      return [];\n    }\n    intervals.sort(function (a, b) {\n      return a[0] - b[0] || a[1] - b[1];\n    });\n    var merged = [intervals[0]];\n    for (var m = 1; m < intervals.length; m++) {\n      var prev = merged[merged.length - 1];\n      var cur = intervals[m];\n      if (cur[0] <= prev[1]) {\n        if (cur[1] > prev[1]) {\n          prev[1] = cur[1];\n        }\n      } else {\n        merged.push(cur);\n      }\n    }\n    return merged;\n  }\n\n  function buildHighlightParts(rawText, tokens) {\n    var text = rawText ? String(rawText) : "";\n    if (!text) {\n      return [];\n    }\n    var merged = findHighlightIntervals(text, tokens);\n    if (!merged.length) {\n      return [{ text: text, mark: false }];\n    }\n    var parts = [];\n    var cursor = 0;\n    for (var i = 0; i < merged.length; i++) {\n      var seg = merged[i];\n      if (seg[0] > cursor) {\n        parts.push({ text: text.slice(cursor, seg[0]), mark: false });\n      }\n      parts.push({ text: text.slice(seg[0], seg[1]), mark: true });\n      cursor = seg[1];\n    }\n    if (cursor < text.length) {\n      parts.push({ text: text.slice(cursor), mark: false });\n    }\n    return parts;\n  }\n\n  function extractSnippet(rawText, tokens) {\n    var text = rawText ? String(rawText).replace(/\\s+/g, " ").trim() : "";\n    if (!text) {\n      return "";\n    }\n    if (text.length <= SNIPPET_RADIUS * 2 + 20) {\n      return text;\n    }\n    var intervals = findHighlightIntervals(text, tokens);\n    if (!intervals.length) {\n      return text.slice(0, SNIPPET_RADIUS * 2) + "...";\n    }\n    var first = intervals[0][0];\n    var start = Math.max(0, first - SNIPPET_RADIUS);\n    var end = Math.min(text.length, start + SNIPPET_RADIUS * 2 + 20);\n    if (end - start < SNIPPET_RADIUS * 2 && start > 0) {\n      start = Math.max(0, end - SNIPPET_RADIUS * 2);\n    }\n    var prefix = start > 0 ? "..." : "";\n    var suffix = end < text.length ? "..." : "";\n    return prefix + text.slice(start, end) + suffix;\n  }\n\n  function appendHighlightedText(doc, container, rawText, tokens) {\n    var parts = buildHighlightParts(rawText, tokens);\n    for (var i = 0; i < parts.length; i++) {\n      if (parts[i].mark) {\n        var mark = doc.createElement("mark");\n        mark.className = "omni-search-mark";\n        mark.textContent = parts[i].text;\n        container.appendChild(mark);\n      } else {\n        container.appendChild(doc.createTextNode(parts[i].text));\n      }\n    }\n  }\n\n  /* Export pure helpers when loaded inside Node.js for unit testing */\n  if (typeof module !== "undefined" && module && module.exports) {\n    module.exports = {\n      isSafeRelativeUrl: isSafeRelativeUrl,\n      resolveBasePrefixFromSrc: resolveBasePrefixFromSrc,\n      resolveEntryUrl: resolveEntryUrl,\n      normalizeText: normalizeText,\n      tokenize: tokenize,\n      scoreEntry: scoreEntry,\n      searchIndex: searchIndex,\n      extractSnippet: extractSnippet,\n      buildHighlightParts: buildHighlightParts\n    };\n  }\n\n  /* ---------------- Browser UI Controller ---------------- */\n\n  var doc = root && root.document;\n  if (!doc || typeof doc.createElement !== "function") {\n    return;\n  }\n\n  var basePrefix = detectBasePrefix(doc);\n  var indexPromise = null;\n  var loadedIndex = null;\n  var loadError = false;\n  var activeKind = "all";\n  var activeIndex = -1;\n  var lastTrigger = null;\n  var currentResults = [];\n  var isOpen = false;\n  var dom = null;\n\n  function loadIndex() {\n    if (loadedIndex) {\n      return Promise.resolve(loadedIndex);\n    }\n    if (root.OMNI_SITE_SEARCH_INDEX && Array.isArray(root.OMNI_SITE_SEARCH_INDEX.entries)) {\n      loadedIndex = root.OMNI_SITE_SEARCH_INDEX;\n      loadError = false;\n      return Promise.resolve(loadedIndex);\n    }\n    if (indexPromise) {\n      return indexPromise;\n    }\n    var scriptUrl = resolveEntryUrl("search_index.js", basePrefix);\n    if (!scriptUrl) {\n      loadError = true;\n      return Promise.reject(new Error("Invalid search index path"));\n    }\n    indexPromise = new Promise(function (resolve, reject) {\n      var script = doc.createElement("script");\n      script.src = scriptUrl;\n      script.async = true;\n      script.onload = function () {\n        if (root.OMNI_SITE_SEARCH_INDEX && Array.isArray(root.OMNI_SITE_SEARCH_INDEX.entries)) {\n          loadedIndex = root.OMNI_SITE_SEARCH_INDEX;\n          loadError = false;\n          resolve(loadedIndex);\n        } else {\n          loadError = true;\n          indexPromise = null;\n          reject(new Error("Invalid search index payload"));\n        }\n      };\n      script.onerror = function () {\n        loadError = true;\n        indexPromise = null;\n        reject(new Error("Failed to load search_index.js"));\n      };\n      (doc.head || doc.body || doc.documentElement).appendChild(script);\n    });\n    return indexPromise;\n  }\n\n  function clearNode(node) {\n    while (node.firstChild) {\n      node.removeChild(node.firstChild);\n    }\n  }\n\n  function isEditableTarget(el) {\n    if (!el || !el.tagName) {\n      return false;\n    }\n    var tag = el.tagName.toLowerCase();\n    if (tag === "input" || tag === "textarea" || tag === "select") {\n      return true;\n    }\n    if (el.isContentEditable) {\n      return true;\n    }\n    if (typeof el.getAttribute === "function" && el.getAttribute("contenteditable") !== null && el.getAttribute("contenteditable") !== "false") {\n      return true;\n    }\n    return false;\n  }\n\n  function openEnclosingDetails(hash) {\n    if (!hash || hash.charAt(0) !== "#") {\n      return;\n    }\n    var id;\n    try {\n      id = decodeURIComponent(hash.slice(1));\n    } catch (_err) {\n      id = hash.slice(1);\n    }\n    if (!id) {\n      return;\n    }\n    var target = doc.getElementById(id);\n    if (!target) {\n      return;\n    }\n    var node = target;\n    while (node && node !== doc.body) {\n      if (node.tagName && node.tagName.toLowerCase() === "details" && !node.open) {\n        node.open = true;\n      }\n      node = node.parentNode;\n    }\n    if (typeof target.scrollIntoView === "function") {\n      target.scrollIntoView({ behavior: "smooth", block: "start" });\n    }\n  }\n\n  function isSamePageUrl(href) {\n    if (!href) {\n      return false;\n    }\n    var hashPos = href.indexOf("#");\n    if (hashPos === -1) {\n      return false;\n    }\n    var pathPart = href.slice(0, hashPos);\n    if (!pathPart) {\n      return true;\n    }\n    try {\n      var target = new URL(href, root.location.href);\n      var current = new URL(root.location.href);\n      return target.origin === current.origin && target.pathname === current.pathname && Boolean(target.hash);\n    } catch (_err) {\n      return false;\n    }\n  }\n\n  function navigateToResult(entry) {\n    if (!entry || !entry.url) {\n      return;\n    }\n    var safeUrl = resolveEntryUrl(entry.url, basePrefix);\n    if (!safeUrl) {\n      return;\n    }\n    var samePage = isSamePageUrl(safeUrl);\n    var hashPos = safeUrl.indexOf("#");\n    var hash = hashPos >= 0 ? safeUrl.slice(hashPos) : "";\n    closeDialog();\n    if (samePage && hash) {\n      if (root.location.hash !== hash) {\n        root.location.hash = hash;\n      }\n      setTimeout(function () {\n        openEnclosingDetails(hash);\n      }, 0);\n    } else {\n      root.location.href = safeUrl;\n    }\n  }\n\n  function ensureDom() {\n    if (dom) {\n      return dom;\n    }\n    var backdrop = doc.createElement("div");\n    backdrop.className = "omni-search-backdrop";\n    backdrop.hidden = true;\n    backdrop.setAttribute("role", "presentation");\n\n    var dialog = doc.createElement("div");\n    dialog.className = "omni-search-dialog";\n    dialog.setAttribute("role", "dialog");\n    dialog.setAttribute("aria-modal", "true");\n    dialog.setAttribute("aria-label", UI.dialog_label);\n\n    var header = doc.createElement("div");\n    header.className = "omni-search-header";\n\n    var input = doc.createElement("input");\n    input.type = "search";\n    input.className = "omni-search-input";\n    input.placeholder = UI.input_placeholder;\n    input.autocomplete = "off";\n    input.spellcheck = false;\n    input.setAttribute("aria-label", UI.dialog_label);\n    input.setAttribute("aria-controls", "omni-search-results");\n    input.setAttribute("aria-autocomplete", "list");\n\n    var clearBtn = doc.createElement("button");\n    clearBtn.type = "button";\n    clearBtn.className = "omni-search-clear";\n    clearBtn.textContent = UI.clear_label;\n    clearBtn.hidden = true;\n\n    var closeBtn = doc.createElement("button");\n    closeBtn.type = "button";\n    closeBtn.className = "omni-search-close";\n    closeBtn.setAttribute("aria-label", UI.close_label);\n    closeBtn.textContent = "Esc";\n\n    header.appendChild(input);\n    header.appendChild(clearBtn);\n    header.appendChild(closeBtn);\n\n    var chips = doc.createElement("div");\n    chips.className = "omni-search-chips";\n    chips.setAttribute("role", "tablist");\n\n    var status = doc.createElement("div");\n    status.className = "omni-search-status";\n    status.setAttribute("aria-live", "polite");\n\n    var results = doc.createElement("div");\n    results.id = "omni-search-results";\n    results.className = "omni-search-results";\n    results.setAttribute("role", "listbox");\n\n    var footer = doc.createElement("div");\n    footer.className = "omni-search-footer";\n    footer.textContent = UI.keyboard_hint;\n\n    dialog.appendChild(header);\n    dialog.appendChild(chips);\n    dialog.appendChild(status);\n    dialog.appendChild(results);\n    dialog.appendChild(footer);\n    backdrop.appendChild(dialog);\n    doc.body.appendChild(backdrop);\n\n    dom = {\n      backdrop: backdrop,\n      dialog: dialog,\n      input: input,\n      clearBtn: clearBtn,\n      closeBtn: closeBtn,\n      chips: chips,\n      status: status,\n      results: results\n    };\n\n    backdrop.addEventListener("click", function (e) {\n      if (e.target === backdrop) {\n        closeDialog();\n      }\n    });\n\n    closeBtn.addEventListener("click", function () {\n      closeDialog();\n    });\n\n    clearBtn.addEventListener("click", function () {\n      dom.input.value = "";\n      activeIndex = -1;\n      render();\n      dom.input.focus();\n    });\n\n    input.addEventListener("input", function () {\n      activeIndex = -1;\n      render();\n    });\n\n    dialog.addEventListener("keydown", function (e) {\n      if (e.key === "Escape") {\n        e.preventDefault();\n        closeDialog();\n        return;\n      }\n      if (e.key === "ArrowDown") {\n        e.preventDefault();\n        moveActive(1);\n        return;\n      }\n      if (e.key === "ArrowUp") {\n        e.preventDefault();\n        moveActive(-1);\n        return;\n      }\n      if (e.key === "Enter" && doc.activeElement === dom.input) {\n        if (activeIndex >= 0 && activeIndex < currentResults.length) {\n          e.preventDefault();\n          navigateToResult(currentResults[activeIndex].entry);\n        }\n        return;\n      }\n      if (e.key === "Tab") {\n        var focusable = dialog.querySelectorAll(\n          \'button:not([disabled]):not([hidden]), input:not([disabled]), a[href]:not([hidden])\'\n        );\n        if (!focusable.length) {\n          return;\n        }\n        var first = focusable[0];\n        var last = focusable[focusable.length - 1];\n        if (e.shiftKey && doc.activeElement === first) {\n          e.preventDefault();\n          last.focus();\n        } else if (!e.shiftKey && doc.activeElement === last) {\n          e.preventDefault();\n          first.focus();\n        }\n      }\n    });\n\n    return dom;\n  }\n\n  function moveActive(delta) {\n    if (!dom || !currentResults.length) {\n      return;\n    }\n    if (activeIndex === -1) {\n      activeIndex = delta > 0 ? 0 : currentResults.length - 1;\n    } else {\n      activeIndex = (activeIndex + delta + currentResults.length) % currentResults.length;\n    }\n    updateActiveHighlight();\n  }\n\n  function updateActiveHighlight() {\n    if (!dom) {\n      return;\n    }\n    var items = dom.results.querySelectorAll(".omni-search-item");\n    for (var i = 0; i < items.length; i++) {\n      var selected = i === activeIndex;\n      items[i].classList.toggle("is-active", selected);\n      items[i].setAttribute("aria-selected", selected ? "true" : "false");\n      if (selected) {\n        dom.input.setAttribute("aria-activedescendant", items[i].id);\n        if (typeof items[i].scrollIntoView === "function") {\n          items[i].scrollIntoView({ block: "nearest" });\n        }\n      }\n    }\n    if (activeIndex < 0 || activeIndex >= items.length) {\n      dom.input.removeAttribute("aria-activedescendant");\n    }\n  }\n\n  function renderFilterChips(counts) {\n    clearNode(dom.chips);\n    for (var i = 0; i < FILTER_KINDS.length; i++) {\n      (function (kindInfo) {\n        var btn = doc.createElement("button");\n        btn.type = "button";\n        btn.className = "omni-search-chip" + (activeKind === kindInfo.key ? " is-active" : "");\n        btn.setAttribute("role", "tab");\n        btn.setAttribute("aria-selected", activeKind === kindInfo.key ? "true" : "false");\n        var countText = counts && typeof counts[kindInfo.key] === "number" ? " (" + counts[kindInfo.key] + ")" : "";\n        btn.textContent = kindInfo.label + countText;\n        btn.addEventListener("click", function () {\n          activeKind = kindInfo.key;\n          activeIndex = -1;\n          render();\n          dom.input.focus();\n        });\n        dom.chips.appendChild(btn);\n      })(FILTER_KINDS[i]);\n    }\n  }\n\n  function renderQuickQueries() {\n    var wrap = doc.createElement("div");\n    wrap.className = "omni-search-empty";\n\n    var hint = doc.createElement("p");\n    hint.className = "omni-search-hint";\n    hint.textContent = UI.empty_hint;\n    wrap.appendChild(hint);\n\n    var quickRow = doc.createElement("div");\n    quickRow.className = "omni-search-quick";\n    for (var i = 0; i < UI.quick_queries.length; i++) {\n      (function (qText) {\n        var chip = doc.createElement("button");\n        chip.type = "button";\n        chip.className = "omni-search-quick-btn";\n        chip.textContent = qText;\n        chip.addEventListener("click", function () {\n          dom.input.value = qText;\n          activeKind = "all";\n          activeIndex = -1;\n          render();\n          dom.input.focus();\n        });\n        quickRow.appendChild(chip);\n      })(UI.quick_queries[i]);\n    }\n    wrap.appendChild(quickRow);\n    dom.results.appendChild(wrap);\n  }\n\n  function formatResultCount(total, shown) {\n    var suffix = UI.result_count_suffix;\n    if (total === 1 && UI.result_count_singular) {\n      suffix = UI.result_count_singular;\n    }\n    var msg = UI.result_count_prefix + total + suffix;\n    if (total > shown) {\n      msg += UI.result_truncated_prefix + shown + UI.result_truncated_suffix;\n    }\n    return msg;\n  }\n\n  function render() {\n    if (!dom) {\n      return;\n    }\n    var query = dom.input.value || "";\n    dom.clearBtn.hidden = !query.trim();\n    clearNode(dom.results);\n\n    if (loadError) {\n      renderFilterChips(null);\n      dom.status.textContent = UI.load_error;\n      var retryWrap = doc.createElement("div");\n      retryWrap.className = "omni-search-empty";\n      var retryBtn = doc.createElement("button");\n      retryBtn.type = "button";\n      retryBtn.className = "omni-search-quick-btn";\n      retryBtn.textContent = UI.retry;\n      retryBtn.addEventListener("click", function () {\n        loadError = false;\n        dom.status.textContent = UI.loading;\n        loadIndex().then(render, render);\n      });\n      retryWrap.appendChild(retryBtn);\n      dom.results.appendChild(retryWrap);\n      return;\n    }\n\n    if (!loadedIndex) {\n      renderFilterChips(null);\n      dom.status.textContent = UI.loading;\n      currentResults = [];\n      return;\n    }\n\n    var searchOut = searchIndex(loadedIndex, query, activeKind);\n    renderFilterChips(searchOut.tokens.length ? searchOut.counts : null);\n\n    if (!searchOut.tokens.length) {\n      currentResults = [];\n      dom.status.textContent = "";\n      renderQuickQueries();\n      return;\n    }\n\n    currentResults = searchOut.results;\n    dom.status.textContent = formatResultCount(searchOut.totalForKind, currentResults.length);\n\n    if (!currentResults.length) {\n      var noRes = doc.createElement("div");\n      noRes.className = "omni-search-empty";\n      noRes.textContent = UI.no_results;\n      dom.results.appendChild(noRes);\n      return;\n    }\n\n    if (activeIndex < 0) {\n      activeIndex = 0;\n    } else if (activeIndex >= currentResults.length) {\n      activeIndex = currentResults.length - 1;\n    }\n\n    for (var i = 0; i < currentResults.length; i++) {\n      (function (idx, item) {\n        var entry = item.entry;\n        var safeHref = resolveEntryUrl(entry.url, basePrefix);\n        var link = doc.createElement("a");\n        link.id = "omni-search-opt-" + idx;\n        link.className = "omni-search-item" + (idx === activeIndex ? " is-active" : "");\n        link.setAttribute("role", "option");\n        link.setAttribute("aria-selected", idx === activeIndex ? "true" : "false");\n        if (safeHref) {\n          link.setAttribute("href", safeHref);\n        }\n        link.addEventListener("click", function (e) {\n          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {\n            e.preventDefault();\n            navigateToResult(entry);\n          }\n        });\n        link.addEventListener("mouseenter", function () {\n          activeIndex = idx;\n          updateActiveHighlight();\n        });\n\n        var meta = doc.createElement("div");\n        meta.className = "omni-search-meta";\n\n        if (entry.badge) {\n          var badge = doc.createElement("span");\n          badge.className = "omni-search-badge";\n          badge.textContent = String(entry.badge);\n          meta.appendChild(badge);\n        }\n        if (entry.doc_title) {\n          var docTitle = doc.createElement("span");\n          docTitle.className = "omni-search-doc";\n          docTitle.textContent = String(entry.doc_title);\n          meta.appendChild(docTitle);\n        }\n        link.appendChild(meta);\n\n        var title = doc.createElement("div");\n        title.className = "omni-search-title";\n        appendHighlightedText(doc, title, entry.title || entry.id || "", searchOut.tokens);\n        link.appendChild(title);\n\n        var snippetText = extractSnippet(entry.text || entry.keywords || "", searchOut.tokens);\n        if (snippetText) {\n          var snippet = doc.createElement("div");\n          snippet.className = "omni-search-snippet";\n          appendHighlightedText(doc, snippet, snippetText, searchOut.tokens);\n          link.appendChild(snippet);\n        }\n\n        dom.results.appendChild(link);\n      })(i, currentResults[i]);\n    }\n    updateActiveHighlight();\n  }\n\n  function openDialog(initialQuery, triggerEl) {\n    ensureDom();\n    if (triggerEl) {\n      lastTrigger = triggerEl;\n    } else if (!lastTrigger && doc.activeElement && doc.activeElement !== doc.body) {\n      lastTrigger = doc.activeElement;\n    }\n    if (typeof initialQuery === "string") {\n      dom.input.value = initialQuery;\n    }\n    dom.backdrop.hidden = false;\n    isOpen = true;\n    doc.documentElement.classList.add("omni-search-open");\n    render();\n    dom.input.focus();\n    loadIndex().then(\n      function () {\n        if (isOpen) {\n          render();\n        }\n      },\n      function () {\n        if (isOpen) {\n          render();\n        }\n      }\n    );\n  }\n\n  function closeDialog() {\n    if (!dom || !isOpen) {\n      return;\n    }\n    dom.backdrop.hidden = true;\n    isOpen = false;\n    doc.documentElement.classList.remove("omni-search-open");\n    if (lastTrigger && typeof lastTrigger.focus === "function") {\n      try {\n        lastTrigger.focus();\n      } catch (_err) {\n        /* ignore detached trigger */\n      }\n    }\n    lastTrigger = null;\n  }\n\n  function bindEvents() {\n    doc.addEventListener("click", function (e) {\n      var target = e.target;\n      if (target && typeof target.closest === "function") {\n        var trigger = target.closest("[data-open-omni-search]");\n        if (trigger) {\n          e.preventDefault();\n          openDialog(undefined, trigger);\n        }\n      }\n    });\n\n    doc.addEventListener("keydown", function (e) {\n      var key = e.key ? e.key.toLowerCase() : "";\n      if ((e.ctrlKey || e.metaKey) && !e.altKey && key === "k") {\n        e.preventDefault();\n        if (isOpen) {\n          dom.input.focus();\n        } else {\n          openDialog(undefined, doc.activeElement);\n        }\n        return;\n      }\n      if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !isOpen && !isEditableTarget(e.target)) {\n        e.preventDefault();\n        openDialog(undefined, e.target);\n      }\n    });\n\n    /* Auto-open if URL carries ?q=... */\n    try {\n      var search = root.location && root.location.search ? root.location.search : "";\n      if (search && search.indexOf("q=") !== -1) {\n        var params = new URLSearchParams(search);\n        var q = params.get("q");\n        if (q !== null && q.trim() !== "") {\n          var launch = function () {\n            openDialog(q, null);\n          };\n          if (doc.readyState === "loading") {\n            doc.addEventListener("DOMContentLoaded", launch, { once: true });\n          } else {\n            launch();\n          }\n        }\n      }\n    } catch (_err) {\n      /* ignore malformed search string */\n    }\n  }\n\n  bindEvents();\n})(typeof globalThis !== "undefined" ? globalThis : window);\n'
+_CLIENT_JS_TEMPLATE = '/* Offline Site Search Engine & UI v2 (dependency-free, zero-CDN, XSS-hardened, synonym-aware) */\n(function (root) {\n  "use strict";\n\n  var UI = __UI_JSON__;\n  var MAX_RESULTS = 40;\n  var SNIPPET_RADIUS = 64;\n  var FILTER_KINDS = [\n    { key: "all", label: UI.filter_all },\n    { key: "chapter_section", label: UI.filter_chapter_section },\n    { key: "glossary", label: UI.filter_glossary },\n    { key: "ecosystem", label: UI.filter_ecosystem || "Ecosystem" },\n    { key: "exercise", label: UI.filter_exercise },\n    { key: "handbook_section", label: UI.filter_handbook_section },\n    { key: "lab", label: UI.filter_lab }\n  ];\n  var SYNONYM_LOOKUP = (function () {\n    var map = Object.create(null);\n    var groups = Array.isArray(UI.synonyms) ? UI.synonyms : [];\n    for (var g = 0; g < groups.length; g++) {\n      var grp = groups[g];\n      if (!Array.isArray(grp)) continue;\n      var normGrp = [];\n      for (var i = 0; i < grp.length; i++) {\n        var v = String(grp[i] || "").toLowerCase().trim();\n        if (v) normGrp.push(v);\n      }\n      for (var j = 0; j < normGrp.length; j++) {\n        var key = normGrp[j];\n        if (!map[key]) map[key] = [];\n        for (var k = 0; k < normGrp.length; k++) {\n          if (normGrp[k] !== key && map[key].indexOf(normGrp[k]) === -1) {\n            map[key].push(normGrp[k]);\n          }\n        }\n      }\n    }\n    return map;\n  })();\n\n  function expandTokenVariants(tok) {\n    var alts = SYNONYM_LOOKUP[tok];\n    if (!alts || !alts.length) {\n      return [tok];\n    }\n    return [tok].concat(alts);\n  }\n\n  /* ---------------- Security & URL Helpers ---------------- */\n\n  function hasControlChars(str) {\n    for (var i = 0; i < str.length; i++) {\n      var code = str.charCodeAt(i);\n      if (code <= 0x1f || code === 0x7f) {\n        return true;\n      }\n    }\n    return false;\n  }\n\n  function isSafeRelativeUrl(raw) {\n    if (typeof raw !== "string") {\n      return false;\n    }\n    var url = raw.trim();\n    if (!url || hasControlChars(url)) {\n      return false;\n    }\n    if (url.charAt(0) === "/" || url.indexOf("\\\\") !== -1) {\n      return false;\n    }\n    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url)) {\n      return false;\n    }\n    /* Guard against percent-encoded control chars or scheme tricks in prefix */\n    var pathPart = url.split(/[?#]/)[0];\n    if (pathPart.indexOf(":") !== -1 && pathPart.indexOf(":") < (pathPart.indexOf("/") === -1 ? pathPart.length : pathPart.indexOf("/"))) {\n      return false;\n    }\n    return true;\n  }\n\n  function resolveBasePrefixFromSrc(src) {\n    if (typeof src !== "string" || !src) {\n      return "";\n    }\n    var clean = src.split(/[?#]/)[0].trim();\n    var slash = clean.lastIndexOf("/");\n    if (slash < 0) {\n      return "";\n    }\n    var prefix = clean.slice(0, slash + 1);\n    return isSafeRelativeUrl(prefix) ? prefix : "";\n  }\n\n  function detectBasePrefix(doc) {\n    if (!doc) {\n      return "";\n    }\n    if (doc.currentScript && typeof doc.currentScript.getAttribute === "function") {\n      var curSrc = doc.currentScript.getAttribute("src") || "";\n      if (/(?:^|\\/)site_search\\.js(?:[?#]|$)/.test(curSrc)) {\n        return resolveBasePrefixFromSrc(curSrc);\n      }\n    }\n    var scripts = doc.getElementsByTagName ? doc.getElementsByTagName("script") : [];\n    for (var i = scripts.length - 1; i >= 0; i--) {\n      var attr = scripts[i].getAttribute ? scripts[i].getAttribute("src") : "";\n      if (attr && /(?:^|\\/)site_search\\.js(?:[?#]|$)/.test(attr)) {\n        return resolveBasePrefixFromSrc(attr);\n      }\n    }\n    return "";\n  }\n\n  function resolveEntryUrl(entryUrl, basePrefix) {\n    if (!isSafeRelativeUrl(entryUrl)) {\n      return null;\n    }\n    var prefix = typeof basePrefix === "string" && isSafeRelativeUrl(basePrefix) ? basePrefix : "";\n    var combined = prefix + entryUrl.trim();\n    return isSafeRelativeUrl(combined) ? combined : null;\n  }\n\n  /* ---------------- Normalization, Tokenization & Ranking ---------------- */\n\n  function normalizeText(value) {\n    if (value === null || value === undefined) {\n      return "";\n    }\n    var s = String(value);\n    if (typeof s.normalize === "function") {\n      s = s.normalize("NFKC");\n    }\n    return s.toLowerCase();\n  }\n\n  function tokenize(query) {\n    var norm = normalizeText(query).trim();\n    if (!norm) {\n      return [];\n    }\n    var parts = norm.split(/\\s+/);\n    var seen = Object.create(null);\n    var tokens = [];\n    for (var i = 0; i < parts.length; i++) {\n      var t = parts[i];\n      if (t && !seen[t]) {\n        seen[t] = true;\n        tokens.push(t);\n      }\n    }\n    return tokens;\n  }\n\n  function extractIdCodes(entry) {\n    var codes = [];\n    if (entry.id) {\n      var idNorm = normalizeText(entry.id).trim();\n      codes.push(idNorm);\n      var colonIdx = idNorm.indexOf(":");\n      if (colonIdx >= 0 && colonIdx + 1 < idNorm.length) {\n        codes.push(idNorm.slice(colonIdx + 1));\n      }\n    }\n    if (entry.badge) {\n      var badgeNorm = normalizeText(entry.badge).trim();\n      codes.push(badgeNorm);\n      var segs = badgeNorm.split(/[·|\\s,/]+/);\n      for (var i = 0; i < segs.length; i++) {\n        if (segs[i]) {\n          codes.push(segs[i]);\n        }\n      }\n    }\n    return codes;\n  }\n\n  function hasExactWord(haystack, token) {\n    if (!haystack || !token) {\n      return false;\n    }\n    var idx = 0;\n    while ((idx = haystack.indexOf(token, idx)) !== -1) {\n      var beforeOk = idx === 0 || /[\\s,;:()\\[\\]{}<>"\'`/|·]/.test(haystack.charAt(idx - 1));\n      var end = idx + token.length;\n      var afterOk = end === haystack.length || /[\\s,;:()\\[\\]{}<>"\'`/|·]/.test(haystack.charAt(end));\n      if (beforeOk && afterOk) {\n        return true;\n      }\n      idx = end;\n    }\n    return false;\n  }\n\n  function scoreEntry(entry, tokens, fullQueryNorm) {\n    if (!entry || !tokens || !tokens.length) {\n      return 0;\n    }\n    var title = normalizeText(entry.title);\n    var docTitle = normalizeText(entry.doc_title);\n    var keywords = normalizeText(entry.keywords);\n    var text = normalizeText(entry.text);\n    var badge = normalizeText(entry.badge);\n    var idNorm = normalizeText(entry.id);\n    var idCodes = extractIdCodes(entry);\n\n    var combined = title + " " + docTitle + " " + keywords + " " + text + " " + badge + " " + idNorm;\n    var matchedTerms = [];\n    /* Multi-token AND matching with synonym expansion per token */\n    for (var k = 0; k < tokens.length; k++) {\n      var variants = expandTokenVariants(tokens[k]);\n      var hitVariant = null;\n      var isDirect = false;\n      for (var v = 0; v < variants.length; v++) {\n        if (combined.indexOf(variants[v]) !== -1) {\n          hitVariant = variants[v];\n          isDirect = (v === 0);\n          break;\n        }\n      }\n      if (!hitVariant) {\n        return 0;\n      }\n      matchedTerms.push({ tok: hitVariant, direct: isDirect });\n    }\n\n    var score = 0;\n    var kind = entry.kind || "";\n\n    /* Full-query exact ID match */\n    if (fullQueryNorm) {\n      for (var c = 0; c < idCodes.length; c++) {\n        if (idCodes[c] === fullQueryNorm) {\n          score += 200;\n          break;\n        }\n      }\n      if (title.indexOf(fullQueryNorm) === 0) {\n        score += 40;\n      } else if (tokens.length > 1 && title.indexOf(fullQueryNorm) !== -1) {\n        score += 35;\n      }\n      if (tokens.length > 1 && text.indexOf(fullQueryNorm) !== -1) {\n        score += 15;\n      }\n    }\n\n    for (var i = 0; i < matchedTerms.length; i++) {\n      var tok = matchedTerms[i].tok;\n      var factor = matchedTerms[i].direct ? 1 : 0.72;\n      var tokScore = 0;\n      var tokMatchedExactCode = false;\n      for (var j = 0; j < idCodes.length; j++) {\n        if (idCodes[j] === tok) {\n          tokMatchedExactCode = true;\n          break;\n        }\n      }\n      if (tokMatchedExactCode) {\n        tokScore += 200;\n      } else if (idNorm.indexOf(tok) !== -1) {\n        tokScore += 40;\n      }\n\n      if (title.indexOf(tok) === 0) {\n        tokScore += 100;\n      } else if (title.indexOf(tok) !== -1) {\n        tokScore += 80;\n      }\n\n      if (keywords.indexOf(tok) !== -1) {\n        tokScore += 50;\n      }\n\n      if (kind === "glossary" || kind === "exercise" || kind === "ecosystem") {\n        if (title === tok || hasExactWord(title, tok) || hasExactWord(keywords, tok)) {\n          tokScore += 60;\n        }\n      }\n\n      if (docTitle.indexOf(tok) !== -1) {\n        tokScore += 20;\n      }\n\n      if (badge.indexOf(tok) !== -1) {\n        tokScore += 25;\n      }\n\n      if (text.indexOf(tok) !== -1) {\n        tokScore += 20;\n      }\n      score += Math.round(tokScore * factor);\n    }\n\n    /* Slight deterministic nudge for curated definitions/chapters on ties */\n    if (kind === "glossary" || kind === "chapter_section") {\n      score += 2;\n    } else if (kind === "ecosystem" || kind === "lab" || kind === "handbook_section") {\n      score += 1;\n    }\n    return score;\n  }\n\n  function searchIndex(indexData, query, activeKind) {\n    var tokens = tokenize(query);\n    var fullQueryNorm = normalizeText(query).trim();\n    var entries = indexData && Array.isArray(indexData.entries) ? indexData.entries : [];\n    var counts = {\n      all: 0,\n      chapter_section: 0,\n      glossary: 0,\n      ecosystem: 0,\n      exercise: 0,\n      handbook_section: 0,\n      lab: 0\n    };\n    var matchedAll = [];\n\n    if (!tokens.length) {\n      return {\n        tokens: tokens,\n        counts: counts,\n        totalForKind: 0,\n        results: []\n      };\n    }\n\n    var highlightTokens = [];\n    for (var ti = 0; ti < tokens.length; ti++) {\n      var vars = expandTokenVariants(tokens[ti]);\n      for (var vi = 0; vi < vars.length; vi++) {\n        if (highlightTokens.indexOf(vars[vi]) === -1) {\n          highlightTokens.push(vars[vi]);\n        }\n      }\n    }\n\n    for (var i = 0; i < entries.length; i++) {\n      var entry = entries[i];\n      var s = scoreEntry(entry, tokens, fullQueryNorm);\n      if (s > 0) {\n        counts.all += 1;\n        if (Object.prototype.hasOwnProperty.call(counts, entry.kind)) {\n          counts[entry.kind] += 1;\n        }\n        if (!activeKind || activeKind === "all" || entry.kind === activeKind) {\n          matchedAll.push({ entry: entry, score: s, order: i });\n        }\n      }\n    }\n\n    matchedAll.sort(function (a, b) {\n      if (b.score !== a.score) {\n        return b.score - a.score;\n      }\n      return a.order - b.order;\n    });\n\n    return {\n      tokens: tokens,\n      highlightTokens: highlightTokens,\n      counts: counts,\n      totalForKind: matchedAll.length,\n      results: matchedAll.slice(0, MAX_RESULTS)\n    };\n  }\n\n  /* ---------------- Safe Highlighting & Snippet Extraction ---------------- */\n\n  function buildNormalizedCharMap(raw) {\n    var lower = "";\n    var map = [];\n    for (var i = 0; i < raw.length; i++) {\n      var ch = raw.charAt(i);\n      /* Handle surrogate pairs cleanly */\n      var code = raw.charCodeAt(i);\n      if (code >= 0xd800 && code <= 0xdbff && i + 1 < raw.length) {\n        var next = raw.charCodeAt(i + 1);\n        if (next >= 0xdc00 && next <= 0xdfff) {\n          ch = raw.slice(i, i + 2);\n        }\n      }\n      var normCh = normalizeText(ch);\n      for (var j = 0; j < normCh.length; j++) {\n        lower += normCh.charAt(j);\n        map.push({ start: i, end: i + ch.length });\n      }\n      if (ch.length === 2) {\n        i += 1;\n      }\n    }\n    return { norm: lower, map: map };\n  }\n\n  function findHighlightIntervals(rawText, tokens) {\n    if (!rawText || !tokens || !tokens.length) {\n      return [];\n    }\n    var mapped = buildNormalizedCharMap(rawText);\n    var norm = mapped.norm;\n    var map = mapped.map;\n    var intervals = [];\n\n    for (var i = 0; i < tokens.length; i++) {\n      var tok = tokens[i];\n      if (!tok) {\n        continue;\n      }\n      var pos = 0;\n      while ((pos = norm.indexOf(tok, pos)) !== -1) {\n        var startInfo = map[pos];\n        var endInfo = map[pos + tok.length - 1];\n        if (startInfo && endInfo) {\n          intervals.push([startInfo.start, endInfo.end]);\n        }\n        pos += tok.length;\n      }\n    }\n\n    if (!intervals.length) {\n      return [];\n    }\n    intervals.sort(function (a, b) {\n      return a[0] - b[0] || a[1] - b[1];\n    });\n    var merged = [intervals[0]];\n    for (var m = 1; m < intervals.length; m++) {\n      var prev = merged[merged.length - 1];\n      var cur = intervals[m];\n      if (cur[0] <= prev[1]) {\n        if (cur[1] > prev[1]) {\n          prev[1] = cur[1];\n        }\n      } else {\n        merged.push(cur);\n      }\n    }\n    return merged;\n  }\n\n  function buildHighlightParts(rawText, tokens) {\n    var text = rawText ? String(rawText) : "";\n    if (!text) {\n      return [];\n    }\n    var merged = findHighlightIntervals(text, tokens);\n    if (!merged.length) {\n      return [{ text: text, mark: false }];\n    }\n    var parts = [];\n    var cursor = 0;\n    for (var i = 0; i < merged.length; i++) {\n      var seg = merged[i];\n      if (seg[0] > cursor) {\n        parts.push({ text: text.slice(cursor, seg[0]), mark: false });\n      }\n      parts.push({ text: text.slice(seg[0], seg[1]), mark: true });\n      cursor = seg[1];\n    }\n    if (cursor < text.length) {\n      parts.push({ text: text.slice(cursor), mark: false });\n    }\n    return parts;\n  }\n\n  function extractSnippet(rawText, tokens) {\n    var text = rawText ? String(rawText).replace(/\\s+/g, " ").trim() : "";\n    if (!text) {\n      return "";\n    }\n    if (text.length <= SNIPPET_RADIUS * 2 + 20) {\n      return text;\n    }\n    var intervals = findHighlightIntervals(text, tokens);\n    if (!intervals.length) {\n      return text.slice(0, SNIPPET_RADIUS * 2) + "...";\n    }\n    var first = intervals[0][0];\n    var start = Math.max(0, first - SNIPPET_RADIUS);\n    var end = Math.min(text.length, start + SNIPPET_RADIUS * 2 + 20);\n    if (end - start < SNIPPET_RADIUS * 2 && start > 0) {\n      start = Math.max(0, end - SNIPPET_RADIUS * 2);\n    }\n    var prefix = start > 0 ? "..." : "";\n    var suffix = end < text.length ? "..." : "";\n    return prefix + text.slice(start, end) + suffix;\n  }\n\n  function appendHighlightedText(doc, container, rawText, tokens) {\n    var parts = buildHighlightParts(rawText, tokens);\n    for (var i = 0; i < parts.length; i++) {\n      if (parts[i].mark) {\n        var mark = doc.createElement("mark");\n        mark.className = "omni-search-mark";\n        mark.textContent = parts[i].text;\n        container.appendChild(mark);\n      } else {\n        container.appendChild(doc.createTextNode(parts[i].text));\n      }\n    }\n  }\n\n  /* Export pure helpers when loaded inside Node.js for unit testing */\n  if (typeof module !== "undefined" && module && module.exports) {\n    module.exports = {\n      isSafeRelativeUrl: isSafeRelativeUrl,\n      resolveBasePrefixFromSrc: resolveBasePrefixFromSrc,\n      resolveEntryUrl: resolveEntryUrl,\n      normalizeText: normalizeText,\n      tokenize: tokenize,\n      expandTokenVariants: expandTokenVariants,\n      scoreEntry: scoreEntry,\n      searchIndex: searchIndex,\n      extractSnippet: extractSnippet,\n      buildHighlightParts: buildHighlightParts\n    };\n  }\n\n  /* ---------------- Browser UI Controller ---------------- */\n\n  var doc = root && root.document;\n  if (!doc || typeof doc.createElement !== "function") {\n    return;\n  }\n\n  var basePrefix = detectBasePrefix(doc);\n  var indexPromise = null;\n  var loadedIndex = null;\n  var loadError = false;\n  var activeKind = "all";\n  var activeIndex = -1;\n  var lastTrigger = null;\n  var currentResults = [];\n  var isOpen = false;\n  var dom = null;\n\n  function loadIndex() {\n    if (loadedIndex) {\n      return Promise.resolve(loadedIndex);\n    }\n    if (root.OMNI_SITE_SEARCH_INDEX && Array.isArray(root.OMNI_SITE_SEARCH_INDEX.entries)) {\n      loadedIndex = root.OMNI_SITE_SEARCH_INDEX;\n      loadError = false;\n      return Promise.resolve(loadedIndex);\n    }\n    if (indexPromise) {\n      return indexPromise;\n    }\n    var scriptUrl = resolveEntryUrl("search_index.js", basePrefix);\n    if (!scriptUrl) {\n      loadError = true;\n      return Promise.reject(new Error("Invalid search index path"));\n    }\n    indexPromise = new Promise(function (resolve, reject) {\n      var script = doc.createElement("script");\n      script.src = scriptUrl;\n      script.async = true;\n      script.onload = function () {\n        if (root.OMNI_SITE_SEARCH_INDEX && Array.isArray(root.OMNI_SITE_SEARCH_INDEX.entries)) {\n          loadedIndex = root.OMNI_SITE_SEARCH_INDEX;\n          loadError = false;\n          resolve(loadedIndex);\n        } else {\n          loadError = true;\n          indexPromise = null;\n          reject(new Error("Invalid search index payload"));\n        }\n      };\n      script.onerror = function () {\n        loadError = true;\n        indexPromise = null;\n        reject(new Error("Failed to load search_index.js"));\n      };\n      (doc.head || doc.body || doc.documentElement).appendChild(script);\n    });\n    return indexPromise;\n  }\n\n  function clearNode(node) {\n    while (node.firstChild) {\n      node.removeChild(node.firstChild);\n    }\n  }\n\n  function isEditableTarget(el) {\n    if (!el || !el.tagName) {\n      return false;\n    }\n    var tag = el.tagName.toLowerCase();\n    if (tag === "input" || tag === "textarea" || tag === "select") {\n      return true;\n    }\n    if (el.isContentEditable) {\n      return true;\n    }\n    if (typeof el.getAttribute === "function" && el.getAttribute("contenteditable") !== null && el.getAttribute("contenteditable") !== "false") {\n      return true;\n    }\n    return false;\n  }\n\n  function openEnclosingDetails(hash) {\n    if (!hash || hash.charAt(0) !== "#") {\n      return;\n    }\n    var id;\n    try {\n      id = decodeURIComponent(hash.slice(1));\n    } catch (_err) {\n      id = hash.slice(1);\n    }\n    if (!id) {\n      return;\n    }\n    var target = doc.getElementById(id);\n    if (!target) {\n      return;\n    }\n    if (typeof root.ensureArchiveOpenForTarget === "function") {\n      root.ensureArchiveOpenForTarget(target);\n    } else {\n      var node = target;\n      while (node && node !== doc.body) {\n        if (node.tagName && node.tagName.toLowerCase() === "details" && !node.open) {\n          node.open = true;\n        }\n        node = node.parentNode;\n      }\n    }\n    if (typeof target.scrollIntoView === "function") {\n      target.scrollIntoView({ behavior: "smooth", block: "start" });\n    }\n  }\n\n  function isSamePageUrl(href) {\n    if (!href) {\n      return false;\n    }\n    var hashPos = href.indexOf("#");\n    if (hashPos === -1) {\n      return false;\n    }\n    var pathPart = href.slice(0, hashPos);\n    if (!pathPart) {\n      return true;\n    }\n    try {\n      var target = new URL(href, root.location.href);\n      var current = new URL(root.location.href);\n      return target.origin === current.origin && target.pathname === current.pathname && Boolean(target.hash);\n    } catch (_err) {\n      return false;\n    }\n  }\n\n  function navigateToResult(entry) {\n    if (!entry || !entry.url) {\n      return;\n    }\n    var safeUrl = resolveEntryUrl(entry.url, basePrefix);\n    if (!safeUrl) {\n      return;\n    }\n    var samePage = isSamePageUrl(safeUrl);\n    var hashPos = safeUrl.indexOf("#");\n    var hash = hashPos >= 0 ? safeUrl.slice(hashPos) : "";\n    closeDialog();\n    if (samePage && hash) {\n      if (root.location.hash !== hash) {\n        root.location.hash = hash;\n      }\n      setTimeout(function () {\n        openEnclosingDetails(hash);\n      }, 0);\n    } else {\n      root.location.href = safeUrl;\n    }\n  }\n\n  function ensureDom() {\n    if (dom) {\n      return dom;\n    }\n    var backdrop = doc.createElement("div");\n    backdrop.className = "omni-search-backdrop";\n    backdrop.hidden = true;\n    backdrop.setAttribute("role", "presentation");\n\n    var dialog = doc.createElement("div");\n    dialog.className = "omni-search-dialog";\n    dialog.setAttribute("role", "dialog");\n    dialog.setAttribute("aria-modal", "true");\n    dialog.setAttribute("aria-label", UI.dialog_label);\n\n    var header = doc.createElement("div");\n    header.className = "omni-search-header";\n\n    var input = doc.createElement("input");\n    input.type = "search";\n    input.className = "omni-search-input";\n    input.placeholder = UI.input_placeholder;\n    input.autocomplete = "off";\n    input.spellcheck = false;\n    input.setAttribute("aria-label", UI.dialog_label);\n    input.setAttribute("aria-controls", "omni-search-results");\n    input.setAttribute("aria-autocomplete", "list");\n\n    var clearBtn = doc.createElement("button");\n    clearBtn.type = "button";\n    clearBtn.className = "omni-search-clear";\n    clearBtn.textContent = UI.clear_label;\n    clearBtn.hidden = true;\n\n    var closeBtn = doc.createElement("button");\n    closeBtn.type = "button";\n    closeBtn.className = "omni-search-close";\n    closeBtn.setAttribute("aria-label", UI.close_label);\n    closeBtn.textContent = "Esc";\n\n    header.appendChild(input);\n    header.appendChild(clearBtn);\n    header.appendChild(closeBtn);\n\n    var chips = doc.createElement("div");\n    chips.className = "omni-search-chips";\n    chips.setAttribute("role", "tablist");\n\n    var status = doc.createElement("div");\n    status.className = "omni-search-status";\n    status.setAttribute("aria-live", "polite");\n\n    var results = doc.createElement("div");\n    results.id = "omni-search-results";\n    results.className = "omni-search-results";\n    results.setAttribute("role", "listbox");\n\n    var footer = doc.createElement("div");\n    footer.className = "omni-search-footer";\n    footer.textContent = UI.keyboard_hint;\n\n    dialog.appendChild(header);\n    dialog.appendChild(chips);\n    dialog.appendChild(status);\n    dialog.appendChild(results);\n    dialog.appendChild(footer);\n    backdrop.appendChild(dialog);\n    doc.body.appendChild(backdrop);\n\n    dom = {\n      backdrop: backdrop,\n      dialog: dialog,\n      input: input,\n      clearBtn: clearBtn,\n      closeBtn: closeBtn,\n      chips: chips,\n      status: status,\n      results: results\n    };\n\n    backdrop.addEventListener("click", function (e) {\n      if (e.target === backdrop) {\n        closeDialog();\n      }\n    });\n\n    closeBtn.addEventListener("click", function () {\n      closeDialog();\n    });\n\n    clearBtn.addEventListener("click", function () {\n      dom.input.value = "";\n      activeIndex = -1;\n      render();\n      dom.input.focus();\n    });\n\n    input.addEventListener("input", function () {\n      activeIndex = -1;\n      render();\n    });\n\n    dialog.addEventListener("keydown", function (e) {\n      if (e.key === "Escape") {\n        e.preventDefault();\n        closeDialog();\n        return;\n      }\n      if (e.key === "ArrowDown") {\n        e.preventDefault();\n        moveActive(1);\n        return;\n      }\n      if (e.key === "ArrowUp") {\n        e.preventDefault();\n        moveActive(-1);\n        return;\n      }\n      if (e.key === "Enter" && doc.activeElement === dom.input) {\n        if (activeIndex >= 0 && activeIndex < currentResults.length) {\n          e.preventDefault();\n          navigateToResult(currentResults[activeIndex].entry);\n        }\n        return;\n      }\n      if (e.key === "Tab") {\n        var focusable = dialog.querySelectorAll(\n          \'button:not([disabled]):not([hidden]), input:not([disabled]), a[href]:not([hidden])\'\n        );\n        if (!focusable.length) {\n          return;\n        }\n        var first = focusable[0];\n        var last = focusable[focusable.length - 1];\n        if (e.shiftKey && doc.activeElement === first) {\n          e.preventDefault();\n          last.focus();\n        } else if (!e.shiftKey && doc.activeElement === last) {\n          e.preventDefault();\n          first.focus();\n        }\n      }\n    });\n\n    return dom;\n  }\n\n  function moveActive(delta) {\n    if (!dom || !currentResults.length) {\n      return;\n    }\n    if (activeIndex === -1) {\n      activeIndex = delta > 0 ? 0 : currentResults.length - 1;\n    } else {\n      activeIndex = (activeIndex + delta + currentResults.length) % currentResults.length;\n    }\n    updateActiveHighlight();\n  }\n\n  function updateActiveHighlight() {\n    if (!dom) {\n      return;\n    }\n    var items = dom.results.querySelectorAll(".omni-search-item");\n    for (var i = 0; i < items.length; i++) {\n      var selected = i === activeIndex;\n      items[i].classList.toggle("is-active", selected);\n      items[i].setAttribute("aria-selected", selected ? "true" : "false");\n      if (selected) {\n        dom.input.setAttribute("aria-activedescendant", items[i].id);\n        if (typeof items[i].scrollIntoView === "function") {\n          items[i].scrollIntoView({ block: "nearest" });\n        }\n      }\n    }\n    if (activeIndex < 0 || activeIndex >= items.length) {\n      dom.input.removeAttribute("aria-activedescendant");\n    }\n  }\n\n  function renderFilterChips(counts) {\n    clearNode(dom.chips);\n    for (var i = 0; i < FILTER_KINDS.length; i++) {\n      (function (kindInfo) {\n        var btn = doc.createElement("button");\n        btn.type = "button";\n        btn.className = "omni-search-chip" + (activeKind === kindInfo.key ? " is-active" : "");\n        btn.setAttribute("role", "tab");\n        btn.setAttribute("aria-selected", activeKind === kindInfo.key ? "true" : "false");\n        var countText = counts && typeof counts[kindInfo.key] === "number" ? " (" + counts[kindInfo.key] + ")" : "";\n        btn.textContent = kindInfo.label + countText;\n        btn.addEventListener("click", function () {\n          activeKind = kindInfo.key;\n          activeIndex = -1;\n          render();\n          dom.input.focus();\n        });\n        dom.chips.appendChild(btn);\n      })(FILTER_KINDS[i]);\n    }\n  }\n\n  function renderQuickQueries() {\n    var wrap = doc.createElement("div");\n    wrap.className = "omni-search-empty";\n\n    var hint = doc.createElement("p");\n    hint.className = "omni-search-hint";\n    hint.textContent = UI.empty_hint;\n    wrap.appendChild(hint);\n\n    var quickRow = doc.createElement("div");\n    quickRow.className = "omni-search-quick";\n    for (var i = 0; i < UI.quick_queries.length; i++) {\n      (function (qText) {\n        var chip = doc.createElement("button");\n        chip.type = "button";\n        chip.className = "omni-search-quick-btn";\n        chip.textContent = qText;\n        chip.addEventListener("click", function () {\n          dom.input.value = qText;\n          activeKind = "all";\n          activeIndex = -1;\n          render();\n          dom.input.focus();\n        });\n        quickRow.appendChild(chip);\n      })(UI.quick_queries[i]);\n    }\n    wrap.appendChild(quickRow);\n    dom.results.appendChild(wrap);\n  }\n\n  function formatResultCount(total, shown) {\n    var suffix = UI.result_count_suffix;\n    if (total === 1 && UI.result_count_singular) {\n      suffix = UI.result_count_singular;\n    }\n    var msg = UI.result_count_prefix + total + suffix;\n    if (total > shown) {\n      msg += UI.result_truncated_prefix + shown + UI.result_truncated_suffix;\n    }\n    return msg;\n  }\n\n  function render() {\n    if (!dom) {\n      return;\n    }\n    var query = dom.input.value || "";\n    dom.clearBtn.hidden = !query.trim();\n    clearNode(dom.results);\n\n    if (loadError) {\n      renderFilterChips(null);\n      dom.status.textContent = UI.load_error;\n      var retryWrap = doc.createElement("div");\n      retryWrap.className = "omni-search-empty";\n      var retryBtn = doc.createElement("button");\n      retryBtn.type = "button";\n      retryBtn.className = "omni-search-quick-btn";\n      retryBtn.textContent = UI.retry;\n      retryBtn.addEventListener("click", function () {\n        loadError = false;\n        dom.status.textContent = UI.loading;\n        loadIndex().then(render, render);\n      });\n      retryWrap.appendChild(retryBtn);\n      dom.results.appendChild(retryWrap);\n      return;\n    }\n\n    if (!loadedIndex) {\n      renderFilterChips(null);\n      dom.status.textContent = UI.loading;\n      currentResults = [];\n      return;\n    }\n\n    var searchOut = searchIndex(loadedIndex, query, activeKind);\n    var hlTokens = searchOut.highlightTokens || searchOut.tokens;\n    renderFilterChips(searchOut.tokens.length ? searchOut.counts : null);\n\n    if (!searchOut.tokens.length) {\n      currentResults = [];\n      dom.status.textContent = "";\n      renderQuickQueries();\n      return;\n    }\n\n    currentResults = searchOut.results;\n    dom.status.textContent = formatResultCount(searchOut.totalForKind, currentResults.length);\n\n    if (!currentResults.length) {\n      var noRes = doc.createElement("div");\n      noRes.className = "omni-search-empty";\n      noRes.textContent = UI.no_results;\n      dom.results.appendChild(noRes);\n      return;\n    }\n\n    if (activeIndex < 0) {\n      activeIndex = 0;\n    } else if (activeIndex >= currentResults.length) {\n      activeIndex = currentResults.length - 1;\n    }\n\n    for (var i = 0; i < currentResults.length; i++) {\n      (function (idx, item) {\n        var entry = item.entry;\n        var safeHref = resolveEntryUrl(entry.url, basePrefix);\n        var link = doc.createElement("a");\n        link.id = "omni-search-opt-" + idx;\n        link.className = "omni-search-item" + (idx === activeIndex ? " is-active" : "");\n        link.setAttribute("role", "option");\n        link.setAttribute("aria-selected", idx === activeIndex ? "true" : "false");\n        if (safeHref) {\n          link.setAttribute("href", safeHref);\n        }\n        link.addEventListener("click", function (e) {\n          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {\n            e.preventDefault();\n            navigateToResult(entry);\n          }\n        });\n        link.addEventListener("mouseenter", function () {\n          activeIndex = idx;\n          updateActiveHighlight();\n        });\n\n        var meta = doc.createElement("div");\n        meta.className = "omni-search-meta";\n\n        if (entry.badge) {\n          var badge = doc.createElement("span");\n          badge.className = "omni-search-badge";\n          badge.textContent = String(entry.badge);\n          meta.appendChild(badge);\n        }\n        if (entry.doc_title) {\n          var docTitle = doc.createElement("span");\n          docTitle.className = "omni-search-doc";\n          docTitle.textContent = String(entry.doc_title);\n          meta.appendChild(docTitle);\n        }\n        link.appendChild(meta);\n\n        var title = doc.createElement("div");\n        title.className = "omni-search-title";\n        appendHighlightedText(doc, title, entry.title || entry.id || "", hlTokens);\n        link.appendChild(title);\n\n        var snippetText = extractSnippet(entry.text || entry.keywords || "", hlTokens);\n        if (snippetText) {\n          var snippet = doc.createElement("div");\n          snippet.className = "omni-search-snippet";\n          appendHighlightedText(doc, snippet, snippetText, hlTokens);\n          link.appendChild(snippet);\n        }\n\n        dom.results.appendChild(link);\n      })(i, currentResults[i]);\n    }\n    updateActiveHighlight();\n  }\n\n  function openDialog(initialQuery, triggerEl) {\n    ensureDom();\n    if (triggerEl) {\n      lastTrigger = triggerEl;\n    } else if (!lastTrigger && doc.activeElement && doc.activeElement !== doc.body) {\n      lastTrigger = doc.activeElement;\n    }\n    if (typeof initialQuery === "string") {\n      dom.input.value = initialQuery;\n    }\n    dom.backdrop.hidden = false;\n    isOpen = true;\n    doc.documentElement.classList.add("omni-search-open");\n    render();\n    dom.input.focus();\n    loadIndex().then(\n      function () {\n        if (isOpen) {\n          render();\n        }\n      },\n      function () {\n        if (isOpen) {\n          render();\n        }\n      }\n    );\n  }\n\n  function closeDialog() {\n    if (!dom || !isOpen) {\n      return;\n    }\n    dom.backdrop.hidden = true;\n    isOpen = false;\n    doc.documentElement.classList.remove("omni-search-open");\n    if (lastTrigger && typeof lastTrigger.focus === "function") {\n      try {\n        lastTrigger.focus();\n      } catch (_err) {\n        /* ignore detached trigger */\n      }\n    }\n    lastTrigger = null;\n  }\n\n  function bindEvents() {\n    doc.addEventListener("click", function (e) {\n      var target = e.target;\n      if (target && typeof target.closest === "function") {\n        var trigger = target.closest("[data-open-omni-search]");\n        if (trigger) {\n          e.preventDefault();\n          openDialog(undefined, trigger);\n        }\n      }\n    });\n\n    doc.addEventListener("keydown", function (e) {\n      var key = e.key ? e.key.toLowerCase() : "";\n      if ((e.ctrlKey || e.metaKey) && !e.altKey && key === "k") {\n        e.preventDefault();\n        if (isOpen) {\n          dom.input.focus();\n        } else {\n          openDialog(undefined, doc.activeElement);\n        }\n        return;\n      }\n      if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !isOpen && !isEditableTarget(e.target)) {\n        e.preventDefault();\n        openDialog(undefined, e.target);\n      }\n    });\n\n    /* Auto-open if URL carries ?q=... */\n    try {\n      var search = root.location && root.location.search ? root.location.search : "";\n      if (search && search.indexOf("q=") !== -1) {\n        var params = new URLSearchParams(search);\n        var q = params.get("q");\n        if (q !== null && q.trim() !== "") {\n          var launch = function () {\n            openDialog(q, null);\n          };\n          if (doc.readyState === "loading") {\n            doc.addEventListener("DOMContentLoaded", launch, { once: true });\n          } else {\n            launch();\n          }\n        }\n      }\n    } catch (_err) {\n      /* ignore malformed search string */\n    }\n  }\n\n  bindEvents();\n})(typeof globalThis !== "undefined" ? globalThis : window);\n'
 
 def render_client_search_js(*, english: bool) -> str:
     """Emit self-contained offline search UI & engine JS (strictly zero CJK when english=True)."""
@@ -326,6 +359,25 @@ def _truncate_text(text: str, limit: int) -> str:
     if cut < limit // 2:
         cut = limit
     return text[:cut].rstrip(" ,;:.") + "…"
+
+
+_KEY_TERM_RE = re.compile(
+    r"\b(?:[A-Z]{2,}[A-Za-z0-9\-/]*|[A-Z][a-z]+[A-Z][A-Za-z0-9\-]*|[A-Za-z]+-[A-Za-z0-9\-]{2,}|Gibbs|Nyquist|Slaney|Whisper|Mimi|Moshi|CosyVoice|VibeVoice|Voxtral|PersonaPlex|MiniCPM|Nemotron|ReDimNet2|LongCat|Lyria|Phonon|Zonos|Muse|Gander|LiveKit|Pipecat|TensorRT|SGLang|vLLM)\b"
+)
+_KEY_TERM_STOP = frozenset({"THE", "AND", "FOR", "WITH", "FROM", "THIS", "THAT", "HTTP", "HTTPS", "HTML", "JSON", "TRUE", "FALSE", "NULL"})
+
+
+def _extract_key_terms(text: str, *, limit: int = 26) -> list[str]:
+    seen: dict[str, None] = {}
+    for m in _KEY_TERM_RE.finditer(text or ""):
+        tok = m.group(0).strip("-/")
+        if len(tok) < 2 or len(tok) > 36 or tok.upper() in _KEY_TERM_STOP:
+            continue
+        if tok not in seen:
+            seen[tok] = None
+            if len(seen) >= limit:
+                break
+    return list(seen.keys())
 
 
 def _extract_equation_tags(text: str) -> list[str]:
@@ -830,8 +882,11 @@ def build_search_index_payload(
         "handbook_section": 0,
         "exercise": 0,
         "glossary": 0,
+        "ecosystem": 0,
         "lab": 0,
     }
+    has_glossary_page = (site_dir / "glossary.html").is_file()
+    has_ecosystem_page = (site_dir / "ecosystem.html").is_file()
 
     # 1. Chapter sections & 3. Exercises (from built chapter HTML)
     for ch in chapters:
@@ -854,26 +909,31 @@ def build_search_index_payload(
                 continue
             url = f"{ch_html}#{sec.sec_id}" if (sec.sec_id and sec.sec_id in parsed.all_ids) else ch_html
             eq_tags = _extract_equation_tags(body_text)
+            key_terms = _extract_key_terms(body_text)
             title = sec.title or ch_title
-            entries.append(
-                {
-                    "id": f"ch:{ch_html}:{sec.sec_id or idx}",
-                    "kind": "chapter_section",
-                    "badge": badge,
-                    "title": title,
-                    "doc_title": ch_title if title != ch_title else "",
-                    "url": url,
-                    "keywords": " ".join(eq_tags),
-                    "text": _truncate_text(body_text, 12000),
-                    "eqs": eq_tags,
-                }
-            )
+            rec_ch: dict[str, Any] = {
+                "id": f"ch:{ch_html}:{sec.sec_id or idx}",
+                "kind": "chapter_section",
+                "badge": badge,
+                "title": title,
+                "url": url,
+                "text": _truncate_text(body_text, CHAPTER_TEXT_LIMIT),
+            }
+            if title != ch_title:
+                rec_ch["doc_title"] = ch_title
+            kw_ch = _norm_ws(" ".join(eq_tags + key_terms[:18]))
+            if kw_ch:
+                rec_ch["keywords"] = kw_ch
+            if eq_tags:
+                rec_ch["eqs"] = eq_tags
+            entries.append(rec_ch)
             counts["chapter_section"] += 1
 
         seen_ex_in_doc: dict[str, dict[str, Any]] = {}
         for ex in parsed.exercises:
             ex_body = _norm_ws("".join(ex.parts))
             ex_url = f"{ch_html}#{ex.ex_id}" if ex.ex_id in parsed.all_ids else ch_html
+            ex_terms = _extract_key_terms(ex_body, limit=10)
             cand = {
                 "id": f"ex:{ex.code}",
                 "kind": "exercise",
@@ -882,8 +942,8 @@ def build_search_index_payload(
                 "title": ex.title or ex.code,
                 "doc_title": ch_title,
                 "url": ex_url,
-                "keywords": f"{ex.code} {ex.ex_id}",
-                "text": _truncate_text(ex_body, 2000),
+                "keywords": _norm_ws(" ".join([ex.code, ex.ex_id] + ex_terms)),
+                "text": _truncate_text(ex_body, EXERCISE_TEXT_LIMIT),
             }
             prev = seen_ex_in_doc.get(ex.code)
             if prev is None:
@@ -922,23 +982,27 @@ def build_search_index_payload(
                 else rel_path
             )
             eq_tags = _extract_equation_tags(body_text)
+            key_terms = _extract_key_terms(body_text, limit=18)
             title = sec.title or hb_title
-            entries.append(
-                {
-                    "id": f"hb:{badge}:{sec.sec_id or idx}",
-                    "kind": "handbook_section",
-                    "badge": badge,
-                    "title": title,
-                    "doc_title": hb_title if title != hb_title else "",
-                    "url": url,
-                    "keywords": " ".join([badge] + eq_tags),
-                    "text": _truncate_text(body_text, 12000),
-                    "eqs": eq_tags,
-                }
-            )
+            rec_hb: dict[str, Any] = {
+                "id": f"hb:{badge}:{sec.sec_id or idx}",
+                "kind": "handbook_section",
+                "badge": badge,
+                "title": title,
+                "url": url,
+                "text": _truncate_text(body_text, HANDBOOK_TEXT_LIMIT),
+            }
+            if title != hb_title:
+                rec_hb["doc_title"] = hb_title
+            kw_hb = _norm_ws(" ".join([badge] + eq_tags + key_terms[:14]))
+            if kw_hb:
+                rec_hb["keywords"] = kw_hb
+            if eq_tags:
+                rec_hb["eqs"] = eq_tags
+            entries.append(rec_hb)
             counts["handbook_section"] += 1
 
-    # 4. Bilingual glossary terms (docs/glossary.md)
+    # 4. Bilingual glossary terms (docs/glossary.md) + Appendix A symbols/collisions
     glossary_path = root / "docs" / "glossary.md"
     if glossary_path.is_file():
         records = parse_glossary_md(glossary_path.read_text(encoding="utf-8"))
@@ -946,7 +1010,11 @@ def build_search_index_payload(
             primary_title = rec.en_term if english else f"{rec.zh_term} ({rec.en_term})" if rec.en_term and rec.en_term != rec.zh_term else rec.zh_term
             definition = rec.en_def if english else rec.zh_def
             bilingual_kw = _norm_ws(f"#{rec.num} {rec.en_term} {rec.ref}" if english else f"#{rec.num} {rec.zh_term} {rec.en_term} {rec.ref}")
-            url = resolve_glossary_url(rec.ref, chapter_by_num, ids_by_file)
+            url = (
+                f"glossary.html#gl-{rec.num}"
+                if (has_glossary_page and not english)
+                else resolve_glossary_url(rec.ref, chapter_by_num, ids_by_file)
+            )
             entries.append(
                 {
                     "id": f"gl:{rec.num}",
@@ -957,52 +1025,204 @@ def build_search_index_payload(
                     "doc_title": rec.ref,
                     "url": url,
                     "keywords": bilingual_kw,
-                    "text": definition,
+                    "text": _truncate_text(definition, 320),
                 }
             )
             counts["glossary"] += 1
 
-    # 5. Browser labs (manifest["browser_labs"])
-    for lab in manifest.get("browser_labs", []):
-        if not isinstance(lab, dict) or not lab.get("file"):
-            continue
-        lab_num = lab.get("num") or lab.get("id") or ""
-        badge = str(lab.get("badge") or f"Lab {lab_num}").strip()
-        lab_file = str(lab["file"]).lstrip("/")
-        url = f"../{lab_file}?lang=en" if english else f"../{lab_file}"
-        title = str(
-            (lab.get("title_en") if english else (lab.get("title_zh") or lab.get("title")))
-            or lab.get("name")
-            or badge
-        )
-        desc = str(
-            (lab.get("description_en") if english else lab.get("description"))
-            or lab.get("summary")
-            or ""
-        )
-        kw_raw = lab.get("keywords", [])
-        kw_str = " ".join(kw_raw) if isinstance(kw_raw, list) else str(kw_raw)
-        entries.append(
-            {
-                "id": f"lab:{lab_num or lab_file}",
-                "kind": "lab",
-                "badge": badge,
-                "title": title,
-                "doc_title": "Browser Lab" if english else "浏览器实验",
-                "url": url,
-                "keywords": _norm_ws(f"{badge} {kw_str}"),
-                "text": _norm_ws(desc),
-            }
-        )
-        counts["lab"] += 1
+    # Add Appendix A symbols & collision alerts into glossary category (ZH interactive site)
+    try:
+        from scripts import site_data_bundle
+    except Exception:
+        site_data_bundle = None
+
+    if site_data_bundle is not None and not english:
+        gl_bundle = site_data_bundle.parse_glossary_bundle_data(manifest, root=root)
+        for sym in gl_bundle.get("symbols", []):
+            sym_url = f"glossary.html#{sym['id']}" if has_glossary_page else "21_appendix-symbols-math.html#sec-21-1-3"
+            if not has_glossary_page and "21_appendix-symbols-math.html" not in ids_by_file:
+                sym_url = "index.html"
+            entries.append(
+                {
+                    "id": f"sym:{sym['id']}",
+                    "kind": "glossary",
+                    "badge": "符号",
+                    "title": f"{sym['symbol']} · {sym['meaning'][:42]}",
+                    "doc_title": sym.get("ref") or "附录 A",
+                    "url": sym_url,
+                    "keywords": _norm_ws(f"{sym['symbol']} {sym.get('domain', '')} {sym.get('ref', '')}"),
+                    "text": _truncate_text(f"{sym['meaning']}（锚点：{sym.get('anchor', '')}）", 260),
+                }
+            )
+            counts["glossary"] += 1
+        for col in gl_bundle.get("collisions", []):
+            col_url = f"glossary.html#{col['id']}" if has_glossary_page else "21_appendix-symbols-math.html#sec-21-1-2"
+            if not has_glossary_page and "21_appendix-symbols-math.html" not in ids_by_file:
+                col_url = "index.html"
+            entries.append(
+                {
+                    "id": f"col:{col['id']}",
+                    "kind": "glossary",
+                    "badge": "撞车警示",
+                    "title": f"符号撞车：{col['symbol']}",
+                    "doc_title": col.get("chapters") or "附录 A",
+                    "url": col_url,
+                    "keywords": _norm_ws(f"{col['symbol']} 撞车 消歧 {col.get('chapters', '')}"),
+                    "text": _truncate_text(f"常见冲突：{col['conflict']}；本书统一：{col['canonical']}", 280),
+                }
+            )
+            counts["glossary"] += 1
+
+    # 4b. Ecosystem entries (open-source repos, API lifecycle/sunset, 4-layer licenses, SOTA models)
+    if site_data_bundle is not None and has_ecosystem_page and not english:
+        eco_bundle = site_data_bundle.parse_ecosystem_bundle_data(manifest, root=root)
+        for idx, notice in enumerate(eco_bundle.get("api_lifecycle", []), start=1):
+            api_label = " / ".join(notice.get("apis") or [])
+            status_tag = notice.get("status") or "active"
+            target_dt = notice.get("target_date") or ""
+            days_left = notice.get("days_left")
+            countdown_str = f"（距 2026-12-25 剩 {days_left} 天）" if isinstance(days_left, int) else ""
+            entries.append(
+                {
+                    "id": f"eco:api-{idx:02d}",
+                    "kind": "ecosystem",
+                    "badge": "API 生命周期",
+                    "title": f"{notice.get('provider', '')} · {api_label}",
+                    "doc_title": f"{status_tag} {target_dt}".strip(),
+                    "url": "ecosystem.html#tab-pricing",
+                    "keywords": _norm_ws(f"{notice.get('provider', '')} {api_label} {status_tag} 停服 弃用 定价 {target_dt}"),
+                    "text": _truncate_text(f"{notice.get('note', '')} {countdown_str} 替代：{notice.get('replacement', '')}", 320),
+                }
+            )
+            counts["ecosystem"] += 1
+
+        for lic in eco_bundle.get("license_gotchas", []):
+            lid = lic.get("id") or ""
+            entries.append(
+                {
+                    "id": f"eco:lic-{lid.lower()}",
+                    "kind": "ecosystem",
+                    "badge": f"许可 {lid}",
+                    "title": f"{lid} · {lic.get('project', '')}",
+                    "doc_title": lic.get("code") or "四层许可",
+                    "url": "ecosystem.html#tab-license",
+                    "keywords": _norm_ws(f"{lid} {lic.get('project', '')} {lic.get('code', '')} 许可证 商用 红绿灯"),
+                    "text": _truncate_text(lic.get("trap", ""), 300),
+                }
+            )
+            counts["ecosystem"] += 1
+
+        for mat in eco_bundle.get("sota_matrices", []):
+            models_preview: list[str] = []
+            for tbl in mat.get("tables", []):
+                for row in tbl.get("rows", []):
+                    m_name = row.get("model") or row.get("system") or row.get("name")
+                    if m_name and str(m_name) not in models_preview:
+                        models_preview.append(str(m_name))
+            entries.append(
+                {
+                    "id": f"eco:sota-{mat['id']}",
+                    "kind": "ecosystem",
+                    "badge": "SOTA 榜单",
+                    "title": mat.get("title", ""),
+                    "doc_title": mat.get("chapter_ref", "Ch 15"),
+                    "url": "ecosystem.html#tab-sota",
+                    "keywords": _norm_ws(" ".join(models_preview[:24])),
+                    "text": _truncate_text(
+                        f"收录 {mat.get('total_rows', 0)} 行对照，代表模型：{'、'.join(models_preview[:10])}。",
+                        320,
+                    ),
+                }
+            )
+            counts["ecosystem"] += 1
+
+        for repo in eco_bundle.get("repos", []):
+            entries.append(
+                {
+                    "id": f"eco:repo-{repo.get('id', '').lower()}",
+                    "kind": "ecosystem",
+                    "badge": repo.get("id") or "开源仓",
+                    "title": f"{repo.get('name', '')} ({repo.get('org', '')})",
+                    "url": "ecosystem.html#tab-repos",
+                    "keywords": _norm_ws(f"{repo.get('code_license', '')} {repo.get('weight_license', '')}"),
+                    "text": _truncate_text(repo.get("capabilities", ""), 110),
+                }
+            )
+            counts["ecosystem"] += 1
+
+    # 5. Browser labs & micro-simulators (real extracted text, fixes 0 B lab issue!)
+    lab_records = (
+        site_data_bundle.extract_lab_records(manifest, root=root)
+        if site_data_bundle is not None
+        else []
+    )
+    if lab_records:
+        for rec in lab_records:
+            lab_file = str(rec["file"]).lstrip("/")
+            url = f"../{lab_file}?lang=en" if english else f"../{lab_file}"
+            title = rec["title_en"] if english else rec["title_zh"]
+            desc = rec["summary_en"] if english else rec["summary_zh"]
+            kw = rec["keywords_en"] if english else rec["keywords_zh"]
+            doc_t = f"Browser Lab ({rec['chapters']})" if (english and rec["chapters"]) else (
+                f"浏览器实验室 · {rec['chapters']}" if (not english and rec["chapters"]) else (
+                    "Browser Lab" if english else "浏览器实验室"
+                )
+            )
+            entries.append(
+                {
+                    "id": f"lab:{rec['id']}",
+                    "kind": "lab",
+                    "badge": rec["badge"],
+                    "title": title,
+                    "doc_title": doc_t,
+                    "url": url,
+                    "keywords": kw,
+                    "text": _truncate_text(desc, 420),
+                }
+            )
+            counts["lab"] += 1
+    else:
+        for lab in manifest.get("browser_labs", []):
+            if not isinstance(lab, dict) or not lab.get("file"):
+                continue
+            lab_num = lab.get("num") or lab.get("id") or ""
+            badge = str(lab.get("badge") or f"Lab {lab_num}").strip()
+            lab_file = str(lab["file"]).lstrip("/")
+            url = f"../{lab_file}?lang=en" if english else f"../{lab_file}"
+            title = str(
+                (lab.get("title_en") if english else (lab.get("title_zh") or lab.get("title")))
+                or lab.get("name")
+                or badge
+            )
+            desc = str(
+                (lab.get("description_en") if english else lab.get("description"))
+                or lab.get("summary")
+                or title
+            )
+            kw_raw = lab.get("keywords", [])
+            kw_str = " ".join(kw_raw) if isinstance(kw_raw, list) else str(kw_raw)
+            entries.append(
+                {
+                    "id": f"lab:{lab_num or lab_file}",
+                    "kind": "lab",
+                    "badge": badge,
+                    "title": title,
+                    "doc_title": "Browser Lab" if english else "浏览器实验",
+                    "url": url,
+                    "keywords": _norm_ws(f"{badge} {kw_str}"),
+                    "text": _norm_ws(desc),
+                }
+            )
+            counts["lab"] += 1
 
     # Deterministic ordering
     kind_order = {
         "glossary": 0,
-        "chapter_section": 1,
-        "handbook_section": 2,
-        "exercise": 3,
-        "lab": 4,
+        "ecosystem": 1,
+        "chapter_section": 2,
+        "handbook_section": 3,
+        "exercise": 4,
+        "lab": 5,
     }
     entries.sort(key=lambda e: (kind_order.get(e["kind"], 9), e["id"]))
 
@@ -1120,7 +1340,7 @@ def verify_search_assets(
         errs.append(f"[site_search] failed to parse {index_path}: {exc}")
         return errs
 
-    if payload.get("schema") != SCHEMA_VERSION:
+    if payload.get("schema") not in (1, SCHEMA_VERSION):
         errs.append(f"[site_search] schema mismatch: got {payload.get('schema')}, expected {SCHEMA_VERSION}")
     if payload.get("lang") != lang_code:
         errs.append(f"[site_search] lang mismatch: got {payload.get('lang')}, expected {lang_code}")
@@ -1194,7 +1414,11 @@ def verify_search_assets(
             except ValueError:
                 is_local = False
             if is_local and target_path.suffix.lower() == ".html":
-                if frag not in _collect_html_ids(target_path, ids_cache):
+                is_dynamic_spa_anchor = (
+                    (target_path.name == "glossary.html" and re.match(r"^(?:gl-\d+|sym-\d+|col-\d+)$", frag))
+                    or (target_path.name == "ecosystem.html" and re.match(r"^(?:tab-[a-z0-9-]+|eco-[a-z0-9-]+)$", frag))
+                )
+                if not is_dynamic_spa_anchor and frag not in _collect_html_ids(target_path, ids_cache):
                     errs.append(
                         f"[site_search] broken anchor #{frag} for entry {e.get('id')}: {url}"
                     )

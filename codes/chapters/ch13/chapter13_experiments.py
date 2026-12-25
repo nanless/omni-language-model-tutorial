@@ -974,8 +974,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
 def _build_cli() -> ChapterCLI:
     return ChapterCLI(
         chapter_id="ch13",
-        title_zh="第 13 章 · 流式推理引擎、三子系统异构量化与端侧全模态部署",
-        title_en="Chapter 13: Streaming Serving Engines, Heterogeneous Quantization & Edge Deployment",
+        title_zh="第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署",
+        title_en="Chapter 14: Streaming Serving, Distillation, Quantization & Edge",
         specs=_EXERCISE_SPECS,
     )
 

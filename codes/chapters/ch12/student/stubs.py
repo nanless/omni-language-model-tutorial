@@ -1,4 +1,4 @@
-"""Student TODO stubs for Chapter 12 (Real-Time Voice-to-Voice Systems & Economics).
+"""Student TODO stubs for Chapter 10 (package ch12; Real-Time Voice-to-Voice Systems & Economics).
 
 Implement each ``todo_*`` function using pure Python / NumPy. Do NOT import
 target solution functions from ``codes.chapters.ch12.core``.
@@ -44,9 +44,9 @@ def todo_e12_01_v2v_latency_budget(
     cascade_opt: Sequence[tuple[str, float, float, float]],
     native_s2s: Sequence[tuple[str, float, float, float]],
 ) -> dict[str, float]:
-    """E12-01: Sum shifted-lognormal stage medians across three voice agent paradigms.
+    """E10-01: Sum shifted-lognormal stage medians across three voice agent paradigms.
 
-    Implements the deterministic stage-median sum in Ch. 12 §12.2.2, Eq. (12-3).
+    Implements the deterministic stage-median sum in Ch. 10 §10.2.2, Eq. (10-3).
     Each stage 4-tuple has shape/types ``(name: str, floor_ms: float,
     median_excess_ms: float, sigma_ln: float)``.
 
@@ -63,18 +63,18 @@ def todo_e12_01_v2v_latency_budget(
             - ``s2s_vs_typical_reduction_pct`` (float, rounded to 2 decimals)
     """
     raise StudentTodoError(
-        "E12-01",
+        "E10-01",
         equation=(
-            "Ch. 12 §12.2.2, Eq. (12-3): shifted-lognormal stage median P50_i = f_i + m_i, "
+            "Ch. 10 §10.2.2, Eq. (10-3), Eq. (10-4): shifted-lognormal stage median P50_i = f_i + m_i, "
             "summed across each topology; relative reduction percentage of native S2S vs. typical cascade."
         ),
         hint_zh=(
-            "按式 (12-3) 分别累加 cascade_typical、cascade_opt 与 native_s2s 三组阶段元组 "
+            "按式 (10-3) 分别累加 cascade_typical、cascade_opt 与 native_s2s 三组阶段元组 "
             "(name, floor_ms, median_excess_ms, sigma_ln) 中每跳的确定性地板与超额中位数之和。"
             "三个总延迟值保留 1 位小数，native S2S 相对 typical cascade 的削减百分比保留 2 位小数。"
         ),
         hint_en=(
-            "Using Eq. (12-3), sum the deterministic floor plus excess median for every stage tuple "
+            "Using Eq. (10-3), sum the deterministic floor plus excess median for every stage tuple "
             "in cascade_typical, cascade_opt, and native_s2s (ignore sigma_ln for the median sum). "
             "Compute the percentage reduction of native S2S relative to typical cascade. "
             "Round the three latency sums to 1 decimal place and the reduction percentage to 2 decimals."
@@ -93,9 +93,9 @@ def todo_e12_05_opus_causal_linear_plc(
     *,
     sample_rate: int = 16000,
 ) -> dict[str, np.ndarray]:
-    """E12-05: Reconstruct zero-fill and causal autocorrelation-gated linear PLC waveforms.
+    """E10-05: Reconstruct zero-fill and causal autocorrelation-gated linear PLC waveforms.
 
-    Implements Ch. 12 §12.2.4, Eq. (12-8). The caller computes SNR (dB), LSD (dB),
+    Implements Ch. 10 §10.2.4, Eq. (10-8). The caller computes SNR (dB), LSD (dB),
     and frame-boundary click MSE reduction on the returned waveforms against
     ``clean_pcm`` using ``loss_mask``.
 
@@ -112,9 +112,9 @@ def todo_e12_05_opus_causal_linear_plc(
             - ``plc_pcm``: 1D ``float64`` array of shape ``(N,)``
     """
     raise StudentTodoError(
-        "E12-05",
+        "E10-05",
         equation=(
-            "Ch. 12 §12.2.4, Eq. (12-8): normalized autocorrelation pitch-lag estimation "
+            "Ch. 10 §10.2.4, Eq. (10-8): normalized autocorrelation pitch-lag estimation "
             "and voiced/unvoiced gated causal packet-loss concealment with boundary smoothing."
         ),
         hint_zh=(
@@ -161,9 +161,9 @@ def todo_e12_09_played_ms_context_rollback(
     tts_rtf: float = 0.15,
     min_word_coverage: float = 0.5,
 ) -> dict[str, Any]:
-    """E12-09: Client-synced played-millisecond context truncation and phantom history audit.
+    """E10-09: Client-synced played-millisecond context truncation and phantom history audit.
 
-    Implements Ch. 12 §12.3.2, Eq. (12-10) and Eq. (12-11).
+    Implements Ch. 10 §10.3.2, Eq. (10-10) and Eq. (10-11).
 
     Args:
         words: Ordered sequence of word dicts, each containing keys
@@ -187,15 +187,15 @@ def todo_e12_09_played_ms_context_rollback(
             - ``tts_waste_ratio_pct`` (float rounded to 2 decimals, or ``None`` if 0 chars heard)
     """
     raise StudentTodoError(
-        "E12-09",
+        "E10-09",
         equation=(
-            "Ch. 12 §12.3.2, Eq. (12-10)–(12-11): coverage-gated / mark-acknowledged rollback "
+            "Ch. 10 §10.3.2, Eq. (10-10)–(10-11): coverage-gated / mark-acknowledged rollback "
             "prefixes and character-based barge-in TTS waste ratio."
         ),
         hint_zh=(
             "取所有词 end_ms 的最大值作为 total_audio_ms，并将 played_audio_ms 裁剪到 [0, total_audio_ms] 得 played_ms。"
             "合成墙钟耗时为 total_audio_ms * tts_rtf，未播缓冲时长为 total_audio_ms - played_ms。"
-            "按式 (12-10) 分别统计两种粒度的已听词数："
+            "按式 (10-10) 分别统计两种粒度的已听词数："
             "1) audio_end_ms 模式：词的已播占比 >= min_word_coverage（默认 0.5 等价于词中点 <= played_ms）计为已听；"
             "2) twilio_mark 模式：仅当同一 mark_id 下全部词均已播完（最大 end_ms <= played_ms）时确认该标记，"
             "保留属于已确认标记的词。"
@@ -208,14 +208,14 @@ def todo_e12_09_played_ms_context_rollback(
         hint_en=(
             "Set total_audio_ms to the maximum word end timestamp and clamp played_ms into [0.0, total_audio_ms]. "
             "Synthesis wall time equals total_audio_ms times tts_rtf; unplayed buffered time is total minus clamped played time. "
-            "Apply Eq. (12-10) for both truncation granularities: "
+            "Apply Eq. (10-10) for both truncation granularities: "
             "(1) audio_end_ms mode counts a word as heard iff its played fraction is at least min_word_coverage "
             "(at the default 0.5 this equals the word midpoint being at or before played_ms); "
             "(2) twilio_mark mode acknowledges a mark_id iff every word sharing that mark has finished by played_ms, "
             "and retains words belonging to acknowledged marks. "
             "Compute naive_phantom_pct over word count (unheard / total * 100), rollback_phantom_words as the overlap "
             "between written history indices (the audio_end_ms heard set) and unheard indices (0 when correctly truncated), "
-            "and tts_waste_ratio_pct using Eq. (12-11) over word character counts excluding spaces "
+            "and tts_waste_ratio_pct using Eq. (10-11) over word character counts excluding spaces "
             "(undefined / None if zero characters were heard). "
             "Round total_audio_ms, synth_wall_ms, and unplayed_buffered_ms to 1 decimal, and *_pct fields to 2 decimals."
         ),

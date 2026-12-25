@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from bisect import bisect_right
 from html import unescape
+import json
+from pathlib import Path
 import re
 
 from scripts.build_markdown_helpers import (
@@ -67,10 +69,139 @@ _HINT_SUMMARY_RE = re.compile(
     re.I,
 )
 _SOLUTION_SUMMARY_RE = re.compile(
-    r"✅|参考答案|参考解答|完整解答|解答(?=[：:（(\s]|$)|答案(?=[：:（(\s]|$)|"
-    r"\b(?:reference\s+(?:answer|solution)|worked\s+solution|solutions?|answers?)\b",
+    r"✅|参考答案|参考解答|完整解答|最终答案|解答(?=[：:（(\s]|$)|答案(?=[：:（(\s]|$)|"
+    r"\b(?:reference\s+(?:answer|solution)|worked\s+solution|final\s+answer|solutions?|answers?)\b",
     re.I,
 )
+
+# ---------------------------------------------------------------------------
+# Zero-Emoji 16x16 monochrome currentColor inline SVG icons (Web & PDF safe)
+# ---------------------------------------------------------------------------
+
+def _svg_icon(cls: str, body: str) -> str:
+    return (
+        f'<svg class="{cls}" width="16" height="16" viewBox="0 0 16 16" '
+        'fill="none" stroke="currentColor" stroke-width="1.6" '
+        'stroke-linecap="round" stroke-linejoin="round" '
+        f'aria-hidden="true" focusable="false">{body}</svg>'
+    )
+
+
+CALLOUT_SPECS: tuple[tuple[str, re.Pattern[str], str], ...] = (
+    (
+        "boundary",
+        re.compile(r"^(?:失效边界|Failure\s+Boundary)\s*[：:]", re.I),
+        _svg_icon(
+            "callout-icon",
+            '<path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/>',
+        ),
+    ),
+    (
+        "calc",
+        re.compile(r"^(?:30\s*秒代入验算|30-?Second\s+(?:Sanity\s+)?Check)\s*[：:]", re.I),
+        _svg_icon(
+            "callout-icon",
+            '<rect x="3" y="2" width="10" height="12" rx="1.5"/><path d="M5.5 5h5M5.5 8h1.5M9 8h1.5M5.5 11h1.5M9 11h1.5"/>',
+        ),
+    ),
+    (
+        "symbols",
+        re.compile(r"^(?:符号速译|Symbol\s+(?:Glossary|Legend))\s*[：:]", re.I),
+        _svg_icon(
+            "callout-icon",
+            '<path d="M3 4.5h10M3 8h7M3 11.5h10"/><circle cx="12.5" cy="8" r="1.4"/>',
+        ),
+    ),
+    (
+        "intuition",
+        re.compile(r"^(?:直觉锚点|Intuition\s+Anchor)\s*[：:]", re.I),
+        _svg_icon(
+            "callout-icon",
+            '<circle cx="8" cy="8" r="5.6"/><polygon points="10.6,5.4 8.9,8.9 5.4,10.6 7.1,7.1" fill="currentColor" stroke="none"/>',
+        ),
+    ),
+    (
+        "simulator",
+        re.compile(r"^(?:微模拟器|Micro-?Simulator)\s*[：:]", re.I),
+        _svg_icon(
+            "callout-icon",
+            '<path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/><circle cx="6" cy="4.5" r="1.5" fill="currentColor"/><circle cx="10.5" cy="8" r="1.5" fill="currentColor"/><circle cx="5" cy="11.5" r="1.5" fill="currentColor"/>',
+        ),
+    ),
+    (
+        "listening",
+        re.compile(r"^(?:听觉对照|(?:Listening|Audio)\s+Comparison)\s*[：:]", re.I),
+        _svg_icon(
+            "callout-icon",
+            '<path d="M2.5 8v0M5 5.5v5M7.5 3.2v9.6M10 5v6M12.5 6.8v2.4"/>',
+        ),
+    ),
+    (
+        "guide",
+        re.compile(r"^(?:前置与阅读指引|Prerequisites\s*(?:&|and)\s*Reading\s+Guide|Reading\s+Guide)\s*[：:]", re.I),
+        _svg_icon(
+            "callout-icon",
+            '<path d="M3 3h4.2a1.8 1.8 0 0 1 1.8 1.8V13a1.4 1.4 0 0 0-1.4-1.4H3V3Z"/><path d="M13 3H8.8A1.8 1.8 0 0 0 7 4.8V13a1.4 1.4 0 0 1 1.4-1.4H13V3Z"/>',
+        ),
+    ),
+)
+
+DETAILS_SEMANTIC_SPECS: tuple[tuple[str, re.Pattern[str], str], ...] = (
+    (
+        "proof",
+        re.compile(r"^(?:推导证明|Proof|Derivation)\s*[：:]", re.I),
+        _svg_icon(
+            "details-icon",
+            '<path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/>',
+        ),
+    ),
+    (
+        "reading",
+        re.compile(r"^(?:扩展阅读|(?:Further|Extended)\s+Reading)\s*[：:]", re.I),
+        _svg_icon(
+            "details-icon",
+            '<path d="M2.5 3.5h4.3a1.2 1.2 0 0 1 1.2 1.2v8.3H3.7a1.2 1.2 0 0 1-1.2-1.2V3.5Z"/><path d="M13.5 3.5H9.2A1.2 1.2 0 0 0 8 4.7V13h4.3a1.2 1.2 0 0 0 1.2-1.2V3.5Z"/>',
+        ),
+    ),
+    (
+        "script",
+        re.compile(r"^(?:参考脚本|Reference\s+Script)\s*[：:]", re.I),
+        _svg_icon(
+            "details-icon",
+            '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M4.8 6.5 6.8 8l-2 1.5M8.2 9.5h2.8"/>',
+        ),
+    ),
+    (
+        "keystep",
+        re.compile(r"^(?:关键一步|Key\s+Step)(?=[：:（(\s]|$)", re.I),
+        _svg_icon(
+            "details-icon",
+            '<circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/>',
+        ),
+    ),
+    (
+        "hint",
+        re.compile(r"^(?:提示|思路提示|解题提示|Hint)(?=[：:（(\s]|与常见误区|$)", re.I),
+        _svg_icon(
+            "details-icon",
+            '<path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/>',
+        ),
+    ),
+    (
+        "answer",
+        re.compile(r"^(?:最终答案|参考答案|参考解答|完整解答|Final\s+Answer|Reference\s+(?:Answer|Solution))(?=[：:（(\s]|$)", re.I),
+        _svg_icon(
+            "details-icon",
+            '<circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/>',
+        ),
+    ),
+)
+
+_BLOCKQUOTE_OPEN_RE = re.compile(r"<blockquote(?:\s[^>]*)?>", re.I)
+_LEADING_P_OPEN_RE = re.compile(r"^([ \t\r\n]*<p(?:\s[^>]*)?>)", re.I)
+_ECOSYSTEM_SLICE_RE = re.compile(r"<!--\s*ECOSYSTEM_SLICE:\s*(.*?)\s*-->", re.S)
+_PDF_OPEN_COMPACT_RE = re.compile(r'\bdata-pdf-mode=(["\'])open-compact\1', re.I)
+_DEFAULT_SNAPSHOT_PATH = Path(__file__).resolve().parent.parent / "reports" / "snapshots" / "2026-12.json"
 
 
 def _inline_and_block_code_ranges(md_text: str) -> list[tuple[int, int]]:
@@ -231,6 +362,15 @@ def render_markdown(text: str) -> str:
     return outer_html
 
 
+def _classify_details_semantic(summary_text: str) -> tuple[str | None, str]:
+    """Match one of the 6 semantic disclosure prefixes and return ``(kind, svg_icon)``."""
+    cleaned = summary_text.strip()
+    for kind, pattern, svg in DETAILS_SEMANTIC_SPECS:
+        if pattern.match(cleaned):
+            return kind, svg
+    return None, ""
+
+
 def _classify_details_kind(existing_classes: list[str], summary_text: str) -> str | None:
     """Classify a content <details> block as 'hint', 'solution', or None (generic disclosure)."""
     cls_set = set(existing_classes)
@@ -249,9 +389,10 @@ def _classify_details_kind(existing_classes: list[str], summary_text: str) -> st
     return None
 
 
-def _update_details_open_tag(open_tag: str, add_classes: list[str], *, force_open: bool) -> str:
-    """Merge ``add_classes`` into a ``<details ...>`` opening tag and optionally force ``open``."""
-    inner = open_tag[len("<details"):-1]
+def _update_tag_classes(open_tag: str, tag_name: str, add_classes: list[str]) -> str:
+    """Merge ``add_classes`` into an HTML opening tag without duplicating existing classes."""
+    prefix_len = len(f"<{tag_name}")
+    inner = open_tag[prefix_len:-1]
     class_m = _CLASS_ATTR_RE.search(inner)
     if class_m:
         quote_ch = class_m.group(1)
@@ -264,10 +405,89 @@ def _update_details_open_tag(open_tag: str, add_classes: list[str], *, force_ope
         inner = inner[:class_m.start()] + f"class={quote_ch}{class_str}{quote_ch}" + inner[class_m.end():]
     elif add_classes:
         inner = f' class="{" ".join(add_classes)}"' + inner
+    return f"<{tag_name}{inner}>"
 
+
+def _update_details_open_tag(open_tag: str, add_classes: list[str], *, force_open: bool) -> str:
+    """Merge ``add_classes`` into a ``<details ...>`` opening tag and optionally force ``open``."""
+    updated = _update_tag_classes(open_tag, "details", add_classes)
+    inner = updated[len("<details"):-1]
     if force_open and not _OPEN_ATTR_RE.search(_QUOTED_ATTR_VAL_RE.sub("", inner)):
         inner = f"{inner} open"
     return f"<details{inner}>"
+
+
+def enhance_callouts(html_body: str) -> str:
+    """Detect 7 semantic blockquote callout prefixes and inject CSS classes + 16x16 SVG icons.
+
+    Idempotent and safe for both Web and PDF builds. Skips blockquotes inside
+    ``<pre>``/``<code>``/``<script>``/``<style>``.
+    """
+    if "<blockquote" not in html_body.lower():
+        return html_body
+    code_ranges = _tag_block_ranges(html_body, frozenset({"pre", "code", "script", "style"}))
+    c_starts = [a for a, _ in code_ranges]
+    c_ends = [b for _, b in code_ranges]
+
+    # Locate top-level and nested <blockquote> spans via stack matching
+    stack: list[tuple[int, int, str]] = []
+    spans: list[tuple[int, int, int, int, str]] = []
+    for match in HTML_TAG_RE.finditer(html_body):
+        if _inside_sorted_ranges(c_starts, c_ends, match.start()):
+            continue
+        raw = match.group(0)
+        if raw.startswith("<!--"):
+            continue
+        tag_m = TAG_NAME_RE.match(raw)
+        if not tag_m or tag_m.group(1).lower() != "blockquote":
+            continue
+        if raw.startswith("</"):
+            if stack:
+                o_s, o_e, o_raw = stack.pop()
+                spans.append((o_s, o_e, match.start(), match.end(), o_raw))
+        elif not raw.endswith("/>"):
+            stack.append((match.start(), match.end(), raw))
+
+    if not spans:
+        return html_body
+
+    edits: list[tuple[int, int, str]] = []
+    for o_s, o_e, c_s, _c_e, o_raw in spans:
+        inner = html_body[o_e:c_s]
+        p_m = _LEADING_P_OPEN_RE.match(inner)
+        probe_start = o_e + (p_m.end() if p_m else 0)
+        probe_slice = html_body[probe_start : min(c_s, probe_start + 320)]
+        plain_lead = strip_tags(probe_slice)
+        matched_kind = None
+        matched_svg = ""
+        for kind, pattern, svg in CALLOUT_SPECS:
+            if pattern.match(plain_lead):
+                matched_kind = kind
+                matched_svg = svg
+                break
+        if matched_kind is None:
+            continue
+
+        new_open = _update_tag_classes(o_raw, "blockquote", ["callout", f"callout-{matched_kind}"])
+        if new_open != o_raw:
+            edits.append((o_s, o_e, new_open))
+
+        if "callout-icon" not in probe_slice:
+            edits.append((probe_start, probe_start, matched_svg))
+
+    if not edits:
+        return html_body
+    edits.sort(key=lambda item: (item[0], item[1]))
+    out: list[str] = []
+    cursor = 0
+    for start, end, replacement in edits:
+        if start < cursor:
+            continue
+        out.append(html_body[cursor:start])
+        out.append(replacement)
+        cursor = end
+    out.append(html_body[cursor:])
+    return "".join(out)
 
 
 def enhance_details(
@@ -276,10 +496,11 @@ def enhance_details(
     force_open: bool = False,
     pdf_box_classes: bool = False,
 ) -> str:
-    """Add semantic disclosure classes to content <details> blocks and optionally force ``open`` for PDF.
+    """Add semantic disclosure classes + 16x16 SVG icons to content <details> blocks.
 
-    Skips ``<details>`` inside ``<pre>``/``<code>``/``<script>``/``<style>`` as well as the
-    navigation ``.sidebar-drawer`` element.
+    Optionally forces ``open`` (and ``pdf-open-compact`` when ``data-pdf-mode="open-compact"``)
+    for PDF builds. Skips ``<details>`` inside ``<pre>``/``<code>``/``<script>``/``<style>``
+    as well as navigation ``.sidebar-drawer`` and ``.topnav-dropdown`` elements.
     """
     if "<details" not in html_body.lower():
         return html_body
@@ -304,33 +525,304 @@ def enhance_details(
 
         tail = html_body[match.end():]
         sum_m = _LEADING_SUMMARY_RE.match(tail)
-        summary_text = strip_tags(sum_m.group(2)) if sum_m else ""
-        kind = _classify_details_kind(existing_classes, summary_text)
+        summary_inner = sum_m.group(2) if sum_m else ""
+        summary_text = strip_tags(summary_inner) if sum_m else ""
+        legacy_kind = _classify_details_kind(existing_classes, summary_text)
+        sem_kind, sem_svg = _classify_details_semantic(summary_text)
 
         add_classes = ["tutorial-disclosure"]
-        if kind == "hint":
+        if sem_kind:
+            add_classes.append(f"details-{sem_kind}")
+        if legacy_kind == "hint" or sem_kind in ("hint", "keystep"):
             add_classes.append("tutorial-hint")
             if pdf_box_classes:
                 add_classes.append("tutorial-hint-box")
-        elif kind == "solution":
+        elif legacy_kind == "solution" or sem_kind == "answer":
             add_classes.append("tutorial-solution")
             if pdf_box_classes:
                 add_classes.append("tutorial-solution-box")
+        if force_open and _PDF_OPEN_COMPACT_RE.search(raw):
+            add_classes.append("pdf-open-compact")
 
         updated = _update_details_open_tag(raw, add_classes, force_open=force_open)
         if updated != raw:
             edits.append((match.start(), match.end(), updated))
 
+        if sum_m and sem_svg and "details-icon" not in summary_inner:
+            insert_pos = match.end() + sum_m.start(2)
+            edits.append((insert_pos, insert_pos, sem_svg))
+
     if not edits:
         return html_body
+    edits.sort(key=lambda item: (item[0], item[1]))
     out: list[str] = []
     cursor = 0
     for start, end, replacement in edits:
+        if start < cursor:
+            continue
         out.append(html_body[cursor:start])
         out.append(replacement)
         cursor = end
     out.append(html_body[cursor:])
     return "".join(out)
+
+
+# ---------------------------------------------------------------------------
+# Single-source static Markdown expansion for `<!-- ECOSYSTEM_SLICE: ... -->`
+# ---------------------------------------------------------------------------
+
+_CHAPTER_TO_SLICE: dict[str, tuple[str, str]] = {
+    "ch01": ("section", "commercial_pricing"),
+    "ch03": ("matrix", "matrix_3_neural_codec_reconstruction"),
+    "ch04": ("matrix", "matrix_1_open_asr_leaderboard"),
+    "ch05": ("matrix", "matrix_2_seed_tts_and_emergent_tts"),
+    "ch06": ("matrix", "matrix_6_omni_modal_and_long_audio"),
+    "ch07": ("matrix", "matrix_4_audio_understanding_and_reasoning"),
+    "ch08": ("matrix", "matrix_7_audiogen_v2a_music_sep"),
+    "ch09": ("matrix", "matrix_5_full_duplex_and_voice_agent"),
+    "ch10": ("section", "api_lifecycle"),
+    "ch15": ("section", "license_gotchas"),
+    "ch17": ("matrix", "matrix_3_neural_codec_reconstruction"),
+}
+
+_MATRIX_ALIASES: dict[str, str] = {
+    "asr": "matrix_1_open_asr_leaderboard",
+    "tts": "matrix_2_seed_tts_and_emergent_tts",
+    "codec": "matrix_3_neural_codec_reconstruction",
+    "understanding": "matrix_4_audio_understanding_and_reasoning",
+    "duplex": "matrix_5_full_duplex_and_voice_agent",
+    "omni": "matrix_6_omni_modal_and_long_audio",
+    "audiogen": "matrix_7_audiogen_v2a_music_sep",
+}
+
+
+def _md_cell(val: object) -> str:
+    if val is None or val == "":
+        return "—"
+    if isinstance(val, list):
+        text = ", ".join(str(x) for x in val[:4])
+    elif isinstance(val, dict):
+        parts = [f"{k}={v}" for k, v in list(val.items())[:3] if v is not None]
+        text = "; ".join(parts)
+    else:
+        text = str(val)
+    return text.replace("|", "\\|").replace("\n", " ").strip() or "—"
+
+
+def _pick_first(row: dict, keys: tuple[str, ...]) -> object:
+    for k in keys:
+        if k in row and row[k] not in (None, ""):
+            return row[k]
+    return None
+
+
+def _extract_matrix_rows(matrix_obj: dict, subtable: str | None = None) -> list[dict]:
+    if subtable and subtable in matrix_obj:
+        node = matrix_obj[subtable]
+        if isinstance(node, list):
+            return [r for r in node if isinstance(r, dict)]
+        if isinstance(node, dict) and isinstance(node.get("entries"), list):
+            return [r for r in node["entries"] if isinstance(r, dict)]
+    for key, val in matrix_obj.items():
+        if key == "protocol_8_elements":
+            continue
+        if isinstance(val, list) and val and isinstance(val[0], dict):
+            return val
+        if isinstance(val, dict):
+            if isinstance(val.get("entries"), list) and val["entries"]:
+                return [r for r in val["entries"] if isinstance(r, dict)]
+            for sub_val in val.values():
+                if isinstance(sub_val, list) and sub_val and isinstance(sub_val[0], dict):
+                    return sub_val
+                if isinstance(sub_val, dict) and isinstance(sub_val.get("entries"), list):
+                    return [r for r in sub_val["entries"] if isinstance(r, dict)]
+    return []
+
+
+def _format_metric_summary(row: dict) -> str:
+    skip = {"model", "system", "name", "codec", "params", "architecture", "arch", "suite", "note", "notes", "source", "license", "provider"}
+    parts: list[str] = []
+    for k, v in row.items():
+        if k in skip or v is None or isinstance(v, (dict, list)):
+            continue
+        parts.append(f"{k}: {v}")
+        if len(parts) >= 3:
+            break
+    return " · ".join(parts) if parts else "—"
+
+
+def _render_ecosystem_slice_table(
+    snapshot: dict,
+    kind: str,
+    target: str,
+    *,
+    max_rows: int = 6,
+    subtable: str | None = None,
+    english: bool = False,
+) -> str | None:
+    cutoff = str(snapshot.get("snapshot_date") or "2026-12-25")
+    limit = max(1, min(max_rows, 20))
+
+    if kind == "section" and target == "api_lifecycle":
+        rows = [r for r in snapshot.get("api_lifecycle_notices", []) if isinstance(r, dict)][:limit]
+        if not rows:
+            return None
+        headers = (
+            ("Provider", "API / Product", "Status", "Key Date / Note")
+            if english
+            else ("厂商", "API / 产品", "状态", "关键日期与备注")
+        )
+        lines = [
+            f"| {' | '.join(headers)} |",
+            "|---|---|---|---|",
+        ]
+        for r in rows:
+            api_val = _pick_first(r, ("api", "apis", "product", "models"))
+            date_val = _pick_first(r, ("scheduled_shutdown", "effective_date", "release_date", "notice_date"))
+            note_val = r.get("note") or r.get("recommended_replacement") or ""
+            detail = f"{date_val} · {note_val}".strip(" ·") if date_val else str(note_val or "—")
+            lines.append(
+                f"| {_md_cell(r.get('provider'))} | {_md_cell(api_val)} | {_md_cell(r.get('status'))} | {_md_cell(detail)} |"
+            )
+    elif kind == "section" and target == "license_gotchas":
+        rows = [r for r in snapshot.get("four_layer_license_gotchas", []) if isinstance(r, dict)][:limit]
+        if not rows:
+            return None
+        headers = (
+            ("Code", "Layer / Scope", "Risk Summary")
+            if english
+            else ("编号", "层级 / 适用对象", "许可风险摘要")
+        )
+        lines = [f"| {' | '.join(headers)} |", "|---|---|---|"]
+        for r in rows:
+            code = _pick_first(r, ("id", "gotcha_id"))
+            proj = _pick_first(r, ("project", "title", "name", "layer", "scope", "family"))
+            code_lic = r.get("code")
+            scope = f"{proj} ({code_lic})" if (proj and code_lic) else (proj or code_lic)
+            summary = _pick_first(r, ("weight_or_dep_trap", "summary", "risk", "detail", "note", "description"))
+            lines.append(f"| {_md_cell(code)} | {_md_cell(scope)} | {_md_cell(summary)} |")
+    elif kind == "section" and target == "commercial_pricing":
+        pricing = snapshot.get("commercial_voice_pricing_2026_12")
+        if not isinstance(pricing, dict):
+            return None
+        rows = _extract_matrix_rows(pricing, subtable or "native_s2s_apis")[:limit]
+        if not rows:
+            return None
+        headers = (
+            ("Provider / API", "Unit & Rate", "Notes")
+            if english
+            else ("厂商 / API", "计费与单价", "说明")
+        )
+        lines = [f"| {' | '.join(headers)} |", "|---|---|---|"]
+        for r in rows:
+            name = _pick_first(r, ("api", "model", "provider", "architecture", "name"))
+            rate = _format_metric_summary(r)
+            note = _pick_first(r, ("note", "notes", "billing_unit"))
+            lines.append(f"| {_md_cell(name)} | {_md_cell(rate)} | {_md_cell(note)} |")
+    else:
+        matrices = snapshot.get("sota_matrices", {})
+        matrix_key = _MATRIX_ALIASES.get(target, target)
+        matrix_obj = matrices.get(matrix_key) if isinstance(matrices, dict) else None
+        if not isinstance(matrix_obj, dict):
+            return None
+        rows = _extract_matrix_rows(matrix_obj, subtable)[:limit]
+        if not rows:
+            return None
+        headers = (
+            ("Model / System", "Architecture / Params", "Key Metrics", "Notes")
+            if english
+            else ("代表模型 / 系统", "架构与规模", "核心同口径指标", "条件与说明")
+        )
+        lines = [f"| {' | '.join(headers)} |", "|---|---|---|---|"]
+        for r in rows:
+            model = _pick_first(r, ("model", "system", "name", "codec"))
+            arch = " · ".join(
+                str(x) for x in (_pick_first(r, ("architecture", "arch")), _pick_first(r, ("params", "size"))) if x
+            ) or "—"
+            metrics = _format_metric_summary(r)
+            note = _pick_first(r, ("note", "notes", "suite", "license"))
+            lines.append(f"| {_md_cell(model)} | {_md_cell(arch)} | {_md_cell(metrics)} | {_md_cell(note)} |")
+
+    footer = (
+        f"\n*Snapshot cutoff: `{cutoff}` · Representative slice (top {len(lines) - 2} entries); "
+        f"see `ecosystem.html` for the full filterable board.*"
+        if english
+        else f"\n*快照截止：`{cutoff}` · 正文静态代表切片（前 {len(lines) - 2} 条）；完整可筛选台账见课程站 `ecosystem.html`。*"
+    )
+    return "\n".join(lines) + footer
+
+
+def _parse_slice_directive(raw_spec: str) -> tuple[str, str, int, str | None, bool]:
+    tokens = raw_spec.strip().split()
+    kind = "matrix"
+    target = ""
+    max_rows = 6
+    subtable: str | None = None
+    english = False
+
+    for tok in tokens:
+        if "=" in tok:
+            k, _, v = tok.partition("=")
+            kl = k.strip().lower()
+            v = v.strip().strip("\"'")
+            if kl == "max" and v.isdigit():
+                max_rows = int(v)
+            elif kl in ("matrix", "m"):
+                kind, target = "matrix", v
+            elif kl in ("section", "sec"):
+                kind, target = "section", v
+            elif kl in ("subtable", "sub"):
+                subtable = v
+            elif kl == "lang":
+                english = v.lower().startswith("en")
+        else:
+            tl = tok.strip().lower()
+            if tl in _CHAPTER_TO_SLICE:
+                kind, target = _CHAPTER_TO_SLICE[tl]
+            elif tl in ("api_lifecycle", "license_gotchas", "commercial_pricing"):
+                kind, target = "section", tl
+            elif not target:
+                kind, target = "matrix", tok.strip()
+    return kind, target, max_rows, subtable, english
+
+
+def expand_ecosystem_slices(
+    md_text: str,
+    snapshot_path: str | Path | None = None,
+) -> str:
+    """Expand `<!-- ECOSYSTEM_SLICE: ... -->` directives into single-source Markdown tables.
+
+    Ignores directives inside fenced or inline code blocks so documentation examples stay verbatim.
+    """
+    if "ECOSYSTEM_SLICE:" not in md_text:
+        return md_text
+
+    snap_file = Path(snapshot_path) if snapshot_path is not None else _DEFAULT_SNAPSHOT_PATH
+    if not snap_file.is_file():
+        return md_text
+    snapshot = json.loads(snap_file.read_text(encoding="utf-8"))
+
+    protected = _inline_and_block_code_ranges(md_text)
+    p_starts = [a for a, _ in protected]
+    p_ends = [b for _, b in protected]
+
+    def _replace(match: re.Match) -> str:
+        if _inside_sorted_ranges(p_starts, p_ends, match.start()):
+            return match.group(0)
+        kind, target, max_rows, subtable, english = _parse_slice_directive(match.group(1))
+        if not target:
+            return match.group(0)
+        rendered = _render_ecosystem_slice_table(
+            snapshot,
+            kind,
+            target,
+            max_rows=max_rows,
+            subtable=subtable,
+            english=english,
+        )
+        return rendered if rendered is not None else match.group(0)
+
+    return _ECOSYSTEM_SLICE_RE.sub(_replace, md_text)
 
 
 def strip_tags(raw: str) -> str:

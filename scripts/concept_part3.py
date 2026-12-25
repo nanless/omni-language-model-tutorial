@@ -613,12 +613,12 @@ def make_fig119_concept_gander_dual_brain() -> Path:
     draw_box(ax, 7.30, 4.46, 1.54, 0.82, "task_resolve\n取消 / 权限审批\n或澄清回复",
              fc=TINTS["rust"], ec=PALETTE["rust"], lw=1.05, fontsize=7.7)
 
-    # Compact formula pill (matches Ch 12 Eq. 12-2!)
+    # Compact formula pill (matches Ch 10 Eq. 10-2!)
     draw_box(ax, 3.96, 3.74, 4.88, 0.56,
-             r"围栏准入 (式 12-2)：$\sigma_j \neq \mathrm{cancelled}\ \wedge\ (b_{\mathrm{fork}}=1\ \vee\ r = g_j)$",
+             r"围栏准入 (式 10-2)：$\sigma_j \neq \mathrm{cancelled}\ \wedge\ (b_{\mathrm{fork}}=1\ \vee\ r = g_j)$",
              fc="#FFFFFF", ec=PALETTE["rust"], lw=1.1, fontsize=7.9, fontweight=600)
 
-    # Enlarged concrete timeline (Ch10 E12-11: Tuesday -> Wednesday flight change)
+    # Enlarged concrete timeline (Ch10 E10-11: Tuesday -> Wednesday flight change)
     draw_box(ax, 3.96, 1.36, 4.88, 2.22, "", fc="#FFFFFF", ec=PALETTE["line"], lw=1.0, rounding=0.07)
     ax.text(6.40, 3.38, "端到端时序案例：用户中途改口航班（围栏拦截迟到旧回调）",
             ha="center", va="center", fontsize=8.0, fontweight=600, color=PALETTE["ink"])
@@ -991,9 +991,9 @@ def make_fig122_concept_five_stage_training() -> Path:
                     fontsize=7.0, color="#FFFFFF", fontweight=600, zorder=6)
         ax.text(bx + col_w / 2, 1.14, subcap, ha="center", va="center", fontsize=7.2, color=PALETTE["muted"], zorder=5)
 
-    # ---- Compact Footer Pointer -> Ch 10 §10.1.2 & fig166 ----
+    # ---- Compact Footer Pointer -> Ch 12 §12.1.2 & fig166 ----
     draw_box(ax, 0.18, 0.18, 12.44, 0.50,
-             "反遗忘防线与多流 SFT 损失掩码归口 → 第 10 章 §10.1.2、§10.2.2 与图 166（MoLoRA / 50% 文本回放 / Thinker–Talker / DeSTA / 激活微调）",
+             "反遗忘防线与多流 SFT 损失掩码归口 → 第 12 章 §12.1.2、§12.2.2 与图 166（MoLoRA / 50% 文本回放 / Thinker–Talker / DeSTA / 激活微调）",
              fc=TINTS["plum"], ec=PALETTE["plum"], lw=1.05, fontsize=7.9, text_color=PALETTE["plum"], fontweight=600, rounding=0.07)
 
     return save_concept_png(fig, FIG_DIR / "fig122_concept_five_stage_training.png")
@@ -1080,26 +1080,28 @@ def make_fig123_concept_audio_rl_taxonomy() -> Path:
     ax.text(11.56, 2.34, r"$s_j = (\prod \rho_t)^{1/L}$", ha="center", va="center", fontsize=7.5, color=PALETTE["teal"], fontweight=600, zorder=6)
     ax.text(10.79, 1.44, "拉平 MoE 路由尖峰防训崩", ha="center", va="center", fontsize=7.4, color=PALETTE["ink"], zorder=5)
 
-    # ---- Quadrant 1 (Top-Right): DuplexPO & MGRD ----
+    # ---- Quadrant 1 (Top-Right): DuplexPO, MGRD+AudioRubrics/DeepThinker, FlowTTS-GRPO+DiffusionNFT ----
     draw_box(ax, 6.26, 3.68, 6.00, 2.08, "", fc="#FFFFFF", ec=PALETTE["ochre"], lw=1.4, rounding=0.10, zorder=4)
-    draw_box(ax, 6.40, 5.34, 5.72, 0.32, "在线细粒度声学/时域手术：DuplexPO 与 MGRD",
-             fc=PALETTE["ochre"], ec=PALETTE["ochre"], lw=0.7, fontsize=8.1, text_color="#FFFFFF", rounding=0.05, fontweight=600, zorder=5)
+    draw_box(ax, 6.40, 5.34, 5.72, 0.32, "在线细粒度声学 / 流匹配 RL：DuplexPO · AudioRubrics · FlowTTS-GRPO",
+             fc=PALETTE["ochre"], ec=PALETTE["ochre"], lw=0.7, fontsize=7.75, text_color="#FFFFFF", rounding=0.05, fontweight=600, zorder=5)
 
-    # Sub-icon 1: DuplexPO temporal window mask
-    draw_box(ax, 6.42, 3.88, 2.74, 1.32, "", fc=PALETTE["bg"], ec=PALETTE["blue"], lw=0.95, rounding=0.06, zorder=5)
-    ax.text(7.79, 5.02, "DuplexPO（时间窗掩码）", ha="center", va="center", fontsize=7.7, fontweight=600, color=PALETTE["blue"], zorder=6)
-    draw_box(ax, 6.54, 4.38, 0.72, 0.40, "m=0", fc="#FFFFFF", ec=PALETTE["slate"], lw=0.8, fontsize=7.4, zorder=6)
-    draw_box(ax, 7.34, 4.38, 0.90, 0.40, "m=1\n打断窗", fc=PALETTE["rust"], ec=PALETTE["rust"], lw=0.9, fontsize=7.3, text_color="#FFFFFF", fontweight=600, zorder=6)
-    draw_box(ax, 8.32, 4.38, 0.72, 0.40, "m=0", fc="#FFFFFF", ec=PALETTE["slate"], lw=0.8, fontsize=7.4, zorder=6)
-    ax.text(7.79, 4.08, "解耦何时说与说什么", ha="center", va="center", fontsize=7.4, color=PALETTE["ink"], zorder=6)
+    # Top row inside Q1: DuplexPO (left) + MGRD & AudioRubrics/Audio-DeepThinker (right)
+    draw_box(ax, 6.42, 4.44, 2.74, 0.82, "", fc=PALETTE["bg"], ec=PALETTE["blue"], lw=0.95, rounding=0.06, zorder=5)
+    ax.text(7.79, 5.10, "DuplexPO（时间窗掩码）", ha="center", va="center", fontsize=7.4, fontweight=600, color=PALETTE["blue"], zorder=6)
+    draw_box(ax, 6.54, 4.54, 0.68, 0.38, "m=0", fc="#FFFFFF", ec=PALETTE["slate"], lw=0.8, fontsize=7.1, zorder=6)
+    draw_box(ax, 7.30, 4.54, 0.96, 0.38, "m=1 打断窗", fc=PALETTE["rust"], ec=PALETTE["rust"], lw=0.9, fontsize=7.0, text_color="#FFFFFF", fontweight=600, zorder=6)
+    draw_box(ax, 8.34, 4.54, 0.68, 0.38, "m=0", fc="#FFFFFF", ec=PALETTE["slate"], lw=0.8, fontsize=7.1, zorder=6)
 
-    # Sub-icon 2: MGRD acoustic grounding gate
-    draw_box(ax, 9.36, 3.88, 2.74, 1.32, "", fc=PALETTE["bg"], ec=PALETTE["teal"], lw=0.95, rounding=0.06, zorder=5)
-    ax.text(10.73, 5.02, "MGRD（声学锚定过滤）", ha="center", va="center", fontsize=7.7, fontweight=600, color=PALETTE["teal"], zorder=6)
-    draw_box(ax, 9.50, 4.54, 2.46, 0.28, "纯文本捷径 STT → 剔除 ×", fc=TINTS["rust"], ec=PALETTE["rust"], lw=0.8, fontsize=7.4, text_color=PALETTE["rust"], zorder=6)
-    draw_box(ax, 9.50, 4.18, 2.46, 0.28, "真声学证据 ATT → 放行   ", fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.85, fontsize=7.4, text_color=PALETTE["teal"], fontweight=600, zorder=6)
-    draw_check_icon(ax, 11.72, 4.32, r=0.09, circle_fc=PALETTE["teal"], lw=1.25, zorder=8)
-    ax.text(10.73, 3.99, "治愈音频 CoT 倒置扩展", ha="center", va="center", fontsize=7.4, color=PALETTE["ink"], zorder=6)
+    draw_box(ax, 9.32, 4.44, 2.78, 0.82, "", fc=PALETTE["bg"], ec=PALETTE["teal"], lw=0.95, rounding=0.06, zorder=5)
+    ax.text(10.71, 5.10, "MGRD · AudioRubrics / DeepThinker", ha="center", va="center", fontsize=7.15, fontweight=600, color=PALETTE["teal"], zorder=6)
+    draw_box(ax, 9.44, 4.54, 2.54, 0.38, "声学锚定评分 · MMAR 74.0%  ", fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.85, fontsize=7.1, text_color=PALETTE["teal"], fontweight=600, zorder=6)
+    draw_check_icon(ax, 11.78, 4.73, r=0.085, circle_fc=PALETTE["teal"], lw=1.2, zorder=8)
+
+    # Bottom row inside Q1: Audio-Native Flow/Diffusion RL (FlowTTS-GRPO + DiffusionNFT replacing visual Flow-GRPO)
+    draw_box(ax, 6.42, 3.80, 5.68, 0.56,
+             "音频原生流匹配 / 扩散 RL：FlowTTS-GRPO + DiffusionNFT（替换视觉 Flow-GRPO）\n"
+             "直接对齐连续速度场与声学可验证奖励（WER / SIM-o / 韵律），免视觉 SDE 迁移失配",
+             fc=TINTS["plum"], ec=PALETTE["plum"], lw=1.0, fontsize=7.2, text_color=PALETTE["plum"], fontweight=600, linespacing=1.25, rounding=0.06, zorder=6)
 
     # Subtle evolution arrow linking Q3 -> Q4 -> Q1
     draw_arrow(ax, (5.66, 2.15), (6.20, 2.15), color=PALETTE["slate"], lw=1.6, zorder=7)
@@ -1464,13 +1466,13 @@ def make_fig127_concept_llamacpp_omni_sliding_kv() -> Path:
 # ---------------------------------------------------------------------------
 
 def make_fig128_concept_four_eval_redlines() -> Path:
-    """FULL VISUAL REDRAW: 4 crisp visual mini-schematics matching Ch13 redlines 1-4 (NO prose table!)."""
+    """FULL VISUAL REDRAW: 4 crisp visual mini-schematics matching Ch15 redlines 1-4 (NO prose table!)."""
     fig, ax = setup_canvas(
         (12.8, 6.4), (0, 12.8), (0, 6.4),
         "音频评测四条不可妥协红线（视觉机理证明）与八要素同口径底座",
     )
 
-    # 2x2 Grid of visual proof cards aligned to Ch13 redlines 1..4
+    # 2x2 Grid of visual proof cards aligned to Ch15 redlines 1..4
     cw, ch = 6.08, 2.48
     cards = [
         (0.18, 3.60, "红线 1 · 禁跨面板比 MOS（强制同组盲听 CMOS）", PALETTE["rust"], TINTS["rust"]),

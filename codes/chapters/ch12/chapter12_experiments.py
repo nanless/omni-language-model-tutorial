@@ -1106,8 +1106,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
 def _build_cli() -> ChapterCLI:
     return ChapterCLI(
         chapter_id="ch12",
-        title_zh="第 12 章 · 语音智能体工程实战（V2V 延迟、传输失真、打断回滚与成本经济学）",
-        title_en="Chapter 12: Voice Agent Engineering (V2V Latency, Transport DSP, Rollback & Unit Economics)",
+        title_zh="第 10 章 · 端到端 Voice Agent 系统工程与成本经济学",
+        title_en="Chapter 10: End-to-End Voice Agent Engineering & Economics",
         specs=_EXERCISE_SPECS,
     )
 

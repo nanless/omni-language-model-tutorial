@@ -413,22 +413,22 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
 
 
 def format_listening_guide(lang: str = "zh") -> str:
-    """Return concise 3-sentence blind-listening guides for both Chapter 18 audio groups."""
+    """Return concise 3-sentence blind-listening guides for both Chapter 19 (package ch18) audio groups."""
     if lang not in ("zh", "en"):
         raise ValueError(f"Unsupported lang: {lang!r}; expected 'zh' or 'en'")
     if lang == "zh":
         return "\n".join(
             [
-                "=== 第 18 章盲听指南（组内共享导出增益，16 kHz 单声道）===",
+                "=== 第 19 章盲听指南（组内共享导出增益，16 kHz 单声道）===",
                 "",
-                "[组 A：数字人唇形同步锚点（0 ms）vs. 120 ms 音频滞后（§18.2.1）]",
-                "  Delta_AV (ms) = 视觉点击时刻 - 声音起振时刻（式 8-12 与 18-4），音频滞后 120 ms 对应 -120 ms。",
+                "[组 A：数字人唇形同步锚点（0 ms）vs. 120 ms 音频滞后（§19.2.1）]",
+                "  Delta_AV (ms) = 视觉点击时刻 - 声音起振时刻（式 8-12 与 19-4），音频滞后 120 ms 对应 -120 ms。",
                 "  文件：ch18_avatar_lipsync_anchor.wav -> ch18_avatar_desync_lag120ms.wav",
                 "  1. 先播放 ch18_avatar_lipsync_anchor.wav 再播放 ch18_avatar_desync_lag120ms.wav，跟踪 0.32、0.80、1.28、1.76 与 2.24 s 五个 2.6 kHz 视觉张口提示音。",
                 "  2. 锚点片段中每个提示音与双唇爆破音 /p, b/ 起振紧密对齐（Delta_sync = 0 ms），而滞后片段中语音拖后 120 ms（Delta_sync = -120 ms），产生明显的双击错位感。",
                 "  3. 尽管 -120 ms 勉强位于一般广播可察觉门限（-125 ms）内，但已超出近景数字人 [-60, +40] ms 紧窗口达 60 ms，说明必须将音频与视频 PTS 重新复用对齐。",
                 "",
-                "[组 B：具身 Audio-VLA 接触声学与 VoiceGuard 车间急停（§18.5.2-18.5.3）]",
+                "[组 B：具身 Audio-VLA 接触声学与 VoiceGuard 车间急停（§19.5.2-19.5.3）]",
                 "  文件：ch18_robot_contact_slip_impact.wav -> ch18_voiceguard_estop_workshop.wav",
                 "  1. 播放 ch18_robot_contact_slip_impact.wav，透过平稳的 85/170/255 Hz 伺服电机嗡鸣辨听 0.80 s 处的清脆卡扣撞击声与 1.55-2.00 s 的摩擦滑动声，随后播放 ch18_voiceguard_estop_workshop.wav 并重点关注 1.20-1.56 s。",
                 "  2. 对比瞬态高峭度金属撞击（kurtosis ~ 11.2）与持续砂纸状滑移（kurtosis ~ 4.3），并听取急促口令 'STOP!' 在 +3.0 dB 有效信噪比下穿透车间风扇噪声。",
@@ -437,16 +437,16 @@ def format_listening_guide(lang: str = "zh") -> str:
         )
     return "\n".join(
         [
-            "=== Chapter 18 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz) ===",
+            "=== Chapter 19 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz) ===",
             "",
-            "[Group A: Talking-Avatar Lip-Sync Anchor (0 ms) vs. 120 ms Audio Lag (§18.2.1)]",
+            "[Group A: Talking-Avatar Lip-Sync Anchor (0 ms) vs. 120 ms Audio Lag (§19.2.1)]",
             "  Delta_AV (ms) = visual click time - sound onset time (Eqs. 8-12 and 18-4). A 120 ms audio lag gives -120 ms.",
             "  Files: ch18_avatar_lipsync_anchor.wav -> ch18_avatar_desync_lag120ms.wav",
             "  1. Play ch18_avatar_lipsync_anchor.wav then ch18_avatar_desync_lag120ms.wav, tracking the five 2.6 kHz visual mouth-opening click beats at 0.32, 0.80, 1.28, 1.76, and 2.24 s.",
             "  2. In the anchor clip each click locks tightly onto the bilabial /p, b/ plosive onset (Delta_sync = 0 ms), whereas the desync clip creates an unmistakable double-hit feel as speech trails 120 ms behind (Delta_sync = -120 ms).",
             "  3. Even though -120 ms barely sits inside general broadcast detectability (-125 ms), it breaches the [-60, +40] ms close-up avatar window by 60 ms, demonstrating why Avatar Workers must re-mux audio to shared video PTS.",
             "",
-            "[Group B: Embodied Audio-VLA Contact Acoustics & VoiceGuard Workshop E-Stop (§18.5.2-18.5.3)]",
+            "[Group B: Embodied Audio-VLA Contact Acoustics & VoiceGuard Workshop E-Stop (§19.5.2-19.5.3)]",
             "  Files: ch18_robot_contact_slip_impact.wav -> ch18_voiceguard_estop_workshop.wav",
             "  1. Play ch18_robot_contact_slip_impact.wav listening through the steady 85/170/255 Hz servo hum for the crisp high-frequency snap-fit click at 0.80 s and the textured frictional slip across 1.55-2.00 s, then play ch18_voiceguard_estop_workshop.wav focusing on 1.20-1.56 s.",
             "  2. Contrast the momentary high-kurtosis metallic click (kurtosis ~ 11.2) against the sustained sandy scrape (kurtosis ~ 4.3), and notice how the urgent spoken 'STOP!' cuts through heavy workshop fan noise at +3.0 dB active SNR.",

@@ -304,6 +304,91 @@ class TestStyleLintThresholds(unittest.TestCase):
         self.assertIn("relocate_evidence_lines.py", ci_src)
         self.assertIn("--fail-on-soft-style", ci_src)
         self.assertIn("--fail-on-soft", ci_src)
+        self.assertIn("--profile", ci_src)
+        self.assertIn("audit_fact_preservation.py", ci_src)
+
+    def test_pedagogy_telemetry_g1_g2_g5_g7_and_strict_chapters_promotion(self) -> None:
+        # 1. Legacy chapter with G1/G2/G5/G7 issues emits non-blocking telemetry in default --strict mode,
+        #    but becomes HARD FAIL when targeted via --strict-chapters.
+        long_no_fig_prose = "\n\n".join(
+            _zh_para(260) for _ in range(11)
+        )  # > 2500 Han chars without any image/SVG
+        dirty_chapter = (
+            "# 示例章节\n\n"
+            "🌐 **简体中文** ｜ [English](../chapters_en/03_demo.md)\n\n"
+            "## 1. 核心公式 [★★ 进阶选读]\n\n"
+            "💡 这里直接抛出公式且不给符号解释：\n\n"
+            "$$\n"
+            r"y_t = \alpha x_t + \beta \tag{3-1}"
+            "\n$$\n\n"
+            "接下来进入另一段纯叙述文字，没有任何变量说明。\n\n"
+            f"{long_no_fig_prose}\n\n"
+            "| 模型 | 说明 |\n"
+            "|---|---|\n"
+            "| **OpenAI Sora 2** | 现役旗舰视频模型 |\n"
+            "| `tts-1` | 基础语音合成接口 |\n"
+            "| `Qwen3-TTS-1.7B` | 开源语音合成模型（不得误报） |\n"
+            "<details>\n"
+            "<summary>历史归档：已停服接口</summary>\n\n"
+            "| 接口 | 状态 |\n"
+            "|---|---|\n"
+            "| Hume EVI / Octave TTS / gpt-4o-mini-tts | 归档记录 |\n\n"
+            "</details>\n"
+        )
+
+        rep_telem = lint_text(dirty_chapter, "chapters/03_demo.md", strict_pedagogy=False)
+        self.assertEqual(rep_telem.hard_fails, [])
+        self.assertEqual(rep_telem.pedagogy_telemetry["g1_total_formulas"], 1)
+        self.assertEqual(rep_telem.pedagogy_telemetry["g1_explained_formulas"], 0)
+        self.assertEqual(rep_telem.pedagogy_telemetry["g1_coverage_pct"], 0.0)
+        self.assertGreater(rep_telem.pedagogy_telemetry["g2_max_no_figure_han"], 2500)
+        self.assertEqual(rep_telem.pedagogy_telemetry["g2_wall_count"], 1)
+        # Only 💡 counts; 🌐 and ★★ are exempt
+        self.assertEqual(rep_telem.pedagogy_telemetry["g5_decorative_emoji"], 1)
+        # Sora 2 and tts-1 in active table flagged (2 hits); Qwen3-TTS-1.7B and <details> rows ignored!
+        self.assertEqual(rep_telem.pedagogy_telemetry["g7_eol_api_active_table"], 2)
+
+        rep_strict = lint_text(dirty_chapter, "chapters/03_demo.md", strict_pedagogy=True)
+        strict_rules = {f.rule for f in rep_strict.hard_fails}
+        self.assertIn("g1_formula_symbol_coverage", strict_rules)
+        self.assertIn("g2_no_figure_wall", strict_rules)
+        self.assertIn("g5_decorative_emoji", strict_rules)
+        self.assertIn("g7_eol_api_active_table", strict_rules)
+
+        # CLI verification: normal --strict exits 0, --strict --strict-chapters exits 1
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "03_demo.md"
+            p.write_text(dirty_chapter, encoding="utf-8")
+            rc_telem, out_telem = _run_main(["--strict", str(p)])
+            self.assertEqual(rc_telem, 0)
+            self.assertIn("PEDAGOGY TELEMETRY (G1/G2/G5/G7)", out_telem)
+
+            rc_no_telem, out_no_telem = _run_main(["--strict", "--no-pedagogy-telemetry", str(p)])
+            self.assertEqual(rc_no_telem, 0)
+            self.assertNotIn("PEDAGOGY TELEMETRY (G1/G2/G5/G7)", out_no_telem)
+
+            rc_promoted, _ = _run_main(["--strict", "--strict-chapters", "03_demo.md", str(p)])
+            self.assertEqual(rc_promoted, 1)
+
+        # 2. Clean refactored chapter passes --strict-chapters with 0 hard fails
+        clean_chapter = (
+            "# 重构样板章\n\n"
+            "🌐 **简体中文** ｜ [English](../chapters_en/03_clean.md)\n\n"
+            "## 1. 核心公式 [★★ 进阶选读]\n\n"
+            "$$\n"
+            r"y_t = \alpha x_t + \beta \tag{3-1}"
+            "\n$$\n\n"
+            "> **符号速译**：$x_t$ 为输入帧特征，$\\alpha$ 为缩放增益，$\\beta$ 为偏置项。\n\n"
+            "![图1 示意](../figures/fig01.svg)\n\n"
+            "| 模型 | 说明 |\n"
+            "|---|---|\n"
+            "| `Qwen3-TTS-1.7B` | 开源流式 TTS |\n"
+        )
+        rep_clean = lint_text(clean_chapter, "chapters/03_clean.md", strict_pedagogy=True)
+        self.assertEqual(rep_clean.hard_fails, [])
+        self.assertEqual(rep_clean.pedagogy_telemetry["g1_coverage_pct"], 100.0)
+        self.assertEqual(rep_clean.pedagogy_telemetry["g5_decorative_emoji"], 0)
+        self.assertEqual(rep_clean.pedagogy_telemetry["g7_eol_api_active_table"], 0)
 
 
 if __name__ == "__main__":

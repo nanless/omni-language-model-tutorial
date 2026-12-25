@@ -121,13 +121,13 @@ async function replay(n, lang) {
   if (n === 1) {
     state("default", { outBitrate: "256 kbps" });
     click("#toneToggle"); click('[data-q="1"]');
-    state("tone-Q1", { outBitrate: "75 bps", outSnr: "5.2 dB", outF0: "26.9%" });
+    state("tone-Q1", { outBitrate: "75 bps", outSnr: "3.44 dB", outF0: "26.9%" });
     click('[data-q="8"]');
-    state("tone-Q8", { outBitrate: "600 bps", outSnr: "16.4 dB", outF0: "97.6%" });
+    state("tone-Q8", { outBitrate: "600 bps", outSnr: "12.01 dB", outF0: "97.6%" });
     const rms = read("pcmMeasurement");
     click("#phaseToggle");
     require(read("pcmMeasurement") !== rms, "Fixed perturbation was ignored");
-    state("fixed", { outSnr: "16.4 dB" });
+    state("fixed", { outSnr: "12.01 dB" });
     slide("qRange", 0);
     state("fixed-Q1", { outBitrate: "75 bps" });
     click("#resetBtn");

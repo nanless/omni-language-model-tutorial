@@ -875,6 +875,196 @@ def s2s_quadratic_billing(
     }
 
 
+DUPLEX_FLAT_RATE_PRESETS: dict[str, dict[str, float]] = {
+    "gemini-live-duplex-1": {
+        "audio_only_usd_per_min": 0.09,
+        "audio_video_usd_per_min": 0.105,
+        "standby_usd_per_min": 0.02,
+        "default_backend_llm_usd_per_min": 0.0,
+    },
+    "gpt-live-1.2": {
+        "audio_only_usd_per_min": 0.05,
+        "audio_video_usd_per_min": 0.07,
+        "standby_usd_per_min": 0.02,
+        "default_backend_llm_usd_per_min": 0.008,
+    },
+    "meta-muse": {
+        "audio_only_usd_per_min": 0.02,
+        "audio_video_usd_per_min": 0.02,
+        "standby_usd_per_min": 0.0,
+        "default_backend_llm_usd_per_min": 0.0,
+    },
+    "muse-realtime-voice-1.0": {
+        "audio_only_usd_per_min": 0.02,
+        "audio_video_usd_per_min": 0.02,
+        "standby_usd_per_min": 0.0,
+        "default_backend_llm_usd_per_min": 0.0,
+    },
+}
+
+
+def gemini_live_1_cached_billing(
+    *,
+    n_turns: int = 10,
+    call_duration_min: float = 5.0,
+    audio_in_tok_per_turn: float = 750.0,
+    audio_out_tok_per_turn: float = 300.0,
+    audio_in_price_per_m: float = 3.0,
+    audio_out_price_per_m: float = 12.0,
+    text_prompt_tokens: float = 1000.0,
+    text_out_tok_per_turn: float = 80.0,
+    text_in_price_per_m: float = 0.75,
+    text_out_price_per_m: float = 4.50,
+    implicit_cache_discount: float = 0.95,
+    include_video_1fps: bool = False,
+    video_1fps_usd_per_min: float = 0.015,
+) -> dict[str, float]:
+    """[Exact Algorithm] Google ``gemini-live-1`` (2026-12-16 GA) billing with 95% implicit cache + $0.015/min 1 FPS video.
+
+    Replaces the pre-2026-12-16 no-cache Gemini Live cost curve while keeping
+    ``s2s_quadratic_billing`` intact for legacy comparison and cache-miss audits.
+    """
+    if not (0.0 <= implicit_cache_discount < 1.0):
+        raise ValueError("implicit_cache_discount must lie in [0, 1)")
+    if video_1fps_usd_per_min < 0.0:
+        raise ValueError("video_1fps_usd_per_min must be non-negative")
+
+    cache_multiplier = 1.0 - implicit_cache_discount
+    cached_res = s2s_quadratic_billing(
+        n_turns=n_turns,
+        call_duration_min=call_duration_min,
+        audio_in_tok_per_turn=audio_in_tok_per_turn,
+        audio_out_tok_per_turn=audio_out_tok_per_turn,
+        audio_in_price_per_m=audio_in_price_per_m,
+        audio_cached_price_per_m=audio_in_price_per_m * cache_multiplier,
+        audio_out_price_per_m=audio_out_price_per_m,
+        text_prompt_tokens=text_prompt_tokens,
+        text_out_tok_per_turn=text_out_tok_per_turn,
+        text_in_price_per_m=text_in_price_per_m,
+        text_cached_price_per_m=text_in_price_per_m * cache_multiplier,
+        text_out_price_per_m=text_out_price_per_m,
+        cache_enabled=True,
+    )
+    nocache_res = s2s_quadratic_billing(
+        n_turns=n_turns,
+        call_duration_min=call_duration_min,
+        audio_in_tok_per_turn=audio_in_tok_per_turn,
+        audio_out_tok_per_turn=audio_out_tok_per_turn,
+        audio_in_price_per_m=audio_in_price_per_m,
+        audio_cached_price_per_m=audio_in_price_per_m,
+        audio_out_price_per_m=audio_out_price_per_m,
+        text_prompt_tokens=text_prompt_tokens,
+        text_out_tok_per_turn=text_out_tok_per_turn,
+        text_in_price_per_m=text_in_price_per_m,
+        text_cached_price_per_m=text_in_price_per_m,
+        text_out_price_per_m=text_out_price_per_m,
+        cache_enabled=False,
+    )
+
+    video_call_usd = (video_1fps_usd_per_min * call_duration_min) if include_video_1fps else 0.0
+    total_call_usd = cached_res["total_call_usd"] + video_call_usd
+    per_min_usd = total_call_usd / call_duration_min
+    nocache_total_usd = nocache_res["total_call_usd"] + video_call_usd
+    nocache_per_min_usd = nocache_total_usd / call_duration_min
+
+    return {
+        "n_turns": float(n_turns),
+        "call_duration_min": float(call_duration_min),
+        "implicit_cache_discount_pct": 100.0 * implicit_cache_discount,
+        "audio_cached_price_per_m": audio_in_price_per_m * cache_multiplier,
+        "cost_fresh_audio_usd": cached_res["cost_fresh_audio_usd"],
+        "cost_hist_audio_usd": cached_res["cost_hist_audio_usd"],
+        "cost_audio_out_usd": cached_res["cost_audio_out_usd"],
+        "cost_text_usd": cached_res["cost_text_usd"],
+        "cost_video_usd": video_call_usd,
+        "total_call_usd": total_call_usd,
+        "per_min_usd": per_min_usd,
+        "nocache_per_min_usd": nocache_per_min_usd,
+        "cache_saving_pct": 100.0 * (1.0 - per_min_usd / max(nocache_per_min_usd, 1e-12)),
+        "nocache_to_cached_ratio": nocache_per_min_usd / max(per_min_usd, 1e-12),
+        "history_share_pct": 100.0 * cached_res["cost_hist_audio_usd"] / max(total_call_usd, 1e-12),
+    }
+
+
+def flat_per_second_duplex_billing(
+    *,
+    preset: str | None = "gemini-live-duplex-1",
+    active_audio_sec: float = 240.0,
+    active_av_sec: float = 0.0,
+    standby_sec: float = 60.0,
+    audio_only_usd_per_min: float | None = None,
+    audio_video_usd_per_min: float | None = None,
+    standby_usd_per_min: float | None = None,
+    backend_llm_usd_per_min: float | None = None,
+    background_thinking_usd: float = 0.0,
+) -> dict[str, float | str]:
+    """[Exact Algorithm] Linear per-second full-duplex session billing (2026-12-25 snapshot).
+
+    Supports named presets:
+      - ``"gemini-live-duplex-1"``: ``$0.09/min`` audio, ``$0.105/min`` AV, ``$0.02/min`` standby
+      - ``"gpt-live-1.2"``: ``$0.05/min`` audio, ``$0.07/min`` AV, ``$0.02/min`` standby (+ backend LLM)
+      - ``"meta-muse"`` / ``"muse-realtime-voice-1.0"``: ``$0.02/min`` flat audio
+    Because session fees scale strictly O(T) with wall-clock seconds rather than O(K^2) turns,
+    long multi-turn dialogues avoid prefix-cache-miss bill shock.
+    """
+    if min(active_audio_sec, active_av_sec, standby_sec, background_thinking_usd) < 0.0:
+        raise ValueError("durations and background_thinking_usd must be non-negative")
+    total_sec = active_audio_sec + active_av_sec + standby_sec
+    if total_sec <= 0.0:
+        raise ValueError("total session duration must be strictly positive")
+
+    if preset is not None:
+        key = preset.strip().lower()
+        if key not in DUPLEX_FLAT_RATE_PRESETS:
+            raise ValueError(f"unknown duplex preset {preset!r}; choose from {sorted(DUPLEX_FLAT_RATE_PRESETS)}")
+        cfg = DUPLEX_FLAT_RATE_PRESETS[key]
+        r_audio = cfg["audio_only_usd_per_min"] if audio_only_usd_per_min is None else float(audio_only_usd_per_min)
+        r_av = cfg["audio_video_usd_per_min"] if audio_video_usd_per_min is None else float(audio_video_usd_per_min)
+        r_standby = cfg["standby_usd_per_min"] if standby_usd_per_min is None else float(standby_usd_per_min)
+        r_backend = (
+            cfg["default_backend_llm_usd_per_min"]
+            if backend_llm_usd_per_min is None
+            else float(backend_llm_usd_per_min)
+        )
+        label = key
+    else:
+        if audio_only_usd_per_min is None:
+            raise ValueError("audio_only_usd_per_min is required when preset is None")
+        r_audio = float(audio_only_usd_per_min)
+        r_av = float(audio_only_usd_per_min if audio_video_usd_per_min is None else audio_video_usd_per_min)
+        r_standby = float(0.0 if standby_usd_per_min is None else standby_usd_per_min)
+        r_backend = float(0.0 if backend_llm_usd_per_min is None else backend_llm_usd_per_min)
+        label = "custom"
+
+    if min(r_audio, r_av, r_standby, r_backend) < 0.0:
+        raise ValueError("rates must be non-negative")
+
+    active_audio_usd = (active_audio_sec / 60.0) * r_audio
+    active_av_usd = (active_av_sec / 60.0) * r_av
+    standby_usd = (standby_sec / 60.0) * r_standby
+    active_min = (active_audio_sec + active_av_sec) / 60.0
+    backend_llm_usd = active_min * r_backend
+    total_call_usd = active_audio_usd + active_av_usd + standby_usd + backend_llm_usd + background_thinking_usd
+    total_min = total_sec / 60.0
+
+    return {
+        "preset": label,
+        "total_duration_sec": float(total_sec),
+        "total_duration_min": float(total_min),
+        "audio_only_usd_per_min": r_audio,
+        "audio_video_usd_per_min": r_av,
+        "standby_usd_per_min": r_standby,
+        "active_audio_usd": active_audio_usd,
+        "active_av_usd": active_av_usd,
+        "standby_usd": standby_usd,
+        "backend_llm_usd": backend_llm_usd,
+        "background_thinking_usd": float(background_thinking_usd),
+        "total_call_usd": total_call_usd,
+        "per_min_usd": total_call_usd / total_min,
+        "per_sec_usd": total_call_usd / total_sec,
+    }
+
+
 def hbm_bandwidth_concurrency_ceiling(
     *,
     hbm_bw_tb_s: float = 3.35,

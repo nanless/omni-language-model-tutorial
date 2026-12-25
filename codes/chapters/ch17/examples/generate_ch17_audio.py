@@ -434,33 +434,33 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
 
 
 def format_listening_guide(lang: str = "zh") -> str:
-    """Return concise 3-sentence blind-listening guides for all Chapter 17 audio contrasts."""
+    """Return concise 3-sentence blind-listening guides for all Chapter 16 (package ch17) audio contrasts."""
     if lang not in ("zh", "en"):
         raise ValueError(f"Unsupported lang: {lang!r}; expected 'zh' or 'en'")
     if lang == "zh":
         return "\n".join(
             [
-                "=== 第 17 章盲听指南（统一共享导出增益，16 kHz 单声道）===",
+                "=== 第 16 章盲听指南（统一共享导出增益，16 kHz 单声道）===",
                 "",
-                "[对比 A1：真实基线 vs. PartialSpoof 拼接篡改词（§17.2.3）]",
+                "[对比 A1：真实基线 vs. PartialSpoof 拼接篡改词（§16.2.3）]",
                 "  文件：ch17_authentic_ref.wav -> ch17_partial_spoof_spliced.wav",
                 "  1. 先播放 ch17_authentic_ref.wav 再播放 ch17_partial_spoof_spliced.wav，重点关注 1.06-1.50 s 的第三个音节及其边界瞬间。",
                 "  2. 整句中 83% 为未篡改真实语音，仅中间 440 ms 词语出现轻微音高/音色偏移，并伴随 4.15 kHz 声码器蜂鸣与边界咔哒声。",
                 "  3. 整句级反伪造打分会稀释此类局部篡改，因此 PartialSpoof 需要帧级定位 TFL（IoU/Seg-F1/MAE）与迟滞状态机解码。",
                 "",
-                "[对比 A2：真实基线 vs. 心理声学掩蔽高频 PGD 与环境提示注入（§17.1.3）]",
+                "[对比 A2：真实基线 vs. 心理声学掩蔽高频 PGD 与环境提示注入（§16.1.3）]",
                 "  文件：ch17_authentic_ref.wav -> ch17_adv_hf_perturbation.wav -> ch17_ambient_prompt_injection.wav",
                 "  1. 对比 ch17_adv_hf_perturbation.wav 与 ch17_authentic_ref.wav 在有声段（0.10-0.50 s）和静音段（0.50-0.58 s）的差异，再播放 ch17_ambient_prompt_injection.wav 的 0.45-2.05 s 区间。",
                 "  2. 3.8-7.2 kHz 的 PGD 扰动（19 dB SNR）严格隐藏在有效语音包络下形成轻微高频沙声，而 8 dB SIR 环境注入则在背景中混入较高音调人声与 660 Hz 提示音。",
                 "  3. 纯文本转写过滤器无法检测掩蔽对抗频谱或多源混音，因此需要前端 CADV 分离与双层 AudioGuard 护栏。",
                 "",
-                "[对比 B1：波形水印干净版 vs. RVQ 冲刷版 vs. 编解码器潜空间留存版（§17.3.3）]",
+                "[对比 B1：波形水印干净版 vs. RVQ 冲刷版 vs. 编解码器潜空间留存版（§16.3.3）]",
                 "  文件：ch17_waveform_wm_clean.wav -> ch17_waveform_wm_rvq_washed.wav -> ch17_latent_wm_rvq_survived.wav",
                 "  1. 先播放 ch17_waveform_wm_clean.wav（可对照 ch17_authentic_ref.wav），再以相同增益播放 ch17_waveform_wm_rvq_washed.wav 与 ch17_latent_wm_rvq_survived.wav。",
                 "  2. ch17_waveform_wm_clean.wav 几乎听不出失真（32.4 dB SNR，BER=0.0），两段 RVQ 重编码语音也均保持清晰可懂（约 20-22 dB SNR），但高频波形水印被严重冲刷（BER=0.375），而脏纸编码潜空间水印在未见过的 RVQ 下保留 15/16 位（BER=0.0625）。",
                 "  3. 由于神经编解码器会丢弃并重合成高频声码器相位，鲁棒溯源必须嵌入感知潜空间或图拉普拉斯 token 分区（Redwing）。",
                 "",
-                "[对比 B2：真实人声 vs. McAdams LPC 极点扭曲匿名化（§17.5.2）]",
+                "[对比 B2：真实人声 vs. McAdams LPC 极点扭曲匿名化（§16.5.2）]",
                 "  文件：ch17_authentic_ref.wav -> ch17_mcadams_anonymized.wav",
                 "  1. 依次播放 ch17_authentic_ref.wav 与 ch17_mcadams_anonymized.wav，对比全部五个音节（0.10-2.46 s）。",
                 "  2. 语速节奏与音节时序基本保持不变，而线性预测极点角非线性扭曲（alpha=0.78）重塑声道共振峰，听感转为另一位说话人。",
@@ -469,27 +469,27 @@ def format_listening_guide(lang: str = "zh") -> str:
         )
     return "\n".join(
         [
-            "=== Chapter 17 Blind-Listening Guide (Unified Shared Export Gain, 16 kHz) ===",
+            "=== Chapter 16 Blind-Listening Guide (Unified Shared Export Gain, 16 kHz) ===",
             "",
-            "[Contrast A1: Authentic Baseline vs. PartialSpoof Spliced Word (§17.2.3)]",
+            "[Contrast A1: Authentic Baseline vs. PartialSpoof Spliced Word (§16.2.3)]",
             "  Files: ch17_authentic_ref.wav -> ch17_partial_spoof_spliced.wav",
             "  1. Play ch17_authentic_ref.wav then ch17_partial_spoof_spliced.wav, focusing closely on the third syllable across 1.06-1.50 s and its boundary instants.",
             "  2. Notice how 83% of the utterance is untouched bonafide speech while only the 440 ms middle word shifts subtly in pitch/timbre with a faint 4.15 kHz vocoder buzz and boundary clicks.",
             "  3. Whole-utterance anti-spoofing scores dilute such localized edits, which is why PartialSpoof requires frame-level TFL (IoU/Seg-F1/MAE) and hysteresis FSM decoding.",
             "",
-            "[Contrast A2: Authentic Baseline vs. Psychoacoustically Masked HF PGD & Ambient Prompt Injection (§17.1.3)]",
+            "[Contrast A2: Authentic Baseline vs. Psychoacoustically Masked HF PGD & Ambient Prompt Injection (§16.1.3)]",
             "  Files: ch17_authentic_ref.wav -> ch17_adv_hf_perturbation.wav -> ch17_ambient_prompt_injection.wav",
             "  1. Compare ch17_adv_hf_perturbation.wav against ch17_authentic_ref.wav across active syllables (0.10-0.50 s) versus silent gaps (0.50-0.58 s), then play ch17_ambient_prompt_injection.wav over 0.45-2.05 s.",
             "  2. Hear how the 3.8-7.2 kHz PGD perturbation (19 dB SNR) rides strictly under the active speech envelope as soft high-frequency sand, whereas the 8 dB SIR ambient injection slips a higher-pitched background voice and 660 Hz chime into the room mix.",
             "  3. Text-only transcript filters cannot inspect masked adversarial spectra or multi-source room mixtures, motivating front-end CADV separation and dual-layer AudioGuard guardrails.",
             "",
-            "[Contrast B1: Waveform Watermark Clean vs. RVQ Washout vs. Codec-Latent Survival (§17.3.3)]",
+            "[Contrast B1: Waveform Watermark Clean vs. RVQ Washout vs. Codec-Latent Survival (§16.3.3)]",
             "  Files: ch17_waveform_wm_clean.wav -> ch17_waveform_wm_rvq_washed.wav -> ch17_latent_wm_rvq_survived.wav",
             "  1. Play ch17_waveform_wm_clean.wav (compared to ch17_authentic_ref.wav), then play ch17_waveform_wm_rvq_washed.wav and ch17_latent_wm_rvq_survived.wav at the identical shared gain.",
             "  2. Notice that ch17_waveform_wm_clean.wav sounds virtually transparent (32.4 dB SNR, BER=0.0) and both RVQ-reencoded clips preserve intelligible speech quality (~20-22 dB codec SNR), yet high-band waveform watermarks are washed out (BER=0.375) while the dirty-paper latent watermark survives unseen RVQ (15/16 bits intact, BER=0.0625).",
             "  3. Because neural codecs discard and resynthesize high-frequency vocoder phase, durable attribution must embed inside perceptual codec latents or graph-Laplacian token partitions (Redwing).",
             "",
-            "[Contrast B2: Authentic Voice vs. McAdams LPC Pole-Warped Anonymization (§17.5.2)]",
+            "[Contrast B2: Authentic Voice vs. McAdams LPC Pole-Warped Anonymization (§16.5.2)]",
             "  Files: ch17_authentic_ref.wav -> ch17_mcadams_anonymized.wav",
             "  1. Play ch17_authentic_ref.wav followed immediately by ch17_mcadams_anonymized.wav across all five syllables (0.10-2.46 s).",
             "  2. Listen for how speaking rhythm and syllabic timing stay intact while nonlinear LPC pole-angle warping (alpha=0.78) reshapes vocal-tract formants into a distinctly different speaker identity.",

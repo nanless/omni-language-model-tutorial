@@ -510,7 +510,7 @@ def format_listening_guide(lang: str = "zh") -> str:
     if lang == "en":
         return "\n".join(
             [
-                "=== Chapter 9 Listening Guide (16 kHz, shared gain per pair) | Lower playback volume first ===",
+                "=== Chapter 11 Listening Guide (16 kHz, shared gain per pair) | Lower playback volume first ===",
                 "",
                 "[Pair A: Synthetic interference and a clean reference]",
                 "  Files: ch09_wild_noisy_bgm_clipped.wav -> ch09_emilia_cleaned_speech.wav",
@@ -527,7 +527,7 @@ def format_listening_guide(lang: str = "zh") -> str:
         )
     return "\n".join(
         [
-            "=== 第 9 章盲听指南（16 kHz，每对共享增益）| 请先调低播放音量 ===",
+            "=== 第 11 章盲听指南（16 kHz，每对共享增益）| 请先调低播放音量 ===",
             "",
             "[Pair A：合成干扰混合与干净参考]",
             "  文件：ch09_wild_noisy_bgm_clipped.wav -> ch09_emilia_cleaned_speech.wav",

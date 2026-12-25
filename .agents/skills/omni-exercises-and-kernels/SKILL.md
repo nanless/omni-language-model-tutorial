@@ -10,11 +10,12 @@ description: >-
 
 # Omni Exercises & Zero-GPU Kernels Runbook
 
-Ground truth: **36** logical pure-NumPy kernels (**58** `core/*.py` modules), **23** unified `cli_runner.py` suites (`ch00..ch19` and `appendix_a..c`), `codes/chapters/ch00/io_contracts.py`, **338** stably numbered textbook exercises + **4** CLI-only extensions (`E11-09`–`E11-12`) = **342** catalog rows in `scripts/review_exercises.py`, and **338** distinct CLI keys because Appendix B merges 4 textbook pairs across `E22-01..12` into 8 CLI cards `E22-01..08`.
+Ground truth: **36** logical pure-NumPy kernels (**58** `core/*.py` modules), **23** unified `cli_runner.py` suites (`ch00..ch19` and `appendix_a..c`), `codes/chapters/ch00/io_contracts.py`, and manifest-anchored textbook exercises (baseline **338** stably numbered textbook exercises + **4** CLI-only extensions `E11-09`–`E11-12` = **342** catalog rows in `scripts/review_exercises.py`; artificial volume floor `min_exercises: 330` is retired—total count is anchored dynamically by `scripts/book_manifest.json` and live `<a id="eNN-MM">` anchors). Appendix B decouples its 12 textbook exercises (`--exercise E22-01..12`) from its 8 triage cards (`--triage-card C01..C08`).
 
-## 1. Inventory & Architecture
+## 1. Inventory, Manifest Routing (`omni_lab.py`) & Architecture
 
 - Authoritative math lives in `codes/chapters/{ch00..ch19,appendix_a..c}/core/*.py`; each chapter exposes one runner (`chapter00_exercises.py`, `chapterNN_experiments.py`, or `verify_*.py`) built on `codes/chapters/ch00/cli_runner.py`.
+- **Unified semantic CLI routing (`omni_lab.py`)**: because 14 of 20 chapter code directories preserve pre-renumbering compatibility paths (`codes/chapters/ch*/`), do NOT physically rename those packages. Instead, expose and route modern chapter/exercise IDs (`ch04 E04-01`, etc.) through `omni_lab.py` (under `scripts/`) backed by `scripts/book_manifest.json` (`code_pkg`), while keeping all `student/stubs.py`, CLI banners, and `--guide` labels aligned with current 26-chapter numbering.
 - Shared strict JSON serialization, finite-float validation, and safe file writes live in `codes/chapters/ch00/io_contracts.py` (`strict_json_loads`, `write_json_report`).
 - Edit only the single canonical implementation in `core/*.py`—never duplicate kernel math inside figure scripts, audio generators, or test fixtures.
 - Interactive curriculum verifier: `scripts/learning_path.py` runs the 4-station interactive CLI verifier backed by `tests/test_learning_path.py`.

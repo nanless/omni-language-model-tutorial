@@ -10,7 +10,7 @@
 .venv/bin/python scripts/review_evidence.py --list-upstreams
 .venv/bin/python scripts/review_evidence.py --reference 2510.07978
 .venv/bin/python scripts/review_evidence.py --reference 2510.07978v1
-.venv/bin/python scripts/review_evidence.py --claim E14-08
+.venv/bin/python scripts/review_evidence.py --claim E15-08
 .venv/bin/python scripts/review_evidence.py --list-claims
 .venv/bin/python scripts/review_evidence.py --coverage
 .venv/bin/python scripts/review_evidence.py --claim card-calibration
@@ -54,6 +54,22 @@ This edition adds 22 December 2026 papers and reports plus an earlier paper on s
 **上游版本。** 2026-12-15 逐项查询了 244 个 GitHub 仓库与 7 个 Hugging Face 项目的固定提交。全部 251 个提交可解析，其中 54 项与查询时的默认分支版本不同。复现教材先按锁表取版本，再单独评估升级影响。查询提交不涉及运行上游代码、复测模型或重新审定许可证。
 
 **Pinned revisions.** On 2026-12-15 all 244 GitHub and 7 Hugging Face pins resolved. In 54 cases the default revision differed. Reproduce the pinned revision first, then evaluate upgrades separately. The metadata check did not run upstream software, reproduce scores or reassess licenses.
+
+<a id="dec-2026-25"></a>
+
+## 2026-12-25 增量前沿核查导读
+
+本小节单独登记 `2026-12-15` 至 `2026-12-25` 窗口内新增核查的商业 API、开源权重与 4 篇压哨预印本，作为 `2026-12-25` 版次的增量核源入口；上方 251 个仓库的 `2026-12-15` 全量固定提交核验记录保持原样，不将增量抽检外推为全仓重新在线核验。
+
+| 类别与发布日 | 对象与核验出处 | 对应章节 / 手册 | 核查要点与口径边界 |
+|---|---|---|---|
+| **商业全双工 API**（`2026-12-16`） | **Google `gemini-live-1` & `gemini-live-duplex-1`**（Live Interactions `v1beta`） | 第 6、9、10、15、19 章；[HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md) | 区分 `gemini-live-1`（95% 隐式上下文缓存、WebRTC/WS）与 `gemini-live-duplex-1`（按秒双表计费：音频 `$0.09/min`、音视频 `$0.105/min`、待机 `$0.02/min` + 后台思考 token） |
+| **商业 S2S API**（`2026-12-17`） | **Meta `Muse Realtime Voice`**（`muse-realtime-voice-1.0`） | 第 6、10 章；[HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md) | Meta 语音主力线由 Llama 切换至 Muse（截至 `2026-12-25` 无 Llama 5 音频）；前台原生 S2S + 异步后台任务委派，定价 `$0.02/min` |
+| **商业音视频全双工**（`2026-12-18`） | **OpenAI `gpt-live-1.2`** | 第 6、10、19 章；[HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md) | 新增原生全双工实时视频与屏幕共享（纯音频 `$0.05/min`、音视频 `$0.07/min`、待机 `$0.02/min`）；`Quip` 仅限消费端无 API |
+| **多模型语音族**（`2026-12-21`） | **Mistral `Voxtral 3.1`**（四模型） | 第 4、5、10 章；[HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md) | 替代 10 月 Voxtral 3：`Mini Transcribe 3.1` / `Small 3.1` / `Realtime 3.1`（`<500 ms` + EOT）/ `Mini TTS 3.1`（`$13/1M` 字符） |
+| **开源全模态 MoE**（`2026-12-22`） | **Zyphra `ZONOS3-Small`**（+ `ZONOS3-Mini`） | 第 5、6 章；[HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md) | Apache-2.0，`61B` 总参 / `3.9B` 激活（Gated DeltaNet + Global Attention + `44.1 kHz` ZAC 1），单模型统一 TTS/ASR/Omni/工具调用 |
+| **音乐与超轻量端侧**（`2026-12-15`） | **Google `Lyria 4`** / **Gradium `Phonon`** / **Anthropic Claude Voice** | 第 5、6、8、10、14 章 | `Lyria 4` 接替同日硬停服的 `lyria-realtime-exp`；`Phonon` 4.5M+2.7M 总下载低至 `11.5 MB`；Anthropic 公共 Messages API 截至 `2026-12-25` 仍无原生音频入/出端点 |
+| **压哨预印本**（`2026-12-21..24`） | `arXiv:2612.38500` (*Imagining*)、`2612.38649` (*Search-ASR*)、`2612.37240` (*dots.scribe*)、`2612.34177` (*FlowVQ*) | 第 3、4、9 章 | 分别聚焦纯文本训练流式全模态交互、RL 自主搜索长尾实体降 WER、交错十进制时间戳 SA-ASR 与单码本+CFM `0.5 kbps` Codec；具体数字以各原表为准 |
 
 ## 从论文到具体命题
 

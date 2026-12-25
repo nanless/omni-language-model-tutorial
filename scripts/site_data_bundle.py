@@ -1,0 +1,1708 @@
+#!/usr/bin/env python3
+"""Compile structured frontend data bundles for the offline tutorial site.
+
+Generates three XSS-hardened, zero-CDN JS bundles under ``site/assets/``:
+  1. ``glossary_data.js``  -> ``window.OMNI_GLOSSARY_DATA``
+     151+ bilingual glossary terms (``docs/glossary.md``) + Appendix A core
+     symbols & 16 cross-domain collision alerts (``chapters/21_appendix-symbols-*.md``).
+  2. ``ecosystem_data.js`` -> ``window.OMNI_ECOSYSTEM_DATA``
+     268+ pinned open-source repos (``SOURCES.lock.json``), 7 SOTA matrices,
+     25+ four-layer license gotchas, full API sunset countdowns, 3-track live
+     pricing parameters, and evaluation metric rulers (``reports/snapshots/2026-12.json``).
+  3. ``labs_data.js``      -> ``window.OMNI_LABS_DATA``
+     Browser labs & micro-simulator catalog with real extracted text for both
+     navigation menus and offline search indexing.
+
+Usage:
+    python3 scripts/site_data_bundle.py --check
+    python3 scripts/site_data_bundle.py --out-dir /tmp/omni_assets
+"""
+from __future__ import annotations
+
+import argparse
+from datetime import date
+import hashlib
+import html
+from html.parser import HTMLParser
+import json
+from pathlib import Path
+import re
+import sys
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+DEFAULT_CUTOFF_DATE = "2026-12-25"
+SCHEMA_VERSION = 2
+
+_WS_RE = re.compile(r"\s+")
+_MD_LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]+\)")
+_MD_BOLD_RE = re.compile(r"\*\*((?:(?!\*\*).)+?)\*\*")
+_MD_ITALIC_RE = re.compile(r"(?<!\*)\*(?!\s)([^*\n]+?)(?<!\s)\*(?!\*)")
+_MD_CODE_RE = re.compile(r"`([^`]*)`")
+_SIM_ID_RE = re.compile(r"^(sim\d+)", re.IGNORECASE)
+_GLOSSARY_NUM_RE = re.compile(r"^#?(\d{1,4})$")
+_GLOSSARY_REF_RE = re.compile(
+    r"(?:Ch\s*(\d+)|App(?:\s*([A-C]))?(?:\s*(\d+))?)\s*§\s*(\d+(?:\.\d+)*)",
+    re.IGNORECASE,
+)
+_CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
+
+
+def _norm_ws(text: str) -> str:
+    return _WS_RE.sub(" ", text or "").strip()
+
+
+def _strip_md(text: str) -> str:
+    s = html.unescape(text or "").strip()
+    s = _MD_LINK_RE.sub(r"\1", s)
+    # Protect inline code spans first so glob/math '*' inside `...` (e.g.
+    # `studio/*`, `unsloth_cli/*`, `[4]*8`) cannot break **bold** unwrapping
+    # or get mistakenly consumed as *italic* delimiters.
+    code_spans: list[str] = []
+
+    def _save_code(m: re.Match[str]) -> str:
+        idx = len(code_spans)
+        code_spans.append(m.group(1))
+        return f"\x00CODE{idx}\x00"
+
+    s = _MD_CODE_RE.sub(_save_code, s)
+    prev = None
+    while prev != s:
+        prev = s
+        s = _MD_BOLD_RE.sub(r"\1", s)
+    s = _MD_ITALIC_RE.sub(r"\1", s)
+    for idx, inner in enumerate(code_spans):
+        s = s.replace(f"\x00CODE{idx}\x00", inner)
+    if "`" in s:
+        s = s.replace("`", "")
+    return _norm_ws(s)
+
+
+def _strip_md_deep(obj: Any) -> Any:
+    """Recursively strip markdown markers from strings while preserving scalars."""
+    if isinstance(obj, str):
+        return _strip_md(obj)
+    if isinstance(obj, list):
+        return [_strip_md_deep(v) for v in obj]
+    if isinstance(obj, dict):
+        return {k: _strip_md_deep(v) for k, v in obj.items()}
+    return obj
+
+
+_TEX_INLINE_RE = re.compile(r"\$([^$\n]+?)\$")
+_TEX_MATHBB_MAP = {
+    "R": "ℝ",
+    "C": "ℂ",
+    "Z": "ℤ",
+    "E": "𝔼",
+    "N": "ℕ",
+    "Q": "ℚ",
+}
+_TEX_SIMPLE_REPL: tuple[tuple[str, str], ...] = (
+    ("\\Rightarrow", "⇒"),
+    ("\\varepsilon", "ε"),
+    ("\\varnothing", "∅"),
+    ("\\downarrow", "↓"),
+    ("\\uparrow", "↑"),
+    ("\\approx", "≈"),
+    ("\\Delta", "Δ"),
+    ("\\alpha", "α"),
+    ("\\theta", "θ"),
+    ("\\kappa", "κ"),
+    ("\\sigma", "σ"),
+    ("\\times", "×"),
+    ("\\infty", "∞"),
+    ("\\beta", "β"),
+    ("\\gamma", "γ"),
+    ("\\delta", "δ"),
+    ("\\cdot", "·"),
+    ("\\dots", "…"),
+    ("\\prod", "∏"),
+    ("\\top", "^T"),
+    ("\\sim", "~"),
+    ("\\sum", "∑"),
+    ("\\tau", "τ"),
+    ("\\phi", "φ"),
+    ("\\psi", "ψ"),
+    ("\\rho", "ρ"),
+    ("\\ell", "ℓ"),
+    ("\\le", "≤"),
+    ("\\ge", "≥"),
+    ("\\in", "∈"),
+    ("\\to", "→"),
+    ("\\pi", "π"),
+    ("\\%", "%"),
+)
+_TEX_OP_NAMES = ("max", "min", "log", "ln", "det", "sin", "cos", "exp", "arg", "sup", "inf")
+_TEX_SUP_MAP = {"0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹"}
+
+
+def _convert_tex_fragment(expr: str) -> str:
+    """Convert a single inline LaTeX math fragment into clean, readable Unicode."""
+    s = expr or ""
+    # Preserve escaped literal braces \{ and \} across TeX group stripping
+    s = s.replace("\\{", "\x00LBRACE\x00").replace("\\}", "\x00RBRACE\x00")
+    # Math spacing commands
+    s = s.replace("\\,", " ").replace("\\;", " ").replace("\\:", " ").replace("\\!", "").replace("\\ ", " ")
+    # Named math operators (must run before generic \cmd stripping; avoid \b since '_' is \w)
+    for op in _TEX_OP_NAMES:
+        s = re.sub(rf"\\{op}(?![A-Za-z])", op, s)
+    # Blackboard bold sets
+    s = re.sub(
+        r"\\mathbb\{([A-Za-z])\}",
+        lambda m: _TEX_MATHBB_MAP.get(m.group(1), m.group(1)),
+        s,
+    )
+    # Accents and square roots
+    s = re.sub(r"\\sqrt\{([^{}]+)\}", r"√(\1)", s)
+    s = re.sub(r"\\(?:hat|widehat)\{([^{}]+)\}", lambda m: m.group(1) + "\u0302", s)
+    s = re.sub(r"\\bar\{([^{}]+)\}", lambda m: m.group(1) + "\u0304", s)
+    s = re.sub(r"\\vec\{([^{}]+)\}", lambda m: m.group(1) + "\u20d7", s)
+    # Unwrap font/style commands iteratively to handle nesting
+    wrapper_re = re.compile(
+        r"\\(?:mathbf|boldsymbol|mathrm|mathcal|mathbb|operatorname|text|tilde)\{([^{}]*)\}"
+    )
+    prev = None
+    while prev != s:
+        prev = s
+        s = wrapper_re.sub(r"\1", s)
+    # Greek letters, relations, operators
+    for cmd, repl in _TEX_SIMPLE_REPL:
+        s = s.replace(cmd, repl)
+    # Remove any remaining unknown TeX commands
+    s = re.sub(r"\\[A-Za-z]+", "", s)
+    # Clean TeX grouping braces while keeping subscript/superscript readability
+    s = s.replace("^{*}", "*")
+    s = s.replace("^*", "*")
+    s = re.sub(r"\^\{([0-9])\}", lambda m: _TEX_SUP_MAP.get(m.group(1), "^" + m.group(1)), s)
+    s = re.sub(r"\^([0-9])(?![0-9])", lambda m: _TEX_SUP_MAP.get(m.group(1), "^" + m.group(1)), s)
+    s = s.replace("{", "").replace("}", "")
+    s = s.replace("\x00LBRACE\x00", "{").replace("\x00RBRACE\x00", "}")
+    # Tidy spacing around operators like 9~15 or T·Q
+    s = re.sub(r"\s*~\s*", "~", s)
+    s = re.sub(r"\s*·\s*", "·", s)
+    return _norm_ws(s)
+
+
+def _tex_to_readable_plain(text: str) -> str:
+    """Convert inline $...$ LaTeX expressions into clean readable Unicode plain text.
+
+    Intended for plain-text hover tooltips (``textContent``) and search indices
+    where MathJax does not run, while preserving raw ``$...$`` in main glossary
+    card fields so ``glossary.html`` can render publication-grade MathJax SVG.
+    """
+    raw = text or ""
+    if "$" not in raw and "\\" not in raw:
+        return _norm_ws(raw)
+    if "$" in raw:
+        s = _TEX_INLINE_RE.sub(lambda m: _convert_tex_fragment(m.group(1)), raw)
+        if "\\" in s:
+            s = _convert_tex_fragment(s)
+        return _norm_ws(s)
+    return _convert_tex_fragment(raw)
+
+
+def _strip_tex_for_plain(text: str) -> str:
+    """Convert light inline LaTeX markers into readable plain text for search/sort."""
+    return _tex_to_readable_plain(text)
+
+
+def _split_md_table_row(line: str) -> list[str]:
+    stripped = line.strip()
+    if not stripped.startswith("|") or not stripped.endswith("|"):
+        return []
+    cells = re.split(r"(?<!\\)\|", stripped[1:-1])
+    return [c.replace("\\|", "|").strip() for c in cells]
+
+
+def _escape_js_json_text(serialized: str) -> str:
+    """Escape characters that could break out of <script> or JS string contexts."""
+    return (
+        serialized.replace("&", "\\u0026")
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+
+
+def _canonical_sha256(obj: Any) -> str:
+    raw = json.dumps(
+        obj,
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+        allow_nan=False,
+    )
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def serialize_window_bundle(var_name: str, payload: dict[str, Any], *, comment: str) -> str:
+    """Serialize payload deterministically into an XSS-safe window.* JS assignment."""
+    raw_json = json.dumps(
+        payload,
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+        allow_nan=False,
+    )
+    safe_json = _escape_js_json_text(raw_json)
+    return (
+        f"/* {comment} (auto-generated by scripts/site_data_bundle.py; DO NOT EDIT) */\n"
+        f"window.{var_name} = {safe_json};\n"
+    )
+
+
+def _is_safe_url(url: str) -> bool:
+    u = (url or "").strip().lower()
+    if not u:
+        return True
+    if u.startswith(("javascript:", "data:", "vbscript:")):
+        return False
+    return True
+
+
+def resolve_cutoff_date(manifest: dict[str, Any] | None = None, *, root: Path = ROOT) -> str:
+    """Read edition_cutoff_date from book_manifest.json, falling back to 2026-12-25."""
+    if manifest is None:
+        m_path = root / "scripts" / "book_manifest.json"
+        if m_path.is_file():
+            manifest = json.loads(m_path.read_text(encoding="utf-8"))
+        else:
+            manifest = {}
+    val = str(manifest.get("edition_cutoff_date") or "").strip()
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", val):
+        return val
+    return DEFAULT_CUTOFF_DATE
+
+
+def _build_chapter_num_map(manifest: dict[str, Any]) -> dict[int, str]:
+    mapping: dict[int, str] = {}
+    for ch in manifest.get("chapters", []):
+        if not ch.get("authored"):
+            continue
+        html_file = str(ch["html"])
+        num = ch.get("topic_no")
+        if not isinstance(num, int):
+            m = re.match(r"^(\d+)_", html_file)
+            num = int(m.group(1)) if m else None
+        if isinstance(num, int) and num >= 0:
+            mapping[num] = html_file
+    return mapping
+
+
+def _resolve_ref_url(ref: str, chapter_by_num: dict[int, str]) -> str:
+    """Resolve a chapter/section reference like 'Ch 3 §3.2' or 'App A §21.1'."""
+    if not ref:
+        return "index.html"
+    app_m = re.search(r"App\s*([A-C])\b", ref, re.IGNORECASE)
+    m = _GLOSSARY_REF_RE.search(ref)
+    if not m:
+        if app_m:
+            ch_num = {"A": 21, "B": 22, "C": 23}[app_m.group(1).upper()]
+            return chapter_by_num.get(ch_num, "21_appendix-symbols-math.html")
+        ch_only = re.search(r"Ch\s*(\d+)", ref, re.IGNORECASE)
+        if ch_only:
+            return chapter_by_num.get(int(ch_only.group(1)), "index.html")
+        return "index.html"
+    raw_ch = m.group(1) or m.group(3)
+    sec_dotted = m.group(4)
+    if raw_ch:
+        ch_num = int(raw_ch)
+    elif m.group(2):
+        ch_num = {"A": 21, "B": 22, "C": 23}[m.group(2).upper()]
+    elif app_m:
+        ch_num = {"A": 21, "B": 22, "C": 23}[app_m.group(1).upper()]
+    else:
+        lead = sec_dotted.split(".", 1)[0]
+        ch_num = int(lead) if lead.isdigit() else 0
+    ch_html = chapter_by_num.get(ch_num)
+    if not ch_html:
+        return "index.html"
+    # Fix historical App A / Ch 20 §21.3 typo safely
+    if ch_num == 20 and sec_dotted.startswith("21."):
+        sec_dotted = "20." + sec_dotted[3:]
+    return f"{ch_html}#sec-{sec_dotted.replace('.', '-')}"
+
+
+# ---------------------------------------------------------------------------
+# 1. Glossary + Appendix A Symbols Bundle
+# ---------------------------------------------------------------------------
+
+GLOSSARY_CATEGORIES = [
+    {"id": "all", "label_zh": "全部", "label_en": "All"},
+    {"id": "frontend", "label_zh": "声学前端", "label_en": "Acoustic Front-Ends"},
+    {"id": "codec", "label_zh": "Codec 编解码", "label_en": "Codecs & Tokenizers"},
+    {"id": "asr_tts", "label_zh": "ASR / TTS", "label_en": "ASR & TTS"},
+    {"id": "omni", "label_zh": "全模态", "label_en": "Omni & Multi-Stream"},
+    {"id": "duplex", "label_zh": "全双工", "label_en": "Full-Duplex & Agents"},
+    {"id": "rl_deploy", "label_zh": "RL 与部署", "label_en": "Data, RL & Serving"},
+    {"id": "safety_frontier", "label_zh": "安全法规与前沿", "label_en": "Safety & Frontiers"},
+    {"id": "symbols", "label_zh": "易混符号", "label_en": "Symbols & Collisions"},
+]
+
+
+def _classify_glossary_term(group_idx: int, ref: str, en_term: str) -> str:
+    low_ref = (ref or "").lower()
+    low_en = (en_term or "").lower()
+    if group_idx == 1:
+        return "frontend"
+    if group_idx == 2:
+        return "codec"
+    if group_idx == 3:
+        if any(k in low_ref for k in ("ch 6", "ch 7", "ch 8")) or any(
+            k in low_en for k in ("omni", "tmrope", "thinker", "clap", "dit", "moe", "gqa", "sae", "delay")
+        ):
+            return "omni"
+        return "asr_tts"
+    if group_idx == 4:
+        return "rl_deploy"
+    if group_idx == 5:
+        return "duplex"
+    if group_idx == 6:
+        return "rl_deploy"
+    if group_idx == 7:
+        return "safety_frontier"
+    return "frontend"
+
+
+def _extract_abbr(en_term: str, az_map: dict[str, str]) -> str:
+    m = re.search(r"\(([A-Za-z0-9/+\-]{2,18})\)", en_term)
+    if m:
+        return m.group(1)
+    for abbr, zh in az_map.items():
+        if zh and zh in en_term:
+            return abbr
+    # Check if en_term starts with an acronym token
+    tok = en_term.split(" ", 1)[0].strip("(),.;:")
+    if 2 <= len(tok) <= 14 and any(c.isupper() for c in tok) and re.fullmatch(r"[A-Za-z0-9/+\-]+", tok):
+        if sum(1 for c in tok if c.isupper()) >= 2 or "-" in tok or "/" in tok:
+            return tok
+    return ""
+
+
+def _initial_bucket(text: str) -> str:
+    clean = _strip_tex_for_plain(text)
+    for ch in clean:
+        if "A" <= ch.upper() <= "Z":
+            return ch.upper()
+    if any(ch in clean for ch in "αβγΔδεθκπρστφψℓ∅"):
+        return "Greek"
+    return "#"
+
+
+def parse_glossary_bundle_data(
+    manifest: dict[str, Any],
+    *,
+    root: Path = ROOT,
+) -> dict[str, Any]:
+    """Parse docs/glossary.md + Appendix A symbols/collisions into glossary_data.js."""
+    cutoff_date = resolve_cutoff_date(manifest, root=root)
+    chapter_by_num = _build_chapter_num_map(manifest)
+
+    glossary_path = root / "docs" / "glossary.md"
+    glossary_text = glossary_path.read_text(encoding="utf-8") if glossary_path.is_file() else ""
+
+    in_english = False
+    in_az = False
+    current_group = 0
+    current_group_title = ""
+    az_zh_to_abbr: dict[str, str] = {}
+    zh_rows: dict[str, dict[str, Any]] = {}
+    en_rows: dict[str, dict[str, Any]] = {}
+
+    for raw_line in glossary_text.splitlines():
+        line = raw_line.strip()
+        if re.match(r"^##\s+English\b", line, re.IGNORECASE):
+            in_english = True
+            in_az = False
+            current_group = 0
+            continue
+        if "A–Z" in line or "A-Z" in line:
+            if line.startswith("##"):
+                in_az = True
+                continue
+        if line.startswith("## "):
+            in_az = False
+            gm = re.match(r"^##\s+([一二三四五六七])、(.+)$", line)
+            if gm:
+                cn_map = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7}
+                current_group = cn_map.get(gm.group(1), 0)
+                current_group_title = _strip_md(gm.group(2))
+            continue
+        if not line.startswith("|"):
+            continue
+        cells = _split_md_table_row(line)
+        if len(cells) < 4 or all(re.match(r"^:?-{2,}:?$", c) for c in cells):
+            continue
+
+        if in_az and not in_english and len(cells) >= 2:
+            abbr = _strip_md(cells[0])
+            zh_name = _strip_md(cells[1])
+            if abbr and zh_name and abbr != "英文缩写":
+                az_zh_to_abbr[zh_name] = abbr
+            continue
+
+        num_raw = _strip_md(cells[0])
+        num_m = _GLOSSARY_NUM_RE.match(num_raw)
+        if not num_m:
+            continue
+        num = num_m.group(1).zfill(3)
+
+        if not in_english and len(cells) >= 5:
+            zh_term = _strip_md(cells[1])
+            en_term = _strip_md(cells[2])
+            zh_def = _strip_md(cells[3])
+            ref = _strip_md(cells[4])
+            zh_rows[num] = {
+                "num": num,
+                "zh": zh_term,
+                "en": en_term,
+                "def_zh": zh_def,
+                "ref": ref,
+                "group": current_group,
+                "group_title": current_group_title,
+            }
+        elif in_english and len(cells) >= 4:
+            en_rows[num] = {
+                "en": _strip_md(cells[1]),
+                "def_en": _strip_md(cells[2]),
+                "ref": _strip_md(cells[3]),
+            }
+
+    terms: list[dict[str, Any]] = []
+    for num in sorted(set(zh_rows.keys()) | set(en_rows.keys()), key=int):
+        zr = zh_rows.get(num, {})
+        er = en_rows.get(num, {})
+        zh_term = zr.get("zh") or er.get("en") or ""
+        en_term = er.get("en") or zr.get("en") or ""
+        ref = zr.get("ref") or er.get("ref") or ""
+        # Normalize historical App A §21.3 typo in Ch 20 entries
+        ref_clean = re.sub(r"\bCh\s*20\s*§\s*21\.3\b", "Ch 20 §20.3", ref)
+        abbr = az_zh_to_abbr.get(zh_term) or _extract_abbr(en_term, az_zh_to_abbr)
+        cat = _classify_glossary_term(int(zr.get("group") or 0), ref_clean, en_term)
+        url = _resolve_ref_url(ref_clean, chapter_by_num)
+        initial = _initial_bucket(abbr or en_term or zh_term)
+        def_zh = zr.get("def_zh") or er.get("def_en") or ""
+        def_en = er.get("def_en") or zr.get("def_zh") or ""
+        terms.append(
+            {
+                "id": f"gl-{num}",
+                "num": num,
+                "zh": zh_term,
+                "en": en_term,
+                "abbr": abbr,
+                "cat": cat,
+                "group_title": zr.get("group_title", ""),
+                "def_zh": def_zh,
+                "def_en": def_en,
+                "plain": _tex_to_readable_plain(def_zh),
+                "ref": ref_clean,
+                "url": url,
+                "initial": initial,
+            }
+        )
+
+    # Parse Appendix A (support both 21_appendix-symbols-math.md and 21_appendix-symbols-glossary.md)
+    appendix_candidates = [
+        root / "chapters" / "21_appendix-symbols-math.md",
+        root / "chapters" / "21_appendix-symbols-glossary.md",
+    ]
+    appendix_path = next((p for p in appendix_candidates if p.is_file()), None)
+    appendix_text = appendix_path.read_text(encoding="utf-8") if appendix_path else ""
+
+    rules_n1_n9: list[dict[str, str]] = []
+    collisions: list[dict[str, str]] = []
+    symbols: list[dict[str, Any]] = []
+
+    section_mode = ""
+    current_domain = ""
+    sym_idx = 0
+
+    for raw_line in appendix_text.splitlines():
+        line = raw_line.strip()
+        if line.startswith("### 21.1.1"):
+            section_mode = "rules"
+            continue
+        if line.startswith("### 21.1.2"):
+            section_mode = "collisions"
+            continue
+        if line.startswith("### 21.1.3"):
+            section_mode = "symbols"
+            continue
+        if line.startswith("## 21.2") or line.startswith("## 21.3"):
+            section_mode = ""
+            continue
+        if section_mode == "symbols" and line.startswith("#### "):
+            heading = _strip_md(line[5:])
+            if "反查索引" in heading:
+                section_mode = ""
+            else:
+                current_domain = heading
+            continue
+        if not section_mode or not line.startswith("|"):
+            continue
+        cells = _split_md_table_row(line)
+        if len(cells) < 4 or all(re.match(r"^:?-{2,}:?$", c) for c in cells):
+            continue
+        header_probe = _strip_md(cells[0])
+        if header_probe in ("规则编号", "原始撞车符号", "符号", "字母 / 希腊区段"):
+            continue
+
+        if section_mode == "rules":
+            rules_n1_n9.append(
+                {
+                    "id": _strip_md(cells[0]),
+                    "dimension": _strip_md(cells[1]),
+                    "convention": _strip_md(cells[2]),
+                    "anti_collision": _strip_md(cells[3]),
+                }
+            )
+        elif section_mode == "collisions":
+            sym_plain = _strip_tex_for_plain(cells[0])
+            conflict_clean = _strip_md(cells[1])
+            canonical_clean = _strip_md(cells[2])
+            collisions.append(
+                {
+                    "id": f"col-{len(collisions) + 1:02d}",
+                    "symbol_tex": cells[0],
+                    "symbol": sym_plain,
+                    "conflict": conflict_clean,
+                    "canonical": canonical_clean,
+                    "plain": _tex_to_readable_plain(f"常见冲突：{conflict_clean}。本书唯一约定：{canonical_clean}"),
+                    "chapters": _strip_md(cells[3]),
+                    "cat": "symbols",
+                    "initial": _initial_bucket(sym_plain),
+                    "url": "21_appendix-symbols-math.html#sec-21-1-2",
+                }
+            )
+        elif section_mode == "symbols":
+            sym_idx += 1
+            sym_plain = _strip_tex_for_plain(cells[0])
+            meaning_clean = _strip_md(cells[1])
+            anchor_clean = _strip_md(cells[2])
+            ref = _strip_md(cells[3])
+            symbols.append(
+                {
+                    "id": f"sym-{sym_idx:03d}",
+                    "symbol_tex": cells[0],
+                    "symbol": sym_plain,
+                    "meaning": meaning_clean,
+                    "anchor": anchor_clean,
+                    "plain": _tex_to_readable_plain(
+                        f"{meaning_clean}（{anchor_clean}）" if anchor_clean else meaning_clean
+                    ),
+                    "ref": ref,
+                    "domain": current_domain,
+                    "cat": "symbols",
+                    "initial": _initial_bucket(sym_plain),
+                    "url": _resolve_ref_url(ref, chapter_by_num),
+                }
+            )
+
+    # Compact tooltip map for inline hover tooltips in site.js (plain text only: no raw $...$ LaTeX)
+    tooltip_map: dict[str, dict[str, str]] = {}
+    for t in terms:
+        title_raw = f"{t['zh']} ({t['en']})" if t["en"] and t["en"] != t["zh"] else t["zh"]
+        entry = {
+            "id": t["id"],
+            "title": _tex_to_readable_plain(title_raw),
+            "def": _tex_to_readable_plain(t["def_zh"]),
+            "ref": t["ref"],
+            "url": f"glossary.html#{t['id']}",
+            "chapter_url": t["url"],
+            "cat": t["cat"],
+        }
+        if t["abbr"] and len(t["abbr"]) >= 2:
+            tooltip_map.setdefault(t["abbr"], entry)
+        if t["zh"] and 2 <= len(t["zh"]) <= 14:
+            tooltip_map.setdefault(t["zh"], entry)
+    for col in collisions:
+        key = col["symbol"].split(",")[0].strip()
+        if key and key not in tooltip_map:
+            tooltip_map[key] = {
+                "id": col["id"],
+                "title": _tex_to_readable_plain(f"撞车警示 · 符号 {col['symbol']}"),
+                "def": _tex_to_readable_plain(f"常见冲突：{col['conflict']}。本书唯一约定：{col['canonical']}"),
+                "ref": col["chapters"],
+                "url": f"glossary.html#{col['id']}",
+                "chapter_url": col["url"],
+                "cat": "symbols",
+            }
+
+    payload: dict[str, Any] = {
+        "schema": SCHEMA_VERSION,
+        "cutoff_date": cutoff_date,
+        "categories": GLOSSARY_CATEGORIES,
+        "counts": {
+            "terms": len(terms),
+            "symbols": len(symbols),
+            "collisions": len(collisions),
+            "rules": len(rules_n1_n9),
+            "tooltips": len(tooltip_map),
+        },
+        "terms": terms,
+        "symbols": symbols,
+        "collisions": collisions,
+        "rules_n1_n9": rules_n1_n9,
+        "tooltip_map": tooltip_map,
+    }
+    payload["bundle_sha256"] = _canonical_sha256(
+        {k: v for k, v in payload.items() if k != "bundle_sha256"}
+    )
+    return payload
+
+
+# ---------------------------------------------------------------------------
+# 2. Ecosystem Workbench Bundle (5 interactive tabs for ecosystem.html)
+# ---------------------------------------------------------------------------
+
+# 2026-12-25 curated official lifecycle notices & 3-track pricing baselines
+# merged cleanly with reports/snapshots/2026-12.json so the dashboard reflects
+# the 2026-12-25 edition even before or after snapshot refreshes.
+_LIFECYCLE_2026_12_25_SUPPLEMENTS: list[dict[str, Any]] = [
+    {
+        "provider": "OpenAI",
+        "apis": ["Sora 2", "Sora 2 Pro"],
+        "status": "permanently_shutdown",
+        "effective_date": "2026-09-24",
+        "recommended_replacement": "OpenMOSS MOVA / LTX-2.5 / Kling 4.5 Preview",
+        "note": "已于 2026-09-24 硬停服，仅留作视频+音频联合生成历史参照。",
+    },
+    {
+        "provider": "Google DeepMind",
+        "apis": ["lyria-realtime-exp"],
+        "status": "permanently_shutdown",
+        "effective_date": "2026-12-15",
+        "recommended_replacement": "Lyria 4 ($0.10/曲, 48 kHz 立体声)",
+        "note": "2026-12-15 同日硬停服，由 Lyria 4 正式接棒。",
+    },
+    {
+        "provider": "Google DeepMind",
+        "apis": ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"],
+        "status": "price_change_upcoming",
+        "scheduled_shutdown": "2027-01-01",
+        "recommended_replacement": "2027-01-01 起按官方新价表执行（2× 调价）",
+        "note": "Flash TTS 由 $9 → $18 / 1M 音频输出 token；Flash-Lite TTS 由 $6 → $12 / 1M。",
+    },
+    {
+        "provider": "OpenAI",
+        "apis": ["gpt-4o", "gpt-4.1 (audio/chat legacy)"],
+        "status": "deprecated",
+        "scheduled_shutdown": "2027-01-14",
+        "recommended_replacement": "gpt-live-1.2 / gpt-realtime-2.1",
+        "note": "OpenAI 2027 Q1 退市潮第 2 批，请提前完成音频入口迁移。",
+    },
+    {
+        "provider": "OpenAI",
+        "apis": ["gpt-realtime (legacy)", "gpt-audio (legacy)"],
+        "status": "deprecated",
+        "scheduled_shutdown": "2027-01-20",
+        "recommended_replacement": "gpt-live-1.2 / gpt-realtime-2.1",
+        "note": "OpenAI 2027 Q1 退市潮第 3 批，旧版实时与音频端点下线。",
+    },
+    {
+        "provider": "Google DeepMind",
+        "apis": ["gemini-3.1-flash-tts-preview"],
+        "status": "deprecated",
+        "scheduled_shutdown": "2027-01-30",
+        "recommended_replacement": "gemini-3.8-flash-tts",
+        "note": "官方停服窗口顺延至 2027-01-30（截至 2026-12-25 仍在过渡期）。",
+    },
+    {
+        "provider": "OpenAI",
+        "apis": ["whisper-1", "gpt-4o-transcribe (legacy)"],
+        "status": "deprecated",
+        "scheduled_shutdown": "2027-02-26",
+        "recommended_replacement": "gpt-transcribe ($0.0045/min) / gpt-live-transcribe ($0.017/min)",
+        "note": "OpenAI 2027 Q1 退市潮第 4 批，经典 whisper-1 API 正式退出。",
+    },
+    {
+        "provider": "Google DeepMind",
+        "apis": ["gemini-live-1", "gemini-live-duplex-1"],
+        "status": "active",
+        "release_date": "2026-12-16",
+        "recommended_replacement": "GA 现役主力",
+        "note": "gemini-live-1 支持 95% 隐式上下文缓存与 1 FPS 视频 $0.015/min；gemini-live-duplex-1 采用按秒线性计费（音频 $0.09/min、音视频 $0.105/min、待机 $0.02/min）。",
+    },
+    {
+        "provider": "Meta",
+        "apis": ["muse-realtime-voice-1.0 (Meta Muse)"],
+        "status": "active",
+        "release_date": "2026-12-17",
+        "recommended_replacement": "GA 现役主力",
+        "note": "Meta 首款开发者原生全双工 S2S API（wss://api.meta.ai/v1/voice/realtime），定价 $0.02/min，支持异步后台任务委派。",
+    },
+    {
+        "provider": "OpenAI",
+        "apis": ["gpt-live-1.2"],
+        "status": "active",
+        "release_date": "2026-12-18",
+        "recommended_replacement": "GA 现役主力",
+        "note": "原生全双工音视频与屏幕共享，纯音频 $0.05/min、音视频 $0.07/min、待机 $0.02/min（后端 LLM 另计）。",
+    },
+    {
+        "provider": "Mistral AI",
+        "apis": ["Voxtral 3.1 (Transcribe / Realtime / Mini TTS 3.1)"],
+        "status": "active",
+        "release_date": "2026-12-21",
+        "recommended_replacement": "替代 Voxtral 3",
+        "note": "Mini Transcribe 3.1 $0.0035/min、Realtime 3.1 $0.008/min、Mini TTS 3.1 统一 $13/1M 字符（39 语/43 音色）。",
+    },
+    {
+        "provider": "Alibaba",
+        "apis": ["qwen3.8-omni-flash-realtime"],
+        "status": "active",
+        "release_date": "2026-12-23",
+        "recommended_replacement": "Model Studio OpenAI 兼容 Realtime API",
+        "note": "亚秒级全模态实时语音流节点（注意与纯文本输出 qwen3.8-omni-flash 区分）。",
+    },
+]
+
+_METRIC_RULERS: list[dict[str, Any]] = [
+    {
+        "id": "wer",
+        "name": "WER / CER / MER（词/字/混说错率）",
+        "direction": "越低越好 (↓)",
+        "unit": "%",
+        "tiers": [
+            {"level": "excellent", "label": "优秀", "range": "< 3% (干净) / < 7% (复杂)", "feel": "几乎无需人工校对，专业术语偶发拼写偏差。"},
+            {"level": "good", "label": "可用", "range": "3%–6% (干净) / 7%–12% (噪声)", "feel": "日常对话与字幕通顺，长尾专有名词需热词/RAG 纠偏。"},
+            {"level": "warn", "label": "警戒", "range": "12%–20%", "feel": "每句出现 1–3 个错词，下游 LLM 意图理解开始频繁跑偏。"},
+            {"level": "bad", "label": "不可用", "range": "> 20%", "feel": "语义残缺严重，语音智能体进入频繁反问死循环。"},
+        ],
+        "redline": "必须锁定同一文本归一化器（如 Whisper Normalizer）；中英混说必须报 MER，不可只报英文 WER。",
+        "chapter_url": "15_evaluation-benchmarks-selection.html#sec-15-3",
+    },
+    {
+        "id": "v2v",
+        "name": "V2V 端到端响应延迟 / TTFA 首音延迟",
+        "direction": "越低越好 (↓)",
+        "unit": "ms",
+        "tiers": [
+            {"level": "excellent", "label": "电话级自然", "range": "V2V < 350 ms / TTFA < 180 ms", "feel": "接近人类面对面 ~200 ms 接话节拍，几乎感觉不到机器停顿。"},
+            {"level": "good", "label": "流畅对话", "range": "V2V 350–550 ms / TTFA 180–300 ms", "feel": "交互顺畅，搭配真实打断（≤150 ms 收声）体感优秀。"},
+            {"level": "warn", "label": "明显停顿", "range": "V2V 600–1000 ms", "feel": "用户常误以为系统没听见而重复开口，触发二次误打断。"},
+            {"level": "bad", "label": "对讲机死寂", "range": "V2V > 1100 ms", "feel": "传统三级级联典型死寂等待，自然聊天节奏彻底破坏。"},
+        ],
+        "redline": "必须给出 P50/P95/P99 尾延迟与完整链路（含 VAD/EOT + 网络抖动），不能只报单模块首帧时间。",
+        "chapter_url": "09_full-duplex-dialogue.html#sec-9-1",
+    },
+    {
+        "id": "utmos",
+        "name": "MOS 真人盲听 / UTMOS 代理自然度",
+        "direction": "越高越好 (↑)",
+        "unit": "1–5 分",
+        "tiers": [
+            {"level": "excellent", "label": "接近真人", "range": "≥ 4.2", "feel": "音色饱满自然、韵律流畅，盲听难辨人机。"},
+            {"level": "good", "label": "商用可听", "range": "3.8–4.2", "feel": "清晰顺耳，但长句重音、情感转折或呼吸感偶显平淡。"},
+            {"level": "warn", "label": "明显合成感", "range": "3.2–3.8", "feel": "出现轻度金属味、平调或接缝不连贯，久听易疲劳。"},
+            {"level": "bad", "label": "严重劣化", "range": "< 3.2", "feel": "电音蜂鸣、吞字糊音或声调坍缩，无法用于对话交付。"},
+        ],
+        "redline": "红线 1：严禁跨听测面板直接比较绝对 MOS 分；红线 2：UTMOS 等代理分绝不等同真人盲听。",
+        "chapter_url": "15_evaluation-benchmarks-selection.html#sec-15-2",
+    },
+    {
+        "id": "sim",
+        "name": "SIM-o（原始参考说话人相似度）",
+        "direction": "越高越好 (↑)",
+        "unit": "余弦 [-1, 1]",
+        "tiers": [
+            {"level": "excellent", "label": "高度像本人", "range": "≥ 0.72", "feel": "音色、发声位置与声纹特征高度贴合参考人。"},
+            {"level": "good", "label": "明显相似", "range": "0.60–0.72", "feel": "听得出是同一人，但强情绪或跨语种时音色略漂移。"},
+            {"level": "warn", "label": "似是而非", "range": "0.45–0.60", "feel": "仅性别与大致年龄相近，熟人一听即知换人。"},
+            {"level": "bad", "label": "音色丢失", "range": "< 0.45", "feel": "完全退化为模型默认音色。"},
+        ],
+        "redline": "跨模型比较必须锁定 SIM-o（对比原始参考波形），严禁用 SIM-r（对比编解码重建波形）虚高刷分。",
+        "chapter_url": "15_evaluation-benchmarks-selection.html#sec-15-3",
+    },
+    {
+        "id": "rtf",
+        "name": "帧移归一化 RTF / RTFx（实时率）",
+        "direction": "RTF 越低越好 (↓) / RTFx 越高越好 (↑)",
+        "unit": "倍速",
+        "tiers": [
+            {"level": "excellent", "label": "高并发余量", "range": "RTF < 0.10 (RTFx > 10×)", "feel": "单卡可稳定承载数十路并发流式会话，尾延迟极稳。"},
+            {"level": "good", "label": "稳定实时", "range": "RTF 0.10–0.50 (RTFx 2–10×)", "feel": "满足单路至中并发实时流式播报，不积压队列。"},
+            {"level": "warn", "label": "队列临界", "range": "RTF 0.50–0.95", "feel": "轻度流量尖峰即引发队列积压，首帧与块间抖动飙升。"},
+            {"level": "bad", "label": "无法实时", "range": "RTF ≥ 1.0 (RTFx ≤ 1×)", "feel": "算得比播放慢，持续说话时滞后按 (RTF−1)·T 线性雪崩。"},
+        ],
+        "redline": "红线 3：流式 RTF 必须按新增帧移时长 D_hop 归一化，严禁除以重叠窗长 D_win 虚报实时性。",
+        "chapter_url": "14_streaming-serving-edge.html#sec-14-1",
+    },
+    {
+        "id": "erle",
+        "name": "ERLE（回声返回损耗增强）",
+        "direction": "越高越好 (↑)",
+        "unit": "dB",
+        "tiers": [
+            {"level": "excellent", "label": "干净免自打断", "range": "≥ 25 dB", "feel": "外放播报几乎不串回麦克风，全双工可放心边说边听。"},
+            {"level": "good", "label": "商用合格", "range": "15–25 dB", "feel": "正常室内音量下稳定工作，极端贴近喇叭偶需残余抑制。"},
+            {"level": "warn", "label": "回声渗漏", "range": "8–15 dB", "feel": "大音量外放时助手频繁被自己声音触发虚假打断。"},
+            {"level": "bad", "label": "自打断死循环", "range": "< 8 dB", "feel": "刚开口 100 ms 就被回声打断收声，彻底结巴失效。"},
+        ],
+        "redline": "真机验收必须在扬声器与麦克风共存（免提/蓝牙/会议室混响）场景实测，不可仅靠耳机环境过关。",
+        "chapter_url": "10_voice-agent-engineering.html#sec-10-3",
+    },
+    {
+        "id": "sync",
+        "name": "音画同步偏移 Δ_sync（ITU-R BT.1359）",
+        "direction": "越接近 0 ms 越好",
+        "unit": "ms（负=音晚，正=音早）",
+        "tiers": [
+            {"level": "excellent", "label": "难以察觉", "range": "−45 ms 至 +15 ms", "feel": "口型与声音严丝合缝，广播级数字人标准。"},
+            {"level": "good", "label": "安全可接受", "range": "−125 ms 至 +45 ms", "feel": "符合 ITU-R BT.1359 容忍窗（人耳对声音滞后更宽容）。"},
+            {"level": "warn", "label": "明显对不上嘴", "range": "−185 至 −125 ms 或 +45 至 +90 ms", "feel": "观众直观感到口型漂移，沉浸感显著下降。"},
+            {"level": "bad", "label": "声画割裂", "range": "< −185 ms 或 > +90 ms", "feel": "声音与画面明显脱节，严重影响理解与信任度。"},
+        ],
+        "redline": "人眼与人耳对音画偏移高度不对称：声音超前 +45 ms 即已出戏，远比滞后敏感。",
+        "chapter_url": "19_embodied-av-avatars-gui-agents.html#sec-19-1",
+    },
+]
+
+
+def _classify_license_traffic_light(code: str, trap: str) -> tuple[str, list[str]]:
+    low = f"{code} {trap}".lower()
+    layers: list[str] = []
+    if any(k in low for k in ("gpl", "agpl", "copyleft", "code")):
+        layers.append("代码层")
+    if any(k in low for k in ("weight", "checkpoint", "research", "nc", "non-commercial", "cpml", "revenue", "mau", "rail", "community", "facl", "closed")):
+        layers.append("权重层")
+    if any(k in low for k in ("dataset", "corpus", "emilia", "wham", "ears", "indicvoices", "provenance", "taint", "data")):
+        layers.append("数据层")
+    if any(k in low for k in ("dep", "whisper", "hubert", "wavlm", "muq", "phonemizer", "espeak", "llama", "gemma")):
+        layers.append("依赖层")
+    if not layers:
+        layers.append("权重层")
+
+    if any(
+        k in low
+        for k in (
+            "non-commercial",
+            "cc-by-nc",
+            "gpl-3",
+            "agpl",
+            "cpml",
+            "research license",
+            "oneway nc",
+            "closed",
+            "prohibits",
+            "no free commercial",
+            "0 免费商用",
+        )
+    ):
+        light = "red"
+    elif any(
+        k in low
+        for k in ("revenue", "mau", "threshold", "terms of use", "aup", "gated", "attribution", "community", "hosted", "clause", "sa-4.0", "mit/apache")
+    ):
+        light = "yellow"
+    else:
+        light = "green"
+    return light, layers
+
+
+def _days_until(target_date_str: str, cutoff_str: str) -> int | None:
+    try:
+        t = date.fromisoformat(target_date_str)
+        c = date.fromisoformat(cutoff_str)
+        return (t - c).days
+    except Exception:
+        return None
+
+
+def _normalize_lifecycle_entries(
+    snapshot_notices: list[dict[str, Any]],
+    cutoff_date: str,
+) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    seen_keys: set[str] = set()
+
+    def _add(raw: dict[str, Any], source_tag: str) -> None:
+        provider = _strip_md(str(raw.get("provider") or ""))
+        apis_raw = raw.get("apis") or ([raw["api"]] if raw.get("api") else raw.get("models") or ([raw["product"]] if raw.get("product") else []))
+        apis = [_strip_md(str(a)) for a in apis_raw if str(a).strip()]
+        if not apis:
+            return
+        dedup_key = f"{provider.lower()}::{'|'.join(a.lower() for a in apis)}"
+        if dedup_key in seen_keys:
+            return
+        seen_keys.add(dedup_key)
+
+        status = str(raw.get("status") or "active").strip()
+        target_date = str(
+            raw.get("scheduled_shutdown")
+            or raw.get("effective_date")
+            or raw.get("release_date")
+            or raw.get("notice_date")
+            or ""
+        ).strip()
+        days_left = _days_until(target_date, cutoff_date) if target_date and status in ("deprecated", "price_change_upcoming") else None
+        if status in ("permanently_shutdown", "deprecated_auto_routed"):
+            urgency = "shutdown"
+        elif status == "deprecated":
+            urgency = "critical" if (days_left is not None and days_left <= 30) else "warn"
+        elif status == "price_change_upcoming":
+            urgency = "critical" if (days_left is not None and days_left <= 14) else "warn"
+        elif status in ("archived_unmaintained", "active_no_native_audio_input"):
+            urgency = "caution"
+        else:
+            urgency = "active"
+
+        items.append(
+            {
+                "provider": provider,
+                "apis": apis,
+                "status": status,
+                "urgency": urgency,
+                "target_date": target_date,
+                "days_left": days_left,
+                "replacement": _strip_md(str(raw.get("recommended_replacement") or "")),
+                "note": _strip_md(str(raw.get("note") or "")),
+                "source_tag": source_tag,
+            }
+        )
+
+    for entry in _LIFECYCLE_2026_12_25_SUPPLEMENTS:
+        _add(entry, "2026-12-25")
+    for entry in snapshot_notices:
+        if isinstance(entry, dict):
+            _add(entry, "snapshot")
+
+    urgency_rank = {"shutdown": 0, "critical": 1, "warn": 2, "caution": 3, "active": 4}
+    items.sort(
+        key=lambda x: (
+            urgency_rank.get(x["urgency"], 9),
+            x["days_left"] if isinstance(x["days_left"], int) else 99999,
+            x["provider"],
+        )
+    )
+    return items
+
+
+def _clean_sota_matrices(raw_matrices: dict[str, Any]) -> list[dict[str, Any]]:
+    meta_map = {
+        "matrix_1_open_asr_leaderboard": ("ASR 语音识别与多语转写", "Ch 04 / Ch 15"),
+        "matrix_2_seed_tts_and_emergent_tts": ("TTS 语音合成与零样本克隆", "Ch 05 / Ch 15"),
+        "matrix_3_neural_codec_reconstruction": ("神经音频 Codec 重建与低码率", "Ch 03 / Ch 15"),
+        "matrix_4_audio_understanding_and_reasoning": ("音频理解与声学推理（MMAU / MMAR）", "Ch 07 / Ch 15"),
+        "matrix_5_full_duplex_and_voice_agent": ("全双工对话与 Voice Agent（Tau / FDB）", "Ch 09–10 / Ch 15"),
+        "matrix_6_omni_modal_and_long_audio": ("全模态理解与长音频（Omni / Video-MME）", "Ch 06 / Ch 15"),
+        "matrix_7_audiogen_v2a_music_sep": ("音乐、音效与音视频联合生成", "Ch 08 / Ch 15"),
+    }
+    subtable_labels = {
+        "entries": "核心主表",
+        "granite_speech_5_0_paper_7set": "7 集论文口径（Granite 5.0）",
+        "revised_2026_9set_with_urgent24": "2026 修订 9 集（含 URGENT24 噪声）",
+        "same_harness_multilingual_qwen3_asr_tab3": "多语同口径（Qwen3-ASR Tab.3）",
+        "same_harness_mandarin_4set_firered": "中文 4 集同口径（FireRed）",
+        "seed_tts_eval": "Seed-TTS-Eval 零样本评测",
+        "minimax_multilingual_tts_fish_s2": "多语种 TTS 同口径对照",
+        "edge_and_expressive_tts_2026": "2026 端侧与表现力 TTS",
+        "emergent_tts_eval_winrate_vs_gpt4o_mini_tts_alloy": "EmergentTTS-Eval 胜率（2025-05 基线）",
+        "signal_and_perceptual_table": "信号重建与感知指标主表",
+        "librispeech_2026_transformer_codecs": "2026 Transformer Codec",
+        "specialized_and_continuous_codecs_2026": "低帧率与连续潜空间 Codec",
+        "ultra_low_bitrate_generative_codecs": "超低码率生成式 Codec",
+        "full_duplex_bench_v1_v15": "Full-Duplex-Bench v1 / v1.5",
+        "full_duplex_2026_frontier": "2026 全双工前沿对照",
+        "full_duplex_bench_v3": "Full-Duplex-Bench v3",
+        "voice_agent_bench_table3": "VoiceAgentBench",
+        "tau3_voice_late_2026": "Tau-Voice / Tau3 2026 下半年",
+        "long_audio_benchmarks": "长音频基准",
+        "subtable_a_v2a_foley": "A. 视听拟音 V2A / Foley",
+        "subtable_b_full_song_music": "B. 全曲音乐生成",
+        "subtable_c_prompted_separation_and_se": "C. 提示分离与语音增强",
+    }
+
+    out: list[dict[str, Any]] = []
+    for idx, (m_key, m_val) in enumerate(raw_matrices.items(), start=1):
+        if not isinstance(m_val, dict):
+            continue
+        title, ch_ref = meta_map.get(m_key, (m_key, "Ch 15"))
+        proto = m_val.get("protocol_8_elements") or {}
+        tables: list[dict[str, Any]] = []
+        for sub_key, sub_val in m_val.items():
+            if sub_key == "protocol_8_elements":
+                continue
+            if isinstance(sub_val, list) and sub_val and all(isinstance(r, dict) for r in sub_val):
+                # Keep flat scalar columns for crisp interactive table rendering
+                cols: list[str] = []
+                rows: list[dict[str, Any]] = []
+                for row in sub_val:
+                    flat: dict[str, Any] = {}
+                    for rk, rv in row.items():
+                        if isinstance(rv, (dict, list)):
+                            flat[rk] = json.dumps(_strip_md_deep(rv), ensure_ascii=False)
+                        elif isinstance(rv, str):
+                            flat[rk] = _strip_md(rv)
+                        else:
+                            flat[rk] = rv
+                        if rk not in cols:
+                            cols.append(rk)
+                    rows.append(flat)
+                tables.append(
+                    {
+                        "key": sub_key,
+                        "label": subtable_labels.get(sub_key, sub_key),
+                        "columns": cols,
+                        "rows": rows,
+                    }
+                )
+        out.append(
+            {
+                "id": f"m{idx}",
+                "key": m_key,
+                "title": title,
+                "chapter_ref": ch_ref,
+                "protocol": {
+                    "dataset": _strip_md(str(proto.get("dataset_and_split") or "")),
+                    "metric": _strip_md(str(proto.get("metric_definition") or "")),
+                    "baseline": _strip_md(str(proto.get("baseline") or "")),
+                    "caveat": _strip_md(str(proto.get("stats_caveat") or "")),
+                    "hardware": _strip_md(str(proto.get("hardware_context") or "")),
+                },
+                "tables": tables,
+                "total_rows": sum(len(t["rows"]) for t in tables),
+            }
+        )
+    return out
+
+
+def parse_ecosystem_bundle_data(
+    manifest: dict[str, Any],
+    *,
+    root: Path = ROOT,
+) -> dict[str, Any]:
+    """Build ecosystem_data.js from SOURCES.lock.json + reports/snapshots/2026-12.json."""
+    cutoff_date = resolve_cutoff_date(manifest, root=root)
+
+    sources_path = root / "codes" / "chapters" / "ch00" / "SOURCES.lock.json"
+    sources_raw = json.loads(sources_path.read_text(encoding="utf-8")) if sources_path.is_file() else {}
+    snap_path = root / "reports" / "snapshots" / "2026-12.json"
+    snap_raw = json.loads(snap_path.read_text(encoding="utf-8")) if snap_path.is_file() else {}
+
+    # 1. Open-source repositories
+    repos: list[dict[str, Any]] = []
+    cat_counts: dict[str, int] = {}
+    tier_counts: dict[str, int] = {}
+    for r in sources_raw.get("repositories", []):
+        if not isinstance(r, dict):
+            continue
+        url = str(r.get("url") or "").strip()
+        if not _is_safe_url(url):
+            url = ""
+        cat_raw = str(r.get("category") or "Other").strip()
+        cat_m = re.match(r"^(Cat\s*\d+)\s*:\s*([^(]+)", cat_raw)
+        cat_code = cat_m.group(1).replace(" ", "") if cat_m else "Other"
+        cat_label = _strip_md(cat_m.group(2) if cat_m else cat_raw)
+        tier = str(r.get("license_tier") or "unknown").strip()
+        cat_counts[cat_label] = cat_counts.get(cat_label, 0) + 1
+        tier_counts[tier] = tier_counts.get(tier, 0) + 1
+        sha = str(r.get("commit_sha") or "").strip()
+        repos.append(
+            {
+                "id": _strip_md(str(r.get("id") or "")),
+                "cat_code": cat_code,
+                "cat_label": cat_label,
+                "name": _strip_md(str(r.get("name") or "")),
+                "org": _strip_md(str(r.get("org") or "")),
+                "url": url,
+                "lang": _strip_md(str(r.get("language") or "")),
+                "code_license": _strip_md(str(r.get("code_license") or "")),
+                "weight_license": _strip_md(str(r.get("weight_license") or "")),
+                "license_tier": tier,
+                "notes": _strip_md(str(r.get("data_or_dep_notes") or "")),
+                "capabilities": _strip_md(str(r.get("capabilities") or "")),
+                "sha_short": sha[:10] if sha else "",
+                "verified_date": str(r.get("verified_date") or ""),
+            }
+        )
+
+    # 2. Seven SOTA matrices
+    sota_matrices = _clean_sota_matrices(snap_raw.get("sota_matrices") or {})
+
+    # 3. Four-layer license traffic lights (25+ items)
+    license_gotchas: list[dict[str, Any]] = []
+    for item in snap_raw.get("four_layer_license_gotchas") or []:
+        if not isinstance(item, dict):
+            continue
+        lid = _strip_md(str(item.get("id") or ""))
+        proj = _strip_md(str(item.get("project") or ""))
+        code_lic = _strip_md(str(item.get("code") or ""))
+        trap = _strip_md(str(item.get("weight_or_dep_trap") or ""))
+        light, layers = _classify_license_traffic_light(code_lic, trap)
+        license_gotchas.append(
+            {
+                "id": lid,
+                "project": proj,
+                "code": code_lic,
+                "trap": trap,
+                "light": light,
+                "layers": layers,
+            }
+        )
+
+    # 4. API lifecycle & sunset countdown
+    api_lifecycle = _normalize_lifecycle_entries(
+        snap_raw.get("api_lifecycle_notices") or [],
+        cutoff_date,
+    )
+
+    # 5. Three-track live pricing parameters (2026-12-25)
+    cp = snap_raw.get("commercial_voice_pricing_2026_12") or {}
+    be = cp.get("self_hosted_breakeven_monthly_minutes") or {}
+    pricing_tracks = {
+        "cutoff_date": cutoff_date,
+        "defaults": {
+            "turns_k": 10,
+            "turn_sec": 30,
+            "cache_hit_pct": 95,
+            "video_enabled": False,
+            "standby_ratio_pct": 15,
+            "monthly_minutes": 300000,
+        },
+        "models": [
+            {
+                "id": "gemini-live-1",
+                "track": "track_a_token_cache",
+                "name": "Google gemini-live-1 (Token + 95% 隐式缓存)",
+                "billing_basis": "Token 计费 + 95% 隐式上下文缓存（$3/1M 音频入，$12/1M 音频出；1 FPS 视频 $0.015/min）",
+                "audio_in_usd_per_1m": 3.0,
+                "audio_out_usd_per_1m": 12.0,
+                "audio_tokens_per_sec": 32.0,
+                "video_usd_per_min": 0.015,
+                "default_cache_pct": 95,
+                "system_prompt_tokens": 1000,
+                "note": "开启 95% 隐式缓存后消除长对话 O(K²) 阶梯失控；关闭缓存时随轮次 K 显著爬坡。",
+            },
+            {
+                "id": "gemini-live-duplex-1",
+                "track": "track_b_per_second",
+                "name": "Google gemini-live-duplex-1 (真全双工按秒)",
+                "billing_basis": "按秒线性双表：音频 $0.09/min、音视频 $0.105/min、待机 $0.02/min",
+                "audio_usd_per_min": 0.09,
+                "av_usd_per_min": 0.105,
+                "standby_usd_per_min": 0.02,
+                "backend_llm_usd_per_min": 0.0,
+                "note": "不随对话轮次 K 平方膨胀，适合超长多轮音视频全双工会话。",
+            },
+            {
+                "id": "gpt-live-1.2",
+                "track": "track_b_per_second",
+                "name": "OpenAI gpt-live-1.2 (音视频全双工按秒)",
+                "billing_basis": "按秒线性：纯音频 $0.05/min、音视频 $0.07/min、待机 $0.02/min + 后端 LLM (~$0.008/min)",
+                "audio_usd_per_min": 0.05,
+                "av_usd_per_min": 0.07,
+                "standby_usd_per_min": 0.02,
+                "backend_llm_usd_per_min": 0.008,
+                "note": "2026-12-18 新增原生实时视频与屏幕共享；后端推理 LLM Token 另行计费。",
+            },
+            {
+                "id": "meta-muse-realtime",
+                "track": "track_b_per_second",
+                "name": "Meta Muse Realtime Voice ($0.02/min)",
+                "billing_basis": "按秒线性：$0.02/min 纯语音全双工 + 异步后台委派",
+                "audio_usd_per_min": 0.02,
+                "av_usd_per_min": 0.02,
+                "standby_usd_per_min": 0.008,
+                "backend_llm_usd_per_min": 0.0,
+                "supports_video": False,
+                "note": "2026-12-17 发布，当前纯语音全双工 API 价格击穿点（不含原生视频输入）。",
+            },
+            {
+                "id": "xai-grok-voice-3",
+                "track": "track_b_per_second",
+                "name": "xAI Grok Voice 3.0 ($0.08/min)",
+                "billing_basis": "按秒线性：$0.08/min（含 ZDR / DTMF / 远程 MCP）",
+                "audio_usd_per_min": 0.08,
+                "av_usd_per_min": 0.08,
+                "standby_usd_per_min": 0.02,
+                "backend_llm_usd_per_min": 0.0,
+                "supports_video": False,
+                "note": "支持零数据留存（ZDR）与电话网 DTMF，文本注入另计 $0.004/条。",
+            },
+        ],
+        "self_hosted": {
+            "mlops_fte_usd_per_month": float(be.get("assumed_mlops_fte_usd_per_month", 15000)),
+            "dual_gpu_ha_fixed_usd_per_month": 3600.0,
+            "marginal_compute_transport_usd_per_min": float(
+                be.get("assumed_self_host_compute_transport_usd_per_min", 0.006)
+            ),
+            "note": "双卡高可用（2×H100 / HA 兜底）月固定成本 = MLOps 人力 ($15,000) + 双卡冗余底座 ($3,600) = $18,600/月，叠加 $0.006/min 弹性算力与 WebRTC 传输；若不含双卡冗余（H_HA=0 理论下限）则固定成本为 $15,000/月。",
+        },
+        "reference_tables": {
+            "streaming_stt": _strip_md_deep(cp.get("streaming_stt_usd_per_min") or []),
+            "streaming_tts": _strip_md_deep(cp.get("streaming_tts_rates") or []),
+            "architecture_comparison": _strip_md_deep(cp.get("architecture_cost_comparison_usd_per_min") or []),
+        },
+    }
+
+    payload: dict[str, Any] = {
+        "schema": SCHEMA_VERSION,
+        "cutoff_date": cutoff_date,
+        "snapshot_date": str(snap_raw.get("snapshot_date") or cutoff_date),
+        "counts": {
+            "repos": len(repos),
+            "sota_matrices": len(sota_matrices),
+            "sota_rows": sum(m["total_rows"] for m in sota_matrices),
+            "license_gotchas": len(license_gotchas),
+            "api_lifecycle": len(api_lifecycle),
+            "metric_rulers": len(_METRIC_RULERS),
+        },
+        "repo_categories": sorted(
+            [{"label": k, "count": v} for k, v in cat_counts.items()],
+            key=lambda x: -x["count"],
+        ),
+        "license_tiers": tier_counts,
+        "repos": repos,
+        "sota_matrices": sota_matrices,
+        "license_gotchas": license_gotchas,
+        "api_lifecycle": api_lifecycle,
+        "pricing_tracks": pricing_tracks,
+        "metric_rulers": _METRIC_RULERS,
+    }
+    payload["bundle_sha256"] = _canonical_sha256(
+        {k: v for k, v in payload.items() if k != "bundle_sha256"}
+    )
+    return payload
+
+
+# ---------------------------------------------------------------------------
+# 3. Labs & Micro-Simulators Metadata Extractor (fixes 0 B lab search text!)
+# ---------------------------------------------------------------------------
+
+
+class _LabHtmlTextExtractor(HTMLParser):
+    """Extract clean human-readable headings, summary, and text from a standalone lab HTML."""
+
+    _SKIP = frozenset({"script", "style", "noscript", "svg", "canvas", "template"})
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self._skip_depth = 0
+        self._in_title = False
+        self._cur_tag = ""
+        self.title_parts: list[str] = []
+        self.headings: list[str] = []
+        self.paragraphs: list[str] = []
+        self.all_text: list[str] = []
+        self._buf: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        if t in self._SKIP:
+            self._skip_depth += 1
+            return
+        if self._skip_depth > 0:
+            return
+        if t == "title":
+            self._in_title = True
+        if t in ("h1", "h2", "h3", "p", "li", "button", "label"):
+            self._cur_tag = t
+            self._buf = []
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t in self._SKIP:
+            if self._skip_depth > 0:
+                self._skip_depth -= 1
+            return
+        if self._skip_depth > 0:
+            return
+        if t == "title":
+            self._in_title = False
+        if t == self._cur_tag and self._buf:
+            txt = _norm_ws("".join(self._buf))
+            if txt:
+                if t in ("h1", "h2", "h3"):
+                    self.headings.append(txt)
+                elif t in ("p", "li"):
+                    self.paragraphs.append(txt)
+                self.all_text.append(txt)
+            self._buf = []
+            self._cur_tag = ""
+
+    def handle_data(self, data: str) -> None:
+        if self._skip_depth > 0:
+            return
+        if self._in_title:
+            self.title_parts.append(data)
+        if self._cur_tag:
+            self._buf.append(data)
+
+
+_LAB_ENRICHED_FALLBACK: dict[str, dict[str, str]] = {
+    "lab01": {
+        "chapters": "00a / Ch 02 / Ch 03 / Ch 20",
+        "summary_zh": "实时调节残差向量量化（RVQ）码本层数 Q=1–8 与 Mel 频带，对比码率压缩与声调/共振峰清晰度；支持一键触发极低码率下普通话四声坍缩为平调的反例试听。",
+        "summary_en": "Interactive Mel spectrogram and RVQ codebook depth (Q=1-8) lab comparing bitrate distortion and Mandarin four-tone F0 collapse with shared-gain WebAudio playback.",
+        "keywords": "Mel 梅尔谱 RVQ FSQ 码本 比特率 量化 声调 f0 频谱图 codec bitrate tone collapse",
+    },
+    "lab02": {
+        "chapters": "Ch 06",
+        "summary_zh": "逐格演示展平（Flatten）、并行（Parallel）、斜梯延迟模式（Delay Pattern）与 3D 时间对齐旋转位置编码（TMRoPE），一键触发 10 分钟多码本展平撑爆显存反例。",
+        "summary_en": "Interactive grid comparing Flatten, Parallel, Delay Pattern, and 3D TMRoPE multimodal sequence packing with a 10-minute VRAM overflow failure switch.",
+        "keywords": "Delay Pattern TMRoPE 延迟模式 多流 全模态 位置编码 显存 flatten parallel multistream",
+    },
+    "lab03": {
+        "chapters": "Ch 05 / Ch 08 / Ch 14",
+        "summary_zh": "拖动采样步数 NFE 与无分类器引导权重 CFG，直观对比直线最优传输流匹配（OT-CFM）、弯曲扩散轨迹与少步蒸馏，一键触发高 CFG 金属过冲与 2 步弯曲塌缩。",
+        "summary_en": "Compare straight OT-CFM flow matching, curved diffusion trajectories, classifier-free guidance (CFG), and 2-step distillation with live formant synthesis.",
+        "keywords": "OT-CFM 流匹配 CFG 无分类器引导 扩散 ODE 少步蒸馏 TTS 语音合成 flow matching distillation",
+    },
+    "lab04": {
+        "chapters": "00a / Ch 09 / Ch 10",
+        "summary_zh": "对比 1150 ms 传统三级级联与 320 ms 原生全双工 V2V 延迟瀑布，模拟轻声回馈词（DUAL 保流）与真实打断抢话（150 ms 收声 + KV 精确回滚），含咖啡馆噪声误打断反例。",
+        "summary_en": "Compare 1150 ms serial cascade vs 320 ms native full-duplex V2V latency waterfalls, backchannel DUAL hold, 150 ms barge-in KV rollback, and cafe false-interruption toggles.",
+        "keywords": "全双工 打断 barge-in 回馈词 backchannel V2V 延迟 级联 回滚 AEC duplex latency rollback",
+    },
+    "lab05": {
+        "chapters": "Ch 13 / App C",
+        "summary_zh": "调节采样组大小 G、KL 护栏与奖励权重，演示 GRPO / GSPO / DiffRO / DuplexPO 在音频强化学习中的梯度动力学，一键触发组内方差归零与单盯 WER 的机械平调 Reward Hacking。",
+        "summary_en": "Explore GRPO, GSPO, DiffRO, and DuplexPO reward optimization dynamics with zero-variance collapse and monotone WER reward-hacking failure toggles.",
+        "keywords": "GRPO GSPO DiffRO DuplexPO 强化学习 RL 奖励 词错率 WER reward hacking 韵律 alignment",
+    },
+    "lab06": {
+        "chapters": "Ch 14 / Ch 18",
+        "summary_zh": "核算 FP16/FP8/INT8/INT4 异构量化下大模型并发与显存占用，保护声码器尾层避开 INT4 蜂鸣，并拖拽 2D 声源罗盘体验一阶全景声（FOA AmbiX）与单声道坍缩定位失真。",
+        "summary_en": "Budget heterogeneous quantization VRAM concurrency across Thinker/Talker/Vocoder and drag a 2D FOA spatial compass to audition stereo localization vs mono collapse.",
+        "keywords": "异构量化 量化 INT4 INT8 FP8 显存 VRAM 并发 声码器 FOA AmbiX 空间音频 quantization spatial",
+    },
+    "sim01": {
+        "badge": "Sim-01",
+        "chapters": "Ch 00",
+        "title_zh": "Sim-01 · 采样混叠真 FFT、STFT 窗长权衡与 RoPE 复平面旋转",
+        "title_en": "Sim-01 · Nyquist Aliasing FFT, STFT Window Trade-off & RoPE Rotation",
+        "summary_zh": "基于真实 Cooley-Tukey Radix-2 FFT、均匀量化器、周期 Hann STFT 与 1D RoPE 正交旋转矩阵的离线微模拟器，实时交互观察奈奎斯特混叠折返、每减 1 bit 量化噪底抬升 6.02 dB、Gabor 时频测不准与 RoPE 相对距离内积不变性。",
+        "summary_en": "Offline true-kernel micro-simulator using Cooley-Tukey Radix-2 FFT, uniform quantization (6.02 dB/bit SQNR), periodic Hann STFT spectrograms, and 1D RoPE complex-plane rotation to explore Nyquist aliasing, Gabor time-frequency trade-offs, and relative-position inner-product invariance.",
+        "keywords": "Sim-01 采样混叠 奈奎斯特 Nyquist aliasing FFT Radix-2 SQNR 均匀量化 STFT 窗长 Hann 频谱泄漏 Gabor RoPE 复平面旋转 相对位置内积 Ch00",
+    },
+    "sim04": {
+        "badge": "Sim-04",
+        "chapters": "Ch 04",
+        "title_zh": "Sim-04 · CTC 路径折叠与 RNN-T / TDT 二维格点动态规划实验室",
+        "title_en": "Sim-04 · CTC Path Collapse & RNN-T / TDT 2D Lattice DP Lab",
+        "summary_zh": "浏览器本地精确对数域 Forward-Backward 与二维 (t, u) 格点动态规划微模拟器，直观拆解 CTC 空白符 ε 分隔双写字母与条件独立假设，对比 RNN-T 纵轴历史依赖与 TDT 跨帧跳步加速的几何本质。",
+        "summary_en": "Exact log-domain Forward-Backward and 2D (t, u) lattice dynamic programming micro-simulator illustrating why CTC requires blank epsilon tokens, how RNN-T breaks conditional independence and U <= T length limits, and how TDT duration skipping accelerates decoding.",
+        "keywords": "Sim-04 CTC 路径折叠 空白符 blank Forward-Backward 对数域 DP RNN-T TDT 二维格点 lattice 动态规划 跨帧跳步 ASR Ch04",
+    },
+    "sim12": {
+        "badge": "Sim-12",
+        "chapters": "Ch 15",
+        "title_zh": "Sim-12 · 中英混说 WER / CER / MER 归一化陷阱真编辑距离 Diff",
+        "title_en": "Sim-12 · Code-Switching WER / CER / MER Normalization Traps & Levenshtein Diff",
+        "summary_zh": "真 Levenshtein 动态规划逐词对齐微模拟器，内置 6 枚独立幂等文本归一化开关（大小写、标点、中英切分与数字读法），实时对比归一化前后 WER、CER 与中英混合 MER 的误差暴跌与单边归一化刷分陷阱。",
+        "summary_en": "True Levenshtein dynamic-programming alignment micro-simulator with 6 independent idempotent text-normalization switches to diagnose WER, CER, and mixed-language MER discrepancies and expose formatting inflation and one-sided normalization traps.",
+        "keywords": "Sim-12 WER CER MER 中英混说 code-switching 文本归一化 normalization Levenshtein 编辑距离 Diff 替换 删除 插入 ASR 评测 Ch15",
+    },
+}
+
+
+def extract_lab_records(
+    manifest: dict[str, Any],
+    *,
+    root: Path = ROOT,
+) -> list[dict[str, Any]]:
+    """Extract rich metadata & real searchable text for all browser labs & micro-sims."""
+    records: list[dict[str, Any]] = []
+    labs_raw: list[dict[str, Any]] = []
+    seen_files: set[str] = set()
+    seen_ids: set[str] = set()
+
+    def _enqueue(entry: dict[str, Any]) -> None:
+        rel = str(entry.get("file") or "").lstrip("/")
+        if not rel or rel in seen_files:
+            return
+        eid = str(entry.get("id") or "").strip().lower()
+        if eid and eid in seen_ids:
+            return
+        seen_files.add(rel)
+        if eid:
+            seen_ids.add(eid)
+        labs_raw.append(entry)
+
+    # 1. Preserve declared lab01..lab06 order & fields 100% unchanged
+    for lab in manifest.get("browser_labs") or []:
+        if isinstance(lab, dict) and lab.get("file"):
+            _enqueue(lab)
+
+    # 2. Include any explicitly declared micro_simulators in manifest
+    for sim in manifest.get("micro_simulators") or []:
+        if isinstance(sim, dict) and sim.get("file"):
+            _enqueue(sim)
+
+    # 3. Auto-discover Tier A standalone micro-simulators (assets/readme/lab/sim*.html)
+    lab_dir = root / "assets" / "readme" / "lab"
+    if lab_dir.is_dir():
+        for sim_path in sorted(lab_dir.glob("sim*.html")):
+            rel_file = f"assets/readme/lab/{sim_path.name}"
+            if rel_file in seen_files:
+                continue
+            m_id = _SIM_ID_RE.match(sim_path.stem)
+            sim_id = m_id.group(1).lower() if m_id else sim_path.stem.lower()
+            if sim_id in seen_ids:
+                continue
+            fb_sim = _LAB_ENRICHED_FALLBACK.get(sim_id, {})
+            num_part = sim_id[3:] if sim_id.startswith("sim") and sim_id[3:].isdigit() else sim_id
+            default_badge = fb_sim.get("badge") or (f"Sim-{num_part}" if num_part != sim_id else sim_id)
+            _enqueue(
+                {
+                    "id": sim_id,
+                    "badge": default_badge,
+                    "file": rel_file,
+                    "title_zh": fb_sim.get("title_zh", ""),
+                    "title_en": fb_sim.get("title_en", ""),
+                    "chapters": fb_sim.get("chapters", ""),
+                    "authored": True,
+                }
+            )
+
+    for idx, lab in enumerate(labs_raw, start=1):
+        if not isinstance(lab, dict) or not lab.get("file"):
+            continue
+        lab_id = str(lab.get("id") or f"lab{idx:02d}").strip()
+        rel_file = str(lab["file"]).lstrip("/")
+        abs_path = root / rel_file
+        extracted_title = ""
+        extracted_text = ""
+        extracted_headings: list[str] = []
+        if abs_path.is_file():
+            try:
+                parser = _LabHtmlTextExtractor()
+                parser.feed(abs_path.read_text(encoding="utf-8", errors="replace"))
+                parser.close()
+                extracted_title = _norm_ws("".join(parser.title_parts))
+                extracted_headings = parser.headings[:8]
+                extracted_text = _norm_ws(" ".join(parser.paragraphs[:10] or parser.all_text[:18]))
+            except Exception:
+                extracted_text = ""
+
+        fb = _LAB_ENRICHED_FALLBACK.get(lab_id.lower(), {})
+        badge = str(lab.get("badge") or fb.get("badge") or f"Lab {idx}").strip()
+        title_zh = str(lab.get("title_zh") or lab.get("title") or fb.get("title_zh") or extracted_title or lab_id).strip()
+        title_en_raw = str(lab.get("title_en") or fb.get("title_en") or "").strip()
+        if not title_en_raw:
+            title_en_raw = _norm_ws(_CJK_RE.sub(" ", extracted_title or title_zh)) or badge
+        title_en = _norm_ws(_CJK_RE.sub(" ", title_en_raw)) or badge
+
+        # Keep language-clean summaries so EN search index stays strictly zero-CJK
+        extracted_zh = extracted_text[:360] if extracted_text else ""
+        extracted_en_only = _norm_ws(_CJK_RE.sub(" ", extracted_text))[:320] if extracted_text else ""
+
+        summary_zh = _norm_ws(
+            str(lab.get("description") or lab.get("summary") or fb.get("summary_zh") or extracted_zh)
+        )
+        if extracted_zh and len(summary_zh) < 160:
+            summary_zh = _norm_ws(f"{summary_zh} {extracted_zh}")[:420]
+
+        summary_en = _norm_ws(
+            str(lab.get("description_en") or fb.get("summary_en") or extracted_en_only or title_en)
+        )
+        # Ensure EN summary never contains stray CJK
+        summary_en = _norm_ws(_CJK_RE.sub(" ", summary_en))
+        if not summary_en:
+            summary_en = title_en
+
+        kw_raw = lab.get("keywords") or []
+        kw_list = kw_raw if isinstance(kw_raw, list) else [str(kw_raw)]
+        kw_zh = _norm_ws(" ".join([lab_id, badge, fb.get("keywords", ""), *kw_list]))
+        kw_en = _norm_ws(_CJK_RE.sub(" ", kw_zh))
+
+        records.append(
+            {
+                "id": lab_id,
+                "badge": badge,
+                "file": rel_file,
+                "chapters": str(lab.get("chapters") or fb.get("chapters") or ""),
+                "title_zh": title_zh,
+                "title_en": title_en,
+                "summary_zh": summary_zh[:420],
+                "summary_en": summary_en[:420],
+                "headings": extracted_headings,
+                "keywords_zh": kw_zh,
+                "keywords_en": kw_en,
+                "authored": bool(lab.get("authored", True)),
+            }
+        )
+    return records
+
+
+def parse_labs_bundle_data(
+    manifest: dict[str, Any],
+    *,
+    root: Path = ROOT,
+) -> dict[str, Any]:
+    cutoff_date = resolve_cutoff_date(manifest, root=root)
+    labs = extract_lab_records(manifest, root=root)
+    payload: dict[str, Any] = {
+        "schema": SCHEMA_VERSION,
+        "cutoff_date": cutoff_date,
+        "count": len(labs),
+        "labs": labs,
+    }
+    payload["bundle_sha256"] = _canonical_sha256(
+        {k: v for k, v in payload.items() if k != "bundle_sha256"}
+    )
+    return payload
+
+
+# ---------------------------------------------------------------------------
+# Build & Check Entrypoints
+# ---------------------------------------------------------------------------
+
+
+def build_data_bundles(
+    assets_dir: Path,
+    *,
+    manifest: dict[str, Any] | None = None,
+    root: Path = ROOT,
+) -> dict[str, dict[str, Any]]:
+    """Compile and write glossary_data.js, ecosystem_data.js, labs_data.js into assets_dir."""
+    if manifest is None:
+        manifest = json.loads((root / "scripts" / "book_manifest.json").read_text(encoding="utf-8"))
+    assets_dir.mkdir(parents=True, exist_ok=True)
+
+    glossary_payload = parse_glossary_bundle_data(manifest, root=root)
+    ecosystem_payload = parse_ecosystem_bundle_data(manifest, root=root)
+    labs_payload = parse_labs_bundle_data(manifest, root=root)
+
+    (assets_dir / "glossary_data.js").write_text(
+        serialize_window_bundle(
+            "OMNI_GLOSSARY_DATA",
+            glossary_payload,
+            comment="Interactive glossary + Appendix A symbols bundle",
+        ),
+        encoding="utf-8",
+    )
+    (assets_dir / "ecosystem_data.js").write_text(
+        serialize_window_bundle(
+            "OMNI_ECOSYSTEM_DATA",
+            ecosystem_payload,
+            comment="Three-track ecosystem workbench bundle",
+        ),
+        encoding="utf-8",
+    )
+    (assets_dir / "labs_data.js").write_text(
+        serialize_window_bundle(
+            "OMNI_LABS_DATA",
+            labs_payload,
+            comment="Browser labs & micro-simulators metadata bundle",
+        ),
+        encoding="utf-8",
+    )
+    return {
+        "glossary": glossary_payload,
+        "ecosystem": ecosystem_payload,
+        "labs": labs_payload,
+    }
+
+
+def check_data_bundles(*, root: Path = ROOT) -> list[str]:
+    """Read-only self-check verifying all three bundles compile cleanly and safely."""
+    errors: list[str] = []
+    manifest = json.loads((root / "scripts" / "book_manifest.json").read_text(encoding="utf-8"))
+
+    gl = parse_glossary_bundle_data(manifest, root=root)
+    eco = parse_ecosystem_bundle_data(manifest, root=root)
+    labs = parse_labs_bundle_data(manifest, root=root)
+
+    if gl["counts"]["terms"] < 151:
+        errors.append(f"glossary terms {gl['counts']['terms']} < 151")
+    if gl["counts"]["symbols"] < 40:
+        errors.append(f"appendix symbols {gl['counts']['symbols']} < 40")
+    if gl["counts"]["collisions"] < 16:
+        errors.append(f"symbol collisions {gl['counts']['collisions']} < 16")
+    for tip_key, tip_val in (gl.get("tooltip_map") or {}).items():
+        for field in ("title", "def"):
+            val = str(tip_val.get(field) or "")
+            if "$" in val or re.search(r"\\[A-Za-z]+", val):
+                errors.append(f"raw LaTeX leak in glossary tooltip_map[{tip_key!r}].{field}: {val[:100]!r}")
+    if eco["counts"]["repos"] < 250:
+        errors.append(f"ecosystem repos {eco['counts']['repos']} < 250")
+    if eco["counts"]["sota_matrices"] < 7:
+        errors.append(f"sota matrices {eco['counts']['sota_matrices']} < 7")
+    if eco["counts"]["license_gotchas"] < 25:
+        errors.append(f"license gotchas {eco['counts']['license_gotchas']} < 25")
+    if eco["cutoff_date"] != DEFAULT_CUTOFF_DATE and not manifest.get("edition_cutoff_date"):
+        errors.append(f"unexpected cutoff_date: {eco['cutoff_date']}")
+    if labs["count"] < 6:
+        errors.append(f"labs count {labs['count']} < 6")
+    for item in labs["labs"]:
+        if len(item.get("summary_zh", "")) < 20 or len(item.get("summary_en", "")) < 20:
+            errors.append(f"lab {item.get('id')} has insufficient extracted text")
+        if _CJK_RE.search(item.get("title_en", "")):
+            errors.append(f"lab {item.get('id')} title_en contains stray CJK")
+        if _CJK_RE.search(item.get("summary_en", "")):
+            errors.append(f"lab {item.get('id')} summary_en contains stray CJK")
+        if _CJK_RE.search(item.get("keywords_en", "")):
+            errors.append(f"lab {item.get('id')} keywords_en contains stray CJK")
+
+    def _scan_raw_md(obj: Any, path: str) -> list[str]:
+        leaks: list[str] = []
+        if isinstance(obj, str):
+            if "**" in obj or "`" in obj:
+                leaks.append(f"{path}: {obj[:120]!r}")
+        elif isinstance(obj, list):
+            for idx_item, val in enumerate(obj):
+                leaks.extend(_scan_raw_md(val, f"{path}[{idx_item}]"))
+        elif isinstance(obj, dict):
+            for key_item, val in obj.items():
+                leaks.extend(_scan_raw_md(val, f"{path}.{key_item}"))
+        return leaks
+
+    for name, var_name, payload in (
+        ("glossary_data.js", "OMNI_GLOSSARY_DATA", gl),
+        ("ecosystem_data.js", "OMNI_ECOSYSTEM_DATA", eco),
+        ("labs_data.js", "OMNI_LABS_DATA", labs),
+    ):
+        md_leaks = _scan_raw_md(payload, name)
+        for leak in md_leaks[:10]:
+            errors.append(f"raw markdown leak in {leak}")
+        js = serialize_window_bundle(var_name, payload, comment=name)
+        if "</script" in js.lower() or "<script" in js.lower():
+            errors.append(f"{name} contains unescaped <script> tag")
+        if "\u2028" in js or "\u2029" in js:
+            errors.append(f"{name} contains raw line/paragraph separator")
+
+    return errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Compile in memory and validate all bundles")
+    parser.add_argument("--out-dir", type=Path, help="Output directory for generated *_data.js files")
+    args = parser.parse_args()
+
+    if args.check:
+        errs = check_data_bundles(root=ROOT)
+        if errs:
+            for e in errs:
+                print(f"[FAIL] {e}", file=sys.stderr)
+            return 1
+        manifest = json.loads((ROOT / "scripts" / "book_manifest.json").read_text(encoding="utf-8"))
+        gl = parse_glossary_bundle_data(manifest, root=ROOT)
+        eco = parse_ecosystem_bundle_data(manifest, root=ROOT)
+        labs = parse_labs_bundle_data(manifest, root=ROOT)
+        print(
+            f"[OK] site_data_bundle check passed (cutoff={eco['cutoff_date']}): "
+            f"glossary={gl['counts']['terms']} terms + {gl['counts']['symbols']} symbols + {gl['counts']['collisions']} collisions; "
+            f"ecosystem={eco['counts']['repos']} repos + {eco['counts']['sota_matrices']} matrices ({eco['counts']['sota_rows']} rows) + "
+            f"{eco['counts']['license_gotchas']} licenses + {eco['counts']['api_lifecycle']} API notices; "
+            f"labs={labs['count']} labs (all non-empty)"
+        )
+        return 0
+
+    out_dir = args.out_dir or (ROOT / "site" / "assets")
+    res = build_data_bundles(out_dir, root=ROOT)
+    for key, fname in (("glossary", "glossary_data.js"), ("ecosystem", "ecosystem_data.js"), ("labs", "labs_data.js")):
+        sz = (out_dir / fname).stat().st_size
+        print(f"Wrote {out_dir / fname} ({sz:,} bytes, sha={res[key]['bundle_sha256'][:12]})")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

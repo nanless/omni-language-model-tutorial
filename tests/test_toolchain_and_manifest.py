@@ -2,12 +2,31 @@
 from __future__ import annotations
 
 from fnmatch import fnmatchcase
+import json
 from pathlib import Path
+import tempfile
 import tomllib
 import unittest
 
-from scripts.manifest_utils import authored_chapters, load_manifest, quality_floors, validate_chapter_code_pkg
+from scripts.audit_fact_preservation import (
+    audit_denylisted_arxiv,
+    audit_edition_cutoff_date,
+    diff_formula_blocks,
+    diff_numeric_unit_facts,
+    run_audit,
+)
+from scripts.manifest_utils import (
+    authored_chapters,
+    edition_cutoff_date,
+    load_manifest,
+    quality_floors,
+    validate_chapter_code_pkg,
+    workflow_stage,
+)
+from scripts.portable_figure_report_checks import _manifest_edition_cutoff_date, _oracle_fig67
+from scripts.run_portable_ci import PHASE_BC_RELEASE_ONLY_TESTS, discover_evergreen_test_modules, resolve_ci_profile
 from scripts.style_lint import lint_text
+from scripts.sync_glossary import render_english_section
 
 
 class TestPhase0Toolchain(unittest.TestCase):
@@ -129,6 +148,182 @@ class TestPhase0Toolchain(unittest.TestCase):
         )
         self.assertEqual(cli.main(["--exercise", "P21-01", "--quiet"]), 0)
         self.assertEqual(cli.main(["--exercise", "E22-01", "--quiet"]), 0)
+
+    def test_edition_cutoff_date_workflow_stage_and_slimmed_quality_floors(self):
+        m = load_manifest()
+        self.assertEqual(edition_cutoff_date(m), "2026-12-25")
+        self.assertEqual(workflow_stage(m), "zh_rewrite")
+
+        # Fallbacks on empty manifest dict & validation on malformed values
+        self.assertEqual(edition_cutoff_date({}), "2026-12-25")
+        self.assertEqual(workflow_stage({}), "zh_rewrite")
+        with self.assertRaises(ValueError):
+            edition_cutoff_date({"edition_cutoff_date": "2026/12/25"})
+        with self.assertRaises(ValueError):
+            workflow_stage({"workflow_stage": "unknown_stage"})
+
+        # Volume floors loosened with enforcement_profile while preserving all legacy keys
+        raw_floors = m["quality_floors"]
+        self.assertEqual(raw_floors["enforcement_profile"], "full-release")
+        self.assertLess(raw_floors["min_equations"], 520)
+        self.assertEqual(raw_floors["pdf_min_pages"], 0)
+        self.assertEqual(raw_floors["pdf_min_formulas"], 0)
+        floors = quality_floors(m)
+        for required_key in (
+            "min_chapters",
+            "min_research_handbooks",
+            "min_browser_labs",
+            "min_figures",
+            "min_quant_reports",
+            "min_exercises",
+            "min_equations",
+            "min_audio_wavs",
+            "min_site_audio_players",
+            "min_language_bar_docs",
+            "min_lockfile_pinned",
+        ):
+            self.assertIn(required_key, floors)
+            self.assertIsInstance(floors[required_key], int)
+
+    def test_sync_glossary_and_fig67_oracle_read_manifest_cutoff_dynamically(self):
+        en_sec = render_english_section("21_appendix-symbols-math.md", "21", 26, cutoff_date="2026-12-25")
+        self.assertIn("(cutoff `2026-12-25`)", en_sec)
+        self.assertNotIn("(cutoff `2026-12-15`)", en_sec)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "scripts").mkdir(parents=True)
+            (root / "reports" / "snapshots").mkdir(parents=True)
+            (root / "scripts" / "book_manifest.json").write_text(
+                json.dumps({"edition_cutoff_date": "2026-12-25"}), encoding="utf-8"
+            )
+            self.assertEqual(_manifest_edition_cutoff_date(root), "2026-12-25")
+
+            snap = {
+                "snapshot_date": "2026-12-25",
+                "sota_matrices": {
+                    "matrix_1_open_asr_leaderboard": {
+                        "entries": [
+                            {"model": "Qwen3-ASR-1.7B", "suite": "legacy_8set", "rtfx": None},
+                            *[{"model": f"M{i}", "suite": "legacy_8set", "rtfx": 100.0} for i in range(6)],
+                        ]
+                    },
+                    "matrix_2_seed_tts_and_emergent_tts": {"seed_tts_eval": [{}] * 12},
+                    "matrix_3_neural_codec_reconstruction": {"signal_and_perceptual_table": [{}] * 12},
+                    "matrix_4_audio_understanding_and_reasoning": {"entries": [{}] * 12},
+                },
+            }
+            (root / "reports" / "snapshots" / "2026-12.json").write_text(json.dumps(snap), encoding="utf-8")
+
+            from scripts.portable_figure_report_checks import _ASR_TABLE_3
+
+            metrics = {
+                "snapshot_date": "2026-12-25",
+                "asr_count": 6,
+                "understanding_count": 11,
+                "tts_count": 10,
+                "codec_count": 11,
+                "asr_pairs": _ASR_TABLE_3,
+            }
+            _oracle_fig67(metrics, root)
+
+            # Drifted snapshot date must fail immediately
+            bad_metrics = dict(metrics, snapshot_date="2026-12-15")
+            with self.assertRaises(ValueError):
+                _oracle_fig67(bad_metrics, root)
+
+    def test_audit_fact_preservation_denylist_cutoff_and_formula_diff_guard(self):
+        # 1. Synthetic synced repo passes checks (a) and (b)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "scripts").mkdir(parents=True)
+            (root / "reports" / "snapshots").mkdir(parents=True)
+            (root / "chapters").mkdir(parents=True)
+            manifest = {
+                "edition_cutoff_date": "2026-12-25",
+                "workflow_stage": "zh_rewrite",
+                "denylisted_arxiv_ids": ["2409.15258", "1906.06735"],
+                "chapters": [{"id": "overview", "file": "00_overview.md", "authored": True}],
+            }
+            (root / "scripts" / "book_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            (root / "reports" / "snapshots" / "2026-12.json").write_text(
+                json.dumps({"snapshot_date": "2026-12-25"}), encoding="utf-8"
+            )
+            (root / "README.md").write_text(
+                "[![Cutoff: 2026-12-25](https://img.shields.io/badge/Cutoff-2026--12--25-1F5A92)](x)\n"
+                "> **信息截止日期：2026-12-25**。\n",
+                encoding="utf-8",
+            )
+            (root / "chapters" / "00_overview.md").write_text(
+                "> **信息截止日期：2026-12-25**。\n", encoding="utf-8"
+            )
+
+            res_ok = run_audit(root)
+            self.assertTrue(res_ok["passed"], res_ok)
+            self.assertTrue(res_ok["denylisted_arxiv"]["passed"])
+            self.assertTrue(res_ok["edition_cutoff_date"]["passed"])
+
+            # Drifted README cutoff fails check (b)
+            (root / "README.md").write_text("> **信息截止日期：2026-12-15**。\n", encoding="utf-8")
+            res_drift = audit_edition_cutoff_date(root, manifest)
+            self.assertFalse(res_drift["passed"])
+            self.assertEqual(res_drift["mismatch_count"], 1)
+
+            # Leaked denylisted arXiv ID fails check (a), while fenced errata block is ignored
+            (root / "chapters" / "00_overview.md").write_text(
+                "```json\n{\"denylisted\": \"2409.15258\"}\n```\n正文正常。\n", encoding="utf-8"
+            )
+            self.assertTrue(audit_denylisted_arxiv(root, manifest)["passed"])
+            (root / "chapters" / "00_overview.md").write_text(
+                "正文误写 SyncLLM 2409.15258。\n", encoding="utf-8"
+            )
+            res_leak = audit_denylisted_arxiv(root, manifest)
+            self.assertFalse(res_leak["passed"])
+            self.assertEqual(res_leak["leak_count"], 1)
+
+        # 2. Numeric + unit preservation diff
+        base_txt = "采样率 24 kHz，延迟 1,150 ms 降到 320 ms，信噪比 98.09 dB，定价 $0.05/min。"
+        curr_txt = "采样率 24 kHz，延迟 320 ms，定价 $0.05/min。"
+        num_diff = diff_numeric_unit_facts(base_txt, curr_txt, "ch00.md")
+        self.assertIn("1150 ms", num_diff["removed"])
+        self.assertIn("98.09 db", num_diff["removed"])
+        self.assertEqual(num_diff["added"], [])
+
+        # 3. Formula Diff Guard catches sign flip, log base swap, bounds loss, and denominator change
+        base_eq = (
+            "$$\n"
+            r"\mathcal{L} = -\sum_{i=1}^{N} \frac{\log_2 p_\theta(y_i)}{\sqrt{d_k}} + \beta \sigma \tag{1-1}"
+            "\n$$\n"
+        )
+        corrupted_eq = (
+            "$$\n"
+            r"\mathcal{L} = +\sum_{i=0}^{N} \frac{\ln p_\theta(y_i)}{d_k} - \beta \tag{1-1}"
+            "\n$$\n"
+        )
+        fdiff = diff_formula_blocks(base_eq, corrupted_eq, "ch01.md")
+        kinds = {a["kind"] for a in fdiff["alerts"]}
+        self.assertGreater(fdiff["high_alert_count"], 0)
+        self.assertIn("log_base_or_fn_change", kinds)
+        self.assertIn("bounds_change", kinds)
+        self.assertIn("normalization_factor_change", kinds)
+        self.assertIn("symbol_removed", kinds)
+
+        # Unchanged formula produces 0 alerts
+        fdiff_ok = diff_formula_blocks(base_eq, base_eq, "ch01.md")
+        self.assertEqual(fdiff_ok["alerts"], [])
+
+    def test_run_portable_ci_profile_resolution_and_evergreen_partition(self):
+        self.assertEqual(resolve_ci_profile("auto", {"workflow_stage": "zh_rewrite"}), "zh-dev")
+        self.assertEqual(resolve_ci_profile("auto", {"workflow_stage": "bilingual_release"}), "full-release")
+        self.assertEqual(resolve_ci_profile("full-release", {"workflow_stage": "zh_rewrite"}), "full-release")
+        self.assertEqual(resolve_ci_profile("zh-dev", {"workflow_stage": "bilingual_release"}), "zh-dev")
+
+        evergreen = discover_evergreen_test_modules()
+        self.assertIn("tests.test_toolchain_and_manifest", evergreen)
+        self.assertIn("tests.test_style_lint_thresholds", evergreen)
+        self.assertIn("tests.test_codes_ch00", evergreen)
+        for c_only in PHASE_BC_RELEASE_ONLY_TESTS:
+            self.assertNotIn(f"tests.{Path(c_only).stem}", evergreen)
 
 
 if __name__ == "__main__":

@@ -4,13 +4,13 @@
   "chapter": "ch12",
   "seed": null,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "72be66346239d4be1957d65a3debf68efecbaa53824468fec901b0a54fe54eaa",
+  "source_script_sha256": "1787151ded01f7b37757c2061da3d1a08dfa620c29be3bf9919fa6b6c0d19f0e",
   "generator_inputs": {
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
-    "codes/chapters/ch12/core/latency_simulator.py": "1883f4e424cc070b68574f916b10c7d857539368ed6c255cb49658280e7e5601",
-    "reports/snapshots/2026-12.json": "db372ff2212225e25bc48507ef6ef1e3c00292ba576186784986c63c16dc3073",
+    "codes/chapters/ch12/core/latency_simulator.py": "d3c67b49fa326bb98fd149f8102b880034fbb797c8e51a0c38f59984e30b2d75",
+    "reports/snapshots/2026-12.json": "ce0b2868804bde62f11e0892c92fdee4dc6220d87d1b7baef442c3c1d6d2768f",
     "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-    "scripts/make_quant_part2.py": "72be66346239d4be1957d65a3debf68efecbaa53824468fec901b0a54fe54eaa",
+    "scripts/make_quant_part2.py": "1787151ded01f7b37757c2061da3d1a08dfa620c29be3bf9919fa6b6c0d19f0e",
     "scripts/quant_style.py": "7525ac5b8004a69c8dac6752b7c46e467183da138737221096f61eee7c7edcef"
   },
   "metrics": {
@@ -26,6 +26,7 @@
     "gemini_wide_40": 0.0930375,
     "gemini_10turn_tight_comp_note": "$0.0290-$0.0423/min (Gemini 3.8 / 4 Live, 5200→3100 to 25000→8000, uncompressed 10-turn $0.0423/min)",
     "gpt_live_11_two_tier_note": "frontend $0.0500/min + backend LLM -> cached $0.0570/min, uncached $0.0700/min",
+    "three_track_2026_12_note": "gemini-live-1 95% cache 10-turn $0.0141/min (40-turn $0.0187/min); gemini-live-duplex-1 $0.090/$0.105/min; gpt-live-1.2 $0.050/$0.070/min; Meta Muse $0.020/min",
     "snapshot_reference": {
       "duration_min": 5.0,
       "turns": 10,

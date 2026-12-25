@@ -5,10 +5,10 @@
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch17/core/adversarial_pgd.py": "a019119759725ca2286aee51c2e7b7c7d35edcd07ccb8649cb46843e6df651cc",
     "codes/chapters/ch17/core/latent_watermarks.py": "4da1cf934af0bda3f4ce64fa777f87f39833ffa3743418fecb12b0b0e2dbb4fe",
-    "codes/chapters/ch17/core/privacy_fingerprint.py": "9030d6e9acf39810f8df2271d95bf6597f0c00bfd496478519effd52e7f2bf64",
+    "codes/chapters/ch17/core/privacy_fingerprint.py": "9961db6217d5134210ab71de1dd85f12001ece83ff05f71dff4cd04c579e26e3",
     "codes/chapters/ch17/core/spoof_tdcf_hysteresis.py": "8a14e5e2e6715871126354d1ed5cfdacaed5cfce31f98a55c5e414f9bb34a53a",
     "codes/chapters/ch17/core/watermark_forgery_toy.py": "94b636de072ecdaaf12428357c915517b5356ee51a402af896d9e723190dbe90",
-    "codes/chapters/ch17/examples/generate_ch17_audio.py": "703a0526248e4148fb13d92cb2892c22fe73c1beb79b98936a745ec81f6cfdce"
+    "codes/chapters/ch17/examples/generate_ch17_audio.py": "2f0719ef54320a4b63242683f9989d2f6a86912b0f1310af8335d9c77ecef023"
   },
   "schema_version": "1.0",
   "chapter": "ch17",

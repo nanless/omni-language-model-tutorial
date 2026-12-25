@@ -44,6 +44,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from codes.chapters.ch00.io_contracts import strict_json_loads, validate_parent_chain
+from scripts.manifest_utils import edition_cutoff_date
 
 FigureNumber = int | str
 
@@ -1249,21 +1250,50 @@ def _oracle_fig65(m: dict[str, Any], _root: Path) -> None:
             _close(m[key][metric], round(100 * errors / total, 2), f"fig65/{case}/{metric}")
 
 
+def _manifest_edition_cutoff_date(root: Path) -> str:
+    manifest_candidate = root / BOOK_MANIFEST_REL
+    if manifest_candidate.is_file():
+        manifest_obj = strict_json_loads(validate_parent_chain(manifest_candidate).read_bytes())
+        return edition_cutoff_date(manifest_obj)
+    return edition_cutoff_date({})
+
+
 def _oracle_fig67(m: dict[str, Any], root: Path) -> None:
-    _close(m["snapshot_date"], "2026-12-15", "fig67/snapshot_date")
+    expected_cutoff = _manifest_edition_cutoff_date(root)
+    # Independent cross-check against live snapshot file and book_manifest.json SSOT
+    snap_path = validate_parent_chain(root / SNAPSHOT_2026_12_REL)
+    snap = strict_json_loads(snap_path.read_bytes())
+    _close(snap["snapshot_date"], expected_cutoff, "fig67/manifest_vs_snapshot_date")
+    _close(m["snapshot_date"], expected_cutoff, "fig67/snapshot_date")
     _close(m["asr_count"], 6, "fig67/asr_count")
     _close(m["understanding_count"], 11, "fig67/understanding_count")
     _close(m["tts_count"], 10, "fig67/tts_count")
     _close(m["codec_count"], 11, "fig67/codec_count")
-    # Independent cross-check against live snapshot file
-    snap_path = validate_parent_chain(root / SNAPSHOT_2026_12_REL)
-    snap = strict_json_loads(snap_path.read_bytes())
     _close(snap["snapshot_date"], m["snapshot_date"], "fig67/live_snapshot_date")
     matrices = snap["sota_matrices"]
-    legacy = matrices["matrix_1_open_asr_leaderboard"]["entries"]
-    qwen = [row for row in legacy if row["model"] == "Qwen3-ASR-1.7B"]
-    _require(len(qwen) == 1 and qwen[0]["suite"] == "legacy_8set" and qwen[0]["rtfx"] is None,
-             "fig67: missing eight-set speed cannot be replaced with a different suite")
+    m1 = matrices["matrix_1_open_asr_leaderboard"]
+    legacy = m1["entries"]
+    qwen_legacy = [row for row in legacy if row["model"] == "Qwen3-ASR-1.7B"]
+    if "hf_2026_06_26_7set_no_tedlium" in m1:
+        _require(
+            len(qwen_legacy) == 0,
+            "fig67: June 7-set Qwen3-ASR-1.7B must stay isolated from legacy_8set entries",
+        )
+        june_entries = m1["hf_2026_06_26_7set_no_tedlium"].get("entries", [])
+        qwen_june = [row for row in june_entries if row["model"] == "Qwen3-ASR-1.7B"]
+        _require(
+            len(qwen_june) == 1
+            and qwen_june[0].get("suite") == "hf_2026_06_26_7set_no_tedlium"
+            and qwen_june[0].get("rtfx") is None,
+            "fig67: missing June 7-set speed cannot be replaced with a different suite",
+        )
+    else:
+        _require(
+            len(qwen_legacy) == 1
+            and qwen_legacy[0]["suite"] == "legacy_8set"
+            and qwen_legacy[0]["rtfx"] is None,
+            "fig67: missing eight-set speed cannot be replaced with a different suite",
+        )
     _close(m["asr_pairs"], _ASR_TABLE_3, "fig67/asr_pairs")
     _close(len(m["asr_pairs"]), m["asr_count"], "fig67/measured_pairs")
     _require(

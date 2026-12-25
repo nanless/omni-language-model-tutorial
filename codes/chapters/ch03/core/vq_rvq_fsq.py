@@ -64,6 +64,132 @@ def codec_bitrate_bps(frame_rate_hz: float, codebook_sizes: list[int] | tuple[in
     return float(frame_rate_hz * bits_per_frame)
 
 
+def hybrid_vq_fsq_bitrate(
+    frame_rate_hz: float = 12.5,
+    semantic_vocab_size: int = 8192,
+    fsq_levels: list[int] | tuple[int, ...] = (21,) * 36,
+    *,
+    semantic_codebooks: int = 1,
+) -> dict[str, float | int]:
+    """[Exact Algorithm] Bitrate accounting for hybrid semantic VQ + multi-dim acoustic FSQ codecs.
+
+    Models 2026 hybrid tokenizers such as Voxtral Codec (arXiv:2603.25551, 12.5 Hz semantic VQ
+    paired with 36-dimensional acoustic FSQ):
+        R_total = f_r * (Q_sem * log2(V_sem) + sum_{d=1}^{D_fsq} log2(L_d)).
+    """
+    if frame_rate_hz <= 0.0 or not math.isfinite(frame_rate_hz):
+        raise ValueError("frame_rate_hz must be finite and strictly positive")
+    if not isinstance(semantic_vocab_size, (int, np.integer)) or int(semantic_vocab_size) < 2:
+        raise ValueError("semantic_vocab_size must be an integer >= 2")
+    if not isinstance(semantic_codebooks, (int, np.integer)) or int(semantic_codebooks) < 1:
+        raise ValueError("semantic_codebooks must be an integer >= 1")
+    if not fsq_levels:
+        raise ValueError("fsq_levels must be non-empty")
+    fsq_bits_per_frame = 0.0
+    for lv in fsq_levels:
+        if not isinstance(lv, (int, np.integer)) or int(lv) < 2:
+            raise ValueError("every FSQ level L_d must be an integer >= 2")
+        fsq_bits_per_frame += math.log2(int(lv))
+
+    sem_bits_per_frame = int(semantic_codebooks) * math.log2(int(semantic_vocab_size))
+    total_bits_per_frame = sem_bits_per_frame + fsq_bits_per_frame
+    semantic_bps = float(frame_rate_hz * sem_bits_per_frame)
+    fsq_bps = float(frame_rate_hz * fsq_bits_per_frame)
+    total_bps = semantic_bps + fsq_bps
+    return {
+        "frame_rate_hz": float(frame_rate_hz),
+        "semantic_codebooks": int(semantic_codebooks),
+        "semantic_vocab_size": int(semantic_vocab_size),
+        "fsq_dim": int(len(fsq_levels)),
+        "semantic_bits_per_frame": float(sem_bits_per_frame),
+        "fsq_bits_per_frame": float(fsq_bits_per_frame),
+        "total_bits_per_frame": float(total_bits_per_frame),
+        "semantic_bps": semantic_bps,
+        "fsq_bps": fsq_bps,
+        "total_bps": total_bps,
+        "total_kbps": total_bps / 1000.0,
+        "semantic_share_pct": 100.0 * semantic_bps / max(total_bps, 1e-12),
+        "fsq_share_pct": 100.0 * fsq_bps / max(total_bps, 1e-12),
+    }
+
+
+def nonuniform_rvq_bitrate(
+    frame_rate_hz: float = 25.0,
+    codebook_specs: list[tuple[int, int]] | tuple[tuple[int, int], ...] | list[int] | tuple[int, ...] = (
+        (2, 1024),
+        (18, 128),
+    ),
+    *,
+    active_codebooks: int | None = None,
+) -> dict[str, object]:
+    """[Exact Algorithm] Bitrate accounting for non-uniform RVQ layouts (e.g. MiMo-Audio-Tokenizer).
+
+    Default ``((2, 1024), (18, 128))`` at ``25.0 Hz`` matches MiMo-Audio-Tokenizer (arXiv:2512.23808):
+      - Full 20-cb: ``25 * (2*10 + 18*7) = 3,650 bps`` (``3.65 kbps``)
+      - 12-cb truncation: ``25 * (2*10 + 10*7) = 2,250 bps`` (``2.25 kbps``)
+      - 4-cb truncation: ``25 * (2*10 + 2*7) = 850 bps`` (``0.85 kbps``)
+    """
+    if frame_rate_hz <= 0.0 or not math.isfinite(frame_rate_hz):
+        raise ValueError("frame_rate_hz must be finite and strictly positive")
+    if not codebook_specs:
+        raise ValueError("codebook_specs must be non-empty")
+
+    expanded: list[int] = []
+    for item in codebook_specs:
+        if isinstance(item, (tuple, list)):
+            if len(item) != 2:
+                raise ValueError("tuple spec must be (count, vocab_size)")
+            count, vocab = item
+            if not isinstance(count, (int, np.integer)) or int(count) < 1:
+                raise ValueError("codebook count must be an integer >= 1")
+            if not isinstance(vocab, (int, np.integer)) or int(vocab) < 2:
+                raise ValueError("vocab_size must be an integer >= 2")
+            expanded.extend([int(vocab)] * int(count))
+        elif isinstance(item, (int, np.integer)):
+            if int(item) < 2:
+                raise ValueError("vocab_size must be an integer >= 2")
+            expanded.append(int(item))
+        else:
+            raise TypeError("codebook_specs items must be int or (count, vocab_size)")
+
+    total_cb = len(expanded)
+    n_active = total_cb if active_codebooks is None else int(active_codebooks)
+    if not (1 <= n_active <= total_cb):
+        raise ValueError(f"active_codebooks must lie in [1, {total_cb}]")
+
+    active_sizes = expanded[:n_active]
+    bitrate_bps = codec_bitrate_bps(frame_rate_hz, active_sizes)
+    bits_per_frame = bitrate_bps / float(frame_rate_hz)
+
+    max_vocab = max(active_sizes)
+    uniform_max_bps = codec_bitrate_bps(frame_rate_hz, [max_vocab] * n_active)
+    saving_pct = 100.0 * (1.0 - bitrate_bps / max(uniform_max_bps, 1e-12))
+
+    # Group consecutive identical vocabulary sizes for readable stage summaries
+    stages: list[dict[str, float | int]] = []
+    for v in active_sizes:
+        if stages and stages[-1]["vocab_size"] == v:
+            stages[-1]["count"] = int(stages[-1]["count"]) + 1
+        else:
+            stages.append({"count": 1, "vocab_size": v, "bits_each": math.log2(v)})
+    for st in stages:
+        st["stage_bits_per_frame"] = float(st["count"]) * float(st["bits_each"])
+        st["stage_bps"] = float(frame_rate_hz) * float(st["stage_bits_per_frame"])
+
+    return {
+        "frame_rate_hz": float(frame_rate_hz),
+        "total_codebooks": total_cb,
+        "active_codebooks": n_active,
+        "active_vocab_sizes": active_sizes,
+        "bits_per_frame": float(bits_per_frame),
+        "bitrate_bps": float(bitrate_bps),
+        "bitrate_kbps": float(bitrate_bps / 1000.0),
+        "uniform_max_vocab_kbps": float(uniform_max_bps / 1000.0),
+        "bitrate_saving_pct": float(saving_pct),
+        "stage_breakdown": stages,
+    }
+
+
 def merge_frame_runs(tokens: list[int], max_run: int) -> list[tuple[int, int]]:
     """Represent each run as (token, duration in frames), splitting long runs (§3.4)."""
     if type(max_run) is not int or max_run < 1:

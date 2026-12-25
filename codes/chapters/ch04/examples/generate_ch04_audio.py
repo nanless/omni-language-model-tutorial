@@ -353,11 +353,11 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
 
 
 def format_listening_guide(lang: str = "zh") -> str:
-    """Return concise 3-sentence blind-listening instructions for Chapter 4."""
+    """Return concise 3-sentence blind-listening instructions for Chapter 6 (package ch04)."""
     if lang == "en":
         return "\n".join(
             [
-                "=== Chapter 4 Blind-Listening Guide (Shared Export Gain, 16 kHz) ===",
+                "=== Chapter 6 Blind-Listening Guide (Shared Export Gain, 16 kHz) ===",
                 "",
                 "[Group A: Multi-Stream RVQ Delay Pattern Alignment vs. 1-Frame (80 ms) Misalignment]",
                 "  Files: ch04_multistream_aligned.wav -> ch04_multistream_misaligned.wav",
@@ -368,7 +368,7 @@ def format_listening_guide(lang: str = "zh") -> str:
         )
     return "\n".join(
         [
-            "=== 第 4 章盲听导览指南（组内共享导出增益，16 kHz） ===",
+            "=== 第 6 章盲听导览指南（组内共享导出增益，16 kHz） ===",
             "",
             "【A 组：多流 RVQ 延迟模式对齐 vs. 错位 1 帧（80 ms）】",
             "  文件：ch04_multistream_aligned.wav -> ch04_multistream_misaligned.wav",

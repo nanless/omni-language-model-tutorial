@@ -548,9 +548,17 @@ class TestBuiltSitesHtmlInvariants(unittest.TestCase):
     def test_both_sites_have_expected_page_counts_and_permissions(self) -> None:
         self.assertIn(len(authored_chapters(self.manifest)), (25, 26))
         self.assertEqual(len(authored_research(self.manifest)), 8)
+        interactive_pages = {"glossary.html", "ecosystem.html"}
         for label, site_dir in (("zh", SITE_ZH), ("en", SITE_EN)):
             with self.subTest(site=label):
-                self.assertEqual(len(self.site_data[label]), self.expected_page_count)
+                actual_pages = set(self.site_data[label])
+                if label == "zh":
+                    self.assertTrue(interactive_pages.issubset(actual_pages))
+                    expected_total = self.expected_page_count + len(interactive_pages)
+                else:
+                    extra_interactive = interactive_pages & actual_pages
+                    expected_total = self.expected_page_count + len(extra_interactive)
+                self.assertEqual(len(actual_pages), expected_total)
                 if os.name == "posix":
                     for path in (site_dir, site_dir / "research"):
                         mode = stat.S_IMODE(path.stat().st_mode)
@@ -890,7 +898,7 @@ class TestPdfBuilderPureFunctions(unittest.TestCase):
 
         self.assertIn('data-pdf-mode="open-compact"', pdf_body)
         self.assertIn(
-            '<details class="optional-deepdive tutorial-disclosure" data-pdf-mode="open-compact" open>',
+            '<details class="optional-deepdive tutorial-disclosure pdf-open-compact" data-pdf-mode="open-compact" open>',
             pdf_body,
         )
         self.assertNotIn("open open", pdf_body)
@@ -929,8 +937,10 @@ class TestPdfBuilderPureFunctions(unittest.TestCase):
         en_root = build_site.render_topbar(manifest, "index.html", in_research=False, english=True)
         en_res = build_site.render_topbar(manifest, "index.html", in_research=True, english=True)
 
-        self.assertIn('href="../docs/glossary.md"', zh_root)
-        self.assertIn('href="../../docs/glossary.md"', zh_res)
+        self.assertIn('href="glossary.html"', zh_root)
+        self.assertIn('href="../glossary.html"', zh_res)
+        self.assertNotIn('href="../docs/glossary.md"', zh_root)
+        self.assertNotIn('href="../../docs/glossary.md"', zh_res)
         self.assertIn('href="../docs/glossary.md#english"', en_root)
         self.assertIn('href="../../docs/glossary.md#english"', en_res)
         from scripts.manifest_utils import chapter_by_id, chapter_section_prefix
@@ -939,8 +949,8 @@ class TestPdfBuilderPureFunctions(unittest.TestCase):
         for html in (zh_root, zh_res, en_root, en_res):
             self.assertNotIn(f'{app_a["html"]}#sec-{app_a_sec}-3', html)
 
-        self.assertIn('href="../docs/glossary.html"', stage_pages.guide_links(zh_root))
-        self.assertIn('href="../../docs/glossary.html"', stage_pages.guide_links(zh_res))
+        self.assertIn('href="glossary.html"', stage_pages.guide_links(zh_root))
+        self.assertIn('href="../glossary.html"', stage_pages.guide_links(zh_res))
         self.assertIn('href="../docs/glossary.html#english"', stage_pages.guide_links(en_root))
         self.assertIn('href="../../docs/glossary.html#english"', stage_pages.guide_links(en_res))
 

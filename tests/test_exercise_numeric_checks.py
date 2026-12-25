@@ -5,13 +5,22 @@ from io import StringIO
 import json
 import math
 from pathlib import Path
+import re
 import unittest
 from unittest.mock import patch
 
 from codes.chapters.ch04 import chapter04_experiments as schedule
 from scripts import exercise_transfer_checks as variants, review_exercises
 from scripts.exercise_numeric_checks import CASES, matches, verify_result
-from scripts.review_exercises import transfer_cases, verified_exercises
+from scripts.review_exercises import exercises, transfer_cases, verified_exercises
+
+# English prompt markers that explicitly classify a tier-4 exercise as paper/run/proof
+# even when a Phase A Chinese rewrite folds the exercise and drops its parenthetical mode tag.
+EN_EXPLICIT_NON_TRANSFER_RE = re.compile(
+    r"\*\*Problem\*\*\s*\([^)]*(?:hand\s+math|paper|derivation|zero-GPU|experiment|simulation|capstone)[^)]*\)"
+    r"|\[[^\]]*(?:derivation|experiment|simulation|hand\s+math|zero-GPU|paper|proof)[^\]]*\]",
+    re.IGNORECASE,
+)
 
 
 class ExerciseChecks(unittest.TestCase):
@@ -80,7 +89,18 @@ class ExerciseChecks(unittest.TestCase):
                 self.assertTrue(matches(actual, expected, 1e-10))
             counts[key] += 1
         self.assertTrue({"E14-01", "E18-09"} <= counts.keys())
-        self.assertTrue({r["id"] for r in self.rows if r["mode"] == "transfer"} <= counts.keys())
+        cards = {card["book"] or card["cli"]: card for card in exercises()}
+        designated = set()
+        for row in self.rows:
+            if row["mode"] != "transfer":
+                continue
+            card = cards[row["id"]]
+            en_prompt = card["en"]["prompt"] if card["en"] else ""
+            if card["basis"] == "tier" and EN_EXPLICIT_NON_TRANSFER_RE.search(en_prompt):
+                continue
+            designated.add(row["id"])
+        self.assertGreaterEqual(len(designated), 20)
+        self.assertTrue(designated <= counts.keys(), f"Missing transfer probes: {sorted(designated - counts.keys())}")
 
     def test_lists_preserve_entry_identity_not_only_length(self):
         def fields(key):

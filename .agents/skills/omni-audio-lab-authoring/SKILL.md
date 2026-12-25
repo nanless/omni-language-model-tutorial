@@ -9,7 +9,7 @@ description: >-
 
 # Omni Audio & Browser Lab Authoring Runbook
 
-Ground truth: **18** deterministic pure-NumPy audio suites (**112** WAVs, **36** shared-gain groups) + **9** LibriVox real human voice clips (`assets/audio/real_voice/`, `0.66 MiB`) + **16** planned CC0/CC-BY-4.0 real-anchor specs; **6** offline bilingual browser labs (`assets/readme/lab/lab01..lab06_*.html`: 1 WebAudio `AudioContext` + 4 PCM16 WAV-Blob + 1 pure Canvas; verified via Node 22+ & Chrome CDP).
+Ground truth: **18** deterministic pure-NumPy audio suites (**112** WAVs, **36** shared-gain groups) + **9** LibriVox real human voice clips (`assets/audio/real_voice/`, `0.66 MiB`) = **121** total WAV clips + **16** planned CC0/CC-BY-4.0 real-anchor specs; local HTTP `206` preview server (`scripts/serve_site.py`) & compact waveform peak bundle (`audio_peaks.json` built by `scripts/build_audio_peaks.py`); semantic chapter router (`omni_lab.py` backed by `book_manifest:code_pkg`); **6** offline bilingual browser labs (`assets/readme/lab/lab01..lab06_*.html`: 1 WebAudio `AudioContext` + 4 PCM16 WAV-Blob + 1 pure Canvas; verified via Node 22+ & Chrome CDP).
 
 ## 1. Pure-NumPy Synthetic Audio Suites (18 Generators, 112 WAVs)
 
@@ -27,6 +27,11 @@ Mandatory contracts when authoring audio:
   - `--check`: read-only check of `INPUTS` digests, `MANIFEST.json` metadata, and exact WAV bytes (must never create or modify files).
   - `--guide --lang {zh,en}`: print structured bilingual listening walkthrough (`--lang en` MUST emit 0 CJK across all 18 generators).
   - `--custom-*` (6 suites: `ch00`, `ch03`, `ch05`, `ch12`, `ch13`, `ch15`): export shared-gain baseline/tweaked A/B 16 kHz PCM16 WAVs, `MANIFEST.json` (`sha256` & `bytes`, zero fabricated `mos` keys), and offline zero-CDN `index.html` (no `autoplay`, `.vol-warn` present) to `--custom-out` (e.g., `/tmp/omni_custom_audio/<ch>`). Refuse out-of-range values and canonical `audio/` destinations with exit code `2`.
+- **Local HTTP `206 Partial Content` preview & waveform seeking (`scripts/serve_site.py` + `audio_peaks.json`)**:
+  - Always serve local audio/site previews through `scripts/serve_site.py` (serves from repo root with strict path allowlist so `../codes/` and `../figures/` resolve cleanly, enforces RFC 9110 `Range` `206 Partial Content` seeking, returns `416` on out-of-bounds ranges, and blocks path traversal with `403`).
+  - Regenerate the compact 160-point envelope index (`audio_peaks.json`, `< 180 KiB` across all 121 WAVs) via `scripts/build_audio_peaks.py` whenever any WAV changes; interactive Canvas waveforms use `audio_peaks.json` for click-to-seek playback and MUST remain strictly Web-only (never embedded into PDF builds).
+- **Chapter routing (`omni_lab.py` & `book_manifest:code_pkg`)**:
+  - Preserve underlying legacy directory paths (`codes/chapters/ch*/audio/` and `examples/generate_ch*_audio.py`) for backward compatibility; resolve modern 26-chapter IDs through `scripts/book_manifest.json` (`code_pkg`) and the unified CLI wrapper `omni_lab.py` (under `scripts/`).
 - **Overview table sync**: whenever clip counts, filenames, or suites change, update the 18-row listening map in BOTH `chapters/00_overview.md` and `chapters_en/00_overview.md` (`§7`).
 - **Downstream filename & digest pins**:
   - `scripts/replay_duplex.py --check reports/replay_duplex.json` pins all **10** `ch11` stereo WAVs (`codes/chapters/ch11/audio/ch11_01..10_*.wav` and `codes/chapters/ch11/audio/MANIFEST.json`).
@@ -58,7 +63,7 @@ Hard invariants for every lab edit:
 - **Zero CDN / 100% offline**: NO external `<script src>`, `<link href>`, or `@import` (`http://`, `https://`, or `//`).
 - **Zero autoplay**: NO `autoplay` attribute on `<audio>`/`<video>` and NO `AudioContext` oscillator starts during init (`player.paused === true`).
 - **Volume-safety banner**: every audio/WebAudio lab MUST render a visible `.vol-warn` volume-safety notice.
-- **Key counterexample switch + shared-gain synthesis**: expose a counterexample toggle illustrating the failure mode, numerically cross-checked against the corresponding Python `core/*.py` kernel and `assets/readme/lab/export-labs.mjs` math oracles.
+- **Key counterexample switch + Tier A / Tier B rigor**: expose a counterexample toggle illustrating the failure mode with shared-gain synthesis. Strictly separate **Tier A** labs (real math/physics kernels cross-checked against Python `core/*.py` and `assets/readme/lab/export-labs.mjs` within `<= 1e-4`—never substitute hardcoded heuristic SNR formulas for real quantization measurements) from **Tier B** phenomenological system models (must display an explicit non-collapsible badge and state assumptions/equations visibly).
 - **Strict `?lang=en` bilingual parity**: when opened with `?lang=en`, assert ZERO stray CJK (`\p{Script=Han}`) in BOTH DOM text AND Canvas draw calls; ensure every EN chapter/site link appends `?lang=en`.
 
 ## 4. Validation Gates
@@ -79,8 +84,10 @@ done
 # 3. Verify all 6 labs in Node 22+ static/VM harness (0 CDN, 0 autoplay, oracles, 0 EN CJK)
 node assets/readme/lab/export-labs.mjs --check --verbose
 
-# 4. Run headless Chrome CDP integration test (24 muted offline runs; set CHROME_BIN if needed)
+# 4. Run headless Chrome CDP checks (labs + full-site HTTP 206 / SVG / interactive verification)
 node assets/readme/lab/check-labs-browser.mjs
+# With scripts/serve_site.py running on 127.0.0.1:8877:
+# node scripts/verify_site_browser.mjs --url http://127.0.0.1:8877/site/index.html
 
 # 5. Run audio, duplex-replay, listening-panel, guardrail & Phase 4 regression unit tests
 .venv/bin/python -m unittest tests/test_revision_audio_inventory.py tests/test_replay_duplex.py tests/test_listening_panel.py tests/test_pedagogical_guardrails.py tests/test_phase4_regressions.py

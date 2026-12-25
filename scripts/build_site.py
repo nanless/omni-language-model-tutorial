@@ -8,7 +8,9 @@ from __future__ import annotations
 
 from bisect import bisect_right
 from collections import Counter
+import argparse
 import hashlib
+import inspect
 import json
 from html import escape, unescape
 import os
@@ -39,6 +41,17 @@ from scripts.manifest_utils import (
     authored_research,
     load_manifest,
 )
+from scripts import site_data_bundle
+
+try:
+    from scripts import site_shell as _site_shell
+except Exception:
+    _site_shell = None
+
+
+def edition_cutoff_date(manifest: dict | None = None, *, root: Path = ROOT) -> str:
+    """Dynamically resolve edition_cutoff_date from book_manifest.json (default 2026-12-25)."""
+    return site_data_bundle.resolve_cutoff_date(manifest, root=root)
 
 SRC = ROOT / "chapters"
 RESEARCH_SRC = ROOT / "codes" / "chapters" / "ch00" / "research"
@@ -1175,9 +1188,13 @@ def wrap_and_anchor_figures(html_body: str, *, english: bool = False) -> tuple[s
             if sub_m and sub_m.group(1) not in fig_map:
                 fig_map[sub_m.group(1)] = fig_id
         safe_src = escape(src, quote=True)
+        is_svg = src.lower().split("?", 1)[0].endswith(".svg")
+        fmt_attr = ' data-figure-format="svg"' if is_svg else ""
+        if "loading=" not in img_tag.lower():
+            img_tag = re.sub(r"<img\b", '<img loading="lazy"', img_tag, count=1, flags=re.I)
         caption_html = f"<figcaption>{escape(alt_text)}</figcaption>" if alt_text else ""
         return (
-            f'<figure{id_attr} class="book-figure">'
+            f'<figure{id_attr} class="book-figure"{fmt_attr}>'
             f'<a class="figure-original" href="{safe_src}" title="{zoom_title}">{img_tag}</a>'
             f"{caption_html}</figure>"
         )
@@ -1370,12 +1387,17 @@ def rewrite_links_for_site(html_body: str, manifest: dict, *, in_research: bool 
 
 def render_sidebar(manifest: dict, current_html: str, toc: list[tuple[int, str, str]], *, in_research: bool = False) -> str:
     prefix = "../" if in_research else ""
+    cutoff = edition_cutoff_date(manifest)
     parts_html = [
         f'<a class="brand" href="{prefix}index.html">{escape(manifest["short_title_zh"])}</a>',
-        '<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-15</p>',
+        f'<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 {escape(cutoff)}</p>',
         '<details class="sidebar-drawer" open>',
         '<summary class="sidebar-toggle">章节目录与实验导航</summary>',
         '<nav class="sidebar-nav" aria-label="章节与实验导航">',
+        '<div class="nav-part">交互工具与生态看板</div><ul class="nav-list">',
+        f'<li><a href="{prefix}ecosystem.html"' + (' class="active"' if (not in_research and current_html == "ecosystem.html") else "") + '>生态图谱与三轨成本看板</a></li>',
+        f'<li><a href="{prefix}glossary.html"' + (' class="active"' if (not in_research and current_html == "glossary.html") else "") + '>交互术语词典与符号消歧</a></li>',
+        '</ul>',
     ]
     current_part = None
     in_list = False
@@ -1442,6 +1464,22 @@ def _topnav_label(item: dict, *, english: bool, fallback: str) -> str:
     return str(item.get("title_zh") or item.get("title") or fallback).strip()
 
 
+def _call_shell_compat(fn_name: str, *args, **kwargs):
+    """Safely invoke an optional helper exported by scripts/site_shell.py."""
+    if _site_shell is None:
+        return None
+    fn = getattr(_site_shell, fn_name, None)
+    if not callable(fn):
+        return None
+    try:
+        sig = inspect.signature(fn)
+        accepts_var_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values())
+        filtered_kw = kwargs if accepts_var_kw else {k: v for k, v in kwargs.items() if k in sig.parameters}
+        return fn(*args, **filtered_kw)
+    except Exception:
+        return None
+
+
 def render_topbar(
     manifest: dict,
     current_html: str = "",
@@ -1450,7 +1488,33 @@ def render_topbar(
     counterpart_rel: str = "../site_en/index.html",
     english: bool = False,
 ) -> str:
-    """Render sticky primary top-bar navigation (HB-00..07, Lab 1-6, Search, 3-Track, Glossary, Lang)."""
+    """Render concise 5-item sticky top-bar navigation (delegating to site_shell if available)."""
+    if not english:
+        active_tab = (
+            "home"
+            if (not in_research and current_html == "index.html")
+            else (
+                "handbooks"
+                if in_research
+                else (
+                    "ecosystem"
+                    if current_html == "ecosystem.html"
+                    else ("glossary" if current_html == "glossary.html" else "")
+                )
+            )
+        )
+        shell_bar = _call_shell_compat(
+            "render_topbar",
+            active_tab=active_tab,
+            lang="zh",
+            rel_prefix="../" if in_research else "",
+            manifest=manifest,
+            counterpart_href=counterpart_rel,
+            current_html=current_html,
+        )
+        if isinstance(shell_bar, str) and shell_bar.strip():
+            return shell_bar
+
     prefix = "../" if in_research else ""
     lab_prefix = "../../" if in_research else "../"
     lab_query = "?lang=en" if english else ""
@@ -1458,12 +1522,11 @@ def render_topbar(
     if english:
         nav_aria = "Primary navigation"
         home_label = "Home"
-        tracks_label = "3-Track Guide"
-        quick_label = "15-Min Start"
-        hb_trigger = "Handbooks (HB-00-07)"
+        hb_trigger = "Handbooks"
         hb_aria = "Research handbooks menu"
-        lab_trigger = "Browser Labs (Lab 1-6)"
+        lab_trigger = "Labs"
         lab_aria = "Interactive browser labs menu"
+        eco_label = "Ecosystem"
         glossary_label = "Glossary"
         search_label = "Search"
         search_aria = "Open offline full-text search (shortcut / or Ctrl+K)"
@@ -1473,13 +1536,12 @@ def render_topbar(
     else:
         nav_aria = "主导航"
         home_label = "首页"
-        tracks_label = "三轨入口"
-        quick_label = "15min 上手"
-        hb_trigger = "实战手册 (HB-00–07)"
+        hb_trigger = "实战手册"
         hb_aria = "实战研究手册菜单"
-        lab_trigger = "浏览器实验 (Lab 1–6)"
+        lab_trigger = "实验室"
         lab_aria = "免安装浏览器实验室菜单"
-        glossary_label = "术语表"
+        eco_label = "生态图谱"
+        glossary_label = "术语词典"
         search_label = "全文搜索"
         search_aria = "打开离线全文搜索 (快捷键 / 或 Ctrl+K)"
         lang_text = "EN"
@@ -1523,12 +1585,15 @@ def render_topbar(
         )
 
     home_href = f"{prefix}index.html"
-    tracks_href = f"{prefix}index.html#course-three-tracks"
-    quick_href = f"{prefix}00a_quickstart.html"
+    eco_href = (
+        f"{prefix}research/06_benchmarks_errata_and_licenses.html"
+        if english
+        else f"{prefix}ecosystem.html"
+    )
     glossary_href = (
         f"{lab_prefix}docs/glossary.md#english"
         if english
-        else f"{lab_prefix}docs/glossary.md"
+        else f"{prefix}glossary.html"
     )
 
     return (
@@ -1537,10 +1602,6 @@ def render_topbar(
         '<div class="topnav-links">'
         f'<a class="topnav-link" href="{escape(home_href)}"{_is_active("index.html")}>'
         f'<span>{escape(home_label)}</span></a>'
-        f'<a class="topnav-link" href="{escape(tracks_href)}">'
-        f'<span>{escape(tracks_label)}</span></a>'
-        f'<a class="topnav-link" href="{escape(quick_href)}"{_is_active("00a_quickstart.html")}>'
-        f'<span>{escape(quick_label)}</span></a>'
         '<details class="topnav-dropdown" data-topnav-menu="handbooks">'
         f'<summary class="topnav-btn" aria-label="{escape(hb_aria)}">'
         f'<span>{escape(hb_trigger)}</span></summary>'
@@ -1553,7 +1614,9 @@ def render_topbar(
         '<div class="topnav-menu" role="menu">'
         + "".join(lab_items)
         + "</div></details>"
-        f'<a class="topnav-link" href="{escape(glossary_href)}">'
+        f'<a class="topnav-link" href="{escape(eco_href)}"{_is_active("ecosystem.html")}>'
+        f'<span>{escape(eco_label)}</span></a>'
+        f'<a class="topnav-link" href="{escape(glossary_href)}"{_is_active("glossary.html")}>'
         f'<span>{escape(glossary_label)}</span></a>'
         "</div>"
         '<div class="topnav-actions">'
@@ -1575,12 +1638,18 @@ def site_source_digest(manifest: dict, *, root: Path = ROOT) -> str:
         base / "scripts" / "legacy_redirects.json",
         base / "scripts" / "legacy_redirects.py",
         base / "scripts" / "build_site.py",
+        base / "scripts" / "site_data_bundle.py",
         base / "scripts" / "shared_content_render.py",
         base / "scripts" / "build_markdown_helpers.py",
         base / "scripts" / "site_search.py",
         base / "docs" / "glossary.md",
+        base / "reports" / "snapshots" / "2026-12.json",
+        base / "codes" / "chapters" / "ch00" / "SOURCES.lock.json",
         base / "scripts" / "inline_layout.js",
     ]
+    shell_path = base / "scripts" / "site_shell.py"
+    if shell_path.is_file():
+        paths.append(shell_path)
     course_home_root = base / "scripts" / "course_home"
     for name in COURSE_HOME_FILES:
         candidate = course_home_root / name
@@ -1590,13 +1659,1684 @@ def site_source_digest(manifest: dict, *, root: Path = ROOT) -> str:
         paths.append(base / "chapters" / ch["file"])
     for hb in authored_research(manifest):
         paths.append(base / "codes" / "chapters" / "ch00" / "research" / hb["file"])
+    svg_dir = base / "figures" / "svg"
+    if svg_dir.is_dir():
+        paths.extend(sorted(p for p in svg_dir.glob("*.svg") if p.is_file()))
     paths.extend(publication_assets(base, manifest, english=False))
     for p in paths:
-        h.update(p.relative_to(base).as_posix().encode("utf-8"))
-        h.update(b"\0")
-        h.update(p.read_bytes())
-        h.update(b"\0")
+        if p.is_file():
+            h.update(p.relative_to(base).as_posix().encode("utf-8"))
+            h.update(b"\0")
+            h.update(p.read_bytes())
+            h.update(b"\0")
     return h.hexdigest()[:12]
+
+
+COURSE_HEADER_STRIP_RE = re.compile(
+    r'<header\b[^>]*class="[^"]*\bcourse-header\b[^"]*"[^>]*>.*?</header>\s*',
+    re.S | re.I,
+)
+
+WORKBENCH_CSS = """/* Shared styles for interactive glossary.html & ecosystem.html workbenches */
+.wb-hero {
+  background: linear-gradient(135deg, #FAF8F3 0%, #F1EDE4 100%);
+  border: 1px solid var(--line, #DDD7CB);
+  border-left: 4px solid var(--accent, #1F5A92);
+  border-radius: 10px;
+  padding: 1.15rem 1.35rem;
+  margin: 0 0 1.25rem;
+}
+.wb-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  margin-bottom: .45rem;
+}
+.wb-kicker {
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--accent-warm, #B84A2E);
+}
+.wb-cutoff-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .22rem .72rem;
+  border-radius: 999px;
+  background: #16436E;
+  color: #FFFFFF;
+  font-size: .78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.wb-hero h1 { margin: .15rem 0 .45rem; font-size: clamp(1.45rem, 2.6vw, 1.85rem); }
+.wb-hero p { margin: 0; color: var(--muted, #5A554D); font-size: .94rem; }
+.wb-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: .65rem;
+  margin: 1rem 0 0;
+}
+.wb-kpi {
+  background: #FFFFFF;
+  border: 1px solid var(--line, #DDD7CB);
+  border-radius: 8px;
+  padding: .62rem .78rem;
+}
+.wb-kpi strong {
+  display: block;
+  font-size: 1.22rem;
+  color: var(--ink, #1C1E21);
+  font-variant-numeric: tabular-nums;
+}
+.wb-kpi span { font-size: .78rem; color: var(--muted, #5A554D); }
+
+/* Controls, filters, chips & letter jump */
+.wb-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+  align-items: center;
+  margin: .9rem 0 .75rem;
+}
+.wb-search {
+  flex: 1 1 260px;
+  min-width: 0;
+  padding: .52rem .78rem;
+  border: 1px solid #C8C0B2;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: var(--ink, #1C1E21);
+  font: inherit;
+  font-size: .92rem;
+}
+.wb-search:focus { outline: 2px solid var(--accent, #1F5A92); outline-offset: 1px; }
+.wb-select {
+  padding: .48rem .68rem;
+  border: 1px solid #C8C0B2;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: var(--ink, #1C1E21);
+  font: inherit;
+  font-size: .86rem;
+}
+.wb-status {
+  font-size: .84rem;
+  color: var(--muted, #5A554D);
+  margin: .2rem 0 .75rem;
+  font-variant-numeric: tabular-nums;
+}
+.wb-chips, .wb-letters, .wb-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .38rem;
+  margin: .6rem 0 .85rem;
+}
+.wb-chip, .wb-letter, .wb-tab {
+  appearance: none;
+  border: 1px solid var(--line, #DDD7CB);
+  background: #FAF8F3;
+  color: var(--ink, #1C1E21);
+  padding: .34rem .72rem;
+  border-radius: 999px;
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+.wb-letter { padding: .22rem .52rem; border-radius: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.wb-tab { border-radius: 8px; padding: .48rem .92rem; font-size: .88rem; }
+.wb-chip:hover, .wb-letter:hover, .wb-tab:hover { border-color: var(--accent, #1F5A92); color: var(--accent, #1F5A92); }
+.wb-chip.is-active, .wb-letter.is-active, .wb-tab.is-active {
+  background: var(--accent, #1F5A92);
+  border-color: var(--accent, #1F5A92);
+  color: #FFFFFF;
+}
+
+/* Glossary cards & collision alert grid */
+.gl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: .8rem;
+  margin-top: .75rem;
+}
+.gl-card {
+  background: #FFFFFF;
+  border: 1px solid var(--line, #DDD7CB);
+  border-radius: 8px;
+  padding: .82rem .95rem;
+  display: flex;
+  flex-direction: column;
+  gap: .38rem;
+}
+.gl-card.is-target {
+  border-color: var(--accent-warm, #B84A2E);
+  box-shadow: 0 0 0 2px rgba(184, 74, 46, .22);
+  background: #FFFDF8;
+}
+.gl-card.is-collision {
+  border-left: 4px solid #B84A2E;
+  background: #FFF9F7;
+}
+.gl-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem;
+}
+.gl-badges { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.gl-badge {
+  display: inline-block;
+  font-size: .72rem;
+  font-weight: 700;
+  padding: .12rem .45rem;
+  border-radius: 4px;
+  background: rgba(31, 90, 146, .10);
+  color: #1F5A92;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.gl-badge--warn { background: rgba(184, 74, 46, .13); color: #A13A20; }
+.gl-badge--ok { background: rgba(35, 114, 99, .12); color: #1C6053; }
+.gl-title { font-size: .98rem; font-weight: 700; color: var(--ink, #1C1E21); line-height: 1.35; }
+.gl-en { font-size: .82rem; color: var(--muted, #5A554D); }
+.gl-def { font-size: .88rem; line-height: 1.56; color: #262A30; margin: 0; }
+.gl-card mjx-container, #gl-rules-body mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+.gl-foot {
+  margin-top: auto;
+  padding-top: .35rem;
+  border-top: 1px dashed #E6E0D4;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .4rem;
+  font-size: .78rem;
+  color: var(--muted, #5A554D);
+}
+
+/* Ecosystem tabs & tables */
+.eco-panel[hidden] { display: none !important; }
+.eco-table {
+  width: 100%;
+  table-layout: auto;
+  font-size: .84rem;
+}
+.eco-table th { white-space: nowrap; }
+.eco-table td { overflow-wrap: anywhere; }
+.eco-pill {
+  display: inline-block;
+  padding: .12rem .5rem;
+  border-radius: 999px;
+  font-size: .74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.eco-pill--green { background: #E4F4EE; color: #185A4A; border: 1px solid #B9DFD2; }
+.eco-pill--yellow { background: #FEF4DF; color: #8A5A0B; border: 1px solid #EBD19A; }
+.eco-pill--red { background: #FCEAE6; color: #9E2F18; border: 1px solid #E9B9AF; }
+.eco-pill--blue { background: #E9F1FA; color: #194D80; border: 1px solid #BDD2EA; }
+
+/* Protocol box */
+.eco-proto {
+  background: #FAF8F3;
+  border: 1px solid var(--line, #DDD7CB);
+  border-left: 3.5px solid var(--ok, #237263);
+  border-radius: 6px;
+  padding: .72rem .92rem;
+  margin: .65rem 0 1rem;
+  font-size: .84rem;
+  line-height: 1.52;
+}
+.eco-proto p { margin: .25rem 0; }
+
+/* Three-track cost calculator */
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: .75rem;
+  background: #FAF8F3;
+  border: 1px solid var(--line, #DDD7CB);
+  border-radius: 8px;
+  padding: .95rem 1.05rem;
+  margin: .75rem 0 1rem;
+}
+.calc-field { display: flex; flex-direction: column; gap: .28rem; font-size: .84rem; }
+.calc-field-head { display: flex; justify-content: space-between; font-weight: 650; }
+.calc-field input[type="range"] { width: 100%; accent-color: var(--accent, #1F5A92); }
+.calc-toggle { display: flex; align-items: center; gap: .45rem; font-weight: 650; cursor: pointer; padding-top: .35rem; }
+.calc-bars { display: flex; flex-direction: column; gap: .58rem; margin: .85rem 0 1rem; }
+.calc-bar-row {
+  background: #FFFFFF;
+  border: 1px solid var(--line, #DDD7CB);
+  border-radius: 7px;
+  padding: .58rem .78rem;
+}
+.calc-bar-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .4rem;
+  font-size: .86rem;
+  font-weight: 650;
+  margin-bottom: .32rem;
+}
+.calc-bar-track {
+  width: 100%;
+  height: 12px;
+  background: #EEE9DF;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.calc-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent, #1F5A92);
+  transition: width .16s ease;
+}
+.calc-bar-fill--best { background: #237263; }
+.calc-bar-fill--warn { background: #C27B1A; }
+.calc-bar-fill--high { background: #B84A2E; }
+.calc-bar-sub { font-size: .78rem; color: var(--muted, #5A554D); margin-top: .24rem; }
+
+/* Metric ruler cards */
+.ruler-list { display: flex; flex-direction: column; gap: .9rem; margin-top: .75rem; }
+.ruler-card {
+  background: #FFFFFF;
+  border: 1px solid var(--line, #DDD7CB);
+  border-radius: 8px;
+  padding: .9rem 1rem;
+}
+.ruler-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .4rem;
+  margin-bottom: .55rem;
+}
+.ruler-head h3 { margin: 0; font-size: 1rem; }
+.ruler-tiers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: .5rem;
+}
+.ruler-tier {
+  border-radius: 6px;
+  padding: .52rem .66rem;
+  font-size: .8rem;
+  line-height: 1.44;
+  border: 1px solid var(--line, #DDD7CB);
+}
+.ruler-tier--excellent { background: #EAF6F1; border-color: #B4DDD0; }
+.ruler-tier--good { background: #EEF4FA; border-color: #C2D7EC; }
+.ruler-tier--warn { background: #FEF6E4; border-color: #ECD39C; }
+.ruler-tier--bad { background: #FCECE8; border-color: #EABBB1; }
+.ruler-tier strong { display: block; margin-bottom: .18rem; font-variant-numeric: tabular-nums; }
+.ruler-redline {
+  margin: .55rem 0 0;
+  padding-top: .45rem;
+  border-top: 1px dashed #E2DDD2;
+  font-size: .8rem;
+  color: #8C331D;
+}
+
+/* Inline glossary hover tooltip (fallback when site_shell.py is absent) */
+.omni-tooltip-pop {
+  position: fixed;
+  z-index: 950;
+  max-width: min(360px, calc(100vw - 24px));
+  background: #1C1E21;
+  color: #F6F4EF;
+  border-radius: 8px;
+  padding: .62rem .78rem;
+  font-size: .82rem;
+  line-height: 1.48;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .26);
+  pointer-events: none;
+}
+.omni-tooltip-pop strong { display: block; color: #F5CE89; margin-bottom: .2rem; }
+.omni-code-wrap { position: relative; }
+.omni-code-copy {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  padding: .18rem .52rem;
+  border: 1px solid var(--line, #DDD7CB);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, .92);
+  color: var(--ink, #1C1E21);
+  font-size: .74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.omni-code-copy:hover { border-color: var(--accent, #1F5A92); color: var(--accent, #1F5A92); }
+.hl-kw { color: #8B2B6E; font-weight: 600; }
+.hl-str { color: #1F6B4E; }
+.hl-com { color: #7C756A; font-style: italic; }
+.hl-num { color: #A64B17; }
+"""
+
+FALLBACK_HIGHLIGHT_JS = """/* Lightweight zero-CDN code copy + syntax helper (fallback when site_shell is absent) */
+(function () {
+  "use strict";
+  function attachCopyButtons() {
+    var pres = document.querySelectorAll("pre");
+    for (var i = 0; i < pres.length; i++) {
+      var pre = pres[i];
+      if (pre.dataset.omniCopyBound) continue;
+      pre.dataset.omniCopyBound = "1";
+      var wrap = pre.parentElement;
+      if (wrap && !wrap.classList.contains("omni-code-wrap")) {
+        var box = document.createElement("div");
+        box.className = "omni-code-wrap";
+        wrap.insertBefore(box, pre);
+        box.appendChild(pre);
+        wrap = box;
+      }
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "omni-code-copy";
+      btn.textContent = "复制";
+      (function (codePre, button) {
+        button.addEventListener("click", function () {
+          var txt = codePre.textContent || "";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(function () {
+              button.textContent = "已复制";
+              setTimeout(function () { button.textContent = "复制"; }, 1400);
+            }, function () {});
+          }
+        });
+      })(pre, btn);
+      if (wrap) wrap.appendChild(btn);
+    }
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", attachCopyButtons, { once: true });
+  } else {
+    attachCopyButtons();
+  }
+})();
+"""
+
+FALLBACK_SITE_HELPER_JS = """
+/* Ensure ancestor <details> open for hash targets + glossary hover tooltips */
+(function () {
+  "use strict";
+  function ensureArchiveOpenForTarget(el) {
+    if (!el) return;
+    var node = el;
+    var opened = false;
+    while (node && node !== document.body) {
+      if (node.tagName === "DETAILS" && !node.open) {
+        node.open = true;
+        opened = true;
+      }
+      node = node.parentNode;
+    }
+    if (opened && typeof window.fitWideDisplayMath === "function") {
+      requestAnimationFrame(function () { window.fitWideDisplayMath(); });
+    }
+  }
+  window.ensureArchiveOpenForTarget = ensureArchiveOpenForTarget;
+
+  function openHashTarget() {
+    var raw = window.location.hash || "";
+    if (!raw || raw.length < 2) return;
+    var id = raw.slice(1);
+    try { id = decodeURIComponent(id); } catch (_e) {}
+    var el = document.getElementById(id);
+    if (el) ensureArchiveOpenForTarget(el);
+  }
+  window.addEventListener("hashchange", openHashTarget);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", openHashTarget, { once: true });
+  } else {
+    openHashTarget();
+  }
+
+  /* Mutual exclusion for topnav dropdowns */
+  document.addEventListener("click", function (e) {
+    var dds = document.querySelectorAll("details.topnav-dropdown[open]");
+    for (var i = 0; i < dds.length; i++) {
+      if (!dds[i].contains(e.target)) dds[i].removeAttribute("open");
+    }
+  });
+
+  /* Lightweight glossary hover tooltip on inline <code> matching glossary terms */
+  var tipEl = null;
+  function showTip(target, item) {
+    if (!tipEl) {
+      tipEl = document.createElement("div");
+      tipEl.className = "omni-tooltip-pop";
+      tipEl.hidden = true;
+      document.body.appendChild(tipEl);
+    }
+    while (tipEl.firstChild) tipEl.removeChild(tipEl.firstChild);
+    var st = document.createElement("strong");
+    st.textContent = item.title || "";
+    var p = document.createElement("div");
+    p.textContent = item.def || "";
+    tipEl.appendChild(st);
+    tipEl.appendChild(p);
+    var r = target.getBoundingClientRect();
+    tipEl.style.left = Math.max(12, Math.min(window.innerWidth - 372, r.left)) + "px";
+    tipEl.style.top = Math.min(window.innerHeight - 110, r.bottom + 8) + "px";
+    tipEl.hidden = false;
+  }
+  function hideTip() {
+    if (tipEl) tipEl.hidden = true;
+  }
+  document.addEventListener("mouseover", function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== "CODE") return;
+    var map = window.OMNI_GLOSSARY_DATA && window.OMNI_GLOSSARY_DATA.tooltip_map;
+    if (!map) return;
+    var key = (t.textContent || "").trim();
+    if (key && Object.prototype.hasOwnProperty.call(map, key)) {
+      showTip(t, map[key]);
+    }
+  });
+  document.addEventListener("mouseout", function (e) {
+    if (e.target && e.target.tagName === "CODE") hideTip();
+  });
+})();
+"""
+
+GLOSSARY_APP_JS = r"""/* Interactive Glossary & Symbol Collision App (pure DOM API, zero innerHTML) */
+(function () {
+  "use strict";
+  var data = window.OMNI_GLOSSARY_DATA;
+  if (!data) return;
+
+  var rootEl = document.getElementById("glossary-app");
+  if (!rootEl) return;
+
+  var searchInput = document.getElementById("gl-search");
+  var catRow = document.getElementById("gl-cats");
+  var letterRow = document.getElementById("gl-letters");
+  var statusEl = document.getElementById("gl-status");
+  var gridEl = document.getElementById("gl-grid");
+  var rulesEl = document.getElementById("gl-rules-body");
+
+  var state = {
+    cat: "all",
+    letter: "ALL",
+    q: "",
+    targetId: ""
+  };
+
+  /* Safe serialized MathJax typesetter for dynamically rendered cards & rules */
+  var mathTimer = null;
+  var mathChain = Promise.resolve();
+  var mathPendingTargets = [];
+  var mathStartupBound = false;
+  var mathGridEpoch = 0;
+
+  function addMathTargets(targets) {
+    for (var i = 0; i < targets.length; i++) {
+      var el = targets[i];
+      if (el && mathPendingTargets.indexOf(el) === -1) {
+        mathPendingTargets.push(el);
+      }
+    }
+  }
+
+  function safeTypesetClear(nodes) {
+    var mjx = window.MathJax;
+    if (!mjx || typeof mjx.typesetClear !== "function" || !nodes || !nodes.length) return;
+    try {
+      mjx.typesetClear(nodes);
+    } catch (_e) {
+      /* ignore detached-node cleanup errors */
+    }
+  }
+
+  function flushMathTypeset() {
+    var mjx = window.MathJax;
+    if (!mjx) return;
+    if (typeof mjx.typesetPromise !== "function") {
+      if (mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+        if (!mathStartupBound) {
+          mathStartupBound = true;
+          mjx.startup.promise.then(function () {
+            mathStartupBound = false;
+            flushMathTypeset();
+          }, function () {
+            mathStartupBound = false;
+          });
+        }
+      } else if (!mathStartupBound) {
+        mathStartupBound = true;
+        var tries = 0;
+        var poll = setInterval(function () {
+          tries += 1;
+          var cur = window.MathJax;
+          if (cur && typeof cur.typesetPromise === "function") {
+            clearInterval(poll);
+            mathStartupBound = false;
+            flushMathTypeset();
+          } else if (cur && cur.startup && cur.startup.promise && typeof cur.startup.promise.then === "function") {
+            clearInterval(poll);
+            cur.startup.promise.then(function () {
+              mathStartupBound = false;
+              flushMathTypeset();
+            }, function () {
+              mathStartupBound = false;
+            });
+          } else if (tries >= 50) {
+            clearInterval(poll);
+            mathStartupBound = false;
+          }
+        }, 80);
+      }
+      return;
+    }
+
+    var batch = mathPendingTargets.slice();
+    mathPendingTargets = [];
+    if (!batch.length) return;
+
+    var capturedEpoch = mathGridEpoch;
+    var startReady = (mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function")
+      ? mjx.startup.promise
+      : Promise.resolve();
+
+    mathChain = mathChain
+      .then(function () { return startReady; })
+      .then(function () {
+        var cur = window.MathJax;
+        if (!cur || typeof cur.typesetPromise !== "function") return;
+        var live = [];
+        for (var j = 0; j < batch.length; j++) {
+          var node = batch[j];
+          if (!node || node.isConnected === false) continue;
+          if (node === gridEl && capturedEpoch !== mathGridEpoch) continue;
+          live.push(node);
+        }
+        if (!live.length) return;
+        safeTypesetClear(live);
+        return cur.typesetPromise(live);
+      })
+      .catch(function () {});
+  }
+
+  function scheduleMathTypeset(targets, debounceMs) {
+    if (!targets || !targets.length) return;
+    addMathTargets(targets);
+    if (mathTimer) {
+      clearTimeout(mathTimer);
+      mathTimer = null;
+    }
+    var delay = typeof debounceMs === "number" ? debounceMs : 0;
+    if (delay > 0) {
+      mathTimer = setTimeout(function () {
+        mathTimer = null;
+        flushMathTypeset();
+      }, delay);
+    } else {
+      flushMathTypeset();
+    }
+  }
+
+  function clear(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function norm(s) {
+    return String(s || "").toLowerCase().trim();
+  }
+
+  function buildAllItems() {
+    var items = [];
+    var terms = Array.isArray(data.terms) ? data.terms : [];
+    for (var i = 0; i < terms.length; i++) {
+      var t = terms[i];
+      items.push({
+        kind: "term",
+        id: t.id,
+        badge: "#" + t.num,
+        subBadge: t.abbr || "",
+        title: t.zh,
+        en: t.en,
+        def: t.def_zh,
+        ref: t.ref,
+        url: t.url,
+        cat: t.cat,
+        initial: t.initial || "#",
+        searchBlob: norm(t.num + " " + t.zh + " " + t.en + " " + t.abbr + " " + t.def_zh + " " + (t.plain || "") + " " + t.ref)
+      });
+    }
+    var cols = Array.isArray(data.collisions) ? data.collisions : [];
+    for (var c = 0; c < cols.length; c++) {
+      var col = cols[c];
+      items.push({
+        kind: "collision",
+        id: col.id,
+        badge: "撞车警示",
+        subBadge: col.symbol,
+        title: "高频易混符号：" + (col.symbol_tex || col.symbol),
+        en: "跨领域冲突：" + col.conflict,
+        def: "本书唯一消歧约定：" + col.canonical,
+        ref: col.chapters,
+        url: col.url,
+        cat: "symbols",
+        initial: col.initial || "#",
+        searchBlob: norm(col.symbol + " " + col.conflict + " " + col.canonical + " " + (col.plain || "") + " " + col.chapters + " 撞车 符号")
+      });
+    }
+    var syms = Array.isArray(data.symbols) ? data.symbols : [];
+    for (var s = 0; s < syms.length; s++) {
+      var sym = syms[s];
+      items.push({
+        kind: "symbol",
+        id: sym.id,
+        badge: "核心符号",
+        subBadge: sym.symbol,
+        title: (sym.symbol_tex || sym.symbol) + " — " + sym.meaning,
+        en: sym.domain || "",
+        def: "典型单位与数值锚点：" + (sym.anchor || "见附录 A"),
+        ref: sym.ref,
+        url: sym.url,
+        cat: "symbols",
+        initial: sym.initial || "#",
+        searchBlob: norm(sym.symbol + " " + sym.meaning + " " + sym.anchor + " " + (sym.plain || "") + " " + sym.ref + " " + sym.domain)
+      });
+    }
+    return items;
+  }
+
+  var ALL_ITEMS = buildAllItems();
+
+  function renderRules() {
+    if (!rulesEl) return;
+    safeTypesetClear([rulesEl]);
+    clear(rulesEl);
+    var rules = Array.isArray(data.rules_n1_n9) ? data.rules_n1_n9 : [];
+    for (var i = 0; i < rules.length; i++) {
+      var r = rules[i];
+      var tr = document.createElement("tr");
+      var cells = [r.id, r.dimension, r.convention, r.anti_collision];
+      for (var j = 0; j < cells.length; j++) {
+        var td = document.createElement("td");
+        td.textContent = cells[j] || "";
+        tr.appendChild(td);
+      }
+      rulesEl.appendChild(tr);
+    }
+    scheduleMathTypeset([rulesEl], 16);
+  }
+
+  function renderCategoryButtons() {
+    clear(catRow);
+    var cats = Array.isArray(data.categories) ? data.categories : [];
+    var q = norm(state.q);
+    for (var i = 0; i < cats.length; i++) {
+      (function (catInfo) {
+        var cnt = 0;
+        for (var k = 0; k < ALL_ITEMS.length; k++) {
+          var it = ALL_ITEMS[k];
+          if (q && it.searchBlob.indexOf(q) === -1) continue;
+          if (catInfo.id === "all" || it.cat === catInfo.id) cnt += 1;
+        }
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "wb-chip" + (state.cat === catInfo.id ? " is-active" : "");
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", state.cat === catInfo.id ? "true" : "false");
+        btn.textContent = catInfo.label_zh + " (" + cnt + ")";
+        btn.addEventListener("click", function () {
+          state.cat = catInfo.id;
+          render();
+        });
+        catRow.appendChild(btn);
+      })(cats[i]);
+    }
+  }
+
+  function renderLetters() {
+    clear(letterRow);
+    var letters = ["ALL"];
+    for (var code = 65; code <= 90; code++) letters.push(String.fromCharCode(code));
+    letters.push("Greek", "#");
+    for (var i = 0; i < letters.length; i++) {
+      (function (L) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "wb-letter" + (state.letter === L ? " is-active" : "");
+        btn.textContent = L === "ALL" ? "全部" : L;
+        btn.addEventListener("click", function () {
+          state.letter = L;
+          render();
+        });
+        letterRow.appendChild(btn);
+      })(letters[i]);
+    }
+  }
+
+  function renderCards() {
+    mathGridEpoch += 1;
+    safeTypesetClear([gridEl]);
+    clear(gridEl);
+    var q = norm(state.q);
+    var matched = [];
+    for (var i = 0; i < ALL_ITEMS.length; i++) {
+      var it = ALL_ITEMS[i];
+      if (state.cat !== "all" && it.cat !== state.cat) continue;
+      if (state.letter !== "ALL" && it.initial !== state.letter) continue;
+      if (q && it.searchBlob.indexOf(q) === -1) continue;
+      matched.push(it);
+    }
+
+    statusEl.textContent =
+      "当前显示 " + matched.length + " / " + ALL_ITEMS.length + " 条（含 " +
+      (data.counts ? data.counts.terms : 0) + " 条术语 + " +
+      (data.counts ? data.counts.symbols : 0) + " 个核心符号 + " +
+      (data.counts ? data.counts.collisions : 0) + " 组撞车警示）";
+
+    if (!matched.length) {
+      var empty = document.createElement("p");
+      empty.textContent = "未找到匹配词条，请清空筛选或尝试英文缩写（如 RVQ / OT-CFM / GRPO / FOA）。";
+      gridEl.appendChild(empty);
+      return;
+    }
+
+    for (var j = 0; j < matched.length; j++) {
+      var item = matched[j];
+      var card = document.createElement("article");
+      card.id = item.id;
+      card.className = "gl-card" + (item.kind === "collision" ? " is-collision" : "") + (state.targetId === item.id ? " is-target" : "");
+
+      var head = document.createElement("div");
+      head.className = "gl-card-head";
+      var badges = document.createElement("div");
+      badges.className = "gl-badges";
+      var b1 = document.createElement("span");
+      b1.className = "gl-badge" + (item.kind === "collision" ? " gl-badge--warn" : (item.kind === "symbol" ? " gl-badge--ok" : ""));
+      b1.textContent = item.badge;
+      badges.appendChild(b1);
+      if (item.subBadge) {
+        var b2 = document.createElement("span");
+        b2.className = "gl-badge";
+        b2.textContent = item.subBadge;
+        badges.appendChild(b2);
+      }
+      head.appendChild(badges);
+
+      var letterTag = document.createElement("span");
+      letterTag.className = "gl-en";
+      letterTag.textContent = item.initial;
+      head.appendChild(letterTag);
+      card.appendChild(head);
+
+      var titleEl = document.createElement("div");
+      titleEl.className = "gl-title";
+      titleEl.textContent = item.title;
+      card.appendChild(titleEl);
+
+      if (item.en) {
+        var enEl = document.createElement("div");
+        enEl.className = "gl-en";
+        enEl.textContent = item.en;
+        card.appendChild(enEl);
+      }
+
+      var defEl = document.createElement("p");
+      defEl.className = "gl-def";
+      defEl.textContent = item.def;
+      card.appendChild(defEl);
+
+      var foot = document.createElement("div");
+      foot.className = "gl-foot";
+      var refSpan = document.createElement("span");
+      refSpan.textContent = "归属：" + (item.ref || "全书");
+      foot.appendChild(refSpan);
+      if (item.url) {
+        var link = document.createElement("a");
+        link.href = item.url;
+        link.textContent = "前往对应章节 →";
+        foot.appendChild(link);
+      }
+      card.appendChild(foot);
+      gridEl.appendChild(card);
+    }
+  }
+
+  function render(typesetDebounceMs) {
+    renderCategoryButtons();
+    renderLetters();
+    renderCards();
+    scheduleMathTypeset([gridEl], typeof typesetDebounceMs === "number" ? typesetDebounceMs : 16);
+  }
+
+  function applyHash() {
+    var h = (window.location.hash || "").replace(/^#/, "");
+    if (!h) return;
+    state.cat = "all";
+    state.letter = "ALL";
+    state.q = "";
+    if (searchInput) searchInput.value = "";
+    state.targetId = h;
+    render(16);
+    var target = document.getElementById(h);
+    if (target && typeof target.scrollIntoView === "function") {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener("input", function () {
+      state.q = searchInput.value || "";
+      state.targetId = "";
+      render(90);
+    });
+  }
+  var rulesDetails = rulesEl ? rulesEl.closest("details") : null;
+  if (rulesDetails) {
+    rulesDetails.addEventListener("toggle", function () {
+      if (rulesDetails.open && rulesEl && !rulesEl.querySelector("mjx-container")) {
+        scheduleMathTypeset([rulesEl], 0);
+      }
+    });
+  }
+  window.addEventListener("hashchange", applyHash);
+  renderRules();
+  render(16);
+  applyHash();
+})();
+"""
+
+ECOSYSTEM_APP_JS = r"""/* Interactive 5-Tab Ecosystem Workbench & 3-Track Live Cost Calculator (pure DOM API) */
+(function () {
+  "use strict";
+  var data = window.OMNI_ECOSYSTEM_DATA;
+  if (!data) return;
+
+  function clear(node) {
+    while (node && node.firstChild) node.removeChild(node.firstChild);
+  }
+  function norm(s) {
+    return String(s || "").toLowerCase().trim();
+  }
+  function fmtUsd(v) {
+    return "$" + Number(v || 0).toFixed(4);
+  }
+  function fmtMoney(v) {
+    return "$" + Math.round(Number(v || 0)).toLocaleString("en-US");
+  }
+
+  /* ---- Tab Controller ---- */
+  var tabButtons = Array.prototype.slice.call(document.querySelectorAll("[data-eco-tab]"));
+  var tabPanels = Array.prototype.slice.call(document.querySelectorAll("[data-eco-panel]"));
+
+  function activateTab(tabId, updateHash) {
+    var matched = false;
+    for (var i = 0; i < tabButtons.length; i++) {
+      var id = tabButtons[i].getAttribute("data-eco-tab");
+      var active = id === tabId;
+      if (active) matched = true;
+      tabButtons[i].classList.toggle("is-active", active);
+      tabButtons[i].setAttribute("aria-selected", active ? "true" : "false");
+    }
+    if (!matched && tabButtons.length) {
+      tabId = tabButtons[0].getAttribute("data-eco-tab");
+      tabButtons[0].classList.add("is-active");
+      tabButtons[0].setAttribute("aria-selected", "true");
+    }
+    for (var p = 0; p < tabPanels.length; p++) {
+      var pid = tabPanels[p].getAttribute("data-eco-panel");
+      tabPanels[p].hidden = pid !== tabId;
+    }
+    if (updateHash && window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", "#" + tabId);
+    }
+  }
+
+  for (var tb = 0; tb < tabButtons.length; tb++) {
+    (function (btn) {
+      btn.addEventListener("click", function () {
+        activateTab(btn.getAttribute("data-eco-tab"), true);
+      });
+    })(tabButtons[tb]);
+  }
+
+  /* ---- Tab 1: Open-Source Repo Library ---- */
+  var repoQ = document.getElementById("repo-q");
+  var repoCat = document.getElementById("repo-cat");
+  var repoTier = document.getElementById("repo-tier");
+  var repoStatus = document.getElementById("repo-status");
+  var repoBody = document.getElementById("repo-body");
+
+  var TIER_META = {
+    permissive: { label: "宽松商用", cls: "eco-pill--green" },
+    weak_copyleft: { label: "弱著佐权", cls: "eco-pill--yellow" },
+    community_threshold: { label: "营收门槛", cls: "eco-pill--yellow" },
+    strong_copyleft: { label: "强著佐权 GPL/AGPL", cls: "eco-pill--red" },
+    non_commercial_research: { label: "仅限非商研究", cls: "eco-pill--red" }
+  };
+
+  function initRepoFilters() {
+    if (!repoCat) return;
+    var cats = Array.isArray(data.repo_categories) ? data.repo_categories : [];
+    for (var i = 0; i < cats.length; i++) {
+      var opt = document.createElement("option");
+      opt.value = cats[i].label;
+      opt.textContent = cats[i].label + " (" + cats[i].count + ")";
+      repoCat.appendChild(opt);
+    }
+  }
+
+  function renderRepos() {
+    if (!repoBody) return;
+    clear(repoBody);
+    var repos = Array.isArray(data.repos) ? data.repos : [];
+    var q = norm(repoQ ? repoQ.value : "");
+    var cat = repoCat ? repoCat.value : "ALL";
+    var tier = repoTier ? repoTier.value : "ALL";
+    var hits = [];
+    for (var i = 0; i < repos.length; i++) {
+      var r = repos[i];
+      if (cat !== "ALL" && r.cat_label !== cat) continue;
+      if (tier !== "ALL" && r.license_tier !== tier) continue;
+      if (q) {
+        var blob = norm(r.id + " " + r.name + " " + r.org + " " + r.cat_label + " " + r.code_license + " " + r.weight_license + " " + r.capabilities + " " + r.notes);
+        if (blob.indexOf(q) === -1) continue;
+      }
+      hits.push(r);
+    }
+    if (repoStatus) {
+      repoStatus.textContent = "命中 " + hits.length + " / " + repos.length + " 个上游锁定仓库（信息截止 " + data.cutoff_date + "）";
+    }
+    for (var k = 0; k < hits.length; k++) {
+      var item = hits[k];
+      var tr = document.createElement("tr");
+
+      var tdId = document.createElement("td");
+      var codeId = document.createElement("code");
+      codeId.textContent = item.id;
+      tdId.appendChild(codeId);
+      tr.appendChild(tdId);
+
+      var tdName = document.createElement("td");
+      if (item.url && /^https?:\/\//i.test(item.url)) {
+        var a = document.createElement("a");
+        a.href = item.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = item.name;
+        tdName.appendChild(a);
+      } else {
+        tdName.textContent = item.name;
+      }
+      if (item.org) {
+        var orgDiv = document.createElement("div");
+        orgDiv.className = "gl-en";
+        orgDiv.textContent = item.org + " · " + item.cat_code;
+        tdName.appendChild(orgDiv);
+      }
+      tr.appendChild(tdName);
+
+      var tdLic = document.createElement("td");
+      var tm = TIER_META[item.license_tier] || { label: item.license_tier, cls: "eco-pill--blue" };
+      var pill = document.createElement("span");
+      pill.className = "eco-pill " + tm.cls;
+      pill.textContent = tm.label;
+      tdLic.appendChild(pill);
+      var licText = document.createElement("div");
+      licText.className = "gl-en";
+      licText.textContent = "代码: " + item.code_license + " | 权重: " + item.weight_license;
+      tdLic.appendChild(licText);
+      tr.appendChild(tdLic);
+
+      var tdCap = document.createElement("td");
+      tdCap.textContent = item.capabilities + (item.notes ? "（备注：" + item.notes + "）" : "");
+      tr.appendChild(tdCap);
+
+      var tdSha = document.createElement("td");
+      var shaCode = document.createElement("code");
+      shaCode.textContent = item.sha_short || "—";
+      tdSha.appendChild(shaCode);
+      tr.appendChild(tdSha);
+
+      repoBody.appendChild(tr);
+    }
+  }
+
+  /* ---- Tab 2: 7 SOTA Matrices ---- */
+  var sotaChips = document.getElementById("sota-chips");
+  var sotaProto = document.getElementById("sota-proto");
+  var sotaSubChips = document.getElementById("sota-subchips");
+  var sotaFilter = document.getElementById("sota-filter");
+  var sotaHead = document.getElementById("sota-thead");
+  var sotaBody = document.getElementById("sota-tbody");
+  var sotaState = { mIdx: 0, tIdx: 0 };
+
+  function renderSota() {
+    var mats = Array.isArray(data.sota_matrices) ? data.sota_matrices : [];
+    if (!mats.length || !sotaChips) return;
+    if (sotaState.mIdx >= mats.length) sotaState.mIdx = 0;
+    var mat = mats[sotaState.mIdx];
+
+    clear(sotaChips);
+    for (var i = 0; i < mats.length; i++) {
+      (function (idx, m) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "wb-chip" + (idx === sotaState.mIdx ? " is-active" : "");
+        btn.textContent = (idx + 1) + ". " + m.title + " (" + m.total_rows + ")";
+        btn.addEventListener("click", function () {
+          sotaState.mIdx = idx;
+          sotaState.tIdx = 0;
+          renderSota();
+        });
+        sotaChips.appendChild(btn);
+      })(i, mats[i]);
+    }
+
+    if (sotaProto) {
+      clear(sotaProto);
+      var p1 = document.createElement("p");
+      p1.textContent = "归属章节：" + mat.chapter_ref + " ｜ 数据集与划分：" + (mat.protocol.dataset || "见原表");
+      var p2 = document.createElement("p");
+      p2.textContent = "指标口径：" + (mat.protocol.metric || "—") + " ｜ 基线：" + (mat.protocol.baseline || "—");
+      var p3 = document.createElement("p");
+      p3.textContent = "同口径警示：" + (mat.protocol.caveat || "仅在相同测试集与推理条件下对比。");
+      sotaProto.appendChild(p1);
+      sotaProto.appendChild(p2);
+      sotaProto.appendChild(p3);
+    }
+
+    var tables = Array.isArray(mat.tables) ? mat.tables : [];
+    if (sotaState.tIdx >= tables.length) sotaState.tIdx = 0;
+    if (sotaSubChips) {
+      clear(sotaSubChips);
+      for (var t = 0; t < tables.length; t++) {
+        (function (tidx, tbl) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "wb-chip" + (tidx === sotaState.tIdx ? " is-active" : "");
+          b.textContent = tbl.label + " (" + tbl.rows.length + ")";
+          b.addEventListener("click", function () {
+            sotaState.tIdx = tidx;
+            renderSota();
+          });
+          sotaSubChips.appendChild(b);
+        })(t, tables[t]);
+      }
+    }
+
+    clear(sotaHead);
+    clear(sotaBody);
+    if (!tables.length) return;
+    var tbl = tables[sotaState.tIdx];
+    var cols = tbl.columns || [];
+    var trH = document.createElement("tr");
+    for (var c = 0; c < cols.length; c++) {
+      var th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = cols[c];
+      trH.appendChild(th);
+    }
+    sotaHead.appendChild(trH);
+
+    var q = norm(sotaFilter ? sotaFilter.value : "");
+    for (var r = 0; r < tbl.rows.length; r++) {
+      var row = tbl.rows[r];
+      if (q) {
+        var rowBlob = "";
+        for (var ci = 0; ci < cols.length; ci++) rowBlob += " " + String(row[cols[ci]] || "");
+        if (norm(rowBlob).indexOf(q) === -1) continue;
+      }
+      var tr = document.createElement("tr");
+      for (var cj = 0; cj < cols.length; cj++) {
+        var td = document.createElement("td");
+        var val = row[cols[cj]];
+        td.textContent = val === null || val === undefined ? "—" : String(val);
+        tr.appendChild(td);
+      }
+      sotaBody.appendChild(tr);
+    }
+  }
+
+  /* ---- Tab 3: Four-Layer License Traffic Light ---- */
+  var licLight = "ALL";
+  var licLayer = "ALL";
+  var licQ = document.getElementById("lic-q");
+  var licLightRow = document.getElementById("lic-lights");
+  var licLayerRow = document.getElementById("lic-layers");
+  var licBody = document.getElementById("lic-body");
+  var licStatus = document.getElementById("lic-status");
+
+  var LIGHT_LABEL = {
+    ALL: "全部红绿灯",
+    red: "红灯 · 禁商/强传染",
+    yellow: "黄灯 · 门槛/条款约束",
+    green: "绿灯 · 商用友好"
+  };
+
+  function renderLicenses() {
+    if (!licBody) return;
+    var items = Array.isArray(data.license_gotchas) ? data.license_gotchas : [];
+    if (licLightRow && !licLightRow.children.length) {
+      ["ALL", "red", "yellow", "green"].forEach(function (lk) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "wb-chip" + (licLight === lk ? " is-active" : "");
+        btn.textContent = LIGHT_LABEL[lk];
+        btn.addEventListener("click", function () {
+          licLight = lk;
+          Array.prototype.forEach.call(licLightRow.children, function (b, idx) {
+            b.classList.toggle("is-active", ["ALL", "red", "yellow", "green"][idx] === licLight);
+          });
+          renderLicenses();
+        });
+        licLightRow.appendChild(btn);
+      });
+    }
+    if (licLayerRow && !licLayerRow.children.length) {
+      ["ALL", "代码层", "权重层", "数据层", "依赖层"].forEach(function (ly) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "wb-chip" + (licLayer === ly ? " is-active" : "");
+        btn.textContent = ly === "ALL" ? "全部四层" : ly;
+        btn.addEventListener("click", function () {
+          licLayer = ly;
+          Array.prototype.forEach.call(licLayerRow.children, function (b, idx) {
+            b.classList.toggle("is-active", ["ALL", "代码层", "权重层", "数据层", "依赖层"][idx] === licLayer);
+          });
+          renderLicenses();
+        });
+        licLayerRow.appendChild(btn);
+      });
+    }
+
+    clear(licBody);
+    var q = norm(licQ ? licQ.value : "");
+    var shown = 0;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (licLight !== "ALL" && it.light !== licLight) continue;
+      if (licLayer !== "ALL" && (!Array.isArray(it.layers) || it.layers.indexOf(licLayer) === -1)) continue;
+      if (q && norm(it.id + " " + it.project + " " + it.code + " " + it.trap).indexOf(q) === -1) continue;
+      shown += 1;
+
+      var tr = document.createElement("tr");
+      var td0 = document.createElement("td");
+      var c0 = document.createElement("code");
+      c0.textContent = it.id;
+      td0.appendChild(c0);
+      tr.appendChild(td0);
+
+      var td1 = document.createElement("td");
+      var pill = document.createElement("span");
+      pill.className = "eco-pill eco-pill--" + (it.light === "red" ? "red" : (it.light === "yellow" ? "yellow" : "green"));
+      pill.textContent = it.light === "red" ? "红灯" : (it.light === "yellow" ? "黄灯" : "绿灯");
+      td1.appendChild(pill);
+      tr.appendChild(td1);
+
+      var td2 = document.createElement("td");
+      td2.textContent = it.project;
+      var lyDiv = document.createElement("div");
+      lyDiv.className = "gl-en";
+      lyDiv.textContent = "触发层：" + (it.layers || []).join(" / ") + " · 代码：" + it.code;
+      td2.appendChild(lyDiv);
+      tr.appendChild(td2);
+
+      var td3 = document.createElement("td");
+      td3.textContent = it.trap;
+      tr.appendChild(td3);
+
+      licBody.appendChild(tr);
+    }
+    if (licStatus) licStatus.textContent = "当前展示 " + shown + " / " + items.length + " 条四层许可红绿灯排查规则";
+  }
+
+  /* ---- Tab 4: API Sunset Countdown & Three-Track Live Cost Calculator ---- */
+  var lifeBody = document.getElementById("life-body");
+  var calcBars = document.getElementById("calc-bars");
+  var calcBeBody = document.getElementById("calc-be-body");
+
+  var inTurns = document.getElementById("calc-turns");
+  var inTurnSec = document.getElementById("calc-turnsec");
+  var inCache = document.getElementById("calc-cache");
+  var inVideo = document.getElementById("calc-video");
+  var inStandby = document.getElementById("calc-standby");
+  var inMonthly = document.getElementById("calc-monthly");
+  var inHa = document.getElementById("calc-ha");
+
+  function renderLifecycle() {
+    if (!lifeBody) return;
+    clear(lifeBody);
+    var items = Array.isArray(data.api_lifecycle) ? data.api_lifecycle : [];
+    var badgeText = {
+      shutdown: { txt: "已硬停服", cls: "eco-pill--red" },
+      critical: { txt: "高危倒计时", cls: "eco-pill--red" },
+      warn: { txt: "退市预警", cls: "eco-pill--yellow" },
+      caution: { txt: "边界提醒", cls: "eco-pill--yellow" },
+      active: { txt: "现役主力", cls: "eco-pill--green" }
+    };
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var tr = document.createElement("tr");
+
+      var tdSt = document.createElement("td");
+      var bm = badgeText[it.urgency] || badgeText.active;
+      var sp = document.createElement("span");
+      sp.className = "eco-pill " + bm.cls;
+      if (typeof it.days_left === "number") {
+        sp.textContent = bm.txt + " · 剩 " + it.days_left + " 天";
+      } else {
+        sp.textContent = bm.txt;
+      }
+      tdSt.appendChild(sp);
+      tr.appendChild(tdSt);
+
+      var tdApi = document.createElement("td");
+      var strong = document.createElement("strong");
+      strong.textContent = it.provider + " · " + (it.apis || []).join(" / ");
+      tdApi.appendChild(strong);
+      tr.appendChild(tdApi);
+
+      var tdDate = document.createElement("td");
+      tdDate.textContent = it.target_date || "—";
+      tr.appendChild(tdDate);
+
+      var tdNote = document.createElement("td");
+      tdNote.textContent = (it.note || "") + (it.replacement ? " 【建议替代：" + it.replacement + "】" : "");
+      tr.appendChild(tdNote);
+
+      lifeBody.appendChild(tr);
+    }
+  }
+
+  function updateCalculator() {
+    if (!calcBars || !data.pricing_tracks) return;
+    var K = Number(inTurns ? inTurns.value : 10);
+    var turnSec = Number(inTurnSec ? inTurnSec.value : 30);
+    var cachePct = Number(inCache ? inCache.value : 95);
+    var videoOn = Boolean(inVideo && inVideo.checked);
+    var standbyPct = Number(inStandby ? inStandby.value : 15);
+    var monthlyMins = Number(inMonthly ? inMonthly.value : 300000);
+    var dualHa = Boolean(!inHa || inHa.checked);
+
+    var lblMap = {
+      "val-turns": K + " 轮",
+      "val-turnsec": turnSec + " 秒/轮（总计 " + ((K * turnSec) / 60).toFixed(1) + " 分钟）",
+      "val-cache": cachePct + "%",
+      "val-standby": standbyPct + "%",
+      "val-monthly": Math.round(monthlyMins / 10000) + " 万分钟/月"
+    };
+    Object.keys(lblMap).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = lblMap[id];
+    });
+
+    var callMins = Math.max(0.5, (K * turnSec) / 60.0);
+    var activeFrac = Math.max(0.2, 1.0 - standbyPct / 100.0);
+    var standbyFrac = 1.0 - activeFrac;
+
+    /* Track A: gemini-live-1 token + implicit context cache model */
+    var tokPerSec = 32.0;
+    var userTokPerTurn = turnSec * 0.45 * tokPerSec;
+    var sysTokPerTurn = turnSec * 0.45 * tokPerSec;
+    var sysPromptTok = 1000.0;
+    /* Cumulative context replay across K turns: O(K^2) prefix growth mitigated by cachePct */
+    var uncachedFactor = 1.0 - (cachePct / 100.0) * 0.90;
+    var replayInTok = 0.0;
+    for (var t = 1; t <= K; t++) {
+      var historyTok = sysPromptTok + (t - 1) * (userTokPerTurn + sysTokPerTurn);
+      replayInTok += historyTok * uncachedFactor + userTokPerTurn;
+    }
+    var totalOutTok = K * sysTokPerTurn;
+    var geminiLive1PerMin =
+      ((replayInTok / 1e6) * 3.0 + (totalOutTok / 1e6) * 12.0) / callMins +
+      (videoOn ? 0.015 : 0.0);
+
+    var geminiLive1NoCache = 0.0;
+    var rawReplay = 0.0;
+    for (var t2 = 1; t2 <= K; t2++) {
+      rawReplay += sysPromptTok + (t2 - 1) * (userTokPerTurn + sysTokPerTurn) + userTokPerTurn;
+    }
+    geminiLive1NoCache = ((rawReplay / 1e6) * 3.0 + (totalOutTok / 1e6) * 12.0) / callMins + (videoOn ? 0.015 : 0.0);
+
+    /* Track B: per-second linear full-duplex APIs */
+    var geminiDuplex1 = activeFrac * (videoOn ? 0.105 : 0.09) + standbyFrac * 0.02;
+    var gptLive12 = activeFrac * (videoOn ? 0.07 : 0.05) + standbyFrac * 0.02 + 0.008;
+    var metaMuse = activeFrac * 0.02 + standbyFrac * 0.008;
+    var xaiGrok = activeFrac * 0.08 + standbyFrac * 0.02;
+
+    /* Track C: self-hosted GPU (Dual-GPU HA vs single floor) */
+    var sh = data.pricing_tracks.self_hosted || {};
+    var fixedMonth = (sh.mlops_fte_usd_per_month || 15000) + (dualHa ? (sh.dual_gpu_ha_fixed_usd_per_month || 3600) : 0);
+    var marginal = sh.marginal_compute_transport_usd_per_min || 0.006;
+    var selfHostPerMin = fixedMonth / Math.max(1000, monthlyMins) + marginal;
+
+    var rows = [
+      {
+        name: "Meta Muse Realtime Voice（纯语音按秒）",
+        cost: metaMuse,
+        detail: videoOn ? "仅支持纯语音全双工（不含原生视频输入）· $0.02/min + 异步委派" : "按秒线性 $0.02/min，不随轮次 K 膨胀",
+        noteVideoNA: videoOn
+      },
+      {
+        name: "Google gemini-live-1（Token + " + cachePct + "% 隐式缓存）",
+        cost: geminiLive1PerMin,
+        detail: "若关缓存（0%）同参数将涨至 " + fmtUsd(geminiLive1NoCache) + "/min" + (videoOn ? "（含 1 FPS 视频 $0.015/min）" : "")
+      },
+      {
+        name: "OpenAI gpt-live-1.2（" + (videoOn ? "音视频 $0.07/min" : "纯音频 $0.05/min") + " + 后端 LLM）",
+        cost: gptLive12,
+        detail: "前端按秒 + 待机 $0.02/min + 后端缓存 LLM 约 $0.008/min"
+      },
+      {
+        name: "xAI Grok Voice 3.0（按秒 $0.08/min）",
+        cost: xaiGrok,
+        detail: "含 ZDR 零留存 / DTMF / 远程 MCP" + (videoOn ? "（纯语音，不含视频）" : "")
+      },
+      {
+        name: "Google gemini-live-duplex-1（" + (videoOn ? "音视频 $0.105/min" : "纯音频 $0.09/min") + "）",
+        cost: geminiDuplex1,
+        detail: "真全双工按秒线性计费 + 待机 $0.02/min（不含后台思考 token）"
+      },
+      {
+        name: "自建开源全模态（" + (dualHa ? "双卡 HA 固定 " : "理论单卡下限 ") + fmtMoney(fixedMonth) + "/月）",
+        cost: selfHostPerMin,
+        detail: "按月通话 " + Math.round(monthlyMins / 10000) + " 万分钟摊薄 + 边际算力传输 " + fmtUsd(marginal) + "/min"
+      }
+    ];
+
+    var maxCost = 0.01;
+    var minCost = 999;
+    for (var r = 0; r < rows.length; r++) {
+      if (rows[r].cost > maxCost) maxCost = rows[r].cost;
+      if (rows[r].cost < minCost) minCost = rows[r].cost;
+    }
+
+    clear(calcBars);
+    for (var j = 0; j < rows.length; j++) {
+      var item = rows[j];
+      var wrap = document.createElement("div");
+      wrap.className = "calc-bar-row";
+
+      var top = document.createElement("div");
+      top.className = "calc-bar-top";
+      var nm = document.createElement("span");
+      nm.textContent = item.name;
+      var val = document.createElement("span");
+      val.textContent = fmtUsd(item.cost) + " / 分钟（月账单约 " + fmtMoney(item.cost * monthlyMins) + "）";
+      top.appendChild(nm);
+      top.appendChild(val);
+      wrap.appendChild(top);
+
+      var track = document.createElement("div");
+      track.className = "calc-bar-track";
+      var fill = document.createElement("div");
+      var pct = Math.max(4, Math.min(100, (item.cost / maxCost) * 100));
+      var cls = "calc-bar-fill";
+      if (item.cost <= minCost * 1.15) cls += " calc-bar-fill--best";
+      else if (item.cost >= 0.08) cls += " calc-bar-fill--high";
+      else if (item.cost >= 0.05) cls += " calc-bar-fill--warn";
+      fill.className = cls;
+      fill.style.width = pct.toFixed(1) + "%";
+      track.appendChild(fill);
+      wrap.appendChild(track);
+
+      var sub = document.createElement("div");
+      sub.className = "calc-bar-sub";
+      sub.textContent = item.detail;
+      wrap.appendChild(sub);
+
+      calcBars.appendChild(wrap);
+    }
+
+    if (calcBeBody) {
+      clear(calcBeBody);
+      for (var b = 0; b < rows.length - 1; b++) {
+        var apiRow = rows[b];
+        var tr = document.createElement("tr");
+        var td1 = document.createElement("td");
+        td1.textContent = apiRow.name;
+        var td2 = document.createElement("td");
+        td2.textContent = fmtUsd(apiRow.cost) + "/min";
+        var td3 = document.createElement("td");
+        var diff = apiRow.cost - marginal;
+        if (diff <= 0.0005) {
+          td3.textContent = "自建永不回本（API 低于边际成本）";
+        } else {
+          var mStar = Math.ceil(fixedMonth / diff);
+          var verdict = monthlyMins >= mStar ? "当前规模：自建更省" : "当前规模：用 API 更省";
+          td3.textContent = Math.round(mStar).toLocaleString("en-US") + " 分钟/月（" + verdict + "）";
+        }
+        tr.appendChild(td1);
+        tr.appendChild(td2);
+        tr.appendChild(td3);
+        calcBeBody.appendChild(tr);
+      }
+    }
+  }
+
+  /* ---- Tab 5: Evaluation Metric Rulers ---- */
+  function renderMetricRulers() {
+    var box = document.getElementById("metric-rulers");
+    if (!box) return;
+    clear(box);
+    var list = Array.isArray(data.metric_rulers) ? data.metric_rulers : [];
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i];
+      var card = document.createElement("article");
+      card.className = "ruler-card";
+
+      var head = document.createElement("div");
+      head.className = "ruler-head";
+      var h3 = document.createElement("h3");
+      h3.textContent = m.name;
+      var dir = document.createElement("span");
+      dir.className = "gl-badge";
+      dir.textContent = m.direction + " · 单位：" + m.unit;
+      head.appendChild(h3);
+      head.appendChild(dir);
+      card.appendChild(head);
+
+      var tiers = document.createElement("div");
+      tiers.className = "ruler-tiers";
+      for (var t = 0; t < (m.tiers || []).length; t++) {
+        var trItem = m.tiers[t];
+        var tdv = document.createElement("div");
+        tdv.className = "ruler-tier ruler-tier--" + trItem.level;
+        var st = document.createElement("strong");
+        st.textContent = trItem.label + " · " + trItem.range;
+        var desc = document.createElement("div");
+        desc.textContent = trItem.feel;
+        tdv.appendChild(st);
+        tdv.appendChild(desc);
+        tiers.appendChild(tdv);
+      }
+      card.appendChild(tiers);
+
+      var rl = document.createElement("p");
+      rl.className = "ruler-redline";
+      rl.textContent = "评测红线：" + m.redline + " ";
+      if (m.chapter_url) {
+        var a = document.createElement("a");
+        a.href = m.chapter_url;
+        a.textContent = "查看对应章节 →";
+        rl.appendChild(a);
+      }
+      card.appendChild(rl);
+      box.appendChild(card);
+    }
+  }
+
+  /* Bind events */
+  initRepoFilters();
+  renderRepos();
+  renderSota();
+  renderLicenses();
+  renderLifecycle();
+  updateCalculator();
+  renderMetricRulers();
+
+  if (repoQ) repoQ.addEventListener("input", renderRepos);
+  if (repoCat) repoCat.addEventListener("change", renderRepos);
+  if (repoTier) repoTier.addEventListener("change", renderRepos);
+  if (sotaFilter) sotaFilter.addEventListener("input", renderSota);
+  if (licQ) licQ.addEventListener("input", renderLicenses);
+
+  [inTurns, inTurnSec, inCache, inVideo, inStandby, inMonthly, inHa].forEach(function (ctrl) {
+    if (!ctrl) return;
+    ctrl.addEventListener("input", updateCalculator);
+    ctrl.addEventListener("change", updateCalculator);
+  });
+
+  function syncTabFromHash() {
+    var h = (window.location.hash || "").replace(/^#/, "");
+    if (h && /^tab-/.test(h)) {
+      activateTab(h, false);
+    } else {
+      activateTab("tab-repos", false);
+    }
+  }
+  window.addEventListener("hashchange", syncTabFromHash);
+  syncTabFromHash();
+})();
+"""
+
+
+def copy_shared_assets(
+    site_dir: Path,
+    manifest: dict,
+    *,
+    root: Path = ROOT,
+    course_home: tuple[str, str, str] | None = None,
+) -> dict[str, dict]:
+    """Copy or synthesize shared site/assets/* files (delegating to site_shell when present)."""
+    assets_dir = site_dir / "assets"
+    assets_dir.mkdir(parents=True, exist_ok=True)
+
+    # 1. Delegate to Slot W0-08 site_shell.copy_site_assets(site_dir) when available
+    _call_shell_compat("copy_site_assets", site_dir)
+
+    # 2. Graceful fallback for site.css, site.js, highlight.js, audio_peaks.json
+    site_css_path = assets_dir / "site.css"
+    if not site_css_path.is_file():
+        site_css_path.write_text(SITE_CSS.strip() + "\n", encoding="utf-8")
+
+    site_js_path = assets_dir / "site.js"
+    if not site_js_path.is_file():
+        inline_js = INLINE_LAYOUT_PATH.read_text(encoding="utf-8") if INLINE_LAYOUT_PATH.is_file() else ""
+        site_js_path.write_text(
+            inline_js + "\n" + WEB_MATH_FIT_JS + "\n" + FALLBACK_SITE_HELPER_JS,
+            encoding="utf-8",
+        )
+
+    hl_js_path = assets_dir / "highlight.js"
+    if not hl_js_path.is_file():
+        hl_js_path.write_text(FALLBACK_HIGHLIGHT_JS, encoding="utf-8")
+
+    peaks_src = root / "assets" / "audio" / "audio_peaks.json"
+    peaks_dst = assets_dir / "audio_peaks.json"
+    if peaks_src.is_file() and not peaks_dst.is_file():
+        shutil.copy2(peaks_src, peaks_dst)
+
+    # 3. Workbench CSS & dedicated interactive page scripts
+    (assets_dir / "workbench.css").write_text(WORKBENCH_CSS, encoding="utf-8")
+    (assets_dir / "glossary_app.js").write_text(GLOSSARY_APP_JS, encoding="utf-8")
+    (assets_dir / "ecosystem_app.js").write_text(ECOSYSTEM_APP_JS, encoding="utf-8")
+
+    # 4. Externalize course_home CSS/JS so index.html stays lightweight
+    if course_home is not None:
+        _, home_css, home_js = course_home
+        if home_css:
+            (assets_dir / "home.css").write_text(home_css, encoding="utf-8")
+        if home_js:
+            (assets_dir / "home.js").write_text(home_js, encoding="utf-8")
+
+    # 5. Compile glossary_data.js, ecosystem_data.js, labs_data.js
+    return site_data_bundle.build_data_bundles(assets_dir, manifest=manifest, root=root)
+
+
+def sync_figures_assets(
+    site_dir: Path,
+    *,
+    root: Path = ROOT,
+    copy_png: bool = False,
+) -> tuple[int, int]:
+    """Sync figures/svg/*.svg (always when present) and optionally figures/*.png into site/assets/figures/."""
+    svg_copied = 0
+    png_copied = 0
+    src_svg_dir = root / "figures" / "svg"
+    if src_svg_dir.is_dir():
+        dst_svg_dir = site_dir / "assets" / "figures" / "svg"
+        dst_svg_dir.mkdir(parents=True, exist_ok=True)
+        for p in sorted(src_svg_dir.glob("*.svg")):
+            if p.is_file():
+                shutil.copy2(p, dst_svg_dir / p.name)
+                svg_copied += 1
+    if copy_png:
+        src_png_dir = root / "figures"
+        if src_png_dir.is_dir():
+            dst_png_dir = site_dir / "assets" / "figures"
+            dst_png_dir.mkdir(parents=True, exist_ok=True)
+            for p in sorted(src_png_dir.glob("*.png")):
+                if p.is_file():
+                    shutil.copy2(p, dst_png_dir / p.name)
+                    png_copied += 1
+    return svg_copied, png_copied
+
+
+def _render_head_links(
+    *,
+    prefix: str,
+    extra_stylesheets: tuple[str, ...] = (),
+) -> str:
+    shell_links = _call_shell_compat("site_head_links", rel_prefix=prefix)
+    if isinstance(shell_links, str) and shell_links.strip():
+        base_links = shell_links.strip()
+    else:
+        base_links = f'<link rel="stylesheet" href="{prefix}assets/site.css">'
+    extras = [
+        f'<link rel="stylesheet" href="{prefix}{href}">'
+        for href in extra_stylesheets
+        if href
+    ]
+    return "\n".join([base_links, *extras])
+
+
+def _render_body_scripts(
+    *,
+    prefix: str,
+    extra_scripts: tuple[str, ...] = (),
+) -> str:
+    shell_scripts = _call_shell_compat(
+        "site_body_scripts",
+        rel_prefix=prefix,
+        include_glossary_data=True,
+        include_search=True,
+        include_highlight=True,
+    )
+    if isinstance(shell_scripts, str) and shell_scripts.strip():
+        base_scripts = shell_scripts.strip()
+    else:
+        base_scripts = "\n".join(
+            [
+                f'<script defer src="{prefix}assets/site.js"></script>',
+                f'<script defer src="{prefix}assets/highlight.js"></script>',
+                f'<script defer src="{prefix}assets/glossary_data.js"></script>',
+            ]
+        )
+    parts = [base_scripts]
+    for src in extra_scripts:
+        if src and src not in base_scripts:
+            parts.append(f'<script defer src="{prefix}{src}"></script>')
+    if f'{prefix}site_search.js' not in base_scripts:
+        parts.append(f'<script defer src="{prefix}site_search.js"></script>')
+    return "\n".join(parts)
 
 
 def render_page(
@@ -1612,23 +3352,33 @@ def render_page(
     course_home: tuple[str, str, str] | None = None,
     site_title: str = "全模态与语音语言模型教程",
     topbar_html: str | None = None,
+    cutoff_date: str | None = None,
+    extra_stylesheets: tuple[str, ...] = (),
+    extra_scripts: tuple[str, ...] = (),
+    load_mathjax: bool = True,
+    show_page_tools: bool | None = None,
 ) -> str:
     prefix = "../" if in_research else ""
     mathjax_local = f"{prefix}../scripts/vendor/mathjax-3.2.2/tex-svg.js"
-    inline_js = INLINE_LAYOUT_PATH.read_text(encoding="utf-8")
+    resolved_cutoff = cutoff_date or edition_cutoff_date()
     body_class = ""
     course_html = ""
-    extra_css = ""
-    course_script_tag = ""
+    stylesheets = list(extra_stylesheets)
+    scripts = list(extra_scripts)
+
     if course_home is not None:
-        course_html, home_css, home_js = course_home
+        raw_course_html, home_css, home_js = course_home
+        # Remove redundant secondary <header class="course-header"> on site/index.html
+        # to eliminate 3+1 navigation bar stacking while keeping portable exports intact.
+        course_html = COURSE_HEADER_STRIP_RE.sub("", raw_course_html, count=1)
         body_class = ' class="course-page"'
-        if home_css:
-            extra_css = "\n" + home_css
-        if home_js:
-            course_script_tag = f"\n<script>{home_js}</script>"
+        if home_css and "assets/home.css" not in stylesheets:
+            stylesheets.append("assets/home.css")
+        if home_js and "assets/home.js" not in scripts:
+            scripts.append("assets/home.js")
         if re.search(r"<h1\b", course_html, re.I):
             body_html = re.sub(r"<h1(\b[^>]*>.*?)</h1>", r"<h2\1</h2>", body_html, count=1, flags=re.S)
+
     if topbar_html is None:
         topbar_html = render_topbar(
             load_manifest(),
@@ -1636,18 +3386,32 @@ def render_page(
             counterpart_rel=en_counterpart_rel,
             english=False,
         )
+
+    page_tools_block = ""
+    want_page_tools = (course_home is None and load_mathjax) if show_page_tools is None else bool(show_page_tools)
+    if want_page_tools:
+        tools_html = _call_shell_compat("render_page_tools_bar", lang="zh")
+        if isinstance(tools_html, str) and tools_html.strip():
+            page_tools_block = f"    {tools_html}\n"
     main_open = '<main class="main">' if course_home is not None else '<main class="main" id="main-content" tabindex="-1">'
     content_open = '<div id="main-content" class="content" tabindex="-1">' if course_home is not None else '<div class="content">'
     course_block = f"\n    {course_html}" if course_html.strip() else ""
-    page = f"""<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="{digest}">
-<title>{escape(title)} · {escape(site_title)}</title>
-<style>{SITE_CSS}{extra_css}</style>
-<script>
+    breadcrumb_block = (
+        ""
+        if course_home is not None
+        else (
+            f'    <nav class="breadcrumb" aria-label="当前位置">\n'
+            f'      <span><a href="{prefix}index.html">首页</a> / {escape(breadcrumb_label)}</span>\n'
+            f'      <span class="lang-pill">\n'
+            f'        <a href="{escape(en_counterpart_rel)}" lang="en" hreflang="en">English</a>\n'
+            f'        <a href="{prefix}../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>\n'
+            f'      </span>\n'
+            f'    </nav>\n'
+        )
+    )
+    mathjax_block = ""
+    if load_mathjax:
+        mathjax_block = f"""<script>
 window.MathJax = {{
   tex: {{ inlineMath: [["$", "$"], ["\\\\(", "\\\\)"]], displayMath: [["$$", "$$"]] }},
   svg: {{ fontCache: "global" }},
@@ -1661,7 +3425,20 @@ window.MathJax = {{
   }}
 }};
 </script>
-<script defer src="{mathjax_local}"></script>
+<script defer src="{mathjax_local}"></script>"""
+
+    head_links = _render_head_links(prefix=prefix, extra_stylesheets=tuple(stylesheets))
+    body_scripts = _render_body_scripts(prefix=prefix, extra_scripts=tuple(scripts))
+
+    page = f"""<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="{digest}">
+<title>{escape(title)} · {escape(site_title)}</title>
+{head_links}
+{mathjax_block}
 </head>
 <body{body_class}>
 <a class="skip-link" href="#main-content">跳至正文</a>
@@ -1673,33 +3450,265 @@ window.MathJax = {{
   <div class="page-col">
   {topbar_html}
   {main_open}{course_block}
-    <nav class="breadcrumb" aria-label="当前位置">
-      <span><a href="{prefix}index.html">首页</a> / {escape(breadcrumb_label)}</span>
-      <span class="lang-pill">
-        <a href="{escape(en_counterpart_rel)}" lang="en" hreflang="en">English</a>
-        <a href="{prefix}../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
-      </span>
-    </nav>
-    {content_open}
+{breadcrumb_block}{page_tools_block}    {content_open}
       {body_html}
     </div>
     {pager_html}
     <footer class="footer-meta">
-      <div>信息截止：2026-12-15</div>
+      <div>信息更新截止：{escape(resolved_cutoff)}</div>
       <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>{digest}</code></div>
     </footer>
   </main>
   </div>
 </div>
-<script>{inline_js}</script>
-<script>{WEB_MATH_FIT_JS}</script>{course_script_tag}
-<script defer src="{prefix}site_search.js"></script>
+{body_scripts}
 </body>
 </html>
 """
     validate_url_schemes(page)
     return page
 
+
+def render_glossary_page(manifest: dict, digest: str, bundles: dict[str, dict]) -> str:
+    """Build the interactive site/glossary.html page driven by assets/glossary_data.js."""
+    cutoff = edition_cutoff_date(manifest)
+    gl_counts = (bundles.get("glossary") or {}).get("counts") or {}
+    sidebar = render_sidebar(manifest, "glossary.html", [], in_research=False)
+    topbar = render_topbar(
+        manifest,
+        "glossary.html",
+        in_research=False,
+        counterpart_rel="../docs/glossary.md#english",
+        english=False,
+    )
+    body_html = f"""<div id="glossary-app">
+  <section class="wb-hero" aria-labelledby="gl-page-title">
+    <div class="wb-hero-top">
+      <span class="wb-kicker">交互白话词典 · 附录 A 全局符号与撞车消歧</span>
+      <span class="wb-cutoff-badge">信息更新截止：{escape(cutoff)}</span>
+    </div>
+    <h1 id="gl-page-title">全书交互术语词典与易混符号速查</h1>
+    <p>融合 <code>docs/glossary.md</code> 全量双语术语与附录 A 核心数学符号、16 组跨领域撞车警示。支持实时搜索、按 8 大技术板块筛选与 A–Z / 希腊字母首字母跳转；正文内遇到专业术语代码胶囊时也会自动悬浮展示此词典定义。</p>
+    <div class="wb-kpi-strip">
+      <div class="wb-kpi"><strong>{int(gl_counts.get("terms", 151))}</strong><span>双语核心术语</span></div>
+      <div class="wb-kpi"><strong>{int(gl_counts.get("symbols", 54))}</strong><span>附录 A 核心符号</span></div>
+      <div class="wb-kpi"><strong>{int(gl_counts.get("collisions", 16))}</strong><span>高频撞车消歧警示</span></div>
+      <div class="wb-kpi"><strong>{int(gl_counts.get("rules", 9))}</strong><span>N1–N9 全局铁律</span></div>
+    </div>
+  </section>
+
+  <div class="wb-toolbar">
+    <input id="gl-search" class="wb-search" type="search" autocomplete="off" spellcheck="false"
+      placeholder="输入中英文术语、缩写、符号或章节（如 RVQ / OT-CFM / GRPO / 基频 / 撞车）…"
+      aria-label="筛选术语与符号">
+  </div>
+  <div id="gl-cats" class="wb-chips" role="tablist" aria-label="术语类别筛选"></div>
+  <div id="gl-letters" class="wb-letters" role="navigation" aria-label="首字母快速跳转"></div>
+  <div id="gl-status" class="wb-status" aria-live="polite">正在加载离线词典数据…</div>
+  <div id="gl-grid" class="gl-grid"></div>
+
+  <details class="tutorial-disclosure" style="margin-top:1.5rem;">
+    <summary>展开速查：全书九条全局符号无冲突铁律（N1–N9）</summary>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="N1 至 N9 全局符号铁律">
+      <table class="eco-table">
+        <thead>
+          <tr><th scope="col">规则</th><th scope="col">规范维度</th><th scope="col">统一记号与量纲</th><th scope="col">防混用红线</th></tr>
+        </thead>
+        <tbody id="gl-rules-body"></tbody>
+      </table>
+    </div>
+  </details>
+</div>"""
+
+    return render_page(
+        title="交互术语词典与符号消歧",
+        body_html=body_html,
+        sidebar_html=sidebar,
+        breadcrumb_label="术语词典",
+        digest=digest,
+        en_counterpart_rel="../docs/glossary.md#english",
+        in_research=False,
+        site_title=manifest["short_title_zh"],
+        topbar_html=topbar,
+        cutoff_date=cutoff,
+        extra_stylesheets=("assets/workbench.css",),
+        extra_scripts=("assets/glossary_app.js",),
+        load_mathjax=True,
+        show_page_tools=False,
+    )
+
+
+def render_ecosystem_page(manifest: dict, digest: str, bundles: dict[str, dict]) -> str:
+    """Build the 5-tab interactive site/ecosystem.html workbench driven by assets/ecosystem_data.js."""
+    cutoff = edition_cutoff_date(manifest)
+    eco_counts = (bundles.get("ecosystem") or {}).get("counts") or {}
+    repo_count = int(eco_counts.get("repos", 268))
+    sidebar = render_sidebar(manifest, "ecosystem.html", [], in_research=False)
+    topbar = render_topbar(
+        manifest,
+        "ecosystem.html",
+        in_research=False,
+        counterpart_rel="../site_en/research/06_benchmarks_errata_and_licenses.html",
+        english=False,
+    )
+    body_html = f"""<div id="ecosystem-app">
+  <section class="wb-hero" aria-labelledby="eco-page-title">
+    <div class="wb-hero-top">
+      <span class="wb-kicker">三轨生态工作台 · 上游开源 / SOTA 同口径 / 四层许可 / 三轨实时计费</span>
+      <span class="wb-cutoff-badge">信息更新截止：{escape(cutoff)}</span>
+    </div>
+    <h1 id="eco-page-title">全模态与语音生态图谱与三轨成本看板</h1>
+    <p>数据单源编译自仓内 <code>SOURCES.lock.json</code> 与 <code>reports/snapshots/2026-12.json</code>，严格隔离动态生态快照与主教材底层原理。下方 5 个交互标签页覆盖 {repo_count} 个锁定仓库、七大赛道同口径榜单、四层许可红绿灯、API 停服倒计时与三轨实时成本计算器。</p>
+    <div class="wb-kpi-strip">
+      <div class="wb-kpi"><strong>{repo_count}</strong><span>锁定上游开源仓</span></div>
+      <div class="wb-kpi"><strong>{int(eco_counts.get("sota_matrices", 7))} 大赛道</strong><span>{int(eco_counts.get("sota_rows", 137))} 行同口径基准</span></div>
+      <div class="wb-kpi"><strong>{int(eco_counts.get("license_gotchas", 25))} 条</strong><span>四层许可红绿灯</span></div>
+      <div class="wb-kpi"><strong>{int(eco_counts.get("api_lifecycle", 26))} 项</strong><span>API 停服与新发台账</span></div>
+    </div>
+  </section>
+
+  <div class="wb-tabs" role="tablist" aria-label="生态看板五大模块">
+    <button type="button" class="wb-tab is-active" role="tab" aria-selected="true" data-eco-tab="tab-repos">1. 开源仓检索库</button>
+    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-sota">2. 七大赛道 SOTA 榜单</button>
+    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-license">3. 四层许可红绿灯体检</button>
+    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-pricing">4. API 停服倒计时与三轨成本计算器</button>
+    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-metrics">5. 评测指标体感尺</button>
+  </div>
+
+  <section id="tab-repos" class="eco-panel" data-eco-panel="tab-repos" aria-label="开源仓检索库">
+    <div class="wb-toolbar">
+      <input id="repo-q" class="wb-search" type="search" autocomplete="off" spellcheck="false"
+        placeholder="搜索仓库名、机构、能力或协议（如 moshi / Qwen / Mimi / vLLM / Apache）…" aria-label="筛选开源仓库">
+      <select id="repo-cat" class="wb-select" aria-label="按领域筛选"><option value="ALL">全部 9 大领域</option></select>
+      <select id="repo-tier" class="wb-select" aria-label="按许可梯队筛选">
+        <option value="ALL">全部许可梯队</option>
+        <option value="permissive">宽松商用 (Permissive)</option>
+        <option value="weak_copyleft">弱著佐权 (LGPL/MPL)</option>
+        <option value="community_threshold">营收门槛 / 社区许可</option>
+        <option value="strong_copyleft">强著佐权 (GPL/AGPL)</option>
+        <option value="non_commercial_research">仅限非商研究 (NC)</option>
+      </select>
+    </div>
+    <div id="repo-status" class="wb-status" aria-live="polite"></div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="开源仓库表">
+      <table class="eco-table">
+        <thead>
+          <tr><th scope="col">编号</th><th scope="col">仓库与机构</th><th scope="col">许可分级（代码 / 权重）</th><th scope="col">核心能力与数据/依赖提示</th><th scope="col">锁定 SHA</th></tr>
+        </thead>
+        <tbody id="repo-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-sota" class="eco-panel" data-eco-panel="tab-sota" aria-label="七大赛道 SOTA 榜单" hidden>
+    <div id="sota-chips" class="wb-chips" role="tablist" aria-label="选择赛道"></div>
+    <div id="sota-proto" class="eco-proto"></div>
+    <div id="sota-subchips" class="wb-chips" role="tablist" aria-label="选择同口径子表"></div>
+    <div class="wb-toolbar">
+      <input id="sota-filter" class="wb-search" type="search" autocomplete="off" spellcheck="false"
+        placeholder="表内关键词过滤（如 Qwen / Parakeet / VibeVoice / Gemini / Mimi）…" aria-label="过滤 SOTA 表格">
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="SOTA 同口径对比表">
+      <table class="eco-table">
+        <thead id="sota-thead"></thead>
+        <tbody id="sota-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-license" class="eco-panel" data-eco-panel="tab-license" aria-label="四层许可红绿灯体检器" hidden>
+    <p>商用落地前必须同时排查<strong>代码层、权重层、训练数据层、外部依赖层</strong>四道关卡：代码写 Apache-2.0 并不代表权重或上游数据允许商用。</p>
+    <div class="wb-toolbar">
+      <input id="lic-q" class="wb-search" type="search" autocomplete="off" spellcheck="false"
+        placeholder="搜索项目、编号或条款（如 L01 / Qwen / Fish / Voxtral / LTX / Emilia / GPL）…" aria-label="筛选四层许可">
+    </div>
+    <div id="lic-lights" class="wb-chips" role="group" aria-label="红绿灯筛选"></div>
+    <div id="lic-layers" class="wb-chips" role="group" aria-label="触发层级筛选"></div>
+    <div id="lic-status" class="wb-status" aria-live="polite"></div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="四层许可红绿灯表">
+      <table class="eco-table">
+        <thead>
+          <tr><th scope="col">编号</th><th scope="col">红绿灯</th><th scope="col">项目与触发层</th><th scope="col">具体限制与避坑说明</th></tr>
+        </thead>
+        <tbody id="lic-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-pricing" class="eco-panel" data-eco-panel="tab-pricing" aria-label="商业 API 停服倒计时与三轨成本计算器" hidden>
+    <h2>三轨实时成本计算器（按 {escape(cutoff)} 口径）</h2>
+    <p>拖动滑块调整对话轮次 <strong>K</strong>、上下文缓存命中率、实时视频开关与月通话规模，横向对比轨道 A（Token + 95% 隐式缓存）、轨道 B（按秒线性全双工 API）与轨道 C（自建双卡高可用盈亏线）。</p>
+    <div class="calc-grid">
+      <label class="calc-field">
+        <span class="calc-field-head"><span>对话轮次 K</span><span id="val-turns">10 轮</span></span>
+        <input id="calc-turns" type="range" min="1" max="40" step="1" value="10">
+      </label>
+      <label class="calc-field">
+        <span class="calc-field-head"><span>单轮时长</span><span id="val-turnsec">30 秒/轮</span></span>
+        <input id="calc-turnsec" type="range" min="10" max="60" step="5" value="30">
+      </label>
+      <label class="calc-field">
+        <span class="calc-field-head"><span>隐式缓存命中率（gemini-live-1）</span><span id="val-cache">95%</span></span>
+        <input id="calc-cache" type="range" min="0" max="95" step="5" value="95">
+      </label>
+      <label class="calc-field">
+        <span class="calc-field-head"><span>静默/待机占比</span><span id="val-standby">15%</span></span>
+        <input id="calc-standby" type="range" min="0" max="50" step="5" value="15">
+      </label>
+      <label class="calc-field">
+        <span class="calc-field-head"><span>月总通话分钟数</span><span id="val-monthly">30 万分钟/月</span></span>
+        <input id="calc-monthly" type="range" min="50000" max="2000000" step="50000" value="300000">
+      </label>
+      <div class="calc-field">
+        <label class="calc-toggle"><input id="calc-video" type="checkbox"><span>开启实时 1 FPS 视频 / 屏幕共享</span></label>
+        <label class="calc-toggle"><input id="calc-ha" type="checkbox" checked><span>自建计入双卡 HA 冗余（+$3,600/月）</span></label>
+      </div>
+    </div>
+
+    <div id="calc-bars" class="calc-bars" aria-live="polite"></div>
+
+    <h3>自建双卡 HA 盈亏平衡线（月通话分钟数 M*）</h3>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="自建盈亏平衡对照表">
+      <table class="eco-table">
+        <thead>
+          <tr><th scope="col">对比商业 API</th><th scope="col">当前单分钟估算</th><th scope="col">自建回本门槛 M* 与结论</th></tr>
+        </thead>
+        <tbody id="calc-be-body"></tbody>
+      </table>
+    </div>
+
+    <h2>商业 API 停服倒计时与生命周期台账（基准日 {escape(cutoff)}）</h2>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="商业 API 生命周期与停服倒计时">
+      <table class="eco-table">
+        <thead>
+          <tr><th scope="col">状态 / 倒计时</th><th scope="col">厂商与 API 端点</th><th scope="col">关键日期</th><th scope="col">变更说明与替代方案</th></tr>
+        </thead>
+        <tbody id="life-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-metrics" class="eco-panel" data-eco-panel="tab-metrics" aria-label="评测指标体感尺" hidden>
+    <p>帮初学者与产品团队建立数字体感：看到一个 WER、UTMOS、RTF 或 ERLE 数值时，耳朵与真实对话到底是什么体验？同时列出不可逾越的四条音频评测红线。</p>
+    <div id="metric-rulers" class="ruler-list"></div>
+  </section>
+</div>"""
+
+    return render_page(
+        title="生态图谱与三轨成本看板",
+        body_html=body_html,
+        sidebar_html=sidebar,
+        breadcrumb_label="生态图谱",
+        digest=digest,
+        en_counterpart_rel="../site_en/research/06_benchmarks_errata_and_licenses.html",
+        in_research=False,
+        site_title=manifest["short_title_zh"],
+        topbar_html=topbar,
+        cutoff_date=cutoff,
+        extra_stylesheets=("assets/workbench.css",),
+        extra_scripts=("assets/ecosystem_data.js", "assets/ecosystem_app.js"),
+        load_mathjax=False,
+    )
 
 
 from scripts.legacy_redirects import (
@@ -1721,19 +3730,28 @@ def render_legacy_redirect_html(old_or_target_html: str, *, english: bool = Fals
     return _render_legacy_redirect_html(old_or_target_html, english=english)
 
 
-def build() -> int:
+def build(*, out_dir: Path | None = None, copy_figures: bool = False) -> int:
     manifest = load_manifest()
     redirect_spec = load_redirect_spec(manifest=manifest)
     chapters = authored_chapters(manifest)
     handbooks = authored_research(manifest)
     digest = site_source_digest(manifest)
+    cutoff = edition_cutoff_date(manifest)
     course_home = load_course_home(COURSE_HOME_ROOT)
+    target_out = Path(out_dir).resolve() if out_dir is not None else OUT
 
-    tmp_dir = Path(tempfile.mkdtemp(prefix=".site-build-", dir=ROOT))
+    tmp_parent = target_out.parent if target_out.parent.exists() else ROOT
+    target_out.parent.mkdir(parents=True, exist_ok=True)
+    tmp_dir = Path(tempfile.mkdtemp(prefix=".site-build-", dir=tmp_parent))
     os.chmod(tmp_dir, 0o755)
     try:
         (tmp_dir / "research").mkdir(parents=True, exist_ok=True)
         os.chmod(tmp_dir / "research", 0o755)
+
+        # Shared static assets & compiled JS data bundles (glossary_data / ecosystem_data / labs_data)
+        bundles = copy_shared_assets(tmp_dir, manifest, root=ROOT, course_home=course_home)
+        svg_n, png_n = sync_figures_assets(tmp_dir, root=ROOT, copy_png=copy_figures)
+
         for idx, ch in enumerate(chapters):
             md_path = SRC / ch["file"]
             raw_md = md_path.read_text(encoding="utf-8")
@@ -1763,7 +3781,14 @@ def build() -> int:
                 in_research=False,
                 course_home=course_home if ch["html"] == "index.html" else None,
                 site_title=manifest["short_title_zh"],
-                topbar_html=render_topbar(manifest, ch["html"], in_research=False, counterpart_rel=f'../site_en/{ch["html"]}', english=False),
+                topbar_html=render_topbar(
+                    manifest,
+                    ch["html"],
+                    in_research=False,
+                    counterpart_rel=f'../site_en/{ch["html"]}',
+                    english=False,
+                ),
+                cutoff_date=cutoff,
             )
             in_page_js = render_in_page_fragment_redirect_script(
                 ch["html"], redirect_spec["in_page_fragment_redirects"]
@@ -1788,9 +3813,26 @@ def build() -> int:
                 en_counterpart_rel=f'../../site_en/research/{hb["html"]}',
                 in_research=True,
                 site_title=manifest["short_title_zh"],
-                topbar_html=render_topbar(manifest, hb["html"], in_research=True, counterpart_rel=f'../../site_en/research/{hb["html"]}', english=False),
+                topbar_html=render_topbar(
+                    manifest,
+                    hb["html"],
+                    in_research=True,
+                    counterpart_rel=f'../../site_en/research/{hb["html"]}',
+                    english=False,
+                ),
+                cutoff_date=cutoff,
             )
             (tmp_dir / "research" / hb["html"]).write_text(page_html, encoding="utf-8")
+
+        # Dedicated interactive pages: glossary.html & ecosystem.html
+        (tmp_dir / "glossary.html").write_text(
+            render_glossary_page(manifest, digest, bundles),
+            encoding="utf-8",
+        )
+        (tmp_dir / "ecosystem.html").write_text(
+            render_ecosystem_page(manifest, digest, bundles),
+            encoding="utf-8",
+        )
 
         from scripts import site_search
         site_search.build_search_assets(tmp_dir, manifest, english=False, root=ROOT, site_digest=digest)
@@ -1806,14 +3848,14 @@ def build() -> int:
             )
 
         backup = None
-        if OUT.exists():
-            backup = Path(tempfile.mkdtemp(prefix=".publish-backup-", dir=ROOT)) / "site"
-            shutil.move(str(OUT), str(backup))
+        if target_out.exists():
+            backup = Path(tempfile.mkdtemp(prefix=".publish-backup-", dir=tmp_parent)) / target_out.name
+            shutil.move(str(target_out), str(backup))
         try:
-            shutil.move(str(tmp_dir), str(OUT))
+            shutil.move(str(tmp_dir), str(target_out))
         except Exception:
             if backup and backup.exists():
-                shutil.move(str(backup), str(OUT))
+                shutil.move(str(backup), str(target_out))
             raise
         finally:
             if backup and backup.parent.exists():
@@ -1822,9 +3864,20 @@ def build() -> int:
         if tmp_dir.exists():
             shutil.rmtree(tmp_dir, ignore_errors=True)
 
-    print(f"Built site/: {len(chapters)} chapters + {len(handbooks)} research pages (digest={digest})")
+    print(
+        f"Built {target_out}: {len(chapters)} chapters + {len(handbooks)} research pages + "
+        f"glossary.html + ecosystem.html (cutoff={cutoff}, digest={digest}, svg={svg_n}, png={png_n})"
+    )
     return 0
 
 
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out-dir", type=Path, default=None, help="Optional custom output directory (default: site/)")
+    parser.add_argument("--copy-figures", action="store_true", help="Also copy figures/*.png into assets/figures/")
+    args = parser.parse_args(argv)
+    return build(out_dir=args.out_dir, copy_figures=args.copy_figures)
+
+
 if __name__ == "__main__":
-    raise SystemExit(build())
+    raise SystemExit(main())

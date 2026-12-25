@@ -478,7 +478,7 @@ def format_listening_guide(lang: str = "zh") -> str:
     if lang == "en":
         return "\n".join(
             [
-                "=== Chapter 10 Listening Guide (16 kHz, shared gain per pair) | Lower playback volume first ===",
+                "=== Chapters 12-13 Listening Guide (16 kHz, shared gain per pair) | Lower playback volume first ===",
                 "",
                 "[Pair A: Synthetic drawl and connected delivery]",
                 "  Files: ch10_wer_reward_hacking_robotic.wav -> ch10_prosody_kl_guarded_natural.wav",
@@ -495,7 +495,7 @@ def format_listening_guide(lang: str = "zh") -> str:
         )
     return "\n".join(
         [
-            "=== 第 10 章盲听指南（16 kHz，每对共享增益）| 请先调低播放音量 ===",
+            "=== 第 12–13 章盲听指南（16 kHz，每对共享增益）| 请先调低播放音量 ===",
             "",
             "[Pair A：合成拖腔慢读与连贯表达对比]",
             "  文件：ch10_wer_reward_hacking_robotic.wav -> ch10_prosody_kl_guarded_natural.wav",

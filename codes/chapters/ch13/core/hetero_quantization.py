@@ -181,6 +181,87 @@ def per_tensor_vs_per_channel_sqnr(
     }
 
 
+def ternary_1_6bit_stats(
+    weights: np.ndarray,
+    *,
+    threshold_ratio: float = 0.7,
+    packed_weights_per_byte: int = 5,
+    model_params_billions: float = 1.7,
+    unquantized_overhead_mb: float = 152.0,
+) -> dict[str, np.ndarray | float | int]:
+    """[Exact Algorithm] Symmetric ternary {-1, 0, +1} quantization & 1.6-bit (5-trit/byte) storage accounting.
+
+    Models KittenTTS 2 (1.7B, ~492 MB) and BitNet b1.58 ternary weight packing:
+      - Information-theoretic floor: ``log2(3) ≈ 1.5849625`` bit/weight.
+      - Byte-aligned packing: ``3^5 = 243 <= 256`` packs 5 ternary weights into 1 byte
+        (``8 / 5 = 1.60`` bit/weight, ``99.06%`` packing efficiency, ``10x`` smaller than FP16).
+      - Closed-form optimal nonzero scale ``alpha* = mean(|w_i| for q_i != 0)`` minimizes
+        ``||W - alpha * Q||_F^2`` for threshold ``tau = threshold_ratio * mean(|W|)``.
+    """
+    arr = np.asarray(weights, dtype=np.float64)
+    if arr.size == 0 or not np.all(np.isfinite(arr)):
+        raise ValueError("weights must be a non-empty array of finite values")
+    if threshold_ratio < 0.0 or not math.isfinite(threshold_ratio):
+        raise ValueError("threshold_ratio must be finite and non-negative")
+    if not isinstance(packed_weights_per_byte, int) or packed_weights_per_byte < 1:
+        raise ValueError("packed_weights_per_byte must be a positive integer")
+    if 3 ** packed_weights_per_byte > 256:
+        raise ValueError("3**packed_weights_per_byte exceeds 1-byte capacity (256); max is 5")
+    if model_params_billions <= 0.0 or unquantized_overhead_mb < 0.0:
+        raise ValueError("model_params_billions must be positive and overhead non-negative")
+
+    abs_w = np.abs(arr)
+    absmean = float(np.mean(abs_w))
+    threshold = threshold_ratio * absmean
+
+    q_ternary = np.zeros(arr.shape, dtype=np.int8)
+    pos_mask = arr > threshold
+    neg_mask = arr < -threshold
+    q_ternary[pos_mask] = 1
+    q_ternary[neg_mask] = -1
+
+    nz_mask = q_ternary != 0
+    alpha = float(np.mean(abs_w[nz_mask])) if np.any(nz_mask) else 0.0
+    dequant = q_ternary.astype(np.float64) * alpha
+
+    mse = float(np.mean((arr - dequant) ** 2))
+    sqnr = compute_sqnr_db(arr, dequant)
+
+    entropy_bits = math.log2(3.0)
+    packed_bits = 8.0 / float(packed_weights_per_byte)
+    packing_efficiency_pct = 100.0 * entropy_bits / packed_bits
+
+    raw_bytes_for_tensor = int(math.ceil(arr.size / float(packed_weights_per_byte)))
+    fp16_bytes_for_tensor = int(arr.size * 2)
+    packed_weights_mb = (model_params_billions * 1e9 / float(packed_weights_per_byte)) / 1e6
+    packed_weights_mib = (model_params_billions * 1e9 / float(packed_weights_per_byte)) / (1024.0 ** 2)
+    estimated_total_model_mb = packed_weights_mb + unquantized_overhead_mb
+
+    return {
+        "q_ternary": q_ternary,
+        "dequant": dequant,
+        "scale_alpha": alpha,
+        "threshold": threshold,
+        "mse": mse,
+        "sqnr_db": sqnr,
+        "zero_sparsity": float(np.mean(q_ternary == 0)),
+        "pos_fraction": float(np.mean(pos_mask)),
+        "neg_fraction": float(np.mean(neg_mask)),
+        "theoretical_bits_per_weight": entropy_bits,
+        "packed_bits_per_weight": packed_bits,
+        "packed_weights_per_byte": packed_weights_per_byte,
+        "states_per_byte": int(3 ** packed_weights_per_byte),
+        "packing_efficiency_pct": packing_efficiency_pct,
+        "fp16_compression_ratio": 16.0 / packed_bits,
+        "tensor_packed_bytes": raw_bytes_for_tensor,
+        "tensor_fp16_bytes": fp16_bytes_for_tensor,
+        "model_params_billions": float(model_params_billions),
+        "packed_weights_mb": packed_weights_mb,
+        "packed_weights_mib": packed_weights_mib,
+        "estimated_total_model_mb": estimated_total_model_mb,
+    }
+
+
 # ---------------------------------------------------------------------------
 # 2. Second-Order Hessian Sensitivity & Optimal Mixed-Precision Allocation
 # ---------------------------------------------------------------------------

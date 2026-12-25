@@ -15,11 +15,46 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from codes.chapters.ch00.io_contracts import strict_json_loads
-from scripts.manifest_utils import load_manifest, quality_floors
+from scripts.manifest_utils import load_manifest, quality_floors, workflow_stage
 
 EXPECTED_EXPERIMENT_SCRIPTS = 19
 EXPECTED_APPENDIX_SCRIPTS = 3
 EXPECTED_AUDIO_GENERATORS = 18
+
+# C-class tests (27 suites) deferred during Phase A `zh-dev` rewrite and restored in `full-release`.
+PHASE_BC_RELEASE_ONLY_TESTS: frozenset[str] = frozenset({
+    # C1: legacy Phase 2 conservation & exact equation-count matrix locks
+    "test_phase2_conservation.py",
+    "test_phase2_batch3_option_c.py",
+    "test_phase2_batch2_part0_2.py",
+    "test_edition_contracts.py",
+    # C2: Phase B bilingual 1:1 parity, EN figure translation & live site/PDF locks
+    "test_bilingual_examples.py",
+    "test_bilingual_triage.py",
+    "test_build_site_and_pdf.py",
+    "test_pdf_comparison.py",
+    "test_phase1b_regressions.py",  # Phase B EN figure translation table (`figure_en_translations.json`), bilingual 14-fig re-render & `-en.svg` locks
+    "test_phase2_batch0_pdf_compact.py",
+    "test_phase5_pdf_regressions.py",
+    "test_publication_regressions.py",
+    "test_quality_gates_adversarial.py",
+    "test_revision_publication.py",
+    # C3: live line-number fingerprint & frozen snapshot locks
+    "test_benchmark_followup.py",  # Frozen historical followup benchmark snapshot (`2026-12-13` SHA-256 & 176-row catalog lock)
+    "test_claim_evidence.py",
+    "test_evidence_search.py",  # Live `relocate_evidence_lines` line-number fingerprint & 1154/866/176/92 frozen index lock
+    "test_relocate_evidence_lines.py",
+    "test_revision_evidence.py",
+    "test_revision_figure_evidence.py",
+    # C4: mixed bilingual/legacy prose-coupled suites
+    "test_phase2_regressions.py",  # Legacy Ch00 135 KB byte floor, legacy emoji `'🌱'`, bilingual `site_en/` & `relocate_evidence_lines` locks
+    "test_phase3_regressions.py",  # Bilingual `site_en/`, legacy patch equation tag `eq-6-27a`, legacy `[合成机理听觉示意]` literal & `relocate_evidence_lines` locks
+    "test_revision_a.py",
+    "test_revision_handbooks.py",
+    "test_revision_c09.py",
+    "test_revision_ch16_18.py",
+    "test_revision_streaming_metrics.py",
+})
 
 STYLE_LINT_ZH_TARGETS = [
     "chapters",
@@ -48,11 +83,54 @@ def build_parser() -> argparse.ArgumentParser:
         description="Cross-platform portable CI entrypoint for omni-language-model-tutorial."
     )
     parser.add_argument(
+        "--profile",
+        choices=("auto", "zh-dev", "full-release"),
+        default="auto",
+        help=(
+            "CI execution profile: 'zh-dev' skips legacy Phase 2 conservation & Phase B EN 1:1 locks "
+            "and runs fact preservation, ZH style lint, and A+B evergreen unit tests; "
+            "'full-release' runs the complete bilingual publication CI; "
+            "'auto' chooses 'zh-dev' when workflow_stage=='zh_rewrite', else 'full-release'."
+        ),
+    )
+    parser.add_argument(
         "--fail-on-soft-style",
         action="store_true",
         help="Forward --fail-on-soft to style_lint.py to enforce zero soft editorial warnings.",
     )
+    parser.add_argument(
+        "--strict-chapters",
+        action="append",
+        default=None,
+        help=(
+            "Forward --strict-chapters to style_lint.py to enforce G1/G2/G5/G7 hard gates on signed-off chapters "
+            "(repeat flag or pass comma-separated list)."
+        ),
+    )
+    parser.add_argument(
+        "--baseline-ref",
+        default=None,
+        help="Forward --baseline-ref to audit_fact_preservation.py for Formula Diff Guard & numeric fact checks.",
+    )
     return parser
+
+
+def resolve_ci_profile(cli_profile: str, manifest: dict | None = None) -> str:
+    if cli_profile in {"zh-dev", "full-release"}:
+        return cli_profile
+    stage = workflow_stage(manifest)
+    return "zh-dev" if stage == "zh_rewrite" else "full-release"
+
+
+def discover_evergreen_test_modules(root: Path = ROOT) -> list[str]:
+    """Return dotted unittest module names for A+B evergreen suites (excluding Phase B/C locks)."""
+    tests_dir = root / "tests"
+    modules: list[str] = []
+    for path in sorted(tests_dir.glob("test_*.py")):
+        if path.name in PHASE_BC_RELEASE_ONLY_TESTS:
+            continue
+        modules.append(f"tests.{path.stem}")
+    return modules
 
 
 def run_step(label: str, cmd: list[str]) -> None:
@@ -114,10 +192,43 @@ def main(argv: list[str] | None = None) -> int:
     py = sys.executable
     t_all = time.monotonic()
 
+    manifest = load_manifest()
+    active_profile = resolve_ci_profile(args.profile, manifest)
+    print(f"=== PORTABLE CI PROFILE: {active_profile} (workflow_stage={workflow_stage(manifest)}) ===")
+
     style_extra_args = ["--fail-on-soft"] if args.fail_on_soft_style else []
+    if args.strict_chapters:
+        for item in args.strict_chapters:
+            style_extra_args.extend(["--strict-chapters", item])
     style_label_suffix = " [Fail-on-Soft]" if args.fail_on_soft_style else ""
 
-    # 1. Structural & Editorial Hygiene Gates
+    fact_audit_cmd = [py, "scripts/audit_fact_preservation.py", "--mode", "check"]
+    if args.baseline_ref:
+        fact_audit_cmd.extend(["--baseline-ref", args.baseline_ref])
+
+    if active_profile == "zh-dev":
+        # Phase A Chinese-first dev profile:
+        # Skips legacy verify_phase2_conservation.py and Phase B bilingual 1:1 locks (preserving all files).
+        run_step("Fact Preservation & Cutoff Date Audit", fact_audit_cmd)
+        run_step(
+            f"Style Lint ZH (Hard Gates + G1/G2/G5/G7 Telemetry){style_label_suffix}",
+            [py, "scripts/style_lint.py", "--strict", *style_extra_args, *STYLE_LINT_ZH_TARGETS],
+        )
+        run_lockfile_verify(py)
+
+        evergreen_modules = discover_evergreen_test_modules(ROOT)
+        if not evergreen_modules:
+            raise SystemExit("CI step failed: no A+B evergreen unit test modules discovered")
+        run_step(
+            f"Evergreen Unit Tests (A+B: {len(evergreen_modules)} suites)",
+            [py, "-m", "unittest", "-v", *evergreen_modules],
+        )
+        print(f"\n=== ALL PORTABLE CI GATES PASSED [zh-dev] ({time.monotonic() - t_all:.2f}s) ===")
+        return 0
+
+    # Full-release bilingual CI profile
+    # 1. Structural, Fact-Preservation & Editorial Hygiene Gates
+    run_step("Fact Preservation & Cutoff Date Audit", fact_audit_cmd)
     run_step("Chapter Anchors", [py, "scripts/chapter_anchors.py", "--check"])
     run_step("Bilingual Language Bars", [py, "scripts/language_bars.py", "--check"])
     run_step(

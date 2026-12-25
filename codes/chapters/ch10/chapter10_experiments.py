@@ -996,8 +996,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
 def _build_cli() -> ChapterCLI:
     return ChapterCLI(
         chapter_id="ch10",
-        title_zh="第 10 章 · 多模态指令微调、离线偏好对齐与音频强化学习",
-        title_en="Chapter 10: Multimodal SFT, Preference Alignment & Audio RL",
+        title_zh="第 12–13 章 · 多模态指令微调、离线偏好优化与在线音频强化学习",
+        title_en="Chapters 12–13: Multimodal SFT, Offline Preference & Online Audio RL",
         specs=_EXERCISE_SPECS,
     )
 

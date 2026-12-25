@@ -15,20 +15,20 @@
 - [录音清单](../assets/audio/real_voice/MANIFEST.json)另列 9 段 LibriVox 真人朗读。单段独立截取并调过电平。请按录音与原件的关系核对来源，不用不同切片的响度推断模型优劣。
 - [手册 05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md) 的 16 段准入计划单列，不计入这 121 段现有文件。
 
-这 121 段文件均为 16 kHz、16 位 PCM。第 11 章的两个声道依次为用户和系统，第 15 章依次为左耳和右耳。校验包括整文件 SHA-256、帧数、时长、采样格式、分声道峰值与均方根。电平按 32768 为满幅换算。第 0 章的清单保留两位小数，允许 0.006 dB 的舍入及量化误差，其余章允许 0.002 dB。PCM 摘要另列，可发现文件头不同但样本一致的情形。
+这 121 段文件均为 16 kHz、16 位 PCM。正文第 9 章（底层兼容目录 `ch11`）的两个声道依次为用户和系统，正文第 18 章（底层兼容目录 `ch15`）依次为左耳和右耳。校验包括整文件 SHA-256、帧数、时长、采样格式、分声道峰值与均方根。电平按 32768 为满幅换算。第 0 章（`ch00`）的清单保留两位小数，允许 0.006 dB 的舍入及量化误差，其余章允许 0.002 dB。PCM 摘要另列，可发现文件头不同但样本一致的情形。
 
 ### 从导出样本做反例检查
 
 | 问题 | 不播放也能检查的线索 | 失效边界 |
 |---|---|---|
-| 第 3 章分块接缝 | 硬切示例在第 7680 帧（从 0 起算的 0.48 s）出现最大相邻差约 1.058，重叠相加示例的最大差约 0.123。两者均按满幅换算。 | 一次由负到正的跳变可超过 1。强瞬态也有大差分。 |
-| 第 9 章停顿与削波 | 对从起点无重叠切分的完整 20 ms 块，记录 RMS 不超过 −50 dBFS 的块数。自然韵律片段有 22/128 块，单调片段有 23/128 块。另计触及 PCM 上下限的样本。 | 停顿块数接近也可能听起来很不同。导出前削波后再整体衰减，最终 PCM 可完全不触及满幅。 |
-| 第 12 章高频擦音 | 全段不加窗，按单边频谱能量计算高于 4 kHz 的比例，直流和奈奎斯特项只计一次。宽带示例约 18.39%，窄带 HFP 与 PSTN 示例均低于 0.001%。 | 高频还包括噪声。无能量或奈奎斯特频率不超过 4 kHz 时返回空值。 |
-| 第 19 章四声 | 四个音节从 0.08、0.72、1.36、2.00 s 起，各取相对 90、150、220、270、330、410 ms 处的 40 ms 去均值波形。原片第二声约从 182 Hz 升至 225 Hz，第四声约从 213 Hz 降至 148 Hz。压平版均约 193 Hz。 | 只在上述合成元音中查找 40～179 样本延迟的自相关峰。最强峰至少达到零延迟值的一半，取达到最强峰 90% 的首峰。整点延迟估算有误差，不能据此标注任意真人语音。 |
+| 第 3 章（`ch03`）分块接缝 | 硬切示例在第 7680 帧（从 0 起算的 0.48 s）出现最大相邻差约 1.058，重叠相加示例的最大差约 0.123。两者均按满幅换算。 | 一次由负到正的跳变可超过 1。强瞬态也有大差分。 |
+| 第 11 章（底层目录 `ch09`）停顿与削波 | 对从起点无重叠切分的完整 20 ms 块，记录 RMS 不超过 −50 dBFS 的块数。自然韵律片段有 22/128 块，单调片段有 23/128 块。另计触及 PCM 上下限的样本。 | 停顿块数接近也可能听起来很不同。导出前削波后再整体衰减，最终 PCM 可完全不触及满幅。 |
+| 第 10 章（底层目录 `ch12`）高频擦音 | 全段不加窗，按单边频谱能量计算高于 4 kHz 的比例，直流和奈奎斯特项只计一次。宽带示例约 18.39%，窄带 HFP 与 PSTN 示例均低于 0.001%。 | 高频还包括噪声。无能量或奈奎斯特频率不超过 4 kHz 时返回空值。 |
+| 第 20 章（底层目录 `ch19`；声调原理见第 3 章 §3.3.4）四声 | 四个音节从 0.08、0.72、1.36、2.00 s 起，各取相对 90、150、220、270、330、410 ms 处的 40 ms 去均值波形。原片第二声约从 182 Hz 升至 225 Hz，第四声约从 213 Hz 降至 148 Hz。压平版均约 193 Hz。 | 只在上述合成元音中查找 40～179 样本延迟的自相关峰。最强峰至少达到零延迟值的一半，取达到最强峰 90% 的首峰。整点延迟估算有误差，不能据此标注任意真人语音。 |
 
 ### 双语导览与参数化改参试听（不覆盖 112 段规范 WAV）
 
-18 套音频生成器全部支持 `--guide --lang {zh,en}` 双语导览（`--lang en` 输出 0 残留中文字符）。其中 `ch00`、`ch03`、`ch05`、`ch12`、`ch13`、`ch15` 6 套生成器额外支持 `--custom-*` 改参试听：向 `/tmp/omni_custom_audio/<ch>`（须为独立目录，禁止指向仓库规范 `audio/` 目录）导出同组共享 `export_gain` 的基线/改参 A/B 对比 16 kHz PCM16 WAV、含 `sha256` 与 `bytes` 的 `MANIFEST.json`（不包含任何捏造的感知 `mos` 字段）以及零外链、禁用 `autoplay` 且附 `.vol-warn` 音量提示的离线 `index.html` 播放器。越界参数或覆盖规范目录的请求均以返回码 `2` 拒绝。
+18 套音频生成器全部支持 `--guide --lang {zh,en}` 双语导览（`--lang en` 输出 0 残留中文字符）。其中 6 套生成器（底层兼容包名 → 对应现行正文：`ch00` 第 0 章、`ch03` 第 3 章、`ch05` 第 4 章、`ch12` 第 10 章、`ch13` 第 14 章、`ch15` 第 18 章）额外支持 `--custom-*` 改参试听：向 `/tmp/omni_custom_audio/<ch>`（须为独立目录，禁止指向仓库规范 `audio/` 目录）导出同组共享 `export_gain` 的基线/改参 A/B 对比 16 kHz PCM16 WAV、含 `sha256` 与 `bytes` 的 `MANIFEST.json`（不包含任何捏造的感知 `mos` 字段）以及零外链、禁用 `autoplay` 且附 `.vol-warn` 音量提示的离线 `index.html` 播放器。越界参数或覆盖规范目录的请求均以返回码 `2` 拒绝。
 
 ## 复核真人切片来源
 
@@ -52,7 +52,7 @@
 
 ## 离线配对练习
 
-每个面板只评一种干预。可选 `plc`（第 12 章同一丢包模式下的补零与线性修复）、`rvq`（第 3 章 Q=1 与 Q=4）或 `tone`（第 19 章声调压平与原始轮廓）。括号内依次是基线与候选。脚本仅复制选定的合成 WAV，原样保留共享增益，按匿名编号与播放顺序命名。不会播放、录音或联网。
+每个面板只评一种干预。可选 `plc`（正文第 10 章 / 底层目录 `ch12` 同一丢包模式下的补零与线性修复）、`rvq`（第 3 章 `ch03` Q=1 与 Q=4）或 `tone`（正文第 20 章 / 底层目录 `ch19` 声调压平与原始轮廓，声调原理亦见第 3 章 §3.3.4）。括号内依次是基线与候选。脚本仅复制选定的合成 WAV，原样保留共享增益，按匿名编号与播放顺序命名。不会播放、录音或联网。
 
 1. 先用 `rehearsal` 演练。选择已有父目录下的新目录，避免把评分放进仓库。下例假设仓库上一级目录可写。
 
@@ -96,7 +96,7 @@ Run `.venv/bin/python scripts/audit_audio_inventory.py` (or `--json`) from the r
 
 The repository ships **121 files** (16 kHz, 16-bit PCM): 112 synthetic WAVs across 18 chapter manifests (36 shared-gain groups; check pre-export scaling via `--check` and `--guide`) plus 9 individually leveled LibriVox clips (`assets/audio/real_voice/MANIFEST.json`, Public Domain Mark 1.0). The 16 planned anchors in [HB-05](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md) are listed separately.
 
-Without listening, the audit checks four PCM cues: Ch 3 splice jump (`1.058` hard cut vs `0.123` OLA at frame 7680), Ch 9 low-RMS blocks (`22/128` vs `23/128`) and clipping, Ch 12 `>4 kHz` fricative share (`18.39%` wideband vs `<0.001%` HFP/PSTN), and Ch 19 tones (Tone 2 `182–225 Hz`, Tone 4 `213–148 Hz`, flat `~193 Hz`).
+Without listening, the audit checks four PCM cues (showing current textbook chapter numbers alongside legacy physical code packages): Ch 3 (`ch03`) splice jump (`1.058` hard cut vs `0.123` OLA at frame 7680), Ch 11 (`ch09`) low-RMS blocks (`22/128` vs `23/128`) and clipping, Ch 10 (`ch12`) `>4 kHz` fricative share (`18.39%` wideband vs `<0.001%` HFP/PSTN), and Ch 20 (`ch19`, linked to Ch 3 §3.3.4) tones (Tone 2 `182–225 Hz`, Tone 4 `213–148 Hz`, flat `~193 Hz`).
 
 Real-voice provenance was verified on `2026-12-13` against Internet Archive `sestinas_1808_librivox` (3 source MP3s with locked SHA-256). With FFmpeg installed, `--source-dir ../sestinas --json` checks all nine 2.4 s windows (at 20, 50, and 80 s), giving zero-lag Pearson correlations between `0.999875` and `0.999987`.
 
@@ -104,4 +104,4 @@ For offline paired listening, `scripts/listening_panel.py` prepares anonymized A
 
 Real-listener sessions require `--mode panel`, documented informed consent, withdrawal and deletion procedures, and `--consent-confirmed` during analysis (10,000-resample listener-level bootstrap 95% CI). **No live human listening scores or preference rankings are recorded here yet**; never relabel rehearsal data as human results.
 
-All 18 audio suites support bilingual `--guide --lang {zh,en}` walkthroughs (`--lang en` emits 0 CJK characters). Six suites (`ch00`, `ch03`, `ch05`, `ch12`, `ch13`, `ch15`) also expose `--custom-*` flags to export shared-gain baseline/tweaked A/B 16 kHz PCM16 WAVs, a verified `MANIFEST.json` (`sha256` and `bytes`, zero fabricated `mos` keys), and an offline zero-CDN `index.html` player (no `autoplay`, visible `.vol-warn` notice) to `/tmp/omni_custom_audio/<ch>`. Out-of-range parameters or targeting canonical `audio/` directories exit with code `2`.
+All 18 audio suites support bilingual `--guide --lang {zh,en}` walkthroughs (`--lang en` emits 0 CJK characters). Six suites (legacy code packages → current chapters: `ch00` Ch 0, `ch03` Ch 3, `ch05` Ch 4, `ch12` Ch 10, `ch13` Ch 14, `ch15` Ch 18) also expose `--custom-*` flags to export shared-gain baseline/tweaked A/B 16 kHz PCM16 WAVs, a verified `MANIFEST.json` (`sha256` and `bytes`, zero fabricated `mos` keys), and an offline zero-CDN `index.html` player (no `autoplay`, visible `.vol-warn` notice) to `/tmp/omni_custom_audio/<ch>`. Out-of-range parameters or targeting canonical `audio/` directories exit with code `2`.

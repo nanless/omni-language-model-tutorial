@@ -738,14 +738,14 @@ def generate_custom_plc_audio(
 
 
 def format_listening_guide(lang: str = "zh") -> str:
-    """Return structured blind-listening guide & timestamps for all 6 Chapter 12 WAVs."""
+    """Return structured blind-listening guide & timestamps for all 6 Chapter 10 (package ch12) WAVs."""
     if lang not in ("zh", "en"):
         raise ValueError(f"Unsupported lang: {lang!r}")
     lost, changed, all_edges, visible = _loss_guide_metrics()
     if lang == "en":
         return "\n".join(
             [
-                "=== Chapter 12 Blind-Listening Guide (Mono 16 kHz, 2.56 s, shared explicit export gain) ===",
+                "=== Chapter 10 Blind-Listening Guide (Mono 16 kHz, 2.56 s, shared explicit export gain) ===",
                 "  Tip: Use closed-back headphones at fixed volume; all 6 files share one gain so loudness differences reflect real signal physics.",
                 "",
                 "[Group 1: Clean 16 kHz Wideband Reference & 4.4-6.8 kHz Fricative Onsets]",
@@ -759,26 +759,26 @@ def format_listening_guide(lang: str = "zh") -> str:
                 f"  2. Switch to ch12_loss5_linear_plc.wav. The mask selects {lost} frames, including {lost-changed} silent ones. "
                 f"Zero-fill changes {changed} PCM frames. Boundary click MSE drops {all_edges[1]:.2f}% on all {all_edges[0]} edges "
                 f"and {visible[1]:.2f}% on the {visible[0]} edges of changed frames.",
-                "  3. Notice this requires zero lookahead beyond the past 20 ms frame (Ch. 12 §12.2.4, Eq. 12-8, E12-05).",
+                "  3. Notice this requires zero lookahead beyond the past 20 ms frame (Ch. 10 §10.2.4, Eq. 10-8, E10-05).",
                 "",
                 "[Group 3: Narrowband Fricative Destruction -- Bluetooth HFP CVSD vs. PSTN G.711 mu-law]",
                 "  Files: ch12_clean_16k_wideband.wav -> ch12_bluetooth_hfp_cvsd_8k.wav -> ch12_pstn_g711_mulaw_3k4.wav",
                 "  1. Compare each syllable's first 95 ms (0.08, 0.56, 1.06, 1.56, 2.06 s) against the clean reference: the 300-3400 Hz brick-wall wipes out ~100% of 4.4-6.8 kHz fricative energy.",
                 "  2. Between the two narrowband codecs, ch12_bluetooth_hfp_cvsd_8k.wav sounds fuzzier and grittier due to CVSD slope-overload & granular noise, whereas ch12_pstn_g711_mulaw_3k4.wav is cleaner on low-level vowels thanks to ITU-T mu-law logarithmic companding (+17.5 dB soft-level SQNR advantage).",
-                "  3. This explains why ASR/S2S models mishear 'six/fix' or 'fifty/sixty' over PSTN and Bluetooth HFP hands-free headsets (Ch. 12 §12.2.4 & §12.3.3, Eq. 12-9, E12-06/E12-07).",
+                "  3. This explains why ASR/S2S models mishear 'six/fix' or 'fifty/sixty' over PSTN and Bluetooth HFP hands-free headsets (Ch. 10 §10.2.4 & §10.3.3, Eq. 10-9, E10-06/E10-07).",
                 "",
                 "[Group 4: Chromium Bug 687574 Unreferenced WebAudio AEC Echo Bleed]",
                 "  File: ch12_aec_echo_bleed.wav",
                 "  1. From 0.10-1.92 s, a higher-pitched far-end agent voice (225 Hz) bleeds straight into the microphone capture at a 24 ms room delay because WebAudio output bypassed WebRTC AEC3.",
                 "  2. At 1.56-2.46 s, the lower-pitched near-end user (132 Hz) barges in over the tail of the agent echo, creating double-talk between 1.56 s and 1.94 s.",
-                "  3. Before 1.56 s, the near-end user is completely silent -- yet a naive energy VAD fires false self-barge-ins on the leaked agent TTS (Ch. 12 §12.3.3, Eq. 12-12, E12-08).",
+                "  3. Before 1.56 s, the near-end user is completely silent -- yet a naive energy VAD fires false self-barge-ins on the leaked agent TTS (Ch. 10 §10.3.3, Eq. 10-12, E10-08).",
                 "",
                 "Self-check: Can you hear the 95 ms sibilant hiss disappear completely in Group 3, and tell the exact second when the near-end user enters over the leaked far-end voice in Group 4?",
             ]
         )
     return "\n".join(
         [
-            "=== 第 12 章盲听指南（单声道 16 kHz，2.56 s，共享显式导出增益）===",
+            "=== 第 10 章盲听指南（单声道 16 kHz，2.56 s，共享显式导出增益）===",
             "  提示：请佩戴封闭式耳机并固定音量；全部 6 条文件共享同一增益，响度差异反映真实信号物理特性。",
             "",
             "[Group 1：16 kHz 宽带干净参考与 4.4-6.8 kHz 擦音起音]",
@@ -792,19 +792,19 @@ def format_listening_guide(lang: str = "zh") -> str:
             f"  2. 切换至 ch12_loss5_linear_plc.wav。掩码共选中 {lost} 帧，其中 {lost-changed} 帧原本为静音。"
             f"补零实际改动了 {changed} 个 PCM 帧。边界爆音 MSE 在全部 {all_edges[0]} 条边界上降低 {all_edges[1]:.2f}%，"
             f"在发生改动的 {visible[0]} 条边界上降低 {visible[1]:.2f}%。",
-            "  3. 该修复仅需上一个 20 ms 帧，零前瞻延迟（第 12 章 §12.2.4，式 12-8，E12-05）。",
+            "  3. 该修复仅需上一个 20 ms 帧，零前瞻延迟（第 10 章 §10.2.4，式 10-8，E10-05）。",
             "",
             "[Group 3：窄带擦音毁灭 -- 蓝牙 HFP CVSD 对比 PSTN G.711 mu-law]",
             "  文件：ch12_clean_16k_wideband.wav -> ch12_bluetooth_hfp_cvsd_8k.wav -> ch12_pstn_g711_mulaw_3k4.wav",
             "  1. 将每个音节前 95 ms（0.08、0.56、1.06、1.56、2.06 s）与干净参考对比：300-3400 Hz 砖墙滤波抹除了约 100% 的 4.4-6.8 kHz 擦音能量。",
             "  2. 两种窄带编解码中，ch12_bluetooth_hfp_cvsd_8k.wav 因 CVSD 斜率过载与颗粒噪声更粗糙，而 ch12_pstn_g711_mulaw_3k4.wav 凭借 ITU-T mu-law 对数压扩在弱音段更清晰（+17.5 dB 弱电平 SQNR 优势）。",
-            "  3. 这解释了为何 ASR/S2S 在 PSTN 与蓝牙免提耳机上容易混淆 'six/fix' 或 'fifty/sixty'（第 12 章 §12.2.4 与 §12.3.3，式 12-9，E12-06/E12-07）。",
+            "  3. 这解释了为何 ASR/S2S 在 PSTN 与蓝牙免提耳机上容易混淆 'six/fix' 或 'fifty/sixty'（第 10 章 §10.2.4 与 §10.3.3，式 10-9，E10-06/E10-07）。",
             "",
             "[Group 4：Chromium Bug 687574 未引用 WebAudio AEC 回声泄露]",
             "  文件：ch12_aec_echo_bleed.wav",
             "  1. 在 0.10-1.92 s 内，高音调远端代理语音（225 Hz）因 WebAudio 输出绕过 WebRTC AEC3 而以 24 ms 房间延迟直接泄露进麦克风。",
             "  2. 在 1.56-2.46 s 内，低音调近端用户（132 Hz）在远端回声尾段打断切入，在 1.56-1.94 s 形成双讲。",
-            "  3. 1.56 s 之前近端用户完全静音，但朴素能量 VAD 会对泄露的代理 TTS 误触发自打断（第 12 章 §12.3.3，式 12-12，E12-08）。",
+            "  3. 1.56 s 之前近端用户完全静音，但朴素能量 VAD 会对泄露的代理 TTS 误触发自打断（第 10 章 §10.3.3，式 10-12，E10-08）。",
             "",
             "自检：你能否听出 Group 3 中 95 ms 擦音嘶嘶声完全消失，并在 Group 4 中准确指出近端用户切入的时刻？",
         ]

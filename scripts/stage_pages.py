@@ -110,10 +110,16 @@ def guide_links(html: str) -> str:
 
 def rewrite_guide_body(body: str) -> str:
     """Rewrite relative chapter/handbook links and inject the English anchor in rendered guides."""
+    body = re.sub(r'href="\.\./chapters/00_overview\.md(?=["#])', 'href="../site/index.html', body)
     body = re.sub(r'href="\.\./chapters/([^"#]+)\.md', r'href="../site/\1.html', body)
+    body = re.sub(r'href="\.\./codes/chapters/ch00/research/README\.md(?=["#])',
+                  'href="../site/research/index.html', body)
     body = re.sub(r'href="\.\./codes/chapters/ch00/research/([^"#]+)\.md',
                   r'href="../site/research/\1.html', body)
+    body = re.sub(r'href="\.\./chapters_en/00_overview\.md(?=["#])', 'href="../site_en/index.html', body)
     body = re.sub(r'href="\.\./chapters_en/([^"#]+)\.md', r'href="../site_en/\1.html', body)
+    body = re.sub(r'href="\.\./codes/chapters/ch00/research_en/README\.md(?=["#])',
+                  'href="../site_en/research/index.html', body)
     body = re.sub(r'href="\.\./codes/chapters/ch00/research_en/([^"#]+)\.md',
                   r'href="../site_en/research/\1.html', body)
     return body.replace("<h2>English</h2>", '<h2 id="english">English</h2>')

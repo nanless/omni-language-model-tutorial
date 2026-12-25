@@ -1,4 +1,4 @@
-"""Student TODO stubs for Chapter 9 hands-on micro-labs (E09-02, E09-03, E09-06).
+"""Student TODO stubs for Chapter 11 hands-on micro-labs (package ch09; E11-02, E11-03, E11-06).
 
 Rules:
 - Each ``todo_*`` function raises ``StudentTodoError`` by default.
@@ -75,13 +75,13 @@ def todo_e09_02_emilia_funnel(
         ``final_precision`` (float), ``final_recall`` (float), ``final_f1`` (float).
     """
     raise StudentTodoError(
-        "E09-02",
+        "E11-02",
         equation=(
-            "Eq. (9-3): Emilia S1-S6 multiplicative cleaning funnel "
+            "Eq. (11-3), Eq. (11-4): Emilia S1-S6 multiplicative cleaning funnel "
             "(conditional stage pass ratios and total hour survival)"
         ),
         hint_zh=(
-            "参照正文式 (9-3) 按顺序累计施加 S1-S6 门控（每级仅在上一级保留的片段上继续筛选）："
+            "参照正文式 (11-3) 按顺序累计施加 S1-S6 门控（每级仅在上一级保留的片段上继续筛选）："
             "S1 clipping_pct 严格小于阈值；S2 sep_snr_db 不低于阈值；S3 diar_overlap 不高于阈值；"
             "S4 duration_s 位于闭区间 [min_dur_s, max_dur_s]；S5 sep_dnsmos 与 sep_snr_db 同时不低于各自阈值；"
             "S6 wer 不高于阈值。"
@@ -91,7 +91,7 @@ def todo_e09_02_emilia_funnel(
             "请勿在本函数内对输出做四舍五入，由调用方统一格式化。"
         ),
         hint_en=(
-            "Follow Eq. (9-3) to apply S1-S6 gates cumulatively (each stage filters only clips surviving "
+            "Follow Eq. (11-3) to apply S1-S6 gates cumulatively (each stage filters only clips surviving "
             "the prior stage): S1 strict `<` on clipping_pct; S2 `>=` on sep_snr_db; S3 `<=` on diar_overlap; "
             "S4 inclusive [min_dur_s, max_dur_s] on duration_s; S5 `>=` on both sep_dnsmos and sep_snr_db; "
             "S6 `<=` on wer. Zero-denominator guards: set conditional stage pass ratio to 1.0 if prior-stage "
@@ -138,9 +138,9 @@ def todo_e09_03_minhash_lsh(
         with keys ``s_star``, ``p_hit_s085``, ``p_hit_s080``, ``p_hit_s075``, ``p_hit_s030``).
     """
     raise StudentTodoError(
-        "E09-03",
+        "E11-03",
         equation=(
-            "Eq. (9-5): MinHash + LSH banding S-curve hit probability and inflection threshold"
+            "Eq. (11-5): MinHash + LSH banding S-curve hit probability and inflection threshold"
         ),
         hint_zh=(
             "输入 shingles_a/b/c 为已预先多项式滚动编码的 4-gram 整数集合，"
@@ -150,7 +150,7 @@ def todo_e09_03_minhash_lsh(
             "使用 int64 运算避免溢出，计算通用哈希族下的最小哈希签名，再按签名一致比例估计 Jaccard。"
             "将长度为 K 的签名按 (bands, rows) 分带，统计所有行完全相同的带数作为 matched_bands_*，"
             "只要至少存在一个完全匹配的带即判定发生 LSH 碰撞。"
-            "最后按正文式 (9-5) 在 (bands, rows) 参数下计算理论拐点 s_star 与 "
+            "最后按正文式 (11-5) 在 (bands, rows) 参数下计算理论拐点 s_star 与 "
             "s in {0.30, 0.75, 0.80, 0.85} 处的碰撞概率，填入 config_a 字典。"
         ),
         hint_en=(
@@ -161,7 +161,7 @@ def todo_e09_03_minhash_lsh(
             "signature without overflow, and estimate Jaccard from the fraction of matching signature rows. "
             "Partition each signature into `bands` bands of `rows` rows, count bands with exact equality "
             "across all rows, and mark an LSH collision iff at least one band matches. Finally, evaluate "
-            "the Eq. (9-5) inflection threshold s_star and hit probabilities at s in {0.30, 0.75, 0.80, 0.85} "
+            "the Eq. (11-5) inflection threshold s_star and hit probabilities at s in {0.30, 0.75, 0.80, 0.85} "
             "for config_a. Do not round inside this function."
         ),
         expected_contract=(
@@ -199,28 +199,28 @@ def todo_e09_06_collapse_evolution(
         ``n_generations + 1``)).
     """
     raise StudentTodoError(
-        "E09-06",
+        "E11-06",
         equation=(
-            "Eq. (9-7): Recursive synthetic model collapse variance recurrence and stationary fixed point"
+            "Eq. (11-7): Recursive synthetic model collapse variance recurrence and stationary fixed point"
         ),
         hint_zh=(
-            "参照正文式 (9-7) 建立有效衰减系数 alpha：当 n_eff 为 None 时不计有限样本收缩损失，"
+            "参照正文式 (11-7) 建立有效衰减系数 alpha：当 n_eff 为 None 时不计有限样本收缩损失，"
             "否则纳入有限样本修正项。对 rho_reals 中的每个真人锚定比例 rho，"
             "在 trajectories 字典下使用动态键 f'rho_{rho:.2f}' 保存结果："
             "从 Gen 0 的初始方差出发递推至 Gen n_generations（共 n_generations + 1 个值），"
             "同时计算理论稳态不动点 sigma_inf_sq、末代方差 gen10_var（索引为 n_generations）、"
-            "末代与稳态的非负绝对差距 gap_at_gen10，以及递推序列与式 (9-7) 闭式几何衰减通解之间的"
+            "末代与稳态的非负绝对差距 gap_at_gen10，以及递推序列与式 (11-7) 闭式几何衰减通解之间的"
             "最大绝对误差 closed_form_max_err。请勿在本函数内对数值做四舍五入。"
         ),
         hint_en=(
-            "Follow Eq. (9-7) for the effective retention factor alpha: omit the finite-sample shrinkage "
+            "Follow Eq. (11-7) for the effective retention factor alpha: omit the finite-sample shrinkage "
             "factor when `n_eff` is None, and include it otherwise. For each real-data anchoring ratio "
             "`rho` in `rho_reals`, store results in `trajectories` under the dynamic key f'rho_{rho:.2f}': "
             "iterate the variance recurrence from Gen 0 through Gen `n_generations` (length `n_generations + 1`), "
             "compute the stationary fixed point `sigma_inf_sq`, final-generation variance `gen10_var` "
             "(at index `n_generations`), non-negative gap `gap_at_gen10` to the fixed point, and "
             "`closed_form_max_err` (max absolute discrepancy across all generations between the iterative "
-            "trajectory and the Eq. (9-7) closed-form solution). Do not round inside this function."
+            "trajectory and the Eq. (11-7) closed-form solution). Do not round inside this function."
         ),
         expected_contract=(
             "dict with keys: alpha (float), trajectories (dict keyed dynamically by f'rho_{r:.2f}', "

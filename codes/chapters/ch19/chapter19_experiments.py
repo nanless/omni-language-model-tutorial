@@ -456,8 +456,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
 def _build_cli() -> ChapterCLI:
     return ChapterCLI(
         chapter_id="ch19",
-        title_zh="第 19 章 · 无障碍临床、脑机语音与非人声声学",
-        title_en="Chapter 19: Clinical, Neural BCI, Bioacoustics & Industrial Audio",
+        title_zh="第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学",
+        title_en="Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech & Scientific Acoustics",
         specs=EXERCISE_SPECS,
     )
 

@@ -1,4 +1,4 @@
-"""Chapter 15 student-facing zero-oracle-leakage micro-lab stubs (E15-07, E15-12)."""
+"""Chapter 18 student-facing zero-oracle-leakage micro-lab stubs (package ch15; E18-07, E18-12)."""
 from __future__ import annotations
 
 from typing import Any
@@ -70,19 +70,19 @@ def todo_e15_07_foa_active_intensity_doa(
           ``0..n_fft-1`` divided by ``n_fft``, NOT the symmetric ``N-1`` window
           from ``np.hanning``) and compute positive-frequency real FFT bins
           per frame along the time axis.
-        - Active intensity & energy (Eq. 15-12 to 15-15): Accumulate the real
+        - Active intensity & energy (Eq. 18-12 to 18-15): Accumulate the real
           part of the pressure-velocity cross-spectrum across all time-frequency
           bins, and define total energy density as half the sum of pressure
           energy and total Cartesian velocity energy. Derive azimuth, elevation,
-          and diffuseness from Eq. (15-15) with ``1e-18`` denominator guards.
+          and diffuseness from Eq. (18-15) with ``1e-18`` denominator guards.
         - Validity threshold: Set ``direction_valid`` to ``True`` only when the
           active intensity norm exceeds ``1e-12`` times the total energy density.
     """
     raise StudentTodoError(
-        "E15-07",
-        equation="Eq. (15-12)-(15-15)",
-        hint_zh="按 AmbiX ACN/SN3D 顺序 [W, Y, Z, X]（无额外 sqrt(3) 系数）处理 (4, N) 输入；N < n_fft 时右侧补零，仅保留完整帧。使用周期性汉宁窗（索引 0..n_fft-1 除以 n_fft，勿用对称窗 np.hanning）并逐帧取正频率 rfft。按式 (15-13)–(15-15) 累加有功声强矢量与总声能密度，用 1e-12 * E 判定 direction_valid，方位角/俯仰角保留 4 位小数，扩散度裁剪至 [0, 1] 并保留 6 位小数。",
-        hint_en="Expect (4, N) float64 input in AmbiX ACN/SN3D order [W, Y, Z, X] (no extra sqrt(3) factor). Right zero-pad when N < n_fft and keep only full frames. Apply a periodic Hann window (0..n_fft-1 divided by n_fft, NOT symmetric np.hanning) and take positive-frequency rfft bins per frame. Accumulate active intensity and total energy density per Eq. (15-13)-(15-15), gate direction_valid on intensity norm > 1e-12 * energy, round azimuth/elevation (deg) to 4 decimals, and clip diffuseness to [0, 1] rounded to 6 decimals.",
+        "E18-07",
+        equation="Eq. (18-12)-(18-15)",
+        hint_zh="按 AmbiX ACN/SN3D 顺序 [W, Y, Z, X]（无额外 sqrt(3) 系数）处理 (4, N) 输入；N < n_fft 时右侧补零，仅保留完整帧。使用周期性汉宁窗（索引 0..n_fft-1 除以 n_fft，勿用对称窗 np.hanning）并逐帧取正频率 rfft。按式 (18-13)–(18-15) 累加有功声强矢量与总声能密度，用 1e-12 * E 判定 direction_valid，方位角/俯仰角保留 4 位小数，扩散度裁剪至 [0, 1] 并保留 6 位小数。",
+        hint_en="Expect (4, N) float64 input in AmbiX ACN/SN3D order [W, Y, Z, X] (no extra sqrt(3) factor). Right zero-pad when N < n_fft and keep only full frames. Apply a periodic Hann window (0..n_fft-1 divided by n_fft, NOT symmetric np.hanning) and take positive-frequency rfft bins per frame. Accumulate active intensity and total energy density per Eq. (18-13)-(18-15), gate direction_valid on intensity norm > 1e-12 * energy, round azimuth/elevation (deg) to 4 decimals, and clip diffuseness to [0, 1] rounded to 6 decimals.",
         expected_contract="dict with keys: direction_valid (bool), intensity_vec (ndarray shape (3,), float64), unit_doa (ndarray shape (3,), float64), azimuth_deg (float, 4dp), elevation_deg (float, 4dp), diffuseness (float in [0, 1], 6dp), energy_density (float)",
     )
 
@@ -122,15 +122,15 @@ def todo_e15_12_comb_filter_metrics(
 
     Contract:
         - Follow the linear two-path superposition model and analytical notch
-          geometry in Eq. (15-25)–(15-27) with delay converted from ms to s.
+          geometry in Eq. (18-25)–(18-27) with delay converted from ms to s.
         - Count only non-negative odd half-cycle notch indices whose frequency
           falls within the closed interval ``[f_lo, f_hi]``.
     """
     raise StudentTodoError(
-        "E15-12",
-        equation="Eq. (15-25)-(15-27)",
-        hint_zh="将 delay_ms 换算为秒，按式 (15-25)–(15-27) 计算首个凹口频率、凹口间距、语音频带闭区间内的非负奇数半周期凹口数、峰谷比 (dB) 以及 3701 点均匀频网上的响应标准差 (dB)，并按 5 ms 与 20 ms 阈值给出布尔标志。",
-        hint_en="Convert delay_ms to seconds (must be > 0) and apply Eq. (15-25)-(15-27) for first notch frequency, notch spacing, non-negative odd half-cycle notch count inside closed band_hz, peak-to-notch depth (dB), and dB-magnitude std over a 3701-point grid across band_hz. Round frequencies/depth to 2 decimals and ripple std to 3 decimals, and emit the 5 ms and 20 ms boolean thresholds.",
+        "E18-12",
+        equation="Eq. (18-25)-(18-27)",
+        hint_zh="将 delay_ms 换算为秒，按式 (18-25)–(18-27) 计算首个凹口频率、凹口间距、语音频带闭区间内的非负奇数半周期凹口数、峰谷比 (dB) 以及 3701 点均匀频网上的响应标准差 (dB)，并按 5 ms 与 20 ms 阈值给出布尔标志。",
+        hint_en="Convert delay_ms to seconds (must be > 0) and apply Eq. (18-25)-(18-27) for first notch frequency, notch spacing, non-negative odd half-cycle notch count inside closed band_hz, peak-to-notch depth (dB), and dB-magnitude std over a 3701-point grid across band_hz. Round frequencies/depth to 2 decimals and ripple std to 3 decimals, and emit the 5 ms and 20 ms boolean thresholds.",
         expected_contract="dict with keys: delay_ms (float), first_notch_hz (float, 2dp), notch_spacing_hz (float, 2dp), speech_band_notches (int), peak_to_notch_db (float, 2dp), ripple_std_db (float, 3dp), within_5ms_wall (bool), exceeds_haas_echo_20ms (bool)",
     )
 

@@ -811,8 +811,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
 def _build_cli() -> ChapterCLI:
     return ChapterCLI(
         chapter_id="ch11",
-        title_zh="第 11 章 · 全双工对话、轮次预测与自然打断",
-        title_en="Chapter 11: Full-Duplex Dialogue, Turn-Taking & Interruption",
+        title_zh="第 9 章 · 全双工对话、轮次预测与自然打断",
+        title_en="Chapter 9: Full-Duplex Dialogue, Turn-Taking & Interruption",
         specs=_EXERCISE_SPECS,
     )
 

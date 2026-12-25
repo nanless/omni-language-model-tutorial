@@ -574,13 +574,13 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
 
 
 def format_listening_guide(lang: str = "zh") -> str:
-    """Return concise 3-sentence blind-listening guides for all 5 Chapter 19 audio groups."""
+    """Return concise 3-sentence blind-listening guides for all 5 Chapter 20 (package ch19) audio groups."""
     if lang not in ("zh", "en"):
         raise ValueError(f"Unsupported lang: {lang!r}; expected 'zh' or 'en'")
     if lang == "zh":
         return "\n".join(
             [
-                "=== 第 19 章盲听指南（组内共享导出增益，16 kHz 单声道）===",
+                "=== 第 20 章盲听指南（组内共享导出增益，16 kHz 单声道）===",
                 "",
                 "[组 A：普通话四声基频量化坍缩]",
                 "  文件：ch19_mandarin_4tones_clean.wav -> ch19_mandarin_4tones_collapsed.wav",
@@ -615,7 +615,7 @@ def format_listening_guide(lang: str = "zh") -> str:
         )
     return "\n".join(
         [
-            "=== Chapter 19 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz) ===",
+            "=== Chapter 20 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz) ===",
             "",
             "[Group A: Mandarin 4-Tone Pitch Quantization Collapse]",
             "  Files: ch19_mandarin_4tones_clean.wav -> ch19_mandarin_4tones_collapsed.wav",

@@ -9,7 +9,7 @@ description: >-
 
 # Omni Figure Pipeline Runbook
 
-Ground truth: **169 + 169** bilingual PNGs (**99** quant: 44 Part 1 + 55 Part 2; **70** concept; **12** 24-bit RGB heatmaps `fig02/16/32/34/35/37/40/42/51/71/84/161`), **99** JSON reports (**729** numeric schema paths, **54** domain oracles, **2,927** SHA-256 digests), **3,468** exact EN translation keys + **14** figure-specific overrides across **2** figures (`fig133`: 12, `fig153`: 2), and **6** README SVGs (`<text>` floor `>= 9.6 px`, `<tspan>` subscripts `>= 8.4 px`).
+Ground truth: **169 + 169** bilingual figures (**99** quant: 44 Part 1 + 55 Part 2; **70** concept, with concept/architecture diagrams migrating progressively to declarative SVG via `scripts/svg_kit/*.py`; **12** 24-bit RGB heatmaps `fig02/16/32/34/35/37/40/42/51/71/84/161`), **99** JSON reports (**729** numeric schema paths, **54** domain oracles, **2,927** SHA-256 digests), **3,557** exact EN translation keys + **18** figure-specific overrides across **3** figures (`fig133`: 12, `fig117`: 4, `fig153`: 2), and **6** README SVGs (`<text>` floor `>= 9.6 px`, `<tspan>` subscripts `>= 8.4 px`).
 
 ## 1. Styling & Raster Format Contract
 
@@ -18,6 +18,13 @@ Ground truth: **169 + 169** bilingual PNGs (**99** quant: 44 Part 1 + 55 Part 2;
   - Line/bar/scatter quant plots and all 70 concept figures use opaque adaptive 256-color palette mode `P` (`dither=NONE`).
   - Continuous `imshow`/`pcolormesh`/`contourf` heatmaps (`tests/test_pedagogical_guardrails.py:CONTINUOUS_HEATMAP_QUANT_PREFIXES`: all 12 heatmaps `fig02/16/32/34/35/37/40/42/51/71/84/161`, combining the 5 explicit `scripts/quant_style.py:RGB_EXEMPT_QUANT_PREFIXES` `fig02/16/32/51/71` with 7 auto-detected heatmaps) MUST remain 24-bit opaque `RGB` to prevent color banding.
 - Never hand-edit `figures/*.png`, `figures_en/*.png`, or JSON reports; never bake internal audit terms, SHAs, or test names into plot text.
+- **Declarative SVG templates (`scripts/svg_kit/*.py`)**:
+  - New and migrated concept/architecture/flow/timeline figures MUST be authored via the 6 declarative Python layout templates under `scripts/svg_kit/*.py` (`PipelineFlow`, `LayerStack`, `TimelineTracks`, `MatrixGrid`, `CompareSplit`, `NodeGraph`; ~20–45 lines of structured data per figure, reserving 25% width headroom for EN labels) and emitted as external `.svg` assets (vector-native in web & Chrome PDF). Do NOT hand-write raw coordinate SVG exceeding 50 lines.
+  - Scientific function plots, spectrograms, and continuous heatmaps remain in matplotlib (`make_quant_part{1,2}.py`).
+  - Numbering discipline: splitting an existing figure uses `figNb`/`figNc` suffixes; brand-new figures append monotonically from `fig168+` (never backfill retired `fig05`).
+- **G3 stale chapter/equation/exercise number guard**:
+  - Rendered figure labels MUST match current 26-chapter numbering, section/equation tags, and exercise IDs (zero pre-renumbering legacy chapter/equation/exercise tags).
+  - Route chapter ownership from `scripts/book_manifest.json` instead of legacy `CHAPTER_BY_TAG` tables, and verify zero stale numbers plus headless Chrome `getBBox()` zero-overflow / zero-overlap (via `scripts/verify_site_browser.mjs`) for all external and inline SVGs.
 
 ## 2. Modifying Existing Figures
 
@@ -70,17 +77,13 @@ Visually inspect every added/edited pair (`figures/fig*.png` AND `figures_en/fig
 - Distinct line styles/markers/hatching readable in grayscale (see `docs/figure-grayscale.md`).
 - Crisp 160 DPI rendering, smooth gradients on the 12 RGB heatmaps, zero internal audit jargon.
 
-## 5. 8-Point SSOT Sync (Adding or Deleting a Figure)
+## 5. 2-Point SSOT Sync (Adding, Splitting, or Migrating a Figure)
 
-When adding, renumbering, or deleting any figure, update ALL 8 locations atomically:
-1. `chapters/*.md` and `chapters_en/*.md` — inline `![...](../figures{,_en}/fig*.png)` links and prose references.
-2. `chapters/00_overview.md` and `chapters_en/00_overview.md` — figure totals and chapter map.
-3. `scripts/book_manifest.json` — `authored` figure entries and quality floors.
-4. `scripts/portable_figure_report_checks.py` — `FIGURE_CONTRACTS`, `expected_inputs`, numeric schema paths, and domain oracles.
-5. `docs/figure-evidence.md` — table row and exact `#L<lineno>` pointers to generator functions and chapters.
-6. `tests/test_revision_a.py` — total figure count assertion (`169`).
-7. `tests/test_quality_gates_adversarial.py` — manifest/contract parity and negative mutation coverage.
-8. `tests/test_pedagogical_guardrails.py` — `CONTINUOUS_HEATMAP_QUANT_PREFIXES` (plus `scripts/quant_style.py:RGB_EXEMPT_QUANT_PREFIXES` if a heatmap needs explicit exemption), DPI/palette, and orphan checks.
+The legacy 8-point hard-coded checklist is retired; downstream unit tests and audits dynamically read `scripts/book_manifest.json`. When adding, splitting (`figNb`/`figNc`), migrating (`png -> svg`), or removing a figure, update ONLY **2 authoritative locations** (plus the figure generator/template itself):
+1. **`scripts/book_manifest.json`** — register/update the figure entry (`format: "png" | "svg"`, chapter assignment, and wave metadata; no arbitrary count floors).
+2. **Authoritative chapter prose & generator source** — update inline `![...](../figures{,_en}/fig*.*)` links in `chapters/*.md` (and `chapters_en/*.md` in Phase B `bilingual_release`), generator or `scripts/svg_kit/*.py` definition, and `scripts/portable_figure_report_checks.py` contracts if the figure produces a quantitative JSON report (or `scripts/quant_style.py:RGB_EXEMPT_QUANT_PREFIXES` if a new heatmap needs explicit RGB preservation).
+
+Legacy figure evidence pointers in `docs/figure-evidence.md` and `chapters{,_en}/00_overview.md` are synced at release barrier rather than hand-maintained per figure.
 
 ## 6. Digest-Invalidation Matrix
 

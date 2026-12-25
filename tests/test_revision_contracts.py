@@ -42,14 +42,16 @@ class RevisionContracts(unittest.TestCase):
         index = list(observations(source))
         self.assertEqual(len({row[1] for row in index}), len(index))
         self.assertTrue(any(row[5] == "missing" and row[4] == "null" for row in index))
-        for matrix, model, key, value in [
-            (1, "Qwen3-ASR-1.7B", "rtfx", 836),
-            (4, "Qwen3.5-Omni-Plus", "mmau_pct", 80.0),
-            (6, "MiniCPM-o 4.5 (9B)", "video_mme_pct", 83.22),
+        for matrix, subpath, model, key, value in [
+            (1, ("hf_2026_06_26_7set_no_tedlium", "entries"), "Qwen3-ASR-1.7B", "rtfx", 836),
+            (4, ("entries",), "Qwen3.5-Omni-Plus", "mmau_pct", 80.0),
+            (6, ("entries",), "MiniCPM-o 4.5 (9B)", "video_mme_pct", 83.22),
         ]:
             damaged = copy.deepcopy(source)
-            data = next(v for k, v in damaged["sota_matrices"].items() if k.startswith(f"matrix_{matrix}_"))
-            next(row for row in data["entries"] if row["model"] == model)[key] = value
+            node = next(v for k, v in damaged["sota_matrices"].items() if k.startswith(f"matrix_{matrix}_"))
+            for part in subpath:
+                node = node[part]
+            next(row for row in node if row["model"] == model)[key] = value
             with self.assertRaises(ValueError):
                 list(observations(damaged))
 

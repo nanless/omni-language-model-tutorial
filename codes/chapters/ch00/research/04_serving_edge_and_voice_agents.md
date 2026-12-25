@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../research_en/04_serving_edge_and_voice_agents.md)
 
-> **手册定位**：本手册对应正文第 11～13 章，按**“20 行 Hello-World + 参数红线 → 核心源码解剖（`MiniCPM-o 4.5`、`llama.cpp-omni`、`Gander`）→ 云端 Serving 与异构量化工程配方 → 后置参考字典与 Voice Agent 生产蓝图”**四步展开，帮助读者打通从本地流式服务到亚 400 ms WebRTC 智能体的完整链路。
+> **手册定位**：本手册对应正文 [第 9 章](../../../../chapters/09_full-duplex-dialogue.md)（全双工对话）、[第 10 章](../../../../chapters/10_voice-agent-engineering.md)（Voice Agent 工程）与 [第 14 章](../../../../chapters/14_streaming-serving-edge.md)（流式推理与端侧部署），按**“20 行 Hello-World + 参数红线 → 核心源码解剖（`MiniCPM-o 4.5`、`llama.cpp-omni`、`Gander`）→ 云端 Serving 与异构量化工程配方 → 后置参考字典与 Voice Agent 生产蓝图”**四步展开，帮助读者打通从本地流式服务到亚 400 ms WebRTC 智能体的完整链路。
 >
 > **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部上游仓库与许可边界与 [`SOURCES.lock.json`](../SOURCES.lock.json) 同步。从零构建亚 400 ms WebRTC + MCP 生产智能体详见 [手册 07 · 工作坊 1](07_capstone_voice_agent_and_omni_sft.md)。
 
@@ -473,9 +473,9 @@ if __name__ == "__main__":
 
 ---
 
-## 6. 后置参考字典：端侧与移动端全模态/语音运行时速查（资料截止：2026-12-15）
+## 6. 后置参考字典：端侧与移动端全模态/语音运行时速查（资料截止：2026-12-25）
 
-下表保留 2026-12-15 的选型背景。**12 月 9 日补充**。[LiteRT-LM 0.20.2](https://github.com/google-ai-edge/LiteRT-LM/releases/tag/v0.20.2) 对开源 Bazel 构建修复了 Metal 子图切分时的缓冲绑定超限。若 Gemma 4 E2B 在 Apple Silicon 报着色器编译错误，先区分自行编译的运行时和预编译包。0.20.1 的 Swift XCFramework 和 C API 归档已有该修复。
+下表按 `2026-12-25` 资料截止口径整理（保留各项软件具体历史核对日与版本说明不改动）。**12 月 9 日补充**。[LiteRT-LM 0.20.2](https://github.com/google-ai-edge/LiteRT-LM/releases/tag/v0.20.2) 对开源 Bazel 构建修复了 Metal 子图切分时的缓冲绑定超限。若 Gemma 4 E2B 在 Apple Silicon 报着色器编译错误，先区分自行编译的运行时和预编译包。0.20.1 的 Swift XCFramework 和 C API 归档已有该修复。
 
 | 端侧运行时与仓库 | 底层后端与量化特性 | 核验代表模型与端侧实测表现 | 工程选型与硬件/许可提示 |
 | :--- | :--- | :--- | :--- |
@@ -777,4 +777,4 @@ async def test_barge_in_backchannel_and_generation_fence():
 - 前端阵列增强与生成式降噪幻觉边界：详见正文第 18 章（[`18_spatial-array-enhancement-bridge.md`](../../../../chapters/18_spatial-array-enhancement-bridge.md)）与 [`fig162`](../../../../figures/fig162_ch15_gen_se_hallucination_urgent.png)。
 - 具身音视频虚拟人同步漂移与端侧范式：详见正文第 19 章（[`19_embodied-av-avatars-gui-agents.md`](../../../../chapters/19_embodied-av-avatars-gui-agents.md)）与 [`fig164`](../../../../figures/fig164_ch18_avatar_drift_and_paradigms.png)。
 - 从零搭建亚 400 ms WebRTC + MCP + 双声道取证生产智能体：详见 [手册 07 · 工作坊 1](07_capstone_voice_agent_and_omni_sft.md)。
-- 零 GPU 交互体验打断与异构量化：详见 [手册 05 · 练习、音频与实验室指南](05_exercises_audio_and_labs.md) 中的 Lab 4、Lab 6 及 `E11`、`E12`、`E13` 练习组。
+- 零 GPU 交互体验打断与异构量化：详见 [手册 05 · 练习、音频与实验室指南](05_exercises_audio_and_labs.md) 中的 Lab 4、Lab 6 及 `E09`、`E10`、`E14` 练习组（对应兼容代码目录 `ch11`、`ch12`、`ch13`）。
