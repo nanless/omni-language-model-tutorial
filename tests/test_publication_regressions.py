@@ -259,7 +259,7 @@ class TestRound3Regressions(unittest.TestCase):
         ):
             self.assertIn(expected, out, f"Missing expected quickstart output {expected!r}\nFull stdout:\n{out}")
 
-    def test_25_zh_and_25_en_chapters_parity_and_whole_book_hygiene(self) -> None:
+    def test_26_zh_and_26_en_chapters_parity_and_whole_book_hygiene(self) -> None:
         from scripts.manifest_utils import quality_floors
 
         manifest = load_manifest()

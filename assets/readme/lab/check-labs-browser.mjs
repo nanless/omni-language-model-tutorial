@@ -28,7 +28,7 @@ assert.equal(allTools.length, 14);
 const profile = mkdtempSync(join(tmpdir(), "omni-lab-check-"));
 const ownGroup = process.platform !== "win32";
 const proc = spawn(chrome, [
-  "--headless=new", "--renderer-process-limit=2", "--mute-audio", "--disable-background-networking", "--disable-sync",
+  "--headless=new", "--renderer-process-limit=2", "--mute-audio", "--autoplay-policy=no-user-gesture-required", "--disable-background-networking", "--disable-sync",
   "--disable-extensions", "--no-first-run", "--no-default-browser-check", "--disable-component-update",
   "--remote-debugging-pipe", "--host-resolver-rules=MAP * ~NOTFOUND", "--user-data-dir=" + profile, "about:blank"
 ], { detached: ownGroup, stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"] });
@@ -43,6 +43,13 @@ proc.stdio[4].setEncoding("utf8").on("data", chunk => {
     const msg = JSON.parse(frame);
     if (pending.has(msg.id)) pending.get(msg.id)(msg);
     if (msg.method === "Runtime.exceptionThrown") errors.push(msg.params.exceptionDetails);
+    if (msg.method === "Runtime.consoleAPICalled" && (msg.params.type === "warning" || msg.params.type === "error")) {
+      const text = (msg.params.args || []).map(a => a.value ?? a.description ?? a.type).join(" ");
+      errors.push(`Console ${msg.params.type}: ${text}`);
+    }
+    if (msg.method === "Log.entryAdded" && (msg.params.entry?.level === "warning" || msg.params.entry?.level === "error")) {
+      errors.push(`Log ${msg.params.entry.level} (${msg.params.entry.source}): ${msg.params.entry.text}`);
+    }
     if (msg.method === "Network.requestWillBeSent" && /^https?:/.test(msg.params.request.url)) {
       errors.push("Unexpected request " + msg.params.request.url);
     }
@@ -146,10 +153,16 @@ async function replay(toolId, lang) {
       const plots = [...document.querySelectorAll("canvas")].filter(visible);
       const svgs = [...document.querySelectorAll("svg")].filter(visible);
       require(plots.length > 0 || svgs.length > 0, "Missing live plot " + name);
+      const probeCanvas = document.createElement("canvas");
+      const probeCtx = probeCanvas.getContext("2d", { willReadFrequently: true });
       for (const plot of plots) {
         const { width, height } = plot;
         if (width === 0 || height === 0) throw new Error("Zero-sized canvas " + plot.id);
-        const rgba = new Uint32Array(plot.getContext("2d").getImageData(0, 0, width, height).data.buffer);
+        probeCanvas.width = width;
+        probeCanvas.height = height;
+        probeCtx.clearRect(0, 0, width, height);
+        probeCtx.drawImage(plot, 0, 0);
+        const rgba = new Uint32Array(probeCtx.getImageData(0, 0, width, height).data.buffer);
         require(rgba.some(pixel => pixel !== rgba[0]), "Blank " + plot.id);
       }
       for (const svg of svgs) {
@@ -356,7 +369,7 @@ try {
   const { targetId } = await send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
   const page = (method, args) => send(method, args, sessionId);
-  for (const domain of ["Page", "Network", "Runtime"]) await page(domain + ".enable");
+  for (const domain of ["Page", "Network", "Runtime", "Log"]) await page(domain + ".enable");
   await page("Network.setBlockedURLs", { urls: ["http://*", "https://*"] });
   await page("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
   console.log((await send("Browser.getVersion")).product);
@@ -379,7 +392,7 @@ try {
       assert(loaded, "Loading " + url);
       const result = await page("Runtime.evaluate", {
         expression: "(" + replay.toString() + ")(" + JSON.stringify(tool.id) + ", " + JSON.stringify(lang) + ")",
-        awaitPromise: true, returnByValue: true
+        awaitPromise: true, returnByValue: true, userGesture: true
       });
       if (errors.length > 0) {
         const errMsg = [width, lang, tool.file, "RUNTIME/NET:", JSON.stringify(errors)].join(" ");

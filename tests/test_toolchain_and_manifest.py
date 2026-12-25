@@ -68,12 +68,12 @@ class TestPhase0Toolchain(unittest.TestCase):
         rep = lint_text(sample, "math.md")
         self.assertIn("tex_cjk_punct", {f.rule for f in rep.hard_fails})
 
-    def test_manifest_has_25_chapters_and_8_handbooks(self):
+    def test_manifest_has_26_chapters_and_8_handbooks(self):
         repo_root = Path(__file__).resolve().parents[1]
         m = load_manifest()
         chapters = authored_chapters(m)
         self.assertEqual(len(chapters), len(m["chapters"]))
-        self.assertIn(len(chapters), (25, 26))
+        self.assertEqual(len(chapters), 26)
         self.assertGreaterEqual(len(chapters), quality_floors(m)["min_chapters"])
         self.assertEqual(len(list((repo_root / "chapters").glob("*.md"))), len(chapters))
         self.assertEqual(len(list((repo_root / "chapters_en").glob("*.md"))), len(chapters))
@@ -166,7 +166,7 @@ class TestPhase0Toolchain(unittest.TestCase):
         raw_floors = m["quality_floors"]
         self.assertEqual(raw_floors["enforcement_profile"], "full-release")
         self.assertLess(raw_floors["min_equations"], 520)
-        self.assertEqual(raw_floors["pdf_min_pages"], 0)
+        self.assertEqual(raw_floors["pdf_min_pages"], 950)
         self.assertEqual(raw_floors["pdf_min_formulas"], 0)
         floors = quality_floors(m)
         for required_key in (

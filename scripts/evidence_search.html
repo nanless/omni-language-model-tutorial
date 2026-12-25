@@ -16,8 +16,15 @@
     #source-search sup{font-family:inherit}
     #source-search .where{font-size:.9rem;color:#485e65}
     #source-search a{color:#126270;text-decoration:underline;text-underline-offset:3px}
+    html[data-theme="dark"] #source-search{color:#EAE6DC}
+    html[data-theme="dark"] #source-search :is(input,select){background:#1C242E;color:#EAE6DC;border-color:#3E4B5B}
+    html[data-theme="dark"] #source-search button{background:#2C5EA0;border-color:#2C5EA0;color:#FFFFFF}
+    html[data-theme="dark"] #source-search button:disabled{background:#202833;color:#6E7D90;border-color:#2A333E}
+    html[data-theme="dark"] #source-search article{border-top-color:#2A333E}
+    html[data-theme="dark"] #source-search small{color:#49B8AE}
+    html[data-theme="dark"] #source-search .where{color:#93A1B2}
+    html[data-theme="dark"] #source-search a{color:#79AEF2}
   </style>
-  <nav aria-label="课程 / Courses"><span><a href="../site/index.html">← 中文课程（含顶栏离线全文搜索）</a></span><span><a href="../site_en/index.html">English course (with offline search) →</a></span></nav>
   <h1 id="search-title">查找原始依据 · Source finder</h1>
   <p>查模型、题号、论文版本或指标。核查结论仅适用于所列命题。矩阵里的历史值和补核值可能来自不同条件，空值不代表零。</p>
   <p lang="en">Search model names, exercise IDs, paper versions or metrics. Each finding has a limited scope. Check the conditions before comparing values. A blank cell has no score.</p>
@@ -69,8 +76,12 @@
         add('p',description)
         if (limit) add('p',limit)
         if (location) add('p',location).className='where'
-        if (source.startsWith('https://')) add('a',locator || source).href=source
-        else if (locator) add('p',locator)
+        if (/^https?:\/\//i.test(source)) {
+          const link = add('a', locator || source)
+          link.href = source
+          link.target = '_blank'
+          link.rel = 'noopener noreferrer'
+        } else if (locator) add('p', locator)
         list.append(article)
       }
     }

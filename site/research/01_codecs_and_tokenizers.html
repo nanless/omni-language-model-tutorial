@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="58802968e707">
+<meta name="tutorial-source-digest" content="e83bfdb8a6db">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -152,7 +152,7 @@ window.MathJax = {
     <div class="content">
       <h1>手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现（HB-01）</h1>
 <blockquote>
-<p><strong>手册定位</strong>：本手册对应正文<a href="../02_acoustic-frontends-ssl.html">第 2 章</a>与<a href="../03_neural-codecs-tokenizers.html">第 3 章</a>，按<strong>“20 行最小可运行实例 → 核心源码逐行解剖 → 关键参数红线表 → 后置全景选型与许可字典”</strong>四步展开，帮助初学者先在普通笔记本上亲手把 24 kHz 波形压成 <code>(1, 8, 25)</code> 离散码矩阵，再由点及面掌握 7 个旗舰编解码器、跨仓张量桥接与 SSL 编码器谱系。</p>
+<p><strong>手册定位</strong>（信息截止日期：2026-12-25）：本手册对应正文<a href="../02_acoustic-frontends-ssl.html">第 2 章</a>与<a href="../03_neural-codecs-tokenizers.html">第 3 章</a>，按<strong>“20 行最小可运行实例 → 核心源码逐行解剖 → 关键参数红线表 → 后置全景选型与许可字典”</strong>四步展开，帮助初学者先在普通笔记本上亲手把 24 kHz 波形压成 <code>(1, 8, 25)</code> 离散码矩阵，再由点及面掌握 7 个旗舰编解码器、跨仓张量桥接与 SSL 编码器谱系。</p>
 <p><strong>证据徽章与权威口径</strong>：本页按 <a href="index.html"><code>README.md</code></a> 标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；所有源码仓与许可条款对齐 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>，完整定量榜单以 <a href="../../docs/source-authority.md"><code>docs/source-authority.md</code></a> 与 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> Matrix 3 为准。其中 <strong>Mimi 8-cb</strong> 在 §6.1 主表统一锚定 <strong>Llasa Tab. 1</strong>（<code>PESQ-WB 2.25 / NB 2.80 / STOI 0.91 / UTMOS 3.56 / SIM 0.73</code>），另列 SAC Tab. 1 复测（<code>2.26 / 2.80 / 0.91 / 3.63 / 0.74</code>）作跨协议对照。</p>
 </blockquote>
 <hr />
@@ -1135,7 +1135,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>58802968e707</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>e83bfdb8a6db</code></div>
     </footer>
   </main>
   </div>

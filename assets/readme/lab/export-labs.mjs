@@ -789,6 +789,12 @@ function checkStaticPolicy(lab, html) {
     assert.ok(/class="[^"]*\bvol-warn\b[^"]*"/.test(html), `${lab.id}: missing visible .vol-warn volume-safety notice`);
   }
 
+  // 3b. Offline local assets: lab_core.css & lab_core.js must be referenced & exist locally
+  assert.ok(/<link[^>]*\bhref\s*=\s*["'](?:\.\/)?lab_core\.css["'][^>]*>/i.test(html), `${lab.id}: missing local <link href="lab_core.css">`);
+  assert.ok(/<script[^>]*\bsrc\s*=\s*["'](?:\.\/)?lab_core\.js["'][^>]*>/i.test(html), `${lab.id}: missing local <script src="lab_core.js">`);
+  assert.ok(existsSync(fileUrl("lab_core.css")), "Missing assets/readme/lab/lab_core.css");
+  assert.ok(existsSync(fileUrl("lab_core.js")), "Missing assets/readme/lab/lab_core.js");
+
   // 4. Consistent back-link pill & top navigation
   assert.ok(/<nav[^>]*id="topNav"[^>]*>/i.test(html), `${lab.id}: missing <nav id="topNav">`);
   assert.ok(/<a[^>]*class="[^"]*\bback-pill\b[^"]*"[^>]*data-site-page="index\.html"[^>]*>/i.test(html), `${lab.id}: missing back-link pill pointing to index.html`);
@@ -1147,6 +1153,28 @@ function verifyBilingualDomAndInteractions(lab, html, scripts) {
   const roundTripIssues = collectEnglishCjkViolations(dom, "roundtrip:ZH->EN");
   assert.equal(roundTripIssues.length, 0, `${lab.id}: stray CJK after ZH->EN toggle:\n  - ${roundTripIssues.join("\n  - ")}`);
   assert.equal(backPill.getAttribute("href"), "../../../site_en/index.html", `${lab.id}: roundtrip EN back-pill href mismatch`);
+
+  // Verify ?embed=1 does not mount #labToolSwitcher and activates <html class="lab-embed">
+  const embedDom = buildMockDom(html, { lang: "en", fileName: lab.file, extraQuery: "embed=1" });
+  const embedCtx = vm.createContext(embedDom.sandbox);
+  vm.runInContext(LAB_CORE_JS, embedCtx, { filename: "lab_core.js" });
+  for (let i = 0; i < scripts.length; i++) {
+    if (scripts[i].attrs.src) continue;
+    vm.runInContext(scripts[i].code, embedCtx, { filename: `${lab.file}#embed-script${i}` });
+  }
+  assert.equal(embedDom.byId.get("labToolSwitcher"), undefined, `${lab.id}: #labToolSwitcher must not mount in ?embed=1 mode`);
+  assert.ok(embedDom.documentObj.documentElement.classList.contains("lab-embed"), `${lab.id}: <html class="lab-embed"> must be active in ?embed=1 mode`);
+
+  // Verify ?lang=en-US normalizes cleanly to English with 0 CJK leaks
+  const enUsDom = buildMockDom(html, { lang: "en-US", fileName: lab.file });
+  const enUsCtx = vm.createContext(enUsDom.sandbox);
+  vm.runInContext(LAB_CORE_JS, enUsCtx, { filename: "lab_core.js" });
+  for (let i = 0; i < scripts.length; i++) {
+    if (scripts[i].attrs.src) continue;
+    vm.runInContext(scripts[i].code, enUsCtx, { filename: `${lab.file}#en-us-script${i}` });
+  }
+  const enUsIssues = collectEnglishCjkViolations(enUsDom, "init:en-US");
+  assert.equal(enUsIssues.length, 0, `${lab.id}: stray CJK detected in ?lang=en-US mode:\n  - ${enUsIssues.join("\n  - ")}`);
 }
 
 function verifyLabModelInvariants(lab, modelScript) {
@@ -1596,11 +1624,25 @@ function verifySimEnglishZeroCjk(sim, html, inlineScripts) {
   const rtIssues = collectSimEnglishCjkViolations(dom, sim, "roundtrip:ZH->EN");
   assert.equal(rtIssues.length, 0, `${sim.id}: stray CJK after ZH->EN roundtrip:\n  - ${rtIssues.join("\n  - ")}`);
 
-  // Verify ?embed=1 hides the 14-tool switcher
+  // Verify ?embed=1 hides the 14-tool switcher and activates <html class="lab-embed">
   const embedDom = buildMockDom(html, { lang: "en", fileName: sim.file, extraQuery: "embed=1" });
   const embedCtx = vm.createContext(embedDom.sandbox);
   vm.runInContext(LAB_CORE_JS, embedCtx, { filename: "lab_core.js" });
+  for (let i = 0; i < inlineScripts.length; i++) {
+    vm.runInContext(inlineScripts[i].code, embedCtx, { filename: `${sim.file}#embed-script${i}` });
+  }
   assert.equal(embedDom.byId.get("labToolSwitcher"), undefined, `${sim.id}: #labToolSwitcher must not mount in ?embed=1 mode`);
+  assert.ok(embedDom.documentObj.documentElement.classList.contains("lab-embed"), `${sim.id}: <html class="lab-embed"> must be active in ?embed=1 mode`);
+
+  // Verify ?lang=en-US normalizes cleanly to English with 0 CJK leaks
+  const enUsDom = buildMockDom(html, { lang: "en-US", fileName: sim.file });
+  const enUsCtx = vm.createContext(enUsDom.sandbox);
+  vm.runInContext(LAB_CORE_JS, enUsCtx, { filename: "lab_core.js" });
+  for (let i = 0; i < inlineScripts.length; i++) {
+    vm.runInContext(inlineScripts[i].code, enUsCtx, { filename: `${sim.file}#en-us-script${i}` });
+  }
+  const enUsIssues = collectSimEnglishCjkViolations(enUsDom, sim, "init:en-US");
+  assert.equal(enUsIssues.length, 0, `${sim.id}: stray CJK detected in ?lang=en-US mode:\n  - ${enUsIssues.join("\n  - ")}`);
 }
 
 let failures = 0;

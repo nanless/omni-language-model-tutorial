@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../research_en/03_training_sft_and_rl_recipes.md)
 
-> **手册定位**：本手册对应正文 [第 11 章](../../../../chapters/11_data-engineering-and-multimodal-pretraining.md)（音频数据工程与全模态预训练）、[第 12 章](../../../../chapters/12_multimodal-sft-and-preference.md)（多模态指令微调与离线偏好）、[第 13 章](../../../../chapters/13_audio-reinforcement-learning.md)（在线音频强化学习与全双工对齐）及 [附录 C](../../../../chapters/23_appendix-advanced-math.md) `§23.1`，按**“20 行 Hello-World + 参数红线 → 核心源码解剖（`ms-swift`）→ 工业级 SFT / `verl-omni` RL / 数据工程配方 → 后置参考字典与排障矩阵”**四步展开，帮助初学者先在 3 条样本上验证全链路无误，再平滑扩展至多卡 MoE 与强化学习。
+> **手册定位**（信息截止日期：2026-12-25）：本手册对应正文 [第 11 章](../../../../chapters/11_data-engineering-and-multimodal-pretraining.md)（音频数据工程与全模态预训练）、[第 12 章](../../../../chapters/12_multimodal-sft-and-preference.md)（多模态指令微调与离线偏好）、[第 13 章](../../../../chapters/13_audio-reinforcement-learning.md)（在线音频强化学习与全双工对齐）及 [附录 C](../../../../chapters/23_appendix-advanced-math.md) `§23.1`，按**“20 行 Hello-World + 参数红线 → 核心源码解剖（`ms-swift`）→ 工业级 SFT / `verl-omni` RL / 数据工程配方 → 后置参考字典与排障矩阵”**四步展开，帮助初学者先在 3 条样本上验证全链路无误，再平滑扩展至多卡 MoE 与强化学习。
 >
 > **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部上游仓库 URL 与四层许可均与 [`SOURCES.lock.json`](../SOURCES.lock.json) 对齐。端到端双语 LoRA 综合实战详见 [手册 07 · 工作坊 2](07_capstone_voice_agent_and_omni_sft.md)。
 

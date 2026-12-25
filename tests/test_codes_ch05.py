@@ -408,7 +408,7 @@ class TestChapter05ExperimentsAndAudioAssets(unittest.TestCase):
             s.update(x)
         self.assertEqual(s.committed, "甲")
 
-    def test_all_18_experiments_fast_and_complete(self):
+    def test_all_20_experiments_fast_and_complete(self):
         t0 = time.perf_counter()
         results = run_all_experiments()
         elapsed = time.perf_counter() - t0
@@ -476,7 +476,7 @@ if __name__ == "__main__":
 
 
 class TestCh05CodeSwitchingAdditions(unittest.TestCase):
-    def test_e05_19_and_20_codeswitching_lal_and_mer(self):
+    def test_e04_19_and_20_codeswitching_lal_and_mer(self):
         res = run_all_experiments()
         self.assertEqual(len(res), 20)
         self.assertTrue(res['E04-19']['lal_correct'])

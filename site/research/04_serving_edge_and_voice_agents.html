@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="58802968e707">
+<meta name="tutorial-source-digest" content="e83bfdb8a6db">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -152,7 +152,7 @@ window.MathJax = {
     <div class="content">
       <h1>手册 04 · 流式 Serving、端侧引擎与 Voice Agent 源码剖析（HB-04）</h1>
 <blockquote>
-<p><strong>手册定位</strong>：本手册对应正文 <a href="../09_full-duplex-dialogue.html">第 9 章</a>（全双工对话）、<a href="../10_voice-agent-engineering.html">第 10 章</a>（Voice Agent 工程）与 <a href="../14_streaming-serving-edge.html">第 14 章</a>（流式推理与端侧部署），按<strong>“20 行 Hello-World + 参数红线 → 核心源码解剖（<code>MiniCPM-o 4.5</code>、<code>llama.cpp-omni</code>、<code>Gander</code>）→ 云端 Serving 与异构量化工程配方 → 后置参考字典与 Voice Agent 生产蓝图”</strong>四步展开，帮助读者打通从本地流式服务到亚 400 ms WebRTC 智能体的完整链路。</p>
+<p><strong>手册定位</strong>（信息截止日期：2026-12-25）：本手册对应正文 <a href="../09_full-duplex-dialogue.html">第 9 章</a>（全双工对话）、<a href="../10_voice-agent-engineering.html">第 10 章</a>（Voice Agent 工程）与 <a href="../14_streaming-serving-edge.html">第 14 章</a>（流式推理与端侧部署），按<strong>“20 行 Hello-World + 参数红线 → 核心源码解剖（<code>MiniCPM-o 4.5</code>、<code>llama.cpp-omni</code>、<code>Gander</code>）→ 云端 Serving 与异构量化工程配方 → 后置参考字典与 Voice Agent 生产蓝图”</strong>四步展开，帮助读者打通从本地流式服务到亚 400 ms WebRTC 智能体的完整链路。</p>
 <p><strong>证据徽章</strong>：本页按 <a href="index.html"><code>README.md</code></a> 约定标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；全部上游仓库与许可边界与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 同步。从零构建亚 400 ms WebRTC + MCP 生产智能体详见 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 工作坊 1</a>。</p>
 </blockquote>
 <hr />
@@ -251,7 +251,7 @@ uv pip install &quot;livekit-agents[openai]==1.9.3&quot; &quot;livekit-plugins-o
 </table></div>
 <hr />
 <h2 id="sec-2">2. <code>MiniCPM-o 4.5</code>：1 Hz TDM 控制词表与全双工主循环源码剖析（<code>[A-一手源码核验]</code>）</h2>
-<p>本节逐行核验 OpenBMB 合并上游代码仓 <a href="https://github.com/OpenBMB/MiniCPM-V"><code>OpenBMB/MiniCPM-V</code></a>（Apache-2.0，整合 <code>MiniCPM-o</code> 基础源码）与官方三层演示服务仓 <a href="https://github.com/OpenBMB/MiniCPM-o-Demo"><code>OpenBMB/MiniCPM-o-Demo</code></a>。<code>MiniCPM-o 4.5</code>（9B）整合四大子模块：视觉侧为 27 层 <code>SigLIP2</code>（隐藏维 1152，补丁 14，NaViT 最多 9 切片与 64 查询 Resampler），听觉侧为 <code>Whisper-medium</code>（80 维梅尔，池化步幅 5，1.0 s 分片），语言主干为 <code>Qwen3-8B</code>，发声侧为 20 层 768 维 TTS 语言模型与 CosyVoice2-0.5B Token2Wav。</p>
+<p>本节逐行核验 OpenBMB 合并上游代码仓 <a href="https://github.com/OpenBMB/MiniCPM-V"><code>OpenBMB/MiniCPM-V</code></a>（<code>C2-03</code>，Apache-2.0，整合 <code>MiniCPM-o</code> 基础源码）、独立仓 <a href="https://github.com/OpenBMB/MiniCPM-o"><code>OpenBMB/MiniCPM-o</code></a>（<code>C2-49</code>，并列锁定）与官方三层演示服务仓 <a href="https://github.com/OpenBMB/MiniCPM-o-Demo"><code>OpenBMB/MiniCPM-o-Demo</code></a>（<code>C6-19</code>）。<code>MiniCPM-o 4.5</code>（9B）整合四大子模块：视觉侧为 27 层 <code>SigLIP2</code>（隐藏维 1152，补丁 14，NaViT 最多 9 切片与 64 查询 Resampler），听觉侧为 <code>Whisper-medium</code>（80 维梅尔，池化步幅 5，1.0 s 分片），语言主干为 <code>Qwen3-8B</code>，发声侧为 20 层 768 维 TTS 语言模型与 CosyVoice2-0.5B Token2Wav。</p>
 <h3 id="sec-2-1">2.1 <code>added_tokens.json</code> 1 Hz TDM 控制 token 全表（<code>[A-一手源码核验]</code>）</h3>
 <p>核验 <code>MiniCPMO45/added_tokens.json</code> 可见，模型并未依赖外置状态机硬编码全双工逻辑，而是直接在 Qwen3 词表尾部扩展了一组精确编号的时分复用（TDM）与副语言控制 token：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（功能分组 / 核验控制 token 与精确 Token ID）"><table>
@@ -1101,7 +1101,7 @@ async def test_barge_in_backchannel_and_generation_fence():
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>58802968e707</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>e83bfdb8a6db</code></div>
     </footer>
   </main>
   </div>

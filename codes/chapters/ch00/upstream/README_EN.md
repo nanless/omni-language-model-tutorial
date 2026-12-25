@@ -65,7 +65,7 @@ The script refuses `strong_copyleft` (2 entries; pass `--allow-copyleft`) and `n
 
 All 268 lockfile entries are live-verified via `git ls-remote` or Hub APIs and pinned to real 40-char commit SHAs with verified root entrypoints.
 
-Former dead or unverified entries are resolved cleanly: `C2-14` migrated to `mistralai/mistral-common`, `C3-26` points to the official Space `tencent/SongGeneration`, and `C2-21` / `C6-02` are pinned live.
+Canonical pinned locations include `mistralai/mistral-common` (`C2-14`), the official Hugging Face Space `tencent/SongGeneration` (`C3-26`), and live 40-char commit pins for `C2-21` and `C6-02`.
 
 ```bash
 # 1. List all 268 lockfile entries offline (category, tier, status, SHA, URL)

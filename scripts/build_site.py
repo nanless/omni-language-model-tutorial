@@ -2465,7 +2465,7 @@ GLOSSARY_APP_JS = r"""/* Interactive Glossary & Symbol Collision App (pure DOM A
         url: col.url,
         cat: "symbols",
         initial: col.initial || "#",
-        searchBlob: norm(col.symbol + " " + col.conflict + " " + col.canonical + " " + (col.plain || "") + " " + col.chapters + " 撞车 符号")
+        searchBlob: norm(col.symbol + " " + col.conflict + " " + col.canonical + " " + (col.plain || "") + " " + col.chapters + " 撞车 符号 collision")
       });
     }
     var syms = Array.isArray(data.symbols) ? data.symbols : [];

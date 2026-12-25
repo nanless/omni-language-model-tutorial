@@ -264,7 +264,7 @@ class TestPedagogicalGuardrails(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 self._validate_png_color_and_dpi_contract(bad_concept_rgb, label="fig88_rgb", kind="concept")
 
-    def test_zero_overly_wide_tables_across_all_50_chapters(self) -> None:
+    def test_zero_overly_wide_tables_across_all_52_chapters(self) -> None:
         wide_hits: list[tuple[str, int]] = []
         for folder in (CHAPTERS_ZH, CHAPTERS_EN):
             for path in sorted(folder.glob("*.md")):
@@ -368,7 +368,7 @@ class TestPedagogicalGuardrails(unittest.TestCase):
             f"Unregistered CJK TeX annotations missing from scripts/pdf_math.js englishLabels: {unregistered[:10]}",
         )
 
-    def test_zero_pdf_unrendered_math_in_all_50_zh_and_en_chapters(self) -> None:
+    def test_zero_pdf_unrendered_math_in_all_52_zh_and_en_chapters(self) -> None:
         from html import unescape
         from scripts import build_pdf
 
@@ -397,7 +397,7 @@ class TestPedagogicalGuardrails(unittest.TestCase):
                         hits.append((f"{folder.name}/{path.name}", c[:100]))
         self.assertEqual(hits, [], f"PDF unrendered-math traces found in rendered chapter text: {hits[:10]}")
 
-    def test_zero_mathjax_text_mode_backslash_escapes_in_all_50_chapters(self) -> None:
+    def test_zero_mathjax_text_mode_backslash_escapes_in_all_52_chapters(self) -> None:
         from scripts import build_pdf
 
         text_brace_re = re.compile(r"\\text\{([^{}]*)\}")
@@ -427,7 +427,7 @@ class TestPedagogicalGuardrails(unittest.TestCase):
                 self.assertEqual(rc, 0, f"{mod} --guide failed with rc={rc}")
                 self.assertGreaterEqual(len(out.strip()), 40, f"{mod} --guide output too short: {out!r}")
 
-    def test_zero_worked_example_clone_declarations_in_all_50_chapters(self) -> None:
+    def test_zero_worked_example_clone_declarations_in_all_52_chapters(self) -> None:
         """Forbid main-text worked examples from declaring parameter cloning with end-of-chapter exercises."""
         clone_re = re.compile(
             r"(?:"

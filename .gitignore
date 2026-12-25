@@ -4,6 +4,11 @@ __pycache__/
 .DS_Store
 *.log
 /tmp/
+/_pages/
+/release-record.json
+build/
+*.egg-info/
+.pytest_cache/
 .site-build-*
 .site-en-build-*
 .report-*

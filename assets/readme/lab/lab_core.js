@@ -107,10 +107,17 @@
     }
   }
 
+  function normalizeLangTag(raw) {
+    var s = String(raw === null || raw === undefined ? "" : raw).trim().toLowerCase();
+    if (s === "en" || s.indexOf("en-") === 0 || s.indexOf("en_") === 0) return "en";
+    if (s === "zh" || s.indexOf("zh-") === 0 || s.indexOf("zh_") === 0) return "zh";
+    return "";
+  }
+
   function detectLang(defaultLang) {
-    var q = getSearchParams().get("lang");
-    if (q === "en" || q === "zh") return q;
-    return defaultLang === "en" ? "en" : "zh";
+    var norm = normalizeLangTag(getSearchParams().get("lang"));
+    if (norm) return norm;
+    return normalizeLangTag(defaultLang) === "en" ? "en" : "zh";
   }
 
   function isEmbed() {
@@ -163,6 +170,7 @@
         border: "#526072",
         ink: "#EAE6DC",
         muted: "#95A3B3",
+        onAccent: "#101419",
         teal: "#45B8C4",
         tealSoft: "rgba(69, 184, 196, 0.35)",
         red: "#F2766B",
@@ -182,6 +190,7 @@
       border: "#262A30",
       ink: "#14191F",
       muted: "#525D69",
+      onAccent: "#FFFFFF",
       teal: "#0F6A73",
       tealSoft: "#93C2C7",
       red: "#B42318",
@@ -282,11 +291,12 @@
   /* ---------------- 4. Shared UI Helpers & 14-Tool Switcher ---------------- */
 
   function currentEffectiveLang(explicitLang) {
-    if (explicitLang === "en" || explicitLang === "zh") return explicitLang;
+    var exp = normalizeLangTag(explicitLang);
+    if (exp) return exp;
     if (typeof document !== "undefined" && document.documentElement) {
       var docLang = document.documentElement.lang || (document.documentElement.getAttribute ? document.documentElement.getAttribute("lang") : "") || "";
-      if (String(docLang).toLowerCase().indexOf("en") === 0) return "en";
-      if (String(docLang).toLowerCase().indexOf("zh") === 0) return "zh";
+      var docNorm = normalizeLangTag(docLang);
+      if (docNorm) return docNorm;
     }
     return detectLang("zh");
   }
@@ -304,9 +314,10 @@
     var qs = new URLSearchParams();
     var effLang = currentEffectiveLang(lang);
     var curParams = getSearchParams();
+    var curLang = normalizeLangTag(curParams.get("lang"));
     if (effLang === "en") {
       qs.set("lang", "en");
-    } else if (curParams.get("lang") === "zh") {
+    } else if (curLang === "zh") {
       qs.set("lang", "zh");
     }
     var effTheme = (theme === "dark" || theme === "light") ? theme : getTheme();

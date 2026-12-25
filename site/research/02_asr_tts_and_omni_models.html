@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="58802968e707">
+<meta name="tutorial-source-digest" content="e83bfdb8a6db">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 02 · ASR、TTS 与全模态开源模型推理源码剖析 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -152,7 +152,7 @@ window.MathJax = {
     <div class="content">
       <h1>手册 02 · ASR、TTS 与全模态开源模型推理源码剖析（HB-02）</h1>
 <blockquote>
-<p><strong>手册定位</strong>：本手册对应正文<a href="../04_asr-translation-speaker.html">第 4 章</a>、<a href="../05_tts-speech-generation.html">第 5 章</a>、<a href="../07_audio-understanding-reasoning.html">第 7 章</a>与<a href="../08_music-sfx-av-generation.html">第 8 章</a>，按<strong>“20 行纯 CPU Hello-World → 流式 ASR / 投影器 / Thinker–Talker 源码逐行解剖 → 关键参数红线表 → 按硬件阶梯编排的八大任务配方与后置模型谱系字典”</strong>四步展开，帮助初学者先在普通笔记本上跑通第一个超实时语音模型，再平滑过渡到单卡 24 GiB 与多卡 80 GiB 全模态推理。</p>
+<p><strong>手册定位</strong>（信息截止日期：2026-12-25）：本手册对应正文<a href="../04_asr-translation-speaker.html">第 4 章</a>、<a href="../05_tts-speech-generation.html">第 5 章</a>、<a href="../07_audio-understanding-reasoning.html">第 7 章</a>与<a href="../08_music-sfx-av-generation.html">第 8 章</a>，按<strong>“20 行纯 CPU Hello-World → 流式 ASR / 投影器 / Thinker–Talker 源码逐行解剖 → 关键参数红线表 → 按硬件阶梯编排的八大任务配方与后置模型谱系字典”</strong>四步展开，帮助初学者先在普通笔记本上跑通第一个超实时语音模型，再平滑过渡到单卡 24 GiB 与多卡 80 GiB 全模态推理。</p>
 <p><strong>证据徽章与权威口径</strong>：本页按 <a href="index.html"><code>README.md</code></a> 标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；上游仓库许可与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 对齐，完整定量榜单统一归口 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 与 <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a>（<code>HB-06</code>）。</p>
 <p><strong>Layer-2 反向章节索引</strong>：本手册与正文双轨联动——ASR 谱系与多说话人转写见 <a href="../04_asr-translation-speaker.html#sec-4-1-5">第 4 章 §4.1.5 / §4.4.3</a>，TTS 与全模态语音合成谱系见 <a href="../05_tts-speech-generation.html">第 5 章 §5.1.2 / §5.4.3</a>。</p>
 </blockquote>
@@ -1024,7 +1024,7 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>58802968e707</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>e83bfdb8a6db</code></div>
     </footer>
   </main>
   </div>

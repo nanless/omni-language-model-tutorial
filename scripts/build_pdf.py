@@ -27,7 +27,7 @@ import tempfile
 import time
 from typing import Any
 import unicodedata
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit
 from xml.sax.saxutils import escape as xml_escape
 
 from fontTools.ttLib import TTFont
@@ -1233,7 +1233,7 @@ def _rewrite_pdf_links(
                 return match.group(0)
             if frag.startswith("course-"):
                 site_dir = "site_en" if english else "site"
-                url = f"{PUBLISHED_PAGES_BASE}{site_dir}/index.html#{frag}"
+                url = f"{PUBLISHED_PAGES_BASE}{site_dir}/#{frag}"
                 return f"{prefix}{q}{escape(url, quote=True)}{q}"
             if ch_anchor and not frag.startswith(f"{ch_anchor}-") and frag != ch_anchor and not frag.startswith("ch-"):
                 return f"{prefix}{q}#{ch_anchor}-{frag}{q}"
@@ -1258,8 +1258,16 @@ def _rewrite_pdf_links(
             except ValueError:
                 rel_posix = ""
             if rel_posix.startswith("assets/readme/lab/") and rel_posix.endswith(".html"):
-                query = "?lang=en" if english else (f"?{parsed.query}" if parsed.query else "")
-                url = _strip_embed_query_param(f"{PUBLISHED_PAGES_BASE}{rel_posix}{query}{frag_suffix}")
+                kept_params = [
+                    (k, v)
+                    for k, v in parse_qsl(parsed.query, keep_blank_values=True)
+                    if not (k.lower() == "embed" and v.lower() in ("1", "true"))
+                    and not (english and k.lower() == "lang")
+                ]
+                if english:
+                    kept_params.append(("lang", "en"))
+                query = f"?{urlencode(kept_params)}" if kept_params else ""
+                url = f"{PUBLISHED_PAGES_BASE}{rel_posix}{query}{frag_suffix}"
                 return f"{prefix}{q}{escape(url, quote=True)}{q}"
             if rel_posix in ("site/index.html", "site_en/index.html"):
                 url = f"{PUBLISHED_PAGES_BASE}{rel_posix[:-10]}{frag_suffix}"
@@ -1566,7 +1574,7 @@ _ZH_SHORT_REF_RE = re.compile(
     r"|附录" + _HS + r"*[A-C]\d*(?:" + _HS + r"*[–—\-~～]" + _HS + r"*[A-C]\d*)?(?![A-Za-z0-9_])"
     r"|关卡" + _HS + r"*[1-5][A-Za-z]?(?:" + _HS + r"*[+–—\-~～]" + _HS + r"*[1-5][A-Za-z]?)*(?![A-Za-z0-9_])"
     r"|实验室" + _HS + r"*[1-6](?:" + _HS + r"*[–—\-~～]" + _HS + r"*[1-6])?(?![A-Za-z0-9_])"
-    r"|(?<![A-Za-z0-9_\-])Sim[\-–— ]?(?:0[1-9]|1[0-6])(?![A-Za-z0-9_])"
+    r"|(?<![A-Za-z0-9_\-])Sim[\-–— \t\u00a0]?(?:0[1-9]|1[0-6])(?![A-Za-z0-9_])"
     r"|(?:图|表)" + _HS + r"*(?!(?:19|20)\d{2}\s*[年～~–—\-])\d+(?:\([a-z0-9]{1,3}\)|[A-Za-z])?(?:[\-–—~～]\d+(?:\([a-z0-9]{1,3}\)|[A-Za-z])?)?(?![A-Za-z0-9_.])(?!" + _HS + r"*(?:张|幅|份|套|分钟|小时))"
     r"|(?:公式|(?<!公)式)" + _HS + r"*(?:\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\)(?:[–—\-~～]\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\))?|\d+[a-z]?[-–—]\d+[a-z]?(?:[–—\-~～]\d+[a-z]?[-–—]\d+[a-z]?)?)(?![A-Za-z0-9_.])"
     r"|(?<![A-Za-z0-9_\u4e00-\u9fff])[cC][hH]\d{1,2}" + _HS + r"*清单"
@@ -1584,8 +1592,8 @@ _EN_SHORT_REF_RE = re.compile(
     r"|Stages?" + _HS + r"+[0-6][A-Za-z]?(?:[\-–—~～][0-6][A-Za-z]?)?"
     r"|Parts?" + _HS + r"+(?:[IVX]{1,4}|[1-5])(?:[\-–—~～](?:[IVX]{1,4}|[1-5]))?"
     r"|Gates?" + _HS + r"+[1-5][A-Za-z]?(?:" + _HS + r"*[+–—\-~～]" + _HS + r"*[1-5][A-Za-z]?)*"
-    r"|Labs?" + _HS + r"+[1-6](?:[\-–—~～][1-6])?(?![ \t]*\.[ \t]+[A-Z0-9])"
-    r"|Sim[\-–— ]?(?:0[1-9]|1[0-6])"
+    r"|Labs?" + _HS + r"+[1-6](?:[\-–—~～][1-6])?(?!" + _HS + r"*\." + _HS + r"+[A-Z0-9])"
+    r"|Sim[\-–— \t\u00a0]?(?:0[1-9]|1[0-6])"
     r"|[cC][hH]\d{1,2}" + _HS + r"+Manifest"
     r")(?![A-Za-z0-9_])"
 )
@@ -1788,7 +1796,7 @@ _INLINE_CODE_DISQUALIFY_RE = re.compile(
 )
 _INLINE_CODE_ATOM_PAT = r"<code\b[^>]*>[^<>]{1,24}</code>"
 _INLINE_WRAPPED_CODE_ATOM_PAT = (
-    r"(?:<(?:strong|b|em|i)\b[^>]*>[ \t]*" + _INLINE_CODE_ATOM_PAT + r"[ \t]*</(?:strong|b|em|i)>|"
+    r"(?:<(?:strong|b|em|i)\b[^>]*>" + _HS + r"*" + _INLINE_CODE_ATOM_PAT + _HS + r"*</(?:strong|b|em|i)>|"
     + _INLINE_CODE_ATOM_PAT
     + r")"
 )

@@ -368,7 +368,7 @@ class TestChapter03VocoderStreamingCore(unittest.TestCase):
 
 
 class TestChapter03ExperimentsAndAudio(unittest.TestCase):
-    def test_all_18_experiments_and_invariants(self):
+    def test_all_20_experiments_and_invariants(self):
         res = run_all_experiments()
         self.assertEqual(len(res), 20)
         self.assertLess(res['E03-19']['speaker_transposition_err_st'], 1e-13)

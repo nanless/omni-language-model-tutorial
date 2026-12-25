@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="265d3f7009c7">
+<meta name="tutorial-source-digest" content="e941e6a74ba8">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -251,7 +251,7 @@ uv pip install &quot;livekit-agents[openai]==1.9.3&quot; &quot;livekit-plugins-o
 </table></div>
 <hr />
 <h2 id="sec-2">2. <code>MiniCPM-o 4.5</code>: 1 Hz TDM Control Vocabulary &amp; Full-Duplex Main Loop Anatomy (<code>[A-Source Verified]</code>)</h2>
-<p>This section audits OpenBMB's consolidated upstream <a href="https://github.com/OpenBMB/MiniCPM-V"><code>OpenBMB/MiniCPM-V</code></a> (Apache-2.0) and three-tier demo server <a href="https://github.com/OpenBMB/MiniCPM-o-Demo"><code>OpenBMB/MiniCPM-o-Demo</code></a>. <code>MiniCPM-o 4.5</code> (9B) unites a 27-layer <code>SigLIP2</code> vision tower, <code>Whisper-medium</code> audio tower (stride-5 pooling, 1.0 s slices), <code>Qwen3-8B</code> backbone, and a 20-layer 768D TTS LM paired with CosyVoice2-0.5B Token2Wav.</p>
+<p>This section audits OpenBMB's consolidated upstream <a href="https://github.com/OpenBMB/MiniCPM-V"><code>OpenBMB/MiniCPM-V</code></a> (<code>C2-03</code>, Apache-2.0), the standalone repository <a href="https://github.com/OpenBMB/MiniCPM-o"><code>OpenBMB/MiniCPM-o</code></a> (<code>C2-49</code>, pinned in parallel), and the three-tier demo server <a href="https://github.com/OpenBMB/MiniCPM-o-Demo"><code>OpenBMB/MiniCPM-o-Demo</code></a> (<code>C6-19</code>). <code>MiniCPM-o 4.5</code> (9B) unites a 27-layer <code>SigLIP2</code> vision tower, <code>Whisper-medium</code> audio tower (stride-5 pooling, 1.0 s slices), <code>Qwen3-8B</code> backbone, and a 20-layer 768D TTS LM paired with CosyVoice2-0.5B Token2Wav.</p>
 <h3 id="sec-2-1">2.1 Complete <code>added_tokens.json</code> 1 Hz TDM Control Token Table (<code>[A-Source Verified]</code>)</h3>
 <p>Auditing <code>MiniCPMO45/added_tokens.json</code> confirms that full-duplex turn control lives directly inside extended Qwen3 special tokens rather than an external hard-coded state machine:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Functional Group / Verified Control Tokens &amp; Exact Token IDs)"><table>
@@ -1106,7 +1106,7 @@ async def test_barge_in_backchannel_and_generation_fence():
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>265d3f7009c7</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>e941e6a74ba8</code></div>
     </footer>
   </main>
   </div>

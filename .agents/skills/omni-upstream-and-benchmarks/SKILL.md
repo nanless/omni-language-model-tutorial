@@ -10,14 +10,14 @@ description: >-
 
 # Omni Upstreams, Licensing & Benchmarks Runbook
 
-Ground truth: `edition_cutoff_date: "2026-12-25"` (single source of truth in `scripts/book_manifest.json`), **268** locked upstream repos (`codes/chapters/ch00/SOURCES.lock.json`, `schema_version: 2.1`, **9** categories, **5** license tiers), **29** commit-pinned upstream reading records across **49** files (`reports/upstream_readings.json`), **7** SOTA matrices / **1,211** fields (`reports/benchmark_sources.json` & `reports/snapshots/2026-12.json`), **387** follow-up rows (`reports/benchmark_followup.tsv`), and **176** catalog rows (`D01–D88` + `B01–B88` in `reports/catalog_readings.tsv`).
+Ground truth: `edition_cutoff_date: "2026-12-25"` (single source of truth in `scripts/book_manifest.json`), **268** locked upstream repos (**259** GitHub + **9** Hugging Face in `codes/chapters/ch00/SOURCES.lock.json`, `schema_version: 2.1`, `verified_date: "2026-12-25"` vs historical baseline `commit_verified_date: "2026-12-15"`, `omitted_extension_count: 42` in `fetch_upstreams.py`, **9** categories, **5** license tiers), **29** commit-pinned upstream reading records across **49** files (`reports/upstream_readings.json`), `reports/snapshots/2026-12.json` (**27** `api_lifecycle_notices`, **7** `sota_matrices`, **7** `commercial_voice_pricing_2026_12` rate cards, **29** `four_layer_license_gotchas`), **94** benchmark sub-tables / **1,211** fields (`reports/benchmark_sources.json`), **387** follow-up rows (`reports/benchmark_followup.tsv`), and **176** catalog rows (`D01–D88` + `B01–B88` in `reports/catalog_readings.tsv`).
 
 ## 1. Inventory & Authority
 
-- **Lockfile & fetcher**: `codes/chapters/ch00/SOURCES.lock.json` and `codes/chapters/ch00/upstream/fetch_upstreams.py` (exact filename—NOT `fetch_sources.py`).
+- **Lockfile & fetcher**: `codes/chapters/ch00/SOURCES.lock.json` (**268** repos = **259** GH + **9** HF; dual-date contract: `verified_date: "2026-12-25"` covers the incremental audit and 17 newly live-verified 2025–2026 repos, while untouched baseline entries preserve `commit_verified_date: "2026-12-15"` without fabricated re-verification) and `codes/chapters/ch00/upstream/fetch_upstreams.py` (exact filename—NOT `fetch_sources.py`; enforces `omitted_extension_count: 42` sparse exclusions = 41 binary/model/audio/video/archive extensions + `*.tar.*`).
 - **5 license tiers across 268 repos**: **197** `permissive` + **4** `weak_copyleft` = **201** default fetchable; **2** `strong_copyleft` (`C9-08`, `C4-07`) + **65** `non_commercial_research` = **67** opt-in only; **0** `closed_api_metadata_only` fetchable.
 - **Compliance & coverage mirrors**: `codes/chapters/ch00/COVERAGE{,_EN}.md`, `codes/chapters/ch00/THIRD_PARTY{,_EN}.md`, and root `THIRD_PARTY.md`.
-- **Snapshots & benchmark ledgers**: `reports/snapshots/2026-12.json` (volatile pricing, API lifecycle/sunset statuses, and 7 SOTA leaderboards anchored to `edition_cutoff_date: "2026-12-25"`; retired/sunset APIs are blocked from active production main tables by gate G7), `reports/benchmark_sources.json`, `reports/benchmark_followup.tsv`, `reports/catalog_readings.tsv`, and `scripts/evidence_search.py` (import-only helper invoked by `scripts/stage_pages.py` with `scripts/evidence_search.html`, not a standalone CLI).
+- **Snapshots & benchmark ledgers**: `reports/snapshots/2026-12.json` (**27** API lifecycle notices, **7** SOTA matrices, **7** commercial voice rate cards, and **29** four-layer license gotchas anchored to `edition_cutoff_date: "2026-12-25"`; retired/sunset APIs are blocked from active production main tables by gate G7), `reports/benchmark_sources.json` (**94** sub-tables / **1,211** fields), `reports/benchmark_followup.tsv` (**387** rows), `reports/catalog_readings.tsv` (**176** rows), and `scripts/evidence_search.py` (import-only helper invoked by `scripts/stage_pages.py` with `scripts/evidence_search.html`, not a standalone CLI).
 
 ## 2. Lockfile & Four-Layer Licensing Rules
 
@@ -30,13 +30,13 @@ Every upstream entry tracks four distinct license layers: **code**, **weights**,
 ## 3. Fragile Pin Traps & De-Line-Locked `HB-06` Workflow
 
 - **Upstream commit bumps**: bumping `commit_sha` in `SOURCES.lock.json` for any of the **29** repos tracked in `reports/upstream_readings.json` invalidates `review_evidence.py --check` (`stale reading`) and `check_pin()` on GitHub-backed claims in `reports/claim_readings.json`. Re-read the target upstream files at the new SHA and update both ledgers in the same commit.
-- **`HB-06` absolute line lock retired (key-anchored verification)**: the legacy absolute line-range lock (`L56–L317` / `L592`) on `codes/chapters/ch00/research{,_en}/06_benchmarks_errata_and_licenses.md` is retired—you may freely insert, reorganize, or update rows in `HB-06` without tripping brittle line-offset failures during Phase A (`zh_rewrite`). Anchor edits by catalog key (`D01–D88`, `B01–B88`, repo ID, and benchmark matrix cell) and verify against primary sources.
-- **Release-barrier ledger sync**: before Phase B release (`bilingual_release`), synchronize `reports/catalog_readings.tsv` and `reports/paper_readings.tsv` spans for unchanged passages via `.venv/bin/python scripts/relocate_evidence_lines.py --ledgers catalog,paper --apply` (followed by `--check`), and re-verify primary sources whenever cell values or factual passages changed.
+- **`HB-06` absolute line lock retired (key-anchored verification across `zh_rewrite` & `bilingual_release`)**: the legacy absolute line-range lock (`L56–L317` / `L592`) on `codes/chapters/ch00/research{,_en}/06_benchmarks_errata_and_licenses.md` is retired across both `zh_rewrite` and `bilingual_release`—you may insert, reorganize, or update rows in `HB-06` anchored by catalog key (`D01–D88`, `B01–B88`, repo ID, and benchmark matrix cell) and verified against primary sources. When `HB-06` or its ledgers change, keep `reports/catalog_readings.tsv`, `reports/bilingual_readings.json` (if any H2 heading changes), and `scripts/stage_pages.py` staging integrity synchronized.
+- **Release-barrier ledger sync**: before release (`bilingual_release`), synchronize `reports/catalog_readings.tsv` and `reports/paper_readings.tsv` spans for unchanged passages via `.venv/bin/python scripts/relocate_evidence_lines.py --ledgers catalog,paper --apply` (followed by `--check`), and re-verify primary sources whenever cell values or factual passages changed.
 
 ## 4. Cross-Pipeline Blast Radius
 
 - **Quantitative figures** (see [`omni-figure-pipeline`](../omni-figure-pipeline/SKILL.md) §6): `codes/chapters/ch00/SOURCES.lock.json` invalidates `fig68`; `reports/snapshots/2026-12.json` invalidates `fig26/49/52/53/67`; `reports/benchmark_sources.json` invalidates `fig26/67` (plus EN twins).
-- **Static course sites** (see [`omni-release-and-ci`](../omni-release-and-ci/SKILL.md) §2): edits to `codes/chapters/ch00/research{,_en}/06_benchmarks_errata_and_licenses.md` (`HB-06`) invalidate `site/` and `site_en/` digests only (PDFs unaffected).
+- **Static course sites** (see [`omni-release-and-ci`](../omni-release-and-ci/SKILL.md) §2): edits to `codes/chapters/ch00/SOURCES.lock.json`, `reports/snapshots/2026-12.json`, or `codes/chapters/ch00/research{,_en}/06_benchmarks_errata_and_licenses.md` (`HB-06`) invalidate BOTH `site/` and `site_en/` (including `ecosystem.html` data bundles and handbook pages) and require rebuilding both sites via `scripts/build_site.py` + `scripts/build_site_en.py` (PDFs unaffected unless figure PNGs also change).
 
 ## 5. Verification Commands
 
@@ -44,10 +44,13 @@ Every upstream entry tracks four distinct license layers: **code**, **weights**,
 # 1. Verify 268-repo lockfile schema, tiers & offline metadata report
 .venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --verify --report
 
-# 2. Verify claim_readings.json + upstream_readings.json + paper_readings.tsv + reference_titles.json
+# 2. Verify claim_readings.json + upstream_readings.json + paper_readings.tsv + reference_titles.json,
+#    line-relocation spans (catalog + paper), and semantic fact preservation
 .venv/bin/python scripts/review_evidence.py --check
+.venv/bin/python scripts/relocate_evidence_lines.py --ledgers catalog,paper --check
+.venv/bin/python scripts/audit_fact_preservation.py --mode check
 
-# 3. Verify 7 SOTA matrices, 387 follow-up rows & 176 HB-06 catalog pins
+# 3. Verify 7 SOTA matrices (94 sub-tables / 1,211 fields), 387 follow-up rows & 176 HB-06 catalog pins
 .venv/bin/python scripts/benchmark_evidence.py
 .venv/bin/python scripts/review_benchmark_cells.py
 

@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../research_en/01_codecs_and_tokenizers.md)
 
-> **手册定位**：本手册对应正文[第 2 章](../../../../chapters/02_acoustic-frontends-ssl.md)与[第 3 章](../../../../chapters/03_neural-codecs-tokenizers.md)，按**“20 行最小可运行实例 → 核心源码逐行解剖 → 关键参数红线表 → 后置全景选型与许可字典”**四步展开，帮助初学者先在普通笔记本上亲手把 24 kHz 波形压成 `(1, 8, 25)` 离散码矩阵，再由点及面掌握 7 个旗舰编解码器、跨仓张量桥接与 SSL 编码器谱系。
+> **手册定位**（信息截止日期：2026-12-25）：本手册对应正文[第 2 章](../../../../chapters/02_acoustic-frontends-ssl.md)与[第 3 章](../../../../chapters/03_neural-codecs-tokenizers.md)，按**“20 行最小可运行实例 → 核心源码逐行解剖 → 关键参数红线表 → 后置全景选型与许可字典”**四步展开，帮助初学者先在普通笔记本上亲手把 24 kHz 波形压成 `(1, 8, 25)` 离散码矩阵，再由点及面掌握 7 个旗舰编解码器、跨仓张量桥接与 SSL 编码器谱系。
 >
 > **证据徽章与权威口径**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；所有源码仓与许可条款对齐 [`SOURCES.lock.json`](../SOURCES.lock.json)，完整定量榜单以 [`docs/source-authority.md`](../../../../docs/source-authority.md) 与 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) Matrix 3 为准。其中 **Mimi 8-cb** 在 §6.1 主表统一锚定 **Llasa Tab. 1**（`PESQ-WB 2.25 / NB 2.80 / STOI 0.91 / UTMOS 3.56 / SIM 0.73`），另列 SAC Tab. 1 复测（`2.26 / 2.80 / 0.91 / 3.63 / 0.74`）作跨协议对照。
 

@@ -171,7 +171,7 @@
   }
   .top-nav a.back-pill:hover {
     background: var(--cobalt);
-    color: #FFFFFF;
+    color: var(--lab-on-accent);
     border-color: var(--cobalt);
     text-decoration: none;
   }
@@ -313,7 +313,7 @@
   }
   button[aria-pressed="true"] {
     background: var(--cobalt);
-    color: #FFFFFF;
+    color: var(--lab-on-accent);
     border-color: var(--cobalt);
   }
   button.btn-subtle {
@@ -328,7 +328,7 @@
   }
   button.btn-danger-outline:hover {
     background: var(--vermilion);
-    color: #FFFFFF;
+    color: var(--lab-on-accent);
     border-color: var(--vermilion);
   }
 
@@ -1888,7 +1888,9 @@ const Sim12Kernel = (function () {
   const SWITCH_KEYS = ["caseFold", "stripPunct", "cjkSpaceSplit", "numNorm", "abbrevNorm", "fillerStrip"];
 
   const state = {
-    lang: (new URLSearchParams(window.location.search).get("lang") || "").toLowerCase().startsWith("en") ? "en" : "zh",
+    lang: (window.LabCore && typeof window.LabCore.detectLang === "function")
+      ? window.LabCore.detectLang("zh")
+      : (/^en(?:[-_]|$)/i.test((new URLSearchParams(window.location.search).get("lang") || "").trim()) ? "en" : "zh"),
     preset: "codeSwitch",
     grain: "mer",
     asymmetric: false,

@@ -17,6 +17,7 @@
   --lab-line-strong: #B8B09E;
 
   /* 5 benchmark semantic accents */
+  --lab-on-accent: #FFFFFF;
   --lab-teal: #0F6A73;
   --lab-teal-soft: #E6F3F4;
   --lab-teal-border: #A7D2D6;
@@ -67,6 +68,7 @@
   --lab-line: #2B3440;
   --lab-line-strong: #404D5E;
 
+  --lab-on-accent: #101419;
   --lab-teal: #45B8C4;
   --lab-teal-soft: rgba(69, 184, 196, 0.14);
   --lab-teal-border: rgba(69, 184, 196, 0.42);
@@ -157,7 +159,7 @@ main {
 
 .top-nav a.back-pill:hover {
   background: var(--lab-teal);
-  color: #FFFFFF;
+  color: var(--lab-on-accent);
   border-color: var(--lab-teal);
   text-decoration: none;
 }
@@ -188,7 +190,7 @@ main {
 
 .top-nav a.lab-overview-link:hover {
   background: var(--lab-teal);
-  color: #FFFFFF;
+  color: var(--lab-on-accent);
   border-color: var(--lab-teal);
   text-decoration: none;
 }
@@ -412,14 +414,14 @@ button:disabled {
 button[aria-pressed="true"],
 button.is-active {
   background: var(--lab-teal);
-  color: #FFFFFF;
+  color: var(--lab-on-accent);
   border-color: var(--lab-teal);
 }
 
 button.preset-btn[aria-pressed="true"] {
   background: var(--lab-indigo);
   border-color: var(--lab-indigo);
-  color: #FFFFFF;
+  color: var(--lab-on-accent);
 }
 
 button.btn-reset {

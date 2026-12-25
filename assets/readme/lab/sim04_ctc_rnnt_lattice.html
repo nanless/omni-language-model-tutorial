@@ -173,7 +173,7 @@ html.is-embed .top-nav, html.lab-embed .top-nav { display: none; }
 .top-nav a.back-pill:hover {
   background: var(--cobalt);
   border-color: var(--cobalt);
-  color: #fff;
+  color: var(--lab-on-accent);
 }
 
 /* Header & Tier A Badge */
@@ -258,12 +258,12 @@ button:hover {
 button[aria-pressed="true"], button.active {
   background: var(--cobalt);
   border-color: var(--cobalt);
-  color: #fff;
+  color: var(--lab-on-accent);
 }
 button.btn-teal[aria-pressed="true"], button.btn-teal.active {
   background: var(--teal);
   border-color: var(--teal);
-  color: #fff;
+  color: var(--lab-on-accent);
 }
 button.btn-warn {
   background: var(--vermilion-soft);
@@ -273,7 +273,7 @@ button.btn-warn {
 button.btn-warn:hover, button.btn-warn[aria-pressed="true"] {
   background: var(--vermilion);
   border-color: var(--vermilion);
-  color: #fff;
+  color: var(--lab-on-accent);
 }
 button.btn-ghost {
   background: var(--bg-panel);
@@ -1565,7 +1565,9 @@ if (typeof window !== "undefined") {
     heightTimer = setTimeout(postEmbedHeight, 50);
   }
 
-  let lang = /^en/i.test(params.get("lang") || "") ? "en" : "zh";
+  let lang = (Core && typeof Core.detectLang === "function")
+    ? Core.detectLang("zh")
+    : (/^en(?:[-_]|$)/i.test((params.get("lang") || "").trim()) ? "en" : "zh");
   let theme = coreInit ? coreInit.theme : "light";
   if (!coreInit) {
     try {

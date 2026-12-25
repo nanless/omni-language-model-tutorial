@@ -87,7 +87,7 @@ These seven flags account for the most common production outages across serving,
 
 ## 2. `MiniCPM-o 4.5`: 1 Hz TDM Control Vocabulary & Full-Duplex Main Loop Anatomy (`[A-Source Verified]`)
 
-This section audits OpenBMB's consolidated upstream [`OpenBMB/MiniCPM-V`](https://github.com/OpenBMB/MiniCPM-V) (Apache-2.0) and three-tier demo server [`OpenBMB/MiniCPM-o-Demo`](https://github.com/OpenBMB/MiniCPM-o-Demo). `MiniCPM-o 4.5` (9B) unites a 27-layer `SigLIP2` vision tower, `Whisper-medium` audio tower (stride-5 pooling, 1.0 s slices), `Qwen3-8B` backbone, and a 20-layer 768D TTS LM paired with CosyVoice2-0.5B Token2Wav.
+This section audits OpenBMB's consolidated upstream [`OpenBMB/MiniCPM-V`](https://github.com/OpenBMB/MiniCPM-V) (`C2-03`, Apache-2.0), the standalone repository [`OpenBMB/MiniCPM-o`](https://github.com/OpenBMB/MiniCPM-o) (`C2-49`, pinned in parallel), and the three-tier demo server [`OpenBMB/MiniCPM-o-Demo`](https://github.com/OpenBMB/MiniCPM-o-Demo) (`C6-19`). `MiniCPM-o 4.5` (9B) unites a 27-layer `SigLIP2` vision tower, `Whisper-medium` audio tower (stride-5 pooling, 1.0 s slices), `Qwen3-8B` backbone, and a 20-layer 768D TTS LM paired with CosyVoice2-0.5B Token2Wav.
 
 ### 2.1 Complete `added_tokens.json` 1 Hz TDM Control Token Table (`[A-Source Verified]`)
 

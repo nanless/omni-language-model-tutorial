@@ -18,7 +18,7 @@
   }
   button.barge:hover:not(:disabled) {
     background: var(--lab-red);
-    color: #FFFFFF;
+    color: var(--lab-on-accent);
     border-color: var(--lab-red);
   }
   button.barge.standby {
@@ -59,9 +59,9 @@
   .legend-val { color: var(--lab-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .fsm-row { display: flex; gap: 0.38rem; flex-wrap: wrap; margin: 0.5rem 0 0.24rem; }
   .fsm-pill { padding: 0.22rem 0.56rem; border-radius: 999px; border: 1px solid var(--lab-line-strong); background: var(--lab-soft); font-size: 0.8rem; font-family: var(--lab-font-mono); color: var(--lab-ink); }
-  .fsm-pill.active { background: var(--lab-green); color: #FFFFFF; border-color: var(--lab-green); font-weight: 700; }
-  .fsm-pill.warn { background: var(--lab-amber); color: #FFFFFF; border-color: var(--lab-amber); font-weight: 700; }
-  .fsm-pill.err { background: var(--lab-red); color: #FFFFFF; border-color: var(--lab-red); font-weight: 700; }
+  .fsm-pill.active { background: var(--lab-green); color: var(--lab-on-accent); border-color: var(--lab-green); font-weight: 700; }
+  .fsm-pill.warn { background: var(--lab-amber); color: var(--lab-on-accent); border-color: var(--lab-amber); font-weight: 700; }
+  .fsm-pill.err { background: var(--lab-red); color: var(--lab-on-accent); border-color: var(--lab-red); font-weight: 700; }
   .viz-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.38rem; }
   .playhead-badge { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.78rem; font-family: var(--lab-font-mono); background: var(--lab-stone); border: 1px solid var(--lab-line-strong); color: var(--lab-ink); }
   .log { font-family: var(--lab-font-mono); font-size: 0.82rem; background: var(--lab-soft); border: 1px solid var(--lab-line); border-radius: var(--lab-radius-sm); padding: 0.65rem 0.82rem; min-height: 92px; line-height: 1.56; white-space: pre-wrap; word-break: break-word; color: var(--lab-ink); }
@@ -524,19 +524,20 @@ const Lab4 = (function () {
     escHtml: s => String(s == null ? "" : s).replace(/[&<>"']/g, c => (
       c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === '"' ? "&quot;" : "&#39;"
     )),
-    detectLang: () => {
+    detectLang: (def) => {
       try {
-        const q = new URLSearchParams(window.location.search).get("lang");
-        if (q === "en" || q === "zh") return q;
+        const q = (new URLSearchParams(window.location.search).get("lang") || "").trim().toLowerCase();
+        if (q === "en" || q.startsWith("en-") || q.startsWith("en_")) return "en";
+        if (q === "zh" || q.startsWith("zh-") || q.startsWith("zh_")) return "zh";
       } catch (_) {}
-      return "zh";
+      return String(def || "").trim().toLowerCase().startsWith("en") ? "en" : "zh";
     },
     getTheme: () => "light",
     applyTheme: t => t,
     onThemeChange: () => {},
     getCanvasPalette: () => ({
       bg: "#FAF8F2", plotBg: "#FFFFFF", grid: "#E0DAD0", border: "#262A30",
-      ink: "#14191F", muted: "#525D69", teal: "#0F6A73", tealSoft: "#93C2C7",
+      ink: "#14191F", muted: "#525D69", onAccent: "#FFFFFF", teal: "#0F6A73", tealSoft: "#93C2C7",
       red: "#B42318", redSoft: "#E6A8A2", amber: "#B45309", green: "#1F6F4A",
       indigo: "#5B4B9A", pillBg: "#FAF8F2", pillBorder: "#D5CEC0", pillText: "#5A3D28"
     }),
@@ -915,7 +916,7 @@ const Lab4 = (function () {
       const isDual = be && be.outcome === "backchannel_continue";
       ctx.fillStyle = pal.green;
       ctx.fillRect(xSpeak, tracks[1].y + 7, xVis - xSpeak, tracks[1].h - 14);
-      ctx.fillStyle = "#FFFFFF"; ctx.font = "10.5px monospace";
+      ctx.fillStyle = pal.onAccent || "#FFFFFF"; ctx.font = "10.5px monospace";
       if (xVis - xSpeak >= 46) {
         ctx.fillText(isDual ? "SPEAK -> DUAL" : "SPEAK", xSpeak + 6, tracks[1].y + 26);
       }
@@ -951,7 +952,7 @@ const Lab4 = (function () {
         ctx.fillText(zh ? "✕ 误杀 620ms 缓冲" : "X 620ms Dropped", bx + 6, tracks[2].y + 25);
         ctx.fillStyle = pal.red;
         ctx.fillRect(bx, tracks[1].y + 7, Math.max(88, dropW * 0.65), tracks[1].h - 14);
-        ctx.fillStyle = "#FFFFFF"; ctx.font = "10px monospace";
+        ctx.fillStyle = pal.onAccent || "#FFFFFF"; ctx.font = "10px monospace";
         ctx.fillText("ROLLBACK (ERR)", bx + 5, tracks[1].y + 26);
       } else if (be.outcome === "backchannel_continue") {
         ctx.fillStyle = "rgba(31, 111, 74, 0.18)";
@@ -964,7 +965,7 @@ const Lab4 = (function () {
         const rbW = Math.min(toX(2550) - bx, 180);
         ctx.fillStyle = pal.amber;
         ctx.fillRect(bx, tracks[1].y + 7, Math.max(92, rbW * 0.7), tracks[1].h - 14);
-        ctx.fillStyle = "#FFFFFF"; ctx.font = "10px monospace";
+        ctx.fillStyle = pal.onAccent || "#FFFFFF"; ctx.font = "10px monospace";
         ctx.fillText("ROLLBACK (KV)", bx + 6, tracks[1].y + 26);
         ctx.fillStyle = "rgba(180, 83, 9, 0.16)";
         ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);

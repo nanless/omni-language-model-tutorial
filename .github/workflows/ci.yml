@@ -21,10 +21,16 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-15, windows-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
     steps:
       - name: Preserve source bytes during checkout
         run: git config --global core.autocrlf false
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
@@ -35,6 +41,4 @@ jobs:
       - name: Install locked zero-GPU Python dependencies
         run: python -m pip install -r requirements.txt
       - name: Run portable CI verification suite
-        env:
-          PYTHONUTF8: "1"
         run: python scripts/run_portable_ci.py

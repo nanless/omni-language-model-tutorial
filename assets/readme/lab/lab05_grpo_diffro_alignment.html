@@ -20,22 +20,22 @@
   .guide-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem; }
   .guide-step { background:var(--lab-soft); border:1px solid var(--lab-line); border-radius:.4rem; padding:.54rem .72rem; font-size:.84rem; line-height:1.46; color:var(--lab-ink-2); }
   .guide-step strong { display:block; color:var(--lab-ink); font-size:.85rem; margin-bottom:.16rem; }
-  .guide-step .gnum { display:inline-block; background:var(--lab-green); color:#fff; border-radius:999px; font-size:.73rem; font-weight:750; padding:.04rem .44rem; margin-right:.32rem; vertical-align:1px; }
+  .guide-step .gnum { display:inline-block; background:var(--lab-green); color:var(--lab-on-accent); border-radius:999px; font-size:.73rem; font-weight:750; padding:.04rem .44rem; margin-right:.32rem; vertical-align:1px; }
 
   /* Quick Counterexample Bar */
   .ce-strip { display:grid; grid-template-columns:1fr 1fr auto; gap:.52rem; margin:0 0 .92rem; }
   button.chip { min-height:30px; padding:.18rem .56rem; font-size:.81rem; font-family:var(--lab-font-mono); }
   button.secondary { background:var(--lab-green-soft); border-color:var(--lab-green-border); color:var(--lab-green); }
-  button.secondary:hover:not(:disabled), button.secondary[aria-pressed="true"] { background:var(--lab-green); border-color:var(--lab-green); color:#fff; }
+  button.secondary:hover:not(:disabled), button.secondary[aria-pressed="true"] { background:var(--lab-green); border-color:var(--lab-green); color:var(--lab-on-accent); }
   button.ce-btn { text-align:left; background:var(--lab-red-soft); border:1px solid var(--lab-red-border); border-left:3.5px solid var(--lab-red); color:var(--lab-red); padding:.46rem .76rem; font-size:.84rem; line-height:1.36; }
   button.ce-btn:hover:not(:disabled) { border-color:var(--lab-red); color:var(--lab-red); filter:brightness(0.97); }
-  button.ce-btn[aria-pressed="true"] { background:var(--lab-red); border-color:var(--lab-red); color:#fff; }
+  button.ce-btn[aria-pressed="true"] { background:var(--lab-red); border-color:var(--lab-red); color:var(--lab-on-accent); }
 
   /* Accessible 4-Tab Bar */
   .tab-bar { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.45rem; margin:0 0 .92rem; }
   .tab-btn { display:flex; flex-direction:column; align-items:flex-start; gap:.1rem; text-align:left; padding:.56rem .74rem; background:var(--lab-card); border:1.5px solid var(--lab-line-strong); border-radius:.46rem; color:var(--lab-ink); min-height:54px; }
   .tab-btn:hover { border-color:var(--lab-teal); color:var(--lab-teal); background:var(--lab-teal-soft); }
-  .tab-btn[aria-selected="true"] { background:var(--lab-teal); border-color:var(--lab-teal); color:#fff; box-shadow:var(--lab-shadow-sm); }
+  .tab-btn[aria-selected="true"] { background:var(--lab-teal); border-color:var(--lab-teal); color:var(--lab-on-accent); box-shadow:var(--lab-shadow-sm); }
   .tab-btn .t-k { font-size:.73rem; font-weight:750; opacity:.82; letter-spacing:.03em; text-transform:uppercase; }
   .tab-btn .t-name { font-size:.87rem; font-weight:700; line-height:1.28; }
   .tab-panel { display:none; }
@@ -1051,19 +1051,20 @@ const Lab5 = (function () {
     escHtml: s => String(s == null ? "" : s).replace(/[&<>"']/g, c => (
       c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === '"' ? "&quot;" : "&#39;"
     )),
-    detectLang: () => {
+    detectLang: (def) => {
       try {
-        const q = new URLSearchParams(window.location.search).get("lang");
-        if (q === "en" || q === "zh") return q;
+        const q = (new URLSearchParams(window.location.search).get("lang") || "").trim().toLowerCase();
+        if (q === "en" || q.startsWith("en-") || q.startsWith("en_")) return "en";
+        if (q === "zh" || q.startsWith("zh-") || q.startsWith("zh_")) return "zh";
       } catch (_) {}
-      return "zh";
+      return String(def || "").trim().toLowerCase().startsWith("en") ? "en" : "zh";
     },
     getTheme: () => "light",
     applyTheme: t => t,
     onThemeChange: () => {},
     getCanvasPalette: () => ({
       bg: "#FAF8F2", plotBg: "#FFFFFF", grid: "#E0DAD0", border: "#262A30",
-      ink: "#14191F", muted: "#525D69", teal: "#0F6A73", tealSoft: "#93C2C7",
+      ink: "#14191F", muted: "#525D69", onAccent: "#FFFFFF", teal: "#0F6A73", tealSoft: "#93C2C7",
       red: "#B42318", redSoft: "#E6A8A2", amber: "#B45309", green: "#1F6F4A",
       indigo: "#5B4B9A", pillBg: "#FAF8F2", pillBorder: "#D5CEC0", pillText: "#5A3D28"
     }),

@@ -152,7 +152,7 @@ def validate_manifest_and_chapter_h1_alignment(
 
 
 class TestPhase2Batch2H1AndReorderContracts(unittest.TestCase):
-    def test_all_25_chapters_h1_manifest_filename_and_html_alignment(self) -> None:
+    def test_all_26_chapters_h1_manifest_filename_and_html_alignment(self) -> None:
         errs = validate_manifest_and_chapter_h1_alignment(ROOT, check_built_sites=True)
         self.assertEqual(errs, [], "H1 / manifest / filename alignment violations:\n" + "\n".join(errs))
 
@@ -307,7 +307,7 @@ class TestPhase2Batch2H1AndReorderContracts(unittest.TestCase):
             for tag in (r"\tag{13-1}", r"\tag{13-2}", r"\tag{13-3}"):
                 self.assertIn(tag, ch13)
 
-    def test_cli_bidirectional_aliases_and_17_active_1hop_redirects(self) -> None:
+    def test_cli_bidirectional_aliases_and_28_active_1hop_redirects(self) -> None:
         # 1. CLI registries map frozen code_pkg to canonical new IDs while preserving all 56 legacy aliases
         reg_by_id = {cli.chapter_id: cli for _, cli in suites()}
         for i in range(1, 21):

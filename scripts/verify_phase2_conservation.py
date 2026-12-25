@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.manifest_utils import edition_cutoff_date
 from scripts.quality_check import ALL_TAG_RE, EXERCISE_ANCHOR_RE, FULL_GIT_SHA_RE, mask_fenced_code
 
 DEFAULT_BASELINE_REL = Path("reports/phase2_conservation_baseline_2996be9.json")
@@ -190,7 +191,7 @@ def _detect_git_metadata(root: Path, git_head_override: str | None = None) -> tu
             timeout=5,
         ).strip()
     except Exception:
-        cdate = "2026-12-21"
+        cdate = edition_cutoff_date()
     return head, cdate
 
 

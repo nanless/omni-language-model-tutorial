@@ -25,7 +25,7 @@
   button.secondary:hover:not(:disabled),
   button.secondary[aria-pressed="true"] {
     background: var(--lab-green);
-    color: #FFFFFF;
+    color: var(--lab-on-accent);
     border-color: var(--lab-green);
   }
   .audio-status {
@@ -594,19 +594,20 @@ const Lab3 = (function () {
     escHtml: s => String(s == null ? "" : s).replace(/[&<>"']/g, c => (
       c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === '"' ? "&quot;" : "&#39;"
     )),
-    detectLang: () => {
+    detectLang: (def) => {
       try {
-        const q = new URLSearchParams(window.location.search).get("lang");
-        if (q === "en" || q === "zh") return q;
+        const q = (new URLSearchParams(window.location.search).get("lang") || "").trim().toLowerCase();
+        if (q === "en" || q.startsWith("en-") || q.startsWith("en_")) return "en";
+        if (q === "zh" || q.startsWith("zh-") || q.startsWith("zh_")) return "zh";
       } catch (_) {}
-      return "zh";
+      return String(def || "").trim().toLowerCase().startsWith("en") ? "en" : "zh";
     },
     getTheme: () => "light",
     applyTheme: t => t,
     onThemeChange: () => {},
     getCanvasPalette: () => ({
       bg: "#FAF8F2", plotBg: "#FFFFFF", grid: "#E0DAD0", border: "#262A30",
-      ink: "#14191F", muted: "#525D69", teal: "#0F6A73", tealSoft: "#93C2C7",
+      ink: "#14191F", muted: "#525D69", onAccent: "#FFFFFF", teal: "#0F6A73", tealSoft: "#93C2C7",
       red: "#B42318", redSoft: "#E6A8A2", amber: "#B45309", green: "#1F6F4A",
       indigo: "#5B4B9A", pillBg: "#FAF8F2", pillBorder: "#D5CEC0", pillText: "#5A3D28"
     }),

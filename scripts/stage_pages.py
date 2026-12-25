@@ -26,11 +26,19 @@ GUIDES = {
     "benchmark-sources": ("zh-CN", "评测矩阵原表核对 · Benchmark Sources"),
 }
 
+THEME_INIT_SCRIPT = (
+    "<script>(function(){try{"
+    "var t=localStorage.getItem('omni_tutorial_theme');"
+    "if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;"
+    "}catch(e){}})();</script>"
+)
+
 GUIDE_CHROME_CSS = """
 body {
   background: #F6F4EE;
   color: #14191F;
   margin: 0;
+  overflow-x: clip;
 }
 .guide-topbar {
   position: sticky;
@@ -74,13 +82,88 @@ body {
   user-select: none;
 }
 main.main {
+  width: min(920px, calc(100% - 1.25rem));
   max-width: 920px;
+  min-width: 0;
+  box-sizing: border-box;
   margin: 1.25rem auto 2.5rem;
   padding: 1.5rem clamp(1rem, 3vw, 2.2rem) 2.25rem;
   background: #FFFFFF;
   border: 1px solid #DBD5C7;
   border-radius: 10px;
   box-shadow: 0 2px 10px rgba(20, 25, 31, 0.04);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101419;
+  --panel: #171D25;
+  --panel-soft: #1C242E;
+  --ink: #EAE6DC;
+  --muted: #93A1B2;
+  --accent: #79AEF2;
+  --accent-warm: #F07A6A;
+  --ok: #49B8AE;
+  --line: #2A333E;
+  --code-bg: #232C37;
+}
+html[data-theme="dark"] body {
+  background: #101419;
+  color: #EAE6DC;
+}
+html[data-theme="dark"] .guide-topbar {
+  background: rgba(16, 20, 25, 0.94);
+  border-bottom-color: #2A333E;
+}
+html[data-theme="dark"] .guide-topbar a {
+  color: #79AEF2;
+}
+html[data-theme="dark"] .guide-topbar a:hover {
+  background: rgba(121, 174, 242, 0.16);
+}
+html[data-theme="dark"] .guide-topbar a.guide-home {
+  background: #2C5EA0;
+  color: #FFFFFF;
+}
+html[data-theme="dark"] .guide-topbar a.guide-home:hover {
+  background: #3A72BC;
+  color: #FFFFFF;
+}
+html[data-theme="dark"] .guide-sep {
+  color: #4E5B6B;
+}
+html[data-theme="dark"] main.main {
+  background: #171D25;
+  border-color: #2A333E;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.36);
+}
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4 {
+  color: #EAE6DC;
+}
+html[data-theme="dark"] blockquote {
+  background: #1C242E;
+  color: #C8D1DC;
+  border-left-color: #49B8AE;
+}
+html[data-theme="dark"] table {
+  border-top-color: #4E5B6B;
+  border-bottom-color: #4E5B6B;
+}
+html[data-theme="dark"] th,
+html[data-theme="dark"] td {
+  border-bottom-color: #2A333E;
+}
+html[data-theme="dark"] thead th {
+  background: #1C242E;
+  border-bottom-color: #4E5B6B;
+  color: #EAE6DC;
+}
+html[data-theme="dark"] .equation-anchor:target,
+html[data-theme="dark"] .book-figure:target {
+  background: rgba(233, 166, 77, 0.16);
+  outline-color: rgba(233, 166, 77, 0.55);
 }
 """
 
@@ -117,7 +200,8 @@ ROOT_INDEX_HTML = (
     '<meta name="viewport" content="width=device-width,initial-scale=1">'
     '<meta http-equiv="refresh" content="0; url=./site/index.html">'
     '<title>全模态与语音语言模型教程 · Omni &amp; Speech LM Tutorial</title>'
-    '<style>'
+    + THEME_INIT_SCRIPT
+    + '<style>'
     'body{margin:0;min-height:100vh;display:grid;place-items:center;padding:1.5rem;'
     'background:#F6F4EE;color:#14191F;font-family:"PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;}'
     '.gate-card{max-width:520px;width:100%;background:#FFFFFF;border:1px solid #DBD5C7;'
@@ -137,6 +221,17 @@ ROOT_INDEX_HTML = (
     'border-top:1px solid #EFEBE1;font-size:0.84rem;color:#4E5A67;}'
     '.gate-links a{color:#1C4A86;text-decoration:none;font-weight:600;}'
     '.gate-links a:hover{text-decoration:underline;}'
+    'html[data-theme="dark"]{color-scheme:dark;}'
+    'html[data-theme="dark"] body{background:#101419;color:#EAE6DC;}'
+    'html[data-theme="dark"] .gate-card{background:#171D25;border-color:#2A333E;border-top-color:#79AEF2;box-shadow:0 10px 28px rgba(0,0,0,0.45);}'
+    'html[data-theme="dark"] .gate-kicker{color:#F07A6A;}'
+    'html[data-theme="dark"] .gate-sub{color:#93A1B2;}'
+    'html[data-theme="dark"] .gate-btn{border-color:#79AEF2;color:#79AEF2;background:#1C242E;}'
+    'html[data-theme="dark"] .gate-btn:hover{background:rgba(121,174,242,0.16);}'
+    'html[data-theme="dark"] .gate-btn--primary{background:#2C5EA0;border-color:#2C5EA0;color:#FFFFFF;}'
+    'html[data-theme="dark"] .gate-btn--primary:hover{background:#3A72BC;color:#FFFFFF;}'
+    'html[data-theme="dark"] .gate-links{border-top-color:#2A333E;color:#93A1B2;}'
+    'html[data-theme="dark"] .gate-links a{color:#79AEF2;}'
     '</style></head><body>'
     '<main class="gate-card">'
     '<p class="gate-kicker">Bilingual Offline Course · Zero-GPU Textbook &amp; Labs</p>'
@@ -317,18 +412,19 @@ def stage(directory: Path) -> None:
         shutil.copy2(ROOT / audio / name, directory / audio / name)
 
     # Keep Markdown sources alongside the readable, fully local lesson pages.
-    from scripts.build_site import SITE_CSS, render_markdown
+    from scripts.build_site import SITE_CSS, enhance_tables, render_markdown
     for stem, (language, title) in GUIDES.items():
         body = render_markdown((directory / "docs" / (stem + ".md")).read_text(encoding="utf-8"))
-        body = rewrite_guide_body(body)
+        body = enhance_tables(rewrite_guide_body(body), english=(language == "en"))
         if stem == "evidence-review":
             from scripts.evidence_search import index_rows, render_search
             body = render_search(index_rows()) + body
         (directory / "docs" / (stem + ".html")).write_text(
             f'<!doctype html><html lang="{language}"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>{title}</title><style>' + SITE_CSS + GUIDE_CHROME_CSS + '</style>'
-            '<script>window.MathJax={tex:{inlineMath:[["$","$"]]}}</script>'
+            f'<title>{title}</title>' + THEME_INIT_SCRIPT
+            + '<style>' + SITE_CSS + GUIDE_CHROME_CSS + '</style>'
+            '<script>window.MathJax={tex:{inlineMath:[["$","$"]],displayMath:[["$$","$$"]]}}</script>'
             '<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script></head><body>'
             + (GUIDE_TOPBAR_HTML_EN if language == "en" else GUIDE_TOPBAR_HTML)
             + '<main class="main">' + guide_links(body) + '</main></body></html>', encoding="utf-8")

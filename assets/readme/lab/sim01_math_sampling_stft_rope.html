@@ -151,7 +151,7 @@
   }
   .top-nav a.back-pill:hover {
     background: var(--a);
-    color: #FFFFFF;
+    color: var(--lab-on-accent);
     border-color: var(--a);
     text-decoration: none;
   }
@@ -256,7 +256,7 @@
   button[aria-pressed="true"],
   button.is-active {
     background: var(--a);
-    color: #FFFFFF;
+    color: var(--lab-on-accent);
     border-color: var(--a);
   }
   button.btn-warm {
@@ -265,7 +265,7 @@
   }
   button.btn-warm:hover {
     background: var(--b);
-    color: #FFFFFF;
+    color: var(--lab-on-accent);
   }
   button.btn-ok {
     border-color: var(--ok);
@@ -273,7 +273,7 @@
   }
   button.btn-ok:hover {
     background: var(--ok);
-    color: #FFFFFF;
+    color: var(--lab-on-accent);
   }
   button.btn-subtle {
     background: var(--stone);
@@ -2868,9 +2868,9 @@ const Sim01Core = (function () {
   // Initialization (URL params: ?lang=en|zh, ?embed=1, ?theme=dark|light, ?tab=all|a|b|c)
   // ========================================================================
   function detectInitialLang(params) {
-    const qLang = (params.get("lang") || "").toLowerCase();
-    if (qLang.startsWith("en")) return "en";
-    if (qLang.startsWith("zh")) return "zh";
+    const qLang = (params.get("lang") || "").trim().toLowerCase();
+    if (qLang === "en" || qLang.startsWith("en-") || qLang.startsWith("en_")) return "en";
+    if (qLang === "zh" || qLang.startsWith("zh-") || qLang.startsWith("zh_")) return "zh";
     if (window.LabCore && typeof window.LabCore.detectLang === "function") {
       return window.LabCore.detectLang() === "en" ? "en" : "zh";
     }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="58802968e707">
+<meta name="tutorial-source-digest" content="e83bfdb8a6db">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -2762,7 +2762,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td style="text-align: center;"><strong>L04</strong></td>
-<td style="text-align: left;"><code>NVIDIA/NeMo</code>（<strong>已纠偏</strong>）</td>
+<td style="text-align: left;"><code>NVIDIA/NeMo</code>（商用洁净确认）</td>
 <td style="text-align: left;">Apache-2.0</td>
 <td style="text-align: left;"><strong>代际精细分裂</strong>：<code>Parakeet-TDT v2/v3</code>、<code>Canary-1B v2</code>、<strong><code>Canary-Qwen-2.5B</code></strong> 与 <strong><code>Streaming Sortformer v2</code></strong> 均为 <strong>CC-BY-4.0</strong>，<strong><code>Sortformer v2.1</code></strong> 为 <strong>NVIDIA Open Model License</strong>；仅早期离线 <code>Sortformer v1</code> 与 <code>Canary v1</code> 为 CC-BY-NC-4.0</td>
 <td style="text-align: left;">商用 ASR 与流式说话人日志均可直接选用 v2/v2.1 洁净 checkpoint，勿误用 v1 旧版</td>
@@ -2820,12 +2820,12 @@ window.MathJax = {
 <td style="text-align: center;"><strong>L12</strong></td>
 <td style="text-align: left;"><code>Audio Flamingo</code> / <code>Freeze-Omni</code> / <code>LLaMA-Omni</code> / <code>SongGeneration</code> / <code>NemotronLabs VoiceChat</code></td>
 <td style="text-align: left;">MIT / Apache-2.0 / 自定义</td>
-<td style="text-align: left;"><strong>研究权重与 OpenMDW 区分</strong>：AF（NVIDIA OneWay NC）、Freeze-Omni（VITA Research）、LLaMA-Omni（ICTNLP）与 <code>SongGeneration</code>（2026-12 实测 404）均限非商用；<strong><code>NemotronLabs VoiceChat 11B</code></strong> 采用 <strong><code>OpenMDW License Agreement v1.1</code></strong>，区别于 <code>PersonaPlex</code> 的 NVIDIA Open Model License</td>
+<td style="text-align: left;"><strong>研究权重与 OpenMDW 区分</strong>：AF（NVIDIA OneWay NC）、Freeze-Omni（VITA Research）、LLaMA-Omni（ICTNLP）与 <code>SongGeneration</code>（原 GitHub 仓 404，现锁定至官方 HF Space <code>tencent/SongGeneration</code>，<code>C3-26</code>）均限非商用；<strong><code>NemotronLabs VoiceChat 11B</code></strong> 采用 <strong><code>OpenMDW License Agreement v1.1</code></strong>，区别于 <code>PersonaPlex</code> 的 NVIDIA Open Model License</td>
 <td style="text-align: left;">研究权重仅作学术对照；商用部署须逐条审阅 NVIDIA Open Model License 与 OpenMDW v1.1 条款差异</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>L13</strong></td>
-<td style="text-align: left;"><code>pyannote-audio</code> / <code>sam-audio</code> / <code>pocket-tts</code>（<strong>已纠偏</strong>）</td>
+<td style="text-align: left;"><code>pyannote-audio</code> / <code>sam-audio</code> / <code>pocket-tts</code>（商用洁净确认）</td>
 <td style="text-align: left;">MIT / SAM License</td>
 <td style="text-align: left;"><strong>区分门控可商用与自定义 AUP</strong>：HF 门控不等同于非商用——<code>pyannote 3.1</code>（<strong>MIT</strong>）、<code>community-1</code>（<strong>CC-BY-4.0</strong>）与 <strong><code>Kyutai Pocket TTS</code>（门控 CC-BY-4.0）</strong>均需 <code>HF_TOKEN</code> 同意条目但<strong>允许商用</strong>；<code>sam-audio</code> 则受 Meta 自定义 <strong>SAM License</strong> 约束</td>
 <td style="text-align: left;">CI/CD 托管门控密钥即可商用 <code>pyannote</code> 与 <code>Pocket TTS</code>；<code>sam-audio</code> 须法务审签 SAM AUP 与贸易合规</td>
@@ -3007,8 +3007,8 @@ window.MathJax = {
 </tr>
 <tr>
 <td style="text-align: left;"><code>OpenBMB/MiniCPM-o</code></td>
-<td style="text-align: left;"><code>https://github.com/OpenBMB/MiniCPM-V</code>（配套 <code>OpenBMB/MiniCPM-o-Demo</code>）</td>
-<td style="text-align: left;">主线合流于 <code>MiniCPM-V</code>，权重 <code>openbmb/MiniCPM-o-4_5</code></td>
+<td style="text-align: left;"><code>https://github.com/OpenBMB/MiniCPM-V</code>（<code>C2-03</code>）、<code>https://github.com/OpenBMB/MiniCPM-o</code>（<code>C2-49</code>）与 <code>OpenBMB/MiniCPM-o-Demo</code>（<code>C6-19</code>）</td>
+<td style="text-align: left;">三仓并列锁定：<code>MiniCPM-V</code>（<code>C2-03</code>）、独立仓 <code>OpenBMB/MiniCPM-o</code>（<code>C2-49</code>）与 <code>OpenBMB/MiniCPM-o-Demo</code>（<code>C6-19</code>），权重 <code>openbmb/MiniCPM-o-4_5</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>HKUSTAudio/xcodec2</code></td>
@@ -3289,7 +3289,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>58802968e707</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>e83bfdb8a6db</code></div>
     </footer>
   </main>
   </div>

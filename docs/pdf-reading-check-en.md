@@ -41,8 +41,8 @@ Record the commit, build date, file hashes, page counts, sizes, operating system
 | Sample | Action and expected result | Chinese | English |
 |---|---|---|---|
 | Figure 125 and adjacent text, Chinese p. `654` and English p. `702` | Read the whole page. Inspect Figure 125 labels, subscripts, superscripts, punctuation, and column edges for clipping, missing glyphs, and collisions. | Unverified | Unverified |
-| Chapter 15, matrices 3 and 5, Chinese pp. `704–705` and English pp. `757–758` | Read across a page boundary. Check header associations, spoken formulas in repeated headers, and the first body row. | Unverified | Unverified |
-| Section 14.2.3 and equations, Chinese p. `655` and English p. `703` | Compare signs, indices, numerators, and denominators. Advance in reading order with a screen reader and record how the English descriptions sound in context. | Unverified | Unverified |
+| Chapter 15, matrices 3 and 5, Chinese pp. `704–705` and English pp. `757–758` | Inspect both single-page 5-row pillar summary tables for header-to-cell associations, numeric alignment, and inline math legibility; confirm zero column clipping and accurate row-by-row screen-reader output. | Unverified | Unverified |
+| Section 14.2.3 and equations, Chinese p. `655` and English pp. `703–704` | Compare signs, indices, numerators, and denominators. Advance in reading order with a screen reader and record how the English descriptions sound in context. | Unverified | Unverified |
 | Exercise `E09-08`, starting on Chinese p. `478` and English p. `509` | Check question, hints, and answers in order. Verify figure descriptions, expanded disclosures, and section destinations. | Unverified | Unverified |
 | Contents and last page, Chinese pp. `2–15` & p. `1,030`; English pp. `2–16` & p. `1,101` | Verify clickable right-aligned TOC page numbers and dotted leaders from p. 2 onward (100% matching bookmark destinations), zero narrow-column short-reference orphan wraps (`Ch. N`, `Gate 2b`, `App. C`), and clean closing continuity. | Unverified | Unverified |
 

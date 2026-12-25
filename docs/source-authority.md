@@ -10,9 +10,9 @@
 
 | 模型与配置 | 因果性 / 帧率 / 码率 | `PESQ-WB / NB` ($\uparrow$) | `STOI` ($\uparrow$) | `UTMOS` ($\uparrow$) | `SIM` ($\uparrow$) | 一手权威来源与协议消歧说明 |
 |---|---|---|---:|---:|---:|---|
-| **X-Codec 2.0**（8D FSQ $4^8=65{,}536$） | 非流式 · `50.0 Hz` · `0.80 kbps`（16 kHz） | **`2.43`** / `3.04` | `0.92` | `4.13` | `0.82` | `Llasa`（`arXiv:2502.04128`）与 `Qwen3-TTS`（`arXiv:2601.15621` Tab. 4）LibriSpeech `test-clean`；HuBERT-L `WER = 2.47%`，权重受原版 Emilia `CC-BY-NC-4.0` 约束 `L05`，旧快照 `2.44` 为四舍五入残留已废止 |
-| **XY-Tokenizer**（8-RVQ，$V=1{,}024$） | 非流式 · `12.5 Hz` · `1.00 kbps`（16 kHz） | **`2.41`** / `3.00` | `0.91` | `3.98` | `0.83` | 主表统一取 `Qwen3-TTS`（`arXiv:2601.15621` Tab. 4）LibriSpeech `test-clean` 横评值；原论文 `arXiv:2506.23325` Tab. 1 自测子集报 `PESQ-WB 2.49 / PESQ-NB 3.10 / STOI 0.92 / SIM 0.85`（旧快照 `2.5` 源于此四舍五入），`MiMo-Audio`（`arXiv:2512.23808`）Seed-TTS EN/ZH 报 `PESQ-WB 2.14 / 2.24` |
-| **MOSS-Audio-Tokenizer**（32-cb CAT） | 因果流式 · `12.5 Hz` · `4.00 kbps`（24 kHz） | **`3.69`** / `3.95` | `0.97` | — | `0.97` | `arXiv:2602.10934` Tab. 2 LibriSpeech `test-clean`；1.6B 纯因果 Transformer，Apache-2.0，早期手册草稿 `~3.75` 已统一校准为精确值 `3.69` |
+| **X-Codec 2.0**（8D FSQ $4^8=65{,}536$） | 非流式 · `50.0 Hz` · `0.80 kbps`（16 kHz） | **`2.43`** / `3.04` | `0.92` | `4.13` | `0.82` | `Llasa`（`arXiv:2502.04128`）与 `Qwen3-TTS`（`arXiv:2601.15621` Tab. 4）LibriSpeech `test-clean`；HuBERT-L `WER = 2.47%`，权重受原版 Emilia `CC-BY-NC-4.0` 约束 `L05`；不采用四舍五入近似值 `2.44` |
+| **XY-Tokenizer**（8-RVQ，$V=1{,}024$） | 非流式 · `12.5 Hz` · `1.00 kbps`（16 kHz） | **`2.41`** / `3.00` | `0.91` | `3.98` | `0.83` | 主表统一取 `Qwen3-TTS`（`arXiv:2601.15621` Tab. 4）LibriSpeech `test-clean` 横评值；原论文 `arXiv:2506.23325` Tab. 1 自测子集报 `PESQ-WB 2.49 / PESQ-NB 3.10 / STOI 0.92 / SIM 0.85`（近似值 `2.5` 源于此四舍五入），`MiMo-Audio`（`arXiv:2512.23808`）Seed-TTS EN/ZH 报 `PESQ-WB 2.14 / 2.24` |
+| **MOSS-Audio-Tokenizer**（32-cb CAT） | 因果流式 · `12.5 Hz` · `4.00 kbps`（24 kHz） | **`3.69`** / `3.95` | `0.97` | — | `0.97` | `arXiv:2602.10934` Tab. 2 LibriSpeech `test-clean`；1.6B 纯因果 Transformer，Apache-2.0，精确值为 `3.69`（不采用估算值 `~3.75`） |
 | **MOSS-Audio-Tokenizer**（16-cb CAT） | 因果流式 · `12.5 Hz` · `2.00 kbps`（24 kHz） | **`3.41`** / `3.78` | `0.96` | — | `0.95` | `arXiv:2602.10934` Tab. 2 LibriSpeech `test-clean` |
 | **MOSS-Audio-Tokenizer**（8-cb CAT） | 因果流式 · `12.5 Hz` · `1.00 kbps`（24 kHz） | **`2.87`** / `3.38` | `0.94` | — | `0.88` | `arXiv:2602.10934` Tab. 2 LibriSpeech `test-clean` |
 | **Qwen-TTS-Tokenizer-12Hz**（16-cb） | 因果流式 · `12.5 Hz` · `2.20 kbps`（24 kHz） | **`3.21`** / `3.68` | `0.96` | `4.16` | `0.95` | `Qwen3-TTS`（`arXiv:2601.15621` Tab. 4）LibriSpeech `test-clean` |
@@ -55,7 +55,7 @@ Qwen 12 Hz 在本表为作者自报。若与 MOSS 进行同表比较，请用 [M
 | **静态评测快照** | `reports/snapshots/2026-12.json` | `X-Codec2` `pesq_wb = 2.43`；`XY-Tokenizer` `pesq_wb = 2.41, stoi = 0.91, utmos = 3.98, sim = 0.83`（备注原论文自测 `2.49`） |
 | **中英主教材正文与图注** | `chapters/03_*.md`、`chapters/14_*.md`、`chapters/15_*.md` 及 `chapters_en/` 同名文件 | `X-Codec 2.0 = 2.43`；`T-Mimi = 3.21 / 3.16 / 2.74 / 2.32`；图 125 图注严格拆开 `400 ms` 跨请求队头阻塞与单并发 `426,078 ms → 1,164 ms` |
 | **双语实战手册** | `codes/chapters/ch00/research{,_en}/01_*.md`、`04_*.md`、`06_*.md` | `MOSS-32cb = 3.69`、`X-Codec 2.0 = 2.43`、`XY-Tokenizer = 2.41`（备注 `2.49`）、`vLLM-Omni` 三口径分离并回链本表 |
-| **制图脚本与英文图翻译表** | `scripts/make_quant_part1.py`（`fig17`）、`scripts/make_quant_part2.py`（`fig61`、`fig67`）、`scripts/concept_part3.py`（`fig125`）、`scripts/figure_en_translations.json` | `fig17` 绘 `(0.80, 2.43)` 与 `(1.00, 2.41)`；`fig61c` 绘 `[3.21, 3.16, 2.74, 2.32]`；`fig125a` 顶部条改为 `"三池解耦后：Prefill 与 80 ms 声码帧零抢占！"` |
+| **制图脚本与英文图翻译表** | `scripts/make_quant_part1.py`（`fig17`）、`scripts/make_quant_part2.py`（`fig61`、`fig67`）、`scripts/concept_part3.py`（`fig125`）、`scripts/figure_en_translations.json` | `fig17` 绘 `(0.80, 2.43)` 与 `(1.00, 2.41)`；`fig61c` 绘 `[3.21, 3.16, 2.74, 2.32]`；`fig125a` 顶部条使用 `"三池解耦后：Prefill 与 80 ms 声码帧零抢占！"` |
 | **浏览器交互实验室** | `assets/readme/lab/lab06_quantization_vram_spatial.html` | 50k 步下，混合、全 INT8 与全 INT4 的 PESQ 分别为 2.99、2.74、2.32。FP16 仅估容量。 |
 
 ## English

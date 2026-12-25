@@ -54,7 +54,7 @@ from scripts.manifest_utils import (
 from scripts.pdf_input_identity import verify_pdf_input_metadata
 
 EXPECTED_SITE_MIN_EQ_ANCHORS = 450
-EXPECTED_PDF_MIN_PAGES = 300
+EXPECTED_PDF_MIN_PAGES = quality_floors().get("pdf_min_pages") or 950
 EXPECTED_PDF_MIN_FORMULAS = 10000
 EXPECTED_PDF_MIN_LBODY = 500
 
@@ -1224,7 +1224,7 @@ def check_pdf(manifest: dict, errors: list[str]) -> None:
         errors,
         expected_lang="zh-CN",
         expected_font_size=16.0,
-        expected_min_pages=EXPECTED_PDF_MIN_PAGES,
+        expected_min_pages=quality_floors(manifest).get("pdf_min_pages") or EXPECTED_PDF_MIN_PAGES,
         expected_min_formulas=EXPECTED_PDF_MIN_FORMULAS,
         expected_min_lbody=EXPECTED_PDF_MIN_LBODY,
         html_builder=lambda d: build_pdf.build_combined_html(d, manifest),

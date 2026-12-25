@@ -36,6 +36,7 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Check source parity and terminology before printing
         run: |
+          python scripts/audit_fact_preservation.py --mode check
           python scripts/chapter_anchors.py --check
           python scripts/language_bars.py --check
           python scripts/style_lint.py --strict \
@@ -73,12 +74,18 @@ jobs:
         run: |
           python scripts/check_exercise_catalog.py --run
           python scripts/review_evidence.py --check
+          python scripts/relocate_evidence_lines.py --check
           python scripts/benchmark_evidence.py
           python scripts/review_benchmark_cells.py
           python scripts/bilingual_triage.py
           python scripts/figure_evidence.py
           python scripts/replay_duplex.py --check reports/replay_duplex.json
           python scripts/audit_audio_inventory.py
+          python scripts/generate_readme_svgs.py --check
+          python scripts/make_svgs_en.py --check
+          python scripts/build_audio_peaks.py --check
+          node assets/readme/lab/export-labs.mjs --check
+          python codes/chapters/ch00/upstream/fetch_upstreams.py --verify --report
       - name: Verify both sets of numbered figures and raw reports
         run: python scripts/portable_figure_report_checks.py
       - name: Rebuild site and portable introductions from sources
@@ -92,7 +99,7 @@ jobs:
           # Use the author's commit date in both editions, even across UTC midnight.
           python scripts/build_pdf_both.py --build-date "$(git show -s --format=%as HEAD)"
       - name: Preserve validated print pair for cross-host comparison
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: bilingual-print-${{ github.sha }}
           path: dist/omni-lm-tutorial*.pdf
@@ -104,7 +111,7 @@ jobs:
         run: |
           python scripts/stage_pages.py _pages
           python scripts/release_record.py _pages release-record.json --create
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: checked-candidate-${{ github.sha }}
           path: release-record.json

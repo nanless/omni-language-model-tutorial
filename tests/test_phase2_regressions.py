@@ -483,7 +483,7 @@ class TestThreeTrackEntry(unittest.TestCase):
 
 
 class TestTopbarNavigationAndBacklinks(unittest.TestCase):
-    """Phase 2 deliverable 4: Built-site topbar nav, responsive CSS, and 25/25 chapter backlinks."""
+    """Phase 2 deliverable 4: Built-site topbar nav, responsive CSS, and 26/26 chapter backlinks."""
 
     STANDALONE_SITE_PAGES = ("glossary.html", "ecosystem.html")
 
@@ -496,7 +496,7 @@ class TestTopbarNavigationAndBacklinks(unittest.TestCase):
             + len(authored_research(manifest))
             + len(self.STANDALONE_SITE_PAGES)
         )
-        self.assertIn(len(authored_chapters(manifest)), (25, 26))
+        self.assertEqual(len(authored_chapters(manifest)), 26)
         self.assertEqual(expected_pages, 36, f"Expected 36 built pages (26 chapters + 8 handbooks + 2 dashboards), got {expected_pages}")
         for standalone in self.STANDALONE_SITE_PAGES:
             self.assertTrue((site_dir / standalone).is_file(), f"Missing standalone page {site_dir.name}/{standalone}")
@@ -567,12 +567,12 @@ class TestTopbarNavigationAndBacklinks(unittest.TestCase):
         self.assertRegex(css, r"max-width\s*:\s*calc\(\s*100vw\s*-\s*24px\s*\)|100vw")
         self.assertRegex(css, r"@media\s+print[\s\S]*?\.site-topbar[\s\S]*?display\s*:\s*none")
 
-    def test_all_25_chapters_have_symmetric_handbook_and_lab_backlinks(self) -> None:
+    def test_all_26_chapters_have_symmetric_handbook_and_lab_backlinks(self) -> None:
         zh_dir = ROOT / "chapters"
         en_dir = ROOT / "chapters_en"
         from scripts.manifest_utils import authored_chapters, load_manifest
         manifest_files = sorted(ch["file"] for ch in authored_chapters(load_manifest()))
-        self.assertIn(len(manifest_files), (25, 26))
+        self.assertEqual(len(manifest_files), 26)
         zh_chapters = sorted(p for p in zh_dir.glob("*.md"))
         en_chapters = sorted(p for p in en_dir.glob("*.md"))
 

@@ -31,10 +31,10 @@ Mandatory contracts when authoring audio:
   - `--custom-*` (6 suites: `ch00`, `ch03`, `ch05`, `ch12`, `ch13`, `ch15`): export shared-gain baseline/tweaked A/B 16 kHz PCM16 WAVs, `MANIFEST.json` (`sha256` & `bytes`, zero fabricated `mos` keys), and offline zero-CDN `index.html` (no `autoplay`, `.vol-warn` present) to `--custom-out` (e.g., `/tmp/omni_custom_audio/<ch>`). Refuse out-of-range values and canonical `audio/` destinations with exit code `2`.
 - **Local HTTP `206 Partial Content` preview & waveform seeking (`scripts/serve_site.py` + `assets/audio/audio_peaks.json`)**:
   - Always serve local audio/site previews through `scripts/serve_site.py` (serves from repo root with strict path allowlist so `../codes/` and `../figures/` resolve cleanly, enforces RFC 9110 `Range` `206 Partial Content` seeking, returns `416` on out-of-bounds ranges, and blocks path traversal with `403`).
-  - Regenerate the compact 160-point envelope index (`assets/audio/audio_peaks.json`, currently **77.1 KiB** / `< 180 KiB` ceiling across all 139 bundled WAVs, published to `site/assets/audio_peaks.json` & `site_en/assets/audio_peaks.json` during site builds) via `scripts/build_audio_peaks.py` whenever any WAV changes; interactive Canvas waveforms use this bundle for click-to-seek playback and MUST remain strictly Web-only (never embedded into PDF builds).
+  - Regenerate the compact 160-point envelope index (`assets/audio/audio_peaks.json`, currently **77.1 KiB** / `< 180 KiB` ceiling across all 139 bundled WAVs, published to `site/assets/audio_peaks.json` & `site_en/assets/audio_peaks.json` during site builds) via `scripts/build_audio_peaks.py` whenever any WAV changes; interactive Canvas waveforms use this bundle for click-to-seek playback and MUST remain strictly Web-only (never embedded into PDF builds). Both `assets/audio/audio_peaks.json` and the shared lab runtime `assets/readme/lab/lab_core.{css,js}` are governed by the `scripts/stage_pages.py` packaging whitelist—keep them present and synced when staging Pages.
 - **Chapter routing (`omni_lab.py` & `book_manifest:code_pkg`)**:
   - Preserve underlying legacy directory paths (`codes/chapters/ch*/audio/` and `examples/generate_ch*_audio.py`) for backward compatibility; resolve modern 26-chapter IDs through `scripts/book_manifest.json` (`code_pkg`) and the unified CLI wrapper `omni_lab.py` (under `scripts/`).
-- **Overview table sync**: whenever clip counts, filenames, or suites change, update the 18-row listening map in BOTH `chapters/00_overview.md` and `chapters_en/00_overview.md` (`§7`).
+- **Overview & handbook table sync**: whenever clip counts, filenames, or suites change, update the 18-row listening map in BOTH `chapters/00_overview.md` and `chapters_en/00_overview.md` (`§4`, `<a id="audio-assets"></a>`), and keep `codes/chapters/ch00/research{,_en}/05_exercises_audio_and_labs.md` (`HB-05`) and `docs/audio-listening.md` synchronized.
 - **Downstream filename & digest pins**:
   - `scripts/replay_duplex.py --check reports/replay_duplex.json` pins all **10** `ch11` stereo WAVs (`codes/chapters/ch11/audio/ch11_01..10_*.wav` and `codes/chapters/ch11/audio/MANIFEST.json`).
   - `scripts/listening_panel.py` hardcodes **8** paired WAV filenames across `ch02`/`ch03`/`ch12`/`ch19`: `ch02_vowel_clean.wav`, `ch02_stft_cola_recon.wav`, `ch03_rvq_q1_50bps.wav`, `ch03_rvq_q4_200bps.wav`, `ch12_loss5_zerofill.wav`, `ch12_loss5_linear_plc.wav`, `ch19_mandarin_4tones_collapsed.wav`, and `ch19_mandarin_4tones_clean.wav`.
@@ -49,7 +49,9 @@ Mandatory contracts when authoring audio:
   .venv/bin/python scripts/audit_audio_inventory.py --json
   ```
 
-## 3. Offline Bilingual Browser Labs (`assets/readme/lab/lab01..lab06_*.html`)
+## 3. Offline Bilingual Browser Tools: 6 Labs + 8 Micro-Simulators (`assets/readme/lab/`)
+
+All **14** offline interactive tools share the common framework `assets/readme/lab/lab_core.{css,js}` (packaged by `scripts/stage_pages.py`). Across the 14 tools, **6** include interactive audio playback (**Labs 1, 3, 4, 5, 6** + **`sim16_av_lipsync_estop.html`**), while Lab 2 and the remaining 7 micro-simulators are pure Canvas/DOM visualizations:
 
 | Lab File | Audio Mode | Primary Cross-Checked Mechanism |
 |---|---|---|
@@ -59,6 +61,9 @@ Mandatory contracts when authoring audio:
 | `lab04_duplex_latency_bargein.html` | WebAudio `AudioContext` (`BEEP_GAIN <= 0.1`) | Cascaded (1150 ms) vs duplex (320 ms) barge-in |
 | `lab05_grpo_diffro_alignment.html` | PCM16 WAV-Blob (`blob:`) | GRPO collapse, GSPO, DiffRO $T_g$, WER reward hacking |
 | `lab06_quantization_vram_spatial.html` | PCM16 WAV-Blob (`blob:`) | Outlier kurtosis INT4, hetero quantization, FOA stereo |
+
+**8 chapter micro-simulators** (`assets/readme/lab/sim*.html`):
+- `sim01_math_sampling_stft_rope.html` (visual), `sim02_frontend_mel_rf.html` (visual), `sim04_ctc_rnnt_lattice.html` (visual), `sim09_data_mix_replay.html` (visual), `sim12_wer_cer_mer_diff.html` (visual), `sim13_watermark_privacy.html` (visual), `sim14_masked_diffusion_lm.html` (visual), and `sim16_av_lipsync_estop.html` (audio-enabled — the 6th audio tool alongside Labs 1/3/4/5/6).
 
 Hard invariants for every lab edit:
 
@@ -79,7 +84,8 @@ for s in codes/chapters/ch*/examples/generate_ch*_audio.py; do
   .venv/bin/python -m "$mod" --guide --lang en >/dev/null
 done
 
-# 2. Audit synthetic PCM + 9 LibriVox recorded clips & ch11 duplex replay pins
+# 2. Audit 121 tracked clips (112 synthetic PCM + 9 LibriVox recorded clips; the other 18 master clips
+#    are cataloged separately in assets/audio/real_voice/downloaded/{speech,scene}_sources.json) & ch11 duplex pins
 .venv/bin/python scripts/audit_audio_inventory.py
 .venv/bin/python scripts/replay_duplex.py --check reports/replay_duplex.json
 

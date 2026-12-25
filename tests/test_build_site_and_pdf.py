@@ -547,7 +547,7 @@ class TestBuiltSitesHtmlInvariants(unittest.TestCase):
             cls.site_data[label] = pages
 
     def test_both_sites_have_expected_page_counts_and_permissions(self) -> None:
-        self.assertIn(len(authored_chapters(self.manifest)), (25, 26))
+        self.assertEqual(len(authored_chapters(self.manifest)), 26)
         self.assertEqual(len(authored_research(self.manifest)), 8)
         interactive_pages = {"glossary.html", "ecosystem.html"}
         for label, site_dir in (("zh", SITE_ZH), ("en", SITE_EN)):
@@ -1115,6 +1115,118 @@ class TestPdfBuilderPureFunctions(unittest.TestCase):
             self.assertEqual({p.name for p in removed_release}, {"draft-zh.pdf", "draft-en.pdf"})
             for keep in keep_names:
                 self.assertTrue((dist / keep).is_file())
+
+    def test_rewrite_pdf_links_query_preservation_course_anchors_and_pages_routing(self) -> None:
+        from html import unescape as html_unescape
+        from urllib.parse import parse_qsl, urlsplit
+
+        pages_base = build_pdf.PUBLISHED_PAGES_BASE
+        ch_id_by_file = {"01_problem-definition.md": "ch-ch01"}
+
+        # 1. English lab/sim links preserve non-embed/non-lang query params, strip embed=1/true & old lang, and merge lang=en
+        en_html = (
+            '<p>'
+            '<a href="../assets/readme/lab/sim01_rate_mismatch.html?embed=1&amp;preset=duplex&amp;lang=zh#panel">Sim01</a> '
+            '<a href="../assets/readme/lab/lab01_duplex.html?embed=true&amp;mode=fast&amp;seed=42">Lab01</a> '
+            '<a href="../assets/readme/lab/lab02_codec.html?lang=en">Lab02</a> '
+            '<a href="#course-labs">Course Labs Hash</a> '
+            '<a href="../site_en/index.html#course-labs">Course Labs Index</a> '
+            '<a href="../site_en/glossary.html#sec-a">EN Glossary</a> '
+            '<code><a href="../assets/readme/lab/sim01_rate_mismatch.html?embed=1">Literal</a></code>'
+            '</p>'
+        )
+        en_out = build_pdf._rewrite_pdf_links(
+            en_html,
+            ch_id_by_file,
+            ch_anchor="ch-ch01",
+            source_path=ROOT / "chapters_en" / "01_problem-definition.md",
+            english=True,
+        )
+        en_hrefs = [html_unescape(m.group(1)) for m in re.finditer(r'href="([^"]+)"', en_out)]
+        # Exclude the literal code link at the end
+        self.assertEqual(en_hrefs[-1], "../assets/readme/lab/sim01_rate_mismatch.html?embed=1")
+
+        sim01_url = urlsplit(en_hrefs[0])
+        self.assertEqual(
+            f"{sim01_url.scheme}://{sim01_url.netloc}{sim01_url.path}",
+            f"{pages_base}assets/readme/lab/sim01_rate_mismatch.html",
+        )
+        self.assertEqual(parse_qsl(sim01_url.query), [("preset", "duplex"), ("lang", "en")])
+        self.assertEqual(sim01_url.fragment, "panel")
+
+        lab01_url = urlsplit(en_hrefs[1])
+        self.assertEqual(parse_qsl(lab01_url.query), [("mode", "fast"), ("seed", "42"), ("lang", "en")])
+
+        lab02_url = urlsplit(en_hrefs[2])
+        self.assertEqual(parse_qsl(lab02_url.query), [("lang", "en")])
+
+        # #course-* and ../site_en/index.html#course-* produce identical canonical Pages URLs
+        self.assertEqual(en_hrefs[3], f"{pages_base}site_en/#course-labs")
+        self.assertEqual(en_hrefs[4], f"{pages_base}site_en/#course-labs")
+        self.assertEqual(en_hrefs[3], en_hrefs[4])
+        # site_en/glossary.html routes to GitHub Pages (not repo blob)
+        self.assertEqual(en_hrefs[5], f"{pages_base}site_en/glossary.html#sec-a")
+
+        # 2. Chinese edition: strip embed=1 while keeping other query params, unify #course-* and route site/glossary.html
+        zh_html = (
+            '<p>'
+            '<a href="../assets/readme/lab/sim01_rate_mismatch.html?embed=1&amp;preset=duplex">Sim01</a> '
+            '<a href="#course-cases">Cases Hash</a> '
+            '<a href="../site/index.html#course-cases">Cases Index</a> '
+            '<a href="../site/glossary.html">Glossary</a>'
+            '</p>'
+        )
+        zh_out = build_pdf._rewrite_pdf_links(
+            zh_html,
+            ch_id_by_file,
+            ch_anchor="ch-ch01",
+            source_path=ROOT / "chapters" / "01_problem-definition.md",
+            english=False,
+        )
+        zh_hrefs = [html_unescape(m.group(1)) for m in re.finditer(r'href="([^"]+)"', zh_out)]
+        zh_sim01 = urlsplit(zh_hrefs[0])
+        self.assertEqual(parse_qsl(zh_sim01.query), [("preset", "duplex")])
+        self.assertEqual(zh_hrefs[1], f"{pages_base}site/#course-cases")
+        self.assertEqual(zh_hrefs[2], f"{pages_base}site/#course-cases")
+        self.assertEqual(zh_hrefs[1], zh_hrefs[2])
+        self.assertEqual(zh_hrefs[3], f"{pages_base}site/glossary.html")
+
+    def test_protect_pdf_short_references_handles_nbsp_variants(self) -> None:
+        # ZH: Sim\u00a003 and cross-tag wrapped <strong>\u00a0<code>48</code>\u00a0</strong>
+        zh_html = (
+            "<p>打开 Sim\u00a003 与第\u00a0<strong>\u00a0<code>48</code>\u00a0</strong>\u00a0帧对比。</p>"
+        )
+        zh_out = build_pdf.protect_pdf_short_references(zh_html, english=False)
+        self.assertIn('<span class="tutorial-nowrap-ref">Sim\u00a003</span>', zh_out)
+        self.assertIn(
+            '<span class="tutorial-nowrap-ref">第\u00a0<strong>\u00a0<code>48</code>\u00a0</strong>\u00a0帧</span>',
+            zh_out,
+        )
+
+        # EN: Sim\u00a012 wrapped; Lab\u00a03 wrapped; Lab\u00a03.\u00a0Overview heading NOT split by negative lookahead;
+        # cross-tag Eq.\u00a0<strong>\u00a0<code>(2-1)</code>\u00a0</strong> wrapped.
+        en_html = (
+            "<p>Inspect Sim\u00a012 and Lab\u00a03 for audio sweeps, "
+            "see Eq.\u00a0<strong>\u00a0<code>(2-1)</code>\u00a0</strong>, "
+            "and heading Lab\u00a03.\u00a0Overview stays unwrapped.</p>"
+        )
+        en_out = build_pdf.protect_pdf_short_references(en_html, english=True)
+        self.assertIn('<span class="tutorial-nowrap-ref">Sim\u00a012</span>', en_out)
+        self.assertIn('<span class="tutorial-nowrap-ref">Lab\u00a03</span> for', en_out)
+        self.assertIn(
+            '<span class="tutorial-nowrap-ref">Eq.\u00a0<strong>\u00a0<code>(2-1)</code>\u00a0</strong></span>',
+            en_out,
+        )
+        self.assertIn("heading Lab\u00a03.\u00a0Overview stays", en_out)
+
+    def test_quality_check_pdf_min_pages_reads_manifest_floor(self) -> None:
+        from scripts import quality_check_en
+        from scripts.manifest_utils import quality_floors
+
+        floor = quality_floors(load_manifest())["pdf_min_pages"]
+        self.assertGreaterEqual(floor, 950)
+        self.assertEqual(quality_check.EXPECTED_PDF_MIN_PAGES, floor)
+        self.assertEqual(quality_check_en.EXPECTED_PDF_MIN_PAGES, floor)
 
 
 if __name__ == "__main__":

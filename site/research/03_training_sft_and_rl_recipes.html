@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="58802968e707">
+<meta name="tutorial-source-digest" content="e83bfdb8a6db">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -152,7 +152,7 @@ window.MathJax = {
     <div class="content">
       <h1>手册 03 · 预训练、多模态 SFT 与音频 RL 源码实录（HB-03）</h1>
 <blockquote>
-<p><strong>手册定位</strong>：本手册对应正文 <a href="../11_data-engineering-and-multimodal-pretraining.html">第 11 章</a>（音频数据工程与全模态预训练）、<a href="../12_multimodal-sft-and-preference.html">第 12 章</a>（多模态指令微调与离线偏好）、<a href="../13_audio-reinforcement-learning.html">第 13 章</a>（在线音频强化学习与全双工对齐）及 <a href="../23_appendix-advanced-math.html">附录 C</a> <code>§23.1</code>，按<strong>“20 行 Hello-World + 参数红线 → 核心源码解剖（<code>ms-swift</code>）→ 工业级 SFT / <code>verl-omni</code> RL / 数据工程配方 → 后置参考字典与排障矩阵”</strong>四步展开，帮助初学者先在 3 条样本上验证全链路无误，再平滑扩展至多卡 MoE 与强化学习。</p>
+<p><strong>手册定位</strong>（信息截止日期：2026-12-25）：本手册对应正文 <a href="../11_data-engineering-and-multimodal-pretraining.html">第 11 章</a>（音频数据工程与全模态预训练）、<a href="../12_multimodal-sft-and-preference.html">第 12 章</a>（多模态指令微调与离线偏好）、<a href="../13_audio-reinforcement-learning.html">第 13 章</a>（在线音频强化学习与全双工对齐）及 <a href="../23_appendix-advanced-math.html">附录 C</a> <code>§23.1</code>，按<strong>“20 行 Hello-World + 参数红线 → 核心源码解剖（<code>ms-swift</code>）→ 工业级 SFT / <code>verl-omni</code> RL / 数据工程配方 → 后置参考字典与排障矩阵”</strong>四步展开，帮助初学者先在 3 条样本上验证全链路无误，再平滑扩展至多卡 MoE 与强化学习。</p>
 <p><strong>证据徽章</strong>：本页按 <a href="index.html"><code>README.md</code></a> 约定标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；全部上游仓库 URL 与四层许可均与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 对齐。端到端双语 LoRA 综合实战详见 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 工作坊 2</a>。</p>
 </blockquote>
 <hr />
@@ -1099,7 +1099,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>58802968e707</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>e83bfdb8a6db</code></div>
     </footer>
   </main>
   </div>

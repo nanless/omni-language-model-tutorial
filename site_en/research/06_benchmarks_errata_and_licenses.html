@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="265d3f7009c7">
+<meta name="tutorial-source-digest" content="e941e6a74ba8">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -2762,7 +2762,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td style="text-align: center;"><strong>L04</strong></td>
-<td style="text-align: left;"><code>NVIDIA/NeMo</code> (<strong>Corrected</strong>)</td>
+<td style="text-align: left;"><code>NVIDIA/NeMo</code> (Commercial-Clean Confirmed)</td>
 <td style="text-align: left;">Apache-2.0</td>
 <td style="text-align: left;"><strong>Generational split</strong>: <code>Parakeet-TDT v2/v3</code>, <code>Canary-1B v2</code>, <strong><code>Canary-Qwen-2.5B</code></strong>, and <strong><code>Streaming Sortformer v2</code></strong> are <strong>CC-BY-4.0</strong>; <strong><code>Sortformer v2.1</code></strong> is <strong>NVIDIA Open Model License</strong>; only offline <code>Sortformer v1</code> &amp; <code>Canary v1</code> are CC-BY-NC-4.0</td>
 <td style="text-align: left;">Commercial ASR and streaming diarization are clean on v2/v2.1 checkpoints; avoid legacy v1</td>
@@ -2820,12 +2820,12 @@ window.MathJax = {
 <td style="text-align: center;"><strong>L12</strong></td>
 <td style="text-align: left;"><code>Audio Flamingo</code> / <code>Freeze-Omni</code> / <code>LLaMA-Omni</code> / <code>SongGeneration</code> / <code>NemotronLabs VoiceChat</code></td>
 <td style="text-align: left;">MIT / Apache-2.0 / Custom</td>
-<td style="text-align: left;"><strong>Research weights vs OpenMDW</strong>: AF (NVIDIA OneWay NC), Freeze-Omni (VITA Research), LLaMA-Omni (ICTNLP), and <code>SongGeneration</code> (GitHub 404 as of 2026-12) are research-only NC; <strong><code>NemotronLabs VoiceChat 11B</code></strong> uses <strong><code>OpenMDW License Agreement v1.1</code></strong>, distinct from <code>PersonaPlex</code>'s NVIDIA Open Model License</td>
+<td style="text-align: left;"><strong>Research weights vs OpenMDW</strong>: AF (NVIDIA OneWay NC), Freeze-Omni (VITA Research), LLaMA-Omni (ICTNLP), and <code>SongGeneration</code> (original GitHub repo 404; pinned to official HF Space <code>tencent/SongGeneration</code>, <code>C3-26</code>) are research-only NC; <strong><code>NemotronLabs VoiceChat 11B</code></strong> uses <strong><code>OpenMDW License Agreement v1.1</code></strong>, distinct from <code>PersonaPlex</code>'s NVIDIA Open Model License</td>
 <td style="text-align: left;">Keep research-only checkpoints to benchmarks; compare NVIDIA Open Model License vs OpenMDW v1.1 terms with legal before commercial duplex deployment</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>L13</strong></td>
-<td style="text-align: left;"><code>pyannote-audio</code> / <code>sam-audio</code> / <code>pocket-tts</code> (<strong>Corrected</strong>)</td>
+<td style="text-align: left;"><code>pyannote-audio</code> / <code>sam-audio</code> / <code>pocket-tts</code> (Commercial-Clean Confirmed)</td>
 <td style="text-align: left;">MIT / SAM License</td>
 <td style="text-align: left;"><strong>Gated commercial-OK vs custom AUP</strong>: HF token gating does not imply non-commercial—<code>pyannote 3.1</code> (<strong>MIT</strong>), <code>community-1</code> (<strong>CC-BY-4.0</strong>), and <strong><code>Kyutai Pocket TTS</code> (gated CC-BY-4.0)</strong> require <code>HF_TOKEN</code> acceptance yet <strong>allow commercial use</strong>; <code>sam-audio</code> binds Meta's custom <strong>SAM License</strong></td>
 <td style="text-align: left;">Provision <code>HF_TOKEN</code> cleanly in CI/CD for <code>pyannote</code> and <code>Pocket TTS</code>; clear SAM AUP &amp; trade compliance separately</td>
@@ -3007,8 +3007,8 @@ window.MathJax = {
 </tr>
 <tr>
 <td style="text-align: left;"><code>OpenBMB/MiniCPM-o</code></td>
-<td style="text-align: left;"><code>https://github.com/OpenBMB/MiniCPM-V</code> (plus <code>OpenBMB/MiniCPM-o-Demo</code>)</td>
-<td style="text-align: left;">Mainline docs merged under <code>MiniCPM-V</code>; weights <code>openbmb/MiniCPM-o-4_5</code></td>
+<td style="text-align: left;"><code>https://github.com/OpenBMB/MiniCPM-V</code> (<code>C2-03</code>), <code>https://github.com/OpenBMB/MiniCPM-o</code> (<code>C2-49</code>) &amp; <code>OpenBMB/MiniCPM-o-Demo</code> (<code>C6-19</code>)</td>
+<td style="text-align: left;">Three repositories pinned in parallel: <code>MiniCPM-V</code> (<code>C2-03</code>), standalone <code>OpenBMB/MiniCPM-o</code> (<code>C2-49</code>), and <code>OpenBMB/MiniCPM-o-Demo</code> (<code>C6-19</code>); weights <code>openbmb/MiniCPM-o-4_5</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>HKUSTAudio/xcodec2</code></td>
@@ -3291,7 +3291,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>265d3f7009c7</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>e941e6a74ba8</code></div>
     </footer>
   </main>
   </div>

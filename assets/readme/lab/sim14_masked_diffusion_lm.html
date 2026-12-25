@@ -8,18 +8,18 @@
 <link rel="stylesheet" href="lab_core.css">
 <style>
   .guide-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.45rem; margin-bottom:.52rem; }
-  .guide-step .gnum { display:inline-block; background:var(--lab-teal); color:#fff; border-radius:999px; font-size:.72rem; font-weight:750; padding:.04rem .42rem; margin-right:.32rem; }
+  .guide-step .gnum { display:inline-block; background:var(--lab-teal); color:var(--lab-on-accent); border-radius:999px; font-size:.72rem; font-weight:750; padding:.04rem .42rem; margin-right:.32rem; }
 
   .ce-strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) auto; gap:.5rem; margin:0 0 .92rem; }
   button.ce-btn { text-align:left; background:var(--lab-red-soft); border:1px solid var(--lab-red-border); border-left:3.5px solid var(--lab-red); color:var(--lab-red); padding:.44rem .68rem; font-size:.81rem; line-height:1.35; }
   button.ce-btn:hover:not(:disabled) { border-color:var(--lab-red); color:var(--lab-red); filter:brightness(0.97); }
-  button.ce-btn[aria-pressed="true"] { background:var(--lab-red); border-color:var(--lab-red); color:#fff; }
+  button.ce-btn[aria-pressed="true"] { background:var(--lab-red); border-color:var(--lab-red); color:var(--lab-on-accent); }
   button.chip { min-height:30px; padding:.18rem .54rem; font-size:.8rem; font-family:var(--lab-font-mono); }
 
   .tab-bar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; margin:0 0 .92rem; }
   .tab-btn { display:flex; flex-direction:column; align-items:flex-start; gap:.1rem; text-align:left; padding:.58rem .82rem; background:var(--lab-card); border:1.5px solid var(--lab-line-strong); border-radius:.46rem; color:var(--lab-ink); min-height:56px; }
   .tab-btn:hover { border-color:var(--lab-teal); color:var(--lab-teal); background:var(--lab-teal-soft); }
-  .tab-btn[aria-selected="true"] { background:var(--lab-teal); border-color:var(--lab-teal); color:#fff; box-shadow:var(--lab-shadow-sm); }
+  .tab-btn[aria-selected="true"] { background:var(--lab-teal); border-color:var(--lab-teal); color:var(--lab-on-accent); box-shadow:var(--lab-shadow-sm); }
   .tab-btn .t-k { font-size:.73rem; font-weight:750; opacity:.84; letter-spacing:.03em; text-transform:uppercase; }
   .tab-btn .t-name { font-size:.89rem; font-weight:710; line-height:1.28; }
   .tab-panel { display:none; }
@@ -914,11 +914,18 @@ if (typeof window !== "undefined") window.Sim14 = Sim14;
 
   const Core = (typeof window !== "undefined" && window.LabCore) ? window.LabCore : {
     escHtml: s => String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])),
-    detectLang: () => "zh",
+    detectLang: (def) => {
+      try {
+        const q = (new URLSearchParams(window.location.search).get("lang") || "").trim().toLowerCase();
+        if (q === "en" || q.startsWith("en-") || q.startsWith("en_")) return "en";
+        if (q === "zh" || q.startsWith("zh-") || q.startsWith("zh_")) return "zh";
+      } catch (_) {}
+      return String(def || "").trim().toLowerCase().startsWith("en") ? "en" : "zh";
+    },
     getTheme: () => "light",
     applyTheme: t => t,
     onThemeChange: () => {},
-    getCanvasPalette: () => ({ bg: "#FAF8F2", plotBg: "#FFFFFF", grid: "#E0DAD0", border: "#262A30", ink: "#14191F", muted: "#525D69", teal: "#0F6A73", tealSoft: "#93C2C7", red: "#B42318", redSoft: "#E6A8A2", amber: "#B45309", green: "#1F6F4A", indigo: "#5B4B9A", pillBg: "#FAF8F2", pillBorder: "#D5CEC0", pillText: "#5A3D28" }),
+    getCanvasPalette: () => ({ bg: "#FAF8F2", plotBg: "#FFFFFF", grid: "#E0DAD0", border: "#262A30", ink: "#14191F", muted: "#525D69", onAccent: "#FFFFFF", teal: "#0F6A73", tealSoft: "#93C2C7", red: "#B42318", redSoft: "#E6A8A2", amber: "#B45309", green: "#1F6F4A", indigo: "#5B4B9A", pillBg: "#FAF8F2", pillBorder: "#D5CEC0", pillText: "#5A3D28" }),
     initThemeAndEmbed: () => ({ embed: false, theme: "light" }),
     schedulePostHeight: () => {},
     syncSiteLinks: lang => {

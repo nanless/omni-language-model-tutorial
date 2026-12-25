@@ -23,7 +23,7 @@
     "min_quant_reports": 99,
     "min_exercises": 330,
     "min_equations": 200,
-    "pdf_min_pages": 0,
+    "pdf_min_pages": 950,
     "pdf_min_formulas": 0,
     "min_audio_wavs": 112,
     "min_site_audio_players": 157,

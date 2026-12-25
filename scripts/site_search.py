@@ -136,7 +136,8 @@ _UI_STRINGS_ZH = {
     ["水印", "溯源", "c2pa", "synthid", "深伪", "watermark", "deepfake"],
     ["位置编码", "rope", "tmrope", "旋转位置编码", "时钟"],
     ["感受野", "seanet", "空洞卷积", "因果卷积", "dilated"],
-    ["吉布斯", "gibbs", "振铃", "窗函数", "cola", "nola"]
+    ["吉布斯", "gibbs", "振铃", "窗函数", "cola", "nola"],
+    ["撞车", "冲突", "符号冲突", "collision"]
   ]
 }
 
@@ -1323,7 +1324,7 @@ def build_search_index_payload(
                 col_badge = "撞车警示"
                 col_title = f"符号撞车：{col_sym}"
                 col_doc = col.get("chapters") or "附录 A"
-                col_kw = _norm_ws(f"{col_sym} 撞车 消歧 {col.get('chapters', '')}")
+                col_kw = _norm_ws(f"{col_sym} 撞车 冲突 消歧 collision {col.get('chapters', '')}")
                 col_txt = f"常见冲突：{col['conflict']}；本书统一：{col['canonical']}"
             entries.append(
                 {

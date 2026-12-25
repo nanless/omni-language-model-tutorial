@@ -59,7 +59,7 @@
 
 脚本默认仅允许拉取已锁定提交的 `permissive` 与 `weak_copyleft` 仓库（共 **201** 项）；默认拒绝 `strong_copyleft`（2 项，须显式传入 `--allow-copyleft`）与 `non_commercial_research` 仓库（65 项，须显式传入 `--allow-non-commercial`），且始终拒绝拉取 `closed_api_metadata_only` 与 `unverified_upstream` 条目。
 
-全部 268 条锁表记录均已通过实时 `git ls-remote` 或官方 API 核验，锁定 40 位提交摘要与真实根目录入口。原死链与未核验条目均已闭环修复：`C2-14` 迁至 `mistralai/mistral-common`，`C3-26` 迁至 Hugging Face Space `tencent/SongGeneration`，`C2-21` 与 `C6-02` 已补齐实测提交摘要。
+全部 268 条锁表记录均已通过实时 `git ls-remote` 或官方 API 核验，锁定 40 位提交摘要与真实根目录入口。关键规范入口包括：`C2-14` 锁定 `mistralai/mistral-common`，`C3-26` 锁定官方 Hugging Face Space `tencent/SongGeneration`，`C2-21` 与 `C6-02` 均已锁定实测 40 位提交摘要。
 
 ```bash
 # 1. 离线列出 268 个锁表条目的领域、许可层级、提交摘要与仓库地址

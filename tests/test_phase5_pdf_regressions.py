@@ -36,7 +36,7 @@ from pypdf.generic import (
 ROOT = Path(__file__).resolve().parents[1]
 
 from scripts import build_pdf, build_pdf_en, compare_pdf_editions
-from scripts.manifest_utils import load_manifest
+from scripts.manifest_utils import edition_cutoff_date, load_manifest
 from scripts.pdf_input_identity import html_input_identity
 from scripts.pdf_optimize import write_pdf_with_object_streams
 
@@ -891,7 +891,7 @@ class TestPdfNarrowTableNoWrap(unittest.TestCase):
         return PdfReader(buf)
 
     def test_real_toc_and_compound_noun_false_positives_rejected(self) -> None:
-        """Regression fixture for /tmp/sup_phase5_build_final.log adjacent TOC & cross-block cases."""
+        """Regression fixture for adjacent TOC entries and cross-block compound-noun false positives."""
         zh_reader = self._build_tagged_unicode_fixture_pdf(
             [
                 # Adjacent ZH TOC /LI entries ending in '检索表' / '总表' / '全景图'
@@ -927,7 +927,7 @@ class TestPdfNarrowTableNoWrap(unittest.TestCase):
 
         en_reader = self._build_tagged_unicode_fixture_pdf(
             [
-                # Exact 5 EN TOC patterns from /tmp/sup_phase5_build_final.log + /TH -> /TD Track header
+                # EN TOC dotted-section patterns + /TH -> /TD Track header
                 ("/LI", [(56.0, 770.0, "6. Ten Conceptual Threads Connecting All 25 Chapters", "ch-overview-sec-6")]),
                 ("/LI", [(56.0, 754.0, "7. Local Reproduction & Complete 18-Chapter Audio Map", "ch-overview-sec-7")]),
                 ("/LI", [(56.0, 736.0, "12.6.1 Chapter Engineering Failure-Boundary Reference Table", "ch-ch12-sec-12-6-1")]),
@@ -1013,7 +1013,7 @@ class TestPdfNarrowTableNoWrap(unittest.TestCase):
             build_pdf.validate_pdf_no_orphan_wraps(en_mutated, english=True)
 
     def test_v3_inline_code_and_cross_tag_short_references_protected(self) -> None:
-        """Regression test for /tmp/sup_phase5_build_v3.log inline <code> & cross-tag short refs."""
+        """Regression test for inline <code> and cross-tag short-reference wrapping."""
         zh_html = (
             "<p>其中 <code>图 155</code>～<code>图 164</code> 与 <code>图 165</code>～<code>图 167</code>，"
             "单处 <code>图 70(b)</code>、<code>→ 第 14 章</code>，"
@@ -1246,7 +1246,7 @@ class TestCompiledReleasePdfContracts(unittest.TestCase):
             expected_sha = hashlib.sha256(expected_html.encode("utf-8")).hexdigest()
             self.assertEqual(str(meta.get("/HTMLInputSHA256", "")), expected_sha)
 
-    def test_release_pdf_toc_page_numbers_and_630_outlines(self) -> None:
+    def test_release_pdf_toc_page_numbers_and_575_outlines(self) -> None:
         self._require_release_pdfs()
         edition_totals: list[int] = []
         for pdf_path, html_fn, exp_ch456 in (
@@ -1254,7 +1254,7 @@ class TestCompiledReleasePdfContracts(unittest.TestCase):
             (self.EN_PDF, build_pdf_en.build_combined_html_en, ("Chapter 4: ASR", "Chapter 5: Text-to-Speech", "Chapter 6: Multi-Stream")),
         ):
             reader = PdfReader(str(pdf_path))
-            build_date = str((reader.metadata or {}).get("/BuildDate", "2026-12-20"))
+            build_date = str((reader.metadata or {}).get("/BuildDate", edition_cutoff_date()))
             _html, outline = html_fn(build_date)
             p2_spans = _extract_positioned_spans(reader.pages[1])
             right_nums = [t for (x, _y, t) in p2_spans if x >= 490.0 and t.isdigit()]

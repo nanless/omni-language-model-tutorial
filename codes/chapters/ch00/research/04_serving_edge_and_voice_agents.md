@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../research_en/04_serving_edge_and_voice_agents.md)
 
-> **手册定位**：本手册对应正文 [第 9 章](../../../../chapters/09_full-duplex-dialogue.md)（全双工对话）、[第 10 章](../../../../chapters/10_voice-agent-engineering.md)（Voice Agent 工程）与 [第 14 章](../../../../chapters/14_streaming-serving-edge.md)（流式推理与端侧部署），按**“20 行 Hello-World + 参数红线 → 核心源码解剖（`MiniCPM-o 4.5`、`llama.cpp-omni`、`Gander`）→ 云端 Serving 与异构量化工程配方 → 后置参考字典与 Voice Agent 生产蓝图”**四步展开，帮助读者打通从本地流式服务到亚 400 ms WebRTC 智能体的完整链路。
+> **手册定位**（信息截止日期：2026-12-25）：本手册对应正文 [第 9 章](../../../../chapters/09_full-duplex-dialogue.md)（全双工对话）、[第 10 章](../../../../chapters/10_voice-agent-engineering.md)（Voice Agent 工程）与 [第 14 章](../../../../chapters/14_streaming-serving-edge.md)（流式推理与端侧部署），按**“20 行 Hello-World + 参数红线 → 核心源码解剖（`MiniCPM-o 4.5`、`llama.cpp-omni`、`Gander`）→ 云端 Serving 与异构量化工程配方 → 后置参考字典与 Voice Agent 生产蓝图”**四步展开，帮助读者打通从本地流式服务到亚 400 ms WebRTC 智能体的完整链路。
 >
 > **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部上游仓库与许可边界与 [`SOURCES.lock.json`](../SOURCES.lock.json) 同步。从零构建亚 400 ms WebRTC + MCP 生产智能体详见 [手册 07 · 工作坊 1](07_capstone_voice_agent_and_omni_sft.md)。
 
@@ -87,7 +87,7 @@ uv pip install "livekit-agents[openai]==1.9.3" "livekit-plugins-openai==1.9.3" \
 
 ## 2. `MiniCPM-o 4.5`：1 Hz TDM 控制词表与全双工主循环源码剖析（`[A-一手源码核验]`）
 
-本节逐行核验 OpenBMB 合并上游代码仓 [`OpenBMB/MiniCPM-V`](https://github.com/OpenBMB/MiniCPM-V)（Apache-2.0，整合 `MiniCPM-o` 基础源码）与官方三层演示服务仓 [`OpenBMB/MiniCPM-o-Demo`](https://github.com/OpenBMB/MiniCPM-o-Demo)。`MiniCPM-o 4.5`（9B）整合四大子模块：视觉侧为 27 层 `SigLIP2`（隐藏维 1152，补丁 14，NaViT 最多 9 切片与 64 查询 Resampler），听觉侧为 `Whisper-medium`（80 维梅尔，池化步幅 5，1.0 s 分片），语言主干为 `Qwen3-8B`，发声侧为 20 层 768 维 TTS 语言模型与 CosyVoice2-0.5B Token2Wav。
+本节逐行核验 OpenBMB 合并上游代码仓 [`OpenBMB/MiniCPM-V`](https://github.com/OpenBMB/MiniCPM-V)（`C2-03`，Apache-2.0，整合 `MiniCPM-o` 基础源码）、独立仓 [`OpenBMB/MiniCPM-o`](https://github.com/OpenBMB/MiniCPM-o)（`C2-49`，并列锁定）与官方三层演示服务仓 [`OpenBMB/MiniCPM-o-Demo`](https://github.com/OpenBMB/MiniCPM-o-Demo)（`C6-19`）。`MiniCPM-o 4.5`（9B）整合四大子模块：视觉侧为 27 层 `SigLIP2`（隐藏维 1152，补丁 14，NaViT 最多 9 切片与 64 查询 Resampler），听觉侧为 `Whisper-medium`（80 维梅尔，池化步幅 5，1.0 s 分片），语言主干为 `Qwen3-8B`，发声侧为 20 层 768 维 TTS 语言模型与 CosyVoice2-0.5B Token2Wav。
 
 ### 2.1 `added_tokens.json` 1 Hz TDM 控制 token 全表（`[A-一手源码核验]`）
 

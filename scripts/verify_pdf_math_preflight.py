@@ -29,6 +29,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts import build_pdf, build_pdf_en, verify_phase2_conservation as vpc
+from scripts.manifest_utils import edition_cutoff_date
 
 _TEX_TEXT_MODE_CMDS = frozenset({
     "text", "textrm", "textbf", "textit", "texttt", "textup", "textsf", "textnormal",
@@ -432,7 +433,7 @@ def run_readonly_edition_preflight(build_date: str, *, english: bool = False) ->
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--build-date", default="2026-12-25")
+    parser.add_argument("--build-date", default=edition_cutoff_date())
     args = parser.parse_args(argv)
 
     md_spans, md_errors = scan_markdown_tree_math(ROOT)

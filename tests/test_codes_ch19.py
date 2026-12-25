@@ -1,4 +1,4 @@
-"""Independent unit tests for Chapter 19 zero-GPU core kernels, E19-01..E19-14
+"""Independent unit tests for Chapter 20 (code_pkg ch19) zero-GPU core kernels, E20-01..E20-11
 experiments, and 10 deterministic WAV + MANIFEST assets.
 """
 from __future__ import annotations
@@ -273,8 +273,8 @@ class TestChapter18NeuroAndBioIndustrial(unittest.TestCase):
             self.assertLessEqual(dc_d["src_mahal_auc"], 1.0)
 
 
-class TestChapter18ExperimentsAndAudioAssets(unittest.TestCase):
-    def test_all_14_experiments_fast_and_consistent(self):
+class TestChapter20ExperimentsAndAudioAssets(unittest.TestCase):
+    def test_all_11_experiments_fast_and_consistent(self):
         t0 = time.perf_counter()
         res = run_all_experiments()
         elapsed = time.perf_counter() - t0
@@ -298,7 +298,7 @@ class TestChapter18ExperimentsAndAudioAssets(unittest.TestCase):
         self.assertGreater(res["E20-10"]["fault_bpfo_1x_snr_db"], 30.0)
         self.assertGreater(res["E20-11"]["mixed_adapt_mahal_pauc01"], res["E20-11"]["mixed_unadapt_mahal_pauc01"] + 0.15)
 
-    def test_ch18_10_wavs_shared_gains_and_physical_disk_verification(self):
+    def test_ch20_10_wavs_shared_gains_and_physical_disk_verification(self):
         check_audio(AUDIO_DIR)
         manifest = strict_json_loads((AUDIO_DIR / MANIFEST_NAME).read_bytes())
         self.assertEqual(len(manifest["files"]), 10)

@@ -63,7 +63,7 @@ class SitePublication(unittest.TestCase):
         active = spec["active_redirects"]
         in_page = spec["in_page_fragment_redirects"]
         self.assertEqual(build_site.LEGACY_HTML_REDIRECTS, active_legacy_html_redirects())
-        self.assertIn(len(build_site.LEGACY_HTML_REDIRECTS), range(14, 29))
+        self.assertEqual(len(build_site.LEGACY_HTML_REDIRECTS), 28)
         target_anchors: dict[str, set[str]] = {}
         for entry in active.values():
             target_anchors.setdefault(entry["default"], set())

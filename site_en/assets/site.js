@@ -180,16 +180,146 @@
 
   /* ---------------- 3. All-Path ensureArchiveOpenForTarget + MathJax Reflow ---------------- */
 
+  var mathReflowChain = Promise.resolve();
+  var mathPendingScopes = [];
+  var mathPendingFull = false;
+  var mathReflowRaf = 0;
+  var mathStartupSettled = false;
+  var mathStartupWatched = false;
+
+  function runFitWideDisplayMath() {
+    if (typeof window.fitWideDisplayMath === "function") {
+      try { window.fitWideDisplayMath(); } catch (_e) {}
+    }
+  }
+
+  function hasUnrenderedMath(scopeEl) {
+    if (!scopeEl || scopeEl.isConnected === false) return false;
+    var walker = document.createTreeWalker(scopeEl, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      var parent = node.parentElement;
+      if (!parent || parent.closest("pre, code, script, style, textarea, mjx-container")) continue;
+      var txt = node.nodeValue || "";
+      if (txt.indexOf("$") !== -1 || txt.indexOf("\\(") !== -1 || txt.indexOf("\\[") !== -1) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function dedupeConnectedScopes(scopes) {
+    var live = [];
+    for (var i = 0; i < scopes.length; i++) {
+      var el = scopes[i];
+      if (el && el.isConnected !== false && live.indexOf(el) === -1) {
+        live.push(el);
+      }
+    }
+    var roots = [];
+    for (var j = 0; j < live.length; j++) {
+      var cand = live[j];
+      var nested = false;
+      for (var k = 0; k < live.length; k++) {
+        if (k !== j && live[k].contains(cand)) {
+          nested = true;
+          break;
+        }
+      }
+      if (!nested) roots.push(cand);
+    }
+    return roots;
+  }
+
+  function watchMathStartup() {
+    var mjx = window.MathJax;
+    if (!mjx || !mjx.startup || !mjx.startup.promise || typeof mjx.startup.promise.then !== "function") {
+      return null;
+    }
+    if (!mathStartupWatched) {
+      mathStartupWatched = true;
+      var onSettled = function () {
+        mathStartupSettled = true;
+        if (mathPendingFull || mathPendingScopes.length) {
+          scheduleMathReflowFlush();
+        }
+      };
+      mjx.startup.promise.then(onSettled, onSettled);
+    }
+    return mjx.startup.promise;
+  }
+
+  function flushMathReflow() {
+    mathReflowRaf = 0;
+    var mjx = window.MathJax;
+    var startupPromise = watchMathStartup();
+
+    // Never fire a concurrent typesetPromise() while MathJax startup typesetting is still running.
+    if (startupPromise && !mathStartupSettled) {
+      return;
+    }
+
+    var scopes = mathPendingScopes.slice();
+    var wantFull = mathPendingFull;
+    mathPendingScopes = [];
+    mathPendingFull = false;
+
+    if (!mjx || typeof mjx.typesetPromise !== "function") {
+      runFitWideDisplayMath();
+      return;
+    }
+
+    var startReady = startupPromise || Promise.resolve();
+    mathReflowChain = mathReflowChain
+      .then(function () { return startReady; })
+      .then(function () {
+        var cur = window.MathJax;
+        if (!cur || typeof cur.typesetPromise !== "function") {
+          runFitWideDisplayMath();
+          return;
+        }
+        var targets = [];
+        if (wantFull) {
+          var mainEl = document.querySelector("#main-content, .main");
+          if (mainEl && hasUnrenderedMath(mainEl)) {
+            targets.push(mainEl);
+          }
+        } else {
+          var candidates = dedupeConnectedScopes(scopes);
+          for (var i = 0; i < candidates.length; i++) {
+            if (hasUnrenderedMath(candidates[i])) {
+              targets.push(candidates[i]);
+            }
+          }
+        }
+        if (!targets.length) {
+          runFitWideDisplayMath();
+          return;
+        }
+        return cur.typesetPromise(targets).then(function () {
+          runFitWideDisplayMath();
+        });
+      })
+      .catch(function () {
+        runFitWideDisplayMath();
+      });
+  }
+
+  function scheduleMathReflowFlush() {
+    if (mathReflowRaf) return;
+    mathReflowRaf = requestAnimationFrame(flushMathReflow);
+  }
+
   function reflowMath(scopeEl) {
-    requestAnimationFrame(function () {
-      if (typeof window.fitWideDisplayMath === "function") {
-        try { window.fitWideDisplayMath(); } catch (_e) {}
+    if (scopeEl && scopeEl.nodeType === 1) {
+      if (mathPendingScopes.indexOf(scopeEl) === -1) {
+        mathPendingScopes.push(scopeEl);
       }
-      if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
-        var targets = scopeEl ? [scopeEl] : undefined;
-        try { window.MathJax.typesetPromise(targets).catch(function () {}); } catch (_e) {}
-      }
-    });
+    } else {
+      mathPendingFull = true;
+    }
+    watchMathStartup();
+    scheduleMathReflowFlush();
   }
 
   function getHashTarget(hash) {
@@ -876,7 +1006,7 @@
         var frames = document.querySelectorAll(".sim-embed-iframe");
         for (var i = 0; i < frames.length; i++) {
           if (frames[i].contentWindow === e.source) {
-            var clamped = Math.min(Math.max(460, Math.ceil(h) + 16), 1400);
+            var clamped = Math.min(Math.max(460, Math.ceil(h) + 16), 2800);
             frames[i].style.height = clamped + "px";
             break;
           }
@@ -1052,6 +1182,7 @@
     applyBeginnerMode(savedBeginner, false);
 
     initPageTocAndControls();
+    watchMathStartup();
     bindAnchorNavigation();
     initAudioPlayers();
     initGlossaryTooltips();

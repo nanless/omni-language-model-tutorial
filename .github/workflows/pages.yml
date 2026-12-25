@@ -11,64 +11,18 @@ on:
       - 'assets/audio/**'
       - 'README*.md'
       - 'codes/__init__.py'
-      - 'scripts/__init__.py'
-      - 'scripts/build_markdown_helpers.py'
-      - 'scripts/build_site.py'
-      - 'scripts/build_site_en.py'
-      - 'scripts/manifest_utils.py'
-      - 'scripts/publication_inputs.py'
-      - 'scripts/run_portable_ci.py'
-      - 'scripts/stage_pages.py'
-      - 'scripts/release_record.py'
       - 'requirements.txt'
-      - 'scripts/README*.md'
-      - 'scripts/quality_check.py'
-      - 'scripts/quality_check_en.py'
-      - 'scripts/portable_figure_report_checks.py'
-      - 'scripts/figure_evidence.py'
-      - 'scripts/bilingual_triage.py'
-      - 'scripts/check_exercise_catalog.py'
-      - 'scripts/style_lint.py'
-      - 'reports/bilingual_conditions.tsv'
-      - 'docs/glossary.md'
-      - 'docs/evidence-review.md'
-      - 'docs/figure-evidence.md'
-      - 'docs/benchmark-sources.md'
       - 'chapters/*.md'
       - 'chapters_en/*.md'
-      - 'scripts/evidence_search.*'
-      - 'scripts/review_evidence.py'
-      - 'scripts/paper_readings.py'
-      - 'scripts/benchmark_evidence.py'
-      - 'scripts/review_benchmark_cells.py'
-      - 'reports/*readings.*'
-      - 'reports/benchmark*'
-      - 'reports/reference_titles.json'
-      - 'docs/source-authority.md'
-      - 'docs/audio-listening.md'
-      - 'docs/learning-path*.md'
-      - 'docs/replay-duplex.md'
-      - 'scripts/learning_path.py'
-      - 'scripts/audit_audio_inventory.py'
-      - 'scripts/listening_panel.py'
-      - 'scripts/replay_duplex.py'
-      - 'reports/replay_duplex.json'
       - 'LICENSE'
       - 'LICENSE-DOCS'
-      - 'assets/audio/real_voice/rv_*.wav'
-      - 'assets/audio/real_voice/downloaded/**'
       - 'THIRD_PARTY.md'
-      - 'assets/audio/real_voice/MANIFEST.json'
       - 'site/**'
       - 'site_en/**'
       - 'figures/**'
       - 'figures_en/**'
       - 'dist/omni-lm-tutorial*.pdf'
       - 'assets/readme/**'
-      - 'scripts/book_manifest.json'
-      - 'scripts/omni_lab.py'
-      - 'scripts/vendor/mathjax-3.2.2/**'
-      - 'reports/snapshots/2026-12.json'
       - 'codes/chapters/**'
       - 'tests/**'
   workflow_dispatch:
@@ -84,12 +38,16 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     env:
       PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
     steps:
       - name: Preserve source bytes during checkout
         run: git config --global core.autocrlf false
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
@@ -106,18 +64,19 @@ jobs:
         run: python scripts/stage_pages.py
       - name: Record the validated bundle before publishing
         run: python scripts/release_record.py _pages release-record.json --create
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: release-record-${{ github.sha }}-${{ github.run_attempt }}
           path: release-record.json
           if-no-files-found: error
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _pages
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       pages: write
       id-token: write
@@ -125,5 +84,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
         id: deployment

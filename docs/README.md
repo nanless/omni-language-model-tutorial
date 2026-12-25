@@ -48,13 +48,13 @@ This directory indexes **16 active companion documents + 1 historical archive (1
 | [pdf-reading-check-en.md](pdf-reading-check-en.md) | English / EN | English companion for bound PDF build comparison and per-release reading checks. |
 | [errata-2026-12-25.md](errata-2026-12-25.md) | 中英双语 / Bilingual | 2026-12-25 版全书结构清单、数据与模型截止口径、18 段真实音频母源明细及关键勘误核对项 / 2026-12-25 edition inventory, benchmark cutoff, 18 real audio masters, and verification entries. |
 | [errata-2026-12-15.md](errata-2026-12-15.md) | 中英双语 / Bilingual | 2026-12-15 版 49 组修订的历史归档复算入口与适用条件（保留原档） / Archived reproduction notes for the 49 correction groups from the 2026-12-15 edition. |
-| [release-verification.md](release-verification.md) | 中英双语 / Bilingual | 全量离线质检（含 `2,930` 项实时 SHA-256 校验）、正式双册 PDF 构建（中文 `1,029` 页 / 英文 `1,101` 页，各 `575` 书签）、Pages 暂存发布与回退演练手册 / End-to-end release verification (`2,930` live SHA-256 checks), bound PDF build (`1,029` ZH / `1,101` EN pages, `575` bookmarks each), staging, and rollback playbook. |
+| [release-verification.md](release-verification.md) | 中英双语 / Bilingual | 全量离线质检（含 `2,930` 项实时 SHA-256 校验）、正式双册 PDF 构建（中文 `1,030` 页 / 英文 `1,101` 页，各 `575` 书签）、Pages 暂存发布与回退演练手册 / End-to-end release verification (`2,930` live SHA-256 checks), bound PDF build (`1,030` ZH / `1,101` EN pages, `575` bookmarks each), staging, and rollback playbook. |
 
 ### 4. `reports/` 机器可读证据台账（核心 13 份） · Machine-Readable Evidence Ledgers
 
-仓库根目录下的 `reports/` 核心包含 **13 份**离线机器可读证据台账与快照，支撑全仓定量图、基准矩阵、arXiv 引用、上游源码摘录、双语复核与双声道回放校验（其余文件为历史重构规划与阶段守恒审计归档）：
+仓库根目录下的 `reports/` 核心包含 **13 份**离线机器可读证据台账与快照，支撑全仓定量图、基准矩阵、arXiv 引用、上游源码摘录、双语复核与双声道回放校验（其余 8 份 JSON 文件为章节映射与阶段守恒审计基线，供 `verify_phase2_conservation.py` 与便携 CI 守卫）：
 
-The `reports/` directory centers on **13 offline machine-readable evidence ledgers and snapshots** backing quantitative figures, benchmark matrices, arXiv references, upstream source readings, bilingual triage, and stereo replay checks (remaining files in `reports/` are historical restructuring plans and phase conservation audit archives):
+The `reports/` directory centers on **13 offline machine-readable evidence ledgers and snapshots** backing quantitative figures, benchmark matrices, arXiv references, upstream source readings, bilingual triage, and stereo replay checks (the remaining 8 JSON files provide chapter-mapping and phase-conservation audit baselines consumed by `verify_phase2_conservation.py` and the portable CI gate):
 
 | 台账文件 / Ledger File | 读写脚本 / Producer & Consumer Scripts | 用途 / Scope & Purpose |
 |---|---|---|

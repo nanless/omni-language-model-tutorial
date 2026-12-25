@@ -33,7 +33,7 @@
   button.secondary:hover:not(:disabled),
   button.secondary[aria-pressed="true"] {
     background: var(--lab-green);
-    color: #FFFFFF;
+    color: var(--lab-on-accent);
     border-color: var(--lab-green);
   }
   .step-bar {
@@ -418,19 +418,20 @@ const Lab2 = (function () {
     escHtml: s => String(s == null ? "" : s).replace(/[&<>"']/g, c => (
       c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === '"' ? "&quot;" : "&#39;"
     )),
-    detectLang: () => {
+    detectLang: (def) => {
       try {
-        const q = new URLSearchParams(window.location.search).get("lang");
-        if (q === "en" || q === "zh") return q;
+        const q = (new URLSearchParams(window.location.search).get("lang") || "").trim().toLowerCase();
+        if (q === "en" || q.startsWith("en-") || q.startsWith("en_")) return "en";
+        if (q === "zh" || q.startsWith("zh-") || q.startsWith("zh_")) return "zh";
       } catch (_) {}
-      return "zh";
+      return String(def || "").trim().toLowerCase().startsWith("en") ? "en" : "zh";
     },
     getTheme: () => "light",
     applyTheme: t => t,
     onThemeChange: () => {},
     getCanvasPalette: () => ({
       bg: "#FAF8F2", plotBg: "#FFFFFF", grid: "#E0DAD0", border: "#262A30",
-      ink: "#14191F", muted: "#525D69", teal: "#0F6A73", tealSoft: "#93C2C7",
+      ink: "#14191F", muted: "#525D69", onAccent: "#FFFFFF", teal: "#0F6A73", tealSoft: "#93C2C7",
       red: "#B42318", redSoft: "#E6A8A2", amber: "#B45309", green: "#1F6F4A",
       indigo: "#5B4B9A", pillBg: "#FAF8F2", pillBorder: "#D5CEC0", pillText: "#5A3D28"
     }),
@@ -721,7 +722,7 @@ const Lab2 = (function () {
         ctx.fillStyle = s.col;
         ctx.fillRect(curX, r.y, Math.max(4, sw), 30);
         if (sw >= 42) {
-          ctx.fillStyle = (s.col === pal.tealSoft || s.col === pal.grid) ? pal.ink : "#FFFFFF";
+          ctx.fillStyle = (s.col === pal.tealSoft || s.col === pal.grid) ? pal.ink : (pal.onAccent || "#FFFFFF");
           ctx.font = "9.5px monospace";
           drawCenteredText(ctx, s.tag, curX, sw, r.y + 19);
         }
@@ -886,7 +887,7 @@ const Lab2 = (function () {
         ctx.setLineDash([]);
         ctx.fillStyle = active ? pal.red : pal.grid;
         ctx.fillRect(toX(pt) - 10, 108, 20, 32);
-        ctx.fillStyle = "#FFFFFF"; ctx.font = "10px monospace";
+        ctx.fillStyle = active ? (pal.onAccent || "#FFFFFF") : pal.ink; ctx.font = "10px monospace";
         drawCenteredText(ctx, `F${idx}`, toX(pt) - 10, 20, 128);
       });
 
@@ -980,7 +981,7 @@ const Lab2 = (function () {
           ctx.globalAlpha = 1.0;
           ctx.strokeStyle = cur ? pal.ink : pal.grid; ctx.lineWidth = cur ? 2 : 0.7;
           ctx.strokeRect(x, y, cw - 1, ch);
-          ctx.fillStyle = (done || cur) ? "#FFFFFF" : pal.muted; ctx.font = "8.5px monospace";
+          ctx.fillStyle = (done || cur) ? (pal.onAccent || "#FFFFFF") : pal.muted; ctx.font = "8.5px monospace";
           drawCenteredText(ctx, `${s}`, x, cw - 1, y + 21);
         }
       }
@@ -1027,7 +1028,7 @@ const Lab2 = (function () {
           ctx.fillRect(x, y, cw, ch);
           ctx.strokeStyle = cur ? pal.ink : pal.grid; ctx.lineWidth = cur ? 2 : 0.8;
           ctx.strokeRect(x, y, cw, ch);
-          ctx.fillStyle = (done || cur) ? "#FFFFFF" : pal.muted; ctx.font = "10.5px monospace";
+          ctx.fillStyle = (done || cur) ? (pal.onAccent || "#FFFFFF") : pal.muted; ctx.font = "10.5px monospace";
           drawCenteredText(ctx, `c(${t},${q + 1})`, x, cw, y + 22);
         }
         if (cur) {
@@ -1093,7 +1094,7 @@ const Lab2 = (function () {
             ctx.fillRect(x, y, cw, ch);
             ctx.strokeStyle = cur ? pal.ink : pal.grid; ctx.lineWidth = cur ? 2 : 0.8;
             ctx.strokeRect(x, y, cw, ch);
-            ctx.fillStyle = (done || cur) ? "#FFFFFF" : pal.muted; ctx.font = "10px monospace";
+            ctx.fillStyle = (done || cur) ? (pal.onAccent || "#FFFFFF") : pal.muted; ctx.font = "10px monospace";
             drawCenteredText(ctx, `(${t},${q + 1})`, x, cw, y + 22);
           }
         }
@@ -1147,7 +1148,7 @@ const Lab2 = (function () {
           ctx.fillRect(x, y, cw, ch);
           ctx.strokeStyle = cur ? pal.ink : pal.grid; ctx.lineWidth = cur ? 2 : 0.8;
           ctx.strokeRect(x, y, cw, ch);
-          ctx.fillStyle = (done || cur) ? "#FFFFFF" : pal.muted; ctx.font = "10px monospace";
+          ctx.fillStyle = (done || cur) ? (pal.onAccent || "#FFFFFF") : pal.muted; ctx.font = "10px monospace";
           drawCenteredText(ctx, `d${q + 1}:(${t},${q + 1})`, x, cw, y + 22);
         }
       }
