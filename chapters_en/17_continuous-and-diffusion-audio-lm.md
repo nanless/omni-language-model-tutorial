@@ -49,14 +49,14 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 
 Here $D$ is the continuous latent dimension per frame (`32` here), $\mathrm{SNR}$ is the linear channel signal-to-noise ratio (`100`), $f_r$ is the latent frame rate (`12.5 Hz`), and $C_{\mathrm{frame}}, R_{\mathrm{cont}}$ are the effective per-frame and per-second information capacities. Without lengthening the backbone sequence at all, a single `32`-dim continuous latent already delivers **`1.211×`** the capacity of an 8-codebook discrete stream.
 
-> **Listen-First Box 17-A `[Synthetic Mechanism Audition]`: Continuous Trajectory vs. Coarse Quantization with Buzz (Shared Export Gain `1.3255`; Lower Volume First)**
+> **Listen-First Box 17-A `[Real-Speech Derived]`: Continuous Real Speech vs. Coarse Quantization with Buzz (Shared Export Gain `1.0752`; Lower Volume First)**
 >
-> Both `2.56 s` clips originate from the same five-vowel trajectory. The second clip applies 4-centroid coarse quantization every `80 ms`, rounds waveform amplitude, and injects 26th and 31st harmonics; under identical export gain, coarse quantization alone, added perturbation alone, and both combined yield log-mel RMSEs of `1.7423`, `5.2901`, and `5.4270`.
+> Both `2.56 s` clips are deterministically derived from the same real English male speech master (`en_male_clean.wav`). The second clip applies `12.5 Hz` 4-centroid coarse quantization every `80 ms` with a `3.6 kHz` low-pass cutoff, plus waveform rounding and `4.65 / 5.45 / 6.35 kHz` metallic buzz; under identical export gain, coarse quantization alone (with narrowband cutoff), buzz alone, and both combined yield log-mel RMSEs of `8.8679`, `4.2308`, and `4.4871`.
 >
 > | Audition Clip | Key Timestamps & Listening Focus | Log-Mel RMSE | Core Physical Mechanism |
 > |---|---|---:|---|
-> | [`ch16_ref_clean_phrase.wav`](../codes/chapters/ch16/audio/ch16_ref_clean_phrase.wav) | Full `0.08–2.48 s` smooth five-syllable glide | $0.0000$ | Clean continuous reference: smooth pitch and formant transitions |
-> | [`ch16_discrete_low_bitrate_buzz.wav`](../codes/chapters/ch16/audio/ch16_discrete_low_bitrate_buzz.wav) | Focus on `0.58–2.02 s` pitch staircases & high buzz | $5.4270$ | `12.5 Hz`, 4 centroids; only 3 code switches across 32 frame selections |
+> | [`ch16_ref_clean_phrase.wav`](../codes/chapters/ch16/audio/ch16_ref_clean_phrase.wav) | Full `0.00–2.56 s` real English male reference (`en_male_clean.wav`) | $0.0000$ | Clean real-speech reference: natural pitch contour and continuous spectrum |
+> | [`ch16_discrete_low_bitrate_buzz.wav`](../codes/chapters/ch16/audio/ch16_discrete_low_bitrate_buzz.wav) | Focus on `0.58–2.02 s` coarse spectral steps & metallic buzz | $4.4871$ | `12.5 Hz` 4-centroid coarse collapse plus waveform rounding & `>4.2 kHz` buzz |
 
 <a name="sec-17-1-2"></a>
 
@@ -185,14 +185,14 @@ Here $R_{\mathrm{VibeVoice}}$ is the total downsampling factor and $f_r = 7.5\ \
 
 > **Failure Boundary**: Raising $\sigma_{\mathrm{inj}}$ to `0.35` in a single-stream continuous encoder without a parallel semantic branch drops acoustic capacity to `562.9 bps`, causing slurred consonants and dropped words. Match $\sigma_{\mathrm{inj}}$ to the single-stream band `[0.1414, 0.172]` or the dual-stream residual band `[0.172, 0.393]` accordingly.
 
-> **Listen-First Box 17-B `[Synthetic Mechanism Audition]`: Exposure-Bias Drift After `1.28 s` vs. $\sigma$-VAE Stability (Shared Gain `1.3255`)**
+> **Listen-First Box 17-B `[Real-Speech Derived]`: Exposure-Bias Drift After `1.28 s` vs. $\sigma$-VAE Stability (Shared Gain `1.0752`)**
 >
-> Both clips share the same `2.56 s` five-vowel latent trajectory and initial step noise (the synthesizer adds soft clipping and distinct seeds; the metrics below reflect the full synthesized pair).
+> Both clips share the same real English male speech master (`en_male_clean.wav`) and open-loop continuous AR initial step noise mapped onto the 25 Hz STFT grid (with soft clipping and distinct seeds; metrics below reflect the full processed pair).
 >
 > | Audition Clip | Key Timestamps & Perceptual Shift | First / Second-Half RMSE | Core Physical Mechanism |
 > |---|---|---:|---|
-> | [`ch16_cont_ar_drift_no_sigma.wav`](../codes/chapters/ch16/audio/ch16_cont_ar_drift_no_sigma.wav) | `0.00–1.28 s` intelligible → `1.28–2.56 s` pitch runaway & metallic artifacts | `3.3408` / **`7.5300`** | No $\sigma$-VAE ($\lambda_{\mathrm{cl}}=1.07$): photocopy error grows every frame |
-> | [`ch16_cont_ar_sigma_vae_stable.wav`](../codes/chapters/ch16/audio/ch16_cont_ar_sigma_vae_stable.wav) | Full `0.08–2.48 s` (compare final three syllables `1.28–2.56 s`) locks original timbre | Full `0.6136` / 2nd half **`0.5933`** | $\sigma=0.40$ pulls $\lambda_{\mathrm{cl}}$ to `0.9224`, cutting late distortion **`12.7×`** |
+> | [`ch16_cont_ar_drift_no_sigma.wav`](../codes/chapters/ch16/audio/ch16_cont_ar_drift_no_sigma.wav) | `0.00–1.28 s` intelligible → `1.28–2.56 s` formant drift & metallic artifacts | `1.1080` / **`3.4827`** | No $\sigma$-VAE ($\lambda_{\mathrm{cl}}=1.07$, full `2.5970`): photocopy error grows each frame |
+> | [`ch16_cont_ar_sigma_vae_stable.wav`](../codes/chapters/ch16/audio/ch16_cont_ar_sigma_vae_stable.wav) | Locks original male voice throughout (compare late half `1.28–2.56 s`) | Full `0.2910` / 2nd half **`0.3161`** | $\sigma=0.40$ pulls $\lambda_{\mathrm{cl}}$ to `0.9224`, cutting late distortion **`11.02×`** |
 
 ![Figure 72: Continuous Latent AR Exposure-Bias Drift and σ-VAE Noise-Injection Stability Window — Left: No-Noise, Under-Noised, and σ=0.35 Steady Convergence (134× Error Reduction); Right: Unstable Zone, Single-Stream 1 kbps Tight Band, Dual-Stream 500 bps Residual Band, and Posterior-Collapse Zone](../figures_en/fig72_ch15_sigma_vae_posterior.png)
 
@@ -326,7 +326,7 @@ Where §17.2 removes the "discrete token" premise, this section removes the "str
 
 Read **Figure 17-SVG** across its top and bottom panels:
 
-- **Top panel `(a)` (How the 4-token balance scale levels out)**: With per-token bare entropy $\ln 2 \approx 0.6931\ \mathrm{nats}$, the light-mask pan (`1` masked token at $\tau_{\mathrm{mask}}=0.25$, e.g., `"rain falls [M] now"`) incurs only `0.6931 nats` bare cross-entropy, which the ELBO weight $1/\tau_{\mathrm{mask}} = 4.0$ scales up to `2.7726 nats`. The heavy-mask pan (`3` masked tokens at $\tau_{\mathrm{mask}}=0.75$, `"rain [M] [M] [M]"`) incurs `2.0794 nats`, which weight `1.3333` scales down to the exact same `2.7726 nats`—keeping the fulcrum perfectly level via $\tau_{\mathrm{mask}}\cdot(1/\tau_{\mathrm{mask}})\equiv 1$.
+- **Top panel `(a)` (How the 4-token balance scale levels out)**: With per-token bare entropy $\ln 2 \approx 0.6931\ \mathrm{nats}$, the light-mask pan (`1` masked token at $\tau_{\mathrm{mask}}=0.25$, `"It will [M] today"`) incurs only `0.6931 nats` bare cross-entropy, which the ELBO weight $1/\tau_{\mathrm{mask}} = 4.0$ scales up to `2.7726 nats`. The heavy-mask pan (`3` masked tokens at $\tau_{\mathrm{mask}}=0.75$, `"It [M] [M] [M]"`) incurs `2.0794 nats`, which weight `1.3333` scales down to the exact same `2.7726 nats`—keeping the fulcrum perfectly level via $\tau_{\mathrm{mask}}\cdot(1/\tau_{\mathrm{mask}})\equiv 1$.
 - **Bottom panel `(b)` (Why the two time axes run opposite)**: Discrete masked diffusion runs clean at $\tau_{\mathrm{mask}}=0$ to all-`[M]` at $\tau_{\mathrm{mask}}=1$, unmasking backward $\tau_{\mathrm{mask}}: 1 \to 0$; continuous OT-CFM runs pure Gaussian noise at $\tau=0$ to clean audio at $\tau=1$, integrating forward $\tau: 0 \to 1$ (linear vs. cosine schedules appear in **Figure 73(b)**).
 
 Viewed across the broader foundation-model landscape, audio discrete diffusion is part of a wider non-autoregressive wave. In text and code, industrial discrete diffusion LMs (dLLMs)—including Inception Labs' **Mercury**, ByteDance's **Seed Diffusion**, and Google DeepMind's **Gemini Diffusion**—use block-parallel refinement to push throughput past a thousand tokens per second. In vision-language modeling, **LLaDA-V** applies bidirectional diffusion instruction tuning, while **D-AR** (Diffusion via Autoregressive Models) recasts diffusion steps back into standard autoregressive sequences. **DIFFA-2, LLaDA-TTS, OmniVoice, Chatterbox-Flash, and Omni-Diffusion** bring this parallel generation wave directly into speech and omni-modal audio.
@@ -354,10 +354,10 @@ $$\mathcal{L}_{\mathrm{MDM}}(\theta) = -\mathbb{E}_{\tau_{\mathrm{mask}} \sim \m
 | $\mathbf{p}_0,\ \mathbf{r}_0,\ \mathbf{r}_{\tau_{\mathrm{mask}}}$ | Input/Target | Frozen multimodal prompt, clean target, and corrupted sequence with `[M]` | Target length $L'$; mask indicator $\mathbb{I}[r_{\tau_{\mathrm{mask}},i}=[\mathrm{M}]]\in\{0,1\}$ |
 | $p_\theta(r_{0,i}\mid\mathbf{p}_0,\mathbf{r}_{\tau_{\mathrm{mask}}})$ | Output | Bidirectional Transformer conditional probability for masked slot $i$ | Scalar $\in(0, 1]$; negative log gives cross-entropy in `nats` |
 
-> **30-Second Hand Check**: Test the blindfolded-cloze balance on the 4-word phrase `"rain falls right now"` ($L'=4$) under the linear schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}} = 1 - \tau_{\mathrm{mask}}$ ($w(\tau_{\mathrm{mask}})=1/\tau_{\mathrm{mask}}$). Suppose the model assigns probability `0.5` to every masked word, so per-token cross-entropy is $-\ln 0.5 = \mathbf{0.6931\ \mathrm{nats}}$:
+> **30-Second Hand Check**: Test the blindfolded-cloze balance on the 4-word phrase `"It will rain today"` ($L'=4$) under the linear schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}} = 1 - \tau_{\mathrm{mask}}$ ($w(\tau_{\mathrm{mask}})=1/\tau_{\mathrm{mask}}$). Suppose the model assigns probability `0.5` to every masked word, so per-token cross-entropy is $-\ln 0.5 = \mathbf{0.6931\ \mathrm{nats}}$:
 >
-> - **Light masking ($\tau_{\mathrm{mask}} = 0.25$)**: Expects $4\times 0.25 = \mathbf{1}$ masked word (e.g., `"rain falls [M] now"`). Bare loss is `0.6931 nats`; multiplying by $w(0.25) = 1/0.25 = \mathbf{4.0}$ gives weighted loss $\mathbf{0.6931 \times 4.0 = 2.7726\ \mathrm{nats}}$.
-> - **Heavy masking ($\tau_{\mathrm{mask}} = 0.75$)**: Expects $4\times 0.75 = \mathbf{3}$ masked words (e.g., `"rain [M] [M] [M]"`). Bare loss is $3\times 0.6931 = \mathbf{2.0794\ \mathrm{nats}}$; multiplying by $w(0.75) = 1/0.75 = \mathbf{1.3333}$ gives weighted loss $\mathbf{2.0794 \times 1.3333 = 2.7726\ \mathrm{nats}}$!
+> - **Light masking ($\tau_{\mathrm{mask}} = 0.25$)**: Expects $4\times 0.25 = \mathbf{1}$ masked word (e.g., `"It will [M] today"`). Bare loss is `0.6931 nats`; multiplying by $w(0.25) = 1/0.25 = \mathbf{4.0}$ gives weighted loss $\mathbf{0.6931 \times 4.0 = 2.7726\ \mathrm{nats}}$.
+> - **Heavy masking ($\tau_{\mathrm{mask}} = 0.75$)**: Expects $4\times 0.75 = \mathbf{3}$ masked words (e.g., `"It [M] [M] [M]"`). Bare loss is $3\times 0.6931 = \mathbf{2.0794\ \mathrm{nats}}$; multiplying by $w(0.75) = 1/0.75 = \mathbf{1.3333}$ gives weighted loss $\mathbf{2.0794 \times 1.3333 = 2.7726\ \mathrm{nats}}$!
 >
 > Both ends level out at exactly $4\ln 2 \approx \mathbf{2.7726\ \mathrm{nats}}$, canceling gradient skew from varying mask counts. Under the cosine schedule (`E17-08`), $\tau_{\mathrm{mask}}=0.25$ masks only $1-\cos(\pi/8)=\mathbf{0.0761}$ with weight **`7.8969`**, and $\tau_{\mathrm{mask}}=0.50$ masks only **`0.2929`**, devoting more compute to fine-grained late refinement.
 
@@ -399,12 +399,12 @@ Read **Figure 133** top-to-bottom across its three lines: (1) the top band shows
 
 Focus on two inflection points in **Figure 73**: in `(a)` (`E17-09`, 64-frame sequences averaged over 12 seeds), confidence unmasking climbs across $S = 1 \to 2 \to 4 \to 8 \to 16$ as **`47.79% → 72.40% → 99.09% → 99.61% → 100.00%`**, hitting its sharp phase transition at `4` steps (`99.09%` confidence vs. `72.40%` negative entropy vs. `67.06%` random). At `8` steps, confidence (`99.61%`) and negative entropy (`85.03%`) far surpass random unmasking (`69.01%`). Read `(b)` **right-to-left ($\tau_{\mathrm{mask}}: 1.0 \to 0.0$)** during reverse inference; the green left band ($\tau_{\mathrm{mask}}<0.25$) highlights the cosine schedule's extra refinement budget.
 
-> **Listen-First Box 17-C `[Synthetic Mechanism Audition]`: 2-Step Parallel Seam Glitches vs. 8-Step Iterative Refinement (Shared Gain `1.3255`)**
+> **Listen-First Box 17-C `[Real-Speech Derived]`: 2-Step Parallel Seam Glitches vs. 8-Step Iterative Refinement (Shared Gain `1.0752`)**
 >
-> | Audition Clip | Key Timestamps & Listening Focus | Token / Transition Acc | Log-Mel RMSE | Core Physical Mechanism |
+> | Audition Clip (source `en_male_clean.wav`) | Key Timestamps & Listening Focus | Token / Transition Acc | Log-Mel RMSE | Core Physical Mechanism |
 > |---|---|---:|---:|---|
-> | [`ch16_discrete_diff_2step.wav`](../codes/chapters/ch16/audio/ch16_discrete_diff_2step.wav) | Focus on `0.58–2.02 s` middle syllables `/i/-/e/-/u/` abrupt cuts | `56.25%` / `42.86%` | $1.2671$ | $S=2$ commits too many conditionally independent guesses without neighbor coordination |
-> | [`ch16_discrete_diff_8step.wav`](../codes/chapters/ch16/audio/ch16_discrete_diff_8step.wav) | Compare `0.58–2.02 s` against Box 17-B `sigma_vae_stable` | **`100%`** / **`100%`** | $0.7307$ | Seam-free at 8 steps; residual `0.7307` reflects discrete codebook floor (continuous $\sigma$-VAE: `0.6136`) |
+> | [`ch16_discrete_diff_2step.wav`](../codes/chapters/ch16/audio/ch16_discrete_diff_2step.wav) | Focus on `0.58–2.02 s` abrupt timbre jumps & phase glitches | `56.25%` / `42.86%` | $1.8078$ | $S=2$ commits too many conditionally independent guesses without neighbor coordination |
+> | [`ch16_discrete_diff_8step.wav`](../codes/chapters/ch16/audio/ch16_discrete_diff_8step.wav) | Compare `0.58–2.02 s` against Box 17-B `sigma_vae_stable` | **`100%`** / **`100%`** | **$0.0269$** | Seam-free 8-step recovery compresses RMSE to `0.0269`, substantially beating continuous $\sigma$-VAE's rollout residual (`0.2910`) |
 
 <a name="sec-17-3-2"></a>
 
@@ -609,18 +609,18 @@ Here $\sigma_{\max}$ prevents posterior collapse. Substituting $f_r = 7.5\ \math
 | **Asymmetric 16→48 kHz VAE + Patch CFM (VoxCPM2)** | Studio `48 kHz` high-similarity zero-shot synthesis | Asymmetric upsampling hallucinates prior highs rather than restoring physical overtones or industrial signatures | Anchor semantics with `512×9` semi-discrete FSQ; keep native `48 kHz` inputs for metrology |
 | **Absorbing Diffusion, Block Diffusion & VRPO (DIFFA-2, LLaDA-TTS, OmniVoice, Chatterbox-Flash)** | Zero-shot word editing, 600+ lang TTS, parallel audio QA | Full diffusion disables KV cache and ties TTFA to full length; $S\le 2$ creates seams; naive DPO-ELBO suffers high variance and Jensen bias | Stream via Block Diffusion ($B_{\mathrm{blk}}=16$); align with VRPO ($n_{\mathrm{mask}}=1$ + antithetic pairing) |
 
-<details data-pdf-mode="open-compact"><summary>Audio Index: All 6 Deterministic 16 kHz / 2.56 s Zero-GPU Audition Clips (Shared Export Gain 1.3255)</summary>
+<details data-pdf-mode="open-compact"><summary>Audio Index: All 6 Deterministic 16 kHz / 2.56 s Zero-GPU Audition Clips (Shared Export Gain 1.0752)</summary>
 
-All 6 clips are deterministically synthesized from one five-vowel formant latent trajectory by [`generate_ch16_audio.py`](../codes/chapters/ch16/examples/generate_ch16_audio.py) (full metadata in [`MANIFEST.json`](../codes/chapters/ch16/audio/MANIFEST.json); never per-file peak-normalized; lower volume before listening):
+All 6 clips are deterministically processed from the same real English male speech master (`en_male_clean.wav`) by [`generate_ch16_audio.py`](../codes/chapters/ch16/examples/generate_ch16_audio.py) (full metadata in [`MANIFEST.json`](../codes/chapters/ch16/audio/MANIFEST.json); never per-file peak-normalized; lower volume before listening):
 
 | Clip File & Section | RMS / Peak (dBFS) | Log-Mel RMSE | Focus Timestamps & Core Diagnosis |
 |---|---:|---:|---|
-| [`ch16_ref_clean_phrase.wav`](../codes/chapters/ch16/audio/ch16_ref_clean_phrase.wav) (§17.1.1) | $-19.13$ / $-6.67$ | $0.0000$ | `0.08–2.48 s` clean reference: smooth five-syllable formant glides |
-| [`ch16_discrete_low_bitrate_buzz.wav`](../codes/chapters/ch16/audio/ch16_discrete_low_bitrate_buzz.wav) (§17.1.1) | $-18.18$ / $-6.01$ | $5.4270$ | `0.58–2.02 s` coarse-code holds plus injected high-frequency buzz |
-| [`ch16_cont_ar_drift_no_sigma.wav`](../codes/chapters/ch16/audio/ch16_cont_ar_drift_no_sigma.wav) (§17.2.2) | $-17.43$ / $-1.41$ | $5.8186$ | `1.28–2.56 s` second-half drift surges to **`7.5300`** with metallic distortion |
-| [`ch16_cont_ar_sigma_vae_stable.wav`](../codes/chapters/ch16/audio/ch16_cont_ar_sigma_vae_stable.wav) (§17.2.2) | $-19.21$ / $-6.77$ | **$0.6136$** | `1.28–2.56 s` second-half RMSE held to **`0.5933`** (`12.7×` lower) |
-| [`ch16_discrete_diff_2step.wav`](../codes/chapters/ch16/audio/ch16_discrete_diff_2step.wav) (§17.3.1) | $-18.93$ / $-6.86$ | $1.2671$ | `0.58–2.02 s` token acc `56.25%` (transition `42.86%`), harsh seam cuts |
-| [`ch16_discrete_diff_8step.wav`](../codes/chapters/ch16/audio/ch16_discrete_diff_8step.wav) (§17.3.1) | $-19.04$ / $-6.85$ | $0.7307$ | `0.58–2.02 s` acc climbs to **`100%`**; residual `0.7307` is discrete floor |
+| [`ch16_ref_clean_phrase.wav`](../codes/chapters/ch16/audio/ch16_ref_clean_phrase.wav) (§17.1.1) | $-16.621$ / $-1.754$ | $0.0000$ | `0.00–2.56 s` clean real English male reference (`en_male_clean.wav`) |
+| [`ch16_discrete_low_bitrate_buzz.wav`](../codes/chapters/ch16/audio/ch16_discrete_low_bitrate_buzz.wav) (§17.1.1) | $-14.394$ / $-1.412$ | $4.4871$ | `12.5 Hz` 4-centroid coarse collapse (coarse-only `8.8679`) plus HF metallic buzz |
+| [`ch16_cont_ar_drift_no_sigma.wav`](../codes/chapters/ch16/audio/ch16_cont_ar_drift_no_sigma.wav) (§17.2.2) | $-17.669$ / $-4.397$ | $2.5970$ | First half `1.1080` → `1.28–2.56 s` second-half drift surges to **`3.4827`** |
+| [`ch16_cont_ar_sigma_vae_stable.wav`](../codes/chapters/ch16/audio/ch16_cont_ar_sigma_vae_stable.wav) (§17.2.2) | $-16.943$ / $-3.495$ | $0.2910$ | `1.28–2.56 s` second-half RMSE held to **`0.3161`** (`11.02×` lower vs. no $\sigma$-VAE) |
+| [`ch16_discrete_diff_2step.wav`](../codes/chapters/ch16/audio/ch16_discrete_diff_2step.wav) (§17.3.1) | $-18.127$ / $-3.399$ | $1.8078$ | `0.58–2.02 s` token acc `56.25%` (transition `42.86%`), harsh seam cuts |
+| [`ch16_discrete_diff_8step.wav`](../codes/chapters/ch16/audio/ch16_discrete_diff_8step.wav) (§17.3.1) | $-16.638$ / $-1.754$ | **$0.0269$** | Acc climbs to **`100%`** (transition `100%`), clearly beating continuous $\sigma$-VAE (`0.2910`) |
 
 </details>
 
@@ -663,11 +663,11 @@ All 14 pure-NumPy zero-GPU exercises run via [`chapter16_experiments.py`](../cod
 
 #### E17-08: `[Core · Derivation & Experiment]` Absorbing Diffusion Linear vs. Cosine Schedules and Empirical Mask Rate
 
-**Prompt**: Compare the linear schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}}=1-\tau_{\mathrm{mask}}$ and cosine schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}}=\cos(\frac{\pi}{2}\tau_{\mathrm{mask}})$ via Eqs. `(17-13)`–`(17-14)`: (1) compute by hand $w_{\mathrm{lin}}(0.25)$, cosine mask probability and $w_{\mathrm{cos}}(0.25)$, and cosine mask probability at $\tau_{\mathrm{mask}}=0.50$, and verify that the 4-word phrase `"rain falls right now"` levels at **`2.7726 nats`** for both $\tau_{\mathrm{mask}}=0.25$ and $0.75$; (2) run the script over `20,000` token draws to check empirical mask rates at linear `0.40` and cosine `0.50`.
+**Prompt**: Compare the linear schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}}=1-\tau_{\mathrm{mask}}$ and cosine schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}}=\cos(\frac{\pi}{2}\tau_{\mathrm{mask}})$ via Eqs. `(17-13)`–`(17-14)`: (1) compute by hand $w_{\mathrm{lin}}(0.25)$, cosine mask probability and $w_{\mathrm{cos}}(0.25)$, and cosine mask probability at $\tau_{\mathrm{mask}}=0.50$, and verify that the 4-word phrase `"It will rain today"` levels at **`2.7726 nats`** for both $\tau_{\mathrm{mask}}=0.25$ and $0.75$; (2) run the script over `20,000` token draws to check empirical mask rates at linear `0.40` and cosine `0.50`.
 
 <details><summary>Reference Solution</summary>
 
-1. Analytic hand check: $w_{\mathrm{lin}}(0.25)=1/0.25=\mathbf{4.0}$; cosine at `0.25` has mask rate $1-\cos(\pi/8)=\mathbf{0.0761}$ and derivative $\frac{\pi}{2}\sin(\pi/8)\approx 0.60111 \implies w_{\mathrm{cos}}(0.25)=\mathbf{7.8969}$; cosine at `0.50` has mask rate **`0.2929`**. For `"rain falls right now"` at `0.6931 nats/word`, masking 1 word gives `0.6931 × 4.0 = 2.7726 nats` and masking 3 words gives `2.0794 × 1.3333 = 2.7726 nats`—leveling out identically.
+1. Analytic hand check: $w_{\mathrm{lin}}(0.25)=1/0.25=\mathbf{4.0}$; cosine at `0.25` has mask rate $1-\cos(\pi/8)=\mathbf{0.0761}$ and derivative $\frac{\pi}{2}\sin(\pi/8)\approx 0.60111 \implies w_{\mathrm{cos}}(0.25)=\mathbf{7.8969}$; cosine at `0.50` has mask rate **`0.2929`**. For `"It will rain today"` at `0.6931 nats/word`, masking 1 word gives `0.6931 × 4.0 = 2.7726 nats` and masking 3 words gives `2.0794 × 1.3333 = 2.7726 nats`—leveling out identically.
 2. Empirical draw check: linear `0.40` yields empirical mask rate **`0.4037`** (theory `0.4000`, deviation `1.07` standard errors); cosine `0.50` yields **`0.2946`** (theory `0.2929`, deviation `0.53` standard errors). Remember the chain-rule factor $\frac{\pi}{2}$ when differentiating the cosine schedule.
 
 </details>
@@ -698,7 +698,9 @@ All 14 pure-NumPy zero-GPU exercises run via [`chapter16_experiments.py`](../cod
 
 </details>
 
-<details><summary>Extended Exercises: Capacity Ledger, MELLE, VibeVoice, LSD/Pocket-TTS, VoxCPM2, Unmasking &amp; Editing, Gradients, and Zero-Gap ELBO (E17-01/02/04/05/06/07/09/10/12/14)</summary>
+<details><summary>Extended Exercises: Capacity, MELLE, LSD, VoxCPM2, Editing & Zero-Gap ELBO (10 Problems)</summary>
+
+> Covered IDs: `E17-01`, `E17-02`, `E17-04`, `E17-05`, `E17-06`, `E17-07`, `E17-09`, `E17-10`, `E17-12`, `E17-14`.
 
 <a id="e17-01"></a>
 

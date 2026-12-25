@@ -6703,7 +6703,7 @@ def make_fig163_ch17_mcadams_zplane_privacy_pareto() -> tuple[Path, dict[str, An
     ax.set_ylim(-1.18, 1.38)
     ax.set_xlabel("实部 $\\mathrm{Re}(z)$")
     ax.set_ylabel("虚部 $\\mathrm{Im}(z)$")
-    ax.set_title("(a) $z$ 平面等半径共振峰极点弯曲（式 16-27）", fontsize=9.8, pad=8)
+    ax.set_title("(a) $z$ 平面等半径共振峰极点弯曲（式 16-14）", fontsize=9.8, pad=8)
     ax.grid(True, alpha=0.45)
     ax.legend(loc="upper left", fontsize=8.0, frameon=True)
 
@@ -6731,7 +6731,7 @@ def make_fig163_ch17_mcadams_zplane_privacy_pareto() -> tuple[Path, dict[str, An
             label="知情攻击者 ASV EER（固定 $\\alpha$ 防线击穿）")
     ax_r = ax.twinx()
     ax_r.plot(alphas, util_pct, color=PALETTE["blue"], linewidth=2.3, linestyle="-.",
-              label="声学/ASR 效用代理（右轴 ↑，式 16-29）")
+              label="声学/ASR 效用代理（右轴 ↑，式 16-15）")
 
     ax.scatter([0.82], [eer_82], color=PALETTE["teal"], s=68, edgecolor="#111111", zorder=7)
     ax_r.scatter([0.82], [util_82], color=PALETTE["blue"], s=62, edgecolor="#111111", zorder=7)

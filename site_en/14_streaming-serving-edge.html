@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="15d05ed23c47">
+<meta name="tutorial-source-digest" content="b443b249b1c4">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -174,7 +175,7 @@ window.MathJax = {
 <p>An H100 GPU rated at nearly a thousand TFLOPS often uses less than one percent of its matrix compute units during a single-stream real-time conversation with a 7B omni-modal speech model. Once concurrency rises, however, memory bandwidth and vocoder queuing jitter quickly push Time-to-First-Audio past the 200 ms threshold. Moving that model onto an edge device with uniform 4-bit quantization introduces harsh metallic buzzing in synthesized speech and quietly destroys emotion recognition even while text metrics appear flat.</p>
 <p>This chapter opens Part V (Production Deployment &amp; Acceptance)—<strong>streaming inference engines, few-step distillation, heterogeneous quantization, and on-device deployment</strong>. It answers five core engineering questions: why streaming decode hits the HBM bandwidth wall, how disaggregated serving and single-GPU SM spatial partitioning tame tail latency, why the three subsystems require heterogeneous quantization, how few-step flow-matching distillation and dynamic pruning reduce compute, and how edge runtimes sustain real-time interaction inside tight RAM via sliding-window KV eviction and RoPE suffix shifting.</p>
 <blockquote>
-<p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter spans <strong>Gate 1B + 2b + 3</strong>. Readers should know PCM quantization SQNR, crest factor, KV-cache byte arithmetic, and 1D RoPE from <a href="00_math-foundations.html">Chapter 0</a>, the primary KV-VRAM ledger and hop-normalized RTF from <a href="01_problem-definition.html">Chapter 1</a>, OT-CFM straight-flow basics from <a href="05_tts-speech-generation.html#sec-5-2">Chapter 5 §5.2</a>, and neural codecs plus Thinker–Talker dual-system architectures from Chapters 3–4. Under our dual-track layout, the <strong>core track</strong> covers §14.1–§14.3 and §14.5–§14.6; on a first read you may skip <code>[★★ Advanced]</code> §14.4 (few-step flow-matching distillation and long-audio dynamic compute) and the second-order Hessian derivation at the end of §14.3.1. Full engine comparisons and edge SoC tables live in <a href="../site/ecosystem.html"><code>ecosystem.html</code></a> and Layer-2 Handbook <a href="research/04_serving_edge_and_voice_agents.html"><code>HB-04</code></a>. The three pure-NumPy zero-GPU kernels are <a href="../codes/chapters/ch13/core/kv_cache_vram.py"><code>kv_cache_vram.py</code></a>, <a href="../codes/chapters/ch13/core/hetero_quantization.py"><code>hetero_quantization.py</code></a>, and <a href="../codes/chapters/ch13/core/consistency_pruning_toy.py"><code>consistency_pruning_toy.py</code></a>; all 18 exercises run via <a href="../codes/chapters/ch13/chapter13_experiments.py"><code>chapter13_experiments.py</code></a>, paired with the zero-install browser lab <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><strong>Lab 6: Heterogeneous Quantization Vocoder Audition &amp; VRAM Concurrency Calculator</strong></a>.</p>
+<p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter spans <strong>Gate 1B + 2b + 3</strong>. Readers should know PCM quantization SQNR, crest factor, KV-cache byte arithmetic, and 1D RoPE from <a href="00_math-foundations.html">Chapter 0</a>, the primary KV-VRAM ledger and hop-normalized RTF from <a href="01_problem-definition.html">Chapter 1</a>, OT-CFM straight-flow basics from <a href="05_tts-speech-generation.html#sec-5-2">Chapter 5 §5.2</a>, and neural codecs plus Thinker–Talker dual-system architectures from Chapters 3–4. Under our dual-track layout, the <strong>core track</strong> covers §14.1–§14.3 and §14.5–§14.6; on a first read you may skip <code>[★★ Advanced]</code> §14.4 (few-step flow-matching distillation and long-audio dynamic compute) and the second-order Hessian derivation at the end of §14.3.1. Full engine comparisons and edge SoC tables live in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a> and Layer-2 Handbook <a href="research/04_serving_edge_and_voice_agents.html"><code>HB-04</code></a>. The three pure-NumPy zero-GPU kernels are <a href="../codes/chapters/ch13/core/kv_cache_vram.py"><code>kv_cache_vram.py</code></a>, <a href="../codes/chapters/ch13/core/hetero_quantization.py"><code>hetero_quantization.py</code></a>, and <a href="../codes/chapters/ch13/core/consistency_pruning_toy.py"><code>consistency_pruning_toy.py</code></a>; all 18 exercises run via <a href="../codes/chapters/ch13/chapter13_experiments.py"><code>chapter13_experiments.py</code></a>, paired with the zero-install browser lab <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><strong>Lab 6: Heterogeneous Quantization Vocoder Audition &amp; VRAM Concurrency Calculator</strong></a>.</p>
 <p><strong>Beginner Four-Yardstick Quick-Scan Card (Establish These Four Rulers First; Full Specs in <a href="15_evaluation-benchmarks-selection.html">Chapter 15</a>)</strong></p>
 <ul>
 <li><strong>(1) Speed Yardstick (<code>RTF</code> &amp; <code>TTFA</code>)</strong>: Streaming real-time factor $\mathrm{RTF} = T_{\mathrm{comp}} / D_{\mathrm{hop}}\ (\downarrow)$ normalizes by <strong>new audio frame-hop duration</strong> $D_{\mathrm{hop}}$ (inverse $\mathrm{RTFx} = 1/\mathrm{RTF}\ (\uparrow)$). Time-to-First-Audio $\mathrm{TTFA}\ (\downarrow)$ counts until the first playable PCM frame arrives, not a premature 44-byte WAV header flush ($\mathrm{TTFB}$).</li>
@@ -399,12 +400,11 @@ $$</p>
 <blockquote>
 <p><strong>30-Second Dual-Ledger Check (<code>E14-02</code>)</strong>: On one 80 GiB H100 ($\eta_{\mathrm{bw}}=0.75$, effective bandwidth $2512.5\ \mathrm{GB/s}$) running a 32-layer, 8-KV-head ($d_k=128$) backbone (<code>128.0 KiB</code>/tok FP16, <code>64.0 KiB</code>/tok FP8), audit a 10-minute session (pure 12.5 Hz half-duplex audio is <code>7,500</code> steps; the table uses <code>8K = 8,192</code> including prompts/text = <code>1.00 GiB</code>, and <code>60K = 60,000</code> for 50 Hz dual-track):</p>
 </blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Deployment Setup (10-min Call, 1×H100 80 GiB) / Active Weights)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Deployment Setup (10-min Call, 1×H100 80 GiB) / Active Weights / Frame Budget)"><table>
 <thead>
 <tr>
 <th scope="col">Deployment Setup (10-min Call, 1×H100 80 GiB)</th>
-<th scope="col">Active Weights $W_{\mathrm{bytes}}$</th>
-<th scope="col">Per-Frame BW Budget</th>
+<th scope="col">Active Weights $W_{\mathrm{bytes}}$ / Frame Budget</th>
 <th scope="col">Per-Stream KV</th>
 <th scope="col" style="text-align: right;">BW Cap $C_{\max}^{\mathrm{BW}}$</th>
 <th scope="col" style="text-align: right;">Est. 80 GiB Cap $C_{\max}^{\mathrm{VRAM}}$</th>
@@ -414,8 +414,7 @@ $$</p>
 <tbody>
 <tr>
 <td><strong>7.6B Dense FP16 · 12.5 Hz</strong> (8K)</td>
-<td><code>14.2 GiB</code> (<code>15.2 GB</code> decimal)</td>
-<td><code>201.0 GB</code></td>
+<td><code>14.2 GiB</code> (<code>15.2 GB</code> dec.) / <code>201.0 GB</code></td>
 <td><code>1.00 GiB</code></td>
 <td style="text-align: right;"><strong>173 streams</strong></td>
 <td style="text-align: right;"><strong>~61 streams</strong></td>
@@ -423,8 +422,7 @@ $$</p>
 </tr>
 <tr>
 <td><strong>3.3B Active MoE FP8 · 12.5 Hz</strong> (8K)</td>
-<td><code>3.07 GiB</code> (<code>3.3 GB</code> decimal) active</td>
-<td><code>201.0 GB</code></td>
+<td><code>3.07 GiB</code> (<code>3.3 GB</code> dec.) active / <code>201.0 GB</code></td>
 <td><code>0.50 GiB</code></td>
 <td style="text-align: right;"><strong>368 streams</strong></td>
 <td style="text-align: right;"><strong>~96 streams</strong></td>
@@ -432,8 +430,7 @@ $$</p>
 </tr>
 <tr>
 <td><strong>7.6B Dense FP16 · 50 Hz Dual</strong> (60K)</td>
-<td><code>14.2 GiB</code> (<code>15.2 GB</code> decimal)</td>
-<td><code>50.25 GB</code></td>
+<td><code>14.2 GiB</code> (<code>15.2 GB</code> dec.) / <code>50.25 GB</code></td>
 <td><code>7.32 GiB</code></td>
 <td style="text-align: right;"><strong>4 streams</strong></td>
 <td style="text-align: right;"><strong>~8 streams</strong></td>
@@ -565,7 +562,7 @@ $$</p>
 <p><strong>30-Second Check (Dual Traps in <code>E14-04</code>)</strong>: <strong>(1) WAV Header Illusion</strong>: A server flushes a 44-byte WAV header at <code>14.0 ms</code>, while the first playable PCM frame actually arrives at <code>218.0 ms</code>—hiding <strong><code>204.0 ms</code></strong> of silent dead air on naive <code>TTFB</code> dashboards. <strong>(2) Latency Snowball Under Mean $\mathrm{RTF} \lt  1$</strong>: Eight 80 ms hop chunks take <code>[62, 68, 66, 146, 62, 60, 60, 60] ms</code>, giving mean <code>73.0 ms</code>, $\mathrm{RTF} = \mathbf{0.9125} \lt  1$ ($\mathrm{RTFx} = 1.096\times$), and $\mathrm{Jitter}_{\mathrm{MAD}} = \mathbf{20.408\ \mathrm{ms}}$. Anchoring 0-indexed chunk 0 at <code>TTFA = 218 ms</code>, fixed-clock deadlines fall at <code>218 + 80i ms</code>. After chunk 3 spikes to <code>146 ms</code>, it arrives at <code>218 + 68 + 66 + 146 = 498 ms</code>—<code>+40 ms</code> past its <code>458 ms</code> deadline. Chunks 4 and 5 take only <code>62 / 60 ms</code>, yet arrive at <code>560 / 620 ms</code>, still late by <code>+22 ms</code> and <code>+2 ms</code> (<strong>3 late chunks</strong> in total) until chunk 6 clears the debt. A wait-and-shift player pauses <code>1</code> time for <code>40 ms</code>; adding a <code>45 ms</code> jitter buffer (5 ms margin) reduces both stall counters to zero.</p>
 </blockquote>
 <p><img alt="Figure 14-SVG: Streaming chunk latency snowball and BigVGAN Snake quantization amplification cliff" src="../figures_en/svg/svg_ch14_chunk_snake_cliff.svg" /></p>
-<p><strong>Three Questions to Read Figure 14-SVG</strong>: <strong>(1) Why does a 5% overload cause audio dropout in panel <code>(a)</code>?</strong> At <code>D_hop = 80 ms</code>, sustained <code>RTF = 1.05</code> takes <code>84 ms</code>/chunk (<code>+4 ms</code> deficit per chunk, accumulating <code>+4/+8/+12/+16 ms</code> over the first four chunks) and breaches a full chunk deadline (<code>+80 ms</code>) by chunk <code>k = 20</code> (<code>1.6 s</code>). By contrast, <code>RTF = 0.70</code> takes <code>56 ms</code>/chunk with <code>24 ms</code> slack and zero backlog. Together with <code>E14-04</code> (mean <code>RTF = 0.9125</code> spike), they illustrate sustained overload versus transient jitter. <strong>(2) Which quantization cliff does panel <code>(b)</code> preview?</strong> BigVGAN's <code>Snake(x)</code> frequency parameter <code>a</code> is $\alpha$ in <a class="eq-ref" href="#eq-14-13">Eq. (14-13)</a>, amplifying INT4 phase-offset harmonics; the right-hand three-subsystem red-line card cites Group A audition <code>SI-SDR 38.6→10.1 dB</code> and <code>T-Mimi</code> 50k-step <code>PESQ −0.67</code>, confirming why vocoders must stay at FP16. <strong>(3) What dual bottom lines do the two panels establish?</strong> Keep temporal headroom at <code>RTF &lt;= 0.70</code>, and guard waveform vocoder precision.</p>
+<p><strong>Three Questions to Read Figure 14-SVG</strong>: <strong>(1) Why does a 5% overload cause audio dropout in panel <code>(a)</code>?</strong> At <code>D_hop = 80 ms</code>, sustained <code>RTF = 1.05</code> takes <code>84 ms</code>/chunk (<code>+4 ms</code> deficit per chunk, accumulating <code>+4/+8/+12/+16 ms</code> over the first four chunks) and breaches a full chunk deadline (<code>+80 ms</code>) by chunk <code>k = 20</code> (<code>1.6 s</code>). By contrast, <code>RTF = 0.70</code> takes <code>56 ms</code>/chunk with <code>24 ms</code> slack and zero backlog. Together with <code>E14-04</code> (mean <code>RTF = 0.9125</code> spike), they illustrate sustained overload versus transient jitter. <strong>(2) Which quantization cliff does panel <code>(b)</code> preview?</strong> BigVGAN's <code>Snake(x)</code> frequency parameter <code>a</code> is $\alpha$ in <a class="eq-ref" href="#eq-14-13">Eq. (14-13)</a>, amplifying INT4 phase-offset harmonics; the right-hand three-subsystem red-line card maps to Group A real-speech audition <code>SI-SDR 34.7→7.4 dB</code> (distinct from <code>E14-10</code>'s toy kernel <code>41.54→12.45 dB</code>) and <code>T-Mimi</code> 50k-step <code>PESQ −0.67</code>, confirming why vocoders must stay at FP16. <strong>(3) What dual bottom lines do the two panels establish?</strong> Keep temporal headroom at <code>RTF &lt;= 0.70</code>, and guard waveform vocoder precision.</p>
 <h4 id="h4-core-equation-5-codec-speculative-de">Core Equation 5: Codec Speculative Decoding Expected Accepted Tokens &amp; Speedup (<code>E14-04</code>)</h4>
 <p>In the $B=1$ bandwidth-bound regime ($I \approx 1 \ll 295$), verifying $K+1$ candidate tokens in parallel reads target weights from HBM only once while idle Tensor Cores execute the parallel forward pass at nearly 1-step latency—trading free compute for fewer serial decode steps.</p>
 <p><strong>Zero-Skip Derivation of Expected Accepted Length</strong>: Let a lightweight draft model propose $K$ tokens sequentially (each draft step costing $\gamma$ times one target step), and let the target model accept each step independently with geometric rate $\alpha \in [0, 1)$. Accepted tokens satisfy $L_{\mathrm{acc}} \in \{1, 2, \dots, K+1\}$ (even if draft 1 is rejected, the target still emits 1 corrected token), so $\mathbb{P}(L_{\mathrm{acc}} > j) = \alpha^j$ for $j = 0, 1, \dots, K$. Summing tail probabilities via telescoping subtraction:</p>
@@ -733,7 +730,7 @@ $$</p>
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: Static SM partitioning leaves one side idle under bursty variable-length traffic; once weights plus KV exceed single-GPU VRAM, fall back to §14.2.2 cross-GPU disaggregation.</p>
 </blockquote>
 <h3 id="sec-14-2-4">14.2.4 Quick-Reference Summary of Five Leading Streaming Serving Engines</h3>
-<p>The table below anchors five representative serving tracks for architecture routing (do not rank directly across differing GPUs and workloads); complete historical benchmarks and templates live in <a href="../site/ecosystem.html"><code>ecosystem.html</code></a> and <a href="research/04_serving_edge_and_voice_agents.html"><code>HB-04</code></a>.</p>
+<p>The table below anchors five representative serving tracks for architecture routing (do not rank directly across differing GPUs and workloads); complete historical benchmarks and templates live in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a> and <a href="research/04_serving_edge_and_voice_agents.html"><code>HB-04</code></a>.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Serving Engine / Core Mechanism &amp; 2026-12 Features)"><table>
 <thead>
 <tr>
@@ -855,7 +852,7 @@ $$</p>
 </ul>
 </blockquote>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
-<summary>Advanced Derivation: Second-Order Hessian Sensitivity, the 4x-Per-Bit Law, and DP Bit-Width Allocation (Eq. 14-12, E14-11)</summary>
+<summary>Advanced Derivation: Second-Order Hessian Sensitivity, the 4×-Per-Bit Law, and DP Bit-Width Allocation (Eq. 14-12, E14-11)</summary>
 <p>Identical parameter perturbations $\Delta\mathbf{w} = \widehat{\mathbf{w}} - \mathbf{w}$ barely ripple a flat plain (redundant inner LLM layers) yet cause loss to spike on a sharp ridge (vocoder output layers driving 24 kHz waveforms). Expanding loss to second order around convergence ($\nabla\mathcal{L}\approx\mathbf{0}$, full derivation in <a href="23_appendix-advanced-math.html#sec-23-6">Appendix C §23.6</a>), where $H_{jj}$ is the diagonal Hessian curvature, $N_l$ and $B_l$ are layer-$l$ parameter count and allocated bit width, and $\bar{B}$ is the average bit budget:</p>
 <p id="eq-14-12" class="equation-anchor">$$
 \Delta\mathcal{L}(\mathbf{w}) \approx \frac{1}{2}\Delta\mathbf{w}^\top \mathbf{H}\,\Delta\mathbf{w} \approx \frac{1}{2}\sum_{j} H_{jj}\,(\Delta w_j)^2, \qquad \min_{\{B_l\}} \sum_{l=1}^{L_{\mathrm{lyr}}} \Delta\mathcal{L}_l(B_l) \quad \text{s.t.}\quad \frac{\sum_{l=1}^{L_{\mathrm{lyr}}} N_l B_l}{\sum_{l=1}^{L_{\mathrm{lyr}}} N_l} \le \bar{B} \tag{14-12}
@@ -913,11 +910,11 @@ $$</p>
 <p>Two published studies draw a crisp boundary: <strong>(1) Conformer QAT</strong> (<code>arXiv:2203.15952</code> Table 1): on LibriSpeech <code>test-clean / test-other</code>, Conformer-L FP32 scores <code>2.0% / 4.4%</code>, <code>W4A8</code> holds steady at <code>2.1% / 4.4%</code>, while pushing activations to INT4 (<code>W4A4</code>) spikes WER to <code>3.1% / 8.2%</code> (<code>+3.8 pp</code>). <strong>(2) Whisper-small PTQ</strong> (<code>arXiv:2511.08093</code> Table 2): versus FP32 (<code>3.48% / 11.88%</code>), dynamic INT8 cuts footprint <code>-57%</code> while holding <code>test-other</code> at <code>10.65%</code>, whereas naive 4-bit PTQ degrades <code>test-other</code> by <code>+1.61</code> to <code>+2.21 pp</code>.</p>
 <p><code>E14-09</code> replicates this gap on noisy 8 dB SNR fricatives: <code>W4A8</code> achieves <strong><code>26.71 dB</code></strong> activation SQNR, <strong><code>26.57 dB</code></strong> reconstruction SI-SDR, and <strong><code>-18.84 dB</code></strong> fricative error; switching to <code>W4A4</code> collapses them to <strong><code>8.59 dB</code></strong>, <strong><code>9.89 dB</code></strong>, and <strong><code>-2.06 dB</code></strong> (<code>+16.78 dB</code> degradation).</p>
 <blockquote>
-<p><strong>Live Audition Pair (Group B · Encoder <code>W4A8</code> vs. <code>W4A4</code>, 16 kHz, shared gain <code>0.9892</code>; lower volume before listening)</strong></p>
+<p><strong>Live Audition Pair (Group B · Encoder <code>W4A8</code> vs. <code>W4A4</code>, 16 kHz / 2.56 s, derived from real Mandarin female speech <code>zh_female_clean.wav</code> at 8 dB SNR, shared gain <code>1.0008</code>; lower volume before listening)</strong></p>
 <ul>
-<li><strong>Safe tier <code>W4A8</code></strong>: <a href="../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav">ch13_encoder_w4a8_fricative_clean.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_encoder_w4a8_fricative_clean.wav" src="../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav">Use the WAV link above to download.</audio> (SI-SDR <code>24.03 dB</code>, fricative error <code>-15.94 dB</code>)</li>
-<li><strong>Collapsed tier <code>W4A4</code></strong>: <a href="../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav">ch13_encoder_w4a4_fricative_degraded.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_encoder_w4a4_fricative_degraded.wav" src="../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav">Use the WAV link above to download.</audio> (SI-SDR <code>8.86 dB</code>, fricative error <code>-1.01 dB</code>)</li>
-<li><strong>Exact cue points</strong>: Focus on the three high-frequency <code>/s/</code> onsets at <code>0.08–0.18 s</code>, <code>1.08–1.18 s</code>, and <code>2.10–2.20 s</code>—crisp sibilance under <code>W4A8</code> blurs into sandy noise under <code>W4A4</code>. Engineering rule: keep audio encoders at FP16/BF16, FP8, or dynamic INT8 (<code>W4A8</code> under QAT); avoid <code>W4A4</code>.</li>
+<li><strong>Safe tier <code>W4A8</code></strong>: <a href="../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav">ch13_encoder_w4a8_fricative_clean.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_encoder_w4a8_fricative_clean.wav" src="../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav">Use the WAV link above to download.</audio> (SI-SDR <code>23.22 dB</code>, fricative error <code>-16.49 dB</code>)</li>
+<li><strong>Collapsed tier <code>W4A4</code></strong>: <a href="../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav">ch13_encoder_w4a4_fricative_degraded.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_encoder_w4a4_fricative_degraded.wav" src="../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav">Use the WAV link above to download.</audio> (SI-SDR <code>7.12 dB</code>, fricative error <code>-0.99 dB</code>)</li>
+<li><strong>Exact cue points</strong>: Focus on the 4–7 kHz sibilant onsets and breathy consonant tails in the real Mandarin utterance—crisp sibilance under <code>W4A8</code> blurs into coarse quantization hiss under <code>W4A4</code>. Engineering rule: keep audio encoders at FP16/BF16, FP8, or dynamic INT8 (<code>W4A8</code> under QAT); avoid <code>W4A4</code>.</li>
 </ul>
 </blockquote>
 <h3 id="sec-14-3-4">14.3.4 Core Group 7: BigVGAN <code>Snake</code> Quantization Cliff &amp; <code>T-Mimi</code> Mixed Precision</h3>
@@ -962,7 +959,7 @@ $$</p>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>30-Second Check &amp; Degenerate Limit (<code>E14-10</code>)</strong>: At $\alpha = 5.0$, even a small 4-bit offset $\delta x = 0.05$ shifts phase by $2\alpha\delta x = 0.50\ \mathrm{rad} \approx 28.6^\circ$, exciting strong second-harmonic metallic buzz via $\sin(2\alpha x)$ and $\alpha\delta x^2$. In <code>E14-10</code>'s toy vocoder, inner INT8 + tail FP32 preserves <strong><code>41.54 dB</code></strong> SI-SDR (high-frequency spurs <code>-23.19 dB</code>), full INT8 drops to <code>37.33 dB</code>, and full INT4 falls off a cliff to <strong><code>12.45 dB</code></strong> with spurs surging to <strong><code>+6.37 dB</code></strong> (<code>+29.56 dB</code> worse). See <strong>Figure 14-SVG panel <code>(b)</code></strong> (where <code>Snake(x)</code> parameter <code>a</code> corresponds to $\alpha$ here, alongside the Group A audition <code>SI-SDR 38.6→10.1 dB</code> and <code>T-Mimi</code> 50k-step <code>PESQ −0.67</code> red-line card). <strong>Degenerate Limit</strong>: As $\alpha \to 0^+$, $\frac{1}{\alpha}\sin^2(\alpha x) \approx \alpha x^2 \to 0$, collapsing to identity with zero phase amplification.</p>
+<p><strong>30-Second Check &amp; Degenerate Limit (<code>E14-10</code>)</strong>: At $\alpha = 5.0$, even a small 4-bit offset $\delta x = 0.05$ shifts phase by $2\alpha\delta x = 0.50\ \mathrm{rad} \approx 28.6^\circ$, exciting strong second-harmonic metallic buzz via $\sin(2\alpha x)$ and $\alpha\delta x^2$. In <code>E14-10</code>'s toy vocoder, inner INT8 + tail FP32 preserves <strong><code>41.54 dB</code></strong> SI-SDR (high-frequency spurs <code>-23.19 dB</code>), full INT8 drops to <code>37.33 dB</code>, and full INT4 falls off a cliff to <strong><code>12.45 dB</code></strong> with spurs surging to <strong><code>+6.37 dB</code></strong> (<code>+29.56 dB</code> worse). See <strong>Figure 14-SVG panel <code>(b)</code></strong> (where <code>Snake(x)</code> parameter <code>a</code> corresponds to $\alpha$ here, alongside Group A real-speech audition <code>SI-SDR 34.7→7.4 dB</code>, distinct from <code>E14-10</code>'s toy kernel <code>41.54→12.45 dB</code>, and the <code>T-Mimi</code> 50k-step <code>PESQ −0.67</code> red-line card). <strong>Degenerate Limit</strong>: As $\alpha \to 0^+$, $\frac{1}{\alpha}\sin^2(\alpha x) \approx \alpha x^2 \to 0$, collapsing to identity with zero phase amplification.</p>
 </blockquote>
 <p>Meta's <strong><code>T-Mimi</code></strong> (<code>arXiv:2601.20094</code>, 12 causal Transformer layers $T_{1\text{–}12}$ + linear waveform head $L$) confirms this exact hierarchy via layerwise QAT (full-training §4.2.2 vs. 50k-step Table 2 protocol boundaries documented in <a href="../docs/source-authority.md"><code>docs/source-authority.md</code></a>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (T-Mimi Layerwise QAT Setup / Footprint MiB (decimal MB))"><table>
@@ -1013,11 +1010,11 @@ $$</p>
 </table></div>
 <p>In parallel, <strong><code>BitTTS</code></strong> (<code>arXiv:2506.03515</code>) applies 1.58-bit ternary QAT to compress JETS from decimal <code>25.66 MB</code> to <code>4.39 MB</code> (MOS moves from <code>3.75</code> to <code>3.09</code>, still far ahead of a slim 32-bit model at <code>1.20</code>).</p>
 <blockquote>
-<p><strong>Live Audition Set (Group A · Vocoder Precision Cliff, 16 kHz / 2.56 s, shared gain <code>1.0482</code>; lower volume before listening)</strong></p>
+<p><strong>Live Audition Set (Group A · Vocoder Precision Cliff, 16 kHz / 2.56 s, derived from real English female speech <code>en_female_clean.wav</code>, shared gain <code>1.1357</code>; lower volume before listening)</strong></p>
 <ul>
 <li><strong>FP32 Clean Reference</strong>: <a href="../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav">ch13_ref_fp32_speech.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_ref_fp32_speech.wav" src="../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav">Use the WAV link above to download.</audio></li>
-<li><strong>Mixed Precision (Inner INT8 + Tail FP32)</strong>: <a href="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav">ch13_vocoder_mixed_int8_fp32tail.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_vocoder_mixed_int8_fp32tail.wav" src="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav">Use the WAV link above to download.</audio> (SI-SDR <code>38.63 dB</code>, spurs <code>-10.66 dB</code>)</li>
-<li><strong>Full INT4 Counterexample</strong>: <a href="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav">ch13_vocoder_full_int4_buzz.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_vocoder_full_int4_buzz.wav" src="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav">Use the WAV link above to download.</audio> (SI-SDR <code>10.10 dB</code>, metallic buzz <code>+17.87 dB</code>; listen to the continuous hum on pure vowel <code>/o/</code> at <code>2.12–2.48 s</code>)</li>
+<li><strong>Mixed Precision (Inner INT8 + Tail FP32)</strong>: <a href="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav">ch13_vocoder_mixed_int8_fp32tail.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_vocoder_mixed_int8_fp32tail.wav" src="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav">Use the WAV link above to download.</audio> (SI-SDR <code>34.72 dB</code>, spurs <code>-21.28 dB</code>)</li>
+<li><strong>Full INT4 Counterexample</strong>: <a href="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav">ch13_vocoder_full_int4_buzz.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_vocoder_full_int4_buzz.wav" src="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav">Use the WAV link above to download.</audio> (SI-SDR <code>7.43 dB</code>, metallic buzz <code>+5.10 dB</code>; listen for persistent high-frequency metallic buzz across sustained vowels)</li>
 </ul>
 </blockquote>
 <figure id="fig-61" class="book-figure"><a class="figure-original" href="../figures_en/fig61_ch12_hetero_quant_tmimi.png" title="Open full-size figure"><img loading="lazy" alt="Figure 61: Three-subsystem heterogeneous quantization ablations: LLM lexical blindspot, audio encoder W4A8/W4A4, and T-Mimi mixed precision" src="../figures_en/fig61_ch12_hetero_quant_tmimi.png" /></a><figcaption>Figure 61: Three-subsystem heterogeneous quantization ablations: LLM lexical blindspot, audio encoder W4A8/W4A4, and T-Mimi mixed precision</figcaption></figure>
@@ -1026,7 +1023,7 @@ $$</p>
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
       Micro-Simulator: Lab 6 Heterogeneous Quantization Vocoder Audition &amp; VRAM Concurrency Calculator
-      <span class="sim-embed-sub">Toggle LLM, encoder, and vocoder precisions in Panel A to verify the 9.699 GiB VRAM ledger and concurrency estimate, and audition the full-INT4 vocoder metallic buzz counterexample (50k-step PESQ 2.99 vs. 2.32)</span>
+      <span class="sim-embed-sub">Switch between 7B dense / 30B-A3B MoE, 3-subsystem precisions (including 1.6-bit ternary), and edge-cloud presets (KittenTTS 2 / TensorRT-Edge-LLM / SGLang-Omni v0.3.0 / NeuroPilot) in Panel A to verify single-H100 VRAM and concurrency caps, sweep heavy-tail kurtosis κ, and audition the full-INT4 vocoder metallic buzz counterexample (50k-step PESQ 2.99 vs. 2.32)</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">Expand Interactive Micro-Simulator</button>
@@ -1045,7 +1042,7 @@ $$</p>
 <h3 id="sec-14-4-1">14.4.1 Few-Step Flow-Matching Distillation (<code>1–4 NFE</code>): From Curved-Spiral Divergence to MeanFlow / LSD</h3>
 <p>Standard flow matching learns instantaneous tangent velocity $\mathbf{v}_\theta(\mathbf{z}_\tau, \tau)$. Forcing a curved velocity field into 2 Euler steps is like driving blindfolded along the tangent off a mountain hairpin: in <code>E14-12</code>'s curved spiral ($\omega=2.4, \lambda=1.6$), 2-step Euler has a per-step amplification factor of <code>1.217 &gt; 1</code> and terminal error <strong><code>2.99541</code></strong> (versus <code>0.007787</code> for 16-step midpoint). Directly learning average chord velocity or flow maps from $\tau_{\mathrm{src}}$ to $\tau_{\mathrm{dst}}$ (Consistency, Shortcut, MeanFlow, LSD) drives error to machine zero while folding CFG into a single pass.</p>
 <blockquote>
-<p><strong>Live Audition Set (Group C · Few-Step ODE Distillation, 16 kHz, shared gain <code>0.5254</code>; lower volume before listening)</strong>: 16-step midpoint reference <a href="../codes/chapters/ch13/audio/ch13_ode_16step_reference.wav">ch13_ode_16step_reference.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_ode_16step_reference.wav" src="../codes/chapters/ch13/audio/ch13_ode_16step_reference.wav">Use the WAV link above to download.</audio> | Naive 2-step Euler collapse <a href="../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav">ch13_ode_2step_naive_euler_collapse.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_ode_2step_naive_euler_collapse.wav" src="../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav">Use the WAV link above to download.</audio> (SI-SDR <code>-2.74 dB</code>, muffled and off-pitch) | 2-step MeanFlow distilled <a href="../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav">ch13_ode_2step_meanflow_clean.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_ode_2step_meanflow_clean.wav" src="../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav">Use the WAV link above to download.</audio> (SI-SDR <code>43.26 dB</code>, <code>8×</code> fewer steps).</p>
+<p><strong>Live Audition Set (Group C · Few-Step ODE Distillation, 16 kHz / 2.56 s, derived from real English female speech <code>en_female_clean.wav</code>, shared gain <code>1.1806</code>; lower volume before listening)</strong>: 16-step midpoint reference <a href="../codes/chapters/ch13/audio/ch13_ode_16step_reference.wav">ch13_ode_16step_reference.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_ode_16step_reference.wav" src="../codes/chapters/ch13/audio/ch13_ode_16step_reference.wav">Use the WAV link above to download.</audio> | Naive 2-step Euler collapse <a href="../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav">ch13_ode_2step_naive_euler_collapse.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_ode_2step_naive_euler_collapse.wav" src="../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav">Use the WAV link above to download.</audio> (SI-SDR <code>-19.68 dB</code>, mean latent L2 error <code>4.3203</code>, severe overshoot and spectral muffling) | 2-step MeanFlow distilled <a href="../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav">ch13_ode_2step_meanflow_clean.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_ode_2step_meanflow_clean.wav" src="../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav">Use the WAV link above to download.</audio> (SI-SDR <code>18.88 dB</code>, mean latent L2 error <code>0.0</code>, clean recovery at <code>8×</code> fewer steps).</p>
 </blockquote>
 <figure id="fig-62" class="book-figure"><a class="figure-original" href="../figures_en/fig62_ch12_fewstep_distill_nfe.png" title="Open full-size figure"><img loading="lazy" alt="Figure 62: Few-step flow-matching distillation quality retention across 1-32 NFE and streaming RTF / RTFx speedup" src="../figures_en/fig62_ch12_fewstep_distill_nfe.png" /></a><figcaption>Figure 62: Few-step flow-matching distillation quality retention across 1-32 NFE and streaming RTF / RTFx speedup</figcaption></figure>
 <p><strong>Three Questions to Read <a class="fig-ref" href="#fig-62">Figure 62</a></strong>: <strong>(1) Why does the undistilled red dotted curve plummet in panel <code>(a)</code>?</strong> Standard OT-CFM + CFG requires <code>16–32 NFE</code> to cross the near-lossless line and collapses at <code>2 NFE</code>, whereas <code>IntMeanFlow</code> and <code>Kyutai LSD</code> hug the ceiling right inside the green <code>2–4 NFE</code> sweet spot. <strong>(2) Why can 16-step CFM not run real-time in panel <code>(b)</code>?</strong> Sixteen steps with CFG total <code>32 NFE</code>; at <code>3.2 ms/NFE</code>, compute takes <code>102.4 ms</code> against an <code>80 ms</code> hop (<code>RTF = 1.28 &gt; 1</code>). Distilling to <code>2 NFE</code> and <code>1 NFE</code> drops RTF to <code>0.08</code> (<code>12.5×</code> real-time) and <code>0.04</code> (<code>25.0×</code> real-time, <strong><code>32.0×</code></strong> total speedup). <strong>(3) Why prefer <code>2–4 NFE</code> over blindly chasing 1 step?</strong> One-step models slightly dull broadband fricatives and dense soundscapes, while <code>2–4 NFE</code> already leaves <code>6×–12×</code> real-time headroom.</p>
@@ -1272,17 +1269,17 @@ $$</p>
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: RoPE suffix shifting only preserves relative geometry inside the surviving window; evicted facts (unless stored in pinned anchors or external memory) cannot be recovered, and multimodal M-RoPE / TMRoPE must shift temporal indices in lockstep.</p>
 </blockquote>
 <h3 id="sec-14-5-2">14.5.2 Late-2026 On-Device Runtime Stack &amp; Ultra-Compact Audio Anchors</h3>
-<p>As of <code>2026-12-25</code>, edge speech and omni deployment spans four tiers—cross-vendor desktop GPUs, native mobile NPUs, browser WebGPU, and ultra-compact models (full 20+ model matrix in <a href="../site/ecosystem.html"><code>ecosystem.html</code></a> and <a href="research/04_serving_edge_and_voice_agents.html"><code>HB-04</code></a>):</p>
+<p>As of <code>2026-12-25</code>, edge speech and omni deployment spans four tiers—cross-vendor desktop GPUs, native mobile NPUs, browser WebGPU, and ultra-compact models (full 20+ model matrix in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a> and <a href="research/04_serving_edge_and_voice_agents.html"><code>HB-04</code></a>):</p>
 <ul>
 <li><strong>Cross-Platform Speech Runtime Upgrades</strong>: <strong><code>whisper.cpp v1.8.3</code></strong> (MIT) accelerates its cross-vendor <strong>Vulkan backend (up to <code>12×</code> measured speedup)</strong>, enabling fast offline transcription on AMD/Intel iGPUs without CUDA; <strong><code>sherpa-onnx v2.0.x</code></strong> (Apache-2.0) unifies offline streaming ASR (Zipformer/SenseVoice/Parakeet), TTS (Kokoro/Matcha), diarization, and Silero VAD across 12+ language bindings; <strong><code>ExecuTorch</code></strong> (BSD-3-Clause) exports Whisper, Gemma 3n, Voxtral, Parakeet, and compact TTS directly to XNNPACK, CoreML, Qualcomm QNN, and Vulkan; <strong><code>LiteRT-LM</code></strong> (<code>0.20.2</code> fixing Apple Silicon Metal subgraph buffer overflows) and browser-side <strong><code>LiteRT-LM.js</code></strong> (Apache-2.0, WebGPU) cover mobile and zero-server privacy web inference.</li>
 <li><strong>Native Smartphone Multimodal Anchors</strong>: <strong>Gemma 3n</strong> (E2B/E4B) uses Per-Layer Embedding (PLE) offloading to hold active RAM within <code>1.5–3.0 GiB</code> (<code>E14-18</code> audits E4B at <code>2.726 GiB</code>); fully <strong>Apache-2.0</strong> <strong>Gemma 4</strong> (<code>arXiv:2607.02770</code>) requires verifying modality boundaries—only <code>E2B</code>, <code>E4B</code>, and <code>12B Unified</code> support native audio, whereas <code>26B-A4B / 31B</code> are vision-text only.</li>
 <li><strong>Ultra-Compact Edge Voice Anchors</strong>: <strong><code>KittenTTS 2</code></strong> applies <code>1.6-bit</code> ternary quantization to shrink a 1.7B TTS model to <strong><code>~492 MB</code> decimal (<code>~469 MiB</code>)</strong> total package (16 languages, 115 voices); <strong><code>Gradium Phonon</code></strong> (<code>2026-12-15</code>) scales <code>4.5M/6.8M/13M</code> acoustic models plus a <code>2.7M</code> codec to 15 languages in as little as <strong><code>11.5 MB</code> decimal (<code>~11.0 MiB</code>)</strong> total download; complementary anchors include <strong>Kokoro-82M</strong> (Apache-2.0, runs in WebGPU), <strong>Kyutai Pocket-TTS</strong> (100M, dual-core M4 CPU <code>6×</code> real-time, <code>~200 ms</code> TTFA), <strong>Moonshine Tiny</strong> (27M, <code>~50 ms</code> TTFT), and <strong>SenseVoice-Small</strong> (234M).</li>
 </ul>
 <blockquote>
-<p><strong>Edge Four-Layer Commercial License Quick Check (Full <code>L01–L25</code> Audit in <a href="15_evaluation-benchmarks-selection.html#sec-15-5">Chapter 15 §15.5</a> &amp; <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>)</strong>: <code>Higgs Audio v2/v3</code> (<code>L16</code>) weights carry NC/MAU limits; <code>KittenTTS 2</code> (Stellon Labs Community License, <code>&lt; 1M USD</code> revenue) and <code>Supertonic-3</code> (Open RAIL-M) have open code with restricted weights (<code>L22</code>); <code>Kyutai Pocket-TTS</code> is gated <code>CC-BY-4.0</code> (commercially clean with attribution); <code>Liquid AI LFM2/3-Audio</code> (<code>L15</code>) and <code>Stable Audio Open Small</code> (<code>L17</code>) cap free commercial revenue at <code>10M USD</code> and <code>1M USD</code>. Zero-risk commercial baselines favor the <code>Gemma 4</code> audio subset, <code>Kokoro-82M</code>, <code>NeuTTS Air</code>, and <code>sherpa-onnx</code> paired with Apache-2.0/MIT weights.</p>
+<p><strong>Edge Four-Layer Commercial License Quick Check (Full <code>L01–L29</code> Audit in <a href="15_evaluation-benchmarks-selection.html#sec-15-5">Chapter 15 §15.5</a>, <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>, &amp; <a href="../reports/snapshots/2026-12.json"><code>2026-12.json</code></a>)</strong>: <code>Higgs Audio v2/v3</code> (<code>L16</code>) weights carry NC/MAU limits; <code>KittenTTS 2</code> (Stellon Labs Community License, <code>&lt; 1M USD</code> revenue) and <code>Supertonic-3</code> (Open RAIL-M) have open code with restricted weights (<code>L22</code>); <code>Kyutai Pocket-TTS</code> is gated <code>CC-BY-4.0</code> (commercially clean with attribution); <code>Liquid AI LFM2/3-Audio</code> (<code>L15</code>) and <code>Stable Audio Open Small</code> (<code>L17</code>) cap free commercial revenue at <code>10M USD</code> and <code>1M USD</code>. Zero-risk commercial baselines favor the <code>Gemma 4</code> audio subset, <code>Kokoro-82M</code>, <code>NeuTTS Air</code>, and <code>sherpa-onnx</code> paired with Apache-2.0/MIT weights.</p>
 </blockquote>
 <h3 id="sec-14-5-3">14.5.3 Five Representative Edge SoC Platforms &amp; First-Line Guardrails</h3>
-<p>Edge deployment succeeds or fails on operator-to-microarchitecture fit. The table below summarizes five leading edge targets and their primary pitfalls (full operator matrix in <a href="../site/ecosystem.html"><code>ecosystem.html</code></a> and <a href="research/04_serving_edge_and_voice_agents.html"><code>HB-04</code></a>):</p>
+<p>Edge deployment succeeds or fails on operator-to-microarchitecture fit. The table below summarizes five leading edge targets and their primary pitfalls (full operator matrix in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a> and <a href="research/04_serving_edge_and_voice_agents.html"><code>HB-04</code></a>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Edge SoC Platform / 2026-12 Primary Runtimes)"><table>
 <thead>
 <tr>
@@ -1384,7 +1381,7 @@ Continuing from <a href="13_audio-reinforcement-learning.html#omni-mini-8b">Stat
 </tbody>
 </table></div>
 <h3 id="sec-14-6-2">14.6.2 Complete Inventory of 8 Deterministic Zero-GPU Audition Clips (Shared-Gain Verified)</h3>
-<p>All 8 mono 16 kHz WAV clips (2.56 s each) are synthesized deterministically by <a href="../codes/chapters/ch13/examples/generate_ch13_audio.py"><code>generate_ch13_audio.py</code></a> with group-shared export gains and checksums locked in <a href="../codes/chapters/ch13/audio/MANIFEST.json"><code>MANIFEST.json</code></a>. Lower volume before listening:</p>
+<p>All 8 mono 16 kHz WAV clips (2.56 s each) are deterministically processed by <a href="../codes/chapters/ch13/examples/generate_ch13_audio.py"><code>generate_ch13_audio.py</code></a> from real human speech sources (Groups A/C: <code>en_female_clean.wav</code>; Group B: <code>zh_female_clean.wav</code>) with group-shared export gains and checksums locked in <a href="../codes/chapters/ch13/audio/MANIFEST.json"><code>MANIFEST.json</code></a>. Lower volume before listening:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 21 (Group &amp; Section / Audition Clip Link (16 kHz / 2.56 s))"><table>
 <thead>
 <tr>
@@ -1396,52 +1393,52 @@ Continuing from <a href="13_audio-reinforcement-learning.html#omni-mini-8b">Stat
 </thead>
 <tbody>
 <tr>
-<td><strong>Group A · §14.3.4</strong> (gain <code>1.0482</code>)</td>
+<td><strong>Group A · §14.3.4</strong> (gain <code>1.1357</code>)</td>
 <td><a href="../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav">ch13_ref_fp32_speech.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_ref_fp32_speech.wav" src="../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav">Use the WAV link above to download.</audio></td>
-<td><code>-14.836</code> / <code>-2.445</code></td>
-<td>FP32 clean baseline; crisp harmonics and 4.3–5.7 kHz fricatives</td>
+<td><code>-17.713</code> / <code>-1.748</code></td>
+<td>FP32 real English female baseline (<code>en_female_clean.wav</code>); crisp harmonics &amp; sibilants</td>
 </tr>
 <tr>
-<td><strong>Group A · §14.3.4</strong> (gain <code>1.0482</code>)</td>
+<td><strong>Group A · §14.3.4</strong> (gain <code>1.1357</code>)</td>
 <td><a href="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav">ch13_vocoder_mixed_int8_fp32tail.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_vocoder_mixed_int8_fp32tail.wav" src="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav">Use the WAV link above to download.</audio></td>
-<td><code>-14.824</code> / <code>-2.414</code></td>
-<td>Inner INT8 + tail FP32; SI-SDR <code>38.63 dB</code></td>
+<td><code>-17.707</code> / <code>-1.711</code></td>
+<td>Inner INT8 + tail FP32; SI-SDR <code>34.72 dB</code>, spurs <code>-21.28 dB</code></td>
 </tr>
 <tr>
-<td><strong>Group A · §14.3.4</strong> (gain <code>1.0482</code>)</td>
+<td><strong>Group A · §14.3.4</strong> (gain <code>1.1357</code>)</td>
 <td><a href="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav">ch13_vocoder_full_int4_buzz.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_vocoder_full_int4_buzz.wav" src="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav">Use the WAV link above to download.</audio></td>
-<td><code>-14.534</code> / <code>-1.412</code></td>
-<td>Full INT4 vocoder: SI-SDR <code>10.10 dB</code>, metallic buzz <code>+17.87 dB</code></td>
+<td><code>-17.685</code> / <code>-1.412</code></td>
+<td>Full INT4 vocoder: SI-SDR <code>7.43 dB</code>, high-freq metallic buzz <code>+5.10 dB</code></td>
 </tr>
 <tr>
-<td><strong>Group B · §14.3.3</strong> (gain <code>0.9892</code>)</td>
+<td><strong>Group B · §14.3.3</strong> (gain <code>1.0008</code>)</td>
 <td><a href="../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav">ch13_encoder_w4a8_fricative_clean.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_encoder_w4a8_fricative_clean.wav" src="../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav">Use the WAV link above to download.</audio></td>
-<td><code>-15.586</code> / <code>-1.625</code></td>
-<td>Encoder <code>W4A8</code> (8 dB SNR): SI-SDR <code>24.03 dB</code>, sharp fricatives</td>
+<td><code>-18.123</code> / <code>-1.495</code></td>
+<td>Encoder <code>W4A8</code> (<code>zh_female_clean.wav</code>, 8 dB SNR): SI-SDR <code>23.22 dB</code>, fricative err <code>-16.49 dB</code></td>
 </tr>
 <tr>
-<td><strong>Group B · §14.3.3</strong> (gain <code>0.9892</code>)</td>
+<td><strong>Group B · §14.3.3</strong> (gain <code>1.0008</code>)</td>
 <td><a href="../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav">ch13_encoder_w4a4_fricative_degraded.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_encoder_w4a4_fricative_degraded.wav" src="../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav">Use the WAV link above to download.</audio></td>
-<td><code>-15.809</code> / <code>-1.412</code></td>
-<td>Encoder <code>W4A4</code>: SI-SDR <code>8.86 dB</code>, high-freq fricatives blur to sand</td>
+<td><code>-18.635</code> / <code>-1.412</code></td>
+<td>Encoder <code>W4A4</code>: SI-SDR <code>7.12 dB</code>, fricative err <code>-0.99 dB</code>, sibilants blur to hiss</td>
 </tr>
 <tr>
-<td><strong>Group C · §14.4.1</strong> (gain <code>0.5254</code>)</td>
+<td><strong>Group C · §14.4.1</strong> (gain <code>1.1806</code>)</td>
 <td><a href="../codes/chapters/ch13/audio/ch13_ode_16step_reference.wav">ch13_ode_16step_reference.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_ode_16step_reference.wav" src="../codes/chapters/ch13/audio/ch13_ode_16step_reference.wav">Use the WAV link above to download.</audio></td>
-<td><code>-15.437</code> / <code>-4.804</code></td>
-<td>16-step midpoint ODE reference; clear 5-syllable formants</td>
+<td><code>-16.442</code> / <code>-2.422</code></td>
+<td>16-step midpoint ODE real-speech reference (<code>en_female_clean.wav</code>)</td>
 </tr>
 <tr>
-<td><strong>Group C · §14.4.1</strong> (gain <code>0.5254</code>)</td>
+<td><strong>Group C · §14.4.1</strong> (gain <code>1.1806</code>)</td>
 <td><a href="../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav">ch13_ode_2step_naive_euler_collapse.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_ode_2step_naive_euler_collapse.wav" src="../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav">Use the WAV link above to download.</audio></td>
-<td><code>-11.355</code> / <code>-1.412</code></td>
-<td>Naive 2-step Euler: SI-SDR <code>-2.74 dB</code>, muffled and off-pitch</td>
+<td><code>-30.189</code> / <code>-10.823</code></td>
+<td>Naive 2-step Euler: SI-SDR <code>-19.68 dB</code> (latent L2 err <code>4.3203</code>), overshoot muffling</td>
 </tr>
 <tr>
-<td><strong>Group C · §14.4.1</strong> (gain <code>0.5254</code>)</td>
+<td><strong>Group C · §14.4.1</strong> (gain <code>1.1806</code>)</td>
 <td><a href="../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav">ch13_ode_2step_meanflow_clean.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_ode_2step_meanflow_clean.wav" src="../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav">Use the WAV link above to download.</audio></td>
-<td><code>-15.424</code> / <code>-4.829</code></td>
-<td>2-step MeanFlow: SI-SDR <code>43.26 dB</code>, clean <code>8×</code> step reduction</td>
+<td><code>-15.632</code> / <code>-1.412</code></td>
+<td>2-step MeanFlow: SI-SDR <code>18.88 dB</code> (latent L2 err <code>0.0</code>), clean <code>8×</code> step cut</td>
 </tr>
 </tbody>
 </table></div>
@@ -1510,7 +1507,10 @@ Continuing from <a href="13_audio-reinforcement-learning.html#omni-mini-8b">Stat
 </ul>
 </details>
 <details class="tutorial-disclosure">
-<summary>Extended Exercises: Bandwidth Concurrency, VRAM Ledger, Spatial Partitioning, Heterogeneous Quantization, Distillation Pruning, and Sliding KV Shift (13 Exercises: E14-02, E14-03, E14-05 to E14-09, E14-11, E14-13 to E14-17)</summary>
+<summary>Extended Exercises: Concurrency, VRAM, Quantization, Distillation, and Sliding KV (13 Problems)</summary>
+<blockquote>
+<p>Covered IDs: <code>E14-02</code>, <code>E14-03</code>, <code>E14-05</code> to <code>E14-09</code>, <code>E14-11</code>, <code>E14-13</code> to <code>E14-17</code>.</p>
+</blockquote>
 <p><a id="e14-02"></a></p>
 <h4 id="e14-02-heading">E14-02 <code>[Core · Pencil &amp; Paper]</code>: Single-GPU Real-Time Concurrency Ceiling Under HBM3 Bandwidth</h4>
 <p>Deploy a 32-layer, 8-KV-head ($d_k=128$) backbone on 1×H100 ($3.35\ \mathrm{TB/s},\ \eta_{\mathrm{bw}}=0.75$). Compute per-token FP16 KV and evaluate $C=1$ step time plus $C_{\max}^{\mathrm{BW}}$ via <a class="eq-ref" href="#eq-14-3">Eq. (14-3)</a> for 10-minute calls across: (1) 7.6B dense FP16, 12.5 Hz, 8K; (2) 3.3B active MoE FP8 (FP8 KV), 12.5 Hz, 8K; (3) 7.6B dense FP16, 50 Hz dual-track, 60K.</p>
@@ -1632,7 +1632,7 @@ Continuing from <a href="13_audio-reinforcement-learning.html#omni-mini-8b">Stat
     <nav class="pager" aria-label="Chapter Pagination"><a href="13_audio-reinforcement-learning.html">← Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>15d05ed23c47</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b443b249b1c4</code></div>
     </footer>
   </main>
   </div>

@@ -119,7 +119,7 @@
   <rect x="906.14" y="200" width="65.56" height="18" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9" />
   <text x="938.92" y="209" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">≈0.80s lock</text>
   <rect x="230" y="121" width="858" height="16" fill="none" />
-  <text x="234" y="126" font-size="9.4" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Index RoPE drifts by 1 s (v24 vs. a12.5)  →  Scaled-RoPE uses physical time Φ(t)=t·θ_j (eq. θ_a = θ_v × 24/12.5 = 1.92 θ_v)</text>
+  <text x="234" y="129" font-size="9.4" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Index RoPE drifts by 1 s (v24 vs. a12.5)  →  Scaled-RoPE uses physical time Φ(t)=t·θ_j (eq. θ_a = θ_v × 24/12.5 = 1.92 θ_v)</text>
   <rect x="22" y="324" width="1096" height="224" fill="#FFFFFF" rx="7" stroke="#BEB5E0" stroke-width="1.35" />
   <rect x="23" y="325" width="1094" height="30" fill="#5B4B9A" rx="6" />
   <rect x="23" y="348" width="1094" height="7" fill="#5B4B9A" />
@@ -166,5 +166,5 @@
   <text x="1070" y="534" font-size="9.6" fill="#821810" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Δ_AV &gt; 0: Audio leads video (acausal, jarring past +45 ms) ▶</text>
   <rect x="22" y="562" width="1096" height="49" fill="#FFFFFF" rx="6" stroke="#BEB5E0" stroke-width="1.2" />
   <rect x="22" y="562" width="4.5" height="49" fill="#5B4B9A" rx="2" />
-  <text x="37" y="578.55" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Sign convention (aligned w/ Ch08 Eq. 8-7): Define Δ_AV = t_video - t_audio. Negative values mean audio lags video (natural since light outruns sound, tolerated down to -125 ms);</tspan><tspan x="37" dy="15.9">positive values mean audio leads video (acausal, noticeable past +45 ms). Equivalently, lag τ_lag = t_audio - t_video = -Δ_AV ∈ [-45, +125] ms.</tspan></text>
+  <text x="37" y="578.55" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Sign convention (Ch08 Eq. 8-7): Define Δ_AV = t_video - t_audio. Negative values mean audio lags video (natural since light outruns sound, tolerated down to -125 ms); positive values</tspan><tspan x="37" dy="15.9">mean audio leads video (acausal, noticeable past +45 ms). Equivalently, lag τ_lag = t_audio - t_video = -Δ_AV ∈ [-45, +125] ms.</tspan></text>
 </svg>

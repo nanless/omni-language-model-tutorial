@@ -464,8 +464,90 @@
     return parts;
   }
 
+  var LATEX_SYMBOL_MAP = {
+    alpha: "\u03b1", beta: "\u03b2", gamma: "\u03b3", delta: "\u03b4",
+    epsilon: "\u03b5", varepsilon: "\u03b5", zeta: "\u03b6", eta: "\u03b7",
+    theta: "\u03b8", vartheta: "\u03b8", iota: "\u03b9", kappa: "\u03ba",
+    lambda: "\u03bb", mu: "\u03bc", nu: "\u03bd", xi: "\u03be",
+    pi: "\u03c0", rho: "\u03c1", sigma: "\u03c3", tau: "\u03c4",
+    upsilon: "\u03c5", phi: "\u03c6", varphi: "\u03c6", chi: "\u03c7",
+    psi: "\u03c8", omega: "\u03c9",
+    Gamma: "\u0393", Delta: "\u0394", Theta: "\u0398", Lambda: "\u039b",
+    Xi: "\u039e", Pi: "\u03a0", Sigma: "\u03a3", Phi: "\u03a6",
+    Psi: "\u03a8", Omega: "\u03a9",
+    times: "\u00d7", cdot: "\u00b7", pm: "\u00b1", mp: "\u2213", div: "\u00f7",
+    to: "\u2192", rightarrow: "\u2192", leftarrow: "\u2190", leftrightarrow: "\u2194",
+    Rightarrow: "\u21d2", Leftrightarrow: "\u21d4", mapsto: "\u21a6",
+    approx: "\u2248", equiv: "\u2261", sim: "\u223c", simeq: "\u2243",
+    neq: "\u2260", ne: "\u2260", le: "\u2264", leq: "\u2264", ge: "\u2265", geq: "\u2265",
+    ll: "\u226a", gg: "\u226b", infty: "\u221e", partial: "\u2202", nabla: "\u2207",
+    sum: "\u2211", prod: "\u220f", int: "\u222b", in: "\u2208", notin: "\u2209",
+    subset: "\u2282", subseteq: "\u2286", cup: "\u222a", cap: "\u2229",
+    forall: "\u2200", exists: "\u2203", propto: "\u221d",
+    dots: "\u2026", ldots: "\u2026", cdots: "\u22ef", ell: "\u2113",
+    quad: " ", qquad: " ", Vert: "\u2016"
+  };
+
+  function flattenTexMath(inner) {
+    var s = String(inner || "");
+    s = s.replace(/\\(?:left|right|bigl|bigr|Bigl|Bigr|big|Big|displaystyle)\b/g, "");
+    s = s.replace(/\\(?:,|;|:|!|\s)/g, " ");
+    s = s.replace(/\\\|/g, "\u2016").replace(/\\\{/g, "{").replace(/\\\}/g, "}");
+    for (var pass = 0; pass < 3; pass++) {
+      s = s.replace(/\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, "($1)/($2)");
+      s = s.replace(/\\(?:mathrm|text|textbf|textit|mathbf|boldsymbol|mathit|mathcal|mathbb|mathsf|mathtt|operatorname|hat|bar|tilde|vec|overline|underline)\s*\{([^{}]*)\}/g, "$1");
+      s = s.replace(/\\sqrt\s*\{([^{}]+)\}/g, "\u221a($1)");
+    }
+    s = s.replace(/\\(?:mathrm|text|textbf|textit|mathbf|boldsymbol|mathit|mathcal|mathbb|mathsf|mathtt|operatorname|hat|bar|tilde|vec|overline|underline)\s*\{/g, "");
+    s = s.replace(/\\([A-Za-z]+)/g, function (_m, cmd) {
+      if (Object.prototype.hasOwnProperty.call(LATEX_SYMBOL_MAP, cmd)) {
+        return LATEX_SYMBOL_MAP[cmd];
+      }
+      return cmd;
+    });
+    s = s.replace(/[_^]\{([^{}]{1,12})\}/g, function (m, body) {
+      return m.charAt(0) + body;
+    });
+    s = s.replace(/[{}]/g, "");
+    return s.replace(/\s+/g, " ").trim();
+  }
+
+  function cleanLatexForDisplay(raw) {
+    if (raw === null || raw === undefined) {
+      return "";
+    }
+    var s = String(raw);
+    if (s.indexOf("$") === -1 && s.indexOf("\\") === -1) {
+      return s.replace(/\s+/g, " ").trim();
+    }
+    s = s.replace(/\$\$([\s\S]*?)\$\$/g, function (_m, inner) {
+      return " " + flattenTexMath(inner) + " ";
+    });
+    s = s.replace(/\\\[([\s\S]*?)\\\]/g, function (_m, inner) {
+      return " " + flattenTexMath(inner) + " ";
+    });
+    s = s.replace(/\\\(([\s\S]*?)\\\)/g, function (_m, inner) {
+      return flattenTexMath(inner);
+    });
+    s = s.replace(/\$(?!\s)(?!\d[\d.,]*(?:\/|\s*(?:per|mo|yr|min|hr|k|m|b)\b))([^$\n]{1,180}?)(?!\s)\$/gi, function (full, inner) {
+      if (/^\d[\d.,]*\s*(?:USD|CNY|RMB|\/|\u4e07|\u4ebf|\u7f8e|\u5143|\u6708|\u5e74)/i.test(inner)) {
+        return full;
+      }
+      return flattenTexMath(inner);
+    });
+    if (/\\(?:mathrm|text|mathbf|boldsymbol|frac|sigma|alpha|beta|gamma|delta|Delta|theta|lambda|mu|pi|omega|times|cdot|to|approx|le|leq|ge|geq|neq|sum|sqrt|left|right|,|\s)/i.test(s)) {
+      s = flattenTexMath(s);
+    }
+    /* Strip dangling truncated math delimiters or incomplete trailing commands */
+    s = s.replace(/\$(?=[\\A-Za-z_^{\u0370-\u03ff\u2200-\u22ff])/g, "");
+    s = s.replace(/([A-Za-z0-9)\u0370-\u03ff\u2200-\u22ff])\$/g, "$1");
+    s = s.replace(/\\[A-Za-z]{0,16}\s*(?:\.{3}|\u2026)?$/g, "");
+    s = s.replace(/\s+/g, " ").trim();
+    return s;
+  }
+
   function extractSnippet(rawText, tokens) {
-    var text = rawText ? String(rawText).replace(/\s+/g, " ").trim() : "";
+    var text = cleanLatexForDisplay(rawText);
     if (!text) {
       return "";
     }
@@ -512,6 +594,7 @@
       expandTokenVariants: expandTokenVariants,
       scoreEntry: scoreEntry,
       searchIndex: searchIndex,
+      cleanLatexForDisplay: cleanLatexForDisplay,
       extractSnippet: extractSnippet,
       buildHighlightParts: buildHighlightParts
     };
@@ -1027,7 +1110,7 @@
 
         var title = doc.createElement("div");
         title.className = "omni-search-title";
-        appendHighlightedText(doc, title, entry.title || entry.id || "", hlTokens);
+        appendHighlightedText(doc, title, cleanLatexForDisplay(entry.title || entry.id || ""), hlTokens);
         link.appendChild(title);
 
         var snippetText = extractSnippet(entry.text || entry.keywords || "", hlTokens);

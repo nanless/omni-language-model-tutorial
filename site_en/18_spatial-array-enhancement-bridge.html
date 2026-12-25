@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="15d05ed23c47">
+<meta name="tutorial-source-digest" content="b443b249b1c4">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -312,7 +313,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>30-Second Hand Check &amp; Degenerate Limit</strong>: Set $\sigma_s^2 = 1,\ \sigma_i^2 = 1$ (input <code>SIR = 0 dB</code>) and $\sigma_n^2 = 0.01$ (input <code>SNR = 20 dB</code>). Single-mic Mic 0 gives $\mathrm{SINR}_0 = 10\log_{10}\frac{1}{1+0.01} = \mathbf{-0.043\ \mathrm{dB}}$. Delay-and-Sum (DSB) sets $\mathbf{w}_{\mathrm{DSB}} = \frac{1}{4}[1,1,1,1]^\top$: averaging four unit arrows rotated in <code>59.37°</code> steps yields $\mathbf{w}_{\mathrm{DSB}}^H\mathbf{a}_i \approx 0.007 - 0.442\mathrm{j}$, residual interference power <code>0.1959</code> (<strong><code>-7.080 dB</code></strong> attenuation), and output SINR only <strong><code>7.025 dB</code></strong>. Letting $d \to 0$ or $f \to 0$ collapses every steering vector to all-ones, eliminating spatial resolution.</p>
+<p><strong>30-Second Hand Check &amp; Degenerate Limit</strong>: Set $\sigma_s^2 = 1,\ \sigma_i^2 = 1$ (input <code>SIR = 0 dB</code>) and $\sigma_n^2 = 0.01$ (input <code>SNR = 20 dB</code>). Single-channel Mic 0 gives $\mathrm{SINR}_0 = 10\log_{10}\frac{1}{1+0.01} = \mathbf{-0.043\ \mathrm{dB}}$. Delay-and-Sum (DSB) sets $\mathbf{w}_{\mathrm{DSB}} = \frac{1}{4}[1,1,1,1]^\top$: averaging four unit arrows rotated in <code>59.37°</code> steps yields $\mathbf{w}_{\mathrm{DSB}}^H\mathbf{a}_i \approx 0.007 - 0.442\mathrm{j}$, residual interference power <code>0.1959</code> (<strong><code>-7.080 dB</code></strong> attenuation), and output SINR only <strong><code>7.025 dB</code></strong>. Letting $d \to 0$ or $f \to 0$ collapses every steering vector to all-ones, eliminating spatial resolution.</p>
 </blockquote>
 <p><img alt="Figure 18-SVG: Unified Spatial Coordinates, FOA Spherical-Harmonic Polarity, and MVDR Deep Null Beampattern" src="../figures_en/svg/svg_ch18_foa_beamforming.svg" /></p>
 <p><strong>Three Questions to Read Figure 18-SVG</strong>: (1) <strong>Why does left panel <code>(a)</code> top standardize azimuth $\phi$ as "<code>0°</code> front, left-positive"?</strong> It matches the right-handed frame ($+x$ front, $+y$ left, $+z$ up) so 1D arrays, binaural ITD/ILD, 4-channel AmbiX FOA, and <code>Lab 6B</code> share one origin and sign convention without mid-chapter sign flips. (2) <strong>How do the 2×2 cards in <code>(a)</code> bottom break front-back ambiguity?</strong> Here <code>S(k,l)</code> denotes the STFT spectrum: omnidirectional $W_{\mathrm{FOA}}$ is positive everywhere, whereas dipoles $X$ (front+/back−), $Y$ (left+/right−), and $Z$ (up+/down−) flip sign; taking $\operatorname{Re}(W_{\mathrm{FOA}}^*\mathbf{v})$ recovers 3D direction in one frame. (3) <strong>Why does right panel <code>(b)</code> forbid independent channel codecs?</strong> Using <code>E18-01</code>'s exact parameters ($M_{\mathrm{mic}}=4, d=0.04\,\mathrm{m}, f=2{,}000\,\mathrm{Hz}$), MVDR carves a true <strong><code>-57.254 dB</code></strong> deep null at <code>+45°</code> (polar floor clipped at <code>-35 dB</code>, vs. DSB <strong><code>-7.080 dB</code></strong>); <code>60°</code> of independent phase jitter punches straight through that null and drops SINR by <code>14.721 dB</code>.</p>
@@ -1528,7 +1529,10 @@ $$</p>
 </ul>
 </details>
 <details class="tutorial-disclosure">
-<summary>Extended Exercises: Phase Destruction, OPD, Low-SNR Hallucination, FOA Localization &amp; Collapse, SING, SO(3) Equivariance, Comb Wall, and Binaural Masks (9 Problems: E18-02, E18-03, E18-05, E18-07, E18-08, E18-10 to E18-13)</summary>
+<summary>Extended Exercises: Phase Destruction, OPD, FOA, SING, SO(3) & Comb Wall (9 Problems)</summary>
+<blockquote>
+<p>Covered IDs: <code>E18-02</code>, <code>E18-03</code>, <code>E18-05</code>, <code>E18-07</code>, <code>E18-08</code>, <code>E18-10</code> to <code>E18-13</code>.</p>
+</blockquote>
 <p><a id="e18-02"></a></p>
 <h4 id="e18-02-heading">E18-02: <code>[Experiment · Zero-GPU]</code> Array-Before-Codec Cascade Order and Independent-Codec Phase Destruction</h4>
 <p>Keeping <a href="#e18-01">E18-01</a>'s fixed 4-mic MVDR weights $\mathbf{w}_{\mathrm{MVDR}}$, inject independent uniform phase jitter $\Delta\phi_m \sim \mathcal{U}[-\sigma_\phi, +\sigma_\phi]$ across $\sigma_\phi \in \{0^\circ, 15^\circ, 30^\circ, 60^\circ, 90^\circ\}$ (<code>300</code> trials, <code>seed=1402</code>). Compare against <a class="eq-ref" href="#eq-18-3">Eq. (18-3)</a> and report the <code>60°</code> SINR drop and leakage.</p>
@@ -1603,7 +1607,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="17_continuous-and-diffusion-audio-lm.html">← Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a><a href="19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>15d05ed23c47</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b443b249b1c4</code></div>
     </footer>
   </main>
   </div>

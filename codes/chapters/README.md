@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](README_EN.md)
 
-**[← 返回项目主页](../../README.md)** · **[全书 26 篇导读目录](../../chapters/00_overview.md)** · **[算法覆盖表 COVERAGE.md](ch00/COVERAGE.md)** · **[第三方许可 THIRD_PARTY.md](ch00/THIRD_PARTY.md)** · **[8 篇 Layer-2 源码手册](ch00/research/README.md)** · **[251 仓上游参考索引](ch00/upstream/README.md)**
+**[← 返回项目主页](../../README.md)** · **[全书 26 篇导读目录](../../chapters/00_overview.md)** · **[算法覆盖表 COVERAGE.md](ch00/COVERAGE.md)** · **[第三方许可 THIRD_PARTY.md](ch00/THIRD_PARTY.md)** · **[8 篇 Layer-2 源码手册](ch00/research/README.md)** · **[268 仓上游参考索引](ch00/upstream/README.md)**
 
 23 套入口共有 338 个注册键，[`review_exercises.py`](../../scripts/review_exercises.py) 共核验 342 条目录记录（含 338 道正文稳定编号练习与 4 道仅 CLI 扩展题 `E11-09`～`E11-12`）。用 `--list --json` 查看每项的别名、章节、算法核和正文题号。附录 B 把 12 题合成 8 张卡，例如正文 E22-10 运行 E22-06。附录 C 的 E23-01 与 22.1 对应同一验证器。
 
@@ -106,17 +106,17 @@ Windows PowerShell 用户先设置 `$env:PYTHONUTF8 = "1"`，再将 `.venv/bin/p
 
 注：18 套音频生成器中，16 套的 `--guide` 导听文本输出英文，仅 `ch05` 与 `ch06` 输出中文导听。
 
-除上述 112 段确定性合成音频外，仓库已在 [`assets/audio/real_voice/`](../../assets/audio/real_voice/MANIFEST.json) 随仓打包 9 段 LibriVox 真实真人语音切片，合计 `0.66 MiB`，采用 Public Domain Mark 1.0 许可，并由 [`scripts/audit_audio_inventory.py`](../../scripts/audit_audio_inventory.py) 离线审计。在此基础上，[`ch00/THIRD_PARTY.md`](ch00/THIRD_PARTY.md) 与 [手册 05](ch00/research/05_exercises_audio_and_labs.md) 还定义了 16 段计划入库的 CC0 / CC-BY-4.0 真实短语音锚点六字段溯源准入规范。
+除上述基于 18 段真实音频母源衍生的 112 段确定性对照音频外，仓库已在 [`assets/audio/real_voice/`](../../assets/audio/real_voice/MANIFEST.json) 随仓打包 9 段 LibriVox 真实真人语音切片，合计 `0.66 MiB`，采用 Public Domain Mark 1.0 许可，并由 [`scripts/audit_audio_inventory.py`](../../scripts/audit_audio_inventory.py) 离线审计。在此基础上，[`ch00/THIRD_PARTY.md`](ch00/THIRD_PARTY.md) 与 [手册 05](ch00/research/05_exercises_audio_and_labs.md) 还定义了 16 段计划入库的 CC0 / CC-BY-4.0 真实短语音锚点六字段溯源准入规范。
 
-本仓库另配 6 个免安装双语浏览器互动实验室，含 1 个 WebAudio `AudioContext`、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 可视化，详见 [`assets/readme/lab/README.md`](../../assets/readme/lab/README.md)。其中 Lab 5 分为 4 个聚焦标签页，Lab 6 分为 `6A / 6B` 2 个聚焦标签页，可在浏览器端直接试听并触发关键失效反例。
+本仓库另配 14 枚免安装双语离线交互工具（6 个综合浏览器实验室 + 8 枚章节微模拟器），其中 6 个综合实验室含 1 个 WebAudio `AudioContext`、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 可视化，详见 [`assets/readme/lab/README.md`](../../assets/readme/lab/README.md)。Lab 5 分为 4 个聚焦标签页，Lab 6 分为 `6A / 6B` 2 个聚焦标签页，可在浏览器端直接试听并触发关键失效反例。
 
 > **试听安全提示**：试听前请先调低设备音量并关闭系统自动响度均衡；多声道或双耳样本（如 `ch11`、`ch15`）建议佩戴耳机核对左右声像，避免播放器自动混缩为单声道。
 
-## Layer-2 研究手册、251 仓上游索引与双重许可
+## Layer-2 研究手册、268 仓上游索引与双重许可
 
-- **8 篇 Layer-2 源码与实战手册（`HB-00`–`HB-07`）**：[`ch00/research/README.md`](ch00/research/README.md)——含 [HB-05 338 道练习与 112 段音频指南](ch00/research/05_exercises_audio_and_labs.md)、[HB-06 88 语料 / 88 基准 / 17 闭源系统 / 定量矩阵与 `L01–L25` 许可审计](ch00/research/06_benchmarks_errata_and_licenses.md)，以及 [HB-07 端到端全双工 Voice Agent 与全模态微调实战](ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
+- **8 篇 Layer-2 源码与实战手册（`HB-00`–`HB-07`）**：[`ch00/research/README.md`](ch00/research/README.md)——含 [HB-05 338 道练习、18 段真实母源 / 112 段 WAV 与 14 枚离线交互工具指南](ch00/research/05_exercises_audio_and_labs.md)、[HB-06 88 语料 / 88 基准 / 17 闭源系统 / 定量矩阵与 `L01–L29` 许可审计](ch00/research/06_benchmarks_errata_and_licenses.md)，以及 [HB-07 端到端全双工 Voice Agent 与全模态微调实战](ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
 - **算法覆盖矩阵与第三方许可边界**：[`ch00/COVERAGE.md`](ch00/COVERAGE.md) · [`ch00/THIRD_PARTY.md`](ch00/THIRD_PARTY.md)。
-- **251 仓上游锁表（9 大领域、5 级许可）与本地隔离说明**：[`ch00/SOURCES.lock.json`](ch00/SOURCES.lock.json) · [`ch00/upstream/README.md`](ch00/upstream/README.md)——251 仓 100% 锁定实测 40 位提交摘要（覆盖 Cat 1–Cat 9）；默认可拉取 **188 仓**（`permissive` 184 + `weak_copyleft` 4），**63 仓**须显式授权，含 **`strong_copyleft`** 层（2 仓 GPL/AGPL-3.0：`seed-vc`、`unsloth`，传 `--allow-copyleft`）与 `non_commercial_research` 层（61 仓，传 `--allow-non-commercial`）。
+- **268 仓上游锁表（9 大领域、5 级许可，2026-12-25）与本地隔离说明**：[`ch00/SOURCES.lock.json`](ch00/SOURCES.lock.json) · [`ch00/upstream/README.md`](ch00/upstream/README.md)——268 仓（259 GitHub + 9 Hugging Face）100% 锁定实测 40 位提交摘要（覆盖 Cat 1–Cat 9）；默认可拉取 **201 仓**（`permissive` 197 + `weak_copyleft` 4），**67 仓**须显式授权，含 **`strong_copyleft`** 层（2 仓 GPL/AGPL-3.0：`seed-vc`、`unsloth`，传 `--allow-copyleft`）与 `non_commercial_research` 层（65 仓，传 `--allow-non-commercial`）。
 - **插图（169 张）、站点（34 活页/站 + 28 份旧章号重定向页）与 PDF 构建工具链**：[`scripts/README.md`](../../scripts/README.md) · [`reports/snapshots/2026-12.json`](../../reports/snapshots/2026-12.json)。
 
 **双重许可**：本目录原创数值核、实验脚本与测试采用 **MIT 许可证**（[`LICENSE`](../../LICENSE)）；教材正文、研究手册与教学插图采用 **CC BY-NC-SA 4.0 许可证**（[`LICENSE-DOCS`](../../LICENSE-DOCS)）。所有第三方上游仓库、权重与公开语料均保留其原始许可，不经由本仓库重新许可。

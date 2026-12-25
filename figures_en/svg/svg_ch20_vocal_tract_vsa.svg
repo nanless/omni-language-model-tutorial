@@ -65,7 +65,7 @@
   <text x="376" y="326" font-size="8.4" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Couples for F1/F2</text>
   <line x1="324" y1="402" x2="372" y2="400" stroke="#B42318" stroke-width="1.1" />
   <text x="376" y="398" font-size="9" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Glottis (Vocal Folds)</text>
-  <text x="376" y="414" font-size="8.4" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">f0 pulse source</text>
+  <text x="376" y="414" font-size="8.4" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">f_0 pulse source</text>
   <rect x="34" y="468" width="240" height="142" fill="#FFF9F0" rx="6" stroke="#E8C38A" stroke-width="1.1" />
   <text x="44" y="486" font-size="9.6" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">F1 Formant (250–800 Hz)</text>
   <text x="44" y="504.4" font-size="8.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="44" dy="0">Set by jaw opening and tongue height: lower tongue</tspan><tspan x="44" dy="12.14">and wider jaw raise F1 (/a/ 730 Hz); high tongue</tspan><tspan x="44" dy="12.14">lowers F1 (/i/ 270 Hz).</tspan></text>
@@ -109,7 +109,7 @@
   <line x1="1014.38" y1="220.08" x2="957.46" y2="265.48" stroke="#B45309" stroke-width="1.8" marker-end="url(#arrow-amber)" />
   <circle cx="892.32" cy="294" r="3.8" fill="#5B4B9A" stroke="#FFFFFF" stroke-width="1.1" />
   <rect x="856.32" y="272" width="72" height="16" fill="#FFFFFF" rx="3" stroke="#BEB5E0" stroke-width="0.8" fill-opacity="0.92" />
-  <text x="892.32" y="280" font-size="7.25" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Central Schwa ə</text>
+  <text x="892.32" y="280" font-size="8.2" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Schwa ə</text>
   <circle cx="676.84" cy="199.82" r="5.5" fill="#0F6A73" stroke="#FFFFFF" stroke-width="1.5" />
   <circle cx="967.37" cy="434" r="5.5" fill="#0F6A73" stroke="#FFFFFF" stroke-width="1.5" />
   <circle cx="1020.63" cy="215.09" r="5.5" fill="#0F6A73" stroke="#FFFFFF" stroke-width="1.5" />
@@ -120,15 +120,15 @@
   <text x="1012.63" y="203.09" font-size="8.8" fill="#0A4C53" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Healthy /u/ (300, 870)</text>
   <text x="967.37" y="452" font-size="8.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Healthy /a/ (730, 1090)</text>
   <rect x="687.16" y="268.91" width="114" height="17" fill="#FFFFFF" rx="3" stroke="#E9A9A4" stroke-width="0.8" fill-opacity="0.92" />
-  <text x="744.16" y="277.41" font-size="8.2" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Dysarth. /i/ (390, 1760)</text>
+  <text x="744.16" y="277.41" font-size="8.25" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Dysarthria /i/ (390, 1760)</text>
   <rect x="956.42" y="277.09" width="112" height="17" fill="#FFFFFF" rx="3" stroke="#E9A9A4" stroke-width="0.8" fill-opacity="0.92" />
-  <text x="1012.42" y="285.59" font-size="8.2" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Dysarth. /u/ (410, 1160)</text>
+  <text x="1012.42" y="285.59" font-size="8.2" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Dysarthria /u/ (410, 1160)</text>
   <rect x="797.37" y="355.45" width="114" height="17" fill="#FFFFFF" rx="3" stroke="#E9A9A4" stroke-width="0.8" fill-opacity="0.92" />
-  <text x="854.37" y="363.95" font-size="8.2" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Dysarth. /a/ (560, 1280)</text>
+  <text x="854.37" y="363.95" font-size="8.2" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Dysarthria /a/ (560, 1280)</text>
   <rect x="568" y="506" width="263" height="102" fill="#F2F9FA" rx="6" stroke="#8BC5CB" stroke-width="1.1" />
   <text x="580" y="524" font-size="9.4" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Healthy Anchor (Wide Triangle)</text>
   <text x="580" y="546" font-size="10.6" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">VSA = 308,600 Hz²</text>
-  <text x="580" y="568" font-size="8.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">FCR = 0.838 (Low Centr., Clear)</text>
+  <text x="580" y="568" font-size="8.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">FCR = 0.838 (Low FCR, Clear)</text>
   <rect x="843" y="506" width="263" height="102" fill="#FFF6F5" rx="6" stroke="#E9A9A4" stroke-width="1.1" />
   <text x="855" y="524" font-size="9.4" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Dysarthria (Central Collapse)</text>
   <text x="855" y="546" font-size="10.4" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">VSA = 46,200 Hz² (−85.03%)</text>

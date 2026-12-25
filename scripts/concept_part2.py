@@ -1236,7 +1236,7 @@ def make_fig112_concept_audio_sae_patching() -> Path:
         (13.6, 5.5),
         (0, 13.6),
         (0, 5.5),
-        "音频大模型机理可解释性闭环：① 逐层探测 → ② 激活因果修补 → ③ AudioSAE 单义干预（式 7-17/7-18）",
+        "音频大模型机理可解释性机制：① 逐层探测 → ② 激活因果修补 → ③ AudioSAE 单义干预（式 7-12/7-13）",
     )
 
     # Panel ①: Layer-wise Probing & Depth Curves (aligned to fig39(a) & E07-13: L2 ochre, L7 teal, L11 blue)
@@ -1305,7 +1305,7 @@ def make_fig112_concept_audio_sae_patching() -> Path:
         fc="#FFFFFF", ec=PALETTE["line"], lw=0.85, fontsize=7.6, ha="left", pad_x=0.14, zorder=4,
     )
 
-    # Panel ③: AudioSAE Reconstruction (Eq. 7-17) & Steering (Eq. 7-18, γ = 1 - α)
+    # Panel ③: AudioSAE Reconstruction (Eq. 7-12) & Steering (Eq. 7-13, γ = 1 - α)
     draw_header_card(ax, 9.26, 0.22, 4.14, 4.94, "③ AudioSAE 拆解与单义干预",
                      ec=PALETTE["teal"], fc=TINTS["teal"], title_fs=8.2, rounding=0.12)
 
@@ -1337,7 +1337,7 @@ def make_fig112_concept_audio_sae_patching() -> Path:
 
     draw_box(
         ax, 9.42, 1.74, 3.82, 0.84,
-        "式 (7-18) 残差保留干预 (γ = 1 − α)：\n"
+        "式 (7-13) 残差保留干预 (γ = 1 − α)：\n"
         "$\\tilde{x} = x - \\gamma\\, z_{j^*} W_{\\mathrm{dec},:,j^*}$",
         fc="#FFFFFF", ec=PALETTE["teal"], lw=0.95, fontsize=7.6, zorder=4,
     )

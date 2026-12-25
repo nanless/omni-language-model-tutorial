@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7fd672295b2c">
+<meta name="tutorial-source-digest" content="b3791f33f25b">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -209,7 +210,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td>在线 GRPO 坍塌、MoE 序列级 GSPO、DiffRO 与音频原生流匹配 RL（<a href="#sec-13-2">§13.2</a>）</td>
-<td><a class="eq-ref" href="#eq-13-4">式 (13-4)</a> ～ <a class="eq-ref" href="#eq-13-11">式 (13-11)</a></td>
+<td><a class="eq-ref" href="#eq-13-4">式 (13-4)</a> ～ <a class="eq-ref" href="#eq-13-11">式 (13-11)</a> 及流匹配 RL 方程</td>
 <td><a class="fig-ref" href="#fig-56">图 56</a>、<a class="fig-ref" href="#fig-151">图 151</a>、<a class="fig-ref" href="#fig-57">图 57</a>、<a class="fig-ref" href="#fig-158">图 158</a></td>
 <td><a href="#e13-01"><code>E13-01</code></a> ～ <a href="#e13-04"><code>E13-04</code></a></td>
 </tr>
@@ -697,8 +698,7 @@ $$</p>
 <th scope="col">采样回复摘要</th>
 <th scope="col" style="text-align: right;">奖励 $r_j$</th>
 <th scope="col" style="text-align: right;">优势 $\hat{A}_j$</th>
-<th scope="col" style="text-align: right;">首步 $\Delta\ln\pi$</th>
-<th scope="col" style="text-align: right;">比率 $\rho$</th>
+<th scope="col" style="text-align: right;">首步 $\Delta\ln\pi$ / 比率 $\rho$</th>
 <th scope="col">裁剪决策与梯度状态</th>
 </tr>
 </thead>
@@ -708,8 +708,7 @@ $$</p>
 <td>“1.1s、2.3s 两次狗叫 → 2 声”</td>
 <td style="text-align: right;"><code>1</code></td>
 <td style="text-align: right;"><strong><code>+1.0</code></strong></td>
-<td style="text-align: right;"><code>+0.10</code></td>
-<td style="text-align: right;"><code>1.105</code></td>
+<td style="text-align: right;"><code>+0.10</code> / <code>1.105</code></td>
 <td>在 <code>[0.8, 1.2]</code> 内 → 正常正向更新</td>
 </tr>
 <tr>
@@ -717,8 +716,7 @@ $$</p>
 <td>“警笛前听见两声吠叫 → 2 声”</td>
 <td style="text-align: right;"><code>1</code></td>
 <td style="text-align: right;"><strong><code>+1.0</code></strong></td>
-<td style="text-align: right;"><code>+0.25</code></td>
-<td style="text-align: right;"><strong><code>1.284</code></strong></td>
+<td style="text-align: right;"><code>+0.25</code> / <strong><code>1.284</code></strong></td>
 <td>触发上裁剪 → 代理项梯度归零</td>
 </tr>
 <tr>
@@ -726,8 +724,7 @@ $$</p>
 <td>“背景太吵，猜测 3 声”</td>
 <td style="text-align: right;"><code>0</code></td>
 <td style="text-align: right;"><strong><code>-1.0</code></strong></td>
-<td style="text-align: right;"><code>-0.10</code></td>
-<td style="text-align: right;"><code>0.905</code></td>
+<td style="text-align: right;"><code>-0.10</code> / <code>0.905</code></td>
 <td>在 <code>[0.8, 1.2]</code> 内 → 正常负向压制</td>
 </tr>
 <tr>
@@ -735,8 +732,7 @@ $$</p>
 <td>“只有警笛没有狗叫 → 0 声”</td>
 <td style="text-align: right;"><code>0</code></td>
 <td style="text-align: right;"><strong><code>-1.0</code></strong></td>
-<td style="text-align: right;"><code>-0.30</code></td>
-<td style="text-align: right;"><strong><code>0.741</code></strong></td>
+<td style="text-align: right;"><code>-0.30</code> / <strong><code>0.741</code></strong></td>
 <td>触发下裁剪 → 代理项梯度归零</td>
 </tr>
 </tbody>
@@ -841,11 +837,11 @@ $$</p>
 <li><strong>右上看 WER 收敛</strong>：红虚线（单 WER 代理）与绿实线（复合护栏）分别降至 <code>2.87%</code> 与 <code>4.36%</code> 的模拟 WER。</li>
 <li><strong>右下看自然度剪刀叉</strong>：红虚线模拟分在第 9 步见顶 <code>4.15</code> 后滑落至 <code>3.27</code>；绿实线同时开启韵律权重与适度 KL，稳升至 <code>4.408</code>（单独归因须固定其中一项做单因素消融）。</li>
 </ol>
-<p><strong>对比试听组 1：机械拖腔与连贯发音的确定性合成对照</strong>（<a href="../codes/chapters/ch10/examples/generate_ch10_audio.py"><code>generate_ch10_audio.py</code></a> 导出，共享增益 <strong><code>1.035713</code></strong>，完整诊断见 <a href="../codes/chapters/ch10/audio/MANIFEST.json"><code>MANIFEST.json</code></a>；<strong>试听前请调低耳机音量</strong>）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（试听音频链接（16 kHz 单声道，共享增益 1.035713） / 时长）"><table>
+<p><strong>对比试听组 1：真实录音机械拖腔与自然流畅对照</strong>。两段音频由 <a href="../codes/chapters/ch10/examples/generate_ch10_audio.py"><code>generate_ch10_audio.py</code></a> 基于同一真实中文女声 <code>zh_female_clean.wav</code> 确定性声学处理导出，共享增益 <strong><code>1.0625</code></strong>，完整诊断见 <a href="../codes/chapters/ch10/audio/MANIFEST.json"><code>MANIFEST.json</code></a>（<strong>试听前请调低耳机音量</strong>）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（试听音频链接（16 kHz 单声道，共享增益 1.0625） / 时长）"><table>
 <thead>
 <tr>
-<th scope="col">试听音频链接（16 kHz 单声道，共享增益 <code>1.035713</code>）</th>
+<th scope="col">试听音频链接（16 kHz 单声道，共享增益 <code>1.0625</code>）</th>
 <th scope="col" style="text-align: right;">时长</th>
 <th scope="col">RMS / 峰值（dBFS）</th>
 <th scope="col">秒级听辨线索与声学实测</th>
@@ -855,14 +851,14 @@ $$</p>
 <tr>
 <td><a href="../codes/chapters/ch10/audio/ch10_wer_reward_hacking_robotic.wav">ch10_wer_reward_hacking_robotic.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch10_wer_reward_hacking_robotic.wav" src="../codes/chapters/ch10/audio/ch10_wer_reward_hacking_robotic.wav">请使用上方 WAV 链接下载。</audio></td>
 <td style="text-align: right;"><code>3.20 s</code></td>
-<td><code>-13.230</code> / <code>-2.714</code></td>
-<td>拖慢 <code>1.455×</code> 的机器顿读腔：4 音节落在 <code>0.12 / 0.88 / 1.64 / 2.40 s</code>，硬切停顿长达 <code>240.0 ms</code>，基频死平于 <code>142 Hz</code>（$f_0$ 标准差仅 <code>0.25 Hz</code>）</td>
+<td><code>-17.371</code> / <code>-4.054</code></td>
+<td>拖慢 <code>1.455×</code> 的机器顿读腔：4 段落在 <code>0.12 / 0.88 / 1.64 / 2.40 s</code>，硬切停顿 <code>240.0 ms</code>，经 <code>175 Hz</code> 平调声码器压平后自相关 $f_0$ 标准差 <strong><code>16.90 Hz</code></strong></td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch10/audio/ch10_prosody_kl_guarded_natural.wav">ch10_prosody_kl_guarded_natural.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch10_prosody_kl_guarded_natural.wav" src="../codes/chapters/ch10/audio/ch10_prosody_kl_guarded_natural.wav">请使用上方 WAV 链接下载。</audio></td>
 <td style="text-align: right;"><code>2.20 s</code></td>
-<td><code>-12.876</code> / <code>-1.412</code></td>
-<td>连贯自然发音对照：4 音节落在 <code>0.10 / 0.56 / 1.06 / 1.54 s</code>（自然停顿 <code>60.0 ms</code>），音高在 <code>122–222 Hz</code> 起伏（$f_0$ 标准差 <code>27.18 Hz</code>）</td>
+<td><code>-17.017</code> / <code>-1.412</code></td>
+<td>连续流畅的真实中文女声对照（标称自然停顿 <code>60.0 ms</code>），保留自然起伏语调，自相关 $f_0$ 标准差 <strong><code>54.69 Hz</code></strong></td>
 </tr>
 </tbody>
 </table></div>
@@ -942,11 +938,11 @@ $$</p>
 <li><strong>盯住左栏 <code>(a)</code> 下方比率柱状图</strong>：仅两次跳槽便让 token 级 GRPO 在 <code>y3</code>、<code>y6</code> 耸起 <code>3.28!</code> 与 <code>3.22!</code> 红色尖峰，远超裁剪带撕裂句内权重。</li>
 <li><strong>对照右栏 <code>(b)</code> 几何平均</strong>：8 步几何平均压缩至约 <code>1.14</code>，落在示意带 <code>[0.8, 1.2]</code> 内；若切换为实测窄阈值 <code>0.0004</code> 则会越界，最终是否截断取决于优势符号。</li>
 </ol>
-<p><strong>对比试听组 2：人工合成的音高抖动、重复与平滑对照</strong>（共享导出增益 <strong><code>0.737657</code></strong>，见 <a href="../codes/chapters/ch10/audio/MANIFEST.json"><code>MANIFEST.json</code></a>；<strong>试听前请调低音量</strong>；文件名用于提示机制对照，生成器直接设置基频轨迹与重复片段，并非训练两套策略的真实采样）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 16（试听音频链接（16 kHz 单声道，共享增益 0.737657） / 时长）"><table>
+<p><strong>对比试听组 2：真实录音帧级抖动、三连重复与平滑对照</strong>（基于真实英文生动语音 <code>en_expressive_fast.wav</code> 确定性处理，共享导出增益 <strong><code>0.844665</code></strong>，见 <a href="../codes/chapters/ch10/audio/MANIFEST.json"><code>MANIFEST.json</code></a>；<strong>试听前请调低音量</strong>；文件名用于提示机制对照，并非训练两套策略的真实采样）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 16（试听音频链接（16 kHz 单声道，共享增益 0.844665） / 时长）"><table>
 <thead>
 <tr>
-<th scope="col">试听音频链接（16 kHz 单声道，共享增益 <code>0.737657</code>）</th>
+<th scope="col">试听音频链接（16 kHz 单声道，共享增益 <code>0.844665</code>）</th>
 <th scope="col" style="text-align: right;">时长</th>
 <th scope="col">RMS / 峰值（dBFS）</th>
 <th scope="col">秒级听辨线索与声学实测</th>
@@ -956,14 +952,14 @@ $$</p>
 <tr>
 <td><a href="../codes/chapters/ch10/audio/ch10_grpo_collapse_high_temp_jitter.wav">ch10_grpo_collapse_high_temp_jitter.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch10_grpo_collapse_high_temp_jitter.wav" src="../codes/chapters/ch10/audio/ch10_grpo_collapse_high_temp_jitter.wav">请使用上方 WAV 链接下载。</audio></td>
 <td style="text-align: right;"><code>2.56 s</code></td>
-<td><code>-15.964</code> / <code>-1.412</code></td>
-<td>抖动轨迹帧间基频跳变 RMS 为 <code>63.31 Hz</code>；在 <code>0.86 s</code> 与 <code>1.62 s</code> 处各有同一段 <code>64 ms</code> 声音连续重复三次</td>
+<td><code>-18.348</code> / <code>-1.412</code></td>
+<td>叠加 <code>40 ms</code> 帧级音高/语速颤振、<code>15.5 Hz</code> 振幅抖动及 <code>0.86–1.06 s</code>、<code>1.62–1.82 s</code> 两处 <code>64 ms</code> 三连重复（自相关帧间 $f_0$ 跳变 RMS <strong><code>105.04 Hz</code></strong>）</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch10/audio/ch10_gspo_aligned_smooth_speech.wav">ch10_gspo_aligned_smooth_speech.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch10_gspo_aligned_smooth_speech.wav" src="../codes/chapters/ch10/audio/ch10_gspo_aligned_smooth_speech.wav">请使用上方 WAV 链接下载。</audio></td>
 <td style="text-align: right;"><code>2.56 s</code></td>
-<td><code>-15.789</code> / <code>-4.965</code></td>
-<td>平滑对照帧间基频跳变 RMS 仅 <code>3.50 Hz</code>，对照相同时间点可清晰区分连续发声与重复剪接</td>
+<td><code>-18.172</code> / <code>-3.405</code></td>
+<td>原始平滑真实英语对照（因快语速清浊音切换，同口径自相关帧间跳变 RMS 为 <strong><code>99.89 Hz</code></strong>，比值 <code>1.05×</code>），听辨重点在两处时间窗的连续发声与颤振/卡顿反差</td>
 </tr>
 </tbody>
 </table></div>
@@ -1236,7 +1232,7 @@ $$</p>
 <p><strong>30 秒代入验算</strong>：① <strong><code>FlowTTS-GRPO</code> 一维步级比率手算</strong>：取 $\tau=0.5, \Delta\tau=0.1, \sigma_\tau=0.2, x_\tau=1.0$，旧/新速度 $v_{\mathrm{old}}=0.8, v_\theta=0.9$，采样状态 $x_{\tau-\Delta\tau}=0.88$。由得分系数 $\sigma_\tau^2/(2\tau)=0.04$、转移方差 $\sigma_\tau^2\Delta\tau=0.0040$，得 $\mu_{\mathrm{old}}=0.9144$、$\mu_\theta=0.9042$；对数似然比 $\ln\rho = -[(0.88-0.9042)^2-(0.88-0.9144)^2]/(2\times 0.0040) = \mathbf{+0.0747}$，即 GRPO 比率 $\rho = e^{0.0747} = \mathbf{1.0776}$。② <strong><code>DiffusionNFT</code> 前向速度推拉手算</strong>：取标量目标速度 $u_\tau=1.0$、旧预测 $v_{\mathrm{old}}=0.8$、步长 $\beta_{\mathrm{nft}}=0.5$。若新策略把优质样本（$r_j=1.0$）的速度推高至 $v_\theta=1.0$，则正隐式速度 $v^+ = 0.5\times 0.8 + 0.5\times 1.0 = \mathbf{0.90}$，误差平方由 <code>0.04</code> 降至 <code>0.01</code>；若该样本实为低分负例（$r_j=0.0$），负隐式速度 $v^- = 1.5\times 0.8 - 0.5 v_\theta$ 会驱动 $v_\theta$ 反向远离错误速度，全程零 SDE 采样噪声。</p>
 </blockquote>
 <details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>推导证明：反向 SDE Tweedie 得分、奇异边界与跨模态视觉对照（Flow-GRPO / DanceGRPO / F5R-TTS / DMOSpeech 2）</summary>
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>推导证明：反向 SDE 得分、奇异边界与跨模态视觉对照（Flow-GRPO/DMOSpeech 2）</summary>
 <p><strong>1. 反向 SDE 转移均值推导</strong>：按 $\tau=1$ 噪声至 $\tau=0$ 数据约定，插值 $\mathbf{x}_\tau = (1-\tau)\mathbf{x}_0 + \tau\boldsymbol{\epsilon}$。由 $\mathbf{v}_\theta \approx \mathbb{E}[\boldsymbol{\epsilon}-\mathbf{x}_0 \mid \mathbf{x}_\tau]$ 消去 $\mathbf{x}_0$ 得 $\mathbb{E}[\boldsymbol{\epsilon}\mid\mathbf{x}_\tau] = \mathbf{x}_\tau + (1-\tau)\mathbf{v}_\theta$。对条件高斯 $\mathbf{x}_\tau \mid \mathbf{x}_0 \sim \mathcal{N}((1-\tau)\mathbf{x}_0, \tau^2\mathbf{I})$ 应用 Tweedie 恒等式，在 $0 \lt  \tau \lt  1$ 导出得分 $\nabla_{\mathbf{x}_\tau}\ln p_\tau = -[\mathbf{x}_\tau + (1-\tau)\mathbf{v}_\theta]/\tau$。</p>
 <p>代入反向 SDE 并沿 $d\tau=-\Delta\tau$ 做 Euler–Maruyama 离散，得显式均值 $\boldsymbol{\mu}_\theta(\mathbf{x}_\tau, \tau) = \mathbf{x}_\tau - \bigl[\mathbf{v}_\theta + \frac{\sigma_\tau^2}{2\tau}(\mathbf{x}_\tau + (1-\tau)\mathbf{v}_\theta)\bigr]\Delta\tau$。<strong>双端奇异边界</strong>：$\tau\to 0^+$ 时 $1/\tau$ 发散、$\sigma_\tau\to 0^+$ 时分母 $2\sigma_\tau^2\Delta\tau\to 0$ 引爆比率，工程上常设 $\sigma_\tau = a\sqrt{\tau/(1-\tau)}$ 并跳过终端 $\tau\to 0$ 步。</p>
 <ul>
@@ -1623,9 +1619,9 @@ $$</p>
 </tbody>
 </table></div>
 <h3 id="sec-13-4-3">13.4.3 本章 8 道零 GPU 动手练习（<code>E13-01</code> ～ <code>E13-08</code>）</h3>
-<p>在仓库根目录执行 <code>.venv/bin/python -m codes.chapters.ch10.chapter10_experiments --exercise E13-01</code> 即可秒级复现全部 8 题（兼容旧别名 <code>E10-11</code>～<code>E10-18</code>），并联动 <a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5</a>。正文保留 4 道主干核心题（<code>E13-01</code>～<code>E13-03</code> 与显存账 <code>E13-07</code>），其余 4 题收纳于下方拓展抽屉。</p>
+<p>脚本位于 <code>codes/chapters/ch10/</code>，在仓库根目录执行 <code>.venv/bin/python -m codes.chapters.ch10.chapter10_experiments --exercise E13-01</code> 即可秒级复现全部 8 题（<code>E13-01</code>～<code>E13-08</code>），并联动 <a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5</a>。正文保留 4 道主干核心题（<code>E13-01</code>～<code>E13-03</code> 与显存账 <code>E13-07</code>），其余 4 题收纳于下方拓展抽屉。</p>
 <p><a id="e13-01"></a></p>
-<h4 id="e13-01-heading">E13-01：<code>[T3 实验]</code> GRPO 组相对优势、Schulman KL 与零方差平局坍塌</h4>
+<h4 id="e13-01-heading">E13-01：<code>[T3 实验 · 零 GPU 仿真]</code> GRPO 组相对优势、Schulman KL 与零方差平局坍塌</h4>
 <p>4 条 3-token 轨迹，奖励 $\mathbf{r}=[1,1,0,0]$，旧/参考对数概率 <code>-2.0 / -2.05</code>，新偏移 <code>[0.10,0.05,0]</code>、<code>[0.25,0,0]</code>、<code>[-0.10,0,0]</code>、<code>[-0.30,0,0]</code>，$\varepsilon_{\mathrm{clip}}=0.2, \beta_{\mathrm{KL}}=0.04$。按式 <a class="eq-ref" href="#eq-13-5">(13-5)</a>～<a class="eq-ref" href="#eq-13-6">(13-6)</a> 核算优势、目标、$k_3$、裁剪比、全平局梯度与 $G=8$ 在 $p\in\{0.05, 0.50, 0.95\}$ 坍塌率；再预测 $G$ 翻倍至 <code>16</code> 时 $p=0.95$ 坍塌率降幅。</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>解题提示</summary>
@@ -1643,7 +1639,7 @@ $$</p>
 <p>$J = 0.053966$，均 $k_3 = 0.008356$。全 1 奖励纯代理梯度范数为 <code>0.0</code>，保留 KL 时 12 项逐对数概率偏导二范数为 <code>0.0014741571</code>（按 $(0.04/12)[1-\exp(-0.05-d)]$）。$G=8$ 伯努利任务：$p=0.05/0.95$ 坍塌率 <code>66.34%</code>，$p=0.50$ 仅 <code>0.78%</code>（2,000 次蒙特卡洛最大误差 <code>0.0256</code>）。</p>
 </details>
 <p><a id="e13-02"></a></p>
-<h4 id="e13-02-heading">E13-02：<code>[T3 实验]</code> 音频 RL 中的 WER 单指标 reward hacking 与韵律护栏</h4>
+<h4 id="e13-02-heading">E13-02：<code>[T3 实验 · 零 GPU 仿真]</code> 音频 RL 中的 WER 单指标 reward hacking 与韵律护栏</h4>
 <p>固定初始与参考锚点 $(0.10, 0)$（式 <code>13-7</code> 初始 WER <code>17.73%</code>），学习率 <code>0.45</code> 迭代 90 步，对比弱 KL 组（$w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.001$）与复合护栏组（$w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0.8, \beta_{\mathrm{KL}}=0.025$）；预测 $w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.15$ 的效果。</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>解题提示</summary>
@@ -1690,7 +1686,7 @@ $$</p>
 <p>90 步后模拟自然度分依次为 <code>3.2672</code> 与 <code>4.4080</code>；两组同时变动韵律权重与 KL，属组合干预对照。</p>
 </details>
 <p><a id="e13-03"></a></p>
-<h4 id="e13-03-heading">E13-03：<code>[T3 实验]</code> GSPO 序列级重要性比率对抗 MoE 专家路由抖动</h4>
+<h4 id="e13-03-heading">E13-03：<code>[T3 实验 · 零 GPU 仿真]</code> GSPO 序列级重要性比率对抗 MoE 专家路由抖动</h4>
 <p>对 2 条 4-token 手算例（偏移 <code>[+1.20,-1.20,0.0002,0.0002]</code> 与 <code>[-0.90,+0.90,-0.0002,-0.0002]</code>）与 40 批蒙特卡洛（$G=8, L=128$，10% 翻转，$\varepsilon_{\mathrm{clip}}=0.2$，$\varepsilon_{\mathrm{GSPO}}=4\times 10^{-4}$）按式 <a class="eq-ref" href="#eq-13-8">(13-8)</a>～<a class="eq-ref" href="#eq-13-9">(13-9)</a> 比较 GRPO 与 GSPO；预测 $L=512$（四倍）时标准差缩减倍数（种子 <code>2026</code> 实测 <code>0.029723 → 0.014817</code>）。</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>解题提示</summary>
@@ -1726,9 +1722,9 @@ $$</p>
 <p>五档总计 <code>107.37 / 38.92 / 29.14 / 17.47 / 87.53 GiB</code>（7B 静态十进制地板 <code>112.0 GB</code>）；若非专家状态跨全 8 卡切分可再省约 <code>17.6 GiB</code>。</p>
 </details>
 <details class="tutorial-disclosure">
-<summary>拓展练习：DiffRO 温度扫描、DuplexPO 关键窗、MGRD 声学锚定与跨模态学习率稳定（共 4 题：E13-04、E13-05、E13-06、E13-08）</summary>
+<summary>拓展练习（4 题）：DiffRO 温度、DuplexPO、MGRD 与跨模态学习率（E13-04/05/06/08）</summary>
 <p><a id="e13-04"></a></p>
-<h4 id="e13-04-heading">E13-04：<code>[T3 实验]</code> DiffRO 直通 Gumbel-Softmax 解析梯度与温度权衡</h4>
+<h4 id="e13-04-heading">E13-04：<code>[T3 实验 · 零 GPU 仿真]</code> DiffRO 直通 Gumbel-Softmax 解析梯度与温度权衡</h4>
 <p>在词表 $V = 6$、冻结 MTR 嵌入维数 $D = 4$、$\beta_{\mathrm{KL}} = 0.1$ 的 DiffRO 算例（式 <code>13-10</code>～<code>13-11</code>）上，先检验 $T_g = 0.8$ 时软分支解析雅可比梯度与中心有限差分精度；再在 350 次抽样上对比 REINFORCE（基准方差 <code>0.51733</code>）与 $T_g \in \{0.1, 0.3, 0.5, 1.0, 2.0, 4.0\}$ 下软分支与直通（ST）估计器的方差压缩比、偏差与方向余弦。<strong>动手改参数预测</strong>：将 $T_g$ 压至 <code>0.05</code>（种子 <code>2026</code>、350 次抽样），实测 ST 方差达 <code>21.37021</code>，恶化为 REINFORCE 的约 <strong><code>41.31×</code></strong>。</p>
 <ul>
 <li><strong>解题要点</strong>：区分 Soft 与 ST（ST 前向硬独热顶点、反向软雅可比，同温方差高于纯软）；低温下近乎平局概率 $O(T_g)$ 乘梯度平方 $O(1/T_g^2)$ 产生 $O(1/T_g)$ 发散。</li>
@@ -1766,7 +1762,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="12_multimodal-sft-and-preference.html">← 第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a><a href="14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7fd672295b2c</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b3791f33f25b</code></div>
     </footer>
   </main>
   </div>

@@ -2,9 +2,9 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/15_evaluation-benchmarks-selection.md)
 
-> **前置门槛与双轨阅读指引**：本章属于 **关卡 1A + 2b（Gate 1A+2b）**，默认读者已了解第 0 章的基础概率、线性代数与信息论概念，并熟悉第 1～14 章（含[第 11 章](11_data-engineering-and-multimodal-pretraining.md)数据工程）的核心流程。本章聚焦评测方法论与工程选型验收：识破失真榜单、手算核心客观与统计指标、穿透四层开源许可、用硬约束帕累托前沿拍板选型。全书 88 项语料/基准全谱、完整 SOTA 细表与 29 条四层许可台账（`L01–L29`，核心 `L01–L25` 详表同步收于 Layer-2 参考手册 [**`HB-06`**](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）统一归档于课程站 [**全景生态看板（ecosystem.html）**](../site/ecosystem.html) 与快照 [`2026-12.json`](../reports/snapshots/2026-12.json)。正文采用双轨编排：**§15.1～§15.6** 为工程必修主干，首遍可跳过标有 `[★★ 进阶选读]` 的 **§15.7**。全部 16 道零 GPU 验证代码位于 [`chapter14_experiments.py`](../codes/chapters/ch14/chapter14_experiments.py)。
+> **前置门槛与双轨阅读指引**：本章属于 **关卡 1A + 2b（Gate 1A+2b）**，默认读者已了解第 0 章的基础概率、线性代数与信息论概念，并熟悉第 1～14 章（含[第 11 章](11_data-engineering-and-multimodal-pretraining.md)数据工程）的核心流程。本章聚焦评测方法论与工程选型验收：识破失真榜单、手算核心客观与统计指标、穿透四层开源许可、用硬约束帕累托前沿拍板选型。全书 88 项语料/基准全谱、完整 SOTA 细表与 29 条四层许可台账（`L01–L29`，完整详表同步收于 Layer-2 参考手册 [**`HB-06`**](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）统一归档于课程站 [**全景生态看板（ecosystem.html）**](../site/ecosystem.html) 与快照 [`2026-12.json`](../reports/snapshots/2026-12.json)。正文采用双轨编排：**§15.1～§15.6** 为工程必修主干，首遍可跳过标有 `[★★ 进阶选读]` 的 **§15.7**。全部 16 道零 GPU 验证代码位于 [`chapter14_experiments.py`](../codes/chapters/ch14/chapter14_experiments.py)。
 
-> **实战手册与互动实验联动**：配合 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 核验基准勘误与许可限制，在 [Sim-12](../assets/readme/lab/sim12_wer_cer_mer_diff.html) 亲手拨动 6 枚文本归一化开关观察 WER/CER/MER 跳变，在 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 与 [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html) 联动核对全双工时延瀑布与单卡并发帕累托权衡。
+> **实战手册与互动实验联动**：配合 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 核验基准勘误与许可限制，在 [Sim-12](../assets/readme/lab/sim12_wer_cer_mer_diff.html) 亲手拨动 6 枚幂等文本归一化开关及单边错配反例开关（`sw_asymmetric`）观察 WER/CER/MER 跳变，在 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 与 [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html) 联动核对全双工时延瀑布与单卡并发帕累托权衡。
 
 在前十四章里（含第 11 章数据工程），我们依次拆解了听觉前端、神经编解码器、全模态主干、语音识别与合成、通用音频推理、全双工对话、强化学习与流式部署。当团队要把一套语音或全模态系统推向生产时，最棘手的三个现实追问往往落在评测与选型上：怎样审计评测数据污染与分片泄漏、怎样辨别真伪难分的榜单分数，以及如何在延迟、成本、精度与法律合规四重硬约束下做出经得起复盘的选型决策。
 
@@ -44,11 +44,11 @@
 
 <a name="sec-15-1-2"></a>
 
-### 15.1.2 112 段交付合成 WAV 与 16 段规划真实短语音锚点的双轨试听策略
+### 15.1.2 真实音频母源、112 段确定性对照 WAV 与 16 段扩展真实短语音锚点的双轨试听策略
 
-本教程的零 GPU 仓库面向本地离线可复现设计，已随书交付 **112 段纯 NumPy 确定性合成 WAV** 与 9 段随仓公有领域真人切片，并配套制定了 **16 段规划真实短语音锚点规范**，许可登记与核验细则见 [`THIRD_PARTY.md`](../codes/chapters/ch00/THIRD_PARTY.md)。
+本教程的零 GPU 仓库面向本地离线可复现设计，已随仓交付 **18 段真实音频母源**（10 段中英文真实人声与 8 段真实环境、音乐、鸟鸣及 CWRU 机械轴承振动，合计 2.22 MiB）、**9 段独立公有领域 LibriVox 朗读切片**，以及 **18 套共 112 段确定性共享增益对照 WAV**（含 **90 段**基于真实母源确定性加工衍生的对照音频与 **22 段**可控纯 NumPy 物理探针/机理验证音频），并配套制定了 **16 段扩展真实短语音锚点规范**；完整逐文件溯源与许可核验见 [`THIRD_PARTY.md`](../codes/chapters/ch00/THIRD_PARTY.md)。
 
-确定性合成线通过精确控制谐波、共振峰、相位截断与量化噪声，把混叠、高频擦音损失、块边界爆音与全双工打断机制解耦，同一对比组严格共用显式导出增益，避免逐文件峰值归一化掩盖响度与失真差异。16 段真实短语音锚点规范则要求每段 2～4 秒、仅裁取许可清晰的 **CC0 或 CC-BY-4.0** 公开人声，覆盖清浊高频擦音、普通话四声变调、中英代码转换、自然副语言与轻度真实底噪；入仓时须同步登记原始出处、起止秒数、校验摘要与原作者署名，在验收阶段与合成探针配对盲听。
+真实母源衍生轨与物理探针轨分工明确：前者在保留自然人声谐波、高频擦音与真实机械/声学底纹的前提下施加确定性编解码、量化、混响、水印或空间处理，后者用于隔离纯物理机理（如采样混叠、块边界相位截断与双工打断时序）；同一对比组严格共用显式导出增益，避免逐文件峰值归一化掩盖响度与失真差异。16 段扩展真实短语音锚点规范进一步要求每段 2～4 秒、仅裁取许可清晰的 **CC0 或 CC-BY-4.0** 公开人声，覆盖清浊高频擦音、普通话四声变调、中英代码转换、自然副语言与轻度真实底噪；入仓时须同步登记原始出处、起止秒数、校验摘要与原作者署名，在验收阶段与对照探针配对盲听。
 
 ---
 
@@ -197,7 +197,7 @@ Hugging Face Open ASR Leaderboard 默认在计算 WER 前先调用 Whisper 英�
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
       微模拟器：Sim-12 真核实验室——中英混说 WER / CER / MER 归一化陷阱与动态规划对齐
-      <span class="sim-embed-sub">按需加载 · 内置中英混说、数字货币、英美拼写与标点口癖 4 组偏差预设和 6 枚幂等归一化开关，实时对比归一化前后误差骤降并逐格高亮 Levenshtein 对齐路径</span>
+      <span class="sim-embed-sub">按需加载 · 内置中英混说、数字货币、英美拼写与标点口癖 4 组偏差预设、6 枚幂等归一化开关及单边归一化错配反例开关（sw_asymmetric），实时对比归一化前后误差骤降并逐格高亮 Levenshtein 对齐路径</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">点击展开交互微模拟器</button>
@@ -395,7 +395,7 @@ $$
 
 <a name="sec-15-5-2"></a>
 
-### 15.5.2 三项易误判的合规案例、251 仓审计分布与生态台账切片
+### 15.5.2 三项易误判的合规案例、251 仓基线审计分布（2026-12-25 增补至 268 仓）与生态台账切片
 
 > **三项易被误判为非商用的合规核验案例（经一手模型卡确认商用洁净，详见 [`HB-06 §3.2`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）**
 >
@@ -403,13 +403,13 @@ $$
 > - **2. `pyannote 3.1 / community-1` 与 `Kyutai Pocket-TTS`**：分别为 **`MIT`** 与 **`CC-BY-4.0`**；HF 门控与 `HF_TOKEN` 鉴权用于合规追踪，**不等同于非商用**。
 > - **3. `Emilia-YODAS`（`2501.15907`，114k+ h）与 `XY-Tokenizer`**：隔离清洗后的 `Emilia-YODAS` 为 **`CC-BY-4.0`**；`XY-Tokenizer` 虽无 GitHub 根 `LICENSE` 文件，官方 README 与 HF 模型卡已明确声明 **`Apache-2.0`**（企业留存日期快照即可）。
 
-工程法务实务还须区分三类常被混淆的条款：**`GPL-3.0`** 允许商用，但在对外分发二进制客户端或衍生权重时触发同协议开源义务；**`AGPL-3.0`** 将开源义务延伸至网络 SaaS 服务；而 **`NC`（非商用）** 直接禁止商业化变现，即便自身代码全量开源亦无法合规。全书完整 `L01–L29` 逐仓法律台账统一维护于 [`ecosystem.html`](../site/ecosystem.html) 与快照 [`2026-12.json`](../reports/snapshots/2026-12.json)（核心 `L01–L25` 详表见 [`HB-06 §3.3`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)），正文嵌入动态前 5 条切片供离线自洽核查：
+工程法务实务还须区分三类常被混淆的条款：**`GPL-3.0`** 允许商用，但在对外分发二进制客户端或衍生权重时触发同协议开源义务；**`AGPL-3.0`** 将开源义务延伸至网络 SaaS 服务；而 **`NC`（非商用）** 直接禁止商业化变现，即便自身代码全量开源亦无法合规。全书完整 `L01–L29` 逐仓法律台账统一维护于 [`ecosystem.html`](../site/ecosystem.html)、[`HB-06 §3.3`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 与快照 [`2026-12.json`](../reports/snapshots/2026-12.json)，正文嵌入动态前 5 条切片供离线自洽核查：
 
 <!-- ECOSYSTEM_SLICE: ch15 max=5 -->
 
-![图68 开源音频栈四层许可合规风险矩阵与 251 仓审计分布](../figures/fig68_ch13_license_4layer_risk.png)
+![图68 开源音频栈四层许可合规风险矩阵与 251 仓基线审计分布（2026-12-25 锁存扩充至 268 仓）](../figures/fig68_ch13_license_4layer_risk.png)
 
-**三问读懂图 68**：① **左图 `(a)` 如何展示一票否决？** 前 4 行（`Qwen3-Omni`、`Gemma 4`、`PersonaPlex-7B`、`Pipecat`）四层全绿放行；后 6 行各在单层或双层亮红阻断：`F5-TTS` 命中 L2+L3、`LiveKit Turn-Det` 命中 L2 限框、`TEN-VAD` 命中 L1+L2、`LivePortrait` 命中 L4、`LTX-2`（含 2026-08 升级版 `LTX-2.5`，同适用 `<10M USD` 合并年营收门槛）超千万美元命中 L2。② **右图 `(b)` 251 仓底数结构怎样？** 含宽松许可 184 仓、弱著佐权 4 仓、非商用研究 61 仓与强著佐权 2 仓（`unsloth` Studio AGPL-3.0 与 `Seed-VC` GPL-3.0），脚本默认仅拉取前两类 188 仓。③ **自动化核验结果如何？** `E15-10` 精确拦截 8 组常见搭配中的 5 组，`E15-11` 演示 `LTX-2`（含 `LTX-2.5`）在年营收 `3M USD` 判 `WARN`、升至 `25M USD` 立即翻为 `BLOCK`。
+**三问读懂图 68**：① **左图 `(a)` 如何展示一票否决？** 前 4 行（`Qwen3-Omni`、`Gemma 4`、`PersonaPlex-7B`、`Pipecat`）四层全绿；后 6 行各在单/双层阻断：`F5-TTS` 命中 L2+L3、`LiveKit Turn-Det` 命中 L2 限框、`TEN-VAD` 命中 L1+L2、`LivePortrait` 命中 L4、`LTX-2/2.5`（`<10M USD` 门槛）超限命中 L2。② **右图 `(b)` 251 仓基线与 268 仓终版有何衔接？** 图 68 呈现 251 仓基线（184 宽松 + 4 弱著佐权 = 188 默认拉取；61 非商 + 2 强著佐权 `unsloth/Seed-VC` 隔离）；`2026-12-25` 终版 `SOURCES.lock.json` 已增至 **`268` 仓**（`201` 默认拉取：197 宽松 + 4 弱著佐权；`67` 显式授权：65 非商 + 2 强著佐权）。③ **自动化核验结果？** `E15-10` 拦截 8 组中 5 组，`E15-11` 演示 `LTX-2/2.5` 由 `3M USD` 的 `WARN` 在 `25M USD` 翻为 `BLOCK`。
 
 ---
 
@@ -828,7 +828,7 @@ $C=1$ 得 $\mathrm{RTF}_{\mathrm{hop}} = \mathbf{0.8125}$，算法延迟 **`240.
 
 ## 原始资料与延伸阅读
 
-> 下方精选本章 18 组核心基石文献；全书 88 项语料/基准、完整 268 仓与 `L01–L29` 许可台账统一归档于 [`ecosystem.html`](../site/ecosystem.html) 与快照 [`2026-12.json`](../reports/snapshots/2026-12.json)（核心 `L01–L25` 详表同步收于研究手册 [**`HB-06`**](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）。
+> 下方精选本章 18 组核心基石文献；全书 88 项语料/基准、完整 268 仓与 `L01–L29` 许可台账统一归档于 [`ecosystem.html`](../site/ecosystem.html)、研究手册 [**`HB-06`**](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 与快照 [`2026-12.json`](../reports/snapshots/2026-12.json)。
 
 1. Srivastav, V. et al. (2025). *Open ASR Leaderboard*. [arXiv:2510.06961](https://arxiv.org/abs/2510.06961).
 2. Shi, X. et al. (2026). *Qwen3-ASR*. [arXiv:2601.21337](https://arxiv.org/abs/2601.21337); Kingsbury, B. et al. (2026). *IBM Granite 5.0 TurboCTC*. [arXiv:2609.20104](https://arxiv.org/abs/2609.20104); Xu, K.-T. et al. (2026). *FireRedASR2S*. [arXiv:2603.10420](https://arxiv.org/abs/2603.10420).

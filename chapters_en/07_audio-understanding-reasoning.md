@@ -6,7 +6,7 @@ Imagine a ten-second street recording: an approaching siren rises over intensify
 
 Previous chapters built the speech and omni-modal foundation: [Chapter 4](04_asr-translation-speaker.md) mastered listening and transcription, [Chapter 5](05_tts-speech-generation.md) mastered speech synthesis, and [Chapter 6](06_multistream-omni-architectures.md) fused them into multi-stream autoregressive, Thinker–Talker, and sparse-MoE omni backbones. This chapter tackles the next core capability: teaching models to comprehend environmental sounds and music structure, read paralinguistic emotion beyond literal words, stay anchored to acoustic evidence during long chain-of-thought reasoning, and open the black box to localize and steer hallucination circuits.
 
-> **Prerequisites & Reading Guide**: This chapter belongs to **Gate 2b**, assuming Chapter 0 (cosine similarity, softmax, cross-entropy, linear algebra), Chapter 2 acoustic front-ends, and Chapter 6 omni backbones. Read **§7.1–§7.4** and **§7.6** on a first pass, saving `[★★ Advanced]` **§7.5** (mechanistic interpretability & AudioSAE) and proof drawers for a second pass. Verifiable-reward RL (RLVR) and GRPO are treated as black-box interfaces owned by [Chapter 13 §13.2](13_audio-reinforcement-learning.md#sec-13-2) and Appendix C §23.1. Zero-GPU scripts live in [`chapter07_experiments.py`](../codes/chapters/ch07/chapter07_experiments.py); full leaderboards and licenses reside in [`ecosystem.html`](../site/ecosystem.html), [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md), and [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md), alongside [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) and [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en).
+> **Prerequisites & Reading Guide**: This chapter belongs to **Gate 2b**, assuming Chapter 0 (cosine similarity, softmax, cross-entropy, linear algebra), Chapter 2 acoustic front-ends, and Chapter 6 omni backbones. Read **§7.1–§7.4** and **§7.6** on a first pass, saving `[★★ Advanced]` **§7.5** (mechanistic interpretability & AudioSAE) and proof drawers for a second pass. Verifiable-reward RL (RLVR) and GRPO are treated as black-box interfaces owned by [Chapter 13 §13.2](13_audio-reinforcement-learning.md#sec-13-2) and Appendix C §23.1. Zero-GPU scripts live in [`chapter07_experiments.py`](../codes/chapters/ch07/chapter07_experiments.py); full leaderboards and licenses reside in [`ecosystem.html`](../site_en/ecosystem.html), [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md), and [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md), alongside [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) and [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en).
 
 ### Core Notation Quick Reference
 
@@ -87,7 +87,7 @@ $$
 > **Symbol Gloss**: $\delta_{mn}$ is the Kronecker delta (`1` if $m=n$ else `0`); $\mathbf{g}_{\hat{\mathbf{a}},i}\in\mathbb{R}^d$ is the gradient on the unit vector; subtracting $(\mathbf{g}_{\hat{\mathbf{a}},i}^\top\hat{\mathbf{a}}_i)\hat{\mathbf{a}}_i$ zeroes radial drift so updates rotate strictly along the sphere tangent. In `E07-02`, Eq. (7-2) matches central finite differences to `1.62e-9` (audio) and `3.75e-8` (temperature).
 
 <details data-pdf-mode="open-compact">
-<summary>Derivation Proof: 72.7x Hard-Negative Focus and Learnable Temperature Lower-Bound Clamping</summary>
+<summary>Derivation Proof: 72.7× Hard-Negative Focus and Learnable Temperature Lower-Bound Clamping</summary>
 
 The repulsion weight ratio between any two negatives in the same row is $P^{(a\to t)}_{ij}/P^{(a\to t)}_{ik}=\exp((S_{ij}-S_{ik})/T_{\mathrm{temp}})$. At $T_{\mathrm{temp}}=0.07$, a hard negative ($S_{ij}=0.35$) feels $e^{0.30/0.07}\approx 72.7\times$ stronger repulsion than an easy negative ($S_{ik}=0.05$).
 
@@ -132,7 +132,7 @@ Compressing a clip into one CLAP vector blocks open-ended dialogue and multi-tur
 
 ### 7.2.1 Four Architectural Milestones & the 2026-12 Landscape
 
-From 2023 to 2026, audio understanding backbones solved four consecutive failures—**incomplete perception, task overfitting, short context, and text forgetting** (pioneers LTU/Pengi and 20+ model specs live in [`ecosystem.html`](../site/ecosystem.html) and [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md)):
+From 2023 to 2026, audio understanding backbones solved four consecutive failures—**incomplete perception, task overfitting, short context, and text forgetting** (pioneers LTU/Pengi and 20+ model specs live in [`ecosystem.html`](../site_en/ecosystem.html) and [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md)):
 
 - **Dual-tower complementarity & activation tuning (SALMONN, `2310.13289`)**: Concatenated Whisper + BEATs framewise through a windowed Q-Former (`~0.33 s`/window; 17 frames = `0.34 s` at 50 Hz) and cured multi-task SFT overfitting with small-scale long-story activation tuning.
 - **Natural instructions & fine-grained captioning (Qwen2-Audio / Qwen3-Omni-Captioner, `2407.10759` / `2509.17765`)**: Dropped rigid task tags; Apache-2.0 `Qwen3-Omni-30B-A3B-Captioner` became the go-to low-hallucination caption teacher for Chapters 11–12.
@@ -150,7 +150,7 @@ Reading audio understanding leaderboards demands locking **split version**, **su
 - **Closed reference anchor**: `GPT-4o Audio (2412)` logs **`62.5%`** on MMAU `v05.15.25` (Qwen3-Omni Table 7), **`52.5%`** on `MMAU-Pro`, **`63.5%`** on `MMAR`, and **`70.2%`** on `Big-Bench Audio (S2T)`.
 - **Separate all three `AF-Next` variants**: `AF-Next-Captioner` (MMAU `75.76%` / MMAR `63.0%` / MMSU `63.3%`, no MMAU-Pro), `AF-Next-Think` (`MMAU-Pro 58.7%`, RoTE reasoning), and `AF-Next-Instruct` (MMAU `74.2%` / MMAU-Pro `56.9%` / MMAR `59.7%`), separate from `Audio Flamingo 3 (8.2B, +Think)` (MMAU `74.26%` / MMAR `60.1%` / re-eval MMAU-Pro `51.7%`).
 
-Five Pareto anchors follow; the full 20+ model Matrix 4 lives in [`ecosystem.html`](../site/ecosystem.html) (truth source [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json)) and [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md):
+Five Pareto anchors follow; the full 20+ model Matrix 4 lives in [`ecosystem.html`](../site_en/ecosystem.html) (truth source [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json)) and [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md):
 
 | Representative Model (Access, 2026-12-25) | MMAU (%) $\uparrow$ | MMAU-Pro (%) $\uparrow$ | MMAR (%) $\uparrow$ | Protocol & Positioning |
 |---|---|---|---|---|
@@ -194,13 +194,13 @@ The second blind spot is **rapid-transient counting collapse**. Five pulses spac
 
 **Two Steps to Read Figure 161**: (1) Panel `(a)` shows 100 Hz and 50 Hz separating all 5 peaks clearly, while 12.5 Hz (8-frame mean) and 3 Hz (33-frame mean) fill valleys and drop counts to 2 and 1. (2) Panel `(b)` maps polyphonic collapse: solo $K=1$ dips from `100.0%` ($N=2$) to `60.0%` ($N=8$), while 4-track $K=4$ crashes to `17.22%` and `27.78%`.
 
-> **Blind Listening Comparison (lower volume before playback)**: All three `2.400 s` synthetic tracks share export gain `0.55` (no per-file peak normalization); spot overlapping sources first, then compare halves of track 3:
+> **Blind Listening Comparison (lower volume before playback)**: All three `2.400 s` real-recording mixture tracks share export gain `0.55` (no per-file peak normalization); spot overlapping sources first, then compare halves of track 3:
 
-| Audio Clip (16 kHz, Shared Gain `0.55`) | RMS / Peak (dBFS) | Key Timestamps | Mechanism Demonstrated |
+| Audio Clip (16 kHz, Shared Gain `0.55`) | RMS / Peak (dBFS) | Real Masters & Key Timestamps | Mechanism Demonstrated |
 |---|---|---|---|
-| [ch07_scene_alarm_plus_voice.wav](../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav) | $-20.84$ / $-6.33$ | 5 alarms at `0.20 / 0.62 / 1.04 / 1.46 / 1.88 s` over speech | Linear overlap; low rates under-count pulses |
-| [ch07_scene_rain_plus_chime.wav](../codes/chapters/ch07/audio/ch07_scene_rain_plus_chime.wav) | $-23.32$ / $-9.51$ | 4 chimes at `0.22 / 0.78 / 1.34 / 1.86 s` in rain noise | Broadband noise invites text-prior hallucination |
-| [ch07_temporal_order_ab_vs_ba.wav](../codes/chapters/ch07/audio/ch07_temporal_order_ab_vs_ba.wav) | $-19.11$ / $-7.06$ | First half `0.14 s` alarm → `0.60 s` chime; second half reversed | Exact opposite order yet Eq. (7-4) pooled cosine `1.0` |
+| [ch07_scene_alarm_plus_voice.wav](../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav) | $-13.14$ / $-1.56$ | Real sweeping siren overlapping real English male speech | Linear overlap; clip tags lose timestamps and low rates miss fast transients |
+| [ch07_scene_rain_plus_chime.wav](../codes/chapters/ch07/audio/ch07_scene_rain_plus_chime.wav) | $-19.64$ / $-6.30$ | Real natural rain ambience overlapping real Bach grand piano | Broadband background invites text-prior hallucination or masks soft notes |
+| [ch07_temporal_order_ab_vs_ba.wav](../codes/chapters/ch07/audio/ch07_temporal_order_ab_vs_ba.wav) | $-18.28$ / $-4.20$ | First half real male `0.10–0.55 s` → female `0.65–1.10 s`; second half `1.30–1.75 s` female → `1.85–2.30 s` male | Exact opposite order yet Eq. (7-4) pooled cosine remains `1.000000` |
 
 <a name="sec-7-2-4"></a>
 
@@ -353,7 +353,7 @@ $$
 
 **Three Questions to Read Figure 7-SVG**:
 
-1. **What does the left panel compare?** Under Eq. (7-7) ($T_a=200,\ \Delta_{\mathrm{mod}}=1.6$), red self-echo ($\lambda_{\mathrm{echo}}=0.004$) decays exponentially, orange no-echo ($\lambda_{\mathrm{echo}}=0$) decays slowly as $O(1/s)$ (`7.5%` at $s=500$), while green ATT acoustic re-anchoring holds step attention $\ge 45\%$. Bottom bars at `s=1 / 60 / 500` show audio mass falling from `97.6% → 34.6% → 1.08%`, detaching sarcasm from raw audio amid `98.9%` text echo.
+1. **What does the left panel compare?** Under Eq. (7-7) ($T_a=200,\ \Delta_{\mathrm{mod}}=1.6$), red self-echo ($\lambda_{\mathrm{echo}}=0.004$) decays exponentially, orange no-echo ($\lambda_{\mathrm{echo}}=0$) decays slowly as $O(1/s)$ (`7.5%` at $s=500$), while green ATT acoustic re-anchoring holds step attention $\ge 45\%$ (the shaded peak band `L* ≈ 40` matches the coarse-grid peak `40`, while Eq. (7-8)'s exact discrete peak sits at `44`). Bottom bars at `s=1 / 60 / 500` show audio mass falling from `97.6% → 34.6% → 1.08%`, detaching sarcasm from raw audio amid `98.9%` text echo.
 2. **How does the right panel illustrate Eq. (7-4)?** Two opposite 6 s clips—Sample A *"laugh then scold"* (`+0.85 → -0.85`) and Sample B *"scold then laugh"* (`-0.85 → +0.85`)—cancel identically to `0.00` neutral under commutative time-averaging, showing why frame order and time positional encodings are indispensable.
 3. **What shared engineering rule emerges?** Whether input pooling erases order or long TSR chains dilute decoding attention, severing causal ties to ordered acoustic frames degrades models into text-prior guessing.
 
@@ -403,7 +403,7 @@ For short chains ($L\ll L_0$), the first term dominates and accuracy rises; past
 
 ### 7.4.4 Hour-Scale Multi-Hop, AV Conflicts & MISHAP-Bench Open Hallucinations
 
-Pushing reasoning past 30 minutes or into live audiovisual streams exposes three newer walls. The full 15-benchmark catalog—including BLAB, AudioMarathon, VoiceGiraffe, SAKURA, HalluAudio, WorldSense, and OmniVideoBench—lives in [`ecosystem.html`](../site/ecosystem.html) and [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md):
+Pushing reasoning past 30 minutes or into live audiovisual streams exposes three newer walls. The full 15-benchmark catalog—including BLAB, AudioMarathon, VoiceGiraffe, SAKURA, HalluAudio, WorldSense, and OmniVideoBench—lives in [`ecosystem.html`](../site_en/ecosystem.html) and [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md):
 
 - **Long-window grounding & multi-hop breaks**: **AF-Next** (30 min Temporal Audio CoT) pins steps to `[t_start, t_end]` anchors; hour-long **VoiceGiraffe** (`2605.27976`, avg `55.2 min`) and single/multi-hop **SAKURA** (`2505.13237`) show models often hear single-hop attributes yet fail step-2 world-knowledge chaining.
 - **Visual hijacking of audio**: 1 s of 2 FPS video emits hundreds of visual tokens vs. just `12.5–25` audio tokens. Analogous to Eq. (7-6), whenever misleading visual + text margins satisfy $\beta_{\mathrm{vis}}\Delta_v + \beta_{\mathrm{txt}}\Delta_t > \beta_{\mathrm{aud}}\Delta_a$, models hallucinate sound from sight. While **Daily-Omni** (`2505.17862`) reached **`86.22%`** (**AGIBOT WITA-Omni 1.0**), complex **WorldSense** remains around `62.8%–65.5%`.
@@ -590,7 +590,7 @@ Without unit-norm columns in Eq. (7-12), rescaling $(c\mathbf{W}_{\mathrm{dec},:
 | Production Need & Constraints | Recommended Starting Track | Key Config & Failure Guardrails | Cross-Chapter Link |
 |---|---|---|---|
 | **Zero-shot audio retrieval & scoring** | LAION-CLAP / MS-CLAP | Large negative batches + clamped temperature; detailed prompts for near-synonyms | Ch. 8 reranking |
-| **Open captioning, long audio & music** | MiDashengLM-7B / Qwen3-Omni-Captioner (Apache-2.0) / AF-Next (NC) / Music-Flamingo / Nova 2 Omni | Keep $\ge 12.5\ \mathrm{Hz}$ & timestamps for counting; avoid NC `L12` commercially | Ch. 8 music gen; [`ecosystem.html`](../site/ecosystem.html) |
+| **Open captioning, long audio & music** | MiDashengLM-7B / Qwen3-Omni-Captioner (Apache-2.0) / AF-Next (NC) / Music-Flamingo / Nova 2 Omni | Keep $\ge 12.5\ \mathrm{Hz}$ & timestamps for counting; avoid NC `L12` commercially | Ch. 8 music gen; [`ecosystem.html`](../site_en/ecosystem.html) |
 | **Emotion & paralinguistics** | emotion2vec+ + SECap / Emotion-LLaMA v2 / Omni-Emotion | Track UA + Macro-F1; enable rolling per-speaker z-norm | Ch. 4 rich ASR; Ch. 15 |
 | **Multi-hop & live reasoning** | Step-Audio-R1 / Audio-DeepThinker / AudioRubrics-7B / Audio-R1 / Gemini 4 Live | Use MGRD, counterfactual verifiers, or high-fps replay tools against TSR | Ch. 9–10 duplex; Ch. 13 RL |
 | **Hallucination audit & training-free fixes** | Ridge probe + LatentLens + Causal Patching + AudioSAE + SARSteer | Verify $\Delta\mathrm{IE}$ first; steer with residual preservation at $\gamma\in[1.15,1.25]$ | Ch. 4 hallucinations; Ch. 16 |
@@ -725,7 +725,7 @@ Both get clip `AP = 1.0000`; framewise gets `F1 = IoU = 1.0000`, while broadcast
 
 #### E07-05 `[Core · Zero-GPU]`: Temporal-Order Blindness Diagnosis ($A\to B$ vs. $B\to A$)
 
-Split `ch07_temporal_order_ab_vs_ba.wav` (`2.4 s, 16 kHz`) at its midpoint into halves (alarm→chime vs. chime→alarm / male→female vs. female→male speech sources). Explain via Eq. (7-4) why pooled cosine approaches `1.0`, and verify STFT (`win=400, hop=160`) pooled cosine, order-preserving `temporal_cosine`, and low-band (`350–1200 Hz`) minus high-band (`>=2000 Hz`) energy-centroid time differences.
+Split `ch07_temporal_order_ab_vs_ba.wav` (`2.4 s, 16 kHz`) at its midpoint into halves (first half: real male speech at `0.10–0.55 s` → female speech at `0.65–1.10 s`; second half: female at `1.30–1.75 s` → male at `1.85–2.30 s`). Explain via Eq. (7-4) why pooled cosine approaches `1.0`, and verify STFT (`win=400, hop=160`) pooled cosine, order-preserving `temporal_cosine`, and low-band (`350–1200 Hz`) minus high-band (`>=2000 Hz`) energy-centroid time differences.
 
 <details>
 <summary>Hint</summary>
@@ -947,7 +947,7 @@ Naive keeps 12 trajectories at mean `7.16/12 = 0.5967`; MGRD rejects all 5 short
 
 <a id="e07-13"></a>
 
-#### E07-13 `[Challenge ★ · Mech Lab]`: ★ 12-Layer Ridge Linear Probing & Deep Speaker Re-Emergence
+#### E07-13 `[Challenge ★ · Mech Lab]`: 12-Layer Ridge Linear Probing & Deep Speaker Re-Emergence
 
 Run `E07-13` (Eq. 7-9, $N=240, d=24, \lambda=0.5$) on 12-layer synthetic features to locate acoustic, prosody, phonetic, and semantic peak layers and speaker U-curve rebound.
 
@@ -974,7 +974,7 @@ Peaks sit at acoustics **L2**, prosody **L6**, phonetics **L7**, semantics **L11
 
 <a id="e07-14"></a>
 
-#### E07-14 `[Challenge ★ · Mech Lab]`: ★ Logit Lens Convergence & LatentLens Hallucination Diagnosis
+#### E07-14 `[Challenge ★ · Mech Lab]`: Logit Lens Convergence & LatentLens Hallucination Diagnosis
 
 (1) Run 6-layer Logit Lens (Eq. 7-10) for Top-1 trace and KL decay; (2) for 8 audio frames with alarm `(0.88,0.04,0.04,0.04)` on 0-based frames 2–4, background `(0.10,0.10,0.10,0.70)` elsewhere, attention `(0.04,0.06,0.28,0.32,0.20,0.05,0.03,0.02)`, and hallucinated $\mathbf{p}_{\mathrm{dec}}=(0.08,0.07,0.80,0.05)$, compute alarm attention mass, $\mathbf{q}_{\mathrm{att}}$, cosine alignment, and JSD.
 
@@ -1001,7 +1001,7 @@ Logit Lens Top-1 is `[1,1,0,0,0,0]` with KL dropping `4.1672 → 0.0`; LatentLen
 
 <a id="e07-15"></a>
 
-#### E07-15 `[Challenge ★ · Mech Lab]`: ★ Causal Activation Patching & Indirect Effect $\mathrm{IE}(l)$ Localization
+#### E07-15 `[Challenge ★ · Mech Lab]`: Causal Activation Patching & Indirect Effect $\mathrm{IE}(l)$ Localization
 
 Run `E07-15` (Eq. 7-11) on the 6-layer audio circuit, verify $\mathrm{IE}(l)\equiv 0$ when clean equals corrupt and $\mathrm{IE}_{\mathrm{norm}}(L)=1$, and locate the core causal layer via $\Delta\mathrm{IE}_{\mathrm{norm}}(l)$.
 
@@ -1028,7 +1028,7 @@ Normalized recovery `[0.0246, 0.0546, 0.7191, 0.9346, 0.9646, 1.0000]` jumps **`
 
 <a id="e07-16"></a>
 
-#### E07-16 `[Challenge ★ · Mech Lab]`: ★ AudioSAE Hallucination Clamping & SARSteer Orthogonal Projection
+#### E07-16 `[Challenge ★ · Mech Lab]`: AudioSAE Hallucination Clamping & SARSteer Orthogonal Projection
 
 (1) Train the 20D SAE on 8D activations (Eqs. 7-12–7-13) and clamp the hallucination latent at $\alpha=-0.15$ ($\gamma=1.15$); (2) with benign subspace $\mathbf{Q}_{\mathrm{safe}}=\mathbf{I}_{8\times 3}$ and $\mathbf{v}_{\mathrm{ref}}=(0.55,0.35,0.20,0.70,0.20,0.10,0,0)^\top$, compute naive vs. SARSteer drift inside the benign subspace.
 

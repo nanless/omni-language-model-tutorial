@@ -38,6 +38,7 @@ from scripts.build_site import (
     COURSE_HOME_FILES,
     FALLBACK_HIGHLIGHT_JS,
     FALLBACK_SITE_HELPER_JS,
+    FAVICON_SVG,
     INLINE_LAYOUT_PATH,
     LEGACY_HTML_REDIRECTS,
     SITE_CSS,
@@ -2346,8 +2347,9 @@ def copy_shared_assets_en(
     if peaks_src.is_file() and not peaks_dst.is_file():
         shutil.copy2(peaks_src, peaks_dst)
 
+    (assets_dir / "favicon.svg").write_text(FAVICON_SVG, encoding="utf-8")
     (assets_dir / "workbench.css").write_text(
-        WORKBENCH_CSS.strip() + "\n" + WORKBENCH_EN_DARK_CSS.strip() + "\n",
+        WORKBENCH_CSS.strip() + "\n",
         encoding="utf-8",
     )
     (assets_dir / "glossary_app.js").write_text(GLOSSARY_APP_EN_JS, encoding="utf-8")
@@ -2576,6 +2578,7 @@ window.MathJax = {{
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="tutorial-source-digest" content="{digest}">
+<link rel="icon" type="image/svg+xml" href="{prefix}assets/favicon.svg">
 <title>{escape(title)} · {escape(site_title)}</title>
 {head_links}
 {mathjax_block}

@@ -409,9 +409,9 @@ class TestCh01MetricAndLicenseQuickCard(unittest.TestCase):
                 for gate in ("L1", "L2", "L3", "L4"):
                     self.assertRegex(sec, rf"\b{gate}\b", f"Missing license gate {gate} in {label} §1.4.5")
 
-                # Four-layer weakest-link formula & L01-L25 ledger handoff
+                # Four-layer weakest-link formula & L01-L29 ledger handoff
                 self.assertIn(r"R_{\mathrm{sys}}", sec, f"Missing weakest-link risk formula in {label} §1.4.5")
-                self.assertIn("L01–L25", sec, f"Missing L01–L25 ledger reference in {label} §1.4.5")
+                self.assertIn("L01–L29", sec, f"Missing L01–L29 ledger reference in {label} §1.4.5")
 
                 # Streamlined §1.4.5 delegates detailed 11-metric table & 268-repo license traps
                 # to standalone glossary/ecosystem dashboards, Ch15, Ch11, and HB-06.

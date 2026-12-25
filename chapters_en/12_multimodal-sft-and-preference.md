@@ -6,14 +6,14 @@
 
 | Reading Track | Recommended Coverage | Exercises & Next-Step Guidance |
 |---|---|---|
-| **First-Pass Core Track (Tracks A / B Required)** | §12.1 Five anti-forgetting defenses and text-replay ODE -> §12.2 multi-stream masking and `varlen` packing -> §12.3 offline DPO / SimPO / KTO -> §12.4 | Prioritize the 5 core exercises, pair with [Sim-09](../assets/readme/lab/sim09_data_mix_replay.html?lang=en), then continue to [Chapter 13 §13.1](13_audio-reinforcement-learning.md#sec-13-1) |
+| **First-Pass Core Track (Tracks A / B Required)** | §12.1 Five anti-forgetting defenses and text-replay ODE → §12.2 multi-stream masking and `varlen` packing → §12.3 offline DPO / SimPO / KTO → §12.4 | Prioritize the 5 core exercises, pair with [Sim-09](../assets/readme/lab/sim09_data_mix_replay.html?lang=en), then continue to [Chapter 13 §13.1](13_audio-reinforcement-learning.md#sec-13-1) |
 | **Second-Pass Deep Dive & Practice (Track B Adv. / D)** | Expand all collapsible proofs + compare offline frameworks `ms-swift` and `LLaMA-Factory` in practice | Complete all 10 exercises alongside [Appendix C §23.1](23_appendix-advanced-math.md#sec-23-1), [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md), and [HB-07 Workshop 2](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) |
 
 An audio foundation model leaving the [Chapter 11](11_data-engineering-and-multimodal-pretraining.md) pretraining pipeline still stands behind the first post-training gate before becoming a reliable spoken assistant: **SFT catastrophic forgetting and offline preference mismatch**. Feeding speech instructions naively magnifies the "voice tax", eroding the original text model's mathematical reasoning and format adherence. At the same time, unnormalized pairwise preference log-likelihoods invite sign flips and speaking-rate bias across utterances of unequal length.
 
 This chapter proceeds in three clear steps: safeguard base text intelligence first, establish leak-free multi-stream packing second, and deliver offline preference alignment third. Section 12.1 examines instruction-following degradation, five anti-forgetting defenses, and text-replay dynamics. Section 12.2 unpacks synthetic spoken dialogues, multi-stream loss masking, and zero-pad `varlen` block-diagonal packing. Section 12.3 develops offline DPO, length-normalized SimPO, and unpaired KTO, while §12.4 consolidates failure boundaries, offline framework comparisons, and tiered exercises.
 
-### Chapter Highlights Quick Index (Topic -> Equations / Figures / Experiments)
+### Chapter Highlights Quick Index (Topic → Equations / Figures / Experiments)
 
 | Chapter Topic | Equations | Figures / Micro-Simulator | Experiments / Exercises |
 |---|---|---|---|
@@ -36,7 +36,7 @@ This chapter proceeds in three clear steps: safeguard base text intelligence fir
 In response, researchers and engineers have converged on two diagnostic benchmarks and a set of sample-efficient alignment recipes:
 
 - **Quantitative adherence and forgetting probes**: **IFEval-Audio** (Gao et al., `arXiv:2505.16774`) pairs audio clips with textual instructions to verify format and length constraints. **Speech-IFEval** (Lu et al., `arXiv:2505.19037`) compares an end-to-end speech model against a cascade built on its original text LLM, quantifying forgetting via the relative gap in instruction-following rate.
-- **Sample-efficient self-distillation and full-duplex SFT**: **SALAD** (Cuervo et al., `arXiv:2510.13632`) selects high-uncertainty examples for cross-modal teacher distillation, narrowing the speech-text reasoning gap with over `10x` less speech data. **DeSTA2.5-Audio** (Lu et al., `arXiv:2507.02768`) uses 5M base-generated audio QA pairs to avoid external style mismatch, while the edge model **MiniCPM-o 4.5** (Cui et al., `arXiv:2604.27393`) jointly fine-tunes hearing, vision, and speaking over a 1 Hz audiovisual TDM template.
+- **Sample-efficient self-distillation and full-duplex SFT**: **SALAD** (Cuervo et al., `arXiv:2510.13632`) selects high-uncertainty examples for cross-modal teacher distillation, narrowing the speech-text reasoning gap with over `10×` less speech data. **DeSTA2.5-Audio** (Lu et al., `arXiv:2507.02768`) uses 5M base-generated audio QA pairs to avoid external style mismatch, while the edge model **MiniCPM-o 4.5** (Cui et al., `arXiv:2604.27393`) jointly fine-tunes hearing, vision, and speaking over a 1 Hz audiovisual TDM template.
 
 <a name="sec-12-1-2"></a>
 
@@ -147,7 +147,7 @@ $$
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
       Micro-Simulator: Sim-09 Kernel Lab — Multi-Domain Temperature Mixing and Text-Replay Anti-Forgetting Pareto Knee
-      <span class="sim-embed-sub">Load on demand · Drag mixing temperature T_mix, text-replay ratio ρ, and recovery-to-forgetting ratio η_r to observe rare-dialect oversampling, ODE forgetting curves, and bimodal harmonic-mean knee shifts</span>
+      <span class="sim-embed-sub">Load on demand · Drag mixing temperature T_mix, text-replay ratio ρ_txt, and continued-pretraining steps S (100–2000, fixed η_r = 2.5), toggle frozen backbone (μ_iso = ∞), and test long-audio DPO vs. SimPO sign flips in Tab 3</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">Expand Interactive Micro-Simulator</button>
@@ -270,7 +270,7 @@ $$
 | $W_{\mathrm{pad}}$ | Metric | Fraction of tokens wasted on empty `<PAD>` entries in a padded batch | Dimensionless $\in [0, 1)$ |
 | $\mathrm{Speedup}_{\mathrm{attn}}$ | Metric | Theoretical self-attention FLOP speedup of block-diagonal packing over padded batches | Scalar $\ge 1$ |
 
-> **30-Second Sanity Check**: For four dialogues of lengths `[10, 12, 15, 100]` (`137` real tokens), naive zero-padding expands the tensor to $4 \times 100 = 400$ tokens, wasting $W_{\mathrm{pad}} = 1 - 137 / 400 = \mathbf{65.75\%}$. Self-attention work jumps from true block-diagonal cost $10^2 + 12^2 + 15^2 + 100^2 = 10{,}469$ to $4 \times 100^2 = 40{,}000$, a **`3.82x`** compute overhead. On the 512 heavy-tailed clips in `E12-07` (`1–45 s` at `12.5 Hz`), fixed-16 batches waste **`68.49%`** of tokens (`31.51%` utilization), Lhotse 8-bucket sampling cuts waste to **`20.21%`** (`3.87x` attention speedup), and FlashAttention `varlen` into 2048-token containers pushes waste down to **`0.90%`** (**`99.10%`** utilization, **`6.53x`** attention FLOP reduction, and exact **`0.0`** cross-example attention leakage).
+> **30-Second Sanity Check**: For four dialogues of lengths `[10, 12, 15, 100]` (`137` real tokens), naive zero-padding expands the tensor to $4 \times 100 = 400$ tokens, wasting $W_{\mathrm{pad}} = 1 - 137 / 400 = \mathbf{65.75\%}$. Self-attention work jumps from true block-diagonal cost $10^2 + 12^2 + 15^2 + 100^2 = 10{,}469$ to $4 \times 100^2 = 40{,}000$, a **`3.82×`** compute overhead. On the 512 heavy-tailed clips in `E12-07` (`1–45 s` at `12.5 Hz`), fixed-16 batches waste **`68.49%`** of tokens (`31.51%` utilization), Lhotse 8-bucket sampling cuts waste to **`20.21%`** (`3.87×` attention speedup), and FlashAttention `varlen` into 2048-token containers pushes waste down to **`0.90%`** (**`99.10%`** utilization, **`6.53×`** attention FLOP reduction, and exact **`0.0`** cross-example attention leakage).
 
 <details data-pdf-mode="open-compact"><summary>Proof: Conditions for Block-Diagonal Causal Masks to Prevent Cross-Utterance Leakage</summary>
 
@@ -402,7 +402,7 @@ $$
 
 ![Figure 12-SVG: Audio DPO length-bias sign-flip trap versus SimPO length-mean normalization](../figures_en/svg/svg_ch12_dpo_vs_simpo.svg)
 
-**Three-Question Guide to Figure 12-SVG**: (1) **Why does the left DPO panel assign a negative margin to the superior 30-second clip?** At `25 Hz`, the 30 s winner $y_w$ (`750 tok`) sums to `-825.00`, trailing the 15 s loser $y_l$ (`375 tok`, `-506.25`) by `-318.75 nats`, while reference shifts scale with length to `-60.00` vs. `+26.25`, flipping $\Delta_{\mathrm{DPO}} = -8.625$. (2) **How does the right SimPO panel restore the right ordering?** Dividing by $|y_w|$ and $|y_l|$ places both normalized rewards on one scale (`-2.20` vs. `-2.70`), and subtracting $\gamma = 0.30$ yields a positive margin $\Delta_{\mathrm{SimPO}} = +0.2000$. (3) **When should you switch to SimPO?** Prefer SimPO whenever utterance duration ratios exceed `1.5x` or VRAM cannot host a frozen $\pi_{\mathrm{ref}}$.
+**Three-Question Guide to Figure 12-SVG**: (1) **Why does the left DPO panel assign a negative margin to the superior 30-second clip?** At `25 Hz`, the 30 s winner $y_w$ (`750 tok`) sums to `-825.00`, trailing the 15 s loser $y_l$ (`375 tok`, `-506.25`) by `-318.75 nats`, while reference shifts scale with length to `-60.00` vs. `+26.25`, flipping $\Delta_{\mathrm{DPO}} = -8.625$. (2) **How does the right SimPO panel restore the right ordering?** Dividing by $|y_w|$ and $|y_l|$ places both normalized rewards on one scale (`-2.20` vs. `-2.70`), and subtracting $\gamma = 0.30$ yields a positive margin $\Delta_{\mathrm{SimPO}} = +0.2000$. (3) **When should you switch to SimPO?** Prefer SimPO whenever utterance duration ratios exceed `1.5×` or VRAM cannot host a frozen $\pi_{\mathrm{ref}}$. To sweep winner/loser lengths and target margin $\gamma_{\mathrm{SimPO}}$ interactively, open **[Sim-09 Tab 3](../assets/readme/lab/sim09_data_mix_replay.html?lang=en)**.
 
 <a name="sec-12-3-3"></a>
 
@@ -410,7 +410,7 @@ $$
 
 Production voice agents and TTS logs yield abundant **isolated binary feedback**—users downvote a crackling glitch or upvote a helpful reply—yet rarely provide paired winning and losing recordings for the exact same prompt. **Kahneman–Tversky Optimization (KTO, Ethayarajh et al., `arXiv:2402.01306`)** applies prospect-theoretic **loss aversion**—listeners penalize one harsh audio artifact far more than they reward one routine clean utterance—to align policies directly from single labeled clips $(x, y, s \in \{+1, -1\})$.
 
-**Intuition**: Standard binary classification treats thumbs-up and thumbs-down symmetrically. KTO attaches an extra `1.33x` aversion weight to every downvoted bad clip while using a bounded sigmoid curve to cap extreme mislabeled outliers so a single corrupted log cannot derail training.
+**Intuition**: Standard binary classification treats thumbs-up and thumbs-down symmetrically. KTO attaches an extra `1.33×` aversion weight to every downvoted bad clip while using a bounded sigmoid curve to cap extreme mislabeled outliers so a single corrupted log cannot derail training.
 
 #### Core Equation 6: Unpaired Prospect-Theoretic Asymmetric KTO Loss (`E12-10`)
 
@@ -447,7 +447,7 @@ $$
 
 ![Figure 157: DPO duration-scaling sign-flip trap versus length-invariant SimPO margin and unpaired KTO loss-aversion curves](../figures_en/fig157_ch10_dpo_duration_bias_simpo_kto.png)
 
-**Three-Question Guide to Figure 157**: (1) **Where does the raw DPO curve in left panel `(a)` cross zero into the danger zone?** Once the winner-to-loser duration ratio exceeds `1.227x`, the DPO margin drops below zero, reaching `-1.84` at `2.0x` (`E12-08`). (2) **Why does the green SimPO line stay completely flat?** Length normalization removes the sequence-step factor altogether, holding the margin steady at `+0.20`. (3) **How does right panel `(b)` visualize prospect-theoretic loss aversion?** At identical deviations, the red undesirable curve ($\lambda_U = 1.33$) stays strictly above the blue desirable curve ($\lambda_D = 1.0$), matching the hand-calculated `0.5823` versus `0.4626` gap.
+**Three-Question Guide to Figure 157**: (1) **Where does the raw DPO curve in left panel `(a)` cross zero into the danger zone?** Once the winner-to-loser duration ratio exceeds `1.227×`, the DPO margin drops below zero, reaching `-1.84` at `2.0×` (`E12-08`). (2) **Why does the green SimPO line stay completely flat?** Length normalization removes the sequence-step factor altogether, holding the margin steady at `+0.20`. (3) **How does right panel `(b)` visualize prospect-theoretic loss aversion?** At identical deviations, the red undesirable curve ($\lambda_U = 1.33$) stays strictly above the blue desirable curve ($\lambda_D = 1.0$), matching the hand-calculated `0.5823` versus `0.4626` gap.
 
 <a id="omni-mini-8a"></a>
 
@@ -499,7 +499,7 @@ The table below maps the division of labor across mainstream open-source offline
 
 ### 12.4.3 Ten Zero-GPU Hands-On Exercises (`E12-01`–`E12-10`)
 
-Run the command below from the repository root to reproduce all 10 chapter experiments deterministically in seconds on a laptop CPU. The package path remains `codes/chapters/ch10`, accepting canonical IDs `E12-01`–`E12-10` and legacy aliases `E10-01`–`E10-10`:
+Run the command below from the repository root to reproduce all 10 chapter experiments deterministically in seconds on a laptop CPU. The scripts reside in `codes/chapters/ch10/`; invoke `--exercise E12-01` through `E12-10` directly:
 
 ```bash
 .venv/bin/python -m codes.chapters.ch10.chapter10_experiments --lang en --exercise E12-02
@@ -509,11 +509,11 @@ The main text highlights 5 core exercises tied directly to the core equations (`
 
 <a id="e12-02"></a>
 
-#### E12-02 (Core 1, Script Check): `[T1 Warm-Up]` "Voice Tax" Text-Replay Dynamics and Pareto Knee
+#### E12-02: `[T1 Warm-Up · Script Check]` "Voice Tax" Text-Replay Dynamics and Pareto Knee
 
 Using the closed-form dynamics in Eqs. `(12-4)`–`(12-5)`, set base text accuracy `0.78`, forgetting floor `0.30`, audio ceiling `0.86`, rates $\gamma_f = 0.0024$, $\gamma_r = 0.0060$, $\gamma_a = 0.0048$, and total steps $S = 1000$. Compute text accuracy, voice-tax drop, and audio accuracy for $\rho \in \{0, 0.50, 1.0\}$, then locate the harmonic-mean optimal replay ratio $\rho^*$ on a fine grid.
 
-**Parameter Perturbation**: Increase $S$ to `5000` in `voice_tax_replay_retention()` or [Sim-09](../assets/readme/lab/sim09_data_mix_replay.html?lang=en) and observe how closely text accuracy at $\rho = 0$ approaches the `0.30` floor.
+**Parameter Perturbation**: Increase $S$ to `5000` in `voice_tax_replay_retention()` (or drag the step slider to its `2000` cap in [Sim-09](../assets/readme/lab/sim09_data_mix_replay.html?lang=en) Tab 2) and observe how closely text accuracy at $\rho = 0$ approaches the `0.30` floor.
 
 <details><summary>Hint</summary>
 
@@ -533,7 +533,7 @@ Maximizing the bimodal harmonic mean on a `0.01`-step grid places the Pareto kne
 
 <a id="e12-06"></a>
 
-#### E12-06 (Core 2, Hand Math + Script Check): `[T2 Hand Math]` Multi-Stream Masked Cross-Entropy (Moshi Down-Weighting and MiMo Stage Switch)
+#### E12-06: `[T2 Hand Math · Paper + Script]` Multi-Stream Masked Cross-Entropy (Moshi Down-Weighting and MiMo Stage Switch)
 
 Consider an 8-codebook multi-stream model ($T = 20$ steps, text vocabulary `32`, audio vocabulary `64`) where `50%` of text positions are silence padding down-weighted by `0.5`. Layer-1 semantic weight is $\alpha_{\mathrm{sem}} = 10.0$ and the 7 residual layers use $\alpha_{\mathrm{aco}} = 1.0$. Using Eq. `(12-7)`, compare Stage 1 (audio off) versus Stage 2 (audio on), and contrast weighted versus uniform ($\alpha_{\mathrm{sem}} = 1.0$) audio losses and semantic weight share.
 
@@ -557,7 +557,7 @@ Stage 2 weighted audio loss drops to **`3.72934`** (versus **`4.50774`** under u
 
 <a id="e12-08"></a>
 
-#### E12-08 (Core 3, Hand Math + Script Check): `[T2 Hand Math]` DPO Analytical Gradient Check and Audio Duration-Bias Trap
+#### E12-08: `[T2 Hand Math · Paper + Script]` DPO Analytical Gradient Check and Audio Duration-Bias Trap
 
 Using Eqs. `(12-9)`–`(12-10)` with $\beta_{\mathrm{DPO}} = 0.2$, $\ln\pi_\theta(y_w) = -10.0$, $\ln\pi_\theta(y_l) = -14.0$, $\ln\pi_{\mathrm{ref}}(y_w) = -12.0$, and $\ln\pi_{\mathrm{ref}}(y_l) = -13.0$, compute the margin, loss, gradient with respect to $\ln\pi_\theta(y_w)$, and exact loss at $\pi_\theta = \pi_{\mathrm{ref}}$. Next, examine a `2:1` duration pair—a `160`-token long clip (policy mean `-1.10`, ref `-1.02`) against an `80`-token short clip (policy `-1.35`, ref `-1.42`) at $\beta_{\mathrm{DPO}} = 0.1$—and compute the raw total log-likelihood gap plus the DPO margin and gradients under the mismatched reference.
 
@@ -581,7 +581,7 @@ The basic DPO loss is **`0.437488`** with analytical gradient $-0.2\,\sigma(-0.6
 
 <a id="e12-09"></a>
 
-#### E12-09 (Core 4, Hand Math + Script Check): `[T2 Hand Math]` SimPO Length-Normalized Reward and Exact Scale Invariance
+#### E12-09: `[T2 Hand Math · Paper + Script]` SimPO Length-Normalized Reward and Exact Scale Invariance
 
 Apply Eq. `(12-11)` with $\beta_{\mathrm{SimPO}} = 2.0$ and $\gamma = 0.3$ to the inverted duration pair from `E12-08` ($|y_w| = 160$, total `-176.0`; $|y_l| = 80$, total `-108.0`). Compute the length-normalized rewards, margin, and loss, and check whether doubling both lengths and total log-likelihoods keeps the loss strictly invariant.
 
@@ -605,7 +605,7 @@ The net SimPO margin turns positive at **`+0.200000`** with loss $\ln(1 + e^{-0.
 
 <a id="e12-10"></a>
 
-#### E12-10 (Core 5, Hand Math + Script Check): `[T2 Hand Math]` Unpaired KTO and Prospect-Theoretic Loss-Aversion Gradients
+#### E12-10: `[T2 Hand Math · Paper + Script]` Unpaired KTO and Prospect-Theoretic Loss-Aversion Gradients
 
 Given 6 unpaired clips (first 2 positive, last 4 negative) with policy log-likelihoods $[-8.0, -9.5, -11.0, -10.5, -13.0, -12.0]$ and reference log-likelihoods $[-9.0, -9.5, -10.5, -11.5, -12.0, -11.5]$, evaluate Eq. `(12-12)` at $\beta_{\mathrm{KTO}} = 0.2$, $\lambda_D = 1.0$, $\lambda_U = 1.33$, and $z_0 = 0.25$. Compute overall loss, positive and negative means, and analytical gradient accuracy.
 
@@ -631,21 +631,21 @@ Loss aversion ($\lambda_U = 1.33$) lifts the 4 negative clips' mean loss to **`0
 
 <a id="e12-01"></a>
 
-#### E12-01 (Hand Math + Script Check): `[T1 Warm-Up]` Temperature-Scaled Multi-Domain Mixing and Rare-Dialect Limits
+#### E12-01: `[T1 Warm-Up · Paper + Script]` Temperature-Scaled Multi-Domain Mixing and Rare-Dialect Limits
 
 Using Eqs. `(12-2)`–`(12-3)`, compute two cases: (1) the two-domain hand example $N = [100, 1]$ at $T_{\mathrm{mix}} = 2$ for rare-domain share and oversampling factor; and (2) the four-domain corpus (`2600B / 1800B / 400B / 50B`) across $T_{\mathrm{mix}} \in \{1, 2, 5\}$ for dialect share and boost, plus the $L_1$ distance from uniform at $T_{\mathrm{mix}} = 1000$. Setting $T_{\mathrm{mix}} = 0.5$ in `temperature_scaled_mix()` illustrates head concentration.
 
 <details><summary>Final Answer</summary>
 
-Two-domain rare share is `1/11 = 0.090909` with oversampling boost `101/11 = 9.181818x`. Four-domain dialect shares are `1.031%` (`1.0000x`), `5.869%` (`5.6926x`), and `14.777%` (`14.3336x`); at $T_{\mathrm{mix}} = 1000$, $L_1$ error from uniform shrinks to `0.001364`.
+Two-domain rare share is `1/11 = 0.090909` with oversampling boost `101/11 = 9.181818×`. Four-domain dialect shares are `1.031%` (`1.0000×`), `5.869%` (`5.6926×`), and `14.777%` (`14.3336×`); at $T_{\mathrm{mix}} = 1000$, $L_1$ error from uniform shrinks to `0.001364`.
 
 </details>
 
 <a id="e12-03"></a>
 
-#### E12-03 (Script Check): `[T1 Warm-Up]` Head-to-Head Quantitative Comparison of Five Anti-Forgetting Defenses
+#### E12-03: `[T1 Warm-Up · Script Check]` Head-to-Head Quantitative Comparison of Five Anti-Forgetting Defenses
 
-Compare all five defenses in-sample on 160 simulated 8D four-class examples (base step size `0.15`, `80` steps; rank-2 MoLoRA scaled by `1.4`; SALMONN reduced by `0.35` then `12` steps at `3.5x` rate; Eq. `(12-1)` KL distillation scaled by `0.85 × 0.45`). Raising MoLoRA rank to `4` in `molora_activation_distill_compare()` shows fitting capacity shifts.
+Compare all five defenses in-sample on 160 simulated 8D four-class examples (base step size `0.15`, `80` steps; rank-2 MoLoRA scaled by `1.4`; SALMONN reduced by `0.35` then `12` steps at `3.5×` rate; Eq. `(12-1)` KL distillation scaled by `0.85 × 0.45`). Raising MoLoRA rank to `4` in `molora_activation_distill_compare()` shows fitting capacity shifts.
 
 <details><summary>Final Answer</summary>
 
@@ -655,7 +655,7 @@ Naive full tuning: text `0.6750` / audio `0.7937`; `50%` text replay: `0.8438` /
 
 <a id="e12-04"></a>
 
-#### E12-04 (Script Check): `[T1 Warm-Up]` Emilia-Pipe Six-Stage Wild-Audio Curation Funnel Audit
+#### E12-04: `[T1 Warm-Up · Script Check]` Emilia-Pipe Six-Stage Wild-Audio Curation Funnel Audit
 
 Simulate six-stage filtering via Eq. `(12-6)` on 4,000 synthetic quality records (`15.22 h` total) with speaker purity `>= 0.80`, duration `3–30 s`, `WER <= 25%`, `DNSMOS >= 3.0`, and `SNR >= 10 dB`, auditing yield, precision, contamination, and acoustic quality. Skipping `S2` in `emilia_quality_funnel_sim()` quantifies source-separation gain.
 
@@ -667,25 +667,25 @@ Duration trims from `15.22 h` to `5.52 h` (`36.24%` retention); clean precision 
 
 <a id="e12-05"></a>
 
-#### E12-05 (Script Check): `[T1 Warm-Up]` DNSMOS Quality-Threshold Yield–Precision Pareto Sweep
+#### E12-05: `[T1 Warm-Up · Script Check]` DNSMOS Quality-Threshold Yield–Precision Pareto Sweep
 
 On the same 4,000 records from `E12-04`, sweep the Stage-6 DNSMOS gate across `2.0 / 2.5 / 3.0 / 3.5 / 4.0` and compare retention, precision, and mean DNSMOS. Use `emilia_threshold_sweep()` to quantify the marginal cost from `3.0` to `3.5`.
 
 <details><summary>Final Answer</summary>
 
-Across the five gates (duration retention / clean precision / mean DNSMOS): `2.0` -> `40.11% / 93.03% / 3.520`; `2.5` -> `39.76% / 93.89% / 3.531`; `3.0` -> **`36.24% / 98.57% / 3.598`** (knee); `3.5` -> `21.65% / 100.00% / 3.806`; `4.0` -> `4.15% / 100.00% / 4.155`.
+Across the five gates (duration retention / clean precision / mean DNSMOS): `2.0` → `40.11% / 93.03% / 3.520`; `2.5` → `39.76% / 93.89% / 3.531`; `3.0` → **`36.24% / 98.57% / 3.598`** (knee); `3.5` → `21.65% / 100.00% / 3.806`; `4.0` → `4.15% / 100.00% / 4.155`.
 
 </details>
 
 <a id="e12-07"></a>
 
-#### E12-07 (Hand Math + Script Check): `[T2 Hand Math]` Lhotse Dynamic Bucketing and FlashAttention `varlen` Packing
+#### E12-07: `[T2 Hand Math · Paper + Script]` Lhotse Dynamic Bucketing and FlashAttention `varlen` Packing
 
 On 512 heavy-tailed log-normal clips (`1–45 s` at `12.5 Hz`), compare fixed-16 padded batches, Lhotse 8-bucket dynamic batching (`120 s` max), and FlashAttention `varlen` packing (`2048`-token containers + `cu_seqlens` block-diagonal masks) via Eq. `(12-8)` for padding waste, attention FLOP speedup, and cross-example leakage. Reducing buckets to `2` in `lhotse_dynamic_bucket_and_varlen()` shows waste rebounding.
 
 <details><summary>Final Answer</summary>
 
-Naive fixed batch: `68.49%` waste, `31.51%` utilization, `1.00x` baseline; Lhotse 8 buckets: `20.21%` waste, `79.79%` utilization, `3.87x` speedup; FlashAttention `varlen` packing: **`0.90%`** waste, **`99.10%`** utilization, **`6.53x`** speedup, with exact **`0.0`** cross-example attention weight under block-diagonal masking.
+Naive fixed batch: `68.49%` waste, `31.51%` utilization, `1.00×` baseline; Lhotse 8 buckets: `20.21%` waste, `79.79%` utilization, `3.87×` speedup; FlashAttention `varlen` packing: **`0.90%`** waste, **`99.10%`** utilization, **`6.53×`** speedup, with exact **`0.0`** cross-example attention weight under block-diagonal masking.
 
 </details>
 
@@ -696,7 +696,7 @@ Naive fixed batch: `68.49%` waste, `31.51%` utilization, `1.00x` baseline; Lhots
 **Handbook Links & Next-Chapter Navigation**:
 
 - **Multi-GPU SFT & offline preference practice**: Complete `ms-swift` and `LLaMA-Factory` fine-tuning recipes live in **[HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md)**, and the 500-example bilingual `Qwen2.5-Omni` LoRA end-to-end walkthrough lives in **[HB-07 Workshop 2](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md)**. The variational proof of the KL-regularized optimal policy is archived in **[Appendix C §23.1](23_appendix-advanced-math.md#sec-23-1)**.
-- **Next chapter**: Offline preference alignment is clean and stable, yet bounded by static logs—the policy cannot roll out new candidates to discover better acoustic reasoning chains or barge-in timing. Proceed to **[Chapter 13: Online Audio Reinforcement Learning, Flow-Matching Policy Optimization, and Full-Duplex Alignment](13_audio-reinforcement-learning.md)**, starting from a concise three-page MDP primer and unified online policy equation (§13.1) before tackling GRPO / GSPO, audio-native flow and diffusion RL (`FlowTTS-GRPO`, `DiffusionNFT`), DiffRO, and critical-window full-duplex alignment (DuplexPO), paired with the offline browser lab **[Lab 5 (GRPO/GSPO, DiffRO & DuplexPO Alignment)](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en)** to contrast offline and online alignment behavior directly.
+- **Next chapter**: Offline preference alignment is clean and stable, yet bounded by static logs—the policy cannot roll out new candidates to discover better acoustic reasoning chains or barge-in timing. Proceed to **[Chapter 13: Online Audio Reinforcement Learning, Flow-Matching Policy Optimization, and Full-Duplex Alignment](13_audio-reinforcement-learning.md)**, starting from a concise three-page MDP primer and unified online policy equation (§13.1) before tackling GRPO / GSPO, audio-native flow and diffusion RL (`FlowTTS-GRPO`, `DiffusionNFT`), DiffRO, and critical-window full-duplex alignment (DuplexPO), paired with the offline browser lab **[Lab 5 (GRPO/GSPO, DiffRO & WER Prosody Alignment Lab)](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en)** to contrast offline and online alignment behavior directly.
 
 ---
 

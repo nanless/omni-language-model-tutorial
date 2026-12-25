@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7fd672295b2c">
+<meta name="tutorial-source-digest" content="b3791f33f25b">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -453,35 +454,35 @@ $$</p>
 <figure id="fig-161" class="book-figure"><a class="figure-original" href="../figures/fig161_ch07_event_counting_polyphonic_blindspot.png" title="点击查看原尺寸图"><img loading="lazy" alt="图161 高频脉冲多帧率时间池化合并曲线与多事件复调场景二维计数准确率塌陷热图" src="../figures/fig161_ch07_event_counting_polyphonic_blindspot.png" /></a><figcaption>图161 高频脉冲多帧率时间池化合并曲线与多事件复调场景二维计数准确率塌陷热图</figcaption></figure>
 <p><strong>两步读懂<a class="fig-ref" href="#fig-161">图 161</a></strong>：① 左图 (a) 中 100 Hz 与 50 Hz 包络清晰分开全部 5 峰，降采至 12.5 Hz（8 帧均值）与 3 Hz（33 帧均值）后波谷被填平，检出数跌至 2 与 1；② 右图 (b) 切入复调叠加，单轨 $K=1$ 时事件数 $N=2\to 8$ 准确率由 <code>100.0%</code> 降至 <code>60.0%</code>，四轨叠加 $K=4$ 时更塌陷至 <code>17.22%</code> 与 <code>27.78%</code>。</p>
 <blockquote>
-<p><strong>盲听对照（试听前请调低音量）</strong>：下表三段 2.400 s 合成音轨共用导出增益 <code>0.55</code>（不做逐文件峰值归一化），先在各场景内辨认重叠事件，再对比第三段前后半段次序：</p>
+<p><strong>盲听对照（试听前请调低音量）</strong>：下表三段 2.400 s 真实录音混合音轨共用导出增益 <code>0.55</code>（不做逐文件峰值归一化），先在各场景内辨认重叠事件，再对比第三段前后半段次序：</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（试听音频（16 kHz，共享增益 0.55） / 有效 / 峰值（dBFS））"><table>
 <thead>
 <tr>
 <th scope="col">试听音频（16 kHz，共享增益 <code>0.55</code>）</th>
 <th scope="col">有效 / 峰值（dBFS）</th>
-<th scope="col">聚焦听点时间戳</th>
+<th scope="col">真实母源与聚焦听点</th>
 <th scope="col">对应机制结论</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav">ch07_scene_alarm_plus_voice.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch07_scene_alarm_plus_voice.wav" src="../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav">请使用上方 WAV 链接下载。</audio></td>
-<td>$-20.84$ / $-6.33$</td>
-<td><code>0.20 / 0.62 / 1.04 / 1.46 / 1.88 s</code> 5 次警报叠加人声</td>
-<td>声波线性叠加，低帧率易漏报脉冲</td>
+<td>$-13.14$ / $-1.56$</td>
+<td>真实警笛声持续扫频叠加真实英语男声语音</td>
+<td>声波线性叠加，整段标签易漏时间戳、低帧率易漏报瞬态变化</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch07/audio/ch07_scene_rain_plus_chime.wav">ch07_scene_rain_plus_chime.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch07_scene_rain_plus_chime.wav" src="../codes/chapters/ch07/audio/ch07_scene_rain_plus_chime.wav">请使用上方 WAV 链接下载。</audio></td>
-<td>$-23.32$ / $-9.51$</td>
-<td>宽带雨声中 <code>0.22 / 0.78 / 1.34 / 1.86 s</code> 4 声风铃</td>
-<td>宽带底噪易诱发语言先验脑补</td>
+<td>$-19.64$ / $-6.30$</td>
+<td>真实自然雨声背景叠加真实巴赫大钢琴乐声</td>
+<td>宽带底噪易诱发语言先验脑补或掩蔽柔和乐音</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch07/audio/ch07_temporal_order_ab_vs_ba.wav">ch07_temporal_order_ab_vs_ba.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch07_temporal_order_ab_vs_ba.wav" src="../codes/chapters/ch07/audio/ch07_temporal_order_ab_vs_ba.wav">请使用上方 WAV 链接下载。</audio></td>
-<td>$-19.11$ / $-7.06$</td>
-<td>前半 <code>0.14 s</code> 警报→<code>0.60 s</code> 风铃；后半反向</td>
-<td>顺序全反但<a class="eq-ref" href="#eq-7-4">式 (7-4)</a> 池化余弦为 <code>1.0</code></td>
+<td>$-18.28$ / $-4.20$</td>
+<td>前半真实男声 <code>0.10–0.55 s</code> → 女声 <code>0.65–1.10 s</code>；后半 <code>1.30–1.75 s</code> 女声 → <code>1.85–2.30 s</code> 男声</td>
+<td>顺序全反但<a class="eq-ref" href="#eq-7-4">式 (7-4)</a> 池化余弦仍为 <code>1.000000</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -752,7 +753,7 @@ $$</p>
 <p><img alt="图 7-SVG 长思维链音频注意力稀释与平均池化时序盲区" src="../figures/svg/svg_ch07_attn_dilution.svg" /></p>
 <p><strong>三问读懂图 7-SVG</strong>：</p>
 <ol>
-<li><strong>左面板在看什么？</strong> 在<a class="eq-ref" href="#eq-7-7">式 (7-7)</a> 统一参数（$T_a=200,\ \Delta_{\mathrm{mod}}=1.6$）下并列对比三条注意力轨迹：有自回声（$\lambda_{\mathrm{echo}}=0.004$）红线呈指数坍缩，无自回声（$\lambda_{\mathrm{echo}}=0$）橙虚线按 $O(1/s)$ 缓降、至 $s=500$ 尚留 <code>7.5%</code>，而 ATT 声学重锚定绿线将单步音频注意力稳守在 $\ge 45\%$ 保底线上；下方 <code>s=1 / 60 / 500</code> 三组线性占比条进一步展示音频份额如何由 <code>97.6%</code> 滑落至 <code>34.6%</code> 再跌至 <code>1.08%</code>，最终让反讽句在 <code>98.9%</code> 的自生成文本回声中脱离原声。</li>
+<li><strong>左面板在看什么？</strong> 在<a class="eq-ref" href="#eq-7-7">式 (7-7)</a> 统一参数（$T_a=200,\ \Delta_{\mathrm{mod}}=1.6$）下并列对比三条注意力轨迹：有自回声（$\lambda_{\mathrm{echo}}=0.004$）红线呈指数坍缩，无自回声（$\lambda_{\mathrm{echo}}=0$）橙虚线按 $O(1/s)$ 缓降、至 $s=500$ 尚留 <code>7.5%</code>，而 ATT 声学重锚定绿线将单步音频注意力稳守在 $\ge 45\%$ 保底线上（图中阴影区 <code>L* ≈ 40</code> 对应粗网格采样峰 <code>40</code>、<a class="eq-ref" href="#eq-7-8">式 (7-8)</a> 离散解析峰为 <code>44</code>）；下方 <code>s=1 / 60 / 500</code> 三组线性占比条进一步展示音频份额如何由 <code>97.6%</code> 滑落至 <code>34.6%</code> 再跌至 <code>1.08%</code>，最终让反讽句在 <code>98.9%</code> 的自生成文本回声中脱离原声。</li>
 <li><strong>右面板如何呼应<a class="eq-ref" href="#eq-7-4">式 (7-4)</a> 的时序盲区？</strong> 右面板以帧序列 $\mathbf{x}[\ell]$ 的时间平均池化为例，并排对照两段含义相反的 6 秒录音：样本 A“先笑后骂”情绪轨迹由 <code>+0.85</code> 骤降至 <code>-0.85</code>，样本 B“先骂后笑”由 <code>-0.85</code> 转为 <code>+0.85</code>。由于平均池化满足加法交换律，两段轨迹正负相消，最终同时塌缩为相同的 <code>0.00</code> 中性向量，直观说明只留全局均值会抹平情绪转折与事件先后，必须保留帧级序列与时间位置编码。</li>
 <li><strong>整幅矢量图共同支撑哪条工程底线？</strong> 无论是输入端的全局池化抹序，还是解码端的长链 TSR 注意力稀释，只要切断推理步与原始时序声学帧的因果绑定，模型就会退化为凭字面先验猜题。</li>
 </ol>
@@ -1197,7 +1198,7 @@ $$</p>
 </details>
 <p><a id="e07-05"></a></p>
 <h4 id="e07-05-heading">E07-05 <code>[核心 · 零 GPU]</code>：时序顺序盲诊断（$A\to B$ 对比 $B\to A$）</h4>
-<p>将配套音轨 <code>ch07_temporal_order_ab_vs_ba.wav</code>（$2.4\ \mathrm{s}, 16\ \mathrm{kHz}$）沿中点拆为前半段（先警报后风铃）与后半段（先风铃后警报）。依据<a class="eq-ref" href="#eq-7-4">式 (7-4)</a> 解释全局均值池化余弦为何趋近 <code>1.0</code>，并在 STFT（窗长 <code>400</code>、帧移 <code>160</code>）上核验池化余弦、保序展平余弦及低频（<code>350–1200 Hz</code>）减高频（<code>&gt;=2000 Hz</code>）的能量质心时差。</p>
+<p>将配套音轨 <code>ch07_temporal_order_ab_vs_ba.wav</code>（$2.4\ \mathrm{s}, 16\ \mathrm{kHz}$）沿中点拆为前半段（<code>0.10–0.55 s</code> 真实男声→<code>0.65–1.10 s</code> 真实女声）与后半段（<code>1.30–1.75 s</code> 女声→<code>1.85–2.30 s</code> 男声）。依据<a class="eq-ref" href="#eq-7-4">式 (7-4)</a> 解释全局均值池化余弦为何趋近 <code>1.0</code>，并在 STFT（窗长 <code>400</code>、帧移 <code>160</code>）上核验池化余弦、保序展平余弦及低频（<code>350–1200 Hz</code>）减高频（<code>&gt;=2000 Hz</code>）的能量质心时差。</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <p>沿时间求和再求均值满足加法交换律，两半段只是帧序列顺序置换。</p>
@@ -1321,7 +1322,7 @@ $$</p>
 <p>朴素保留 12 条、均值 <code>7.16/12 = 0.5967</code>；MGRD 剔除 5 条捷径保留 7 条、均值跃升至 <code>5.72/7 =</code> <strong><code>0.8171</code></strong>（净升 <strong><code>+0.2204</code></strong>）。</p>
 </details>
 <p><a id="e07-13"></a></p>
-<h4 id="e07-13-heading">E07-13 <code>[挑战 ★ · 机理实验]</code>：★ 12 层岭回归线性探针与深层说话人重现</h4>
+<h4 id="e07-13-heading">E07-13 <code>[挑战 ★ · 机理实验]</code>：12 层岭回归线性探针与深层说话人重现</h4>
 <p>在 12 层合成特征（$N=240, d=24, \lambda=0.5$）上按<a class="eq-ref" href="#eq-7-9">式 (7-9)</a> 运行 <code>E07-13</code>，找出声学、韵律、音素与语义峰值层并核验说话人 U 形重现幅度。</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
@@ -1336,7 +1337,7 @@ $$</p>
 <p>峰值层依次为声学 <strong>L2</strong>、韵律 <strong>L6</strong>、音素 <strong>L7</strong>、语义 <strong>L11</strong>；说话人呈 U 形重现：<code>L1 0.8452 → L7 0.2262 → L12 0.6429</code>（回升 <strong><code>+0.4167</code></strong>）。</p>
 </details>
 <p><a id="e07-14"></a></p>
-<h4 id="e07-14-heading">E07-14 <code>[挑战 ★ · 机理实验]</code>：★ Logit Lens 收敛与 LatentLens 声音幻觉诊断</h4>
+<h4 id="e07-14-heading">E07-14 <code>[挑战 ★ · 机理实验]</code>：Logit Lens 收敛与 LatentLens 声音幻觉诊断</h4>
 <p>① 按<a class="eq-ref" href="#eq-7-10">式 (7-10)</a> 运行 6 层 Logit Lens 核验 Top-1 轨迹与 KL 收敛；② 8 帧音频仅第 2～4 帧（0-based）为警报 <code>(0.88,0.04,0.04,0.04)</code>，余 5 帧为背景 <code>(0.10,0.10,0.10,0.70)</code>，注意力权重 <code>(0.04,0.06,0.28,0.32,0.20,0.05,0.03,0.02)</code>，幻觉输出 $\mathbf{p}_{\mathrm{dec}}=(0.08,0.07,0.80,0.05)$，手算警报帧注意力总量、$\mathbf{q}_{\mathrm{att}}$ 及与 $\mathbf{p}_{\mathrm{dec}}$ 的余弦并核验 JSD。</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
@@ -1351,7 +1352,7 @@ $$</p>
 <p>Logit Lens Top-1 为 <code>[1,1,0,0,0,0]</code>，KL 由 <code>4.1672</code> 降至 <code>0.0</code>；LatentLens 真实帧注意力 <strong><code>0.8000</code></strong>，但对齐余弦仅 <strong><code>0.1848</code></strong>、JSD 高达 <strong><code>0.3642 nats</code></strong>。</p>
 </details>
 <p><a id="e07-15"></a></p>
-<h4 id="e07-15-heading">E07-15 <code>[挑战 ★ · 机理实验]</code>：★ 因果激活修补与精确间接效应 $\mathrm{IE}(l)$ 定位</h4>
+<h4 id="e07-15-heading">E07-15 <code>[挑战 ★ · 机理实验]</code>：因果激活修补与精确间接效应 $\mathrm{IE}(l)$ 定位</h4>
 <p>在 6 层音频残差回路上按<a class="eq-ref" href="#eq-7-11">式 (7-11)</a> 运行 <code>E07-15</code>，证明干净等于受损时 $\mathrm{IE}(l)\equiv 0$、末层覆写 $\mathrm{IE}_{\mathrm{norm}}(L)=1$，并用差分 $\Delta\mathrm{IE}_{\mathrm{norm}}(l)$ 锁定核心因果写入层。</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
@@ -1366,7 +1367,7 @@ $$</p>
 <p>归一化恢复度为 <code>[0.0246, 0.0546, 0.7191, 0.9346, 0.9646, 1.0000]</code>，第 3 层边际骤跳 <strong><code>+0.6645</code></strong> 锁定为核心写入层；退化自检误差 <code>0.0</code>。</p>
 </details>
 <p><a id="e07-16"></a></p>
-<h4 id="e07-16-heading">E07-16 <code>[挑战 ★ · 机理实验]</code>：★ AudioSAE 幻觉钳制与 SARSteer 正交安全投影</h4>
+<h4 id="e07-16-heading">E07-16 <code>[挑战 ★ · 机理实验]</code>：AudioSAE 幻觉钳制与 SARSteer 正交安全投影</h4>
 <p>① 按式 <a class="eq-ref" href="#eq-7-12">(7-12)</a>～<a class="eq-ref" href="#eq-7-13">(7-13)</a> 在 8 维空间训练 20 维 SAE 并以 $\alpha=-0.15$（$\gamma=1.15$）钳制幻觉潜元；② 设良性安全子空间 $\mathbf{Q}_{\mathrm{safe}}=\mathbf{I}_{8\times 3}$，原始拒答向量 $\mathbf{v}_{\mathrm{ref}}=(0.55,0.35,0.20,0.70,0.20,0.10,0,0)^\top$，手算朴素单位引导与 SARSteer 正交投影在良性子空间的漂移。</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
@@ -1393,7 +1394,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="06_multistream-omni-architectures.html">← 第 6 章 · 多流自回归与统一全模态主干架构</a><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7fd672295b2c</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b3791f33f25b</code></div>
     </footer>
   </main>
   </div>

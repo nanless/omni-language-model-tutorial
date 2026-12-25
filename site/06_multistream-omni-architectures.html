@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7fd672295b2c">
+<meta name="tutorial-source-digest" content="b3791f33f25b">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 6 章 · 多流自回归与统一全模态主干架构 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -329,11 +330,11 @@ $$</p>
 </tbody>
 </table></div>
 <p><strong>每步吐出 4 个码元，下一步怎样塞回同一个 Transformer？</strong> 把 4 路嵌入向量逐元相加成一个 $d_{\mathrm{llm}}$ 维（语言主干隐藏维）向量即可：第 $s=2$ 步输入 $\mathbf{E}_1(c_{1,1}) + \mathbf{E}_2(\text{BOS}) + \mathbf{E}_3(\text{PAD}) + \mathbf{E}_4(\text{PAD})$，顶部 4 个并行线性头同时预测 <code>c_{2,1}</code> 与 <code>c_{1,2}</code>（<code>CB2</code> 已看见刚生成的 <code>c_{1,1}</code>）；第 $s=4$ 步同步吐出 <code>(4,1), (3,2), (2,3), (1,4)</code>，首帧 4 层正式齐备。</p>
-<p><img alt="多码本并行编排对照：Delay Pattern 4×4 阶梯对齐 vs Thinker–Talker 双脑解耦" src="../figures/svg/svg_ch06_multistream_delay.svg" /></p>
+<p><img alt="图 6-SVG-1 多码本并行编排对照：Delay Pattern 4×4 阶梯对齐 vs Thinker–Talker 双脑解耦" src="../figures/svg/svg_ch06_multistream_delay.svg" /></p>
 <p><strong>三问读懂上面的矢量原理图</strong>：</p>
 <ol>
-<li><strong>左面板 <code>(a)</code> 在看什么？</strong> 4 行从 <code>CB1</code> 到 <code>CB4</code> 依次右移 1 格；深色实心列 <code>t=4</code> 标出全通道同步预测步 <code>[a(4,1), a(3,2), a(2,3), a(1,4)]</code>，把串行 $4T$ 步压回 $T+3$ 步，左下灰色虚线 <code>PAD</code> 直观标出 $Q-1=3$ 帧启动延迟。</li>
-<li><strong>右面板 <code>(b)</code> 与左面板是什么关系？</strong> 左图用单个主干靠错位阶梯编排多码本；右图预览 §6.3 的 Thinker–Talker 双脑解耦——大脑专注多模态理解与推理，沿青色单向箭头把隐态与文本流交给轻量 Talker 发声，顺带隔离高频声学梯度。</li>
+<li><strong>左面板 <code>(a)</code> 在看什么？</strong> 4 行从 <code>CB1</code> 到 <code>CB4</code> 依次右移 1 格（图中横轴 <code>t=1..7</code> 对应正文自回归步 <code>s=1..7</code>，行标 <code>d=0..3</code> 对应偏移 <code>\Delta_1..\Delta_4</code>）；深色实心列 <code>t=4</code>（即 $s=4$）标出全通道同步预测步 <code>[a(4,1), a(3,2), a(2,3), a(1,4)]</code>，把串行 $4T$ 步压回 $T+3$ 步，左下灰色虚线 <code>PAD</code> 直观标出 $Q-1=3$ 帧启动延迟。</li>
+<li><strong>右面板 <code>(b)</code> 与左面板是什么关系？</strong> 左图用单个主干靠错位阶梯编排多码本；右图预览 §6.3 的 Thinker–Talker 双脑解耦——大脑专注多模态理解与推理，沿青色单向箭头向轻量 Talker 供条件（Qwen2.5-Omni 传递隐态 $\mathbf{h}_t$ 与文本流，Qwen3-Omni 演进为直连前端特征 $\mathbf{Z}_{\mathrm{mm}}$ 与离散文本流），顺带隔离高频声学梯度。</li>
 <li><strong>这幅图支撑哪句判断？</strong> 单主干错位追求结构极简，双脑解耦追求保护语言推理能力与拆分部署。</li>
 </ol>
 <p>紧接对照<a class="fig-ref" href="#fig-101">图 101</a>，在同一套 1-based <code>CB1..CB4</code> 网格里并排比较展平、并行、Delay 与 RQ-Transformer 四种拓扑：</p>
@@ -354,6 +355,23 @@ $$</p>
 <blockquote>
 <p><strong>符号速译</strong>：$\mathbf{C}_{\lt t}$ 为第 $t$ 帧前全部历史帧；$c_{t,1:q-1}$ 为同帧更粗码本；$N_{\mathrm{attn}}^{\mathrm{flat}}$ 为含对角线的因果注意力对总数，按 $Q^2$ 倍增长。</p>
 </blockquote>
+<details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>推导证明：并行独立假设的不可消除互信息下界（式 6-4 与 2×2 手算）</summary>
+<p>用边缘乘积 $Q_1(c_{t,1})Q_2(c_{t,2})$ 逼近真实联合分布 $P(c_{t,1}, c_{t,2})$ 时，KL 散度可精确拆出互信息下界：</p>
+<p id="eq-6-4" class="equation-anchor">$$
+\begin{aligned}
+&D_{\mathrm{KL}}\!\left(P(c_{t,1},c_{t,2}) \,\|\, Q_1(c_{t,1})Q_2(c_{t,2})\right) \\
+&\quad = \sum_{c_1, c_2} P(c_1,c_2)
+  \log \left[\frac{P(c_1,c_2)}{P(c_1)P(c_2)}
+  \cdot \frac{P(c_1)}{Q_1(c_1)} \cdot \frac{P(c_2)}{Q_2(c_2)}\right] \\
+&\quad = I(c_{t,1};\, c_{t,2})
+  + D_{\mathrm{KL}}\!\left(P(c_{t,1}) \,\|\, Q_1(c_{t,1})\right) \\
+&\qquad + D_{\mathrm{KL}}\!\left(P(c_{t,2}) \,\|\, Q_2(c_{t,2})\right)
+  \ge I(c_{t,1};\, c_{t,2})
+\end{aligned} \tag{6-4}
+$$</p>
+<p>给定共同历史 $H$ 后，最小额外交叉熵为条件互信息 $I(C_1;C_2\mid H)$。取 <code>E06-03</code> 的 $2\times 2$ 强耦合分布 $P(0,0)=P(1,1)=0.45,\ P(0,1)=P(1,0)=0.05$（边缘均为 <code>0.5, 0.5</code>）：精确耦合联合熵为 <code>1.018230 nats</code>（$\mathrm{PPL}=2.7683$），并行最优头为 $\ln 4 \approx 1.386294\ \mathrm{nats}$（$\mathrm{PPL}=4.0000$），凭空多出 <code>0.368064 nats</code>（<code>0.5310 bits</code>）的不可消除惩罚。若给定历史后两码本确定（如 $C_1=C_2=H$），则额外代价为零；听感损失仍须通过听测或 WAV 对照确认。</p>
+</details>
 <p>为第 $q$ 层分配非负整数偏移 $\Delta_q$（令 $(t,q)$ 在步 $s=t+\Delta_q$ 生成），总步数与首帧完整就绪延迟由最大偏移决定：</p>
 <p id="eq-6-5" class="equation-anchor">$$
 \begin{aligned}
@@ -427,23 +445,6 @@ $$</p>
 <blockquote>
 <p><strong>30 秒代入验算</strong>：取 $D=8\ \mathrm{s},\ f_r=12.5\ \mathrm{Hz}$（单帧 $80\ \mathrm{ms},\ T_a=100$）、$Q=8$（<code>E06-01</code>）。展平需 $800$ 步（<code>320,400</code> 注意力对）；线性延迟需 $100+7=107$ 步（<code>5,778</code> 对，缩至展平的 <strong><code>1.80%</code></strong>），但首帧须等 $(1+7)\times 80 = \mathbf{640\ \mathrm{ms}}$。退化检验：$\Delta_q\equiv 0$ 退回并行；$Q=1$ 三者重合。</p>
 </blockquote>
-<details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>推导证明：并行独立假设的不可消除互信息下界（式 6-4 与 2×2 手算）</summary>
-<p>用边缘乘积 $Q_1(c_{t,1})Q_2(c_{t,2})$ 逼近真实联合分布 $P(c_{t,1}, c_{t,2})$ 时，KL 散度可精确拆出互信息下界：</p>
-<p id="eq-6-4" class="equation-anchor">$$
-\begin{aligned}
-&D_{\mathrm{KL}}\!\left(P(c_{t,1},c_{t,2}) \,\|\, Q_1(c_{t,1})Q_2(c_{t,2})\right) \\
-&\quad = \sum_{c_1, c_2} P(c_1,c_2)
-  \log \left[\frac{P(c_1,c_2)}{P(c_1)P(c_2)}
-  \cdot \frac{P(c_1)}{Q_1(c_1)} \cdot \frac{P(c_2)}{Q_2(c_2)}\right] \\
-&\quad = I(c_{t,1};\, c_{t,2})
-  + D_{\mathrm{KL}}\!\left(P(c_{t,1}) \,\|\, Q_1(c_{t,1})\right) \\
-&\qquad + D_{\mathrm{KL}}\!\left(P(c_{t,2}) \,\|\, Q_2(c_{t,2})\right)
-  \ge I(c_{t,1};\, c_{t,2})
-\end{aligned} \tag{6-4}
-$$</p>
-<p>给定共同历史 $H$ 后，最小额外交叉熵为条件互信息 $I(C_1;C_2\mid H)$。取 <code>E06-03</code> 的 $2\times 2$ 强耦合分布 $P(0,0)=P(1,1)=0.45,\ P(0,1)=P(1,0)=0.05$（边缘均为 <code>0.5, 0.5</code>）：精确耦合联合熵为 <code>1.018230 nats</code>（$\mathrm{PPL}=2.7683$），并行最优头为 $\ln 4 \approx 1.386294\ \mathrm{nats}$（$\mathrm{PPL}=4.0000$），凭空多出 <code>0.368064 nats</code>（<code>0.5310 bits</code>）的不可消除惩罚。若给定历史后两码本确定（如 $C_1=C_2=H$），则额外代价为零；听感损失仍须通过听测或 WAV 对照确认。</p>
-</details>
 <h4 id="sec-2">2. RQ-Transformer（时空深度分层）</h4>
 <p>面对 $Q=8$ 时的 $640\ \mathrm{ms}$ 首帧等待，<strong>Moshi</strong>（<code>arXiv:2410.00037</code>，全双工状态机见第 9 章）把架构拆为两级并加入时间对齐的<strong>内心独白</strong>文本 token $W_t$：</p>
 <p id="eq-6-8" class="equation-anchor">$$
@@ -586,12 +587,12 @@ $$</p>
 
 <blockquote>
 <p><strong>离线直达</strong>：<a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">浏览器实验室 Lab 2：多流 Delay Pattern 与 TMRoPE 交互演示</a>（支持零安装本地离线运行，动手切换 Flatten / Parallel / Delay / RQ-Transformer 及 40 ms / 80 ms 三维时钟网格）。</p>
-<p><strong>听觉对照</strong>：多码本写错 1 格偏移就会毁掉听感。运行 <a href="../codes/chapters/ch04/examples/generate_ch04_audio.py"><code>generate_ch04_audio.py</code></a>（共享增益 <code>0.851236</code>，<a href="../codes/chapters/ch04/audio/MANIFEST.json">MANIFEST.json</a>）生成两段 $2.56\ \mathrm{s}$ <code>/pa-ti-ke-so/</code> 语音（起振点 <code>0.16 / 0.76 / 1.36 / 1.96 s</code>，试听前请调低音量）：</p>
+<p><strong>听觉对照</strong>：多码本写错 1 格偏移就会毁掉听感。运行 <a href="../codes/chapters/ch04/examples/generate_ch04_audio.py"><code>generate_ch04_audio.py</code></a>（共享增益 <code>1.0</code>，<a href="../codes/chapters/ch04/audio/MANIFEST.json">MANIFEST.json</a>）基于真实中文女声与男声母源（<code>zh_female_clean.wav + zh_male_clean.wav</code>）生成两段 $2.56\ \mathrm{s}$ 对照音频（字音起振点 <code>0.04 / 0.64 / 1.32 / 1.92 s</code>，试听前请调低音量）：</p>
 </blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（试听音频（2.56 s, 16 kHz, 共享增益 0.851236） / RMS / Peak（dBFS））"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（试听音频（2.56 s, 16 kHz, 共享增益 1.0） / RMS / Peak（dBFS））"><table>
 <thead>
 <tr>
-<th scope="col">试听音频（2.56 s, 16 kHz, 共享增益 <code>0.851236</code>）</th>
+<th scope="col">试听音频（2.56 s, 16 kHz, 共享增益 <code>1.0</code>）</th>
 <th scope="col">RMS / Peak（dBFS）</th>
 <th scope="col">跨带时延 / 零滞后相关</th>
 <th scope="col">听感差异</th>
@@ -600,15 +601,15 @@ $$</p>
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch04/audio/ch04_multistream_aligned.wav"><code>ch04_multistream_aligned.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch04_multistream_aligned.wav" src="../codes/chapters/ch04/audio/ch04_multistream_aligned.wav">请使用上方 WAV 链接下载。</audio></td>
-<td>$-15.38$ / $-3.69$</td>
-<td><code>0.0 ms</code> / <strong><code>0.8071</code></strong></td>
-<td><code>CB1</code> 与 <code>CB2..8</code> 严密对齐，爆破音与谐波清脆聚焦</td>
+<td>$-15.93$ / $-1.41$</td>
+<td><code>0.0 ms</code> / <strong><code>0.4474</code></strong></td>
+<td><code>CB1</code> 与 <code>CB2..8</code> 严密对齐，中文女声与男声辅音爆发与高频谐波自然融合</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch04/audio/ch04_multistream_misaligned.wav"><code>ch04_multistream_misaligned.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch04_multistream_misaligned.wav" src="../codes/chapters/ch04/audio/ch04_multistream_misaligned.wav">请使用上方 WAV 链接下载。</audio></td>
-<td>$-15.76$ / $-1.41$</td>
-<td><code>+80.0 ms</code> / <strong><code>0.6007</code></strong></td>
-<td>高频残差晚到 1 帧（80 ms），辅音拖出明显双影重音</td>
+<td>$-16.08$ / $-1.91$</td>
+<td><code>+80.0 ms</code> / <strong><code>-0.0534</code></strong></td>
+<td>高频残差晚到 1 帧（<code>80 ms</code>），跨带零滞后相关翻负，每个音节拖出闷低频与金属双影重音</td>
 </tr>
 </tbody>
 </table></div>
@@ -1247,7 +1248,7 @@ $$</p>
 <p>提取后两项公因式 $\beta_t(\cdot)\mathbf{k}_t^\top$ 回到<a class="eq-ref" href="#eq-6-28">式 (6-28)</a> 的直觉纠偏式，两者最大元素误差为 $2.22\times 10^{-16}$。当 $\|\mathbf{k}_t\|_2=1$ 且 $\alpha_t=\beta_t=1$ 时旧值系数归零，在 <code>E06-16</code> 的 4 维算例（$\mathbf{v}_{\mathrm{old}}=[2,-1,3,0.5]^\top$）中，回读误差由加性注意力的 $\|\mathbf{v}_{\mathrm{old}}\|_2=\sqrt{14.25}\approx$ <code>3.7749</code> 压至 $1.11\times 10^{-16}$；对任意正交旧键 $\mathbf{k}_t^\top\mathbf{k}_\perp=0$，后两项右乘 $\mathbf{k}_\perp$ 为零，故 $\mathbf{S}_t\mathbf{k}_\perp=\alpha_t\mathbf{S}_{t-1}\mathbf{k}_\perp$，零串音。</p>
 </details>
 <p><strong>几何正交槽容量失效边界：为什么 Qwen3.5-Omni 必须采用 3:1 混合骨干？</strong> 在 $d_k$ 维空间里，两两正交的单位槽最多只有 $d_k$ 个。拿上面 $2\times 2$ 黑板测试斜向键 $\mathbf{k}'=[0.6,0.8]^\top$（与槽 1 内积 <code>0.6 != 0</code>）：覆写槽 1 前回读 $\mathbf{k}'$ 得 <code>[0.4, 4.8]</code>，覆写槽 1 后被连带刮花成 <code>[2.2, 1.2]</code>（误差 <code>[1.8, -3.6]</code>）。超长对话话题数超过 $d_k$ 必然发生斜向碰撞，因此 <strong>Qwen3.5-Omni</strong> 与 <strong>ZONOS3</strong> 都采用混合骨干——每 4 层排 <strong>3 层 Gated DeltaNet + 1 层全 Softmax GQA</strong>，用 75% 线性层锁显存，用 25% 全注意力层周期性执行大海捞针精确检索。</p>
-<p><img alt="Gated DeltaNet 定长磁力黑板原地覆写与 3:1 混合骨干层叠图" src="../figures/svg/svg_ch06_gated_deltanet.svg" /></p>
+<p><img alt="图 6-SVG-2 Gated DeltaNet 定长磁力黑板原地覆写与 3:1 混合骨干层叠图" src="../figures/svg/svg_ch06_gated_deltanet.svg" /></p>
 <p><strong>三问读懂上面的矢量原理图</strong>：</p>
 <ol>
 <li><strong>左面板 <code>(a)</code> 在看什么？</strong> 底部三层青色 Gated DeltaNet 维持 $O(1)$ 恒定状态，顶层紫色虚框第 4 层保留全 GQA 的 $O(T)$ 精确 KV，按 <code>3:1</code> 堆叠。</li>
@@ -1638,8 +1639,8 @@ $$</p>
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
 <p>加性注意力回读误差 <code>3.774917</code>，Gated DeltaNet 误差 $1.11\times 10^{-16}$；3:1 混合合计 <strong><code>6.0352 GiB</code></strong>，节省 <strong><code>74.85%</code></strong>。</p>
 </details>
-<details class="tutorial-disclosure details-reading">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 3.5h4.3a1.2 1.2 0 0 1 1.2 1.2v8.3H3.7a1.2 1.2 0 0 1-1.2-1.2V3.5Z"/><path d="M13.5 3.5H9.2A1.2 1.2 0 0 0 8 4.7V13h4.3a1.2 1.2 0 0 0 1.2-1.2V3.5Z"/></svg>扩展阅读：其余 13 道零 GPU 进阶练习（E06-02～E06-07、E06-09～E06-10、E06-12～E06-13、E06-15、E06-17～E06-18）</summary>
+<details class="tutorial-disclosure">
+<summary>拓展练习：其余 13 道零 GPU 进阶练习（E06-02～E06-07、E06-09～E06-10、E06-12～E06-13、E06-15、E06-17～E06-18）</summary>
 <p><a id="e06-02"></a></p>
 <h4 id="e06-02-heading">E06-02：广义延迟偏移 $\Delta_q$ 的帧内因果验证与 Moshi 声学延迟对比</h4>
 <p><strong>题目</strong> <code>[纯手算 + 核验]</code>：设 $Q = 8, f_r = 12.5\ \mathrm{Hz}$。① 依据<a class="eq-ref" href="#eq-6-6">式 (6-6)</a> 核验 MusicGen $\Delta_q=q-1$ 与 Moshi $\boldsymbol{\Delta}=(0,\Delta_{\mathrm{ac}},\dots,\Delta_{\mathrm{ac}})$ 覆盖的帧内因果对数；② 计算 MusicGen 与 Moshi（$\Delta_{\mathrm{ac}}=1, 2$）的首帧延迟；③ 写出 $T_a=4, Q=4$ 线性延迟网格形状与零基 $s=3$（一基 $s=4$）各码本帧号。</p>
@@ -1904,7 +1905,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="05_tts-speech-generation.html">← 第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7fd672295b2c</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b3791f33f25b</code></div>
     </footer>
   </main>
   </div>

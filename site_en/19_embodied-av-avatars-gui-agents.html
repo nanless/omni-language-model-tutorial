@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="15d05ed23c47">
+<meta name="tutorial-source-digest" content="b443b249b1c4">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -227,12 +228,11 @@ window.MathJax = {
 <hr />
 <h2 id="sec-19-1">19.1 Unifying Thread: Multi-Clock Audio-Driven Synchronization Interfaces</h2>
 <p>Voice-only agents downsample cleanly from a single <code>16 kHz</code> or <code>24 kHz</code> audio clock. The moment an agent gains a face, a cursor, or a robotic arm, that single clock fractures into a heterogeneous clock mesh spanning nearly five orders of magnitude. The table below summarizes six subsystems' rates, periods, and <strong>Zero-Order Hold (ZOH)</strong> worst-case staleness, zero-mean jitter standard deviation, and true RMS staleness (audited in <code>E19-03</code>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Signal or Actuator Subsystem / Typical Rate)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Signal or Actuator Subsystem / Rate / Period)"><table>
 <thead>
 <tr>
 <th scope="col">Signal or Actuator Subsystem</th>
-<th scope="col">Typical Rate $f_k$</th>
-<th scope="col">Period $T_k = 1/f_k$</th>
+<th scope="col">Rate $f_k$ / Period $T_k$</th>
 <th scope="col">ZOH Worst Staleness</th>
 <th scope="col">ZOH Jitter Std $T_k/\sqrt{12}$</th>
 <th scope="col">ZOH True RMS $T_k/\sqrt{3}$</th>
@@ -242,8 +242,7 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><strong>Audio PCM Waveform</strong></td>
-<td><code>16,000–24,000 Hz</code></td>
-<td><code>0.042–0.0625 ms</code></td>
+<td><code>16,000–24,000 Hz</code> / <code>0.042–0.0625 ms</code></td>
 <td><code>0.0625 ms</code></td>
 <td><code>0.018 ms</code></td>
 <td><code>0.036 ms</code></td>
@@ -251,8 +250,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td><strong>Neural Speech Codec Frames</strong></td>
-<td><code>12.5–50 Hz</code></td>
-<td><code>20.0–80.0 ms</code></td>
+<td><code>12.5–50 Hz</code> / <code>20.0–80.0 ms</code></td>
 <td><code>80.0 ms</code></td>
 <td><code>23.094 ms</code></td>
 <td><code>46.188 ms</code></td>
@@ -260,8 +258,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td><strong>Lip-Motion Latents</strong></td>
-<td><code>25–30 FPS</code></td>
-<td><code>33.3–40.0 ms</code></td>
+<td><code>25–30 FPS</code> / <code>33.3–40.0 ms</code></td>
 <td><code>40.0 ms</code></td>
 <td><code>11.547 ms</code></td>
 <td><code>23.094 ms</code></td>
@@ -269,8 +266,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td><strong>AR / 3DGS High-Refresh Render</strong></td>
-<td><code>60–90 FPS</code></td>
-<td><code>11.1–16.7 ms</code></td>
+<td><code>60–90 FPS</code> / <code>11.1–16.7 ms</code></td>
 <td><code>16.7 ms</code></td>
 <td><code>4.811 ms</code></td>
 <td><code>9.623 ms</code></td>
@@ -278,8 +274,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td><strong>Cloud Screen / Video Sampling</strong></td>
-<td><code>0.3–10 FPS</code></td>
-<td><code>100–3,333 ms</code></td>
+<td><code>0.3–10 FPS</code> / <code>100–3,333 ms</code></td>
 <td><code>3,333 ms</code></td>
 <td><code>962.25 ms</code></td>
 <td><code>1,924.50 ms</code></td>
@@ -287,8 +282,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td><strong>Embodied VLA / Servo Control</strong></td>
-<td><code>50 Hz</code> / <code>1,000 Hz</code></td>
-<td><code>20.0 ms</code> / <code>1.0 ms</code></td>
+<td><code>50 Hz</code> / <code>20.0 ms</code> (servo <code>1,000 Hz</code> / <code>1.0 ms</code>)</td>
 <td><code>20.0 ms</code></td>
 <td><code>5.774 ms</code></td>
 <td><code>11.547 ms</code></td>
@@ -368,14 +362,14 @@ $$</p>
 \text{Acceptability Limit (ITU-R BT.1359-1):} &\quad -185\ \mathrm{ms} \le \Delta_{\mathrm{sync}} \le +90\ \mathrm{ms}
 \end{aligned} \tag{19-4}
 $$</p>
-<p>EBU R37 tightens source-side audio lag from <code>-125 ms</code> by <code>65 ms</code> to <code>-60 ms</code> to leave margin for downstream codecs and jitter. In <code>E19-01</code>, identical <code>60 ms</code> magnitudes split sharply: <code>-60 ms</code> lag sits comfortably inside the tight avatar band, whereas <code>+60 ms</code> lead violates both <code>+40 ms</code> and <code>+45 ms</code>; <code>-120 ms</code> lag ($\tau_{\mathrm{lag}} = +120\ \mathrm{ms}$) stays inside ITU <code>-125 ms</code> yet breaches the close-up avatar band by <code>60 ms</code>.</p>
+<p>Here $\Delta_{\mathrm{sync}}$ denotes audio–video lead in <code>ms</code>: EBU R37 tightens source-side audio lag from <code>-125 ms</code> by <code>65 ms</code> to <code>-60 ms</code> to leave margin for downstream codecs and jitter. In <code>E19-01</code>, identical <code>60 ms</code> magnitudes split sharply: <code>-60 ms</code> lag sits comfortably inside the tight avatar band, whereas <code>+60 ms</code> lead violates both <code>+40 ms</code> and <code>+45 ms</code>; <code>-120 ms</code> lag ($\tau_{\mathrm{lag}} = +120\ \mathrm{ms}$) stays inside ITU <code>-125 ms</code> yet breaches the close-up avatar band by <code>60 ms</code>.</p>
 <h4 id="h4-core-equation-1-syncnet-distance-lse">Core Equation 1: SyncNet Distance <code>LSE-D / LSE-C</code> and Sub-Frame Parabolic Refinement (<code>E19-02</code>)</h4>
 <p><strong>Intuition</strong>: Slide two graduated rulers—lip frames and audio frames—past each other to find the integer shift where mouth motion matches speech most closely (<code>LSE-D</code>), measure how much deeper that valley sits than random misalignments (<code>LSE-C</code>), and fit a parabola across the three valley points to recover sub-millisecond timing.</p>
 <p>Over integer shifts $s \in \{-S, \dots, +S\}$ and overlap set $\Omega_s = \{t \mid 0 \le t \lt  T,\; 0 \le t+s \lt  T\}$, SyncNet and Wav2Lip (<code>arXiv:2008.10010</code>) compute mean Euclidean distance curve $d(s)$ and optimal shift $s^*$:</p>
 <p id="eq-19-5" class="equation-anchor">$$d(s) = \frac{1}{|\Omega_s|} \sum_{t \in \Omega_s} \bigl\|\mathbf{v}_t - \mathbf{a}_{t+s}\bigr\|_2, \qquad s^* = \arg\min_{s \in [-S, S]} d(s) \tag{19-5}$$</p>
 <p>Here $\mathbf{v}_t, \mathbf{a}_t \in \mathbb{R}^D$ are 5-frame mouth visual embeddings and <code>200 ms</code> audio embeddings. Valley depth and median margin define <code>LSE-D</code> and <code>LSE-C</code>:</p>
 <p id="eq-19-6" class="equation-anchor">$$\mathrm{LSE\text{-}D} = d(s^*), \qquad \mathrm{LSE\text{-}C} = \mathrm{median}_{s \in [-S, S]} d(s) - d(s^*) \tag{19-6}$$</p>
-<p>Fitting a local parabola across $d(s^*-1), d(s^*), d(s^*+1)$ breaks the <code>40 ms</code> frame grid and converts to BT.1359 audio lead:</p>
+<p>Here a smaller $\mathrm{LSE\text{-}D}$ denotes tighter lip–audio feature alignment at the optimal offset, while a larger $\mathrm{LSE\text{-}C}$ denotes a sharper synchronization valley above the off-sync floor. Fitting a local parabola across $d(s^*-1), d(s^*), d(s^*+1)$ breaks the <code>40 ms</code> frame grid and converts to BT.1359 audio lead:</p>
 <p id="eq-19-7" class="equation-anchor">$$\delta^* = \frac{d(s^*-1) - d(s^*+1)}{2\bigl(d(s^*-1) - 2d(s^*) + d(s^*+1)\bigr)}, \qquad \hat{\Delta}_{\mathrm{sync}} = -\frac{s^* + \delta^*}{f_v}\times 1000\ \mathrm{ms} \tag{19-7}$$</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Symbol / Role)"><table>
 <thead>
@@ -436,8 +430,8 @@ $$</p>
 <figure id="fig-78" class="book-figure"><a class="figure-original" href="../figures_en/fig78_ch17_lipsync_itu_bt1359.png" title="Open full-size figure"><img loading="lazy" alt="Figure 78: Unified ITU-R BT.1359 Audio-Lead Limits vs. Avatar Render Latency and SyncNet -120 ms Audio-Lag Blind-Spot Warning" src="../figures_en/fig78_ch17_lipsync_itu_bt1359.png" /></a><figcaption>Figure 78: Unified ITU-R BT.1359 Audio-Lead Limits vs. Avatar Render Latency and SyncNet -120 ms Audio-Lag Blind-Spot Warning</figcaption></figure>
 <p><strong>How to Read <a class="fig-ref" href="#fig-78">Figure 78</a></strong>: The top banner fixes the sign convention <code>Negative = Audio Lag [-125 ms] | Positive = Audio Lead [+45 ms]</code>. Left panel <code>(a)</code> compares unbuffered extra video delay: <code>TaoAvatar (11.1 ms)</code>, <code>LivePortrait (18.0 ms)</code>, and <code>MuseTalk 1.5 (32.0 ms)</code> stay inside the <code>+40 ms</code> EBU green zone, <code>Ditto (45.0 ms)</code> touches the ITU ceiling, and <code>Avatar Forcing (~500 ms)</code> / <code>AvatarForcing (514 ms)</code> require PTS hold muxing. Right panel <code>(b)</code> shows the <code>-120 ms</code> brown dash-dot curve maintaining a sharp valley (<code>LSE-C = 1.10</code>) despite sliding <code>60 ms</code> outside the green <code>[-60, +40] ms</code> tight window; the zero-shift curve includes realistic embedding noise (<code>LSE-D = 0.22</code> vs. <code>0.0</code> noiseless in <code>E19-02</code>).</p>
 <blockquote>
-<p><strong>Listen-First Box 19-A <code>[Synthetic Mechanism Audition]</code>: Lip-Sync Anchor vs. 120 ms Audio Lag (Shared Gain <code>0.9731</code>; Lower Volume First)</strong></p>
-<p>Both <code>2.56 s / 16 kHz</code> clips place identical <code>2.6 kHz</code> visual-opening clicks at <code>0.32 / 0.80 / 1.28 / 1.76 / 2.24 s</code> paired with five bilabial plosives <code>/pa-ba-ma-pa-ba/</code>:</p>
+<p><strong>Listen-First Box 19-A <code>[Real-Speech-Derived Audition]</code>: Lip-Sync Anchor vs. 120 ms Audio Lag (Shared Gain <code>1.1806</code>; Lower Volume First)</strong></p>
+<p>Both <code>2.56 s / 16 kHz</code> clips place identical <code>2.6 kHz</code> visual-opening clicks at <code>0.32 / 0.80 / 1.28 / 1.76 / 2.24 s</code> paired with five real Mandarin speech onsets sliced from <code>zh_male_clean.wav</code>:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Audition Clip / RMS / Peak (dBFS))"><table>
 <thead>
 <tr>
@@ -450,15 +444,15 @@ $$</p>
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch18/audio/ch18_avatar_lipsync_anchor.wav"><code>ch18_avatar_lipsync_anchor.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch18_avatar_lipsync_anchor.wav" src="../codes/chapters/ch18/audio/ch18_avatar_lipsync_anchor.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;">$-17.96$ / $-1.79$</td>
-<td>$\Delta_{\mathrm{sync}}=0.0\ \mathrm{ms}$ (clicks &amp; plosives coincide at <code>0.32..2.24 s</code>)</td>
-<td>Clicks and plosives fuse cleanly inside <code>[-60, +40] ms</code></td>
+<td style="text-align: right;">$-16.780$ / $-1.412$</td>
+<td>$\Delta_{\mathrm{sync}}=0.0\ \mathrm{ms}$ (clicks &amp; real Mandarin onsets coincide at <code>0.32..2.24 s</code>)</td>
+<td>Clicks and speech onsets fuse cleanly inside <code>[-60, +40] ms</code></td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch18/audio/ch18_avatar_desync_lag120ms.wav"><code>ch18_avatar_desync_lag120ms.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch18_avatar_desync_lag120ms.wav" src="../codes/chapters/ch18/audio/ch18_avatar_desync_lag120ms.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;">$-18.25$ / $-1.41$</td>
-<td>$\Delta_{\mathrm{sync}}=-120.0\ \mathrm{ms}$ (speech delayed to <code>0.44..2.36 s</code>)</td>
-<td>Audible click-then-gap-then-plosive lag, <code>60 ms</code> past tight bound</td>
+<td style="text-align: right;">$-16.835$ / $-1.412$</td>
+<td>$\Delta_{\mathrm{sync}}=-120.0\ \mathrm{ms}$ (real Mandarin speech delayed to <code>0.44..2.36 s</code>)</td>
+<td>Audible click-then-gap-then-speech lag, <code>60 ms</code> past tight bound</td>
 </tr>
 </tbody>
 </table></div>
@@ -597,15 +591,15 @@ $$</p>
 </table></div>
 <p>Dyadic and commercial live ecosystems further include <code>PersonaLive</code>, <code>INFP</code>, <code>DualTalk</code>, and Meta <code>Seamless Interaction</code>. Commercial WebRTC endpoints—Beyond Presence (~<code>100 ms</code>), Tavus CVI Phoenix-4/4.5 (~<code>134 ms</code>), and HeyGen LiveAvatar LITE—add speech and network hops for ~<code>1.0–2.1 s</code> end-to-end RTT.</p>
 <blockquote>
-<p><strong>Four-Layer Open-Source License &amp; Compute Compliance Checklist (See Chapter 15 §15.5 &amp; <code>HB-06</code> <code>L25</code>)</strong>: A root MIT or Apache-2.0 badge does not clear the full pipeline. Audit four frequent traps before shipping: (1) <strong><code>LivePortrait</code></strong> (MIT) and <strong><code>Ditto</code></strong> (Apache-2.0) embed <strong>InsightFace</strong> detectors restricted to non-commercial academic use—swap in Apache-2.0/MIT detectors (e.g., MediaPipe or in-house models) for production; (2) <strong><code>Audio2Face-3D-SDK</code></strong> (<code>2508.16401</code>) weights fall under the <strong>NVIDIA Open Model License</strong> (<code>L25</code>); (3) <strong><code>Sonic</code></strong> carries non-commercial/AFL-3.0 terms, and <code>Hallo3</code>, <code>MuseTalk 1.5</code>, <code>EchoMimic V3</code>, <code>Wan2.2-S2V</code>, and <code>InfiniteTalk</code> all require checking bundled Whisper, SD-VAE, or base video licenses; (4) when evaluating <strong><code>Live Avatar</code></strong> (14B), verify its <strong><code>5×H800/H100</code></strong> cluster requirement rather than assuming single-GPU speed.</p>
+<p><strong>Four-Layer Open-Source License &amp; Compute Compliance Checklist (See Chapter 15 §15.5 &amp; <code>HB-06</code> entry <code>L25</code>)</strong>: A root MIT or Apache-2.0 badge does not clear the full pipeline. Audit four frequent traps before shipping: (1) <strong><code>LivePortrait</code></strong> (MIT) and <strong><code>Ditto</code></strong> (Apache-2.0) embed <strong>InsightFace</strong> detectors restricted to non-commercial academic use—swap in Apache-2.0/MIT detectors (e.g., MediaPipe or in-house models) for production; (2) <strong><code>Audio2Face-3D-SDK</code></strong> (<code>2508.16401</code>) weights fall under the <strong>NVIDIA Open Model License</strong> (<code>L25</code>); (3) <strong><code>Sonic</code></strong> carries non-commercial/AFL-3.0 terms, and <code>Hallo3</code>, <code>MuseTalk 1.5</code>, <code>EchoMimic V3</code>, <code>Wan2.2-S2V</code>, and <code>InfiniteTalk</code> all require checking bundled Whisper, SD-VAE, or base video licenses; (4) when evaluating <strong><code>Live Avatar</code></strong> (14B), verify its <strong><code>5×H800/H100</code></strong> cluster requirement rather than assuming single-GPU speed.</p>
 </blockquote>
 <h4 id="h4-core-equation-2-dual-anchor-temporal">Core Equation 2: Dual-Anchor Temporal Forcing Drift Contraction and PTS Lock (<code>E19-04</code>)</h4>
 <p><strong>Intuition</strong>: Asking an artist to copy each portrait only from the previous sketch causes identity to wander off like a random walk within dozens of frames. Tying every step back to frame 0 acts like an elastic tether pulling the brush toward the reference face, trapping drift inside a tiny steady circle even across hours.</p>
 <p>Let frame-$t$ latent identity drift be $\mathbf{e}_t \in \mathbb{R}^D$, with per-step zero-mean i.i.d. denoising noise $\boldsymbol{\varepsilon}_t \sim \mathcal{N}(\mathbf{0}, \sigma^2 \mathbf{I}_D)$. Under anchor-free open-loop autoregression, variance grows linearly without bound:</p>
 <p id="eq-19-8" class="equation-anchor">$$\mathbf{e}_{t} = \mathbf{e}_{t-1} + \boldsymbol{\varepsilon}_t = \sum_{j=1}^{t} \boldsymbol{\varepsilon}_j \implies \mathbb{E}\!\left[\frac{1}{D}\|\mathbf{e}_t\|_2^2\right] = t\,\sigma^2, \qquad \mathrm{RMSE}_{\mathrm{AR}}(t) = \sigma\sqrt{t} \tag{19-8}$$</p>
-<p>To sustain minute-scale streaming, <code>Live Avatar</code> keeps reference sink frames via <strong>RSFM (Rolling Sink Frame Mechanism)</strong> while hiding denoising latency across GPUs with <strong>TPP (Timestep-forcing Pipeline Parallelism)</strong>, and <code>AvatarForcing</code> enforces dual-anchor KV conditioning. Both apply a pullback strength $\alpha \in (0, 1)$, turning drift into a contracting first-order recursion:</p>
+<p>Here $\mathrm{RMSE}_{\mathrm{AR}}(t)$ denotes the per-dimension root-mean-square drift error at frame $t$, which diverges unboundedly as $\sqrt{t}$. To sustain minute-scale streaming, <code>Live Avatar</code> keeps reference sink frames via <strong>RSFM (Rolling Sink Frame Mechanism)</strong> while hiding denoising latency across GPUs with <strong>TPP (Timestep-forcing Pipeline Parallelism)</strong>, and <code>AvatarForcing</code> enforces dual-anchor KV conditioning. Both apply a pullback strength $\alpha \in (0, 1)$, turning drift into a contracting first-order recursion:</p>
 <p id="eq-19-9" class="equation-anchor">$$\mathbf{e}_t = (1 - \alpha)\,\mathbf{e}_{t-1} + \boldsymbol{\varepsilon}_t = \sum_{j=1}^{t} (1 - \alpha)^{t-j}\,\boldsymbol{\varepsilon}_j \tag{19-9}$$</p>
-<p>Evaluating the second moment using independent zero-mean noise and summing the geometric series yields a finite steady-state variance ceiling:</p>
+<p>Here $(1 - \alpha)$ denotes the per-step retention factor for historical drift, pulling deviations back toward the reference manifold at every step. Evaluating the second moment using independent zero-mean noise and summing the geometric series yields a finite steady-state variance ceiling:</p>
 <p id="eq-19-10" class="equation-anchor">$$\mathbb{E}\!\left[\frac{1}{D}\|\mathbf{e}_t\|_2^2\right] = \sigma^2 \sum_{k=0}^{t-1} (1 - \alpha)^{2k} = \sigma^2\,\frac{1 - (1 - \alpha)^{2t}}{1 - (1 - \alpha)^2} \;\xrightarrow{t \to \infty}\; \frac{\sigma^2}{2\alpha - \alpha^2} \tag{19-10}$$</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Symbol / Role)"><table>
 <thead>
@@ -709,7 +703,7 @@ $$</p>
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
       Micro-Simulator: Sim-16 Kernel Lab — Cross-Rate Resampling Lip-Sync Lock &amp; Embodied Voice E-Stop Clearance
-      <span class="sim-embed-sub">Load on demand · Toggle 25→90 Hz resampling modes, drag the ITU/EBU lip-sync offset slider (up to +250 ms) with silent-safe audiovisual pulse demo, and contrast VoiceGuard local E-stop braking clearance against a 1.0 s action-chunk stall</span>
+      <span class="sim-embed-sub">Load on demand · Tab 1 drags the ITU/EBU lip-sync offset slider (up to +250 ms) with silent-safe audiovisual pulse demo; Tab 2 toggles 25→90 Hz resampling modes and contrasts VoiceGuard local E-stop braking clearance against a 1.0 s action-chunk stall</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">Expand Interactive Micro-Simulator</button>
@@ -788,7 +782,7 @@ $$</p>
 <p id="eq-19-13" class="equation-anchor">$$\mathrm{WER}_{\mathrm{A}}(\gamma) = p_{a0} + (1 - p_{a0})\,p_{\mathrm{exc}}(\gamma), \qquad \mathrm{WER}_{\mathrm{AV}}(\gamma) = p_{a0} + (p_{\mathrm{vis}} - p_{a0})\,p_{\mathrm{exc}}(\gamma) \tag{19-13}$$</p>
 <p>Here $\gamma$ is SNR (<code>dB</code>), and $\gamma_0, \beta_{\mathrm{snr}}$ set curve midpoint and slope. As $\gamma\to-\infty$, $\mathrm{WER}_{\mathrm{A}}\to 1$ while $\mathrm{WER}_{\mathrm{AV}}\to p_{\mathrm{vis}}$. Equating both to target error $e^*\in(p_{a0}, p_{\mathrm{vis}})$ gives the effective SNR gain of visual fusion:</p>
 <p id="eq-19-14" class="equation-anchor">$$\Delta \mathrm{SNR}_{\mathrm{eff}}(e^*) = \frac{1}{\beta_{\mathrm{snr}}}\left(\ln\frac{1 - e^*}{e^* - p_{a0}} - \ln\frac{p_{\mathrm{vis}} - e^*}{e^* - p_{a0}}\right) = \frac{1}{\beta_{\mathrm{snr}}}\ln\frac{1 - e^*}{p_{\mathrm{vis}} - e^*} \tag{19-14}$$</p>
-<p>In <code>E19-06</code> ($p_{a0}=0.03, p_{\mathrm{vis}}=0.36, \gamma_0=-2\ \mathrm{dB}, \beta_{\mathrm{snr}}=0.30$), <code>-5 dB</code> noise pushes audio-only WER to <strong><code>71.96%</code></strong>, while AV-ASR cuts it to <strong><code>26.46%</code></strong> (<strong><code>+5.36 dB</code></strong> effective gain at <code>20%</code> WER). At <code>-15 dB</code>, however, AV-ASR plateaus at <strong><code>35.35%</code></strong>, pinned against the <code>36%</code> homophene wall. For full-body expressiveness, <code>EMO2</code>, <code>EchoMimic V2/V3</code>, <code>OmniHuman-1.5/2.0</code>, and <code>Wan2.2-S2V</code> elevate rhythmic beat waving into context- and emotion-aligned gesturing.</p>
+<p>Here $e^*$ denotes the target WER, which is defined on the interval $p_{a0} \lt  e^* \lt  p_{\mathrm{vis}}$. In <code>E19-06</code> ($p_{a0}=0.03, p_{\mathrm{vis}}=0.36, \gamma_0=-2\ \mathrm{dB}, \beta_{\mathrm{snr}}=0.30$), <code>-5 dB</code> noise pushes audio-only WER to <strong><code>71.96%</code></strong>, while AV-ASR cuts it to <strong><code>26.46%</code></strong> (<strong><code>+5.36 dB</code></strong> effective gain at <code>20%</code> WER). At <code>-15 dB</code>, however, AV-ASR plateaus at <strong><code>35.35%</code></strong>, pinned against the <code>36%</code> homophene wall. For full-body expressiveness, <code>EMO2</code>, <code>EchoMimic V2/V3</code>, <code>OmniHuman-1.5/2.0</code>, and <code>Wan2.2-S2V</code> elevate rhythmic beat waving into context- and emotion-aligned gesturing.</p>
 <hr />
 <h2 id="sec-19-4">19.4 Live Camera / Screen Streams and Voice-to-GUI Agents</h2>
 <p>The second multi-clock interaction puts video on the <em>input</em> side: sustaining a <code>16–24 kHz</code> live voice conversation while thriftily sampling high-resolution screens and safely executing multi-second UI click chains.</p>
@@ -832,6 +826,7 @@ $$</p>
 </table></div>
 <p>Given duration $T$ (s), active ratio $\rho_{\mathrm{act}}\in[0,1]$, active/idle rates $f_{\mathrm{act}}, f_{\mathrm{idle}}$, and $N_{\mathrm{tok}}$ tokens/frame, effective FPS, savings relative to fixed $f_{\mathrm{fix}}$, and total visual tokens are:</p>
 <p id="eq-19-15" class="equation-anchor">$$f_{\mathrm{eff}} = \rho_{\mathrm{act}}\,f_{\mathrm{act}} + (1 - \rho_{\mathrm{act}})\,f_{\mathrm{idle}}, \qquad R_{\mathrm{save}} = 1 - \frac{f_{\mathrm{eff}}}{f_{\mathrm{fix}}}, \qquad N_{\mathrm{vis}} = T\,f_{\mathrm{eff}}\,N_{\mathrm{tok}} \tag{19-15}$$</p>
+<p>Here $f_{\mathrm{eff}}$ denotes the weighted effective frame rate (<code>FPS</code>), $R_{\mathrm{save}}$ denotes the token reduction ratio relative to a fixed frame rate, and $N_{\mathrm{vis}}$ denotes total visual tokens per hour.</p>
 <p>In <code>E19-07</code> (<code>1 h</code>, $N_{\mathrm{tok}}=258$, teaching rate <code>1.00 USD / 1M</code> tokens), fixed <code>1.0 FPS</code> and <code>5.0 FPS</code> burn <code>928,800</code> and <code>4,644,000</code> tokens. Adaptive <code>1.0 / 0.3 FPS</code> sampling trims costs sharply (pair with <strong>drop-oldest-keep-newest</strong> under congestion to prevent stale-frame hallucination):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Active Ratio / Effective FPS)"><table>
 <thead>
@@ -953,7 +948,7 @@ $$</p>
 <p id="eq-19-16" class="equation-anchor">$$E_{\mathrm{hf}}[\ell] = 10\log_{10}\!\left(\frac{1}{|\mathcal{K}_{\mathrm{hf}}|}\sum_{k \in \mathcal{K}_{\mathrm{hf}}} \bigl|X[k, \ell]\bigr|^2 + \varepsilon\right) \tag{19-16}$$</p>
 <p>Here $X[k, \ell]$ is the frame-$\ell$ rFFT spectrum and $\varepsilon = 10^{-18}$ prevents underflow. To keep prolonged slip from inflating global statistics and masking itself, median and MAD are computed strictly over the <strong>initial quiet calibration prefix $\mathcal{B}$</strong> (first 80 frames, <code>0–0.405 s</code> in <code>E19-09</code>), floored by $\tilde{\sigma}_{\mathrm{rob}} = \max(1.4826\,\mathrm{MAD}_{\mathcal{B}},\,0.25\ \mathrm{dB})$:</p>
 <p id="eq-19-17" class="equation-anchor">$$\tilde{\sigma}_{\mathrm{rob}} = 1.4826 \cdot \mathrm{median}_{\mathcal{B}}\!\left(\bigl|E_{\mathrm{hf}} - \mathrm{median}_{\mathcal{B}}(E_{\mathrm{hf}})\bigr|\right), \qquad z[\ell] = \frac{E_{\mathrm{hf}}[\ell] - \mathrm{median}_{\mathcal{B}}(E_{\mathrm{hf}})}{\tilde{\sigma}_{\mathrm{rob}}} \tag{19-17}$$</p>
-<p>Over each active segment exceeding $z[\ell] \ge z_{\mathrm{th}}$, high-pass filter to $x_{\mathrm{hf}}[n]$ and compute <strong>raw fourth-order kurtosis $\kappa_{\mathrm{raw}}$</strong>:</p>
+<p>Here $\mathcal{B}$ denotes the causal silent calibration prefix, $1.4826 \approx 1/\Phi^{-1}(0.75)$ calibrates Gaussian MAD to a consistent standard-deviation estimator, and $z[\ell]$ denotes the standardized high-frequency anomaly score at frame $\ell$. Over each active segment exceeding $z[\ell] \ge z_{\mathrm{th}}$, high-pass filter to $x_{\mathrm{hf}}[n]$ and compute <strong>raw fourth-order kurtosis $\kappa_{\mathrm{raw}}$</strong>:</p>
 <p id="eq-19-18" class="equation-anchor">$$\kappa_{\mathrm{raw}} = \kappa_{\mathrm{hf}} = \frac{\frac{1}{N}\sum_{n=0}^{N-1} x_{\mathrm{hf}}[n]^4}{\left(\frac{1}{N}\sum_{n=0}^{N-1} x_{\mathrm{hf}}[n]^2\right)^2} \tag{19-18}$$</p>
 <p>Note the convention: $\kappa_{\mathrm{raw}}$ (code field <code>hf_kurtosis</code>) is <strong>raw kurtosis</strong> (<code>3.0</code> for stationary Gaussian friction), distinct from Chapter 20 <code>E20-04 / E20-10</code>'s <strong>excess kurtosis</strong> $\kappa_{\mathrm{ex}} = \kappa_{\mathrm{raw}} - 3$ (<code>0.0</code> for Gaussian). In <code>E19-09</code>, <code>2 kHz</code> high-pass filtering suppresses motor hum by <strong><code>37.48 dB</code></strong> and isolates two events above $z \ge 5.5$: Event 1 snap-fit impact (offline onset <code>0.795 s</code> vs. <code>0.800 s</code> truth, <code>5.0 ms</code> error, <code>10.0 ms</code> active, $\kappa_{\mathrm{raw}} = \mathbf{10.37}$) and Event 2 cup slip (onset <code>1.550 s</code>, <code>445.0 ms</code> active, $\kappa_{\mathrm{raw}} = \mathbf{3.71}$).</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Symbol / Role)"><table>
@@ -1000,7 +995,8 @@ $$</p>
 </table></div>
 <blockquote>
 <p><strong>Kurtosis Intuition &amp; Failure Boundary</strong>: Compare two unit-power sequences of length $N = 10$: alternating $\pm 1$ gives $\kappa_{\mathrm{raw}} = 1 / 1^2 = \mathbf{1.0}$, while concentrating all energy into one spike ($\sqrt{10}$ and nine zeros) gives $\kappa_{\mathrm{raw}} = 10 / 1^2 = \mathbf{10.0}$—sharper impulses yield higher kurtosis. <strong>Failure Boundary</strong>: Eqs. <a class="eq-ref" href="#eq-19-16">(19-16)</a>–<a class="eq-ref" href="#eq-19-18">(19-18)</a> rely on spectral separation between low-frequency hum and high-frequency contact; broadband <code>&gt; 2 kHz</code> shop noise (grinders, air guns) raises the HF floor and requires fusion with wrist torque sensors and solid-borne contact mics.</p>
-<p><strong>Listen-First Box 19-B <code>[Synthetic Mechanism Audition]</code>: Contact Micro-Transients &amp; Workshop E-Stop (Shared Gain <code>0.7480</code>; Lower Volume First)</strong></p>
+<p><strong>Listen-First Box 19-B <code>[Real-Industrial/Speech-Derived Audition]</code>: Contact Micro-Transients &amp; Workshop E-Stop (Shared Gain <code>1.3056</code>; Lower Volume First)</strong></p>
+<p>Both <code>2.56 s / 16 kHz</code> clips derive deterministically from authentic recordings (distinct from <code>E19-09</code>'s pure-NumPy synthetic kernel):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Audition Clip (2.56 s / 16 kHz) / RMS / Peak (dBFS))"><table>
 <thead>
 <tr>
@@ -1013,15 +1009,15 @@ $$</p>
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch18/audio/ch18_robot_contact_slip_impact.wav"><code>ch18_robot_contact_slip_impact.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch18_robot_contact_slip_impact.wav" src="../codes/chapters/ch18/audio/ch18_robot_contact_slip_impact.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;">$-12.75$ / $-4.34$</td>
-<td><code>0.80 s</code> snap impact ($\kappa_{\mathrm{raw}}=11.22$) → <code>1.55–2.00 s</code> slip ($\kappa_{\mathrm{raw}}=4.34$)</td>
-<td><code>38.29 dB</code> hum suppression; contrast crisp <code>0.80 s</code> click vs. sandy scrape</td>
+<td style="text-align: right;">$-17.296$ / $-3.509$</td>
+<td>Derived from real CWRU bearings (<code>ind_machine_healthy_real.wav</code> + <code>ind_machine_fault_real.wav</code>): <code>0.795 s</code> snap impact (<code>15.0 ms</code>, $\kappa_{\mathrm{raw}}=\mathbf{22.74}$) → <code>1.545 s</code> slip (<code>455.0 ms</code>, $\kappa_{\mathrm{raw}}=\mathbf{9.11}$)</td>
+<td><strong><code>85.02 dB</code></strong> hum suppression (vs. <code>E19-09</code> synthetic kernel <code>10.37 / 3.71 / 37.48 dB</code>); contrast crisp <code>0.80 s</code> click vs. sandy scrape</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch18/audio/ch18_voiceguard_estop_workshop.wav"><code>ch18_voiceguard_estop_workshop.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch18_voiceguard_estop_workshop.wav" src="../codes/chapters/ch18/audio/ch18_voiceguard_estop_workshop.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;">$-17.30$ / $-1.41$</td>
-<td><code>0.00–1.20 s</code> fan noise → <code>1.20–1.56 s</code> <code>+3.0 dB</code> stop burst</td>
-<td>Experience stop-word onset in loud shop noise (not a hardware halt test)</td>
+<td style="text-align: right;">$-17.959$ / $-1.412$</td>
+<td><code>0.00–1.20 s</code> real industrial machine noise (<code>ind_machine_healthy_real.wav</code>) → <code>1.20–1.56 s</code> urgent real Mandarin speech (<code>zh_male_clean.wav</code>, <code>+3.0 dB</code> active SNR)</td>
+<td>Experience urgent stop-speech onset over loud workshop machinery noise (not a hardware halt test)</td>
 </tr>
 </tbody>
 </table></div>
@@ -1039,7 +1035,7 @@ $$</p>
 <p><strong>Intuition</strong>: Before a driver's foot reaches the brake pedal, the car keeps hurtling forward at full speed throughout reaction time. If reaction time is too long, even infinitely strong brakes cannot stop the bumper short of the safety line.</p>
 <p>With total reaction time $t_{\mathrm{react}}$ summing framing, detection, bus, cloud inference, and remaining chunk wait, an arm approaching at $v_0 \ge 0$ coasts during $t_{\mathrm{react}}$ before decelerating at $a_{\mathrm{brake}} > 0$:</p>
 <p id="eq-19-19" class="equation-anchor">$$t_{\mathrm{react}} = t_{\mathrm{frame}} + t_{\mathrm{det}} + t_{\mathrm{bus}} + t_{\mathrm{llm}} + t_{\mathrm{chunk}}, \qquad d_{\mathrm{stop}}(v_0) = \underbrace{v_0\,t_{\mathrm{react}}}_{d_{\mathrm{react}}} + \underbrace{\frac{v_0^2}{2\,a_{\mathrm{brake}}}}_{d_{\mathrm{decel}}} \tag{19-19}$$</p>
-<p>Inverting $d_{\mathrm{stop}}(v) \le d_{\mathrm{clear}}$ for the unique non-negative quadratic root yields maximum safe operating speed $v_{\max}$:</p>
+<p>Here $d_{\mathrm{react}}$ denotes reaction coasting distance and $d_{\mathrm{decel}}$ denotes uniform mechanical braking distance. Inverting $d_{\mathrm{stop}}(v) \le d_{\mathrm{clear}}$ for the unique non-negative quadratic root yields maximum safe operating speed $v_{\max}$:</p>
 <p id="eq-19-20" class="equation-anchor">$$v_{\max} = -a_{\mathrm{brake}}\,t_{\mathrm{react}} + \sqrt{\bigl(a_{\mathrm{brake}}\,t_{\mathrm{react}}\bigr)^2 + 2\,a_{\mathrm{brake}}\,d_{\mathrm{clear}}} = a_{\mathrm{brake}}\left(\sqrt{t_{\mathrm{react}}^2 + \frac{2\,d_{\mathrm{clear}}}{a_{\mathrm{brake}}}} - t_{\mathrm{react}}\right) \tag{19-20}$$</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Symbol / Role)"><table>
 <thead>
@@ -1146,7 +1142,7 @@ $$</p>
 <h3 id="sec-19-5-4">19.5.4 Smart Glasses and Wearable Edge–Cloud Partitioning</h3>
 <p>Egocentric smart glasses (such as <code>Meta Ray-Ban Display</code> at ~<code>799 USD</code> with monocular waveguide display and wrist sEMG <code>Neural Band</code>, or <code>Google Android XR + Project Astra</code>) carry only <code>150–300 mAh</code> batteries under a fanless temple skin-temperature cap (<code>41–43°C</code> $\Rightarrow$ <code>&lt;= 800 mW</code> sustained). With battery capacity $C_{\mathrm{mAh}}$, voltage $V_{\mathrm{bat}}$, baseline/edge draws $P_{\mathrm{base}}, P_{\mathrm{edge}}$, and cloud AV radio draw $P_{\mathrm{cloud}}$ at duty cycle $\rho_{\mathrm{cloud}}\in[0,1]$:</p>
 <p id="eq-19-22" class="equation-anchor">$$P_{\mathrm{avg}}(\rho_{\mathrm{cloud}}) = P_{\mathrm{base}} + P_{\mathrm{edge}} + \rho_{\mathrm{cloud}}\,P_{\mathrm{cloud}}, \qquad T_{\mathrm{run}} = \frac{60\,C_{\mathrm{mAh}}\,V_{\mathrm{bat}}}{P_{\mathrm{avg}}(\rho_{\mathrm{cloud}})}\ \mathrm{min} \tag{19-22}$$</p>
-<p>In <code>E19-12</code> (<code>200 mAh / 3.85 V</code> = <code>770.0 mWh</code>, $P_{\mathrm{base}}=160\ \mathrm{mW}$, $P_{\mathrm{edge}}=45\ \mathrm{mW}$, $P_{\mathrm{cloud}}=1{,}450\ \mathrm{mW}$): always-on cloud streaming ($\rho_{\mathrm{cloud}}=1$) burns <strong><code>1,655.0 mW</code></strong> (violating the <code>800 mW</code> thermal cap; runtime <strong><code>27.9 min</code></strong>), whereas edge gating to <code>8%</code> drops average draw to <strong><code>321.0 mW</code></strong>, extending runtime <strong><code>5.16×</code></strong> to <strong><code>143.9 min</code></strong> while local waveguide graphics keep <code>&lt; 20 ms</code> motion-to-photon latency.</p>
+<p>Here $C_{\mathrm{mAh}} V_{\mathrm{bat}}$ denotes total battery energy in <code>mWh</code>, $P_{\mathrm{avg}}$ is measured in <code>mW</code>, and multiplying by <code>60</code> converts runtime to minutes. In <code>E19-12</code> (<code>200 mAh / 3.85 V</code> = <code>770.0 mWh</code>, $P_{\mathrm{base}}=160\ \mathrm{mW}$, $P_{\mathrm{edge}}=45\ \mathrm{mW}$, $P_{\mathrm{cloud}}=1{,}450\ \mathrm{mW}$): always-on cloud streaming ($\rho_{\mathrm{cloud}}=1$) burns <strong><code>1,655.0 mW</code></strong> (violating the <code>800 mW</code> thermal cap; runtime <strong><code>27.9 min</code></strong>), whereas edge gating to <code>8%</code> drops average draw to <strong><code>321.0 mW</code></strong>, extending runtime <strong><code>5.16×</code></strong> to <strong><code>143.9 min</code></strong> while local waveguide graphics keep <code>&lt; 20 ms</code> motion-to-photon latency.</p>
 <hr />
 <h2 id="sec-19-6">19.6 Failure-Boundary Summary and 12 Zero-GPU Exercises (E19-01 – E19-12)</h2>
 <h3 id="sec-19-6-1">19.6.1 Chapter Failure Boundaries Summary</h3>
@@ -1274,7 +1270,10 @@ $$</p>
 </ol>
 </details>
 <details class="tutorial-disclosure">
-<summary>Extended Exercises: Clock Drift &amp; Resampling, Duplex Barge-In, ASD &amp; Homophenes, GUI Rollback, Contact Kurtosis, SocialVLA, and Smart-Glasses Power (E19-03/05/06/08/09/11/12)</summary>
+<summary>Extended Exercises (7): Clocks, Barge-In, ASD, GUI, Contact Acoustics & Glasses Power</summary>
+<blockquote>
+<p>Includes 7 extended exercises: E19-03 / E19-05 / E19-06 / E19-08 / E19-09 / E19-11 / E19-12.</p>
+</blockquote>
 <p><a id="e19-03"></a></p>
 <h4 id="e19-03-heading">E19-03: <code>[Core · Derivation]</code> Heterogeneous Clock Drift and 25 Hz to 90 Hz Resampling Tradeoff</h4>
 <p>An avatar runs a <code>16 kHz</code> audio master, <code>25 Hz</code> lip clock (<code>+100 ppm</code> offset), and <code>90 Hz</code> 3DGS renderer: (1) compute clock ratio, <code>60 min</code> drift, and <code>25 Hz</code> ZOH mean, true RMS, and jitter std; (2) run <code>E19-03</code> resampling a <code>2.0 s</code>, <code>2.5 Hz</code> mouth envelope (<code>25→90 Hz</code>) across ZOH, FOH, and 1-frame lookahead linear.</p>
@@ -1327,7 +1326,7 @@ $$</p>
 <p>In a <code>25 FPS</code> (<code>40 ms/frame</code>) gateway with $\pi_0 = 0.05$, $\theta_{\mathrm{hold}} = 3.5$, inactive channels stay at <code>0.05</code>. Frame 5 has $p_g=0.42$; frame 6 has $p_g=0.68, p_v=0.35$; verbal stop hits $p_s=0.48$ at frame 13 and $p_s=0.88$ at frame 14. Compute both trigger times via <a class="eq-ref" href="#eq-19-21">Eq. (19-21)</a> and travel saved at <code>0.35 m/s</code>.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
-<p>Prior log-odds $\ln(0.05/0.95) \approx -2.9444$. Multimodal frame 5 (<code>200 ms</code>): $\mathrm{LLR} = 2.6216 \lt  3.5$; frame 6 (<strong><code>240.0 ms</code></strong>): $\mathrm{LLR} = 3.6982 + 2.3254 = \mathbf{6.0236} \ge 3.5$ triggers immediately. Verbal-only frame 13 (<code>2.8644 &lt; 3.5</code>) waits until frame 14 (<strong><code>560.0 ms</code></strong>, <code>4.9368 &gt;= 3.5</code>). Multimodal saves <strong><code>320.0 ms</code></strong> and $0.35\times 0.320 = \mathbf{11.20\ \mathrm{cm}}$ of arm travel.</p>
+<p>Prior log-odds $\ln(0.05/0.95) \approx -2.9444$. Multimodal frame 5 (<code>200 ms</code>): $\mathrm{LLR} = \ln(0.42/0.58) + 2.9444 = 2.6216 \lt  3.5$; frame 6 (<strong><code>240.0 ms</code></strong>): $\mathrm{LLR} = 3.6982 + 2.3254 = \mathbf{6.0236} \ge 3.5$ triggers immediately. Verbal-only frame 13 (<code>2.8644 &lt; 3.5</code>) waits until frame 14 (<strong><code>560.0 ms</code></strong>, <code>4.9368 &gt;= 3.5</code>). Multimodal saves <strong><code>320.0 ms</code></strong> and $0.35\times 0.320 = \mathbf{11.20\ \mathrm{cm}}$ of arm travel.</p>
 </details>
 <p><a id="e19-12"></a></p>
 <h4 id="e19-12-heading">E19-12: <code>[Warm-Up · Hand]</code> Smart-Glasses 770 mWh Edge–Cloud Power and Thermal Runtime Budget</h4>
@@ -1349,7 +1348,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="18_spatial-array-enhancement-bridge.html">← Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>15d05ed23c47</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b443b249b1c4</code></div>
     </footer>
   </main>
   </div>

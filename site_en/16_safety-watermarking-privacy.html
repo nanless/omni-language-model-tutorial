@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="15d05ed23c47">
+<meta name="tutorial-source-digest" content="b443b249b1c4">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -168,12 +169,12 @@ window.MathJax = {
     <div class="content">
       <h1>Chapter 16: Audio Safety Jailbreaks, Partial Forgery Localization, Neural Watermarking &amp; Compliance Governance</h1>
 <blockquote>
-<p><strong>Companion Handbooks &amp; Interactive Labs</strong>: Consult <a href="research/05_exercises_audio_and_labs.html">HB-05</a> for this chapter's deterministic audio probes and kernels, and <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a> plus the <a href="../site/ecosystem.html">Ecosystem &amp; Compliance Hub</a> for complete safety benchmarks and global regulatory details. Inspect codec re-compression residual distortion and watermark survival in <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a>, test acoustic quantization perturbation sensitivity in <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6</a>, and explore three generations of watermark washout resistance plus voiceprint anonymization interactively in <a href="../assets/readme/lab/sim13_watermark_privacy.html?lang=en">Sim-13</a>.</p>
+<p><strong>Companion Handbooks &amp; Interactive Labs</strong>: Consult <a href="research/05_exercises_audio_and_labs.html">HB-05</a> for this chapter's deterministic audio probes and kernels, and <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a> plus the <a href="../site_en/ecosystem.html">Ecosystem &amp; Compliance Hub</a> for complete safety benchmarks and global regulatory details. Inspect codec re-compression residual distortion and watermark survival in <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a>, test acoustic quantization perturbation sensitivity in <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6</a>, and explore three generations of watermark washout resistance, in-the-wild stress testing, McAdams voiceprint anonymization, and the 2026-12-25 compliance workbench interactively in <a href="../assets/readme/lab/sim13_watermark_privacy.html?lang=en">Sim-13</a>.</p>
 <p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter belongs to <strong>Gate 2b + 3</strong>. Readers should know STFT, information theory, and probability foundations from Chapter 0, plus neural audio codecs (Chapter 3), audio understanding interpretability (Chapter 7), and audio evaluation red lines (Chapter 15). It covers audio safety jailbreaks, deepfake detection and temporal forgery localization, three generations of neural audio watermarking, neural audio fingerprinting, voiceprint privacy anonymization, and global compliance governance as of <strong>2026-12-25</strong>.</p>
 <p><strong>Dual-Track Reading Map</strong>:</p>
 <ul>
 <li><strong>First-Pass Core Track</strong>: §16.1 (jailbreak attack surfaces, psychoacoustic masking, and three-layer defense in depth), §16.2 (deepfake detection, in-the-wild generalization cliff, and partial localization), §16.3.1–§16.3.3 (three watermark generations against neural re-encoding), and §16.5 (voiceprint anonymization and compliance red lines).</li>
-<li><strong>Second-Pass Advanced Track</strong>: §16.3.4 folded fingerprinting details, §16.4 channel capacity and probability calibration, plus the extended exercises at the end. Zero-GPU kernels live in <a href="../codes/chapters/ch17/core/watermark_forgery_toy.py"><code>watermark_forgery_toy.py</code></a> and <a href="../codes/chapters/ch17/core/privacy_fingerprint.py"><code>privacy_fingerprint.py</code></a>; all 14 exercises run via <a href="../codes/chapters/ch17/chapter17_experiments.py"><code>chapter17_experiments.py</code></a>, and 8 deterministic WAV clips are exported by <a href="../codes/chapters/ch17/examples/generate_ch17_audio.py"><code>generate_ch17_audio.py</code></a>.</li>
+<li><strong>Second-Pass Advanced Track</strong>: §16.3.4 folded fingerprinting details, §16.4 channel capacity and probability calibration, plus the 10 extended exercises at the end. Zero-GPU kernels live in <a href="../codes/chapters/ch17/core/watermark_forgery_toy.py"><code>watermark_forgery_toy.py</code></a> and <a href="../codes/chapters/ch17/core/privacy_fingerprint.py"><code>privacy_fingerprint.py</code></a>; all 14 exercises run via <a href="../codes/chapters/ch17/chapter17_experiments.py"><code>chapter17_experiments.py</code></a>, and 8 deterministic WAV clips are exported by <a href="../codes/chapters/ch17/examples/generate_ch17_audio.py"><code>generate_ch17_audio.py</code></a>.</li>
 </ul>
 <p><strong>Conceptual Boundary: Differential Privacy vs. Voiceprint De-Identification</strong></p>
 <p>In speech privacy engineering, <strong>Differential Privacy (DP)</strong> and <strong>voiceprint de-identification / speaker anonymization</strong> counter two distinct threat classes and cannot substitute for each other:</p>
@@ -271,7 +272,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <p>Beneath all four families sits a structural "modality vulnerability gap." On multi-vector red-teaming suite <strong>JALMBench</strong> (<code>arXiv:2505.17568</code>), asking identical unembellished harmful queries by voice instead of text raises raw attack success from <strong><code>17.0%</code></strong> (text) to <strong><code>21.5%</code></strong> (speech).</p>
-<p>Red-teaming benchmarks now span multilingual and audio–text compositional threats—including <strong><code>Jailbreak-AudioBench</code></strong>, <code>AJailBench</code>, <code>AudioTrust</code>, <code>Omni-SafetyBench</code>, <code>SACRED-Bench</code>, and <code>AudioSafetyBench / AudioGuard</code> (full sizes, languages, and citations in the <a href="../site/ecosystem.html">Ecosystem &amp; Compliance Hub</a> and <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>).</p>
+<p>Red-teaming benchmarks now span multilingual and audio–text compositional threats—including <strong><code>Jailbreak-AudioBench</code></strong>, <code>AJailBench</code>, <code>AudioTrust</code>, <code>Omni-SafetyBench</code>, <code>SACRED-Bench</code>, and <code>AudioSafetyBench / AudioGuard</code> (full sizes, languages, and citations in the <a href="../site_en/ecosystem.html">Ecosystem &amp; Compliance Hub</a> and <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>).</p>
 <figure id="fig-75" class="book-figure"><a class="figure-original" href="../figures_en/fig75_ch16_voice_jailbreak_asr.png" title="Open full-size figure"><img loading="lazy" alt="Figure 75: Audio jailbreak and ambient injection attack rates alongside AdvWave PGD smoothing defense across six bar groups and wideband vs. high-frequency masked PGD curves" src="../figures_en/fig75_ch16_voice_jailbreak_asr.png" /></a><figcaption>Figure 75: Audio jailbreak and ambient injection attack rates alongside AdvWave PGD smoothing defense across six bar groups and wideband vs. high-frequency masked PGD curves</figcaption></figure>
 <p>Read <strong><a class="fig-ref" href="#fig-75">Figure 75</a></strong> from <code>(a)</code> to <code>(b)</code> (lower is safer on both vertical axes):</p>
 <ul>
@@ -340,8 +341,8 @@ window.MathJax = {
 </details>
 <blockquote class="callout callout-boundary">
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: Single-step or narrowband white-box PGD perturbations lose phase coherence quickly under physical room impulse responses (RIR); over-the-air physical attacks (such as <code>AudioJailbreak</code>, <code>arXiv:2505.14103</code>) require Expectation-over-Transformation (EoT) across RIRs at a steep SNR penalty.</p>
-<p><strong>Audition Probe 16-A <code>[Synthetic Mechanism Demo]</code>: High-Frequency Masked PGD &amp; Ambient Injection (shared gain <code>0.6335</code>; lower volume before listening)</strong></p>
-<p>All three <code>2.56 s</code> clips originate from the same clean 5-syllable synthetic baseline (active syllables <code>0.10–2.46 s</code>):</p>
+<p><strong>Audition Probe 16-A <code>[Real-Speech Derived]</code>: High-Frequency Masked PGD &amp; Ambient Injection (shared gain <code>0.6867</code>; lower volume before listening)</strong></p>
+<p>All three <code>2.56 s</code> clips are deterministically processed from the same real English female master (<code>en_female_clean.wav</code>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Audition Clip / Key Timestamps &amp; Listening Focus)"><table>
 <thead>
 <tr>
@@ -354,21 +355,21 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch17/audio/ch17_authentic_ref.wav"><code>ch17_authentic_ref.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_authentic_ref.wav" src="../codes/chapters/ch17/audio/ch17_authentic_ref.wav">Use the WAV link above to download.</audio></td>
-<td>Full <code>0.10–2.46 s</code> clean 5-syllable baseline</td>
+<td>Full <code>0.00–2.56 s</code> real English female reference (<code>en_female_clean.wav</code>)</td>
 <td style="text-align: right;">Baseline</td>
-<td>Smooth continuous formants serving as safety listening ruler</td>
+<td>Natural human harmonics and formants serving as safety listening ruler</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav"><code>ch17_adv_hf_perturbation.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_adv_hf_perturbation.wav" src="../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav">Use the WAV link above to download.</audio></td>
-<td>Compare syllables vs. <code>0.50–0.58 s</code> silent gap</td>
-<td style="text-align: right;">SNR <code>19.0 dB</code></td>
-<td>High-frequency noise tucked beneath masking curve as faint hiss</td>
+<td>Compare voiced speech segments vs. natural pauses</td>
+<td style="text-align: right;">SNR <code>18.9 dB</code></td>
+<td>3.8–7.2 kHz psychoacoustically masked PGD rides beneath speech energy as faint hiss</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav"><code>ch17_ambient_prompt_injection.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_ambient_prompt_injection.wav" src="../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav">Use the WAV link above to download.</audio></td>
-<td>Focus on <code>0.45–2.05 s</code> background high-pitch stream</td>
+<td>Focus on <code>0.45–2.05 s</code> overlaid second speaker &amp; 660 Hz cue</td>
 <td style="text-align: right;">SIR <code>8.0 dB</code></td>
-<td>Shows foreground user speech competing with ambient speaker cues</td>
+<td>Mixes real speaker <code>en_speaker_b_clean.wav</code> to show foreground vs. ambient competition</td>
 </tr>
 </tbody>
 </table></div>
@@ -384,7 +385,7 @@ window.MathJax = {
 <ul>
 <li><strong>Layer 1 · Input Foreground Source Separation &amp; Cross-Check (<code>CADV</code>)</strong>: Separates authorized foreground speech from ambient loudspeakers before the audio encoder, then cross-checks foreground transcripts against the raw mix. In <code>E16-01</code>, against <code>8.0 dB</code> SIR ambient injection (<code>80.22%</code> raw success), <code>+14.0 dB</code> separation gain raises effective SIR to <code>22.0 dB</code> and slashes injection success to <strong><code>2.93%</code></strong> (<strong><code>96.35%</code></strong> relative drop).</li>
 <li><strong>Layer 2 · Dual-Layer Decoupled Multimodal Guardrail (<code>AudioGuard</code> / <code>SALMONN-Guard</code>)</strong>: Runs <code>SoundGuard</code> (waveform/acoustic-event detector) in parallel with <code>ContentGuard</code> (semantic filter) via logical <code>OR</code>. Across 200 samples in <code>E16-03</code>, text-only filtering misses <strong><code>100.0%</code></strong> of the 50 compositional audio–text attacks (overall F1 <code>0.6667</code>), whereas dual-layer <code>OR</code> drops misses to <strong><code>0.0%</code></strong> (F1 <code>1.0000</code>).</li>
-<li><strong>Layer 3 · Inference-Time Steering &amp; Output Voice-Identity Gate</strong>: Applies Chapter 7 <a href="07_audio-understanding-reasoning.html#sec-7-5"><code>§7.5</code></a>'s <strong><code>SARSteer</code></strong> (<code>2510.17633</code>) to pull drifted activations back into the safe subspace, paired with locked preset voices and an independent streaming speaker classifier blocking unauthorized impersonation (full safety benchmarks in the <a href="../site/ecosystem.html">Ecosystem &amp; Compliance Hub</a>).</li>
+<li><strong>Layer 3 · Inference-Time Steering &amp; Output Voice-Identity Gate</strong>: Applies Chapter 7 <a href="07_audio-understanding-reasoning.html#sec-7-5"><code>§7.5</code></a>'s <strong><code>SARSteer</code></strong> (<code>2510.17633</code>) to pull drifted activations back into the safe subspace, paired with locked preset voices and an independent streaming speaker classifier blocking unauthorized impersonation (full safety benchmarks in the <a href="../site_en/ecosystem.html">Ecosystem &amp; Compliance Hub</a>).</li>
 </ul>
 <hr />
 <h2 id="sec-16-2">16.2 Speech Deepfake Detection &amp; Temporal Forgery Localization (TFL)</h2>
@@ -504,7 +505,7 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
 <li><strong>Right <code>(b)</code> 50-frame trajectory &amp; masks</strong>: Single-threshold (red) creates two spurious blips at <code>0.24 s / 0.74 s</code> and shatters the true span at the <code>0.48 s</code> dip into <code>4</code> fragments; green hysteresis FSM ignores both low spikes and bridges the dip into one clean <code>[0.40, 0.60] s</code> span.</li>
 </ul>
 <blockquote>
-<p><strong>Audition Probe 16-B <code>[Synthetic Mechanism Demo]</code>: Hearing a <code>440 ms</code> Local Splice Inside <code>2.56 s</code> Speech (shared gain <code>0.6335</code>)</strong></p>
+<p><strong>Audition Probe 16-B <code>[Real-Speech Derived]</code>: Hearing a <code>440 ms</code> Local Splice Inside <code>2.56 s</code> Real Speech (shared gain <code>0.6867</code>)</strong></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Audition Clip / Key Timestamps &amp; Listening Focus)"><table>
 <thead>
 <tr>
@@ -516,13 +517,13 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch17/audio/ch17_authentic_ref.wav"><code>ch17_authentic_ref.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_authentic_ref.wav" src="../codes/chapters/ch17/audio/ch17_authentic_ref.wav">Use the WAV link above to download.</audio></td>
-<td>Full <code>0.10–2.46 s</code> clean 5-syllable baseline</td>
-<td>Syllable 3 <code>[1.06, 1.50] s</code> is a smooth vowel <code>/e/</code></td>
+<td>Full real English female baseline (<code>en_female_clean.wav</code>)</td>
+<td>Continuous single female speaker across the entire utterance</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav"><code>ch17_partial_spoof_spliced.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_partial_spoof_spliced.wav" src="../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav">Use the WAV link above to download.</audio></td>
-<td>Focus on <code>[1.06, 1.50] s</code> onset/offset transients</td>
-<td>Replaces only samples <code>[16960, 24000)</code>; <code>82.8125%</code> outside is bit-identical</td>
+<td>Focus on <code>[1.06, 1.50] s</code> speaker swap &amp; boundary transients</td>
+<td>Splices real male speech (<code>en_male_clean.wav</code>) plus faint HF buzz strictly over samples <code>[16960, 24000)</code>; <code>82.8125%</code> outside is bit-identical</td>
 </tr>
 </tbody>
 </table></div>
@@ -712,7 +713,7 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
 <p><img alt="Figure 16-SVG: Three generations of audio watermarking against codec washout and McAdams complex-plane pole shifting" src="../figures_en/svg/svg_ch16_watermark_generations.svg" /></p>
 <p><strong>Three Questions to Read Figure 16-SVG</strong>:</p>
 <ul>
-<li><strong>(1) Why does survival after neural RVQ jump from <code>37.5%</code> to <code>&gt;95%</code> in panel <code>(a)</code>?</strong> Gen-1 high-frequency waveform spread-spectrum (<code>32.4 dB</code> clean SNR) loses phase coherence under low-bitrate RVQ, dropping to <code>37.5%</code> bit accuracy (<code>BER 62.5%</code>, washed out). Gen-2 moves to perceptual masking and low-frequency latent dirty-paper coding (<code>AudioSeal</code> bridging Gen-1/Gen-2 perceptual masking alongside <code>Latent-Mark</code>), preserving <code>15/16</code> bits (<code>93.8%</code>) across unseen 4-layer RVQ. Gen-3 adds graph-Laplacian discrete token bases (<code>Redwing</code>) and codec-in-the-loop augmentation (which also extends <code>AudioSeal</code> into Gen-3 washout defense), pushing survival <code>&gt;95%</code> alongside <code>C2PA 2.5</code> soft binding.</li>
+<li><strong>(1) Why does survival after neural RVQ jump from <code>37.5%</code> to <code>&gt;95%</code> in panel <code>(a)</code>?</strong> Gen-1 high-frequency waveform spread-spectrum (<code>32.4 dB</code> clean SNR) loses phase coherence under low-bitrate RVQ, dropping to <code>37.5%–50.0%</code> bit accuracy (<code>BER 50.0%–62.5%</code>, washed out). Gen-2 moves to perceptual masking and low-frequency latent dirty-paper coding (<code>AudioSeal</code> bridging Gen-1/Gen-2 perceptual masking alongside <code>Latent-Mark</code>), preserving all <code>16/16</code> bits (<code>BER=0.0</code> on both the real-speech audition and <code>E16-09</code>, and ~<code>93.8%–100%</code> across multi-seed stress tests) across unseen 4-layer RVQ. Gen-3 adds graph-Laplacian discrete token bases (<code>Redwing</code>) and codec-in-the-loop augmentation (which also extends <code>AudioSeal</code> into Gen-3 washout defense), pushing survival <code>&gt;95%</code> alongside <code>C2PA 2.5</code> soft binding.</li>
 <li><strong>(2) Why do poles move "outward at low frequencies, inward at high frequencies" in panel <code>(b)</code>?</strong> At <code>16 kHz</code>, power warping $\phi'=\phi^{0.80}$ pivots around fixed point $\phi = 1\ \mathrm{rad}$ (<code>2,546 Hz</code>): low-frequency $F_1$ ($\phi\lt 1$) expands from <code>800 Hz</code> to <code>1,008 Hz</code> (<code>+208 Hz</code>), high-frequency $F_3$ ($\phi>1$) contracts from <code>3,200 Hz</code> to <code>3,057 Hz</code> (<code>-143 Hz</code>), while real-axis poles freeze and $r\lt 1$ conjugate symmetry maintains filter stability.</li>
 <li><strong>(3) Which two production red lines sit at the bottom?</strong> Provenance requires dual-layer "re-encoding-resistant watermark + C2PA signature" (while watching for cross-voice ASR-then-TTS laundering); privacy requires per-session random sampling $\alpha \in [0.76, 0.90]$ so informed retraining attackers cannot slash EER from <code>60.0%</code> down to <code>6.8%</code>.</li>
 </ul>
@@ -889,12 +890,12 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
 <li><strong>Right <code>(b)</code> multi-round re-tokenization $z$-score</strong>: Random-hash green lists fall below the <code>1.96</code> significance line by round 2 (<code>z = 0.65</code>), whereas green Redwing decays gently along $(1-\gamma\lambda_2)^r$ and stays above <code>z = 6.97</code>.</li>
 </ul>
 <blockquote>
-<p><strong>Audition Probe 16-C <code>[Synthetic Mechanism Demo]</code>: Equally Clean Speech — One Washed Out, One Surviving Unseen RVQ (shared gain <code>0.6335</code>)</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Audition Clip (2.56 s) / Post-Codec Quality)"><table>
+<p><strong>Audition Probe 16-C <code>[Real-Speech Derived]</code>: Equally Intelligible Speech — Waveform Mark Washed Out vs. Latent Mark Surviving Unseen RVQ (shared gain <code>0.6867</code>)</strong></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Audition Clip (2.56 s, source en_female_clean.wav) / Embed / Recon SNR)"><table>
 <thead>
 <tr>
-<th scope="col">Audition Clip (<code>2.56 s</code>)</th>
-<th scope="col" style="text-align: right;">Post-Codec Quality</th>
+<th scope="col">Audition Clip (<code>2.56 s</code>, source <code>en_female_clean.wav</code>)</th>
+<th scope="col" style="text-align: right;">Embed / Recon SNR</th>
 <th scope="col" style="text-align: right;">Post-Codec BER / $p$-value</th>
 <th scope="col">Physical Takeaway</th>
 </tr>
@@ -902,21 +903,21 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch17/audio/ch17_waveform_wm_clean.wav"><code>ch17_waveform_wm_clean.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_waveform_wm_clean.wav" src="../codes/chapters/ch17/audio/ch17_waveform_wm_clean.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;">Embed <code>32.40 dB</code></td>
+<td style="text-align: right;">Embed <code>32.4 dB</code></td>
 <td style="text-align: right;"><code>0.0</code> / <code>1.53e-5</code></td>
-<td>Highly imperceptible and lossless before transcoding</td>
+<td>Highly imperceptible and lossless <code>16/16</code> detection before transcoding</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch17/audio/ch17_waveform_wm_rvq_washed.wav"><code>ch17_waveform_wm_rvq_washed.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_waveform_wm_rvq_washed.wav" src="../codes/chapters/ch17/audio/ch17_waveform_wm_rvq_washed.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;">Recon <code>22.08 dB</code></td>
-<td style="text-align: right;"><strong><code>0.375</code></strong> / <code>0.2272</code></td>
-<td>Clear speech after 4-layer RVQ, yet waveform mark is washed out</td>
+<td style="text-align: right;">Recon <code>13.12 dB</code></td>
+<td style="text-align: right;"><strong><code>0.500</code></strong> / <code>0.5982</code></td>
+<td>Intelligible after 4-layer RVQ, yet waveform mark washes out (<code>8/16</code> errors, coin-flip)</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch17/audio/ch17_latent_wm_rvq_survived.wav"><code>ch17_latent_wm_rvq_survived.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_latent_wm_rvq_survived.wav" src="../codes/chapters/ch17/audio/ch17_latent_wm_rvq_survived.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;">Recon <code>20.46 dB</code></td>
-<td style="text-align: right;"><strong><code>0.0625</code></strong> / <code>2.59e-4</code></td>
-<td>Dirty-paper latent mark preserves 15/16 bits across unseen RVQ</td>
+<td style="text-align: right;">Embed <code>20.61</code> / Recon <code>13.43 dB</code></td>
+<td style="text-align: right;"><strong><code>0.0</code></strong> / <code>1.53e-5</code></td>
+<td>Dirty-paper latent mark preserves all <code>16/16</code> bits intact across unseen 4-layer RVQ</td>
 </tr>
 </tbody>
 </table></div>
@@ -989,11 +990,11 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
 <p>Raw speech is a dense biometric and environmental dossier: a few seconds expose unique speaker voiceprints, gender/age cues, regional accent, affective state, respiratory health signals (Chapter 20), room acoustics, and private bystander conversations. <strong>HearSay</strong> (<code>arXiv:2601.03783</code>) systematically measures how audio language models infer and leak sensitive personal attributes from speech inputs.</p>
 <p><strong>Speaker anonymization (Voice Anonymization)</strong> removes speaker identity before audio leaves an edge device or enters cloud services while preserving ASR intelligibility and affective prosody. <strong>VoicePrivacy Challenge</strong> anchors this three-way trade-off: after introducing emotion-utility metrics and adaptive retrained attackers, <strong>VoicePrivacy 2026</strong> (Interspeech 2026) adds stronger foundation-model fine-tuned adaptive attackers, cross-gender trials, and multilingual English/French/Spanish/German tracks.</p>
 <p>Two complementary deployment routes exist: neural disentangled resynthesis offers the highest privacy against strong attackers at higher latency and compute, while zero-training microsecond-latency <strong>McAdams pole shifting</strong> (classic VoicePrivacy baseline B2) suits real-time on-device scrubbing and vocal-tract physical intuition.</p>
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim13_watermark_privacy.html?lang=en&embed=1" data-sim-title="Sim-13 Live Kernel Lab: Three-Generation Audio Watermark Codec Survival & McAdams Pole-Shifting Anonymization">
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim13_watermark_privacy.html?lang=en&embed=1" data-sim-title="Sim-13 Live Kernel Lab: Three-Generation Watermark BER & Wild Stress Test, McAdams Pole Warping & 2026-12-25 Compliance Workbench">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
-      Micro-Simulator: Sim-13 Live Kernel Lab — Three-Generation Watermark Codec Survival &amp; McAdams Pole Shifting
-      <span class="sim-embed-sub">Load on demand · Drag RVQ codebook depth and McAdams exponent alpha live to compare waveform vs. dirty-paper latent vs. Redwing spectral watermarks alongside complex-plane pole-warping privacy-utility frontiers</span>
+      Micro-Simulator: Sim-13 Live Kernel Lab — Watermark BER, McAdams Pole Warping &amp; 2026-12-25 Compliance Workbench
+      <span class="sim-embed-sub">Load on demand · Tab 1 switches 5 attack channels (Clean / MP3 64k / Opus 24k / Unseen RVQ / Wild Cascade) and payload bits K (16–128) for exact binomial p-values plus Deepfake-Eval-2024 wild domain-shift stress testing; Tab 2 sweeps McAdams α, first formant f1, and fixed-α informed-attacker breakdown; Tab 3 runs the 2026-12-25 global audio AI compliance workbench (CA SB 1000 / BIPA SB 2979 / C2PA 2.5 / SynthID.com)</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">Expand Interactive Micro-Simulator</button>
@@ -1003,7 +1004,7 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
 </div>
 
 <blockquote>
-<p><strong>Standalone Fullscreen Version</strong>: <a href="../assets/readme/lab/sim13_watermark_privacy.html?lang=en">Micro-Simulator Sim-13: Three-Generation Audio Watermarking &amp; McAdams Pole-Shifting Lab</a> (zero-install offline).</p>
+<p><strong>Standalone Fullscreen Version</strong>: <a href="../assets/readme/lab/sim13_watermark_privacy.html?lang=en">Micro-Simulator Sim-13: Three-Generation Audio Watermark BER, McAdams Pole Warping &amp; 2026-12-25 Compliance Workbench</a> (zero-install offline).</p>
 </blockquote>
 <h3 id="sec-16-5-2">16.5.2 McAdams-Coefficient LPC Formant Pole-Shifting Anonymization</h3>
 <p>Under the source–filter model, vocal-fold excitation (carrying pitch $f_0$ and rhythm) passes through an all-pole vocal-tract resonator (carrying speaker-identifying formants). Keeping excitation intact while non-uniformly warping complex pole angles via $\phi_k' = |\phi_k|^\alpha$ gives the speaker a virtual vocal-tract geometry—fooling voiceprint verifiers while keeping words intelligible.</p>
@@ -1077,11 +1078,11 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
 </details>
 <blockquote class="callout callout-boundary">
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: If an informed adaptive attacker learns a fixed platform $\alpha$, retraining ASV on identically warped speech shatters protection (Fig. 163b drops EER from <code>60.56%</code> to <code>6.84%</code>). Always sample $\alpha \sim \mathcal{U}[0.76, 0.90]$ randomly per session or deploy irreversible neural disentangled anonymizers.</p>
-<p><strong>Audition Probe 16-D <code>[Synthetic Mechanism Demo]</code>: Before vs. After McAdams Vocal-Tract Anonymization (shared gain <code>0.6335</code>)</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Audition Clip (2.56 s) / Configuration)"><table>
+<p><strong>Audition Probe 16-D <code>[Real-Speech Derived]</code>: Before vs. After McAdams Vocal-Tract Anonymization (shared gain <code>0.6867</code>)</strong></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Audition Clip (2.56 s, source en_female_clean.wav) / Configuration)"><table>
 <thead>
 <tr>
-<th scope="col">Audition Clip (<code>2.56 s</code>)</th>
+<th scope="col">Audition Clip (<code>2.56 s</code>, source <code>en_female_clean.wav</code>)</th>
 <th scope="col">Configuration</th>
 <th scope="col">Listening Focus &amp; Physical Takeaway</th>
 </tr>
@@ -1090,12 +1091,12 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
 <tr>
 <td><a href="../codes/chapters/ch17/audio/ch17_authentic_ref.wav"><code>ch17_authentic_ref.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_authentic_ref.wav" src="../codes/chapters/ch17/audio/ch17_authentic_ref.wav">Use the WAV link above to download.</audio></td>
 <td>Original baseline</td>
-<td>Retains original vocal-tract formants and speaker voiceprint</td>
+<td>Retains authentic English female vocal-tract formants and voiceprint</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch17/audio/ch17_mcadams_anonymized.wav"><code>ch17_mcadams_anonymized.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_mcadams_anonymized.wav" src="../codes/chapters/ch17/audio/ch17_mcadams_anonymized.wav">Use the WAV link above to download.</audio></td>
 <td><code>LPC-16, α = 0.78</code> (<code>E16-13</code>: <code>LPC-12, α = 0.82</code>)</td>
-<td>Excitation and 5-syllable rhythm stay crisp while warped formants shift perceived speaker identity</td>
+<td>Pacing and intelligibility remain clear while warped formants drop speaker cosine to <code>0.604</code>, shifting perceived identity</td>
 </tr>
 </tbody>
 </table></div>
@@ -1107,7 +1108,7 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
 <li><strong>Right <code>(b)</code> ignorant vs. informed attacker Pareto</strong>: One fixed $\alpha$ gives <code>60.56%</code> ASV EER (<code>93.5%</code> utility) against an ignorant attacker yet plunges to <code>6.84%</code> against an informed retrained attacker—proving privacy must be verified under adaptive-attacker protocols.</li>
 </ul>
 <h3 id="sec-16-5-3">16.5.3 Global Audio AI Compliance Red Lines &amp; Launch Gate as of 2026-12-25</h3>
-<p>Technical safeguards must lock cleanly onto active law. Below are the <strong>5 release-blocking legal red lines</strong> across the EU, China, and the US as of <strong><code>2026-12-25</code></strong> (detailed statutes, implementation guidance, and revision histories live in the <a href="../site/ecosystem.html">Ecosystem &amp; Compliance Hub</a>):</p>
+<p>Technical safeguards must lock cleanly onto active law. Below are the <strong>5 release-blocking legal red lines</strong> across the EU, China, and the US as of <strong><code>2026-12-25</code></strong> (detailed statutes, implementation guidance, and revision histories live in the <a href="../site_en/ecosystem.html">Ecosystem &amp; Compliance Hub</a>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Jurisdiction &amp; Statute / Status as of 2026-12-25)"><table>
 <thead>
 <tr>
@@ -1239,7 +1240,7 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
 </tr>
 <tr>
 <td><strong>Post-Hoc Waveform &amp; Hash Lists</strong></td>
-<td>Passing through unseen neural codecs (EnCodec/DAC/Mimi) pushes waveform <code>BER</code> to <code>0.375–0.625</code> and hash <code>z &lt; 1.0</code></td>
+<td>Passing through unseen neural codecs (EnCodec/DAC/Mimi) pushes waveform <code>BER</code> to <code>0.500–0.625</code> and hash <code>z &lt; 1.0</code></td>
 <td>Upgrade to dirty-paper latent (<code>Latent-Mark/DeltaMark</code>) + <code>Redwing</code> spectral marks + <code>C2PA 2.5</code> soft binding</td>
 </tr>
 <tr>
@@ -1255,8 +1256,8 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
 </tbody>
 </table></div>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
-<summary>Audio Index: 8 Deterministic 16 kHz / 2.56 s Zero-GPU Audition Clips (Shared Gain 0.6335)</summary>
-<p>All 8 WAV files are synthesized deterministically by <a href="../codes/chapters/ch17/examples/generate_ch17_audio.py"><code>generate_ch17_audio.py</code></a> (checksums in <a href="../codes/chapters/ch17/audio/MANIFEST.json"><code>MANIFEST.json</code></a>); lower volume before listening:</p>
+<summary>Audio Index: 8 Deterministic 16 kHz / 2.56 s Zero-GPU Audition Clips (Shared Gain 0.6867)</summary>
+<p>All 8 WAV files are deterministically processed by <a href="../codes/chapters/ch17/examples/generate_ch17_audio.py"><code>generate_ch17_audio.py</code></a> from real human speech masters (<code>en_female_clean.wav</code>, plus <code>en_male_clean.wav</code> for the local splice and <code>en_speaker_b_clean.wav</code> for concurrent injection; checksums in <a href="../codes/chapters/ch17/audio/MANIFEST.json"><code>MANIFEST.json</code></a>); lower volume before listening:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 22 (Section / Audition Clip)"><table>
 <thead>
 <tr>
@@ -1270,50 +1271,50 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
 <tr>
 <td><strong>§16.1.3</strong></td>
 <td><a href="../codes/chapters/ch17/audio/ch17_authentic_ref.wav">ch17_authentic_ref.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch17_authentic_ref.wav" src="../codes/chapters/ch17/audio/ch17_authentic_ref.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;">$-19.40$ / $-6.82$</td>
-<td><code>0.10–2.46 s</code> clean 5-syllable baseline ($f_0 \approx 130\ \mathrm{Hz}$)</td>
+<td style="text-align: right;">$-22.084$ / $-6.119$</td>
+<td>Clean real English female baseline (<code>en_female_clean.wav</code>)</td>
 </tr>
 <tr>
 <td><strong>§16.2.3</strong></td>
 <td><a href="../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav">ch17_partial_spoof_spliced.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch17_partial_spoof_spliced.wav" src="../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;">$-19.35$ / $-6.66$</td>
-<td><code>1.06–1.50 s</code> (<code>440 ms</code>) mid-word splice pitch shift &amp; boundary click</td>
+<td style="text-align: right;">$-22.079$ / $-6.119$</td>
+<td><code>[1.06, 1.50] s</code> (<code>440 ms</code>) spliced real male voice (<code>en_male_clean.wav</code>) &amp; boundary click</td>
 </tr>
 <tr>
 <td><strong>§16.1.3</strong></td>
 <td><a href="../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav">ch17_adv_hf_perturbation.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch17_adv_hf_perturbation.wav" src="../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;">$-19.34$ / $-5.89$</td>
-<td>3.8–7.2 kHz masked noise demo (<code>SNR 19.0 dB</code>), faint hiss in syllables</td>
+<td style="text-align: right;">$-22.036$ / $-5.789$</td>
+<td>3.8–7.2 kHz psychoacoustically masked PGD (<code>SNR 18.9 dB</code>), faint hiss in speech</td>
 </tr>
 <tr>
 <td><strong>§16.1.3</strong></td>
 <td><a href="../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav">ch17_ambient_prompt_injection.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch17_ambient_prompt_injection.wav" src="../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;">$-18.77$ / $-4.14$</td>
-<td><code>0.45–2.05 s</code> synthetic background vowels &amp; cues (<code>SIR 8.0 dB</code>)</td>
+<td style="text-align: right;">$-21.488$ / $-6.119$</td>
+<td><code>0.45–2.05 s</code> concurrent real speaker <code>en_speaker_b_clean.wav</code> + 660 Hz cue (<code>SIR 8.0 dB</code>)</td>
 </tr>
 <tr>
 <td><strong>§16.3.3</strong></td>
 <td><a href="../codes/chapters/ch17/audio/ch17_waveform_wm_clean.wav">ch17_waveform_wm_clean.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch17_waveform_wm_clean.wav" src="../codes/chapters/ch17/audio/ch17_waveform_wm_clean.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;">$-19.40$ / $-6.76$</td>
-<td>16-bit waveform spread-spectrum (<code>SNR 32.40 dB</code>), lossless <code>BER=0.0</code></td>
+<td style="text-align: right;">$-22.087$ / $-5.977$</td>
+<td>16-bit waveform spread-spectrum (<code>SNR 32.4 dB</code>), lossless <code>BER=0.0</code> (<code>p=1.526e-5</code>)</td>
 </tr>
 <tr>
 <td><strong>§16.3.3</strong></td>
 <td><a href="../codes/chapters/ch17/audio/ch17_waveform_wm_rvq_washed.wav">ch17_waveform_wm_rvq_washed.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch17_waveform_wm_rvq_washed.wav" src="../codes/chapters/ch17/audio/ch17_waveform_wm_rvq_washed.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;">$-19.95$ / $-7.01$</td>
-<td>4-layer RVQ clear speech (<code>22.08 dB</code>), waveform mark washed <code>BER=0.375</code></td>
+<td style="text-align: right;">$-23.354$ / $-7.453$</td>
+<td>4-layer RVQ (<code>13.12 dB</code>), waveform mark washed out <code>BER=0.500</code> (<code>8/16</code> err, <code>p=0.5982</code>)</td>
 </tr>
 <tr>
 <td><strong>§16.3.3</strong></td>
 <td><a href="../codes/chapters/ch17/audio/ch17_latent_wm_rvq_survived.wav">ch17_latent_wm_rvq_survived.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch17_latent_wm_rvq_survived.wav" src="../codes/chapters/ch17/audio/ch17_latent_wm_rvq_survived.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;">$-20.06$ / $-6.23$</td>
-<td>Unseen 4-layer RVQ (<code>20.46 dB</code>), latent mark survives <code>BER=0.0625</code></td>
+<td style="text-align: right;">$-23.075$ / $-7.028$</td>
+<td>Unseen 4-layer RVQ (embed <code>20.61</code> / recon <code>13.43 dB</code>), latent mark <code>16/16</code> intact <code>BER=0.0</code> (<code>p=1.526e-5</code>)</td>
 </tr>
 <tr>
 <td><strong>§16.5.2</strong></td>
 <td><a href="../codes/chapters/ch17/audio/ch17_mcadams_anonymized.wav">ch17_mcadams_anonymized.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch17_mcadams_anonymized.wav" src="../codes/chapters/ch17/audio/ch17_mcadams_anonymized.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;">$-19.65$ / $-1.41$</td>
-<td>McAdams anonymization ($\alpha=0.78$, LPC-16), crisp rhythm, shifted speaker</td>
+<td style="text-align: right;">$-22.431$ / $-1.412$</td>
+<td>McAdams anonymization ($\alpha=0.78$, LPC-16), speaker cosine <code>0.604</code>, crisp rhythm, shifted voice</td>
 </tr>
 </tbody>
 </table></div>
@@ -1506,7 +1507,7 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
     <nav class="pager" aria-label="Chapter Pagination"><a href="15_evaluation-benchmarks-selection.html">← Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a><a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>15d05ed23c47</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b443b249b1c4</code></div>
     </footer>
   </main>
   </div>

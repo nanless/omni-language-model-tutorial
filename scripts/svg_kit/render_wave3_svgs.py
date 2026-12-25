@@ -96,7 +96,7 @@ def build_ch11_data_funnel() -> tuple[str, SvgCanvas]:
     # Verify exact multiplicative ratios
     assert round(1_000_000 * 0.76 * 0.75 * 0.65 * 0.77 * 0.80) == 228_228
 
-    top_h = 286.0
+    top_h = 294.0
     bot_h = 288.0
     footer_lines = wrap_text(footer, avail_w - 28, font_size=11.0)
     footer_h = max(36.0, len(footer_lines) * 16.5 + 16.0)
@@ -588,7 +588,7 @@ def build_ch13_grpo_diffro() -> tuple[str, SvgCanvas]:
     pad_x = 22.0
     avail_w = width - 2 * pad_x
 
-    title = "音频在线强化学习三核心闭环：GRPO 组相对优势、概率比裁剪窗与 DiffRO 直通梯度（Ch13 §13.1–§13.2）"
+    title = "音频在线强化学习三核心机制：GRPO 组相对优势、概率比裁剪窗与 DiffRO 直通梯度（Ch13 §13.1–§13.2）"
     subtitle = "三面板打通零 Critic 组内相对优势（G=4）、1 ± ε 信任域裁剪安全窗，以及绕开离散采样不可微障碍的 Gumbel-ST 旁路与连续流路线"
     footer = (
         "路线分工：黑盒不可微指标（WER/tIoU/规则校验）走 GRPO 组采样 + 1±ε 裁剪（配合 DAPO 放宽上界或 SAPO 软门控防死区）；"
@@ -636,7 +636,7 @@ def build_ch13_grpo_diffro() -> tuple[str, SvgCanvas]:
         xx = xa(tk)
         is_zero = abs(tk) < 1e-6
         c.line(xx, y_g0, xx, y_g1, stroke=PALETTE["ink_2"] if is_zero else PALETTE["grid"], stroke_width=1.3 if is_zero else 0.9)
-        c.text(xx, y_g1 + 13, f"{tk:+.1f}" if tk != 0 else "0", size=8.4, fill=PALETTE["ink_3"], anchor="middle", mono=True)
+        c.text(xx, y_g1 + 11, f"{tk:+.1f}" if tk != 0 else "0", size=8.4, fill=PALETTE["ink_3"], anchor="middle", mono=True)
 
     # Ch13 §13.1.3 exact values: r=[1.0, 0.8, 0.6, 0.0], mean=0.60, std=sqrt(0.14)=0.374166
     mu_r = 0.60
@@ -667,7 +667,7 @@ def build_ch13_grpo_diffro() -> tuple[str, SvgCanvas]:
             c.rect(xa(adv), cy_r - 10, bw, 20, fill=tok["soft"], stroke=tok["fg"], stroke_width=1.3, rx=3)
             c.text(xa(adv) + bw / 2.0, cy_r, f"{adv:+.2f}", size=8.8, fill=tok["dark"], weight=700, anchor="middle", mono=True)
 
-    c.text((ax_l + ax_r) / 2.0, y_g1 + 26, "组内标准化相对优势 A_j（严格零和 Σ A_j = 0）", size=8.6, fill=PALETTE["ink_3"], anchor="middle")
+    c.text((ax_l + ax_r) / 2.0, y_g1 + 23, "组内标准化相对优势 A_j（严格零和 Σ A_j = 0）", size=8.6, fill=PALETTE["ink_3"], anchor="middle")
 
     # Takeaways for Panel (a)
     b_a = [
@@ -720,7 +720,7 @@ def build_ch13_grpo_diffro() -> tuple[str, SvgCanvas]:
         c.text(gx0 - 6, yy, f"{yv:+.1f}" if yv != 0 else "0", size=8.2, fill=PALETTE["ink_3"], anchor="end", mono=True)
     for xv in [0.4, 0.8, 1.0, 1.2, 1.6]:
         xx = xr(xv)
-        c.text(xx, gy_bot + 13, f"{xv:.1f}", size=8.4, fill=SEMANTIC["indigo"]["dark"] if xv in (0.8, 1.2) else PALETTE["ink_3"], weight=700 if xv in (0.8, 1.2) else 400, anchor="middle", mono=True)
+        c.text(xx, gy_bot + 11, f"{xv:.1f}", size=8.4, fill=SEMANTIC["indigo"]["dark"] if xv in (0.8, 1.2) else PALETTE["ink_3"], weight=700 if xv in (0.8, 1.2) else 400, anchor="middle", mono=True)
 
     # Curve 1: A = +1 -> min(rho, clip(rho, 0.8, 1.2))
     rhos = [rho_min + i * (rho_max - rho_min) / 60.0 for i in range(61)]
@@ -744,7 +744,7 @@ def build_ch13_grpo_diffro() -> tuple[str, SvgCanvas]:
 
     c.line(gx0, gy_top - 2, gx0, gy_bot, stroke=PALETTE["ink_2"], stroke_width=1.1)
     c.line(gx0, gy_bot, gx1 + 4, gy_bot, stroke=PALETTE["ink_2"], stroke_width=1.1, arrow_end="ink")
-    c.text((gx0 + gx1) / 2.0, gy_bot + 26, "重要性比率 ρ = π_θ / π_old（1−ε = 0.8, 1+ε = 1.2）", size=8.6, fill=PALETTE["ink_3"], anchor="middle")
+    c.text((gx0 + gx1) / 2.0, gy_bot + 23, "重要性比率 ρ = π_θ / π_old（1−ε = 0.8, 1+ε = 1.2）", size=8.6, fill=PALETTE["ink_3"], anchor="middle")
 
     b_b = [
         "硬截断保护：正优势在 ρ > 1.20 处锁平、负优势在 ρ < 0.80 处锁平，截断极端离策略梯度。",
@@ -964,7 +964,7 @@ def build_ch14_chunk_snake_cliff() -> tuple[str, SvgCanvas]:
     bot_y = y_cur + top_h + 16.0
     bx0, by0, bw0, bh0 = c.card(
         pad_x, bot_y, avail_w, bot_h,
-        header="(b) BigVGAN Snake 激活 f(x) = x + (1/a)·sin²(ax) 量化噪声高频放大悬崖与异构位宽红线",
+        header="(b) BigVGAN Snake 激活 f(x) = x + (1/α)·sin²(αx) 量化噪声高频放大悬崖与异构位宽红线",
         color="red", fill=PALETTE["surface"], header_h=30.0, header_size=11.8,
     )
 
@@ -1026,7 +1026,7 @@ def build_ch14_chunk_snake_cliff() -> tuple[str, SvgCanvas]:
     # Legend pills inside upper-left and lower-right clean zones
     c.rect(sx0 + 8, sy_top + 2, 232, 42, fill=PALETTE["surface"], stroke=PALETTE["line"], stroke_width=0.9, rx=4, opacity=0.94)
     c.line(sx0 + 16, sy_top + 14, sx0 + 36, sy_top + 14, stroke=SEMANTIC["teal"]["fg"], stroke_width=2.3)
-    c.text(sx0 + 42, sy_top + 14, "Snake(x), a=5", size=8.6, fill=SEMANTIC["teal"]["dark"], weight=700, mono=True)
+    c.text(sx0 + 42, sy_top + 14, "Snake(x), α=5", size=8.6, fill=SEMANTIC["teal"]["dark"], weight=700, mono=True)
     c.line(sx0 + 132, sy_top + 14, sx0 + 152, sy_top + 14, stroke=SEMANTIC["amber"]["fg"], stroke_width=1.8, dash="4,2")
     c.text(sx0 + 158, sy_top + 14, "导数 1+sin(10x)", size=8.4, fill=SEMANTIC["amber"]["dark"], weight=700)
     c.line(sx0 + 16, sy_top + 32, sx0 + 36, sy_top + 32, stroke=SEMANTIC["red"]["fg"], stroke_width=2.1)
@@ -1034,8 +1034,8 @@ def build_ch14_chunk_snake_cliff() -> tuple[str, SvgCanvas]:
 
     # Callout box for phase shift math in lower-right
     c.rect(sx1 - 194, sy_bot - 44, 188, 38, fill=SEMANTIC["red"]["tint"], stroke=SEMANTIC["red"]["border"], stroke_width=1.0, rx=4)
-    c.text(sx1 - 186, sy_bot - 31, "2a·δx = 0.50 rad (≈28.6° 相偏)", size=8.6, fill=SEMANTIC["red"]["dark"], weight=700, mono=True)
-    c.text(sx1 - 186, sy_bot - 15, "二阶导 2a·cos(2ax) 随 a 线性暴涨", size=8.4, fill=PALETTE["ink_2"])
+    c.text(sx1 - 186, sy_bot - 31, "2α·δx = 0.50 rad (≈28.6° 相偏)", size=8.6, fill=SEMANTIC["red"]["dark"], weight=700, mono=True)
+    c.text(sx1 - 186, sy_bot - 15, "二阶导 2α·cos(2αx) 随 α 线性暴涨", size=8.4, fill=PALETTE["ink_2"])
 
     c.line(sx0, sy_top - 4, sx0, sy_bot, stroke=PALETTE["ink_2"], stroke_width=1.2)
     c.line(sx0, sy_bot, sx1 + 4, sy_bot, stroke=PALETTE["ink_2"], stroke_width=1.2, arrow_end="ink")
@@ -1062,7 +1062,7 @@ def build_ch14_chunk_snake_cliff() -> tuple[str, SvgCanvas]:
         (
             "③ 声码器 / Codec 解码端（仅占 1%–6%）",
             "必须守住 FP16 红线!",
-            "Snake 高频放大 + 转置卷积棋盘混叠；全 INT4 令 SI-SDR 38.6→10.1 dB、PESQ −0.67。",
+            "Snake 高频放大 + 转置卷积棋盘混叠；全 INT4 令 SI-SDR 34.7→7.4 dB、PESQ −0.67。",
             "red",
         ),
     ]
@@ -1357,10 +1357,10 @@ def build_ch16_watermark_generations() -> tuple[str, SvgCanvas]:
             "传统扩频 / 早期后置波形水印",
             [
                 "机制：在高频掩蔽带叠加伪随机载波，无转码时 SNR 32.4 dB、BER 0%。",
-                "弱点：低码率神经 RVQ 重合成抹平高频相位，BER 飙至 62.5%（近似随机猜）。",
+                "弱点：低码率神经 RVQ 重合成抹平高频相位，BER 飙至 50.0%（等同随机猜）。",
             ],
-            0.375,  # 1 - 0.625 bit survival (near chance)
-            "37.5% (等同洗白 ✗)",
+            0.50,  # 1 - 0.500 bit survival (random chance)
+            "50.0% (等同洗白 ✗)",
             "red",
         ),
         (
@@ -1368,10 +1368,10 @@ def build_ch16_watermark_generations() -> tuple[str, SvgCanvas]:
             "Latent-Mark 脏纸 · 含 AudioSeal 掩蔽衔接",
             [
                 "机制：在 Codec 低频潜流形做 Costa 脏纸嵌入抵消宿主干扰，并衔接 AudioSeal 感知掩蔽实现精细定位。",
-                "实测：经未见 4 层 RVQ 重编码后 15/16 比特存活（BER 6.25%），但极低码率仍衰减。",
+                "实测：经未见 4 层 RVQ 重编码后 16/16 比特全存（BER 0.0%），但极低码率仍衰减。",
             ],
-            0.9375,  # 15/16 = 93.75% in E16-09
-            "93.8% (15/16 存活)",
+            1.00,  # 16/16 = 100% in real speech ch17 audio manifest
+            "100% (16/16 全存)",
             "amber",
         ),
         (
@@ -1515,8 +1515,8 @@ def build_ch16_watermark_generations() -> tuple[str, SvgCanvas]:
     c.line(n3x + 5, n3y, an_x - 2, f3_y + 22, stroke=SEMANTIC["amber"]["fg"], stroke_width=1.1, dash="3,2")
 
     # Legend at bottom-right of z-plane box
-    c.text(an_x + 4, by0 + bh0 - 28, "× = 原始 LPC 复极点   ● = 弯曲后极点", size=8.6, fill=PALETTE["ink_2"], weight=600)
-    c.text(an_x + 4, by0 + bh0 - 14, "保持 r < 1 且共轭对称 → 滤波器严格稳定", size=8.4, fill=PALETTE["ink_3"])
+    c.text(an_x + 4, by0 + bh0 - 31, "× = 原始 LPC 复极点   ● = 弯曲后极点", size=8.6, fill=PALETTE["ink_2"], weight=600)
+    c.text(an_x + 4, by0 + bh0 - 17, "保持 r < 1 且共轭对称 → 滤波器严格稳定", size=8.4, fill=PALETTE["ink_3"])
 
     # Right summary card: Why McAdams alters timbre while preserving intelligibility
     c.rect(right_x_b, by0 + 2, right_w_b, bh0 - 10, fill=PALETTE["panel"], stroke=PALETTE["line_strong"], stroke_width=1.0, rx=6)
@@ -1525,7 +1525,7 @@ def build_ch16_watermark_generations() -> tuple[str, SvgCanvas]:
 
     mc_items = [
         ("① 改写声道共振峰比（隐匿声纹）", "以 φ = 1 rad 为枢纽，低于 2.55 kHz 上移、高于 2.55 kHz 下收；非均匀弯曲破坏声纹特征，较线性变调更难抵消。", "indigo"),
-        ("② 保留声带激励残差（保住可懂度）", "分析滤波器抽出原始残差 E(z) 再经弯曲声道 1/A~(z) 合成，音节节奏与语调完好；α=0.82 时可懂度保 93.7%、无知 ASV EER 达 60.0%。", "green"),
+        ("② 保留声带激励残差（保住可懂度）", "分析滤波器抽出原始残差 E(z) 再经弯曲声道 1/Ã(z) 合成，音节节奏与语调完好；α=0.82 时可懂度保 93.7%、无知 ASV EER 达 60.0%。", "green"),
         ("③ 知情攻击者红线（必须随机化 α）", "若全站写死固定 α，攻击者用相同 α 重训声纹模型即可把 EER 击穿回 6.8%；上线须每会话随机采样 α ∈ [0.76, 0.90]。", "red"),
     ]
     my_c = by0 + 42.0

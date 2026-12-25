@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="15d05ed23c47">
+<meta name="tutorial-source-digest" content="b443b249b1c4">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -166,7 +167,7 @@ window.MathJax = {
 <p>Step into a recording studio and three tasks beyond speech immediately stand out: synthesizing broadband environmental sound effects from a sentence like <em>"a glass shatters on tile during a heavy rainstorm"</em>; turning lyrics and style prompts into a four-minute full stereo song with tight verse–chorus structure and locked vocal–instrumental timing; or scoring silent video with millisecond-accurate Foley—and surgically isolating a single instrument from a dense mix using text, a video mask, or timestamp spans.</p>
 <p>Chapters 5–7 covered speech synthesis, multi-stream omni backbones, and audio reasoning. Closing Part II, this chapter traces one unifying architecture—a continuous audio Variational Autoencoder (VAE) paired with a zero-initialized Adaptive Layer Norm (<code>AdaLN-Zero</code>) Diffusion Transformer (DiT) and Optimal-Transport Conditional Flow Matching (OT-CFM)—scaling seamlessly from 10-second sound effects to multi-minute songs, native joint audio-visual diffusion, and dual-stem mix-consistent separation.</p>
 <blockquote>
-<p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter belongs to <strong>Gate 2b</strong>, assuming <a href="00_math-foundations.html">Chapter 0</a> (STFT/Mel, RoPE), <a href="03_neural-codecs-tokenizers.html">Chapter 3</a> (continuous VAEs and neural codecs), and <a href="05_tts-speech-generation.html#sec-5-2">Chapter 5 §5.2</a> (OT-CFM straight flows, Euler/Midpoint integration, and CFG). Read §8.1–§8.4 and the 5 core exercises on a first pass, saving answer drawers and extended exercises for a second pass. All 16 pure-NumPy zero-GPU scripts live in <a href="../codes/chapters/ch08/chapter08_experiments.py"><code>chapter08_experiments.py</code></a>; the full 268-repo catalog, matched leaderboards, and four-layer licenses reside in <a href="../site/ecosystem.html"><code>ecosystem.html</code></a>, <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>, and <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>.</p>
+<p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter belongs to <strong>Gate 2b</strong>, assuming <a href="00_math-foundations.html">Chapter 0</a> (STFT/Mel, RoPE), <a href="03_neural-codecs-tokenizers.html">Chapter 3</a> (continuous VAEs and neural codecs), and <a href="05_tts-speech-generation.html#sec-5-2">Chapter 5 §5.2</a> (OT-CFM straight flows, Euler/Midpoint integration, and CFG). Read §8.1–§8.4 and the 5 core exercises on a first pass, saving answer drawers and extended exercises for a second pass. All 16 pure-NumPy zero-GPU scripts live in <a href="../codes/chapters/ch08/chapter08_experiments.py"><code>chapter08_experiments.py</code></a>; the full 268-repo catalog, matched leaderboards, and four-layer licenses reside in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a>, <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>, and <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>.</p>
 <p><strong>Minimal Operational Metrics Box #3 (Music, SFX, AV Generation &amp; Separation Core Metrics)</strong>: Five metrics anchor this chapter; full definitions and the four audio evaluation red lines live in <a href="15_evaluation-benchmarks-selection.html">Chapter 15</a> and <a href="23_appendix-advanced-math.html#sec-23-3">Appendix C §23.3</a>.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Metric / Direction)"><table>
 <thead>
@@ -489,7 +490,7 @@ window.MathJax = {
 <p><strong>Offline Direct Link</strong>: <a href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">Browser Lab 3: Flow-Matching ODE &amp; High-CFG Overshoot Interactive Demo</a>.</p>
 </blockquote>
 <h3 id="sec-8-1-4">8.1.4 Representative T2A SFX Landscape &amp; Failure Boundary</h3>
-<p>From 2022 to 2026, SFX generation advanced across three waves: discrete AR/masked tokens (AudioGen, MAGNeT) → Mel 2D U-Net latent diffusion (AudioLDM, Tango) → continuous VAE + 1D DiT flow matching and CoT planning. Five architectural anchors follow (complete lineage, preference tuning, and licenses in <a href="../site/ecosystem.html"><code>ecosystem.html</code></a>, <a href="12_multimodal-sft-and-preference.html">Chapter 12</a>, and <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>):</p>
+<p>From 2022 to 2026, SFX generation advanced across three waves: discrete AR/masked tokens (AudioGen, MAGNeT) → Mel 2D U-Net latent diffusion (AudioLDM, Tango) → continuous VAE + 1D DiT flow matching and CoT planning. Five architectural anchors follow (complete lineage, preference tuning, and licenses in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a>, <a href="12_multimodal-sft-and-preference.html">Chapter 12</a>, and <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Representative System / Architecture &amp; Scale)"><table>
 <thead>
 <tr>
@@ -527,7 +528,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Ecosystem Errata Note</strong>: <code>Meta AudioBox</code> (<code>arXiv:2312.15821</code>) released only its reference-free aesthetic scorer <strong>Audiobox-Aesthetics</strong> (<code>arXiv:2502.05139</code>), not its closed audio generation weights; other SFX models (AudioGen, Make-An-Audio, GenAu, EzAudio, AudioX, Audio-Omni) live in <a href="../site/ecosystem.html"><code>ecosystem.html</code></a>.</p>
+<p><strong>Ecosystem Errata Note</strong>: <code>Meta AudioBox</code> (<code>arXiv:2312.15821</code>) released only its reference-free aesthetic scorer <strong>Audiobox-Aesthetics</strong> (<code>arXiv:2502.05139</code>), not its closed audio generation weights; other SFX models (AudioGen, Make-An-Audio, GenAu, EzAudio, AudioX, Audio-Omni) live in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a>.</p>
 <p><strong>§8.1 Failure Boundary</strong>: A globally text-conditioned single DiT still drops, miscounts, or swaps events when prompted with &gt;3 precisely overlapping sounds; pushing $w_{\mathrm{cfg}}>7$ or Dual-CFG $w_1+w_2>9$ drives latents into metallic clipping, requiring explicit timestamps or CoT scripts.</p>
 </blockquote>
 <hr />
@@ -596,7 +597,7 @@ window.MathJax = {
   -&gt; (3) Chunked 1D DiT runs OT-CFM on a 12.5 Hz latent grid (supporting Eq. 8-4 DAW inpainting)
   -&gt; (4) 48 kHz stereo VAE decodes waveform -&gt; stem balance, -14 LUFS loudness &amp; mono-bass mastering
 </code></pre>
-<p>Five active full-song flagships as of <strong><code>2026-12-25</code></strong> follow, evaluated via <code>Meta Audiobox-Aesthetics</code> Production Quality <code>PQ</code> (1–10), <code>SongEval</code> (1–5), and lyric <code>PER</code> (full matrices including <code>MusicLM / MusicGen / JASCO / HeartMuLa / LeVo 2 / SongGen / StepAudio 3 Music</code> live in <a href="../site/ecosystem.html"><code>ecosystem.html</code></a> and <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>):</p>
+<p>Five active full-song flagships as of <strong><code>2026-12-25</code></strong> follow, evaluated via <code>Meta Audiobox-Aesthetics</code> Production Quality <code>PQ</code> (1–10), <code>SongEval</code> (1–5), and lyric <code>PER</code> (full matrices including <code>MusicLM / MusicGen / JASCO / HeartMuLa / LeVo 2 / SongGen / StepAudio 3 Music</code> live in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a> and <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Representative System / Architecture &amp; Scale)"><table>
 <thead>
 <tr>
@@ -634,7 +635,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Sunset &amp; Compliance Alert</strong>: Google <code>lyria-realtime-exp</code> shut down permanently on <code>2026-12-15</code> upon <code>Lyria 4</code>'s launch; <code>SongBloom</code> was removed after upstream breakage and a mid-stream license shift from Apache-2.0 to MIT-NC. Full sunset logs live in <a href="../site/ecosystem.html"><code>ecosystem.html</code></a> and <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>.</p>
+<p><strong>Sunset &amp; Compliance Alert</strong>: Google <code>lyria-realtime-exp</code> shut down permanently on <code>2026-12-15</code> upon <code>Lyria 4</code>'s launch; <code>SongBloom</code> was removed after upstream breakage and a mid-stream license shift from Apache-2.0 to MIT-NC. Full sunset logs live in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a> and <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>.</p>
 </blockquote>
 <p><strong>Three Post-Generation Mastering Passes</strong>: Release-ready stereo output still benefits from three light steps: (1) <strong>Stem balancing &amp; local repainting</strong>—split vocals, drums, bass, and harmony natively or via §8.4 SAM Audio to clean <code>200–500 Hz</code> mud with EQ and patch flawed bars via <a class="eq-ref" href="#eq-8-4">Eq. (8-4)</a>; (2) <strong>Loudness &amp; true-peak headroom</strong>—target <code>~-14 LUFS</code> integrated loudness and <code>-1.0 dBTP</code> ceiling (post-limiters cannot rescue transients already hard-clipped by excessive CFG); (3) <strong>Sub-bass mono summing</strong>—collapse stereo VAE energy below <code>120 Hz</code> to mono (<code>Mono Bass</code>) so phase cancellation never empties the low end on phone speakers.</p>
 <blockquote>
@@ -767,16 +768,16 @@ window.MathJax = {
 <p><img alt="Figure 8-SVG: Cross-Frame-Rate Audio-Visual Scaled-RoPE Phase Locking &amp; ITU-R Asymmetric Sync Window" src="../figures_en/svg/svg_ch08_scaled_rope_av.svg" /></p>
 <p><strong>Three Questions to Read Figure 8-SVG</strong>:</p>
 <ol>
-<li><strong>What does top panel <code>(a)</code> contrast?</strong> Comparing unscaled vs. scaled RoPE: discrete video (<code>24/25 FPS</code>) and audio (<code>25/43.07 Hz</code>) indices advance at different speeds, whereas multiplying audio frequencies by $r_v/r_a$ aligns their rotary phase identically at every physical second $t_{\mathrm{sec}}$.</li>
+<li><strong>What does top panel <code>(a)</code> illustrate?</strong> Using <code>24 fps</code> video (<code>41.7 ms</code>/frame) and <code>12.5 Hz</code> audio (<code>80.0 ms</code>/frame), scaling audio rotary frequencies by $24/12.5 = 1.92$ ($\theta_a = 1.92\,\theta_v$) locks <code>v6↔a3 (≈0.25 s)</code>, <code>v12↔a6 (≈0.50 s)</code>, and <code>v19↔a10 (≈0.80 s)</code> onto the exact same physical timestamps, eliminating cross-modal phase drift (see <code>E08-11</code> for the <code>25 Hz</code> vs. <code>43.07 Hz</code> numerical comparison).</li>
 <li><strong>How does bottom panel <code>(b)</code> connect to <code>(a)</code>?</strong> Scaled-RoPE is the <strong>internal geometric mechanism</strong> pinning clocks together; ITU-R BT.1359 (<code>[-125, +45] ms</code>) and EBU R37 (<code>[-60, +40] ms</code>) are the <strong>external perceptual acceptance judge</strong> ensuring outputs never breach the <code>+45 ms</code> early-audio cliff.</li>
 <li><strong>What engineering takeaway does this prove?</strong> Cross-modal sync comes from unified physical time coordinates plus signed window audits—not raw data scale alone (also inspect 3D grids in <a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2</a>).</li>
 </ol>
 <figure id="fig-43" class="book-figure"><a class="figure-original" href="../figures_en/fig43_ch08_av_sync_offset_curve.png" title="Open full-size figure"><img loading="lazy" alt="Figure 43: ITU-R BT.1359 &amp; EBU R37 Asymmetric Sync Windows and Cross-Modal Onset Cross-Correlation Curves (Mechanism Simulation)" src="../figures_en/fig43_ch08_av_sync_offset_curve.png" /></a><figcaption>Figure 43: ITU-R BT.1359 &amp; EBU R37 Asymmetric Sync Windows and Cross-Modal Onset Cross-Correlation Curves (Mechanism Simulation)</figcaption></figure>
-<p><strong>Three Steps to Read <a class="fig-ref" href="#fig-43">Figure 43</a> &amp; Audio Demo</strong>: (1) Panel <code>(a)</code> shades <code>ITU-R BT.1359</code> and <code>EBU R37</code> safe bands: shared-clock joint generation (green dashed) stays well inside, while unaligned post-dubbing (orange) spills out. (2) Panel <code>(b)</code> peaks at <code>0 ms</code> when locked and shifts to <code>-120 ms</code> (brushing the <code>-125 ms</code> cliff) when delayed <code>120 ms</code>. (3) Listen to the two shared-gain WAVs from <a href="../codes/chapters/ch08/examples/generate_ch08_audio.py"><code>generate_ch08_audio.py</code></a> (embedded <code>2.6 kHz</code> visual beat ticks; lower volume first):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Audio File (2.56 s, 16 kHz, Shared Gain 0.5307) / RMS / Peak (dBFS))"><table>
+<p><strong>Three Steps to Read <a class="fig-ref" href="#fig-43">Figure 43</a> &amp; Audio Demo</strong>: (1) Panel <code>(a)</code> shades <code>ITU-R BT.1359</code> and <code>EBU R37</code> safe bands: shared-clock joint generation (green dashed) stays well inside, while unaligned post-dubbing (orange) spills out. (2) Panel <code>(b)</code> peaks at <code>0 ms</code> when locked and shifts to <code>-120 ms</code> (brushing the <code>-125 ms</code> cliff) when delayed <code>120 ms</code>. (3) Listen to the two shared-gain WAVs from <a href="../codes/chapters/ch08/examples/generate_ch08_audio.py"><code>generate_ch08_audio.py</code></a> built from real CC0 African ceramic hand-drum impacts plus <code>2.6 kHz</code> visual beat ticks (lower volume first):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Audio File (2.56 s, 16 kHz, Shared Gain 0.8722) / RMS / Peak (dBFS))"><table>
 <thead>
 <tr>
-<th scope="col">Audio File (2.56 s, 16 kHz, Shared Gain <code>0.5307</code>)</th>
+<th scope="col">Audio File (2.56 s, 16 kHz, Shared Gain <code>0.8722</code>)</th>
 <th scope="col">RMS / Peak (dBFS)</th>
 <th scope="col">Signed $\Delta_{\mathrm{AV}}$</th>
 <th scope="col">Listening Cue (Beats at <code>0.40 / 1.00 / 1.60 / 2.20 s</code>)</th>
@@ -785,20 +786,20 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch08/audio/ch08_av_in_sync.wav"><code>ch08_av_in_sync.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch08_av_in_sync.wav" src="../codes/chapters/ch08/audio/ch08_av_in_sync.wav">Use the WAV link above to download.</audio></td>
-<td>$-28.48$ / $-1.41$</td>
-<td><strong><code>-0.02 ms</code></strong></td>
-<td><code>2.6 kHz</code> tick locks tightly onto woodblock strike as 4 crisp hits</td>
+<td>$-23.81$ / $-1.41$</td>
+<td><strong><code>-0.23 ms</code></strong></td>
+<td><code>2.6 kHz</code> tick locks tightly onto real hand-drum impact as 4 crisp hits</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch08/audio/ch08_av_desync_120ms.wav"><code>ch08_av_desync_120ms.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch08_av_desync_120ms.wav" src="../codes/chapters/ch08/audio/ch08_av_desync_120ms.wav">Use the WAV link above to download.</audio></td>
-<td>$-28.36$ / $-3.75$</td>
-<td><strong><code>-120.05 ms</code></strong></td>
-<td>Woodblock lags at <code>0.52 / 1.12 / 1.72 / 2.32 s</code>, producing clear double-hit drag</td>
+<td>$-23.83$ / $-3.35$</td>
+<td><strong><code>-120.31 ms</code></strong></td>
+<td>Hand-drum impact lags at <code>0.52 / 1.12 / 1.72 / 2.32 s</code>, producing clear double-hit drag</td>
 </tr>
 </tbody>
 </table></div>
 <h3 id="sec-8-3-2">8.3.2 Synchronized V2A Foley Representative Matrix</h3>
-<p>Video Foley evolved from frozen T2A adapters (V2A-Mapper, FoleyCrafter, MultiFoley) to joint multimodal flow matching, CoT planning, and motion-tracked stereo. Frame-level sounding/silence controls such as <a href="https://arxiv.org/html/2612.17710v1">StemCue</a> add fine-grained voiceover editing, while AudioX, Kling-Foley, and <code>Kling-Audio-Eval</code> reside in <a href="../site/ecosystem.html"><code>ecosystem.html</code></a>:</p>
+<p>Video Foley evolved from frozen T2A adapters (V2A-Mapper, FoleyCrafter, MultiFoley) to joint multimodal flow matching, CoT planning, and motion-tracked stereo. Frame-level sounding/silence controls such as <a href="https://arxiv.org/html/2612.17710v1">StemCue</a> add fine-grained voiceover editing, while AudioX, Kling-Foley, and <code>Kling-Audio-Eval</code> reside in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a>:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (V2A Foley Representative / Core Sync &amp; Generation Mechanism)"><table>
 <thead>
 <tr>
@@ -876,7 +877,7 @@ window.MathJax = {
 <figure id="fig-114" class="book-figure"><a class="figure-original" href="../figures_en/fig114_concept_joint_av_ltx2.png" title="Open full-size figure"><img loading="lazy" alt="Figure 114: Native Joint Audio-Visual Generation (JAVG): Heterogeneous Latents, Dual-Stream Phase-Locked DiT (ITU-R BT.1359) &amp; Offline vs. Streaming Decoding" src="../figures_en/fig114_concept_joint_av_ltx2.png" /></a><figcaption>Figure 114: Native Joint Audio-Visual Generation (JAVG): Heterogeneous Latents, Dual-Stream Phase-Locked DiT (ITU-R BT.1359) &amp; Offline vs. Streaming Decoding</figcaption></figure>
 <p><strong>Three Steps to Read <a class="fig-ref" href="#fig-114">Figure 114</a></strong>: (1) Stage ① visualizes the <code>~54×</code> token ratio (<code>~2.7k</code> video vs. <code>50</code> audio). (2) Stage ② runs isolated QKV/AdaLN-Zero streams linked via Scaled-RoPE to hold outputs inside ITU-R tolerances. (3) Stage ③ contrasts offline bidirectional generation (LTX-2.5, OpenMOSS MOVA) with chunk-causal streaming distillation (OmniForcing: <code>~25 FPS</code> single-GPU throughput, <code>~0.7 s</code> first-chunk latency via Audio Sink Token).</p>
 <p><strong>How do spatial patches align with 1D audio without face bounding boxes?</strong> All spatial patches inside video frame $t_v$ share the same time coordinate $p_v=r_v t_v$ while varying only in spatial coordinates $(h,w)$. Cross-modal attention phase-locks audio frame $t_a$ exclusively against the time RoPE channels via <a class="eq-ref" href="#eq-8-9">Eq. (8-9)</a>, naturally attending to moving lips or colliding objects at the exact physical millisecond without external face detectors.</p>
-<p>Five active native JAVG flagships as of <strong><code>2026-12-25</code></strong> (earlier dual-tower <code>Ovi / JavisDiT++ / UniVerse-1</code> archived in <a href="../site/ecosystem.html"><code>ecosystem.html</code></a>):</p>
+<p>Five active native JAVG flagships as of <strong><code>2026-12-25</code></strong> (earlier dual-tower <code>Ovi / JavisDiT++ / UniVerse-1</code> archived in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Active JAVG Representative / Joint Architecture &amp; Sync)"><table>
 <thead>
 <tr>
@@ -914,7 +915,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Sunset Notice</strong>: <code>OpenAI Sora 2 / Pro</code> shut down permanently on <code>2026-09-24</code> with no direct API replacement and is excluded from active selection; lifecycle archive in <a href="../site/ecosystem.html"><code>ecosystem.html</code></a> and <a href="../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>.</p>
+<p><strong>Sunset Notice</strong>: <code>OpenAI Sora 2 / Pro</code> shut down permanently on <code>2026-09-24</code> with no direct API replacement and is excluded from active selection; lifecycle archive in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a> and <a href="../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>.</p>
 <p><strong>§8.3 Failure Boundary</strong>: <strong>AV-Phys Bench</strong> (<code>arXiv:2605.07061</code>) audits closed and open JAVG systems on 8 s clips, revealing sharp sync drops during abrupt scene/event transitions and capitulation to visual priors on <strong>counter-physical prompts</strong> (e.g., a feather hitting cotton producing a hammer clang); streaming sync drift past <code>10 s</code> still requires dedicated verification.</p>
 </blockquote>
 <hr />
@@ -1025,7 +1026,7 @@ window.MathJax = {
 <tr>
 <td><strong>Time-Span Anchors</strong></td>
 <td>Frame-level span encoder</td>
-<td>Start/end timestamps mapped to <code>+</code>/<code>&lt;sil&gt;</code> (<code>16d</code>)</td>
+<td>Start/end timestamps mapped to 25 Hz frame-level <code>+</code>/<code>&lt;sil&gt;</code> (<code>16d</code>)</td>
 <td><strong>Channel concat</strong> on 25 Hz grid</td>
 </tr>
 <tr>
@@ -1038,7 +1039,7 @@ window.MathJax = {
 </table></div>
 <p>Three open DiT tiers (DiT trunk params only): <code>sam-audio-small</code> (~500M, 12L, <code>d=1536</code>, block 2 align), <code>sam-audio-base</code> (~1B, 16L, <code>d=2048</code>, block 4 align), and <code>sam-audio-large</code> (~3B, 22L, <code>d=2816</code>, block 6 align); per primary paper, attention head counts and external AED teacher weights are undisclosed.</p>
 <h3 id="sec-8-4-2">8.4.2 SI-SDR Stem Evaluation, Mix-Conservation Projection &amp; Best-of-k Limits (Core Mechanism 9)</h3>
-<p><strong>Physical Intuition</strong>: If a separator extracts spotless vocals at half volume, turning up the fader fixes it completely—so linear gain shouldn't count as distortion. <strong>Scale-Invariant Signal-to-Distortion Ratio (SI-SDR)</strong> projects estimate $\hat{\mathbf{s}}$ orthogonally onto reference $\mathbf{s}$ to strip any non-zero gain $c \ne 0$, then compares aligned signal power against orthogonal residual power:</p>
+<p><strong>Physical Intuition</strong>: If a separator extracts spotless vocals at half volume, turning up the fader fixes it completely—so linear gain should not count as distortion. <strong>Scale-Invariant Signal-to-Distortion Ratio (SI-SDR)</strong> projects estimate $\hat{\mathbf{s}}$ orthogonally onto reference $\mathbf{s}$ to strip any non-zero gain $c \ne 0$, then compares aligned signal power against orthogonal residual power:</p>
 <p id="eq-8-12" class="equation-anchor">$$\alpha^* = \frac{\langle \hat{\mathbf{s}}, \mathbf{s} \rangle}{\|\mathbf{s}\|_2^2}, \qquad
 \mathrm{SI\text{-}SDR}(\mathbf{s}, \hat{\mathbf{s}}) = 10\log_{10}\frac{\|\alpha^*\mathbf{s}\|_2^2}{\|\hat{\mathbf{s}} - \alpha^*\mathbf{s}\|_2^2}, \qquad
 \mathrm{SI\text{-}SDR}(\mathbf{s}, c\hat{\mathbf{s}}) = \mathrm{SI\text{-}SDR}(\mathbf{s}, \hat{\mathbf{s}})\quad (c \ne 0) \tag{8-12}$$</p>
@@ -1093,11 +1094,11 @@ window.MathJax = {
 <p><strong>Symbol Gloss</strong>: $\bar{Q}=\mathbb{E}[Q_j]$ is single-draw mean quality; $\rho$ is judge–human correlation; $\sigma_Q$ is quality spread; i.i.d. standard normals $Z_j\sim\mathcal{N}(0,1)$ grow slowly as $\sim\sqrt{2\ln k}$. In <code>E08-16</code>, calibrated reranking climbs <code>0.0 → +1.46 → +2.06 → +2.90 dB</code> across $k=1,2,4,8$, whereas an uncalibrated OOD judge ($\rho=0$) has theoretical gain <code>0.0 dB</code> (<code>+0.29 dB</code> noise), wasting <code>8×</code> compute.</p>
 </blockquote>
 <figure id="fig-44" class="book-figure"><a class="figure-original" href="../figures_en/fig44_ch08_sam_audio_stem_snr.png" title="Open full-size figure"><img loading="lazy" alt="Figure 44: Meta SAM Audio Six-Domain Text-Prompted Separation SAJ/OVR Scores &amp; Test-Time Best-of-k Diminishing Returns" src="../figures_en/fig44_ch08_sam_audio_stem_snr.png" /></a><figcaption>Figure 44: Meta SAM Audio Six-Domain Text-Prompted Separation SAJ/OVR Scores &amp; Test-Time Best-of-k Diminishing Returns</figcaption></figure>
-<p><strong>Three Steps to Read <a class="fig-ref" href="#fig-44">Figure 44</a> &amp; Four-Stem Listening Demo</strong>: (1) Left <code>(a)</code> quotes Paper Table 10 6-domain means (1–5 scale): FlowSep <code>SAJ 2.27 / OVR 2.42</code>, AudioSep <code>2.67 / 2.85</code>, dual-stem SAM Audio <strong><code>SAJ 4.52 / OVR 4.09</code></strong>. (2) Right <code>(b)</code> pinpoints <code>k=8</code> (<code>256 NFE</code>) as the cost-benefit knee—doubling to <code>k=16</code> (<code>512 NFE</code>) adds only <code>0.62</code> sim units. (3) Audition the four shared-gain WAVs from <a href="../codes/chapters/ch08/examples/generate_ch08_audio.py"><code>generate_ch08_audio.py</code></a> (lower volume first):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 21 (Audio Clip (16 kHz, Shared Gain 0.7879) / RMS / Peak (dBFS))"><table>
+<p><strong>Three Steps to Read <a class="fig-ref" href="#fig-44">Figure 44</a> &amp; Four-Stem Listening Demo</strong>: (1) Left <code>(a)</code> quotes Paper Table 10 6-domain means (1–5 scale): FlowSep <code>SAJ 2.27 / OVR 2.42</code>, AudioSep <code>2.67 / 2.85</code>, dual-stem SAM Audio <strong><code>SAJ 4.52 / OVR 4.09</code></strong>. (2) Right <code>(b)</code> pinpoints <code>k=8</code> (<code>256 NFE</code>) as the cost-benefit knee—doubling to <code>k=16</code> (<code>512 NFE</code>) adds only <code>0.62</code> sim units. (3) Audition the four shared-gain WAVs from <a href="../codes/chapters/ch08/examples/generate_ch08_audio.py"><code>generate_ch08_audio.py</code></a> built from real CC0 Bach grand piano and African ceramic hand-drum masters (lower volume first):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 21 (Audio Clip (16 kHz, Shared Gain 0.8596) / RMS / Peak (dBFS))"><table>
 <thead>
 <tr>
-<th scope="col">Audio Clip (16 kHz, Shared Gain <code>0.7879</code>)</th>
+<th scope="col">Audio Clip (16 kHz, Shared Gain <code>0.8596</code>)</th>
 <th scope="col">RMS / Peak (dBFS)</th>
 <th scope="col">Target <code>SI-SDR</code></th>
 <th scope="col">Separation Audit Cue</th>
@@ -1106,27 +1107,27 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch08/audio/ch08_chord_target.wav"><code>ch08_chord_target.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch08_chord_target.wav" src="../codes/chapters/ch08/audio/ch08_chord_target.wav">Use the WAV link above to download.</audio></td>
-<td>$-16.97$ / $-7.75$</td>
+<td>$-16.21$ / $-3.74$</td>
 <td>Reference anchor</td>
-<td>Clean C–F–G–C four-bar harmonic chord (target stem)</td>
+<td>Clean real CC0 Bach grand piano passage (target stem)</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch08/audio/ch08_percussion_residual.wav"><code>ch08_percussion_residual.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch08_percussion_residual.wav" src="../codes/chapters/ch08/audio/ch08_percussion_residual.wav">Use the WAV link above to download.</audio></td>
-<td>$-20.45$ / $-5.03$</td>
+<td>$-17.79$ / $-2.64$</td>
 <td>Background interferer</td>
-<td>16-beat crisp snare and shaker percussion (residual stem)</td>
+<td>Real CC0 African ceramic hand-drum percussion (residual stem)</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch08/audio/ch08_mixture_sum.wav"><code>ch08_mixture_sum.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch08_mixture_sum.wav" src="../codes/chapters/ch08/audio/ch08_mixture_sum.wav">Use the WAV link above to download.</audio></td>
-<td>$-15.36$ / $-1.11$</td>
-<td>$+3.472\ \mathrm{dB}$</td>
-<td>Linear mix; dense percussion masks chord decay</td>
+<td>$-13.88$ / $-1.11$</td>
+<td>$+1.649\ \mathrm{dB}$</td>
+<td>Exact linear physical mix; low hand-drum transients mask piano overtones</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch08/audio/ch08_sam_separated_target.wav"><code>ch08_sam_separated_target.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch08_sam_separated_target.wav" src="../codes/chapters/ch08/audio/ch08_sam_separated_target.wav">Use the WAV link above to download.</audio></td>
-<td>$-18.32$ / $-7.87$</td>
-<td><strong><code>+15.807 dB</code></strong></td>
-<td>Blind dual-stem separation: <strong><code>SI-SDRi +12.334 dB</code></strong>, <code>0.36%</code> crosstalk, <code>0.0</code> conservation error</td>
+<td>$-16.53$ / $-3.93$</td>
+<td><strong><code>+16.693 dB</code></strong></td>
+<td>Dual-stem consistent soft-Wiener separation: <strong><code>SI-SDRi +15.044 dB</code></strong>, <code>0.43%</code> (<code>0.004329</code>) residual bleed, <code>0.0</code> conservation error</td>
 </tr>
 </tbody>
 </table></div>
@@ -1151,7 +1152,7 @@ window.MathJax = {
 <td><strong>AdaLN-Zero + OT-CFM + Dual-CFG</strong></td>
 <td><code>10–25</code> step broadband SFX &amp; music</td>
 <td>Single CFG $w_{\mathrm{cfg}}>7$ or Dual-CFG $w_1+w_2>9$ triggers VAE clipping; &gt;3 overlapping events drop/swap</td>
-<td>Keep $w_1+w_2\le 9$; add CoT scripts or timestamps; check licenses in <a href="../site/ecosystem.html"><code>ecosystem.html</code></a></td>
+<td>Keep $w_1+w_2\le 9$; add CoT scripts or timestamps; check licenses in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a></td>
 </tr>
 <tr>
 <td><strong>Open-Loop AR Full-Song LM</strong></td>
@@ -1352,7 +1353,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Chapter Pagination"><a href="07_audio-understanding-reasoning.html">← Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>15d05ed23c47</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b443b249b1c4</code></div>
     </footer>
   </main>
   </div>

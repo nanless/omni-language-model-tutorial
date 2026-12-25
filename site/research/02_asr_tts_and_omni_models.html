@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7fd672295b2c">
+<meta name="tutorial-source-digest" content="b3791f33f25b">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 02 · ASR、TTS 与全模态开源模型推理源码剖析 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
 <meta name="omni-repo-root" content="../../">
@@ -830,8 +831,8 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
 <td style="text-align: left;"><strong>pyannote.audio &amp; DiariZen &amp; EEND</strong></td>
 <td style="text-align: left;"><a href="https://github.com/pyannote/pyannote-audio">pyannote/pyannote-audio</a>（<code>1911.01255</code>）<br><a href="https://github.com/BUTSpeechFIT/DiariZen">BUTSpeechFIT/DiariZen</a>（<code>2409.09408</code>）</td>
 <td style="text-align: left;">MIT / Apache-2.0</td>
-<td style="text-align: left;"><strong>pyannote 3.1: MIT</strong><br><strong>community-1: CC-BY-4.0</strong></td>
-<td style="text-align: left;"><strong>重要纠偏</strong>：<code>pyannote 3.1</code> 与 <code>community-1</code> 仅 HF 门控而非 NC，均<strong>可商用</strong>；<code>DiariZen</code> 融合 WavLM 与 EEND（<code>1909.05952</code>）</td>
+<td style="text-align: left;"><strong>pyannote 3.1: MIT</strong><br><strong>community-1: CC-BY-4.0</strong><br><strong>DiariZen（2026 权重）: CC-BY-NC-4.0（<code>L28</code>）</strong></td>
+<td style="text-align: left;"><strong>重要纠偏</strong>：<code>pyannote 3.1</code> 与 <code>community-1</code> 仅 HF 门控而非 NC，均<strong>可商用</strong>；<code>DiariZen</code> 融合 WavLM 与 EEND（<code>1909.05952</code>），其 2026 预训练权重采用 <strong>CC-BY-NC-4.0</strong>（非商用，见 <code>L28</code>）</td>
 </tr>
 </tbody>
 </table></div>
@@ -963,8 +964,8 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
 <td style="text-align: left;"><strong>YuE2 / ACE-Step 1.5 / DiffRhythm 2 / Stable Audio Open Small</strong></td>
 <td style="text-align: left;"><a href="https://github.com/multimodal-art-projection/YuE">YuE</a>（<code>2609.33757</code>）· <a href="https://github.com/ace-step/ACE-Step-1.5">ACE-Step-1.5</a>（<code>2602.00744</code>）<br><a href="https://github.com/ASLP-lab/DiffRhythm2">DiffRhythm2</a>（<code>2510.22950</code>）· <a href="https://github.com/Stability-AI/stable-audio-tools">stable-audio-tools</a>（<code>2505.08175</code>）</td>
 <td style="text-align: left;">Apache-2.0 / <strong>MIT</strong></td>
-<td style="text-align: left;"><strong>ACE-Step 1.5: MIT</strong>；YuE2 企业 NC；Stable Audio &lt;1M USD ARR</td>
-<td style="text-align: left;"><code>YuE2</code> 跃升为带符号乐谱规划的 AR-NAR MoT；<code>ACE-Step 1.5</code> 混合规划 LM + DiT；<code>DiffRhythm 2</code> 5 Hz VAE + 半自回归块流匹配；<code>Stable Audio Open Small</code>（341M）面向手机 CPU &lt;8 s 生成</td>
+<td style="text-align: left;"><strong>ACE-Step 1.5: MIT</strong>；YuE2 企业 NC；<strong>DiffRhythm 2 主权重 Apache-2.0 + 默认 <code>MuQ-MuLan-large</code> NC 依赖（<code>L27</code>）</strong>；Stable Audio &lt;1M USD ARR</td>
+<td style="text-align: left;"><code>YuE2</code> 跃升为带符号乐谱规划的 AR-NAR MoT；<code>ACE-Step 1.5</code> 混合规划 LM + DiT；<code>DiffRhythm 2</code> 5 Hz VAE + 半自回归块流匹配（商用须替换或剥离默认 <code>MuQ-MuLan-large</code> NC 依赖，见 <code>L27</code>）；<code>Stable Audio Open Small</code>（341M）面向手机 CPU &lt;8 s 生成</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Meta SAM Audio</strong></td>
@@ -1013,7 +1014,7 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7fd672295b2c</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b3791f33f25b</code></div>
     </footer>
   </main>
   </div>

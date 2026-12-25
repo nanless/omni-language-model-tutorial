@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F6A73'/%3E%3Cpath d='M7 18h3v5H7zm5-6h3v11h-3zm5-4h3v15h-3zm5 7h3v8h-3z' fill='%23FAF8F2'/%3E%3C/svg%3E">
 <title>Sim-04 · CTC 路径折叠与 RNN-T / TDT 二维格点动态规划实验室</title>
 <style>
 /* ==========================================================================
@@ -808,11 +809,11 @@ details.math-disclosure summary {
         </div>
 
         <details class="math-disclosure">
-          <summary data-i18n="ctcMathSum">展开查看本核精确递推公式（与 ch00/math_foundations.py 及第 4 章式 4-1 一致）</summary>
+          <summary data-i18n="ctcMathSum">展开查看本核精确递推公式（与 codes/chapters/ch00/core/math_foundations.py 及第 4 章式 4-1 一致）</summary>
           <div class="formula-block" id="ctcMathBody">扩展标签 y' = [ε, y_0, ε, y_1, ..., y_{U-1}, ε] (长度 S = 2U + 1, blank = 0)
 前向: α_t(s) = log P(y'_s | h_t) + logsumexp(α_{t-1}(r)),  r ∈ N(s)
       N(s) = {s, s-1, s-2} 当 s≥2 且 y'_s ≠ ε 且 y'_s ≠ y'_{s-2}；否则 {s, s-1}
-后向: β_t(s) = logsumexp(β_{t+1}(r) + log P(y'_r | h_{t+1}))  (不含当前帧发射，与第 5 章式 5-23 一致)
+后向: β_t(s) = logsumexp(β_{t+1}(r) + log P(y'_r | h_{t+1}))  (不含当前帧发射，与第 4 章式 4-1 一致)
 后验: γ_t(s) = exp(α_t(s) + β_t(s) - ln P_CTC(y|x)),  逐帧严格满足 Σ_s γ_t(s) = 1</div>
         </details>
       </div>
@@ -824,7 +825,7 @@ details.math-disclosure summary {
     <div class="layout-split">
       <div class="panel-card accent-vermilion">
         <h2 class="panel-title" data-i18n="rnntCtrlTitle">01 / 选择二维格点场景、TDT 跳步与历史依赖</h2>
-        <p class="panel-sub" data-i18n="rnntCtrlSub">横轴 t 为输入声学帧，纵轴 u 为已发射文本前缀。向右箭头发射空白跳帧（Δt=1），向上箭头发射非空词元（Δu=1，不消耗帧！）。</p>
+        <p class="panel-sub" data-i18n="rnntCtrlSub">横轴 t 为输入声学帧，纵轴 u 为已发射文本前缀。向右箭头发射空白跳帧（Δt=1），向上箭头发射非空 token（Δu=1，不消耗帧！）。</p>
 
         <div class="btn-group" role="group" aria-label="RNN-T scenarios">
           <button type="button" data-rnnt-preset="see6x3" aria-pressed="true" data-i18n="rPreSee">标准对齐 (T=6, U=3: SEE)</button>
@@ -902,7 +903,7 @@ details.math-disclosure summary {
 
         <div class="legend-row">
           <span class="legend-item"><span class="legend-line" style="background:var(--ink-3);"></span><span data-i18n="rLegRight">→ 发射空白 ε（Δt=1 跳帧）</span></span>
-          <span class="legend-item"><span class="legend-line" style="background:var(--cobalt);"></span><span data-i18n="rLegUp">↑ 发射非空词元 y_{u+1}（Δu=1）</span></span>
+          <span class="legend-item"><span class="legend-line" style="background:var(--cobalt);"></span><span data-i18n="rLegUp">↑ 发射非空 token y_{u+1}（Δu=1）</span></span>
           <span class="legend-item"><span class="legend-line" style="background:var(--teal);"></span><span data-i18n="rLegTdt">↗ TDT 跨帧跳步（Δt∈{1,2,4}）</span></span>
           <span class="legend-item"><span class="legend-line" style="background:var(--vermilion);"></span><span data-i18n="rLegBest">高亮粗线 = 最优路径（Viterbi）</span></span>
         </div>
@@ -934,7 +935,7 @@ TDT 因子化时长跳步 (d ∈ D, 吸收终帧 t = T):
             <th data-i18n="thDim">比较维度</th>
             <th data-i18n="thCtc">CTC（1D 时间轴折叠）</th>
             <th data-i18n="thRnnt">RNN-T（2D 声学×文本格点）</th>
-            <th data-i18n="thTdt">TDT（2D 词元与时长联合换能）</th>
+            <th data-i18n="thTdt">TDT（2D token 与时长联合换能）</th>
           </tr>
         </thead>
         <tbody>
@@ -948,7 +949,7 @@ TDT 因子化时长跳步 (d ∈ D, 吸收终帧 t = T):
             <td data-i18n="rowIndepK">输出条件依赖</td>
             <td data-i18n="rowIndepCtc"><strong>帧间条件独立</strong>：<code>P(π_t | h_t)</code> 看不到已吐出的前文，无内置语言模型</td>
             <td data-i18n="rowIndepRnnt"><strong>严格 2D 历史依赖</strong>：联合网络融合声学 <code>h_t</code> 与预测网络上文 <code>g_u(y_1..y_u)</code></td>
-            <td data-i18n="rowIndepTdt">保持 RNN-T 完整历史依赖，额外解耦词元头 <code>P_tok</code> 与时长头 <code>P_dur</code></td>
+            <td data-i18n="rowIndepTdt">保持 RNN-T 完整历史依赖，额外解耦 token 头 <code>P_tok</code> 与时长头 <code>P_dur</code></td>
           </tr>
           <tr>
             <td data-i18n="rowBlankK">空白符 ε 的角色</td>
@@ -975,6 +976,7 @@ TDT 因子化时长跳步 (d ∈ D, 吸收终帧 t = T):
 </main>
 
 <!-- ===================== TIER A EXACT DP KERNEL ===================== -->
+<script src="./lab_core.js"></script>
 <script id="sim-kernel">
 const Sim04Kernel = (function () {
   "use strict";
@@ -1071,7 +1073,7 @@ const Sim04Kernel = (function () {
 
   // Exact CTC Forward-Backward in log-space.
   // Forward alpha matches codes/chapters/ch00/core/math_foundations.py:ctc_forward_logprob.
-  // Backward beta excludes current-frame emission (matches Ch05 Eq. 5-23), so gamma_t(s) = exp(alpha + beta - totalLogProb).
+  // Backward beta excludes current-frame emission (matches Ch 04 Eq. 4-1), so gamma_t(s) = exp(alpha + beta - totalLogProb).
   function ctcForwardBackward(logProbs, targets, blank = 0) {
     const T = logProbs.length;
     const V = logProbs[0].length;
@@ -1507,15 +1509,23 @@ if (typeof window !== "undefined") {
     return (x * 100).toFixed(digits) + "%";
   }
 
-  // ---- URL params: ?embed=1, ?lang=en, ?theme=dark ----
+  // ---- URL params & unified LabCore init (?embed=1, ?lang=en, ?theme=dark) ----
+  const Core = window.LabCore || null;
   const params = new URLSearchParams(window.location.search || "");
-  const isEmbed = params.get("embed") === "1" || params.get("embed") === "true";
+  const coreInit = Core && typeof Core.initThemeAndEmbed === "function"
+    ? Core.initThemeAndEmbed({ labId: "sim04" })
+    : null;
+  const isEmbed = coreInit ? coreInit.embed : (params.get("embed") === "1" || params.get("embed") === "true");
   if (isEmbed) {
     document.documentElement.classList.add("is-embed", "lab-embed");
   }
 
   let heightTimer = null;
   function postEmbedHeight() {
+    if (Core && typeof Core.postHeight === "function") {
+      Core.postHeight("sim04");
+      return;
+    }
     if (!isEmbed || !window.parent || window.parent === window) return;
     try {
       const h = Math.max(
@@ -1528,22 +1538,28 @@ if (typeof window !== "undefined") {
     } catch (_e) {}
   }
   function scheduleEmbedHeight() {
+    if (Core && typeof Core.schedulePostHeight === "function") {
+      Core.schedulePostHeight();
+      return;
+    }
     if (!isEmbed) return;
     clearTimeout(heightTimer);
     heightTimer = setTimeout(postEmbedHeight, 50);
   }
 
   let lang = /^en/i.test(params.get("lang") || "") ? "en" : "zh";
-  let theme = "light";
-  try {
-    const qTheme = params.get("theme");
-    if (qTheme === "dark" || qTheme === "light") {
-      theme = qTheme;
-    } else {
-      const saved = localStorage.getItem(THEME_KEY);
-      if (saved === "dark" || saved === "light") theme = saved;
-    }
-  } catch (_e) {}
+  let theme = coreInit ? coreInit.theme : "light";
+  if (!coreInit) {
+    try {
+      const qTheme = params.get("theme");
+      if (qTheme === "dark" || qTheme === "light") {
+        theme = qTheme;
+      } else {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === "dark" || saved === "light") theme = saved;
+      }
+    } catch (_e) {}
+  }
 
   // ---- Bilingual Dictionary ----
   const I18N = {
@@ -1578,9 +1594,9 @@ if (typeof window !== "undefined") {
       legVit: "Viterbi 最优合法路径",
       legManual: "手工编辑路径 π",
       legForbid: "红叉 = 禁止跨 ε 直连重复字母",
-      ctcMathSum: "展开查看本核精确递推公式（与 ch00/math_foundations.py 及第 4 章式 4-1 一致）",
+      ctcMathSum: "展开查看本核精确递推公式（与 codes/chapters/ch00/core/math_foundations.py 及第 4 章式 4-1 一致）",
       rnntCtrlTitle: "01 / 选择二维格点场景、TDT 跳步与历史依赖",
-      rnntCtrlSub: "横轴 t 为输入声学帧，纵轴 u 为已发射文本前缀。向右箭头发射空白跳帧（Δt=1），向上箭头发射非空词元（Δu=1，不消耗帧！）。",
+      rnntCtrlSub: "横轴 t 为输入声学帧，纵轴 u 为已发射文本前缀。向右箭头发射空白跳帧（Δt=1），向上箭头发射非空 token（Δu=1，不消耗帧！）。",
       rPreSee: "标准对齐 (T=6, U=3: SEE)",
       rPreUgt: "极速说话 U > T (T=3, U=4)",
       rPreToy: "教材手算 (T=2, U=1: P=0.496)",
@@ -1599,7 +1615,7 @@ if (typeof window !== "undefined") {
       kRnntSteps: "当前最优路径求值步数",
       kRnntVsCtc: "同条件下 CTC 可行性",
       rLegRight: "→ 发射空白 ε（Δt=1 跳帧）",
-      rLegUp: "↑ 发射非空词元 y_{u+1}（Δu=1）",
+      rLegUp: "↑ 发射非空 token y_{u+1}（Δu=1）",
       rLegTdt: "↗ TDT 跨帧跳步（Δt∈{1,2,4}）",
       rLegBest: "高亮粗线 = 最优路径（Viterbi）",
       rnntMathSum: "展开查看 RNN-T / TDT 精确递推公式（与 ch05/core/ctc_rnnt_beam.py 式 4-4 / 4-7 一致）",
@@ -1607,7 +1623,7 @@ if (typeof window !== "undefined") {
       thDim: "比较维度",
       thCtc: "CTC（1D 时间轴折叠）",
       thRnnt: "RNN-T（2D 声学×文本格点）",
-      thTdt: "TDT（2D 词元与时长联合换能）",
+      thTdt: "TDT（2D token 与时长联合换能）",
       rowSpaceK: "格点几何维度",
       rowSpaceCtc: "一维帧序列 t = 1..T（扩展状态 2U+1），每帧仅吐 1 个符号",
       rowSpaceRnnt: "二维平面 (t, u)：向右 Δt=1 消耗帧，向上 Δu=1 吐字不消耗帧",
@@ -1615,7 +1631,7 @@ if (typeof window !== "undefined") {
       rowIndepK: "输出条件依赖",
       rowIndepCtc: "帧间条件独立：P(π_t | h_t) 看不到已吐出的前文，无内置语言模型",
       rowIndepRnnt: "严格 2D 历史依赖：联合网络融合声学 h_t 与预测网络上文 g_u(y_1..y_u)",
-      rowIndepTdt: "保持 RNN-T 完整历史依赖，额外解耦词元头 P_tok 与时长头 P_dur",
+      rowIndepTdt: "保持 RNN-T 完整历史依赖，额外解耦 token 头 P_tok 与时长头 P_dur",
       rowBlankK: "空白符 ε 的角色",
       rowBlankCtc: "既是占位符，又是双写重复字母的强制分隔符（S E ε E → SEE）",
       rowBlankRnnt: "纯粹的“换下一帧”控制动作（t → t+1），不靠 ε 区分重复字母",
@@ -1660,7 +1676,7 @@ if (typeof window !== "undefined") {
       legVit: "Viterbi Best Legal Path",
       legManual: "Edited Path π",
       legForbid: "Red X = Skip forbidden across ε for repeated char",
-      ctcMathSum: "Show exact CTC recursion (matches ch00/math_foundations.py & Ch 04 Eq. 4-1)",
+      ctcMathSum: "Show exact CTC recursion (matches codes/chapters/ch00/core/math_foundations.py & Ch 04 Eq. 4-1)",
       rnntCtrlTitle: "01 / 2D Lattice Scenario, TDT Skips & History Coupling",
       rnntCtrlSub: "Horizontal axis t is acoustic frames; vertical axis u is emitted prefix. Right arrow emits blank (Δt=1); up arrow emits non-blank token (Δu=1, consumes 0 frames).",
       rPreSee: "Standard (T=6, U=3: SEE)",
@@ -2441,7 +2457,7 @@ if (typeof window !== "undefined") {
         ? "<strong>U &gt; T Counterexample:</strong> Target has U=" + U + " tokens in only T=" + T +
           " acoustic frames. 1D CTC has <strong>0 valid paths</strong>, whereas 2D RNN-T emits multiple tokens vertically at the same frame t and sums <strong>" +
           totalPathsRnnt + "</strong> valid paths (P = " + fmtNum(totalP, 4) + ")."
-        : "<strong>极速说话 U &gt; T 反例：</strong>目标共有 U=" + U + " 个词元，但输入声学仅有 T=" + T +
+        : "<strong>极速说话 U &gt; T 反例：</strong>目标共有 U=" + U + " 个 token，但输入声学仅有 T=" + T +
           " 帧。1D CTC 合法路径数为 <strong>0</strong>（直接失效），而 2D RNN-T 允许在同一帧沿纵轴连续向上发射，保留 <strong>" +
           totalPathsRnnt + "</strong> 条合法路径（总概率 P = " + fmtNum(totalP, 4) + "）。";
     } else if (isTdt) {
@@ -2518,7 +2534,7 @@ if (typeof window !== "undefined") {
     );
     parts.push(
       '<text x="16" y="' + (topPad + (H - topPad - bottomPad) / 2) + '" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink-2)" transform="rotate(-90 16 ' + (topPad + (H - topPad - bottomPad) / 2) + ')">' +
-      escHtml(lang === "en" ? "Emitted Prefix Length u (↑ Non-blank token)" : "已输出文本轴 u（向上 ↑ 发射非空词元）") +
+      escHtml(lang === "en" ? "Emitted Prefix Length u (↑ Non-blank token)" : "已输出文本轴 u（向上 ↑ 发射非空 token）") +
       '</text>'
     );
 
@@ -2714,17 +2730,25 @@ if (typeof window !== "undefined") {
   }
 
   // ---- Theme & Language Sync ----
-  function applyTheme(nextTheme, persist) {
-    theme = nextTheme === "dark" ? "dark" : "light";
-    document.documentElement.dataset.theme = theme;
-    if (persist) {
-      try { localStorage.setItem(THEME_KEY, theme); } catch (_e) {}
-    }
+  function syncThemeButtons() {
     document.querySelectorAll("[data-toggle-theme]").forEach(btn => {
       const isDark = theme === "dark";
       btn.setAttribute("aria-pressed", String(isDark));
       btn.textContent = lang === "en" ? (isDark ? "Light" : "Dark") : (isDark ? "浅色" : "暗黑");
     });
+  }
+
+  function applyTheme(nextTheme, persist) {
+    theme = nextTheme === "dark" ? "dark" : "light";
+    if (Core && typeof Core.applyTheme === "function") {
+      Core.applyTheme(theme, Boolean(persist));
+      return;
+    }
+    document.documentElement.dataset.theme = theme;
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, theme); } catch (_e) {}
+    }
+    syncThemeButtons();
     renderAll();
   }
 
@@ -2744,12 +2768,12 @@ if (typeof window !== "undefined") {
         ? "Extended sequence y' = [ε, y_0, ε, y_1, ..., y_{U-1}, ε] (length S = 2U + 1, blank = 0)\n" +
           "Forward:  α_t(s) = log P(y'_s | h_t) + logsumexp(α_{t-1}(r)),  r ∈ N(s)\n" +
           "          N(s) = {s, s-1, s-2} if s >= 2 and y'_s != ε and y'_s != y'_{s-2}; else {s, s-1}\n" +
-          "Backward: β_t(s) = logsumexp(β_{t+1}(r) + log P(y'_r | h_{t+1}))  (excludes current-frame emission, Ch 05 Eq. 5-23)\n" +
+          "Backward: β_t(s) = logsumexp(β_{t+1}(r) + log P(y'_r | h_{t+1}))  (excludes current-frame emission, Ch 04 Eq. 4-1)\n" +
           "Posterior: γ_t(s) = exp(α_t(s) + β_t(s) - ln P_CTC(y|x)), strictly satisfying Σ_s γ_t(s) = 1 per frame"
         : "扩展标签 y' = [ε, y_0, ε, y_1, ..., y_{U-1}, ε] (长度 S = 2U + 1, blank = 0)\n" +
           "前向: α_t(s) = log P(y'_s | h_t) + logsumexp(α_{t-1}(r)),  r ∈ N(s)\n" +
           "      N(s) = {s, s-1, s-2} 当 s≥2 且 y'_s ≠ ε 且 y'_s ≠ y'_{s-2}；否则 {s, s-1}\n" +
-          "后向: β_t(s) = logsumexp(β_{t+1}(r) + log P(y'_r | h_{t+1}))  (不含当前帧发射，与第 5 章式 5-23 一致)\n" +
+          "后向: β_t(s) = logsumexp(β_{t+1}(r) + log P(y'_r | h_{t+1}))  (不含当前帧发射，与第 4 章式 4-1 一致)\n" +
           "后验: γ_t(s) = exp(α_t(s) + β_t(s) - ln P_CTC(y|x)),  逐帧严格满足 Σ_s γ_t(s) = 1";
     }
     const rnntMathEl = document.getElementById("rnntMathBody");
@@ -2905,22 +2929,30 @@ if (typeof window !== "undefined") {
     btn.addEventListener("click", resetAll);
   });
 
-  // Listen to parent course site theme & height broadcast (site.js / lab_core.js)
-  window.addEventListener("message", ev => {
-    if (!ev || !ev.data || typeof ev.data !== "object") return;
-    if (ev.data.type === "omni-theme") {
-      applyTheme(ev.data.theme, false);
-    } else if (ev.data.type === "omni-request-height") {
-      postEmbedHeight();
-    }
-  });
-  if (isEmbed) {
-    window.addEventListener("resize", scheduleEmbedHeight);
-    if (typeof window.ResizeObserver === "function" && document.body) {
-      try {
-        const ro = new window.ResizeObserver(scheduleEmbedHeight);
-        ro.observe(document.body);
-      } catch (_e) {}
+  // Listen to parent course site theme & height broadcast via LabCore (or standalone fallback)
+  if (Core && typeof Core.onThemeChange === "function") {
+    Core.onThemeChange(next => {
+      theme = next === "dark" ? "dark" : "light";
+      syncThemeButtons();
+      renderAll();
+    });
+  } else {
+    window.addEventListener("message", ev => {
+      if (!ev || !ev.data || typeof ev.data !== "object") return;
+      if (ev.data.type === "omni-theme") {
+        applyTheme(ev.data.theme, false);
+      } else if (ev.data.type === "omni-request-height") {
+        postEmbedHeight();
+      }
+    });
+    if (isEmbed) {
+      window.addEventListener("resize", scheduleEmbedHeight);
+      if (typeof window.ResizeObserver === "function" && document.body) {
+        try {
+          const ro = new window.ResizeObserver(scheduleEmbedHeight);
+          ro.observe(document.body);
+        } catch (_e) {}
+      }
     }
   }
 

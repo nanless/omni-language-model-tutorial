@@ -465,6 +465,264 @@ main.course .course-online-note {
 @media (max-width:920px) {
   .course-tracks3-grid { grid-template-columns:minmax(0,1fr); }
 }
+
+/* ==========================================================================
+   Dark Mode Overrides for Bilingual Course Home (WCAG AA >= 4.5:1)
+   ========================================================================== */
+[data-theme="dark"] body.course-page,
+[data-theme="dark"] .course-page {
+  --course-paper: #171D25;
+  background: #101419;
+}
+[data-theme="dark"] .course-page .course-wrap {
+  border-top-color: #2A333E;
+}
+
+[data-theme="dark"] .course {
+  --ink: #EAE6DC;
+  --quiet: #A6B3C2;
+  --muted: #A6B3C2;
+  --line: #2A333E;
+  --line-strong: #3E4B5B;
+  --paper: #171D25;
+  --canvas: #101419;
+  --stone: #1C242E;
+  --card: #171D25;
+  --blue: #79AEF2;
+  --blue-deep: #98C2F8;
+  --red: #F07A6A;
+  --accent-warm: #F07A6A;
+  --green: #49B8AE;
+  --amber: #E9A64D;
+  --plum: #B896EB;
+  --graphite: #2B3542;
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+[data-theme="dark"] .course-header a { color: #D4DCE6; }
+[data-theme="dark"] .course-header .course-brand { color: var(--ink); }
+[data-theme="dark"] .course-header .course-lang {
+  background: var(--stone);
+  border-color: var(--line-strong);
+  color: var(--blue);
+}
+[data-theme="dark"] .course-header .course-lang:hover {
+  background: rgba(121, 174, 242, 0.16);
+  border-color: var(--blue);
+}
+[data-theme="dark"] .course-mark {
+  background: #232C37;
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+
+[data-theme="dark"] .course h1,
+[data-theme="dark"] .course-hero h1,
+[data-theme="dark"] .course h2,
+[data-theme="dark"] .course h3,
+[data-theme="dark"] .course-stats strong,
+[data-theme="dark"] .course-ab-card h3,
+[data-theme="dark"] .course-ab-track h4,
+[data-theme="dark"] .course-task-card h3,
+[data-theme="dark"] .course-lab-card strong,
+[data-theme="dark"] .course-routes h3,
+[data-theme="dark"] .course-track3-card h3,
+[data-theme="dark"] .course-safety-banner strong,
+[data-theme="dark"] .course-frontier-bar > span,
+[data-theme="dark"] .course-extra > span {
+  color: var(--ink);
+}
+
+[data-theme="dark"] .course-deck,
+[data-theme="dark"] .course-section-intro,
+[data-theme="dark"] .course-tracks3-sub,
+[data-theme="dark"] .course-arrival,
+[data-theme="dark"] .course-safety-banner,
+[data-theme="dark"] .course-ab-desc,
+[data-theme="dark"] .course-task-card p,
+[data-theme="dark"] .course-lab-card span.course-lab-desc,
+[data-theme="dark"] .course-routes p,
+[data-theme="dark"] .course-track3-who,
+[data-theme="dark"] .course-track3-steps,
+[data-theme="dark"] main.course .course-online-note {
+  color: #C8D1DC;
+}
+
+[data-theme="dark"] main.course .course-online-note,
+[data-theme="dark"] .course-safety-banner,
+[data-theme="dark"] .course-frontier-bar {
+  background: var(--stone);
+  border-color: var(--line);
+}
+[data-theme="dark"] .course-frontier-bar {
+  border-left-color: var(--plum);
+}
+[data-theme="dark"] .course-safety-banner,
+[data-theme="dark"] main.course .course-online-note {
+  border-left-color: var(--amber);
+}
+
+[data-theme="dark"] .course .course-note span { color: #B4C0CE !important; }
+[data-theme="dark"] .course .course-note strong { color: var(--ink) !important; }
+
+[data-theme="dark"] .course .course-cta {
+  background: var(--blue);
+  color: #101419;
+}
+[data-theme="dark"] .course .course-cta:hover {
+  background: var(--blue-deep);
+  color: #101419;
+}
+[data-theme="dark"] .course .course-secondary {
+  background: var(--stone);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+[data-theme="dark"] .course .course-secondary:hover {
+  background: #232D3A;
+  color: var(--blue);
+  border-color: var(--blue);
+}
+[data-theme="dark"] .course-quiet { color: #D4DCE6 !important; }
+[data-theme="dark"] .course-quiet:hover { color: var(--red) !important; }
+
+[data-theme="dark"] .course-demo {
+  background: var(--card);
+  border-color: var(--line-strong);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+}
+[data-theme="dark"] .course-demo-heading { color: var(--quiet); }
+[data-theme="dark"] .course-switch button {
+  background: var(--stone);
+  border-color: var(--line-strong);
+  color: #D4DCE6;
+}
+[data-theme="dark"] .course-switch button:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+[data-theme="dark"] .course-switch button[aria-pressed=true] {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #101419;
+}
+[data-theme="dark"] .course-switch button[data-course-mode="cascade"][aria-pressed=true] {
+  background: var(--red);
+  border-color: var(--red);
+  color: #101419;
+}
+[data-theme="dark"] .course-switch button[data-course-mode="bargein"][aria-pressed=true] {
+  background: var(--green);
+  border-color: var(--green);
+  color: #101419;
+}
+
+/* Inline hero mechanism SVG dark theme */
+[data-theme="dark"] .course-plot rect[fill="#FAF8F3"] { fill: #141A22; stroke: #2D3846; }
+[data-theme="dark"] .course-plot rect[fill="#FFFFFF"] { fill: #18202A; }
+[data-theme="dark"] .course-plot rect[fill="#FFFFFF"][stroke="#DDD7CB"] { stroke: #2E3A49; }
+[data-theme="dark"] .course-plot rect[fill="#F1EDE4"] { fill: #1E2733; stroke: #334050; }
+[data-theme="dark"] .course-plot rect[fill="#F6F3EC"] { fill: #1C242F; stroke: #313E4E; }
+[data-theme="dark"] .course-plot rect[fill="#EEF3F8"] { fill: #1A293B; stroke: #79AEF2; }
+[data-theme="dark"] .course-plot rect[fill="#EAF4F2"] { fill: #162B29; stroke: #49B8AE; }
+[data-theme="dark"] .course-plot rect[fill="#FBF4E7"] { fill: #2B2418; stroke: #E9A64D; }
+[data-theme="dark"] .course-plot rect[fill="#F3EEF6"] { fill: #261E33; stroke: #B896EB; }
+[data-theme="dark"] .course-plot rect[fill="#FBECE8"] { fill: #301E1D; stroke: #F07A6A; }
+[data-theme="dark"] .course-plot rect[fill="#A8761A"]:not([fill-opacity]) { fill: #8A5C0C; }
+[data-theme="dark"] .course-plot [stroke="#E6E1D6"] { stroke: #2A3544; }
+[data-theme="dark"] .course-plot [stroke="#D5CFC2"],
+[data-theme="dark"] .course-plot [stroke="#DDD7CB"] { stroke: #2E3A49; }
+[data-theme="dark"] .course-plot [stroke="#1F5A92"] { stroke: #79AEF2; }
+[data-theme="dark"] .course-plot [stroke="#237263"] { stroke: #49B8AE; }
+[data-theme="dark"] .course-plot [stroke="#B84A2E"] { stroke: #F07A6A; }
+[data-theme="dark"] .course-plot [stroke="#A8761A"] { stroke: #E9A64D; }
+[data-theme="dark"] .course-plot [stroke="#6F4B7E"] { stroke: #B896EB; }
+[data-theme="dark"] .course-plot [stroke="#8A8275"] { stroke: #7F8D9E; }
+[data-theme="dark"] .course-plot polygon[fill="#8A8275"] { fill: #7F8D9E; }
+[data-theme="dark"] .course-plot g[fill="#4A4640"],
+[data-theme="dark"] .course-plot text[fill="#4A4640"],
+[data-theme="dark"] .course-plot text[fill="#323539"] { fill: #E6E2D8; }
+[data-theme="dark"] .course-plot g[fill="#5D5951"],
+[data-theme="dark"] .course-plot text[fill="#5D5951"],
+[data-theme="dark"] .course-plot g[fill="#6E695F"],
+[data-theme="dark"] .course-plot text[fill="#6E695F"],
+[data-theme="dark"] .course-plot g[fill="#6B655B"],
+[data-theme="dark"] .course-plot text[fill="#6B655B"],
+[data-theme="dark"] .course-plot g[fill="#7D766B"],
+[data-theme="dark"] .course-plot text[fill="#7D766B"],
+[data-theme="dark"] .course-plot text[fill="#8A8275"] { fill: #B3BECD; }
+[data-theme="dark"] .course-plot text[fill="#1F5A92"],
+[data-theme="dark"] .course-plot text[fill="#16436E"] { fill: #8EC0FA; }
+[data-theme="dark"] .course-plot text[fill="#237263"] { fill: #5DD2C7; }
+[data-theme="dark"] .course-plot text[fill="#B84A2E"],
+[data-theme="dark"] .course-plot text[fill="#8C331D"] { fill: #FF9485; }
+[data-theme="dark"] .course-plot text[fill="#A8761A"],
+[data-theme="dark"] .course-plot text[fill="#8A5F12"],
+[data-theme="dark"] .course-plot text[fill="#7D5611"] { fill: #F3B962; }
+[data-theme="dark"] .course-plot text[fill="#6F4B7E"],
+[data-theme="dark"] .course-plot text[fill="#51345D"] { fill: #CBB0F5; }
+
+/* Cases, tasks, labs, routes & tracks dark cards */
+[data-theme="dark"] .course-ab-badge,
+[data-theme="dark"] .course-task-meta strong,
+[data-theme="dark"] .course-route-time {
+  background: #222B37;
+  border-color: #364354;
+  color: #C8D1DC;
+}
+[data-theme="dark"] .course-ab-track {
+  background: #1C232D;
+  border-color: #333F4F;
+  border-left-color: var(--red);
+}
+[data-theme="dark"] .course-ab-track.is-clean {
+  background: rgba(73, 184, 174, 0.12);
+  border-color: rgba(73, 184, 174, 0.36);
+  border-left-color: var(--green);
+}
+[data-theme="dark"] .course-lab-card:hover {
+  border-color: var(--blue);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+}
+[data-theme="dark"] .course-route-chips a,
+[data-theme="dark"] .course-track3-cta a {
+  background: #202935;
+  border-color: #364456;
+  color: #8FC0F9;
+}
+[data-theme="dark"] .course-route-chips a:hover,
+[data-theme="dark"] .course-track3-cta a:hover {
+  background: #293647;
+  border-color: var(--blue);
+  color: #B4D4FC;
+}
+[data-theme="dark"] .course-track3-card.is-core {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+}
+
+/* Inline code & embedded waveform audio controls inside .course */
+[data-theme="dark"] .course code {
+  background: #232C37;
+  color: #EAE6DC;
+  border: 1px solid #344150;
+}
+[data-theme="dark"] .course .awp-title { color: var(--ink); }
+[data-theme="dark"] .course .awp-time { color: #C8D1DC; }
+[data-theme="dark"] .course .awp-rate-btn {
+  background: #1C242E;
+  border-color: #3E4B5B;
+  color: #C8D1DC;
+}
+[data-theme="dark"] .course .awp-rate-btn.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #101419;
+}
+[data-theme="dark"] .course-engineering {
+  background: #141920;
+  border-top: 1px solid #2A333E;
+}
 </style>
 </head>
 <body>
@@ -869,7 +1127,7 @@ main.course .course-online-note {
   <section class="course-width course-cases" id="course-cases" aria-labelledby="course-cases-title">
     <p class="course-kicker">4 Featured A/B Failure Contrasts · Locked Equal Gain</p>
     <h2 id="course-cases-title">Hear What Goes Wrong Before Reading a Single Proof</h2>
-    <p class="course-section-intro">Listen at low volume. These four synthetic pairs share one export gain within each pair. Compare seams, two different conversational responses, precision settings and pitch contours. A is the reference in the last example.</p>
+    <p class="course-section-intro">Listen at low volume. Each pair is deterministically generated by repository NumPy scripts under a single locked export gain. Compare seams, two different conversational responses, precision settings, and pitch contours. A is the reference in the last example.</p>
     <p class="course-safety-banner" role="note"><strong>Volume Safety Notice:</strong> Lower your device volume before pressing Play. Autoplay is disabled and only one track plays at a time. Case 2 is stereo (Left ear = You, Right ear = Assistant); headphones are recommended.</p>
     <p class="course-section-intro"><a href="https://github.com/nanless/omni-language-model-tutorial/blob/main/docs/replay-duplex.md#english">Verify both channels without playing audio</a></p>
     <div class="course-ab-grid">
@@ -879,19 +1137,19 @@ main.course .course-online-note {
           <span class="course-ab-badge">16 kHz Mono · Equal Gain</span>
         </div>
         <h3>Why Does Streaming Speech Make Sharp "Click" Pops?</h3>
-        <p class="course-ab-desc">To speak with low latency, streaming models output 0.16 s audio chunks. Gluing chunks end-to-end leaves waveform jumps that sound like rhythmic clicks (click ratio 57.38); blending seams with a smooth overlap-add crossfade (Hann OLA) cuts clicks nearly 19x. Listen to the pops in A, then switch to B.</p>
+        <p class="course-ab-desc">To speak with low latency, streaming models output 0.16 s audio chunks. On real 16 kHz speech, gluing chunks end-to-end leaves waveform jumps that sound like rhythmic clicks (click ratio 94.71); blending seams with a smooth overlap-add crossfade (Hann OLA) cuts the click ratio to 3.48 (27.2x lower). Listen to the pops in A, then switch to B.</p>
         <div class="course-ab-pair">
           <div class="course-ab-track">
             <div class="course-ab-track-head">
               <h4 id="case01-a">A · Bug: Hard-Cut 0.16 s Chunk Seam Clicks</h4>
-              <span class="course-ab-metric">click ratio 57.38</span>
+              <span class="course-ab-metric">click ratio 94.71</span>
             </div>
             <audio controls preload="none" aria-labelledby="case01-a" src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch03/audio/ch03_chunk_hard_click.wav"></audio>
           </div>
           <div class="course-ab-track is-clean">
             <div class="course-ab-track-head">
               <h4 id="case01-b">B · Fix: Smooth Overlap-Add Crossfade (Hann OLA)</h4>
-              <span class="course-ab-metric">click ratio 3.06 (-18.7x)</span>
+              <span class="course-ab-metric">click ratio 3.48 (-27.2x)</span>
             </div>
             <audio controls preload="none" aria-labelledby="case01-b" src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch03/audio/ch03_chunk_ola_smooth.wav"></audio>
           </div>
@@ -939,19 +1197,19 @@ main.course .course-online-note {
           <span class="course-ab-badge">16 kHz Mono · Equal Gain</span>
         </div>
         <h3>Why Does 4-Bit Quantization Turn Speech Into Metallic Buzz?</h3>
-        <p class="course-ab-desc">This vocoder simulation changes both internal and tail precision. On the same five syllables (Snake coefficient 5), SI-SDR rises from 10.10 dB at 4/4 bits to 38.63 dB at 8/32 bits. Higher is closer to the reference after gain alignment. Holding internal precision fixed gives 14.62 dB at 4/32 and 12.33 dB at 8/4. The tail includes several operations.</p>
+        <p class="course-ab-desc">This vocoder simulation runs on real 16 kHz speech (Snake coefficient 5) while varying both internal and waveform-tail bit widths. Uniform 4-bit (INT4) amplifies quantization steps through periodic activation and upsampling, dropping SI-SDR to 7.43 dB with 5.10 dB high-frequency buzz; mixed INT8 inner + FP32 tail lifts SI-SDR to 34.72 dB (+27.29 dB) and suppresses buzz to -21.28 dB.</p>
         <div class="course-ab-pair">
           <div class="course-ab-track">
             <div class="course-ab-track-head">
               <h4 id="case03-a">A · Bug: Uniform 4-Bit (INT4) Vocoder Buzz</h4>
-              <span class="course-ab-metric">SI-SDR 10.10 dB · buzz +17.9 dB</span>
+              <span class="course-ab-metric">SI-SDR 7.43 dB · HF buzz 5.10 dB</span>
             </div>
             <audio controls preload="none" aria-labelledby="case03-a" src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav"></audio>
           </div>
           <div class="course-ab-track is-clean">
             <div class="course-ab-track-head">
               <h4 id="case03-b">B · Fix: Mixed INT8 + High-Precision FP32 Tail</h4>
-              <span class="course-ab-metric">SI-SDR 38.63 dB (+28.5 dB)</span>
+              <span class="course-ab-metric">SI-SDR 34.72 dB (+27.29 dB)</span>
             </div>
             <audio controls preload="none" aria-labelledby="case03-b" src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav"></audio>
           </div>

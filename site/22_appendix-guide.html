@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7fd672295b2c">
+<meta name="tutorial-source-digest" content="b3791f33f25b">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>附录 B · 学习路线、领域地图、六级排障树与综合实战 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -242,7 +243,7 @@ window.MathJax = {
 </table></div>
 <h3 id="sec-22-1-1">22.1.1 26 篇主文档、8 篇源码手册与统一入口 <code>scripts/omni_lab.py</code></h3>
 <blockquote>
-<p><strong>全仓权威资产计数基线（2026-12 定版）</strong>：<strong>26</strong> 篇主教材文档（导读、前哨、第 0～20 章与附录 A–C）、<strong>8</strong> 篇 Layer-2 源码与实战手册（<code>HB-00</code>～<code>HB-07</code>）、<strong>268</strong> 个跨 <strong>9</strong> 大类别锁定的上游开源仓库（<code>SOURCES.lock.json</code>，259 GitHub + 9 Hugging Face）、<strong>112</strong> 段确定性机制验证 WAV（18 套）、<strong>169</strong> 张双语插图（99 定量 + 70 概念）、<strong>99</strong> 份 JSON 核验报告、<strong>36</strong> 个纯 NumPy 核、<strong>338</strong> 道可运行练习、<strong>6</strong> 个浏览器交互实验室、<strong>7</strong> 张同口径 SOTA 矩阵与 <strong>25</strong> 条许可暗礁（<code>L01–L25</code>）。</p>
+<p><strong>全仓权威资产计数基线（2026-12 定版）</strong>：<strong>26</strong> 篇主教材文档（导读、前哨、第 0～20 章与附录 A–C）、<strong>8</strong> 篇 Layer-2 源码与实战手册（<code>HB-00</code>～<code>HB-07</code>）、<strong>268</strong> 个跨 <strong>9</strong> 大类别锁定的上游开源仓库（<code>SOURCES.lock.json</code>，259 GitHub + 9 Hugging Face）、<strong>18</strong> 段真实音频母源 + <strong>9</strong> 段独立 LibriVox 切片 + <strong>18</strong> 套 <strong>112</strong> 段确定性机制验证 WAV、<strong>169</strong> 张双语插图（99 定量 + 70 概念）与 <strong>31</strong> 对章节教学 SVG、<strong>99</strong> 份 JSON 核验报告、<strong>36</strong> 个纯 NumPy 核、<strong>338</strong> 道可运行练习、<strong>14</strong> 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器）、<strong>7</strong> 张同口径 SOTA 矩阵与 <strong>29</strong> 条许可暗礁（<code>L01–L29</code>）。</p>
 </blockquote>
 <p><strong>统一语义命令行入口（<code>scripts/omni_lab.py</code>）</strong>：因历史演进部分章节与底层代码包号不同（如第 6 章对应 <code>ch04</code>、第 14 章对应 <code>ch13</code>），日常学习与排查推荐直接使用现行章号、题号或排障卡号调用 <code>omni_lab.py</code>：</p>
 <pre><code class="language-bash">.venv/bin/python scripts/omni_lab.py list                 # 列出 26 篇章节 ↔ 代码包 ↔ 练习前缀 ↔ 音频套数
@@ -303,7 +304,7 @@ window.MathJax = {
 <tr>
 <td><strong><a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a></strong>（榜单与许可锁表）</td>
 <td>第 15 章及上线前</td>
-<td>2026-12 快照 7 大 SOTA 矩阵、<code>L01–L25</code> 许可暗礁与 268 仓审计台账</td>
+<td>2026-12 快照 7 大 SOTA 矩阵、<code>L01–L29</code>（29 项）许可暗礁与 268 仓审计台账</td>
 </tr>
 <tr>
 <td><strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a></strong>（端到端实战）</td>
@@ -502,12 +503,12 @@ window.MathJax = {
 <td><strong>浪潮四：超低帧率、音频 RL、无 token 与双脑 Agent</strong></td>
 <td><code>2025.11–2026.12</code></td>
 <td>6.25–12.5 Hz 因果 token；音频 RL 对齐推理与对话时机；连续潜空间/离散扩散与小脑-大脑围栏工程化</td>
-<td>Step-Audio-R1、MiMo-Audio、Qwen-TTS-12Hz、ZipCodec、PersonaPlex-7B、MiniCPM-o 4.5、Qwen3.5/3.8-Omni、T-Mimi、VoxServe、VibeVoice、DIFFA-2、Gander、DuplexPO、<code>gpt-live-1.1</code>、<code>gemini-4-live</code></td>
+<td>Step-Audio-R1、MiMo-Audio、Qwen-TTS-12Hz、ZipCodec、PersonaPlex-7B、MiniCPM-o 4.5、Qwen3.5/3.8-Omni、T-Mimi、VoxServe、VibeVoice、DIFFA-2、Gander、DuplexPO、<code>gemini-live-1/duplex-1</code>、<code>gemini-4-live</code>、<code>gpt-live-1.1/1.2</code>、Meta Muse Realtime Voice、Voxtral 3.1、ZONOS3-Small、<code>qwen3.8-omni-flash-realtime</code></td>
 </tr>
 </tbody>
 </table></div>
 <h4 id="h4-五级开源许可政策与商业-api-合规-单源索引">五级开源许可政策与商业 API 合规（单源索引）</h4>
-<p>商业上线前须查<a href="15_evaluation-benchmarks-selection.html#sec-15-5-2">第 15 章 §15.5.2</a>与 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §3</a> 维护的<strong>五级开源许可政策</strong>（<code>permissive</code>、<code>weak_copyleft</code>、<code>strong_copyleft (GPL-3.0)</code>、<code>non_commercial</code>、<code>custom_commercial_terms</code>），叠加代码/权重/语料/内嵌依赖四层审计与合成水印法规（EU AI Act 第 50 条、国标 GB 45438-2025）。完整台账锁定 <strong>9 大类别、268 个上游仓库</strong>（<code>SOURCES.lock.json</code>）及 <strong>25 条许可暗礁（<code>L01–L25</code>）</strong>。</p>
+<p>商业上线前须查<a href="15_evaluation-benchmarks-selection.html#sec-15-5-2">第 15 章 §15.5.2</a>与 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §3</a> 维护的<strong>五级开源许可政策</strong>（<code>permissive</code>、<code>weak_copyleft</code>、<code>strong_copyleft (GPL-3.0)</code>、<code>non_commercial</code>、<code>custom_commercial_terms</code>），叠加代码/权重/语料/内嵌依赖四层审计与合成水印法规（EU AI Act 第 50 条、国标 GB 45438-2025）。完整台账锁定 <strong>9 大类别、268 个上游仓库</strong>（<code>SOURCES.lock.json</code>）及 <strong>29 条许可暗礁（<code>L01–L29</code>）</strong>。</p>
 <h3 id="sec-22-2-5">22.2.5 精读必选一手文献清单（按七大主题模块分轨）</h3>
 <p>初学者建议先精读 <strong><code>[入门 Top-5]</code></strong>（<code>HuBERT</code>、<code>FSQ</code>、<code>Mimi/Moshi</code>、<code>Qwen2.5-Omni</code>、<code>Gander</code>），再按七大板块对照对应纯 NumPy 内核深入：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（主题板块 / 必读一手代表作与核验 arXiv 编号）"><table>
@@ -1590,7 +1591,7 @@ $$</p>
 <td>情感探针 + 擦音谱与边界差分（<code>E22-04/11</code>）</td>
 </tr>
 <tr>
-<td><strong>合规底线（<code>L01–L25</code>）</strong></td>
+<td><strong>合规底线（<code>L01–L29</code>）</strong></td>
 <td>五级许可 SBOM；内生水印检出</td>
 <td><strong>0 个 <code>NC</code>/<code>GPL-3.0</code></strong> 污染；重编码水印可检出</td>
 <td>混入非商用权重/语料/检测器，或缺失水印钩子</td>
@@ -1607,7 +1608,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="21_appendix-symbols-math.html">← 附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱</a><a href="23_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅） →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7fd672295b2c</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b3791f33f25b</code></div>
     </footer>
   </main>
   </div>

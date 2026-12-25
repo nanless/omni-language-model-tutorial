@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../research_en/README.md)
 
-本目录存放全书 **8 篇 Layer-2 源码与工程复现手册**，与全书 **26 篇主文档、169 张双语原理图与 99 份量化 JSON 报告（729 路径 / 54 预言机）、338 道可运行练习、634 项单元测试、112 段试听音频（覆盖 18 章）、9 段 LibriVox 真人切片、6 个浏览器实验室及 36 个纯 NumPy 内核**配套。Layer-1 主文档聚焦恒久原理与零 GPU 确定性实验，Layer-2 手册则承接上游开源仓库源码剖析、GPU 训练与推理配方、四层许可审计及端到端交付。
+本目录存放全书 **8 篇 Layer-2 源码与工程复现手册**，与全书 **26 篇主文档、169 张双语原理图与 99 份量化 JSON 报告（729 路径 / 54 预言机）、31 对章节教学 SVG、338 道可运行练习、817 项单元测试（79 个模块）、18 段真实音频母源 + 9 段独立 LibriVox 切片 + 18 套 112 段 WAV、14 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器）、268 个锁定上游仓库（259 GitHub + 9 Hugging Face；201 默认可拉取 / 67 显式隔离）及 36 个纯 NumPy 内核**配套。Layer-1 主文档聚焦恒久原理与零 GPU 确定性实验，Layer-2 手册则承接上游开源仓库源码剖析、GPU 训练与推理配方、四层许可审计（`L01`–`L29`，29 条）及端到端交付。
 
 > **信息截止日期：2026-12-25**。本版在 `2026-12-15` 基线上同步增量核查 `2026-12-15～2026-12-25` 发布的全双工 API 与开源模型，包括 `gemini-live-1/duplex-1`、`gpt-live-1.2`、`Meta Muse Realtime Voice`、`Voxtral 3.1`、`ZONOS3-Small`、`LongCat-AudioDiT2`、`Hy-SimulMT` 与 `Ming-3.0`。语音模型的接口状态、实验版本和实际测量日期分开标注。引用榜单或估算成本前，请核对对应的数据划分与输入条件。
 
@@ -60,8 +60,8 @@
 | **HB-02** | [`02_asr_tts_and_omni_models.md`](02_asr_tts_and_omni_models.md) | 第 4～8 章 | 流式 ASR 源码解剖、`Pocket TTS`、`Granite 5.0 TurboCTC`、`CosyVoice 3`、`Qwen3/3.5/3.8-Omni`、`AF-Next`、`MiDashengLM`、`SAM Audio` | 已发布 |
 | **HB-03** | [`03_training_sft_and_rl_recipes.md`](03_training_sft_and_rl_recipes.md) | 第 11～13 章 | 10 分钟过拟合预检、`ms-swift`（LoRA / ZeRO-3 死锁剖析 / Megatron MoE / GRPO / GSPO）、`verl-omni`、`Emilia-Pipe`/`Lhotse`、`TRL`、`OpenRLHF` | 已发布 |
 | **HB-04** | [`04_serving_edge_and_voice_agents.md`](04_serving_edge_and_voice_agents.md) | 第 9～10、14 章 | `MiniCPM-o 4.5`、`llama.cpp-omni`、`Gander`、`vLLM-Omni`、`SGLang-Omni`、`VoxServe`、异构量化、端侧运行时与 `LiveKit`/`Pipecat`/MCP | 已发布 |
-| **HB-05** | [`05_exercises_audio_and_labs.md`](05_exercises_audio_and_labs.md) | 第 0～23 章 | 338 道零 GPU 练习（含 `--mode student` / `--check-student` 填空工作台）、634 项单元测试、36 个纯 NumPy 内核、18 章 112 段确定性音频与 `--guide --lang {zh,en}` / `--custom-*` 改参试听、9 段 LibriVox 切片、169 张双语图与 99 份 JSON 报告（729 路径 / 54 预言机）及 6 个浏览器实验室 | 已发布 |
-| **HB-06** | [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) | 第 15 章及全书 | 单行化旗舰语料与基准全表、`2026-12` 七大定量矩阵与价格快照、全量锁定仓库四层许可审计与勘误总账 | 已发布 |
+| **HB-05** | [`05_exercises_audio_and_labs.md`](05_exercises_audio_and_labs.md) | 第 0～23 章 | 338 道零 GPU 练习（含 `omni-lab` 语义 CLI 与 `--mode student` 填空工作台）、817 项单元测试（79 个模块）、36 个纯 NumPy 内核、18 段真实音频母源 + 9 段独立 LibriVox 切片 + 18 套 112 段 WAV（`--guide --lang {zh,en}` / `--custom-*`）、169 张双语图、31 对章节教学 SVG、99 份 JSON 报告（729 路径 / 54 预言机）及 14 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器） | 已发布 |
+| **HB-06** | [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) | 第 15 章及全书 | 单行化旗舰语料与基准全表、`2026-12-25` 七大定量矩阵与价格快照、268 个锁定仓库四层许可审计（`L01`–`L29`，29 条）与勘误总账 | 已发布 |
 | **HB-07** | [`07_capstone_voice_agent_and_omni_sft.md`](07_capstone_voice_agent_and_omni_sft.md) | 第 9～16、22 章 | 四阶段入门实战路线图（`Stage A–D`）与六维验收量规；端到端 WebRTC Voice Agent（Pipecat/LiveKit + MCP + 幻影回滚）与全模态 LoRA 微调部署综合实战 | 已发布 |
 
 ---

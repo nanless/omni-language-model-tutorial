@@ -2,9 +2,9 @@
 
 🌐 [简体中文](../research/07_capstone_voice_agent_and_omni_sft.md) ｜ **English**
 
-> **Handbook scope**. Workshop 1 builds a WebRTC Voice Agent with non-blocking Remote MCP and targets a first response under 400 ms. Workshop 2 aims to retain 500 Mandarin and English clips for `ms-swift` LoRA tuning, the Four Red Lines audit and quantized deployment in the cloud and at the edge.
+> **Information Cutoff: 2026-12-25**. Workshop 1 builds a WebRTC Voice Agent with non-blocking Remote MCP and targets a first response under 400 ms. Workshop 2 aims to retain 500 Mandarin and English clips for `ms-swift` LoRA tuning, the Four Red Lines audit, and quantized deployment in the cloud and at the edge.
 >
-> **Environment & Evidence (Information cutoff: 2026-12-25)**: Run commands inside isolated `uv` envs without modifying root zero-GPU `.venv`. Badges follow [`README.md`](README.md) (`[A-Source Verified]`, `[B-Official Docs & Paper]`, `[C-Isolated GPU Recipe]`); licenses align with [`SOURCES.lock.json`](../SOURCES.lock.json) (268 locked repositories).
+> **Environment & Evidence**: Run commands inside isolated `uv` envs without modifying root zero-GPU `.venv`. Badges follow [`README.md`](README.md) (`[A-Source Verified]`, `[B-Official Docs & Paper]`, `[C-Isolated GPU Recipe]`); licenses align with [`SOURCES.lock.json`](../SOURCES.lock.json) (268 locked repositories) and [HB-06](06_benchmarks_errata_and_licenses.md) (`L01`–`L29`).
 
 ---
 
@@ -18,7 +18,7 @@ This handbook assembles the standalone modules of Handbooks 01–06 into two shi
 | :--- | :--- | :--- |
 | **Workshop 1 · 2.1–2.2** WebRTC + VAD/EOT + MCP | `Ch 0–02`, `Ch 4–05`, `Ch 9–10`, [HB-04](04_serving_edge_and_voice_agents.md) | 20 ms Opus/UDP avoids HoL blocking; Smart-Turn EOT; async MCP heartbeat |
 | **Workshop 1 · 2.3–2.4** Rollback, AEC3 & QA | `Ch 9–10`, `Ch 15`, `Ch 16`, `Ch 22` | `conversation.item.truncate` sync; ERLE check; prefix cache vs $O(K^2)$ cost |
-| **Workshop 2 · 3.1** Curation, MinHash & License | `Ch 2`, `Ch 4`, `Ch 11`, `Ch 15`, [HB-06](06_benchmarks_errata_and_licenses.md) | DNSMOS/SNR knee; acoustic MinHash leak block; 4-layer zero `NC`/`GPL-3.0` |
+| **Workshop 2 · 3.1** Curation, MinHash & License | `Ch 2`, `Ch 4`, `Ch 11`, `Ch 15`, [HB-06](06_benchmarks_errata_and_licenses.md) | DNSMOS/SNR knee; acoustic MinHash leak block; `L01`–`L29` 4-layer zero `NC`/`GPL-3.0` |
 | **Workshop 2 · 3.2** `ms-swift` LoRA & Replay | `Ch 3–04`, `Ch 11`, `Ch 12–13`, [HB-03](03_training_sft_and_rl_recipes.md) | `ρ_txt ≈ 0.50` Pareto knee curbs voice tax; `ENABLE_AUDIO_OUTPUT=0` |
 | **Workshop 2 · 3.3–3.4** Red Lines & Serving | `Ch 7–08`, `Ch 14–15`, `Ch 16`, `Ch 3 §3.3.4`, `Ch 20–22` | Lexical-blindspot SER; tonal $f_0$ & fricatives; $\mathrm{RTF}_{\mathrm{hop}}$; FP8 & edge |
 
@@ -1329,7 +1329,7 @@ Supply the unrounded `retention` object from §3.2 to `four_red_lines_audit`. Pi
 | **Red Line 2 · Proxy / ASR / MER / Tonal & `SIM-o`** (`rl2_proxy_mer_sim_o`) | Pinned normalizer bilingual MER, Mandarin 4-tone $f_0$, raw `SIM-o` (never `SIM-r`), and judge flip | `mer_pct <= 8.0` with ≥1 pp gain and ≤1.5 pp text loss, $f_0 < 50\ \mathrm{cents}$, `sim_o >= 0.75`, `judge_flip <= 0.15` |
 | **Red Line 3 · Hop Streaming RTF & Tail** (`rl3_streaming_rtf`) | Separate causal/streaming; hop-normalized $\mathrm{RTF}_{\mathrm{hop}}$ and edge $p95$ TTFA | $\mathrm{RTF}_{\mathrm{hop}} < 0.70$ and `ttfa_p95_ms <= 400.0` |
 | **Red Line 4 · Quantization & Artifact Probes** (`rl4_artifact_probes`) | Per lexical-blindspot (`2609.26823`), `T-Mimi` (`2601.20094`), and generative SE artifact bounds [`fig162`](../../../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png), check INT4/INT8 SI-SDR, SER, and fricatives | `ser_drop <= 2.0 pp`, `si_sdr_drop <= 1.5 dB`, fricatives `>= 90%`, FP16/FP32 tail |
-| **Gate 5 · 4-Layer License & Watermark** (`gate5_compliance`) | Four-layer transitive license SBOM (zero `NC`/`GPL-3.0`) + MIT watermark (`WavMark`/`SilentCipher`) survival | `sbom_violations == []` and watermark survives transcoding (EU AI Act Art. 50 / GB 45438-2025) |
+| **Gate 5 · 4-Layer License & Watermark** (`gate5_compliance`) | Four-layer transitive license SBOM against [HB-06](06_benchmarks_errata_and_licenses.md) `L01`–`L29` (zero `NC`/`GPL-3.0`) + MIT watermark (`WavMark`/`SilentCipher`) survival | `sbom_violations == []` and watermark survives transcoding (EU AI Act Art. 50 / CA SB 1000 / GB 45438-2025; see `L29`) |
 
 ```python
 """Workshop 2: Pre-launch Four Red Lines + Gate 5 Compliance CI auditor."""
@@ -1558,6 +1558,6 @@ Before signing off your capstone debrief, answer these four concise reflection p
 
 ## Further Navigation
 
-- Training recipes, ZeRO-3 internals, and `verl-omni`: [HB-03](03_training_sft_and_rl_recipes.md); serving, edge runtimes, and AEC fixes: [HB-04](04_serving_edge_and_voice_agents.md); 338 zero-GPU exercises, 18 real-audio masters / 112 contrastive WAVs, and 14 browser labs & micro-simulators (Labs 1–6 + 8 micro-simulators): [HB-05](05_exercises_audio_and_labs.md); benchmarks and 268-repo 4-layer license ledger: [HB-06](06_benchmarks_errata_and_licenses.md) and [HB-00](README.md).
+- Training recipes, ZeRO-3 internals, and `verl-omni`: [HB-03](03_training_sft_and_rl_recipes.md); serving, edge runtimes, and AEC fixes: [HB-04](04_serving_edge_and_voice_agents.md); 338 zero-GPU exercises, 18 real-audio masters / 112 contrastive WAVs, and 14 offline interactive tools (Labs 1–6 + 8 chapter micro-simulators): [HB-05](05_exercises_audio_and_labs.md); benchmarks and 268-repo 4-layer license ledger (`L01`–`L29`): [HB-06](06_benchmarks_errata_and_licenses.md) and [HB-00](README.md).
 - Companion core chapters: [`10_voice-agent-engineering.md`](../../../../chapters_en/10_voice-agent-engineering.md), [`11_data-engineering-and-multimodal-pretraining.md`](../../../../chapters_en/11_data-engineering-and-multimodal-pretraining.md), [`12_multimodal-sft-and-preference.md`](../../../../chapters_en/12_multimodal-sft-and-preference.md), [`14_streaming-serving-edge.md`](../../../../chapters_en/14_streaming-serving-edge.md), [`15_evaluation-benchmarks-selection.md`](../../../../chapters_en/15_evaluation-benchmarks-selection.md), and [`22_appendix-guide.md`](../../../../chapters_en/22_appendix-guide.md); duplex replay logs live in [`docs/replay-duplex.md`](../../../../docs/replay-duplex.md#english).
 - Core acceptance figures: VAD Schmitt hysteresis bounds [`fig159`](../../../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png), multi-stream SFT mask and anti-forgetting [`fig166`](../../../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png), and generative SE artifact bounds [`fig162`](../../../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png).

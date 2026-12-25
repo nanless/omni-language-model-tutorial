@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7fd672295b2c">
+<meta name="tutorial-source-digest" content="b3791f33f25b">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 9 章 · 全双工对话、轮次预测与自然打断 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -580,7 +581,7 @@ $$</p>
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
       微模拟器：Lab 4 / Sim-08 全双工五态状态机与延迟瀑布实验室
-      <span class="sim-embed-sub">动手调节尾挂时长、打断确认帧与 EOT 阈值，实时观察 WAIT / DUAL 转移与 1,150 ms 级联 vs 320 ms 双工差距</span>
+      <span class="sim-embed-sub">切换 1,150 ms 级联与 320 ms 原生双工、三个端点预设（默认 VAD / FireRedVAD / Parakeet-Realtime-EOU），并拖动 VAD 静音等待（100–600 ms）与 RTT（20–200 ms）滑块观察 WAIT / DUAL 转移</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">点击展开交互微模拟器</button>
@@ -590,7 +591,7 @@ $$</p>
   <div class="sim-embed-stage"></div>
 </div>
 
-<p><strong>听觉对照（Group A 合成机理探针 + 真实人声基线，试听前请调低音量并戴立体声耳机）</strong>：下表 4 段确定性合成双声道音频（<code>3.20 s</code>、<code>16 kHz</code>，共享增益 <code>1.0667</code>，未逐文件峰值归一，校验和见 <a href="../codes/chapters/ch11/audio/MANIFEST.json"><code>MANIFEST.json</code></a>）隔离展示状态机时序（左耳 <code>Ch0</code> 男声用户 $f_0 \approx 125\ \mathrm{Hz}$ / 右耳 <code>Ch1</code> 女声系统 $f_0 \approx 225\ \mathrm{Hz}$，不代表自然对话）；另附 2 段真实自然人声单声道切片（LibriVox <em>Sestinas</em> <code>003</code>，PDM 1.0，<code>2.40 s</code> / <code>16 kHz</code>）体会句内微停顿与换气节拍：</p>
+<p><strong>听觉对照（Group A 真实录音时序对照 + 真实人声基线，试听前请调低音量并戴立体声耳机）</strong>：下表 4 段双声道对照音频（<code>3.20 s</code>、<code>16 kHz</code>，共享增益 <code>0.923913</code>，未逐文件峰值归一，校验和见 <a href="../codes/chapters/ch11/audio/MANIFEST.json"><code>MANIFEST.json</code></a>）基于真实中文男声（<code>zh_male_clean.wav</code>，左耳 <code>Ch0</code> 用户）、女声（<code>zh_female_clean.wav</code>，右耳 <code>Ch1</code> 系统）与停顿录音（<code>en_conversational_pause.wav</code>）确定性拼接，隔离展示状态机时序；另附 2 段真实自然人声单声道切片（LibriVox <em>Sestinas</em> <code>003</code>，PDM 1.0，<code>2.40 s</code> / <code>16 kHz</code>）体会句内微停顿与换气节拍：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（试听链接 / 关键秒级听点 / 声学观察重点）"><table>
 <thead>
 <tr>
@@ -604,25 +605,25 @@ $$</p>
 <tr>
 <td><a href="../codes/chapters/ch11/audio/ch11_01_smooth_trp_200ms.wav">ch11_01_smooth_trp_200ms.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch11_01_smooth_trp_200ms.wav" src="../codes/chapters/ch11/audio/ch11_01_smooth_trp_200ms.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>左 <code>[0.10–1.35 s]</code> 落调 $\to$ 右 <strong><code>1.55 s</code></strong> 接话</td>
-<td><code>-18.64</code> / <code>-16.60</code></td>
+<td><code>-17.01</code> / <code>-16.62</code></td>
 <td><code>200 ms</code> 间隙衔接干脆自然</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch11/audio/ch11_02_sluggish_vad_1200ms.wav">ch11_02_sluggish_vad_1200ms.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch11_02_sluggish_vad_1200ms.wav" src="../codes/chapters/ch11/audio/ch11_02_sluggish_vad_1200ms.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>左 <code>[0.10–1.35 s]</code> 结束 $\to$ 右拖至 <strong><code>2.55 s</code></strong></td>
-<td><code>-18.64</code> / <code>-20.46</code></td>
+<td><code>-17.01</code> / <code>-20.55</code></td>
 <td><code>1,200 ms</code> 静音冷场，对讲机感明显</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch11/audio/ch11_03_hesitation_premature_cutoff.wav">ch11_03_hesitation_premature_cutoff.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch11_03_hesitation_premature_cutoff.wav" src="../codes/chapters/ch11/audio/ch11_03_hesitation_premature_cutoff.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>左 <code>[0.90–1.35 s]</code> 犹豫 $\to$ 右 <strong><code>1.20 s</code></strong> 抢话</td>
-<td><code>-16.38</code> / <code>-17.65</code></td>
+<td><code>-15.44</code> / <code>-18.96</code></td>
 <td>短阈值 VAD 误切停顿，双耳 <code>[1.35–2.08 s]</code> 撞车</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch11/audio/ch11_04_hesitation_eot_hold.wav">ch11_04_hesitation_eot_hold.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch11_04_hesitation_eot_hold.wav" src="../codes/chapters/ch11/audio/ch11_04_hesitation_eot_hold.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>左 <code>2.30 s</code> 说完 $\to$ 右 <strong><code>2.50 s</code></strong> 应答</td>
-<td><code>-16.38</code> / <code>-20.38</code></td>
+<td><code>-15.44</code> / <code>-20.65</code></td>
 <td>语义 EOT 守住 <code>WAIT</code> 零抢话</td>
 </tr>
 <tr>
@@ -952,7 +953,7 @@ $$</p>
 <li><strong>失效边界</strong>：自监听要求客户端准确回传已播帧界（驱动隐藏缓冲抖动超 <code>200 ms</code> 仍会锚定漂移）；<a class="eq-ref" href="#eq-9-10">式 (9-10)</a> 过大 $|\lambda|$ 会破坏非控制 token 校准度。</li>
 </ul>
 </details>
-<p><strong>听觉对照（Group B 合成机理探针，共用增益 <code>1.0374</code>，<code>3.20 s</code> / <code>16 kHz</code>，左耳用户 / 右耳系统，请调低音量）</strong>：</p>
+<p><strong>听觉对照（Group B 真实录音重叠与回声对照，母源为中文男/女声与说话人 C <code>zh_speaker_c_clean.wav</code>，共用增益 <code>0.920656</code>，<code>3.20 s</code> / <code>16 kHz</code>，左耳用户 / 右耳系统，请调低音量）</strong>：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（试听链接 / 关键秒级听点）"><table>
 <thead>
 <tr>
@@ -966,32 +967,32 @@ $$</p>
 <tr>
 <td><a href="../codes/chapters/ch11/audio/ch11_05_backchannel_through_dual.wav">ch11_05_backchannel_through_dual.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch11_05_backchannel_through_dual.wav" src="../codes/chapters/ch11/audio/ch11_05_backchannel_through_dual.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>右 <code>[0.15–2.95 s]</code> 续说 + 左 <strong><code>[1.10–1.42 s]</code></strong> 附和</td>
-<td><code>-27.88</code> / <code>-14.00</code></td>
+<td><code>-26.99</code> / <code>-14.06</code></td>
 <td>稳在 <code>DUAL</code> 穿越 <code>320 ms</code> 回馈零断流</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch11/audio/ch11_06_backchannel_false_halt.wav">ch11_06_backchannel_false_halt.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch11_06_backchannel_false_halt.wav" src="../codes/chapters/ch11/audio/ch11_06_backchannel_false_halt.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>左同款轻声 $\to$ 右 <strong><code>[1.18–2.15 s]</code></strong> 骤停</td>
-<td><code>-27.88</code> / <code>-15.98</code></td>
+<td><code>-26.99</code> / <code>-15.78</code></td>
 <td>朴素 VAD 误停近 <code>1 s</code> 后尴尬重启</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch11/audio/ch11_07_true_bargein_yield.wav">ch11_07_true_bargein_yield.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch11_07_true_bargein_yield.wav" src="../codes/chapters/ch11/audio/ch11_07_true_bargein_yield.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>左 <strong><code>1.30 s</code></strong> 强插 $\to$ 右 <strong><code>1.45 s</code></strong> 收声、<strong><code>2.65 s</code></strong> 改答</td>
-<td><code>-18.32</code> / <code>-16.63</code></td>
+<td><code>-16.66</code> / <code>-15.66</code></td>
 <td>仅用 <code>150 ms</code> 退让并切入新意图</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch11/audio/ch11_08_echo_self_interrupt_loop.wav">ch11_08_echo_self_interrupt_loop.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch11_08_echo_self_interrupt_loop.wav" src="../codes/chapters/ch11/audio/ch11_08_echo_self_interrupt_loop.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>右在 <strong><code>0.42 / 1.16 / 1.90 s</code></strong> 连环自断</td>
-<td><code>-23.97</code> / <code>-16.74</code></td>
+<td><code>-26.05</code> / <code>-16.82</code></td>
 <td>无 AEC 时反复被自身房间回声掐断</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch11/audio/ch11_09_aec_clean_bargein.wav">ch11_09_aec_clean_bargein.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch11_09_aec_clean_bargein.wav" src="../codes/chapters/ch11/audio/ch11_09_aec_clean_bargein.wav">请使用上方 WAV 链接下载。</audio></td>
-<td>回声压至 <code>-51.3 dBFS</code> $\to$ 左 <strong><code>1.65 s</code></strong> 插话、右 <strong><code>1.80 s</code></strong> 退让</td>
-<td><code>-19.96</code> / <code>-15.29</code></td>
-<td>DTD-NLMS AEC 达 <strong><code>30.57 dB</code> ERLE</strong>，除回声且保真打断</td>
+<td>纯回声段 <code>[0.45, 1.55] s</code> 残余压至 <code>-55.24 dBFS</code> $\to$ 左 <strong><code>1.65 s</code></strong> 插话、右 <strong><code>1.80 s</code></strong> 退让</td>
+<td><code>-17.98</code> / <code>-15.20</code></td>
+<td>DTD-NLMS AEC 达 <strong><code>32.38 dB</code> ERLE</strong>，除回声且保真打断</td>
 </tr>
 </tbody>
 </table></div>
@@ -1142,7 +1143,7 @@ $$</p>
 <li><strong>论文实验版（Table 2）</strong>：平滑接管率 <code>0.992</code>、平滑轮次延迟 <strong><code>70 ms</code></strong>、合成停顿抢话 <code>0.584</code>、打断后 GPT-4o <code>4.210</code>（延迟 <code>0.400 s</code>）。</li>
 <li><strong>公开发布版 <code>personaplex-7b-v1</code>（Table 6）</strong>：平滑接管率 <code>0.908</code>、平滑轮次延迟 <strong><code>170 ms</code></strong>、合成停顿抢话降至 <code>0.358</code>、打断退让 <code>0.950</code>、打断后 GPT-4o <code>4.290</code>（延迟 <code>0.240 s</code>）。因多项训练条件同时改变，不能将差异单一归因于真人数据。</li>
 </ul>
-<p><strong>听觉对照（PersonaPlex <code>440 Hz</code> 哨兵合成示意，<code>3.20 s</code>，共享增益 <code>1.0667</code>，请调低音量）</strong>：<a href="../codes/chapters/ch11/audio/ch11_10_personaplex_440hz_prefill.wav">ch11_10_personaplex_440hz_prefill.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch11_10_personaplex_440hz_prefill.wav" src="../codes/chapters/ch11/audio/ch11_10_personaplex_440hz_prefill.wav">请使用上方 WAV 链接下载。</audio> 左耳 <code>[0.00–1.50 s]</code> 播放 <code>440 Hz</code> 纯音（<code>-12.58 dBFS</code>）、右耳依次播放音色提示与静默读角色（<code>-16.40 dBFS</code>），左耳 <code>[1.65–2.45 s]</code> 提问后右耳 <code>2.52 s</code> 接话（脚本预设 <code>70 ms</code> 间隔，仅演示机制，不测实机延迟）。</p>
+<p><strong>听觉对照（PersonaPlex <code>440 Hz</code> 纯音哨兵 + 真实中文男/女声对照，<code>3.20 s</code>，共享增益 <code>0.923913</code>，请调低音量）</strong>：<a href="../codes/chapters/ch11/audio/ch11_10_personaplex_440hz_prefill.wav">ch11_10_personaplex_440hz_prefill.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch11_10_personaplex_440hz_prefill.wav" src="../codes/chapters/ch11/audio/ch11_10_personaplex_440hz_prefill.wav">请使用上方 WAV 链接下载。</audio> 左耳 <code>[0.00–1.50 s]</code> 播放 <code>440 Hz</code> 纯音（全轨 <code>-13.18 dBFS</code>）、右耳依次播放真实女声音色提示与静默读角色（全轨 <code>-16.73 dBFS</code>），左耳 <code>[1.65–2.45 s]</code> 真实男声提问后右耳 <code>2.52 s</code> 接话（脚本预设 <code>70 ms</code> 间隔，仅演示机制，不测实机延迟）。</p>
 <h3 id="sec-9-3-3">9.3.3 <code>[★★ 进阶选读]</code> PersonaPlex KV 钉住与 440 Hz 哨兵定量剖析</h3>
 <p>FIFO 滑窗超过容量 $W$ 后会把前缀 $[0, S_p)$ 彻底挤出窗口，令提示注意力归零；KV 钉住固定保留前 $S_p$ 槽位以换取长对话人设不漂移，代价是有效对话回看窗口缩短为 $W - S_p$。完整索引公式、提示注意力近似与 <code>440 Hz</code> 窄带频谱分离推导（式 <code>9-15</code> ～ <code>9-18</code>）折叠如下，首遍读者可直接跳读<a class="fig-ref" href="#fig-48">图 48</a>：</p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
@@ -1743,7 +1744,7 @@ $$</p>
 </ul>
 </details>
 <details class="tutorial-disclosure">
-<summary>拓展练习：TRP 分布、自适应 EOT、重叠判别、架构算例与前沿理论（共 13 题：E09-01、E09-03、E09-06、E09-09 ～ E09-18）</summary>
+<summary>拓展练习（13 题）：TRP、EOT、重叠、架构与前沿（E09-01/03/06/09–18）</summary>
 <p><a id="e09-01"></a></p>
 <h4 id="e09-01-heading">E09-01：<code>[热身 · 纸笔+零 GPU]</code> 人类 TRP 轮次间隔分布与 Levinson 认知悖论</h4>
 <p>在 $N = 2{,}000$ 轮模拟间隔（种子 <code>901</code>，<code>25 ms</code> 分箱）上运行 <code>simulate_human_trp_gap_stats</code>，统计众数、中位数、负偏移重叠占比与 $[0, 400]\ \mathrm{ms}$ 占比；按式 <a class="eq-ref" href="#eq-9-1">(9-1)</a>～<a class="eq-ref" href="#eq-9-2">(9-2)</a> 求 $T_{\mathrm{plan}}=600.0\ \mathrm{ms},\ T_{\mathrm{init}}=0,\ \Delta_{\mathrm{TRP}}=200.0\ \mathrm{ms}$ 时的提前量。</p>
@@ -1857,7 +1858,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="08_music-sfx-av-generation.html">← 第 8 章 · 音乐、音效、原生音视频生成与指令分离</a><a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7fd672295b2c</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b3791f33f25b</code></div>
     </footer>
   </main>
   </div>

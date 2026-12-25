@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="15d05ed23c47">
+<meta name="tutorial-source-digest" content="b443b249b1c4">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
 <meta name="omni-repo-root" content="../../">
@@ -141,8 +142,8 @@ window.MathJax = {
     <div class="content">
       <h1>Handbook 07: End-to-End Full-Duplex Voice Agent &amp; Omni SFT Capstone (HB-07)</h1>
 <blockquote>
-<p><strong>Handbook scope</strong>. Workshop 1 builds a WebRTC Voice Agent with non-blocking Remote MCP and targets a first response under 400 ms. Workshop 2 aims to retain 500 Mandarin and English clips for <code>ms-swift</code> LoRA tuning, the Four Red Lines audit and quantized deployment in the cloud and at the edge.</p>
-<p><strong>Environment &amp; Evidence (Information cutoff: 2026-12-25)</strong>: Run commands inside isolated <code>uv</code> envs without modifying root zero-GPU <code>.venv</code>. Badges follow <a href="index.html"><code>README.md</code></a> (<code>[A-Source Verified]</code>, <code>[B-Official Docs &amp; Paper]</code>, <code>[C-Isolated GPU Recipe]</code>); licenses align with <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> (268 locked repositories).</p>
+<p><strong>Information Cutoff: 2026-12-25</strong>. Workshop 1 builds a WebRTC Voice Agent with non-blocking Remote MCP and targets a first response under 400 ms. Workshop 2 aims to retain 500 Mandarin and English clips for <code>ms-swift</code> LoRA tuning, the Four Red Lines audit, and quantized deployment in the cloud and at the edge.</p>
+<p><strong>Environment &amp; Evidence</strong>: Run commands inside isolated <code>uv</code> envs without modifying root zero-GPU <code>.venv</code>. Badges follow <a href="index.html"><code>README.md</code></a> (<code>[A-Source Verified]</code>, <code>[B-Official Docs &amp; Paper]</code>, <code>[C-Isolated GPU Recipe]</code>); licenses align with <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> (268 locked repositories) and <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> (<code>L01</code>–<code>L29</code>).</p>
 </blockquote>
 <hr />
 <h2 id="sec-1">1. Overview, Full-Book Map &amp; Acceptance Gates</h2>
@@ -170,7 +171,7 @@ window.MathJax = {
 <tr>
 <td style="text-align: left;"><strong>Workshop 2 · 3.1</strong> Curation, MinHash &amp; License</td>
 <td style="text-align: left;"><code>Ch 2</code>, <code>Ch 4</code>, <code>Ch 11</code>, <code>Ch 15</code>, <a href="06_benchmarks_errata_and_licenses.html">HB-06</a></td>
-<td style="text-align: left;">DNSMOS/SNR knee; acoustic MinHash leak block; 4-layer zero <code>NC</code>/<code>GPL-3.0</code></td>
+<td style="text-align: left;">DNSMOS/SNR knee; acoustic MinHash leak block; <code>L01</code>–<code>L29</code> 4-layer zero <code>NC</code>/<code>GPL-3.0</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Workshop 2 · 3.2</strong> <code>ms-swift</code> LoRA &amp; Replay</td>
@@ -1548,8 +1549,8 @@ if __name__ == &quot;__main__&quot;:
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Gate 5 · 4-Layer License &amp; Watermark</strong> (<code>gate5_compliance</code>)</td>
-<td style="text-align: left;">Four-layer transitive license SBOM (zero <code>NC</code>/<code>GPL-3.0</code>) + MIT watermark (<code>WavMark</code>/<code>SilentCipher</code>) survival</td>
-<td style="text-align: left;"><code>sbom_violations == []</code> and watermark survives transcoding (EU AI Act Art. 50 / GB 45438-2025)</td>
+<td style="text-align: left;">Four-layer transitive license SBOM against <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> <code>L01</code>–<code>L29</code> (zero <code>NC</code>/<code>GPL-3.0</code>) + MIT watermark (<code>WavMark</code>/<code>SilentCipher</code>) survival</td>
+<td style="text-align: left;"><code>sbom_violations == []</code> and watermark survives transcoding (EU AI Act Art. 50 / CA SB 1000 / GB 45438-2025; see <code>L29</code>)</td>
 </tr>
 </tbody>
 </table></div>
@@ -1880,7 +1881,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 <hr />
 <h2 id="h2-further-navigation">Further Navigation</h2>
 <ul>
-<li>Training recipes, ZeRO-3 internals, and <code>verl-omni</code>: <a href="03_training_sft_and_rl_recipes.html">HB-03</a>; serving, edge runtimes, and AEC fixes: <a href="04_serving_edge_and_voice_agents.html">HB-04</a>; 338 zero-GPU exercises, 18 real-audio masters / 112 contrastive WAVs, and 14 browser labs &amp; micro-simulators (Labs 1–6 + 8 micro-simulators): <a href="05_exercises_audio_and_labs.html">HB-05</a>; benchmarks and 268-repo 4-layer license ledger: <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> and <a href="index.html">HB-00</a>.</li>
+<li>Training recipes, ZeRO-3 internals, and <code>verl-omni</code>: <a href="03_training_sft_and_rl_recipes.html">HB-03</a>; serving, edge runtimes, and AEC fixes: <a href="04_serving_edge_and_voice_agents.html">HB-04</a>; 338 zero-GPU exercises, 18 real-audio masters / 112 contrastive WAVs, and 14 offline interactive tools (Labs 1–6 + 8 chapter micro-simulators): <a href="05_exercises_audio_and_labs.html">HB-05</a>; benchmarks and 268-repo 4-layer license ledger (<code>L01</code>–<code>L29</code>): <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> and <a href="index.html">HB-00</a>.</li>
 <li>Companion core chapters: <a href="../10_voice-agent-engineering.html"><code>10_voice-agent-engineering.md</code></a>, <a href="../11_data-engineering-and-multimodal-pretraining.html"><code>11_data-engineering-and-multimodal-pretraining.md</code></a>, <a href="../12_multimodal-sft-and-preference.html"><code>12_multimodal-sft-and-preference.md</code></a>, <a href="../14_streaming-serving-edge.html"><code>14_streaming-serving-edge.md</code></a>, <a href="../15_evaluation-benchmarks-selection.html"><code>15_evaluation-benchmarks-selection.md</code></a>, and <a href="../22_appendix-guide.html"><code>22_appendix-guide.md</code></a>; duplex replay logs live in <a href="../../docs/replay-duplex.md#english"><code>docs/replay-duplex.md</code></a>.</li>
 <li>Core acceptance figures: VAD Schmitt hysteresis bounds <a href="../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png"><code>fig159</code></a>, multi-stream SFT mask and anti-forgetting <a href="../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>, and generative SE artifact bounds <a href="../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png"><code>fig162</code></a>.</li>
 </ul>
@@ -1888,7 +1889,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>15d05ed23c47</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b443b249b1c4</code></div>
     </footer>
   </main>
   </div>

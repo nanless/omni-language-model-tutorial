@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 435" width="1140" height="435" role="img" aria-label="How Audio Becomes LLM Tokens and Speaks Out: 00a Quick-Start Pipeline">
   <title>How Audio Becomes LLM Tokens and Speaks Out: 00a Quick-Start Pipeline</title>
-  <desc>Paired w/ 15-min zero-GPU first_omni_lab.py: from waveform sampling &amp; codecs to low-latency speech</desc>
+  <desc>Paired with 15-min zero-GPU first_omni_lab.py: from waveform sampling &amp; codecs to low-latency speech</desc>
   <defs>
     <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A" />
@@ -31,10 +31,10 @@
   <rect x="0.75" y="0.75" width="1138.5" height="433.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
   <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2" />
   <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">How Audio Becomes LLM Tokens and Speaks Out: 00a Quick-Start Pipeline</text>
-  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Paired w/ 15-min zero-GPU first_omni_lab.py: from waveform sampling &amp; codecs to low-latency speech</text>
+  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Paired with 15-min zero-GPU first_omni_lab.py: from waveform sampling &amp; codecs to low-latency speech</text>
   <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1" />
   <rect x="15" y="80" width="435.6" height="276" fill="#F2F9FA" rx="8" stroke="#8BC5CB" stroke-width="1.1" stroke-dasharray="5,3" />
-  <text x="25" y="94" font-size="10.75" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Acoustic Frontend (Ch00 / Ch02)</text>
+  <text x="25" y="94" font-size="11" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Acoustic Frontend (Ch00 / Ch02)</text>
   <rect x="464.6" y="80" width="435.6" height="276" fill="#F8F7FC" rx="8" stroke="#BEB5E0" stroke-width="1.1" stroke-dasharray="5,3" />
   <text x="474.6" y="94" font-size="11" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Codec &amp; Backbone (Ch03 / Ch06)</text>
   <rect x="914.2" y="80" width="210.8" height="276" fill="#F3FAF6" rx="8" stroke="#92CCB1" stroke-width="1.1" stroke-dasharray="5,3" />
@@ -69,7 +69,7 @@
   <rect x="70.95" y="318.1" width="98.91" height="17.8" fill="#E6F4F5" rx="4" stroke="#8BC5CB" stroke-width="1" />
   <text x="120.4" y="327" font-size="9" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">256 kbps Raw PCM</text>
   <line x1="221.8" y1="230.7" x2="242.8" y2="230.7" stroke="#333E4A" stroke-width="1.7" marker-end="url(#arrow-ink)" />
-  <text x="232.3" y="218.7" font-size="7.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Frame</text>
+  <text x="232.3" y="218.7" font-size="8.4" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Frame</text>
   <rect x="246.8" y="108" width="196.8" height="236" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35" />
   <rect x="247.8" y="109" width="194.8" height="30" fill="#0F6A73" rx="6" />
   <rect x="247.8" y="132" width="194.8" height="7" fill="#0F6A73" />
@@ -104,7 +104,7 @@
   <rect x="294.78" y="318.1" width="100.83" height="17.8" fill="#E6F4F5" rx="4" stroke="#8BC5CB" stroke-width="1" />
   <text x="345.2" y="327" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">100 → 12.5 Hz</text>
   <line x1="446.6" y1="230.7" x2="467.6" y2="230.7" stroke="#333E4A" stroke-width="1.7" marker-end="url(#arrow-ink)" />
-  <text x="457.1" y="218.7" font-size="7.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Quant</text>
+  <text x="457.1" y="218.7" font-size="8.4" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Quant</text>
   <rect x="471.6" y="108" width="196.8" height="236" fill="#FFFFFF" rx="7" stroke="#BEB5E0" stroke-width="1.35" />
   <rect x="472.6" y="109" width="194.8" height="30" fill="#5B4B9A" rx="6" />
   <rect x="472.6" y="132" width="194.8" height="7" fill="#5B4B9A" />
@@ -124,7 +124,7 @@
   <rect x="530.05" y="318.1" width="79.91" height="17.8" fill="#F0EEF9" rx="4" stroke="#BEB5E0" stroke-width="1" />
   <text x="570" y="327" font-size="9.8" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">&gt;200× Comp.</text>
   <line x1="671.4" y1="230.7" x2="692.4" y2="230.7" stroke="#333E4A" stroke-width="1.7" marker-end="url(#arrow-ink)" />
-  <text x="681.9" y="218.7" font-size="7.8" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Model</text>
+  <text x="681.9" y="218.7" font-size="8.4" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Model</text>
   <rect x="696.4" y="108" width="196.8" height="236" fill="#FFFFFF" rx="7" stroke="#E8C38A" stroke-width="1.35" />
   <rect x="697.4" y="109" width="194.8" height="30" fill="#B45309" rx="6" />
   <rect x="697.4" y="132" width="194.8" height="7" fill="#B45309" />

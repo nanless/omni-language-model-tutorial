@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7fd672295b2c">
+<meta name="tutorial-source-digest" content="b3791f33f25b">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 8 章 · 音乐、音效、原生音视频生成与指令分离 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -767,16 +768,16 @@ window.MathJax = {
 <p><img alt="图 8-SVG 跨帧率音视频 Scaled-RoPE 锁相与 ITU-R 非对称同步窗" src="../figures/svg/svg_ch08_scaled_rope_av.svg" /></p>
 <p><strong>三问读懂图 8-SVG 原理图</strong>：</p>
 <ol>
-<li><strong>上栏 (a) 的跨帧率刻度对比在看什么？</strong> 对比未缩放与缩放两种 RoPE：视频（如 <code>24/25 FPS</code>）与音频（如 <code>25/43.07 Hz</code>）的离散帧序号以不同步速前进，乘上 $r_v/r_a$ 缩放因子后，两个异构时间轴在同一物理秒 $t_{\mathrm{sec}}$ 对应的旋转相位严格重合，消除了跨模态相位滑移。</li>
+<li><strong>上栏 (a) 的跨帧率刻度对比在看什么？</strong> 以 <code>24 fps</code> 视频（<code>41.7 ms</code>/帧）与 <code>12.5 Hz</code> 音频（<code>80.0 ms</code>/帧）为例，将音频角频率乘以缩放因子 $24/12.5 = 1.92$（$\theta_a = 1.92\,\theta_v$）后，两条异构时间轴在 <code>v6↔a3 (≈0.25 s)</code>、<code>v12↔a6 (≈0.50 s)</code>、<code>v19↔a10 (≈0.80 s)</code> 等同一物理秒刻度上严格锁相，消除跨模态相位滑移（<code>25 Hz</code> 与 <code>43.07 Hz</code> 跨帧率相位误差数值对照见 <code>E08-11</code>）。</li>
 <li><strong>下栏 (b) 的非对称同步窗与它是什么关系？</strong> Scaled-RoPE 是在模型内部把帧间物理时钟钉齐的<strong>结构手段</strong>，而 ITU-R BT.1359（<code>[-125, +45] ms</code>）与 EBU R37（<code>[-60, +40] ms</code>）非对称容忍带则是交付端的<strong>感知验收裁判</strong>——只有内部时钟锁死，外部输出偏移才能稳收于窄窗内而不撞穿 <code>+45 ms</code> 声超前红线。</li>
 <li><strong>这幅图支撑哪句判断？</strong> 音视频跨模态对齐不是靠暴力堆配对数据碰运气，而是由“统一物理时间坐标 + 严格带符号窗口验收”闭环保障的（也可在<a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2</a> 互动核对三维时钟网格）。</li>
 </ol>
 <figure id="fig-43" class="book-figure"><a class="figure-original" href="../figures/fig43_ch08_av_sync_offset_curve.png" title="点击查看原尺寸图"><img loading="lazy" alt="图43 ITU-R BT.1359 与 EBU R37 非对称音画同步容忍窗及跨模态起音互相关曲线（机理仿真）" src="../figures/fig43_ch08_av_sync_offset_curve.png" /></a><figcaption>图43 ITU-R BT.1359 与 EBU R37 非对称音画同步容忍窗及跨模态起音互相关曲线（机理仿真）</figcaption></figure>
-<p><strong>三步读懂<a class="fig-ref" href="#fig-43">图 43</a> 与试听对照</strong>：① 左图 (a) 用浅绿与浅蓝带标出 <code>ITU-R BT.1359</code> 与 <code>EBU R37</code> 非对称窗，绿虚线（共享时钟联合生成）稳居窗内，橙线（无对齐后配音）宽散穿帮；② 右图 (b) 中精准同步峰落在 <code>0 ms</code>，晚响 120 ms 峰左移至 <code>-120 ms</code>（紧贴 <code>-125 ms</code> 悬崖）；③ 点播下方两段由 <a href="../codes/chapters/ch08/examples/generate_ch08_audio.py"><code>generate_ch08_audio.py</code></a> 合成的共享增益 WAV（内嵌 <code>2.6 kHz</code> 视觉节拍参考滴答声，试听前请调低音量）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（试听文件（2.56 s，16 kHz，共享增益 0.5307） / RMS / Peak（dBFS））"><table>
+<p><strong>三步读懂<a class="fig-ref" href="#fig-43">图 43</a> 与试听对照</strong>：① 左图 (a) 用浅绿与浅蓝带标出 <code>ITU-R BT.1359</code> 与 <code>EBU R37</code> 非对称窗，绿虚线（共享时钟联合生成）稳居窗内，橙线（无对齐后配音）宽散穿帮；② 右图 (b) 中精准同步峰落在 <code>0 ms</code>，晚响 120 ms 峰左移至 <code>-120 ms</code>（紧贴 <code>-125 ms</code> 悬崖）；③ 点播下方两段由 <a href="../codes/chapters/ch08/examples/generate_ch08_audio.py"><code>generate_ch08_audio.py</code></a> 基于真实 CC0 非洲陶土手鼓撞击母源与 <code>2.6 kHz</code> 视觉节拍参考滴答声生成的共享增益 WAV（试听前请调低音量）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（试听文件（2.56 s，16 kHz，共享增益 0.8722） / RMS / Peak（dBFS））"><table>
 <thead>
 <tr>
-<th scope="col">试听文件（2.56 s，16 kHz，共享增益 <code>0.5307</code>）</th>
+<th scope="col">试听文件（2.56 s，16 kHz，共享增益 <code>0.8722</code>）</th>
 <th scope="col">RMS / Peak（dBFS）</th>
 <th scope="col">ITU-R 偏移 $\Delta_{\mathrm{AV}}$</th>
 <th scope="col">听辨观察要点（节拍点 <code>0.40 / 1.00 / 1.60 / 2.20 s</code>）</th>
@@ -785,15 +786,15 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch08/audio/ch08_av_in_sync.wav"><code>ch08_av_in_sync.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch08_av_in_sync.wav" src="../codes/chapters/ch08/audio/ch08_av_in_sync.wav">请使用上方 WAV 链接下载。</audio></td>
-<td>$-28.48$ / $-1.41$</td>
-<td><strong><code>-0.02 ms</code></strong></td>
-<td><code>2.6 kHz</code> 滴答声与木敲声精准锁合，听感为 4 记利落单响</td>
+<td>$-23.81$ / $-1.41$</td>
+<td><strong><code>-0.23 ms</code></strong></td>
+<td><code>2.6 kHz</code> 节拍滴答与真实陶土手鼓撞击精准锁合，听感为 4 记利落单响</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch08/audio/ch08_av_desync_120ms.wav"><code>ch08_av_desync_120ms.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch08_av_desync_120ms.wav" src="../codes/chapters/ch08/audio/ch08_av_desync_120ms.wav">请使用上方 WAV 链接下载。</audio></td>
-<td>$-28.36$ / $-3.75$</td>
-<td><strong><code>-120.05 ms</code></strong></td>
-<td>木敲声晚至 <code>0.52 / 1.12 / 1.72 / 2.32 s</code>，呈现明显“滴—哒”双响拖拍</td>
+<td>$-23.83$ / $-3.35$</td>
+<td><strong><code>-120.31 ms</code></strong></td>
+<td>陶土手鼓晚至 <code>0.52 / 1.12 / 1.72 / 2.32 s</code>，呈现明显“滴—咚”双响拖拍</td>
 </tr>
 </tbody>
 </table></div>
@@ -1093,11 +1094,11 @@ window.MathJax = {
 <p><strong>符号速译</strong>：$\bar{Q}=\mathbb{E}[Q_j]$ 为单次无重排采样的真实质量期望；$\rho$ 为代理裁判与真实听感的相关系数；$\sigma_Q$ 为单次采样真实质量标准差；$Z_j\sim\mathcal{N}(0,1)$ 为独立标准正态变量，其最大值期望仅按 $\sim\sqrt{2\ln k}$ 缓慢增长。实验 <code>E08-16</code> 表明：校准裁判下 $k=1\to 2\to 4\to 8$ 带来 <code>0.0 → +1.46 → +2.06 → +2.90 dB</code> 增益；但若分布外失配令 $\rho=0$，理论期望归零（实测仅 <code>+0.29 dB</code> 随机涨落），白耗 $8\times$ 算力。</p>
 </blockquote>
 <figure id="fig-44" class="book-figure"><a class="figure-original" href="../figures/fig44_ch08_sam_audio_stem_snr.png" title="点击查看原尺寸图"><img loading="lazy" alt="图44 Meta SAM Audio 六域文本提示分离实测 SAJ/主观 OVR 得分与测试期 Best-of-k 重排边际递减规律" src="../figures/fig44_ch08_sam_audio_stem_snr.png" /></a><figcaption>图44 Meta SAM Audio 六域文本提示分离实测 SAJ/主观 OVR 得分与测试期 Best-of-k 重排边际递减规律</figcaption></figure>
-<p><strong>三步读懂<a class="fig-ref" href="#fig-44">图 44</a> 与四轨试听对照</strong>：① 左图 (a) 引用原论文表 10 六域均值（1–5 分制）：FlowSep 为 <code>SAJ 2.27 / OVR 2.42</code>，AudioSep 为 <code>2.67 / 2.85</code>，双轨 SAM Audio 跃升至 <strong><code>SAJ 4.52 / OVR 4.09</code></strong>；② 右图 (b) 定位 <code>k=8</code>（<code>256 NFE</code>）性价比拐点——再翻倍至 <code>k=16</code>（<code>512 NFE</code>）仅多增 <code>0.62</code> 仿真单位；③ 点播下方 4 段由 <a href="../codes/chapters/ch08/examples/generate_ch08_audio.py"><code>generate_ch08_audio.py</code></a> 合成的共享增益 WAV（试听前请调低音量）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 21（试听音频（16 kHz，共享增益 0.7879） / RMS / Peak（dBFS））"><table>
+<p><strong>三步读懂<a class="fig-ref" href="#fig-44">图 44</a> 与四轨试听对照</strong>：① 左图 (a) 引用原论文表 10 六域均值（1–5 分制）：FlowSep 为 <code>SAJ 2.27 / OVR 2.42</code>，AudioSep 为 <code>2.67 / 2.85</code>，双轨 SAM Audio 跃升至 <strong><code>SAJ 4.52 / OVR 4.09</code></strong>；② 右图 (b) 定位 <code>k=8</code>（<code>256 NFE</code>）性价比拐点——再翻倍至 <code>k=16</code>（<code>512 NFE</code>）仅多增 <code>0.62</code> 仿真单位；③ 点播下方 4 段由 <a href="../codes/chapters/ch08/examples/generate_ch08_audio.py"><code>generate_ch08_audio.py</code></a> 基于真实 CC0 巴赫大钢琴与非洲陶土手鼓母源生成的共享增益 WAV（试听前请调低音量）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 21（试听音频（16 kHz，共享增益 0.8596） / RMS / Peak（dBFS））"><table>
 <thead>
 <tr>
-<th scope="col">试听音频（16 kHz，共享增益 <code>0.7879</code>）</th>
+<th scope="col">试听音频（16 kHz，共享增益 <code>0.8596</code>）</th>
 <th scope="col">RMS / Peak（dBFS）</th>
 <th scope="col">相对目标 <code>SI-SDR</code></th>
 <th scope="col">听觉与分离审计要点</th>
@@ -1106,27 +1107,27 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch08/audio/ch08_chord_target.wav"><code>ch08_chord_target.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch08_chord_target.wav" src="../codes/chapters/ch08/audio/ch08_chord_target.wav">请使用上方 WAV 链接下载。</audio></td>
-<td>$-16.97$ / $-7.75$</td>
+<td>$-16.21$ / $-3.74$</td>
 <td>基准锚点</td>
-<td>纯净 C–F–G–C 四小节谐波和弦（目标轨）</td>
+<td>纯净真实巴赫大钢琴乐段（目标轨）</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch08/audio/ch08_percussion_residual.wav"><code>ch08_percussion_residual.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch08_percussion_residual.wav" src="../codes/chapters/ch08/audio/ch08_percussion_residual.wav">请使用上方 WAV 链接下载。</audio></td>
-<td>$-20.45$ / $-5.03$</td>
+<td>$-17.79$ / $-2.64$</td>
 <td>背景干扰轨</td>
-<td>16 拍宽带清脆军鼓与沙锤打击乐（残余轨）</td>
+<td>真实非洲陶土手鼓打击乐段（残余轨）</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch08/audio/ch08_mixture_sum.wav"><code>ch08_mixture_sum.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch08_mixture_sum.wav" src="../codes/chapters/ch08/audio/ch08_mixture_sum.wav">请使用上方 WAV 链接下载。</audio></td>
-<td>$-15.36$ / $-1.11$</td>
-<td>$+3.472\ \mathrm{dB}$</td>
-<td>两轨线性叠加，密集打击乐明显遮蔽和弦尾音</td>
+<td>$-13.88$ / $-1.11$</td>
+<td>$+1.649\ \mathrm{dB}$</td>
+<td>两轨线性物理叠加，低频手鼓瞬态明显遮蔽钢琴泛音</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch08/audio/ch08_sam_separated_target.wav"><code>ch08_sam_separated_target.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch08_sam_separated_target.wav" src="../codes/chapters/ch08/audio/ch08_sam_separated_target.wav">请使用上方 WAV 链接下载。</audio></td>
-<td>$-18.32$ / $-7.87$</td>
-<td><strong><code>+15.807 dB</code></strong></td>
-<td>盲双轨分离：<strong>SI-SDRi <code>+12.334 dB</code></strong>，残余串音 <code>0.36%</code>，守恒误差 <code>0.0</code></td>
+<td>$-16.53$ / $-3.93$</td>
+<td><strong><code>+16.693 dB</code></strong></td>
+<td>双轨守恒软维纳分离：<strong>SI-SDRi <code>+15.044 dB</code></strong>，残余串音 <code>0.43%</code>（<code>0.004329</code>），守恒误差 <code>0.0</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -1352,7 +1353,7 @@ window.MathJax = {
     <nav class="pager" aria-label="章节翻页"><a href="07_audio-understanding-reasoning.html">← 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a><a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7fd672295b2c</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b3791f33f25b</code></div>
     </footer>
   </main>
   </div>

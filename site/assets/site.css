@@ -1175,8 +1175,27 @@ td .awp-wave-stage { height: 42px; }
   display: block;
   width: 100%;
   height: 520px;
+  min-height: 460px;
   border: 0;
   background: var(--bg-panel);
+  transition: height 0.16s ease;
+}
+
+/* Dark-mode button contrast (WCAG AA >= 7:1) & soft-paper figure attenuation */
+[data-theme="dark"] .awp-play-btn,
+[data-theme="dark"] .awp-play-btn:hover,
+[data-theme="dark"] .audio-wave-player.is-playing .awp-play-btn,
+[data-theme="dark"] .sim-activate-btn,
+[data-theme="dark"] .skip-link:focus,
+[data-theme="dark"] .lang-pill a:hover,
+[data-theme="dark"] .page-tool-btn:hover {
+  color: #101419;
+}
+[data-theme="dark"] img[src$=".svg"],
+[data-theme="dark"] .book-figure img {
+  background: #E8E4DA;
+  border-color: #2E3947;
+  filter: brightness(0.90) contrast(1.04);
 }
 
 /* Pager, Footer & Toast */
@@ -1240,9 +1259,43 @@ td .awp-wave-stage { height: 42px; }
   .sidebar.open, .rail.open { transform: translateX(0); }
   .topnav-rail-btn { display: inline-flex; }
   .ba-compare-grid { grid-template-columns: 1fr; }
-  .site-topbar { padding: 6px 10px; }
-  .site-topnav { flex-wrap: wrap; gap: 6px; }
+  .site-topbar { padding: 6px 10px; max-width: 100%; }
+  .site-topnav { flex-wrap: wrap; gap: 6px; min-width: 0; max-width: 100%; }
+  .topnav-left { flex-wrap: wrap; max-width: 100%; }
+  .topnav-links { flex-wrap: wrap; max-width: 100%; }
+  .topnav-menu {
+    left: auto;
+    right: 0;
+    min-width: min(260px, calc(100vw - 20px));
+    max-width: calc(100vw - 20px);
+  }
   .main { margin: 10px auto 40px; padding: 16px 14px 36px; border-radius: 0; border-left: none; border-right: none; }
+}
+
+@media (max-width: 640px) {
+  .site-topbar { padding: 6px 10px; max-width: 100%; }
+  .site-topnav { flex-wrap: nowrap; gap: 6px; min-width: 0; max-width: 100%; }
+  .topnav-left { flex: 0 0 auto; min-width: 0; max-width: 100%; }
+  .topnav-links { display: none; }
+  .topnav-actions {
+    gap: 4px;
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .topnav-actions::-webkit-scrollbar { display: none; }
+  .topnav-search-btn,
+  .topnav-toggle-btn,
+  .topnav-lang { padding: 4px 7px; font-size: 12px; }
+  .topnav-search-btn kbd { display: none; }
+  .topnav-menu {
+    right: 0;
+    left: auto;
+    max-width: calc(100vw - 20px);
+  }
 }
 
 @media print {

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F6A73'/%3E%3Cpath d='M7 18h3v5H7zm5-6h3v11h-3zm5-4h3v15h-3zm5 7h3v8h-3z' fill='%23FAF8F2'/%3E%3C/svg%3E">
 <title>Sim-13 · 三代音频水印 BER、McAdams 极角弯曲与 2026-12-25 合规检查台 / Audio Watermark BER, McAdams Warping &amp; Compliance Workbench</title>
 <link rel="stylesheet" href="lab_core.css">
 <style>
@@ -83,7 +84,7 @@
 
   <div class="guide-card hide-in-embed" role="region" aria-labelledby="guide-h" id="guideCard">
     <div class="guide-head">
-      <p id="guide-h" class="guide-title" data-i18n="guideTitle">3 步引导探索（从“洗白崩溃”到“声道匿名”再到“合规闭环”）</p>
+      <p id="guide-h" class="guide-title" data-i18n="guideTitle">3 步引导探索（从“洗白崩溃”到“声道匿名”再到“合规核验”）</p>
       <span id="statusBadge" class="badge">RVQ Washout · α=0.80 · 2026-12-25 Audit</span>
     </div>
     <div class="guide-grid">
@@ -529,7 +530,7 @@ const Sim13 = (function () {
     };
   }
 
-  // 2. Exact McAdams LPC pole-angle warping (matches ch17/core/privacy_fingerprint.py:mcadams_anonymize Eq. 16-26..28)
+  // 2. Exact McAdams LPC pole-angle warping (matches ch17/core/privacy_fingerprint.py:mcadams_anonymize Eqs. 16-14..15)
   function mcadamsPoleWarp(formantsHz, alpha, sampleRate, radii) {
     const fs = sampleRate !== undefined ? Number(sampleRate) : 16000.0;
     const a = Number(alpha);
@@ -846,7 +847,7 @@ const Sim13 = (function () {
       tierBadge: "[Tier A · 真实物理/数学核 · 已与 Python 代码核对拍]",
       tierMeta: "对齐 ch17/core/latent_watermarks.py & privacy_fingerprint.py · 含 CA SB 1000 / BIPA SB 2979 / C2PA 2.5 / SynthID.com",
       intro: "将第 16 章三大可验证安全与隐私核心放入同一实验台：扩频/心理声学/Codec-in-the-loop 三代水印的精确二项显著性 p 值、香农容量与 Deepfake-Eval-2024 野外 AUC 暴跌 48% 压测；McAdams 声道极角 φ^α 实时弯曲；以及 2026-12-25 全球音频 AI 法规合规审计器。",
-      guideTitle: "3 步引导探索（从“洗白崩溃”到“声道匿名”再到“合规闭环”）",
+      guideTitle: "3 步引导探索（从“洗白崩溃”到“声道匿名”再到“合规核验”）",
       g1h: "对比三代水印抗 RVQ 洗白",
       g1p: "在 Tab 1 选「未见神经 RVQ 重编码」：看扩频水印 BER 飙至 ~37.5%（p 失守），而 Codec-in-the-loop 潜水印仍守住 p < 10⁻⁵，同时查看 Deepfake-Eval-2024 野外 AUC 暴跌 48%。",
       g2h: "拖动 McAdams α 看极点漂移",
@@ -1602,12 +1603,12 @@ const Sim13 = (function () {
       : `Ruling as of ${audit.as_of_date}: ${audit.verdict} (${audit.n_violations} violation(s), ${audit.pending_legislation_advisories.length} advisory note(s); US Federal NO FAKES Act remains PENDING_NOT_ENACTED). ${state.asOfDate >= "2026-12-25" ? "Active 2026-12-25 rules enforce CA SB 1000 (1M MAU repealed), BIPA SB 2979 (per-person single recovery), C2PA 2.5 & SynthID.com." : "Legacy 2026-12-07 rules keep the 1M MAU threshold—switch to 2026-12-25 to see the difference."}`;
 
     setRichParagraphs(document.getElementById("mathBody"), zh ? [
-      [{ b: "• Tab 1 · 精确二项检验与香农水印容量（Eq. 16-14 & 16-21）：" }, { code: "p = 2^(-K) Σ_{k=K-e}^K C(K, k)" }, "，", { code: "z = (K - e - 0.5K) / sqrt(0.25K)" }, "，", { code: "C = B · log2(1 + SNR_eff)" }, "（与 ", { code: "latent_watermarks.watermark_capacity_and_pvalue" }, " 误差 ≤ 1e-12）。"],
-      [{ b: "• Tab 2 · McAdams 共振峰极角弯曲（Eq. 16-26～16-28）：" }, { code: "φ_k = 2π f_k / f_s" }, "，", { code: "φ'_k = clip(φ_k^α, 0.04, π - 0.04)" }, "，", { code: "f'_k = (f_s / 2π) φ'_k" }, "，保持半径 ", { code: "r_k" }, " 不变；", { code: "α=1.00" }, " 精确退化为恒等（与 ", { code: "privacy_fingerprint.mcadams_anonymize" }, " 逐位一致）。"],
+      [{ b: "• Tab 1 · 精确二项检验与香农水印容量（式 (16-12)）：" }, { code: "p = 2^(-K) Σ_{k=K-e}^K C(K, k)" }, "，", { code: "z = (K - e - 0.5K) / sqrt(0.25K)" }, "，", { code: "C = B · log2(1 + SNR_eff)" }, "（与 ", { code: "latent_watermarks.watermark_capacity_and_pvalue" }, " 误差 ≤ 1e-12）。"],
+      [{ b: "• Tab 2 · McAdams 共振峰极角弯曲（式 (16-14)～(16-15)）：" }, { code: "φ_k = 2π f_k / f_s" }, "，", { code: "φ'_k = clip(φ_k^α, 0.04, π - 0.04)" }, "，", { code: "f'_k = (f_s / 2π) φ'_k" }, "，保持半径 ", { code: "r_k" }, " 不变；", { code: "α=1.00" }, " 精确退化为恒等（与 ", { code: "privacy_fingerprint.mcadams_anonymize" }, " 逐位一致）。"],
       [{ b: "• Tab 3 · 2026-12-25 全球音频 AI 合规矩阵：" }, "逐条等价移植 ", { code: "privacy_fingerprint.audit_global_audio_compliance_2026_12_25" }, "，覆盖 ", { code: "CA SB 1000" }, "（废除 100 万 MAU 门槛）、", { code: "BIPA SB 2979" }, "、", { code: "C2PA 2.5" }, "、", { code: "SynthID.com" }, "、EU Art. 5/50 与 GB 45438-2025。"]
     ] : [
-      [{ b: "• Tab 1 · Exact Binomial Null p-Value & Shannon Capacity (Eqs. 16-14, 16-21): " }, { code: "p = 2^(-K) sum_{k=K-e}^K C(K,k)" }, ", ", { code: "z = (K-e-0.5K)/sqrt(0.25K)" }, ", ", { code: "C = B*log2(1+SNR_eff)" }, " (matches ", { code: "latent_watermarks.watermark_capacity_and_pvalue" }, " within 1e-12)."],
-      [{ b: "• Tab 2 · McAdams Pole-Angle Warping (Eqs. 16-26–16-28): " }, { code: "phi_k = 2*pi*f_k/f_s" }, ", ", { code: "phi'_k = clip(phi_k^alpha, 0.04, pi-0.04)" }, ", ", { code: "f'_k = (f_s/2pi)*phi'_k" }, " with fixed radii ", { code: "r_k" }, " and exact identity at ", { code: "alpha=1.00" }, " (matches ", { code: "privacy_fingerprint.mcadams_anonymize" }, ")."],
+      [{ b: "• Tab 1 · Exact Binomial Null p-Value & Shannon Capacity (Eq. 16-12): " }, { code: "p = 2^(-K) sum_{k=K-e}^K C(K,k)" }, ", ", { code: "z = (K-e-0.5K)/sqrt(0.25K)" }, ", ", { code: "C = B*log2(1+SNR_eff)" }, " (matches ", { code: "latent_watermarks.watermark_capacity_and_pvalue" }, " within 1e-12)."],
+      [{ b: "• Tab 2 · McAdams Pole-Angle Warping (Eqs. 16-14–16-15): " }, { code: "phi_k = 2*pi*f_k/f_s" }, ", ", { code: "phi'_k = clip(phi_k^alpha, 0.04, pi-0.04)" }, ", ", { code: "f'_k = (f_s/2pi)*phi'_k" }, " with fixed radii ", { code: "r_k" }, " and exact identity at ", { code: "alpha=1.00" }, " (matches ", { code: "privacy_fingerprint.mcadams_anonymize" }, ")."],
       [{ b: "• Tab 3 · 2026-12-25 Global Audio AI Compliance Matrix: " }, "Exact 1:1 port of ", { code: "privacy_fingerprint.audit_global_audio_compliance_2026_12_25" }, " covering ", { code: "CA SB 1000" }, " (1M MAU repealed), ", { code: "BIPA SB 2979" }, ", ", { code: "C2PA 2.5" }, ", ", { code: "SynthID.com" }, ", EU Art. 5/50 & GB 45438-2025."]
     ]);
 

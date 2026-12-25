@@ -4,9 +4,9 @@
 
 You whisper to your phone, "Check tomorrow's flights for me." Before the screen lights up, the voice assistant catches the hesitation in your pause and begins replying in under half a second. In richer settings, it also sees a live camera feed, notices a whistling kettle in the kitchen, senses urgency or sarcasm in your tone, and yields the floor the moment you cut in to change your mind. Starting from basic one-dimensional sound-wave sampling, this book follows a zero-forward-reference physical causal order to explain the mathematical principles, training and reinforcement learning methods, and real-time voice agent systems engineering behind speech, general-audio, and omni-modal language models.
 
-> **Prerequisites & Reading Guide**: Information cutoff: 2026-12-25. All 26 main chapters, 8 source handbooks, 268 pinned upstream open-source repositories, 36 pure-NumPy kernels, 338 exercises, 169 bilingual figures, 112 deterministic audition clips, and 6 offline browser labs run on an ordinary CPU laptop with zero GPU. Model API status, experiment versions, and measurement dates are listed separately; check the data split and input conditions before citing a leaderboard or estimating costs.
+> **Prerequisites & Reading Guide**: Information cutoff: 2026-12-25. All 26 main chapters, 8 source handbooks, 268 pinned upstream open-source repositories, 36 pure-NumPy kernels, 338 exercises, 169 bilingual figures, 112 deterministic audition clips (built from 18 real audio masters + 9 standalone real-voice excerpts), and 14 offline interactive tools (6 full labs + 8 chapter micro-simulators) run on an ordinary CPU laptop with zero GPU. Model API status, experiment versions, and measurement dates are listed separately; check the data split and input conditions before citing a leaderboard or estimating costs.
 >
-> - **First-time setup & auditory intuition**: Open the zero-install [Lab 1 (Compression Bitrate & Distortion)](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) and [Lab 4 (Full-Duplex Barge-In & Latency)](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) first (see all six in the [Browser Labs Index](../assets/readme/lab/README_EN.md)), then spend 15 minutes running your first pure-NumPy experiment in the [Quickstart](00a_quickstart.md).
+> - **First-time setup & auditory intuition**: Open the zero-install [Lab 1 (Compression Bitrate & Distortion)](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) and [Lab 4 (Full-Duplex Barge-In & Latency)](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) first (see all 14 offline interactive tools in the [Interactive Tools Index](../assets/readme/lab/README_EN.md)), then spend 15 minutes running your first pure-NumPy experiment in the [Quickstart](00a_quickstart.md).
 > - **Three high-frequency tool entry points**: Look up terms as you read in the [Interactive Plain-Language Glossary (glossary.html)](../site_en/glossary.html) (backed by the source [151-Term Bilingual Glossary](../docs/glossary.md#english)); inspect the [Ecosystem & Three-Track Cost Dashboard (ecosystem.html)](../site_en/ecosystem.html) as of 2026-12-25, covering 268-repo license audits, 7 like-for-like state-of-the-art (SOTA) benchmark matrices, and shutdown/three-track pricing; and browse semantic lab commands with `python3 scripts/omni_lab.py list`.
 
 ![Global Knowledge Relay Map: From 16 kHz Sound Waves to Real-Time Full-Duplex Voice Agents](../figures_en/svg/svg_overview_roadmap.svg)
@@ -14,7 +14,7 @@ You whisper to your phone, "Check tomorrow's flights for me." Before the screen 
 When reading the global knowledge relay map above, establish your bearings with three questions:
 
 - **Which arrows to follow**: Read solid arrows from left to right for direct prerequisites; dashed arrows show on-demand cross-links. The teal bar along the bottom summarizes four typical tracks—Track A (Weekend Sprint & Engineering Selection), Track B (Zero-Background Core Spine), Track C (DSP / LLM Targeted Fast-Track), and Track D (Frontier Research & Full-Stack Reproduction). See the track table in [Section 3](#sec-3) for exact chapter scopes.
-- **How the layers are organized**: The five-color legend at the top separates five themes—Signals & Representations, Codecs & Backbones, Understanding & Frontiers, Real-Time & Serving, and Alignment & Safety Gates—moving across four columns in physical causal order. The badges in the bottom-right corner of the 12 chapter cards indicate math gates (`Gate 1A / 1B`, `Gate 2a`, `Gate 2b`, `Gate 3 Extension`) or chapter focus (`Entry Map`, `50 → 12.5 Hz`, `Core Spine`, `Understand + Gen`, `Real-Time Eng`, `Alignment Loop`, `Low-Latency Serving`, `Release Gate`).
+- **How the layers are organized**: The five-color legend at the top separates five themes—Signals & Representations, Codecs & Backbones, Understanding & Frontiers, Real-Time & Serving, and Alignment & Safety Gates—moving across four columns in physical causal order. The badges in the bottom-right corner of the 12 chapter cards indicate math gates (`Gate 1A / 1B`, `Gate 2a`, `Gate 2b`, `Gate 3 Extension`) or chapter focus (`Entry Map`, `50 → 12.5 Hz`, `Core Spine`, `Understand + Gen`, `Real-Time Eng`, `Alignment Tuning`, `Low-Latency Serving`, `Release Gate`).
 - **How it helps you choose a route**: Identify the column that matches your goal and enter on the corresponding track. On **Track A** for voice agent engineering and selection, follow `00a` → Ch. 0 Gate 1A intuition → Ch. 1, 9–10, `11.2`, `14.2–14.3`, and 15. For codec or backbone R&D, follow **Track B** (Ch. 0–16) or **Track C** (`2–4 weeks` targeted fast-track) without tackling frontier extensions upfront.
 
 ---
@@ -49,7 +49,7 @@ Across the book, end-to-end Voice-to-Voice (V2V) round-trip latency uses the thr
 
 ## 2. All 26 Main Chapters, 8 Practical Handbooks, and Tooling Ecosystem
 
-This tutorial is structured in two layers: **26 main chapters** focus on principles, zero-skip derivations, hand-worked examples, and failure boundaries, numbered in beginner sequential order; **8 practical handbooks (`HB-00`–`HB-07`)** cover multi-GPU training recipes and production engineering, paired with 36 pure-NumPy kernels (58 source files) and 112 WAV clips (plus 9 real-voice excerpts).
+This tutorial is structured in two layers: **26 main chapters** focus on principles, zero-skip derivations, hand-worked examples, and failure boundaries, numbered in beginner sequential order; **8 practical handbooks (`HB-00`–`HB-07`)** cover multi-GPU training recipes and production engineering, paired with 36 pure-NumPy kernels (58 source files) and 112 WAV clips (built from 18 real audio masters + 9 standalone real-voice excerpts).
 
 | Stage & Doc | File & Prerequisite | Figures | Problems Solved After Reading |
 |---|---|---|---|
@@ -135,7 +135,7 @@ Read the Figure 143 subway map in three steps to lock in your starting point:
 > - **Days 1–2 (Signal Rulers & Problem Map)**: Overview → [Quickstart](00a_quickstart.md) → [Ch. 0 · Station 1a](00_math-foundations.md#omni-mini-1a) (PCM quantization & causal attention) → [Ch. 1](01_problem-definition.md) (rate gap & sarcasm collapse).
 > - **Days 3–4 (Acoustic Front-Ends & Discrete Codebooks)**: [Ch. 2 · Station 1b](02_acoustic-frontends-ssl.md#omni-mini-1b) (conv receptive field & downsampling) → [Ch. 3 · Station 2](03_neural-codecs-tokenizers.md#omni-mini-2) (RVQ codebooks & `Lab 01`).
 > - **Days 5–7 (Single-Stream Hearing & Speaking Before Multi-Stream Fusion)**: [Ch. 4 · Station 3](04_asr-translation-speaker.md#omni-mini-3) (single-stream CTC transcription) → [Ch. 5 · Station 4](05_tts-speech-generation.md#omni-mini-4) (1D OT-CFM speech synthesis & `Lab 03`) → [Ch. 6 · Station 5](06_multistream-omni-architectures.md#omni-mini-5) (Delay Pattern / 3D TMRoPE & `Lab 02`).
-> - **Days 8–10 (Acoustic Reasoning, Full-Duplex & Agent Loop)**: Core sections of Ch. 7–8 → [Ch. 9 · Station 6](09_full-duplex-dialogue.md#omni-mini-6) (five-state full-duplex & `Lab 04`) → [Ch. 10 · Station 7](10_voice-agent-engineering.md#omni-mini-7) (`played_ms` rollback straight into `HB-07 Stage A`).
+> - **Days 8–10 (Acoustic Reasoning, Full-Duplex & Agent Integration)**: Core sections of Ch. 7–8 → [Ch. 9 · Station 6](09_full-duplex-dialogue.md#omni-mini-6) (five-state full-duplex & `Lab 04`) → [Ch. 10 · Station 7](10_voice-agent-engineering.md#omni-mini-7) (`played_ms` rollback straight into `HB-07 Stage A`).
 > - **Days 11–12 (Cleaning, Anti-Forgetting & Audio RL)**: Ch. 11 cleaning funnel → [Ch. 12 · Station 8a](12_multimodal-sft-and-preference.md#omni-mini-8a) (text-replay knee & DPO) → [Ch. 13 · Station 8b](13_audio-reinforcement-learning.md#omni-mini-8b) (GRPO intuition & `Lab 05`).
 > - **Days 13–14 (Streaming Quantization & Release Compliance Sign-Off)**: [Ch. 14 · Station 9a](14_streaming-serving-edge.md#omni-mini-9a) (hop-normalized real-time factor RTF, mixed quantization & `Lab 06`; RTF must stay below 1 for real-time operation) → [Ch. 15 · Station 9b](15_evaluation-benchmarks-selection.md#omni-mini-9b) (four evaluation red lines & four-layer license sign-off) + Ch. 16 guardrails and the [Appendix B](22_appendix-guide.md) triage tree.
 
@@ -172,6 +172,7 @@ To test which starting line fits you best, compute each prediction mentally from
 
 ---
 
+<a name="sec-4"></a>
 <a name="sec-5"></a>
 
 ## 4. Hands-On Reproduction, Tooling Assets, and Week-1 Checklist
@@ -201,7 +202,7 @@ The book includes 169 numbered bilingual figures (99 pure-NumPy quantitative plo
 | **Overview, Quickstart & Ch. 0–1** (4 Docs) | 16 | Overview (Figs. 0, 143, plus global relay SVG), Quickstart (Fig. 165), Ch. 0 (Figs. 1–4, 88–90, 145), Ch. 1 (Figs. 6–8, 93–94): log rate axis, 4-track subway map, sampling/STFT/GQA/RoPE, and six paradigm topologies |
 | **Ch. 2–3: Front-Ends & Codecs** (2 Docs) | 19 | Ch. 2 (Figs. 9–13, 95–97; 8), Ch. 3 (Figs. 14–19, 80, 91, 98–100; 11): HTK/Slaney Mel, SSL receptive fields, STE/RVQ/FSQ, Mandarin four-tone pitch contours, and causal vocoder latency |
 | **Ch. 4–8: Hearing, Speaking, Multi-Stream & Generation** (5 Docs) | 47 | Ch. 4 ASR (Figs. 25–29, 80b, 104–106, 144; 10), Ch. 5 TTS (Figs. 30–34, 92, 107–109, 147; 10), Ch. 6 Multi-Stream (Figs. 20–24, 101–103, 146, 152; 10), Ch. 7 Reasoning (Figs. 35–39, 110–112, 161; 9), Ch. 8 Music/AV (Figs. 40–44, 113–115; 8) |
-| **Ch. 9–16: Full-Duplex, Post-Training, Serving, Eval & Safety** (8 Docs) | 56 | Ch. 9 (10), Ch. 10 (8), Ch. 11 (6), Ch. 12 (3), Ch. 13 (6), Ch. 14 (9), Ch. 15 (7), Ch. 16 (7) |
+| **Ch. 9–16: Full-Duplex, Post-Training, Serving, Eval & Safety** (8 Docs) | 56 | Ch. 9 (10), Ch. 10 (8), Ch. 11 (6), Ch. 12 (2), Ch. 13 (7), Ch. 14 (9), Ch. 15 (7), Ch. 16 (7) |
 | **Ch. 17–20 & Appendices A/B/C** (7 Docs) | 31 | Ch. 17 (6), Ch. 18 (7), Ch. 19 (5), Ch. 20 (5), Appendices A/B/C (Figs. 83–87, 140–142; 8) |
 
 </details>
@@ -211,7 +212,7 @@ The book includes 169 numbered bilingual figures (99 pure-NumPy quantitative plo
 <details>
 <summary>Further Reading: Master Table of All 112 Audition Clips Across 18 Chapters (Plus 9 Real-Voice Excerpts)</summary>
 
-The table below organizes all 112 deterministic contrast clips across 18 chapters by audible failure mode (no need to memorize underlying folder names—run `scripts/omni_lab.py audio <chXX>` by chapter number to inspect any suite):
+The table below organizes all 112 deterministic contrast clips across 18 chapters by audible failure mode (built from 18 real audio masters, plus 9 standalone real-voice excerpts). Run `scripts/omni_lab.py audio <chXX>` by chapter number to inspect any suite without memorizing internal folder names:
 
 | Chapter | Clips | Typical Audible Phenomena | Chapter & Manifest |
 |---|---:|---|---|
@@ -241,10 +242,10 @@ The repository also includes 9 standalone real-voice reading excerpts (see the [
 <details>
 <summary>Further Reading: Frequently Asked Questions for Beginners (FAQ)</summary>
 
-- **Can I learn the entire book on an ordinary CPU laptop?** Yes. All 26 main chapters, 6 browser labs, 112 audition clips, 36 pure-NumPy kernels, and 338 exercises run in seconds on a standard CPU. Rent cloud GPUs using [HB-01–HB-07](../codes/chapters/ch00/research_en/README.md) only when fine-tuning multi-billion-parameter models or testing high-concurrency serving.
+- **Can I learn the entire book on an ordinary CPU laptop?** Yes. All 26 main chapters, 14 offline interactive tools (6 full labs + 8 chapter micro-simulators), 112 audition clips, 36 pure-NumPy kernels, and 338 exercises run in seconds on a standard CPU. Rent cloud GPUs using [HB-01–HB-07](../codes/chapters/ch00/research_en/README.md) only when fine-tuning multi-billion-parameter models or testing high-concurrency serving.
 - **How should I start if my math or signal-processing background is weak?** Listen to the 4 counterexample pairs and complete the [Quickstart](00a_quickstart.md), then read only the [Ch. 0 Gate 1A (§0.1)](00_math-foundations.md#sec-0-1) intuition spine before entering [Ch. 1](01_problem-definition.md). Return for Gate 1B before Ch. 2, learn Gates 2a/2b just in time across Ch. 3–6, and skip folded proofs and [Appendix C](23_appendix-advanced-math.md) on pass one.
 - **Which chapters should I read if I only care about engineering selection and Voice Agent delivery?** Take **Track A (Weekend Sprint & Engineering Selection)**: `00a` → Ch. 0 Gate 1A intuition → Ch. 1, 9–10, `11.2`, `14.2–14.3`, and 15, pairing them with the [Ecosystem Dashboard](../site_en/ecosystem.html) and the [Appendix B §22.3](22_appendix-guide.md#sec-22-3) fault triage tree.
-- **How do the Chinese/English editions and glossaries work together?** Every document includes a one-click language switch at the top, and numbering stays strictly synced across all 26 chapters, 8 handbooks, 169 figures, and 6 labs. For acronym and symbol disambiguation, use the [Interactive Plain-Language Glossary](../site_en/glossary.html), the [Source Glossary](../docs/glossary.md#english), or [Appendix A](21_appendix-symbols-math.md).
+- **How do the Chinese/English editions and glossaries work together?** Every document includes a one-click language switch at the top, and numbering stays strictly synced across all 26 chapters, 8 handbooks, 169 figures, and 14 interactive tools. For acronym and symbol disambiguation, use the [Interactive Plain-Language Glossary](../site_en/glossary.html), the [Source Glossary](../docs/glossary.md#english), or [Appendix A](21_appendix-symbols-math.md).
 - **Can WER, MOS, and UTMOS scores from different papers be compared directly?** No. Different text-normalization rules can shift the same model's WER by several percentage points, and listener panels cause MOS drift. Align test splits and budgets using the [four evaluation red lines in Chapter 15](15_evaluation-benchmarks-selection.md) before comparing models side by side.
 - **What if images or equations do not render locally?** Keep the full repository directory layout intact instead of copying individual Markdown files out. For offline reading, open the local course site [`site_en/index.html`](../site_en/index.html) or the compiled PDF [`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf), both of which bundle offline vector math rendering with no internet required.
 

@@ -103,7 +103,7 @@
   <rect x="906.14" y="200" width="65.56" height="18" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
   <text x="938.92" y="209" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">≈0.80s 锁相</text>
   <rect x="230" y="121" width="858" height="16" fill="none"/>
-  <text x="234" y="126" font-size="9.4" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">普通 RoPE 按序号 n 编码（1 s 处 v24 vs a12.5 错位失锁）  →  Scaled-RoPE 改按物理秒数 Φ(t)=t·θ_j（等价 θ_a = θ_v × 24/12.5 = 1.92 θ_v）</text>
+  <text x="234" y="129" font-size="9.4" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">普通 RoPE 按序号 n 编码（1 s 处 v24 vs a12.5 错位失锁）  →  Scaled-RoPE 改按物理秒数 Φ(t)=t·θ_j（等价 θ_a = θ_v × 24/12.5 = 1.92 θ_v）</text>
   <rect x="22" y="324" width="1096" height="224" fill="#FFFFFF" rx="7" stroke="#BEB5E0" stroke-width="1.35"/>
   <rect x="23" y="325" width="1094" height="30" fill="#5B4B9A" rx="6"/>
   <rect x="23" y="348" width="1094" height="7" fill="#5B4B9A"/>

@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="15d05ed23c47">
+<meta name="tutorial-source-digest" content="b443b249b1c4">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-02 · ASR, TTS &amp; Open-Weight Omni Inference · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
 <meta name="omni-repo-root" content="../../">
@@ -830,8 +831,8 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
 <td style="text-align: left;"><strong>pyannote.audio, DiariZen &amp; EEND</strong></td>
 <td style="text-align: left;"><a href="https://github.com/pyannote/pyannote-audio">pyannote/pyannote-audio</a> (<code>1911.01255</code>)<br><a href="https://github.com/BUTSpeechFIT/DiariZen">BUTSpeechFIT/DiariZen</a> (<code>2409.09408</code>)</td>
 <td style="text-align: left;">MIT / Apache-2.0</td>
-<td style="text-align: left;"><strong>pyannote 3.1: MIT</strong><br><strong>community-1: CC-BY-4.0</strong></td>
-<td style="text-align: left;"><strong>License correction</strong>: Both <code>3.1</code> and <code>community-1</code> are HF-gated yet <strong>commercially permissible</strong> (not NC); <code>DiariZen</code> fuses WavLM + EEND (<code>1909.05952</code>)</td>
+<td style="text-align: left;"><strong>pyannote 3.1: MIT</strong><br><strong>community-1: CC-BY-4.0</strong><br><strong>DiariZen (2026 weights): CC-BY-NC-4.0 (<code>L28</code>)</strong></td>
+<td style="text-align: left;"><strong>License correction</strong>: Both <code>3.1</code> and <code>community-1</code> are HF-gated yet <strong>commercially permissible</strong> (not NC); <code>DiariZen</code> fuses WavLM + EEND (<code>1909.05952</code>), but its 2026 pretrained weights are <strong>CC-BY-NC-4.0</strong> (non-commercial; see <code>L28</code>)</td>
 </tr>
 </tbody>
 </table></div>
@@ -963,8 +964,8 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
 <td style="text-align: left;"><strong>YuE2 / ACE-Step 1.5 / DiffRhythm 2 / Stable Audio Open Small</strong></td>
 <td style="text-align: left;"><a href="https://github.com/multimodal-art-projection/YuE">YuE</a> (<code>2609.33757</code>) · <a href="https://github.com/ace-step/ACE-Step-1.5">ACE-Step-1.5</a> (<code>2602.00744</code>)<br><a href="https://github.com/ASLP-lab/DiffRhythm2">DiffRhythm2</a> (<code>2510.22950</code>) · <a href="https://github.com/Stability-AI/stable-audio-tools">stable-audio-tools</a> (<code>2505.08175</code>)</td>
 <td style="text-align: left;">Apache-2.0 / <strong>MIT</strong></td>
-<td style="text-align: left;"><strong>ACE-Step 1.5: MIT</strong>; YuE2 corp NC; Stable Audio &lt;1M USD ARR</td>
-<td style="text-align: left;"><code>YuE2</code> uses AR-NAR MoT symbolic score planning; <code>ACE-Step 1.5</code> pairs planning LM + DiT; <code>DiffRhythm 2</code> uses 5 Hz VAE + semi-AR Block Flow Matching; <code>Stable Audio Open Small</code> (341M) runs on phone CPU &lt;8 s</td>
+<td style="text-align: left;"><strong>ACE-Step 1.5: MIT</strong>; YuE2 corp NC; <strong>DiffRhythm 2 Apache-2.0 main ckpt + NC <code>MuQ-MuLan-large</code> dep (<code>L27</code>)</strong>; Stable Audio &lt;1M USD ARR</td>
+<td style="text-align: left;"><code>YuE2</code> uses AR-NAR MoT symbolic score planning; <code>ACE-Step 1.5</code> pairs planning LM + DiT; <code>DiffRhythm 2</code> uses 5 Hz VAE + semi-AR Block Flow Matching (replace or strip default NC <code>MuQ-MuLan-large</code> dependency for commercial use; see <code>L27</code>); <code>Stable Audio Open Small</code> (341M) runs on phone CPU &lt;8 s</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Meta SAM Audio</strong></td>
@@ -1013,7 +1014,7 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>15d05ed23c47</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b443b249b1c4</code></div>
     </footer>
   </main>
   </div>

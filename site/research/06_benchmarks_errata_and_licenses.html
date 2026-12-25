@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7fd672295b2c">
+<meta name="tutorial-source-digest" content="b3791f33f25b">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
 <meta name="omni-repo-root" content="../../">
@@ -249,11 +250,11 @@ window.MathJax = {
 <p><strong>怎样估算可用时长。</strong> D11（Common Voice v25.0）总量 41,792 小时，已核验 28,377 小时。只用已核验片段时，可计入总量的约 67.9%。D40 的 415,357 小时是时间戳覆盖范围，单独下载该清单获得的音频为零小时。</p>
 <h3 id="sec-0-3">0.3 30 秒商用合规红绿灯自查（四层核验：代码 × 权重 × 上游数据 × 内嵌依赖）</h3>
 <blockquote>
-<p><strong>立项前 30 秒速判原则</strong>：开源仓库根目录的 <code>MIT</code> 或 <code>Apache-2.0</code> 仅覆盖代码层，商用必须同时查清四层许可（完整 <code>L01</code>–<code>L25</code> 详表见 §3.3）。</p>
+<p><strong>立项前 30 秒速判原则</strong>：开源仓库根目录的 <code>MIT</code> 或 <code>Apache-2.0</code> 仅覆盖代码层，商用必须同时查清四层许可（完整 <code>L01</code>–<code>L29</code> 详表见 §3.3）。</p>
 <ul>
-<li><strong>绿灯直用（Apache-2.0 / MIT / BSD / CC-BY-4.0 / CC0）</strong>：<code>Qwen3-ASR-1.7B</code>、<code>Parakeet-TDT v2/v3</code>、<code>Canary-Qwen-2.5B</code>、<code>Cohere Transcribe 2</code>、<code>Granite 5.0 TurboCTC</code>、<code>Qwen3-TTS-12Hz</code>、<code>CosyVoice 3</code>、<code>NeuCodec</code>、<code>Mimi</code>、<code>Qwen3-Omni-30B-A3B</code>、<code>Streaming Sortformer v2</code>、<code>pyannote 3.1</code>（HF 门控可商用）、<code>Silero VAD v5</code>、<code>Smart-Turn v3</code>、<code>AudioSeal</code>/<code>WavMark</code>/<code>SilentCipher</code>、<code>Emilia-YODAS</code>（隔离原版）、<code>DuplexChat</code>（MIT 清单、不分发音频，须另核源播客）、<code>UltraVoice</code>。</li>
-<li><strong>黄灯核门槛（营收 / DAU / 框架 / 地域 / 子集限制）</strong>：<code>Gemma 4</code>（仅 <code>E2B</code>/<code>E4B</code>/<code>12B Unified</code> 支持音频，见 <code>L02</code>）、<code>LFM2/3</code>（<code>≤$10M</code> 营收，<code>L15</code>）、<code>Stable Codec/Audio</code>（<code>&lt;$1M ARR</code>，<code>L17</code>）、<code>Baichuan-Omni-1.5</code>（<code>&lt;1M DAU</code>，<code>L10</code>）、<code>livekit/turn-detector</code>（绑定 LiveKit 框架，<code>L07</code>）、<code>HunyuanVideo-Foley</code>（排除 EU/UK/KR，<code>L18</code>）、<code>sam-audio</code>（SAM License，<code>L13</code>）。</li>
-<li><strong>红灯商用禁入（NC 传染 / GPL 强传染 / 缺 LICENSE）</strong>：原版 <code>Emilia</code> 101k 传染权重（<code>F5-TTS</code>/<code>Spark-TTS</code>/<code>X-Codec 2.0</code>/<code>LLaSE-G1</code>，<code>L05</code>）、<code>Voxtral-4B-TTS</code>（EARS NC，<code>L03</code>）、<code>Qwen2.5-Omni-3B</code>（<code>L01</code>）、<code>WenetSpeech</code>/<code>Expresso</code>/<code>EARS</code>/<code>AudioSkills-XL</code>（<code>L24</code>）、<code>Seed-VC</code>（<code>GPL-3.0</code> 强传染，<code>L23</code>）、<code>Unsloth Studio UI</code>（<code>AGPL-3.0</code>，<code>L09</code>）、<code>LivePortrait</code> 默认 <code>InsightFace</code>（<code>L11</code>）、<code>asvspoof5</code>/<code>dynamic-superb</code>（无根 LICENSE，<code>L14</code>）。</li>
+<li><strong>绿灯直用（Apache-2.0 / MIT / BSD / CC-BY-4.0 / CC0）</strong>：<code>Qwen3-ASR-1.7B</code>、<code>Parakeet-TDT v2/v3</code>、<code>Canary-Qwen-2.5B</code>、<code>Cohere Transcribe 2</code>、<code>Granite 5.0 TurboCTC</code>、<code>Qwen3-TTS-12Hz</code>、<code>CosyVoice 3</code>、<code>NeuCodec</code>、<code>Mimi</code>、<code>Qwen3-Omni-30B-A3B</code>、<code>Streaming Sortformer v2</code>、<code>pyannote 3.1</code> 与 <code>Kyutai Pocket TTS</code>（HF 门控可商用，<code>L13</code>）、<code>Silero VAD v5</code>、<code>Smart-Turn v3</code>、<code>AudioSeal</code>/<code>WavMark</code>/<code>SilentCipher</code>、<code>Emilia-YODAS</code>（隔离原版）、<code>DuplexChat</code>（MIT 清单、不分发音频，须另核源播客）、<code>UltraVoice</code>。</li>
+<li><strong>黄灯核门槛（营收 / DAU / 框架 / 地域 / 子集限制）</strong>：<code>Gemma 4</code>（仅 <code>E2B</code>/<code>E4B</code>/<code>12B Unified</code> 支持音频，见 <code>L02</code>）、<code>LFM2/3</code>（<code>≤$10M</code> 营收，<code>L15</code>）、<code>MiniMax-Music3</code>（<code>&lt;$20M</code> 营收，<code>L26</code>）、<code>LTX-2/2.5</code>（<code>&lt;$10M ARR</code>，<code>L10</code>）、<code>Fish Audio Drama 3</code>（FACL v1.0/1.1 <code>&lt;$500k</code> 且禁托管服务，<code>L10</code>）、<code>Stable Codec/Audio</code>（<code>&lt;$1M ARR</code>，<code>L17</code>）、<code>Baichuan-Omni-1.5</code>（<code>&lt;1M DAU</code> + 书面申请，<code>L10</code>）、<code>livekit/turn-detector</code>（绑定 LiveKit 框架，<code>L07</code>）、<code>HunyuanVideo-Foley</code>（排除 EU/UK/KR，<code>L18</code>）、<code>sam-audio</code>（SAM License，<code>L13</code>）。</li>
+<li><strong>红灯商用禁入（NC 传染 / GPL 强传染 / 缺 LICENSE）</strong>：<code>Fish Audio S2-Pro</code>（Research License 零免费商用额度，<code>L10</code>）、原版 <code>Emilia</code> 101k 传染权重（<code>F5-TTS</code>/<code>Spark-TTS</code>/<code>X-Codec 2.0</code>/<code>ZipVoice</code>/<code>LLaSE-G1</code>，<code>L05</code>）、<code>FlowDec</code>（全 <code>CC-BY-NC-4.0</code>，<code>L06</code>）、<code>DiffRhythm 2</code> 默认 <code>MuQ-MuLan-large</code> NC 依赖（<code>L27</code>）、<code>DiariZen</code> 2026 权重（<code>CC-BY-NC-4.0</code>，<code>L28</code>）、<code>Voxtral-4B-TTS</code>（EARS NC，<code>L03</code>）、<code>Qwen2.5-Omni-3B</code>（<code>L01</code>）、<code>WenetSpeech</code>/<code>Expresso</code>/<code>EARS</code>/<code>AudioSkills-XL</code>（<code>L24</code>）、<code>Seed-VC</code>（<code>GPL-3.0</code> 强传染，<code>L23</code>）、<code>Unsloth Studio UI</code>（<code>AGPL-3.0</code>，<code>L09</code>）、<code>LivePortrait</code> 默认 <code>InsightFace</code>（<code>L11</code>）、<code>asvspoof5</code>/<code>dynamic-superb</code>（无根 LICENSE，<code>L14</code>）。</li>
 </ul>
 </blockquote>
 <hr />
@@ -2646,7 +2647,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <hr />
-<h2 id="sec-3">3. 开源仓库四层许可审计与二十五类高危陷阱（<code>L01</code>–<code>L25</code>，<code>[A-一手源码核验]</code> / <code>[B-官方文档与论文]</code>）</h2>
+<h2 id="sec-3">3. 开源仓库四层许可审计与二十九类高危陷阱（<code>L01</code>–<code>L29</code>，<code>[A-一手源码核验]</code> / <code>[B-官方文档与论文]</code>）</h2>
 <p>在语音与全模态开源生态中，仅凭 GitHub 根目录的 <code>LICENSE</code> 徽章判断商用合规性极易导致法务风险。本仓库 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>codes/chapters/ch00/SOURCES.lock.json</code></a> 配套离线核验与按需稀疏拉取工具 <a href="../../codes/chapters/ch00/upstream/fetch_upstreams.py"><code>upstream/fetch_upstreams.py</code></a>，对全书登记的上游仓库统一执行<strong>四层边界审计</strong>：<strong>① 代码许可 × ② 权重许可 × ③ 上游训练数据遗传条款 × ④ 内嵌第三方依赖许可</strong>。</p>
 <h3 id="sec-3-1">3.1 <code>SOURCES.lock.json</code> 分类架构（268 仓库）与五级许可拉取策略</h3>
 <p>上游锁表 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>（<code>schema_version: 2.1</code>，<code>verified_date: 2026-12-25</code>）跨九大分类（Cat 1–Cat 9）登记并锁定 <strong>268 个上游仓库</strong>（259 个 GitHub + 9 个 Hugging Face，100% 锁定实测 40 位 Git 提交 SHA，0 仓 <code>unverified_upstream</code>），详细条目以锁表及 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a> 为准。</p>
@@ -2715,7 +2716,7 @@ window.MathJax = {
 <li><strong><code>pyannote/speaker-diarization-3.1</code> 与 <code>community-1</code></strong>：<code>3.1</code> 权重为 <strong><code>MIT</code></strong>，<code>community-1</code> 权重为 <strong><code>CC-BY-4.0</code></strong>。Hugging Face 门控登录与 <code>HF_TOKEN</code> 鉴权属于合规追踪手段，<strong>并不等同于非商用限制</strong>。</li>
 <li><strong><code>Emilia-YODAS</code>（<code>2501.15907</code>，114k+ h）</strong>：该子集基于 CC 协议 YODAS2 清洗，采用 <strong><code>CC-BY-4.0</code></strong> 许可；<strong>只要在训练管线中彻底隔离原版非商用 <code>Emilia</code>（<code>2407.05361</code>）分片</strong>，即可作大规模商业洁净 TTS 预训练底座。</li>
 </ol>
-<h3 id="sec-3-3">3.3 二十五类高危四层开源许可陷阱总账（<code>L01</code>–<code>L25</code>）</h3>
+<h3 id="sec-3-3">3.3 二十九类高危四层开源许可陷阱总账（<code>L01</code>–<code>L29</code>）</h3>
 <p>下表涵盖语音、全模态、音乐音效、端侧运行时与临床生物声学全栈，作为项目立项前的强制合规自查清单：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 25（编号 / 涉及项目 / 仓库）"><table>
 <thead>
@@ -2758,16 +2759,16 @@ window.MathJax = {
 </tr>
 <tr>
 <td style="text-align: center;"><strong>L05</strong></td>
-<td style="text-align: left;"><code>F5-TTS</code> / <code>Spark-TTS</code> / <code>X-Codec 2.0</code> / <code>LLaSE-G1</code></td>
+<td style="text-align: left;"><code>F5-TTS</code> / <code>Spark-TTS</code> / <code>X-Codec 2.0</code> / <code>ZipVoice</code> / <code>LLaSE-G1</code></td>
 <td style="text-align: left;">MIT / Apache-2.0</td>
 <td style="text-align: left;"><strong>训练语料与组件传递 NC 传染</strong>：预训练权重继承原版 <code>Emilia</code> <strong>CC-BY-NC-4.0 / NC-SA</strong>；<code>ASLP-lab/LLaSE-G1</code> 虽为 Apache-2.0 代码，但底层依赖 <code>X-Codec 2.0</code> 非商用权重</td>
 <td style="text-align: left;">不可商用受传染权重；改用全 Apache-2.0 洁净 <strong><code>NeuCodec</code></strong>、<strong><code>CosyVoice 3</code></strong>、<strong><code>Qwen3-TTS</code></strong> 或 <strong><code>VoxCPM2</code></strong></td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>L06</strong></td>
-<td style="text-align: left;"><code>EnCodec</code> / <code>AudioCraft</code> / <code>MMAudio</code> / <code>Seamless</code></td>
-<td style="text-align: left;">MIT</td>
-<td style="text-align: left;"><strong>经典代码与权重分裂</strong>：代码 MIT，预训练权重 <strong>CC-BY-NC-4.0</strong>（SeamlessExpressive 另设门控 NC）</td>
+<td style="text-align: left;"><code>EnCodec</code> / <code>AudioCraft</code> / <code>MMAudio</code> / <code>FlowDec</code> / <code>Seamless</code></td>
+<td style="text-align: left;">MIT / CC-BY-NC-4.0</td>
+<td style="text-align: left;"><strong>代码与权重分裂及全仓非商用</strong>：<code>EnCodec</code>/<code>AudioCraft</code>/<code>MMAudio</code> 为 MIT 代码配 <strong>CC-BY-NC-4.0</strong> 权重（<code>SeamlessExpressive</code> 另设门控 NC）；<strong><code>FlowDec</code> 仓库代码与权重整体为 CC-BY-NC-4.0</strong>（非 MIT 代码）</td>
 <td style="text-align: left;">仅作学术基线；对比 <strong><code>AudioSeal</code>、<code>WavMark</code>、<code>SilentCipher</code> 均已全 MIT 开源</strong></td>
 </tr>
 <tr>
@@ -2793,10 +2794,10 @@ window.MathJax = {
 </tr>
 <tr>
 <td style="text-align: center;"><strong>L10</strong></td>
-<td style="text-align: left;"><code>LTX-2</code> / <code>Fish Speech</code> / <code>IndexTTS</code> / <code>Baichuan-Omni-1.5</code></td>
+<td style="text-align: left;"><code>LTX-2 / LTX-2.5</code> / <code>Fish Speech（S2-Pro vs Drama 3）</code> / <code>IndexTTS</code> / <code>Baichuan-Omni-1.5</code></td>
 <td style="text-align: left;">Apache-2.0 / 自定义</td>
-<td style="text-align: left;"><strong>营收与日活门槛</strong>：<code>LTX-2</code> 限 <code>&lt;$10M ARR</code>；<code>Fish S2-Pro</code> 限 <code>&lt;$500k</code>；<code>IndexTTS</code> 含 Bilibili 规模与竞品限制；<strong><code>Baichuan-Omni-1.5</code> 限 <code>&lt;1M DAU</code></strong>（百川社区协议）</td>
-<td style="text-align: left;">核对初创营收与 DAU 红线；跨过门槛前提前采购商业授权</td>
+<td style="text-align: left;"><strong>严格许可分层与营收/日活门槛</strong>：<strong><code>Fish Audio S2-Pro</code> 采用 Fish Audio Research License，零免费商用额度（不要误标 <code>&lt;$500k</code>）</strong>；<code>Fish Audio Drama 3</code>、<code>fish-speech</code> 代码与 <code>realtime1-mini</code> 采用 <strong>FACL v1.0/1.1</strong>（合并年营收 <code>&lt;$500k</code> 免费商用，禁止 Hosted Services）；<code>LTX-2 / LTX-2.5</code>（22B，LTX-2.x Community License rev. 2026-11-11）限合并主体及关联方 <code>&lt;$10M ARR</code>（代码 Apache-2.0）；<code>IndexTTS</code> 含 Bilibili 规模与竞品条款；<strong><code>Baichuan-Omni-1.5</code> 限 <code>&lt;1M DAU</code> 且须正式书面申请</strong>（并非纯 Apache-2.0）</td>
+<td style="text-align: left;"><code>S2-Pro</code> 不可直接商用；使用 <code>Drama 3</code>、<code>LTX-2/2.5</code> 或 <code>Baichuan-Omni-1.5</code> 时持续核对合并营收/DAU 与托管服务禁令，跨过门槛前提前采购商业授权</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>L11</strong></td>
@@ -2814,10 +2815,10 @@ window.MathJax = {
 </tr>
 <tr>
 <td style="text-align: center;"><strong>L13</strong></td>
-<td style="text-align: left;"><code>pyannote-audio</code> / <code>sam-audio</code>（<strong>已纠偏</strong>）</td>
+<td style="text-align: left;"><code>pyannote-audio</code> / <code>sam-audio</code> / <code>pocket-tts</code>（<strong>已纠偏</strong>）</td>
 <td style="text-align: left;">MIT / SAM License</td>
-<td style="text-align: left;"><strong>区分门控可商用与自定义 AUP</strong>：<code>pyannote 3.1</code>（<strong>MIT</strong>）与 <code>community-1</code>（<strong>CC-BY-4.0</strong>）需 <code>HF_TOKEN</code> 同意条目但<strong>可商用</strong>；<code>sam-audio</code> 则受 Meta 自定义 <strong>SAM License</strong> 约束</td>
-<td style="text-align: left;">CI/CD 托管门控密钥即可商用 <code>pyannote</code>；<code>sam-audio</code> 须法务审签 SAM AUP 与贸易合规</td>
+<td style="text-align: left;"><strong>区分门控可商用与自定义 AUP</strong>：HF 门控不等同于非商用——<code>pyannote 3.1</code>（<strong>MIT</strong>）、<code>community-1</code>（<strong>CC-BY-4.0</strong>）与 <strong><code>Kyutai Pocket TTS</code>（门控 CC-BY-4.0）</strong>均需 <code>HF_TOKEN</code> 同意条目但<strong>允许商用</strong>；<code>sam-audio</code> 则受 Meta 自定义 <strong>SAM License</strong> 约束</td>
+<td style="text-align: left;">CI/CD 托管门控密钥即可商用 <code>pyannote</code> 与 <code>Pocket TTS</code>；<code>sam-audio</code> 须法务审签 SAM AUP 与贸易合规</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>L14</strong></td>
@@ -2870,9 +2871,9 @@ window.MathJax = {
 </tr>
 <tr>
 <td style="text-align: center;"><strong>L21</strong></td>
-<td style="text-align: left;"><code>CrisperWhisper</code></td>
+<td style="text-align: left;"><code>nyrahealth/CrisperWhisper</code>（v1 与 v2.0）</td>
 <td style="text-align: left;">MIT / 自定义</td>
-<td style="text-align: left;"><strong>医学与商业权重隔离</strong>：推理代码 MIT，但权重受 <strong>Nyra Health Non-Commercial Research License</strong> 约束</td>
+<td style="text-align: left;"><strong>医学与商业权重隔离</strong>：推理代码 MIT，但 v1 与 <strong>v2.0</strong> 标准权重均受 <strong>Nyra Health Non-Commercial Research License</strong> 约束（Pro 模型为商业版）</td>
 <td style="text-align: left;">仅限逐字精确时间戳学术研究，商用须另签 Nyra Health 授权</td>
 </tr>
 <tr>
@@ -2900,8 +2901,36 @@ window.MathJax = {
 <td style="text-align: center;"><strong>L25</strong></td>
 <td style="text-align: left;"><code>Google HeAR</code> / <code>BirdNET 3.0+</code> / <code>NatureLM-audio</code> / <code>Audio2Face-3D-SDK</code></td>
 <td style="text-align: left;">临床 / 保护 / 自定义</td>
-<td style="text-align: left;"><strong>垂直领域专用合规条款</strong>：<code>HeAR</code> 受门控 <strong>HAI-DEF</strong> 临床条款约束；<code>BirdNET 3.0+</code> 为 <strong>Apache-2.0 + AUP</strong>（旧版 2.4 为 CC-BY-NC-SA-4.0）；<code>NatureLM-audio</code> 为 <strong>CC-BY-NC-SA-4.0 + Llama-3.1</strong>；<code>Audio2Face-3D-SDK</code> 属 NVIDIA Open Model License 且含情绪识别合规限制</td>
-<td style="text-align: left;">医疗筛查须走监管审批；生物声学商用优先升级 BirdNET 3.0+；数字人遵守情绪识别地域法规</td>
+<td style="text-align: left;"><strong>垂直领域专用合规条款</strong>：<code>HeAR</code> 受门控 <strong>HAI-DEF</strong> 临床条款约束；<code>BirdNET 3.0+</code> 为 <strong>Apache-2.0 + AUP</strong>（旧版 2.4 为 CC-BY-NC-SA-4.0）；<code>NatureLM-audio</code> 为 <strong>CC-BY-NC-SA-4.0 + Llama-3.1</strong>；<code>Audio2Face-3D-SDK</code> 属 NVIDIA Open Model License 且含情绪识别合规限制；法规备注：加州 <strong>SB 1000</strong>（2026-09-30 签署）废除了 SB 942 对 AI 溯源/水印披露的 100 万 MAU 豁免门槛（详见 <code>L29</code>）</td>
+<td style="text-align: left;">医疗筛查须走监管审批；生物声学商用优先升级 BirdNET 3.0+；数字人与语音生成遵守情绪识别及溯源地域法规</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>L26</strong></td>
+<td style="text-align: left;"><code>MiniMax-Music3</code></td>
+<td style="text-align: left;">MiniMax Community License</td>
+<td style="text-align: left;"><strong>开源音乐模型营收门槛</strong>：2026-08-13 开源权重（~11B 混合架构），MiniMax Community License 将免费商用限定在年营收 <strong><code>&lt;$20M</code></strong> 以下</td>
+<td style="text-align: left;">年营收达到或超过 2,000 万美元的商业产品须另签 MiniMax 商业授权</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>L27</strong></td>
+<td style="text-align: left;"><code>DiffRhythm 2</code></td>
+<td style="text-align: left;">Apache-2.0 + NC 依赖</td>
+<td style="text-align: left;"><strong>默认风格编码器 NC 传递传染</strong>：主代码与主干权重为 Apache-2.0，但默认风格条件分支依赖非商用 <strong><code>MuQ-MuLan-large</code></strong> 权重</td>
+<td style="text-align: left;">商业部署前必须替换或剥离 <code>MuQ-MuLan-large</code> 风格编码器</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>L28</strong></td>
+<td style="text-align: left;"><code>DiariZen</code>（2026 权重）</td>
+<td style="text-align: left;">MIT / Apache-2.0 / CC-BY-NC-4.0</td>
+<td style="text-align: left;"><strong>2026 预训练权重非商用</strong>：代码仓采用宽松许可，但 2026 年发布的说话人日志预训练权重因上游训练数据/主干条款采用 <strong><code>CC-BY-NC-4.0</code></strong></td>
+<td style="text-align: left;">商业说话人日志优先选用 <code>Streaming Sortformer v2/v2.1</code> 或 <code>pyannote 3.1 / community-1</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>L29</strong></td>
+<td style="text-align: left;"><code>美欧音频 AI 溯源与生物特征法规（CA SB 1000 / IL BIPA SB 2979 / EU Art. 50）</code></td>
+<td style="text-align: left;">法定合规</td>
+<td style="text-align: left;"><strong>跨法域强制披露与生物特征责任</strong>：加州 <strong>SB 1000</strong>（2026-09-30）废除 SB 942 的 100 万 MAU 合成音频披露/水印门槛；伊利诺伊 <strong>BIPA SB 2979</strong> 将生物特征违规赔偿修订为按人单次计罚；<strong>EU AI Act 第 50 条</strong>实施指引于 2026-07-20 发布，配合 <strong>C2PA 2.5</strong>（2026-10）与 <strong>FCC TCPA</strong> 10 个工作日撤回规则（2025-04-11 生效）</td>
+<td style="text-align: left;">面向美欧用户的合成音频与声纹服务须同步落地机器可读水印/C2PA 溯源、生物特征同意留痕与 10 工作日退订闭环</td>
 </tr>
 </tbody>
 </table></div>
@@ -3250,7 +3279,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7fd672295b2c</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b3791f33f25b</code></div>
     </footer>
   </main>
   </div>

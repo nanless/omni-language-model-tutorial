@@ -16,7 +16,7 @@ The first ten chapters unpacked acoustic front-ends, discrete neural codecs, mul
 
 > **Prerequisites and Dual-Track Reading Guide**: This chapter sits at **Gate 2b** and assumes familiarity with Chapter 0 log-likelihood, KL divergence, and cross-entropy, along with Chapters 2–3 acoustic front-ends and neural codecs, Chapter 6 multistream backbones, and Chapters 9–10 real-time interaction goals. It is this book's sole primary treatment of **speech scaling laws, open corpora and four-layer license governance, wild-audio curation and packing, acoustic deduplication and decontamination, audiovisual synchronization, and temperature-scaled multi-domain mixing**. Following the linear core from [Chapters 9–10](09_full-duplex-dialogue.md), it establishes the pretraining base for multimodal SFT and preference optimization in [Chapter 12](12_multimodal-sft-and-preference.md).
 >
-> The full 88-corpus ledger lives in the [Ecosystem Dashboard](../site/ecosystem.html) and Layer-2 Handbook [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md), while curation and LoRA scripts live in [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) and [HB-07 Workshop 2](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md). Pair this chapter with [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) and [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en) to experience bitrate and context inflation firsthand. This chapter includes **8 zero-GPU exercises** (`E11-01`–`E11-08`; [`chapter09_experiments.py`](../codes/chapters/ch09/chapter09_experiments.py) also ships 4 CLI extensions `E11-09`–`E11-12`) and **4 deterministic comparison audio clips** ([`MANIFEST.json`](../codes/chapters/ch09/audio/MANIFEST.json)).
+> The full 88-corpus ledger lives in the [Ecosystem Dashboard](../site_en/ecosystem.html) and Layer-2 Handbook [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md), while curation and LoRA scripts live in [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) and [HB-07 Workshop 2](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md). Pair this chapter with [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) and [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en) to experience bitrate and context inflation firsthand. This chapter includes **8 zero-GPU exercises** (`E11-01`–`E11-08`; [`chapter09_experiments.py`](../codes/chapters/ch09/chapter09_experiments.py) also ships 4 CLI extensions `E11-09`–`E11-12`) and **4 deterministic comparison audio clips** ([`MANIFEST.json`](../codes/chapters/ch09/audio/MANIFEST.json)).
 
 | Reading Track | Recommended Coverage | Companion Labs, Audio, and Handbooks |
 |---|---|---|
@@ -127,7 +127,7 @@ Averaging over batch size $B$ gives $(\mathbf{p}_\theta - \mathbf{p}_{\mathrm{LL
 
 > **Failure Boundary**: If $\lambda_{\mathrm{ce}} = 0$ and transcript $x_t$ strips sarcasm, lexical stress, or background acoustic cues, pure forward KL forces the student to imitate an audio-blind text teacher and erases paralinguistic discrimination.
 
-![Figure 155: Speech vs. text pretraining compute-dilution scaling tax (kappa=1x to 133.33x), optimal parameter shrinkage under fixed budget, and text-initialized interleaving gains](../figures_en/fig155_ch09_scaling_laws_bit_penalty.png)
+![Figure 155: Speech vs. text pretraining compute-dilution scaling tax (kappa=1× to 133.33×), optimal parameter shrinkage under fixed budget, and text-initialized interleaving gains](../figures_en/fig155_ch09_scaling_laws_bit_penalty.png)
 
 Read Figure 155 from left to right. In panel `(a)`, increasing representation dilution $\kappa$ from pure text (`1.00×`) to 50 Hz 8-codebook RVQ (`133.33×`) at $C = 10^{21}\ \mathrm{FLOPs}$ shrinks optimal parameter count $N^*$ to **`0.11×`** of text ($1.824\ \mathrm{B} \to 0.200\ \mathrm{B}$) and leaves loss elevated at `3.0443`. Panel `(b)` shows how combining low-frame-rate semantic codebooks, text-backbone warm-starting, and interleaved distillation brings effective semantic learning efficiency back near text-scale budgets without paying a hundredfold compute penalty.
 
@@ -137,13 +137,13 @@ Read Figure 155 from left to right. In panel `(a)`, increasing representation di
 
 ## 11.2 Flagship Open Corpora Pillars and Four-Layer Data License Governance
 
-The first gate governing both omni capability ceilings and commercial viability is selecting clean corpora by engineering role while enforcing four-layer license boundaries. The complete 88-corpus ledger and interactive filters live in the **[Ecosystem Dashboard](../site/ecosystem.html)** and Layer-2 Handbook **[HB-06 (Datasets and Licensing Atlas)](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)**; the sections below distill five core pillars and high-frequency compliance hazards.
+The first gate governing both omni capability ceilings and commercial viability is selecting clean corpora by engineering role while enforcing four-layer license boundaries. The complete 88-corpus ledger and interactive filters live in the **[Ecosystem Dashboard](../site_en/ecosystem.html)** and Layer-2 Handbook **[HB-06 (Datasets and Licensing Atlas)](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)**; the sections below distill five core pillars and high-frequency compliance hazards.
 
 <a name="sec-11-2-1"></a>
 
 ### 11.2.1 Five Pillar Corpus Stacks and 2026-12 Frontier Alignment
 
-As of `2026-12-25`, open speech and omni training stacks have grown well beyond read-speech ASR into million-hour full-band self-supervised audio, long-context podcast dialogues, long-audio reasoning, and explicit conversational chain-of-thought synthesis. The table below distills five representative pillars; full metadata and version lineage reside in the [Ecosystem Dashboard](../site/ecosystem.html) and [HB-06 §1A](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md).
+As of `2026-12-25`, open speech and omni training stacks have grown well beyond read-speech ASR into million-hour full-band self-supervised audio, long-context podcast dialogues, long-audio reasoning, and explicit conversational chain-of-thought synthesis. The table below distills five representative pillars; full metadata and version lineage reside in the [Ecosystem Dashboard](../site_en/ecosystem.html) and [HB-06 §1A](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md).
 
 | Engineering Pillar Role | Representative Corpora and Verified Sources | Scale and Acoustic Profile | License Boundary and Operational Notes |
 |---|---|---|---|
@@ -178,14 +178,14 @@ The most subtle compliance hazard in open speech engineering arises when a **cod
 
 Consider six candidate audio sources totaling `127,922.3 h` assuming code and teacher weights are cleared. Applying the item-level rules below computes clean commercial duration (`E11-04` expands the LibriSpeech base from `360 h` to `960 h`, totaling `128,522.3 h`):
 
-| Corpus Source | Raw Hours | L3 Raw Audio License | L4 Consent | Hard Gate Verdict | Clean Commercial Hours | Remediation Action |
-|---|---:|---|---|---|---:|---|
-| **LibriSpeech (`train-clean-360`)** | `360.0` | `CC-BY-4.0` | Pass | **`PASS`** | **`360.00`** | Retain training split; exclude `test-clean/other` |
-| **Emilia (Original)** | `101,654.0` | `CC-BY-NC-4.0` | Fail | **`BLOCK`** | `0.00` | Ban full package; switch to isolated `Emilia-YODAS/` |
-| **WenetSpeech** | `10,000.0` | `CC-BY-NC-4.0` | Fail | **`BLOCK`** | `0.00` | Ban commercially; swap to licensed commercial ZH set |
-| **AudioSet** | `5,800.0` | `CC-BY-4.0` meta + YT ToS | Fail | **`BLOCK`** | `0.00` | Ban scraped audio; replace with `CC0/CC-BY` Freesound |
-| **GigaSpeech** | `10,000.0` | `Academic-NonCommercial` | Fail | **`BLOCK`** | `0.00` | Ban commercially; replace with Granary / LibriHeavy / YODAS v3 |
-| **FSD50K** | `108.3` | Mixed `CC0/CC-BY/CC-BY-NC` | Pass | **`CONDITIONAL`** | **`84.47`** | Strip ~`22%` `CC-BY-NC` clips via per-file metadata |
+| Corpus Source | Raw Hours | L3/L4 License & Consent | Hard Gate Verdict | Clean Commercial Hours | Remediation Action |
+|---|---:|---|---|---:|---|
+| **LibriSpeech (`train-clean-360`)** | `360.0` | `CC-BY-4.0` · Pass | **`PASS`** | **`360.00`** | Retain training split; exclude `test-clean/other` |
+| **Emilia (Original)** | `101,654.0` | `CC-BY-NC-4.0` · Fail | **`BLOCK`** | `0.00` | Ban full package; switch to isolated `Emilia-YODAS/` |
+| **WenetSpeech** | `10,000.0` | `CC-BY-NC-4.0` · Fail | **`BLOCK`** | `0.00` | Ban commercially; swap to licensed commercial ZH set |
+| **AudioSet** | `5,800.0` | `CC-BY-4.0` meta + YT ToS · Fail | **`BLOCK`** | `0.00` | Ban scraped audio; replace with `CC0/CC-BY` Freesound |
+| **GigaSpeech** | `10,000.0` | `Academic-NonCommercial` · Fail | **`BLOCK`** | `0.00` | Ban commercially; replace with Granary / LibriHeavy / YODAS v3 |
+| **FSD50K** | `108.3` | Mixed `CC0/CC-BY/CC-BY-NC` · Pass | **`CONDITIONAL`** | **`84.47`** | Strip ~`22%` `CC-BY-NC` clips via per-file metadata |
 
 Naive mixing triggers logical-`AND` taint (`naive_mix_commercial_safe = False`). Filtering retains only `360 + 108.3 × 0.78 = 444.474 h` (`0.35%`) while blocking `127,477.826 h`; with the `960 h` LibriSpeech base in `E11-04`, retention is `1,044.474 h` (`0.8127%`). Recommended commercially clean starting bases—verifying every individual split before sharding—pair `LibriHeavy` / `LibriSpeech train-960` (`CC-BY-4.0`) for long-context English, isolated `Emilia-YODAS/` + `Common Voice v28.0` (`CC0-1.0`) + `Granary` (`CC-BY-4.0`) for multilingual speech, and `UltraVoice` (`MIT`) + `VoiceAssistant-400K` (`Apache-2.0`) for style-controlled SFT.
 
@@ -256,12 +256,12 @@ $$
 2. **Why does panel `(b)` mark $\tau_{\mathrm{dns}} = 3.5$ as a false-rejection inflection?** Raising the cutoff from `3.0` to `3.5` trims red-dashed residual noise by just **`5.4 pp`** and barely touches studio read speech (`C10: 3.85`), yet collapses orange expressive/paralinguistic retention (laughter, coughs, emotion) to **`31%`**—a **`52 pp`** drop.
 3. **What dual-track prescription follows directly?** Hold general pretraining in the `2.8–3.2` sweet spot (default $\tau_{\mathrm{dns}} = 3.0$), and relax the emotional, podcast, and full-duplex paralinguistic track to `2.6` guarded by ASR confidence and human spot-checks rather than flattening natural laughter, sighs, and breaths.
 
-**Comparison Audio Group 1: Noisy Clipped Interference vs. Clean Reference (lower volume before playback)**. The [synthesis script](../codes/chapters/ch09/examples/generate_ch09_audio.py) constructs clean `16 kHz` mono speech, adds only faint floor noise to the reference, and mixes background music, 60 Hz hum, and room noise before hard-clipping the degraded track. Both tracks share export gain `1.465517` ([`MANIFEST.json`](../codes/chapters/ch09/audio/MANIFEST.json)); they illustrate target interference rather than executing real separation.
+**Comparison Audio Group 1: Real Speech Under Noisy Clipped Interference vs. Clean Reference (lower volume before playback)**. The [generator script](../codes/chapters/ch09/examples/generate_ch09_audio.py) takes real Mandarin female speech (`zh_female_clean.wav`, `16 kHz` mono) as the clean reference, while the degraded track mixes real cafe babble (`env_cafe_babble_real.wav`), real piano (`music_harmonic_real.wav`), and 60 Hz hum before hard-clipping. Both tracks share export gain `1.463915` ([`MANIFEST.json`](../codes/chapters/ch09/audio/MANIFEST.json)); they illustrate target interference rather than running real separation.
 
-| Audio Clip (`16 kHz` Mono, Shared Gain `1.465517`) | Duration | RMS / Peak (dBFS) | Timestamped Listening Cues and Acoustic Measurements |
+| Audio Clip (`16 kHz` Mono, Shared Gain `1.463915`) | Duration | RMS / Peak (dBFS) | Timestamped Listening Cues and Acoustic Measurements |
 |---|---:|---|---|
-| [ch09_wild_noisy_bgm_clipped.wav](../codes/chapters/ch09/audio/ch09_wild_noisy_bgm_clipped.wav) | `3.20 s` | `-9.796` / `-1.412` | **`0.00–2.08 s`** Speech masked by BGM and 60 Hz hum (pre-clipping SNR `2.88 dB`, `2.71%` samples clipped across clip); **`2.08–3.20 s`** residual background noise |
-| [ch09_emilia_cleaned_speech.wav](../codes/chapters/ch09/audio/ch09_emilia_cleaned_speech.wav) | `1.92 s` | `-12.214` / `-1.415` | **`0.00–1.92 s`** Clean reference track (SNR `46.9 dB`); compare consonant onset crispness and vowel formant clarity |
+| [ch09_wild_noisy_bgm_clipped.wav](../codes/chapters/ch09/audio/ch09_wild_noisy_bgm_clipped.wav) | `3.20 s` | `-10.860` / `-1.421` | **`0.26–2.18 s`** Real female speech masked by cafe babble, piano bed, and 60 Hz hum (pre-clipping SNR **`-2.20 dB`**, **`0.92%`** samples clipped); **`2.18–3.20 s`** trailing `1.02 s` pure background |
+| [ch09_emilia_cleaned_speech.wav](../codes/chapters/ch09/audio/ch09_emilia_cleaned_speech.wav) | `1.92 s` | `-17.391` / `-1.412` | **`0.00–1.92 s`** Trimmed clean real-speech reference (SNR **`44.48 dB`**); compare consonant onset crispness and vowel formant clarity |
 
 <a name="sec-11-3-2"></a>
 
@@ -435,12 +435,12 @@ Set $q \triangleq (1 - \rho_{\mathrm{real}})\alpha$ and define residual $\Delta_
 
 > **Failure Boundary**: Positive aggregate variance does not automatically protect rare dialects, intense emotions, or nonverbal sighs from tail truncation. When mixing synthetic datasets such as `COT-TTS`, teams must monitor domain-specific tail expressiveness and real-versus-synthetic separability alongside human anchor ratios.
 
-**Comparison Audio Group 2: Two Synthetic Pitch Contours (lower volume before playback)**. Both `16 kHz` mono clips share export gain `0.959805` ([`MANIFEST.json`](../codes/chapters/ch09/audio/MANIFEST.json)). `Gen 0` and `Gen 8` serve as pedagogical scenario labels synthesized independently to illustrate flat prosody (retained variance $(1.44/33.57)^2 \approx 0.184\%$, read separately from the Figure 156 recurrence prediction).
+**Comparison Audio Group 2: 8-Pass Recursive Degradation of Real Expressive Speech (lower volume before playback)**. Both `16 kHz` mono clips come from the same real expressive English recording (`en_expressive_fast.wav`) and share export gain `1.089744` ([`MANIFEST.json`](../codes/chapters/ch09/audio/MANIFEST.json)). `Gen 8` applies 8 passes of recursive low-pass rolloff, dynamic compression, and STFT spectro-temporal smearing to illustrate prosody flattening (retained variance $(0.79/44.15)^2 \approx 0.032\%$, read separately from the Figure 156 recurrence prediction).
 
-| Audio Clip (`16 kHz` Mono, Shared Gain `0.959805`) | Duration | RMS / Peak (dBFS) | Timestamped Listening Cues and Acoustic Measurements |
+| Audio Clip (`16 kHz` Mono, Shared Gain `1.089744`) | Duration | RMS / Peak (dBFS) | Timestamped Listening Cues and Acoustic Measurements |
 |---|---:|---|---|
-| [ch09_collapse_gen0_natural_prosody.wav](../codes/chapters/ch09/audio/ch09_collapse_gen0_natural_prosody.wav) | `2.56 s` | `-14.112` / `-1.412` | **`0.00–2.56 s`** Wide expressive pitch contour ($f_0$ std **`33.57 Hz`**), natural mid-clause breath at `1.08–1.34 s`, and **`6.13%`** consonant energy `>3 kHz` |
-| [ch09_collapse_gen8_monotone.wav](../codes/chapters/ch09/audio/ch09_collapse_gen8_monotone.wav) | `2.56 s` | `-14.466` / `-4.133` | **`0.00–2.56 s`** Flattened monotone pitch ($f_0$ std drops to **`1.44 Hz`**, `99.82%` variance loss), breath pause erased, and `>3 kHz` energy falling to **`0.0%`** |
+| [ch09_collapse_gen0_natural_prosody.wav](../codes/chapters/ch09/audio/ch09_collapse_gen0_natural_prosody.wav) | `2.56 s` | `-16.179` / `-1.412` | **`0.00–2.56 s`** Real expressive English speech ($f_0$ std **`44.15 Hz`**) preserving natural pitch dynamics and **`0.59%`** consonant energy `>3 kHz` |
+| [ch09_collapse_gen8_monotone.wav](../codes/chapters/ch09/audio/ch09_collapse_gen8_monotone.wav) | `2.56 s` | `-16.534` / `-5.024` | **`0.00–2.56 s`** 8-pass recursively degraded monotone speech ($f_0$ std collapses to **`0.79 Hz`**, **`99.97%`** variance drop), with `>3 kHz` energy falling to **`0.0%`** |
 
 ![Figure 156: Acoustic MinHash LSH collision S-curve threshold inflection and 8-generation recursive synthetic f0 variance collapse vs. human-anchor steady-state curves](../figures_en/fig156_ch09_lsh_scurve_synthetic_collapse.png)
 
@@ -468,7 +468,7 @@ Industrial omni systems from 2024 to 2026 converged on a five-stage progressive 
 | **Stage 4: Multimodal SFT** | Frozen or LoRA | Fine-tuned | **LoRA / light unfreeze** | Joint instruction & turn timing | Mix `20%–50%` text instructions |
 | **Stage 5: Preference & RL** | Frozen | Frozen | **DPO/GRPO/GSPO** | **DiffRO / Flow-GRPO** | KL anchor + acoustic guardrails |
 
-The next table distills verified pretraining recipes across six representative omni families; full architectural analyses of 11 systems reside in [Chapter 6](06_multistream-omni-architectures.md) and the [Ecosystem Dashboard](../site/ecosystem.html).
+The next table distills verified pretraining recipes across six representative omni families; full architectural analyses of 11 systems reside in [Chapter 6](06_multistream-omni-architectures.md) and the [Ecosystem Dashboard](../site_en/ecosystem.html).
 
 | Representative System and Verified Source | Pretraining Scale and Stages 1–3 Curriculum | Interleaving and Anti-Forgetting Mechanism |
 |---|---|---|
@@ -615,7 +615,7 @@ When text restoration outpaces forgetting—for example, linear relaxation param
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
       Micro-Simulator: Sim-09 Multi-Domain Temperature Mixing and Text-Replay Anti-Forgetting Lab
-      <span class="sim-embed-sub">Drag mixing temperature T_mix and pure-text replay share rho_txt to observe rare-domain epoch alerts, the bimodal harmonic-mean arch, and the MoLoRA zero-drift baseline in real time</span>
+      <span class="sim-embed-sub">Drag mixing temperature T_mix, rare-domain scale D_5, and text-replay ratio rho_txt (steps S 100–2000) to observe effective Shannon entropy H(p), rare-domain boost, L_1 distance, the bimodal harmonic-mean arch, and the frozen-backbone (μ_iso = ∞) zero-drift baseline</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">Expand Interactive Micro-Simulator</button>
@@ -674,7 +674,7 @@ Five core production exercises (`E11-01`, `E11-02`, `E11-04`, `E11-07`, `E11-08`
 
 <a id="e11-01"></a>
 
-#### E11-01: `[T1 Warmup]` (Paper Calculation + Script Check) Speech vs. Text Information Density, Scaling-Law Budget, and SALAD Forward KL Alignment
+#### E11-01: `[T1 Warmup · Paper + Script]` Speech vs. Text Information Density, Scaling-Law Budget, and SALAD Forward KL Alignment
 
 Using a 1,000-hour English baseline (`3.5 tok/s` text, $H_{\mathrm{text}} = 30.0\ \mathrm{bit/s}$) with Eqs. `(11-1)` and `(11-2)`: (1) compare $\eta_{\mathrm{sem}}$, total tokens, and equal-loss compute multiplier across 12.5 Hz 1-codebook ($V=2048$), 12.5 Hz 8-codebook Mimi ($V=2048$), and 50.0 Hz 8-codebook RVQ ($V=1024$); (2) under $C = 6 N D = 10^{21}\ \mathrm{FLOPs}$ (Chinchilla $E=1.69, A=406.4, B=410.7, \alpha=0.34, \beta=0.28$), compare pure-text optimal $(N^*, D^*, L^*)$ vs. 50 Hz 8-codebook pure speech; (3) verify SALAD combined loss and analytic logit-gradient error on the deterministic `(B=4, V=6)` batch ($\lambda_{\mathrm{ce}} = 0.25$). Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-01 --trace --lang en`.
 
@@ -689,7 +689,7 @@ Using a 1,000-hour English baseline (`3.5 tok/s` text, $H_{\mathrm{text}} = 30.0
 
 <a id="e11-02"></a>
 
-#### E11-02: `[T2 Derivation]` (Paper Calculation + Script Check) 10-Clip Emilia `S1–S6` Wild-Audio Curation Funnel and DNSMOS Proxy Error
+#### E11-02: `[T2 Derivation · Paper + Script]` 10-Clip Emilia `S1–S6` Wild-Audio Curation Funnel and DNSMOS Proxy Error
 
 Run `S1–S6` on the 10 simulated clips `C01`–`C10` (`180.0 s` / `0.0500 h`) from §11.3.1 (clipping `<0.10%`, post-sep `SNR >= 2 dB`, overlap `<= 0.20`, duration `3–30 s`, `DNSMOS >= tau_dns` and `SNR >= 10 dB`, `WER <= 0.25`): (1) at $\tau_{\mathrm{dns}} = 3.0$, trace per-stage retention, $r_k$, Eq. `(11-3)` product identity, and precision/recall/F1; (2) sweep $\tau_{\mathrm{dns}} \in \{2.0, 2.5, 3.0, 3.5, 4.0\}$ and compute Eq. `(11-4)` false-rejection rates for $q = 3.20$ ($\sigma_q = 0.18$) at `3.0` vs. `3.5`; (3) compute clean hours from `500,000 h` raw crawl with pass ratios `(0.95, 0.97, 0.76, 0.75, 0.78, 0.88)`. Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-02 --trace --lang en`.
 
@@ -704,7 +704,7 @@ Run `S1–S6` on the 10 simulated clips `C01`–`C10` (`180.0 s` / `0.0500 h`) f
 
 <a id="e11-04"></a>
 
-#### E11-04: `[T2 Derivation]` (Paper Calculation + Script Check) 6-Source Multimodal 4-Layer License Taint and Decontamination Audit
+#### E11-04: `[T2 Derivation · Paper + Script]` 6-Source Multimodal 4-Layer License Taint and Decontamination Audit
 
 Apply §11.2.2 screening rules with LibriSpeech expanded to `960 h`, totaling `128,522.3 h` across six sources (`LibriSpeech 960`, `Emilia 101,654`, `WenetSpeech 10,000`, `AudioSet 5,800`, `GigaSpeech 10,000`, `FSD50K 108.3 h` at `78%` clean). Also audit 6 candidate clips containing 1 exact test copy and 1 different utterance from the same test speaker (voiceprint cosine `0.999`, cutoff `0.75`). Compute naive mixing safety, filtered commercial clean share, and two-stage residual leakage. Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-04 --trace --lang en`.
 
@@ -719,7 +719,7 @@ Apply §11.2.2 screening rules with LibriSpeech expanded to `960 h`, totaling `1
 
 <a id="e11-07"></a>
 
-#### E11-07: `[T3 Mechanism Lab]` (Script Check + Paper Calculation) Four-Modality Loss Reweighting, Temperature Mixing, and Text-Replay Pareto Knee
+#### E11-07: `[T3 Mechanism Lab · Paper + Script]` Four-Modality Loss Reweighting, Temperature Mixing, and Text-Replay Pareto Knee
 
 Verify Eqs. `(11-8)`, `(11-10)`, `(11-11)`, and `(11-12)` together: (1) compare text+audio gradient shares and boosts across $\gamma \in \{0, 0.5, 1.0\}$ on `35/0/125/5120` and `40/125/2560` batches; (2) sweep $\rho_{\mathrm{txt}} \in \{0.00, 0.10, 0.25, 0.50, 0.75, 1.00\}$ for text accuracy, voice tax, bimodal harmonic mean, and Eq. `(11-10)` drift bound vs. MoLoRA ($\mu_{\mathrm{iso}} \to \infty$); (3) compute rare-dialect oversampling multipliers on `[50%, 25%, 15%, 8%, 2%]` at $T_{\mathrm{mix}} = 2, 3$. Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-07 --trace --lang en`.
 
@@ -734,7 +734,7 @@ Verify Eqs. `(11-8)`, `(11-10)`, `(11-11)`, and `(11-12)` together: (1) compare 
 
 <a id="e11-08"></a>
 
-#### E11-08: `[T4 System Design]` (Paper Calculation + Script Check) ARIA Adaptive Rate Interleaving and WebDataset / `varlen` Packing Calculator
+#### E11-08: `[T4 System Design · Paper + Script]` ARIA Adaptive Rate Interleaving and WebDataset / `varlen` Packing Calculator
 
 Budget three systems metrics: (1) **ARIA (Eq. `11-9`)** at $f_r = 12.5\ \mathrm{Hz}$, four chunks of $n_{\mathrm{txt}} = 4$, clamp `[2.0, 6.0]`, rates `(5.0, 3.5, 1.5, 8.0) tok/s`—find per-chunk audio tokens, total length, and worst wait; (2) **Storage throughput** on `100,000` clips of `256 KiB` comparing POSIX (`3` IOPS/file, `3,000 IOPS` cap) vs. WebDataset (`1,000` clips/shard, `1,200 MiB/s`, `0.5 ms` open); (3) **`varlen` packing** on `[4, 6, 5, 40] s` (`12.5 Hz`) and `512` heavy-tailed clips (`2048` bins) for waste, speedup, and cross-sample leakage. Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-08 --trace --lang en`.
 
@@ -751,7 +751,7 @@ Budget three systems metrics: (1) **ARIA (Eq. `11-9`)** at $f_r = 12.5\ \mathrm{
 
 <a id="e11-03"></a>
 
-#### E11-03: `[T2 Derivation]` (Paper Calculation + Script Check) Audio-Token 4-Gram Shingle Jaccard and MinHash LSH Band Recall Curves
+#### E11-03: `[T2 Derivation · Paper + Script]` Audio-Token 4-Gram Shingle Jaccard and MinHash LSH Band Recall Curves
 
 Given $A = (12, 45, 7, 99, 3, 18, 42, 7, 55, 11)$, $B = (12, 45, 7, 99, 3, 18, 42, 7, 55, 88)$, and $C = (91, 4, 62, 18, 42, 7, 55, 33, 8, 19)$, compute exact 4-gram Jaccard similarities and use Eq. `(11-5)` to compare Setup A ($b=16, r=8$) vs. Setup B ($b=32, r=4$) at $s \in \{0.85, 0.80, 0.75, 0.30\}$. Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-03 --trace --lang en`.
 
@@ -759,7 +759,7 @@ Given $A = (12, 45, 7, 99, 3, 18, 42, 7, 55, 11)$, $B = (12, 45, 7, 99, 3, 18, 4
 
 <a id="e11-05"></a>
 
-#### E11-05: `[T3 Mechanism Lab]` (Script Check) Synchformer 5-Lag Audiovisual Alignment Filter and ITU-R BT.1359 Sync Window
+#### E11-05: `[T3 Mechanism Lab · Script]` Synchformer 5-Lag Audiovisual Alignment Filter and ITU-R BT.1359 Sync Window
 
 Build `25 fps`, 80-frame 16-D audiovisual streams via Eq. `(11-6)` for 5 talking-head videos at lags $\tau_{\mathrm{lag}} \in \{-240, -120, 0, +80, +200\}\ \mathrm{ms}$ (audio-lead offsets $\Delta_{\mathrm{AV}} \in \{+240, +120, 0, -80, -200\}\ \mathrm{ms}$, noise std `0.35`) plus 1 off-screen voiceover, gated by $\Delta_{\mathrm{AV}} \in [-125, +45]\ \mathrm{ms}$ and `SyncMargin >= 0.20`. Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-05 --trace --lang en`.
 
@@ -767,7 +767,7 @@ Build `25 fps`, 80-frame 16-D audiovisual streams via Eq. `(11-6)` for 5 talking
 
 <a id="e11-06"></a>
 
-#### E11-06: `[T3 Mechanism Lab]` (Paper Calculation + Script Check) Recursive Synthetic Model Collapse Gen 0 to Gen 10 Evolution and Fixed Point
+#### E11-06: `[T3 Mechanism Lab · Paper + Script]` Recursive Synthetic Model Collapse Gen 0 to Gen 10 Evolution and Fixed Point
 
 Under Eq. `(11-7)` with $\sigma_0^2 = 1.0, \gamma_{\mathrm{dec}} = 0.85, n_{\mathrm{eff}} = 100$, track 10-generation trajectories and steady-state fixed points for $\rho_{\mathrm{real}} \in \{0.00, 0.25, 0.50\}$, and verify the $\alpha = 0.82$ case at Gen 8 ($\rho = 0$) and steady state ($\rho = 0.30$). Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-06 --trace --lang en`.
 
@@ -775,7 +775,7 @@ Under Eq. `(11-7)` with $\sigma_0^2 = 1.0, \gamma_{\mathrm{dec}} = 0.85, n_{\mat
 
 </details>
 
-> **Handbook Bridges and Next-Chapter Navigation**: For end-to-end bilingual curation, acoustic MinHash, four-layer licensing, and `ms-swift` LoRA execution, proceed to **[HB-07 Workshop 2](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md)**; consult the **[Ecosystem Dashboard](../site/ecosystem.html)** and **[HB-06 §1A](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)** for the 88-corpus ledger and **[HB-03 §4](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md)** for distributed curation scripts. Next, move into **[Chapter 12: Multimodal SFT, Anti-Forgetting Defenses, and Offline Preference Optimization](12_multimodal-sft-and-preference.md)**, followed by **[Chapter 13](13_audio-reinforcement-learning.md)** on online audio reinforcement learning and full-duplex `DuplexPO`.
+> **Handbook Bridges and Next-Chapter Navigation**: For end-to-end bilingual curation, acoustic MinHash, four-layer licensing, and `ms-swift` LoRA execution, proceed to **[HB-07 Workshop 2](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md)**; consult the **[Ecosystem Dashboard](../site_en/ecosystem.html)** and **[HB-06 §1A](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)** for the 88-corpus ledger and **[HB-03 §4](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md)** for distributed curation scripts. Next, move into **[Chapter 12: Multimodal SFT, Anti-Forgetting Defenses, and Offline Preference Optimization](12_multimodal-sft-and-preference.md)**, followed by **[Chapter 13](13_audio-reinforcement-learning.md)** on online audio reinforcement learning and full-duplex `DuplexPO`.
 
 ---
 

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F6A73'/%3E%3Cpath d='M7 18h3v5H7zm5-6h3v11h-3zm5-4h3v15h-3zm5 7h3v8h-3z' fill='%23FAF8F2'/%3E%3C/svg%3E">
 <title>Lab 3 · OT-CFM 流匹配、CFG 与 1–2 步蒸馏实验室 / OT-CFM Flow Matching, CFG &amp; 1–2 Step Distillation Lab</title>
 <link rel="stylesheet" href="lab_core.css">
 <style>
@@ -228,7 +229,7 @@
 
       <div class="gloss-card">
         <p class="gloss-card-h" data-i18n="glossH">新手人话速查：图中三个核心词什么意思？</p>
-        <p data-i18n="gloss1">• NFE（步数）：就像雕塑师雕刻的刀数——直线路径几刀就成形，弯路路径少刀必翻车。</p>
+        <p data-i18n="gloss1">• NFE（步数）：就像雕塑师雕刻的刀数——直线路径几刀就成形，弯路路径少刀必失真。</p>
         <p data-i18n="gloss2">• w_cfg（听话旋钮）：把声音往“指令方向”猛推的倍率；拧太猛会把共振峰推穿天花板导致破音。</p>
         <p data-i18n="gloss3">• z₁(F1) / z₂(F2)：决定人声元音（a/i/u/e）的两个核心共振峰坐标，落进绿色圆才算发准音。</p>
       </div>
@@ -683,7 +684,7 @@ const Lab3 = (function () {
       mClip: "预设削波估计",
       gClip: "按 CFG 和步数映射。令 u=max(0,w−2.5)/5.5，估计为 42u^1.65%，弯曲路径不超过两步再加 12 个百分点，上限 68%。",
       glossH: "新手人话速查：图中三个核心词什么意思？",
-      gloss1: "• NFE（步数）：就像雕塑师雕刻的刀数——直线路径几刀就成形，弯路路径少刀必翻车。",
+      gloss1: "• NFE（步数）：就像雕塑师雕刻的刀数——直线路径几刀就成形，弯路路径少刀必失真。",
       gloss2: "• w_cfg（听话旋钮）：把声音往“指令方向”猛推的倍率；拧太猛会把共振峰推穿天花板导致破音。",
       gloss3: "• z₁(F1) / z₂(F2)：决定人声元音（a/i/u/e）的两个核心共振峰坐标，落进绿色圆才算发准音。",
       step3: "03 / 2D 声学潜空间向量场轨道与共振峰包络实时对比",

@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7fd672295b2c">
+<meta name="tutorial-source-digest" content="b3791f33f25b">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -1528,7 +1529,10 @@ $$</p>
 </ul>
 </details>
 <details class="tutorial-disclosure">
-<summary>拓展练习：相位破坏、OPD 分解、低信噪比幻觉、FOA 定位与坍缩、SING 微结构、旋转等变及助听器延迟墙（共 9 题：E18-02、E18-03、E18-05、E18-07、E18-08、E18-10 至 E18-13）</summary>
+<summary>拓展练习：相位破坏、OPD 分解、FOA 定位、SING 微结构与助听器延迟墙（共 9 题）</summary>
+<blockquote>
+<p>收录题号：<code>E18-02</code>、<code>E18-03</code>、<code>E18-05</code>、<code>E18-07</code>、<code>E18-08</code>、<code>E18-10</code> 至 <code>E18-13</code>。</p>
+</blockquote>
 <p><a id="e18-02"></a></p>
 <h4 id="e18-02-heading">E18-02：<code>[实验 · 零 GPU]</code> 先阵列后编码与独立编解码相位破坏的级联次序</h4>
 <p>沿用 <a href="#e18-01">E18-01</a> 的 4 麦 MVDR 固定权重 $\mathbf{w}_{\mathrm{MVDR}}$，设波束前各麦经独立编解码注入均匀相位抖动 $\Delta\phi_m \sim \mathcal{U}[-\sigma_\phi, +\sigma_\phi]$，$\sigma_\phi \in \{0^\circ, 15^\circ, 30^\circ, 60^\circ, 90^\circ\}$（<code>300</code> 次试验，<code>seed=1402</code>），对照<a class="eq-ref" href="#eq-18-3">式 (18-3)</a> 统计各档平均 SINR 并求 <code>60°</code> 档跌落与泄漏。</p>
@@ -1603,7 +1607,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="17_continuous-and-diffusion-audio-lm.html">← 第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a><a href="19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7fd672295b2c</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b3791f33f25b</code></div>
     </footer>
   </main>
   </div>

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F6A73'/%3E%3Cpath d='M7 18h3v5H7zm5-6h3v11h-3zm5-4h3v15h-3zm5 7h3v8h-3z' fill='%23FAF8F2'/%3E%3C/svg%3E">
 <title>Lab 1 (Sim-03) · 真实 RVQ/FSQ 量化与梅尔失真实验室 / Real RVQ &amp; FSQ Codec Lab</title>
 <link rel="stylesheet" href="lab_core.css">
 <style>
@@ -2348,7 +2349,7 @@ const Lab1 = (function () {
     } else if (state.q === 0) {
       box.className = "note-box";
       box.textContent = zh
-        ? "原始 16 kHz / 16-bit PCM 码率高达 256,000 bps（每秒 16,000 采样点），量化误差能量 Σe² = 0、实测 SNR = ∞ dB，但序列过长，无法直接喂给常规语言模型。"
+        ? "原始 16 kHz / 16-bit PCM 码率高达 256,000 bps（每秒 16,000 采样点），量化误差能量 Σe² = 0、实测 SNR = ∞ dB，但序列过长，无法直接输入常规语言模型。"
         : "Clean 16 kHz / 16-bit PCM runs at 256,000 bps (16,000 samples/sec) with zero quantization error (Σe² = 0, SNR = ∞ dB), but is far too dense for direct LLM sequence modeling.";
     } else {
       box.className = "note-box";

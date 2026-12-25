@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7fd672295b2c">
+<meta name="tutorial-source-digest" content="b3791f33f25b">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 15 章 · 数据集、定量榜单、评测红线与系统选型验收 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -88,7 +89,7 @@ window.MathJax = {
 <li><a href="#h3-本章要点快速索引-要点-公式-配图-实验">本章要点快速索引（要点 → 公式 / 配图 / 实验）</a></li>
 <li><a href="#sec-15-1">15.1 评测数据污染审计、分片防漏与双轨试听策略</a></li>
 <li><a href="#sec-15-1-1">15.1.1 评测数据污染、分片泄漏与跨语料溯源审计</a></li>
-<li><a href="#sec-15-1-2">15.1.2 112 段交付合成 WAV 与 16 段规划真实短语音锚点的双轨试听策略</a></li>
+<li><a href="#sec-15-1-2">15.1.2 真实音频母源、112 段确定性对照 WAV 与 16 段扩展真实短语音锚点的双轨试听策略</a></li>
 <li><a href="#sec-15-2">15.2 四条音频评测红线与八要素性能报告口径</a></li>
 <li><a href="#sec-15-2-1">15.2.1 八要素同口径性能报告协议与“30 秒病态榜单找茬”</a></li>
 <li><a href="#sec-15-2-2">15.2.2 四条不可妥协的音频评测红线</a></li>
@@ -104,7 +105,7 @@ window.MathJax = {
 <li><a href="#sec-15-4-6">15.4.6–15.4.7 三模态音视频、音效音乐与跨任务帕累托全景（矩阵 6 与矩阵 7）</a></li>
 <li><a href="#sec-15-5">15.5 开源四层许可证合规审计与生产雷区</a></li>
 <li><a href="#sec-15-5-1">15.5.1 四层一票否决风险模型与商用语音栈拒签演练</a></li>
-<li><a href="#sec-15-5-2">15.5.2 三项易误判的合规案例、251 仓审计分布与生态台账切片</a></li>
+<li><a href="#sec-15-5-2">15.5.2 三项易误判的合规案例、251 仓基线审计分布（2026-12-25 增补至 268 仓）与生态台账切片</a></li>
 <li><a href="#sec-15-6">15.6 硬约束帕累托选型树与四大真实工程场景验收</a></li>
 <li><a href="#sec-15-6-1">15.6.1 两步选型法：硬约束闸门 → 多目标帕累托前沿</a></li>
 <li><a href="#sec-15-6-2">15.6.2 四大真实工程场景验收与 2026-12 成本锚点</a></li>
@@ -173,8 +174,8 @@ window.MathJax = {
     <div class="content">
       <h1>第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</h1>
 <blockquote>
-<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 1A + 2b（Gate 1A+2b）</strong>，默认读者已了解第 0 章的基础概率、线性代数与信息论概念，并熟悉第 1～14 章（含<a href="11_data-engineering-and-multimodal-pretraining.html">第 11 章</a>数据工程）的核心流程。本章聚焦评测方法论与工程选型验收：识破失真榜单、手算核心客观与统计指标、穿透四层开源许可、用硬约束帕累托前沿拍板选型。全书 88 项语料/基准全谱、完整 SOTA 细表与 29 条四层许可台账（<code>L01–L29</code>，核心 <code>L01–L25</code> 详表同步收于 Layer-2 参考手册 <a href="research/06_benchmarks_errata_and_licenses.html"><strong><code>HB-06</code></strong></a>）统一归档于课程站 <a href="../site/ecosystem.html"><strong>全景生态看板（ecosystem.html）</strong></a> 与快照 <a href="../reports/snapshots/2026-12.json"><code>2026-12.json</code></a>。正文采用双轨编排：<strong>§15.1～§15.6</strong> 为工程必修主干，首遍可跳过标有 <code>[★★ 进阶选读]</code> 的 <strong>§15.7</strong>。全部 16 道零 GPU 验证代码位于 <a href="../codes/chapters/ch14/chapter14_experiments.py"><code>chapter14_experiments.py</code></a>。</p>
-<p><strong>实战手册与互动实验联动</strong>：配合 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a> 核验基准勘误与许可限制，在 <a href="../assets/readme/lab/sim12_wer_cer_mer_diff.html">Sim-12</a> 亲手拨动 6 枚文本归一化开关观察 WER/CER/MER 跳变，在 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4</a> 与 <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6</a> 联动核对全双工时延瀑布与单卡并发帕累托权衡。</p>
+<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 1A + 2b（Gate 1A+2b）</strong>，默认读者已了解第 0 章的基础概率、线性代数与信息论概念，并熟悉第 1～14 章（含<a href="11_data-engineering-and-multimodal-pretraining.html">第 11 章</a>数据工程）的核心流程。本章聚焦评测方法论与工程选型验收：识破失真榜单、手算核心客观与统计指标、穿透四层开源许可、用硬约束帕累托前沿拍板选型。全书 88 项语料/基准全谱、完整 SOTA 细表与 29 条四层许可台账（<code>L01–L29</code>，完整详表同步收于 Layer-2 参考手册 <a href="research/06_benchmarks_errata_and_licenses.html"><strong><code>HB-06</code></strong></a>）统一归档于课程站 <a href="../site/ecosystem.html"><strong>全景生态看板（ecosystem.html）</strong></a> 与快照 <a href="../reports/snapshots/2026-12.json"><code>2026-12.json</code></a>。正文采用双轨编排：<strong>§15.1～§15.6</strong> 为工程必修主干，首遍可跳过标有 <code>[★★ 进阶选读]</code> 的 <strong>§15.7</strong>。全部 16 道零 GPU 验证代码位于 <a href="../codes/chapters/ch14/chapter14_experiments.py"><code>chapter14_experiments.py</code></a>。</p>
+<p><strong>实战手册与互动实验联动</strong>：配合 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a> 核验基准勘误与许可限制，在 <a href="../assets/readme/lab/sim12_wer_cer_mer_diff.html">Sim-12</a> 亲手拨动 6 枚幂等文本归一化开关及单边错配反例开关（<code>sw_asymmetric</code>）观察 WER/CER/MER 跳变，在 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4</a> 与 <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6</a> 联动核对全双工时延瀑布与单卡并发帕累托权衡。</p>
 </blockquote>
 <p>在前十四章里（含第 11 章数据工程），我们依次拆解了听觉前端、神经编解码器、全模态主干、语音识别与合成、通用音频推理、全双工对话、强化学习与流式部署。当团队要把一套语音或全模态系统推向生产时，最棘手的三个现实追问往往落在评测与选型上：怎样审计评测数据污染与分片泄漏、怎样辨别真伪难分的榜单分数，以及如何在延迟、成本、精度与法律合规四重硬约束下做出经得起复盘的选型决策。</p>
 <p>在语音与音频领域，失真的评测比没有评测更具误导性。一份忽略文本归一化口径的词错率表格，能凭空抹掉数个百分点的格式错误；一段跨听测面板拼凑的绝对平均意见分（MOS），往往只反映听评员的参考锚点漂移；一款仓库首页挂着宽松代码许可的零样本合成模型，其权重可能因训练语料条款或第三方依赖而无法合法商用。</p>
@@ -262,9 +263,9 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-15-1-2">15.1.2 112 段交付合成 WAV 与 16 段规划真实短语音锚点的双轨试听策略</h3>
-<p>本教程的零 GPU 仓库面向本地离线可复现设计，已随书交付 <strong>112 段纯 NumPy 确定性合成 WAV</strong> 与 9 段随仓公有领域真人切片，并配套制定了 <strong>16 段规划真实短语音锚点规范</strong>，许可登记与核验细则见 <a href="../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a>。</p>
-<p>确定性合成线通过精确控制谐波、共振峰、相位截断与量化噪声，把混叠、高频擦音损失、块边界爆音与全双工打断机制解耦，同一对比组严格共用显式导出增益，避免逐文件峰值归一化掩盖响度与失真差异。16 段真实短语音锚点规范则要求每段 2～4 秒、仅裁取许可清晰的 <strong>CC0 或 CC-BY-4.0</strong> 公开人声，覆盖清浊高频擦音、普通话四声变调、中英代码转换、自然副语言与轻度真实底噪；入仓时须同步登记原始出处、起止秒数、校验摘要与原作者署名，在验收阶段与合成探针配对盲听。</p>
+<h3 id="sec-15-1-2">15.1.2 真实音频母源、112 段确定性对照 WAV 与 16 段扩展真实短语音锚点的双轨试听策略</h3>
+<p>本教程的零 GPU 仓库面向本地离线可复现设计，已随仓交付 <strong>18 段真实音频母源</strong>（10 段中英文真实人声与 8 段真实环境、音乐、鸟鸣及 CWRU 机械轴承振动，合计 2.22 MiB）、<strong>9 段独立公有领域 LibriVox 朗读切片</strong>，以及 <strong>18 套共 112 段确定性共享增益对照 WAV</strong>（含 <strong>90 段</strong>基于真实母源确定性加工衍生的对照音频与 <strong>22 段</strong>可控纯 NumPy 物理探针/机理验证音频），并配套制定了 <strong>16 段扩展真实短语音锚点规范</strong>；完整逐文件溯源与许可核验见 <a href="../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a>。</p>
+<p>真实母源衍生轨与物理探针轨分工明确：前者在保留自然人声谐波、高频擦音与真实机械/声学底纹的前提下施加确定性编解码、量化、混响、水印或空间处理，后者用于隔离纯物理机理（如采样混叠、块边界相位截断与双工打断时序）；同一对比组严格共用显式导出增益，避免逐文件峰值归一化掩盖响度与失真差异。16 段扩展真实短语音锚点规范进一步要求每段 2～4 秒、仅裁取许可清晰的 <strong>CC0 或 CC-BY-4.0</strong> 公开人声，覆盖清浊高频擦音、普通话四声变调、中英代码转换、自然副语言与轻度真实底噪；入仓时须同步登记原始出处、起止秒数、校验摘要与原作者署名，在验收阶段与对照探针配对盲听。</p>
 <hr />
 <h2 id="sec-15-2">15.2 四条音频评测红线与八要素性能报告口径</h2>
 <h3 id="sec-15-2-1">15.2.1 八要素同口径性能报告协议与“30 秒病态榜单找茬”</h3>
@@ -538,7 +539,7 @@ $$</p>
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
       微模拟器：Sim-12 真核实验室——中英混说 WER / CER / MER 归一化陷阱与动态规划对齐
-      <span class="sim-embed-sub">按需加载 · 内置中英混说、数字货币、英美拼写与标点口癖 4 组偏差预设和 6 枚幂等归一化开关，实时对比归一化前后误差骤降并逐格高亮 Levenshtein 对齐路径</span>
+      <span class="sim-embed-sub">按需加载 · 内置中英混说、数字货币、英美拼写与标点口癖 4 组偏差预设、6 枚幂等归一化开关及单边归一化错配反例开关（sw_asymmetric），实时对比归一化前后误差骤降并逐格高亮 Levenshtein 对齐路径</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">点击展开交互微模拟器</button>
@@ -963,7 +964,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-15-5-2">15.5.2 三项易误判的合规案例、251 仓审计分布与生态台账切片</h3>
+<h3 id="sec-15-5-2">15.5.2 三项易误判的合规案例、251 仓基线审计分布（2026-12-25 增补至 268 仓）与生态台账切片</h3>
 <blockquote>
 <p><strong>三项易被误判为非商用的合规核验案例（经一手模型卡确认商用洁净，详见 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §3.2</code></a>）</strong></p>
 <ul>
@@ -972,11 +973,11 @@ $$</p>
 <li><strong>3. <code>Emilia-YODAS</code>（<code>2501.15907</code>，114k+ h）与 <code>XY-Tokenizer</code></strong>：隔离清洗后的 <code>Emilia-YODAS</code> 为 <strong><code>CC-BY-4.0</code></strong>；<code>XY-Tokenizer</code> 虽无 GitHub 根 <code>LICENSE</code> 文件，官方 README 与 HF 模型卡已明确声明 <strong><code>Apache-2.0</code></strong>（企业留存日期快照即可）。</li>
 </ul>
 </blockquote>
-<p>工程法务实务还须区分三类常被混淆的条款：<strong><code>GPL-3.0</code></strong> 允许商用，但在对外分发二进制客户端或衍生权重时触发同协议开源义务；<strong><code>AGPL-3.0</code></strong> 将开源义务延伸至网络 SaaS 服务；而 <strong><code>NC</code>（非商用）</strong> 直接禁止商业化变现，即便自身代码全量开源亦无法合规。全书完整 <code>L01–L29</code> 逐仓法律台账统一维护于 <a href="../site/ecosystem.html"><code>ecosystem.html</code></a> 与快照 <a href="../reports/snapshots/2026-12.json"><code>2026-12.json</code></a>（核心 <code>L01–L25</code> 详表见 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §3.3</code></a>），正文嵌入动态前 5 条切片供离线自洽核查：</p>
+<p>工程法务实务还须区分三类常被混淆的条款：<strong><code>GPL-3.0</code></strong> 允许商用，但在对外分发二进制客户端或衍生权重时触发同协议开源义务；<strong><code>AGPL-3.0</code></strong> 将开源义务延伸至网络 SaaS 服务；而 <strong><code>NC</code>（非商用）</strong> 直接禁止商业化变现，即便自身代码全量开源亦无法合规。全书完整 <code>L01–L29</code> 逐仓法律台账统一维护于 <a href="../site/ecosystem.html"><code>ecosystem.html</code></a>、<a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §3.3</code></a> 与快照 <a href="../reports/snapshots/2026-12.json"><code>2026-12.json</code></a>，正文嵌入动态前 5 条切片供离线自洽核查：</p>
 <!-- ECOSYSTEM_SLICE: ch15 max=5 -->
 
-<figure id="fig-68" class="book-figure"><a class="figure-original" href="../figures/fig68_ch13_license_4layer_risk.png" title="点击查看原尺寸图"><img loading="lazy" alt="图68 开源音频栈四层许可合规风险矩阵与 251 仓审计分布" src="../figures/fig68_ch13_license_4layer_risk.png" /></a><figcaption>图68 开源音频栈四层许可合规风险矩阵与 251 仓审计分布</figcaption></figure>
-<p><strong>三问读懂<a class="fig-ref" href="#fig-68">图 68</a></strong>：① <strong>左图 <code>(a)</code> 如何展示一票否决？</strong> 前 4 行（<code>Qwen3-Omni</code>、<code>Gemma 4</code>、<code>PersonaPlex-7B</code>、<code>Pipecat</code>）四层全绿放行；后 6 行各在单层或双层亮红阻断：<code>F5-TTS</code> 命中 L2+L3、<code>LiveKit Turn-Det</code> 命中 L2 限框、<code>TEN-VAD</code> 命中 L1+L2、<code>LivePortrait</code> 命中 L4、<code>LTX-2</code>（含 2026-08 升级版 <code>LTX-2.5</code>，同适用 <code>&lt;10M USD</code> 合并年营收门槛）超千万美元命中 L2。② <strong>右图 <code>(b)</code> 251 仓底数结构怎样？</strong> 含宽松许可 184 仓、弱著佐权 4 仓、非商用研究 61 仓与强著佐权 2 仓（<code>unsloth</code> Studio AGPL-3.0 与 <code>Seed-VC</code> GPL-3.0），脚本默认仅拉取前两类 188 仓。③ <strong>自动化核验结果如何？</strong> <code>E15-10</code> 精确拦截 8 组常见搭配中的 5 组，<code>E15-11</code> 演示 <code>LTX-2</code>（含 <code>LTX-2.5</code>）在年营收 <code>3M USD</code> 判 <code>WARN</code>、升至 <code>25M USD</code> 立即翻为 <code>BLOCK</code>。</p>
+<figure id="fig-68" class="book-figure"><a class="figure-original" href="../figures/fig68_ch13_license_4layer_risk.png" title="点击查看原尺寸图"><img loading="lazy" alt="图68 开源音频栈四层许可合规风险矩阵与 251 仓基线审计分布（2026-12-25 锁存扩充至 268 仓）" src="../figures/fig68_ch13_license_4layer_risk.png" /></a><figcaption>图68 开源音频栈四层许可合规风险矩阵与 251 仓基线审计分布（2026-12-25 锁存扩充至 268 仓）</figcaption></figure>
+<p><strong>三问读懂<a class="fig-ref" href="#fig-68">图 68</a></strong>：① <strong>左图 <code>(a)</code> 如何展示一票否决？</strong> 前 4 行（<code>Qwen3-Omni</code>、<code>Gemma 4</code>、<code>PersonaPlex-7B</code>、<code>Pipecat</code>）四层全绿；后 6 行各在单/双层阻断：<code>F5-TTS</code> 命中 L2+L3、<code>LiveKit Turn-Det</code> 命中 L2 限框、<code>TEN-VAD</code> 命中 L1+L2、<code>LivePortrait</code> 命中 L4、<code>LTX-2/2.5</code>（<code>&lt;10M USD</code> 门槛）超限命中 L2。② <strong>右图 <code>(b)</code> 251 仓基线与 268 仓终版有何衔接？</strong> <a class="fig-ref" href="#fig-68">图 68</a> 呈现 251 仓基线（184 宽松 + 4 弱著佐权 = 188 默认拉取；61 非商 + 2 强著佐权 <code>unsloth/Seed-VC</code> 隔离）；<code>2026-12-25</code> 终版 <code>SOURCES.lock.json</code> 已增至 <strong><code>268</code> 仓</strong>（<code>201</code> 默认拉取：197 宽松 + 4 弱著佐权；<code>67</code> 显式授权：65 非商 + 2 强著佐权）。③ <strong>自动化核验结果？</strong> <code>E15-10</code> 拦截 8 组中 5 组，<code>E15-11</code> 演示 <code>LTX-2/2.5</code> 由 <code>3M USD</code> 的 <code>WARN</code> 在 <code>25M USD</code> 翻为 <code>BLOCK</code>。</p>
 <hr />
 <h2 id="sec-15-6">15.6 硬约束帕累托选型树与四大真实工程场景验收</h2>
 <h3 id="sec-15-6-1">15.6.1 两步选型法：硬约束闸门 → 多目标帕累托前沿</h3>
@@ -1433,7 +1434,7 @@ $$</p>
 <hr />
 <h2 id="h2-原始资料与延伸阅读">原始资料与延伸阅读</h2>
 <blockquote>
-<p>下方精选本章 18 组核心基石文献；全书 88 项语料/基准、完整 268 仓与 <code>L01–L29</code> 许可台账统一归档于 <a href="../site/ecosystem.html"><code>ecosystem.html</code></a> 与快照 <a href="../reports/snapshots/2026-12.json"><code>2026-12.json</code></a>（核心 <code>L01–L25</code> 详表同步收于研究手册 <a href="research/06_benchmarks_errata_and_licenses.html"><strong><code>HB-06</code></strong></a>）。</p>
+<p>下方精选本章 18 组核心基石文献；全书 88 项语料/基准、完整 268 仓与 <code>L01–L29</code> 许可台账统一归档于 <a href="../site/ecosystem.html"><code>ecosystem.html</code></a>、研究手册 <a href="research/06_benchmarks_errata_and_licenses.html"><strong><code>HB-06</code></strong></a> 与快照 <a href="../reports/snapshots/2026-12.json"><code>2026-12.json</code></a>。</p>
 </blockquote>
 <ol>
 <li>Srivastav, V. et al. (2025). <em>Open ASR Leaderboard</em>. <a href="https://arxiv.org/abs/2510.06961">arXiv:2510.06961</a>.</li>
@@ -1459,7 +1460,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="14_streaming-serving-edge.html">← 第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a><a href="16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7fd672295b2c</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b3791f33f25b</code></div>
     </footer>
   </main>
   </div>

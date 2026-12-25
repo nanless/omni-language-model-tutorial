@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7fd672295b2c">
+<meta name="tutorial-source-digest" content="b3791f33f25b">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
 <meta name="omni-repo-root" content="../../">
@@ -141,8 +142,8 @@ window.MathJax = {
     <div class="content">
       <h1>手册 07 · 端到端全双工 Voice Agent 与全模态微调实战（HB-07）</h1>
 <blockquote>
-<p><strong>手册定位</strong>。两套工坊串联全书的语音交互与全模态微调。实战一以首响低于 400 ms 为目标，搭建 WebRTC Voice Agent 并接入非阻塞 Remote MCP。实战二以筛出 500 条中英文音频为目标，演练 <code>ms-swift</code> LoRA 微调、四条红线审计与云边量化部署。</p>
-<p><strong>环境与证据</strong>：命令均在独立 <code>uv</code> 环境中运行，不改根目录零 GPU <code>.venv</code>。徽章按 <a href="index.html"><code>README.md</code></a> 标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong>、<strong><code>[C-隔离环境复现配方]</code></strong>；许可同步 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>。</p>
+<p><strong>信息截止日期：2026-12-25</strong>。两套工坊串联全书的语音交互与全模态微调。实战一以首响低于 400 ms 为目标，搭建 WebRTC Voice Agent 并接入非阻塞 Remote MCP。实战二以筛出 500 条中英文音频为目标，演练 <code>ms-swift</code> LoRA 微调、四条红线审计与云边量化部署。</p>
+<p><strong>环境与证据</strong>：命令均在独立 <code>uv</code> 环境中运行，不改根目录零 GPU <code>.venv</code>。徽章按 <a href="index.html"><code>README.md</code></a> 标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong>、<strong><code>[C-隔离环境复现配方]</code></strong>；许可同步 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>（268 个锁定仓库）与 <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> <code>L01</code>–<code>L29</code> 四层许可总账。</p>
 </blockquote>
 <hr />
 <h2 id="sec-1">1. 总览、全书串联地图与验收门禁</h2>
@@ -170,7 +171,7 @@ window.MathJax = {
 <tr>
 <td style="text-align: left;"><strong>实战二 · 3.1</strong> 清洗、MinHash 与许可</td>
 <td style="text-align: left;"><code>Ch 2</code>、<code>Ch 4</code>、<code>Ch 11</code>、<code>Ch 15</code>、<a href="06_benchmarks_errata_and_licenses.html">HB-06</a></td>
-<td style="text-align: left;">DNSMOS/SNR 拐点；声学 MinHash 防污；四层许可零 <code>NC</code>/<code>GPL-3.0</code></td>
+<td style="text-align: left;">DNSMOS/SNR 拐点；声学 MinHash 防污；<code>L01</code>–<code>L29</code> 四层许可零 <code>NC</code>/<code>GPL-3.0</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>实战二 · 3.2</strong> <code>ms-swift</code> LoRA 回放</td>
@@ -1537,8 +1538,8 @@ if __name__ == &quot;__main__&quot;:
 </tr>
 <tr>
 <td style="text-align: left;"><strong>第五门禁 · 四层许可与水印存活</strong> (<code>gate5_compliance</code>)</td>
-<td style="text-align: left;">四层传递许可 SBOM 审计（零 <code>NC</code>/<code>GPL-3.0</code>）+ 内生 MIT 水印（<code>WavMark</code>/<code>SilentCipher</code>）重编码存活</td>
-<td style="text-align: left;"><code>sbom_violations == []</code> 且重编码后水印存活（EU AI Act 第 50 条 / GB 45438-2025）</td>
+<td style="text-align: left;">对照 <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> <code>L01</code>–<code>L29</code> 做四层传递许可 SBOM 审计（零 <code>NC</code>/<code>GPL-3.0</code>）+ 内生 MIT 水印（<code>WavMark</code>/<code>SilentCipher</code>）重编码存活</td>
+<td style="text-align: left;"><code>sbom_violations == []</code> 且重编码后水印存活（EU AI Act 第 50 条 / CA SB 1000 / GB 45438-2025，见 <code>L29</code>）</td>
 </tr>
 </tbody>
 </table></div>
@@ -1869,7 +1870,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 <hr />
 <h2 id="h2-延伸与关联导航">延伸与关联导航</h2>
 <ul>
-<li>训练与 RL 源码见 <a href="03_training_sft_and_rl_recipes.html">HB-03</a>；Serving、端侧与 AEC 修复见 <a href="04_serving_edge_and_voice_agents.html">HB-04</a>；零 GPU 练习与 Lab 1～6 见 <a href="05_exercises_audio_and_labs.html">HB-05</a>；榜单与许可总账见 <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> 及 <a href="index.html">HB-00</a>。</li>
+<li>训练与 RL 源码见 <a href="03_training_sft_and_rl_recipes.html">HB-03</a>；Serving、端侧与 AEC 修复见 <a href="04_serving_edge_and_voice_agents.html">HB-04</a>；338 道零 GPU 练习、18 段真实音频母源 / 112 段对照 WAV 与 14 枚离线交互工具（Lab 1～6 + 8 枚微模拟器）见 <a href="05_exercises_audio_and_labs.html">HB-05</a>；榜单与 268 仓四层许可总账（<code>L01</code>–<code>L29</code>）见 <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> 及 <a href="index.html">HB-00</a>。</li>
 <li>对应正文：<a href="../10_voice-agent-engineering.html"><code>10_voice-agent-engineering.md</code></a>、<a href="../11_data-engineering-and-multimodal-pretraining.html"><code>11_data-engineering-and-multimodal-pretraining.md</code></a>、<a href="../12_multimodal-sft-and-preference.html"><code>12_multimodal-sft-and-preference.md</code></a>、<a href="../14_streaming-serving-edge.html"><code>14_streaming-serving-edge.md</code></a>、<a href="../15_evaluation-benchmarks-selection.html"><code>15_evaluation-benchmarks-selection.md</code></a>、<a href="../22_appendix-guide.html"><code>22_appendix-guide.md</code></a>；双工回放与复跑记录见 <a href="../../docs/replay-duplex.md"><code>docs/replay-duplex.md</code></a>。</li>
 <li>核心验收原理图：VAD 施密特滞回边界 <a href="../../figures/fig159_ch11_vad_schmitt_empty_feasible.png"><code>fig159</code></a>、多流 SFT 掩码与防遗忘 <a href="../../figures/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>、生成式降噪伪影边界 <a href="../../figures/fig162_ch15_gen_se_hallucination_urgent.png"><code>fig162</code></a>。</li>
 </ul>
@@ -1877,7 +1878,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7fd672295b2c</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b3791f33f25b</code></div>
     </footer>
   </main>
   </div>

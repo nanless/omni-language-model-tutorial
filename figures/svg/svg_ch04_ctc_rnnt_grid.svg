@@ -68,63 +68,63 @@
   <text x="570" y="97" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">(b) 2D RNN-T：正交右移时间 / 上移文本</text>
   <text x="570" y="130" font-size="9.8" fill="#0A4C53" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">仅允许两种单格步：→ 空白换帧 / ↑ 吐字增 u</text>
   <rect x="404.67" y="144" width="330.67" height="196" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9"/>
-  <line x1="440.67" y1="308" x2="705.33" y2="308" stroke="#333E4A" stroke-width="1.1" marker-end="url(#arrow-ink)"/>
+  <line x1="440.67" y1="308" x2="693.33" y2="308" stroke="#333E4A" stroke-width="1.1" marker-end="url(#arrow-ink)"/>
   <line x1="448.67" y1="314" x2="448.67" y2="156" stroke="#333E4A" stroke-width="1.1" marker-end="url(#arrow-ink)"/>
-  <text x="708.33" y="308" font-size="9" fill="#333E4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">帧t</text>
+  <text x="696.33" y="308" font-size="9" fill="#333E4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">帧t</text>
   <text x="442.67" y="154" font-size="9.2" fill="#333E4A" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">字 u</text>
   <line x1="448.67" y1="168" x2="448.67" y2="308" stroke="#ECE8DE" stroke-width="0.9"/>
   <text x="448.67" y="322" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t1</text>
-  <line x1="509.83" y1="168" x2="509.83" y2="308" stroke="#ECE8DE" stroke-width="0.9"/>
-  <text x="509.83" y="322" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t2</text>
-  <line x1="571" y1="168" x2="571" y2="308" stroke="#ECE8DE" stroke-width="0.9"/>
-  <text x="571" y="322" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t3</text>
-  <line x1="632.17" y1="168" x2="632.17" y2="308" stroke="#ECE8DE" stroke-width="0.9"/>
-  <text x="632.17" y="322" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t4</text>
-  <line x1="693.33" y1="168" x2="693.33" y2="308" stroke="#ECE8DE" stroke-width="0.9"/>
-  <text x="693.33" y="322" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t5</text>
-  <line x1="448.67" y1="308" x2="693.33" y2="308" stroke="#ECE8DE" stroke-width="0.9"/>
+  <line x1="506.83" y1="168" x2="506.83" y2="308" stroke="#ECE8DE" stroke-width="0.9"/>
+  <text x="506.83" y="322" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t2</text>
+  <line x1="565" y1="168" x2="565" y2="308" stroke="#ECE8DE" stroke-width="0.9"/>
+  <text x="565" y="322" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t3</text>
+  <line x1="623.17" y1="168" x2="623.17" y2="308" stroke="#ECE8DE" stroke-width="0.9"/>
+  <text x="623.17" y="322" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t4</text>
+  <line x1="681.33" y1="168" x2="681.33" y2="308" stroke="#ECE8DE" stroke-width="0.9"/>
+  <text x="681.33" y="322" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t5</text>
+  <line x1="448.67" y1="308" x2="681.33" y2="308" stroke="#ECE8DE" stroke-width="0.9"/>
   <text x="436.67" y="308" font-size="9.2" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
-  <line x1="448.67" y1="261.33" x2="693.33" y2="261.33" stroke="#ECE8DE" stroke-width="0.9"/>
+  <line x1="448.67" y1="261.33" x2="681.33" y2="261.33" stroke="#ECE8DE" stroke-width="0.9"/>
   <text x="436.67" y="261.33" font-size="9.2" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">y1</text>
-  <line x1="448.67" y1="214.67" x2="693.33" y2="214.67" stroke="#ECE8DE" stroke-width="0.9"/>
+  <line x1="448.67" y1="214.67" x2="681.33" y2="214.67" stroke="#ECE8DE" stroke-width="0.9"/>
   <text x="436.67" y="214.67" font-size="9.2" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">y2</text>
-  <line x1="448.67" y1="168" x2="693.33" y2="168" stroke="#ECE8DE" stroke-width="0.9"/>
+  <line x1="448.67" y1="168" x2="681.33" y2="168" stroke="#ECE8DE" stroke-width="0.9"/>
   <text x="436.67" y="168" font-size="9.2" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">y3</text>
   <circle cx="448.67" cy="308" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
   <circle cx="448.67" cy="261.33" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
   <circle cx="448.67" cy="214.67" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
   <circle cx="448.67" cy="168" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="509.83" cy="308" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="509.83" cy="261.33" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="509.83" cy="214.67" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="509.83" cy="168" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="571" cy="308" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="571" cy="261.33" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="571" cy="214.67" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="571" cy="168" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="632.17" cy="308" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="632.17" cy="261.33" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="632.17" cy="214.67" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="632.17" cy="168" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="693.33" cy="308" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="693.33" cy="261.33" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="693.33" cy="214.67" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="693.33" cy="168" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="506.83" cy="308" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="506.83" cy="261.33" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="506.83" cy="214.67" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="506.83" cy="168" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="565" cy="308" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="565" cy="261.33" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="565" cy="214.67" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="565" cy="168" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="623.17" cy="308" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="623.17" cy="261.33" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="623.17" cy="214.67" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="623.17" cy="168" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="681.33" cy="308" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="681.33" cy="261.33" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="681.33" cy="214.67" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="681.33" cy="168" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
   <line x1="448.67" y1="303" x2="448.67" y2="267.33" stroke="#5B4B9A" stroke-width="2.2" marker-end="url(#arrow-indigo)"/>
-  <line x1="453.67" y1="261.33" x2="503.83" y2="261.33" stroke="#0F6A73" stroke-width="2.2" marker-end="url(#arrow-teal)"/>
-  <line x1="514.83" y1="261.33" x2="565" y2="261.33" stroke="#0F6A73" stroke-width="2.2" marker-end="url(#arrow-teal)"/>
-  <line x1="571" y1="256.33" x2="571" y2="220.67" stroke="#5B4B9A" stroke-width="2.2" marker-end="url(#arrow-indigo)"/>
-  <line x1="576" y1="214.67" x2="626.17" y2="214.67" stroke="#0F6A73" stroke-width="2.2" marker-end="url(#arrow-teal)"/>
-  <line x1="632.17" y1="209.67" x2="632.17" y2="174" stroke="#5B4B9A" stroke-width="2.2" marker-end="url(#arrow-indigo)"/>
-  <line x1="637.17" y1="168" x2="687.33" y2="168" stroke="#0F6A73" stroke-width="2.2" marker-end="url(#arrow-teal)"/>
+  <line x1="453.67" y1="261.33" x2="500.83" y2="261.33" stroke="#0F6A73" stroke-width="2.2" marker-end="url(#arrow-teal)"/>
+  <line x1="511.83" y1="261.33" x2="559" y2="261.33" stroke="#0F6A73" stroke-width="2.2" marker-end="url(#arrow-teal)"/>
+  <line x1="565" y1="256.33" x2="565" y2="220.67" stroke="#5B4B9A" stroke-width="2.2" marker-end="url(#arrow-indigo)"/>
+  <line x1="570" y1="214.67" x2="617.17" y2="214.67" stroke="#0F6A73" stroke-width="2.2" marker-end="url(#arrow-teal)"/>
+  <line x1="623.17" y1="209.67" x2="623.17" y2="174" stroke="#5B4B9A" stroke-width="2.2" marker-end="url(#arrow-indigo)"/>
+  <line x1="628.17" y1="168" x2="675.33" y2="168" stroke="#0F6A73" stroke-width="2.2" marker-end="url(#arrow-teal)"/>
   <circle cx="448.67" cy="308" r="4.5" fill="#E6F4F5" stroke="#0A4C53" stroke-width="1.3"/>
   <circle cx="448.67" cy="261.33" r="4.5" fill="#E6F4F5" stroke="#0A4C53" stroke-width="1.3"/>
-  <circle cx="509.83" cy="261.33" r="4.5" fill="#E6F4F5" stroke="#0A4C53" stroke-width="1.3"/>
-  <circle cx="571" cy="261.33" r="4.5" fill="#E6F4F5" stroke="#0A4C53" stroke-width="1.3"/>
-  <circle cx="571" cy="214.67" r="4.5" fill="#E6F4F5" stroke="#0A4C53" stroke-width="1.3"/>
-  <circle cx="632.17" cy="214.67" r="4.5" fill="#E6F4F5" stroke="#0A4C53" stroke-width="1.3"/>
-  <circle cx="632.17" cy="168" r="4.5" fill="#E6F4F5" stroke="#0A4C53" stroke-width="1.3"/>
-  <circle cx="693.33" cy="168" r="4.5" fill="#0F6A73" stroke="#0A4C53" stroke-width="1.3"/>
+  <circle cx="506.83" cy="261.33" r="4.5" fill="#E6F4F5" stroke="#0A4C53" stroke-width="1.3"/>
+  <circle cx="565" cy="261.33" r="4.5" fill="#E6F4F5" stroke="#0A4C53" stroke-width="1.3"/>
+  <circle cx="565" cy="214.67" r="4.5" fill="#E6F4F5" stroke="#0A4C53" stroke-width="1.3"/>
+  <circle cx="623.17" cy="214.67" r="4.5" fill="#E6F4F5" stroke="#0A4C53" stroke-width="1.3"/>
+  <circle cx="623.17" cy="168" r="4.5" fill="#E6F4F5" stroke="#0A4C53" stroke-width="1.3"/>
+  <circle cx="681.33" cy="168" r="4.5" fill="#0F6A73" stroke="#0A4C53" stroke-width="1.3"/>
   <text x="721.33" y="156" font-size="9" fill="#3E326E" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">→ 发射 ∅ (t+1)   ↑ 发射 y (u+1)</text>
   <text x="404.67" y="357" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="404.67" dy="0">• 打破 U ≤ T 锁死：同一帧可连续向上连吐多个字符。</tspan></text>
   <text x="404.67" y="375" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="404.67" dy="0">• 内置预测网络：每步吐字可看见全部已写上文 y1..yu。</tspan></text>
@@ -137,64 +137,64 @@
   <text x="940.67" y="97" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">(c) 2D TDT：联合预测时长 d 斜向跨帧跳步</text>
   <text x="940.67" y="130" font-size="9.8" fill="#3E326E" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">同时输出 (token, 时长 d)，一步斜跨多帧静音</text>
   <rect x="775.33" y="144" width="330.67" height="196" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9"/>
-  <line x1="811.33" y1="308" x2="1076" y2="308" stroke="#333E4A" stroke-width="1.1" marker-end="url(#arrow-ink)"/>
+  <line x1="811.33" y1="308" x2="1064" y2="308" stroke="#333E4A" stroke-width="1.1" marker-end="url(#arrow-ink)"/>
   <line x1="819.33" y1="314" x2="819.33" y2="156" stroke="#333E4A" stroke-width="1.1" marker-end="url(#arrow-ink)"/>
-  <text x="1079" y="308" font-size="9" fill="#333E4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">帧t</text>
+  <text x="1067" y="308" font-size="9" fill="#333E4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">帧t</text>
   <text x="813.33" y="154" font-size="9.2" fill="#333E4A" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">字 u</text>
   <line x1="819.33" y1="168" x2="819.33" y2="308" stroke="#ECE8DE" stroke-width="0.9"/>
   <text x="819.33" y="322" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t1</text>
-  <line x1="880.5" y1="168" x2="880.5" y2="308" stroke="#ECE8DE" stroke-width="0.9"/>
-  <text x="880.5" y="322" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t2</text>
-  <line x1="941.67" y1="168" x2="941.67" y2="308" stroke="#ECE8DE" stroke-width="0.9"/>
-  <text x="941.67" y="322" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t3</text>
-  <line x1="1002.83" y1="168" x2="1002.83" y2="308" stroke="#ECE8DE" stroke-width="0.9"/>
-  <text x="1002.83" y="322" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t4</text>
-  <line x1="1064" y1="168" x2="1064" y2="308" stroke="#ECE8DE" stroke-width="0.9"/>
-  <text x="1064" y="322" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t5</text>
-  <line x1="819.33" y1="308" x2="1064" y2="308" stroke="#ECE8DE" stroke-width="0.9"/>
+  <line x1="877.5" y1="168" x2="877.5" y2="308" stroke="#ECE8DE" stroke-width="0.9"/>
+  <text x="877.5" y="322" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t2</text>
+  <line x1="935.67" y1="168" x2="935.67" y2="308" stroke="#ECE8DE" stroke-width="0.9"/>
+  <text x="935.67" y="322" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t3</text>
+  <line x1="993.83" y1="168" x2="993.83" y2="308" stroke="#ECE8DE" stroke-width="0.9"/>
+  <text x="993.83" y="322" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t4</text>
+  <line x1="1052" y1="168" x2="1052" y2="308" stroke="#ECE8DE" stroke-width="0.9"/>
+  <text x="1052" y="322" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t5</text>
+  <line x1="819.33" y1="308" x2="1052" y2="308" stroke="#ECE8DE" stroke-width="0.9"/>
   <text x="807.33" y="308" font-size="9.2" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
-  <line x1="819.33" y1="261.33" x2="1064" y2="261.33" stroke="#ECE8DE" stroke-width="0.9"/>
+  <line x1="819.33" y1="261.33" x2="1052" y2="261.33" stroke="#ECE8DE" stroke-width="0.9"/>
   <text x="807.33" y="261.33" font-size="9.2" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">y1</text>
-  <line x1="819.33" y1="214.67" x2="1064" y2="214.67" stroke="#ECE8DE" stroke-width="0.9"/>
+  <line x1="819.33" y1="214.67" x2="1052" y2="214.67" stroke="#ECE8DE" stroke-width="0.9"/>
   <text x="807.33" y="214.67" font-size="9.2" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">y2</text>
-  <line x1="819.33" y1="168" x2="1064" y2="168" stroke="#ECE8DE" stroke-width="0.9"/>
+  <line x1="819.33" y1="168" x2="1052" y2="168" stroke="#ECE8DE" stroke-width="0.9"/>
   <text x="807.33" y="168" font-size="9.2" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">y3</text>
   <circle cx="819.33" cy="308" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
   <circle cx="819.33" cy="261.33" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
   <circle cx="819.33" cy="214.67" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
   <circle cx="819.33" cy="168" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="880.5" cy="308" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="880.5" cy="261.33" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="880.5" cy="214.67" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="880.5" cy="168" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="941.67" cy="308" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="941.67" cy="261.33" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="941.67" cy="214.67" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="941.67" cy="168" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="1002.83" cy="308" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="1002.83" cy="261.33" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="1002.83" cy="214.67" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="1002.83" cy="168" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="1064" cy="308" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="1064" cy="261.33" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="1064" cy="214.67" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <circle cx="1064" cy="168" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
-  <line x1="824" y1="306.22" x2="935.13" y2="263.83" stroke="#1F6F4A" stroke-width="2.3" marker-end="url(#arrow-green)"/>
-  <text x="870.5" y="270.67" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">y1, d=2</text>
-  <line x1="945.64" y1="258.3" x2="997.27" y2="218.91" stroke="#1F6F4A" stroke-width="2.3" marker-end="url(#arrow-green)"/>
-  <text x="954.25" y="226" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">y2, d=1</text>
-  <line x1="1006.81" y1="211.63" x2="1058.43" y2="172.25" stroke="#1F6F4A" stroke-width="2.3" marker-end="url(#arrow-green)"/>
-  <text x="1015.42" y="179.33" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">y3, d=1</text>
-  <line x1="824.33" y1="308" x2="934.67" y2="308" stroke="#B45309" stroke-width="1.7" stroke-dasharray="4,3" marker-end="url(#arrow-amber)"/>
-  <text x="880.5" y="298" font-size="8.8" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅, d=2</text>
+  <circle cx="877.5" cy="308" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="877.5" cy="261.33" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="877.5" cy="214.67" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="877.5" cy="168" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="935.67" cy="308" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="935.67" cy="261.33" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="935.67" cy="214.67" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="935.67" cy="168" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="993.83" cy="308" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="993.83" cy="261.33" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="993.83" cy="214.67" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="993.83" cy="168" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="1052" cy="308" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="1052" cy="261.33" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="1052" cy="214.67" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <circle cx="1052" cy="168" r="3.2" fill="#FFFFFF" stroke="#B8B09E" stroke-width="1"/>
+  <line x1="823.97" y1="306.14" x2="929.17" y2="263.94" stroke="#1F6F4A" stroke-width="2.3" marker-end="url(#arrow-green)"/>
+  <text x="867.5" y="270.67" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">y1, d=2</text>
+  <line x1="939.57" y1="258.2" x2="988.37" y2="219.05" stroke="#1F6F4A" stroke-width="2.3" marker-end="url(#arrow-green)"/>
+  <text x="946.75" y="226" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">y2, d=1</text>
+  <line x1="997.73" y1="211.54" x2="1046.54" y2="172.38" stroke="#1F6F4A" stroke-width="2.3" marker-end="url(#arrow-green)"/>
+  <text x="1004.92" y="179.33" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">y3, d=1</text>
+  <line x1="824.33" y1="308" x2="928.67" y2="308" stroke="#B45309" stroke-width="1.7" stroke-dasharray="4,3" marker-end="url(#arrow-amber)"/>
+  <text x="877.5" y="298" font-size="8.8" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅, d=2</text>
   <circle cx="819.33" cy="308" r="4.8" fill="#E7F4EE" stroke="#144F34" stroke-width="1.4"/>
-  <circle cx="941.67" cy="261.33" r="4.8" fill="#E7F4EE" stroke="#144F34" stroke-width="1.4"/>
-  <circle cx="1002.83" cy="214.67" r="4.8" fill="#E7F4EE" stroke="#144F34" stroke-width="1.4"/>
-  <circle cx="1064" cy="168" r="4.8" fill="#1F6F4A" stroke="#144F34" stroke-width="1.4"/>
+  <circle cx="935.67" cy="261.33" r="4.8" fill="#E7F4EE" stroke="#144F34" stroke-width="1.4"/>
+  <circle cx="993.83" cy="214.67" r="4.8" fill="#E7F4EE" stroke="#144F34" stroke-width="1.4"/>
+  <circle cx="1052" cy="168" r="4.8" fill="#1F6F4A" stroke="#144F34" stroke-width="1.4"/>
   <text x="1092" y="156" font-size="9" fill="#144F34" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">↗ 仅 3 步直达终点（省去 4 步）</text>
-  <text x="775.33" y="357" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="775.33" dy="0">• 双头解耦输出：联合网络并行预测词元概率与跳步时长 d。</tspan></text>
-  <text x="775.33" y="375" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="775.33" dy="0">• 斜向大步跳跃：吐字同时跳过 d 帧长元音/静音（如 d=2）。</tspan></text>
-  <text x="775.33" y="393" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="775.33" dy="0">• 实测推理提速：Parakeet-TDT 解码步数大减，提速</tspan><tspan x="775.33" dy="13.8">2–5×。</tspan></text>
+  <text x="775.33" y="357" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="775.33" dy="0">• 双头解耦输出：联合网络并行预测 token 概率与跳步时</tspan><tspan x="775.33" dy="13.8">长 d。</tspan></text>
+  <text x="775.33" y="388.8" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="775.33" dy="0">• 斜向大步跳跃：吐字同时跳过 d 帧长元音/静音（如 d=2）。</tspan></text>
+  <text x="775.33" y="406.8" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="775.33" dy="0">• 实测推理提速：Parakeet-TDT 解码步数大减，提速</tspan><tspan x="775.33" dy="13.8">2–5×。</tspan></text>
   <rect x="858.82" y="441.25" width="163.69" height="17.5" fill="#F0EEF9" rx="4" stroke="#BEB5E0" stroke-width="1"/>
   <text x="940.67" y="450" font-size="9.5" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2D 斜向跳步 · 步数 ≪ T + U</text>
   <rect x="22" y="480" width="1096" height="49" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>

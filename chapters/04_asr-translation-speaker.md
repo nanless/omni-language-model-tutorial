@@ -359,19 +359,19 @@ $$
 
 在 `E04-08` 中，正常语音帧的 $\mathrm{AUDIORATIO}=0.84$、归一化熵 `0.7076`；静音坍缩帧的 $\mathrm{AUDIORATIO}$ 骤降至 `0.12`、归一化熵触顶 `1.0000`。在非语音基准上，全程与门控投影将平均幻觉率分别相对压低 `92.21%` 与 `88.05%`（门控版在 LibriSpeech 上仍有 `0.33～4.39` 个百分点 WER 代价；另一路线借稀疏自编码器引导编码器 `2606.07473`，见第 7 章）。`E04-08` 正交构造下，秩 2 投影将幻觉能量由 `2.4620` 精准清零至 `0.0`，正交语音能量保留 `100.0%`。
 
-**试听对比（合成机理音 + 真实朗读基线，试听前请先调低音量）**：下方 3 段合成音由 [`generate_ch05_audio.py`](../codes/chapters/ch05/examples/generate_ch05_audio.py) 以统一导出增益 `0.9308` 生成（全段带噪 SNR `5.00 dB`，音节窗内约 `6.00 dB`），后 2 段取自 LibriVox `sestinas_1808_librivox` 真实人声（Public Domain Mark 1.0，详见 [`MANIFEST.json`](../assets/audio/real_voice/MANIFEST.json)）：
+**试听对比（真实录音母源 + LibriVox 朗读基线，试听前请先调低音量）**：下方前 3 段由 [`generate_ch05_audio.py`](../codes/chapters/ch05/examples/generate_ch05_audio.py) 基于真实英语男声（`en_male_clean.wav`）与真实咖啡馆背景人声（`env_cafe_babble_real.wav`）以统一导出增益 `1.0047` 生成（全段带噪 SNR `5.00 dB`，活动语音窗内约 `6.00 dB`），后 2 段取自 LibriVox `sestinas_1808_librivox` 真实朗读（Public Domain Mark 1.0，详见 [`MANIFEST.json`](../assets/audio/real_voice/MANIFEST.json)）：
 
 | 试听音频（16 kHz 单声道） | 电平 / 来源许可 | 听辨焦点与声学挑战 |
 |---|---|---|
-| [ch05_clean_speech_sim.wav](../codes/chapters/ch05/audio/ch05_clean_speech_sim.wav) | $-16.08$ / $-3.12\ \mathrm{dBFS}$（合成，增益 `0.9308`） | `0.10–2.46 s` 含 5 个低基频音节（$f_0\approx 122\ \mathrm{Hz}$），起首 `25 ms` 清辅音与干净间隙 |
-| [ch05_noisy_snr5_sim.wav](../codes/chapters/ch05/audio/ch05_noisy_snr5_sim.wav) | $-14.86$ / $-1.41\ \mathrm{dBFS}$（合成，$+5\ \mathrm{dB}$ SNR） | 留意 `0.52–0.58 s` 与 `0.98–1.12 s` 间隙如何被底噪填满、轻辅音起音遭掩蔽 |
-| [ch05_silence_halluc_trigger.wav](../codes/chapters/ch05/audio/ch05_silence_halluc_trigger.wav) | $-22.89$ / $-3.05\ \mathrm{dBFS}$（合成，长静音触发） | 仅 `0.08–0.56 s` 发声，随后 `2.0 s` 仅剩 `-49.31 dBFS` 工频嗡声，模拟 AED 失锚幻觉区 |
+| [ch05_clean_speech_sim.wav](../codes/chapters/ch05/audio/ch05_clean_speech_sim.wav) | $-17.10$ / $-2.46\ \mathrm{dBFS}$（真实男声，增益 `1.0047`） | `0.10–2.46 s` 含 5 段清晰真实男声窗（$f_0\approx 122\ \mathrm{Hz}$），辅音起音与干净间隙清晰可辨 |
+| [ch05_noisy_snr5_sim.wav](../codes/chapters/ch05/audio/ch05_noisy_snr5_sim.wav) | $-15.89$ / $-1.41\ \mathrm{dBFS}$（真实男声 + 咖啡馆底噪，$+5.00\ \mathrm{dB}$ SNR） | 留意真实多人背景喧闹如何填满间隙、掩蔽轻辅音起音与高频共振峰 |
+| [ch05_silence_halluc_trigger.wav](../codes/chapters/ch05/audio/ch05_silence_halluc_trigger.wav) | $-20.84$ / $-2.47\ \mathrm{dBFS}$（真实短语音 + 长静音触发） | 仅 `0.08–0.56 s` 为真实语音，随后 `2.00 s` 仅剩 `-46.69 dBFS` 低通咖啡馆房间环境底噪，模拟 AED 失锚幻觉区 |
 | [rv_001_80.wav](../assets/audio/real_voice/rv_001_80.wav) | `sestinas_001` 偏移 `80 s`（PD Mark 1.0） | 真实连读、辅音弱化与呼吸停顿，考验无语言模型 CTC 贪心解码边界 |
 | [rv_002_20.wav](../assets/audio/real_voice/rv_002_20.wav) | `sestinas_002` 偏移 `20 s`（PD Mark 1.0） | 非重读功能词弱读与语速微变，依赖上下文语言模型先验消歧 |
 
 ![图28 流式部分结果稳定器闪烁抑制与滞后权衡及噪声 ASR 置信度校准可靠性曲线](../figures/fig28_ch05_post_asr_stabilizer.png)
 
-**三问读懂图 28**：① **左栏 `(a)` 稳定器为何几乎不拖慢字幕？** 无稳定器（`W=1`）闪烁率高达 `24.3%`；`W=4, k=2`（`sherpa-mic` 配置）仅付 `50 ms` 平均滞后就把闪烁压到 `3.0%`；② **右栏 `(b)` 红阴影暴露了什么风险？** 噪声下未校准 ASR 严重过自信（`ECE = 0.110`），报出 `0.85` 高置信时真实正确率仅约 `0.65`，极易诱发下游 Agent 误调用工具；③ **绿虚线有何改善？** 选择性温度校准将 `ECE` 压缩超 `13×` 至 `0.008`，重新贴紧完美对角线 $y = x$。
+**三问读懂图 28**：① **左栏 `(a)` 稳定器为何几乎不拖慢字幕？** 无稳定器（`W=1`）闪烁率高达 `24.3%`；`W=4, k=2`（`sherpa-asr-mic` 配置）仅付 `50 ms` 平均滞后就把闪烁压到 `3.0%`；② **右栏 `(b)` 红阴影暴露了什么风险？** 噪声下未校准 ASR 严重过自信（`ECE = 0.110`），报出 `0.85` 高置信时真实正确率仅约 `0.65`，极易诱发下游 Agent 误调用工具；③ **绿虚线有何改善？** 选择性温度校准将 `ECE` 压缩超 `13×` 至 `0.008`，重新贴紧完美对角线 $y = x$。
 
 <a name="sec-4-2-4"></a>
 
@@ -583,7 +583,7 @@ $$
 
 > **30 秒代入验算**：对照 `E04-15`，在单位圆上放三类原型 `0° / 75° / 180°`，类 0 样本位于 `35°`（$s=16$），自身余弦 $\cos 35^\circ = \mathbf{0.819152}$，另两类夹角为 `40°` 与 `145°`。不加间隔（$m=0$）时 logits 为 `[13.1064, 12.2567, -13.1064]`，损失仅 **`0.355948`**；施加 $m = 0.2\ \mathrm{rad}$（`11.459°`）后，真实类夹角增至 `46.459°`，对应 logit 跌到 `11.0219`（反而低于冒认类 `12.2567`），损失骤增至 **`1.490109`**（未舍入增量 **`+1.134160`**），逼迫网络把同类拉得更紧。在 `E04-15` 的 600 条测试分上全阈值扫描得 **`EER = 2.5%`**（余弦阈值 $\eta^* = 0.5069$）与归一化 **`minDCF = 0.29`**。
 
-<details data-pdf-mode="open-compact"><summary>推导证明：$\theta + m > \pi$ 单调尾保护与归一化 minDCF</summary>
+<details data-pdf-mode="open-compact"><summary>推导证明：θ + m > π 单调尾保护与归一化 minDCF</summary>
 
 由于 $\cos(\cdot)$ 越过 $\pi$ 会反向递增，当 $\theta_{i,y_i} + m > \pi$ 时工程实现（如 `s2st_waitk_diarize.py`）改用分段线性单调尾 $\cos\theta_{i,y_i} - m\sin(\pi - m)$ 保持全域递减。跨系统对比代价函数时统一除以平凡基线 $\min(C_{\mathrm{miss}}P_{\mathrm{tgt}}, C_{\mathrm{fa}}(1 - P_{\mathrm{tgt}}))$ 得 $\mathrm{minDCF}_{\mathrm{norm}}$，令恒判全拒或全收恰好得 `1.0`。
 
@@ -656,13 +656,13 @@ $$
 
 这两套指标揭示了两类高频评测陷阱：第一，在 `E04-17` 的 `100` 帧双人会议中，A 与 B 各讲 `60` 帧、中间重叠 `20` 帧（时钟重叠率 `20%`），参考总时长为 $D_{\mathrm{ref}} = 120$ 帧；单人聚类每帧最多指派 1 人，哪怕非重叠区全对，也必漏 `20` 帧重叠触发不可突破的 **`DER = 20/120 = 16.67%`** 地板，而 Powerset EEND 可达 `0.0%`。第二，`E04-18` 暴露了无时间戳 `cpWER` 的跨时空偶合漏洞——A 在 `1.0 s` 说的 `"yes"` 漏识、却在 `24.5 s` 幻觉出 `"yes"` 时，`cpWER` 虚报 `0.0%`，而 $\Delta = 5.0\ \mathrm{s}$ 的 `tcpWER` 立即判作 1 删 + 1 插暴露真实 **`50.0%`** 错位。
 
-**声纹与双人重叠合成试听**（共享导出增益 `1.1333`，试听前请调低音量；两人交集 `0.92–1.62 s`，扣除短停顿实同时发声约 `0.62 s`）：
+**声纹与双人重叠真实语音试听**（共享导出增益 `0.9957`，试听前请调低音量）：母源为真实英语男声 `en_male_clean.wav` 与真实英语女声 `en_female_clean.wav`，两人交集 `0.92–1.62 s`（跨度 `0.70 s`，扣除短停顿实同时发声约 `0.62 s`）：
 
-| 试听音频（2.56 s，16 kHz 单声道，共享增益 `1.1333`） | RMS / Peak（dBFS） | 听辨提示与声纹指标 |
+| 试听音频（2.56 s，16 kHz 单声道，共享增益 `0.9957`） | RMS / Peak（dBFS） | 听辨提示与声纹指标 |
 |---|---|---|
-| [ch05_speaker_a_ref.wav](../codes/chapters/ch05/audio/ch05_speaker_a_ref.wav) | $-14.74$ / $-1.41$ | 低沉音节（$f_0\approx 122\ \mathrm{Hz}$，共振峰 $0.95\times$）；与洁净句 A 梅尔余弦 `0.9973` |
-| [ch05_speaker_b_ref.wav](../codes/chapters/ch05/audio/ch05_speaker_b_ref.wav) | $-14.66$ / $-1.41$ | 明亮高基频（$f_0\approx 232\ \mathrm{Hz}$，共振峰 $1.24\times$）；跨人余弦骤跌至 `0.6359` |
-| [ch05_overlap_two_talkers.wav](../codes/chapters/ch05/audio/ch05_overlap_two_talkers.wav) | $-16.24$ / $-2.69$ | `0.08–0.92 s` 仅 A，`0.92–1.62 s` 双人重叠抢话，`1.62–2.46 s` 仅 B |
+| [ch05_speaker_a_ref.wav](../codes/chapters/ch05/audio/ch05_speaker_a_ref.wav) | $-18.56$ / $-2.54$ | 真实说话人 A 注册参考（`en_male_clean.wav` 另一句段，$f_0\approx 122\ \mathrm{Hz}$）；与洁净句 A 谱包络声纹余弦 **`0.9621`** |
+| [ch05_speaker_b_ref.wav](../codes/chapters/ch05/audio/ch05_speaker_b_ref.wav) | $-18.93$ / $-2.54$ | 真实说话人 B 注册参考（`en_female_clean.wav`，$f_0\approx 200\ \mathrm{Hz}$）；与洁净句 A 余弦 **`0.5724`**（与参考 A 余弦 **`0.5352`**） |
+| [ch05_overlap_two_talkers.wav](../codes/chapters/ch05/audio/ch05_overlap_two_talkers.wav) | $-18.51$ / $-1.41$ | 真实双人重叠混合：`0.08–0.92 s` 仅 A，`0.92–1.62 s` 双人重叠抢话，`1.62–2.46 s` 仅 B |
 
 <a id="omni-mini-3"></a>
 

@@ -2,9 +2,9 @@
 
 🌐 **简体中文** ｜ [English](../research_en/07_capstone_voice_agent_and_omni_sft.md)
 
-> **手册定位**。两套工坊串联全书的语音交互与全模态微调。实战一以首响低于 400 ms 为目标，搭建 WebRTC Voice Agent 并接入非阻塞 Remote MCP。实战二以筛出 500 条中英文音频为目标，演练 `ms-swift` LoRA 微调、四条红线审计与云边量化部署。
+> **信息截止日期：2026-12-25**。两套工坊串联全书的语音交互与全模态微调。实战一以首响低于 400 ms 为目标，搭建 WebRTC Voice Agent 并接入非阻塞 Remote MCP。实战二以筛出 500 条中英文音频为目标，演练 `ms-swift` LoRA 微调、四条红线审计与云边量化部署。
 >
-> **环境与证据**：命令均在独立 `uv` 环境中运行，不改根目录零 GPU `.venv`。徽章按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`**、**`[C-隔离环境复现配方]`**；许可同步 [`SOURCES.lock.json`](../SOURCES.lock.json)。
+> **环境与证据**：命令均在独立 `uv` 环境中运行，不改根目录零 GPU `.venv`。徽章按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`**、**`[C-隔离环境复现配方]`**；许可同步 [`SOURCES.lock.json`](../SOURCES.lock.json)（268 个锁定仓库）与 [HB-06](06_benchmarks_errata_and_licenses.md) `L01`–`L29` 四层许可总账。
 
 ---
 
@@ -18,7 +18,7 @@
 | :--- | :--- | :--- |
 | **实战一 · 2.1–2.2** WebRTC + VAD/EOT + MCP | `Ch 0–02`、`Ch 4–05`、`Ch 9–10`、[HB-04](04_serving_edge_and_voice_agents.md) | 20 ms Opus/UDP 防队头阻塞；Smart-Turn 语义 EOT；非阻塞 MCP 心跳 |
 | **实战一 · 2.3–2.4** 回滚、AEC3 与取证 | `Ch 9–10`、`Ch 15`、`Ch 16`、`Ch 22` | `conversation.item.truncate` 同步已播毫秒；ERLE 查回声；防 $O(K^2)$ 账单 |
-| **实战二 · 3.1** 清洗、MinHash 与许可 | `Ch 2`、`Ch 4`、`Ch 11`、`Ch 15`、[HB-06](06_benchmarks_errata_and_licenses.md) | DNSMOS/SNR 拐点；声学 MinHash 防污；四层许可零 `NC`/`GPL-3.0` |
+| **实战二 · 3.1** 清洗、MinHash 与许可 | `Ch 2`、`Ch 4`、`Ch 11`、`Ch 15`、[HB-06](06_benchmarks_errata_and_licenses.md) | DNSMOS/SNR 拐点；声学 MinHash 防污；`L01`–`L29` 四层许可零 `NC`/`GPL-3.0` |
 | **实战二 · 3.2** `ms-swift` LoRA 回放 | `Ch 3–04`、`Ch 11`、`Ch 12–13`、[HB-03](03_training_sft_and_rl_recipes.md) | `ρ_txt ≈ 0.50` 帕累托膝点抑语音税；ZeRO-3 设 `ENABLE_AUDIO_OUTPUT=0` |
 | **实战二 · 3.3–3.4** 红线与云边部署 | `Ch 7–08`、`Ch 14–15`、`Ch 16`、`Ch 3 §3.3.4`、`Ch 20–22` | 词义盲点 SER 探针；声调 $f_0$ 与擦音；帧移 $\mathrm{RTF}_{\mathrm{hop}}$；FP8 与端侧 |
 
@@ -1318,7 +1318,7 @@ if __name__ == "__main__":
 | **红线 2 · 代理/ASR/MER/声调与 `SIM-o`** (`rl2_proxy_mer_sim_o`) | 锁定双边归一化器测双语 MER、四声 $f_0$、原始 `SIM-o`（非 `SIM-r`）与裁判翻转率 | `mer_pct <= 8.0` 且改善至少 1 个百分点、文本退化至多 1.5 个百分点、$f_0 < 50\ \mathrm{cents}$、`sim_o >= 0.75`、`judge_flip <= 0.15` |
 | **红线 3 · 帧移流式实时率与尾延迟** (`rl3_streaming_rtf`) | 严格区分因果/流式，按新增帧移归一化 $\mathrm{RTF}_{\mathrm{hop}}$ 与边缘 $p95$ TTFA | $\mathrm{RTF}_{\mathrm{hop}} < 0.70$ 且 `ttfa_p95_ms <= 400.0` |
 | **红线 4 · 量化与伪影探针** (`rl4_artifact_probes`) | 对照词义盲点（`2609.26823`）、`T-Mimi`（`2601.20094`）与生成式降噪伪影边界 [`fig162`](../../../../figures/fig162_ch15_gen_se_hallucination_urgent.png) 核查声码器/LM INT4/INT8 量化 SI-SDR、SER 与擦音 | `ser_drop <= 2.0 pp`、`si_sdr_drop <= 1.5 dB`、擦音 `>= 90%`、末层 FP16/FP32 |
-| **第五门禁 · 四层许可与水印存活** (`gate5_compliance`) | 四层传递许可 SBOM 审计（零 `NC`/`GPL-3.0`）+ 内生 MIT 水印（`WavMark`/`SilentCipher`）重编码存活 | `sbom_violations == []` 且重编码后水印存活（EU AI Act 第 50 条 / GB 45438-2025） |
+| **第五门禁 · 四层许可与水印存活** (`gate5_compliance`) | 对照 [HB-06](06_benchmarks_errata_and_licenses.md) `L01`–`L29` 做四层传递许可 SBOM 审计（零 `NC`/`GPL-3.0`）+ 内生 MIT 水印（`WavMark`/`SilentCipher`）重编码存活 | `sbom_violations == []` 且重编码后水印存活（EU AI Act 第 50 条 / CA SB 1000 / GB 45438-2025，见 `L29`） |
 
 ```python
 """Workshop 2: Pre-launch Four Red Lines + Gate 5 Compliance CI auditor."""
@@ -1547,6 +1547,6 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 
 ## 延伸与关联导航
 
-- 训练与 RL 源码见 [HB-03](03_training_sft_and_rl_recipes.md)；Serving、端侧与 AEC 修复见 [HB-04](04_serving_edge_and_voice_agents.md)；零 GPU 练习与 Lab 1～6 见 [HB-05](05_exercises_audio_and_labs.md)；榜单与许可总账见 [HB-06](06_benchmarks_errata_and_licenses.md) 及 [HB-00](README.md)。
+- 训练与 RL 源码见 [HB-03](03_training_sft_and_rl_recipes.md)；Serving、端侧与 AEC 修复见 [HB-04](04_serving_edge_and_voice_agents.md)；338 道零 GPU 练习、18 段真实音频母源 / 112 段对照 WAV 与 14 枚离线交互工具（Lab 1～6 + 8 枚微模拟器）见 [HB-05](05_exercises_audio_and_labs.md)；榜单与 268 仓四层许可总账（`L01`–`L29`）见 [HB-06](06_benchmarks_errata_and_licenses.md) 及 [HB-00](README.md)。
 - 对应正文：[`10_voice-agent-engineering.md`](../../../../chapters/10_voice-agent-engineering.md)、[`11_data-engineering-and-multimodal-pretraining.md`](../../../../chapters/11_data-engineering-and-multimodal-pretraining.md)、[`12_multimodal-sft-and-preference.md`](../../../../chapters/12_multimodal-sft-and-preference.md)、[`14_streaming-serving-edge.md`](../../../../chapters/14_streaming-serving-edge.md)、[`15_evaluation-benchmarks-selection.md`](../../../../chapters/15_evaluation-benchmarks-selection.md)、[`22_appendix-guide.md`](../../../../chapters/22_appendix-guide.md)；双工回放与复跑记录见 [`docs/replay-duplex.md`](../../../../docs/replay-duplex.md)。
 - 核心验收原理图：VAD 施密特滞回边界 [`fig159`](../../../../figures/fig159_ch11_vad_schmitt_empty_feasible.png)、多流 SFT 掩码与防遗忘 [`fig166`](../../../../figures/fig166_concept_multistream_sft_mask_antiforget.png)、生成式降噪伪影边界 [`fig162`](../../../../figures/fig162_ch15_gen_se_hallucination_urgent.png)。

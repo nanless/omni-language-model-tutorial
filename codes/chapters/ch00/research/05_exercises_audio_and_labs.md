@@ -1,8 +1,8 @@
-# 手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南（HB-05）
+# 手册 05 · 338 道零 GPU 练习、18 段真实母源 / 112 段对照 WAV 与 14 枚离线交互工具指南（HB-05）
 
 🌐 **简体中文** ｜ [English](../research_en/05_exercises_audio_and_labs.md)
 
-> **手册定位（信息截止日期：2026-12-25）**。从 338 道正文练习找到 23 套命令入口和 36 个 NumPy 计算核。全书 18 套章节音频生成器基于 18 段真实音频母源确定性加工出 112 段对照 WAV（另列 9 段 LibriVox 独立对照切片），与 6 个浏览器实验室分别承担听觉与数值验证任务。
+> **手册定位（信息截止日期：2026-12-25）**。从 338 道正文练习找到 23 套命令入口和 36 个 NumPy 计算核。全书 18 套章节音频生成器基于 18 段真实音频母源确定性加工出 112 段对照 WAV（另列 9 段 LibriVox 独立对照切片），配合 14 枚离线交互工具（6 个浏览器实验室 + 8 枚章节微模拟器）分别承担听觉与数值验证任务。
 >
 > **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`** 与 **`[C-隔离环境复现配方]`**；全部路径、练习编号、CLI 参数与音频清单均直接核验自本仓库当前代码树。
 
@@ -10,7 +10,7 @@
 
 ## 1. 学习者起步：统一 CLI 速查卡与 30 分钟实操路线（`[A-一手源码核验]`）
 
-本教材在 Layer 1 严格执行“**零 GPU、零网络、纯 NumPy 确定性**”承诺：读者只需在任意 macOS、Linux 或 Windows 笔记本上安装根目录 [`requirements.txt`](../../../../requirements.txt) 锁定的基础包，即可离线运行全部 **338 道练习**、盲听 **112 段受控 WAV**，并在浏览器中双击体验 **6 个互动实验室**。
+本教材在 Layer 1 严格执行“**零 GPU、零网络、纯 NumPy 确定性**”承诺：读者只需在任意 macOS、Linux 或 Windows 笔记本上安装根目录 [`requirements.txt`](../../../../requirements.txt) 锁定的基础包，即可离线运行全部 **338 道练习**、盲听基于 **18 段真实音频母源**衍生的 **112 段受控 WAV**，并在浏览器中双击体验 **14 枚离线交互工具（6 个浏览器实验室 + 8 枚章节微模拟器）**。
 
 ### 1.1 统一零 GPU 运行器 CLI 速查卡（Unified CLI Cheat Sheet）
 
@@ -200,7 +200,7 @@ omni-lab audio ch09 --guide --lang zh           # 第 9 章全双工音频导览
 
 ## 5. 六个升级版免安装离线浏览器互动实验室与校验指南（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
 
-`assets/readme/lab/` 目录已完整发布 **6 个单文件、零构建、零 CDN、可双击离线运行的双语浏览器互动实验室**：含 **1 个 WebAudio `AudioContext`、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 视觉实验室**（`lab02`），全部通过 `node assets/readme/lab/export-labs.mjs --check --verbose` 验证。
+`assets/readme/lab/` 目录已完整发布 **14 枚单文件、零构建、零 CDN、可双击离线运行的双语离线交互工具**：**6 个综合浏览器实验室（`lab01`～`lab06`）**——含 **1 个 WebAudio `AudioContext`、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 视觉实验室**（`lab02`），全部通过 `node assets/readme/lab/export-labs.mjs --check --verbose` 验证——以及 §5.3 所列的 **8 枚真核章节微模拟器（`sim01`、`sim02`、`sim04`、`sim09`、`sim12`、`sim13`、`sim14`、`sim16`）**。
 
 六个实验室共享四项工程约束：暖色高对比度无障碍配色、兼容 `file://` 的 `?lang=zh|en` 实时双语切换、全部含音频实验禁用自动播放并锁定固定导出增益（附音量安全提示），以及至少一个一键触发的**“关键反例”**开关。其中 **Lab 5** 与 **Lab 6** 进一步面向初学者采用聚焦分页组织：**Lab 5** 划分为 **4 个聚焦标签页**逐一拆解音频强化学习四大算法，**Lab 6** 划分为 **`6A / 6B` 2 个聚焦标签页**分别承载第 14 章异构量化显存与第 18 章 FOA 空间声场，避免多算法同屏堆叠造成过载。
 
@@ -303,7 +303,7 @@ print("Node Lab2 <-> Python generalized_delay_schedule parity OK:", grid.shape)
 # 1. 运行全书单元测试（覆盖第 0～20 章兼容包 ch00-ch19、三篇附录与对抗门禁）
 .venv/bin/python -m unittest discover -s tests -v
 
-# 2. 执行音频、99 份分图 JSON 报告（729 条数值路径 + 54 项领域预言机，覆盖 169 张双语插图）、6 个实验室、版面/证据审计与双语 CI 门禁
+# 2. 执行音频、99 份分图 JSON 报告（729 条数值路径 + 54 项领域预言机，覆盖 169 张双语插图）、14 枚离线交互工具、版面/证据审计与双语 CI 门禁
 .venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --check
 .venv/bin/python scripts/portable_figure_report_checks.py
 node assets/readme/lab/export-labs.mjs --check

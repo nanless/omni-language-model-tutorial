@@ -18,7 +18,7 @@ This chapter unfolds along three threads—building an online RL foundation via 
 | Chapter Highlight | Equations | Figures | Experiments / Exercises |
 |---|---|---|---|
 | Online RL Master Equation, MDP Policy Gradient, Clipped Ratios & Group Advantage ([§13.1](#sec-13-1)) | Master Eq., Eqs. (13-1)–(13-3) | Fig. 123, Fig. 13-SVG | [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en), [`E13-01`](#e13-01) |
-| Online GRPO Collapse, MoE Sequence GSPO, DiffRO & Audio-Native Flow-Matching RL ([§13.2](#sec-13-2)) | Eqs. (13-4)–(13-11) | Fig. 56, Fig. 151, Fig. 57, Fig. 158 | [`E13-01`](#e13-01)–[`E13-04`](#e13-04) |
+| Online GRPO Collapse, MoE Sequence GSPO, DiffRO & Audio-Native Flow-Matching RL ([§13.2](#sec-13-2)) | Eqs. (13-4)–(13-11) & Flow-RL Eqs. | Fig. 56, Fig. 151, Fig. 57, Fig. 158 | [`E13-01`](#e13-01)–[`E13-04`](#e13-04) |
 | Full-Duplex DuplexPO, Grounded MGRD, Post-RLVR RLHF & Distributed VRAM Ledger ([§13.3](#sec-13-3)) | Eqs. (13-12)–(13-15) | Fig. 58, Fig. 124 | [`E13-05`](#e13-05)–[`E13-08`](#e13-08) |
 
 ### Core Notation Quick Reference (Disambiguation)
@@ -269,12 +269,12 @@ $$
 
 > **30-Second Plug-In Check**: Follow `E13-01` (a 6-second street recording asking *"How many times did the dog bark before the siren?"*) with 4 three-token rollouts, rewards $\mathbf{r}=[1,1,0,0]$, $\varepsilon_{\mathrm{clip}}=0.20$ (`20%` bounds), and $\beta_{\mathrm{KL}}=0.04$. Mean $\mu_R=0.5$ and population std $\sigma_R=0.5$ give $\hat{\mathbf{A}}=[+1, +1, -1, -1]$. Across 12 tokens, rollout 2's first token shifts by `+0.25` to $\rho=e^{0.25}=\mathbf{1.284 > 1.20}$ (`+28.4%`, hitting the upper clip under positive advantage), while rollout 4's first token shifts by `-0.30` to $\rho=e^{-0.30}=\mathbf{0.741 < 0.80}$ (hitting the lower clip under negative advantage), yielding an exact clipped fraction of $2/12 = \mathbf{16.67\%}$, objective $\mathcal{J}_{\mathrm{GRPO}} = \mathbf{0.053966}$, and mean $k_3 = \mathbf{0.008356}$. If all four rollouts tie (`[1,1,1,1]`), the pure surrogate gradient norm drops strictly to `0.0`, while keeping KL leaves an L2 norm of just `0.001474` across the 12 per-log-prob derivatives.
 
-| Rollout $y_j$ | Sampled Reply Summary | Reward $r_j$ | Advantage $\hat{A}_j$ | Step-1 $\Delta\ln\pi$ | Ratio $\rho$ | Clip Decision & Gradient Status |
-|---|---|---:|---:|---:|---:|---|
-| Rollout 1 | *"Barks at 1.1 s and 2.3 s → 2 barks"* | `1` | **`+1.0`** | `+0.10` | `1.105` | Inside `[0.8, 1.2]` → normal positive update |
-| Rollout 2 | *"Heard two barks before the siren → 2"* | `1` | **`+1.0`** | `+0.25` | **`1.284`** | Upper clip active → surrogate gradient zero |
-| Rollout 3 | *"Too noisy outside, guessing 3 barks"* | `0` | **`-1.0`** | `-0.10` | `0.905` | Inside `[0.8, 1.2]` → normal negative push |
-| Rollout 4 | *"Only a siren, no dog barking → 0"* | `0` | **`-1.0`** | `-0.30` | **`0.741`** | Lower clip active → surrogate gradient zero |
+| Rollout $y_j$ | Sampled Reply Summary | Reward $r_j$ | Advantage $\hat{A}_j$ | Step-1 $\Delta\ln\pi$ / Ratio $\rho$ | Clip Decision & Gradient Status |
+|---|---|---:|---:|---:|---|
+| Rollout 1 | *"Barks at 1.1 s and 2.3 s → 2 barks"* | `1` | **`+1.0`** | `+0.10` / `1.105` | Inside `[0.8, 1.2]` → normal positive update |
+| Rollout 2 | *"Heard two barks before the siren → 2"* | `1` | **`+1.0`** | `+0.25` / **`1.284`** | Upper clip active → surrogate gradient zero |
+| Rollout 3 | *"Too noisy outside, guessing 3 barks"* | `0` | **`-1.0`** | `-0.10` / `0.905` | Inside `[0.8, 1.2]` → normal negative push |
+| Rollout 4 | *"Only a siren, no dog barking → 0"* | `0` | **`-1.0`** | `-0.30` / **`0.741`** | Lower clip active → surrogate gradient zero |
 
 <details data-pdf-mode="open-compact"><summary>Derivation Proof: Schulman k3 Unbiased Non-Negativity, Variance Comparison, and 2025-2026 Audio RLVR Lineage</summary>
 
@@ -337,12 +337,12 @@ $$
 2. **Track WER convergence at top right**: The dashed red curve (WER-only proxy) and solid green curve (combined guardrails) reach simulated WERs of `2.87%` and `4.36%`, respectively.
 3. **Spot the naturalness scissors at bottom right**: The red simulated score peaks at `4.15` on step 9 before falling to `3.27`, whereas the green run enables both prosody weighting and moderate KL to climb steadily to `4.408` (isolating either factor individually requires holding the other fixed in a single-factor ablation).
 
-**Comparative Listening Pair 1: Deterministic Synthesis of Robotic Drawl vs. Connected Speech** (exported via [`generate_ch10_audio.py`](../codes/chapters/ch10/examples/generate_ch10_audio.py) at shared gain **`1.035713`**; full diagnostics in [`MANIFEST.json`](../codes/chapters/ch10/audio/MANIFEST.json); **lower headphone volume before playback**):
+**Comparative Listening Pair 1: Real-Speech Robotic Drawl vs. Fluent Control**. Both clips are exported by [`generate_ch10_audio.py`](../codes/chapters/ch10/examples/generate_ch10_audio.py) from the same real Mandarin female recording `zh_female_clean.wav` at shared gain **`1.0625`**; full diagnostics live in [`MANIFEST.json`](../codes/chapters/ch10/audio/MANIFEST.json) (**lower headphone volume before playback**):
 
-| Audio Clip Link (`16 kHz` Mono, Shared Gain `1.035713`) | Duration | RMS / Peak (dBFS) | Second-by-Second Listening Cues & Measured Acoustics |
+| Audio Clip Link (`16 kHz` Mono, Shared Gain `1.0625`) | Duration | RMS / Peak (dBFS) | Second-by-Second Listening Cues & Measured Acoustics |
 |---|---:|---|---|
-| [ch10_wer_reward_hacking_robotic.wav](../codes/chapters/ch10/audio/ch10_wer_reward_hacking_robotic.wav) | `3.20 s` | `-13.230` / `-2.714` | Robotic staccato drawl stretched `1.455×`: 4 syllables placed at `0.12 / 0.88 / 1.64 / 2.40 s`, abrupt mechanical pauses of `240.0 ms`, and flat `142 Hz` pitch ($f_0$ std only `0.25 Hz`) |
-| [ch10_prosody_kl_guarded_natural.wav](../codes/chapters/ch10/audio/ch10_prosody_kl_guarded_natural.wav) | `2.20 s` | `-12.876` / `-1.412` | Natural connected-speech control: 4 syllables at `0.10 / 0.56 / 1.06 / 1.54 s` (`60.0 ms` natural pauses) with expressive `122–222 Hz` pitch contour ($f_0$ std `27.18 Hz`) |
+| [ch10_wer_reward_hacking_robotic.wav](../codes/chapters/ch10/audio/ch10_wer_reward_hacking_robotic.wav) | `3.20 s` | `-17.371` / `-4.054` | Robotic staccato drawl stretched `1.455×`: 4 segments placed at `0.12 / 0.88 / 1.64 / 2.40 s`, `240.0 ms` mechanical pauses, flattened via a `175 Hz` monotone vocoder (autocorrelation $f_0$ std **`16.90 Hz`**) |
+| [ch10_prosody_kl_guarded_natural.wav](../codes/chapters/ch10/audio/ch10_prosody_kl_guarded_natural.wav) | `2.20 s` | `-17.017` / `-1.412` | Fluent real Mandarin female speech control (`60.0 ms` nominal natural pause) preserving expressive intonation (autocorrelation $f_0$ std **`54.69 Hz`**) |
 
 <a name="sec-13-2-2"></a>
 
@@ -401,12 +401,12 @@ Why must $\varepsilon_{\mathrm{GSPO}}$ be orders of magnitude smaller than `0.20
 2. **Inspect the token-ratio bars beneath panel `(a)`**: Those two flips alone erupt into red spikes `3.28!` and `3.22!`, tearing apart per-token weights outside the clip band.
 3. **Compare the geometric mean in panel `(b)`**: Averaging in log-space compresses the 8-step geometric mean to `~1.14`, inside the illustrative band `[0.8, 1.2]`; switching to the empirical tight bound `0.0004` crosses the endpoint, with actual gradient zeroing governed by the advantage sign.
 
-**Comparative Listening Pair 2: Synthetic Pitch Jitter, Repetitions & Smooth Control**. Both clips use shared export gain **`0.737657`** (see [`MANIFEST.json`](../codes/chapters/ch10/audio/MANIFEST.json)); **lower volume before playback**. The filenames label the mechanisms under discussion—the generator directly specifies pitch contours and repeated edits rather than sampling from two trained policies:
+**Comparative Listening Pair 2: Real-Speech Frame-Level Jitter, Triple Repeats & Smooth Control**. Both clips derive from real expressive English speech (`en_expressive_fast.wav`) with shared export gain **`0.844665`** (see [`MANIFEST.json`](../codes/chapters/ch10/audio/MANIFEST.json)); **lower volume before playback**. The filenames label the target failure modes rather than sampling two trained policies:
 
-| Audio Clip Link (`16 kHz` Mono, Shared Gain `0.737657`) | Duration | RMS / Peak (dBFS) | Second-by-Second Listening Cues & Measured Acoustics |
+| Audio Clip Link (`16 kHz` Mono, Shared Gain `0.844665`) | Duration | RMS / Peak (dBFS) | Second-by-Second Listening Cues & Measured Acoustics |
 |---|---:|---|---|
-| [ch10_grpo_collapse_high_temp_jitter.wav](../codes/chapters/ch10/audio/ch10_grpo_collapse_high_temp_jitter.wav) | `2.56 s` | `-15.964` / `-1.412` | Synthetic jitter contour with frame-to-frame pitch-jump RMS of `63.31 Hz`; at `0.86 s` and `1.62 s`, a `64 ms` audio segment repeats three times consecutively |
-| [ch10_gspo_aligned_smooth_speech.wav](../codes/chapters/ch10/audio/ch10_gspo_aligned_smooth_speech.wav) | `2.56 s` | `-15.789` / `-4.965` | Smooth control with frame-to-frame pitch-jump RMS of only `3.50 Hz`; comparing the same timestamps cleanly separates continuous voicing from stitched repetitions |
+| [ch10_grpo_collapse_high_temp_jitter.wav](../codes/chapters/ch10/audio/ch10_grpo_collapse_high_temp_jitter.wav) | `2.56 s` | `-18.348` / `-1.412` | Corrupted with `40 ms` frame-level pitch/speed warble, `15.5 Hz` amplitude flutter, and `64 ms` triple repeats at `0.86–1.06 s` and `1.62–1.82 s` (autocorrelation frame $f_0$ jump RMS **`105.04 Hz`**) |
+| [ch10_gspo_aligned_smooth_speech.wav](../codes/chapters/ch10/audio/ch10_gspo_aligned_smooth_speech.wav) | `2.56 s` | `-18.172` / `-3.405` | Clean smooth real-speech control (fast voiced/unvoiced transitions yield **`99.89 Hz`** on the same `40 ms` tracker, `1.05×` ratio); focus listening on flutter, warble, and stutter repeats at the two marked windows |
 
 <a name="sec-13-2-3"></a>
 
@@ -544,7 +544,7 @@ $$
 
 > **30-Second Plug-In Check**: (1) **1D `FlowTTS-GRPO` step ratio**: set $\tau=0.5, \Delta\tau=0.1, \sigma_\tau=0.2, x_\tau=1.0$, old/new velocities $v_{\mathrm{old}}=0.8, v_\theta=0.9$, and sampled state $x_{\tau-\Delta\tau}=0.88$. With score factor $\sigma_\tau^2/(2\tau)=0.04$ and step variance $\sigma_\tau^2\Delta\tau=0.0040$, means evaluate to $\mu_{\mathrm{old}}=0.9144$ and $\mu_\theta=0.9042$, yielding log-ratio $\ln\rho = -[(0.88-0.9042)^2-(0.88-0.9144)^2]/(2\times 0.0040) = \mathbf{+0.0747}$ and GRPO ratio $\rho = e^{0.0747} = \mathbf{1.0776}$. (2) **1D `DiffusionNFT` forward push–pull**: take target velocity $u_\tau=1.0$, old prediction $v_{\mathrm{old}}=0.8$, and $\beta_{\mathrm{nft}}=0.5$. If the updated policy moves a positive sample ($r_j=1.0$) up to $v_\theta=1.0$, its positive implicit velocity becomes $v^+ = 0.5\times 0.8 + 0.5\times 1.0 = \mathbf{0.90}$, cutting squared error from `0.04` to `0.01`; if the sample is a low-scoring negative ($r_j=0.0$), $v^- = 1.5\times 0.8 - 0.5 v_\theta$ drives $v_\theta$ away from the erroneous velocity with zero SDE sampling noise.
 
-<details data-pdf-mode="open-compact"><summary>Derivation Proof: Reverse SDE Tweedie Score, Singular Boundaries, and Cross-Modal Vision Contrast (Flow-GRPO / DanceGRPO / F5R-TTS / DMOSpeech 2)</summary>
+<details data-pdf-mode="open-compact"><summary>Derivation Proof: Reverse SDE Score, Singular Boundaries & Vision Contrast (Flow-GRPO / DMOSpeech 2)</summary>
 
 **1. Reverse SDE transition mean**: Under reverse flow time ($\tau=1$ noise to $\tau=0$ data) with interpolation $\mathbf{x}_\tau = (1-\tau)\mathbf{x}_0 + \tau\boldsymbol{\epsilon}$, using $\mathbf{v}_\theta \approx \mathbb{E}[\boldsymbol{\epsilon}-\mathbf{x}_0 \mid \mathbf{x}_\tau]$ to eliminate $\mathbf{x}_0$ yields $\mathbb{E}[\boldsymbol{\epsilon}\mid\mathbf{x}_\tau] = \mathbf{x}_\tau + (1-\tau)\mathbf{v}_\theta$. Applying Tweedie's identity to $\mathbf{x}_\tau \mid \mathbf{x}_0 \sim \mathcal{N}((1-\tau)\mathbf{x}_0, \tau^2\mathbf{I})$ gives the score $\nabla_{\mathbf{x}_\tau}\ln p_\tau = -[\mathbf{x}_\tau + (1-\tau)\mathbf{v}_\theta]/\tau$ for $0 < \tau < 1$.
 
@@ -789,11 +789,11 @@ $$
 
 ### 13.4.3 8 Zero-GPU Hands-On Exercises (`E13-01`–`E13-08`)
 
-Run `.venv/bin/python -m codes.chapters.ch10.chapter10_experiments --lang en --exercise E13-01` from the repository root to reproduce all 8 exercises in seconds (accepting legacy aliases `E10-11`–`E10-18`), paired with [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en). The main text displays 4 core exercises (`E13-01`–`E13-03` plus VRAM ledger `E13-07`), while the remaining 4 sit inside the extended drawer below.
+The scripts reside in `codes/chapters/ch10/`; run `.venv/bin/python -m codes.chapters.ch10.chapter10_experiments --lang en --exercise E13-01` from the repository root to reproduce all 8 exercises (`E13-01`–`E13-08`) in seconds, paired with [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en). The main text displays 4 core exercises (`E13-01`–`E13-03` plus VRAM ledger `E13-07`), while the remaining 4 sit inside the extended drawer below.
 
 <a id="e13-01"></a>
 
-#### E13-01: `[T3 Experiment]` GRPO Group-Relative Advantage, Schulman KL & Zero-Variance Tie Collapse
+#### E13-01: `[T3 Experiment · Zero-GPU Sim]` GRPO Group-Relative Advantage, Schulman KL & Zero-Variance Tie Collapse
 
 Given 4 three-token trajectories with rewards $\mathbf{r}=[1,1,0,0]$, old/reference log-probabilities `-2.0 / -2.05`, new shifts `[0.10,0.05,0]`, `[0.25,0,0]`, `[-0.10,0,0]`, `[-0.30,0,0]`, $\varepsilon_{\mathrm{clip}}=0.2$, and $\beta_{\mathrm{KL}}=0.04$, evaluate Eqs. `(13-5)`–`(13-6)` for advantages, objective, $k_3$, clipped fraction, all-tie gradient norm, and $G=8$ collapse rates at $p\in\{0.05, 0.50, 0.95\}$. Then predict how much the $p=0.95$ collapse rate drops when doubling $G$ to `16`.
 
@@ -818,7 +818,7 @@ $J = 0.053966$ and mean $k_3 = 0.008356$. With all-1 rewards, pure surrogate gra
 
 <a id="e13-02"></a>
 
-#### E13-02: `[T3 Experiment]` Single-Metric WER Reward Hacking & Prosody Guardrails in Audio RL
+#### E13-02: `[T3 Experiment · Zero-GPU Sim]` Single-Metric WER Reward Hacking & Prosody Guardrails in Audio RL
 
 Fix the starting point and reference anchor at $(0.10, 0)$ (initial Eq. `13-7` WER `17.73%`) and run 90 gradient-ascent steps at learning rate `0.45`, comparing the weak-KL regime ($w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.001$) against the combined guardrail regime ($w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0.8, \beta_{\mathrm{KL}}=0.025$); predict the effect of $w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.15$.
 
@@ -846,7 +846,7 @@ After 90 steps, simulated naturalness reaches `3.2672` and `4.4080` respectively
 
 <a id="e13-03"></a>
 
-#### E13-03: `[T3 Experiment]` GSPO Sequence-Level Importance Ratios Against MoE Routing Jitter
+#### E13-03: `[T3 Experiment · Zero-GPU Sim]` GSPO Sequence-Level Importance Ratios Against MoE Routing Jitter
 
 Compare GRPO and GSPO via Eqs. `(13-8)`–`(13-9)` on a 2-sequence, 4-token hand example (shifts `[+1.20,-1.20,0.0002,0.0002]` and `[-0.90,+0.90,-0.0002,-0.0002]`) and 40 Monte Carlo batches ($G=8, L=128$, 10% flip rate, $\varepsilon_{\mathrm{clip}}=0.2$, $\varepsilon_{\mathrm{GSPO}}=4\times 10^{-4}$); predict the std reduction factor when quadrupling length to $L=512$ (seed `2026` measures `0.029723 → 0.014817`).
 
@@ -894,11 +894,11 @@ The five tiers total `107.37 / 38.92 / 29.14 / 17.47 / 87.53 GiB` (7B static dec
 
 </details>
 
-<details><summary>Extended Exercises: DiffRO Temperature Sweep, DuplexPO Critical Windows, MGRD Grounding, and Cross-Modal LR Stability (4 Exercises: E13-04, E13-05, E13-06, E13-08)</summary>
+<details><summary>Extended Exercises (4): DiffRO Temp, DuplexPO, MGRD & Cross-Modal LR (E13-04/05/06/08)</summary>
 
 <a id="e13-04"></a>
 
-#### E13-04: `[T3 Experiment]` DiffRO Straight-Through Gumbel-Softmax Analytical Gradient & Temperature Trade-Off
+#### E13-04: `[T3 Experiment · Zero-GPU Sim]` DiffRO Straight-Through Gumbel-Softmax Analytical Gradient & Temperature Trade-Off
 
 On a DiffRO step ($V = 6$, frozen MTR embedding dimension $D = 4$, $\beta_{\mathrm{KL}} = 0.1$, Eqs. `13-10`–`13-11`), first check the soft-branch analytical Jacobian against central finite differences at $T_g = 0.8$; then across 350 draws compare REINFORCE (baseline variance `0.51733`) against Soft and straight-through (ST) estimators over $T_g \in \{0.1, 0.3, 0.5, 1.0, 2.0, 4.0\}$ on variance reduction, bias, and direction cosine. **Try Changing Parameters**: lowering $T_g$ to `0.05` (seed `2026`, 350 draws) drives ST variance to `21.37021`, roughly **`41.31×`** worse than REINFORCE.
 

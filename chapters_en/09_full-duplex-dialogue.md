@@ -212,7 +212,7 @@ $$S_{\mathrm{barge}} = 0.40\,f_{\mathrm{dur}}(D_{\mathrm{ov}}) + 0.25\,f_{\mathr
 
 **How to read Figure 118 in three steps**:
 
-1. **Inspect the two left-hand uplink waveforms**: The upper green backchannel ("mm-hmm/right", `<350 ms`) is brief and gentle, whereas the lower red barge-in ("Wait, change...") is energetic and sustained; energy-only VAD mistakes polite affirmations for barge-ins.
+1. **Inspect the two left-hand uplink waveforms**: The upper green backchannel ("uh-huh", `<350 ms`) is brief and gentle, whereas the lower red barge-in ("Wait, switch flight") is energetic and sustained; energy-only VAD mistakes polite affirmations for barge-ins.
 2. **Examine the joint classifier in the center**: It combines acoustic prosody (duration, $f_0$, energy) with semantic/pragmatic cues to emit interruption confidence $P_{\mathrm{barge}}$ for `DUAL` arbitration.
 3. **Compare the two right-hand branches**: Branch A preserves nonstop playback across backchannels (up to `93%` resumption); Branch B flushes playback in `<100 ms` and enters `LISTEN`, connecting directly to Chapter 10's played-millisecond rollback and generation fencing.
 
@@ -220,7 +220,7 @@ $$S_{\mathrm{barge}} = 0.40\,f_{\mathrm{dur}}(D_{\mathrm{ov}}) + 0.25\,f_{\mathr
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
       Micro-Simulator: Lab 4 / Sim-08 Full-Duplex Five-State FSM & Latency Waterfall Lab
-      <span class="sim-embed-sub">Tune hangover length, barge-in confirm frames, and EOT thresholds to observe WAIT / DUAL transitions and 1,150 ms cascade vs. 320 ms duplex latency live</span>
+      <span class="sim-embed-sub">Switch between 1,150 ms cascade and 320 ms native duplex, test three endpoint presets (default VAD / FireRedVAD / Parakeet-Realtime-EOU), and drag VAD silence wait (100–600 ms) and RTT (20–200 ms) sliders to observe WAIT / DUAL transitions</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">Expand Interactive Micro-Simulator</button>
@@ -230,14 +230,14 @@ $$S_{\mathrm{barge}} = 0.40\,f_{\mathrm{dur}}(D_{\mathrm{ov}}) + 0.25\,f_{\mathr
   <div class="sim-embed-stage"></div>
 </div>
 
-**Auditory Reference (Group A synthetic mechanistic probes + real human speech baseline; lower volume and wear stereo headphones)**: The 4 deterministic stereo clips below (`3.20 s`, `16 kHz`, shared export gain `1.0667`, zero per-file peak normalization; checksums in [`MANIFEST.json`](../codes/chapters/ch11/audio/MANIFEST.json)) isolate FSM timing (left `Ch0` male user $f_0 \approx 125\ \mathrm{Hz}$, right `Ch1` female system $f_0 \approx 225\ \mathrm{Hz}$; not natural dialogue). Two real mono human clips (LibriVox *Sestinas* `003`, PDM 1.0, `2.40 s` / `16 kHz`) showcase authentic intra-clause micro-pauses and breath cadence:
+**Auditory Reference (Group A real-speech timing probes + real human speech baseline; lower volume and wear stereo headphones)**: The 4 deterministic stereo clips below (`3.20 s`, `16 kHz`, shared export gain `0.923913`, zero per-file peak normalization; checksums in [`MANIFEST.json`](../codes/chapters/ch11/audio/MANIFEST.json)) stitch real Mandarin male (`zh_male_clean.wav`, left `Ch0` user), real Mandarin female (`zh_female_clean.wav`, right `Ch1` system), and conversational pause audio (`en_conversational_pause.wav`) to isolate FSM timing. Two real mono human clips (LibriVox *Sestinas* `003`, PDM 1.0, `2.40 s` / `16 kHz`) showcase authentic intra-clause micro-pauses and breath cadence:
 
 | Audio Link | Key Listening Cues / Acoustic Focus | `Ch0` / `Ch1` (dBFS) | One-Sentence Auditory Verdict |
 |---|---|---|---|
-| [ch11_01_smooth_trp_200ms.wav](../codes/chapters/ch11/audio/ch11_01_smooth_trp_200ms.wav) | Left `[0.10–1.35 s]` falling pitch $\to$ Right enters **`1.55 s`** | `-18.64` / `-16.60` | Crisp, natural `200 ms` turn handoff |
-| [ch11_02_sluggish_vad_1200ms.wav](../codes/chapters/ch11/audio/ch11_02_sluggish_vad_1200ms.wav) | Left `[0.10–1.35 s]` ends $\to$ Right stalls to **`2.55 s`** | `-18.64` / `-20.46` | `1,200 ms` silence dead air feels like a walkie-talkie |
-| [ch11_03_hesitation_premature_cutoff.wav](../codes/chapters/ch11/audio/ch11_03_hesitation_premature_cutoff.wav) | Left `[0.90–1.35 s]` hesitates $\to$ Right cuts in **`1.20 s`** | `-16.38` / `-17.65` | Short VAD chops pause, colliding over `[1.35–2.08 s]` |
-| [ch11_04_hesitation_eot_hold.wav](../codes/chapters/ch11/audio/ch11_04_hesitation_eot_hold.wav) | Left finishes `2.30 s` $\to$ Right replies **`2.50 s`** | `-16.38` / `-20.38` | Semantic EOT holds `WAIT` cleanly with zero cut-in |
+| [ch11_01_smooth_trp_200ms.wav](../codes/chapters/ch11/audio/ch11_01_smooth_trp_200ms.wav) | Left `[0.10–1.35 s]` falling pitch $\to$ Right enters **`1.55 s`** | `-17.01` / `-16.62` | Crisp, natural `200 ms` turn handoff |
+| [ch11_02_sluggish_vad_1200ms.wav](../codes/chapters/ch11/audio/ch11_02_sluggish_vad_1200ms.wav) | Left `[0.10–1.35 s]` ends $\to$ Right stalls to **`2.55 s`** | `-17.01` / `-20.55` | `1,200 ms` silence dead air feels like a walkie-talkie |
+| [ch11_03_hesitation_premature_cutoff.wav](../codes/chapters/ch11/audio/ch11_03_hesitation_premature_cutoff.wav) | Left `[0.90–1.35 s]` hesitates $\to$ Right cuts in **`1.20 s`** | `-15.44` / `-18.96` | Short VAD chops pause, colliding over `[1.35–2.08 s]` |
+| [ch11_04_hesitation_eot_hold.wav](../codes/chapters/ch11/audio/ch11_04_hesitation_eot_hold.wav) | Left finishes `2.30 s` $\to$ Right replies **`2.50 s`** | `-15.44` / `-20.65` | Semantic EOT holds `WAIT` cleanly with zero cut-in |
 | [rv_003_20.wav](../assets/audio/real_voice/rv_003_20.wav) / [rv_003_50.wav](../assets/audio/real_voice/rv_003_50.wav) | Real human flow (`20 s` / `50 s` offsets, PDM 1.0) | Mono recording | Compare breath micro-pauses and terminal falls against energy-only cutoffs |
 
 ---
@@ -382,15 +382,15 @@ Production frameworks layer software safety nets on top: **LiveKit Agents** offe
 
 </details>
 
-**Auditory Reference (Group B synthetic mechanistic probes, shared gain `1.0374`, `3.20 s` / `16 kHz`, left user / right system; lower volume first)**:
+**Auditory Reference — Group B Real-Speech Overlap & Echo Probes**: Derived from real Mandarin male/female speech and speaker C (`zh_speaker_c_clean.wav`) at shared gain `0.920656`, `3.20 s` / `16 kHz`, left user / right system (lower volume first):
 
 | Audio Link | Key Listening Cues | `Ch0` / `Ch1` (dBFS) | One-Sentence Auditory Verdict |
 |---|---|---|---|
-| [ch11_05_backchannel_through_dual.wav](../codes/chapters/ch11/audio/ch11_05_backchannel_through_dual.wav) | Right `[0.15–2.95 s]` continuous + Left **`[1.10–1.42 s]`** affirmation | `-27.88` / `-14.00` | Holds `DUAL` cleanly across `320 ms` backchannel with zero cut |
-| [ch11_06_backchannel_false_halt.wav](../codes/chapters/ch11/audio/ch11_06_backchannel_false_halt.wav) | Same soft left cue $\to$ Right halts **`[1.18–2.15 s]`** | `-27.88` / `-15.98` | Naive VAD stalls nearly `1 s` before restarting awkwardly |
-| [ch11_07_true_bargein_yield.wav](../codes/chapters/ch11/audio/ch11_07_true_bargein_yield.wav) | Left cuts in **`1.30 s`** $\to$ Right yields **`1.45 s`**, pivots **`2.65 s`** | `-18.32` / `-16.63` | Yields in `150 ms` and cleanly answers the new intent |
-| [ch11_08_echo_self_interrupt_loop.wav](../codes/chapters/ch11/audio/ch11_08_echo_self_interrupt_loop.wav) | Right self-aborts at **`0.42 / 1.16 / 1.90 s`** | `-23.97` / `-16.74` | Without AEC, room echo repeatedly triggers self-interruption |
-| [ch11_09_aec_clean_bargein.wav](../codes/chapters/ch11/audio/ch11_09_aec_clean_bargein.wav) | Echo suppressed to `-51.3 dBFS` $\to$ Left **`1.65 s`**, Right yields **`1.80 s`** | `-19.96` / `-15.29` | DTD-NLMS AEC hits **`30.57 dB` ERLE**, cutting echo while keeping barge-in |
+| [ch11_05_backchannel_through_dual.wav](../codes/chapters/ch11/audio/ch11_05_backchannel_through_dual.wav) | Right `[0.15–2.95 s]` continuous + Left **`[1.10–1.42 s]`** affirmation | `-26.99` / `-14.06` | Holds `DUAL` cleanly across `320 ms` backchannel with zero cut |
+| [ch11_06_backchannel_false_halt.wav](../codes/chapters/ch11/audio/ch11_06_backchannel_false_halt.wav) | Same soft left cue $\to$ Right halts **`[1.18–2.15 s]`** | `-26.99` / `-15.78` | Naive VAD stalls nearly `1 s` before restarting awkwardly |
+| [ch11_07_true_bargein_yield.wav](../codes/chapters/ch11/audio/ch11_07_true_bargein_yield.wav) | Left cuts in **`1.30 s`** $\to$ Right yields **`1.45 s`**, pivots **`2.65 s`** | `-16.66` / `-15.66` | Yields in `150 ms` and cleanly answers the new intent |
+| [ch11_08_echo_self_interrupt_loop.wav](../codes/chapters/ch11/audio/ch11_08_echo_self_interrupt_loop.wav) | Right self-aborts at **`0.42 / 1.16 / 1.90 s`** | `-26.05` / `-16.82` | Without AEC, room echo repeatedly triggers self-interruption |
+| [ch11_09_aec_clean_bargein.wav](../codes/chapters/ch11/audio/ch11_09_aec_clean_bargein.wav) | Pure-echo `[0.45, 1.55] s` residual down to `-55.24 dBFS` $\to$ Left **`1.65 s`**, Right yields **`1.80 s`** | `-17.98` / `-15.20` | DTD-NLMS AEC hits **`32.38 dB` ERLE**, cutting echo while keeping barge-in |
 
 ---
 
@@ -465,7 +465,7 @@ $$\Delta_{\mathrm{Moshi}} = \frac{1 + \Delta_a}{f_r} = \frac{1 + 1}{12.5\ \mathr
 - **Paper experimental build (Table 2)**: Smooth Turn TOR `0.992`, smooth latency **`70 ms`**, synthetic Pause TOR `0.584`, post-interruption GPT-4o `4.210` (latency `0.400 s`).
 - **Public release `personaplex-7b-v1` (Table 6)**: Smooth Turn TOR `0.908`, smooth latency **`170 ms`**, synthetic Pause TOR drops to `0.358`, Interruption TOR `0.950`, post-interruption GPT-4o `4.290` (latency `0.240 s`). Because multiple training conditions changed together, the shift cannot be attributed solely to real-call data.
 
-**Auditory Reference (PersonaPlex `440 Hz` sentinel synthetic illustration, `3.20 s`, shared gain `1.0667`; lower volume first)**: In [ch11_10_personaplex_440hz_prefill.wav](../codes/chapters/ch11/audio/ch11_10_personaplex_440hz_prefill.wav), left ear plays `440 Hz` pure tone across `[0.00–1.50 s]` (`-12.58 dBFS`) while right ear plays voice prompt and silent role read (`-16.40 dBFS`); after a left-ear query `[1.65–2.45 s]`, right ear replies at `2.52 s` (a scripted `70 ms` gap illustrating mechanism only, not hardware benchmarking).
+**Auditory Reference (PersonaPlex `440 Hz` pure-tone sentinel + real Mandarin speech, `3.20 s`, shared gain `0.923913`; lower volume first)**: In [ch11_10_personaplex_440hz_prefill.wav](../codes/chapters/ch11/audio/ch11_10_personaplex_440hz_prefill.wav), left ear plays the `440 Hz` pure tone across `[0.00–1.50 s]` (full-track `-13.18 dBFS`) while right ear plays real female voice prompt and silent role read (full-track `-16.73 dBFS`); after a real-male left-ear query `[1.65–2.45 s]`, right ear replies at `2.52 s` (a scripted `70 ms` gap illustrating mechanism only, not hardware benchmarking).
 
 <a name="sec-9-3-3"></a>
 
@@ -574,7 +574,7 @@ Plugging in `E09-15` ($T_{\mathrm{tool}}=1{,}400\ \mathrm{ms},\ T_{\mathrm{TTFP}
 2. **After the red dashed user barge-in line at `t = 400 ms`, how does each track yield and pivot?** Freeze-Omni detects barge-in via its dual buffer and 3-state head before writing a fresh frozen-LLM reply; Moshi / PersonaPlex-7B yields within `70/170 ms` and pivots via Inner Monologue; SyncLLM switches at slot 3 end and answers in slot 4; MiniCPM-o 4.5 triggers `<LISTEN>` via its fast interrupt path before interleaving a new `<SPEAK>` slice; SALMONN-omni / VoiceChat pivots through `thinking` or concurrent tool dispatch into a smooth new turn.
 3. **What engineering selection rule does this figure ground?** Choose Freeze-Omni to preserve an existing text LLM untouched; Moshi / PersonaPlex-7B for sub-`200 ms` phone-grade barge-in; SyncLLM to absorb high WAN RTT; MiniCPM-o 4.5 for `<12 GiB` edge see-and-speak assistants; and SALMONN-omni / VoiceChat for low Pause TOR, high backchannel resumption, and concurrent tool calls.
 
-**Table 9-1: Core Representatives Across Five Open-Source Full-Duplex Timing Paradigms.** For the full 20+ model lineage—including dGSLM, FlexDuo, Fun-Audio-Chat-Duplex, StepAudio 3 RT, and the 268-repo screening—see the [Ecosystem Dashboard](../site/ecosystem.html) and [`HB-02`](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md).
+**Table 9-1: Core Representatives Across Five Open-Source Full-Duplex Timing Paradigms.** For the full 20+ model lineage—including dGSLM, FlexDuo, Fun-Audio-Chat-Duplex, StepAudio 3 RT, and the 268-repo screening—see the [Ecosystem Dashboard](../site_en/ecosystem.html) and [`HB-02`](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md).
 
 | Representative Model (Source) | Paradigm & Backbone | Core Clock / Control Mechanism | Key Metrics / Traits | Open License |
 |---|---|---|---|---|
@@ -694,7 +694,7 @@ Acoustic mismatch between synthetic training clips and real calls deepens this g
 **Commercial API & `Tau3-Voice` Calibration Notes (as of `2026-12-25`)**:
 
 - **New commercial true full-duplex baseline (distinct from legacy Table 9-2)**: On `2026-12-16`, Google DeepMind launched **`gemini-live-1`** (production default with 95% implicit context caching) alongside native true full-duplex audiovisual sibling **`gemini-live-duplex-1`** on Live Interactions `v1beta`—billed per second across dual meters plus hidden thinking tokens (`USD 0.09/min` audio-only, `USD 0.105/min` audiovisual, `USD 0.02/min` standby). Do not conflate it with early-2025 `Gemini Live (v1)` in Table 9-2.
-- **Never mix `user_simulator` versions across `Tau3-Voice / Tau2-Voice`**: Multi-turn duplex tool benchmarks differ by **user simulator (`user_simulator`) version** and suite. Under **`user_sim_v1.1`**, `Ava Zero` scores `91.0%` (EN three domains; `86.0%` across 6 languages) and `phonic-1.1` reaches `89.9%`. Under **`user_sim_v1.0`**, scores read `gpt-live-1` (`81.7%`), retired `grok-voice-think-fast-1.0` (`67.3%`, retired `2026-10-14`—never transplant to active `Grok Voice 3.0`), `Qwen3.5-Omni-Plus-Realtime` (`53.7%`), `Gemini 3.1 Flash Live Preview` (`43.8%`), `gpt-realtime-2` (`42.4%`), and cascade baseline (`31.2%`). Meanwhile, `gemini-4-live`'s `79.6%` (`0.39 s` TTFA) comes from Google's standalone `Tau Voice v2` suite. Never rank scores across mismatched simulators (full split matrix in [Chapter 15](15_evaluation-benchmarks-selection.md) and the [Ecosystem Dashboard](../site/ecosystem.html)).
+- **Never mix `user_simulator` versions across `Tau3-Voice / Tau2-Voice`**: Multi-turn duplex tool benchmarks differ by **user simulator (`user_simulator`) version** and suite. Under **`user_sim_v1.1`**, `Ava Zero` scores `91.0%` (EN three domains; `86.0%` across 6 languages) and `phonic-1.1` reaches `89.9%`. Under **`user_sim_v1.0`**, scores read `gpt-live-1` (`81.7%`), retired `grok-voice-think-fast-1.0` (`67.3%`, retired `2026-10-14`—never transplant to active `Grok Voice 3.0`), `Qwen3.5-Omni-Plus-Realtime` (`53.7%`), `Gemini 3.1 Flash Live Preview` (`43.8%`), `gpt-realtime-2` (`42.4%`), and cascade baseline (`31.2%`). Meanwhile, `gemini-4-live`'s `79.6%` (`0.39 s` TTFA) comes from Google's standalone `Tau Voice v2` suite. Never rank scores across mismatched simulators (full split matrix in [Chapter 15](15_evaluation-benchmarks-selection.md) and the [Ecosystem Dashboard](../site_en/ecosystem.html)).
 
 <a name="sec-9-5-2"></a>
 
@@ -830,7 +830,7 @@ Compute wall time, cutoff $t_{\mathrm{end}}$, retained words, pruned phantom wor
 </details>
 
 <details>
-<summary>Extended Exercises: TRP Distribution, Adaptive EOT, Overlap Gating, Architecture Cases, and Theory (13 Exercises: E09-01, E09-03, E09-06, E09-09 to E09-18)</summary>
+<summary>Extended Exercises (13): TRP, EOT, Overlap, Architectures & Theory (E09-01/03/06/09–18)</summary>
 
 <a id="e09-01"></a>
 

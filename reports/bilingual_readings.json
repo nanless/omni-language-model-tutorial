@@ -1260,8 +1260,8 @@
         "boundary": "表中算力单价还需加传输，才可套第 10 章盈亏式。没有核实线上价格。"
       },
       {
-        "zh": "3. 开源仓库四层许可审计与二十五类高危陷阱（`L01`–`L25`，`[A-一手源码核验]` / `[B-官方文档与论文]`）",
-        "en": "3. Four-Layer Open-Source License Audit & 25 High-Risk License Traps (`L01`–`L25`, `[A-Source Verified]` / `[B-Official Docs & Paper]`)",
+        "zh": "3. 开源仓库四层许可审计与二十九类高危陷阱（`L01`–`L29`，`[A-一手源码核验]` / `[B-官方文档与论文]`）",
+        "en": "3. Four-Layer Open-Source License Audit & 29 High-Risk License Traps (`L01`–`L29`, `[A-Source Verified]` / `[B-Official Docs & Paper]`)",
         "claim": "核验要细到尺寸、模型用途和依赖，仓库级开关与单个权重条款各有对象。",
         "boundary": "锁表登记的是指定版本与对象，单个代码许可字段不能替代权重、数据和依赖核验。"
       },

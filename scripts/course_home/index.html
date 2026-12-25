@@ -401,7 +401,7 @@
   <section class="course-width course-cases" id="course-cases" aria-labelledby="course-cases-title">
     <p class="course-kicker">精选 4 组 A/B 失效对照 · 组内锁定统一音量</p>
     <h2 id="course-cases-title">先用耳朵听清“为什么会出问题”</h2>
-    <p class="course-section-intro">四组声音均用 NumPy 合成，组内共用导出增益。先听接缝，再比较两种不同的对话响应，然后听量化伪影。最后一组先听原始声调，后听平调。</p>
+    <p class="course-section-intro">四组对照音频均由仓内纯 NumPy 脚本确定性生成，组内锁定统一导出增益。先听接缝，再比较两种不同的对话响应，然后听量化伪影。最后一组先听原始声调，后听平调。</p>
     <p class="course-safety-banner" role="note"><strong>安全音量提示：</strong>点击播放前请先调低设备音量；本页禁用任何自动播放，一次仅播放一条音轨。第 2 组为左右耳双声道（左耳 = 你说话，右耳 = 助手播报），推荐佩戴耳机试听。</p>
     <p class="course-section-intro"><a href="../docs/audio-listening.md">核对试听来源与盲听记录</a> · <a href="../docs/replay-duplex.md">静音验证双声道回放</a></p>
     <div class="course-ab-grid">
@@ -411,19 +411,19 @@
           <span class="course-ab-badge">16 kHz 单声道 · 组内等音量</span>
         </div>
         <h3>为什么语音流一卡顿就发出“咔哒”爆音？</h3>
-        <p class="course-ab-desc">为了边生成边播放，系统会把声音切成 0.16 秒的小块。直接硬拼时，接头处波形突然断开，耳朵立刻听到规律的“咔哒”爆音（爆音比 57.38）；改用淡入淡出重叠拼接（Hann OLA）后，接缝爆音下降近 19 倍。先听 A 里的咔哒杂音，再切 B 听平滑过渡。</p>
+        <p class="course-ab-desc">为了边生成边播放，系统会把声音切成 0.16 秒的小块。在真实 16 kHz 人声母源上直接硬拼时，接头处波形突然断开，耳朵立刻听到规律的“咔哒”爆音（爆音比 94.71）；改用淡入淡出重叠拼接（Hann OLA）后，爆音比降至 3.48（降 27.2×）。先听 A 里的咔哒杂音，再切 B 听平滑过渡。</p>
         <div class="course-ab-pair">
           <div class="course-ab-track">
             <div class="course-ab-track-head">
               <h4 id="case01-a">A · 出错现象：0.16 秒小块硬拼的“咔哒”爆音</h4>
-              <span class="course-ab-metric">爆音比 57.38</span>
+              <span class="course-ab-metric">爆音比 94.71</span>
             </div>
             <audio controls preload="none" aria-labelledby="case01-a" src="../codes/chapters/ch03/audio/ch03_chunk_hard_click.wav"></audio>
           </div>
           <div class="course-ab-track is-clean">
             <div class="course-ab-track-head">
               <h4 id="case01-b">B · 修复效果：淡入淡出重叠拼接（Hann OLA）</h4>
-              <span class="course-ab-metric">爆音比 3.06（降 18.7×）</span>
+              <span class="course-ab-metric">爆音比 3.48（降 27.2×）</span>
             </div>
             <audio controls preload="none" aria-labelledby="case01-b" src="../codes/chapters/ch03/audio/ch03_chunk_ola_smooth.wav"></audio>
           </div>
@@ -471,19 +471,19 @@
           <span class="course-ab-badge">16 kHz 单声道 · 组内等音量</span>
         </div>
         <h3>为什么一压到 4 比特，人声就冒出刺耳电流声？</h3>
-        <p class="course-ab-desc">这组声码器教学模拟同时改变内部和尾段位宽。固定同一段五音节参考和 Snake 系数 5，内部/尾段从 4/4 位改为 8/32 位，SI-SDR 从 10.10 dB 升到 38.63 dB。指标越高，增益对齐后越接近参考。另两组对照为 4/32 位 14.62 dB、8/4 位 12.33 dB。尾段含多道运算，两段试听无法单独归因于末层。</p>
+        <p class="course-ab-desc">这组声码器教学模拟基于同一段真实 16 kHz 人声母源与 Snake 系数 5，同时改变内部与尾段位宽。全 4 比特（INT4）下量化台阶经周期激活与上采样放大，SI-SDR 跌至 7.43 dB、高频杂音 5.10 dB；改为“内部 INT8 + 波形临近尾段 FP32”异构量化后，SI-SDR 升至 34.72 dB（+27.29 dB），高频杂音压至 −21.28 dB。</p>
         <div class="course-ab-pair">
           <div class="course-ab-track">
             <div class="course-ab-track-head">
               <h4 id="case03-a">A · 出错现象：声码器全 4 比特（INT4）金属蜂鸣</h4>
-              <span class="course-ab-metric">SI-SDR 10.10 dB · 杂音 +17.9 dB</span>
+              <span class="course-ab-metric">SI-SDR 7.43 dB · 高频杂音 5.10 dB</span>
             </div>
             <audio controls preload="none" aria-labelledby="case03-a" src="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav"></audio>
           </div>
           <div class="course-ab-track is-clean">
             <div class="course-ab-track-head">
               <h4 id="case03-b">B · 修复效果：内部 INT8 + 尾段 FP32</h4>
-              <span class="course-ab-metric">SI-SDR 38.63 dB（+28.5 dB）</span>
+              <span class="course-ab-metric">SI-SDR 34.72 dB（+27.29 dB）</span>
             </div>
             <audio controls preload="none" aria-labelledby="case03-b" src="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav"></audio>
           </div>

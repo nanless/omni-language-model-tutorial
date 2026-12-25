@@ -59,7 +59,7 @@
   <text x="122" y="257" font-size="8.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Raw True Ref</text>
   <rect x="264.55" y="267.6" width="198" height="36" fill="#FDF3E2" rx="4" stroke="#E8C38A" stroke-width="1" />
   <text x="272.55" y="279.6" font-size="8.6" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">e_resyn (α=0.70, β_col = 0.72)</text>
-  <text x="272.55" y="294.6" font-size="8.4" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Resyn ref colored</text>
+  <text x="272.55" y="294.6" font-size="8.4" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Re-coded ref biased</text>
   <rect x="305.09" y="328.91" width="192" height="36" fill="#FCECEB" rx="4" stroke="#E9A9A4" stroke-width="1" />
   <text x="313.09" y="340.91" font-size="8.6" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">e_gen (γ=0.65, β_col = 0.72)</text>
   <text x="313.09" y="355.91" font-size="8.4" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Gen shares color</text>
@@ -109,7 +109,7 @@
   <line x1="618.96" y1="231" x2="1084" y2="231" stroke="#B8B09E" stroke-width="1" stroke-dasharray="4,3" />
   <rect x="610.96" y="348" width="495.04" height="166" fill="#FFF6F5" rx="6" stroke="#B42318" stroke-width="1.35" />
   <rect x="610.96" y="348" width="5" height="166" fill="#B42318" rx="2" />
-  <text x="626.96" y="368" font-size="10.25" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Strict Anti-Gaming Eval Redlines (Audio Eval Redline #2)</text>
+  <text x="626.96" y="368" font-size="10.6" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Strict Anti-Gaming Eval Redlines (Audio Eval Redline #2)</text>
   <line x1="626.96" y1="380" x2="1092" y2="380" stroke="#E9A9A4" stroke-width="0.9" />
   <text x="626.96" y="394.65" font-size="9.3" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="626.96" dy="0">① Cross-model leaderboards use SIM-o only: compute cosine directly against raw uncoded e_ref.</tspan></text>
   <text x="626.96" y="422.41" font-size="9.3" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="626.96" dy="0">② Never mix metrics: pitting own SIM-r (with coloration bonus) against rivals' SIM-o invalidates</tspan><tspan x="626.96" dy="12.46">rankings.</tspan></text>

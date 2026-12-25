@@ -220,7 +220,7 @@ $$S_{\mathrm{barge}} = 0.40\,f_{\mathrm{dur}}(D_{\mathrm{ov}}) + 0.25\,f_{\mathr
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
       微模拟器：Lab 4 / Sim-08 全双工五态状态机与延迟瀑布实验室
-      <span class="sim-embed-sub">动手调节尾挂时长、打断确认帧与 EOT 阈值，实时观察 WAIT / DUAL 转移与 1,150 ms 级联 vs 320 ms 双工差距</span>
+      <span class="sim-embed-sub">切换 1,150 ms 级联与 320 ms 原生双工、三个端点预设（默认 VAD / FireRedVAD / Parakeet-Realtime-EOU），并拖动 VAD 静音等待（100–600 ms）与 RTT（20–200 ms）滑块观察 WAIT / DUAL 转移</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">点击展开交互微模拟器</button>
@@ -230,14 +230,14 @@ $$S_{\mathrm{barge}} = 0.40\,f_{\mathrm{dur}}(D_{\mathrm{ov}}) + 0.25\,f_{\mathr
   <div class="sim-embed-stage"></div>
 </div>
 
-**听觉对照（Group A 合成机理探针 + 真实人声基线，试听前请调低音量并戴立体声耳机）**：下表 4 段确定性合成双声道音频（`3.20 s`、`16 kHz`，共享增益 `1.0667`，未逐文件峰值归一，校验和见 [`MANIFEST.json`](../codes/chapters/ch11/audio/MANIFEST.json)）隔离展示状态机时序（左耳 `Ch0` 男声用户 $f_0 \approx 125\ \mathrm{Hz}$ / 右耳 `Ch1` 女声系统 $f_0 \approx 225\ \mathrm{Hz}$，不代表自然对话）；另附 2 段真实自然人声单声道切片（LibriVox *Sestinas* `003`，PDM 1.0，`2.40 s` / `16 kHz`）体会句内微停顿与换气节拍：
+**听觉对照（Group A 真实录音时序对照 + 真实人声基线，试听前请调低音量并戴立体声耳机）**：下表 4 段双声道对照音频（`3.20 s`、`16 kHz`，共享增益 `0.923913`，未逐文件峰值归一，校验和见 [`MANIFEST.json`](../codes/chapters/ch11/audio/MANIFEST.json)）基于真实中文男声（`zh_male_clean.wav`，左耳 `Ch0` 用户）、女声（`zh_female_clean.wav`，右耳 `Ch1` 系统）与停顿录音（`en_conversational_pause.wav`）确定性拼接，隔离展示状态机时序；另附 2 段真实自然人声单声道切片（LibriVox *Sestinas* `003`，PDM 1.0，`2.40 s` / `16 kHz`）体会句内微停顿与换气节拍：
 
 | 试听链接 | 关键秒级听点 / 声学观察重点 | `Ch0` / `Ch1`（dBFS） | 一句话听觉结论 |
 |---|---|---|---|
-| [ch11_01_smooth_trp_200ms.wav](../codes/chapters/ch11/audio/ch11_01_smooth_trp_200ms.wav) | 左 `[0.10–1.35 s]` 落调 $\to$ 右 **`1.55 s`** 接话 | `-18.64` / `-16.60` | `200 ms` 间隙衔接干脆自然 |
-| [ch11_02_sluggish_vad_1200ms.wav](../codes/chapters/ch11/audio/ch11_02_sluggish_vad_1200ms.wav) | 左 `[0.10–1.35 s]` 结束 $\to$ 右拖至 **`2.55 s`** | `-18.64` / `-20.46` | `1,200 ms` 静音冷场，对讲机感明显 |
-| [ch11_03_hesitation_premature_cutoff.wav](../codes/chapters/ch11/audio/ch11_03_hesitation_premature_cutoff.wav) | 左 `[0.90–1.35 s]` 犹豫 $\to$ 右 **`1.20 s`** 抢话 | `-16.38` / `-17.65` | 短阈值 VAD 误切停顿，双耳 `[1.35–2.08 s]` 撞车 |
-| [ch11_04_hesitation_eot_hold.wav](../codes/chapters/ch11/audio/ch11_04_hesitation_eot_hold.wav) | 左 `2.30 s` 说完 $\to$ 右 **`2.50 s`** 应答 | `-16.38` / `-20.38` | 语义 EOT 守住 `WAIT` 零抢话 |
+| [ch11_01_smooth_trp_200ms.wav](../codes/chapters/ch11/audio/ch11_01_smooth_trp_200ms.wav) | 左 `[0.10–1.35 s]` 落调 $\to$ 右 **`1.55 s`** 接话 | `-17.01` / `-16.62` | `200 ms` 间隙衔接干脆自然 |
+| [ch11_02_sluggish_vad_1200ms.wav](../codes/chapters/ch11/audio/ch11_02_sluggish_vad_1200ms.wav) | 左 `[0.10–1.35 s]` 结束 $\to$ 右拖至 **`2.55 s`** | `-17.01` / `-20.55` | `1,200 ms` 静音冷场，对讲机感明显 |
+| [ch11_03_hesitation_premature_cutoff.wav](../codes/chapters/ch11/audio/ch11_03_hesitation_premature_cutoff.wav) | 左 `[0.90–1.35 s]` 犹豫 $\to$ 右 **`1.20 s`** 抢话 | `-15.44` / `-18.96` | 短阈值 VAD 误切停顿，双耳 `[1.35–2.08 s]` 撞车 |
+| [ch11_04_hesitation_eot_hold.wav](../codes/chapters/ch11/audio/ch11_04_hesitation_eot_hold.wav) | 左 `2.30 s` 说完 $\to$ 右 **`2.50 s`** 应答 | `-15.44` / `-20.65` | 语义 EOT 守住 `WAIT` 零抢话 |
 | [rv_003_20.wav](../assets/audio/real_voice/rv_003_20.wav) / [rv_003_50.wav](../assets/audio/real_voice/rv_003_50.wav) | 真人自然语流（`20 s` / `50 s` 起，PDM 1.0） | 单声道实录 | 对照换气微停顿与句末降调，体会纯能量阈值的误切风险 |
 
 ---
@@ -382,15 +382,15 @@ $$\tau_{\mathrm{end}}(p_{\mathrm{eot}}) = \tau_{\min} + \big(\tau_{\max} - \tau_
 
 </details>
 
-**听觉对照（Group B 合成机理探针，共用增益 `1.0374`，`3.20 s` / `16 kHz`，左耳用户 / 右耳系统，请调低音量）**：
+**听觉对照（Group B 真实录音重叠与回声对照，母源为中文男/女声与说话人 C `zh_speaker_c_clean.wav`，共用增益 `0.920656`，`3.20 s` / `16 kHz`，左耳用户 / 右耳系统，请调低音量）**：
 
 | 试听链接 | 关键秒级听点 | `Ch0` / `Ch1`（dBFS） | 一句话听觉结论 |
 |---|---|---|---|
-| [ch11_05_backchannel_through_dual.wav](../codes/chapters/ch11/audio/ch11_05_backchannel_through_dual.wav) | 右 `[0.15–2.95 s]` 续说 + 左 **`[1.10–1.42 s]`** 附和 | `-27.88` / `-14.00` | 稳在 `DUAL` 穿越 `320 ms` 回馈零断流 |
-| [ch11_06_backchannel_false_halt.wav](../codes/chapters/ch11/audio/ch11_06_backchannel_false_halt.wav) | 左同款轻声 $\to$ 右 **`[1.18–2.15 s]`** 骤停 | `-27.88` / `-15.98` | 朴素 VAD 误停近 `1 s` 后尴尬重启 |
-| [ch11_07_true_bargein_yield.wav](../codes/chapters/ch11/audio/ch11_07_true_bargein_yield.wav) | 左 **`1.30 s`** 强插 $\to$ 右 **`1.45 s`** 收声、**`2.65 s`** 改答 | `-18.32` / `-16.63` | 仅用 `150 ms` 退让并切入新意图 |
-| [ch11_08_echo_self_interrupt_loop.wav](../codes/chapters/ch11/audio/ch11_08_echo_self_interrupt_loop.wav) | 右在 **`0.42 / 1.16 / 1.90 s`** 连环自断 | `-23.97` / `-16.74` | 无 AEC 时反复被自身房间回声掐断 |
-| [ch11_09_aec_clean_bargein.wav](../codes/chapters/ch11/audio/ch11_09_aec_clean_bargein.wav) | 回声压至 `-51.3 dBFS` $\to$ 左 **`1.65 s`** 插话、右 **`1.80 s`** 退让 | `-19.96` / `-15.29` | DTD-NLMS AEC 达 **`30.57 dB` ERLE**，除回声且保真打断 |
+| [ch11_05_backchannel_through_dual.wav](../codes/chapters/ch11/audio/ch11_05_backchannel_through_dual.wav) | 右 `[0.15–2.95 s]` 续说 + 左 **`[1.10–1.42 s]`** 附和 | `-26.99` / `-14.06` | 稳在 `DUAL` 穿越 `320 ms` 回馈零断流 |
+| [ch11_06_backchannel_false_halt.wav](../codes/chapters/ch11/audio/ch11_06_backchannel_false_halt.wav) | 左同款轻声 $\to$ 右 **`[1.18–2.15 s]`** 骤停 | `-26.99` / `-15.78` | 朴素 VAD 误停近 `1 s` 后尴尬重启 |
+| [ch11_07_true_bargein_yield.wav](../codes/chapters/ch11/audio/ch11_07_true_bargein_yield.wav) | 左 **`1.30 s`** 强插 $\to$ 右 **`1.45 s`** 收声、**`2.65 s`** 改答 | `-16.66` / `-15.66` | 仅用 `150 ms` 退让并切入新意图 |
+| [ch11_08_echo_self_interrupt_loop.wav](../codes/chapters/ch11/audio/ch11_08_echo_self_interrupt_loop.wav) | 右在 **`0.42 / 1.16 / 1.90 s`** 连环自断 | `-26.05` / `-16.82` | 无 AEC 时反复被自身房间回声掐断 |
+| [ch11_09_aec_clean_bargein.wav](../codes/chapters/ch11/audio/ch11_09_aec_clean_bargein.wav) | 纯回声段 `[0.45, 1.55] s` 残余压至 `-55.24 dBFS` $\to$ 左 **`1.65 s`** 插话、右 **`1.80 s`** 退让 | `-17.98` / `-15.20` | DTD-NLMS AEC 达 **`32.38 dB` ERLE**，除回声且保真打断 |
 
 ---
 
@@ -465,7 +465,7 @@ $$\Delta_{\mathrm{Moshi}} = \frac{1 + \Delta_a}{f_r} = \frac{1 + 1}{12.5\ \mathr
 - **论文实验版（Table 2）**：平滑接管率 `0.992`、平滑轮次延迟 **`70 ms`**、合成停顿抢话 `0.584`、打断后 GPT-4o `4.210`（延迟 `0.400 s`）。
 - **公开发布版 `personaplex-7b-v1`（Table 6）**：平滑接管率 `0.908`、平滑轮次延迟 **`170 ms`**、合成停顿抢话降至 `0.358`、打断退让 `0.950`、打断后 GPT-4o `4.290`（延迟 `0.240 s`）。因多项训练条件同时改变，不能将差异单一归因于真人数据。
 
-**听觉对照（PersonaPlex `440 Hz` 哨兵合成示意，`3.20 s`，共享增益 `1.0667`，请调低音量）**：[ch11_10_personaplex_440hz_prefill.wav](../codes/chapters/ch11/audio/ch11_10_personaplex_440hz_prefill.wav) 左耳 `[0.00–1.50 s]` 播放 `440 Hz` 纯音（`-12.58 dBFS`）、右耳依次播放音色提示与静默读角色（`-16.40 dBFS`），左耳 `[1.65–2.45 s]` 提问后右耳 `2.52 s` 接话（脚本预设 `70 ms` 间隔，仅演示机制，不测实机延迟）。
+**听觉对照（PersonaPlex `440 Hz` 纯音哨兵 + 真实中文男/女声对照，`3.20 s`，共享增益 `0.923913`，请调低音量）**：[ch11_10_personaplex_440hz_prefill.wav](../codes/chapters/ch11/audio/ch11_10_personaplex_440hz_prefill.wav) 左耳 `[0.00–1.50 s]` 播放 `440 Hz` 纯音（全轨 `-13.18 dBFS`）、右耳依次播放真实女声音色提示与静默读角色（全轨 `-16.73 dBFS`），左耳 `[1.65–2.45 s]` 真实男声提问后右耳 `2.52 s` 接话（脚本预设 `70 ms` 间隔，仅演示机制，不测实机延迟）。
 
 <a name="sec-9-3-3"></a>
 
@@ -830,7 +830,7 @@ $$P_{\mathrm{shift}}(t) = \sum_{s \in \mathcal{S}_{\mathrm{sys}>\mathrm{usr}}} p
 </details>
 
 <details>
-<summary>拓展练习：TRP 分布、自适应 EOT、重叠判别、架构算例与前沿理论（共 13 题：E09-01、E09-03、E09-06、E09-09 ～ E09-18）</summary>
+<summary>拓展练习（13 题）：TRP、EOT、重叠、架构与前沿（E09-01/03/06/09–18）</summary>
 
 <a id="e09-01"></a>
 

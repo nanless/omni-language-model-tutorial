@@ -550,7 +550,7 @@ def build_ch04_ctc_rnnt_grid() -> tuple[str, SvgCanvas]:
     def draw_lattice_base(px: float, py: float, pw: float, ph: float, accent: str) -> tuple[Callable[[int, int], tuple[float, float]], float, float]:
         c.rect(px, py, pw, ph, fill=PALETTE["panel"], stroke=PALETTE["line"], stroke_width=0.9, rx=5)
         gx0 = px + 44.0
-        gx1 = px + pw - 42.0
+        gx1 = px + pw - 54.0
         gy_bot = py + ph - 32.0
         gy_top = py + 24.0
         dx = (gx1 - gx0) / 4.0  # t=1..5 -> idx 0..4
@@ -659,7 +659,7 @@ def build_ch04_ctc_rnnt_grid() -> tuple[str, SvgCanvas]:
     c.text(ix3 + iw3 - 14, iy3 + 34, "↗ 仅 3 步直达终点（省去 4 步）", size=9.0, fill=SEMANTIC["green"]["dark"], weight=700, anchor="end")
 
     b3 = [
-        "双头解耦输出：联合网络并行预测词元概率与跳步时长 d。",
+        "双头解耦输出：联合网络并行预测 token 概率与跳步时长 d。",
         "斜向大步跳跃：吐字同时跳过 d 帧长元音/静音（如 d=2）。",
         "实测推理提速：Parakeet-TDT 解码步数大减，提速 2–5×。",
     ]
@@ -858,7 +858,7 @@ def build_ch07_attn_dilution() -> tuple[str, SvgCanvas]:
     title = "音频推理两大失真根因：<think> 长链声学注意力稀释 vs 平均池化时序盲区（Ch07）"
     subtitle = "左栏按式 (7-7) 量化长思维链如何把音频注意力从 97.6% 稀释至 1.08% 并对照 ATT 保底；右栏揭示平均池化为何把“前笑后骂”抹成中性"
     footer = (
-        "防失真工程启示：面对反讽或情绪转折音频，① 严禁盲目堆砌数百步纯文本 <think> 推理链（最佳甜点 L* ≈ 40 步并引入 ATT 声学重锚定保底）；"
+        "防失真工程启示：面对反讽或情绪转折音频，① 严禁盲目堆砌数百步纯文本 <think> 推理链（最佳甜点 L* ≈ 44 步并引入 ATT 声学重锚定保底）；"
         "② 禁止对整段情绪/事件特征做无序时间平均池化，须保留帧级时序与相对位置编码。"
     )
 
@@ -894,7 +894,7 @@ def build_ch07_attn_dilution() -> tuple[str, SvgCanvas]:
 
     # Sweet-spot shaded band s in [0, 60]
     c.rect(xs(0), cy_top, xs(60) - xs(0), cy_bot - cy_top, fill=SEMANTIC["green"]["tint"], stroke="none")
-    c.text(cx0 + 6, cy_bot - 14, "短链锚定 L*≈40", size=8.6, fill=SEMANTIC["green"]["dark"], weight=700, anchor="start")
+    c.multiline_text((xs(0) + xs(60)) / 2.0, cy_bot - 26, ["短链锚定", "L*≈44"], size=8.4, line_height=1.28, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
 
     # Grid lines
     for pv in [0, 25, 50, 75, 100]:
@@ -930,8 +930,11 @@ def build_ch07_attn_dilution() -> tuple[str, SvgCanvas]:
     svg_polyline(c, pts_att, stroke=SEMANTIC["green"]["fg"], stroke_width=2.3)
 
     # Key annotated dots on red curve
+    px1, py1 = xs(1), yp(a_aud(1, 0.004))
+    c.line(px1, py1, xs(60) + 2.8, py1 + 4.0, stroke=SEMANTIC["red"]["fg"], stroke_width=0.9)
+    c.circle(px1, py1, 4.0, fill=SEMANTIC["red"]["fg"], stroke="#FFFFFF", stroke_width=1.0)
+    c.text(xs(60) + 5.8, py1 + 4.0, "s=1: 97.6%", size=9.2, fill=SEMANTIC["red"]["dark"], weight=700, anchor="start", mono=True)
     for sv, lbl, dx_l, dy_l, anc in [
-        (1, "s=1: 97.6%", 12, 4, "start"),
         (60, "s=60: 34.6%", 12, -12, "start"),
         (500, "s=500: 1.08%", -6, -26, "end"),
     ]:
@@ -1141,7 +1144,7 @@ def build_ch08_scaled_rope_av() -> tuple[str, SvgCanvas]:
 
     # Formula pill at top right
     c.rect(px0, ty + 1, pw, 16, fill="none", stroke="none")
-    c.text(px0 + 4, ty + 6, "普通 RoPE 按序号 n 编码（1 s 处 v24 vs a12.5 错位失锁）  →  Scaled-RoPE 改按物理秒数 Φ(t)=t·θ_j（等价 θ_a = θ_v × 24/12.5 = 1.92 θ_v）", size=9.4, fill=PALETTE["ink_2"], weight=600)
+    c.text(px0 + 4, ty + 9, "普通 RoPE 按序号 n 编码（1 s 处 v24 vs a12.5 错位失锁）  →  Scaled-RoPE 改按物理秒数 Φ(t)=t·θ_j（等价 θ_a = θ_v × 24/12.5 = 1.92 θ_v）", size=9.4, fill=PALETTE["ink_2"], weight=600)
 
     # ---------------- Bottom Panel (b): ITU-R BT.1359 Asymmetric Sync Scale (-200..+150 ms) ----------------
     bot_y = y_cur + top_h + 16.0
@@ -1282,7 +1285,7 @@ def build_ch09_duplex_paradigms() -> tuple[str, SvgCanvas]:
     for tk in range(0, 1001, 100):
         xx = xt(tk)
         c.line(xx, tracks_y0 - 4, xx, tracks_y1 + 6, stroke=PALETTE["grid"], stroke_width=1.0)
-        c.text(xx, tracks_y1 + 18, f"{tk} ms", size=9.4, fill=PALETTE["ink_3"], anchor="middle", mono=True)
+        c.text(xx - 4 if tk == 1000 else xx, tracks_y1 + 18, f"{tk} ms", size=9.4, fill=PALETTE["ink_3"], anchor="middle", mono=True)
 
     # Row specs (strictly aligned with Ch09 Table 9-1)
     rows = [
@@ -1388,8 +1391,9 @@ def build_ch10_browser_aec_pitfalls() -> tuple[str, SvgCanvas]:
     title = "语音智能体生产双坑：浏览器 AEC / 蓝牙 HFP 降采样链路 与 多轮 O(K²) 成本滑窗削顶（Ch10）"
     subtitle = "上栏拆解 Chromium Bug 687574 回声自打断与蓝牙 8 kHz 窄带毁损擦音；下栏按 E10-14 精确重算 40 轮上下文复利面积与滑窗削顶"
     footer = (
-        "上线必查清单（Ch10 §10.3–10.4）：① 客户端严禁 AudioWorklet 直通 destination，必须经 WebRTC 原生音轨送入 AEC3 参考（误打断 53.2% → 0.0%）；"
-        "② 蓝牙 HFP 3.4 kHz 截断抹除 /s/ 与 /f/ 须做宽带协商或复核；③ 无缓存多轮 S2S 必开 contextWindowCompression，40 轮于 k=24 触发削顶（纯历史重算省 35.6% / 含系统提示全口径账单省 31.98%）。"
+        "上线必查清单（Ch10 §10.3–10.4）：① 客户端严禁 AudioWorklet 直通 destination，必须经 WebRTC 原生音轨送入 AEC3 参考（误打断 53.2% → 0.0%）；\n"
+        "② 蓝牙 HFP 3.4 kHz 截断抹除 /s/ 与 /f/ 须做宽带协商或复核；\n"
+        "③ 无缓存多轮 S2S 必开 contextWindowCompression，40 轮于 k=24 触发削顶（纯历史重算省 35.6% / 含系统提示全口径账单省 31.98%）。"
     )
 
     top_h = 224.0

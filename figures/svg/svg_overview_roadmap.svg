@@ -112,7 +112,7 @@
   <text x="602" y="335" font-size="11.4" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">第 11～13 章 · 数据与强化学习对齐</text>
   <text x="602" y="358.2" font-size="10.4" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="602" dy="0">野生音频清洗与防遗忘微调 · 离线偏</tspan><tspan x="602" dy="14.77">好与在线语音强化学习</tspan></text>
   <rect x="764.94" y="380.4" width="60.06" height="17.2" fill="#FCECEB" rx="4" stroke="#E9A9A4" stroke-width="1"/>
-  <text x="794.97" y="389" font-size="9.2" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">对齐闭环</text>
+  <text x="794.97" y="389" font-size="9.2" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">对齐优化</text>
   <rect x="877" y="130" width="241" height="80" fill="#FFFFFF" rx="6.5" stroke="#1F6F4A" stroke-width="1.4"/>
   <rect x="878" y="131" width="239" height="24" fill="#E7F4EE" rx="5.5"/>
   <line x1="878" y1="155" x2="1117" y2="155" stroke="#92CCB1" stroke-width="0.9"/>

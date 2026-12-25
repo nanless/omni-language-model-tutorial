@@ -46,7 +46,7 @@ Model mid-utterance silent-block duration $T_{\mathrm{block}} > 0$ as right-skew
 
 $$P\bigl(T_{\mathrm{block}} > T_{\mathrm{hang}}\bigr) = \frac{1}{2}\operatorname{erfc}\!\left(\frac{\ln T_{\mathrm{hang}} - \mu_{\ln}}{\sqrt{2}\,\sigma_{\ln}}\right) \tag{20-1}$$
 
-Raising hangover unconditionally to `2,000 ms` makes fluent dialogue sluggish. Instead, fuse streaming syntactic incompleteness on prefix $y_{1:t}$ with a stuttering event detector (SED) score to modulate hangover dynamically:
+Here $T_{\mathrm{block}} > 0$ denotes block duration, $T_{\mathrm{hang}} > 0$ denotes the fixed silence hangover threshold, and $(\mu_{\ln}, \sigma_{\ln})$ are the log-normal parameters. Raising hangover unconditionally to `2,000 ms` makes fluent dialogue sluggish. Instead, fuse streaming syntactic incompleteness on prefix $y_{1:t}$ with a stuttering event detector (SED) score to modulate hangover dynamically:
 
 $$T_{\mathrm{hang}}^{\mathrm{adapt}} = T_{\mathrm{base}} + \Delta T_{\mathrm{max}}\cdot \operatorname{clip}\!\Bigl(p_{\mathrm{cont}}(y_{1:t})\bigl(1 + \alpha_{\mathrm{sed}}\,s_{\mathrm{disf}}\bigr),\; 0,\; 1\Bigr) \tag{20-2}$$
 
@@ -116,7 +116,7 @@ Clinical audio models frequently latch onto **device-confounding shortcuts**: le
 
 $$\mathrm{AUC}(s;\, y) = \frac{1}{N_+ N_-}\sum_{i:\,y_i=1}\sum_{j:\,y_j=0}\Bigl(\mathbb{I}\bigl[s(\mathbf{x}_i) > s(\mathbf{x}_j)\bigr] + \frac{1}{2}\mathbb{I}\bigl[s(\mathbf{x}_i) = s(\mathbf{x}_j)\bigr]\Bigr) \tag{20-4}$$
 
-Quick 2-pos / 2-neg check: positive scores `[0.9, 0.5]` vs. negative `[0.7, 0.2]` form `4` pairs, with `3` ranked correctly and `(0.5, 0.7)` inverted, giving exact $\mathrm{AUC} = 3/4 = \mathbf{0.75}$. A pure device shortcut $s = d$ scores expected AUC $\rho_{\mathrm{conf}}$ (`0.90`) on a confounded split, drops to `0.50` on a balanced split, and inverts to $1 - \rho_{\mathrm{conf}} = 0.10$ at a hospital using reversed hardware. To erase device shifts without wiping out pathology, compute the **within-class** device difference first, then apply orthogonal projection:
+Here $N_+$ and $N_-$ denote positive and negative test sample counts, $s(\mathbf{x}_i)$ is the continuous classifier score for sample $i$, and $\mathbb{I}[\cdot]$ is the indicator function. Quick 2-pos / 2-neg check: positive scores `[0.9, 0.5]` vs. negative `[0.7, 0.2]` form `4` pairs, with `3` ranked correctly and `(0.5, 0.7)` inverted, giving exact $\mathrm{AUC} = 3/4 = \mathbf{0.75}$. A pure device shortcut $s = d$ scores expected AUC $\rho_{\mathrm{conf}}$ (`0.90`) on a confounded split, drops to `0.50` on a balanced split, and inverts to $1 - \rho_{\mathrm{conf}} = 0.10$ at a hospital using reversed hardware. To erase device shifts without wiping out pathology, compute the **within-class** device difference first, then apply orthogonal projection:
 
 $$\mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymbol{\mu}_{d=1,y=c} - \boldsymbol{\mu}_{d=0,y=c}\bigr), \qquad \hat{\mathbf{u}}_{\mathrm{dev}} = \frac{\mathbf{v}_{\mathrm{within}}}{\|\mathbf{v}_{\mathrm{within}}\|_2}, \qquad \tilde{\mathbf{x}} = \mathbf{P}_\perp \mathbf{x} \tag{20-5}$$
 
@@ -196,7 +196,7 @@ Between 2023 and 2025, neural speech interfaces crossed three historic milestone
 | **Array & Cortex** | Left ventral `6v` microarrays (`4×64=256` ch; `128` for sentences) | Left sensorimotor/temporal high-density `ECoG` (`253` ch, `3 mm` pitch) | Left precentral `6v / 4 / 55b` microarrays (`4×64=256` ch) |
 | **Cohort & Calibration** | `n=1` (ALS T12), `15` days, `10,850` sentences (~`16.8 h`) | `n=1` (stroke `18 yr`), `13` days (~`17.7 h`) | `n=1` (ALS), Day 1 `30 min` (`213` sent) → Day 2 `+1.4 h`; `248.3 h` over `32 wk` |
 | **Decoder & LM** | 5L GRU+CTC `39` phonemes → Kaldi `125k` `3-gram` | 1D-Conv+4L biGRU+CTC → KenLM `5-gram` + HuBERT vocoder | `80 ms` RNN phoneme decoder → open two-stage LM rescoring |
-| **Vocab & WER** | `50` words `9.1%`; `125k` online `23.8%` (offline `11.8%`; unadapted ~`30%`) | `50` phrases `4.92%`; `1,024` words median `25.5%`; `39,378` words `27.6%` | `50` words `0.44%→0%`; `125k` `9.8%→2.5%`; free conversation `3.7%` |
+| **Vocab & WER** | `50` words `9.1%`; `125k` online `23.8%` (offline `11.8%`; unadapted ~`30%`) | `50` phrases `4.92%`; `1,024` words median `25.5%` (synthesized transcription `54.4%`); `39,378` words `27.6%` | `50` words `0.44%→0%`; `125k` `9.8%→2.5%`; free conversation `3.7%` |
 | **Rate & Hop** | **`62 WPM`** (`3.4×` handwriting BCI); `20 ms` feature / `80 ms` step | **`78.3 WPM`** (`300–500 ms` pause); `120 ms` text, `5 ms` voice, `50 ms` avatar | **`31.6 WPM`** (residual `6.8 WPM`); `80 ms` step, 3 recalibrations in 29 days (~`7.5 min` each) |
 
 Note: Subdural ECoG trades single-neuron resolution for long-term stability (`96.8%` frozen classifier accuracy across a `61`-day hiatus), whereas intracortical microarrays provide the single-neuron SNR powering 2025's `10 ms` Wairagkar synthesis and Kunz inner-speech decoding.
@@ -218,6 +218,8 @@ Note: Subdural ECoG trades single-neuron resolution for long-term stability (`96
 Let incremental neural hop be $T_{\mathrm{inc}}$, stage compute times be $T_{\mathrm{enc}}, T_{\mathrm{dec}}, T_{\mathrm{voc}}$, playback buffer be $T_{\mathrm{buf}}$, and full utterance length be $D_{\mathrm{utt}}$. Streaming onset latency $L_{\mathrm{stream}}$, utterance-buffered latency $L_{\mathrm{utt}}$, and serial step RTF obey:
 
 $$L_{\mathrm{stream}} = T_{\mathrm{inc}} + T_{\mathrm{enc}} + T_{\mathrm{dec}} + T_{\mathrm{voc}} + T_{\mathrm{buf}}, \qquad L_{\mathrm{utt}} = D_{\mathrm{utt}} + T_{\mathrm{enc}} + T_{\mathrm{dec}} + T_{\mathrm{voc}} + T_{\mathrm{buf}} \tag{20-6}$$
+
+Here $L_{\mathrm{stream}}$ and $L_{\mathrm{utt}}$ (in `ms`) denote incremental streaming onset latency and full-utterance batch latency, $T_{\mathrm{inc}}$ is the neural increment hop, and $D_{\mathrm{utt}}$ is total utterance duration. To prevent unbounded streaming queue backlog over time, we must further verify the hop-normalized causal real-time factor:
 
 $$\mathrm{RTF}_{\mathrm{causal}} = \frac{T_{\mathrm{enc}} + T_{\mathrm{dec}} + T_{\mathrm{voc}}}{T_{\mathrm{inc}}} \tag{20-7}$$
 
@@ -245,7 +247,7 @@ Because different vocal-tract shapes can yield similar formants, forward matrix 
 
 $$\mathcal{L}_{\mathrm{AAI}}(\mathbf{U}) = \sum_{t=1}^{T}\big\|\mathbf{A}\mathbf{u}_t - \mathbf{y}_t\big\|_2^2 + \lambda_{\mathrm{kin}}\sum_{t=2}^{T-1}\big\|\mathbf{u}_{t+1} - 2\mathbf{u}_t + \mathbf{u}_{t-1}\big\|_2^2 = \big\|\mathbf{U}\mathbf{A}^\top - \mathbf{Y}\big\|_F^2 + \lambda_{\mathrm{kin}}\big\|\mathbf{D}_2\mathbf{U}\big\|_F^2 \tag{20-8}$$
 
-Differentiating with respect to $\mathbf{U}$ and writing symmetric PSD smoother $\mathbf{L} = \mathbf{D}_2^\top \mathbf{D}_2 \in \mathbb{R}^{T\times T}$ yields a continuous Sylvester equation:
+Here $\mathbf{U}\in\mathbb{R}^{T\times M}$ denotes the unknown articulatory trajectory, $\mathbf{Y}\in\mathbb{R}^{T\times D}$ denotes acoustic observations, $\mathbf{D}_2$ is the second-order difference (acceleration) operator, and $\lambda_{\mathrm{kin}} \ge 0$ is the smoothness weight. Differentiating with respect to $\mathbf{U}$ and writing symmetric PSD smoother $\mathbf{L} = \mathbf{D}_2^\top \mathbf{D}_2 \in \mathbb{R}^{T\times T}$ yields a continuous Sylvester equation:
 
 $$\begin{aligned}
 \frac{1}{2}\nabla_{\mathbf{U}}\mathcal{L}_{\mathrm{AAI}}(\mathbf{U})
@@ -390,7 +392,7 @@ Forming the Hilbert analytic signal $z_a[n] = x_{\mathrm{bp}}[n] + \mathrm{j}\ma
 
 **Three Questions to Read Figure 20-SVG3 (Left vs. Right Panels)**:
 
-- **(1) What do left panel `(a)`'s cross-section and CWRU kurtosis card show?** An SKF 6205 bearing with $N_b = 9$ balls excites `2–6.5 kHz` shocks every time a ball crosses the 6-o'clock outer-race spall (theoretical $\mathrm{BPFO} = 107.3\ \mathrm{Hz}$ at `1,796–1,797 RPM`); the bottom card contrasts real CWRU `97.mat` (healthy `Kurt = 2.79`) against `135.mat` (fault `Kurt = 6.73`, a `2.41×` jump).
+- **(1) What do left panel `(a)`'s cross-section and CWRU kurtosis card show?** An SKF 6205 bearing with $N_b = 9$ balls excites `2–6.5 kHz` shocks every time a ball crosses the 6-o'clock outer-race spall (theoretical $\mathrm{BPFO} = 107.3\ \mathrm{Hz}$ at `1,796 RPM`); the bottom card contrasts real CWRU `97.mat` (healthy `Kurt = 2.79`) against `135.mat` (fault `Kurt = 6.73`, a `2.41×` jump).
 - **(2) Why does right panel `(b)` follow "HF bandpass → Hilbert envelope → envelope FFT" instead of raw low-frequency FFT?** The `107.3 Hz` impact cadence rides on `2–6.5 kHz` structural resonance while shaft hum buries raw low frequencies; Step (1) isolates the `3.4 kHz` ringing bursts ($T \approx 9.28\ \mathrm{ms}$), and Step (2) extracts $|z(t)|$ to strip the carrier.
 - **(3) What diagnostic proof does Step (3) provide, and where is the controlled synthetic check?** Across `0–360 Hz`, red `135.mat` peaks at **`107.8 Hz`** (`0.5 Hz` from theory) with crisp `2× (215.6 Hz)` and `3× (323.4 Hz)` harmonics, while green dashed `97.mat` stays flat; for controllable damage-level verification in pure NumPy, run [`E20-10`](#e20-10).
 
@@ -402,7 +404,7 @@ Factories rarely gather fault recordings before breakdowns, so **DCASE Task 2** 
 
 $$d_M^2(\mathbf{z};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}) = (\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}})^\top \bigl(\boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I}\bigr)^{-1} (\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}}), \qquad e_{\mathrm{AE}}(\mathbf{z}) = \big\|(\mathbf{I} - \mathbf{V}_r\mathbf{V}_r^\top)(\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}})\big\|_2^2 \tag{20-13}$$
 
-Setting $\tilde{\boldsymbol{\Sigma}}_{\mathrm{src}} = \boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I}$, a load or speed change shifts target normal embeddings to $\mathbf{z}_{\mathrm{tgt}} = \boldsymbol{\mu}_{\mathrm{src}} + \boldsymbol{\delta}_{\mathrm{dom}} + \boldsymbol{\eta}$ ($\mathbb{E}[\boldsymbol{\eta}] = \mathbf{0}$), inflating expected Mahalanobis score cleanly as:
+Here $\boldsymbol{\mu}_{\mathrm{src}}$ and $\boldsymbol{\Sigma}_{\mathrm{src}}$ denote the source-domain normal embedding mean and covariance, $\varepsilon > 0$ is the covariance regularizer, and $\mathbf{V}_r\in\mathbb{R}^{D\times r}$ is the top-$r$ source PCA basis. Setting $\tilde{\boldsymbol{\Sigma}}_{\mathrm{src}} = \boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I}$, a load or speed change shifts target normal embeddings to $\mathbf{z}_{\mathrm{tgt}} = \boldsymbol{\mu}_{\mathrm{src}} + \boldsymbol{\delta}_{\mathrm{dom}} + \boldsymbol{\eta}$ ($\mathbb{E}[\boldsymbol{\eta}] = \mathbf{0}$), inflating expected Mahalanobis score cleanly as:
 
 $$\begin{aligned}
 \mathbb{E}\!\left[d_M^2(\mathbf{z}_{\mathrm{tgt}};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}})\right]
@@ -422,7 +424,7 @@ Because $\Delta_{\mathrm{shift}}$ weights low-variance axes by $1/(\lambda_j + \
 
 $$d_{\mathrm{adapt}}^2(\mathbf{z}) = \min\!\Bigl(d_M^2(\mathbf{z};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}),\;\; d_M^2(\mathbf{z};\,\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}, \boldsymbol{\Sigma}_{\mathrm{src}})\Bigr) \tag{20-15}$$
 
-Just `16` normal target clips restore Mahalanobis $\mathrm{pAUC}_{0.1}$ to **`0.9997`** (PCA-AE AUC `1.0000`) in `E20-11`. Extending to **DCASE 2026 Noise-Aware UASD** (`2606.01578`), dual near-field target + far-field reference microphones power **`NA-BEATs`** to **`70.24%`** harmonic mean, and `E20-11`'s dual-mic reference subtraction rescues single-mic $\mathrm{pAUC}_{0.1}$ from **`0.5432`** to **`0.9937`** (watch for target-fault bleed into the reference mic causing signal cancellation).
+Here $\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}$ denotes the few-shot target-domain normal embedding mean (sharing source covariance $\boldsymbol{\Sigma}_{\mathrm{src}}$). Just `16` normal target clips restore Mahalanobis $\mathrm{pAUC}_{0.1}$ to **`0.9997`** (PCA-AE AUC `1.0000`) in `E20-11`. Extending to **DCASE 2026 Noise-Aware UASD** (`2606.01578`), dual near-field target + far-field reference microphones power **`NA-BEATs`** to **`70.24%`** harmonic mean, and `E20-11`'s dual-mic reference subtraction rescues single-mic $\mathrm{pAUC}_{0.1}$ from **`0.5432`** to **`0.9937`** (watch for target-fault bleed into the reference mic causing signal cancellation).
 
 ![Figure 82b: DCASE 2025 Bearing Operating-Regime Domain Shift with 16-Shot Dual-Center Adaptation and DCASE 2026 Dual-Mic Noise Cancellation pAUC](../figures_en/fig82b_ch18_industrial_dcase_shift.png)
 
@@ -442,7 +444,7 @@ Just `16` normal target clips restore Mahalanobis $\mathrm{pAUC}_{0.1}$ to **`0.
 > | [`ind_machine_healthy_real.wav`](../assets/audio/real_voice/downloaded/ind_machine_healthy_real.wav) | **Authentic CWRU `97.mat`** (SKF 6205 healthy) | 0 HP / `1,796 RPM` steady hum: $\kappa_{\mathrm{raw}} = \mathbf{2.79}$ ($\kappa_{\mathrm{ex}} = -0.21$), raw RMS `0.07269 g` |
 > | [`ind_machine_fault_real.wav`](../assets/audio/real_voice/downloaded/ind_machine_fault_real.wav) | **Authentic CWRU `135.mat`** (outer-race fault) | `0.007 in` spall: $\kappa_{\mathrm{raw}} = \mathbf{6.73}$ ($\kappa_{\mathrm{ex}} = +3.73$), envelope peak **`107.8 Hz`** hits `BPFO = 107.3 Hz` |
 > | [`ch19_birdsong_fm_chirp.wav`](../codes/chapters/ch19/audio/ch19_birdsong_fm_chirp.wav) / [`ch19_birdsong_aliased_8k.wav`](../codes/chapters/ch19/audio/ch19_birdsong_aliased_8k.wav) | Derived from `bio_birdsong_real.wav` (shared gain `1.0000`) | Original `4 kHz+` energy **`90.01%`** (`-18.27 dBFS`); un-filtered `8 kHz` drops `4 kHz+` to **`0.0%`** (`-18.32 dBFS`), folding chirps down into phantom low tones |
-> | [`ch19_bearing_healthy.wav`](../codes/chapters/ch19/audio/ch19_bearing_healthy.wav) / [`ch19_bearing_fault_bpfo.wav`](../codes/chapters/ch19/audio/ch19_bearing_fault_bpfo.wav) | Derived from CWRU `97.mat` / `135.mat` (shared gain `1.0366`) | Healthy BPFO `1×` SNR `8.03 dB`, $\kappa_{\mathrm{ex}} = -0.20$ (`-15.14 dBFS`); fault adds `107.3 Hz` metal impacts jumping SNR to **`51.97 dB`**, $\kappa_{\mathrm{ex}} = +3.70$ (`-15.26 dBFS`) |
+> | [`ch19_bearing_healthy.wav`](../codes/chapters/ch19/audio/ch19_bearing_healthy.wav) / [`ch19_bearing_fault_bpfo.wav`](../codes/chapters/ch19/audio/ch19_bearing_fault_bpfo.wav) | Derived from CWRU `97.mat` / `135.mat` (shared gain `1.0366`) | Healthy BPFO `1×` SNR `8.03 dB`, $\kappa_{\mathrm{ex}} = -0.20$ (`-15.14 dBFS`); fault derives directly from authentic CWRU outer-race spall vibration with intrinsic `107.3 Hz` metallic impacts, jumping SNR to **`51.97 dB`**, $\kappa_{\mathrm{ex}} = +3.70$ (`-15.26 dBFS`) |
 
 <a name="sec-20-3-5"></a>
 

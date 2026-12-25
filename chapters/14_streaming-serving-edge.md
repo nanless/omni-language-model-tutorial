@@ -119,11 +119,11 @@ $$
 
 > **30 秒代入验算与双账本对照（`E14-02`）**：单卡 80 GiB H100（$\eta_{\mathrm{bw}}=0.75$，有效带宽 $2512.5\ \mathrm{GB/s}$），32 层 8 KV 头 $d_k=128$ 主干（FP16 单 token KV `128.0 KiB`，FP8 `64.0 KiB`），核算 10 分钟音频会话（12.5 Hz 单工纯音频为 `7,500` 步，下表取 `8K = 8,192` 含系统提示与文本开销，对应 `1.00 GiB`；50 Hz 双轨取 `60K = 60,000` 步）：
 
-| 部署方案（10 分钟会话，单卡 H100 80 GiB） | 活跃权重 $W_{\mathrm{bytes}}$ | 单帧带宽预算 | 单路 KV | 带宽上限 $C_{\max}^{\mathrm{BW}}$ | 80 GiB 容量估算 $C_{\max}^{\mathrm{VRAM}}$ | 实际受限因素 $\min$ |
-|---|---|---|---|---:|---:|---|
-| **7.6B 稠密 FP16 · 12.5 Hz**（8K） | `14.2 GiB`（`15.2 GB`） | `201.0 GB` | `1.00 GiB` | **173 路** | **~61 路** | 先撞 **VRAM 容量墙** |
-| **3.3B 激活 MoE FP8 · 12.5 Hz**（8K） | `3.07 GiB`（`3.3 GB`）活跃 | `201.0 GB` | `0.50 GiB` | **368 路** | **~96 路** | 先撞 **VRAM 容量墙** |
-| **7.6B 稠密 FP16 · 50 Hz 双轨**（60K） | `14.2 GiB`（`15.2 GB`） | `50.25 GB` | `7.32 GiB` | **4 路** | **~8 路** | 先撞 **HBM 带宽墙** |
+| 部署方案（10 分钟会话，单卡 H100 80 GiB） | 活跃权重 $W_{\mathrm{bytes}}$ / 单帧预算 | 单路 KV | 带宽上限 $C_{\max}^{\mathrm{BW}}$ | 80 GiB 容量估算 $C_{\max}^{\mathrm{VRAM}}$ | 实际受限因素 $\min$ |
+|---|---|---|---:|---:|---|
+| **7.6B 稠密 FP16 · 12.5 Hz**（8K） | `14.2 GiB`（`15.2 GB`）/ `201.0 GB` | `1.00 GiB` | **173 路** | **~61 路** | 先撞 **VRAM 容量墙** |
+| **3.3B 激活 MoE FP8 · 12.5 Hz**（8K） | `3.07 GiB`（`3.3 GB`）活跃 / `201.0 GB` | `0.50 GiB` | **368 路** | **~96 路** | 先撞 **VRAM 容量墙** |
+| **7.6B 稠密 FP16 · 50 Hz 双轨**（60K） | `14.2 GiB`（`15.2 GB`）/ `50.25 GB` | `7.32 GiB` | **4 路** | **~8 路** | 先撞 **HBM 带宽墙** |
 
 表中第 2 行 MoE 单路仅需 `1.527 ms`（7.6B 稠密为 `6.477 ms`），纯带宽上限高达 `368` 路；但 30B FP8 全部专家常驻显存占 `27.9 GiB`，扣去 4 GiB 余量后容量上限仅 $\lfloor(80-27.9-4)/0.50\rfloor = \mathbf{96}$ 路，会先撞显存容量墙。
 
@@ -190,7 +190,7 @@ $$
 
 ![图 14-SVG 流式分块延迟雪球与 BigVGAN Snake 量化放大悬崖](../figures/svg/svg_ch14_chunk_snake_cliff.svg)
 
-**三问读懂图 14-SVG**：① **上栏 `(a)` 为何仅超载 5% 就触发断音？** 在 `D_hop = 80 ms` 下，恒定超载 `RTF = 1.05` 每块耗时 `84 ms`、欠 `+4 ms`（前 4 块排程累积 `+4/+8/+12/+16 ms`），至第 `k = 20` 块（`1.6 s`）积压达 `+80 ms` 击穿单块时限；反观 `RTF = 0.70` 每块 `56 ms`、余 `24 ms` 稳态零积压。该图与 `E14-04`（平均 `RTF = 0.9125` 突发尖峰）构成持续超载与瞬时抖动两种互补视角；② **下栏 `(b)` 预告了哪座量化悬崖？** BigVGAN `Snake(x)` 频率参数 `a` 即式 `14-13` 的 $\alpha$，放大 INT4 相偏杂散；右侧三子系统红线卡片标出组 A 试听 `SI-SDR 38.6→10.1 dB` 与 `T-Mimi` 50k 步 `PESQ −0.67`，明示声码器须守住 FP16 红线；③ **上下两栏合定哪两条底线？** 时间轴留足 `RTF ≤ 0.70` 裕度，波形轴守住声码器精度。
+**三问读懂图 14-SVG**：① **上栏 `(a)` 为何仅超载 5% 就触发断音？** 在 `D_hop = 80 ms` 下，恒定超载 `RTF = 1.05` 每块耗时 `84 ms`、欠 `+4 ms`（前 4 块排程累积 `+4/+8/+12/+16 ms`），至第 `k = 20` 块（`1.6 s`）积压达 `+80 ms` 击穿单块时限；反观 `RTF = 0.70` 每块 `56 ms`、余 `24 ms` 稳态零积压。该图与 `E14-04`（平均 `RTF = 0.9125` 突发尖峰）构成持续超载与瞬时抖动两种互补视角；② **下栏 `(b)` 预告了哪座量化悬崖？** BigVGAN `Snake(x)` 频率参数 `a` 即式 `14-13` 的 $\alpha$，放大 INT4 相偏杂散；右侧三子系统红线卡片对应组 A 真实女声试听 `SI-SDR 34.7→7.4 dB`（区别于 `E14-10` 玩具核 `41.54→12.45 dB`）与 `T-Mimi` 50k 步 `PESQ −0.67`，明示声码器须守住 FP16 红线；③ **上下两栏合定哪两条底线？** 时间轴留足 `RTF ≤ 0.70` 裕度，波形轴守住声码器精度。
 
 #### 核心式 5：编解码器投机解码期望步数与有效加速比（`E14-04`）
 
@@ -412,11 +412,11 @@ Geng 等人在 *Text Scores Do Not Establish Performance on Lexically Non-Diagno
 
 `E14-09` 在 8 dB SNR 含噪擦音上复现了这一落差：`W4A8` 激活 SQNR **`26.71 dB`**、重建 SI-SDR **`26.57 dB`**、擦音误差 **`-18.84 dB`**；切至 `W4A4` 后三项分别崩至 **`8.59 dB`**、**`9.89 dB`** 与 **`-2.06 dB`**（恶化 `+16.78 dB`）。
 
-> **现场试听对照（组 B · 编码器 `W4A8` vs. `W4A4`，16 kHz，共享增益 `0.9892`，试听前请调低音量）**
+> **现场试听对照（组 B · 编码器 `W4A8` vs. `W4A4`，16 kHz / 2.56 s，基于真实普通话女声母源 `zh_female_clean.wav` 8 dB SNR 含噪衍生，共享增益 `1.0008`，试听前请调低音量）**
 >
-> - **安全档 `W4A8`**：[ch13_encoder_w4a8_fricative_clean.wav](../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav)（SI-SDR `24.03 dB`，擦音误差 `-15.94 dB`）
-> - **崩塌档 `W4A4`**：[ch13_encoder_w4a4_fricative_degraded.wav](../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav)（SI-SDR `8.86 dB`，擦音误差 `-1.01 dB`）
-> - **精确听点**：紧盯 `0.08–0.18 s`、`1.08–1.18 s` 与 `2.10–2.20 s` 三处高频 `/s/` 擦音起音，`W4A8` 齿音锐利，切 `W4A4` 后糊成粗糙沙噪。工程结论：音频编码器首选 FP16/BF16、FP8 或动态 INT8（QAT 下可用 `W4A8`），避开 `W4A4`。
+> - **安全档 `W4A8`**：[ch13_encoder_w4a8_fricative_clean.wav](../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav)（SI-SDR `23.22 dB`，擦音误差 `-16.49 dB`）
+> - **崩塌档 `W4A4`**：[ch13_encoder_w4a4_fricative_degraded.wav](../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav)（SI-SDR `7.12 dB`，擦音误差 `-0.99 dB`）
+> - **精确听点**：紧盯真实普通话语音中的 4–7 kHz 清齿擦音起音与字尾气息，`W4A8` 齿音清晰锐利，切 `W4A4` 后高频擦音明显糊成粗糙量化沙噪。工程结论：音频编码器首选 FP16/BF16、FP8 或动态 INT8（QAT 下可用 `W4A8`），避开 `W4A4`。
 
 <a name="sec-14-3-4"></a>
 
@@ -435,7 +435,7 @@ $$
 | $1+\sin(2\alpha x)$ | 一阶增益 | 局部线性斜率，峰值达 `2×` 放大 | 无量纲，取值 $[0, 2]$ |
 | $2\alpha\cos(2\alpha x)$ | 二阶曲率 | 随 $\alpha$ 线性暴增的非线性弯曲度，决定二倍频杂散强度 | 实数，泰勒二次残项幅值正比于 $\alpha\,\delta x^2$ |
 
-> **30 秒代入验算与退化极限（`E14-10`）**：当 $\alpha = 5.0$、4-bit 仅引入 $\delta x = 0.05$ 偏移时，括号内相位角偏移 $2\alpha\delta x = 0.50\ \mathrm{rad} \approx 28.6^\circ$，经 $\sin(2\alpha x)$ 与二次项 $\alpha\delta x^2$ 激发出强烈高频二倍频金属蜂鸣。在 `E14-10` 玩具声码器上，内层 INT8 + 尾层 FP32 保持 SI-SDR **`41.54 dB`**（高频杂散 `-23.19 dB`），全 INT8 降至 `37.33 dB`，全 INT4 断崖崩至 **`12.45 dB`**、高频杂散飙至 **`+6.37 dB`**（恶化 `+29.56 dB`）。直观曲线见**图 14-SVG 下栏 `(b)`**，图中 `Snake(x)` 频率参数 `a` 即本式 $\alpha$；右侧三子系统异构红线卡片并列标出组 A 试听 `SI-SDR 38.6→10.1 dB` 与 `T-Mimi` 50k 步 `PESQ −0.67`，明示声码器须守住 FP16 红线。**退化极限**：当 $\alpha \to 0^+$ 时，$\frac{1}{\alpha}\sin^2(\alpha x) \approx \alpha x^2 \to 0$，函数退化为恒等映射，相位放大消失。
+> **30 秒代入验算与退化极限（`E14-10`）**：当 $\alpha = 5.0$、4-bit 仅引入 $\delta x = 0.05$ 偏移时，括号内相位角偏移 $2\alpha\delta x = 0.50\ \mathrm{rad} \approx 28.6^\circ$，经 $\sin(2\alpha x)$ 与二次项 $\alpha\delta x^2$ 激发出强烈高频二倍频金属蜂鸣。在 `E14-10` 玩具声码器上，内层 INT8 + 尾层 FP32 保持 SI-SDR **`41.54 dB`**（高频杂散 `-23.19 dB`），全 INT8 降至 `37.33 dB`，全 INT4 断崖崩至 **`12.45 dB`**、高频杂散飙至 **`+6.37 dB`**（恶化 `+29.56 dB`）。直观曲线见**图 14-SVG 下栏 `(b)`**，图中 `Snake(x)` 频率参数 `a` 即本式 $\alpha$；右侧三子系统异构红线卡片对应组 A 真实女声试听 `SI-SDR 34.7→7.4 dB`（区分 `E14-10` 玩具核 `41.54→12.45 dB`）与 `T-Mimi` 50k 步 `PESQ −0.67`，明示声码器须守住 FP16 红线。**退化极限**：当 $\alpha \to 0^+$ 时，$\frac{1}{\alpha}\sin^2(\alpha x) \approx \alpha x^2 \to 0$，函数退化为恒等映射，相位放大消失。
 
 Meta 的 **`T-Mimi`**（`arXiv:2601.20094`，12 层因果 Transformer $T_{1\text{–}12}$ + 线性波形头 $L$）以严格分层 QAT 证实了上述规律（完整训练 §4.2.2 与 50k 步表 2 口径隔离见 [`docs/source-authority.md`](../docs/source-authority.md)）：
 
@@ -448,11 +448,11 @@ Meta 的 **`T-Mimi`**（`arXiv:2601.20094`，12 层因果 Transformer $T_{1\text
 
 同方向上，**`BitTTS`**（`arXiv:2506.03515`）用 1.58-bit 三值 QAT 将 JETS 从十进制 `25.66 MB` 压至 `4.39 MB`（MOS 从 `3.75` 降至 `3.09`，仍远胜缩通道 32-bit 小模型的 `1.20`）。
 
-> **现场试听对照（组 A · 声码器精度悬崖，16 kHz / 2.56 s，共享增益 `1.0482`，试听前请调低音量）**
+> **现场试听对照（组 A · 声码器精度悬崖，16 kHz / 2.56 s，基于真实英文女声母源 `en_female_clean.wav` 衍生，共享增益 `1.1357`，试听前请调低音量）**
 >
 > - **FP32 干净参考**：[ch13_ref_fp32_speech.wav](../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav)
-> - **混合精度（内 INT8 + 尾 FP32）**：[ch13_vocoder_mixed_int8_fp32tail.wav](../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav)（SI-SDR `38.63 dB`，杂散 `-10.66 dB`）
-> - **全 INT4 声码器反例**：[ch13_vocoder_full_int4_buzz.wav](../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav)（SI-SDR `10.10 dB`，金属蜂鸣 `+17.87 dB`；盯住 `2.12–2.48 s` 纯元音 `/o/` 里的持续嗡鸣）
+> - **混合精度（内 INT8 + 尾 FP32）**：[ch13_vocoder_mixed_int8_fp32tail.wav](../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav)（SI-SDR `34.72 dB`，杂散 `-21.28 dB`）
+> - **全 INT4 声码器反例**：[ch13_vocoder_full_int4_buzz.wav](../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav)（SI-SDR `7.43 dB`，金属蜂鸣 `+5.10 dB`；元音持续段叠加明显高频金属嗡鸣与毛刺）
 
 ![图61 三子系统异构量化消融：LLM 词义盲点、音频编码器 W4A8/W4A4 与 T-Mimi 逐层混合精度对照](../figures/fig61_ch12_hetero_quant_tmimi.png)
 
@@ -462,7 +462,7 @@ Meta 的 **`T-Mimi`**（`arXiv:2601.20094`，12 层因果 Transformer $T_{1\text
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
       微模拟器：Lab 6 三子系统异构量化声码器试听与显存并发计算器
-      <span class="sim-embed-sub">在面板 A 切换 LLM、编码器与声码器精度，核验 9.699 GiB 显存账本与并发估算，并试听全 INT4 声码器金属蜂鸣反例（50k 步 PESQ 2.99 vs 2.32）</span>
+      <span class="sim-embed-sub">在面板 A 切换 7B 稠密 / 30B-A3B MoE 与三子系统精度（含 1.6-bit 三值）及 KittenTTS 2 / TensorRT-Edge-LLM / SGLang-Omni v0.3.0 / NeuroPilot 端云预设，实时核验 H100 单卡显存与并发上限、拖动重尾峰度 κ 显微镜，并试听全 INT4 声码器金属蜂鸣反例（50k 步 PESQ 2.99 vs 2.32）</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">点击展开交互微模拟器</button>
@@ -488,7 +488,7 @@ Meta 的 **`T-Mimi`**（`arXiv:2601.20094`，12 层因果 Transformer $T_{1\text
 
 标准流匹配学的是瞬时切向速度 $\mathbf{v}_\theta(\mathbf{z}_\tau, \tau)$。在弯曲速度场上强行砍成 2 步 Euler 积分，就像蒙眼沿切线冲出盘山弯道——在 `E14-12` 螺旋流玩具例（$\omega=2.4, \lambda=1.6$）中，2 步 Euler 单步放大因子达 `1.217 > 1`，末端误差高达 **`2.99541`**（16 步中点法为 `0.007787`），而直接学习“从 $\tau_{\mathrm{src}}$ 直抵 $\tau_{\mathrm{dst}}$ 的平均弦速度或流映射”（Consistency、Shortcut、MeanFlow、LSD）可将误差压至机器零并免去 CFG 双倍前向。
 
-> **现场试听对照（组 C · 少步 ODE 蒸馏，16 kHz，共享增益 `0.5254`，试听前请调低音量）**：16 步中点参考 [ch13_ode_16step_reference.wav](../codes/chapters/ch13/audio/ch13_ode_16step_reference.wav)｜朴素 2 步 Euler 崩塌反例 [ch13_ode_2step_naive_euler_collapse.wav](../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav)（SI-SDR `-2.74 dB`，严重发闷走音）｜2 步 MeanFlow 蒸馏 [ch13_ode_2step_meanflow_clean.wav](../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav)（SI-SDR `43.26 dB`，步数砍 `8×`）。
+> **现场试听对照（组 C · 少步 ODE 蒸馏，16 kHz / 2.56 s，基于真实英文女声母源 `en_female_clean.wav` 衍生，共享增益 `1.1806`，试听前请调低音量）**：16 步中点参考 [ch13_ode_16step_reference.wav](../codes/chapters/ch13/audio/ch13_ode_16step_reference.wav)｜朴素 2 步 Euler 崩塌反例 [ch13_ode_2step_naive_euler_collapse.wav](../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav)（SI-SDR `-19.68 dB`，潜空间均 L2 误差 `4.3203`，轨迹过冲致频谱坍塌发闷）｜2 步 MeanFlow 蒸馏 [ch13_ode_2step_meanflow_clean.wav](../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav)（SI-SDR `18.88 dB`，潜空间 L2 误差 `0.0`，步数砍 `8×` 清晰还原）。
 
 ![图62 少步流匹配蒸馏在 1–32 NFE 下的质量保持曲线与流式实时率 RTF / RTFx 加速对照](../figures/fig62_ch12_fewstep_distill_nfe.png)
 
@@ -653,7 +653,7 @@ $$
 - **手机原生多模态标杆**：**Gemma 3n**（E2B/E4B）借每层嵌入卸载（PLE）把活跃内存压至 `1.5–3.0 GiB`（`E14-18` 实算 E4B 为 `2.726 GiB`）；全面 **Apache-2.0** 的 **Gemma 4**（`arXiv:2607.02770`）须留意模态边界——仅 `E2B`、`E4B` 与 `12B Unified` 支持原生音频，`26B-A4B / 31B` 为纯图文模型。
 - **超轻量端侧语音标杆**：**`KittenTTS 2`** 以 `1.6-bit` 三值量化将 1.7B TTS 压至整包仅 **`~492 MB`（十进制，`~469 MiB`）**（16 语 115 音色）；**`Gradium Phonon`**（`2026-12-15`）将 `4.5M/6.8M/13M` 声学模型配 `2.7M` 编解码器扩至 15 语，总下载体积低至 **`11.5 MB`（十进制，`~11.0 MiB`）**；另有 **Kokoro-82M**（Apache-2.0，WebGPU 直跑）、**Kyutai Pocket-TTS**（100M，M4 双核 CPU `6×` 实时、`~200 ms` TTFA）、**Moonshine Tiny**（27M，TTFT `~50 ms`）与 **SenseVoice-Small**（234M）。
 
-> **端侧四层商业许可雷区速查（完整 `L01–L25` 审计见[第 15 章 §15.5](15_evaluation-benchmarks-selection.md#sec-15-5)与 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）**：`Higgs Audio v2/v3`（`L16`）权重含非商/年活限制；`KittenTTS 2`（Stellon Labs Community License，`< 1M USD` 年营收）与 `Supertonic-3`（Open RAIL-M）代码开源但权重受限（`L22`）；`Kyutai Pocket-TTS` 为门控 `CC-BY-4.0`（商用洁净，需署名）；`Liquid AI LFM2/3-Audio`（`L15`）与 `Stable Audio Open Small`（`L17`）免费商用上限分别为 `10M USD` 与 `1M USD` 年营收。商用零风险基线优先选 `Gemma 4` 音频子集、`Kokoro-82M`、`NeuTTS Air` 与 `sherpa-onnx` 配 Apache-2.0/MIT 权重。
+> **端侧四层商业许可雷区速查（完整 `L01–L29` 审计见[第 15 章 §15.5](15_evaluation-benchmarks-selection.md#sec-15-5)、[`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 与 [`2026-12.json`](../reports/snapshots/2026-12.json)）**：`Higgs Audio v2/v3`（`L16`）权重含非商/年活限制；`KittenTTS 2`（Stellon Labs Community License，`< 1M USD` 年营收）与 `Supertonic-3`（Open RAIL-M）代码开源但权重受限（`L22`）；`Kyutai Pocket-TTS` 为门控 `CC-BY-4.0`（商用洁净，需署名）；`Liquid AI LFM2/3-Audio`（`L15`）与 `Stable Audio Open Small`（`L17`）免费商用上限分别为 `10M USD` 与 `1M USD` 年营收。商用零风险基线优先选 `Gemma 4` 音频子集、`Kokoro-82M`、`NeuTTS Air` 与 `sherpa-onnx` 配 Apache-2.0/MIT 权重。
 
 <a name="sec-14-5-3"></a>
 
@@ -706,18 +706,18 @@ $$
 
 ### 14.6.2 8 段确定性零 GPU 试听音频总清单（同组共享增益校验）
 
-以下 8 段 16 kHz 单声道 WAV（各 2.56 s）由 [`generate_ch13_audio.py`](../codes/chapters/ch13/examples/generate_ch13_audio.py) 确定性合成，同组严格共用导出增益并锁存校验和于 [`MANIFEST.json`](../codes/chapters/ch13/audio/MANIFEST.json)。试听前请调低音量：
+以下 8 段 16 kHz 单声道 WAV（各 2.56 s）由 [`generate_ch13_audio.py`](../codes/chapters/ch13/examples/generate_ch13_audio.py) 基于真实人声母源（组 A/C：`en_female_clean.wav`；组 B：`zh_female_clean.wav`）确定性加工导出，同组严格共用导出增益并锁存校验和于 [`MANIFEST.json`](../codes/chapters/ch13/audio/MANIFEST.json)。试听前请调低音量：
 
 | 实验组与对应章节 | 试听音频链接（16 kHz / 2.56 s） | 有效 / 峰值（dBFS） | 核心指标与听感 |
 |---|---|---|---|
-| **组 A · §14.3.4**（增益 `1.0482`） | [ch13_ref_fp32_speech.wav](../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav) | `-14.836` / `-2.445` | FP32 干净基线，谐波与 4.3–5.7 kHz 擦音清脆 |
-| **组 A · §14.3.4**（增益 `1.0482`） | [ch13_vocoder_mixed_int8_fp32tail.wav](../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav) | `-14.824` / `-2.414` | 内层 INT8 + 尾层 FP32，SI-SDR `38.63 dB` |
-| **组 A · §14.3.4**（增益 `1.0482`） | [ch13_vocoder_full_int4_buzz.wav](../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav) | `-14.534` / `-1.412` | 全 INT4 声码器：SI-SDR `10.10 dB`，金属蜂鸣 `+17.87 dB` |
-| **组 B · §14.3.3**（增益 `0.9892`） | [ch13_encoder_w4a8_fricative_clean.wav](../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav) | `-15.586` / `-1.625` | 编码器 `W4A8`（8 dB SNR）：SI-SDR `24.03 dB`，擦音清晰 |
-| **组 B · §14.3.3**（增益 `0.9892`） | [ch13_encoder_w4a4_fricative_degraded.wav](../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav) | `-15.809` / `-1.412` | 编码器 `W4A4`：SI-SDR `8.86 dB`，高频擦音糊成沙噪 |
-| **组 C · §14.4.1**（增益 `0.5254`） | [ch13_ode_16step_reference.wav](../codes/chapters/ch13/audio/ch13_ode_16step_reference.wav) | `-15.437` / `-4.804` | 16 步中点 ODE 参考，5 音节共振峰清晰 |
-| **组 C · §14.4.1**（增益 `0.5254`） | [ch13_ode_2step_naive_euler_collapse.wav](../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav) | `-11.355` / `-1.412` | 朴素 2 步 Euler：SI-SDR `-2.74 dB`，发闷走音 |
-| **组 C · §14.4.1**（增益 `0.5254`） | [ch13_ode_2step_meanflow_clean.wav](../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav) | `-15.424` / `-4.829` | 2 步 MeanFlow：SI-SDR `43.26 dB`，8× 减步纯净还原 |
+| **组 A · §14.3.4**（增益 `1.1357`） | [ch13_ref_fp32_speech.wav](../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav) | `-17.713` / `-1.748` | FP32 真实英文女声基线（`en_female_clean.wav`），谐波与齿擦音自然清晰 |
+| **组 A · §14.3.4**（增益 `1.1357`） | [ch13_vocoder_mixed_int8_fp32tail.wav](../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav) | `-17.707` / `-1.711` | 内层 INT8 + 尾层 FP32，SI-SDR `34.72 dB`，杂散 `-21.28 dB` |
+| **组 A · §14.3.4**（增益 `1.1357`） | [ch13_vocoder_full_int4_buzz.wav](../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav) | `-17.685` / `-1.412` | 全 INT4 声码器：SI-SDR `7.43 dB`，高频金属蜂鸣 `+5.10 dB` |
+| **组 B · §14.3.3**（增益 `1.0008`） | [ch13_encoder_w4a8_fricative_clean.wav](../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav) | `-18.123` / `-1.495` | 编码器 `W4A8`（`zh_female_clean.wav` 8 dB SNR）：SI-SDR `23.22 dB`，擦音误差 `-16.49 dB` |
+| **组 B · §14.3.3**（增益 `1.0008`） | [ch13_encoder_w4a4_fricative_degraded.wav](../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav) | `-18.635` / `-1.412` | 编码器 `W4A4`：SI-SDR `7.12 dB`，擦音误差 `-0.99 dB`，高频齿音糊成沙噪 |
+| **组 C · §14.4.1**（增益 `1.1806`） | [ch13_ode_16step_reference.wav](../codes/chapters/ch13/audio/ch13_ode_16step_reference.wav) | `-16.442` / `-2.422` | 16 步中点 ODE 真实人声参考（`en_female_clean.wav`） |
+| **组 C · §14.4.1**（增益 `1.1806`） | [ch13_ode_2step_naive_euler_collapse.wav](../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav) | `-30.189` / `-10.823` | 朴素 2 步 Euler：SI-SDR `-19.68 dB`（潜空间 L2 错 `4.3203`），过冲发闷崩塌 |
+| **组 C · §14.4.1**（增益 `1.1806`） | [ch13_ode_2step_meanflow_clean.wav](../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav) | `-15.632` / `-1.412` | 2 步 MeanFlow：SI-SDR `18.88 dB`（潜空间 L2 错 `0.0`），8× 减步清晰还原 |
 
 <a name="sec-14-6-3"></a>
 
@@ -811,7 +811,9 @@ H100 SXM 的 HBM3 带宽为 $3.35\ \mathrm{TB/s}$，FP16 与 FP8 稠密峰值算
 </details>
 
 <details>
-<summary>拓展练习：带宽并发、显存总账、空间切分、异构量化、蒸馏剪枝与滑窗平移（共 13 题：E14-02、E14-03、E14-05 至 E14-09、E14-11、E14-13 至 E14-17）</summary>
+<summary>拓展练习：带宽并发、显存总账、量化蒸馏与滑窗平移（共 13 题）</summary>
+
+> 收录题号：`E14-02`、`E14-03`、`E14-05` 至 `E14-09`、`E14-11`、`E14-13` 至 `E14-17`。
 
 <a id="e14-02"></a>
 

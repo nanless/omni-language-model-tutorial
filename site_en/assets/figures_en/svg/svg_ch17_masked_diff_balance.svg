@@ -60,7 +60,7 @@
   <text x="54" y="282" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">ELBO weight 1/τ_mask</text>
   <rect x="170" y="272" width="284" height="20" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9" />
   <rect x="170" y="272" width="236.67" height="20" fill="#E6F4F5" rx="4" stroke="#0F6A73" stroke-width="1.2" />
-  <text x="414.67" y="282" font-size="9.6" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">× 4.0000</text>
+  <text x="398.67" y="282" font-size="9.6" fill="#0A4C53" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">× 4.0000</text>
   <text x="54" y="315" font-size="9.8" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Weighted ELBO</text>
   <rect x="170" y="304" width="284" height="22" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9" />
   <rect x="170" y="304" width="246.07" height="22" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1.5" />
@@ -117,7 +117,7 @@
   <text x="48" y="547" font-size="10.4" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Masked Diffusion τ_mask</text>
   <rect x="262" y="537" width="822" height="18" fill="#F2F9FA" rx="9" stroke="#8BC5CB" stroke-width="1.1" />
   <rect x="262" y="533" width="166" height="26" fill="#E7F4EE" rx="5" stroke="#1F6F4A" stroke-width="1.3" />
-  <text x="345" y="546" font-size="7.75" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">τ_mask = 0 (Clean "It will rain today")</text>
+  <text x="345" y="546" font-size="9.2" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">τ_mask = 0 (Clean 4 tokens)</text>
   <rect x="906" y="533" width="178" height="26" fill="#FCECEB" rx="5" stroke="#B42318" stroke-width="1.3" />
   <text x="995" y="546" font-size="9.2" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">τ_mask = 1 (Full [M][M][M][M])</text>
   <line x1="444" y1="543" x2="888" y2="543" stroke="#B42318" stroke-width="1.6" marker-end="url(#arrow-red)" />

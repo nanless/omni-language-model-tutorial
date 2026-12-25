@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F6A73'/%3E%3Cpath d='M7 18h3v5H7zm5-6h3v11h-3zm5-4h3v15h-3zm5 7h3v8h-3z' fill='%23FAF8F2'/%3E%3C/svg%3E">
 <title>Sim-16 · ITU-R BT.1359 音画同步感知器与具身机器人语音急停阻尼净空台 / Lip-Sync Perceptor &amp; Voice E-Stop Lab</title>
 <link rel="stylesheet" href="lab_core.css">
 <style>
@@ -95,7 +96,7 @@
       </div>
       <div class="guide-step">
         <p class="guide-step-h"><span class="gnum">2</span><span data-i18n="g2h">手动触发视觉闪光与节拍音</span></p>
-        <p class="guide-step-p" data-i18n="g2p">页面严禁自动发声；调低音量后点击「触发 1 次光声节拍」或切「纯视觉静音模式」，亲眼/亲耳分辨闪光与点击声的先后错位。</p>
+        <p class="guide-step-p" data-i18n="g2p">页面默认静音、不自动播放；调低音量后点击「触发 1 次光声节拍」或切「纯视觉静音模式」，亲眼/亲耳分辨闪光与点击声的先后错位。</p>
       </div>
       <div class="guide-step">
         <p class="guide-step-h"><span class="gnum">3</span><span data-i18n="g3h">压测云端动作块与 25→90 Hz 抖动</span></p>
@@ -152,7 +153,7 @@
           <p class="slider-hint" data-i18n="hintDelta">脚本滞后量口径 τ_lag = t_audio - t_video = -Δ_AV；二者描述同一物理窗口，仅符号相反。</p>
         </div>
 
-        <div class="vol-warn" data-i18n="volWarn">静音安全提示：本页严禁自动播放任何声音。点击下方演示按钮才会生成柔和短促节拍音（已限幅增益 0.18）；亦可勾选纯视觉静音模式仅看闪光与脉冲时序。</div>
+        <div class="vol-warn" data-i18n="volWarn">静音安全提示：本页默认静音，不会自动播放任何声音。点击下方演示按钮才会生成柔和短促节拍音（已限幅增益 0.18）；亦可勾选纯视觉静音模式仅看闪光与脉冲时序。</div>
 
         <div class="flash-stage" id="flashStage">
           <div class="flash-orb" id="flashOrb" aria-live="off">READY</div>
@@ -663,7 +664,7 @@ if (typeof window !== "undefined") window.Sim16 = Sim16;
       g1h: "感受正负非对称口型容忍窗",
       g1p: "在 Tab 1 对比 -100 ms（声音晚到，仍落 ITU-R BT.1359 安全窗）与 +75 ms（声音早到，违反自然因果直接触发失步告警）。",
       g2h: "手动触发视觉闪光与节拍音",
-      g2p: "页面严禁自动发声；调低音量后点击「触发 1 次光声节拍」或切「纯视觉静音模式」，亲眼/亲耳分辨闪光与点击声的先后错位。",
+      g2p: "页面默认静音、不自动播放；调低音量后点击「触发 1 次光声节拍」或切「纯视觉静音模式」，亲眼/亲耳分辨闪光与点击声的先后错位。",
       g3h: "压测云端动作块与 25→90 Hz 抖动",
       g3p: "切到 Tab 2 对比 VoiceGuard 本地直通（4.72 cm 安全）与云端 LLM + 1.0 s 动作块（50.92 cm 撞击），并切换 25→90 Hz 重采样模式查看抖动损耗。",
       ceLead: "反例 A：+75 ms 声早于画（违背因果红区）",
@@ -679,7 +680,7 @@ if (typeof window !== "undefined") window.Sim16 = Sim16;
       m1Note: "光速远快于声速（343 m/s），人脑习惯声音略晚于画面（Δ_AV < 0），却对声音早于画面（Δ_AV > 0，“未张嘴先出声”）极其敏感。全书统一采用 Δ_AV = t_video - t_audio：EBU R37 特写严格窗为 [-60, +40] ms，ITU-R BT.1359-1 安全（无察觉）窗为 [-125, +45] ms，广播可接受底线为 [-185, +90] ms。",
       lblDelta: "音画相对提前量 Δ_AV = t_video - t_audio（ms，正=声早于画，负=声晚于画）",
       hintDelta: "脚本滞后量口径 τ_lag = t_audio - t_video = -Δ_AV；二者描述同一物理窗口，仅符号相反。",
-      volWarn: "静音安全提示：本页严禁自动播放任何声音。点击下方演示按钮才会生成柔和短促节拍音（已限幅增益 0.18）；亦可勾选纯视觉静音模式仅看闪光与脉冲时序。",
+      volWarn: "静音安全提示：本页默认静音，不会自动播放任何声音。点击下方演示按钮才会生成柔和短促节拍音（已限幅增益 0.18）；亦可勾选纯视觉静音模式仅看闪光与脉冲时序。",
       cueIdle: "等待手动触发（0 自动播放）。",
       btnOnce: "触发 1 次光声节拍",
       btnLoopStart: "循环节拍 (1.0 s)",

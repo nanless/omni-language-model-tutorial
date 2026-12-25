@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="15d05ed23c47">
+<meta name="tutorial-source-digest" content="b443b249b1c4">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -572,7 +573,7 @@ $$</p>
 <figure id="fig-118" class="book-figure"><a class="figure-original" href="../figures_en/fig118_concept_backchannel_vs_bargein.png" title="Open full-size figure"><img loading="lazy" alt="Figure 118 Acoustic-semantic discrimination mechanism between non-interrupting backchannels and floor-seizing barge-ins" src="../figures_en/fig118_concept_backchannel_vs_bargein.png" /></a><figcaption>Figure 118 Acoustic-semantic discrimination mechanism between non-interrupting backchannels and floor-seizing barge-ins</figcaption></figure>
 <p><strong>How to read <a class="fig-ref" href="#fig-118">Figure 118</a> in three steps</strong>:</p>
 <ol>
-<li><strong>Inspect the two left-hand uplink waveforms</strong>: The upper green backchannel ("mm-hmm/right", <code>&lt;350 ms</code>) is brief and gentle, whereas the lower red barge-in ("Wait, change...") is energetic and sustained; energy-only VAD mistakes polite affirmations for barge-ins.</li>
+<li><strong>Inspect the two left-hand uplink waveforms</strong>: The upper green backchannel ("uh-huh", <code>&lt;350 ms</code>) is brief and gentle, whereas the lower red barge-in ("Wait, switch flight") is energetic and sustained; energy-only VAD mistakes polite affirmations for barge-ins.</li>
 <li><strong>Examine the joint classifier in the center</strong>: It combines acoustic prosody (duration, $f_0$, energy) with semantic/pragmatic cues to emit interruption confidence $P_{\mathrm{barge}}$ for <code>DUAL</code> arbitration.</li>
 <li><strong>Compare the two right-hand branches</strong>: Branch A preserves nonstop playback across backchannels (up to <code>93%</code> resumption); Branch B flushes playback in <code>&lt;100 ms</code> and enters <code>LISTEN</code>, connecting directly to Chapter 10's played-millisecond rollback and generation fencing.</li>
 </ol>
@@ -580,7 +581,7 @@ $$</p>
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
       Micro-Simulator: Lab 4 / Sim-08 Full-Duplex Five-State FSM & Latency Waterfall Lab
-      <span class="sim-embed-sub">Tune hangover length, barge-in confirm frames, and EOT thresholds to observe WAIT / DUAL transitions and 1,150 ms cascade vs. 320 ms duplex latency live</span>
+      <span class="sim-embed-sub">Switch between 1,150 ms cascade and 320 ms native duplex, test three endpoint presets (default VAD / FireRedVAD / Parakeet-Realtime-EOU), and drag VAD silence wait (100–600 ms) and RTT (20–200 ms) sliders to observe WAIT / DUAL transitions</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">Expand Interactive Micro-Simulator</button>
@@ -590,7 +591,7 @@ $$</p>
   <div class="sim-embed-stage"></div>
 </div>
 
-<p><strong>Auditory Reference (Group A synthetic mechanistic probes + real human speech baseline; lower volume and wear stereo headphones)</strong>: The 4 deterministic stereo clips below (<code>3.20 s</code>, <code>16 kHz</code>, shared export gain <code>1.0667</code>, zero per-file peak normalization; checksums in <a href="../codes/chapters/ch11/audio/MANIFEST.json"><code>MANIFEST.json</code></a>) isolate FSM timing (left <code>Ch0</code> male user $f_0 \approx 125\ \mathrm{Hz}$, right <code>Ch1</code> female system $f_0 \approx 225\ \mathrm{Hz}$; not natural dialogue). Two real mono human clips (LibriVox <em>Sestinas</em> <code>003</code>, PDM 1.0, <code>2.40 s</code> / <code>16 kHz</code>) showcase authentic intra-clause micro-pauses and breath cadence:</p>
+<p><strong>Auditory Reference (Group A real-speech timing probes + real human speech baseline; lower volume and wear stereo headphones)</strong>: The 4 deterministic stereo clips below (<code>3.20 s</code>, <code>16 kHz</code>, shared export gain <code>0.923913</code>, zero per-file peak normalization; checksums in <a href="../codes/chapters/ch11/audio/MANIFEST.json"><code>MANIFEST.json</code></a>) stitch real Mandarin male (<code>zh_male_clean.wav</code>, left <code>Ch0</code> user), real Mandarin female (<code>zh_female_clean.wav</code>, right <code>Ch1</code> system), and conversational pause audio (<code>en_conversational_pause.wav</code>) to isolate FSM timing. Two real mono human clips (LibriVox <em>Sestinas</em> <code>003</code>, PDM 1.0, <code>2.40 s</code> / <code>16 kHz</code>) showcase authentic intra-clause micro-pauses and breath cadence:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Audio Link / Key Listening Cues / Acoustic Focus)"><table>
 <thead>
 <tr>
@@ -604,25 +605,25 @@ $$</p>
 <tr>
 <td><a href="../codes/chapters/ch11/audio/ch11_01_smooth_trp_200ms.wav">ch11_01_smooth_trp_200ms.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch11_01_smooth_trp_200ms.wav" src="../codes/chapters/ch11/audio/ch11_01_smooth_trp_200ms.wav">Use the WAV link above to download.</audio></td>
 <td>Left <code>[0.10–1.35 s]</code> falling pitch $\to$ Right enters <strong><code>1.55 s</code></strong></td>
-<td><code>-18.64</code> / <code>-16.60</code></td>
+<td><code>-17.01</code> / <code>-16.62</code></td>
 <td>Crisp, natural <code>200 ms</code> turn handoff</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch11/audio/ch11_02_sluggish_vad_1200ms.wav">ch11_02_sluggish_vad_1200ms.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch11_02_sluggish_vad_1200ms.wav" src="../codes/chapters/ch11/audio/ch11_02_sluggish_vad_1200ms.wav">Use the WAV link above to download.</audio></td>
 <td>Left <code>[0.10–1.35 s]</code> ends $\to$ Right stalls to <strong><code>2.55 s</code></strong></td>
-<td><code>-18.64</code> / <code>-20.46</code></td>
+<td><code>-17.01</code> / <code>-20.55</code></td>
 <td><code>1,200 ms</code> silence dead air feels like a walkie-talkie</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch11/audio/ch11_03_hesitation_premature_cutoff.wav">ch11_03_hesitation_premature_cutoff.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch11_03_hesitation_premature_cutoff.wav" src="../codes/chapters/ch11/audio/ch11_03_hesitation_premature_cutoff.wav">Use the WAV link above to download.</audio></td>
 <td>Left <code>[0.90–1.35 s]</code> hesitates $\to$ Right cuts in <strong><code>1.20 s</code></strong></td>
-<td><code>-16.38</code> / <code>-17.65</code></td>
+<td><code>-15.44</code> / <code>-18.96</code></td>
 <td>Short VAD chops pause, colliding over <code>[1.35–2.08 s]</code></td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch11/audio/ch11_04_hesitation_eot_hold.wav">ch11_04_hesitation_eot_hold.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch11_04_hesitation_eot_hold.wav" src="../codes/chapters/ch11/audio/ch11_04_hesitation_eot_hold.wav">Use the WAV link above to download.</audio></td>
 <td>Left finishes <code>2.30 s</code> $\to$ Right replies <strong><code>2.50 s</code></strong></td>
-<td><code>-16.38</code> / <code>-20.38</code></td>
+<td><code>-15.44</code> / <code>-20.65</code></td>
 <td>Semantic EOT holds <code>WAIT</code> cleanly with zero cut-in</td>
 </tr>
 <tr>
@@ -952,7 +953,7 @@ $$</p>
 <li><strong>Failure boundary</strong>: Self-listening requires accurate client-reported playback timestamps (hidden audio driver buffer jitter above <code>200 ms</code> still drifts the anchor); excessive $|\lambda|$ in <a class="eq-ref" href="#eq-9-10">Eq. (9-10)</a> distorts calibration of non-control tokens.</li>
 </ul>
 </details>
-<p><strong>Auditory Reference (Group B synthetic mechanistic probes, shared gain <code>1.0374</code>, <code>3.20 s</code> / <code>16 kHz</code>, left user / right system; lower volume first)</strong>:</p>
+<p><strong>Auditory Reference — Group B Real-Speech Overlap &amp; Echo Probes</strong>: Derived from real Mandarin male/female speech and speaker C (<code>zh_speaker_c_clean.wav</code>) at shared gain <code>0.920656</code>, <code>3.20 s</code> / <code>16 kHz</code>, left user / right system (lower volume first):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Audio Link / Key Listening Cues)"><table>
 <thead>
 <tr>
@@ -966,32 +967,32 @@ $$</p>
 <tr>
 <td><a href="../codes/chapters/ch11/audio/ch11_05_backchannel_through_dual.wav">ch11_05_backchannel_through_dual.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch11_05_backchannel_through_dual.wav" src="../codes/chapters/ch11/audio/ch11_05_backchannel_through_dual.wav">Use the WAV link above to download.</audio></td>
 <td>Right <code>[0.15–2.95 s]</code> continuous + Left <strong><code>[1.10–1.42 s]</code></strong> affirmation</td>
-<td><code>-27.88</code> / <code>-14.00</code></td>
+<td><code>-26.99</code> / <code>-14.06</code></td>
 <td>Holds <code>DUAL</code> cleanly across <code>320 ms</code> backchannel with zero cut</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch11/audio/ch11_06_backchannel_false_halt.wav">ch11_06_backchannel_false_halt.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch11_06_backchannel_false_halt.wav" src="../codes/chapters/ch11/audio/ch11_06_backchannel_false_halt.wav">Use the WAV link above to download.</audio></td>
 <td>Same soft left cue $\to$ Right halts <strong><code>[1.18–2.15 s]</code></strong></td>
-<td><code>-27.88</code> / <code>-15.98</code></td>
+<td><code>-26.99</code> / <code>-15.78</code></td>
 <td>Naive VAD stalls nearly <code>1 s</code> before restarting awkwardly</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch11/audio/ch11_07_true_bargein_yield.wav">ch11_07_true_bargein_yield.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch11_07_true_bargein_yield.wav" src="../codes/chapters/ch11/audio/ch11_07_true_bargein_yield.wav">Use the WAV link above to download.</audio></td>
 <td>Left cuts in <strong><code>1.30 s</code></strong> $\to$ Right yields <strong><code>1.45 s</code></strong>, pivots <strong><code>2.65 s</code></strong></td>
-<td><code>-18.32</code> / <code>-16.63</code></td>
+<td><code>-16.66</code> / <code>-15.66</code></td>
 <td>Yields in <code>150 ms</code> and cleanly answers the new intent</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch11/audio/ch11_08_echo_self_interrupt_loop.wav">ch11_08_echo_self_interrupt_loop.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch11_08_echo_self_interrupt_loop.wav" src="../codes/chapters/ch11/audio/ch11_08_echo_self_interrupt_loop.wav">Use the WAV link above to download.</audio></td>
 <td>Right self-aborts at <strong><code>0.42 / 1.16 / 1.90 s</code></strong></td>
-<td><code>-23.97</code> / <code>-16.74</code></td>
+<td><code>-26.05</code> / <code>-16.82</code></td>
 <td>Without AEC, room echo repeatedly triggers self-interruption</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch11/audio/ch11_09_aec_clean_bargein.wav">ch11_09_aec_clean_bargein.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch11_09_aec_clean_bargein.wav" src="../codes/chapters/ch11/audio/ch11_09_aec_clean_bargein.wav">Use the WAV link above to download.</audio></td>
-<td>Echo suppressed to <code>-51.3 dBFS</code> $\to$ Left <strong><code>1.65 s</code></strong>, Right yields <strong><code>1.80 s</code></strong></td>
-<td><code>-19.96</code> / <code>-15.29</code></td>
-<td>DTD-NLMS AEC hits <strong><code>30.57 dB</code> ERLE</strong>, cutting echo while keeping barge-in</td>
+<td>Pure-echo <code>[0.45, 1.55] s</code> residual down to <code>-55.24 dBFS</code> $\to$ Left <strong><code>1.65 s</code></strong>, Right yields <strong><code>1.80 s</code></strong></td>
+<td><code>-17.98</code> / <code>-15.20</code></td>
+<td>DTD-NLMS AEC hits <strong><code>32.38 dB</code> ERLE</strong>, cutting echo while keeping barge-in</td>
 </tr>
 </tbody>
 </table></div>
@@ -1142,7 +1143,7 @@ $$</p>
 <li><strong>Paper experimental build (Table 2)</strong>: Smooth Turn TOR <code>0.992</code>, smooth latency <strong><code>70 ms</code></strong>, synthetic Pause TOR <code>0.584</code>, post-interruption GPT-4o <code>4.210</code> (latency <code>0.400 s</code>).</li>
 <li><strong>Public release <code>personaplex-7b-v1</code> (Table 6)</strong>: Smooth Turn TOR <code>0.908</code>, smooth latency <strong><code>170 ms</code></strong>, synthetic Pause TOR drops to <code>0.358</code>, Interruption TOR <code>0.950</code>, post-interruption GPT-4o <code>4.290</code> (latency <code>0.240 s</code>). Because multiple training conditions changed together, the shift cannot be attributed solely to real-call data.</li>
 </ul>
-<p><strong>Auditory Reference (PersonaPlex <code>440 Hz</code> sentinel synthetic illustration, <code>3.20 s</code>, shared gain <code>1.0667</code>; lower volume first)</strong>: In <a href="../codes/chapters/ch11/audio/ch11_10_personaplex_440hz_prefill.wav">ch11_10_personaplex_440hz_prefill.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch11_10_personaplex_440hz_prefill.wav" src="../codes/chapters/ch11/audio/ch11_10_personaplex_440hz_prefill.wav">Use the WAV link above to download.</audio>, left ear plays <code>440 Hz</code> pure tone across <code>[0.00–1.50 s]</code> (<code>-12.58 dBFS</code>) while right ear plays voice prompt and silent role read (<code>-16.40 dBFS</code>); after a left-ear query <code>[1.65–2.45 s]</code>, right ear replies at <code>2.52 s</code> (a scripted <code>70 ms</code> gap illustrating mechanism only, not hardware benchmarking).</p>
+<p><strong>Auditory Reference (PersonaPlex <code>440 Hz</code> pure-tone sentinel + real Mandarin speech, <code>3.20 s</code>, shared gain <code>0.923913</code>; lower volume first)</strong>: In <a href="../codes/chapters/ch11/audio/ch11_10_personaplex_440hz_prefill.wav">ch11_10_personaplex_440hz_prefill.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch11_10_personaplex_440hz_prefill.wav" src="../codes/chapters/ch11/audio/ch11_10_personaplex_440hz_prefill.wav">Use the WAV link above to download.</audio>, left ear plays the <code>440 Hz</code> pure tone across <code>[0.00–1.50 s]</code> (full-track <code>-13.18 dBFS</code>) while right ear plays real female voice prompt and silent role read (full-track <code>-16.73 dBFS</code>); after a real-male left-ear query <code>[1.65–2.45 s]</code>, right ear replies at <code>2.52 s</code> (a scripted <code>70 ms</code> gap illustrating mechanism only, not hardware benchmarking).</p>
 <h3 id="sec-9-3-3">9.3.3 <code>[★★ Second-Pass Advanced]</code> Quantitative Anatomy of PersonaPlex KV Pinning &amp; 440 Hz Sentinel</h3>
 <p>Once a call exceeds window capacity $W$, a FIFO sliding window evicts prefix $[0, S_p)$ completely, dropping prompt attention to zero. KV pinning permanently locks the first $S_p$ slots to preserve persona over endless conversations, trading away active dialogue memory to $W - S_p$ slots. Full index equations, prompt-attention approximations, and <code>440 Hz</code> narrowband spectral separation (Eqs. <code>9-15</code> to <code>9-18</code>) are folded below; first-pass readers may jump straight to <a class="fig-ref" href="#fig-48">Figure 48</a>:</p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
@@ -1274,7 +1275,7 @@ $$</p>
 <li><strong>After the red dashed user barge-in line at <code>t = 400 ms</code>, how does each track yield and pivot?</strong> Freeze-Omni detects barge-in via its dual buffer and 3-state head before writing a fresh frozen-LLM reply; Moshi / PersonaPlex-7B yields within <code>70/170 ms</code> and pivots via Inner Monologue; SyncLLM switches at slot 3 end and answers in slot 4; MiniCPM-o 4.5 triggers <code>&lt;LISTEN&gt;</code> via its fast interrupt path before interleaving a new <code>&lt;SPEAK&gt;</code> slice; SALMONN-omni / VoiceChat pivots through <code>thinking</code> or concurrent tool dispatch into a smooth new turn.</li>
 <li><strong>What engineering selection rule does this figure ground?</strong> Choose Freeze-Omni to preserve an existing text LLM untouched; Moshi / PersonaPlex-7B for sub-<code>200 ms</code> phone-grade barge-in; SyncLLM to absorb high WAN RTT; MiniCPM-o 4.5 for <code>&lt;12 GiB</code> edge see-and-speak assistants; and SALMONN-omni / VoiceChat for low Pause TOR, high backchannel resumption, and concurrent tool calls.</li>
 </ol>
-<p><strong>Table 9-1: Core Representatives Across Five Open-Source Full-Duplex Timing Paradigms.</strong> For the full 20+ model lineage—including dGSLM, FlexDuo, Fun-Audio-Chat-Duplex, StepAudio 3 RT, and the 268-repo screening—see the <a href="../site/ecosystem.html">Ecosystem Dashboard</a> and <a href="research/02_asr_tts_and_omni_models.html"><code>HB-02</code></a>.</p>
+<p><strong>Table 9-1: Core Representatives Across Five Open-Source Full-Duplex Timing Paradigms.</strong> For the full 20+ model lineage—including dGSLM, FlexDuo, Fun-Audio-Chat-Duplex, StepAudio 3 RT, and the 268-repo screening—see the <a href="../site_en/ecosystem.html">Ecosystem Dashboard</a> and <a href="research/02_asr_tts_and_omni_models.html"><code>HB-02</code></a>.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Representative Model (Source) / Paradigm &amp; Backbone)"><table>
 <thead>
 <tr>
@@ -1522,7 +1523,7 @@ $$</p>
 <p><strong>Commercial API &amp; <code>Tau3-Voice</code> Calibration Notes (as of <code>2026-12-25</code>)</strong>:</p>
 <ul>
 <li><strong>New commercial true full-duplex baseline (distinct from legacy Table 9-2)</strong>: On <code>2026-12-16</code>, Google DeepMind launched <strong><code>gemini-live-1</code></strong> (production default with 95% implicit context caching) alongside native true full-duplex audiovisual sibling <strong><code>gemini-live-duplex-1</code></strong> on Live Interactions <code>v1beta</code>—billed per second across dual meters plus hidden thinking tokens (<code>USD 0.09/min</code> audio-only, <code>USD 0.105/min</code> audiovisual, <code>USD 0.02/min</code> standby). Do not conflate it with early-2025 <code>Gemini Live (v1)</code> in Table 9-2.</li>
-<li><strong>Never mix <code>user_simulator</code> versions across <code>Tau3-Voice / Tau2-Voice</code></strong>: Multi-turn duplex tool benchmarks differ by <strong>user simulator (<code>user_simulator</code>) version</strong> and suite. Under <strong><code>user_sim_v1.1</code></strong>, <code>Ava Zero</code> scores <code>91.0%</code> (EN three domains; <code>86.0%</code> across 6 languages) and <code>phonic-1.1</code> reaches <code>89.9%</code>. Under <strong><code>user_sim_v1.0</code></strong>, scores read <code>gpt-live-1</code> (<code>81.7%</code>), retired <code>grok-voice-think-fast-1.0</code> (<code>67.3%</code>, retired <code>2026-10-14</code>—never transplant to active <code>Grok Voice 3.0</code>), <code>Qwen3.5-Omni-Plus-Realtime</code> (<code>53.7%</code>), <code>Gemini 3.1 Flash Live Preview</code> (<code>43.8%</code>), <code>gpt-realtime-2</code> (<code>42.4%</code>), and cascade baseline (<code>31.2%</code>). Meanwhile, <code>gemini-4-live</code>'s <code>79.6%</code> (<code>0.39 s</code> TTFA) comes from Google's standalone <code>Tau Voice v2</code> suite. Never rank scores across mismatched simulators (full split matrix in <a href="15_evaluation-benchmarks-selection.html">Chapter 15</a> and the <a href="../site/ecosystem.html">Ecosystem Dashboard</a>).</li>
+<li><strong>Never mix <code>user_simulator</code> versions across <code>Tau3-Voice / Tau2-Voice</code></strong>: Multi-turn duplex tool benchmarks differ by <strong>user simulator (<code>user_simulator</code>) version</strong> and suite. Under <strong><code>user_sim_v1.1</code></strong>, <code>Ava Zero</code> scores <code>91.0%</code> (EN three domains; <code>86.0%</code> across 6 languages) and <code>phonic-1.1</code> reaches <code>89.9%</code>. Under <strong><code>user_sim_v1.0</code></strong>, scores read <code>gpt-live-1</code> (<code>81.7%</code>), retired <code>grok-voice-think-fast-1.0</code> (<code>67.3%</code>, retired <code>2026-10-14</code>—never transplant to active <code>Grok Voice 3.0</code>), <code>Qwen3.5-Omni-Plus-Realtime</code> (<code>53.7%</code>), <code>Gemini 3.1 Flash Live Preview</code> (<code>43.8%</code>), <code>gpt-realtime-2</code> (<code>42.4%</code>), and cascade baseline (<code>31.2%</code>). Meanwhile, <code>gemini-4-live</code>'s <code>79.6%</code> (<code>0.39 s</code> TTFA) comes from Google's standalone <code>Tau Voice v2</code> suite. Never rank scores across mismatched simulators (full split matrix in <a href="15_evaluation-benchmarks-selection.html">Chapter 15</a> and the <a href="../site_en/ecosystem.html">Ecosystem Dashboard</a>).</li>
 </ul>
 <h3 id="sec-9-5-2">9.5.2 Four-Layer Open-Source Licensing Pitfalls &amp; Chapter Failure Boundaries</h3>
 <p>Assembling a production full-duplex stack requires auditing code, weights, training data, and platform lock-in together (full book ledger in <a href="15_evaluation-benchmarks-selection.html#sec-15-5">Chapter 15 §15.5</a>; table maps directly to <code>E09-18</code>):</p>
@@ -1743,7 +1744,7 @@ $$</p>
 </ul>
 </details>
 <details class="tutorial-disclosure">
-<summary>Extended Exercises: TRP Distribution, Adaptive EOT, Overlap Gating, Architecture Cases, and Theory (13 Exercises: E09-01, E09-03, E09-06, E09-09 to E09-18)</summary>
+<summary>Extended Exercises (13): TRP, EOT, Overlap, Architectures & Theory (E09-01/03/06/09–18)</summary>
 <p><a id="e09-01"></a></p>
 <h4 id="e09-01-heading">E09-01: <code>[Warm-Up · Pen-and-Paper + Zero-GPU]</code> Human TRP Gap Distribution &amp; Levinson Paradox</h4>
 <p>Run <code>simulate_human_trp_gap_stats</code> on $N = 2{,}000$ simulated turns (seed <code>901</code>, <code>25 ms</code> bins) to report mode, median, negative-overlap share, and $[0, 400]\ \mathrm{ms}$ share; apply Eqs. <a class="eq-ref" href="#eq-9-1">(9-1)</a>–<a class="eq-ref" href="#eq-9-2">(9-2)</a> for $T_{\mathrm{plan}}=600.0\ \mathrm{ms},\ T_{\mathrm{init}}=0,\ \Delta_{\mathrm{TRP}}=200.0\ \mathrm{ms}$.</p>
@@ -1857,7 +1858,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="08_music-sfx-av-generation.html">← Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>15d05ed23c47</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b443b249b1c4</code></div>
     </footer>
   </main>
   </div>

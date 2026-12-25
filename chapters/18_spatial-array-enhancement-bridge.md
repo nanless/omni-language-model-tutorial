@@ -729,7 +729,9 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 </details>
 
 <details>
-<summary>拓展练习：相位破坏、OPD 分解、低信噪比幻觉、FOA 定位与坍缩、SING 微结构、旋转等变及助听器延迟墙（共 9 题：E18-02、E18-03、E18-05、E18-07、E18-08、E18-10 至 E18-13）</summary>
+<summary>拓展练习：相位破坏、OPD 分解、FOA 定位、SING 微结构与助听器延迟墙（共 9 题）</summary>
+
+> 收录题号：`E18-02`、`E18-03`、`E18-05`、`E18-07`、`E18-08`、`E18-10` 至 `E18-13`。
 
 <a id="e18-02"></a>
 

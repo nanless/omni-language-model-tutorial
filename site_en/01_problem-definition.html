@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="15d05ed23c47">
+<meta name="tutorial-source-digest" content="b443b249b1c4">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -647,7 +648,7 @@ $$</p>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>30-Second Numerical Check</strong>: Take 10 minutes of audio ($D = 600\ \mathrm{s}$) with $d_{\mathrm{model}} = 4{,}096$ (<code>E01-04</code>). A <code>100 Hz</code> Mel spectrogram produces $N = 60{,}000$ frames and $N^2 = 3.6 \times 10^9$ pairs, costing $4 \times 3.6 \times 10^9 \times 4{,}096 = \mathbf{58{,}982.4\ \mathrm{GFLOPs}}$ per layer. Dropping to <code>50 Hz</code> ($30{,}000$ frames) cuts compute <strong>$4\times$</strong> to <code>14,745.6 GFLOPs</code>, and dropping to <code>12.5 Hz</code> ($7{,}500$ steps) cuts it <strong>$64\times$</strong> to <strong><code>921.6 GFLOPs</code></strong>. Against <code>4 tok/s</code> text ($2{,}400$ steps, <code>94.37 GFLOPs</code>), <code>100 Hz</code> Mel is <strong><code>625×</code></strong> heavier. Compared against single-layer FFN compute ($\approx 24 N d_{\mathrm{model}}^2$), the crossover sits near $N \sim 6 d_{\mathrm{model}} \approx 24{,}576$: <code>100 Hz</code> (<code>60,000</code>) is deep in the attention-dominated regime, while <code>12.5 Hz</code> (<code>7,500</code>) stays safely below it. Causal lower-triangular FlashAttention halves prefill FLOPs to $2 N^2 d_{\mathrm{model}}$, yet the squared ratio $(f_{r,1}/f_{r,2})^2$ remains unchanged.</p>
+<p><strong>30-Second Numerical Check</strong>: Take 10 minutes of audio ($D = 600\ \mathrm{s}$) with $d_{\mathrm{model}} = 4{,}096$ (<code>E01-04</code>). A <code>100 Hz</code> Mel spectrogram produces $N = 60{,}000$ frames and $N^2 = 3.6 \times 10^9$ pairs, costing $4 \times 3.6 \times 10^9 \times 4{,}096 = \mathbf{58{,}982.4\ \mathrm{GFLOPs}}$ per layer. Dropping to <code>50 Hz</code> ($30{,}000$ frames) cuts compute <strong>$4\times$</strong> to <code>14,745.6 GFLOPs</code>, and dropping to <code>12.5 Hz</code> ($7{,}500$ steps) cuts it <strong>$64\times$</strong> to <strong><code>921.6 GFLOPs</code></strong>. Against <code>4 tok/s</code> text ($2{,}400$ steps, <code>94.37 GFLOPs</code>), 100 Hz Mel is <strong><code>625×</code></strong> heavier. Compared against single-layer FFN compute ($\approx 24 N d_{\mathrm{model}}^2$), the crossover sits near $N \sim 6 d_{\mathrm{model}} \approx 24{,}576$: <code>100 Hz</code> (<code>60,000</code>) is deep in the attention-dominated regime, while <code>12.5 Hz</code> (<code>7,500</code>) stays safely below it. Causal lower-triangular FlashAttention halves prefill FLOPs to $2 N^2 d_{\mathrm{model}}$, yet the squared ratio $(f_{r,1}/f_{r,2})^2$ remains unchanged.</p>
 <p><strong>Failure Boundary</strong>: <a class="eq-ref" href="#eq-1-4">Eq. (1-4)</a> assumes dense global self-attention. Sliding-window or hybrid linear-attention backbones (such as Qwen3.5-Omni) reduce long-sequence scaling to linear, yet front-ends still compress raw waveforms to low-rate representations first.</p>
 </blockquote>
 <p><strong>Core Book Ledger 1: Streaming KV-Cache Memory Formula (Sole Primary Home)</strong></p>
@@ -1212,7 +1213,7 @@ $$</p>
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: Voice Tax shows up mainly on multi-step symbolic math and strict-constraint reasoning. In empathetic chat, ambient sound perception, and casual spoken conversation, native speech models clearly outperform cascades in paralinguistic awareness and naturalness.</p>
 </blockquote>
 <h3 id="sec-1-4-5">1.4.5 Core Evaluation Rulers and the Four-Layer Open-Source License Gate</h3>
-<p>Before comparing leaderboards or picking open weights, keep two compact rulers handy: <strong>metric protocols</strong> and <strong>four-layer licensing</strong>. Full coverage of all 11 advanced metrics, statistical protocols, and the four audio evaluation red lines lives in the offline <a href="../site_en/glossary.html">Plain-Language Glossary (glossary.html)</a> and <a href="15_evaluation-benchmarks-selection.html#sec-15-2">Chapter 15 §15.2–§15.3</a>; the full 268-repo matrix and <code>L01–L25</code> license ledger live in the <a href="../site_en/ecosystem.html">Ecosystem Dashboard (ecosystem.html)</a>, <a href="15_evaluation-benchmarks-selection.html#sec-15-5">Chapter 15 §15.5</a>, and <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §3</code></a>. The table below distills the four highest-frequency red-line rulers so offline and PDF readers stay self-contained:</p>
+<p>Before comparing leaderboards or picking open weights, keep two compact rulers handy: <strong>metric protocols</strong> and <strong>four-layer licensing</strong>. Full coverage of all 11 advanced metrics, statistical protocols, and the four audio evaluation red lines lives in the offline <a href="../site_en/glossary.html">Plain-Language Glossary (glossary.html)</a> and <a href="15_evaluation-benchmarks-selection.html#sec-15-2">Chapter 15 §15.2–§15.3</a>; the full 268-repo matrix and <code>L01–L29</code> license ledger live in the <a href="../site_en/ecosystem.html">Ecosystem Dashboard (ecosystem.html)</a>, <a href="15_evaluation-benchmarks-selection.html#sec-15-5">Chapter 15 §15.5</a>, and <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §3</code></a>. The table below distills the four highest-frequency red-line rulers so offline and PDF readers stay self-contained:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Core Ruler (Direction) / Physical Meaning and Typical Reference Scale)"><table>
 <thead>
 <tr>
@@ -1531,7 +1532,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="00_math-foundations.html">← Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>15d05ed23c47</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b443b249b1c4</code></div>
     </footer>
   </main>
   </div>

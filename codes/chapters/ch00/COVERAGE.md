@@ -20,7 +20,7 @@
 | 音频数据工程与多模态预训练 | Emilia-Pipe/Emilia-YODAS/YODAS v3、去重与基准防污染、四模态联合预训练课程、Lhotse/WebDataset 打包、遗忘抑制 | 第 11 章 | `本仓库可运行基线` + `外部参考实现` | 已实现独立 `ch09/core/data_pretraining.py`（`E11-01`～`E11-08` + CLI `E11-09`～`E11-12`）+ HB-03 + HB-07 + Cat 4 |
 | 多模态微调、偏好与音频 RL | 阶段化多模态 SFT、DPO/SimPO/KTO、GRPO/GSPO/DAPO、DiffRO、MGRD、Audio RLHF（Step-Audio-R1.5）、DuplexPO | 第 12～13 章 + 附录 C | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch10/core/` + Lab 5 + HB-03 + HB-07 |
 | 流式推理、蒸馏与端侧 | vLLM-Omni/SGLang-Omni/VoxServe、Speculative Listening、少步 MeanFlow/LSD、动态剪枝、异构量化（T-Mimi）、llama.cpp-omni | 第 14 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch13/core/` + Lab 6 + HB-04 + HB-07 |
-| 评测、榜单与选型 | 7 组同口径 SOTA 矩阵、88 语料与 88 基准、四条评测红线、Audio-LLM 裁判陷阱、L01–L25 四层许可与帕累托选型树 | 第 15 章 | `本仓库可运行基线` + `原理与选型` | 已实现 `ch14/core/` + HB-06 + `2026-12.json` |
+| 评测、榜单与选型 | 7 组同口径 SOTA 矩阵、88 语料与 88 基准、四条评测红线、Audio-LLM 裁判陷阱、L01–L29 四层许可与帕累托选型树 | 第 15 章 | `本仓库可运行基线` + `原理与选型` | 已实现 `ch14/core/` + HB-06 + `2026-12.json` |
 | 安全、局部伪造、水印与合规 | VoiceJailbreak/AdvWave、ASVspoof 5/PartialSpoof、AudioSeal/Redwing 内生水印、PeakNetFP、EU AI Act/GB 45438 | 第 16 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch17/core/` + HB-06 + Cat 8 |
 | 连续潜空间与离散扩散 LM | MELLE、CALM/Pocket-TTS、VibeVoice、VoxCPM2、DIFFA-2、LLaDA-TTS、Omni-Diffusion + VRPO | 第 17 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch16/core/` + 附录 C `§23.2` + `SOURCES.lock.json` Cat 2（`C2-44`～`C2-47`）+ Cat 3（`C3-15/16/42`） |
 | 空间音频与阵列前端衔接 | 麦克风阵列前端-Codec 相位耦合、SE-ASR 失配、MossFormer2/AnyEnhance/LLaSE-G1/UniPASE、FOA 空间 LLM、助听器延迟墙 | 第 18 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch15/core/` + Lab 6 + Cat 9 + 姊妹书联动 |

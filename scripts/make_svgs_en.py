@@ -347,7 +347,9 @@ def translate_svg_file(
 
         if not children:
             txt = elem.text or ""
-            if not txt or not FORBIDDEN_RE.search(txt):
+            ov_map = svg_overrides.get(svg_name, {})
+            has_ascii_ov = bool(txt and txt in ov_map)
+            if not txt or (not FORBIDDEN_RE.search(txt) and not has_ascii_ov):
                 continue
             en = _translate_lookup(txt, svg_name, exact, svg_overrides)
             if en is None:
@@ -393,15 +395,15 @@ def translate_svg_file(
                         # Tight pill, badge, or header bar: use full rect_avail
                         target_w = min(vb_avail, rect_avail)
                     else:
-                        # Larger card/panel: allow modest expansion beyond zh_w up to rect_avail
-                        target_w = min(vb_avail, rect_avail, max(zh_w * 1.28, min(rect_avail, zh_w + 36.0)))
+                        # Larger card/panel: allow comfortable expansion beyond zh_w up to rect_avail
+                        target_w = min(vb_avail, rect_avail, max(zh_w * 1.45, min(rect_avail, zh_w + 64.0)))
                 else:
-                    target_w = min(vb_avail, max(zh_w * 1.22, zh_w + 22.0))
+                    target_w = min(vb_avail, max(zh_w * 1.32, zh_w + 30.0))
 
                 new_fs = fs
                 if en_w > target_w and en_w > 1.0:
                     scale = target_w / en_w
-                    floor_fs = min(fs, 7.0 if not is_header else 10.5)
+                    floor_fs = min(fs, 8.2 if not is_header else 10.5)
                     new_fs = max(floor_fs, round(fs * scale * 4.0) / 4.0)
 
             elem.attrib["font-size"] = _format_num(new_fs)
@@ -453,7 +455,7 @@ def translate_svg_file(
                 en_lines = _wrap_english_lines(en, wrap_w, cand_fs, mono=mono, bold=bold)
                 # Try modest font reduction to stay within original line budget
                 if "font_size" not in st_ov and len(en_lines) > orig_n:
-                    min_try_fs = max(7.2, fs * 0.80)
+                    min_try_fs = max(8.2, fs * 0.85)
                     try_fs = fs - 0.25
                     best_fs, best_lines = cand_fs, en_lines
                     while try_fs >= min_try_fs - 1e-6:
@@ -469,7 +471,7 @@ def translate_svg_file(
             # Ensure longest wrapped line still fits wrap_w
             longest_w = max(_estimate_width(ln, cand_fs, mono=mono, bold=bold) for ln in en_lines)
             if "font_size" not in st_ov and longest_w > wrap_w and longest_w > 1.0:
-                cand_fs = max(7.0, round(cand_fs * (wrap_w / longest_w) * 4.0) / 4.0)
+                cand_fs = max(min(fs, 8.2), round(cand_fs * (wrap_w / longest_w) * 4.0) / 4.0)
 
             # Compute vertical line step so total block height does not exceed original
             orig_span_h = (orig_n - 1) * orig_dy
@@ -481,6 +483,13 @@ def translate_svg_file(
 
             if "line_height" in st_ov:
                 new_dy = float(st_ov["line_height"])
+
+            # Re-center vertically if a 1-line boxed <tspan> (e.g. footer) wrapped onto multiple lines
+            if orig_n == 1 and len(en_lines) > 1 and enc is not None and "dy" not in st_ov:
+                _, ery, _, erh, _ = enc
+                block_h = (len(en_lines) - 1) * new_dy
+                if block_h + cand_fs <= erh - 2.0:
+                    elem.attrib["y"] = _format_num(ery + erh / 2.0 - 0.5 * block_h)
 
             elem.attrib["font-size"] = _format_num(cand_fs)
             for ch in list(elem):
@@ -823,6 +832,7 @@ def run_chrome_audit(svg_dir: Path, json_out: Path | None = None) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate and audit English SVG diagrams.")
+    parser.add_argument("--write", action="store_true", help="Write generated English SVGs to figures_en/svg/ (default when --check is not set).")
     parser.add_argument("--check", action="store_true", help="Verify byte-identical idempotency against figures_en/svg/.")
     parser.add_argument("--extract-missing", type=Path, default=None, help="Dump missing Chinese keys to JSON file.")
     parser.add_argument("--chrome-audit", action="store_true", help="Run real Chrome headless getBBox() bounds/overlap audit.")

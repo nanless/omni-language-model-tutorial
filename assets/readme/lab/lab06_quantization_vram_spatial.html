@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F6A73'/%3E%3Cpath d='M7 18h3v5H7zm5-6h3v11h-3zm5-4h3v15h-3zm5 7h3v8h-3z' fill='%23FAF8F2'/%3E%3C/svg%3E">
 <title>Lab 6 · 三子系统异构量化显存与 FOA 空间声场坍缩实验室 / Heterogeneous Quantization, VRAM &amp; FOA Spatial Lab</title>
 <link rel="stylesheet" href="lab_core.css">
 <style>
@@ -1473,7 +1474,7 @@ const Lab6 = (function () {
         quant: "LLM W4A16 / 1.6-bit + 音频前端 INT8",
         voc: "声码器尾层回退 FP16（防移动端蜂鸣失真）",
         guardVal: "NPU FP16 尾层",
-        guardSub: "低功耗端侧隐私闭环",
+        guardSub: "低功耗端侧隐私防护",
         note: "适配手机端功耗墙与 LPDDR5X 带宽约束；须避开全 INT4 声码器与单声道空间混缩",
         detail: "MediaTek NeuroPilot 面向移动端天玑 NPU/APU 部署端侧语音与多模态模型：利用 W4A16/三值权重压缩缓解 LPDDR5X 带宽墙，同时把对离群值与周期激活最敏感的声码器尾层固定在 NPU FP16 通道，以极小带宽代价守住手机外放与耳机听感。"
       },

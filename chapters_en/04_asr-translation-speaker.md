@@ -5,7 +5,7 @@
 > **Prerequisites & Dual-Track Reading Guide**: This chapter belongs to **Gate 2b**, building on [Chapters 0–2](02_acoustic-frontends-ssl.md) (signals, attention, and acoustic front-ends; [Chapter 3](03_neural-codecs-tokenizers.md) discrete codecs are optional for §4.1–§4.2). It first masters single-stream listening, then bridges into single-stream speaking ([Chapter 5](05_tts-speech-generation.md)) and multi-stream omni backbones ([Chapter 6](06_multistream-omni-architectures.md)).
 >
 > - **First-Pass Core Track (Track A Direct to Chapter 5)**: §4.1.1–§4.1.4 (CTC, RNN-T, TDT, AED, and LLM-ASR recognition paradigms) plus §4.2.2, §4.2.4, and §4.2.5 (hotword biasing, Post-ASR ITN—the inverse of Chapter 5 G2P—and code-switching).
-> - **Optional Advanced Track `[★★]`**: §4.2.1, §4.2.3, §4.3 (simultaneous translation and isochronic dubbing), §4.4 (speaker verification and diarization), plus the full open-source lineage in [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) and [`ecosystem.html`](../site/ecosystem.html).
+> - **Optional Advanced Track `[★★]`**: §4.2.1, §4.2.3, §4.3 (simultaneous translation and isochronic dubbing), §4.4 (speaker verification and diarization), plus the full open-source lineage in [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) and [`ecosystem.html`](../site_en/ecosystem.html).
 > - **Code & Lab Integration**: The frozen zero-GPU kernels live in [`ctc_rnnt_beam.py`](../codes/chapters/ch05/core/ctc_rnnt_beam.py) and [`s2st_waitk_diarize.py`](../codes/chapters/ch05/core/s2st_waitk_diarize.py), driven via [`chapter05_experiments.py`](../codes/chapters/ch05/chapter05_experiments.py) accepting `E04-01..E04-20`, alongside [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) and [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en).
 
 Turning real human speech into production-ready text demands far more than raw acoustic accuracy. Silence-induced caption hallucinations, missed rare terms, flickering streaming transcripts, inverse text normalization bugs on numeric idioms, and speaker swaps during overlapped speech are the real bottlenecks that make or break deployment. Following the live signal chain, this chapter clears four stages in order: `§4.1 Hear the Words` → `§4.2 Stabilize Streaming` → `§4.3 Translate Live` → `§4.4 Track Who Spoke`.
@@ -256,7 +256,7 @@ Timestamp grid resolution is also distinct from transcript WER. [Cohere Transcri
 | **Canary-Qwen-2.5B** (8-Set anchor) | FastConformer + Qwen3 | 8-Set: **5.63** (A100 frontier) | $418.28\times$ (A100) | CC-BY-4.0; compared with `Granite-3.3-8B` (`5.74%`/`145.42×`) & `Phi-4` (`6.02%`/`151.1×`) |
 | **Whisper-large-v3** (1.55B baseline) | 32-enc / 32-dec AED | 8-Set: 7.44 / 9-Set: 8.24 | $145.51\times$ (A100) | MIT; 99-language classic open baseline (`2212.04356`) |
 
-**Active Commercial Cloud APIs & Late-2026 Research Signals** (full multilingual splits and retired endpoints archived in [`ecosystem.html`](../site/ecosystem.html)):
+**Active Commercial Cloud APIs & Late-2026 Research Signals** (full multilingual splits and retired endpoints archived in [`ecosystem.html`](../site_en/ecosystem.html)):
 
 - **Active cloud transcription APIs (2026-12-25)**: **OpenAI `gpt-transcribe`** is priced at `$0.0045/min`, alongside low-latency streaming `gpt-live-transcribe` (`$0.017/min`); legacy `whisper-1` and `gpt-4o-transcribe` are scheduled for sunset on `2027-02-26` and omitted from the active table. **Google `gemini-transcribe-1`** and streaming `gemini-transcribe-live-1` launched on `2026-12-10`; **Mistral `Voxtral 3.1`** launched on `2026-12-21` with `Mini 3.1` (`$0.0035/min`), `Small 3.1` (`$0.004/min`), and `<500 ms` built-in EOT `Realtime 3.1` (`$0.008/min`), alongside **Microsoft `MAI-Transcribe-2.5`** and **ElevenLabs `Scribe v3`** (90+ languages, `$0.20–$0.38/audio hour`).
 - **Late-December 2026 preprint trends**: **`Search-ASR`** (`arXiv:2612.38649`) uses reinforcement learning so speech models autonomously retrieve external knowledge to cut long-tail entity errors; **`dots.scribe`** (`arXiv:2612.37240`) introduces interleaved decimal timestamps for end-to-end speaker-attributed ASR (SA-ASR).
@@ -265,7 +265,7 @@ Timestamp grid resolution is also distinct from transcript WER. [Cohere Transcri
 
 - **Open-data baselines and transitional checkpoints**: CMU **OWSM v3.1 / CTC / v4** (`2401.16658`, `2402.12654`, `2506.00338`) provide fully open training recipes; `Granite-Speech-3.3-8B` (`2505.08699`) and `Parakeet-TDT-0.6B v2` (8-Set `6.05%` / `3,386.02×`) remain A100 reference anchors; `SenseVoice` (`2407.04051`), `Fun-ASR` (`2509.12508`), `Dolphin` (`2503.20212`), and `GLM-ASR-Nano-2512` cover emotion/event tagging, Eastern languages, and low-volume whispers.
 - **Massively multilingual and long-meeting edge**: **Meta Omnilingual ASR** (`2511.09690`, Apache-2.0, 7B across `1,600+` languages); **Moonshine v1/v2** (`2410.15608`, `2602.12241`, sliding-window edge streaming); **X-ASR Zipformer** (CPU-only `sherpa-onnx` dynamic chunks `160–1,920 ms`); **VibeVoice-ASR** (`2601.18184`, MIT, 7.5 Hz single-pass hour-scale meetings, see Chapter 17).
-- Full 268-repo license tracking, December multilingual breakdowns, and retired API timelines live in [`ecosystem.html`](../site/ecosystem.html) and [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md).
+- Full 268-repo license tracking, December multilingual breakdowns, and retired API timelines live in [`ecosystem.html`](../site_en/ecosystem.html) and [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md).
 
 </details>
 
@@ -359,19 +359,19 @@ $$
 
 In `E04-08`, normal speech frames maintain $\mathrm{AUDIORATIO}=0.84$ and normalized entropy `0.7076`, whereas collapsed silence drops $\mathrm{AUDIORATIO}$ to `0.12` and saturates entropy at `1.0000`. Across non-speech benchmarks, full and gated projection cut average hallucination rates by `92.21%` and `88.05%` relative. Gated projection still costs `0.33–4.39` percentage points of WER on LibriSpeech, while sparse-autoencoder steering (`2606.07473`) offers a related route covered in Chapter 7. On `E04-08`'s orthogonal construction, rank-2 projection zeros hallucination energy from `2.4620` to `0.0` while retaining `100.0%` of orthogonal speech energy.
 
-**Listening Comparison (Synthetic Mechanism Clips + Real Speech Baselines; lower volume before playback)**: The first 3 synthetic clips are exported by [`generate_ch05_audio.py`](../codes/chapters/ch05/examples/generate_ch05_audio.py) at shared gain `0.9308` (global noisy SNR `5.00 dB`, in-syllable SNR `~6.00 dB`); the final 2 clips are real LibriVox `sestinas_1808_librivox` speech (Public Domain Mark 1.0, see [`MANIFEST.json`](../assets/audio/real_voice/MANIFEST.json)):
+**Listening Comparison (Real Recorded Masters + LibriVox Baselines; lower volume before playback)**: The first 3 clips are exported by [`generate_ch05_audio.py`](../codes/chapters/ch05/examples/generate_ch05_audio.py) from real English male speech (`en_male_clean.wav`) and real cafe babble (`env_cafe_babble_real.wav`) at shared gain `1.0047` (`5.00 dB` whole-clip / `6.00 dB` active-window SNR); the final 2 clips are real LibriVox `sestinas_1808_librivox` speech (Public Domain Mark 1.0, see [`MANIFEST.json`](../assets/audio/real_voice/MANIFEST.json)):
 
 | Audio Clip (16 kHz Mono) | Level / Source License | Listening Focus & Acoustic Challenge |
 |---|---|---|
-| [ch05_clean_speech_sim.wav](../codes/chapters/ch05/audio/ch05_clean_speech_sim.wav) | $-16.08$ / $-3.12\ \mathrm{dBFS}$ (synthetic, gain `0.9308`) | `0.10–2.46 s` with 5 low-pitch syllables ($f_0\approx 122\ \mathrm{Hz}$), `25 ms` voiceless onsets, and clean gaps |
-| [ch05_noisy_snr5_sim.wav](../codes/chapters/ch05/audio/ch05_noisy_snr5_sim.wav) | $-14.86$ / $-1.41\ \mathrm{dBFS}$ (synthetic, $+5\ \mathrm{dB}$ SNR) | Notice noise filling the `0.52–0.58 s` and `0.98–1.12 s` gaps and masking weak consonant onsets |
-| [ch05_silence_halluc_trigger.wav](../codes/chapters/ch05/audio/ch05_silence_halluc_trigger.wav) | $-22.89$ / $-3.05\ \mathrm{dBFS}$ (synthetic, silence trigger) | Speech only during `0.08–0.56 s`, followed by `2.0 s` of `-49.31 dBFS` hum simulating AED anchor loss |
+| [ch05_clean_speech_sim.wav](../codes/chapters/ch05/audio/ch05_clean_speech_sim.wav) | $-17.10$ / $-2.46\ \mathrm{dBFS}$ (real male speech, gain `1.0047`) | `0.10–2.46 s` across 5 clean active speech windows ($f_0\approx 122\ \mathrm{Hz}$) with crisp consonant onsets and clean gaps |
+| [ch05_noisy_snr5_sim.wav](../codes/chapters/ch05/audio/ch05_noisy_snr5_sim.wav) | $-15.89$ / $-1.41\ \mathrm{dBFS}$ (real speech + cafe babble, $+5.00\ \mathrm{dB}$ SNR) | Notice real multi-talker cafe babble filling gaps and masking weak consonant onsets and upper formants |
+| [ch05_silence_halluc_trigger.wav](../codes/chapters/ch05/audio/ch05_silence_halluc_trigger.wav) | $-20.84$ / $-2.47\ \mathrm{dBFS}$ (real short speech + silence trigger) | Real speech only during `0.08–0.56 s`, followed by `2.00 s` of `-46.69 dBFS` low-pass cafe room floor simulating AED anchor loss |
 | [rv_001_80.wav](../assets/audio/real_voice/rv_001_80.wav) | `sestinas_001` offset `80 s` (PD Mark 1.0) | Natural coarticulation, consonant lenition, and breath pauses testing LM-free CTC greedy limits |
 | [rv_002_20.wav](../assets/audio/real_voice/rv_002_20.wav) | `sestinas_002` offset `20 s` (PD Mark 1.0) | Reduced unstressed function words and tempo shifts needing contextual LM disambiguation |
 
 ![Figure 28: Streaming Partial-Result Stabilizer Flicker–Lag Trade-off and Noisy ASR Confidence Calibration](../figures_en/fig28_ch05_post_asr_stabilizer.png)
 
-**Three Questions to Read Figure 28**: (1) **Why does the stabilizer add almost no latency in panel `(a)`?** Without stabilization (`W=1`), flicker reaches `24.3%`; `W=4, k=2` (`sherpa-mic` settings) slashes flicker to `3.0%` at just `50 ms` mean lag. (2) **What hazard does the red shading in panel `(b)` expose?** Uncalibrated noisy ASR is sharply overconfident (`ECE = 0.110`), hitting only `~0.65` true accuracy when reporting `0.85` confidence—inviting misfired downstream agent tool calls. (3) **How much does the green curve recover?** Selective temperature calibration shrinks `ECE` over `13×` to `0.008`, hugging the diagonal $y = x$.
+**Three Questions to Read Figure 28**: (1) **Why does the stabilizer add almost no latency in panel `(a)`?** Without stabilization (`W=1`), flicker reaches `24.3%`; `W=4, k=2` (`sherpa-asr-mic` settings) slashes flicker to `3.0%` at just `50 ms` mean lag. (2) **What hazard does the red shading in panel `(b)` expose?** Uncalibrated noisy ASR is sharply overconfident (`ECE = 0.110`), hitting only `~0.65` true accuracy when reporting `0.85` confidence—inviting misfired downstream agent tool calls. (3) **How much does the green curve recover?** Selective temperature calibration shrinks `ECE` over `13×` to `0.008`, hugging the diagonal $y = x$.
 
 <a name="sec-4-2-4"></a>
 
@@ -435,7 +435,7 @@ In `E04-19` ($f_r = 12.5\ \mathrm{Hz},\ r_w = 3.0$ words/s), Yorùbá ($\Phi=3.8
 
 ![Figure 80b: Three-Language 12.5 Hz Audio-to-BPE Token Ratios and LAL Acoustic Language-Alignment Margin Flip](../figures_en/fig80b_ch18_codeswitch_bpe_lal.png)
 
-**Three Questions to Read Figure 80b**: (1) **What structural risk does panel `(a)` expose?** Yorùbá's `3.04×` BPE fragmentation cuts the audio-to-text ratio by two-thirds, breaking multimodal interleaving ratios tuned on English. (2) **How does frame-level LAL rescue the English word in panel `(b)`?** Without LAL, the `-1.20` margin falls into the red homophone-corruption zone; relaxing the prior with a frame-level language head flips it to `+1.595`. (3) **Where does it still fail?** On single-syllable loanwords like `"PR"` or `"bug"`, a 1–2 frame LID lag can miss the switch boundary. Code-switching corpora and benchmarks include `ASCEND` (`2112.06223`), `CS-Dialogue` (`2502.18913`), `SwitchLingua / SAER` (`2506.00087`), and `FLEURS` (`2205.12446`); full tables live in [`ecosystem.html`](../site/ecosystem.html).
+**Three Questions to Read Figure 80b**: (1) **What structural risk does panel `(a)` expose?** Yorùbá's `3.04×` BPE fragmentation cuts the audio-to-text ratio by two-thirds, breaking multimodal interleaving ratios tuned on English. (2) **How does frame-level LAL rescue the English word in panel `(b)`?** Without LAL, the `-1.20` margin falls into the red homophone-corruption zone; relaxing the prior with a frame-level language head flips it to `+1.595`. (3) **Where does it still fail?** On single-syllable loanwords like `"PR"` or `"bug"`, a 1–2 frame LID lag can miss the switch boundary. Code-switching corpora and benchmarks include `ASCEND` (`2112.06223`), `CS-Dialogue` (`2502.18913`), `SwitchLingua / SAER` (`2506.00087`), and `FLEURS` (`2205.12446`); full tables live in [`ecosystem.html`](../site_en/ecosystem.html).
 
 ---
 
@@ -524,7 +524,7 @@ Across multilingual benchmarks such as **FLEURS / FLEURS-R** (`2205.12446`, `240
 
 ### 4.3.4 Active 2026-12-25 Simultaneous Translation Pillars
 
-As of `2026-12-25`, simultaneous speech translation has converged onto open sparse-MoE / delayed-stream backbones alongside low-lag commercial services (transitional variants and multilingual breakdowns archived in [`ecosystem.html`](../site/ecosystem.html)):
+As of `2026-12-25`, simultaneous speech translation has converged onto open sparse-MoE / delayed-stream backbones alongside low-lag commercial services (transitional variants and multilingual breakdowns archived in [`ecosystem.html`](../site_en/ecosystem.html)):
 
 | Flagship Pillar | Provenance & Status | Architecture & Key Properties |
 |---|---|---|
@@ -584,7 +584,7 @@ $$
 
 > **30-Second Hand Calculation**: Following `E04-15`, place three unit-circle prototypes at `0° / 75° / 180°` and a class-0 embedding at `35°` ($s=16$). Its true cosine is $\cos 35^\circ = \mathbf{0.819152}$, with impostor angles `40°` and `145°`. At $m=0$, logits are `[13.1064, 12.2567, -13.1064]` and loss is only **`0.355948`**. Adding $m = 0.2\ \mathrm{rad}$ (`11.459°`) increases the true angle to `46.459°`, dropping its logit to `11.0219` (below the impostor's `12.2567`) and jumping loss to **`1.490109`** (unrounded delta **`+1.134160`**), forcing tighter clustering. Sweeping thresholds over `E04-15`'s 600 test scores yields **`EER = 2.5%`** ($\eta^* = 0.5069$) and normalized **`minDCF = 0.29`**.
 
-<details data-pdf-mode="open-compact"><summary>Derivation Proof: Monotonic Tail Guard for $\theta + m > \pi$ & Normalized minDCF</summary>
+<details data-pdf-mode="open-compact"><summary>Derivation Proof: Monotonic Tail Guard for θ + m > π & Normalized minDCF</summary>
 
 Because $\cos(\cdot)$ turns upward past $\pi$, implementations (`s2st_waitk_diarize.py`) substitute the piecewise-linear monotonic tail $\cos\theta_{i,y_i} - m\sin(\pi - m)$ whenever $\theta_{i,y_i} + m > \pi$. To compare systems on a uniform scale, divide raw DCF by the trivial baseline $\min(C_{\mathrm{miss}}P_{\mathrm{tgt}}, C_{\mathrm{fa}}(1 - P_{\mathrm{tgt}}))$ so an always-reject or always-accept classifier scores exactly `1.0`.
 
@@ -626,7 +626,7 @@ $$
    - **Gen 2 — Local powerset segmentation + cross-window clustering**: Each frame selects one mutually exclusive speaker subset. `DiariZen` (`2409.09408`) models 4 talkers with up to 2-way overlap (`1+4+6=11` classes) plus constrained AHC; `pyannote.audio 4.0 community-1` shifts from AHC to variational Bayesian VBx clustering (verify gated commercial license `L13`).
    - **Gen 3 — Arrival-time deterministic ordering**: **NVIDIA `Sortformer`** (`2409.06656`) and **`Streaming Sortformer v2 / v2.1`** (`2507.18446`, `>200× RTFx`, v2 CC-BY-4.0 / v2.1 NVIDIA Open Model License) assign track IDs by first speaking onset, removing $S!$ permutations altogether; **`NVIDIA Nemotron 3 Diarization`** (2026) couples with `Nemotron 3.5 Transcribe` for hour-scale real-time meetings.
    - **Gen 4 — LLM-coupled & Target-Speaker ASR (TS-ASR)**: `DiarizationLM` (`2401.03506`), `SpeakerLM` (`2508.06372`), and `VibeVoice-ASR` (`2601.18184`) unify diarization and ASR; TS-ASR injects an enrolled voiceprint to transcribe only the target speaker amid crosstalk.
-2. **LLM-SOT extensions**: `LLM-SOT` (`2408.17431`), speaker-embedding `SA-SOT` (`2403.02010`), serialized prompting `SOP` (`2509.04488`), and role tags `[Doctor]/[Patient]` (`2506.10349`); full catalog in [`ecosystem.html`](../site/ecosystem.html).
+2. **LLM-SOT extensions**: `LLM-SOT` (`2408.17431`), speaker-embedding `SA-SOT` (`2403.02010`), serialized prompting `SOP` (`2509.04488`), and role tags `[Doctor]/[Patient]` (`2506.10349`); full catalog in [`ecosystem.html`](../site_en/ecosystem.html).
 
 </details>
 
@@ -657,13 +657,13 @@ $$
 
 Two evaluation pitfalls immediately stand out. First, in `E04-17`'s `100`-frame meeting where A and B each speak `60` frames with `20` overlapped frames (`20%` clock overlap), $D_{\mathrm{ref}} = 120$ speaker-frames. Single-speaker clustering assigns at most one speaker per frame, inevitably missing `20` frames for an unbreakable **`DER = 20/120 = 16.67%`** floor even with zero non-overlap errors, whereas Powerset EEND reaches `0.0%`. Second, `E04-18` exposes time-blind `cpWER`: if A says `"yes"` at `1.0 s` (missed) and the model hallucinates `"yes"` at `24.5 s`, `cpWER` reports a bogus `0.0%`, while $\Delta = 5.0\ \mathrm{s}$ `tcpWER` flags 1 deletion + 1 insertion to expose the true **`50.0%`** error.
 
-**Voiceprint & Two-Talker Overlap Synthetic Listening Set** (shared gain `1.1333`; lower volume first). Speaker intervals overlap across `0.92–1.62 s`, with `~0.62 s` of true simultaneous speech after brief pauses:
+**Voiceprint & Two-Talker Overlap Real-Speech Listening Set** (real English male `en_male_clean.wav` + real English female `en_female_clean.wav`, shared gain `0.9957`; lower volume first). Speaker intervals overlap across `0.92–1.62 s` (`0.70 s` span, `0.62 s` of true simultaneous speech after brief pauses):
 
-| Audio Clip (2.56 s, 16 kHz Mono, Gain `1.1333`) | RMS / Peak (dBFS) | Listening Cue & Voiceprint Metrics |
+| Audio Clip (2.56 s, 16 kHz Mono, Gain `0.9957`) | RMS / Peak (dBFS) | Listening Cue & Voiceprint Metrics |
 |---|---|---|
-| [ch05_speaker_a_ref.wav](../codes/chapters/ch05/audio/ch05_speaker_a_ref.wav) | $-14.74$ / $-1.41$ | Low-pitch syllables ($f_0\approx 122\ \mathrm{Hz}$, formants $0.95\times$); Mel cosine `0.9973` vs. clean clip A |
-| [ch05_speaker_b_ref.wav](../codes/chapters/ch05/audio/ch05_speaker_b_ref.wav) | $-14.66$ / $-1.41$ | Bright high pitch ($f_0\approx 232\ \mathrm{Hz}$, formants $1.24\times$); cross-speaker cosine drops to `0.6359` |
-| [ch05_overlap_two_talkers.wav](../codes/chapters/ch05/audio/ch05_overlap_two_talkers.wav) | $-16.24$ / $-2.69$ | `0.08–0.92 s` A only, `0.92–1.62 s` two-talker barge-in overlap, `1.62–2.46 s` B only |
+| [ch05_speaker_a_ref.wav](../codes/chapters/ch05/audio/ch05_speaker_a_ref.wav) | $-18.56$ / $-2.54$ | Real Speaker A enrollment (`en_male_clean.wav`, distinct excerpt, $f_0\approx 122\ \mathrm{Hz}$); spectral cosine **`0.9621`** vs. clean clip A |
+| [ch05_speaker_b_ref.wav](../codes/chapters/ch05/audio/ch05_speaker_b_ref.wav) | $-18.93$ / $-2.54$ | Real Speaker B enrollment (`en_female_clean.wav`, $f_0\approx 200\ \mathrm{Hz}$); cosine **`0.5724`** vs. clean A (**`0.5352`** vs. ref A) |
+| [ch05_overlap_two_talkers.wav](../codes/chapters/ch05/audio/ch05_overlap_two_talkers.wav) | $-18.51$ / $-1.41$ | Real two-talker mix: `0.08–0.92 s` A only, `0.92–1.62 s` barge-in overlap, `1.62–2.46 s` B only |
 
 <a id="omni-mini-3"></a>
 

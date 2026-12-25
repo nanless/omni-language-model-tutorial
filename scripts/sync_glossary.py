@@ -634,7 +634,7 @@ def _extract_group_nav_counts(sec_body: str) -> list[int] | None:
         if len(tbl) < 2 or len(tbl[0]) != 4:
             continue
         data_rows = tbl[1:]
-        if all("#group-" in r[0] for r in data_rows):
+        if all(("#group-" in r[0] or "#en-group-" in r[0]) for r in data_rows):
             counts: list[int] = []
             for r in data_rows:
                 m = re.search(r"\d+", r[3])
@@ -651,7 +651,7 @@ def _sync_group_nav_table(sec_body: str, group_counts: list[int]) -> str:
         return sec_body
     out_lines: list[str] = []
     for ln in sec_body.splitlines(keepends=True):
-        m = re.search(r"#group-([1-7])\)", ln)
+        m = re.search(r"#(?:en-)?group-([1-7])\)", ln)
         if m and ln.lstrip().startswith("|"):
             g_idx = int(m.group(1)) - 1
             expected_count = group_counts[g_idx]

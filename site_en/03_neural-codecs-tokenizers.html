@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="15d05ed23c47">
+<meta name="tutorial-source-digest" content="b443b249b1c4">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -230,7 +231,7 @@ window.MathJax = {
 </table></div>
 <hr />
 <h2 id="sec-3-1">3.1 Reconstruction Losses and Quantization Gradients: Mapping Continuous Latents to Integers</h2>
-<p>Training "waveform $\to$ latents $\to$ discrete indices $\to$ waveform" end to end requires clearing two hurdles. First, time-domain mean squared error collapses under tiny phase shifts, so perceptual fidelity relies on multi-scale spectral magnitude losses and adversarial discriminators. Second, nearest-neighbor table lookup behaves like a flat staircase with zero derivative almost everywhere, requiring straight-through estimators and codebook stabilization to restore gradient flow.</p>
+<p>Training "waveform $\to$ latents $\to$ discrete indices $\to$ waveform" end-to-end requires clearing two hurdles. First, time-domain mean squared error collapses under tiny phase shifts, so perceptual fidelity relies on multi-scale spectral magnitude losses and adversarial discriminators. Second, nearest-neighbor table lookup behaves like a flat staircase with zero derivative almost everywhere, requiring straight-through estimators and codebook stabilization to restore gradient flow.</p>
 <h3 id="sec-3-1-1">3.1.1 Multi-Resolution STFT Loss: Balancing Loud Fundamentals and Faint High-Frequency Fricatives</h3>
 <p>Shifting a pure sine wave $\sin(\omega t)$ by half a cycle turns it into $-\sin(\omega t)$. Human hearing notices almost no difference, yet sample-wise squared error $\|\sin - (-\sin)\|_2^2 = 4\|\sin\|_2^2$ surges to four times the original signal energy. Faced with high-frequency overtones whose phase is hard to align sample by sample, optimizing raw time-domain $L_2$ forces the decoder toward muffled, near-zero averages.</p>
 <p>Production codecs instead compute a <strong>Multi-Resolution STFT (MR-STFT) loss</strong> over magnitude spectrograms across $M$ window lengths, pairing <strong>linear spectral convergence</strong> with <strong>log-magnitude $L_1$</strong>. The linear term anchors loud low-frequency fundamentals carrying most of the signal energy, whereas the logarithmic term magnifies relative errors in faint high-frequency fricatives.</p>
@@ -244,6 +245,9 @@ $$</p>
 <p><strong>Symbol Quick Reference</strong>: Here $x$ and $\hat{x}$ denote target and reconstructed waveforms; $X_m[k,\ell]$ is the complex STFT coefficient of scale $m$ at frequency bin $k$ and time frame $\ell$; $\mathbf{S}_m = |X_m[k,\ell]|$ and $\hat{\mathbf{S}}_m$ are the corresponding linear magnitude spectrograms; $\|\cdot\|_F$ denotes the Frobenius norm; $N_m$ is the total number of time-frequency bins; and $\varepsilon = 10^{-7}$ prevents division by zero and log underflow. Averaging across all $M$ window scales yields the total loss $\mathcal{L}_{\mathrm{MR\text{-}STFT}}$.</p>
 </blockquote>
 <p>On the <code>16 kHz</code> two-harmonic test in <code>E03-01</code> (three scales <code>256 / 512 / 1024</code>, periodic Hann windows, quarter-window hops), identical inputs produce exact <code>0.0</code> loss. Under a pure phase shift, spectral convergence stays tiny at <code>0.0021</code> (total loss <code>0.3490</code>), whereas high-frequency envelope distortion pushes spectral convergence up to <code>0.4814</code> (total loss <code>1.3313</code>), cleanly separating benign phase shifts from genuine spectral distortion.</p>
+<blockquote class="callout callout-boundary">
+<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: <a class="eq-ref" href="#eq-3-1">Eq. (3-1)</a> inspects magnitude spectra only and ignores inter-bin phase coupling, so using it alone at <code>1–3 kbps</code> still leaves metallic buzz unless paired with the discriminators in §3.1.2; likewise, relying on a single STFT window forces an unavoidable blur between plosive transients and low-frequency harmonics.</p>
+</blockquote>
 <h3 id="sec-3-1-2">3.1.2 Adversarial Discriminators and Gradient Balancing: Eliminating Low-Bitrate Metallic Buzz</h3>
 <p>Magnitude-only spectral losses discard phase coupling and often leave a metallic buzz at <code>1–3 kbps</code>. Industrial codecs add three complementary discriminator families to audit waveforms together. A <strong>Multi-Period Discriminator (MPD)</strong> folds the 1D waveform by prime periods $p \in \{2,3,5,7,11\}$ to expose glitches in voiced harmonics. A <strong>Multi-Scale Discriminator (MSD)</strong> inspects envelope smoothness across downsampled waveforms. A <strong>Multi-Scale Complex STFT Discriminator (MS-STFTD)</strong> runs 2D convolutions directly on real and imaginary STFT planes to enforce local phase coherence.</p>
 <p>During joint multi-loss training, if MR-STFT gradients are two orders of magnitude larger than adversarial gradients, the GAN term becomes ineffective. EnCodec introduces a <strong>gradient loss balancer</strong> at the decoder output that normalizes each loss gradient by its moving norm before weighting. At <code>1.1 kbps</code>, Mimi goes further by dropping pointwise reconstruction altogether and relying on Hinge GAN, feature matching, and semantic distillation for crisper speech.</p>
@@ -666,14 +670,15 @@ $$</p>
 </blockquote>
 <figure id="fig-14" class="book-figure"><a class="figure-original" href="../figures_en/fig14_ch03_rvq_residual_decay.png" title="Open full-size figure"><img loading="lazy" alt="Figure 14: Geometric decay of RVQ residual energy across codebook depth and diminishing marginal SNR gains" src="../figures_en/fig14_ch03_rvq_residual_decay.png" /></a><figcaption>Figure 14: Geometric decay of RVQ residual energy across codebook depth and diminishing marginal SNR gains</figcaption></figure>
 <p><strong>Three Questions to Read <a class="fig-ref" href="#fig-14">Figure 14</a></strong> (<code>25 Hz</code> four-vowel log-Mel latents): (1) <strong>Which curve leads the left panel?</strong> Residual energy ratio falls along a decay envelope ($\rho = 0.63$) from roughly <code>30%</code> down to <code>1.2%</code>. (2) <strong>What do the dual axes on the right show?</strong> The blue left axis tracks cumulative SNR (<code>5.4 → 19.4 dB</code>) while cyan bars on the right axis show per-stage gain, with levels 1–2 delivering <code>51%</code> of the total lift. (3) <strong>Why does this differ from <code>E03-08</code>'s linear gain?</strong> Adjacent real speech frames are strongly correlated and concentrate energy in top principal components, whereas <code>E03-08</code>'s isotropic Gaussian vectors spread variance equally across all dimensions.</p>
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en&embed=1" data-sim-title="Sim-03 Kernel Lab: RVQ / FSQ / Voxtral Hybrid Quantization & Measured Waveform SNR">
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab01_mel_rvq_codec.html?embed=1&lang=en" data-sim-title="Sim-03 Kernel Lab: RVQ / FSQ / Voxtral Hybrid Quantization & Measured Waveform SNR">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
       Micro-Simulator: Sim-03 Kernel Lab — RVQ / FSQ / Voxtral Hybrid Quantization &amp; Measured Waveform SNR
-      <span class="sim-embed-sub">Load on demand · Drag RVQ depth, FSQ grid levels, Voxtral 12.5 Hz hybrid bitrates, and MiMo non-uniform codebooks to compute live reconstructed waveform SNR</span>
+      <span class="sim-embed-sub">Load on demand · Drag RVQ depth Q and switch Mimi, X-Codec 2.0 FSQ, Voxtral 12.5 Hz hybrid, MiMo non-uniform, and VibeVoice 7.5 Hz presets to compute live waveform SNR</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">Expand Interactive Micro-Simulator</button>
+      <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en" target="_blank" rel="noopener">Open in new tab</a>
     </div>
   </div>
   <div class="sim-embed-stage"></div>
@@ -697,7 +702,7 @@ $$</p>
 </details>
 <h3 id="sec-3-2-3">3.2.3 Single-Codebook Compression and Transitional Lineage</h3>
 <p>To let text-only language models emit speech without multi-codebook heads, the single-codebook track ($Q=1$) scaled up table capacity and decoder strength at sub-kilobit rates. <strong>BigCodec</strong> (<code>arXiv:2409.05377</code>, 159M parameters, <code>80 Hz</code>, single codebook $V=8{,}192$, <code>1.04 kbps</code>) achieves <code>PESQ-WB 2.68</code> and <code>MUSHRA 92.33</code> on LibriSpeech <code>test-clean</code>. <strong>WavTokenizer</strong> reaches high single-stream naturalness at <code>0.48/0.90 kbps</code> (<code>40/75 Hz</code>), while <strong>Kanade / MioCodec</strong> (<code>arXiv:2602.00594</code>) pushes single-layer content-timbre decoupling down to <strong><code>171–341 bps</code></strong>.</p>
-<p>Earlier transitional designs explored shallower layers, spectral targets, and explicit factorization: <code>HiFi-Codec</code> (group-parallel shallow RVQ), <code>APCodec</code> (48 kHz amplitude/phase dual-path iSTFT), <code>Single-Codec</code> (<code>304.69 bps</code> global timbre split), <code>LFSC</code> (early 21.5 Hz FSQ, succeeded by <strong>NVIDIA NanoCodec</strong>), <code>SpeechTokenizer</code> (serial semantic distillation), <code>FACodec</code> (multi-factor gradient reversal), and <code>U-Codec</code> (5 Hz factorized residuals). Together they paved the way toward modern low-frame-rate, collapse-free, and hybrid architectures (full lineage and repositories appear in <code>ecosystem.html</code> and <a href="research/01_codecs_and_tokenizers.html">HB-01</a>).</p>
+<p>Earlier transitional designs explored shallower layers, spectral targets, and explicit factorization: <code>HiFi-Codec</code> (group-parallel shallow RVQ), <code>APCodec</code> (48 kHz amplitude/phase dual-path iSTFT), <code>Single-Codec</code> (<code>304.69 bps</code> global timbre split), <code>LFSC</code> (early 21.5 Hz FSQ, succeeded by <strong>NVIDIA NanoCodec</strong>), <code>SpeechTokenizer</code> (serial semantic distillation), <code>FACodec</code> (multi-factor gradient reversal), and <code>U-Codec</code> (5 Hz factorized residuals). Together they paved the way toward modern low-frame-rate, collapse-free, and hybrid architectures (full lineage and repositories appear in <a href="../site_en/ecosystem.html">ecosystem.html</a> and <a href="research/01_codecs_and_tokenizers.html">HB-01</a>).</p>
 <h3 id="sec-3-2-4">3.2.4 Lookup-Free Implicit Scalar Quantization (FSQ / BSQ) and Voxtral Hybrid VQ+FSQ</h3>
 <p>Instead of patching dead entries in a learned lookup table, <strong>Finite Scalar Quantization (FSQ, <code>arXiv:2309.15505</code>)</strong> drops the codebook matrix altogether. It projects encoder features into a compact $D_{\mathrm{fsq}}$-dimensional bottleneck and directly squashes and rounds axis $j$ onto $L_j$ fixed integer ticks. In 2026, <strong>Voxtral Codec</strong> (<code>arXiv:2603.25551</code>) combines the strengths of VQ and FSQ at <code>12.5 Hz</code> across two heterogeneous branches: a semantic branch keeps <strong>1 level of learned VQ</strong> ($V_{\mathrm{sem}} = 8{,}192$) to align tightly with linguistic content, while an acoustic branch uses <strong>36-dimensional 21-level FSQ</strong> to capture timbre, prosody, and room detail without dead codes or deep RVQ residual drift. First budget the hybrid payload on our uniform decimal bitrate scale:</p>
 <h4 id="h4-core-equation-6-hybrid-semantic-vq-m">Core Equation 6: Hybrid Semantic-VQ + Multi-Axis Acoustic-FSQ Bitrate Arithmetic (<code>E03-11</code>)</h4>
@@ -720,16 +725,22 @@ $$</p>
 </thead>
 <tbody>
 <tr>
+<td>$f_r$</td>
+<td>Control</td>
+<td>Discrete token frame rate</td>
+<td>positive real, <code>Hz</code> (Voxtral: $12.5\ \mathrm{Hz}$)</td>
+</tr>
+<tr>
 <td>$Q_{\mathrm{sem}},\; V_{\mathrm{sem}}$</td>
 <td>Control</td>
 <td>Codebook depth and vocabulary size of the semantic VQ branch</td>
 <td>positive integers (Voxtral: $1$ and $8{,}192$)</td>
 </tr>
 <tr>
-<td>$D_{\mathrm{fsq}},\; L_j$</td>
+<td>$D_{\mathrm{fsq}},\; j,\; L_j$</td>
 <td>Control</td>
-<td>Bottleneck width and discrete tick count per axis of the acoustic FSQ branch</td>
-<td>positive integers (Voxtral: $D_{\mathrm{fsq}}=36$, each $L_j=21$)</td>
+<td>Bottleneck width, axis index, and discrete tick count on axis $j$ of acoustic FSQ</td>
+<td>$j \in \{1,\dots,D_{\mathrm{fsq}}\}$ (Voxtral: $D_{\mathrm{fsq}}=36, L_j=21$)</td>
 </tr>
 <tr>
 <td>$b_{\mathrm{sem}},\; b_{\mathrm{fsq}}$</td>
@@ -842,12 +853,12 @@ $$</p>
 </details>
 <h3 id="sec-3-2-5">3.2.5 Listening Comparison (Group A): Hearing RVQ Depth and FSQ Grid Artifacts Firsthand</h3>
 <blockquote>
-<p><strong>Listening Comparison (Group A · <code>[Synthetic Mechanism Audio Illustration]</code>)</strong>: These 6 deterministic pure-NumPy <code>16 kHz</code>, <code>2.56 s</code> mechanism illustration clips (<a href="../codes/chapters/ch03/audio/MANIFEST.json"><code>MANIFEST.json</code></a>, shared export gain <code>0.585951</code>; lower your volume before listening) contain a continuous <code>0.00–2.56 s</code> four-vowel <code>/a/→/i/→/u/→/e/</code> glide and a high-frequency unvoiced fricative burst at <strong><code>t = 1.25 s</code></strong>. They isolate quantization staircase artifacts only and are not equivalent to real-speech listening tests. Two public-domain real human voice clips (LibriVox, <a href="../assets/audio/real_voice/MANIFEST.json"><code>MANIFEST.json</code></a>) follow for comparing natural breathiness and pitch micro-tremor.</p>
+<p><strong>Listening Comparison (Group A)</strong>: These 6 deterministic <code>16 kHz</code>, <code>2.56 s</code> contrast clips are reconstructed via <code>25 Hz</code> Mel RVQ and FSQ from a public-domain real English female speech master (<code>en_female_clean.wav</code>, LibriVox Public Domain Mark 1.0; see <a href="../codes/chapters/ch03/audio/MANIFEST.json"><code>MANIFEST.json</code></a>, shared export gain <code>0.341059</code>; lower your volume before listening), isolating how quantization depth behaves on real human speech. Two standalone public-domain real-voice excerpts (LibriVox, <a href="../assets/audio/real_voice/MANIFEST.json"><code>MANIFEST.json</code></a>) follow for comparing natural breathiness and pitch micro-tremor.</p>
 </blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Audio Clip ([Synthetic Mechanism Audio Illustration], shared gain 0.585951) / RMS / Peak (dBFS))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Audio Clip (real English female speech en_female_clean.wav, shared gain 0.341059) / RMS / Peak (dBFS))"><table>
 <thead>
 <tr>
-<th scope="col">Audio Clip (<code>[Synthetic Mechanism Audio Illustration]</code>, shared gain <code>0.585951</code>)</th>
+<th scope="col">Audio Clip (real English female speech <code>en_female_clean.wav</code>, shared gain <code>0.341059</code>)</th>
 <th scope="col" style="text-align: right;">RMS / Peak (dBFS)</th>
 <th scope="col" style="text-align: right;">MR-STFT Loss</th>
 <th scope="col">What Artifact to Listen For</th>
@@ -856,43 +867,43 @@ $$</p>
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch03/audio/ch03_ref_clean.wav"><code>ch03_ref_clean.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch03_ref_clean.wav" src="../codes/chapters/ch03/audio/ch03_ref_clean.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;">$-18.29$ / $-6.58$</td>
+<td style="text-align: right;">$-27.67$ / $-11.28$</td>
 <td style="text-align: right;">$0.0000$</td>
-<td>Reference: crisp fricative brightness at <code>t = 1.25 s</code> and smooth vowel glide</td>
+<td>Real English female reference: crisp sibilant detail and natural formants</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch03/audio/ch03_rvq_q1_50bps.wav"><code>ch03_rvq_q1_50bps.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch03_rvq_q1_50bps.wav" src="../codes/chapters/ch03/audio/ch03_rvq_q1_50bps.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;">$-22.19$ / $-8.98$</td>
-<td style="text-align: right;">$1.0253$</td>
-<td>Full glide: single-stage RVQ shows blocky timbre steps and muffled highs</td>
+<td style="text-align: right;">$-34.74$ / $-21.59$</td>
+<td style="text-align: right;">$1.7461$</td>
+<td>Full clip: single-stage RVQ keeps only a coarse spectral envelope and muffled highs</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch03/audio/ch03_rvq_q2_100bps.wav"><code>ch03_rvq_q2_100bps.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch03_rvq_q2_100bps.wav" src="../codes/chapters/ch03/audio/ch03_rvq_q2_100bps.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;">$-21.56$ / $-6.58$</td>
-<td style="text-align: right;">$0.9138$</td>
-<td><code>0.5–1.5 s</code>: stage 2 restores main formant tracks, noticeably reducing dullness</td>
+<td style="text-align: right;">$-30.92$ / $-14.89$</td>
+<td style="text-align: right;">$1.5924$</td>
+<td>Continuous syllables: stage 2 restores main formant tracks, reducing dullness</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch03/audio/ch03_rvq_q4_200bps.wav"><code>ch03_rvq_q4_200bps.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch03_rvq_q4_200bps.wav" src="../codes/chapters/ch03/audio/ch03_rvq_q4_200bps.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;">$-20.47$ / $-6.26$</td>
-<td style="text-align: right;">$0.8268$</td>
-<td><code>t = 1.25 s</code>: fricative brightness recovers and staircase stepping fades</td>
+<td style="text-align: right;">$-30.95$ / $-15.39$</td>
+<td style="text-align: right;">$1.4067$</td>
+<td>Full clip: 4-stage residuals restore fine texture with the lowest MR-STFT loss here</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch03/audio/ch03_fsq_3level.wav"><code>ch03_fsq_3level.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch03_fsq_3level.wav" src="../codes/chapters/ch03/audio/ch03_fsq_3level.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;">$-18.12$ / $-1.41$</td>
-<td style="text-align: right;">$1.0672$</td>
-<td>Vowel transitions: coarse 3-level FSQ snaps audibly across grid boundaries</td>
+<td style="text-align: right;">$-22.73$ / $-1.41$</td>
+<td style="text-align: right;">$2.4343$</td>
+<td>Syllable transitions: coarse 3-level FSQ jumps abruptly across grid boundaries</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch03/audio/ch03_fsq_8level.wav"><code>ch03_fsq_8level.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch03_fsq_8level.wav" src="../codes/chapters/ch03/audio/ch03_fsq_8level.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;">$-20.34$ / $-4.85$</td>
-<td style="text-align: right;">$0.7873$</td>
-<td>Full glide check: fine 8-level FSQ glides smoothly with the lowest loss here</td>
+<td style="text-align: right;">$-30.54$ / $-16.21$</td>
+<td style="text-align: right;">$1.4251$</td>
+<td>Full clip check: fine 8-level FSQ tracks smoothly, just behind <code>RVQ Q=4</code></td>
 </tr>
 </tbody>
 </table></div>
-<p>Note: <code>50 / 100 / 200 bps</code> for RVQ counts index payload only; the synthetic reconstruction also pairs graded phase perturbations (up to <code>0.65 / 0.35 / 0.12 rad</code> for RVQ and <code>0.42 / 0.06 rad</code> for FSQ), so perceptual improvement reflects both finer quantization and cleaner phase. Comparing the real human clips <a href="../assets/audio/real_voice/rv_001_20.wav"><code>rv_001_20.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="rv_001_20.wav" src="../assets/audio/real_voice/rv_001_20.wav">Use the WAV link above to download.</audio> (listen for natural breaths and fricative transients) and <a href="../assets/audio/real_voice/rv_001_50.wav"><code>rv_001_50.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="rv_001_50.wav" src="../assets/audio/real_voice/rv_001_50.wav">Use the WAV link above to download.</audio> (listen for continuous-speech pitch micro-tremor) confirms that real high-frequency detail is far more fragile than synthetic glides and usually requires $Q \ge 4$ or a neural vocoder to rebuild phase.</p>
+<p>Note: <code>50 / 100 / 200 bps</code> for RVQ counts index payload only; on this real-speech group, <strong><code>RVQ Q=4</code> (<code>1.4067</code>) slightly outperforms <code>FSQ 8-level</code> (<code>1.4251</code>)</strong>, and the reconstructions pair graded phase perturbations (up to <code>0.65 / 0.35 / 0.12 rad</code> for RVQ and <code>0.42 / 0.06 rad</code> for FSQ), so perceptual improvement reflects both finer quantization and cleaner phase. Comparing the standalone real human clips <a href="../assets/audio/real_voice/rv_001_20.wav"><code>rv_001_20.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="rv_001_20.wav" src="../assets/audio/real_voice/rv_001_20.wav">Use the WAV link above to download.</audio> (listen for natural breaths and fricative transients) and <a href="../assets/audio/real_voice/rv_001_50.wav"><code>rv_001_50.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="rv_001_50.wav" src="../assets/audio/real_voice/rv_001_50.wav">Use the WAV link above to download.</audio> (listen for continuous-speech pitch micro-tremor) confirms that real high-frequency detail is fragile and usually requires $Q \ge 4$ or a neural vocoder to rebuild phase.</p>
 <hr />
 <h2 id="sec-3-3">3.3 Semantic-Acoustic Decoupling and Core Architecture Pillars: Mimi, Qwen3-TTS-12Hz, and MOSS</h2>
 <p>Feeding pure acoustic codec tokens directly into an LLM drives up word error rates and causes dropped syllables: changing speaker timbre or room reverb alters the acoustic tokens for the exact same spoken word, wasting language-model capacity. A modern speech tokenizer must separate <strong>what was said (semantics)</strong> from <strong>how it was said (timbre and acoustics)</strong> at very low frame rates.</p>
@@ -1013,10 +1024,10 @@ R_{\mathrm{Mimi}}(16) &= 12.5 \times 16 \times 11 = 2{,}200\ \mathrm{bps}\ (200\
 $$</p>
 <p>Here $R_{\mathrm{Mimi}}(Q)$ denotes the decimal payload bitrate (<code>bps</code>) when retaining the first $Q$ codebooks, and values in parentheses show the corresponding token emission rate (<code>tok/s</code>).</p>
 </details>
-<figure id="fig-16" class="book-figure"><a class="figure-original" href="../figures_en/fig16_ch03_mimi_three_bitrates.png" title="Open full-size figure"><img loading="lazy" alt="Figure 16: Bitrates and reconstruction metrics across three Mimi codebook depths and Qwen-TTS-12Hz, with Mimi 8-cb from the SAC re-evaluation" src="../figures_en/fig16_ch03_mimi_three_bitrates.png" /></a><figcaption>Figure 16: Bitrates and reconstruction metrics across three Mimi codebook depths and Qwen-TTS-12Hz, with Mimi 8-cb from the SAC re-evaluation</figcaption></figure>
-<p><strong>Three Questions to Read <a class="fig-ref" href="#fig-16">Figure 16</a></strong>: (1) <strong>Why should you not treat the 6/8/16-cb Mimi bars on the left as one controlled curve?</strong> Those three columns come from separate evaluation pipelines: DualCodec Table 3, SAC Table 1 (<code>arXiv:2510.16841</code>), and Qwen3-TTS Table 4. (2) <strong>What do the right dual axes show?</strong> At <code>12.5 Hz</code>, expanding from 6 to 16 codebooks scales token emission linearly from <code>75</code> to <code>200 tok/s</code>. (3) <strong>Where is the one strictly same-table comparison?</strong> The two rightmost bars both come from <code>Qwen3-TTS</code> Table 4 at identical <code>2.20 kbps / 200 tok/s</code>, where <code>Qwen3-TTS-Tokenizer-12Hz</code> beats Mimi 16-cb by <code>+0.33</code> <code>PESQ-WB</code> (<code>3.21</code> vs. <code>2.88</code>).</p>
+<figure id="fig-16" class="book-figure"><a class="figure-original" href="../figures_en/fig16_ch03_mimi_three_bitrates.png" title="Open full-size figure"><img loading="lazy" alt="Figure 16: Bitrates and reconstruction metrics across three Mimi codebook depths and Qwen-TTS-12Hz (Mimi 8-cb bars sourced from SAC, Llasa, and FlowTokenizer)" src="../figures_en/fig16_ch03_mimi_three_bitrates.png" /></a><figcaption>Figure 16: Bitrates and reconstruction metrics across three Mimi codebook depths and Qwen-TTS-12Hz (Mimi 8-cb bars sourced from SAC, Llasa, and FlowTokenizer)</figcaption></figure>
+<p><strong>Three Questions to Read <a class="fig-ref" href="#fig-16">Figure 16</a></strong>: (1) <strong>Why should you not treat the 6/8/16-cb Mimi bars on the left as one controlled curve?</strong> Those three columns come from separate evaluation pipelines: 6-cb from DualCodec Table 3, 8-cb combining <code>PESQ-WB 2.26</code> (SAC Table 1, <code>arXiv:2510.16841</code>), <code>STOI 0.91</code> (Llasa Table 1), and <code>UTMOS 3.63</code> (FlowTokenizer), and 16-cb from Qwen3-TTS Table 4 (full single-source columns appear in the Table 3-1 note below). (2) <strong>What do the right dual axes show?</strong> At <code>12.5 Hz</code>, expanding from 6 to 16 codebooks scales token emission linearly from <code>75</code> to <code>200 tok/s</code>. (3) <strong>Where is the one strictly same-table comparison?</strong> The two rightmost bars both come from <code>Qwen3-TTS</code> Table 4 at identical <code>2.20 kbps / 200 tok/s</code>, where <code>Qwen3-TTS-Tokenizer-12Hz</code> beats Mimi 16-cb by <code>+0.33</code> <code>PESQ-WB</code> (<code>3.21</code> vs. <code>2.88</code>).</p>
 <h3 id="sec-3-3-2">3.3.2 Eight Core Pillars as of 2026: Four Causal Streaming + Four Low-Bitrate, FSQ, and Continuous Routes</h3>
-<p>To serve both real-time causal dialogue and ultra-low-bitrate or continuous bridging, this chapter focuses on <strong>8 representative pillars</strong> as of <code>2026-12-25</code> (full repositories, license tiers, and reproduction scripts live in <a href="research/01_codecs_and_tokenizers.html">HB-01</a> and <code>ecosystem.html</code>).</p>
+<p>To serve both real-time causal dialogue and ultra-low-bitrate or continuous bridging, this chapter focuses on <strong>8 representative pillars</strong> as of <code>2026-12-25</code> (full repositories, license tiers, and reproduction scripts live in <a href="research/01_codecs_and_tokenizers.html">HB-01</a> and <a href="../site_en/ecosystem.html">ecosystem.html</a>).</p>
 <p><strong>Part I — Four Causal Streaming Pillars</strong>:</p>
 <p><strong>(1) <code>MOSS-Audio-Tokenizer</code> (including <code>Nano</code>, Apache-2.0)</strong>: Replaces convolutions with a pure Causal Audio Transformer (CAT, 1.6B parameters), pushing LibriSpeech <code>PESQ-WB</code> to <code>3.41</code> at <code>12.5 Hz / 2.00 kbps</code> (16-cb). Its 22M-parameter, 48 kHz stereo lightweight variant <strong><code>MOSS-Audio-Tokenizer-Nano</code></strong> still hits <code>PESQ-WB 2.89 / STOI 0.95</code> at the same bitrate for edge full-duplex deployment.</p>
 <p><strong>(2) <code>Qwen3-TTS-Tokenizer-12Hz</code> (<code>arXiv:2601.15621</code>)</strong>: Scales causal parallel RVQ to <code>12.5 Hz × 16</code> levels (1 semantic + 15 acoustic, <code>2.20 kbps</code>). The backbone predicts only <code>CB0</code> while a lightweight 5-layer <strong>MTP</strong> (Multi-Token Prediction) head fills <code>CB1..15</code> in one step. Paired with causal <strong>Code2Wav</strong>, it reaches <code>97 ms</code> first-packet latency and LibriSpeech <code>PESQ-WB 3.21 / UTMOS 4.16 / SIM-o 0.95</code> (a <code>25 Hz</code> variant handles slower fine-grained synthesis).</p>
@@ -1103,7 +1114,7 @@ $$</p>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Single-Source Protocol Note</strong>: <code>Mimi 8-cb</code> drifts slightly across paper pipelines. Table 3-1 anchors strictly to Llasa Table 1 (<code>arXiv:2502.04128v1</code>, printed as <code>Mini</code> in the paper) at <strong><code>PESQ-WB 2.25 / STOI 0.91 / UTMOS 3.56 / SIM 0.73</code></strong> (WER <code>2.96%</code>). Figures <a class="fig-ref" href="#fig-16">16</a> and <a class="fig-ref" href="#fig-17">17</a> plot the independent SAC Table 1 re-evaluation (<code>arXiv:2510.16841</code>), which reports <code>PESQ-WB 2.26 / STOI 0.90 / UTMOS 3.50 / SIM 0.70</code> (FlowTokenizer separately reports <code>UTMOS 3.63</code>). Never mix columns from different papers into one row.</p>
+<p><strong>Single-Source Protocol Note</strong>: <code>Mimi 8-cb</code> drifts slightly across paper pipelines. Table 3-1 anchors strictly to the complete Llasa Table 1 column (<code>arXiv:2502.04128v1</code>, printed as <code>Mini</code> in the paper) at <strong><code>PESQ-WB 2.25 / STOI 0.91 / UTMOS 3.56 / SIM 0.73</code></strong> (WER <code>2.96%</code>), while SAC Table 1 (<code>arXiv:2510.16841</code>) reports the complete column <code>PESQ-WB 2.26 / STOI 0.90 / UTMOS 3.50 / SIM 0.70</code> and FlowTokenizer separately reports <code>UTMOS 3.63</code>. In <a class="fig-ref" href="#fig-16">Figure 16</a>, the <code>Mimi 8-cb</code> bars plot <code>PESQ-WB 2.26</code> (SAC), <code>STOI 0.91</code> (Llasa), and <code>UTMOS 3.63</code> (FlowTokenizer), and <a class="fig-ref" href="#fig-17">Figure 17</a> uses SAC's <code>PESQ-WB 2.26</code>; when citing or auditing, keep each single-source column intact rather than mixing rows.</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Model / System / Architecture / Params)"><table>
 <thead>
@@ -1168,6 +1179,7 @@ c_2 = \frac{\sum_{t=1}^{T} p_{\mathrm{st}}(t)\phi_2(u_t)}{\sum_{t=1}^{T}\phi_2(u
 $$</p>
 <blockquote>
 <p><strong>Symbol Quick Reference</strong>: Here $p_{\mathrm{st}}(t)$ is the relative semitone contour (<code>12 st = 1,200¢</code> per octave); $c_0, c_1, c_2$ measure mean pitch height, rising/falling slope, and dipping curvature. Under speaker pitch transposition $f_0 \to \kappa f_0$, the factor $\kappa$ cancels exactly in the ratio: in <code>E03-19</code>, a male voice ($f_{\mathrm{ref}}=130\ \mathrm{Hz}$) and female voice ($230\ \mathrm{Hz}$) differ by nearly <code>150 Hz</code> on Tone 1 yet collapse identically onto $c_0 = +7.00\ \mathrm{st}$ (re-projection error $3.55 \times 10^{-15}\ \mathrm{st}$).</p>
+<p><strong>30-Second Numerical Check &amp; Failure Boundary</strong>: On a 3-frame rising contour $p_{\mathrm{st}} = [-2, 0, +2]\ \mathrm{st}$ at centered times $u = [-0.5, 0, +0.5]$, <a class="eq-ref" href="#eq-3-22">Eq. (3-22)</a> yields $c_0 = 0$, $\sum u_t^2 = 0.5$, $c_1 = [(-2)(-0.5) + 0 + (+2)(+0.5)] / 0.5 = \mathbf{+4.0\ \mathrm{st}}$, and $c_2 = 0$, isolating a pure rising Tone 2 slope. <strong>Failure Boundary</strong>: <a class="eq-ref" href="#eq-3-22">Eq. (3-22)</a> requires voiced pitch $f_0(t) > 0$; unvoiced consonants or silence make $\log_2 0$ undefined, and octave-halving pitch-tracker errors ($-12\ \mathrm{st}$ jumps) corrupt all three moments unless voiced masking and de-glitching run first.</p>
 </blockquote>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>Derivation & Proof: Pitch Weight Drowning in Coarse Semantic VQ and ToneUnit Bounded FSQ Recovery (Eqs. 3-23 and 3-24)</summary>
@@ -1189,7 +1201,7 @@ $$</p>
 <p>Here $z_d$ is the raw coordinate on channel $d$, $s_d > 0$ is its physical bound, $h_d = (L_d - 1)/2$ is the level half-span, $b_d \in \{0,\dots,L_d-1\}$ is the integer grid index, and $\hat{z}_d$ is the dequantized value.</p>
 </details>
 <figure id="fig-80" class="book-figure"><a class="figure-original" href="../figures_en/fig80_ch18_tonal_f0_collapse.png" title="Open full-size figure"><img loading="lazy" alt="Figure 80: Collapse of Mandarin four-tone /ma/ pitch contours under coarse semantic VQ vs. tone recovery via ToneUnit FSQ and residual pitch VQ" src="../figures_en/fig80_ch18_tonal_f0_collapse.png" /></a><figcaption>Figure 80: Collapse of Mandarin four-tone /ma/ pitch contours under coarse semantic VQ vs. tone recovery via ToneUnit FSQ and residual pitch VQ</figcaption></figure>
-<p><strong>Three Questions to Read <a class="fig-ref" href="#fig-80">Figure 80</a></strong> (<code>E03-20</code>): (1) <strong>What happened to the gray dotted curve on the left?</strong> Unsupervised coarse semantic K-means retains just <code>2.40%</code> of pitch variance, flattening all four tones. (2) <strong>What do the bars on the right prove?</strong> Single-codebook four-tone accuracy drops to <code>23.33%</code> (RMSE <code>353.8¢</code>), whereas <code>ToneUnit</code> $5\times 5\times 5$ FSQ and a 16-codeword residual pitch VQ both restore <code>100.0%</code> accuracy while cutting RMSE to <code>147.7¢</code> and <code>47.7¢</code>. (3) <strong>How can you hear it directly?</strong> Compare <a href="../codes/chapters/ch19/audio/ch19_mandarin_4tones_clean.wav"><code>ch19_mandarin_4tones_clean.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch19_mandarin_4tones_clean.wav" src="../codes/chapters/ch19/audio/ch19_mandarin_4tones_clean.wav">Use the WAV link above to download.</audio> (clear four-tone melodies at <code>0.08 / 0.72 / 1.36 / 2.00 s</code>) with <a href="../codes/chapters/ch19/audio/ch19_mandarin_4tones_collapsed.wav"><code>ch19_mandarin_4tones_collapsed.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch19_mandarin_4tones_collapsed.wav" src="../codes/chapters/ch19/audio/ch19_mandarin_4tones_collapsed.wav">Use the WAV link above to download.</audio> (pitch flattened to <code>192 Hz</code>, erasing tone distinctions; shared gain <code>0.8028</code>, lower volume before listening).</p>
+<p><strong>Three Questions to Read <a class="fig-ref" href="#fig-80">Figure 80</a></strong> (<code>E03-20</code>): (1) <strong>What happened to the gray dotted curve on the left?</strong> Unsupervised coarse semantic K-means retains just <code>2.40%</code> of pitch variance, flattening all four tones. (2) <strong>What do the bars on the right prove?</strong> Single-codebook four-tone accuracy drops to <code>23.33%</code> (RMSE <code>353.8¢</code>), whereas <code>ToneUnit</code> $5\times 5\times 5$ FSQ and a 16-codeword residual pitch VQ both restore <code>100.0%</code> accuracy while cutting RMSE to <code>147.7¢</code> and <code>47.7¢</code>. (3) <strong>How can you hear it directly?</strong> Compare <a href="../codes/chapters/ch19/audio/ch19_mandarin_4tones_clean.wav"><code>ch19_mandarin_4tones_clean.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch19_mandarin_4tones_clean.wav" src="../codes/chapters/ch19/audio/ch19_mandarin_4tones_clean.wav">Use the WAV link above to download.</audio> (vocal-tract formants extracted from a real Mandarin four-tone recording <code>zh_four_tones.wav</code>, CC BY 3.0; clear four-tone melodies at <code>0.08 / 0.72 / 1.36 / 2.00 s</code>) with <a href="../codes/chapters/ch19/audio/ch19_mandarin_4tones_collapsed.wav"><code>ch19_mandarin_4tones_collapsed.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch19_mandarin_4tones_collapsed.wav" src="../codes/chapters/ch19/audio/ch19_mandarin_4tones_collapsed.wav">Use the WAV link above to download.</audio> (same vocal tract flattened to <code>192 Hz</code>, erasing tone distinctions; shared gain <code>0.56301</code>, lower volume before listening).</p>
 <hr />
 <h2 id="sec-3-4">3.4 Ultra-Low Frame Rates, Variable Frame Rates, and Acoustic BPE Frontiers</h2>
 <h3 id="sec-3-4-1">3.4.1 Streaming Buffering Floor vs. Offline Breakthroughs Below 6.25 Hz (<code>arXiv:2606.16969</code>)</h3>
@@ -1401,7 +1413,7 @@ $$</p>
 <figure id="fig-18" class="book-figure"><a class="figure-original" href="../figures_en/fig18_ch03_vocoder_streaming_ola.png" title="Open full-size figure"><img loading="lazy" alt="Figure 18: Streaming vocoder chunk-boundary continuity comparison and OLA redundant compute cost curve" src="../figures_en/fig18_ch03_vocoder_streaming_ola.png" /></a><figcaption>Figure 18: Streaming vocoder chunk-boundary continuity comparison and OLA redundant compute cost curve</figcaption></figure>
 <p><strong>Three Questions to Read <a class="fig-ref" href="#fig-18">Figure 18</a></strong>: (1) <strong>Which curve snaps at <code>20.0 ms</code> on the left?</strong> The red dotted curve (cacheless hard cut) breaks vertically, the blue dashed curve (<code>4 ms</code> Hann OLA) smooths the seam, and the solid teal curve (causal ring cache) overlays the offline ground truth identically. (2) <strong>What trade-off do the right dual axes reveal?</strong> Raising overlap to <code>50%</code> drives OLA error down to <code>-58 dB</code>, but the blue dashed compute overhead climbs to <code>100%</code>. (3) <strong>Why does the green line hug the zero-overhead floor?</strong> Causal state caching attains exact <code>0.0</code> error at <code>0%</code> redundant compute.</p>
 <blockquote>
-<p><strong>Listening Comparison (Group B · <code>[Synthetic Mechanism Audio Illustration]</code>, shared gain <code>0.861948</code>; lower your volume before listening)</strong>: Injecting a <code>2.2 rad</code> chunk-boundary phase jump every <code>0.16 s</code> (<code>0.16 / 0.32 / 0.48 s...</code>), compare <a href="../codes/chapters/ch03/audio/ch03_chunk_hard_click.wav"><code>ch03_chunk_hard_click.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch03_chunk_hard_click.wav" src="../codes/chapters/ch03/audio/ch03_chunk_hard_click.wav">Use the WAV link above to download.</audio> (max boundary diff <code>1.0580</code>, click ratio <code>57.38×</code>, showing unmistakable rhythmic pops) with <a href="../codes/chapters/ch03/audio/ch03_chunk_ola_smooth.wav"><code>ch03_chunk_ola_smooth.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch03_chunk_ola_smooth.wav" src="../codes/chapters/ch03/audio/ch03_chunk_ola_smooth.wav">Use the WAV link above to download.</audio> (<code>16 ms</code> complementary Hann OLA slashes boundary diff <code>19×</code> to <code>0.0555</code> and removes the clicks completely).</p>
+<p><strong>Listening Comparison (Group B, real English female speech <code>en_female_clean.wav</code>, shared gain <code>0.944352</code>; lower your volume before listening)</strong>: Slicing the <code>16 kHz</code> real English female master into <code>0.16 s</code> chunks with $\pi\ \mathrm{rad}$ phase inversion on odd chunks, compare <a href="../codes/chapters/ch03/audio/ch03_chunk_hard_click.wav"><code>ch03_chunk_hard_click.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch03_chunk_hard_click.wav" src="../codes/chapters/ch03/audio/ch03_chunk_hard_click.wav">Use the WAV link above to download.</audio> (<code>-17.64 / -1.41 dBFS</code>, <code>max_seam_diff = 1.0958</code>, <code>click_ratio = 94.713</code>, showing unmistakable rhythmic pops) with <a href="../codes/chapters/ch03/audio/ch03_chunk_ola_smooth.wav"><code>ch03_chunk_ola_smooth.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch03_chunk_ola_smooth.wav" src="../codes/chapters/ch03/audio/ch03_chunk_ola_smooth.wav">Use the WAV link above to download.</audio> (<code>-17.82 / -1.41 dBFS</code>, where <code>16 ms</code> complementary Hann OLA slashes <code>max_seam_diff</code> by <code>28.8×</code> to <code>0.0380</code> and <code>click_ratio</code> by <code>27.2×</code> to <code>3.482</code>, removing the clicks completely).</p>
 </blockquote>
 <h3 id="sec-3-5-4">3.5.4 First-Packet Latency Decomposition and the Code2Wav Measurement Ledger</h3>
 <h4 id="h4-core-equation-10-streaming-first-pac">Core Equation 10: Streaming First-Packet Total Latency and Code2Wav Upsampling Chain (<code>E03-16</code>)</h4>
@@ -1730,35 +1742,35 @@ $$</p>
 </details>
 <p><a id="e03-13"></a></p>
 <h4 id="e03-13-heading">E03-13: Transposed-Convolution Checkerboard Aliasing and BigVGAN Snake Monotonicity</h4>
-<p><strong>Problem</strong>: Compare interior overlap counts for $K=5$ vs. $K=4$ at $N_{\mathrm{in}}=8, S=2$ via <a class="eq-ref" href="#eq-3-27">Eq. (3-27)</a>, and check monotonicity of $\alpha=2.0$ Snake activation on a 9-point grid over <code>[-2, 2]</code> via <a class="eq-ref" href="#eq-3-28">Eq. (3-28)</a>.</p>
+<p><strong>Problem</strong> (hand math + zero-GPU check): Compare interior overlap counts for $K=5$ vs. $K=4$ at $N_{\mathrm{in}}=8, S=2$ via <a class="eq-ref" href="#eq-3-27">Eq. (3-27)</a>, and check monotonicity of $\alpha=2.0$ Snake activation on a 9-point grid over <code>[-2, 2]</code> via <a class="eq-ref" href="#eq-3-28">Eq. (3-28)</a>.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
 <p>At $K=5, S=2$, interior overlap alternates in <code>[2.0, 3.0]</code>, whereas $K=4, S=2$ stays constant at <code>[2.0, 2.0]</code>. Snake satisfies $f_2(0)=0.0$ with strictly positive forward differences.</p>
 </details>
 <p><a id="e03-14"></a></p>
 <h4 id="e03-14-heading">E03-14: Two-Layer Dilated Causal Conv1D Ring-Cache Equivalence and Streaming iSTFT Tail Length</h4>
-<p><strong>Problem</strong>: Pass 40 frames of 3-channel input through two causal layers $(K_1=3, d_1=1)$ and $(K_2=3, d_2=2)$, compute ring-cache lengths via <a class="eq-ref" href="#eq-3-30">Eq. (3-30)</a>, compare irregular-chunk <code>[1,3,5,7,11,13]</code> streaming against offline output, and find the minimum iSTFT tail length for $N_{\mathrm{fft}}=1024, H=256$ via <a class="eq-ref" href="#eq-3-29">Eq. (3-29)</a>.</p>
+<p><strong>Problem</strong> (hand math + zero-GPU check): Pass 40 frames of 3-channel input through two causal layers $(K_1=3, d_1=1)$ and $(K_2=3, d_2=2)$, compute ring-cache lengths via <a class="eq-ref" href="#eq-3-30">Eq. (3-30)</a>, compare irregular-chunk <code>[1,3,5,7,11,13]</code> streaming against offline output, and find the minimum iSTFT tail length for $N_{\mathrm{fft}}=1024, H=256$ via <a class="eq-ref" href="#eq-3-29">Eq. (3-29)</a>.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
 <p>Cache sizes are <code>2</code> and <code>4</code> frames, irregular-chunk max error is <code>4.44 × 10⁻¹⁶</code>, and streaming iSTFT minimum tail length is <code>768</code> samples (<code>48 ms</code>).</p>
 </details>
 <p><a id="e03-15"></a></p>
 <h4 id="e03-15-heading">E03-15: Hard Chunk Cut vs. Complementary Hann OLA Click Suppression</h4>
-<p><strong>Problem</strong>: Concatenate four <code>40 ms</code> chunks of a <code>240 Hz</code> sine wave at <code>16 kHz</code> (odd chunks phase-shifted by <code>0.75 rad</code>) using a 128-sample (<code>8 ms</code>) complementary Hann OLA via <a class="eq-ref" href="#eq-3-31">Eq. (3-31)</a>, and compare max boundary differences.</p>
+<p><strong>Problem</strong> (zero-GPU experiment): Concatenate four <code>40 ms</code> chunks of a <code>240 Hz</code> sine wave at <code>16 kHz</code> (odd chunks phase-shifted by <code>0.75 rad</code>) using a 128-sample (<code>8 ms</code>) complementary Hann OLA via <a class="eq-ref" href="#eq-3-31">Eq. (3-31)</a>, and compare max boundary differences.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
 <p>Window sum error is <code>0.0</code>; hard-cut max boundary diff <code>0.3435</code> drops under OLA to <code>0.0677</code> (<code>5.08×</code> click suppression).</p>
 </details>
 <p><a id="e03-17"></a></p>
 <h4 id="e03-17-heading">E03-17: Out-of-Domain Artifact Probe — Speech Codebook SNR Drop on Music and Fricatives</h4>
-<p><strong>Problem</strong>: Fit a 16-codeword codebook on speech dominated by its first 4 low-frequency dimensions, then compare quantization SNR against high-frequency out-of-domain music/fricative inputs via <a class="eq-ref" href="#eq-3-33">Eq. (3-33)</a>.</p>
+<p><strong>Problem</strong> (zero-GPU experiment): Fit a 16-codeword codebook on speech dominated by its first 4 low-frequency dimensions, then compare quantization SNR against high-frequency out-of-domain music/fricative inputs via <a class="eq-ref" href="#eq-3-33">Eq. (3-33)</a>.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
 <p>In-domain speech achieves <code>3.411 dB</code> while out-of-domain drops to <code>0.372 dB</code>, a net loss of <code>3.04 dB</code>.</p>
 </details>
 <p><a id="e03-18"></a></p>
-<h4 id="e03-18-heading">E03-18: Full-Chapter End-to-End Closed-Loop Verification</h4>
-<p><strong>Problem</strong>: Run <code>chapter03_experiments --exercise E03-18</code> to verify Split-RVQ MSE, active codewords in 6D <code>[4]^6</code> FSQ, causal ring-cache error, complementary OLA click ratio, and <code>12.5 Hz</code> first-packet latency in one pass.</p>
+<h4 id="e03-18-heading">E03-18: Full-Chapter End-to-End Verification</h4>
+<p><strong>Problem</strong> (zero-GPU capstone): Run <code>chapter03_experiments --exercise E03-18</code> to verify Split-RVQ MSE, active codewords in 6D <code>[4]^6</code> FSQ, causal ring-cache error, complementary OLA click ratio, and <code>12.5 Hz</code> first-packet latency in one pass.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
 <p>Split-RVQ MSE is <code>0.196548</code>; 64 frames naturally activate <code>63</code> distinct FSQ codewords; causal streaming error is <code>4.44 × 10⁻¹⁶</code>; OLA lowers click ratio from <code>7.281</code> to <code>1.469</code>; first-packet latency locks at <code>97.0 ms</code>.</p>
@@ -1791,7 +1803,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="02_acoustic-frontends-ssl.html">← Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>15d05ed23c47</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b443b249b1c4</code></div>
     </footer>
   </main>
   </div>

@@ -307,11 +307,27 @@
     }
   }
 
+  function hasKnownDur(inst) {
+    if (inst.audio && Number.isFinite(inst.audio.duration) && inst.audio.duration > 0) {
+      return true;
+    }
+    return inst.metaDur > 0;
+  }
+
   function getInstDur(inst) {
     if (inst.audio && Number.isFinite(inst.audio.duration) && inst.audio.duration > 0) {
       return inst.audio.duration;
     }
     return inst.metaDur > 0 ? inst.metaDur : 1;
+  }
+
+  function formatAudioMeta(sr, channels) {
+    var rate = Number(sr) || 0;
+    if (rate > 0) {
+      return rate + " Hz · " + (Number(channels) || 1) + "ch · " +
+        (IS_EN ? "Click waveform to seek, ←/→ nudge" : "点击波形跳播 · ←/→ 微调");
+    }
+    return IS_EN ? "Click waveform to seek · ←/→ nudge" : "点击波形任意位置跳播 · ←/→ 键盘微调";
   }
 
   function drawWaveform(inst, progressRatio) {
@@ -356,14 +372,16 @@
   }
 
   function syncPlayhead(inst, forcedTime) {
-    var dur = getInstDur(inst);
-    var cur = forcedTime !== undefined && forcedTime !== null
-      ? Math.max(0, Math.min(dur, forcedTime))
-      : Math.max(0, Math.min(dur, (inst.audio && inst.audio.currentTime) || 0));
+    var known = hasKnownDur(inst);
+    var dur = known ? getInstDur(inst) : 0;
+    var rawCur = forcedTime !== undefined && forcedTime !== null
+      ? Number(forcedTime) || 0
+      : ((inst.audio && inst.audio.currentTime) || 0);
+    var cur = known ? Math.max(0, Math.min(dur, rawCur)) : Math.max(0, rawCur);
     var ratio = dur > 0 ? Math.max(0, Math.min(1, cur / dur)) : 0;
     inst.playhead.style.left = (ratio * 100).toFixed(3) + "%";
-    inst.timeEl.textContent = fmtSec(cur) + " / " + fmtSec(dur);
-    inst.stage.setAttribute("aria-valuemax", dur.toFixed(2));
+    inst.timeEl.textContent = fmtSec(cur) + " / " + (known ? fmtSec(dur) : "--");
+    inst.stage.setAttribute("aria-valuemax", known ? dur.toFixed(2) : "0");
     inst.stage.setAttribute("aria-valuenow", cur.toFixed(2));
     drawWaveform(inst, ratio);
   }
@@ -447,9 +465,7 @@
     wrap.className = "audio-wave-player";
     wrap.dataset.audioKey = relKey;
 
-    var metaText = sr
-      ? (sr + " Hz · " + (rec.channels || 1) + "ch · " + (IS_EN ? "Click waveform to seek, ←/→ nudge" : "点击波形跳播 · ←/→ 微调"))
-      : (IS_EN ? "Click waveform to seek · ←/→ nudge" : "点击波形任意位置跳播 · ←/→ 键盘微调");
+    var metaText = formatAudioMeta(sr, rec && rec.channels);
 
     wrap.innerHTML =
       '<div class="awp-header">' +
@@ -487,6 +503,7 @@
       metaDur: metaDur,
       playBtn: wrap.querySelector(".awp-play-btn"),
       timeEl: wrap.querySelector(".awp-time"),
+      metaEl: wrap.querySelector(".awp-meta span"),
       stage: wrap.querySelector(".awp-wave-stage"),
       canvas: wrap.querySelector(".awp-canvas"),
       playhead: wrap.querySelector(".awp-playhead"),
@@ -617,9 +634,16 @@
         for (var i = 0; i < awpInstances.length; i++) {
           var inst = awpInstances[i];
           var rec = audioPeaksMap[inst.relKey];
-          if (rec && Array.isArray(rec.peaks) && rec.peaks.length) {
-            inst.peaks = rec.peaks;
-            if (Number(rec.duration_sec) > 0) inst.metaDur = Number(rec.duration_sec);
+          if (rec) {
+            if (Array.isArray(rec.peaks) && rec.peaks.length) {
+              inst.peaks = rec.peaks;
+            }
+            if (Number(rec.duration_sec) > 0) {
+              inst.metaDur = Number(rec.duration_sec);
+            }
+            if (inst.metaEl && Number(rec.sample_rate) > 0) {
+              inst.metaEl.textContent = formatAudioMeta(rec.sample_rate, rec.channels);
+            }
             syncPlayhead(inst);
           }
         }
@@ -771,7 +795,27 @@
 
   /* ---------------- 6. Click-to-Activate Micro-Simulators ---------------- */
 
+  var simHeightListenerBound = false;
+
   function initSimEmbeds() {
+    if (!simHeightListenerBound) {
+      simHeightListenerBound = true;
+      window.addEventListener("message", function (e) {
+        if (!e || !e.data || typeof e.data !== "object") return;
+        if (e.data.type !== "omni-lab-height") return;
+        var h = Number(e.data.height);
+        if (!Number.isFinite(h) || h <= 0) return;
+        var frames = document.querySelectorAll(".sim-embed-iframe");
+        for (var i = 0; i < frames.length; i++) {
+          if (frames[i].contentWindow === e.source) {
+            var clamped = Math.min(Math.max(460, Math.ceil(h) + 16), 1400);
+            frames[i].style.height = clamped + "px";
+            break;
+          }
+        }
+      });
+    }
+
     document.querySelectorAll(".sim-embed-card[data-sim-src]").forEach(function (card) {
       var btn = card.querySelector(".sim-activate-btn");
       var stage = card.querySelector(".sim-embed-stage");
@@ -785,10 +829,22 @@
             var sep = rawSrc.indexOf("?") === -1 ? "?" : "&";
             var src = rawSrc.indexOf("embed=1") === -1 ? (rawSrc + sep + "embed=1") : rawSrc;
             if (IS_EN && src.indexOf("lang=") === -1) src += "&lang=en";
+            var curTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+            if (src.indexOf("theme=") === -1 && curTheme === "dark") {
+              src += "&theme=dark";
+            }
             var iframe = document.createElement("iframe");
             iframe.className = "sim-embed-iframe";
-            iframe.setAttribute("loading", "lazy");
             iframe.setAttribute("title", card.dataset.simTitle || (IS_EN ? "Interactive micro-simulator" : "交互微模拟器"));
+            iframe.addEventListener("load", function () {
+              try {
+                if (iframe.contentWindow) {
+                  var liveTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+                  iframe.contentWindow.postMessage({ type: "omni-theme", theme: liveTheme }, "*");
+                  iframe.contentWindow.postMessage({ type: "omni-request-height" }, "*");
+                }
+              } catch (_e) {}
+            });
             iframe.src = src;
             stage.appendChild(iframe);
           }

@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="15d05ed23c47">
+<meta name="tutorial-source-digest" content="b443b249b1c4">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>Source &amp; GPU Reproduction Handbooks Index · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
 <meta name="omni-repo-root" content="../../">
@@ -140,7 +141,7 @@ window.MathJax = {
     <div class="beginner-banner" role="status"><span>Beginner concise mode active: advanced proofs and extended readings are hidden.</span><button type="button" class="page-tool-btn" data-toggle-beginner>Show full derivations</button></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div>
     <div class="content">
       <h1>Layer-2 Source Analysis &amp; GPU Reproduction Handbooks Index (HB-00)</h1>
-<p>This directory hosts all <strong>8 Layer-2 source-code and engineering reproduction handbooks</strong>, accompanying the book's <strong>26 core documents, 169 bilingual architecture figures, 99 quantitative JSON reports (729 paths / 54 oracles), 338 runnable exercises, 634 unit tests, 18 bundled real-audio master clips + 112 real-source deterministic contrastive WAVs (spanning 18 chapters), 9 LibriVox real-voice clips, 14 interactive browser labs &amp; micro-simulators (6 labs + 8 micro-simulators), 268 locked upstream repositories (259 GitHub + 9 Hugging Face; 201 default-allowed / 67 explicitly isolated), and 36 pure-NumPy kernels</strong>. Layer-1 chapters focus on durable theory and zero-GPU deterministic experiments, whereas Layer-2 handbooks cover upstream source anatomies, GPU training and serving recipes, four-layer license audits, and end-to-end delivery.</p>
+<p>This directory hosts all <strong>8 Layer-2 source-code and engineering reproduction handbooks</strong>, accompanying the book's <strong>26 core documents, 169 bilingual architecture figures, 99 quantitative JSON reports (729 paths / 54 oracles), 31 paired chapter pedagogical SVGs, 338 runnable exercises, 817 unit tests (79 modules), 18 bundled real-audio master clips + 9 standalone LibriVox excerpts + 18 suites (112 WAVs), 14 offline interactive tools (6 full labs + 8 chapter micro-simulators), 268 locked upstream repositories (259 GitHub + 9 Hugging Face; 201 default-allowed / 67 explicitly isolated), and 36 pure-NumPy kernels</strong>. Layer-1 chapters focus on durable theory and zero-GPU deterministic experiments, whereas Layer-2 handbooks cover upstream source anatomies, GPU training and serving recipes, four-layer license audits (<code>L01</code>–<code>L29</code>, 29 traps), and end-to-end delivery.</p>
 <blockquote>
 <p><strong>Information cutoff: 2026-12-25</strong>. Building on the <code>2026-12-15</code> baseline, this edition incorporates incremental checks of full-duplex APIs and open-weight models released between <code>2026-12-15</code> and <code>2026-12-25</code>, including <code>gemini-live-1/duplex-1</code>, <code>gpt-live-1.2</code>, <code>Meta Muse Realtime Voice</code>, <code>Voxtral 3.1</code>, <code>ZONOS3-Small</code>, <code>LongCat-AudioDiT2</code>, <code>Hy-SimulMT</code>, and <code>Ming-3.0</code>. API status, model version, and measurement dates are tracked separately; verify split and input conditions before citing a benchmark or cost estimate.</p>
 <p><strong>26-Chapter ↔ Compatibility Code Package (<code>chXX</code>) Quick Lookup</strong>: To preserve import stability across 7,000+ historical test and script references, physical package directories retain their initial names (<code>code_pkg</code> in <code>scripts/book_manifest.json</code>). Map current 26-document chapter IDs to compatibility packages below, or invoke the unified semantic CLI <code>omni-lab run &lt;chID&gt; &lt;exerciseID&gt;</code> for automatic routing:</p>
@@ -337,14 +338,14 @@ window.MathJax = {
 <td style="text-align: left;"><strong>HB-05</strong></td>
 <td style="text-align: left;"><a href="05_exercises_audio_and_labs.html"><code>05_exercises_audio_and_labs.md</code></a></td>
 <td style="text-align: left;">Ch. 0–23</td>
-<td style="text-align: left;">338 zero-GPU exercises (with <code>omni-lab</code> semantic CLI &amp; <code>--mode student</code> workbench), 634 unit tests, 36 pure-NumPy kernels, 18 bundled real-audio master clips + 112 real-source contrastive WAVs across 18 chapters (<code>--guide --lang {zh,en}</code> &amp; <code>--custom-*</code>) + 9 LibriVox clips, 169 figures, 99 quantitative JSON reports (729 paths / 54 oracles) &amp; 14 interactive browser labs &amp; micro-simulators (6 labs + 8 micro-simulators)</td>
+<td style="text-align: left;">338 zero-GPU exercises (with <code>omni-lab</code> semantic CLI &amp; <code>--mode student</code> workbench), 817 unit tests (79 modules), 36 pure-NumPy kernels, 18 bundled real-audio master clips + 9 standalone LibriVox excerpts + 18 suites (112 WAVs, <code>--guide --lang {zh,en}</code> &amp; <code>--custom-*</code>), 169 figures, 31 paired chapter pedagogical SVGs, 99 quantitative JSON reports (729 paths / 54 oracles) &amp; 14 offline interactive tools (6 full labs + 8 chapter micro-simulators)</td>
 <td style="text-align: center;">Published</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>HB-06</strong></td>
 <td style="text-align: left;"><a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a></td>
 <td style="text-align: left;">Ch. 15 &amp; full book</td>
-<td style="text-align: left;">Single-entity corpora &amp; benchmark catalogs, <code>2026-12-25</code> 7-matrix snapshot, 268 locked-repo four-layer license audit &amp; errata ledger</td>
+<td style="text-align: left;">Single-entity corpora &amp; benchmark catalogs, <code>2026-12-25</code> 7-matrix snapshot, 268 locked-repo four-layer license audit (<code>L01</code>–<code>L29</code>, 29 traps) &amp; errata ledger</td>
 <td style="text-align: center;">Published</td>
 </tr>
 <tr>
@@ -414,7 +415,7 @@ source ~/venvs/omni-layer2/bin/activate
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>15d05ed23c47</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b443b249b1c4</code></div>
     </footer>
   </main>
   </div>

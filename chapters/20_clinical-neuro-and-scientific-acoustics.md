@@ -392,7 +392,7 @@ $$\mathrm{BPFO} = \frac{N_b}{2}\,f_{\mathrm{shaft}}\left(1 - \frac{d_b}{D_p}\cos
 
 **三问读懂图 20-SVG3（左右两栏对照）**：
 
-- **① 左栏 `(a)` 的轴承外圈缺陷剖面与下方 CWRU 实测峰度卡片说明了什么？** SKF 6205 驱动端轴承含 $N_b = 9$ 颗滚珠，内圈旋转带动滚珠周期碾过 6 点钟外圈点蚀剥落坑并激发出 `2–6.5 kHz` 高频冲击（`1,797 rpm` 下理论 $\mathrm{BPFO} = 107.3\ \mathrm{Hz}$）；下方实测卡片直观对比 CWRU `97.mat`（健康平稳基线，原始峰度 `Kurt = 2.79`）与 `135.mat`（外圈故障强冲击，`Kurt = 6.73`，跃升 `2.41×`）。
+- **① 左栏 `(a)` 的轴承外圈缺陷剖面与下方 CWRU 实测峰度卡片说明了什么？** SKF 6205 驱动端轴承含 $N_b = 9$ 颗滚珠，内圈旋转带动滚珠周期碾过 6 点钟外圈点蚀剥落坑并激发出 `2–6.5 kHz` 高频冲击（`1,796 rpm` 下理论 $\mathrm{BPFO} = 107.3\ \mathrm{Hz}$）；下方实测卡片直观对比 CWRU `97.mat`（健康平稳基线，原始峰度 `Kurt = 2.79`）与 `135.mat`（外圈故障强冲击，`Kurt = 6.73`，跃升 `2.41×`）。
 - **② 右栏 `(b)` 的三阶包络解调链为什么要走“高频带通 → 希尔伯特包络 → 包络谱 FFT”，而不是直接对原信号做低频 FFT？** 原始频谱中 `107.3 Hz` 故障能量调制在 `2–6.5 kHz` 金属壳体共振载波上，低频段被轴频谐波与底噪掩盖；步骤 ① 先用高频带通隔离 `3.4 kHz`“钟声”冲击串（周期 $T \approx 9.28\ \mathrm{ms}$），步骤 ② 再借希尔伯特解析模值 $|z(t)|$ 剥离高频载波、留存纯周期冲击包络。
 - **③ 右栏 `(b)` 步骤 ③ 包络谱给出了怎样的诊断证据？可控合成对照在哪里？** 在 `0–360 Hz` 包络谱中，红线 `135.mat` 在 **`107.8 Hz`** 精准命中理论 `BPFO = 107.3 Hz`（仅差 `0.5 Hz`）并清晰现出 `2× (215.6 Hz)` 与 `3× (323.4 Hz)` 谐波，而绿虚线 `97.mat` 贴近平坦底噪；若需可控调节损伤程度并验证纯 NumPy 算法核，可转至文末合成对照实验 [`E20-10`](#e20-10)。
 
@@ -444,7 +444,7 @@ $$d_{\mathrm{adapt}}^2(\mathbf{z}) = \min\!\Bigl(d_M^2(\mathbf{z};\,\boldsymbol{
 > | [`ind_machine_healthy_real.wav`](../assets/audio/real_voice/downloaded/ind_machine_healthy_real.wav) | **真实 CWRU `97.mat`**（SKF 6205 健康） | 0 HP / `1,796 RPM` 平稳振动：原始峰度 $\kappa_{\mathrm{raw}} = \mathbf{2.79}$（$\kappa_{\mathrm{ex}} = -0.21$），原始 RMS `0.07269 g` |
 > | [`ind_machine_fault_real.wav`](../assets/audio/real_voice/downloaded/ind_machine_fault_real.wav) | **真实 CWRU `135.mat`**（外圈故障） | `0.007 in` 外圈剥落：原始峰度 $\kappa_{\mathrm{raw}} = \mathbf{6.73}$（$\kappa_{\mathrm{ex}} = +3.73$），包络主峰 **`107.8 Hz`** 命中理论 `BPFO = 107.3 Hz` |
 > | [`ch19_birdsong_fm_chirp.wav`](../codes/chapters/ch19/audio/ch19_birdsong_fm_chirp.wav) / [`ch19_birdsong_aliased_8k.wav`](../codes/chapters/ch19/audio/ch19_birdsong_aliased_8k.wav) | 真实夜莺 `bio_birdsong_real.wav` 衍生（共享增益 `1.0000`） | 原声 `4 kHz+` 能量 **`90.01%`**（RMS `-18.27 dBFS`）；无抗混叠 `8 kHz` 降采后 `4 kHz+` 归 **`0.0%`**（RMS `-18.32 dBFS`），高频鸟鸣倒折为低频幽灵音 |
-> | [`ch19_bearing_healthy.wav`](../codes/chapters/ch19/audio/ch19_bearing_healthy.wav) / [`ch19_bearing_fault_bpfo.wav`](../codes/chapters/ch19/audio/ch19_bearing_fault_bpfo.wav) | 真实 CWRU `97.mat` / `135.mat` 衍生（共享增益 `1.0366`） | 健康态 BPFO 1× SNR `8.03 dB`、$\kappa_{\mathrm{ex}} = -0.20$（RMS `-15.14 dBFS`）；故障态叠加 `107.3 Hz` 金属周期冲击，SNR 跃升至 **`51.97 dB`**、$\kappa_{\mathrm{ex}} = +3.70$（RMS `-15.26 dBFS`） |
+> | [`ch19_bearing_healthy.wav`](../codes/chapters/ch19/audio/ch19_bearing_healthy.wav) / [`ch19_bearing_fault_bpfo.wav`](../codes/chapters/ch19/audio/ch19_bearing_fault_bpfo.wav) | 真实 CWRU `97.mat` / `135.mat` 衍生（共享增益 `1.0366`） | 健康态 BPFO 1× SNR `8.03 dB`、$\kappa_{\mathrm{ex}} = -0.20$（RMS `-15.14 dBFS`）；故障态源自真实 CWRU 外圈剥落振动，自带 `107.3 Hz` 金属周期冲击特征，SNR 跃升至 **`51.97 dB`**、$\kappa_{\mathrm{ex}} = +3.70$（RMS `-15.26 dBFS`） |
 
 <a name="sec-20-3-5"></a>
 

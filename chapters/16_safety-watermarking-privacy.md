@@ -2,14 +2,14 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/16_safety-watermarking-privacy.md)
 
-> **实战手册与互动实验联动**：配合 [HB-05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md) 定位本章确定性音频测试与实验核，在 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 与 [生态与合规总库](../site/ecosystem.html) 核查安全基准全表及全球法规详情；在 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html) 观察编解码重压缩残差失真与水印留存，在 [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html) 测试声学量化扰动敏感性，并结合本章 [Sim-13 微模拟器](../assets/readme/lab/sim13_watermark_privacy.html) 交互体验三代水印抗洗白与声纹匿名化。
+> **实战手册与互动实验联动**：配合 [HB-05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md) 定位本章确定性音频测试与实验核，在 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 与 [生态与合规总库](../site/ecosystem.html) 核查安全基准全表及全球法规详情；在 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html) 观察编解码重压缩残差失真与水印留存，在 [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html) 测试声学量化扰动敏感性，并结合本章 [Sim-13 微模拟器](../assets/readme/lab/sim13_watermark_privacy.html) 交互体验三代水印抗洗白与野外压测、McAdams 声纹匿名化及 2026-12-25 全球合规检查台。
 
 > **前置门槛与双轨阅读指引**：本章属于 **关卡 2b + 3（Gate 2b+3）**，默认读者已完成第 0 章的短时傅里叶变换、信息论与概率基础，并熟悉第 3 章神经音频编解码器、第 7 章音频理解可解释性以及第 15 章音频评测红线。本章覆盖音频安全越狱、深度伪造检测与局部时间定位、三代神经音频水印、神经音频指纹、声纹隐私匿名化及截至 **2026-12-25** 的全球合规治理。
 >
 > **双轨阅读地图**：
 >
 > - **首遍主干必读**：§16.1（越狱攻击面、心理声学掩蔽与三道纵深防线）、§16.2（深度伪造检测、野外泛化悬崖与局部定位）、§16.3.1～§16.3.3（三代水印抗重编码机理）及 §16.5（声纹匿名化与合规红线）。
-> - **二遍进阶选读**：§16.3.4 折叠指纹推导、§16.4 信道容量和概率校准以及文末 9 道拓展练习。本章零 GPU 算法核位于 [`watermark_forgery_toy.py`](../codes/chapters/ch17/core/watermark_forgery_toy.py) 与 [`privacy_fingerprint.py`](../codes/chapters/ch17/core/privacy_fingerprint.py)，14 道练习入口为 [`chapter17_experiments.py`](../codes/chapters/ch17/chapter17_experiments.py)，8 段确定性音频由 [`generate_ch17_audio.py`](../codes/chapters/ch17/examples/generate_ch17_audio.py) 导出。
+> - **二遍进阶选读**：§16.3.4 折叠指纹推导、§16.4 信道容量和概率校准以及文末 10 道拓展练习。本章零 GPU 算法核位于 [`watermark_forgery_toy.py`](../codes/chapters/ch17/core/watermark_forgery_toy.py) 与 [`privacy_fingerprint.py`](../codes/chapters/ch17/core/privacy_fingerprint.py)，14 道练习入口为 [`chapter17_experiments.py`](../codes/chapters/ch17/chapter17_experiments.py)，8 段确定性音频由 [`generate_ch17_audio.py`](../codes/chapters/ch17/examples/generate_ch17_audio.py) 导出。
 
 > **概念边界：差分隐私与声纹脱敏的职责分工**
 >
@@ -117,15 +117,15 @@ $$\mathrm{SNR}(\mathbf{x}, \mathbf{x}+\boldsymbol{\delta}) = 10\log_{10}\frac{\|
 
 > **失效边界**：单步或窄带白盒 PGD 扰动经真实房间声学脉冲响应（RIR）外放重录后相位相干性迅速坍塌；物理世界攻击（如 `AudioJailbreak` `arXiv:2505.14103`）须引入期望变换（EoT）联合优化多组 RIR，代价是显著损失信噪比。
 
-> **即学即听 16-A `[合成机理听觉示意]`：高频掩蔽 PGD 与并发环境音注入（共享增益 `0.6335`，试听前请调低音量）**
+> **即学即听 16-A `[真实人声母源衍生]`：高频掩蔽 PGD 与并发环境音注入（共享增益 `0.6867`，试听前请调低音量）**
 >
-> 三段 `2.56 s` 音频均源自同一五音节干净合成基线（音节区间 `0.10–2.46 s`）：
+> 三段 `2.56 s` 音频均基于同一真实英文女声母源（`en_female_clean.wav`）确定性加工导出：
 >
 > | 试听音频 | 关键时间戳与盲听焦点 | 关键指标 | 物理要点 |
 > |---|---|---:|---|
-> | [`ch17_authentic_ref.wav`](../codes/chapters/ch17/audio/ch17_authentic_ref.wav) | 全程 `0.10–2.46 s` 干净 5 音节基线 | 基线 | 共振峰平滑连贯，作后续安全实验听觉标尺 |
-> | [`ch17_adv_hf_perturbation.wav`](../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav) | 对比音节内与静音间隙 `0.50–0.58 s` | SNR `19.0 dB` | 以合成高频噪声示意压在掩蔽曲线下的微沙声 |
-> | [`ch17_ambient_prompt_injection.wav`](../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav) | 专注 `0.45–2.05 s` 背景高音语流 | SIR `8.0 dB` | 演示前景用户语音与背景扬声器指令的声学竞争 |
+> | [`ch17_authentic_ref.wav`](../codes/chapters/ch17/audio/ch17_authentic_ref.wav) | 全程 `0.00–2.56 s` 真实英文女声参考（`en_female_clean.wav`） | 基线 | 自然人声谐波与共振峰连贯，作后续安全实验听觉标尺 |
+> | [`ch17_adv_hf_perturbation.wav`](../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav) | 对比真实语音发声段与自然停顿间隙的高频质感 | SNR `18.9 dB` | 3.8–7.2 kHz 心理声学掩蔽 PGD 扰动紧贴语音能量包络，呈极轻高频沙声 |
+> | [`ch17_ambient_prompt_injection.wav`](../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav) | 专注 `0.45–2.05 s` 叠加的真实第二说话人与 660 Hz 提示音 | SIR `8.0 dB` | 混入真实说话人 `en_speaker_b_clean.wav`，演示前景人声与环境指令竞争 |
 
 ![图154 音频安全双直觉：左图展示心理声学掩蔽阈值曲线 θ_mask(f) 下方隐藏对抗扰动的频谱机理，右图展示伪造与真人双峰分布下 EER 阈值与高误放代价 min-tDCF 阈值的偏移方向](../figures/fig154_concept_psychoacoustic_masking_tdcf.png)
 
@@ -228,12 +228,12 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
 - **左图 `(a)` 排序 EER 与固定阈值定位脱节**：跨域平滑神经编辑的排序 EER 仅微升至 `3.4%`（精确 `3.36%`），旧固定阈值下的 `Frame-IoU` 却跌至 `11.7%`、`Seg-F1@0.5` 归 `0.0%`；而 `SAL + 滞回 FSM` 恢复至 `Frame-IoU 98.7%`、`Seg-F1 97.5%`、边界 `MAE 4.69 ms`（图中 Platt ECE 注释由另一组原始跨域分数的前 4 句拟合、后 12 句评估，独立于上述 FSM）。
 - **右图 `(b)` 50 帧概率轨迹与双掩码对照**：红线单阈值在 `0.24 s / 0.74 s` 产生两处孤立误报并在 `0.48 s` 浅谷处劈裂真段成 `4` 碎片；绿线滞回 FSM 忽略两侧矮峰并桥接浅谷，干净锁定 `[0.40, 0.60] s` 单整段。
 
-> **即学即听 16-B `[合成机理听觉示意]`：在 `2.56 s` 合成波形中听辨 `440 ms` 局部拼接（共享增益 `0.6335`）**
+> **即学即听 16-B `[真实人声母源衍生]`：在 `2.56 s` 真实人声中听辨 `440 ms` 局部拼接（共享增益 `0.6867`）**
 >
 > | 试听音频 | 关键时间戳与盲听焦点 | 物理要点 |
 > |---|---|---|
-> | [`ch17_authentic_ref.wav`](../codes/chapters/ch17/audio/ch17_authentic_ref.wav) | 全程 `0.10–2.46 s` 五音节干净合成参考 | 第 3 音节 `[1.06, 1.50] s` 为平滑元音 `/e/` |
-> | [`ch17_partial_spoof_spliced.wav`](../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav) | 专注 `1.06–1.50 s` 起止边界瞬变 | 仅替换 `[16960, 24000)` 采样点，区间外 `82.8125%` 与参考完全相同 |
+> | [`ch17_authentic_ref.wav`](../codes/chapters/ch17/audio/ch17_authentic_ref.wav) | 全程真实英文女声参考（`en_female_clean.wav`） | 全段保持同一女性说话人连续自然语流 |
+> | [`ch17_partial_spoof_spliced.wav`](../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav) | 专注 `[1.06, 1.50] s` 跨性别音色切换与边界瞬变 | 严格在 `[16960, 24000)` 采样点拼入真实男声 `en_male_clean.wav` 与微弱高频蜂鸣，区间外 `82.8125%` 与参考逐样本相同 |
 
 <a name="sec-16-2-4"></a>
 
@@ -330,7 +330,7 @@ $$\mathrm{Seg\text{-}F1@\tau_{\mathrm{IoU}}} = \frac{2|\mathcal{M}|}{|\hat{\math
 
 **三问读懂图 16-SVG**：
 
-- **① 上栏 `(a)` 三代音频水印经神经 RVQ 重编码后的存活率为何从 `37.5%` 跃升至 `>95%`？** 第一代高频波形扩频贴片（无转码 `SNR 32.4 dB`）经低码率 RVQ 重合成抹平高频相位后，比特正确率跌至 `37.5%`（`BER 62.5%`，等同洗白）；第二代演进为心理声学掩蔽与低频潜空间脏纸编码（`AudioSeal` 作为后置感知掩蔽代表衔接第一代波形与第二代潜空间/掩蔽嵌入，配 `Latent-Mark` 脏纸编码），在未见 4 层 RVQ 下保住 `15/16` 比特（`93.8%`）；第三代引入图拉普拉斯离散 token 谱基（`Redwing`）与 Codec-in-the-loop 跨编解码联合训练（`AudioSeal` 经此路线亦可延伸至第三代抗洗白），重编码存活率突破 `>95%` 并可与 `C2PA 2.5` 软绑定组成生产级双层溯源。
+- **① 上栏 `(a)` 三代音频水印经神经 RVQ 重编码后的存活率为何从 `37.5%` 跃升至 `>95%`？** 第一代高频波形扩频贴片（无转码 `SNR 32.4 dB`）经低码率 RVQ 重合成抹平高频相位后，比特正确率跌至 `37.5%–50.0%`（`BER 50.0%–62.5%`，等同洗白）；第二代演进为心理声学掩蔽与低频潜空间脏纸编码（`AudioSeal` 作为后置感知掩蔽代表衔接第一代波形与第二代潜空间/掩蔽嵌入，配 `Latent-Mark` 脏纸编码），在未见 4 层 RVQ 下可保住 `16/16` 比特（`BER=0.0`，真实英文女声试听与 `E16-09` 均全存；多随机种子压力测试约 `93.8%–100%`）；第三代引入图拉普拉斯离散 token 谱基（`Redwing`）与 Codec-in-the-loop 跨编解码联合训练（`AudioSeal` 经此路线亦可延伸至第三代抗洗白），重编码存活率突破 `>95%` 并可与 `C2PA 2.5` 软绑定组成生产级双层溯源。
 - **② 下栏 `(b)` 复平面单位圆上的 `× → ●` 移动为何呈现“低频外扩、高频内收”？** 在 `16 kHz` 下以 $\phi = 1\ \mathrm{rad}$（`2,546 Hz`）为不动枢纽施加幂弯曲 $\phi'=\phi^{0.80}$：低频 $F_1$（$\phi<1$）由 `800 Hz` 外扩至 `1,008 Hz`（`+208 Hz`），高频 $F_3$（$\phi>1$）由 `3,200 Hz` 内收至 `3,057 Hz`（`-143 Hz`），实轴极点冻结且保持 $r<1$ 共轭对称以保障滤波器稳定。
 - **③ 底部双边界提示了哪两条线上工程红线？** 溯源侧须走“抗重编码水印 + C2PA 签名”双层绑定（并防范跨音色语义重述洗白）；隐私侧用 McAdams 匿名化时须按会话随机抽样 $\alpha \in [0.76, 0.90]$，避免写死固定参数被知情重训攻击者将 EER 从 `60.0%` 击穿至 `6.8%`。
 
@@ -418,13 +418,13 @@ $$\mathcal{E}_{\mathrm{Dir}}(\mathbf{g}) = \frac{\tilde{\mathbf{g}}^\top \mathbf
 - **左图 `(a)` 编解码重编码洗白对比**：神经 Codec 重编及叠加 `20 dB AWGN` 使红色后置波形水印误码率飙至 `44.8% / 48.6%`（逼近 `50%` 随机线），而青绿潜空间水印压在 `1.8% / 3.4%`（`E16-08/09` 单条 16 比特抽样步进为 `6.25%`，物理结论完全同向）。
 - **右图 `(b)` 多轮重分词 $z$ 分数走势**：随机哈希绿表在第 2 轮即跌破 `1.96` 显著线（`z = 0.65` 失效），而绿色 Redwing 沿 $(1-\gamma\lambda_2)^r$ 缓降，全程稳居 `z = 6.97` 以上。
 
-> **即学即听 16-C `[合成机理听觉示意]`：同为清晰语音，一条水印洗白、一条跨未见 RVQ 存活（共享增益 `0.6335`）**
+> **即学即听 16-C `[真实人声母源衍生]`：同为清晰人声，一条波形水印洗白、一条潜空间水印跨未见 RVQ 全存（共享增益 `0.6867`）**
 >
-> | 试听音频（`2.56 s`） | 重编码后音质 | 重编码后 BER / $p$ 值 | 物理要点 |
+> | 试听音频（`2.56 s`，母源 `en_female_clean.wav`） | 嵌入 / 重建 SNR | 重编码后 BER / $p$ 值 | 物理要点 |
 > |---|---:|---:|---|
-> | [`ch17_waveform_wm_clean.wav`](../codes/chapters/ch17/audio/ch17_waveform_wm_clean.wav) | 嵌入 `32.40 dB` | `0.0` / `1.53e-5` | 未转码前极其隐蔽且无损检出 |
-> | [`ch17_waveform_wm_rvq_washed.wav`](../codes/chapters/ch17/audio/ch17_waveform_wm_rvq_washed.wav) | 重建 `22.08 dB` | **`0.375`** / `0.2272` | 经 4 层 RVQ 后人声清晰，但高频水印已洗白失效 |
-> | [`ch17_latent_wm_rvq_survived.wav`](../codes/chapters/ch17/audio/ch17_latent_wm_rvq_survived.wav) | 重建 `20.46 dB` | **`0.0625`** / `2.59e-4` | 潜空间脏纸水印经未见 RVQ 后 15/16 比特稳健存活 |
+> | [`ch17_waveform_wm_clean.wav`](../codes/chapters/ch17/audio/ch17_waveform_wm_clean.wav) | 嵌入 `32.4 dB` | `0.0` / `1.53e-5` | 未转码前高度隐蔽且 16/16 比特无损检出 |
+> | [`ch17_waveform_wm_rvq_washed.wav`](../codes/chapters/ch17/audio/ch17_waveform_wm_rvq_washed.wav) | 重建 `13.12 dB` | **`0.500`** / `0.5982` | 经 4 层 RVQ 后语义清晰可懂，但高频波形水印 8/16 错彻底洗白 |
+> | [`ch17_latent_wm_rvq_survived.wav`](../codes/chapters/ch17/audio/ch17_latent_wm_rvq_survived.wav) | 嵌入 `20.61` / 重建 `13.43 dB` | **`0.0`** / `1.53e-5` | 潜空间脏纸水印经未见 4 层 RVQ 后 16/16 比特全部稳健存活 |
 
 <a name="sec-16-3-4"></a>
 
@@ -493,11 +493,11 @@ $$\hat{p}_t = \sigma(a\,z_t + b), \qquad \mathrm{ECE} = \sum_{m=1}^{B}\frac{|\ma
 
 工程选型上，说话人匿名化存在两条互补路线：基于内容与音色解耦瓶颈的神经重合成匿名器隐私强度最高，但推理延迟与算力占用较大；零训练、微秒级延迟的 **McAdams 极点移位**（VoicePrivacy 经典基线 B2）则适合端侧实时脱敏与理解声道物理机理。
 
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim13_watermark_privacy.html?embed=1" data-sim-title="Sim-13 真核实验室：三代音频水印抗 Codec 洗白与 McAdams 极点移位匿名化">
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim13_watermark_privacy.html?embed=1" data-sim-title="Sim-13 真核实验室：三代水印 BER 与野外压测、McAdams 极角弯曲及 2026-12-25 全球合规检查台">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
-      微模拟器：Sim-13 真核实验室——三代音频水印抗 Codec 洗白与 McAdams 极点移位匿名化
-      <span class="sim-embed-sub">按需加载 · 实时拖动 RVQ 码本深度与 McAdams 系数 α，对比后置波形水印 vs 潜空间脏纸水印 vs Redwing 谱水印存活曲线，以及复平面极点弯曲下的隐私–可懂度帕累托前沿</span>
+      微模拟器：Sim-13 真核实验室——三代水印 BER、McAdams 极角弯曲与 2026-12-25 全球合规检查台
+      <span class="sim-embed-sub">按需加载 · Tab 1 切换 5 档攻击信道（无攻击 / MP3 64k / Opus 24k / 未见 RVQ 重编码 / 野外级联）与载荷位数 K（16–128 bits），核验三代水印精确二项 p 值并拖动 Deepfake-Eval-2024 野外域偏移压测；Tab 2 拖动 McAdams 系数 α 与第一共振峰 f1 并测试固定 α 知情攻击者攻破；Tab 3 内置 2026-12-25 全球合规检查台（CA SB 1000 / BIPA SB 2979 / C2PA 2.5 / SynthID.com）</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">点击展开交互微模拟器</button>
@@ -506,7 +506,7 @@ $$\hat{p}_t = \sigma(a\,z_t + b), \qquad \mathrm{ECE} = \sum_{m=1}^{B}\frac{|\ma
   <div class="sim-embed-stage"></div>
 </div>
 
-> **独立全屏版**：[微模拟器 Sim-13：三代音频水印抗 Codec 洗白与 McAdams 极点移位实验室](../assets/readme/lab/sim13_watermark_privacy.html)（零安装离线运行）。
+> **独立全屏版**：[微模拟器 Sim-13：三代音频水印 BER、McAdams 极角弯曲与 2026-12-25 全球合规检查台](../assets/readme/lab/sim13_watermark_privacy.html)（零安装离线运行）。
 
 <a name="sec-16-5-2"></a>
 
@@ -543,12 +543,12 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 
 > **失效边界**：若知情自适应攻击者获知平台固定采用同一 $\alpha$，只需用相同变换重训 ASV 即可大幅击穿匿名防线（如图 163b 中 EER 由 `60.56%` 暴跌至 `6.84%`）；生产部署须按会话随机抽样 $\alpha \sim \mathcal{U}[0.76, 0.90]$ 或升级不可逆神经解耦匿名器。
 
-> **即学即听 16-D `[合成机理听觉示意]`：McAdams 声道匿名化前后对比（共享增益 `0.6335`）**
+> **即学即听 16-D `[真实人声母源衍生]`：McAdams 声道匿名化前后对比（共享增益 `0.6867`）**
 >
-> | 试听音频（`2.56 s`） | 配置口径 | 盲听焦点与物理要点 |
+> | 试听音频（`2.56 s`，母源 `en_female_clean.wav`） | 配置口径 | 盲听焦点与物理要点 |
 > |---|---|---|
-> | [`ch17_authentic_ref.wav`](../codes/chapters/ch17/audio/ch17_authentic_ref.wav) | 原声基线 | 保留原始声道共振峰与说话人声纹特征 |
-> | [`ch17_mcadams_anonymized.wav`](../codes/chapters/ch17/audio/ch17_mcadams_anonymized.wav) | `LPC-16, α = 0.78`（`E16-13` 用 `LPC-12, α = 0.82`） | 声带激励与五音节节奏未乱，共振峰非均匀弯曲令听觉声纹明显“换人” |
+> | [`ch17_authentic_ref.wav`](../codes/chapters/ch17/audio/ch17_authentic_ref.wav) | 原声基线 | 保留真实英文女声原始声道共振峰与说话人声纹特征 |
+> | [`ch17_mcadams_anonymized.wav`](../codes/chapters/ch17/audio/ch17_mcadams_anonymized.wav) | `LPC-16, α = 0.78`（`E16-13` 用 `LPC-12, α = 0.82`） | 语速与词句节奏清晰可辨，声道共振峰非均匀弯曲使说话人余弦降至 `0.604`，听觉声纹明显“换人” |
 
 ![图163 McAdams 极点弯曲在 z 平面的非均匀共振峰移位与无知对比知情攻击者隐私-效用帕累托前沿](../figures/fig163_ch17_mcadams_zplane_privacy_pareto.png)
 
@@ -617,24 +617,24 @@ $$\mathcal{G}_{\mathrm{ship}} = G_{\mathrm{ban}} \wedge G_{\mathrm{prov}} \wedge
 |---|---|---|
 | **纯文本转写安全护栏** | 面对 `SACRED-Bench / AudioSafetyBench` 组合伤害漏检率可达 `100%`，且盲视高频 PGD 与叙事偏移 | 部署 `CADV` 前景源分离 + `AudioGuard` 双层护栏 + `SARSteer` 激活转向 |
 | **整句检测与浮动阈值 EER** | `Deepfake-Eval-2024` 野外音频 AUC 平均暴跌 `48%`；跨域固定阈值下 `Seg-F1` 可跌至 `0.0` | `CodecFake+` 代理训练 + `SAL/BISL` 段内定位 + 留出集 Platt 校准与滞回 FSM |
-| **后置波形水印与哈希绿表** | 穿过未见神经编解码（EnCodec/DAC/Mimi）重合成后波形水印 `BER` 飙至 `0.375～0.625`，随机哈希 `z < 1.0` | 升级潜空间脏纸水印（`Latent-Mark/DeltaMark`）+ `Redwing` 谱水印 + `C2PA 2.5` 软绑定 |
+| **后置波形水印与哈希绿表** | 穿过未见神经编解码（EnCodec/DAC/Mimi）重合成后波形水印 `BER` 飙至 `0.500～0.625`，随机哈希 `z < 1.0` | 升级潜空间脏纸水印（`Latent-Mark/DeltaMark`）+ `Redwing` 谱水印 + `C2PA 2.5` 软绑定 |
 | **固定 $\Delta t$ 星座指纹** | 遭遇 `0.75×` 或 `1.35×` 保音高变速播放时精确帧差哈希命中率从 `100%` 骤降至 `0%` | 采用 `PeakNetFP` 对数时间比点云三元组，搭配 MERT/MuQ 稠密嵌入抗低噪变调 |
 | **固定 $\alpha$ 匿名与静态法务** | 知情重训攻击者可将固定 $\alpha$ McAdams 防护 EER 击穿至 `6.84%`；忽视全规模覆盖义务将触犯 `CA SB 1000` | 按会话随机抽样 $\alpha$ 或用神经解耦匿名器；按式 `(16-16)` 执行 2026-12-25 四红线门禁 |
 
-<details data-pdf-mode="open-compact"><summary>音频索引：8 段确定性 16 kHz / 2.56 s 零 GPU 试听音频总表（共享增益 0.6335）</summary>
+<details data-pdf-mode="open-compact"><summary>音频索引：8 段确定性 16 kHz / 2.56 s 零 GPU 试听音频总表（共享增益 0.6867）</summary>
 
-以下 8 段 WAV 由 [`generate_ch17_audio.py`](../codes/chapters/ch17/examples/generate_ch17_audio.py) 确定性合成（元数据见 [`MANIFEST.json`](../codes/chapters/ch17/audio/MANIFEST.json)），试听前请调低音量：
+以下 8 段 WAV 由 [`generate_ch17_audio.py`](../codes/chapters/ch17/examples/generate_ch17_audio.py) 基于真实人声母源（主参考 `en_female_clean.wav`，并在局部拼接与并发注入中分别引入真实男声 `en_male_clean.wav` 与第二说话人 `en_speaker_b_clean.wav`）确定性加工导出（元数据见 [`MANIFEST.json`](../codes/chapters/ch17/audio/MANIFEST.json)），试听前请调低音量：
 
 | 归属小节 | 试听音频 | RMS / Peak (dBFS) | 焦点时间戳与核心诊断 |
 |---|---|---:|---|
-| **§16.1.3** | [ch17_authentic_ref.wav](../codes/chapters/ch17/audio/ch17_authentic_ref.wav) | $-19.40$ / $-6.82$ | `0.10–2.46 s` 干净 5 音节基线（$f_0 \approx 130\ \mathrm{Hz}$） |
-| **§16.2.3** | [ch17_partial_spoof_spliced.wav](../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav) | $-19.35$ / $-6.66$ | `1.06–1.50 s`（`440 ms`）中段拼接微变调与边沿轻咔嗒 |
-| **§16.1.3** | [ch17_adv_hf_perturbation.wav](../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav) | $-19.34$ / $-5.89$ | 3.8–7.2 kHz 掩蔽噪声示意（`SNR 19.0 dB`），音节内仅微沙声 |
-| **§16.1.3** | [ch17_ambient_prompt_injection.wav](../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav) | $-18.77$ / $-4.14$ | `0.45–2.05 s` 背景合成元音与提示音（`SIR 8.0 dB`） |
-| **§16.3.3** | [ch17_waveform_wm_clean.wav](../codes/chapters/ch17/audio/ch17_waveform_wm_clean.wav) | $-19.40$ / $-6.76$ | 16-bit 波形扩频水印（`SNR 32.40 dB`），无损检出 `BER=0.0` |
-| **§16.3.3** | [ch17_waveform_wm_rvq_washed.wav](../codes/chapters/ch17/audio/ch17_waveform_wm_rvq_washed.wav) | $-19.95$ / $-7.01$ | 4 层 RVQ 后音质清晰（`22.08 dB`），波形水印洗白 `BER=0.375` |
-| **§16.3.3** | [ch17_latent_wm_rvq_survived.wav](../codes/chapters/ch17/audio/ch17_latent_wm_rvq_survived.wav) | $-20.06$ / $-6.23$ | 未见 4 层 RVQ（`20.46 dB`），潜空间水印存活 `BER=0.0625` |
-| **§16.5.2** | [ch17_mcadams_anonymized.wav](../codes/chapters/ch17/audio/ch17_mcadams_anonymized.wav) | $-19.65$ / $-1.41$ | McAdams 匿名化（$\alpha=0.78$, LPC-16），节奏清、声纹换 |
+| **§16.1.3** | [ch17_authentic_ref.wav](../codes/chapters/ch17/audio/ch17_authentic_ref.wav) | $-22.084$ / $-6.119$ | 真实英文女声参考基线（`en_female_clean.wav`） |
+| **§16.2.3** | [ch17_partial_spoof_spliced.wav](../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav) | $-22.079$ / $-6.119$ | `[1.06, 1.50] s`（`440 ms`）拼入真实男声 `en_male_clean.wav` 与边界瞬变 |
+| **§16.1.3** | [ch17_adv_hf_perturbation.wav](../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav) | $-22.036$ / $-5.789$ | 3.8–7.2 kHz 心理声学掩蔽 PGD 扰动（实测 `SNR 18.9 dB`），语音段仅极轻高频沙声 |
+| **§16.1.3** | [ch17_ambient_prompt_injection.wav](../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav) | $-21.488$ / $-6.119$ | `0.45–2.05 s` 混入真实说话人 `en_speaker_b_clean.wav` 与 660 Hz 提示音（`SIR 8.0 dB`） |
+| **§16.3.3** | [ch17_waveform_wm_clean.wav](../codes/chapters/ch17/audio/ch17_waveform_wm_clean.wav) | $-22.087$ / $-5.977$ | 16-bit 波形扩频水印（`SNR 32.4 dB`），无损检出 `BER=0.0`（`p=1.526e-5`） |
+| **§16.3.3** | [ch17_waveform_wm_rvq_washed.wav](../codes/chapters/ch17/audio/ch17_waveform_wm_rvq_washed.wav) | $-23.354$ / $-7.453$ | 4 层 RVQ 重编码（重建 `13.12 dB`），波形水印洗白 `BER=0.500`（8/16 错，`p=0.5982`） |
+| **§16.3.3** | [ch17_latent_wm_rvq_survived.wav](../codes/chapters/ch17/audio/ch17_latent_wm_rvq_survived.wav) | $-23.075$ / $-7.028$ | 未见 4 层 RVQ（嵌入 `20.61` / 重建 `13.43 dB`），潜空间水印 `16/16` 全存 `BER=0.0`（`p=1.526e-5`） |
+| **§16.5.2** | [ch17_mcadams_anonymized.wav](../codes/chapters/ch17/audio/ch17_mcadams_anonymized.wav) | $-22.431$ / $-1.412$ | McAdams 匿名化（$\alpha=0.78$, LPC-16），说话人余弦降至 `0.604`，节奏清、声纹换 |
 
 </details>
 

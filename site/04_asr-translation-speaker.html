@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7fd672295b2c">
+<meta name="tutorial-source-digest" content="b3791f33f25b">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -732,7 +733,7 @@ $$</p>
 <p><strong>符号速译</strong>：$\mathcal{A}$ 为解码器可见音频键索引集，$w_j$ 为第 $j$ 个音频键的注意力权重；$\mathbf{U} \in \mathbb{R}^{d \times r}$（$\mathbf{U}^\top\mathbf{U}=\mathbf{I}_r$）为由非语音标定差分矩阵奇异值分解得到的秩 $r$ 幻觉子空间正交基；$\mathbf{P}_\perp$ 为正交补投影矩阵（满足幂等性 $\mathbf{P}_\perp^2=\mathbf{P}_\perp$ 与彻底清零 $\mathbf{U}^\top\mathbf{h}'=\mathbf{0}$）；$\mathbf{h},\mathbf{h}' \in \mathbb{R}^d$ 为干预前后的解码层隐状态。</p>
 </blockquote>
 <p>在 <code>E04-08</code> 中，正常语音帧的 $\mathrm{AUDIORATIO}=0.84$、归一化熵 <code>0.7076</code>；静音坍缩帧的 $\mathrm{AUDIORATIO}$ 骤降至 <code>0.12</code>、归一化熵触顶 <code>1.0000</code>。在非语音基准上，全程与门控投影将平均幻觉率分别相对压低 <code>92.21%</code> 与 <code>88.05%</code>（门控版在 LibriSpeech 上仍有 <code>0.33～4.39</code> 个百分点 WER 代价；另一路线借稀疏自编码器引导编码器 <code>2606.07473</code>，见第 7 章）。<code>E04-08</code> 正交构造下，秩 2 投影将幻觉能量由 <code>2.4620</code> 精准清零至 <code>0.0</code>，正交语音能量保留 <code>100.0%</code>。</p>
-<p><strong>试听对比（合成机理音 + 真实朗读基线，试听前请先调低音量）</strong>：下方 3 段合成音由 <a href="../codes/chapters/ch05/examples/generate_ch05_audio.py"><code>generate_ch05_audio.py</code></a> 以统一导出增益 <code>0.9308</code> 生成（全段带噪 SNR <code>5.00 dB</code>，音节窗内约 <code>6.00 dB</code>），后 2 段取自 LibriVox <code>sestinas_1808_librivox</code> 真实人声（Public Domain Mark 1.0，详见 <a href="../assets/audio/real_voice/MANIFEST.json"><code>MANIFEST.json</code></a>）：</p>
+<p><strong>试听对比（真实录音母源 + LibriVox 朗读基线，试听前请先调低音量）</strong>：下方前 3 段由 <a href="../codes/chapters/ch05/examples/generate_ch05_audio.py"><code>generate_ch05_audio.py</code></a> 基于真实英语男声（<code>en_male_clean.wav</code>）与真实咖啡馆背景人声（<code>env_cafe_babble_real.wav</code>）以统一导出增益 <code>1.0047</code> 生成（全段带噪 SNR <code>5.00 dB</code>，活动语音窗内约 <code>6.00 dB</code>），后 2 段取自 LibriVox <code>sestinas_1808_librivox</code> 真实朗读（Public Domain Mark 1.0，详见 <a href="../assets/audio/real_voice/MANIFEST.json"><code>MANIFEST.json</code></a>）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（试听音频（16 kHz 单声道） / 电平 / 来源许可）"><table>
 <thead>
 <tr>
@@ -744,18 +745,18 @@ $$</p>
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch05/audio/ch05_clean_speech_sim.wav">ch05_clean_speech_sim.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch05_clean_speech_sim.wav" src="../codes/chapters/ch05/audio/ch05_clean_speech_sim.wav">请使用上方 WAV 链接下载。</audio></td>
-<td>$-16.08$ / $-3.12\ \mathrm{dBFS}$（合成，增益 <code>0.9308</code>）</td>
-<td><code>0.10–2.46 s</code> 含 5 个低基频音节（$f_0\approx 122\ \mathrm{Hz}$），起首 <code>25 ms</code> 清辅音与干净间隙</td>
+<td>$-17.10$ / $-2.46\ \mathrm{dBFS}$（真实男声，增益 <code>1.0047</code>）</td>
+<td><code>0.10–2.46 s</code> 含 5 段清晰真实男声窗（$f_0\approx 122\ \mathrm{Hz}$），辅音起音与干净间隙清晰可辨</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch05/audio/ch05_noisy_snr5_sim.wav">ch05_noisy_snr5_sim.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch05_noisy_snr5_sim.wav" src="../codes/chapters/ch05/audio/ch05_noisy_snr5_sim.wav">请使用上方 WAV 链接下载。</audio></td>
-<td>$-14.86$ / $-1.41\ \mathrm{dBFS}$（合成，$+5\ \mathrm{dB}$ SNR）</td>
-<td>留意 <code>0.52–0.58 s</code> 与 <code>0.98–1.12 s</code> 间隙如何被底噪填满、轻辅音起音遭掩蔽</td>
+<td>$-15.89$ / $-1.41\ \mathrm{dBFS}$（真实男声 + 咖啡馆底噪，$+5.00\ \mathrm{dB}$ SNR）</td>
+<td>留意真实多人背景喧闹如何填满间隙、掩蔽轻辅音起音与高频共振峰</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch05/audio/ch05_silence_halluc_trigger.wav">ch05_silence_halluc_trigger.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch05_silence_halluc_trigger.wav" src="../codes/chapters/ch05/audio/ch05_silence_halluc_trigger.wav">请使用上方 WAV 链接下载。</audio></td>
-<td>$-22.89$ / $-3.05\ \mathrm{dBFS}$（合成，长静音触发）</td>
-<td>仅 <code>0.08–0.56 s</code> 发声，随后 <code>2.0 s</code> 仅剩 <code>-49.31 dBFS</code> 工频嗡声，模拟 AED 失锚幻觉区</td>
+<td>$-20.84$ / $-2.47\ \mathrm{dBFS}$（真实短语音 + 长静音触发）</td>
+<td>仅 <code>0.08–0.56 s</code> 为真实语音，随后 <code>2.00 s</code> 仅剩 <code>-46.69 dBFS</code> 低通咖啡馆房间环境底噪，模拟 AED 失锚幻觉区</td>
 </tr>
 <tr>
 <td><a href="../assets/audio/real_voice/rv_001_80.wav">rv_001_80.wav</a><audio class="audio-sample" controls preload="none" aria-label="rv_001_80.wav" src="../assets/audio/real_voice/rv_001_80.wav">请使用上方 WAV 链接下载。</audio></td>
@@ -770,7 +771,7 @@ $$</p>
 </tbody>
 </table></div>
 <figure id="fig-28" class="book-figure"><a class="figure-original" href="../figures/fig28_ch05_post_asr_stabilizer.png" title="点击查看原尺寸图"><img loading="lazy" alt="图28 流式部分结果稳定器闪烁抑制与滞后权衡及噪声 ASR 置信度校准可靠性曲线" src="../figures/fig28_ch05_post_asr_stabilizer.png" /></a><figcaption>图28 流式部分结果稳定器闪烁抑制与滞后权衡及噪声 ASR 置信度校准可靠性曲线</figcaption></figure>
-<p><strong>三问读懂<a class="fig-ref" href="#fig-28">图 28</a></strong>：① <strong>左栏 <code>(a)</code> 稳定器为何几乎不拖慢字幕？</strong> 无稳定器（<code>W=1</code>）闪烁率高达 <code>24.3%</code>；<code>W=4, k=2</code>（<code>sherpa-mic</code> 配置）仅付 <code>50 ms</code> 平均滞后就把闪烁压到 <code>3.0%</code>；② <strong>右栏 <code>(b)</code> 红阴影暴露了什么风险？</strong> 噪声下未校准 ASR 严重过自信（<code>ECE = 0.110</code>），报出 <code>0.85</code> 高置信时真实正确率仅约 <code>0.65</code>，极易诱发下游 Agent 误调用工具；③ <strong>绿虚线有何改善？</strong> 选择性温度校准将 <code>ECE</code> 压缩超 <code>13×</code> 至 <code>0.008</code>，重新贴紧完美对角线 $y = x$。</p>
+<p><strong>三问读懂<a class="fig-ref" href="#fig-28">图 28</a></strong>：① <strong>左栏 <code>(a)</code> 稳定器为何几乎不拖慢字幕？</strong> 无稳定器（<code>W=1</code>）闪烁率高达 <code>24.3%</code>；<code>W=4, k=2</code>（<code>sherpa-asr-mic</code> 配置）仅付 <code>50 ms</code> 平均滞后就把闪烁压到 <code>3.0%</code>；② <strong>右栏 <code>(b)</code> 红阴影暴露了什么风险？</strong> 噪声下未校准 ASR 严重过自信（<code>ECE = 0.110</code>），报出 <code>0.85</code> 高置信时真实正确率仅约 <code>0.65</code>，极易诱发下游 Agent 误调用工具；③ <strong>绿虚线有何改善？</strong> 选择性温度校准将 <code>ECE</code> 压缩超 <code>13×</code> 至 <code>0.008</code>，重新贴紧完美对角线 $y = x$。</p>
 <h3 id="sec-4-2-4">4.2.4 后 ASR 文本层：LCP 稳定器、DF-ASR 语义感知 ITN 与叠字清洗</h3>
 <p>ASR 输出与下游大语言模型之间存在一层轻薄却决定体验的<strong>后 ASR 文本层</strong>，它与第 5 章 §5.3 的 Pre-TTS 文本前端（G2P）互为逆变换，负责把抖动、口语化的识别流规整为单调、可读且语义安全的书面文本。</p>
 <p>流式识别逐帧刷新时，刚上屏的字常被下一帧推翻重写（即<strong>字幕闪回</strong>）。工程界采用<strong>最长公共前缀（LCP）稳定器（LocalAgreement-$n$）</strong>把字幕切成两段：左边“已提交区 $\mathbf{c}_t$”铁板一块绝不反悔，右边“预览尾区”允许随新帧自由改写。只有当最近 $W$ 帧滑窗队列 $\mathcal{Q}_t$ 攒满且取得公共前缀，或某完整假设串命中至少 $m_{\mathrm{vote}}$ 票多数赞成时，才把已提交边界向前推进一步。</p>
@@ -1068,7 +1069,7 @@ $$</p>
 <p><strong>30 秒代入验算</strong>：对照 <code>E04-15</code>，在单位圆上放三类原型 <code>0° / 75° / 180°</code>，类 0 样本位于 <code>35°</code>（$s=16$），自身余弦 $\cos 35^\circ = \mathbf{0.819152}$，另两类夹角为 <code>40°</code> 与 <code>145°</code>。不加间隔（$m=0$）时 logits 为 <code>[13.1064, 12.2567, -13.1064]</code>，损失仅 <strong><code>0.355948</code></strong>；施加 $m = 0.2\ \mathrm{rad}$（<code>11.459°</code>）后，真实类夹角增至 <code>46.459°</code>，对应 logit 跌到 <code>11.0219</code>（反而低于冒认类 <code>12.2567</code>），损失骤增至 <strong><code>1.490109</code></strong>（未舍入增量 <strong><code>+1.134160</code></strong>），逼迫网络把同类拉得更紧。在 <code>E04-15</code> 的 600 条测试分上全阈值扫描得 <strong><code>EER = 2.5%</code></strong>（余弦阈值 $\eta^* = 0.5069$）与归一化 <strong><code>minDCF = 0.29</code></strong>。</p>
 </blockquote>
 <details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>推导证明：$\theta + m > \pi$ 单调尾保护与归一化 minDCF</summary>
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>推导证明：θ + m > π 单调尾保护与归一化 minDCF</summary>
 <p>由于 $\cos(\cdot)$ 越过 $\pi$ 会反向递增，当 $\theta_{i,y_i} + m > \pi$ 时工程实现（如 <code>s2st_waitk_diarize.py</code>）改用分段线性单调尾 $\cos\theta_{i,y_i} - m\sin(\pi - m)$ 保持全域递减。跨系统对比代价函数时统一除以平凡基线 $\min(C_{\mathrm{miss}}P_{\mathrm{tgt}}, C_{\mathrm{fa}}(1 - P_{\mathrm{tgt}}))$ 得 $\mathrm{minDCF}_{\mathrm{norm}}$，令恒判全拒或全收恰好得 <code>1.0</code>。</p>
 </details>
 <blockquote>
@@ -1163,11 +1164,11 @@ $$</p>
 <p><strong>符号速译</strong>：$D_{\mathrm{miss}}, D_{\mathrm{fa}}, D_{\mathrm{conf}}$ 分别为最优一对一说话人映射下的漏检、虚警与身份混淆总时长；分母 $D_{\mathrm{ref}} = \sum_t n_{\mathrm{ref},t}\Delta t$ 为<strong>所有说话人各自发言时长之和</strong>（非音频时钟总长，故虚警严重时 DER 可超 <code>100%</code>）；$R_r, H_{\pi(r)}$ 为第 $r$ 人参考与匹配假设的拼接词串（人数不等时补空串至 $\max(S_{\mathrm{ref}}, S_{\mathrm{hyp}})$），$\mathrm{ED}(\cdot,\cdot)$ 为两词串间的词级编辑距离；$w_i, \hat{w}_j$ 与 $t_i, \hat{t}_j$ 分别为第 $i$ 个参考词、第 $j$ 个假设词及其对应时间戳（单位 <code>s</code>）；$c_{\mathrm{tcp}}(i,j)$ 为 <code>tcpWER</code> 词对齐代价，超出时间容差 $\Delta$（常取 <code>5.0 s</code>）禁止匹配与替换。</p>
 </blockquote>
 <p>这两套指标揭示了两类高频评测陷阱：第一，在 <code>E04-17</code> 的 <code>100</code> 帧双人会议中，A 与 B 各讲 <code>60</code> 帧、中间重叠 <code>20</code> 帧（时钟重叠率 <code>20%</code>），参考总时长为 $D_{\mathrm{ref}} = 120$ 帧；单人聚类每帧最多指派 1 人，哪怕非重叠区全对，也必漏 <code>20</code> 帧重叠触发不可突破的 <strong><code>DER = 20/120 = 16.67%</code></strong> 地板，而 Powerset EEND 可达 <code>0.0%</code>。第二，<code>E04-18</code> 暴露了无时间戳 <code>cpWER</code> 的跨时空偶合漏洞——A 在 <code>1.0 s</code> 说的 <code>"yes"</code> 漏识、却在 <code>24.5 s</code> 幻觉出 <code>"yes"</code> 时，<code>cpWER</code> 虚报 <code>0.0%</code>，而 $\Delta = 5.0\ \mathrm{s}$ 的 <code>tcpWER</code> 立即判作 1 删 + 1 插暴露真实 <strong><code>50.0%</code></strong> 错位。</p>
-<p><strong>声纹与双人重叠合成试听</strong>（共享导出增益 <code>1.1333</code>，试听前请调低音量；两人交集 <code>0.92–1.62 s</code>，扣除短停顿实同时发声约 <code>0.62 s</code>）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（试听音频（2.56 s，16 kHz 单声道，共享增益 1.1333） / RMS / Peak（dBFS））"><table>
+<p><strong>声纹与双人重叠真实语音试听</strong>（共享导出增益 <code>0.9957</code>，试听前请调低音量）：母源为真实英语男声 <code>en_male_clean.wav</code> 与真实英语女声 <code>en_female_clean.wav</code>，两人交集 <code>0.92–1.62 s</code>（跨度 <code>0.70 s</code>，扣除短停顿实同时发声约 <code>0.62 s</code>）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（试听音频（2.56 s，16 kHz 单声道，共享增益 0.9957） / RMS / Peak（dBFS））"><table>
 <thead>
 <tr>
-<th scope="col">试听音频（2.56 s，16 kHz 单声道，共享增益 <code>1.1333</code>）</th>
+<th scope="col">试听音频（2.56 s，16 kHz 单声道，共享增益 <code>0.9957</code>）</th>
 <th scope="col">RMS / Peak（dBFS）</th>
 <th scope="col">听辨提示与声纹指标</th>
 </tr>
@@ -1175,18 +1176,18 @@ $$</p>
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch05/audio/ch05_speaker_a_ref.wav">ch05_speaker_a_ref.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch05_speaker_a_ref.wav" src="../codes/chapters/ch05/audio/ch05_speaker_a_ref.wav">请使用上方 WAV 链接下载。</audio></td>
-<td>$-14.74$ / $-1.41$</td>
-<td>低沉音节（$f_0\approx 122\ \mathrm{Hz}$，共振峰 $0.95\times$）；与洁净句 A 梅尔余弦 <code>0.9973</code></td>
+<td>$-18.56$ / $-2.54$</td>
+<td>真实说话人 A 注册参考（<code>en_male_clean.wav</code> 另一句段，$f_0\approx 122\ \mathrm{Hz}$）；与洁净句 A 谱包络声纹余弦 <strong><code>0.9621</code></strong></td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch05/audio/ch05_speaker_b_ref.wav">ch05_speaker_b_ref.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch05_speaker_b_ref.wav" src="../codes/chapters/ch05/audio/ch05_speaker_b_ref.wav">请使用上方 WAV 链接下载。</audio></td>
-<td>$-14.66$ / $-1.41$</td>
-<td>明亮高基频（$f_0\approx 232\ \mathrm{Hz}$，共振峰 $1.24\times$）；跨人余弦骤跌至 <code>0.6359</code></td>
+<td>$-18.93$ / $-2.54$</td>
+<td>真实说话人 B 注册参考（<code>en_female_clean.wav</code>，$f_0\approx 200\ \mathrm{Hz}$）；与洁净句 A 余弦 <strong><code>0.5724</code></strong>（与参考 A 余弦 <strong><code>0.5352</code></strong>）</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch05/audio/ch05_overlap_two_talkers.wav">ch05_overlap_two_talkers.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch05_overlap_two_talkers.wav" src="../codes/chapters/ch05/audio/ch05_overlap_two_talkers.wav">请使用上方 WAV 链接下载。</audio></td>
-<td>$-16.24$ / $-2.69$</td>
-<td><code>0.08–0.92 s</code> 仅 A，<code>0.92–1.62 s</code> 双人重叠抢话，<code>1.62–2.46 s</code> 仅 B</td>
+<td>$-18.51$ / $-1.41$</td>
+<td>真实双人重叠混合：<code>0.08–0.92 s</code> 仅 A，<code>0.92–1.62 s</code> 双人重叠抢话，<code>1.62–2.46 s</code> 仅 B</td>
 </tr>
 </tbody>
 </table></div>
@@ -1446,7 +1447,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="03_neural-codecs-tokenizers.html">← 第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7fd672295b2c</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b3791f33f25b</code></div>
     </footer>
   </main>
   </div>

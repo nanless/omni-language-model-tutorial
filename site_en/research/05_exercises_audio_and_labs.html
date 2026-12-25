@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="15d05ed23c47">
+<meta name="tutorial-source-digest" content="b443b249b1c4">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-05 · 338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
 <meta name="omni-repo-root" content="../../">
@@ -139,14 +140,14 @@ window.MathJax = {
     </nav>
     <div class="beginner-banner" role="status"><span>Beginner concise mode active: advanced proofs and extended readings are hidden.</span><button type="button" class="page-tool-btn" data-toggle-beginner>Show full derivations</button></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div>
     <div class="content">
-      <h1>Handbook 05: Guide to 338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs (HB-05)</h1>
+      <h1>Handbook 05: Guide to 338 Zero-GPU Exercises, 18 Real-Audio Masters / 112 Contrastive WAVs &amp; 14 Offline Interactive Tools (HB-05)</h1>
 <blockquote>
-<p><strong>Scope (Information cutoff: 2026-12-25).</strong> Follow the 338 numbered exercises across 23 runners and 36 NumPy kernels. All 18 chapter audio generators deterministically derive 112 contrastive WAVs from 18 bundled real-audio master clips (alongside nine separately indexed LibriVox excerpts), paired with 14 interactive browser labs &amp; micro-simulators (6 full labs + 8 chapter micro-simulators) for listening and numerical checks.</p>
+<p><strong>Scope (Information cutoff: 2026-12-25).</strong> Follow the 338 numbered exercises across 23 runners and 36 NumPy kernels. All 18 chapter audio generators deterministically derive 112 contrastive WAVs from 18 bundled real-audio master clips (alongside nine separately indexed LibriVox excerpts), paired with 14 offline interactive tools (6 browser labs + 8 chapter micro-simulators) for listening and numerical checks.</p>
 <p><strong>Evidence Badges</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong> and <strong><code>[C-Isolated GPU Recipe]</code></strong>; every path, exercise ID, CLI flag, and audio manifest is verified directly against the current repository tree.</p>
 </blockquote>
 <hr />
 <h2 id="sec-1">1. Learner Onboarding: Unified CLI Cheat Sheet &amp; 30-Minute Route (<code>[A-Source Verified]</code>)</h2>
-<p>Layer 1 enforces a strict <strong>"zero GPU, zero network, deterministic pure NumPy"</strong> commitment. Installing the base packages pinned in root <a href="../../requirements.txt"><code>requirements.txt</code></a> on any macOS, Linux, or Windows laptop runs all <strong>338 exercises</strong>, auditions all <strong>112 real-source contrastive WAVs</strong> (from 18 bundled master clips), and opens all <strong>14 interactive browser labs &amp; micro-simulators</strong> (6 labs + 8 micro-simulators) completely offline.</p>
+<p>Layer 1 enforces a strict <strong>"zero GPU, zero network, deterministic pure NumPy"</strong> commitment. Installing the base packages pinned in root <a href="../../requirements.txt"><code>requirements.txt</code></a> on any macOS, Linux, or Windows laptop runs all <strong>338 exercises</strong>, auditions all <strong>112 real-source contrastive WAVs</strong> (derived from <strong>18 bundled real-audio master clips</strong>), and opens all <strong>14 offline interactive tools (6 browser labs + 8 chapter micro-simulators)</strong> completely offline.</p>
 <h3 id="sec-1-1">1.1 Unified Zero-GPU Runner CLI Cheat Sheet</h3>
 <p>The <a href="../../codes/chapters/ch00/cli_runner.py">CLI runner</a> covers the underlying compatibility packages (<code>ch00</code> through <code>ch19</code> and <code>appendix_a</code> through <code>appendix_c</code>) backing all 26 core documents. <strong>Prefer the unified semantic CLI <code>omni-lab</code></strong> (routed automatically via <code>scripts/book_manifest.json</code> by current 26-document chapter ID so you never have to memorize compatibility package names); when invoking modules directly via <code>python -m codes.chapters.&lt;code_pkg&gt;.*</code>, run <code>--list</code> first to confirm local keys.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Unified Entry / Flag / Syntax &amp; Meaning)"><table>
@@ -473,7 +474,7 @@ omni-lab audio ch09 --guide --lang en           # Ch. 9 full-duplex audio guide 
 <td style="text-align: center;"><code>E19-01</code>–<code>E19-12</code><br><strong>12 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch18.chapter18_experiments</code></td>
 <td style="text-align: left;"><code>ch18/core/{multiclock_sync, avatar_rendering, gui_and_audiovla}.py</code></td>
-<td style="text-align: left;">24 kHz audio master clock x 25–30 fps motion x 10 Hz robot sync, EBU R37 <code>[-60,+40] ms</code> / ITU-R BT.1359-1 lip-sync windows, VoiceGuard stop latency. In 20 prototype trials the median from command end to last joint motion was 210 ms. E19-10 assumes 65 ms to braking onset</td>
+<td style="text-align: left;">24 kHz audio master clock × 25–30 fps motion × 10 Hz robot sync, EBU R37 <code>[-60,+40] ms</code> / ITU-R BT.1359-1 lip-sync windows, VoiceGuard stop latency. In 20 prototype trials the median from command end to last joint motion was 210 ms. E19-10 assumes 65 ms to braking onset</td>
 </tr>
 <tr>
 <td style="text-align: left;"><a href="../20_clinical-neuro-and-scientific-acoustics.html"><code>20_clinical-neuro-and-scientific-acoustics.md</code></a><br>Ch. 20: Clinical, Neural, Bio &amp; Industrial</td>
@@ -724,7 +725,7 @@ omni-lab audio ch09 --guide --lang en           # Ch. 9 full-duplex audio guide 
 <td style="text-align: center;"><code>★★ Architecture</code><br>Single page (visual)</td>
 <td style="text-align: center;">Ch. 6</td>
 <td style="text-align: left;"><code>Flatten / Parallel / MusicGen Delay / Moshi RQ-Depth / Qwen2.5 TMRoPE (40ms) / Qwen3 TM-RoPE (80ms)</code> 6 modes + duration presets (<code>30 s / 120 s / 600 s</code>) + Step/Play; $T \times Q$ causal-cone grid &amp; <code>40 ms / 80 ms</code> clock canvas (visual-only, no audio)</td>
-<td style="text-align: left;"><strong>10-min Flatten blowup</strong>: flattening 75 Hz x 8 codebooks over 600 s explodes to 360,000 steps (175.8 GiB MHA KV cache; 20x length, 400x attention FLOPs vs. 30 s)</td>
+<td style="text-align: left;"><strong>10-min Flatten blowup</strong>: flattening 75 Hz × 8 codebooks over 600 s explodes to 360,000 steps (175.8 GiB MHA KV cache; 20× length, 400× attention FLOPs vs. 30 s)</td>
 <td style="text-align: left;"><code>ch04/core/delay_pattern.py</code><br><code>ch04/core/rope_tmrope.py</code></td>
 </tr>
 <tr>
@@ -903,7 +904,7 @@ node assets/readme/lab/check-labs-browser.mjs
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>15d05ed23c47</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b443b249b1c4</code></div>
     </footer>
   </main>
   </div>

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F6A73'/%3E%3Cpath d='M7 18h3v5H7zm5-6h3v11h-3zm5-4h3v15h-3zm5 7h3v8h-3z' fill='%23FAF8F2'/%3E%3C/svg%3E">
 <title>Sim-12 · 中英混说 WER / CER / MER 归一化陷阱真编辑距离 Diff</title>
 <link rel="stylesheet" href="./lab_core.css">
 <script>
@@ -852,7 +853,7 @@
       <a href="../../../site/15_evaluation-benchmarks-selection.html" data-site-page="15_evaluation-benchmarks-selection.html" data-i18n="backCh15">返回第 15 章 · 评测红线与选型 →</a>
     </div>
     <div class="top-nav-group">
-      <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false" data-i18n="themeToggle">暗黑模式</button>
+      <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false">暗黑模式</button>
       <button id="langBtn" type="button" class="btn-subtle" lang="en" aria-label="Switch language">English</button>
     </div>
   </nav>
@@ -870,7 +871,7 @@
     <p class="guide-title" data-i18n="guideTitle">30 秒上手：分清“真听错”与“格式口径差”</p>
     <div class="guide-grid">
       <div class="guide-step">
-        <p class="guide-step-h" data-i18n="g1h">1. 先点一条翻车预设</p>
+        <p class="guide-step-h" data-i18n="g1h">1. 先点一条失真预设</p>
         <p class="guide-step-p" data-i18n="g1p">默认预设是一句中英混说：录音本身一字没听错，但全关归一化时空格分词 WER 高达 100.00%。</p>
       </div>
       <div class="guide-step">
@@ -887,12 +888,12 @@
   <!-- Section 1: Presets & Live Editors -->
   <section class="card" aria-labelledby="sec-input-h">
     <div class="card-head">
-      <h2 id="sec-input-h" data-i18n="secInputH">01 / 选择典型翻车预设，或直接输入任意中英文对照</h2>
+      <h2 id="sec-input-h" data-i18n="secInputH">01 / 选择典型失真预设，或直接输入任意中英文对照</h2>
       <button id="resetBtn" type="button" class="btn-subtle" data-i18n="resetBtn">一键复位</button>
     </div>
 
-    <div class="preset-bar" role="group" aria-label="典型翻车预设">
-      <span class="preset-bar-label" data-i18n="presetLabel">翻车预设：</span>
+    <div class="preset-bar" role="group" aria-label="典型失真预设">
+      <span class="preset-bar-label" data-i18n="presetLabel">失真预设：</span>
       <button type="button" data-preset="codeSwitch" aria-pressed="true" data-i18n="p1">1. 中英混说经典陷阱</button>
       <button type="button" data-preset="numCurrency" aria-pressed="false" data-i18n="p2">2. 数字与货币格式陷阱</button>
       <button type="button" data-preset="ukUsAbbrev" aria-pressed="false" data-i18n="p3">3. 英美拼写与缩写陷阱</button>
@@ -1088,7 +1089,7 @@
       <div id="dpMatrixWrap" class="dp-scroll"></div>
     </details>
 
-    <p class="foot-note" data-i18n="footNote">口径说明：本模拟器核心算法与教材 codes/chapters/ch14/core/text_normalization.py 保持一致（Wagner-Fischer 最小编辑距离 DP，确定性平局回溯优先级 S ≤ D ≤ I，严格满足守恒律 N_C + N_S + N_D = N）。离线纯前端运行，零外部依赖。</p>
+    <p class="foot-note" data-i18n="footNote">口径说明：本模拟器核心算法与教材 codes/chapters/ch14/core/text_normalization.py 保持一致（Wagner-Fischer 最小编辑距离 DP，确定性平局回溯优先级 S ≤ D ≤ I，严格满足守恒律 N_C + N_S + N_D = N）。MER 口径提示：全部关闭归一化时默认区分拉丁大小写（默认预设得 61.54%），开启「1. 大小写折叠」后即与 Python compute_mer() 默认口径（46.15%）一致。离线纯前端运行，零外部依赖。</p>
   </section>
 </main>
 
@@ -1735,15 +1736,15 @@ const Sim12Kernel = (function () {
       title: "为什么同一段录音，不同论文能报出差一倍的 WER？",
       subtitle: "拨动下方 6 枚文本归一化开关，或直接编辑参考文本与模型转写，用真实 Levenshtein 动态规划对齐引擎实时拆解 WER、CER 与中英混合 MER 的误差来源，一眼看穿榜单“格式刷分”与“单边归一化”陷阱。",
       guideTitle: "30 秒上手：分清“真听错”与“格式口径差”",
-      g1h: "1. 先点一条翻车预设",
+      g1h: "1. 先点一条失真预设",
       g1p: "默认预设是一句中英混说：录音本身一字没听错，但全关归一化时空格分词 WER 高达 100.00%。",
       g2h: "2. 逐个拨动 6 枚开关",
       g2p: "依次打开大小写、标点、中英切分与数字读法，观察误差如何从 100% 跌至 0%，再切预设 2 看真错如何现形。",
       g3h: "3. 触发单边归一化反例",
       g3p: "勾选底部红色陷阱开关（只处理模型输出、漏处理参考真值），看正确转写为何凭空炸出几十个百分点的幽灵错误。",
-      secInputH: "01 / 选择典型翻车预设，或直接输入任意中英文对照",
+      secInputH: "01 / 选择典型失真预设，或直接输入任意中英文对照",
       resetBtn: "一键复位",
-      presetLabel: "翻车预设：",
+      presetLabel: "失真预设：",
       p1: "1. 中英混说经典陷阱",
       p2: "2. 数字与货币格式陷阱",
       p3: "3. 英美拼写与缩写陷阱",
@@ -1788,7 +1789,7 @@ const Sim12Kernel = (function () {
       legI: "插入 I（转写多吐）",
       rawDiffSummary: "展开对照：未归一化（全部关闭）时的原始对齐路径",
       dpMatrixSummary: "展开透明内核：查看当前粒度的 Levenshtein DP 代价表 D(i, j) 与最优回溯路径",
-      footNote: "口径说明：本模拟器核心算法与教材 codes/chapters/ch14/core/text_normalization.py 保持一致（Wagner-Fischer 最小编辑距离 DP，确定性平局回溯优先级 S ≤ D ≤ I，严格满足守恒律 N_C + N_S + N_D = N）。离线纯前端运行，零外部依赖。",
+      footNote: "口径说明：本模拟器核心算法与教材 codes/chapters/ch14/core/text_normalization.py 保持一致（Wagner-Fischer 最小编辑距离 DP，确定性平局回溯优先级 S ≤ D ≤ I，严格满足守恒律 N_C + N_S + N_D = N）。MER 口径提示：全部关闭归一化时默认区分拉丁大小写（默认预设得 61.54%），开启「1. 大小写折叠」后即与 Python compute_mer() 默认口径（46.15%）一致。离线纯前端运行，零外部依赖。",
       emptyStr: "（空）",
       charUnit: "字",
       tokUnit: "词",
@@ -1866,7 +1867,7 @@ const Sim12Kernel = (function () {
       legI: "Insertion I (Extra Hyp)",
       rawDiffSummary: "Compare: Raw Unnormalized Alignment (All Switches Off)",
       dpMatrixSummary: "Inspect Kernel: Exact Levenshtein DP Table D(i, j) & Optimal Backtrack Path",
-      footNote: "Parity note: Exact Wagner-Fischer DP kernel aligned with codes/chapters/ch14/core/text_normalization.py (deterministic tie-break S ≤ D ≤ I, invariant N_C + N_S + N_D = N). Zero CDN, runs fully offline.",
+      footNote: "Parity note: Exact Wagner-Fischer DP kernel aligned with codes/chapters/ch14/core/text_normalization.py (deterministic tie-break S ≤ D ≤ I, invariant N_C + N_S + N_D = N). MER note: with all switches off, Latin casing stays case-sensitive (61.54% on the default preset); enabling '1. Case Folding' matches Python compute_mer() default (46.15%). Zero CDN, runs fully offline.",
       emptyStr: "(empty)",
       charUnit: "chars",
       tokUnit: "words",

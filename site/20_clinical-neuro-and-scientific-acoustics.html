@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="7fd672295b2c">
+<meta name="tutorial-source-digest" content="b3791f33f25b">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -880,7 +881,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <p><img alt="图 20-SVG3 滚动轴承外圈故障 BPFO 剖面与希尔伯特包络解调链" src="../figures/svg/svg_ch20_bearing_bpfo_envelope.svg" /></p>
 <p><strong>三问读懂图 20-SVG3（左右两栏对照）</strong>：</p>
 <ul>
-<li><strong>① 左栏 <code>(a)</code> 的轴承外圈缺陷剖面与下方 CWRU 实测峰度卡片说明了什么？</strong> SKF 6205 驱动端轴承含 $N_b = 9$ 颗滚珠，内圈旋转带动滚珠周期碾过 6 点钟外圈点蚀剥落坑并激发出 <code>2–6.5 kHz</code> 高频冲击（<code>1,797 rpm</code> 下理论 $\mathrm{BPFO} = 107.3\ \mathrm{Hz}$）；下方实测卡片直观对比 CWRU <code>97.mat</code>（健康平稳基线，原始峰度 <code>Kurt = 2.79</code>）与 <code>135.mat</code>（外圈故障强冲击，<code>Kurt = 6.73</code>，跃升 <code>2.41×</code>）。</li>
+<li><strong>① 左栏 <code>(a)</code> 的轴承外圈缺陷剖面与下方 CWRU 实测峰度卡片说明了什么？</strong> SKF 6205 驱动端轴承含 $N_b = 9$ 颗滚珠，内圈旋转带动滚珠周期碾过 6 点钟外圈点蚀剥落坑并激发出 <code>2–6.5 kHz</code> 高频冲击（<code>1,796 rpm</code> 下理论 $\mathrm{BPFO} = 107.3\ \mathrm{Hz}$）；下方实测卡片直观对比 CWRU <code>97.mat</code>（健康平稳基线，原始峰度 <code>Kurt = 2.79</code>）与 <code>135.mat</code>（外圈故障强冲击，<code>Kurt = 6.73</code>，跃升 <code>2.41×</code>）。</li>
 <li><strong>② 右栏 <code>(b)</code> 的三阶包络解调链为什么要走“高频带通 → 希尔伯特包络 → 包络谱 FFT”，而不是直接对原信号做低频 FFT？</strong> 原始频谱中 <code>107.3 Hz</code> 故障能量调制在 <code>2–6.5 kHz</code> 金属壳体共振载波上，低频段被轴频谐波与底噪掩盖；步骤 ① 先用高频带通隔离 <code>3.4 kHz</code>“钟声”冲击串（周期 $T \approx 9.28\ \mathrm{ms}$），步骤 ② 再借希尔伯特解析模值 $|z(t)|$ 剥离高频载波、留存纯周期冲击包络。</li>
 <li><strong>③ 右栏 <code>(b)</code> 步骤 ③ 包络谱给出了怎样的诊断证据？可控合成对照在哪里？</strong> 在 <code>0–360 Hz</code> 包络谱中，红线 <code>135.mat</code> 在 <strong><code>107.8 Hz</code></strong> 精准命中理论 <code>BPFO = 107.3 Hz</code>（仅差 <code>0.5 Hz</code>）并清晰现出 <code>2× (215.6 Hz)</code> 与 <code>3× (323.4 Hz)</code> 谐波，而绿虚线 <code>97.mat</code> 贴近平坦底噪；若需可控调节损伤程度并验证纯 NumPy 算法核，可转至文末合成对照实验 <a href="#e20-10"><code>E20-10</code></a>。</li>
 </ul>
@@ -980,7 +981,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <tr>
 <td><a href="../codes/chapters/ch19/audio/ch19_bearing_healthy.wav"><code>ch19_bearing_healthy.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch19_bearing_healthy.wav" src="../codes/chapters/ch19/audio/ch19_bearing_healthy.wav">请使用上方 WAV 链接下载。</audio> / <a href="../codes/chapters/ch19/audio/ch19_bearing_fault_bpfo.wav"><code>ch19_bearing_fault_bpfo.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch19_bearing_fault_bpfo.wav" src="../codes/chapters/ch19/audio/ch19_bearing_fault_bpfo.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>真实 CWRU <code>97.mat</code> / <code>135.mat</code> 衍生（共享增益 <code>1.0366</code>）</td>
-<td>健康态 BPFO 1× SNR <code>8.03 dB</code>、$\kappa_{\mathrm{ex}} = -0.20$（RMS <code>-15.14 dBFS</code>）；故障态叠加 <code>107.3 Hz</code> 金属周期冲击，SNR 跃升至 <strong><code>51.97 dB</code></strong>、$\kappa_{\mathrm{ex}} = +3.70$（RMS <code>-15.26 dBFS</code>）</td>
+<td>健康态 BPFO 1× SNR <code>8.03 dB</code>、$\kappa_{\mathrm{ex}} = -0.20$（RMS <code>-15.14 dBFS</code>）；故障态源自真实 CWRU 外圈剥落振动，自带 <code>107.3 Hz</code> 金属周期冲击特征，SNR 跃升至 <strong><code>51.97 dB</code></strong>、$\kappa_{\mathrm{ex}} = +3.70$（RMS <code>-15.26 dBFS</code>）</td>
 </tr>
 </tbody>
 </table></div>
@@ -1353,7 +1354,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
     <nav class="pager" aria-label="章节翻页"><a href="19_embodied-av-avatars-gui-agents.html">← 第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a><a href="21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7fd672295b2c</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b3791f33f25b</code></div>
     </footer>
   </main>
   </div>

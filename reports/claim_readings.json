@@ -223,9 +223,9 @@
       "ordered": true,
       "text_sha256": {
         "zh": "3d7d9e8cc36de965dbbf4ad036efbff0b9075bd66677ea9030773542ea0fd6ab",
-        "en": "fd0fa5020c03a6c356798dc71c5b77da1de99ba49bd67e4e36f4fa9531b0a091"
+        "en": "b251104dca0b5e038e636efef1abf449c13f45b75745c6d44ff60304ec9ac9f0"
       },
-      "reading_sha256": "ab17972b86ca8b7357696699eb645c9fd33cd4347cca3811a123403bcc9d9ff6"
+      "reading_sha256": "caa37bab54628c8a20d05533d6cf465e06b3f0617e12f22b599840962cdae0c6"
     },
     {
       "id": "omni-audio",
@@ -286,9 +286,9 @@
       "ordered": true,
       "text_sha256": {
         "zh": "ee3591a92a6fc01ce7c96f7c363d329b3b8e32300ccd1266fe9cf87493d7396d",
-        "en": "763a1bf2d428f8fb35d7a60bbac294a37b3019c0b9b49313dd95bc843d1a35c3"
+        "en": "d002785f9a86279d6809e2dd05283cd2ea3a3a57238094a59b315efcadac52e8"
       },
-      "reading_sha256": "ab66fcebaf0668aa6e39e1018a0e980e537871a3e0f77a7b21ba63903fe126e5"
+      "reading_sha256": "114ae46a19f185b4edfa77427436eaf7b4cc2303a169c5d65fc9372ed60803f9"
     },
     {
       "id": "E14-08",
@@ -1025,10 +1025,10 @@
       "statement": "图 52(b) 中 gpt-live-1.1/1.2 全栈纯音频约 0.057～0.070 美元/分钟的区间依赖独立后端 token 假设，缺逐轮真实用量日志。",
       "boundary": "官方页给出前端按秒计费，柱条区间随后端模型与缓存命中率变化，不替代实测账单。",
       "text_sha256": {
-        "zh": "71de9d59343089725d0007184a0bb0202270014ec2ccdaec24e583abe8002d99",
-        "en": "9f12ba6e74625e46bca636fcbbf47181e02fe9d82d8818a9363e529f3019dbc9"
+        "zh": "8f027ce1e8f3e1160bfefd47af89c6eb677bdfd459f654d6f5e734e76d9d49fa",
+        "en": "b853870b082ef16258cb619cbc0f1e78e1577f783ebefbe365dfa8545b0c2090"
       },
-      "reading_sha256": "edea0b275bbcd2e625bcad9a3a4cd352e26cdbece46bc2b0fa36edf43b768b52",
+      "reading_sha256": "5e85a267c9a4a4010694b9f272306f00c72b15f457ee54b873034537365749ff",
       "ordered": false
     },
     {

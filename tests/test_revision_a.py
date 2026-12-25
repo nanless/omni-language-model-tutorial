@@ -112,8 +112,13 @@ class OpeningChapters(unittest.TestCase):
             projection = x * (x * y).sum() / (x * x).sum()
             ratio = (projection ** 2).sum() / ((y - projection) ** 2).sum()
             self.assertAlmostEqual(10 * math.log10(ratio), db, places=2)
+        # 00a_quickstart.md reports the real English female speech master (en_female_clean.wav) SI-SDR from ch13/audio/MANIFEST.json
+        manifest_ch13 = json.loads((ROOT / "codes/chapters/ch13/audio/MANIFEST.json").read_text(encoding="utf-8"))
+        diag = manifest_ch13["diagnostics"]
+        for key in ("vocoder_full_int4_si_sdr_db", "vocoder_mixed_si_sdr_db"):
+            real_db = diag[key]
             for book in BOOKS:
-                self.assertIn(f"{db:.2f} dB", (book / "00a_quickstart.md").read_text())
+                self.assertIn(f"{real_db:.2f} dB", (book / "00a_quickstart.md").read_text(encoding="utf-8"))
 
     def test_rope_lag_counterexample(self):
         # Unit uniform vectors weighted equally over 64 planes.

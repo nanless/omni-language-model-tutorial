@@ -36,7 +36,7 @@
 
 ### 22.1.1 26 篇主文档、8 篇源码手册与统一入口 `scripts/omni_lab.py`
 
-> **全仓权威资产计数基线（2026-12 定版）**：**26** 篇主教材文档（导读、前哨、第 0～20 章与附录 A–C）、**8** 篇 Layer-2 源码与实战手册（`HB-00`～`HB-07`）、**268** 个跨 **9** 大类别锁定的上游开源仓库（`SOURCES.lock.json`，259 GitHub + 9 Hugging Face）、**112** 段确定性机制验证 WAV（18 套）、**169** 张双语插图（99 定量 + 70 概念）、**99** 份 JSON 核验报告、**36** 个纯 NumPy 核、**338** 道可运行练习、**6** 个浏览器交互实验室、**7** 张同口径 SOTA 矩阵与 **25** 条许可暗礁（`L01–L25`）。
+> **全仓权威资产计数基线（2026-12 定版）**：**26** 篇主教材文档（导读、前哨、第 0～20 章与附录 A–C）、**8** 篇 Layer-2 源码与实战手册（`HB-00`～`HB-07`）、**268** 个跨 **9** 大类别锁定的上游开源仓库（`SOURCES.lock.json`，259 GitHub + 9 Hugging Face）、**18** 段真实音频母源 + **9** 段独立 LibriVox 切片 + **18** 套 **112** 段确定性机制验证 WAV、**169** 张双语插图（99 定量 + 70 概念）与 **31** 对章节教学 SVG、**99** 份 JSON 核验报告、**36** 个纯 NumPy 核、**338** 道可运行练习、**14** 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器）、**7** 张同口径 SOTA 矩阵与 **29** 条许可暗礁（`L01–L29`）。
 
 **统一语义命令行入口（`scripts/omni_lab.py`）**：因历史演进部分章节与底层代码包号不同（如第 6 章对应 `ch04`、第 14 章对应 `ch13`），日常学习与排查推荐直接使用现行章号、题号或排障卡号调用 `omni_lab.py`：
 
@@ -67,7 +67,7 @@
 | **[HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md)**（数据、训练与 RL） | 第 11～13 章后 | Emilia/YODAS 清洗、MinHash 去重、`ms-swift` ZeRO-2/3、GRPO/GSPO |
 | **[HB-04](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md)**（Serving 与 Agent） | 第 9～10、14 章后 | `vLLM-Omni`、`SGLang-Omni`、`llama.cpp-omni`、Pipecat/LiveKit 与 `Gander` |
 | **[HB-05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md)**（练习与音频索引） | 复现全仓实验时 | 338 道练习、112 段 WAV、169 张图与 36 个纯 NumPy 内核全映射 |
-| **[HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)**（榜单与许可锁表） | 第 15 章及上线前 | 2026-12 快照 7 大 SOTA 矩阵、`L01–L25` 许可暗礁与 268 仓审计台账 |
+| **[HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)**（榜单与许可锁表） | 第 15 章及上线前 | 2026-12 快照 7 大 SOTA 矩阵、`L01–L29`（29 项）许可暗礁与 268 仓审计台账 |
 | **[HB-07](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**（端到端实战） | 主干后冲刺上线 | **Workshop 1**（亚 400 ms WebRTC Agent + MCP）与 **Workshop 2**（双语 Omni LoRA） |
 
 <a name="sec-22-1-2"></a>
@@ -157,11 +157,11 @@
 | **浪潮一：自监督与弱监督规模化** | `2020–2022` | 掩码预测摆脱强标注；68 万小时弱监督统一多语 ASR 编码器 | wav2vec 2.0、HuBERT、WavLM、BEATs、Whisper、EnCodec |
 | **浪潮二：离散音频 LM 与流匹配** | `2023–2024` | 音频 Tokenization 接入自回归 LM；OT-CFM 直线路径替代百步扩散 | VALL-E、AudioLM、MusicGen、DAC、SALMONN、Qwen2-Audio、F5-TTS、Emilia |
 | **浪潮三：原生全双工与 Thinker–Talker** | `2024.05–2025` | 端到端全双工破 300 ms 红线；3D TMRoPE 与解耦主干成为主流 | GPT-4o、Moshi/Mimi、SyncLLM、GLM-4-Voice、CosyVoice 2、Qwen2.5/3-Omni、SAM Audio |
-| **浪潮四：超低帧率、音频 RL、无 token 与双脑 Agent** | `2025.11–2026.12` | 6.25–12.5 Hz 因果 token；音频 RL 对齐推理与对话时机；连续潜空间/离散扩散与小脑-大脑围栏工程化 | Step-Audio-R1、MiMo-Audio、Qwen-TTS-12Hz、ZipCodec、PersonaPlex-7B、MiniCPM-o 4.5、Qwen3.5/3.8-Omni、T-Mimi、VoxServe、VibeVoice、DIFFA-2、Gander、DuplexPO、`gpt-live-1.1`、`gemini-4-live` |
+| **浪潮四：超低帧率、音频 RL、无 token 与双脑 Agent** | `2025.11–2026.12` | 6.25–12.5 Hz 因果 token；音频 RL 对齐推理与对话时机；连续潜空间/离散扩散与小脑-大脑围栏工程化 | Step-Audio-R1、MiMo-Audio、Qwen-TTS-12Hz、ZipCodec、PersonaPlex-7B、MiniCPM-o 4.5、Qwen3.5/3.8-Omni、T-Mimi、VoxServe、VibeVoice、DIFFA-2、Gander、DuplexPO、`gemini-live-1/duplex-1`、`gemini-4-live`、`gpt-live-1.1/1.2`、Meta Muse Realtime Voice、Voxtral 3.1、ZONOS3-Small、`qwen3.8-omni-flash-realtime` |
 
 #### 五级开源许可政策与商业 API 合规（单源索引）
 
-商业上线前须查[第 15 章 §15.5.2](15_evaluation-benchmarks-selection.md#sec-15-5-2)与 [HB-06 §3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 维护的**五级开源许可政策**（`permissive`、`weak_copyleft`、`strong_copyleft (GPL-3.0)`、`non_commercial`、`custom_commercial_terms`），叠加代码/权重/语料/内嵌依赖四层审计与合成水印法规（EU AI Act 第 50 条、国标 GB 45438-2025）。完整台账锁定 **9 大类别、268 个上游仓库**（`SOURCES.lock.json`）及 **25 条许可暗礁（`L01–L25`）**。
+商业上线前须查[第 15 章 §15.5.2](15_evaluation-benchmarks-selection.md#sec-15-5-2)与 [HB-06 §3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 维护的**五级开源许可政策**（`permissive`、`weak_copyleft`、`strong_copyleft (GPL-3.0)`、`non_commercial`、`custom_commercial_terms`），叠加代码/权重/语料/内嵌依赖四层审计与合成水印法规（EU AI Act 第 50 条、国标 GB 45438-2025）。完整台账锁定 **9 大类别、268 个上游仓库**（`SOURCES.lock.json`）及 **29 条许可暗礁（`L01–L29`）**。
 
 <a name="sec-22-2-5"></a>
 
@@ -845,7 +845,7 @@ $\mathcal{D}_{\mathrm{unif}} = 2021/256 \approx 7.894531$，$\mathcal{D}_{\mathr
 | **红线 2 · 识别与克隆** | 双语 MER；文本退化；`SIM-o` | MER 改善；文本掉分 **$\le 1.5\ \mathrm{pp}$**；**$\mathrm{SIM\text{-}o} \ge 0.70$** | 混用 `SIM-r` 或未锁单版本文本归一化脚本 | 单版本正规化器 + 原声嵌入（`E21-15`） |
 | **红线 3 · 流式延迟** | 帧移 $\mathrm{RTF}_{\mathrm{hop}}$；边缘 $p95\ L_{\mathrm{V2V}}$ | **$\mathrm{RTF}_{\mathrm{hop}} < 0.70$**；Agent **$p95 \le 400\ \mathrm{ms}$** | 除窗长虚报 RTF；仅报均值回避 $p95/p99$ | 10 min 流式压测 + 双声道录音（`E21-08/E22-10`） |
 | **红线 4 · 量化与副语言** | 量化 SER 漂移；4～7 kHz 擦音与爆音 | SER 降幅 **$\le 1.5\ \mathrm{pp}$**；无周期咔哒爆音 | 只测干净 WER/chrF 忽略情感掉分，或声码器全 INT4 | 情感探针 + 擦音谱与边界差分（`E22-04/11`） |
-| **合规底线（`L01–L25`）** | 五级许可 SBOM；内生水印检出 | **0 个 `NC`/`GPL-3.0`** 污染；重编码水印可检出 | 混入非商用权重/语料/检测器，或缺失水印钩子 | `SOURCES.lock.json` 与 `HB-06` + 重编码检测 |
+| **合规底线（`L01–L29`）** | 五级许可 SBOM；内生水印检出 | **0 个 `NC`/`GPL-3.0`** 污染；重编码水印可检出 | 混入非商用权重/语料/检测器，或缺失水印钩子 | `SOURCES.lock.json` 与 `HB-06` + 重编码检测 |
 
 **四级里程碑交付阶梯**：**M1（零 GPU 基线）**跑通单章核与 `omni_lab.py run appendix_b` 提交架构预算书；**M2（单路原型）**按 `HB-07` 拉起真实推理或微调链路；**M3（反例压测）**注入至少 3 项反例压力（噪声+短回馈、蓝牙 8 kHz、10 min 滑窗淘汰或均匀 4-bit）量化防护收益；**M4（上线评审）**逐项签署上方验收量表、许可表与盈亏平衡测算（式 `(22-7)`～`(22-8)`）。
 

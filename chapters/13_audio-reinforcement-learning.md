@@ -18,7 +18,7 @@
 | 本章要点 | 对应公式 | 对应配图 | 对应实验 / 练习 |
 |---|---|---|---|
 | 在线 RL 统一主方程、MDP 策略梯度、裁剪比率与组相对优势（[§13.1](#sec-13-1)） | 主方程、式 (13-1) ～ 式 (13-3) | 图 123、图 13-SVG | [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html)、[`E13-01`](#e13-01) |
-| 在线 GRPO 坍塌、MoE 序列级 GSPO、DiffRO 与音频原生流匹配 RL（[§13.2](#sec-13-2)） | 式 (13-4) ～ 式 (13-11) | 图 56、图 151、图 57、图 158 | [`E13-01`](#e13-01) ～ [`E13-04`](#e13-04) |
+| 在线 GRPO 坍塌、MoE 序列级 GSPO、DiffRO 与音频原生流匹配 RL（[§13.2](#sec-13-2)） | 式 (13-4) ～ 式 (13-11) 及流匹配 RL 方程 | 图 56、图 151、图 57、图 158 | [`E13-01`](#e13-01) ～ [`E13-04`](#e13-04) |
 | 全双工 DuplexPO、声学锚定 MGRD、后 RLVR RLHF 与分布式显存总账（[§13.3](#sec-13-3)） | 式 (13-12) ～ 式 (13-15) | 图 58、图 124 | [`E13-05`](#e13-05) ～ [`E13-08`](#e13-08) |
 
 ### 本章核心符号速查（消歧约定）
@@ -269,12 +269,12 @@ $$
 
 > **30 秒代入验算**：承接 `E13-01`（6 秒街头录音问“警笛声响起前狗叫了几声？”），设定 4 条各 3 token 轨迹、奖励 $\mathbf{r}=[1,1,0,0]$、$\varepsilon_{\mathrm{clip}}=0.20$（`20%` 上下限）与 $\beta_{\mathrm{KL}}=0.04$。均值 $\mu_R=0.5$、总体标准差 $\sigma_R=0.5$，得 $\hat{\mathbf{A}}=[+1, +1, -1, -1]$。12 个 token 中，轨迹 2 首 token 对数差 `+0.25` 对应 $\rho=e^{0.25}=\mathbf{1.284 > 1.20}$（概率拉高 `28.4%`，正优势触发上裁剪），轨迹 4 首 token 对数差 `-0.30` 对应 $\rho=e^{-0.30}=\mathbf{0.741 < 0.80}$（负优势触发下裁剪），裁剪占比精确为 $2/12 = \mathbf{16.67\%}$；整组得 $\mathcal{J}_{\mathrm{GRPO}} = \mathbf{0.053966}$、平均 $k_3 = \mathbf{0.008356}$。若四条全对（`[1,1,1,1]`），纯代理梯度范数严格归 `0.0`，保留 KL 项时 12 个 token 的逐对数概率偏导二范数仅余 `0.001474`。
 
-| 候选轨迹 $y_j$ | 采样回复摘要 | 奖励 $r_j$ | 优势 $\hat{A}_j$ | 首步 $\Delta\ln\pi$ | 比率 $\rho$ | 裁剪决策与梯度状态 |
-|---|---|---:|---:|---:|---:|---|
-| 轨迹 1 | “1.1s、2.3s 两次狗叫 → 2 声” | `1` | **`+1.0`** | `+0.10` | `1.105` | 在 `[0.8, 1.2]` 内 → 正常正向更新 |
-| 轨迹 2 | “警笛前听见两声吠叫 → 2 声” | `1` | **`+1.0`** | `+0.25` | **`1.284`** | 触发上裁剪 → 代理项梯度归零 |
-| 轨迹 3 | “背景太吵，猜测 3 声” | `0` | **`-1.0`** | `-0.10` | `0.905` | 在 `[0.8, 1.2]` 内 → 正常负向压制 |
-| 轨迹 4 | “只有警笛没有狗叫 → 0 声” | `0` | **`-1.0`** | `-0.30` | **`0.741`** | 触发下裁剪 → 代理项梯度归零 |
+| 候选轨迹 $y_j$ | 采样回复摘要 | 奖励 $r_j$ | 优势 $\hat{A}_j$ | 首步 $\Delta\ln\pi$ / 比率 $\rho$ | 裁剪决策与梯度状态 |
+|---|---|---:|---:|---:|---|
+| 轨迹 1 | “1.1s、2.3s 两次狗叫 → 2 声” | `1` | **`+1.0`** | `+0.10` / `1.105` | 在 `[0.8, 1.2]` 内 → 正常正向更新 |
+| 轨迹 2 | “警笛前听见两声吠叫 → 2 声” | `1` | **`+1.0`** | `+0.25` / **`1.284`** | 触发上裁剪 → 代理项梯度归零 |
+| 轨迹 3 | “背景太吵，猜测 3 声” | `0` | **`-1.0`** | `-0.10` / `0.905` | 在 `[0.8, 1.2]` 内 → 正常负向压制 |
+| 轨迹 4 | “只有警笛没有狗叫 → 0 声” | `0` | **`-1.0`** | `-0.30` / **`0.741`** | 触发下裁剪 → 代理项梯度归零 |
 
 <details data-pdf-mode="open-compact"><summary>推导证明：Schulman k3 无偏非负性、方差对比与 2025-2026 音频 RLVR 系统谱系</summary>
 
@@ -337,12 +337,12 @@ $$
 2. **右上看 WER 收敛**：红虚线（单 WER 代理）与绿实线（复合护栏）分别降至 `2.87%` 与 `4.36%` 的模拟 WER。
 3. **右下看自然度剪刀叉**：红虚线模拟分在第 9 步见顶 `4.15` 后滑落至 `3.27`；绿实线同时开启韵律权重与适度 KL，稳升至 `4.408`（单独归因须固定其中一项做单因素消融）。
 
-**对比试听组 1：机械拖腔与连贯发音的确定性合成对照**（[`generate_ch10_audio.py`](../codes/chapters/ch10/examples/generate_ch10_audio.py) 导出，共享增益 **`1.035713`**，完整诊断见 [`MANIFEST.json`](../codes/chapters/ch10/audio/MANIFEST.json)；**试听前请调低耳机音量**）：
+**对比试听组 1：真实录音机械拖腔与自然流畅对照**。两段音频由 [`generate_ch10_audio.py`](../codes/chapters/ch10/examples/generate_ch10_audio.py) 基于同一真实中文女声 `zh_female_clean.wav` 确定性声学处理导出，共享增益 **`1.0625`**，完整诊断见 [`MANIFEST.json`](../codes/chapters/ch10/audio/MANIFEST.json)（**试听前请调低耳机音量**）：
 
-| 试听音频链接（16 kHz 单声道，共享增益 `1.035713`） | 时长 | RMS / 峰值（dBFS） | 秒级听辨线索与声学实测 |
+| 试听音频链接（16 kHz 单声道，共享增益 `1.0625`） | 时长 | RMS / 峰值（dBFS） | 秒级听辨线索与声学实测 |
 |---|---:|---|---|
-| [ch10_wer_reward_hacking_robotic.wav](../codes/chapters/ch10/audio/ch10_wer_reward_hacking_robotic.wav) | `3.20 s` | `-13.230` / `-2.714` | 拖慢 `1.455×` 的机器顿读腔：4 音节落在 `0.12 / 0.88 / 1.64 / 2.40 s`，硬切停顿长达 `240.0 ms`，基频死平于 `142 Hz`（$f_0$ 标准差仅 `0.25 Hz`） |
-| [ch10_prosody_kl_guarded_natural.wav](../codes/chapters/ch10/audio/ch10_prosody_kl_guarded_natural.wav) | `2.20 s` | `-12.876` / `-1.412` | 连贯自然发音对照：4 音节落在 `0.10 / 0.56 / 1.06 / 1.54 s`（自然停顿 `60.0 ms`），音高在 `122–222 Hz` 起伏（$f_0$ 标准差 `27.18 Hz`） |
+| [ch10_wer_reward_hacking_robotic.wav](../codes/chapters/ch10/audio/ch10_wer_reward_hacking_robotic.wav) | `3.20 s` | `-17.371` / `-4.054` | 拖慢 `1.455×` 的机器顿读腔：4 段落在 `0.12 / 0.88 / 1.64 / 2.40 s`，硬切停顿 `240.0 ms`，经 `175 Hz` 平调声码器压平后自相关 $f_0$ 标准差 **`16.90 Hz`** |
+| [ch10_prosody_kl_guarded_natural.wav](../codes/chapters/ch10/audio/ch10_prosody_kl_guarded_natural.wav) | `2.20 s` | `-17.017` / `-1.412` | 连续流畅的真实中文女声对照（标称自然停顿 `60.0 ms`），保留自然起伏语调，自相关 $f_0$ 标准差 **`54.69 Hz`** |
 
 <a name="sec-13-2-2"></a>
 
@@ -401,12 +401,12 @@ $$
 2. **盯住左栏 `(a)` 下方比率柱状图**：仅两次跳槽便让 token 级 GRPO 在 `y3`、`y6` 耸起 `3.28!` 与 `3.22!` 红色尖峰，远超裁剪带撕裂句内权重。
 3. **对照右栏 `(b)` 几何平均**：8 步几何平均压缩至约 `1.14`，落在示意带 `[0.8, 1.2]` 内；若切换为实测窄阈值 `0.0004` 则会越界，最终是否截断取决于优势符号。
 
-**对比试听组 2：人工合成的音高抖动、重复与平滑对照**（共享导出增益 **`0.737657`**，见 [`MANIFEST.json`](../codes/chapters/ch10/audio/MANIFEST.json)；**试听前请调低音量**；文件名用于提示机制对照，生成器直接设置基频轨迹与重复片段，并非训练两套策略的真实采样）：
+**对比试听组 2：真实录音帧级抖动、三连重复与平滑对照**（基于真实英文生动语音 `en_expressive_fast.wav` 确定性处理，共享导出增益 **`0.844665`**，见 [`MANIFEST.json`](../codes/chapters/ch10/audio/MANIFEST.json)；**试听前请调低音量**；文件名用于提示机制对照，并非训练两套策略的真实采样）：
 
-| 试听音频链接（16 kHz 单声道，共享增益 `0.737657`） | 时长 | RMS / 峰值（dBFS） | 秒级听辨线索与声学实测 |
+| 试听音频链接（16 kHz 单声道，共享增益 `0.844665`） | 时长 | RMS / 峰值（dBFS） | 秒级听辨线索与声学实测 |
 |---|---:|---|---|
-| [ch10_grpo_collapse_high_temp_jitter.wav](../codes/chapters/ch10/audio/ch10_grpo_collapse_high_temp_jitter.wav) | `2.56 s` | `-15.964` / `-1.412` | 抖动轨迹帧间基频跳变 RMS 为 `63.31 Hz`；在 `0.86 s` 与 `1.62 s` 处各有同一段 `64 ms` 声音连续重复三次 |
-| [ch10_gspo_aligned_smooth_speech.wav](../codes/chapters/ch10/audio/ch10_gspo_aligned_smooth_speech.wav) | `2.56 s` | `-15.789` / `-4.965` | 平滑对照帧间基频跳变 RMS 仅 `3.50 Hz`，对照相同时间点可清晰区分连续发声与重复剪接 |
+| [ch10_grpo_collapse_high_temp_jitter.wav](../codes/chapters/ch10/audio/ch10_grpo_collapse_high_temp_jitter.wav) | `2.56 s` | `-18.348` / `-1.412` | 叠加 `40 ms` 帧级音高/语速颤振、`15.5 Hz` 振幅抖动及 `0.86–1.06 s`、`1.62–1.82 s` 两处 `64 ms` 三连重复（自相关帧间 $f_0$ 跳变 RMS **`105.04 Hz`**） |
+| [ch10_gspo_aligned_smooth_speech.wav](../codes/chapters/ch10/audio/ch10_gspo_aligned_smooth_speech.wav) | `2.56 s` | `-18.172` / `-3.405` | 原始平滑真实英语对照（因快语速清浊音切换，同口径自相关帧间跳变 RMS 为 **`99.89 Hz`**，比值 `1.05×`），听辨重点在两处时间窗的连续发声与颤振/卡顿反差 |
 
 <a name="sec-13-2-3"></a>
 
@@ -544,7 +544,7 @@ $$
 
 > **30 秒代入验算**：① **`FlowTTS-GRPO` 一维步级比率手算**：取 $\tau=0.5, \Delta\tau=0.1, \sigma_\tau=0.2, x_\tau=1.0$，旧/新速度 $v_{\mathrm{old}}=0.8, v_\theta=0.9$，采样状态 $x_{\tau-\Delta\tau}=0.88$。由得分系数 $\sigma_\tau^2/(2\tau)=0.04$、转移方差 $\sigma_\tau^2\Delta\tau=0.0040$，得 $\mu_{\mathrm{old}}=0.9144$、$\mu_\theta=0.9042$；对数似然比 $\ln\rho = -[(0.88-0.9042)^2-(0.88-0.9144)^2]/(2\times 0.0040) = \mathbf{+0.0747}$，即 GRPO 比率 $\rho = e^{0.0747} = \mathbf{1.0776}$。② **`DiffusionNFT` 前向速度推拉手算**：取标量目标速度 $u_\tau=1.0$、旧预测 $v_{\mathrm{old}}=0.8$、步长 $\beta_{\mathrm{nft}}=0.5$。若新策略把优质样本（$r_j=1.0$）的速度推高至 $v_\theta=1.0$，则正隐式速度 $v^+ = 0.5\times 0.8 + 0.5\times 1.0 = \mathbf{0.90}$，误差平方由 `0.04` 降至 `0.01`；若该样本实为低分负例（$r_j=0.0$），负隐式速度 $v^- = 1.5\times 0.8 - 0.5 v_\theta$ 会驱动 $v_\theta$ 反向远离错误速度，全程零 SDE 采样噪声。
 
-<details data-pdf-mode="open-compact"><summary>推导证明：反向 SDE Tweedie 得分、奇异边界与跨模态视觉对照（Flow-GRPO / DanceGRPO / F5R-TTS / DMOSpeech 2）</summary>
+<details data-pdf-mode="open-compact"><summary>推导证明：反向 SDE 得分、奇异边界与跨模态视觉对照（Flow-GRPO/DMOSpeech 2）</summary>
 
 **1. 反向 SDE 转移均值推导**：按 $\tau=1$ 噪声至 $\tau=0$ 数据约定，插值 $\mathbf{x}_\tau = (1-\tau)\mathbf{x}_0 + \tau\boldsymbol{\epsilon}$。由 $\mathbf{v}_\theta \approx \mathbb{E}[\boldsymbol{\epsilon}-\mathbf{x}_0 \mid \mathbf{x}_\tau]$ 消去 $\mathbf{x}_0$ 得 $\mathbb{E}[\boldsymbol{\epsilon}\mid\mathbf{x}_\tau] = \mathbf{x}_\tau + (1-\tau)\mathbf{v}_\theta$。对条件高斯 $\mathbf{x}_\tau \mid \mathbf{x}_0 \sim \mathcal{N}((1-\tau)\mathbf{x}_0, \tau^2\mathbf{I})$ 应用 Tweedie 恒等式，在 $0 < \tau < 1$ 导出得分 $\nabla_{\mathbf{x}_\tau}\ln p_\tau = -[\mathbf{x}_\tau + (1-\tau)\mathbf{v}_\theta]/\tau$。
 
@@ -788,11 +788,11 @@ $$
 
 ### 13.4.3 本章 8 道零 GPU 动手练习（`E13-01` ～ `E13-08`）
 
-在仓库根目录执行 `.venv/bin/python -m codes.chapters.ch10.chapter10_experiments --exercise E13-01` 即可秒级复现全部 8 题（兼容旧别名 `E10-11`～`E10-18`），并联动 [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html)。正文保留 4 道主干核心题（`E13-01`～`E13-03` 与显存账 `E13-07`），其余 4 题收纳于下方拓展抽屉。
+脚本位于 `codes/chapters/ch10/`，在仓库根目录执行 `.venv/bin/python -m codes.chapters.ch10.chapter10_experiments --exercise E13-01` 即可秒级复现全部 8 题（`E13-01`～`E13-08`），并联动 [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html)。正文保留 4 道主干核心题（`E13-01`～`E13-03` 与显存账 `E13-07`），其余 4 题收纳于下方拓展抽屉。
 
 <a id="e13-01"></a>
 
-#### E13-01：`[T3 实验]` GRPO 组相对优势、Schulman KL 与零方差平局坍塌
+#### E13-01：`[T3 实验 · 零 GPU 仿真]` GRPO 组相对优势、Schulman KL 与零方差平局坍塌
 
 4 条 3-token 轨迹，奖励 $\mathbf{r}=[1,1,0,0]$，旧/参考对数概率 `-2.0 / -2.05`，新偏移 `[0.10,0.05,0]`、`[0.25,0,0]`、`[-0.10,0,0]`、`[-0.30,0,0]`，$\varepsilon_{\mathrm{clip}}=0.2, \beta_{\mathrm{KL}}=0.04$。按式 `(13-5)`～`(13-6)` 核算优势、目标、$k_3$、裁剪比、全平局梯度与 $G=8$ 在 $p\in\{0.05, 0.50, 0.95\}$ 坍塌率；再预测 $G$ 翻倍至 `16` 时 $p=0.95$ 坍塌率降幅。
 
@@ -817,7 +817,7 @@ $J = 0.053966$，均 $k_3 = 0.008356$。全 1 奖励纯代理梯度范数为 `0.
 
 <a id="e13-02"></a>
 
-#### E13-02：`[T3 实验]` 音频 RL 中的 WER 单指标 reward hacking 与韵律护栏
+#### E13-02：`[T3 实验 · 零 GPU 仿真]` 音频 RL 中的 WER 单指标 reward hacking 与韵律护栏
 
 固定初始与参考锚点 $(0.10, 0)$（式 `13-7` 初始 WER `17.73%`），学习率 `0.45` 迭代 90 步，对比弱 KL 组（$w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.001$）与复合护栏组（$w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0.8, \beta_{\mathrm{KL}}=0.025$）；预测 $w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.15$ 的效果。
 
@@ -845,7 +845,7 @@ $J = 0.053966$，均 $k_3 = 0.008356$。全 1 奖励纯代理梯度范数为 `0.
 
 <a id="e13-03"></a>
 
-#### E13-03：`[T3 实验]` GSPO 序列级重要性比率对抗 MoE 专家路由抖动
+#### E13-03：`[T3 实验 · 零 GPU 仿真]` GSPO 序列级重要性比率对抗 MoE 专家路由抖动
 
 对 2 条 4-token 手算例（偏移 `[+1.20,-1.20,0.0002,0.0002]` 与 `[-0.90,+0.90,-0.0002,-0.0002]`）与 40 批蒙特卡洛（$G=8, L=128$，10% 翻转，$\varepsilon_{\mathrm{clip}}=0.2$，$\varepsilon_{\mathrm{GSPO}}=4\times 10^{-4}$）按式 `(13-8)`～`(13-9)` 比较 GRPO 与 GSPO；预测 $L=512$（四倍）时标准差缩减倍数（种子 `2026` 实测 `0.029723 → 0.014817`）。
 
@@ -893,11 +893,11 @@ $J = 0.053966$，均 $k_3 = 0.008356$。全 1 奖励纯代理梯度范数为 `0.
 
 </details>
 
-<details><summary>拓展练习：DiffRO 温度扫描、DuplexPO 关键窗、MGRD 声学锚定与跨模态学习率稳定（共 4 题：E13-04、E13-05、E13-06、E13-08）</summary>
+<details><summary>拓展练习（4 题）：DiffRO 温度、DuplexPO、MGRD 与跨模态学习率（E13-04/05/06/08）</summary>
 
 <a id="e13-04"></a>
 
-#### E13-04：`[T3 实验]` DiffRO 直通 Gumbel-Softmax 解析梯度与温度权衡
+#### E13-04：`[T3 实验 · 零 GPU 仿真]` DiffRO 直通 Gumbel-Softmax 解析梯度与温度权衡
 
 在词表 $V = 6$、冻结 MTR 嵌入维数 $D = 4$、$\beta_{\mathrm{KL}} = 0.1$ 的 DiffRO 算例（式 `13-10`～`13-11`）上，先检验 $T_g = 0.8$ 时软分支解析雅可比梯度与中心有限差分精度；再在 350 次抽样上对比 REINFORCE（基准方差 `0.51733`）与 $T_g \in \{0.1, 0.3, 0.5, 1.0, 2.0, 4.0\}$ 下软分支与直通（ST）估计器的方差压缩比、偏差与方向余弦。**动手改参数预测**：将 $T_g$ 压至 `0.05`（种子 `2026`、350 次抽样），实测 ST 方差达 `21.37021`，恶化为 REINFORCE 的约 **`41.31×`**。
 

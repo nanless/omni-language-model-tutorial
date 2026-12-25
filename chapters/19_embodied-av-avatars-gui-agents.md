@@ -38,14 +38,14 @@
 
 在纯音频对话系统中，输入输出只需围绕 `16 kHz` 或 `24 kHz` 音频主时钟做整数倍下采样。一旦系统长出面孔、光标或机械臂，单一时钟便瓦解为跨越近五个数量级的异构时钟网。下表汇总六类典型子系统的时钟频率、帧周期，以及最简单**零阶保持（Zero-Order Hold, ZOH）**下的最坏陈旧度、去均值抖动标准差与真实均方根陈旧度（均由 `E19-03` 统一核算）：
 
-| 信号或执行子系统 | 典型频率 $f_k$ | 帧周期 $T_k = 1/f_k$ | ZOH 最坏陈旧度 | ZOH 抖动标准差 $T_k/\sqrt{12}$ | ZOH 真实 RMS $T_k/\sqrt{3}$ | 核心物理约束 |
-|---|---|---|---|---|---|---|
-| **音频 PCM 波形** | `16,000～24,000 Hz` | `0.042～0.0625 ms` | `0.0625 ms` | `0.018 ms` | `0.036 ms` | 连续声压与声道共振保真 |
-| **神经语音编解码帧** | `12.5～50 Hz` | `20.0～80.0 ms` | `80.0 ms` | `23.094 ms` | `46.188 ms` | 语义压缩与低比特率自回归 |
-| **口型运动潜在码** | `25～30 FPS` | `33.3～40.0 ms` | `40.0 ms` | `11.547 ms` | `23.094 ms` | 协同发音与 `[-60, +40] ms` 窗口 |
-| **AR / 3DGS 高刷渲染** | `60～90 FPS` | `11.1～16.7 ms` | `16.7 ms` | `4.811 ms` | `9.623 ms` | 头显 `<20 ms` 动到光防眩晕 |
-| **云端屏幕 / 视觉抽帧** | `0.3～10 FPS` | `100～3,333 ms` | `3,333 ms` | `962.25 ms` | `1,924.50 ms` | 视觉 token 成本与上下文上限 |
-| **具身 VLA / 伺服控制** | `50 Hz` / `1,000 Hz` | `20.0 ms` / `1.0 ms` | `20.0 ms` | `5.774 ms` | `11.547 ms` | 接触阻抗稳定与物理急停距离 |
+| 信号或执行子系统 | 频率 $f_k$ / 帧周期 $T_k$ | ZOH 最坏陈旧度 | ZOH 抖动标准差 $T_k/\sqrt{12}$ | ZOH 真实 RMS $T_k/\sqrt{3}$ | 核心物理约束 |
+|---|---|---|---|---|---|
+| **音频 PCM 波形** | `16,000～24,000 Hz` / `0.042～0.0625 ms` | `0.0625 ms` | `0.018 ms` | `0.036 ms` | 连续声压与声道共振保真 |
+| **神经语音编解码帧** | `12.5～50 Hz` / `20.0～80.0 ms` | `80.0 ms` | `23.094 ms` | `46.188 ms` | 语义压缩与低比特率自回归 |
+| **口型运动潜在码** | `25～30 FPS` / `33.3～40.0 ms` | `40.0 ms` | `11.547 ms` | `23.094 ms` | 协同发音与 `[-60, +40] ms` 窗口 |
+| **AR / 3DGS 高刷渲染** | `60～90 FPS` / `11.1～16.7 ms` | `16.7 ms` | `4.811 ms` | `9.623 ms` | 头显 `<20 ms` 动到光防眩晕 |
+| **云端屏幕 / 视觉抽帧** | `0.3～10 FPS` / `100～3,333 ms` | `3,333 ms` | `962.25 ms` | `1,924.50 ms` | 视觉 token 成本与上下文上限 |
+| **具身 VLA / 伺服控制** | `50 Hz` / `20.0 ms`（伺服 `1,000 Hz` / `1.0 ms`） | `20.0 ms` | `5.774 ms` | `11.547 ms` | 接触阻抗稳定与物理急停距离 |
 
 把这些彼此不互质、硬件晶振各自独立的时钟接在同一条实时管道里，会立刻浮现三个底层难题：**晶振采样率偏移（SRO）累积漂移**、**跨时钟重采样的因果相位滞后**，以及**快慢分支并发输出时的呈现时间戳（PTS）失配**。
 
@@ -167,14 +167,14 @@ $$\delta^* = \frac{d(s^*-1) - d(s^*+1)}{2\bigl(d(s^*-1) - 2d(s^*) + d(s^*+1)\big
 
 **读图要点（图 78）**：顶部蓝条声明统一符号 `负值 = 声滞后 [-125 ms] | 正值 = 声超前 [+45 ms]`。左图 `(a)` 对比不持音直发时的视觉额外耗时：`TaoAvatar (11.1 ms)`、`LivePortrait (18.0 ms)`、`MuseTalk 1.5 (32.0 ms)` 落入 `+40 ms` EBU 绿带，`Ditto (45.0 ms)` 恰在 ITU 上界，而 `Avatar Forcing (~500 ms)` 与 `AvatarForcing (514 ms)` 均须经 PTS 持音复用。右图 `(b)` 双向有符号曲线显示 `-120 ms` 棕色点划线虽谷底尖锐（`LSE-C = 1.10`），却已滑出绿色 `[-60, +40] ms` 严格窗整整 `60 ms`，直指单报 `LSE-C` 的评测盲点；图中零偏移同步曲线包含贴近实拍的模拟嵌入底噪，谷底 `LSE-D = 0.22`，区别于 `E19-02` 无噪理想对照的 `0.0`。
 
-> **即学即听 19-A `[合成机理听觉示意]`：口型同步锚点 vs. 120 ms 声音滞后（共享增益 `0.9731`，试听前请调低音量）**
+> **即学即听 19-A `[真实语音衍生听觉对照]`：口型同步锚点 vs. 120 ms 声音滞后（共享增益 `1.1806`，试听前请调低音量）**
 >
-> 两段 `2.56 s / 16 kHz` 音频在 `0.32 / 0.80 / 1.28 / 1.76 / 2.24 s` 放置相同 `2.6 kHz` 张口脉冲，对照 5 个双唇爆破音节 `/pa-ba-ma-pa-ba/`：
+> 两段 `2.56 s / 16 kHz` 音频在 `0.32 / 0.80 / 1.28 / 1.76 / 2.24 s` 放置相同 `2.6 kHz` 张口脉冲，搭配源自真实普通话男声 `zh_male_clean.wav` 的 5 段起音切片：
 >
 > | 试听音频 | RMS / Peak (dBFS) | 同步提前量与时间戳 | 盲听要点 |
 > |---|---:|---|---|
-> | [`ch18_avatar_lipsync_anchor.wav`](../codes/chapters/ch18/audio/ch18_avatar_lipsync_anchor.wav) | $-17.96$ / $-1.79$ | $\Delta_{\mathrm{sync}}=0.0\ \mathrm{ms}$（脉冲与爆破音同在 `0.32..2.24 s`） | 咔哒声与爆破音合二为一，稳落 `[-60, +40] ms` 严格窗 |
-> | [`ch18_avatar_desync_lag120ms.wav`](../codes/chapters/ch18/audio/ch18_avatar_desync_lag120ms.wav) | $-18.25$ / $-1.41$ | $\Delta_{\mathrm{sync}}=-120.0\ \mathrm{ms}$（人声拖至 `0.44..2.36 s`） | 明显听出先咔哒一响、空拍后才出声，超特写窗 `60 ms` |
+> | [`ch18_avatar_lipsync_anchor.wav`](../codes/chapters/ch18/audio/ch18_avatar_lipsync_anchor.wav) | $-16.780$ / $-1.412$ | $\Delta_{\mathrm{sync}}=0.0\ \mathrm{ms}$（脉冲与真实普通话起音同在 `0.32..2.24 s`） | 咔哒声与起音合二为一，稳落 `[-60, +40] ms` 严格窗 |
+> | [`ch18_avatar_desync_lag120ms.wav`](../codes/chapters/ch18/audio/ch18_avatar_desync_lag120ms.wav) | $-16.835$ / $-1.412$ | $\Delta_{\mathrm{sync}}=-120.0\ \mathrm{ms}$（真实普通话起音拖至 `0.44..2.36 s`） | 明显听出先咔哒一响、空拍后才出声，超特写窗 `60 ms` |
 
 <a name="sec-19-2-2"></a>
 
@@ -221,7 +221,7 @@ $$\delta^* = \frac{d(s^*-1) - d(s^*+1)}{2\bigl(d(s^*-1) - 2d(s^*) + d(s^*+1)\big
 
 双人交互与直播生态还可参考 `PersonaLive`、`INFP`、`DualTalk` 与 Meta `Seamless Interaction`；商用 WebRTC 渲染节点（如 Beyond Presence 约 `100 ms`、Tavus CVI Phoenix-4/4.5 约 `134 ms`、HeyGen LiveAvatar LITE）叠加跨区传输与语音链路后，完整对话 RTT 常落在 `1.0～2.1 s`。
 
-> **四层开源许可与算力合规统一提醒（汇总自第 15 章 §15.5 与 `HB-06` `L25`）**：开源仓库根目录的 MIT / Apache-2.0 徽章不等于全链路可商用。上线前必须逐项核查四处高频雷区：① **`LivePortrait`**（MIT）与 **`Ditto`**（Apache-2.0）默认管线内嵌的 **InsightFace** 检测权重仅限非商业学术用途，商用须替换为 Apache-2.0 / MIT 检测器（如 MediaPipe 或自训模型）；② **`Audio2Face-3D-SDK`**（`2508.16401`）权重受 **NVIDIA Open Model License** 约束，须审阅情绪子模型合规条款（`L25`）；③ **`Sonic`** 属非商用 / AFL-3.0，而 `Hallo3`、`MuseTalk 1.5`、`EchoMimic V3`、`Wan2.2-S2V` 与 `InfiniteTalk` 均须核验附带 Whisper、SD-VAE 或上游视频主干的分层条款；④ 评估 **`Live Avatar`**（14B）等流式扩散模型时，务必核对 **`5×H800/H100`** 多卡实测硬件口径，避免将集群吞吐误判为单卡能力。
+> **四层开源许可与算力合规统一提醒（汇总自第 15 章 §15.5 与 `HB-06` 单条 `L25`）**：开源仓库根目录的 MIT / Apache-2.0 徽章不等于全链路可商用。上线前必须逐项核查四处高频雷区：① **`LivePortrait`**（MIT）与 **`Ditto`**（Apache-2.0）默认管线内嵌的 **InsightFace** 检测权重仅限非商业学术用途，商用须替换为 Apache-2.0 / MIT 检测器（如 MediaPipe 或自训模型）；② **`Audio2Face-3D-SDK`**（`2508.16401`）权重受 **NVIDIA Open Model License** 约束，须审阅情绪子模型合规条款（`L25`）；③ **`Sonic`** 属非商用 / AFL-3.0，而 `Hallo3`、`MuseTalk 1.5`、`EchoMimic V3`、`Wan2.2-S2V` 与 `InfiniteTalk` 均须核验附带 Whisper、SD-VAE 或上游视频主干的分层条款；④ 评估 **`Live Avatar`**（14B）等流式扩散模型时，务必核对 **`5×H800/H100`** 多卡实测硬件口径，避免将集群吞吐误判为单卡能力。
 
 #### 核心式 2：双锚点时间强制防漂移收敛律与音画锁相约束（`E19-04`）
 
@@ -290,7 +290,7 @@ $$\mathbf{m}(t_{\mathrm{int}} + k - 1) = \bigl(1 - w(u_k)\bigr)\,\mathbf{m}_{\ma
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
       微模拟器：Sim-16 真核实验室——跨帧率重采样口型锁相与具身语音急停阻尼净空
-      <span class="sim-embed-sub">按需加载 · 实时切换 25→90 Hz 重采样模式、滑动 ITU/EBU 口型提前量，并手动触发静音安全光声节拍演示与急停制动距离推演，直观对比 VoiceGuard 本地急停与 1.0 s 动作块阻塞的制动净空包络</span>
+      <span class="sim-embed-sub">按需加载 · Tab 1 交互拖动 ITU/EBU 口型提前量并手动触发静音安全光声节拍演示；Tab 2 切换 25→90 Hz 重采样模式，对比 VoiceGuard 本地急停与 1.0 s 动作块阻塞的制动净空包络</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">点击展开交互微模拟器</button>
@@ -465,12 +465,14 @@ $$\kappa_{\mathrm{raw}} = \kappa_{\mathrm{hf}} = \frac{\frac{1}{N}\sum_{n=0}^{N-
 
 > **峰度直觉算例与失效边界**：对比两段同样 $N = 10$、均方能量同为 `1` 的序列：10 点全为 $\pm 1$ 的均匀波动给出 $\kappa_{\mathrm{raw}} = 1 / 1^2 = \mathbf{1.0}$；把全部能量压进单点尖峰（1 点为 $\sqrt{10}$、其余 9 点为 `0`），四次方均值跃升至 `10`，计算得到 $\kappa_{\mathrm{raw}} = 10 / 1^2 = \mathbf{10.0}$。可见能量相同但越尖锐脉冲，峰度越高。**失效边界**：式 `(19-16)`～`(19-18)` 依赖低频嗡鸣与高频接触的频段分离假设；若车间存在高速打磨、气枪吹扫或金属磨削等 `> 2 kHz` 强宽带噪声，高频底噪会被整体抬高导致漏检或误报，须结合腕部力矩传感与固体传导接触麦做共模抑制。
 
-> **即学即听 19-B `[合成机理听觉示意]`：接触声学微瞬态与车间急停（共享增益 `0.7480`，试听前请调低音量）**
+> **即学即听 19-B `[真实工业/语音衍生听觉对照]`：接触声学微瞬态与车间急停（共享增益 `1.3056`，试听前请调低音量）**
+>
+> 两段 `2.56 s / 16 kHz` 音频均基于真实母源确定性处理衍生（`E19-09` 练习核沿用纯 NumPy 合成信号，峰度与抑嗡口径互不混用）：
 >
 > | 试听音频（`2.56 s / 16 kHz`） | RMS / Peak (dBFS) | 焦点时间戳与声学标定 | 盲听要点 |
 > |---|---:|---|---|
-> | [`ch18_robot_contact_slip_impact.wav`](../codes/chapters/ch18/audio/ch18_robot_contact_slip_impact.wav) | $-12.75$ / $-4.34$ | `0.80 s` 卡扣冲击（$\kappa_{\mathrm{raw}}=11.22$）→ `1.55–2.00 s` 打滑（$\kappa_{\mathrm{raw}}=4.34$） | 高通抑嗡 `38.29 dB`；对比 `0.80 s` 清脆“咔哒”与后段沙沙擦刮 |
-> | [`ch18_voiceguard_estop_workshop.wav`](../codes/chapters/ch18/audio/ch18_voiceguard_estop_workshop.wav) | $-17.30$ / $-1.41$ | `0.00–1.20 s` 风扇底噪 → `1.20–1.56 s` 突发 `+3.0 dB` 急停词 | 体验强车间底噪下急停词起音（录音不用于测定硬件停机时长） |
+> | [`ch18_robot_contact_slip_impact.wav`](../codes/chapters/ch18/audio/ch18_robot_contact_slip_impact.wav) | $-17.296$ / $-3.509$ | 真实 CWRU 轴承母源（`ind_machine_healthy_real.wav` + `ind_machine_fault_real.wav`）：`0.795 s` 卡扣冲击（`15.0 ms`，$\kappa_{\mathrm{raw}}=\mathbf{22.74}$）→ `1.545 s` 打滑（`455.0 ms`，$\kappa_{\mathrm{raw}}=\mathbf{9.11}$） | 高通抑嗡 **`85.02 dB`**（区别于 `E19-09` 纯 NumPy 合成核 `10.37 / 3.71 / 37.48 dB`）；对比 `0.80 s` 清脆“咔哒”与后段沙沙擦刮 |
+> | [`ch18_voiceguard_estop_workshop.wav`](../codes/chapters/ch18/audio/ch18_voiceguard_estop_workshop.wav) | $-17.959$ / $-1.412$ | `0.00–1.20 s` 真实工业机器噪声（`ind_machine_healthy_real.wav`）→ `1.20–1.56 s` 真实普通话急停语音（`zh_male_clean.wav`，`+3.0 dB` 有效 SNR） | 体验强车间机器底噪下急停语音起音（录音不用于测定硬件停机时长） |
 
 <a name="sec-19-5-3"></a>
 
@@ -659,7 +661,9 @@ $$P_{\mathrm{avg}}(\rho_{\mathrm{cloud}}) = P_{\mathrm{base}} + P_{\mathrm{edge}
 
 </details>
 
-<details><summary>拓展练习：跨时钟漂移重采样、全双工打断、ASD 与同口型、GUI 回滚、接触峰度、SocialVLA 与智能眼镜功耗（E19-03/05/06/08/09/11/12）</summary>
+<details><summary>拓展练习（7 题）：多时钟、打断、ASD、GUI、接触声学与眼镜功耗</summary>
+
+> 含 7 道拓展题：E19-03 / E19-05 / E19-06 / E19-08 / E19-09 / E19-11 / E19-12。
 
 <a id="e19-03"></a>
 

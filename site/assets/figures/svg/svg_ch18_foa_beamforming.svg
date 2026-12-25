@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 712" width="1140" height="712" role="img" aria-label="空间坐标系、AmbiX 一阶全景声（FOA）球谐极性与 MVDR 零陷波束图（Ch18 §18.1 &amp; §18.3）">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 728" width="1140" height="728" role="img" aria-label="空间坐标系、AmbiX 一阶全景声（FOA）球谐极性与 MVDR 零陷波束图（Ch18 §18.1 &amp; §18.3）">
   <title>空间坐标系、AmbiX 一阶全景声（FOA）球谐极性与 MVDR 零陷波束图（Ch18 §18.1 &amp; §18.3）</title>
-  <desc>左栏统一右手坐标系（φ 左正右负、θ_el 上正下负）及 AmbiX（W/Y/Z/X）；右栏按 E18-01 参数绘制 4 麦 MVDR：0° 保真 0 dB，+45° 达 MVDR: −57.3 dB（绘底 −35 dB） vs DSB: −7.1 dB</desc>
+  <desc>左栏统一右手坐标系（φ 左正右负、θ_el 上正下负）及 AmbiX（W_FOA/Y/Z/X）；右栏按 E18-01 参数绘制 4 麦 MVDR：0° 保真 0 dB，+45° 达 MVDR: −57.3 dB（绘底 −35 dB） vs DSB: −7.1 dB</desc>
   <defs>
     <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
     <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
@@ -12,10 +12,10 @@
     <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
     <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
   </defs>
-  <rect x="0.75" y="0.75" width="1138.5" height="710.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="726.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
   <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2"/>
   <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif">空间坐标系、AmbiX 一阶全景声（FOA）球谐极性与 MVDR 零陷波束图（Ch18 §18.1 &amp; §18.3）</text>
-  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">左栏统一右手坐标系（φ 左正右负、θ_el 上正下负）及 AmbiX（W/Y/Z/X）；右栏按 E18-01 参数绘制 4 麦 MVDR：0° 保真 0 dB，+45° 达 MVDR: −57.3 dB（绘底 −35 dB） vs DSB: −7.1 dB</text>
+  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">左栏统一右手坐标系（φ 左正右负、θ_el 上正下负）及 AmbiX（W_FOA/Y/Z/X）；右栏按 E18-01 参数绘制 4 麦 MVDR：0° 保真 0 dB，+45° 达 MVDR: −57.3 dB（绘底 −35 dB） vs DSB: −7.1 dB</text>
   <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1"/>
   <rect x="22" y="80" width="576" height="548" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35"/>
   <rect x="23" y="81" width="574" height="30" fill="#0F6A73" rx="6"/>
@@ -49,13 +49,13 @@
   <rect x="34" y="334" width="271" height="137" fill="#FAF8F3" rx="6" stroke="#DBD5C7" stroke-width="1"/>
   <line x1="72.93" y1="410.72" x2="179.35" y2="410.72" stroke="#DBD5C7" stroke-width="0.9"/>
   <line x1="126.14" y1="357.51" x2="126.14" y2="463.93" stroke="#DBD5C7" stroke-width="0.9"/>
-  <text x="44" y="349" font-size="9.6" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">ACN 0 · W（零阶全向声压）</text>
+  <text x="44" y="349" font-size="9.6" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">ACN 0 · W_FOA（零阶全向声压）</text>
   <circle cx="126.14" cy="410.72" r="38.43" fill="#E6F4F5" stroke="#0F6A73" stroke-width="1.8"/>
   <text x="126.14" y="410.72" font-size="11" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">+1</text>
   <text x="202.02" y="378" font-size="9.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">增益恒为 1</text>
   <text x="202.02" y="398" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">全三维无方向性</text>
   <text x="202.02" y="418" font-size="8.8" fill="#0A4C53" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">旋转严格不变</text>
-  <text x="202.02" y="438" font-size="8.6" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">W = S(k,l)</text>
+  <text x="202.02" y="438" font-size="8.6" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">W_FOA = S(k,l)</text>
   <rect x="315" y="334" width="271" height="137" fill="#FAF8F3" rx="6" stroke="#DBD5C7" stroke-width="1"/>
   <line x1="353.93" y1="410.72" x2="460.35" y2="410.72" stroke="#DBD5C7" stroke-width="0.9"/>
   <line x1="407.14" y1="357.51" x2="407.14" y2="463.93" stroke="#DBD5C7" stroke-width="0.9"/>
@@ -144,5 +144,5 @@
   <text x="650" y="597" font-size="9.2" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">MVDR: −57.3 dB（绘底 −35 dB） vs DSB: −7.1 dB</text>
   <rect x="22" y="642" width="1096" height="65.5" fill="#FFFFFF" rx="6" stroke="#BEB5E0" stroke-width="1.2"/>
   <rect x="22" y="642" width="4.5" height="65.5" fill="#5B4B9A" rx="2"/>
-  <text x="37" y="658.85" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">物理桥接：AmbiX（ACN 序 [W, Y, Z, X] + SN3D 半归一化）在单点记录声压与三维振速梯度；在 E18-01 参数（M=4, d=0.04 m, f=2 kHz, c=343 m/s）下，多麦 MVDR</tspan><tspan x="37" dy="15.9">在同步相干 PCM 域实现 0° 无失真保真（0.0 dB）与 +45° 深零陷（MVDR: −57.3 dB（绘底 −35 dB） vs DSB: −7.1 dB），必须严守“先相干阵列滤波、后神经编解码”的</tspan><tspan x="37" dy="15.9">级联次序。</tspan></text>
+  <text x="37" y="658.85" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">物理桥接：AmbiX（ACN 序 [W_FOA, Y, Z, X] + SN3D 半归一化）在单点记录声压与三维振速梯度；</tspan><tspan x="37" dy="15.9">在 E18-01 参数（M=4, d=0.04 m, f=2 kHz, c=343 m/s）下，多麦 MVDR 在同步相干 PCM 域实现 0° 无失真保真（0.0 dB）与 +45° 深零陷</tspan><tspan x="37" dy="15.9">（MVDR: −57.3 dB（绘底 −35 dB） vs DSB: −7.1 dB），必须严守“先相干阵列滤波、后神经编解码”的级联次序。</tspan></text>
 </svg>

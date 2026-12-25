@@ -315,18 +315,18 @@ $$\theta_j^{(\mathrm{aud})} = \theta_j^{(\mathrm{vid})} \cdot \frac{r_v}{r_a} \i
 
 **三问读懂图 8-SVG 原理图**：
 
-1. **上栏 (a) 的跨帧率刻度对比在看什么？** 对比未缩放与缩放两种 RoPE：视频（如 `24/25 FPS`）与音频（如 `25/43.07 Hz`）的离散帧序号以不同步速前进，乘上 $r_v/r_a$ 缩放因子后，两个异构时间轴在同一物理秒 $t_{\mathrm{sec}}$ 对应的旋转相位严格重合，消除了跨模态相位滑移。
+1. **上栏 (a) 的跨帧率刻度对比在看什么？** 以 `24 fps` 视频（`41.7 ms`/帧）与 `12.5 Hz` 音频（`80.0 ms`/帧）为例，将音频角频率乘以缩放因子 $24/12.5 = 1.92$（$\theta_a = 1.92\,\theta_v$）后，两条异构时间轴在 `v6↔a3 (≈0.25 s)`、`v12↔a6 (≈0.50 s)`、`v19↔a10 (≈0.80 s)` 等同一物理秒刻度上严格锁相，消除跨模态相位滑移（`25 Hz` 与 `43.07 Hz` 跨帧率相位误差数值对照见 `E08-11`）。
 2. **下栏 (b) 的非对称同步窗与它是什么关系？** Scaled-RoPE 是在模型内部把帧间物理时钟钉齐的**结构手段**，而 ITU-R BT.1359（`[-125, +45] ms`）与 EBU R37（`[-60, +40] ms`）非对称容忍带则是交付端的**感知验收裁判**——只有内部时钟锁死，外部输出偏移才能稳收于窄窗内而不撞穿 `+45 ms` 声超前红线。
 3. **这幅图支撑哪句判断？** 音视频跨模态对齐不是靠暴力堆配对数据碰运气，而是由“统一物理时间坐标 + 严格带符号窗口验收”闭环保障的（也可在[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html) 互动核对三维时钟网格）。
 
 ![图43 ITU-R BT.1359 与 EBU R37 非对称音画同步容忍窗及跨模态起音互相关曲线（机理仿真）](../figures/fig43_ch08_av_sync_offset_curve.png)
 
-**三步读懂图 43 与试听对照**：① 左图 (a) 用浅绿与浅蓝带标出 `ITU-R BT.1359` 与 `EBU R37` 非对称窗，绿虚线（共享时钟联合生成）稳居窗内，橙线（无对齐后配音）宽散穿帮；② 右图 (b) 中精准同步峰落在 `0 ms`，晚响 120 ms 峰左移至 `-120 ms`（紧贴 `-125 ms` 悬崖）；③ 点播下方两段由 [`generate_ch08_audio.py`](../codes/chapters/ch08/examples/generate_ch08_audio.py) 合成的共享增益 WAV（内嵌 `2.6 kHz` 视觉节拍参考滴答声，试听前请调低音量）：
+**三步读懂图 43 与试听对照**：① 左图 (a) 用浅绿与浅蓝带标出 `ITU-R BT.1359` 与 `EBU R37` 非对称窗，绿虚线（共享时钟联合生成）稳居窗内，橙线（无对齐后配音）宽散穿帮；② 右图 (b) 中精准同步峰落在 `0 ms`，晚响 120 ms 峰左移至 `-120 ms`（紧贴 `-125 ms` 悬崖）；③ 点播下方两段由 [`generate_ch08_audio.py`](../codes/chapters/ch08/examples/generate_ch08_audio.py) 基于真实 CC0 非洲陶土手鼓撞击母源与 `2.6 kHz` 视觉节拍参考滴答声生成的共享增益 WAV（试听前请调低音量）：
 
-| 试听文件（2.56 s，16 kHz，共享增益 `0.5307`） | RMS / Peak（dBFS） | ITU-R 偏移 $\Delta_{\mathrm{AV}}$ | 听辨观察要点（节拍点 `0.40 / 1.00 / 1.60 / 2.20 s`） |
+| 试听文件（2.56 s，16 kHz，共享增益 `0.8722`） | RMS / Peak（dBFS） | ITU-R 偏移 $\Delta_{\mathrm{AV}}$ | 听辨观察要点（节拍点 `0.40 / 1.00 / 1.60 / 2.20 s`） |
 |---|---|---|---|
-| [`ch08_av_in_sync.wav`](../codes/chapters/ch08/audio/ch08_av_in_sync.wav) | $-28.48$ / $-1.41$ | **`-0.02 ms`** | `2.6 kHz` 滴答声与木敲声精准锁合，听感为 4 记利落单响 |
-| [`ch08_av_desync_120ms.wav`](../codes/chapters/ch08/audio/ch08_av_desync_120ms.wav) | $-28.36$ / $-3.75$ | **`-120.05 ms`** | 木敲声晚至 `0.52 / 1.12 / 1.72 / 2.32 s`，呈现明显“滴—哒”双响拖拍 |
+| [`ch08_av_in_sync.wav`](../codes/chapters/ch08/audio/ch08_av_in_sync.wav) | $-23.81$ / $-1.41$ | **`-0.23 ms`** | `2.6 kHz` 节拍滴答与真实陶土手鼓撞击精准锁合，听感为 4 记利落单响 |
+| [`ch08_av_desync_120ms.wav`](../codes/chapters/ch08/audio/ch08_av_desync_120ms.wav) | $-23.83$ / $-3.35$ | **`-120.31 ms`** | 陶土手鼓晚至 `0.52 / 1.12 / 1.72 / 2.32 s`，呈现明显“滴—咚”双响拖拍 |
 
 <a name="sec-8-3-2"></a>
 
@@ -465,14 +465,14 @@ $$\Delta Q_{\mathrm{Bo}k} = \mathbb{E}\!\left[Q_{j^*} - \bar{Q}\right] \approx \
 
 ![图44 Meta SAM Audio 六域文本提示分离实测 SAJ/主观 OVR 得分与测试期 Best-of-k 重排边际递减规律](../figures/fig44_ch08_sam_audio_stem_snr.png)
 
-**三步读懂图 44 与四轨试听对照**：① 左图 (a) 引用原论文表 10 六域均值（1–5 分制）：FlowSep 为 `SAJ 2.27 / OVR 2.42`，AudioSep 为 `2.67 / 2.85`，双轨 SAM Audio 跃升至 **`SAJ 4.52 / OVR 4.09`**；② 右图 (b) 定位 `k=8`（`256 NFE`）性价比拐点——再翻倍至 `k=16`（`512 NFE`）仅多增 `0.62` 仿真单位；③ 点播下方 4 段由 [`generate_ch08_audio.py`](../codes/chapters/ch08/examples/generate_ch08_audio.py) 合成的共享增益 WAV（试听前请调低音量）：
+**三步读懂图 44 与四轨试听对照**：① 左图 (a) 引用原论文表 10 六域均值（1–5 分制）：FlowSep 为 `SAJ 2.27 / OVR 2.42`，AudioSep 为 `2.67 / 2.85`，双轨 SAM Audio 跃升至 **`SAJ 4.52 / OVR 4.09`**；② 右图 (b) 定位 `k=8`（`256 NFE`）性价比拐点——再翻倍至 `k=16`（`512 NFE`）仅多增 `0.62` 仿真单位；③ 点播下方 4 段由 [`generate_ch08_audio.py`](../codes/chapters/ch08/examples/generate_ch08_audio.py) 基于真实 CC0 巴赫大钢琴与非洲陶土手鼓母源生成的共享增益 WAV（试听前请调低音量）：
 
-| 试听音频（16 kHz，共享增益 `0.7879`） | RMS / Peak（dBFS） | 相对目标 `SI-SDR` | 听觉与分离审计要点 |
+| 试听音频（16 kHz，共享增益 `0.8596`） | RMS / Peak（dBFS） | 相对目标 `SI-SDR` | 听觉与分离审计要点 |
 |---|---|---|---|
-| [`ch08_chord_target.wav`](../codes/chapters/ch08/audio/ch08_chord_target.wav) | $-16.97$ / $-7.75$ | 基准锚点 | 纯净 C–F–G–C 四小节谐波和弦（目标轨） |
-| [`ch08_percussion_residual.wav`](../codes/chapters/ch08/audio/ch08_percussion_residual.wav) | $-20.45$ / $-5.03$ | 背景干扰轨 | 16 拍宽带清脆军鼓与沙锤打击乐（残余轨） |
-| [`ch08_mixture_sum.wav`](../codes/chapters/ch08/audio/ch08_mixture_sum.wav) | $-15.36$ / $-1.11$ | $+3.472\ \mathrm{dB}$ | 两轨线性叠加，密集打击乐明显遮蔽和弦尾音 |
-| [`ch08_sam_separated_target.wav`](../codes/chapters/ch08/audio/ch08_sam_separated_target.wav) | $-18.32$ / $-7.87$ | **`+15.807 dB`** | 盲双轨分离：**SI-SDRi `+12.334 dB`**，残余串音 `0.36%`，守恒误差 `0.0` |
+| [`ch08_chord_target.wav`](../codes/chapters/ch08/audio/ch08_chord_target.wav) | $-16.21$ / $-3.74$ | 基准锚点 | 纯净真实巴赫大钢琴乐段（目标轨） |
+| [`ch08_percussion_residual.wav`](../codes/chapters/ch08/audio/ch08_percussion_residual.wav) | $-17.79$ / $-2.64$ | 背景干扰轨 | 真实非洲陶土手鼓打击乐段（残余轨） |
+| [`ch08_mixture_sum.wav`](../codes/chapters/ch08/audio/ch08_mixture_sum.wav) | $-13.88$ / $-1.11$ | $+1.649\ \mathrm{dB}$ | 两轨线性物理叠加，低频手鼓瞬态明显遮蔽钢琴泛音 |
+| [`ch08_sam_separated_target.wav`](../codes/chapters/ch08/audio/ch08_sam_separated_target.wav) | $-16.53$ / $-3.93$ | **`+16.693 dB`** | 双轨守恒软维纳分离：**SI-SDRi `+15.044 dB`**，残余串音 `0.43%`（`0.004329`），守恒误差 `0.0` |
 
 > **跨章桥接与评测提醒**：本章开放词汇提示分离（SAM Audio / AudioSep）面向离线通用音景后期；低延迟实时通话降噪、盲源分离与通用语音修复（MossFormer2、AnyEnhance、UniPASE）归口[第 18 章 §18.2](18_spatial-array-enhancement-bridge.md#sec-18-2)。同时，[语言提示分离对照研究](https://arxiv.org/html/2612.22063v1)提示验收须区分“音质清晰”与“听懂提示词”两个维度（例如提示要门铃却分离出清晰的电话铃），有参考轨时须兼查相位，无参考打分（SAJ、Audiobox-Aesthetics）不可替代盲听。
 

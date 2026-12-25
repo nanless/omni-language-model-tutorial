@@ -168,14 +168,14 @@ $$
 
 以六个来源合计 `127,922.3 h` 音频为例（假定代码与教师权重已核验），按表中逐项筛选规则核算商用可用时长（`E11-04` 将 LibriSpeech 基底由 `360 h` 扩至 `960 h`，总计 `128,522.3 h`）：
 
-| 语料来源 | 原始时长（h） | L3 原始音频许可 | L4 合规 | 硬门禁判定 | 商用洁净时长（h） | 整改动作 |
-|---|---:|---|---|---|---:|---|
-| **LibriSpeech（train-clean-360）** | `360.0` | `CC-BY-4.0` | 通过 | **`PASS`** | **`360.00`** | 保留训练集；剥离 `test-clean/other` |
-| **Emilia（原版）** | `101,654.0` | `CC-BY-NC-4.0` | 否 | **`BLOCK`** | `0.00` | 整包禁用；换为隔离路径 `Emilia-YODAS/` |
-| **WenetSpeech** | `10,000.0` | `CC-BY-NC-4.0` | 否 | **`BLOCK`** | `0.00` | 商用禁用；换为授权或商用中文库 |
-| **AudioSet** | `5,800.0` | `CC-BY-4.0` 元数据 + YT ToS | 否 | **`BLOCK`** | `0.00` | 禁用抓取音频；换为 `CC0/CC-BY` Freesound |
-| **GigaSpeech** | `10,000.0` | `Academic-NonCommercial` | 否 | **`BLOCK`** | `0.00` | 商用禁用；换为 Granary / LibriHeavy / YODAS v3 |
-| **FSD50K** | `108.3` | 混合 `CC0/CC-BY/CC-BY-NC` | 通过 | **`CONDITIONAL`** | **`84.47`** | 逐条剥离约 `22%` `CC-BY-NC` 片段 |
+| 语料来源 | 原始时长（h） | L3/L4 许可与合规 | 硬门禁判定 | 商用洁净时长（h） | 整改动作 |
+|---|---:|---|---|---:|---|
+| **LibriSpeech（train-clean-360）** | `360.0` | `CC-BY-4.0` · 通过 | **`PASS`** | **`360.00`** | 保留训练集；剥离 `test-clean/other` |
+| **Emilia（原版）** | `101,654.0` | `CC-BY-NC-4.0` · 否 | **`BLOCK`** | `0.00` | 整包禁用；换为隔离路径 `Emilia-YODAS/` |
+| **WenetSpeech** | `10,000.0` | `CC-BY-NC-4.0` · 否 | **`BLOCK`** | `0.00` | 商用禁用；换为授权或商用中文库 |
+| **AudioSet** | `5,800.0` | `CC-BY-4.0` 元数据 + YT ToS · 否 | **`BLOCK`** | `0.00` | 禁用抓取音频；换为 `CC0/CC-BY` Freesound |
+| **GigaSpeech** | `10,000.0` | `Academic-NonCommercial` · 否 | **`BLOCK`** | `0.00` | 商用禁用；换为 Granary / LibriHeavy / YODAS v3 |
+| **FSD50K** | `108.3` | 混合 `CC0/CC-BY/CC-BY-NC` · 通过 | **`CONDITIONAL`** | **`84.47`** | 逐条剥离约 `22%` `CC-BY-NC` 片段 |
 
 直接混训触发“逻辑与”污染（`naive_mix_commercial_safe = False`）。按表核算仅保留 `360 + 108.3 × 0.78 = 444.474 h`（`0.35%`），拦下 `127,477.826 h`；`E11-04` 取 `960 h` 基底时保留 `1,044.474 h`（`0.8127%`）。商用洁净推荐底座（每分片仍须逐一核验）：基础英文与长上下文选 `LibriHeavy` / `LibriSpeech train-960`（`CC-BY-4.0`）；多语口语选隔离路径 `Emilia-YODAS/` + `Common Voice v28.0`（`CC0-1.0`）+ `Granary`（`CC-BY-4.0`）；风格指令 SFT 选 `UltraVoice`（`MIT`）+ `VoiceAssistant-400K`（`Apache-2.0`）。
 
@@ -246,12 +246,12 @@ $$
 2. **下栏 `(b)` 为何把 $\tau_{\mathrm{dns}} = 3.5$ 标为误杀拐点？** 观察三条曲线：将门限从 `3.0` 抬至 `3.5`，红虚线噪声残余仅再降 **`5.4 pp`**，绿线棚录朗读（`C10: 3.85`）几乎不受影响，但橙线情感、笑声与咳嗽等副语言留存率却骤跌至 **`31%`（直降 `52 pp`）**。
 3. **这幅图直接给出什么分轨处方？** 通用预训练主线守在推荐甜点带 `2.8–3.2`（默认 $\tau_{\mathrm{dns}} = 3.0$）；面向情感、播客与全双工副语言专轨则放宽至 `2.6` 并配 ASR 置信度与人工抽检守门，避免一刀切抹平笑声、叹息与自然换气。
 
-**对比试听组 1：含噪削波干扰与干净参考（试听前请调低音量）**。[合成脚本](../codes/chapters/ch09/examples/generate_ch09_audio.py) 构造 16 kHz 单声道干净人声后，一路仅加轻微底噪作参考，另一路叠加配乐、60 Hz 嗡声与房间噪声并硬削波，两轨共用导出增益 `1.465517`（[`MANIFEST.json`](../codes/chapters/ch09/audio/MANIFEST.json)，仅演示待消除干扰，未运行真实分离算法）。
+**对比试听组 1：真实录音含噪削波干扰与干净参考（试听前请调低音量）**。[生成脚本](../codes/chapters/ch09/examples/generate_ch09_audio.py) 以真实中文女声（`zh_female_clean.wav`，16 kHz 单声道）为干净参考，另一路叠加真实咖啡馆人群噪声（`env_cafe_babble_real.wav`）、真实钢琴配乐（`music_harmonic_real.wav`）与 60 Hz 嗡声并硬削波，两轨共用导出增益 `1.463915`（[`MANIFEST.json`](../codes/chapters/ch09/audio/MANIFEST.json)，仅演示待消除干扰，未运行真实分离算法）。
 
-| 试听音频链接（16 kHz 单声道，共享增益 `1.465517`） | 时长 | RMS / 峰值（dBFS） | 秒级听辨线索与声学实测 |
+| 试听音频链接（16 kHz 单声道，共享增益 `1.463915`） | 时长 | RMS / 峰值（dBFS） | 秒级听辨线索与声学实测 |
 |---|---:|---|---|
-| [ch09_wild_noisy_bgm_clipped.wav](../codes/chapters/ch09/audio/ch09_wild_noisy_bgm_clipped.wav) | `3.20 s` | `-9.796` / `-1.412` | **`0.00–2.08 s`** 人声受配乐与 60 Hz 嗡声掩蔽（削波前 SNR `2.88 dB`，全段 `2.71%` 采样削波）；**`2.08–3.20 s`** 余留背景噪声 |
-| [ch09_emilia_cleaned_speech.wav](../codes/chapters/ch09/audio/ch09_emilia_cleaned_speech.wav) | `1.92 s` | `-12.214` / `-1.415` | **`0.00–1.92 s`** 干净参考轨（SNR `46.9 dB`），可重点对比辅音起音清晰度与元音共振峰 |
+| [ch09_wild_noisy_bgm_clipped.wav](../codes/chapters/ch09/audio/ch09_wild_noisy_bgm_clipped.wav) | `3.20 s` | `-10.860` / `-1.421` | **`0.26–2.18 s`** 真实女声受咖啡馆人声、钢琴配乐与 60 Hz 嗡声掩蔽（削波前 SNR **`-2.20 dB`**，全段 **`0.92%`** 采样削波）；**`2.18–3.20 s`** 余留 `1.02 s` 纯背景干扰 |
+| [ch09_emilia_cleaned_speech.wav](../codes/chapters/ch09/audio/ch09_emilia_cleaned_speech.wav) | `1.92 s` | `-17.391` / `-1.412` | **`0.00–1.92 s`** 裁剪后的干净真实女声参考轨（SNR **`44.48 dB`**），可重点对比辅音起音清晰度与元音共振峰 |
 
 <a name="sec-11-3-2"></a>
 
@@ -425,12 +425,12 @@ $$
 
 > **失效边界**：总体方差保持为正，并不能自动保证罕见方言、极端情绪或非言语叹息不被长尾截断抹平；混合合成语料（如 `COT-TTS`）时除守住真人锚定比例外，仍需分域监测尾部表现力与真实/合成可分性。
 
-**对比试听组 2：两条合成基频轨迹（试听前请调低音量）**。两段 16 kHz 单声道音频共用导出增益 `0.959805`（[`MANIFEST.json`](../codes/chapters/ch09/audio/MANIFEST.json)）。`Gen 0` 与 `Gen 8` 为教学情景标签，由脚本独立合成用于听辨平调（方差留存 $(1.44/33.57)^2 \approx 0.184\%$，与图 156 递推预测分开阅读）。
+**对比试听组 2：真实语音 8 轮递归退化对照（试听前请调低音量）**。两段 16 kHz 单声道音频源于同一段真实英文生动语音（`en_expressive_fast.wav`），共用导出增益 `1.089744`（[`MANIFEST.json`](../codes/chapters/ch09/audio/MANIFEST.json)）。`Gen 8` 经 8 轮递归低通滚降、动态压缩与 STFT 时频涂抹退化，演示平调与高频流失（方差留存 $(0.79/44.15)^2 \approx 0.032\%$，与图 156 递推预测分开阅读）。
 
-| 试听音频链接（16 kHz 单声道，共享增益 `0.959805`） | 时长 | RMS / 峰值（dBFS） | 秒级听辨线索与声学实测 |
+| 试听音频链接（16 kHz 单声道，共享增益 `1.089744`） | 时长 | RMS / 峰值（dBFS） | 秒级听辨线索与声学实测 |
 |---|---:|---|---|
-| [ch09_collapse_gen0_natural_prosody.wav](../codes/chapters/ch09/audio/ch09_collapse_gen0_natural_prosody.wav) | `2.56 s` | `-14.112` / `-1.412` | **`0.00–2.56 s`** 宽广抑扬基频（$f_0$ 标准差 **`33.57 Hz`**），`1.08–1.34 s` 句中自然换气，`>3 kHz` 高频辅音占比 **`6.13%`** |
-| [ch09_collapse_gen8_monotone.wav](../codes/chapters/ch09/audio/ch09_collapse_gen8_monotone.wav) | `2.56 s` | `-14.466` / `-4.133` | **`0.00–2.56 s`** 基频压平为僵直单调（$f_0$ 标准差跌至 **`1.44 Hz`**，方差下降 `99.82%`），换气抹平，`>3 kHz` 能量占比跌至 **`0.0%`** |
+| [ch09_collapse_gen0_natural_prosody.wav](../codes/chapters/ch09/audio/ch09_collapse_gen0_natural_prosody.wav) | `2.56 s` | `-16.179` / `-1.412` | **`0.00–2.56 s`** 真实生动英语语流（$f_0$ 标准差 **`44.15 Hz`**），保留完整语调起伏与 `>3 kHz` 高频辅音占比 **`0.59%`** |
+| [ch09_collapse_gen8_monotone.wav](../codes/chapters/ch09/audio/ch09_collapse_gen8_monotone.wav) | `2.56 s` | `-16.534` / `-5.024` | **`0.00–2.56 s`** 经 8 轮递归低通与涂抹后音高塌缩为单调发闷（$f_0$ 标准差跌至 **`0.79 Hz`**，方差下降 **`99.97%`**），`>3 kHz` 能量占比跌至 **`0.0%`** |
 
 ![图156 声学 MinHash LSH 碰撞 S 曲线阈值拐点与纯合成迭代 8 代基频方差塌缩及真人锚点稳态曲线](../figures/fig156_ch09_lsh_scurve_synthetic_collapse.png)
 
@@ -605,7 +605,7 @@ $$
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
       微模拟器：Sim-09 多域温度混合与纯文本回放防遗忘实验室
-      <span class="sim-embed-sub">动手拖动混合温度 T_mix 与纯文本回放占比 ρ_txt，实时观测稀缺域遍历轮次告警、双模态调和均值拱顶与 MoLoRA 零漂移对照</span>
+      <span class="sim-embed-sub">动手拖动混合温度 T_mix、低资源域规模 D_5 与文本回放占比 ρ_txt（步数 S 100–2000），实时观测有效香农熵 H(p)、低资源提升倍率与 L_1 距离，以及双模态调和均值拱顶与冻结骨干（μ_iso = ∞）零漂移对照</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">点击展开交互微模拟器</button>
@@ -664,7 +664,7 @@ $$
 
 <a id="e11-01"></a>
 
-#### E11-01：`[T1 热身]`（纸笔手算 + 脚本复核）语音与文本信息密度、缩放律预算与 SALAD 前向 KL 对齐
+#### E11-01：`[T1 热身 · 纸笔手算+脚本复核]` 语音与文本信息密度、缩放律预算与 SALAD 前向 KL 对齐
 
 以 1,000 小时英语口语为基准（文本 `3.5 tok/s`、$H_{\mathrm{text}} = 30.0\ \mathrm{bit/s}$），按式 `(11-1)` 与 `(11-2)` 完成：① 对比 12.5 Hz 单码本（$V=2048$）、12.5 Hz 8 码本 Mimi（$V=2048$）与 50.0 Hz 8 码本 RVQ（$V=1024$）的 $\eta_{\mathrm{sem}}$、总 token 量与等损失算力倍率；② 在 $C = 6 N D = 10^{21}\ \mathrm{FLOPs}$（Chinchilla $E=1.69, A=406.4, B=410.7, \alpha=0.34, \beta=0.28$）下对比纯文本最优 $(N^*, D^*, L^*)$ 与 50 Hz 8 码本纯语音的最优损失；③ 在确定性 `(B=4, V=6)` 批次（$\lambda_{\mathrm{ce}} = 0.25$）核验 SALAD 损失与解析梯度误差。复现命令：`.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-01 --trace`。
 
@@ -679,7 +679,7 @@ $$
 
 <a id="e11-02"></a>
 
-#### E11-02：`[T2 手推]`（纸笔手算 + 脚本复核）10 片段 Emilia `S1–S6` 野生音频清洗漏斗与 DNSMOS 代理误差
+#### E11-02：`[T2 手推 · 纸笔手算+脚本复核]` 10 片段 Emilia `S1–S6` 野生音频清洗漏斗与 DNSMOS 代理误差
 
 对 §11.3.1 表中 10 条总时长 `180.0 s`（`0.0500 h`）的模拟片段 `C01`～`C10` 执行 `S1–S6`（削波 `<0.10%`、分离后 `SNR >= 2 dB`、重叠 `<= 0.20`、时长 `3–30 s`、`DNSMOS >= tau_dns` 且 `SNR >= 10 dB`、`WER <= 0.25`）：① 在 $\tau_{\mathrm{dns}} = 3.0$ 列出逐级留存、$r_k$ 与式 `(11-3)` 连乘恒等式，求精确度/召回率/F1；② 扫描 $\tau_{\mathrm{dns}} \in \{2.0, 2.5, 3.0, 3.5, 4.0\}$，并按式 `(11-4)` 计算 $q = 3.20$（$\sigma_q = 0.18$）在 `3.0` 与 `3.5` 下的误删率；③ 核验 `500,000 h` 原始音频在六级通过比 `(0.95, 0.97, 0.76, 0.75, 0.78, 0.88)` 下的产出时长。复现命令：`.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-02 --trace`。
 
@@ -694,7 +694,7 @@ $$
 
 <a id="e11-04"></a>
 
-#### E11-04：`[T2 手推]`（纸笔手算 + 脚本复核）六源多模态预训练四层数据许可传染与评测防污审计
+#### E11-04：`[T2 手推 · 纸笔手算+脚本复核]` 六源多模态预训练四层数据许可传染与评测防污审计
 
 沿用 §11.2.2 筛选规则并将 LibriSpeech 扩至 `960 h`，六源合计 `128,522.3 h`（`LibriSpeech 960`、`Emilia 101,654`、`WenetSpeech 10,000`、`AudioSet 5,800`、`GigaSpeech 10,000`、`FSD50K 108.3 h` 洁净占比 `78%`）；另对 6 条候选训练音频做防污审计（1 条搬运 + 1 条同说话人不同句，声纹余弦 `0.999`，门槛 `0.75`）。核算直接混训商用安全性、过滤后洁净时长占比及两级防污残余泄露率。复现命令：`.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-04 --trace`。
 
@@ -709,7 +709,7 @@ $$
 
 <a id="e11-07"></a>
 
-#### E11-07：`[T3 实验]`（脚本复核 + 纸笔手算）四模态损失重加权、温度混合与文本回放帕累托膝点
+#### E11-07：`[T3 实验 · 纸笔手算+脚本复核]` 四模态损失重加权、温度混合与文本回放帕累托膝点
 
 围绕式 `(11-8)`、`(11-10)`、`(11-11)` 与 `(11-12)` 完成联合核算：① 对比 `35/0/125/5120` 与 `40/125/2560` 两批次在 $\gamma = 0, 0.5, 1.0$ 下的文本+音频梯度份额与放大倍率；② 扫描 $\rho_{\mathrm{txt}} \in \{0.00, 0.10, 0.25, 0.50, 0.75, 1.00\}$ 的文本准确率、语音税、双模态调和均值与式 `(11-10)` 漂移上界（对照 MoLoRA $\mu_{\mathrm{iso}} \to \infty$）；③ 核算五域 `[50%, 25%, 15%, 8%, 2%]` 在 $T_{\mathrm{mix}} = 2, 3$ 下稀缺方言的过采样倍率。复现命令：`.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-07 --trace`。
 
@@ -724,7 +724,7 @@ $$
 
 <a id="e11-08"></a>
 
-#### E11-08：`[T4 系统]`（纸笔手算 + 脚本复核）ARIA 自适应速率交错与 WebDataset / `varlen` 打包计算器
+#### E11-08：`[T4 系统 · 纸笔手算+脚本复核]` ARIA 自适应速率交错与 WebDataset / `varlen` 打包计算器
 
 综合核算三项系统指标：① **ARIA（式 `11-9`）**：$f_r = 12.5\ \mathrm{Hz}$、4 块 $n_{\mathrm{txt}}=4$、`[2.0, 6.0]`、语速 `(5.0, 3.5, 1.5, 8.0) tok/s`，求各块音频 token、总长与最大等待；② **存储吞吐**：`100,000` 条 `256 KiB` 音频对比 POSIX（3 IOPS/文件、上限 `3,000 IOPS`）与 WebDataset（1,000 条/片、`1,200 MiB/s`、开片 `0.5 ms`）；③ **`varlen` 打包**：核算 `[4, 6, 5, 40] s`（`12.5 Hz`）与 512 条重尾语料（2048 容器）的补零浪费、加速比与跨样本泄漏。复现命令：`.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-08 --trace`。
 
@@ -741,7 +741,7 @@ $$
 
 <a id="e11-03"></a>
 
-#### E11-03：`[T2 手推]`（纸笔手算 + 脚本复核）音频 Token 4-Gram 切片 Jaccard 与 MinHash LSH 分带召回曲线
+#### E11-03：`[T2 手推 · 纸笔手算+脚本复核]` 音频 Token 4-Gram 切片 Jaccard 与 MinHash LSH 分带召回曲线
 
 给定 $A = (12, 45, 7, 99, 3, 18, 42, 7, 55, 11)$、$B = (12, 45, 7, 99, 3, 18, 42, 7, 55, 88)$ 与 $C = (91, 4, 62, 18, 42, 7, 55, 33, 8, 19)$，手算 4-gram Jaccard 并按式 `(11-5)` 对比配置 A（$b=16, r=8$）与配置 B（$b=32, r=4$）在 $s \in \{0.85, 0.80, 0.75, 0.30\}$ 的碰撞概率。复现命令：`.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-03 --trace`。
 
@@ -749,7 +749,7 @@ $$
 
 <a id="e11-05"></a>
 
-#### E11-05：`[T3 实验]`（脚本复核）Synchformer 5 时延音画对齐过滤与 ITU-R BT.1359 同步窗
+#### E11-05：`[T3 实验 · 脚本复核]` Synchformer 5 时延音画对齐过滤与 ITU-R BT.1359 同步窗
 
 按式 `(11-6)` 构造 `25 fps`、80 帧 16 维音画序列，含滞后量 $\tau_{\mathrm{lag}} \in \{-240, -120, 0, +80, +200\}\ \mathrm{ms}$（对应 $\Delta_{\mathrm{AV}} \in \{+240, +120, 0, -80, -200\}\ \mathrm{ms}$，噪声标准差 `0.35`）的 5 条正面说话人视频与 1 条离屏旁白，以 $\Delta_{\mathrm{AV}} \in [-125, +45]\ \mathrm{ms}$ 及 `SyncMargin >= 0.20` 门控。复现命令：`.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-05 --trace`。
 
@@ -757,7 +757,7 @@ $$
 
 <a id="e11-06"></a>
 
-#### E11-06：`[T3 实验]`（纸笔手算 + 脚本复核）递归合成数据模型塌缩 Gen 0→Gen 10 演化与稳态不动点
+#### E11-06：`[T3 实验 · 纸笔手算+脚本复核]` 递归合成数据模型塌缩 Gen 0→Gen 10 演化与稳态不动点
 
 按式 `(11-7)` 设 $\sigma_0^2 = 1.0, \gamma_{\mathrm{dec}} = 0.85, n_{\mathrm{eff}} = 100$，追踪 $\rho_{\mathrm{real}} \in \{0.00, 0.25, 0.50\}$ 的十代演化与稳态不动点，并核验 $\alpha = 0.82$ 工况下 $\rho = 0$ 第 8 代与 $\rho = 0.30$ 稳态。复现命令：`.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-06 --trace`。
 

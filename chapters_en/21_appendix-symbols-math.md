@@ -333,7 +333,7 @@ The single table below selects the **Top-25 high-frequency terms** most likely t
 | Five-State Full-Duplex FSM | Explicitly tracks idle, listening, waiting, speaking, and dual-talk overlap states using `WAIT/DUAL` to prevent premature cut-ins | 5-State FSM | Ch 9 §9.1 |
 | Semantic End-of-Turn Prediction | Separates mid-thought breath pauses from completed questions to lower full-duplex pause take-over rate (`TOR`) | EOT | Ch 9 §9.2 |
 | Execution-Generation Fencing & Phantom Rollback | Increments generation $g_j$ on barge-in to reject stale async tool callbacks and trims unplayed phantom history by playback timestamp | — | Ch 10 §10.1, §10.3 |
-| Catastrophic Forgetting & Text Replay | Heavy speech fine-tuning erodes base text reasoning; mix back `15–30%` pure text replay for balanced SFT, or `~50%` for continual pretraining / heavy-audio LoRA (see [§21.1.3](#sec-21-1-3)) | — | Ch 11 §11.5, Ch 12 §12.1 |
+| Catastrophic Forgetting & Text Replay | Heavy speech fine-tuning erodes base text reasoning; mix back `15–30%` pure text replay for balanced SFT; `~50%` for continual pretraining or heavy audio LoRA (see [§21.1.3](#sec-21-1-3)) | — | Ch 11 §11.5, Ch 12 §12.1 |
 | Group Relative / Sequence Policy Optimization | Drops the value critic via cohort-normalized advantages (GRPO); GSPO uses sequence geometric-mean ratios to suppress MoE routing jitter | GRPO / GSPO | Ch 13 §13.2, App C §23.1 |
 | Differentiable Reward Optimization | Uses straight-through Gumbel-Softmax to backpropagate frozen multi-task reward gradients directly into audio LM logits | DiffRO | Ch 13 §13.2, App C §23.1 |
 | Three-Subsystem Heterogeneous Quantization | Allocates bit widths by second-order Hessian curvature: compress LLM to `4–8 bit` while locking vocoder tail layers at `FP16/FP32` | — | Ch 14 §14.3, App C §23.6 |
@@ -346,13 +346,13 @@ Browse all **151 entries** by thematic group in [`docs/glossary.md#english`](../
 
 | Term Range | Full Glossary Group (`docs/glossary.md`) | Chapters | Count |
 |---|---|---|---:|
-| [`#001–#030`](../docs/glossary.md#group-1) | [Signal Processing, Math Foundations & Acoustic Front-Ends](../docs/glossary.md#en-group-1) | Ch 0–2 | `30` |
-| [`#031–#047`](../docs/glossary.md#group-2) | [Neural Audio Codecs, Discrete Quantizers & Streaming Vocoders](../docs/glossary.md#en-group-2) | Ch 3 | `17` |
-| [`#048–#078`](../docs/glossary.md#group-3) | [ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation](../docs/glossary.md#en-group-3) | Ch 4–8 | `31` |
-| [`#079–#092`](../docs/glossary.md#group-4) | [Data Engineering, Multimodal Pretraining, Preference Optimization & Audio RL](../docs/glossary.md#en-group-4) | Ch 11–13 | `14` |
-| [`#093–#109`](../docs/glossary.md#group-5) | [Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering](../docs/glossary.md#en-group-5) | Ch 9–10 | `17` |
-| [`#110–#124`](../docs/glossary.md#group-6) | [Streaming Serving, Heterogeneous Edge Quantization & Evaluation Benchmarks](../docs/glossary.md#en-group-6) | Ch 14–15 | `15` |
-| [`#125–#151`](../docs/glossary.md#group-7) | [Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs](../docs/glossary.md#en-group-7) | Ch 16–23 | `27` |
+| [`#001–#030`](../docs/glossary.md#en-group-1) | [Signal Processing, Math Foundations & Acoustic Front-Ends](../docs/glossary.md#en-group-1) | Ch 0–2 | `30` |
+| [`#031–#047`](../docs/glossary.md#en-group-2) | [Neural Audio Codecs, Discrete Quantizers & Streaming Vocoders](../docs/glossary.md#en-group-2) | Ch 3 | `17` |
+| [`#048–#078`](../docs/glossary.md#en-group-3) | [ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation](../docs/glossary.md#en-group-3) | Ch 4–8 | `31` |
+| [`#079–#092`](../docs/glossary.md#en-group-4) | [Data Engineering, Multimodal Pretraining, Preference Optimization & Audio RL](../docs/glossary.md#en-group-4) | Ch 11–13 | `14` |
+| [`#093–#109`](../docs/glossary.md#en-group-5) | [Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering](../docs/glossary.md#en-group-5) | Ch 9–10 | `17` |
+| [`#110–#124`](../docs/glossary.md#en-group-6) | [Streaming Serving, Heterogeneous Edge Quantization & Evaluation Benchmarks](../docs/glossary.md#en-group-6) | Ch 14–15 | `15` |
+| [`#125–#151`](../docs/glossary.md#en-group-7) | [Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs](../docs/glossary.md#en-group-7) | Ch 16–23 | `27` |
 
 ---
 
@@ -375,7 +375,7 @@ R_{\mathrm{PCM}} &= f_s B_{\mathrm{bit}} C, \qquad
 R_{\mathrm{aud}} = f_r \sum_{q=1}^{Q} \log_2 V_q.
 \end{aligned} \tag{21-7}$$
 
-where $f$ is signal frequency, $f_s$ is sampling rate, $B_{\mathrm{bit}}$ is PCM bit depth, $C$ is channel count, $f_r$ is token frame rate, $Q$ is codebook count, and $V_q$ is layer-$q$ codebook size. **10-second check**: $f=9\ \mathrm{kHz}, f_s=16\ \mathrm{kHz}\Rightarrow f_{\mathrm{alias}}=7\ \mathrm{kHz}$; 16-bit PCM gives `~98.09 dB`; Mimi at $12.5\times 8\times\log_2 2048$ uses `1.1 kbps`.
+where $f$ is signal frequency, $f_s$ is sampling rate, $B_{\mathrm{bit}}$ is PCM bit depth, $C$ is channel count, $f_r$ is token frame rate, $Q$ is codebook count, and $V_q$ is layer-$q$ codebook size. **10-second check**: frequencies above $f_s/2$ fold back, and each extra bit lowers quantization noise by `6.02 dB/bit`; $f=9\ \mathrm{kHz}, f_s=16\ \mathrm{kHz}\Rightarrow f_{\mathrm{alias}}=7\ \mathrm{kHz}$; 16-bit PCM gives `~98.09 dB`; Mimi at $12.5\times 8\times\log_2 2048$ uses `1.1 kbps`.
 
 **(2) STFT complex spectrum and floor-clamped Log-Mel spectrogram**: A periodic (DFT-even) Hann window at $50\%$ overlap ($H=N_{\mathrm{win}}/2$) satisfies linear COLA $\sum_\ell w_{\mathrm{win}}[n-\ell H]=1.0$; with identical analysis/synthesis windows, squared-window COLA requires $75\%$ overlap ($C=1.5$) or $50\%$ square-root Hann ($C=1.0$).
 

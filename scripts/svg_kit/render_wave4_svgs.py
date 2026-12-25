@@ -199,7 +199,10 @@ def build_ch17_masked_diff_balance() -> tuple[str, SvgCanvas]:
         c.rect(bar_x0, by2, bar_max_w, 20, fill=PALETTE["surface"], stroke=PALETTE["line"], stroke_width=0.9, rx=4)
         bw2 = min(weight / 4.8, 1.0) * bar_max_w
         c.rect(bar_x0, by2, bw2, 20, fill=tok["soft"], stroke=tok["fg"], stroke_width=1.2, rx=4)
-        c.text(bar_x0 + bw2 + 8, by2 + 10, f"× {weight:.4f}", size=9.6, fill=tok["dark"], weight=700, mono=True)
+        if bar_max_w - bw2 < 60:
+            c.text(bar_x0 + bw2 - 8, by2 + 10, f"× {weight:.4f}", size=9.6, fill=tok["dark"], weight=700, anchor="end", mono=True)
+        else:
+            c.text(bar_x0 + bw2 + 8, by2 + 10, f"× {weight:.4f}", size=9.6, fill=tok["dark"], weight=700, mono=True)
 
         # Bar 3: Final weighted contribution
         by3 = by2 + 32.0
@@ -329,10 +332,10 @@ def build_ch18_foa_beamforming() -> tuple[str, SvgCanvas]:
     right_w = avail_w - left_w - col_gap
 
     title = "空间坐标系、AmbiX 一阶全景声（FOA）球谐极性与 MVDR 零陷波束图（Ch18 §18.1 & §18.3）"
-    subtitle = "左栏统一右手坐标系（φ 左正右负、θ_el 上正下负）及 AmbiX（W/Y/Z/X）；右栏按 E18-01 参数绘制 4 麦 MVDR：0° 保真 0 dB，+45° 达 MVDR: −57.3 dB（绘底 −35 dB） vs DSB: −7.1 dB"
+    subtitle = "左栏统一右手坐标系（φ 左正右负、θ_el 上正下负）及 AmbiX（W_FOA/Y/Z/X）；右栏按 E18-01 参数绘制 4 麦 MVDR：0° 保真 0 dB，+45° 达 MVDR: −57.3 dB（绘底 −35 dB） vs DSB: −7.1 dB"
     footer = (
-        "物理桥接：AmbiX（ACN 序 [W, Y, Z, X] + SN3D 半归一化）在单点记录声压与三维振速梯度；"
-        "在 E18-01 参数（M=4, d=0.04 m, f=2 kHz, c=343 m/s）下，多麦 MVDR 在同步相干 PCM 域实现 0° 无失真保真（0.0 dB）与 +45° 深零陷"
+        "物理桥接：AmbiX（ACN 序 [W_FOA, Y, Z, X] + SN3D 半归一化）在单点记录声压与三维振速梯度；\n"
+        "在 E18-01 参数（M=4, d=0.04 m, f=2 kHz, c=343 m/s）下，多麦 MVDR 在同步相干 PCM 域实现 0° 无失真保真（0.0 dB）与 +45° 深零陷\n"
         "（MVDR: −57.3 dB（绘底 −35 dB） vs DSB: −7.1 dB），必须严守“先相干阵列滤波、后神经编解码”的级联次序。"
     )
 
@@ -437,13 +440,13 @@ def build_ch18_foa_beamforming() -> tuple[str, SvgCanvas]:
 
         tx_info = gx + gw * 0.62
         if idx_ch == "W":
-            c.text(gx + 10, gy + 15, "ACN 0 · W（零阶全向声压）", size=9.6, fill=SEMANTIC["teal"]["dark"], weight=700)
+            c.text(gx + 10, gy + 15, "ACN 0 · W_FOA（零阶全向声压）", size=9.6, fill=SEMANTIC["teal"]["dark"], weight=700)
             c.circle(cx, cy, r_max * 0.85, fill=SEMANTIC["teal"]["soft"], stroke=SEMANTIC["teal"]["fg"], stroke_width=1.8)
             c.text(cx, cy, "+1", size=11.0, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle", mono=True)
             c.text(tx_info, gy + 44, "增益恒为 1", size=9.2, fill=PALETTE["ink_2"], weight=600)
             c.text(tx_info, gy + 64, "全三维无方向性", size=8.8, fill=PALETTE["ink_3"])
             c.text(tx_info, gy + 84, "旋转严格不变", size=8.8, fill=SEMANTIC["teal"]["dark"], weight=600)
-            c.text(tx_info, gy + 104, "W = S(k,l)", size=8.6, fill=PALETTE["ink_2"], mono=True)
+            c.text(tx_info, gy + 104, "W_FOA = S(k,l)", size=8.6, fill=PALETTE["ink_2"], mono=True)
         elif idx_ch == "Y":
             c.text(gx + 10, gy + 15, "ACN 1 · Y（左右 8 字偶极）", size=9.6, fill=SEMANTIC["teal"]["dark"], weight=700)
             r_lobe = r_max * 0.52
@@ -767,7 +770,7 @@ def build_ch19_av_sync_estop() -> tuple[str, SvgCanvas]:
     bot_y = y_cur + top_h + 14.0
     bx, by, bw, bh = c.card(
         pad_x, bot_y, avail_w, bot_h,
-        header="(b) 具身机器人语音急停阻尼净空轨迹（唤醒检测 → 声学确认 → 机械减速停稳，v0 = 0.35 m/s, a_max = 2.5 m/s²）",
+        header="(b) 具身机器人语音急停阻尼净空轨迹（唤醒检测 → 声学确认 → 机械减速停稳，v0 = 0.35 m/s, a_brake = 2.5 m/s²）",
         color="red", fill=PALETTE["surface"], header_h=30.0, header_size=11.4,
     )
 
@@ -798,10 +801,10 @@ def build_ch19_av_sync_estop() -> tuple[str, SvgCanvas]:
         c.line(xx, by_top, xx, by_bot, stroke=PALETTE["grid"], stroke_width=0.9)
         c.text(xx, by_bot + 15, f"{tv} ms", size=8.8, fill=PALETTE["ink_3"], anchor="middle", mono=True)
 
-    # Safety clearance horizontal red line at d_safe = 15.0 cm
+    # Safety clearance horizontal red line at d_clear = 15.0 cm
     c.line(bx_gx0, my_b(15.0), bx_gx1, my_b(15.0), stroke=SEMANTIC["red"]["fg"], stroke_width=1.8, dash="6,3")
-    c.rect(bx_gx0 + 8, my_b(15.0) - 22, 162, 18, fill=SEMANTIC["red"]["soft"], stroke=SEMANTIC["red"]["border"], stroke_width=0.9, rx=4)
-    c.text(bx_gx0 + 89, my_b(15.0) - 13, "安全净空红线 d_safe = 15.0 cm", size=8.6, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle")
+    c.rect(bx_gx0 + 8, my_b(15.0) - 22, 166, 18, fill=SEMANTIC["red"]["soft"], stroke=SEMANTIC["red"]["border"], stroke_width=0.9, rx=4)
+    c.text(bx_gx0 + 91, my_b(15.0) - 13, "安全净空红线 d_clear = 15.0 cm", size=8.6, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle")
 
     # Exact kinematic braking curve d(t) in cm:
     # v0 = 35 cm/s = 0.035 cm/ms; a = 250 cm/s^2 = 0.00025 cm/ms^2; t_brake = 140 ms
@@ -846,8 +849,8 @@ def build_ch19_av_sync_estop() -> tuple[str, SvgCanvas]:
     # Curve annotations placed cleanly in open regions (zero curve crossings)
     c.text(mx_b(910), my_b(35.4), "云端 + 动作块 (885 ms): 33.43 cm 越界", size=8.8, fill=SEMANTIC["red"]["dark"], weight=700, anchor="end")
     c.rect(mx_b(258), my_b(22.4), 126, 20, fill=PALETTE["surface"], stroke=SEMANTIC["red"]["border"], stroke_width=0.9, rx=4)
-    c.text(mx_b(321), my_b(22.4) + 10, "t=429 ms 撞穿红线", size=8.4, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle")
-    c.line(mx_b(384), my_b(20.6), mx_b(424), my_b(15.4), stroke=SEMANTIC["red"]["fg"], stroke_width=1.0)
+    c.text(mx_b(258) + 63.0, my_b(22.4) + 10, "t=429 ms 撞穿红线", size=8.4, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle")
+    c.line(mx_b(258) + 126, my_b(22.4) + 16, mx_b(424), my_b(15.4), stroke=SEMANTIC["red"]["fg"], stroke_width=1.0)
     c.text(mx_b(405), my_b(12.8), "本地缓冲 (240 ms): 10.85 cm", size=8.6, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="start")
     c.text(mx_b(220), my_b(2.2), "端侧直通 (65 ms): 唤醒25→确认65→停稳205 ms", size=8.6, fill=SEMANTIC["green"]["dark"], weight=700, anchor="start")
 
@@ -864,7 +867,7 @@ def build_ch19_av_sync_estop() -> tuple[str, SvgCanvas]:
     c.line(side_x + 12, by + 32, side_x + side_w - 12, by + 32, stroke=PALETTE["line"], stroke_width=0.9)
 
     c.rect(side_x + 12, by + 40, side_w - 24, 28, fill=PALETTE["surface"], stroke=SEMANTIC["indigo"]["border"], stroke_width=1.0, rx=4)
-    c.text(side_x + side_w / 2.0, by + 54, "d_stop = v0·t_react + v0² / (2·a_max)", size=9.4, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle", mono=True)
+    c.text(side_x + side_w / 2.0, by + 54, "d_stop = v0·t_react + v0² / (2·a_brake)", size=9.4, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle", mono=True)
 
     phases = [
         ("① 唤醒检测 (0–25 ms)", "端侧 DSP 常驻关键词/急停起音捕捉，零云端往返。", "teal"),
@@ -1018,7 +1021,7 @@ def build_ch20_vocal_tract_vsa() -> tuple[str, SvgCanvas]:
 
     c.line(vx + 162, gl_y, rm_x - 4, vy + 244, stroke=SEMANTIC["red"]["fg"], stroke_width=1.1)
     c.text(rm_x, vy + 242, "声门（声带振源）", size=9.0, fill=SEMANTIC["red"]["dark"], weight=700)
-    c.text(rm_x, vy + 258, "产生基频 f0 脉冲序列", size=8.4, fill=PALETTE["ink_3"])
+    c.text(rm_x, vy + 258, "产生基频 f_0 脉冲序列", size=8.4, fill=PALETTE["ink_3"])
 
     # Lower explanation cards inside Left Panel (F1 & F2 physics)
     fbox_y = ly + anat_h + 12.0
@@ -2095,7 +2098,7 @@ def build_ch23_infonce_psd() -> tuple[str, SvgCanvas]:
     c.rect(cx_t, cn_y + 38, cw_t, cn_h - 52, fill=PALETTE["surface"], stroke=PALETTE["line"], stroke_width=1.0, rx=5)
     c.text(cx_t + 10, cn_y + 56, "PSD 安全 FAD 三步法", size=9.4, fill=SEMANTIC["indigo"]["dark"], weight=700)
     psd_steps = [
-        "1. 显式对称化：M = ½(M~ + M~^T)",
+        "1. 显式对称化：M = ½(M̃ + M̃^T)",
         "2. 对称谱分解：eigvalsh(M)",
         "3. 锥投影截断：λ_k^+ = max(λ_k, 0)",
     ]

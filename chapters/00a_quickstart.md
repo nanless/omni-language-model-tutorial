@@ -21,7 +21,7 @@
 ![声音怎样变成大模型的 Token 并说出口：00a 快速上手全景流水线](../figures/svg/svg_00a_wave_to_token.svg)
 
 - **怎么看**：从左到右跨过声学前端域（第 0、2 章）、编解码与主干域（第 3、6 章）和实时交互域（第 9 章）共五步卡片，底栏标出了本篇实验的观察锚点。
-- **读哪个数**：盯紧卡片底部的速率跳降——`256 kbps` 原始声波经 `100 → 12.5 Hz` 降采样和 `>200×` 离散压缩进入统一主干；最右端对比 `1150 ms` 半双工级联与 `320 ms` 原生全双工首响——前者像对讲机式串行（听完再想再说），后者像打电话式端到端（边听边说）。
+- **读哪个数**：盯紧卡片底部的速率跳降——`256 kbps` 原始声波经 `100 → 12.5 Hz` 降采样和 `>200×` 离散压缩进入统一主干；最右端对比 `1,150 ms` 半双工级联与 `320 ms` 原生全双工首响——前者像对讲机式串行（听完再想再说），后者像打电话式端到端（边听边说）。
 - **证明什么**：语音大模型不是把麦克风波形硬塞进文字模型，而是先用声学前端与编解码器压短序列，再用端到端双流省去串行等待。
 
 模型输出端生成的离散 token 本身只是一串整数编号，人耳无法直接听见。必须经过**声码器（Vocoder）**或编解码器的解码侧，把这些离散 token 或频谱特征反向还原成连续可播放的声波振幅，耳机才会发出声音（详见[第 3 章](03_neural-codecs-tokenizers.md)与[第 5 章](05_tts-speech-generation.md)）。
@@ -42,12 +42,12 @@
 </div>
 
 1. **Lab 1（码率与声调失真）**：[在线打开 Lab 1](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html) 或离线双击 [`lab01_mel_rvq_codec.html`](../assets/readme/lab/lab01_mel_rvq_codec.html)。把残差码本层数从 $Q=1$ 逐步调到 $2, 4, 8$，听清发闷的量化杂音逐渐消退；再开启**普通话四声反例**，感受极低码率抹平音高（基频 $f_0$）后的声调混同。
-2. **Lab 4（全双工打断与延迟瀑布）**：[在线打开 Lab 4](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html) 或离线双击 [`lab04_duplex_latency_bargein.html`](../assets/readme/lab/lab04_duplex_latency_bargein.html)。先听 `1,150 ms` 级联管线像对讲机一样的冷场，再切到 `320 ms` 原生全双工点击**立即打断**，最后打开**咖啡馆噪声与回馈词**反例。全部 6 个实验室见[实验室总索引](../assets/readme/lab/README.md)。
+2. **Lab 4（全双工打断与延迟瀑布）**：[在线打开 Lab 4](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html) 或离线双击 [`lab04_duplex_latency_bargein.html`](../assets/readme/lab/lab04_duplex_latency_bargein.html)。先听 `1,150 ms` 级联管线像对讲机一样的冷场，再切到 `320 ms` 原生全双工点击**立即打断**，最后打开**咖啡馆噪声与回馈词**反例。全部 14 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器）见[交互工具总索引](../assets/readme/lab/README.md)。
 3. **首页 4 组精选 A/B 失效对照**：打开[在线反例展区](https://nanless.github.io/omni-language-model-tutorial/site/#course-cases)或本地 [`site/index.html#course-cases`](../site/index.html#course-cases)，同增益直听四类典型线上缺陷：
-   - **Case 01（第 3 章）**：把流式音频按 `0.16 s` 硬拼接，接缝会出现刺耳咔哒声（突跳强度 `57.38`）；改用淡入淡出重叠拼接（Hann OLA）后降至 `3.06`（降 `18.7×`）。
+   - **Case 01（第 3 章）**：把 16 kHz 真实英文女声（`en_female_clean.wav`）按 `0.16 s` 硬拼接并施加奇数块反相，接缝会出现刺耳咔哒声（突跳强度 `94.71`）；改用 `16 ms` 互补淡入淡出重叠拼接（Hann OLA）后降至 `3.48`（降 `27.2×`）。
    - **Case 02（第 9 章，建议戴耳机）**：左耳是用户，右耳是助手。对比轻声附和“嗯”（`320 ms`）时系统保持 `DUAL` 态（用户与助手双流并行态）流畅讲完，与真正抢话时 `150 ms` 内收声让出话筒。
-   - **Case 03（第 14 章）**：同一段五音节声码器测试音，比较不同内部/尾段量化位宽下的音质保真度（SI-SDR，数值越高越接近原音）：`4/4` 位仅 `10.10 dB`，`8/4` 位为 `12.33 dB`，`4/32` 位为 `14.62 dB`，而 `8/32` 位升至 `38.63 dB`，直观听出粗量化失真与高精度尾段的差距。
-   - **Case 04（第 3 章 §3.3.4）**：保留普通话 `/ma/` 元音共振峰，把四声基频拉平到同一水平 `192 Hz`，亲耳听出“妈、麻、马、骂”少了哪条分辨线索。
+   - **Case 03（第 14 章）**：同一段 16 kHz 真实英文女声（`en_female_clean.wav`）声码器测试音，比较全 INT4 与混合精度量化（内部 INT8 加波形相邻尾段 FP32）下的音质保真度 SI-SDR（数值越高越接近原音）：全 INT4 仅 `7.43 dB` 并伴高频金属电流蜂鸣，混合精度升至 `34.72 dB`、净提升 `+27.29 dB`，直观听出粗量化失真与高精度尾段的差距。
+   - **Case 04（第 3 章 §3.3.4）**：提取自真实普通话四声录音（`zh_four_tones.wav`）的 `/ma/` 声道共振峰，将四声基频拉平到同一水平 `192 Hz`，亲耳听出“妈、麻、马、骂”少了哪条分辨线索。
 
 ### 两组确定性数字：为什么不能把语音直接当文字处理？
 
@@ -82,7 +82,7 @@
 
 ### 第二步：5 分钟配好纯 NumPy 零 GPU 环境
 
-仓库仅需记住 5 个顶层目录：`chapters/` 与 `chapters_en/`（26 篇双语主文档）、`codes/chapters/`（36 个纯 NumPy 核、338 道练习、112 段 WAV 与 8 篇手册）、`assets/readme/lab/`（6 个浏览器实验室）、`figures/` 与 `figures_en/`（双语编号原理图）、`scripts/` 与 `tests/`（构建与自检工具）。根目录 `pyproject.toml` 与 `requirements.txt` 仅依赖 `numpy`、`matplotlib`、`Markdown`、`pypdf`、`pillow`、`fonttools` 六个轻量包，无需 PyTorch 或 CUDA。
+仓库仅需记住 5 个顶层目录：`chapters/` 与 `chapters_en/`（26 篇双语主文档）、`codes/chapters/`（36 个纯 NumPy 核、338 道练习、112 段 WAV 与 8 篇手册）、`assets/readme/lab/`（14 枚离线交互工具：6 个综合实验室 + 8 枚章节微模拟器）、`figures/` 与 `figures_en/`（双语编号原理图）、`scripts/` 与 `tests/`（构建与自检工具）。根目录 `pyproject.toml` 与 `requirements.txt` 仅依赖 `numpy`、`matplotlib`、`Markdown`、`pypdf`、`pillow`、`fonttools` 六个轻量包，无需 PyTorch 或 CUDA。
 
 在仓库根目录确认 Python 版本不低于 `3.12`，执行对应平台命令（Windows PowerShell 将首行换为 `py -3.13 -m venv .venv`，后续 `.venv/bin/python` 换为 `.\.venv\Scripts\python.exe`）：
 
@@ -116,7 +116,7 @@ python3 -m venv .venv && .venv/bin/python -m pip install --upgrade pip && .venv/
 ![图165 15 分钟入门实验信号流：元音波形、Log-Mel、降采样、RVQ 压缩与全双工首响对比](../figures/fig165_concept_quickstart_lab_pipeline.png)
 
 - **怎么看**：按 ① → ⑤ 顺读数据流，再看底部绿色虚线——步骤 ② 产出的 100 Hz 固定参考 `ref` 会送到步骤 ④，用来统一核算不同池化与 RVQ 级数下的重建信噪比（SNR）。
-- **读哪个数**：`40,960` 点波形（`2.56 s`）→ `40×254` 帧 Log-Mel → `2×` 池化得 `127` 帧（`20 ms/帧`）→ `Q=1..8` 阶梯码率 `0.15～1.20 kbps` → 最右对比 `320 ms` 与 `1150 ms`（`3.59×`）。
+- **读哪个数**：`40,960` 点波形（`2.56 s`）→ `40×254` 帧 Log-Mel → `2×` 池化得 `127` 帧（`20 ms/帧`）→ `Q=1..8` 阶梯码率 `0.15～1.20 kbps` → 最右对比 `320 ms` 与 `1,150 ms`（`3.59×`）。
 - **证明什么**：同一段零依赖脚本把第 2 章声学前端、第 3 章码率压缩与第 9 章全双工延迟预算连成了可复算的完整链路。
 
 ### 跑脚本前先做两张 30 秒算术卡
@@ -180,7 +180,7 @@ print_ttfa_budget(cascaded_ms=vad_eot + 850.0, duplex_ms=320.0)
 ```
 
 <details>
-<summary>参考脚本：完整零依赖纯 NumPy 实验脚本（127 行，点击展开复制；单文件运行仅接受 <code>--save-wav</code>）</summary>
+<summary>参考脚本：完整零依赖纯 NumPy 实验脚本（127 行，点击展开复制；单文件运行仅接受 --save-wav）</summary>
 
 ```python
 import sys
@@ -341,7 +341,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 | **实验 A：只留 1 层码本** | `--q-max 1`（`q_max = 1`） | 码率降 8×（`1.20 → 0.15 kbps`），SNR 猛跌 `-8.33 dB`（`15.19 dB → 6.86 dB`），步进仍 `20.0 ms` | 单层最省比特却保不住音色与四声起伏（[第 3 章 §3.2](03_neural-codecs-tokenizers.md#sec-3-2)） |
 | **实验 B：压到 12.5 Hz** | `--pool 8`（`pool = 8`） | 帧数 `127 → 31`，码率降 4×（`0.30 kbps`），SNR 仅微降 `-2.13 dB`（`15.19 dB → 13.06 dB`），首组升至 `95.0 ms`、步进 `80.0 ms` | 低帧率大幅省序列算力，但拉长输入攒帧窗（[第 6 章 §6.1](06_multistream-omni-architectures.md#sec-6-1)） |
 | **实验 C：每级少 1 比特** | `--bits 2`（`bits = 2`） | 码本容量减半（$K=8 \to 4$），`Q=8` 码率 `0.80 kbps`、SNR 跌 `-2.98 dB`（`15.19 dB → 12.21 dB`），`Q=1` 跌至 `3.71 dB` | 每少 1 比特可用代表点腰斩，粗颗粒感立刻加剧（[第 3 章 §3.1](03_neural-codecs-tokenizers.md#sec-3-1)） |
-| **实验 D：保守静音等待** | `--vad-eot 700`（`vad_eot = 700.0`） | 级联 TTFA 拉长 `+400 ms`（`1150 → 1550 ms`），全双工稳守 `320 ms`，提速比扩至 `4.84×` | 防误打断而加长静音等待会把对话拖慢，催生语义端点预测（[第 9 章 §9.2](09_full-duplex-dialogue.md#sec-9-2)） |
+| **实验 D：保守静音等待** | `--vad-eot 700`（`vad_eot = 700.0`） | 级联 TTFA 拉长 `+400 ms`（`1,150 → 1,550 ms`），全双工稳守 `320 ms`，提速比扩至 `4.84×` | 防误打断而加长静音等待会把对话拖慢，催生语义端点预测（[第 9 章 §9.2](09_full-duplex-dialogue.md#sec-9-2)） |
 
 ---
 
@@ -353,7 +353,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 
 | 学习轨道 | 预计投入 | 推荐起点与主干 | 完成后能做到 |
 |---|---|---|---|
-| **Track A · 周末全景速览** | `6～8 小时` | 关卡 1A（约 45 分钟直觉首通）→ 第 1、9～10 章、§11.2、第 15 章 | 吃透六大范式、延迟成本与选型红线 |
+| **Track A · 周末全景速览** | `6～8 小时` | 关卡 1A（约 45 分钟直觉首通）→ 第 1、9～10 章、§11.2、§14.2～14.3、第 15 章 | 吃透六大范式、延迟成本与选型红线 |
 | **Track B · 核心算法与 Voice Agent 主线** | `约 6 周` | 关卡 1A→2b 线性通关第 0～16 章 + §3.3.4 + §4.2.5 + §4.3 + HB-07 | 复现核心算法并上线实时 Voice Agent |
 | **Track C · DSP / LLM 双背景直通** | `2～4 周` | 按[导读第 3 节](00_overview.md#sec-3)跳过已熟小节直攻盲区 | 快速补齐跨界声学或大模型短板 |
 | **Track D · 前沿深研与毕业实战** | `10～14 周` | Track B + 附录 C 关卡 3 + 第 17～20 章 + 8 篇手册 | 推导前沿方法并开展多卡源码复现 |

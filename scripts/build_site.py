@@ -2020,7 +2020,97 @@ WORKBENCH_CSS = """/* Shared styles for interactive glossary.html & ecosystem.ht
 .hl-str { color: #1F6B4E; }
 .hl-com { color: #7C756A; font-style: italic; }
 .hl-num { color: #A64B17; }
+
+/* Dark-mode overrides for glossary.html & ecosystem.html workbenches */
+[data-theme="dark"] .wb-hero {
+  background: linear-gradient(135deg, #1A222C 0%, #151B23 100%);
+  border-color: var(--line, #2A333E);
+}
+[data-theme="dark"] .wb-kpi,
+[data-theme="dark"] .gl-card,
+[data-theme="dark"] .calc-bar-row,
+[data-theme="dark"] .ruler-card {
+  background: var(--bg-panel, #171D25);
+  border-color: var(--line, #2A333E);
+  color: var(--ink, #EAE6DC);
+}
+[data-theme="dark"] .gl-card.is-target {
+  background: #1F242B;
+  border-color: var(--vermilion, #F07A6A);
+  box-shadow: 0 0 0 2px rgba(240, 122, 106, 0.28);
+}
+[data-theme="dark"] .gl-card.is-collision {
+  background: rgba(240, 122, 106, 0.08);
+  border-left-color: var(--vermilion, #F07A6A);
+}
+[data-theme="dark"] .gl-badge {
+  background: rgba(121, 174, 242, 0.16);
+  color: #8FC0F9;
+}
+[data-theme="dark"] .gl-badge--warn {
+  background: rgba(240, 122, 106, 0.18);
+  color: #FF9485;
+}
+[data-theme="dark"] .gl-badge--ok {
+  background: rgba(73, 184, 174, 0.16);
+  color: #5DD2C7;
+}
+[data-theme="dark"] .gl-def { color: var(--ink-2, #C8D1DC); }
+[data-theme="dark"] .gl-foot { border-top-color: var(--line, #2A333E); }
+[data-theme="dark"] .gl-card mjx-container,
+[data-theme="dark"] #gl-rules-body mjx-container { color: var(--ink, #EAE6DC); }
+[data-theme="dark"] .wb-search,
+[data-theme="dark"] .wb-select {
+  background: var(--bg-soft, #1C242E);
+  border-color: var(--line-strong, #3E4B5B);
+  color: var(--ink, #EAE6DC);
+}
+[data-theme="dark"] .wb-chip,
+[data-theme="dark"] .wb-letter,
+[data-theme="dark"] .wb-tab,
+[data-theme="dark"] .eco-proto,
+[data-theme="dark"] .calc-grid {
+  background: var(--bg-soft, #1C242E);
+  border-color: var(--line, #2A333E);
+  color: var(--ink, #EAE6DC);
+}
+[data-theme="dark"] .wb-chip:hover,
+[data-theme="dark"] .wb-letter:hover,
+[data-theme="dark"] .wb-tab:hover {
+  border-color: var(--cobalt, #79AEF2);
+  color: var(--cobalt, #79AEF2);
+}
+[data-theme="dark"] .wb-chip.is-active,
+[data-theme="dark"] .wb-letter.is-active,
+[data-theme="dark"] .wb-tab.is-active {
+  background: var(--cobalt, #79AEF2);
+  border-color: var(--cobalt, #79AEF2);
+  color: #101419;
+}
+[data-theme="dark"] .eco-pill--green { background: rgba(73, 184, 174, 0.16); color: #5DD2C7; border-color: rgba(73, 184, 174, 0.40); }
+[data-theme="dark"] .eco-pill--yellow { background: rgba(233, 166, 77, 0.16); color: #F3B962; border-color: rgba(233, 166, 77, 0.40); }
+[data-theme="dark"] .eco-pill--red { background: rgba(240, 122, 106, 0.16); color: #FF9485; border-color: rgba(240, 122, 106, 0.42); }
+[data-theme="dark"] .eco-pill--blue { background: rgba(121, 174, 242, 0.16); color: #8FC0F9; border-color: rgba(121, 174, 242, 0.40); }
+[data-theme="dark"] .calc-bar-track { background: #26303D; }
+[data-theme="dark"] .ruler-tier--excellent { background: rgba(73, 184, 174, 0.14); border-color: rgba(73, 184, 174, 0.36); }
+[data-theme="dark"] .ruler-tier--good { background: rgba(121, 174, 242, 0.14); border-color: rgba(121, 174, 242, 0.36); }
+[data-theme="dark"] .ruler-tier--warn { background: rgba(233, 166, 77, 0.14); border-color: rgba(233, 166, 77, 0.36); }
+[data-theme="dark"] .ruler-tier--bad { background: rgba(240, 122, 106, 0.14); border-color: rgba(240, 122, 106, 0.36); }
+[data-theme="dark"] .ruler-redline { color: #F07A6A; border-top-color: #2A333E; }
+[data-theme="dark"] .omni-code-copy {
+  background: rgba(28, 36, 46, 0.94);
+  border-color: var(--line-strong, #3E4B5B);
+  color: var(--ink, #EAE6DC);
+}
 """
+
+FAVICON_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
+    '<rect width="32" height="32" rx="7" fill="#1C4A86"/>'
+    '<path d="M5 17c2.4-7 4.8-7 7.2 0s4.8 7 7.2 0 4.8-7 7.6 0" '
+    'fill="none" stroke="#FAF8F2" stroke-width="2.8" stroke-linecap="round"/>'
+    "</svg>\n"
+)
 
 FALLBACK_HIGHLIGHT_JS = """/* Lightweight zero-CDN code copy + syntax helper (fallback when site_shell is absent) */
 (function () {
@@ -3244,7 +3334,8 @@ def copy_shared_assets(
     if peaks_src.is_file() and not peaks_dst.is_file():
         shutil.copy2(peaks_src, peaks_dst)
 
-    # 3. Workbench CSS & dedicated interactive page scripts
+    # 3. Workbench CSS, favicon & dedicated interactive page scripts
+    (assets_dir / "favicon.svg").write_text(FAVICON_SVG, encoding="utf-8")
     (assets_dir / "workbench.css").write_text(WORKBENCH_CSS, encoding="utf-8")
     (assets_dir / "glossary_app.js").write_text(GLOSSARY_APP_JS, encoding="utf-8")
     (assets_dir / "ecosystem_app.js").write_text(ECOSYSTEM_APP_JS, encoding="utf-8")
@@ -3436,6 +3527,7 @@ window.MathJax = {{
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="tutorial-source-digest" content="{digest}">
+<link rel="icon" type="image/svg+xml" href="{prefix}assets/favicon.svg">
 <title>{escape(title)} · {escape(site_title)}</title>
 {head_links}
 {mathjax_block}
@@ -3478,7 +3570,7 @@ def render_glossary_page(manifest: dict, digest: str, bundles: dict[str, dict]) 
         manifest,
         "glossary.html",
         in_research=False,
-        counterpart_rel="../docs/glossary.md#english",
+        counterpart_rel="../site_en/glossary.html",
         english=False,
     )
     body_html = f"""<div id="glossary-app">
@@ -3526,7 +3618,7 @@ def render_glossary_page(manifest: dict, digest: str, bundles: dict[str, dict]) 
         sidebar_html=sidebar,
         breadcrumb_label="术语词典",
         digest=digest,
-        en_counterpart_rel="../docs/glossary.md#english",
+        en_counterpart_rel="../site_en/glossary.html",
         in_research=False,
         site_title=manifest["short_title_zh"],
         topbar_html=topbar,
@@ -3548,7 +3640,7 @@ def render_ecosystem_page(manifest: dict, digest: str, bundles: dict[str, dict])
         manifest,
         "ecosystem.html",
         in_research=False,
-        counterpart_rel="../site_en/research/06_benchmarks_errata_and_licenses.html",
+        counterpart_rel="../site_en/ecosystem.html",
         english=False,
     )
     body_html = f"""<div id="ecosystem-app">
@@ -3700,7 +3792,7 @@ def render_ecosystem_page(manifest: dict, digest: str, bundles: dict[str, dict])
         sidebar_html=sidebar,
         breadcrumb_label="生态图谱",
         digest=digest,
-        en_counterpart_rel="../site_en/research/06_benchmarks_errata_and_licenses.html",
+        en_counterpart_rel="../site_en/ecosystem.html",
         in_research=False,
         site_title=manifest["short_title_zh"],
         topbar_html=topbar,

@@ -211,7 +211,7 @@ $$
 
 > **30 秒代入验算**：切忌把不同音频的 dB 直接做算术平均（詹森不等式陷阱）。设片段 A 为 $0\ \mathrm{dB}$（线性功率比 $10^0 = 1$），片段 B 为 $20\ \mathrm{dB}$（线性功率比 $10^2 = 100$）。直接平均 dB 得 $(0 + 20) / 2 = 10.00\ \mathrm{dB}$；先回线性域求平均得 $(1 + 100) / 2 = 50.50$，再取对数 $10\log_{10}(50.50) \approx 17.03\ \mathrm{dB}$，两者相差整整 **$7.03\ \mathrm{dB}$**！
 
-> **听觉对照**：佩戴耳机依次点击对比 4 段确定性 WAV，建立混叠与量化的听觉记忆：① 纯净基准 [ch00_alias_clean_16k.wav](../codes/chapters/ch00/audio/ch00_alias_clean_16k.wav)（$16\ \mathrm{kHz}$ 无折返）vs. 欠采样混叠 [ch00_alias_folded_4k.wav](../codes/chapters/ch00/audio/ch00_alias_folded_4k.wav)（$4\ \mathrm{kHz}$ 高频折返刺耳假音）；② 精细 `16-bit` [ch00_pcm_16bit.wav](../codes/chapters/ch00/audio/ch00_pcm_16bit.wav)（约 $98.09\ \mathrm{dB}$）vs. 粗糙 `4-bit` [ch00_pcm_4bit_quant.wav](../codes/chapters/ch00/audio/ch00_pcm_4bit_quant.wav)（仅 16 级台阶、约 $25.84\ \mathrm{dB}$，尾音带明显颗粒沙沙声）。
+> **听觉对照**：佩戴耳机依次对比两组确定性 WAV，区分物理测试扫频与真实语音量化：① **受控线性扫频混叠组**（2.0 s、`400 → 3,600 Hz` 线性扫频，共享导出增益 `0.50`）：纯净基准 [ch00_alias_clean_16k.wav](../codes/chapters/ch00/audio/ch00_alias_clean_16k.wav)（$16\ \mathrm{kHz}$ 无折返）vs. 欠采样混叠 [ch00_alias_folded_4k.wav](../codes/chapters/ch00/audio/ch00_alias_folded_4k.wav)（$4\ \mathrm{kHz}$ 抽取使高频镜像折返成刺耳假音）；② **真实中文女声量化组**（2.0 s 真实中文女声 `zh_female_clean.wav`，LibriVox PD，实测波峰因数 $\mathrm{CF} = 16.08\ \mathrm{dB}$，共享导出增益 `0.65`）：`16-bit` [ch00_pcm_16bit.wav](../codes/chapters/ch00/audio/ch00_pcm_16bit.wav)（满幅正弦理论上限 $98.09\ \mathrm{dB}$，该真实女声实测 SQNR **$85.04\ \mathrm{dB}$**）vs. `4-bit` [ch00_pcm_4bit_quant.wav](../codes/chapters/ch00/audio/ch00_pcm_4bit_quant.wav)（满幅正弦理论上限 $25.84\ \mathrm{dB}$，实测 SQNR 仅 **$13.70\ \mathrm{dB}$**，尾音带明显颗粒沙沙声）。
 
 > **失效边界**：对于 `1-bit`/`2-bit` 极低位深、持续静音或过载削波信号，Bennett 四假设全部失效，不能套用式 `(0-2)`；在评测脚本中直接对多句 dB 做算术平均会系统性低估高能量线性比值的真实均值。
 
@@ -463,7 +463,7 @@ $$
 
 ### 0.2.3 1D 因果空洞卷积感受野、未来泄漏审计与 Mimi SEANet 全链路账本
 
-要把每秒 $16{,}000\text{–}24{,}000$ 点的原始波形或 $100\ \mathrm{Hz}$ 梅尔谱压缩到 $12.5\text{–}50\ \mathrm{Hz}$ 以喂入大模型，同时让每个输出 token 覆盖几十到几百毫秒历史，一维卷积联合运用两枚杠杆：**步长 $s_l > 1$** 逐级折半时间帧率，**空洞率 $d_l > 1$** 在核权重间插入 $d_l - 1$ 个空格以不增参数地扩张视野。在流式对话中，未来音频尚未录出，必须把所有填充零 $p_l^{\mathrm{left}}$ 严格放在时间轴**左侧**（右侧填 `0`）。对单通道输入 $x$ 与核权重 $w$，第 $l$ 层 1D 因果空洞卷积的基本算式为 $y[t] = \sum_{j=0}^{k_l - 1} w[j] \, x[t s_l - j d_l]$（约定负索引处左侧补零 $x[n] = 0$，只回望过去采样而不触碰未来）。核两端相距 $(k_l - 1)d_l$ 格，每格折合底层的**上一层输入累计步长** $S_{l-1}$ 个采样点，由此精确递推感受野：
+要把每秒 $16{,}000\text{–}24{,}000$ 点的原始波形或 $100\ \mathrm{Hz}$ 梅尔谱压缩到 $12.5\text{–}50\ \mathrm{Hz}$ 以送入大模型，同时让每个输出 token 覆盖几十到几百毫秒历史，一维卷积联合运用两枚杠杆：**步长 $s_l > 1$** 逐级折半时间帧率，**空洞率 $d_l > 1$** 在核权重间插入 $d_l - 1$ 个空格以不增参数地扩张视野。在流式对话中，未来音频尚未录出，必须把所有填充零 $p_l^{\mathrm{left}}$ 严格放在时间轴**左侧**（右侧填 `0`）。对单通道输入 $x$ 与核权重 $w$，第 $l$ 层 1D 因果空洞卷积的基本算式为 $y[t] = \sum_{j=0}^{k_l - 1} w[j] \, x[t s_l - j d_l]$（约定负索引处左侧补零 $x[n] = 0$，只回望过去采样而不触碰未来）。核两端相距 $(k_l - 1)d_l$ 格，每格折合底层的**上一层输入累计步长** $S_{l-1}$ 个采样点，由此精确递推感受野：
 
 $$
 \begin{aligned}
@@ -558,7 +558,7 @@ $$
 
 > **30 秒代入验算（不对称 $2\times 2$ 因果注意力手算）**：取 $T=2, d_h=2$，$\mathbf{Q}=\begin{bmatrix}1&0\\1&1\end{bmatrix}$，$\mathbf{K}=\begin{bmatrix}1&-1\\2&0\end{bmatrix}$，$\mathbf{V}=\begin{bmatrix}2&4\\6&0\end{bmatrix}$。① 原始点积 $\mathbf{S}=\mathbf{Q}\mathbf{K}^\top=\begin{bmatrix}1&2\\0&2\end{bmatrix}$；② 除以 $\sqrt{2}$ 得 $\begin{bmatrix}0.7071&1.4142\\0&1.4142\end{bmatrix}$；③ 在 Softmax **前**叠加掩码，第 1 行变为 $[0.7071, -\infty]$、第 2 行仍为 $[0, 1.4142]$；④ 逐行减最大值做 Softmax：第 1 行精确得 $[1, 0]$，第 2 行减去 $\sqrt{2}$ 得 $[e^{-\sqrt{2}}, 1] = [0.243117, 1]$，归一化得 $[0.195570, 0.804430]$；⑤ 右乘 $\mathbf{V}$ 得输出 $\mathbf{O} \approx \begin{bmatrix}2.0000&4.0000\\5.2177&0.7823\end{bmatrix}$。验证第 1 行恰为 $\mathbf{v}_1^\top$，即使把 $\mathbf{v}_2$ 改成 `[999, -999]` 也丝毫不受影响！若错把上三角在 Softmax **后**才清零，第 1 行合法权重仅剩 $0.330238 \ne 1$，既毁归一化又漏未来梯度。
 
-因为因果掩码锁死了历史帧 $\mathbf{k}_s, \mathbf{v}_s$ 永不随未来新帧改变，自回归解码只需把已算过的 $(\mathbf{K}_{1:t-1}, \mathbf{V}_{1:t-1})$ 存入显存（**KV 缓存**），第 $t$ 步仅算一行新 $\mathbf{q}_t, \mathbf{k}_t, \mathbf{v}_t$，把整句计算量从 $\mathcal{O}(T^3 d_h)$ 压至 $\mathcal{O}(T^2 d_h)$。但单步解码每层都要把整份历史 KV 缓存从显存搬运一次，长语音实时推理很快翻转成**显存带宽受限**。**分组查询注意力（GQA）**保留 $H_q$ 个独立查询头提多样问题，但每 $g_{\mathrm{gqa}} = H_q / H_{\mathrm{kv}}$ 个查询头共享同一对键值头，直接把显存与带宽砍成 $1/g_{\mathrm{gqa}}$；其中 $H_{\mathrm{kv}}=H_q$ 为标准多头注意力（MHA），$H_{\mathrm{kv}}=1$ 为多查询注意力（MQA）。以下二进制显存账本与图 90 及[第 1 章式 (1-7)](01_problem-definition.md#sec-1-2) 符号完全统一：
+因为因果掩码锁死了历史帧 $\mathbf{k}_s, \mathbf{v}_s$ 永不随未来新帧改变，自回归解码只需把已算过的 $(\mathbf{K}_{1:t-1}, \mathbf{V}_{1:t-1})$ 存入显存（**KV 缓存**），第 $t$ 步仅算一行新 $\mathbf{q}_t, \mathbf{k}_t, \mathbf{v}_t$，把整句计算量从 $\mathcal{O}(T^3 d_h)$ 压至 $\mathcal{O}(T^2 d_h)$。但单步解码每层都要把整份历史 KV 缓存从显存搬运一次，长语音实时推理很快翻转成**显存带宽受限**。**分组查询注意力（GQA）**保留 $H_q$ 个独立查询头提多样问题，但每 $g_{\mathrm{gqa}} = H_q / H_{\mathrm{kv}}$ 个查询头共享同一对键值头，直接把显存与带宽砍成 $1/g_{\mathrm{gqa}}$；其中 $H_{\mathrm{kv}}=H_q$ 为标准多头注意力（MHA），$H_{\mathrm{kv}}=1$ 为多查询注意力（MQA）。以下二进制显存账本与图 90 及[第 1 章式 (1-5)](01_problem-definition.md#sec-1-2) 符号完全统一：
 
 $$
 \begin{aligned}
@@ -633,18 +633,24 @@ $$
 
 ![图4 1D RoPE 相对距离衰减与帧率/GQA 联合降低长音频 KV 显存](../figures/fig04_ch00_rope_kv_growth.png)
 
-*图 4 导读：看什么——左图 (a) 为 $d_h=128$ 时 64 个旋转平面的平均余弦随相对距离 $\Delta = \lvert m - n \rvert$ 的演变，右图 (b) 为 1 小时语音在不同帧率与 GQA 配置下的显存柱状对比；轴是什么——左图横轴为相对距离 $\Delta$、纵轴为平均余弦，右图横轴为配置档位、纵轴为 KV 显存（$\mathrm{GiB}$）；证明哪句结论——左图揭示多频叠加并非严格单调（如 $\Delta=128$ 时 $B_{\mathrm{rope}}=10^5$ 的 $0.58218$ 高于 $10^6$ 的 $0.53751$，而后者在 $\Delta=256$ 回弹至 $0.58911$），右图直观坐实“低帧率 + GQA-4”带来的 $16\times$ 显存压降（$87.89 \to 5.49\ \mathrm{GiB}$）。*
+*图 4 导读：看什么——左图 (a) 为 $d_h=128$ 时 64 个旋转平面的平均余弦随相对距离 $\Delta = \lvert m - n \rvert$ 的演变，右图 (b) 为 1 小时语音在不同帧率与 GQA 配置下的显存柱状对比；轴是什么——左图横轴为相对距离 $\Delta$、纵轴为平均余弦，右图横轴为配置档位、纵轴为 KV 显存（$\mathrm{GiB}$）；证明哪句结论——左图揭示多频叠加并非严格单调：$\Delta=128$ 时 $B_{\mathrm{rope}}=10^5$ 的 $0.58218$ 高于 $10^6$ 的 $0.53751$，而后者在图右端 $\Delta=255$ 回弹至 $0.57905$（$\Delta=256$ 达 $0.58911$）；右图直观坐实“低帧率 + GQA-4”带来的 $16\times$ 显存压降（$87.89 \to 5.49\ \mathrm{GiB}$）。*
 
 > **失效边界**：工程中应在**写入 KV 缓存前**给 $\mathbf{k}_n$ 施加绝对位置旋转，避免每步重算数万历史键；做流式分块推理时，若第 2 块音频（全局起点 $t=500$）错误地把局部位置索引重置回 $m=0$，会让第 500 帧误以为自己与第 0 帧重叠，瞬间摧毁相对距离 $n-m$。正确做法是维护全局单调递增位置索引，或滑窗淘汰前缀后对缓存键统一施加反向平移旋转。
 
-> **微模拟器**：下面嵌入的纯浏览器数学真核支持离线交互验证本章三大高频难点。建议动手观察两处现象：（1）在采样面板把输入正弦频率逐步拖过折叠线 $f_s / 2$，亲眼确认右侧 FFT 频谱主峰如何沿奈奎斯特边界镜像折返回低频区；（2）在 STFT 与 RoPE 面板把窗长从 $5\ \mathrm{ms}$ 滑到 $64\ \mathrm{ms}$ 对比瞬态与谐波清晰度的此消彼长，并同步平移 $(m, n)$ 观察 RoPE 复平面夹角 $(n-m)\theta_i$ 与内积是否保持恒定。
+> **微模拟器**：下面嵌入的纯浏览器数学真核支持离线交互验证本章三大高频难点。建议动手观察两处现象：（1）在采样面板把输入正弦频率逐步拖过折叠线 $f_s / 2$，亲眼确认右侧 FFT 频谱主峰如何沿奈奎斯特边界镜像折返回低频区；（2）在 STFT 与 RoPE 面板把窗长从 $4\ \mathrm{ms}$（`64` 点）滑到 $64\ \mathrm{ms}$（`1024` 点）对比瞬态与谐波清晰度的此消彼长，并同步平移 $(m, n)$ 观察 RoPE 复平面夹角 $(n-m)\theta_i$ 与内积是否保持恒定。
 
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim01_math_sampling_stft_rope.html?embed=1" data-sim-title="Ch00 互动真核实验室：采样混叠 FFT · STFT 窗长权衡 · RoPE 复平面旋转">
-  <div class="sim-embed-head">
-    <strong>Ch00 互动真核实验室：采样混叠 FFT · STFT 窗长权衡 · RoPE 复平面旋转</strong>
-    <a href="../assets/readme/lab/sim01_math_sampling_stft_rope.html" target="_blank" rel="noopener">新窗口全屏打开</a>
+  <div class="sim-embed-bar">
+    <div class="sim-embed-info">
+      微模拟器：Sim-01 数学真核实验室——采样混叠 FFT · STFT 窗长权衡 · RoPE 复平面旋转
+      <span class="sim-embed-sub">按需加载 · 实时调节采样频率、STFT 窗长（4 ms / 64 点至 64 ms / 1024 点）与 RoPE 位置索引，交互验算式 0-1、式 0-7 与式 0-12</span>
+    </div>
+    <div class="sim-embed-actions">
+      <button type="button" class="sim-activate-btn" aria-expanded="false">点击展开交互微模拟器</button>
+      <a href="../assets/readme/lab/sim01_math_sampling_stft_rope.html" target="_blank" rel="noopener">新窗口打开</a>
+    </div>
   </div>
-  <p class="sim-embed-desc">点击展开即可在页内交互验算采样折返（式 0-1）、Gabor 时频权衡（式 0-7）与 RoPE 复平面相对旋转（式 0-12）；离线打印与静态阅读可直接对照图 1、图 89 与图 4。</p>
+  <div class="sim-embed-stage"></div>
 </div>
 
 <a id="omni-mini-1a"></a>

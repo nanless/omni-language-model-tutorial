@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="15d05ed23c47">
+<meta name="tutorial-source-digest" content="b443b249b1c4">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Quickstart: 15-Minute Zero-GPU Acoustic &amp; Latency Lab · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -193,7 +194,7 @@ window.MathJax = {
 <p><img alt="How Sound Becomes LLM Tokens and Speaks Back: 00a Quickstart Overview Pipeline" src="../figures_en/svg/svg_00a_wave_to_token.svg" /></p>
 <ul>
 <li><strong>How to read</strong>: Follow the five cards from left to right across the acoustic front-end domain (Chapters 0 and 2), the codec and backbone domain (Chapters 3 and 6), and the real-time interaction domain (Chapter 9). The bottom bar marks the exact checkpoints observed in this quickstart lab.</li>
-<li><strong>Numbers to watch</strong>: Track the rate drop along the bottom of the cards: <code>256 kbps</code> raw audio passes through <code>100 → 12.5 Hz</code> downsampling and <code>&gt;200×</code> discrete compression before entering the unified backbone. On the far right, compare <code>1150 ms</code> half-duplex cascading against <code>320 ms</code> native full-duplex first-audio response. The former acts like a walkie-talkie (listen, then think, then speak), while the latter behaves like a phone call (listen and speak simultaneously).</li>
+<li><strong>Numbers to watch</strong>: Track the rate drop along the bottom of the cards: <code>256 kbps</code> raw audio passes through <code>100 → 12.5 Hz</code> downsampling and <code>&gt;200×</code> discrete compression before entering the unified backbone. On the far right, compare <code>1,150 ms</code> half-duplex cascading against <code>320 ms</code> native full-duplex first-audio response. The former acts like a walkie-talkie (listen, then think, then speak), while the latter behaves like a phone call (listen and speak simultaneously).</li>
 <li><strong>What it proves</strong>: Speech language models do not feed raw microphone samples directly into a text Transformer. Instead, they rely on an acoustic front-end and neural codec to shorten the sequence, followed by end-to-end dual-stream processing to eliminate serial waiting.</li>
 </ul>
 <p>The discrete tokens produced at the model's output are just integer IDs that human ears cannot hear directly. A <strong>vocoder</strong> or the decoder side of a neural codec must convert those discrete tokens or spectral features back into continuous, playable waveform amplitudes before sound comes out of your headphones (see <a href="03_neural-codecs-tokenizers.html">Chapter 3</a> and <a href="05_tts-speech-generation.html">Chapter 5</a>).</p>
@@ -212,12 +213,12 @@ window.MathJax = {
 
 <ol>
 <li><strong>Lab 1 (Bitrate &amp; Tonal Distortion)</strong>: <a href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Open Lab 1 online</a> or double-click <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en"><code>lab01_mel_rvq_codec.html</code></a> offline. Step the residual codebook depth from $Q=1$ up to $2, 4, 8$ to hear muffled quantization noise recede, then enable the <strong>Mandarin Four-Tone</strong> counterexample to hear how ultra-low bitrates flatten pitch (fundamental frequency $f_0$) and blur tones together.</li>
-<li><strong>Lab 4 (Full-Duplex Barge-In &amp; Latency Waterfall)</strong>: <a href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Open Lab 4 online</a> or double-click <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en"><code>lab04_duplex_latency_bargein.html</code></a> offline. First listen to the <code>1,150 ms</code> walkie-talkie silence of a cascaded pipeline, then switch to <code>320 ms</code> native full-duplex and click <strong>Barge In Now</strong>, and finally enable the <strong>Cafe Noise &amp; Backchannels</strong> counterexample. All six labs are indexed in the <a href="../assets/readme/lab/README_EN.md">Browser Labs Index</a>.</li>
+<li><strong>Lab 4 (Full-Duplex Barge-In &amp; Latency Waterfall)</strong>: <a href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Open Lab 4 online</a> or double-click <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en"><code>lab04_duplex_latency_bargein.html</code></a> offline. First listen to the <code>1,150 ms</code> walkie-talkie silence of a cascaded pipeline, then switch to <code>320 ms</code> native full-duplex and click <strong>Barge In Now</strong>, and finally enable the <strong>Cafe Noise &amp; Backchannels</strong> counterexample. All 14 offline interactive tools (6 full labs + 8 chapter micro-simulators) are indexed in the <a href="../assets/readme/lab/README_EN.md">Interactive Tools Index</a>.</li>
 <li><strong>4 Featured A/B Failure Contrasts on the Homepage</strong>: Open the <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/#course-cases">online failure showcase</a> or local <a href="../site_en/index.html#course-cases"><code>site_en/index.html#course-cases</code></a> to audition four production defects at matched gain:<ul>
-<li><strong>Case 01 (Chapter 3)</strong>: Concatenating streaming audio in hard <code>0.16 s</code> chunks produces sharp boundary clicks (click spike strength <code>57.38</code>). Blending seams with overlap-add crossfading (Hann OLA) drops the spike to <code>3.06</code> (<code>18.7×</code> lower).</li>
+<li><strong>Case 01 (Chapter 3)</strong>: Concatenating 16 kHz real English female speech (<code>en_female_clean.wav</code>) in hard <code>0.16 s</code> chunks with odd-chunk phase inversion produces sharp boundary clicks (click ratio <code>94.71</code>). Blending seams with <code>16 ms</code> complementary Hann overlap-add (Hann OLA) drops it to <code>3.48</code> (<code>27.2×</code> lower).</li>
 <li><strong>Case 02 (Chapter 9, headphones recommended)</strong>: Your voice is in the left ear and the assistant is in the right ear. Compare a soft <code>320 ms</code> backchannel ("uh-huh"), where the system stays in <code>DUAL</code> state (user and assistant streaming in parallel) and finishes smoothly, against a genuine interruption where the assistant yields within <code>150 ms</code>.</li>
-<li><strong>Case 03 (Chapter 14)</strong>: On the same five-syllable vocoder test clip, compare waveform fidelity (SI-SDR, where higher dB means closer to the reference) across internal/tail quantization bit-widths: <code>4/4</code> bits reaches only <code>10.10 dB</code>, <code>8/4</code> bits gets <code>12.33 dB</code>, <code>4/32</code> bits reaches <code>14.62 dB</code>, and <code>8/32</code> bits climbs to <code>38.63 dB</code>. The difference between coarse quantization artifacts and a high-precision tail is immediate to the ear.</li>
-<li><strong>Case 04 (Chapter 3 §3.3.4)</strong>: While preserving the vowel formants of Mandarin <code>/ma/</code>, flattening the fundamental frequency of all four tones to a single level of <code>192 Hz</code> lets you hear directly which acoustic cue separates tones 1–4 ("mother", "hemp", "horse", "scold").</li>
+<li><strong>Case 03 (Chapter 14)</strong>: On the same 16 kHz real English female speech (<code>en_female_clean.wav</code>) vocoder test clip, compare waveform fidelity SI-SDR (higher dB means closer to the reference) between full-INT4 and mixed-precision quantization (inner INT8 plus waveform-adjacent FP32 tail): full-INT4 falls to <code>7.43 dB</code> with high-frequency metallic buzz, whereas mixed precision climbs to <code>34.72 dB</code>—a <code>+27.29 dB</code> gain that makes coarse quantization distortion immediate to the ear.</li>
+<li><strong>Case 04 (Chapter 3 §3.3.4)</strong>: Using <code>/ma/</code> vocal-tract formants extracted from a real Mandarin four-tone recording (<code>zh_four_tones.wav</code>), flattening the fundamental frequency of all four tones to a single level of <code>192 Hz</code> lets you hear directly which acoustic cue separates tones 1–4 ("mother", "hemp", "horse", "scold").</li>
 </ul>
 </li>
 </ol>
@@ -320,7 +321,7 @@ window.MathJax = {
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch01.chapter01_experiments --exercise E01-02,E01-11 --trace --lang en
 </code></pre>
 <h3 id="h3-step-2-set-up-your-pure-numpy-zero-g">Step 2: Set Up Your Pure-NumPy Zero-GPU Environment in 5 Minutes</h3>
-<p>Only five top-level directories in the repository matter day to day: <code>chapters/</code> and <code>chapters_en/</code> (26 bilingual main chapters), <code>codes/chapters/</code> (36 pure-NumPy kernels, 338 exercises, 112 WAV clips, and 8 handbooks), <code>assets/readme/lab/</code> (6 browser labs), <code>figures/</code> and <code>figures_en/</code> (bilingual numbered figures), plus <code>scripts/</code> and <code>tests/</code> (build and verification utilities). Root <code>pyproject.toml</code> and <code>requirements.txt</code> depend only on six lightweight packages—<code>numpy</code>, <code>matplotlib</code>, <code>Markdown</code>, <code>pypdf</code>, <code>pillow</code>, and <code>fonttools</code>—requiring neither PyTorch nor CUDA.</p>
+<p>Only five top-level directories in the repository matter day to day: <code>chapters/</code> and <code>chapters_en/</code> (26 bilingual main chapters), <code>codes/chapters/</code> (36 pure-NumPy kernels, 338 exercises, 112 WAV clips, and 8 handbooks), <code>assets/readme/lab/</code> (14 offline interactive tools: 6 full labs + 8 chapter micro-simulators), <code>figures/</code> and <code>figures_en/</code> (bilingual numbered figures), plus <code>scripts/</code> and <code>tests/</code> (build and verification utilities). Root <code>pyproject.toml</code> and <code>requirements.txt</code> depend only on six lightweight packages—<code>numpy</code>, <code>matplotlib</code>, <code>Markdown</code>, <code>pypdf</code>, <code>pillow</code>, and <code>fonttools</code>—requiring neither PyTorch nor CUDA.</p>
 <p>From the repository root, confirm your Python version is <code>3.12</code> or newer, then run the setup commands below. On Windows PowerShell, replace the first command with <code>py -3.13 -m venv .venv</code> and replace <code>.venv/bin/python</code> with <code>.\.venv\Scripts\python.exe</code>:</p>
 <pre><code class="language-bash">python3 -m venv .venv &amp;&amp; .venv/bin/python -m pip install --upgrade pip &amp;&amp; .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises --lang en
@@ -370,7 +371,7 @@ window.MathJax = {
 <figure id="fig-165" class="book-figure"><a class="figure-original" href="../figures_en/fig165_concept_quickstart_lab_pipeline.png" title="Open full-size figure"><img loading="lazy" alt="Figure 165: 15-minute quickstart lab signal flow from vowel waveform through Log-Mel, downsampling, and RVQ compression to full-duplex TTFA comparison" src="../figures_en/fig165_concept_quickstart_lab_pipeline.png" /></a><figcaption>Figure 165: 15-minute quickstart lab signal flow from vowel waveform through Log-Mel, downsampling, and RVQ compression to full-duplex TTFA comparison</figcaption></figure>
 <ul>
 <li><strong>How to read</strong>: Follow steps 1 through 5 in order, and watch the dashed green line at the bottom—the fixed 100 Hz reference <code>ref</code> from step 2 feeds into step 4 so reconstruction SNR is scored on one consistent yardstick across different pooling factors and RVQ depths.</li>
-<li><strong>Numbers to watch</strong>: <code>40,960</code> waveform samples (<code>2.56 s</code>) → <code>40×254</code> Log-Mel frames → <code>2×</code> pooling into <code>127</code> frames (<code>20 ms/frame</code>) → <code>Q=1..8</code> stepped bitrates from <code>0.15</code> to <code>1.20 kbps</code> → far-right comparison of <code>320 ms</code> versus <code>1150 ms</code> (<code>3.59×</code>).</li>
+<li><strong>Numbers to watch</strong>: <code>40,960</code> waveform samples (<code>2.56 s</code>) → <code>40×254</code> Log-Mel frames → <code>2×</code> pooling into <code>127</code> frames (<code>20 ms/frame</code>) → <code>Q=1..8</code> stepped bitrates from <code>0.15</code> to <code>1.20 kbps</code> → far-right comparison of <code>320 ms</code> versus <code>1,150 ms</code> (<code>3.59×</code>).</li>
 <li><strong>What it proves</strong>: One zero-dependency script ties Chapter 2 acoustic front-ends, Chapter 3 bitrate compression, and Chapter 9 full-duplex latency budgets into a single reproducible pipeline.</li>
 </ul>
 <h3 id="h3-two-30-second-arithmetic-cards-befor">Two 30-Second Arithmetic Cards Before Running the Script</h3>
@@ -426,7 +427,7 @@ for q in range(1, q_max + 1):
 print_ttfa_budget(cascaded_ms=vad_eot + 850.0, duplex_ms=320.0)
 </code></pre>
 <details class="tutorial-disclosure details-script">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M4.8 6.5 6.8 8l-2 1.5M8.2 9.5h2.8"/></svg>Reference Script: Complete Zero-Dependency Pure-NumPy Lab Script (127 lines; click to expand and copy; standalone execution accepts only <code>--save-wav</code>)</summary>
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M4.8 6.5 6.8 8l-2 1.5M8.2 9.5h2.8"/></svg>Reference Script: Complete Zero-Dependency Pure-NumPy Lab Script (127 lines; click to expand and copy; standalone execution accepts only --save-wav)</summary>
 <pre><code class="language-python">import sys
 import wave
 import numpy as np
@@ -606,7 +607,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 <tr>
 <td><strong>Lab D: Conservative Silence Wait</strong></td>
 <td><code>--vad-eot 700</code> (<code>vad_eot = 700.0</code>)</td>
-<td>Cascaded TTFA grows <code>+400 ms</code> (<code>1150 → 1550 ms</code>), full-duplex holds at <code>320 ms</code>, speedup widens to <code>4.84×</code></td>
+<td>Cascaded TTFA grows <code>+400 ms</code> (<code>1,150 → 1,550 ms</code>), full-duplex holds at <code>320 ms</code>, speedup widens to <code>4.84×</code></td>
 <td>Extending silence hangover avoids false cutoffs yet stalls dialogue, motivating semantic EOT (<a href="09_full-duplex-dialogue.html#sec-9-2">Ch. 9 §9.2</a>)</td>
 </tr>
 </tbody>
@@ -628,7 +629,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 <tr>
 <td><strong>Track A · Weekend Overview Sprint</strong></td>
 <td><code>6–8 hours</code></td>
-<td>Gate 1A (~45-min intuition pass) → Ch. 1, 9–10, §11.2, Ch. 15</td>
+<td>Gate 1A (~45-min intuition pass) → Ch. 1, 9–10, §11.2, §14.2–14.3, Ch. 15</td>
 <td>Master six paradigms, latency/cost math &amp; selection red lines</td>
 </tr>
 <tr>
@@ -678,7 +679,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
     <nav class="pager" aria-label="Chapter Pagination"><a href="index.html">← Overview &amp; Navigation</a><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>15d05ed23c47</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b443b249b1c4</code></div>
     </footer>
   </main>
   </div>

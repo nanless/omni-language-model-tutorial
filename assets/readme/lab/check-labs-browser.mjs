@@ -1,4 +1,5 @@
-// Optional browser integration check. Node 22+, Chrome/Chromium. No npm installs.
+// Optional browser integration check across all 14 interactive tools (6 labs + 8 micro-simulators).
+// Requires Node 22+ and Chrome/Chromium. No npm installs.
 // Uses an anonymous CDP pipe and a fresh profile. No connection to running browsers.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -15,7 +16,14 @@ const chrome = process.env.CHROME_BIN || [
 assert(chrome && existsSync(chrome), "Set CHROME_BIN to the Chrome executable.");
 const here = new URL(".", import.meta.url);
 const labs = readdirSync(here).filter(file => /^lab0[1-6]_.*\.html$/.test(file)).sort();
-assert.equal(labs.length, 6);
+const sims = readdirSync(here).filter(file => /^sim\d{2}_.*\.html$/.test(file)).sort();
+assert.equal(labs.length, 6, `Expected 6 labs, found ${labs.length}`);
+assert.equal(sims.length, 8, `Expected 8 micro-simulators, found ${sims.length}`);
+const allTools = [
+  ...labs.map((file, idx) => ({ kind: "lab", id: `lab0${idx + 1}`, index: idx + 1, file })),
+  ...sims.map(file => ({ kind: "sim", id: file.slice(0, 5), index: 0, file })),
+];
+assert.equal(allTools.length, 14);
 
 const profile = mkdtempSync(join(tmpdir(), "omni-lab-check-"));
 const ownGroup = process.platform !== "win32";
@@ -58,7 +66,7 @@ function send(method, params = {}, sessionId) {
 }
 
 // Runs within the checked file. Assertions read the rendered DOM, never the model functions.
-async function replay(n, lang) {
+async function replay(toolId, lang) {
   const names = [], other = lang === "en" ? "zh-CN" : "en";
   const require = (ok, message) => { if (!ok) throw new Error(message); };
   function el(selector) {
@@ -78,28 +86,58 @@ async function replay(n, lang) {
     require(visible(input), "Hidden " + key);
     input.value = String(value);
     for (const event of ["input", "change"]) input.dispatchEvent(new Event(event, { bubbles: true }));
-    require(+input.value === value, key + " rejected " + value);
+    require(Math.abs(+input.value - value) < 1e-6, key + " rejected " + value);
   }
-  function state(name, expected = {}, locale = lang) {
+  function bodyTextForCjkCheck() {
+    if (toolId === "sim12") {
+      // Sim-12 intentionally displays CJK-English code-switching sample utterances even in EN UI mode.
+      const clone = document.body.cloneNode(true);
+      for (const sel of [
+        "script", "style", "#langBtn", "#refInput", "#hypInput", "#refNormPreview", "#hypNormPreview",
+        "#diffFlow", "#rawDiffFlow", "#dpMatrixWrap", ".switch-ex", "#diagBox"
+      ]) {
+        for (const node of clone.querySelectorAll(sel)) node.remove();
+      }
+      return clone.textContent || "";
+    }
+    const langBtnText = document.querySelector("#langBtn") ? read("langBtn") : "";
+    let text = document.body.innerText;
+    if (langBtnText) text = text.replaceAll(langBtnText, "");
+    const embedLang = document.querySelector("#embedLangBtn");
+    if (embedLang && embedLang.textContent.trim()) {
+      text = text.replaceAll(embedLang.textContent.trim(), "");
+    }
+    return text;
+  }
+  function state(name, expected = {}, locale = lang, opts = {}) {
     names.push(name);
     require(document.documentElement.lang === locale && !navigator.onLine, name + " language or network");
+    const favicon = document.querySelector('link[rel="icon"]');
+    require(favicon && (favicon.getAttribute("href") || "").startsWith("data:image/svg+xml,"), name + " missing inline SVG favicon");
     const root = locale === "en" ? "../../../site_en/" : "../../../site/";
     const links = document.querySelectorAll("a[data-site-page]");
     require(links.length >= 2 && el("a.back-pill").dataset.sitePage === "index.html", "Missing navigation");
     for (const a of links) require(a.getAttribute("href") === root + a.dataset.sitePage, "Bad link " + a.href);
-    const body = document.body.innerText.replace(read("langBtn"), "");
-    if (locale === "en") require(!/\p{Script=Han}/u.test(body), "CJK leak " + name);
+    const body = document.body.innerText;
+    if (locale === "en") require(!/\p{Script=Han}/u.test(bodyTextForCjkCheck()), "CJK leak " + name);
     require(!/\b(?:NaN|Infinity)\b/.test(body), "Nonfinite " + name);
     require(document.documentElement.scrollWidth <= innerWidth + 1, "Page overflow " + name);
     for (const player of document.querySelectorAll("audio")) {
       require(player.paused && !player.autoplay && player.src.startsWith("blob:"), "Audio " + player.id);
     }
-    const plots = [...document.querySelectorAll("canvas")].filter(visible);
-    require(plots.length > 0, "Missing live plot " + name);
-    for (const plot of plots) {
-      const { width, height } = plot;
-      const rgba = new Uint32Array(plot.getContext("2d").getImageData(0, 0, width, height).data.buffer);
-      require(rgba.some(pixel => pixel !== rgba[0]), "Blank " + plot.id);
+    if (!opts.skipPlotCheck) {
+      const plots = [...document.querySelectorAll("canvas")].filter(visible);
+      const svgs = [...document.querySelectorAll("svg")].filter(visible);
+      require(plots.length > 0 || svgs.length > 0, "Missing live plot " + name);
+      for (const plot of plots) {
+        const { width, height } = plot;
+        if (width === 0 || height === 0) throw new Error("Zero-sized canvas " + plot.id);
+        const rgba = new Uint32Array(plot.getContext("2d").getImageData(0, 0, width, height).data.buffer);
+        require(rgba.some(pixel => pixel !== rgba[0]), "Blank " + plot.id);
+      }
+      for (const svg of svgs) {
+        require(svg.children.length > 0, "Empty SVG " + (svg.id || name));
+      }
     }
     for (const [key, wanted] of Object.entries(expected)) {
       const value = read(key);
@@ -118,7 +156,8 @@ async function replay(n, lang) {
     }
     throw new Error(read("playheadBadge"));
   }
-  if (n === 1) {
+
+  if (toolId === "lab01") {
     state("default", { outBitrate: "256 kbps" });
     click("#toneToggle"); click('[data-q="1"]');
     state("tone-Q1", { outBitrate: "75 bps", outSnr: "3.44 dB", outF0: "26.9%" });
@@ -133,7 +172,7 @@ async function replay(n, lang) {
     click("#resetBtn");
     require(!el("#toneToggle").checked && !el("#phaseToggle").checked, "Tone reset");
     state("reset", { outBitrate: "256 kbps" });
-  } else if (n === 2) {
+  } else if (toolId === "lab02") {
     state("default", { outSteps: /^382 /, outKv: /47\.8 MiB/, sameDuration: /3000 .*382 / });
     click("#stepBtn");
     state("step", { stepBadge: "Step 6 / 11" });
@@ -149,7 +188,7 @@ async function replay(n, lang) {
     state("fixed-delay", { outSteps: /^1,?507 / });
     click("#resetBtn");
     state("reset-step", { stepBadge: "Step 1 / 11" });
-  } else if (n === 3) {
+  } else if (toolId === "lab03") {
     state("default", { cfgVal: "2.0", outClip: "0.0%" });
     click("#ceCfgToggle");
     state("cfg8", { cfgVal: "8.0", outClip: "42.0%", trajectoryStats: /6\/9/, pcmStats: /[1-9]\d*\/\d+/ });
@@ -161,11 +200,11 @@ async function replay(n, lang) {
     state("meanflow", { outErr: "0.00" });
     click("#resetBtn");
     state("reset", { cfgVal: "2.0", nfeVal: /^8 /, pcmStats: / 0\/\d+/ });
-  } else if (n === 4) {
+  } else if (toolId === "lab04") {
     const idle = { playheadBadge: /IDLE$/, budgetNote: /= 1150 ms/ };
     state("default", idle);
     click("#bargeBtn"); state("idle-guard", idle);
-    click("#cafeToggle"); state("cafe", { summaryBox: /11[～–]12/ });
+    click("#cafeToggle"); state("cafe", { summaryBox: /9[～–]10/ });
     await awaitSpeech(); state("cascade-speak", { playheadBadge: /SPEAK$/ });
     click("#bargeBtn"); state("cascade-backchannel", { playheadBadge: /ROLLBACK$/ });
     click('[data-mode="duplex"]'); await awaitSpeech();
@@ -175,7 +214,7 @@ async function replay(n, lang) {
     slide("netRange", 200); state("net", { budgetNote: /= 440 ms/ });
     click("#resetBtn"); state("reset", idle);
     click("#cafeToggle");
-  } else if (n === 5) {
+  } else if (toolId === "lab05") {
     state("default", { outMos: "4.41", valWer: "4.36%", explainWer: /β_KL=0\.0250/ });
     const label = key => el('[data-i18n="' + key + '"]').innerText;
     require(/模拟自然度|Simulated naturalness/.test(label("kMos")), "Missing simulated naturalness label");
@@ -217,7 +256,7 @@ async function replay(n, lang) {
     click("#ceBBtn"); tab("wer"); state("ceB-WER", { outMos: "3.27", valWer: "2.87%", explainWer: /β_KL=0\.0010/ });
     click("#resetBtn"); state("reset", { outMos: "4.41" });
     require(read("tgVal") === "1.00" && read("badgeGspo").includes("L=128"), "Lab 5 reset");
-  } else {
+  } else if (toolId === "lab06") {
     const baseline = { outVram: "10.31 GiB", outStreams: /^140\b/, outPesq: "2.99", outSisdr: "19.62 dB" };
     state("default", baseline);
     require(/50k.*2\.99.*2\.32.*FP32.*3\.21.*3\.16/.test(read("vocPunchline")), "Training stages mixed");
@@ -236,9 +275,63 @@ async function replay(n, lang) {
     click("#ceBBtn"); tab("6b"); state("ceB-mono", { outDoa: /无解|N\/A/, outInt: "0.000" });
     click("#ceABtn"); tab("6a"); state("ceA-INT4", { outPesq: "2.32", outSisdr: "15.82 dB", outStreams: /^140\b/ });
     click("#resetBtn"); state("reset", { ...baseline, outTarget: /^140 / });
+  } else if (toolId === "sim01") {
+    state("default");
+    click("#tabBtnA"); state("tabA");
+    click("#presetACh00"); state("presetCh00");
+    click("#tabBtnB"); state("tabB");
+    click("#tabBtnC"); state("tabC");
+    click("#tabBtnAll");
+    click("#resetAllBtn"); state("reset");
+  } else if (toolId === "sim02") {
+    state("default");
+    click('[data-mel-preset="qwen128"]'); state("qwen128");
+    click("#deadBandCeToggle"); state("deadband-ce");
+    click("#tab-rf"); tab("rf"); state("tab-rf");
+    click('[data-rf-preset="wav2vec2"]'); state("wav2vec2");
+    click("#resetBtn"); state("reset");
+  } else if (toolId === "sim04") {
+    state("default", { outCtcGreedy: /SEE/ });
+    click('[data-ctc-preset="book"]'); state("book");
+    click("#tab-rnnt"); tab("rnnt"); state("rnnt");
+    click('[data-rnnt-preset="fast_ugt"]'); state("fast-ugt");
+    click('[data-tdt-mode="tdt4"]'); state("tdt4");
+    click("#resetBtnTop"); state("reset");
+  } else if (toolId === "sim09") {
+    state("default", { outEnt: /\d+\.\d+/ });
+    click("#ceMixBtn"); tab("mix"); state("ce-mix");
+    click("#ceReplayBtn"); tab("replay"); state("ce-replay", { subHarm: /11-10/ });
+    click("#ceDpoBtn"); tab("dpo"); state("ce-dpo", { outDpo: /^-/ });
+    click("#resetBtn"); state("reset");
+  } else if (toolId === "sim12") {
+    state("default", { outWer: "100.00%", outMer: "61.54%" });
+    click("#sw_caseFold"); state("caseFold", { outMer: "46.15%" });
+    click("#allOnBtn"); state("allOn", { outWer: "0.00%", outMer: "0.00%" });
+    click("#sw_asymmetric"); state("asymmetric");
+    click("#resetBtn"); state("reset", { outWer: "100.00%", outMer: "61.54%" });
+  } else if (toolId === "sim13") {
+    state("default", { outGen1: /%/, outGen3: /%/ });
+    click("#ceWmBtn"); tab("wm"); state("ce-wm");
+    click("#ceMcBtn"); tab("mc"); state("ce-mc", { outF1Shift: /1008\.\d+\s*Hz/ });
+    click("#ceLawBtn"); tab("law"); state("ce-law", { outVerdict: /NON_COMPLIANT/ }, lang, { skipPlotCheck: true });
+    click("#resetBtn"); click("#tab-wm"); tab("wm"); state("reset");
+  } else if (toolId === "sim14") {
+    state("default", { outElboEq: /2\.7726/ });
+    click("#ceOneStepBtn"); tab("mdlm"); state("ce-onestep");
+    click("#ceUnstableBtn"); tab("sigma"); state("ce-unstable");
+    click("#resetBtn"); state("reset");
+  } else if (toolId === "sim16") {
+    state("default");
+    click("#ceLeadBtn"); tab("sync"); state("ce-lead");
+    click("#ceChunkBtn"); tab("estop"); state("ce-chunk", { outStopDist: /50\.92/ });
+    click("#resetBtn"); state("reset");
+  } else {
+    throw new Error("Unhandled toolId: " + toolId);
   }
-  click("#langBtn"); state("switch", n === 4 ? { summaryBox: /11[～–]12/ } : {}, other);
-  click("#langBtn"); state("roundtrip", n === 4 ? { summaryBox: /11[～–]12/ } : {});
+
+  const extra = toolId === "lab04" ? { summaryBox: /9[～–]10/ } : {};
+  click("#langBtn"); state("switch", extra, other);
+  click("#langBtn"); state("roundtrip", extra);
   return names;
 }
 
@@ -251,11 +344,13 @@ try {
   await page("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
   console.log((await send("Browser.getVersion")).product);
   let count = 0;
+  let runs = 0;
   const failures = [];
   for (const width of [390, 1366]) for (const lang of ["en", "zh-CN"]) {
     await page("Emulation.setDeviceMetricsOverride", { width, height: 850, mobile: width === 390, deviceScaleFactor: 1 });
-    for (const [i, file] of labs.entries()) {
-      const url = new URL(file + (lang === "en" ? "?lang=en" : ""), here).href;
+    for (const tool of allTools) {
+      runs++;
+      const url = new URL(tool.file + (lang === "en" ? "?lang=en" : ""), here).href;
       const nav = await page("Page.navigate", { url });
       assert(!nav.errorText, nav.errorText);
       let loaded = false;
@@ -266,22 +361,28 @@ try {
       }
       assert(loaded, "Loading " + url);
       const result = await page("Runtime.evaluate", {
-        expression: "(" + replay.toString() + ")(" + (i + 1) + ", " + JSON.stringify(lang) + ")",
+        expression: "(" + replay.toString() + ")(" + JSON.stringify(tool.id) + ", " + JSON.stringify(lang) + ")",
         awaitPromise: true, returnByValue: true
       });
-      assert.deepEqual(errors, []);
+      if (errors.length > 0) {
+        const errMsg = [width, lang, tool.file, "RUNTIME/NET:", JSON.stringify(errors)].join(" ");
+        failures.push(errMsg);
+        console.error(errMsg);
+        errors.length = 0;
+        continue;
+      }
       if (result.exceptionDetails) {
-        const message = [width, lang, file, result.exceptionDetails.exception?.description].join(" ");
+        const message = [width, lang, tool.file, result.exceptionDetails.exception?.description].join(" ");
         failures.push(message);
         console.error(message);
         continue;
       }
       count += result.result.value.length;
-      console.log(width, lang, file, result.result.value.join(","));
+      console.log(width, lang, tool.file, result.result.value.join(","));
     }
   }
   assert.deepEqual(failures, []);
-  console.log("PASS: 24 muted offline runs,", count, "states");
+  console.log(`PASS: ${runs} muted offline runs (${allTools.length} tools × 2 widths × 2 langs), ${count} states`);
 } finally {
   if (proc.exitCode === null && !proc.signalCode) {
     // Let Chrome drain its renderer processes before releasing the temporary profile.

@@ -2,9 +2,9 @@
 
 > **版次与信息截止**：`2026-12-25`（历史归档如 `errata-2026-12-15.md` 保留原档日期不改写）。
 
-本目录收录《全模态与语音语言模型教程》的 **17 份活跃配套文档**，按读者角色严格区隔为**第一部分：读者指南（面向首次学习与动手实验者，随 GitHub Pages 同步发布为离线 HTML）**与**第二部分：维护与审计档案（面向审稿、核源与发布维护者，普通学习者不必先读）**。面向编程代理的自动化操作规程（Agent Operational Runbooks）位于仓库根目录 `.agents/skills/`。
+本目录收录《全模态与语音语言模型教程》的 **16 份活跃配套文档 + 1 份历史归档（共 17 份）**，按读者角色严格区隔为**第一部分：读者指南（面向首次学习与动手实验者，随 GitHub Pages 同步发布为离线 HTML）**与**第二部分：维护与审计档案（面向审稿、核源与发布维护者，普通学习者不必先读）**。面向编程代理的自动化操作规程（Agent Operational Runbooks）位于仓库根目录 `.agents/skills/`。
 
-This directory indexes all **17 active companion documents** for *Omni & Speech Language Model Tutorial* (edition cutoff `2026-12-25`), clearly separated into **Part I: Reader-Facing Guides** (staged as HTML on GitHub Pages) and **Part II: Maintainer & Audit Archives** (SSOT evidence ledgers, QA playbooks, and machine-readable audit records). For agent operational runbooks, see `.agents/skills/` at the repository root.
+This directory indexes **16 active companion documents + 1 historical archive (17 documents total)** for *Omni & Speech Language Model Tutorial* (edition cutoff `2026-12-25`), clearly separated into **Part I: Reader-Facing Guides** (staged as HTML on GitHub Pages) and **Part II: Maintainer & Audit Archives** (SSOT evidence ledgers, QA playbooks, and machine-readable audit records). For agent operational runbooks, see `.agents/skills/` at the repository root.
 
 ---
 
@@ -65,7 +65,7 @@ The `reports/` directory holds **13 machine-readable ledgers and snapshots** bac
 | [`claim_readings.json`](../reports/claim_readings.json) | `scripts/review_evidence.py`、`scripts/relocate_evidence_lines.py`、`evidence_search.py`、`stage_pages.py` | 命题级原始依据及双语原句 SHA-256 / `reading_sha256` 绑定 / Claim-level primary provenance bound to bilingual line and reading SHA-256 digests. |
 | [`paper_readings.tsv`](../reports/paper_readings.tsv) | `scripts/paper_readings.py`、`scripts/relocate_evidence_lines.py`、`stage_pages.py` | 命题台账外 863 条 arXiv 编号的代表双语语境与核读判定 / Representative bilingual passages and verdicts for 863 arXiv IDs outside `claim_readings.json`. |
 | [`reference_titles.json`](../reports/reference_titles.json) | `scripts/review_evidence.py`、`evidence_search.py`、`stage_pages.py` | 全书 892 条可用 arXiv 编号离线题名索引 / Offline title index for all 892 active arXiv IDs powering course-site search. |
-| [`upstream_readings.json`](../reports/upstream_readings.json) | `scripts/review_evidence.py`、`evidence_search.py`、`stage_pages.py` | 251 仓锁定版本中，29 仓有 49 个文件的选段核读，未登记模型复跑 / Selected passages in 49 files from 29 of 251 pinned repositories. No model reproduction is logged. |
+| [`upstream_readings.json`](../reports/upstream_readings.json) | `scripts/review_evidence.py`、`evidence_search.py`、`stage_pages.py` | `2026-12-15` 基线 251 仓中，29 仓有 49 个文件的选段核读，未登记模型复跑（`2026-12-25` 增补的 17 仓详见 `evidence-review.md`） / Among the `2026-12-15` baseline of 251 pinned repositories, 29 have selected-passage readings across 49 files; no model reproduction is logged (the 17 repos added on `2026-12-25` are indexed in `evidence-review.md`). |
 | [`bilingual_readings.json`](../reports/bilingual_readings.json) | `scripts/bilingual_triage.py` | 33 篇文档 209 对二级节与 27 对异形显示式双语核读 / Bilingual reading records for 209 section pairs and 27 non-identical display equations. |
 | [`bilingual_conditions.tsv`](../reports/bilingual_conditions.tsv) | `scripts/bilingual_triage.py`（核读归档） | 1,912 条双语条件与方向线索的逐项判定与修订行号 / Itemized verdicts and edited lines for 1,912 bilingual condition and direction cues. |
 | [`replay_duplex.json`](../reports/replay_duplex.json) | `scripts/replay_duplex.py`、`run_portable_ci.py`、`stage_pages.py` | 第 9 章 10 段双声道静音无头浏览器回放 20 项摘要存档 / Archived 20-digest headless-browser stereo mute replay record for Ch 9 audio. |

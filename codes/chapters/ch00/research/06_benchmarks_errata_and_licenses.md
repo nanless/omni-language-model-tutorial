@@ -37,11 +37,11 @@
 
 ### 0.3 30 秒商用合规红绿灯自查（四层核验：代码 × 权重 × 上游数据 × 内嵌依赖）
 
-> **立项前 30 秒速判原则**：开源仓库根目录的 `MIT` 或 `Apache-2.0` 仅覆盖代码层，商用必须同时查清四层许可（完整 `L01`–`L25` 详表见 §3.3）。
+> **立项前 30 秒速判原则**：开源仓库根目录的 `MIT` 或 `Apache-2.0` 仅覆盖代码层，商用必须同时查清四层许可（完整 `L01`–`L29` 详表见 §3.3）。
 >
-> - **绿灯直用（Apache-2.0 / MIT / BSD / CC-BY-4.0 / CC0）**：`Qwen3-ASR-1.7B`、`Parakeet-TDT v2/v3`、`Canary-Qwen-2.5B`、`Cohere Transcribe 2`、`Granite 5.0 TurboCTC`、`Qwen3-TTS-12Hz`、`CosyVoice 3`、`NeuCodec`、`Mimi`、`Qwen3-Omni-30B-A3B`、`Streaming Sortformer v2`、`pyannote 3.1`（HF 门控可商用）、`Silero VAD v5`、`Smart-Turn v3`、`AudioSeal`/`WavMark`/`SilentCipher`、`Emilia-YODAS`（隔离原版）、`DuplexChat`（MIT 清单、不分发音频，须另核源播客）、`UltraVoice`。
-> - **黄灯核门槛（营收 / DAU / 框架 / 地域 / 子集限制）**：`Gemma 4`（仅 `E2B`/`E4B`/`12B Unified` 支持音频，见 `L02`）、`LFM2/3`（`≤$10M` 营收，`L15`）、`Stable Codec/Audio`（`<$1M ARR`，`L17`）、`Baichuan-Omni-1.5`（`<1M DAU`，`L10`）、`livekit/turn-detector`（绑定 LiveKit 框架，`L07`）、`HunyuanVideo-Foley`（排除 EU/UK/KR，`L18`）、`sam-audio`（SAM License，`L13`）。
-> - **红灯商用禁入（NC 传染 / GPL 强传染 / 缺 LICENSE）**：原版 `Emilia` 101k 传染权重（`F5-TTS`/`Spark-TTS`/`X-Codec 2.0`/`LLaSE-G1`，`L05`）、`Voxtral-4B-TTS`（EARS NC，`L03`）、`Qwen2.5-Omni-3B`（`L01`）、`WenetSpeech`/`Expresso`/`EARS`/`AudioSkills-XL`（`L24`）、`Seed-VC`（`GPL-3.0` 强传染，`L23`）、`Unsloth Studio UI`（`AGPL-3.0`，`L09`）、`LivePortrait` 默认 `InsightFace`（`L11`）、`asvspoof5`/`dynamic-superb`（无根 LICENSE，`L14`）。
+> - **绿灯直用（Apache-2.0 / MIT / BSD / CC-BY-4.0 / CC0）**：`Qwen3-ASR-1.7B`、`Parakeet-TDT v2/v3`、`Canary-Qwen-2.5B`、`Cohere Transcribe 2`、`Granite 5.0 TurboCTC`、`Qwen3-TTS-12Hz`、`CosyVoice 3`、`NeuCodec`、`Mimi`、`Qwen3-Omni-30B-A3B`、`Streaming Sortformer v2`、`pyannote 3.1` 与 `Kyutai Pocket TTS`（HF 门控可商用，`L13`）、`Silero VAD v5`、`Smart-Turn v3`、`AudioSeal`/`WavMark`/`SilentCipher`、`Emilia-YODAS`（隔离原版）、`DuplexChat`（MIT 清单、不分发音频，须另核源播客）、`UltraVoice`。
+> - **黄灯核门槛（营收 / DAU / 框架 / 地域 / 子集限制）**：`Gemma 4`（仅 `E2B`/`E4B`/`12B Unified` 支持音频，见 `L02`）、`LFM2/3`（`≤$10M` 营收，`L15`）、`MiniMax-Music3`（`<$20M` 营收，`L26`）、`LTX-2/2.5`（`<$10M ARR`，`L10`）、`Fish Audio Drama 3`（FACL v1.0/1.1 `<$500k` 且禁托管服务，`L10`）、`Stable Codec/Audio`（`<$1M ARR`，`L17`）、`Baichuan-Omni-1.5`（`<1M DAU` + 书面申请，`L10`）、`livekit/turn-detector`（绑定 LiveKit 框架，`L07`）、`HunyuanVideo-Foley`（排除 EU/UK/KR，`L18`）、`sam-audio`（SAM License，`L13`）。
+> - **红灯商用禁入（NC 传染 / GPL 强传染 / 缺 LICENSE）**：`Fish Audio S2-Pro`（Research License 零免费商用额度，`L10`）、原版 `Emilia` 101k 传染权重（`F5-TTS`/`Spark-TTS`/`X-Codec 2.0`/`ZipVoice`/`LLaSE-G1`，`L05`）、`FlowDec`（全 `CC-BY-NC-4.0`，`L06`）、`DiffRhythm 2` 默认 `MuQ-MuLan-large` NC 依赖（`L27`）、`DiariZen` 2026 权重（`CC-BY-NC-4.0`，`L28`）、`Voxtral-4B-TTS`（EARS NC，`L03`）、`Qwen2.5-Omni-3B`（`L01`）、`WenetSpeech`/`Expresso`/`EARS`/`AudioSkills-XL`（`L24`）、`Seed-VC`（`GPL-3.0` 强传染，`L23`）、`Unsloth Studio UI`（`AGPL-3.0`，`L09`）、`LivePortrait` 默认 `InsightFace`（`L11`）、`asvspoof5`/`dynamic-superb`（无根 LICENSE，`L14`）。
 
 ---
 
@@ -454,7 +454,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 
 ---
 
-## 3. 开源仓库四层许可审计与二十五类高危陷阱（`L01`–`L25`，`[A-一手源码核验]` / `[B-官方文档与论文]`）
+## 3. 开源仓库四层许可审计与二十九类高危陷阱（`L01`–`L29`，`[A-一手源码核验]` / `[B-官方文档与论文]`）
 
 在语音与全模态开源生态中，仅凭 GitHub 根目录的 `LICENSE` 徽章判断商用合规性极易导致法务风险。本仓库 [`codes/chapters/ch00/SOURCES.lock.json`](../SOURCES.lock.json) 配套离线核验与按需稀疏拉取工具 [`upstream/fetch_upstreams.py`](../upstream/fetch_upstreams.py)，对全书登记的上游仓库统一执行**四层边界审计**：**① 代码许可 × ② 权重许可 × ③ 上游训练数据遗传条款 × ④ 内嵌第三方依赖许可**。
 
@@ -486,7 +486,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 2. **`pyannote/speaker-diarization-3.1` 与 `community-1`**：`3.1` 权重为 **`MIT`**，`community-1` 权重为 **`CC-BY-4.0`**。Hugging Face 门控登录与 `HF_TOKEN` 鉴权属于合规追踪手段，**并不等同于非商用限制**。
 3. **`Emilia-YODAS`（`2501.15907`，114k+ h）**：该子集基于 CC 协议 YODAS2 清洗，采用 **`CC-BY-4.0`** 许可；**只要在训练管线中彻底隔离原版非商用 `Emilia`（`2407.05361`）分片**，即可作大规模商业洁净 TTS 预训练底座。
 
-### 3.3 二十五类高危四层开源许可陷阱总账（`L01`–`L25`）
+### 3.3 二十九类高危四层开源许可陷阱总账（`L01`–`L29`）
 
 下表涵盖语音、全模态、音乐音效、端侧运行时与临床生物声学全栈，作为项目立项前的强制合规自查清单：
 
@@ -496,15 +496,15 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | **L02** | `google-deepmind/gemma` | Apache-2.0 | **代际与模态双边界**：`Gemma 3n` 受自定义 AUP 约束；**`Gemma 4` 转 Apache-2.0**，但**仅 `E2B`/`E4B`/`12B Unified` 支持原生音频**（`26B-A4B`/`31B` 仅图文） | 端侧商用优先升级 Gemma 4 音频支持子集，避免误配纯图文档位 |
 | **L03** | `Mistral Voxtral`（`mistral-common`） | Apache-2.0 | **同系模态分裂**：`Voxtral-Mini-4B-Realtime` 等识别/理解模型为 Apache-2.0，但 **`Voxtral-4B-TTS` 因 EARS/CML-TTS 等溯源落入 CC-BY-NC-4.0** | 商用识别部署用 `mistral-common` + `vLLM`；商用合成另签授权或换 `Qwen3-TTS`/`CosyVoice 3` |
 | **L04** | `NVIDIA/NeMo`（**已纠偏**） | Apache-2.0 | **代际精细分裂**：`Parakeet-TDT v2/v3`、`Canary-1B v2`、**`Canary-Qwen-2.5B`** 与 **`Streaming Sortformer v2`** 均为 **CC-BY-4.0**，**`Sortformer v2.1`** 为 **NVIDIA Open Model License**；仅早期离线 `Sortformer v1` 与 `Canary v1` 为 CC-BY-NC-4.0 | 商用 ASR 与流式说话人日志均可直接选用 v2/v2.1 洁净 checkpoint，勿误用 v1 旧版 |
-| **L05** | `F5-TTS` / `Spark-TTS` / `X-Codec 2.0` / `LLaSE-G1` | MIT / Apache-2.0 | **训练语料与组件传递 NC 传染**：预训练权重继承原版 `Emilia` **CC-BY-NC-4.0 / NC-SA**；`ASLP-lab/LLaSE-G1` 虽为 Apache-2.0 代码，但底层依赖 `X-Codec 2.0` 非商用权重 | 不可商用受传染权重；改用全 Apache-2.0 洁净 **`NeuCodec`**、**`CosyVoice 3`**、**`Qwen3-TTS`** 或 **`VoxCPM2`** |
-| **L06** | `EnCodec` / `AudioCraft` / `MMAudio` / `Seamless` | MIT | **经典代码与权重分裂**：代码 MIT，预训练权重 **CC-BY-NC-4.0**（SeamlessExpressive 另设门控 NC） | 仅作学术基线；对比 **`AudioSeal`、`WavMark`、`SilentCipher` 均已全 MIT 开源** |
+| **L05** | `F5-TTS` / `Spark-TTS` / `X-Codec 2.0` / `ZipVoice` / `LLaSE-G1` | MIT / Apache-2.0 | **训练语料与组件传递 NC 传染**：预训练权重继承原版 `Emilia` **CC-BY-NC-4.0 / NC-SA**；`ASLP-lab/LLaSE-G1` 虽为 Apache-2.0 代码，但底层依赖 `X-Codec 2.0` 非商用权重 | 不可商用受传染权重；改用全 Apache-2.0 洁净 **`NeuCodec`**、**`CosyVoice 3`**、**`Qwen3-TTS`** 或 **`VoxCPM2`** |
+| **L06** | `EnCodec` / `AudioCraft` / `MMAudio` / `FlowDec` / `Seamless` | MIT / CC-BY-NC-4.0 | **代码与权重分裂及全仓非商用**：`EnCodec`/`AudioCraft`/`MMAudio` 为 MIT 代码配 **CC-BY-NC-4.0** 权重（`SeamlessExpressive` 另设门控 NC）；**`FlowDec` 仓库代码与权重整体为 CC-BY-NC-4.0**（非 MIT 代码） | 仅作学术基线；对比 **`AudioSeal`、`WavMark`、`SilentCipher` 均已全 MIT 开源** |
 | **L07** | `livekit/turn-detector` | Apache-2.0 | **框架绑定权重协议**：LiveKit Model License 禁止脱离 LiveKit Agents 在第三方框架中独立调用 | 在 Pipecat 或自研 WebRTC 中，直接换用纯 **BSD-2-Clause** 的 **`pipecat-ai/smart-turn`（v3）** |
 | **L08** | `TEN-framework` / `TEN-VAD` | Apache-2.0 + 限制 | **非 OSI 附加条款**：禁止部署至终端设备，并限制与声网竞争或赋能竞品 | 须经法务专项评估；通用 VAD 首选纯 **MIT** 的 **`snakers4/silero-vad`** |
 | **L09** | `unslothai/unsloth` | Apache-2.0 / AGPL-3.0 | **核心与界面分裂**：训练核心包 `unsloth/*` 为 Apache-2.0，但 **Studio UI/CLI 为 AGPL-3.0** | 私有 SaaS 仅依赖核心 Python 包，彻底隔离 Studio UI 避免网络传染 |
-| **L10** | `LTX-2` / `Fish Speech` / `IndexTTS` / `Baichuan-Omni-1.5` | Apache-2.0 / 自定义 | **营收与日活门槛**：`LTX-2` 限 `<$10M ARR`；`Fish S2-Pro` 限 `<$500k`；`IndexTTS` 含 Bilibili 规模与竞品限制；**`Baichuan-Omni-1.5` 限 `<1M DAU`**（百川社区协议） | 核对初创营收与 DAU 红线；跨过门槛前提前采购商业授权 |
+| **L10** | `LTX-2 / LTX-2.5` / `Fish Speech（S2-Pro vs Drama 3）` / `IndexTTS` / `Baichuan-Omni-1.5` | Apache-2.0 / 自定义 | **严格许可分层与营收/日活门槛**：**`Fish Audio S2-Pro` 采用 Fish Audio Research License，零免费商用额度（不要误标 `<$500k`）**；`Fish Audio Drama 3`、`fish-speech` 代码与 `realtime1-mini` 采用 **FACL v1.0/1.1**（合并年营收 `<$500k` 免费商用，禁止 Hosted Services）；`LTX-2 / LTX-2.5`（22B，LTX-2.x Community License rev. 2026-11-11）限合并主体及关联方 `<$10M ARR`（代码 Apache-2.0）；`IndexTTS` 含 Bilibili 规模与竞品条款；**`Baichuan-Omni-1.5` 限 `<1M DAU` 且须正式书面申请**（并非纯 Apache-2.0） | `S2-Pro` 不可直接商用；使用 `Drama 3`、`LTX-2/2.5` 或 `Baichuan-Omni-1.5` 时持续核对合并营收/DAU 与托管服务禁令，跨过门槛前提前采购商业授权 |
 | **L11** | `LivePortrait` / `Ditto` | MIT / Apache-2.0 | **内嵌第三方非商用依赖**：默认集成的 **InsightFace** 人脸与关键点权重仅限非商用研究 | 商用上线前须替换为商业洁净检测器（如 Apache-2.0/MIT MediaPipe） |
 | **L12** | `Audio Flamingo` / `Freeze-Omni` / `LLaMA-Omni` / `SongGeneration` / `NemotronLabs VoiceChat` | MIT / Apache-2.0 / 自定义 | **研究权重与 OpenMDW 区分**：AF（NVIDIA OneWay NC）、Freeze-Omni（VITA Research）、LLaMA-Omni（ICTNLP）与 `SongGeneration`（2026-12 实测 404）均限非商用；**`NemotronLabs VoiceChat 11B`** 采用 **`OpenMDW License Agreement v1.1`**，区别于 `PersonaPlex` 的 NVIDIA Open Model License | 研究权重仅作学术对照；商用部署须逐条审阅 NVIDIA Open Model License 与 OpenMDW v1.1 条款差异 |
-| **L13** | `pyannote-audio` / `sam-audio`（**已纠偏**） | MIT / SAM License | **区分门控可商用与自定义 AUP**：`pyannote 3.1`（**MIT**）与 `community-1`（**CC-BY-4.0**）需 `HF_TOKEN` 同意条目但**可商用**；`sam-audio` 则受 Meta 自定义 **SAM License** 约束 | CI/CD 托管门控密钥即可商用 `pyannote`；`sam-audio` 须法务审签 SAM AUP 与贸易合规 |
+| **L13** | `pyannote-audio` / `sam-audio` / `pocket-tts`（**已纠偏**） | MIT / SAM License | **区分门控可商用与自定义 AUP**：HF 门控不等同于非商用——`pyannote 3.1`（**MIT**）、`community-1`（**CC-BY-4.0**）与 **`Kyutai Pocket TTS`（门控 CC-BY-4.0）**均需 `HF_TOKEN` 同意条目但**允许商用**；`sam-audio` 则受 Meta 自定义 **SAM License** 约束 | CI/CD 托管门控密钥即可商用 `pyannote` 与 `Pocket TTS`；`sam-audio` 须法务审签 SAM AUP 与贸易合规 |
 | **L14** | `asvspoof5` / `dynamic-superb` | **无根目录 LICENSE** | 缺失根目录开源许可默认保留全部版权；底层语料混杂 CC0、GPL 与非商用条款 | 严格限定于内部学术评测，不可打包进入商业发行物 |
 | **L15** | `Liquid AI LFM2 / 2.5 / 3-Audio` | 自定义 | **`LFM Open License v1.0` 营收上限**：仅当机构年营收 **`≤$10M USD`** 时可免费商用 | 中大型企业超营收线须签商业许可，初创团队留存年度营收合规档案 |
 | **L16** | `Boson AI Higgs Audio v2 / v3` & Tokenizer | 自定义 / Llama 3 | **创作者与社区权重限制**：权重受自定义 Non-Commercial / Community 条款及 Meta Llama 3 协议双重约束 | 不可按标准 MIT/Apache 商用；商业调用或私有部署须另获 Boson AI 授权 |
@@ -512,11 +512,15 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | **L18** | `Tencent HunyuanVideo-Foley` | 混元社区协议 | **明确地域禁令与 MAU 上限**：Tencent Hunyuan Community License **明确排除欧盟（EU）、英国（UK）与韩国（KR）**，并设 100M MAU 上限 | 面向欧英韩用户的全球化音视频产品不可直接使用其权重 |
 | **L19** | `ThinkSound` / `TangoFlux` / `AudioX` | Apache-2.0 / 研究 | **上游组件与数据复合传染**：除自带研究非商用限制外，内嵌 **Stable Audio VAE** 并训练于含 BBC SFX 非商用分片的 **WavCaps** | 仅作 V2A/T2A 学术对照，商用须更换洁净 VAE 与商业洁净音效语料重训 |
 | **L20** | `SongBloom` | **协议中途切换** | **事后收紧许可**：项目发布后曾由 Apache-2.0 切换为 **`MIT-NC`**（非商用限制） | 务必在锁表固定提交哈希并持续复核当前上游 `LICENSE`，不可依赖过时新闻稿 |
-| **L21** | `CrisperWhisper` | MIT / 自定义 | **医学与商业权重隔离**：推理代码 MIT，但权重受 **Nyra Health Non-Commercial Research License** 约束 | 仅限逐字精确时间戳学术研究，商用须另签 Nyra Health 授权 |
+| **L21** | `nyrahealth/CrisperWhisper`（v1 与 v2.0） | MIT / 自定义 | **医学与商业权重隔离**：推理代码 MIT，但 v1 与 **v2.0** 标准权重均受 **Nyra Health Non-Commercial Research License** 约束（Pro 模型为商业版） | 仅限逐字精确时间戳学术研究，商用须另签 Nyra Health 授权 |
 | **L22** | `Supertonic-3` / `KittenTTS v2` / `NeuTTS` / `Pocket-TTS` | MIT / Apache-2.0 | **端侧轻量化 TTS 权重分化**：`Supertonic` 权重为 **BigScience Open RAIL-M**（附用例禁令）；`KittenTTS v2` 为 **Stellon Labs Community License**；`NeuTTS` 分裂为 `Air`（Apache-2.0）与 `Nano/2E`（营收受限）；`Kyutai Pocket-TTS` 为门控 **CC-BY-4.0** | 端侧轻量化选型逐一核验权重卡：商用零风险可选 `NeuTTS Air`、`Kokoro-82M` 或合规门控 `Pocket-TTS` |
 | **L23** | `Plachtaa/seed-vc`（`2411.09943`） | **`GPL-3.0`** | **强传染 Copyleft（`strong_copyleft`）**：静态/动态链接或打包分发将强制要求整个衍生产品按 GPL-3.0 开源 | 商业闭源软件不可直接内嵌；锁表归入独立 `strong_copyleft` 拒绝层级，与非商用区隔 |
 | **L24** | `XTTS-v2` / `VoiceCraft` / `AudioSkills-XL` / 分片传染 | CPML / OneWay NC | **非商用公模与分片混用**：`XTTS-v2` 与 `VoiceCraft` 权重采用 **Coqui Public Model License（CPML，非商用）**；`AudioSkills-XL` 为 **NVIDIA OneWay NC**；未拆分的 `Emilia`、含 `CC-BY-SA` 的 `People's Speech` 与带噪 `LibriMix`（WHAM! NC）均引发分片传染 | 在数据管线编译强制许可清单，入库前自动拦截 CPML、OneWay NC、SA 与带噪 WHAM! 分片 |
-| **L25** | `Google HeAR` / `BirdNET 3.0+` / `NatureLM-audio` / `Audio2Face-3D-SDK` | 临床 / 保护 / 自定义 | **垂直领域专用合规条款**：`HeAR` 受门控 **HAI-DEF** 临床条款约束；`BirdNET 3.0+` 为 **Apache-2.0 + AUP**（旧版 2.4 为 CC-BY-NC-SA-4.0）；`NatureLM-audio` 为 **CC-BY-NC-SA-4.0 + Llama-3.1**；`Audio2Face-3D-SDK` 属 NVIDIA Open Model License 且含情绪识别合规限制 | 医疗筛查须走监管审批；生物声学商用优先升级 BirdNET 3.0+；数字人遵守情绪识别地域法规 |
+| **L25** | `Google HeAR` / `BirdNET 3.0+` / `NatureLM-audio` / `Audio2Face-3D-SDK` | 临床 / 保护 / 自定义 | **垂直领域专用合规条款**：`HeAR` 受门控 **HAI-DEF** 临床条款约束；`BirdNET 3.0+` 为 **Apache-2.0 + AUP**（旧版 2.4 为 CC-BY-NC-SA-4.0）；`NatureLM-audio` 为 **CC-BY-NC-SA-4.0 + Llama-3.1**；`Audio2Face-3D-SDK` 属 NVIDIA Open Model License 且含情绪识别合规限制；法规备注：加州 **SB 1000**（2026-09-30 签署）废除了 SB 942 对 AI 溯源/水印披露的 100 万 MAU 豁免门槛（详见 `L29`） | 医疗筛查须走监管审批；生物声学商用优先升级 BirdNET 3.0+；数字人与语音生成遵守情绪识别及溯源地域法规 |
+| **L26** | `MiniMax-Music3` | MiniMax Community License | **开源音乐模型营收门槛**：2026-08-13 开源权重（~11B 混合架构），MiniMax Community License 将免费商用限定在年营收 **`<$20M`** 以下 | 年营收达到或超过 2,000 万美元的商业产品须另签 MiniMax 商业授权 |
+| **L27** | `DiffRhythm 2` | Apache-2.0 + NC 依赖 | **默认风格编码器 NC 传递传染**：主代码与主干权重为 Apache-2.0，但默认风格条件分支依赖非商用 **`MuQ-MuLan-large`** 权重 | 商业部署前必须替换或剥离 `MuQ-MuLan-large` 风格编码器 |
+| **L28** | `DiariZen`（2026 权重） | MIT / Apache-2.0 / CC-BY-NC-4.0 | **2026 预训练权重非商用**：代码仓采用宽松许可，但 2026 年发布的说话人日志预训练权重因上游训练数据/主干条款采用 **`CC-BY-NC-4.0`** | 商业说话人日志优先选用 `Streaming Sortformer v2/v2.1` 或 `pyannote 3.1 / community-1` |
+| **L29** | `美欧音频 AI 溯源与生物特征法规（CA SB 1000 / IL BIPA SB 2979 / EU Art. 50）` | 法定合规 | **跨法域强制披露与生物特征责任**：加州 **SB 1000**（2026-09-30）废除 SB 942 的 100 万 MAU 合成音频披露/水印门槛；伊利诺伊 **BIPA SB 2979** 将生物特征违规赔偿修订为按人单次计罚；**EU AI Act 第 50 条**实施指引于 2026-07-20 发布，配合 **C2PA 2.5**（2026-10）与 **FCC TCPA** 10 个工作日撤回规则（2025-04-11 生效） | 面向美欧用户的合成音频与声纹服务须同步落地机器可读水印/C2PA 溯源、生物特征同意留痕与 10 工作日退订闭环 |
 
 ### 3.4 已核验的 18 组上游规范仓库迁移路径
 

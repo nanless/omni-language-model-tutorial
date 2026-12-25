@@ -128,7 +128,7 @@ def build_overview_roadmap() -> tuple[str, SvgCanvas]:
             "野生音频清洗与防遗忘微调 · 离线偏好与在线语音强化学习",
             col=2,
             color="red",
-            badge="对齐闭环",
+            badge="对齐优化",
         ),
         # Column 3: Serving, Sign-Off & Frontier
         GraphNode(
@@ -427,7 +427,7 @@ def build_ch00_quant_clipping() -> tuple[str, SvgCanvas]:
             bullets=[
                 "把连续声压切分为 2^B 级等距台阶，每个采样点就近四舍五入。",
                 "位深 B 每多 1 bit，台阶宽度 Δ 减半，量化噪声功率骤降 4×。",
-                "16-bit PCM 共有 65,536 级台阶，理论满幅 SQNR 达 98.08 dB。",
+                "16-bit PCM 共有 65,536 级台阶，理论满幅 SQNR 达 98.09 dB。",
             ],
             badge="+6.02 dB / bit",
             color="teal",
@@ -734,7 +734,7 @@ def build_ch03_low_fps_cliff() -> tuple[str, SvgCanvas]:
     tracks = [
         TimelineTrack(
             "50 Hz 传统高帧率",
-            "EnCodec / Whisper 前端 · 20 ms/帧",
+            "EnCodec / Whisper 前端\n20 ms/帧",
             [
                 TrackSegment(0, 20, "20", color="slate"),
                 TrackSegment(22, 42, "", color="slate"),
@@ -745,7 +745,7 @@ def build_ch03_low_fps_cliff() -> tuple[str, SvgCanvas]:
         ),
         TimelineTrack(
             "12.5 Hz 流式甜点",
-            "Mimi / Qwen3-TTS / Voxtral · 80 ms/帧",
+            "Mimi / Qwen3-TTS / Voxtral\n80 ms/帧",
             [
                 TrackSegment(0, 80, "第 1 帧 80 ms", color="green"),
                 TrackSegment(82, 162, "第 2 帧 80 ms", color="green"),
@@ -802,8 +802,8 @@ def build_ch03_low_fps_cliff() -> tuple[str, SvgCanvas]:
         footer="工程边界结论：实时全双工对话选 12.5 Hz（80 ms/帧）或 7.5/6.25 Hz（133–160 ms/帧）；离线长录音理解与摘要可借助 1.6–3.1 Hz 超低帧率大幅压缩上下文长度。",
         footer_color="amber",
         width=1140.0,
-        label_col_w=218.0,
-        row_h=60.0,
+        label_col_w=236.0,
+        row_h=64.0,
     )
     return layout.render()
 
@@ -829,9 +829,9 @@ def _side_deltanet_blackboard(c: SvgCanvas, x: float, y: float, w: float, h: flo
     c.rect(x1, step_y, bw, step_h, fill=PALETTE["panel"], stroke=PALETTE["line_strong"], stroke_width=1.1, rx=6)
     c.text(x1 + bw / 2.0, step_y + 15, "① 旧黑板 S_{t-1}", size=11.0, fill=PALETTE["ink"], weight=700, anchor="middle")
     # 2x2 grid
-    gx1 = x1 + (bw - 108) / 2.0
+    gx1 = x1 + (bw - 144) / 2.0
     svg_grid_cells(
-        c, gx1, step_y + 30, 2, 2, 52, 28,
+        c, gx1, step_y + 30, 2, 2, 70, 28,
         lambda r, col: (
             ["2", "-1", "4", "3"][r * 2 + col],
             SEMANTIC["amber"]["soft"] if col == 0 else SEMANTIC["teal"]["soft"],
@@ -839,8 +839,8 @@ def _side_deltanet_blackboard(c: SvgCanvas, x: float, y: float, w: float, h: flo
         ),
         gap=4.0, font_size=10.5,
     )
-    c.text(gx1 + 26, step_y + 100, "槽1:北京", size=9.2, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle")
-    c.text(gx1 + 82, step_y + 100, "槽2:明天", size=9.2, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle")
+    c.text(gx1 + 35, step_y + 100, "槽1:北京", size=9.2, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle")
+    c.text(gx1 + 109, step_y + 100, "槽2:明天", size=9.2, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle")
     c.text(x1 + bw / 2.0, step_y + 120, "固定 d_v × d_k 矩阵", size=9.2, fill=PALETTE["ink_3"], anchor="middle", mono=True)
 
     # Arrow 1 -> 2
@@ -864,9 +864,9 @@ def _side_deltanet_blackboard(c: SvgCanvas, x: float, y: float, w: float, h: flo
     x3 = x2 + bw + gap
     c.rect(x3, step_y, bw, step_h, fill=SEMANTIC["green"]["tint"], stroke=SEMANTIC["green"]["border"], stroke_width=1.2, rx=6)
     c.text(x3 + bw / 2.0, step_y + 15, "③ 原地覆写 S_t", size=11.0, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
-    gx3 = x3 + (bw - 108) / 2.0
+    gx3 = x3 + (bw - 144) / 2.0
     svg_grid_cells(
-        c, gx3, step_y + 30, 2, 2, 52, 28,
+        c, gx3, step_y + 30, 2, 2, 70, 28,
         lambda r, col: (
             ["5", "-1", "-2", "3"][r * 2 + col],
             SEMANTIC["green"]["fg"] if col == 0 else SEMANTIC["teal"]["soft"],
@@ -874,8 +874,8 @@ def _side_deltanet_blackboard(c: SvgCanvas, x: float, y: float, w: float, h: flo
         ),
         gap=4.0, font_size=10.5,
     )
-    c.text(gx3 + 26, step_y + 100, "槽1:上海✓", size=9.2, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
-    c.text(gx3 + 82, step_y + 100, "槽2:原样✓", size=9.2, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle")
+    c.text(gx3 + 35, step_y + 100, "槽1:上海✓", size=9.2, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
+    c.text(gx3 + 109, step_y + 100, "槽2:原样✓", size=9.2, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle")
     c.text(x3 + bw / 2.0, step_y + 120, "旧值清零 · 槽 2 零串音", size=9.2, fill=SEMANTIC["green"]["dark"], weight=600, anchor="middle")
 
     # Bottom contrast card: Additive Linear Attn vs DeltaNet + Capacity Boundary
@@ -909,7 +909,7 @@ def build_ch06_gated_deltanet() -> tuple[str, SvgCanvas]:
         ),
         StackLayer(
             "第 4 层 · 全注意力 GQA（每 4 层 1 层）",
-            "保留 25% 精确跨段全局检索，兜底超 d_k 正交槽容量后的精确回查。",
+            "保留 25% 精确跨段全局检索，承接超 d_k 正交槽容量后的精确回查。",
             right_note="O(T) 精确 KV",
             color="indigo",
             dashed=True,
@@ -925,7 +925,7 @@ def build_ch06_gated_deltanet() -> tuple[str, SvgCanvas]:
         side_color="amber",
         side_fn=_side_deltanet_blackboard,
         left_ratio=0.45,
-        footer="工程收益：3:1 混合骨干让 75% 层显存从 O(T) 降至 O(1)，同时由 25% 全注意力层兜底“大海捞针”精确召回（对应 Ch06 式 6-28 与练习 E06-16）。",
+        footer="工程收益：3:1 混合骨干让 75% 层显存从 O(T) 降至 O(1)，同时由 25% 全注意力层承接“大海捞针”精确召回（对应 Ch06 式 6-28 与练习 E06-16）。",
         footer_color="teal",
         width=1140.0,
     )

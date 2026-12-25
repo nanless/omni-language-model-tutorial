@@ -79,7 +79,7 @@ $$\mathbf{x}[k, \ell] = \mathbf{a}_s(f)\,S[k, \ell] + \mathbf{a}_i(f)\,I[k, \ell
 | $S[k,\ell],\; I[k,\ell]$ | Sources | Complex STFT spectra of target speaker and interferer at bin $k$, frame $\ell$ | $\mathbb{C}$, powers $\sigma_s^2, \sigma_i^2$ |
 | $\mathbf{x}[k,\ell],\; \mathbf{n}[k,\ell]$ | Observation | Multi-mic synchronous complex spectrum vector and i.i.d. white noise vector | $\mathbb{C}^{M_{\mathrm{mic}}}$, sensor noise power $\sigma_n^2$ |
 
-> **30-Second Hand Check & Degenerate Limit**: Set $\sigma_s^2 = 1,\ \sigma_i^2 = 1$ (input `SIR = 0 dB`) and $\sigma_n^2 = 0.01$ (input `SNR = 20 dB`). Single-mic Mic 0 gives $\mathrm{SINR}_0 = 10\log_{10}\frac{1}{1+0.01} = \mathbf{-0.043\ \mathrm{dB}}$. Delay-and-Sum (DSB) sets $\mathbf{w}_{\mathrm{DSB}} = \frac{1}{4}[1,1,1,1]^\top$: averaging four unit arrows rotated in `59.37°` steps yields $\mathbf{w}_{\mathrm{DSB}}^H\mathbf{a}_i \approx 0.007 - 0.442\mathrm{j}$, residual interference power `0.1959` (**`-7.080 dB`** attenuation), and output SINR only **`7.025 dB`**. Letting $d \to 0$ or $f \to 0$ collapses every steering vector to all-ones, eliminating spatial resolution.
+> **30-Second Hand Check & Degenerate Limit**: Set $\sigma_s^2 = 1,\ \sigma_i^2 = 1$ (input `SIR = 0 dB`) and $\sigma_n^2 = 0.01$ (input `SNR = 20 dB`). Single-channel Mic 0 gives $\mathrm{SINR}_0 = 10\log_{10}\frac{1}{1+0.01} = \mathbf{-0.043\ \mathrm{dB}}$. Delay-and-Sum (DSB) sets $\mathbf{w}_{\mathrm{DSB}} = \frac{1}{4}[1,1,1,1]^\top$: averaging four unit arrows rotated in `59.37°` steps yields $\mathbf{w}_{\mathrm{DSB}}^H\mathbf{a}_i \approx 0.007 - 0.442\mathrm{j}$, residual interference power `0.1959` (**`-7.080 dB`** attenuation), and output SINR only **`7.025 dB`**. Letting $d \to 0$ or $f \to 0$ collapses every steering vector to all-ones, eliminating spatial resolution.
 
 ![Figure 18-SVG: Unified Spatial Coordinates, FOA Spherical-Harmonic Polarity, and MVDR Deep Null Beampattern](../figures_en/svg/svg_ch18_foa_beamforming.svg)
 
@@ -729,7 +729,9 @@ Five core exercises covering all five tracks appear inline below; the remaining 
 </details>
 
 <details>
-<summary>Extended Exercises: Phase Destruction, OPD, Low-SNR Hallucination, FOA Localization &amp; Collapse, SING, SO(3) Equivariance, Comb Wall, and Binaural Masks (9 Problems: E18-02, E18-03, E18-05, E18-07, E18-08, E18-10 to E18-13)</summary>
+<summary>Extended Exercises: Phase Destruction, OPD, FOA, SING, SO(3) & Comb Wall (9 Problems)</summary>
+
+> Covered IDs: `E18-02`, `E18-03`, `E18-05`, `E18-07`, `E18-08`, `E18-10` to `E18-13`.
 
 <a id="e18-02"></a>
 

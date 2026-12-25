@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="15d05ed23c47">
+<meta name="tutorial-source-digest" content="b443b249b1c4">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Appendix C: Gate 3 Advanced Math Toolbox (On-Demand) · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -647,7 +648,7 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_{\tau_{\mathr
 <p><strong>Symbol Key</strong>: $\Delta\phi_c$ is dipole-$c$ phase error relative to $W_{\mathrm{FOA}}$; $\hat{I}_{a,c}$ is reconstructed intensity along axis $c$. At $\pm\pi/2$ localization collapses to zero; beyond $\pi/2$ it mirror-flips. Downmixing to mono (zeroing $Y,Z,X$) forces $\|\vec{I}_a^{\mathrm{mono}}\|_2=\mathbf{0.0}$ and $\psi=1.0$.</p>
 </blockquote>
 <p><img alt="Fig. 23-SVG3 FOA Spherical-Harmonic Polarity and SO(3) Rotation Equivariance Commutative Diagram" src="../figures_en/svg/svg_ch23_foa_so3.svg" /></p>
-<p><strong>Three Questions to Read Fig. 23-SVG3</strong>: ① <strong>How do four channels break front–back confusion in one frame?</strong> The left panel displays monopole $W_{\mathrm{FOA}}$ and three dipoles $(Y,Z,X)$ encoding $(\phi,\theta_{\mathrm{el}})$: multiplying by $W_{\mathrm{FOA}}^*$ flips sign between $+x$ and $-x$; ② <strong>How does the right panel show $\mathrm{SO}(3)$ equivariance?</strong> Rotating the source $+90^\circ$ around $Z$ then encoding hits the same vector as encoding then applying $\operatorname{diag}(1,\mathbf{P}_{\mathrm{ACN}}\mathbf{R}\mathbf{P}_{\mathrm{ACN}}^\top)$ (error $\le 4.5\times 10^{-16}$), obeying homomorphism $\mathbf{D}^{(1)}(\mathbf{R}_1\mathbf{R}_2)$; ③ <strong>Why fail independent channel compression?</strong> <a class="eq-ref" href="#eq-23-42">Eq. (23-42)</a> scales intensity by $\cos(\Delta\phi_c)$ (zero at $\pm 90^\circ$), requiring joint phase-preserving quantization.</p>
+<p><strong>Three Questions to Read Fig. 23-SVG3</strong>: ① <strong>How do four channels break front–back confusion in one frame?</strong> The left panel displays monopole $W_{\mathrm{FOA}}$ and three dipoles $(Y,Z,X)$ encoding $(\phi,\theta_{\mathrm{el}})$: multiplying by $W_{\mathrm{FOA}}^*$ flips sign between $+x$ and $-x$; ② <strong>How does the right panel show $\mathrm{SO}(3)$ equivariance?</strong> Rotating the source $+90^\circ$ around $Z$ then encoding hits the same vector as encoding then applying $\operatorname{diag}(1,\mathbf{P}_{\mathrm{ACN}}\mathbf{R}\mathbf{P}_{\mathrm{ACN}}^\top)$ (error $\le 4.5\times 10^{-16}$), obeying homomorphism $\mathbf{D}^{(1)}(\mathbf{R}_1\mathbf{R}_2)$; ③ <strong>Why does independent per-channel compression fail?</strong> <a class="eq-ref" href="#eq-23-42">Eq. (23-42)</a> scales intensity by $\cos(\Delta\phi_c)$ (zero at $\pm 90^\circ$), requiring joint phase-preserving quantization.</p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>Proof Card and Counterexamples: Diffuseness Energy Bound, Wigner-D Equivariance, FuMa Conversion, and Norm-Preserving Non-Equivariant Counterexample (Eq. 23-37 to 23-44)</summary>
 <p><strong>(1) Active intensity energy bound and two physical limits (Eq. <code>23-37</code>)</strong>: Combining real-part norm bound, homogeneity, and AM-GM pointwise:</p>
@@ -1033,7 +1034,7 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
     <nav class="pager" aria-label="Chapter Pagination"><a href="22_appendix-guide.html">← Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a><span></span></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>15d05ed23c47</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b443b249b1c4</code></div>
     </footer>
   </main>
   </div>

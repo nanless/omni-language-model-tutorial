@@ -1,31 +1,49 @@
-# Zero-Install Offline Interactive Browser Labs (`assets/readme/lab/`)
+# Zero-Install Offline Interactive Browser Labs & Micro-Simulators (`assets/readme/lab/`)
 
 🌐 [简体中文](README.md) ｜ **English**
 
-This directory contains all **6** single-file, zero-install, offline-runnable interactive browser labs with one-click Chinese/English switching. All six labs use deterministic mathematics and Canvas rendering. Five labs add local 16 kHz PCM/WebAudio synthesis with zero backend or GPU requirements. Autoplay is strictly disabled—all comparison clips share a fixed export gain with a visible volume-safety banner—and labs feature a top **"3-Step Guided Discovery (① Click → ② Drag → ③ Scale to Production LLMs)"** card, plain-language metric glosses, and one-click **"Critical Counterexample"** triggers.
+This directory contains all **14** zero-install, offline-runnable interactive browser tools with one-click Chinese/English switching and light/dark theme support: **6 comprehensive labs (`Lab 1`–`Lab 6`) + 8 chapter micro-simulators (`Sim-01`–`Sim-16`)**. Every tool runs deterministic mathematics and Canvas/SVG rendering locally in the browser with zero backend, GPU, or external CDN requirements. The 6 tools with local PCM/WebAudio synthesis (Labs 1, 3, 4, 5, 6 and Sim-16) start muted with autoplay disabled, share fixed export gains, and display a visible volume-safety notice. Each tool includes guided discovery steps, plain-language metric glosses, and one-click counterexample triggers.
 
-> **Suggested Starting Order**: First-time learners should start with **Lab 1** and **Lab 4** (★ Beginner Essentials, ~3 min each), continue to **Lab 2 / Lab 3** (★★ Architecture), and then dive into **Lab 5 / Lab 6** (★★★ Alignment & Serving Deep Dives, organized into focused tabs).
+> **Suggested Starting Order**: First-time learners can start with **Lab 1**, **Lab 4**, and **Sim-01** (★ Beginner Essentials, ~3 min each), follow chapter micro-simulators (**Sim-02 / 04 / 09 / 12 / 13 / 14 / 16**) alongside **Lab 2 / Lab 3** (★★ Architecture & Generation), and finish with **Lab 5 / Lab 6** (★★★ Alignment & Serving).
+
+## 1. Six Comprehensive Interactive Labs (`lab01`–`lab06`)
 
 | Lab | Level / Time | Filename | Linked Chapters | Core Experiment, Focused Tabs & One-Click Counterexamples | Status |
 |---|---|---|---|---|---|
-| **Lab 1** | ★ Beginner · 3 min | [`lab01_mel_rvq_codec.html`](lab01_mel_rvq_codec.html?lang=en) | Quickstart, Ch. 2, 3, 20 | Mel spectrogram and RVQ codebook depth ($Q = 1\text{–}8$) rate–distortion listening test; counterexample: Mandarin four-tone $f_0$ contours flatten into coarse steps at ultra-low bitrate ($Q=1$) | Published |
+| **Lab 1** | ★ Beginner · 3 min | [`lab01_mel_rvq_codec.html`](lab01_mel_rvq_codec.html?lang=en) | Quickstart, Ch. 2, 3, 20 | Real RVQ / FSQ codebook depth ($Q = 1\text{–}8$) rate–distortion listening test and residual PSD; counterexample: Mandarin four-tone $f_0$ contours flatten into coarse steps at ultra-low bitrate ($Q=1$) | Published |
 | **Lab 2** | ★★ Interm. · 4 min | [`lab02_delay_pattern_tmrope.html`](lab02_delay_pattern_tmrope.html?lang=en) | Ch. 6 | Six multi-stream autoregressive and AV sync layouts (Flatten / Parallel / MusicGen Delay / Moshi RQ-Depth / Qwen2.5 40 ms & Qwen3 80 ms 3D TMRoPE); counterexample: flattening 10 min of 75 Hz × 8 codebooks causes KV-cache and step explosion | Published |
 | **Lab 3** | ★★ Interm. · 4 min | [`lab03_flow_matching_ode.html`](lab03_flow_matching_ode.html?lang=en) | Ch. 5, 8 | Straight OT-CFM flows, curved VP-SDE diffusion, and 2-step MeanFlow distillation ODE solvers with formant synthesis; counterexample A: $w_{\mathrm{cfg}}=8.0$ overshoot metallic clipping; counterexample B: 2-step naive Euler collapse on curved diffusion | Published |
-| **Lab 4** | ★ Beginner · 3 min | [`lab04_duplex_latency_bargein.html`](lab04_duplex_latency_bargein.html?lang=en) | Quickstart, Ch. 9, 10 | Cascaded pipeline (1150 ms) vs. native full-duplex (320 ms) five-state machine, latency waterfall, and barge-in rollback trace; counterexample: cafe background noise plus user "uh-huh / yeah" backchannel triggers false interruption | Published |
-| **Lab 5** | ★★★ Deep Dive · 5 min | [`lab05_grpo_diffro_alignment.html`](lab05_grpo_diffro_alignment.html?lang=en) | Ch. 13, App. C (§23.1) | **Tab 1** compares synthetic audio, proxy WER and simulated naturalness. The DuplexPO mask removes direct contributions from outside the window. Shared weights can still change. **Tab 2** explores tied GRPO rewards. **Tab 3** compares GSPO and GRPO routing variability. **Tab 4** varies DiffRO temperature to compare soft and straight-through estimators. | Published |
-| **Lab 6** | ★★★ Deep Dive · 5 min | [`lab06_quantization_vram_spatial.html`](lab06_quantization_vram_spatial.html?lang=en) | Ch. 14, 18, App. C (§23.6) | **6A** estimates H100 capacity and varies activation kurtosis. At 50k steps, T-Mimi Table 2 reports PESQ-WB of 2.99, 2.74 and 2.32 for mixed precision, full INT8 and full INT4. The player illustrates buzz with synthetic audio. **6B** uses a draggable compass to compare AmbiX FOA active intensity with binaural playback. | Published |
+| **Lab 4** | ★ Beginner · 3 min | [`lab04_duplex_latency_bargein.html`](lab04_duplex_latency_bargein.html?lang=en) | Quickstart, Ch. 9, 10 | Cascaded pipeline (1150 ms) vs. native full-duplex (320 ms) five-state machine, latency waterfall, three-track real-time billing, and barge-in rollback trace; counterexample: cafe noise plus user "uh-huh / yeah" backchannel triggers false interruption | Published |
+| **Lab 5** | ★★★ Deep Dive · 5 min | [`lab05_grpo_diffro_alignment.html`](lab05_grpo_diffro_alignment.html?lang=en) | Ch. 13, App. C (§23.1) | **Tab 1** compares synthetic audio, proxy WER, and simulated naturalness (the DuplexPO mask removes direct contributions outside the window while shared weights still update); **Tab 2** explores tied GRPO rewards; **Tab 3** compares GSPO and GRPO routing variability; **Tab 4** varies DiffRO temperature for soft vs. straight-through bias/variance | Published |
+| **Lab 6** | ★★★ Deep Dive · 5 min | [`lab06_quantization_vram_spatial.html`](lab06_quantization_vram_spatial.html?lang=en) | Ch. 14, 18, App. C (§23.6) | **6A** estimates H100 capacity, sweeps activation kurtosis, and compares T-Mimi Table 2 50k-step PESQ-WB (2.99 mixed / 2.74 INT8 / 2.32 INT4) with synthetic buzz audio; **6B** drags a compass to compare AmbiX FOA active intensity and binaural playback | Published |
 
-> **Offline launch**: Double-click any `.html` file directly from your local filesystem, or open it from the [`site_en/index.html`](../../../site_en/index.html) navigation bar. Lower your device volume before playing audio in Labs 1, 3, 4, 5, and 6, and wear headphones for Lab 6 Tab 6B to hear binaural azimuth shifts clearly.
+## 2. Eight Chapter Micro-Simulators (`sim01`–`sim16`)
+
+| Micro-Sim | Level / Time | Filename | Linked Chapters | Core Mathematical Kernel & Interactive Counterexamples | Status |
+|---|---|---|---|---|---|
+| **Sim-01** | ★ Beginner · 3 min | [`sim01_math_sampling_stft_rope.html`](sim01_math_sampling_stft_rope.html?lang=en) | Ch. 0 (Math Foundations) | Exact Radix-2 FFT aliasing and uniform quantization, periodic Hann STFT time–frequency tradeoff, and orthogonal RoPE complex-plane rotation (matches `codes/chapters/ch00/core/math_foundations.py`) | Published |
+| **Sim-02** | ★★ Interm. · 3 min | [`sim02_frontend_mel_rf.html`](sim02_frontend_mel_rf.html?lang=en) | Ch. 2 | HTK unit-peak vs. Slaney unit-area Mel filterbanks and white-noise high-frequency tilt; multi-layer causal/centered/dilated Conv1D exact receptive field and lookahead latency | Published |
+| **Sim-04** | ★★ Interm. · 4 min | [`sim04_ctc_rnnt_lattice.html`](sim04_ctc_rnnt_lattice.html?lang=en) | Ch. 4 | Exact log-space CTC forward-backward DP (blank $\varepsilon$ splitting repeated characters) and 2D $(t, u)$ RNN-T / TDT duration-skip lattice DP; counterexample: fast speech $U > T$ gives 0 CTC paths while RNN-T succeeds | Published |
+| **Sim-09** | ★★ Interm. · 4 min | [`sim09_data_mix_replay.html`](sim09_data_mix_replay.html?lang=en) | Ch. 11, 12 | Temperature-scaled five-domain mixing $p_i \propto D_i^{1/T_{\mathrm{mix}}}$ & Shannon entropy, closed-form text-replay anti-forgetting ODE & Eq. (11-10) drift bound, and long-speech DPO length-bias sign flip vs. SimPO | Published |
+| **Sim-12** | ★ Beginner · 3 min | [`sim12_wer_cer_mer_diff.html`](sim12_wer_cer_mer_diff.html?lang=en) | Ch. 15 | Six independent text normalizers and exact Wagner-Fischer Levenshtein DP alignment decomposing WER / CER / bilingual MER; counterexample: one-sided normalization creating phantom errors | Published |
+| **Sim-13** | ★★ Interm. · 4 min | [`sim13_watermark_privacy.html`](sim13_watermark_privacy.html?lang=en) | Ch. 16 | Three-generation audio watermark exact binomial $p$-value & Shannon capacity (Eq. 16-12) plus Deepfake-Eval-2024 wild AUC stress test, McAdams pole-angle warping (Eqs. 16-14–16-15), and 2026-12-25 global audio AI compliance matrix | Published |
+| **Sim-14** | ★★★ Deep Dive · 4 min | [`sim14_masked_diffusion_lm.html`](sim14_masked_diffusion_lm.html?lang=en) | Ch. 17 | Absorbing-mask discrete diffusion (MDLM) parallel unmasking with exact $1/\tau$ ELBO invariance (2.7726 nats), plus $\sigma$-VAE 1 kbps strict band $[0.1414, 0.25]$ and high-dimension capacity checks | Published |
+| **Sim-16** | ★★ Interm. · 4 min | [`sim16_av_lipsync_estop.html`](sim16_av_lipsync_estop.html?lang=en) | Ch. 19 | ITU-R BT.1359-1 / EBU R37 asymmetric AV lip-sync tolerance windows with manual muted-by-default flash-click beat demo, plus embodied robot voice E-stop braking clearance and 25→90 Hz resampling jitter | Published |
+
+> **Offline launch**: Double-click any `.html` file directly from your local filesystem, or open it from the [`site_en/index.html`](../../../site_en/index.html) navigation bar. Lower your device volume before playing audio in Labs 1, 3, 4, 5, 6 and Sim-16, and wear headphones for Lab 6 Tab 6B to hear binaural azimuth shifts clearly.
 
 ## Offline interaction checks
 
-From the repository root, run `node assets/readme/lab/export-labs.mjs --check` for model values, shared gains and simulated page events. The separate browser check requires Node.js 22 or later and Chrome or Chromium. Set `CHROME_BIN` to the executable if it is installed in a custom location.
+Two offline verification scripts are available from the repository root:
+
+1. **Deterministic math kernel & bilingual VM contract (6 comprehensive labs)**: run `node assets/readme/lab/export-labs.mjs --check` to verify numerical invariants, shared export gains, WAV encoding, simulated UI events, and zero CJK leaks in `?lang=en` mode.
+2. **Real headless browser integration check (all 14 tools: 6 labs + 8 micro-simulators)**: requires Node.js 22+ and Chrome or Chromium. Set `CHROME_BIN` to the executable if installed in a custom location:
 
 ```bash
 node assets/readme/lab/check-labs-browser.mjs
 ```
 
-This command launches a muted headless browser with a temporary profile and takes the page offline before loading local files. It reports parameter changes, counterexamples, resets and language round trips for both entry languages at widths of 390 and 1366 pixels. Canvas checks exclude blank or solid-color plots. Review the graphical content, touch interaction and audible playback separately.
+This command launches a muted headless browser with a temporary profile, takes the page offline, and verifies all 14 local `.html` files across 390 px and 1366 px viewports in both Chinese and English entry modes. It replays tabs, controls, counterexamples, resets, and language round trips while checking for zero JS exceptions, zero nonfinite numbers (`NaN`/`Infinity`), zero horizontal overflow, zero external requests, and inline SVG favicons. Canvas and SVG checks exclude blank outputs; review graphical semantics, touch interaction, and audible playback separately.
 
 ## What the checks establish
 
@@ -33,7 +51,7 @@ Record date, input, device and route, sample rate, clock, warm-up, network, even
 
 | Test | Evidence and current scope |
 |---|---|
-| Simulation | Synthetic signals and interaction checks only. Record the selected mode and counterexample. |
+| Simulation | Synthetic signals and offline browser interaction checks across all 14 tools. Record the selected mode and counterexample. |
 | Hardware playback | Unverified here. Replay on target speakers and headset, logging echo and interruptions. |
 | Human sessions | Unverified here. Obtain consent first, minimize retained data and define deletion date and owner. Report paired results and uncertainty separately. |
 | Assistive technology | Unverified here. Record OS, browser and screen reader. Check keyboard focus, labels, updates and mobile touch operation. |

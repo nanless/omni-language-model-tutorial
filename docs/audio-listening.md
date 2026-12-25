@@ -11,20 +11,22 @@
 .venv/bin/python scripts/audit_audio_inventory.py --json
 ```
 
-- 18 份章节清单共 112 段合成音频、36 组共享增益。每组的 `export_gain` 表示整组导出的固定倍数。章内有多组，组间不保证电平可比。逐文件复查声明及解码后的电平。要验证增益确实施加到合成前的波形，还要运行对应生成器的 `--check`，再用 `--guide` 查看同源对照。
-- [录音清单](../assets/audio/real_voice/MANIFEST.json)另列 9 段 LibriVox 真人朗读。单段独立截取并调过电平。请按录音与原件的关系核对来源，不用不同切片的响度推断模型优劣。
-- [手册 05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md) 的 16 段准入计划单列，不计入这 121 段现有文件。
+- 全仓共随仓交付 **139 段 16 kHz、16 位 PCM WAV**，按来源分为三层：
+  1. **18 段真实音频母源**（[`assets/audio/real_voice/downloaded/`](../assets/audio/real_voice/downloaded/speech_sources.json)，含 10 段中英文真实人声与 8 段环境/音乐/鸟鸣/工业轴承场景，合计 `2,324,312` 字节、约 `2.22 MiB`，完整保留各自原始许可与 SHA-256，详表见 [`THIRD_PARTY.md`](../THIRD_PARTY.md) §1.2）；
+  2. **9 段独立 LibriVox 真人朗读切片**（[录音清单](../assets/audio/real_voice/MANIFEST.json)，Public Domain Mark 1.0，每段 2.4 s，合计 `0.66 MiB`），单段独立截取并调过电平，请按录音与原件的关系核对来源，不用不同切片的响度推断模型优劣；
+  3. **18 套共 112 段基于真实母源确定性加工的共享增益对照 WAV**（36 组共享 `export_gain`），按主题内嵌于正文与研究手册，离线静态课程站共渲染 **165 个** `<audio>` 播放器（首页精选 8 处 + 正文内嵌 152 处 + 研究手册内嵌 5 处）。每组的 `export_gain` 表示整组导出的固定倍数，章内有多组时组间不保证电平可比；要验证增益确实施加到导出前的波形，请运行对应生成器的 `--check`，再用 `--guide` 查看同源对照。
+- 上述 `audit_audio_inventory.py` 负责校验 18 套 112 段对照 WAV 与 9 段独立 LibriVox 切片共 **121 段**（18 段母源另由 `speech_sources.json`、`scene_sources.json` 与 `THIRD_PARTY.md` 锁定 SHA-256）；[手册 05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md) 的 16 段准入计划单列，不计入这 139 段随仓 WAV。
 
-这 121 段文件均为 16 kHz、16 位 PCM。正文第 9 章（底层兼容目录 `ch11`）的两个声道依次为用户和系统，正文第 18 章（底层兼容目录 `ch15`）依次为左耳和右耳。校验包括整文件 SHA-256、帧数、时长、采样格式、分声道峰值与均方根。电平按 32768 为满幅换算。第 0 章（`ch00`）的清单保留两位小数，允许 0.006 dB 的舍入及量化误差，其余章允许 0.002 dB。PCM 摘要另列，可发现文件头不同但样本一致的情形。
+这 121 段受审文件（以及 18 段真实母源）均为 16 kHz、16 位 PCM。正文第 9 章（底层兼容目录 `ch11`）的两个声道依次为用户和系统，正文第 18 章（底层兼容目录 `ch15`）依次为左耳和右耳。校验包括整文件 SHA-256、帧数、时长、采样格式、分声道峰值与均方根。电平按 32768 为满幅换算。第 0 章（`ch00`）的清单保留两位小数，允许 0.006 dB 的舍入及量化误差，其余章允许 0.002 dB。PCM 摘要另列，可发现文件头不同但样本一致的情形。
 
 ### 从导出样本做反例检查
 
 | 问题 | 不播放也能检查的线索 | 失效边界 |
 |---|---|---|
-| 第 3 章（`ch03`）分块接缝 | 硬切示例在第 7680 帧（从 0 起算的 0.48 s）出现最大相邻差约 1.058，重叠相加示例的最大差约 0.123。两者均按满幅换算。 | 一次由负到正的跳变可超过 1。强瞬态也有大差分。 |
-| 第 11 章（底层目录 `ch09`）停顿与削波 | 对从起点无重叠切分的完整 20 ms 块，记录 RMS 不超过 −50 dBFS 的块数。自然韵律片段有 22/128 块，单调片段有 23/128 块。另计触及 PCM 上下限的样本。 | 停顿块数接近也可能听起来很不同。导出前削波后再整体衰减，最终 PCM 可完全不触及满幅。 |
-| 第 10 章（底层目录 `ch12`）高频擦音 | 全段不加窗，按单边频谱能量计算高于 4 kHz 的比例，直流和奈奎斯特项只计一次。宽带示例约 18.39%，窄带 HFP 与 PSTN 示例均低于 0.001%。 | 高频还包括噪声。无能量或奈奎斯特频率不超过 4 kHz 时返回空值。 |
-| 第 20 章（底层目录 `ch19`；声调原理见第 3 章 §3.3.4）四声 | 四个音节从 0.08、0.72、1.36、2.00 s 起，各取相对 90、150、220、270、330、410 ms 处的 40 ms 去均值波形。原片第二声约从 182 Hz 升至 225 Hz，第四声约从 213 Hz 降至 148 Hz。压平版均约 193 Hz。 | 只在上述合成元音中查找 40～179 样本延迟的自相关峰。最强峰至少达到零延迟值的一半，取达到最强峰 90% 的首峰。整点延迟估算有误差，不能据此标注任意真人语音。 |
+| 第 3 章（`ch03`）分块接缝 | 硬切示例（`ch03_chunk_hard_click.wav`）在第 `5120` 帧（从 0 起算的 `0.32 s`）出现最大相邻差 `1.0958`，重叠相加示例（`ch03_chunk_ola_smooth.wav`）的最大相邻差为 `0.4508`（位于第 `4108` 帧）。两者均按满幅 `32768` 换算。 | 一次由负到正的跳变可超过 1。真实语音强瞬态也有较大相邻差分。 |
+| 第 11 章（底层目录 `ch09`）停顿、削波与递归塌缩 | 对从起点无重叠切分的完整 20 ms 块，记录 RMS 不超过 `−50 dBFS` 的块数与触顶样本数（`rail_samples`）。当前真实母源版 `ch09_collapse_gen0_natural_prosody.wav` 与 `ch09_collapse_gen8_monotone.wav` 的静音块均为 `0/128` 块、触顶样本均为 `0`，改用幅值与高频直接对照：`gen0` 峰值 `0.8500`（`−1.412 dBFS`）、RMS `0.1552`（`−16.179 dBFS`）、`>4 kHz` 占比 `0.23%`，`gen8` 峰值降至 `0.5608`（`−5.024 dBFS`）、RMS `0.1490`（`−16.534 dBFS`）、`>4 kHz` 占比归零（`<0.0001%`）。同章清洗对照中，`ch09_wild_noisy_bgm_clipped.wav`（`3.20 s`）静音块 `0/160`、RMS `0.2864`（`−10.860 dBFS`）、峰值 `0.8490`（`−1.421 dBFS`，导出前削波后经共享增益缩放故 `rail_samples = 0`），清洗版 `ch09_emilia_cleaned_speech.wav`（`1.92 s`）静音块 `3/96`、RMS `0.1350`（`−17.391 dBFS`）、峰值 `0.8500`（`−1.412 dBFS`）。 | 停顿块数接近或同为 0 仍可能听感迥异。导出前削波后再整体衰减，最终 PCM 可完全不触及满幅。 |
+| 第 10 章（底层目录 `ch12`）高频擦音 | 全段不加窗，按单边频谱能量计算高于 `4 kHz` 的比例，直流和奈奎斯特项只计一次。宽带示例（`ch12_clean_16k_wideband.wav`）实测为 `15.47%`，窄带蓝牙 HFP（`ch12_bluetooth_hfp_cvsd_8k.wav`）与 PSTN（`ch12_pstn_g711_mulaw_3k4.wav`）均为 `0.00%`（实测 `<0.000001%`）。 | 高频还包括噪声。无能量或奈奎斯特频率不超过 `4 kHz` 时返回空值。 |
+| 第 20 章（底层目录 `ch19`；声调原理见第 3 章 §3.3.4）四声 | 基于真实录音 `zh_four_tones.wav` 声道滤出的四个音节从 `0.08`、`0.72`、`1.36`、`2.00 s` 起，各在相对 `90`、`150`、`220`、`270`、`330`、`410 ms` 处取中心 `40 ms` 去均值波形。原片（`ch19_mandarin_4tones_clean.wav`）第一声稳于 `238.81 Hz`，第二声从 `181.82 Hz` 升至 `225.35 Hz`（约 `182 → 225 Hz`），第三声 `137.93 → 135.59 → 168.42 Hz`，第四声从 `213.33 Hz` 降至 `149.53 Hz`（约 `213 → 150 Hz`）；压平版（`ch19_mandarin_4tones_collapsed.wav`）四声均压平至 `192.77 Hz`（约 `193 Hz`）。 | 只在上述真实声道重合成元音中查找 `40～179` 样本延迟的自相关峰。最强峰至少达到零延迟值的一半，取达到最强峰 `90%` 的首个局部峰。整点延迟估算有误差，不能据此标注任意真人语音。 |
 
 ### 双语导览与参数化改参试听（不覆盖 112 段规范 WAV）
 
@@ -94,9 +96,9 @@
 
 Run `.venv/bin/python scripts/audit_audio_inventory.py` (or `--json`) from the repository root with no sound card or network required. Lower device volume before playback; without audio hardware, verify every contrast from the waveform measurements and time windows above.
 
-The repository ships **121 files** (16 kHz, 16-bit PCM): 112 synthetic WAVs across 18 chapter manifests (36 shared-gain groups; check pre-export scaling via `--check` and `--guide`) plus 9 individually leveled LibriVox clips (`assets/audio/real_voice/MANIFEST.json`, Public Domain Mark 1.0). The 16 planned anchors in [HB-05](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md) are listed separately.
+The repository ships **139 bundled 16 kHz, 16-bit PCM WAV files** across three layers: **18 real audio masters** (`assets/audio/real_voice/downloaded/`, 10 Mandarin/English speech + 8 scene/music/bioacoustic/bearing sources, `2.22 MiB`, SHA-256 locked in `THIRD_PARTY.md` §1.2), **9 standalone LibriVox excerpts** (`assets/audio/real_voice/MANIFEST.json`, Public Domain Mark 1.0, `0.66 MiB`), and **112 shared-gain audition WAVs** deterministically processed from those real masters across 18 chapter suites (36 shared-gain groups; the static site renders **165** `<audio>` players: 8 homepage + 152 chapter inline + 5 handbook inline; verify pre-export scaling via `--check` and `--guide`). `audit_audio_inventory.py` audits the 121 chapter-manifest + LibriVox files, while the 16 planned anchors in [HB-05](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md) are listed separately.
 
-Without listening, the audit checks four PCM cues (showing current textbook chapter numbers alongside legacy physical code packages): Ch 3 (`ch03`) splice jump (`1.058` hard cut vs `0.123` OLA at frame 7680), Ch 11 (`ch09`) low-RMS blocks (`22/128` vs `23/128`) and clipping, Ch 10 (`ch12`) `>4 kHz` fricative share (`18.39%` wideband vs `<0.001%` HFP/PSTN), and Ch 20 (`ch19`, linked to Ch 3 §3.3.4) tones (Tone 2 `182–225 Hz`, Tone 4 `213–148 Hz`, flat `~193 Hz`).
+Without listening, the audit verifies four offline PCM cues against current on-disk WAVs (showing current textbook chapter numbers alongside legacy code packages): Ch 3 (`ch03`) splice jump (`1.0958` hard cut at frame `5120`, `0.32 s`, vs `0.4508` OLA at frame `4108`); Ch 11 (`ch09`) pause/clipping/collapse (`0/128` quiet 20 ms blocks and `0` rail samples on both `gen0` and `gen8`, with peak/RMS/`>4 kHz` dropping from `0.8500` / `0.1552` / `0.23%` on `gen0` to `0.5608` / `0.1490` / `0.00%` on `gen8`, and wild-vs-cleaned moving from `0/160` quiet blocks and `0.2864` RMS to `3/96` and `0.1350` RMS, `rail_samples = 0` after shared-gain export scaling); Ch 10 (`ch12`) `>4 kHz` fricative share (`15.47%` wideband vs `0.00%` HFP/PSTN, `<0.000001%`); and Ch 20 (`ch19`, linked to Ch 3 §3.3.4) tones resynthesized from the real `zh_four_tones.wav` vocal tract (centered 40 ms autocorrelation: Tone 1 `238.81 Hz`, Tone 2 `181.82–225.35 Hz`, Tone 3 `137.93–135.59–168.42 Hz`, Tone 4 `213.33–149.53 Hz` [~`150 Hz`], vs flattened `192.77 Hz` [~`193 Hz`]).
 
 Real-voice provenance was verified on `2026-12-13` against Internet Archive `sestinas_1808_librivox` (3 source MP3s with locked SHA-256). With FFmpeg installed, `--source-dir ../sestinas --json` checks all nine 2.4 s windows (at 20, 50, and 80 s), giving zero-lag Pearson correlations between `0.999875` and `0.999987`.
 

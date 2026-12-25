@@ -49,14 +49,14 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 
 其中 $D$ 为单帧连续潜向量维数（本例 $D = 32$），$\mathrm{SNR}$ 为通道线性信噪比（本例 $100$），$f_r$ 为潜帧率（本例 $12.5\ \mathrm{Hz}$），$C_{\mathrm{frame}}$ 与 $R_{\mathrm{cont}}$ 分别为单帧与每秒有效信息容量。单个 $32$ 维连续潜向量在不拉长主干序列的前提下，容量已达 8 码本离散流的 **`1.211×`**。
 
-> **即学即听 17-A `[合成机理听觉示意]`：连续轨迹与叠加蜂鸣的粗量化轨迹（共享导出增益 `1.3255`，试听前请调低音量）**
+> **即学即听 17-A `[真实人声母源衍生]`：连续真实语音与粗量化叠加蜂鸣对照（共享导出增益 `1.0752`，试听前请调低音量）**
 >
-> 两段 `2.56 s` 音频源自同一五元音轨迹。第二段每 `80 ms` 做一次 4 质心粗量化，另对波形幅度取整并混入第 26、31 次谐波；在相同导出增益下，仅粗量化、仅附加扰动、两者叠加的对数梅尔 RMSE 依次为 `1.7423`、`5.2901` 与 `5.4270`。
+> 两段 `2.56 s` 音频均源自同一真实英文男声母源（`en_male_clean.wav`）。第二段每 `80 ms` 做一次 `12.5 Hz` 四质心粗量化与 `3.6 kHz` 窄带截断，再施加波形幅度取整与 `4.65 / 5.45 / 6.35 kHz` 高频金属蜂鸣；在相同导出增益下，仅粗量化（含窄带截断）、仅高频蜂鸣、两者叠加的对数梅尔 RMSE 依次为 `8.8679`、`4.2308` 与 `4.4871`。
 >
 > | 试听音频 | 关键时间戳与听觉定位 | 对数梅尔 RMSE | 核心物理要点 |
 > |---|---|---:|---|
-> | [`ch16_ref_clean_phrase.wav`](../codes/chapters/ch16/audio/ch16_ref_clean_phrase.wav) | 全程 `0.08–2.48 s` 五音节平滑过渡 | $0.0000$ | 干净连续参考锚点：基频与共振峰柔和滑移 |
-> | [`ch16_discrete_low_bitrate_buzz.wav`](../codes/chapters/ch16/audio/ch16_discrete_low_bitrate_buzz.wav) | 重点听 `0.58–2.02 s` 音高台阶与高频蜂鸣 | $5.4270$ | `12.5 Hz`、4 质心，全段 32 次选码仅切换 3 次 |
+> | [`ch16_ref_clean_phrase.wav`](../codes/chapters/ch16/audio/ch16_ref_clean_phrase.wav) | 全程 `0.00–2.56 s` 真实英文男声参考（`en_male_clean.wav`） | $0.0000$ | 干净真实人声锚点：自然基频起伏与连续频谱包络 |
+> | [`ch16_discrete_low_bitrate_buzz.wav`](../codes/chapters/ch16/audio/ch16_discrete_low_bitrate_buzz.wav) | 重点听 `0.58–2.02 s` 粗码音色台阶与高频金属蜂鸣 | $4.4871$ | `12.5 Hz` 四质心粗谱塌缩叠加波形取整与 `>4.2 kHz` 金属蜂鸣 |
 
 <a name="sec-17-1-2"></a>
 
@@ -185,14 +185,14 @@ $$R_{\mathrm{VibeVoice}} = 8 \times 5 \times 5 \times 4 \times 2 \times 2 = 3{,}
 
 > **失效边界**：若单路连续编码器既无并联语义分支又把 $\sigma_{\mathrm{inj}}$ 拉高到 `0.35`，声学通道容量跌至 `562.9 bps` 将出现辅音含糊与语义漏字；须按单路严带 `[0.1414, 0.172]` 或双路残差带 `[0.172, 0.393]` 匹配架构。
 
-> **即学即听 17-B `[合成机理听觉示意]`：暴露偏差在 `1.28 s` 后爆发 vs. $\sigma$-VAE 稳场（共享增益 `1.3255`）**
+> **即学即听 17-B `[真实人声母源衍生]`：暴露偏差在 `1.28 s` 后爆发 vs. $\sigma$-VAE 稳场（共享增益 `1.0752`）**
 >
-> 两段音频共享同一 `2.56 s` 五元音潜轨迹与初始步噪（合成器另含限幅与差异随机种子，下表数值反映完整合成对比）。
+> 两段音频共享同一真实英文男声母源（`en_male_clean.wav`）与开环连续自回归初始步噪，将 25 Hz 潜轨迹偏差映射至短时频谱（含柔限幅与差异随机种子，下表数值为完整加工对照）。
 >
 > | 试听音频 | 关键时间戳与听觉变化 | 前半 / 后半 RMSE | 核心物理要点 |
 > |---|---|---:|---|
-> | [`ch16_cont_ar_drift_no_sigma.wav`](../codes/chapters/ch16/audio/ch16_cont_ar_drift_no_sigma.wav) | `0.00–1.28 s` 尚可辨认 → `1.28–2.56 s` 音高跑偏、金属毛刺爆发 | `3.3408` / **`7.5300`** | 无 $\sigma$-VAE（$\lambda_{\mathrm{cl}}=1.07$）复印机误差逐帧放大 |
-> | [`ch16_cont_ar_sigma_vae_stable.wav`](../codes/chapters/ch16/audio/ch16_cont_ar_sigma_vae_stable.wav) | 全程 `0.08–2.48 s`（对比 `1.28–2.56 s` 末三音节）紧锁原音色 | 全程 `0.6136` / 后半 **`0.5933`** | $\sigma=0.40$ 将 $\lambda_{\mathrm{cl}}$ 压至 `0.9224`，后半段失真降 **`12.7×`** |
+> | [`ch16_cont_ar_drift_no_sigma.wav`](../codes/chapters/ch16/audio/ch16_cont_ar_drift_no_sigma.wav) | `0.00–1.28 s` 尚可辨认 → `1.28–2.56 s` 共振峰跑偏、金属毛刺爆发 | `1.1080` / **`3.4827`** | 无 $\sigma$-VAE（$\lambda_{\mathrm{cl}}=1.07$，全段 `2.5970`）复印机误差逐帧放大 |
+> | [`ch16_cont_ar_sigma_vae_stable.wav`](../codes/chapters/ch16/audio/ch16_cont_ar_sigma_vae_stable.wav) | 全程紧锁原男声音色（重点对比后半段 `1.28–2.56 s`） | 全程 `0.2910` / 后半 **`0.3161`** | $\sigma=0.40$ 将 $\lambda_{\mathrm{cl}}$ 压至 `0.9224`，后半段失真降 **`11.02×`** |
 
 ![图72 连续潜空间自回归暴露偏差漂移与 sigma-VAE 噪声注入稳定窗口：左图对比无噪声、噪声不足与 sigma=0.35 稳态收敛（误差压缩 134 倍），右图展示失稳区、单路 1 kbps 严带与双路 500 bps 残差带及后验坍缩区](../figures/fig72_ch15_sigma_vae_posterior.png)
 
@@ -399,12 +399,12 @@ $$H_i = -\sum_{v \in \mathcal{V}} p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau
 
 读 **图 73** 聚焦两个拐点：左图 `(a)`（`E17-09`，64 帧序列 12 种子均值）显示置信度解蔽在 $S = 1 \to 2 \to 4 \to 8 \to 16$ 步准确率依次为 **`47.79% → 72.40% → 99.09% → 99.61% → 100.00%`**，关键相变落在 `4` 步（四步时置信度 `99.09%`、负熵 `72.40%`、随机解蔽 `67.06%`）；同为 8 步时置信度（`99.61%`）与负熵（`85.03%`）大幅领先随机解蔽（`69.01%`）。右图 `(b)` 反向推理须**从右往左看（$\tau_{\mathrm{mask}}: 1.0 \to 0.0$）**，最左绿色阴影区（$\tau_{\mathrm{mask}}<0.25$）凸显余弦调度的细化预算优势。
 
-> **即学即听 17-C `[合成机理听觉示意]`：2 步并行拼缝毛刺 vs. 8 步迭代精修（共享增益 `1.3255`）**
+> **即学即听 17-C `[真实人声母源衍生]`：2 步并行拼缝毛刺 vs. 8 步迭代精修（共享增益 `1.0752`）**
 >
-> | 试听音频 | 关键时间戳与听觉定位 | token / 转移准确率 | 对数梅尔 RMSE | 核心物理要点 |
+> | 试听音频（母源 `en_male_clean.wav`） | 关键时间戳与听觉定位 | token / 转移准确率 | 对数梅尔 RMSE | 核心物理要点 |
 > |---|---|---:|---:|---|
-> | [`ch16_discrete_diff_2step.wav`](../codes/chapters/ch16/audio/ch16_discrete_diff_2step.wav) | 重点听 `0.58–2.02 s` 中三音节 `/i/-/e/-/u/` 跳帧切音 | `56.25%` / `42.86%` | $1.2671$ | $S=2$ 条件独立盲猜过多，邻帧缺乏耦合协调 |
-> | [`ch16_discrete_diff_8step.wav`](../codes/chapters/ch16/audio/ch16_discrete_diff_8step.wav) | 同段 `0.58–2.02 s` 对比 17-B 的 `sigma_vae_stable` | **`100%`** / **`100%`** | $0.7307$ | 8 步无拼缝；残余 `0.7307` 为离散词表量化地板（连续 $\sigma$-VAE 为 `0.6136`） |
+> | [`ch16_discrete_diff_2step.wav`](../codes/chapters/ch16/audio/ch16_discrete_diff_2step.wav) | 重点听 `0.58–2.02 s` 错配帧引发的音色跳帧与相位切音 | `56.25%` / `42.86%` | $1.8078$ | $S=2$ 条件独立盲猜过多，邻帧缺乏耦合协调 |
+> | [`ch16_discrete_diff_8step.wav`](../codes/chapters/ch16/audio/ch16_discrete_diff_8step.wav) | 同段 `0.58–2.02 s` 对比 17-B 的 `sigma_vae_stable` | **`100%`** / **`100%`** | **$0.0269$** | 8 步迭代无拼缝复原真值谱，RMSE 压至 `0.0269`，显著优于连续 $\sigma$-VAE 滚出残差 `0.2910` |
 
 <a name="sec-17-3-2"></a>
 
@@ -609,18 +609,18 @@ $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 
 | **非对称 16→48 kHz VAE + 块流匹配（VoxCPM2）** | 录音室 48 kHz 零样本高相似度合成 | 非对称超分属先验补全，对分布外乐器泛音与声学指纹无物理保真保证 | 结合 `512×9` 半离散 FSQ 稳语义；工业测声保留原始 `48 kHz` 输入 |
 | **吸收态离散扩散、块扩散与 VRPO（DIFFA-2、LLaDA-TTS、OmniVoice、Chatterbox-Flash）** | 零样本词级编辑、600+ 语种合成与并行理解 | 全序列扩散无法复用 KV 且 TTFA 等同全句；$S\le 2$ 引发拼缝毛刺；朴素 DPO-ELBO 高方差带琴生偏差 | 流式改用块扩散（$B_{\mathrm{blk}}=16$）；对齐启用 VRPO（$n_{\mathrm{mask}}=1$ + 对偶配对） |
 
-<details data-pdf-mode="open-compact"><summary>音频索引：6 段确定性 16 kHz / 2.56 s 零 GPU 试听音频总表（共享导出增益 1.3255）</summary>
+<details data-pdf-mode="open-compact"><summary>音频索引：6 段确定性 16 kHz / 2.56 s 零 GPU 试听音频总表（共享导出增益 1.0752）</summary>
 
-全部 6 段音频由 [`generate_ch16_audio.py`](../codes/chapters/ch16/examples/generate_ch16_audio.py) 从同一五元音共振峰潜轨迹确定性合成（完整元数据见 [`MANIFEST.json`](../codes/chapters/ch16/audio/MANIFEST.json)，禁止逐文件峰值归一化，试听前请调低音量）：
+全部 6 段音频由 [`generate_ch16_audio.py`](../codes/chapters/ch16/examples/generate_ch16_audio.py) 基于同一真实英文男声母源（`en_male_clean.wav`）确定性加工导出（完整元数据见 [`MANIFEST.json`](../codes/chapters/ch16/audio/MANIFEST.json)，禁止逐文件峰值归一化，试听前请调低音量）：
 
 | 音频文件与归属小节 | RMS / Peak (dBFS) | 对数梅尔 RMSE | 听觉焦点时间戳与核心诊断 |
 |---|---:|---:|---|
-| [`ch16_ref_clean_phrase.wav`](../codes/chapters/ch16/audio/ch16_ref_clean_phrase.wav)（§17.1.1） | $-19.13$ / $-6.67$ | $0.0000$ | `0.08–2.48 s` 干净参考锚点：五音节共振峰平滑滑移 |
-| [`ch16_discrete_low_bitrate_buzz.wav`](../codes/chapters/ch16/audio/ch16_discrete_low_bitrate_buzz.wav)（§17.1.1） | $-18.18$ / $-6.01$ | $5.4270$ | `0.58–2.02 s` 粗码保持段与人为叠加的高频蜂鸣 |
-| [`ch16_cont_ar_drift_no_sigma.wav`](../codes/chapters/ch16/audio/ch16_cont_ar_drift_no_sigma.wav)（§17.2.2） | $-17.43$ / $-1.41$ | $5.8186$ | `1.28–2.56 s` 后半漂移飙至 **`7.5300`** 爆发金属畸变 |
-| [`ch16_cont_ar_sigma_vae_stable.wav`](../codes/chapters/ch16/audio/ch16_cont_ar_sigma_vae_stable.wav)（§17.2.2） | $-19.21$ / $-6.77$ | **$0.6136$** | `1.28–2.56 s` 后半 RMSE 仅 **`0.5933`**（低 `12.7×`） |
-| [`ch16_discrete_diff_2step.wav`](../codes/chapters/ch16/audio/ch16_discrete_diff_2step.wav)（§17.3.1） | $-18.93$ / $-6.86$ | $1.2671$ | `0.58–2.02 s` 准确率 `56.25%`（转移 `42.86%`），突兀拼缝跳帧 |
-| [`ch16_discrete_diff_8step.wav`](../codes/chapters/ch16/audio/ch16_discrete_diff_8step.wav)（§17.3.1） | $-19.04$ / $-6.85$ | $0.7307$ | `0.58–2.02 s` 准确率升至 **`100%`**，残余 `0.7307` 为离散地板 |
+| [`ch16_ref_clean_phrase.wav`](../codes/chapters/ch16/audio/ch16_ref_clean_phrase.wav)（§17.1.1） | $-16.621$ / $-1.754$ | $0.0000$ | `0.00–2.56 s` 干净真实英文男声参考（`en_male_clean.wav`） |
+| [`ch16_discrete_low_bitrate_buzz.wav`](../codes/chapters/ch16/audio/ch16_discrete_low_bitrate_buzz.wav)（§17.1.1） | $-14.394$ / $-1.412$ | $4.4871$ | `12.5 Hz` 四质心粗谱塌缩（仅粗量化 `8.8679`）叠加高频金属蜂鸣 |
+| [`ch16_cont_ar_drift_no_sigma.wav`](../codes/chapters/ch16/audio/ch16_cont_ar_drift_no_sigma.wav)（§17.2.2） | $-17.669$ / $-4.397$ | $2.5970$ | 前半 `1.1080` → `1.28–2.56 s` 后半漂移飙至 **`3.4827`** 爆发金属畸变 |
+| [`ch16_cont_ar_sigma_vae_stable.wav`](../codes/chapters/ch16/audio/ch16_cont_ar_sigma_vae_stable.wav)（§17.2.2） | $-16.943$ / $-3.495$ | $0.2910$ | `1.28–2.56 s` 后半 RMSE 压至 **`0.3161`**（较无 $\sigma$-VAE 降 `11.02×`） |
+| [`ch16_discrete_diff_2step.wav`](../codes/chapters/ch16/audio/ch16_discrete_diff_2step.wav)（§17.3.1） | $-18.127$ / $-3.399$ | $1.8078$ | `0.58–2.02 s` 准确率 `56.25%`（转移 `42.86%`），突兀拼缝跳帧 |
+| [`ch16_discrete_diff_8step.wav`](../codes/chapters/ch16/audio/ch16_discrete_diff_8step.wav)（§17.3.1） | $-16.638$ / $-1.754$ | **$0.0269$** | 准确率升至 **`100%`**（转移 `100%`），显著优于连续 $\sigma$-VAE 残差 `0.2910` |
 
 </details>
 
@@ -698,7 +698,9 @@ $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 
 
 </details>
 
-<details><summary>拓展练习：容量账本、MELLE、VibeVoice、LSD/Pocket-TTS、VoxCPM2、解蔽编辑、梯度与 ELBO 零间隙（E17-01/02/04/05/06/07/09/10/12/14）</summary>
+<details><summary>拓展练习：容量账本、MELLE、LSD、VoxCPM2、解蔽编辑与 ELBO 零间隙（共 10 题）</summary>
+
+> 收录题号：`E17-01`、`E17-02`、`E17-04`、`E17-05`、`E17-06`、`E17-07`、`E17-09`、`E17-10`、`E17-12`、`E17-14`。
 
 <a id="e17-01"></a>
 

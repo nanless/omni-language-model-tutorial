@@ -67,10 +67,10 @@
 | **Qwen3-TTS-12Hz**（开源，**Apache-2.0**） | 纯离散双轨 AR，$12.5\ \mathrm{Hz}$（1 语义 + 15 RVQ） | 因果卷积直出波形，免多步 ODE；原生适配 vLLM 流式栈 | 官方单并发首包 `0.6B = 97 ms`（`93 + 4`），`1.7B = 101 ms`（`97 + 4`） |
 | **CosyVoice 3**（论文 1.5B 闭源 / 开源 `0.5B-2512` **Apache-2.0**） | 混合流式，$25\ \mathrm{Hz}$ FSQ + 块感知因果 CFM | 上下文续写 + DiffRO/RL 对齐；严区分闭源 1.5B 与开源 0.5B 口径 | CosyVoice 2 实测 `150 ms`（2-token 前瞻）；1.5B RL `ZH 0.71%`、0.5B CV3-Eval `ZH 2.89%` |
 | **FireRedTTS-2** / **MOSS-TTS**（开源，**Apache-2.0**） | $12.5\ \mathrm{Hz}$ 因果离散 AR（双 Transformer / MOSS Tokenizer） | 原生长对话上下文、多说话人播客与跨轮音色锚定 | FireRedTTS-2 首包约 `140 ms`；Seed-TTS-Eval `ZH 1.14% / EN 1.95%` |
-| **Fish Audio S2-Pro / Drama 3**（`L10` 分化） | 纯 LLM 双层离散 AR + `44.1 kHz` 流式 DAC | 强多语克隆与戏剧表现力；商业 API 另为闭源 **S3 Pro**（`$15/1M` 字节） \mid  **许可纠偏**：`S2-Pro` 为 Research License（零免费商用），`Drama 3` 为 FACL（`<$500k` 营收） |
+| **Fish Audio S2-Pro / Drama 3**（`L10` 分化） | 纯 LLM 双层离散 AR + `44.1 kHz` 流式 DAC | 强多语克隆与戏剧表现力；商业 API 另为闭源 **S3 Pro**（`$15/1M` 字节） | **许可纠偏**：`S2-Pro` 为 Research License（零免费商用），`Drama 3` 为 FACL（`<$500k` 营收） |
 | **VibeVoice-Realtime-0.5B** / **Kyutai Pocket TTS** | 轻量连续流式 AR（`7.5 Hz` / CALM，Pocket 为门控 CC-BY-4.0） | 打破离散量化上限，面向轻量实时流式与纯 CPU 端侧 | Pocket 100M 纯 CPU `6×` 实时、首包约 `200 ms`；完整连续 AR 见第 17 章 |
 
-> **2026-12 商业云端与退市提醒**：商业线截至 `2026-12-25` 由 **Qwen-Audio-3.1-TTS**（AA Voice Arena #1，约 `1365 Elo`）、**Mistral Voxtral Mini TTS 3.1**（`2026-12-21` 发布，39 语 / 43 音色 / 约 `90 ms` 首包，统一 `$13/1M` 字符，AA #4）、**Fish Audio S3 Pro**（`2026-12-02` 发布，AA #5）、**Seed TTS 3.0**、**MiniMax Speech 2.5 / 2.6**（`$60/$100` 每百万字，`<250 ms` 流式）、**Google Gemini 3.8 Flash / Flash-Lite TTS**（2026 年底前 `$9 / $6` 每百万输出音频 token，`2027-01-01` 起翻倍至 `$18 / $12`）与 **ElevenLabs Eleven v4 / v4 Turbo**（`$0.08 / $0.04` 每千字）主导。已于 `2026-11-13` 永久停服的 Hume Octave，以及排定于 `2027-01-06` 退市的 OpenAI `tts-1` / `tts-1-hd` / `gpt-4o-mini-tts`（官方迁移目标为 `gpt-realtime-2.1-mini`）不再列入现役主表，历史归档见 [`ecosystem.html`](../site/ecosystem.html)。
+> **2026-12 商业云端与退市提醒**：商业线截至 `2026-12-25` 由 **Qwen-Audio-3.1-TTS**（AA Voice Arena #1，约 `1365 Elo`）、**Mistral Voxtral Mini TTS 3.1**（`2026-12-21` 发布，39 语 / 43 音色 / 约 `90 ms` 首包，统一 `$13/1M` 字符，AA #4）、**Fish Audio S3 Pro**（`2026-12-02` 发布，AA #5）、**Seed TTS 3.0**、**MiniMax Speech 2.8 Turbo / HD**（`$60/$100` 每百万字，`<250 ms` 流式）、**Google Gemini 3.8 Flash / Flash-Lite TTS**（2026 年底前 `$9 / $6` 每百万输出音频 token，`2027-01-01` 起翻倍至 `$18 / $12`）与 **ElevenLabs Eleven v4 / v4 Turbo**（`$0.08 / $0.04` 每千字）主导。已于 `2026-11-13` 永久停服的 Hume Octave，以及排定于 `2027-01-06` 退市的 OpenAI `tts-1` / `tts-1-hd` / `gpt-4o-mini-tts`（官方迁移目标为 `gpt-realtime-2.1-mini`）不再列入现役主表，历史归档见 [`ecosystem.html`](../site/ecosystem.html)。
 
 <a id="sec-5-1-3"></a>
 
@@ -192,14 +192,14 @@ $$
 > **30 秒代入验算与严格口径区隔（必读）**：工程汇报必须将**官方实测口径**与**教学参数化拆解**彻底分开：
 >
 > - **官方实测锚点 1（Qwen3-TTS-12Hz，`arXiv:2601.15621` 表 2）**：内部 vLLM V0 单并发实测 `0.6B` 首包 **`97 ms = 93 ms`（LM TTFP）+ `4 ms`（因果解码）**，`1.7B` 为 **`101 ms = 97 + 4 ms`**（解码器零前瞻，但每包打包 4 帧 = `320 ms` 语音；音频包时长与首包计算延迟须分开记录，vLLM-Omni H100/H200 优化可达 `64 ms`）。
-> - **官方实测锚点 2（CosyVoice 2，`arXiv:2412.10117`）**：2-token 前瞻实测首包约 **`150 ms`**（3-token 前瞻算法下界为 `160 ms`），对应下方教学四段分解为 `110 ms` 切分与 LM 生成加 `40 ms` 解码与 OLA，不可与 Qwen3-TTS 的 `97 ms` 口径混用。
-> - **教学参数化演练（`E05-04`）**：按式 (5-7) 逐段加法对比，Qwen3-TTS 教学参数 $25 + 48 + 24 + 0 = \mathbf{97.0\ \mathrm{ms}}$、FireRedTTS-2 $50 + 60 + 22 + 8 = \mathbf{140.0\ \mathrm{ms}}$、CosyVoice 2/3 $50 + (5+3)\times 7.5 + 30 + 10 = \mathbf{150.0\ \mathrm{ms}}$，而离线整句 NAR 等满 24 词（$800\ \mathrm{ms}$）加 $260\ \mathrm{ms}$ 积分合计 $\mathbf{1{,}060.0\ \mathrm{ms}}$，流式方案起播快 **`10.93×`**。
+> - **官方实测锚点 2（CosyVoice 2，`arXiv:2412.10117`）**：官方实测口径为 2-token 前瞻约 **`150 ms`**（3-token 前瞻算法下界为 `160 ms`），不可与 Qwen3-TTS 的 `97 ms` 口径混用；下方图示中的 `110 + 40 = 150 ms` 仅为对齐官方 `150 ms` 总值的教学四段示意拆解，并非原论文逐段耗时。
+> - **教学参数化演练（`E05-04`）**：按式 (5-7) 逐段加法对比，Qwen3-TTS 教学参数 $25 + 48 + 24 + 0 = \mathbf{97.0\ \mathrm{ms}}$、FireRedTTS-2 $50 + 60 + 22 + 8 = \mathbf{140.0\ \mathrm{ms}}$、CosyVoice 2/3 教学示意拆解（令 $N_{\mathrm{la}}=3$ 按理想并发步耗时对齐总值）$50 + (5+3)\times 7.5 + 30 + 10 = \mathbf{150.0\ \mathrm{ms}}$，而离线整句 NAR 等满 24 词（$800\ \mathrm{ms}$）加 $260\ \mathrm{ms}$ 积分合计 $\mathbf{1{,}060.0\ \mathrm{ms}}$，流式方案起播快 **`10.93×`**。
 
 > **失效边界**：当模型依赖整句双向注意力（$N_{\mathrm{la}} \to T_y$）时，式 (5-7) 的首包延迟随句长线性膨胀并退化为离线模式；反之若仅靠把首块压成 $N_{\mathrm{chunk}} = 1$ 来刷低首包，但单帧计算耗时超过帧移毫秒数（$t_{\mathrm{LM}} + t_{\mathrm{dec}} > 1000/f_r$），则 $\mathrm{RTF}_{\mathrm{steady}} > 1$，听众会在第一句开口后立刻听到断续卡顿。
 
 ![图 5-SVG 流式 TTS 首包延迟 TTFA 瀑布拆解](../figures/svg/svg_ch05_ttfa_waterfall.svg)
 
-**三问读懂图 5-SVG**：① **图中各类色条分别对应哪几段耗时？** 上栏 `(a)` 与下栏 `(b)` 将式 (5-7) 合并为每行两段计算条——靛紫段表示“文本等待与 LM 首块生成”，琥珀段表示“CFM / 因果声码器解码与 OLA”；随后绿色长条是首包音频播放窗，上方青绿虚框是后台并发续播计算（单块算力耗时短于播放窗即满足 $\mathrm{RTF}_{\mathrm{steady}} < 1$ 平滑续播），下栏底行砖红段标出离线整句等待瓶颈；② **两组流式口径如何对应？** `Qwen3-TTS-12Hz (0.6B)` 官方实测 `97 ms (93 + 4)`，零前瞻直出 4 帧 `320 ms` 首包；`CosyVoice 2` 官方 2-token 前瞻实测约 `150 ms`（图示拆为两段绘制，对应 `E05-04` 教学分解 `110 ms` 切分与 LM 加 `40 ms` 解码与 OLA，首包播 `200 ms`），两者前瞻假设与边界不同；③ **离线全句 NAR 为何慢至 `1,060 ms`？** 底行砖红段占去 `800 ms` 死等整句 24 词吐完，叠加 `260 ms` 声学积分，较流式慢 `7.1×–10.9×`。
+**三问读懂图 5-SVG**：① **图中各类色条分别对应哪几段耗时？** 上栏 `(a)` 与下栏 `(b)` 将式 (5-7) 合并为每行两段计算条——靛紫段表示“文本等待与 LM 首块生成”，琥珀段表示“CFM / 因果声码器解码与 OLA”；随后绿色长条是首包音频播放窗，上方青绿虚框是后台并发续播计算（单块算力耗时短于播放窗即满足 $\mathrm{RTF}_{\mathrm{steady}} < 1$ 平滑续播），下栏底行砖红段标出离线整句等待瓶颈；② **两组流式口径如何对应？** `Qwen3-TTS-12Hz (0.6B)` 官方实测 `97 ms (93 + 4)`，零前瞻直出 4 帧 `320 ms` 首包；`CosyVoice 2` 官方 2-token 前瞻实测总值约 `150 ms`，图中两段 `110 ms + 40 ms`（首包播 `200 ms`）是对齐该总值的教学示意拆解（对应 `E05-04`，非原论文逐段实测），两者前瞻假设与边界不同；③ **离线全句 NAR 为何慢至 `1,060 ms`？** 底行砖红段占去 `800 ms` 死等整句 24 词吐完，叠加 `260 ms` 声学积分，较流式慢 `7.1×–10.9×`。
 
 <a id="sec-5-1-4"></a>
 
@@ -414,17 +414,21 @@ $$
 
 > **失效边界**：Dual-CFG 每步需要三次网络前向评估（无条件、仅文本、文本加音色），比标准 CFG 再多 50% 算力；且训练期须按一定概率独立丢弃 $\mathbf{c}_{\mathrm{spk}}$ 与 $\mathbf{c}_{\mathrm{txt}}$，否则推理期中间项 $\mathbf{v}_\theta(\mathbf{c}_{\mathrm{txt}}, \varnothing)$ 会落入分布外导致音色漂移。
 
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab03_flow_matching_ode.html?embed=1" data-sim-title="Lab 3 / Sim-05 互动实验室：OT-CFM 直线流、Sway 网格与 Dual-CFG 过冲试听">
-  <div class="sim-embed-header">
-    <span class="sim-embed-title">微模拟器：Lab 3 / Sim-05 · OT-CFM 直线流、Sway 调度与 CFG 共振峰过冲</span>
-    <span class="sim-embed-actions">
-      <a class="btn-link" href="../assets/readme/lab/lab03_flow_matching_ode.html">全屏打开</a>
-    </span>
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab03_flow_matching_ode.html?embed=1" data-sim-title="Lab 3 / Sim-05：OT-CFM 直线流、1–2 步蒸馏与 CFG 过冲">
+  <div class="sim-embed-bar">
+    <div class="sim-embed-info">
+      Lab 3 / Sim-05：OT-CFM 直线流、1–2 步蒸馏与 CFG 过冲
+      <span class="sim-embed-sub">按需加载 · 切换五种预设，调 NFE 与 w_cfg 滑块并试听双反例</span>
+    </div>
+    <div class="sim-embed-actions">
+      <button type="button" class="sim-activate-btn" aria-expanded="false">点击展开交互微模拟器</button>
+      <a class="btn-link" href="../assets/readme/lab/lab03_flow_matching_ode.html" target="_blank" rel="noopener">新窗口打开</a>
+    </div>
   </div>
-  <div class="sim-embed-body"></div>
+  <div class="sim-embed-stage"></div>
 </div>
 
-> **Lab 3 / Sim-05 联动观察点**（离线直达：[Lab 3 / Sim-05 交互实验室](../assets/readme/lab/lab03_flow_matching_ode.html)）：① 在 `N = 8` 步下把 `s` 从 `0` 拖到 `-1.0`，观察起点附近时间刻度自动加密如何拉紧早期分叉弯道；② 在等 `NFE = 32` 下切换 `16 步 Euler` 与 `8 步 Midpoint`，肉眼对照两者与参考轨迹的贴合差距；③ 拖动 $w_{\mathrm{cfg}}$ 跨过 `3.5` 直至 `8.0` 并开启试听，直接听辨频谱冲破 `0 dBFS` 带来的金属削波失真。
+> **Lab 3 / Sim-05 观察点**（[离线直达](../assets/readme/lab/lab03_flow_matching_ode.html)）：① 在 `NFE = 2/4/8` 切换 `OT-CFM 直线流` 与 `弯曲扩散 (VP-SDE)`（或勾反例 B）看直曲漂移；② 点 `2 步 MeanFlow`、`LongCat-AudioDiT2`、`MeanFlowSE (1-NFE)` 对照 `2/1 pass` 蒸馏；③ 拖 $w_{\mathrm{cfg}}$ 至 `8.0`（或勾反例 A）试听共振峰过冲削波（Sway 与 Midpoint 见 `E05-06 / E05-07`）。
 
 此外，离散非自回归路线 **MaskGCT**（`arXiv:2409.00750`）省去显式音素时长对齐，把合成拆成 `T2S`（文本到粗语义码）与 `S2A`（语义码到多级声学码）两阶段，按余弦掩码率 $\gamma(r/R) = \cos(\frac{\pi r}{2R})$ 分轮解蔽离散 token：
 
@@ -445,15 +449,15 @@ $$
 
 ![图32 CFG 引导强度从 1 到 8 的共振峰对数谱包络放大、高频纹波与失真–对齐权衡曲线](../figures/fig32_ch06_cfg_formant_overshoot.png)
 
-**三问读懂图 32**：① **左栏 `(a)` 哪条线代表失真警戒？** 横向 `0 dBFS` 虚线代表声码器满刻度上限，$w_{\mathrm{cfg}} = 2.0$ 峰谷分明且安全位于线下方，而 $w_{\mathrm{cfg}} = 5.0 / 8.0$ 冲破上限并伴随 `3–8 kHz` 高频纹波剧增；② **右栏 `(b)` 甜点区间在哪？** 频谱代理的对齐度呈倒 U 形而畸变在 $w_{\mathrm{cfg}} > 2$ 后陡升，均衡区落在 `1.5–2.5`；③ **读图与听音频有何区别？** 下方三段合成音频叠加了带宽、谐波与过驱动变化，用作过冲失真机理示意而非单一公式回放。
+**三问读懂图 32**：① **左栏 `(a)` 哪条线代表失真警戒？** 横向 `0 dBFS` 虚线代表声码器满刻度上限，$w_{\mathrm{cfg}} = 2.0$ 峰谷分明且安全位于线下方，而 $w_{\mathrm{cfg}} = 5.0 / 8.0$ 冲破上限并伴随 `3–8 kHz` 高频纹波剧增；② **右栏 `(b)` 甜点区间在哪？** 频谱代理的对齐度呈倒 U 形而畸变在 $w_{\mathrm{cfg}} > 2$ 后陡升，均衡区落在 `1.5–2.5`；③ **读图与听音频有何区别？** 下方三段真实人声调制音频叠加了频谱倾斜与过驱动限幅变化，用作过冲失真机理示意而非单一公式回放。
 
-> **音量安全提醒（Group B：CFG 过冲试听，严格共享导出增益 `0.9565`）**：播放第三段 `w8` 前请调低设备音量。三段 `16 kHz` 单声道 WAV 由 [`generate_ch06_audio.py`](../codes/chapters/ch06/examples/generate_ch06_audio.py) 合成 `/a/ → /i/ → /e/ → /o/` 四元音，同组共享单一增益以如实暴露 `+7.3 dB` 响度飙升与削波；同时对照两段 LibriVox 真人朗读（Public Domain Mark 1.0，[rv_002_50.wav](../assets/audio/real_voice/rv_002_50.wav)、[rv_002_80.wav](../assets/audio/real_voice/rv_002_80.wav)）感受自然气息与柔和共振峰滑动：
+> **音量安全提醒（Group B：CFG 过冲试听，严格共享导出增益 `0.9565`）**：播放第三段 `w8` 前请调低设备音量。三段 `16 kHz` 单声道 WAV 由 [`generate_ch06_audio.py`](../codes/chapters/ch06/examples/generate_ch06_audio.py) 基于真实英语女声母源（`en_female_clean.wav`）施加物理 CFG 频谱调制与过驱动限幅，同组共享单一增益以如实暴露相对 `w3` 高达 `+12.42 dB` 的响度飙升与削波；同时对照两段 LibriVox 真人朗读（Public Domain Mark 1.0，[rv_002_50.wav](../assets/audio/real_voice/rv_002_50.wav)、[rv_002_80.wav](../assets/audio/real_voice/rv_002_80.wav)）感受自然气息与柔和共振峰滑动：
 
-| 试听文件（2.40 s，合成机理示意） | $w_{\mathrm{cfg}}$ | RMS / Peak（dBFS） | 削波 / 高频占比（≥ 2.4 kHz） | 听辨焦点 |
+| 试听文件（2.40 s，真实女声母源调制） | $w_{\mathrm{cfg}}$ | RMS / Peak（dBFS） | 削波 / 高频占比（≥ 2.4 kHz） | 听辨焦点 |
 |---|---|---|---|---|
-| [ch06_cfg_w1_under.wav](../codes/chapters/ch06/audio/ch06_cfg_w1_under.wav) | $1.0$ | `-13.81` / `-3.17` | `0.00%` / `5.46%` | 四元音边界偏糊发闷，缺少高频明亮度 |
-| [ch06_cfg_w3_balanced.wav](../codes/chapters/ch06/audio/ch06_cfg_w3_balanced.wav) | $3.0$ | `-13.11` / `-2.52` | `0.00%` / `10.13%` | 清晰自然、零削波，作前后对比基准 |
-| [ch06_cfg_w8_overshoot.wav](../codes/chapters/ch06/audio/ch06_cfg_w8_overshoot.wav) | $8.0$ | **`-5.84`** / `-1.11` | **`14.36%`** / **`28.85%`** | 响度猛增 `+7.3 dB`，全段伴随刺耳奇次谐波金属嘶声（含 `2.35×` 过驱动限幅） |
+| [ch06_cfg_w1_under.wav](../codes/chapters/ch06/audio/ch06_cfg_w1_under.wav) | $1.0$ | `-20.10` / `-3.74` | `0.00%` / `0.25%` | 上共振峰低通滚降明显、声音偏闷发糊 |
+| [ch06_cfg_w3_balanced.wav](../codes/chapters/ch06/audio/ch06_cfg_w3_balanced.wav) | $3.0$ | `-18.02` / `-1.90` | `0.00%` / `3.72%` | 清晰自然、零削波，作前后对比基准 |
+| [ch06_cfg_w8_overshoot.wav](../codes/chapters/ch06/audio/ch06_cfg_w8_overshoot.wav) | $8.0$ | **`-5.60`** / `-1.11` | **`14.36%`** / **`17.14%`** | 相对 `w3` 响度猛增 `+12.42 dB`，高频振铃与 `2.35×` 过驱动硬削波刺耳 |
 
 ![图33 Seed-TTS-Eval 零样本语音克隆可懂度与说话人相似度前沿帕累托图](../figures/fig33_ch06_seed_tts_frontier.png)
 
@@ -565,13 +569,13 @@ $$
 
 普通零样本克隆把音色、情绪和语速混在一段参考音里，换用惊喜参考音时往往连陌生嗓音一并串进来。**NaturalSpeech 3**（`arXiv:2403.03100`）的 **FACodec** 借音素/$f_0$/说话人瓶颈与梯度反转层把内容、韵律、音色挤进近似正交的独立抽屉；**Vevo / Vevo2**（`2502.07243`、`2508.16332`，Emilia NC 权重）则以自监督码本瓶颈免标注解耦风格与音色。实验 `E05-14` 验证，经正交因子分解后跨属性线性可预测解释方差 $R^2$ 由强耦合基线的 `75.90%` 骤降至 **`3.81%`**（泄漏削减 `94.98%`）。
 
-> **试听指南（Group A：副语言情感对比，合成机理示意，严格共享导出增益 `0.8712`）**：播放前请调低音量。三段 `16 kHz` WAV 保持完全相同的 `/a/ → /i/ → /e/ → /o/` 内容骨架，仅改变基频 $f_0$、语速与低通气声，以直观听辨解耦韵律抽屉对唤醒度的直接调控：
+> **试听指南（Group A：副语言情感对比，真实英语语音母源，严格共享导出增益 `0.8854`）**：播放前请调低音量。三段 `16 kHz` WAV 分别取材自三段不同说话人的真实英语实录（`en_female_clean.wav` / `en_expressive_fast.wav` / `en_calm_slow.wav`），通过语速、响度与频谱亮度差异直观对比高/中/低唤醒度（其中 `happy` 段因说话人本底音域不同基频低于中性女声，主要以 `1.25×` 快语速、更亮频谱质心 `784.0 Hz` 与 `+1.01 dB` 响度体现高唤醒）：
 
-| 试听文件（16 kHz） | 时长 / 语速 | 基频 $f_0$ | RMS / Peak（dBFS） | 听辨焦点 |
+| 试听文件（16 kHz） | 时长 / 语速 | 实测基频 $f_0$ | RMS / Peak（dBFS） | 听辨焦点 |
 |---|---|---|---|---|
-| [ch06_prosody_neutral.wav](../codes/chapters/ch06/audio/ch06_prosody_neutral.wav) | `2.40 s` / `1.00×` | `148 Hz` | `-13.87` / `-3.57` | 平稳推进，句末自然微降（频谱质心 `1,744 Hz`） |
-| [ch06_prosody_happy_high_f0.wav](../codes/chapters/ch06/audio/ch06_prosody_happy_high_f0.wav) | `1.92 s` / `1.25×` | `228 Hz` | `-11.39` / `-1.41` | 提速 `25%`、响度抬高 `+2.5 dB`，中段宽幅升调明亮 |
-| [ch06_prosody_sad_slow.wav](../codes/chapters/ch06/audio/ch06_prosody_sad_slow.wav) | `3.20 s` / `0.75×` | `108 Hz` | `-17.50` / `-5.47` | 拉长至 `3.2 s`、响度回落 `-3.6 dB`，尾音带柔和气声 |
+| [ch06_prosody_neutral.wav](../codes/chapters/ch06/audio/ch06_prosody_neutral.wav) | `2.40 s` / `1.00×` | `200.0 Hz` | `-18.78` / `-2.62` | 真实中性英语女声（`en_female_clean.wav`），平稳推进（实测谱质心 `620.8 Hz`） |
+| [ch06_prosody_happy_high_f0.wav](../codes/chapters/ch06/audio/ch06_prosody_happy_high_f0.wav) | `1.92 s` / `1.25×` | `158.4 Hz` | `-17.77` / `-1.41` | 真实高表现力英语语音（`en_expressive_fast.wav`），提速 `25%`、响度 `+1.01 dB`、高频更亮（谱质心 `784.0 Hz`） |
+| [ch06_prosody_sad_slow.wav](../codes/chapters/ch06/audio/ch06_prosody_sad_slow.wav) | `3.20 s` / `0.75×` | `92.5 Hz` | `-22.88` / `-5.39` | 真实舒缓低沉英语语音（`en_calm_slow.wav`），拉长至 `3.20 s`、响度 `-4.10 dB`、音色暗沉（谱质心 `408.0 Hz`） |
 
 <a id="sec-5-4-2"></a>
 
@@ -640,9 +644,11 @@ $$
 \end{aligned} \tag{5-24}
 $$
 
-在 `E05-17` 的 6 帧 `/k/ /ae/ /t/` 算例上（见下图 **图 34**），当 `/k/` 拖长 1 帧使 `/ae/` 右移至 `[3, 4]` 时，沿用旧窗 `[2, 4)` 的经典 $\mathrm{GOP}_{\mathrm{FA}}$ 暴跌至 **`-1.5102`** 触发误报，而无切分 $\mathrm{GOP}_{\mathrm{SF}}$ 稳守 **`-0.00994`**（干净态 `-0.01029`，真错音 `/e/` 骤跌至 `-4.7633`）；注意短录音若出现相邻同音替换不可达，须同步报告可达竞争数并按需并入删除路径（`include_deletion=True`）。在可解释诊断方向，`TextPA`（`2509.14187`）将声学统计转译为结构化文本交由 LLM 给出纠音建议；歌唱评估涵盖 `VocalCritic`（`2512.02523`）、`Sing-MD / VocalVerse`（`2512.06999`）与 30 年综述（`2601.12153`），实际产品仍应与基频 DSP 或 `GOP-SF` 证据耦合。
+在 `E05-17` 的 6 帧 `/k/ /ae/ /t/` 算例上（见下图 **图 34**），当 `/k/` 拖长 1 帧使 `/ae/` 右移至左闭右开区间 `[3, 5)` 时，沿用旧窗 `[2, 4)` 的经典 $\mathrm{GOP}_{\mathrm{FA}}$ 暴跌至 **`-1.5102`** 触发误报，而无切分 $\mathrm{GOP}_{\mathrm{SF}}$ 稳守 **`-0.00994`**（干净态 `-0.01029`，真错音 `/e/` 骤跌至 `-4.7633`）；注意短录音若出现相邻同音替换不可达，须同步报告可达竞争数并按需并入删除路径（`include_deletion=True`）。在可解释诊断方向，`TextPA`（`2509.14187`）将声学统计转译为结构化文本交由 LLM 给出纠音建议；歌唱评估涵盖 `VocalCritic`（`2512.02523`）、`Sing-MD / VocalVerse`（`2512.06999`）与 30 年综述（`2601.12153`），实际产品仍应与基频 DSP 或 `GOP-SF` 证据耦合。
 
-![图 34：强制对齐 GOP-FA 与无切分 GOP-SF 在切分漂移下的对比](../figures/fig34_ch06_capt_gop_scoring.png)
+![图34 强制对齐 GOP-FA 与无切分 GOP-SF 在切分漂移下的对比](../figures/fig34_ch06_capt_gop_scoring.png)
+
+**两步读懂图 34**：① 观察横向帧轴上的先验旧窗 `[2, 4)` 与实际漂移区间 `[3, 5)`，强制对齐 `GOP-FA` 因错框吃入 `/k/` 帧而骤降至 `-1.5102` 误判正确发音；② 全路径求和的无切分 `GOP-SF` 自动边缘化一切合法对齐路径，漂移态仍稳守 `-0.00994`，仅在真正错读为 `/e/` 时才给出 `-4.7633` 强惩罚。
 
 </details>
 
