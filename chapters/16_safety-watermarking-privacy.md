@@ -609,6 +609,8 @@ $$\mathcal{G}_{\mathrm{ship}} = G_{\mathrm{ban}} \wedge G_{\mathrm{prov}} \wedge
 
 ## 16.6 失效边界总表、试听音频索引与 14 道零 GPU 练习（E16-01 ～ E16-14）
 
+<a name="sec-16-6-1"></a>
+
 ### 16.6.1 全章核心机制失效边界与 8 段试听音频总账
 
 | 机制模块 | 一句话可证伪失效边界 | 工程补救手段 |
@@ -636,7 +638,7 @@ $$\mathcal{G}_{\mathrm{ship}} = G_{\mathrm{ban}} \wedge G_{\mathrm{prov}} \wedge
 
 </details>
 
-<a name="sec-16-6-3"></a>
+<a name="sec-16-6-2"></a>
 
 ### 16.6.2 14 道零 GPU 练习（正文 4 道核心题 + 10 道拓展题）
 

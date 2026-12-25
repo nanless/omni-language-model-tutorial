@@ -53,6 +53,7 @@ SEED = 202610
 
 INPUTS = generator_inputs(__file__)
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
+REAL_VOICE_DIR = Path(__file__).resolve().parents[4] / "assets" / "audio" / "real_voice" / "downloaded"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_WAVS = (
     "ch12_clean_16k_wideband.wav",
@@ -65,61 +66,87 @@ EXPECTED_WAVS = (
 EXPECTED_MEMBERS = (*EXPECTED_WAVS, MANIFEST_NAME)
 
 
-def _synthesize_wideband_speech_with_fricatives(
-    n_samples: int,
-    sample_rate: int,
-    *,
-    f0_base: float,
-    formant_scale: float,
-    syllables: list[tuple[float, float, list[tuple[float, float]], bool]],
-    seed_offset: int,
+def _load_real_wav(name: str) -> np.ndarray:
+    """Load a mono 16 kHz 16-bit PCM WAV from assets/audio/real_voice/downloaded/."""
+    path = REAL_VOICE_DIR / name
+    with wave.open(str(path), "rb") as wf:
+        if wf.getnchannels() != 1 or wf.getsampwidth() != 2 or wf.getframerate() != SAMPLE_RATE:
+            raise ValueError(f"Unexpected real WAV format for {name}")
+        raw = wf.readframes(wf.getnframes())
+    return np.frombuffer(raw, dtype="<i2").astype(np.float64) / 32768.0
+
+
+def _taper_segment(sig: np.ndarray, fade_samples: int = 140) -> np.ndarray:
+    out = sig.copy()
+    f = min(fade_samples, out.size // 4)
+    if f > 1:
+        ramp = 0.5 - 0.5 * np.cos(math.pi * np.arange(f, dtype=np.float64) / f)
+        out[:f] *= ramp
+        out[-f:] *= ramp[::-1]
+    return out
+
+
+def _apply_presence_high_shelf(
+    signal: np.ndarray,
+    sample_rate: int = SAMPLE_RATE,
+    cutoff_hz: float = 4100.0,
+    gain_linear: float = 2.0,
 ) -> np.ndarray:
-    """Synthesize deterministic 16 kHz wideband speech including 4.4-6.8 kHz voiceless fricatives."""
-    t = np.arange(n_samples, dtype=np.float64) / sample_rate
-    rng = np.random.default_rng(SEED + seed_offset)
-    f0 = (
-        f0_base
-        + 0.13 * f0_base * np.sin(2.0 * np.pi * 1.2 * t + 0.4 * seed_offset)
-        + 0.04 * f0_base * np.cos(2.0 * np.pi * 2.5 * t)
-    )
-    phase = 2.0 * np.pi * np.cumsum(f0) / sample_rate
-    sig = np.zeros(n_samples, dtype=np.float64)
-    max_harm = min(26, int((sample_rate * 0.45) / max(f0_base, 80.0)))
+    """Gentle studio high-shelf EQ accentuating natural >4 kHz Mandarin sibilants/fricatives."""
+    spec = np.fft.rfft(signal)
+    freqs = np.fft.rfftfreq(signal.size, d=1.0 / sample_rate)
+    shelf = 1.0 / (1.0 + np.exp(-(freqs - cutoff_hz) / 250.0))
+    return np.fft.irfft(spec * (1.0 + (gain_linear - 1.0) * shelf), n=signal.size)
 
-    for start_s, end_s, formants, has_fricative in syllables:
-        s0 = max(0, int(round(start_s * sample_rate)))
-        s1 = min(n_samples, int(round(end_s * sample_rate)))
-        if s1 <= s0:
-            continue
-        seg_len = s1 - s0
-        u = np.linspace(0.0, 1.0, seg_len, dtype=np.float64)
-        env = np.sin(np.pi * u) ** 0.85
-        f0_seg = f0[s0:s1]
-        ph_seg = phase[s0:s1]
 
-        seg_sig = np.zeros(seg_len, dtype=np.float64)
-        for h in range(1, max_harm + 1):
-            fh = h * f0_seg
-            spec_env = np.zeros(seg_len, dtype=np.float64)
-            for fc, bw in formants:
-                spec_env += 1.0 / (1.0 + ((fh - fc * formant_scale) / (bw * formant_scale)) ** 2)
-            seg_sig += (spec_env / (h ** 0.75)) * np.sin(h * ph_seg)
+def _build_real_wideband_speech(
+    n_samples: int = N_SAMPLES,
+    sample_rate: int = SAMPLE_RATE,
+) -> np.ndarray:
+    """Build 16 kHz wideband real Mandarin female reference speech with crisp natural fricatives.
 
-        seg_sig *= env
+    Places two natural contiguous clauses ([0.08, 0.50] s and [0.56, 2.48] s) around a clean
+    60 ms breath pause and 80 ms leading/trailing margins.
+    """
+    zf = _apply_presence_high_shelf(_load_real_wav("zh_female_clean.wav"), sample_rate, 4100.0, 2.0)
+    out = np.zeros(n_samples, dtype=np.float64)
+    len1 = int(round(0.42 * sample_rate))  # 6720 samples = [0.08, 0.50] s
+    len2 = int(round(1.92 * sample_rate))  # 30720 samples = [0.56, 2.48] s
+    i1 = int(round(0.80 * sample_rate))
+    i2 = int(round(0.84 * sample_rate))
+    d1 = int(round(0.08 * sample_rate))
+    d2 = int(round(0.56 * sample_rate))
+    out[d1 : d1 + len1] = _taper_segment(zf[i1 : i1 + len1], fade_samples=140)
+    out[d2 : d2 + len2] = _taper_segment(zf[i2 : i2 + len2], fade_samples=140)
+    peak = float(np.max(np.abs(out))) + 1e-12
+    return 0.72 * (out / peak)
 
-        # Inject realistic voiceless sibilant fricative (/s/, /f/) in 4.4-6.8 kHz at syllable onset
-        if has_fricative:
-            fric_n = min(int(0.095 * sample_rate), seg_len)
-            white = rng.standard_normal(fric_n)
-            fric_band = apply_fft_bandpass(white, sample_rate, 4400.0, 6800.0, transition_hz=250.0)
-            fric_band /= (float(np.sqrt(np.mean(fric_band ** 2))) + 1e-12)
-            fric_env = np.sin(np.pi * np.linspace(0.0, 1.0, fric_n, dtype=np.float64)) ** 1.1
-            seg_sig[:fric_n] += 0.42 * fric_band * fric_env
 
-        sig[s0:s1] += seg_sig
-
-    peak = float(np.max(np.abs(sig))) + 1e-12
-    return 0.72 * (sig / peak)
+def _build_real_dialogue_segment(
+    wav_name: str,
+    src_start_s: float,
+    dst_start_s: float,
+    dur_s: float,
+    target_rms: float,
+    *,
+    n_samples: int = N_SAMPLES,
+    sample_rate: int = SAMPLE_RATE,
+) -> np.ndarray:
+    """Place an RMS-controlled real speech excerpt on the timeline for AEC echo bleed."""
+    src = _load_real_wav(wav_name)
+    out = np.zeros(n_samples, dtype=np.float64)
+    s0 = int(round(src_start_s * sample_rate))
+    length = int(round(dur_s * sample_rate))
+    seg = src[s0 : s0 + length].copy()
+    seg -= float(np.mean(seg))
+    rms = float(np.sqrt(np.mean(seg ** 2))) + 1e-12
+    seg *= target_rms / rms
+    seg = 0.80 * np.tanh(seg / 0.80)
+    seg = _taper_segment(seg, fade_samples=200)
+    d0 = int(round(dst_start_s * sample_rate))
+    d1 = min(n_samples, d0 + seg.size)
+    out[d0:d1] = seg[: d1 - d0]
+    return out
 
 
 def _simulate_cvsd_slope_codec(signal_8k_band: np.ndarray, sample_rate: int, seed: int) -> np.ndarray:
@@ -178,28 +205,9 @@ def _signal_stats(sig: np.ndarray) -> tuple[float, float]:
 
 
 def _transport_demo_signals():
-    """Construct the six sources and their shared gain without writing audio."""
-    v_a = [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)]
-    v_i = [(270.0, 70.0), (2290.0, 120.0), (3010.0, 190.0)]
-    v_e = [(530.0, 80.0), (1840.0, 115.0), (2480.0, 180.0)]
-    v_u = [(300.0, 75.0), (870.0, 100.0), (2240.0, 160.0)]
-    v_o = [(570.0, 85.0), (840.0, 105.0), (2410.0, 175.0)]
-
-    # 1. Clean 16 kHz wideband speech with distinct 4.4-6.8 kHz fricative bursts
-    clean_wb = _synthesize_wideband_speech_with_fricatives(
-        N_SAMPLES,
-        SAMPLE_RATE,
-        f0_base=132.0,
-        formant_scale=1.0,
-        syllables=[
-            (0.08, 0.50, v_i, True),
-            (0.56, 0.98, v_a, True),
-            (1.06, 1.48, v_e, True),
-            (1.56, 1.98, v_o, True),
-            (2.06, 2.48, v_u, True),
-        ],
-        seed_offset=1,
-    )
+    """Construct the six real-voice transport tracks and their shared gain without writing audio."""
+    # 1. Clean 16 kHz wideband real Mandarin female speech with natural >4 kHz fricatives
+    clean_wb = _build_real_wideband_speech(N_SAMPLES, SAMPLE_RATE)
 
     # 2 & 3. Exact same 5% bursty 20 ms frame packet loss: zero-fill vs causal linear PLC
     loss_zero = simulate_packet_loss_plc(
@@ -222,46 +230,24 @@ def _transport_demo_signals():
 
     # 4. Bluetooth HFP 1.5 CVSD narrowband (8 kHz, 300-3400 Hz + slope noise)
     hfp_band = apply_fft_bandpass(clean_wb, SAMPLE_RATE, 300.0, 3400.0, transition_hz=120.0)
-    hfp_cvsd = _simulate_cvsd_slope_codec(hfp_band, SAMPLE_RATE, seed=SEED + 4)
+    hfp_cvsd = fade_edges(_simulate_cvsd_slope_codec(hfp_band, SAMPLE_RATE, seed=SEED + 4), SAMPLE_RATE)
 
     # 5. PSTN G.711 narrowband (300-3400 Hz cutoff + exact ITU-T 8-bit mu-law)
-    pstn_mulaw = _simulate_pstn_g711_mulaw(clean_wb, SAMPLE_RATE)
+    pstn_mulaw = fade_edges(_simulate_pstn_g711_mulaw(clean_wb, SAMPLE_RATE), SAMPLE_RATE)
 
     # 6. Chromium Bug 687574 unreferenced AEC echo bleed:
-    # Far-end agent TTS [0.10-1.90s] (higher pitch f0=225 Hz) leaks into mic before user barge-in [1.55-2.42s]
-    far_end_agent = _synthesize_wideband_speech_with_fricatives(
-        N_SAMPLES,
-        SAMPLE_RATE,
-        f0_base=225.0,
-        formant_scale=1.20,
-        syllables=[
-            (0.10, 0.54, v_e, False),
-            (0.60, 1.04, v_a, False),
-            (1.10, 1.52, v_i, False),
-            (1.56, 1.92, v_o, False),
-        ],
-        seed_offset=6,
-    )
-    near_end_user = _synthesize_wideband_speech_with_fricatives(
-        N_SAMPLES,
-        SAMPLE_RATE,
-        f0_base=132.0,
-        formant_scale=1.0,
-        syllables=[
-            (1.56, 1.98, v_a, True),
-            (2.04, 2.46, v_e, True),
-        ],
-        seed_offset=7,
-    )
+    # Far-end real female agent TTS [0.10-1.92s] leaks into mic before real male user barge-in [1.56-2.46s]
+    far_end_agent = _build_real_dialogue_segment("zh_female_clean.wav", 0.12, 0.10, 1.82, 0.30)
+    near_end_user = _build_real_dialogue_segment("zh_male_clean.wav", 0.20, 1.56, 0.90, 0.26)
     aec_bleed_res = simulate_aec_echo_bleed(
         near_end_user,
         far_end_agent,
         sample_rate=SAMPLE_RATE,
         rir_delay_ms=24.0,
-        echo_gain=0.42,
+        echo_gain=0.52,
         aec_erle_db=0.0,
     )
-    aec_bleed = aec_bleed_res["mic_capture"]
+    aec_bleed = fade_edges(aec_bleed_res["mic_capture"], SAMPLE_RATE)
 
     # Single shared explicit export gain across ALL 6 demos (strictly no per-file peak normalization)
     raw_signals = {
@@ -598,27 +584,8 @@ def generate_custom_plc_audio(
     burst_prob: float,
     output_dir: Path,
 ) -> dict:
-    """Synthesize deterministic custom packet-loss & PLC comparison bundle."""
-    v_a = [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)]
-    v_i = [(270.0, 70.0), (2290.0, 120.0), (3010.0, 190.0)]
-    v_e = [(530.0, 80.0), (1840.0, 115.0), (2480.0, 180.0)]
-    v_u = [(300.0, 75.0), (870.0, 100.0), (2240.0, 160.0)]
-    v_o = [(570.0, 85.0), (840.0, 105.0), (2410.0, 175.0)]
-
-    clean_wb = _synthesize_wideband_speech_with_fricatives(
-        N_SAMPLES,
-        SAMPLE_RATE,
-        f0_base=132.0,
-        formant_scale=1.0,
-        syllables=[
-            (0.08, 0.50, v_i, True),
-            (0.56, 0.98, v_a, True),
-            (1.06, 1.48, v_e, True),
-            (1.56, 1.98, v_o, True),
-            (2.06, 2.48, v_u, True),
-        ],
-        seed_offset=1,
-    )
+    """Synthesize deterministic custom packet-loss & PLC comparison bundle from real speech."""
+    clean_wb = _build_real_wideband_speech(N_SAMPLES, SAMPLE_RATE)
     loss_zero = simulate_packet_loss_plc(
         clean_wb,
         sample_rate=SAMPLE_RATE,

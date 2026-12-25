@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/15_evaluation-benchmarks-selection.md)
 
-> **前置门槛与双轨阅读指引**：本章属于 **关卡 1A + 2b（Gate 1A+2b）**，默认读者已了解第 0 章的基础概率、线性代数与信息论概念，并熟悉第 1～14 章（含[第 11 章](11_data-engineering-and-multimodal-pretraining.md)数据工程）的核心流程。本章聚焦评测方法论与工程选型验收：识破失真榜单、手算核心客观与统计指标、穿透四层开源许可、用硬约束帕累托前沿拍板选型。全书 88 项语料/基准全谱、完整 SOTA 细表与 29 条四层许可台账统一归档于课程站 [**全景生态看板（ecosystem.html）**](../site/ecosystem.html)、Layer-2 参考手册 [**`HB-06`**](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 与快照 [`2026-12.json`](../reports/snapshots/2026-12.json)。正文采用双轨编排：**§15.1～§15.6** 为工程必修主干，首遍可跳过标有 `[★★ 进阶选读]` 的 **§15.7**。全部 16 道零 GPU 验证代码位于 [`chapter14_experiments.py`](../codes/chapters/ch14/chapter14_experiments.py)。
+> **前置门槛与双轨阅读指引**：本章属于 **关卡 1A + 2b（Gate 1A+2b）**，默认读者已了解第 0 章的基础概率、线性代数与信息论概念，并熟悉第 1～14 章（含[第 11 章](11_data-engineering-and-multimodal-pretraining.md)数据工程）的核心流程。本章聚焦评测方法论与工程选型验收：识破失真榜单、手算核心客观与统计指标、穿透四层开源许可、用硬约束帕累托前沿拍板选型。全书 88 项语料/基准全谱、完整 SOTA 细表与 29 条四层许可台账（`L01–L29`，核心 `L01–L25` 详表同步收于 Layer-2 参考手册 [**`HB-06`**](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）统一归档于课程站 [**全景生态看板（ecosystem.html）**](../site/ecosystem.html) 与快照 [`2026-12.json`](../reports/snapshots/2026-12.json)。正文采用双轨编排：**§15.1～§15.6** 为工程必修主干，首遍可跳过标有 `[★★ 进阶选读]` 的 **§15.7**。全部 16 道零 GPU 验证代码位于 [`chapter14_experiments.py`](../codes/chapters/ch14/chapter14_experiments.py)。
 
 > **实战手册与互动实验联动**：配合 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 核验基准勘误与许可限制，在 [Sim-12](../assets/readme/lab/sim12_wer_cer_mer_diff.html) 亲手拨动 6 枚文本归一化开关观察 WER/CER/MER 跳变，在 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 与 [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html) 联动核对全双工时延瀑布与单卡并发帕累托权衡。
 
@@ -303,9 +303,6 @@ HF Open ASR Leaderboard 存在三套不可混排的套件版本：**经典 8 集
 
 **四步读懂这张表**：① 先看跨版基线：`Whisper-large-v3` 从 8 集 `7.44%` 变为 9 集 `8.24%`（差 `+0.80 pp`），切分与噪声共同变动，跨列不能直接相减；② 盯紧 `N/A`：缺同口径测值的模型只能在有共同读数的列内对比（如 9 集内比 Cohere、Qwen3 与 Whisper）；③ 核对硬件与批量：A100 8 集下 `Canary-Qwen-2.5B`（`5.63%`, `418.28×`）与 `Parakeet v2`（`6.05%`, `3,386.02×`）构成 6 款模型的经典前沿；④ 中文转写须另看独立同口径集：`Qwen3-ASR` 表 3（AISHELL-2 `2.71%`、SpeechIO `2.88%`）与中文 4 集标杆 **`FireRedASR2S`**（均 CER `2.89%`，`2603.10420`）。商业现役云端转写 API 以 OpenAI `gpt-transcribe`、`gemini-transcribe-1 / live-1`、`Voxtral Transcribe 3.1` 与 ElevenLabs `Scribe v3` 为代表，已排期退市的旧接口另见快照历史归档。
 
-<a name="sec-15-4-2"></a>
-<a name="sec-15-4-3"></a>
-
 ### 15.4.2–15.4.3 语音生成支柱切片：零样本 TTS（矩阵 2）与神经编解码器（矩阵 3）
 
 洁净英/中朗读在 `Seed-TTS-Eval` 上已低于真人真值（EN `2.14%` / ZH `1.26%`），现代验收须绑定 `CV3-Eval`（多语与方言）、`EmergentTTS-Eval`、`InstructTTSEval`、`TTSDS2` 与独立真人盲听榜 **`Artificial Analysis Voice Arena 2026-12`**。截至 `2026-12-25`，该盲测榜商业前列为 `Qwen-Audio-3.1-TTS`（约 `1365 Elo`，#1）、`Mistral Voxtral Mini TTS 3.1`（#4）与 `Fish Audio S3 Pro`（#5）；其 Elo 独立拟合，不可与 `TTS-Arena-V2` 或 `Seed-TTS-Eval` 混排。
@@ -322,9 +319,6 @@ HF Open ASR Leaderboard 存在三套不可混排的套件版本：**经典 8 集
 
 > **2026-12 许可与生命周期边界**：`Fish Audio S2-Pro` 采用 **Fish Audio Research License（零免费商用额度）**，与采用 FACL（合并年营收 `< 500k USD`、禁托管服务）的 `Drama 3` 严格区分；`XY-Tokenizer` 虽缺 GitHub 根目录 `LICENSE` 文件，但官方 README 与 HF 模型卡明确声明 **Apache-2.0**；Hume `Octave TTS` 已停服，`tts-1 / gpt-4o-mini-tts` 已排期退市，选型应直接采用上表现役方案。
 
-<a name="sec-15-4-4"></a>
-<a name="sec-15-4-5"></a>
-
 ### 15.4.4–15.4.5 音频理解、全双工与智能体支柱切片（矩阵 4 与矩阵 5）
 
 现代音频理解与实时对话评测已不再局限于单一短句问答：复核 `MMAU` 须同步记录评分器版本、覆盖率与已评正确率（缺键跳过与空串计分母差异见 [`HB-06 §1B.1`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）；**`URO-Bench`**（`arXiv:2502.17810`，发表于 **EMNLP 2025 Findings**，非 ACL）须分轨报告 Basic 与 Pro（各 20 套集）。
@@ -340,9 +334,6 @@ HF Open ASR Leaderboard 存在三套不可混排的套件版本：**经典 8 集
 | **Qwen3-Omni-30B-A3B**（开源） | Inst `77.5` / Think **`66.4`** / **`88.8`** | 另有 `Fun-Audio-Chat` MMAU `77.9` | Apache-2.0 开源双锚点（`Qwen2.5-3B` 为 NC） |
 | **GPT-Realtime / gemini-4-live** | — | FDB-v3 `0.600` (`6.89 s`, 误打断 `13.5%`) / $\tau$-Voice v2 `79.6%` | `gemini-4-live` 首包 `0.39 s`；另有现役 `gpt-live-1.2` |
 | **Ava Zero / 级联基线** | — | $\tau^3$-Voice **`91.0%`**（v1.1）vs LiveKit 级联 `31.2%`（v1.0） | FDB-v3 `Whisper+GPT-4o+TTS` 仅 `0.450`（误打断 `33.0%`） |
-
-<a name="sec-15-4-6"></a>
-<a name="sec-15-4-7"></a>
 
 ### 15.4.6–15.4.7 三模态音视频、音效音乐与跨任务帕累托全景（矩阵 6 与矩阵 7）
 
@@ -412,7 +403,7 @@ $$
 > - **2. `pyannote 3.1 / community-1` 与 `Kyutai Pocket-TTS`**：分别为 **`MIT`** 与 **`CC-BY-4.0`**；HF 门控与 `HF_TOKEN` 鉴权用于合规追踪，**不等同于非商用**。
 > - **3. `Emilia-YODAS`（`2501.15907`，114k+ h）与 `XY-Tokenizer`**：隔离清洗后的 `Emilia-YODAS` 为 **`CC-BY-4.0`**；`XY-Tokenizer` 虽无 GitHub 根 `LICENSE` 文件，官方 README 与 HF 模型卡已明确声明 **`Apache-2.0`**（企业留存日期快照即可）。
 
-工程法务实务还须区分三类常被混淆的条款：**`GPL-3.0`** 允许商用，但在对外分发二进制客户端或衍生权重时触发同协议开源义务；**`AGPL-3.0`** 将开源义务延伸至网络 SaaS 服务；而 **`NC`（非商用）** 直接禁止商业化变现，即便自身代码全量开源亦无法合规。全书完整 `L01–L29` 逐仓法律台账统一维护于 [`ecosystem.html`](../site/ecosystem.html) 与 [`HB-06 §3.3`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)，正文嵌入动态前 5 条切片供离线自洽核查：
+工程法务实务还须区分三类常被混淆的条款：**`GPL-3.0`** 允许商用，但在对外分发二进制客户端或衍生权重时触发同协议开源义务；**`AGPL-3.0`** 将开源义务延伸至网络 SaaS 服务；而 **`NC`（非商用）** 直接禁止商业化变现，即便自身代码全量开源亦无法合规。全书完整 `L01–L29` 逐仓法律台账统一维护于 [`ecosystem.html`](../site/ecosystem.html) 与快照 [`2026-12.json`](../reports/snapshots/2026-12.json)（核心 `L01–L25` 详表见 [`HB-06 §3.3`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)），正文嵌入动态前 5 条切片供离线自洽核查：
 
 <!-- ECOSYSTEM_SLICE: ch15 max=5 -->
 
@@ -545,9 +536,6 @@ $$
 </details>
 
 > **失效边界**：比较图若从胜者指向败者不强连通（如全胜孤岛或互不交手的两个分组），无正则 MLE 不唯一或发散；加岭正则虽得有限值，但缺少直接或间接交手的分组间仍无统计排序证据。
-
-<a name="sec-15-7-2"></a>
-<a name="sec-15-7-3"></a>
 
 <details data-pdf-mode="open-compact"><summary>扩展审校清点：§15.7.2 UTMOS 天花板 8 系统校准明细（E15-15）与 §15.7.3 减偏 FAD 外推及非半正定截断（式 15-16、15-17 与 E15-16）</summary>
 
@@ -840,7 +828,7 @@ $C=1$ 得 $\mathrm{RTF}_{\mathrm{hop}} = \mathbf{0.8125}$，算法延迟 **`240.
 
 ## 原始资料与延伸阅读
 
-> 下方精选本章 18 组核心基石文献；全书 88 项语料/基准、完整 268 仓与 `L01–L29` 许可台账统一归档于 [`ecosystem.html`](../site/ecosystem.html) 与研究手册 [**`HB-06`**](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
+> 下方精选本章 18 组核心基石文献；全书 88 项语料/基准、完整 268 仓与 `L01–L29` 许可台账统一归档于 [`ecosystem.html`](../site/ecosystem.html) 与快照 [`2026-12.json`](../reports/snapshots/2026-12.json)（核心 `L01–L25` 详表同步收于研究手册 [**`HB-06`**](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）。
 
 1. Srivastav, V. et al. (2025). *Open ASR Leaderboard*. [arXiv:2510.06961](https://arxiv.org/abs/2510.06961).
 2. Shi, X. et al. (2026). *Qwen3-ASR*. [arXiv:2601.21337](https://arxiv.org/abs/2601.21337); Kingsbury, B. et al. (2026). *IBM Granite 5.0 TurboCTC*. [arXiv:2609.20104](https://arxiv.org/abs/2609.20104); Xu, K.-T. et al. (2026). *FireRedASR2S*. [arXiv:2603.10420](https://arxiv.org/abs/2603.10420).

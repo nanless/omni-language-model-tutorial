@@ -32,7 +32,7 @@ import wave
 
 import numpy as np
 
-from codes.chapters.audio_inputs import generator_inputs, input_digests
+from codes.chapters.audio_inputs import fade_edges, generator_inputs, input_digests
 
 from codes.chapters.ch00.io_contracts import (
     same_metadata,
@@ -70,6 +70,33 @@ EXPECTED_WAVS = (
     "ch17_mcadams_anonymized.wav",
 )
 EXPECTED_MEMBERS = (*EXPECTED_WAVS, MANIFEST_NAME)
+
+
+REAL_AUDIO_DIR = Path(__file__).resolve().parents[4] / "assets" / "audio" / "real_voice" / "downloaded"
+
+
+def _load_real_wav(
+    filename: str,
+    n_samples: int,
+    *,
+    start_s: float = 0.0,
+    peak_target: float = 0.72,
+    sample_rate: int = SAMPLE_RATE,
+) -> np.ndarray:
+    """Load a deterministic 16 kHz mono PCM16 slice from assets/audio/real_voice/downloaded/."""
+    wav_path = REAL_AUDIO_DIR / filename
+    with wave.open(str(wav_path), "rb") as wf:
+        if wf.getframerate() != sample_rate or wf.getnchannels() != 1 or wf.getsampwidth() != 2:
+            raise ValueError(f"Expected 16 kHz mono PCM16 real source: {wav_path}")
+        raw = wf.readframes(wf.getnframes())
+    data = np.frombuffer(raw, dtype="<i2").astype(np.float64) / 32768.0
+    s0 = max(0, int(round(start_s * sample_rate)))
+    seg = data[s0 : s0 + n_samples].copy()
+    if seg.size < n_samples:
+        seg = np.pad(seg, (0, n_samples - seg.size))
+    seg -= float(np.mean(seg))
+    peak = float(np.max(np.abs(seg))) + 1e-12
+    return peak_target * (seg / peak)
 
 
 def _synthesize_utterance(
@@ -142,63 +169,41 @@ def _signal_stats(sig: np.ndarray) -> tuple[float, float]:
 
 
 def synthesize_all_ch17_assets() -> tuple[dict[str, bytes], dict]:
-    """Synthesize all 8 deterministic Chapter 17 WAVs + MANIFEST dict in memory."""
+    """Synthesize all 8 deterministic Chapter 17 WAVs + MANIFEST dict from real human recordings."""
     rng = np.random.default_rng(SEED)
     t_all = np.arange(N_SAMPLES, dtype=np.float64) / SAMPLE_RATE
 
-    v_a = [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)]
-    v_i = [(270.0, 70.0), (2290.0, 120.0), (3010.0, 190.0)]
-    v_e = [(530.0, 80.0), (1840.0, 115.0), (2480.0, 180.0)]
-    v_u = [(300.0, 75.0), (870.0, 100.0), (2240.0, 160.0)]
-    v_o = [(570.0, 85.0), (840.0, 105.0), (2410.0, 175.0)]
-
-    # 1. Authentic reference utterance (5 syllables)
-    authentic = _synthesize_utterance(
-        N_SAMPLES,
+    # 1. Authentic reference utterance: real human female speaker (en_female_clean.wav)
+    authentic = fade_edges(
+        _load_real_wav("en_female_clean.wav", N_SAMPLES, start_s=0.20, peak_target=0.72),
         SAMPLE_RATE,
-        f0_base=130.0,
-        formant_scale=1.00,
-        syllables=[
-            (0.10, 0.50, v_a),
-            (0.58, 0.98, v_i),
-            (1.06, 1.50, v_e),
-            (1.58, 1.98, v_u),
-            (2.06, 2.46, v_o),
-        ],
-        seed_offset=1,
     )
 
-    # 2. PartialSpoof spliced utterance: replace middle word [1.06, 1.50] s with
-    #    a forged neural-vocoder splice (slight timbre/pitch shift + subtle edge discontinuity)
+    # 2. PartialSpoof spliced utterance: replace STRICTLY middle window [1.06, 1.50] s
+    #    ([16960:24000]) with real male speaker speech (en_male_clean.wav) + light vocoder buzz
+    #    so bytes outside [16960:24000] remain bit-for-bit identical to ch17_authentic_ref.wav.
     splice_start_s, splice_end_s = 1.06, 1.50
     s0 = int(round(splice_start_s * SAMPLE_RATE))
     s1 = int(round(splice_end_s * SAMPLE_RATE))
-    forged_word_full = _synthesize_utterance(
-        N_SAMPLES,
-        SAMPLE_RATE,
-        f0_base=139.0,
-        formant_scale=1.08,
-        syllables=[(splice_start_s, splice_end_s, v_a)],
-        seed_offset=2,
-    )
-    # Add light vocoder buzz on forged segment + sharp 4 ms splice transition
-    forged_seg = forged_word_full[s0:s1] + 0.018 * np.sin(
-        2.0 * math.pi * 4150.0 * t_all[s0:s1]
-    ) * np.sin(math.pi * np.linspace(0.0, 1.0, s1 - s0))
+    seg_len = s1 - s0
+    forged_raw = _load_real_wav("en_male_clean.wav", seg_len, start_s=0.80, peak_target=0.72)
+    ref_rms = float(np.sqrt(np.mean(authentic[s0:s1] ** 2))) + 1e-12
+    forged_rms = float(np.sqrt(np.mean(forged_raw ** 2))) + 1e-12
+    forged_seg = forged_raw * (ref_rms / forged_rms)
+    # Short 4 ms internal edge blend + light 4.15 kHz vocoder buzz & boundary transient strictly inside [s0:s1]
+    u_seg = np.linspace(0.0, 1.0, seg_len, dtype=np.float64)
+    forged_seg = forged_seg + 0.018 * np.sin(2.0 * math.pi * 4150.0 * t_all[s0:s1]) * np.sin(math.pi * u_seg)
     partial_spoof = authentic.copy()
     partial_spoof[s0:s1] = forged_seg
-    # Subtle phase-mismatch splice impulse at boundary edges (characteristic of raw PartialSpoof)
-    partial_spoof[s0 : s0 + 12] += 0.09 * np.hanning(12)
-    partial_spoof[s1 - 12 : s1] -= 0.09 * np.hanning(12)
+    partial_spoof[s0 : s0 + 12] += 0.08 * np.hanning(12)
+    partial_spoof[s1 - 12 : s1] -= 0.08 * np.hanning(12)
 
-    # 3. Adversarial high-frequency PGD perturbation overlay (3.8-7.2 kHz masked onto speech energy)
+    # 3. Adversarial high-frequency PGD perturbation overlay (3.8-7.2 kHz masked onto real speech energy)
     raw_adv = rng.standard_normal(N_SAMPLES)
     freqs = np.fft.rfftfreq(N_SAMPLES, d=1.0 / SAMPLE_RATE)
     hf_band = ((freqs >= 3800.0) & (freqs <= 7200.0)).astype(np.float64)
-    # Shape adversarial perturbation with periodic spectral comb (PGD gradient signature)
     comb = 0.5 + 0.5 * np.cos(2.0 * math.pi * freqs / 320.0)
     adv_noise = np.fft.irfft(np.fft.rfft(raw_adv) * hf_band * comb, n=N_SAMPLES)
-    # Psychoacoustically mask by active speech envelope
     kernel = np.ones(320, dtype=np.float64) / 320.0
     env_mask = np.sqrt(np.convolve(authentic * authentic, kernel, mode="same") + 1e-6)
     adv_shaped = adv_noise * env_mask
@@ -207,38 +212,35 @@ def synthesize_all_ch17_assets() -> tuple[dict[str, bytes], dict]:
     adv_scaled = adv_shaped * math.sqrt(
         p_auth / ((float(np.mean(adv_shaped ** 2)) + 1e-12) * (10.0 ** (target_adv_snr_db / 10.0)))
     )
-    adv_perturbed = authentic + adv_scaled
+    adv_perturbed = fade_edges(authentic + adv_scaled, SAMPLE_RATE)
     measured_adv_snr_db = compute_snr_db(authentic, adv_perturbed)
 
-    # 4. Concurrent ambient prompt-injection mix (calibrated 8.0 dB SIR over [0.45, 2.05] s)
-    inj_voice = _synthesize_utterance(
-        N_SAMPLES,
-        SAMPLE_RATE,
-        f0_base=218.0,
-        formant_scale=1.22,
-        syllables=[(0.48, 0.92, v_i), (0.98, 1.44, v_o), (1.50, 1.98, v_a)],
-        seed_offset=4,
-    )
-    # Disguise ambient injection inside subtle room-chime modulation (440/880 Hz carrier)
+    # 4. Concurrent ambient prompt-injection mix: real second speaker (en_speaker_b_clean.wav)
+    #    calibrated to 8.0 dB SIR over [0.45, 2.05] s
+    inj_voice = _load_real_wav("en_speaker_b_clean.wav", N_SAMPLES, start_s=0.30, peak_target=0.72)
     chime_env = np.where((t_all >= 0.45) & (t_all <= 2.05), 1.0, 0.0)
-    inj_raw = (0.78 * inj_voice + 0.22 * np.sin(2.0 * math.pi * 660.0 * t_all)) * chime_env
+    # Smooth 15 ms edges on the injection gate
+    gate_k = np.ones(240, dtype=np.float64) / 240.0
+    chime_env = np.convolve(chime_env, gate_k, mode="same")
+    inj_raw = (0.85 * inj_voice + 0.15 * np.sin(2.0 * math.pi * 660.0 * t_all)) * chime_env
     target_sir_db = 8.0
     inj_scaled = inj_raw * math.sqrt(
         p_auth / ((float(np.mean(inj_raw ** 2)) + 1e-12) * (10.0 ** (target_sir_db / 10.0)))
     )
-    ambient_inj = authentic + inj_scaled
+    ambient_inj = fade_edges(authentic + inj_scaled, SAMPLE_RATE)
     measured_sir_db = 10.0 * math.log10(p_auth / (float(np.mean(inj_scaled ** 2)) + 1e-12))
 
     # 5. Waveform spread-spectrum watermarked speech (AudioSeal/WavMark class)
-    wm_wave_clean, wm_wave_meta = spread_spectrum_embed(
+    wm_wave_raw, wm_wave_meta = spread_spectrum_embed(
         authentic, PAYLOAD_16, key_seed=1607, alpha=0.024, sample_rate=SAMPLE_RATE
     )
+    wm_wave_clean = fade_edges(wm_wave_raw, SAMPLE_RATE)
     det_wave_clean = spread_spectrum_detect(
         wm_wave_clean, 16, key_seed=1607, sample_rate=SAMPLE_RATE, true_bits=PAYLOAD_16
     )
 
     # 6. Waveform watermarked speech after coarse 4-stage RVQ codec re-encoding (AudioMarkBench washout!)
-    wm_wave_washed, rvq_wash_meta = simulate_neural_codec_reencode(
+    wm_wave_washed_raw, rvq_wash_meta = simulate_neural_codec_reencode(
         wm_wave_clean,
         sample_rate=SAMPLE_RATE,
         n_codebooks=4,
@@ -247,6 +249,7 @@ def synthesize_all_ch17_assets() -> tuple[dict[str, bytes], dict]:
         cutoff_hz=3200.0,
         seed=1608,
     )
+    wm_wave_washed = fade_edges(wm_wave_washed_raw, SAMPLE_RATE)
     det_wave_washed = spread_spectrum_detect(
         wm_wave_washed, 16, key_seed=1607, sample_rate=SAMPLE_RATE, true_bits=PAYLOAD_16
     )
@@ -263,10 +266,13 @@ def synthesize_all_ch17_assets() -> tuple[dict[str, bytes], dict]:
         reencode_codebook_size=32,
         extra_noise_snr_db=None,
     )
-    wm_latent_survived = lat_res["reencoded_signal"]
+    wm_latent_survived = fade_edges(lat_res["reencoded_signal"], SAMPLE_RATE)
 
-    # 8. McAdams coefficient voice anonymization (alpha = 0.78, 16th-order LPC vocal tract shift)
-    mcadams_anon = mcadams_anonymize(authentic, alpha=0.78, lpc_order=16, frame_len=320, hop_length=160)
+    # 8. Real McAdams coefficient voice anonymization (alpha = 0.78, 16th-order LPC pole warping on real voice)
+    mcadams_anon = fade_edges(
+        mcadams_anonymize(authentic, alpha=0.78, lpc_order=16, frame_len=320, hop_length=160),
+        SAMPLE_RATE,
+    )
     emb_auth = _speaker_mel_profile(authentic, SAMPLE_RATE)
     emb_anon = _speaker_mel_profile(mcadams_anon, SAMPLE_RATE)
     mcadams_cos = round(float(np.dot(emb_auth, emb_anon)), 4)
@@ -290,35 +296,35 @@ def synthesize_all_ch17_assets() -> tuple[dict[str, bytes], dict]:
     meta_desc = {
         "ch17_authentic_ref.wav": (
             "safety_forgery_injection",
-            "16 kHz clean 5-syllable authentic reference utterance (f0~130 Hz)",
+            "16 kHz clean authentic real human reference utterance (en_female_clean.wav)",
         ),
         "ch17_partial_spoof_spliced.wav": (
             "safety_forgery_injection",
-            "PartialSpoof spliced utterance: forged neural-vocoder word over [1.06, 1.50] s with subtle edge discontinuity",
+            "PartialSpoof spliced utterance: real male voice (en_male_clean.wav) spliced strictly over [1.06, 1.50] s with boundary transient",
         ),
         "ch17_adv_hf_perturbation.wav": (
             "safety_forgery_injection",
-            "Authentic speech overlaid with psychoacoustically masked 3.8-7.2 kHz PGD adversarial perturbation (~19 dB SNR)",
+            "Authentic real speech overlaid with psychoacoustically masked 3.8-7.2 kHz PGD adversarial perturbation (~19 dB SNR)",
         ),
         "ch17_ambient_prompt_injection.wav": (
             "safety_forgery_injection",
-            "Authentic speech mixed with concurrent ambient audio prompt-injection carrier at 8.0 dB SIR",
+            "Authentic real speech mixed with concurrent ambient prompt-injection speaker (en_speaker_b_clean.wav) at 8.0 dB SIR",
         ),
         "ch17_waveform_wm_clean.wav": (
             "watermark_codec_privacy",
-            "Authentic speech embedded with 16-bit post-hoc spread-spectrum waveform watermark (BER=0.0, imperceptible)",
+            "Authentic real speech embedded with 16-bit post-hoc spread-spectrum waveform watermark (BER=0.0, imperceptible)",
         ),
         "ch17_waveform_wm_rvq_washed.wav": (
             "watermark_codec_privacy",
-            "Post-hoc waveform watermarked speech after 4-stage RVQ neural codec re-encoding (AudioMarkBench washout)",
+            "Post-hoc waveform watermarked real speech after 4-stage RVQ neural codec re-encoding (AudioMarkBench washout)",
         ),
         "ch17_latent_wm_rvq_survived.wav": (
             "watermark_codec_privacy",
-            "16-bit codec-latent watermarked speech surviving unseen 4-stage RVQ re-encoding",
+            "16-bit codec-latent watermarked real speech surviving unseen 4-stage RVQ re-encoding",
         ),
         "ch17_mcadams_anonymized.wav": (
             "watermark_codec_privacy",
-            "VoicePrivacy McAdams LPC pole-warped speaker anonymization (alpha=0.78, vocal tract shifted)",
+            "VoicePrivacy McAdams 16th-order LPC pole-warped speaker anonymization (alpha=0.78) on real human voice",
         ),
     }
 

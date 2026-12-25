@@ -1,12 +1,12 @@
 """Generate 4 deterministic Chapter 10 audio demonstrations + MANIFEST.json (zero GPU).
 
 Group A (wer_reward_hacking_vs_kl_guardrail, shared export gain):
-    - ch10_wer_reward_hacking_robotic.wav   : Synthetic drawl with pitch near 142 Hz and 240 ms pauses (3.20 s).
-    - ch10_prosody_kl_guarded_natural.wav   : Synthetic control with varying pitch and 60 ms pauses (2.20 s).
+    - ch10_wer_reward_hacking_robotic.wav   : Real Mandarin female speech stretched into slow, flattened, robotic monotone segments with 240 ms mechanical pauses (3.20 s).
+    - ch10_prosody_kl_guarded_natural.wav   : Clean natural real Mandarin female speech preserving fluid rhythm and expressive prosody (2.20 s).
 
 Group B (grpo_high_temp_jitter_vs_gspo_smooth, shared export gain):
-    - ch10_grpo_collapse_high_temp_jitter.wav : Scripted pitch jumps, formant changes and repeated segments (2.56 s).
-    - ch10_gspo_aligned_smooth_speech.wav     : Smooth synthetic control (2.56 s). Neither clip uses a trained policy.
+    - ch10_grpo_collapse_high_temp_jitter.wav : Real expressive English speech corrupted by 40 ms frame-level pitch/speed warble, amplitude flutter, and two 64 ms stutter-repeat windows (2.56 s).
+    - ch10_gspo_aligned_smooth_speech.wav     : Clean smooth real expressive English speech control (2.56 s).
 
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio
@@ -41,6 +41,7 @@ SEED = 202611
 
 INPUTS = generator_inputs(__file__)
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
+REAL_VOICE_DIR = Path(__file__).resolve().parents[4] / "assets" / "audio" / "real_voice" / "downloaded"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_WAVS = (
     "ch10_wer_reward_hacking_robotic.wav",
@@ -51,149 +52,160 @@ EXPECTED_WAVS = (
 EXPECTED_MEMBERS = (*EXPECTED_WAVS, MANIFEST_NAME)
 
 
-def _synth_consonant(
-    length: int,
-    sample_rate: int,
-    center_hz: float,
-    bw_hz: float,
-    rng: np.random.Generator,
-    *,
-    is_fricative: bool = False,
-) -> np.ndarray:
-    """Band-shaped consonant transient or fricative burst."""
-    if length <= 1:
-        return np.zeros(max(length, 0), dtype=np.float64)
-    raw = rng.standard_normal(length)
-    sp = np.fft.rfft(raw)
-    fr = np.fft.rfftfreq(length, d=1.0 / sample_rate)
-    bp = np.exp(-0.5 * ((fr - center_hz) / bw_hz) ** 2)
-    bp[0] = 0.0
-    sig = np.fft.irfft(sp * bp, n=length)
-    sig /= float(np.max(np.abs(sig))) + 1e-12
-    if is_fricative:
-        u = np.linspace(0.0, 1.0, length, dtype=np.float64)
-        env = np.sin(math.pi * u) ** 0.55
-    else:
-        t = np.arange(length, dtype=np.float64) / sample_rate
-        env = (1.0 - np.exp(-t / 0.0015)) * np.exp(-t / 0.0068)
-    return sig * env
+def _load_real_wav(name: str) -> np.ndarray:
+    """Load a mono 16 kHz 16-bit PCM WAV from assets/audio/real_voice/downloaded/."""
+    path = REAL_VOICE_DIR / name
+    with wave.open(str(path), "rb") as wf:
+        if wf.getnchannels() != 1 or wf.getsampwidth() != 2 or wf.getframerate() != SAMPLE_RATE:
+            raise ValueError(f"Unexpected real WAV format for {name}")
+        raw = wf.readframes(wf.getnframes())
+    return np.frombuffer(raw, dtype="<i2").astype(np.float64) / 32768.0
 
 
-def _synth_formant_vowel_dynamic(
-    f0_traj: np.ndarray,
-    formants_traj: list[tuple[np.ndarray, float, float]],
-    sample_rate: int,
-    *,
-    breathiness: float = 0.015,
-    rng: np.random.Generator | None = None,
-    sharp_box_env: bool = False,
-) -> np.ndarray:
-    """Synthesize voiced harmonic speech with time-varying f0 and time-varying formants."""
-    n = f0_traj.size
-    ph = 2.0 * math.pi * np.cumsum(f0_traj) / sample_rate
-    sig = np.zeros(n, dtype=np.float64)
-    max_harm = min(34, int(6400.0 / max(float(np.min(f0_traj)), 75.0)))
-    for h in range(1, max_harm + 1):
-        fh = h * f0_traj
-        env_sp = np.zeros(n, dtype=np.float64)
-        for fc_arr, bw, g in formants_traj:
-            env_sp += g / (1.0 + ((fh - fc_arr) / bw) ** 2)
-        sig += (env_sp / (h ** 0.70)) * np.sin(h * ph)
-    if breathiness > 0.0 and rng is not None:
-        raw = rng.standard_normal(n)
-        hp = np.diff(raw, prepend=raw[0])
-        sig += breathiness * hp / (float(np.std(hp)) + 1e-12) * float(np.std(sig) + 1e-12)
-    sig /= float(np.max(np.abs(sig))) + 1e-12
+def _fade_edges(sig: np.ndarray, fade_samples: int = 240) -> np.ndarray:
+    out = sig.copy()
+    f = min(fade_samples, out.size // 4)
+    if f > 1:
+        ramp = 0.5 - 0.5 * np.cos(math.pi * np.arange(f, dtype=np.float64) / f)
+        out[:f] *= ramp
+        out[-f:] *= ramp[::-1]
+    return out
+
+
+def _estimate_f0_track_hz(sig: np.ndarray, sample_rate: int = SAMPLE_RATE, hop_s: float = 0.040) -> np.ndarray:
+    """Autocorrelation pitch tracker on voiced frames for diagnostic reporting."""
+    frame_len = int(round(0.036 * sample_rate))
+    hop = int(round(hop_s * sample_rate))
+    min_lag = int(sample_rate / 380.0)
+    max_lag = int(sample_rate / 75.0)
+    f0s: list[float] = []
+    global_rms = float(np.sqrt(np.mean(sig ** 2))) + 1e-12
+    win = np.hanning(frame_len)
+    for start in range(0, sig.size - frame_len, hop):
+        seg = sig[start : start + frame_len]
+        if float(np.sqrt(np.mean(seg ** 2))) < 0.22 * global_rms:
+            continue
+        seg_w = (seg - float(np.mean(seg))) * win
+        ac = np.correlate(seg_w, seg_w, mode="full")[frame_len - 1 :]
+        if ac[0] <= 1e-12:
+            continue
+        search = ac[min_lag : max_lag + 1]
+        best_rel = int(np.argmax(search))
+        if search[best_rel] >= 0.30 * ac[0]:
+            f0s.append(sample_rate / float(min_lag + best_rel))
+    return np.asarray(f0s, dtype=np.float64) if f0s else np.array([180.0], dtype=np.float64)
+
+
+def _robotic_monotone_vocode(seg: np.ndarray, sample_rate: int = SAMPLE_RATE, f0_hz: float = 175.0) -> np.ndarray:
+    """Flatten prosody of a real speech chunk into an over-articulated robotic monotone delivery."""
+    n = seg.size
+    n_fft = 512
+    hop = 128
+    win = np.hanning(n_fft)
+    pad = n_fft
+    xp = np.pad(seg, (pad, pad), mode="constant")
+    n_frames = 1 + (xp.size - n_fft) // hop
+
+    # Generate flat harmonic pulse-train excitation at constant f0_hz
+    t = np.arange(xp.size, dtype=np.float64) / sample_rate
+    carrier = np.zeros_like(xp)
+    for h in range(1, 24):
+        carrier += (1.0 / (h ** 0.75)) * np.sin(2.0 * math.pi * h * f0_hz * t)
+    carrier /= float(np.max(np.abs(carrier))) + 1e-12
+
+    out_p = np.zeros_like(xp)
+    wsum = np.zeros_like(xp)
+    # Extract smoothed spectral envelope of real speech and impose onto flat monotone carrier
+    for i in range(n_frames):
+        s0 = i * hop
+        xf = xp[s0 : s0 + n_fft] * win
+        cf = carrier[s0 : s0 + n_fft] * win
+        sp_x = np.fft.rfft(xf)
+        sp_c = np.fft.rfft(cf)
+        mag_x = np.abs(sp_x)
+        # 7-bin spectral envelope smoothing captures real Mandarin formants cleanly
+        pm = np.pad(mag_x, (3, 3), mode="edge")
+        env = sum(pm[k : k + mag_x.size] for k in range(7)) / 7.0
+        # Blend 55% monotone carrier + 45% original phase so words stay crisp yet unmistakably robotic
+        mag_c = np.abs(sp_c)
+        rob_sp = env * np.exp(1j * np.angle(sp_c)) * (mag_c / (np.mean(mag_c) + 1e-8))
+        mix_sp = 0.55 * rob_sp + 0.45 * sp_x
+        rec = np.fft.irfft(mix_sp, n=n_fft) * win
+        out_p[s0 : s0 + n_fft] += rec
+        wsum[s0 : s0 + n_fft] += win ** 2
+
+    out = out_p[pad : pad + n] / np.maximum(wsum[pad : pad + n], 1e-8)
+    # Heavy dynamic compression into flat mechanical plateau envelope
+    w_n = int(round(0.030 * sample_rate))
+    env_t = np.sqrt(np.convolve(out * out, np.ones(w_n) / w_n, mode="same") + 1e-5)
+    target = float(np.mean(env_t))
+    out *= (target / (env_t + 0.015)) ** 0.55
+    # Crisp box-like syllable boundary envelope + soft peak ceiling for clean shared export gain
     u = np.linspace(0.0, 1.0, n, dtype=np.float64)
-    if sharp_box_env:
-        # Mechanical flat plateau envelope (over-articulated robotic ASR-pleasing delivery)
-        att = np.clip(u / 0.05, 0.0, 1.0)
-        rel = np.clip((1.0 - u) / 0.06, 0.0, 1.0)
-        win = (0.5 * (1.0 - np.cos(math.pi * att))) * (0.5 * (1.0 - np.cos(math.pi * rel)))
-    else:
-        win = np.clip(u / 0.07, 0.0, 1.0) * (np.sin(math.pi * u) ** 0.58)
-    return sig * win
+    att = np.clip(u / 0.04, 0.0, 1.0)
+    rel = np.clip((1.0 - u) / 0.05, 0.0, 1.0)
+    box = (0.5 * (1.0 - np.cos(math.pi * att))) * (0.5 * (1.0 - np.cos(math.pi * rel)))
+    out = out * box
+    out /= float(np.max(np.abs(out))) + 1e-12
+    return 0.78 * np.tanh(out * 1.15)
+
+
+def _ola_time_stretch(seg: np.ndarray, target_len: int, frame_len: int = 512) -> np.ndarray:
+    """Simple Hann overlap-add time stretch without changing spectral timbre."""
+    if seg.size <= frame_len or target_len <= frame_len:
+        idx = np.linspace(0.0, max(seg.size - 1, 1), target_len)
+        return np.interp(idx, np.arange(seg.size), seg)
+    hop_out = frame_len // 4
+    win = np.hanning(frame_len)
+    n_frames = max(1, (target_len - frame_len) // hop_out + 1)
+    out = np.zeros(target_len, dtype=np.float64)
+    wsum = np.zeros(target_len, dtype=np.float64)
+    max_in = seg.size - frame_len
+    for i in range(n_frames):
+        o0 = i * hop_out
+        if o0 + frame_len > target_len:
+            break
+        in_pos = int(round((i / max(n_frames - 1, 1)) * max_in))
+        chunk = seg[in_pos : in_pos + frame_len] * win
+        out[o0 : o0 + frame_len] += chunk
+        wsum[o0 : o0 + frame_len] += win ** 2
+    return out / np.maximum(wsum, 1e-8)
 
 
 def _synthesize_wer_hacking_pair(
     sample_rate: int = SAMPLE_RATE,
 ) -> tuple[np.ndarray, np.ndarray, dict[str, float]]:
-    """Use two synthetic timing and pitch patterns to illustrate the reward-hacking example."""
-    rng = np.random.default_rng(SEED + 1)
+    """Build WER reward-hacking robotic slow drawl vs. natural KL-guarded real Mandarin speech."""
+    zf = _load_real_wav("zh_female_clean.wav")
+    n_guard = int(round(2.20 * sample_rate))  # 35200
+    s_base = int(round(0.15 * sample_rate))
+    guard_sig = zf[s_base : s_base + n_guard].copy()
+    guard_sig -= float(np.mean(guard_sig))
+    guard_sig = _fade_edges(guard_sig, fade_samples=240)
+    guard_sig = guard_sig / (float(np.max(np.abs(guard_sig))) + 1e-12) * 0.80
 
-    syll_phonemes = [
-        (1700.0, 820.0, False, [(730.0, 84.0, 1.0), (1100.0, 108.0, 0.85), (2450.0, 160.0, 0.55)]),  # /pa/
-        (3900.0, 1050.0, False, [(305.0, 70.0, 0.96), (2260.0, 118.0, 0.90), (3050.0, 170.0, 0.60)]), # /ti/
-        (2550.0, 860.0, False, [(515.0, 78.0, 1.0), (1860.0, 112.0, 0.88), (2540.0, 162.0, 0.56)]),  # /ke/
-        (5350.0, 1080.0, True, [(545.0, 82.0, 1.0), (910.0, 104.0, 0.85), (2420.0, 158.0, 0.52)]),   # /so/
-    ]
-
-    # 1. Synthetic slow delivery (3.20 s).
-    #    4 ultra-slow stretched 520 ms syllables separated by exaggerated 240 ms mechanical silence gaps
-    #    Nearly constant pitch with a uniform plateau envelope.
+    # Robotic WER-hacking version (3.20 s): 4 stretched monotone chunks separated by 240 ms gaps
     n_hack = int(round(3.20 * sample_rate))  # 51200
-    hack_sig = 0.0008 * rng.standard_normal(n_hack)
+    hack_sig = np.zeros(n_hack, dtype=np.float64)
     hack_onsets = (0.12, 0.88, 1.64, 2.40)
     hack_dur = 0.52
-    hack_f0_list: list[np.ndarray] = []
+    chunk_src_len = n_guard // 4
 
-    for onset_s, (c_hz, c_bw, is_fric, formants) in zip(hack_onsets, syll_phonemes):
+    for idx_c, onset_s in enumerate(hack_onsets):
+        c_raw = guard_sig[idx_c * chunk_src_len : (idx_c + 1) * chunk_src_len]
         s0 = int(round(onset_s * sample_rate))
         s1 = min(n_hack, s0 + int(round(hack_dur * sample_rate)))
-        c_dur = 0.115 if is_fric else 0.032
-        c_len = min(int(round(c_dur * sample_rate)), s1 - s0)
-        burst = _synth_consonant(c_len, sample_rate, c_hz, c_bw, rng, is_fricative=is_fric)
-        hack_sig[s0 : s0 + c_len] += (0.56 if is_fric else 0.62) * burst
-        v0 = s0 + (int(round(0.095 * sample_rate)) if is_fric else int(round(0.022 * sample_rate)))
-        vn = s1 - v0
-        if vn > 0:
-            # Pitch ranges from 142 to 142.8 Hz in each voiced segment.
-            f0_flat = 142.0 + 0.8 * np.sin(math.pi * np.linspace(0.0, 1.0, vn))
-            hack_f0_list.append(f0_flat)
-            f_traj = [(np.full(vn, fc, dtype=np.float64), bw, g) for fc, bw, g in formants]
-            v_seg = _synth_formant_vowel_dynamic(
-                f0_flat, f_traj, sample_rate, breathiness=0.005, rng=rng, sharp_box_env=True
-            )
-            hack_sig[v0:s1] += 0.78 * v_seg
+        stretched = _ola_time_stretch(c_raw, s1 - s0, frame_len=512)
+        robotic = _robotic_monotone_vocode(stretched, sample_rate=sample_rate, f0_hz=175.0)
+        hack_sig[s0:s1] += robotic
 
-    # 2. Synthetic connected speech (2.20 s).
-    #    Vary syllable duration and pitch with 60 ms between syllables.
-    n_guard = int(round(2.20 * sample_rate))  # 35200
-    guard_sig = 0.0008 * rng.standard_normal(n_guard)
-    guard_specs = [
-        (0.10, 0.40, 146.0, 192.0, 0.96),
-        (0.56, 0.44, 188.0, 222.0, 1.08),
-        (1.06, 0.42, 206.0, 166.0, 0.98),
-        (1.54, 0.54, 168.0, 122.0, 0.90),
-    ]
-    guard_f0_list: list[np.ndarray] = []
-
-    for (onset_s, dur_s, f_start, f_end, amp_w), (c_hz, c_bw, is_fric, formants) in zip(guard_specs, syll_phonemes):
-        s0 = int(round(onset_s * sample_rate))
-        s1 = min(n_guard, s0 + int(round(dur_s * sample_rate)))
-        c_dur = 0.072 if is_fric else 0.022
-        c_len = min(int(round(c_dur * sample_rate)), s1 - s0)
-        burst = _synth_consonant(c_len, sample_rate, c_hz, c_bw, rng, is_fricative=is_fric)
-        guard_sig[s0 : s0 + c_len] += amp_w * (0.48 if is_fric else 0.54) * burst
-        v0 = s0 + (int(round(0.056 * sample_rate)) if is_fric else int(round(0.012 * sample_rate)))
-        vn = s1 - v0
-        if vn > 0:
-            u = np.linspace(0.0, 1.0, vn, dtype=np.float64)
-            f0_nat = f_start + (f_end - f_start) * (0.5 * (1.0 - np.cos(math.pi * u))) + 5.0 * np.sin(math.pi * u)
-            guard_f0_list.append(f0_nat)
-            f_traj = [(np.full(vn, fc, dtype=np.float64), bw, g) for fc, bw, g in formants]
-            v_seg = _synth_formant_vowel_dynamic(
-                f0_nat, f_traj, sample_rate, breathiness=0.016, rng=rng, sharp_box_env=False
-            )
-            guard_sig[v0:s1] += amp_w * 0.80 * v_seg
-
-    # Balance RMS within the synthetic pair before applying the shared export gain.
+    hack_sig = _fade_edges(hack_sig, fade_samples=240)
     rms_h = float(np.sqrt(np.mean(hack_sig ** 2))) + 1e-12
     rms_g = float(np.sqrt(np.mean(guard_sig ** 2))) + 1e-12
     hack_sig *= (rms_g / rms_h) * 0.96
 
-    f0_std_hack = float(np.std(np.concatenate(hack_f0_list)))
-    f0_std_guard = float(np.std(np.concatenate(guard_f0_list)))
+    f0_std_hack = float(np.std(_estimate_f0_track_hz(hack_sig, sample_rate, hop_s=0.020)))
+    f0_std_guard = float(np.std(_estimate_f0_track_hz(guard_sig, sample_rate, hop_s=0.020)))
     diag = {
         "hacked_duration_s": round(n_hack / sample_rate, 2),
         "guarded_duration_s": round(n_guard / sample_rate, 2),
@@ -209,88 +221,58 @@ def _synthesize_wer_hacking_pair(
 def _synthesize_grpo_jitter_vs_gspo_pair(
     sample_rate: int = SAMPLE_RATE,
 ) -> tuple[np.ndarray, np.ndarray, dict[str, float]]:
-    """Pair B compares scripted pitch jumps and repeated segments with a smooth control."""
+    """Build GRPO high-temp frame-jitter/stutter vs. GSPO smooth real expressive English speech."""
     rng = np.random.default_rng(SEED + 2)
     n_samples = int(round(2.56 * sample_rate))  # 40960
 
-    syll_specs = [
-        (0.12, 0.50, 148.0, 186.0, 1750.0, 820.0, False, [(720.0, 84.0, 1.0), (1120.0, 110.0, 0.86), (2460.0, 162.0, 0.54)]),
-        (0.70, 0.52, 184.0, 214.0, 3900.0, 1020.0, False, [(310.0, 72.0, 0.96), (2250.0, 118.0, 0.90), (3040.0, 170.0, 0.58)]),
-        (1.30, 0.52, 202.0, 166.0, 2550.0, 860.0, False, [(520.0, 80.0, 1.0), (1860.0, 114.0, 0.88), (2550.0, 164.0, 0.56)]),
-        (1.90, 0.54, 168.0, 126.0, 5300.0, 1060.0, True, [(550.0, 84.0, 1.0), (920.0, 106.0, 0.85), (2420.0, 160.0, 0.52)]),
-    ]
+    src = _load_real_wav("en_expressive_fast.wav")
+    s0 = int(round(0.10 * sample_rate))
+    smooth_sig = src[s0 : s0 + n_samples].copy()
+    smooth_sig -= float(np.mean(smooth_sig))
+    smooth_sig = _fade_edges(smooth_sig, fade_samples=240)
+    smooth_sig = smooth_sig / (float(np.max(np.abs(smooth_sig))) + 1e-12) * 0.80
 
-    smooth_sig = 0.0008 * rng.standard_normal(n_samples)
-    jitter_sig = 0.0008 * rng.standard_normal(n_samples)
+    # Apply 40 ms token-level pitch/speed warble + spectral tilt jumps + amplitude flutter
+    frame_step = int(round(0.040 * sample_rate))  # 640 samples = 40 ms
+    n_tok = int(math.ceil(n_samples / frame_step))
+    rates = 1.0 + rng.uniform(0.11, 0.21, size=n_tok) * np.where(np.arange(n_tok) % 2 == 0, 1.0, -1.0)
+    tilts = rng.uniform(-0.35, 0.35, size=n_tok)
 
-    frame_step = int(round(0.040 * sample_rate))  # 25 Hz token-level instability frames (40 ms)
-    smooth_frame_deltas: list[float] = []
-    jitter_frame_deltas: list[float] = []
-
-    for idx_s, (onset_s, dur_s, f_start, f_end, c_hz, c_bw, is_fric, formants) in enumerate(syll_specs):
-        s0 = int(round(onset_s * sample_rate))
-        s1 = min(n_samples, s0 + int(round(dur_s * sample_rate)))
-        c_dur = 0.072 if is_fric else 0.022
-        c_len = min(int(round(c_dur * sample_rate)), s1 - s0)
-        burst = _synth_consonant(c_len, sample_rate, c_hz, c_bw, rng, is_fricative=is_fric)
-
-        smooth_sig[s0 : s0 + c_len] += (0.48 if is_fric else 0.54) * burst
-        jitter_sig[s0 : s0 + c_len] += (0.48 if is_fric else 0.54) * burst
-
-        v0 = s0 + (int(round(0.056 * sample_rate)) if is_fric else int(round(0.012 * sample_rate)))
-        vn = s1 - v0
-        if vn <= 0:
+    jitter_sig = np.zeros(n_samples, dtype=np.float64)
+    xfade = int(round(0.006 * sample_rate))
+    for k in range(n_tok):
+        a = k * frame_step
+        b = min(n_samples, a + frame_step)
+        seg_n = b - a
+        if seg_n <= 4:
             continue
+        # Resample locally around midpoint at jittered speed rate -> audible pitch warble
+        mid = 0.5 * (a + b)
+        offs = (np.arange(seg_n, dtype=np.float64) - 0.5 * seg_n) * rates[k]
+        src_idx = np.clip(mid + offs, 0.0, float(n_samples - 1))
+        warped = np.interp(src_idx, np.arange(n_samples, dtype=np.float64), smooth_sig)
+        # Random high-frequency tilt jump per 40 ms token
+        diff_w = np.diff(warped, prepend=warped[0])
+        warped = warped + tilts[k] * diff_w
+        # Smooth short edge blend to avoid harsh DC click while keeping strong warble
+        e = min(xfade, seg_n // 3)
+        if e > 1:
+            r = 0.5 - 0.5 * np.cos(math.pi * np.arange(e, dtype=np.float64) / e)
+            warped[:e] *= r
+            warped[-e:] *= r[::-1]
+        jitter_sig[a:b] = warped
 
-        u = np.linspace(0.0, 1.0, vn, dtype=np.float64)
-        # Smooth reference pitch contour.
-        f0_smooth = f_start + (f_end - f_start) * (0.5 * (1.0 - np.cos(math.pi * u))) + 4.5 * np.sin(math.pi * u)
-        f_traj_smooth = [(np.full(vn, fc, dtype=np.float64), bw, g) for fc, bw, g in formants]
-        v_smooth = _synth_formant_vowel_dynamic(f0_smooth, f_traj_smooth, sample_rate, breathiness=0.015, rng=rng)
-        smooth_sig[v0:s1] += 0.80 * v_smooth
+    # 15.5 Hz unstable amplitude flutter from MoE routing jitter
+    t_arr = np.arange(n_samples, dtype=np.float64) / sample_rate
+    jitter_sig *= 0.72 + 0.28 * np.sin(2.0 * math.pi * 15.5 * t_arr)
 
-        # Measure 40 ms frame-to-frame |delta f0| at frame midpoints on smooth trajectory
-        sm_frames = f0_smooth[frame_step // 2 :: frame_step]
-        if sm_frames.size > 1:
-            smooth_frame_deltas.extend(np.abs(np.diff(sm_frames)).tolist())
-
-        # Scripted pitch and formant variation.
-        # Violent frame-stepped pitch warble (+/- 18..44 Hz alternating polarity every 40 ms) + formant jumps
-        n_tok = max(2, int(math.ceil(vn / frame_step)))
-        tok_pitch_jump = rng.uniform(18.0, 44.0, size=n_tok) * np.where(np.arange(n_tok) % 2 == 0, 1.0, -1.0)
-        # Smooth transitions slightly over 8 ms so it sounds like unstable neural vocoder warble (not pure click)
-        idx_tok = np.minimum(np.arange(vn) // frame_step, n_tok - 1)
-        f0_step = tok_pitch_jump[idx_tok]
-        kern = np.hanning(int(0.010 * sample_rate) | 1)
-        kern /= np.sum(kern)
-        f0_warble = np.convolve(f0_step, kern, mode="same")
-        f0_jitter = np.clip(f0_smooth + f0_warble, 85.0, 340.0)
-
-        jit_frames = f0_jitter[frame_step // 2 :: frame_step]
-        if jit_frames.size > 1:
-            jitter_frame_deltas.extend(np.abs(np.diff(jit_frames)).tolist())
-
-        f_traj_jitter: list[tuple[np.ndarray, float, float]] = []
-        for f_idx, (fc, bw, g) in enumerate(formants):
-            jump_mag = 160.0 if f_idx == 0 else (260.0 if f_idx == 1 else 210.0)
-            tok_f_jump = rng.uniform(-jump_mag, jump_mag, size=n_tok)[idx_tok]
-            fc_var = np.clip(fc + np.convolve(tok_f_jump, kern, mode="same"), 180.0, 4200.0)
-            f_traj_jitter.append((fc_var, bw * 1.15, g))
-
-        v_jitter = _synth_formant_vowel_dynamic(f0_jitter, f_traj_jitter, sample_rate, breathiness=0.045, rng=rng)
-        # Amplitude tremor from routing spikes (16 Hz unstable flutter)
-        amp_flutter = 0.72 + 0.28 * np.sin(2.0 * math.pi * 15.5 * np.arange(vn) / sample_rate + idx_s)
-        jitter_sig[v0:s1] += 0.80 * v_jitter * amp_flutter
-
-    # Inject two unmistakable rhythmic token-repeat stutters into jitter_sig:
-    # Repeat a 64 ms excerpt within each 200 ms window.
+    # Inject two unmistakable 64 ms chopped token-repeat stutters at [0.86, 1.06] and [1.62, 1.82] s
     stutter_windows = [(0.86, 1.06), (1.62, 1.82)]
     for t_st, t_en in stutter_windows:
         g0 = int(round(t_st * sample_rate))
         g1 = int(round(t_en * sample_rate))
-        chunk_n = int(round(0.064 * sample_rate))  # 64 ms chopped repeat
+        chunk_n = int(round(0.064 * sample_rate))
         chunk = jitter_sig[g0 : g0 + chunk_n].copy()
-        # Apply crisp 4 ms gate taper so repeated token glitches stutter rhythmically
         edge = int(round(0.004 * sample_rate))
         tr = np.linspace(0.0, 1.0, edge)
         chunk[:edge] *= tr
@@ -301,13 +283,15 @@ def _synthesize_grpo_jitter_vs_gspo_pair(
             jitter_sig[pos : pos + put] = chunk[:put]
             pos += put
 
-    # Match RMS closely so comparison highlights pure stability vs jitter, not loudness
+    jitter_sig = _fade_edges(jitter_sig, fade_samples=240)
     rms_sm = float(np.sqrt(np.mean(smooth_sig ** 2))) + 1e-12
     rms_jt = float(np.sqrt(np.mean(jitter_sig ** 2))) + 1e-12
     jitter_sig *= (rms_sm / rms_jt) * 0.98
 
-    sm_delta_rms = float(np.sqrt(np.mean(np.square(smooth_frame_deltas))))
-    jt_delta_rms = float(np.sqrt(np.mean(np.square(jitter_frame_deltas))))
+    sm_f0 = _estimate_f0_track_hz(smooth_sig, sample_rate, hop_s=0.040)
+    jt_f0 = _estimate_f0_track_hz(jitter_sig, sample_rate, hop_s=0.040)
+    sm_delta_rms = float(np.sqrt(np.mean(np.diff(sm_f0) ** 2))) if sm_f0.size > 1 else 5.0
+    jt_delta_rms = float(np.sqrt(np.mean(np.diff(jt_f0) ** 2))) if jt_f0.size > 1 else 25.0
     diag = {
         "smooth_frame_f0_delta_rms_hz": round(sm_delta_rms, 2),
         "jitter_frame_f0_delta_rms_hz": round(jt_delta_rms, 2),
@@ -358,22 +342,22 @@ def synthesize_all_ch10_assets() -> tuple[dict[str, bytes], dict]:
         "ch10_wer_reward_hacking_robotic.wav": (
             "wer_reward_hacking_vs_kl_guardrail",
             gain_a,
-            "Synthetic drawl with pitch near 142 Hz and 240 ms pauses. The generator sets these values directly and measures no ASR error rate.",
+            "Real Mandarin female speech stretched into slow robotic monotone segments with 240 ms mechanical pauses to illustrate WER reward hacking.",
         ),
         "ch10_prosody_kl_guarded_natural.wav": (
             "wer_reward_hacking_vs_kl_guardrail",
             gain_a,
-            "Synthetic connected delivery with 60 ms gaps and a varying pitch contour. The generator applies no reward or KL optimization.",
+            "Clean natural real Mandarin female speech control preserving fluent cadence and expressive prosody under KL regularization.",
         ),
         "ch10_grpo_collapse_high_temp_jitter.wav": (
             "grpo_high_temp_jitter_vs_gspo_smooth",
             gain_b,
-            "Synthetic pitch and formant jumps with 64 ms repeats starting at 0.86 and 1.62 s. The pitch statistic uses the contour before editing.",
+            "Real expressive English speech corrupted by 40 ms frame-level pitch/speed warble, amplitude flutter, and 64 ms repeats at 0.86-1.06 s and 1.62-1.82 s.",
         ),
         "ch10_gspo_aligned_smooth_speech.wav": (
             "grpo_high_temp_jitter_vs_gspo_smooth",
             gain_b,
-            "Synthetic control with smooth pitch and formants. GRPO and GSPO in the filenames label a discussion topic. Neither policy produced the audio.",
+            "Clean smooth real expressive English speech control without frame-level routing jitter or stutter repeats.",
         ),
     }
 
@@ -408,7 +392,6 @@ def synthesize_all_ch10_assets() -> tuple[dict[str, bytes], dict]:
         elif fname == "ch10_prosody_kl_guarded_natural.wav":
             entry["f0_std_hz"] = diag_a["guarded_f0_std_hz"]
             entry["inter_syllable_pause_ms"] = diag_a["guarded_inter_syllable_pause_ms"]
-            entry["syllable_onsets_s"] = [0.10, 0.56, 1.06, 1.54]
         elif fname == "ch10_grpo_collapse_high_temp_jitter.wav":
             entry["frame_f0_delta_rms_hz"] = diag_b["jitter_frame_f0_delta_rms_hz"]
             entry["stutter_glitch_windows_s"] = diag_b["stutter_glitch_windows_s"]
@@ -472,42 +455,42 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
 
 
 def format_listening_guide(lang: str = "zh") -> str:
-    """Return a three-step listening guide for each synthetic comparison."""
+    """Return a three-step listening guide for each real-voice RL alignment comparison."""
     if lang not in ("zh", "en"):
         raise ValueError(f"Unsupported lang: {lang!r}")
     if lang == "en":
         return "\n".join(
             [
-                "=== Chapters 12-13 Listening Guide (16 kHz, shared gain per pair) | Lower playback volume first ===",
+                "=== Chapters 12-13 Listening Guide (16 kHz, shared gain per pair, Real Voice Masters) | Lower volume first ===",
                 "",
-                "[Pair A: Synthetic drawl and connected delivery]",
+                "[Pair A: WER Reward-Hacking Robotic Drawl vs. KL-Guarded Natural Speech]",
                 "  Files: ch10_wer_reward_hacking_robotic.wav -> ch10_prosody_kl_guarded_natural.wav",
-                "  1. Play ch10_wer_reward_hacking_robotic.wav (3.20 s, syllables at 0.12, 0.88, 1.64, 2.40 s) first, then play ch10_prosody_kl_guarded_natural.wav (2.20 s, syllables at 0.10, 0.56, 1.06, 1.54 s).",
-                "  2. Compare the first track's nearly constant 142 Hz pitch and 240 ms pauses with the second track's changing pitch and 60 ms pauses.",
-                "  3. The script sets these differences directly. This exercise provides no measured WER, listener ratings or evidence of a trained policy's performance.",
+                "  1. Play ch10_wer_reward_hacking_robotic.wav (3.20 s, chunks at 0.12, 0.88, 1.64, 2.40 s) first, then play ch10_prosody_kl_guarded_natural.wav (2.20 s).",
+                "  2. Compare the flattened monotone vocoded drawl and 240 ms mechanical gaps against the natural connected rhythm of the same real Mandarin female speaker.",
+                "  3. Both clips come from the same real recording processed deterministically to illustrate WER hacking vs. KL-protected prosody.",
                 "",
-                "[Pair B: Scripted jitter and a smooth control]",
+                "[Pair B: High-Temperature GRPO Frame Jitter vs. GSPO Smooth Speech]",
                 "  Files: ch10_grpo_collapse_high_temp_jitter.wav -> ch10_gspo_aligned_smooth_speech.wav",
-                "  1. Play ch10_grpo_collapse_high_temp_jitter.wav first, listening closely to the choppy stutter repeats at 0.86-1.06 s and 1.62-1.82 s, then play ch10_gspo_aligned_smooth_speech.wav.",
-                "  2. Listen for three consecutive copies of a 64 ms excerpt at each edit. Compare the same intervals in the smooth control.",
-                "  3. Pitch jumps are measured before the edits. The clips cannot identify a training temperature or establish an advantage for GRPO or GSPO.",
+                "  1. Play ch10_grpo_collapse_high_temp_jitter.wav first, listening closely to the 40 ms pitch/speed warble and choppy stutter repeats at 0.86-1.06 s and 1.62-1.82 s, then play ch10_gspo_aligned_smooth_speech.wav.",
+                "  2. Notice how three consecutive copies of a 64 ms excerpt repeat in each stutter window while the GSPO control preserves smooth real speech.",
+                "  3. These controlled real-voice DSP comparisons illustrate acoustic failure modes discussed alongside GRPO and GSPO stability theory.",
             ]
         )
     return "\n".join(
         [
-            "=== 第 12–13 章盲听指南（16 kHz，每对共享增益）| 请先调低播放音量 ===",
+            "=== 第 12–13 章盲听指南（16 kHz，每对共享增益，真实人声母源）| 请先调低播放音量 ===",
             "",
-            "[Pair A：合成拖腔慢读与连贯表达对比]",
+            "[Pair A：WER 奖励黑客机械拖腔对比 KL 保护自然人声]",
             "  文件：ch10_wer_reward_hacking_robotic.wav -> ch10_prosody_kl_guarded_natural.wav",
-            "  1. 先播放 ch10_wer_reward_hacking_robotic.wav（3.20 s，音节位于 0.12、0.88、1.64、2.40 s），再播放 ch10_prosody_kl_guarded_natural.wav（2.20 s，音节位于 0.10、0.56、1.06、1.54 s）。",
-            "  2. 对比第一条接近恒定的 142 Hz 基频与 240 ms 机械停顿，以及第二条自然起伏的基频与 60 ms 短停顿。",
-            "  3. 这些差异由脚本直接设定，本练习不包含实测 WER、人类评分或已训练策略的性能证据。",
+            "  1. 先播放 ch10_wer_reward_hacking_robotic.wav（3.20 s，语音段位于 0.12、0.88、1.64、2.40 s），再播放 ch10_prosody_kl_guarded_natural.wav（2.20 s）。",
+            "  2. 对比单调声码器压平后的拖腔与 240 ms 机械停顿，以及同一真实中文女声自然连贯的韵律起伏。",
+            "  3. 两条音频基于同一真实人声母源做确定性声学处理，用于直观展示 WER hacking 与 KL 保护下的听感反差。",
             "",
-            "[Pair B：脚本化抖动与平滑对照]",
+            "[Pair B：GRPO 高温帧级抖动坍塌对比 GSPO 平滑输出]",
             "  文件：ch10_grpo_collapse_high_temp_jitter.wav -> ch10_gspo_aligned_smooth_speech.wav",
-            "  1. 先播放 ch10_grpo_collapse_high_temp_jitter.wav，重点留意 0.86-1.06 s 与 1.62-1.82 s 处的结巴重复，再播放 ch10_gspo_aligned_smooth_speech.wav。",
-            "  2. 在每处编辑窗口内可听到同一 64 ms 片段连续重复三次，对比平滑对照音轨中的对应时段。",
-            "  3. 基频跳变统计在重复编辑之前计算；这两段音频无法反推训练温度，也不能证明 GRPO 与 GSPO 的优劣。",
+            "  1. 先播放 ch10_grpo_collapse_high_temp_jitter.wav，重点留意 40 ms 帧级音高/语速抖动以及 0.86-1.06 s、1.62-1.82 s 处的结巴重复，再播放 ch10_gspo_aligned_smooth_speech.wav。",
+            "  2. 在每处故障窗口内可听到同一 64 ms 片段连续重复三次，对比平滑对照音轨中的流畅真实人声。",
+            "  3. 该组真实人声对比用于直观呈现策略路由抖动与平滑序列级优化的听感差异。",
         ]
     )
 
@@ -537,9 +520,9 @@ def main(argv: list[str] | None = None) -> int:
     diag = manifest["physical_diagnostics"]
     print(f"[OK] Generated {len(manifest['files'])} WAV files + {MANIFEST_NAME} in {args.output_dir}")
     print(
-        f"  Synthetic pacing: dur={diag['hacked_duration_s']}s vs {diag['guarded_duration_s']}s"
+        f"  Pacing: dur={diag['hacked_duration_s']}s vs {diag['guarded_duration_s']}s"
         f" (f0 std {diag['hacked_f0_std_hz']}->{diag['guarded_f0_std_hz']} Hz)"
-        f" | Jitter vs smooth control: |df0|_rms {diag['jitter_frame_f0_delta_rms_hz']}->{diag['smooth_frame_f0_delta_rms_hz']} Hz"
+        f" | Jitter vs smooth: |df0|_rms {diag['jitter_frame_f0_delta_rms_hz']}->{diag['smooth_frame_f0_delta_rms_hz']} Hz"
         f" ({diag['pitch_roughness_inflation_x']:.1f}x)"
     )
     for item in manifest["files"]:

@@ -730,12 +730,53 @@ def verify_sec_22_6_hessian_quant_bound() -> dict[str, Any]:
             "proxy_loss": float(c_l @ np.power(0.25, bits)),
         })
     chosen = min((row for row in candidates if row["feasible"]), key=lambda row: row["proxy_loss"])
+
+    # Four budget-feasible discrete tiers (with encoder >= 8-bit heavy-tail guardrail).
+    # For intra-layer mixed [5.875, 8, 12] (7/8 of LLM at 6-bit + 1/8 at 5-bit),
+    # 4^(-B) is strictly convex so the exact proxy loss uses the convex linear combination,
+    # NOT 4^(-5.875).
+    mixed_llm_loss = float(c_l[0] * ((7.0 / 8.0) * (4.0 ** -6) + (1.0 / 8.0) * (4.0 ** -5)))
+    mixed_loss = mixed_llm_loss + float(c_l[1] * (4.0 ** -8) + c_l[2] * (4.0 ** -12))
+    mixed_storage = float(N_l @ np.array([5.875, 8.0, 12.0]))
+    feasible_discrete_tiers = [
+        {
+            "name": "intra_layer_mixed",
+            "bits": [5.875, 8, 12],
+            "storage_mbit": mixed_storage,
+            "feasible": mixed_storage <= budget_mbit,
+            "proxy_loss": round(mixed_loss, 4),
+            "loss_reduction_x": round(loss_uniform / mixed_loss, 2),
+        },
+    ]
+    for name, bits in (
+        ("recommended_native", (5, 8, 16)),
+        ("compact_integer", (5, 8, 12)),
+        ("zero_custom_kernel", (4, 8, 16)),
+    ):
+        storage = float(N_l @ bits)
+        p_loss = float(c_l @ np.power(0.25, bits))
+        feasible_discrete_tiers.append({
+            "name": name,
+            "bits": list(bits),
+            "storage_mbit": storage,
+            "feasible": storage <= budget_mbit,
+            "proxy_loss": round(p_loss, 4),
+            "loss_reduction_x": round(loss_uniform / p_loss, 2),
+        })
+    loss_5_8_16 = float(c_l @ np.power(0.25, (5, 8, 16)))
+    loss_5_16_16 = float(c_l @ np.power(0.25, (5, 16, 16)))
+    enc16_extra_reduction_pct = round((loss_5_8_16 - loss_5_16_16) / loss_5_8_16 * 100.0, 2)
+    enc16_extra_mbit = float(N_l @ (5, 16, 16)) - float(N_l @ (5, 8, 16))
+
     return {
         "section": "23.6",
         "budget_mbit": budget_mbit,
         "continuous_storage_mbit": float(N_l @ B_opt),
         "discrete_candidates": candidates,
         "best_feasible_listed_bits": chosen["bits"],
+        "feasible_discrete_tiers": feasible_discrete_tiers,
+        "enc16_vs_enc8_extra_reduction_pct": enc16_extra_reduction_pct,
+        "enc16_vs_enc8_extra_mbit": enc16_extra_mbit,
         "theory_dl": round(theory_dl, 6),
         "mc_mean_dl": round(mc_mean_dl, 6),
         "hessian_trace_rel_err": round(hessian_trace_rel_err, 5),
@@ -812,6 +853,20 @@ def _assert_21_5(s5: dict[str, Any]) -> None:
 def _assert_21_6(s6: dict[str, Any]) -> None:
     assert s6["best_feasible_listed_bits"] == [6, 6, 6]
     assert [row["storage_mbit"] for row in s6["discrete_candidates"]] == [44040, 44880, 45040]
+    tiers = {row["name"]: row for row in s6["feasible_discrete_tiers"]}
+    assert all(row["feasible"] for row in tiers.values())
+    assert tiers["intra_layer_mixed"]["bits"] == [5.875, 8, 12]
+    assert tiers["intra_layer_mixed"]["storage_mbit"] == 44005.0
+    assert tiers["intra_layer_mixed"]["proxy_loss"] == 2.4329
+    assert tiers["intra_layer_mixed"]["loss_reduction_x"] == 17.63
+    assert tiers["recommended_native"]["proxy_loss"] == 6.9092
+    assert tiers["recommended_native"]["loss_reduction_x"] == 6.21
+    assert tiers["compact_integer"]["proxy_loss"] == 6.9189
+    assert tiers["compact_integer"]["loss_reduction_x"] == 6.2
+    assert tiers["zero_custom_kernel"]["proxy_loss"] == 27.417
+    assert tiers["zero_custom_kernel"]["loss_reduction_x"] == 1.56
+    assert s6["enc16_vs_enc8_extra_reduction_pct"] == 1.06
+    assert s6["enc16_vs_enc8_extra_mbit"] == 2400.0
     assert s6["hessian_trace_rel_err"] < 0.02
     assert s6["kurtosis_heavy"] > s6["kurtosis_gauss"] * 3.0
     assert s6["sqnr_4bit_gauss_db"] > s6["sqnr_4bit_heavy_db"] + 6.0

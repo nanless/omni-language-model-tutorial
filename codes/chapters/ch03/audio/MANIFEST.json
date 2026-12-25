@@ -1,11 +1,13 @@
 {
   "generator_inputs": {
+    "assets/audio/real_voice/downloaded/en_female_clean.wav": "972915420437b39e0614a938f62d7ba108aa08daee73eccda3baa413c57d718f",
     "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
     "codes/chapters/ch00/core/math_foundations.py": "4f002fc35de87d7baac062c18e91ccd3384472d37fd4b5cb964f97c8ae048ba0",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "codes/chapters/ch00/real_audio_loader.py": "b9cf352773b315d059a6516636e53859753e7691e15209db158e29bb80724662",
     "codes/chapters/ch03/core/vocoder_gan_flow.py": "ff6a2f98600bfbbc4fea108c6cc5873bd91a97b2da84ee546ca38e0b5f1795b4",
     "codes/chapters/ch03/core/vq_rvq_fsq.py": "2e0af48ce21d9e47d03709e14a4c309b9528df6ba1f8f2ad6d47acb09c8e74f6",
-    "codes/chapters/ch03/examples/generate_ch03_audio.py": "c28665690c8c93be757ec4cf95cb6316332abf763b9686f506ca4297a2580ea3"
+    "codes/chapters/ch03/examples/generate_ch03_audio.py": "6b8ec8efe8f79c0f0a889afd22d39f732fb4ef5d9af6924e344c98b559e15619"
   },
   "schema_version": "1.0",
   "chapter": "ch03",
@@ -13,8 +15,8 @@
   "seed": 202603,
   "sample_rate": 16000,
   "shared_group_gains": {
-    "rvq_fsq_bitrate": 0.585951,
-    "streaming_chunk_seam": 0.861948
+    "rvq_fsq_bitrate": 0.341059,
+    "streaming_chunk_seam": 0.944352
   },
   "files": [
     {
@@ -25,12 +27,12 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.585951,
-      "rms_dbfs": -18.293,
-      "peak_dbfs": -6.581,
+      "export_gain": 0.341059,
+      "rms_dbfs": -27.67,
+      "peak_dbfs": -11.282,
       "bytes": 81964,
-      "sha256": "ddcbaf69f36275073aabdd48153a00a0e083fb1c967c5627a1bb66dbe48ae71d",
-      "description": "16 kHz clean 4-vowel formant + fricative reference",
+      "sha256": "a5a4b07b1126f451c2ee3cd4f53c6f366be39a212da5ed5db7eb12edb97741af",
+      "description": "16 kHz real English female speech reference (en_female_clean.wav)",
       "mr_stft_loss_vs_ref": 0.0
     },
     {
@@ -41,13 +43,13 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.585951,
-      "rms_dbfs": -22.191,
-      "peak_dbfs": -8.98,
+      "export_gain": 0.341059,
+      "rms_dbfs": -34.743,
+      "peak_dbfs": -21.591,
       "bytes": 81964,
-      "sha256": "bb6df4d2cb01f8e8e893972950858dfca8b5a10885dbe90aff01e9aaad94266e",
-      "description": "25 Hz RVQ Q=1 (K=4, 50 bps) coarse spectral envelope",
-      "mr_stft_loss_vs_ref": 1.0253
+      "sha256": "2a2de8e552ee08f5b56b24224caba8426c46da59ad4a9841fff104a4657682d0",
+      "description": "Real speech 25 Hz RVQ Q=1 (K=4, 50 bps) coarse spectral envelope",
+      "mr_stft_loss_vs_ref": 1.7461
     },
     {
       "filename": "ch03_rvq_q2_100bps.wav",
@@ -57,13 +59,13 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.585951,
-      "rms_dbfs": -21.557,
-      "peak_dbfs": -6.581,
+      "export_gain": 0.341059,
+      "rms_dbfs": -30.917,
+      "peak_dbfs": -14.886,
       "bytes": 81964,
-      "sha256": "f862542cc14542a93134ed507f990e67b048dd9d8a3d08d84d0bf1e12f3a606e",
-      "description": "25 Hz RVQ Q=2 (K=4, 100 bps) refined formants",
-      "mr_stft_loss_vs_ref": 0.9138
+      "sha256": "7187538e6b92555130927a8951fa72af198e45d3eedd828aaafa0e00c6ff9821",
+      "description": "Real speech 25 Hz RVQ Q=2 (K=4, 100 bps) refined formants",
+      "mr_stft_loss_vs_ref": 1.5924
     },
     {
       "filename": "ch03_rvq_q4_200bps.wav",
@@ -73,13 +75,13 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.585951,
-      "rms_dbfs": -20.47,
-      "peak_dbfs": -6.264,
+      "export_gain": 0.341059,
+      "rms_dbfs": -30.949,
+      "peak_dbfs": -15.387,
       "bytes": 81964,
-      "sha256": "1c804f5880bd896068dd0d4bd01af3c4424303359733b3d083e106b60fe041ab",
-      "description": "25 Hz RVQ Q=4 (K=4, 200 bps) fine residual detail",
-      "mr_stft_loss_vs_ref": 0.8268
+      "sha256": "0243491f20f8572a17caa3d15be8fa28bdf6c0f65e8c194ff783ff3af277f762",
+      "description": "Real speech 25 Hz RVQ Q=4 (K=4, 200 bps) fine residual detail",
+      "mr_stft_loss_vs_ref": 1.4067
     },
     {
       "filename": "ch03_fsq_3level.wav",
@@ -89,13 +91,13 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.585951,
-      "rms_dbfs": -18.121,
+      "export_gain": 0.341059,
+      "rms_dbfs": -22.733,
       "peak_dbfs": -1.412,
       "bytes": 81964,
-      "sha256": "b014adf241554b9c35bdab9c1807e888a51c0757ce0e7d78dbce7f6ee626c77f",
-      "description": "25 Hz FSQ 3-level ([3]*6, V=729) coarse lattice stepping",
-      "mr_stft_loss_vs_ref": 1.0672
+      "sha256": "bf92c5e2e61880da12971f4ce427b0a16f210ac761782c3b21b87cdbf19eb5fa",
+      "description": "Real speech 25 Hz FSQ 3-level ([3]*6, V=729) coarse lattice stepping",
+      "mr_stft_loss_vs_ref": 2.4343
     },
     {
       "filename": "ch03_fsq_8level.wav",
@@ -105,13 +107,13 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.585951,
-      "rms_dbfs": -20.344,
-      "peak_dbfs": -4.849,
+      "export_gain": 0.341059,
+      "rms_dbfs": -30.544,
+      "peak_dbfs": -16.214,
       "bytes": 81964,
-      "sha256": "9c606ddae5b540d3e7541c9b8ff9ab9f88b645b7743859172261cf24e5b7fcde",
-      "description": "25 Hz FSQ 8-level ([8]*6, V=262144) smooth fine lattice",
-      "mr_stft_loss_vs_ref": 0.7873
+      "sha256": "203d256063b2d17e14d657d711f85d9b9b6c61d629eba2db1a57ecaa44d6d8f4",
+      "description": "Real speech 25 Hz FSQ 8-level ([8]*6, V=262144) smooth fine lattice",
+      "mr_stft_loss_vs_ref": 1.4251
     },
     {
       "filename": "ch03_chunk_hard_click.wav",
@@ -121,14 +123,14 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.861948,
-      "rms_dbfs": -8.279,
+      "export_gain": 0.944352,
+      "rms_dbfs": -17.642,
       "peak_dbfs": -1.412,
       "bytes": 81964,
-      "sha256": "969aff919876a01c166047eae46f154540034d8b29141250f4b678861ef0b860",
-      "description": "160 ms chunk hard cut with phase seam clicks",
-      "max_seam_diff": 1.058,
-      "click_ratio": 57.377
+      "sha256": "03bdb12161d3bbef89c3e8761af8c35eb1f9eb6f4af2ef14c1e235b0527e9f94",
+      "description": "Real speech 160 ms chunk hard cut with phase-inversion seam clicks",
+      "max_seam_diff": 1.0958,
+      "click_ratio": 94.713
     },
     {
       "filename": "ch03_chunk_ola_smooth.wav",
@@ -138,14 +140,14 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.861948,
-      "rms_dbfs": -8.445,
+      "export_gain": 0.944352,
+      "rms_dbfs": -17.824,
       "peak_dbfs": -1.412,
       "bytes": 81964,
-      "sha256": "b904c988ac22bb3a0fa9c64a93074ec35f4a8321620b674bcda8c88613aa7d54",
-      "description": "160 ms chunk complementary Hann OLA crossfade (w_out+w_in=1)",
-      "max_seam_diff": 0.0555,
-      "click_ratio": 3.063
+      "sha256": "270dfe3a2212c9a0256f84fb59086fc1f6b7e92e6bfde0264a8fc6a9b84878d4",
+      "description": "Real speech 160 ms chunk complementary Hann OLA crossfade (w_out+w_in=1)",
+      "max_seam_diff": 0.038,
+      "click_ratio": 3.482
     }
   ]
 }

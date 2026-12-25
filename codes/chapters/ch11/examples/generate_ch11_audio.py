@@ -1,5 +1,5 @@
 """Generate 10 deterministic Chapter 11 STEREO (Ch0=User, Ch1=System) audio
-demonstrations + MANIFEST.json (zero GPU).
+demonstrations + MANIFEST.json (zero GPU) from real recorded speech masters.
 
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch11.examples.generate_ch11_audio
@@ -37,6 +37,7 @@ SEED = 202609
 
 INPUTS = generator_inputs(__file__)
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
+REAL_VOICE_DIR = Path(__file__).resolve().parents[4] / "assets" / "audio" / "real_voice" / "downloaded"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_WAVS = (
     "ch11_01_smooth_trp_200ms.wav",
@@ -53,66 +54,58 @@ EXPECTED_WAVS = (
 EXPECTED_MEMBERS = (*EXPECTED_WAVS, MANIFEST_NAME)
 
 
-def _synth_voice_track(
-    n_samples: int,
-    sample_rate: int,
+def _load_real_wav(name: str) -> np.ndarray:
+    """Load a mono 16 kHz 16-bit PCM WAV from assets/audio/real_voice/downloaded/."""
+    path = REAL_VOICE_DIR / name
+    with wave.open(str(path), "rb") as wf:
+        if wf.getnchannels() != 1 or wf.getsampwidth() != 2 or wf.getframerate() != SAMPLE_RATE:
+            raise ValueError(f"Unexpected real WAV format for {name}")
+        raw = wf.readframes(wf.getnframes())
+    return np.frombuffer(raw, dtype="<i2").astype(np.float64) / 32768.0
+
+
+def _fade_edges(sig: np.ndarray, fade_samples: int = 200) -> np.ndarray:
+    out = sig.copy()
+    f = min(fade_samples, out.size // 4)
+    if f > 1:
+        ramp = 0.5 - 0.5 * np.cos(math.pi * np.arange(f, dtype=np.float64) / f)
+        out[:f] *= ramp
+        out[-f:] *= ramp[::-1]
+    return out
+
+
+def _place_real_segments(
+    src: np.ndarray,
+    segments: list[tuple[float, float, float, float]],
     *,
-    f0_base: float,
-    formant_scale: float,
-    syllables: list[tuple[float, float, list[tuple[float, float]], float]],
-    seed_offset: int,
-    pitch_contour: str = "falling",
+    n_samples: int = N_SAMPLES,
+    sample_rate: int = SAMPLE_RATE,
+    fade_samples: int = 200,
 ) -> np.ndarray:
-    """Deterministic formant speech-like synthesizer with controllable prosody & amplitude.
+    """Arrange real speech slices onto a timeline.
 
-    Each syllable tuple is (start_s, end_s, formants, gain).
+    Each tuple is ``(src_start_s, dst_start_s, dst_end_s, target_rms)``.
     """
-    t = np.arange(n_samples, dtype=np.float64) / sample_rate
-    rng = np.random.default_rng(SEED + seed_offset)
-
-    # Global prosodic pitch drift (falling = finality, rising = hesitation/question)
-    if pitch_contour == "falling":
-        drift = 1.0 + 0.08 * np.cos(np.pi * t / max(t[-1], 1e-6))
-    elif pitch_contour == "flat_hesitate":
-        drift = 1.0 + 0.02 * np.sin(2.0 * np.pi * 0.8 * t)
-    else:
-        drift = 1.0 + 0.07 * np.sin(2.0 * np.pi * 1.1 * t)
-
-    f0 = f0_base * drift + 0.05 * f0_base * np.sin(2.0 * np.pi * 2.2 * t + 0.4 * seed_offset)
-    phase = 2.0 * np.pi * np.cumsum(f0) / sample_rate
-    sig = np.zeros(n_samples, dtype=np.float64)
-    max_harm = min(20, int((sample_rate * 0.42) / max(f0_base, 80.0)))
-
-    for start_s, end_s, formants, amp in syllables:
-        s0 = max(0, int(round(start_s * sample_rate)))
-        s1 = min(n_samples, int(round(end_s * sample_rate)))
-        if s1 <= s0:
+    out = np.zeros(n_samples, dtype=np.float64)
+    for src_start_s, dst_start_s, dst_end_s, target_rms in segments:
+        d0 = max(0, int(round(dst_start_s * sample_rate)))
+        d1 = min(n_samples, int(round(dst_end_s * sample_rate)))
+        length = d1 - d0
+        if length <= 0:
             continue
-        seg_len = s1 - s0
-        u = np.linspace(0.0, 1.0, seg_len, dtype=np.float64)
-        env_t = np.sin(np.pi * u) ** 0.75
-        f0_seg = f0[s0:s1]
-        ph_seg = phase[s0:s1]
-
-        seg_sig = np.zeros(seg_len, dtype=np.float64)
-        for h in range(1, max_harm + 1):
-            fh = h * f0_seg
-            spec_env = np.zeros(seg_len, dtype=np.float64)
-            for fc, bw in formants:
-                fc_s = fc * formant_scale
-                bw_s = bw * formant_scale
-                spec_env += 1.0 / (1.0 + ((fh - fc_s) / bw_s) ** 2)
-            seg_sig += (spec_env / (h ** 0.78)) * np.sin(h * ph_seg)
-
-        burst_n = min(int(0.018 * sample_rate), seg_len)
-        white = rng.standard_normal(burst_n)
-        hp = np.diff(white, prepend=white[0])
-        seg_sig[:burst_n] += 0.10 * hp * np.hanning(burst_n)
-
-        seg_peak = float(np.max(np.abs(seg_sig))) + 1e-12
-        sig[s0:s1] += amp * (seg_sig / seg_peak) * env_t
-
-    return sig
+        s0 = max(0, int(round(src_start_s * sample_rate)))
+        if s0 + length <= src.size:
+            seg = src[s0 : s0 + length].copy()
+        else:
+            # Wrap cleanly if a long segment reaches end of recording
+            seg = np.resize(src[s0:], length).astype(np.float64, copy=True)
+        seg -= float(np.mean(seg))
+        rms = float(np.sqrt(np.mean(seg ** 2))) + 1e-12
+        seg *= target_rms / rms
+        seg = np.clip(seg, -0.92, 0.92)
+        seg = _fade_edges(seg, fade_samples=min(fade_samples, length // 4))
+        out[d0:d1] += seg
+    return _fade_edges(out, fade_samples=160)
 
 
 def _encode_stereo_pcm16_wav_bytes(
@@ -141,49 +134,39 @@ def _channel_stats(sig: np.ndarray) -> tuple[float, float]:
 
 
 def synthesize_all_ch11_assets() -> tuple[dict[str, bytes], dict]:
-    """Synthesize all 10 deterministic stereo (Ch0=User, Ch1=System) WAVs + MANIFEST."""
+    """Build all 10 deterministic stereo (Ch0=User, Ch1=System) WAVs from real speech masters."""
     rng = np.random.default_rng(SEED)
     t = np.arange(N_SAMPLES, dtype=np.float64) / SAMPLE_RATE
 
-    v_a = [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)]
-    v_i = [(270.0, 70.0), (2290.0, 120.0), (3010.0, 190.0)]
-    v_u = [(300.0, 75.0), (870.0, 100.0), (2240.0, 160.0)]
-    v_e = [(530.0, 80.0), (1840.0, 115.0), (2480.0, 180.0)]
-    v_o = [(570.0, 85.0), (840.0, 105.0), (2410.0, 175.0)]
-
-    # User voice: lower baritone f0=125 Hz, formant_scale=0.95 (Left / Ch0)
-    # System voice: brighter soprano f0=225 Hz, formant_scale=1.22 (Right / Ch1)
-    def usr(syls, seed_off, contour="falling"):
-        return _synth_voice_track(
-            N_SAMPLES, SAMPLE_RATE, f0_base=125.0, formant_scale=0.95,
-            syllables=syls, seed_offset=seed_off, pitch_contour=contour,
-        )
-
-    def sys_v(syls, seed_off, contour="falling"):
-        return _synth_voice_track(
-            N_SAMPLES, SAMPLE_RATE, f0_base=225.0, formant_scale=1.22,
-            syllables=syls, seed_offset=seed_off, pitch_contour=contour,
-        )
+    # Real voice masters:
+    #   User (Ch0, Left): Mandarin male clean + speaker C / conversational pause for hesitation/backchannel
+    #   System (Ch1, Right): Mandarin female clean
+    src_user = _load_real_wav("zh_male_clean.wav")
+    src_sys = _load_real_wav("zh_female_clean.wav")
+    src_bc = _load_real_wav("zh_speaker_c_clean.wav")
+    src_pause = _load_real_wav("en_conversational_pause.wav")
 
     # --- Group A: Turn-Taking, Endpointing & PersonaPlex 440 Hz Prefill (5 files) ---
     # 01: Smooth human-like 200 ms TRP gap (User [0.10, 1.35], Sys [1.55, 3.00])
-    u01 = usr([(0.10, 0.48, v_a, 0.80), (0.52, 0.90, v_e, 0.80), (0.94, 1.35, v_o, 0.78)], 11, "falling")
-    s01 = sys_v([(1.55, 1.98, v_i, 0.80), (2.04, 2.50, v_a, 0.80), (2.56, 3.00, v_u, 0.78)], 12, "falling")
+    u01 = _place_real_segments(src_user, [(0.15, 0.10, 1.35, 0.25)])
+    s01 = _place_real_segments(src_sys, [(0.12, 1.55, 3.00, 0.25)])
 
     # 02: Sluggish 1200 ms acoustic VAD silence timeout (User [0.10, 1.35], Sys [2.55, 3.12])
     u02 = u01.copy()
-    s02 = sys_v([(2.55, 2.82, v_i, 0.80), (2.85, 3.12, v_a, 0.78)], 14, "falling")
+    s02 = _place_real_segments(src_sys, [(0.12, 2.55, 3.12, 0.25)])
 
     # 03: Hesitation pause premature cutoff (User pauses 450 ms [0.90, 1.35]; naive VAD hijacks at 1.20 s)
-    u_hes = usr(
-        [(0.10, 0.46, v_a, 0.80), (0.50, 0.90, v_e, 0.78), (1.35, 1.80, v_o, 0.82), (1.85, 2.30, v_u, 0.80)],
-        15, "flat_hesitate",
+    u_hes = _place_real_segments(
+        src_user,
+        [(0.15, 0.10, 0.90, 0.25), (1.40, 1.35, 2.30, 0.25)],
     )
-    s03 = sys_v([(1.20, 1.62, v_i, 0.80), (1.66, 2.08, v_a, 0.78)], 16, "falling")
+    # Add subtle authentic conversational hesitation tail from real pause recording
+    u_hes += _place_real_segments(src_pause, [(0.20, 0.68, 0.88, 0.06)])
+    s03 = _place_real_segments(src_sys, [(0.25, 1.20, 2.08, 0.25)])
 
     # 04: Semantic/prosodic EOT hold rescue (same User hesitation; System holds WAIT and replies at 2.50 s)
     u04 = u_hes.copy()
-    s04 = sys_v([(2.50, 2.80, v_i, 0.80), (2.84, 3.12, v_e, 0.78)], 18, "falling")
+    s04 = _place_real_segments(src_sys, [(0.25, 2.50, 3.12, 0.25)])
 
     # 10: PersonaPlex 440 Hz pure-sine sentinel on Ch0 during voice+text prefill, then live duplex
     u10 = np.zeros(N_SAMPLES, dtype=np.float64)
@@ -193,13 +176,12 @@ def synthesize_all_ch11_assets() -> tuple[dict[str, bytes], dict]:
     env_440[:fade] = np.linspace(0.0, 1.0, fade)
     env_440[-fade:] = np.linspace(1.0, 0.0, fade)
     u10[:p_end] = 0.42 * np.sin(2.0 * np.pi * 440.0 * t[:p_end]) * env_440
-    # Live user turn after prefill delimiter [1.65, 2.45] s
-    u10 += usr([(1.65, 2.02, v_a, 0.80), (2.06, 2.45, v_o, 0.78)], 20, "falling")
-    # Ch1: [0.05, 1.05] voice prompt conditioning timbre; [1.10, 1.50] silence during text role prompt;
-    #      [2.52, 3.12] live PersonaPlex reply (70 ms smooth turn gap!)
-    s10 = sys_v(
-        [(0.08, 0.52, v_e, 0.76), (0.58, 1.04, v_i, 0.76), (2.52, 2.82, v_a, 0.80), (2.86, 3.12, v_o, 0.78)],
-        21, "falling",
+    # Live real user turn after prefill delimiter [1.65, 2.45] s
+    u10 += _place_real_segments(src_user, [(0.25, 1.65, 2.45, 0.25)])
+    # Ch1: [0.08, 1.04] real voice prompt conditioning timbre; [1.10, 1.50] silence; [2.52, 3.12] live reply (70 ms gap!)
+    s10 = _place_real_segments(
+        src_sys,
+        [(0.15, 0.08, 1.04, 0.24), (1.30, 2.52, 3.12, 0.25)],
     )
 
     group_a_raw = {
@@ -217,79 +199,53 @@ def synthesize_all_ch11_assets() -> tuple[dict[str, bytes], dict]:
     group_a = {k: (u * gain_a, s * gain_a) for k, (u, s) in group_a_raw.items()}
 
     # --- Group B: Overlap, Backchannel, Barge-In & Echo/AEC Diagnostics (5 files) ---
-    # 05: Non-interrupting user backchannel ("uh-huh" [1.10, 1.42] s) while System stays fluent
-    s05 = sys_v(
-        [
-            (0.15, 0.62, v_e, 0.80),
-            (0.68, 1.18, v_a, 0.80),
-            (1.22, 1.72, v_i, 0.80),
-            (1.78, 2.30, v_o, 0.80),
-            (2.36, 2.95, v_u, 0.78),
-        ],
-        22, "falling",
-    )
-    u05 = usr([(1.10, 1.42, v_o, 0.56)], 23, "flat_hesitate")  # gentle short backchannel
+    # 05: Non-interrupting gentle real user backchannel [1.10, 1.42] s while real System stays fluent
+    s05 = _place_real_segments(src_sys, [(0.10, 0.15, 2.95, 0.25)])
+    u05 = _place_real_segments(src_bc, [(0.35, 1.10, 1.42, 0.16)])
 
     # 06: Naive VAD false halt on same user backchannel (System abruptly cut at 1.18 s, awkward restart 2.15 s)
     u06 = u05.copy()
-    s06 = sys_v(
-        [
-            (0.15, 0.62, v_e, 0.80),
-            (0.68, 1.18, v_a, 0.80),
-            # Abrupt false halt across [1.18, 2.15] s
-            (2.15, 2.58, v_i, 0.78),
-            (2.64, 3.05, v_o, 0.76),
-        ],
-        24, "falling",
+    s06 = _place_real_segments(
+        src_sys,
+        [(0.10, 0.15, 1.18, 0.25), (1.20, 2.15, 3.05, 0.24)],
     )
 
     # 07: True floor-seizing barge-in (System yields within 150 ms of 1.30 s interrupt and answers new intent)
-    s07 = sys_v(
-        [
-            (0.10, 0.60, v_a, 0.80),
-            (0.66, 1.18, v_e, 0.80),
-            (1.22, 1.45, v_i, 0.65),  # fades/yields promptly at 1.45 s
-            (2.65, 3.12, v_o, 0.80),  # answers new user intent
-        ],
-        25, "falling",
+    s07 = _place_real_segments(
+        src_sys,
+        [(0.10, 0.10, 1.45, 0.25), (1.80, 2.65, 3.12, 0.25)],
     )
-    u07 = usr(
-        [(1.30, 1.66, v_a, 0.86), (1.70, 2.08, v_i, 0.86), (2.12, 2.45, v_e, 0.84)],
-        26, "falling",
-    )
+    u07 = _place_real_segments(src_user, [(0.20, 1.30, 2.45, 0.27)])
 
     # 08 & 09: Acoustic echo self-interruption loop vs NLMS AEC cleaned barge-in
-    # System speaks continuously [0.10, 1.80] s (in 08, echo causes stutter gaps; in 09, smooth until 1.65 s barge-in)
-    s08 = sys_v(
+    s08 = _place_real_segments(
+        src_sys,
         [
-            (0.10, 0.42, v_e, 0.80),  # self-interrupted at 0.42 s
-            (0.82, 1.16, v_a, 0.80),  # retries, self-interrupted again at 1.16 s
-            (1.56, 1.90, v_i, 0.80),  # retries, self-interrupted again at 1.90 s
-            (2.32, 2.70, v_o, 0.78),
+            (0.10, 0.10, 0.42, 0.25),
+            (0.50, 0.82, 1.16, 0.25),
+            (1.00, 1.56, 1.90, 0.25),
+            (1.50, 2.32, 2.70, 0.24),
         ],
-        27, "falling",
     )
     h_room = np.zeros(48, dtype=np.float64)
     h_room[18] = 0.40
     h_room[25] = -0.14
     h_room[33] = 0.07
-    u08_echo = np.convolve(s08, h_room)[:N_SAMPLES] + 0.002 * rng.standard_normal(N_SAMPLES)
+    u08_echo = _fade_edges(
+        np.convolve(s08, h_room)[:N_SAMPLES] + 0.0012 * rng.standard_normal(N_SAMPLES),
+        fade_samples=160,
+    )
 
     # 09: Continuous far-end system speech [0.10, 1.80] s + genuine user barge-in [1.65, 2.55] s
     #     System yields at 1.80 s and replies cleanly at [2.72, 3.12] s
-    s09 = sys_v(
-        [
-            (0.10, 0.62, v_e, 0.80),
-            (0.68, 1.22, v_a, 0.80),
-            (1.28, 1.80, v_i, 0.78),
-            (2.72, 3.12, v_u, 0.80),
-        ],
-        28, "falling",
+    s09 = _place_real_segments(
+        src_sys,
+        [(0.10, 0.10, 1.80, 0.25), (2.00, 2.72, 3.12, 0.25)],
     )
-    u09_near = usr([(1.65, 2.08, v_a, 0.84), (2.12, 2.55, v_o, 0.82)], 29, "falling")
-    u09_mic_raw = np.convolve(s09, h_room)[:N_SAMPLES] + u09_near + 0.002 * rng.standard_normal(N_SAMPLES)
-    aec_run = nlms_aec_cancel(u09_mic_raw, s09, filter_len=48, mu=0.58, eps=1e-4)
-    u09_cleaned = aec_run["residual"]
+    u09_near = _place_real_segments(src_user, [(0.15, 1.65, 2.55, 0.26)])
+    u09_mic_raw = np.convolve(s09, h_room)[:N_SAMPLES] + u09_near + 0.0012 * rng.standard_normal(N_SAMPLES)
+    aec_run = nlms_aec_cancel(u09_mic_raw, s09, filter_len=48, mu=0.65, eps=1e-4)
+    u09_cleaned = _fade_edges(aec_run["residual"], fade_samples=160)
 
     # Measure ERLE on echo-only steady region [0.45, 1.55] s
     c0, c1 = int(0.45 * SAMPLE_RATE), int(1.55 * SAMPLE_RATE)
@@ -319,43 +275,43 @@ def synthesize_all_ch11_assets() -> tuple[dict[str, bytes], dict]:
     meta_desc = {
         "ch11_01_smooth_trp_200ms.wav": (
             "turn_taking_eot", gain_a,
-            "Stereo Ch0=User [0.10-1.35s], Ch1=System [1.55-3.00s]: crisp 200 ms human-like TRP turn handoff",
+            "Stereo real speech Ch0=User [0.10-1.35s], Ch1=System [1.55-3.00s]: crisp 200 ms human-like TRP turn handoff",
         ),
         "ch11_02_sluggish_vad_1200ms.wav": (
             "turn_taking_eot", gain_a,
-            "Stereo Ch0=User [0.10-1.35s], Ch1=System [2.55-3.12s]: awkward 1200 ms fixed acoustic VAD dead air",
+            "Stereo real speech Ch0=User [0.10-1.35s], Ch1=System [2.55-3.12s]: awkward 1200 ms fixed acoustic VAD dead air",
         ),
         "ch11_03_hesitation_premature_cutoff.wav": (
             "turn_taking_eot", gain_a,
-            "Stereo Ch0=User mid-turn 450 ms hesitation [0.90-1.35s]; Ch1=System prematurely hijacks floor at 1.20s",
+            "Stereo real speech Ch0=User mid-turn 450 ms hesitation [0.90-1.35s]; Ch1=System prematurely hijacks floor at 1.20s",
         ),
         "ch11_04_hesitation_eot_hold.wav": (
             "turn_taking_eot", gain_a,
-            "Stereo Ch0=User mid-turn hesitation [0.90-1.35s]; Ch1=System holds WAIT and replies smoothly at 2.50s",
+            "Stereo real speech Ch0=User mid-turn hesitation [0.90-1.35s]; Ch1=System holds WAIT and replies smoothly at 2.50s",
         ),
         "ch11_05_backchannel_through_dual.wav": (
             "overlap_bargein_aec", gain_b,
-            "Stereo Ch1=System fluent [0.15-2.95s]; Ch0=User gentle 320 ms backchannel [1.10-1.42s] in DUAL state",
+            "Stereo real speech Ch1=System fluent [0.15-2.95s]; Ch0=User gentle 320 ms backchannel [1.10-1.42s] in DUAL state",
         ),
         "ch11_06_backchannel_false_halt.wav": (
             "overlap_bargein_aec", gain_b,
-            "Stereo Ch0=User gentle backchannel [1.10-1.42s]; naive VAD falsely halts Ch1=System across [1.18-2.15s]",
+            "Stereo real speech Ch0=User gentle backchannel [1.10-1.42s]; naive VAD falsely halts Ch1=System across [1.18-2.15s]",
         ),
         "ch11_07_true_bargein_yield.wav": (
             "overlap_bargein_aec", gain_b,
-            "Stereo Ch0=User decisive barge-in [1.30-2.45s]; Ch1=System yields within 150 ms (1.45s) and answers at 2.65s",
+            "Stereo real speech Ch0=User decisive barge-in [1.30-2.45s]; Ch1=System yields within 150 ms (1.45s) and answers at 2.65s",
         ),
         "ch11_08_echo_self_interrupt_loop.wav": (
             "overlap_bargein_aec", gain_b,
-            "Stereo no-AEC failure: Ch1=System leaks (-8 dB delayed echo) onto Ch0=User mic causing self-interrupt stutters",
+            "Stereo real speech no-AEC failure: Ch1=System leaks (-8 dB delayed echo) onto Ch0=User mic causing self-interrupt stutters",
         ),
         "ch11_09_aec_clean_bargein.wav": (
             "overlap_bargein_aec", gain_b,
-            f"Stereo NLMS-AEC cleaned Ch0 (ERLE={aec_erle_db} dB): echo suppressed so genuine 1.65s barge-in yields cleanly",
+            f"Stereo real speech NLMS-AEC cleaned Ch0 (ERLE={aec_erle_db} dB): echo suppressed so genuine 1.65s barge-in yields cleanly",
         ),
         "ch11_10_personaplex_440hz_prefill.wav": (
             "turn_taking_eot", gain_a,
-            "Stereo PersonaPlex prefill: Ch0=440 Hz sentinel [0.00-1.50s] during Ch1 voice/role prompt, then 70 ms live handoff",
+            "Stereo PersonaPlex prefill: Ch0=440 Hz sentinel [0.00-1.50s] during Ch1 real voice prompt, then 70 ms live real-speech handoff",
         ),
     }
 
@@ -454,13 +410,12 @@ def format_listening_guide(lang: str = "zh") -> str:
     """Return structured blind-listening guides & timestamps for all 10 Chapter 9 (package ch11) stereo WAVs."""
     if lang not in ("zh", "en"):
         raise ValueError(f"Unsupported lang: {lang!r}")
-    # EXPECTED_WAVS follows the listening order and also defines the asset contract.
     clips = EXPECTED_WAVS
     if lang == "en":
         return "\n".join(
             [
-                "=== Chapter 9 Blind-Listening Guide (Stereo: Left Ch0=User 125 Hz, Right Ch1=System 225 Hz, 16 kHz) ===",
-                "  Tip: Use headphones so Left ear tracks User (low voice) and Right ear tracks System (bright voice).",
+                "=== Chapter 9 Blind-Listening Guide (Stereo Real Speech: Left Ch0=User Male, Right Ch1=System Female, 16 kHz) ===",
+                "  Tip: Use headphones so Left ear tracks the real male User and Right ear tracks the real female System.",
                 "",
                 "[Pair 1: Human 200 ms TRP vs. Sluggish 1200 ms Fixed VAD]",
                 f"  Files: {clips[0]} -> {clips[1]}",
@@ -476,8 +431,8 @@ def format_listening_guide(lang: str = "zh") -> str:
                 "",
                 "[Pair 3: Backchannel-Through (DUAL) vs. False Halt vs. True Barge-In Yield]",
                 f"  Files: {clips[4]} -> {clips[5]} -> {clips[6]}",
-                f"  1. At 1.10-1.42 s User adds a gentle 'uh-huh' backchannel (Left): {clips[4]} keeps System speaking fluently across 0.15-2.95 s (DUAL), whereas {clips[5]} shows naive VAD abruptly cutting System at 1.18 s with a jarring 1 s silence until 2.15 s.",
-                f"  2. Now play {clips[6]}: at 1.30 s User launches a loud multi-syllable barge-in (1.30-2.45 s), and System yields within 150 ms (1.45 s) before answering the new intent at 2.65 s.",
+                f"  1. At 1.10-1.42 s User adds a gentle real backchannel (Left): {clips[4]} keeps System speaking fluently across 0.15-2.95 s (DUAL), whereas {clips[5]} shows naive VAD abruptly cutting System at 1.18 s with a jarring 1 s silence until 2.15 s.",
+                f"  2. Now play {clips[6]}: at 1.30 s User launches a loud barge-in (1.30-2.45 s), and System yields within 150 ms (1.45 s) before answering the new intent at 2.65 s.",
                 "  3. Distinguishing backchannels from barge-ins via duration/onset/lexical score (Eq. 9-5) is the core divide between true full-duplex and raw-VAD half-duplex (Ch 9 §9.1.3, E09-05/06).",
                 "",
                 "[Pair 4: Acoustic Echo Self-Interruption Loop vs. NLMS AEC Clean Barge-In]",
@@ -488,15 +443,15 @@ def format_listening_guide(lang: str = "zh") -> str:
                 "",
                 "[Clip 10: PersonaPlex 440 Hz User-Channel Prefill Sentinel]",
                 f"  File: {clips[9]}",
-                "  1. Across 0.00-1.50 s hear the pure 440 Hz A4 sine sentinel in Left ear (Ch0) while Right ear (Ch1) streams the voice prompt (0.08-1.04 s) and role silence (1.10-1.50 s).",
+                "  1. Across 0.00-1.50 s hear the pure 440 Hz A4 sine sentinel in Left ear (Ch0) while Right ear (Ch1) streams the real voice prompt (0.08-1.04 s) and role silence (1.10-1.50 s).",
                 "  2. At 1.50 s the 440 Hz sentinel stops, User speaks live (1.65-2.45 s), and PersonaPlex responds at 2.52 s (70 ms smooth turn gap!).",
                 "  3. The narrowband 440 Hz tone (spectral flatness ~0, Eq. 9-18) separates prefill from live silence so Moshi-based full-duplex weights do not prematurely speak during prompt injection (Ch 9 §9.3.3, E09-12).",
             ]
         )
     return "\n".join(
         [
-            "=== 第 9 章盲听指南（双声道：左声道 Ch0=用户 125 Hz，右声道 Ch1=系统 225 Hz，16 kHz）===",
-            "  提示：请佩戴耳机，左耳跟踪用户（低沉男声），右耳跟踪系统（明亮女声）。",
+            "=== 第 9 章盲听指南（双声道真实人声：左声道 Ch0=用户男声，右声道 Ch1=系统女声，16 kHz）===",
+            "  提示：请佩戴耳机，左耳跟踪真实用户男声，右耳跟踪真实系统女声。",
             "",
             "[Pair 1：人类 200 ms TRP 接话对比迟缓的 1200 ms 固定 VAD]",
             f"  文件：{clips[0]} -> {clips[1]}",
@@ -512,8 +467,8 @@ def format_listening_guide(lang: str = "zh") -> str:
             "",
             "[Pair 3：附和穿透（DUAL）对比误停对比真实打断让出]",
             f"  文件：{clips[4]} -> {clips[5]} -> {clips[6]}",
-            f"  1. 在 1.10-1.42 s 用户发出轻柔附和（左耳）：{clips[4]} 保持系统在 0.15-2.95 s 流畅输出（DUAL），而 {clips[5]} 中朴素 VAD 在 1.18 s 骤停并产生约 1 s 静音直至 2.15 s。",
-            f"  2. 再播放 {clips[6]}：1.30 s 用户发起响亮多音节打断（1.30-2.45 s），系统在 150 ms 内（1.45 s）让出并在 2.65 s 回应新意图。",
+            f"  1. 在 1.10-1.42 s 用户发出轻柔真实附和（左耳）：{clips[4]} 保持系统在 0.15-2.95 s 流畅输出（DUAL），而 {clips[5]} 中朴素 VAD 在 1.18 s 骤停并产生约 1 s 静音直至 2.15 s。",
+            f"  2. 再播放 {clips[6]}：1.30 s 用户发起响亮真实打断（1.30-2.45 s），系统在 150 ms 内（1.45 s）让出并在 2.65 s 回应新意图。",
             "  3. 通过持续时间/起音/词法分数区分附和与打断（式 9-5），是真全双工与朴素 VAD 半双工的核心分界（第 9 章 §9.1.3，E09-05/06）。",
             "",
             "[Pair 4：声学回声自打断循环对比 NLMS AEC 干净打断]",
@@ -524,7 +479,7 @@ def format_listening_guide(lang: str = "zh") -> str:
             "",
             "[Clip 10：PersonaPlex 440 Hz 用户通道预填充哨兵]",
             f"  文件：{clips[9]}",
-            "  1. 在 0.00-1.50 s 左耳（Ch0）播放纯 440 Hz A4 正弦哨兵，同时右耳（Ch1）流式注入音色提示（0.08-1.04 s）与角色静音（1.10-1.50 s）。",
+            "  1. 在 0.00-1.50 s 左耳（Ch0）播放纯 440 Hz A4 正弦哨兵，同时右耳（Ch1）流式注入真实女声音色提示（0.08-1.04 s）与角色静音（1.10-1.50 s）。",
             "  2. 在 1.50 s 哨兵停止，用户于 1.65-2.45 s 实时开口，PersonaPlex 在 2.52 s 响应（70 ms 流畅接话间隙）。",
             "  3. 窄带 440 Hz 哨兵（谱平坦度接近 0，式 9-18）将预填充与真实静音区分开，避免 Moshi 系全双工权重在提示注入阶段提前开口（第 9 章 §9.3.3，E09-12）。",
         ]

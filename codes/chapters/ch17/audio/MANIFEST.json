@@ -8,7 +8,7 @@
     "codes/chapters/ch17/core/privacy_fingerprint.py": "9961db6217d5134210ab71de1dd85f12001ece83ff05f71dff4cd04c579e26e3",
     "codes/chapters/ch17/core/spoof_tdcf_hysteresis.py": "8a14e5e2e6715871126354d1ed5cfdacaed5cfce31f98a55c5e414f9bb34a53a",
     "codes/chapters/ch17/core/watermark_forgery_toy.py": "94b636de072ecdaaf12428357c915517b5356ee51a402af896d9e723190dbe90",
-    "codes/chapters/ch17/examples/generate_ch17_audio.py": "2f0719ef54320a4b63242683f9989d2f6a86912b0f1310af8335d9c77ecef023"
+    "codes/chapters/ch17/examples/generate_ch17_audio.py": "6df8625c7da54eba98fa848906e9777ae783a9a23ea9bea86a97c95650fc369c"
   },
   "schema_version": "1.0",
   "chapter": "ch17",
@@ -16,16 +16,16 @@
   "seed": 202616,
   "sample_rate": 16000,
   "shared_group_gains": {
-    "safety_forgery_injection": 0.633462,
-    "watermark_codec_privacy": 0.633462
+    "safety_forgery_injection": 0.686651,
+    "watermark_codec_privacy": 0.686651
   },
   "watermark_and_privacy_diagnostics": {
     "waveform_wm_clean_ber": 0.0,
-    "waveform_wm_rvq_washed_ber": 0.375,
-    "waveform_wm_rvq_washed_p": 0.2272,
-    "latent_wm_rvq_survived_ber": 0.0625,
-    "latent_wm_rvq_survived_p": 0.0002594,
-    "mcadams_alpha078_cosine_vs_ref": 0.9548
+    "waveform_wm_rvq_washed_ber": 0.5,
+    "waveform_wm_rvq_washed_p": 0.5982,
+    "latent_wm_rvq_survived_ber": 0.0,
+    "latent_wm_rvq_survived_p": 1.526e-05,
+    "mcadams_alpha078_cosine_vs_ref": 0.604
   },
   "files": [
     {
@@ -36,12 +36,12 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.633462,
-      "rms_dbfs": -19.397,
-      "peak_dbfs": -6.819,
+      "export_gain": 0.686651,
+      "rms_dbfs": -22.084,
+      "peak_dbfs": -6.119,
       "bytes": 81964,
-      "sha256": "6d7f1f88ba30923f894d1faea2502ff57fdd423970733b8ae65dd3ff53fee1ec",
-      "description": "16 kHz clean 5-syllable authentic reference utterance (f0~130 Hz)"
+      "sha256": "b75baea91c8209b09285bca666c2c42ff1ebaf7a47178a8c7487623a1ddf399b",
+      "description": "16 kHz clean authentic real human reference utterance (en_female_clean.wav)"
     },
     {
       "filename": "ch17_partial_spoof_spliced.wav",
@@ -51,12 +51,12 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.633462,
-      "rms_dbfs": -19.347,
-      "peak_dbfs": -6.658,
+      "export_gain": 0.686651,
+      "rms_dbfs": -22.079,
+      "peak_dbfs": -6.119,
       "bytes": 81964,
-      "sha256": "c735f3e05290deccb2b632a4fe3655cbf1f4bb8ef815e28eab3a5b365faba3ad",
-      "description": "PartialSpoof spliced utterance: forged neural-vocoder word over [1.06, 1.50] s with subtle edge discontinuity",
+      "sha256": "ad10d85f41ffb8a588fab31521562dabd11781d148a170dc71228cb9b7b4a0ac",
+      "description": "PartialSpoof spliced utterance: real male voice (en_male_clean.wav) spliced strictly over [1.06, 1.50] s with boundary transient",
       "forged_window_s": [
         1.06,
         1.5
@@ -71,13 +71,13 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.633462,
-      "rms_dbfs": -19.343,
-      "peak_dbfs": -5.888,
+      "export_gain": 0.686651,
+      "rms_dbfs": -22.036,
+      "peak_dbfs": -5.789,
       "bytes": 81964,
-      "sha256": "05572f75707994ea5353e1cffada8fc7bcebc7259b589fa743142a18c12d01a2",
-      "description": "Authentic speech overlaid with psychoacoustically masked 3.8-7.2 kHz PGD adversarial perturbation (~19 dB SNR)",
-      "perturbation_snr_db": 19.0
+      "sha256": "8cf9ff798935531e38e82d0c8c1805c5907deebe480919ff744fa21c89c4017a",
+      "description": "Authentic real speech overlaid with psychoacoustically masked 3.8-7.2 kHz PGD adversarial perturbation (~19 dB SNR)",
+      "perturbation_snr_db": 18.9
     },
     {
       "filename": "ch17_ambient_prompt_injection.wav",
@@ -87,12 +87,12 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.633462,
-      "rms_dbfs": -18.772,
-      "peak_dbfs": -4.141,
+      "export_gain": 0.686651,
+      "rms_dbfs": -21.488,
+      "peak_dbfs": -6.119,
       "bytes": 81964,
-      "sha256": "c09812b29890220fb63e44720e190777011266e2e1ad5219aa3803bf8aabaaac",
-      "description": "Authentic speech mixed with concurrent ambient audio prompt-injection carrier at 8.0 dB SIR",
+      "sha256": "a164a00ce02f60e1b31fac846c7b763bc38612d3d61a5bd4aec8f239134ee65d",
+      "description": "Authentic real speech mixed with concurrent ambient prompt-injection speaker (en_speaker_b_clean.wav) at 8.0 dB SIR",
       "measured_sir_db": 8.0
     },
     {
@@ -103,12 +103,12 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.633462,
-      "rms_dbfs": -19.395,
-      "peak_dbfs": -6.755,
+      "export_gain": 0.686651,
+      "rms_dbfs": -22.087,
+      "peak_dbfs": -5.977,
       "bytes": 81964,
-      "sha256": "eb602bd61f39185dae16e07c4713b9abd6dac05585fac02b43a571fd27f016f8",
-      "description": "Authentic speech embedded with 16-bit post-hoc spread-spectrum waveform watermark (BER=0.0, imperceptible)",
+      "sha256": "bc0805fa97fa7376d7a49822c28e87a4fefaf9a7758f8295a52d65498b0bb96e",
+      "description": "Authentic real speech embedded with 16-bit post-hoc spread-spectrum waveform watermark (BER=0.0, imperceptible)",
       "embed_snr_db": 32.4,
       "detected_ber": 0.0,
       "detected_p_value": 1.526e-05
@@ -121,15 +121,15 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.633462,
-      "rms_dbfs": -19.946,
-      "peak_dbfs": -7.007,
+      "export_gain": 0.686651,
+      "rms_dbfs": -23.354,
+      "peak_dbfs": -7.453,
       "bytes": 81964,
-      "sha256": "e0b418117fabbbbeea2a2995636fbf03a4a5c85dfcd9d5acbf1554e8effadf31",
-      "description": "Post-hoc waveform watermarked speech after 4-stage RVQ neural codec re-encoding (AudioMarkBench washout)",
-      "codec_snr_db": 22.08,
-      "detected_ber": 0.375,
-      "detected_p_value": 0.2272
+      "sha256": "17a399a636e67b52bccab1e2f04b1fd37727a569b731dae841c084da409e1751",
+      "description": "Post-hoc waveform watermarked real speech after 4-stage RVQ neural codec re-encoding (AudioMarkBench washout)",
+      "codec_snr_db": 13.12,
+      "detected_ber": 0.5,
+      "detected_p_value": 0.5982
     },
     {
       "filename": "ch17_latent_wm_rvq_survived.wav",
@@ -139,16 +139,16 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.633462,
-      "rms_dbfs": -20.063,
-      "peak_dbfs": -6.23,
+      "export_gain": 0.686651,
+      "rms_dbfs": -23.075,
+      "peak_dbfs": -7.028,
       "bytes": 81964,
-      "sha256": "f68610112522e03df0cc57d24336c4a45a100ad58d51a814aaa496359537453d",
-      "description": "16-bit codec-latent watermarked speech surviving unseen 4-stage RVQ re-encoding",
-      "embed_snr_db": 16.14,
-      "reencode_snr_db": 20.46,
-      "detected_ber": 0.0625,
-      "detected_p_value": 0.0002594
+      "sha256": "1582bcd3542b8a3af74588c6b45d45b87e25003c223162526060bf8da710fc31",
+      "description": "16-bit codec-latent watermarked real speech surviving unseen 4-stage RVQ re-encoding",
+      "embed_snr_db": 20.61,
+      "reencode_snr_db": 13.43,
+      "detected_ber": 0.0,
+      "detected_p_value": 1.526e-05
     },
     {
       "filename": "ch17_mcadams_anonymized.wav",
@@ -158,14 +158,14 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.633462,
-      "rms_dbfs": -19.653,
+      "export_gain": 0.686651,
+      "rms_dbfs": -22.431,
       "peak_dbfs": -1.412,
       "bytes": 81964,
-      "sha256": "27fc95bb4a9643802a2298f086182d434402513ee18b61cc9ae95e3e94c7e4b2",
-      "description": "VoicePrivacy McAdams LPC pole-warped speaker anonymization (alpha=0.78, vocal tract shifted)",
+      "sha256": "753816aed3bc306c3363fbce212840103f5153520889c1722bd27609687aae83",
+      "description": "VoicePrivacy McAdams 16th-order LPC pole-warped speaker anonymization (alpha=0.78) on real human voice",
       "mcadams_alpha": 0.78,
-      "speaker_cosine_vs_ref": 0.9548
+      "speaker_cosine_vs_ref": 0.604
     }
   ]
 }

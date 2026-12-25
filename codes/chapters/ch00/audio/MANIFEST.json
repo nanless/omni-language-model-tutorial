@@ -2,31 +2,33 @@
   "schema_version": 1,
   "chapter": "ch00",
   "seed": 2026,
-  "origin": "original deterministic mathematical synthesis (pure NumPy)",
+  "origin": "real Mandarin speech master (zh_female_clean.wav) for PCM SQNR + pure NumPy chirp for Nyquist aliasing",
   "environment": {
     "backend": "pure_numpy",
     "float_dtype": "float64",
     "pcm_format": "int16_le"
   },
-  "rights": "Original mathematical synthesis under repository MIT license; no third-party recordings.",
+  "rights": "Chirp under repository MIT license; real Mandarin speech master from LibriVox (Public Domain Mark 1.0).",
   "pcm": "signed little-endian 16-bit, round-to-nearest-even; no dither; shared per-group export gain",
-  "listening": "Start at low device volume. No automatic playback. Controlled pedagogical synthesis only.",
+  "listening": "Start at low device volume. No automatic playback. Real speech & controlled aliasing demos.",
   "generator_inputs": {
-    "codes/chapters/ch00/examples/generate_ch00_audio.py": "842a3ca806da339575e4cf7cc1799fa7855699ec964d7961912272f5ea4e6c63",
+    "assets/audio/real_voice/downloaded/zh_female_clean.wav": "6f72a391456192ef42e55e3cbdcc867d7a833508b0fe7a76fe9e6a3236508423",
     "codes/chapters/ch00/core/math_foundations.py": "4f002fc35de87d7baac062c18e91ccd3384472d37fd4b5cb964f97c8ae048ba0",
-    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc"
+    "codes/chapters/ch00/examples/generate_ch00_audio.py": "53820cb4ca1b85c13b8b3c0f9d1b681536cac8ecc4c5fd6be95bc70e668a4c7d",
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "codes/chapters/ch00/real_audio_loader.py": "b9cf352773b315d059a6516636e53859753e7691e15209db158e29bb80724662"
   },
   "groups": {
     "aliasing_nyquist": {
       "export_gain": 0.5,
       "normalization": "shared_group_gain_no_per_file_peak_norm",
-      "signal": "2.0 s linear chirp 400 Hz -> 3600 Hz with 20 ms squared-sine fade"
+      "signal": "2.0 s linear chirp 400 Hz -> 3600 Hz with 20 ms squared-sine fade (physical aliasing reference)"
     },
     "pcm_bitdepth_sqnr": {
       "export_gain": 0.65,
       "normalization": "shared_group_gain_no_per_file_peak_norm",
-      "signal": "2.0 s 3-vowel harmonic formant phrase at 16 kHz with dynamic contour",
-      "crest_factor_db": 10.3
+      "signal": "2.0 s real Mandarin female speech (zh_female_clean.wav) at 16 kHz with 20 ms edge fade",
+      "crest_factor_db": 16.08
     }
   },
   "files": [
@@ -67,40 +69,40 @@
     {
       "file": "ch00_pcm_16bit.wav",
       "chapter": "ch00",
-      "sha256": "8b56298753ae68380339d2e2ee38d3abef7af2165f4118fb03ca69c66011aad1",
+      "sha256": "e21800c10b89f730e0d75a085b1c44a388c634790933cc1edc4ed24cd1ac9d62",
       "sample_rate_hz": 16000,
       "channels": 1,
       "sample_width_bytes": 2,
       "n_samples": 32000,
       "duration_s": 2.0,
       "export_gain": 0.65,
-      "rms_dbfs": -14.04,
+      "rms_dbfs": -19.82,
       "peak_dbfs": -3.74,
       "byte_size": 64044,
       "group": "pcm_bitdepth_sqnr",
       "quant_bits": 16,
       "theoretical_fullscale_sine_sqnr_db": 98.09,
-      "measured_sqnr_db": 90.78,
-      "description": "Speech-like formant phrase quantized to 16-bit uniform PCM."
+      "measured_sqnr_db": 85.04,
+      "description": "Real Mandarin female speech (zh_female_clean.wav) quantized to 16-bit uniform PCM."
     },
     {
       "file": "ch00_pcm_4bit_quant.wav",
       "chapter": "ch00",
-      "sha256": "8f40f4244c27b3fc28297ddb2dcbb52713702acab3c47c25dcb5703cb613d022",
+      "sha256": "b8ab8044f1b4fcfafebb2fa41a1596a2c3df132e79d37fc7358f7c451a0cfb12",
       "sample_rate_hz": 16000,
       "channels": 1,
       "sample_width_bytes": 2,
       "n_samples": 32000,
       "duration_s": 2.0,
       "export_gain": 0.65,
-      "rms_dbfs": -13.97,
+      "rms_dbfs": -19.68,
       "peak_dbfs": -3.74,
       "byte_size": 64044,
       "group": "pcm_bitdepth_sqnr",
       "quant_bits": 4,
       "theoretical_fullscale_sine_sqnr_db": 25.84,
-      "measured_sqnr_db": 18.36,
-      "description": "Same phrase quantized to 4-bit (16-level) uniform PCM and stored in 16-bit WAV at identical export gain."
+      "measured_sqnr_db": 13.7,
+      "description": "Same real Mandarin female speech quantized to 4-bit (16-level) uniform PCM and stored in 16-bit WAV at identical export gain."
     }
   ]
 }

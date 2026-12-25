@@ -6,7 +6,7 @@
     "codes/chapters/ch18/core/gui_and_audiovla.py": "8f945217249ba24e3e422bf49c34a10f387b9a5c3fad48bfdc70f24e69a92fc6",
     "codes/chapters/ch18/core/multiclock_avatar_vla.py": "6238d3097dc373cebdac2387d86250a47c76e43544d71913dddb23920f370ddb",
     "codes/chapters/ch18/core/multiclock_sync.py": "5d03317d83e1317162315c5ef0132562311f9204a4a17cb4dd537f16d3d72023",
-    "codes/chapters/ch18/examples/generate_ch18_audio.py": "305305b6f234fd70a2b8e0fcb21f6cb231518c96113e9653920dddced4a91966"
+    "codes/chapters/ch18/examples/generate_ch18_audio.py": "1ebc1da7f947490254d43862d9a6fafe2dd3f4811a5e46eedeeea1d165c60ed1"
   },
   "schema_version": "1.0",
   "chapter": "ch18",
@@ -14,8 +14,8 @@
   "seed": 202617,
   "sample_rate": 16000,
   "shared_group_gains": {
-    "avatar_lipsync_pair": 0.973055,
-    "embodied_audiovla_pair": 0.74801
+    "avatar_lipsync_pair": 1.180556,
+    "embodied_audiovla_pair": 1.305564
   },
   "files": [
     {
@@ -26,12 +26,12 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.973055,
-      "rms_dbfs": -17.96,
-      "peak_dbfs": -1.788,
+      "export_gain": 1.180556,
+      "rms_dbfs": -16.78,
+      "peak_dbfs": -1.412,
       "bytes": 81964,
-      "sha256": "9f8eb4a73559d35c8c387fe3ca095c7a771803118abf5c8df8b718ac5fdaeb9f",
-      "description": "16 kHz bilabial-vowel lip-sync speech anchor locked at 0 ms to visual-mouth-opening click beats",
+      "sha256": "3dd5c6c4ccd932d5a18e9e145dde7f4bee08429823e374f47307d8076dca172b",
+      "description": "16 kHz real Mandarin speech (zh_male_clean.wav) lip-sync anchor locked at 0 ms to visual-mouth-opening click beats",
       "visual_click_times_s": [
         0.32,
         0.8,
@@ -49,12 +49,12 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.973055,
-      "rms_dbfs": -18.254,
+      "export_gain": 1.180556,
+      "rms_dbfs": -16.835,
       "peak_dbfs": -1.412,
       "bytes": 81964,
-      "sha256": "f69b76e77c952c76aa59f4273d625a6cc216a1df66265ff89e05f6ef4e0aad5f",
-      "description": "Identical visual click beats with +120 ms lagging speech (Delta_sync = -120 ms, outside [-60,+40] ms tight window)",
+      "sha256": "ef1d80de13a4728243abf452ed1a117714d83cf0e20f15fb71519815cfec40bd",
+      "description": "Identical visual click beats with +120 ms lagging real Mandarin speech (Delta_sync = -120 ms, outside [-60,+40] ms tight window)",
       "visual_click_times_s": [
         0.32,
         0.8,
@@ -73,27 +73,27 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.74801,
-      "rms_dbfs": -12.748,
-      "peak_dbfs": -4.342,
+      "export_gain": 1.305564,
+      "rms_dbfs": -17.296,
+      "peak_dbfs": -3.509,
       "bytes": 81964,
-      "sha256": "3d12eb134ef3b6077be3c96da8885abe7f718579767ce9baed4c272530990f4b",
-      "description": "Robot gripper contact mic: low-frequency servo hum + 0.80 s snap-fit click impact + 1.55-2.00 s frictional slip",
+      "sha256": "bff34177645e85163135f1104344bdd6481acff22a1f7b391eeaadec53b85bea",
+      "description": "Robot gripper contact mic (real industrial machine/fault recordings): low-pass servo hum + 0.80 s snap-fit click impact + 1.55-2.00 s frictional slip",
       "detected_events": [
         {
           "event_type": "impact_click",
           "start_s": 0.795,
-          "duration_ms": 10.0,
-          "hf_kurtosis": 11.22
+          "duration_ms": 15.0,
+          "hf_kurtosis": 22.74
         },
         {
           "event_type": "frictional_slip",
-          "start_s": 1.55,
-          "duration_ms": 445.0,
-          "hf_kurtosis": 4.34
+          "start_s": 1.545,
+          "duration_ms": 455.0,
+          "hf_kurtosis": 9.11
         }
       ],
-      "hum_rejection_db": 38.29
+      "hum_rejection_db": 85.02
     },
     {
       "filename": "ch18_voiceguard_estop_workshop.wav",
@@ -103,12 +103,12 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.74801,
-      "rms_dbfs": -17.298,
+      "export_gain": 1.305564,
+      "rms_dbfs": -17.959,
       "peak_dbfs": -1.412,
       "bytes": 81964,
-      "sha256": "c05d98e38968a95b73a3927a96e9534d2c7d96600fa3e13a0c423bdefe4bed84",
-      "description": "VoiceGuard urgent spoken STOP emergency command (1.20-1.56 s) at +3.0 dB active SNR over workshop noise",
+      "sha256": "c7b9692276bf2ebfb3ea9a1b433beb6059262f1ce61e4a594f8e0b8f70da9d3e",
+      "description": "VoiceGuard urgent real Mandarin speech command (zh_male_clean.wav, 1.20-1.56 s) at +3.0 dB active SNR over real industrial workshop noise",
       "command_window_s": [
         1.2,
         1.56

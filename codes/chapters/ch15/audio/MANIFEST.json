@@ -6,7 +6,7 @@
     "codes/chapters/ch15/core/foa_ambix_so3.py": "91b49f2d99282876d186f9738e9e5468b359eecef1e1c957ceab21d98e7b29d0",
     "codes/chapters/ch15/core/hearing_aid_comb.py": "ddb2c8ef1acae4fcfb2ef3186feb56e9a353dcccb690fd7a72afdc77836f1f98",
     "codes/chapters/ch15/core/spatial_foa_bridge.py": "819948f39addb2de40f74433defa427db26a8fd7a0988c3bfaad93d6886bb797",
-    "codes/chapters/ch15/examples/generate_ch15_audio.py": "75417ae5be64d461bd73870eab6df8681eeb34117457e4e270b8cff579fab148"
+    "codes/chapters/ch15/examples/generate_ch15_audio.py": "436040fb10b263971ffa1af3bae39a08f7a5f376969ef67bf8da1954f65427cf"
   },
   "schema_version": "1.0",
   "chapter": "ch15",
@@ -16,18 +16,18 @@
   "channels": 2,
   "channel_layout": "Ch0=Left, Ch1=Right (Stereo/Binaural)",
   "shared_group_gains": {
-    "se_opd_oa_gen": 0.750553,
-    "foa_binaural_spatial": 0.956583,
-    "hearing_aid_comb": 0.638091
+    "se_opd_oa_gen": 0.759363,
+    "foa_binaural_spatial": 1.1134,
+    "hearing_aid_comb": 0.833884
   },
   "diagnostics": {
     "se_opd_oa": {
       "oa_alpha": 0.6,
-      "aggressive_se_sar_target_db": 3.3275,
-      "aggressive_se_ab_sdr_db": -6.3241,
-      "oa_balanced_sar_target_db": 8.3525,
-      "oa_balanced_ab_sdr_db": -3.4564,
-      "oa_sar_gain_db": 5.025
+      "aggressive_se_sar_target_db": 4.4211,
+      "aggressive_se_ab_sdr_db": -5.4623,
+      "oa_balanced_sar_target_db": 9.5373,
+      "oa_balanced_ab_sdr_db": -2.6828,
+      "oa_sar_gain_db": 5.116
     },
     "comb_12ms_speech_notches": 44,
     "comb_2ms_speech_notches": 7
@@ -42,15 +42,15 @@
       "sample_width_bytes": 2,
       "n_frames": 51200,
       "duration_s": 3.2,
-      "export_gain": 0.750553,
-      "ch0_left_rms_dbfs": -15.323,
+      "export_gain": 0.759363,
+      "ch0_left_rms_dbfs": -18.333,
       "ch0_left_peak_dbfs": -1.31,
-      "ch1_right_rms_dbfs": -15.528,
-      "ch1_right_peak_dbfs": -2.276,
-      "ild_left_minus_right_db": 0.205,
+      "ch1_right_rms_dbfs": -18.223,
+      "ch1_right_peak_dbfs": -2.096,
+      "ild_left_minus_right_db": -0.111,
       "bytes": 204844,
-      "sha256": "1780a7debe1bdaead0907dd6f862b4e722306f1329e2f800f1bbf651825a1562",
-      "description": "Binaural noisy reverberant speech input (+2 dB SNR, RT60 ~0.35 s room tail)"
+      "sha256": "d2a57feaeca116a2650cc15b34d6ac3c63958c3bdb68923205890feabc2829b5",
+      "description": "Binaural noisy reverberant real speech input (zh_female_clean.wav + env_cafe_babble_real.wav, +2 dB SNR, RT60 ~0.35 s)"
     },
     {
       "filename": "ch15_02_aggressive_se_musical_noise.wav",
@@ -61,15 +61,15 @@
       "sample_width_bytes": 2,
       "n_frames": 51200,
       "duration_s": 3.2,
-      "export_gain": 0.750553,
-      "ch0_left_rms_dbfs": -18.205,
-      "ch0_left_peak_dbfs": -3.428,
-      "ch1_right_rms_dbfs": -18.522,
-      "ch1_right_peak_dbfs": -4.911,
-      "ild_left_minus_right_db": 0.317,
+      "export_gain": 0.759363,
+      "ch0_left_rms_dbfs": -20.914,
+      "ch0_left_peak_dbfs": -1.857,
+      "ch1_right_rms_dbfs": -20.694,
+      "ch1_right_peak_dbfs": -2.724,
+      "ild_left_minus_right_db": -0.22,
       "bytes": 204844,
-      "sha256": "0212dee249cc33130e79054672b0bb25523e2cfb5cb35c2734fb878d4f155090",
-      "description": "Aggressive nonlinear spectral subtraction: suppresses noise but injects musical-noise artifacts (SAR=3.3275 dB)"
+      "sha256": "81fc5735c089056129d315be80966f85ae4f0407d855aa783580704e9f8272c5",
+      "description": "Aggressive nonlinear spectral subtraction on real speech: suppresses noise but injects musical-noise artifacts (SAR=4.4211 dB)"
     },
     {
       "filename": "ch15_03_observation_adding_balanced.wav",
@@ -80,15 +80,15 @@
       "sample_width_bytes": 2,
       "n_frames": 51200,
       "duration_s": 3.2,
-      "export_gain": 0.750553,
-      "ch0_left_rms_dbfs": -17.294,
-      "ch0_left_peak_dbfs": -3.154,
-      "ch1_right_rms_dbfs": -17.563,
-      "ch1_right_peak_dbfs": -4.003,
-      "ild_left_minus_right_db": 0.269,
+      "export_gain": 0.759363,
+      "ch0_left_rms_dbfs": -20.047,
+      "ch0_left_peak_dbfs": -1.634,
+      "ch1_right_rms_dbfs": -19.87,
+      "ch1_right_peak_dbfs": -2.467,
+      "ild_left_minus_right_db": -0.177,
       "bytes": 204844,
-      "sha256": "f3fa027e08e41fade2f37e045805e428f93387258341b57296b7d5d4f7f988f5",
-      "description": "Observation Adding mix (alpha=0.6): masks harsh spectral holes and lifts SAR by +5.025 dB"
+      "sha256": "77873714764dd726d07cc301b350c4665e22f87269fdeff3c35a7267e8ecf2d3",
+      "description": "Observation Adding mix (alpha=0.6): masks harsh spectral holes and lifts SAR by +5.116 dB"
     },
     {
       "filename": "ch15_04_generative_clean_recon.wav",
@@ -99,15 +99,15 @@
       "sample_width_bytes": 2,
       "n_frames": 51200,
       "duration_s": 3.2,
-      "export_gain": 0.750553,
-      "ch0_left_rms_dbfs": -17.329,
-      "ch0_left_peak_dbfs": -4.927,
-      "ch1_right_rms_dbfs": -17.329,
-      "ch1_right_peak_dbfs": -4.927,
+      "export_gain": 0.759363,
+      "ch0_left_rms_dbfs": -20.353,
+      "ch0_left_peak_dbfs": -4.115,
+      "ch1_right_rms_dbfs": -20.353,
+      "ch1_right_peak_dbfs": -4.115,
       "ild_left_minus_right_db": 0.0,
       "bytes": 204844,
-      "sha256": "af223037b0ff072c261b173f00d9cb7291b1055d3aea3f27d97c20596356c9c3",
-      "description": "Ideal dry reference copied from the clean input before adding reverb and noise"
+      "sha256": "807aeb338447f270c2de70bfd54309964263bad315bf30362dcc63fce43fc3c7",
+      "description": "Ideal dry real-speech reference (zh_female_clean.wav) copied before adding reverb and cafe noise"
     },
     {
       "filename": "ch15_05_binaural_left_45deg_foa.wav",
@@ -118,15 +118,15 @@
       "sample_width_bytes": 2,
       "n_frames": 51200,
       "duration_s": 3.2,
-      "export_gain": 0.956583,
-      "ch0_left_rms_dbfs": -15.85,
+      "export_gain": 1.1134,
+      "ch0_left_rms_dbfs": -19.866,
       "ch0_left_peak_dbfs": -1.31,
-      "ch1_right_rms_dbfs": -19.019,
-      "ch1_right_peak_dbfs": -4.923,
-      "ild_left_minus_right_db": 3.169,
+      "ch1_right_rms_dbfs": -23.033,
+      "ch1_right_peak_dbfs": -6.483,
+      "ild_left_minus_right_db": 3.166,
       "bytes": 204844,
-      "sha256": "0e1a1e4d1caebe17b9548534112b900579e6814583b6efe3bb348a272934a77c",
-      "description": "AmbiX FOA (+45 deg Left) decoded to binaural ears: Left ear louder (ILD=+3.17 dB) & earlier (+0.38 ms ITD)"
+      "sha256": "946e54099ad4d5d6745b0cbcfd8b2a90af2d0ec024bb6ef7ff2d95acd14a31f6",
+      "description": "AmbiX FOA (+45 deg Left) on real speech decoded to binaural ears: Left ear louder (ILD=+3.17 dB) & earlier (+0.38 ms ITD)"
     },
     {
       "filename": "ch15_06_binaural_right_45deg_foa.wav",
@@ -137,15 +137,15 @@
       "sample_width_bytes": 2,
       "n_frames": 51200,
       "duration_s": 3.2,
-      "export_gain": 0.956583,
-      "ch0_left_rms_dbfs": -19.019,
-      "ch0_left_peak_dbfs": -4.923,
-      "ch1_right_rms_dbfs": -15.85,
+      "export_gain": 1.1134,
+      "ch0_left_rms_dbfs": -23.033,
+      "ch0_left_peak_dbfs": -6.483,
+      "ch1_right_rms_dbfs": -19.866,
       "ch1_right_peak_dbfs": -1.31,
-      "ild_left_minus_right_db": -3.169,
+      "ild_left_minus_right_db": -3.166,
       "bytes": 204844,
-      "sha256": "6c12fffbe529063dc29a73da021020513e0b444c2fa28770bd7827cc83dd4a49",
-      "description": "AmbiX FOA (-45 deg Right) decoded to binaural ears: Right ear louder (ILD=-3.17 dB) & earlier (-0.38 ms ITD)"
+      "sha256": "4ed2a234961948f328294566a76298ad6b56833964312c022f55edb941ba11b5",
+      "description": "AmbiX FOA (-45 deg Right) on real speech decoded to binaural ears: Right ear louder (ILD=-3.17 dB) & earlier (-0.38 ms ITD)"
     },
     {
       "filename": "ch15_07_mono_downmix_spatial_collapse.wav",
@@ -156,15 +156,15 @@
       "sample_width_bytes": 2,
       "n_frames": 51200,
       "duration_s": 3.2,
-      "export_gain": 0.956583,
-      "ch0_left_rms_dbfs": -18.391,
-      "ch0_left_peak_dbfs": -4.848,
-      "ch1_right_rms_dbfs": -18.391,
-      "ch1_right_peak_dbfs": -4.848,
+      "export_gain": 1.1134,
+      "ch0_left_rms_dbfs": -22.532,
+      "ch0_left_peak_dbfs": -5.428,
+      "ch1_right_rms_dbfs": -22.532,
+      "ch1_right_peak_dbfs": -5.428,
       "ild_left_minus_right_db": 0.0,
       "bytes": 204844,
-      "sha256": "637a9d6dd92d48f42e3c4dece0121fc575e4b73fc8e9df2063484484b4fae740",
-      "description": "Mono-downmix collapse (W_FOA only, Y=Z=X=0): ILD=0.00 dB, ITD=0.00 ms, entire 3D soundstage collapses dead-center"
+      "sha256": "2a4683429925c42dfaba5bbe429174050f934692e5fd1f036a0de7a14fd07103",
+      "description": "Mono-downmix collapse (W_FOA only, Y=Z=X=0) on real speech: ILD=0.00 dB, ITD=0.00 ms, entire 3D soundstage collapses dead-center"
     },
     {
       "filename": "ch15_08_hearing_aid_comb_12ms_vs_2ms.wav",
@@ -175,15 +175,15 @@
       "sample_width_bytes": 2,
       "n_frames": 51200,
       "duration_s": 3.2,
-      "export_gain": 0.638091,
-      "ch0_left_rms_dbfs": -16.785,
+      "export_gain": 0.833884,
+      "ch0_left_rms_dbfs": -18.527,
       "ch0_left_peak_dbfs": -1.31,
-      "ch1_right_rms_dbfs": -16.785,
+      "ch1_right_rms_dbfs": -18.527,
       "ch1_right_peak_dbfs": -1.31,
       "ild_left_minus_right_db": 0.0,
       "bytes": 204844,
-      "sha256": "5346abc10bd2e58f18047dba3baa6663a7d9564b1e5a2ed6ea8844907180c70c",
-      "description": "Open-fit hearing-aid comb A/B: [0.10-1.432s] 12 ms delay (44 speech notches, metallic) vs [1.78-3.102s] 2 ms delay (7 notches, crisp)"
+      "sha256": "c626349f1e9f16b5e48100b78de74a77e23da859f755f21587356056b67b766c",
+      "description": "Open-fit hearing-aid comb A/B on real speech (zh_female_clean.wav): [0.10-1.432s] 12 ms delay (44 notches) vs [1.78-3.102s] 2 ms delay (7 notches)"
     }
   ]
 }

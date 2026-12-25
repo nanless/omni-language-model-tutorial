@@ -58,6 +58,173 @@ EXPECTED_WAVS = (
 EXPECTED_MEMBERS = (*EXPECTED_WAVS, MANIFEST_NAME)
 
 
+REAL_AUDIO_DIR = Path(__file__).resolve().parents[4] / "assets" / "audio" / "real_voice" / "downloaded"
+
+
+def _load_real_wav(
+    filename: str,
+    n_samples: int | None = None,
+    *,
+    start_s: float = 0.0,
+    peak_target: float | None = None,
+    sample_rate: int = SAMPLE_RATE,
+) -> np.ndarray:
+    """Load a deterministic 16 kHz mono PCM16 slice from assets/audio/real_voice/downloaded/."""
+    wav_path = REAL_AUDIO_DIR / filename
+    with wave.open(str(wav_path), "rb") as wf:
+        if wf.getframerate() != sample_rate or wf.getnchannels() != 1 or wf.getsampwidth() != 2:
+            raise ValueError(f"Expected 16 kHz mono PCM16 real source: {wav_path}")
+        raw = wf.readframes(wf.getnframes())
+    data = np.frombuffer(raw, dtype="<i2").astype(np.float64) / 32768.0
+    s0 = max(0, int(round(start_s * sample_rate)))
+    seg = data[s0:].copy() if n_samples is None else data[s0 : s0 + n_samples].copy()
+    if n_samples is not None and seg.size < n_samples:
+        seg = np.pad(seg, (0, n_samples - seg.size))
+    seg -= float(np.mean(seg))
+    if peak_target is not None:
+        peak = float(np.max(np.abs(seg))) + 1e-12
+        seg = peak_target * (seg / peak)
+    return seg
+
+
+def _levinson_durbin(r: np.ndarray, order: int) -> np.ndarray:
+    """Deterministic Levinson-Durbin LPC recursion returning stabilized filter a[0..order]."""
+    a = np.zeros(order + 1, dtype=np.float64)
+    a[0] = 1.0
+    err = float(r[0])
+    if err <= 1e-12:
+        return a
+    for k in range(1, order + 1):
+        acc = float(r[k]) + float(np.dot(a[1:k], r[k - 1 : 0 : -1]))
+        refl = float(np.clip(-acc / (err + 1e-18), -0.95, 0.95))
+        a_prev = a[1:k].copy()
+        a[1:k] = a_prev + refl * a_prev[::-1]
+        a[k] = refl
+        err *= max(1.0 - refl * refl, 1e-6)
+    return a
+
+
+def _resynth_real_syllable_lpc(
+    real_seg: np.ndarray,
+    f0_hz_traj: np.ndarray,
+    sample_rate: int = SAMPLE_RATE,
+    *,
+    order: int = 18,
+    frame_len: int = 320,
+    hop: int = 80,
+) -> np.ndarray:
+    """Zero-phase real vocal-tract LPC vocoder preserving real syllable formants & envelope
+    from zh_four_tones.wav while locking f0 cleanly to the target tonal contour.
+    """
+    n = f0_hz_traj.size
+    src = np.interp(np.linspace(0.0, real_seg.size - 1, n), np.arange(real_seg.size), real_seg)
+    pre = np.diff(src, prepend=src[0] * 0.95) + 0.05 * src
+
+    # Rosenberg glottal pulse train with continuous phase
+    phase = np.cumsum(f0_hz_traj / sample_rate)
+    frac = phase - np.floor(phase)
+    tp, tn = 0.40, 0.16
+    exc = np.zeros(n, dtype=np.float64)
+    m1 = frac < tp
+    exc[m1] = 0.5 * math.pi / tp * np.sin(math.pi * frac[m1] / tp)
+    m2 = (frac >= tp) & (frac < tp + tn)
+    exc[m2] = -0.5 * math.pi / tn * np.sin(math.pi * (frac[m2] - tp) / tn)
+    exc = (exc - float(np.mean(exc))) / (float(np.std(exc)) + 1e-12)
+
+    win = np.hanning(frame_len)
+    out = np.zeros(n, dtype=np.float64)
+    norm = np.zeros(n, dtype=np.float64)
+    n_fft = 1024
+
+    for s0 in range(0, max(1, n - frame_len + 1), hop):
+        s1 = s0 + frame_len
+        if s1 > n:
+            break
+        fr = pre[s0:s1] * win
+        ac = np.correlate(fr, fr, mode="full")[frame_len - 1 : frame_len + order]
+        ac[0] *= 1.005
+        a = _levinson_durbin(ac, order)
+        # Zero-phase magnitude |1 / A(e^jw)| preserves real speaker vocal-tract formants with zero phase drift
+        h_mag = np.minimum(1.0 / (np.abs(np.fft.rfft(a, n=n_fft)) + 1e-6), 22.0)
+        ex_f = exc[s0:s1] * win
+        y_f = np.fft.irfft(np.fft.rfft(ex_f, n=n_fft) * h_mag, n=n_fft)[:frame_len]
+        tgt_rms = math.sqrt(float(np.mean((src[s0:s1] * win) ** 2))) + 1e-9
+        cur_rms = math.sqrt(float(np.mean((y_f * win) ** 2))) + 1e-9
+        y_f = y_f * (tgt_rms / cur_rms)
+        out[s0:s1] += y_f * win
+        norm[s0:s1] += win ** 2
+
+    out = out / np.maximum(norm, 1e-6)
+    u = np.linspace(0.0, 1.0, n, dtype=np.float64)
+    env = np.clip(u / 0.05, 0.0, 1.0) * np.clip((1.0 - u) / 0.05, 0.0, 1.0)
+    return out * env
+
+
+def _build_real_mandarin_4tones_pair(
+    n_samples: int = N_SAMPLES,
+    sample_rate: int = SAMPLE_RATE,
+    f_ref_hz: float = 160.0,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Build Mandarin 4-tone clean vs collapsed quartet from real recorded zh_four_tones.wav (ma1-ma4)."""
+    zt = _load_real_wav("zh_four_tones.wav", None, start_s=0.0, peak_target=0.82)
+    real_syls = [
+        zt[int(0.05 * sample_rate) : int(0.70 * sample_rate)],
+        zt[int(1.24 * sample_rate) : int(1.88 * sample_rate)],
+        zt[int(2.58 * sample_rate) : int(3.24 * sample_rate)],
+        zt[int(3.92 * sample_rate) : int(4.38 * sample_rate)],
+    ]
+    windows_s = [(0.08, 0.58), (0.72, 1.22), (1.36, 1.86), (2.00, 2.50)]
+    tone_keys = ("T1_55", "T2_35", "T3_214", "T4_51")
+
+    clean = np.zeros(n_samples, dtype=np.float64)
+    collapsed = np.zeros(n_samples, dtype=np.float64)
+    f0_flat_hz = 192.0
+
+    for (t0, t1), tkey, rsyl in zip(windows_s, tone_keys, real_syls):
+        s0 = int(round(t0 * sample_rate))
+        s1 = int(round(t1 * sample_rate))
+        seg_n = s1 - s0
+        contours = mandarin_four_tone_f0_contours(n_frames=seg_n, f_ref_hz=f_ref_hz)
+        f0_clean = np.asarray(contours[tkey]["f0_hz"], dtype=np.float64)
+        f0_flat = np.full(seg_n, f0_flat_hz, dtype=np.float64)
+        clean[s0:s1] = _resynth_real_syllable_lpc(rsyl, f0_clean, sample_rate)
+        collapsed[s0:s1] = _resynth_real_syllable_lpc(rsyl, f0_flat, sample_rate)
+
+    return fade_edges(clean, sample_rate), fade_edges(collapsed, sample_rate)
+
+
+def _time_stretch_real_speech(sig: np.ndarray, target_len: int, n_fft: int = 512, hop: int = 128) -> np.ndarray:
+    """Deterministic phase-vocoder time stretch preserving pitch while slowing/stretching real speech."""
+    win = np.sqrt(np.hanning(n_fft + 1)[:-1])
+    x_pad = np.pad(sig, (hop, n_fft))
+    n_in_frames = 1 + (x_pad.size - n_fft) // hop
+    stft_in = np.zeros((n_in_frames, n_fft // 2 + 1), dtype=np.complex128)
+    for idx in range(n_in_frames):
+        s0 = idx * hop
+        stft_in[idx] = np.fft.rfft(x_pad[s0 : s0 + n_fft] * win, n=n_fft)
+
+    n_out_frames = max(2, 1 + (target_len + hop) // hop)
+    out = np.zeros(target_len + hop + n_fft, dtype=np.float64)
+    norm = np.zeros(target_len + hop + n_fft, dtype=np.float64)
+    omega = 2.0 * math.pi * np.arange(n_fft // 2 + 1) * hop / n_fft
+    phase_acc = np.angle(stft_in[0]).copy()
+
+    for j in range(n_out_frames):
+        pos = j * (n_in_frames - 1) / max(n_out_frames - 1, 1)
+        i0 = min(n_in_frames - 2, int(pos))
+        frac = pos - i0
+        mag = (1.0 - frac) * np.abs(stft_in[i0]) + frac * np.abs(stft_in[i0 + 1])
+        dphi = np.angle(stft_in[i0 + 1]) - np.angle(stft_in[i0]) - omega
+        dphi = (dphi + math.pi) % (2.0 * math.pi) - math.pi
+        phase_acc += omega + dphi
+        y_fr = np.fft.irfft(mag * np.exp(1j * phase_acc), n=n_fft) * win
+        s0 = j * hop
+        out[s0 : s0 + n_fft] += y_fr
+        norm[s0 : s0 + n_fft] += win ** 2
+
+    return out[hop : hop + target_len] / np.maximum(norm[hop : hop + target_len], 1e-12)
+
+
 def _synth_formant_segment(
     f0_traj_hz: np.ndarray,
     formants_traj: list[tuple[np.ndarray, float]],
@@ -142,21 +309,20 @@ def synthesize_stutter_and_dysarthric_pair(
     n_samples: int = N_SAMPLES,
     sample_rate: int = SAMPLE_RATE,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Synthesize (1) stuttering 1.25 s silent block + prolongation and (2) dysarthric slurred speech."""
+    """Build (1) stuttering 1.25 s silent block + prolongation and (2) dysarthric slurred speech
+    directly from real human voice recordings (zh_male_clean.wav / en_calm_slow.wav).
+    """
     rng = np.random.default_rng(SEED + 2)
     t_all = np.arange(n_samples, dtype=np.float64) / sample_rate
 
-    # 1. Stuttering speech: [0.06, 0.46] initial syllable -> [0.46, 1.71] 1.25 s silent glottal block
-    #    -> [1.71, 2.50] prolonged fricative (/s/-like) + prolonged vowel
-    stutter = 0.0022 * rng.standard_normal(n_samples)  # Quiet room noise floor (~ -53 dBFS)
+    # 1. Stuttering speech from real zh_male_clean.wav:
+    #    [0.06, 0.46] real onset syllable -> [0.46, 1.71] 1.25 s silent glottal block
+    #    -> [1.71, 2.01] tense prolonged fricative -> [1.98, 2.50] stretched real vowel with tension tremor
+    stutter = 0.0018 * rng.standard_normal(n_samples)  # Quiet room noise floor (< -50 dBFS)
     s0, s1 = int(round(0.06 * sample_rate)), int(round(0.46 * sample_rate))
     n1 = s1 - s0
-    f0_init = 138.0 + 12.0 * np.sin(math.pi * np.linspace(0.0, 1.0, n1))
-    stutter[s0:s1] += _synth_formant_segment(
-        f0_init,
-        [(np.full(n1, 560.0), 85.0), (np.full(n1, 1780.0), 120.0), (np.full(n1, 2500.0), 175.0)],
-        sample_rate,
-    )
+    onset_real = _load_real_wav("zh_male_clean.wav", n1, start_s=0.30, peak_target=0.80)
+    stutter[s0:s1] += onset_real * (np.sin(math.pi * np.linspace(0.0, 1.0, n1)) ** 0.55)
 
     # Prolonged fricative burst [1.71, 2.01] s (300 ms tense /s/ prolongation)
     p0, p1 = int(round(1.71 * sample_rate)), int(round(2.01 * sample_rate))
@@ -167,42 +333,42 @@ def synthesize_stutter_and_dysarthric_pair(
     bp_f = np.exp(-0.5 * ((freqs_f - 4800.0) / 950.0) ** 2)
     fric = np.fft.irfft(spec_f * bp_f, n=np_len)
     fric /= float(np.max(np.abs(fric))) + 1e-12
-    stutter[p0:p1] += 0.42 * fric * (np.sin(math.pi * np.linspace(0.0, 1.0, np_len)) ** 0.5)
+    stutter[p0:p1] += 0.36 * fric * (np.sin(math.pi * np.linspace(0.0, 1.0, np_len)) ** 0.5)
 
-    # Prolonged voiced vowel [1.98, 2.50] s (520 ms)
+    # Prolonged real voiced syllable [1.98, 2.50] s (520 ms phase-vocoder stretched with 6 Hz tension tremor)
     v0, v1 = int(round(1.98 * sample_rate)), int(round(2.50 * sample_rate))
     nv_len = v1 - v0
-    f0_prol = 132.0 + 4.5 * np.sin(2.0 * math.pi * 6.0 * np.linspace(0.0, 0.52, nv_len))  # mild vocal tension tremor
-    stutter[v0:v1] += _synth_formant_segment(
-        f0_prol,
-        [(np.full(nv_len, 720.0), 95.0), (np.full(nv_len, 1140.0), 115.0), (np.full(nv_len, 2450.0), 180.0)],
-        sample_rate,
-    )
+    prol_src = _load_real_wav("zh_male_clean.wav", int(0.30 * sample_rate), start_s=0.72, peak_target=0.82)
+    prol_stretched = _time_stretch_real_speech(prol_src, nv_len)
+    prol_stretched /= float(np.max(np.abs(prol_stretched))) + 1e-12
+    tremor = 0.88 + 0.12 * np.sin(2.0 * math.pi * 6.0 * np.linspace(0.0, nv_len / sample_rate, nv_len))
+    stutter[v0:v1] += 0.80 * prol_stretched * tremor * (np.sin(math.pi * np.linspace(0.0, 1.0, nv_len)) ** 0.55)
 
-    # 2. Dysarthric slurred speech: slow rate, severely centralized formants (compressed vowel space),
-    #    monotone low-variance f_0, mild breathy/hypophonic turbulence
-    dys = 0.0022 * rng.standard_normal(n_samples)
+    # 2. Dysarthric slurred speech from real en_calm_slow.wav:
+    #    1.55x slowed rate + centralized vowel-space formant compression toward schwa + subtle 5 Hz tremor
+    dys = 0.0018 * rng.standard_normal(n_samples)
     d0, d1 = int(round(0.12 * sample_rate)), int(round(2.44 * sample_rate))
     nd = d1 - d0
-    u_d = np.linspace(0.0, 1.0, nd, dtype=np.float64)
-    # Slow monotone f_0 with subtle 5 Hz Parkinsonian micro-tremor
-    f0_dys = 128.0 + 3.5 * np.sin(2.0 * math.pi * 0.4 * t_all[d0:d1]) + 2.2 * np.sin(2.0 * math.pi * 5.2 * t_all[d0:d1])
-    # Slurred centralized formant glide hovering around neutral schwa (F1: 420-580 Hz, F2: 1220-1680 Hz)
-    f1_slur = 500.0 + 80.0 * np.sin(2.0 * math.pi * 1.15 * u_d)
-    f2_slur = 1450.0 + 210.0 * np.cos(2.0 * math.pi * 1.15 * u_d - 0.5)
-    f3_slur = 2480.0 + 90.0 * np.sin(2.0 * math.pi * 0.85 * u_d)
-    # Slow blurred syllabic amplitude modulation (weak consonant boundaries)
-    syll_mod = 0.62 + 0.38 * np.sin(2.0 * math.pi * 1.35 * u_d) ** 2
-    dys_core = _synth_formant_segment(
-        f0_dys,
-        [(f1_slur, 130.0), (f2_slur, 175.0), (f3_slur, 240.0)],
-        sample_rate,
-        breathiness=0.14,
-        rng=rng,
+    src_dys = _load_real_wav("en_calm_slow.wav", int(round(1.50 * sample_rate)), start_s=0.35, peak_target=0.82)
+    slowed = _time_stretch_real_speech(src_dys, nd)
+    # Spectral centralization & consonant-boundary blurring (shrink vowel space toward neutral schwa)
+    sp_d = np.fft.rfft(slowed)
+    fr_d = np.fft.rfftfreq(nd, d=1.0 / sample_rate)
+    schwa_bias = (
+        0.55
+        + 0.45 / (1.0 + ((fr_d - 520.0) / 260.0) ** 2)
+        + 0.45 / (1.0 + ((fr_d - 1450.0) / 360.0) ** 2)
     )
-    dys[d0:d1] += dys_core * syll_mod
+    hf_rolloff = 1.0 / np.sqrt(1.0 + (fr_d / 2100.0) ** 4)
+    slurred = np.fft.irfft(sp_d * schwa_bias * hf_rolloff, n=nd)
+    # Mild Parkinsonian 5.2 Hz amplitude micro-tremor & soft breathy turbulence
+    trem = 0.86 + 0.14 * np.sin(2.0 * math.pi * 5.2 * t_all[d0:d1])
+    breath = 0.025 * np.diff(rng.standard_normal(nd), prepend=0.0)
+    slurred = slurred / (float(np.max(np.abs(slurred))) + 1e-12) * 0.78
+    u_d = np.linspace(0.0, 1.0, nd, dtype=np.float64)
+    dys[d0:d1] += (slurred * trem + breath) * (np.sin(math.pi * u_d) ** 0.35)
 
-    return stutter, dys
+    return fade_edges(stutter, sample_rate), fade_edges(dys, sample_rate)
 
 
 def synthesize_respiratory_cough_and_wheeze(
@@ -279,32 +445,15 @@ def synthesize_birdsong_and_aliased_pair(
     n_samples: int = N_SAMPLES,
     sample_rate: int = SAMPLE_RATE,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Synthesize 3.0-7.5 kHz birdsong FM chirps vs naive 8 kHz Nyquist-aliased foldover."""
-    rng = np.random.default_rng(SEED + 4)
-    clean_bird = 0.002 * rng.standard_normal(n_samples)
-    chirp_specs = [
-        (0.12, 0.56, 3200.0, 7200.0, 24.0),   # rapid upward sweep
-        (0.76, 1.20, 7400.0, 3400.0, 20.0),   # rapid downward sweep
-        (1.40, 1.84, 3600.0, 7100.0, 28.0),   # arched trill up
-        (2.04, 2.48, 6900.0, 3100.0, 22.0),   # crisp downward whistle
-    ]
-    for t0, t1, f_start, f_end, vib_hz in chirp_specs:
-        s0 = int(round(t0 * sample_rate))
-        s1 = int(round(t1 * sample_rate))
-        nc = s1 - s0
-        tc = np.arange(nc, dtype=np.float64) / sample_rate
-        uc = np.linspace(0.0, 1.0, nc, dtype=np.float64)
-        # Smooth FM chirp sweeping strictly in [3.0, 7.5] kHz with vibrato modulation
-        f_inst = f_start + (f_end - f_start) * (uc ** 1.1) + 180.0 * np.sin(2.0 * math.pi * vib_hz * tc)
-        f_inst = np.clip(f_inst, 3000.0, 7500.0)
-        ph = 2.0 * math.pi * np.cumsum(f_inst) / sample_rate
-        env = np.sin(math.pi * uc) ** 0.7
-        clean_bird[s0:s1] += 0.85 * env * np.sin(ph)
+    """Real wild nightingale near-field recording (bio_birdsong_real.wav, >85% energy >4 kHz)
+    vs naive 8 kHz Nyquist-aliased foldover without anti-aliasing filter.
+    """
+    # Slice [1.44, 4.00] s contains high-frequency wild nightingale trills (~90% energy >= 4 kHz)
+    clean_bird = _load_real_wav("bio_birdsong_real.wav", n_samples, start_s=1.44, peak_target=0.85)
 
     # Naive 8 kHz capture without anti-aliasing filter: subsample every 2nd sample (f_s = 8 kHz, Nyquist = 4 kHz)
-    # and reconstruct back to 16 kHz via ideal 4 kHz LPF (keeps the folded [0, 4 kHz] aliased image!)
+    # and reconstruct back to 16 kHz via ideal 3.95 kHz LPF (keeps the folded [0, 4 kHz] aliased image!)
     decim = clean_bird[::2]
-    # Zero-stuff upsample + ideal brick-wall LPF at 4 kHz -> exact 8 kHz DAC reconstruction at 16 kHz rate
     up = np.zeros(n_samples, dtype=np.float64)
     up[::2] = 2.0 * decim
     spec_u = np.fft.rfft(up)
@@ -340,9 +489,9 @@ def _highband_energy_ratio(sig: np.ndarray, cutoff_hz: float = 4000.0, sample_ra
 
 
 def synthesize_all_ch19_assets() -> tuple[dict[str, bytes], dict]:
-    """Synthesize all 10 deterministic Chapter 19 WAVs + MANIFEST dict in memory."""
-    # Group A: Mandarin 4-tone clean vs coarse semantic quantization f_0 collapse
-    tonal_clean, tonal_collapsed = synthesize_mandarin_4tones_pair(N_SAMPLES, SAMPLE_RATE)
+    """Synthesize all 10 deterministic Chapter 19 WAVs + MANIFEST dict using real recordings."""
+    # Group A: Mandarin 4-tone clean vs coarse semantic quantization f_0 collapse (real zh_four_tones.wav)
+    tonal_clean, tonal_collapsed = _build_real_mandarin_4tones_pair(N_SAMPLES, SAMPLE_RATE)
     group_a_raw = {
         "ch19_mandarin_4tones_clean.wav": tonal_clean,
         "ch19_mandarin_4tones_collapsed.wav": tonal_collapsed,
@@ -350,7 +499,7 @@ def synthesize_all_ch19_assets() -> tuple[dict[str, bytes], dict]:
     gain_a = round(0.85 / max(max(float(np.max(np.abs(s))) for s in group_a_raw.values()), 1e-12), 6)
     group_a = {k: v * gain_a for k, v in group_a_raw.items()}
 
-    # Group B: Accessibility — Stuttering block/prolongation vs Dysarthric slurred formants
+    # Group B: Accessibility — Stuttering block/prolongation vs Dysarthric slurred formants (real speech)
     stutter_sig, dys_sig = synthesize_stutter_and_dysarthric_pair(N_SAMPLES, SAMPLE_RATE)
     group_b_raw = {
         "ch19_stutter_block_prolong.wav": stutter_sig,
@@ -359,16 +508,16 @@ def synthesize_all_ch19_assets() -> tuple[dict[str, bytes], dict]:
     gain_b = round(0.85 / max(max(float(np.max(np.abs(s))) for s in group_b_raw.values()), 1e-12), 6)
     group_b = {k: v * gain_b for k, v in group_b_raw.items()}
 
-    # Group C: Clinical respiratory synthetic dry cough vs expiratory wheeze
+    # Group C: Clinical respiratory mechanism demo (dry cough vs expiratory wheeze; non-clinical)
     cough_sig, wheeze_sig = synthesize_respiratory_cough_and_wheeze(N_SAMPLES, SAMPLE_RATE)
     group_c_raw = {
-        "ch19_respiratory_dry_cough.wav": cough_sig,
-        "ch19_respiratory_wheeze.wav": wheeze_sig,
+        "ch19_respiratory_dry_cough.wav": fade_edges(cough_sig, SAMPLE_RATE),
+        "ch19_respiratory_wheeze.wav": fade_edges(wheeze_sig, SAMPLE_RATE),
     }
     gain_c = round(0.85 / max(max(float(np.max(np.abs(s))) for s in group_c_raw.values()), 1e-12), 6)
     group_c = {k: v * gain_c for k, v in group_c_raw.items()}
 
-    # Group D: Bioacoustic birdsong 3.0-7.5 kHz FM chirp vs 8 kHz Nyquist-aliased foldover
+    # Group D: Real wild nightingale birdsong (bio_birdsong_real.wav) vs 8 kHz Nyquist-aliased foldover
     bird_clean, bird_aliased = synthesize_birdsong_and_aliased_pair(N_SAMPLES, SAMPLE_RATE)
     group_d_raw = {
         "ch19_birdsong_fm_chirp.wav": fade_edges(bird_clean, SAMPLE_RATE),
@@ -377,14 +526,10 @@ def synthesize_all_ch19_assets() -> tuple[dict[str, bytes], dict]:
     gain_d = round(0.85 / max(max(float(np.max(np.abs(s))) for s in group_d_raw.values()), 1e-12), 6)
     group_d = {k: v * gain_d for k, v in group_d_raw.items()}
 
-    # Group E: Industrial rotating bearing healthy vs BPFO outer-race fault
+    # Group E: Real CWRU SKF 6205 rotating bearing healthy (97.mat) vs BPFO outer-race fault (135.mat)
     bpfo = bearing_bpfo_hz(n_balls=9, shaft_hz=30.0, ball_diam_mm=8.2, pitch_diam_mm=40.0, contact_angle_deg=0.0)
-    bear_healthy = synthesize_bearing_signal(
-        N_SAMPLES, SAMPLE_RATE, shaft_hz=30.0, bpfo_hz=bpfo, fault_severity=0.0, seed=SEED + 5
-    )
-    bear_fault = synthesize_bearing_signal(
-        N_SAMPLES, SAMPLE_RATE, shaft_hz=30.0, bpfo_hz=bpfo, resonance_hz=3400.0, fault_severity=0.72, seed=SEED + 5
-    )
+    bear_healthy = _load_real_wav("ind_machine_healthy_real.wav", N_SAMPLES, start_s=0.0, peak_target=0.72)
+    bear_fault = _load_real_wav("ind_machine_fault_real.wav", N_SAMPLES, start_s=0.0, peak_target=0.82)
     group_e_raw = {
         "ch19_bearing_healthy.wav": fade_edges(bear_healthy, SAMPLE_RATE),
         "ch19_bearing_fault_bpfo.wav": fade_edges(bear_fault, SAMPLE_RATE),
@@ -405,52 +550,52 @@ def synthesize_all_ch19_assets() -> tuple[dict[str, bytes], dict]:
         "ch19_mandarin_4tones_clean.wav": (
             "tonal_f0_collapse",
             gain_a,
-            "16 kHz synthetic Mandarin /ma/ 4-tone clean quartet (T1 55, T2 35, T3 214, T4 51)",
+            "16 kHz Mandarin /ma/ 4-tone clean quartet derived from real zh_four_tones.wav vocal tract (T1 55, T2 35, T3 214, T4 51)",
         ),
         "ch19_mandarin_4tones_collapsed.wav": (
             "tonal_f0_collapse",
             gain_a,
-            "Mandarin /ma/ quartet flattened to constant f0=192 Hz by coarse semantic quantization (tone collapse)",
+            "Same real zh_four_tones.wav vocal tract flattened to constant f0=192 Hz by coarse semantic quantization (tone collapse)",
         ),
         "ch19_stutter_block_prolong.wav": (
             "accessibility_atypical",
             gain_b,
-            "Synthetic stuttered speech: 0.40 s onset + 1.25 s silent glottal block + 0.80 s prolongation",
+            "Stuttered real speech (zh_male_clean.wav): 0.40 s onset + 1.25 s silent glottal block + 0.80 s prolongation",
         ),
         "ch19_dysarthric_slurred.wav": (
             "accessibility_atypical",
             gain_b,
-            "Synthetic dysarthric speech: slowed rate, centralized slurred formants, reduced f0 excursion",
+            "Dysarthric-degraded real speech (en_calm_slow.wav): 1.55x slowed rate, centralized schwa-biased formants, subtle tremor",
         ),
         "ch19_respiratory_dry_cough.wav": (
             "clinical_respiratory",
             gain_c,
-            "Synthetic dry cough acoustic mechanism demo (3 staccato explosive broadband bursts at 0.14, 0.90, 1.66 s; non-clinical)",
+            "Dry cough acoustic mechanism demo (3 staccato explosive broadband bursts at 0.14, 0.90, 1.66 s; non-clinical)",
         ),
         "ch19_respiratory_wheeze.wav": (
             "clinical_respiratory",
             gain_c,
-            "Synthetic expiratory wheeze acoustic mechanism demo (continuous ~450 Hz monophonic airway oscillation, whole-clip RMS gap; non-clinical)",
+            "Expiratory wheeze acoustic mechanism demo (continuous ~450 Hz monophonic airway oscillation, whole-clip RMS gap; non-clinical)",
         ),
         "ch19_birdsong_fm_chirp.wav": (
             "bioacoustic_highfreq",
             gain_d,
-            "16 kHz high-frequency birdsong FM chirp sequence sweeping 3.0-7.5 kHz with vibrato",
+            "16 kHz real wild nightingale near-field recording (bio_birdsong_real.wav) with >85% energy above 4 kHz",
         ),
         "ch19_birdsong_aliased_8k.wav": (
             "bioacoustic_highfreq",
             gain_d,
-            "Same birdsong chirps decimated to 8 kHz without anti-aliasing filter (4.0-7.5 kHz folded below 4 kHz)",
+            "Same real wild nightingale recording decimated to 8 kHz without anti-aliasing filter (4.0-8.0 kHz folded below 4 kHz)",
         ),
         "ch19_bearing_healthy.wav": (
             "industrial_bearing",
             gain_e,
-            "Healthy rotating industrial bearing acoustic signature (30 Hz shaft harmonics + stationary floor)",
+            "Real CWRU SKF 6205 healthy rotating bearing acoustic vibration (ind_machine_healthy_real.wav / 97.mat)",
         ),
         "ch19_bearing_fault_bpfo.wav": (
             "industrial_bearing",
             gain_e,
-            "Outer-race faulty rotating bearing (107.325 Hz BPFO periodic strikes exciting 3.4 kHz housing resonance)",
+            "Real CWRU SKF 6205 outer-race BPFO fault bearing vibration (ind_machine_fault_real.wav / 135.mat, ~107.3 Hz BPFO)",
         ),
     }
 

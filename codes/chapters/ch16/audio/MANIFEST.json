@@ -7,7 +7,7 @@
     "codes/chapters/ch16/core/continuous_ar_vae.py": "bfc4d348abbe4cda53c84bcee476d5ef2c68bfcfd3c2689ce072bed132ff75e5",
     "codes/chapters/ch16/core/discrete_diffusion_toy.py": "376361b496de3e695e5c58f034828bb8821732865234ea110dab7c3a2446cbe6",
     "codes/chapters/ch16/core/vrpo_antithetic.py": "c34481202cb5aa39b1f7ea56b8d17fe18ad9be6276f2fecec052d72f83b01850",
-    "codes/chapters/ch16/examples/generate_ch16_audio.py": "7d1713b6db716845a82992184b4ba9ed2e529f05d97275d20da1e0e76d33f78e"
+    "codes/chapters/ch16/examples/generate_ch16_audio.py": "153c07478121e990d9678b518db0ee82e54ca39e1dbeaff9b570e2bf72ff0904"
   },
   "schema_version": "1.0",
   "chapter": "ch16",
@@ -15,20 +15,20 @@
   "seed": 202615,
   "sample_rate": 16000,
   "shared_group_gains": {
-    "paradigm_f_comparison": 1.325488
+    "paradigm_f_comparison": 1.075195
   },
   "diagnostics": {
     "quantization_controls_log_mel_rmse": {
       "reference": 0.0,
-      "coarse_only": 1.7423,
-      "buzz_only": 5.2901,
-      "coarse_plus_buzz": 5.427
+      "coarse_only": 8.8679,
+      "buzz_only": 4.2308,
+      "coarse_plus_buzz": 4.4871
     },
     "no_sigma_lambda_cl": 1.07,
     "sigma_vae_lambda_cl": 0.9224,
-    "drift_early_half_mel_rmse": 3.3408,
-    "drift_late_half_mel_rmse": 7.53,
-    "sigma_vae_late_half_mel_rmse": 0.5933,
+    "drift_early_half_mel_rmse": 1.108,
+    "drift_late_half_mel_rmse": 3.4827,
+    "sigma_vae_late_half_mel_rmse": 0.3161,
     "diff_2step_token_acc": 0.5625,
     "diff_8step_token_acc": 1.0
   },
@@ -41,13 +41,13 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 1.325488,
-      "rms_dbfs": -19.13,
-      "peak_dbfs": -6.672,
+      "export_gain": 1.075195,
+      "rms_dbfs": -16.621,
+      "peak_dbfs": -1.754,
       "log_mel_rmse_vs_ref": 0.0,
       "bytes": 81964,
-      "sha256": "316b397e21576e42a3349cedb78d6b9254d39ad6153e918f0d3de71c80bd617d",
-      "description": "Clean 16 kHz 5-vowel formant reference phrase rendered from 25 Hz continuous latent trajectory"
+      "sha256": "8b638ef9725879740fff774a4c2068948625708cc7374bcff0d91cdbd01a52bd",
+      "description": "Clean 16 kHz real speech reference phrase (en_male_clean.wav)"
     },
     {
       "filename": "ch16_discrete_low_bitrate_buzz.wav",
@@ -57,13 +57,13 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 1.325488,
-      "rms_dbfs": -18.176,
-      "peak_dbfs": -6.008,
-      "log_mel_rmse_vs_ref": 5.427,
+      "export_gain": 1.075195,
+      "rms_dbfs": -14.394,
+      "peak_dbfs": -1.412,
+      "log_mel_rmse_vs_ref": 4.4871,
       "bytes": 81964,
-      "sha256": "ee85b463610c45804f2a850d1c41471ea22f7b02d9cd1c9472f8eaa84887f290",
-      "description": "Four-centroid 12.5 Hz trajectory with added waveform rounding and harmonics 26 and 31"
+      "sha256": "b08a7d3df309b55b8768377e3b6a9ec4007a39a4676c29c4057ba521df196627",
+      "description": "Four-centroid 12.5 Hz coarse VQ spectral collapse on real speech with added waveform rounding and HF metallic buzz"
     },
     {
       "filename": "ch16_cont_ar_drift_no_sigma.wav",
@@ -73,16 +73,16 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 1.325488,
-      "rms_dbfs": -17.428,
-      "peak_dbfs": -1.412,
-      "log_mel_rmse_vs_ref": 5.8186,
+      "export_gain": 1.075195,
+      "rms_dbfs": -17.669,
+      "peak_dbfs": -4.397,
+      "log_mel_rmse_vs_ref": 2.597,
       "bytes": 81964,
-      "sha256": "ec3a1afc775695cc2d1c5f3b27047f213e9aafe8493654f71fbc0bf0149e539d",
-      "description": "Open-loop continuous AR rollout without sigma-VAE (lambda_cl=1.07): compounding exposure-bias pitch/formant drift",
+      "sha256": "aa99adb942ca5cea85639db8a7ac80350a9dc0724bd9e95b3c3801876b34c9f5",
+      "description": "Open-loop continuous AR rollout without sigma-VAE (lambda_cl=1.07) on real speech: compounding late-half exposure-bias drift",
       "lambda_closed_loop": 1.07,
-      "early_half_mel_rmse": 3.3408,
-      "late_half_mel_rmse": 7.53
+      "early_half_mel_rmse": 1.108,
+      "late_half_mel_rmse": 3.4827
     },
     {
       "filename": "ch16_cont_ar_sigma_vae_stable.wav",
@@ -92,15 +92,15 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 1.325488,
-      "rms_dbfs": -19.214,
-      "peak_dbfs": -6.773,
-      "log_mel_rmse_vs_ref": 0.6136,
+      "export_gain": 1.075195,
+      "rms_dbfs": -16.943,
+      "peak_dbfs": -3.495,
+      "log_mel_rmse_vs_ref": 0.291,
       "bytes": 81964,
-      "sha256": "564e1876abbe9fecfb9e238219c24518ad48281879cccac708d305e626e40f78",
-      "description": "Open-loop continuous AR rollout stabilized by sigma-VAE noise injection (sigma=0.40, lambda_cl<1): locked formants",
+      "sha256": "38e4e31a67213454573fd8f8f83fb9d9dd421fb11898978733508b40ce91c748",
+      "description": "Open-loop continuous AR rollout stabilized by sigma-VAE noise injection (sigma=0.40, lambda_cl<1) on real speech",
       "lambda_closed_loop": 0.9224,
-      "late_half_mel_rmse": 0.5933
+      "late_half_mel_rmse": 0.3161
     },
     {
       "filename": "ch16_discrete_diff_2step.wav",
@@ -110,13 +110,13 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 1.325488,
-      "rms_dbfs": -18.931,
-      "peak_dbfs": -6.857,
-      "log_mel_rmse_vs_ref": 1.2671,
+      "export_gain": 1.075195,
+      "rms_dbfs": -18.127,
+      "peak_dbfs": -3.399,
+      "log_mel_rmse_vs_ref": 1.8078,
       "bytes": 81964,
-      "sha256": "5534399c370b30435707f9f2b8ea4324768daed6f351f0614bac95325df2db5f",
-      "description": "2-step parallel absorbing-mask discrete diffusion decoding: premature simultaneous unmasking glitches",
+      "sha256": "50565b438c02512eed3a7d4f0b8f3e49dba5854ae11352b5cf48c8dbfd6c3763",
+      "description": "2-step parallel absorbing-mask discrete diffusion decoding on real speech: premature simultaneous unmasking glitches",
       "diffusion_steps": 2,
       "token_accuracy": 0.5625,
       "transition_accuracy": 0.4286
@@ -129,13 +129,13 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 1.325488,
-      "rms_dbfs": -19.041,
-      "peak_dbfs": -6.847,
-      "log_mel_rmse_vs_ref": 0.7307,
+      "export_gain": 1.075195,
+      "rms_dbfs": -16.638,
+      "peak_dbfs": -1.754,
+      "log_mel_rmse_vs_ref": 0.0269,
       "bytes": 81964,
-      "sha256": "76f6567df3f288107bc5cd288f699217c7ce69ccbb6df957cceeda320fbe7b73",
-      "description": "8-step iterative confidence-based absorbing-mask discrete diffusion refinement: smooth acoustic coherence",
+      "sha256": "2d3074294b40f21f5333a2025d2201f45453f3fe4330c864fbcf5960bb2f1e69",
+      "description": "8-step iterative confidence-based absorbing-mask discrete diffusion refinement on real speech: restored coherence",
       "diffusion_steps": 8,
       "token_accuracy": 1.0,
       "transition_accuracy": 1.0

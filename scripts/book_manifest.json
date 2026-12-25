@@ -486,8 +486,8 @@
       "id": "hb06",
       "file": "06_benchmarks_errata_and_licenses.md",
       "html": "06_benchmarks_errata_and_licenses.html",
-      "title_zh": "手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账",
-      "title_en": "HB-06 · Corpora Catalog, 2026-12 Snapshots & 251-Repo Licenses",
+      "title_zh": "手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账",
+      "title_en": "HB-06 · Corpora Catalog, 2026-12 Snapshots & 268-Repo Licenses",
       "authored": true
     },
     {
@@ -596,6 +596,24 @@
       "chapters": "Ch 16",
       "title_zh": "Sim-13 · 三代水印抗 Codec 攻击、McAdams 声纹匿名化与全球合规审计台",
       "title_en": "Sim-13 · Three-Gen Watermarks, McAdams Anonymization & Global Compliance Audit",
+      "authored": true
+    },
+    {
+      "id": "sim14",
+      "badge": "Sim-14",
+      "file": "assets/readme/lab/sim14_masked_diffusion_lm.html",
+      "chapters": "Ch 17",
+      "title_zh": "Sim-14 · 吸收态掩码并行解蔽、1/τ 考分拉平与 σ-VAE 双级带检核台",
+      "title_en": "Sim-14 · Absorbing-Mask Parallel Unmasking, 1/τ ELBO Equalization & σ-VAE Band Lab",
+      "authored": true
+    },
+    {
+      "id": "sim16",
+      "badge": "Sim-16",
+      "file": "assets/readme/lab/sim16_av_lipsync_estop.html",
+      "chapters": "Ch 19",
+      "title_zh": "Sim-16 · ITU-R BT.1359 音画同步感知器与具身机器人语音急停阻尼净空台",
+      "title_en": "Sim-16 · ITU-R BT.1359 Lip-Sync Perceptor & Embodied Voice E-Stop Clearance Lab",
       "authored": true
     }
   ],

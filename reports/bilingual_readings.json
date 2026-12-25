@@ -1234,14 +1234,14 @@
         "boundary": "同章练习共享命令入口，目标与对照算法仍不同。"
       },
       {
-        "zh": "3. 全书 18 套确定性合成音频（112 段 WAV）与 `--guide` 盲听导览（`[A-一手源码核验]`）",
-        "en": "3. All 18 Deterministic Synthetic Audio Suites (112 WAVs) & `--guide` Audition (`[A-Source Verified]`)",
+        "zh": "3. 全书 18 套真实母源确定性对照音频（112 段 WAV）与 `--guide` 盲听导览（`[A-一手源码核验]`）",
+        "en": "3. All 18 Real-Source Deterministic Contrastive Audio Suites (112 WAVs) & `--guide` Audition (`[A-Source Verified]`)",
         "claim": "听同组样本可建立参数过大时失真的直觉。",
         "boundary": "共享导出增益只约束最后一步。若合成器还改了声源和滤波参数，听感无法单独归因于 CFG。"
       },
       {
-        "zh": "4. 实有 9 段真人语音（附 16 段扩展锚点规划）（`[A-一手源码核验]`）",
-        "en": "4. Governance Rules for 16 CC0 / CC-BY-4.0 Real Short Speech Anchors (`[A-Source Verified]`)",
+        "zh": "4. 随仓真实音频母源库（18 段母源 + 9 段 LibriVox 切片与扩展准入规范）（`[A-一手源码核验]`）",
+        "en": "4. Bundled Real-Audio Source Library (18 Master Clips + 9 LibriVox Excerpts & Admission Rules) (`[A-Source Verified]`)",
         "claim": "用确切来源、许可、裁剪区间、字节哈希、署名和教学目标保留可追踪关系。",
         "boundary": "字节校验只检测文件变化，不能证明语料来源和裁剪标签准确。"
       },

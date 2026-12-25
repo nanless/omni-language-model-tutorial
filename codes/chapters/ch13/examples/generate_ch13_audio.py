@@ -75,6 +75,89 @@ EXPECTED_WAVS = (
 EXPECTED_MEMBERS = (*EXPECTED_WAVS, MANIFEST_NAME)
 
 
+REAL_AUDIO_DIR = Path(__file__).resolve().parents[4] / "assets" / "audio" / "real_voice" / "downloaded"
+
+
+def _load_real_wav(
+    filename: str,
+    n_samples: int,
+    *,
+    start_s: float = 0.0,
+    peak_target: float = 0.72,
+    sample_rate: int = SAMPLE_RATE,
+) -> np.ndarray:
+    """Load a deterministic mono slice from assets/audio/real_voice/downloaded/ via stdlib wave."""
+    wav_path = REAL_AUDIO_DIR / filename
+    with wave.open(str(wav_path), "rb") as wf:
+        if wf.getframerate() != sample_rate or wf.getnchannels() != 1 or wf.getsampwidth() != 2:
+            raise ValueError(f"Expected 16 kHz mono PCM16 real source: {wav_path}")
+        raw = wf.readframes(wf.getnframes())
+    data = np.frombuffer(raw, dtype="<i2").astype(np.float64) / 32768.0
+    s0 = max(0, int(round(start_s * sample_rate)))
+    seg = data[s0 : s0 + n_samples].copy()
+    if seg.size < n_samples:
+        seg = np.pad(seg, (0, n_samples - seg.size))
+    seg -= float(np.mean(seg))
+    peak = float(np.max(np.abs(seg))) + 1e-12
+    seg = peak_target * (seg / peak)
+    return fade_edges(seg, sample_rate)
+
+
+def _apply_ode_spectral_distort(
+    ref_sig: np.ndarray,
+    latent_endpoints: list[np.ndarray],
+    exact_endpoints: list[np.ndarray],
+    *,
+    sample_rate: int = SAMPLE_RATE,
+) -> np.ndarray:
+    """Map per-segment 2D curved-flow ODE terminal error onto real speech via STFT warp/smearing.
+
+    When terminal latent matches the exact ODE endpoint (e.g. 2-step MeanFlow), the real speech
+    passes through with near-zero distortion; when naive 2-step Euler overshoots the curved spiral,
+    formants warp, high frequencies smear, and spectral phase collapses audibly.
+    """
+    n = ref_sig.size
+    n_fft = 512
+    hop = 128
+    win = np.sqrt(np.hanning(n_fft + 1)[:-1])
+    x_pad = np.pad(ref_sig, (hop, n_fft))
+    n_frames = 1 + (x_pad.size - n_fft) // hop
+    freqs = np.fft.rfftfreq(n_fft, d=1.0 / sample_rate)
+    n_bins = freqs.size
+    n_seg = len(latent_endpoints)
+
+    out = np.zeros_like(x_pad)
+    norm = np.zeros_like(x_pad)
+    bin_idx = np.arange(n_bins, dtype=np.float64)
+
+    for f_idx in range(n_frames):
+        s0 = f_idx * hop
+        frame = x_pad[s0 : s0 + n_fft] * win
+        spec = np.fft.rfft(frame, n=n_fft)
+        t_center = max(0.0, min(1.0 - 1e-9, (s0 - hop + n_fft * 0.5) / max(n, 1)))
+        seg_i = min(n_seg - 1, int(t_center * n_seg))
+        z = latent_endpoints[seg_i]
+        z_ex = exact_endpoints[seg_i]
+        err = float(np.linalg.norm(z - z_ex))
+        if err > 1e-6:
+            mag = np.abs(spec)
+            ang = np.angle(spec)
+            radial_err = max(0.0, float(np.linalg.norm(z)) - 1.25)
+            # Spectral formant warp + high-frequency damping + overshoot phase dispersion
+            warp = float(np.clip(1.0 + 0.18 * (z[0] - z_ex[0]) - 0.14 * (z[1] - z_ex[1]), 0.55, 1.65))
+            warped_mag = np.interp(bin_idx / warp, bin_idx, mag, left=0.0, right=0.0)
+            damp = np.exp(-0.55 * (err + radial_err) * (freqs / 1800.0))
+            hollow = 1.0 + 0.45 * min(err, 2.0) * np.cos(2.0 * math.pi * freqs / 420.0)
+            phase_warp = ang + 1.35 * min(err, 2.5) * np.sin(2.0 * math.pi * freqs / 550.0 + 0.4 * seg_i)
+            spec = np.maximum(warped_mag * damp * hollow, 0.0) * np.exp(1j * phase_warp)
+        y_frame = np.fft.irfft(spec, n=n_fft) * win
+        out[s0 : s0 + n_fft] += y_frame
+        norm[s0 : s0 + n_fft] += win ** 2
+
+    y = out[hop : hop + n] / np.maximum(norm[hop : hop + n], 1e-12)
+    return fade_edges(y, sample_rate)
+
+
 def _synthesize_rich_speech(
     n_samples: int,
     sample_rate: int,
@@ -203,27 +286,9 @@ def _signal_stats(sig: np.ndarray) -> tuple[float, float]:
 
 
 def synthesize_all_ch13_assets() -> tuple[dict[str, bytes], dict]:
-    """Synthesize all 8 deterministic Chapter 13 WAV demos + MANIFEST dict in memory."""
-    v_a = [(720.0, 90.0), (1120.0, 115.0), (2450.0, 175.0)]
-    v_i = [(290.0, 70.0), (2280.0, 125.0), (2980.0, 190.0)]
-    v_e = [(520.0, 80.0), (1860.0, 115.0), (2520.0, 180.0)]
-    v_u = [(320.0, 75.0), (880.0, 105.0), (2260.0, 165.0)]
-    v_o = [(560.0, 85.0), (860.0, 105.0), (2420.0, 175.0)]
-
-    # Group A: FP32 reference vs T-Mimi mixed INT8+FP32 tail vs naive full INT4 vocoder buzz
-    ref_fp32 = _synthesize_rich_speech(
-        N_SAMPLES,
-        SAMPLE_RATE,
-        f0_base=142.0,
-        syllables=[
-            (0.08, 0.52, v_a, 5500.0),
-            (0.58, 1.02, v_i, 4300.0),
-            (1.10, 1.54, v_e, 5700.0),
-            (1.62, 2.04, v_u, 4400.0),
-            (2.12, 2.48, v_o, None),
-        ],
-        seed_offset=1,
-    )
+    """Synthesize all 8 deterministic Chapter 13 WAV demos + MANIFEST dict from real speech sources."""
+    # Group A: FP32 real reference vs T-Mimi mixed INT8+FP32 tail vs naive full INT4 vocoder buzz
+    ref_fp32 = _load_real_wav("en_female_clean.wav", N_SAMPLES, start_s=0.20, peak_target=0.72)
     voc_mixed_res = simulate_vocoder_quant_cliff(
         ref_fp32, sample_rate=SAMPLE_RATE, bits_inner=8, bits_tail=32, snake_alpha=5.0
     )
@@ -232,27 +297,15 @@ def synthesize_all_ch13_assets() -> tuple[dict[str, bytes], dict]:
     )
     group_a_raw = {
         "ch13_ref_fp32_speech.wav": ref_fp32,
-        "ch13_vocoder_mixed_int8_fp32tail.wav": voc_mixed_res["waveform"],
-        "ch13_vocoder_full_int4_buzz.wav": voc_int4_res["waveform"],
+        "ch13_vocoder_mixed_int8_fp32tail.wav": fade_edges(voc_mixed_res["waveform"], SAMPLE_RATE),
+        "ch13_vocoder_full_int4_buzz.wav": fade_edges(voc_int4_res["waveform"], SAMPLE_RATE),
     }
     peak_a = max(float(np.max(np.abs(s))) for s in group_a_raw.values())
     gain_a = round(0.85 / max(peak_a, 1e-12), 6)
     group_a = {k: v * gain_a for k, v in group_a_raw.items()}
 
-    # Group B: Audio encoder W4A8 vs W4A4 fricative degradation on noisy speech (8 dB SNR)
-    fric_utterance = _synthesize_rich_speech(
-        N_SAMPLES,
-        SAMPLE_RATE,
-        f0_base=188.0,
-        syllables=[
-            (0.08, 0.50, v_i, 5800.0),
-            (0.56, 1.00, v_e, 4600.0),
-            (1.08, 1.52, v_a, 5900.0),
-            (1.60, 2.02, v_i, 4700.0),
-            (2.10, 2.48, v_e, 5600.0),
-        ],
-        seed_offset=2,
-    )
+    # Group B: Audio encoder W4A8 vs W4A4 fricative degradation on noisy real Mandarin speech (8 dB SNR)
+    fric_utterance = _load_real_wav("zh_female_clean.wav", N_SAMPLES, start_s=0.15, peak_target=0.72)
     enc_res = simulate_encoder_w4a8_vs_w4a4(fric_utterance, sample_rate=SAMPLE_RATE, snr_db=8.0, seed=1209)
     # Encoder diagnostics are measured before the identical 20 ms playback tapers.
     group_b_raw = {
@@ -263,7 +316,7 @@ def synthesize_all_ch13_assets() -> tuple[dict[str, bytes], dict]:
     gain_b = round(0.85 / max(peak_b, 1e-12), 6)
     group_b = {k: v * gain_b for k, v in group_b_raw.items()}
 
-    # Group C: 16-step curved ODE vs 2-step naive Euler collapse vs 2-step MeanFlow recovery
+    # Group C: 16-step curved ODE vs 2-step naive Euler collapse vs 2-step MeanFlow recovery on real speech
     target_latents = [
         np.array([0.82, -0.95]),
         np.array([-1.05, 1.15]),
@@ -279,7 +332,7 @@ def synthesize_all_ch13_assets() -> tuple[dict[str, bytes], dict]:
         np.array([-1.15, 1.25]),
     ]
     omega_ode, decay_ode = 2.6, 1.5
-    pts_16, pts_eul2, pts_mf2 = [], [], []
+    pts_exact, pts_16, pts_eul2, pts_mf2 = [], [], [], []
     err_eul2_list, err_mf2_list = [], []
     for z0, zt in zip(z0_latents, target_latents):
         exact_end = curved_flow_exact_map(z0, 0.0, 1.0, zt, omega=omega_ode, decay=decay_ode)
@@ -289,15 +342,17 @@ def synthesize_all_ch13_assets() -> tuple[dict[str, bytes], dict]:
         # 2-step MeanFlow / Shortcut jump along exact average velocity
         z_half = z0 + 0.5 * shortcut_forward_avg_velocity(z0, 0.0, 0.5, zt, omega=omega_ode, decay=decay_ode)
         end_mf2 = z_half + 0.5 * shortcut_forward_avg_velocity(z_half, 0.5, 0.5, zt, omega=omega_ode, decay=decay_ode)
+        pts_exact.append(exact_end)
         pts_16.append(end_16)
         pts_eul2.append(end_eul2)
         pts_mf2.append(end_mf2)
         err_eul2_list.append(float(np.linalg.norm(end_eul2 - exact_end)))
         err_mf2_list.append(float(np.linalg.norm(end_mf2 - exact_end)))
 
-    ode_16_sig = _synthesize_ode_formant_clip(pts_16)
-    ode_eul2_sig = _synthesize_ode_formant_clip(pts_eul2)
-    ode_mf2_sig = _synthesize_ode_formant_clip(pts_mf2)
+    ode_base_speech = _load_real_wav("en_female_clean.wav", N_SAMPLES, start_s=0.55, peak_target=0.72)
+    ode_16_sig = _apply_ode_spectral_distort(ode_base_speech, pts_16, pts_exact)
+    ode_eul2_sig = _apply_ode_spectral_distort(ode_base_speech, pts_eul2, pts_exact)
+    ode_mf2_sig = _apply_ode_spectral_distort(ode_base_speech, pts_mf2, pts_exact)
     group_c_raw = {
         "ch13_ode_16step_reference.wav": ode_16_sig,
         "ch13_ode_2step_naive_euler_collapse.wav": ode_eul2_sig,
@@ -311,35 +366,35 @@ def synthesize_all_ch13_assets() -> tuple[dict[str, bytes], dict]:
     meta_desc = {
         "ch13_ref_fp32_speech.wav": (
             "vocoder_quant_cliff", gain_a,
-            "16 kHz FP32 reference syllabic speech with voiced vowels and 4.3-5.7 kHz sibilants",
+            "16 kHz FP32 real speech reference (en_female_clean.wav)",
         ),
         "ch13_vocoder_mixed_int8_fp32tail.wav": (
             "vocoder_quant_cliff", gain_a,
-            "T-Mimi mixed-precision vocoder (inner INT8 + waveform-adjacent tail FP32) preserving smoothness",
+            "T-Mimi mixed-precision vocoder (inner INT8 + waveform-adjacent tail FP32) on real speech preserving smoothness",
         ),
         "ch13_vocoder_full_int4_buzz.wav": (
             "vocoder_quant_cliff", gain_a,
-            "Naive full-INT4 vocoder through Snake periodicity & polyphase upsampling (high-frequency metallic buzz)",
+            "Naive full-INT4 vocoder through Snake periodicity & polyphase upsampling on real speech (high-frequency metallic buzz)",
         ),
         "ch13_encoder_w4a8_fricative_clean.wav": (
             "encoder_w4a8_vs_w4a4", gain_b,
-            "Audio encoder W4A8 on 8 dB SNR fricative-rich speech preserving 4.6-5.9 kHz sibilant envelope",
+            "Audio encoder W4A8 on 8 dB SNR noisy real Mandarin speech (zh_female_clean.wav) preserving high-frequency sibilants",
         ),
         "ch13_encoder_w4a4_fricative_degraded.wav": (
             "encoder_w4a8_vs_w4a4", gain_b,
-            "Audio encoder W4A4 (4-bit activations) on same clip exhibiting sibilant smearing & quantization hiss",
+            "Audio encoder W4A4 (4-bit activations) on same real clip exhibiting sibilant smearing & quantization hiss",
         ),
         "ch13_ode_16step_reference.wav": (
             "fewstep_ode_distill", gain_c,
-            "16-step curved-flow Midpoint ODE formant synthesis baseline (high fidelity, 16x/32-NFE cost)",
+            "16-step curved-flow Midpoint ODE reference on real speech (en_female_clean.wav; high fidelity, 16-step cost)",
         ),
         "ch13_ode_2step_naive_euler_collapse.wav": (
             "fewstep_ode_distill", gain_c,
-            "Naive 2-step Euler integration without distillation (severe trajectory overshoot & spectral collapse)",
+            "Naive 2-step Euler integration without distillation on real speech (severe trajectory overshoot & spectral collapse)",
         ),
         "ch13_ode_2step_meanflow_clean.wav": (
             "fewstep_ode_distill", gain_c,
-            "2-step MeanFlow/Consistency distilled solver cleanly recovering 16-step formant trajectory at 8x fewer steps",
+            "2-step MeanFlow/Consistency distilled solver cleanly recovering 16-step real speech at 8x fewer steps",
         ),
     }
 
@@ -534,27 +589,7 @@ def generate_custom_audio(
     diagnostics: dict[str, object] = {}
 
     if vocoder_bits is not None:
-        v_a = [(720.0, 90.0), (1120.0, 115.0), (2450.0, 175.0)]
-        v_i = [(290.0, 70.0), (2280.0, 125.0), (2980.0, 190.0)]
-        v_e = [(520.0, 80.0), (1860.0, 115.0), (2520.0, 180.0)]
-        v_u = [(320.0, 75.0), (880.0, 105.0), (2260.0, 165.0)]
-        v_o = [(560.0, 85.0), (860.0, 105.0), (2420.0, 175.0)]
-        ref_fp32 = fade_edges(
-            _synthesize_rich_speech(
-                N_SAMPLES,
-                SAMPLE_RATE,
-                f0_base=142.0,
-                syllables=[
-                    (0.08, 0.52, v_a, 5500.0),
-                    (0.58, 1.02, v_i, 4300.0),
-                    (1.10, 1.54, v_e, 5700.0),
-                    (1.62, 2.04, v_u, 4400.0),
-                    (2.12, 2.48, v_o, None),
-                ],
-                seed_offset=1,
-            ),
-            SAMPLE_RATE,
-        )
+        ref_fp32 = _load_real_wav("en_female_clean.wav", N_SAMPLES, start_s=0.20, peak_target=0.72)
         mixed_res = simulate_vocoder_quant_cliff(
             ref_fp32, sample_rate=SAMPLE_RATE, bits_inner=8, bits_tail=32, snake_alpha=5.0
         )
@@ -646,11 +681,12 @@ def generate_custom_audio(
             np.array([-1.15, 1.25]),
         ]
         omega_ode, decay_ode = 2.6, 1.5
-        pts_16, pts_custom, pts_mf2 = [], [], []
+        pts_exact, pts_16, pts_custom, pts_mf2 = [], [], [], []
         err_custom_list, err_mf2_list = [], []
         for z0, zt in zip(z0_latents, target_latents):
             exact_end = curved_flow_exact_map(z0, 0.0, 1.0, zt, omega=omega_ode, decay=decay_ode)
             v_fn = lambda z, tau, _zt=zt: curved_flow_velocity(z, tau, _zt, omega=omega_ode, decay=decay_ode)
+            pts_exact.append(exact_end)
             pts_16.append(integrate_ode_midpoint(z0, v_fn, n_steps=16)[-1])
             end_custom = integrate_ode_euler(z0, v_fn, n_steps=ode_steps)[-1]
             z_half = z0 + 0.5 * shortcut_forward_avg_velocity(z0, 0.0, 0.5, zt, omega=omega_ode, decay=decay_ode)
@@ -660,9 +696,10 @@ def generate_custom_audio(
             err_custom_list.append(float(np.linalg.norm(end_custom - exact_end)))
             err_mf2_list.append(float(np.linalg.norm(end_mf2 - exact_end)))
 
-        ode_16 = fade_edges(_synthesize_ode_formant_clip(pts_16), SAMPLE_RATE)
-        ode_custom = fade_edges(_synthesize_ode_formant_clip(pts_custom), SAMPLE_RATE)
-        ode_mf2 = fade_edges(_synthesize_ode_formant_clip(pts_mf2), SAMPLE_RATE)
+        ode_base = _load_real_wav("en_female_clean.wav", N_SAMPLES, start_s=0.55, peak_target=0.72)
+        ode_16 = _apply_ode_spectral_distort(ode_base, pts_16, pts_exact)
+        ode_custom = _apply_ode_spectral_distort(ode_base, pts_custom, pts_exact)
+        ode_mf2 = _apply_ode_spectral_distort(ode_base, pts_mf2, pts_exact)
         custom_fname = f"custom_ode_euler_{ode_steps}step.wav"
         raw_grp_c = {
             "custom_ode_16step_ref.wav": ode_16,

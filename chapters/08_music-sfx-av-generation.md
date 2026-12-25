@@ -189,8 +189,6 @@ $$\mathcal{L}_{\mathrm{REPA}} = -\frac{1}{T}\sum_{t=1}^{T} \frac{\big\langle h_\
 
 > **生态边界勘误提示**：`Meta AudioBox`（`arXiv:2312.15821`）仅开源了无参考美学评测器 **Audiobox-Aesthetics**（`arXiv:2502.05139`），并未开源其闭源音频生成权重；其余音效模型（AudioGen、Make-An-Audio、GenAu、EzAudio、AudioX、Audio-Omni 等）详见[全景生态看板](../site/ecosystem.html)。
 
-<a name="sec-8-1-5"></a>
-
 > **§8.1 失效边界**：全局文本条件驱动的单段 DiT 在面对超过 3 个精确重叠事件的复合指令时仍易出现事件漏检、计数偏差或前后倒置；单 CFG 超过 $w_{\mathrm{cfg}}>7$ 或 Dual-CFG 越过 $w_1+w_2>9$ 时，潜变量越界引发高频金属啸叫与削波，须借助显式时间戳或思维链剧本约束。
 
 ---
@@ -256,8 +254,6 @@ $$L_{\mathrm{seq}} = D \cdot f_r \cdot Q_{\mathrm{eff}}, \qquad \mathbb{E}\!\lef
 > **退役与合规警示**：Google `lyria-realtime-exp` 已于 `2026-12-15` 随 `Lyria 4` 发布永久停服；`SongBloom` 因上游仓库失效且中途由 Apache-2.0 改挂 MIT-NC 已撤出现役选型。完整停服与许可台账见[全景生态看板](../site/ecosystem.html)与 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
 
 **生成后的分轨平衡与母带三道工序**：端到端立体声输出通常还需三步轻量化后处理才能直接发行——① **分轨独立平衡与局部重绘**：用原生分轨或 §8.4 的 SAM Audio 拆开人声、鼓组、贝斯与和声，针对 $200\sim 500\ \mathrm{Hz}$ 中低频浑浊掩蔽做均衡器（EQ）微调，并对瑕疵乐句执行式 `(8-4)` 局部重绘；② **响度与峰值余量控制**：按流媒体标准控在约 $-14\ \mathrm{LUFS}$ 感知响度与 $-1.0\ \mathrm{dBTP}$ 真峰值上限（若扩散期 CFG 过冲导致波形削顶，后置压限器无法救回被切平的瞬态）；③ **超低频相位归中**：将立体声 VAE 在 $<120\ \mathrm{Hz}$ 生成的低频归为单声道（Mono Bass），避免手机单声道外放时左右反相抵消导致低音消失。
-
-<a name="sec-8-2-3"></a>
 
 > **§8.2 失效边界**：缺少全局段落锚点时，纯开环自回归的拍速偏置按式 `(8-6)` 随小节数线性发散，超过 3 分钟即出现半拍级脱节；而极低帧率（5～12.5 Hz）潜网格面对高 BPM 三十二分音符华彩跑句时会产生 `12.5%～37.5%` 起音帧碰撞，须联合符号总谱或高帧率精修。
 
@@ -382,8 +378,6 @@ $$\mathcal{L}_{\mathrm{JAVG}}(\theta) = \mathbb{E}_{\tau_v,\tau_a,\mathbf{z}_0,\
 
 > **停服警示**：`OpenAI Sora 2 / Pro` 已于 `2026-09-24` 永久停服且无直接 API 替代，不列入现役选型，完整生命周期记录见[全景生态看板](../site/ecosystem.html)与 [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json)。
 
-<a name="sec-8-3-4"></a>
-
 > **§8.3 失效边界**：**AV-Phys Bench**（`arXiv:2605.07061`）在 8 秒片段上评测多款闭源与开源 JAVG 模型发现，环境或事件突变时同步得分明显下滑，且面对**反物理常识提示**（如羽毛落棉发出铁锤声）仍易屈服于训练视觉先验；超过 10 秒的长时流式同步漂移仍须专项验收。
 
 ---
@@ -482,8 +476,6 @@ $$\Delta Q_{\mathrm{Bo}k} = \mathbb{E}\!\left[Q_{j^*} - \bar{Q}\right] \approx \
 
 > **跨章桥接与评测提醒**：本章开放词汇提示分离（SAM Audio / AudioSep）面向离线通用音景后期；低延迟实时通话降噪、盲源分离与通用语音修复（MossFormer2、AnyEnhance、UniPASE）归口[第 18 章 §18.2](18_spatial-array-enhancement-bridge.md#sec-18-2)。同时，[语言提示分离对照研究](https://arxiv.org/html/2612.22063v1)提示验收须区分“音质清晰”与“听懂提示词”两个维度（例如提示要门铃却分离出清晰的电话铃），有参考轨时须兼查相位，无参考打分（SAJ、Audiobox-Aesthetics）不可替代盲听。
 
-<a name="sec-8-4-3"></a>
-
 > **§8.4 失效边界**：SAM Audio 默认 `k=8` 配 16 步中点 ODE 达 `256 NFE`，属于离线高精度后期架构，无法用于 `<50 ms` 实时通话降噪；此外若无参考裁判面对冷门乐器或强混响失配（$\rho \to 0$），增大 $k$ 会放大裁判偏置而选出失真候选。
 
 ---
@@ -491,6 +483,8 @@ $$\Delta Q_{\mathrm{Bo}k} = \mathbb{E}\!\left[Q_{j^*} - \bar{Q}\right] \approx \
 <a name="sec-8-5"></a>
 
 ## 8.5 全章失效边界总表与 16 道零 GPU 练习（E08-01 ～ E08-16）
+
+<a name="sec-8-5-1"></a>
 
 ### 8.5.1 全章核心机制失效边界速查
 
@@ -500,6 +494,8 @@ $$\Delta Q_{\mathrm{Bo}k} = \mathbb{E}\!\left[Q_{j^*} - \bar{Q}\right] \approx \
 | **开环自回归全曲音乐 LM** | 歌词咬字强的中短乐段 | 无段落锚点时拍速偏置按式 `(8-6)` 线性发散，超 3 分钟抢拍脱轨 | 改用混合 LM+DiT 或符号规划主干（ACE-Step 1.5 XL / MiniMax-Music3 / YuE2）；核查 DiffRhythm 2 风格依赖 |
 | **V2A / JAVG 跨帧率同步** | 单镜头清晰音画同步与物理拟音 | $160\ \mathrm{BPM}$ 下 8 个三十二分音符在 12.5 Hz 碰撞率达 `37.5%`；反物理常识提示易屈服视觉先验 | 配 25 FPS Synchformer + REPA + Scaled-RoPE 与 Audio Sink Token；避开已停服接口 |
 | **双轨流匹配分离（SAM Audio）** | 离线多模态高精度分轨与后期编辑 | `Best-of-8` 达 `256 NFE` 无法实时流式；相移使原始 SI-SDR 失效且 $\rho\to 0$ 时重排坍塌 | 实时降噪交[第 18 章 §18.2](18_spatial-array-enhancement-bridge.md#sec-18-2)；后制叠加式 `(8-13)` 守恒投影并配 SAJ + 盲听 |
+
+<a name="sec-8-5-2"></a>
 
 ### 8.5.2 16 道零 GPU 练习（核心 5 题 + 拓展 11 题）
 

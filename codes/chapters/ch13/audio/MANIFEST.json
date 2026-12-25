@@ -5,7 +5,7 @@
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch13/core/consistency_pruning_toy.py": "14ea5630b33782fb56d2b4fb51f58808bd41977154a371c9798287a6dfa8fe4c",
     "codes/chapters/ch13/core/hetero_quantization.py": "c67d386b82bb6971c2669c1dbf281713ff227f83d117381f3b40456582aca1d1",
-    "codes/chapters/ch13/examples/generate_ch13_audio.py": "b8204d5bd07e6e5f8f0c7875a7476af495f598003704317eacd90c0c745658c4"
+    "codes/chapters/ch13/examples/generate_ch13_audio.py": "0b8617ca2e62b945ab4dea337a564f660c2ef537053a347c1c83e6635434eda5"
   },
   "schema_version": "1.0",
   "chapter": "ch13",
@@ -13,19 +13,19 @@
   "seed": 202612,
   "sample_rate": 16000,
   "shared_group_gains": {
-    "vocoder_quant_cliff": 1.048187,
-    "encoder_w4a8_vs_w4a4": 0.989205,
-    "fewstep_ode_distill": 0.525364
+    "vocoder_quant_cliff": 1.135741,
+    "encoder_w4a8_vs_w4a4": 1.000815,
+    "fewstep_ode_distill": 1.180556
   },
   "diagnostics": {
-    "vocoder_mixed_si_sdr_db": 38.63,
-    "vocoder_full_int4_si_sdr_db": 10.1,
-    "vocoder_full_int4_hf_buzz_db": 17.87,
-    "encoder_w4a8_fricative_err_db": -15.94,
-    "encoder_w4a4_fricative_err_db": -1.01,
-    "ode_2step_euler_sisdr_db": -2.74,
-    "ode_2step_meanflow_sisdr_db": 43.26,
-    "ode_2step_euler_hf_err_db": -0.04
+    "vocoder_mixed_si_sdr_db": 34.72,
+    "vocoder_full_int4_si_sdr_db": 7.43,
+    "vocoder_full_int4_hf_buzz_db": 5.1,
+    "encoder_w4a8_fricative_err_db": -16.49,
+    "encoder_w4a4_fricative_err_db": -0.99,
+    "ode_2step_euler_sisdr_db": -19.68,
+    "ode_2step_meanflow_sisdr_db": 18.88,
+    "ode_2step_euler_hf_err_db": 0.0
   },
   "files": [
     {
@@ -36,12 +36,12 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 1.048187,
-      "rms_dbfs": -14.836,
-      "peak_dbfs": -2.445,
+      "export_gain": 1.135741,
+      "rms_dbfs": -17.713,
+      "peak_dbfs": -1.748,
       "bytes": 81964,
-      "sha256": "5fbba15c631d0785baca3aa113920f7b07ed2ebc881ab2128d588525fc9c23e2",
-      "description": "16 kHz FP32 reference syllabic speech with voiced vowels and 4.3-5.7 kHz sibilants"
+      "sha256": "b9918e51cf72ca91660ea7bb1f4e6f13bb66289bb0389c7aaf53284163ff1323",
+      "description": "16 kHz FP32 real speech reference (en_female_clean.wav)"
     },
     {
       "filename": "ch13_vocoder_mixed_int8_fp32tail.wav",
@@ -51,14 +51,14 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 1.048187,
-      "rms_dbfs": -14.824,
-      "peak_dbfs": -2.414,
+      "export_gain": 1.135741,
+      "rms_dbfs": -17.707,
+      "peak_dbfs": -1.711,
       "bytes": 81964,
-      "sha256": "939841108b7e013aed83f2612c6c4dca838784b71fe253ab19a2bd8c30d1e523",
-      "description": "T-Mimi mixed-precision vocoder (inner INT8 + waveform-adjacent tail FP32) preserving smoothness",
-      "si_sdr_db": 38.63,
-      "hf_buzz_db": -10.66
+      "sha256": "50d404deabca591962531bad2419325e1357fdc5cfa8d1004996250e89d0fa10",
+      "description": "T-Mimi mixed-precision vocoder (inner INT8 + waveform-adjacent tail FP32) on real speech preserving smoothness",
+      "si_sdr_db": 34.72,
+      "hf_buzz_db": -21.28
     },
     {
       "filename": "ch13_vocoder_full_int4_buzz.wav",
@@ -68,14 +68,14 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 1.048187,
-      "rms_dbfs": -14.534,
+      "export_gain": 1.135741,
+      "rms_dbfs": -17.685,
       "peak_dbfs": -1.412,
       "bytes": 81964,
-      "sha256": "7ce7d4e986b34364b17315d97fcfb99b38018fe6e4482aaad49012fab0707b62",
-      "description": "Naive full-INT4 vocoder through Snake periodicity & polyphase upsampling (high-frequency metallic buzz)",
-      "si_sdr_db": 10.1,
-      "hf_buzz_db": 17.87
+      "sha256": "abf0e9d61b174c8c78e698f87df8ff875254a948fdbb77d33a82ca116f1333c9",
+      "description": "Naive full-INT4 vocoder through Snake periodicity & polyphase upsampling on real speech (high-frequency metallic buzz)",
+      "si_sdr_db": 7.43,
+      "hf_buzz_db": 5.1
     },
     {
       "filename": "ch13_encoder_w4a8_fricative_clean.wav",
@@ -85,14 +85,14 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.989205,
-      "rms_dbfs": -15.586,
-      "peak_dbfs": -1.625,
+      "export_gain": 1.000815,
+      "rms_dbfs": -18.123,
+      "peak_dbfs": -1.495,
       "bytes": 81964,
-      "sha256": "1a49241ae685cb86d42783704150c89972be463fb6c2a51ea81521b77fc99189",
-      "description": "Audio encoder W4A8 on 8 dB SNR fricative-rich speech preserving 4.6-5.9 kHz sibilant envelope",
-      "si_sdr_db": 24.03,
-      "fricative_err_db": -15.94
+      "sha256": "713d05e844d2742862bd21c972b51d9a43e00ad717225c627ce322a0fe48374d",
+      "description": "Audio encoder W4A8 on 8 dB SNR noisy real Mandarin speech (zh_female_clean.wav) preserving high-frequency sibilants",
+      "si_sdr_db": 23.22,
+      "fricative_err_db": -16.49
     },
     {
       "filename": "ch13_encoder_w4a4_fricative_degraded.wav",
@@ -102,14 +102,14 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.989205,
-      "rms_dbfs": -15.809,
+      "export_gain": 1.000815,
+      "rms_dbfs": -18.635,
       "peak_dbfs": -1.412,
       "bytes": 81964,
-      "sha256": "9fb24c8d5d7aab18ab220e64b03a1b84e3cf70fd9b7fec47c3644142befff151",
-      "description": "Audio encoder W4A4 (4-bit activations) on same clip exhibiting sibilant smearing & quantization hiss",
-      "si_sdr_db": 8.86,
-      "fricative_err_db": -1.01
+      "sha256": "9576528ff4596742da81f16e2dee820a468a54b1eab0ef9346378b94f4894b29",
+      "description": "Audio encoder W4A4 (4-bit activations) on same real clip exhibiting sibilant smearing & quantization hiss",
+      "si_sdr_db": 7.12,
+      "fricative_err_db": -0.99
     },
     {
       "filename": "ch13_ode_16step_reference.wav",
@@ -119,12 +119,12 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.525364,
-      "rms_dbfs": -15.437,
-      "peak_dbfs": -4.804,
+      "export_gain": 1.180556,
+      "rms_dbfs": -16.442,
+      "peak_dbfs": -2.422,
       "bytes": 81964,
-      "sha256": "aa1cecbf18b60624230464cdfc393fe168c9bfa33ba2a36115abb6be17cfff8b",
-      "description": "16-step curved-flow Midpoint ODE formant synthesis baseline (high fidelity, 16x/32-NFE cost)"
+      "sha256": "51418c38711431ae391324d884aadd587fc8731c9967cb50539d1add4b8d6faf",
+      "description": "16-step curved-flow Midpoint ODE reference on real speech (en_female_clean.wav; high fidelity, 16-step cost)"
     },
     {
       "filename": "ch13_ode_2step_naive_euler_collapse.wav",
@@ -134,13 +134,13 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.525364,
-      "rms_dbfs": -11.355,
-      "peak_dbfs": -1.412,
+      "export_gain": 1.180556,
+      "rms_dbfs": -30.189,
+      "peak_dbfs": -10.823,
       "bytes": 81964,
-      "sha256": "233e1f81a297a9981b780a9a34ced1c91ec5dc230a7d12163e315416ae98759e",
-      "description": "Naive 2-step Euler integration without distillation (severe trajectory overshoot & spectral collapse)",
-      "si_sdr_vs_16step_db": -2.74,
+      "sha256": "74f9c76a61c37ac8ae77a7f989a938b97d6690959bf5786c78e7928b74f230f1",
+      "description": "Naive 2-step Euler integration without distillation on real speech (severe trajectory overshoot & spectral collapse)",
+      "si_sdr_vs_16step_db": -19.68,
       "mean_latent_l2_err": 4.3203
     },
     {
@@ -151,13 +151,13 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.525364,
-      "rms_dbfs": -15.424,
-      "peak_dbfs": -4.829,
+      "export_gain": 1.180556,
+      "rms_dbfs": -15.632,
+      "peak_dbfs": -1.412,
       "bytes": 81964,
-      "sha256": "094f811dd0b8421938c24aa936759d9dfa173a955308bbd4d24eaae1588f8dbb",
-      "description": "2-step MeanFlow/Consistency distilled solver cleanly recovering 16-step formant trajectory at 8x fewer steps",
-      "si_sdr_vs_16step_db": 43.26,
+      "sha256": "3b8ce6841c044cc1764d9db463c66b455831f3578d5133a7ba72b7c6e35cd397",
+      "description": "2-step MeanFlow/Consistency distilled solver cleanly recovering 16-step real speech at 8x fewer steps",
+      "si_sdr_vs_16step_db": 18.88,
       "mean_latent_l2_err": 0.0
     }
   ]

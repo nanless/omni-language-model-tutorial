@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
 """Single-Source-of-Truth (SSOT) verifier and synchronizer for the bilingual glossary.
 
-Manages:
-  1. docs/glossary.md (preserves 151 ZH `001`..`151` rows + sorted A-Z index,
-     updates `#083` two-tier text replay ratio, and renders complete 7-group
-     151-term `## English` section using `#001`..`#151` keys with zero CJK).
-  2. chapters/21_appendix-symbols-math.md (§21.3 surgical patch only).
-  3. chapters_en/21_appendix-symbols-math.md (§21.3 surgical patch only).
+SSOT Architecture (Plan A):
+  1. docs/glossary.md is the sole full 151-term bilingual dictionary SSOT
+     (151 ZH `001`..`151` rows + 7 thematic groups + sorted A-Z index, plus
+     151 EN `#001`..`#151` rows + 7 thematic groups + EN A-Z index with zero CJK).
+  2. chapters/21_appendix-symbols-math.md (§21.3) keeps a concise Top-25
+     quick-reference table plus entry links to `../docs/glossary.md` and
+     `../site/glossary.html` (sync mode refreshes metadata/anchors only and
+     NEVER re-inflates §21.3 back to the legacy 105-row multi-group table).
+  3. chapters_en/21_appendix-symbols-math.md (§21.3) is verified in either
+     its 6-group 105-row form or a condensed Top-25 single-table form.
 
 Usage:
   python3 scripts/sync_glossary.py --check [--root <repo_dir>]
-  python3 scripts/sync_glossary.py --write [--root <repo_dir>]
+  python3 scripts/sync_glossary.py [--write] [--root <repo_dir>]
 """
 from __future__ import annotations
 
@@ -52,7 +56,7 @@ def _ch_app_a_zh_replacements(sec_prefix: str = "21") -> list[tuple[str, str]]:
     return [
         (
             "| 灾难性遗忘与文本回放 | Catastrophic Forgetting & Text Replay | 猛训语音数据容易把模型原本聪明的文本推理忘光；按 `15%～30%` 混回纯文本语料可稳住智商 | — | Ch 11, Ch 12 §12.1 |",
-            f"| 灾难性遗忘与文本回放 | Catastrophic Forgetting & Text Replay | 猛训语音数据容易把模型原本聪明的文本推理忘光；均衡 SFT 按 `15%～30%`、持续预训练或重音频 LoRA 约 `50%` 混回纯文本语料可稳住智商（见[§{sec_prefix}.1.3 表 6](#sec-{sec_prefix}-1-3)） | — | Ch 11, Ch 12 §12.1 |",
+            f"| 灾难性遗忘与文本回放 | Catastrophic Forgetting & Text Replay | 猛训语音易遗忘文本推理；均衡 SFT 按 `15%～30%`、持续预训练或重音频 LoRA 约 `50%` 混回纯文本语料稳住智商（见[§{sec_prefix}.1.3 符号总表](#sec-{sec_prefix}-1-3)） | — | Ch 11 §11.5, Ch 12 §12.1 |",
         ),
     ]
 
@@ -71,6 +75,199 @@ CJK_FULLWIDTH_RE = re.compile(
 CJK_RE = CJK_FULLWIDTH_RE
 MAX_CH20_BYTES = 250 * 1024
 EXPECTED_CH20_SEC20_3_GROUPS = [14, 13, 25, 17, 20, 16]
+EXPECTED_GLOSSARY_GROUP_COUNTS = [30, 17, 31, 14, 17, 15, 27]
+EXPECTED_TOP25_COUNT = 25
+
+# Plan A contract: Appendix A ZH §21.3 Top-25 quick-reference rows anchored to docs/glossary.md SSOT IDs.
+APPENDIX_A_TOP25_SPECS: list[dict[str, object]] = [
+    {
+        "zh_term": "模态速率鸿沟",
+        "glossary_ids": ("019",),
+        "abbrev": "—",
+        "top25_def_anchors": ("波形", "语音帧", "文本", "量级"),
+        "glossary_zh_anchors": {"019": ("波形", "声学帧", "文本", "数量级")},
+    },
+    {
+        "zh_term": "语音税",
+        "glossary_ids": ("022",),
+        "abbrev": "—",
+        "top25_def_anchors": ("文字", "推理", "语音", "掉分"),
+        "glossary_zh_anchors": {"022": ("纯文本", "推理", "口语音频")},
+    },
+    {
+        "zh_term": "对数梅尔频谱图",
+        "glossary_ids": ("011",),
+        "abbrev": "Log-Mel",
+        "top25_def_anchors": ("人耳", "功率谱", "对数", "80/128"),
+        "glossary_zh_anchors": {"011": ("人耳", "功率谱", "对数")},
+    },
+    {
+        "zh_term": "残差向量量化",
+        "glossary_ids": ("038",),
+        "abbrev": "RVQ",
+        "top25_def_anchors": ("码本", "残差"),
+        "glossary_zh_anchors": {"038": ("码本", "残差", "$Q$")},
+    },
+    {
+        "zh_term": "分裂残差向量量化",
+        "glossary_ids": ("042",),
+        "abbrev": "Split-RVQ",
+        "top25_def_anchors": ("语义", "声学", "残差", "Mimi"),
+        "glossary_zh_anchors": {"042": ("语义", "声学", "残差", "解耦")},
+    },
+    {
+        "zh_term": "有限标量量化",
+        "glossary_ids": ("039",),
+        "abbrev": "FSQ",
+        "top25_def_anchors": ("码本", "整数格点", "隐式词表"),
+        "glossary_zh_anchors": {"039": ("无码本", "整数格点", "笛卡尔积")},
+    },
+    {
+        "zh_term": "互补重叠相加流式解码",
+        "glossary_ids": ("047",),
+        "abbrev": "OLA",
+        "top25_def_anchors": ("1", "淡出淡入", "边界"),
+        "glossary_zh_anchors": {"047": ("和为 1", "淡入淡出", "边界")},
+    },
+    {
+        "zh_term": "分组查询注意力",
+        "glossary_ids": ("048",),
+        "abbrev": "GQA",
+        "top25_def_anchors": ("查询头", "共享", "KV", "repeat"),
+        "glossary_zh_anchors": {"048": ("查询头", "共享", "KV")},
+    },
+    {
+        "zh_term": "三维时间对齐旋转位置编码",
+        "glossary_ids": ("054",),
+        "abbrev": "TMRoPE",
+        "top25_def_anchors": ("文本", "音频", "视频", "40 ms"),
+        "glossary_zh_anchors": {"054": ("文本", "音频", "视频", "物理时间")},
+    },
+    {
+        "zh_term": "多码本延迟排布模式",
+        "glossary_ids": ("050",),
+        "abbrev": "—",
+        "top25_def_anchors": ("码本", "并行", "因果"),
+        "glossary_zh_anchors": {"050": ("码本", "并行", "q-1")},
+    },
+    {
+        "zh_term": "思考者-发声者解耦架构",
+        "glossary_ids": ("053",),
+        "abbrev": "Thinker–Talker",
+        "top25_def_anchors": ("Thinker", "Talker", "低延迟"),
+        "glossary_zh_anchors": {"053": ("Thinker", "Talker", "解耦")},
+    },
+    {
+        "zh_term": "连接主义时序分类",
+        "glossary_ids": ("057",),
+        "abbrev": "CTC",
+        "top25_def_anchors": ("$\\varnothing$", "空白符", "折叠", "ASR"),
+        "glossary_zh_anchors": {"057": ("$\\varnothing$", "空白符", "折叠")},
+    },
+    {
+        "zh_term": "最优传输条件流匹配",
+        "glossary_ids": ("066",),
+        "abbrev": "OT-CFM",
+        "top25_def_anchors": ("高斯噪声", "匀速", "欧拉"),
+        "glossary_zh_anchors": {"066": ("高斯噪声", "直线", "速度")},
+    },
+    {
+        "zh_term": "无分类器引导",
+        "glossary_ids": ("068",),
+        "abbrev": "CFG",
+        "top25_def_anchors": ("$w_{\\mathrm{cfg}}$", "条件", "无条件"),
+        "glossary_zh_anchors": {"068": ("$w_{\\mathrm{cfg}}$", "有条件", "无条件")},
+    },
+    {
+        "zh_term": "全双工五态决策状态机",
+        "glossary_ids": ("094",),
+        "abbrev": "5-State FSM",
+        "top25_def_anchors": ("空闲", "倾听", "等待", "发言", "双讲", "WAIT/DUAL"),
+        "glossary_zh_anchors": {"094": ("空闲", "倾听", "等待", "发言", "双讲")},
+    },
+    {
+        "zh_term": "语义轮次结束预测",
+        "glossary_ids": ("097",),
+        "abbrev": "EOT",
+        "top25_def_anchors": ("换气", "停顿", "TOR"),
+        "glossary_zh_anchors": {"097": ("换气", "停顿", "提问完毕")},
+    },
+    {
+        "zh_term": "执行代际围栏与幻影回滚",
+        "glossary_ids": ("105", "109"),
+        "abbrev": "—",
+        "top25_def_anchors": ("$g_j$", "代际", "幻影"),
+        "glossary_zh_anchors": {
+            "105": ("$g_j$", "代际", "$r < g_j$"),
+            "109": ("打断", "未播出", "裁剪"),
+        },
+    },
+    {
+        "zh_term": "灾难性遗忘与文本回放",
+        "glossary_ids": ("083",),
+        "abbrev": "—",
+        "top25_def_anchors": ("15%～30%", "50%", "纯文本", "#sec-{sec}-1-3"),
+        "glossary_zh_anchors": {"083": ("15%～30%", "50%", "纯文本")},
+    },
+    {
+        "zh_term": "群体相对与序列策略优化",
+        "glossary_ids": ("087", "088"),
+        "abbrev": "GRPO / GSPO",
+        "top25_def_anchors": ("组内", "GSPO", "几何均值", "MoE"),
+        "glossary_zh_anchors": {
+            "087": ("价值", "组内", "优势"),
+            "088": ("几何均值", "MoE"),
+        },
+    },
+    {
+        "zh_term": "可微奖励优化",
+        "glossary_ids": ("090",),
+        "abbrev": "DiffRO",
+        "top25_def_anchors": ("Gumbel-Softmax", "冻结", "奖励"),
+        "glossary_zh_anchors": {"090": ("Gumbel-Softmax", "冻结", "奖励")},
+    },
+    {
+        "zh_term": "三子系统异构混合精度量化",
+        "glossary_ids": ("114",),
+        "abbrev": "—",
+        "top25_def_anchors": ("海森", "4–8 bit", "FP16"),
+        "glossary_zh_anchors": {"114": ("曲率", "FP16", "INT4–8")},
+    },
+    {
+        "zh_term": "量化词义盲点",
+        "glossary_ids": ("116",),
+        "abbrev": "—",
+        "top25_def_anchors": ("量化", "WER", "声调"),
+        "glossary_zh_anchors": {"116": ("量化", "WER", "声调")},
+    },
+    {
+        "zh_term": "实时率与首音抵达延迟",
+        "glossary_ids": ("020", "111"),
+        "abbrev": "RTF / TTFA",
+        "top25_def_anchors": ("RTF", "$D_{\\mathrm{hop}}$", "<1", "TTFA"),
+        "glossary_zh_anchors": {
+            "020": ("$D_{\\mathrm{hop}}$", "\\mathrm{RTF} < 1"),
+            "111": ("首", "音频", "延迟"),
+        },
+    },
+    {
+        "zh_term": "原声 vs. 重建音色相似度",
+        "glossary_ids": ("121",),
+        "abbrev": "SIM-o / SIM-r",
+        "top25_def_anchors": ("SIM-o", "SIM-r", "克隆"),
+        "glossary_zh_anchors": {"121": ("SIM-o", "SIM-r", "音色克隆")},
+    },
+    {
+        "zh_term": "一阶全景声与吸收态掩码离散扩散",
+        "glossary_ids": ("127", "132"),
+        "abbrev": "FOA / MDLM",
+        "top25_def_anchors": ("FOA", "四通道", "3D", "MDLM", "[M]"),
+        "glossary_zh_anchors": {
+            "127": ("$W_{\\mathrm{FOA}}$", "四通道", "三维"),
+            "132": ("[MASK]", "并行", "掩码"),
+        },
+    },
+]
 
 ZH_020_NEW = (
     "| `020` | **实时率** | Real-Time Factor (RTF) "
@@ -389,25 +586,119 @@ def build_glossary_text(orig: str, *, root: Path = ROOT) -> str:
     return updated
 
 
-def patch_ch20_sec20_3(orig: str, replacements: list[tuple[str, str]], label: str, *, sec_prefix: str = "21") -> str:
-    sec_match = re.search(rf'(<a name="sec-{re.escape(sec_prefix)}-3"></a>)(.*?)(<a name="sec-{re.escape(sec_prefix)}-4"></a>)', orig, re.S)
+def _extract_sec20_3_match(text: str, *, sec_prefix: str = "21") -> re.Match[str] | None:
+    return re.search(
+        rf'(<a name="sec-{re.escape(sec_prefix)}-3"></a>)(.*?)(<a name="sec-{re.escape(sec_prefix)}-4"></a>)',
+        text,
+        re.S,
+    )
+
+
+def _extract_markdown_tables(text: str) -> list[list[list[str]]]:
+    """Parse contiguous Markdown pipe tables into lists of rows (excluding separator rows)."""
+    tables: list[list[list[str]]] = []
+    cur: list[list[str]] = []
+    for raw_ln in text.splitlines():
+        ln = raw_ln.strip()
+        if ln.startswith("|"):
+            if re.match(r"^\|[\s:\-\|]+\|$", ln):
+                continue
+            cur.append(_split_md_row(ln))
+        elif cur:
+            tables.append(cur)
+            cur = []
+    if cur:
+        tables.append(cur)
+    return tables
+
+
+def _norm_en_words(text: str) -> set[str]:
+    cleaned = text.replace("`", "").replace("–", "-").replace("—", "-").lower()
+    stop = {"and", "vs", "the", "of", "for", "with", "in", "a", "an", "to"}
+    return {w for w in re.split(r"[^a-z0-9]+", cleaned) if w and w not in stop}
+
+
+def _extract_chapter_numbers(text: str) -> set[str]:
+    nums: set[str] = set()
+    for m in re.finditer(r"Ch\s*(\d+)", text):
+        nums.add(m.group(1))
+    for m in re.finditer(r"Ch\s*\d+(?:\s*§[\d.]+)?((?:\s*,\s*\d+)+)", text):
+        for n in re.findall(r"\d+", m.group(1)):
+            nums.add(n)
+    return nums
+
+
+def _extract_group_nav_counts(sec_body: str) -> list[int] | None:
+    """Extract the 7-group entry counts from a glossary group navigation table."""
+    for tbl in _extract_markdown_tables(sec_body):
+        if len(tbl) < 2 or len(tbl[0]) != 4:
+            continue
+        data_rows = tbl[1:]
+        if all("#group-" in r[0] for r in data_rows):
+            counts: list[int] = []
+            for r in data_rows:
+                m = re.search(r"\d+", r[3])
+                if not m:
+                    return None
+                counts.append(int(m.group(0)))
+            return counts
+    return None
+
+
+def _sync_group_nav_table(sec_body: str, group_counts: list[int]) -> str:
+    """Refresh 7-group counts in Appendix A §21.3 nav table from docs/glossary.md SSOT."""
+    if len(group_counts) != 7:
+        return sec_body
+    out_lines: list[str] = []
+    for ln in sec_body.splitlines(keepends=True):
+        m = re.search(r"#group-([1-7])\)", ln)
+        if m and ln.lstrip().startswith("|"):
+            g_idx = int(m.group(1)) - 1
+            expected_count = group_counts[g_idx]
+            ln = re.sub(
+                r"\|[ \t]*`?\d+`?[ \t]*\|[ \t]*(\r?\n?)$",
+                lambda hit, cnt=expected_count: f"| `{cnt}` |{hit.group(1)}",
+                ln,
+                count=1,
+            )
+        out_lines.append(ln)
+    return "".join(out_lines)
+
+
+def patch_ch20_sec20_3(
+    orig: str,
+    replacements: list[tuple[str, str]],
+    label: str,
+    *,
+    sec_prefix: str = "21",
+    group_counts: list[int] | None = None,
+    allow_top25: bool = False,
+) -> str:
+    sec_match = _extract_sec20_3_match(orig, sec_prefix=sec_prefix)
     if not sec_match:
         raise ValueError(f"Could not locate §{sec_prefix}.3..§{sec_prefix}.4 boundaries in {label}")
     sec_body = sec_match.group(2)
+    if group_counts is not None:
+        sec_body = _sync_group_nav_table(sec_body, group_counts)
+    is_top25 = allow_top25 and not re.search(r"(?m)^####\s+", sec_body)
     for old, new in replacements:
         if new in sec_body:
             continue
-        if old not in sec_body:
-            raise ValueError(f"Expected §21.3 row not found in {label}: {old[:80]!r}")
-        sec_body = sec_body.replace(old, new, 1)
+        if old in sec_body:
+            sec_body = sec_body.replace(old, new, 1)
+            continue
+        if is_top25:
+            # In Plan A Top-25 mode, never force-inject legacy 105-row lines.
+            continue
+        raise ValueError(f"Expected §{sec_prefix}.3 row not found in {label}: {old[:80]!r}")
     return orig[:sec_match.start(2)] + sec_body + orig[sec_match.end(2):]
 
 
 def _parse_sec20_3_tables(text: str, *, sec_prefix: str = "21") -> tuple[list[int], list[list[str]]] | None:
-    m = re.search(rf'<a name="sec-{re.escape(sec_prefix)}-3"></a>(.*?)<a name="sec-{re.escape(sec_prefix)}-4"></a>', text, re.S)
+    m = _extract_sec20_3_match(text, sec_prefix=sec_prefix)
     if not m:
         return None
-    parts = re.split(r"(?=^#### )", m.group(1), flags=re.M)[1:]
+    parts = re.split(r"(?=^#### )", m.group(2), flags=re.M)[1:]
     group_counts: list[int] = []
     all_rows: list[list[str]] = []
     for part in parts:
@@ -424,8 +715,43 @@ def _parse_sec20_3_tables(text: str, *, sec_prefix: str = "21") -> tuple[list[in
     return group_counts, all_rows
 
 
-def validate_invariants(root: Path, glossary_text: str, ch20_zh: str, ch20_en: str) -> list[str]:
+def _parse_top25_table(sec_body: str, *, expect_cols: int) -> list[list[str]] | None:
+    """Locate and return data rows of the single Top-25 quick-reference table in §21.3."""
+    for tbl in _extract_markdown_tables(sec_body):
+        if len(tbl) >= 2 and len(tbl[0]) == expect_cols:
+            return tbl[1:]
+    return None
+
+
+def _parse_glossary_groups(section_text: str, anchor_prefix: str, row_re: re.Pattern[str]) -> tuple[list[int], list[str]]:
+    """Verify all 7 group anchors exist and count valid entries inside each group."""
     errors: list[str] = []
+    positions: list[tuple[int, int]] = []
+    for g_no in range(1, 8):
+        anchor = f'<a id="{anchor_prefix}{g_no}"></a>'
+        pos = section_text.find(anchor)
+        if pos < 0:
+            errors.append(f"docs/glossary.md missing group anchor: {anchor}")
+        else:
+            positions.append((g_no, pos))
+    if len(positions) != 7:
+        return [], errors
+    positions.sort(key=lambda item: item[1])
+    counts: list[int] = []
+    for idx, (_g_no, start) in enumerate(positions):
+        end = positions[idx + 1][1] if idx + 1 < len(positions) else len(section_text)
+        chunk = section_text[start:end]
+        counts.append(sum(1 for ln in chunk.splitlines() if row_re.match(ln)))
+    return counts, errors
+
+
+def _validate_glossary_ssot(
+    glossary_text: str,
+) -> tuple[dict[str, dict[str, str]], dict[str, dict[str, str]], list[int], list[str]]:
+    """Validate docs/glossary.md as the sole 151-term bilingual SSOT."""
+    errors: list[str] = []
+    zh_entries: dict[str, dict[str, str]] = {}
+    en_entries: dict[str, dict[str, str]] = {}
 
     expected_ids = [f"{i:03d}" for i in range(1, 152)]
     if sorted(EN_ENTRIES.keys()) != expected_ids:
@@ -440,7 +766,33 @@ def validate_invariants(root: Path, glossary_text: str, ch20_zh: str, ch20_en: s
         zh_sec = glossary_text[:en_match.start()]
         en_sec = glossary_text[en_match.start():]
 
-    # 1. Full 151-row ZH table validation & SSOT cross-check against EN_ENTRIES
+    # 1. ZH groups, nav table, A-Z index, and full 151-row table validation
+    if '<a id="az-index"></a>' not in zh_sec:
+        errors.append("docs/glossary.md missing ZH A-Z index anchor '<a id=\"az-index\"></a>'")
+    zh_group_counts, zh_group_errs = _parse_glossary_groups(
+        zh_sec, "group-", re.compile(r"^\|\s*`\d{3}`\s*\|")
+    )
+    errors.extend(zh_group_errs)
+    if zh_group_counts and zh_group_counts != EXPECTED_GLOSSARY_GROUP_COUNTS:
+        errors.append(
+            f"docs/glossary.md ZH group counts mismatch: {zh_group_counts} != {EXPECTED_GLOSSARY_GROUP_COUNTS}"
+        )
+
+    zh_nav_counts = _extract_group_nav_counts(zh_sec)
+    if zh_nav_counts != EXPECTED_GLOSSARY_GROUP_COUNTS:
+        errors.append(
+            f"docs/glossary.md ZH top navigation counts mismatch: {zh_nav_counts} != {EXPECTED_GLOSSARY_GROUP_COUNTS}"
+        )
+
+    # Validate all Markdown tables in ZH section have no empty cells
+    for tbl_idx, tbl in enumerate(_extract_markdown_tables(zh_sec), 1):
+        width = len(tbl[0])
+        for row_idx, row in enumerate(tbl[1:], 1):
+            if len(row) != width or any(not c for c in row):
+                errors.append(
+                    f"docs/glossary.md ZH table {tbl_idx} row {row_idx} malformed or has empty cell: {row!r}"
+                )
+
     zh_row_lines = [ln for ln in zh_sec.splitlines() if re.match(r"^\|\s*`\d{3}`\s*\|", ln)]
     zh_nums = [re.match(r"^\|\s*`(\d{3})`\s*\|", ln).group(1) for ln in zh_row_lines]
     if zh_nums != expected_ids:
@@ -468,9 +820,26 @@ def validate_invariants(root: Path, glossary_text: str, ch20_zh: str, ch20_en: s
             errors.append("docs/glossary.md ZH #020 must use $D_{\\mathrm{hop}}$ (Appendix A rule N7)")
         if row_id == "083" and ("15%～30%" not in zh_def or "50%" not in zh_def):
             errors.append("docs/glossary.md ZH #083 missing two-tier text replay ratio")
+        zh_entries[row_id] = {
+            "zh_term": zh_term.strip("*").strip(),
+            "en_term": zh_en_term,
+            "definition": zh_def,
+            "chapter": zh_ch,
+        }
 
     # 2. Full 151-row EN table validation & zero-CJK/fullwidth check
     if en_sec:
+        if '<a id="en-az-index"></a>' not in en_sec:
+            errors.append("docs/glossary.md missing EN A-Z index anchor '<a id=\"en-az-index\"></a>'")
+        en_group_counts, en_group_errs = _parse_glossary_groups(
+            en_sec, "en-group-", re.compile(r"^\|\s*`#\d{3}`\s*\|")
+        )
+        errors.extend(en_group_errs)
+        if en_group_counts and en_group_counts != EXPECTED_GLOSSARY_GROUP_COUNTS:
+            errors.append(
+                f"docs/glossary.md EN group counts mismatch: {en_group_counts} != {EXPECTED_GLOSSARY_GROUP_COUNTS}"
+            )
+
         en_row_lines = [ln for ln in en_sec.splitlines() if re.match(r"^\|\s*`#\d{3}`\s*\|", ln)]
         en_nums = [re.match(r"^\|\s*`#(\d{3})`\s*\|", ln).group(1) for ln in en_row_lines]
         if en_nums != expected_ids:
@@ -485,6 +854,11 @@ def validate_invariants(root: Path, glossary_text: str, ch20_zh: str, ch20_en: s
                 exp_term, exp_def, exp_ch = EN_ENTRIES[row_id]
                 if cells[1] != f"**{exp_term}**" or cells[2] != exp_def or cells[3] != exp_ch:
                     errors.append(f"docs/glossary.md EN #{row_id} content drifts from EN_ENTRIES SSOT")
+            en_entries[row_id] = {
+                "en_term": cells[1].strip("*").strip(),
+                "definition": cells[2],
+                "chapter": cells[3],
+            }
         cjk_hits = CJK_FULLWIDTH_RE.findall(en_sec)
         if cjk_hits:
             errors.append(
@@ -497,7 +871,231 @@ def validate_invariants(root: Path, glossary_text: str, ch20_zh: str, ch20_en: s
     if "15–30%" not in EN_ENTRIES["083"][1] or "~50%" not in EN_ENTRIES["083"][1]:
         errors.append("docs/glossary.md EN #083 missing two-tier text replay ratio")
 
-    # 3. Size & Appendix A §X.3 105-row 6-group bilingual cell parity
+    return zh_entries, en_entries, zh_group_counts or EXPECTED_GLOSSARY_GROUP_COUNTS, errors
+
+
+def _validate_appendix_a_zh_top25(
+    ch20_zh: str,
+    zh_entries: dict[str, dict[str, str]],
+    en_entries: dict[str, dict[str, str]],
+    glossary_group_counts: list[int],
+    *,
+    sec_prefix: str = "21",
+) -> list[str]:
+    """Validate Plan A Appendix A ZH §21.3: entry links + 7-group nav + Top-25 single table bound to docs/glossary.md."""
+    errors: list[str] = []
+    m = _extract_sec20_3_match(ch20_zh, sec_prefix=sec_prefix)
+    if not m:
+        return [f"Could not locate §{sec_prefix}.3..§{sec_prefix}.4 boundaries in Appendix A ZH"]
+
+    sec_body = m.group(2)
+
+    # 1. Required single-source entry links
+    if "../docs/glossary.md" not in sec_body:
+        errors.append(f"Appendix A ZH §{sec_prefix}.3 missing entry link to '../docs/glossary.md'")
+    if "../site/glossary.html" not in sec_body:
+        errors.append(f"Appendix A ZH §{sec_prefix}.3 missing entry link to '../site/glossary.html'")
+    if "../docs/glossary.md#az-index" not in sec_body:
+        errors.append(f"Appendix A ZH §{sec_prefix}.3 missing A-Z index link '../docs/glossary.md#az-index'")
+    for g_no in range(1, 8):
+        link = f"../docs/glossary.md#group-{g_no}"
+        if link not in sec_body:
+            errors.append(f"Appendix A ZH §{sec_prefix}.3 missing group link '{link}'")
+
+    # 2. Must be Top-25 single-table architecture (never re-inflated with legacy #### groups)
+    if re.search(r"(?m)^####\s+", sec_body):
+        errors.append(
+            f"Appendix A ZH §{sec_prefix}.3 must use Plan A Top-25 single table without legacy '####' sub-groups"
+        )
+
+    nav_counts = _extract_group_nav_counts(sec_body)
+    if nav_counts != glossary_group_counts:
+        errors.append(
+            f"Appendix A ZH §{sec_prefix}.3 7-group nav counts drift from docs/glossary.md: "
+            f"{nav_counts} != {glossary_group_counts}"
+        )
+
+    top25_rows = _parse_top25_table(sec_body, expect_cols=5)
+    if top25_rows is None:
+        errors.append(f"Appendix A ZH §{sec_prefix}.3 missing 5-column Top-25 quick-reference table")
+        return errors
+
+    if len(top25_rows) != EXPECTED_TOP25_COUNT:
+        errors.append(
+            f"Appendix A ZH §{sec_prefix}.3 Top-25 row count mismatch: got {len(top25_rows)}, "
+            f"expected {EXPECTED_TOP25_COUNT}"
+        )
+        return errors
+
+    # 3. Row-by-row SSOT binding & anchor parity against docs/glossary.md
+    for idx, (row, spec) in enumerate(zip(top25_rows, APPENDIX_A_TOP25_SPECS), 1):
+        if len(row) != 5 or any(not c for c in row):
+            errors.append(f"Appendix A ZH §{sec_prefix}.3 Top-25 row {idx} malformed (expected 5 non-empty cols)")
+            continue
+        zh_term, en_term, zh_def, abbrev, ch_ref = row
+        exp_zh_term = str(spec["zh_term"])
+        glossary_ids = tuple(spec["glossary_ids"])  # type: ignore[arg-type]
+        exp_abbrev = str(spec["abbrev"])
+        top25_anchors = tuple(spec["top25_def_anchors"])  # type: ignore[arg-type]
+        glossary_zh_anchors = dict(spec["glossary_zh_anchors"])  # type: ignore[arg-type]
+
+        if zh_term != exp_zh_term:
+            errors.append(
+                f"Appendix A ZH §{sec_prefix}.3 Top-25 row {idx} Chinese term drift: {zh_term!r} != {exp_zh_term!r}"
+            )
+        if abbrev != exp_abbrev:
+            errors.append(
+                f"Appendix A ZH §{sec_prefix}.3 Top-25 row {idx} ({zh_term}) abbrev drift: {abbrev!r} != {exp_abbrev!r}"
+            )
+
+        # Verify every bound SSOT ID exists in docs/glossary.md ZH & EN
+        ssot_en_words: set[str] = set()
+        needed_chapters: set[str] = set()
+        row_en_words = _norm_en_words(en_term)
+        if not row_en_words:
+            errors.append(f"Appendix A ZH §{sec_prefix}.3 Top-25 row {idx} ({zh_term}) has empty English term")
+
+        for gid in glossary_ids:
+            if gid not in zh_entries or gid not in en_entries:
+                errors.append(
+                    f"Appendix A ZH §{sec_prefix}.3 Top-25 row {idx} ({zh_term}) references missing docs/glossary.md #{gid}"
+                )
+                continue
+            g_zh = zh_entries[gid]
+            g_words = _norm_en_words(g_zh["en_term"])
+            ssot_en_words |= g_words
+            if row_en_words and not (row_en_words & g_words):
+                errors.append(
+                    f"Appendix A ZH §{sec_prefix}.3 Top-25 row {idx} ({zh_term}) English term {en_term!r} "
+                    f"does not match docs/glossary.md #{gid} ({g_zh['en_term']!r})"
+                )
+            # Primary chapter in docs/glossary.md must be covered by Appendix A Top-25 chapter column
+            g_chs = re.findall(r"Ch\s*(\d+)", g_zh["chapter"])
+            if g_chs:
+                needed_chapters.add(g_chs[0])
+            # Verify docs/glossary.md ZH definition retains all key semantic/numeric anchors
+            for g_anchor in glossary_zh_anchors.get(gid, ()):
+                if g_anchor not in g_zh["definition"]:
+                    errors.append(
+                        f"docs/glossary.md ZH #{gid} definition anchor drift (missing {g_anchor!r}) "
+                        f"linked to Appendix A §{sec_prefix}.3 Top-25 row {idx} ({zh_term})"
+                    )
+
+        extra_en_words = row_en_words - ssot_en_words
+        if extra_en_words:
+            errors.append(
+                f"Appendix A ZH §{sec_prefix}.3 Top-25 row {idx} ({zh_term}) English term {en_term!r} "
+                f"drifts from docs/glossary.md {glossary_ids}: unexpected word(s) {sorted(extra_en_words)}"
+            )
+
+        row_chapters = _extract_chapter_numbers(ch_ref)
+        missing_chapters = needed_chapters - row_chapters
+        if missing_chapters:
+            errors.append(
+                f"Appendix A ZH §{sec_prefix}.3 Top-25 row {idx} ({zh_term}) chapter ref {ch_ref!r} "
+                f"missing docs/glossary.md primary chapter(s) {sorted(missing_chapters)}"
+            )
+
+        for raw_anchor in top25_anchors:
+            anchor = raw_anchor.replace("{sec}", sec_prefix)
+            if anchor not in zh_def:
+                errors.append(
+                    f"Appendix A ZH §{sec_prefix}.3 Top-25 row {idx} ({zh_term}) definition/numeric anchor drift: "
+                    f"missing {anchor!r}"
+                )
+
+    return errors
+
+
+def _validate_appendix_a_en_sec21_3(
+    ch20_en: str,
+    en_entries: dict[str, dict[str, str]],
+    glossary_group_counts: list[int],
+    *,
+    sec_prefix: str = "21",
+) -> list[str]:
+    """Validate Appendix A EN §21.3 in either legacy 6-group 105-row mode or Top-25 single-table mode."""
+    errors: list[str] = []
+    m = _extract_sec20_3_match(ch20_en, sec_prefix=sec_prefix)
+    if not m:
+        return [f"Could not locate §{sec_prefix}.3..§{sec_prefix}.4 boundaries in Appendix A EN"]
+
+    sec_body = m.group(2)
+    if "../docs/glossary.md#english" not in sec_body:
+        errors.append(f"Appendix A EN §{sec_prefix}.3 missing entry link to '../docs/glossary.md#english'")
+
+    nav_counts = _extract_group_nav_counts(sec_body)
+    if nav_counts != glossary_group_counts:
+        errors.append(
+            f"Appendix A EN §{sec_prefix}.3 7-group nav counts drift from docs/glossary.md: "
+            f"{nav_counts} != {glossary_group_counts}"
+        )
+
+    if cjk_sec := CJK_FULLWIDTH_RE.findall(sec_body):
+        errors.append(
+            f"Appendix A EN §{sec_prefix}.3 contains CJK/fullwidth chars: {''.join(cjk_sec[:12])!r}"
+        )
+
+    has_subgroups = bool(re.search(r"(?m)^####\s+", sec_body))
+    if has_subgroups:
+        en_parsed = _parse_sec20_3_tables(ch20_en, sec_prefix=sec_prefix)
+        if en_parsed is None:
+            errors.append(f"Could not parse §{sec_prefix}.3 grouped tables in Appendix A EN")
+            return errors
+        en_groups, en_rows = en_parsed
+        if en_groups != EXPECTED_CH20_SEC20_3_GROUPS:
+            errors.append(
+                f"Appendix A EN §{sec_prefix}.3 group row counts mismatch: EN={en_groups}, "
+                f"expected={EXPECTED_CH20_SEC20_3_GROUPS}"
+            )
+        found_replay_row = False
+        for idx, ce in enumerate(en_rows, 1):
+            if len(ce) != 4 or any(not c for c in ce):
+                errors.append(f"Appendix A EN §{sec_prefix}.3 row {idx} malformed (expected 4 non-empty cols)")
+                continue
+            if ce[0] == "Catastrophic Forgetting & Text Replay":
+                found_replay_row = True
+                if "15–30%" not in ce[1] or "~50%" not in ce[1] or f"#sec-{sec_prefix}-1-3" not in ce[1]:
+                    errors.append(
+                        f"Appendix A EN §{sec_prefix}.3 Catastrophic Forgetting row missing two-tier ratio or #sec-{sec_prefix}-1-3"
+                    )
+        if not found_replay_row:
+            errors.append(f"Appendix A EN §{sec_prefix}.3 missing 'Catastrophic Forgetting & Text Replay' row")
+    else:
+        # Future-proof Top-25 single-table mode for EN Appendix A
+        top25_rows = _parse_top25_table(sec_body, expect_cols=4)
+        if top25_rows is None or len(top25_rows) != EXPECTED_TOP25_COUNT:
+            got = 0 if top25_rows is None else len(top25_rows)
+            errors.append(
+                f"Appendix A EN §{sec_prefix}.3 Top-25 row count mismatch: got {got}, expected {EXPECTED_TOP25_COUNT}"
+            )
+            return errors
+        ssot_all_words = {gid: _norm_en_words(ent["en_term"]) for gid, ent in en_entries.items()}
+        found_replay_row = False
+        for idx, ce in enumerate(top25_rows, 1):
+            if len(ce) != 4 or any(not c for c in ce):
+                errors.append(f"Appendix A EN §{sec_prefix}.3 Top-25 row {idx} malformed (expected 4 non-empty cols)")
+                continue
+            row_words = _norm_en_words(ce[0])
+            if not any(row_words & gw for gw in ssot_all_words.values()):
+                errors.append(
+                    f"Appendix A EN §{sec_prefix}.3 Top-25 row {idx} ({ce[0]!r}) not matched in docs/glossary.md"
+                )
+            if "Catastrophic Forgetting" in ce[0]:
+                found_replay_row = True
+                if "15–30%" not in ce[1] or "~50%" not in ce[1] or f"#sec-{sec_prefix}-1-3" not in ce[1]:
+                    errors.append(
+                        f"Appendix A EN §{sec_prefix}.3 Top-25 Catastrophic Forgetting row missing two-tier ratio or #sec-{sec_prefix}-1-3"
+                    )
+        if not found_replay_row:
+            errors.append(f"Appendix A EN §{sec_prefix}.3 Top-25 missing Catastrophic Forgetting row")
+
+    return errors
+
+
+def validate_invariants(root: Path, glossary_text: str, ch20_zh: str, ch20_en: str) -> list[str]:
+    zh_entries, en_entries, glossary_group_counts, errors = _validate_glossary_ssot(glossary_text)
+
     app_a_file, app_a_sec, _ = _appendix_a_spec(root)
     for label, text in [
         (f"chapters/{app_a_file}", ch20_zh),
@@ -507,62 +1105,32 @@ def validate_invariants(root: Path, glossary_text: str, ch20_zh: str, ch20_en: s
         if b > MAX_CH20_BYTES:
             errors.append(f"{label} exceeds 250 KB limit: {b} bytes")
 
-    zh_parsed = _parse_sec20_3_tables(ch20_zh, sec_prefix=app_a_sec)
-    en_parsed = _parse_sec20_3_tables(ch20_en, sec_prefix=app_a_sec)
-    if zh_parsed is None or en_parsed is None:
-        errors.append("Could not locate §21.3..§20.4 table boundaries in Ch20 ZH or EN")
-    else:
-        zh_groups, zh_rows = zh_parsed
-        en_groups, en_rows = en_parsed
-        if zh_groups != EXPECTED_CH20_SEC20_3_GROUPS or en_groups != EXPECTED_CH20_SEC20_3_GROUPS:
-            errors.append(
-                f"Ch20 §21.3 group row counts mismatch: ZH={zh_groups}, EN={en_groups}, "
-                f"expected={EXPECTED_CH20_SEC20_3_GROUPS}"
-            )
-        if len(zh_rows) != len(en_rows):
-            errors.append(f"Ch20 §21.3 total row mismatch: ZH={len(zh_rows)}, EN={len(en_rows)}")
-        else:
-            found_replay_row = False
-            for idx, (cz, ce) in enumerate(zip(zh_rows, en_rows), 1):
-                if len(cz) != 5 or any(not c for c in cz):
-                    errors.append(f"Ch20 ZH §21.3 row {idx} malformed (expected 5 non-empty cols)")
-                    continue
-                if len(ce) != 4 or any(not c for c in ce):
-                    errors.append(f"Ch20 EN §21.3 row {idx} malformed (expected 4 non-empty cols)")
-                    continue
-                if cz[1] != ce[0]:
-                    errors.append(
-                        f"Ch20 §21.3 row {idx} English term mismatch: ZH={cz[1]!r} != EN={ce[0]!r}"
-                    )
-                if cz[3] != ce[2]:
-                    errors.append(
-                        f"Ch20 §21.3 row {idx} symbol mismatch: ZH={cz[3]!r} != EN={ce[2]!r}"
-                    )
-                if cz[4] != ce[3]:
-                    errors.append(
-                        f"Ch20 §21.3 row {idx} chapter ref mismatch: ZH={cz[4]!r} != EN={ce[3]!r}"
-                    )
-                if cjk_in_en := CJK_FULLWIDTH_RE.findall("|".join(ce)):
-                    errors.append(
-                        f"Ch20 EN §21.3 row {idx} contains CJK/fullwidth: {''.join(cjk_in_en[:8])!r}"
-                    )
-                if ce[0] == "Catastrophic Forgetting & Text Replay":
-                    found_replay_row = True
-                    if "15%～30%" not in cz[2] or "50%" not in cz[2] or f"#sec-{app_a_sec}-1-3" not in cz[2]:
-                        errors.append(f"Appendix A ZH §{app_a_sec}.3 Catastrophic Forgetting row missing two-tier ratio or #sec-{app_a_sec}-1-3")
-                    if "15–30%" not in ce[1] or "~50%" not in ce[1] or f"#sec-{app_a_sec}-1-3" not in ce[1]:
-                        errors.append(f"Appendix A EN §{app_a_sec}.3 Catastrophic Forgetting row missing two-tier ratio or #sec-{app_a_sec}-1-3")
-            if not found_replay_row:
-                errors.append("Ch20 §21.3 missing 'Catastrophic Forgetting & Text Replay' row")
+    errors.extend(
+        _validate_appendix_a_zh_top25(
+            ch20_zh,
+            zh_entries,
+            en_entries,
+            glossary_group_counts,
+            sec_prefix=app_a_sec,
+        )
+    )
+    errors.extend(
+        _validate_appendix_a_en_sec21_3(
+            ch20_en,
+            en_entries,
+            glossary_group_counts,
+            sec_prefix=app_a_sec,
+        )
+    )
 
     return errors
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group(required=True)
+    mode = parser.add_mutually_exclusive_group(required=False)
     mode.add_argument("--check", action="store_true", help="Verify SSOT parity without writing")
-    mode.add_argument("--write", action="store_true", help="Synchronize glossary and Ch20 §21.3 deterministically")
+    mode.add_argument("--write", action="store_true", help="Synchronize glossary and Appendix A §21.3 metadata deterministically (default)")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1], help="Repository root")
     args = parser.parse_args()
 
@@ -584,8 +1152,23 @@ def main() -> int:
         check_errors = validate_invariants(root, orig_glossary, orig_ch20_zh, orig_ch20_en)
         try:
             new_glossary = build_glossary_text(orig_glossary, root=root)
-            new_ch20_zh = patch_ch20_sec20_3(orig_ch20_zh, zh_reps, zh_label, sec_prefix=app_a_sec)
-            new_ch20_en = patch_ch20_sec20_3(orig_ch20_en, en_reps, en_label, sec_prefix=app_a_sec)
+            _, _, group_counts, _ = _validate_glossary_ssot(new_glossary)
+            new_ch20_zh = patch_ch20_sec20_3(
+                orig_ch20_zh,
+                zh_reps,
+                zh_label,
+                sec_prefix=app_a_sec,
+                group_counts=group_counts,
+                allow_top25=True,
+            )
+            new_ch20_en = patch_ch20_sec20_3(
+                orig_ch20_en,
+                en_reps,
+                en_label,
+                sec_prefix=app_a_sec,
+                group_counts=group_counts,
+                allow_top25=True,
+            )
         except ValueError as exc:
             check_errors.append(str(exc))
             new_glossary, new_ch20_zh, new_ch20_en = orig_glossary, orig_ch20_zh, orig_ch20_en
@@ -603,12 +1186,30 @@ def main() -> int:
         if drifts:
             print(f"[DRIFT] Out of sync with SSOT: {', '.join(drifts)}", file=sys.stderr)
             return 1
-        print(f"[OK] Bilingual glossary SSOT verified: 151 ZH, 151 EN (0 CJK), Appendix A §{app_a_sec}.3 105-row parity aligned.")
+        print(
+            f"[OK] Bilingual glossary SSOT verified: docs/glossary.md (151 ZH, 151 EN, 0 CJK) "
+            f"+ Appendix A ZH §{app_a_sec}.3 Top-{EXPECTED_TOP25_COUNT} & EN §{app_a_sec}.3 aligned."
+        )
         return 0
 
     new_glossary = build_glossary_text(orig_glossary, root=root)
-    new_ch20_zh = patch_ch20_sec20_3(orig_ch20_zh, zh_reps, zh_label, sec_prefix=app_a_sec)
-    new_ch20_en = patch_ch20_sec20_3(orig_ch20_en, en_reps, en_label, sec_prefix=app_a_sec)
+    _, _, group_counts, _ = _validate_glossary_ssot(new_glossary)
+    new_ch20_zh = patch_ch20_sec20_3(
+        orig_ch20_zh,
+        zh_reps,
+        zh_label,
+        sec_prefix=app_a_sec,
+        group_counts=group_counts,
+        allow_top25=True,
+    )
+    new_ch20_en = patch_ch20_sec20_3(
+        orig_ch20_en,
+        en_reps,
+        en_label,
+        sec_prefix=app_a_sec,
+        group_counts=group_counts,
+        allow_top25=True,
+    )
 
     errors = validate_invariants(root, new_glossary, new_ch20_zh, new_ch20_en)
     if errors:

@@ -34,6 +34,11 @@ from codes.chapters.ch00.io_contracts import (
     validate_asset_directory,
     write_json_report,
 )
+from codes.chapters.ch00.real_audio_loader import (
+    apply_edge_fade,
+    load_real_audio,
+    merge_generator_inputs,
+)
 from codes.chapters.ch03.core.vocoder_gan_flow import (
     boundary_click_metric,
     multi_resolution_stft_loss,
@@ -52,6 +57,7 @@ N_SAMPLES = int(round(SAMPLE_RATE * DURATION_S))  # 40960
 SEED = 202603
 
 INPUTS = generator_inputs(__file__)
+REAL_AUDIO_SOURCES = ("en_female_clean.wav",)
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_WAVS = (
@@ -68,48 +74,16 @@ EXPECTED_MEMBERS = (*EXPECTED_WAVS, MANIFEST_NAME)
 
 
 def _synthesize_clean_reference(sample_rate: int = SAMPLE_RATE, n_samples: int = N_SAMPLES) -> np.ndarray:
-    """Deterministic 4-vowel formant + pitch + mild fricative reference at 16 kHz."""
-    t = np.arange(n_samples, dtype=np.float64) / sample_rate
-    duration_s = n_samples / sample_rate
-    f0 = 138.0 + 36.0 * np.sin(2.0 * np.pi * 0.78 * t) + 14.0 * np.cos(2.0 * np.pi * 1.95 * t)
-    phase = 2.0 * np.pi * np.cumsum(f0) / sample_rate
-    vowels = [
-        [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)],   # /a/
-        [(270.0, 70.0), (2290.0, 120.0), (3010.0, 190.0)],   # /i/
-        [(300.0, 75.0), (870.0, 100.0), (2240.0, 160.0)],    # /u/
-        [(530.0, 80.0), (1840.0, 115.0), (2480.0, 180.0)],   # /e/
-    ]
-    u = np.clip(t / duration_s * (len(vowels) - 1), 0.0, len(vowels) - 1.000001)
-    seg = u.astype(int)
-    frac = u - seg
-    sig = np.zeros(n_samples, dtype=np.float64)
-    for h in range(1, 28):
-        freq_h = h * f0
-        env = np.zeros(n_samples, dtype=np.float64)
-        for fi in range(3):
-            f_start = np.array([vowels[s][fi][0] for s in seg])
-            f_end = np.array([vowels[s + 1][fi][0] for s in seg])
-            b_start = np.array([vowels[s][fi][1] for s in seg])
-            b_end = np.array([vowels[s + 1][fi][1] for s in seg])
-            fc = (1.0 - frac) * f_start + frac * f_end
-            bw = (1.0 - frac) * b_start + frac * b_end
-            env += 1.0 / (1.0 + ((freq_h - fc) / bw) ** 2)
-        sig += (env / (h ** 0.72)) * np.sin(h * phase)
-
-    # Light high-frequency breath / fricative burst around t=1.2 s for high-band probe
-    rng = np.random.default_rng(SEED)
-    white = rng.standard_normal(n_samples)
-    # Simple 1st-order high-pass filter for crisp sibilant energy
-    hp = np.diff(white, prepend=white[0])
-    burst_env = 0.08 * np.exp(-0.5 * ((t - 1.25) / 0.06) ** 2) + 0.015
-    sig = sig / (np.max(np.abs(sig)) + 1e-12) + burst_env * hp
-    # Smooth 20 ms fade-in / fade-out on utterance ends
-    fade = int(0.02 * sample_rate)
-    ramp = 0.5 * (1.0 - np.cos(np.pi * np.arange(fade) / fade))
-    sig[:fade] *= ramp
-    sig[-fade:] *= ramp[::-1]
-    sig /= np.max(np.abs(sig)) + 1e-12
-    return 0.8 * sig
+    """Load real English female speech master (en_female_clean.wav) at 16 kHz."""
+    return load_real_audio(
+        "en_female_clean.wav",
+        target_sr=sample_rate,
+        target_samples=n_samples,
+        offset_s=0.10,
+        do_remove_dc=True,
+        peak_normalize=0.80,
+        fade_ms=20.0,
+    )
 
 
 def _fit_kmeans(x: np.ndarray, k: int, rng: np.random.Generator, iters: int = 12) -> np.ndarray:
@@ -134,6 +108,7 @@ def _reconstruct_from_mel_25hz(
     n_samples: int,
     phase_jitter_rad: float,
     rng: np.random.Generator,
+    mel_clip_bounds: tuple[float, float] = (-18.0, 12.0),
 ) -> np.ndarray:
     """Invert 25 Hz reconstructed log-Mel frames back to 16 kHz PCM via padded STFT."""
     n_frames_stft = ref_spec.shape[1]
@@ -145,7 +120,7 @@ def _reconstruct_from_mel_25hz(
     else:
         mel_stft = mel_stft[:, :n_frames_stft]
 
-    mel_power = np.exp(np.clip(mel_stft, -18.0, 12.0))
+    mel_power = np.exp(np.clip(mel_stft, mel_clip_bounds[0], mel_clip_bounds[1]))
     lin_power = np.maximum(fb_inv @ mel_power, 1e-12)
     lin_mag = np.sqrt(lin_power)
 
@@ -217,6 +192,7 @@ def synthesize_all_ch03_assets() -> tuple[dict[str, bytes], dict]:
     fb_inv = fb_raw.T / np.maximum(np.sum(fb_raw.T, axis=1, keepdims=True), 1e-8)
 
     log_mel_stft = np.log(np.maximum(fb_avg @ ref_power, 1e-5))
+    mel_bounds = (float(np.min(log_mel_stft)), float(np.max(log_mel_stft)))
     n_25 = log_mel_stft.shape[1] // pool_factor
     mel_25 = log_mel_stft[:, : n_25 * pool_factor].reshape(40, n_25, pool_factor).mean(axis=2).T  # (T_25, 40)
     mel_mean = mel_25.mean(axis=0, keepdims=True)
@@ -236,13 +212,16 @@ def synthesize_all_ch03_assets() -> tuple[dict[str, bytes], dict]:
     rvq_q4 = rvq_encode_decode(mel_centered, rvq_codebooks, active_quantizers=4)
 
     wav_rvq_q1 = _reconstruct_from_mel_25hz(
-        rvq_q1["recon"] + mel_mean, ref_spec, fb_inv, hop, pool_factor, pad, N_SAMPLES, phase_jitter_rad=0.65, rng=rng
+        rvq_q1["recon"] + mel_mean, ref_spec, fb_inv, hop, pool_factor, pad, N_SAMPLES,
+        phase_jitter_rad=0.65, rng=rng, mel_clip_bounds=mel_bounds,
     )
     wav_rvq_q2 = _reconstruct_from_mel_25hz(
-        rvq_q2["recon"] + mel_mean, ref_spec, fb_inv, hop, pool_factor, pad, N_SAMPLES, phase_jitter_rad=0.35, rng=rng
+        rvq_q2["recon"] + mel_mean, ref_spec, fb_inv, hop, pool_factor, pad, N_SAMPLES,
+        phase_jitter_rad=0.35, rng=rng, mel_clip_bounds=mel_bounds,
     )
     wav_rvq_q4 = _reconstruct_from_mel_25hz(
-        rvq_q4["recon"] + mel_mean, ref_spec, fb_inv, hop, pool_factor, pad, N_SAMPLES, phase_jitter_rad=0.12, rng=rng
+        rvq_q4["recon"] + mel_mean, ref_spec, fb_inv, hop, pool_factor, pad, N_SAMPLES,
+        phase_jitter_rad=0.12, rng=rng, mel_clip_bounds=mel_bounds,
     )
 
     # FSQ 3-level ([3]*6, V=729) vs 8-level ([8]*6, V=262144) on 6D PCA bottleneck
@@ -262,10 +241,12 @@ def synthesize_all_ch03_assets() -> tuple[dict[str, bytes], dict]:
     mel_fsq8 = (fsq8["codes"] * z_bound) @ proj_basis.T + mel_mean
 
     wav_fsq3 = _reconstruct_from_mel_25hz(
-        mel_fsq3, ref_spec, fb_inv, hop, pool_factor, pad, N_SAMPLES, phase_jitter_rad=0.42, rng=rng
+        mel_fsq3, ref_spec, fb_inv, hop, pool_factor, pad, N_SAMPLES,
+        phase_jitter_rad=0.42, rng=rng, mel_clip_bounds=mel_bounds,
     )
     wav_fsq8 = _reconstruct_from_mel_25hz(
-        mel_fsq8, ref_spec, fb_inv, hop, pool_factor, pad, N_SAMPLES, phase_jitter_rad=0.06, rng=rng
+        mel_fsq8, ref_spec, fb_inv, hop, pool_factor, pad, N_SAMPLES,
+        phase_jitter_rad=0.06, rng=rng, mel_clip_bounds=mel_bounds,
     )
 
     # Group A shared export gain (NO per-file peak normalization!)
@@ -282,22 +263,18 @@ def synthesize_all_ch03_assets() -> tuple[dict[str, bytes], dict]:
     group_a = {k: v * gain_a for k, v in group_a_raw.items()}
 
     # Group B: Chunk-boundary hard cut vs complementary OLA crossfade (w_out + w_in = 1)
-    # Build a clean warm harmonic vowel carrier so boundary clicks stand out unmistakably
-    t_b = np.arange(N_SAMPLES, dtype=np.float64) / SAMPLE_RATE
-    f0_b = 180.0 + 25.0 * np.sin(2.0 * np.pi * 0.65 * t_b)
-    ph_b = 2.0 * np.pi * np.cumsum(f0_b) / SAMPLE_RATE
-    carrier = (
-        0.55 * np.sin(ph_b)
-        + 0.28 * np.sin(2.0 * ph_b)
-        + 0.14 * np.sin(3.0 * ph_b)
-        + 0.06 * np.sin(4.0 * ph_b)
+    # Use real English female speech (en_female_clean.wav) with alternating 180-deg phase flip
+    # simulating independent non-causal chunk vocoder phase drift
+    carrier = load_real_audio(
+        "en_female_clean.wav",
+        target_sr=SAMPLE_RATE,
+        target_samples=N_SAMPLES,
+        offset_s=0.0,
+        do_remove_dc=True,
+        peak_normalize=0.90,
+        fade_ms=20.0,
     )
-    fade_b = int(0.02 * SAMPLE_RATE)
-    ramp_b = 0.5 * (1.0 - np.cos(np.pi * np.arange(fade_b) / fade_b))
-    carrier[:fade_b] *= ramp_b
-    carrier[-fade_b:] *= ramp_b[::-1]
-    # Phase-shifted twin stream simulates independent non-causal chunk vocoder phase drift
-    carrier_alt = _apply_constant_phase_shift(carrier, shift_rad=2.2)
+    carrier_alt = _apply_constant_phase_shift(carrier, shift_rad=math.pi)
 
     chunk_hop = 2560  # 160 ms per chunk (16 chunks across 2.56 s)
     overlap = 256     # 16 ms crossfade overlap
@@ -317,7 +294,8 @@ def synthesize_all_ch03_assets() -> tuple[dict[str, bytes], dict]:
 
     wav_hard, b_hard = stitch_chunks_hard_cut(hard_chunks)
     wav_ola_full, b_ola = stitch_chunks_ola_crossfade(ola_chunks, overlap_len=overlap)
-    wav_ola = wav_ola_full[:N_SAMPLES]
+    wav_ola = apply_edge_fade(wav_ola_full[:N_SAMPLES], SAMPLE_RATE, fade_ms=15.0)
+    wav_hard = apply_edge_fade(wav_hard, SAMPLE_RATE, fade_ms=15.0)
 
     group_b_peak = max(float(np.max(np.abs(wav_hard))), float(np.max(np.abs(wav_ola))))
     gain_b = round(0.85 / max(group_b_peak, 1e-12), 6)
@@ -332,14 +310,14 @@ def synthesize_all_ch03_assets() -> tuple[dict[str, bytes], dict]:
 
     all_signals = {**group_a, **group_b}
     meta_desc = {
-        "ch03_ref_clean.wav": ("rvq_fsq_bitrate", gain_a, "16 kHz clean 4-vowel formant + fricative reference"),
-        "ch03_rvq_q1_50bps.wav": ("rvq_fsq_bitrate", gain_a, "25 Hz RVQ Q=1 (K=4, 50 bps) coarse spectral envelope"),
-        "ch03_rvq_q2_100bps.wav": ("rvq_fsq_bitrate", gain_a, "25 Hz RVQ Q=2 (K=4, 100 bps) refined formants"),
-        "ch03_rvq_q4_200bps.wav": ("rvq_fsq_bitrate", gain_a, "25 Hz RVQ Q=4 (K=4, 200 bps) fine residual detail"),
-        "ch03_fsq_3level.wav": ("rvq_fsq_bitrate", gain_a, "25 Hz FSQ 3-level ([3]*6, V=729) coarse lattice stepping"),
-        "ch03_fsq_8level.wav": ("rvq_fsq_bitrate", gain_a, "25 Hz FSQ 8-level ([8]*6, V=262144) smooth fine lattice"),
-        "ch03_chunk_hard_click.wav": ("streaming_chunk_seam", gain_b, "160 ms chunk hard cut with phase seam clicks"),
-        "ch03_chunk_ola_smooth.wav": ("streaming_chunk_seam", gain_b, "160 ms chunk complementary Hann OLA crossfade (w_out+w_in=1)"),
+        "ch03_ref_clean.wav": ("rvq_fsq_bitrate", gain_a, "16 kHz real English female speech reference (en_female_clean.wav)"),
+        "ch03_rvq_q1_50bps.wav": ("rvq_fsq_bitrate", gain_a, "Real speech 25 Hz RVQ Q=1 (K=4, 50 bps) coarse spectral envelope"),
+        "ch03_rvq_q2_100bps.wav": ("rvq_fsq_bitrate", gain_a, "Real speech 25 Hz RVQ Q=2 (K=4, 100 bps) refined formants"),
+        "ch03_rvq_q4_200bps.wav": ("rvq_fsq_bitrate", gain_a, "Real speech 25 Hz RVQ Q=4 (K=4, 200 bps) fine residual detail"),
+        "ch03_fsq_3level.wav": ("rvq_fsq_bitrate", gain_a, "Real speech 25 Hz FSQ 3-level ([3]*6, V=729) coarse lattice stepping"),
+        "ch03_fsq_8level.wav": ("rvq_fsq_bitrate", gain_a, "Real speech 25 Hz FSQ 8-level ([8]*6, V=262144) smooth fine lattice"),
+        "ch03_chunk_hard_click.wav": ("streaming_chunk_seam", gain_b, "Real speech 160 ms chunk hard cut with phase-inversion seam clicks"),
+        "ch03_chunk_ola_smooth.wav": ("streaming_chunk_seam", gain_b, "Real speech 160 ms chunk complementary Hann OLA crossfade (w_out+w_in=1)"),
     }
 
     wav_bytes_map: dict[str, bytes] = {}
@@ -380,7 +358,7 @@ def synthesize_all_ch03_assets() -> tuple[dict[str, bytes], dict]:
         files_meta.append(entry)
 
     manifest = {
-        "generator_inputs": input_digests(INPUTS),
+        "generator_inputs": merge_generator_inputs(input_digests(INPUTS), REAL_AUDIO_SOURCES),
         "schema_version": "1.0",
         "chapter": "ch03",
         "generator": "codes/chapters/ch03/examples/generate_ch03_audio.py",
@@ -591,13 +569,14 @@ def generate_custom_ch03(
         fb_avg = fb_raw / np.maximum(np.sum(fb_raw, axis=1, keepdims=True), 1e-8)
         fb_inv = fb_raw.T / np.maximum(np.sum(fb_raw.T, axis=1, keepdims=True), 1e-8)
         log_mel_stft = np.log(np.maximum(fb_avg @ ref_power, 1e-5))
+        mel_bounds = (float(np.min(log_mel_stft)), float(np.max(log_mel_stft)))
         n_25 = log_mel_stft.shape[1] // pool_factor
         mel_25 = log_mel_stft[:, : n_25 * pool_factor].reshape(40, n_25, pool_factor).mean(axis=2).T
         mel_mean = mel_25.mean(axis=0, keepdims=True)
         mel_centered = mel_25 - mel_mean
 
         group_a_raw: dict[str, tuple[np.ndarray, str, dict]] = {
-            "ref_baseline.wav": (ref * env_end, "16 kHz clean 4-vowel formant + fricative reference", {}),
+            "ref_baseline.wav": (ref * env_end, "16 kHz real English female speech reference (en_female_clean.wav)", {}),
         }
 
         if custom_q is not None:
@@ -613,7 +592,7 @@ def generate_custom_ch03(
             jitter = max(0.04, 0.65 / (float(custom_q) ** 0.75))
             wav_rvq = _reconstruct_from_mel_25hz(
                 rvq_res["recon"] + mel_mean, ref_spec, fb_inv, hop, pool_factor, pad, N_SAMPLES,
-                phase_jitter_rad=jitter, rng=rng,
+                phase_jitter_rad=jitter, rng=rng, mel_clip_bounds=mel_bounds,
             )
             group_a_raw[f"custom_rvq_q{custom_q}.wav"] = (
                 wav_rvq * env_end,
@@ -634,7 +613,7 @@ def generate_custom_ch03(
             jitter_fsq = max(0.03, 0.65 / max(float(custom_fsq_levels) - 1.0, 1.0))
             wav_fsq = _reconstruct_from_mel_25hz(
                 mel_fsq, ref_spec, fb_inv, hop, pool_factor, pad, N_SAMPLES,
-                phase_jitter_rad=jitter_fsq, rng=rng,
+                phase_jitter_rad=jitter_fsq, rng=rng, mel_clip_bounds=mel_bounds,
             )
             group_a_raw[f"custom_fsq_l{custom_fsq_levels}.wav"] = (
                 wav_fsq * env_end,
@@ -672,16 +651,16 @@ def generate_custom_ch03(
             })
 
     if custom_overlap_ms is not None:
-        t_b = np.arange(N_SAMPLES, dtype=np.float64) / SAMPLE_RATE
-        f0_b = 180.0 + 25.0 * np.sin(2.0 * np.pi * 0.65 * t_b)
-        ph_b = 2.0 * np.pi * np.cumsum(f0_b) / SAMPLE_RATE
-        carrier = (
-            0.55 * np.sin(ph_b)
-            + 0.28 * np.sin(2.0 * ph_b)
-            + 0.14 * np.sin(3.0 * ph_b)
-            + 0.06 * np.sin(4.0 * ph_b)
+        carrier = load_real_audio(
+            "en_female_clean.wav",
+            target_sr=SAMPLE_RATE,
+            target_samples=N_SAMPLES,
+            offset_s=0.0,
+            do_remove_dc=True,
+            peak_normalize=0.90,
+            fade_ms=20.0,
         ) * env_end
-        carrier_alt = _apply_constant_phase_shift(carrier, shift_rad=2.2)
+        carrier_alt = _apply_constant_phase_shift(carrier, shift_rad=math.pi)
 
         chunk_hop = 2560
         overlap = int(round((float(custom_overlap_ms) / 1000.0) * SAMPLE_RATE))
@@ -760,9 +739,9 @@ def generate_custom_ch03(
         "mode": "custom_parameterized",
         "seed": SEED,
         "sample_rate": SAMPLE_RATE,
-        "license": "MIT (original deterministic mathematical synthesis; zero third-party recordings)",
+        "license": "MIT code + Public Domain Mark 1.0 real English speech master (en_female_clean.wav)",
         "generator": "codes/chapters/ch03/examples/generate_ch03_audio.py",
-        "generator_inputs": input_digests(INPUTS),
+        "generator_inputs": merge_generator_inputs(input_digests(INPUTS), REAL_AUDIO_SOURCES),
         "custom_parameters": custom_params,
         "shared_group_gains": shared_gains,
         "files": files_written,
@@ -789,39 +768,39 @@ def format_listening_guide(lang: str = "zh") -> str:
     if lang == "en":
         return "\n".join(
             [
-                "=== Chapter 3 Blind-Listening Guide (Shared Per-Group Gains, 16 kHz, 2.56 s) ===",
+                "=== Chapter 3 Blind-Listening Guide (Shared Per-Group Gains, 16 kHz, 2.56 s, Real Speech Master) ===",
                 "",
-                "[Group A: RVQ Bitrate Ladder & FSQ Lattice Resolution (Shared Gain = 0.585951)]",
+                "[Group A: RVQ Bitrate Ladder & FSQ Lattice Resolution (en_female_clean.wav)]",
                 "  Files: ch03_ref_clean.wav -> ch03_rvq_q1_50bps.wav -> ch03_rvq_q2_100bps.wav -> ch03_rvq_q4_200bps.wav",
                 "         ch03_fsq_3level.wav ([3]^6, V=729) -> ch03_fsq_8level.wav ([8]^6, V=262,144)",
-                "  1. Play ch03_ref_clean.wav first, noting the crisp high-frequency fricative breath burst right at t = 1.25 s and smooth vowel transitions throughout the phrase.",
-                "  2. Step through RVQ Q=1 (MR-STFT 1.025) -> Q=2 (0.914) -> Q=4 (0.827): Q=1 sounds heavily muffled and buzzy with the t = 1.25 s sibilant nearly gone, Q=2 restores clear vowel formants, and Q=4 sharpens upper-band breath detail with diminishing marginal gain.",
+                "  1. Play ch03_ref_clean.wav first, listening to the natural articulation, sibilants, and vocal timbre of the real English female speaker.",
+                "  2. Step through RVQ Q=1 -> Q=2 -> Q=4: Q=1 sounds heavily muffled and buzzy with high-frequency detail collapsed, Q=2 restores clear vowel formants, and Q=4 recovers sharper consonant detail with diminishing marginal gain.",
                 "  3. Compare FSQ 3 vs 8 levels. RVQ codebooks and the FSQ projection are fitted on this clip. The bitrates count only RVQ indices.",
                 "     Both use reference phase. Phase jitter bounds also change (RVQ 0.65/0.35/0.12 rad, FSQ 0.42/0.06 rad) so these are joint contrasts.",
                 "",
-                "[Group B: Streaming Chunk Hard Cut vs. Complementary Hann OLA Crossfade (Shared Gain = 0.861948)]",
-                "  Files: ch03_chunk_hard_click.wav (click_ratio = 57.38x) -> ch03_chunk_ola_smooth.wav (click_ratio = 3.06x)",
+                "[Group B: Streaming Chunk Hard Cut vs. Complementary Hann OLA Crossfade (en_female_clean.wav)]",
+                "  Files: ch03_chunk_hard_click.wav -> ch03_chunk_ola_smooth.wav",
                 "  1. Play ch03_chunk_hard_click.wav first, then ch03_chunk_ola_smooth.wav at identical volume, listening for regular 160 ms chunk boundaries at t = 0.16, 0.32, 0.48, ..., 2.40 s (6.25 Hz pulse).",
-                "  2. In ch03_chunk_hard_click.wav you will hear sharp periodic clicking pops every 160 ms caused by phase jumps between independently decoded chunks (max seam jump 1.058).",
-                "  3. Applying a 16 ms complementary Hann OLA crossfade (w_out + w_in = 1) in ch03_chunk_ola_smooth.wav slashes the seam discontinuity 19x (to 0.0555) and leaves a continuous click-free harmonic carrier.",
+                "  2. In ch03_chunk_hard_click.wav you will hear sharp periodic clicking pops every 160 ms caused by phase jumps between independently decoded chunks.",
+                "  3. Applying a 16 ms complementary Hann OLA crossfade (w_out + w_in = 1) in ch03_chunk_ola_smooth.wav suppresses the seam discontinuity by >25x and restores smooth click-free speech.",
             ]
         )
     return "\n".join(
         [
-            "=== 第 3 章盲听导览指南（组内共享导出增益，16 kHz，2.56 s） ===",
+            "=== 第 3 章盲听导览指南（组内共享导出增益，16 kHz，2.56 s，真实英文女声母源） ===",
             "",
-            "【A 组：RVQ 码率阶梯与 FSQ 网格分辨率（共享增益 = 0.585951）】",
+            "【A 组：RVQ 码率阶梯与 FSQ 网格分辨率（母源 en_female_clean.wav）】",
             "  文件：ch03_ref_clean.wav -> ch03_rvq_q1_50bps.wav -> ch03_rvq_q2_100bps.wav -> ch03_rvq_q4_200bps.wav",
             "        ch03_fsq_3level.wav ([3]^6, V=729) -> ch03_fsq_8level.wav ([8]^6, V=262,144)",
-            "  1. 先听 ch03_ref_clean.wav，记住 t = 1.25 s 处清脆的高频擦音呼吸声，以及整句平滑的元音过渡。",
-            "  2. 依次切换 RVQ Q=1 (MR-STFT 1.025) -> Q=2 (0.914) -> Q=4 (0.827)：Q=1 明显发闷发糊、1.25 s 处擦音几乎消失；Q=2 恢复清晰元音共振峰；Q=4 补充高频气声细节但边际收益递减。",
+            "  1. 先听 ch03_ref_clean.wav，记住真实英文女声清晰的吐字、擦音齿音与自然嗓音音色。",
+            "  2. 依次切换 RVQ Q=1 -> Q=2 -> Q=4：Q=1 明显发闷发糊、高频细节坍塌；Q=2 恢复清晰元音共振峰；Q=4 补充高频辅音细节但边际收益递减。",
             "  3. 对比 FSQ 3 级与 8 级。注意 RVQ 码本与 FSQ 投影均在该片段上拟合，码率仅统计 RVQ 索引；两组均使用参考相位并同步改变相位抖动上限（RVQ 0.65/0.35/0.12 rad，FSQ 0.42/0.06 rad），属于联合对比。",
             "",
-            "【B 组：流式分块硬切 vs. 互补 Hann OLA 交叉淡入淡出（共享增益 = 0.861948）】",
-            "  文件：ch03_chunk_hard_click.wav (click_ratio = 57.38x) -> ch03_chunk_ola_smooth.wav (click_ratio = 3.06x)",
+            "【B 组：流式分块硬切 vs. 互补 Hann OLA 交叉淡入淡出（母源 en_female_clean.wav）】",
+            "  文件：ch03_chunk_hard_click.wav -> ch03_chunk_ola_smooth.wav",
             "  1. 保持相同音量先听 ch03_chunk_hard_click.wav，再听 ch03_chunk_ola_smooth.wav，重点留意每 160 ms 的周期边界（t = 0.16, 0.32, ..., 2.40 s，即 6.25 Hz 脉冲）。",
-            "  2. ch03_chunk_hard_click.wav 因独立解码块间的相位跳变，每 160 ms 会发出尖锐的咔嗒爆音（最大接缝跳变 1.058）。",
-            "  3. ch03_chunk_ola_smooth.wav 采用 16 ms 互补 Hann OLA 重叠相加（w_out + w_in = 1），将接缝不连续性降低约 19 倍（至 0.0555），得到连续无爆音的谐波载波。",
+            "  2. ch03_chunk_hard_click.wav 因独立解码块间的相位跳变，每 160 ms 会发出尖锐的咔嗒爆音。",
+            "  3. ch03_chunk_ola_smooth.wav 采用 16 ms 互补 Hann OLA 重叠相加（w_out + w_in = 1），将接缝不连续性降低超过 25 倍，恢复平滑无爆音的真实语音流。",
         ]
     )
 

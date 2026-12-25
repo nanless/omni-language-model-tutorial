@@ -1,0 +1,1674 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sim-16 · ITU-R BT.1359 音画同步感知器与具身机器人语音急停阻尼净空台 / Lip-Sync Perceptor &amp; Voice E-Stop Lab</title>
+<link rel="stylesheet" href="lab_core.css">
+<style>
+  .guide-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.45rem; margin-bottom:.52rem; }
+  .guide-step .gnum { display:inline-block; background:var(--lab-teal); color:#fff; border-radius:999px; font-size:.72rem; font-weight:750; padding:.04rem .42rem; margin-right:.32rem; }
+
+  .ce-strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) auto; gap:.5rem; margin:0 0 .92rem; }
+  button.ce-btn { text-align:left; background:var(--lab-red-soft); border:1px solid var(--lab-red-border); border-left:3.5px solid var(--lab-red); color:var(--lab-red); padding:.44rem .68rem; font-size:.81rem; line-height:1.35; }
+  button.ce-btn:hover:not(:disabled) { border-color:var(--lab-red); color:var(--lab-red); filter:brightness(0.97); }
+  button.ce-btn[aria-pressed="true"] { background:var(--lab-red); border-color:var(--lab-red); color:#fff; }
+  button.chip { min-height:30px; padding:.18rem .54rem; font-size:.8rem; font-family:var(--lab-font-mono); }
+
+  .tab-bar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; margin:0 0 .92rem; }
+  .tab-btn { display:flex; flex-direction:column; align-items:flex-start; gap:.1rem; text-align:left; padding:.58rem .82rem; background:var(--lab-card); border:1.5px solid var(--lab-line-strong); border-radius:.46rem; color:var(--lab-ink); min-height:56px; }
+  .tab-btn:hover { border-color:var(--lab-teal); color:var(--lab-teal); background:var(--lab-teal-soft); }
+  .tab-btn[aria-selected="true"] { background:var(--lab-teal); border-color:var(--lab-teal); color:#fff; box-shadow:var(--lab-shadow-sm); }
+  .tab-btn .t-k { font-size:.73rem; font-weight:750; opacity:.84; letter-spacing:.03em; text-transform:uppercase; }
+  .tab-btn .t-name { font-size:.89rem; font-weight:710; line-height:1.28; }
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; }
+
+  .analogy { background:var(--lab-amber-soft); border:1px solid var(--lab-amber-border); border-left:3.5px solid var(--lab-amber); border-radius:.38rem; padding:.5rem .78rem; font-size:.86rem; color:var(--lab-ink-2); margin:.25rem 0 .76rem; line-height:1.5; }
+  .kpi-grid-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.55rem; margin:.28rem 0 .64rem; }
+  .kpi-card.good { background:var(--lab-green-soft); border-color:var(--lab-green-border); }
+  .kpi-card.danger { background:var(--lab-red-soft); border-color:var(--lab-red-border); }
+  .kpi-card.warn { background:var(--lab-amber-soft); border-color:var(--lab-amber-border); }
+  .kpi-card.info { background:var(--lab-indigo-soft); border-color:var(--lab-indigo-border); }
+  .kpi-card.good .kpi-val { color:var(--lab-green); }
+  .kpi-card.danger .kpi-val { color:var(--lab-red); }
+  .kpi-card.warn .kpi-val { color:var(--lab-amber); }
+  .kpi-card.info .kpi-val { color:var(--lab-indigo); }
+  .kpi-gloss { font-size:.73rem; color:var(--lab-muted); line-height:1.35; margin:.18rem 0 0; padding-top:.18rem; border-top:1px dashed var(--lab-line); }
+
+  .viz-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.4rem; margin-bottom:.38rem; }
+  .badge { display:inline-block; padding:.16rem .56rem; border-radius:999px; font-size:.78rem; font-family:var(--lab-font-mono); background:var(--lab-stone); border:1px solid var(--lab-line-strong); color:var(--lab-ink); }
+  canvas { display:block; width:100%; height:auto; aspect-ratio:680 / 285; }
+
+  .flash-stage { display:flex; align-items:center; gap:.85rem; padding:.66rem .82rem; border-radius:.44rem; background:var(--lab-soft); border:1px solid var(--lab-line); margin:.52rem 0; }
+  .flash-orb { width:62px; height:62px; border-radius:50%; flex-shrink:0; border:2.5px solid var(--lab-line-strong); background:var(--lab-stone); display:flex; align-items:center; justify-content:center; font-family:var(--lab-font-mono); font-weight:750; font-size:.76rem; color:var(--lab-muted); transition:background-color .04s linear, border-color .04s linear, box-shadow .04s linear, transform .04s linear; }
+  .flash-orb.is-lit { background:var(--lab-teal); border-color:var(--lab-teal); color:#fff; box-shadow:0 0 0 6px var(--lab-teal-soft); transform:scale(1.06); }
+  .flash-orb.is-audio { border-color:var(--lab-amber); box-shadow:0 0 0 4px var(--lab-amber-soft); }
+  .flash-meta { min-width:0; flex:1; }
+  .flash-meta p { margin:.16rem 0; font-size:.82rem; }
+
+  .select-row { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem .65rem; margin:.48rem 0; font-size:.84rem; }
+  .select-row select { font:inherit; padding:.26rem .54rem; border-radius:.34rem; border:1px solid var(--lab-line-strong); background:var(--lab-soft); color:var(--lab-ink); max-width:100%; }
+
+  .table-wrap { width:100%; overflow-x:auto; margin-top:.55rem; }
+  details { margin-top:.75rem; background:var(--lab-soft); border:1px solid var(--lab-line); border-radius:.42rem; padding:.56rem .86rem; font-size:.86rem; }
+  summary { cursor:pointer; font-weight:660; color:var(--lab-teal); }
+  code { font-family:var(--lab-font-mono); font-size:.84em; background:var(--lab-stone); padding:.06rem .28rem; border-radius:.22rem; color:var(--lab-ink); }
+
+  @media (max-width:860px) {
+    .ce-strip, .tab-bar, .kpi-grid-3 { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <nav id="topNav" class="top-nav" aria-label="课程导航">
+    <div class="top-nav-group">
+      <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
+      <a href="../../../site/19_embodied-av-avatars-gui-agents.html" data-site-page="19_embodied-av-avatars-gui-agents.html" data-i18n="backCh19">返回第 19 章正文 →</a>
+    </div>
+    <div class="top-nav-group">
+      <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false" data-i18n="themeDark">暗黑模式</button>
+      <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
+    </div>
+  </nav>
+
+  <header>
+    <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · Tier A 真数学核微模拟器 Sim-16</p>
+    <h1 data-i18n="title">ITU-R BT.1359 音画同步感知器与具身机器人语音急停阻尼净空台</h1>
+    <div class="lab-tier-row">
+      <span id="tierBadge" class="lab-tier-badge lab-tier-badge--a" data-i18n="tierBadge">[Tier A · 真实物理/数学核 · 已与 Python 代码核对拍]</span>
+      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 ch18/core/multiclock_sync.py &amp; gui_and_audiovla.py · Ch19 Eq. (19-1–19-4, 19-19–19-20)</span>
+    </div>
+    <p class="sub" data-i18n="intro">围绕第 19 章“多时钟音频驱动同步接口”构建两套精确交互验证器：Tab 1 滑动 Δ_AV = t_video - t_audio ∈ [-250, +260] ms 实时对照 EBU R37 [-60, +40] ms 与 ITU-R BT.1359-1 [-125, +45] ms 非对称容忍窗，并提供静音安全触发的光声节拍演示；Tab 2 计算具身机器人语音急停的速度-位移轨迹、25→90 Hz 重采样抖动影响与安全净空余量。</p>
+  </header>
+
+  <div class="guide-card hide-in-embed" role="region" aria-labelledby="guide-h" id="guideCard">
+    <div class="guide-head">
+      <p id="guide-h" class="guide-title" data-i18n="guideTitle">3 步引导探索（非对称音画窗 → 手动触发光声节拍 → 语音急停净空边界）</p>
+      <span id="statusBadge" class="badge">Δ_AV = 0 ms (EBU R37) · d_stop = 4.72 cm (SAFE)</span>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-step">
+        <p class="guide-step-h"><span class="gnum">1</span><span data-i18n="g1h">感受正负非对称口型容忍窗</span></p>
+        <p class="guide-step-p" data-i18n="g1p">在 Tab 1 对比 -100 ms（声音晚到，仍落 ITU-R BT.1359 安全窗）与 +75 ms（声音早到，违反自然因果直接触发失步告警）。</p>
+      </div>
+      <div class="guide-step">
+        <p class="guide-step-h"><span class="gnum">2</span><span data-i18n="g2h">手动触发视觉闪光与节拍音</span></p>
+        <p class="guide-step-p" data-i18n="g2p">页面严禁自动发声；调低音量后点击「触发 1 次光声节拍」或切「纯视觉静音模式」，亲眼/亲耳分辨闪光与点击声的先后错位。</p>
+      </div>
+      <div class="guide-step">
+        <p class="guide-step-h"><span class="gnum">3</span><span data-i18n="g3h">压测云端动作块与 25→90 Hz 抖动</span></p>
+        <p class="guide-step-p" data-i18n="g3p">切到 Tab 2 对比 VoiceGuard 本地直通（4.72 cm 安全）与云端 LLM + 1.0 s 动作块（50.92 cm 撞击），并切换 25→90 Hz 重采样模式查看抖动损耗。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="ce-strip" role="group" aria-label="快捷反例触发器" id="ceGroup">
+    <button type="button" id="ceLeadBtn" class="ce-btn" aria-pressed="false" data-i18n="ceLead">反例 A：+75 ms 声早于画（违背因果红区）</button>
+    <button type="button" id="ceUnmuxBtn" class="ce-btn" aria-pressed="false" data-i18n="ceUnmux">反例 B：裸发 TTS 不憋帧（+250 ms 严重超窗）</button>
+    <button type="button" id="ceChunkBtn" class="ce-btn" aria-pressed="false" data-i18n="ceChunk">反例 C：云端 LLM + 1.0 s 动作块撞击（50.92 cm）</button>
+    <button type="button" id="ceZohBtn" class="ce-btn" aria-pressed="false" data-i18n="ceZoh">反例 D：高速 v₀=0.60 m/s 叠加 25→90 Hz ZOH</button>
+    <button type="button" id="resetBtn" class="btn-reset" data-i18n="btnReset">恢复默认</button>
+  </div>
+
+  <div class="tab-bar" role="tablist" aria-label="实验模块切换" id="sim16Tablist">
+    <button type="button" role="tab" id="tab-sync" class="tab-btn" data-tab="sync" aria-selected="true" aria-controls="panel-sync" tabindex="0">
+      <span class="t-k" data-i18n="t1k">TAB 1 · 音画同步感知器</span>
+      <span class="t-name" data-i18n="t1n">ITU-R BT.1359 / EBU R37 非对称窗与光声节拍演示</span>
+    </button>
+    <button type="button" role="tab" id="tab-estop" class="tab-btn" data-tab="estop" aria-selected="false" aria-controls="panel-estop" tabindex="-1">
+      <span class="t-k" data-i18n="t2k">TAB 2 · 语音急停阻尼净空</span>
+      <span class="t-name" data-i18n="t2n">具身机器人制动轨迹、安全净空与 25→90 Hz 重采样抖动</span>
+    </button>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 1: ITU-R BT.1359 & EBU R37 AV LIP-SYNC PERCEPTOR                   -->
+  <!-- ====================================================================== -->
+  <section id="panel-sync" class="tab-panel active" role="tabpanel" aria-labelledby="tab-sync">
+    <h2 data-i18n="m1Head">Tab 1 / ITU-R BT.1359-1 与 EBU R37 音画同步拖动感知器（Eq. 19-3–19-4）</h2>
+    <div class="analogy" data-i18n="m1Note">光速远快于声速（343 m/s），人脑习惯声音略晚于画面（Δ_AV &lt; 0），却对声音早于画面（Δ_AV &gt; 0，“未张嘴先出声”）极其敏感。全书统一采用 Δ_AV = t_video - t_audio：EBU R37 特写严格窗为 [-60, +40] ms，ITU-R BT.1359-1 安全（无察觉）窗为 [-125, +45] ms，广播可接受底线为 [-185, +90] ms。</div>
+
+    <div class="grid-two">
+      <div>
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="deltaRange" data-i18n="lblDelta">音画相对提前量 Δ_AV = t_video - t_audio（ms，正=声早于画，负=声晚于画）</label>
+            <output id="deltaVal">0 ms</output>
+          </div>
+          <input id="deltaRange" type="range" min="-250" max="260" step="1" value="0">
+          <div class="actions" style="margin:.32rem 0 .1rem" role="group" aria-label="Δ_AV 快捷点" id="deltaPresets">
+            <button type="button" class="chip" data-delta="-190" aria-pressed="false">-190 ms</button>
+            <button type="button" class="chip" data-delta="-125" aria-pressed="false">-125 ms</button>
+            <button type="button" class="chip" data-delta="-60" aria-pressed="false">-60 ms</button>
+            <button type="button" class="chip" data-delta="0" aria-pressed="true">0 ms</button>
+            <button type="button" class="chip" data-delta="40" aria-pressed="false">+40 ms</button>
+            <button type="button" class="chip" data-delta="45" aria-pressed="false">+45 ms</button>
+            <button type="button" class="chip" data-delta="75" aria-pressed="false">+75 ms</button>
+            <button type="button" class="chip" data-delta="120" aria-pressed="false">+120 ms</button>
+            <button type="button" class="chip" data-delta="250" aria-pressed="false">+250 ms</button>
+          </div>
+          <p class="slider-hint" data-i18n="hintDelta">脚本滞后量口径 τ_lag = t_audio - t_video = -Δ_AV；二者描述同一物理窗口，仅符号相反。</p>
+        </div>
+
+        <div class="vol-warn" data-i18n="volWarn">静音安全提示：本页严禁自动播放任何声音。点击下方演示按钮才会生成柔和短促节拍音（已限幅增益 0.18）；亦可勾选纯视觉静音模式仅看闪光与脉冲时序。</div>
+
+        <div class="flash-stage" id="flashStage">
+          <div class="flash-orb" id="flashOrb" aria-live="off">READY</div>
+          <div class="flash-meta">
+            <p><strong id="cueOrderText">—</strong></p>
+            <p class="sub" id="cueStatusText" data-i18n="cueIdle">等待手动触发（0 自动播放）。</p>
+            <div class="actions" style="margin:.35rem 0 0" role="group" aria-label="光声演示触发控制" id="cueControls">
+              <button type="button" id="triggerOnceBtn" data-i18n="btnOnce">触发 1 次光声节拍</button>
+              <button type="button" id="toggleLoopBtn" aria-pressed="false" data-i18n="btnLoopStart">循环节拍 (1.0 s)</button>
+              <button type="button" id="stopCueBtn" disabled data-i18n="btnStop">停止</button>
+            </div>
+            <label class="toggle" style="margin-top:.42rem">
+              <input id="muteAudioToggle" type="checkbox">
+              <span data-i18n="lblMuteAudio">纯视觉静音模式（不发声，仅触发视觉闪光环与时间轴指示）</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="kpi-grid-3">
+          <div class="kpi-card good" id="cardSyncZone">
+            <p class="kpi-label" data-i18n="kSyncZone">标准窗口判定</p>
+            <p class="kpi-val" id="outSyncZone">—</p>
+            <p class="kpi-sub" id="subSyncZone">—</p>
+            <p class="kpi-gloss" data-i18n="gSyncZone">严格按 EBU R37 与 ITU-R BT.1359-1 分级。</p>
+          </div>
+          <div class="kpi-card" id="cardMargins">
+            <p class="kpi-label" data-i18n="kMargins">距边界余量 (R37 / BT)</p>
+            <p class="kpi-val" id="outMargins">—</p>
+            <p class="kpi-sub" id="subMargins">—</p>
+            <p class="kpi-gloss" data-i18n="gMargins">正值表示窗内安全余量，负值表示越界量。</p>
+          </div>
+          <div class="kpi-card info" id="cardPhys">
+            <p class="kpi-label" data-i18n="kPhys">脚本滞后 τ_lag / 声程</p>
+            <p class="kpi-val" id="outPhys">—</p>
+            <p class="kpi-sub" id="subPhys">—</p>
+            <p class="kpi-gloss" data-i18n="gPhys">空气中 343 m/s 传播产生的自然延迟参照。</p>
+          </div>
+        </div>
+        <div id="explainSync" class="note-box" aria-live="polite"></div>
+
+        <div class="table-wrap">
+          <table class="lab-table" id="muxTable" aria-label="Avatar Worker 共享 PTS 音频缓存对拍表（E19-01）">
+            <thead>
+              <tr>
+                <th data-i18n="thMuxScheme">推流架构（25 fps · 3 帧前瞻 · 130 ms 渲染）</th>
+                <th data-i18n="thMuxLead">实得 Δ_AV</th>
+                <th data-i18n="thMuxTtfa">端到端 AV TTFA</th>
+                <th data-i18n="thMuxVerdict">EBU R37 验收</th>
+              </tr>
+            </thead>
+            <tbody id="muxTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="viz-wrap">
+      <div class="viz-head">
+        <p class="viz-cap" data-i18n="capSync">(1a) ITU-R BT.1359-1 &amp; EBU R37 线性比例非对称容忍带 [-250, +260] ms 与 (1b) 视频闪光 vs 音频节拍脉冲时序对照</p>
+        <span class="badge" id="badgeSync">Δ_AV = 0 ms · τ_lag = 0 ms</span>
+      </div>
+      <canvas id="syncCanvas" width="680" height="285" role="img" aria-label="ITU-R BT.1359 与 EBU R37 非对称音画同步窗口标尺与光声脉冲时序图"></canvas>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 2: EMBODIED ROBOT VOICE E-STOP & 25->90 HZ RESAMPLE JITTER         -->
+  <!-- ====================================================================== -->
+  <section id="panel-estop" class="tab-panel" role="tabpanel" aria-labelledby="tab-estop" hidden style="display:none">
+    <h2 data-i18n="m2Head">Tab 2 / 具身机器人语音急停阻尼净空计算器与 25→90 Hz 重采样抖动（Eq. 19-1–19-2, 19-19–19-20）</h2>
+    <div class="analogy" data-i18n="m2Note">当人喊出“停！”时，机械臂在反应死区 t_react 内继续以初速 v₀ 匀速冲刺（d_react = v₀·t_react），接到硬件急停后才以最大减速度 a_max 匀减速刹停（d_decel = v₀² / (2 a_max)）。本地 VoiceGuard 旁路仅需 65 ms 即可在 4.72 cm 内刹停；若串行等云端 LLM 与 1.0 s 动作块吐完，制动距离暴涨至 50.92 cm，直接击穿 15 cm 安全净空。</div>
+
+    <div class="preset-bar" role="group" aria-label="语音急停工况一键预设" id="estopPresets">
+      <button type="button" class="preset-btn" data-estop="local" aria-pressed="true" data-i18n="epLocal">预设 1：VoiceGuard 本地直通（E19-10 安全）</button>
+      <button type="button" class="preset-btn" data-estop="local_zoh" aria-pressed="false" data-i18n="epLocalZoh">预设 2：本地直通 + 25→90 Hz ZOH 最差抖动</button>
+      <button type="button" class="preset-btn" data-estop="vla_avg" aria-pressed="false" data-i18n="epVlaAvg">预设 3：云端 LLM + 0.5 s 动作块均值（超限）</button>
+      <button type="button" class="preset-btn" data-estop="vla_worst" aria-pressed="false" data-i18n="epVlaWorst">预设 4：云端 LLM + 1.0 s 动作块最差（严重撞击）</button>
+    </div>
+
+    <div class="grid-two">
+      <div>
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="v0Range" data-i18n="lblV0">机械臂接近初速 v₀（m/s）</label>
+            <output id="v0Val">0.35 m/s</output>
+          </div>
+          <input id="v0Range" type="range" min="0.05" max="1.50" step="0.05" value="0.35">
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="detectRange" data-i18n="lblDetect">声学采集帧长 + 急停检测延迟 t_frame + t_detect（ms，默认 20+35=55 ms）</label>
+            <output id="detectVal">55 ms</output>
+          </div>
+          <input id="detectRange" type="range" min="10" max="200" step="5" value="55">
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="busRange" data-i18n="lblBus">控制总线通信延迟 t_bus（ms，默认 10 ms）</label>
+            <output id="busVal">10 ms</output>
+          </div>
+          <input id="busRange" type="range" min="0" max="80" step="2" value="10">
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="chunkRange" data-i18n="lblChunk">云端 LLM 思考 + 动作块残留 t_llm + t_chunk（ms，本地旁路 = 0 ms）</label>
+            <output id="chunkVal">0 ms</output>
+          </div>
+          <input id="chunkRange" type="range" min="0" max="1500" step="20" value="0">
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="aBrakeRange" data-i18n="lblABrake">最大制动减速度 a_max（m/s²，默认 2.5 m/s²）</label>
+            <output id="aBrakeVal">2.5 m/s²</output>
+          </div>
+          <input id="aBrakeRange" type="range" min="0.5" max="6.0" step="0.1" value="2.5">
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="clearRange" data-i18n="lblClear">允许安全净空 d_clear（cm，默认 15 cm）</label>
+            <output id="clearVal">15.0 cm</output>
+          </div>
+          <input id="clearRange" type="range" min="5" max="60" step="1" value="15">
+        </div>
+
+        <div class="select-row">
+          <label for="resampleSelect"><strong data-i18n="lblResample">25→90 Hz 控制周期重采样抖动注入：</strong></label>
+          <select id="resampleSelect">
+            <option value="none" selected>0 ms (Pure E19-10 Baseline)</option>
+            <option value="zoh_mean">+20.0 ms (25→90 Hz ZOH Mean Group Delay)</option>
+            <option value="zoh_worst">+40.0 ms (25→90 Hz ZOH Worst Staleness)</option>
+            <option value="foh">+0.0 ms (25→90 Hz Causal FOH, RMSE 0.0647)</option>
+            <option value="lookahead">+40.0 ms (25→90 Hz 1-Frame Lookahead Linear)</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <div class="kpi-grid-3">
+          <div class="kpi-card good" id="cardStopDist">
+            <p class="kpi-label" data-i18n="kStopDist">总制动距离 d_stop</p>
+            <p class="kpi-val" id="outStopDist">—</p>
+            <p class="kpi-sub" id="subStopDist">—</p>
+            <p class="kpi-gloss" data-i18n="gStopDist">d_stop = v₀·t_react + v₀²/(2·a_max)。</p>
+          </div>
+          <div class="kpi-card good" id="cardMargin">
+            <p class="kpi-label" data-i18n="kMargin">安全净空余量</p>
+            <p class="kpi-val" id="outMargin">—</p>
+            <p class="kpi-sub" id="subMargin">—</p>
+            <p class="kpi-gloss" data-i18n="gMargin">正值=安全刹停；负值=发生物理撞击。</p>
+          </div>
+          <div class="kpi-card info" id="cardVmax">
+            <p class="kpi-label" data-i18n="kVmax">当前最高安全速度 v_max</p>
+            <p class="kpi-val" id="outVmax">—</p>
+            <p class="kpi-sub" id="subVmax">—</p>
+            <p class="kpi-gloss" data-i18n="gVmax">反解 d_stop(v_max) = d_clear 闭式上限。</p>
+          </div>
+        </div>
+        <div id="explainEstop" class="note-box" aria-live="polite"></div>
+
+        <div class="table-wrap">
+          <table class="lab-table" id="resampleTable" aria-label="25→90 Hz 跨时钟重采样抖动与重建精度对拍表（E19-03）">
+            <thead>
+              <tr>
+                <th data-i18n="thResMode">25→90 Hz 重采样策略</th>
+                <th data-i18n="thResDelay">前瞻 / 均群延迟</th>
+                <th data-i18n="thResRmse">重建 RMSE</th>
+                <th data-i18n="thResJump">最大帧间跳变</th>
+              </tr>
+            </thead>
+            <tbody id="resampleTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="viz-wrap">
+      <div class="viz-head">
+        <p class="viz-cap" data-i18n="capEstop">(2a) 急停过程速度 v(t) 与位移 d(t) 双轴轨迹（含净空红线与碰撞区） 与 (2b) 25→90 Hz 重采样波形及三方案制动距离对照</p>
+        <span class="badge" id="badgeEstop">t_react = 65.0 ms · v_max = 0.719 m/s</span>
+      </div>
+      <canvas id="estopCanvas" width="680" height="285" role="img" aria-label="具身机器人语音急停速度与位移轨迹及 25 到 90 Hz 重采样对比图"></canvas>
+    </div>
+  </section>
+
+  <details>
+    <summary data-i18n="mathSum">展开查看 Sim-16 精确公式与 Python 代码核对拍契约</summary>
+    <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
+  </details>
+</main>
+
+<script src="lab_core.js"></script>
+<script id="lab-model">
+const Sim16 = (function () {
+  "use strict";
+
+  /* ------------------------------------------------------------------------
+   * 1. Exact port of ch18/core/multiclock_sync.py
+   * ------------------------------------------------------------------------ */
+
+  function evaluateLipsyncWindow(syncLeadMs) {
+    const lead = Number(syncLeadMs);
+    if (!Number.isFinite(lead)) throw new Error("syncLeadMs must be finite");
+    const inTight = lead >= -60.0 && lead <= 40.0;
+    const inDetect = lead >= -125.0 && lead <= 45.0;
+    const inAccept = lead >= -185.0 && lead <= 90.0;
+    const marginTight = Math.min(40.0 - lead, lead - (-60.0));
+    const marginDetect = Math.min(45.0 - lead, lead - (-125.0));
+
+    let status;
+    if (inTight) status = "imperceptible_tight";
+    else if (inDetect) status = lead > 40.0 ? "detectable_closeup_lead" : "detectable_closeup_lag";
+    else if (inAccept) status = lead > 45.0 ? "noticeable_acceptable_lead" : "noticeable_acceptable_lag";
+    else status = lead > 90.0 ? "unacceptable_desync_lead" : "unacceptable_desync_lag";
+
+    return {
+      sync_lead_ms: lead,
+      audio_lag_ms: -lead,
+      in_tight_window: inTight,
+      in_ebu_r37_tight_window: inTight,
+      in_bt1359_detectability: inDetect,
+      in_bt1359_acceptability: inAccept,
+      margin_to_tight_ms: marginTight,
+      margin_to_detect_ms: marginDetect,
+      status: status
+    };
+  }
+
+  function audioVisualMuxPtsPlan(opts) {
+    const ttsMs = Number(opts.tts_first_chunk_ms);
+    const renderMs = Number(opts.avatar_render_ms);
+    const lookaheadFrames = Math.round(Number(opts.lookahead_frames));
+    const videoFps = Number(opts.video_fps !== undefined ? opts.video_fps : 25.0);
+    const jitterMs = Number(opts.transport_jitter_ms !== undefined ? opts.transport_jitter_ms : 15.0);
+
+    const frameMs = 1000.0 / videoFps;
+    const lookaheadMs = lookaheadFrames * frameMs;
+    const videoExtraDelayMs = lookaheadMs + renderMs;
+    const unmuxedSyncLeadMs = videoExtraDelayMs;
+    const unmuxedEval = evaluateLipsyncWindow(unmuxedSyncLeadMs);
+    const muxedAudioHoldMs = videoExtraDelayMs;
+    const muxedMaxQuantSkewMs = 0.5 * frameMs;
+    const muxedEval = evaluateLipsyncWindow(muxedMaxQuantSkewMs);
+
+    return {
+      frame_ms: frameMs,
+      lookahead_ms: lookaheadMs,
+      video_extra_delay_ms: videoExtraDelayMs,
+      unmuxed_sync_lead_ms: unmuxedSyncLeadMs,
+      unmuxed_in_tight_window: unmuxedEval.in_tight_window,
+      unmuxed_status: unmuxedEval.status,
+      muxed_audio_hold_ms: muxedAudioHoldMs,
+      muxed_max_quant_skew_ms: muxedMaxQuantSkewMs,
+      muxed_in_tight_window: muxedEval.in_tight_window,
+      unmuxed_audio_ttfa_ms: ttsMs + jitterMs,
+      muxed_av_ttfa_ms: ttsMs + muxedAudioHoldMs + jitterMs
+    };
+  }
+
+  function multiclockScheduleTimeline(durationS, clockRatesHz, clockPpmDrift, referenceClock) {
+    const names = Object.keys(clockRatesHz);
+    const refName = referenceClock || names[0];
+    const driftMap = clockPpmDrift || {};
+    const refPpm = Number(driftMap[refName] || 0.0);
+    const refRate = Number(clockRatesHz[refName]);
+    const clocks = {};
+    for (let i = 0; i < names.length; i++) {
+      const name = names[i];
+      const r = Number(clockRatesHz[name]);
+      const ppm = Number(driftMap[name] || 0.0);
+      const periodMs = 1000.0 / r;
+      const relPpm = ppm - refPpm;
+      clocks[name] = {
+        rate_hz: r,
+        period_ms: periodMs,
+        zoh_worst_staleness_ms: periodMs,
+        zoh_mean_staleness_ms: periodMs / 2.0,
+        zoh_std_staleness_ms: periodMs / Math.sqrt(12.0),
+        zoh_rms_staleness_ms: periodMs / Math.sqrt(3.0),
+        ticks_over_duration: Math.round(durationS * r),
+        ratio_to_reference: r / refRate,
+        relative_ppm: relPpm,
+        cumulative_drift_ms: durationS * relPpm * 1e-3
+      };
+    }
+    return { duration_s: durationS, reference_clock: refName, clocks: clocks };
+  }
+
+  function causalLinearClockResample(srcValues, srcRateHz, dstTimesS, mode) {
+    const m = mode || "causal_zoh";
+    const n = srcValues.length;
+    const out = new Float64Array(dstTimesS.length);
+    let lookaheadMs = 0.0;
+    let meanDelayMs = 0.0;
+    if (m === "causal_zoh") {
+      lookaheadMs = 0.0;
+      meanDelayMs = 500.0 / srcRateHz;
+      for (let i = 0; i < dstTimesS.length; i++) {
+        const k = Math.floor(dstTimesS[i] * srcRateHz);
+        const idx = Math.max(0, Math.min(n - 1, k));
+        out[i] = srcValues[idx];
+      }
+    } else if (m === "causal_foh") {
+      lookaheadMs = 0.0;
+      meanDelayMs = 0.0;
+      for (let i = 0; i < dstTimesS.length; i++) {
+        const pos = dstTimesS[i] * srcRateHz;
+        const k = Math.floor(pos);
+        const frac = pos - k;
+        const k0 = Math.max(0, Math.min(n - 1, k));
+        const km = Math.max(0, Math.min(n - 1, k - 1));
+        const slope = k <= 0 ? 0.0 : (srcValues[k0] - srcValues[km]);
+        out[i] = srcValues[k0] + frac * slope;
+      }
+    } else if (m === "lookahead_linear") {
+      lookaheadMs = 1000.0 / srcRateHz;
+      meanDelayMs = 0.0;
+      for (let i = 0; i < dstTimesS.length; i++) {
+        const pos = dstTimesS[i] * srcRateHz;
+        const k = Math.floor(pos);
+        const frac = pos - k;
+        const k0 = Math.max(0, Math.min(n - 1, k));
+        const k1 = Math.max(0, Math.min(n - 1, k + 1));
+        const w = k >= n - 1 ? 0.0 : Math.max(0.0, Math.min(1.0, frac));
+        out[i] = (1.0 - w) * srcValues[k0] + w * srcValues[k1];
+      }
+    } else {
+      throw new Error("Unsupported resampling mode: " + m);
+    }
+
+    let maxStepJump = 0.0;
+    for (let i = 1; i < out.length; i++) {
+      const d = Math.abs(out[i] - out[i - 1]);
+      if (d > maxStepJump) maxStepJump = d;
+    }
+    return {
+      mode: m,
+      values: out,
+      lookahead_ms: lookaheadMs,
+      mean_group_delay_ms: meanDelayMs,
+      max_step_jump: maxStepJump
+    };
+  }
+
+  // Standard E19-03 25 Hz -> 90 Hz benchmark (2.5 Hz cosine envelope)
+  function evaluate25to90Benchmark() {
+    const fSyll = 2.5;
+    const src = new Float64Array(50);
+    for (let i = 0; i < 50; i++) {
+      const t = i / 25.0;
+      src[i] = 0.5 * (1.0 - Math.cos(2.0 * Math.PI * fSyll * t));
+    }
+    const tDst = new Float64Array(176);
+    const gt = new Float64Array(176);
+    for (let i = 0; i < 176; i++) {
+      tDst[i] = i / 90.0;
+      gt[i] = 0.5 * (1.0 - Math.cos(2.0 * Math.PI * fSyll * tDst[i]));
+    }
+    function calcRmse(vals) {
+      let s = 0.0;
+      for (let i = 0; i < vals.length; i++) {
+        const e = vals[i] - gt[i];
+        s += e * e;
+      }
+      return Math.sqrt(s / vals.length);
+    }
+    const zoh = causalLinearClockResample(src, 25.0, tDst, "causal_zoh");
+    const foh = causalLinearClockResample(src, 25.0, tDst, "causal_foh");
+    const lin = causalLinearClockResample(src, 25.0, tDst, "lookahead_linear");
+    const mc = multiclockScheduleTimeline(3600.0, { audio_pcm: 16000.0, lip_motion: 25.0, render_3dgs: 90.0 }, { audio_pcm: 0.0, lip_motion: 100.0, render_3dgs: -50.0 }, "audio_pcm");
+    return {
+      t_dst: tDst,
+      gt: gt,
+      zoh: { ...zoh, rmse: calcRmse(zoh.values) },
+      foh: { ...foh, rmse: calcRmse(foh.values) },
+      lin: { ...lin, rmse: calcRmse(lin.values) },
+      lip_clock: mc.clocks.lip_motion
+    };
+  }
+
+  /* ------------------------------------------------------------------------
+   * 2. Exact port of ch18/core/gui_and_audiovla.py (voiceguard_brake_distance_budget)
+   * ------------------------------------------------------------------------ */
+
+  function voiceguardBrakeDistanceBudget(opts) {
+    const v0 = Number(opts.v0_mps);
+    const a = Number(opts.a_brake_mps2);
+    const tf = Number(opts.t_audio_frame_ms !== undefined ? opts.t_audio_frame_ms : 20.0);
+    const td = Number(opts.t_detect_ms !== undefined ? opts.t_detect_ms : 35.0);
+    const tb = Number(opts.t_bus_ms !== undefined ? opts.t_bus_ms : 10.0);
+    const tl = Number(opts.t_llm_ms !== undefined ? opts.t_llm_ms : 0.0);
+    const tc = Number(opts.t_action_chunk_residual_ms !== undefined ? opts.t_action_chunk_residual_ms : 0.0);
+    const tResample = Number(opts.t_resample_ms !== undefined ? opts.t_resample_ms : 0.0);
+    const dClear = Number(opts.safety_clearance_m !== undefined ? opts.safety_clearance_m : 0.15);
+
+    const tReactMs = tf + td + tb + tl + tc + tResample;
+    const tReactS = tReactMs / 1000.0;
+    const dReactM = v0 * tReactS;
+    const dDecelM = (v0 * v0) / (2.0 * a);
+    const dStopM = dReactM + dDecelM;
+    const vMaxMps = a * (Math.sqrt(tReactS * tReactS + (2.0 * dClear) / a) - tReactS);
+    const tDecelS = v0 / a;
+    const tTotalStopS = tReactS + tDecelS;
+
+    // Velocity at impact if d_stop > d_clear
+    let vImpactMps = 0.0;
+    if (dStopM > dClear) {
+      if (dReactM >= dClear) {
+        vImpactMps = v0;
+      } else {
+        const remDecelDist = dClear - dReactM;
+        vImpactMps = Math.sqrt(Math.max(0.0, v0 * v0 - 2.0 * a * remDecelDist));
+      }
+    }
+
+    return {
+      t_react_ms: tReactMs,
+      t_react_s: tReactS,
+      t_decel_s: tDecelS,
+      t_total_stop_s: tTotalStopS,
+      d_react_m: dReactM,
+      d_decel_m: dDecelM,
+      d_stop_m: dStopM,
+      safety_clearance_m: dClear,
+      clearance_margin_m: dClear - dStopM,
+      safe: dStopM <= dClear + 1e-12,
+      v_max_safe_mps: vMaxMps,
+      v_impact_mps: vImpactMps
+    };
+  }
+
+  return {
+    evaluateLipsyncWindow: evaluateLipsyncWindow,
+    audioVisualMuxPtsPlan: audioVisualMuxPtsPlan,
+    multiclockScheduleTimeline: multiclockScheduleTimeline,
+    causalLinearClockResample: causalLinearClockResample,
+    evaluate25to90Benchmark: evaluate25to90Benchmark,
+    voiceguardBrakeDistanceBudget: voiceguardBrakeDistanceBudget
+  };
+})();
+if (typeof window !== "undefined") window.Sim16 = Sim16;
+</script>
+<script>
+(function () {
+  "use strict";
+
+  const Core = (typeof window !== "undefined" && window.LabCore) ? window.LabCore : {
+    escHtml: s => String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])),
+    detectLang: () => "zh",
+    getTheme: () => "light",
+    applyTheme: t => t,
+    onThemeChange: () => {},
+    getCanvasPalette: () => ({ bg: "#FAF8F2", plotBg: "#FFFFFF", grid: "#E0DAD0", border: "#262A30", ink: "#14191F", muted: "#525D69", teal: "#0F6A73", tealSoft: "#93C2C7", red: "#B42318", redSoft: "#E6A8A2", amber: "#B45309", green: "#1F6F4A", indigo: "#5B4B9A", pillBg: "#FAF8F2", pillBorder: "#D5CEC0", pillText: "#5A3D28" }),
+    initThemeAndEmbed: () => ({ embed: false, theme: "light" }),
+    schedulePostHeight: () => {},
+    syncSiteLinks: () => {}
+  };
+
+  Core.initThemeAndEmbed({ labId: "sim16" });
+
+  const TAB_IDS = ["sync", "estop"];
+  const BENCH_25_90 = Sim16.evaluate25to90Benchmark();
+  const MUX_E19_01 = Sim16.audioVisualMuxPtsPlan({
+    tts_first_chunk_ms: 140.0,
+    avatar_render_ms: 130.0,
+    lookahead_frames: 3,
+    video_fps: 25.0,
+    transport_jitter_ms: 15.0
+  });
+
+  const RESAMPLE_DELAYS = {
+    none: 0.0,
+    zoh_mean: 20.0,
+    zoh_worst: 40.0,
+    foh: 0.0,
+    lookahead: 40.0
+  };
+
+  const I18N = {
+    zh: {
+      pageTitle: "Sim-16 · ITU-R BT.1359 音画同步感知器与具身机器人语音急停阻尼净空台",
+      navLabel: "课程导航",
+      ceGroupLabel: "快捷反例触发器",
+      tablistLabel: "实验模块切换",
+      deltaPresetsLabel: "Δ_AV 快捷点",
+      cueControlsLabel: "光声演示触发控制",
+      estopPresetsLabel: "语音急停工况一键预设",
+      muxTableLabel: "Avatar Worker 共享 PTS 音频缓存对拍表（E19-01）",
+      resampleTableLabel: "25→90 Hz 跨时钟重采样抖动与重建精度对拍表（E19-03）",
+      syncAria: "ITU-R BT.1359 与 EBU R37 非对称音画同步窗口标尺与光声脉冲时序图",
+      estopAria: "具身机器人语音急停速度与位移轨迹及 25 到 90 Hz 重采样对比图",
+      backHome: "← 中文课程站",
+      backCh19: "返回第 19 章正文 →",
+      themeDark: "暗黑模式",
+      themeLight: "暖纸浅色",
+      kicker: "全模态与语音语言模型 · Tier A 真数学核微模拟器 Sim-16",
+      title: "ITU-R BT.1359 音画同步感知器与具身机器人语音急停阻尼净空台",
+      tierBadge: "[Tier A · 真实物理/数学核 · 已与 Python 代码核对拍]",
+      tierMeta: "对齐 ch18/core/multiclock_sync.py & gui_and_audiovla.py · Ch19 Eq. (19-1–19-4, 19-19–19-20)",
+      intro: "围绕第 19 章“多时钟音频驱动同步接口”构建两套精确交互验证器：Tab 1 滑动 Δ_AV = t_video - t_audio ∈ [-250, +260] ms 实时对照 EBU R37 [-60, +40] ms 与 ITU-R BT.1359-1 [-125, +45] ms 非对称容忍窗，并提供静音安全触发的光声节拍演示；Tab 2 计算具身机器人语音急停的速度-位移轨迹、25→90 Hz 重采样抖动影响与安全净空余量。",
+      guideTitle: "3 步引导探索（非对称音画窗 → 手动触发光声节拍 → 语音急停净空边界）",
+      g1h: "感受正负非对称口型容忍窗",
+      g1p: "在 Tab 1 对比 -100 ms（声音晚到，仍落 ITU-R BT.1359 安全窗）与 +75 ms（声音早到，违反自然因果直接触发失步告警）。",
+      g2h: "手动触发视觉闪光与节拍音",
+      g2p: "页面严禁自动发声；调低音量后点击「触发 1 次光声节拍」或切「纯视觉静音模式」，亲眼/亲耳分辨闪光与点击声的先后错位。",
+      g3h: "压测云端动作块与 25→90 Hz 抖动",
+      g3p: "切到 Tab 2 对比 VoiceGuard 本地直通（4.72 cm 安全）与云端 LLM + 1.0 s 动作块（50.92 cm 撞击），并切换 25→90 Hz 重采样模式查看抖动损耗。",
+      ceLead: "反例 A：+75 ms 声早于画（违背因果红区）",
+      ceUnmux: "反例 B：裸发 TTS 不憋帧（+250 ms 严重超窗）",
+      ceChunk: "反例 C：云端 LLM + 1.0 s 动作块撞击（50.92 cm）",
+      ceZoh: "反例 D：高速 v₀=0.60 m/s 叠加 25→90 Hz ZOH",
+      btnReset: "恢复默认",
+      t1k: "TAB 1 · 音画同步感知器",
+      t1n: "ITU-R BT.1359 / EBU R37 非对称窗与光声节拍演示",
+      t2k: "TAB 2 · 语音急停阻尼净空",
+      t2n: "具身机器人制动轨迹、安全净空与 25→90 Hz 重采样抖动",
+      m1Head: "Tab 1 / ITU-R BT.1359-1 与 EBU R37 音画同步拖动感知器（Eq. 19-3–19-4）",
+      m1Note: "光速远快于声速（343 m/s），人脑习惯声音略晚于画面（Δ_AV < 0），却对声音早于画面（Δ_AV > 0，“未张嘴先出声”）极其敏感。全书统一采用 Δ_AV = t_video - t_audio：EBU R37 特写严格窗为 [-60, +40] ms，ITU-R BT.1359-1 安全（无察觉）窗为 [-125, +45] ms，广播可接受底线为 [-185, +90] ms。",
+      lblDelta: "音画相对提前量 Δ_AV = t_video - t_audio（ms，正=声早于画，负=声晚于画）",
+      hintDelta: "脚本滞后量口径 τ_lag = t_audio - t_video = -Δ_AV；二者描述同一物理窗口，仅符号相反。",
+      volWarn: "静音安全提示：本页严禁自动播放任何声音。点击下方演示按钮才会生成柔和短促节拍音（已限幅增益 0.18）；亦可勾选纯视觉静音模式仅看闪光与脉冲时序。",
+      cueIdle: "等待手动触发（0 自动播放）。",
+      btnOnce: "触发 1 次光声节拍",
+      btnLoopStart: "循环节拍 (1.0 s)",
+      btnLoopStop: "停止循环",
+      btnStop: "停止",
+      lblMuteAudio: "纯视觉静音模式（不发声，仅触发视觉闪光环与时间轴指示）",
+      kSyncZone: "标准窗口判定",
+      gSyncZone: "严格按 EBU R37 与 ITU-R BT.1359-1 分级。",
+      kMargins: "距边界余量 (R37 / BT)",
+      gMargins: "正值表示窗内安全余量，负值表示越界量。",
+      kPhys: "脚本滞后 τ_lag / 声程",
+      gPhys: "空气中 343 m/s 传播产生的自然延迟参照。",
+      thMuxScheme: "推流架构（25 fps · 3 帧前瞻 · 130 ms 渲染）",
+      thMuxLead: "实得 Δ_AV",
+      thMuxTtfa: "端到端 AV TTFA",
+      thMuxVerdict: "EBU R37 验收",
+      capSync: "(1a) ITU-R BT.1359-1 & EBU R37 线性比例非对称容忍带 [-250, +260] ms 与 (1b) 视频闪光 vs 音频节拍脉冲时序对照",
+      m2Head: "Tab 2 / 具身机器人语音急停阻尼净空计算器与 25→90 Hz 重采样抖动（Eq. 19-1–19-2, 19-19–19-20）",
+      m2Note: "当人喊出“停！”时，机械臂在反应死区 t_react 内继续以初速 v₀ 匀速冲刺（d_react = v₀·t_react），接到硬件急停后才以最大减速度 a_max 匀减速刹停（d_decel = v₀² / (2 a_max)）。本地 VoiceGuard 旁路仅需 65 ms 即可在 4.72 cm 内刹停；若串行等云端 LLM 与 1.0 s 动作块吐完，制动距离暴涨至 50.92 cm，直接击穿 15 cm 安全净空。",
+      epLocal: "预设 1：VoiceGuard 本地直通（E19-10 安全）",
+      epLocalZoh: "预设 2：本地直通 + 25→90 Hz ZOH 最差抖动",
+      epVlaAvg: "预设 3：云端 LLM + 0.5 s 动作块均值（超限）",
+      epVlaWorst: "预设 4：云端 LLM + 1.0 s 动作块最差（严重撞击）",
+      lblV0: "机械臂接近初速 v₀（m/s）",
+      lblDetect: "声学采集帧长 + 急停检测延迟 t_frame + t_detect（ms，默认 20+35=55 ms）",
+      lblBus: "控制总线通信延迟 t_bus（ms，默认 10 ms）",
+      lblChunk: "云端 LLM 思考 + 动作块残留 t_llm + t_chunk（ms，本地旁路 = 0 ms）",
+      lblABrake: "最大制动减速度 a_max（m/s²，默认 2.5 m/s²）",
+      lblClear: "允许安全净空 d_clear（cm，默认 15 cm）",
+      lblResample: "25→90 Hz 控制周期重采样抖动注入：",
+      kStopDist: "总制动距离 d_stop",
+      gStopDist: "d_stop = v₀·t_react + v₀²/(2·a_max)。",
+      kMargin: "安全净空余量",
+      gMargin: "正值=安全刹停；负值=发生物理撞击。",
+      kVmax: "当前最高安全速度 v_max",
+      gVmax: "反解 d_stop(v_max) = d_clear 闭式上限。",
+      thResMode: "25→90 Hz 重采样策略",
+      thResDelay: "前瞻 / 均群延迟",
+      thResRmse: "重建 RMSE",
+      thResJump: "最大帧间跳变",
+      capEstop: "(2a) 急停过程速度 v(t) 与位移 d(t) 双轴轨迹（含净空红线与碰撞区） 与 (2b) 25→90 Hz 重采样波形及三方案制动距离对照",
+      mathSum: "展开查看 Sim-16 精确公式与 Python 代码核对拍契约"
+    },
+    en: {
+      pageTitle: "Sim-16 · ITU-R BT.1359 Lip-Sync Perceptor & Embodied Voice E-Stop Clearance Lab",
+      navLabel: "Course Navigation",
+      ceGroupLabel: "Counterexample Triggers",
+      tablistLabel: "Simulator Tabs",
+      deltaPresetsLabel: "Delta AV Presets",
+      cueControlsLabel: "Audio-Visual Cue Controls",
+      estopPresetsLabel: "Voice E-Stop Presets",
+      muxTableLabel: "Avatar Worker Shared-PTS Audio Hold Verification Table (E19-01)",
+      resampleTableLabel: "25 to 90 Hz Multi-Clock Resampling Jitter & RMSE Table (E19-03)",
+      syncAria: "ITU-R BT.1359 and EBU R37 asymmetric lip-sync tolerance ruler and AV pulse timeline",
+      estopAria: "Embodied robot voice E-stop velocity-displacement trajectory and 25 to 90 Hz resampling comparison",
+      backHome: "← English Course Site",
+      backCh19: "Back to Chapter 19 →",
+      themeDark: "Dark Mode",
+      themeLight: "Warm Paper",
+      kicker: "Omni-Modal & Speech LM · Tier A Verified Math Micro-Simulator Sim-16",
+      title: "ITU-R BT.1359 Lip-Sync Perceptor & Embodied Voice E-Stop Clearance Lab",
+      tierBadge: "[Tier A · Real Math/Physics Kernel · Verified Against Python Core]",
+      tierMeta: "Aligned with ch18/core/multiclock_sync.py & gui_and_audiovla.py · Ch19 Eqs. (19-1–19-4, 19-19–19-20)",
+      intro: "Two exact multi-clock synchronization workbenches from Chapter 19: Tab 1 sweeps Δ_AV = t_video - t_audio in [-250, +260] ms against EBU R37 [-60, +40] ms and ITU-R BT.1359-1 [-125, +45] ms windows with a mute-safe user-triggered flash+click demonstrator; Tab 2 computes embodied robot voice E-stop kinematics, 25→90 Hz resampling jitter, and safety clearance margins.",
+      guideTitle: "3-Step Guided Exploration (Asymmetric Window → User-Triggered Flash/Click → E-Stop Clearance)",
+      g1h: "Inspect Asymmetric Audio-Lead Sensitivity",
+      g1p: "Compare -100 ms (audio lags video, inside ITU-R BT.1359 detectability) vs +75 ms (audio leads video, unnatural causal violation flagged immediately).",
+      g2h: "Manually Trigger Flash + Click Demo",
+      g2p: "Autoplay is strictly forbidden. Lower volume and click 'Trigger 1 Flash+Click' or enable 'Visual-Only Mute' to perceive the offset safely.",
+      g3h: "Stress-Test Action Chunking & 25→90 Hz Jitter",
+      g3p: "In Tab 2, compare local VoiceGuard (4.72 cm safe stop) against Cloud LLM + 1.0 s action chunk (50.92 cm collision) and inspect 25→90 Hz ZOH/FOH/linear resampling.",
+      ceLead: "Counterexample A: +75 ms Audio Lead (Causal Breach)",
+      ceUnmux: "Counterexample B: Unmuxed TTS (+250 ms Severe Lead)",
+      ceChunk: "Counterexample C: Cloud LLM + 1.0 s Chunk Collision (50.92 cm)",
+      ceZoh: "Counterexample D: v₀=0.60 m/s + 25→90 Hz ZOH Jitter",
+      btnReset: "Reset Defaults",
+      t1k: "TAB 1 · AV LIP-SYNC PERCEPTOR",
+      t1n: "ITU-R BT.1359 / EBU R37 Windows & Safe Flash+Click Demo",
+      t2k: "TAB 2 · VOICE E-STOP CLEARANCE",
+      t2n: "Embodied Braking Trajectory, Clearance & 25→90 Hz Jitter",
+      m1Head: "Tab 1 / ITU-R BT.1359-1 & EBU R37 Asymmetric Lip-Sync Perceptor (Eqs. 19-3–19-4)",
+      m1Note: "Light travels far faster than sound (343 m/s), so human perception tolerates audio lagging video (Δ_AV < 0) far better than audio leading video (Δ_AV > 0). Using unified Δ_AV = t_video - t_audio: EBU R37 tight band is [-60, +40] ms, ITU-R BT.1359-1 detectability safe band is [-125, +45] ms, and broadcast acceptability ends at [-185, +90] ms.",
+      lblDelta: "AV Sync Lead Δ_AV = t_video - t_audio (ms; + = audio leads video, - = audio lags video)",
+      hintDelta: "Script lag convention τ_lag = t_audio - t_video = -Δ_AV represents the exact same physical window with opposite sign.",
+      volWarn: "Mute-Safe Notice: No audio plays automatically. Clicking a trigger button below synthesizes a soft bounded click (gain 0.18), or check Visual-Only Mute for silent flash timing.",
+      cueIdle: "Idle — awaiting user click (zero autoplay).",
+      btnOnce: "Trigger 1 Flash+Click",
+      btnLoopStart: "Loop Beat (1.0 s)",
+      btnLoopStop: "Stop Loop",
+      btnStop: "Stop",
+      lblMuteAudio: "Visual-only mute mode (no sound; trigger visual flash orb and timeline only)",
+      kSyncZone: "Standard Window Verdict",
+      gSyncZone: "Exact EBU R37 and ITU-R BT.1359-1 classification.",
+      kMargins: "Edge Margins (R37 / BT)",
+      gMargins: "Positive = inside margin; negative = overshoot past boundary.",
+      kPhys: "Script Lag τ_lag / Air Path",
+      gPhys: "Equivalent acoustic travel distance in air at 343 m/s.",
+      thMuxScheme: "Streaming Plan (25 fps · 3-frame lookahead · 130 ms render)",
+      thMuxLead: "Resulting Δ_AV",
+      thMuxTtfa: "End-to-End AV TTFA",
+      thMuxVerdict: "EBU R37 Check",
+      capSync: "(1a) Linear-Scale ITU-R BT.1359-1 & EBU R37 Bands [-250, +260] ms and (1b) Visual Flash vs Audio Click Pulse Timing",
+      m2Head: "Tab 2 / Embodied Robot Voice E-Stop Clearance & 25→90 Hz Resampling Jitter (Eqs. 19-1–19-2, 19-19–19-20)",
+      m2Note: "When a human shouts 'Stop!', the arm coasts at v₀ throughout the reaction dead-time t_react (d_react = v₀·t_react) before constant deceleration a_max (d_decel = v₀²/(2 a_max)). A local VoiceGuard bypass halts in 4.72 cm (65 ms), whereas waiting on Cloud LLM + a 1.0 s action chunk stretches stopping distance to 50.92 cm, breaching a 15 cm clearance.",
+      epLocal: "Preset 1: VoiceGuard Local Bypass (E19-10 Safe)",
+      epLocalZoh: "Preset 2: Local Bypass + 25→90 Hz ZOH Worst Jitter",
+      epVlaAvg: "Preset 3: Cloud LLM + 0.5 s Chunk Mean (Breach)",
+      epVlaWorst: "Preset 4: Cloud LLM + 1.0 s Chunk Worst (Collision)",
+      lblV0: "Manipulator Initial Speed v₀ (m/s)",
+      lblDetect: "Audio Frame + E-Stop Detection Latency t_frame + t_detect (ms; default 20+35=55 ms)",
+      lblBus: "Control Bus Communication Delay t_bus (ms; default 10 ms)",
+      lblChunk: "Cloud LLM + Action-Chunk Residual t_llm + t_chunk (ms; local bypass = 0 ms)",
+      lblABrake: "Maximum Braking Deceleration a_max (m/s²; default 2.5 m/s²)",
+      lblClear: "Allowed Safety Clearance d_clear (cm; default 15 cm)",
+      lblResample: "25→90 Hz Control-Cycle Resampling Jitter Injection:",
+      kStopDist: "Total Stopping Distance d_stop",
+      gStopDist: "d_stop = v₀·t_react + v₀²/(2·a_max).",
+      kMargin: "Safety Clearance Margin",
+      gMargin: "Positive = safe stop; negative = physical collision.",
+      kVmax: "Max Safe Speed v_max",
+      gVmax: "Closed-form inverse of d_stop(v_max) = d_clear.",
+      thResMode: "25→90 Hz Resampling Mode",
+      thResDelay: "Lookahead / Mean Delay",
+      thResRmse: "Recon RMSE",
+      thResJump: "Max Frame Step Jump",
+      capEstop: "(2a) E-Stop Velocity v(t) & Displacement d(t) Trajectories (with Clearance Line) and (2b) 25→90 Hz Resampling & Stopping Comparison",
+      mathSum: "Inspect Exact Sim-16 Equations & Python Core Parity Contract"
+    }
+  };
+
+  const state = {
+    lang: Core.detectLang("zh"),
+    activeTab: "sync",
+    deltaAvMs: 0,
+    muteAudio: false,
+    isLooping: false,
+    v0Mps: 0.35,
+    detectTotalMs: 55,
+    busMs: 10,
+    llmChunkMs: 0,
+    aBrakeMps2: 2.5,
+    clearanceCm: 15,
+    resampleMode: "none",
+    estopPreset: "local",
+    ceMode: ""
+  };
+
+  // Lazy Web Audio context (strictly initialized only inside user click handler!)
+  let audioCtx = null;
+  let loopTimer = null;
+  let pendingTimeouts = [];
+
+  function clearPendingCues() {
+    for (let i = 0; i < pendingTimeouts.length; i++) clearTimeout(pendingTimeouts[i]);
+    pendingTimeouts = [];
+    const orb = document.getElementById("flashOrb");
+    if (orb) {
+      orb.classList.remove("is-lit", "is-audio");
+      orb.textContent = "READY";
+    }
+  }
+
+  function stopLoop() {
+    if (loopTimer !== null) {
+      clearInterval(loopTimer);
+      loopTimer = null;
+    }
+    state.isLooping = false;
+    clearPendingCues();
+    const loopBtn = document.getElementById("toggleLoopBtn");
+    const stopBtn = document.getElementById("stopCueBtn");
+    if (loopBtn) {
+      loopBtn.setAttribute("aria-pressed", "false");
+      loopBtn.textContent = I18N[state.lang].btnLoopStart;
+    }
+    if (stopBtn) stopBtn.disabled = true;
+    const statusEl = document.getElementById("cueStatusText");
+    if (statusEl) statusEl.textContent = I18N[state.lang].cueIdle;
+  }
+
+  function scheduleSoftClick(delayMs) {
+    if (state.muteAudio) return;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === "suspended") {
+      try { audioCtx.resume(); } catch (_) {}
+    }
+    const startAt = audioCtx.currentTime + Math.max(0.015, delayMs / 1000.0);
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(1046.5, startAt);
+    osc.frequency.exponentialRampToValueAtTime(523.25, startAt + 0.032);
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.linearRampToValueAtTime(0.18, startAt + 0.003);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.038);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(startAt);
+    osc.stop(startAt + 0.045);
+  }
+
+  function fireAvCueOnce() {
+    clearPendingCues();
+    const delta = state.deltaAvMs;
+    const baseMs = 30;
+    // Delta_AV = t_video - t_audio:
+    // delta > 0 => audio occurs earlier (baseMs), video flashes later (baseMs + delta)
+    // delta < 0 => video flashes earlier (baseMs), audio occurs later (baseMs + |delta|)
+    const audioDelayMs = delta >= 0 ? baseMs : baseMs + Math.abs(delta);
+    const videoDelayMs = delta >= 0 ? baseMs + delta : baseMs;
+
+    scheduleSoftClick(audioDelayMs);
+
+    const orb = document.getElementById("flashOrb");
+    const statusEl = document.getElementById("cueStatusText");
+    const zh = state.lang === "zh";
+    if (statusEl) {
+      statusEl.textContent = zh
+        ? `已触发：视觉闪光 @ +${videoDelayMs.toFixed(0)} ms，${state.muteAudio ? "音频已静音" : "节拍音 @ +" + audioDelayMs.toFixed(0) + " ms"}（Δ_AV = ${delta >= 0 ? "+" : ""}${delta} ms）`
+        : `Triggered: visual flash @ +${videoDelayMs.toFixed(0)} ms, ${state.muteAudio ? "audio muted" : "click @ +" + audioDelayMs.toFixed(0) + " ms"} (Δ_AV = ${delta >= 0 ? "+" : ""}${delta} ms)`;
+    }
+
+    pendingTimeouts.push(setTimeout(() => {
+      if (orb) { orb.classList.add("is-lit"); orb.textContent = "FLASH"; }
+    }, videoDelayMs));
+    pendingTimeouts.push(setTimeout(() => {
+      if (orb) { orb.classList.remove("is-lit"); if (!orb.classList.contains("is-audio")) orb.textContent = "READY"; }
+    }, videoDelayMs + 95));
+
+    pendingTimeouts.push(setTimeout(() => {
+      if (orb && !orb.classList.contains("is-lit")) {
+        orb.classList.add("is-audio");
+        orb.textContent = state.muteAudio ? "MUTE" : "CLICK";
+      }
+    }, audioDelayMs));
+    pendingTimeouts.push(setTimeout(() => {
+      if (orb) { orb.classList.remove("is-audio"); if (!orb.classList.contains("is-lit")) orb.textContent = "READY"; }
+    }, audioDelayMs + 75));
+  }
+
+  function setRichParagraphs(container, lines) {
+    container.textContent = "";
+    lines.forEach(parts => {
+      const p = document.createElement("p");
+      p.style.margin = "0.28rem 0";
+      parts.forEach(part => {
+        if (typeof part === "string") p.appendChild(document.createTextNode(part));
+        else if (part.b) { const el = document.createElement("strong"); el.textContent = part.b; p.appendChild(el); }
+        else if (part.code) { const el = document.createElement("code"); el.textContent = part.code; p.appendChild(el); }
+      });
+      container.appendChild(p);
+    });
+  }
+
+  function setActiveTab(tabId, moveFocus) {
+    state.activeTab = tabId;
+    if (tabId !== "sync" && state.isLooping) stopLoop();
+    TAB_IDS.forEach(id => {
+      const btn = document.getElementById("tab-" + id);
+      const panel = document.getElementById("panel-" + id);
+      const isAct = id === tabId;
+      btn.setAttribute("aria-selected", String(isAct));
+      btn.tabIndex = isAct ? 0 : -1;
+      panel.classList.toggle("active", isAct);
+      panel.hidden = !isAct;
+      panel.style.display = isAct ? "block" : "none";
+      if (isAct && moveFocus) btn.focus();
+    });
+    Core.schedulePostHeight();
+  }
+
+  function applyEstopPreset(key) {
+    state.estopPreset = key;
+    if (key === "local") {
+      state.v0Mps = 0.35; state.detectTotalMs = 55; state.busMs = 10; state.llmChunkMs = 0; state.aBrakeMps2 = 2.5; state.clearanceCm = 15; state.resampleMode = "none";
+    } else if (key === "local_zoh") {
+      state.v0Mps = 0.35; state.detectTotalMs = 55; state.busMs = 10; state.llmChunkMs = 0; state.aBrakeMps2 = 2.5; state.clearanceCm = 15; state.resampleMode = "zoh_worst";
+    } else if (key === "vla_avg") {
+      state.v0Mps = 0.35; state.detectTotalMs = 55; state.busMs = 10; state.llmChunkMs = 820; state.aBrakeMps2 = 2.5; state.clearanceCm = 15; state.resampleMode = "none";
+    } else if (key === "vla_worst") {
+      state.v0Mps = 0.35; state.detectTotalMs = 55; state.busMs = 10; state.llmChunkMs = 1320; state.aBrakeMps2 = 2.5; state.clearanceCm = 15; state.resampleMode = "none";
+    }
+  }
+
+  function renderMuxTable() {
+    const zh = state.lang === "zh";
+    const tbody = document.getElementById("muxTbody");
+    tbody.textContent = "";
+    const rows = [
+      {
+        scheme: zh ? "裸发 TTS（不等待数字人渲染）" : "Unmuxed Raw TTS Publish",
+        lead: `+${MUX_E19_01.unmuxed_sync_lead_ms.toFixed(1)} ms`,
+        ttfa: `${MUX_E19_01.unmuxed_audio_ttfa_ms.toFixed(1)} ms`,
+        verdict: zh ? "FAIL（超 +40 ms 严窗 6.25×）" : "FAIL (breaches +40 ms cap)",
+        sel: state.ceMode === "unmux"
+      },
+      {
+        scheme: zh ? "Avatar Worker 共享 PTS 音频缓存（憋 250 ms）" : "Avatar Worker Shared-PTS Hold (+250 ms)",
+        lead: `≤ ±${MUX_E19_01.muxed_max_quant_skew_ms.toFixed(1)} ms`,
+        ttfa: `${MUX_E19_01.muxed_av_ttfa_ms.toFixed(1)} ms`,
+        verdict: zh ? "PASS（半帧量化抖动落 R37）" : "PASS (≤0.5 frame inside R37)",
+        sel: state.ceMode !== "unmux"
+      }
+    ];
+    rows.forEach(r => {
+      const tr = document.createElement("tr");
+      if (r.sel) tr.className = "is-selected";
+      [r.scheme, r.lead, r.ttfa, r.verdict].forEach(txt => {
+        const td = document.createElement("td");
+        td.textContent = txt;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderResampleTable() {
+    const zh = state.lang === "zh";
+    const tbody = document.getElementById("resampleTbody");
+    tbody.textContent = "";
+    const rows = [
+      {
+        key: "zoh",
+        name: zh ? "因果零阶保持 (ZOH, 阶梯保持)" : "Causal ZOH (Staircase Hold)",
+        delay: zh ? "前瞻 0 ms · 均延迟 20.0 ms (最差 40 ms)" : "0 ms lookahead · 20.0 ms mean (40 ms worst)",
+        rmse: BENCH_25_90.zoh.rmse.toFixed(5),
+        jump: BENCH_25_90.zoh.max_step_jump.toFixed(4),
+        active: state.resampleMode === "zoh_mean" || state.resampleMode === "zoh_worst"
+      },
+      {
+        key: "foh",
+        name: zh ? "因果一阶保持 (FOH, 历史斜率外推)" : "Causal FOH (Past-Slope Extrap)",
+        delay: zh ? "前瞻 0 ms · 均群延迟 0.0 ms" : "0 ms lookahead · 0.0 ms mean delay",
+        rmse: BENCH_25_90.foh.rmse.toFixed(5),
+        jump: BENCH_25_90.foh.max_step_jump.toFixed(4),
+        active: state.resampleMode === "foh"
+      },
+      {
+        key: "lin",
+        name: zh ? "1 帧前瞻线性插值 (平滑无偏)" : "1-Frame Lookahead Linear",
+        delay: zh ? "前瞻 40.0 ms · 零相位偏置" : "40.0 ms lookahead · zero phase bias",
+        rmse: BENCH_25_90.lin.rmse.toFixed(5),
+        jump: BENCH_25_90.lin.max_step_jump.toFixed(4),
+        active: state.resampleMode === "lookahead"
+      }
+    ];
+    rows.forEach(r => {
+      const tr = document.createElement("tr");
+      if (r.active) tr.className = "is-selected";
+      [r.name, r.delay, r.rmse, r.jump].forEach(txt => {
+        const td = document.createElement("td");
+        td.textContent = txt;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function drawSyncCanvas(ev) {
+    const canvas = document.getElementById("syncCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const p = Core.getCanvasPalette();
+    const zh = state.lang === "zh";
+
+    ctx.fillStyle = p.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Top half (1a): Linear-scale asymmetric window bar [-250, +260] ms
+    const bx = 42, by = 38, bw = 596, bh = 74;
+    const minMs = -250, maxMs = 260;
+    const xMs = ms => bx + ((Math.max(minMs, Math.min(maxMs, ms)) - minMs) / (maxMs - minMs)) * bw;
+
+    ctx.fillStyle = p.ink;
+    ctx.font = "bold 12px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(zh ? "(1a) 线性比例不对称容忍窗：Δ_AV = t_video - t_audio ∈ [-250, +260] ms" : "(1a) Linear-Scale Asymmetric Tolerance Ruler: Δ_AV = t_video - t_audio ∈ [-250, +260] ms", bx, 22);
+
+    // Draw concentric standard bands strictly to linear scale
+    function fillBand(lo, hi, color, alpha) {
+      const x1 = xMs(lo), x2 = xMs(hi);
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.globalAlpha = alpha;
+      ctx.fillRect(x1, by, x2 - x1, bh);
+      ctx.restore();
+    }
+    fillBand(-250, 260, p.red, 0.22);       // Unacceptable red zone
+    fillBand(-185, 90, p.amber, 0.28);      // BT.1359 acceptable
+    fillBand(-125, 45, p.teal, 0.28);       // BT.1359 detectability safe window
+    fillBand(-60, 40, p.green, 0.36);       // EBU R37 tight window
+
+    ctx.strokeStyle = p.border;
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(bx, by, bw, bh);
+
+    // Boundary vertical ticks
+    [-185, -125, -60, 0, 40, 45, 90].forEach(tick => {
+      const tx = xMs(tick);
+      ctx.strokeStyle = tick === 0 ? p.ink : p.muted;
+      ctx.lineWidth = tick === 0 ? 1.6 : 1.0;
+      ctx.setLineDash(tick === 0 ? [] : [3, 3]);
+      ctx.beginPath(); ctx.moveTo(tx, by); ctx.lineTo(tx, by + bh); ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    // Band labels inside bar
+    ctx.font = "bold 10px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = p.green;
+    ctx.fillText("EBU R37 [-60,+40]", xMs(-10), by + 25);
+    ctx.fillStyle = p.teal;
+    ctx.fillText("BT.1359 [-125,+45]", xMs(-40), by + 56);
+    ctx.fillStyle = p.red;
+    ctx.fillText(zh ? "声早违因" : "Lead Breach", xMs(175), by + 42);
+    ctx.fillText(zh ? "声滞失步" : "Lag Breach", xMs(-218), by + 42);
+
+    // Axis ticks below bar
+    ctx.fillStyle = p.muted;
+    ctx.font = "10px ui-monospace, monospace";
+    [-250, -185, -125, -60, 0, 45, 90, 150, 250].forEach(tick => {
+      ctx.fillText((tick > 0 ? "+" : "") + String(tick), xMs(tick), by + bh + 14);
+    });
+
+    // Current Δ_AV cursor pin
+    const curX = xMs(ev.sync_lead_ms);
+    ctx.strokeStyle = p.ink;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(curX, by - 6); ctx.lineTo(curX, by + bh + 3); ctx.stroke();
+    ctx.fillStyle = ev.in_tight_window ? p.green : (ev.in_bt1359_detectability ? p.teal : (ev.in_bt1359_acceptability ? p.amber : p.red));
+    ctx.beginPath(); ctx.arc(curX, by - 6, 5.5, 0, Math.PI * 2); ctx.fill();
+
+    // Bottom half (1b): Video Flash vs Audio Click relative timeline
+    const ty = 166, th = 90;
+    ctx.fillStyle = p.plotBg;
+    ctx.fillRect(bx, ty, bw, th);
+    ctx.strokeStyle = p.border;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bx, ty, bw, th);
+
+    ctx.fillStyle = p.ink;
+    ctx.font = "bold 11.5px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(zh ? "(1b) 实时视觉闪光 (Video) 与声学节拍 (Audio) 到达时间轴" : "(1b) Relative Arrival Timeline: Visual Flash (Video) vs Audio Click (Audio)", bx, ty - 8);
+
+    const midX = bx + bw * 0.50;
+    const scalePxPerMs = (bw * 0.34) / 260.0;
+    // Place video flash at center (t_v = 0), audio at t_a = t_v - Delta_AV = -Delta_AV
+    const vidX = midX;
+    const audX = midX + (-ev.sync_lead_ms) * scalePxPerMs;
+
+    // Two track lines
+    const yVid = ty + 30, yAud = ty + 66;
+    ctx.strokeStyle = p.grid;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(bx + 76, yVid); ctx.lineTo(bx + bw - 14, yVid); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bx + 76, yAud); ctx.lineTo(bx + bw - 14, yAud); ctx.stroke();
+
+    ctx.fillStyle = p.teal;
+    ctx.font = "bold 11px ui-monospace, monospace";
+    ctx.fillText("VIDEO", bx + 12, yVid + 4);
+    ctx.fillStyle = p.amber;
+    ctx.fillText("AUDIO", bx + 12, yAud + 4);
+
+    // Draw pulses
+    function drawPulse(cx, cy, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(cx - 10, cy);
+      ctx.lineTo(cx, cy - 16);
+      ctx.lineTo(cx + 10, cy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
+    }
+    drawPulse(vidX, yVid, p.teal);
+    drawPulse(audX, yAud, p.amber);
+
+    // Connecting gap bracket
+    ctx.strokeStyle = p.indigo;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(vidX, yVid + 6);
+    ctx.lineTo(vidX, (yVid + yAud) / 2);
+    ctx.lineTo(audX, (yVid + yAud) / 2);
+    ctx.lineTo(audX, yAud - 18);
+    ctx.stroke();
+
+    ctx.fillStyle = p.ink;
+    ctx.font = "bold 10.5px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    const gapLabel = ev.sync_lead_ms === 0
+      ? (zh ? "完全锁相 (0 ms)" : "Exact Lock (0 ms)")
+      : (ev.sync_lead_ms > 0
+          ? (zh ? `音频早到 +${ev.sync_lead_ms} ms` : `Audio leads +${ev.sync_lead_ms} ms`)
+          : (zh ? `音频晚到 ${Math.abs(ev.sync_lead_ms)} ms` : `Audio lags ${Math.abs(ev.sync_lead_ms)} ms`));
+    ctx.fillText(gapLabel, (vidX + audX) / 2, (yVid + yAud) / 2 - 4);
+  }
+
+  function drawEstopCanvas(res) {
+    const canvas = document.getElementById("estopCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const p = Core.getCanvasPalette();
+    const zh = state.lang === "zh";
+
+    ctx.fillStyle = p.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Left plot (2a): Velocity v(t) & Displacement d(t) over time
+    const lx = 48, ly = 28, lw = 288, lh = 212;
+    ctx.fillStyle = p.plotBg;
+    ctx.fillRect(lx, ly, lw, lh);
+
+    const tMax = Math.max(0.35, res.t_total_stop_s * 1.15);
+    const dMaxCm = Math.max(res.safety_clearance_m * 100 * 1.35, res.d_stop_m * 100 * 1.12, 20.0);
+    const vMaxAxis = Math.max(state.v0Mps * 1.25, 0.5);
+    const xT = t => lx + (t / tMax) * lw;
+    const yD = dCm => ly + lh - (Math.min(dCm, dMaxCm) / dMaxCm) * lh;
+    const yV = v => ly + lh - (Math.min(v, vMaxAxis) / vMaxAxis) * lh;
+
+    // Shade reaction dead-time [0, t_react]
+    const xReact = xT(res.t_react_s);
+    ctx.fillStyle = p.amber;
+    ctx.globalAlpha = 0.14;
+    ctx.fillRect(lx, ly, Math.max(0, xReact - lx), lh);
+    ctx.globalAlpha = 1.0;
+
+    // Shade danger overshoot area above safety clearance
+    const yClear = yD(res.safety_clearance_m * 100);
+    ctx.fillStyle = p.redSoft;
+    ctx.globalAlpha = 0.25;
+    ctx.fillRect(lx, ly, lw, Math.max(0, yClear - ly));
+    ctx.globalAlpha = 1.0;
+
+    ctx.strokeStyle = p.grid;
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = ly + (lh * i) / 4;
+      ctx.beginPath(); ctx.moveTo(lx, y); ctx.lineTo(lx + lw, y); ctx.stroke();
+    }
+    ctx.strokeStyle = p.border;
+    ctx.strokeRect(lx, ly, lw, lh);
+
+    // Clearance horizontal red dashed line
+    ctx.strokeStyle = p.red;
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([5, 3]);
+    ctx.beginPath(); ctx.moveTo(lx, yClear); ctx.lineTo(lx + lw, yClear); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Displacement d(t) curve (cm)
+    ctx.strokeStyle = p.teal;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (let k = 0; k <= 80; k++) {
+      const t = (tMax * k) / 80;
+      let dM;
+      if (t <= res.t_react_s) {
+        dM = state.v0Mps * t;
+      } else if (t <= res.t_total_stop_s) {
+        const dt = t - res.t_react_s;
+        dM = res.d_react_m + state.v0Mps * dt - 0.5 * state.aBrakeMps2 * dt * dt;
+      } else {
+        dM = res.d_stop_m;
+      }
+      const x = xT(t), y = yD(dM * 100);
+      if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Velocity v(t) curve (m/s, dashed indigo)
+    ctx.strokeStyle = p.indigo;
+    ctx.lineWidth = 2.0;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    for (let k = 0; k <= 80; k++) {
+      const t = (tMax * k) / 80;
+      const v = t <= res.t_react_s ? state.v0Mps : Math.max(0.0, state.v0Mps - state.aBrakeMps2 * (t - res.t_react_s));
+      const x = xT(t), y = yV(v);
+      if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Stop point marker
+    const xStop = xT(res.t_total_stop_s);
+    const yStop = yD(res.d_stop_m * 100);
+    ctx.fillStyle = res.safe ? p.green : p.red;
+    ctx.beginPath(); ctx.arc(xStop, yStop, 5.2, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = p.ink;
+    ctx.font = "bold 11.5px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(zh ? "(2a) 速度 v(t) 与制动位移 d(t)" : "(2a) Velocity v(t) & Stopping d(t)", lx, ly - 9);
+
+    ctx.fillStyle = p.muted;
+    ctx.font = "10px ui-monospace, monospace";
+    ctx.textAlign = "right";
+    for (let i = 0; i <= 4; i++) {
+      ctx.fillText(((dMaxCm * (4 - i)) / 4).toFixed(0) + "cm", lx - 4, ly + (lh * i) / 4 + 3.5);
+    }
+    ctx.textAlign = "center";
+    ctx.fillText("0 s", lx + 8, ly + lh + 14);
+    ctx.fillText("t_r=" + (res.t_react_s * 1000).toFixed(0) + "ms", Math.min(lx + lw - 24, Math.max(lx + 26, xReact)), ly + lh + 14);
+    ctx.fillText(tMax.toFixed(2) + " s", lx + lw - 12, ly + lh + 14);
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = p.teal;
+    ctx.fillText(zh ? "实线: 位移 d(t)" : "Solid: d(t)", lx + 6, ly + 14);
+    ctx.fillStyle = p.indigo;
+    ctx.fillText(zh ? "虚线: 速度 v(t)" : "Dash: v(t)", lx + 108, ly + 14);
+    ctx.fillStyle = p.red;
+    ctx.fillText(`d_clear=${(res.safety_clearance_m * 100).toFixed(0)}cm`, lx + lw - 86, Math.max(ly + 26, yClear - 4));
+
+    // Right plot (2b): Top sub-panel = 25->90 Hz resampling waveform (0..0.8 s); Bottom sub-panel = Stopping distance bars
+    const rx = 382, ry = 28, rw = 282, rhTop = 94, rhBot = 94;
+    ctx.fillStyle = p.plotBg;
+    ctx.fillRect(rx, ry, rw, rhTop);
+    ctx.strokeStyle = p.border;
+    ctx.strokeRect(rx, ry, rw, rhTop);
+
+    ctx.fillStyle = p.ink;
+    ctx.font = "bold 11.2px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(zh ? "(2b-上) 25→90 Hz 重采样抖动 (0–0.8 s)" : "(2b-Top) 25→90 Hz Resampling (0–0.8 s)", rx, ry - 8);
+
+    const nShow = 72; // 72 / 90 = 0.8 s
+    const xR = i => rx + (i / (nShow - 1)) * rw;
+    const yR = val => ry + rhTop - 10 - Math.max(-0.08, Math.min(1.12, val)) * (rhTop - 20);
+
+    function drawWave(arr, color, width, dash) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      for (let i = 0; i < nShow; i++) {
+        const x = xR(i), y = yR(arr[i]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    drawWave(BENCH_25_90.gt, p.muted, 1.3, [3, 3]);
+    drawWave(BENCH_25_90.zoh.values, p.red, 1.8, []);
+    drawWave(BENCH_25_90.lin.values, p.teal, 2.0, []);
+
+    ctx.font = "9.5px ui-monospace, monospace";
+    ctx.fillStyle = p.red; ctx.fillText("ZOH", rx + 6, ry + 13);
+    ctx.fillStyle = p.teal; ctx.fillText("Linear(+40ms)", rx + 42, ry + 13);
+    ctx.fillStyle = p.muted; ctx.fillText("GT", rx + 138, ry + 13);
+
+    // Bottom sub-panel: Stopping distance breakdown bars
+    const by2 = ry + rhTop + 24;
+    ctx.fillStyle = p.plotBg;
+    ctx.fillRect(rx, by2, rw, rhBot);
+    ctx.strokeStyle = p.border;
+    ctx.strokeRect(rx, by2, rw, rhBot);
+
+    ctx.fillStyle = p.ink;
+    ctx.font = "bold 11.2px system-ui, sans-serif";
+    ctx.fillText(zh ? "(2b-下) 反应滑行 + 制动滑行 vs 净空红线" : "(2b-Bot) Coast + Brake Distance vs Clearance", rx, by2 - 6);
+
+    const localRef = Sim16.voiceguardBrakeDistanceBudget({ v0_mps: state.v0Mps, a_brake_mps2: state.aBrakeMps2, t_audio_frame_ms: 20, t_detect_ms: 35, t_bus_ms: 10, t_llm_ms: 0, t_action_chunk_residual_ms: 0, safety_clearance_m: state.clearanceCm / 100 });
+    const vlaWorstRef = Sim16.voiceguardBrakeDistanceBudget({ v0_mps: state.v0Mps, a_brake_mps2: state.aBrakeMps2, t_audio_frame_ms: 20, t_detect_ms: 35, t_bus_ms: 10, t_llm_ms: 320, t_action_chunk_residual_ms: 1000, safety_clearance_m: state.clearanceCm / 100 });
+
+    const bars = [
+      { label: zh ? "本地" : "Local", r: localRef },
+      { label: zh ? "当前" : "Curr", r: res },
+      { label: zh ? "云块" : "Chunk", r: vlaWorstRef }
+    ];
+    const barMaxCm = Math.max(res.safety_clearance_m * 100 * 1.25, vlaWorstRef.d_stop_m * 100 * 1.08, res.d_stop_m * 100 * 1.08, 20.0);
+    const bx0 = rx + 46, bwBar = rw - 58;
+    const xBar = cm => bx0 + (Math.min(cm, barMaxCm) / barMaxCm) * bwBar;
+
+    bars.forEach((item, idx) => {
+      const y0 = by2 + 12 + idx * 27;
+      const dR = item.r.d_react_m * 100;
+      const dB = item.r.d_decel_m * 100;
+      ctx.fillStyle = p.ink;
+      ctx.font = "bold 10px system-ui, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(item.label, bx0 - 5, y0 + 12);
+
+      const wR = Math.max(1, xBar(dR) - bx0);
+      const wB = Math.max(1, xBar(dR + dB) - xBar(dR));
+      ctx.fillStyle = p.amber;
+      ctx.fillRect(bx0, y0, wR, 15);
+      ctx.fillStyle = item.r.safe ? p.teal : p.red;
+      ctx.fillRect(bx0 + wR, y0, wB, 15);
+
+      ctx.fillStyle = p.ink;
+      ctx.font = "9.5px ui-monospace, monospace";
+      ctx.textAlign = "left";
+      const endX = Math.min(rx + rw - 44, bx0 + wR + wB + 3);
+      ctx.fillText((dR + dB).toFixed(1) + "cm", endX, y0 + 11.5);
+    });
+
+    // Clearance vertical line across bars
+    const xClr = xBar(res.safety_clearance_m * 100);
+    ctx.strokeStyle = p.red;
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([4, 2]);
+    ctx.beginPath(); ctx.moveTo(xClr, by2 + 3); ctx.lineTo(xClr, by2 + rhBot - 3); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function update() {
+    const zh = state.lang === "zh";
+    const ev = Sim16.evaluateLipsyncWindow(state.deltaAvMs);
+    const tResampleMs = RESAMPLE_DELAYS[state.resampleMode] || 0.0;
+    const estop = Sim16.voiceguardBrakeDistanceBudget({
+      v0_mps: state.v0Mps,
+      a_brake_mps2: state.aBrakeMps2,
+      t_audio_frame_ms: 20.0,
+      t_detect_ms: Math.max(0.0, state.detectTotalMs - 20.0),
+      t_bus_ms: state.busMs,
+      t_llm_ms: state.llmChunkMs,
+      t_action_chunk_residual_ms: 0.0,
+      t_resample_ms: tResampleMs,
+      safety_clearance_m: state.clearanceCm / 100.0
+    });
+
+    // Sync controls
+    document.getElementById("deltaRange").value = String(state.deltaAvMs);
+    document.getElementById("deltaVal").textContent = `${state.deltaAvMs > 0 ? "+" : ""}${state.deltaAvMs} ms`;
+    document.querySelectorAll("button[data-delta]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.delta) === state.deltaAvMs)));
+    document.getElementById("muteAudioToggle").checked = state.muteAudio;
+
+    document.getElementById("v0Range").value = state.v0Mps.toFixed(2);
+    document.getElementById("v0Val").textContent = `${state.v0Mps.toFixed(2)} m/s`;
+    document.getElementById("detectRange").value = String(state.detectTotalMs);
+    document.getElementById("detectVal").textContent = `${state.detectTotalMs} ms`;
+    document.getElementById("busRange").value = String(state.busMs);
+    document.getElementById("busVal").textContent = `${state.busMs} ms`;
+    document.getElementById("chunkRange").value = String(state.llmChunkMs);
+    document.getElementById("chunkVal").textContent = `${state.llmChunkMs} ms`;
+    document.getElementById("aBrakeRange").value = state.aBrakeMps2.toFixed(1);
+    document.getElementById("aBrakeVal").textContent = `${state.aBrakeMps2.toFixed(1)} m/s²`;
+    document.getElementById("clearRange").value = String(state.clearanceCm);
+    document.getElementById("clearVal").textContent = `${state.clearanceCm.toFixed(1)} cm`;
+    document.getElementById("resampleSelect").value = state.resampleMode;
+    document.querySelectorAll("button[data-estop]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.estop === state.estopPreset)));
+
+    document.getElementById("ceLeadBtn").setAttribute("aria-pressed", String(state.ceMode === "lead"));
+    document.getElementById("ceUnmuxBtn").setAttribute("aria-pressed", String(state.ceMode === "unmux"));
+    document.getElementById("ceChunkBtn").setAttribute("aria-pressed", String(state.ceMode === "chunk"));
+    document.getElementById("ceZohBtn").setAttribute("aria-pressed", String(state.ceMode === "zoh"));
+
+    // Tab 1 KPIs & cue summary
+    const zoneLabel = zh ? {
+      imperceptible_tight: "EBU R37 严格窗",
+      detectable_closeup_lead: "BT.1359 声微早",
+      detectable_closeup_lag: "BT.1359 安全窗",
+      noticeable_acceptable_lead: "明显声早 (警示)",
+      noticeable_acceptable_lag: "明显声滞 (警示)",
+      unacceptable_desync_lead: "严重失步 (声早)",
+      unacceptable_desync_lag: "严重失步 (声滞)"
+    }[ev.status] : {
+      imperceptible_tight: "EBU R37 Tight",
+      detectable_closeup_lead: "BT.1359 Safe (Lead)",
+      detectable_closeup_lag: "BT.1359 Safe (Lag)",
+      noticeable_acceptable_lead: "Noticeable Lead",
+      noticeable_acceptable_lag: "Noticeable Lag",
+      unacceptable_desync_lead: "Unacceptable Lead",
+      unacceptable_desync_lag: "Unacceptable Lag"
+    }[ev.status];
+
+    document.getElementById("outSyncZone").textContent = zoneLabel;
+    document.getElementById("subSyncZone").textContent = ev.status;
+    document.getElementById("cardSyncZone").className = ev.in_tight_window
+      ? "kpi-card good"
+      : (ev.in_bt1359_detectability ? "kpi-card info" : (ev.in_bt1359_acceptability ? "kpi-card warn" : "kpi-card danger"));
+
+    document.getElementById("outMargins").textContent = `${ev.margin_to_tight_ms >= 0 ? "+" : ""}${ev.margin_to_tight_ms.toFixed(0)} / ${ev.margin_to_detect_ms >= 0 ? "+" : ""}${ev.margin_to_detect_ms.toFixed(0)} ms`;
+    document.getElementById("subMargins").textContent = zh ? "R37 [-60,+40] / BT [-125,+45]" : "R37 [-60,+40] / BT [-125,+45]";
+    document.getElementById("cardMargins").className = ev.in_bt1359_detectability ? "kpi-card good" : "kpi-card danger";
+
+    const airDistM = Math.abs(ev.audio_lag_ms) * 0.343;
+    document.getElementById("outPhys").textContent = `${ev.audio_lag_ms > 0 ? "+" : ""}${ev.audio_lag_ms} ms`;
+    document.getElementById("subPhys").textContent = ev.audio_lag_ms > 0
+      ? (zh ? `≈ 空气声程 ${airDistM.toFixed(1)} m` : `≈ ${airDistM.toFixed(1)} m in air`)
+      : (ev.audio_lag_ms < 0 ? (zh ? "自然界无此声早现象" : "No natural audio-lead") : (zh ? "0 m 零时差" : "0 m exact lock"));
+
+    document.getElementById("cueOrderText").textContent = ev.sync_lead_ms === 0
+      ? (zh ? "当前设置：视觉闪光与声学节拍严格同步（0 ms 偏移）" : "Current Offset: Visual flash and audio click locked (0 ms)")
+      : (ev.sync_lead_ms > 0
+          ? (zh ? `当前设置：音频先响，视觉闪光晚 ${ev.sync_lead_ms} ms（声音超前）` : `Current Offset: Audio fires FIRST, flash follows +${ev.sync_lead_ms} ms (Audio Lead)`)
+          : (zh ? `当前设置：视觉先闪，音频节拍晚 ${Math.abs(ev.sync_lead_ms)} ms（声音滞后）` : `Current Offset: Flash fires FIRST, audio follows +${Math.abs(ev.sync_lead_ms)} ms (Audio Lag)`));
+
+    document.getElementById("badgeSync").textContent = `Δ_AV = ${ev.sync_lead_ms > 0 ? "+" : ""}${ev.sync_lead_ms} ms · τ_lag = ${ev.audio_lag_ms > 0 ? "+" : ""}${ev.audio_lag_ms} ms`;
+
+    const exSync = document.getElementById("explainSync");
+    exSync.className = ev.in_bt1359_detectability ? "note-box" : "note-box alert";
+    exSync.textContent = zh
+      ? `Δ_AV = ${ev.sync_lead_ms > 0 ? "+" : ""}${ev.sync_lead_ms} ms（τ_lag = ${ev.audio_lag_ms > 0 ? "+" : ""}${ev.audio_lag_ms} ms）：${ev.in_tight_window ? "同时满足 EBU R37 [-60, +40] ms 特写严格窗与 ITU-R BT.1359-1 [-125, +45] ms 安全窗，观众几乎无法察觉错位。" : (ev.in_bt1359_detectability ? "超出 EBU R37 特写窗，但仍在 ITU-R BT.1359-1 [-125, +45] ms 可察觉安全带内。" : (ev.in_bt1359_acceptability ? "已越过 ITU-R BT.1359-1 安全边界（可明显察觉音画脱节），仅处于 [-185, +90] ms 广播容忍边缘。" : "严重超窗失步红区（越过 [-185, +90] ms），必须在 Avatar Worker 端使用共享 PTS 音频缓存重锁！"))}`
+      : `Δ_AV = ${ev.sync_lead_ms > 0 ? "+" : ""}${ev.sync_lead_ms} ms (τ_lag = ${ev.audio_lag_ms > 0 ? "+" : ""}${ev.audio_lag_ms} ms): ${ev.in_tight_window ? "Inside both EBU R37 [-60, +40] ms tight band and ITU-R BT.1359-1 [-125, +45] ms safe window (imperceptible)." : (ev.in_bt1359_detectability ? "Outside EBU R37 close-up band, yet within ITU-R BT.1359-1 [-125, +45] ms detectability window." : (ev.in_bt1359_acceptability ? "Beyond ITU-R BT.1359-1 detectability (clearly noticeable desync), near the [-185, +90] ms acceptability limit." : "Unacceptable desync beyond [-185, +90] ms — hold audio on shared PTS in the Avatar Worker!"))}`;
+
+    // Tab 2 KPIs
+    const dStopCm = estop.d_stop_m * 100;
+    const dMarginCm = estop.clearance_margin_m * 100;
+    document.getElementById("outStopDist").textContent = `${dStopCm.toFixed(2)} cm`;
+    document.getElementById("subStopDist").textContent = zh
+      ? `反应 ${(estop.d_react_m * 100).toFixed(2)} + 制动 ${(estop.d_decel_m * 100).toFixed(2)} cm`
+      : `Coast ${(estop.d_react_m * 100).toFixed(2)} + Brake ${(estop.d_decel_m * 100).toFixed(2)} cm`;
+    document.getElementById("cardStopDist").className = estop.safe ? "kpi-card good" : "kpi-card danger";
+
+    document.getElementById("outMargin").textContent = `${dMarginCm >= 0 ? "+" : ""}${dMarginCm.toFixed(2)} cm`;
+    document.getElementById("subMargin").textContent = estop.safe
+      ? (zh ? "SAFE · 安全刹停" : "SAFE · Halts in clearance")
+      : (zh ? `BREACH · 撞击残速 ${estop.v_impact_mps.toFixed(2)} m/s` : `BREACH · Impact @ ${estop.v_impact_mps.toFixed(2)} m/s`);
+    document.getElementById("cardMargin").className = estop.safe ? "kpi-card good" : "kpi-card danger";
+
+    document.getElementById("outVmax").textContent = `${estop.v_max_safe_mps.toFixed(3)} m/s`;
+    document.getElementById("subVmax").textContent = zh
+      ? `总反应 t_react = ${estop.t_react_ms.toFixed(1)} ms`
+      : `Total t_react = ${estop.t_react_ms.toFixed(1)} ms`;
+
+    document.getElementById("badgeEstop").textContent = `t_react = ${estop.t_react_ms.toFixed(1)} ms · d_stop = ${dStopCm.toFixed(2)} cm · v_max = ${estop.v_max_safe_mps.toFixed(3)} m/s`;
+
+    const statusBadge = document.getElementById("statusBadge");
+    if (statusBadge) {
+      statusBadge.textContent = `Δ_AV = ${ev.sync_lead_ms > 0 ? "+" : ""}${ev.sync_lead_ms} ms · d_stop = ${dStopCm.toFixed(2)} cm (${estop.safe ? "SAFE" : "BREACH"})`;
+    }
+
+    const exEstop = document.getElementById("explainEstop");
+    exEstop.className = estop.safe ? "note-box" : "note-box alert";
+    exEstop.textContent = estop.safe
+      ? (zh
+          ? `安全刹停通过：总反应延迟 ${estop.t_react_ms.toFixed(1)} ms（含重采样附加 ${tResampleMs.toFixed(1)} ms），反应滑行 ${(estop.d_react_m * 100).toFixed(2)} cm + 制动滑行 ${(estop.d_decel_m * 100).toFixed(2)} cm = ${dStopCm.toFixed(2)} cm ≤ 净空 ${state.clearanceCm.toFixed(1)} cm（余量 +${dMarginCm.toFixed(2)} cm）。此延迟下最高安全速度 v_max = ${estop.v_max_safe_mps.toFixed(3)} m/s。`
+          : `Safe stop PASS: total reaction ${estop.t_react_ms.toFixed(1)} ms (incl. ${tResampleMs.toFixed(1)} ms resampling), coast ${(estop.d_react_m * 100).toFixed(2)} cm + brake ${(estop.d_decel_m * 100).toFixed(2)} cm = ${dStopCm.toFixed(2)} cm ≤ ${state.clearanceCm.toFixed(1)} cm clearance (margin +${dMarginCm.toFixed(2)} cm). Max safe speed v_max = ${estop.v_max_safe_mps.toFixed(3)} m/s.`)
+      : (zh
+          ? `净空击穿警报！总反应延迟 ${estop.t_react_ms.toFixed(1)} ms 下，机械臂需 ${dStopCm.toFixed(2)} cm 才刹停，超出 ${state.clearanceCm.toFixed(1)} cm 净空 ${Math.abs(dMarginCm).toFixed(2)} cm，触障瞬间残余撞击速度高达 ${estop.v_impact_mps.toFixed(2)} m/s！须启用本地声学急停硬件旁路（将 t_llm+t_chunk 降为 0）或把作业速度压低至 v_max ≤ ${estop.v_max_safe_mps.toFixed(3)} m/s。`
+          : `Clearance BREACH! At t_react = ${estop.t_react_ms.toFixed(1)} ms, stopping takes ${dStopCm.toFixed(2)} cm, overshooting the ${state.clearanceCm.toFixed(1)} cm clearance by ${Math.abs(dMarginCm).toFixed(2)} cm with impact speed ${estop.v_impact_mps.toFixed(2)} m/s! Bypass Cloud LLM/action-chunking or cap arm speed to v_max ≤ ${estop.v_max_safe_mps.toFixed(3)} m/s.`);
+
+    setRichParagraphs(document.getElementById("mathBody"), zh ? [
+      [{ b: "• Tab 1 · 非对称音画容忍窗与共享 PTS（Eq. 19-3–19-4）：" }, { code: "Δ_AV = t_video - t_audio = -τ_lag" }, "；EBU R37 严格窗 ", { code: "[-60, +40] ms" }, "，ITU-R BT.1359-1 可察觉安全窗 ", { code: "[-125, +45] ms" }, "，广播可接受窗 ", { code: "[-185, +90] ms" }, "（与 ", { code: "multiclock_sync.evaluate_lipsync_window & audio_visual_mux_pts_plan" }, " 误差 ≤ 1e-12）。"],
+      [{ b: "• Tab 2 · 语音急停运动学与 25→90 Hz 重采样（Eq. 19-1–19-2, 19-19–19-20）：" }, { code: "d_stop = v₀·t_react + v₀²/(2·a_max)" }, "，", { code: "v_max = a_max·(√(t_react² + 2·d_clear/a_max) - t_react)" }, "；25 Hz ZOH 均值陈旧度 ", { code: "T/2 = 20.0 ms" }, "、RMS ", { code: "T/√3 = 23.094 ms" }, "、标准差 ", { code: "T/√12 = 11.547 ms" }, "（与 ", { code: "gui_and_audiovla.voiceguard_brake_distance_budget & multiclock_sync.causal_linear_clock_resample" }, " 误差 ≤ 1e-12）。"]
+    ] : [
+      [{ b: "• Tab 1 · Asymmetric Lip-Sync Windows & Shared PTS (Eqs. 19-3–19-4): " }, { code: "Δ_AV = t_video - t_audio = -τ_lag" }, "; EBU R37 tight ", { code: "[-60, +40] ms" }, ", ITU-R BT.1359-1 detectability ", { code: "[-125, +45] ms" }, ", acceptability ", { code: "[-185, +90] ms" }, " (matches ", { code: "multiclock_sync.py" }, " within 1e-12)."],
+      [{ b: "• Tab 2 · Voice E-Stop Kinematics & 25→90 Hz Resampling (Eqs. 19-1–19-2, 19-19–19-20): " }, { code: "d_stop = v₀·t_react + v₀²/(2·a_max)" }, ", ", { code: "v_max = a_max·(√(t_react² + 2·d_clear/a_max) - t_react)" }, "; 25 Hz ZOH mean age ", { code: "20.0 ms" }, ", RMS ", { code: "23.094 ms" }, ", jitter std ", { code: "11.547 ms" }, " (matches ", { code: "gui_and_audiovla.py & multiclock_sync.py" }, " within 1e-12)."]
+    ]);
+
+    renderMuxTable();
+    renderResampleTable();
+    drawSyncCanvas(ev);
+    drawEstopCanvas(estop);
+    Core.schedulePostHeight();
+  }
+
+  // Events
+  TAB_IDS.forEach((id, idx) => {
+    const btn = document.getElementById("tab-" + id);
+    btn.addEventListener("click", () => { setActiveTab(id, false); update(); });
+    btn.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight") setActiveTab(TAB_IDS[(idx + 1) % TAB_IDS.length], true);
+      else if (e.key === "ArrowLeft") setActiveTab(TAB_IDS[(idx - 1 + TAB_IDS.length) % TAB_IDS.length], true);
+    });
+  });
+
+  document.getElementById("deltaRange").addEventListener("input", e => { state.deltaAvMs = Number(e.target.value); state.ceMode = ""; update(); });
+  document.querySelectorAll("button[data-delta]").forEach(b => b.addEventListener("click", () => { state.deltaAvMs = Number(b.dataset.delta); state.ceMode = ""; update(); }));
+  document.getElementById("muteAudioToggle").addEventListener("change", e => { state.muteAudio = e.target.checked; update(); });
+
+  document.getElementById("triggerOnceBtn").addEventListener("click", () => { fireAvCueOnce(); });
+  document.getElementById("toggleLoopBtn").addEventListener("click", () => {
+    if (state.isLooping) {
+      stopLoop();
+    } else {
+      state.isLooping = true;
+      const loopBtn = document.getElementById("toggleLoopBtn");
+      const stopBtn = document.getElementById("stopCueBtn");
+      loopBtn.setAttribute("aria-pressed", "true");
+      loopBtn.textContent = I18N[state.lang].btnLoopStop;
+      stopBtn.disabled = false;
+      fireAvCueOnce();
+      loopTimer = setInterval(() => { fireAvCueOnce(); }, 1000);
+    }
+  });
+  document.getElementById("stopCueBtn").addEventListener("click", () => { stopLoop(); });
+
+  document.querySelectorAll("button[data-estop]").forEach(b => b.addEventListener("click", () => { applyEstopPreset(b.dataset.estop); state.ceMode = ""; update(); }));
+  document.getElementById("v0Range").addEventListener("input", e => { state.v0Mps = Number(e.target.value); state.estopPreset = ""; state.ceMode = ""; update(); });
+  document.getElementById("detectRange").addEventListener("input", e => { state.detectTotalMs = Number(e.target.value); state.estopPreset = ""; state.ceMode = ""; update(); });
+  document.getElementById("busRange").addEventListener("input", e => { state.busMs = Number(e.target.value); state.estopPreset = ""; state.ceMode = ""; update(); });
+  document.getElementById("chunkRange").addEventListener("input", e => { state.llmChunkMs = Number(e.target.value); state.estopPreset = ""; state.ceMode = ""; update(); });
+  document.getElementById("aBrakeRange").addEventListener("input", e => { state.aBrakeMps2 = Number(e.target.value); state.estopPreset = ""; state.ceMode = ""; update(); });
+  document.getElementById("clearRange").addEventListener("input", e => { state.clearanceCm = Number(e.target.value); state.estopPreset = ""; state.ceMode = ""; update(); });
+  document.getElementById("resampleSelect").addEventListener("change", e => { state.resampleMode = e.target.value; state.estopPreset = ""; state.ceMode = ""; update(); });
+
+  // Counterexamples & Reset
+  document.getElementById("ceLeadBtn").addEventListener("click", () => {
+    state.ceMode = "lead";
+    state.deltaAvMs = 75;
+    setActiveTab("sync", false);
+    update();
+  });
+  document.getElementById("ceUnmuxBtn").addEventListener("click", () => {
+    state.ceMode = "unmux";
+    state.deltaAvMs = 250;
+    setActiveTab("sync", false);
+    update();
+  });
+  document.getElementById("ceChunkBtn").addEventListener("click", () => {
+    state.ceMode = "chunk";
+    applyEstopPreset("vla_worst");
+    setActiveTab("estop", false);
+    update();
+  });
+  document.getElementById("ceZohBtn").addEventListener("click", () => {
+    state.ceMode = "zoh";
+    state.v0Mps = 0.60; state.detectTotalMs = 55; state.busMs = 10; state.llmChunkMs = 0; state.aBrakeMps2 = 2.5; state.clearanceCm = 15; state.resampleMode = "zoh_worst"; state.estopPreset = "";
+    setActiveTab("estop", false);
+    update();
+  });
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    stopLoop();
+    state.deltaAvMs = 0;
+    state.muteAudio = false;
+    applyEstopPreset("local");
+    state.ceMode = "";
+    update();
+  });
+
+  function applyLang() {
+    const isEn = state.lang === "en";
+    const dict = I18N[state.lang];
+    document.documentElement.lang = isEn ? "en" : "zh-CN";
+    document.title = dict.pageTitle;
+    [
+      ["topNav", dict.navLabel],
+      ["ceGroup", dict.ceGroupLabel],
+      ["sim16Tablist", dict.tablistLabel],
+      ["deltaPresets", dict.deltaPresetsLabel],
+      ["cueControls", dict.cueControlsLabel],
+      ["estopPresets", dict.estopPresetsLabel],
+      ["muxTable", dict.muxTableLabel],
+      ["resampleTable", dict.resampleTableLabel],
+      ["syncCanvas", dict.syncAria],
+      ["estopCanvas", dict.estopAria]
+    ].forEach(([id, lbl]) => {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute("aria-label", lbl);
+    });
+
+    const themeBtn = document.getElementById("themeBtn");
+    if (themeBtn) {
+      const isDark = Core.getTheme() === "dark";
+      themeBtn.setAttribute("aria-pressed", String(isDark));
+      themeBtn.textContent = isDark ? dict.themeLight : dict.themeDark;
+    }
+    const langBtn = document.getElementById("langBtn");
+    langBtn.lang = isEn ? "zh-CN" : "en";
+    langBtn.textContent = isEn ? "简体中文" : "English";
+    langBtn.setAttribute("aria-label", isEn ? "Switch to Simplified Chinese" : "Switch to English");
+
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      if (el.id === "themeBtn" || el.id === "toggleLoopBtn") return;
+      if (dict[el.dataset.i18n] !== undefined) el.textContent = dict[el.dataset.i18n];
+    });
+    const loopBtn = document.getElementById("toggleLoopBtn");
+    if (loopBtn) loopBtn.textContent = state.isLooping ? dict.btnLoopStop : dict.btnLoopStart;
+    Core.syncSiteLinks(state.lang);
+  }
+
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    Core.applyTheme(Core.getTheme() === "dark" ? "light" : "dark", true);
+    applyLang();
+    update();
+  });
+  Core.onThemeChange(() => { applyLang(); update(); });
+
+  document.getElementById("langBtn").addEventListener("click", () => {
+    state.lang = state.lang === "zh" ? "en" : "zh";
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("lang", state.lang);
+      window.history.replaceState(window.history.state, "", url);
+    } catch (_) {}
+    applyLang();
+    update();
+  });
+
+  setActiveTab("sync", false);
+  applyLang();
+  update();
+})();
+</script>
+</body>
+</html>

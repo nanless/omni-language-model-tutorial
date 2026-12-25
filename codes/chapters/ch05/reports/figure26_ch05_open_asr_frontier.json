@@ -15,7 +15,7 @@
     "reports/benchmark_sources.json": "9be000320193741fcc3f07cc02357c1ea48b6a4f62545cf39a3f9fae06af8c7e",
     "scripts/asr_plot_data.py": "043a1f772f72bb7eef21995de2372056015e51d4db688adcd7c9e6458aed37c3",
     "scripts/benchmark_evidence.py": "f93fe76920d008a1b1493e890804765c5572dacb46edcb4f865c188a8b6b92ec",
-    "scripts/book_manifest.json": "c82af48fc310be508ffd4ab86eb59e87229b5d340669255dca0d1785f22c1699"
+    "scripts/book_manifest.json": "fb5dc48793adb0e6ed346419a23de0e746afd5291682085faea5d4a3651f7568"
   },
   "metrics": {
     "open_asr_ranking": [

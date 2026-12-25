@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 718" width="1140" height="718" role="img" aria-label="吸收态离散扩散 CTMC 转移结构与 VRPO 对偶方差缩减几何（Ch23 §23.2）">
+  <title>吸收态离散扩散 CTMC 转移结构与 VRPO 对偶方差缩减几何（Ch23 §23.2）</title>
+  <desc>左栏刻画所有词表态单向落入吸收黑洞 [M] 及速率生成元 Q_abs 的反幂等行和守恒；右栏展示 VRPO 共享时刻与对偶对 (u, 1−u) 对消随机误差的几何机理</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="716.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2"/>
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif">吸收态离散扩散 CTMC 转移结构与 VRPO 对偶方差缩减几何（Ch23 §23.2）</text>
+  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">左栏刻画所有词表态单向落入吸收黑洞 [M] 及速率生成元 Q_abs 的反幂等行和守恒；右栏展示 VRPO 共享时刻与对偶对 (u, 1−u) 对消随机误差的几何机理</text>
+  <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="22" y="80" width="532" height="554" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35"/>
+  <rect x="23" y="81" width="530" height="30" fill="#0F6A73" rx="6"/>
+  <rect x="23" y="104" width="530" height="7" fill="#0F6A73"/>
+  <text x="288" y="96" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">(a) 吸收态离散扩散 CTMC 单向转移图与速率矩阵主对角平衡</text>
+  <rect x="34" y="120" width="508" height="266" fill="#FAF8F3" rx="6" stroke="#DBD5C7" stroke-width="1"/>
+  <text x="46" y="135" font-size="9.2" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">所有洁净词表态以瞬时速率 +σ(τ) 单向落入吸收黑洞 [M]，无反向出边</text>
+  <circle cx="399.76" cy="266" r="42" fill="#FFF6F5" stroke="#E9A9A4" stroke-width="1.3"/>
+  <circle cx="399.76" cy="266" r="36" fill="#FCECEB" stroke="#B42318" stroke-width="2.2"/>
+  <text x="399.76" y="261" font-size="14" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">[M]</text>
+  <text x="399.76" y="280" font-size="8.6" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">吸收黑洞</text>
+  <path d="M 427.76 238 C 483.76 202, 483.76 330, 429.76 294" fill="none" stroke="#B42318" stroke-width="1.7" marker-end="url(#arrow-red)"/>
+  <text x="475.76" y="258" font-size="8.6" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">留存 100%</text>
+  <text x="475.76" y="274" font-size="8.4" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">出速率 = 0</text>
+  <line x1="176.85" y1="199.95" x2="356.61" y2="253.22" stroke="#0F6A73" stroke-width="1.9" marker-end="url(#arrow-teal)"/>
+  <circle cx="150" cy="192" r="26" fill="#E6F4F5" stroke="#0F6A73" stroke-width="1.8"/>
+  <text x="150" y="192" font-size="13" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a</text>
+  <path d="M 132 174 C 94 158, 94 226, 131 210" fill="none" stroke="#8BC5CB" stroke-width="1.3" marker-end="url(#arrow-teal)"/>
+  <line x1="154" y1="266" x2="354.76" y2="266" stroke="#5B4B9A" stroke-width="1.9" marker-end="url(#arrow-indigo)"/>
+  <circle cx="126" cy="266" r="26" fill="#F0EEF9" stroke="#5B4B9A" stroke-width="1.8"/>
+  <text x="126" y="266" font-size="13" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">b</text>
+  <path d="M 108 248 C 70 232, 70 300, 107 284" fill="none" stroke="#BEB5E0" stroke-width="1.3" marker-end="url(#arrow-indigo)"/>
+  <line x1="176.85" y1="332.05" x2="356.61" y2="278.78" stroke="#1F6F4A" stroke-width="1.9" marker-end="url(#arrow-green)"/>
+  <circle cx="150" cy="340" r="26" fill="#E7F4EE" stroke="#1F6F4A" stroke-width="1.8"/>
+  <text x="150" y="340" font-size="13" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">c</text>
+  <path d="M 132 322 C 94 306, 94 374, 131 358" fill="none" stroke="#92CCB1" stroke-width="1.3" marker-end="url(#arrow-green)"/>
+  <text x="76" y="160" font-size="8.4" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">留存率 e^(−Λ)</text>
+  <text x="278" y="204" font-size="8.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">+σ(τ) 掩码跳变</text>
+  <text x="270" y="254" font-size="8.8" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">+σ(τ)</text>
+  <text x="278" y="324" font-size="8.6" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">+σ(τ)（词间无串跳）</text>
+  <text x="530" y="372" font-size="8.6" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">（示意 V=3；下表取 V=2）</text>
+  <rect x="34" y="398" width="508" height="226" fill="#FAF8F3" rx="6" stroke="#B8B09E" stroke-width="1"/>
+  <text x="46" y="416" font-size="9.6" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">速率矩阵 Q_abs 主对角平衡（V = 2 算例：[a, b, M]）与反幂等闭式指数</text>
+  <line x1="46" y1="428" x2="530" y2="428" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="150" y="446" font-size="9.2" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Q_abs = 1·e_M^T − I</text>
+  <text x="106" y="463" font-size="8.4" fill="#4E5A67" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a</text>
+  <text x="158" y="463" font-size="8.4" fill="#4E5A67" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">b</text>
+  <text x="210" y="463" font-size="8.4" fill="#4E5A67" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">[M]</text>
+  <text x="72" y="488" font-size="8.6" fill="#4E5A67" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a</text>
+  <rect x="82" y="474" width="48" height="28" fill="#FDF3E2" rx="4" stroke="#E8C38A" stroke-width="1"/>
+  <text x="106" y="488" font-size="9.4" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">−1</text>
+  <rect x="134" y="474" width="48" height="28" fill="#EFECE5" rx="4" stroke="#C5BEB0" stroke-width="1"/>
+  <text x="158" y="488" font-size="9.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0</text>
+  <rect x="186" y="474" width="48" height="28" fill="#FCECEB" rx="4" stroke="#E9A9A4" stroke-width="1"/>
+  <text x="210" y="488" font-size="9.4" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">+1</text>
+  <text x="72" y="520" font-size="8.6" fill="#4E5A67" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">b</text>
+  <rect x="82" y="506" width="48" height="28" fill="#EFECE5" rx="4" stroke="#C5BEB0" stroke-width="1"/>
+  <text x="106" y="520" font-size="9.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0</text>
+  <rect x="134" y="506" width="48" height="28" fill="#FDF3E2" rx="4" stroke="#E8C38A" stroke-width="1"/>
+  <text x="158" y="520" font-size="9.4" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">−1</text>
+  <rect x="186" y="506" width="48" height="28" fill="#FCECEB" rx="4" stroke="#E9A9A4" stroke-width="1"/>
+  <text x="210" y="520" font-size="9.4" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">+1</text>
+  <text x="72" y="552" font-size="8.6" fill="#4E5A67" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">[M]</text>
+  <rect x="82" y="538" width="48" height="28" fill="#EFECE5" rx="4" stroke="#C5BEB0" stroke-width="1"/>
+  <text x="106" y="552" font-size="9.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0</text>
+  <rect x="134" y="538" width="48" height="28" fill="#EFECE5" rx="4" stroke="#C5BEB0" stroke-width="1"/>
+  <text x="158" y="552" font-size="9.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0</text>
+  <rect x="186" y="538" width="48" height="28" fill="#E7F4EE" rx="4" stroke="#92CCB1" stroke-width="1"/>
+  <text x="210" y="552" font-size="9.4" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0</text>
+  <line x1="250" y1="512" x2="300" y2="512" stroke="#5B4B9A" stroke-width="1.8" marker-end="url(#arrow-indigo)"/>
+  <text x="275" y="496" font-size="8.6" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">exp(Λ Q)</text>
+  <text x="408" y="446" font-size="9.2" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">P(Λ=ln 2), α_bar=0.5</text>
+  <text x="364" y="463" font-size="8.4" fill="#4E5A67" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a</text>
+  <text x="416" y="463" font-size="8.4" fill="#4E5A67" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">b</text>
+  <text x="468" y="463" font-size="8.4" fill="#4E5A67" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">[M]</text>
+  <text x="330" y="488" font-size="8.6" fill="#4E5A67" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a</text>
+  <rect x="340" y="474" width="48" height="28" fill="#E6F4F5" rx="4" stroke="#8BC5CB" stroke-width="1"/>
+  <text x="364" y="488" font-size="9.4" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.5</text>
+  <rect x="392" y="474" width="48" height="28" fill="#EFECE5" rx="4" stroke="#C5BEB0" stroke-width="1"/>
+  <text x="416" y="488" font-size="9.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0</text>
+  <rect x="444" y="474" width="48" height="28" fill="#FCECEB" rx="4" stroke="#E9A9A4" stroke-width="1"/>
+  <text x="468" y="488" font-size="9.4" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.5</text>
+  <text x="330" y="520" font-size="8.6" fill="#4E5A67" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">b</text>
+  <rect x="340" y="506" width="48" height="28" fill="#EFECE5" rx="4" stroke="#C5BEB0" stroke-width="1"/>
+  <text x="364" y="520" font-size="9.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0</text>
+  <rect x="392" y="506" width="48" height="28" fill="#E6F4F5" rx="4" stroke="#8BC5CB" stroke-width="1"/>
+  <text x="416" y="520" font-size="9.4" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.5</text>
+  <rect x="444" y="506" width="48" height="28" fill="#FCECEB" rx="4" stroke="#E9A9A4" stroke-width="1"/>
+  <text x="468" y="520" font-size="9.4" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.5</text>
+  <text x="330" y="552" font-size="8.6" fill="#4E5A67" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">[M]</text>
+  <rect x="340" y="538" width="48" height="28" fill="#EFECE5" rx="4" stroke="#C5BEB0" stroke-width="1"/>
+  <text x="364" y="552" font-size="9.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0</text>
+  <rect x="392" y="538" width="48" height="28" fill="#EFECE5" rx="4" stroke="#C5BEB0" stroke-width="1"/>
+  <text x="416" y="552" font-size="9.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0</text>
+  <rect x="444" y="538" width="48" height="28" fill="#FCECEB" rx="4" stroke="#E9A9A4" stroke-width="1"/>
+  <text x="468" y="552" font-size="9.4" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1.0</text>
+  <rect x="46" y="578" width="484" height="36" fill="#F8F7FC" rx="5" stroke="#BEB5E0" stroke-width="1"/>
+  <text x="288" y="590" font-size="8.8" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">行和守恒：(−1) + (+1) = 0  |  反幂等性：Q_abs² = −Q_abs（特征值 0, −1）</text>
+  <text x="288" y="606" font-size="8.6" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">闭式解：P(τ_mask) = α_bar·I + (1 − α_bar)·1·e_M^T（验证误差 2.22e−16）</text>
+  <rect x="572" y="80" width="546" height="554" fill="#FFFFFF" rx="7" stroke="#BEB5E0" stroke-width="1.35"/>
+  <rect x="573" y="81" width="544" height="30" fill="#5B4B9A" rx="6"/>
+  <rect x="573" y="104" width="544" height="7" fill="#5B4B9A"/>
+  <text x="845" y="96" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">(b) VRPO 共享时刻 + 对偶对 (u, 1−u) 正负误差抵消几何（E23-02）</text>
+  <line x1="656" y1="395.09" x2="1088" y2="395.09" stroke="#ECE8DE" stroke-width="0.95"/>
+  <text x="648" y="395.09" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.30</text>
+  <line x1="656" y1="332.82" x2="1088" y2="332.82" stroke="#ECE8DE" stroke-width="0.95"/>
+  <text x="648" y="332.82" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.35</text>
+  <line x1="656" y1="270.55" x2="1088" y2="270.55" stroke="#ECE8DE" stroke-width="0.95"/>
+  <text x="648" y="270.55" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.40</text>
+  <line x1="656" y1="208.27" x2="1088" y2="208.27" stroke="#ECE8DE" stroke-width="0.95"/>
+  <text x="648" y="208.27" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.45</text>
+  <line x1="656" y1="146" x2="1088" y2="146" stroke="#ECE8DE" stroke-width="0.95"/>
+  <text x="648" y="146" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.50</text>
+  <line x1="656" y1="146" x2="656" y2="420" stroke="#ECE8DE" stroke-width="0.95"/>
+  <text x="656" y="435" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.0</text>
+  <line x1="742.4" y1="146" x2="742.4" y2="420" stroke="#ECE8DE" stroke-width="0.95"/>
+  <text x="742.4" y="435" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.2</text>
+  <line x1="872" y1="146" x2="872" y2="420" stroke="#ECE8DE" stroke-width="0.95"/>
+  <text x="872" y="435" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.5</text>
+  <line x1="1001.6" y1="146" x2="1001.6" y2="420" stroke="#ECE8DE" stroke-width="0.95"/>
+  <text x="1001.6" y="435" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.8</text>
+  <line x1="1088" y1="146" x2="1088" y2="420" stroke="#ECE8DE" stroke-width="0.95"/>
+  <text x="1088" y="435" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1.0</text>
+  <line x1="656" y1="270.55" x2="1088" y2="270.55" stroke="#1F6F4A" stroke-width="1.6" stroke-dasharray="6,3"/>
+  <text x="666" y="259.55" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">真偏好边际 Δ = +0.4000</text>
+  <path d="M 656 332.82 L 664.64 330.33 L 673.28 327.84 L 681.92 325.35 L 690.56 322.85 L 699.2 320.36 L 707.84 317.87 L 716.48 315.38 L 725.12 312.89 L 733.76 310.4 L 742.4 307.91 L 751.04 305.42 L 759.68 302.93 L 768.32 300.44 L 776.96 297.95 L 785.6 295.45 L 794.24 292.96 L 802.88 290.47 L 811.52 287.98 L 820.16 285.49 L 828.8 283 L 837.44 280.51 L 846.08 278.02 L 854.72 275.53 L 863.36 273.04 L 872 270.55 L 880.64 268.05 L 889.28 265.56 L 897.92 263.07 L 906.56 260.58 L 915.2 258.09 L 923.84 255.6 L 932.48 253.11 L 941.12 250.62 L 949.76 248.13 L 958.4 245.64 L 967.04 243.15 L 975.68 240.65 L 984.32 238.16 L 992.96 235.67 L 1001.6 233.18 L 1010.24 230.69 L 1018.88 228.2 L 1027.52 225.71 L 1036.16 223.22 L 1044.8 220.73 L 1053.44 218.24 L 1062.08 215.75 L 1070.72 213.25 L 1079.36 210.76 L 1088 208.27" fill="none" stroke="#5B4B9A" stroke-width="2.4"/>
+  <path d="M 742.4 270.55 L 872 270.55 L 742.4 307.91 Z" fill="#FDF3E2" opacity="0.75"/>
+  <path d="M 1001.6 270.55 L 872 270.55 L 1001.6 233.18 Z" fill="#E6F4F5" opacity="0.75"/>
+  <line x1="742.4" y1="270.55" x2="742.4" y2="303.91" stroke="#B45309" stroke-width="2" marker-end="url(#arrow-amber)"/>
+  <line x1="1001.6" y1="270.55" x2="1001.6" y2="237.18" stroke="#0F6A73" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <circle cx="742.4" cy="307.91" r="5.5" fill="#B45309" stroke="#FFFFFF" stroke-width="1.4"/>
+  <circle cx="1001.6" cy="233.18" r="5.5" fill="#0F6A73" stroke="#FFFFFF" stroke-width="1.4"/>
+  <circle cx="872" cy="270.55" r="6.2" fill="#1F6F4A" stroke="#FFFFFF" stroke-width="1.6"/>
+  <circle cx="872" cy="404.43" r="5" fill="#B42318" stroke="#FFFFFF" stroke-width="1.3"/>
+  <text x="882" y="404.43" font-size="8.6" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">独立采样估算 +0.2925（偏差 −0.1075）</text>
+  <text x="742.4" y="325.91" font-size="8.8" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">左对偶 u=0.20</text>
+  <text x="742.4" y="339.91" font-size="8.4" fill="#803905" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">偏差 −0.030</text>
+  <text x="1007.6" y="201.18" font-size="8.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">右对偶 1−u=0.80</text>
+  <text x="1007.6" y="215.18" font-size="8.4" fill="#0A4C53" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">偏差 +0.030</text>
+  <rect x="754.08" y="173.4" width="184" height="34" fill="#E7F4EE" rx="5" stroke="#1F6F4A" stroke-width="1.2"/>
+  <text x="846.08" y="184.4" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">对偶均值 [h(u)+h(1−u)] / 2</text>
+  <text x="846.08" y="198.4" font-size="8.5" fill="#144F34" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">(−0.03 + 0.03)/2 = 0 精确抵消！</text>
+  <line x1="868.08" y1="207.4" x2="872" y2="263.55" stroke="#1F6F4A" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <line x1="656" y1="142" x2="656" y2="420" stroke="#333E4A" stroke-width="1.2"/>
+  <line x1="656" y1="420" x2="1094" y2="420" stroke="#333E4A" stroke-width="1.2" marker-end="url(#arrow-ink)"/>
+  <text x="606" y="274" font-size="9" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">h(τ)</text>
+  <text x="606" y="292" font-size="8.4" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">边际差</text>
+  <text x="872" y="452" font-size="9.2" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">共享随机掩码时刻 τ_mask ∈ [0, 1]（对偶配对关于 0.5 严格对称）</text>
+  <rect x="584" y="468" width="522" height="154" fill="#FAF8F3" rx="6" stroke="#B8B09E" stroke-width="1"/>
+  <text x="596" y="486" font-size="9.6" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">K = 2 预算下三类采样策略实测对照（Ch23 §23.2.2）</text>
+  <line x1="596" y1="498" x2="1094" y2="498" stroke="#DBD5C7" stroke-width="0.9"/>
+  <rect x="594" y="506" width="502" height="32" fill="#FFF6F5" rx="5" stroke="#E9A9A4" stroke-width="1"/>
+  <text x="602" y="522" font-size="9" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">① 独立随机采样</text>
+  <text x="750" y="522" font-size="8.6" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">τ_w ≠ τ_l 无相关性</text>
+  <text x="1088" y="522" font-size="8.6" fill="#821810" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">估算 +0.2925 (误差 −0.1075)</text>
+  <rect x="594" y="544" width="502" height="32" fill="#FFF9F0" rx="5" stroke="#E8C38A" stroke-width="1"/>
+  <text x="602" y="560" font-size="9" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">② 共享时刻采样</text>
+  <text x="750" y="560" font-size="8.6" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">τ_w = τ_l 抵消公共噪声</text>
+  <text x="1088" y="560" font-size="8.6" fill="#803905" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">估算 +0.4025 (误差 +0.0025)</text>
+  <rect x="594" y="582" width="502" height="32" fill="#F3FAF6" rx="5" stroke="#92CCB1" stroke-width="1"/>
+  <text x="602" y="598" font-size="9" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">③ VRPO 共享 + 对偶</text>
+  <text x="750" y="598" font-size="8.6" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">(0.20, 0.80) 正负对偶抵消</text>
+  <text x="1088" y="598" font-size="8.6" fill="#144F34" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">估算 +0.4000 (误差 0.0000)</text>
+  <rect x="22" y="648" width="1096" height="49" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
+  <rect x="22" y="648" width="4.5" height="49" fill="#0F6A73" rx="2"/>
+  <text x="37" y="664.55" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">定理要点：因 Q_abs 满足行和守恒 Q_abs·1 = 0 与反幂等性 Q_abs² = −Q_abs，前向矩阵指数闭式坍缩为 α_bar·I + (1−α_bar)·1·e_M^T；在偏好优化中，VRPO 对胜负</tspan><tspan x="37" dy="15.9">例共享时刻并配对偶对 (u, 1−u)，线性误差精确抵消至 0，非线性曲率下仍将方差压低 12,475×。</tspan></text>
+</svg>

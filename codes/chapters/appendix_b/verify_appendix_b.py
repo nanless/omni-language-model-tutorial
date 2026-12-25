@@ -264,7 +264,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
     ),
     ExerciseSpec(
         id="E22-08", aliases=("E21-08", "C08"), tier=4,
-        title_zh="排障卡 C08（L6 计费与全栈闭环）· 前缀缓存失效 O(K^2) 账单爆炸、自建盈亏平衡与 12 案排障树总验",
+        title_zh="排障卡 C08（L6 计费与全栈串联）· 前缀缓存失效 O(K^2) 账单爆炸、自建盈亏平衡与 12 案排障树总验",
         title_en="Triage Card C08 (L6 Billing & Closure): O(K^2) Cache-Miss Bill Shock, Breakeven & 12-Case Triage",
         equations=("Eq. 22-7", "Eq. 22-8"), epistemic="exact", section="§22.3–§22.4",
         kernel="appendix_b/core/cascade_triage.py",
@@ -308,7 +308,7 @@ TEXTBOOK_EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_make_textbook_runner("E22-02", e20_02_hfp_pstn_fricative_wall),
     ),
     ExerciseSpec(
-        id="E22-03", aliases=("E21-03",), tier=2,
+        id="E22-03", aliases=("E21-03",), tier=3,
         title_zh="Layer 2 · 低码率单码本普通话四声 f0 音分坍塌",
         title_en="Layer 2: Low-Bitrate Single-Codebook Mandarin 4-Tone f0 Collapse",
         equations=("Eq. 22-2",), epistemic="mechanistic_toy", section="§22.4.1",
@@ -381,7 +381,7 @@ TEXTBOOK_EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
     ),
     ExerciseSpec(
         id="E22-12", aliases=("E21-12",), tier=2,
-        title_zh="Layer 6 · 前缀缓存失效 O(K^2) 账单爆炸、自建盈亏平衡与 12 案排障闭环",
+        title_zh="Layer 6 · 前缀缓存失效 O(K^2) 账单爆炸、自建盈亏平衡与 12 案全链路排障",
         title_en="Layer 6: O(K^2) Prefix-Cache Bill Shock, Breakeven & 12-Case Triage Closure",
         equations=("Eq. 22-7", "Eq. 22-8"), epistemic="exact", section="§22.4.2",
         kernel="appendix_b/core/cascade_triage.py",

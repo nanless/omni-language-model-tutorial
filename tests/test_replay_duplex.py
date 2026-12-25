@@ -58,7 +58,7 @@ class StereoReplay(unittest.TestCase):
         samples = self.snapshot["simulation"]["inputs"]
         measured = self.snapshot["browser"]["rows"]
         self.assertEqual(len(measured), 10)
-        self.assertEqual([s["changed_system_samples"] for s in samples[4:7]], [3200, 0, 2398])
+        self.assertEqual([s["changed_system_samples"] for s in samples[4:7]], [3200, 0, 2385])
         self.assertNotEqual(measured[4]["through"], measured[4]["gated"])
         self.assertEqual(measured[5]["through"], measured[5]["gated"])
         self.assertEqual(self.snapshot["browser"]["events"], 20)

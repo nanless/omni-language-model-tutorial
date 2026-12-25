@@ -1,10 +1,12 @@
 {
   "generator_inputs": {
+    "assets/audio/real_voice/downloaded/zh_female_clean.wav": "6f72a391456192ef42e55e3cbdcc867d7a833508b0fe7a76fe9e6a3236508423",
     "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
     "codes/chapters/ch00/core/math_foundations.py": "4f002fc35de87d7baac062c18e91ccd3384472d37fd4b5cb964f97c8ae048ba0",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "codes/chapters/ch00/real_audio_loader.py": "b9cf352773b315d059a6516636e53859753e7691e15209db158e29bb80724662",
     "codes/chapters/ch02/core/stft_mel.py": "26619f2bab36270dfeae54776f4d8be38c5bd6b9d5de5b395a6747adf15530cf",
-    "codes/chapters/ch02/examples/generate_ch02_audio.py": "ebf5ec870505b13734cd6da7eb82f4aa2aecdea628eeadb9d2f270e08845edcb"
+    "codes/chapters/ch02/examples/generate_ch02_audio.py": "3f2087fed9bb168fd4c028faf7ab8c38c64d262262cc58a4a3d602398d569ddd"
   },
   "schema_version": "1.0",
   "chapter": "ch02",
@@ -15,57 +17,57 @@
   "files": [
     {
       "filename": "ch02_vowel_clean.wav",
-      "sha256": "8f8130f5e670cd1bf98108344c07eb4a4f1de2f89cc793e0859ab56d7ef67c13",
+      "sha256": "d1c3ad4b373c6a3ed0196d71f923c00007da7c793de3fa62a7a9b9db1340a51e",
       "n_samples": 32240,
       "duration_s": 2.015,
-      "rms_dbfs": -14.543,
-      "peak_dbfs": -4.437,
-      "description": "16 kHz 四元音与短爆发音基准波形（Clean Anchor）"
+      "rms_dbfs": -22.714,
+      "peak_dbfs": -6.595,
+      "description": "16 kHz 真实中文女声干声基准（zh_female_clean.wav Clean Anchor）"
     },
     {
       "filename": "ch02_stft_cola_recon.wav",
-      "sha256": "8f8130f5e670cd1bf98108344c07eb4a4f1de2f89cc793e0859ab56d7ef67c13",
+      "sha256": "d1c3ad4b373c6a3ed0196d71f923c00007da7c793de3fa62a7a9b9db1340a51e",
       "n_samples": 32240,
       "duration_s": 2.015,
-      "rms_dbfs": -14.543,
-      "peak_dbfs": -4.437,
-      "description": "Hann 窗 STFT 到 iSTFT 的 COLA 精确重建"
+      "rms_dbfs": -22.714,
+      "peak_dbfs": -6.595,
+      "description": "真实中文女声 Hann 窗 STFT 到 iSTFT 的 COLA 精确重建"
     },
     {
       "filename": "ch02_mel_40bin_inv.wav",
-      "sha256": "16cd3b308c550e4a2621dd73334d7d7af17f6ff60c691bf10412484e22899165",
+      "sha256": "6f44f0cdd05f5ddd3095d7576134ea059d4b6950269ce50ee9edce2b7b623524",
       "n_samples": 32240,
       "duration_s": 2.015,
-      "rms_dbfs": -14.396,
-      "peak_dbfs": -2.627,
-      "description": "40 通道 HTK 梅尔谱伪逆与 Griffin-Lim 相位重建"
+      "rms_dbfs": -22.491,
+      "peak_dbfs": -2.923,
+      "description": "真实中文女声 40 通道 HTK 梅尔谱伪逆与 Griffin-Lim 相位重建"
     },
     {
       "filename": "ch02_mel_8bin_coarse.wav",
-      "sha256": "f1a0ea30e6e720219c1ee23f8fd6bea98f06d1040e6402632e502f3305a3d30b",
+      "sha256": "1b8055a707d4bf016e613e0f117334a5435eb6c853a9a4502db9ccb06fd7f092",
       "n_samples": 32240,
       "duration_s": 2.015,
-      "rms_dbfs": -14.152,
-      "peak_dbfs": -0.937,
-      "description": "8 通道粗粒度梅尔谱伪逆重建（共振峰与谐波模糊反例）"
+      "rms_dbfs": -22.322,
+      "peak_dbfs": -1.084,
+      "description": "真实中文女声 8 通道粗粒度梅尔谱伪逆重建（共振峰与谐波模糊反例）"
     },
     {
       "filename": "ch02_stride_50hz.wav",
-      "sha256": "dbb50588b046486fc2cd9d50de49bf1274c5eeaabea711024dc24d8daad1f96b",
+      "sha256": "f06d466efc187593736a52b8d3c4143baba7343454dddc439a4fce7904bb89d0",
       "n_samples": 32240,
       "duration_s": 2.015,
-      "rms_dbfs": -14.669,
-      "peak_dbfs": -1.616,
-      "description": "50 Hz（20 ms 步幅）时间分块平均重建"
+      "rms_dbfs": -23.022,
+      "peak_dbfs": -5.857,
+      "description": "真实中文女声 50 Hz（20 ms 步幅）时间分块平均重建"
     },
     {
       "filename": "ch02_stride_12hz.wav",
-      "sha256": "c40a93190b87c195ddec9afbe4a9d8535bb53f9e0403982afe716386deb6e9a1",
+      "sha256": "e5bd9ffc8b4e0269d5a3c98b38c5b5a124d9ff29393cf871e5f33cc56647d450",
       "n_samples": 32240,
       "duration_s": 2.015,
-      "rms_dbfs": -14.96,
-      "peak_dbfs": -4.014,
-      "description": "12.5 Hz（80 ms 步幅）时间分块平均重建（瞬态抹平反例）"
+      "rms_dbfs": -24.282,
+      "peak_dbfs": -6.081,
+      "description": "真实中文女声 12.5 Hz（80 ms 步幅）时间分块平均重建（瞬态抹平反例）"
     }
   ]
 }

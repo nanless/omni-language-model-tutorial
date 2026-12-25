@@ -30,6 +30,11 @@ from codes.chapters.ch00.io_contracts import (
     validate_asset_directory,
     write_json_report,
 )
+from codes.chapters.ch00.real_audio_loader import (
+    apply_edge_fade,
+    load_real_audio,
+    merge_generator_inputs,
+)
 from codes.chapters.ch05.core.s2st_waitk_diarize import cosine_similarity
 
 SAMPLE_RATE = 16000
@@ -37,7 +42,20 @@ DURATION_S = 2.56
 N_SAMPLES = int(round(SAMPLE_RATE * DURATION_S))  # 40960
 SEED = 202605
 
+ACTIVE_SPEECH_WINDOWS_MS = (
+    (100, 520),
+    (580, 980),
+    (1120, 1560),
+    (1640, 2040),
+    (2120, 2460),
+)
+
 INPUTS = generator_inputs(__file__)
+REAL_AUDIO_SOURCES = (
+    "en_male_clean.wav",
+    "en_female_clean.wav",
+    "env_cafe_babble_real.wav",
+)
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_WAVS = (
@@ -51,77 +69,99 @@ EXPECTED_WAVS = (
 EXPECTED_MEMBERS = (*EXPECTED_WAVS, MANIFEST_NAME)
 
 
-def _synthesize_speaker_utterance(
+def _place_real_speech_in_windows(
+    source_name: str,
     n_samples: int,
     sample_rate: int,
+    windows_ms: tuple[tuple[int, int], ...],
     *,
-    f0_base: float,
-    formant_scale: float,
-    syllables: list[tuple[float, float, list[tuple[float, float]]]],
-    seed_offset: int,
+    offset_s: float = 0.0,
+    window_fade_ms: float = 12.0,
+    peak_target: float = 0.75,
 ) -> np.ndarray:
-    """Deterministic syllabic formant speech-like synthesizer with distinct voice traits."""
-    t = np.arange(n_samples, dtype=np.float64) / sample_rate
-    rng = np.random.default_rng(SEED + seed_offset)
-    f0 = (
-        f0_base
-        + 0.14 * f0_base * np.sin(2.0 * np.pi * 1.15 * t + 0.3 * seed_offset)
-        + 0.05 * f0_base * np.cos(2.0 * np.pi * 2.6 * t)
+    """Slice real speech continuously across specified active windows with smooth window edges."""
+    total_active = sum((stop - start) * (sample_rate // 1000) for start, stop in windows_ms)
+    src = load_real_audio(
+        source_name,
+        target_sr=sample_rate,
+        target_samples=total_active,
+        offset_s=offset_s,
+        do_remove_dc=True,
+        fade_ms=0.0,
     )
-    phase = 2.0 * np.pi * np.cumsum(f0) / sample_rate
-
-    sig = np.zeros(n_samples, dtype=np.float64)
-    max_harm = min(24, int((sample_rate * 0.44) / max(f0_base, 80.0)))
-
-    for start_s, end_s, formants in syllables:
-        s0 = max(0, int(round(start_s * sample_rate)))
-        s1 = min(n_samples, int(round(end_s * sample_rate)))
-        if s1 <= s0:
-            continue
+    out = np.zeros(n_samples, dtype=np.float64)
+    cursor = 0
+    for start_ms, stop_ms in windows_ms:
+        s0 = int(round((start_ms / 1000.0) * sample_rate))
+        s1 = int(round((stop_ms / 1000.0) * sample_rate))
         seg_len = s1 - s0
-        # Smooth raised-cosine syllabic envelope (gentle onset/offset)
-        u = np.linspace(0.0, 1.0, seg_len, dtype=np.float64)
-        env_t = np.sin(np.pi * u) ** 0.85
-        f0_seg = f0[s0:s1]
-        ph_seg = phase[s0:s1]
-
-        seg_sig = np.zeros(seg_len, dtype=np.float64)
-        for h in range(1, max_harm + 1):
-            fh = h * f0_seg
-            spec_env = np.zeros(seg_len, dtype=np.float64)
-            for fc, bw in formants:
-                fc_scaled = fc * formant_scale
-                bw_scaled = bw * formant_scale
-                spec_env += 1.0 / (1.0 + ((fh - fc_scaled) / bw_scaled) ** 2)
-            seg_sig += (spec_env / (h ** 0.78)) * np.sin(h * ph_seg)
-
-        # Mild unvoiced consonant onset burst (first 25 ms of syllable)
-        burst_n = min(int(0.025 * sample_rate), seg_len)
-        white = rng.standard_normal(burst_n)
-        hp = np.diff(white, prepend=white[0])
-        seg_sig[:burst_n] += 0.12 * hp * np.hanning(burst_n)
-
-        sig[s0:s1] += seg_sig * env_t
-
-    peak = float(np.max(np.abs(sig))) + 1e-12
-    return 0.75 * (sig / peak)
+        seg = src[cursor : cursor + seg_len].copy()
+        cursor += seg_len
+        seg = apply_edge_fade(seg, sample_rate, fade_ms=window_fade_ms)
+        out[s0:s1] = seg
+    peak = float(np.max(np.abs(out))) + 1e-12
+    return peak_target * (out / peak)
 
 
-def _calibrated_snr_noise(clean: np.ndarray, snr_db: float, rng: np.random.Generator) -> np.ndarray:
-    """Add deterministic band-shaped babble-like noise calibrated to exact whole-clip SNR (dB)."""
-    raw = rng.standard_normal(clean.size)
-    # 1-pole low-pass + speech-band emphasis (simple deterministic pink-ish shaping)
-    spec = np.fft.rfft(raw)
-    freqs = np.fft.rfftfreq(clean.size, d=1.0 / SAMPLE_RATE)
-    shape = 1.0 / np.sqrt(1.0 + (freqs / 900.0) ** 2)
-    shape[0] = 0.0
-    noise = fade_edges(np.fft.irfft(spec * shape, n=clean.size), SAMPLE_RATE)
+def _calibrated_snr_noise(
+    clean: np.ndarray,
+    snr_db: float,
+    rng: np.random.Generator,
+    *,
+    active_mask: np.ndarray | None = None,
+    active_snr_db: float | None = None,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Add real cafe babble noise calibrated to exact whole-clip (and optional active-window) SNR (dB)."""
+    del rng  # deterministic real cafe babble master
+    noise = load_real_audio(
+        "env_cafe_babble_real.wav",
+        target_sr=SAMPLE_RATE,
+        target_samples=clean.size,
+        offset_s=0.0,
+        do_remove_dc=True,
+        fade_ms=20.0,
+    )
 
-    p_sig = float(np.mean(clean ** 2)) + 1e-12
-    p_noise_raw = float(np.mean(noise ** 2)) + 1e-12
-    target_noise_power = p_sig / (10.0 ** (snr_db / 10.0))
-    noise_scaled = noise * math.sqrt(target_noise_power / p_noise_raw)
+    e_sig_total = float(np.sum(clean ** 2)) + 1e-12
+    if active_mask is not None and active_snr_db is not None:
+        e_sig_act = float(np.sum(clean[active_mask] ** 2)) + 1e-12
+        target_e_n_total = e_sig_total / (10.0 ** (snr_db / 10.0))
+        target_e_n_act = e_sig_act / (10.0 ** (active_snr_db / 10.0))
+        target_e_n_out = max(target_e_n_total - target_e_n_act, 1e-12)
+
+        # Natural cafe babble already has ~80.4% energy inside active windows (vs 79.4% target),
+        # so per-region scale factors differ by <3%; keep exact two-region energy calibration.
+        e_n_act = float(np.sum(noise[active_mask] ** 2)) + 1e-12
+        e_n_out = float(np.sum(noise[~active_mask] ** 2)) + 1e-12
+        scale_act = math.sqrt(target_e_n_act / e_n_act)
+        scale_out = math.sqrt(target_e_n_out / e_n_out)
+        noise_scaled = np.where(active_mask, noise * scale_act, noise * scale_out)
+        return clean + noise_scaled, noise_scaled
+
+    e_noise_raw = float(np.sum(noise ** 2)) + 1e-12
+    target_noise_energy = e_sig_total / (10.0 ** (snr_db / 10.0))
+    noise_scaled = noise * math.sqrt(target_noise_energy / e_noise_raw)
     return clean + noise_scaled, noise_scaled
+
+
+def _lowpass_room_hum_from_cafe(n_samples: int, sample_rate: int, target_rms: float = 0.0048) -> np.ndarray:
+    """Create a realistic low-level ambient room floor by heavily low-passing real cafe ambience."""
+    raw = load_real_audio(
+        "env_cafe_babble_real.wav",
+        target_sr=sample_rate,
+        target_samples=n_samples,
+        offset_s=0.80,
+        do_remove_dc=True,
+        fade_ms=0.0,
+    )
+    spec = np.fft.rfft(raw)
+    freqs = np.fft.rfftfreq(n_samples, d=1.0 / sample_rate)
+    lp = 1.0 / (1.0 + (freqs / 240.0) ** 4)
+    lp[0] = 0.0
+    hum = np.fft.irfft(spec * lp, n=n_samples)
+    cur_rms = math.sqrt(float(np.mean(hum * hum))) + 1e-12
+    hum = hum * (target_rms / cur_rms)
+    return apply_edge_fade(hum, sample_rate, fade_ms=20.0)
 
 
 def _speaker_spectral_embedding(sig: np.ndarray) -> np.ndarray:
@@ -153,51 +193,47 @@ def _signal_stats(sig: np.ndarray) -> tuple[float, float]:
 
 
 def synthesize_all_ch05_assets() -> tuple[dict[str, bytes], dict]:
-    """Synthesize all 6 deterministic Chapter 5 WAVs + MANIFEST dict in memory."""
+    """Synthesize all 6 deterministic Chapter 5 WAVs + MANIFEST dict from real speech & noise masters."""
     rng = np.random.default_rng(SEED)
 
-    v_a = [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)]
-    v_i = [(270.0, 70.0), (2290.0, 120.0), (3010.0, 190.0)]
-    v_u = [(300.0, 75.0), (870.0, 100.0), (2240.0, 160.0)]
-    v_e = [(530.0, 80.0), (1840.0, 115.0), (2480.0, 180.0)]
-    v_o = [(570.0, 85.0), (840.0, 105.0), (2410.0, 175.0)]
-
-    # Group A: Clean speech (Speaker A), 5 dB SNR noisy speech, and silence-hallucination probe
-    clean_a = _synthesize_speaker_utterance(
+    # Group A: Clean speech (Speaker A: en_male_clean.wav), 5 dB SNR noisy speech (env_cafe_babble_real.wav),
+    # and silence-hallucination probe
+    clean_a = _place_real_speech_in_windows(
+        "en_male_clean.wav",
         N_SAMPLES,
         SAMPLE_RATE,
-        f0_base=122.0,
-        formant_scale=0.95,
-        syllables=[
-            (0.10, 0.52, v_a),
-            (0.58, 0.98, v_i),
-            (1.12, 1.56, v_e),
-            (1.64, 2.04, v_u),
-            (2.12, 2.46, v_o),
-        ],
-        seed_offset=1,
+        ACTIVE_SPEECH_WINDOWS_MS,
+        offset_s=0.10,
+        window_fade_ms=12.0,
+        peak_target=0.75,
     )
-    noisy_snr5, noise_5db = _calibrated_snr_noise(clean_a, snr_db=5.0, rng=rng)
+    active_mask = np.zeros(N_SAMPLES, dtype=bool)
+    for start_ms, stop_ms in ACTIVE_SPEECH_WINDOWS_MS:
+        active_mask[start_ms * 16 : stop_ms * 16] = True
+
+    noisy_snr5, noise_5db = _calibrated_snr_noise(
+        clean_a,
+        snr_db=5.0,
+        rng=rng,
+        active_mask=active_mask,
+        active_snr_db=6.0,
+    )
     measured_snr_db = 10.0 * math.log10(
         (float(np.mean(clean_a ** 2)) + 1e-12) / (float(np.mean(noise_5db ** 2)) + 1e-12)
     )
 
-    # Silence hallucination trigger: brief 0.48 s speech burst + 2.00 s low-level room hum (-46 dBFS)
-    t_all = np.arange(N_SAMPLES, dtype=np.float64) / SAMPLE_RATE
-    brief_speech = _synthesize_speaker_utterance(
+    # Silence hallucination trigger: brief 0.48 s real speech burst + 2.00 s low-level ambient room hum (~ -46 dBFS)
+    brief_speech = _place_real_speech_in_windows(
+        "en_male_clean.wav",
         N_SAMPLES,
         SAMPLE_RATE,
-        f0_base=122.0,
-        formant_scale=0.95,
-        syllables=[(0.08, 0.56, v_e)],
-        seed_offset=2,
+        ((80, 560),),
+        offset_s=0.35,
+        window_fade_ms=15.0,
+        peak_target=0.75,
     )
-    room_hum = (
-        0.0040 * np.sin(2.0 * np.pi * 60.0 * t_all)
-        + 0.0022 * np.sin(2.0 * np.pi * 120.0 * t_all + 0.4)
-        + 0.0018 * rng.standard_normal(N_SAMPLES)
-    )
-    halluc_trigger = brief_speech + fade_edges(room_hum, SAMPLE_RATE)
+    room_hum = _lowpass_room_hum_from_cafe(N_SAMPLES, SAMPLE_RATE, target_rms=0.0046)
+    halluc_trigger = brief_speech + room_hum
 
     group_a_raw = {
         "ch05_clean_speech_sim.wav": clean_a,
@@ -208,51 +244,46 @@ def synthesize_all_ch05_assets() -> tuple[dict[str, bytes], dict]:
     gain_a = round(0.85 / max(group_a_peak, 1e-12), 6)
     group_a = {k: v * gain_a for k, v in group_a_raw.items()}
 
-    # Group B: Speaker A enrollment, Speaker B enrollment, and 2-talker overlapping mixture
-    spk_a_ref = _synthesize_speaker_utterance(
-        N_SAMPLES,
-        SAMPLE_RATE,
-        f0_base=122.0,
-        formant_scale=0.95,
-        syllables=[
-            (0.12, 0.62, v_o),
-            (0.70, 1.18, v_a),
-            (1.30, 1.82, v_u),
-            (1.92, 2.42, v_e),
-        ],
-        seed_offset=3,
+    # Group B: Speaker A enrollment (different excerpt of en_male_clean.wav),
+    # Speaker B enrollment (en_female_clean.wav), and 2-talker overlapping mixture
+    spk_a_ref = load_real_audio(
+        "en_male_clean.wav",
+        target_sr=SAMPLE_RATE,
+        target_samples=N_SAMPLES,
+        offset_s=1.55,
+        do_remove_dc=True,
+        peak_normalize=0.75,
+        fade_ms=20.0,
     )
-    spk_b_ref = _synthesize_speaker_utterance(
-        N_SAMPLES,
-        SAMPLE_RATE,
-        f0_base=232.0,
-        formant_scale=1.24,
-        syllables=[
-            (0.14, 0.60, v_i),
-            (0.68, 1.16, v_e),
-            (1.26, 1.78, v_a),
-            (1.88, 2.40, v_i),
-        ],
-        seed_offset=4,
+    spk_b_ref = load_real_audio(
+        "en_female_clean.wav",
+        target_sr=SAMPLE_RATE,
+        target_samples=N_SAMPLES,
+        offset_s=0.10,
+        do_remove_dc=True,
+        peak_normalize=0.75,
+        fade_ms=20.0,
     )
 
     # Overlap mixture: Speaker A talks [0.08, 1.62] s; Speaker B talks [0.92, 2.46] s
-    # Two 40 ms syllable gaps reduce the nominal 0.70 s span to 0.62 s of simultaneous speech.
-    mix_a = _synthesize_speaker_utterance(
+    # Two 40 ms pauses reduce the nominal 0.70 s span to 0.62 s of simultaneous speech.
+    mix_a = _place_real_speech_in_windows(
+        "en_male_clean.wav",
         N_SAMPLES,
         SAMPLE_RATE,
-        f0_base=122.0,
-        formant_scale=0.95,
-        syllables=[(0.08, 0.56, v_a), (0.62, 1.10, v_o), (1.14, 1.62, v_e)],
-        seed_offset=5,
+        ((80, 560), (620, 1100), (1140, 1620)),
+        offset_s=0.20,
+        window_fade_ms=12.0,
+        peak_target=0.75,
     )
-    mix_b = _synthesize_speaker_utterance(
+    mix_b = _place_real_speech_in_windows(
+        "en_female_clean.wav",
         N_SAMPLES,
         SAMPLE_RATE,
-        f0_base=232.0,
-        formant_scale=1.24,
-        syllables=[(0.92, 1.40, v_i), (1.44, 1.92, v_e), (1.98, 2.46, v_a)],
-        seed_offset=6,
+        ((920, 1400), (1440, 1920), (1980, 2460)),
+        offset_s=0.25,
+        window_fade_ms=12.0,
+        peak_target=0.75,
     )
     overlap_mix = 0.72 * mix_a + 0.72 * mix_b
 
@@ -275,12 +306,12 @@ def synthesize_all_ch05_assets() -> tuple[dict[str, bytes], dict]:
 
     all_signals = {**group_a, **group_b}
     meta_desc = {
-        "ch05_clean_speech_sim.wav": ("asr_snr_halluc", gain_a, "16 kHz clean syllabic formant speech simulation (Speaker A, f0~122 Hz)"),
-        "ch05_noisy_snr5_sim.wav": ("asr_snr_halluc", gain_a, "Speaker A speech corrupted with band-shaped babble noise at 5.0 dB whole-clip SNR"),
-        "ch05_silence_halluc_trigger.wav": ("asr_snr_halluc", gain_a, "0.48 s speech at 0.08-0.56 s followed by 2.00 s of low-level room hum (AED silence-hallucination trigger)"),
-        "ch05_speaker_a_ref.wav": ("speaker_overlap_diarize", gain_b, "Speaker A enrollment reference (f0~122 Hz, formant scale 0.95x)"),
-        "ch05_speaker_b_ref.wav": ("speaker_overlap_diarize", gain_b, "Speaker B enrollment reference (f0~232 Hz, formant scale 1.24x)"),
-        "ch05_overlap_two_talkers.wav": ("speaker_overlap_diarize", gain_b, "Two-talker cocktail-party mixture (Speaker A [0.08-1.62s] + Speaker B [0.92-2.46s], 0.70 s span, 0.62 s simultaneous speech)"),
+        "ch05_clean_speech_sim.wav": ("asr_snr_halluc", gain_a, "16 kHz real English male speech across 5 active windows (Speaker A, en_male_clean.wav, f0~122 Hz)"),
+        "ch05_noisy_snr5_sim.wav": ("asr_snr_halluc", gain_a, "Speaker A real speech corrupted with real cafe babble (env_cafe_babble_real.wav) at exact 5.00 dB whole-clip / 6.00 dB active-window SNR"),
+        "ch05_silence_halluc_trigger.wav": ("asr_snr_halluc", gain_a, "0.48 s real speech at 0.08-0.56 s followed by 2.00 s low-level ambient room floor (AED silence-hallucination trigger)"),
+        "ch05_speaker_a_ref.wav": ("speaker_overlap_diarize", gain_b, "Speaker A real enrollment reference (en_male_clean.wav, distinct excerpt, f0~122 Hz)"),
+        "ch05_speaker_b_ref.wav": ("speaker_overlap_diarize", gain_b, "Speaker B real enrollment reference (en_female_clean.wav, f0~200 Hz)"),
+        "ch05_overlap_two_talkers.wav": ("speaker_overlap_diarize", gain_b, "Real two-talker cocktail-party mixture (Speaker A [0.08-1.62s] + Speaker B [0.92-2.46s], 0.70 s span, 0.62 s simultaneous speech)"),
     }
 
     wav_bytes_map: dict[str, bytes] = {}
@@ -321,7 +352,7 @@ def synthesize_all_ch05_assets() -> tuple[dict[str, bytes], dict]:
         files_meta.append(entry)
 
     manifest = {
-        "generator_inputs": input_digests(INPUTS),
+        "generator_inputs": merge_generator_inputs(input_digests(INPUTS), REAL_AUDIO_SOURCES),
         "schema_version": "1.0",
         "chapter": "ch05",
         "generator": "codes/chapters/ch05/examples/generate_ch05_audio.py",
@@ -393,25 +424,25 @@ def format_listening_guide(output_dir: Path = AUDIO_DIR, *, lang: str = "zh") ->
     if lang == "en":
         lines = [
             "========================================================================",
-            "Chapter 4 Blind-Listening Guide (ASR Noise, Hallucination & Overlap)",
+            "Chapter 4 Blind-Listening Guide (ASR Noise, Hallucination & Overlap — Real Speech)",
             "========================================================================",
             f"Asset directory: {output_dir}  (16 kHz mono PCM16, 2.56 s/clip, shared group gains)",
             "",
             "[Group A: ASR Noise & Silence Hallucination — Shared Gain"
             f" = {manifest['shared_group_gains']['asr_snr_halluc']:.4f}]",
-            "  1. ch05_clean_speech_sim.wav        — Clean Speaker A (f0~122 Hz, 5 syllables across 0.10–2.46 s)",
-            f"  2. ch05_noisy_snr5_sim.wav          — Same speech + shaped noise, whole-clip {noisy['measured_snr_db']:.1f} dB SNR",
-            f"  3. ch05_silence_halluc_trigger.wav  — Brief speech onset [0.08–0.56 s] + 2.00 s room hum ({halluc['silence_tail_rms_dbfs']:.2f} dBFS)",
+            "  1. ch05_clean_speech_sim.wav        — Clean real Speaker A (en_male_clean.wav, f0~122 Hz, 5 windows across 0.10–2.46 s)",
+            f"  2. ch05_noisy_snr5_sim.wav          — Same speech + real cafe babble (env_cafe_babble_real.wav), {noisy['measured_snr_db']:.1f} dB SNR",
+            f"  3. ch05_silence_halluc_trigger.wav  — Brief real speech [0.08–0.56 s] + 2.00 s ambient room floor ({halluc['silence_tail_rms_dbfs']:.2f} dBFS)",
             "  Listening Cues:",
-            "    - Compare #1 vs #2 at fixed volume: speech-band babble masks consonant onsets & high formants.",
-            "    - In #3, listen past 0.60 s: steady 60/120 Hz hum keeps low-energy frames non-zero,",
+            "    - Compare #1 vs #2 at fixed volume: real multi-talker cafe babble masks consonant onsets & high formants.",
+            "    - In #3, listen past 0.60 s: steady low-level room ambience keeps low-energy frames non-zero,",
             "      a test condition for possible AED silence hallucinations (see E04-08 AUDIORATIO collapse & subspace projection).",
             "",
             "[Group B: Speaker Verification & Two-Talker Overlap — Shared Gain"
             f" = {manifest['shared_group_gains']['speaker_overlap_diarize']:.4f}]",
-            "  4. ch05_speaker_a_ref.wav           — Speaker A enrollment (f0~122 Hz, formant scale 0.95x)",
-            "  5. ch05_speaker_b_ref.wav           — Speaker B enrollment (f0~232 Hz, formant scale 1.24x)",
-            f"  6. ch05_overlap_two_talkers.wav     — Cocktail-party mix: Spk A [0.08–1.62 s] + Spk B [0.92–2.46 s]",
+            "  4. ch05_speaker_a_ref.wav           — Real Speaker A enrollment (en_male_clean.wav, distinct excerpt, f0~122 Hz)",
+            "  5. ch05_speaker_b_ref.wav           — Real Speaker B enrollment (en_female_clean.wav, f0~200 Hz)",
+            f"  6. ch05_overlap_two_talkers.wav     — Real cocktail-party mix: Spk A [0.08–1.62 s] + Spk B [0.92–2.46 s]",
             f"                                        Central overlap window [{ovl_w[0]:.2f}–{ovl_w[1]:.2f} s] (span 0.70 s, simultaneous speech {ovl['overlap_duration_s']:.2f} s)",
             "  Listening Cues & Objective Diagnostics:",
             f"    - Proxy spectral cosine: cos(A_clean, A_ref)={sv['cos_clean_a_vs_ref_a']:.4f} vs"
@@ -423,22 +454,22 @@ def format_listening_guide(output_dir: Path = AUDIO_DIR, *, lang: str = "zh") ->
     else:
         lines = [
             "========================================================================",
-            "第 4 章 · 音频盲听导览指南（ASR 噪声、静音幻觉与双人重叠对话）",
+            "第 4 章 · 音频盲听导览指南（ASR 噪声、静音幻觉与双人重叠对话 · 真实录音母源）",
             "========================================================================",
             f"音频目录：{output_dir}（16 kHz 单声道 PCM16，每条 2.56 s，组内共享增益）",
             "",
             f"【A 组：ASR 信噪比退化与静音幻觉诱发 —— 共享增益 = {manifest['shared_group_gains']['asr_snr_halluc']:.4f}】",
-            "  1. ch05_clean_speech_sim.wav        — 干净说话人 A 模拟语音（f0≈122 Hz，0.10–2.46 s 五音节）",
-            f"  2. ch05_noisy_snr5_sim.wav          — 叠加频谱整形噪声，全段 SNR = {noisy['measured_snr_db']:.1f} dB",
-            f"  3. ch05_silence_halluc_trigger.wav  — 0.08–0.56 s 短语音 + 2.00 s 低电平房间工频嗡声（尾段 {halluc['silence_tail_rms_dbfs']:.2f} dBFS）",
+            "  1. ch05_clean_speech_sim.wav        — 干净真实说话人 A（en_male_clean.wav，f0≈122 Hz，0.10–2.46 s 五窗口）",
+            f"  2. ch05_noisy_snr5_sim.wav          — 叠加真实咖啡馆多人喧闹噪声（env_cafe_babble_real.wav），全段 SNR = {noisy['measured_snr_db']:.1f} dB",
+            f"  3. ch05_silence_halluc_trigger.wav  — 0.08–0.56 s 短语音 + 2.00 s 低电平房间环境底噪（尾段 {halluc['silence_tail_rms_dbfs']:.2f} dBFS）",
             "  听辨要点：",
-            "    - 固定音量对比 #1 与 #2：关注语音带噪声如何掩蔽辅音起音爆发与高共振峰。",
-            "    - 细听 #3 的 0.60 s 之后：持续 60/120 Hz 微弱嗡声容易诱发 AED 静音幻觉（对应 E04-08 注意力探针与正交投影）。",
+            "    - 固定音量对比 #1 与 #2：关注真实多人背景喧闹如何掩蔽辅音起音爆发与高共振峰。",
+            "    - 细听 #3 的 0.60 s 之后：持续微弱环境底噪容易诱发 AED 静音幻觉（对应 E04-08 注意力探针与正交投影）。",
             "",
             f"【B 组：声纹验证与双说话人鸡尾酒会重叠 —— 共享增益 = {manifest['shared_group_gains']['speaker_overlap_diarize']:.4f}】",
-            "  4. ch05_speaker_a_ref.wav           — 说话人 A 注册参考（低基频 f0≈122 Hz，共振峰缩放 0.95x）",
-            "  5. ch05_speaker_b_ref.wav           — 说话人 B 注册参考（高基频 f0≈232 Hz，共振峰缩放 1.24x）",
-            f"  6. ch05_overlap_two_talkers.wav     — 双人重叠混合：A [0.08–1.62 s] + B [0.92–2.46 s]",
+            "  4. ch05_speaker_a_ref.wav           — 真实说话人 A 注册参考（en_male_clean.wav 另一句段，f0≈122 Hz）",
+            "  5. ch05_speaker_b_ref.wav           — 真实说话人 B 注册参考（en_female_clean.wav，f0≈200 Hz）",
+            f"  6. ch05_overlap_two_talkers.wav     — 真实双人重叠混合：A [0.08–1.62 s] + B [0.92–2.46 s]",
             f"                                        中段重叠窗口 [{ovl_w[0]:.2f}–{ovl_w[1]:.2f} s]（跨度 0.70 s，同时发声 {ovl['overlap_duration_s']:.2f} s）",
             "  听辨要点与客观诊断：",
             f"    - 谱包络声纹余弦：cos(A_clean, A_ref)={sv['cos_clean_a_vs_ref_a']:.4f} vs"
@@ -585,29 +616,18 @@ def generate_custom_ch05(
         custom_sir_db = 0.0
 
     rng = np.random.default_rng(SEED)
-    v_a = [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)]
-    v_i = [(270.0, 70.0), (2290.0, 120.0), (3010.0, 190.0)]
-    v_u = [(300.0, 75.0), (870.0, 100.0), (2240.0, 160.0)]
-    v_e = [(530.0, 80.0), (1840.0, 115.0), (2480.0, 180.0)]
-    v_o = [(570.0, 85.0), (840.0, 105.0), (2410.0, 175.0)]
-
     files_written: list[dict] = []
     shared_gains: dict[str, float] = {}
 
     if custom_snr_db is not None:
-        clean_a = _synthesize_speaker_utterance(
+        clean_a = _place_real_speech_in_windows(
+            "en_male_clean.wav",
             N_SAMPLES,
             SAMPLE_RATE,
-            f0_base=122.0,
-            formant_scale=0.95,
-            syllables=[
-                (0.10, 0.52, v_a),
-                (0.58, 0.98, v_i),
-                (1.12, 1.56, v_e),
-                (1.64, 2.04, v_u),
-                (2.12, 2.46, v_o),
-            ],
-            seed_offset=1,
+            ACTIVE_SPEECH_WINDOWS_MS,
+            offset_s=0.10,
+            window_fade_ms=12.0,
+            peak_target=0.75,
         )
         noisy_sig, noise_vec = _calibrated_snr_noise(clean_a, snr_db=float(custom_snr_db), rng=rng)
         clean_a = fade_edges(clean_a, SAMPLE_RATE)
@@ -624,13 +644,13 @@ def generate_custom_ch05(
             (
                 "ref_baseline.wav",
                 clean_a,
-                "Baseline clean Speaker A syllabic formant speech simulation (f0~122 Hz).",
+                "Baseline clean real Speaker A English male speech (en_male_clean.wav).",
                 {},
             ),
             (
                 f"custom_snr_{snr_tag}db.wav",
                 noisy_sig,
-                f"Speaker A speech with calibrated speech-band noise at {custom_snr_db:.1f} dB target whole-clip SNR.",
+                f"Speaker A real speech with real cafe babble at {custom_snr_db:.1f} dB target whole-clip SNR.",
                 {"target_snr_db": float(custom_snr_db), "measured_snr_db": round(measured_snr, 4)},
             ),
         ):
@@ -656,21 +676,23 @@ def generate_custom_ch05(
             })
 
     if custom_sir_db is not None:
-        mix_a = _synthesize_speaker_utterance(
+        mix_a = _place_real_speech_in_windows(
+            "en_male_clean.wav",
             N_SAMPLES,
             SAMPLE_RATE,
-            f0_base=122.0,
-            formant_scale=0.95,
-            syllables=[(0.08, 0.56, v_a), (0.62, 1.10, v_o), (1.14, 1.62, v_e)],
-            seed_offset=5,
+            ((80, 560), (620, 1100), (1140, 1620)),
+            offset_s=0.20,
+            window_fade_ms=12.0,
+            peak_target=0.75,
         )
-        mix_b = _synthesize_speaker_utterance(
+        mix_b = _place_real_speech_in_windows(
+            "en_female_clean.wav",
             N_SAMPLES,
             SAMPLE_RATE,
-            f0_base=232.0,
-            formant_scale=1.24,
-            syllables=[(0.92, 1.40, v_i), (1.44, 1.92, v_e), (1.98, 2.46, v_a)],
-            seed_offset=6,
+            ((920, 1400), (1440, 1920), (1980, 2460)),
+            offset_s=0.25,
+            window_fade_ms=12.0,
+            peak_target=0.75,
         )
         # Scale Speaker B so whole-clip Speaker-A-to-Speaker-B power ratio equals custom_sir_db
         p_a = float(np.mean(mix_a ** 2)) + 1e-12
@@ -735,9 +757,9 @@ def generate_custom_ch05(
         "mode": "custom_parameterized",
         "seed": SEED,
         "sample_rate": SAMPLE_RATE,
-        "license": "MIT (original deterministic mathematical synthesis; zero third-party recordings)",
+        "license": "MIT code + Public Domain Mark 1.0 real speech & cafe ambience masters",
         "generator": "codes/chapters/ch05/examples/generate_ch05_audio.py",
-        "generator_inputs": input_digests(INPUTS),
+        "generator_inputs": merge_generator_inputs(input_digests(INPUTS), REAL_AUDIO_SOURCES),
         "custom_parameters": custom_params,
         "shared_group_gains": shared_gains,
         "files": files_written,

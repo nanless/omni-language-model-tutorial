@@ -37,9 +37,15 @@ from codes.chapters.ch00.io_contracts import (
     validate_parent_chain,
     write_json_report,
 )
+from codes.chapters.ch00.real_audio_loader import (
+    apply_edge_fade,
+    load_real_audio,
+    merge_generator_inputs,
+)
 from codes.chapters.ch02.core.stft_mel import griffin_lim, mel_inversion_probe
 
 INPUTS = generator_inputs(__file__)
+REAL_AUDIO_SOURCES = ("zh_female_clean.wav",)
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 SAMPLE_RATE = 16000
 N_FFT = 400
@@ -50,74 +56,27 @@ SEED = 2026
 SHARED_EXPORT_GAIN = 0.60
 
 WAV_SPECS: list[tuple[str, str]] = [
-    ("ch02_vowel_clean.wav", "16 kHz 四元音与短爆发音基准波形（Clean Anchor）"),
-    ("ch02_stft_cola_recon.wav", "Hann 窗 STFT 到 iSTFT 的 COLA 精确重建"),
-    ("ch02_mel_40bin_inv.wav", "40 通道 HTK 梅尔谱伪逆与 Griffin-Lim 相位重建"),
-    ("ch02_mel_8bin_coarse.wav", "8 通道粗粒度梅尔谱伪逆重建（共振峰与谐波模糊反例）"),
-    ("ch02_stride_50hz.wav", "50 Hz（20 ms 步幅）时间分块平均重建"),
-    ("ch02_stride_12hz.wav", "12.5 Hz（80 ms 步幅）时间分块平均重建（瞬态抹平反例）"),
+    ("ch02_vowel_clean.wav", "16 kHz 真实中文女声干声基准（zh_female_clean.wav Clean Anchor）"),
+    ("ch02_stft_cola_recon.wav", "真实中文女声 Hann 窗 STFT 到 iSTFT 的 COLA 精确重建"),
+    ("ch02_mel_40bin_inv.wav", "真实中文女声 40 通道 HTK 梅尔谱伪逆与 Griffin-Lim 相位重建"),
+    ("ch02_mel_8bin_coarse.wav", "真实中文女声 8 通道粗粒度梅尔谱伪逆重建（共振峰与谐波模糊反例）"),
+    ("ch02_stride_50hz.wav", "真实中文女声 50 Hz（20 ms 步幅）时间分块平均重建"),
+    ("ch02_stride_12hz.wav", "真实中文女声 12.5 Hz（80 ms 步幅）时间分块平均重建（瞬态抹平反例）"),
 ]
 
 
 def synthesize_ch02_utterance(sample_rate: int = SAMPLE_RATE, n_samples: int = N_SAMPLES, seed: int = SEED) -> np.ndarray:
-    """Deterministic 4-vowel formant sequence with brief consonant-like burst transitions."""
-    t = np.arange(n_samples, dtype=np.float64) / sample_rate
-    duration_s = n_samples / sample_rate
-    # Smooth rising-falling f0 contour (125..195 Hz)
-    f0 = 150.0 + 30.0 * np.sin(2.0 * np.pi * 0.65 * t) + 12.0 * np.cos(2.0 * np.pi * 1.45 * t)
-    phase = 2.0 * np.pi * np.cumsum(f0) / sample_rate
-
-    vowels = [
-        [(730.0, 85.0), (1090.0, 105.0), (2440.0, 165.0)],   # /a/
-        [(270.0, 65.0), (2290.0, 115.0), (3010.0, 185.0)],   # /i/
-        [(300.0, 70.0), (870.0, 95.0), (2240.0, 155.0)],     # /u/
-        [(530.0, 75.0), (1840.0, 110.0), (2480.0, 175.0)],   # /e/
-    ]
-    seg_len = n_samples // 4
-    sig = np.zeros(n_samples, dtype=np.float64)
-    rng = np.random.default_rng(seed)
-
-    # Smooth formant trajectories across 4 vowel segments
-    u = np.clip(t / duration_s * (len(vowels) - 1), 0.0, len(vowels) - 1.000001)
-    seg = u.astype(int)
-    frac = u - seg
-    for h in range(1, 26):
-        freq_h = h * f0
-        env = np.zeros(n_samples, dtype=np.float64)
-        for fi in range(3):
-            f_start = np.array([vowels[s][fi][0] for s in seg])
-            f_end = np.array([vowels[s + 1][fi][0] for s in seg])
-            b_start = np.array([vowels[s][fi][1] for s in seg])
-            b_end = np.array([vowels[s + 1][fi][1] for s in seg])
-            fc = (1.0 - frac) * f_start + frac * f_end
-            bw = (1.0 - frac) * b_start + frac * b_end
-            env += 1.0 / (1.0 + ((freq_h - fc) / bw) ** 2)
-        sig += (env / (h ** 0.72)) * np.sin(h * phase)
-
-    # Fade in/out edges cleanly (25 ms) so STFT boundaries match zero smoothly
-    fade = 400
-    ramp = 0.5 - 0.5 * np.cos(np.pi * np.arange(fade, dtype=np.float64) / fade)
-    sig[:fade] *= ramp
-    sig[-fade:] *= ramp[::-1]
-
-    # Insert three crisp 25 ms plosive-like transients between vowel segments
-    noise = rng.standard_normal(n_samples)
-    # High-pass emphasize burst via first difference
-    hp_noise = np.diff(noise, prepend=noise[0])
-    sig /= np.max(np.abs(sig)) + 1e-12
-    for b_idx in (1, 2, 3):
-        center = b_idx * seg_len
-        gap_s = max(0, center - 240)
-        gap_e = min(n_samples, center + 160)
-        sig[gap_s:gap_e] *= 0.05
-        burst_s = center
-        burst_e = min(n_samples, center + 160)  # 10 ms crisp plosive release
-        b_win = np.sin(np.pi * np.arange(burst_e - burst_s) / max(burst_e - burst_s, 1))
-        sig[burst_s:burst_e] += 0.45 * b_win * (hp_noise[burst_s:burst_e] / (np.max(np.abs(hp_noise[burst_s:burst_e])) + 1e-12))
-
-    # Normalize raw anchor peak to 1.0 before shared group export gain
-    sig /= np.max(np.abs(sig)) + 1e-12
-    return sig
+    """Load real Mandarin female speech master (zh_female_clean.wav) conditioned for COLA-exact STFT demos."""
+    del seed  # deterministic real speech master
+    return load_real_audio(
+        "zh_female_clean.wav",
+        target_sr=sample_rate,
+        target_samples=n_samples,
+        offset_s=0.10,
+        do_remove_dc=True,
+        peak_normalize=0.78,
+        fade_ms=25.0,
+    )
 
 
 def _temporal_block_downsample_recon(signal: np.ndarray, block_frames: int, n_iter: int = 32, seed: int = SEED) -> np.ndarray:
@@ -141,10 +100,26 @@ def synthesize_all_tracks() -> dict[str, np.ndarray]:
     clean = synthesize_ch02_utterance()
     spec_clean = stft_1d(clean, n_fft=N_FFT, hop_length=HOP_LENGTH, win_length=N_FFT)
     cola_rec = istft_1d(spec_clean, hop_length=HOP_LENGTH, win_length=N_FFT, length=clean.size)
-    mel40 = mel_inversion_probe(clean, sample_rate=SAMPLE_RATE, n_fft=N_FFT, hop_length=HOP_LENGTH, n_mels=40, n_iter=32, seed=SEED)["wav_hat"]
-    mel8 = mel_inversion_probe(clean, sample_rate=SAMPLE_RATE, n_fft=N_FFT, hop_length=HOP_LENGTH, n_mels=8, n_iter=32, seed=SEED)["wav_hat"]
-    stride50 = _temporal_block_downsample_recon(clean, block_frames=2, n_iter=32, seed=SEED)
-    stride12 = _temporal_block_downsample_recon(clean, block_frames=8, n_iter=32, seed=SEED)
+    mel40 = apply_edge_fade(
+        mel_inversion_probe(clean, sample_rate=SAMPLE_RATE, n_fft=N_FFT, hop_length=HOP_LENGTH, n_mels=40, n_iter=32, seed=SEED)["wav_hat"],
+        SAMPLE_RATE,
+        fade_ms=15.0,
+    )
+    mel8 = apply_edge_fade(
+        mel_inversion_probe(clean, sample_rate=SAMPLE_RATE, n_fft=N_FFT, hop_length=HOP_LENGTH, n_mels=8, n_iter=32, seed=SEED)["wav_hat"],
+        SAMPLE_RATE,
+        fade_ms=15.0,
+    )
+    stride50 = apply_edge_fade(
+        _temporal_block_downsample_recon(clean, block_frames=2, n_iter=32, seed=SEED),
+        SAMPLE_RATE,
+        fade_ms=15.0,
+    )
+    stride12 = apply_edge_fade(
+        _temporal_block_downsample_recon(clean, block_frames=8, n_iter=32, seed=SEED),
+        SAMPLE_RATE,
+        fade_ms=15.0,
+    )
     return {
         "ch02_vowel_clean.wav": clean,
         "ch02_stft_cola_recon.wav": cola_rec,
@@ -192,7 +167,7 @@ def build_expected_assets() -> tuple[dict[str, bytes], dict]:
             "description": desc,
         })
     manifest = {
-        "generator_inputs": input_digests(INPUTS),
+        "generator_inputs": merge_generator_inputs(input_digests(INPUTS), REAL_AUDIO_SOURCES),
         "schema_version": "1.0",
         "chapter": "ch02",
         "sample_rate": SAMPLE_RATE,
@@ -237,47 +212,47 @@ def format_listening_guide(lang: str = "zh") -> str:
     if lang == "en":
         return "\n".join(
             [
-                "=== Chapter 2 Blind-Listening Guide (Shared Export Gain = 0.60, 16 kHz, 2.015 s) ===",
+                "=== Chapter 2 Blind-Listening Guide (Shared Export Gain = 0.60, 16 kHz, 2.015 s, Real Mandarin Speech) ===",
                 "",
                 "[Group 1: STFT -> iSTFT Hann COLA Perfect Reconstruction]",
-                "  Files: ch02_vowel_clean.wav (-14.54 dBFS) -> ch02_stft_cola_recon.wav (-14.54 dBFS)",
-                "  1. Play ch02_vowel_clean.wav first, then ch02_stft_cola_recon.wav across all four vowels (/a/-/i/-/u/-/e/) and the three crisp 10 ms plosive bursts at t = 0.50 s, 1.01 s, and 1.51 s.",
-                "  2. You should hear zero audible difference: periodic Hann STFT + WOLA iSTFT achieves machine-zero interior error (identical PCM16 SHA-256) whenever phase is retained.",
+                "  Files: ch02_vowel_clean.wav -> ch02_stft_cola_recon.wav",
+                "  1. Play ch02_vowel_clean.wav (real Mandarin female speech master zh_female_clean.wav) first, then ch02_stft_cola_recon.wav across all syllables and consonant onsets.",
+                "  2. You should hear zero audible difference: periodic Hann STFT + WOLA iSTFT achieves machine-zero interior error whenever phase is retained.",
                 "  3. Any degradation in the remaining files therefore comes purely from discarding phase, coarsening Mel frequency bins, or averaging across time frames--never from STFT itself.",
                 "",
                 "[Group 2: Mel Frequency Resolution (40-Bin vs. 8-Bin Coarse Inversion)]",
-                "  Files: ch02_mel_40bin_inv.wav (-14.40 dBFS) -> ch02_mel_8bin_coarse.wav (-14.15 dBFS)",
-                "  1. Compare ch02_mel_40bin_inv.wav against ch02_vowel_clean.wav, then switch to ch02_mel_8bin_coarse.wav during the vowel glides (0.00-0.50 s and 1.02-1.50 s).",
-                "  2. With 40 Mel bins + Griffin-Lim, formant vowels stay intelligible with only mild phase-reconstruction buzz; with 8 bins, distinct formant peaks blur together into a hollow, washed-out metallic drone.",
+                "  Files: ch02_mel_40bin_inv.wav -> ch02_mel_8bin_coarse.wav",
+                "  1. Compare ch02_mel_40bin_inv.wav against ch02_vowel_clean.wav, then switch to ch02_mel_8bin_coarse.wav.",
+                "  2. With 40 Mel bins + Griffin-Lim, the spoken Mandarin words remain intelligible with mild phase-reconstruction buzz; with 8 bins, vocal formants collapse into a hollow, washed-out metallic drone.",
                 "  3. Collapsing 201 linear STFT bins down to too few Mel bands destroys upper harmonic and formant separability irreversibly (matching the LSD jump in E02-04).",
                 "",
                 "[Group 3: Temporal Downsampling Rate (50 Hz vs. 12.5 Hz Naive Frame Averaging)]",
-                "  Files: ch02_stride_50hz.wav (-14.67 dBFS) -> ch02_stride_12hz.wav (-14.96 dBFS)",
-                "  1. Play ch02_stride_50hz.wav (20 ms blocks) then ch02_stride_12hz.wav (80 ms blocks), locking your attention tightly onto the three plosive bursts at t = 0.50 s, 1.01 s, and 1.51 s.",
-                "  2. At 50 Hz the consonant bursts remain snappy and separated by clean micro-silences, whereas naive 12.5 Hz (80 ms) averaging smears the 10 ms bursts into soft muffled thuds with pre/post-echo.",
+                "  Files: ch02_stride_50hz.wav -> ch02_stride_12hz.wav",
+                "  1. Play ch02_stride_50hz.wav (20 ms blocks) then ch02_stride_12hz.wav (80 ms blocks), listening closely to consonant attacks and syllable boundaries.",
+                "  2. At 50 Hz syllable transitions remain crisp and intelligible, whereas naive 12.5 Hz (80 ms) averaging smears consonant transients with muffled pre/post-echo.",
                 "  3. Reaching 12.5 Hz without smearing speech transients requires learned strided Conv/AuT/codec encoders rather than naive magnitude pooling (matching E02-07 & E02-08).",
             ]
         )
     return "\n".join(
         [
-            "=== 第 2 章盲听导览指南（组内共享导出增益 = 0.60，16 kHz，2.015 s） ===",
+            "=== 第 2 章盲听导览指南（组内共享导出增益 = 0.60，16 kHz，2.015 s，真实中文女声母源） ===",
             "",
             "【第 1 组：STFT -> iSTFT Hann 窗 COLA 精确重建】",
-            "  文件：ch02_vowel_clean.wav (-14.54 dBFS) -> ch02_stft_cola_recon.wav (-14.54 dBFS)",
-            "  1. 先听 ch02_vowel_clean.wav，再切换至 ch02_stft_cola_recon.wav，完整留意四个元音（/a/-/i/-/u/-/e/）以及 t = 0.50 s、1.01 s、1.51 s 处的三次 10 ms 清脆爆破音。",
-            "  2. 两者听感完全一致：在保留相位的前提下，周期 Hann 窗 STFT 与 WOLA iSTFT 达到机器零级内部重建误差（PCM16 SHA-256 完全相同）。",
+            "  文件：ch02_vowel_clean.wav -> ch02_stft_cola_recon.wav",
+            "  1. 先听 ch02_vowel_clean.wav（真实中文女声 zh_female_clean.wav），再切换至 ch02_stft_cola_recon.wav，留意每个音节的声母起音与韵母过渡。",
+            "  2. 两者听感完全一致：在保留相位的前提下，周期 Hann 窗 STFT 与 WOLA iSTFT 达到机器零级内部重建误差。",
             "  3. 因此其余音频中的任何劣化，都纯粹源于丢弃相位、压缩梅尔频带或跨帧平均，而非 STFT 变换本身。",
             "",
             "【第 2 组：梅尔频率分辨率（40 通道 vs. 8 通道粗粒度伪逆重建）】",
-            "  文件：ch02_mel_40bin_inv.wav (-14.40 dBFS) -> ch02_mel_8bin_coarse.wav (-14.15 dBFS)",
-            "  1. 将 ch02_mel_40bin_inv.wav 与 ch02_vowel_clean.wav 对比，再于元音过渡段（0.00-0.50 s 与 1.02-1.50 s）切到 ch02_mel_8bin_coarse.wav。",
-            "  2. 40 通道梅尔谱配合 Griffin-Lim 仍能保留清晰可辨的共振峰与轻微相位嗡声；压缩到 8 通道后，共振峰峰值彼此模糊，变成空洞发虚的金属嗡鸣。",
+            "  文件：ch02_mel_40bin_inv.wav -> ch02_mel_8bin_coarse.wav",
+            "  1. 将 ch02_mel_40bin_inv.wav 与 ch02_vowel_clean.wav 对比，再切到 ch02_mel_8bin_coarse.wav。",
+            "  2. 40 通道梅尔谱配合 Griffin-Lim 仍能听清自然中文语句与共振峰轮廓，仅带轻微相位重建嗡声；压缩到 8 通道后，语音共振峰彼此糊成空洞发虚的金属嗡鸣。",
             "  3. 将 201 个线性 STFT 频点压到过少的梅尔带会不可逆地抹掉高频谐波与共振峰可分性（对应 E02-04 的 LSD 跳变）。",
             "",
             "【第 3 组：时间下采样率（50 Hz vs. 12.5 Hz 朴素帧平均）】",
-            "  文件：ch02_stride_50hz.wav (-14.67 dBFS) -> ch02_stride_12hz.wav (-14.96 dBFS)",
-            "  1. 依次播放 ch02_stride_50hz.wav（20 ms 分块）与 ch02_stride_12hz.wav（80 ms 分块），把注意力牢牢锁定在 t = 0.50 s、1.01 s、1.51 s 的三次爆破瞬态。",
-            "  2. 50 Hz 下辅音爆破依然干脆利落且由干净的短静音隔开；而朴素 12.5 Hz（80 ms）平均会把 10 ms 爆发拖糊成带有前后回声的闷响。",
+            "  文件：ch02_stride_50hz.wav -> ch02_stride_12hz.wav",
+            "  1. 依次播放 ch02_stride_50hz.wav（20 ms 分块）与 ch02_stride_12hz.wav（80 ms 分块），把注意力放在辅音爆发与音节切分处。",
+            "  2. 50 Hz 下字音过渡依然清晰可辨；而朴素 12.5 Hz（80 ms）平均会把短促辅音拖糊成带有前后回声的闷响。",
             "  3. 若想在不糊掉瞬态的前提下压到 12.5 Hz，必须使用可学习的步幅卷积 / AuT / 编解码器而非朴素幅度池化（对应 E02-07 与 E02-08）。",
         ]
     )

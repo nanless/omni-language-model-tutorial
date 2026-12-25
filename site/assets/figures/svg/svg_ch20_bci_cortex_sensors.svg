@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 724" width="1140" height="724" role="img" aria-label="人脑言语运动皮层分区、五类神经传感器阶梯与 2025 脑机语音双突破（Ch20 §20.2）">
+  <title>人脑言语运动皮层分区、五类神经传感器阶梯与 2025 脑机语音双突破（Ch20 §20.2）</title>
+  <desc>左栏标注左半球言语核心皮层（6v / 4 / 55b）及五类传感器的空间分辨率与侵入性阶梯；右栏对照 2025 瞬时语音语调合成与无声内心言语隐私门控突破</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="722.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2"/>
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif">人脑言语运动皮层分区、五类神经传感器阶梯与 2025 脑机语音双突破（Ch20 §20.2）</text>
+  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">左栏标注左半球言语核心皮层（6v / 4 / 55b）及五类传感器的空间分辨率与侵入性阶梯；右栏对照 2025 瞬时语音语调合成与无声内心言语隐私门控突破</text>
+  <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="22" y="80" width="576" height="560" fill="#FFFFFF" rx="7" stroke="#BEB5E0" stroke-width="1.35"/>
+  <rect x="23" y="81" width="574" height="30" fill="#5B4B9A" rx="6"/>
+  <rect x="23" y="104" width="574" height="7" fill="#5B4B9A"/>
+  <text x="310" y="96" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">(a) 左大脑半球言语运动皮层分区（6v / 4 / 55b）与五类传感器阶梯</text>
+  <rect x="34" y="120" width="552" height="228" fill="#FAF8F3" rx="6" stroke="#DBD5C7" stroke-width="1"/>
+  <text x="46" y="135" font-size="9.4" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">人脑左半球外侧观（前额叶在左、枕叶在右）：三大言语运动皮层靶区</text>
+  <path d="M 90 260 C 86 204, 140 160, 220 160 C 296 160, 344 202, 340 256 C 336 290, 304 310, 264 306 C 248 318, 196 322, 164 304 C 138 302, 94 290, 90 260 Z" fill="#F3EFE6" stroke="#B8B09E" stroke-width="1.6"/>
+  <path d="M 228 162 C 220 204, 208 236, 198 262" fill="none" stroke="#4E5A67" stroke-width="1.6" stroke-dasharray="4,2"/>
+  <path d="M 148 270 C 190 268, 236 258, 274 242" fill="none" stroke="#4E5A67" stroke-width="1.5"/>
+  <ellipse cx="206" cy="222" rx="12" ry="34" transform="rotate(14 206 222)" fill="#E6F4F5" stroke="#0F6A73" stroke-width="1.8"/>
+  <text x="206" y="222" font-size="11" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">4</text>
+  <circle cx="174" cy="240" r="17" fill="#FCECEB" stroke="#B42318" stroke-width="1.8"/>
+  <text x="174" y="240" font-size="10.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">6v</text>
+  <circle cx="180" cy="198" r="15" fill="#FDF3E2" stroke="#B45309" stroke-width="1.8"/>
+  <text x="180" y="198" font-size="9.6" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">55b</text>
+  <text x="126" y="234" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">额叶</text>
+  <text x="284" y="210" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">顶叶</text>
+  <text x="236" y="290" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">颞叶</text>
+  <text x="308" y="264" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">枕叶</text>
+  <rect x="366" y="156" width="208" height="52" fill="#FFF6F5" rx="5" stroke="#E9A9A4" stroke-width="1.1"/>
+  <text x="376" y="172" font-size="9.4" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">6v 腹侧运动前区</text>
+  <text x="376" y="192" font-size="8.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">音素与构音口型核心编码</text>
+  <rect x="366" y="216" width="208" height="52" fill="#F2F9FA" rx="5" stroke="#8BC5CB" stroke-width="1.1"/>
+  <text x="376" y="232" font-size="9.4" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">4 初级运动皮层</text>
+  <text x="376" y="252" font-size="8.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">中央前回唇舌下颌直接驱动</text>
+  <rect x="366" y="276" width="208" height="52" fill="#FFF9F0" rx="5" stroke="#E8C38A" stroke-width="1.1"/>
+  <text x="376" y="292" font-size="9.4" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">55b 喉部控制区</text>
+  <text x="376" y="312" font-size="8.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">声带发声、基频与语调调制</text>
+  <rect x="34" y="360" width="552" height="270" fill="#FAF8F3" rx="6" stroke="#DBD5C7" stroke-width="1"/>
+  <text x="46" y="376" font-size="9.4" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">五类脑电/神经传感器：空间分辨率与手术侵入性阶梯（由上至下侵入性与信噪比逐级跃升）</text>
+  <text x="50" y="396" font-size="8.6" fill="#4E5A67" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">传感器类型</text>
+  <text x="184" y="396" font-size="8.6" fill="#4E5A67" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">侵入层级</text>
+  <text x="280" y="396" font-size="8.6" fill="#4E5A67" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">空间分辨率相对精度条</text>
+  <text x="486" y="396" font-size="8.6" fill="#4E5A67" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">物理尺度</text>
+  <rect x="44" y="408" width="532" height="34" fill="#FFFFFF" rx="5" stroke="#C5BEB0" stroke-width="1"/>
+  <text x="52" y="425" font-size="9.2" fill="#26313E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">EEG 头皮脑电</text>
+  <rect x="180" y="415" width="88" height="20" fill="#EFECE5" rx="4"/>
+  <text x="224" y="425" font-size="8.2" fill="#26313E" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">无创·头皮</text>
+  <rect x="278" y="417" width="194" height="16" fill="#FAF8F3" rx="3" stroke="#DBD5C7" stroke-width="0.8"/>
+  <rect x="278" y="417" width="27.16" height="16" fill="#475569" rx="3" fill-opacity="0.84"/>
+  <text x="486" y="425" font-size="8.8" fill="#333E4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">~10–30 mm</text>
+  <rect x="44" y="450" width="532" height="34" fill="#FFFFFF" rx="5" stroke="#8BC5CB" stroke-width="1"/>
+  <text x="52" y="467" font-size="9.2" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">MEG 脑磁图</text>
+  <rect x="180" y="457" width="88" height="20" fill="#E6F4F5" rx="4"/>
+  <text x="224" y="467" font-size="8.2" fill="#0A4C53" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">无创·磁屏蔽</text>
+  <rect x="278" y="459" width="194" height="16" fill="#FAF8F3" rx="3" stroke="#DBD5C7" stroke-width="0.8"/>
+  <rect x="278" y="459" width="58.2" height="16" fill="#0F6A73" rx="3" fill-opacity="0.84"/>
+  <text x="486" y="467" font-size="8.8" fill="#333E4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">~5–10 mm</text>
+  <rect x="44" y="492" width="532" height="34" fill="#FFFFFF" rx="5" stroke="#BEB5E0" stroke-width="1"/>
+  <text x="52" y="509" font-size="9.2" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">fMRI 功能磁共振</text>
+  <rect x="180" y="499" width="88" height="20" fill="#F0EEF9" rx="4"/>
+  <text x="224" y="509" font-size="8.2" fill="#3E326E" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">无创·血氧滞后</text>
+  <rect x="278" y="501" width="194" height="16" fill="#FAF8F3" rx="3" stroke="#DBD5C7" stroke-width="0.8"/>
+  <rect x="278" y="501" width="97" height="16" fill="#5B4B9A" rx="3" fill-opacity="0.84"/>
+  <text x="486" y="509" font-size="8.8" fill="#333E4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">~1–3 mm</text>
+  <rect x="44" y="534" width="532" height="34" fill="#FFFFFF" rx="5" stroke="#E8C38A" stroke-width="1"/>
+  <text x="52" y="551" font-size="9.2" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">ECoG 硬膜下网格</text>
+  <rect x="180" y="541" width="88" height="20" fill="#FDF3E2" rx="4"/>
+  <text x="224" y="551" font-size="8.2" fill="#803905" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">半侵入·皮层表</text>
+  <rect x="278" y="543" width="194" height="16" fill="#FAF8F3" rx="3" stroke="#DBD5C7" stroke-width="0.8"/>
+  <rect x="278" y="543" width="139.68" height="16" fill="#B45309" rx="3" fill-opacity="0.84"/>
+  <text x="486" y="551" font-size="8.8" fill="#333E4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">~1–3 mm</text>
+  <rect x="44" y="576" width="532" height="34" fill="#FFFFFF" rx="5" stroke="#E9A9A4" stroke-width="1"/>
+  <text x="52" y="593" font-size="9.2" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">犹他微电极阵列</text>
+  <rect x="180" y="583" width="88" height="20" fill="#FCECEB" rx="4"/>
+  <text x="224" y="593" font-size="8.2" fill="#821810" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">侵入·皮层内</text>
+  <rect x="278" y="585" width="194" height="16" fill="#FAF8F3" rx="3" stroke="#DBD5C7" stroke-width="0.8"/>
+  <rect x="278" y="585" width="186.24" height="16" fill="#B42318" rx="3" fill-opacity="0.84"/>
+  <text x="486" y="593" font-size="8.8" fill="#333E4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">~0.05–0.4 mm</text>
+  <rect x="616" y="80" width="502" height="560" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35"/>
+  <rect x="617" y="81" width="500" height="30" fill="#0F6A73" rx="6"/>
+  <rect x="617" y="104" width="500" height="7" fill="#0F6A73"/>
+  <text x="867" y="96" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">(b) 2025 侵入式脑机语音两大里程碑对照</text>
+  <rect x="628" y="120" width="478" height="216" fill="#F2F9FA" rx="7" stroke="#8BC5CB" stroke-width="1.3"/>
+  <rect x="629" y="121" width="476" height="28" fill="#E6F4F5" rx="6"/>
+  <line x1="629" y1="149" x2="1105" y2="149" stroke="#8BC5CB" stroke-width="1"/>
+  <text x="640" y="135" font-size="10" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">① Wairagkar 等（2025, Nature）：10 ms 帧移微电极瞬时语音 + 语调合成</text>
+  <rect x="640" y="162" width="132" height="48" fill="#FFFFFF" rx="5" stroke="#5B4B9A" stroke-width="1.2"/>
+  <text x="706" y="178" font-size="9.2" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">256 通道微电极</text>
+  <text x="706" y="196" font-size="8.4" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">6v / 4 / 55b 皮层</text>
+  <line x1="774" y1="186" x2="798" y2="186" stroke="#333E4A" stroke-width="1.4" marker-end="url(#arrow-ink)"/>
+  <rect x="801" y="162" width="132" height="48" fill="#FFFFFF" rx="5" stroke="#0F6A73" stroke-width="1.2"/>
+  <text x="867" y="178" font-size="9.2" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">10 ms 因果解码</text>
+  <text x="867" y="196" font-size="8.4" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">直出声学特征帧</text>
+  <line x1="935" y1="186" x2="959" y2="186" stroke="#333E4A" stroke-width="1.4" marker-end="url(#arrow-ink)"/>
+  <rect x="962" y="162" width="132" height="48" fill="#FFFFFF" rx="5" stroke="#1F6F4A" stroke-width="1.2"/>
+  <text x="1028" y="178" font-size="9.2" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">瞬时发声合成</text>
+  <text x="1028" y="196" font-size="8.4" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">保留语调与哼唱</text>
+  <text x="640" y="228.6" font-size="9.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="640" dy="0">• 摒弃“先译词再整句 TTS”的数秒滞后，每 10 ms 增量直驱神经声码器。</tspan></text>
+  <text x="640" y="245.8" font-size="9.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="640" dy="0">• 同步实时解码基频起伏、重音强调、疑问升调以及非词哼唱与叹息。</tspan></text>
+  <text x="640" y="263" font-size="9.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="640" dy="0">• 让重度失语患者首次接近自然对话节奏，实现边想边说的实时听觉反馈。</tspan></text>
+  <rect x="628" y="350" width="478" height="216" fill="#F8F7FC" rx="7" stroke="#BEB5E0" stroke-width="1.3"/>
+  <rect x="629" y="351" width="476" height="28" fill="#F0EEF9" rx="6"/>
+  <line x1="629" y1="379" x2="1105" y2="379" stroke="#BEB5E0" stroke-width="1"/>
+  <text x="640" y="365" font-size="10" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">② Kunz 等（2025, Cell）：无声内心言语解码 + 密码词隐私门控</text>
+  <rect x="640" y="392" width="132" height="48" fill="#FFFFFF" rx="5" stroke="#5B4B9A" stroke-width="1.2"/>
+  <text x="706" y="408" font-size="9.2" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">无声内心默想</text>
+  <text x="706" y="426" font-size="8.4" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">运动皮层低维表征</text>
+  <line x1="774" y1="416" x2="798" y2="416" stroke="#333E4A" stroke-width="1.4" marker-end="url(#arrow-ink)"/>
+  <rect x="801" y="392" width="132" height="48" fill="#FFFFFF" rx="5" stroke="#B45309" stroke-width="1.2" stroke-dasharray="4,2"/>
+  <text x="867" y="408" font-size="9.2" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">密码词隐私门控</text>
+  <text x="867" y="426" font-size="8.4" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">默念口令才解锁</text>
+  <line x1="935" y1="416" x2="959" y2="416" stroke="#333E4A" stroke-width="1.4" marker-end="url(#arrow-ink)"/>
+  <rect x="962" y="392" width="132" height="48" fill="#FFFFFF" rx="5" stroke="#1F6F4A" stroke-width="1.2"/>
+  <text x="1028" y="408" font-size="9.2" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">受控开放词解码</text>
+  <text x="1028" y="426" font-size="8.4" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">阻断私密想法泄露</text>
+  <text x="640" y="458.6" font-size="9.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="640" dy="0">• 证明纯无声内心言语（Inner Speech）与尝试发声共享可分神经子空间。</tspan></text>
+  <text x="640" y="475.8" font-size="9.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="640" dy="0">• 创新引入“神经密码词开关”：未默念特定解锁短语时，解码输出保持静默。</tspan></text>
+  <text x="640" y="493" font-size="9.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="640" dy="0">• 解决脑机接口核心伦理关切——确保只有用户主动授权的意图才会被译出。</tspan></text>
+  <rect x="628" y="578" width="478" height="52" fill="#FAF8F3" rx="6" stroke="#B8B09E" stroke-width="1"/>
+  <text x="640" y="596" font-size="9.6" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">双轴互补演进：表达实时性 × 神经隐私可控性</text>
+  <text x="640" y="616" font-size="8.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Wairagkar 解决“说得像真人且零句级延迟”；Kunz 解决“不用发声且守住内心隐私红线”。</text>
+  <rect x="22" y="654" width="1096" height="49" fill="#FFFFFF" rx="6" stroke="#BEB5E0" stroke-width="1.2"/>
+  <rect x="22" y="654" width="4.5" height="49" fill="#5B4B9A" rx="2"/>
+  <text x="37" y="670.55" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">临床与伦理边界：皮层内微电极以单神经元分辨率实现了 10 ms 帧级自然语调语音合成与无声内心言语解码，但须直面手术侵入性、跨日微电极漂移校准及内心隐私泄露</tspan><tspan x="37" dy="15.9">风险——神经密码词门控为临床可控交互树立了关键安全范式。</tspan></text>
+</svg>

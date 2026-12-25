@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c473f40bcf34">
+<meta name="tutorial-source-digest" content="d4c6a3290a37">
 <title>手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
 <meta name="omni-repo-root" content="../../">
@@ -113,7 +113,7 @@ window.MathJax = {
 <li><a href="03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
 <li><a href="05_exercises_audio_and_labs.html" class="active">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
-<li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</a></li>
+<li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
@@ -128,7 +128,7 @@ window.MathJax = {
   </aside>
   <script>(function(){if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}})();</script>
   <div class="page-col">
-  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="../index.html"><span>首页</span></a><details class="topnav-dropdown is-active" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="实战手册菜单"><span>实战手册</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">源码与 GPU 复现研究手册总索引</span></a><a class="topnav-menu-item" role="menuitem" href="01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</span></a><a class="topnav-menu-item" role="menuitem" href="02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</span></a><a class="topnav-menu-item" role="menuitem" href="03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span></a><a class="topnav-menu-item" role="menuitem" href="04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span></a><a class="topnav-menu-item" role="menuitem" href="05_exercises_audio_and_labs.html" aria-current="page"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</span></a><a class="topnav-menu-item" role="menuitem" href="06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</span></a><a class="topnav-menu-item" role="menuitem" href="07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="交互实验室菜单"><span>实验室</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab01_mel_rvq_codec.html"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel 谱与 RVQ 比特率失真实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">多流延迟模式与 3D TMRoPE 时空同步实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab03_flow_matching_ode.html"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM 流匹配、CFG 与少步蒸馏实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab04_duplex_latency_bargein.html"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">全双工打断、回馈词与 V2V 延迟瀑布实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab06_quantization_vram_spatial.html"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">异构量化、显存预算与 FOA 空间坍缩实验室</span></a></div></details><a class="topnav-link" href="../ecosystem.html"><span>生态图谱</span></a><a class="topnav-link" href="../glossary.html"><span>术语词典</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><span>全文搜索</span> <kbd>/</kbd></button><a class="topnav-lang" href="../../site_en/research/05_exercises_audio_and_labs.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><button type="button" class="topnav-toggle-btn" data-toggle-beginner aria-pressed="false" aria-label="切换新手精简 / 完整推导模式">新手模式</button></div></nav></header>
+  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="../index.html"><span>首页</span></a><details class="topnav-dropdown is-active" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="实战手册菜单"><span>实战手册</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">源码与 GPU 复现研究手册总索引</span></a><a class="topnav-menu-item" role="menuitem" href="01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</span></a><a class="topnav-menu-item" role="menuitem" href="02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</span></a><a class="topnav-menu-item" role="menuitem" href="03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span></a><a class="topnav-menu-item" role="menuitem" href="04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span></a><a class="topnav-menu-item" role="menuitem" href="05_exercises_audio_and_labs.html" aria-current="page"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</span></a><a class="topnav-menu-item" role="menuitem" href="06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</span></a><a class="topnav-menu-item" role="menuitem" href="07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="交互实验室菜单"><span>实验室</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab01_mel_rvq_codec.html"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel 谱与 RVQ 比特率失真实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">多流延迟模式与 3D TMRoPE 时空同步实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab03_flow_matching_ode.html"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM 流匹配、CFG 与少步蒸馏实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab04_duplex_latency_bargein.html"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">全双工打断、回馈词与 V2V 延迟瀑布实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab06_quantization_vram_spatial.html"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">异构量化、显存预算与 FOA 空间坍缩实验室</span></a></div></details><a class="topnav-link" href="../ecosystem.html"><span>生态图谱</span></a><a class="topnav-link" href="../glossary.html"><span>术语词典</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><span>全文搜索</span> <kbd>/</kbd></button><a class="topnav-lang" href="../../site_en/research/05_exercises_audio_and_labs.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><button type="button" class="topnav-toggle-btn" data-toggle-beginner aria-pressed="false" aria-label="切换新手精简 / 完整推导模式">新手模式</button></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
     <nav class="breadcrumb" aria-label="当前位置">
       <span><a href="../index.html">首页</a> / 源码手册 / 手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</span>
@@ -141,7 +141,7 @@ window.MathJax = {
     <div class="content">
       <h1>手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南（HB-05）</h1>
 <blockquote>
-<p><strong>手册定位</strong>。从 338 道正文练习找到 23 套命令入口和 36 个 NumPy 计算核。112 段合成音频、另列的 9 段录音摘录和 6 个浏览器实验室分别承担不同验证任务。</p>
+<p><strong>手册定位（信息截止日期：2026-12-25）</strong>。从 338 道正文练习找到 23 套命令入口和 36 个 NumPy 计算核。全书 18 套章节音频生成器基于 18 段真实音频母源确定性加工出 112 段对照 WAV（另列 9 段 LibriVox 独立对照切片），与 6 个浏览器实验室分别承担听觉与数值验证任务。</p>
 <p><strong>证据徽章</strong>：本页按 <a href="index.html"><code>README.md</code></a> 约定标注 <strong><code>[A-一手源码核验]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；全部路径、练习编号、CLI 参数与音频清单均直接核验自本仓库当前代码树。</p>
 </blockquote>
 <hr />
@@ -507,8 +507,8 @@ omni-lab audio ch09 --guide --lang zh           # 第 9 章全双工音频导览
 </tbody>
 </table></div>
 <hr />
-<h2 id="sec-3">3. 全书 18 套确定性合成音频（112 段 WAV）与 <code>--guide</code> 盲听导览（<code>[A-一手源码核验]</code>）</h2>
-<p>18 套清单共列出 112 段合成 WAV。正文第 1 章与第 15 章未设独立合成套件。请以较低且固定的播放音量做对比，无法试听时参照信号说明。</p>
+<h2 id="sec-3">3. 全书 18 套真实母源确定性对照音频（112 段 WAV）与 <code>--guide</code> 盲听导览（<code>[A-一手源码核验]</code>）</h2>
+<p>18 套清单共列出 112 段受控对照 WAV（正文第 1 章与第 15 章未设独立套件）。生成器统一采用<strong>真实母源 + 确定性 DSP 机制变换</strong>架构：以 <code>assets/audio/real_voice/downloaded/</code> 下 18 段真实录音与 CWRU 轴承振动信号为输入基底（仅第 0 章 400–3600 Hz Nyquist 混叠扫频保留纯物理测试信号），经可复现的量化、重采样、多流错位、噪声混音、丢包或声场渲染输出受控 A/B 对照。请以较低且固定的播放音量做对比，无法试听时参照信号说明。</p>
 <p>下表列出全部 <strong>18 套 / 112 段 WAV</strong> 的<strong>现行正文归属</strong>、底层兼容目录、脚本路径与核心听觉对照；全部 <strong>18/18</strong> 套生成器均同时支持零写入 <strong><code>--check</code></strong> 只读校验与 <strong><code>--guide</code></strong> 三步盲听导览卡片（亦可通过 <code>omni-lab audio &lt;现行章ID&gt; --guide</code> 自动路由）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（现行正文归属（兼容音频目录） / 音频数量）"><table>
 <thead>
@@ -524,109 +524,109 @@ omni-lab audio ch09 --guide --lang zh           # 第 9 章全双工音频导览
 <td style="text-align: left;"><strong>第 0 章</strong>（<code>ch00/audio/</code>）</td>
 <td style="text-align: center;"><strong>4</strong></td>
 <td style="text-align: left;"><code>ch00/examples/generate_ch00_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">16 kHz 干净扫频 vs 4 kHz 混叠折返；16-bit vs 4-bit 均匀 PCM 量化噪声</td>
+<td style="text-align: left;">16 kHz 干净物理扫频 vs 4 kHz 混叠折返；真实中文女声（<code>zh_female_clean.wav</code>）16-bit vs 4-bit 均匀 PCM 量化噪声</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>第 2 章</strong>（<code>ch02/audio/</code>）</td>
 <td style="text-align: center;"><strong>6</strong></td>
 <td style="text-align: left;"><code>ch02/examples/generate_ch02_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">干净元音、STFT COLA 完美重建、40-bin vs 8-bin Mel 逆重建、50 Hz vs 12.5 Hz 步幅压缩</td>
+<td style="text-align: left;">真实中文女声干声基准（<code>zh_female_clean.wav</code>）、STFT COLA 精确重建、40-bin vs 8-bin Mel 逆重建、50 Hz vs 12.5 Hz 步幅压缩</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>第 3 章</strong>（<code>ch03/audio/</code>）</td>
 <td style="text-align: center;"><strong>8</strong></td>
 <td style="text-align: left;"><code>ch03/examples/generate_ch03_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">参考音 vs RVQ <code>Q=1/2/4</code>（索引 50～200 bps，重建另用参考相位及不同强度的相位扰动）、FSQ 3 级 vs 8 级网格、硬切块爆音 vs OLA 平滑拼接</td>
+<td style="text-align: left;">真实英文女声参考（<code>en_female_clean.wav</code>）vs RVQ <code>Q=1/2/4</code>（50～200 bps，重建结合参考相位与不同强度相位扰动）、FSQ 3 级 vs 8 级网格、硬切块爆音 vs OLA 平滑拼接</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>第 6 章</strong>（兼容目录 <code>ch04/audio/</code>）</td>
 <td style="text-align: center;"><strong>2</strong></td>
 <td style="text-align: left;"><code>ch04/examples/generate_ch04_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;"><strong>多流对齐对照</strong>：<code>ch04_multistream_aligned.wav</code>（<code>q=1</code> 与 <code>q=2..8</code> 0 ms 融合）vs <code>ch04_multistream_misaligned.wav</code>（<code>+80 ms</code> 即 1 Mimi 帧错位诱发幽灵双回声金属涂抹）</td>
+<td style="text-align: left;"><strong>真实双语者多流对齐对照</strong>（<code>zh_female_clean.wav</code> + <code>zh_male_clean.wav</code>）：<code>ch04_multistream_aligned.wav</code>（<code>q=1</code> 与 <code>q=2..8</code> 0 ms 融合）vs <code>ch04_multistream_misaligned.wav</code>（<code>+80 ms</code> 即 1 Mimi 帧错位诱发双回声金属涂抹）</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>第 4 章</strong>（兼容目录 <code>ch05/audio/</code>）</td>
 <td style="text-align: center;"><strong>6</strong></td>
 <td style="text-align: left;"><code>ch05/examples/generate_ch05_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">干净语音、全段信噪比 5 dB、静音幻觉诱发段、说话人 A/B 参考与双讲重叠混音</td>
+<td style="text-align: left;">真实男声（<code>en_male_clean.wav</code>）、叠加真实咖啡馆环境底噪（<code>env_cafe_babble_real.wav</code>）全段 5 dB SNR、静音幻觉诱发段、真实说话人 A/B 参考与双讲重叠混音</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>第 5 章</strong>（兼容目录 <code>ch06/audio/</code>）</td>
 <td style="text-align: center;"><strong>6</strong></td>
 <td style="text-align: left;"><code>ch06/examples/generate_ch06_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">中性/高兴高基频/低沉慢速韵律对照；CFG <code>w=1</code> 欠引导、<code>w=3</code> 均衡与 <code>w=8</code> 共振峰过冲失真</td>
+<td style="text-align: left;">真实英语中性（<code>en_female_clean.wav</code>）/ 快语速高表现力（<code>en_expressive_fast.wav</code>）/ 低沉慢速（<code>en_calm_slow.wav</code>）韵律对照；CFG <code>w=1</code> 欠引导、<code>w=3</code> 均衡与 <code>w=8</code> 共振峰过冲失真</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>第 7 章</strong>（<code>ch07/audio/</code>）</td>
 <td style="text-align: center;"><strong>6</strong></td>
 <td style="text-align: left;"><code>ch07/examples/generate_ch07_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">兴奋/平静/迟疑副语言情绪、警报+人声与雨声+风铃声学场景（两段混音共用导出增益，不单独调平）、事件先后时序 <code>A→B</code> vs <code>B→A</code></td>
+<td style="text-align: left;">真实高唤醒激动/低唤醒平静/停顿犹豫英语副语言人声、真实警笛+人声与真实雨声+钢琴乐段复调声学场景（两段混音共用导出增益 0.55，不单独调平）、事件先后时序 <code>A→B</code> vs <code>B→A</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>第 8 章</strong>（<code>ch08/audio/</code>）</td>
 <td style="text-align: center;"><strong>6</strong></td>
 <td style="text-align: left;"><code>ch08/examples/generate_ch08_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">和弦目标轨 + 打击乐残差轨 → 混合轨 → SAM Audio 分离目标轨；音画同步 vs 120 ms 音画失步</td>
+<td style="text-align: left;">真实巴赫钢琴和声目标轨（<code>music_harmonic_real.wav</code>）+ 真实非洲鼓打击乐残差轨（<code>music_percussion_real.wav</code>）→ 混合轨 → SAM Audio 分离目标轨；音画同步 vs 120 ms 失步</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>第 11 章</strong>（兼容目录 <code>ch09/audio/</code>）</td>
 <td style="text-align: center;"><strong>4</strong></td>
 <td style="text-align: left;"><code>ch09/examples/generate_ch09_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;"><strong>合成示例</strong>。由干净参考添加干扰，两条音高轨迹独立设定，未做递归训练。<code>ch09_wild_noisy_bgm_clipped.wav</code>（2.88 dB SNR + 60 Hz 嗡声 + 2.71% 削波）vs <code>ch09_emilia_cleaned_speech.wav</code>（干净参考）；<code>ch09_collapse_gen0_natural_prosody.wav</code>（$f_0$ 标准差为 33.57 Hz）vs <code>ch09_collapse_gen8_monotone.wav</code>（模拟平调标准差为 1.44 Hz，方差降 99.82%）</td>
+<td style="text-align: left;"><strong>真实母源退化对照</strong>（确定性 DSP 模拟，未执行多代模型重训）。<code>ch09_wild_noisy_bgm_clipped.wav</code>（真实中文女声叠真实咖啡馆底噪、钢琴与 60 Hz 嗡声并硬削波，语噪比 <code>-2.2 dB</code>、削波 <code>0.92%</code>、尾端 1.02 s 纯背景）vs <code>ch09_emilia_cleaned_speech.wav</code>（1.92 s 清洗参考）；<code>ch09_collapse_gen0_natural_prosody.wav</code>（真实英语人声，$f_0$ 标准差 44.15 Hz）vs <code>ch09_collapse_gen8_monotone.wav</code>（8 次低通、动态压缩与 STFT 涂抹，$f_0$ 标准差 0.79 Hz，方差降 99.97%）</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>第 12–13 章</strong>（兼容目录 <code>ch10/audio/</code>）</td>
 <td style="text-align: center;"><strong>4</strong></td>
 <td style="text-align: left;"><code>ch10/examples/generate_ch10_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;"><strong>合成音频对照</strong>。脚本设定基频并插入卡顿。数值取自合成器轨迹，不能用于比较训练算法。<code>ch10_wer_reward_hacking_robotic.wav</code>（3.20 s 机械平调 142 Hz + 240 ms 顿读）vs <code>ch10_prosody_kl_guarded_natural.wav</code>（2.20 s 自然韵律）；<code>ch10_grpo_collapse_high_temp_jitter.wav</code>（帧间跳变 63.31 Hz + 卡顿毛刺）vs <code>ch10_gspo_aligned_smooth_speech.wav</code>（3.50 Hz 顺滑基频）</td>
+<td style="text-align: left;"><strong>真实母源扰动对照</strong>（受控 DSP 加工，不用于直接比较训练算法）。<code>ch10_wer_reward_hacking_robotic.wav</code>（真实中文女声拉伸平调 3.20 s + 240 ms 机械顿读，$f_0$ 标准差 16.90 Hz）vs <code>ch10_prosody_kl_guarded_natural.wav</code>（2.20 s 自然韵律，$f_0$ 标准差 54.69 Hz）；<code>ch10_grpo_collapse_high_temp_jitter.wav</code>（真实英语人声叠加 40 ms 帧级抖动与两处 64 ms 卡顿重复，帧间 $f_0$ 跳变均方根 105.04 Hz）vs <code>ch10_gspo_aligned_smooth_speech.wav</code>（99.89 Hz 平滑对照）</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>第 9 章</strong>（兼容目录 <code>ch11/audio/</code>）</td>
 <td style="text-align: center;"><strong>10</strong></td>
 <td style="text-align: left;"><code>ch11/examples/generate_ch11_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">200 ms 平滑接话 vs 1200 ms 迟钝 VAD、迟疑误切 vs EOT 保持、回馈词续说 vs 误停、真打断退让、回声自打断循环 vs AEC 干净打断、440 Hz Prefill</td>
+<td style="text-align: left;">真实中英文多说话人双声道对话：200 ms 平滑接话 vs 1200 ms 迟钝 VAD、迟疑误切 vs EOT 保持、回馈词续说 vs 误停、真打断退让、回声自打断循环 vs AEC 干净打断、440 Hz Prefill</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>第 10 章</strong>（兼容目录 <code>ch12/audio/</code>）</td>
 <td style="text-align: center;"><strong>6</strong></td>
 <td style="text-align: left;"><code>ch12/examples/generate_ch12_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">16 kHz 宽带原声、5% 丢包零填充 vs 线性 PLC 补包、蓝牙 HFP CVSD 8 kHz、PSTN G.711 3.4 kHz 截断与 AEC 回声泄漏</td>
+<td style="text-align: left;">真实中文宽带 16 kHz 原声、5% 丢包零填充 vs 线性 PLC 补包、蓝牙 HFP CVSD 8 kHz、PSTN G.711 3.4 kHz 截断与 AEC 回声泄漏</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>第 14 章</strong>（兼容目录 <code>ch13/audio/</code>）</td>
 <td style="text-align: center;"><strong>8</strong></td>
 <td style="text-align: left;"><code>ch13/examples/generate_ch13_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">FP32 参考音、混合精度（INT8+FP32 尾层）vs 全 INT4 声码器蜂鸣、编码器 W4A8 vs W4A4 擦音退化、16 步 ODE vs 2 步朴素 Euler 坍缩 vs 2 步 MeanFlow</td>
+<td style="text-align: left;">FP32 真实人声参考（<code>en_female_clean.wav</code> / <code>zh_female_clean.wav</code>）、混合精度（INT8+FP32 尾层）vs 全 INT4 声码器蜂鸣、编码器 W4A8 vs W4A4 擦音退化、16 步 ODE vs 2 步朴素 Euler 坍缩 vs 2 步 MeanFlow</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>第 18 章</strong>（兼容目录 <code>ch15/audio/</code>）</td>
 <td style="text-align: center;"><strong>8</strong></td>
 <td style="text-align: left;"><code>ch15/examples/generate_ch15_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">带噪混响输入、激进降噪音乐噪声、观测叠加平衡、干净合成参考、FOA 左右 $\pm 45^\circ$ 双耳渲染 vs 单声道空间坍缩、助听器 12 ms vs 2 ms 梳状滤波</td>
+<td style="text-align: left;">带噪混响真实中文女声输入（<code>zh_female_clean.wav</code> + <code>env_cafe_babble_real.wav</code>）、激进降噪音乐噪声、观测叠加平衡、干声参考、FOA 左右 $\pm 45^\circ$ 双耳渲染 vs 单声道空间坍缩、助听器 12 ms vs 2 ms 梳状滤波</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>第 17 章</strong>（兼容目录 <code>ch16/audio/</code>）</td>
 <td style="text-align: center;"><strong>6</strong></td>
 <td style="text-align: left;"><code>ch16/examples/generate_ch16_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">参考短语、低码率离散化与人工添加的蜂鸣、无 $\sigma$-VAE 连续自回归漂移 vs $\sigma$-VAE 稳定生成、离散扩散 2 步 vs 8 步并行解掩</td>
+<td style="text-align: left;">真实英文男声参考短语（<code>en_male_clean.wav</code>）、低码率 12.5 Hz 粗量化塌缩、无 $\sigma$-VAE 连续自回归漂移 vs $\sigma$-VAE 稳定生成、离散扩散 2 步 vs 8 步并行解掩</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>第 16 章</strong>（兼容目录 <code>ch17/audio/</code>）</td>
 <td style="text-align: center;"><strong>8</strong></td>
 <td style="text-align: left;"><code>ch17/examples/generate_ch17_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">合成参考、局部拼接篡改、高频对抗扰动、环境音提示注入、波形水印洁净 vs RVQ 重编码被洗掉 vs 潜空间水印存活、McAdams 声纹匿名</td>
+<td style="text-align: left;">真实女声参考（<code>en_female_clean.wav</code>）、真实男声局部拼接篡改（<code>PartialSpoof</code>）、高频对抗扰动、环境音提示注入、波形水印洁净 vs RVQ 重编码失效 vs 潜空间水印存活、McAdams 声纹匿名</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>第 19 章</strong>（兼容目录 <code>ch18/audio/</code>）</td>
 <td style="text-align: center;"><strong>4</strong></td>
 <td style="text-align: left;"><code>ch18/examples/generate_ch18_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">数字人口型同步锚点 vs 120 ms 滞后失步、机器人接触滑动撞击声、车间噪声下 VoiceGuard 急停指令</td>
+<td style="text-align: left;">真实中文男声口型同步锚点 vs 120 ms 滞后失步、CWRU 真实机械轴承碰撞/故障声学、车间噪声下 VoiceGuard 急停指令</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>第 20 章</strong>（兼容目录 <code>ch19/audio/</code>；声调原理见第 3 章 §3.3.4）</td>
 <td style="text-align: center;"><strong>10</strong></td>
 <td style="text-align: left;"><code>ch19/examples/generate_ch19_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">普通话四声清晰 vs 低码率声调坍塌、口吃卡顿延长、构音障碍含糊、干咳与哮鸣呼吸音、鸟鸣调频啁啾与 8 kHz 混叠、健康轴承 vs 外圈故障 BPFO 冲击</td>
+<td style="text-align: left;">真实普通话四声朗读（<code>zh_four_tones.wav</code>）清晰 vs 基频拉平声调坍塌、真实人声口吃卡顿与构音障碍、呼吸音、真实夜莺鸟鸣（<code>bio_birdsong_real.wav</code>）4–8 kHz 高频保留 vs 8 kHz 混叠、CWRU 真实健康轴承（<code>97.mat</code>）vs 外圈故障 BPFO 冲击（<code>135.mat</code>，包络主峰 107.75 Hz 吻合理论 BPFO 107.3 Hz）</td>
 </tr>
 </tbody>
 </table></div>
@@ -678,11 +678,15 @@ omni-lab audio ch09 --guide --lang zh           # 第 9 章全双工音频导览
 </table></div>
 <p>若参数越界或 <code>--custom-out</code> 指向仓库规范 <code>audio/</code> 目录，脚本会以返回码 <code>2</code> 拒绝执行且不改动规范 <code>MANIFEST.json</code>。</p>
 <hr />
-<h2 id="sec-4">4. 实有 9 段真人语音（附 16 段扩展锚点规划）（<code>[A-一手源码核验]</code>）</h2>
+<h2 id="sec-4">4. 随仓真实音频母源库（18 段母源 + 9 段 LibriVox 切片与扩展准入规范）（<code>[A-一手源码核验]</code>）</h2>
 <blockquote>
-<p><strong>音频清单</strong>。<a href="../../assets/audio/real_voice/MANIFEST.json">真人录音清单</a>另列 9 段 LibriVox 摘录，登记为 Public Domain Mark 1.0。与上述 112 段合成 WAV 分开核验。下述 16 段计划说明准入要求，不能再加到实有数量中。另见<a href="../../docs/audio-listening.md">听测记录规范</a>。</p>
+<p><strong>音频清单边界</strong>。本仓库随仓托管两类独立核验的真实音频资产，与上述 18 章 112 段机制对照 WAV 构成“母源 → 确定性 DSP 加工 → 听觉对照”双层架构（另见<a href="../../docs/audio-listening.md">听测记录规范</a>与 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a>）：</p>
+<ol>
+<li><strong>18 段真实音频母源库（<code>assets/audio/real_voice/downloaded/</code>，合计 2,324,312 字节 / 2.22 MiB）</strong>：统一为 16 kHz 单声道 16-bit PCM WAV。其中 <strong>10 段中英文真实人声</strong>（<a href="../../assets/audio/real_voice/downloaded/speech_sources.json"><code>speech_sources.json</code></a>，1.24 MiB）包含 9 段 LibriVox Public Domain Mark 1.0 朗读与 1 段 Wikimedia Commons CC BY 3.0 普通话四声调；<strong>8 段真实非人声母源</strong>（<a href="../../assets/audio/real_voice/downloaded/scene_sources.json"><code>scene_sources.json</code></a>，0.98 MiB）涵盖 ESC-50 / Freesound CC0 雨声与警笛、Wikimedia Commons 餐厅底噪、巴赫钢琴、陶瓷非洲鼓、野生夜莺鸟鸣，以及 CWRU 轴承数据中心公开学术 48 kHz 驱动端健康与外圈故障振动 3:1 抗混叠降采 WAV。全部 18 段文件的完整来源、许可与 SHA-256 逐条登记在 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a>。</li>
+<li><strong>9 段独立真人朗读切片（<code>assets/audio/real_voice/</code>，合计 693,690 字节 / 0.66 MiB）</strong>：<a href="../../assets/audio/real_voice/MANIFEST.json"><code>MANIFEST.json</code></a> 登记 9 段 LibriVox <code>sestinas_1808_librivox</code> 2.4 s 切片（Public Domain Mark 1.0），与 112 段章级对照 WAV 及 18 段母源分开核验。</li>
+</ol>
 </blockquote>
-<p>按照 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a> 确立的双轨听觉架构，每段真实短语音锚点（2～4 秒，覆盖干净朗读、普通话声调、中英混说、背景噪声、自然回馈词与轻微混响）在合入仓库前须同时满足六项准入契约：</p>
+<p>除上述已随仓核验的 18 段母源与 9 段切片外，后续若继续按第 15 章（<code>§15.1.2</code>）扩展 16 段真实短语音锚点（2～4 秒，覆盖干净朗读、普通话声调、中英混说、背景噪声、自然回馈词与轻微混响），合入前须同时满足六项准入契约（该计划清单不计入当前实有数量）：</p>
 <ol>
 <li><strong>许可白名单</strong>：音源仅限 <strong>CC0 1.0</strong>（如 Mozilla Common Voice 公域子集）或 <strong>CC-BY-4.0</strong>（如 LibriSpeech、FLEURS 及明确标注 CC-BY 的 AISHELL-3/VoxPopuli 摘录），不引入任何 <strong>CC-BY-NC</strong>（如 Emilia、WenetSpeech、Expresso）或受限机构协议语料（如 Fisher、Switchboard、IEMOCAP、CANDOR）。</li>
 <li><strong>时长与体积上限</strong>：裁切为 2～4 秒教学短片段，统一单声道 16 kHz / 24 kHz PCM16 编码，不存储完整长录音。</li>
@@ -805,8 +809,8 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 <blockquote>
 <p><strong>面向贡献者与审校人员</strong>：普通学习者完成 §1～§5 即可覆盖全部学习与实验内容；仅在修改核心算法、重绘 169 张插图或新增 WAV 资产时，须按本节契约执行全量门禁。</p>
 </blockquote>
-<h3 id="sec-6-1">6.1 同组共享导出增益与 <code>io_contracts.py</code> 五项铁律</h3>
-<p>第 0 章的音频生成器显式列出输入。其余 17 套用 <a href="../../codes/chapters/audio_inputs.py">audio_inputs.py</a> 追踪生成器显式导入的本地模块及其依赖。文件核验由 <a href="../../codes/chapters/ch00/io_contracts.py">io_contracts.py</a> 提供。</p>
+<h3 id="sec-6-1">6.1 同组共享导出增益、真实母源加载与 <code>io_contracts.py</code> 五项铁律</h3>
+<p>第 0 章及兼容包 <code>ch02</code>～<code>ch06</code> 的音频生成器通过 <a href="../../codes/chapters/ch00/real_audio_loader.py"><code>real_audio_loader.py</code></a> 加载 <code>assets/audio/real_voice/downloaded/</code> 下的真实母源 WAV，并用 <code>merge_generator_inputs</code> 将所用母源路径与 SHA-256 同步写入各章 <code>MANIFEST.json</code> 的 <code>generator_inputs</code>；其余 12 套生成器以 Python 标准库 <code>wave</code> 与纯 NumPy 确定性读取同一母源目录，并由 <a href="../../codes/chapters/audio_inputs.py">audio_inputs.py</a> 追踪本地模块依赖。全部母源 WAV 自身的字节与 SHA-256 完整性由 <a href="../../assets/audio/real_voice/downloaded/speech_sources.json"><code>speech_sources.json</code></a>、<a href="../../assets/audio/real_voice/downloaded/scene_sources.json"><code>scene_sources.json</code></a> 与 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a> 锁定，文件安全核验由 <a href="../../codes/chapters/ch00/io_contracts.py">io_contracts.py</a> 提供。</p>
 <ol>
 <li><strong>同组导出增益</strong>。同组 WAV 共用导出倍数。第 7 章两条场景混音均按 0.55 导出。对有明显端点跳变的信号，生成器使用 20 ms 平方正弦淡入淡出。</li>
 <li><strong>PCM16 编码</strong>。第 0 章用 <code>np.rint(scaled * 32768.0)</code> 向偶舍入并限制到 <code>[-32768, 32767]</code>，其余 17 套以 32767 为倍数取整。各章均写入小端有符号 16 位 PCM，逐字节核对时要使用对应的倍数。</li>
@@ -847,7 +851,7 @@ node assets/readme/lab/check-labs-browser.mjs
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c473f40bcf34</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d4c6a3290a37</code></div>
     </footer>
   </main>
   </div>

@@ -4115,7 +4115,7 @@ def make_fig77_ch16_watermark_codec_survival() -> tuple[Path, dict[str, Any]]:
     ax.set_xticklabels(channels, fontsize=8.1)
     ax.set_ylim(0, 82)
     ax.set_yticks([0, 10, 20, 30, 40, 50, 60])
-    ax.set_ylabel("提取误码率 BER（%，越低越鲁棒）")
+    ax.set_ylabel("提取误码率 BER（%，越低越稳健）")
     ax.set_title("(a) AudioMarkBench 神经重编码信道下的水印存活对比", fontsize=10.0, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
     ax.legend(loc="upper left", fontsize=8.0, frameon=True)
@@ -4787,7 +4787,7 @@ def make_fig81_ch18_stutter_vad_and_clinical_confound() -> tuple[Path, dict[str,
 
 
 def make_fig82_ch18_neuro_bio_domain_shift() -> tuple[Path, dict[str, Any]]:
-    # Split #6 (Part A): Clean 1x2 Neuro-BCI ECoG Streaming + Bioacoustics 8 kHz Aliasing; preserves all _oracle_fig82 keys!
+    # Split #6 (Part A): Clean 1x2 Neuro-BCI ECoG/Microelectrode Streaming + Bioacoustics 8 kHz Aliasing; preserves all _oracle_fig82 keys!
     from codes.chapters.ch19.core.tonal_clinical_bio_toy import (
         dcase_domain_shift_anomaly_eval,
         ecog_streaming_latency_budget,
@@ -4808,14 +4808,14 @@ def make_fig82_ch18_neuro_bio_domain_shift() -> tuple[Path, dict[str, Any]]:
         round(float(dc["dcase26_dual_mic_clean_pauc01"]), 4),
     ]
 
-    fig, axes = plt.subplots(1, 2, figsize=(13.6, 5.1))
-    fig.subplots_adjust(wspace=0.30, top=0.82)
-    add_takeaway_suptitle(fig, "流式脑机已将首音压至 210 ms (ECoG) / 10 ms (微电极)，而 8 kHz 采样会折叠高频生物声")
+    fig, axes = plt.subplots(1, 2, figsize=(13.6, 5.2))
+    fig.subplots_adjust(wspace=0.28, top=0.84)
+    add_takeaway_suptitle(fig, "脑机首音压至 210 ms / 10 ms；8 kHz 采样折叠高频生物声")
 
-    # (a) Exact E20-05 Neuro-speech BCI + Wairagkar 2025 Nature (10 ms instantaneous microelectrode BCI)
+    # (a) Exact E20-05 Neuro-speech BCI + Wairagkar 2025 (Nature, 10 ms microelectrode instantaneous speech BCI)
     ax = axes[0]
     bci_modes = [
-        "离线整句\n批处理 (3.5s)",
+        "离线整句\n批处理 (3.5 s)",
         "滑窗 500 ms\n准流式",
         "Littlejohn 2025\n(80 ms ECoG)",
         "Wairagkar 2025\n(10 ms 微电极)",
@@ -4823,26 +4823,51 @@ def make_fig82_ch18_neuro_bio_domain_shift() -> tuple[Path, dict[str, Any]]:
     lat_ms = [round(float(ecog["utterance_batch_ms"]), 1), 630.0, round(float(ecog["streaming_onset_ms"]), 1), 10.0]
     x = np.arange(len(bci_modes))
     cols_a = [PALETTE["slate"], PALETTE["blue"], PALETTE["teal"], PALETTE["plum"]]
-    b1 = ax.bar(x, lat_ms, width=0.52, color=cols_a, edgecolor="#222222", lw=0.65)
-    for bar, v in zip(b1, lat_ms):
-        ax.text(bar.get_x() + bar.get_width() / 2, v + 95, f"{v:.0f} ms", ha="center", fontsize=8.3, fontweight="bold", color=INK_DARK)
-    ax.axhline(1000.0, color=PALETTE["rust"], linestyle="--", linewidth=1.4, label="亚秒级自然对话阈值 (1000 ms)")
-    ax.annotate(f"ECoG 80 ms + 130 ms = 210 ms\n(较整句降 {ecog['latency_reduction_ratio']:.1f}×)",
-                xy=(2.0, 390.0), xytext=(1.32, 2320.0), ha="center", fontsize=8.1, fontweight="bold", color=PALETTE["teal"],
-                arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.0},
-                bbox={"boxstyle": "round,pad=0.20", "facecolor": "#F2FAF8", "edgecolor": PALETTE["teal"], "lw": 0.7})
-    ax.annotate("Nature 2025 微电极 BCI\n10 ms 瞬时合成+语调/歌唱",
-                xy=(3.0, 220.0), xytext=(2.48, 1380.0), ha="center", fontsize=8.0, fontweight="bold", color=PALETTE["plum"],
-                arrowprops={"arrowstyle": "->", "color": PALETTE["plum"], "lw": 1.0},
-                bbox={"boxstyle": "round,pad=0.20", "facecolor": "#F8F3FA", "edgecolor": PALETTE["plum"], "lw": 0.7})
-    add_better_corner(ax, "down", "↓ 首音延迟越低越流畅", xy=(0.97, 0.76))
+    b1 = ax.bar(x, lat_ms, width=0.50, color=cols_a, edgecolor="#222222", lw=0.65, zorder=3)
+    # Visible diamond anchor at true 10 ms height so the ultra-low microelectrode bar is unmistakably legible
+    ax.scatter([3.0], [10.0], marker="D", s=38, color=PALETTE["plum"], edgecolor="#FFFFFF", lw=0.8, zorder=5)
+    for idx, (bar, v) in enumerate(zip(b1, lat_ms)):
+        y_off = 125.0 if idx == 3 else 100.0
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            v + y_off,
+            f"{v:.0f} ms",
+            ha="center",
+            fontsize=8.4,
+            fontweight="bold",
+            color=PALETTE["plum"] if idx == 3 else INK_DARK,
+        )
+    ax.axhline(1000.0, color=PALETTE["rust"], linestyle="--", linewidth=1.4, label="亚秒级自然对话阈值 (1000 ms)", zorder=2)
+    ax.annotate(
+        f"ECoG 80 ms + 130 ms = 210 ms\n(较整句降 {ecog['latency_reduction_ratio']:.1f}×)",
+        xy=(2.0, 420.0),
+        xytext=(1.32, 2480.0),
+        ha="center",
+        fontsize=8.2,
+        fontweight="bold",
+        color=PALETTE["teal"],
+        arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.1},
+        bbox={"boxstyle": "round,pad=0.22", "facecolor": "#F2FAF8", "edgecolor": PALETTE["teal"], "lw": 0.75},
+    )
+    ax.annotate(
+        "Wairagkar 2025 (Nature)\n10 ms 微电极瞬时语音 BCI",
+        xy=(3.0, 260.0),
+        xytext=(2.58, 1500.0),
+        ha="center",
+        fontsize=8.2,
+        fontweight="bold",
+        color=PALETTE["plum"],
+        arrowprops={"arrowstyle": "->", "color": PALETTE["plum"], "lw": 1.1},
+        bbox={"boxstyle": "round,pad=0.22", "facecolor": "#F8F3FA", "edgecolor": PALETTE["plum"], "lw": 0.75},
+    )
+    add_better_corner(ax, "down", "↓ 首音延迟越低越流畅", xy=(0.97, 0.77))
     ax.set_xticks(x)
-    ax.set_xticklabels(bci_modes, fontsize=8.0)
+    ax.set_xticklabels(bci_modes, fontsize=8.2)
     ax.set_ylim(0, 4550)
     ax.set_ylabel("脑机端到端首音延迟（ms，E20-05）")
     ax.set_title("(a) 流式 ECoG (80 ms) 与瞬时微电极 BCI (10 ms) 延迟对比", fontsize=10.0, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
-    ax.legend(loc="upper right", fontsize=8.0, frameon=True)
+    ax.legend(loc="upper right", fontsize=8.1, frameon=True)
 
     # (b) Exact E20-08 Bioacoustics: 8 kHz Nyquist aliasing (6.2 kHz -> 1.8 kHz) & Mel coarsening (6.7x) + DolphinGemma note
     ax = axes[1]
@@ -4856,21 +4881,45 @@ def make_fig82_ch18_neuro_bio_domain_shift() -> tuple[Path, dict[str, Any]]:
     ax.axhline(4.0, color=PALETTE["rust"], linestyle="--", linewidth=1.4, label="4 kHz 折叠临界线")
     ax.plot(t_b, f_bird_true, color=PALETTE["teal"], linewidth=2.5, label="32 kHz 真值鸟鸣 (4.2–6.2 kHz)")
     ax.plot(t_b, f_bird_alias, color=PALETTE["rust"], linewidth=2.3, linestyle="-.", label="8 kHz 窄带混叠倒影 (1.8–3.8 kHz)")
-    ax.annotate(f"6.2 → 1.8 kHz 幽灵倒影!\n且 80-Mel 在 6 kHz 展宽 {bw_6000/bw_300:.1f}×",
-                xy=(0.25, 1.80), xytext=(0.03, 7.55),
-                ha="left", va="center", fontsize=8.1, fontweight="bold", color=PALETTE["rust"],
-                arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0, "connectionstyle": "arc3,rad=0.16"},
-                bbox={"boxstyle": "round,pad=0.20", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
-    ax.text(0.25, 0.88, "宽带生物声学：BirdNET / Perch 2.0 (32 kHz) · DolphinGemma",
-            ha="center", va="center", fontsize=7.9, color=PALETTE["blue"],
-            bbox={"boxstyle": "round,pad=0.18", "facecolor": "#F2F6FA", "edgecolor": PALETTE["blue"], "lw": 0.6})
+    # Mirror-fold vertical guide at peak t=0.25 s (avoids arrow crossing the true-bird curve from the side)
+    ax.scatter([0.25, 0.25], [6.20, 1.80], s=32, color=[PALETTE["teal"], PALETTE["rust"]], zorder=6)
+    ax.annotate(
+        "",
+        xy=(0.25, 1.96),
+        xytext=(0.25, 6.04),
+        arrowprops={"arrowstyle": "-|>", "color": PALETTE["rust"], "lw": 1.35, "ls": "--"},
+        zorder=5,
+    )
+    ax.annotate(
+        f"6.2 → 1.8 kHz 镜面折叠!\n80-Mel 在 6 kHz 展宽 {bw_6000/bw_300:.1f}×",
+        xy=(0.238, 6.24),
+        xytext=(0.025, 7.80),
+        ha="left",
+        va="center",
+        fontsize=8.2,
+        fontweight="bold",
+        color=PALETTE["rust"],
+        arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.05, "connectionstyle": "arc3,rad=-0.12"},
+        bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.75},
+    )
+    ax.text(
+        0.25,
+        0.88,
+        "宽带生物声学：BirdNET / Perch 2.0 (32 kHz) · DolphinGemma",
+        ha="center",
+        va="center",
+        fontsize=7.9,
+        fontweight="bold",
+        color=PALETTE["blue"],
+        bbox={"boxstyle": "round,pad=0.18", "facecolor": "#F2F6FA", "edgecolor": PALETTE["blue"], "lw": 0.65},
+    )
     ax.set_xlim(0, 0.5)
     ax.set_ylim(0.3, 10.1)
     ax.set_xlabel("鸣叫时间（秒，E20-08）")
     ax.set_ylabel("瞬时主频率（kHz）")
     ax.set_title("(b) 高频鸟鸣 8 kHz 奈奎斯特混叠折叠与宽带生物声学", fontsize=10.0, pad=8)
     ax.grid(True, alpha=0.55)
-    ax.legend(loc="upper right", fontsize=7.9, frameon=True)
+    ax.legend(loc="upper right", fontsize=8.0, frameon=True)
 
     return save_with_provenance(
         fig,
@@ -4884,7 +4933,7 @@ def make_fig82_ch18_neuro_bio_domain_shift() -> tuple[Path, dict[str, Any]]:
             "dcase_adapted_pauc": pauc[2],
             "dcase_single_mic_noise_pauc": pauc[3],
             "dcase_dual_mic_pauc": pauc[4],
-            "frontier_note": "Wairagkar 2025 Nature (10 ms microelectrode BCI); DolphinGemma wideband bioacoustics",
+            "frontier_note": "Wairagkar 2025 (Nature, 10 ms microelectrode instantaneous speech BCI); DolphinGemma wideband bioacoustics",
         },
         seed=None,
     )
@@ -4937,7 +4986,7 @@ def make_fig82b_ch18_industrial_dcase_shift() -> tuple[Path, dict[str, Any]]:
 
     # (b) Single-mic collapse (0.5432) vs Dual-mic noise robustness (0.9937)
     ax = axes[1]
-    conds_b = ["强车间背景噪声\n单麦方案 (崩溃)", "双麦空间抵消\n方案 (鲁棒)"]
+    conds_b = ["强车间背景噪声\n单麦方案 (崩溃)", "双麦空间抵消\n方案 (抗噪)"]
     vals_b = [single_pauc, dual_pauc]
     cols_b = [PALETTE["rust"], PALETTE["teal"]]
     xb = np.arange(len(conds_b))
@@ -5713,7 +5762,7 @@ def make_fig156_ch09_lsh_scurve_synthetic_collapse() -> tuple[Path, dict[str, An
 
     fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.7))
     fig.subplots_adjust(wspace=0.30, top=0.81, bottom=0.14)
-    add_takeaway_suptitle(fig, "MinHash LSH 拐点命中率为 64.4%（非 50%），纯合成闭环 8 代内令韵律尾部近乎归零")
+    add_takeaway_suptitle(fig, "MinHash LSH 拐点命中率为 64.4%（非 50%），纯合成递归 8 代内令韵律尾部近乎归零")
 
     # (a) MinHash LSH S-curves P_hit(s) = 1 - (1 - s^r)^b
     ax = axes[0]
@@ -5842,7 +5891,7 @@ def make_fig157_ch10_dpo_duration_bias_simpo_kto() -> tuple[Path, dict[str, Any]
 
     fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.7))
     fig.subplots_adjust(wspace=0.30, top=0.81, bottom=0.14)
-    add_takeaway_suptitle(fig, "未归一化 DPO 在长胜短败时发生符号倒挂，SimPO 长度归一化与 KTO 损失厌恶直击痛点")
+    add_takeaway_suptitle(fig, "未归一化 DPO 在长胜短败时发生符号倒挂，SimPO 长度归一化与 KTO 损失厌恶对症纠偏")
 
     ax = axes[0]
     ax.axvspan(flip_ratio, 3.0, ymin=0.0, ymax=0.58, color=PALETTE["rust"], alpha=0.10,

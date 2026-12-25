@@ -1,9 +1,13 @@
 {
   "generator_inputs": {
+    "assets/audio/real_voice/downloaded/en_calm_slow.wav": "009ed77caf33582feb3c1b8fd48f30d817397b884ddeb380d17c9ca3cce71bcd",
+    "assets/audio/real_voice/downloaded/en_expressive_fast.wav": "193429a316ee4d0e6c35602a2b8de6382aadde473925b3e7798374d8f17aa286",
+    "assets/audio/real_voice/downloaded/en_female_clean.wav": "972915420437b39e0614a938f62d7ba108aa08daee73eccda3baa413c57d718f",
     "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "codes/chapters/ch00/real_audio_loader.py": "b9cf352773b315d059a6516636e53859753e7691e15209db158e29bb80724662",
     "codes/chapters/ch06/core/tts_flow_g2p.py": "7dd56ea733261a8d6c688483e2297fc4440fc1ed3ff052ffdcc6df88ad2d8c1c",
-    "codes/chapters/ch06/examples/generate_ch06_audio.py": "8c831e542e876e9890fd2be0e3e5602bb5c9b25f85c75d5f35ebcbc78a00da7f"
+    "codes/chapters/ch06/examples/generate_ch06_audio.py": "ad0c509c9bc1db24c809152b2eb135fe5cb3a6486db75ee2ebebb0c6539107f0"
   },
   "schema_version": "1.0",
   "chapter": "ch06",
@@ -11,7 +15,7 @@
   "seed": 202606,
   "sample_rate": 16000,
   "shared_group_gains": {
-    "prosody_control": 0.871212,
+    "prosody_control": 0.885417,
     "cfg_guidance": 0.956522
   },
   "files": [
@@ -23,13 +27,13 @@
       "sample_width_bytes": 2,
       "n_samples": 38400,
       "duration_s": 2.4,
-      "export_gain": 0.871212,
-      "rms_dbfs": -13.869,
-      "peak_dbfs": -3.567,
+      "export_gain": 0.885417,
+      "rms_dbfs": -18.781,
+      "peak_dbfs": -2.622,
       "bytes": 76844,
-      "sha256": "f194e984a2bb18327a56ea323012d02e0443c21d6719da834c152cf071eeca96",
-      "description": "Neutral baseline prosody: f0=148 Hz, moderate declination, 1.0x rate (2.40 s)",
-      "f0_base_hz": 148.0,
+      "sha256": "919f2e61584d42d7b59d5a5078b55ad2b7ddcab273e4f9d8fc43130dc431d34c",
+      "description": "Real neutral English speech (en_female_clean.wav): steady prosody, 1.0x reference duration (2.40 s)",
+      "f0_base_hz": 200.0,
       "rate_scale": 1.0
     },
     {
@@ -40,13 +44,13 @@
       "sample_width_bytes": 2,
       "n_samples": 30720,
       "duration_s": 1.92,
-      "export_gain": 0.871212,
-      "rms_dbfs": -11.386,
+      "export_gain": 0.885417,
+      "rms_dbfs": -17.768,
       "peak_dbfs": -1.412,
       "bytes": 61484,
-      "sha256": "f0a23de72830fca7b0d71ea0ac253d200dbab252044df658005a31ba6744ed0c",
-      "description": "Happy high-arousal prosody: elevated f0=228 Hz, wide contour, 1.25x rate (1.92 s)",
-      "f0_base_hz": 228.0,
+      "sha256": "de77d2f0f4f982461930f601d68a5200a1382dcd8a85e2e6e493991892a07dbd",
+      "description": "Real expressive fast speech (en_expressive_fast.wav): wide contour & brightened formants, 1.25x brisk clip (1.92 s)",
+      "f0_base_hz": 158.4,
       "rate_scale": 1.25
     },
     {
@@ -57,13 +61,13 @@
       "sample_width_bytes": 2,
       "n_samples": 51200,
       "duration_s": 3.2,
-      "export_gain": 0.871212,
-      "rms_dbfs": -17.499,
-      "peak_dbfs": -5.467,
+      "export_gain": 0.885417,
+      "rms_dbfs": -22.878,
+      "peak_dbfs": -5.386,
       "bytes": 102444,
-      "sha256": "aa7695e065f4798b40f29e72d51d7ae3d113ef3c93ab64720d203d2bcca3cd9d",
-      "description": "Sad low-arousal prosody: lowered f0=108 Hz, flat contour, 0.75x rate (3.20 s)",
-      "f0_base_hz": 108.0,
+      "sha256": "9b9aecbbc5fd57399413d7ebc82478f81797e16de004cf0470dfa2b4557a1dcd",
+      "description": "Real calm slow speech (en_calm_slow.wav): low register, subdued darker timbre, 0.75x slow clip (3.20 s)",
+      "f0_base_hz": 92.5,
       "rate_scale": 0.75
     },
     {
@@ -75,16 +79,16 @@
       "n_samples": 38400,
       "duration_s": 2.4,
       "export_gain": 0.956522,
-      "rms_dbfs": -13.806,
-      "peak_dbfs": -3.166,
+      "rms_dbfs": -20.098,
+      "peak_dbfs": -3.736,
       "bytes": 76844,
-      "sha256": "d50858b5f0d08a994a04d735490f1500d4e069cddbaa55b91f83373dff1ec9f8",
-      "description": "OT-CFM under-guided (w_cfg=1.0): blurred formant contrast & soft spectral envelope",
+      "sha256": "b6d18d63265d89219e61a5cdae7096dc02a297c8cb919729e0cbe485690570e2",
+      "description": "Real speech OT-CFM under-guided (w_cfg=1.0): blurred upper formants & soft spectral rolloff",
       "w_cfg": 1.0,
       "mean_ode_overshoot": 0.0,
       "mean_ode_dist": 0.0879,
       "waveform_clip_fraction": 0.0,
-      "high_band_energy_ratio": 0.0546
+      "high_band_energy_ratio": 0.0025
     },
     {
       "filename": "ch06_cfg_w3_balanced.wav",
@@ -95,16 +99,16 @@
       "n_samples": 38400,
       "duration_s": 2.4,
       "export_gain": 0.956522,
-      "rms_dbfs": -13.107,
-      "peak_dbfs": -2.523,
+      "rms_dbfs": -18.024,
+      "peak_dbfs": -1.901,
       "bytes": 76844,
-      "sha256": "0f0fca0eb9ab400caea8fb50dbaa8df1a7db964f2ce99348c8050b7e935a6a7f",
-      "description": "OT-CFM balanced sweet spot (w_cfg=3.0): crisp vowel formants & zero clipping",
+      "sha256": "374a07734bc492a8f768f20cfbf1a86a32694a1b8e1c3f444c12e42ed384c035",
+      "description": "Real speech OT-CFM balanced sweet spot (w_cfg=3.0): crisp natural formants & zero clipping",
       "w_cfg": 3.0,
       "mean_ode_overshoot": 0.1753,
       "mean_ode_dist": 0.1788,
       "waveform_clip_fraction": 0.0,
-      "high_band_energy_ratio": 0.1013
+      "high_band_energy_ratio": 0.0372
     },
     {
       "filename": "ch06_cfg_w8_overshoot.wav",
@@ -115,16 +119,16 @@
       "n_samples": 38400,
       "duration_s": 2.4,
       "export_gain": 0.956522,
-      "rms_dbfs": -5.838,
+      "rms_dbfs": -5.6,
       "peak_dbfs": -1.11,
       "bytes": 76844,
-      "sha256": "890bc955250eab75722a28bbad1bfca2f0a7aaba34ceb1411dd0d04c9265c395",
-      "description": "OT-CFM excessive CFG overshoot (w_cfg=8.0): extrapolated ringing & hard-clipping saturation",
+      "sha256": "f11af9bac8ddb269c4e77edd59079c1ecbf820402144ab15c7a1e81c338615d7",
+      "description": "Real speech OT-CFM excessive CFG overshoot (w_cfg=8.0): extrapolated bright ringing & hard-clipping saturation",
       "w_cfg": 8.0,
       "mean_ode_overshoot": 0.4822,
       "mean_ode_dist": 0.4921,
       "waveform_clip_fraction": 0.1436,
-      "high_band_energy_ratio": 0.2885
+      "high_band_energy_ratio": 0.1714
     }
   ]
 }

@@ -1,0 +1,1997 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sim-14 · 吸收态掩码并行解蔽、1/τ 考分拉平与 σ-VAE 双级带检核台 / Absorbing-Mask Parallel Unmasking &amp; σ-VAE Band Lab</title>
+<link rel="stylesheet" href="lab_core.css">
+<style>
+  .guide-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.45rem; margin-bottom:.52rem; }
+  .guide-step .gnum { display:inline-block; background:var(--lab-teal); color:#fff; border-radius:999px; font-size:.72rem; font-weight:750; padding:.04rem .42rem; margin-right:.32rem; }
+
+  .ce-strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) auto; gap:.5rem; margin:0 0 .92rem; }
+  button.ce-btn { text-align:left; background:var(--lab-red-soft); border:1px solid var(--lab-red-border); border-left:3.5px solid var(--lab-red); color:var(--lab-red); padding:.44rem .68rem; font-size:.81rem; line-height:1.35; }
+  button.ce-btn:hover:not(:disabled) { border-color:var(--lab-red); color:var(--lab-red); filter:brightness(0.97); }
+  button.ce-btn[aria-pressed="true"] { background:var(--lab-red); border-color:var(--lab-red); color:#fff; }
+  button.chip { min-height:30px; padding:.18rem .54rem; font-size:.8rem; font-family:var(--lab-font-mono); }
+
+  .tab-bar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; margin:0 0 .92rem; }
+  .tab-btn { display:flex; flex-direction:column; align-items:flex-start; gap:.1rem; text-align:left; padding:.58rem .82rem; background:var(--lab-card); border:1.5px solid var(--lab-line-strong); border-radius:.46rem; color:var(--lab-ink); min-height:56px; }
+  .tab-btn:hover { border-color:var(--lab-teal); color:var(--lab-teal); background:var(--lab-teal-soft); }
+  .tab-btn[aria-selected="true"] { background:var(--lab-teal); border-color:var(--lab-teal); color:#fff; box-shadow:var(--lab-shadow-sm); }
+  .tab-btn .t-k { font-size:.73rem; font-weight:750; opacity:.84; letter-spacing:.03em; text-transform:uppercase; }
+  .tab-btn .t-name { font-size:.89rem; font-weight:710; line-height:1.28; }
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; }
+
+  .analogy { background:var(--lab-amber-soft); border:1px solid var(--lab-amber-border); border-left:3.5px solid var(--lab-amber); border-radius:.38rem; padding:.5rem .78rem; font-size:.86rem; color:var(--lab-ink-2); margin:.25rem 0 .76rem; line-height:1.5; }
+  .kpi-grid-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.55rem; margin:.28rem 0 .64rem; }
+  .kpi-card.good { background:var(--lab-green-soft); border-color:var(--lab-green-border); }
+  .kpi-card.danger { background:var(--lab-red-soft); border-color:var(--lab-red-border); }
+  .kpi-card.warn { background:var(--lab-amber-soft); border-color:var(--lab-amber-border); }
+  .kpi-card.info { background:var(--lab-indigo-soft); border-color:var(--lab-indigo-border); }
+  .kpi-card.good .kpi-val { color:var(--lab-green); }
+  .kpi-card.danger .kpi-val { color:var(--lab-red); }
+  .kpi-card.warn .kpi-val { color:var(--lab-amber); }
+  .kpi-card.info .kpi-val { color:var(--lab-indigo); }
+  .kpi-gloss { font-size:.73rem; color:var(--lab-muted); line-height:1.35; margin:.18rem 0 0; padding-top:.18rem; border-top:1px dashed var(--lab-line); }
+
+  .viz-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.4rem; margin-bottom:.38rem; }
+  .badge { display:inline-block; padding:.16rem .56rem; border-radius:999px; font-size:.78rem; font-family:var(--lab-font-mono); background:var(--lab-stone); border:1px solid var(--lab-line-strong); color:var(--lab-ink); }
+  canvas { display:block; width:100%; height:auto; aspect-ratio:680 / 285; }
+
+  .token-strip { display:flex; flex-wrap:wrap; gap:.34rem; margin:.5rem 0 .35rem; padding:.52rem; background:var(--lab-soft); border:1px solid var(--lab-line); border-radius:.42rem; }
+  .tok-cell { min-width:44px; padding:.24rem .36rem; border-radius:.32rem; border:1px solid var(--lab-line-strong); background:var(--lab-stone); text-align:center; font-family:var(--lab-font-mono); font-size:.78rem; line-height:1.25; transition:transform .12s ease; }
+  .tok-cell .tok-idx { display:block; font-size:.64rem; color:var(--lab-muted); }
+  .tok-cell .tok-sym { display:block; font-weight:750; font-size:.82rem; }
+  .tok-cell .tok-meta { display:block; font-size:.64rem; color:var(--lab-muted); }
+  .tok-cell.is-masked { background:var(--lab-stone); border-style:dashed; color:var(--lab-muted); }
+  .tok-cell.is-new { background:var(--lab-teal-soft); border-color:var(--lab-teal); color:var(--lab-teal); box-shadow:0 0 0 1.5px var(--lab-teal); }
+  .tok-cell.is-locked-ok { background:var(--lab-green-soft); border-color:var(--lab-green-border); color:var(--lab-green); }
+  .tok-cell.is-locked-err { background:var(--lab-red-soft); border-color:var(--lab-red-border); color:var(--lab-red); }
+  .tok-cell.is-remasked { background:var(--lab-amber-soft); border-color:var(--lab-amber); color:var(--lab-amber); border-style:dashed; }
+
+  .legend-row { display:flex; flex-wrap:wrap; gap:.55rem .9rem; font-size:.76rem; color:var(--lab-muted); margin:.25rem 0 .45rem; }
+  .legend-dot { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:.28rem; vertical-align:middle; border:1px solid transparent; }
+
+  .phrase-box { margin-top:.72rem; padding:.74rem .88rem; background:var(--lab-soft); border:1px solid var(--lab-line); border-radius:.45rem; }
+  .phrase-cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.46rem; margin:.48rem 0; }
+  .phrase-tok { padding:.46rem .5rem; border-radius:.38rem; border:1.5px solid var(--lab-line-strong); background:var(--lab-card); text-align:center; }
+  .phrase-tok .pt-char { font-size:1.05rem; font-weight:760; color:var(--lab-ink); margin:0; }
+  .phrase-tok .pt-sub { font-size:.72rem; font-family:var(--lab-font-mono); color:var(--lab-muted); margin:.12rem 0 0; }
+  .phrase-tok.pt-mask { background:var(--lab-amber-soft); border-color:var(--lab-amber-border); border-style:dashed; }
+
+  .band-pill { display:inline-block; padding:.18rem .6rem; border-radius:999px; font-family:var(--lab-font-mono); font-weight:740; font-size:.79rem; }
+  .band-UNSTABLE { background:var(--lab-red-soft); color:var(--lab-red); border:1px solid var(--lab-red-border); }
+  .band-STRICT_1KBPS { background:var(--lab-green-soft); color:var(--lab-green); border:1px solid var(--lab-green-border); }
+  .band-DUAL_RESIDUAL_500BPS { background:var(--lab-teal-soft); color:var(--lab-teal); border:1px solid var(--lab-teal-border); }
+  .band-OVERNOISY_COLLAPSE { background:var(--lab-amber-soft); color:var(--lab-amber); border:1px solid var(--lab-amber-border); }
+
+  .table-wrap { width:100%; overflow-x:auto; margin-top:.55rem; }
+  details { margin-top:.75rem; background:var(--lab-soft); border:1px solid var(--lab-line); border-radius:.42rem; padding:.56rem .86rem; font-size:.86rem; }
+  summary { cursor:pointer; font-weight:660; color:var(--lab-teal); }
+  code { font-family:var(--lab-font-mono); font-size:.84em; background:var(--lab-stone); padding:.06rem .28rem; border-radius:.22rem; color:var(--lab-ink); }
+
+  @media (max-width:860px) {
+    .ce-strip, .tab-bar, .kpi-grid-3 { grid-template-columns:1fr; }
+    .phrase-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <nav id="topNav" class="top-nav" aria-label="课程导航">
+    <div class="top-nav-group">
+      <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
+      <a href="../../../site/17_continuous-and-diffusion-audio-lm.html" data-site-page="17_continuous-and-diffusion-audio-lm.html" data-i18n="backCh17">返回第 17 章正文 →</a>
+    </div>
+    <div class="top-nav-group">
+      <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false" data-i18n="themeDark">暗黑模式</button>
+      <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
+    </div>
+  </nav>
+
+  <header>
+    <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · Tier A 真数学核微模拟器 Sim-14</p>
+    <h1 data-i18n="title">吸收态掩码并行解蔽、1/τ 考分拉平与 σ-VAE 双级带检核台</h1>
+    <div class="lab-tier-row">
+      <span id="tierBadge" class="lab-tier-badge lab-tier-badge--a" data-i18n="tierBadge">[Tier A · 真实物理/数学核 · 已与 Python 代码核对拍]</span>
+      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 ch16/core/absorbing_mdlm_block.py &amp; continuous_ar_vae.py · Ch17 Eq. (17-5, 17-13–17-15, 17-24–17-27)</span>
+    </div>
+    <p class="sub" data-i18n="intro">将第 17 章两条突破离散自回归瓶颈的核心机理放入同一验证台：Tab 1 逐步可视化吸收态掩码离散扩散（MDLM）的并行解蔽与置信度重掩码，并精确验证 4 字短语在任意遮罩率 τ 下的裸交叉熵与 1/τ 加权考分恒等拉平（2.7726 nats）；Tab 2 检核 σ-VAE 在单路 1 kbps 严带 [0.1414, 0.172] 与 VibeVoice 双路 500 bps 残差带 [0.172, 0.393] 之间的稳定性与信息率边界。</p>
+  </header>
+
+  <div class="guide-card hide-in-embed" role="region" aria-labelledby="guide-h" id="guideCard">
+    <div class="guide-head">
+      <p id="guide-h" class="guide-title" data-i18n="guideTitle">3 步引导探索（并行解蔽 → 1/τ 考分拉平 → σ-VAE 双级稳定走廊）</p>
+      <span id="statusBadge" class="badge">S=8 · ELBO=2.7726 nats · σ=0.160</span>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-step">
+        <p class="guide-step-h"><span class="gnum">1</span><span data-i18n="g1h">对比 S=1 与 S=8 并行解蔽</span></p>
+        <p class="guide-step-p" data-i18n="g1p">在 Tab 1 点「反例 A」将步数调到 S=1，看邻居缺少上下文导致局部耦合错误；再升至 S=8 并点「下一步」，观察高置信度锚点如何逐轮带动两侧解蔽。</p>
+      </div>
+      <div class="guide-step">
+        <p class="guide-step-h"><span class="gnum">2</span><span data-i18n="g2h">拖动 τ_mask 验证 2.7726 nats</span></p>
+        <p class="guide-step-p" data-i18n="g2p">拖动线性调度 τ_mask 从 0.10 到 1.00：裸交叉熵随 τ 线性倾斜（0.2773 → 2.7726 nats），乘上 1/τ 后在任意 τ 下精确拉平为 4·ln(2) = 2.7726 nats。</p>
+      </div>
+      <div class="guide-step">
+        <p class="guide-step-h"><span class="gnum">3</span><span data-i18n="g3h">扫过 σ-VAE 双级安全带</span></p>
+        <p class="guide-step-p" data-i18n="g3p">切到 Tab 2 拖动 σ：低于 0.1414 触发暴露偏差发散；[0.1414, 0.172] 守住单路 1 kbps；[0.172, 0.393] 为 VibeVoice 双路 500 bps 残差带；超过 0.393 触发过噪警告。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="ce-strip" role="group" aria-label="快捷反例触发器" id="ceGroup">
+    <button type="button" id="ceOneStepBtn" class="ce-btn" aria-pressed="false" data-i18n="ceOneStep">反例 A：S=1 一步硬解蔽（无邻居上下文）</button>
+    <button type="button" id="ceLowTauBtn" class="ce-btn" aria-pressed="false" data-i18n="ceLowTau">反例 B：τ=0.10 裸交叉熵坍缩至 0.2773 nats</button>
+    <button type="button" id="ceUnstableBtn" class="ce-btn" aria-pressed="false" data-i18n="ceUnstable">反例 C：σ=0.10 &lt; 0.1414 暴露偏差发散</button>
+    <button type="button" id="ceNarrowDimBtn" class="ce-btn" aria-pressed="false" data-i18n="ceNarrowDim">反例 D：窄潜维 D=16 稳定走廊彻底消失</button>
+    <button type="button" id="resetBtn" class="btn-reset" data-i18n="btnReset">恢复默认</button>
+  </div>
+
+  <div class="tab-bar" role="tablist" aria-label="实验模块切换" id="sim14Tablist">
+    <button type="button" role="tab" id="tab-mdlm" class="tab-btn" data-tab="mdlm" aria-selected="true" aria-controls="panel-mdlm" tabindex="0">
+      <span class="t-k" data-i18n="t1k">TAB 1 · 吸收态掩码离散扩散</span>
+      <span class="t-name" data-i18n="t1n">并行解蔽步进模拟器与 1/τ 期望考分拉平验证</span>
+    </button>
+    <button type="button" role="tab" id="tab-sigma" class="tab-btn" data-tab="sigma" aria-selected="false" aria-controls="panel-sigma" tabindex="-1">
+      <span class="t-k" data-i18n="t2k">TAB 2 · σ-VAE 香农信息瓶颈</span>
+      <span class="t-name" data-i18n="t2n">单路 1 kbps 严带 vs VibeVoice 双路 500 bps 残差带检核</span>
+    </button>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 1: ABSORBING-MASK PARALLEL UNMASKING & 1/TAU EQUALIZATION          -->
+  <!-- ====================================================================== -->
+  <section id="panel-mdlm" class="tab-panel active" role="tabpanel" aria-labelledby="tab-mdlm">
+    <h2 data-i18n="m1Head">Tab 1 / 吸收态掩码并行解蔽步进模拟器与 4 字短语 1/τ 考分拉平（Eq. 17-13–17-15）</h2>
+    <div class="analogy" data-i18n="m1Note">离散扩散把全句先盖成 [M]，反向按步数 S 逐步揭晓。高置信度位置先锁定，为相邻位置提供双向上下文；若引入置信度重掩码，还能把中间步不确定的低置信位重新盖回 [M] 复审。而在训练损失里，给遮罩率 τ 的掩码交叉熵乘上 1/τ，恰好把不同难度试卷的期望考分拉平为同一常数。</div>
+
+    <div class="grid-two">
+      <div>
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="seqLenRange" data-i18n="lblSeqLen">词串长度 L（tokens）</label>
+            <output id="seqLenVal">24 tokens</output>
+          </div>
+          <input id="seqLenRange" type="range" min="8" max="64" step="4" value="24">
+          <div class="actions" style="margin:.3rem 0 .1rem" role="group" aria-label="词串长度预设" id="lenPresets">
+            <button type="button" class="chip" data-len="12" aria-pressed="false">L=12</button>
+            <button type="button" class="chip" data-len="24" aria-pressed="true">L=24</button>
+            <button type="button" class="chip" data-len="36" aria-pressed="false">L=36</button>
+            <button type="button" class="chip" data-len="64" aria-pressed="false">L=64 (E17-09)</button>
+          </div>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="stepsRange" data-i18n="lblSteps">反向解蔽总步数 S（1～16 步）</label>
+            <output id="stepsVal">8 steps</output>
+          </div>
+          <input id="stepsRange" type="range" min="1" max="16" step="1" value="8">
+          <div class="actions" style="margin:.3rem 0 .1rem" role="group" aria-label="步数预设" id="stepPresets">
+            <button type="button" class="chip" data-steps="1" aria-pressed="false">S=1</button>
+            <button type="button" class="chip" data-steps="2" aria-pressed="false">S=2</button>
+            <button type="button" class="chip" data-steps="4" aria-pressed="false">S=4</button>
+            <button type="button" class="chip" data-steps="8" aria-pressed="true">S=8</button>
+            <button type="button" class="chip" data-steps="16" aria-pressed="false">S=16</button>
+          </div>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="remaskRange" data-i18n="lblRemask">置信度重掩码回炉比例（低置信已揭位重盖回 [M]）</label>
+            <output id="remaskVal">15%</output>
+          </div>
+          <input id="remaskRange" type="range" min="0" max="40" step="5" value="15">
+          <p class="slider-hint" data-i18n="hintRemask">设 0% 对应标准单调 MDLM（揭开即锁死）；调高则在中间步挑出最低置信位重盖回 [M]，利用新揭晓的邻居二次纠偏。</p>
+        </div>
+
+        <div class="actions" role="group" aria-label="调度与策略选择" id="stratGroup">
+          <button type="button" class="chip" data-sched="linear" aria-pressed="true" data-i18n="schLin">线性调度 1-τ</button>
+          <button type="button" class="chip" data-sched="cosine" aria-pressed="false" data-i18n="schCos">余弦调度 cos(πτ/2)</button>
+          <button type="button" class="chip" data-strat="confidence" aria-pressed="true" data-i18n="stConf">置信度优先</button>
+          <button type="button" class="chip" data-strat="entropy" aria-pressed="false" data-i18n="stEnt">负熵优先</button>
+          <button type="button" class="chip" data-strat="random" aria-pressed="false" data-i18n="stRand">随机解蔽</button>
+        </div>
+
+        <div class="actions" role="group" aria-label="步进回放控制" id="playGroup">
+          <button type="button" id="prevStepBtn" data-i18n="btnPrev">← 上一步</button>
+          <button type="button" id="nextStepBtn" data-i18n="btnNext">下一步 →</button>
+          <button type="button" id="jumpEndBtn" data-i18n="btnJumpEnd">跳至终步 S</button>
+          <button type="button" id="jumpStartBtn" data-i18n="btnJumpStart">回到全 [M]</button>
+          <span class="badge" id="stepCursorBadge">Step 8 / 8</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="kpi-grid-3">
+          <div class="kpi-card good" id="cardTokAcc">
+            <p class="kpi-label" data-i18n="kTokAcc">当前/终步 Token 准确率</p>
+            <p class="kpi-val" id="outTokAcc">—</p>
+            <p class="kpi-sub" id="subTokAcc">—</p>
+            <p class="kpi-gloss" data-i18n="gTokAcc">双向上下文耦合去噪后的精确命中率。</p>
+          </div>
+          <div class="kpi-card" id="cardMaskedLeft">
+            <p class="kpi-label" data-i18n="kMaskedLeft">本步新揭 / 剩余 [M]</p>
+            <p class="kpi-val" id="outMaskedLeft">—</p>
+            <p class="kpi-sub" id="subMaskedLeft">—</p>
+            <p class="kpi-gloss" data-i18n="gMaskedLeft">单步并行揭晓数量及重掩码回炉计数。</p>
+          </div>
+          <div class="kpi-card info" id="cardElboEq">
+            <p class="kpi-label" data-i18n="kElboEq">4 字短语 1/τ 加权考分</p>
+            <p class="kpi-val" id="outElboEq">2.7726 nats</p>
+            <p class="kpi-sub" id="subElboEq">—</p>
+            <p class="kpi-gloss" data-i18n="gElboEq">线性调度任意 τ∈(0,1] 精确拉平为 4·ln 2。</p>
+          </div>
+        </div>
+        <div id="explainMdlm" class="note-box" aria-live="polite"></div>
+
+        <div class="phrase-box" id="phraseBox">
+          <div class="viz-head">
+            <p class="viz-cap" data-i18n="phraseTitle">“今天下雨” 4 字短语精确期望考分拉平验证（每字独立熵 ln 2 = 0.6931 nats，全句总熵 4·ln 2 = 2.7726 nats）</p>
+            <span class="badge" id="badgeTau">τ_mask = 0.50 · w = 2.000×</span>
+          </div>
+          <div class="slider-block" style="margin:.35rem 0 .45rem">
+            <div class="slider-head">
+              <label for="tauRange" data-i18n="lblTau">遮罩时间 τ_mask ∈ [0.05, 1.00]（线性调度下每字被盖概率 p_mask = τ_mask）</label>
+              <output id="tauVal">0.50</output>
+            </div>
+            <input id="tauRange" type="range" min="0.05" max="1.00" step="0.01" value="0.50">
+            <div class="actions" style="margin:.28rem 0 .06rem" role="group" aria-label="τ 快捷点" id="tauPresets">
+              <button type="button" class="chip" data-tau="0.10" aria-pressed="false">τ=0.10</button>
+              <button type="button" class="chip" data-tau="0.25" aria-pressed="false">τ=0.25</button>
+              <button type="button" class="chip" data-tau="0.50" aria-pressed="true">τ=0.50</button>
+              <button type="button" class="chip" data-tau="0.75" aria-pressed="false">τ=0.75</button>
+              <button type="button" class="chip" data-tau="1.00" aria-pressed="false">τ=1.00</button>
+            </div>
+          </div>
+          <div class="phrase-cards" id="phraseCards"></div>
+          <div class="ratio-strip" id="phraseSummary"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="viz-wrap">
+      <div class="viz-head">
+        <p class="viz-cap" data-i18n="stripCap">词串逐位并行解蔽状态网格（高亮青色 = 本步新揭晓；虚线琥珀 = 置信度重掩码回炉）</p>
+        <span class="badge" id="badgeStrip">L=24 · S=8 · confidence</span>
+      </div>
+      <div class="legend-row" id="stripLegend">
+        <span><i class="legend-dot" style="background:var(--lab-stone);border-color:var(--lab-line-strong)"></i><span data-i18n="lgMask">[M] 待解蔽</span></span>
+        <span><i class="legend-dot" style="background:var(--lab-teal-soft);border-color:var(--lab-teal)"></i><span data-i18n="lgNew">本步新揭晓</span></span>
+        <span><i class="legend-dot" style="background:var(--lab-green-soft);border-color:var(--lab-green)"></i><span data-i18n="lgOk">已锁定（命中）</span></span>
+        <span><i class="legend-dot" style="background:var(--lab-red-soft);border-color:var(--lab-red)"></i><span data-i18n="lgErr">已锁定（误差）</span></span>
+        <span><i class="legend-dot" style="background:var(--lab-amber-soft);border-color:var(--lab-amber)"></i><span data-i18n="lgRemask">置信度重掩码回炉</span></span>
+      </div>
+      <div class="token-strip" id="tokenStrip" aria-live="polite"></div>
+    </div>
+
+    <div class="viz-wrap">
+      <div class="viz-head">
+        <p class="viz-cap" data-i18n="capMdlm">(1a) 步进剩余 [M] 与置信度轨迹 与 (1b) “今天下雨” 4 字短语裸交叉熵 vs 1/τ 加权考分拉平曲线（恒等 2.7726 nats）</p>
+        <span class="badge" id="badgeMdlm">2-Token ELBO Gap = 0.00e+0</span>
+      </div>
+      <canvas id="mdlmCanvas" width="680" height="285" role="img" aria-label="吸收态掩码并行解蔽轨迹与 1/tau 期望考分拉平曲线"></canvas>
+    </div>
+
+    <div class="table-wrap">
+      <table class="lab-table" id="elboTable" aria-label="4 字短语多 τ 点裸交叉熵与 1/τ 加权考分核对表">
+        <thead>
+          <tr>
+            <th data-i18n="thTau">遮罩率 τ_mask</th>
+            <th data-i18n="thExpMask">期望掩码字数 E[N_M]</th>
+            <th data-i18n="thRawCe">裸掩码交叉熵 (nats)</th>
+            <th data-i18n="thWeight">ELBO 权重 w(τ)</th>
+            <th data-i18n="thWeightedCe">加权期望考分 (nats)</th>
+          </tr>
+        </thead>
+        <tbody id="elboTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 2: SIGMA-VAE SHANNON BOTTLENECK DUAL-BAND AUDITOR                  -->
+  <!-- ====================================================================== -->
+  <section id="panel-sigma" class="tab-panel" role="tabpanel" aria-labelledby="tab-sigma" hidden style="display:none">
+    <h2 data-i18n="m2Head">Tab 2 / σ-VAE 香农信息瓶颈双级带检核（单路 1 kbps 严带 vs VibeVoice 双路 500 bps 残差带）</h2>
+    <div class="analogy" data-i18n="m2Note">连续潜空间自回归面临“左右夹击”：噪声注入 σ 低于 Lyapunov 下界 0.1414 时，反馈特征值 λ_cl &gt; 1，暴露偏差逐帧滚雪球发散；σ 超过单路 1 kbps 信息论上界 0.172 后，单靠声学流装不下完整语音；若采用 VibeVoice 双路架构（语义流 + 声学残差流），声学通道可放宽至 500 bps 残差带 [0.172, 0.393]，但超过 0.393 则步入过噪后验坍缩区。</div>
+
+    <div class="grid-two">
+      <div>
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="sigmaRange" data-i18n="lblSigma">编码器噪声注入尺度 σ_inj（对比 0.1414 / 0.172 / 0.393 三道门槛）</label>
+            <output id="sigmaVal">0.160</output>
+          </div>
+          <input id="sigmaRange" type="range" min="0.000" max="1.000" step="0.005" value="0.160">
+          <div class="actions" style="margin:.32rem 0 .1rem" role="group" aria-label="σ 预设点" id="sigmaPresets">
+            <button type="button" class="chip" data-sigma="0.000" aria-pressed="false">σ=0.00</button>
+            <button type="button" class="chip" data-sigma="0.100" aria-pressed="false">σ=0.10 (发散)</button>
+            <button type="button" class="chip" data-sigma="0.160" aria-pressed="true">σ=0.16 (1 kbps 严带)</button>
+            <button type="button" class="chip" data-sigma="0.350" aria-pressed="false">σ=0.35 (VibeVoice 500 bps)</button>
+            <button type="button" class="chip" data-sigma="0.600" aria-pressed="false">σ=0.60 (过噪)</button>
+          </div>
+          <p class="slider-hint" data-i18n="hintSigma">基准参数对齐第 17 章 §17.4.2 与 E17-03：σ_z = √0.5 ≈ 0.7071，a = 0.96，η = 0.08，f_r = 7.5 Hz。</p>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="dimRange" data-i18n="lblDim">连续潜空间维度 D（VibeVoice 宽潜维 D=64 vs 窄潜维反例 D=16）</label>
+            <output id="dimVal">D = 64</output>
+          </div>
+          <input id="dimRange" type="range" min="16" max="128" step="16" value="64">
+          <div class="actions" style="margin:.3rem 0 .1rem" role="group" aria-label="维度预设" id="dimPresets">
+            <button type="button" class="chip" data-dim="16" aria-pressed="false">D=16 (走廊消失)</button>
+            <button type="button" class="chip" data-dim="32" aria-pressed="false">D=32</button>
+            <button type="button" class="chip" data-dim="64" aria-pressed="true">D=64 (VibeVoice)</button>
+            <button type="button" class="chip" data-dim="128" aria-pressed="false">D=128</button>
+          </div>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="frRange" data-i18n="lblFr">声学潜帧率 f_r（Hz，VibeVoice = 7.5 Hz，Mimi/Pocket-TTS = 12.5 Hz）</label>
+            <output id="frVal">7.5 Hz</output>
+          </div>
+          <input id="frRange" type="range" min="5.0" max="25.0" step="0.5" value="7.5">
+        </div>
+      </div>
+
+      <div>
+        <div class="kpi-grid-3">
+          <div class="kpi-card good" id="cardBitrate">
+            <p class="kpi-label" data-i18n="kBitrate">香农潜信道码率 R</p>
+            <p class="kpi-val" id="outBitrate">—</p>
+            <p class="kpi-sub" id="subBitrate">—</p>
+            <p class="kpi-gloss" data-i18n="gBitrate">R = f_r · (D/2) · log₂(1 + σ_z² / σ²)。</p>
+          </div>
+          <div class="kpi-card good" id="cardLambda">
+            <p class="kpi-label" data-i18n="kLambda">反馈谱半径 λ_cl</p>
+            <p class="kpi-val" id="outLambda">—</p>
+            <p class="kpi-sub" id="subLambda">—</p>
+            <p class="kpi-gloss" data-i18n="gLambda">须严格 &lt; 1.0 才满足李雅普诺夫收敛。</p>
+          </div>
+          <div class="kpi-card" id="cardBand">
+            <p class="kpi-label" data-i18n="kBand">双级带检核结论</p>
+            <p class="kpi-val" id="outBand">—</p>
+            <p class="kpi-sub" id="subBand">—</p>
+            <p class="kpi-gloss" data-i18n="gBand">实时对照 1 kbps 严带与 500 bps 残差带。</p>
+          </div>
+        </div>
+        <div id="explainSigma" class="note-box" aria-live="polite"></div>
+
+        <div class="table-wrap">
+          <table class="lab-table" id="bandTable" aria-label="σ-VAE 双级带边界数值核对表">
+            <thead>
+              <tr>
+                <th data-i18n="thBandName">设计走廊 / 边界</th>
+                <th data-i18n="thBandRange">σ 区间（当前 D, f_r）</th>
+                <th data-i18n="thBandRate">对应码率门槛</th>
+                <th data-i18n="thBandStatus">当前状态</th>
+              </tr>
+            </thead>
+            <tbody id="bandTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="viz-wrap">
+      <div class="viz-head">
+        <p class="viz-cap" data-i18n="capSigma">(2a) σ-VAE 双级带（失稳红区 / 1 kbps 严带 / VibeVoice 500 bps 残差带 / 过噪区）与 λ_cl、码率曲线 与 (2b) 120 步展开误差包络</p>
+        <span class="badge" id="badgeSigma">σ_min=0.1414 · σ_1k=0.1717 · σ_500=0.3930</span>
+      </div>
+      <canvas id="sigmaCanvas" width="680" height="285" role="img" aria-label="sigma-VAE 双级带码率与李雅普诺夫稳定曲线"></canvas>
+    </div>
+  </section>
+
+  <details>
+    <summary data-i18n="mathSum">展开查看 Sim-14 精确公式与 Python 代码核对拍契约</summary>
+    <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
+  </details>
+</main>
+
+<script src="lab_core.js"></script>
+<script id="lab-model">
+const Sim14 = (function () {
+  "use strict";
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  /* ------------------------------------------------------------------------
+   * 1. Exact port of ch16/core/absorbing_mdlm_block.py
+   * ------------------------------------------------------------------------ */
+
+  function absorbingMaskSchedule(tau, schedule) {
+    const t = Number(tau);
+    if (!(t > 0.0 && t <= 1.0)) {
+      throw new Error("diffusion time tau must lie in (0, 1]");
+    }
+    const sch = schedule || "linear";
+    let alpha, alphaPrime;
+    if (sch === "linear") {
+      alpha = 1.0 - t;
+      alphaPrime = -1.0;
+    } else if (sch === "cosine") {
+      alpha = Math.cos(0.5 * Math.PI * t);
+      alphaPrime = -0.5 * Math.PI * Math.sin(0.5 * Math.PI * t);
+    } else if (sch === "cosine_sq") {
+      const c = Math.cos(0.5 * Math.PI * t);
+      const s = Math.sin(0.5 * Math.PI * t);
+      alpha = c * c;
+      alphaPrime = -Math.PI * c * s;
+    } else {
+      throw new Error("unsupported schedule: " + sch);
+    }
+    const maskProb = 1.0 - alpha;
+    const elboWeight = (-alphaPrime) / Math.max(maskProb, 1e-12);
+    return {
+      alpha: alpha,
+      mask_prob: maskProb,
+      alpha_prime: alphaPrime,
+      elbo_weight: elboWeight
+    };
+  }
+
+  // Exact 4-token phrase ("今天下雨") expected raw CE vs ELBO-weighted score
+  // Default hPerToken = ln(2) => total H = 4*ln(2) = 2.772588722239781 nats (~2.7726 nats)
+  function evaluateFourCharElboEqualization(tau, schedule, hPerToken, nTokens) {
+    const n = nTokens === undefined ? 4 : nTokens;
+    const hTok = hPerToken === undefined ? Math.LN2 : hPerToken;
+    const sch = schedule || "linear";
+    const s = absorbingMaskSchedule(tau, sch);
+    const pMask = s.mask_prob;
+    const w = s.elbo_weight;
+
+    // Enumerate exact binomial distribution over k = 0..n masked tokens
+    let comb = 1;
+    let rawCeExact = 0.0;
+    let expectedMasked = 0.0;
+    const kBreakdown = [];
+    for (let k = 0; k <= n; k++) {
+      if (k > 0) comb = (comb * (n - k + 1)) / k;
+      const probK = comb * Math.pow(pMask, k) * Math.pow(1.0 - pMask, n - k);
+      const lossK = k * hTok;
+      rawCeExact += probK * lossK;
+      expectedMasked += probK * k;
+      kBreakdown.push({
+        k: k,
+        prob: probK,
+        raw_loss_nats: lossK,
+        weighted_loss_nats: w * lossK
+      });
+    }
+    const weightedCeExact = w * rawCeExact;
+    const trueTotalEntropy = n * hTok;
+    return {
+      tau: Number(tau),
+      schedule: sch,
+      n_tokens: n,
+      h_per_token_nats: hTok,
+      true_total_entropy_nats: trueTotalEntropy,
+      alpha: s.alpha,
+      mask_prob: pMask,
+      elbo_weight: w,
+      expected_masked_tokens: expectedMasked,
+      raw_expected_ce_nats: rawCeExact,
+      weighted_expected_ce_nats: weightedCeExact,
+      equalization_gap_nats: Math.abs(weightedCeExact - trueTotalEntropy),
+      k_breakdown: kBreakdown
+    };
+  }
+
+  // Gauss-Legendre nodes & weights via Newton-Raphson on P_n(x) for exact 2-token ELBO verification
+  function gaussLegendre(n) {
+    const nodes = new Float64Array(n);
+    const weights = new Float64Array(n);
+    const m = Math.floor((n + 1) / 2);
+    for (let i = 0; i < m; i++) {
+      let z = Math.cos(Math.PI * (i + 0.75) / (n + 0.5));
+      let pp = 0.0;
+      for (let it = 0; it < 20; it++) {
+        let p1 = 1.0, p2 = 0.0;
+        for (let j = 1; j <= n; j++) {
+          const p3 = p2;
+          p2 = p1;
+          p1 = ((2.0 * j - 1.0) * z * p2 - (j - 1.0) * p3) / j;
+        }
+        pp = n * (z * p1 - p2) / (z * z - 1.0);
+        const z1 = z;
+        z = z1 - p1 / pp;
+        if (Math.abs(z - z1) < 1e-15) break;
+      }
+      nodes[i] = -z;
+      nodes[n - 1 - i] = z;
+      const w = 2.0 / ((1.0 - z * z) * pp * pp);
+      weights[i] = w;
+      weights[n - 1 - i] = w;
+    }
+    return { nodes: nodes, weights: weights };
+  }
+
+  function exactVsElboToyMdm(pJoint, schedule, nQuad) {
+    const sch = schedule || "linear";
+    const qN = nQuad || 128;
+    const rows = pJoint.length;
+    const cols = pJoint[0].length;
+    const p1 = new Float64Array(rows);
+    const p2 = new Float64Array(cols);
+    let hJoint = 0.0;
+    for (let i = 0; i < rows; i++) {
+      for (let j = 0; j < cols; j++) {
+        const v = pJoint[i][j];
+        p1[i] += v;
+        p2[j] += v;
+        if (v > 1e-15) hJoint -= v * Math.log(v);
+      }
+    }
+    let h1 = 0.0, h2 = 0.0;
+    for (let i = 0; i < rows; i++) if (p1[i] > 1e-15) h1 -= p1[i] * Math.log(p1[i]);
+    for (let j = 0; j < cols; j++) if (p2[j] > 1e-15) h2 -= p2[j] * Math.log(p2[j]);
+    const h1Given2 = hJoint - h2;
+    const h2Given1 = hJoint - h1;
+    const mutualInfo = h1 + h2 - hJoint;
+
+    const gl = gaussLegendre(qN);
+    let elboBayes = 0.0;
+    let elboFact = 0.0;
+    for (let k = 0; k < qN; k++) {
+      const tau = 0.5 * (gl.nodes[k] + 1.0);
+      const wq = 0.5 * gl.weights[k];
+      const s = absorbingMaskSchedule(tau, sch);
+      const mp = s.mask_prob;
+      const al = s.alpha;
+      const wt = s.elbo_weight;
+      elboBayes += wq * wt * (mp * al * (h1Given2 + h2Given1) + mp * mp * (h1 + h2));
+      elboFact += wq * wt * (mp * al * (h1 + h2) + mp * mp * (h1 + h2));
+    }
+    return {
+      exact_nll_h_joint: hJoint,
+      mutual_info_nats: mutualInfo,
+      elbo_bayes_optimal: elboBayes,
+      bayes_elbo_gap: Math.abs(elboBayes - hJoint),
+      elbo_factorized: elboFact,
+      factorized_excess_over_h_joint: elboFact - hJoint,
+      expected_excess_mi: mutualInfo
+    };
+  }
+
+  // Exact port of _coupled_bidirectional_logits from absorbing_mdlm_block.py
+  function coupledBidirectionalLogits(xCur, targetTokens, vocabSize, maskId, couplingStrength, baseSignal, editAnchorBoost) {
+    const seqLen = xCur.length;
+    const cs = couplingStrength === undefined ? 2.8 : couplingStrength;
+    const bs = baseSignal === undefined ? 1.15 : baseSignal;
+    const eab = editAnchorBoost === undefined ? 1.0 : editAnchorBoost;
+    const logits = [];
+    for (let i = 0; i < seqLen; i++) {
+      const row = new Float64Array(vocabSize);
+      const baseMod = bs * (0.75 + 0.5 * Math.abs(Math.sin(0.65 * i + 0.3)));
+      const tgt = ((targetTokens[i] % vocabSize) + vocabSize) % vocabSize;
+      row[(tgt + 1) % vocabSize] += 0.55;
+      row[(tgt - 1 + vocabSize) % vocabSize] += 0.45;
+
+      let neighborSupport = 0.0;
+      const nbs = [i - 1, i + 1];
+      for (let ni = 0; ni < 2; ni++) {
+        const nb = nbs[ni];
+        if (nb >= 0 && nb < seqLen && xCur[nb] !== maskId) {
+          if (xCur[nb] === targetTokens[nb]) {
+            neighborSupport += 1.0;
+          } else {
+            const errShift = (((xCur[nb] - targetTokens[nb]) % vocabSize) + vocabSize) % vocabSize;
+            row[(tgt + errShift) % vocabSize] += 0.65;
+          }
+        }
+      }
+      row[tgt] += baseMod + eab * cs * neighborSupport;
+      logits.push(row);
+    }
+    return logits;
+  }
+
+  // Deterministic PRNG (Mulberry32) for reproducible interactive step traces in JS
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function makeTargetSequence(seqLen, vocabSize) {
+    const tgt = new Array(seqLen);
+    for (let i = 0; i < seqLen; i++) {
+      const ph = seqLen > 1 ? (3.0 * Math.PI * i) / (seqLen - 1) : 0.0;
+      const v = Math.round(4.0 + 3.5 * Math.sin(ph));
+      tgt[i] = ((v % vocabSize) + vocabSize) % vocabSize;
+    }
+    return tgt;
+  }
+
+  function simulateParallelUnmask(opts) {
+    const seqLen = Math.round(clamp(opts.seqLen || 24, 4, 64));
+    const nSteps = Math.round(clamp(opts.nSteps || 8, 1, 16));
+    const schedule = opts.schedule || "linear";
+    const strategy = opts.strategy || "confidence";
+    const remaskRatio = clamp(opts.remaskRatio || 0.0, 0.0, 0.45);
+    const vocabSize = 12;
+    const maskId = 12;
+    const temperature = 0.45;
+    const couplingStrength = 2.8;
+    const seed = opts.seed || 1509;
+    const rng = mulberry32(seed);
+
+    const tgt = makeTargetSequence(seqLen, vocabSize);
+    const x = new Array(seqLen).fill(maskId);
+    const confMap = new Float64Array(seqLen);
+    const unmaskStep = new Array(seqLen).fill(-1);
+
+    const snapshots = [{
+      step: 0,
+      tokens: x.slice(),
+      newlyUnmasked: [],
+      remasked: [],
+      remainingMasked: seqLen,
+      meanConfidence: 0.0,
+      accSoFar: 0.0,
+      confs: Array.from(confMap)
+    }];
+
+    for (let s = 0; s < nSteps; s++) {
+      // Optional confidence-based remasking before intermediate step (s > 0 && s < nSteps)
+      const remaskedThisStep = [];
+      if (remaskRatio > 0.0 && s > 0) {
+        const revealed = [];
+        for (let i = 0; i < seqLen; i++) {
+          if (x[i] !== maskId) revealed.push({ idx: i, conf: confMap[i] });
+        }
+        const nRemask = Math.min(
+          Math.floor(revealed.length * remaskRatio),
+          Math.max(0, revealed.length - 1)
+        );
+        if (nRemask > 0 && s < nSteps - 1) {
+          revealed.sort((a, b) => a.conf - b.conf);
+          for (let r = 0; r < nRemask; r++) {
+            const pos = revealed[r].idx;
+            x[pos] = maskId;
+            confMap[pos] = 0.0;
+            remaskedThisStep.push(pos);
+          }
+        }
+      }
+
+      const maskedIdx = [];
+      for (let i = 0; i < seqLen; i++) if (x[i] === maskId) maskedIdx.push(i);
+      if (maskedIdx.length === 0) break;
+
+      let targetRemaining = 0;
+      if (s < nSteps - 1) {
+        const tauNext = 1.0 - (s + 1) / nSteps;
+        const schedNext = absorbingMaskSchedule(tauNext, schedule);
+        targetRemaining = Math.round(seqLen * schedNext.mask_prob);
+        targetRemaining = Math.min(targetRemaining, maskedIdx.length - 1);
+      }
+      const kUnmask = Math.max(1, maskedIdx.length - targetRemaining);
+
+      const logits = coupledBidirectionalLogits(x, tgt, vocabSize, maskId, couplingStrength, 1.15, 1.0);
+      const candidates = [];
+      for (let mi = 0; mi < maskedIdx.length; mi++) {
+        const pos = maskedIdx[mi];
+        const row = logits[pos];
+        let maxR = -Infinity, maxS = -Infinity;
+        for (let v = 0; v < vocabSize; v++) {
+          if (row[v] > maxR) maxR = row[v];
+          const sv = row[v] / temperature;
+          if (sv > maxS) maxS = sv;
+        }
+        const rawP = new Float64Array(vocabSize);
+        const sampP = new Float64Array(vocabSize);
+        let sumR = 0.0, sumS = 0.0;
+        for (let v = 0; v < vocabSize; v++) {
+          rawP[v] = Math.exp(row[v] - maxR);
+          sumR += rawP[v];
+          sampP[v] = Math.exp(row[v] / temperature - maxS);
+          sumS += sampP[v];
+        }
+        for (let v = 0; v < vocabSize; v++) {
+          rawP[v] /= sumR;
+          sampP[v] /= sumS;
+        }
+
+        // Sample candidate token from sampP
+        const u = rng();
+        let cdf = 0.0, candTok = vocabSize - 1;
+        for (let v = 0; v < vocabSize; v++) {
+          cdf += sampP[v];
+          if (u <= cdf) { candTok = v; break; }
+        }
+        const conf = rawP[candTok];
+        let score = conf;
+        if (strategy === "entropy") {
+          let ent = 0.0;
+          for (let v = 0; v < vocabSize; v++) {
+            const pv = Math.max(rawP[v], 1e-12);
+            ent -= rawP[v] * Math.log(pv);
+          }
+          score = -ent;
+        } else if (strategy === "random") {
+          score = rng();
+        }
+        candidates.push({ pos: pos, tok: candTok, conf: conf, score: score });
+      }
+
+      candidates.sort((a, b) => b.score - a.score);
+      const chosen = candidates.slice(0, kUnmask);
+      const newlyUnmasked = [];
+      let confSum = 0.0;
+      for (let c = 0; c < chosen.length; c++) {
+        const item = chosen[c];
+        x[item.pos] = item.tok;
+        confMap[item.pos] = item.conf;
+        unmaskStep[item.pos] = s + 1;
+        newlyUnmasked.push(item.pos);
+        confSum += item.conf;
+      }
+
+      let rem = 0, revealedCnt = 0, correctCnt = 0;
+      for (let i = 0; i < seqLen; i++) {
+        if (x[i] === maskId) rem++;
+        else {
+          revealedCnt++;
+          if (x[i] === tgt[i]) correctCnt++;
+        }
+      }
+      snapshots.push({
+        step: s + 1,
+        tokens: x.slice(),
+        newlyUnmasked: newlyUnmasked,
+        remasked: remaskedThisStep,
+        remainingMasked: rem,
+        meanConfidence: chosen.length ? confSum / chosen.length : 0.0,
+        accSoFar: revealedCnt ? correctCnt / revealedCnt : 0.0,
+        confs: Array.from(confMap)
+      });
+    }
+
+    let finalCorrect = 0;
+    for (let i = 0; i < seqLen; i++) if (x[i] === tgt[i]) finalCorrect++;
+    let transCorrect = 0;
+    for (let i = 0; i < seqLen - 1; i++) {
+      const td = (((tgt[i + 1] - tgt[i]) % vocabSize) + vocabSize) % vocabSize;
+      const pd = (((x[i + 1] - x[i]) % vocabSize) + vocabSize) % vocabSize;
+      if (td === pd) transCorrect++;
+    }
+    return {
+      seqLen: seqLen,
+      nSteps: nSteps,
+      schedule: schedule,
+      strategy: strategy,
+      remaskRatio: remaskRatio,
+      maskId: maskId,
+      target: tgt,
+      finalTokens: x,
+      finalAccuracy: finalCorrect / seqLen,
+      transitionAccuracy: seqLen > 1 ? transCorrect / (seqLen - 1) : 1.0,
+      unmaskStep: unmaskStep,
+      snapshots: snapshots
+    };
+  }
+
+  /* ------------------------------------------------------------------------
+   * 2. Exact port of ch16/core/continuous_ar_vae.py (sigma-VAE & Shannon band)
+   * ------------------------------------------------------------------------ */
+
+  function sigmaVaeDualBandAudit(sigmaInj, opts) {
+    const o = opts || {};
+    const dim = Number(o.latentDim !== undefined ? o.latentDim : 64);
+    const frameRateHz = Number(o.frameRateHz !== undefined ? o.frameRateHz : 7.5);
+    const sigmaZ2 = Number(o.sigmaZ2 !== undefined ? o.sigmaZ2 : 0.5);
+    const sigmaZ = Math.sqrt(sigmaZ2);
+    const transitionA = Number(o.transitionA !== undefined ? o.transitionA : 0.96);
+    const feedbackGain = Number(o.feedbackGain !== undefined ? o.feedbackGain : 0.08);
+    const stepNoiseStd = Number(o.stepNoiseStd !== undefined ? o.stepNoiseStd : 0.035);
+    const rStrictBps = Number(o.rStrictBps !== undefined ? o.rStrictBps : 1000.0);
+    const rDualBps = Number(o.rDualBps !== undefined ? o.rDualBps : 500.0);
+
+    const sig = Math.max(0.0, Number(sigmaInj));
+    const shrinkGamma = sigmaZ2 / (sigmaZ2 + sig * sig);
+    const lambdaCl = shrinkGamma * (transitionA + feedbackGain);
+    const sigmaMin = Math.sqrt(sigmaZ2 * Math.max(transitionA + feedbackGain - 1.0, 0.0));
+    const lyapunovStable = lambdaCl < 1.0;
+
+    // Shannon Gaussian channel capacity (Eq. 17-27)
+    const capBitsPerDim = sig > 0.0 ? 0.5 * Math.log2(1.0 + sigmaZ2 / (sig * sig)) : Infinity;
+    const capBitsPerFrame = dim * capBitsPerDim;
+    const bitrateBps = frameRateHz * capBitsPerFrame;
+    const snrDb = sig > 0.0 ? 10.0 * Math.log10(sigmaZ2 / (sig * sig)) : Infinity;
+
+    function sigmaMaxForRate(rMin) {
+      const expTerm = (2.0 * rMin) / (dim * frameRateHz);
+      const denom = Math.sqrt(Math.max(Math.pow(2.0, expTerm) - 1.0, 1e-18));
+      return sigmaZ / denom;
+    }
+
+    const sigmaMax1000 = sigmaMaxForRate(rStrictBps);
+    const sigmaMax500 = sigmaMaxForRate(rDualBps);
+    const strictCorridorExists = sigmaMax1000 > sigmaMin;
+    const dualCorridorExists = sigmaMax500 > sigmaMin;
+
+    let bandStatus;
+    if (!lyapunovStable) {
+      bandStatus = "UNSTABLE";
+    } else if (bitrateBps >= rStrictBps) {
+      bandStatus = "STRICT_1KBPS";
+    } else if (bitrateBps >= rDualBps) {
+      bandStatus = "DUAL_RESIDUAL_500BPS";
+    } else {
+      bandStatus = "OVERNOISY_COLLAPSE";
+    }
+
+    const noiseFloorRms = lyapunovStable
+      ? Math.sqrt((stepNoiseStd * stepNoiseStd) / Math.max(1.0 - lambdaCl * lambdaCl, 1e-12))
+      : Infinity;
+
+    // Deterministic analytical 120-step RMS rollout envelope (noise + ridge bias)
+    const steps = 120;
+    const rmsCurve = new Array(steps);
+    let errVar = 0.0;
+    const biasAmp = (1.0 - shrinkGamma) * transitionA * 0.15 * sigmaZ;
+    let biasAcc = 0.0;
+    for (let t = 0; t < steps; t++) {
+      rmsCurve[t] = Math.min(50.0, Math.sqrt(errVar + biasAcc * biasAcc));
+      errVar = Math.min(2500.0, lambdaCl * lambdaCl * errVar + stepNoiseStd * stepNoiseStd);
+      biasAcc = Math.min(50.0, Math.abs(lambdaCl * biasAcc) + biasAmp);
+    }
+
+    return {
+      sigma_inj: sig,
+      latent_dim: dim,
+      frame_rate_hz: frameRateHz,
+      sigma_z: sigmaZ,
+      sigma_z2: sigmaZ2,
+      shrink_gamma: shrinkGamma,
+      lambda_closed_loop: lambdaCl,
+      lyapunov_stable: lyapunovStable,
+      critical_sigma_min: sigmaMin,
+      sigma_max_1kbps: sigmaMax1000,
+      sigma_max_500bps: sigmaMax500,
+      strict_corridor_exists: strictCorridorExists,
+      dual_corridor_exists: dualCorridorExists,
+      capacity_bits_per_dim: capBitsPerDim,
+      capacity_bits_per_frame: capBitsPerFrame,
+      bitrate_bps: bitrateBps,
+      latent_snr_db: snrDb,
+      noise_floor_rms: noiseFloorRms,
+      band_status: bandStatus,
+      rms_curve_120: rmsCurve,
+      final_rms_120: rmsCurve[steps - 1]
+    };
+  }
+
+  function vibevoiceStrideAndHorizon(sampleRate, strides, contextTokens, textOverheadFraction) {
+    const sr = sampleRate === undefined ? 24000 : sampleRate;
+    const st = strides || [8, 5, 5, 4, 2, 2];
+    const ctx = contextTokens === undefined ? 65536 : contextTokens;
+    const textFrac = textOverheadFraction === undefined ? 0.20 : textOverheadFraction;
+    let comp = 1;
+    for (let i = 0; i < st.length; i++) comp *= st[i];
+    const frameRate = sr / comp;
+    const frameMs = 1000.0 / frameRate;
+    const audioBudget = Math.floor(ctx * (1.0 - textFrac));
+    return {
+      compression_ratio: comp,
+      frame_rate_hz: frameRate,
+      frame_duration_ms: frameMs,
+      frames_for_90min: Math.round(90.0 * 60.0 * frameRate),
+      audio_budget_tokens_at_64k: audioBudget,
+      max_minutes_vibevoice_7p5hz: (audioBudget / frameRate) / 60.0
+    };
+  }
+
+  return {
+    absorbingMaskSchedule: absorbingMaskSchedule,
+    evaluateFourCharElboEqualization: evaluateFourCharElboEqualization,
+    exactVsElboToyMdm: exactVsElboToyMdm,
+    coupledBidirectionalLogits: coupledBidirectionalLogits,
+    simulateParallelUnmask: simulateParallelUnmask,
+    sigmaVaeDualBandAudit: sigmaVaeDualBandAudit,
+    vibevoiceStrideAndHorizon: vibevoiceStrideAndHorizon
+  };
+})();
+if (typeof window !== "undefined") window.Sim14 = Sim14;
+</script>
+<script>
+(function () {
+  "use strict";
+
+  const Core = (typeof window !== "undefined" && window.LabCore) ? window.LabCore : {
+    escHtml: s => String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])),
+    detectLang: () => "zh",
+    getTheme: () => "light",
+    applyTheme: t => t,
+    onThemeChange: () => {},
+    getCanvasPalette: () => ({ bg: "#FAF8F2", plotBg: "#FFFFFF", grid: "#E0DAD0", border: "#262A30", ink: "#14191F", muted: "#525D69", teal: "#0F6A73", tealSoft: "#93C2C7", red: "#B42318", redSoft: "#E6A8A2", amber: "#B45309", green: "#1F6F4A", indigo: "#5B4B9A", pillBg: "#FAF8F2", pillBorder: "#D5CEC0", pillText: "#5A3D28" }),
+    initThemeAndEmbed: () => ({ embed: false, theme: "light" }),
+    schedulePostHeight: () => {},
+    syncSiteLinks: () => {}
+  };
+
+  Core.initThemeAndEmbed({ labId: "sim14" });
+
+  const TAB_IDS = ["mdlm", "sigma"];
+  const P_JOINT_REF = [
+    [0.34, 0.04, 0.01, 0.01],
+    [0.03, 0.22, 0.04, 0.01],
+    [0.01, 0.03, 0.14, 0.02],
+    [0.01, 0.01, 0.02, 0.06]
+  ];
+
+  const I18N = {
+    zh: {
+      pageTitle: "Sim-14 · 吸收态掩码并行解蔽、1/τ 考分拉平与 σ-VAE 双级带检核台",
+      navLabel: "课程导航",
+      ceGroupLabel: "快捷反例触发器",
+      tablistLabel: "实验模块切换",
+      lenPresetsLabel: "词串长度预设",
+      stepPresetsLabel: "步数预设",
+      stratGroupLabel: "调度与策略选择",
+      playGroupLabel: "步进回放控制",
+      tauPresetsLabel: "τ 快捷点",
+      sigmaPresetsLabel: "σ 预设点",
+      dimPresetsLabel: "维度预设",
+      elboTableLabel: "4 字短语多 τ 点裸交叉熵与 1/τ 加权考分核对表",
+      bandTableLabel: "σ-VAE 双级带边界数值核对表",
+      mdlmAria: "吸收态掩码并行解蔽轨迹与 1/tau 期望考分拉平曲线",
+      sigmaAria: "sigma-VAE 双级带码率与李雅普诺夫稳定曲线",
+      backHome: "← 中文课程站",
+      backCh17: "返回第 17 章正文 →",
+      themeDark: "暗黑模式",
+      themeLight: "暖纸浅色",
+      kicker: "全模态与语音语言模型 · Tier A 真数学核微模拟器 Sim-14",
+      title: "吸收态掩码并行解蔽、1/τ 考分拉平与 σ-VAE 双级带检核台",
+      tierBadge: "[Tier A · 真实物理/数学核 · 已与 Python 代码核对拍]",
+      tierMeta: "对齐 ch16/core/absorbing_mdlm_block.py & continuous_ar_vae.py · Ch17 Eq. (17-5, 17-13–17-15, 17-24–17-27)",
+      intro: "将第 17 章两条突破离散自回归瓶颈的核心机理放入同一验证台：Tab 1 逐步可视化吸收态掩码离散扩散（MDLM）的并行解蔽与置信度重掩码，并精确验证 4 字短语在任意遮罩率 τ 下的裸交叉熵与 1/τ 加权考分恒等拉平（2.7726 nats）；Tab 2 检核 σ-VAE 在单路 1 kbps 严带 [0.1414, 0.172] 与 VibeVoice 双路 500 bps 残差带 [0.172, 0.393] 之间的稳定性与信息率边界。",
+      guideTitle: "3 步引导探索（并行解蔽 → 1/τ 考分拉平 → σ-VAE 双级稳定走廊）",
+      g1h: "对比 S=1 与 S=8 并行解蔽",
+      g1p: "在 Tab 1 点「反例 A」将步数调到 S=1，看邻居缺少上下文导致局部耦合错误；再升至 S=8 并点「下一步」，观察高置信度锚点如何逐轮带动两侧解蔽。",
+      g2h: "拖动 τ_mask 验证 2.7726 nats",
+      g2p: "拖动线性调度 τ_mask 从 0.10 到 1.00：裸交叉熵随 τ 线性倾斜（0.2773 → 2.7726 nats），乘上 1/τ 后在任意 τ 下精确拉平为 4·ln(2) = 2.7726 nats。",
+      g3h: "扫过 σ-VAE 双级安全带",
+      g3p: "切到 Tab 2 拖动 σ：低于 0.1414 触发暴露偏差发散；[0.1414, 0.172] 守住单路 1 kbps；[0.172, 0.393] 为 VibeVoice 双路 500 bps 残差带；超过 0.393 触发过噪警告。",
+      ceOneStep: "反例 A：S=1 一步硬解蔽（无邻居上下文）",
+      ceLowTau: "反例 B：τ=0.10 裸交叉熵坍缩至 0.2773 nats",
+      ceUnstable: "反例 C：σ=0.10 < 0.1414 暴露偏差发散",
+      ceNarrowDim: "反例 D：窄潜维 D=16 稳定走廊彻底消失",
+      btnReset: "恢复默认",
+      t1k: "TAB 1 · 吸收态掩码离散扩散",
+      t1n: "并行解蔽步进模拟器与 1/τ 期望考分拉平验证",
+      t2k: "TAB 2 · σ-VAE 香农信息瓶颈",
+      t2n: "单路 1 kbps 严带 vs VibeVoice 双路 500 bps 残差带检核",
+      m1Head: "Tab 1 / 吸收态掩码并行解蔽步进模拟器与 4 字短语 1/τ 考分拉平（Eq. 17-13–17-15）",
+      m1Note: "离散扩散把全句先盖成 [M]，反向按步数 S 逐步揭晓。高置信度位置先锁定，为相邻位置提供双向上下文；若引入置信度重掩码，还能把中间步不确定的低置信位重新盖回 [M] 复审。而在训练损失里，给遮罩率 τ 的掩码交叉熵乘上 1/τ，恰好把不同难度试卷的期望考分拉平为同一常数。",
+      lblSeqLen: "词串长度 L（tokens）",
+      lblSteps: "反向解蔽总步数 S（1～16 步）",
+      lblRemask: "置信度重掩码回炉比例（低置信已揭位重盖回 [M]）",
+      hintRemask: "设 0% 对应标准单调 MDLM（揭开即锁死）；调高则在中间步挑出最低置信位重盖回 [M]，利用新揭晓的邻居二次纠偏。",
+      schLin: "线性调度 1-τ",
+      schCos: "余弦调度 cos(πτ/2)",
+      stConf: "置信度优先",
+      stEnt: "负熵优先",
+      stRand: "随机解蔽",
+      btnPrev: "← 上一步",
+      btnNext: "下一步 →",
+      btnJumpEnd: "跳至终步 S",
+      btnJumpStart: "回到全 [M]",
+      kTokAcc: "当前/终步 Token 准确率",
+      gTokAcc: "双向上下文耦合去噪后的精确命中率。",
+      kMaskedLeft: "本步新揭 / 剩余 [M]",
+      gMaskedLeft: "单步并行揭晓数量及重掩码回炉计数。",
+      kElboEq: "4 字短语 1/τ 加权考分",
+      gElboEq: "线性调度任意 τ∈(0,1] 精确拉平为 4·ln 2。",
+      phraseTitle: "“今天下雨” 4 字短语精确期望考分拉平验证（每字独立熵 ln 2 = 0.6931 nats，全句总熵 4·ln 2 = 2.7726 nats）",
+      lblTau: "遮罩时间 τ_mask ∈ [0.05, 1.00]（线性调度下每字被盖概率 p_mask = τ_mask）",
+      stripCap: "词串逐位并行解蔽状态网格（高亮青色 = 本步新揭晓；虚线琥珀 = 置信度重掩码回炉）",
+      lgMask: "[M] 待解蔽",
+      lgNew: "本步新揭晓",
+      lgOk: "已锁定（命中）",
+      lgErr: "已锁定（误差）",
+      lgRemask: "置信度重掩码回炉",
+      capMdlm: "(1a) 步进剩余 [M] 与置信度轨迹 与 (1b) “今天下雨” 4 字短语裸交叉熵 vs 1/τ 加权考分拉平曲线（恒等 2.7726 nats）",
+      thTau: "遮罩率 τ_mask",
+      thExpMask: "期望掩码字数 E[N_M]",
+      thRawCe: "裸掩码交叉熵 (nats)",
+      thWeight: "ELBO 权重 w(τ)",
+      thWeightedCe: "加权期望考分 (nats)",
+      m2Head: "Tab 2 / σ-VAE 香农信息瓶颈双级带检核（单路 1 kbps 严带 vs VibeVoice 双路 500 bps 残差带）",
+      m2Note: "连续潜空间自回归面临“左右夹击”：噪声注入 σ 低于 Lyapunov 下界 0.1414 时，反馈特征值 λ_cl > 1，暴露偏差逐帧滚雪球发散；σ 超过单路 1 kbps 信息论上界 0.172 后，单靠声学流装不下完整语音；若采用 VibeVoice 双路架构（语义流 + 声学残差流），声学通道可放宽至 500 bps 残差带 [0.172, 0.393]，但超过 0.393 则步入过噪后验坍缩区。",
+      lblSigma: "编码器噪声注入尺度 σ_inj（对比 0.1414 / 0.172 / 0.393 三道门槛）",
+      hintSigma: "基准参数对齐第 17 章 §17.4.2 与 E17-03：σ_z = √0.5 ≈ 0.7071，a = 0.96，η = 0.08，f_r = 7.5 Hz。",
+      lblDim: "连续潜空间维度 D（VibeVoice 宽潜维 D=64 vs 窄潜维反例 D=16）",
+      lblFr: "声学潜帧率 f_r（Hz，VibeVoice = 7.5 Hz，Mimi/Pocket-TTS = 12.5 Hz）",
+      kBitrate: "香农潜信道码率 R",
+      gBitrate: "R = f_r · (D/2) · log₂(1 + σ_z² / σ²)。",
+      kLambda: "反馈谱半径 λ_cl",
+      gLambda: "须严格 < 1.0 才满足李雅普诺夫收敛。",
+      kBand: "双级带检核结论",
+      gBand: "实时对照 1 kbps 严带与 500 bps 残差带。",
+      thBandName: "设计走廊 / 边界",
+      thBandRange: "σ 区间（当前 D, f_r）",
+      thBandRate: "对应码率门槛",
+      thBandStatus: "当前状态",
+      capSigma: "(2a) σ-VAE 双级带（失稳红区 / 1 kbps 严带 / VibeVoice 500 bps 残差带 / 过噪区）与 λ_cl、码率曲线 与 (2b) 120 步展开误差包络",
+      mathSum: "展开查看 Sim-14 精确公式与 Python 代码核对拍契约",
+      phraseChars: ["今", "天", "下", "雨"]
+    },
+    en: {
+      pageTitle: "Sim-14 · Absorbing-Mask Parallel Unmasking, 1/τ ELBO Equalization & σ-VAE Band Lab",
+      navLabel: "Course Navigation",
+      ceGroupLabel: "Counterexample Triggers",
+      tablistLabel: "Simulator Tabs",
+      lenPresetsLabel: "Sequence Length Presets",
+      stepPresetsLabel: "Step Presets",
+      stratGroupLabel: "Schedule and Strategy",
+      playGroupLabel: "Step Playback Controls",
+      tauPresetsLabel: "Tau Presets",
+      sigmaPresetsLabel: "Sigma Presets",
+      dimPresetsLabel: "Latent Dimension Presets",
+      elboTableLabel: "4-Token Phrase Raw CE vs 1/tau Weighted Score Verification Table",
+      bandTableLabel: "sigma-VAE Dual-Band Threshold Verification Table",
+      mdlmAria: "Absorbing-mask parallel unmasking trajectory and 1/tau expected score equalization curve",
+      sigmaAria: "sigma-VAE dual-band Shannon bitrate and Lyapunov stability curve",
+      backHome: "← English Course Site",
+      backCh17: "Back to Chapter 17 →",
+      themeDark: "Dark Mode",
+      themeLight: "Warm Paper",
+      kicker: "Omni-Modal & Speech LM · Tier A Verified Math Micro-Simulator Sim-14",
+      title: "Absorbing-Mask Parallel Unmasking, 1/τ ELBO Equalization & σ-VAE Band Lab",
+      tierBadge: "[Tier A · Real Math/Physics Kernel · Verified Against Python Core]",
+      tierMeta: "Aligned with ch16/core/absorbing_mdlm_block.py & continuous_ar_vae.py · Ch17 Eqs. (17-5, 17-13–17-15, 17-24–17-27)",
+      intro: "Two core Paradigm-F mechanisms from Chapter 17 in one workbench: Tab 1 steps through parallel absorbing-mask unmasking with optional confidence remasking and verifies exact 1/τ ELBO score equalization on a 4-token phrase (constant 2.7726 nats for every τ in (0, 1]); Tab 2 audits the σ-VAE Shannon bottleneck across the single-stream 1 kbps strict band [0.1414, 0.172] and the VibeVoice dual-stream 500 bps residual band [0.172, 0.393].",
+      guideTitle: "3-Step Guided Exploration (Unmasking → 1/τ Equalization → σ-VAE Dual Bands)",
+      g1h: "Compare S=1 vs S=8 Parallel Unmasking",
+      g1p: "Click Counterexample A (S=1) in Tab 1 to see local coupling errors without revealed neighbors, then raise S to 8 and step through to watch confident anchors guide adjacent tokens.",
+      g2h: "Slide τ_mask to Verify 2.7726 nats",
+      g2p: "Sweep linear τ_mask from 0.10 to 1.00: raw masked CE tilts linearly (0.2773 → 2.7726 nats), while multiplying by 1/τ flattens the expected score to exactly 4·ln(2) = 2.7726 nats.",
+      g3h: "Sweep the σ-VAE Dual-Band Corridor",
+      g3p: "In Tab 2, drag σ: below 0.1414 triggers exposure-bias divergence; [0.1414, 0.172] holds 1 kbps single-stream; [0.172, 0.393] holds VibeVoice 500 bps residual; above 0.393 collapses capacity.",
+      ceOneStep: "Counterexample A: S=1 Single-Step Unmask (No Context)",
+      ceLowTau: "Counterexample B: τ=0.10 Raw CE Drops to 0.2773 nats",
+      ceUnstable: "Counterexample C: σ=0.10 < 0.1414 Divergence",
+      ceNarrowDim: "Counterexample D: Narrow D=16 Corridor Vanishes",
+      btnReset: "Reset Defaults",
+      t1k: "TAB 1 · ABSORBING-MASK DIFFUSION",
+      t1n: "Parallel Unmasking Stepper & 1/τ Score Equalization",
+      t2k: "TAB 2 · σ-VAE SHANNON BOTTLENECK",
+      t2n: "Single-Stream 1 kbps Strict vs VibeVoice 500 bps Residual Band",
+      m1Head: "Tab 1 / Absorbing-Mask Parallel Unmasking Stepper & 4-Token 1/τ Score Equalization (Eqs. 17-13–17-15)",
+      m1Note: "Discrete diffusion starts from all [M] tokens and reveals them over S parallel steps. High-confidence anchors lock early to supply bidirectional context; optional confidence remasking returns low-confidence tokens to [M] for re-evaluation. Multiplying raw masked cross-entropy by 1/τ equalizes expected scores across every masking rate τ.",
+      lblSeqLen: "Sequence Length L (tokens)",
+      lblSteps: "Reverse Unmasking Steps S (1–16)",
+      lblRemask: "Confidence Remask Ratio (Re-mask Low-Confidence Tokens)",
+      hintRemask: "0% matches standard monotone MDLM; positive values re-mask the lowest-confidence revealed tokens in intermediate steps for bidirectional self-correction.",
+      schLin: "Linear 1-τ",
+      schCos: "Cosine cos(πτ/2)",
+      stConf: "Confidence",
+      stEnt: "Neg-Entropy",
+      stRand: "Random",
+      btnPrev: "← Prev Step",
+      btnNext: "Next Step →",
+      btnJumpEnd: "Jump to S",
+      btnJumpStart: "Reset to [M]",
+      kTokAcc: "Current / Final Token Acc",
+      gTokAcc: "Exact match rate under bidirectional coupled denoising.",
+      kMaskedLeft: "New Unmasked / [M] Left",
+      gMaskedLeft: "Parallel tokens revealed and remasked this step.",
+      kElboEq: "4-Token 1/τ Weighted Score",
+      gElboEq: "Exact constant 4·ln 2 = 2.7726 nats for all linear τ∈(0,1].",
+      phraseTitle: "4-Token Phrase ('Rain Falls Right Now') Exact Expected Score Equalization (ln 2 = 0.6931 nats/tok, total 4·ln 2 = 2.7726 nats)",
+      lblTau: "Masking Time τ_mask ∈ [0.05, 1.00] (Linear per-token mask probability p_mask = τ_mask)",
+      stripCap: "Token-by-Token Parallel Unmasking Grid (Teal = newly revealed; Dashed amber = remasked)",
+      lgMask: "[M] Masked",
+      lgNew: "Newly Revealed",
+      lgOk: "Locked (Match)",
+      lgErr: "Locked (Error)",
+      lgRemask: "Remasked",
+      capMdlm: "(1a) Remaining [M] & Confidence Trace and (1b) 4-Token Raw CE vs 1/τ Equalized Score (Exact 2.7726 nats)",
+      thTau: "Mask Rate τ_mask",
+      thExpMask: "Expected Masked E[N_M]",
+      thRawCe: "Raw Masked CE (nats)",
+      thWeight: "ELBO Weight w(τ)",
+      thWeightedCe: "Weighted Score (nats)",
+      m2Head: "Tab 2 / σ-VAE Shannon Bottleneck Dual-Band Auditor (1 kbps Strict vs VibeVoice 500 bps Residual)",
+      m2Note: "Continuous autoregressive latents are squeezed from both sides: below the Lyapunov floor σ_min = 0.1414, closed-loop eigenvalue λ_cl > 1 causes exponential exposure-bias drift; above 0.172, single-stream acoustic capacity drops below 1 kbps. VibeVoice's dual-stream architecture permits a 500 bps acoustic residual band [0.172, 0.393], while σ > 0.393 enters posterior collapse.",
+      lblSigma: "Encoder Noise Scale σ_inj (Thresholds: 0.1414 / 0.172 / 0.393)",
+      hintSigma: "Parameters match Ch17 §17.4.2 & E17-03: σ_z = √0.5 ≈ 0.7071, a = 0.96, η = 0.08, f_r = 7.5 Hz.",
+      lblDim: "Continuous Latent Dimension D (VibeVoice D=64 vs Narrow D=16 Counterexample)",
+      lblFr: "Acoustic Frame Rate f_r (Hz; VibeVoice = 7.5 Hz, Mimi/Pocket-TTS = 12.5 Hz)",
+      kBitrate: "Shannon Channel Bitrate R",
+      gBitrate: "R = f_r · (D/2) · log₂(1 + σ_z² / σ²).",
+      kLambda: "Closed-Loop Radius λ_cl",
+      gLambda: "Must stay strictly < 1.0 for Lyapunov stability.",
+      kBand: "Dual-Band Verdict",
+      gBand: "Evaluated against 1 kbps strict & 500 bps residual bands.",
+      thBandName: "Corridor / Boundary",
+      thBandRange: "σ Interval (current D, f_r)",
+      thBandRate: "Bitrate Floor",
+      thBandStatus: "Status",
+      capSigma: "(2a) σ-VAE Dual Bands (Unstable / 1 kbps Strict / 500 bps Residual / Over-Noisy) with λ_cl & Bitrate and (2b) 120-Step RMS Rollout",
+      mathSum: "Inspect Exact Sim-14 Equations & Python Core Parity Contract",
+      phraseChars: ["Rain", "Falls", "Right", "Now"]
+    }
+  };
+
+  const state = {
+    lang: Core.detectLang("zh"),
+    activeTab: "mdlm",
+    seqLen: 24,
+    nSteps: 8,
+    stepCursor: 8,
+    remaskPct: 15,
+    schedule: "linear",
+    strategy: "confidence",
+    tauMask: 0.50,
+    sigmaInj: 0.160,
+    latentDim: 64,
+    frameRateHz: 7.5,
+    ceMode: ""
+  };
+
+  function setRichParagraphs(container, lines) {
+    container.textContent = "";
+    lines.forEach(parts => {
+      const p = document.createElement("p");
+      p.style.margin = "0.28rem 0";
+      parts.forEach(part => {
+        if (typeof part === "string") p.appendChild(document.createTextNode(part));
+        else if (part.b) { const el = document.createElement("strong"); el.textContent = part.b; p.appendChild(el); }
+        else if (part.code) { const el = document.createElement("code"); el.textContent = part.code; p.appendChild(el); }
+      });
+      container.appendChild(p);
+    });
+  }
+
+  function setActiveTab(tabId, moveFocus) {
+    state.activeTab = tabId;
+    TAB_IDS.forEach(id => {
+      const btn = document.getElementById("tab-" + id);
+      const panel = document.getElementById("panel-" + id);
+      const isAct = id === tabId;
+      btn.setAttribute("aria-selected", String(isAct));
+      btn.tabIndex = isAct ? 0 : -1;
+      panel.classList.toggle("active", isAct);
+      panel.hidden = !isAct;
+      panel.style.display = isAct ? "block" : "none";
+      if (isAct && moveFocus) btn.focus();
+    });
+    Core.schedulePostHeight();
+  }
+
+  function renderTokenStrip(sim, snap) {
+    const strip = document.getElementById("tokenStrip");
+    strip.textContent = "";
+    const newSet = new Set(snap.newlyUnmasked);
+    const remaskSet = new Set(snap.remasked);
+    for (let i = 0; i < sim.seqLen; i++) {
+      const tok = snap.tokens[i];
+      const tgt = sim.target[i];
+      const cell = document.createElement("div");
+      let cls = "tok-cell ";
+      if (remaskSet.has(i)) cls += "is-remasked";
+      else if (tok === sim.maskId) cls += "is-masked";
+      else if (newSet.has(i)) cls += "is-new";
+      else if (tok === tgt) cls += "is-locked-ok";
+      else cls += "is-locked-err";
+      cell.className = cls;
+
+      const idxEl = document.createElement("span");
+      idxEl.className = "tok-idx";
+      idxEl.textContent = "#" + String(i + 1);
+      const symEl = document.createElement("span");
+      symEl.className = "tok-sym";
+      symEl.textContent = tok === sim.maskId ? "[M]" : "t" + String(tok);
+      const metaEl = document.createElement("span");
+      metaEl.className = "tok-meta";
+      metaEl.textContent = tok === sim.maskId ? (remaskSet.has(i) ? "re-M" : "wait") : (snap.confs[i] * 100).toFixed(0) + "%";
+
+      cell.appendChild(idxEl);
+      cell.appendChild(symEl);
+      cell.appendChild(metaEl);
+      strip.appendChild(cell);
+    }
+  }
+
+  function renderPhraseBox(eq) {
+    const zh = state.lang === "zh";
+    const chars = I18N[state.lang].phraseChars;
+    const cards = document.getElementById("phraseCards");
+    cards.textContent = "";
+    const nMaskDemo = Math.round(eq.expected_masked_tokens);
+    chars.forEach((ch, idx) => {
+      const masked = idx < nMaskDemo;
+      const d = document.createElement("div");
+      d.className = "phrase-tok" + (masked ? " pt-mask" : "");
+      const p1 = document.createElement("p");
+      p1.className = "pt-char";
+      p1.textContent = masked ? "[M] (" + ch + ")" : ch;
+      const p2 = document.createElement("p");
+      p2.className = "pt-sub";
+      p2.textContent = "p([M])=" + (eq.mask_prob * 100).toFixed(1) + "% · h=" + eq.h_per_token_nats.toFixed(4);
+      d.appendChild(p1);
+      d.appendChild(p2);
+      cards.appendChild(d);
+    });
+
+    const sum = document.getElementById("phraseSummary");
+    sum.textContent = "";
+    const left = document.createElement("span");
+    left.textContent = zh
+      ? `裸期望交叉熵 = ${eq.raw_expected_ce_nats.toFixed(4)} nats（E[N_M]=${eq.expected_masked_tokens.toFixed(2)} 字）`
+      : `Raw Expected CE = ${eq.raw_expected_ce_nats.toFixed(4)} nats (E[N_M]=${eq.expected_masked_tokens.toFixed(2)} tok)`;
+    const right = document.createElement("span");
+    right.className = "ratio-badge";
+    right.textContent = zh
+      ? `× w(τ)=${eq.elbo_weight.toFixed(3)} → ${eq.weighted_expected_ce_nats.toFixed(4)} nats (目标 2.7726)`
+      : `× w(τ)=${eq.elbo_weight.toFixed(3)} → ${eq.weighted_expected_ce_nats.toFixed(4)} nats (Target 2.7726)`;
+    sum.appendChild(left);
+    sum.appendChild(right);
+  }
+
+  function renderElboTable() {
+    const tbody = document.getElementById("elboTbody");
+    tbody.textContent = "";
+    const probes = [0.10, 0.25, 0.50, 0.75, 1.00];
+    if (!probes.some(v => Math.abs(v - state.tauMask) < 0.005)) probes.push(state.tauMask);
+    probes.sort((a, b) => a - b);
+    probes.forEach(tau => {
+      const r = Sim14.evaluateFourCharElboEqualization(tau, state.schedule, Math.LN2, 4);
+      const tr = document.createElement("tr");
+      if (Math.abs(tau - state.tauMask) < 0.005) tr.className = "is-selected";
+      [
+        r.tau.toFixed(2),
+        r.expected_masked_tokens.toFixed(3),
+        r.raw_expected_ce_nats.toFixed(4),
+        r.elbo_weight.toFixed(4) + "×",
+        r.weighted_expected_ce_nats.toFixed(4)
+      ].forEach(txt => {
+        const td = document.createElement("td");
+        td.textContent = txt;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderBandTable(audit) {
+    const zh = state.lang === "zh";
+    const tbody = document.getElementById("bandTbody");
+    tbody.textContent = "";
+    const sMin = audit.critical_sigma_min;
+    const s1k = audit.sigma_max_1kbps;
+    const s500 = audit.sigma_max_500bps;
+    const rows = [
+      {
+        id: "UNSTABLE",
+        name: zh ? "暴露偏差失稳区 (λ_cl ≥ 1)" : "Exposure-Bias Unstable (λ_cl ≥ 1)",
+        range: `[0.0000, ${sMin.toFixed(4)})`,
+        rate: zh ? "高码率但长句发散" : "High bitrate, diverges",
+        active: audit.band_status === "UNSTABLE"
+      },
+      {
+        id: "STRICT_1KBPS",
+        name: zh ? "单路 1 kbps 严带（独立声学路）" : "Single-Stream 1 kbps Strict Band",
+        range: audit.strict_corridor_exists ? `[${sMin.toFixed(4)}, ${s1k.toFixed(4)}]` : (zh ? "空集 (σ_max < σ_min)" : "Empty (σ_max < σ_min)"),
+        rate: "≥ 1,000 bps",
+        active: audit.band_status === "STRICT_1KBPS"
+      },
+      {
+        id: "DUAL_RESIDUAL_500BPS",
+        name: zh ? "VibeVoice 双路 500 bps 残差带" : "VibeVoice Dual-Stream 500 bps Band",
+        range: audit.dual_corridor_exists
+          ? `(${Math.max(sMin, s1k).toFixed(4)}, ${s500.toFixed(4)}]`
+          : (zh ? "空集 (σ_max < σ_min)" : "Empty (σ_max < σ_min)"),
+        rate: "500 – 1,000 bps",
+        active: audit.band_status === "DUAL_RESIDUAL_500BPS"
+      },
+      {
+        id: "OVERNOISY_COLLAPSE",
+        name: zh ? "过噪 / 后验坍缩警告区" : "Over-Noisy / Posterior Collapse",
+        range: `(${Math.max(sMin, s500).toFixed(4)}, ∞)`,
+        rate: "< 500 bps",
+        active: audit.band_status === "OVERNOISY_COLLAPSE"
+      }
+    ];
+    rows.forEach(r => {
+      const tr = document.createElement("tr");
+      if (r.active) tr.className = "is-selected";
+      [
+        r.name,
+        r.range,
+        r.rate,
+        r.active ? (zh ? "◀ 当前所在" : "◀ Active") : "—"
+      ].forEach(txt => {
+        const td = document.createElement("td");
+        td.textContent = txt;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function drawMdlmCanvas(sim, eq) {
+    const canvas = document.getElementById("mdlmCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const p = Core.getCanvasPalette();
+    const zh = state.lang === "zh";
+
+    ctx.fillStyle = p.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Left plot (1a): remaining [M] & accuracy across steps
+    const lx = 46, ly = 28, lw = 280, lh = 212;
+    ctx.fillStyle = p.plotBg;
+    ctx.fillRect(lx, ly, lw, lh);
+    ctx.strokeStyle = p.grid;
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = ly + (lh * i) / 4;
+      ctx.beginPath(); ctx.moveTo(lx, y); ctx.lineTo(lx + lw, y); ctx.stroke();
+    }
+    ctx.strokeStyle = p.border;
+    ctx.strokeRect(lx, ly, lw, lh);
+
+    ctx.fillStyle = p.ink;
+    ctx.font = "bold 11.5px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(zh ? "(1a) 步进剩余 [M] 比例 vs 准确率" : "(1a) Masked Fraction vs Accuracy", lx, ly - 9);
+
+    const nS = sim.snapshots.length - 1;
+    const xStep = s => lx + (nS > 0 ? (s / nS) * lw : lw);
+    const yPct = v => ly + lh - clamp01(v) * lh;
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+    // Highlight current cursor step
+    const curX = xStep(Math.min(state.stepCursor, nS));
+    ctx.strokeStyle = p.amber;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(curX, ly); ctx.lineTo(curX, ly + lh); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Remaining [M] fraction curve
+    ctx.strokeStyle = p.red;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    sim.snapshots.forEach((sn, idx) => {
+      const x = xStep(idx), y = yPct(sn.remainingMasked / sim.seqLen);
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Revealed accuracy curve
+    ctx.strokeStyle = p.teal;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    sim.snapshots.forEach((sn, idx) => {
+      const x = xStep(idx), y = yPct(sn.accSoFar);
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    sim.snapshots.forEach((sn, idx) => {
+      const x = xStep(idx);
+      ctx.fillStyle = p.teal;
+      ctx.beginPath(); ctx.arc(x, yPct(sn.accSoFar), idx === state.stepCursor ? 4.5 : 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = p.red;
+      ctx.beginPath(); ctx.arc(x, yPct(sn.remainingMasked / sim.seqLen), idx === state.stepCursor ? 4.2 : 2.5, 0, Math.PI * 2); ctx.fill();
+    });
+
+    ctx.fillStyle = p.muted;
+    ctx.font = "10.5px ui-monospace, monospace";
+    ctx.textAlign = "right";
+    for (let i = 0; i <= 4; i++) {
+      ctx.fillText(String(100 - i * 25) + "%", lx - 5, ly + (lh * i) / 4 + 3.5);
+    }
+    ctx.textAlign = "center";
+    ctx.fillText("0", lx, ly + lh + 14);
+    ctx.fillText("S=" + String(sim.nSteps), lx + lw, ly + lh + 14);
+    ctx.fillStyle = p.teal;
+    ctx.textAlign = "left";
+    ctx.fillText(zh ? "青: 准确率" : "Teal: Acc", lx + 6, ly + 15);
+    ctx.fillStyle = p.red;
+    ctx.fillText(zh ? "红: 剩余 [M]" : "Red: [M]%", lx + 92, ly + 15);
+
+    // Right plot (1b): Raw CE vs 1/tau equalized score for 4-token phrase
+    const rx = 382, ry = 28, rw = 282, rh = 212;
+    ctx.fillStyle = p.plotBg;
+    ctx.fillRect(rx, ry, rw, rh);
+    const yMax = state.schedule === "linear" ? 3.4 : 4.8;
+    const xTau = t => rx + ((t - 0.05) / 0.95) * rw;
+    const yNat = v => ry + rh - (Math.min(v, yMax) / yMax) * rh;
+
+    ctx.strokeStyle = p.grid;
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = ry + (rh * i) / 4;
+      ctx.beginPath(); ctx.moveTo(rx, y); ctx.lineTo(rx + rw, y); ctx.stroke();
+    }
+    ctx.strokeStyle = p.border;
+    ctx.strokeRect(rx, ry, rw, rh);
+
+    ctx.fillStyle = p.ink;
+    ctx.font = "bold 11.5px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(zh ? "(1b) 4 字短语：裸 CE vs w(τ) 加权考分" : "(1b) 4-Token Raw CE vs w(τ) Weighted", rx, ry - 9);
+
+    // Reference 2.7726 nats dashed line
+    const yRef = yNat(4.0 * Math.LN2);
+    ctx.strokeStyle = p.green;
+    ctx.setLineDash([5, 3]);
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(rx, yRef); ctx.lineTo(rx + rw, yRef); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Raw CE curve
+    ctx.strokeStyle = p.red;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let k = 0; k <= 60; k++) {
+      const t = 0.05 + (0.95 * k) / 60;
+      const r = Sim14.evaluateFourCharElboEqualization(t, state.schedule, Math.LN2, 4);
+      const x = xTau(t), y = yNat(r.raw_expected_ce_nats);
+      if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Weighted CE curve
+    ctx.strokeStyle = p.indigo;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (let k = 0; k <= 60; k++) {
+      const t = 0.05 + (0.95 * k) / 60;
+      const r = Sim14.evaluateFourCharElboEqualization(t, state.schedule, Math.LN2, 4);
+      const x = xTau(t), y = yNat(r.weighted_expected_ce_nats);
+      if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Active tau vertical marker & dots
+    const tx = xTau(state.tauMask);
+    ctx.strokeStyle = p.amber;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(tx, ry); ctx.lineTo(tx, ry + rh); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = p.red;
+    ctx.beginPath(); ctx.arc(tx, yNat(eq.raw_expected_ce_nats), 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = p.indigo;
+    ctx.beginPath(); ctx.arc(tx, yNat(eq.weighted_expected_ce_nats), 5.0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = p.muted;
+    ctx.font = "10.5px ui-monospace, monospace";
+    ctx.textAlign = "right";
+    for (let i = 0; i <= 4; i++) {
+      const val = yMax * (1 - i / 4);
+      ctx.fillText(val.toFixed(1), rx - 5, ry + (rh * i) / 4 + 3.5);
+    }
+    ctx.textAlign = "center";
+    ctx.fillText("τ=0.05", rx + 16, ry + rh + 14);
+    ctx.fillText("τ=0.50", xTau(0.50), ry + rh + 14);
+    ctx.fillText("τ=1.00", rx + rw - 14, ry + rh + 14);
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = p.indigo;
+    ctx.fillText(zh ? "紫: w(τ)·CE" : "Indigo: w(τ)·CE", rx + 6, ry + 15);
+    ctx.fillStyle = p.red;
+    ctx.fillText(zh ? "红: 裸 CE" : "Red: Raw CE", rx + 98, ry + 15);
+    ctx.fillStyle = p.green;
+    ctx.fillText("4 ln2 = 2.7726", rx + 178, yRef - 5);
+  }
+
+  function drawSigmaCanvas(audit) {
+    const canvas = document.getElementById("sigmaCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const p = Core.getCanvasPalette();
+    const zh = state.lang === "zh";
+
+    ctx.fillStyle = p.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Left plot (2a): Dual-band zones + lambda_cl & bitrate vs sigma in [0, 1.0]
+    const lx = 48, ly = 28, lw = 286, lh = 212;
+    const xSig = s => lx + Math.max(0, Math.min(1, s)) * lw;
+    ctx.fillStyle = p.plotBg;
+    ctx.fillRect(lx, ly, lw, lh);
+
+    // Shaded bands
+    const sMin = Math.min(1.0, audit.critical_sigma_min);
+    const s1k = Math.min(1.0, audit.sigma_max_1kbps);
+    const s500 = Math.min(1.0, audit.sigma_max_500bps);
+
+    // Red unstable [0, sMin]
+    ctx.fillStyle = p.redSoft;
+    ctx.globalAlpha = 0.35;
+    ctx.fillRect(lx, ly, xSig(sMin) - lx, lh);
+    // Green strict 1kbps [sMin, s1k]
+    if (s1k > sMin) {
+      ctx.fillStyle = p.green;
+      ctx.globalAlpha = 0.22;
+      ctx.fillRect(xSig(sMin), ly, xSig(s1k) - xSig(sMin), lh);
+    }
+    // Teal dual 500bps [max(sMin, s1k), s500]
+    const dualLo = Math.max(sMin, s1k);
+    if (s500 > dualLo) {
+      ctx.fillStyle = p.teal;
+      ctx.globalAlpha = 0.16;
+      ctx.fillRect(xSig(dualLo), ly, xSig(s500) - xSig(dualLo), lh);
+    }
+    // Amber over-noisy [max(sMin, s500), 1.0]
+    const overLo = Math.max(sMin, s500);
+    if (1.0 > overLo) {
+      ctx.fillStyle = p.amber;
+      ctx.globalAlpha = 0.14;
+      ctx.fillRect(xSig(overLo), ly, lx + lw - xSig(overLo), lh);
+    }
+    ctx.globalAlpha = 1.0;
+
+    ctx.strokeStyle = p.grid;
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = ly + (lh * i) / 4;
+      ctx.beginPath(); ctx.moveTo(lx, y); ctx.lineTo(lx + lw, y); ctx.stroke();
+    }
+    ctx.strokeStyle = p.border;
+    ctx.strokeRect(lx, ly, lw, lh);
+
+    // lambda_cl = 1.0 threshold line (mapped on [0.2, 1.2])
+    const yLam = lam => ly + lh - ((Math.max(0.2, Math.min(1.2, lam)) - 0.2) / 1.0) * lh;
+    ctx.strokeStyle = p.red;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(lx, yLam(1.0)); ctx.lineTo(lx + lw, yLam(1.0)); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Bitrate curve mapped on [0, 2000 bps]
+    const yRate = bps => ly + lh - (Math.min(bps, 2000) / 2000) * lh;
+    ctx.strokeStyle = p.teal;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let k = 1; k <= 100; k++) {
+      const s = k / 100;
+      const r = Sim14.sigmaVaeDualBandAudit(s, { latentDim: state.latentDim, frameRateHz: state.frameRateHz });
+      const x = xSig(s), y = yRate(r.bitrate_bps);
+      if (k === 1) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // lambda_cl curve
+    ctx.strokeStyle = p.indigo;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let k = 0; k <= 100; k++) {
+      const s = k / 100;
+      const r = Sim14.sigmaVaeDualBandAudit(s, { latentDim: state.latentDim, frameRateHz: state.frameRateHz });
+      const x = xSig(s), y = yLam(r.lambda_closed_loop);
+      if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Current sigma vertical cursor
+    const cx = xSig(state.sigmaInj);
+    ctx.strokeStyle = p.ink;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(cx, ly); ctx.lineTo(cx, ly + lh); ctx.stroke();
+    ctx.fillStyle = p.teal;
+    ctx.beginPath(); ctx.arc(cx, yRate(Math.min(audit.bitrate_bps, 2000)), 4.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = p.indigo;
+    ctx.beginPath(); ctx.arc(cx, yLam(audit.lambda_closed_loop), 4.2, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = p.ink;
+    ctx.font = "bold 11.5px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(zh ? "(2a) 双级带：码率 R (bps) 与 λ_cl" : "(2a) Dual Bands: Bitrate R & λ_cl", lx, ly - 9);
+
+    ctx.fillStyle = p.muted;
+    ctx.font = "10px ui-monospace, monospace";
+    ctx.textAlign = "right";
+    for (let i = 0; i <= 4; i++) {
+      ctx.fillText(String(2000 - i * 500), lx - 5, ly + (lh * i) / 4 + 3.5);
+    }
+    ctx.textAlign = "center";
+    ctx.fillText("0.0", lx, ly + lh + 14);
+    ctx.fillText("0.14", xSig(0.1414), ly + lh + 14);
+    ctx.fillText("0.39", xSig(0.393), ly + lh + 14);
+    ctx.fillText("1.0", lx + lw, ly + lh + 14);
+    ctx.textAlign = "left";
+    ctx.fillStyle = p.teal;
+    ctx.fillText(zh ? "青: R (bps)" : "Teal: R (bps)", lx + 6, ly + 14);
+    ctx.fillStyle = p.indigo;
+    ctx.fillText(zh ? "紫: λ_cl" : "Indigo: λ_cl", lx + 92, ly + 14);
+    ctx.fillStyle = p.red;
+    ctx.fillText("λ=1.0", lx + lw - 40, yLam(1.0) - 4);
+
+    // Right plot (2b): 120-step continuous AR RMS rollout (log scale 0.02..20)
+    const rx = 386, ry = 28, rw = 278, rh = 212;
+    ctx.fillStyle = p.plotBg;
+    ctx.fillRect(rx, ry, rw, rh);
+    ctx.strokeStyle = p.grid;
+    ctx.lineWidth = 1;
+    const logMin = Math.log10(0.02), logMax = Math.log10(25.0);
+    const yLog = v => {
+      const lv = Math.log10(Math.max(0.02, Math.min(25.0, v)));
+      return ry + rh - ((lv - logMin) / (logMax - logMin)) * rh;
+    };
+    const xT = t => rx + (t / 119) * rw;
+
+    [0.05, 0.1, 1.0, 10.0].forEach(gv => {
+      const y = yLog(gv);
+      ctx.beginPath(); ctx.moveTo(rx, y); ctx.lineTo(rx + rw, y); ctx.stroke();
+      ctx.fillStyle = p.muted;
+      ctx.font = "10px ui-monospace, monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(String(gv), rx - 5, y + 3.5);
+    });
+    ctx.strokeStyle = p.border;
+    ctx.strokeRect(rx, ry, rw, rh);
+
+    const ref0 = Sim14.sigmaVaeDualBandAudit(0.0, { latentDim: state.latentDim, frameRateHz: state.frameRateHz });
+    const ref35 = Sim14.sigmaVaeDualBandAudit(0.35, { latentDim: state.latentDim, frameRateHz: state.frameRateHz });
+
+    function drawCurve(arr, color, dash, width) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      for (let t = 0; t < arr.length; t++) {
+        const x = xT(t), y = yLog(Math.max(arr[t], 0.02));
+        if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    drawCurve(ref0.rms_curve_120, p.red, [4, 3], 1.8);
+    drawCurve(ref35.rms_curve_120, p.green, [3, 3], 1.8);
+    drawCurve(audit.rms_curve_120, p.teal, [], 2.7);
+
+    ctx.fillStyle = p.ink;
+    ctx.font = "bold 11.5px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(zh ? "(2b) 120 步展开误差包络 (对数轴)" : "(2b) 120-Step AR Error Envelope (Log)", rx, ry - 9);
+    ctx.font = "10px ui-monospace, monospace";
+    ctx.fillStyle = p.teal;
+    ctx.fillText(zh ? `实线: 当前 σ=${state.sigmaInj.toFixed(3)}` : `Solid: σ=${state.sigmaInj.toFixed(3)}`, rx + 6, ry + 14);
+    ctx.fillStyle = p.red;
+    ctx.fillText("σ=0.00", rx + 150, ry + 14);
+    ctx.fillStyle = p.green;
+    ctx.fillText("σ=0.35", rx + 210, ry + 14);
+
+    ctx.fillStyle = p.muted;
+    ctx.textAlign = "center";
+    ctx.fillText("t=0", rx + 10, ry + rh + 14);
+    ctx.fillText("t=60", xT(60), ry + rh + 14);
+    ctx.fillText("t=120", rx + rw - 14, ry + rh + 14);
+  }
+
+  function update() {
+    const zh = state.lang === "zh";
+    const sim = Sim14.simulateParallelUnmask({
+      seqLen: state.seqLen,
+      nSteps: state.nSteps,
+      schedule: state.schedule,
+      strategy: state.strategy,
+      remaskRatio: state.remaskPct / 100.0,
+      seed: 1509
+    });
+    const maxStep = sim.snapshots.length - 1;
+    if (state.stepCursor > maxStep) state.stepCursor = maxStep;
+    if (state.stepCursor < 0) state.stepCursor = 0;
+    const snap = sim.snapshots[state.stepCursor];
+
+    const eq = Sim14.evaluateFourCharElboEqualization(state.tauMask, state.schedule, Math.LN2, 4);
+    const elbo2 = Sim14.exactVsElboToyMdm(P_JOINT_REF, state.schedule, 128);
+    const audit = Sim14.sigmaVaeDualBandAudit(state.sigmaInj, {
+      latentDim: state.latentDim,
+      frameRateHz: state.frameRateHz
+    });
+
+    // Sync controls
+    document.getElementById("seqLenRange").value = String(state.seqLen);
+    document.getElementById("seqLenVal").textContent = `${state.seqLen} tokens`;
+    document.querySelectorAll("button[data-len]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.len) === state.seqLen)));
+
+    document.getElementById("stepsRange").value = String(state.nSteps);
+    document.getElementById("stepsVal").textContent = zh ? `${state.nSteps} 步` : `${state.nSteps} steps`;
+    document.querySelectorAll("button[data-steps]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.steps) === state.nSteps)));
+
+    document.getElementById("remaskRange").value = String(state.remaskPct);
+    document.getElementById("remaskVal").textContent = `${state.remaskPct}%`;
+
+    document.querySelectorAll("button[data-sched]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.sched === state.schedule)));
+    document.querySelectorAll("button[data-strat]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.strat === state.strategy)));
+
+    document.getElementById("stepCursorBadge").textContent = `Step ${state.stepCursor} / ${maxStep}`;
+    document.getElementById("prevStepBtn").disabled = state.stepCursor <= 0;
+    document.getElementById("nextStepBtn").disabled = state.stepCursor >= maxStep;
+
+    document.getElementById("tauRange").value = state.tauMask.toFixed(2);
+    document.getElementById("tauVal").textContent = state.tauMask.toFixed(2);
+    document.querySelectorAll("button[data-tau]").forEach(b => b.setAttribute("aria-pressed", String(Math.abs(Number(b.dataset.tau) - state.tauMask) < 0.005)));
+
+    document.getElementById("sigmaRange").value = state.sigmaInj.toFixed(3);
+    document.getElementById("sigmaVal").textContent = state.sigmaInj.toFixed(3);
+    document.querySelectorAll("button[data-sigma]").forEach(b => b.setAttribute("aria-pressed", String(Math.abs(Number(b.dataset.sigma) - state.sigmaInj) < 0.003)));
+
+    document.getElementById("dimRange").value = String(state.latentDim);
+    document.getElementById("dimVal").textContent = `D = ${state.latentDim}`;
+    document.querySelectorAll("button[data-dim]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.dim) === state.latentDim)));
+
+    document.getElementById("frRange").value = state.frameRateHz.toFixed(1);
+    document.getElementById("frVal").textContent = `${state.frameRateHz.toFixed(1)} Hz`;
+
+    document.getElementById("ceOneStepBtn").setAttribute("aria-pressed", String(state.ceMode === "oneStep"));
+    document.getElementById("ceLowTauBtn").setAttribute("aria-pressed", String(state.ceMode === "lowTau"));
+    document.getElementById("ceUnstableBtn").setAttribute("aria-pressed", String(state.ceMode === "unstable"));
+    document.getElementById("ceNarrowDimBtn").setAttribute("aria-pressed", String(state.ceMode === "narrowDim"));
+
+    const statusBadge = document.getElementById("statusBadge");
+    if (statusBadge) {
+      statusBadge.textContent = `S=${state.nSteps} · ELBO=${eq.weighted_expected_ce_nats.toFixed(4)} nats · σ=${state.sigmaInj.toFixed(3)} (${audit.band_status})`;
+    }
+
+    // Tab 1 KPIs
+    const accShow = state.stepCursor === 0 ? sim.finalAccuracy : snap.accSoFar;
+    document.getElementById("outTokAcc").textContent = `${(accShow * 100).toFixed(1)}%`;
+    document.getElementById("subTokAcc").textContent = zh
+      ? `终步 ${(sim.finalAccuracy * 100).toFixed(1)}% · 邻接转移 ${(sim.transitionAccuracy * 100).toFixed(1)}%`
+      : `Final ${(sim.finalAccuracy * 100).toFixed(1)}% · Trans ${(sim.transitionAccuracy * 100).toFixed(1)}%`;
+    document.getElementById("cardTokAcc").className = sim.finalAccuracy >= 0.9 ? "kpi-card good" : (sim.finalAccuracy >= 0.7 ? "kpi-card warn" : "kpi-card danger");
+
+    document.getElementById("outMaskedLeft").textContent = `+${snap.newlyUnmasked.length} / ${snap.remainingMasked}`;
+    document.getElementById("subMaskedLeft").textContent = zh
+      ? `本步重掩码 ${snap.remasked.length} 位 · 均置信 ${(snap.meanConfidence * 100).toFixed(1)}%`
+      : `Remasked ${snap.remasked.length} · Mean conf ${(snap.meanConfidence * 100).toFixed(1)}%`;
+
+    document.getElementById("outElboEq").textContent = `${eq.weighted_expected_ce_nats.toFixed(4)} nats`;
+    document.getElementById("subElboEq").textContent = zh
+      ? `裸 CE ${eq.raw_expected_ce_nats.toFixed(4)} × ${eq.elbo_weight.toFixed(3)}`
+      : `Raw ${eq.raw_expected_ce_nats.toFixed(4)} × ${eq.elbo_weight.toFixed(3)}`;
+    document.getElementById("badgeTau").textContent = `τ_mask = ${eq.tau.toFixed(2)} · w = ${eq.elbo_weight.toFixed(3)}×`;
+    document.getElementById("badgeStrip").textContent = `L=${sim.seqLen} · S=${sim.nSteps} · ${sim.strategy} · remask ${state.remaskPct}%`;
+    document.getElementById("badgeMdlm").textContent = `2-Token ELBO Gap = ${elbo2.bayes_elbo_gap.toExponential(2)}`;
+
+    const exMdlm = document.getElementById("explainMdlm");
+    exMdlm.className = sim.finalAccuracy < 0.75 ? "note-box alert" : "note-box";
+    exMdlm.textContent = zh
+      ? `当前处于 Step ${state.stepCursor}/${maxStep}（L=${sim.seqLen}, S=${sim.nSteps}, ${sim.strategy}, 重掩码 ${state.remaskPct}%）：终步准确率 ${(sim.finalAccuracy * 100).toFixed(1)}%。在 4 字短语（总熵 4·ln 2 = 2.7726 nats）上，τ=${eq.tau.toFixed(2)} 处裸期望交叉熵为 ${eq.raw_expected_ce_nats.toFixed(4)} nats；${state.schedule === "linear" ? "乘上 1/τ 权重 " + eq.elbo_weight.toFixed(3) + " 后精确拉平为 " + eq.weighted_expected_ce_nats.toFixed(4) + " nats（偏差 " + eq.equalization_gap_nats.toExponential(1) + "）" : "余弦调度瞬时权重 w(τ)=" + eq.elbo_weight.toFixed(3) + " 给低噪声段分配更高精修权重，积分总值仍严格守恒为 2.7726 nats"}。`
+      : `At Step ${state.stepCursor}/${maxStep} (L=${sim.seqLen}, S=${sim.nSteps}, ${sim.strategy}, remask ${state.remaskPct}%): final accuracy is ${(sim.finalAccuracy * 100).toFixed(1)}%. On the 4-token phrase (H = 4·ln 2 = 2.7726 nats), raw expected CE at τ=${eq.tau.toFixed(2)} is ${eq.raw_expected_ce_nats.toFixed(4)} nats; ${state.schedule === "linear" ? "multiplying by 1/τ = " + eq.elbo_weight.toFixed(3) + " equalizes it to exactly " + eq.weighted_expected_ce_nats.toFixed(4) + " nats (gap " + eq.equalization_gap_nats.toExponential(1) + ")" : "cosine weight w(τ)=" + eq.elbo_weight.toFixed(3) + " shifts refinement budget toward low-noise steps while preserving the exact integral 2.7726 nats"}.`;
+
+    // Tab 2 KPIs
+    const rateStr = Number.isFinite(audit.bitrate_bps) ? `${audit.bitrate_bps.toFixed(1)} bps` : "∞ bps";
+    document.getElementById("outBitrate").textContent = rateStr;
+    document.getElementById("subBitrate").textContent = Number.isFinite(audit.capacity_bits_per_dim)
+      ? `${audit.capacity_bits_per_dim.toFixed(4)} bits/dim · SNR ${audit.latent_snr_db.toFixed(1)} dB`
+      : (zh ? "零噪声无限容量（但发散）" : "Zero noise (unstable)");
+    document.getElementById("cardBitrate").className = audit.bitrate_bps >= 1000 ? "kpi-card good" : (audit.bitrate_bps >= 500 ? "kpi-card info" : "kpi-card warn");
+
+    document.getElementById("outLambda").textContent = audit.lambda_closed_loop.toFixed(4);
+    document.getElementById("subLambda").textContent = audit.lyapunov_stable
+      ? (zh ? `稳定 (<1.0) · 收缩 γ=${audit.shrink_gamma.toFixed(4)}` : `Stable (<1.0) · γ=${audit.shrink_gamma.toFixed(4)}`)
+      : (zh ? `发散 (≥1.0) · 须 σ > ${audit.critical_sigma_min.toFixed(4)}` : `Divergent (≥1.0) · need σ > ${audit.critical_sigma_min.toFixed(4)}`);
+    document.getElementById("cardLambda").className = audit.lyapunov_stable ? "kpi-card good" : "kpi-card danger";
+
+    const bandLabelMap = zh ? {
+      UNSTABLE: "失稳发散",
+      STRICT_1KBPS: "1 kbps 严带",
+      DUAL_RESIDUAL_500BPS: "500 bps 双路带",
+      OVERNOISY_COLLAPSE: "过噪坍缩"
+    } : {
+      UNSTABLE: "Unstable Drift",
+      STRICT_1KBPS: "1 kbps Strict",
+      DUAL_RESIDUAL_500BPS: "500 bps Dual",
+      OVERNOISY_COLLAPSE: "Over-Noisy"
+    };
+    document.getElementById("outBand").textContent = bandLabelMap[audit.band_status];
+    document.getElementById("subBand").textContent = `120-step RMS ≈ ${audit.final_rms_120.toFixed(3)}`;
+    document.getElementById("cardBand").className = audit.band_status === "STRICT_1KBPS"
+      ? "kpi-card good"
+      : (audit.band_status === "DUAL_RESIDUAL_500BPS" ? "kpi-card info" : (audit.band_status === "OVERNOISY_COLLAPSE" ? "kpi-card warn" : "kpi-card danger"));
+
+    document.getElementById("badgeSigma").textContent = `σ_min=${audit.critical_sigma_min.toFixed(4)} · σ_1k=${audit.sigma_max_1kbps.toFixed(4)} · σ_500=${audit.sigma_max_500bps.toFixed(4)}`;
+
+    const exSig = document.getElementById("explainSigma");
+    const isWarn = audit.band_status === "UNSTABLE" || audit.band_status === "OVERNOISY_COLLAPSE";
+    exSig.className = isWarn ? "note-box alert" : "note-box";
+    if (!audit.strict_corridor_exists) {
+      exSig.textContent = zh
+        ? `潜维过窄警报（D=${state.latentDim}, f_r=${state.frameRateHz.toFixed(1)} Hz）：单路 1 kbps 上界 σ_max=${audit.sigma_max_1kbps.toFixed(4)} 远低于稳定下界 σ_min=${audit.critical_sigma_min.toFixed(4)}，单路安全走廊彻底消失！当前 σ=${state.sigmaInj.toFixed(3)} 码率 ${rateStr}，λ_cl=${audit.lambda_closed_loop.toFixed(4)}。请扩宽潜维（如 VibeVoice 取 D=64）。`
+        : `Narrow-latent alert (D=${state.latentDim}, f_r=${state.frameRateHz.toFixed(1)} Hz): single-stream 1 kbps cap σ_max=${audit.sigma_max_1kbps.toFixed(4)} falls below stability floor σ_min=${audit.critical_sigma_min.toFixed(4)}, so the strict corridor vanishes completely! Current σ=${state.sigmaInj.toFixed(3)} gives ${rateStr}, λ_cl=${audit.lambda_closed_loop.toFixed(4)}. Widen D (e.g., D=64 as in VibeVoice).`;
+    } else if (audit.band_status === "UNSTABLE") {
+      exSig.textContent = zh
+        ? `暴露偏差发散警告：当前 σ=${state.sigmaInj.toFixed(3)} < σ_min=${audit.critical_sigma_min.toFixed(4)}，反馈特征值 λ_cl=${audit.lambda_closed_loop.toFixed(4)} ≥ 1.0，120 步展开误差包络飙升至 ${audit.final_rms_120.toFixed(3)}。须将 σ 提高到 ${audit.critical_sigma_min.toFixed(4)} 以上。`
+        : `Exposure-bias divergence warning: σ=${state.sigmaInj.toFixed(3)} < σ_min=${audit.critical_sigma_min.toFixed(4)}, giving λ_cl=${audit.lambda_closed_loop.toFixed(4)} ≥ 1.0 and 120-step RMS ${audit.final_rms_120.toFixed(3)}. Increase σ above ${audit.critical_sigma_min.toFixed(4)}.`;
+    } else if (audit.band_status === "STRICT_1KBPS") {
+      exSig.textContent = zh
+        ? `单路 1 kbps 严带通过（[${audit.critical_sigma_min.toFixed(4)}, ${audit.sigma_max_1kbps.toFixed(4)}]）：σ=${state.sigmaInj.toFixed(3)} 同时满足 λ_cl=${audit.lambda_closed_loop.toFixed(4)} < 1.0 与码率 ${rateStr} ≥ 1,000 bps，单靠连续声学路即可稳定承载高保真语音。`
+        : `Single-stream 1 kbps strict band PASS ([${audit.critical_sigma_min.toFixed(4)}, ${audit.sigma_max_1kbps.toFixed(4)}]): σ=${state.sigmaInj.toFixed(3)} satisfies both λ_cl=${audit.lambda_closed_loop.toFixed(4)} < 1.0 and bitrate ${rateStr} ≥ 1,000 bps.`;
+    } else if (audit.band_status === "DUAL_RESIDUAL_500BPS") {
+      exSig.textContent = zh
+        ? `VibeVoice 双路 500 bps 残差带（(${audit.sigma_max_1kbps.toFixed(4)}, ${audit.sigma_max_500bps.toFixed(4)}]）：σ=${state.sigmaInj.toFixed(3)} 强力收缩反馈谱半径至 λ_cl=${audit.lambda_closed_loop.toFixed(4)}（120 步稳态包络 ${audit.final_rms_120.toFixed(4)}），声学通道码率 ${rateStr}，需与独立语义编码器并行分担语音内容。`
+        : `VibeVoice dual-stream 500 bps residual band ((${audit.sigma_max_1kbps.toFixed(4)}, ${audit.sigma_max_500bps.toFixed(4)}]): σ=${state.sigmaInj.toFixed(3)} contracts λ_cl to ${audit.lambda_closed_loop.toFixed(4)} (120-step RMS ${audit.final_rms_120.toFixed(4)}) with acoustic bitrate ${rateStr}, relying on a parallel semantic stream.`;
+    } else {
+      exSig.textContent = zh
+        ? `过噪 / 后验坍缩警告：σ=${state.sigmaInj.toFixed(3)} 超出 500 bps 残差上界 ${audit.sigma_max_500bps.toFixed(4)}，通道容量跌至 ${rateStr}（${audit.capacity_bits_per_dim.toFixed(4)} bits/dim），解码器难以还原声学细节并出现重构发闷。`
+        : `Over-noisy / posterior-collapse warning: σ=${state.sigmaInj.toFixed(3)} exceeds the 500 bps ceiling ${audit.sigma_max_500bps.toFixed(4)}, dropping capacity to ${rateStr} (${audit.capacity_bits_per_dim.toFixed(4)} bits/dim) and causing muffled reconstructions.`;
+    }
+
+    setRichParagraphs(document.getElementById("mathBody"), zh ? [
+      [{ b: "• Tab 1 · 吸收态前向核与连续时间 ELBO（Eq. 17-13–17-14）：" }, { code: "α_τ = 1 - τ (linear) / cos(πτ/2) (cosine)" }, "，权重 ", { code: "w(τ) = -α'_τ / (1 - α_τ)" }, "。线性调度下 4 字短语（总熵 ", { code: "4 ln 2 = 2.772589 nats" }, "）期望裸交叉熵为 ", { code: "τ · 4 ln 2" }, "，乘 ", { code: "w(τ) = 1/τ" }, " 恒等于 ", { code: "2.7726 nats" }, "（与 ", { code: "absorbing_mdlm_block.absorbing_mask_schedule & exact_vs_elbo_toy_mdm" }, " 误差 ≤ 1e-12）。"],
+      [{ b: "• Tab 2 · σ-VAE 李雅普诺夫稳定下界与双级香农上界（Eq. 17-26–17-27）：" }, { code: "γ = σ_z² / (σ_z² + σ²)" }, "，", { code: "λ_cl = γ(a + η) < 1 ⇒ σ_min = σ_z√(a+η-1) = 0.1414" }, "；", { code: "R = f_r·(D/2)·log₂(1 + σ_z²/σ²)" }, " 反解得 ", { code: "σ_max = σ_z / √(2^(2R_min/(D·f_r)) - 1)" }, "，D=64, f_r=7.5 Hz 下精确导出单路 1 kbps 上界 ", { code: "0.1717 ≈ 0.172" }, " 与双路 500 bps 上界 ", { code: "0.3930 ≈ 0.393" }, "（与 ", { code: "continuous_ar_vae.py" }, " 误差 ≤ 1e-12）。"]
+    ] : [
+      [{ b: "• Tab 1 · Absorbing Forward Kernel & Continuous-Time ELBO (Eqs. 17-13–17-14): " }, { code: "α_τ = 1 - τ (linear) / cos(πτ/2) (cosine)" }, ", weight ", { code: "w(τ) = -α'_τ / (1 - α_τ)" }, ". For a 4-token phrase (", { code: "4 ln 2 = 2.772589 nats" }, "), raw expected CE is ", { code: "τ · 4 ln 2" }, ", and multiplying by ", { code: "1/τ" }, " yields exact ", { code: "2.7726 nats" }, " (matches ", { code: "absorbing_mdlm_block.py" }, " within 1e-12)."],
+      [{ b: "• Tab 2 · σ-VAE Lyapunov Floor & Dual-Band Shannon Ceilings (Eqs. 17-26–17-27): " }, { code: "γ = σ_z² / (σ_z² + σ²)" }, ", ", { code: "λ_cl = γ(a + η) < 1 ⇒ σ_min = 0.1414" }, "; inverting ", { code: "R = f_r·(D/2)·log₂(1 + σ_z²/σ²)" }, " at D=64, f_r=7.5 Hz gives 1 kbps cap ", { code: "0.1717 ≈ 0.172" }, " and VibeVoice 500 bps residual cap ", { code: "0.3930 ≈ 0.393" }, " (matches ", { code: "continuous_ar_vae.py" }, " within 1e-12)."]
+    ]);
+
+    renderTokenStrip(sim, snap);
+    renderPhraseBox(eq);
+    renderElboTable();
+    renderBandTable(audit);
+    drawMdlmCanvas(sim, eq);
+    drawSigmaCanvas(audit);
+    Core.schedulePostHeight();
+  }
+
+  // Wire events
+  TAB_IDS.forEach((id, idx) => {
+    const btn = document.getElementById("tab-" + id);
+    btn.addEventListener("click", () => { setActiveTab(id, false); update(); });
+    btn.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight") setActiveTab(TAB_IDS[(idx + 1) % TAB_IDS.length], true);
+      else if (e.key === "ArrowLeft") setActiveTab(TAB_IDS[(idx - 1 + TAB_IDS.length) % TAB_IDS.length], true);
+    });
+  });
+
+  document.getElementById("seqLenRange").addEventListener("input", e => { state.seqLen = Number(e.target.value); state.ceMode = ""; update(); });
+  document.querySelectorAll("button[data-len]").forEach(b => b.addEventListener("click", () => { state.seqLen = Number(b.dataset.len); state.ceMode = ""; update(); }));
+
+  document.getElementById("stepsRange").addEventListener("input", e => { state.nSteps = Number(e.target.value); state.stepCursor = state.nSteps; state.ceMode = ""; update(); });
+  document.querySelectorAll("button[data-steps]").forEach(b => b.addEventListener("click", () => { state.nSteps = Number(b.dataset.steps); state.stepCursor = state.nSteps; state.ceMode = ""; update(); }));
+
+  document.getElementById("remaskRange").addEventListener("input", e => { state.remaskPct = Number(e.target.value); state.ceMode = ""; update(); });
+  document.querySelectorAll("button[data-sched]").forEach(b => b.addEventListener("click", () => { state.schedule = b.dataset.sched; state.ceMode = ""; update(); }));
+  document.querySelectorAll("button[data-strat]").forEach(b => b.addEventListener("click", () => { state.strategy = b.dataset.strat; state.ceMode = ""; update(); }));
+
+  document.getElementById("prevStepBtn").addEventListener("click", () => { state.stepCursor = Math.max(0, state.stepCursor - 1); update(); });
+  document.getElementById("nextStepBtn").addEventListener("click", () => { state.stepCursor = Math.min(state.nSteps, state.stepCursor + 1); update(); });
+  document.getElementById("jumpEndBtn").addEventListener("click", () => { state.stepCursor = state.nSteps; update(); });
+  document.getElementById("jumpStartBtn").addEventListener("click", () => { state.stepCursor = 0; update(); });
+
+  document.getElementById("tauRange").addEventListener("input", e => { state.tauMask = Number(e.target.value); state.ceMode = ""; update(); });
+  document.querySelectorAll("button[data-tau]").forEach(b => b.addEventListener("click", () => { state.tauMask = Number(b.dataset.tau); state.ceMode = ""; update(); }));
+
+  document.getElementById("sigmaRange").addEventListener("input", e => { state.sigmaInj = Number(e.target.value); state.ceMode = ""; update(); });
+  document.querySelectorAll("button[data-sigma]").forEach(b => b.addEventListener("click", () => { state.sigmaInj = Number(b.dataset.sigma); state.ceMode = ""; update(); }));
+  document.getElementById("dimRange").addEventListener("input", e => { state.latentDim = Number(e.target.value); state.ceMode = ""; update(); });
+  document.querySelectorAll("button[data-dim]").forEach(b => b.addEventListener("click", () => { state.latentDim = Number(b.dataset.dim); state.ceMode = ""; update(); }));
+  document.getElementById("frRange").addEventListener("input", e => { state.frameRateHz = Number(e.target.value); state.ceMode = ""; update(); });
+
+  // Counterexamples & Reset
+  document.getElementById("ceOneStepBtn").addEventListener("click", () => {
+    state.ceMode = "oneStep";
+    state.seqLen = 24; state.nSteps = 1; state.stepCursor = 1; state.remaskPct = 0; state.strategy = "confidence";
+    setActiveTab("mdlm", false);
+    update();
+  });
+  document.getElementById("ceLowTauBtn").addEventListener("click", () => {
+    state.ceMode = "lowTau";
+    state.schedule = "linear"; state.tauMask = 0.10;
+    setActiveTab("mdlm", false);
+    update();
+  });
+  document.getElementById("ceUnstableBtn").addEventListener("click", () => {
+    state.ceMode = "unstable";
+    state.latentDim = 64; state.frameRateHz = 7.5; state.sigmaInj = 0.100;
+    setActiveTab("sigma", false);
+    update();
+  });
+  document.getElementById("ceNarrowDimBtn").addEventListener("click", () => {
+    state.ceMode = "narrowDim";
+    state.latentDim = 16; state.frameRateHz = 7.5; state.sigmaInj = 0.160;
+    setActiveTab("sigma", false);
+    update();
+  });
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    state.seqLen = 24; state.nSteps = 8; state.stepCursor = 8; state.remaskPct = 15;
+    state.schedule = "linear"; state.strategy = "confidence"; state.tauMask = 0.50;
+    state.sigmaInj = 0.160; state.latentDim = 64; state.frameRateHz = 7.5;
+    state.ceMode = "";
+    update();
+  });
+
+  function applyLang() {
+    const isEn = state.lang === "en";
+    const dict = I18N[state.lang];
+    document.documentElement.lang = isEn ? "en" : "zh-CN";
+    document.title = dict.pageTitle;
+    [
+      ["topNav", dict.navLabel],
+      ["ceGroup", dict.ceGroupLabel],
+      ["sim14Tablist", dict.tablistLabel],
+      ["lenPresets", dict.lenPresetsLabel],
+      ["stepPresets", dict.stepPresetsLabel],
+      ["stratGroup", dict.stratGroupLabel],
+      ["playGroup", dict.playGroupLabel],
+      ["tauPresets", dict.tauPresetsLabel],
+      ["sigmaPresets", dict.sigmaPresetsLabel],
+      ["dimPresets", dict.dimPresetsLabel],
+      ["elboTable", dict.elboTableLabel],
+      ["bandTable", dict.bandTableLabel],
+      ["mdlmCanvas", dict.mdlmAria],
+      ["sigmaCanvas", dict.sigmaAria]
+    ].forEach(([id, lbl]) => {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute("aria-label", lbl);
+    });
+
+    // Update bilingual chip labels that contain Chinese tags
+    document.querySelectorAll("button[data-sigma]").forEach(btn => {
+      const v = btn.dataset.sigma;
+      if (v === "0.100") btn.textContent = isEn ? "σ=0.10 (Drift)" : "σ=0.10 (发散)";
+      else if (v === "0.160") btn.textContent = isEn ? "σ=0.16 (1 kbps Strict)" : "σ=0.16 (1 kbps 严带)";
+      else if (v === "0.350") btn.textContent = isEn ? "σ=0.35 (VibeVoice 500 bps)" : "σ=0.35 (VibeVoice 500 bps)";
+      else if (v === "0.600") btn.textContent = isEn ? "σ=0.60 (Over-Noisy)" : "σ=0.60 (过噪)";
+    });
+    document.querySelectorAll("button[data-dim]").forEach(btn => {
+      if (btn.dataset.dim === "16") btn.textContent = isEn ? "D=16 (No Corridor)" : "D=16 (走廊消失)";
+    });
+
+    const themeBtn = document.getElementById("themeBtn");
+    if (themeBtn) {
+      const isDark = Core.getTheme() === "dark";
+      themeBtn.setAttribute("aria-pressed", String(isDark));
+      themeBtn.textContent = isDark ? dict.themeLight : dict.themeDark;
+    }
+    const langBtn = document.getElementById("langBtn");
+    langBtn.lang = isEn ? "zh-CN" : "en";
+    langBtn.textContent = isEn ? "简体中文" : "English";
+    langBtn.setAttribute("aria-label", isEn ? "Switch to Simplified Chinese" : "Switch to English");
+
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      if (el.id === "themeBtn") return;
+      if (dict[el.dataset.i18n] !== undefined) el.textContent = dict[el.dataset.i18n];
+    });
+    Core.syncSiteLinks(state.lang);
+  }
+
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    Core.applyTheme(Core.getTheme() === "dark" ? "light" : "dark", true);
+    applyLang();
+    update();
+  });
+  Core.onThemeChange(() => { applyLang(); update(); });
+
+  document.getElementById("langBtn").addEventListener("click", () => {
+    state.lang = state.lang === "zh" ? "en" : "zh";
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("lang", state.lang);
+      window.history.replaceState(window.history.state, "", url);
+    } catch (_) {}
+    applyLang();
+    update();
+  });
+
+  setActiveTab("mdlm", false);
+  applyLang();
+  update();
+})();
+</script>
+</body>
+</html>

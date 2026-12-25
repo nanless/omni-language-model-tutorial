@@ -3,7 +3,7 @@
     "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch11/core/vad_eot_hangover.py": "8effd988ed7df1937f0201078f893ee5a7a4cab0e46c1011dddde80cd67695ae",
-    "codes/chapters/ch11/examples/generate_ch11_audio.py": "6818e8523594965e9056d8c850deb4605312bad17fb22287fa48b4177e8cc307"
+    "codes/chapters/ch11/examples/generate_ch11_audio.py": "ea8ef0bfdb7d85c0c639811bdee8c9c37e00e933b578b2af6a680335ac140800"
   },
   "schema_version": "1.0",
   "chapter": "ch11",
@@ -13,11 +13,11 @@
   "channels": 2,
   "channel_layout": "Ch0=User, Ch1=System",
   "shared_group_gains": {
-    "turn_taking_eot": 1.066708,
-    "overlap_bargein_aec": 1.037437
+    "turn_taking_eot": 0.923913,
+    "overlap_bargein_aec": 0.920656
   },
   "aec_diagnostics": {
-    "nlms_erle_db": 30.57
+    "nlms_erle_db": 32.38
   },
   "files": [
     {
@@ -29,14 +29,14 @@
       "sample_width_bytes": 2,
       "n_frames": 51200,
       "duration_s": 3.2,
-      "export_gain": 1.066708,
-      "ch0_user_rms_dbfs": -18.643,
-      "ch0_user_peak_dbfs": -1.701,
-      "ch1_sys_rms_dbfs": -16.603,
-      "ch1_sys_peak_dbfs": -2.558,
+      "export_gain": 0.923913,
+      "ch0_user_rms_dbfs": -17.009,
+      "ch0_user_peak_dbfs": -1.412,
+      "ch1_sys_rms_dbfs": -16.622,
+      "ch1_sys_peak_dbfs": -1.412,
       "bytes": 204844,
-      "sha256": "f105833a64452ec3e13a1c5f2dead3cfde61a6039fbb080ce2bfe816ab4d610e",
-      "description": "Stereo Ch0=User [0.10-1.35s], Ch1=System [1.55-3.00s]: crisp 200 ms human-like TRP turn handoff"
+      "sha256": "7d169653103351f3cc19c5a80f13482bbb19af09418b04096031ac0514f7dffd",
+      "description": "Stereo real speech Ch0=User [0.10-1.35s], Ch1=System [1.55-3.00s]: crisp 200 ms human-like TRP turn handoff"
     },
     {
       "filename": "ch11_02_sluggish_vad_1200ms.wav",
@@ -47,14 +47,14 @@
       "sample_width_bytes": 2,
       "n_frames": 51200,
       "duration_s": 3.2,
-      "export_gain": 1.066708,
-      "ch0_user_rms_dbfs": -18.643,
-      "ch0_user_peak_dbfs": -1.701,
-      "ch1_sys_rms_dbfs": -20.456,
-      "ch1_sys_peak_dbfs": -2.283,
+      "export_gain": 0.923913,
+      "ch0_user_rms_dbfs": -17.009,
+      "ch0_user_peak_dbfs": -1.412,
+      "ch1_sys_rms_dbfs": -20.546,
+      "ch1_sys_peak_dbfs": -1.412,
       "bytes": 204844,
-      "sha256": "f2c35e58d6b34165ba43df5b3f273e5e9345d3ef4ac0dac6a3ce819e70fb3a0c",
-      "description": "Stereo Ch0=User [0.10-1.35s], Ch1=System [2.55-3.12s]: awkward 1200 ms fixed acoustic VAD dead air"
+      "sha256": "311097723a40ea2f532327d75636430cebbd1256d52ad545c845145df77edf66",
+      "description": "Stereo real speech Ch0=User [0.10-1.35s], Ch1=System [2.55-3.12s]: awkward 1200 ms fixed acoustic VAD dead air"
     },
     {
       "filename": "ch11_03_hesitation_premature_cutoff.wav",
@@ -65,14 +65,14 @@
       "sample_width_bytes": 2,
       "n_frames": 51200,
       "duration_s": 3.2,
-      "export_gain": 1.066708,
-      "ch0_user_rms_dbfs": -16.378,
-      "ch0_user_peak_dbfs": -1.791,
-      "ch1_sys_rms_dbfs": -17.648,
-      "ch1_sys_peak_dbfs": -2.328,
+      "export_gain": 0.923913,
+      "ch0_user_rms_dbfs": -15.436,
+      "ch0_user_peak_dbfs": -1.412,
+      "ch1_sys_rms_dbfs": -18.96,
+      "ch1_sys_peak_dbfs": -1.412,
       "bytes": 204844,
-      "sha256": "65c0e6d2845f132d009c8d49a21cdc18285b8e81740f34bbf698b7e26a3f7930",
-      "description": "Stereo Ch0=User mid-turn 450 ms hesitation [0.90-1.35s]; Ch1=System prematurely hijacks floor at 1.20s"
+      "sha256": "ecf08845f2b81bb9dfabd2e956bfcf9d8e9bb7b20c63b8c38257f262184bf401",
+      "description": "Stereo real speech Ch0=User mid-turn 450 ms hesitation [0.90-1.35s]; Ch1=System prematurely hijacks floor at 1.20s"
     },
     {
       "filename": "ch11_04_hesitation_eot_hold.wav",
@@ -83,14 +83,14 @@
       "sample_width_bytes": 2,
       "n_frames": 51200,
       "duration_s": 3.2,
-      "export_gain": 1.066708,
-      "ch0_user_rms_dbfs": -16.378,
-      "ch0_user_peak_dbfs": -1.791,
-      "ch1_sys_rms_dbfs": -20.377,
-      "ch1_sys_peak_dbfs": -1.899,
+      "export_gain": 0.923913,
+      "ch0_user_rms_dbfs": -15.436,
+      "ch0_user_peak_dbfs": -1.412,
+      "ch1_sys_rms_dbfs": -20.651,
+      "ch1_sys_peak_dbfs": -1.412,
       "bytes": 204844,
-      "sha256": "4a5d2cfdd77345b26d23edc694a29f64456c9bbcf579439e5af52b4bfa3f9646",
-      "description": "Stereo Ch0=User mid-turn hesitation [0.90-1.35s]; Ch1=System holds WAIT and replies smoothly at 2.50s"
+      "sha256": "173d67ec8ba4e5dac30a9753e551b4b6bca95ed3a756f960a6542691239d0a03",
+      "description": "Stereo real speech Ch0=User mid-turn hesitation [0.90-1.35s]; Ch1=System holds WAIT and replies smoothly at 2.50s"
     },
     {
       "filename": "ch11_05_backchannel_through_dual.wav",
@@ -101,14 +101,14 @@
       "sample_width_bytes": 2,
       "n_frames": 51200,
       "duration_s": 3.2,
-      "export_gain": 1.037437,
-      "ch0_user_rms_dbfs": -27.883,
-      "ch0_user_peak_dbfs": -6.355,
-      "ch1_sys_rms_dbfs": -14.001,
-      "ch1_sys_peak_dbfs": -2.3,
+      "export_gain": 0.920656,
+      "ch0_user_rms_dbfs": -26.988,
+      "ch0_user_peak_dbfs": -5.877,
+      "ch1_sys_rms_dbfs": -14.063,
+      "ch1_sys_peak_dbfs": -1.442,
       "bytes": 204844,
-      "sha256": "8286f3a99a5cd8c48a207aeb2272cb731ee8a83ac8a44d2462b27f00eae51b25",
-      "description": "Stereo Ch1=System fluent [0.15-2.95s]; Ch0=User gentle 320 ms backchannel [1.10-1.42s] in DUAL state"
+      "sha256": "cbbc790a22ede02d9d1a2ff73c99e790c3806560a2b2ad90ac29ba58bf2a864e",
+      "description": "Stereo real speech Ch1=System fluent [0.15-2.95s]; Ch0=User gentle 320 ms backchannel [1.10-1.42s] in DUAL state"
     },
     {
       "filename": "ch11_06_backchannel_false_halt.wav",
@@ -119,14 +119,14 @@
       "sample_width_bytes": 2,
       "n_frames": 51200,
       "duration_s": 3.2,
-      "export_gain": 1.037437,
-      "ch0_user_rms_dbfs": -27.883,
-      "ch0_user_peak_dbfs": -6.355,
-      "ch1_sys_rms_dbfs": -15.977,
-      "ch1_sys_peak_dbfs": -1.826,
+      "export_gain": 0.920656,
+      "ch0_user_rms_dbfs": -26.988,
+      "ch0_user_peak_dbfs": -5.877,
+      "ch1_sys_rms_dbfs": -15.776,
+      "ch1_sys_peak_dbfs": -1.442,
       "bytes": 204844,
-      "sha256": "fc449dfe6670ae5ded2214eee3dec07a6915a0384bb112e0b97f4c57f8dd660c",
-      "description": "Stereo Ch0=User gentle backchannel [1.10-1.42s]; naive VAD falsely halts Ch1=System across [1.18-2.15s]"
+      "sha256": "e158c073d1cbcc4a4405ba26bd2dc2b1376da56d0a0fdf315e1ea93de43013dc",
+      "description": "Stereo real speech Ch0=User gentle backchannel [1.10-1.42s]; naive VAD falsely halts Ch1=System across [1.18-2.15s]"
     },
     {
       "filename": "ch11_07_true_bargein_yield.wav",
@@ -137,14 +137,14 @@
       "sample_width_bytes": 2,
       "n_frames": 51200,
       "duration_s": 3.2,
-      "export_gain": 1.037437,
-      "ch0_user_rms_dbfs": -18.319,
-      "ch0_user_peak_dbfs": -1.412,
-      "ch1_sys_rms_dbfs": -16.631,
-      "ch1_sys_peak_dbfs": -2.799,
+      "export_gain": 0.920656,
+      "ch0_user_rms_dbfs": -16.66,
+      "ch0_user_peak_dbfs": -1.442,
+      "ch1_sys_rms_dbfs": -15.664,
+      "ch1_sys_peak_dbfs": -1.442,
       "bytes": 204844,
-      "sha256": "7dd16b722dfac1aa4e9f00ab3904bfcf29fb18fa232c2494c2aeacc89fca2f59",
-      "description": "Stereo Ch0=User decisive barge-in [1.30-2.45s]; Ch1=System yields within 150 ms (1.45s) and answers at 2.65s"
+      "sha256": "b4dcffd74e9afa6a21a229282b3c60bfb384a492d150dcf0c158fe0de927d464",
+      "description": "Stereo real speech Ch0=User decisive barge-in [1.30-2.45s]; Ch1=System yields within 150 ms (1.45s) and answers at 2.65s"
     },
     {
       "filename": "ch11_08_echo_self_interrupt_loop.wav",
@@ -155,14 +155,14 @@
       "sample_width_bytes": 2,
       "n_frames": 51200,
       "duration_s": 3.2,
-      "export_gain": 1.037437,
-      "ch0_user_rms_dbfs": -23.97,
-      "ch0_user_peak_dbfs": -7.775,
-      "ch1_sys_rms_dbfs": -16.741,
-      "ch1_sys_peak_dbfs": -1.885,
+      "export_gain": 0.920656,
+      "ch0_user_rms_dbfs": -26.045,
+      "ch0_user_peak_dbfs": -6.565,
+      "ch1_sys_rms_dbfs": -16.819,
+      "ch1_sys_peak_dbfs": -1.442,
       "bytes": 204844,
-      "sha256": "567e94462696c6b6c5d4ab0e5f456070b43e0a359a1cae491812e00834005c05",
-      "description": "Stereo no-AEC failure: Ch1=System leaks (-8 dB delayed echo) onto Ch0=User mic causing self-interrupt stutters"
+      "sha256": "784ec0970108c4adc65d6e39dc964f32c0532c4edab4100aaa95657a804744b9",
+      "description": "Stereo real speech no-AEC failure: Ch1=System leaks (-8 dB delayed echo) onto Ch0=User mic causing self-interrupt stutters"
     },
     {
       "filename": "ch11_09_aec_clean_bargein.wav",
@@ -173,15 +173,15 @@
       "sample_width_bytes": 2,
       "n_frames": 51200,
       "duration_s": 3.2,
-      "export_gain": 1.037437,
-      "ch0_user_rms_dbfs": -19.957,
-      "ch0_user_peak_dbfs": -1.674,
-      "ch1_sys_rms_dbfs": -15.293,
-      "ch1_sys_peak_dbfs": -1.897,
+      "export_gain": 0.920656,
+      "ch0_user_rms_dbfs": -17.978,
+      "ch0_user_peak_dbfs": -1.412,
+      "ch1_sys_rms_dbfs": -15.2,
+      "ch1_sys_peak_dbfs": -1.442,
       "bytes": 204844,
-      "sha256": "2de95c6a85a83dfbdb1120dde6bcb02a84e19fca640ee652241c20f79af8abd2",
-      "description": "Stereo NLMS-AEC cleaned Ch0 (ERLE=30.57 dB): echo suppressed so genuine 1.65s barge-in yields cleanly",
-      "nlms_erle_db": 30.57
+      "sha256": "5e37212e22b43c078cdc241e3b8ef5812e0d23d7dc515cb5191bca098117e748",
+      "description": "Stereo real speech NLMS-AEC cleaned Ch0 (ERLE=32.38 dB): echo suppressed so genuine 1.65s barge-in yields cleanly",
+      "nlms_erle_db": 32.38
     },
     {
       "filename": "ch11_10_personaplex_440hz_prefill.wav",
@@ -192,14 +192,14 @@
       "sample_width_bytes": 2,
       "n_frames": 51200,
       "duration_s": 3.2,
-      "export_gain": 1.066708,
-      "ch0_user_rms_dbfs": -12.58,
+      "export_gain": 0.923913,
+      "ch0_user_rms_dbfs": -13.183,
       "ch0_user_peak_dbfs": -1.412,
-      "ch1_sys_rms_dbfs": -16.4,
-      "ch1_sys_peak_dbfs": -1.987,
+      "ch1_sys_rms_dbfs": -16.732,
+      "ch1_sys_peak_dbfs": -1.412,
       "bytes": 204844,
-      "sha256": "fe2bcbe3a45d7cd6ca3f2a9eea41b966ba8e9af48b1cbc5e2401936464aa1cc4",
-      "description": "Stereo PersonaPlex prefill: Ch0=440 Hz sentinel [0.00-1.50s] during Ch1 voice/role prompt, then 70 ms live handoff"
+      "sha256": "28c01dcb1c21097d57cbde79b3e9839d2e2b2d1e4a664e69cbd2ade6340f82c0",
+      "description": "Stereo PersonaPlex prefill: Ch0=440 Hz sentinel [0.00-1.50s] during Ch1 real voice prompt, then 70 ms live real-speech handoff"
     }
   ]
 }

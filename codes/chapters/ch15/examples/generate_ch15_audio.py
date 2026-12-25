@@ -58,6 +58,35 @@ EXPECTED_WAVS = (
 EXPECTED_MEMBERS = (*EXPECTED_WAVS, MANIFEST_NAME)
 
 
+REAL_AUDIO_DIR = Path(__file__).resolve().parents[4] / "assets" / "audio" / "real_voice" / "downloaded"
+
+
+def _load_real_wav(
+    filename: str,
+    n_samples: int,
+    *,
+    start_s: float = 0.0,
+    peak_target: float | None = 0.82,
+    sample_rate: int = SAMPLE_RATE,
+) -> np.ndarray:
+    """Load a deterministic 16 kHz mono PCM16 slice from assets/audio/real_voice/downloaded/."""
+    wav_path = REAL_AUDIO_DIR / filename
+    with wave.open(str(wav_path), "rb") as wf:
+        if wf.getframerate() != sample_rate or wf.getnchannels() != 1 or wf.getsampwidth() != 2:
+            raise ValueError(f"Expected 16 kHz mono PCM16 real source: {wav_path}")
+        raw = wf.readframes(wf.getnframes())
+    data = np.frombuffer(raw, dtype="<i2").astype(np.float64) / 32768.0
+    s0 = max(0, int(round(start_s * sample_rate)))
+    seg = data[s0 : s0 + n_samples].copy()
+    if seg.size < n_samples:
+        seg = np.pad(seg, (0, n_samples - seg.size))
+    seg -= float(np.mean(seg))
+    if peak_target is not None:
+        peak = float(np.max(np.abs(seg))) + 1e-12
+        seg = peak_target * (seg / peak)
+    return seg
+
+
 def _synth_formant_phrase(
     n_samples: int,
     sample_rate: int,
@@ -203,45 +232,26 @@ def _ild_db(left: np.ndarray, right: np.ndarray) -> float:
 
 
 def synthesize_all_ch15_assets() -> tuple[dict[str, bytes], dict]:
-    """Synthesize all 8 deterministic stereo/binaural Chapter 15 WAVs + MANIFEST."""
+    """Synthesize all 8 deterministic stereo/binaural Chapter 15 WAVs + MANIFEST from real recordings."""
     rng = np.random.default_rng(SEED)
 
-    v_a = [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)]
-    v_i = [(270.0, 70.0), (2290.0, 120.0), (3010.0, 190.0)]
-    v_u = [(300.0, 75.0), (870.0, 100.0), (2240.0, 160.0)]
-    v_e = [(530.0, 80.0), (1840.0, 115.0), (2480.0, 180.0)]
-    v_o = [(570.0, 85.0), (840.0, 105.0), (2410.0, 175.0)]
-
-    phrase_syls = [
-        (0.18, 0.58, v_a, 0.85),
-        (0.64, 1.06, v_e, 0.82),
-        (1.14, 1.56, v_i, 0.84),
-        (1.68, 2.12, v_o, 0.85),
-        (2.20, 2.66, v_u, 0.82),
-        (2.72, 3.04, v_a, 0.78),
-    ]
-    clean_speech = _synth_formant_phrase(
-        N_SAMPLES, SAMPLE_RATE, f0_base=145.0, syllables=phrase_syls, seed_offset=10
-    )
-
     # --- Group A: SE-ASR OPD Mismatch, Observation Adding & Dry Reference (4 files) ---
+    # Real Mandarin speech + real café babble ambient noise + synthetic stereo room reverb
+    clean_speech = fade_edges(
+        _load_real_wav("zh_female_clean.wav", N_SAMPLES, start_s=0.10, peak_target=0.82),
+        SAMPLE_RATE,
+    )
     reverb_l = _apply_simple_room_reverb(clean_speech, SAMPLE_RATE, rng)
     reverb_r = _apply_simple_room_reverb(clean_speech, SAMPLE_RATE, rng)
 
-    # Slightly decorrelated stereo background noise (~+2 dB SNR)
+    # Decorrelated stereo café babble from real recording (~+2 dB SNR)
     sig_rms = float(np.sqrt(np.mean(clean_speech ** 2))) + 1e-12
-    n_common = rng.standard_normal(N_SAMPLES)
-    n_l = 0.65 * n_common + 0.76 * rng.standard_normal(N_SAMPLES)
-    n_r = 0.65 * n_common + 0.76 * rng.standard_normal(N_SAMPLES)
-    # Mild pink-ish low-pass tilt for natural room/café ambience (controlled crest factor)
-    for arr in (n_l, n_r):
-        spec = np.fft.rfft(arr)
-        f = np.fft.rfftfreq(N_SAMPLES, d=1.0 / SAMPLE_RATE)
-        arr[:] = np.fft.irfft(spec / np.sqrt(1.0 + (f / 1100.0) ** 2), n=N_SAMPLES)
-        arr[:] = np.tanh(arr / (2.5 * float(np.std(arr)) + 1e-12)) * (2.5 * float(np.std(arr)))
-    noise_scale = (sig_rms * (10.0 ** (-2.0 / 20.0))) / (float(np.sqrt(np.mean(n_l ** 2))) + 1e-12)
-    n_l *= noise_scale
-    n_r *= noise_scale
+    n_l = _load_real_wav("env_cafe_babble_real.wav", N_SAMPLES, start_s=0.0, peak_target=None)
+    n_r = _load_real_wav("env_cafe_babble_real.wav", N_SAMPLES, start_s=0.45, peak_target=None)
+    noise_scale_l = (sig_rms * (10.0 ** (-2.0 / 20.0))) / (float(np.sqrt(np.mean(n_l ** 2))) + 1e-12)
+    noise_scale_r = (sig_rms * (10.0 ** (-2.0 / 20.0))) / (float(np.sqrt(np.mean(n_r ** 2))) + 1e-12)
+    n_l = n_l * noise_scale_l
+    n_r = n_r * noise_scale_r
 
     y01_l, y01_r = reverb_l + n_l, reverb_r + n_r
     # Aggressive nonlinear spectral subtraction -> strong musical-noise artifact
@@ -285,19 +295,13 @@ def synthesize_all_ch15_assets() -> tuple[dict[str, bytes], dict]:
     group_a = {k: (l_ch * gain_a, r_ch * gain_a) for k, (l_ch, r_ch) in group_a_raw.items()}
 
     # --- Group B: Binaural FOA AmbiX Spatial Localization vs. Mono-Downmix Collapse (3 files) ---
-    bright_syls = [
-        (0.18, 0.58, [(730.0, 90.0), (1490.0, 120.0), (2640.0, 180.0)], 0.85),
-        (0.64, 1.06, [(530.0, 80.0), (1890.0, 120.0), (2880.0, 180.0)], 0.84),
-        (1.14, 1.56, [(320.0, 75.0), (2290.0, 120.0), (3110.0, 190.0)], 0.85),
-        (1.68, 2.12, [(610.0, 85.0), (1650.0, 120.0), (2710.0, 180.0)], 0.85),
-        (2.20, 2.66, [(450.0, 80.0), (1980.0, 120.0), (2950.0, 190.0)], 0.84),
-        (2.72, 3.04, [(700.0, 90.0), (1750.0, 120.0), (2780.0, 180.0)], 0.80),
-    ]
-    spatial_speech = _synth_formant_phrase(
-        N_SAMPLES, SAMPLE_RATE, f0_base=195.0, syllables=bright_syls, seed_offset=20
+    spatial_base = fade_edges(
+        _load_real_wav("zh_female_clean.wav", N_SAMPLES, start_s=0.10, peak_target=0.85),
+        SAMPLE_RATE,
     )
-    # Gentle pre-emphasis so upper formants (1.5-3.5 kHz) clearly exhibit spherical-head ILD on headphones
-    spatial_speech = np.diff(spatial_speech, prepend=0.0) * 0.65 + 0.55 * spatial_speech
+    # Gentle pre-emphasis so upper speech formants (1.5-4.0 kHz) clearly exhibit spherical-head ILD on headphones
+    spatial_speech = np.diff(spatial_base, prepend=0.0) * 0.65 + 0.55 * spatial_base
+    spatial_speech = fade_edges(spatial_speech, SAMPLE_RATE)
     spatial_speech /= float(np.max(np.abs(spatial_speech))) + 1e-12
     foa_left45 = encode_foa_ambix(spatial_speech, azimuth_deg=45.0, elevation_deg=0.0)
     foa_right45 = encode_foa_ambix(spatial_speech, azimuth_deg=-45.0, elevation_deg=0.0)
@@ -307,6 +311,9 @@ def synthesize_all_ch15_assets() -> tuple[dict[str, bytes], dict]:
     y05_l, y05_r = decode_foa_to_binaural(foa_left45, sample_rate=SAMPLE_RATE)
     y06_l, y06_r = decode_foa_to_binaural(foa_right45, sample_rate=SAMPLE_RATE)
     y07_l, y07_r = decode_foa_to_binaural(foa_mono_collapsed, sample_rate=SAMPLE_RATE)
+    y05_l, y05_r = fade_edges(y05_l, SAMPLE_RATE), fade_edges(y05_r, SAMPLE_RATE)
+    y06_l, y06_r = fade_edges(y06_l, SAMPLE_RATE), fade_edges(y06_r, SAMPLE_RATE)
+    y07_l, y07_r = fade_edges(y07_l, SAMPLE_RATE), fade_edges(y07_r, SAMPLE_RATE)
 
     group_b_raw = {
         "ch15_05_binaural_left_45deg_foa.wav": (y05_l, y05_r),
@@ -321,16 +328,22 @@ def synthesize_all_ch15_assets() -> tuple[dict[str, bytes], dict]:
     group_b = {k: (l_ch * gain_b, r_ch * gain_b) for k, (l_ch, r_ch) in group_b_raw.items()}
 
     # --- Group C: Open-Fit Hearing-Aid Comb-Filtering A/B (12 ms vs. 2 ms inside one clip) ---
-    half_syls_a = [
-        (0.10, 0.48, v_a, 0.84),
-        (0.54, 0.94, v_e, 0.84),
-        (1.00, 1.42, v_i, 0.82),
-    ]
-    # Copy the exact dry waveform, including its pitch, phase and consonant bursts.
-    seg_a = _synth_formant_phrase(N_SAMPLES, SAMPLE_RATE, f0_base=155.0, syllables=half_syls_a, seed_offset=30)
-    offset = round(1.68 * SAMPLE_RATE)
-    seg_b = np.zeros_like(seg_a)
-    seg_b[offset:] = seg_a[:-offset]
+    # Exact 1320 ms dry real-speech phrase placed at [100..1420 ms] and [1780..3100 ms];
+    # [1432..1780 ms] remains strictly silent zero to satisfy exact comb inversion audit.
+    dry_len = 1320 * 16  # 21120 samples (1.320 s)
+    dry_phrase = _load_real_wav("zh_female_clean.wav", dry_len, start_s=0.40, peak_target=0.84)
+    # Short 3 ms onset & 2 ms offset ramps keep [1420..1432 ms] delayed tail strongly active
+    ramp_in = np.sin(np.linspace(0.0, np.pi / 2.0, 48)) ** 2
+    ramp_out = np.sin(np.linspace(np.pi / 2.0, 0.0, 32)) ** 2
+    dry_phrase[:48] *= ramp_in
+    dry_phrase[-32:] *= ramp_out
+
+    start_a = 100 * 16   # 1600
+    start_b = 1780 * 16  # 28480
+    seg_a = np.zeros(N_SAMPLES, dtype=np.float64)
+    seg_b = np.zeros(N_SAMPLES, dtype=np.float64)
+    seg_a[start_a : start_a + dry_len] = dry_phrase
+    seg_b[start_b : start_b + dry_len] = dry_phrase
 
     d12_samp = int(round(0.012 * SAMPLE_RATE))  # 12 ms -> 192 samples (44 speech-band comb notches!)
     d02_samp = int(round(0.002 * SAMPLE_RATE))  # 2 ms  -> 32 samples  (7 broad ripples, <5 ms wall!)
@@ -355,12 +368,12 @@ def synthesize_all_ch15_assets() -> tuple[dict[str, bytes], dict]:
         "ch15_01_noisy_reverb_input.wav": (
             "se_opd_oa_gen",
             gain_a,
-            "Binaural noisy reverberant speech input (+2 dB SNR, RT60 ~0.35 s room tail)",
+            "Binaural noisy reverberant real speech input (zh_female_clean.wav + env_cafe_babble_real.wav, +2 dB SNR, RT60 ~0.35 s)",
         ),
         "ch15_02_aggressive_se_musical_noise.wav": (
             "se_opd_oa_gen",
             gain_a,
-            f"Aggressive nonlinear spectral subtraction: suppresses noise but injects musical-noise artifacts (SAR={opd_02['sar_target_db']} dB)",
+            f"Aggressive nonlinear spectral subtraction on real speech: suppresses noise but injects musical-noise artifacts (SAR={opd_02['sar_target_db']} dB)",
         ),
         "ch15_03_observation_adding_balanced.wav": (
             "se_opd_oa_gen",
@@ -370,27 +383,27 @@ def synthesize_all_ch15_assets() -> tuple[dict[str, bytes], dict]:
         "ch15_04_generative_clean_recon.wav": (
             "se_opd_oa_gen",
             gain_a,
-            "Ideal dry reference copied from the clean input before adding reverb and noise",
+            "Ideal dry real-speech reference (zh_female_clean.wav) copied before adding reverb and cafe noise",
         ),
         "ch15_05_binaural_left_45deg_foa.wav": (
             "foa_binaural_spatial",
             gain_b,
-            f"AmbiX FOA (+45 deg Left) decoded to binaural ears: Left ear louder (ILD={_ild_db(y05_l, y05_r):+.2f} dB) & earlier (+0.38 ms ITD)",
+            f"AmbiX FOA (+45 deg Left) on real speech decoded to binaural ears: Left ear louder (ILD={_ild_db(y05_l, y05_r):+.2f} dB) & earlier (+0.38 ms ITD)",
         ),
         "ch15_06_binaural_right_45deg_foa.wav": (
             "foa_binaural_spatial",
             gain_b,
-            f"AmbiX FOA (-45 deg Right) decoded to binaural ears: Right ear louder (ILD={_ild_db(y06_l, y06_r):+.2f} dB) & earlier (-0.38 ms ITD)",
+            f"AmbiX FOA (-45 deg Right) on real speech decoded to binaural ears: Right ear louder (ILD={_ild_db(y06_l, y06_r):+.2f} dB) & earlier (-0.38 ms ITD)",
         ),
         "ch15_07_mono_downmix_spatial_collapse.wav": (
             "foa_binaural_spatial",
             gain_b,
-            "Mono-downmix collapse (W_FOA only, Y=Z=X=0): ILD=0.00 dB, ITD=0.00 ms, entire 3D soundstage collapses dead-center",
+            "Mono-downmix collapse (W_FOA only, Y=Z=X=0) on real speech: ILD=0.00 dB, ITD=0.00 ms, entire 3D soundstage collapses dead-center",
         ),
         "ch15_08_hearing_aid_comb_12ms_vs_2ms.wav": (
             "hearing_aid_comb",
             gain_c,
-            f"Open-fit hearing-aid comb A/B: [0.10-1.432s] 12 ms delay ({comb_12_m['speech_band_notches']} speech notches, metallic) vs [1.78-3.102s] 2 ms delay ({comb_02_m['speech_band_notches']} notches, crisp)",
+            f"Open-fit hearing-aid comb A/B on real speech (zh_female_clean.wav): [0.10-1.432s] 12 ms delay ({comb_12_m['speech_band_notches']} notches) vs [1.78-3.102s] 2 ms delay ({comb_02_m['speech_band_notches']} notches)",
         ),
     }
 
@@ -600,36 +613,18 @@ def generate_custom_audio(
     if rt60_s is not None or oa_alpha is not None:
         eff_rt60 = 0.35 if rt60_s is None else rt60_s
         eff_alpha = 0.60 if oa_alpha is None else oa_alpha
-        phrase_syls = [
-            (0.18, 0.58, v_a, 0.85),
-            (0.64, 1.06, v_e, 0.82),
-            (1.14, 1.56, v_i, 0.84),
-            (1.68, 2.12, v_o, 0.85),
-            (2.20, 2.66, v_u, 0.82),
-            (2.72, 3.04, v_a, 0.78),
-        ]
         clean_speech = fade_edges(
-            _synth_formant_phrase(
-                N_SAMPLES, SAMPLE_RATE, f0_base=145.0, syllables=phrase_syls, seed_offset=10
-            ),
+            _load_real_wav("zh_female_clean.wav", N_SAMPLES, start_s=0.10, peak_target=0.82),
             SAMPLE_RATE,
         )
         reverb_l = _apply_custom_room_reverb(clean_speech, SAMPLE_RATE, rng, eff_rt60)
         reverb_r = _apply_custom_room_reverb(clean_speech, SAMPLE_RATE, rng, eff_rt60)
 
         sig_rms = float(np.sqrt(np.mean(clean_speech ** 2))) + 1e-12
-        n_common = rng.standard_normal(N_SAMPLES)
-        n_l = 0.65 * n_common + 0.76 * rng.standard_normal(N_SAMPLES)
-        n_r = 0.65 * n_common + 0.76 * rng.standard_normal(N_SAMPLES)
-        for arr in (n_l, n_r):
-            spec = np.fft.rfft(arr)
-            f = np.fft.rfftfreq(N_SAMPLES, d=1.0 / SAMPLE_RATE)
-            arr[:] = np.fft.irfft(spec / np.sqrt(1.0 + (f / 1100.0) ** 2), n=N_SAMPLES)
-            std_a = float(np.std(arr)) + 1e-12
-            arr[:] = np.tanh(arr / (2.5 * std_a)) * (2.5 * std_a)
-        noise_scale = (sig_rms * (10.0 ** (-2.0 / 20.0))) / (float(np.sqrt(np.mean(n_l ** 2))) + 1e-12)
-        n_l *= noise_scale
-        n_r *= noise_scale
+        n_l = _load_real_wav("env_cafe_babble_real.wav", N_SAMPLES, start_s=0.0, peak_target=None)
+        n_r = _load_real_wav("env_cafe_babble_real.wav", N_SAMPLES, start_s=0.45, peak_target=None)
+        n_l *= (sig_rms * (10.0 ** (-2.0 / 20.0))) / (float(np.sqrt(np.mean(n_l ** 2))) + 1e-12)
+        n_r *= (sig_rms * (10.0 ** (-2.0 / 20.0))) / (float(np.sqrt(np.mean(n_r ** 2))) + 1e-12)
 
         y01_l = fade_edges(reverb_l + n_l, SAMPLE_RATE)
         y01_r = fade_edges(reverb_r + n_r, SAMPLE_RATE)
@@ -727,18 +722,11 @@ def generate_custom_audio(
             )
 
     if azimuth_deg is not None:
-        bright_syls = [
-            (0.18, 0.58, [(730.0, 90.0), (1490.0, 120.0), (2640.0, 180.0)], 0.85),
-            (0.64, 1.06, [(530.0, 80.0), (1890.0, 120.0), (2880.0, 180.0)], 0.84),
-            (1.14, 1.56, [(320.0, 75.0), (2290.0, 120.0), (3110.0, 190.0)], 0.85),
-            (1.68, 2.12, [(610.0, 85.0), (1650.0, 120.0), (2710.0, 180.0)], 0.85),
-            (2.20, 2.66, [(450.0, 80.0), (1980.0, 120.0), (2950.0, 190.0)], 0.84),
-            (2.72, 3.04, [(700.0, 90.0), (1750.0, 120.0), (2780.0, 180.0)], 0.80),
-        ]
-        spatial_speech = _synth_formant_phrase(
-            N_SAMPLES, SAMPLE_RATE, f0_base=195.0, syllables=bright_syls, seed_offset=20
+        spatial_base = fade_edges(
+            _load_real_wav("zh_female_clean.wav", N_SAMPLES, start_s=0.10, peak_target=0.85),
+            SAMPLE_RATE,
         )
-        spatial_speech = np.diff(spatial_speech, prepend=0.0) * 0.65 + 0.55 * spatial_speech
+        spatial_speech = np.diff(spatial_base, prepend=0.0) * 0.65 + 0.55 * spatial_base
         spatial_speech /= float(np.max(np.abs(spatial_speech))) + 1e-12
         foa_custom = encode_foa_ambix(spatial_speech, azimuth_deg=azimuth_deg, elevation_deg=0.0)
         foa_mono = np.vstack([foa_custom[0:1], np.zeros((3, N_SAMPLES), dtype=np.float64)])
@@ -804,12 +792,10 @@ def generate_custom_audio(
             )
 
     if comb_ms is not None:
-        half_syls = [
-            (0.10, 0.48, v_a, 0.84),
-            (0.54, 0.94, v_e, 0.84),
-            (1.00, 1.42, v_i, 0.82),
-        ]
-        dry_seg = _synth_formant_phrase(N_SAMPLES, SAMPLE_RATE, f0_base=155.0, syllables=half_syls, seed_offset=30)
+        dry_seg = fade_edges(
+            _load_real_wav("zh_female_clean.wav", N_SAMPLES, start_s=0.40, peak_target=0.84),
+            SAMPLE_RATE,
+        )
         g_proc = 0.85
         d_ref_samp = max(1, int(round(0.002 * SAMPLE_RATE)))
         d_custom_samp = max(1, int(round(comb_ms * 1e-3 * SAMPLE_RATE)))

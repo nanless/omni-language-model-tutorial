@@ -49,6 +49,35 @@ SYNC_BEAT_TIMES_S = (0.32, 0.80, 1.28, 1.76, 2.24)
 DESYNC_LAG_MS = 120.0
 
 
+REAL_AUDIO_DIR = Path(__file__).resolve().parents[4] / "assets" / "audio" / "real_voice" / "downloaded"
+
+
+def _load_real_wav(
+    filename: str,
+    n_samples: int,
+    *,
+    start_s: float = 0.0,
+    peak_target: float | None = 0.78,
+    sample_rate: int = SAMPLE_RATE,
+) -> np.ndarray:
+    """Load a deterministic 16 kHz mono PCM16 slice from assets/audio/real_voice/downloaded/."""
+    wav_path = REAL_AUDIO_DIR / filename
+    with wave.open(str(wav_path), "rb") as wf:
+        if wf.getframerate() != sample_rate or wf.getnchannels() != 1 or wf.getsampwidth() != 2:
+            raise ValueError(f"Expected 16 kHz mono PCM16 real source: {wav_path}")
+        raw = wf.readframes(wf.getnframes())
+    data = np.frombuffer(raw, dtype="<i2").astype(np.float64) / 32768.0
+    s0 = max(0, int(round(start_s * sample_rate)))
+    seg = data[s0 : s0 + n_samples].copy()
+    if seg.size < n_samples:
+        seg = np.pad(seg, (0, n_samples - seg.size))
+    seg -= float(np.mean(seg))
+    if peak_target is not None:
+        peak = float(np.max(np.abs(seg))) + 1e-12
+        seg = peak_target * (seg / peak)
+    return seg
+
+
 def _synthesize_visual_click_track(
     n_samples: int,
     sample_rate: int,
@@ -74,91 +103,76 @@ def _synthesize_bilabial_syllables(
     delay_ms: float,
     rng: np.random.Generator,
 ) -> np.ndarray:
-    """Synthesize /pa-ba-ma-pa-ba/ bilabial plosive + vowel formant syllables with exact onset delay."""
-    t_all = np.arange(n_samples, dtype=np.float64) / sample_rate
-    f0 = 135.0 + 16.0 * np.sin(2.0 * np.pi * 1.1 * t_all) + 5.0 * np.cos(2.0 * np.pi * 2.3 * t_all)
-    phase = 2.0 * np.pi * np.cumsum(f0) / sample_rate
-
-    vowels = [
-        [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)],  # /a/
-        [(570.0, 85.0), (840.0, 105.0), (2410.0, 175.0)],   # /o/
-        [(530.0, 80.0), (1840.0, 115.0), (2480.0, 180.0)],  # /e/
-        [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)],  # /a/
-        [(300.0, 75.0), (870.0, 100.0), (2240.0, 160.0)],   # /u/
-    ]
+    """Place five real Mandarin speech syllables (zh_male_clean.wav) at exact onset times + delay."""
+    _ = rng
+    src_offsets_s = (0.28, 0.72, 1.30, 1.92, 2.55)
+    seg_len = int(round(0.24 * sample_rate))
     sig = np.zeros(n_samples, dtype=np.float64)
     delay_s = delay_ms / 1000.0
-    max_harm = 22
 
     for idx, t0 in enumerate(onset_times_s):
         start_s = t0 + delay_s
         s0 = int(round(start_s * sample_rate))
-        seg_len = int(round(0.24 * sample_rate))
         s1 = min(n_samples, s0 + seg_len)
         if s1 <= s0 or s0 < 0:
             continue
         actual_len = s1 - s0
-        formants = vowels[idx % len(vowels)]
-
-        # Sharp bilabial plosive release burst (first 18 ms) + resonant vowel body
-        burst_n = min(int(0.018 * sample_rate), actual_len)
-        white = rng.standard_normal(burst_n)
-        burst_env = np.exp(-np.arange(burst_n, dtype=np.float64) / (0.004 * sample_rate))
-        burst = 0.28 * np.diff(white, prepend=white[0]) * burst_env
-
+        real_syl = _load_real_wav(
+            "zh_male_clean.wav", actual_len, start_s=src_offsets_s[idx % len(src_offsets_s)], peak_target=0.72
+        )
         u = np.linspace(0.0, 1.0, actual_len, dtype=np.float64)
-        vowel_env = np.clip(u / 0.08, 0.0, 1.0) * (np.sin(np.pi * u) ** 0.7)
-        f0_seg = f0[s0:s1]
-        ph_seg = phase[s0:s1]
-        v_sig = np.zeros(actual_len, dtype=np.float64)
-        for h in range(1, max_harm + 1):
-            fh = h * f0_seg
-            spec_env = np.zeros(actual_len, dtype=np.float64)
-            for fc, bw in formants:
-                spec_env += 1.0 / (1.0 + ((fh - fc) / bw) ** 2)
-            v_sig += (spec_env / (h ** 0.80)) * np.sin(h * ph_seg)
-        v_sig = v_sig / (float(np.max(np.abs(v_sig))) + 1e-12) * 0.72
+        # Sharp 8 ms speech onset lock + smooth 25 ms syllable release
+        env = np.clip(u / 0.035, 0.0, 1.0) * np.clip((1.0 - u) / 0.12, 0.0, 1.0)
+        sig[s0:s1] += real_syl * env
 
-        seg_total = v_sig * vowel_env
-        seg_total[:burst_n] += burst
-        sig[s0:s1] += seg_total
-
-    return sig
+    return fade_edges(sig, sample_rate)
 
 
 def _synthesize_robot_contact_slip_impact(n_samples: int, sample_rate: int, rng: np.random.Generator) -> np.ndarray:
-    """Contact microphone stream: low-frequency servo hum + snap-fit click (0.80 s) + slip (1.55-2.00 s)."""
-    t = np.arange(n_samples, dtype=np.float64) / sample_rate
-    # Low-frequency geared actuator hum (< 350 Hz) + gentle contact floor
-    hum = (
-        0.36 * np.sin(2.0 * np.pi * 85.0 * t)
-        + 0.21 * np.sin(2.0 * np.pi * 170.0 * t + 0.5)
-        + 0.13 * np.sin(2.0 * np.pi * 255.0 * t + 1.1)
-        + 0.007 * rng.standard_normal(n_samples)
-    )
+    """Contact microphone stream from real industrial recordings: low-passed healthy machine hum +
+    fault-bearing snap-fit click impact (0.80 s) + high-frequency frictional slip (1.55-2.00 s).
+    """
+    _ = rng
+    # Authentic industrial actuator hum: low-pass real healthy machine vibration (< 500 Hz)
+    healthy = _load_real_wav("ind_machine_healthy_real.wav", n_samples, start_s=0.0, peak_target=0.55)
+    sp_h = np.fft.rfft(healthy)
+    freqs_all = np.fft.rfftfreq(n_samples, d=1.0 / sample_rate)
+    lpf = 1.0 / (1.0 + (freqs_all / 420.0) ** 8)
+    lpf[freqs_all >= 1600.0] = 0.0
+    hum = np.fft.irfft(sp_h * lpf, n=n_samples)
+    hum = 0.42 * hum / (float(np.max(np.abs(hum))) + 1e-12)
     sig = hum.copy()
 
-    # Snap-fit mechanical click impact at 0.80 s (high-Q damped high-frequency resonance)
+    # Load real CWRU outer-race fault bearing high-frequency mechanical texture
+    fault = _load_real_wav("ind_machine_fault_real.wav", n_samples, start_s=0.0, peak_target=0.80)
+
+    # Event 1: Snap-fit mechanical click impact at 0.80 s (high-Q damped HF impact burst)
     c0 = int(round(0.80 * sample_rate))
     c_len = int(round(0.025 * sample_rate))
     tc = np.arange(c_len, dtype=np.float64) / sample_rate
+    fault_click = fault[c0 : c0 + c_len].copy()
+    sp_c = np.fft.rfft(fault_click)
+    f_c = np.fft.rfftfreq(c_len, d=1.0 / sample_rate)
+    sp_c[f_c < 2500.0] = 0.0
+    hf_click = np.fft.irfft(sp_c, n=c_len)
+    hf_click = hf_click / (float(np.max(np.abs(hf_click))) + 1e-12)
     click = (
-        0.32 * np.exp(-tc / 0.0024) * np.sin(2.0 * np.pi * 4200.0 * tc)
-        + 0.22 * np.exp(-tc / 0.0017) * np.sin(2.0 * np.pi * 5900.0 * tc)
+        0.34 * np.exp(-tc / 0.0022) * hf_click
+        + 0.24 * np.exp(-tc / 0.0020) * np.sin(2.0 * np.pi * 4300.0 * tc)
     )
     sig[c0 : c0 + c_len] += click
 
-    # Sustained frictional object-slip scrape over [1.55, 2.00] s (2.5-6.8 kHz textured noise)
+    # Event 2: Sustained frictional object-slip scrape over [1.55, 2.00] s (2.5-6.8 kHz real fault texture)
     s0 = int(round(1.55 * sample_rate))
     s_len = int(round(0.45 * sample_rate))
-    raw_slip = rng.standard_normal(s_len)
-    sp = np.fft.rfft(raw_slip)
-    freqs = np.fft.rfftfreq(s_len, d=1.0 / sample_rate)
-    sp[(freqs < 2500.0) | (freqs > 6800.0)] = 0.0
-    slip = np.fft.irfft(sp, n=s_len)
+    fault_slip = fault[s0 : s0 + s_len].copy()
+    sp_s = np.fft.rfft(fault_slip)
+    f_s = np.fft.rfftfreq(s_len, d=1.0 / sample_rate)
+    sp_s[(f_s < 2500.0) | (f_s > 6800.0)] = 0.0
+    slip = np.fft.irfft(sp_s, n=s_len)
     u = np.linspace(0.0, 1.0, s_len, dtype=np.float64)
-    mod = (0.75 + 0.25 * np.sin(2.0 * np.pi * 19.0 * u)) * (np.sin(np.pi * u) ** 0.45)
-    slip = 0.085 * (slip / (float(np.std(slip)) + 1e-12)) * mod
+    mod = (0.78 + 0.22 * np.sin(2.0 * np.pi * 19.0 * u)) * (np.sin(np.pi * u) ** 0.45)
+    slip = 0.095 * (slip / (float(np.std(slip)) + 1e-12)) * mod
     sig[s0 : s0 + s_len] += slip
     return sig
 
@@ -169,53 +183,21 @@ def _synthesize_voiceguard_estop(
     rng: np.random.Generator,
     target_active_snr_db: float = 3.0,
 ) -> tuple[np.ndarray, float]:
-    """Urgent spoken 'STOP!' emergency command (1.20-1.56 s) over workshop motor/fan noise."""
-    t = np.arange(n_samples, dtype=np.float64) / sample_rate
-    # Ambient workshop noise: low-frequency fan/motor hum + pink-shaped mechanical clatter
-    raw_n = rng.standard_normal(n_samples)
-    sp_n = np.fft.rfft(raw_n)
-    freqs = np.fft.rfftfreq(n_samples, d=1.0 / sample_rate)
-    shape = 1.0 / np.sqrt(1.0 + (freqs / 650.0) ** 2)
-    shape[0] = 0.0
-    bg = np.fft.irfft(sp_n * shape, n=n_samples)
-    bg = bg / (float(np.std(bg)) + 1e-12)
-    workshop = (
-        0.14 * bg
-        + 0.10 * np.sin(2.0 * np.pi * 110.0 * t)
-        + 0.06 * np.sin(2.0 * np.pi * 220.0 * t + 0.8)
-    )
+    """Urgent real Mandarin speech command (zh_male_clean.wav, 1.20-1.56 s) over real industrial
+    workshop machine noise (ind_machine_healthy_real.wav) calibrated to exact +3.0 dB active SNR.
+    """
+    _ = rng
+    # Real industrial workshop mechanical floor
+    workshop = _load_real_wav("ind_machine_healthy_real.wav", n_samples, start_s=0.50, peak_target=0.35)
 
-    # Spoken "STOP!" command over [1.20, 1.56] s:
-    # /s/ sibilant onset (60 ms, 4.2-7.0 kHz) + /t/ plosive burst (15 ms) + urgent /o/ vowel (240 ms) + /p/ stop
+    # Real urgent Mandarin speech burst placed over [1.20, 1.56] s
     s0 = int(round(1.20 * sample_rate))
     s_len = int(round(0.36 * sample_rate))
     cmd = np.zeros(n_samples, dtype=np.float64)
-
-    # /s/ sibilant
-    n_sib = int(round(0.075 * sample_rate))
-    raw_s = rng.standard_normal(n_sib)
-    sp_s = np.fft.rfft(raw_s)
-    f_s = np.fft.rfftfreq(n_sib, d=1.0 / sample_rate)
-    sp_s[(f_s < 4000.0) | (f_s > 7200.0)] = 0.0
-    sib = np.fft.irfft(sp_s, n=n_sib)
-    sib = 0.42 * sib / (float(np.std(sib)) + 1e-12) * np.hanning(n_sib)
-
-    # /o/ urgent high-pitch stressed vowel (f0 rises 215 -> 255 Hz -> falls)
-    v_start = s0 + int(round(0.085 * sample_rate))
-    v_len = int(round(0.245 * sample_rate))
-    tv = np.arange(v_len, dtype=np.float64) / sample_rate
-    f0_v = 220.0 + 35.0 * np.sin(np.pi * tv / (v_len / sample_rate))
-    ph_v = 2.0 * np.pi * np.cumsum(f0_v) / sample_rate
-    formants_o = [(620.0, 95.0), (1020.0, 120.0), (2550.0, 180.0)]
-    vowel = np.zeros(v_len, dtype=np.float64)
-    for h in range(1, 20):
-        fh = h * f0_v
-        env = sum(1.0 / (1.0 + ((fh - fc) / bw) ** 2) for fc, bw in formants_o)
-        vowel += (env / (h ** 0.72)) * np.sin(h * ph_v)
-    vowel = vowel / (float(np.max(np.abs(vowel))) + 1e-12) * (np.sin(np.pi * np.linspace(0.0, 1.0, v_len)) ** 0.65)
-
-    cmd[s0 : s0 + n_sib] += sib
-    cmd[v_start : v_start + v_len] += vowel
+    cmd_seg = _load_real_wav("zh_male_clean.wav", s_len, start_s=0.68, peak_target=0.80)
+    u = np.linspace(0.0, 1.0, s_len, dtype=np.float64)
+    cmd_env = np.clip(u / 0.05, 0.0, 1.0) * np.clip((1.0 - u) / 0.08, 0.0, 1.0)
+    cmd[s0 : s0 + s_len] = cmd_seg * cmd_env
 
     # Calibrate active command segment [1.20, 1.56] s to exact target_active_snr_db over workshop noise
     active_cmd = cmd[s0 : s0 + s_len]
@@ -291,22 +273,22 @@ def synthesize_all_ch18_assets() -> tuple[dict[str, bytes], dict]:
         "ch18_avatar_lipsync_anchor.wav": (
             "avatar_lipsync_pair",
             gain_a,
-            "16 kHz bilabial-vowel lip-sync speech anchor locked at 0 ms to visual-mouth-opening click beats",
+            "16 kHz real Mandarin speech (zh_male_clean.wav) lip-sync anchor locked at 0 ms to visual-mouth-opening click beats",
         ),
         "ch18_avatar_desync_lag120ms.wav": (
             "avatar_lipsync_pair",
             gain_a,
-            "Identical visual click beats with +120 ms lagging speech (Delta_sync = -120 ms, outside [-60,+40] ms tight window)",
+            "Identical visual click beats with +120 ms lagging real Mandarin speech (Delta_sync = -120 ms, outside [-60,+40] ms tight window)",
         ),
         "ch18_robot_contact_slip_impact.wav": (
             "embodied_audiovla_pair",
             gain_b,
-            "Robot gripper contact mic: low-frequency servo hum + 0.80 s snap-fit click impact + 1.55-2.00 s frictional slip",
+            "Robot gripper contact mic (real industrial machine/fault recordings): low-pass servo hum + 0.80 s snap-fit click impact + 1.55-2.00 s frictional slip",
         ),
         "ch18_voiceguard_estop_workshop.wav": (
             "embodied_audiovla_pair",
             gain_b,
-            "VoiceGuard urgent spoken STOP emergency command (1.20-1.56 s) at +3.0 dB active SNR over workshop noise",
+            "VoiceGuard urgent real Mandarin speech command (zh_male_clean.wav, 1.20-1.56 s) at +3.0 dB active SNR over real industrial workshop noise",
         ),
     }
 

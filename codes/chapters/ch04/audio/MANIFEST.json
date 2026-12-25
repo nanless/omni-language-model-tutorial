@@ -1,8 +1,11 @@
 {
   "generator_inputs": {
+    "assets/audio/real_voice/downloaded/zh_female_clean.wav": "6f72a391456192ef42e55e3cbdcc867d7a833508b0fe7a76fe9e6a3236508423",
+    "assets/audio/real_voice/downloaded/zh_male_clean.wav": "0a9b16cd11b01336869a161ee729bad65b6f73352b1a9f3144a9df6cfb438186",
     "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
-    "codes/chapters/ch04/examples/generate_ch04_audio.py": "4db70366c92e27b6b8f8a69d7a9a979ba0066ea7a22c20381ba1c19c6ed7be2e"
+    "codes/chapters/ch00/real_audio_loader.py": "b9cf352773b315d059a6516636e53859753e7691e15209db158e29bb80724662",
+    "codes/chapters/ch04/examples/generate_ch04_audio.py": "c364b76a500b6839221757de08dd02e6385c0e5d8606d8fb6dc336feb4b15c36"
   },
   "schema_version": "1.0",
   "chapter": "ch04",
@@ -10,15 +13,15 @@
   "seed": 202604,
   "sample_rate": 16000,
   "shared_group_gains": {
-    "multistream_delay_alignment": 0.851236
+    "multistream_delay_alignment": 1.0
   },
   "physical_diagnostics": {
     "frame_rate_hz": 12.5,
     "frame_misalignment_ms": 80.0,
     "aligned_crossband_lag_ms": 0.0,
     "misaligned_crossband_lag_ms": 80.0,
-    "aligned_zero_lag_corr": 0.8071,
-    "misaligned_zero_lag_corr": 0.6007
+    "aligned_zero_lag_corr": 0.4474,
+    "misaligned_zero_lag_corr": -0.0534
   },
   "files": [
     {
@@ -29,21 +32,21 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.851236,
-      "rms_dbfs": -15.38,
-      "peak_dbfs": -3.692,
+      "export_gain": 1.0,
+      "rms_dbfs": -15.928,
+      "peak_dbfs": -1.412,
       "bytes": 81964,
-      "sha256": "571b9b6e9695a13974ad603926b9384e3a5e5d6873f945f06de9e8f1ee96864d",
-      "description": "16 kHz 4-syllable /pa-ti-ke-so/ utterance with properly aligned q=1 base and q=2..8 fine acoustic codebooks (0 ms offset)",
+      "sha256": "cf7af742843f5bf730e6f08f51edcd0f3a98044a22f3967fbcada93805243b83",
+      "description": "16 kHz real Mandarin female + male speech (zh_female_clean.wav + zh_male_clean.wav) with properly aligned q=1 base and q=2..8 fine acoustic codebooks (0 ms offset)",
       "syllable_onsets_s": [
-        0.16,
-        0.76,
-        1.36,
-        1.96
+        0.04,
+        0.64,
+        1.32,
+        1.92
       ],
       "codebook_misalignment_ms": 0.0,
       "measured_crossband_lag_ms": 0.0,
-      "zero_lag_band_corr": 0.8071
+      "zero_lag_band_corr": 0.4474
     },
     {
       "filename": "ch04_multistream_misaligned.wav",
@@ -53,21 +56,21 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.851236,
-      "rms_dbfs": -15.762,
-      "peak_dbfs": -1.412,
+      "export_gain": 1.0,
+      "rms_dbfs": -16.08,
+      "peak_dbfs": -1.911,
       "bytes": 81964,
-      "sha256": "406d33511810296a1ab28e77a663da4b1d8dde8717feb12e971d07f4e9a51e35",
-      "description": "Same 4-syllable utterance with q=2..8 fine harmonics and consonant bursts misaligned by +80 ms (1 Mimi frame) causing ghostly double-echo phase smear",
+      "sha256": "bb9b5f1fb5279a58ed2c4db1a7995bc9f184a1761a4e11c1a6b97e778f0d9628",
+      "description": "Same real Mandarin female + male speech with q=2..8 fine harmonics and consonant bursts misaligned by +80 ms (1 Mimi frame) causing ghostly double-echo phase smear",
       "syllable_onsets_s": [
-        0.16,
-        0.76,
-        1.36,
-        1.96
+        0.04,
+        0.64,
+        1.32,
+        1.92
       ],
       "codebook_misalignment_ms": 80.0,
       "measured_crossband_lag_ms": 80.0,
-      "zero_lag_band_corr": 0.6007
+      "zero_lag_band_corr": -0.0534
     }
   ]
 }

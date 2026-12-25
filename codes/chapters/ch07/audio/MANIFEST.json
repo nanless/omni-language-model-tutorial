@@ -2,7 +2,7 @@
   "generator_inputs": {
     "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
-    "codes/chapters/ch07/examples/generate_ch07_audio.py": "ee8b3e931e5e2cbae05f1892ffe0a88bf13244568536b9c10fbcde55783a3f8f"
+    "codes/chapters/ch07/examples/generate_ch07_audio.py": "c98d863176e0f7ccd677343521d794231e87ef07a120edf8753bf6ac4363201d"
   },
   "schema_version": "1.0",
   "chapter": "ch07",
@@ -13,57 +13,57 @@
   "files": [
     {
       "filename": "ch07_ser_excited_fast.wav",
-      "sha256": "91a61636f9cf4bd1f08114c4ceebadea7bbc1ed2427798c2e59a7e768cc1cab0",
+      "sha256": "407fb953700fcdeceac984d58505fbc6c81cb818318c827df6c9f46a60b42166",
       "n_samples": 38400,
       "duration_s": 2.4,
-      "rms_dbfs": -16.972,
-      "peak_dbfs": -5.811,
-      "description": "高唤醒激动副语言（高基频、宽音域、快语速、高谱质心）"
+      "rms_dbfs": -17.927,
+      "peak_dbfs": -3.255,
+      "description": "真实高唤醒激动英语人声（快语速、宽音域、强表现力副语言）"
     },
     {
       "filename": "ch07_ser_calm_slow.wav",
-      "sha256": "f3ebdae3a81fd830cf829c3d08061813f34674160cbfbee54f369110dae02188",
+      "sha256": "c442af39ecbc0b89768bf1f5fc41ea9c712bcaa95c6915efd4894b0269e623b8",
       "n_samples": 38400,
       "duration_s": 2.4,
-      "rms_dbfs": -21.815,
-      "peak_dbfs": -8.662,
-      "description": "低唤醒平静副语言（低稳基频、慢语速、柔和低中频谱质心）"
+      "rms_dbfs": -21.788,
+      "peak_dbfs": -5.917,
+      "description": "真实低唤醒平静英语人声（慢语速、低稳基频、柔和副语言）"
     },
     {
       "filename": "ch07_ser_hesitant_pause.wav",
-      "sha256": "50c84ea7e1ca2ef2445ff5ea5cad4bee668c1d2b0c6bb36a0f0be94394e2ce06",
+      "sha256": "235f99d1992b039bad3dd3c02939307d7fd660d188bb7e196bdb8bfb1946338b",
       "n_samples": 38400,
       "duration_s": 2.4,
-      "rms_dbfs": -24.513,
-      "peak_dbfs": -8.975,
-      "description": "犹豫停顿副语言（高频停顿占比、微抖动与句尾微升调）"
+      "rms_dbfs": -24.853,
+      "peak_dbfs": -5.917,
+      "description": "真实对话停顿犹豫英语人声（明显句间停顿与语调起伏）"
     },
     {
       "filename": "ch07_scene_alarm_plus_voice.wav",
-      "sha256": "78ddf43dd049987f8ecfdd3de4237f25c6b27cb72f6b08669e8be4370b0301d1",
+      "sha256": "34329faae90e66c57fa0393766fb99f3c9633775cd698347f0b17d9c1f8eb774",
       "n_samples": 38400,
       "duration_s": 2.4,
-      "rms_dbfs": -20.843,
-      "peak_dbfs": -6.333,
-      "description": "复调声学场景一：人声元音流叠加高频脉冲警报声"
+      "rms_dbfs": -13.135,
+      "peak_dbfs": -1.556,
+      "description": "真实复调声学场景一：真实警笛声叠加真实男声语音"
     },
     {
       "filename": "ch07_scene_rain_plus_chime.wav",
-      "sha256": "855d7ba7b97c49652df5a654fd452101bd1fbc635728f98ab785018fa5b9ea26",
+      "sha256": "9f18463cf0a7d3e68fe81e62ac902f7023dc6b2768adc410ea58091e0499f90f",
       "n_samples": 38400,
       "duration_s": 2.4,
-      "rms_dbfs": -23.324,
-      "peak_dbfs": -9.508,
-      "description": "复调声学场景二：宽带雨声背景叠加谐波衰减风铃声"
+      "rms_dbfs": -19.637,
+      "peak_dbfs": -6.303,
+      "description": "真实复调声学场景二：真实自然雨声背景叠加真实巴赫钢琴乐声"
     },
     {
       "filename": "ch07_temporal_order_ab_vs_ba.wav",
-      "sha256": "22889b7e8ff3c61c4704651e3bb7301b8381ae5f395fecb62e5d8ef1555a982c",
+      "sha256": "9b9a04a660c11a3e53d898f7e8f7eacc97683ff749ff150bf155c72c8c171592",
       "n_samples": 38400,
       "duration_s": 2.4,
-      "rms_dbfs": -19.11,
-      "peak_dbfs": -7.058,
-      "description": "时序盲诊断对：前半段警报后风铃（A->B）对比后半段风铃后警报（B->A）"
+      "rms_dbfs": -18.275,
+      "peak_dbfs": -4.197,
+      "description": "真实人声时序盲诊断对：前半段男声后女声（A->B）对比后半段女声后男声（B->A）"
     }
   ]
 }

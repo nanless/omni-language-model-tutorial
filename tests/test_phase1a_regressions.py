@@ -223,7 +223,7 @@ class TestPhase1AGlossaryAndAnchors(unittest.TestCase):
         errs_2 = sync_glossary.validate_invariants(ROOT, en_fullwidth, ch20_zh, ch20_en)
         self.assertTrue(any("CJK/fullwidth" in e for e in errs_2), f"Expected fullwidth error, got {errs_2}")
 
-        # Negative 3: Tamper Ch20 §20.3 symbol cell in EN -> must fail 105-row parity check
+        # Negative 3: Tamper Appendix A EN §21.3 row title -> must fail §21.3 check
         tampered_ch20_en = ch20_en.replace(
             "| Catastrophic Forgetting & Text Replay |",
             "| Tampered Forgetting Row Title |",
@@ -233,6 +233,95 @@ class TestPhase1AGlossaryAndAnchors(unittest.TestCase):
         from scripts.manifest_utils import chapter_section_prefix
         app_a_sec = chapter_section_prefix(chapter_by_id("appendix_a", load_manifest()))
         self.assertTrue(any(f"§{app_a_sec}.3" in e for e in errs_3), f"Expected §{app_a_sec}.3 parity error, got {errs_3}")
+
+        # Negative 4: Tamper Appendix A ZH §21.3 Top-25 term / numeric anchor -> must fail with specific row error
+        tampered_zh_top25_term = ch20_zh.replace(
+            "| Split Residual Vector Quantization |",
+            "| Tampered Split Quantization |",
+            1,
+        )
+        errs_4 = sync_glossary.validate_invariants(ROOT, glossary, tampered_zh_top25_term, ch20_en)
+        self.assertTrue(
+            any("Top-25" in e and "分裂残差向量量化" in e for e in errs_4),
+            f"Expected Top-25 term drift error, got {errs_4}",
+        )
+
+        tampered_zh_top25_def = ch20_zh.replace(
+            "`RTF` 须按新增帧移时长 $D_{\\mathrm{hop}}$ 归一化",
+            "`RTF` 须按重叠窗长 $D_{\\mathrm{win}}$ 归一化",
+            1,
+        )
+        errs_5 = sync_glossary.validate_invariants(ROOT, glossary, tampered_zh_top25_def, ch20_en)
+        self.assertTrue(
+            any("Top-25" in e and "实时率与首音抵达延迟" in e for e in errs_5),
+            f"Expected Top-25 definition anchor drift error, got {errs_5}",
+        )
+
+        # Negative 5: Remove single-source entry link in Appendix A ZH §21.3 -> must fail
+        tampered_zh_links = ch20_zh.replace("../site/glossary.html", "../site/missing.html")
+        errs_6 = sync_glossary.validate_invariants(ROOT, glossary, tampered_zh_links, ch20_en)
+        self.assertTrue(
+            any("../site/glossary.html" in e for e in errs_6),
+            f"Expected missing ../site/glossary.html link error, got {errs_6}",
+        )
+
+        # Negative 6: Real CLI `--check --root <tmp>` must return non-zero on glossary or Top-25 tamper,
+        # and default sync mode (without --check) must remain idempotent and never re-inflate Top-25 to 105 rows.
+        manifest_text = _read_utf8("scripts/book_manifest.json")
+        with tempfile.TemporaryDirectory(prefix="omni-glossary-ssot-") as tmp:
+            tmp_root = Path(tmp)
+            for rel, content in (
+                ("scripts/book_manifest.json", manifest_text),
+                ("docs/glossary.md", glossary),
+                (f"chapters/{app_a_file}", ch20_zh),
+                (f"chapters_en/{app_a_file}", ch20_en),
+            ):
+                dst = tmp_root / rel
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                dst.write_text(content, encoding="utf-8")
+
+            # 6a: Default sync mode without --check keeps Top-25 intact and passes --check
+            sync_proc = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "sync_glossary.py"), "--root", str(tmp_root)],
+                cwd=str(ROOT),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=30,
+            )
+            self.assertEqual(sync_proc.returncode, 0, f"Default sync failed:\n{sync_proc.stderr}")
+            synced_zh = (tmp_root / "chapters" / app_a_file).read_text(encoding="utf-8")
+            self.assertEqual(synced_zh, ch20_zh, "Default sync mode must not alter clean Plan A Top-25 Appendix A")
+
+            # 6b: CLI --check fails non-zero when docs/glossary.md ZH definition anchor is tampered
+            (tmp_root / "docs" / "glossary.md").write_text(
+                glossary.replace("持续预训练或重音频 LoRA 约 `50%`", "持续预训练或重音频 LoRA 约 `80%`", 1),
+                encoding="utf-8",
+            )
+            tamper_g_proc = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "sync_glossary.py"), "--check", "--root", str(tmp_root)],
+                cwd=str(ROOT),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=30,
+            )
+            self.assertNotEqual(tamper_g_proc.returncode, 0, "CLI --check must fail when docs/glossary.md is tampered")
+            self.assertIn("#083", tamper_g_proc.stderr)
+
+            # Restore glossary and tamper Appendix A ZH Top-25 definition instead
+            (tmp_root / "docs" / "glossary.md").write_text(glossary, encoding="utf-8")
+            (tmp_root / "chapters" / app_a_file).write_text(tampered_zh_top25_def, encoding="utf-8")
+            tamper_a_proc = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "sync_glossary.py"), "--check", "--root", str(tmp_root)],
+                cwd=str(ROOT),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=30,
+            )
+            self.assertNotEqual(tamper_a_proc.returncode, 0, "CLI --check must fail when Appendix A Top-25 is tampered")
+            self.assertIn("Top-25", tamper_a_proc.stderr)
 
         rewritten = stage_pages.rewrite_guide_body(md_helpers.render_markdown(glossary))
         self.assertIn('<h2 id="english">English</h2>', rewritten)

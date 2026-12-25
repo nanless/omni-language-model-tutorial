@@ -1,11 +1,15 @@
 {
   "generator_inputs": {
+    "assets/audio/real_voice/downloaded/en_female_clean.wav": "972915420437b39e0614a938f62d7ba108aa08daee73eccda3baa413c57d718f",
+    "assets/audio/real_voice/downloaded/en_male_clean.wav": "d8391a25dc18dfd5c837eeec698fb4bd245a74048514cf6556430633084976b7",
+    "assets/audio/real_voice/downloaded/env_cafe_babble_real.wav": "030b5b8a81dcfd30d00141a47856114fb2217fee6fe12aaf4ba530420554f3cb",
     "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
     "codes/chapters/ch00/core/math_foundations.py": "4f002fc35de87d7baac062c18e91ccd3384472d37fd4b5cb964f97c8ae048ba0",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "codes/chapters/ch00/real_audio_loader.py": "b9cf352773b315d059a6516636e53859753e7691e15209db158e29bb80724662",
     "codes/chapters/ch05/core/ctc_rnnt_beam.py": "72dd813d31cc51368fa8b2e8152cb3ed8a7235cff3c2bbedf63873b73496dc91",
     "codes/chapters/ch05/core/s2st_waitk_diarize.py": "6534a391c0c1a8407bed3105206fdf97ee6bc227955c20647a8fd17b5733828d",
-    "codes/chapters/ch05/examples/generate_ch05_audio.py": "13e4523d6c49cc2a1af001d772339ad40432f50c1cf073c37e09ede83acc40cb"
+    "codes/chapters/ch05/examples/generate_ch05_audio.py": "27276e5bd7d7d4cd47d3e583f209b142fb45c97a38d01a5a5af7505261ad7795"
   },
   "schema_version": "1.0",
   "chapter": "ch05",
@@ -13,13 +17,13 @@
   "seed": 202605,
   "sample_rate": 16000,
   "shared_group_gains": {
-    "asr_snr_halluc": 0.930794,
-    "speaker_overlap_diarize": 1.133333
+    "asr_snr_halluc": 1.004717,
+    "speaker_overlap_diarize": 0.995672
   },
   "speaker_verification_diagnostics": {
-    "cos_clean_a_vs_ref_a": 0.9973,
-    "cos_clean_a_vs_ref_b": 0.6528,
-    "cos_ref_a_vs_ref_b": 0.6359
+    "cos_clean_a_vs_ref_a": 0.9621,
+    "cos_clean_a_vs_ref_b": 0.5724,
+    "cos_ref_a_vs_ref_b": 0.5352
   },
   "files": [
     {
@@ -30,12 +34,12 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.930794,
-      "rms_dbfs": -16.076,
-      "peak_dbfs": -3.122,
+      "export_gain": 1.004717,
+      "rms_dbfs": -17.103,
+      "peak_dbfs": -2.458,
       "bytes": 81964,
-      "sha256": "42d7eeaf2949ee237dcbdc738234c19440cafe3010d3cf73702efa5b2d3164b2",
-      "description": "16 kHz clean syllabic formant speech simulation (Speaker A, f0~122 Hz)"
+      "sha256": "5fbf1a15173c50b7aeaac63a6681b64b989d802a8e7ca0ed264c1e9748b278eb",
+      "description": "16 kHz real English male speech across 5 active windows (Speaker A, en_male_clean.wav, f0~122 Hz)"
     },
     {
       "filename": "ch05_noisy_snr5_sim.wav",
@@ -45,12 +49,12 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.930794,
-      "rms_dbfs": -14.861,
+      "export_gain": 1.004717,
+      "rms_dbfs": -15.886,
       "peak_dbfs": -1.412,
       "bytes": 81964,
-      "sha256": "9de6c43be54e43e7203e1e70a3390960927e0e3ba1e79b82c2cfcba97210a025",
-      "description": "Speaker A speech corrupted with band-shaped babble noise at 5.0 dB whole-clip SNR",
+      "sha256": "1e7af471f0dcf9597dbd1286025f305f9199b38e02ae94c155cfcc89b81328ea",
+      "description": "Speaker A real speech corrupted with real cafe babble (env_cafe_babble_real.wav) at exact 5.00 dB whole-clip / 6.00 dB active-window SNR",
       "target_snr_db": 5.0,
       "measured_snr_db": 5.0
     },
@@ -62,13 +66,13 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.930794,
-      "rms_dbfs": -22.892,
-      "peak_dbfs": -3.053,
+      "export_gain": 1.004717,
+      "rms_dbfs": -20.838,
+      "peak_dbfs": -2.469,
       "bytes": 81964,
-      "sha256": "3db0b8375b2b3e0a919490983e6a93540442be3a316f0cc25178b0661ac9ab1d",
-      "description": "0.48 s speech at 0.08-0.56 s followed by 2.00 s of low-level room hum (AED silence-hallucination trigger)",
-      "silence_tail_rms_dbfs": -49.306
+      "sha256": "e9adb474e3654b5072fdb30c79a7798c663509199606ab29cf962727fa8568a3",
+      "description": "0.48 s real speech at 0.08-0.56 s followed by 2.00 s low-level ambient room floor (AED silence-hallucination trigger)",
+      "silence_tail_rms_dbfs": -46.694
     },
     {
       "filename": "ch05_speaker_a_ref.wav",
@@ -78,12 +82,12 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 1.133333,
-      "rms_dbfs": -14.736,
-      "peak_dbfs": -1.412,
+      "export_gain": 0.995672,
+      "rms_dbfs": -18.558,
+      "peak_dbfs": -2.536,
       "bytes": 81964,
-      "sha256": "a30fbdea5b3ba297af4a3e25229e38c77cecbf3f2526540847de460636f366d3",
-      "description": "Speaker A enrollment reference (f0~122 Hz, formant scale 0.95x)"
+      "sha256": "e20db862e0ef82ad61219b324b87942ecfa45c0dc7333ab4d1c80f7ecae3746b",
+      "description": "Speaker A real enrollment reference (en_male_clean.wav, distinct excerpt, f0~122 Hz)"
     },
     {
       "filename": "ch05_speaker_b_ref.wav",
@@ -93,12 +97,12 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 1.133333,
-      "rms_dbfs": -14.661,
-      "peak_dbfs": -1.412,
+      "export_gain": 0.995672,
+      "rms_dbfs": -18.925,
+      "peak_dbfs": -2.536,
       "bytes": 81964,
-      "sha256": "db19f5203728b7f192ecb56e4a02cb7f37a371d2814cf22d4a6f64691a6f7361",
-      "description": "Speaker B enrollment reference (f0~232 Hz, formant scale 1.24x)"
+      "sha256": "19b9084c879fcd40d02f9fb1a6830a59867928336293b9a15888f36cf66a9f90",
+      "description": "Speaker B real enrollment reference (en_female_clean.wav, f0~200 Hz)"
     },
     {
       "filename": "ch05_overlap_two_talkers.wav",
@@ -108,12 +112,12 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 1.133333,
-      "rms_dbfs": -16.242,
-      "peak_dbfs": -2.687,
+      "export_gain": 0.995672,
+      "rms_dbfs": -18.51,
+      "peak_dbfs": -1.412,
       "bytes": 81964,
-      "sha256": "ca897c349643c538f483fc1e5d5db2492cf58f064c28ce25ba154666bfca9751",
-      "description": "Two-talker cocktail-party mixture (Speaker A [0.08-1.62s] + Speaker B [0.92-2.46s], 0.70 s span, 0.62 s simultaneous speech)",
+      "sha256": "bdad1f810ae829da329de4c563c01b35a22e1f6216e2b7f90c7055da455ac089",
+      "description": "Real two-talker cocktail-party mixture (Speaker A [0.08-1.62s] + Speaker B [0.92-2.46s], 0.70 s span, 0.62 s simultaneous speech)",
       "overlap_window_s": [
         0.92,
         1.62

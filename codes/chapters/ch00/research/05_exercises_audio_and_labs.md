@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../research_en/05_exercises_audio_and_labs.md)
 
-> **手册定位**。从 338 道正文练习找到 23 套命令入口和 36 个 NumPy 计算核。112 段合成音频、另列的 9 段录音摘录和 6 个浏览器实验室分别承担不同验证任务。
+> **手册定位（信息截止日期：2026-12-25）**。从 338 道正文练习找到 23 套命令入口和 36 个 NumPy 计算核。全书 18 套章节音频生成器基于 18 段真实音频母源确定性加工出 112 段对照 WAV（另列 9 段 LibriVox 独立对照切片），与 6 个浏览器实验室分别承担听觉与数值验证任务。
 >
 > **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`** 与 **`[C-隔离环境复现配方]`**；全部路径、练习编号、CLI 参数与音频清单均直接核验自本仓库当前代码树。
 
@@ -134,32 +134,32 @@ omni-lab audio ch09 --guide --lang zh           # 第 9 章全双工音频导览
 
 ---
 
-## 3. 全书 18 套确定性合成音频（112 段 WAV）与 `--guide` 盲听导览（`[A-一手源码核验]`）
+## 3. 全书 18 套真实母源确定性对照音频（112 段 WAV）与 `--guide` 盲听导览（`[A-一手源码核验]`）
 
-18 套清单共列出 112 段合成 WAV。正文第 1 章与第 15 章未设独立合成套件。请以较低且固定的播放音量做对比，无法试听时参照信号说明。
+18 套清单共列出 112 段受控对照 WAV（正文第 1 章与第 15 章未设独立套件）。生成器统一采用**真实母源 + 确定性 DSP 机制变换**架构：以 `assets/audio/real_voice/downloaded/` 下 18 段真实录音与 CWRU 轴承振动信号为输入基底（仅第 0 章 400–3600 Hz Nyquist 混叠扫频保留纯物理测试信号），经可复现的量化、重采样、多流错位、噪声混音、丢包或声场渲染输出受控 A/B 对照。请以较低且固定的播放音量做对比，无法试听时参照信号说明。
 
 下表列出全部 **18 套 / 112 段 WAV** 的**现行正文归属**、底层兼容目录、脚本路径与核心听觉对照；全部 **18/18** 套生成器均同时支持零写入 **`--check`** 只读校验与 **`--guide`** 三步盲听导览卡片（亦可通过 `omni-lab audio <现行章ID> --guide` 自动路由）：
 
 | 现行正文归属（兼容音频目录） | 音频数量 | 生成与校验脚本路径（均支持 `--check` 与 `--guide`） | 核心听觉对照机制与典型文件名 |
 | :--- | :---: | :--- | :--- |
-| **第 0 章**（`ch00/audio/`） | **4** | `ch00/examples/generate_ch00_audio.py`（`--check` / `--guide`） | 16 kHz 干净扫频 vs 4 kHz 混叠折返；16-bit vs 4-bit 均匀 PCM 量化噪声 |
-| **第 2 章**（`ch02/audio/`） | **6** | `ch02/examples/generate_ch02_audio.py`（`--check` / `--guide`） | 干净元音、STFT COLA 完美重建、40-bin vs 8-bin Mel 逆重建、50 Hz vs 12.5 Hz 步幅压缩 |
-| **第 3 章**（`ch03/audio/`） | **8** | `ch03/examples/generate_ch03_audio.py`（`--check` / `--guide`） | 参考音 vs RVQ `Q=1/2/4`（索引 50～200 bps，重建另用参考相位及不同强度的相位扰动）、FSQ 3 级 vs 8 级网格、硬切块爆音 vs OLA 平滑拼接 |
-| **第 6 章**（兼容目录 `ch04/audio/`） | **2** | `ch04/examples/generate_ch04_audio.py`（`--check` / `--guide`） | **多流对齐对照**：`ch04_multistream_aligned.wav`（`q=1` 与 `q=2..8` 0 ms 融合）vs `ch04_multistream_misaligned.wav`（`+80 ms` 即 1 Mimi 帧错位诱发幽灵双回声金属涂抹） |
-| **第 4 章**（兼容目录 `ch05/audio/`） | **6** | `ch05/examples/generate_ch05_audio.py`（`--check` / `--guide`） | 干净语音、全段信噪比 5 dB、静音幻觉诱发段、说话人 A/B 参考与双讲重叠混音 |
-| **第 5 章**（兼容目录 `ch06/audio/`） | **6** | `ch06/examples/generate_ch06_audio.py`（`--check` / `--guide`） | 中性/高兴高基频/低沉慢速韵律对照；CFG `w=1` 欠引导、`w=3` 均衡与 `w=8` 共振峰过冲失真 |
-| **第 7 章**（`ch07/audio/`） | **6** | `ch07/examples/generate_ch07_audio.py`（`--check` / `--guide`） | 兴奋/平静/迟疑副语言情绪、警报+人声与雨声+风铃声学场景（两段混音共用导出增益，不单独调平）、事件先后时序 `A→B` vs `B→A` |
-| **第 8 章**（`ch08/audio/`） | **6** | `ch08/examples/generate_ch08_audio.py`（`--check` / `--guide`） | 和弦目标轨 + 打击乐残差轨 → 混合轨 → SAM Audio 分离目标轨；音画同步 vs 120 ms 音画失步 |
-| **第 11 章**（兼容目录 `ch09/audio/`） | **4** | `ch09/examples/generate_ch09_audio.py`（`--check` / `--guide`） | **合成示例**。由干净参考添加干扰，两条音高轨迹独立设定，未做递归训练。`ch09_wild_noisy_bgm_clipped.wav`（2.88 dB SNR + 60 Hz 嗡声 + 2.71% 削波）vs `ch09_emilia_cleaned_speech.wav`（干净参考）；`ch09_collapse_gen0_natural_prosody.wav`（$f_0$ 标准差为 33.57 Hz）vs `ch09_collapse_gen8_monotone.wav`（模拟平调标准差为 1.44 Hz，方差降 99.82%） |
-| **第 12–13 章**（兼容目录 `ch10/audio/`） | **4** | `ch10/examples/generate_ch10_audio.py`（`--check` / `--guide`） | **合成音频对照**。脚本设定基频并插入卡顿。数值取自合成器轨迹，不能用于比较训练算法。`ch10_wer_reward_hacking_robotic.wav`（3.20 s 机械平调 142 Hz + 240 ms 顿读）vs `ch10_prosody_kl_guarded_natural.wav`（2.20 s 自然韵律）；`ch10_grpo_collapse_high_temp_jitter.wav`（帧间跳变 63.31 Hz + 卡顿毛刺）vs `ch10_gspo_aligned_smooth_speech.wav`（3.50 Hz 顺滑基频） |
-| **第 9 章**（兼容目录 `ch11/audio/`） | **10** | `ch11/examples/generate_ch11_audio.py`（`--check` / `--guide`） | 200 ms 平滑接话 vs 1200 ms 迟钝 VAD、迟疑误切 vs EOT 保持、回馈词续说 vs 误停、真打断退让、回声自打断循环 vs AEC 干净打断、440 Hz Prefill |
-| **第 10 章**（兼容目录 `ch12/audio/`） | **6** | `ch12/examples/generate_ch12_audio.py`（`--check` / `--guide`） | 16 kHz 宽带原声、5% 丢包零填充 vs 线性 PLC 补包、蓝牙 HFP CVSD 8 kHz、PSTN G.711 3.4 kHz 截断与 AEC 回声泄漏 |
-| **第 14 章**（兼容目录 `ch13/audio/`） | **8** | `ch13/examples/generate_ch13_audio.py`（`--check` / `--guide`） | FP32 参考音、混合精度（INT8+FP32 尾层）vs 全 INT4 声码器蜂鸣、编码器 W4A8 vs W4A4 擦音退化、16 步 ODE vs 2 步朴素 Euler 坍缩 vs 2 步 MeanFlow |
-| **第 18 章**（兼容目录 `ch15/audio/`） | **8** | `ch15/examples/generate_ch15_audio.py`（`--check` / `--guide`） | 带噪混响输入、激进降噪音乐噪声、观测叠加平衡、干净合成参考、FOA 左右 $\pm 45^\circ$ 双耳渲染 vs 单声道空间坍缩、助听器 12 ms vs 2 ms 梳状滤波 |
-| **第 17 章**（兼容目录 `ch16/audio/`） | **6** | `ch16/examples/generate_ch16_audio.py`（`--check` / `--guide`） | 参考短语、低码率离散化与人工添加的蜂鸣、无 $\sigma$-VAE 连续自回归漂移 vs $\sigma$-VAE 稳定生成、离散扩散 2 步 vs 8 步并行解掩 |
-| **第 16 章**（兼容目录 `ch17/audio/`） | **8** | `ch17/examples/generate_ch17_audio.py`（`--check` / `--guide`） | 合成参考、局部拼接篡改、高频对抗扰动、环境音提示注入、波形水印洁净 vs RVQ 重编码被洗掉 vs 潜空间水印存活、McAdams 声纹匿名 |
-| **第 19 章**（兼容目录 `ch18/audio/`） | **4** | `ch18/examples/generate_ch18_audio.py`（`--check` / `--guide`） | 数字人口型同步锚点 vs 120 ms 滞后失步、机器人接触滑动撞击声、车间噪声下 VoiceGuard 急停指令 |
-| **第 20 章**（兼容目录 `ch19/audio/`；声调原理见第 3 章 §3.3.4） | **10** | `ch19/examples/generate_ch19_audio.py`（`--check` / `--guide`） | 普通话四声清晰 vs 低码率声调坍塌、口吃卡顿延长、构音障碍含糊、干咳与哮鸣呼吸音、鸟鸣调频啁啾与 8 kHz 混叠、健康轴承 vs 外圈故障 BPFO 冲击 |
+| **第 0 章**（`ch00/audio/`） | **4** | `ch00/examples/generate_ch00_audio.py`（`--check` / `--guide`） | 16 kHz 干净物理扫频 vs 4 kHz 混叠折返；真实中文女声（`zh_female_clean.wav`）16-bit vs 4-bit 均匀 PCM 量化噪声 |
+| **第 2 章**（`ch02/audio/`） | **6** | `ch02/examples/generate_ch02_audio.py`（`--check` / `--guide`） | 真实中文女声干声基准（`zh_female_clean.wav`）、STFT COLA 精确重建、40-bin vs 8-bin Mel 逆重建、50 Hz vs 12.5 Hz 步幅压缩 |
+| **第 3 章**（`ch03/audio/`） | **8** | `ch03/examples/generate_ch03_audio.py`（`--check` / `--guide`） | 真实英文女声参考（`en_female_clean.wav`）vs RVQ `Q=1/2/4`（50～200 bps，重建结合参考相位与不同强度相位扰动）、FSQ 3 级 vs 8 级网格、硬切块爆音 vs OLA 平滑拼接 |
+| **第 6 章**（兼容目录 `ch04/audio/`） | **2** | `ch04/examples/generate_ch04_audio.py`（`--check` / `--guide`） | **真实双语者多流对齐对照**（`zh_female_clean.wav` + `zh_male_clean.wav`）：`ch04_multistream_aligned.wav`（`q=1` 与 `q=2..8` 0 ms 融合）vs `ch04_multistream_misaligned.wav`（`+80 ms` 即 1 Mimi 帧错位诱发双回声金属涂抹） |
+| **第 4 章**（兼容目录 `ch05/audio/`） | **6** | `ch05/examples/generate_ch05_audio.py`（`--check` / `--guide`） | 真实男声（`en_male_clean.wav`）、叠加真实咖啡馆环境底噪（`env_cafe_babble_real.wav`）全段 5 dB SNR、静音幻觉诱发段、真实说话人 A/B 参考与双讲重叠混音 |
+| **第 5 章**（兼容目录 `ch06/audio/`） | **6** | `ch06/examples/generate_ch06_audio.py`（`--check` / `--guide`） | 真实英语中性（`en_female_clean.wav`）/ 快语速高表现力（`en_expressive_fast.wav`）/ 低沉慢速（`en_calm_slow.wav`）韵律对照；CFG `w=1` 欠引导、`w=3` 均衡与 `w=8` 共振峰过冲失真 |
+| **第 7 章**（`ch07/audio/`） | **6** | `ch07/examples/generate_ch07_audio.py`（`--check` / `--guide`） | 真实高唤醒激动/低唤醒平静/停顿犹豫英语副语言人声、真实警笛+人声与真实雨声+钢琴乐段复调声学场景（两段混音共用导出增益 0.55，不单独调平）、事件先后时序 `A→B` vs `B→A` |
+| **第 8 章**（`ch08/audio/`） | **6** | `ch08/examples/generate_ch08_audio.py`（`--check` / `--guide`） | 真实巴赫钢琴和声目标轨（`music_harmonic_real.wav`）+ 真实非洲鼓打击乐残差轨（`music_percussion_real.wav`）→ 混合轨 → SAM Audio 分离目标轨；音画同步 vs 120 ms 失步 |
+| **第 11 章**（兼容目录 `ch09/audio/`） | **4** | `ch09/examples/generate_ch09_audio.py`（`--check` / `--guide`） | **真实母源退化对照**（确定性 DSP 模拟，未执行多代模型重训）。`ch09_wild_noisy_bgm_clipped.wav`（真实中文女声叠真实咖啡馆底噪、钢琴与 60 Hz 嗡声并硬削波，语噪比 `-2.2 dB`、削波 `0.92%`、尾端 1.02 s 纯背景）vs `ch09_emilia_cleaned_speech.wav`（1.92 s 清洗参考）；`ch09_collapse_gen0_natural_prosody.wav`（真实英语人声，$f_0$ 标准差 44.15 Hz）vs `ch09_collapse_gen8_monotone.wav`（8 次低通、动态压缩与 STFT 涂抹，$f_0$ 标准差 0.79 Hz，方差降 99.97%） |
+| **第 12–13 章**（兼容目录 `ch10/audio/`） | **4** | `ch10/examples/generate_ch10_audio.py`（`--check` / `--guide`） | **真实母源扰动对照**（受控 DSP 加工，不用于直接比较训练算法）。`ch10_wer_reward_hacking_robotic.wav`（真实中文女声拉伸平调 3.20 s + 240 ms 机械顿读，$f_0$ 标准差 16.90 Hz）vs `ch10_prosody_kl_guarded_natural.wav`（2.20 s 自然韵律，$f_0$ 标准差 54.69 Hz）；`ch10_grpo_collapse_high_temp_jitter.wav`（真实英语人声叠加 40 ms 帧级抖动与两处 64 ms 卡顿重复，帧间 $f_0$ 跳变均方根 105.04 Hz）vs `ch10_gspo_aligned_smooth_speech.wav`（99.89 Hz 平滑对照） |
+| **第 9 章**（兼容目录 `ch11/audio/`） | **10** | `ch11/examples/generate_ch11_audio.py`（`--check` / `--guide`） | 真实中英文多说话人双声道对话：200 ms 平滑接话 vs 1200 ms 迟钝 VAD、迟疑误切 vs EOT 保持、回馈词续说 vs 误停、真打断退让、回声自打断循环 vs AEC 干净打断、440 Hz Prefill |
+| **第 10 章**（兼容目录 `ch12/audio/`） | **6** | `ch12/examples/generate_ch12_audio.py`（`--check` / `--guide`） | 真实中文宽带 16 kHz 原声、5% 丢包零填充 vs 线性 PLC 补包、蓝牙 HFP CVSD 8 kHz、PSTN G.711 3.4 kHz 截断与 AEC 回声泄漏 |
+| **第 14 章**（兼容目录 `ch13/audio/`） | **8** | `ch13/examples/generate_ch13_audio.py`（`--check` / `--guide`） | FP32 真实人声参考（`en_female_clean.wav` / `zh_female_clean.wav`）、混合精度（INT8+FP32 尾层）vs 全 INT4 声码器蜂鸣、编码器 W4A8 vs W4A4 擦音退化、16 步 ODE vs 2 步朴素 Euler 坍缩 vs 2 步 MeanFlow |
+| **第 18 章**（兼容目录 `ch15/audio/`） | **8** | `ch15/examples/generate_ch15_audio.py`（`--check` / `--guide`） | 带噪混响真实中文女声输入（`zh_female_clean.wav` + `env_cafe_babble_real.wav`）、激进降噪音乐噪声、观测叠加平衡、干声参考、FOA 左右 $\pm 45^\circ$ 双耳渲染 vs 单声道空间坍缩、助听器 12 ms vs 2 ms 梳状滤波 |
+| **第 17 章**（兼容目录 `ch16/audio/`） | **6** | `ch16/examples/generate_ch16_audio.py`（`--check` / `--guide`） | 真实英文男声参考短语（`en_male_clean.wav`）、低码率 12.5 Hz 粗量化塌缩、无 $\sigma$-VAE 连续自回归漂移 vs $\sigma$-VAE 稳定生成、离散扩散 2 步 vs 8 步并行解掩 |
+| **第 16 章**（兼容目录 `ch17/audio/`） | **8** | `ch17/examples/generate_ch17_audio.py`（`--check` / `--guide`） | 真实女声参考（`en_female_clean.wav`）、真实男声局部拼接篡改（`PartialSpoof`）、高频对抗扰动、环境音提示注入、波形水印洁净 vs RVQ 重编码失效 vs 潜空间水印存活、McAdams 声纹匿名 |
+| **第 19 章**（兼容目录 `ch18/audio/`） | **4** | `ch18/examples/generate_ch18_audio.py`（`--check` / `--guide`） | 真实中文男声口型同步锚点 vs 120 ms 滞后失步、CWRU 真实机械轴承碰撞/故障声学、车间噪声下 VoiceGuard 急停指令 |
+| **第 20 章**（兼容目录 `ch19/audio/`；声调原理见第 3 章 §3.3.4） | **10** | `ch19/examples/generate_ch19_audio.py`（`--check` / `--guide`） | 真实普通话四声朗读（`zh_four_tones.wav`）清晰 vs 基频拉平声调坍塌、真实人声口吃卡顿与构音障碍、呼吸音、真实夜莺鸟鸣（`bio_birdsong_real.wav`）4–8 kHz 高频保留 vs 8 kHz 混叠、CWRU 真实健康轴承（`97.mat`）vs 外圈故障 BPFO 冲击（`135.mat`，包络主峰 107.75 Hz 吻合理论 BPFO 107.3 Hz） |
 
 > **听觉安全与盲听提示**：试听前请先调低设备音量并关闭系统自动响度均衡；多声道或双耳样本（如第 9 章 `ch11`、第 18 章 `ch15`）建议佩戴耳机核对声像，同一实验组内所有文件均共享显式导出增益，确保响度变化忠实反映物理机制而非播放器自动增益。
 
@@ -180,11 +180,14 @@ omni-lab audio ch09 --guide --lang zh           # 第 9 章全双工音频导览
 
 ---
 
-## 4. 实有 9 段真人语音（附 16 段扩展锚点规划）（`[A-一手源码核验]`）
+## 4. 随仓真实音频母源库（18 段母源 + 9 段 LibriVox 切片与扩展准入规范）（`[A-一手源码核验]`）
 
-> **音频清单**。[真人录音清单](../../../../assets/audio/real_voice/MANIFEST.json)另列 9 段 LibriVox 摘录，登记为 Public Domain Mark 1.0。与上述 112 段合成 WAV 分开核验。下述 16 段计划说明准入要求，不能再加到实有数量中。另见[听测记录规范](../../../../docs/audio-listening.md)。
+> **音频清单边界**。本仓库随仓托管两类独立核验的真实音频资产，与上述 18 章 112 段机制对照 WAV 构成“母源 → 确定性 DSP 加工 → 听觉对照”双层架构（另见[听测记录规范](../../../../docs/audio-listening.md)与 [`THIRD_PARTY.md`](../THIRD_PARTY.md)）：
+>
+> 1. **18 段真实音频母源库（`assets/audio/real_voice/downloaded/`，合计 2,324,312 字节 / 2.22 MiB）**：统一为 16 kHz 单声道 16-bit PCM WAV。其中 **10 段中英文真实人声**（[`speech_sources.json`](../../../../assets/audio/real_voice/downloaded/speech_sources.json)，1.24 MiB）包含 9 段 LibriVox Public Domain Mark 1.0 朗读与 1 段 Wikimedia Commons CC BY 3.0 普通话四声调；**8 段真实非人声母源**（[`scene_sources.json`](../../../../assets/audio/real_voice/downloaded/scene_sources.json)，0.98 MiB）涵盖 ESC-50 / Freesound CC0 雨声与警笛、Wikimedia Commons 餐厅底噪、巴赫钢琴、陶瓷非洲鼓、野生夜莺鸟鸣，以及 CWRU 轴承数据中心公开学术 48 kHz 驱动端健康与外圈故障振动 3:1 抗混叠降采 WAV。全部 18 段文件的完整来源、许可与 SHA-256 逐条登记在 [`THIRD_PARTY.md`](../THIRD_PARTY.md)。
+> 2. **9 段独立真人朗读切片（`assets/audio/real_voice/`，合计 693,690 字节 / 0.66 MiB）**：[`MANIFEST.json`](../../../../assets/audio/real_voice/MANIFEST.json) 登记 9 段 LibriVox `sestinas_1808_librivox` 2.4 s 切片（Public Domain Mark 1.0），与 112 段章级对照 WAV 及 18 段母源分开核验。
 
-按照 [`THIRD_PARTY.md`](../THIRD_PARTY.md) 确立的双轨听觉架构，每段真实短语音锚点（2～4 秒，覆盖干净朗读、普通话声调、中英混说、背景噪声、自然回馈词与轻微混响）在合入仓库前须同时满足六项准入契约：
+除上述已随仓核验的 18 段母源与 9 段切片外，后续若继续按第 15 章（`§15.1.2`）扩展 16 段真实短语音锚点（2～4 秒，覆盖干净朗读、普通话声调、中英混说、背景噪声、自然回馈词与轻微混响），合入前须同时满足六项准入契约（该计划清单不计入当前实有数量）：
 
 1. **许可白名单**：音源仅限 **CC0 1.0**（如 Mozilla Common Voice 公域子集）或 **CC-BY-4.0**（如 LibriSpeech、FLEURS 及明确标注 CC-BY 的 AISHELL-3/VoxPopuli 摘录），不引入任何 **CC-BY-NC**（如 Emilia、WenetSpeech、Expresso）或受限机构协议语料（如 Fisher、Switchboard、IEMOCAP、CANDOR）。
 2. **时长与体积上限**：裁切为 2～4 秒教学短片段，统一单声道 16 kHz / 24 kHz PCM16 编码，不存储完整长录音。
@@ -267,9 +270,9 @@ print("Node Lab2 <-> Python generalized_delay_schedule parity OK:", grid.shape)
 
 > **面向贡献者与审校人员**：普通学习者完成 §1～§5 即可覆盖全部学习与实验内容；仅在修改核心算法、重绘 169 张插图或新增 WAV 资产时，须按本节契约执行全量门禁。
 
-### 6.1 同组共享导出增益与 `io_contracts.py` 五项铁律
+### 6.1 同组共享导出增益、真实母源加载与 `io_contracts.py` 五项铁律
 
-第 0 章的音频生成器显式列出输入。其余 17 套用 [audio_inputs.py](../../audio_inputs.py) 追踪生成器显式导入的本地模块及其依赖。文件核验由 [io_contracts.py](../io_contracts.py) 提供。
+第 0 章及兼容包 `ch02`～`ch06` 的音频生成器通过 [`real_audio_loader.py`](../real_audio_loader.py) 加载 `assets/audio/real_voice/downloaded/` 下的真实母源 WAV，并用 `merge_generator_inputs` 将所用母源路径与 SHA-256 同步写入各章 `MANIFEST.json` 的 `generator_inputs`；其余 12 套生成器以 Python 标准库 `wave` 与纯 NumPy 确定性读取同一母源目录，并由 [audio_inputs.py](../../audio_inputs.py) 追踪本地模块依赖。全部母源 WAV 自身的字节与 SHA-256 完整性由 [`speech_sources.json`](../../../../assets/audio/real_voice/downloaded/speech_sources.json)、[`scene_sources.json`](../../../../assets/audio/real_voice/downloaded/scene_sources.json) 与 [`THIRD_PARTY.md`](../THIRD_PARTY.md) 锁定，文件安全核验由 [io_contracts.py](../io_contracts.py) 提供。
 
 1. **同组导出增益**。同组 WAV 共用导出倍数。第 7 章两条场景混音均按 0.55 导出。对有明显端点跳变的信号，生成器使用 20 ms 平方正弦淡入淡出。
 2. **PCM16 编码**。第 0 章用 `np.rint(scaled * 32768.0)` 向偶舍入并限制到 `[-32768, 32767]`，其余 17 套以 32767 为倍数取整。各章均写入小端有符号 16 位 PCM，逐字节核对时要使用对应的倍数。

@@ -31,16 +31,22 @@ from codes.chapters.ch00.io_contracts import (
     validate_asset_directory,
     write_json_report,
 )
+from codes.chapters.ch00.real_audio_loader import (
+    apply_edge_fade,
+    load_real_audio,
+    merge_generator_inputs,
+)
 
 SAMPLE_RATE = 16000
 DURATION_S = 2.56
 N_SAMPLES = int(round(SAMPLE_RATE * DURATION_S))  # 40960
 SEED = 202604
 
-SYLLABLE_ONSETS_S = (0.16, 0.76, 1.36, 1.96)
+SYLLABLE_ONSETS_S = (0.04, 0.64, 1.32, 1.92)
 FRAME_MISALIGNMENT_MS = 80.0  # Exact 1-frame shift at 12.5 Hz Mimi codec rate
 
 INPUTS = generator_inputs(__file__)
+REAL_AUDIO_SOURCES = ("zh_female_clean.wav", "zh_male_clean.wav")
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_WAVS = (
@@ -105,102 +111,55 @@ def _synthesize_multistream_pair(
     n_samples: int = N_SAMPLES,
     sample_rate: int = SAMPLE_RATE,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Synthesize a 4-syllable /pa-ti-ke-so/ phrase decomposed into q=1 base vs q=2..8 fine streams."""
-    rng = np.random.default_rng(SEED)
-    t_all = np.arange(n_samples, dtype=np.float64) / sample_rate
-
-    # Expressive continuous pitch contour across the 4 syllables
-    f0_all = (
-        154.0
-        + 26.0 * np.sin(math.pi * t_all / DURATION_S)
-        + 12.0 * np.sin(2.0 * math.pi * 0.95 * t_all + 0.3)
-        + 2.5 * np.sin(2.0 * math.pi * 5.2 * t_all)
+    """Decompose real Mandarin female + male speech into q=1 semantic base vs q=2..8 fine streams."""
+    seg_len = int(round(1.20 * sample_rate))  # 1.20 s each
+    zh_f = load_real_audio(
+        "zh_female_clean.wav",
+        target_sr=sample_rate,
+        target_samples=seg_len,
+        offset_s=0.0,
+        do_remove_dc=True,
+        target_rms=0.18,
+        max_peak=0.88,
+        fade_ms=20.0,
     )
-    phase_all = 2.0 * math.pi * np.cumsum(f0_all) / sample_rate
+    zh_m = load_real_audio(
+        "zh_male_clean.wav",
+        target_sr=sample_rate,
+        target_samples=seg_len,
+        offset_s=0.30,
+        do_remove_dc=True,
+        target_rms=0.18,
+        max_peak=0.88,
+        fade_ms=20.0,
+    )
 
-    # 4 distinct syllables: (onset_s, dur_s, consonant_type, [(fc, bw, gain), ...])
-    syllables = [
-        (0.16, 0.46, "plosive_p", [(730.0, 85.0, 1.0), (1120.0, 110.0, 0.85), (2450.0, 160.0, 0.55), (3550.0, 220.0, 0.32)]),
-        (0.76, 0.46, "plosive_t", [(310.0, 70.0, 0.95), (2260.0, 120.0, 0.90), (3050.0, 175.0, 0.62), (3900.0, 230.0, 0.38)]),
-        (1.36, 0.46, "plosive_k", [(515.0, 80.0, 1.0), (1860.0, 115.0, 0.88), (2540.0, 165.0, 0.58), (3620.0, 220.0, 0.35)]),
-        (1.96, 0.46, "sibilant_s", [(545.0, 82.0, 1.0), (920.0, 105.0, 0.85), (2420.0, 160.0, 0.52), (3460.0, 215.0, 0.30)]),
-    ]
+    phrase = np.zeros(n_samples, dtype=np.float64)
+    s_f = int(round(0.04 * sample_rate))
+    s_m = int(round(1.32 * sample_rate))
+    phrase[s_f : s_f + seg_len] += zh_f
+    phrase[s_m : min(n_samples, s_m + seg_len)] += zh_m[: min(seg_len, n_samples - s_m)]
+    phrase /= float(np.max(np.abs(phrase))) + 1e-12
+    phrase *= 0.85
 
-    # Separate voiced harmonics into semantic base (q=1: < 950 Hz) vs fine acoustic detail (q=2..8: >= 950 Hz + consonants)
-    base_stream = np.zeros(n_samples, dtype=np.float64)
-    mid_stream = np.zeros(n_samples, dtype=np.float64)
-    high_stream = np.zeros(n_samples, dtype=np.float64)
+    # Exact zero-phase frequency-domain partition of unity (w_base + w_mid + w_high == 1.0):
+    # q=1 semantic base (< 950 Hz), q=2..4 mid formants (950-2350 Hz), q=5..8 fine harmonics/fricatives (> 2350 Hz)
+    spec = np.fft.rfft(phrase)
+    freqs = np.fft.rfftfreq(n_samples, d=1.0 / sample_rate)
+    w_base = 1.0 / (1.0 + np.exp((freqs - 950.0) / 85.0))
+    w_high = 1.0 / (1.0 + np.exp((2350.0 - freqs) / 140.0))
+    w_mid = np.clip(1.0 - w_base - w_high, 0.0, 1.0)
+    w_sum = w_base + w_mid + w_high
+    w_base /= w_sum
+    w_mid /= w_sum
+    w_high /= w_sum
 
-    for onset_s, dur_s, cons_kind, formants in syllables:
-        s0 = int(round(onset_s * sample_rate))
-        seg_n = int(round(dur_s * sample_rate))
-        s1 = min(n_samples, s0 + seg_n)
-        ln = s1 - s0
-        if ln <= 0:
-            continue
-
-        # Consonant onset (lives strictly in fine acoustic codebooks q=2..8)
-        if cons_kind == "sibilant_s":
-            c_len = min(int(round(0.085 * sample_rate)), ln)
-            raw_c = rng.standard_normal(c_len)
-            sp_c = np.fft.rfft(raw_c)
-            fr_c = np.fft.rfftfreq(c_len, d=1.0 / sample_rate)
-            bp_c = np.exp(-0.5 * ((fr_c - 5400.0) / 1100.0) ** 2)
-            cons = np.fft.irfft(sp_c * bp_c, n=c_len)
-            cons /= float(np.max(np.abs(cons))) + 1e-12
-            cons *= 0.48 * (np.sin(math.pi * np.linspace(0.0, 1.0, c_len)) ** 0.55)
-            high_stream[s0 : s0 + c_len] += cons
-            v_delay = int(round(0.065 * sample_rate))
-        else:
-            c_len = min(int(round(0.024 * sample_rate)), ln)
-            raw_c = rng.standard_normal(c_len)
-            sp_c = np.fft.rfft(raw_c)
-            fr_c = np.fft.rfftfreq(c_len, d=1.0 / sample_rate)
-            center_hz = {"plosive_p": 1650.0, "plosive_t": 3900.0, "plosive_k": 2550.0}[cons_kind]
-            bw_hz = {"plosive_p": 850.0, "plosive_t": 1150.0, "plosive_k": 900.0}[cons_kind]
-            bp_c = np.exp(-0.5 * ((fr_c - center_hz) / bw_hz) ** 2)
-            cons = np.fft.irfft(sp_c * bp_c, n=c_len)
-            cons /= float(np.max(np.abs(cons))) + 1e-12
-            tc = np.arange(c_len, dtype=np.float64) / sample_rate
-            cons *= 0.54 * (1.0 - np.exp(-tc / 0.0015)) * np.exp(-tc / 0.0065)
-            high_stream[s0 : s0 + c_len] += cons
-            v_delay = int(round(0.014 * sample_rate))
-
-        vs0 = s0 + v_delay
-        v_len = s1 - vs0
-        if v_len <= 0:
-            continue
-        u = np.linspace(0.0, 1.0, v_len, dtype=np.float64)
-        v_env = np.clip(u / 0.07, 0.0, 1.0) * (np.sin(math.pi * u) ** 0.60)
-        f0_seg = f0_all[vs0:s1]
-        ph_seg = phase_all[vs0:s1]
-
-        v_base = np.zeros(v_len, dtype=np.float64)
-        v_mid = np.zeros(v_len, dtype=np.float64)
-        v_high = np.zeros(v_len, dtype=np.float64)
-        for h in range(1, 32):
-            fh = h * f0_seg
-            if float(np.min(fh)) > 6400.0:
-                break
-            spec_env = np.zeros(v_len, dtype=np.float64)
-            for fc, bw, g in formants:
-                spec_env += g / (1.0 + ((fh - fc) / bw) ** 2)
-            harm_wave = (spec_env / (h ** 0.68)) * np.sin(h * ph_seg)
-            # Smooth soft crossover across semantic q=1 (< 950 Hz), mid q=2..4 (950-2400 Hz), fine q=5..8 (> 2400 Hz)
-            w_base = 1.0 / (1.0 + np.exp((fh - 950.0) / 85.0))
-            w_high = 1.0 / (1.0 + np.exp((2350.0 - fh) / 140.0))
-            w_mid = np.clip(1.0 - w_base - w_high, 0.0, 1.0)
-            v_base += w_base * harm_wave
-            v_mid += w_mid * harm_wave
-            v_high += w_high * harm_wave
-
-        norm_v = float(np.max(np.abs(v_base + v_mid + v_high))) + 1e-12
-        base_stream[vs0:s1] += (v_base / norm_v) * 0.78 * v_env
-        mid_stream[vs0:s1] += (v_mid / norm_v) * 0.78 * v_env
-        high_stream[vs0:s1] += (v_high / norm_v) * 0.78 * v_env
+    base_stream = np.fft.irfft(spec * w_base, n=n_samples)
+    mid_stream = np.fft.irfft(spec * w_mid, n=n_samples)
+    high_stream = np.fft.irfft(spec * w_high, n=n_samples)
 
     # Proper Delay Pattern alignment: all codebooks de-staggered to exact 0 ms lock
-    aligned = base_stream + mid_stream + high_stream
+    aligned = apply_edge_fade(base_stream + mid_stream + high_stream, sample_rate, fade_ms=20.0)
 
     # Misaligned multi-stream decoding: fine codebooks q=2..8 shifted by +1 Mimi frame (+80 ms)
     # plus subtle inter-codebook metallic phase dispersion (+12 ms stagger between q=2..4 and q=5..8)
@@ -210,7 +169,7 @@ def _synthesize_multistream_pair(
     high_delayed = 0.74 * _shift_signal(high_stream, shift_1frame) - 0.32 * _shift_signal(
         high_stream, shift_1frame + shift_fine_spread
     )
-    misaligned = base_stream + mid_delayed + high_delayed
+    misaligned = apply_edge_fade(base_stream + mid_delayed + high_delayed, sample_rate, fade_ms=20.0)
 
     return aligned, misaligned
 
@@ -251,12 +210,12 @@ def synthesize_all_ch04_assets() -> tuple[dict[str, bytes], dict]:
         "ch04_multistream_aligned.wav": (
             "multistream_delay_alignment",
             gain_a,
-            "16 kHz 4-syllable /pa-ti-ke-so/ utterance with properly aligned q=1 base and q=2..8 fine acoustic codebooks (0 ms offset)",
+            "16 kHz real Mandarin female + male speech (zh_female_clean.wav + zh_male_clean.wav) with properly aligned q=1 base and q=2..8 fine acoustic codebooks (0 ms offset)",
         ),
         "ch04_multistream_misaligned.wav": (
             "multistream_delay_alignment",
             gain_a,
-            "Same 4-syllable utterance with q=2..8 fine harmonics and consonant bursts misaligned by +80 ms (1 Mimi frame) causing ghostly double-echo phase smear",
+            "Same real Mandarin female + male speech with q=2..8 fine harmonics and consonant bursts misaligned by +80 ms (1 Mimi frame) causing ghostly double-echo phase smear",
         ),
     }
 
@@ -296,7 +255,7 @@ def synthesize_all_ch04_assets() -> tuple[dict[str, bytes], dict]:
         files_meta.append(entry)
 
     manifest = {
-        "generator_inputs": input_digests(INPUTS),
+        "generator_inputs": merge_generator_inputs(input_digests(INPUTS), REAL_AUDIO_SOURCES),
         "schema_version": "1.0",
         "chapter": "ch04",
         "generator": "codes/chapters/ch04/examples/generate_ch04_audio.py",
@@ -357,23 +316,23 @@ def format_listening_guide(lang: str = "zh") -> str:
     if lang == "en":
         return "\n".join(
             [
-                "=== Chapter 6 Blind-Listening Guide (Shared Export Gain, 16 kHz) ===",
+                "=== Chapter 6 Blind-Listening Guide (Shared Export Gain, 16 kHz, Real Mandarin Speech) ===",
                 "",
                 "[Group A: Multi-Stream RVQ Delay Pattern Alignment vs. 1-Frame (80 ms) Misalignment]",
                 "  Files: ch04_multistream_aligned.wav -> ch04_multistream_misaligned.wav",
-                "  1. Play ch04_multistream_aligned.wav first, then ch04_multistream_misaligned.wav, focusing on the four syllable attacks at 0.16 (/pa/), 0.76 (/ti/), 1.36 (/ke/), and 1.96 s (/so/).",
-                "  2. Listen for how crisp consonant attacks and upper harmonics fuse cleanly in the aligned clip, whereas in the misaligned clip every syllable splits into a muffled vowel followed 80 ms later by a ghostly double-echo metallic smear (especially obvious on /t/ at 0.76->0.84 s and /s/ at 1.96->2.04 s).",
+                "  1. Play ch04_multistream_aligned.wav first, then ch04_multistream_misaligned.wav, focusing on the real Mandarin female phrase (0.04-1.24 s) and male phrase (1.32-2.52 s).",
+                "  2. Listen for how crisp consonant attacks and upper harmonics fuse cleanly in the aligned clip, whereas in the misaligned clip every spoken syllable splits into a muffled low-band vowel followed 80 ms later by a ghostly double-echo metallic smear.",
                 "  3. Even a single 80 ms frame slip between semantic codebook q=1 and acoustic codebooks q=2..8 destroys perceptual fusion, which is why multi-stream Omni LMs require exact Delay Pattern staggering or RQ-Transformer depth conditioning.",
             ]
         )
     return "\n".join(
         [
-            "=== 第 6 章盲听导览指南（组内共享导出增益，16 kHz） ===",
+            "=== 第 6 章盲听导览指南（组内共享导出增益，16 kHz，真实中文男女声母源） ===",
             "",
             "【A 组：多流 RVQ 延迟模式对齐 vs. 错位 1 帧（80 ms）】",
             "  文件：ch04_multistream_aligned.wav -> ch04_multistream_misaligned.wav",
-            "  1. 先播放 ch04_multistream_aligned.wav，再播放 ch04_multistream_misaligned.wav，重点关注 0.16 s（/pa/）、0.76 s（/ti/）、1.36 s（/ke/）、1.96 s（/so/）四个音节起音。",
-            "  2. 对齐版本中辅音爆发与高频谐波自然融合；错位版本中每个音节都会分裂成先出的闷元音和晚到 80 ms 的重影金属拖尾（在 0.76->0.84 s 的 /t/ 与 1.96->2.04 s 的 /s/ 处尤为明显）。",
+            "  1. 先播放 ch04_multistream_aligned.wav，再播放 ch04_multistream_misaligned.wav，重点关注前半段真实女声（0.04-1.24 s，zh_female_clean.wav）与后半段真实男声（1.32-2.52 s，zh_male_clean.wav）的字音起音。",
+            "  2. 对齐版本中辅音爆发与高频谐波自然融合；错位版本中每个音节都会分裂成先出的闷低频基音和晚到 80 ms 的重影金属拖尾。",
             "  3. 仅 1 帧（80 ms）的语义码本 q=1 与声学码本 q=2..8 错位就足以破坏听觉融合，这正是多流全模态大模型必须严格执行 Delay Pattern 交错或 RQ-Transformer 深度条件化的原因。",
         ]
     )

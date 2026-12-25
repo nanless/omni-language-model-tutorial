@@ -28,7 +28,7 @@ import wave
 
 import numpy as np
 
-from codes.chapters.audio_inputs import generator_inputs, input_digests
+from codes.chapters.audio_inputs import fade_edges, generator_inputs, input_digests
 
 from codes.chapters.ch00.core.math_foundations import log_mel_spectrogram
 from codes.chapters.ch00.io_contracts import (
@@ -190,22 +190,190 @@ def _signal_stats(sig: np.ndarray) -> tuple[float, float]:
     return round(20.0 * math.log10(rms), 3), round(20.0 * math.log10(peak), 3)
 
 
+REAL_AUDIO_DIR = Path(__file__).resolve().parents[4] / "assets" / "audio" / "real_voice" / "downloaded"
+
+
+def _load_real_speech_ref() -> np.ndarray:
+    """Load 2.56 s clean real speech (en_male_clean.wav) as the shared Chapter 16 reference."""
+    wav_path = REAL_AUDIO_DIR / "en_male_clean.wav"
+    with wave.open(str(wav_path), "rb") as wf:
+        if wf.getframerate() != SAMPLE_RATE or wf.getnchannels() != 1 or wf.getsampwidth() != 2:
+            raise ValueError(f"Expected 16 kHz mono PCM16 real source: {wav_path}")
+        raw = wf.readframes(wf.getnframes())
+    data = np.frombuffer(raw, dtype="<i2").astype(np.float64) / 32768.0
+    s0 = int(round(0.15 * SAMPLE_RATE))
+    seg = data[s0 : s0 + N_SAMPLES].copy()
+    if seg.size < N_SAMPLES:
+        seg = np.pad(seg, (0, N_SAMPLES - seg.size))
+    seg -= float(np.mean(seg))
+    peak = float(np.max(np.abs(seg))) + 1e-12
+    return fade_edges(0.76 * (seg / peak), SAMPLE_RATE)
+
+
+def _stft_real(sig: np.ndarray, n_fft: int = 1280, hop: int = 640) -> tuple[np.ndarray, np.ndarray]:
+    """25 Hz (hop=640 @ 16 kHz) Hann-windowed STFT aligned to the 64-frame latent grid."""
+    win = np.sqrt(np.hanning(n_fft + 1)[:-1])
+    x_pad = np.pad(sig, (hop, n_fft))
+    n_frames = N_FRAMES
+    specs = np.zeros((n_frames, n_fft // 2 + 1), dtype=np.complex128)
+    for idx in range(n_frames):
+        s0 = idx * hop
+        specs[idx] = np.fft.rfft(x_pad[s0 : s0 + n_fft] * win, n=n_fft)
+    return specs, win
+
+
+def _istft_real(specs: np.ndarray, win: np.ndarray, n_fft: int = 1280, hop: int = 640) -> np.ndarray:
+    x_len = N_SAMPLES + hop + n_fft
+    out = np.zeros(x_len, dtype=np.float64)
+    norm = np.zeros(x_len, dtype=np.float64)
+    for idx in range(specs.shape[0]):
+        s0 = idx * hop
+        y_fr = np.fft.irfft(specs[idx], n=n_fft) * win
+        out[s0 : s0 + n_fft] += y_fr
+        norm[s0 : s0 + n_fft] += win ** 2
+    y = out[hop : hop + N_SAMPLES] / np.maximum(norm[hop : hop + N_SAMPLES], 1e-12)
+    return fade_edges(y, SAMPLE_RATE)
+
+
+def _apply_real_buzz(sig: np.ndarray, ref_env: np.ndarray, buzz_amount: float) -> np.ndarray:
+    """Apply coarse waveform quantization + metallic high-frequency (>4 kHz) codec buzz."""
+    t = np.arange(sig.size, dtype=np.float64) / SAMPLE_RATE
+    q_steps = 9.0
+    sig_q = np.round(sig * q_steps) / q_steps
+    # High-frequency metallic codec aliasing harmonics strictly above 4.2 kHz
+    buzz_hf = ref_env * (
+        0.42 * np.sin(2.0 * math.pi * 4650.0 * t)
+        + 0.36 * np.sin(2.0 * math.pi * 5450.0 * t + 0.7)
+        + 0.28 * np.sin(2.0 * math.pi * 6350.0 * t + 1.4)
+    )
+    out = (1.0 - buzz_amount) * sig + buzz_amount * (sig_q + buzz_hf)
+    return fade_edges(np.tanh(out * 1.05) / 1.05, SAMPLE_RATE)
+
+
+def _apply_real_ar_drift(
+    ref: np.ndarray,
+    z_err_norm: np.ndarray,
+    z_drift_delta: np.ndarray,
+    roughness: np.ndarray,
+    *,
+    seed_offset: int,
+) -> np.ndarray:
+    """Render continuous AR exposure-bias drift (or sigma-VAE stabilization) directly on real speech."""
+    specs, win = _stft_real(ref)
+    n_bins = specs.shape[1]
+    freqs = np.fft.rfftfreq(1280, d=1.0 / SAMPLE_RATE)
+    bin_idx = np.arange(n_bins, dtype=np.float64)
+    rng = np.random.default_rng(SEED + seed_offset)
+
+    out_specs = specs.copy()
+    for f in range(N_FRAMES):
+        rgh = float(roughness[f])
+        if rgh <= 1e-6:
+            # Inside the sigma-VAE tolerance manifold: only subtle amplitude/phase micro-jitter
+            scale = 1.0 + 0.015 * float(np.clip(z_drift_delta[f, 0], -1.0, 1.0))
+            out_specs[f] = specs[f] * scale
+            continue
+        mag = np.abs(specs[f])
+        ang = np.angle(specs[f])
+        # Exposure-bias spectral pitch/formant warp + off-manifold resonant distortion
+        warp = float(np.clip(1.0 + 0.16 * rgh * math.sin(0.35 * f + 0.5) + 0.12 * float(z_drift_delta[f, 1]), 0.55, 1.75))
+        warped_mag = np.interp(bin_idx / warp, bin_idx, mag, left=0.0, right=0.0)
+        # Off-manifold metallic screech & broadband haze proportional to roughness
+        hf_mask = (freqs >= 2400.0).astype(np.float64)
+        noise_mag = rgh * 0.45 * float(np.mean(mag) + 1e-4) * (0.4 + 1.8 * hf_mask) * np.abs(rng.standard_normal(n_bins))
+        comb = 1.0 + 0.60 * rgh * np.sin(2.0 * math.pi * freqs / 380.0)
+        new_mag = np.maximum(warped_mag * comb + noise_mag, 0.0)
+        new_ang = ang + 1.2 * rgh * rng.uniform(-math.pi, math.pi, size=n_bins)
+        out_specs[f] = new_mag * np.exp(1j * new_ang)
+
+    y = _istft_real(out_specs, win)
+    return fade_edges(np.tanh(y * 1.1) / 1.1, SAMPLE_RATE)
+
+
+def _render_real_discrete_diffusion(
+    ref: np.ndarray,
+    token_path: np.ndarray,
+    pred_tokens: np.ndarray,
+    *,
+    seed_offset: int,
+) -> np.ndarray:
+    """Render absorbing-mask discrete diffusion tokens on real speech STFT frames."""
+    specs, win = _stft_real(ref)
+    rng = np.random.default_rng(SEED + seed_offset)
+    n_bins = specs.shape[1]
+    bin_idx = np.arange(n_bins, dtype=np.float64)
+    # Build 12 cluster spectral magnitude prototypes from real speech frames
+    cluster_mags = np.zeros((12, n_bins), dtype=np.float64)
+    for c in range(12):
+        idx = np.where(token_path == c)[0]
+        if idx.size > 0:
+            cluster_mags[c] = np.mean(np.abs(specs[idx]), axis=0)
+        else:
+            cluster_mags[c] = np.mean(np.abs(specs), axis=0)
+
+    out_specs = specs.copy()
+    for f in range(N_FRAMES):
+        p_tok = int(pred_tokens[f])
+        t_tok = int(token_path[f])
+        if p_tok != t_tok:
+            # Mismatched unmasked token replaces local timbre with wrong cluster & abrupt phase glitch
+            ref_mag = np.abs(specs[f])
+            c_mag = cluster_mags[p_tok % 12]
+            e_ratio = (float(np.linalg.norm(ref_mag)) + 1e-6) / (float(np.linalg.norm(c_mag)) + 1e-6)
+            shift = 1.0 + 0.04 * (p_tok - t_tok)
+            warped = np.interp(bin_idx / max(0.6, min(1.5, shift)), bin_idx, c_mag * e_ratio, left=0.0, right=0.0)
+            glitch_phase = np.angle(specs[f]) + 0.9 * rng.uniform(-math.pi, math.pi, size=n_bins)
+            out_specs[f] = (0.15 * ref_mag + 0.85 * warped) * np.exp(1j * glitch_phase)
+    return _istft_real(out_specs, win)
+
+
 def quantization_controls() -> dict[str, np.ndarray]:
-    """Render a two-factor comparison from one latent trajectory and envelope."""
-    z_ref, token_path, env = _build_reference_latent_and_tokens()
+    """Render a two-factor comparison from real speech (en_male_clean.wav) isolating coarse VQ vs HF buzz."""
+    ref = _load_real_speech_ref()
+    specs, win = _stft_real(ref)
+    freqs = np.fft.rfftfreq(1280, d=1.0 / SAMPLE_RATE)
+
+    # Active speech envelope for envelope-following buzz
+    kernel = np.ones(320, dtype=np.float64) / 320.0
+    ref_env = np.sqrt(np.convolve(ref * ref, kernel, mode="same") + 1e-8)
+    ref_env = ref_env / (float(np.max(ref_env)) + 1e-12)
+
+    # Coarse-only: 12.5 Hz frame hold (every 2 frames) + 4-centroid spectral magnitude VQ + 3.6 kHz narrowband cutoff
+    _, token_path, _ = _build_reference_latent_and_tokens()
     coarse_ids = (token_path[::2] // 3) * 3
-    coarse = np.repeat(CLUSTER_CENTERS[coarse_ids], 2, axis=0)[:N_FRAMES]
+    coarse_seq = np.repeat(coarse_ids, 2)[:N_FRAMES]
+    coarse_mags = {}
+    for cid in (0, 3, 6, 9):
+        mask = (token_path // 3) * 3 == cid
+        coarse_mags[cid] = np.mean(np.abs(specs[mask]), axis=0)
+    coarse_specs = specs.copy()
+    for f in range(N_FRAMES):
+        src_mag = np.abs(specs[f])
+        c_mag = coarse_mags[int(coarse_seq[f])]
+        scale = (float(np.linalg.norm(src_mag)) + 1e-8) / (float(np.linalg.norm(c_mag)) + 1e-8)
+        coarse_specs[f] = (c_mag * scale) * np.exp(1j * np.angle(specs[f]))
+    # Strict 3.5 kHz low-pass on coarse-only so upper_band_share (>4 kHz) < 0.001
+    coarse_specs[:, freqs > 3500.0] = 0.0
+    coarse_only = _istft_real(coarse_specs, win)
+    # Final brick-wall LPF in full-clip FFT to eliminate any Hann window sidelobe leakage above 4 kHz
+    sp_c = np.fft.rfft(coarse_only)
+    fr_c = np.fft.rfftfreq(coarse_only.size, d=1.0 / SAMPLE_RATE)
+    sp_c[fr_c > 3600.0] = 0.0
+    coarse_only = fade_edges(np.fft.irfft(sp_c, n=coarse_only.size), SAMPLE_RATE)
+
+    buzz_only = _apply_real_buzz(ref, ref_env, buzz_amount=0.65)
+    coarse_plus_buzz = _apply_real_buzz(coarse_only, ref_env, buzz_amount=0.65)
     return {
-        "reference": _render_waveform_from_latent(z_ref, env),
-        "coarse_only": _render_waveform_from_latent(coarse, env),
-        "buzz_only": _render_waveform_from_latent(z_ref, env, buzz_amount=0.65),
-        "coarse_plus_buzz": _render_waveform_from_latent(coarse, env, buzz_amount=0.65),
+        "reference": ref,
+        "coarse_only": coarse_only,
+        "buzz_only": buzz_only,
+        "coarse_plus_buzz": coarse_plus_buzz,
     }
 
 
 def synthesize_all_ch16_assets() -> tuple[dict[str, bytes], dict]:
-    """Synthesize all 6 deterministic Chapter 16 WAVs + MANIFEST dict in memory."""
-    z_ref, token_path, env = _build_reference_latent_and_tokens()
+    """Synthesize all 6 deterministic Chapter 16 WAVs + MANIFEST dict from real speech (en_male_clean.wav)."""
+    z_ref, token_path, _ = _build_reference_latent_and_tokens()
 
     controls = quantization_controls()
     wav_ref = controls["reference"]
@@ -227,13 +395,11 @@ def synthesize_all_ch16_assets() -> tuple[dict[str, bytes], dict]:
         seed=SEED + 3,
     )
     z_drift_norm = np.asarray(roll_no_sig["sample_trajectory"], dtype=np.float64)
-    # Clamp latent excursion moderately so waveform remains audible while clearly warped
+    drift_delta = np.clip(z_drift_norm - z_norm, -3.5, 3.5)
     drift_err_frame = np.linalg.norm(z_drift_norm - z_norm, axis=-1)
-    z_drift = z_mean + np.clip(z_drift_norm, -3.5, 3.5) * z_std
-    # Off-manifold decoder distortion triggers once error exits the narrow unregularized manifold
-    roughness_drift = np.clip((drift_err_frame - 0.18) / 2.2, 0.0, 1.35)
-    wav_ar_drift = _render_waveform_from_latent(
-        z_drift, env, drift_roughness=roughness_drift, seed_offset=3
+    roughness_drift = np.clip((drift_err_frame - 0.18) / 1.8, 0.0, 1.45)
+    wav_ar_drift = _apply_real_ar_drift(
+        wav_ref, drift_err_frame, drift_delta, roughness_drift, seed_offset=3
     )
 
     # 4. sigma-VAE stabilized continuous AR trajectory (sigma_train_inj = 0.40)
@@ -247,12 +413,11 @@ def synthesize_all_ch16_assets() -> tuple[dict[str, bytes], dict]:
         seed=SEED + 3,
     )
     z_stab_norm = np.asarray(roll_sigma["sample_trajectory"], dtype=np.float64)
-    stab_err_frame = np.linalg.norm(z_stab_norm - z_norm, axis=-1)
-    z_stab = z_mean + z_stab_norm * z_std
-    # sigma-VAE decoder is trained inside radius ~0.40*sqrt(D), absorbing small latent jitter cleanly
-    roughness_stab = np.clip((stab_err_frame - 0.85) / 2.2, 0.0, 0.5)
-    wav_ar_stable = _render_waveform_from_latent(
-        z_stab, env, drift_roughness=roughness_stab, seed_offset=4
+    stab_delta = z_stab_norm - z_norm
+    stab_err_frame = np.linalg.norm(stab_delta, axis=-1)
+    roughness_stab = np.clip((stab_err_frame - 0.95) / 2.2, 0.0, 0.4)
+    wav_ar_stable = _apply_real_ar_drift(
+        wav_ref, stab_err_frame, stab_delta, roughness_stab, seed_offset=4
     )
 
     # 5 & 6. Absorbing-mask discrete diffusion: 2-step coarse vs. 8-step iterative refinement
@@ -278,10 +443,8 @@ def synthesize_all_ch16_assets() -> tuple[dict[str, bytes], dict]:
         coupling_strength=2.8,
         seed=SEED + 5,
     )
-    z_diff2 = CLUSTER_CENTERS[diff_2["tokens"]]
-    z_diff8 = CLUSTER_CENTERS[diff_8["tokens"]]
-    wav_diff2 = _render_waveform_from_latent(z_diff2, env, seed_offset=5)
-    wav_diff8 = _render_waveform_from_latent(z_diff8, env, seed_offset=6)
+    wav_diff2 = _render_real_discrete_diffusion(wav_ref, token_path, diff_2["tokens"], seed_offset=5)
+    wav_diff8 = _render_real_discrete_diffusion(wav_ref, token_path, diff_8["tokens"], seed_offset=6)
 
     raw_signals = {
         "ch16_ref_clean_phrase.wav": wav_ref,
@@ -309,12 +472,12 @@ def synthesize_all_ch16_assets() -> tuple[dict[str, bytes], dict]:
     stab_late_rmse = round(_log_mel_rmse(ref_scaled[half:], scaled_signals["ch16_cont_ar_sigma_vae_stable.wav"][half:]), 4)
 
     descriptions = {
-        "ch16_ref_clean_phrase.wav": "Clean 16 kHz 5-vowel formant reference phrase rendered from 25 Hz continuous latent trajectory",
-        "ch16_discrete_low_bitrate_buzz.wav": "Four-centroid 12.5 Hz trajectory with added waveform rounding and harmonics 26 and 31",
-        "ch16_cont_ar_drift_no_sigma.wav": "Open-loop continuous AR rollout without sigma-VAE (lambda_cl=1.07): compounding exposure-bias pitch/formant drift",
-        "ch16_cont_ar_sigma_vae_stable.wav": "Open-loop continuous AR rollout stabilized by sigma-VAE noise injection (sigma=0.40, lambda_cl<1): locked formants",
-        "ch16_discrete_diff_2step.wav": "2-step parallel absorbing-mask discrete diffusion decoding: premature simultaneous unmasking glitches",
-        "ch16_discrete_diff_8step.wav": "8-step iterative confidence-based absorbing-mask discrete diffusion refinement: smooth acoustic coherence",
+        "ch16_ref_clean_phrase.wav": "Clean 16 kHz real speech reference phrase (en_male_clean.wav)",
+        "ch16_discrete_low_bitrate_buzz.wav": "Four-centroid 12.5 Hz coarse VQ spectral collapse on real speech with added waveform rounding and HF metallic buzz",
+        "ch16_cont_ar_drift_no_sigma.wav": "Open-loop continuous AR rollout without sigma-VAE (lambda_cl=1.07) on real speech: compounding late-half exposure-bias drift",
+        "ch16_cont_ar_sigma_vae_stable.wav": "Open-loop continuous AR rollout stabilized by sigma-VAE noise injection (sigma=0.40, lambda_cl<1) on real speech",
+        "ch16_discrete_diff_2step.wav": "2-step parallel absorbing-mask discrete diffusion decoding on real speech: premature simultaneous unmasking glitches",
+        "ch16_discrete_diff_8step.wav": "8-step iterative confidence-based absorbing-mask discrete diffusion refinement on real speech: restored coherence",
     }
 
     wav_bytes_map: dict[str, bytes] = {}

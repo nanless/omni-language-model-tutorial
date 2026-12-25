@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c473f40bcf34">
+<meta name="tutorial-source-digest" content="d4c6a3290a37">
 <title>第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -60,26 +60,26 @@ window.MathJax = {
 <li><a href="05_tts-speech-generation.html" class="active">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>
 <ul class="toc-sub">
 <li><a href="#h3-本章核心符号速查">本章核心符号速查</a></li>
-<li><a href="#sec-5-1">5.1 自回归语音合成与混合流式架构：从 VALL-E 到 Qwen3-TTS 与 CosyVoice 3</a></li>
-<li><a href="#sec-5-1-1">5.1.1 物理与信息论直觉：暴露偏差为何引发“卡带”与“漏字”</a></li>
-<li><a href="#sec-5-1-2">5.1.2 两条自回归工程主线与 2026-12 代表选型</a></li>
-<li><a href="#sec-5-1-3">5.1.3 核心数学推导：零样本续写、步级熵与重复感知采样、流式 TTFA 预算</a></li>
-<li><a href="#sec-5-1-4">5.1.4 配套图示导读与本节失效边界</a></li>
-<li><a href="#sec-5-2">5.2 非自回归流匹配与掩码生成 TTS：OT-CFM、Sway Sampling 与 Dual-CFG（SSOT）</a></li>
-<li><a href="#sec-5-2-1">5.2.1 物理与信息论直觉：直线流场、DiT 与“前密后疏”时间网格</a></li>
-<li><a href="#sec-5-2-2">5.2.2 2026-12 非自回归与端侧轻量代表锚点</a></li>
-<li><a href="#sec-5-2-3">5.2.3 零跳步数学推导：OT-CFM、ODE 求解器、Sway Sampling 与 Dual-CFG</a></li>
-<li><a href="#sec-5-2-4">5.2.4 配套图示、CFG 统一增益试听与 2026-12 定量前沿锚点</a></li>
-<li><a href="#sec-5-3">5.3 前 TTS 文本卫生层：口语改写、多音字 G2P 与禁用 token 屏蔽</a></li>
-<li><a href="#sec-5-3-1">5.3.1 三层纵深防御：原生口语对齐、解码硬屏蔽与两阶段文本规整</a></li>
-<li><a href="#sec-5-3-2">5.3.2 核心数学推导：禁用屏蔽精确重归一化与 g2pW 候选掩码</a></li>
-<li><a href="#sec-5-4">5.4 副语言情感解耦、多人播客合成与声音编辑</a></li>
-<li><a href="#sec-5-4-1">5.4.1 属性因子分解与副语言情感听辨</a></li>
-<li><a href="#sec-5-4-2">5.4.2 多人播客对话与零样本局部语音编辑</a></li>
-<li><a href="#sec-5-5">5.5 失效模式总览、奖励接口（零 RL 推导）与练习（E05-01 ～ E05-18）</a></li>
-<li><a href="#sec-5-5-1">5.5.1 向上游 RL 暴露的四维奖励接口与流匹配后训练衔接</a></li>
-<li><a href="#sec-5-5-2">5.5.2 全章五组核心机制可证伪失效边界总表</a></li>
-<li><a href="#sec-5-5-3">5.5.3 核心练习（5 题留正文，13 题拓展折叠）</a></li>
+<li><a href="#sec-5-1-5">5.1 自回归语音合成与混合流式架构：从 VALL-E 到 Qwen3-TTS 与 CosyVoice 3</a></li>
+<li><a href="#sec-5-1-1-2">5.1.1 物理与信息论直觉：暴露偏差为何引发“卡带”与“漏字”</a></li>
+<li><a href="#sec-5-1-2-2">5.1.2 两条自回归工程主线与 2026-12 代表选型</a></li>
+<li><a href="#sec-5-1-3-2">5.1.3 核心数学推导：零样本续写、步级熵与重复感知采样、流式 TTFA 预算</a></li>
+<li><a href="#sec-5-1-4-2">5.1.4 配套图示导读与本节失效边界</a></li>
+<li><a href="#sec-5-2-5">5.2 非自回归流匹配与掩码生成 TTS：OT-CFM、Sway Sampling 与 Dual-CFG（SSOT）</a></li>
+<li><a href="#sec-5-2-1-2">5.2.1 物理与信息论直觉：直线流场、DiT 与“前密后疏”时间网格</a></li>
+<li><a href="#sec-5-2-2-2">5.2.2 2026-12 非自回归与端侧轻量代表锚点</a></li>
+<li><a href="#sec-5-2-3-2">5.2.3 零跳步数学推导：OT-CFM、ODE 求解器、Sway Sampling 与 Dual-CFG</a></li>
+<li><a href="#sec-5-2-4-2">5.2.4 配套图示、CFG 统一增益试听与 2026-12 定量前沿锚点</a></li>
+<li><a href="#sec-5-3-3">5.3 前 TTS 文本卫生层：口语改写、多音字 G2P 与禁用 token 屏蔽</a></li>
+<li><a href="#sec-5-3-1-2">5.3.1 三层纵深防御：原生口语对齐、解码硬屏蔽与两阶段文本规整</a></li>
+<li><a href="#sec-5-3-2-2">5.3.2 核心数学推导：禁用屏蔽精确重归一化与 g2pW 候选掩码</a></li>
+<li><a href="#sec-5-4-3">5.4 副语言情感解耦、多人播客合成与声音编辑</a></li>
+<li><a href="#sec-5-4-1-2">5.4.1 属性因子分解与副语言情感听辨</a></li>
+<li><a href="#sec-5-4-2-2">5.4.2 多人播客对话与零样本局部语音编辑</a></li>
+<li><a href="#sec-5-5-4">5.5 失效模式总览、奖励接口（零 RL 推导）与练习（E05-01 ～ E05-18）</a></li>
+<li><a href="#sec-5-5-1-2">5.5.1 向上游 RL 暴露的四维奖励接口与流匹配后训练衔接</a></li>
+<li><a href="#sec-5-5-2-2">5.5.2 全章五组核心机制可证伪失效边界总表</a></li>
+<li><a href="#sec-5-5-3-2">5.5.3 核心练习（5 题留正文，13 题拓展折叠）</a></li>
 <li><a href="#h2-延伸阅读与核心文献">延伸阅读与核心文献</a></li>
 </ul>
 </li>
@@ -137,7 +137,7 @@ window.MathJax = {
 <li><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
 <li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a></li>
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
@@ -152,7 +152,7 @@ window.MathJax = {
   </aside>
   <script>(function(){if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}})();</script>
   <div class="page-col">
-  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="实战手册菜单"><span>实战手册</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">源码与 GPU 复现研究手册总索引</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="交互实验室菜单"><span>实验室</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel 谱与 RVQ 比特率失真实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">多流延迟模式与 3D TMRoPE 时空同步实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM 流匹配、CFG 与少步蒸馏实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">全双工打断、回馈词与 V2V 延迟瀑布实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">异构量化、显存预算与 FOA 空间坍缩实验室</span></a></div></details><a class="topnav-link" href="ecosystem.html"><span>生态图谱</span></a><a class="topnav-link" href="glossary.html"><span>术语词典</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><span>全文搜索</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/05_tts-speech-generation.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><button type="button" class="topnav-toggle-btn" data-toggle-beginner aria-pressed="false" aria-label="切换新手精简 / 完整推导模式">新手模式</button></div></nav></header>
+  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="实战手册菜单"><span>实战手册</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">源码与 GPU 复现研究手册总索引</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="交互实验室菜单"><span>实验室</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel 谱与 RVQ 比特率失真实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">多流延迟模式与 3D TMRoPE 时空同步实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM 流匹配、CFG 与少步蒸馏实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">全双工打断、回馈词与 V2V 延迟瀑布实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">异构量化、显存预算与 FOA 空间坍缩实验室</span></a></div></details><a class="topnav-link" href="ecosystem.html"><span>生态图谱</span></a><a class="topnav-link" href="glossary.html"><span>术语词典</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><span>全文搜索</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/05_tts-speech-generation.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><button type="button" class="topnav-toggle-btn" data-toggle-beginner aria-pressed="false" aria-label="切换新手精简 / 完整推导模式">新手模式</button></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
     <nav class="breadcrumb" aria-label="当前位置">
       <span><a href="index.html">首页</a> / 第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</span>
@@ -225,7 +225,8 @@ window.MathJax = {
 </ul>
 </blockquote>
 <hr />
-<h2 id="sec-5-1">5.1 自回归语音合成与混合流式架构：从 VALL-E 到 Qwen3-TTS 与 CosyVoice 3</h2>
+<p><a id="sec-5-1"></a></p>
+<h2 id="sec-5-1-5">5.1 自回归语音合成与混合流式架构：从 VALL-E 到 Qwen3-TTS 与 CosyVoice 3</h2>
 <p>先从工程直觉入手。如果从零搭建一款零样本语音合成系统，把一句 <code>"今天天气真好"</code> 变成像真人的音频，必须依次答好四个问题：</p>
 <ul>
 <li><strong>怎么念准字词、不念乱码？</strong> 大语言模型输出的 <code>**重点**</code>、<code>$1.5k</code> 与多音字 <code>"银行行长"</code> 须先通过前 TTS 文本卫生层与读音消歧（§5.3）。</li>
@@ -233,10 +234,12 @@ window.MathJax = {
 <li><strong>怎么把离散文字变成连续声波？</strong> 工程界演进出两条主线：自回归逐帧续写（天然适合流式与灵动韵律）与非自回归流匹配（沿直线速度场并行雕琢声谱）。</li>
 <li><strong>怎么防复读卡带或金属爆音？</strong> 自回归靠步级熵监控与重复感知采样防锁死，流匹配靠引导强度上限防共振峰过冲。</li>
 </ul>
-<h3 id="sec-5-1-1">5.1.1 物理与信息论直觉：暴露偏差为何引发“卡带”与“漏字”</h3>
+<p><a id="sec-5-1-1"></a></p>
+<h3 id="sec-5-1-1-2">5.1.1 物理与信息论直觉：暴露偏差为何引发“卡带”与“漏字”</h3>
 <p>把语音合成想成一场即兴朗诵。非自回归模型先画好整句时长轮廓再整体填色，拍子规整但语调容易偏平；自回归语音语言模型像真人边念边听自己上一秒的声音，可以自然安排换气、轻重读和停顿。</p>
 <p>这种自由度的代价叫<strong>暴露偏差（Exposure Bias）</strong>。训练时模型每一步都消费教师强制的真实历史语音 token；推理时它只能消费自己上一步采样出来的 token。在 $75\ \mathrm{Hz}$ 等高帧率编解码器中相邻帧高度冗余，一旦历史里出现微小抖动，注意力光标就会滑向两种互补故障：概率分布锁死在单点陷入低熵复读循环（“卡带”），或者分布平坦失焦直接跨过中间实词（“漏字”）。</p>
-<h3 id="sec-5-1-2">5.1.2 两条自回归工程主线与 2026-12 代表选型</h3>
+<p><a id="sec-5-1-2"></a></p>
+<h3 id="sec-5-1-2-2">5.1.2 两条自回归工程主线与 2026-12 代表选型</h3>
 <figure id="fig-107" class="book-figure"><a class="figure-original" href="../figures/fig107_concept_ar_vs_cfm_maskgct.png" title="点击查看原尺寸图"><img loading="lazy" alt="图107 零样本语音合成三大架构从左到右并排对照：AR 暴露偏差、并行 OT-CFM 直线流与并行 MaskGCT" src="../figures/fig107_concept_ar_vs_cfm_maskgct.png" /></a><figcaption>图107 零样本语音合成三大架构从左到右并排对照：AR 暴露偏差、并行 OT-CFM 直线流与并行 MaskGCT</figcaption></figure>
 <p><strong>三问读懂<a class="fig-ref" href="#fig-107">图 107</a></strong>：① <strong>三条路线输入是否一致？</strong> 顶部横条相同，均由 <code>3 s</code> 音色参考与文本生成 <code>[B, T, d]</code> 声学表征及波形；② <strong>生成顺序的本质分水岭在哪？</strong> 左栏 AR 逐帧依赖前一步输出（红箭头传递暴露偏差），中栏 OT-CFM 沿直线速度场并行更新全句梅尔帧，右栏 MaskGCT 按余弦掩码率分轮解蔽离散 token；③ <strong>生产验收怎么抓重点？</strong> 交互式 AR 先核首包与长数字串防复读，整句并行模型先核总时长预测偏差。</p>
 <p>围绕零样本声音克隆，现代自回归与混合流式 TTS 收敛为两条主干：<strong>纯离散 Codec AR</strong>（由主干 LLM 直接预测离散音频 token 再经因果解码器还原波形，跳过多步流匹配，原生契合 LLM 推理引擎）与 <strong>混合流式 AR + 因果流匹配</strong>（主干先生成低帧率语义 token，再由块感知流匹配结合参考提示补全精细声学纹理）。下表仅保留 5 个代表锚点，完整 30 余款开源/商业模型与四层许可矩阵（含 <code>L03/L05/L10/L16/L22/L24</code> 定义）归口 <a href="../site/ecosystem.html"><code>ecosystem.html</code></a> 与<a href="01_problem-definition.html#sec-1-4-5">第 1 章 §1.4.5</a>：</p>
@@ -285,7 +288,8 @@ window.MathJax = {
 <blockquote>
 <p><strong>2026-12 商业云端与退市提醒</strong>：商业线截至 <code>2026-12-25</code> 由 <strong>Qwen-Audio-3.1-TTS</strong>（AA Voice Arena #1，约 <code>1365 Elo</code>）、<strong>Mistral Voxtral Mini TTS 3.1</strong>（<code>2026-12-21</code> 发布，39 语 / 43 音色 / 约 <code>90 ms</code> 首包，统一 <code>$13/1M</code> 字符，AA #4）、<strong>Fish Audio S3 Pro</strong>（<code>2026-12-02</code> 发布，AA #5）、<strong>Seed TTS 3.0</strong>、<strong>MiniMax Speech 2.5 / 2.6</strong>（<code>$60/$100</code> 每百万字，<code>&lt;250 ms</code> 流式）、<strong>Google Gemini 3.8 Flash / Flash-Lite TTS</strong>（2026 年底前 <code>$9 / $6</code> 每百万输出音频 token，<code>2027-01-01</code> 起翻倍至 <code>$18 / $12</code>）与 <strong>ElevenLabs Eleven v4 / v4 Turbo</strong>（<code>$0.08 / $0.04</code> 每千字）主导。已于 <code>2026-11-13</code> 永久停服的 Hume Octave，以及排定于 <code>2027-01-06</code> 退市的 OpenAI <code>tts-1</code> / <code>tts-1-hd</code> / <code>gpt-4o-mini-tts</code>（官方迁移目标为 <code>gpt-realtime-2.1-mini</code>）不再列入现役主表，历史归档见 <a href="../site/ecosystem.html"><code>ecosystem.html</code></a>。</p>
 </blockquote>
-<h3 id="sec-5-1-3">5.1.3 核心数学推导：零样本续写、步级熵与重复感知采样、流式 TTFA 预算</h3>
+<p><a id="sec-5-1-3"></a></p>
+<h3 id="sec-5-1-3-2">5.1.3 核心数学推导：零样本续写、步级熵与重复感知采样、流式 TTFA 预算</h3>
 <h4 id="h4-核心式-1-上下文声学续写条件概率-e05-03">核心式 1：上下文声学续写条件概率（<code>E05-03</code>）</h4>
 <p>零样本克隆最直接的做法，是把参考文本与目标文本首尾拼接，再把 3～5 秒参考语音的离散码拼在音频前缀，让自回归语言模型顺势当作“同一个人继续往下读”来逐帧续写。</p>
 <p id="eq-5-1" class="equation-anchor">$$
@@ -504,23 +508,27 @@ $$</p>
 </blockquote>
 <p><img alt="图 5-SVG 流式 TTS 首包延迟 TTFA 瀑布拆解" src="../figures/svg/svg_ch05_ttfa_waterfall.svg" /></p>
 <p><strong>三问读懂图 5-SVG</strong>：① <strong>图中各类色条分别对应哪几段耗时？</strong> 上栏 <code>(a)</code> 与下栏 <code>(b)</code> 将<a class="eq-ref" href="#eq-5-7">式 (5-7)</a> 合并为每行两段计算条——靛紫段表示“文本等待与 LM 首块生成”，琥珀段表示“CFM / 因果声码器解码与 OLA”；随后绿色长条是首包音频播放窗，上方青绿虚框是后台并发续播计算（单块算力耗时短于播放窗即满足 $\mathrm{RTF}_{\mathrm{steady}} \lt  1$ 平滑续播），下栏底行砖红段标出离线整句等待瓶颈；② <strong>两组流式口径如何对应？</strong> <code>Qwen3-TTS-12Hz (0.6B)</code> 官方实测 <code>97 ms (93 + 4)</code>，零前瞻直出 4 帧 <code>320 ms</code> 首包；<code>CosyVoice 2</code> 官方 2-token 前瞻实测约 <code>150 ms</code>（图示拆为两段绘制，对应 <code>E05-04</code> 教学分解 <code>110 ms</code> 切分与 LM 加 <code>40 ms</code> 解码与 OLA，首包播 <code>200 ms</code>），两者前瞻假设与边界不同；③ <strong>离线全句 NAR 为何慢至 <code>1,060 ms</code>？</strong> 底行砖红段占去 <code>800 ms</code> 死等整句 24 词吐完，叠加 <code>260 ms</code> 声学积分，较流式慢 <code>7.1×–10.9×</code>。</p>
-<h3 id="sec-5-1-4">5.1.4 配套图示导读与本节失效边界</h3>
+<p><a id="sec-5-1-4"></a></p>
+<h3 id="sec-5-1-4-2">5.1.4 配套图示导读与本节失效边界</h3>
 <figure id="fig-30" class="book-figure"><a class="figure-original" href="../figures/fig30_ch06_ar_tts_entropy_loop.png" title="点击查看原尺寸图"><img loading="lazy" alt="图30 AR 语音合成暴露偏差熵坍塌复读陷阱及温度与编解码帧率联合失稳曲线" src="../figures/fig30_ch06_ar_tts_entropy_loop.png" /></a><figcaption>图30 AR 语音合成暴露偏差熵坍塌复读陷阱及温度与编解码帧率联合失稳曲线</figcaption></figure>
 <p><strong>三问读懂<a class="fig-ref" href="#fig-30">图 30</a></strong>：① <strong>左栏 <code>(a)</code> 绿带与红线分叉在哪一步？</strong> 低温/贪婪解码在第 <code>46</code> 步跌破 <code>1.1–2.6 nats</code> 健康走廊并锁死在 <code>&lt; 0.25 nats</code> 复读吸引子，而启用 RAS + Top-$p$ 全程稳居走廊内；② <strong>右栏 <code>(b)</code> 为何呈 U 形？</strong> 温度过低诱发复读、过高诱发跳词，中间 <code>T ∈ [0.65, 0.95]</code> 是稳定甜点区；③ <strong>三条线的垂直间距说明什么？</strong> 以 $T_{\mathrm{temp}} = 0.8$ 为例，<code>12.5 Hz</code> 低帧率多码本的失稳率为 <code>0.70%</code>，低于 <code>25 Hz</code> 的 <code>1.26%</code> 与 <code>75 Hz</code> 的 <code>2.09%</code>，步数缩短减少了暴露偏差的逐步累积。</p>
 <blockquote>
 <p><strong>本节失效边界</strong>：面对重复数字串且用户中途打断的交互场景，仅靠自回归音频缓冲无法精准判断“客户端已播到哪一字”。<code>AFTER</code>（<code>arXiv:2612.21839</code>）在冻结自回归 TTS 上引入高斯混合隐马尔可夫对齐跟踪与词边界校准，但在回滚对话状态时仍须以<a href="10_voice-agent-engineering.html#sec-10-3-2">第 10 章 §10.3.2</a>的客户端实际已播时钟为准。</p>
 </blockquote>
 <hr />
-<h2 id="sec-5-2">5.2 非自回归流匹配与掩码生成 TTS：OT-CFM、Sway Sampling 与 Dual-CFG（SSOT）</h2>
+<p><a id="sec-5-2"></a></p>
+<h2 id="sec-5-2-5">5.2 非自回归流匹配与掩码生成 TTS：OT-CFM、Sway Sampling 与 Dual-CFG（SSOT）</h2>
 <p>如果说自回归合成是“边说边听”，整句非自回归（NAR）合成则是“先定篇幅、再把随机白雾沿平滑路径整体雕成清晰声谱”。需要明确一点：固定输出总长度只约束了总帧数，并不自动杜绝局部音节重复或漏读；同时像 <code>LongCat-AudioDiT2-AR-2.5B</code> 这类块自回归变体在块内用流匹配并行渲染、块间仍依赖前文，能否流式取决于下一块所需的前瞻输入。</p>
-<h3 id="sec-5-2-1">5.2.1 物理与信息论直觉：直线流场、DiT 与“前密后疏”时间网格</h3>
+<p><a id="sec-5-2-1"></a></p>
+<h3 id="sec-5-2-1-2">5.2.1 物理与信息论直觉：直线流场、DiT 与“前密后疏”时间网格</h3>
 <p><strong>最优传输条件流匹配（OT-CFM，Lipman et al., <code>arXiv:2210.02747</code>）</strong> 为任意一对噪声样本 $\mathbf{x}_0$ 与目标梅尔谱 $\mathbf{x}_1$ 构造笔直的常速度插值路径。推理时终点未知，同一空间点可能被多条条件直线穿过，因此模型学到的边缘平均速度场在早期（$\tau \approx 0$，多条音素/说话人分支交叉的“十字路口”）仍然会弯曲，到了后期（$\tau \to 1$，模式已经选定）才趋于平直——这正是 <strong>Sway Sampling</strong> 将有限步数向早期加密的物理根源。</p>
 <blockquote>
 <p><strong>前置微引桥（DiT 与并行掩码预测）</strong>：本节主干广泛使用两种网络形态。<strong>扩散 Transformer（DiT）</strong>以双向 Transformer 替代卷积 U-Net 预测连续速度场，并通过<strong>自适应层归一化（AdaLN-Zero）</strong>将流时间 $\tau$ 与文本/音色条件注入每层残差门控（结构详推见<a href="08_music-sfx-av-generation.html#sec-8-1">第 8 章 §8.1</a>）。<strong>并行掩码生成（MaskGCT）</strong>则由双向 Transformer 在 $R$ 轮内按余弦比例逐步解蔽最高置信度的离散语音 token（连续时间吸收态离散扩散理论归口<a href="17_continuous-and-diffusion-audio-lm.html#sec-17-3">第 17 章 §17.3</a>）。</p>
 </blockquote>
 <figure id="fig-92" class="book-figure"><a class="figure-original" href="../figures/fig92_concept_otcfm_vs_diffusion.png" title="点击查看原尺寸图"><img loading="lazy" alt="图92 最优传输条件流匹配（OT-CFM）直线路径与弯曲扩散路径对比及 CFG 引导几何" src="../figures/fig92_concept_otcfm_vs_diffusion.png" /></a><figcaption>图92 最优传输条件流匹配（OT-CFM）直线路径与弯曲扩散路径对比及 CFG 引导几何</figcaption></figure>
 <p><strong>三问读懂<a class="fig-ref" href="#fig-92">图 92</a></strong>：① <strong>左栏传统扩散为何需要几十步？</strong> 高曲率弯道上大步 Euler 切线步进会严重偏离流形；② <strong>中栏 OT-CFM 省步的本质是什么？</strong> 条件路径 $\mathbf{x}_\tau = (1-\tau)\mathbf{x}_0 + \tau\mathbf{x}_1$ 速度恒定，大幅拉直了传输几何；③ <strong>右栏 CFG 的箭头指向哪里？</strong> 从无条件速度 $\mathbf{v}_u$ 出发，沿条件增量 $\mathbf{v}_c - \mathbf{v}_u$ 外推放大特征区分度。</p>
-<h3 id="sec-5-2-2">5.2.2 2026-12 非自回归与端侧轻量代表锚点</h3>
+<p><a id="sec-5-2-2"></a></p>
+<h3 id="sec-5-2-2-2">5.2.2 2026-12 非自回归与端侧轻量代表锚点</h3>
 <p>2023～2026 年非自回归与端侧 TTS 沿着“拉直流轨迹压缩步数”“摆脱显式音素对齐”与“低至 11.5 MB 体积的端侧轻量化部署”三条路线演进。下表精选 5 个标志性支柱（早期铺路模型 StyleTTS 2 / Voicebox / E2-TTS / SoundStorm / Supertonic / NeuTTS 等完整谱系与四层许可见 <a href="../site/ecosystem.html"><code>ecosystem.html</code></a>）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（代表模型（发布与许可） / 范式与核心机制）"><table>
 <thead>
@@ -564,7 +572,8 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-5-2-3">5.2.3 零跳步数学推导：OT-CFM、ODE 求解器、Sway Sampling 与 Dual-CFG</h3>
+<p><a id="sec-5-2-3"></a></p>
+<h3 id="sec-5-2-3-2">5.2.3 零跳步数学推导：OT-CFM、ODE 求解器、Sway Sampling 与 Dual-CFG</h3>
 <p>本章严守全书符号 <code>N2</code> 与 <code>N5</code>：连续流时间记为 $\tau \in [0, 1]$，无分类器引导强度记为 $w_{\mathrm{cfg}}$（$w_{\mathrm{cfg}}=0$ 纯无条件，$w_{\mathrm{cfg}}=1$ 标准条件，$w_{\mathrm{cfg}}>1$ 外推锐化）。先看 <strong><a class="fig-ref" href="#fig-147">图 147</a></strong> 建立“掩码条件 → Sway 网格 → CFG 引导”的三步协作全景：</p>
 <figure id="fig-147" class="book-figure"><a class="figure-original" href="../figures/fig147_concept_masked_otcfm_sway_cfg.png" title="点击查看原尺寸图"><img loading="lazy" alt="图147 现代流匹配 TTS 推理三步曲：掩码上下文条件、Sway 非均匀采样与 CFG 速度矢量引导" src="../figures/fig147_concept_masked_otcfm_sway_cfg.png" /></a><figcaption>图147 现代流匹配 TTS 推理三步曲：掩码上下文条件、Sway 非均匀采样与 CFG 速度矢量引导</figcaption></figure>
 <p><strong>三问读懂<a class="fig-ref" href="#fig-147">图 147</a></strong>：① <strong>左栏 ① 如何零微调保住音色？</strong> 左侧参考梅尔谱标为 $m=0$ 原样送入上下文，训练损失只在右侧 $m=1$ 目标噪声区回传梯度；② <strong>中栏 ② 底部时间刻度有何变化？</strong> <code>Sway (s=-1)</code> 把超过一半的采样节点压进早期 $\tau \lt  0.30$ 区间，优先稳住多峰分叉骨架；③ <strong>右栏 ③ 的红虚箭为何冲出安全区？</strong> 当 $w_{\mathrm{cfg}}$ 远大于 $3$ 时，沿 $\mathbf{v}_c - \mathbf{v}_u$ 的线性外推把共振峰推入右上粉红过冲失真区。</p>
@@ -879,7 +888,8 @@ $$</p>
 <blockquote>
 <p><strong>2026-12 选型小结</strong>：交互式实时播报优先考察低帧率流式 AR（如 <code>Qwen3-TTS-12Hz</code>）或 2 步蒸馏流匹配（如 <code>LongCat-AudioDiT2</code>）；超轻量端侧先按存储与商用许可在 <code>Gradium Phonon</code>、<code>Kokoro-82M</code>、<code>Kyutai Pocket TTS</code> 与 <code>KittenTTS 2</code> 间权衡。</p>
 </blockquote>
-<h3 id="sec-5-2-4">5.2.4 配套图示、CFG 统一增益试听与 2026-12 定量前沿锚点</h3>
+<p><a id="sec-5-2-4"></a></p>
+<h3 id="sec-5-2-4-2">5.2.4 配套图示、CFG 统一增益试听与 2026-12 定量前沿锚点</h3>
 <figure id="fig-31" class="book-figure"><a class="figure-original" href="../figures/fig31_ch06_otcfm_nfe_tradeoff.png" title="点击查看原尺寸图"><img loading="lazy" alt="图31 不同向量场与少步蒸馏的 ODE 步数–误差收敛曲线及去 CFG 蒸馏延迟压缩" src="../figures/fig31_ch06_otcfm_nfe_tradeoff.png" /></a><figcaption>图31 不同向量场与少步蒸馏的 ODE 步数–误差收敛曲线及去 CFG 蒸馏延迟压缩</figcaption></figure>
 <p><strong>三问读懂<a class="fig-ref" href="#fig-31">图 31</a></strong>：① <strong>左栏 <code>(a)</code> 两条直线斜率差在哪？</strong> 弯曲扩散配 Euler 为一阶斜率 $\mathcal{O}(1/N)$，换中点法陡降为二阶 $\mathcal{O}(1/N^2)$，而 OT-CFM 与少步蒸馏用 1～2 步即压到 $10^{-2}$ 量级；② <strong>右栏 <code>(b)</code> 哪条红线划分实时与离线？</strong> <code>100 ms</code> 实时首包红线将 32 步弯曲扩散（<code>434 ms</code>）与 16 步 OT-CFM（<code>226 ms</code>）挡在门外；③ <strong>底端两柱如何压进 <code>31 ms</code> 以内？</strong> 靠去 CFG 蒸馏省去双前向，再叠加 1～2 步流蒸馏。</p>
 <figure id="fig-32" class="book-figure"><a class="figure-original" href="../figures/fig32_ch06_cfg_formant_overshoot.png" title="点击查看原尺寸图"><img loading="lazy" alt="图32 CFG 引导强度从 1 到 8 的共振峰对数谱包络放大、高频纹波与失真–对齐权衡曲线" src="../figures/fig32_ch06_cfg_formant_overshoot.png" /></a><figcaption>图32 CFG 引导强度从 1 到 8 的共振峰对数谱包络放大、高频纹波与失真–对齐权衡曲线</figcaption></figure>
@@ -977,16 +987,19 @@ $$</p>
 <p><strong>本节失效边界</strong>：非自回归 OT-CFM 与 MaskGCT 虽消除自回归复读循环，但依赖预先估计整句总帧数，时长预估失真会引起硬性抢读或拖腔；双前向 CFG 令计算量翻倍，且超过 $w_{\mathrm{cfg}} > 3.5$ 或误设 Sway 系数会直接触发高频金属削波。</p>
 </blockquote>
 <hr />
-<h2 id="sec-5-3">5.3 前 TTS 文本卫生层：口语改写、多音字 G2P 与禁用 token 屏蔽</h2>
+<p><a id="sec-5-3"></a></p>
+<h2 id="sec-5-3-3">5.3 前 TTS 文本卫生层：口语改写、多音字 G2P 与禁用 token 屏蔽</h2>
 <p>把声学模型的朗读字错率压进 <code>1%</code> 后，生产环境一半以上的尴尬事故仍发生在 LLM 与 TTS 之间的文本接口：模型把 <code>**重点**</code> 念成“星号星号重点”，把 Markdown 表格竖线和裸 URL 逐字拼读半分钟，或者把“银行行业”错读成 <em>xíng yè</em>。根源在于 LLM 习惯输出<strong>二维视觉排版语法</strong>，而语音是<strong>一维不可回看的线性时间流</strong>；陌生排版字符撞进声学模型，还会诱发 §5.1 的熵峰跳词。</p>
-<h3 id="sec-5-3-1">5.3.1 三层纵深防御：原生口语对齐、解码硬屏蔽与两阶段文本规整</h3>
+<p><a id="sec-5-3-1"></a></p>
+<h3 id="sec-5-3-1-2">5.3.1 三层纵深防御：原生口语对齐、解码硬屏蔽与两阶段文本规整</h3>
 <p>现代工业 Voice Agent 在进入声学合成前布设三道防线：</p>
 <ul>
 <li><strong>上游原生口语对齐</strong>：<code>Ready to Speak</code>（Thonet et al., EMNLP 2026，<code>arXiv:2609.01246</code>）构建 CORA 点单与 Recipe 菜谱口语偏好集，借助特征感知采样与微调直接让 LLM 生成天然适合朗读的句式，减少后处理硬切带来的语义断层。</li>
 <li><strong>中游解码期硬门禁（<code>forbidden_tokens</code>）</strong>：在 MiniCPM-o 4.5（<code>2604.27393</code>）或 vLLM 推理栈中，每步 Softmax 前将 <code>*</code>、<code>#</code>、<code>`</code>、<code>|</code> 等排版符号的 logits 强制置 $-\infty$，在数学上实现零泄漏保证。</li>
 <li><strong>下游非标准词规整（TN）与流式切句</strong>：确定性 WFST（如 <code>WeTextProcessing</code>，对照 ASR 侧免后处理 CPPF <code>2309.07413</code>）以微秒级延迟展开日期、货币、百分比与版本号；复杂语境歧义（如 <code>1/2</code> 读分数还是日期）则交由少样本神经规整器 <code>PolyNorm</code>（<code>2511.03080</code>，延续 GPT-TN <code>2309.13426</code>）处理。流式切句常在前 8～15 个汉字即刷出首块以保低 TTFA，但提前切句会截断句末问号与右侧搭配词，削弱疑问升调与多音字消歧。</li>
 </ul>
-<h3 id="sec-5-3-2">5.3.2 核心数学推导：禁用屏蔽精确重归一化与 <code>g2pW</code> 候选掩码</h3>
+<p><a id="sec-5-3-2"></a></p>
+<h3 id="sec-5-3-2-2">5.3.2 核心数学推导：禁用屏蔽精确重归一化与 <code>g2pW</code> 候选掩码</h3>
 <h4 id="h4-核心式-11-解码期-forbidden-tokens-屏蔽与重归一化恒">核心式 11：解码期 <code>forbidden_tokens</code> 屏蔽与重归一化恒等式（<code>E05-11</code>）</h4>
 <p>记语言模型当前步原始分布为 $P_{\mathrm{raw}}(k) = \exp(z_k / T_{\mathrm{temp}}) / Z_{\mathrm{raw}}$，其中配分函数 $Z_{\mathrm{raw}} = \sum_{j=1}^{V} \exp(z_j / T_{\mathrm{temp}})$ 为全词表归一化常数，$T_{\mathrm{temp}} > 0$ 为采样温度；禁用排版集合为 $\mathcal{F}$，其原本占据的总概率质量为 $P_{\mathcal{F}} = \sum_{j \in \mathcal{F}} P_{\mathrm{raw}}(j) \lt  1$。将所有 $j \in \mathcal{F}$ 的 logit 置为 $-\infty$ 后，其余合法口语 token 的概率按严格比例重归一：</p>
 <p id="eq-5-17" class="equation-anchor">$$
@@ -1084,9 +1097,11 @@ $$</p>
 <figure id="fig-108" class="book-figure"><a class="figure-original" href="../figures/fig108_concept_pre_tts_text_hygiene.png" title="点击查看原尺寸图"><img loading="lazy" alt="图108 前 TTS 文本卫生四级管线：口语对齐、forbidden_tokens 屏蔽、NSW 规整与多音字修补" src="../figures/fig108_concept_pre_tts_text_hygiene.png" /></a><figcaption>图108 前 TTS 文本卫生四级管线：口语对齐、forbidden_tokens 屏蔽、NSW 规整与多音字修补</figcaption></figure>
 <p><strong>三问读懂<a class="fig-ref" href="#fig-108">图 108</a></strong>：① <strong>最左红框的典型线上事故有哪些？</strong> 读出星号、拼读裸 URL、按字符拆分 <code>$1.5k</code> 与错读“银行行长”；② <strong>中间四级管线按什么顺序工作？</strong> 先经 <code>forbidden_tokens</code> 拦截排版符，再做非标准词展开与多音字消歧，最后按 8～15 字流式分句送入声学模块；③ <strong>底栏揭示了怎样的跨章对称？</strong> 第 4 章 <code>ASR Post-ITN</code>（口语转书面）与本节 <code>Pre-TTS</code>（书面转口语）互为逆管线，须成对验收。</p>
 <hr />
-<h2 id="sec-5-4">5.4 副语言情感解耦、多人播客合成与声音编辑</h2>
+<p><a id="sec-5-4"></a></p>
+<h2 id="sec-5-4-3">5.4 副语言情感解耦、多人播客合成与声音编辑</h2>
 <p>做到“念准、像本人、不念乱码”之后，高阶发声能力取决于三项拓展：把“说什么、谁在说、怎么说”拆开控制的<strong>属性解耦</strong>，还原人类重叠附和与韵律呼应的<strong>多人播客合成</strong>，以及无需重录整句的<strong>零样本换声与局部编辑</strong>。</p>
-<h3 id="sec-5-4-1">5.4.1 属性因子分解与副语言情感听辨</h3>
+<p><a id="sec-5-4-1"></a></p>
+<h3 id="sec-5-4-1-2">5.4.1 属性因子分解与副语言情感听辨</h3>
 <p>普通零样本克隆把音色、情绪和语速混在一段参考音里，换用惊喜参考音时往往连陌生嗓音一并串进来。<strong>NaturalSpeech 3</strong>（<code>arXiv:2403.03100</code>）的 <strong>FACodec</strong> 借音素/$f_0$/说话人瓶颈与梯度反转层把内容、韵律、音色挤进近似正交的独立抽屉；<strong>Vevo / Vevo2</strong>（<code>2502.07243</code>、<code>2508.16332</code>，Emilia NC 权重）则以自监督码本瓶颈免标注解耦风格与音色。实验 <code>E05-14</code> 验证，经正交因子分解后跨属性线性可预测解释方差 $R^2$ 由强耦合基线的 <code>75.90%</code> 骤降至 <strong><code>3.81%</code></strong>（泄漏削减 <code>94.98%</code>）。</p>
 <blockquote>
 <p><strong>试听指南（Group A：副语言情感对比，合成机理示意，严格共享导出增益 <code>0.8712</code>）</strong>：播放前请调低音量。三段 <code>16 kHz</code> WAV 保持完全相同的 <code>/a/ → /i/ → /e/ → /o/</code> 内容骨架，仅改变基频 $f_0$、语速与低通气声，以直观听辨解耦韵律抽屉对唤醒度的直接调控：</p>
@@ -1125,7 +1140,8 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-5-4-2">5.4.2 多人播客对话与零样本局部语音编辑</h3>
+<p><a id="sec-5-4-2"></a></p>
+<h3 id="sec-5-4-2-2">5.4.2 多人播客对话与零样本局部语音编辑</h3>
 <p>单句 TTS 之间硬插 <code>500 ms</code> 静音拼成的双人播客一听就僵硬。真实对话同时具备<strong>非对称话轮转换偏移（FTO）</strong>（自然换轮约 <code>+150～250 ms</code>，附和与抢话呈负 FTO 重叠）、笑声叹气等副语言标签，以及<strong>跨轮基频协同</strong>（接话方基频向对方适度靠拢）。<strong>Sesame CSM</strong>、<strong>Dia / Dia2</strong>、<strong>FireRedTTS-2</strong>、<strong>MOSS-TTS（TTSD）</strong> 与第 17 章详述的 <strong>VibeVoice / VoxCPM2</strong> 均将多轮文本与历史音频并入统一上下文，在单次推理内自然调度双轨重叠与情感延续。</p>
 <figure id="fig-109" class="book-figure"><a class="figure-original" href="../figures/fig109_concept_podcast_dialogue_prosody.png" title="点击查看原尺寸图"><img loading="lazy" alt="图109 多人对话与播客合成的 A/B 双平行声轨负 FTO 重叠调度与跨轮基频协同对照" src="../figures/fig109_concept_podcast_dialogue_prosody.png" /></a><figcaption>图109 多人对话与播客合成的 A/B 双平行声轨负 FTO 重叠调度与跨轮基频协同对照</figcaption></figure>
 <p><strong>三问读懂<a class="fig-ref" href="#fig-109">图 109</a></strong>：① <strong>中栏 <code>(a)</code> 为何听起来像机械拼盘？</strong> 两轨之间永远零重叠且基频在 <code>135 Hz</code> 与 <code>215 Hz</code> 间生硬阶跃；② <strong>底栏 <code>(b)</code> 的三段彩色重叠带对应什么？</strong> 分别是 <code>-700 ms</code> 附和插话、<code>-260 ms</code> 笑声抢话与吸气接话重叠，整段重叠占 <code>11.63%</code>（<code>E05-15</code>）；③ <strong>底部协同曲线如何在亲切与辨识间平衡？</strong> 协同系数 $\alpha_{\mathrm{ent}} = 0.25$ 让双方基频柔和靠拢至 <code>150 Hz</code> 与 <code>195 Hz</code>，同时留足 <code>45 Hz</code> 音色区隔。</p>
@@ -1148,6 +1164,7 @@ $$</p>
 $$</p>
 <p>其中单帧哨兵符号 $\langle\mathrm{MASK}\rangle$（代码默认 <code>-1</code>）标定挖空位与续写起点，$\langle\mathrm{END}\rangle$（代码默认 <code>-2</code>）标定替换段终止；生成后剥离哨兵即可将 $\mathbf{E}_{\mathrm{new}}$ 无损插回，重建总长为 $T - (b-a) + T_{\mathrm{new}}$。</p>
 </details>
+<p><a id="sec-5-4-4"></a></p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>进阶选读（§5.4.4）：计算机辅助发音评测（CAPT）、无切分 GOP-SF 与歌唱质量评价（式 5-22 ～ 5-24）</summary>
 <p>发音评测在算法底层属于识别对齐诊断，与本章共同构成“人类纠音”与“TTS 多音字闭环质检”的同一把标尺。经典强制对齐<strong>发音优度（GOP）</strong>依赖左闭右开先验切分帧窗 $[t_1, t_2)$（$0 \le t_1 \lt  t_2 \le T$），在非空白音素词表 $\mathcal{V}$ 上计算目标音素 $p \in \mathcal{V}$ 相对帧内最优竞争音素 $q \in \mathcal{V}$ 的平均自然对数后验差（$\mathbf{x}_t$ 为第 $t$ 帧声学特征向量，得分单位 <code>nats</code>）：</p>
@@ -1171,8 +1188,10 @@ $$</p>
 <p><strong>本节失效边界</strong>：属性解耦若缺对抗或互信息约束，跨性别或极端情绪迁移仍会串音色；多人播客超过 10～15 分钟易发角色漂移，需要长上下文或持续状态锚定；<code>GOP-SF</code> 逐槽替换重算 CTC 前向的复杂度随词表大小 $|\mathcal{V}|$ 线性增长，线上需配 Top-$K$ 竞争剪枝。</p>
 </blockquote>
 <hr />
-<h2 id="sec-5-5">5.5 失效模式总览、奖励接口（零 RL 推导）与练习（E05-01 ～ E05-18）</h2>
-<h3 id="sec-5-5-1">5.5.1 向上游 RL 暴露的四维奖励接口与流匹配后训练衔接</h3>
+<p><a id="sec-5-5"></a></p>
+<h2 id="sec-5-5-4">5.5 失效模式总览、奖励接口（零 RL 推导）与练习（E05-01 ～ E05-18）</h2>
+<p><a id="sec-5-5-1"></a></p>
+<h3 id="sec-5-5-1-2">5.5.1 向上游 RL 暴露的四维奖励接口与流匹配后训练衔接</h3>
 <p>监督训练只能逼近局部平均，现代旗舰（CosyVoice 3、IndexTTS 2.5、LongCat-AudioDiT2）普遍在预训练后接入奖励对齐。本章不展开强化学习策略梯度或 SDE 推导（全部算法推导归口<a href="13_audio-reinforcement-learning.html#sec-13-2">第 13 章 §13.2</a>），仅界定 TTS 侧向上游暴露的四维归一化奖励接口 $R_{\mathrm{TTS}} = \sum_{j=1}^{4} w_j r_j$ 及其单指标刷分（reward hacking）风险：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 19（TTS 典型失效模式 / 暴露给第 13 章的归一化奖励信号）"><table>
 <thead>
@@ -1206,7 +1225,8 @@ $$</p>
 </tbody>
 </table></div>
 <p>2026 年面向连续流匹配 TTS 的音频原生后训练沿两条互补路径消费上述奖励接口：<strong><code>FlowTTS-GRPO</code></strong> 沿第 13 章 §13.2.4 将确定性流匹配 ODE 转为等价随机采样轨迹以计算组相对优势；<strong><code>DiffusionNFT</code></strong>（亦被 <code>LongCat-AudioDiT2</code> 与 DMDR 少步蒸馏联动采用）则直接在前向流匹配速度目标上做正负奖励加权微调，避免反向 SDE 噪声调度损伤高频音质。无论采用哪条路线，都必须同步上报四项奖励的<strong>最小值短板监控</strong>：<code>E05-18</code> 复现显示，在重 WER 权重 <code>(0.90, 0.04, 0.03, 0.03)</code> 下，音色崩塌至 <code>0.35</code> 且语速拖慢 <code>1.65×</code> 的机械样本能骗到 <strong><code>0.9505</code></strong> 虚高总分（与短板裂口高达 <code>0.6005</code>），退化为纯 WER <code>(1, 0, 0, 0)</code> 时甚至直接反超健康语音。</p>
-<h3 id="sec-5-5-2">5.5.2 全章五组核心机制可证伪失效边界总表</h3>
+<p><a id="sec-5-5-2"></a></p>
+<h3 id="sec-5-5-2-2">5.5.2 全章五组核心机制可证伪失效边界总表</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 20（机制模块 / 适用前提）"><table>
 <thead>
 <tr>
@@ -1253,7 +1273,8 @@ $$</p>
 <blockquote>
 <p><strong>Omni-Mini 零 GPU 贯通站 4 / 9（Day 6 · 单流发声闭环）</strong>：承接<a href="04_asr-translation-speaker.html#omni-mini-3">第 4 章 · 站 3</a>，先在 <a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 / Sim-05</a> 观察 OT-CFM 与 CFG 过冲，再运行 <code>python3 -m codes.chapters.ch06.chapter06_experiments --exercise E05-07</code> 与 <code>--mode student --check-student</code> 补全 <code>codes/chapters/ch06/student/stubs.py</code>；完成后前往<a href="06_multistream-omni-architectures.html#omni-mini-5">第 6 章 · 站 5</a>。</p>
 </blockquote>
-<h3 id="sec-5-5-3">5.5.3 核心练习（5 题留正文，13 题拓展折叠）</h3>
+<p><a id="sec-5-5-3"></a></p>
+<h3 id="sec-5-5-3-2">5.5.3 核心练习（5 题留正文，13 题拓展折叠）</h3>
 <p>在仓库根目录运行以下命令，可在 <code>0.3 s</code> 内复现全部 18 题确定性数值并校验 6 段统一增益 WAV：</p>
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch06.chapter06_experiments
 .venv/bin/python -m codes.chapters.ch06.examples.generate_ch06_audio --check
@@ -1445,7 +1466,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="04_asr-translation-speaker.html">← 第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a><a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c473f40bcf34</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d4c6a3290a37</code></div>
     </footer>
   </main>
   </div>

@@ -34,6 +34,10 @@ from codes.chapters.ch00.io_contracts import (  # noqa: E402
     validate_asset_directory,
     validate_parent_chain,
 )
+from codes.chapters.ch00.real_audio_loader import (  # noqa: E402
+    load_real_audio,
+    merge_generator_inputs,
+)
 
 SEED = 2026
 DEFAULT_AUDIO_DIR = ROOT / "codes" / "chapters" / "ch00" / "audio"
@@ -42,7 +46,9 @@ INPUTS = [
     "codes/chapters/ch00/examples/generate_ch00_audio.py",
     "codes/chapters/ch00/core/math_foundations.py",
     "codes/chapters/ch00/io_contracts.py",
+    "codes/chapters/ch00/real_audio_loader.py",
 ]
+REAL_AUDIO_SOURCES = ("zh_female_clean.wav",)
 
 EXPECTED_WAVS = (
     "ch00_alias_clean_16k.wav",
@@ -117,35 +123,17 @@ def _synthesize_chirp_16k(duration_s: float = 2.0, fs: int = 16000) -> np.ndarra
 
 
 def _synthesize_vowel_phrase_16k(duration_s: float = 2.0, fs: int = 16000) -> np.ndarray:
-    """Deterministic speech-like harmonic vowel sequence with pitch contour for PCM SQNR demo."""
+    """Load real Mandarin female speech master (zh_female_clean.wav) for PCM SQNR demo."""
     n = int(round(duration_s * fs))
-    t = np.arange(n, dtype=np.float64) / fs
-    vowels = [(730.0, 1090.0, 2440.0), (270.0, 2290.0, 3010.0), (300.0, 870.0, 2240.0)]
-    f0 = 150.0 + 25.0 * np.sin(2.0 * np.pi * 1.0 * t)
-    phase = 2.0 * np.pi * np.cumsum(f0) / fs
-    seg = np.clip(t / (duration_s / len(vowels)), 0.0, len(vowels) - 1e-6)
-    i0 = np.floor(seg).astype(int)
-    i1 = np.minimum(i0 + 1, len(vowels) - 1)
-    alpha = 0.5 * (1.0 - np.cos(np.pi * (seg - i0)))
-    f1 = np.array([vowels[i][0] for i in i0]) * (1.0 - alpha) + np.array([vowels[i][0] for i in i1]) * alpha
-    f2 = np.array([vowels[i][1] for i in i0]) * (1.0 - alpha) + np.array([vowels[i][1] for i in i1]) * alpha
-    f3 = np.array([vowels[i][2] for i in i0]) * (1.0 - alpha) + np.array([vowels[i][2] for i in i1]) * alpha
-
-    sig = np.zeros(n, dtype=np.float64)
-    for h in range(1, 22):
-        hf = h * f0
-        amp = (
-            1.0 / np.sqrt(1.0 + ((hf - f1) / 45.0) ** 2)
-            + 0.7 / np.sqrt(1.0 + ((hf - f2) / 60.0) ** 2)
-            + 0.4 / np.sqrt(1.0 + ((hf - f3) / 80.0) ** 2)
-        ) / math.sqrt(h)
-        sig += amp * np.sin(h * phase)
-
-    # Gentle dynamic contour so listener hears quantization noise in both loud and soft passages
-    contour = (0.35 + 0.65 * (np.sin(np.pi * t / duration_s) ** 2)) * _fade_envelope(n, fs, fade_s=0.02)
-    sig = sig * contour
-    sig /= float(np.max(np.abs(sig)))
-    return sig
+    return load_real_audio(
+        "zh_female_clean.wav",
+        target_sr=fs,
+        target_samples=n,
+        offset_s=0.10,
+        do_remove_dc=True,
+        peak_normalize=1.0,
+        fade_ms=20.0,
+    )
 
 
 def _reconstruct_decimated_sinc(decimated: np.ndarray, factor: int, fs_out: int) -> np.ndarray:
@@ -215,26 +203,26 @@ def prepare_exports() -> tuple[dict[str, tuple[bytes, dict]], dict[str, dict]]:
         "quant_bits": 16,
         "theoretical_fullscale_sine_sqnr_db": round(pcm_sqnr_db(16), 2),
         "measured_sqnr_db": round(sqnr_16_meas, 2),
-        "description": "Speech-like formant phrase quantized to 16-bit uniform PCM.",
+        "description": "Real Mandarin female speech (zh_female_clean.wav) quantized to 16-bit uniform PCM.",
     })
     info_pcm4.update({
         "group": "pcm_bitdepth_sqnr",
         "quant_bits": 4,
         "theoretical_fullscale_sine_sqnr_db": round(pcm_sqnr_db(4), 2),
         "measured_sqnr_db": round(sqnr_4_meas, 2),
-        "description": "Same phrase quantized to 4-bit (16-level) uniform PCM and stored in 16-bit WAV at identical export gain.",
+        "description": "Same real Mandarin female speech quantized to 4-bit (16-level) uniform PCM and stored in 16-bit WAV at identical export gain.",
     })
 
     groups = {
         "aliasing_nyquist": {
             "export_gain": alias_gain,
             "normalization": "shared_group_gain_no_per_file_peak_norm",
-            "signal": "2.0 s linear chirp 400 Hz -> 3600 Hz with 20 ms squared-sine fade",
+            "signal": "2.0 s linear chirp 400 Hz -> 3600 Hz with 20 ms squared-sine fade (physical aliasing reference)",
         },
         "pcm_bitdepth_sqnr": {
             "export_gain": pcm_gain,
             "normalization": "shared_group_gain_no_per_file_peak_norm",
-            "signal": "2.0 s 3-vowel harmonic formant phrase at 16 kHz with dynamic contour",
+            "signal": "2.0 s real Mandarin female speech (zh_female_clean.wav) at 16 kHz with 20 ms edge fade",
             "crest_factor_db": round(20.0 * math.log10(1.0 / math.sqrt(sig_pow)), 2),
         },
     }
@@ -257,23 +245,24 @@ def build_manifest(files: dict[str, tuple[bytes, dict]], groups: dict[str, dict]
             "sha256": hashlib.sha256(blob).hexdigest(),
             **info,
         })
+    base_digests = {
+        rel: hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+        for rel in INPUTS
+    }
     return {
         "schema_version": 1,
         "chapter": "ch00",
         "seed": SEED,
-        "origin": "original deterministic mathematical synthesis (pure NumPy)",
+        "origin": "real Mandarin speech master (zh_female_clean.wav) for PCM SQNR + pure NumPy chirp for Nyquist aliasing",
         "environment": {
             "backend": "pure_numpy",
             "float_dtype": "float64",
             "pcm_format": "int16_le",
         },
-        "rights": "Original mathematical synthesis under repository MIT license; no third-party recordings.",
+        "rights": "Chirp under repository MIT license; real Mandarin speech master from LibriVox (Public Domain Mark 1.0).",
         "pcm": "signed little-endian 16-bit, round-to-nearest-even; no dither; shared per-group export gain",
-        "listening": "Start at low device volume. No automatic playback. Controlled pedagogical synthesis only.",
-        "generator_inputs": {
-            rel: hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
-            for rel in INPUTS
-        },
+        "listening": "Start at low device volume. No automatic playback. Real speech & controlled aliasing demos.",
+        "generator_inputs": merge_generator_inputs(base_digests, REAL_AUDIO_SOURCES),
         "groups": groups,
         "files": records,
     }
@@ -583,18 +572,19 @@ def generate_custom_ch00(
         "custom_sr": custom_sr,
         "custom_bits": custom_bits,
     }
+    base_digests = {
+        rel: hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+        for rel in INPUTS
+    }
     manifest = {
         "schema_version": "1.0",
         "chapter": "ch00",
         "mode": "custom_parameterized",
         "seed": SEED,
         "sample_rate": 16000,
-        "license": "MIT (original deterministic mathematical synthesis; zero third-party recordings)",
+        "license": "MIT code + Public Domain Mark 1.0 real Mandarin speech master (zh_female_clean.wav)",
         "generator": "codes/chapters/ch00/examples/generate_ch00_audio.py",
-        "generator_inputs": {
-            rel: hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
-            for rel in INPUTS
-        },
+        "generator_inputs": merge_generator_inputs(base_digests, REAL_AUDIO_SOURCES),
         "custom_parameters": custom_params,
         "shared_group_gains": shared_gains,
         "files": files_written,
@@ -632,10 +622,10 @@ def format_listening_guide(lang: str = "zh") -> str:
                 "  2. Listen for the pitch rising continuously across 0.00-2.00 s in the clean 16 kHz sweep, whereas in ch00_alias_folded_4k.wav it bounces off the 2000 Hz Nyquist wall at 1.00 s and glides downward back to 400 Hz.",
                 "  3. Any energy above fs/2 folds irreversibly into lower frequencies unless low-pass filtered before downsampling, setting the physical front-end boundary for every speech/audio encoder.",
                 "",
-                "[Group 2: 16-bit vs. 4-bit Uniform PCM Quantization Noise]",
+                "[Group 2: 16-bit vs. 4-bit Uniform PCM Quantization Noise (Real Mandarin Speech)]",
                 "  Files: ch00_pcm_16bit.wav -> ch00_pcm_4bit_quant.wav",
-                "  1. Play ch00_pcm_16bit.wav then ch00_pcm_4bit_quant.wav at identical volume, focusing especially on the quiet phrase onset (0.00-0.45 s) and quiet fade-out (1.55-2.00 s).",
-                "  2. Hear the smooth clean vowels of 16-bit PCM turn gritty with harsh granular buzz and crackling hiss during soft passages under 4-bit (16-level) uniform quantization.",
+                "  1. Play ch00_pcm_16bit.wav then ch00_pcm_4bit_quant.wav at identical volume, focusing especially on the softer syllable transitions and pauses of the real Mandarin female speaker.",
+                "  2. Hear the clean natural speech of 16-bit PCM turn gritty with harsh granular buzz and crackling hiss during quieter syllables under 4-bit (16-level) uniform quantization.",
                 "  3. Raw uniform PCM loses ~6 dB SQNR per dropped bit (~72 dB gap here), motivating Chapter 3's learned neural codecs (RVQ/FSQ) that achieve high fidelity at <1 kbps instead of raw 64 kbps 4-bit PCM.",
             ]
         )
@@ -649,10 +639,10 @@ def format_listening_guide(lang: str = "zh") -> str:
             "  2. 干净的 16 kHz 扫频在 0.00-2.00 s 内音高持续上升；而 ch00_alias_folded_4k.wav 在 1.00 s 撞上 2000 Hz 奈奎斯特墙后折返下降回 400 Hz。",
             "  3. 降采样前若不先做抗混叠低通滤波，超过 fs/2 的能量将不可逆地折入低频，这是所有语音与音频编码器的物理前端边界。",
             "",
-            "【第 2 组：16-bit vs. 4-bit 均匀 PCM 量化噪声】",
+            "【第 2 组：16-bit vs. 4-bit 均匀 PCM 量化噪声（真实中文女声）】",
             "  文件：ch00_pcm_16bit.wav -> ch00_pcm_4bit_quant.wav",
-            "  1. 固定相同音量先后播放 ch00_pcm_16bit.wav 与 ch00_pcm_4bit_quant.wav，重点聆听轻声起音（0.00-0.45 s）与轻声尾音（1.55-2.00 s）。",
-            "  2. 16-bit PCM 的元音平滑干净；4-bit（16 级）均匀量化在轻声段会出现刺耳的颗粒嗡鸣与沙沙底噪。",
+            "  1. 固定相同音量先后播放 ch00_pcm_16bit.wav 与 ch00_pcm_4bit_quant.wav，重点聆听真实中文女声（zh_female_clean.wav）中的轻声字尾与停顿过渡。",
+            "  2. 16-bit PCM 的真实人声清晰干净；4-bit（16 级）均匀量化在轻声段会出现刺耳的颗粒嗡鸣与沙沙底噪。",
             "  3. 原始均匀 PCM 每减少 1 bit 损失约 6 dB SQNR（此处相差约 72 dB），这直接催生了第 3 章的神经音频编解码器（RVQ/FSQ），以 <1 kbps 替代原始 64 kbps 的 4-bit PCM。",
         ]
     )

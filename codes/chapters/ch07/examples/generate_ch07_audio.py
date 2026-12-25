@@ -2,13 +2,14 @@
 
 Generates 6 controlled listening WAV files in ``codes/chapters/ch07/audio/`` plus
 ``MANIFEST.json`` using ONE shared explicit export gain across the entire group
-(no per-file peak normalization):
-  1. ch07_ser_excited_fast.wav      - High-arousal prosody (high f0/range, fast rate, bright centroid)
-  2. ch07_ser_calm_slow.wav         - Low-arousal prosody (low steady f0, slow rate, warm centroid)
-  3. ch07_ser_hesitant_pause.wav    - Hesitant prosody (rising inflection, long silence pauses)
-  4. ch07_scene_alarm_plus_voice.wav - Polyphonic scene: speech formants + pulsed high-freq alarm
-  5. ch07_scene_rain_plus_chime.wav  - Polyphonic scene: filtered rain ambience + resonant chimes
-  6. ch07_temporal_order_ab_vs_ba.wav - Temporal-order probe: A->B (0-1.2s) vs. B->A (1.2-2.4s)
+(no per-file peak normalization), built from real 16 kHz recorded speech,
+environmental sound, and musical source masters:
+  1. ch07_ser_excited_fast.wav      - High-arousal expressive real English speech
+  2. ch07_ser_calm_slow.wav         - Low-arousal calm/slow real English speech
+  3. ch07_ser_hesitant_pause.wav    - Conversational real English speech with natural hesitation pauses
+  4. ch07_scene_alarm_plus_voice.wav - Polyphonic scene: real siren/alarm + real male speech
+  5. ch07_scene_rain_plus_chime.wav  - Polyphonic scene: real rain ambience + real Bach grand piano
+  6. ch07_temporal_order_ab_vs_ba.wav - Temporal-order probe: real Voice A->B (0-1.2s) vs. B->A (1.2-2.4s)
 
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch07.examples.generate_ch07_audio
@@ -39,6 +40,7 @@ from codes.chapters.ch00.io_contracts import (
 
 INPUTS = generator_inputs(__file__)
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
+REAL_VOICE_DIR = Path(__file__).resolve().parents[4] / "assets" / "audio" / "real_voice" / "downloaded"
 SAMPLE_RATE = 16000
 DURATION_S = 2.4
 N_SAMPLES = int(round(SAMPLE_RATE * DURATION_S))  # 38400 samples = 2.4000 s
@@ -46,13 +48,23 @@ SEED = 2026
 SHARED_EXPORT_GAIN = 0.55
 
 WAV_SPECS: list[tuple[str, str]] = [
-    ("ch07_ser_excited_fast.wav", "高唤醒激动副语言（高基频、宽音域、快语速、高谱质心）"),
-    ("ch07_ser_calm_slow.wav", "低唤醒平静副语言（低稳基频、慢语速、柔和低中频谱质心）"),
-    ("ch07_ser_hesitant_pause.wav", "犹豫停顿副语言（高频停顿占比、微抖动与句尾微升调）"),
-    ("ch07_scene_alarm_plus_voice.wav", "复调声学场景一：人声元音流叠加高频脉冲警报声"),
-    ("ch07_scene_rain_plus_chime.wav", "复调声学场景二：宽带雨声背景叠加谐波衰减风铃声"),
-    ("ch07_temporal_order_ab_vs_ba.wav", "时序盲诊断对：前半段警报后风铃（A->B）对比后半段风铃后警报（B->A）"),
+    ("ch07_ser_excited_fast.wav", "真实高唤醒激动英语人声（快语速、宽音域、强表现力副语言）"),
+    ("ch07_ser_calm_slow.wav", "真实低唤醒平静英语人声（慢语速、低稳基频、柔和副语言）"),
+    ("ch07_ser_hesitant_pause.wav", "真实对话停顿犹豫英语人声（明显句间停顿与语调起伏）"),
+    ("ch07_scene_alarm_plus_voice.wav", "真实复调声学场景一：真实警笛声叠加真实男声语音"),
+    ("ch07_scene_rain_plus_chime.wav", "真实复调声学场景二：真实自然雨声背景叠加真实巴赫钢琴乐声"),
+    ("ch07_temporal_order_ab_vs_ba.wav", "真实人声时序盲诊断对：前半段男声后女声（A->B）对比后半段女声后男声（B->A）"),
 ]
+
+
+def _load_real_wav(name: str) -> np.ndarray:
+    """Load a mono 16 kHz 16-bit PCM WAV from assets/audio/real_voice/downloaded/."""
+    path = REAL_VOICE_DIR / name
+    with wave.open(str(path), "rb") as wf:
+        if wf.getnchannels() != 1 or wf.getsampwidth() != 2 or wf.getframerate() != SAMPLE_RATE:
+            raise ValueError(f"Unexpected real WAV format for {name}")
+        raw = wf.readframes(wf.getnframes())
+    return np.frombuffer(raw, dtype="<i2").astype(np.float64) / 32768.0
 
 
 def _fade_edges(sig: np.ndarray, fade_samples: int = 320) -> np.ndarray:
@@ -65,155 +77,88 @@ def _fade_edges(sig: np.ndarray, fade_samples: int = 320) -> np.ndarray:
     return out
 
 
-def _synth_formant_voice(
-    t: np.ndarray,
-    f0: np.ndarray,
+def _extract_segment(
+    src: np.ndarray,
+    start_s: float,
+    n_samples: int,
     *,
-    formant_scale: float = 1.0,
-    harmonic_decay: float = 0.72,
-    n_harmonics: int = 24,
+    target_rms: float,
+    max_peak: float,
+    fade_samples: int = 320,
 ) -> np.ndarray:
-    """Synthesize smooth 4-vowel formant-filtered harmonic voice over arbitrary f0(t)."""
-    sample_rate = round(1.0 / (t[1] - t[0]))
-    phase = 2.0 * np.pi * np.cumsum(f0) / sample_rate
-    vowels = np.array(
-        [
-            [[720.0, 85.0], [1150.0, 110.0], [2450.0, 170.0]],
-            [[310.0, 70.0], [2200.0, 120.0], [2950.0, 185.0]],
-            [[520.0, 75.0], [1820.0, 110.0], [2500.0, 175.0]],
-            [[680.0, 85.0], [1180.0, 110.0], [2420.0, 165.0]],
-        ],
-        dtype=np.float64,
-    )
-    u = np.clip(t / max(float(t[-1]), 1e-6) * (len(vowels) - 1), 0.0, len(vowels) - 1.000001)
-    seg = u.astype(int)
-    frac = u - seg
-    fc_all = ((1.0 - frac[:, None]) * vowels[seg, :, 0] + frac[:, None] * vowels[seg + 1, :, 0]) * formant_scale
-    bw_all = (1.0 - frac[:, None]) * vowels[seg, :, 1] + frac[:, None] * vowels[seg + 1, :, 1]
-    sig = np.zeros_like(t, dtype=np.float64)
-    for h in range(1, n_harmonics + 1):
-        freq_h = h * f0[:, None]
-        env = np.sum(1.0 / (1.0 + ((freq_h - fc_all) / bw_all) ** 2), axis=1)
-        sig += (env / (h ** harmonic_decay)) * np.sin(h * phase)
-    sig /= np.max(np.abs(sig)) + 1e-12
-    return sig
-
-
-def _syllable_envelope(t: np.ndarray, centers_s: list[float], widths_s: list[float]) -> np.ndarray:
-    """Build smooth raised-Gaussian syllable amplitude envelope."""
-    env = np.zeros_like(t, dtype=np.float64)
-    for c, w in zip(centers_s, widths_s):
-        env += np.exp(-0.5 * ((t - c) / max(w, 1e-4)) ** 2)
-    return np.clip(env, 0.0, 1.0)
-
-
-def _synth_alarm_burst(t_local: np.ndarray) -> np.ndarray:
-    """Crisp dual-tone high-frequency alarm burst (2480 Hz + 2960 Hz)."""
-    dur = float(t_local[-1] - t_local[0]) if t_local.size > 1 else 0.1
-    win = np.sin(np.pi * np.clip(t_local / max(dur, 1e-6), 0.0, 1.0)) ** 0.35
-    tone = 0.65 * np.sin(2.0 * np.pi * 2480.0 * t_local) + 0.35 * np.sin(2.0 * np.pi * 2960.0 * t_local)
-    return win * tone
-
-
-def _synth_chime_strike(t_local: np.ndarray, base_hz: float = 523.25) -> np.ndarray:
-    """Resonant decaying harmonic chime strike."""
-    attack = np.minimum(t_local / 0.008, 1.0)
-    decay = np.exp(-t_local / 0.18)
-    tone = (
-        0.60 * np.sin(2.0 * np.pi * base_hz * t_local)
-        + 0.25 * np.sin(2.0 * np.pi * 2.0 * base_hz * t_local)
-        + 0.15 * np.sin(2.0 * np.pi * 2.756 * base_hz * t_local)
-    )
-    return attack * decay * tone
+    """Extract a fixed-length segment from a real recording with controlled RMS and peak ceiling."""
+    s0 = int(round(start_s * SAMPLE_RATE))
+    seg = np.zeros(n_samples, dtype=np.float64)
+    avail = min(n_samples, max(0, src.size - s0))
+    if avail > 0:
+        seg[:avail] = src[s0 : s0 + avail]
+    seg = seg - float(np.mean(seg))
+    rms = math.sqrt(float(np.mean(seg * seg))) + 1e-12
+    seg *= target_rms / rms
+    peak = float(np.max(np.abs(seg))) + 1e-12
+    if peak > max_peak:
+        seg *= max_peak / peak
+    return _fade_edges(seg, fade_samples=fade_samples)
 
 
 def synthesize_all_tracks() -> dict[str, np.ndarray]:
-    """Generate all 6 raw float64 tracks before applying SHARED_EXPORT_GAIN."""
-    t = np.arange(N_SAMPLES, dtype=np.float64) / SAMPLE_RATE
-    rng = np.random.default_rng(SEED)
+    """Build all 6 raw float64 tracks from real recorded sources before SHARED_EXPORT_GAIN."""
+    # 1. SER: Excited / Fast (real expressive English speech sped up 1.25x for high-arousal f0/rate)
+    src_exc = _load_real_wav("en_expressive_fast.wav")
+    exc_span = min(src_exc.size, int(round(3.0 * SAMPLE_RATE)))
+    exc_idx = np.linspace(0.0, float(exc_span - 1), N_SAMPLES, dtype=np.float64)
+    exc_fast = np.interp(exc_idx, np.arange(src_exc.size, dtype=np.float64), src_exc)
+    sig_exc = _extract_segment(exc_fast, 0.00, N_SAMPLES, target_rms=0.28, max_peak=1.25)
 
-    # 1. SER: Excited / Fast (high f0 ~245 Hz, wide std, fast ~5.0 Hz syllable rate, minimal pause)
-    f0_exc = 245.0 + 42.0 * np.sin(2.0 * np.pi * 1.85 * t) + 18.0 * np.cos(2.0 * np.pi * 4.1 * t)
-    exc_centers = [0.16 + 0.19 * k for k in range(12)]  # 12 syllables in 2.4 s -> ~5.0 Hz
-    exc_widths = [0.068] * len(exc_centers)
-    env_exc = 0.14 + 0.86 * _syllable_envelope(t, exc_centers, exc_widths)
-    sig_exc = 0.94 * _fade_edges(
-        _synth_formant_voice(t, f0_exc, formant_scale=1.14, harmonic_decay=0.52) * env_exc
-    )
+    # 2. SER: Calm / Slow (real calm slow English speech continuous low-f0 excerpt)
+    src_calm = _load_real_wav("en_calm_slow.wav")
+    sig_calm = _extract_segment(src_calm, 2.00, N_SAMPLES, target_rms=0.19, max_peak=0.92)
 
-    # 2. SER: Calm / Slow (low steady f0 ~128 Hz, narrow std, slow ~2.1 Hz syllable rate, gentle pauses)
-    f0_calm = 128.0 + 9.0 * np.sin(2.0 * np.pi * 0.65 * t)
-    calm_centers = [0.28, 0.74, 1.20, 1.66, 2.12]  # 5 slow syllables in 2.4 s -> ~2.08 Hz
-    calm_widths = [0.092] * len(calm_centers)
-    env_calm = 0.02 + 0.98 * _syllable_envelope(t, calm_centers, calm_widths)
-    sig_calm = 0.72 * _fade_edges(
-        _synth_formant_voice(t, f0_calm, formant_scale=0.92, harmonic_decay=0.98) * env_calm
-    )
+    # 3. SER: Hesitant / Pause (3 real fragments from en_conversational_pause separated by clear hesitation gaps)
+    src_hes = _load_real_wav("en_conversational_pause.wav")
+    hes_raw = np.zeros(N_SAMPLES, dtype=np.float64)
+    for s_src, s_dst, dur_s in ((0.15, 0.12, 0.36), (0.70, 0.98, 0.32), (1.50, 1.88, 0.36)):
+        n_seg = int(round(dur_s * SAMPLE_RATE))
+        i0 = int(round(s_src * SAMPLE_RATE))
+        d0 = int(round(s_dst * SAMPLE_RATE))
+        frag = _fade_edges(src_hes[i0 : i0 + n_seg].copy(), fade_samples=160)
+        hes_raw[d0 : d0 + n_seg] = frag
+    sig_hes = _extract_segment(hes_raw, 0.00, N_SAMPLES, target_rms=0.17, max_peak=0.92)
 
-    # 3. SER: Hesitant / Pause (mid f0 ~160 Hz with jitter + rising tails, ~48% silent pauses)
-    jitter = 3.2 * np.sin(2.0 * np.pi * 23.0 * t) + 2.4 * np.cos(2.0 * np.pi * 37.0 * t)
-    f0_hes = 158.0 + 18.0 * (t / DURATION_S) + jitter
-    hes_centers = [0.22, 0.95, 1.68, 2.18]  # 4 isolated hesitant fragments separated by long silences
-    hes_widths = [0.072, 0.068, 0.070, 0.065]
-    env_hes = _syllable_envelope(t, hes_centers, hes_widths)
-    env_hes = np.where(env_hes < 0.06, 0.0, env_hes)
-    sig_hes = 0.68 * _fade_edges(
-        _synth_formant_voice(t, f0_hes, formant_scale=1.00, harmonic_decay=0.78) * env_hes
-    )
+    # 4. Scene: Alarm + Voice (real siren + real male speech; louder scene level)
+    src_alarm = _load_real_wav("env_alarm_siren_real.wav")
+    src_male = _load_real_wav("en_male_clean.wav")
+    sc_alarm = _extract_segment(src_alarm, 0.00, N_SAMPLES, target_rms=0.26, max_peak=0.95)
+    sc_voice = _extract_segment(src_male, 0.20, N_SAMPLES, target_rms=0.25, max_peak=0.95)
+    sig_alarm_voice = sc_alarm + sc_voice
+    # Preserve natural louder alarm scene relative to rain scene: max(|alarm|)/max(|rain|) > 1.3
+    sig_alarm_voice *= 1.52 / (float(np.max(np.abs(sig_alarm_voice))) + 1e-12)
+    sig_alarm_voice = _fade_edges(sig_alarm_voice, fade_samples=320)
 
-    # 4. Scene: Alarm + Voice (linear superposition x(t) = s_voice(t) + s_alarm(t))
-    f0_sc = 148.0 + 16.0 * np.sin(2.0 * np.pi * 0.95 * t)
-    sc_voice = 0.56 * _synth_formant_voice(t, f0_sc, formant_scale=1.0, harmonic_decay=0.80) * (
-        0.15 + 0.85 * _syllable_envelope(t, [0.25, 0.65, 1.05, 1.45, 1.85, 2.20], [0.11] * 6)
-    )
-    sc_alarm = np.zeros(N_SAMPLES, dtype=np.float64)
-    for start_s in (0.20, 0.62, 1.04, 1.46, 1.88):
-        s_idx = int(round(start_s * SAMPLE_RATE))
-        e_idx = min(N_SAMPLES, s_idx + int(round(0.11 * SAMPLE_RATE)))
-        t_loc = np.arange(e_idx - s_idx, dtype=np.float64) / SAMPLE_RATE
-        sc_alarm[s_idx:e_idx] += 0.44 * _synth_alarm_burst(t_loc)
-    sig_alarm_voice = _fade_edges(sc_voice + sc_alarm)
-    # Keep scene amplitudes in the original synthesis scale before the common export gain.
+    # 5. Scene: Rain ambience + Bach Grand Piano (real rain + real harmonic piano; calmer level)
+    src_rain = _load_real_wav("env_rain_real.wav")
+    src_piano = _load_real_wav("music_harmonic_real.wav")
+    sc_rain = _extract_segment(src_rain, 0.00, N_SAMPLES, target_rms=0.12, max_peak=0.45)
+    sc_piano = _extract_segment(src_piano, 0.00, N_SAMPLES, target_rms=0.19, max_peak=0.65)
+    sig_rain_chime = sc_rain + sc_piano
+    sig_rain_chime *= 0.88 / (float(np.max(np.abs(sig_rain_chime))) + 1e-12)
+    sig_rain_chime = _fade_edges(sig_rain_chime, fade_samples=320)
 
-    # 5. Scene: Rain ambience + Resonant Chimes
-    white = rng.standard_normal(N_SAMPLES)
-    fft_w = np.fft.rfft(white)
-    freqs = np.fft.rfftfreq(N_SAMPLES, d=1.0 / SAMPLE_RATE)
-    rain_bp = np.exp(-0.5 * ((freqs - 2400.0) / 1400.0) ** 2) * (freqs >= 350.0)
-    rain = np.fft.irfft(fft_w * rain_bp, n=N_SAMPLES)
-    rain /= np.max(np.abs(rain)) + 1e-12
-    rain *= 0.24 * (0.85 + 0.15 * np.sin(2.0 * np.pi * 0.45 * t))
+    # 6. Temporal Order Diagnostic: Half 1 = A (Male) -> B (Female); Half 2 = B (Female) -> A (Male)
+    src_female = _load_real_wav("en_female_clean.wav")
+    half = N_SAMPLES // 2  # 19200 samples = 1.20 s each
+    dur_clip = int(round(0.45 * SAMPLE_RATE))  # 7200 samples = 0.45 s
+    clip_a = _extract_segment(src_male, 0.25, dur_clip, target_rms=0.26, max_peak=1.15, fade_samples=240)
+    clip_b = _extract_segment(src_female, 0.20, dur_clip, target_rms=0.26, max_peak=1.15, fade_samples=240)
 
-    chimes = np.zeros(N_SAMPLES, dtype=np.float64)
-    for start_s, f_note in ((0.22, 523.25), (0.78, 659.25), (1.34, 783.99), (1.86, 1046.50)):
-        s_idx = int(round(start_s * SAMPLE_RATE))
-        e_idx = min(N_SAMPLES, s_idx + int(round(0.55 * SAMPLE_RATE)))
-        t_loc = np.arange(e_idx - s_idx, dtype=np.float64) / SAMPLE_RATE
-        chimes[s_idx:e_idx] += 0.64 * _synth_chime_strike(t_loc, base_hz=f_note)
-    sig_rain_chime = _fade_edges(rain + chimes)
-
-
-    # 6. Temporal Order Diagnostic: Half 1 = A (Alarm) -> B (Chime); Half 2 = B (Chime) -> A (Alarm)
-    half = N_SAMPLES // 2  # 19200 samples = 1.2 s each
     half_ab = np.zeros(half, dtype=np.float64)
     half_ba = np.zeros(half, dtype=np.float64)
-    dur_a = int(round(0.28 * SAMPLE_RATE))
-    dur_b = int(round(0.42 * SAMPLE_RATE))
-    event_a = 0.82 * _synth_alarm_burst(np.arange(dur_a, dtype=np.float64) / SAMPLE_RATE)
-    event_b = 0.82 * _synth_chime_strike(np.arange(dur_b, dtype=np.float64) / SAMPLE_RATE, base_hz=523.25)
-
-    # Half 1 (A -> B): A at 0.14 s, B at 0.60 s
-    a1_s = int(round(0.14 * SAMPLE_RATE))
-    b1_s = int(round(0.60 * SAMPLE_RATE))
-    half_ab[a1_s : a1_s + dur_a] += event_a
-    half_ab[b1_s : b1_s + dur_b] += event_b
-
-    # Half 2 (B -> A): B at 0.14 s, A at 0.74 s
-    b2_s = int(round(0.14 * SAMPLE_RATE))
-    a2_s = int(round(0.74 * SAMPLE_RATE))
-    half_ba[b2_s : b2_s + dur_b] += event_b
-    half_ba[a2_s : a2_s + dur_a] += event_a
-
+    pos1 = int(round(0.10 * SAMPLE_RATE))
+    pos2 = int(round(0.65 * SAMPLE_RATE))
+    half_ab[pos1 : pos1 + dur_clip] += clip_a
+    half_ab[pos2 : pos2 + dur_clip] += clip_b
+    half_ba[pos1 : pos1 + dur_clip] += clip_b
+    half_ba[pos2 : pos2 + dur_clip] += clip_a
     sig_ab_ba = np.concatenate([_fade_edges(half_ab, 160), _fade_edges(half_ba, 160)])
 
     return {
@@ -320,47 +265,47 @@ def format_listening_guide(lang: str = "zh") -> str:
     if lang == "en":
         return "\n".join(
             [
-                "=== Chapter 7 Blind-Listening Guide (Shared Export Gain = 0.55, 16 kHz) ===",
+                "=== Chapter 7 Blind-Listening Guide (Shared Export Gain = 0.55, 16 kHz, Real Recorded Masters) ===",
                 "",
                 "[Group A: Paralinguistic SER Prosody Contrast (3 Tracks)]",
                 "  Files: ch07_ser_excited_fast.wav -> ch07_ser_calm_slow.wav -> ch07_ser_hesitant_pause.wav",
-                "  1. Play all three 2.40 s clips back-to-back without touching volume: excited packs 12 rapid syllables starting at 0.16 s (every 0.19 s, ~245 Hz f0), calm slows to 5 smooth syllables at 0.28, 0.74, 1.20, 1.66, 2.12 s (~128 Hz f0), and hesitant breaks into 4 isolated fragments at 0.22, 0.95, 1.68, 2.18 s.",
-                "  2. Listen for how speaking rate, pitch range, spectral brightness, and ~48% silent pauses carry emotion even when every clip uses the exact same 4-vowel sequence (zero lexical content!).",
+                "  1. Play all three 2.40 s real English speech clips back-to-back without touching volume: excited delivers brisk, energetic intonation, calm slows into a steady low-arousal cadence, and hesitant breaks around a clear mid-utterance conversational pause.",
+                "  2. Listen for how speaking rate, pitch contour, vocal intensity, and real silence pauses independently convey affect and certainty.",
                 "  3. This explains why text-only transcripts miss sarcasm/hesitation and why SER requires acoustic prosody encoders plus speaker z-normalization (Ch 7 §7.3, E07-07..09).",
                 "",
                 "[Group B: Polyphonic Acoustic Scenes (2 Tracks)]",
                 "  Files: ch07_scene_alarm_plus_voice.wav -> ch07_scene_rain_plus_chime.wav",
-                "  1. In ch07_scene_alarm_plus_voice.wav track the 5 sharp dual-tone alarm pulses (2480+2960 Hz) at 0.20, 0.62, 1.04, 1.46, 1.88 s cutting across the 6 voiced speech syllables (0.25-2.20 s).",
-                "  2. In ch07_scene_rain_plus_chime.wav listen for 4 resonant harmonic chimes (C5-E5-G5-C6) struck at 0.22, 0.78, 1.34, 1.86 s ringing out above broadband rain ambience.",
+                "  1. In ch07_scene_alarm_plus_voice.wav hear a real emergency siren sweeping continuously across real male speech at high scene urgency.",
+                "  2. In ch07_scene_rain_plus_chime.wav hear real broadband rain ambience softly accompanying real Bach grand piano chords at a calmer level.",
                 "  3. Overlapping polyphonic events expose why clip-level tagging loses onset/offset timestamps and why frame-level SED + cross-modal grounding are needed (Ch 7 §7.1.2 & §7.2.3).",
                 "",
                 "[Group C: Temporal Order Blindness Probe (A->B vs. B->A)]",
                 "  File: ch07_temporal_order_ab_vs_ba.wav (2.40 s = two 1.20 s halves)",
-                "  1. Compare Half 1 (0.00-1.20 s: high alarm at 0.14 s followed by 523 Hz chime at 0.60 s) against Half 2 (1.20-2.40 s: chime first at 1.34 s followed by alarm at 1.94 s).",
-                "  2. Your ear trivially hears the reversed order ('BEEP-ding' vs. 'ding-BEEP'), yet global mean-pooled spectra of both halves have cosine similarity > 0.999 (Eq. 7-7).",
+                "  1. Compare Half 1 (0.00-1.20 s: real male Voice A at 0.10-0.55 s followed by real female Voice B at 0.65-1.10 s) against Half 2 (1.20-2.40 s: Voice B first at 1.30-1.75 s followed by Voice A at 1.85-2.30 s).",
+                "  2. Your ear trivially distinguishes the reversed speaker sequence (A->B vs. B->A), yet global mean-pooled spectra of both halves are nearly identical (Eq. 7-7).",
                 "  3. Any audio encoder or projector that collapses time before LLM reasoning suffers severe temporal-order blindness (Ch 7 §7.2.3, E07-05).",
             ]
         )
     return "\n".join(
         [
-            "=== 第 7 章盲听指南（共享导出增益 = 0.55，16 kHz）===",
+            "=== 第 7 章盲听指南（共享导出增益 = 0.55，16 kHz，真实录音母源）===",
             "",
             "[A 组：副语言 SER 韵律对比（3 条音轨）]",
             "  文件：ch07_ser_excited_fast.wav -> ch07_ser_calm_slow.wav -> ch07_ser_hesitant_pause.wav",
-            "  1. 固定音量连续播放三段 2.40 s 音频：激动版从 0.16 s 起包含 12 个快节奏音节（间隔 0.19 s，基频约 245 Hz），平静版放慢至 0.28、0.74、1.20、1.66、2.12 s 的 5 个平滑音节（基频约 128 Hz），犹豫版在 0.22、0.95、1.68、2.18 s 拆分为 4 个孤立片段。",
-            "  2. 注意在三段使用完全相同的 4 元音序列（零词汇语义）时，语速、音域、谱亮度与约 48% 静音停顿如何独立承载情绪线索。",
+            "  1. 固定音量连续播放三段 2.40 s 真实英语人声：激动版语速紧凑、音高起伏强烈，平静版节奏舒缓平稳，犹豫版在中段出现自然的对话停顿。",
+            "  2. 聆听语速、基频轮廓、能量动态与真实静音停顿如何独立承载情绪与犹豫线索。",
             "  3. 这解释了为何纯文本转写会丢失讽刺与犹豫，以及 SER 为何需要声学韵律编码器与说话人 z 归一化（第 7 章 §7.3，E07-07..09）。",
             "",
             "[B 组：复调声学场景（2 条音轨）]",
             "  文件：ch07_scene_alarm_plus_voice.wav -> ch07_scene_rain_plus_chime.wav",
-            "  1. 在 ch07_scene_alarm_plus_voice.wav 中追踪 0.20、0.62、1.04、1.46、1.88 s 的 5 次双音警报脉冲（2480+2960 Hz）如何横穿 6 个浊音元音音节（0.25-2.20 s）。",
-            "  2. 在 ch07_scene_rain_plus_chime.wav 中聆听 0.22、0.78、1.34、1.86 s 敲响的 4 声谐波风铃（C5-E5-G5-C6）如何在宽带雨声背景上持续衰减。",
+            "  1. 在 ch07_scene_alarm_plus_voice.wav 中聆听真实警笛声如何在较高声压下与真实男声持续重叠。",
+            "  2. 在 ch07_scene_rain_plus_chime.wav 中聆听真实自然雨声背景如何柔和衬托真实巴赫大钢琴乐段。",
             "  3. 重叠复调事件揭示了整段级标签会丢失起止时间戳，因此需要帧级 SED 与跨模态时间对齐（第 7 章 §7.1.2 与 §7.2.3）。",
             "",
             "[C 组：时序盲诊断探针（A->B 对比 B->A）]",
             "  文件：ch07_temporal_order_ab_vs_ba.wav（2.40 s = 两段 1.20 s 半区）",
-            "  1. 对比前半段（0.00-1.20 s：0.14 s 高频警报后接 0.60 s 523 Hz 风铃）与后半段（1.20-2.40 s：1.34 s 风铃先响后接 1.94 s 警报）。",
-            "  2. 人耳能瞬间分辨反转顺序（“嘀-叮”对比“叮-嘀”），但两半的全局均值池化频谱余弦相似度超过 0.999（式 7-7）。",
+            "  1. 对比前半段（0.00-1.20 s：0.10-0.55 s 真实男声 A 后接 0.65-1.10 s 真实女声 B）与后半段（1.20-2.40 s：1.30-1.75 s 女声 B 先响后接 1.85-2.30 s 男声 A）。",
+            "  2. 人耳能瞬间分辨反转的说话人顺序（A->B 对比 B->A），但两半的全局均值池化频谱几乎完全相同（式 7-7）。",
             "  3. 任何在送入 LLM 推理前把时间维度塌缩掉的音频编码器或投影层都会遭遇严重的时序盲区（第 7 章 §7.2.3，E07-05）。",
         ]
     )

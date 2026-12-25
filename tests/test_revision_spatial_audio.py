@@ -55,9 +55,9 @@ class SpatialAudio(unittest.TestCase):
             self.assertEqual(result[mode]["correct"], hits)
 
     def test_listening_guide_scope(self):
-        def check(guide, expected):
-            names = set(re.findall(r"[\w.-]+\.wav", guide))
-            self.assertEqual(names, expected)
+        def check(guide, expected, allowed_inputs=frozenset()):
+            names = set(re.findall(r"[A-Za-z0-9_.-]+\.wav", guide))
+            self.assertEqual(names - allowed_inputs, expected)
             for short in re.findall(r"\bch\d+_\d\d\b", guide):
                 self.assertTrue(any(f.startswith(short + "_") for f in expected))
         scripts = list((ROOT / "codes/chapters").glob("ch*/examples/generate_ch*_audio.py"))
@@ -68,11 +68,19 @@ class SpatialAudio(unittest.TestCase):
                 guide = module.format_listening_guide()
                 audio = script.parents[1] / "audio"
                 manifest = json.loads((audio / "MANIFEST.json").read_text(encoding="utf-8"))
-                expected = set(re.findall(r"[\w.-]+\.wav", json.dumps(manifest)))
-                check(guide, expected)
+                expected = {
+                    item["file"] if "file" in item else item["filename"]
+                    for item in manifest["files"]
+                }
+                allowed_inputs = {
+                    Path(k).name
+                    for k in manifest.get("generator_inputs", {})
+                    if k.endswith(".wav")
+                }
+                check(guide, expected, allowed_inputs)
                 if script.parents[1].name in ("ch11", "ch15"):
                     with self.assertRaises(AssertionError):
-                        check(guide + " ch09_01 ch14_01", expected)
+                        check(guide + " ch09_01 ch14_01", expected, allowed_inputs)
 
     def test_pcm_edges(self):
         from codes.chapters.ch12.examples.generate_ch12_audio import _loss_guide_metrics

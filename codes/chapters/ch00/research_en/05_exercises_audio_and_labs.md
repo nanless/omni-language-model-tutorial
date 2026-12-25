@@ -123,7 +123,7 @@ The complete workbench spans **1 foundational script + 19 chapter runners + 3 ap
 
 ---
 
-## 3. All 18 Deterministic Synthetic Audio Suites (112 WAVs) & `--guide` Audition (`[A-Source Verified]`)
+## 3. All 18 Real-Source Deterministic Contrastive Audio Suites (112 WAVs) & `--guide` Audition (`[A-Source Verified]`)
 
 The 18 sets contain 112 synthetic WAVs; Chapters 1 and 15, Overview/Quickstart, and Appendices A–C have no separate synthesis suite. Compare clips at a low fixed volume and use the signal descriptions when audio is unavailable.
 
@@ -169,7 +169,7 @@ Out-of-range values or pointing `--custom-out` at a canonical `audio/` directory
 
 ---
 
-## 4. Governance Rules for 16 CC0 / CC-BY-4.0 Real Short Speech Anchors (`[A-Source Verified]`)
+## 4. Bundled Real-Audio Source Library (18 Master Clips + 9 LibriVox Excerpts & Admission Rules) (`[A-Source Verified]`)
 
 > **Inventory.** The [real-voice manifest](../../../../assets/audio/real_voice/MANIFEST.json) records nine LibriVox excerpts marked Public Domain Mark 1.0. These are separate from the 112 synthetic WAVs. The following 16-excerpt plan describes admission rules, not additional files. See the [listening protocol](../../../../docs/audio-listening.md#english).
 

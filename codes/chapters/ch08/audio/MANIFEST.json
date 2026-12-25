@@ -5,7 +5,7 @@
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch08/core/av_sync_sam_audio.py": "ea1e1e83bccbc914a6836984d93d0e30110eaf953dc37ff5b8714eafe4b69ac6",
     "codes/chapters/ch08/core/flow_matching_dit.py": "4509d72b129193b2d87e77a37f5a8ef7780e1dd665c18632be2767b2d10dab73",
-    "codes/chapters/ch08/examples/generate_ch08_audio.py": "7e6027a159d4ffdf0369d578ba4819b5351e3ab242b8612dd85d91d27d4f728c"
+    "codes/chapters/ch08/examples/generate_ch08_audio.py": "6124d037993a8f8d1af3bee73a3935594090f6df4c25c0e112dc8a52a85ed212"
   },
   "schema_version": "1.0",
   "chapter": "ch08",
@@ -19,8 +19,8 @@
     2.2
   ],
   "shared_group_gains": {
-    "sam_audio_dual_stem": 0.78791,
-    "av_foley_sync": 0.530679
+    "sam_audio_dual_stem": 0.859569,
+    "av_foley_sync": 0.872178
   },
   "files": [
     {
@@ -31,12 +31,12 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.78791,
-      "rms_dbfs": -16.971,
-      "peak_dbfs": -7.75,
+      "export_gain": 0.859569,
+      "rms_dbfs": -16.209,
+      "peak_dbfs": -3.738,
       "bytes": 81964,
-      "sha256": "663a9f9468aadd87580b24ad201d5e1755b1629c653eb7685138565f52db29fc",
-      "description": "16 kHz clean C-F-G-C harmonic chord target stem"
+      "sha256": "998b101ef28828bf1dc5378ceff8cbcc239bddae9827c849bd39924cd93538e7",
+      "description": "16 kHz real CC0 Bach grand piano target stem"
     },
     {
       "filename": "ch08_percussion_residual.wav",
@@ -46,12 +46,12 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.78791,
-      "rms_dbfs": -20.445,
-      "peak_dbfs": -5.033,
+      "export_gain": 0.859569,
+      "rms_dbfs": -17.793,
+      "peak_dbfs": -2.636,
       "bytes": 81964,
-      "sha256": "a63cf685a9232de565fc20b780eb04353aa630669752154ed08886e2fc73937d",
-      "description": "16 kHz crisp broadband percussion residual stem"
+      "sha256": "304bc0fd0af87415cbb903901f65d090064a78e111ea823e4863e4c1f2277051",
+      "description": "16 kHz real CC0 African ceramic hand-drum residual stem"
     },
     {
       "filename": "ch08_mixture_sum.wav",
@@ -61,13 +61,13 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.78791,
-      "rms_dbfs": -15.36,
+      "export_gain": 0.859569,
+      "rms_dbfs": -13.88,
       "peak_dbfs": -1.11,
       "bytes": 81964,
-      "sha256": "d2a83768f4cd01048c6470f1a68fbe302e0220c3acfac09a91b6b1728b72562c",
-      "description": "Exact linear mixture sum (chord target + percussion residual)",
-      "sisdr_vs_target_db": 3.472
+      "sha256": "0c5f3f099f2965a1a8bef0132157da22ae58cb07eb6a170036ae7141b48909db",
+      "description": "Exact linear physical mixture sum (real Bach piano + real ceramic hand drum)",
+      "sisdr_vs_target_db": 1.649
     },
     {
       "filename": "ch08_sam_separated_target.wav",
@@ -77,16 +77,16 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.78791,
-      "rms_dbfs": -18.315,
-      "peak_dbfs": -7.872,
+      "export_gain": 0.859569,
+      "rms_dbfs": -16.527,
+      "peak_dbfs": -3.926,
       "bytes": 81964,
-      "sha256": "6b07b8a3faa58388f7acf06d5517a7afff8ed2b3095b3ddc44e70ff0314a36bb",
-      "description": "Blind soft-Wiener separated target chord stem (dual-stem consistent)",
-      "sisdr_vs_target_db": 15.807,
-      "sisdri_db": 12.334,
+      "sha256": "99d9429dd00137a0e908de246999a89d50b30989940126bef558d0bf3e9f9b54",
+      "description": "Prompted STFT soft-Wiener separated real piano stem (dual-stem consistent)",
+      "sisdr_vs_target_db": 16.693,
+      "sisdri_db": 15.044,
       "consistency_rel_l2": 0.0,
-      "residual_bleed_ratio": 0.003573
+      "residual_bleed_ratio": 0.004329
     },
     {
       "filename": "ch08_av_in_sync.wav",
@@ -96,12 +96,12 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.530679,
-      "rms_dbfs": -28.475,
+      "export_gain": 0.872178,
+      "rms_dbfs": -23.809,
       "peak_dbfs": -1.412,
       "bytes": 81964,
-      "sha256": "06b99b52038c859d5deecfa12bfded2c8f797e40f2240e8b965ac57b922606be",
-      "description": "2.6 kHz visual-beat reference clicks + wooden Foley knocks locked at [0.40, 1.00, 1.60, 2.20] s (0 ms lag)",
+      "sha256": "da8ae4161daf1e4bc8be53e95f8315b50f17da60da257570f23d0cc157755a30",
+      "description": "2.6 kHz visual-beat reference clicks + real hand-drum impacts locked at [0.40, 1.00, 1.60, 2.20] s (0 ms lag)",
       "visual_click_times_s": [
         0.4,
         1.0,
@@ -109,8 +109,8 @@
         2.2
       ],
       "visual_click_freq_hz": 2600.0,
-      "estimated_desync_ms": 0.02,
-      "peak_corr": 0.6954,
+      "estimated_desync_ms": 0.23,
+      "peak_corr": 0.6963,
       "within_foley_target": true
     },
     {
@@ -121,12 +121,12 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.530679,
-      "rms_dbfs": -28.362,
-      "peak_dbfs": -3.753,
+      "export_gain": 0.872178,
+      "rms_dbfs": -23.825,
+      "peak_dbfs": -3.351,
       "bytes": 81964,
-      "sha256": "36ceb2ca5d24064c945748a0d7057d2f48500af0de464c4b2963f8daafda357f",
-      "description": "Same 2.6 kHz visual-beat reference clicks at [0.40, 1.00, 1.60, 2.20] s with Foley knocks delayed +120 ms (audible double-tap)",
+      "sha256": "4b5d8bb9e0d8a054512849284153a073f72751599603f121ce0809ed7a61aa53",
+      "description": "Same 2.6 kHz visual-beat reference clicks at [0.40, 1.00, 1.60, 2.20] s with real hand-drum impacts delayed +120 ms (audible double-tap)",
       "visual_click_times_s": [
         0.4,
         1.0,
@@ -140,8 +140,8 @@
         1.72,
         2.32
       ],
-      "estimated_desync_ms": 120.05,
-      "peak_corr": 0.672,
+      "estimated_desync_ms": 120.31,
+      "peak_corr": 0.6503,
       "within_foley_target": false
     }
   ]

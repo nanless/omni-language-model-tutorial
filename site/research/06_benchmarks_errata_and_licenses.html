@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c473f40bcf34">
-<title>手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账 · 全模态与语音语言模型教程</title>
+<meta name="tutorial-source-digest" content="d4c6a3290a37">
+<title>手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
 <meta name="omni-repo-root" content="../../">
 <script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;if(localStorage.getItem('omni_tutorial_beginner')==='1')document.documentElement.classList.add('beginner-mode');}catch(e){}})();</script>
@@ -113,7 +113,7 @@ window.MathJax = {
 <li><a href="03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
 <li><a href="05_exercises_audio_and_labs.html">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
-<li><a href="06_benchmarks_errata_and_licenses.html" class="active">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</a></li>
+<li><a href="06_benchmarks_errata_and_licenses.html" class="active">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
@@ -128,10 +128,10 @@ window.MathJax = {
   </aside>
   <script>(function(){if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}})();</script>
   <div class="page-col">
-  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="../index.html"><span>首页</span></a><details class="topnav-dropdown is-active" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="实战手册菜单"><span>实战手册</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">源码与 GPU 复现研究手册总索引</span></a><a class="topnav-menu-item" role="menuitem" href="01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</span></a><a class="topnav-menu-item" role="menuitem" href="02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</span></a><a class="topnav-menu-item" role="menuitem" href="03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span></a><a class="topnav-menu-item" role="menuitem" href="04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span></a><a class="topnav-menu-item" role="menuitem" href="05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</span></a><a class="topnav-menu-item" role="menuitem" href="06_benchmarks_errata_and_licenses.html" aria-current="page"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</span></a><a class="topnav-menu-item" role="menuitem" href="07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="交互实验室菜单"><span>实验室</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab01_mel_rvq_codec.html"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel 谱与 RVQ 比特率失真实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">多流延迟模式与 3D TMRoPE 时空同步实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab03_flow_matching_ode.html"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM 流匹配、CFG 与少步蒸馏实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab04_duplex_latency_bargein.html"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">全双工打断、回馈词与 V2V 延迟瀑布实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab06_quantization_vram_spatial.html"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">异构量化、显存预算与 FOA 空间坍缩实验室</span></a></div></details><a class="topnav-link" href="../ecosystem.html"><span>生态图谱</span></a><a class="topnav-link" href="../glossary.html"><span>术语词典</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><span>全文搜索</span> <kbd>/</kbd></button><a class="topnav-lang" href="../../site_en/research/06_benchmarks_errata_and_licenses.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><button type="button" class="topnav-toggle-btn" data-toggle-beginner aria-pressed="false" aria-label="切换新手精简 / 完整推导模式">新手模式</button></div></nav></header>
+  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="../index.html"><span>首页</span></a><details class="topnav-dropdown is-active" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="实战手册菜单"><span>实战手册</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">源码与 GPU 复现研究手册总索引</span></a><a class="topnav-menu-item" role="menuitem" href="01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</span></a><a class="topnav-menu-item" role="menuitem" href="02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</span></a><a class="topnav-menu-item" role="menuitem" href="03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span></a><a class="topnav-menu-item" role="menuitem" href="04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span></a><a class="topnav-menu-item" role="menuitem" href="05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</span></a><a class="topnav-menu-item" role="menuitem" href="06_benchmarks_errata_and_licenses.html" aria-current="page"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</span></a><a class="topnav-menu-item" role="menuitem" href="07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="交互实验室菜单"><span>实验室</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab01_mel_rvq_codec.html"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel 谱与 RVQ 比特率失真实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">多流延迟模式与 3D TMRoPE 时空同步实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab03_flow_matching_ode.html"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM 流匹配、CFG 与少步蒸馏实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab04_duplex_latency_bargein.html"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">全双工打断、回馈词与 V2V 延迟瀑布实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab06_quantization_vram_spatial.html"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">异构量化、显存预算与 FOA 空间坍缩实验室</span></a></div></details><a class="topnav-link" href="../ecosystem.html"><span>生态图谱</span></a><a class="topnav-link" href="../glossary.html"><span>术语词典</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><span>全文搜索</span> <kbd>/</kbd></button><a class="topnav-lang" href="../../site_en/research/06_benchmarks_errata_and_licenses.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><button type="button" class="topnav-toggle-btn" data-toggle-beginner aria-pressed="false" aria-label="切换新手精简 / 完整推导模式">新手模式</button></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
     <nav class="breadcrumb" aria-label="当前位置">
-      <span><a href="../index.html">首页</a> / 源码手册 / 手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</span>
+      <span><a href="../index.html">首页</a> / 源码手册 / 手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</span>
       <span class="lang-pill">
         <a href="../../site_en/research/06_benchmarks_errata_and_licenses.html" lang="en" hreflang="en">English</a>
         <a href="../../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
@@ -141,7 +141,7 @@ window.MathJax = {
     <div class="content">
       <h1>手册 06 · 权威数据集与基准全谱、闭源技术报告、四层许可陷阱与勘误总账（HB-06）</h1>
 <blockquote>
-<p><strong>手册范围与信息截止日期 2026-12-25</strong>。§0 给出选型入口，§1A 和 §1B 分别列出 88 项语料和 88 组（89 行）基准。§2 汇集模型报告与定量快照。§3 对照 <a href="../../codes/chapters/ch00/SOURCES.lock.json">251 个上游仓库</a>区分代码、权重、数据与依赖的许可，§4 记录勘误。</p>
+<p><strong>手册范围与信息截止日期 2026-12-25</strong>。§0 给出选型入口，§1A 和 §1B 分别列出 88 项语料和 88 组（89 行）基准。§2 汇集模型报告与定量快照。§3 对照 <a href="../../codes/chapters/ch00/SOURCES.lock.json">268 个上游仓库</a>区分代码、权重、数据与依赖的许可，§4 记录勘误。</p>
 <p><strong>证据说明</strong>。按<a href="index.html">索引</a>区分源码、报告与官方文档。编号用于定位文献。复核具体结论时，还要检查对应表格、版本和评测条件。未报告的结果标为 <code>—</code>。</p>
 </blockquote>
 <hr />
@@ -2648,61 +2648,62 @@ window.MathJax = {
 <hr />
 <h2 id="sec-3">3. 开源仓库四层许可审计与二十五类高危陷阱（<code>L01</code>–<code>L25</code>，<code>[A-一手源码核验]</code> / <code>[B-官方文档与论文]</code>）</h2>
 <p>在语音与全模态开源生态中，仅凭 GitHub 根目录的 <code>LICENSE</code> 徽章判断商用合规性极易导致法务风险。本仓库 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>codes/chapters/ch00/SOURCES.lock.json</code></a> 配套离线核验与按需稀疏拉取工具 <a href="../../codes/chapters/ch00/upstream/fetch_upstreams.py"><code>upstream/fetch_upstreams.py</code></a>，对全书登记的上游仓库统一执行<strong>四层边界审计</strong>：<strong>① 代码许可 × ② 权重许可 × ③ 上游训练数据遗传条款 × ④ 内嵌第三方依赖许可</strong>。</p>
-<h3 id="sec-3-1">3.1 <code>SOURCES.lock.json</code> 分类架构与五级许可拉取策略</h3>
-<p>上游锁表 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 覆盖从编解码器到临床生物声学的九大分类（Cat 1–Cat 9），实时仓数与 40 位提交 SHA 以锁表及 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a> 为准。同步实施<strong>五级许可门禁</strong>：<code>permissive</code>、<code>weak_copyleft</code>、<strong><code>strong_copyleft</code></strong>（默认拒绝稀疏检出，专防 GPL-3.0 / AGPL-3.0 强传染）、<code>non_commercial_research</code> 与 <code>closed_api_metadata_only</code>。默认稀疏检出仅拉取源码并屏蔽 42 类权重与数据后缀。</p>
+<h3 id="sec-3-1">3.1 <code>SOURCES.lock.json</code> 分类架构（268 仓库）与五级许可拉取策略</h3>
+<p>上游锁表 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>（<code>schema_version: 2.1</code>，<code>verified_date: 2026-12-25</code>）跨九大分类（Cat 1–Cat 9）登记并锁定 <strong>268 个上游仓库</strong>（259 个 GitHub + 9 个 Hugging Face，100% 锁定实测 40 位 Git 提交 SHA，0 仓 <code>unverified_upstream</code>），详细条目以锁表及 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a> 为准。</p>
+<p>拉取脚本同步实施<strong>五级许可门禁</strong>：默认允许稀疏检出 <strong>201 仓</strong>（<code>permissive</code> 197 仓 + <code>weak_copyleft</code> 4 仓），显式授权隔离 <strong>67 仓</strong>。后者包含 <strong><code>strong_copyleft</code> 2 仓</strong>（默认拒绝 <code>Plachtaa/seed-vc</code> GPL-3.0 与 <code>unslothai/unsloth</code> AGPL-3.0 Studio/CLI，须传 <code>--allow-copyleft</code>）与 <strong><code>non_commercial_research</code> 65 仓</strong>（须传 <code>--allow-non-commercial</code>），另有 <code>closed_api_metadata_only</code> 档位用于闭源元数据登记。默认稀疏检出仅拉取源码并屏蔽 42 类权重与数据后缀。</p>
 <p>须严格区分“源码只读检出许可”与“商业生产部署许可”：<code>open-mmlab/Amphion</code> 与 <code>KwaiVGI/LivePortrait</code> 的源码树本身均为 MIT，因此在只读源码检出层归属 <code>permissive</code>；但若商用其配套 <code>Emilia</code> 权重（见 <code>L05</code>）或内嵌 <code>InsightFace</code> 检测器（见 <code>L11</code>），仍将触发非商用传染陷阱。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 24（分类编号 / 领域分类）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 24（分类编号 / 领域分类（锁定仓数））"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">分类编号</th>
-<th scope="col" style="text-align: left;">领域分类</th>
+<th scope="col" style="text-align: left;">领域分类（锁定仓数）</th>
 <th scope="col" style="text-align: left;">代表高关注四层许可模式</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: center;"><strong>Cat 1</strong></td>
-<td style="text-align: left;">音频编码器、神经编解码器与 Tokenizer</td>
+<td style="text-align: left;">音频编码器、神经编解码器与 Tokenizer（31 仓）</td>
 <td style="text-align: left;">Mimi（MIT/Apache + CC-BY-4.0）、EnCodec/X-Codec 2.0（MIT + CC-BY-NC）、NeuCodec（全 Apache-2.0）、Stable Codec（<code>&lt;$1M ARR</code>）</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>Cat 2</strong></td>
-<td style="text-align: left;">开源全模态与端到端 S2S 模型</td>
+<td style="text-align: left;">开源全模态与端到端 S2S 模型（48 仓）</td>
 <td style="text-align: left;">Qwen2.5-Omni 尺寸分裂、Gemma 4 代际切换与音频子集边界、LFM2/3 <code>≤$10M</code> 门槛、Baichuan <code>&lt;1M DAU</code>、AF/Freeze-Omni 非商用</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>Cat 3</strong></td>
-<td style="text-align: left;">ASR、TTS、音乐、音效与音视频生成模型</td>
+<td style="text-align: left;">ASR、TTS、音乐、音效与音视频生成模型（68 仓）</td>
 <td style="text-align: left;">Emilia NC 传染、NeMo 纠偏商用、Higgs/Kitten/Supertonic 权重门槛、HunyuanVideo-Foley 地域禁令、SongBloom 中途改协议</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>Cat 4</strong></td>
-<td style="text-align: left;">训练、微调与强化学习框架</td>
+<td style="text-align: left;">训练、微调与强化学习框架（16 仓）</td>
 <td style="text-align: left;"><code>ms-swift</code>/<code>verl-omni</code>/<code>Lhotse</code>/<code>TRL</code> 均 Apache-2.0；<code>Unsloth</code> 核心与 AGPL-3.0 Studio UI 分裂</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>Cat 5</strong></td>
-<td style="text-align: left;">推理 Serving 与端侧部署运行时</td>
+<td style="text-align: left;">推理 Serving 与端侧部署运行时（18 仓）</td>
 <td style="text-align: left;"><code>vLLM</code>/<code>SGLang</code>/<code>llama.cpp</code>/<code>whisper.cpp</code> 多为 Apache-2.0/MIT，须独立核验所加载权重与容器 EULA</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>Cat 6</strong></td>
-<td style="text-align: left;">Voice Agent、全双工、VAD 与轮次检测</td>
+<td style="text-align: left;">Voice Agent、全双工、VAD 与轮次检测（23 仓）</td>
 <td style="text-align: left;"><code>livekit/turn-detector</code> 框架锁死、<code>TEN</code> 非 OSI 竞业、<code>pyannote</code> 门控可商用、<code>NemotronLabs VoiceChat</code> OpenMDW v1.1</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>Cat 7</strong></td>
-<td style="text-align: left;">评测框架、基准与指标工具</td>
+<td style="text-align: left;">评测框架、基准与指标工具（31 仓）</td>
 <td style="text-align: left;"><code>MMAR</code>（Apache-2.0）、<code>EmoBox</code>（MIT）、<code>Full-Duplex-Bench</code>（CC-BY-NC）、<code>dynamic-superb</code> 缺根 LICENSE</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>Cat 8</strong></td>
-<td style="text-align: left;">安全、水印、溯源与驱动数字人</td>
+<td style="text-align: left;">安全、水印、溯源与驱动数字人（16 仓）</td>
 <td style="text-align: left;"><code>AudioSeal</code>/<code>WavMark</code>/<code>SilentCipher</code> 均 MIT；<code>LivePortrait</code>/<code>Ditto</code> 绑 InsightFace；<code>Audio2Face-3D-SDK</code> 含情绪条款</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>Cat 9</strong></td>
-<td style="text-align: left;">语音增强、编辑变声、临床与生物声学</td>
+<td style="text-align: left;">语音增强、编辑变声、临床与生物声学（17 仓）</td>
 <td style="text-align: left;"><strong><code>Seed-VC</code> GPL-3.0 强传染</strong>、<code>LLaSE-G1</code> 传递 NC、<code>XTTS-v2</code>/<code>VoiceCraft</code> CPML、<code>HeAR</code> HAI-DEF、<code>BirdNET 3.0+</code> Apache-2.0+AUP</td>
 </tr>
 </tbody>
@@ -3203,7 +3204,7 @@ window.MathJax = {
 <p><code>scripts/quality_check.py</code>、<code>scripts/quality_check_en.py</code> 与 <code>scripts/style_lint.py</code> 对正文与 Markdown 表格中的禁用编号及退役缩写实施全局零容忍阻断，仅忽略围栏代码块（<code>mask_fenced_code</code>）。以下围栏 JSON 完整记录全部 <strong>21 项永久禁用 arXiv 编号</strong>（含实际论文与权威替换）及 <strong>6 项退役/虚构基准缩写</strong>，供 CI 门禁审计与同步校验，不得用于任何正文引用：</p>
 <pre><code class="language-json">{
   &quot;policy&quot;: &quot;PERMANENT_CI_DENYLIST_NEVER_CITE&quot;,
-  &quot;verified_date&quot;: &quot;2026-12-15&quot;,
+  &quot;verified_date&quot;: &quot;2026-12-25&quot;,
   &quot;denylisted_arxiv_ids_21&quot;: [
     {&quot;id&quot;: &quot;1906.06735&quot;, &quot;actual&quot;: &quot;math.AP random waveguides (Garnier)&quot;, &quot;use_instead&quot;: &quot;MTG-Jamendo: Bogdanov et al., ICML 2019 ML4MD / Zenodo (no arXiv)&quot;},
     {&quot;id&quot;: &quot;1909.06249&quot;, &quot;actual&quot;: &quot;cs.CL KB relations (Parekh et al.)&quot;, &quot;use_instead&quot;: &quot;EEND: arXiv:1909.05952 / SA-EEND: arXiv:1909.06247&quot;},
@@ -3249,7 +3250,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c473f40bcf34</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d4c6a3290a37</code></div>
     </footer>
   </main>
   </div>

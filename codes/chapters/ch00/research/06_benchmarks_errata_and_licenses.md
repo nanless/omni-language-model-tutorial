@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../research_en/06_benchmarks_errata_and_licenses.md)
 
-> **手册范围与信息截止日期 2026-12-25**。§0 给出选型入口，§1A 和 §1B 分别列出 88 项语料和 88 组（89 行）基准。§2 汇集模型报告与定量快照。§3 对照 [251 个上游仓库](../SOURCES.lock.json)区分代码、权重、数据与依赖的许可，§4 记录勘误。
+> **手册范围与信息截止日期 2026-12-25**。§0 给出选型入口，§1A 和 §1B 分别列出 88 项语料和 88 组（89 行）基准。§2 汇集模型报告与定量快照。§3 对照 [268 个上游仓库](../SOURCES.lock.json)区分代码、权重、数据与依赖的许可，§4 记录勘误。
 >
 > **证据说明**。按[索引](README.md)区分源码、报告与官方文档。编号用于定位文献。复核具体结论时，还要检查对应表格、版本和评测条件。未报告的结果标为 `—`。
 
@@ -458,23 +458,25 @@ def coverage_diagnostic(item_ids, predictions, correct):
 
 在语音与全模态开源生态中，仅凭 GitHub 根目录的 `LICENSE` 徽章判断商用合规性极易导致法务风险。本仓库 [`codes/chapters/ch00/SOURCES.lock.json`](../SOURCES.lock.json) 配套离线核验与按需稀疏拉取工具 [`upstream/fetch_upstreams.py`](../upstream/fetch_upstreams.py)，对全书登记的上游仓库统一执行**四层边界审计**：**① 代码许可 × ② 权重许可 × ③ 上游训练数据遗传条款 × ④ 内嵌第三方依赖许可**。
 
-### 3.1 `SOURCES.lock.json` 分类架构与五级许可拉取策略
+### 3.1 `SOURCES.lock.json` 分类架构（268 仓库）与五级许可拉取策略
 
-上游锁表 [`SOURCES.lock.json`](../SOURCES.lock.json) 覆盖从编解码器到临床生物声学的九大分类（Cat 1–Cat 9），实时仓数与 40 位提交 SHA 以锁表及 [`THIRD_PARTY.md`](../THIRD_PARTY.md) 为准。同步实施**五级许可门禁**：`permissive`、`weak_copyleft`、**`strong_copyleft`**（默认拒绝稀疏检出，专防 GPL-3.0 / AGPL-3.0 强传染）、`non_commercial_research` 与 `closed_api_metadata_only`。默认稀疏检出仅拉取源码并屏蔽 42 类权重与数据后缀。
+上游锁表 [`SOURCES.lock.json`](../SOURCES.lock.json)（`schema_version: 2.1`，`verified_date: 2026-12-25`）跨九大分类（Cat 1–Cat 9）登记并锁定 **268 个上游仓库**（259 个 GitHub + 9 个 Hugging Face，100% 锁定实测 40 位 Git 提交 SHA，0 仓 `unverified_upstream`），详细条目以锁表及 [`THIRD_PARTY.md`](../THIRD_PARTY.md) 为准。
+
+拉取脚本同步实施**五级许可门禁**：默认允许稀疏检出 **201 仓**（`permissive` 197 仓 + `weak_copyleft` 4 仓），显式授权隔离 **67 仓**。后者包含 **`strong_copyleft` 2 仓**（默认拒绝 `Plachtaa/seed-vc` GPL-3.0 与 `unslothai/unsloth` AGPL-3.0 Studio/CLI，须传 `--allow-copyleft`）与 **`non_commercial_research` 65 仓**（须传 `--allow-non-commercial`），另有 `closed_api_metadata_only` 档位用于闭源元数据登记。默认稀疏检出仅拉取源码并屏蔽 42 类权重与数据后缀。
 
 须严格区分“源码只读检出许可”与“商业生产部署许可”：`open-mmlab/Amphion` 与 `KwaiVGI/LivePortrait` 的源码树本身均为 MIT，因此在只读源码检出层归属 `permissive`；但若商用其配套 `Emilia` 权重（见 `L05`）或内嵌 `InsightFace` 检测器（见 `L11`），仍将触发非商用传染陷阱。
 
-| 分类编号 | 领域分类 | 代表高关注四层许可模式 |
+| 分类编号 | 领域分类（锁定仓数） | 代表高关注四层许可模式 |
 | :-: | :--- | :--- |
-| **Cat 1** | 音频编码器、神经编解码器与 Tokenizer | Mimi（MIT/Apache + CC-BY-4.0）、EnCodec/X-Codec 2.0（MIT + CC-BY-NC）、NeuCodec（全 Apache-2.0）、Stable Codec（`<$1M ARR`） |
-| **Cat 2** | 开源全模态与端到端 S2S 模型 | Qwen2.5-Omni 尺寸分裂、Gemma 4 代际切换与音频子集边界、LFM2/3 `≤$10M` 门槛、Baichuan `<1M DAU`、AF/Freeze-Omni 非商用 |
-| **Cat 3** | ASR、TTS、音乐、音效与音视频生成模型 | Emilia NC 传染、NeMo 纠偏商用、Higgs/Kitten/Supertonic 权重门槛、HunyuanVideo-Foley 地域禁令、SongBloom 中途改协议 |
-| **Cat 4** | 训练、微调与强化学习框架 | `ms-swift`/`verl-omni`/`Lhotse`/`TRL` 均 Apache-2.0；`Unsloth` 核心与 AGPL-3.0 Studio UI 分裂 |
-| **Cat 5** | 推理 Serving 与端侧部署运行时 | `vLLM`/`SGLang`/`llama.cpp`/`whisper.cpp` 多为 Apache-2.0/MIT，须独立核验所加载权重与容器 EULA |
-| **Cat 6** | Voice Agent、全双工、VAD 与轮次检测 | `livekit/turn-detector` 框架锁死、`TEN` 非 OSI 竞业、`pyannote` 门控可商用、`NemotronLabs VoiceChat` OpenMDW v1.1 |
-| **Cat 7** | 评测框架、基准与指标工具 | `MMAR`（Apache-2.0）、`EmoBox`（MIT）、`Full-Duplex-Bench`（CC-BY-NC）、`dynamic-superb` 缺根 LICENSE |
-| **Cat 8** | 安全、水印、溯源与驱动数字人 | `AudioSeal`/`WavMark`/`SilentCipher` 均 MIT；`LivePortrait`/`Ditto` 绑 InsightFace；`Audio2Face-3D-SDK` 含情绪条款 |
-| **Cat 9** | 语音增强、编辑变声、临床与生物声学 | **`Seed-VC` GPL-3.0 强传染**、`LLaSE-G1` 传递 NC、`XTTS-v2`/`VoiceCraft` CPML、`HeAR` HAI-DEF、`BirdNET 3.0+` Apache-2.0+AUP |
+| **Cat 1** | 音频编码器、神经编解码器与 Tokenizer（31 仓） | Mimi（MIT/Apache + CC-BY-4.0）、EnCodec/X-Codec 2.0（MIT + CC-BY-NC）、NeuCodec（全 Apache-2.0）、Stable Codec（`<$1M ARR`） |
+| **Cat 2** | 开源全模态与端到端 S2S 模型（48 仓） | Qwen2.5-Omni 尺寸分裂、Gemma 4 代际切换与音频子集边界、LFM2/3 `≤$10M` 门槛、Baichuan `<1M DAU`、AF/Freeze-Omni 非商用 |
+| **Cat 3** | ASR、TTS、音乐、音效与音视频生成模型（68 仓） | Emilia NC 传染、NeMo 纠偏商用、Higgs/Kitten/Supertonic 权重门槛、HunyuanVideo-Foley 地域禁令、SongBloom 中途改协议 |
+| **Cat 4** | 训练、微调与强化学习框架（16 仓） | `ms-swift`/`verl-omni`/`Lhotse`/`TRL` 均 Apache-2.0；`Unsloth` 核心与 AGPL-3.0 Studio UI 分裂 |
+| **Cat 5** | 推理 Serving 与端侧部署运行时（18 仓） | `vLLM`/`SGLang`/`llama.cpp`/`whisper.cpp` 多为 Apache-2.0/MIT，须独立核验所加载权重与容器 EULA |
+| **Cat 6** | Voice Agent、全双工、VAD 与轮次检测（23 仓） | `livekit/turn-detector` 框架锁死、`TEN` 非 OSI 竞业、`pyannote` 门控可商用、`NemotronLabs VoiceChat` OpenMDW v1.1 |
+| **Cat 7** | 评测框架、基准与指标工具（31 仓） | `MMAR`（Apache-2.0）、`EmoBox`（MIT）、`Full-Duplex-Bench`（CC-BY-NC）、`dynamic-superb` 缺根 LICENSE |
+| **Cat 8** | 安全、水印、溯源与驱动数字人（16 仓） | `AudioSeal`/`WavMark`/`SilentCipher` 均 MIT；`LivePortrait`/`Ditto` 绑 InsightFace；`Audio2Face-3D-SDK` 含情绪条款 |
+| **Cat 9** | 语音增强、编辑变声、临床与生物声学（17 仓） | **`Seed-VC` GPL-3.0 强传染**、`LLaSE-G1` 传递 NC、`XTTS-v2`/`VoiceCraft` CPML、`HeAR` HAI-DEF、`BirdNET 3.0+` Apache-2.0+AUP |
 
 ### 3.2 三项重大“误判非商用”纠偏（商用洁净确认）
 
@@ -597,7 +599,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 ```json
 {
   "policy": "PERMANENT_CI_DENYLIST_NEVER_CITE",
-  "verified_date": "2026-12-15",
+  "verified_date": "2026-12-25",
   "denylisted_arxiv_ids_21": [
     {"id": "1906.06735", "actual": "math.AP random waveguides (Garnier)", "use_instead": "MTG-Jamendo: Bogdanov et al., ICML 2019 ML4MD / Zenodo (no arXiv)"},
     {"id": "1909.06249", "actual": "cs.CL KB relations (Parekh et al.)", "use_instead": "EEND: arXiv:1909.05952 / SA-EEND: arXiv:1909.06247"},
