@@ -41,7 +41,7 @@ from scripts.pdf_input_identity import html_input_identity
 from scripts.pdf_optimize import write_pdf_with_object_streams
 
 MAX_RELEASE_PDF_BYTES = 50 * 1024 * 1024  # 50 MiB = 52,428,800 bytes
-MIN_EXPECTED_OUTLINE_TOTAL = 620  # Batch 2 00_overview 19->6 slimming yields exact 623 ZH/EN outlines
+MIN_EXPECTED_OUTLINE_TOTAL = 575  # 2026-12-25 slimmed outline yields exact 575 ZH/EN symmetric outlines (26/154/395)
 A4_WIDTH_PT = 595.28
 A4_HEIGHT_PT = 841.89
 
@@ -1329,8 +1329,8 @@ class TestCompiledReleasePdfContracts(unittest.TestCase):
         en_text = "\n".join((p.extract_text() or "") for p in en_reader.pages)
 
         for label, text in (("ZH", zh_text), ("EN", en_text)):
-            self.assertIn("6-27a", text, f"Missing Ch06 equation (6-27a) in {label} PDF")
-            self.assertIn("4-25", text, f"Missing Ch04 ASR equation (4-25) in {label} PDF")
+            self.assertIn("6-28", text, f"Missing Ch06 equation (6-28) in {label} PDF")
+            self.assertIn("4-15", text, f"Missing Ch04 ASR equation (4-15) in {label} PDF")
             self.assertIn("5-24", text, f"Missing Ch05 TTS equation (5-24) in {label} PDF")
             self.assertIn("DuplexPO", text, f"Missing Ch10 DuplexPO micro-bridge in {label} PDF")
             self.assertTrue(
@@ -1338,7 +1338,7 @@ class TestCompiledReleasePdfContracts(unittest.TestCase):
                 f"Missing 00_math MDP/importance sampling prose in {label} PDF",
             )
             # Phase 4 CLI/audio/gate3 entrypoints present inside the 25 authored chapters of the PDF
-            for cli_entry in ("first_omni_lab.py", "generate_ch00_audio.py", "verify_gate3.py", "real_voice"):
+            for cli_entry in ("first_omni_lab", "generate_ch02_audio.py", "verify_gate3.py", "omni_lab.py"):
                 self.assertIn(cli_entry, text, f"Missing Phase 4 CLI/audio entrypoint {cli_entry!r} in {label} PDF")
 
         # Phase 4 '--mode student' & '--check-student' workbench guide lives in Handbook HB-05

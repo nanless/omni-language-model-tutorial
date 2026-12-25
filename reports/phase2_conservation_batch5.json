@@ -1,6 +1,6 @@
 {
   "schema_version": "phase2_conservation_v1",
-  "baseline_git_head": "0a42482e18db3b64fb8ed7d1a05527930393595c",
+  "baseline_git_head": "4fc1341ee382a91019b3d124f159ec053ee0a048",
   "baseline_commit_date": "2026-12-25",
   "summary_counts": {
     "chapters_zh": 26,
@@ -136,7 +136,7 @@
         "file": "07_audio-understanding-reasoning.md",
         "bytes": 108381,
         "lines": 1206,
-        "sha256": "9d1e260f7a3f40cd31242bce21f2db192d72ca2992c297f6008b5736b735088a"
+        "sha256": "145d462f8076a188efdc090c43eb5997fcd719be580a8f5854e8c1d2304d26e3"
       },
       {
         "file": "08_music-sfx-av-generation.md",
@@ -43778,7 +43778,7 @@
         "zh": "chapters/07_audio-understanding-reasoning.md:548",
         "en": "chapters_en/07_audio-understanding-reasoning.md:548",
         "reference": "2509.08454v3",
-        "reading_sha256": "b63454b12d990ca40236ab2e16302d7e82ded1d29d8e2becf41010d4aca51e6f"
+        "reading_sha256": "830793362e64ec34a6c2a4b9a720d31e7a9d1d7d3e077a2d9e993e50d5e5597c"
       },
       {
         "zh": "chapters/05_tts-speech-generation.md:1176",
@@ -47330,5 +47330,5 @@
       }
     ]
   },
-  "fingerprint_sha256": "f90dabb7f0ee13d631990a40d3df716a61621b9ec1f46d0a0baef684a128ee2f"
+  "fingerprint_sha256": "15cc9bf65a0f387aa1ba8d522fdcf199601f19cb1c37ac2c661e87046ede1cfe"
 }

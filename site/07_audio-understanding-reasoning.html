@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="4e4ba6c783de">
+<meta name="tutorial-source-digest" content="49b308505aec">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -1210,7 +1210,7 @@ $$</p>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>30 秒极简手算与 12 层分层梯度（<code>E07-13</code> 与图 39a）</strong>：取 1 维 2 样本极简例 $\tilde{\mathbf{h}}=(-1,+1)^\top$、$\tilde{\mathbf{y}}=(-1,+1)^\top$、正则 $\lambda=1$，算得 $\tilde{\mathbf{h}}^\top\tilde{\mathbf{h}}=2$、$\tilde{\mathbf{h}}^\top\tilde{\mathbf{y}}=2$，代入<a class="eq-ref" href="#eq-7-9">式 (7-9)</a> 得 $w^*=2/(2+1)=\mathbf{2/3\approx 0.667}$（无正则 $\lambda=0$ 时为 <code>1.0</code>，正则把权重往零拉回且确保分母永不为零）。在 12 层音频编码器（Pasad 等 <code>2107.04734</code>、LoRA-Whisper <code>2509.08454</code> 与 <code>E07-13</code> $\lambda=0.5$）上，声学峰在第 2 层、韵律峰在第 6 层、音素峰在第 7 层、语义峰在第 <strong>11 层</strong>，说话人准确率呈 U 形重现：<code>L1 0.8452 → L7 0.2262 → L12 0.6429</code>（回升 <strong><code>+0.4167</code></strong>）。</p>
+<p><strong>30 秒极简手算与 12 层分层梯度（<code>E07-13</code> 与图 39a）</strong>：取 1 维 2 样本极简例 $\tilde{\mathbf{h}}=(-1,+1)^\top$、$\tilde{\mathbf{y}}=(-1,+1)^\top$、正则 $\lambda=1$，算得 $\tilde{\mathbf{h}}^\top\tilde{\mathbf{h}}=2$、$\tilde{\mathbf{h}}^\top\tilde{\mathbf{y}}=2$，代入<a class="eq-ref" href="#eq-7-9">式 (7-9)</a> 得 $w^*=2/(2+1)=\mathbf{2/3\approx 0.667}$（无正则 $\lambda=0$ 时为 <code>1.0</code>，正则把权重往零拉回且确保分母永不为零）。在 12 层音频编码器（Pasad 等 <code>2107.04734</code>、LoRA-Whisper <code>2509.08454</code> 与 <code>E07-13</code> $\lambda=0.5$）上，声学峰在第 2 层、韵律峰在第 6 层、音素峰在第 7 层、语义峰在<strong>第 11 层</strong>，说话人准确率呈 U 形重现：<code>L1 0.8452 → L7 0.2262 → L12 0.6429</code>（回升 <strong><code>+0.4167</code></strong>）。</p>
 </blockquote>
 <details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>推导证明：岭回归截距解耦、正定可逆性与正则两极退化</summary>
@@ -1870,7 +1870,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="06_multistream-omni-architectures.html">← 第 6 章 · 多流自回归与统一全模态主干架构</a><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4e4ba6c783de</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>49b308505aec</code></div>
     </footer>
   </main>
   </div>

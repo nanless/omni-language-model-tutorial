@@ -2226,57 +2226,121 @@ def find_chrome() -> str:
     raise SystemExit("Chrome binary not found; set CHROME_BIN to build PDF.")
 
 
+_PDF_SAFE_ZH_SVG_REF_RE = re.compile(r'((?:src|href)=["\'])\.\./figures/svg/([A-Za-z0-9_.-]+\.svg)(["\'])')
+
+
+def _sanitize_zh_svg_fonts_for_pdf(svg_text: str) -> str:
+    """Replace macOS PingFang/Songti CJK fonts that corrupt ToUnicode maps into Kangxi radicals."""
+    safe_sans = "'STHeiti', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif"
+    safe_mono = "'Menlo', 'Monaco', 'Consolas', 'STHeiti', monospace"
+    out = svg_text.replace(
+        "'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif",
+        safe_sans,
+    )
+    out = out.replace(
+        "'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif",
+        safe_sans,
+    )
+    out = out.replace(
+        "'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace",
+        safe_mono,
+    )
+    out = re.sub(r"'PingFang SC'\s*,?\s*", "", out)
+    out = re.sub(r"'Songti SC'\s*,?\s*", "", out)
+    out = re.sub(r"'STSong'\s*,?\s*", "", out)
+    return out
+
+
 def print_pdf_with_chrome(html_path: Path, pdf_path: Path, timeout_sec: int = 1800) -> None:
     chrome = find_chrome()
-    with tempfile.TemporaryDirectory(prefix="chrome-pdf-profile-") as udd:
-        cmd = [
-            chrome,
-            "--headless=new",
-            "--disable-gpu",
-            "--no-sandbox",
-            "--allow-file-access-from-files",
-            f"--user-data-dir={udd}",
-            "--no-pdf-header-footer",
-            "--export-tagged-pdf",
-            "--timeout=1500000",
-            "--virtual-time-budget=120000",
-            f"--print-to-pdf={pdf_path}",
-            html_path.as_uri(),
-        ]
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        start = time.monotonic()
-        last_size = -1
-        stable_since: float | None = None
-        try:
-            while True:
-                rc = proc.poll()
-                if rc is not None:
-                    if rc != 0:
-                        err = proc.stderr.read().decode("utf-8", "replace")
-                        raise RuntimeError(f"Chrome exited with {rc}: {err[:500]}")
-                    break
-                if pdf_path.is_file():
-                    size = pdf_path.stat().st_size
-                    if size > 1024 and size == last_size:
-                        if stable_since is None:
-                            stable_since = time.monotonic()
-                        elif time.monotonic() - stable_since >= 8.0:
-                            proc.terminate()
-                            try:
-                                proc.wait(timeout=5)
-                            except subprocess.TimeoutExpired:
-                                proc.kill()
-                            break
-                    else:
-                        last_size = size
-                        stable_since = None
-                if time.monotonic() - start > timeout_sec:
+    html_src = html_path.read_text(encoding="utf-8")
+    svg_names = sorted({m.group(2) for m in _PDF_SAFE_ZH_SVG_REF_RE.finditer(html_src)})
+    svg_tmp_dir: tempfile.TemporaryDirectory[str] | None = None
+    chrome_html = html_path
+    temp_html_created = False
+    try:
+        if svg_names:
+            svg_src_root = (html_path.parent.parent / "figures" / "svg").resolve()
+            if svg_src_root.is_dir():
+                svg_tmp_dir = tempfile.TemporaryDirectory(dir=html_path.parent, prefix=".svg-safe-")
+                safe_dir = Path(svg_tmp_dir.name)
+                copied: set[str] = set()
+                for name in svg_names:
+                    src_file = svg_src_root / name
+                    if src_file.is_file():
+                        (safe_dir / name).write_text(
+                            _sanitize_zh_svg_fonts_for_pdf(src_file.read_text(encoding="utf-8")),
+                            encoding="utf-8",
+                        )
+                        copied.add(name)
+                if copied:
+                    rel_dir = safe_dir.name
+                    rewritten = _PDF_SAFE_ZH_SVG_REF_RE.sub(
+                        lambda m: f"{m.group(1)}{rel_dir}/{m.group(2)}{m.group(3)}"
+                        if m.group(2) in copied
+                        else m.group(0),
+                        html_src,
+                    )
+                    with tempfile.NamedTemporaryFile(
+                        dir=html_path.parent, prefix=".chrome-in-", suffix=".html", delete=False
+                    ) as tmp_f:
+                        chrome_html = Path(tmp_f.name)
+                    chrome_html.write_text(rewritten, encoding="utf-8")
+                    temp_html_created = True
+        with tempfile.TemporaryDirectory(prefix="chrome-pdf-profile-") as udd:
+            cmd = [
+                chrome,
+                "--headless=new",
+                "--disable-gpu",
+                "--no-sandbox",
+                "--allow-file-access-from-files",
+                f"--user-data-dir={udd}",
+                "--no-pdf-header-footer",
+                "--export-tagged-pdf",
+                "--timeout=1500000",
+                "--virtual-time-budget=120000",
+                f"--print-to-pdf={pdf_path}",
+                chrome_html.as_uri(),
+            ]
+            proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            start = time.monotonic()
+            last_size = -1
+            stable_since: float | None = None
+            try:
+                while True:
+                    rc = proc.poll()
+                    if rc is not None:
+                        if rc != 0:
+                            err = proc.stderr.read().decode("utf-8", "replace")
+                            raise RuntimeError(f"Chrome exited with {rc}: {err[:500]}")
+                        break
+                    if pdf_path.is_file():
+                        size = pdf_path.stat().st_size
+                        if size > 1024 and size == last_size:
+                            if stable_since is None:
+                                stable_since = time.monotonic()
+                            elif time.monotonic() - stable_since >= 8.0:
+                                proc.terminate()
+                                try:
+                                    proc.wait(timeout=5)
+                                except subprocess.TimeoutExpired:
+                                    proc.kill()
+                                break
+                        else:
+                            last_size = size
+                            stable_since = None
+                    if time.monotonic() - start > timeout_sec:
+                        proc.kill()
+                        raise TimeoutError(f"Chrome print-to-pdf timed out after {timeout_sec}s")
+                    time.sleep(0.5)
+            finally:
+                if proc.poll() is None:
                     proc.kill()
-                    raise TimeoutError(f"Chrome print-to-pdf timed out after {timeout_sec}s")
-                time.sleep(0.5)
-        finally:
-            if proc.poll() is None:
-                proc.kill()
+    finally:
+        if temp_html_created:
+            chrome_html.unlink(missing_ok=True)
+        if svg_tmp_dir is not None:
+            svg_tmp_dir.cleanup()
     if not pdf_path.is_file() or pdf_path.stat().st_size < 1024:
         raise RuntimeError("Chrome produced missing or empty PDF")
     with pdf_path.open("rb") as stream:
