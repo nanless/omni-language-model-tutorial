@@ -5,9 +5,9 @@ Both editions are independent processes over the same sources, so running them a
 the same time nearly halves wall-clock time compared with doing them in sequence.
 
 Usage (from repository root):
-    .venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-14
+    .venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-25
     .venv/bin/python scripts/build_pdf_both.py --fast --skip-if-unchanged
-    .venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-14 --min-pages 1100
+    .venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-25 --min-pages 950
 """
 from __future__ import annotations
 

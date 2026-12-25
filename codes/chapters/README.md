@@ -4,9 +4,9 @@
 
 **[← 返回项目主页](../../README.md)** · **[全书 26 篇导读目录](../../chapters/00_overview.md)** · **[算法覆盖表 COVERAGE.md](ch00/COVERAGE.md)** · **[第三方许可 THIRD_PARTY.md](ch00/THIRD_PARTY.md)** · **[8 篇 Layer-2 源码手册](ch00/research/README.md)** · **[268 仓上游参考索引](ch00/upstream/README.md)**
 
-23 套入口共有 338 个注册键，[`review_exercises.py`](../../scripts/review_exercises.py) 共核验 342 条目录记录（含 338 道正文稳定编号练习与 4 道仅 CLI 扩展题 `E11-09`～`E11-12`）。用 `--list --json` 查看每项的别名、章节、算法核和正文题号。附录 B 把 12 题合成 8 张卡，例如正文 E22-10 运行 E22-06。附录 C 的 E23-01 与 22.1 对应同一验证器。
+23 套入口共有 338 个注册键，[`review_exercises.py`](../../scripts/review_exercises.py) 共核验 342 条目录记录（含 338 道正文稳定编号练习与 4 道仅 CLI 扩展题 `E11-09`～`E11-12`）。用 `--list --json` 查看每项的别名、章节、算法核和正文题号。附录 B 默认列表展示 8 张排障卡（`C01`–`C08`），同时全部 12 道正文题均支持 `--exercise E22-01`–`E22-12` 独立运行；附录 C 的 `E23-01` 对应主键 `23.1`（兼容旧别名 `22.1` / `21.1`）。
 
-下表共索引 **58 个 `core/*.py` 模块**：含 36 个 Track B 之前规划的逻辑核、2 个 Track B 新增模块——即 `ch03/core/tonal_pitch_collapse.py` 与 `ch05/core/codeswitch_lal.py`——以及 `ch14`～`ch19` 拆分的 20 个子模块；另在 [`ch00/handbook_inputs.py`](ch00/handbook_inputs.py) 提供面向 HB-01 的可选 Torch 音频适配器（由 `tests/test_revision_handbooks.py` 覆盖测试）。
+下表共索引 **58 个 `core/*.py` 模块**：含 36 个 Track B 之前规划的逻辑核、2 个 Track B 新增模块——即 `ch03/core/tonal_pitch_collapse.py` 与 `ch05/core/codeswitch_lal.py`——以及 `ch14`～`ch19` 拆分的 20 个子模块；另在 [`ch00/handbook_inputs.py`](ch00/handbook_inputs.py) 提供面向 HB-01 的可选 Torch 音频适配器（由 `tests/test_revision_handbooks.py` 覆盖测试），在 [`ch00/real_audio_loader.py`](ch00/real_audio_loader.py) 提供 18 段真实母源 WAV（`assets/audio/real_voice/downloaded/`）的确定性重采样、RMS 归一化与 SHA-256 溯源加载器。
 
 ## 按章运行
 
@@ -36,17 +36,23 @@
 | [appendix_b](appendix_b/) · [附录 B · 学习路线、领域地图、六级排障树与综合实战](../../chapters/22_appendix-guide.md) | [cascade_triage](appendix_b/core/cascade_triage.py) | E22-01–E22-08（兼容 E21-*，8） | — | 1 | `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b` |
 | [appendix_c](appendix_c/) · [附录 C · 关卡 3 进阶数学工具箱（按需查阅）](../../chapters/23_appendix-advanced-math.md) | — | 23.1–23.6（兼容 22.*，6） | — | 3 | `.venv/bin/python -m codes.chapters.appendix_c.verify_gate3` |
 
-此外，[15 分钟入门前哨](../../chapters/00a_quickstart.md) 对应独立入口 `.venv/bin/python -m codes.chapters.ch00.quickstart_demo`，用 4 步串联 16 kHz 元音共振峰合成、100 Hz 对数梅尔谱、25 Hz RVQ 与 1150 ms 级联对比 320 ms 原生全双工延迟；零基础首个音频实验可运行 `.venv/bin/python -m codes.chapters.ch00.first_omni_lab`。
+此外，[15 分钟入门前哨](../../chapters/00a_quickstart.md) 对应独立入口 `.venv/bin/python -m codes.chapters.ch00.quickstart_demo`（注：`quickstart_demo` 仅输出中文标签），用 4 步串联 16 kHz 元音共振峰合成、100 Hz 对数梅尔谱、25 Hz RVQ 与 1150 ms 级联对比 320 ms 原生全双工延迟；零基础首个音频实验可运行 `.venv/bin/python -m codes.chapters.ch00.first_omni_lab`。
 
 全部 99 份分图 JSON 报告（支撑 **169 张双语插图**）由两个定量脚本同步写出：[`scripts/make_quant_part1.py`](../../scripts/make_quant_part1.py) 产出 44 份，涵盖 `figure00`～`figure44` 且不含已退役 `figure05`；[`scripts/make_quant_part2.py`](../../scripts/make_quant_part2.py) 产出 55 份，涵盖 `figure45`～`figure87`（含 `80b`/`82b`）与 `figure155`～`figure164`，原 `figure57b` 已退役。
 
 
 ## 统一 CLI 快速上手与全量零 GPU 核验
 
-在仓库根目录安装 [`requirements.txt`](../../requirements.txt) 后，除全量运行整章实验外，可使用共享运行器 [`ch00/cli_runner.py`](ch00/cli_runner.py) 的统一参数按题号或难度分级精确定位并打印中间步骤（`--tier 1|2|3|4` 依次对应 `T1 热身`、`T2 推导`、`T3 实验`、`T4 系统`），以及使用音频生成器的 `--guide` 盲听导览模式：
+在仓库根目录安装 [`requirements.txt`](../../requirements.txt) 后，推荐直接使用统一语义路由脚本 [`scripts/omni_lab.py`](../../scripts/omni_lab.py)（按现行 26 章编号自动映射底层兼容包 `code_pkg`），或直接使用共享运行器 [`ch00/cli_runner.py`](ch00/cli_runner.py) 的统一参数按题号或难度分级精确定位并打印中间步骤（`--tier 1|2|3|4` 依次对应 `T1 热身`、`T2 推导`、`T3 实验`、`T4 系统`），以及使用音频生成器的 `--guide` 盲听导览模式：
 
 ```bash
-# 1. 入门演示、首个音频实验、单章整跑与附录 C 定理核验
+# 0. 推荐：统一语义 CLI scripts/omni_lab.py（按现行 26 章编号自动路由，无需记忆兼容目录）
+.venv/bin/python scripts/omni_lab.py list
+.venv/bin/python scripts/omni_lab.py run E06-01 --trace
+.venv/bin/python scripts/omni_lab.py run ch06 --exercise E06-01 --json
+.venv/bin/python scripts/omni_lab.py audio ch09 --lang zh
+
+# 1. 入门演示（仅输出中文标签）、首个音频实验、单章整跑与附录 C 定理核验
 .venv/bin/python -m codes.chapters.ch00.quickstart_demo
 .venv/bin/python -m codes.chapters.ch00.first_omni_lab
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
@@ -81,26 +87,26 @@ Windows PowerShell 用户先设置 `$env:PYTHONUTF8 = "1"`，再将 `.venv/bin/p
 
 ## 18 套确定性音频资产（112 段 WAV）、`--guide` 盲听与 `--check` 只读契约
 
-全书发布级合成音频共 **18 套、112 段 WAV**（新增 `ch04` 2 段、`ch09` 4 段、`ch10` 4 段），分别由各章 `examples/generate_chXX_audio.py` 生成。所有生成器均遵循五项声学与文件安全约定：同对比组共享显式导出增益（不做逐文件峰值归一化）、双精度 `float64` 向偶舍入至 PCM16 保证跨平台逐字节一致、网页端禁止自动播放并附音量提示、通过 [`ch00/io_contracts.py`](ch00/io_contracts.py) 强制校验目录成员与严格 JSON，以及全部 **18/18** 套生成器均同时支持零写入 `--check` 只读重放校验与 `--guide` 三步盲听导览卡片输出。
+全书发布级确定性对照音频共 **18 套、112 段 WAV**，由各章 `examples/generate_chXX_audio.py` 生成：其中 108 段基于 `assets/audio/real_voice/downloaded/` 下 18 段真实音频母源经 [`ch00/real_audio_loader.py`](ch00/real_audio_loader.py) 或标准库 `wave` 做确定性 DSP 加工而成，另含 4 段纯物理机制演示 WAV（第 0 章 2 段 400–3600 Hz Nyquist 扫频与第 20 章 2 段干咳/哮鸣呼吸音）。所有生成器均遵循五项声学与文件安全约定：同对比组共享显式导出增益（不做逐文件峰值归一化）、双精度 `float64` 向偶舍入至 PCM16 保证跨平台逐字节一致、网页端禁止自动播放并附音量提示、通过 [`ch00/io_contracts.py`](ch00/io_contracts.py) 强制校验目录成员与严格 JSON，以及全部 **18/18** 套生成器均同时支持零写入 `--check` 只读重放校验与 `--guide` 三步盲听导览卡片输出。
 
 | 音频目录与清单 | WAV 数 | 只读 `--check` 与盲听 `--guide` 命令（前缀 `.venv/bin/python -m`） | 核心听觉对照与失效边界 |
 |---|---:|---|---|
-| [`ch00/audio`](ch00/audio/MANIFEST.json) | 4 | `codes.chapters.ch00.examples.generate_ch00_audio --check` / `--guide` | 16 kHz 扫频 vs 4 kHz 混叠折返；16-bit vs 4-bit 均匀 PCM 量化底噪 |
-| [`ch02/audio`](ch02/audio/MANIFEST.json) | 6 | `codes.chapters.ch02.examples.generate_ch02_audio --check` / `--guide` | 干净元音、STFT COLA 重建、40-bin vs 8-bin Mel 逆重建与 50/12.5 Hz 压缩 |
-| [`ch03/audio`](ch03/audio/MANIFEST.json) | 8 | `codes.chapters.ch03.examples.generate_ch03_audio --check` / `--guide` | RVQ `Q=1/2/4` 码率渐进、FSQ 3 级 vs 8 级网格、硬切块爆音 vs OLA 平滑 |
-| [`ch04/audio`](ch04/audio/MANIFEST.json) | 2 | `codes.chapters.ch04.examples.generate_ch04_audio --check` / `--guide` | 四音节 `q=1` 与 `q=2..8` 0 ms 对齐 vs +80 ms（1 帧）错位幽灵双回声涂抹 |
-| [`ch05/audio`](ch05/audio/MANIFEST.json) | 6 | `codes.chapters.ch05.examples.generate_ch05_audio --check` / `--guide` | 干净语音、5 dB 低信噪比、静音幻觉诱发段、双说话人参考与双讲重叠 |
-| [`ch06/audio`](ch06/audio/MANIFEST.json) | 6 | `codes.chapters.ch06.examples.generate_ch06_audio --check` / `--guide` | 中性/兴奋/低沉韵律对照；CFG `w=1/3/8` 欠引导、均衡与共振峰过冲削波 |
-| [`ch07/audio`](ch07/audio/MANIFEST.json) | 6 | `codes.chapters.ch07.examples.generate_ch07_audio --check` / `--guide` | 兴奋/平静/迟疑副语言情绪、复合声学场景与 `A→B` / `B→A` 时序反转 |
-| [`ch08/audio`](ch08/audio/MANIFEST.json) | 6 | `codes.chapters.ch08.examples.generate_ch08_audio --check` / `--guide` | 和弦目标轨、打击乐残差轨、混合与 SAM Audio 分离；音画同步 vs 120 ms 失步 |
-| [`ch09/audio`](ch09/audio/MANIFEST.json) | 4 | `codes.chapters.ch09.examples.generate_ch09_audio --check` / `--guide` | 野外 -2.2 dB 带噪削波 vs Emilia 44.48 dB 清洗；Gen-0 自然语调 vs Gen-8 递归平调塌缩 |
-| [`ch10/audio`](ch10/audio/MANIFEST.json) | 4 | `codes.chapters.ch10.examples.generate_ch10_audio --check` / `--guide` | WER reward hacking 机械慢速平调 vs KL 韵律护栏；GRPO 高温抖动毛刺 vs GSPO 平滑对齐 |
-| [`ch11/audio`](ch11/audio/MANIFEST.json) | 10 | `codes.chapters.ch11.examples.generate_ch11_audio --check` / `--guide` | 200 ms vs 1200 ms 接话、回馈词续说 vs 误打断、真打断退让、回声自打断与 440 Hz Prefill |
-| [`ch12/audio`](ch12/audio/MANIFEST.json) | 6 | `codes.chapters.ch12.examples.generate_ch12_audio --check` / `--guide` | 16 kHz 原声、5% 丢包零填充 vs 线性 PLC、蓝牙 HFP 8 kHz、PSTN 3.4 kHz 与回声泄漏 |
-| [`ch13/audio`](ch13/audio/MANIFEST.json) | 8 | `codes.chapters.ch13.examples.generate_ch13_audio --check` / `--guide` | FP32 参考、混合精度 vs 全 INT4 声码器蜂鸣、W4A8/W4A4 擦音与 2 步 MeanFlow |
-| [`ch15/audio`](ch15/audio/MANIFEST.json) | 8 | `codes.chapters.ch15.examples.generate_ch15_audio --check` / `--guide` | 带噪混响、激进降噪音乐噪声、观测叠加、FOA 双耳 $\pm 45^\circ$ vs 单声道坍缩与 2/12 ms 梳状滤波 |
-| [`ch16/audio`](ch16/audio/MANIFEST.json) | 6 | `codes.chapters.ch16.examples.generate_ch16_audio --check` / `--guide` | 参考短语、低码率离散蜂鸣、无/有 $\sigma$-VAE 连续漂移对比与 2/8 步离散扩散 |
-| [`ch17/audio`](ch17/audio/MANIFEST.json) | 8 | `codes.chapters.ch17.examples.generate_ch17_audio --check` / `--guide` | 合成参考、局部拼接篡改、高频对抗与提示注入、波形 vs 潜空间水印与声纹匿名 |
+| [`ch00/audio`](ch00/audio/MANIFEST.json) | 4 | `codes.chapters.ch00.examples.generate_ch00_audio --check` / `--guide` | 16 kHz 物理扫频 vs 4 kHz 混叠折返；真实中文女声（`zh_female_clean.wav`）16-bit vs 4-bit 均匀 PCM 量化底噪 |
+| [`ch02/audio`](ch02/audio/MANIFEST.json) | 6 | `codes.chapters.ch02.examples.generate_ch02_audio --check` / `--guide` | 真实中文女声干声基准（`zh_female_clean.wav`）、STFT COLA 重建、40-bin vs 8-bin Mel 逆重建与 50/12.5 Hz 压缩 |
+| [`ch03/audio`](ch03/audio/MANIFEST.json) | 8 | `codes.chapters.ch03.examples.generate_ch03_audio --check` / `--guide` | 真实英文女声参考（`en_female_clean.wav`）RVQ `Q=1/2/4` 码率渐进、FSQ 3 级 vs 8 级网格、硬切块爆音 vs OLA 平滑 |
+| [`ch04/audio`](ch04/audio/MANIFEST.json) | 2 | `codes.chapters.ch04.examples.generate_ch04_audio --check` / `--guide` | 真实双语者语音（`zh_female_clean.wav` + `zh_male_clean.wav`）`q=1` 与 `q=2..8` 0 ms 对齐 vs +80 ms（1 帧）错位双回声涂抹 |
+| [`ch05/audio`](ch05/audio/MANIFEST.json) | 6 | `codes.chapters.ch05.examples.generate_ch05_audio --check` / `--guide` | 真实男声、叠加真实餐厅底噪 5 dB 低信噪比、静音幻觉诱发段、双说话人参考与双讲重叠 |
+| [`ch06/audio`](ch06/audio/MANIFEST.json) | 6 | `codes.chapters.ch06.examples.generate_ch06_audio --check` / `--guide` | 真实英文中性/快语速高表现力/低沉慢速韵律对照；CFG `w=1/3/8` 欠引导、均衡与共振峰过冲削波 |
+| [`ch07/audio`](ch07/audio/MANIFEST.json) | 6 | `codes.chapters.ch07.examples.generate_ch07_audio --check` / `--guide` | 真实英语激动/平静/迟疑副语言情绪、警笛+人声与雨声+钢琴复合声学场景及 `A→B` / `B→A` 时序反转 |
+| [`ch08/audio`](ch08/audio/MANIFEST.json) | 6 | `codes.chapters.ch08.examples.generate_ch08_audio --check` / `--guide` | 真实巴赫钢琴目标轨、非洲鼓残差轨、混合与 SAM Audio 分离；音画同步 vs 120 ms 失步 |
+| [`ch09/audio`](ch09/audio/MANIFEST.json) | 4 | `codes.chapters.ch09.examples.generate_ch09_audio --check` / `--guide` | 真实母源野外 -2.2 dB 带噪削波 vs Emilia 44.48 dB 清洗；Gen-0 自然语调 vs Gen-8 递归平调塌缩 |
+| [`ch10/audio`](ch10/audio/MANIFEST.json) | 4 | `codes.chapters.ch10.examples.generate_ch10_audio --check` / `--guide` | 真实人声 DSP 扰动对照：WER reward hacking 机械慢速平调 vs KL 韵律护栏；GRPO 高温抖动毛刺 vs GSPO 平滑对齐 |
+| [`ch11/audio`](ch11/audio/MANIFEST.json) | 10 | `codes.chapters.ch11.examples.generate_ch11_audio --check` / `--guide` | 真实双语多说话人对话：200 ms vs 1200 ms 接话、回馈词续说 vs 误打断、真打断退让、回声自打断与 440 Hz Prefill |
+| [`ch12/audio`](ch12/audio/MANIFEST.json) | 6 | `codes.chapters.ch12.examples.generate_ch12_audio --check` / `--guide` | 真实 16 kHz 原声、5% 丢包零填充 vs 线性 PLC、蓝牙 HFP 8 kHz、PSTN 3.4 kHz 与回声泄漏 |
+| [`ch13/audio`](ch13/audio/MANIFEST.json) | 8 | `codes.chapters.ch13.examples.generate_ch13_audio --check` / `--guide` | FP32 真实人声参考、混合精度 vs 全 INT4 声码器蜂鸣、W4A8/W4A4 擦音与 2 步 MeanFlow |
+| [`ch15/audio`](ch15/audio/MANIFEST.json) | 8 | `codes.chapters.ch15.examples.generate_ch15_audio --check` / `--guide` | 带噪混响真实人声、激进降噪音乐噪声、观测叠加、FOA 双耳 $\pm 45^\circ$ vs 单声道坍缩与 2/12 ms 梳状滤波 |
+| [`ch16/audio`](ch16/audio/MANIFEST.json) | 6 | `codes.chapters.ch16.examples.generate_ch16_audio --check` / `--guide` | 真实男声参考短语、低码率离散蜂鸣、无/有 $\sigma$-VAE 连续漂移对比与 2/8 步离散扩散 |
+| [`ch17/audio`](ch17/audio/MANIFEST.json) | 8 | `codes.chapters.ch17.examples.generate_ch17_audio --check` / `--guide` | 真实人声参考（`en_female_clean.wav`）、局部拼接篡改、高频对抗与提示注入、波形 vs 潜空间水印与声纹匿名 |
 | [`ch18/audio`](ch18/audio/MANIFEST.json) | 4 | `codes.chapters.ch18.examples.generate_ch18_audio --check` / `--guide` | 数字人口型同步 vs 120 ms 滞后、机械臂接触撞击声与车间噪声下 VoiceGuard 急停 |
 | [`ch19/audio`](ch19/audio/MANIFEST.json) | 10 | `codes.chapters.ch19.examples.generate_ch19_audio --check` / `--guide` | 普通话四声低码率坍塌、口吃与构音障碍、干咳/哮鸣、鸟鸣混叠与轴承 BPFO 故障 |
 

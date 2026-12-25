@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "omni-language-model-tutorial"
 version = "2.0.0"
-description = "Speech, Audio & Omni-Modal Language Models: Zero-GPU Pure-NumPy Textbook & Interactive Labs (2026-12 Edition)"
+description = "Speech, Audio & Omni-Modal Language Models: 26-Chapter Zero-GPU Pure-NumPy Textbook, Real Audio & 14 Interactive Labs (2026-12-25 Edition)"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT AND CC-BY-NC-SA-4.0"
@@ -43,13 +43,14 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/nanless/omni-language-model-tutorial"
+Homepage = "https://nanless.github.io/omni-language-model-tutorial/"
 Repository = "https://github.com/nanless/omni-language-model-tutorial"
 Issues = "https://github.com/nanless/omni-language-model-tutorial/issues"
 
 [project.scripts]
 first-omni-lab = "codes.chapters.ch00.first_omni_lab:main"
 ch00-exercises = "codes.chapters.ch00.chapter00_exercises:main"
+omni-lab = "scripts.omni_lab:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
@@ -70,6 +71,10 @@ scripts = [
   "pdf_math.js",
   "evidence_search.html",
   "figure_en_translations.json",
+  "legacy_redirects.json",
+  "svg_en_translations.json",
+  "site_assets/*",
+  "verify_site_browser.mjs",
   "course_home/*",
   "course_home_en/*",
 ]

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "purpose": "Real human speech anchors for chapters 3/5/6/11/17 (CC0/PD only, no synthetic voices)",
+  "purpose": "Real human speech anchors for chapters 3/4/5/9/16 (legacy packages ch03/ch05/ch06/ch11/ch17; CC0/PD only, no synthetic voices)",
   "count": 9,
   "clips": [
     {

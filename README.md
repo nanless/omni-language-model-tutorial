@@ -8,15 +8,17 @@
 
 全书按四级数学阶梯循序展开：第 0 章线性补齐关卡 1A–1B 底座（声学采样、时频分析、1D 卷积与 Transformer 注意力/RoPE），关卡 2a–2b（量化、CTC、流匹配与延迟模式）在第 3～6 章主讲节就地推导（索引见第 0 章 §0.3.1），附录 C（关卡 3）按需查阅；正文贯通**听觉前端与神经编解码、单流识别与合成、多流全模态主干与音视频生成、全双工 Voice Agent、数据预训练与音频强化学习、流式端侧部署、评测与安全治理**，并延伸至四大跨学科前沿专题（第 17～20 章）。
 
-**[🚀 15 分钟零 GPU 上手](chapters/00a_quickstart.md)** · **[在线交互式课程站 →](https://nanless.github.io/omni-language-model-tutorial/site/)** · **[交互式术语表](https://nanless.github.io/omni-language-model-tutorial/site/glossary.html)** · **[生态与模型看板](https://nanless.github.io/omni-language-model-tutorial/site/ecosystem.html)** · **[🔊 4 组失效反例试听](https://nanless.github.io/omni-language-model-tutorial/site/#course-cases)** · **[▶ 零安装 Mel/RVQ 实验室](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html)** · **[中文合订本 PDF](dist/omni-lm-tutorial.pdf)** · [全书 26 篇导读目录](chapters/00_overview.md) · **[HB-07 端到端实战](codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)** · **[English Edition](README_EN.md)**
+- **快速上手**：**[🚀 15 分钟零 GPU 上手](chapters/00a_quickstart.md)** · [全书 26 篇导读目录](chapters/00_overview.md) · **[HB-07 端到端实战](codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)** · **[English Edition](README_EN.md)**
+- **在线交互**：**[在线交互式课程站 →](https://nanless.github.io/omni-language-model-tutorial/site/)** · **[交互式术语表](https://nanless.github.io/omni-language-model-tutorial/site/glossary.html)** · **[生态与模型看板](https://nanless.github.io/omni-language-model-tutorial/site/ecosystem.html)** · **[🔊 4 组失效反例试听](https://nanless.github.io/omni-language-model-tutorial/site/#course-cases)** · **[▶ 零安装 Mel/RVQ 实验室](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html)**
+- **合订本 PDF**：**[中文合订本 PDF（1,029 页 / 43.8 MiB / 575 级书签）](https://nanless.github.io/omni-language-model-tutorial/dist/omni-lm-tutorial.pdf)**（仓内文件：[`dist/omni-lm-tutorial.pdf`](dist/omni-lm-tutorial.pdf)） · **[English PDF（1,101 pages / 40.3 MiB / 575 bookmarks）](https://nanless.github.io/omni-language-model-tutorial/dist/omni-lm-tutorial-en.pdf)**（仓内文件：[`dist/omni-lm-tutorial-en.pdf`](dist/omni-lm-tutorial-en.pdf)）
 
-**26 篇中英双语主文档 · 8 篇源码与实战手册 · 36 套零 GPU 纯 NumPy 算法内核（58 个源码文件） · 338 道可运行练习 · 39 对章节教学 SVG + 169 对双语 PNG · 18 段真实音频母源 + 9 段独立 LibriVox 切片 + 112 段对照 WAV（站点 165 个 `<audio>` 播放器） · 14 枚离线双语交互浏览器工具（6 个综合实验室 + 8 枚章节微模拟器）**
+**26 篇中英双语主文档 · 8 篇源码与实战手册 · 36 套零 GPU 纯 NumPy 算法内核（58 个源码文件） · 338 道可运行练习 · 487 组编号公式（`\tag`） · 39 对章节教学 SVG + 169 对双语 PNG · 18 段真实音频母源 + 9 段独立 LibriVox 切片 + 112 段对照 WAV（站点 165 个 `<audio>` 播放器） · 14 枚离线双语交互浏览器工具（6 个综合实验室 + 8 枚章节微模拟器） · 268 个 SHA 锁定开源仓库 · 831 篇活跃论文 · 1,211 项基准字段 · 1,070 项证据锁**
 
-代码采用 [MIT 许可证](LICENSE)，原创正文、实战手册与教学插图采用 [CC BY-NC-SA 4.0 许可证](LICENSE-DOCS)。本地[中文站](site/index.html)（含[交互式术语表](site/glossary.html)与[生态看板](site/ecosystem.html)）和[英文站](site_en/index.html)使用离线 MathJax 和随仓 WAV，零 CDN 依赖。[中文 PDF](dist/omni-lm-tutorial.pdf) 和[英文 PDF](dist/omni-lm-tutorial-en.pdf) 可离线阅读，音频与实验室链接需联网。
+代码采用 [MIT 许可证](LICENSE)，原创正文、实战手册与教学插图采用 [CC BY-NC-SA 4.0 许可证](LICENSE-DOCS)。本地[中文站](site/index.html)（含[交互式术语表](site/glossary.html)与[生态看板](site/ecosystem.html)）和[英文站](site_en/index.html)使用离线 MathJax 和随仓 WAV，零 CDN 依赖。[中文 PDF](https://nanless.github.io/omni-language-model-tutorial/dist/omni-lm-tutorial.pdf)（仓内 [`dist/omni-lm-tutorial.pdf`](dist/omni-lm-tutorial.pdf)）和[英文 PDF](https://nanless.github.io/omni-language-model-tutorial/dist/omni-lm-tutorial-en.pdf)（仓内 [`dist/omni-lm-tutorial-en.pdf`](dist/omni-lm-tutorial-en.pdf)）支持离线阅读，外链音频与在线实验室需联网。
 
-[按章节查看新增研究（含 2026-12-25 增量）](docs/evidence-review.md#dec-2026-25) · [模型与 API 变更](codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)
+[按章节查看前沿文献与证据核验](docs/evidence-review.md#dec-2026-25) · [模型与 API 变更](codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)
 
-> **信息截止日期：2026-12-25**。本版将全仓上游仓库锁表（268 仓）、模型与商业 API 生命周期基准及前沿文献覆盖统一推进至 2026-12-25。语音模型的接口状态、实验版本和实际测量日期分开标注；引用榜单或估算成本前，请核对对应的数据划分与输入条件。课程站配套提供交互式白话词典与生态看板（由 `docs/glossary.md`、`SOURCES.lock.json` 与 `reports/snapshots/2026-12.json` 单源驱动），练习侧提供 `omni-lab` 统一语义入口以便按现行章号运行。
+> **信息截止日期：2026-12-25**。全仓上游仓库锁表（268 仓）、模型与商业 API 生命周期基准及前沿文献均按 2026-12-25 口径核定。语音模型的接口状态、实验版本和实际测量日期分开标注；引用榜单或估算成本前，请核对对应的数据划分与输入条件。课程站配套提供交互式白话词典与生态看板，由 [`docs/glossary.md`](docs/glossary.md)、[`codes/chapters/ch00/SOURCES.lock.json`](codes/chapters/ch00/SOURCES.lock.json) 与 [`reports/snapshots/2026-12.json`](reports/snapshots/2026-12.json) 单源驱动，练习侧提供 `omni-lab` 统一语义入口，按现行章号运行。
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/course-cover-still.svg">
@@ -27,11 +29,11 @@
 
 ## 按目标三选一起步：三轨学习入口
 
-读者背景与目标各异，全书将下方的 **Track A–D 四条既有阅读轨道**收拢为以下**三个顶层入口**，方便在 30 秒内锁定起点：
+读者背景与目标各异，全书将下方的 **Track A–D 四条阅读轨道**归纳为以下**三个顶层入口**，方便在 30 秒内锁定起点：
 
-| 入口轨道 | 适合谁与预计投入 | 对应既有轨道 | 建议起点与核心路线 |
+| 入口轨道 | 适合谁与预计投入 | 对应轨道 | 建议起点与核心路线 |
 | :--- | :--- | :--- | :--- |
-| **轨道一 · 一页速览与架构选型** | 产品与系统架构师、工程负责人、想先看全局再看推导的新手（**2～3 小时**） | `Track A` 起步 | 免安装试听 [Lab 1](assets/readme/lab/lab01_mel_rvq_codec.html) 与 [Lab 4](assets/readme/lab/lab04_duplex_latency_bargein.html) → [`00a` 首跑](chapters/00a_quickstart.md) → [Ch01](chapters/01_problem-definition.md) 与 [`§1.4.5` 指标许可速查卡](chapters/01_problem-definition.md#sec-1-4-5) → [Ch06](chapters/06_multistream-omni-architectures.md) → [Ch09](chapters/09_full-duplex-dialogue.md)–[Ch10](chapters/10_voice-agent-engineering.md) → [Ch15](chapters/15_evaluation-benchmarks-selection.md)（四条评测红线与 `L01–L29` 29 条许可审计） |
+| **轨道一 · 一页速览与架构选型** | 产品与系统架构师、工程负责人、想先看全局再看推导的新手（**2～3 小时**） | `Track A` 起步 | 免安装试听 [Lab 1](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html) 与 [Lab 4](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html) → [`00a` 首跑](chapters/00a_quickstart.md) → [Ch01](chapters/01_problem-definition.md) 与 [`§1.4.5` 指标许可速查卡](chapters/01_problem-definition.md#sec-1-4-5) → [Ch06](chapters/06_multistream-omni-architectures.md) → [Ch09](chapters/09_full-duplex-dialogue.md)–[Ch10](chapters/10_voice-agent-engineering.md) → [Ch15](chapters/15_evaluation-benchmarks-selection.md)（四条评测红线与 `L01–L29` 29 条许可审计） |
 | **轨道二 · 零基础系统学习主干** | 零基础初学者、高校学生、语音或纯文本 LLM 工程师（循序通关主教材，**无需 GPU**） | `Track B` + `Track C` 跳读 | [`00a`](chapters/00a_quickstart.md) → [Ch00](chapters/00_math-foundations.md)（**关卡 1A → 1B**；背景跳读查双背景表）→ [第 1～3 章](chapters/01_problem-definition.md)（问题定义、前端与 RVQ/FSQ 编解码）→ [第 4～6 章](chapters/04_asr-translation-speaker.md)（识别、合成与多流主干，就地推导关卡 2a–2b）→ **[Ch09](chapters/09_full-duplex-dialogue.md)–[Ch10](chapters/10_voice-agent-engineering.md)（全双工与 Voice Agent）→ [Ch11](chapters/11_data-engineering-and-multimodal-pretraining.md)–[Ch13](chapters/13_audio-reinforcement-learning.md)（数据预训练、SFT 偏好与在线音频 RL）→ [Ch14](chapters/14_streaming-serving-edge.md)–[Ch16](chapters/16_safety-watermarking-privacy.md)（流式量化、评测与安全）** |
 | **轨道三 · 前沿研究与生产实战** | 学术研究者、后训练与推理专家、需复现开源权重或上线子 400 ms 语音智能体的团队 | `Track D` + `HB-00`–`HB-07` | [Ch07](chapters/07_audio-understanding-reasoning.md)–[Ch08](chapters/08_music-sfx-av-generation.md) 与四大前沿专题 [Ch17](chapters/17_continuous-and-diffusion-audio-lm.md)–[Ch20](chapters/20_clinical-neuro-and-scientific-acoustics.md) + [附录 C](chapters/23_appendix-advanced-math.md)（关卡 3 证明）→ **[8 篇源码与复现手册](codes/chapters/ch00/research/README.md)**（`268` 个 SHA 锁定仓库）→ **[HB-07 毕业实战](codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**（子 400 ms WebRTC Voice Agent 与 Omni LoRA SFT/量化部署） |
 
@@ -91,11 +93,17 @@ python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 
 程序列出的 1150 ms 和 320 ms 是两种管线的示例预算。另一个 25 Hz、每级 4 个码字的 50～200 bps 实验可用 `.venv/bin/python -m codes.chapters.ch00.quickstart_demo` 运行。第三行执行测试。
 
-如果想继续跑通第 0 章全部 8 道零 GPU 基础数学练习，可接着执行：
+如果想继续跑通第 0 章全部 8 道零 GPU 基础数学练习，或使用统一语义入口按现行章号运行练习、查看章节试听清单与启动支持 HTTP 206 拖动定位的本地课程站，可接着执行：
 
 ```bash
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
+.venv/bin/python scripts/omni_lab.py list
+.venv/bin/python scripts/omni_lab.py run ch04
+.venv/bin/python scripts/omni_lab.py audio ch03 --list-only
+.venv/bin/python scripts/serve_site.py --port 8877
 ```
+
+执行 `.venv/bin/python -m pip install -e . --no-deps` 后，也可直接运行 `omni-lab list`、`omni-lab run ch04` 与 `omni-lab audio ch03 --list-only`。`scripts/serve_site.py` 启动后，在浏览器打开 `http://127.0.0.1:8877/site/index.html`（英文版为 `http://127.0.0.1:8877/site_en/index.html`）即可本地预览全套课程站、交互工具与离线音频。
 
 ---
 
@@ -140,12 +148,12 @@ python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 
 全站统一采用四条阅读轨道（详细分周步骤与双背景自检表见[全书导读第 3 节](chapters/00_overview.md)与[附录 B §22.1](chapters/22_appendix-guide.md#sec-22-1)）：
 
-试做[四站练习](docs/learning-path.md)。从第一组音频帧到迟到的查单结果、反讽请求和鸟鸣，每次只改一个条件，再核对预测。
-
 - **Track A · 周末全景速览**（`6～8 小时`）：面向架构师、技术负责人与想先看全局的读者。跑通[入门前哨](chapters/00a_quickstart.md)与 Lab 1 / Lab 4，读[关卡 1A](chapters/00_math-foundations.md#sec-0-1) → [第 1 章](chapters/01_problem-definition.md) → [第 9～10 章](chapters/09_full-duplex-dialogue.md) → [第 11 章 §11.2](chapters/11_data-engineering-and-multimodal-pretraining.md#sec-11-2) → [第 15 章](chapters/15_evaluation-benchmarks-selection.md)，快速建立范式、延迟、成本与评测红线判断力。
 - **Track B · 核心算法与 Voice Agent 主线**（约 6 周）：面向零基础与工程读者。按自然线性顺序通关关卡 1A→1B→2a→2b 与第 0～16 章（**[Ch09–10](chapters/09_full-duplex-dialogue.md) 全双工与智能体 → [Ch11](chapters/11_data-engineering-and-multimodal-pretraining.md) 数据预训练 → [Ch12](chapters/12_multimodal-sft-and-preference.md) SFT/偏好 → [Ch13](chapters/13_audio-reinforcement-learning.md) 在线 RL → [Ch14–16](chapters/14_streaming-serving-edge.md) 部署评测与安全**），联动[§3.3.4 声调](chapters/03_neural-codecs-tokenizers.md#sec-3-3-4)、[§4.2.5 语码转换](chapters/04_asr-translation-speaker.md#sec-4-2-5)与[§4.3 同传](chapters/04_asr-translation-speaker.md#sec-4-3)，最后完成 [HB-07 实战](codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)（首遍跳过附录 C）。
-- **Track C · DSP / LLM 双背景直通**（`2～4 周`）：面向已有传统语音 DSP 背景或纯文本 LLM 背景的工程师。按[导读第 3 节](chapters/00_overview.md)对照表跳过已熟基础，直攻跨界盲区（DSP 背景补多流主干、RL 与量化；LLM 背景补采样、STFT/Mel、3D TMRoPE、编解码与传输延迟；主干章节已按因果顺序线性排布，无需跳章）。
+- **Track C · DSP / LLM 双背景直通**（`2～4 周`）：面向已有传统语音 DSP 背景或纯文本 LLM 背景的工程师。按[导读第 3 节](chapters/00_overview.md)对照表跳过已熟基础，直攻跨界盲区（DSP 背景补多流主干、RL 与量化；LLM 背景补采样、STFT/Mel、3D TMRoPE、编解码与传输延迟；主干章节按因果顺序线性排布，无需跳章）。
 - **Track D · 前沿深研与毕业实战**（`10～14 周`）：面向科研人员与全栈负责人。在 Track B 基础上通读[附录 C 关卡 3](chapters/23_appendix-advanced-math.md)与[第 17～20 章](chapters/17_continuous-and-diffusion-audio-lm.md)四大前沿专题，结合全套 [8 篇源码手册](codes/chapters/ch00/research/README.md)开展多卡复现与生产级排障。
+
+完成选轨后，可先试做[四站练习](docs/learning-path.md)。从第一组音频帧到迟到的查单结果、反讽请求和鸟鸣，每次只改一个条件，再核对预测。
 
 ---
 
@@ -159,6 +167,6 @@ python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 - **上游开源仓库索引、算法覆盖与日期戳快照**：[`codes/chapters/ch00/upstream/README.md`](codes/chapters/ch00/upstream/README.md) · [`codes/chapters/ch00/SOURCES.lock.json`](codes/chapters/ch00/SOURCES.lock.json) · [`reports/snapshots/2026-12.json`](reports/snapshots/2026-12.json)
 - **构建、制图、离线站点与 PDF 脚本**：[`scripts/README.md`](scripts/README.md) · [`scripts/book_manifest.json`](scripts/book_manifest.json)
 - **工程文档、术语表与评审回放指南**：[`docs/README.md`](docs/README.md) · [`docs/glossary.md`](docs/glossary.md) · [`docs/evidence-review.md`](docs/evidence-review.md) · [`docs/audio-listening.md`](docs/audio-listening.md) · [`docs/replay-duplex.md`](docs/replay-duplex.md)
-- **协作者规范、第三方声明与完整英文版**：[`AGENTS.md`](AGENTS.md) · [`THIRD_PARTY.md`](THIRD_PARTY.md) · [`codes/chapters/ch00/COVERAGE.md`](codes/chapters/ch00/COVERAGE.md) · [`codes/chapters/ch00/THIRD_PARTY.md`](codes/chapters/ch00/THIRD_PARTY.md) · [`README_EN.md`](README_EN.md) · [`site/index.html`](site/index.html)
+- **协作者规范、第三方声明与完整英文版**：[`AGENTS.md`](AGENTS.md) · [`THIRD_PARTY.md`](THIRD_PARTY.md) · [`codes/chapters/ch00/COVERAGE.md`](codes/chapters/ch00/COVERAGE.md) · [`codes/chapters/ch00/THIRD_PARTY.md`](codes/chapters/ch00/THIRD_PARTY.md) · [`README_EN.md`](README_EN.md) · [`site_en/index.html`](site_en/index.html)
 
 本仓库原创软件代码与脚本采用 [MIT 许可证](LICENSE)，原创教材正文、研究手册与教学插图采用 [CC BY-NC-SA 4.0 许可证](LICENSE-DOCS)；引用的第三方开源实现、公开音频数据集与商业 API 定价基准均严格保留各自原始许可与日期戳条款。

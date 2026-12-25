@@ -61,7 +61,7 @@
 </head>
 <body>
 <main>
-  <nav id="topNav" class="top-nav" aria-label="课程导航">
+  <nav id="topNav" class="top-nav" aria-label="课程导航" data-aria-zh="课程导航" data-aria-en="Course navigation">
     <div class="top-nav-group">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
       <a href="../../../site/16_safety-watermarking-privacy.html" data-site-page="16_safety-watermarking-privacy.html" data-i18n="backCh16">返回第 16 章正文 →</a>
@@ -103,14 +103,14 @@
     </div>
   </div>
 
-  <div class="ce-strip" role="group" aria-label="快捷反例触发器" id="ceGroup">
+  <div class="ce-strip" role="group" aria-label="快捷反例触发器" data-aria-zh="快捷反例触发器" data-aria-en="Quick counterexample triggers" id="ceGroup">
     <button type="button" id="ceWmBtn" class="ce-btn" aria-pressed="false" data-i18n="ceWmBtn">反例 A：未见 RVQ 洗白扩频水印 + 野外 AUC 跌 48%</button>
     <button type="button" id="ceMcBtn" class="ce-btn" aria-pressed="false" data-i18n="ceMcBtn">反例 B：固定 α=0.80 遭知情攻击者击穿</button>
     <button type="button" id="ceLawBtn" class="ce-btn" aria-pressed="false" data-i18n="ceLawBtn">反例 C：5 万 MAU 踩 CA SB 1000（无百万门槛）</button>
     <button type="button" id="resetBtn" class="btn-reset" data-i18n="btnReset">恢复默认</button>
   </div>
 
-  <div class="tab-bar" role="tablist" aria-label="实验模块切换" id="sim13Tablist">
+  <div class="tab-bar" role="tablist" aria-label="实验模块切换" data-aria-zh="实验模块切换" data-aria-en="Experiment module tabs" id="sim13Tablist">
     <button type="button" role="tab" id="tab-wm" class="tab-btn" data-tab="wm" aria-selected="true" aria-controls="panel-wm" tabindex="0">
       <span class="t-k" data-i18n="t1k">TAB 1 · 水印与野外鉴伪</span>
       <span class="t-name" data-i18n="t1n">三代水印 BER 与 Deepfake-Eval-2024 压测</span>
@@ -134,7 +134,7 @@
 
     <div class="grid-two">
       <div>
-        <div class="actions" role="group" aria-label="信道攻击场景选择" id="attackGroup">
+        <div class="actions" role="group" aria-label="信道攻击场景选择" data-aria-zh="信道攻击场景选择" data-aria-en="Channel attack scenario selector" id="attackGroup">
           <button type="button" class="chip" data-attack="clean" aria-pressed="false" data-i18n="atkClean">无攻击 (Clean)</button>
           <button type="button" class="chip" data-attack="mp3_64k" aria-pressed="false" data-i18n="atkMp3">MP3 64 kbps</button>
           <button type="button" class="chip" data-attack="opus_24k" aria-pressed="false" data-i18n="atkOpus">Opus 24 kbps</button>
@@ -191,11 +191,11 @@
         <p class="viz-cap" data-i18n="capWm">(1a) 三代水印 BER 与检出显著性对比 与 (1b) Deepfake-Eval-2024 野外域偏移下被动鉴伪 AUC 暴跌 48% 压测</p>
         <span class="badge" id="badgeWm">K=32 · RVQ</span>
       </div>
-      <canvas id="wmCanvas" width="680" height="290" role="img" aria-label="三代音频水印 BER 与野外 Deepfake AUC 压测对比"></canvas>
+      <canvas id="wmCanvas" width="680" height="290" role="img" aria-label="三代音频水印 BER 与野外 Deepfake AUC 压测对比" data-aria-zh="三代音频水印 BER 与野外 Deepfake AUC 压测对比" data-aria-en="Three-generation audio watermark BER and in-the-wild deepfake AUC stress comparison"></canvas>
     </div>
 
     <div class="table-wrap">
-      <table class="lab-table" id="wmTable" aria-label="三代音频水印精确统计表">
+      <table class="lab-table" id="wmTable" aria-label="三代音频水印精确统计表" data-aria-zh="三代音频水印精确统计表" data-aria-en="Three-generation audio watermark exact statistics table">
         <thead>
           <tr>
             <th data-i18n="thWmGen">水印代际</th>
@@ -225,7 +225,7 @@
             <output id="alphaVal">0.80</output>
           </div>
           <input id="alphaRange" type="range" min="0.50" max="1.35" step="0.01" value="0.80">
-          <div class="actions" style="margin:.34rem 0 .1rem" role="group" aria-label="McAdams α 预设" id="alphaPresets">
+          <div class="actions" style="margin:.34rem 0 .1rem" role="group" aria-label="McAdams α 预设" data-aria-zh="McAdams α 预设" data-aria-en="McAdams alpha presets" id="alphaPresets">
             <button type="button" class="chip" data-alpha="0.65" aria-pressed="false">0.65</button>
             <button type="button" class="chip" data-alpha="0.80" aria-pressed="true">0.80 (E16-13)</button>
             <button type="button" class="chip" data-alpha="1.00" aria-pressed="false">1.00 (Id)</button>
@@ -278,11 +278,11 @@
         <p class="viz-cap" data-i18n="capMc">(2a) z 平面上半单位圆极点角度 φ → φ^α 移动轨迹 与 (2b) 0–8 kHz 全极点声道对数幅度谱对比</p>
         <span class="badge" id="badgeMc">α=0.80 · f₁: 800→1008.0 Hz</span>
       </div>
-      <canvas id="mcCanvas" width="680" height="290" role="img" aria-label="McAdams 极点弯曲 z 平面与声道共振峰包络图"></canvas>
+      <canvas id="mcCanvas" width="680" height="290" role="img" aria-label="McAdams 极点弯曲 z 平面与声道共振峰包络图" data-aria-zh="McAdams 极点弯曲 z 平面与声道共振峰包络图" data-aria-en="McAdams pole-warping z-plane and vocal-tract formant envelope plot"></canvas>
     </div>
 
     <div class="table-wrap">
-      <table class="lab-table" id="mcTable" aria-label="四阶共振峰极角弯曲明细表">
+      <table class="lab-table" id="mcTable" aria-label="四阶共振峰极角弯曲明细表" data-aria-zh="四阶共振峰极角弯曲明细表" data-aria-en="Four-formant pole-angle warping breakdown table">
         <thead>
           <tr>
             <th data-i18n="thFormant">共振峰</th>
@@ -304,7 +304,7 @@
     <h2 data-i18n="m3Head">Tab 3 / 2026-12-25 全球音频 AI 合规决策检查台（精确移植 privacy_fingerprint.py）</h2>
     <div class="analogy" data-i18n="m3Note">重点变化：加州 SB 1000（2026-09-30 签署）已废除 SB 942 / AB 853 的 100 万 MAU 豁免门槛，任意服务加州用户的生成式音频产品均须提供免费公开检测工具（如 SynthID.com）并嵌入隐式溯源标识；伊利诺伊 BIPA 经 SB 2979 修订为按受侵害人单次计赔；C2PA 2.5（2026-10）承接 2.2 软绑定与 2.3 原生 OGG 音频清单。</div>
 
-    <div class="preset-bar" role="group" aria-label="合规场景一键预设" id="lawPresetGroup">
+    <div class="preset-bar" role="group" aria-label="合规场景一键预设" data-aria-zh="合规场景一键预设" data-aria-en="Compliance scenario one-click presets" id="lawPresetGroup">
       <button type="button" class="preset-btn" data-law-preset="ca_startup" aria-pressed="true" data-i18n="lpCaStartup">预设 1：5 万 MAU 语音创业公司（踩 CA SB 1000）</button>
       <button type="button" class="preset-btn" data-law-preset="eu_emotion" aria-pressed="false" data-i18n="lpEuEmo">预设 2：欧盟职场情感识别（Art. 5 禁用）</button>
       <button type="button" class="preset-btn" data-law-preset="single_layer" aria-pressed="false" data-i18n="lpSingle">预设 3：单层 C2PA 2.1 无水印（高风险 + 升级建议）</button>
@@ -373,7 +373,7 @@
         <div id="explainLaw" class="note-box" aria-live="polite"></div>
 
         <div class="table-wrap">
-          <table class="lab-table" id="lawTable" aria-label="合规审计明细表">
+          <table class="lab-table" id="lawTable" aria-label="合规审计明细表" data-aria-zh="合规审计明细表" data-aria-en="Compliance audit breakdown table">
             <thead>
               <tr>
                 <th data-i18n="thLawType">类型 / 级别</th>

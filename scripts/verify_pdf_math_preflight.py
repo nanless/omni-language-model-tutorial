@@ -10,7 +10,7 @@ Catches before headless Chrome printing:
    (``scripts/vendor/mathjax-3.2.2/tex-svg.js`` + ``input/tex/extensions/boldsymbol.js``) via Node.js.
 
 Usage (100% read-only; never writes to dist/ or invokes Chrome):
-    PYTHONPATH=.venv/lib/python3.13/site-packages python3 scripts/verify_pdf_math_preflight.py --build-date 2026-12-23
+    PYTHONPATH=.venv/lib/python3.13/site-packages python3 scripts/verify_pdf_math_preflight.py --build-date 2026-12-25
 """
 from __future__ import annotations
 
@@ -432,7 +432,7 @@ def run_readonly_edition_preflight(build_date: str, *, english: bool = False) ->
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--build-date", default="2026-12-23")
+    parser.add_argument("--build-date", default="2026-12-25")
     args = parser.parse_args(argv)
 
     md_spans, md_errors = scan_markdown_tree_math(ROOT)

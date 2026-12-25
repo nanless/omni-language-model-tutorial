@@ -18,9 +18,9 @@
 
 | 统一入口 / 标志 | 参数写法与含义 | 初学者典型用法 |
 | :--- | :--- | :--- |
-| **`omni-lab run <chID> <EID>`** | 按**现行 26 章编号**自动路由到对应底层兼容包并运行单题（支持 `--trace` / `--json` / `--mode student`） | `omni-lab run ch04 E04-01 --trace` 或 `omni-lab run ch11 E11-01` |
-| **`omni-lab list <chID>`** | 按现行章号列出该章全部练习、难度徽章与底层兼容包路径 | `omni-lab list ch09` 或 `omni-lab list appendix_b` |
-| **`omni-lab audio <chID>`** | 按现行章号调用对应音频生成器的 `--guide` / `--check` / `--custom-*` | `omni-lab audio ch09 --guide --lang zh` |
+| **`scripts/omni_lab.py run <target>`** | 按**现行 26 章编号或题号**自动路由至对应底层兼容包并运行单题或整章（支持 `--trace` / `--json` / `--mode student` / `--list`；可编辑安装后等价于 `omni-lab`） | `.venv/bin/python scripts/omni_lab.py run E04-01 --trace` 或 `run ch04 --list` |
+| **`scripts/omni_lab.py list`** | 列出全书 26 篇主文档的现行章号、底层兼容包路径与题数；搭配 `labs` 列出全部 14 枚交互工具 | `.venv/bin/python scripts/omni_lab.py list` 或 `labs` |
+| **`scripts/omni_lab.py audio <chID>`** | 按现行章号运行对应音频生成器的盲听导览（默认即 `--guide`）或零写入 `--check` / `--list-only` | `.venv/bin/python scripts/omni_lab.py audio ch09 --lang zh` |
 | `--list` | 仅列出本章练习表（不执行计算），含难度徽章、认识论标签与公式号 | 动手前先看清本章有哪些 `[T1 热身]` 与 `[T2 推导]` 题 |
 | `-e` / `--exercise` | 按稳定编号单跑或逗号多选（不区分大小写，输错提示相近题号） | `--exercise E11-01` 或 `-e E11-02,E11-03` |
 | `--tier` | 按难度分级筛选：`1`=`T1 热身`、`2`=`T2 推导`、`3`=`T3 实验`、`4`=`T4 系统` | `--tier 1` 先热身，或 `--tier 1,2` 连做热身与手算校验 |
@@ -37,11 +37,12 @@
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. 推荐：统一语义 CLI omni-lab（直接按现行 26 章编号路由，零记忆负担）
-omni-lab list ch04                              # 第 4 章 ASR（自动路由至兼容包 ch05）
-omni-lab run ch04 E04-01 --trace                # 运行第 4 章第 1 题并打印分步追踪
-omni-lab run ch11 E11-01 --json                 # 运行第 11 章数据工程第 1 题（兼容包 ch09）
-omni-lab audio ch09 --guide --lang zh           # 第 9 章全双工音频导览（兼容包 ch11）
+# 1. 推荐：统一语义 CLI scripts/omni_lab.py（按现行 26 章编号与题号自动路由，执行 pip install -e . --no-deps 后可直接用 omni-lab）
+.venv/bin/python scripts/omni_lab.py list                         # 列出全书 26 篇与底层兼容包映射
+.venv/bin/python scripts/omni_lab.py run ch04 --list              # 第 4 章 ASR 题单（自动路由至兼容包 ch05）
+.venv/bin/python scripts/omni_lab.py run E04-01 --trace           # 运行第 4 章第 1 题并打印分步追踪
+.venv/bin/python scripts/omni_lab.py run E11-01 --json            # 运行第 11 章数据工程第 1 题（兼容包 ch09）
+.venv/bin/python scripts/omni_lab.py audio ch09 --lang zh         # 第 9 章全双工音频盲听导览（兼容包 ch11）
 
 # 2. 兼容模块直连：先跑 15 分钟入门前哨与第 0 章基础数学练习
 .venv/bin/python -m codes.chapters.ch00.quickstart_demo
@@ -75,15 +76,15 @@ omni-lab audio ch09 --guide --lang zh           # 第 9 章全双工音频导览
 
 1. **第 0～10 分钟（免安装双实验室）**：浏览器双击打开 [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html) 拖动 `Q=1→8` 并勾选“普通话四声反例”；再打开 [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html) 勾选“咖啡馆噪声回馈词”，亲眼看清级联 1150 ms 误切与全双工 320 ms 续说。
 2. **第 10～20 分钟**。按 `--guide` 提示试听第 6 章（兼容目录 `ch04`）多流错位回声、第 11 章（兼容目录 `ch09`）递归塌缩、第 13 章（兼容目录 `ch10`）冻结 ASR 诱发的机械顿读与第 14 章（兼容目录 `ch13`）声码器蜂鸣。
-3. **第 20～30 分钟（单题 `--trace` 亲手对拍）**：执行 `omni-lab run ch11 E11-01 --trace`（等价底层直连 `chapter09_experiments --exercise E11-01 --trace`）与 `quickstart_demo`（入门流水线全景见 [`fig165`](../../../../figures/fig165_concept_quickstart_lab_pipeline.png)），把终端逐步打印的形状和分贝值与正文公式逐项对应。
+3. **第 20～30 分钟（单题 `--trace` 亲手对拍）**：执行 `.venv/bin/python scripts/omni_lab.py run E11-01 --trace`（等价底层直连 `chapter09_experiments --exercise E11-01 --trace`）与 `quickstart_demo`（入门流水线全景见 [`fig165`](../../../../figures/fig165_concept_quickstart_lab_pipeline.png)），把终端逐步打印的形状和分贝值与正文公式逐项对应。
 
 ---
 
 ## 2. 全书 26 篇主文档 338 道零 GPU 练习与 36 个纯 NumPy 内核映射表（`[A-一手源码核验]`）
 
-下表按**现行 26 章正文题号**计数，并同时标注底层兼容代码包路径（`scripts/book_manifest.json` 的 `code_pkg`；推荐直接用 `omni-lab run <现行章ID> <正文题号>` 避免记忆目录偏移）。第 11 章有 8 道正文题，另有 4 个仅供命令行运行的扩展 `E11-09`～`E11-12`（位于兼容包 `ch09`）。附录 B（第 22 篇）正在将正文 12 题（`--exercise E22-01..12`）与 8 张分诊卡（`--triage-card C01..C08`）解耦；兼容旧入口下 CLI 主键 `E22-01`～`E22-04` 依次对应正文 01～02、03～04、05～06、07～08 四组题，主键 05～08 依次对应正文 09～12。
+下表按**现行 26 章正文题号**计数，并同时标注底层兼容代码包路径（`scripts/book_manifest.json` 的 `code_pkg`；推荐直接用 `.venv/bin/python scripts/omni_lab.py run <正文题号>` 避免记忆目录偏移）。第 11 章有 8 道正文题，另有 4 个仅供命令行运行的扩展 `E11-09`～`E11-12`（位于兼容包 `ch09`）。附录 B（第 22 篇）已将正文 12 题（`--exercise E22-01..E22-12`）与 8 张值班排障卡（`--triage-card C01..C08`）独立分轨，均支持单独运行。
 
-复现附录 B 正文回滚题 `E22-09` 时，推荐使用 `omni-lab run appendix_b E22-09`（或在旧兼容直连模式下运行 `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-05`）。附录 C（第 23 篇）的 `E23-01`～`E23-06` 对应主键 `23.1`～`23.6`。在仓库根目录运行 `.venv/bin/python scripts/check_exercise_catalog.py` 核对双语映射。
+复现附录 B 正文回滚题 `E22-09` 时，运行 `.venv/bin/python scripts/omni_lab.py run E22-09`（或直连 `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-09`；对应值班排障卡为 `--triage-card C05` 或 `scripts/omni_lab.py run C05`）。附录 C（第 23 篇）的 `E23-01`～`E23-06` 对应主键 `23.1`～`23.6`。在仓库根目录运行 `.venv/bin/python scripts/check_exercise_catalog.py` 核对双语映射。
 
 全套套件共包含 **1 个基础练习脚本 + 19 个章级实验脚本 + 3 个附录验证器**（合计 **23 套**），底层共享 **36 个唯一实现的纯 NumPy 算法核**（跨章仅引用不重复复制，其中对应第 15～20 章的兼容包 `ch14`–`ch19` 6 个门面模块拆分为 20 个 `<= 570` 行聚焦子模块）。
 
@@ -136,9 +137,9 @@ omni-lab audio ch09 --guide --lang zh           # 第 9 章全双工音频导览
 
 ## 3. 全书 18 套真实母源确定性对照音频（112 段 WAV）与 `--guide` 盲听导览（`[A-一手源码核验]`）
 
-18 套清单共列出 112 段受控对照 WAV（正文第 1 章与第 15 章未设独立套件）。生成器统一采用**真实母源 + 确定性 DSP 机制变换**架构：以 `assets/audio/real_voice/downloaded/` 下 18 段真实录音与 CWRU 轴承振动信号为输入基底（仅第 0 章 400–3600 Hz Nyquist 混叠扫频保留纯物理测试信号），经可复现的量化、重采样、多流错位、噪声混音、丢包或声场渲染输出受控 A/B 对照。请以较低且固定的播放音量做对比，无法试听时参照信号说明。
+18 套清单共列出 112 段受控对照 WAV（正文第 1 章与第 15 章未设独立套件）。生成器统一采用**真实母源 + 确定性 DSP 机制变换**架构：其中 **108 段**以 `assets/audio/real_voice/downloaded/` 下 18 段真实录音与 CWRU 轴承振动信号为输入基底，经可复现的量化、重采样、多流错位、噪声混音、丢包或声场渲染输出受控 A/B 对照；另含 **4 段纯物理机制演示 WAV**（第 0 章 2 段 400–3600 Hz Nyquist 混叠扫频与第 20 章 2 段纯物理合成干咳/哮鸣呼吸音）。请以较低且固定的播放音量做对比，无法试听时参照信号说明。
 
-下表列出全部 **18 套 / 112 段 WAV** 的**现行正文归属**、底层兼容目录、脚本路径与核心听觉对照；全部 **18/18** 套生成器均同时支持零写入 **`--check`** 只读校验与 **`--guide`** 三步盲听导览卡片（亦可通过 `omni-lab audio <现行章ID> --guide` 自动路由）：
+下表列出全部 **18 套 / 112 段 WAV** 的**现行正文归属**、底层兼容目录、脚本路径与核心听觉对照；全部 **18/18** 套生成器均同时支持零写入 **`--check`** 只读校验与 **`--guide`** 三步盲听导览卡片（亦可通过 `.venv/bin/python scripts/omni_lab.py audio <现行章ID>` 自动路由）：
 
 | 现行正文归属（兼容音频目录） | 音频数量 | 生成与校验脚本路径（均支持 `--check` 与 `--guide`） | 核心听觉对照机制与典型文件名 |
 | :--- | :---: | :--- | :--- |
@@ -198,11 +199,11 @@ omni-lab audio ch09 --guide --lang zh           # 第 9 章全双工音频导览
 
 ---
 
-## 5. 六个升级版免安装离线浏览器互动实验室与校验指南（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
+## 5. 14 枚免安装离线交互浏览器工具（6 个综合实验室 + 8 枚微模拟器）与校验指南（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
 
-`assets/readme/lab/` 目录已完整发布 **14 枚单文件、零构建、零 CDN、可双击离线运行的双语离线交互工具**：**6 个综合浏览器实验室（`lab01`～`lab06`）**——含 **1 个 WebAudio `AudioContext`、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 视觉实验室**（`lab02`），全部通过 `node assets/readme/lab/export-labs.mjs --check --verbose` 验证——以及 §5.3 所列的 **8 枚真核章节微模拟器（`sim01`、`sim02`、`sim04`、`sim09`、`sim12`、`sim13`、`sim14`、`sim16`）**。
+`assets/readme/lab/` 目录已完整发布 **14 枚**零构建、零 CDN、可双击离线运行的双语交互浏览器工具（共用同目录下的 `lab_core.css` 与 `lab_core.js`）：**6 个综合浏览器实验室（`lab01`～`lab06`，见 §5.1）**——含 **1 个 WebAudio `AudioContext`、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 视觉实验室**（`lab02`）——以及 §5.3 所列的 **8 枚真核章节微模拟器（`sim01`、`sim02`、`sim04`、`sim09`、`sim12`、`sim13`、`sim14`、`sim16`）**。
 
-六个实验室共享四项工程约束：暖色高对比度无障碍配色、兼容 `file://` 的 `?lang=zh|en` 实时双语切换、全部含音频实验禁用自动播放并锁定固定导出增益（附音量安全提示），以及至少一个一键触发的**“关键反例”**开关。其中 **Lab 5** 与 **Lab 6** 进一步面向初学者采用聚焦分页组织：**Lab 5** 划分为 **4 个聚焦标签页**逐一拆解音频强化学习四大算法，**Lab 6** 划分为 **`6A / 6B` 2 个聚焦标签页**分别承载第 14 章异构量化显存与第 18 章 FOA 空间声场，避免多算法同屏堆叠造成过载。
+全部 14 枚交互工具共享四项工程约束：高对比度浅/暗双主题无障碍配色、兼容 `file://` 的 `?lang=zh|en` 与页内双语实时切换、全部 6 枚含音频工具（Lab 1、3、4、5、6 与 Sim-16）禁用自动播放并锁定固定导出增益（附音量安全提示），以及至少一个一键触发的**“关键反例”**开关。在 6 个综合实验室中，**Lab 5** 划分为 **4 个聚焦标签页**逐一拆解音频强化学习四大算法，**Lab 6** 划分为 **`6A / 6B` 2 个聚焦标签页**分别承载第 14 章异构量化显存与第 18 章 FOA 空间声场，避免多算法同屏堆叠造成过载。
 
 ### 5.1 六大浏览器实验室与“关键反例”全景对照表
 
@@ -224,13 +225,13 @@ omni-lab audio ch09 --guide --lang zh           # 第 9 章全双工音频导览
 3. **双语零泄漏验收**：以 `?lang=en` 遍历全部模式与反例开关，断言标题、DOM、`aria-label` 与所有 Canvas `fillText/strokeText` 输出均为 **0 残留 CJK 字符**。
 
 ```bash
-# 规范一键全量核验 6 个实验室（含详细数值与 ?lang=en 零 CJK 报告）
+# 1. Node VM 契约核验（覆盖全部 14 枚工具的离线/切栏/?lang=en 零 CJK 校验 + 6 个综合实验室的确定性数值/WAV 不变量）
 node assets/readme/lab/export-labs.mjs --check --verbose
-# 可选：本机 Chrome/Chromium 无头 CDP 浏览器烟测（零 npm 依赖）
+# 2. 本机 Chrome/Chromium 无头 CDP 真浏览器集成核验（覆盖全部 14 枚工具的 390/1366 视口渲染与交互回放，零 npm 依赖）
 node assets/readme/lab/check-labs-browser.mjs
 ```
 
-如需在真实无头浏览器中检验 Canvas 渲染、音频安全提示与 `?lang=en` 切换，可直接运行零 npm 依赖的 CDP 烟测脚本 [`assets/readme/lab/check-labs-browser.mjs`](../../../../assets/readme/lab/check-labs-browser.mjs)。
+两套脚本分工明确：`export-labs.mjs` 在沙盒 VM 中对**全部 14 枚交互工具**执行离线/零 CDN/14 工具切换器/`?lang=en` 零 CJK 校验，并对 **6 个综合实验室（`lab01`–`lab06`）**附加确定性数学核与 WAV 不变量校验；[`assets/readme/lab/check-labs-browser.mjs`](../../../../assets/readme/lab/check-labs-browser.mjs) 则在真实无头 Chrome/Chromium 中检验全部 14 枚工具的 Canvas/SVG 渲染、390/1366 零横向溢出、音频安全提示与真实交互回放。
 
 如需针对单个纯数学核执行独立的 Node.js ↔ Python 跨语言逐项对拍，可直接抽取 `<script id="lab-model">` 中的 `Lab2` 并与 `ch04/core/delay_pattern.py` 中的 `generalized_delay_schedule` 实时比对：
 

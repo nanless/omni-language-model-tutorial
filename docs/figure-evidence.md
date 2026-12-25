@@ -6,7 +6,7 @@
 
 ## 怎样复查
 
-当前全书包含 **169 对中英双语 PNG**（`99` 张定量图 + `70` 张概念图；单语含 `12` 张 `RGB` 热力图与 `157` 张 `P` 调色板图）、**99 份 JSON 数值报告**（`729` 条数值模式路径与 `54` 项领域真值预言机）、**6 张入口 SVG**（3 组中英文）以及 **39 对章节教学 SVG**（`figures/svg/` 与 `figures_en/svg/`）。在仓库根目录运行以下命令：前四条核验编号 PNG、数值报告、入口 SVG 与版面排版，后两条分别负责中文章节教学 SVG 渲染与英文双语 SVG 幂等/无头浏览器边界校验。
+当前全书包含 **169 对中英双语 PNG**（`99` 张定量图 + `70` 张概念图；单语含 `12` 张 `RGB` 热力图与 `157` 张 `P` 调色板图）、**99 份 JSON 数值报告**（`729` 条数值模式路径与 `54` 项领域真值预言机）、**2,930 项实时 SHA-256 校验**、**6 张入口 SVG**（3 组中英文）以及 **39 对章节教学 SVG**（`figures/svg/` 与 `figures_en/svg/`）。在仓库根目录运行以下命令：前四条核验编号 PNG、数值报告、入口 SVG 与版面排版，后两条分别负责中文章节教学 SVG 渲染与英文双语 SVG 幂等/无头浏览器边界校验。
 
 除逐图 JSON 报告外，[`reports/quant_part1_data.json`](../reports/quant_part1_data.json)（`44` 张）与 [`reports/quant_part2_data.json`](../reports/quant_part2_data.json)（`55` 张）按组归档全部 `99` 张定量图的聚合数值汇总与源码摘要。
 
@@ -228,7 +228,7 @@
 
 ## English
 
-This index maps all **169 bilingual PNG pairs** (`99` quant + `70` concept; `12` RGB heatmaps + `157` palette-`P` per language), **99 JSON reports** (`729` numeric paths, `54` domain oracles), **6 entry SVGs**, and **39 paired chapter pedagogical SVGs** (`figures/svg/` and `figures_en/svg/`) to chapters, source functions, and reading boundaries.
+This index maps all **169 bilingual PNG pairs** (`99` quant + `70` concept; `12` RGB heatmaps + `157` palette-`P` per language), **99 JSON reports** (`729` numeric paths, `54` domain oracles), **2,930 live SHA-256 checks**, **6 entry SVGs**, and **39 paired chapter pedagogical SVGs** (`figures/svg/` and `figures_en/svg/`) to chapters, source functions, and reading boundaries.
 
 Alongside the 99 per-figure JSON reports, [`reports/quant_part1_data.json`](../reports/quant_part1_data.json) (`44` figures) and [`reports/quant_part2_data.json`](../reports/quant_part2_data.json) (`55` figures) store the grouped quantitative data summaries.
 

@@ -63,7 +63,7 @@
 </head>
 <body>
 <main>
-  <nav id="topNav" class="top-nav" aria-label="课程导航">
+  <nav id="topNav" class="top-nav" aria-label="课程导航" data-aria-zh="课程导航" data-aria-en="Course navigation">
     <div class="top-nav-group">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
       <a href="../../../site/19_embodied-av-avatars-gui-agents.html" data-site-page="19_embodied-av-avatars-gui-agents.html" data-i18n="backCh19">返回第 19 章正文 →</a>
@@ -105,7 +105,7 @@
     </div>
   </div>
 
-  <div class="ce-strip" role="group" aria-label="快捷反例触发器" id="ceGroup">
+  <div class="ce-strip" role="group" aria-label="快捷反例触发器" data-aria-zh="快捷反例触发器" data-aria-en="Quick counterexample triggers" id="ceGroup">
     <button type="button" id="ceLeadBtn" class="ce-btn" aria-pressed="false" data-i18n="ceLead">反例 A：+75 ms 声早于画（违背因果红区）</button>
     <button type="button" id="ceUnmuxBtn" class="ce-btn" aria-pressed="false" data-i18n="ceUnmux">反例 B：裸发 TTS 不憋帧（+250 ms 严重超窗）</button>
     <button type="button" id="ceChunkBtn" class="ce-btn" aria-pressed="false" data-i18n="ceChunk">反例 C：云端 LLM + 1.0 s 动作块撞击（50.92 cm）</button>
@@ -113,7 +113,7 @@
     <button type="button" id="resetBtn" class="btn-reset" data-i18n="btnReset">恢复默认</button>
   </div>
 
-  <div class="tab-bar" role="tablist" aria-label="实验模块切换" id="sim16Tablist">
+  <div class="tab-bar" role="tablist" aria-label="实验模块切换" data-aria-zh="实验模块切换" data-aria-en="Experiment module tabs" id="sim16Tablist">
     <button type="button" role="tab" id="tab-sync" class="tab-btn" data-tab="sync" aria-selected="true" aria-controls="panel-sync" tabindex="0">
       <span class="t-k" data-i18n="t1k">TAB 1 · 音画同步感知器</span>
       <span class="t-name" data-i18n="t1n">ITU-R BT.1359 / EBU R37 非对称窗与光声节拍演示</span>
@@ -139,7 +139,7 @@
             <output id="deltaVal">0 ms</output>
           </div>
           <input id="deltaRange" type="range" min="-250" max="260" step="1" value="0">
-          <div class="actions" style="margin:.32rem 0 .1rem" role="group" aria-label="Δ_AV 快捷点" id="deltaPresets">
+          <div class="actions" style="margin:.32rem 0 .1rem" role="group" aria-label="Δ_AV 快捷点" data-aria-zh="Δ_AV 快捷点" data-aria-en="Delta_AV quick presets" id="deltaPresets">
             <button type="button" class="chip" data-delta="-190" aria-pressed="false">-190 ms</button>
             <button type="button" class="chip" data-delta="-125" aria-pressed="false">-125 ms</button>
             <button type="button" class="chip" data-delta="-60" aria-pressed="false">-60 ms</button>
@@ -160,7 +160,7 @@
           <div class="flash-meta">
             <p><strong id="cueOrderText">—</strong></p>
             <p class="sub" id="cueStatusText" data-i18n="cueIdle">等待手动触发（0 自动播放）。</p>
-            <div class="actions" style="margin:.35rem 0 0" role="group" aria-label="光声演示触发控制" id="cueControls">
+            <div class="actions" style="margin:.35rem 0 0" role="group" aria-label="光声演示触发控制" data-aria-zh="光声演示触发控制" data-aria-en="Audio-visual pulse trigger controls" id="cueControls">
               <button type="button" id="triggerOnceBtn" data-i18n="btnOnce">触发 1 次光声节拍</button>
               <button type="button" id="toggleLoopBtn" aria-pressed="false" data-i18n="btnLoopStart">循环节拍 (1.0 s)</button>
               <button type="button" id="stopCueBtn" disabled data-i18n="btnStop">停止</button>
@@ -197,7 +197,7 @@
         <div id="explainSync" class="note-box" aria-live="polite"></div>
 
         <div class="table-wrap">
-          <table class="lab-table" id="muxTable" aria-label="Avatar Worker 共享 PTS 音频缓存对拍表（E19-01）">
+          <table class="lab-table" id="muxTable" aria-label="Avatar Worker 共享 PTS 音频缓存对拍表（E19-01）" data-aria-zh="Avatar Worker 共享 PTS 音频缓存对拍表（E19-01）" data-aria-en="Avatar Worker shared-PTS audio buffer alignment table (E19-01)">
             <thead>
               <tr>
                 <th data-i18n="thMuxScheme">推流架构（25 fps · 3 帧前瞻 · 130 ms 渲染）</th>
@@ -217,7 +217,7 @@
         <p class="viz-cap" data-i18n="capSync">(1a) ITU-R BT.1359-1 &amp; EBU R37 线性比例非对称容忍带 [-250, +260] ms 与 (1b) 视频闪光 vs 音频节拍脉冲时序对照</p>
         <span class="badge" id="badgeSync">Δ_AV = 0 ms · τ_lag = 0 ms</span>
       </div>
-      <canvas id="syncCanvas" width="680" height="285" role="img" aria-label="ITU-R BT.1359 与 EBU R37 非对称音画同步窗口标尺与光声脉冲时序图"></canvas>
+      <canvas id="syncCanvas" width="680" height="285" role="img" aria-label="ITU-R BT.1359 与 EBU R37 非对称音画同步窗口标尺与光声脉冲时序图" data-aria-zh="ITU-R BT.1359 与 EBU R37 非对称音画同步窗口标尺与光声脉冲时序图" data-aria-en="ITU-R BT.1359 and EBU R37 asymmetric AV lip-sync window gauge and pulse timeline"></canvas>
     </div>
   </section>
 
@@ -228,7 +228,7 @@
     <h2 data-i18n="m2Head">Tab 2 / 具身机器人语音急停阻尼净空计算器与 25→90 Hz 重采样抖动（Eq. 19-1–19-2, 19-19–19-20）</h2>
     <div class="analogy" data-i18n="m2Note">当人喊出“停！”时，机械臂在反应死区 t_react 内继续以初速 v₀ 匀速冲刺（d_react = v₀·t_react），接到硬件急停后才以最大减速度 a_max 匀减速刹停（d_decel = v₀² / (2 a_max)）。本地 VoiceGuard 旁路仅需 65 ms 即可在 4.72 cm 内刹停；若串行等云端 LLM 与 1.0 s 动作块吐完，制动距离暴涨至 50.92 cm，直接击穿 15 cm 安全净空。</div>
 
-    <div class="preset-bar" role="group" aria-label="语音急停工况一键预设" id="estopPresets">
+    <div class="preset-bar" role="group" aria-label="语音急停工况一键预设" data-aria-zh="语音急停工况一键预设" data-aria-en="Voice E-stop scenario presets" id="estopPresets">
       <button type="button" class="preset-btn" data-estop="local" aria-pressed="true" data-i18n="epLocal">预设 1：VoiceGuard 本地直通（E19-10 安全）</button>
       <button type="button" class="preset-btn" data-estop="local_zoh" aria-pressed="false" data-i18n="epLocalZoh">预设 2：本地直通 + 25→90 Hz ZOH 最差抖动</button>
       <button type="button" class="preset-btn" data-estop="vla_avg" aria-pressed="false" data-i18n="epVlaAvg">预设 3：云端 LLM + 0.5 s 动作块均值（超限）</button>
@@ -321,7 +321,7 @@
         <div id="explainEstop" class="note-box" aria-live="polite"></div>
 
         <div class="table-wrap">
-          <table class="lab-table" id="resampleTable" aria-label="25→90 Hz 跨时钟重采样抖动与重建精度对拍表（E19-03）">
+          <table class="lab-table" id="resampleTable" aria-label="25→90 Hz 跨时钟重采样抖动与重建精度对拍表（E19-03）" data-aria-zh="25→90 Hz 跨时钟重采样抖动与重建精度对拍表（E19-03）" data-aria-en="25 to 90 Hz cross-clock resampling jitter and reconstruction table (E19-03)">
             <thead>
               <tr>
                 <th data-i18n="thResMode">25→90 Hz 重采样策略</th>
@@ -341,7 +341,7 @@
         <p class="viz-cap" data-i18n="capEstop">(2a) 急停过程速度 v(t) 与位移 d(t) 双轴轨迹（含净空红线与碰撞区） 与 (2b) 25→90 Hz 重采样波形及三方案制动距离对照</p>
         <span class="badge" id="badgeEstop">t_react = 65.0 ms · v_max = 0.719 m/s</span>
       </div>
-      <canvas id="estopCanvas" width="680" height="285" role="img" aria-label="具身机器人语音急停速度与位移轨迹及 25 到 90 Hz 重采样对比图"></canvas>
+      <canvas id="estopCanvas" width="680" height="285" role="img" aria-label="具身机器人语音急停速度与位移轨迹及 25 到 90 Hz 重采样对比图" data-aria-zh="具身机器人语音急停速度与位移轨迹及 25 到 90 Hz 重采样对比图" data-aria-en="Embodied robot voice E-stop velocity/clearance trajectory and 25-to-90 Hz resampling plot"></canvas>
     </div>
   </section>
 
@@ -615,7 +615,16 @@ if (typeof window !== "undefined") window.Sim16 = Sim16;
     getCanvasPalette: () => ({ bg: "#FAF8F2", plotBg: "#FFFFFF", grid: "#E0DAD0", border: "#262A30", ink: "#14191F", muted: "#525D69", teal: "#0F6A73", tealSoft: "#93C2C7", red: "#B42318", redSoft: "#E6A8A2", amber: "#B45309", green: "#1F6F4A", indigo: "#5B4B9A", pillBg: "#FAF8F2", pillBorder: "#D5CEC0", pillText: "#5A3D28" }),
     initThemeAndEmbed: () => ({ embed: false, theme: "light" }),
     schedulePostHeight: () => {},
-    syncSiteLinks: () => {}
+    syncSiteLinks: lang => {
+      const base = lang === "en" ? "../../../site_en/" : "../../../site/";
+      document.querySelectorAll("a[data-site-page]").forEach(a => {
+        if (a.dataset.sitePage) a.setAttribute("href", base + a.dataset.sitePage);
+      });
+      document.querySelectorAll("[data-aria-en], [data-aria-zh]").forEach(el => {
+        const v = lang === "en" ? el.getAttribute("data-aria-en") : el.getAttribute("data-aria-zh");
+        if (v) el.setAttribute("aria-label", v);
+      });
+    }
   };
 
   Core.initThemeAndEmbed({ labId: "sim16" });

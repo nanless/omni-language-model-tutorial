@@ -50,7 +50,7 @@
 </head>
 <body>
 <main>
-  <nav id="topNav" class="top-nav" aria-label="课程导航">
+  <nav id="topNav" class="top-nav" aria-label="课程导航" data-aria-zh="课程导航" data-aria-en="Course navigation">
     <div class="top-nav-group">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
       <a href="../../../site/11_data-engineering-and-multimodal-pretraining.html" data-site-page="11_data-engineering-and-multimodal-pretraining.html" data-i18n="backCh11">第 11 章正文</a>
@@ -93,14 +93,14 @@
     </div>
   </div>
 
-  <div class="ce-strip" role="group" aria-label="快捷反例触发器" id="ceGroup">
+  <div class="ce-strip" role="group" aria-label="快捷反例触发器" data-aria-zh="快捷反例触发器" data-aria-en="Quick counterexample triggers" id="ceGroup">
     <button type="button" id="ceMixBtn" class="ce-btn" aria-pressed="false" data-i18n="ceMixBtn">反例 A：低温 T_mix=0.35 头部垄断（低资源域归零）</button>
     <button type="button" id="ceReplayBtn" class="ce-btn" aria-pressed="false" data-i18n="ceReplayBtn">反例 B：零文本回放 ρ_txt=0（语音税灾难遗忘）</button>
     <button type="button" id="ceDpoBtn" class="ce-btn" aria-pressed="false" data-i18n="ceDpoBtn">反例 C：2× 长语音 DPO 翻号（Δ=-1.84 &lt; 0）</button>
     <button type="button" id="resetBtn" class="btn-reset" data-i18n="btnReset">恢复默认</button>
   </div>
 
-  <div class="tab-bar" role="tablist" aria-label="实验模块切换" id="sim09Tablist">
+  <div class="tab-bar" role="tablist" aria-label="实验模块切换" data-aria-zh="实验模块切换" data-aria-en="Experiment module tabs" id="sim09Tablist">
     <button type="button" role="tab" id="tab-mix" class="tab-btn" data-tab="mix" aria-selected="true" aria-controls="panel-mix" tabindex="0">
       <span class="t-k" data-i18n="t1k">TAB 1 · CH11 语料混合</span>
       <span class="t-name" data-i18n="t1n">温度缩放 p_i ∝ D_i^(1/T_mix) 与有效熵</span>
@@ -130,7 +130,7 @@
             <output id="tmixVal">2.00</output>
           </div>
           <input id="tmixRange" type="range" min="0.25" max="8.00" step="0.05" value="2.00">
-          <div class="actions" style="margin:.34rem 0 .1rem" role="group" aria-label="混合温度预设" id="tmixPresets">
+          <div class="actions" style="margin:.34rem 0 .1rem" role="group" aria-label="混合温度预设" data-aria-zh="混合温度预设" data-aria-en="Mixing temperature presets" id="tmixPresets">
             <button type="button" class="chip" data-tmix="0.35" aria-pressed="false">0.35</button>
             <button type="button" class="chip" data-tmix="1.00" aria-pressed="false">1.00 (Nat)</button>
             <button type="button" class="chip" data-tmix="2.00" aria-pressed="true">2.00 (Rec)</button>
@@ -180,11 +180,11 @@
         <p class="viz-cap" data-i18n="capMix">(1a) 5 域自然占比 vs 温度缩放占比 与 (1b) T_mix 扫描下的有效熵及低资源提升倍率</p>
         <span class="badge" id="badgeMix">T_mix=2.00</span>
       </div>
-      <canvas id="mixCanvas" width="680" height="290" role="img" aria-label="多域温度混合占比与有效熵曲线"></canvas>
+      <canvas id="mixCanvas" width="680" height="290" role="img" aria-label="多域温度混合占比与有效熵曲线" data-aria-zh="多域温度混合占比与有效熵曲线" data-aria-en="Multi-domain temperature mixing shares and effective entropy curve"></canvas>
     </div>
 
     <div class="table-wrap">
-      <table class="lab-table" id="mixTable" aria-label="五域温度混合明细表">
+      <table class="lab-table" id="mixTable" aria-label="五域温度混合明细表" data-aria-zh="五域温度混合明细表" data-aria-en="Five-domain temperature mixing breakdown table">
         <thead>
           <tr>
             <th data-i18n="thDom">语料域</th>
@@ -203,7 +203,7 @@
   <!-- TAB 2: TEXT-REPLAY ANTI-FORGETTING ODE & VOICE TAX PARETO KNEE         -->
   <!-- ====================================================================== -->
   <section id="panel-replay" class="tab-panel" role="tabpanel" aria-labelledby="tab-replay" hidden style="display:none">
-    <h2 data-i18n="m2Head">Tab 2 / 文本回放防遗忘 ODE 与“语音税”帕累托拐点（对齐 fig55b / E10-02）</h2>
+    <h2 data-i18n="m2Head">Tab 2 / 文本回放防遗忘 ODE 与“语音税”帕累托拐点（对齐 fig55b / E12-02）</h2>
     <div class="analogy" data-i18n="m2Note">纯音频继续预训练（ρ_txt=0）会快速拉高语音能力，却把文本推理准确率从 78% 拖向 30% 下界（“语音税”）。本面板在线求解闭式两态松弛 ODE 与式 (11-10) 漂移解析上界。</div>
 
     <div class="grid-two">
@@ -214,7 +214,7 @@
             <output id="rhoVal">0.55</output>
           </div>
           <input id="rhoRange" type="range" min="0.00" max="1.00" step="0.01" value="0.55">
-          <div class="actions" style="margin:.34rem 0 .1rem" role="group" aria-label="文本回放比例预设" id="rhoPresets">
+          <div class="actions" style="margin:.34rem 0 .1rem" role="group" aria-label="文本回放比例预设" data-aria-zh="文本回放比例预设" data-aria-en="Text-replay ratio presets" id="rhoPresets">
             <button type="button" class="chip" data-rho="0.00" aria-pressed="false">0.00</button>
             <button type="button" class="chip" data-rho="0.25" aria-pressed="false">0.25</button>
             <button type="button" class="chip" data-rho="0.55" aria-pressed="true">0.55 (ρ*)</button>
@@ -267,7 +267,7 @@
         <p class="viz-cap" data-i18n="capReplay">(2a) 步数 s ∈ [0, S] 文本保留 vs 音频习得 ODE 轨迹 与 (2b) ρ_txt 帕累托曲线与最优拐点 ρ*</p>
         <span class="badge" id="badgeReplay">ρ=0.55 · H=70.86%</span>
       </div>
-      <canvas id="replayCanvas" width="680" height="290" role="img" aria-label="文本回放防遗忘 ODE 曲线与帕累托拐点"></canvas>
+      <canvas id="replayCanvas" width="680" height="290" role="img" aria-label="文本回放防遗忘 ODE 曲线与帕累托拐点" data-aria-zh="文本回放防遗忘 ODE 曲线与帕累托拐点" data-aria-en="Text-replay anti-forgetting ODE curve and Pareto knee"></canvas>
     </div>
   </section>
 
@@ -344,7 +344,7 @@
         <p class="viz-cap" data-i18n="capDpo">(3a) 长度比 |y_w|/|y_l| 扫描下的边际翻号穿越零线 与 (3b) 当前点 DPO vs SimPO 边际与损失对照</p>
         <span class="badge" id="badgeDpo">ratio=2.00×</span>
       </div>
-      <canvas id="dpoCanvas" width="680" height="290" role="img" aria-label="DPO 与 SimPO 长度偏置翻号曲线对比"></canvas>
+      <canvas id="dpoCanvas" width="680" height="290" role="img" aria-label="DPO 与 SimPO 长度偏置翻号曲线对比" data-aria-zh="DPO 与 SimPO 长度偏置翻号曲线对比" data-aria-en="DPO vs SimPO length-bias sign-flip comparison curve"></canvas>
     </div>
   </section>
 
@@ -686,7 +686,7 @@ const Sim09 = (function () {
       thNat: "自然占比",
       thScaled: "缩放后占比 p_i",
       thMult: "相对过采样倍率",
-      m2Head: "Tab 2 / 文本回放防遗忘 ODE 与“语音税”帕累托拐点（对齐 fig55b / E10-02）",
+      m2Head: "Tab 2 / 文本回放防遗忘 ODE 与“语音税”帕累托拐点（对齐 fig55b / E12-02）",
       m2Note: "纯音频继续预训练（ρ_txt=0）会快速拉高语音能力，却把文本推理准确率从 78% 拖向 30% 下界（“语音税”）。本面板在线求解闭式两态松弛 ODE 与式 (11-10) 漂移解析上界。",
       lblRho: "文本回放比例 ρ_txt",
       hintRho: "默认 S=1000 步下，调和均值 H(ρ) 峰值在 ρ*=0.55（70.86%）。",
@@ -771,7 +771,7 @@ const Sim09 = (function () {
       thNat: "Natural Share",
       thScaled: "Scaled Share p_i",
       thMult: "Relative Oversample",
-      m2Head: "Tab 2 / Text-Replay Anti-Forgetting ODE & Voice-Tax Pareto Knee (Fig. 55b / E10-02)",
+      m2Head: "Tab 2 / Text-Replay Anti-Forgetting ODE & Voice-Tax Pareto Knee (Fig. 55b / E12-02)",
       m2Note: "Audio-only continual pretraining (rho_txt=0) lifts speech accuracy quickly while pulling text reasoning from 78% toward the 30% floor (Voice Tax). Solves the exact closed-form two-state relaxation ODE and Eq. (11-10) analytical drift bound.",
       lblRho: "Text Replay Ratio rho_txt",
       hintRho: "At default S=1000 steps, harmonic mean H(rho) peaks at rho*=0.55 (70.86%).",

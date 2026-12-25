@@ -23,19 +23,19 @@ DEFAULT_WORKFLOW_STAGE = "zh_rewrite"
 VALID_WORKFLOW_STAGES = frozenset({"zh_rewrite", "bilingual_release"})
 
 DEFAULT_QUALITY_FLOORS: dict[str, int] = {
-    "min_chapters": 25,
+    "min_chapters": 26,
     "min_research_handbooks": 8,
     "min_browser_labs": 6,
-    "min_figures": 168,
-    "min_quant_reports": 98,
+    "min_figures": 169,
+    "min_quant_reports": 99,
     "min_exercises": 330,
     "min_equations": 200,
     "pdf_min_pages": 0,
     "pdf_min_formulas": 0,
     "min_audio_wavs": 112,
-    "min_site_audio_players": 145,
-    "min_language_bar_docs": 80,
-    "min_lockfile_pinned": 251,
+    "min_site_audio_players": 157,
+    "min_language_bar_docs": 86,
+    "min_lockfile_pinned": 268,
 }
 
 

@@ -658,7 +658,7 @@
     // Upgrade immediately so UI is responsive, then hydrate exact 160-bin peaks when fetch resolves
     audios.forEach(upgradeAudioElement);
     if (typeof fetch === "function" && window.location.protocol !== "file:") {
-      fetch(getRepoRootPrefix() + "assets/audio/audio_peaks.json")
+      fetch(getSiteRootPrefix() + "assets/audio_peaks.json")
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) { if (data) applyPeaks(data); })
         .catch(function () {});
@@ -672,12 +672,48 @@
   /* ---------------- 5. Glossary & Symbol Hover Tooltip ---------------- */
 
   var glossaryIndex = Object.create(null);
+  var glossaryCatLabels = Object.create(null);
   var tooltipEl = null;
   var tooltipHideTimer = null;
 
   function loadGlossaryIndex() {
     var raw = window.OMNI_GLOSSARY_DATA;
     if (!raw) return false;
+    var count = 0;
+
+    if (typeof raw === "object" && Array.isArray(raw.categories)) {
+      for (var ci = 0; ci < raw.categories.length; ci++) {
+        var c = raw.categories[ci];
+        if (!c || !c.id) continue;
+        glossaryCatLabels[String(c.id).toLowerCase()] = IS_EN
+          ? (c.label_en || c.label_zh || c.id)
+          : (c.label_zh || c.label_en || c.id);
+      }
+    }
+
+    var registerKey = function (key, entry) {
+      var norm = String(key || "").trim().toLowerCase();
+      if (norm && !glossaryIndex[norm]) {
+        glossaryIndex[norm] = entry;
+        count++;
+      }
+    };
+
+    if (typeof raw === "object" && raw.tooltip_map && typeof raw.tooltip_map === "object") {
+      Object.keys(raw.tooltip_map).forEach(function (k) {
+        var tip = raw.tooltip_map[k];
+        if (!tip || typeof tip !== "object") return;
+        registerKey(k, {
+          id: tip.id || "",
+          title: tip.title || k,
+          cat: tip.cat || "",
+          plain: tip.def || tip.plain || "",
+          ref: tip.ref || "",
+          url: tip.url || ""
+        });
+      });
+    }
+
     var items = [];
     if (Array.isArray(raw)) {
       items = raw;
@@ -685,6 +721,7 @@
       if (Array.isArray(raw.terms)) items = items.concat(raw.terms);
       if (Array.isArray(raw.items)) items = items.concat(raw.items);
       if (Array.isArray(raw.symbols)) items = items.concat(raw.symbols);
+      if (Array.isArray(raw.collisions)) items = items.concat(raw.collisions);
       if (raw.byKey && typeof raw.byKey === "object") {
         Object.keys(raw.byKey).forEach(function (k) {
           var entry = raw.byKey[k];
@@ -692,22 +729,20 @@
         });
       }
     }
-    var count = 0;
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
       if (!it || typeof it !== "object") continue;
       var keys = [];
+      if (it.abbr) keys.push(it.abbr);
+      if (it.zh) keys.push(it.zh);
+      if (it.en) keys.push(it.en);
       if (it.term) keys.push(it.term);
       if (it.name) keys.push(it.name);
       if (it.symbol) keys.push(it.symbol);
       if (it.id) keys.push(it.id);
       if (Array.isArray(it.aliases)) keys = keys.concat(it.aliases);
       for (var j = 0; j < keys.length; j++) {
-        var norm = String(keys[j] || "").trim().toLowerCase();
-        if (norm && !glossaryIndex[norm]) {
-          glossaryIndex[norm] = it;
-          count++;
-        }
+        registerKey(keys[j], it);
       }
     }
     return count > 0;
@@ -735,14 +770,30 @@
     if (!entry) return;
     clearTimeout(tooltipHideTimer);
     var tip = ensureTooltip();
-    var title = entry.term || entry.name || entry.symbol || "";
-    var cat = entry.category || entry.group || (IS_EN ? "Glossary" : "术语");
-    var body = entry.plain || entry.short || entry.summary || entry.definition || entry.desc || "";
+    var title = entry.title
+      || (IS_EN
+        ? (entry.en || entry.term || entry.name || entry.symbol || "")
+        : (entry.zh && entry.en && entry.zh !== entry.en
+          ? (entry.zh + " (" + entry.en + ")")
+          : (entry.zh || entry.en || entry.term || entry.name || entry.symbol || "")));
+    var rawCat = entry.category || entry.group || entry.cat || "";
+    var cat = (rawCat && glossaryCatLabels[String(rawCat).toLowerCase()])
+      || rawCat
+      || (IS_EN ? "Glossary" : "术语");
+    var body = entry.plain || entry.def || (IS_EN ? (entry.def_en || entry.def_zh) : (entry.def_zh || entry.def_en))
+      || entry.short || entry.summary || entry.definition || entry.desc || "";
     var glossaryPage = getSiteRootPrefix() + "glossary.html";
-    var anchor = entry.anchor || entry.id || "";
-    var href = entry.url && isSafeHref(entry.url)
-      ? entry.url
-      : (glossaryPage + (anchor ? "#" + encodeURIComponent(anchor) : ""));
+    var anchor = entry.id || entry.anchor || "";
+    var href;
+    if (anchor && /^(?:gl-|sym-|col-)/i.test(String(anchor))) {
+      href = glossaryPage + "#" + encodeURIComponent(anchor);
+    } else if (entry.url && /^glossary\.html(?:#|$)/i.test(String(entry.url))) {
+      href = getSiteRootPrefix() + entry.url;
+    } else if (entry.url && isSafeHref(entry.url)) {
+      href = entry.url;
+    } else {
+      href = glossaryPage + (anchor ? "#" + encodeURIComponent(anchor) : "");
+    }
 
     tip.innerHTML =
       '<div class="term-tooltip-head">' +
@@ -767,9 +818,14 @@
     if (!loadGlossaryIndex()) return;
 
     var bindTrigger = function (el, key) {
-      var entry = glossaryIndex[String(key || "").trim().toLowerCase()];
+      if (!el || el.dataset.termBound === "1") return;
+      var normKey = String(key || "").trim().toLowerCase();
+      if (!normKey) return;
+      var entry = glossaryIndex[normKey];
       if (!entry) return;
+      el.dataset.termBound = "1";
       el.classList.add("term-trigger");
+      if (!el.hasAttribute("data-term")) el.setAttribute("data-term", String(key).trim());
       if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
       el.addEventListener("mouseenter", function () { showTermTooltip(el, entry); });
       el.addEventListener("mouseleave", scheduleHideTooltip);
@@ -786,6 +842,18 @@
     document.querySelectorAll("[data-term], [data-symbol], .term-trigger").forEach(function (el) {
       var key = el.dataset.term || el.dataset.symbol || el.textContent;
       bindTrigger(el, key);
+    });
+
+    // Safely auto-tag exact glossary acronyms & terms inside prose .content code capsules
+    document.querySelectorAll(".content code").forEach(function (codeEl) {
+      if (!codeEl || codeEl.dataset.termBound === "1") return;
+      if (codeEl.closest("pre, a, #glossary-app, #ecosystem-app, .no-term-tooltip")) return;
+      var txt = (codeEl.textContent || "").trim();
+      if (txt.length < 2 || txt.length > 40) return;
+      if (/^[-./0-9\s]+$/.test(txt)) return;
+      if (glossaryIndex[txt.toLowerCase()]) {
+        bindTrigger(codeEl, txt);
+      }
     });
 
     document.addEventListener("keydown", function (e) {
@@ -908,11 +976,18 @@
     var closeRail = function () {
       if (rail) rail.classList.remove("open");
       if (backdrop) backdrop.classList.remove("open");
+      document.querySelectorAll("[data-toggle-rail]").forEach(function (b) {
+        b.setAttribute("aria-expanded", "false");
+      });
     };
     document.querySelectorAll("[data-toggle-rail]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         if (!rail) return;
         var open = rail.classList.toggle("open");
+        if (open) {
+          var dr = rail.querySelector(".sidebar-drawer");
+          if (dr) dr.open = true;
+        }
         if (backdrop) backdrop.classList.toggle("open", open);
         btn.setAttribute("aria-expanded", String(open));
       });

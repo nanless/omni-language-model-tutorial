@@ -100,7 +100,7 @@ HB_TITLE_EN = {
     "hb02": "HB-02 · ASR, TTS & Open-Weight Omni Inference",
     "hb03": "HB-03 · Pre-Training, SFT & Audio RL (ms-swift / verl-omni)",
     "hb04": "HB-04 · Streaming Serving, llama.cpp-omni & Gander / LiveKit",
-    "hb05": "HB-05 · 338 Zero-GPU Exercises, 112 Audio Clips & 6 Browser Labs",
+    "hb05": "HB-05 · 338 Zero-GPU Exercises, 139 Bundled WAVs & 14 Interactive Tools",
     "hb06": "HB-06 · Corpora Catalog, 2026-12 Snapshots & 268-Repo Licenses",
     "hb07": "HB-07 · End-to-End Capstone: WebRTC Voice Agent & Omni LoRA",
 }
@@ -119,54 +119,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe 
 .lang-pill { display: inline-flex; gap: .35rem; align-items: center; }
 .lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
 .lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
-"""
-
-WORKBENCH_EN_DARK_CSS = """
-/* Dark-mode overrides for glossary.html & ecosystem.html workbenches */
-[data-theme="dark"] .wb-hero {
-  background: linear-gradient(135deg, #1A222C 0%, #151B23 100%);
-  border-color: var(--line, #2A333E);
-}
-[data-theme="dark"] .wb-kpi,
-[data-theme="dark"] .gl-card,
-[data-theme="dark"] .calc-bar-row,
-[data-theme="dark"] .ruler-card {
-  background: var(--bg-panel, #171D25);
-  border-color: var(--line, #2A333E);
-  color: var(--ink, #EAE6DC);
-}
-[data-theme="dark"] .gl-card.is-collision {
-  background: rgba(240, 122, 106, 0.08);
-}
-[data-theme="dark"] .gl-def { color: var(--ink-2, #C8D1DC); }
-[data-theme="dark"] .wb-search,
-[data-theme="dark"] .wb-select {
-  background: var(--bg-soft, #1C242E);
-  border-color: var(--line-strong, #3E4B5B);
-  color: var(--ink, #EAE6DC);
-}
-[data-theme="dark"] .wb-chip,
-[data-theme="dark"] .wb-letter,
-[data-theme="dark"] .wb-tab,
-[data-theme="dark"] .eco-proto,
-[data-theme="dark"] .calc-grid {
-  background: var(--bg-soft, #1C242E);
-  border-color: var(--line, #2A333E);
-  color: var(--ink, #EAE6DC);
-}
-[data-theme="dark"] .wb-chip.is-active,
-[data-theme="dark"] .wb-letter.is-active,
-[data-theme="dark"] .wb-tab.is-active {
-  background: var(--cobalt, #79AEF2);
-  border-color: var(--cobalt, #79AEF2);
-  color: #101419;
-}
-[data-theme="dark"] .calc-bar-track { background: #26303D; }
-[data-theme="dark"] .ruler-tier--excellent { background: rgba(73, 184, 174, 0.14); border-color: rgba(73, 184, 174, 0.36); }
-[data-theme="dark"] .ruler-tier--good { background: rgba(121, 174, 242, 0.14); border-color: rgba(121, 174, 242, 0.36); }
-[data-theme="dark"] .ruler-tier--warn { background: rgba(233, 166, 77, 0.14); border-color: rgba(233, 166, 77, 0.36); }
-[data-theme="dark"] .ruler-tier--bad { background: rgba(240, 122, 106, 0.14); border-color: rgba(240, 122, 106, 0.36); }
-[data-theme="dark"] .ruler-redline { color: #F07A6A; border-top-color: #2A333E; }
 """
 
 
@@ -212,12 +164,31 @@ def _append_lang_en(url_without_frag: str) -> str:
     return f"{url_without_frag}{sep}lang=en"
 
 
+_SELF_PAGES_SITE_EN_RE = re.compile(
+    r"^https://nanless\.github\.io/omni-language-model-tutorial/(site|site_en)/(.*)$",
+    re.IGNORECASE,
+)
+
+
 def rewrite_links_for_site_en(html_body: str, manifest: dict, *, in_research: bool = False) -> str:
     chapter_map = {ch["file"]: ch["html"] for ch in manifest["chapters"] if ch.get("authored")}
     research_map = {hb["file"]: hb["html"] for hb in manifest["research_handbooks"] if hb.get("authored")}
 
     def fix_href(match: re.Match) -> str:
         attr, quote_ch, href = match.group(1), match.group(2), match.group(3)
+        self_m = _SELF_PAGES_SITE_EN_RE.match(href)
+        if self_m:
+            target_site, rest = self_m.group(1).lower(), self_m.group(2)
+            path_q, frag = (rest.split("#", 1) + [""])[:2]
+            path_q = path_q.lstrip("/") or "index.html"
+            if path_q.endswith("/"):
+                path_q += "index.html"
+            frag_part = f"#{frag}" if frag else ""
+            if target_site == "site_en":
+                rel_prefix = "../" if in_research else ""
+            else:
+                rel_prefix = "../../site/" if in_research else "../site/"
+            return f"{attr}={quote_ch}{rel_prefix}{path_q}{frag_part}{quote_ch}"
         if href.startswith(("http://", "https://", "mailto:", "#")):
             return match.group(0)
         base_with_q, frag = (href.split("#", 1) + [""])[:2]
@@ -316,6 +287,7 @@ def render_sidebar_en(
         '<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>',
         '<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">',
         '<div class="nav-part">Interactive Tools &amp; Ecosystem</div><ul class="nav-list">',
+        f'<li><a href="{prefix}index.html#course-cases">4 Counterexample Auditions &amp; 112-Clip Audio Map</a></li>',
         f'<li><a href="{prefix}ecosystem.html"'
         + (' class="active"' if (not in_research and current_html == "ecosystem.html") else "")
         + '>Ecosystem &amp; 3-Track Cost Workbench</a></li>',
@@ -361,13 +333,21 @@ def render_sidebar_en(
             parts_html.append(f'<li><a href="{href}"{cls}>{escape(title)}</a></li>')
     parts_html.append("</ul>")
 
-    parts_html.append('<div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">')
-    for lab in manifest["browser_labs"]:
-        if lab.get("authored"):
-            title = lab.get("title_en") or LAB_TITLE_EN.get(lab["id"], lab["title_zh"])
-            lab_prefix = "../../" if in_research else "../"
-            parts_html.append(f'<li><a href="{lab_prefix}{lab["file"]}?lang=en">{escape(title)}</a></li>')
+    lab_prefix = "../../" if in_research else "../"
+    full_labs = [lab for lab in manifest.get("browser_labs", []) if lab.get("authored")]
+    parts_html.append(f'<div class="nav-part">Full Browser Labs ({len(full_labs)})</div><ul class="nav-list">')
+    for lab in full_labs:
+        title = lab.get("title_en") or LAB_TITLE_EN.get(lab["id"], lab["title_zh"])
+        parts_html.append(f'<li><a href="{lab_prefix}{lab["file"]}?lang=en">{escape(title)}</a></li>')
     parts_html.append("</ul>")
+
+    micro_sims = [sim for sim in manifest.get("micro_simulators", []) if sim.get("authored")]
+    if micro_sims:
+        parts_html.append(f'<div class="nav-part">Chapter Micro-Simulators ({len(micro_sims)})</div><ul class="nav-list">')
+        for sim in micro_sims:
+            title = sim.get("title_en") or sim.get("badge") or sim["id"]
+            parts_html.append(f'<li><a href="{lab_prefix}{sim["file"]}?lang=en">{escape(title)}</a></li>')
+        parts_html.append("</ul>")
     parts_html.append("</nav></details>")
     return "\n".join(parts_html)
 
@@ -934,8 +914,10 @@ def parse_glossary_bundle_en(
 
 def _normalize_lifecycle_en(snapshot_notices: list[dict[str, Any]], cutoff: str) -> list[dict[str, Any]]:
     strip_md = site_data_bundle._strip_md
+    canon_tok = site_data_bundle._canonical_api_token
     items: list[dict[str, Any]] = []
-    seen_keys: set[str] = set()
+    seen_exact: set[str] = set()
+    key_to_item: dict[tuple[str, str, str, str], dict[str, Any]] = {}
 
     def _days_until(target_date_str: str) -> int | None:
         try:
@@ -951,11 +933,6 @@ def _normalize_lifecycle_en(snapshot_notices: list[dict[str, Any]], cutoff: str)
         apis = [_strip_cjk(strip_md(str(a))) for a in apis_raw if str(a).strip()]
         if not apis:
             return
-        dedup_key = f"{provider.lower()}::{'|'.join(a.lower() for a in apis)}"
-        if dedup_key in seen_keys:
-            return
-        seen_keys.add(dedup_key)
-
         status = str(raw.get("status") or "active").strip()
         target_date = str(
             raw.get("scheduled_shutdown")
@@ -964,6 +941,33 @@ def _normalize_lifecycle_en(snapshot_notices: list[dict[str, Any]], cutoff: str)
             or raw.get("notice_date")
             or ""
         ).strip()
+
+        norm_tokens = [canon_tok(a) for a in apis]
+        norm_tokens = [tok for tok in norm_tokens if tok]
+        exact_key = f"{provider.lower()}::{status}::{target_date}::{'|'.join(norm_tokens)}"
+        if exact_key in seen_exact:
+            return
+
+        matched_existing: dict[str, Any] | None = None
+        for tok in norm_tokens:
+            k = (provider.lower(), status, target_date, tok)
+            if k in key_to_item:
+                matched_existing = key_to_item[k]
+                break
+
+        if matched_existing is not None:
+            existing_norms = {canon_tok(a) for a in matched_existing["apis"]}
+            for a in apis:
+                nt = canon_tok(a)
+                if nt and nt not in existing_norms:
+                    matched_existing["apis"].append(a)
+                    existing_norms.add(nt)
+                    key_to_item[(provider.lower(), status, target_date, nt)] = matched_existing
+            seen_exact.add(exact_key)
+            return
+
+        seen_exact.add(exact_key)
+
         days_left = _days_until(target_date) if target_date and status in ("deprecated", "price_change_upcoming") else None
         if status in ("permanently_shutdown", "deprecated_auto_routed"):
             urgency = "shutdown"
@@ -976,19 +980,20 @@ def _normalize_lifecycle_en(snapshot_notices: list[dict[str, Any]], cutoff: str)
         else:
             urgency = "active"
 
-        items.append(
-            {
-                "provider": provider,
-                "apis": apis,
-                "status": status,
-                "urgency": urgency,
-                "target_date": target_date,
-                "days_left": days_left,
-                "replacement": _strip_cjk(strip_md(str(raw.get("recommended_replacement") or ""))),
-                "note": _strip_cjk(strip_md(str(raw.get("note") or ""))),
-                "source_tag": source_tag,
-            }
-        )
+        rec = {
+            "provider": provider,
+            "apis": apis,
+            "status": status,
+            "urgency": urgency,
+            "target_date": target_date,
+            "days_left": days_left,
+            "replacement": _strip_cjk(strip_md(str(raw.get("recommended_replacement") or ""))),
+            "note": _strip_cjk(strip_md(str(raw.get("note") or ""))),
+            "source_tag": source_tag,
+        }
+        items.append(rec)
+        for tok in norm_tokens:
+            key_to_item[(provider.lower(), status, target_date, tok)] = rec
 
     for entry in _LIFECYCLE_EN_SUPPLEMENTS:
         _add(entry, cutoff)
@@ -2589,7 +2594,6 @@ window.MathJax = {{
   <aside class="sidebar" aria-label="Book Navigation">
     {sidebar_html}
   </aside>
-  <script>(function(){{if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){{var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}}}})();</script>
   <div class="page-col">
   {topbar_html}
   {main_open}{course_block}
@@ -2599,7 +2603,7 @@ window.MathJax = {{
     {pager_html}
     <footer class="footer-meta">
       <div>Information cutoff: {escape(resolved_cutoff)}</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>{digest}</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="{prefix}../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>{digest}</code></div>
     </footer>
   </main>
   </div>
@@ -2707,8 +2711,8 @@ def render_ecosystem_page_en(manifest: dict, digest: str, bundles: dict[str, dic
     <div class="wb-kpi-strip">
       <div class="wb-kpi"><strong>{repo_count}</strong><span>Pinned Open-Source Repos</span></div>
       <div class="wb-kpi"><strong>{int(eco_counts.get("sota_matrices", 7))} Tracks</strong><span>{int(eco_counts.get("sota_rows", 137))} Same-Harness Rows</span></div>
-      <div class="wb-kpi"><strong>{int(eco_counts.get("license_gotchas", 25))} Rules</strong><span>4-Layer License Gotchas</span></div>
-      <div class="wb-kpi"><strong>{labs_count} Labs</strong><span>6 Browser Labs + {max(0, labs_count - 6)} Micro-Sims</span></div>
+      <div class="wb-kpi"><strong>{int(eco_counts.get("license_gotchas", 29))} Rules</strong><span>4-Layer License Gotchas</span></div>
+      <div class="wb-kpi"><strong>{int(eco_counts.get("api_lifecycle", 28))} Notices</strong><span>API Lifecycle &amp; Sunset Ledger</span></div>
     </div>
   </section>
 

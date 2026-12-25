@@ -15,8 +15,9 @@ Five indexed record categories:
   4. ``glossary``         — All 151 bilingual glossary terms (#001..#151) from
                             ``docs/glossary.md``, cross-indexed with both ZH and
                             EN terms/abbreviations.
-  5. ``lab``              — All 6 zero-install browser labs from
-                            ``manifest["browser_labs"]``.
+  5. ``lab``              — All 14 zero-install interactive browser tools
+                            (6 full labs + 8 chapter micro-simulators) from
+                            ``manifest["browser_labs"]`` & ``manifest["micro_simulators"]``.
 
 Security & determinism guarantees:
   - Uses Python stdlib only (``html.parser``, ``hashlib``, ``json``, ``re``).
@@ -1213,26 +1214,34 @@ def build_search_index_payload(
             counts["handbook_section"] += 1
 
     # 4. Bilingual glossary terms (docs/glossary.md) + Appendix A symbols/collisions
+    _en_cjk_re = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]")
+
+    def _clean_field(val: str) -> str:
+        s = clean_latex_display(val)
+        if english:
+            s = _norm_ws(_en_cjk_re.sub(" ", s))
+        return s
+
     glossary_path = root / "docs" / "glossary.md"
     if glossary_path.is_file():
         records = parse_glossary_md(glossary_path.read_text(encoding="utf-8"))
         for rec in records:
-            primary_title = clean_latex_display(
+            primary_title = _clean_field(
                 rec.en_term
                 if english
                 else f"{rec.zh_term} ({rec.en_term})"
                 if rec.en_term and rec.en_term != rec.zh_term
                 else rec.zh_term
             )
-            definition = rec.en_def if english else rec.zh_def
-            bilingual_kw = clean_latex_display(
+            definition = _clean_field(rec.en_def if english else rec.zh_def)
+            bilingual_kw = _clean_field(
                 f"#{rec.num} {rec.en_term} {rec.ref}"
                 if english
                 else f"#{rec.num} {rec.zh_term} {rec.en_term} {rec.ref}"
             )
             url = (
                 f"glossary.html#gl-{rec.num}"
-                if (has_glossary_page and not english)
+                if has_glossary_page
                 else resolve_glossary_url(rec.ref, chapter_by_num, ids_by_file)
             )
             entries.append(
@@ -1242,7 +1251,7 @@ def build_search_index_payload(
                     "badge": f"#{rec.num}",
                     "code": f"#{rec.num}",
                     "title": primary_title,
-                    "doc_title": rec.ref,
+                    "doc_title": _clean_field(rec.ref),
                     "url": url,
                     "keywords": bilingual_kw,
                     "text": _truncate_text(definition, 320),
@@ -1250,30 +1259,50 @@ def build_search_index_payload(
             )
             counts["glossary"] += 1
 
-    # Add Appendix A symbols & collision alerts into glossary category (ZH interactive site)
+    # Add Appendix A symbols & collision alerts into glossary category (both ZH & EN)
     try:
         from scripts import site_data_bundle
     except Exception:
         site_data_bundle = None
+    try:
+        from scripts import build_site_en as _build_site_en_mod
+    except Exception:
+        _build_site_en_mod = None
 
-    if site_data_bundle is not None and not english:
+    gl_bundle: dict[str, Any] | None = None
+    if english and _build_site_en_mod is not None:
+        gl_bundle = _build_site_en_mod.parse_glossary_bundle_en(manifest, root=root)
+    elif not english and site_data_bundle is not None:
         gl_bundle = site_data_bundle.parse_glossary_bundle_data(manifest, root=root)
+
+    if gl_bundle is not None:
         for sym in gl_bundle.get("symbols", []):
             sym_url = f"glossary.html#{sym['id']}" if has_glossary_page else "21_appendix-symbols-math.html#sec-21-1-3"
             if not has_glossary_page and "21_appendix-symbols-math.html" not in ids_by_file:
                 sym_url = "index.html"
-            sym_label = clean_latex_display(sym.get("symbol_tex") or sym["symbol"]) or sym["symbol"]
-            sym_meaning_clean = clean_latex_display(sym["meaning"])
+            sym_label = _clean_field(sym.get("symbol_tex") or sym.get("symbol") or "") or _clean_field(sym.get("symbol") or "")
+            sym_meaning_clean = _clean_field(sym.get("meaning") or "")
+            sym_anchor = _clean_field(sym.get("anchor") or "")
+            if english:
+                sym_badge = "Symbol"
+                sym_doc = _clean_field(sym.get("ref") or "Appendix A")
+                sym_kw = _clean_field(f"{sym_label} {sym.get('domain', '')} {sym.get('ref', '')} symbol notation")
+                sym_txt = f"{sym_meaning_clean} ({sym_anchor})" if sym_anchor else sym_meaning_clean
+            else:
+                sym_badge = "符号"
+                sym_doc = sym.get("ref") or "附录 A"
+                sym_kw = _norm_ws(f"{sym_label} {sym.get('domain', '')} {sym.get('ref', '')}")
+                sym_txt = f"{sym['meaning']}（锚点：{sym.get('anchor', '')}）"
             entries.append(
                 {
                     "id": f"sym:{sym['id']}",
                     "kind": "glossary",
-                    "badge": "符号",
-                    "title": f"{sym_label} · {sym_meaning_clean[:42]}",
-                    "doc_title": sym.get("ref") or "附录 A",
+                    "badge": sym_badge,
+                    "title": f"{sym_label} · {sym_meaning_clean[:42]}" if sym_meaning_clean else sym_label,
+                    "doc_title": sym_doc,
                     "url": sym_url,
-                    "keywords": _norm_ws(f"{sym_label} {sym.get('domain', '')} {sym.get('ref', '')}"),
-                    "text": _truncate_text(f"{sym['meaning']}（锚点：{sym.get('anchor', '')}）", 260),
+                    "keywords": sym_kw,
+                    "text": _truncate_text(_clean_field(sym_txt), 260),
                 }
             )
             counts["glossary"] += 1
@@ -1281,56 +1310,96 @@ def build_search_index_payload(
             col_url = f"glossary.html#{col['id']}" if has_glossary_page else "21_appendix-symbols-math.html#sec-21-1-2"
             if not has_glossary_page and "21_appendix-symbols-math.html" not in ids_by_file:
                 col_url = "index.html"
-            col_sym = clean_latex_display(col["symbol"])
+            col_sym = _clean_field(col.get("symbol_tex") or col.get("symbol") or "")
+            col_conflict = _clean_field(col.get("conflict") or "")
+            col_canonical = _clean_field(col.get("canonical") or "")
+            if english:
+                col_badge = "Collision"
+                col_title = f"Symbol collision: {col_sym}"
+                col_doc = _clean_field(col.get("chapters") or "Appendix A")
+                col_kw = _clean_field(f"{col_sym} collision disambiguation symbol {col.get('chapters', '')}")
+                col_txt = f"Conflict: {col_conflict}; Book convention: {col_canonical}"
+            else:
+                col_badge = "撞车警示"
+                col_title = f"符号撞车：{col_sym}"
+                col_doc = col.get("chapters") or "附录 A"
+                col_kw = _norm_ws(f"{col_sym} 撞车 消歧 {col.get('chapters', '')}")
+                col_txt = f"常见冲突：{col['conflict']}；本书统一：{col['canonical']}"
             entries.append(
                 {
                     "id": f"col:{col['id']}",
                     "kind": "glossary",
-                    "badge": "撞车警示",
-                    "title": f"符号撞车：{col_sym}",
-                    "doc_title": col.get("chapters") or "附录 A",
+                    "badge": col_badge,
+                    "title": col_title,
+                    "doc_title": col_doc,
                     "url": col_url,
-                    "keywords": _norm_ws(f"{col_sym} 撞车 消歧 {col.get('chapters', '')}"),
-                    "text": _truncate_text(f"常见冲突：{col['conflict']}；本书统一：{col['canonical']}", 280),
+                    "keywords": col_kw,
+                    "text": _truncate_text(_clean_field(col_txt), 280),
                 }
             )
             counts["glossary"] += 1
 
     # 4b. Ecosystem entries (open-source repos, API lifecycle/sunset, 4-layer licenses, SOTA models)
-    if site_data_bundle is not None and has_ecosystem_page and not english:
-        eco_bundle = site_data_bundle.parse_ecosystem_bundle_data(manifest, root=root)
+    eco_bundle: dict[str, Any] | None = None
+    if has_ecosystem_page:
+        if english and _build_site_en_mod is not None:
+            eco_bundle = _build_site_en_mod.parse_ecosystem_bundle_en(manifest, root=root)
+        elif not english and site_data_bundle is not None:
+            eco_bundle = site_data_bundle.parse_ecosystem_bundle_data(manifest, root=root)
+
+    if eco_bundle is not None:
+        cutoff_ref = str(eco_bundle.get("cutoff_date") or manifest.get("edition_cutoff_date") or "2026-12-25")
         for idx, notice in enumerate(eco_bundle.get("api_lifecycle", []), start=1):
-            api_label = " / ".join(notice.get("apis") or [])
-            status_tag = notice.get("status") or "active"
-            target_dt = notice.get("target_date") or ""
+            api_label = _clean_field(" / ".join(notice.get("apis") or []))
+            provider = _clean_field(notice.get("provider", ""))
+            status_tag = _clean_field(notice.get("status") or "active")
+            target_dt = _clean_field(notice.get("target_date") or "")
             days_left = notice.get("days_left")
-            countdown_str = f"（距 2026-12-25 剩 {days_left} 天）" if isinstance(days_left, int) else ""
+            note_txt = _clean_field(notice.get("note", ""))
+            repl_txt = _clean_field(notice.get("replacement", ""))
+            if english:
+                countdown_str = f"({days_left} days from {cutoff_ref})" if isinstance(days_left, int) else ""
+                api_badge = "API Lifecycle"
+                api_kw = _clean_field(f"{provider} {api_label} {status_tag} sunset deprecated shutdown pricing {target_dt}")
+                api_text = f"{note_txt} {countdown_str} Replacement: {repl_txt}"
+            else:
+                countdown_str = f"（距 {cutoff_ref} 剩 {days_left} 天）" if isinstance(days_left, int) else ""
+                api_badge = "API 生命周期"
+                api_kw = _norm_ws(f"{provider} {api_label} {status_tag} 停服 弃用 定价 {target_dt}")
+                api_text = f"{note_txt} {countdown_str} 替代：{repl_txt}"
             entries.append(
                 {
                     "id": f"eco:api-{idx:02d}",
                     "kind": "ecosystem",
-                    "badge": "API 生命周期",
-                    "title": f"{notice.get('provider', '')} · {api_label}",
+                    "badge": api_badge,
+                    "title": f"{provider} · {api_label}",
                     "doc_title": f"{status_tag} {target_dt}".strip(),
                     "url": "ecosystem.html#tab-pricing",
-                    "keywords": _norm_ws(f"{notice.get('provider', '')} {api_label} {status_tag} 停服 弃用 定价 {target_dt}"),
-                    "text": _truncate_text(f"{notice.get('note', '')} {countdown_str} 替代：{notice.get('replacement', '')}", 320),
+                    "keywords": api_kw,
+                    "text": _truncate_text(_clean_field(api_text), 320),
                 }
             )
             counts["ecosystem"] += 1
 
         for lic in eco_bundle.get("license_gotchas", []):
-            lid = lic.get("id") or ""
+            lid = _clean_field(lic.get("id") or "")
+            proj = _clean_field(lic.get("project", ""))
+            code_lic = _clean_field(lic.get("code") or ("4-Layer License" if english else "四层许可"))
+            trap_txt = _clean_field(lic.get("trap", ""))
             entries.append(
                 {
                     "id": f"eco:lic-{lid.lower()}",
                     "kind": "ecosystem",
-                    "badge": f"许可 {lid}",
-                    "title": f"{lid} · {lic.get('project', '')}",
-                    "doc_title": lic.get("code") or "四层许可",
+                    "badge": f"License {lid}" if english else f"许可 {lid}",
+                    "title": f"{lid} · {proj}",
+                    "doc_title": code_lic,
                     "url": "ecosystem.html#tab-license",
-                    "keywords": _norm_ws(f"{lid} {lic.get('project', '')} {lic.get('code', '')} 许可证 商用 红绿灯"),
-                    "text": _truncate_text(lic.get("trap", ""), 300),
+                    "keywords": _clean_field(
+                        f"{lid} {proj} {code_lic} license commercial traffic-light"
+                        if english
+                        else f"{lid} {proj} {code_lic} 许可证 商用 红绿灯"
+                    ),
+                    "text": _truncate_text(trap_txt, 300),
                 }
             )
             counts["ecosystem"] += 1
@@ -1340,35 +1409,45 @@ def build_search_index_payload(
             for tbl in mat.get("tables", []):
                 for row in tbl.get("rows", []):
                     m_name = row.get("model") or row.get("system") or row.get("name")
-                    if m_name and str(m_name) not in models_preview:
-                        models_preview.append(str(m_name))
+                    cleaned_m = _clean_field(str(m_name)) if m_name else ""
+                    if cleaned_m and cleaned_m not in models_preview:
+                        models_preview.append(cleaned_m)
+            mat_title = _clean_field(mat.get("title", ""))
+            mat_ch = _clean_field(mat.get("chapter_ref", "Ch 15"))
+            mat_text = (
+                f"{mat.get('total_rows', 0)} same-harness rows; key models: {', '.join(models_preview[:10])}."
+                if english
+                else f"收录 {mat.get('total_rows', 0)} 行对照，代表模型：{'、'.join(models_preview[:10])}。"
+            )
             entries.append(
                 {
                     "id": f"eco:sota-{mat['id']}",
                     "kind": "ecosystem",
-                    "badge": "SOTA 榜单",
-                    "title": mat.get("title", ""),
-                    "doc_title": mat.get("chapter_ref", "Ch 15"),
+                    "badge": "SOTA Matrix" if english else "SOTA 榜单",
+                    "title": mat_title,
+                    "doc_title": mat_ch,
                     "url": "ecosystem.html#tab-sota",
-                    "keywords": _norm_ws(" ".join(models_preview[:24])),
-                    "text": _truncate_text(
-                        f"收录 {mat.get('total_rows', 0)} 行对照，代表模型：{'、'.join(models_preview[:10])}。",
-                        320,
-                    ),
+                    "keywords": _clean_field(" ".join(models_preview[:24])),
+                    "text": _truncate_text(_clean_field(mat_text), 320),
                 }
             )
             counts["ecosystem"] += 1
 
         for repo in eco_bundle.get("repos", []):
+            rid = _clean_field(repo.get("id") or "")
+            rname = _clean_field(repo.get("name", ""))
+            rorg = _clean_field(repo.get("org", ""))
+            rkw = _clean_field(f"{repo.get('code_license', '')} {repo.get('weight_license', '')}")
+            rcap = _clean_field(repo.get("capabilities", ""))
             entries.append(
                 {
-                    "id": f"eco:repo-{repo.get('id', '').lower()}",
+                    "id": f"eco:repo-{rid.lower()}",
                     "kind": "ecosystem",
-                    "badge": repo.get("id") or "开源仓",
-                    "title": f"{repo.get('name', '')} ({repo.get('org', '')})",
+                    "badge": rid or ("Repo" if english else "开源仓"),
+                    "title": f"{rname} ({rorg})",
                     "url": "ecosystem.html#tab-repos",
-                    "keywords": _norm_ws(f"{repo.get('code_license', '')} {repo.get('weight_license', '')}"),
-                    "text": _truncate_text(repo.get("capabilities", ""), 110),
+                    "keywords": rkw,
+                    "text": _truncate_text(rcap, 110),
                 }
             )
             counts["ecosystem"] += 1

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "purpose": "Real non-speech audio sources (environmental noise, music harmonic/percussion, wild birdsong, and CWRU industrial bearing vibration) for chapters 4/7/8/10/11/15/18/19/20. Zero synthetic signals.",
+  "purpose": "Real non-speech audio sources (environmental noise, music harmonic/percussion, wild birdsong, and CWRU industrial bearing vibration) for chapters 4/7/8/11/18/19/20. Zero synthetic signals.",
   "audio_format": {
     "sample_rate": 16000,
     "channels": 1,
@@ -16,8 +16,7 @@
       "file": "env_rain_real.wav",
       "category": "environmental_rain",
       "target_chapters": [
-        "ch07",
-        "ch15"
+        "ch07"
       ],
       "original_title": "Louisiana Rain 1.wav (ESC-50 1-21189-A-10.wav)",
       "source_url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-21189-A-10.wav",
@@ -74,9 +73,7 @@
       "category": "environmental_cafe_babble",
       "target_chapters": [
         "ch04",
-        "ch10",
         "ch11",
-        "ch15",
         "ch18"
       ],
       "original_title": "Restaurant ambience.ogg",
@@ -105,7 +102,9 @@
       "file": "music_harmonic_real.wav",
       "category": "music_harmonic_piano",
       "target_chapters": [
-        "ch08"
+        "ch07",
+        "ch08",
+        "ch11"
       ],
       "original_title": "Kimiko Ishizaka - Bach - Well-Tempered Clavier, Book 1 - 01 Prelude No. 1 in C major, BWV 846.ogg",
       "source_url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier%2C_Book_1_-_01_Prelude_No._1_in_C_major%2C_BWV_846.ogg",
@@ -133,8 +132,7 @@
       "file": "music_percussion_real.wav",
       "category": "music_percussion_rhythm",
       "target_chapters": [
-        "ch08",
-        "ch19"
+        "ch08"
       ],
       "original_title": "Ceramic Djembe.wav",
       "source_url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Ceramic_Djembe.wav",
@@ -190,6 +188,7 @@
       "file": "ind_machine_healthy_real.wav",
       "category": "industrial_machine_healthy",
       "target_chapters": [
+        "ch19",
         "ch20"
       ],
       "original_title": "CWRU Bearing Data Center Normal_0 (97.mat, X097_DE_time, 48 kHz Drive End, 0 HP / 1796 RPM)",
@@ -220,6 +219,7 @@
       "file": "ind_machine_fault_real.wav",
       "category": "industrial_machine_fault",
       "target_chapters": [
+        "ch19",
         "ch20"
       ],
       "original_title": "CWRU Bearing Data Center OR007@6_0 (135.mat, X135_DE_time, 48 kHz Drive End Outer Race 0.007 in @ 6:00, 0 HP / 1796 RPM)",

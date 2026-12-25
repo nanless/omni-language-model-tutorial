@@ -2,7 +2,7 @@
 """Zero-dependency local HTTP static file server with RFC 9110 §14.2 206 Partial Content support.
 
 Designed for previewing the offline `omni-language-model-tutorial` course site (`site/` and `site_en/`)
-with full audio seek/range scrubbing across all 121 WAV clips and cross-directory asset access
+with full audio seek/range scrubbing across all 139 WAV clips and cross-directory asset access
 (`figures/`, `codes/`, `assets/`, `scripts/vendor/mathjax-3.2.2/`, `dist/`).
 
 Usage:
@@ -469,8 +469,9 @@ def main(argv: list[str] | None = None) -> int:
     with ReusableThreadingHTTPServer((args.host, args.port), handler_cls) as httpd:
         host, port = httpd.server_address[:2]
         print(
-            f"Serving {serve_root} at http://{host}:{port}/ "
-            f"(default -> http://{host}:{port}/site/index.html, HTTP 206 Range enabled)",
+            f"Serving {serve_root} at http://{host}:{port}/ (HTTP 206 Range enabled)\n"
+            f"  ZH site : http://{host}:{port}/site/index.html  (Labs: http://{host}:{port}/site/index.html#course-labs)\n"
+            f"  EN site : http://{host}:{port}/site_en/index.html  (Labs: http://{host}:{port}/site_en/index.html#course-labs)",
             flush=True,
         )
         try:

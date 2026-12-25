@@ -6,7 +6,7 @@
 
 This directory hosts **65 top-level toolchain Python scripts** (excluding `__init__.py`), accompanied by **three subpackages (`course_home/`, `course_home_en/`, and `svg_kit/`)**, spanning the **2 × 169 figure pipeline** (seven deterministic Chinese plotting scripts, quantitative [`quant_style.py`](quant_style.py) typography helpers, and [`make_figures_en.py`](make_figures_en.py)), the **39 paired chapter pedagogical SVGs** ([`svg_kit/`](svg_kit/), [`make_svgs_en.py`](make_svgs_en.py)), and the **six hero/schematic SVG generator** ([`generate_readme_svgs.py`](generate_readme_svgs.py)).
 
-It also houses the **bilingual offline static site builders and HTTP 206 preview server** ([`build_site.py`](build_site.py), [`build_site_en.py`](build_site_en.py), [`serve_site.py`](serve_site.py)), **tagged A4 PDF builders** ([`build_pdf.py`](build_pdf.py), [`build_pdf_en.py`](build_pdf_en.py)), the SSOT manifest, semantic CLI router ([`omni_lab.py`](omni_lab.py)), and automated CI gates.
+It also houses the **bilingual offline static site builders and HTTP 206 preview server** ([`build_site.py`](build_site.py), [`build_site_en.py`](build_site_en.py), [`serve_site.py`](serve_site.py)), **tagged A4 PDF builders** ([`build_pdf.py`](build_pdf.py), [`build_pdf_en.py`](build_pdf_en.py), [`build_pdf_both.py`](build_pdf_both.py)), the SSOT manifest, semantic CLI router ([`omni_lab.py`](omni_lab.py)), and automated CI gates.
 
 Pure-NumPy algorithmic kernels live under [`codes/chapters/`](../codes/chapters/README_EN.md), spanning 36 logical kernels (58 `core/*.py` modules), 23 unified `cli_runner.py` suites, 338 runnable exercises, 18 deterministic audio suites (112 WAV clips with `--guide` support), and 99 per-figure numerical reports. Execute all scripts from the **repository root** using the lightweight zero-GPU `.venv` pinned in [`requirements.txt`](../requirements.txt) (six packages only).
 
@@ -48,7 +48,7 @@ Landing-page templates, CSS, and interactive scripts live in [`course_home/`](co
 | [`style_lint.py`](style_lint.py) | Read-only editorial, anti-hallucination, and anti-bloat linter (decoupled hard gates vs soft telemetry): hard-fails on `>250 KB` bloat, TeX CJK punctuation, 21 denylisted arXiv IDs, 6 retired acronyms, 40-char SHAs, placeholders, harness leaks, Appendix A `N1/N5/N6/N7/N8` notation collisions, and extreme paragraph or citation-dump walls (`>1200` ZH chars, `>360` EN words, `>=8` arXiv IDs/para); calibrated soft telemetry (non-blocking under `--strict`) flags long paragraphs (`>580` ZH chars, `>175` EN words, `>110` EN words/sent.), long or nested parentheticals (`>120` chars), jump/alarmist/slang cues, and moderate survey walls | `--strict`, `--en`, `--verbose`, `--fail-on-soft`, `--max-soft-warnings`, `--max-zh-chars`, `--max-en-words`, `--max-paren-chars`; accepts explicit files or directories |
 | [`build_markdown_helpers.py`](build_markdown_helpers.py) | Shared Markdown code-fence, math, and ordered-list indentation boundary shield (prevents `<ol start="2">` splits on 3-space continuations), heading anchor stripper, and TeX CJK punctuation checker | Imported by builders and linters |
 | [`shared_content_render.py`](shared_content_render.py) | Pure Markdown, disclosure, equation-anchor, and figure-reference renderers shared by Web and PDF builds, isolated from site-only navigation so site edits never invalidate PDF digests | Imported by `build_site.py` and `build_pdf.py` |
-| [`omni_lab.py`](omni_lab.py) | Unified 26-chapter semantic CLI router (`list`, `run`, `audio`) mapping modern chapter and exercise IDs to physical `codes/chapters/chXX` packages via `book_manifest.json` (`code_pkg`) | `omni_lab.py list|run|audio` |
+| [`omni_lab.py`](omni_lab.py) | Unified 26-chapter semantic CLI router (`list`, `labs`, `run`, `audio`) mapping modern chapter and exercise IDs to physical `codes/chapters/chXX` packages via `book_manifest.json` (`code_pkg`) and listing all 14 browser tools | `omni_lab.py list|labs|run|audio` |
 | [`sync_glossary.py`](sync_glossary.py) | Synchronizes and validates the 151-term bilingual table, `## English` section in [`docs/glossary.md`](../docs/glossary.md), and Appendix A `§21.3` parity | `--write` updates; `--check` verifies read-only |
 
 ### 2. Numbered Figures, Architecture SVGs, and English Figure Pipeline
@@ -67,7 +67,7 @@ The two quantitative scripts (`make_quant_part1.py` and `make_quant_part2.py`) s
 | [`concept_part4.py`](concept_part4.py) | `fig130`–`fig142` (13 concept/visual-proof diagrams) | Ch. 17–20, Appendices A–C | `figures/fig130`–`fig142_*.png` (256-color quantized) |
 | [`concept_part5.py`](concept_part5.py) | `fig143`–`fig154` + `fig165`–`fig167` (15 beginner concept diagrams) | Overview, Quickstart & Ch. 0–17 intuition bridges | `figures/fig143`–`fig154_*.png` & `fig165`–`fig167_*.png` (256-color quantized) |
 
-Together with those two quantitative summaries, all 13 ledgers under [`reports/`](../reports/) are indexed in [`docs/README.md`](../docs/README.md). Seven additional scripts, data helpers, and tables complete the visual pipeline:
+Together with those two quantitative summaries, the 13 core release-evidence ledgers and snapshots under [`reports/`](../reports/) are indexed in [`docs/README.md`](../docs/README.md). **Ten** additional modules, translation tables, and SVG tools complete the visual pipeline:
 
 | File | Role | Flags / Outputs |
 |---|---|---|
@@ -78,7 +78,9 @@ Together with those two quantitative summaries, all 13 ledgers under [`reports/`
 | [`figure_en_translations.json`](figure_en_translations.json) | Translation dictionary for all 169 English figures (`3,633` `exact` entries + `18` `figure_overrides` across 3 figures); its digest is embedded into every English PNG as `TranslationTableDigest` | Re-run full `make_figures_en.py` after any edit |
 | [`audit_figure_layout.py`](audit_figure_layout.py) | Read-only bilingual (ZH + EN) figure layout and typography auditor checking `FancyBboxPatch`/`Rectangle`/`Ellipse`/`Circle` and centered bar-label 2D/chord overflow, same-axis tick overlap and crowding (`--strict-crowding`), axes-clipped glyphs, legends, A4 print font-size floor, and font warnings in a temp dir | `--lang both|zh|en`, `--only`, `--fail-on-error`, `--strict-crowding`, optional `--strict-font-floor` |
 | [`generate_readme_svgs.py`](generate_readme_svgs.py) | Deterministic generator and verifier for the six README architecture SVGs (4 animated/static covers + 2 duplex timing schematics) with `prefers-reduced-motion` support | Default builds; `--check` verifies byte-exact identity |
-| [`make_svgs_en.py`](make_svgs_en.py) (with [`svg_kit/`](svg_kit/)) | Deterministically translates and re-wraps all 39 Chinese chapter pedagogical SVGs produced by [`svg_kit/`](svg_kit/) (incl. [`render_pedagogy_svgs.py`](svg_kit/render_pedagogy_svgs.py) and [`layouts.py`](svg_kit/layouts.py)) from `figures/svg/` into `figures_en/svg/`, enforcing zero CJK and strict XML validity | Default builds; `--check` idempotency; `--chrome-audit` headless Chrome bounds check |
+| [`svg_kit/`](svg_kit/) (5 render scripts + [`layouts.py`](svg_kit/layouts.py)) | Deterministically renders all 39 Chinese chapter teaching SVGs under `figures/svg/`: [`render_mvp_svgs.py`](svg_kit/render_mvp_svgs.py) (8), [`render_pedagogy_svgs.py`](svg_kit/render_pedagogy_svgs.py) (8), [`render_wave2_svgs.py`](svg_kit/render_wave2_svgs.py) (8), [`render_wave3_svgs.py`](svg_kit/render_wave3_svgs.py) (6), and [`render_wave4_svgs.py`](svg_kit/render_wave4_svgs.py) (9) | Run all 5 scripts from repo root to regenerate `figures/svg/*.svg` |
+| [`make_svgs_en.py`](make_svgs_en.py) | Deterministically translates and re-wraps all 39 Chinese chapter teaching SVGs from `figures/svg/` into `figures_en/svg/` using [`svg_en_translations.json`](svg_en_translations.json), enforcing zero CJK and strict XML validity | Default builds; `--check` idempotency; `--chrome-audit` headless Chrome bounds check |
+| [`svg_en_translations.json`](svg_en_translations.json) | Translation and re-wrap dictionary for all 39 English chapter teaching SVGs (`1,321` `exact` entries, `1` `svg_overrides`, `5` `style_overrides`) | Re-run `make_svgs_en.py` and `--check` after any edit |
 
 ### 3. Course Home, Static Site, and Tagged PDF Builders
 
@@ -96,7 +98,7 @@ Together with those two quantitative summaries, all 13 ledgers under [`reports/`
 | [`build_pdf.py`](build_pdf.py), [`build_pdf_en.py`](build_pdf_en.py), [`build_pdf_both.py`](build_pdf_both.py) | Build bilingual tagged A4 monographs (with parallel locked atomic publishing) via offline MathJax SVG + SRE 4.0.6 + headless Chrome `--export-tagged-pdf` | `dist/combined*.html` (gitignored print intermediates), [`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf), [`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf) |
 | [`verify_pdf_math_preflight.py`](verify_pdf_math_preflight.py) | Read-only TeX syntax and vendored MathJax 3.2.2 preflight checker catching double sub/superscripts, unregistered CJK math labels, and `<merror>` nodes before Chrome printing | Read-only preflight report (zero writes to `dist/`) |
 | [`pdf_input_identity.py`](pdf_input_identity.py), [`publication_inputs.py`](publication_inputs.py) | Collect shared web/print input dependencies; verify canonical HTML and source digests around printing, embedding `/SourceDigest`, `/HTMLInputSHA256`, and `/BuildDate` | Imported by site, PDF builders, and gates |
-| [`pdf_optimize.py`](pdf_optimize.py) | Lossless PDF compression: `/Indexed` 8-bit palette recompression, PNG Up predictor, MathJax SVG glyph Form XObject deduplication, and ISO 32000-1 `/ObjStm` streams while preserving `/Formula`, `/ActualText`, `/LBody`, and XMP PDF/UA-1 tags | Committed `2026-12-23` baseline: 1,296 ZH pages and 1,353 EN pages (pending final `2026-12-25` reprint after web convergence). See the PDF reading checklist for sizes and source digests. |
+| [`pdf_optimize.py`](pdf_optimize.py) | Lossless PDF compression: `/Indexed` 8-bit palette recompression, PNG Up predictor, MathJax SVG glyph Form XObject deduplication, and ISO 32000-1 `/ObjStm` streams while preserving `/Formula`, `/ActualText`, `/LBody`, and XMP PDF/UA-1 tags | Committed `2026-12-25` baseline: `1,029` ZH pages and `1,101` EN pages. See the PDF reading checklist for sizes and source digests. |
 | [`compare_pdf_editions.py`](compare_pdf_editions.py) | Compares two builds of a single edition, separating raw byte differences from reading-level checks for cross-host reprints | Comparison summary report |
 | [`stage_pages.py`](stage_pages.py), [`release_record.py`](release_record.py) | Stage the offline GitHub Pages bundle with relative-link validation and create/verify an immutable manifest of the staged release | `_pages/` bundle, `release-record.json` |
 | [`evidence_search.py`](evidence_search.py) (with [`evidence_search.html`](evidence_search.html)) | Renders a self-contained offline search page for scoped primary-source readings, bundled into `_pages/` by `stage_pages.py` (not emitted into `site/` or `site_en/` by `build_site*.py`) | Bundled into `_pages/` by `stage_pages.py` |
@@ -109,9 +111,9 @@ Together with those two quantitative summaries, all 13 ledgers under [`reports/`
 |---|---|---|
 | [`portable_figure_report_checks.py`](portable_figure_report_checks.py) | Independent hardcoded-baseline verifier for all 169 ZH PNGs, 169 EN PNGs, and 99 JSON reports (`729` numeric schema paths, `54` domain oracles, and `2,930` SHA-256 digests) | Stale PNG provenance or translation digests, EN CJK leaks, concept palette `> 256` colors, duplicate JSON keys/non-finite floats, or oracle drift |
 | [`fetch_upstreams.py`](../codes/chapters/ch00/upstream/fetch_upstreams.py) (`--verify --report`) | Offline verifier for `SOURCES.lock.json` covering 268 upstream repos (9 categories, 5 tiers incl. `strong_copyleft`; 201 default + 67 opt-in), 268/268 pinned 40-hex SHAs, four-layer license fields, and any local `_downloads/` checkouts | Malformed lockfile JSON, repo or pinned-SHA count below baseline, missing license fields, or checkout SHA drift |
-| [`export-labs.mjs`](../assets/readme/lab/export-labs.mjs) (`node ... --check`) & [`check-labs-browser.mjs`](../assets/readme/lab/check-labs-browser.mjs) | Zero-dependency Node contract verifier for the 6 comprehensive browser labs (out of 14 interactive browser tools: 6 Labs + 8 Sims; checks offline policy, zero autoplay, VM numerical/WAV invariants, `?lang=en` DOM/Canvas text); `check-labs-browser.mjs` adds Node 22+ headless Chrome live rendering verification | External CDN URLs, autoplay attributes, missing volume notices, numerical/WAV mismatches, stray CJK in English DOM/Canvas, or headless render failures |
-| [`quality_check.py`](quality_check.py) | Chinese and core release gate: 26 chapters + 8 handbooks, monotonic `\tag{c-k[a]}` tags (incl. alphanumeric sub-tags `#eq-c-ka`), relative links, 169 ZH figs + 99 reports, 14 interactive browser tools (6 Labs + 8 Sims), 268-repo `SOURCES.lock.json`, 36 live `site/` pages (+28 legacy redirects; synthetic WAV 1:1 + `assets/audio/real_voice/MANIFEST.json` whitelist `<audio>` players), and ZH PDF/UA-1 | Broken links, non-monotonic tags/sub-tags, unlisted `real_voice` WAVs, stale PNG/site digests, autoplay, missing `/StructTreeRoot`, `/Formula`, `/ActualText`, `/LBody`, or XMP, CTM `< 0.74`, PDF `>= 50 MiB` |
-| [`quality_check_en.py`](quality_check_en.py) | English and bilingual release gate: 86 language bars, 26 EN chapters + 8 EN handbooks, ZH-EN `\tag{c-k[a]}` & exercise parity, 169 `figures_en/` PNGs, 36 live `site_en/` pages (+28 legacy redirects; synthetic WAV 1:1 + `assets/audio/real_voice/MANIFEST.json` whitelist `<audio>` players), and EN PDF/UA-1 | Stale language bars, stray CJK, unconverted `../figures/` links, broken links, stale translation digests, missing `/Formula`/`/ActualText`/`/LBody`/XMP, or CTM `< 0.74` |
+| [`export-labs.mjs`](../assets/readme/lab/export-labs.mjs) (`node ... --check`) & [`check-labs-browser.mjs`](../assets/readme/lab/check-labs-browser.mjs) | Zero-dependency Node contract verifier covering all 14 interactive browser tools (6 Labs + 8 Sims: offline policy, 14-tool switcher, `?lang=en` zero CJK, plus deterministic math/WAV invariants on the 6 full labs); `check-labs-browser.mjs` adds Node 22+ headless Chrome live 390/1366 rendering verification | External CDN URLs, autoplay attributes, missing volume notices, numerical/WAV mismatches, stray CJK in English DOM/Canvas, or headless render failures |
+| [`quality_check.py`](quality_check.py) | Chinese and core release gate: 26 chapters + 8 handbooks, monotonic `\tag{c-k[a]}` tags (incl. alphanumeric sub-tags `#eq-c-ka`), relative links, 169 ZH figs + 99 reports, 14 interactive browser tools (6 Labs + 8 Sims), 268-repo `SOURCES.lock.json`, 36 live `site/` pages (+28 legacy redirects; 112 real-source contrastive WAVs 1:1 + `assets/audio/real_voice/` whitelist `<audio>` players; 139 bundled WAVs total), and ZH PDF/UA-1 | Broken links, non-monotonic tags/sub-tags, unlisted `real_voice` WAVs, stale PNG/site digests, autoplay, missing `/StructTreeRoot`, `/Formula`, `/ActualText`, `/LBody`, or XMP, CTM `< 0.74`, PDF `>= 50 MiB` |
+| [`quality_check_en.py`](quality_check_en.py) | English and bilingual release gate: 86 language bars, 26 EN chapters + 8 EN handbooks, ZH-EN `\tag{c-k[a]}` & exercise parity, 169 `figures_en/` PNGs, 36 live `site_en/` pages (+28 legacy redirects; 112 real-source contrastive WAVs 1:1 + `assets/audio/real_voice/` whitelist `<audio>` players; 139 bundled WAVs total), and EN PDF/UA-1 | Stale language bars, stray CJK, unconverted `../figures/` links, broken links, stale translation digests, missing `/Formula`/`/ActualText`/`/LBody`/XMP, or CTM `< 0.74` |
 | [`run_portable_ci.py`](run_portable_ci.py) | Single cross-platform CI entrypoint chaining anchors, 86 language bars, strict ZH/EN style lints (optional `--fail-on-soft-style`), intros/SVGs, browser labs, 268-repo lockfile, `relocate_evidence_lines.py --check`, evidence/benchmark/bilingual/audio/duplex/exercise audits, 169-figure/99-report checks, all zero-GPU suites, 18 audio `--check` suites, 817 unit tests across 79 suites, and both publication gates | Halts on first non-zero exit code with step label and elapsed runtime; supports `--fail-on-soft-style` |
 
 Additional CI-gated and standalone audit tools cover figure provenance, exercise verification, primary-source readings, benchmarks, bilingual review, and acoustic replay (tools marked **CI** run inside `run_portable_ci.py`):
@@ -124,10 +126,11 @@ Additional CI-gated and standalone audit tools cover figure provenance, exercise
 | [`relocate_evidence_lines.py`](relocate_evidence_lines.py) | **CI** (`--check`) + evidence relocator: verifies `reading_sha256` / `text_sha256` content digests and atomically relocates line spans in `paper_readings.tsv` and `catalog_readings.tsv` plus validates `claim_readings.json` after upstream edits (fails safely on zero matches or ambiguous duplicates) | `--check`, `--dry-run`, `--apply`, `--backup` |
 | [`benchmark_evidence.py`](benchmark_evidence.py), [`review_benchmark_cells.py`](review_benchmark_cells.py) | **CI**: compares frozen benchmark cells against the versioned source ledger and joins primary readings to follow-up reviews without ranking models | Default read-only check |
 | [`bilingual_triage.py`](bilingual_triage.py), [`review_bilingual.py`](review_bilingual.py) | **CI** (triage) + editorial locator: routes bilingual review prompts and pairs sections, displays, and tables without treating lexical matches as sign-off | Default read-only check |
-| [`audit_audio_inventory.py`](audit_audio_inventory.py), [`replay_duplex.py`](replay_duplex.py) | **CI**: generator-independent PCM16 inventory audit for synthetic and recorded speech clips; in-memory replay of Chapter 9 stereo duplex WAVs | `replay_duplex.py --check reports/replay_duplex.json` |
+| [`audit_audio_inventory.py`](audit_audio_inventory.py), [`replay_duplex.py`](replay_duplex.py) | **CI**: generator-independent PCM16 inventory audit for all 139 bundled WAVs (18 real-audio masters + 9 LibriVox excerpts + 112 real-source contrastive WAVs); in-memory replay of Chapter 9 stereo duplex WAVs | `replay_duplex.py --check reports/replay_duplex.json` |
 | [`audit_fact_preservation.py`](audit_fact_preservation.py) | **CI**: semantic fact-preservation, cross-file cutoff-date consistency, and Formula Diff Guard auditing 21 denylisted arXiv IDs and block-equation symbol/operator shifts | `--chapters`, `--baseline-ref`, `--mode check|report` |
-| [`verify_phase2_conservation.py`](verify_phase2_conservation.py) | Historical Phase 2 restructuring conservation verifier auditing baseline fingerprints and chapter-renumbering migration invariants (superseded in daily releases by `audit_fact_preservation.py`) | `--mode baseline|migration` |
-| [`learning_path.py`](learning_path.py), [`listening_panel.py`](listening_panel.py) | Standalone teaching helpers: replay the four orientation cases with feedback; prepare offline blinded listening folders or analyze a fixed synthetic comparison | Invoked on demand from CLI |
+| [`verify_phase2_conservation.py`](verify_phase2_conservation.py) | **CI**: restructuring conservation verifier executed inside `run_portable_ci.py` in both `--mode migration` (against `2996be9` plus approved deltas) and `--mode baseline` (locking the Batch 5 snapshot) | `--verify --mode baseline|migration` |
+| [`verify_site_browser.mjs`](verify_site_browser.mjs) | Zero-dependency headless Chrome CDP site verifier (Node 22+): checks `serve_site.py` HTTP `206 Partial Content` / `416` / `403`, zero JS errors and zero external CDNs, zero horizontal overflow at `1440×900` and `1280×800`, SVG bounds/text-overlap, bare Markdown/angle-bracket leaks, and search modal behavior | `node scripts/verify_site_browser.mjs --url http://127.0.0.1:8877/site_en/index.html` |
+| [`learning_path.py`](learning_path.py), [`listening_panel.py`](listening_panel.py) | Standalone teaching helpers: replay the four orientation cases with feedback; prepare offline blinded listening folders or analyze fixed real-source contrastive WAV comparisons | Invoked on demand from CLI |
 
 The [`tests/`](../tests/) directory organizes **79 `test_*.py` suites (817 unit tests)** into four layers:
 
@@ -150,6 +153,8 @@ These commands never modify tracked files and can be run safely before commits o
 .venv/bin/python scripts/chapter_anchors.py --check
 .venv/bin/python scripts/language_bars.py --check
 .venv/bin/python scripts/generate_readme_svgs.py --check
+.venv/bin/python scripts/make_svgs_en.py --check
+.venv/bin/python scripts/site_data_bundle.py --check
 .venv/bin/python scripts/course_home/export_portable.py --check
 .venv/bin/python scripts/course_home_en/export_portable.py --check
 node assets/readme/lab/export-labs.mjs --check
@@ -166,6 +171,8 @@ node assets/readme/lab/check-labs-browser.mjs
 .venv/bin/python scripts/quality_check.py
 .venv/bin/python scripts/quality_check_en.py
 .venv/bin/python scripts/run_portable_ci.py
+# Optional: after starting local HTTP 206 server (serve_site.py --port 8877), run real-browser CDP site verification
+node scripts/verify_site_browser.mjs --url http://127.0.0.1:8877/site_en/index.html
 ```
 
 ### Full Deterministic Regeneration Sequence
@@ -173,10 +180,11 @@ node assets/readme/lab/check-labs-browser.mjs
 After modifying audio generators, figure scripts, translation dictionaries, or source Markdown, rebuild downstream assets in order from the repository root:
 
 ```bash
-# 1. Regenerate all 18 deterministic audio suites (112 WAVs; add --check to verify read-only, --guide for listening notes)
+# 1. Regenerate all 18 deterministic contrastive audio suites (112 WAVs; add --check to verify read-only, --guide for listening notes) and web waveform peaks
 for m in ch00 ch02 ch03 ch04 ch05 ch06 ch07 ch08 ch09 ch10 ch11 ch12 ch13 ch15 ch16 ch17 ch18 ch19; do
   .venv/bin/python -m "codes.chapters.${m}.examples.generate_${m}_audio"
 done
+.venv/bin/python scripts/build_audio_peaks.py
 
 # 2. Regenerate all 169 Chinese figures (plus 99 JSON reports) and 169 English figures
 .venv/bin/python scripts/make_quant_part1.py
@@ -188,8 +196,15 @@ done
 .venv/bin/python scripts/concept_part5.py
 .venv/bin/python scripts/make_figures_en.py --strict-layout
 
-# 3. Refresh README SVGs, chapter anchors, and all 86 bilingual bars
+# 3. Regenerate all 39 paired chapter teaching SVGs (5 ZH renderers + EN re-wrapper), 6 README SVGs, 151-term glossary, chapter anchors, and 86 bilingual bars
+.venv/bin/python scripts/svg_kit/render_mvp_svgs.py
+.venv/bin/python scripts/svg_kit/render_pedagogy_svgs.py
+.venv/bin/python scripts/svg_kit/render_wave2_svgs.py
+.venv/bin/python scripts/svg_kit/render_wave3_svgs.py
+.venv/bin/python scripts/svg_kit/render_wave4_svgs.py
+.venv/bin/python scripts/make_svgs_en.py
 .venv/bin/python scripts/generate_readme_svgs.py
+.venv/bin/python scripts/sync_glossary.py --write
 .venv/bin/python scripts/chapter_anchors.py --write
 .venv/bin/python scripts/language_bars.py
 

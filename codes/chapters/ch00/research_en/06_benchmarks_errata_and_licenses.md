@@ -387,7 +387,7 @@ Mandarin 4-dataset unified average CER (AISHELL-1/2 plus two WenetSpeech splits;
 
 #### Matrix B: Zero-Shot TTS (`Seed-TTS-Eval`) & Neural Codec Reconstruction (`LibriSpeech test-clean`)
 
-Both tables below consolidate former 8-column layouts into compact 5- to 6-column views with zero data loss for clean web and PDF rendering:
+Both tables below use compact 5- to 6-column layouts that retain all verified metrics cleanly across web and PDF rendering:
 
 | Zero-Shot TTS Model (Scale / Open) | `test-en` WER $\downarrow$ / SIM-o $\uparrow$ | `test-zh` CER $\downarrow$ / SIM-o $\uparrow$ | `test-hard` CER $\downarrow$ | License & Scope Notes |
 | :--- | :---: | :---: | :---: | :--- |
@@ -411,7 +411,7 @@ Both tables below consolidate former 8-column layouts into compact 5- to 6-colum
 
 #### Matrix C: Audio Reasoning, Full-Duplex Voice Agents & Omni Benchmarks
 
-The table below slims the former 9-column grid to 6 readable columns while retaining every verified score and explicit evaluation mode:
+The table below uses a compact 6-column layout retaining every verified score and explicit evaluation mode:
 
 | Model (Open Status) | MMAU / MMAR (%) | VoiceBench / BB-Audio (S2T) | WorldSense (%) | Daily-Omni (%) | Video-MME (Explicit Mode) & Extra Anchors |
 | :--- | :---: | :---: | :---: | :---: | :--- |

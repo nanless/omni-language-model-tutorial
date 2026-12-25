@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="omni-cover" viewBox="0 0 980 520" role="img" aria-labelledby="omni-cover-title omni-cover-desc">
   <title id="omni-cover-title">End-to-End Architecture of Omni and Full-Duplex Speech Language Models</title>
-  <desc id="omni-cover-desc">Three-stage overview with plain-language subtitles: top-left compresses a 24 kHz waveform (paired with a 100 Hz Log-Mel spectral view) via Split-RVQ into 8 discrete 12.5 Hz codebooks (CB0 semantic plus CB1-7 acoustic); bottom-left bridges a 40 ms 3D TMRoPE Thinker into a same-frame 8-codebook parallel residual Talker (CB0, CB1, CB2-7) and causal Code2Wav vocoder; right uses color-matched legends to compare the 1150 ms cascaded latency waterfall against 320 ms native full-duplex (3.59x faster) plus backchannel preservation vs. 150 ms barge-in yield with KV rollback.</desc>
+  <desc id="omni-cover-desc">Three-stage overview with plain-language subtitles: top-left compresses a 24 kHz waveform (paired with a 100 Hz Log-Mel spectral view) via Split-RVQ into 8 discrete 12.5 Hz codebooks (CB0 semantic plus CB1–7 acoustic); bottom-left bridges a 40 ms 3D TMRoPE Thinker into a same-frame 8-codebook residual Talker head (MTP: CB0, CB1, CB2–7) and causal Code2Wav vocoder; right uses color-matched legends to compare the 1150 ms cascaded latency waterfall against 320 ms native full-duplex (3.59x faster) plus backchannel preservation vs. 150 ms barge-in yield with KV rollback.</desc>
   <defs>
     <pattern id="course-dots" width="18" height="18" patternUnits="userSpaceOnUse">
       <circle cx="2" cy="2" r="1" fill="#8D8577" opacity=".24"/>
@@ -193,11 +193,11 @@
   <text x="245" y="196" text-anchor="middle" fill="#EFC97D" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.0" font-weight="700">CB1–7 Aco.</text>
   <text x="245" y="215" text-anchor="middle" fill="#C7C1B5" font-family="'Helvetica Neue',Arial,system-ui,-apple-system,sans-serif" font-size="10.0">8 codebooks</text>
 
-  <!-- Split arrows from Encoder to Semantic CB0 and Acoustic CB1..7 -->
+  <!-- Split arrows from Encoder to Semantic CB0 and Acoustic CB1–7 -->
   <path d="M290 148H300V136H308" fill="none" stroke="#1F5A92" stroke-width="1.6" marker-end="url(#arr-blue)"/>
   <path d="M290 192H300V196H308" fill="none" stroke="#A8761A" stroke-width="1.6" marker-end="url(#arr-amber)"/>
 
-  <!-- Stage C: 12.5 Hz Discrete Token Grid (8 codebooks: CB0 + CB1..7) -->
+  <!-- Stage C: 12.5 Hz Discrete Token Grid (8 codebooks: CB0 + CB1–7) -->
   <rect x="310" y="99" width="260" height="154" rx="6" fill="#FAF8F3" stroke="#D8D2C5"/>
   <text x="318" y="116" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.0" font-weight="600">t(ms)</text>
   <text x="318" y="140" fill="#1F5A92" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.4" font-weight="700">CB0</text>
@@ -271,7 +271,7 @@
     <text x="191.5" y="408" fill="#FFFFFF">T3</text>
   </g>
   <text x="120" y="436" text-anchor="middle" fill="#5D5951" font-family="'Helvetica Neue',Arial,system-ui,-apple-system,sans-serif" font-size="10.0">Multimodal LLM reasoning</text>
-  <text x="120" y="456" text-anchor="middle" fill="#6F4B7E" font-family="'Helvetica Neue',Arial,system-ui,-apple-system,sans-serif" font-size="10.0" font-weight="700">Passes hidden h<tspan dy="2" font-size="8.4">t</tspan><tspan dy="-2"> to Talker</tspan></text>
+  <text x="120" y="456" text-anchor="middle" fill="#6F4B7E" font-family="'Helvetica Neue',Arial,system-ui,-apple-system,sans-serif" font-size="10.0" font-weight="700">Hidden h<tspan dy="2" font-size="8.4">t</tspan><tspan dy="-2"> / semantic bridge</tspan></text>
 
   <!-- Hidden-state bridge Thinker -> Talker -->
   <path d="M212 402H236" fill="none" stroke="#6F4B7E" stroke-width="1.8" marker-end="url(#arr-plum)"/>
@@ -280,7 +280,7 @@
 
   <!-- Talker Card (Unified 8-Codebook Same-Frame Residual Head: CB0 + CB1 + CB2-7) -->
   <rect x="240" y="332" width="214" height="140" rx="7" fill="#F1F8F6" stroke="#237263" stroke-width="1.35"/>
-  <text x="249" y="351" fill="#237263" font-family="'Helvetica Neue',Arial,system-ui,-apple-system,sans-serif" font-size="10.6" font-weight="700">Talker (8-CB Head)</text>
+  <text x="249" y="351" fill="#237263" font-family="'Helvetica Neue',Arial,system-ui,-apple-system,sans-serif" font-size="10.6" font-weight="700">Talker (8-CB MTP Head)</text>
   <text x="446" y="351" text-anchor="end" fill="#237263" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.0" font-weight="700">12.5 Hz</text>
 
   <!-- Unified 8-CB same-frame residual grid matching Panel 1 tokens (412/073/319 -> 809/518/2-7) -->
@@ -321,7 +321,7 @@
     <rect x="363" y="424" width="78" height="18" rx="3" fill="#A8761A"/>
     <text x="402" y="437" text-anchor="middle" fill="#FFFFFF" font-family="'Helvetica Neue',Arial,system-ui,-apple-system,sans-serif" font-size="10.0">Res 2–7</text>
   </g>
-  <text x="347" y="462" text-anchor="middle" fill="#5D5951" font-family="'Helvetica Neue',Arial,system-ui,-apple-system,sans-serif" font-size="10.0" font-weight="600">Same-frame 8-CB Parallel Head</text>
+  <text x="347" y="462" text-anchor="middle" fill="#5D5951" font-family="'Helvetica Neue',Arial,system-ui,-apple-system,sans-serif" font-size="10.0" font-weight="600">Same-frame 8-CB Residual Head (MTP)</text>
 
   <!-- Arrow Talker -> Causal Code2Wav -->
   <path d="M454 402H470" fill="none" stroke="#237263" stroke-width="1.8" marker-end="url(#arr-teal)"/>
@@ -336,7 +336,7 @@
   <path d="M484.0 404.8 L485.6 404.4 L487.2 406.1 L488.8 406.4 L490.3 410.7 L491.9 403.8 L493.5 401.2 L495.1 406.4 L496.7 406.0 L498.2 415.2 L499.8 404.4 L501.4 396.7 L503.0 406.4 L504.6 405.1 L506.2 417.5 L507.8 407.1 L509.3 394.3 L510.9 405.9 L512.5 404.5 L514.1 415.9 L515.7 409.9 L517.2 395.0 L518.8 405.2 L520.4 404.5 L522.0 413.5 L523.6 412.1 L525.2 395.5 L526.8 404.1 L528.3 404.5 L529.9 412.3 L531.5 415.3 L533.1 394.9 L534.7 402.3 L536.2 404.7 L537.8 410.7 L539.4 417.7 L541.0 396.4 L542.6 400.9 L544.2 405.2 L545.8 408.2 L547.3 416.2 L548.9 400.5 L550.5 401.4 L552.1 405.7 L553.7 406.4 L555.2 411.9 L556.8 404.2 L558.4 403.3 L560.0 405.9" fill="none" stroke="#237263" stroke-width="1.9" stroke-linejoin="round"/>
   <text x="522" y="456" text-anchor="middle" fill="#237263" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.8" font-weight="700">24 kHz · 60 ms</text>
 
-  <text x="30" y="494" fill="#5D5951" font-family="'Helvetica Neue',Arial,system-ui,-apple-system,sans-serif" font-size="10.0" font-weight="600">Decoupled benefit: keeps LLM IQ intact while streaming 80 ms audio chunks</text>
+  <text x="30" y="494" fill="#5D5951" font-family="'Helvetica Neue',Arial,system-ui,-apple-system,sans-serif" font-size="10.0" font-weight="600">Isolates acoustic gradients to curb output voice tax while streaming 80 ms chunks</text>
 
   <!-- PANEL 3 (Right Full-Height): Latency Waterfall (Color-Matched Legends) + Dual-Channel Overlap -->
   <rect x="596" y="66" width="368" height="442" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>

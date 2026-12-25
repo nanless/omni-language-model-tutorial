@@ -1,4 +1,4 @@
-"""Replay Chapter 11 stereo WAVs in memory. No microphone or speaker route.
+"""Replay Chapter 9 full-duplex stereo WAVs (legacy package codes/chapters/ch11/audio) in memory. No microphone or speaker route.
 
 Run with --browser for a fresh, muted Chrome measurement, or --check FILE for
 an offline comparison of saved software observations with the current inputs.
@@ -63,7 +63,7 @@ def calibration() -> bytes:
 def inputs(directory: Path = AUDIO) -> tuple[list[dict], list[bytes]]:
     manifest = strict_json_loads((directory / "MANIFEST.json").read_bytes())
     if not isinstance(manifest, dict) or not isinstance(manifest.get("files"), list):
-        raise ValueError("Invalid Chapter 11 manifest")
+        raise ValueError("Invalid Chapter 9 full-duplex stereo WAVs (legacy package codes/chapters/ch11/audio) manifest")
     common = {"channels": 2, "sample_rate": RATE, "channel_layout": LAYOUT}
     extra = {"sample_width_bytes": 2, "n_frames": FRAMES, "duration_s": FRAMES / RATE}
     for key, expected in {"chapter": "ch11", **common, **extra}.items():
@@ -74,7 +74,7 @@ def inputs(directory: Path = AUDIO) -> tuple[list[dict], list[bytes]]:
     names = sorted(p.name for p in directory.glob("*.wav"))
     if (len(names) != 10 or any(not isinstance(item, dict) for item in manifest["files"])
             or names != [item.get("filename") for item in manifest["files"]]):
-        raise ValueError("Expected the ten Chapter 11 recordings in manifest order")
+        raise ValueError("Expected the ten Chapter 9 full-duplex stereo WAVs (legacy package codes/chapters/ch11/audio) in manifest order")
     rows, signals = [], []
     for name, entry in zip(names, manifest["files"]):
         path = directory / name

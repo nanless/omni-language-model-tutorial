@@ -162,6 +162,72 @@ main {
   text-decoration: none;
 }
 
+.lab-switcher-group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.42rem 0.6rem;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.top-nav a.lab-overview-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.64rem;
+  border-radius: 999px;
+  background: var(--lab-teal-soft);
+  border: 1px solid var(--lab-teal-border);
+  color: var(--lab-teal);
+  font-size: 0.82rem;
+  font-weight: 650;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.top-nav a.lab-overview-link:hover {
+  background: var(--lab-teal);
+  color: #FFFFFF;
+  border-color: var(--lab-teal);
+  text-decoration: none;
+}
+
+.lab-switcher-select {
+  appearance: auto;
+  min-height: 32px;
+  max-width: min(17.5rem, 100%);
+  min-width: 0;
+  padding: 0.22rem 0.56rem;
+  border-radius: var(--lab-radius-sm);
+  border: 1px solid var(--lab-line-strong);
+  background: var(--lab-card);
+  color: var(--lab-ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.lab-switcher-select:hover {
+  border-color: var(--lab-teal);
+}
+
+html.lab-embed .lab-switcher-group {
+  display: none !important;
+}
+
+@media (max-width: 560px) {
+  .lab-switcher-group {
+    width: 100%;
+  }
+  .lab-switcher-select {
+    flex: 1 1 11rem;
+    max-width: 100%;
+  }
+}
+
 /* ---------------- Header & Tier A / Tier B Badges ---------------- */
 
 .kicker {

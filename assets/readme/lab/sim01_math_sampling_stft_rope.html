@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F6A73'/%3E%3Cpath d='M7 18h3v5H7zm5-6h3v11h-3zm5-4h3v15h-3zm5 7h3v8h-3z' fill='%23FAF8F2'/%3E%3C/svg%3E">
-<title>Sim-01 · 采样混叠真 FFT、STFT 窗长权衡与 RoPE 复平面旋转</title>
+<title>Sim-01 · 采样混叠真 FFT、STFT 窗长权衡与 RoPE 复平面旋转 / Nyquist Aliasing FFT, STFT Window Trade-off &amp; RoPE Complex Rotation</title>
 <link rel="stylesheet" href="lab_core.css">
 <style>
   :root {
@@ -629,7 +629,7 @@
 </head>
 <body>
 <main>
-  <nav class="top-nav" id="topNav" aria-label="课程导航">
+  <nav class="top-nav" id="topNav" aria-label="课程导航" data-aria-zh="课程导航" data-aria-en="Course Navigation">
     <div class="top-nav-group">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 返回中文课程站</a>
       <a href="../../../site/00_math-foundations.html" data-site-page="00_math-foundations.html" data-i18n="backCh0">返回第 0 章：数学与信号底座 →</a>
@@ -652,8 +652,8 @@
     </p>
   </header>
 
-  <div class="module-bar" id="moduleBar" role="region" aria-label="模块切换与全局工具">
-    <div class="tab-group" id="tabGroup" role="tablist" aria-label="模拟器模块">
+  <div class="module-bar" id="moduleBar" role="region" aria-label="模块切换与全局工具" data-aria-zh="模块切换与全局工具" data-aria-en="Module Switcher and Global Tools">
+    <div class="tab-group" id="tabGroup" role="tablist" aria-label="模拟器模块" data-aria-zh="模拟器模块" data-aria-en="Simulator Modules">
       <button id="tabBtnAll" type="button" role="tab" aria-selected="true" class="is-active" data-tab="all" data-i18n="tabAll">三合一总览</button>
       <button id="tabBtnA" type="button" role="tab" aria-selected="false" data-tab="a" data-i18n="tabA">A · 采样混叠与真 FFT</button>
       <button id="tabBtnB" type="button" role="tab" aria-selected="false" data-tab="b" data-i18n="tabB">B · STFT 窗长权衡</button>
@@ -751,7 +751,7 @@
                 <span class="leg-item"><span class="leg-circle" style="background:var(--ok)"></span><span data-i18n="legSamples">量化采样点</span></span>
               </div>
             </div>
-            <canvas id="canvasATime" width="760" height="190" role="img" aria-label="时域采样与混叠波形对比图"></canvas>
+            <canvas id="canvasATime" width="760" height="190" role="img" aria-label="时域采样与混叠波形对比图" data-aria-zh="时域采样与混叠波形对比图" data-aria-en="Time-domain sampling and aliased waveform comparison"></canvas>
           </div>
 
           <div class="viz-card">
@@ -763,7 +763,7 @@
                 <span class="leg-item"><span class="leg-dot" style="background:var(--ochre)"></span><span data-i18n="legQuantFloor">理论量化噪底参考</span></span>
               </div>
             </div>
-            <canvas id="canvasAFft" width="760" height="205" role="img" aria-label="真实 Radix-2 FFT 单边幅度谱"></canvas>
+            <canvas id="canvasAFft" width="760" height="205" role="img" aria-label="真实 Radix-2 FFT 单边幅度谱" data-aria-zh="真实 Radix-2 FFT 单边幅度谱" data-aria-en="Exact Radix-2 FFT single-sided magnitude spectrum"></canvas>
           </div>
         </div>
 
@@ -790,7 +790,7 @@
             <output id="outWinN">N = 256 (16.00 ms)</output>
           </div>
           <input id="sliderWinIdx" type="range" min="0" max="4" step="1" value="2">
-          <div class="preset-row" id="winSizeGroup" role="group" aria-label="快捷选择窗长">
+          <div class="preset-row" id="winSizeGroup" role="group" aria-label="快捷选择窗长" data-aria-zh="快捷选择窗长" data-aria-en="Quick window length presets">
             <button type="button" data-win-idx="0">64</button>
             <button type="button" data-win-idx="1">128</button>
             <button type="button" data-win-idx="2" aria-pressed="true">256</button>
@@ -802,7 +802,7 @@
 
         <div class="ctrl-card">
           <h3 data-i18n="winShapeH">窗函数形状（对比频谱泄漏）</h3>
-          <div class="preset-row" id="winTypeGroup" role="group" aria-label="选择窗函数">
+          <div class="preset-row" id="winTypeGroup" role="group" aria-label="选择窗函数" data-aria-zh="选择窗函数" data-aria-en="Window function selector">
             <button id="btnWinHann" type="button" aria-pressed="true" data-i18n="btnWinHann">周期 Hann 窗（-31.5 dB 旁瓣）</button>
             <button id="btnWinRect" type="button" aria-pressed="false" data-i18n="btnWinRect">矩形窗（-13.3 dB 高旁瓣泄漏）</button>
           </div>
@@ -871,7 +871,7 @@
                 <span class="leg-item"><span class="leg-dot" style="background:#F7DF7B"></span><span data-i18n="legPeak">0 dB 主峰</span></span>
               </div>
             </div>
-            <canvas id="canvasBSpec" width="760" height="255" role="img" aria-label="真实 STFT 时频热力图"></canvas>
+            <canvas id="canvasBSpec" width="760" height="255" role="img" aria-label="真实 STFT 时频热力图" data-aria-zh="真实 STFT 时频热力图" data-aria-en="Exact STFT time-frequency spectrogram heatmap"></canvas>
           </div>
 
           <div class="viz-card">
@@ -883,7 +883,7 @@
                 <span class="leg-item" data-i18n="legProbe3">③ 800→6400 Hz 扫频</span>
               </div>
             </div>
-            <canvas id="canvasBWave" width="760" height="96" role="img" aria-label="测试合成波形总览"></canvas>
+            <canvas id="canvasBWave" width="760" height="96" role="img" aria-label="测试合成波形总览" data-aria-zh="测试合成波形总览" data-aria-en="Test signal waveform overview"></canvas>
           </div>
         </div>
 
@@ -985,7 +985,7 @@
                 <span class="leg-item"><span class="leg-dot" style="background:var(--b)"></span>R<sub>n</sub>k</span>
               </div>
             </div>
-            <canvas id="canvasCPlane" width="380" height="300" role="img" aria-label="RoPE 二维复平面旋转向量图"></canvas>
+            <canvas id="canvasCPlane" width="380" height="300" role="img" aria-label="RoPE 二维复平面旋转向量图" data-aria-zh="RoPE 二维复平面旋转向量图" data-aria-en="RoPE 2D complex-plane rotation vector plot"></canvas>
           </div>
 
           <div class="viz-card">
@@ -996,7 +996,7 @@
                 <span class="leg-item"><span class="leg-circle" style="background:var(--b)"></span><span data-i18n="legCurDelta">当前 (m−n)</span></span>
               </div>
             </div>
-            <canvas id="canvasCCurve" width="380" height="300" role="img" aria-label="RoPE 内积随相对位移变化曲线"></canvas>
+            <canvas id="canvasCCurve" width="380" height="300" role="img" aria-label="RoPE 内积随相对位移变化曲线" data-aria-zh="RoPE 内积随相对位移变化曲线" data-aria-en="RoPE inner product versus relative offset curve"></canvas>
           </div>
         </div>
 

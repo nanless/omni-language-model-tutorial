@@ -1,6 +1,6 @@
 # 全模态与语音语言模型术语表（Bilingual Technical Glossary）
 
-[English](#english)
+[English](#english) · [回到课程站导读](../chapters/00_overview.md) · 交互检索版：[中文](../site/glossary.html) / [English](../site_en/glossary.html)
 
 > **收录规模与覆盖范围**：本术语表共收录全书 **151 个**核心专业术语（满足 $\ge 120$ 规范门槛），完整覆盖《全模态与语音语言模型教程》26 篇主文档（导读、入门前哨、第 0～20 章及附录 A/B/C，信息截止 `2026-12-25`）。每条术语统一提供**中文规范译名**、**英文规范全称与简称**、**一句话精确定义**以及**全书首次出现/主讲章节**；跨学科数学符号约定与跨仓库张量轴序桥接请同步查阅[附录 A（第 21 章）](../chapters/21_appendix-symbols-math.md#sec-21-3)。
 

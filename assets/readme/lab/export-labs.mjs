@@ -1,27 +1,29 @@
 #!/usr/bin/env node
 /**
- * Zero-dependency Node (v20/v22+) verification contract for all 6 interactive
- * browser labs in assets/readme/lab/lab01..lab06_*.html.
+ * Zero-dependency Node (v20/v22+) verification contract for all 14 interactive
+ * browser tools in assets/readme/lab/ (6 core labs lab01..lab06 + 8 topic
+ * micro-simulators sim01..sim16).
  *
  * Usage:
  *   node assets/readme/lab/export-labs.mjs --check [--verbose]
  *
- * Checks per lab:
- *   1. Offline / safety policy: zero external CDN <script>/<link> URLs, zero
- *      autoplay attributes or init-time audio playback, visible volume-safety
- *      notice on every audio/WebAudio lab, and consistent back-link pill
+ * Checks:
+ *   1. Offline / safety policy across all 14 tools: zero external CDN
+ *      <script>/<link>/@import URLs, zero autoplay attributes or init-time
+ *      audio playback, local lab_core.{css,js} presence & references, visible
+ *      volume-safety notice on audio labs, and consistent back-link pill
  *      navigation (site/ <-> site_en/).
  *   2. Deterministic model execution inside Node vm.Context: verifies syntax
  *      of all inline scripts and concrete textbook numerical & audio invariants
- *      across all 6 labs (including fixed shared export gain & WAV encoding).
+ *      across lab01..lab06 (including fixed shared export gain & WAV encoding).
  *   3. Full ?lang=en bilingual UI + Canvas verification inside a lightweight
- *      HTML/DOM/Canvas/AudioContext VM harness: asserts ZERO stray CJK
- *      characters across document.title, aria-labels, DOM text/HTML, and every
- *      Canvas fillText/strokeText call across all modes and counterexamples!
+ *      HTML/DOM/Canvas/AudioContext VM harness across all 14 tools: asserts
+ *      ZERO stray CJK characters across document.title, aria-labels, 14-tool
+ *      switcher, DOM text/HTML, and Canvas fillText/strokeText calls!
  */
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { types } from "node:util";
 import vm from "node:vm";
 
@@ -46,6 +48,19 @@ const LABS = [
   { id: "lab05", file: "lab05_grpo_diffro_alignment.html", modelVar: "Lab5", hasAudio: true, sitePages: ["index.html", "13_audio-reinforcement-learning.html"] },
   { id: "lab06", file: "lab06_quantization_vram_spatial.html", modelVar: "Lab6", hasAudio: true, sitePages: ["index.html", "14_streaming-serving-edge.html", "18_spatial-array-enhancement-bridge.html"] },
 ];
+
+const SIMS = [
+  { id: "sim01", file: "sim01_math_sampling_stft_rope.html", sitePages: ["index.html", "00_math-foundations.html"] },
+  { id: "sim02", file: "sim02_frontend_mel_rf.html", sitePages: ["index.html", "02_acoustic-frontends-ssl.html"] },
+  { id: "sim04", file: "sim04_ctc_rnnt_lattice.html", sitePages: ["index.html", "04_asr-translation-speaker.html"] },
+  { id: "sim09", file: "sim09_data_mix_replay.html", sitePages: ["index.html", "11_data-engineering-and-multimodal-pretraining.html", "12_multimodal-sft-and-preference.html"] },
+  { id: "sim12", file: "sim12_wer_cer_mer_diff.html", sitePages: ["index.html", "15_evaluation-benchmarks-selection.html"], allowCodeSwitchSample: true },
+  { id: "sim13", file: "sim13_watermark_privacy.html", sitePages: ["index.html", "16_safety-watermarking-privacy.html"] },
+  { id: "sim14", file: "sim14_masked_diffusion_lm.html", sitePages: ["index.html", "17_continuous-and-diffusion-audio-lm.html"] },
+  { id: "sim16", file: "sim16_av_lipsync_estop.html", sitePages: ["index.html", "19_embodied-av-avatars-gui-agents.html"] },
+];
+
+const LAB_CORE_JS = readFileSync(fileUrl("lab_core.js"), "utf8");
 
 function stripTags(html) {
   return String(html)
@@ -86,12 +101,13 @@ function parseAttributes(attrStr) {
  * querySelectorAll, dataset, className, attributes, textContent, innerHTML,
  * Canvas 2D text logging, and event dispatch.
  */
-function buildMockDom(html, { lang = "en", fileName = "lab.html" } = {}) {
+function buildMockDom(html, { lang = "en", fileName = "lab.html", extraQuery = "" } = {}) {
   const canvasLogs = [];
   const audioPlayCalls = [];
   const webAudioStartCalls = [];
   const createdBlobs = [];
   const scheduledTimers = [];
+  const storageMap = new Map();
   let timerIdSeq = 1;
 
   class MockCanvasContext2D {
@@ -101,25 +117,41 @@ function buildMockDom(html, { lang = "en", fileName = "lab.html" } = {}) {
       this.strokeStyle = "";
       this.lineWidth = 1;
       this.font = "";
+      this.textAlign = "left";
+      this.textBaseline = "alphabetic";
       this.globalAlpha = 1;
+      this.lineCap = "butt";
+      this.lineJoin = "miter";
     }
     clearRect() {}
     fillRect() {}
     strokeRect() {}
+    rect() {}
+    roundRect() {}
+    clip() {}
     beginPath() {}
     closePath() {}
     moveTo() {}
     lineTo() {}
+    quadraticCurveTo() {}
+    bezierCurveTo() {}
     arc() {}
     ellipse() {}
     stroke() {}
     fill() {}
     setLineDash() {}
+    setTransform() {}
+    resetTransform() {}
     save() {}
     restore() {}
     translate() {}
     rotate() {}
     scale() {}
+    createLinearGradient() { return { addColorStop() {} }; }
+    createRadialGradient() { return { addColorStop() {} }; }
+    createImageData(w, h) { return { width: w, height: h, data: new Uint8ClampedArray(Math.max(1, w * h * 4)) }; }
+    putImageData() {}
+    getImageData(_x, _y, w, h) { return { width: w, height: h, data: new Uint8ClampedArray(Math.max(1, w * h * 4)) }; }
     fillText(text) {
       canvasLogs.push({ canvasId: this.canvasId, op: "fillText", text: String(text) });
     }
@@ -144,17 +176,43 @@ function buildMockDom(html, { lang = "en", fileName = "lab.html" } = {}) {
       this.style = Object.create(null);
       this.dataset = Object.create(null);
       this.checked = false;
+      this.selected = false;
+      this.disabled = false;
       this.hidden = false;
       this.value = "";
       this.src = "";
       this.width = 0;
       this.height = 0;
+      this.scrollHeight = 640;
+      this.offsetWidth = 800;
       this._ctx2d = null;
+      this.classList = {
+        add: (...names) => {
+          const set = new Set((this.className || "").split(/\s+/).filter(Boolean));
+          for (const n of names) if (n) set.add(n);
+          this.className = [...set].join(" ");
+        },
+        remove: (...names) => {
+          const set = new Set((this.className || "").split(/\s+/).filter(Boolean));
+          for (const n of names) set.delete(n);
+          this.className = [...set].join(" ");
+        },
+        contains: name => (this.className || "").split(/\s+/).includes(name),
+        toggle: (name, force) => {
+          const has = this.classList.contains(name);
+          const next = force !== undefined ? Boolean(force) : !has;
+          if (next) this.classList.add(name);
+          else this.classList.remove(name);
+          return next;
+        },
+      };
 
       for (const [k, v] of Object.entries(attrs)) {
         this.setAttribute(k, v);
       }
       if ("checked" in attrs) this.checked = true;
+      if ("selected" in attrs) this.selected = true;
+      if ("disabled" in attrs) this.disabled = true;
       if ("hidden" in attrs) this.hidden = true;
       if ("value" in attrs) this.value = attrs.value;
       if ("width" in attrs) this.width = Number(attrs.width) || 0;
@@ -162,7 +220,86 @@ function buildMockDom(html, { lang = "en", fileName = "lab.html" } = {}) {
     }
 
     get id() { return this.attributes.id || ""; }
-    set id(v) { this.setAttribute("id", String(v)); }
+    set id(v) {
+      this.setAttribute("id", String(v));
+      if (v) byId.set(String(v), this);
+    }
+
+    get parentNode() { return this.parent; }
+    get parentElement() { return this.parent; }
+    get childNodes() { return this.children; }
+    get firstChild() { return this.children[0] || null; }
+    get lastChild() { return this.children[this.children.length - 1] || null; }
+
+    replaceChildren(...nodes) {
+      for (const c of this.children) c.parent = null;
+      this._innerHTML = null;
+      this._textParts = [];
+      this.children = [];
+      for (const n of nodes) {
+        if (typeof n === "string") {
+          const tn = new MockElement("#text", {});
+          tn._textParts = [n];
+          this.appendChild(tn);
+        } else if (n) {
+          this.appendChild(n);
+        }
+      }
+    }
+
+    appendChild(child) {
+      if (!child) return child;
+      this._innerHTML = null;
+      child.parent = this;
+      this.children.push(child);
+      if (!allElements.includes(child)) allElements.push(child);
+      if (child.id) byId.set(child.id, child);
+      return child;
+    }
+
+    insertBefore(child, ref) {
+      if (!child) return child;
+      child.parent = this;
+      const idx = ref ? this.children.indexOf(ref) : -1;
+      if (idx === -1) this.children.push(child);
+      else this.children.splice(idx, 0, child);
+      if (!allElements.includes(child)) allElements.push(child);
+      if (child.id) byId.set(child.id, child);
+      return child;
+    }
+
+    removeChild(child) {
+      const idx = this.children.indexOf(child);
+      if (idx !== -1) this.children.splice(idx, 1);
+      if (child) child.parent = null;
+      return child;
+    }
+
+    querySelectorAll(sel) {
+      const matched = [];
+      const walk = node => {
+        for (const c of node.children) {
+          if (c.tag === "script" || c.tag === "style") continue;
+          if (matchesSelector(c, sel)) matched.push(c);
+          walk(c);
+        }
+      };
+      walk(this);
+      return matched;
+    }
+
+    querySelector(sel) {
+      return this.querySelectorAll(sel)[0] || null;
+    }
+
+    closest(sel) {
+      let cur = this;
+      while (cur && cur.tag !== "document") {
+        if (matchesSelector(cur, sel)) return cur;
+        cur = cur.parent;
+      }
+      return null;
+    }
 
     get className() { return this.attributes.class || ""; }
     set className(v) { this.setAttribute("class", String(v)); }
@@ -177,6 +314,7 @@ function buildMockDom(html, { lang = "en", fileName = "lab.html" } = {}) {
       const k = name.toLowerCase();
       const v = String(value);
       this.attributes[k] = v;
+      if (k === "id" && v) byId.set(v, this);
       if (k.startsWith("data-")) {
         const camel = k.slice(5).replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
         this.dataset[camel] = v;
@@ -211,6 +349,7 @@ function buildMockDom(html, { lang = "en", fileName = "lab.html" } = {}) {
     }
 
     set textContent(val) {
+      for (const c of this.children) c.parent = null;
       this._innerHTML = null;
       this.children = [];
       this._textParts = [String(val)];
@@ -222,6 +361,7 @@ function buildMockDom(html, { lang = "en", fileName = "lab.html" } = {}) {
     }
 
     set innerHTML(val) {
+      for (const c of this.children) c.parent = null;
       this._innerHTML = String(val);
       this.children = [];
       this._textParts = [];
@@ -275,16 +415,28 @@ function buildMockDom(html, { lang = "en", fileName = "lab.html" } = {}) {
   let pos = 0;
   let docTitle = "";
 
+  function appendTextTo(parent, text) {
+    if (!text) return;
+    if (parent.tag === "script" || parent.tag === "style" || parent.tag === "title" || parent.tag === "document") {
+      parent._textParts.push(text);
+    } else {
+      const tn = new MockElement("#text", {});
+      tn._textParts = [text];
+      tn.parent = parent;
+      parent.children.push(tn);
+    }
+  }
+
   while (pos < cleaned.length) {
     const lt = cleaned.indexOf("<", pos);
     if (lt === -1) {
       const txt = cleaned.slice(pos);
-      if (txt) stack[stack.length - 1]._textParts.push(decodeEntities(txt));
+      if (txt) appendTextTo(stack[stack.length - 1], decodeEntities(txt));
       break;
     }
     if (lt > pos) {
       const txt = cleaned.slice(pos, lt);
-      stack[stack.length - 1]._textParts.push(decodeEntities(txt));
+      appendTextTo(stack[stack.length - 1], decodeEntities(txt));
     }
     if (cleaned.startsWith("<!", lt)) {
       const gt = cleaned.indexOf(">", lt + 2);
@@ -347,11 +499,12 @@ function buildMockDom(html, { lang = "en", fileName = "lab.html" } = {}) {
   function matchesSimpleSelector(el, sel) {
     sel = sel.trim();
     if (!sel) return false;
-    // Parse optional tag, optional .class, optional [attr] or [attr=val]
-    const m = sel.match(/^([a-zA-Z0-9_-]+)?((?:\.[a-zA-Z0-9_-]+)*)((?:\[[^\]]+\])*)$/);
+    // Parse optional tag, optional #id, optional .class, optional [attr] or [attr=val]
+    const m = sel.match(/^([a-zA-Z0-9_-]+)?(?:#([a-zA-Z0-9_-]+))?((?:\.[a-zA-Z0-9_-]+)*)((?:\[[^\]]+\])*)$/);
     if (!m) return false;
-    const [, tag, classes, attrPart] = m;
+    const [, tag, idPart, classes, attrPart] = m;
     if (tag && el.tag !== tag.toLowerCase()) return false;
+    if (idPart && el.id !== idPart) return false;
     if (classes) {
       const elClasses = new Set((el.className || "").split(/\s+/).filter(Boolean));
       for (const cls of classes.split(".").filter(Boolean)) {
@@ -371,19 +524,48 @@ function buildMockDom(html, { lang = "en", fileName = "lab.html" } = {}) {
     return true;
   }
 
+  function matchesSelector(el, selector) {
+    const groups = selector.split(",").map(s => s.trim()).filter(Boolean);
+    for (const grp of groups) {
+      const chain = grp.split(/\s+/).filter(Boolean);
+      if (chain.length === 0) continue;
+      if (!matchesSimpleSelector(el, chain[chain.length - 1])) continue;
+      let cur = el.parent;
+      let idx = chain.length - 2;
+      while (idx >= 0 && cur && cur.tag !== "document") {
+        if (matchesSimpleSelector(cur, chain[idx])) idx--;
+        cur = cur.parent;
+      }
+      if (idx < 0) return true;
+    }
+    return false;
+  }
+
+  function getLiveElements() {
+    const out = [];
+    const walk = node => {
+      for (const c of node.children) {
+        out.push(c);
+        walk(c);
+      }
+    };
+    walk(root);
+    return out;
+  }
+
   function querySelectorAll(selector) {
-    const parts = selector.split(",").map(s => s.trim()).filter(Boolean);
     const matched = [];
-    for (const el of allElements) {
-      if (el.tag === "script" || el.tag === "style") continue;
-      if (parts.some(p => matchesSimpleSelector(el, p))) matched.push(el);
+    for (const el of getLiveElements()) {
+      if (el.tag === "script" || el.tag === "style" || el.tag === "#text") continue;
+      if (matchesSelector(el, selector)) matched.push(el);
     }
     return matched;
   }
 
+  const queryStr = `?lang=${lang}${extraQuery ? "&" + extraQuery : ""}`;
   const locationObj = {
-    href: `https://example.local/assets/readme/lab/${fileName}?lang=${lang}`,
-    search: `?lang=${lang}`,
+    href: `https://example.local/assets/readme/lab/${fileName}${queryStr}`,
+    search: queryStr,
     pathname: `/assets/readme/lab/${fileName}`,
   };
 
@@ -430,13 +612,36 @@ function buildMockDom(html, { lang = "en", fileName = "lab.html" } = {}) {
   };
   URLWrapper.revokeObjectURL = () => {};
 
+  const bodyEl = allElements.find(e => e.tag === "body") || new MockElement("body", {});
+  const docListeners = Object.create(null);
   const documentObj = {
     documentElement: htmlEl,
+    body: bodyEl,
+    readyState: "complete",
     get title() { return docTitle; },
     set title(v) { docTitle = String(v); },
     getElementById: id => byId.get(id) || null,
     querySelectorAll,
     querySelector: sel => querySelectorAll(sel)[0] || null,
+    createElement: tag => {
+      const el = new MockElement(tag, {});
+      allElements.push(el);
+      return el;
+    },
+    createElementNS: (_ns, tag) => {
+      const el = new MockElement(tag, {});
+      allElements.push(el);
+      return el;
+    },
+    createTextNode: text => {
+      const node = new MockElement("#text", {});
+      node._textParts = [String(text)];
+      return node;
+    },
+    addEventListener(type, fn) {
+      if (!docListeners[type]) docListeners[type] = [];
+      docListeners[type].push(fn);
+    },
   };
 
   const sandbox = {
@@ -444,6 +649,28 @@ function buildMockDom(html, { lang = "en", fileName = "lab.html" } = {}) {
     document: documentObj,
     location: locationObj,
     history: historyObj,
+    navigator: { onLine: false, userAgent: "node-vm" },
+    devicePixelRatio: 1,
+    innerWidth: 1366,
+    innerHeight: 850,
+    localStorage: {
+      getItem: k => (storageMap.has(String(k)) ? storageMap.get(String(k)) : null),
+      setItem: (k, v) => { storageMap.set(String(k), String(v)); },
+      removeItem: k => { storageMap.delete(String(k)); },
+    },
+    addEventListener() {},
+    removeEventListener() {},
+    requestAnimationFrame: fn => {
+      const id = timerIdSeq++;
+      scheduledTimers.push({ id, fn, ms: 16, cleared: false, interval: false });
+      return id;
+    },
+    cancelAnimationFrame(id) {
+      const t = scheduledTimers.find(x => x.id === id);
+      if (t) t.cleared = true;
+    },
+    performance: { now: () => 0 },
+    getComputedStyle: () => ({ getPropertyValue: () => "" }),
     URL: URLWrapper,
     URLSearchParams,
     Blob: MockBlob,
@@ -460,6 +687,7 @@ function buildMockDom(html, { lang = "en", fileName = "lab.html" } = {}) {
     Float64Array,
     Int16Array,
     Uint8Array,
+    Uint8ClampedArray,
     ArrayBuffer,
     DataView,
     setTimeout(fn, ms) {
@@ -487,6 +715,7 @@ function buildMockDom(html, { lang = "en", fileName = "lab.html" } = {}) {
     sandbox,
     documentObj,
     allElements,
+    getLiveElements,
     byId,
     canvasLogs,
     audioPlayCalls,
@@ -609,7 +838,7 @@ function collectEnglishCjkViolations(dom, stageLabel) {
     issues.push(`[${stageLabel}] <html lang> expected "en", got "${dom.documentObj.documentElement.lang}"`);
   }
 
-  for (const el of dom.allElements) {
+  for (const el of dom.getLiveElements()) {
     if (el.tag === "script" || el.tag === "style" || el.tag === "noscript" || el.tag === "title" || el.tag === "head" || el.tag === "html" || el.tag === "body" || el.tag === "main") {
       continue;
     }
@@ -643,9 +872,17 @@ function collectEnglishCjkViolations(dom, stageLabel) {
 function verifyBilingualDomAndInteractions(lab, html, scripts) {
   const dom = buildMockDom(html, { lang: "en", fileName: lab.file });
   const ctx = vm.createContext(dom.sandbox);
+  vm.runInContext(LAB_CORE_JS, ctx, { filename: "lab_core.js" });
   for (let i = 0; i < scripts.length; i++) {
+    if (scripts[i].attrs.src) continue;
     vm.runInContext(scripts[i].code, ctx, { filename: `${lab.file}#script${i}` });
   }
+  const switcher = dom.byId.get("labToolSwitcher");
+  assert.ok(switcher, `${lab.id}: #labToolSwitcher not auto-mounted`);
+  assert.equal(switcher.querySelectorAll("option[data-tool-id]").length, 14, `${lab.id}: expected 14 switcher options`);
+  const overviewLink = dom.byId.get("labOverviewLink");
+  assert.ok(overviewLink, `${lab.id}: #labOverviewLink not auto-mounted`);
+  assert.equal(overviewLink.getAttribute("href"), "../../../site_en/index.html#course-labs", `${lab.id}: EN overview href mismatch`);
 
   // Zero autoplay during init!
   assert.equal(dom.audioPlayCalls.length, 0, `${lab.id}: audio.play() called during init`);
@@ -1224,7 +1461,153 @@ function verifyLabModelInvariants(lab, modelScript) {
   throw new Error(`Unknown lab ${lab.id}`);
 }
 
+function checkSimStaticPolicy(sim, html) {
+  // 1. Zero external CDN <script>, <link>, or @import URLs
+  const extScriptRe = /<script[^>]*\bsrc\s*=\s*["']?(?:https?:|\/\/)/i;
+  const extLinkRe = /<link[^>]*\bhref\s*=\s*["']?(?:https?:|\/\/)/i;
+  const cssImportRe = /@import\s+(?:url\()?["']?(?:https?:|\/\/)/i;
+  assert.ok(!extScriptRe.test(html), `${sim.id}: external <script src> CDN link forbidden`);
+  assert.ok(!extLinkRe.test(html), `${sim.id}: external <link href> CDN link forbidden`);
+  assert.ok(!cssImportRe.test(html), `${sim.id}: external CSS @import forbidden`);
+
+  // 2. Zero autoplay on <audio>/<video>
+  const mediaTags = html.match(/<(?:audio|video)\b[^>]*>/gi) || [];
+  for (const tag of mediaTags) {
+    assert.ok(!/\bautoplay\b/i.test(tag), `${sim.id}: forbidden autoplay attribute in ${tag}`);
+  }
+
+  // 3. Offline local assets: lab_core.css & lab_core.js must be referenced & exist locally
+  assert.ok(/<link[^>]*\bhref\s*=\s*["'](?:\.\/)?lab_core\.css["'][^>]*>/i.test(html), `${sim.id}: missing local <link href="lab_core.css">`);
+  assert.ok(/<script[^>]*\bsrc\s*=\s*["'](?:\.\/)?lab_core\.js["'][^>]*>/i.test(html), `${sim.id}: missing local <script src="lab_core.js">`);
+  assert.ok(existsSync(fileUrl("lab_core.css")), "Missing assets/readme/lab/lab_core.css");
+  assert.ok(existsSync(fileUrl("lab_core.js")), "Missing assets/readme/lab/lab_core.js");
+
+  // 4. Consistent top navigation & back-link pill
+  assert.ok(/<nav[^>]*id="topNav"[^>]*>/i.test(html), `${sim.id}: missing <nav id="topNav">`);
+  assert.ok(/<a[^>]*class="[^"]*\bback-pill\b[^"]*"[^>]*data-site-page="index\.html"[^>]*>/i.test(html), `${sim.id}: missing back-link pill pointing to index.html`);
+
+  // 5. Syntax-check all inline <script> blocks
+  const scripts = extractInlineScripts(html);
+  const inlineScripts = scripts.filter(s => !s.attrs.src && s.code.trim().length > 0);
+  assert.ok(inlineScripts.length >= 1, `${sim.id}: expected at least 1 inline <script> block`);
+  for (let i = 0; i < inlineScripts.length; i++) {
+    new vm.Script(inlineScripts[i].code, { filename: `${sim.file}#script${i}` });
+  }
+  return { inlineScripts };
+}
+
+function collectSimEnglishCjkViolations(dom, sim, stageLabel) {
+  const issues = [];
+  if (CJK_RE.test(dom.documentObj.title)) {
+    issues.push(`[${stageLabel}] document.title has CJK: "${dom.documentObj.title}"`);
+  }
+  if (dom.documentObj.documentElement.lang !== "en") {
+    issues.push(`[${stageLabel}] <html lang> expected "en", got "${dom.documentObj.documentElement.lang}"`);
+  }
+
+  const sim12SampleIds = new Set([
+    "refInput", "hypInput", "refNormPreview", "hypNormPreview",
+    "diffFlow", "rawDiffFlow", "dpMatrixWrap", "diagBox",
+  ]);
+
+  const isInsideSim12Sample = el => {
+    if (!sim.allowCodeSwitchSample) return false;
+    let cur = el;
+    while (cur && cur.tag !== "document") {
+      if (sim12SampleIds.has(cur.id)) return true;
+      if ((cur.className || "").split(/\s+/).includes("switch-ex")) return true;
+      cur = cur.parent;
+    }
+    return false;
+  };
+
+  for (const el of dom.getLiveElements()) {
+    if (el.tag === "script" || el.tag === "style" || el.tag === "noscript" || el.tag === "title" || el.tag === "head" || el.tag === "html" || el.tag === "body" || el.tag === "main") {
+      continue;
+    }
+    if (el.id === "langBtn" || el.id === "embedLangBtn") {
+      continue;
+    }
+    for (const attrName of ["aria-label", "title", "placeholder"]) {
+      const val = el.getAttribute(attrName);
+      if (val && CJK_RE.test(val)) {
+        issues.push(`[${stageLabel}] <${el.tag} id="${el.id}"> ${attrName} has CJK: "${val}"`);
+      }
+    }
+    if (el.tag === "optgroup") {
+      const lbl = el.getAttribute("label") || "";
+      if (CJK_RE.test(lbl)) {
+        issues.push(`[${stageLabel}] <optgroup id="${el.id}"> label has CJK: "${lbl}"`);
+      }
+    }
+    if (isInsideSim12Sample(el)) continue;
+    const ownText = el._innerHTML !== null ? stripTags(el._innerHTML) : el._textParts.join("").trim();
+    if (ownText && CJK_RE.test(ownText)) {
+      issues.push(`[${stageLabel}] <${el.tag} id="${el.id}" data-i18n="${el.dataset.i18n || ""}"> text has CJK: "${ownText.slice(0, 80)}"`);
+    }
+  }
+
+  for (const entry of dom.canvasLogs) {
+    if (CJK_RE.test(entry.text)) {
+      issues.push(`[${stageLabel}] canvas#${entry.canvasId} ${entry.op} has CJK: "${entry.text}"`);
+    }
+  }
+  return issues;
+}
+
+function verifySimEnglishZeroCjk(sim, html, inlineScripts) {
+  const dom = buildMockDom(html, { lang: "en", fileName: sim.file });
+  const ctx = vm.createContext(dom.sandbox);
+  // Load shared lab_core.js first, then inline scripts
+  vm.runInContext(LAB_CORE_JS, ctx, { filename: "lab_core.js" });
+  for (let i = 0; i < inlineScripts.length; i++) {
+    vm.runInContext(inlineScripts[i].code, ctx, { filename: `${sim.file}#script${i}` });
+  }
+
+  assert.equal(dom.audioPlayCalls.length, 0, `${sim.id}: audio.play() called during init`);
+  assert.equal(dom.webAudioStartCalls.length, 0, `${sim.id}: AudioContext oscillator started during init`);
+
+  // Verify shared 14-tool switcher & overview link auto-mounted into .top-nav
+  const switcher = dom.byId.get("labToolSwitcher");
+  assert.ok(switcher, `${sim.id}: #labToolSwitcher not auto-mounted`);
+  const switcherOpts = switcher.querySelectorAll("option[data-tool-id]");
+  assert.equal(switcherOpts.length, 14, `${sim.id}: expected 14 options in #labToolSwitcher, got ${switcherOpts.length}`);
+  const overviewLink = dom.byId.get("labOverviewLink");
+  assert.ok(overviewLink, `${sim.id}: #labOverviewLink not auto-mounted`);
+  assert.equal(overviewLink.getAttribute("href"), "../../../site_en/index.html#course-labs", `${sim.id}: EN overview href mismatch`);
+
+  // Verify all site links switched to ../../../site_en/
+  const siteLinks = dom.documentObj.querySelectorAll("a[data-site-page]");
+  assert.ok(siteLinks.length >= sim.sitePages.length, `${sim.id}: expected >= ${sim.sitePages.length} [data-site-page] links`);
+  for (const a of siteLinks) {
+    assert.ok(a.getAttribute("href").startsWith("../../../site_en/"), `${sim.id}: link ${a.dataset.sitePage} did not switch to site_en (${a.getAttribute("href")})`);
+  }
+
+  const initIssues = collectSimEnglishCjkViolations(dom, sim, "init");
+  assert.equal(initIssues.length, 0, `${sim.id}: stray CJK detected in ?lang=en mode:\n  - ${initIssues.join("\n  - ")}`);
+
+  // Roundtrip EN -> ZH -> EN via #langBtn
+  const langBtn = dom.byId.get("langBtn");
+  assert.ok(langBtn, `${sim.id}: missing #langBtn`);
+  langBtn.click();
+  assert.equal(dom.documentObj.documentElement.lang, "zh-CN", `${sim.id}: toggle EN->ZH failed`);
+  dom.canvasLogs.length = 0;
+  langBtn.click();
+  const rtIssues = collectSimEnglishCjkViolations(dom, sim, "roundtrip:ZH->EN");
+  assert.equal(rtIssues.length, 0, `${sim.id}: stray CJK after ZH->EN roundtrip:\n  - ${rtIssues.join("\n  - ")}`);
+
+  // Verify ?embed=1 hides the 14-tool switcher
+  const embedDom = buildMockDom(html, { lang: "en", fileName: sim.file, extraQuery: "embed=1" });
+  const embedCtx = vm.createContext(embedDom.sandbox);
+  vm.runInContext(LAB_CORE_JS, embedCtx, { filename: "lab_core.js" });
+  assert.equal(embedDom.byId.get("labToolSwitcher"), undefined, `${sim.id}: #labToolSwitcher must not mount in ?embed=1 mode`);
+}
+
 let failures = 0;
+assert.ok(existsSync(fileUrl("lab_core.css")), "Missing lab_core.css");
+assert.ok(existsSync(fileUrl("lab_core.js")), "Missing lab_core.js");
+new vm.Script(LAB_CORE_JS, { filename: "lab_core.js" });
+
 for (const lab of LABS) {
   try {
     const html = readFileSync(fileUrl(lab.file), "utf8");
@@ -1239,9 +1622,23 @@ for (const lab of LABS) {
   }
 }
 
+for (const sim of SIMS) {
+  try {
+    const html = readFileSync(fileUrl(sim.file), "utf8");
+    const { inlineScripts } = checkSimStaticPolicy(sim, html);
+    verifySimEnglishZeroCjk(sim, html, inlineScripts);
+    console.log(`[PASS] ${sim.id} (${sim.file}): 0 CDN, 0 autoplay, 14-tool switcher OK | EN ?lang=en 0 CJK`);
+  } catch (err) {
+    failures++;
+    console.error(`[FAIL] ${sim.id} (${sim.file}): ${err.message}`);
+    if (VERBOSE && err.stack) console.error(err.stack);
+  }
+}
+
+const totalTools = LABS.length + SIMS.length;
 if (failures > 0) {
-  console.error(`\nLab verification FAILED (${failures}/${LABS.length} labs failed).`);
+  console.error(`\nLab verification FAILED (${failures}/${totalTools} tools failed).`);
   process.exit(1);
 }
 
-console.log(`\nAll ${LABS.length} interactive browser labs passed (${CHECK_MODE ? "--check" : "run"} mode): 0 CDN links, 0 autoplay, 0 EN CJK leaks, all DSP/math & shared-gain WAV invariants verified.`);
+console.log(`\nAll ${LABS.length} interactive browser labs passed (+ ${SIMS.length} micro-simulators; ${totalTools} tools total, ${CHECK_MODE ? "--check" : "run"} mode): 0 CDN links, 0 autoplay, 14-tool switcher verified, 0 EN CJK leaks, all DSP/math & shared-gain WAV invariants verified.`);

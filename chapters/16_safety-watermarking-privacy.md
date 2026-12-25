@@ -354,11 +354,11 @@ $$s_t^{\mathrm{raw}} = \begin{cases} 1, & s_{t-1}^{\mathrm{raw}} = 0 \text{ and 
 
 > **真实人声无水印感知基线（LibriVox Public Domain Mark 1.0，试听前请调低音量）**
 >
-> 在对比合成水印、对抗微扰与匿名化探针前，先听一段未经任何数字水印嵌入、编解码重合成或局部拼接的真实自然人声，建立自然谐波连续性与呼吸气口听觉标尺：
+> 在对比水印嵌入、对抗微扰与匿名化探针前，先听一段未经任何数字水印嵌入、编解码重合成或局部拼接的真实自然人声，建立自然谐波连续性与呼吸气口听觉标尺：
 >
 > | 试听音频（`2.40 s`, `16 kHz` 单声道） | 来源与授权 | 感知基线用途 |
 > |---|---|---|
-> | [`rv_003_80.wav`](../assets/audio/real_voice/rv_003_80.wav) | LibriVox *Sestinas* `003` @ 80%（Public Domain Mark 1.0） | 真实自然人声谐波与气口标尺，对照本章合成水印与匿名化探针 |
+> | [`rv_003_80.wav`](../assets/audio/real_voice/rv_003_80.wav) | LibriVox *Sestinas* `003` @ 80 s（Public Domain Mark 1.0） | 真实自然人声谐波与气口标尺，对照本章基于真实母源加工的水印与匿名化探针 |
 
 <a name="sec-16-3-2"></a>
 

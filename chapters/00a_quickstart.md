@@ -82,7 +82,7 @@
 
 ### 第二步：5 分钟配好纯 NumPy 零 GPU 环境
 
-仓库仅需记住 5 个顶层目录：`chapters/` 与 `chapters_en/`（26 篇双语主文档）、`codes/chapters/`（36 个纯 NumPy 核、338 道练习、112 段 WAV 与 8 篇手册）、`assets/readme/lab/`（14 枚离线交互工具：6 个综合实验室 + 8 枚章节微模拟器）、`figures/` 与 `figures_en/`（双语编号原理图）、`scripts/` 与 `tests/`（构建与自检工具）。根目录 `pyproject.toml` 与 `requirements.txt` 仅依赖 `numpy`、`matplotlib`、`Markdown`、`pypdf`、`pillow`、`fonttools` 六个轻量包，无需 PyTorch 或 CUDA。
+仓库仅需记住 5 个顶层目录：`chapters/` 与 `chapters_en/`（26 篇双语主文档）、`codes/chapters/`（36 套纯 NumPy 内核、338 道练习、112 段 WAV 与 8 篇手册）、`assets/readme/lab/`（14 枚离线交互工具：6 个综合实验室 + 8 枚章节微模拟器）、`figures/` 与 `figures_en/`（169 张双语编号原理图 + `svg/` 下 39 对章节教学矢量图）、`scripts/` 与 `tests/`（构建与自检工具）。根目录 `pyproject.toml` 与 `requirements.txt` 仅依赖 `numpy`、`matplotlib`、`Markdown`、`pypdf`、`pillow`、`fonttools` 六个轻量包，无需 PyTorch 或 CUDA。
 
 在仓库根目录确认 Python 版本不低于 `3.12`，执行对应平台命令（Windows PowerShell 将首行换为 `py -3.13 -m venv .venv`，后续 `.venv/bin/python` 换为 `.\.venv\Scripts\python.exe`）：
 
@@ -180,7 +180,7 @@ print_ttfa_budget(cascaded_ms=vad_eot + 850.0, duplex_ms=320.0)
 ```
 
 <details>
-<summary>参考脚本：完整零依赖纯 NumPy 实验脚本（127 行，点击展开复制；单文件运行仅接受 --save-wav）</summary>
+<summary>参考脚本：完整零依赖纯 NumPy 实验脚本（131 行，点击展开复制；单文件运行仅接受 --save-wav）</summary>
 
 ```python
 import sys
@@ -354,7 +354,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 | 学习轨道 | 预计投入 | 推荐起点与主干 | 完成后能做到 |
 |---|---|---|---|
 | **Track A · 周末全景速览** | `6～8 小时` | 关卡 1A（约 45 分钟直觉首通）→ 第 1、9～10 章、§11.2、§14.2～14.3、第 15 章 | 吃透六大范式、延迟成本与选型红线 |
-| **Track B · 核心算法与 Voice Agent 主线** | `约 6 周` | 关卡 1A→2b 线性通关第 0～16 章 + §3.3.4 + §4.2.5 + §4.3 + HB-07 | 复现核心算法并上线实时 Voice Agent |
+| **Track B · 核心算法与 Voice Agent 主线** | `约 6 周` | 关卡 1A→2b 线性通关第 0～16 章（重点联动 §3.3.4 声调、§4.2.5 语码转换与 §4.3 同传）→ HB-07 | 复现核心算法并上线实时 Voice Agent |
 | **Track C · DSP / LLM 双背景直通** | `2～4 周` | 按[导读第 3 节](00_overview.md#sec-3)跳过已熟小节直攻盲区 | 快速补齐跨界声学或大模型短板 |
 | **Track D · 前沿深研与毕业实战** | `10～14 周` | Track B + 附录 C 关卡 3 + 第 17～20 章 + 8 篇手册 | 推导前沿方法并开展多卡源码复现 |
 
@@ -364,7 +364,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 
 > **听觉对照**：播放全书 112 段 `.wav` 音频前请先调低音量，纯音、爆音与量化失真体感响度明显高于人声；第 9 章双声道全双工与第 18 章 3D 空间声场建议戴耳机。
 
-在仓库根目录运行下面四条命令即可核验本地零 GPU 环境（Windows 将 `.venv/bin/python` 换为 `.\.venv\Scripts\python.exe`）：
+在仓库根目录运行下面四条命令即可核验本地零 GPU 环境（Windows 将 `.venv/bin/python` 换为 `.\.venv\Scripts\python.exe`）；若需在浏览器顺畅试听音频并拖动进度条、或展开页面内嵌微模拟器，可额外运行 `.venv/bin/python scripts/serve_site.py` 启动本地 HTTP 206 预览服务并访问 `http://127.0.0.1:8877/site/index.html`：
 
 ```bash
 .venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav

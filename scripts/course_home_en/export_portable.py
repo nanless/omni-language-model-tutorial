@@ -30,6 +30,7 @@ PAGES = "https://nanless.github.io/omni-language-model-tutorial/"
 AUTOPLAY_RE = re.compile(r"<(?:audio|video)\b[^>]*\bautoplay\b", re.I)
 CHAPTER_HTML_RE = re.compile(r"\d{2}[a-z]?_[a-z0-9-]+\.html(?:#[A-Za-z0-9_-]+)?")
 RESEARCH_HTML_RE = re.compile(r"research/[A-Za-z0-9_-]+\.html(?:#[A-Za-z0-9_-]+)?")
+STANDALONE_HTML_RE = re.compile(r"(?:glossary|ecosystem)\.html(?:#[A-Za-z0-9_-]+)?")
 CJK_RE = re.compile(r"[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]")
 ALLOWED_LANG_SWITCHER_RE = re.compile(
     r'<a class="course-lang"[^>]*\blang="zh-CN"[^>]*>简体中文</a>'
@@ -92,6 +93,8 @@ def portable(template: str, css: str, script: str) -> str:
             path = PAGES + "site_en/index.html#audio-assets"
         elif path.startswith("#"):
             pass
+        elif path == "../site/index.html":
+            path = PAGES + "assets/readme/course-intro.html"
         elif path.startswith("../site/"):
             path = PAGES + path[3:]
         elif path.startswith("../site_en/"):
@@ -104,6 +107,8 @@ def portable(template: str, css: str, script: str) -> str:
             path = PAGES + path[3:]
         elif path.startswith("../"):
             path = BLOB + path[3:]
+        elif STANDALONE_HTML_RE.fullmatch(path):
+            path = PAGES + "site_en/" + path
         elif RESEARCH_HTML_RE.fullmatch(path):
             path = PAGES + "site_en/" + path
         elif CHAPTER_HTML_RE.fullmatch(path):
@@ -128,6 +133,44 @@ def portable(template: str, css: str, script: str) -> str:
 
     body = re.sub(r'href="([^"]+)"', rewrite_href, template)
     body = re.sub(r'src="([^"]+)"', rewrite_src, body)
+
+    nav_overview = f'<a href="{escape(PAGES + "site_en/index.html", quote=True)}">Overview</a>'
+    if nav_overview not in body:
+        raise ValueError("Expected top-nav overview link in portable EN body")
+    body = body.replace(
+        nav_overview,
+        f'<a href="{escape(PAGES + "site_en/index.html", quote=True)}">Read Online</a>',
+        1,
+    )
+
+    bridge_old = (
+        f'<a class="course-bridge-down" href="{escape(PAGES + "site_en/index.html", quote=True)}">'
+        "↓ Continue Reading: Full 26-Chapter Roadmap, Figure Map &amp; 112-WAV Audio Guide</a>"
+    )
+    if bridge_old not in body:
+        raise ValueError("Expected bottom bridge link in portable EN body")
+    body = body.replace(
+        bridge_old,
+        f'<a class="course-bridge-down" href="{escape(PAGES + "site_en/index.html", quote=True)}">'
+        "Open the Full Online Course Site: 26-Chapter Roadmap, Figure Map &amp; 139 Bundled WAVs →</a>",
+        1,
+    )
+
+    cutoff_marker = '<p class="course-cutoff-note"'
+    cutoff_idx = body.find(cutoff_marker)
+    if cutoff_idx == -1:
+        raise ValueError("Expected .course-cutoff-note in portable EN body")
+    cutoff_end = body.find("</p>", cutoff_idx)
+    if cutoff_end == -1:
+        raise ValueError("Unterminated .course-cutoff-note in portable EN body")
+    license_note = (
+        '\n      <p class="course-license-note" style="margin:10px 0 0;font-size:.82rem;color:#C8C3B8;">'
+        f'Dual License: Original code and scripts are licensed under <a href="{escape(BLOB + "LICENSE", quote=True)}">MIT</a>; '
+        f'original text, handbooks, and teaching figures under <a href="{escape(BLOB + "LICENSE-DOCS", quote=True)}">CC BY-NC-SA 4.0</a>. '
+        f'Third-party components and real audio assets retain their original licenses—see <a href="{escape(BLOB + "THIRD_PARTY.md", quote=True)}">THIRD_PARTY.md</a>.</p>'
+    )
+    body = body[: cutoff_end + len("</p>")] + license_note + body[cutoff_end + len("</p>") :]
+
     body = (
         '<main class="course" id="course-home" tabindex="-1">'
         + body[len(root_open):-len("</div>\n")]

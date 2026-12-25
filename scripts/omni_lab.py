@@ -7,6 +7,7 @@ semantic interface driven by ``scripts/book_manifest.json``.
 
 Usage:
     python3 scripts/omni_lab.py list [--lang zh|en] [--json]
+    python3 scripts/omni_lab.py labs [--lang zh|en] [--json]
     python3 scripts/omni_lab.py run <chXX|appendix_a|appendix_b|appendix_c|E??-??|C??> [extra_args...]
     python3 scripts/omni_lab.py audio <chXX|all> [--lang zh|en] [--list-only] [--check] [--json]
 """
@@ -26,7 +27,17 @@ MANIFEST_PATH = REPO_ROOT / "scripts" / "book_manifest.json"
 
 _EXERCISE_TOKEN_RE = re.compile(r"^E(\d{2})-\d{2}$", re.IGNORECASE)
 _TRIAGE_CARD_RE = re.compile(r"^C(\d{2})$", re.IGNORECASE)
-_GATE3_SEC_RE = re.compile(r"^(?:23|22|21)\.\d+$")
+# Appendix C Gate 3 theorem verifier keys: 23.1..23.6 (and legacy 21-chapter aliases 21.1..21.6).
+_GATE3_SEC_RE = re.compile(r"^(?:23|21)\.[1-6]$")
+
+_BROWSER_LAB_CHAPTERS: dict[str, str] = {
+    "lab01": "Ch 00a / Ch 03",
+    "lab02": "Ch 06",
+    "lab03": "Ch 05",
+    "lab04": "Ch 00a / Ch 09",
+    "lab05": "Ch 13",
+    "lab06": "Ch 14 / Ch 18",
+}
 
 
 def _load_manifest() -> dict[str, Any]:
@@ -149,6 +160,73 @@ def build_chapter_catalog(manifest: dict[str, Any] | None = None) -> list[dict[s
             }
         )
     return rows
+
+
+def build_labs_catalog(
+    manifest: dict[str, Any] | None = None,
+    *,
+    host: str = "127.0.0.1",
+    port: int = 8877,
+) -> dict[str, Any]:
+    """Build normalized catalog of all 14 browser interactive tools (6 labs + 8 micro-simulators)."""
+    data = manifest if manifest is not None else _load_manifest()
+    base = f"http://{host}:{port}"
+    tools: list[dict[str, Any]] = []
+
+    for idx, lab in enumerate(data.get("browser_labs", []), start=1):
+        lid = str(lab["id"])
+        rel_file = str(lab["file"])
+        tools.append(
+            {
+                "id": lid,
+                "kind": "lab",
+                "badge": f"Lab {idx}",
+                "chapters": str(lab.get("chapters") or _BROWSER_LAB_CHAPTERS.get(lid, "-")),
+                "file": rel_file,
+                "title_zh": str(lab["title_zh"]),
+                "title_en": str(lab["title_en"]),
+                "url_zh": f"{base}/{rel_file}",
+                "url_en": f"{base}/{rel_file}?lang=en",
+            }
+        )
+
+    for sim in data.get("micro_simulators", []):
+        sid = str(sim["id"])
+        rel_file = str(sim["file"])
+        tools.append(
+            {
+                "id": sid,
+                "kind": "sim",
+                "badge": str(sim.get("badge") or sid),
+                "chapters": str(sim.get("chapters") or "-"),
+                "file": rel_file,
+                "title_zh": str(sim["title_zh"]),
+                "title_en": str(sim["title_en"]),
+                "url_zh": f"{base}/{rel_file}",
+                "url_en": f"{base}/{rel_file}?lang=en",
+            }
+        )
+
+    lab_count = sum(1 for t in tools if t["kind"] == "lab")
+    sim_count = sum(1 for t in tools if t["kind"] == "sim")
+    return {
+        "count": len(tools),
+        "lab_count": lab_count,
+        "sim_count": sim_count,
+        "serve_base_url": base,
+        "overview_url_zh": f"{base}/site/index.html#course-labs",
+        "overview_url_en": f"{base}/site_en/index.html#course-labs",
+        "tools": tools,
+    }
+
+
+def _count_bundled_real_audio() -> tuple[int, int]:
+    """Count LibriVox real-voice clips and downloaded real source WAVs under assets/audio/real_voice."""
+    real_dir = REPO_ROOT / "assets" / "audio" / "real_voice"
+    librivox_count = len(list(real_dir.glob("*.wav"))) if real_dir.is_dir() else 0
+    downloaded_dir = real_dir / "downloaded"
+    real_source_count = len(list(downloaded_dir.glob("*.wav"))) if downloaded_dir.is_dir() else 0
+    return librivox_count, real_source_count
 
 
 def _resolve_chapter_entry(target: str, catalog: list[dict[str, Any]]) -> dict[str, Any] | None:
@@ -283,9 +361,62 @@ def _cmd_list(args: argparse.Namespace) -> int:
         print("  ".join([_pad(row[i], widths[i]) for i in range(4)] + [row[4]]))
     print(sep)
     if lang == "en":
-        print("Examples: python3 scripts/omni_lab.py run ch04 --list | run E22-09 --trace | audio ch14")
+        print("Examples: python3 scripts/omni_lab.py run ch04 --list | labs --lang en | run E22-09 --trace | audio ch14")
     else:
-        print("示例：python3 scripts/omni_lab.py run ch04 --list ｜ run E22-09 --trace ｜ audio ch14")
+        print("示例：python3 scripts/omni_lab.py run ch04 --list ｜ labs ｜ run E22-09 --trace ｜ audio ch14")
+    return 0
+
+
+def _cmd_labs(args: argparse.Namespace) -> int:
+    payload = build_labs_catalog(host=args.host, port=args.port)
+    if args.json:
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    lang = args.lang
+    tools = payload["tools"]
+    if lang == "en":
+        headers = ("ID", "Chapters", "Title", "Local Preview URL (serve_site.py)")
+        banner = (
+            f"Omni LM Tutorial — Interactive Browser Labs & Micro-Simulators "
+            f"({payload['count']} total: {payload['lab_count']} Labs + {payload['sim_count']} Micro-Simulators)"
+        )
+        overview_line = f"Labs Overview: {payload['overview_url_en']}"
+        hint_line = f"Start server: python3 scripts/serve_site.py --host {args.host} --port {args.port}"
+    else:
+        headers = ("编号", "对应章节", "交互工具名称", "本地预览地址（serve_site.py）")
+        banner = (
+            f"全模态与语音语言模型教程 · 浏览器交互实验室与微模拟器清单"
+            f"（共 {payload['count']} 套：{payload['lab_count']} 个核心实验室 + {payload['sim_count']} 个专题微模拟器）"
+        )
+        overview_line = f"实验室总览入口：{payload['overview_url_zh']}"
+        hint_line = f"启动预览服务：python3 scripts/serve_site.py --host {args.host} --port {args.port}"
+
+    table_rows = [
+        (
+            t["id"],
+            t["chapters"],
+            t["title_en"] if lang == "en" else t["title_zh"],
+            t["url_en"] if lang == "en" else t["url_zh"],
+        )
+        for t in tools
+    ]
+    widths = [
+        max(_display_width(headers[i]), *(_display_width(row[i]) for row in table_rows))
+        for i in range(3)
+    ]
+    sep = "=" * max(96, _display_width(banner))
+    print(sep)
+    print(banner)
+    print(overview_line)
+    print(sep)
+    head_line = "  ".join([_pad(headers[i], widths[i]) for i in range(3)] + [headers[3]])
+    print(head_line)
+    print("-" * max(96, _display_width(head_line)))
+    for row in table_rows:
+        print("  ".join([_pad(row[i], widths[i]) for i in range(3)] + [row[3]]))
+    print(sep)
+    print(hint_line)
     return 0
 
 
@@ -316,15 +447,85 @@ def _cmd_audio(args: argparse.Namespace) -> int:
 
     if target == "all":
         audio_rows = [r for r in catalog if r["audio_wav_count"] > 0]
-        if args.json:
-            print(json.dumps(audio_rows, ensure_ascii=False, indent=2))
-            return 0
-        # Deduplicate shared code_pkg (e.g. ch12 & ch13 share ch10) while displaying all chapter IDs
-        print("=== Omni LM Tutorial Audio Suites (by Current Chapter) ===")
+        pkg_to_chapters: dict[str, list[str]] = {}
         for r in audio_rows:
-            title = r["title_en"] if args.lang == "en" else r["title_zh"]
+            pkg_to_chapters.setdefault(str(r["code_pkg"]), []).append(str(r["id"]))
+        shared_packages = {pkg: cids for pkg, cids in pkg_to_chapters.items() if len(cids) > 1}
+
+        seen_pkgs: set[str] = set()
+        dedup_contrast_wavs = 0
+        enriched_rows: list[dict[str, Any]] = []
+        for r in audio_rows:
+            pkg = str(r["code_pkg"])
+            peers = [c for c in pkg_to_chapters[pkg] if c != r["id"]]
+            is_duplicate_pkg = pkg in seen_pkgs
+            if not is_duplicate_pkg:
+                seen_pkgs.add(pkg)
+                dedup_contrast_wavs += int(r["audio_wav_count"])
+            item = dict(r)
+            item["shared_with"] = peers
+            item["counts_toward_dedup_total"] = not is_duplicate_pkg
+            enriched_rows.append(item)
+
+        librivox_wavs, real_source_wavs = _count_bundled_real_audio()
+        total_bundled_wavs = dedup_contrast_wavs + librivox_wavs + real_source_wavs
+        summary = {
+            "chapter_entries": len(enriched_rows),
+            "dedup_contrast_suites": len(seen_pkgs),
+            "dedup_contrast_wavs": dedup_contrast_wavs,
+            "shared_packages": shared_packages,
+            "librivox_real_voice_wavs": librivox_wavs,
+            "real_source_wavs": real_source_wavs,
+            "total_bundled_wavs": total_bundled_wavs,
+        }
+
+        if args.json:
             print(
-                f"  {r['id']:<10} pkg={r['code_pkg']:<5} {r['audio_wav_count']:>2} WAV  {title}"
+                json.dumps(
+                    {"chapters": enriched_rows, "summary": summary},
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
+            return 0
+
+        if args.lang == "en":
+            print("=== Omni LM Tutorial Audio Suites (by Current Chapter) ===")
+        else:
+            print("=== 全模态与语音语言模型教程 · 章节对照音频套件（按现行章节索引） ===")
+        for r in enriched_rows:
+            title = r["title_en"] if args.lang == "en" else r["title_zh"]
+            shared_tag = ""
+            if r["shared_with"]:
+                peers_txt = ",".join(r["shared_with"])
+                shared_tag = (
+                    f" [shared with {peers_txt}, pkg={r['code_pkg']}]"
+                    if args.lang == "en"
+                    else f" [与 {peers_txt} 共享 {r['code_pkg']}]"
+                )
+            print(
+                f"  {r['id']:<10} pkg={r['code_pkg']:<5} {r['audio_wav_count']:>2} WAV  {title}{shared_tag}"
+            )
+        print("-" * 88)
+        if args.lang == "en":
+            shared_desc = ", ".join(
+                f"{'/'.join(cids)} share {pkg}" for pkg, cids in shared_packages.items()
+            )
+            print(
+                f"Deduplicated total: {len(seen_pkgs)} contrast suites ({dedup_contrast_wavs} WAVs"
+                + (f"; {shared_desc}" if shared_desc else "")
+                + f") + {librivox_wavs} LibriVox real-voice WAVs + {real_source_wavs} real source WAVs"
+                + f" = {total_bundled_wavs} bundled WAVs"
+            )
+        else:
+            shared_desc = "、".join(
+                f"{'/'.join(cids)} 共享 {pkg}" for pkg, cids in shared_packages.items()
+            )
+            print(
+                f"去重总计：{len(seen_pkgs)} 套 {dedup_contrast_wavs} 段对照 WAV"
+                + (f"（{shared_desc}，不重复计次）" if shared_desc else "")
+                + f" + {librivox_wavs} 段 LibriVox 真实人声 + {real_source_wavs} 段真实母源"
+                + f" = {total_bundled_wavs} 段随仓 WAV"
             )
         return 0
 
@@ -339,9 +540,9 @@ def _cmd_audio(args: argparse.Namespace) -> int:
     audio_dir = _audio_dir_for_pkg(entry.get("code_pkg"))
     if audio_dir is None:
         msg = (
-            f"[omni-lab] Chapter {entry['id']} (code_pkg={entry['code_pkg']}) has no deterministic WAV suite."
+            f"[omni-lab] Chapter {entry['id']} (code_pkg={entry['code_pkg']}) has no deterministic contrast WAV suite."
             if args.lang == "en"
-            else f"[omni-lab] {entry['id']}（底层包 {entry['code_pkg']}）暂无独立合成 WAV 音频套件；运行 `audio all` 查看全部音频章节。"
+            else f"[omni-lab] {entry['id']}（底层包 {entry['code_pkg']}）暂无独立对照 WAV 音频套件；运行 `audio all` 查看全部音频章节。"
         )
         print(msg)
         return 0
@@ -407,6 +608,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_list.add_argument("--lang", choices=("zh", "en"), default="zh", help="Display language (default: zh).")
     p_list.add_argument("--json", action="store_true", help="Output machine-readable JSON catalog.")
     p_list.set_defaults(func=_cmd_list)
+
+    p_labs = sub.add_parser("labs", help="List all 14 browser interactive labs & micro-simulators with local serve_site.py URLs.")
+    p_labs.add_argument("--lang", choices=("zh", "en"), default="zh", help="Display language (default: zh).")
+    p_labs.add_argument("--host", default="127.0.0.1", help="Preview server host for URLs (default: 127.0.0.1).")
+    p_labs.add_argument("--port", type=int, default=8877, help="Preview server port for URLs (default: 8877).")
+    p_labs.add_argument("--json", action="store_true", help="Output machine-readable JSON catalog.")
+    p_labs.set_defaults(func=_cmd_labs)
 
     p_run = sub.add_parser(
         "run",

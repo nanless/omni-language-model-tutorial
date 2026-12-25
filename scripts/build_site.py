@@ -1344,12 +1344,31 @@ def load_course_home(course_home_dir: Path) -> tuple[str, str, str] | None:
     return html_fragment, home_css, home_js
 
 
+_SELF_PAGES_SITE_RE = re.compile(
+    r"^https://nanless\.github\.io/omni-language-model-tutorial/(site|site_en)/(.*)$",
+    re.IGNORECASE,
+)
+
+
 def rewrite_links_for_site(html_body: str, manifest: dict, *, in_research: bool = False) -> str:
     chapter_map = {ch["file"]: ch["html"] for ch in manifest["chapters"] if ch.get("authored")}
     research_map = {hb["file"]: hb["html"] for hb in manifest["research_handbooks"] if hb.get("authored")}
 
     def fix_href(match: re.Match) -> str:
         attr, quote_ch, href = match.group(1), match.group(2), match.group(3)
+        self_m = _SELF_PAGES_SITE_RE.match(href)
+        if self_m:
+            target_site, rest = self_m.group(1).lower(), self_m.group(2)
+            path_q, frag = (rest.split("#", 1) + [""])[:2]
+            path_q = path_q.lstrip("/") or "index.html"
+            if path_q.endswith("/"):
+                path_q += "index.html"
+            frag_part = f"#{frag}" if frag else ""
+            if target_site == "site":
+                rel_prefix = "../" if in_research else ""
+            else:
+                rel_prefix = "../../site_en/" if in_research else "../site_en/"
+            return f"{attr}={quote_ch}{rel_prefix}{path_q}{frag_part}{quote_ch}"
         if href.startswith(("http://", "https://", "mailto:", "#")):
             return match.group(0)
         base, frag = (href.split("#", 1) + [""])[:2]
@@ -1382,7 +1401,7 @@ def rewrite_links_for_site(html_body: str, manifest: dict, *, in_research: bool 
                 return f'{attr}={quote_ch}../../codes/chapters/ch00/{base[len("../"):]}{frag_part}{quote_ch}'
         return match.group(0)
 
-    return re.sub(r'(href|src)=(["\'])([^"\']+)\2', fix_href, html_body)
+    return re.sub(r'(href|src|data-sim-src)=(["\'])([^"\']+)\2', fix_href, html_body)
 
 
 def render_sidebar(manifest: dict, current_html: str, toc: list[tuple[int, str, str]], *, in_research: bool = False) -> str:
@@ -1395,6 +1414,7 @@ def render_sidebar(manifest: dict, current_html: str, toc: list[tuple[int, str, 
         '<summary class="sidebar-toggle">章节目录与实验导航</summary>',
         '<nav class="sidebar-nav" aria-label="章节与实验导航">',
         '<div class="nav-part">交互工具与生态看板</div><ul class="nav-list">',
+        f'<li><a href="{prefix}index.html#course-cases">4 组反例试听与 112 段音频地图</a></li>',
         f'<li><a href="{prefix}ecosystem.html"' + (' class="active"' if (not in_research and current_html == "ecosystem.html") else "") + '>生态图谱与三轨成本看板</a></li>',
         f'<li><a href="{prefix}glossary.html"' + (' class="active"' if (not in_research and current_html == "glossary.html") else "") + '>交互术语词典与符号消歧</a></li>',
         '</ul>',
@@ -1435,12 +1455,19 @@ def render_sidebar(manifest: dict, current_html: str, toc: list[tuple[int, str, 
             parts_html.append(f'<li><span class="nav-planned">{escape(hb["title_zh"])}（规划中）</span></li>')
     parts_html.append("</ul>")
 
-    parts_html.append('<div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">')
-    for lab in manifest["browser_labs"]:
-        if lab.get("authored"):
-            lab_prefix = "../../" if in_research else "../"
-            parts_html.append(f'<li><a href="{lab_prefix}{lab["file"]}">{escape(lab["title_zh"])}</a></li>')
+    lab_prefix = "../../" if in_research else "../"
+    full_labs = [lab for lab in manifest.get("browser_labs", []) if lab.get("authored")]
+    parts_html.append(f'<div class="nav-part">综合浏览器实验室（{len(full_labs)}）</div><ul class="nav-list">')
+    for lab in full_labs:
+        parts_html.append(f'<li><a href="{lab_prefix}{lab["file"]}">{escape(lab["title_zh"])}</a></li>')
     parts_html.append("</ul>")
+
+    micro_sims = [sim for sim in manifest.get("micro_simulators", []) if sim.get("authored")]
+    if micro_sims:
+        parts_html.append(f'<div class="nav-part">章节微模拟器（{len(micro_sims)}）</div><ul class="nav-list">')
+        for sim in micro_sims:
+            parts_html.append(f'<li><a href="{lab_prefix}{sim["file"]}">{escape(sim["title_zh"])}</a></li>')
+        parts_html.append("</ul>")
     parts_html.append("</nav></details>")
     return "\n".join(parts_html)
 
@@ -1562,6 +1589,8 @@ def render_topbar(
         code = _topnav_hb_code(hb, idx)
         title = _topnav_label(hb, english=english, fallback=code)
         title = re.sub(rf"^{re.escape(code)}\s*[·:：—–-]?\s*", "", title, flags=re.I) or title
+        if not english:
+            title = re.sub(r"^手册\s*0?\d+\s*[·:：—–-]?\s*", "", title) or title
         active_attr = _is_active(hb_html, expect_research=True)
         hb_items.append(
             f'<a class="topnav-menu-item" role="menuitem" href="{escape(href)}"{active_attr}>'
@@ -1570,26 +1599,44 @@ def render_topbar(
         )
 
     lab_items: list[str] = []
-    for idx, lab in enumerate(manifest.get("browser_labs", []), start=1):
-        if lab.get("authored") is False:
-            continue
-        lab_file = str(lab["file"]).lstrip("/")
-        href = f"{lab_prefix}{lab_file}{lab_query}"
-        code = f"Lab {idx}"
-        title = _topnav_label(lab, english=english, fallback=code)
-        title = re.sub(rf"^(?:Lab\s*0?{idx}|实验室\s*0?{idx})\s*[·:：—–-]?\s*", "", title, flags=re.I) or title
-        lab_items.append(
-            f'<a class="topnav-menu-item" role="menuitem" href="{escape(href)}">'
-            f'<span class="topnav-badge topnav-badge--lab">{escape(code)}</span>'
-            f'<span class="topnav-item-title">{escape(title)}</span></a>'
-        )
+    full_labs = [lab for lab in manifest.get("browser_labs", []) if lab.get("authored") is not False]
+    micro_sims = [sim for sim in manifest.get("micro_simulators", []) if sim.get("authored") is not False]
+    grp_style_first = (
+        "padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;"
+        "color:var(--ink-3);text-transform:uppercase;"
+    )
+    grp_style_next = grp_style_first + "margin-top:5px;padding-top:7px;border-top:1px solid var(--line);"
+    if full_labs:
+        full_lbl = f"Full Browser Labs ({len(full_labs)})" if english else f"综合浏览器实验室（{len(full_labs)}）"
+        lab_items.append(f'<div class="topnav-menu-group" style="{grp_style_first}">{escape(full_lbl)}</div>')
+        for idx, lab in enumerate(full_labs, start=1):
+            lab_file = str(lab["file"]).lstrip("/")
+            href = f"{lab_prefix}{lab_file}{lab_query}"
+            code = f"Lab {idx}"
+            title = _topnav_label(lab, english=english, fallback=code)
+            title = re.sub(rf"^(?:Lab\s*0?{idx}|实验室\s*0?{idx})\s*[·:：—–-]?\s*", "", title, flags=re.I) or title
+            lab_items.append(
+                f'<a class="topnav-menu-item" role="menuitem" href="{escape(href)}">'
+                f'<span class="topnav-badge topnav-badge--lab">{escape(code)}</span>'
+                f'<span class="topnav-item-title">{escape(title)}</span></a>'
+            )
+    if micro_sims:
+        sim_lbl = f"Chapter Micro-Simulators ({len(micro_sims)})" if english else f"章节微模拟器（{len(micro_sims)}）"
+        lab_items.append(f'<div class="topnav-menu-group" style="{grp_style_next}">{escape(sim_lbl)}</div>')
+        for idx, sim in enumerate(micro_sims, start=1):
+            sim_file = str(sim["file"]).lstrip("/")
+            href = f"{lab_prefix}{sim_file}{lab_query}"
+            code = str(sim.get("badge") or f"Sim-{idx:02d}").strip()
+            title = _topnav_label(sim, english=english, fallback=code)
+            title = re.sub(r"^Sim[-\s]*0?\d+\s*[·:：—–-]?\s*", "", title, flags=re.I) or title
+            lab_items.append(
+                f'<a class="topnav-menu-item" role="menuitem" href="{escape(href)}">'
+                f'<span class="topnav-badge topnav-badge--lab">{escape(code)}</span>'
+                f'<span class="topnav-item-title">{escape(title)}</span></a>'
+            )
 
     home_href = f"{prefix}index.html"
-    eco_href = (
-        f"{prefix}research/06_benchmarks_errata_and_licenses.html"
-        if english
-        else f"{prefix}ecosystem.html"
-    )
+    eco_href = f"{prefix}ecosystem.html"
     glossary_href = (
         f"{lab_prefix}docs/glossary.md#english"
         if english
@@ -3538,7 +3585,6 @@ window.MathJax = {{
   <aside class="sidebar" aria-label="全书目录导航">
     {sidebar_html}
   </aside>
-  <script>(function(){{if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){{var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}}}})();</script>
   <div class="page-col">
   {topbar_html}
   {main_open}{course_block}
@@ -3548,7 +3594,7 @@ window.MathJax = {{
     {pager_html}
     <footer class="footer-meta">
       <div>信息更新截止：{escape(resolved_cutoff)}</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>{digest}</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="{prefix}../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>{digest}</code></div>
     </footer>
   </main>
   </div>
@@ -3580,11 +3626,11 @@ def render_glossary_page(manifest: dict, digest: str, bundles: dict[str, dict]) 
       <span class="wb-cutoff-badge">信息更新截止：{escape(cutoff)}</span>
     </div>
     <h1 id="gl-page-title">全书交互术语词典与易混符号速查</h1>
-    <p>融合 <code>docs/glossary.md</code> 全量双语术语与附录 A 核心数学符号、16 组跨领域撞车警示。支持实时搜索、按 8 大技术板块筛选与 A–Z / 希腊字母首字母跳转；正文内遇到专业术语代码胶囊时也会自动悬浮展示此词典定义。</p>
+    <p>融合 <code>docs/glossary.md</code> 全量双语术语与附录 A 核心数学符号、{int(gl_counts.get("collisions", 18))} 组跨领域撞车警示。支持实时搜索、按 8 大技术板块筛选与 A–Z / 希腊字母首字母跳转；正文内遇到专业术语代码胶囊时也会自动悬浮展示此词典定义。</p>
     <div class="wb-kpi-strip">
       <div class="wb-kpi"><strong>{int(gl_counts.get("terms", 151))}</strong><span>双语核心术语</span></div>
-      <div class="wb-kpi"><strong>{int(gl_counts.get("symbols", 54))}</strong><span>附录 A 核心符号</span></div>
-      <div class="wb-kpi"><strong>{int(gl_counts.get("collisions", 16))}</strong><span>高频撞车消歧警示</span></div>
+      <div class="wb-kpi"><strong>{int(gl_counts.get("symbols", 94))}</strong><span>附录 A 核心符号</span></div>
+      <div class="wb-kpi"><strong>{int(gl_counts.get("collisions", 18))}</strong><span>高频撞车消歧警示</span></div>
       <div class="wb-kpi"><strong>{int(gl_counts.get("rules", 9))}</strong><span>N1–N9 全局铁律</span></div>
     </div>
   </section>
@@ -3654,8 +3700,8 @@ def render_ecosystem_page(manifest: dict, digest: str, bundles: dict[str, dict])
     <div class="wb-kpi-strip">
       <div class="wb-kpi"><strong>{repo_count}</strong><span>锁定上游开源仓</span></div>
       <div class="wb-kpi"><strong>{int(eco_counts.get("sota_matrices", 7))} 大赛道</strong><span>{int(eco_counts.get("sota_rows", 137))} 行同口径基准</span></div>
-      <div class="wb-kpi"><strong>{int(eco_counts.get("license_gotchas", 25))} 条</strong><span>四层许可红绿灯</span></div>
-      <div class="wb-kpi"><strong>{int(eco_counts.get("api_lifecycle", 26))} 项</strong><span>API 停服与新发台账</span></div>
+      <div class="wb-kpi"><strong>{int(eco_counts.get("license_gotchas", 29))} 条</strong><span>四层许可红绿灯</span></div>
+      <div class="wb-kpi"><strong>{int(eco_counts.get("api_lifecycle", 28))} 项</strong><span>API 停服与新发台账</span></div>
     </div>
   </section>
 

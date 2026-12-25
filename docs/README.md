@@ -29,10 +29,12 @@ This directory indexes **16 active companion documents + 1 historical archive (1
 
 ### 2. 单一事实源与证据总账 · SSOT & Evidence Ledgers
 
+> 以下 `source-authority.md` 与 `benchmark-sources.md` 同样由 `scripts/stage_pages.py` 编译打包进离线发布包供查阅，在角色上偏向证据台账，与上节 6 份入门读者指南分工互补。
+
 | 文档 / Document | 语种 / Lang | 内容与用途 / Scope & Purpose |
 |---|---|---|
-| [source-authority.md](source-authority.md) | 中英双语 / Bilingual | 编解码器、`T-Mimi` 量化与 `vLLM-Omni` 延迟三口径全仓唯一事实源 / Cross-repo SSOT ledger for codec, quantization, and serving latency metrics. |
-| [benchmark-sources.md](benchmark-sources.md) | 中英双语 / Bilingual | 七组 SOTA 矩阵 1,211 字段、88 语料与 88 基准的原表核对指南 / Primary-table verification guide for the 7 SOTA matrices (1,211 fields), 88 datasets, and 88 benchmarks. |
+| [source-authority.md](source-authority.md) | 中英双语 / Bilingual | 编解码器、`T-Mimi` 量化与 `vLLM-Omni` 延迟三口径全仓唯一事实源（随站点发布包同步打包） / Cross-repo SSOT ledger for codec, quantization, and serving latency metrics (packaged with the static site bundle). |
+| [benchmark-sources.md](benchmark-sources.md) | 中英双语 / Bilingual | 七组 SOTA 矩阵 1,211 字段、88 语料与 88 基准的原表核对指南（随站点发布包同步打包） / Primary-table verification guide for the 7 SOTA matrices (1,211 fields), 88 datasets, and 88 benchmarks (packaged with the static site bundle). |
 | [figure-evidence.md](figure-evidence.md) | 中英双语 / Bilingual | 全部 169 对双语插图、99 份 JSON 报告、6 张入口 SVG 与 39 对章节教学 SVG（`figures/svg/`）的证据索引 / Complete provenance and audit index for all 169 bilingual figures, 99 reports, 6 entry SVGs, and 39 bilingual chapter SVGs. |
 | [figure-grayscale.md](figure-grayscale.md) | 中英双语 / Bilingual | 14 张多系列关键插图的无色彩/灰度打印读图指引 / Non-color and grayscale reading guide for 14 dense multi-series figures. |
 
@@ -46,13 +48,13 @@ This directory indexes **16 active companion documents + 1 historical archive (1
 | [pdf-reading-check-en.md](pdf-reading-check-en.md) | English / EN | English companion for bound PDF build comparison and per-release reading checks. |
 | [errata-2026-12-25.md](errata-2026-12-25.md) | 中英双语 / Bilingual | 2026-12-25 版全书结构清单、数据与模型截止口径、18 段真实音频母源明细及关键勘误核对项 / 2026-12-25 edition inventory, benchmark cutoff, 18 real audio masters, and verification entries. |
 | [errata-2026-12-15.md](errata-2026-12-15.md) | 中英双语 / Bilingual | 2026-12-15 版 49 组修订的历史归档复算入口与适用条件（保留原档） / Archived reproduction notes for the 49 correction groups from the 2026-12-15 edition. |
-| [release-verification.md](release-verification.md) | 中英双语 / Bilingual | 全量离线质检、正式双册 PDF 构建、Pages 暂存发布与回退演练手册 / End-to-end release verification, bound PDF build, staging, and rollback playbook. |
+| [release-verification.md](release-verification.md) | 中英双语 / Bilingual | 全量离线质检（含 `2,930` 项实时 SHA-256 校验）、正式双册 PDF 构建（中文 `1,029` 页 / 英文 `1,101` 页，各 `575` 书签）、Pages 暂存发布与回退演练手册 / End-to-end release verification (`2,930` live SHA-256 checks), bound PDF build (`1,029` ZH / `1,101` EN pages, `575` bookmarks each), staging, and rollback playbook. |
 
-### 4. `reports/` 机器可读证据台账（13 份） · Machine-Readable Evidence Ledgers
+### 4. `reports/` 机器可读证据台账（核心 13 份） · Machine-Readable Evidence Ledgers
 
-仓库根目录下的 `reports/` 保存 **13 份**离线机器可读台账与快照，支撑全仓定量图、基准矩阵、arXiv 引用、上游源码摘录、双语复核与双声道回放校验：
+仓库根目录下的 `reports/` 核心包含 **13 份**离线机器可读证据台账与快照，支撑全仓定量图、基准矩阵、arXiv 引用、上游源码摘录、双语复核与双声道回放校验（其余文件为历史重构规划与阶段守恒审计归档）：
 
-The `reports/` directory holds **13 machine-readable ledgers and snapshots** backing quantitative figures, benchmark matrices, arXiv references, upstream source readings, bilingual triage, and stereo replay checks:
+The `reports/` directory centers on **13 offline machine-readable evidence ledgers and snapshots** backing quantitative figures, benchmark matrices, arXiv references, upstream source readings, bilingual triage, and stereo replay checks (remaining files in `reports/` are historical restructuring plans and phase conservation audit archives):
 
 | 台账文件 / Ledger File | 读写脚本 / Producer & Consumer Scripts | 用途 / Scope & Purpose |
 |---|---|---|

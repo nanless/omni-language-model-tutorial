@@ -5,6 +5,12 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/pages.yml'
+      - 'scripts/**'
+      - 'reports/**'
+      - 'docs/**'
+      - 'assets/audio/**'
+      - 'README*.md'
+      - 'codes/__init__.py'
       - 'scripts/__init__.py'
       - 'scripts/build_markdown_helpers.py'
       - 'scripts/build_site.py'

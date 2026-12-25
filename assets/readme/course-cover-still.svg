@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="omni-cover" viewBox="0 0 980 520" role="img" aria-labelledby="omni-cover-title omni-cover-desc">
   <title id="omni-cover-title">全模态与实时全双工语音语言模型三步核心机制示意图</title>
-  <desc id="omni-cover-desc">顶部三步路径以通俗副标题概括全书主线。左上方展示 24 kHz 连续波形（附 100 Hz 对数梅尔时频视图）经 Split-RVQ 编码压缩为 12.5 Hz 的 8 路离散码本（CB0 语义 + CB1..7 声学）；左下方展示 Thinker 大脑与 Talker 嘴巴双流解耦、3D TMRoPE 40 ms 音视时钟、同帧 8 码本多码本残差预测（CB0 + CB1 + CB2–7）及因果 Code2Wav 流式合成；右侧以同色图例对比级联管线 1150 ms 与原生全双工 320 ms 延迟瀑布，并展示回馈词保流与真实打断 150 ms 让话及 KV 回滚。</desc>
+  <desc id="omni-cover-desc">顶部三步路径以通俗副标题概括全书主线。左上方展示 24 kHz 连续波形（附 100 Hz 对数梅尔时频视图）经 Split-RVQ 编码压缩为 12.5 Hz 的 8 路离散码本（CB0 语义 + CB1–7 声学）；左下方展示 Thinker 大脑与 Talker 嘴巴双流解耦、3D TMRoPE 40 ms 音视时钟、同帧 8 码本帧内多码本残差头 (MTP)（CB0 + CB1 + CB2–7）及因果 Code2Wav 流式合成；右侧以同色图例对比级联管线 1150 ms 与原生全双工 320 ms 延迟瀑布，并展示回馈词保流与真实打断 150 ms 让话及 KV 回滚。</desc>
   <defs>
     <pattern id="course-dots" width="18" height="18" patternUnits="userSpaceOnUse">
       <circle cx="2" cy="2" r="1" fill="#8D8577" opacity=".24"/>
@@ -190,14 +190,14 @@
   <text x="245" y="152" text-anchor="middle" fill="#D5CFC2" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.0">分层残差量化</text>
   <path d="M210 161H280" stroke="#555B64" stroke-width="1"/>
   <text x="245" y="178" text-anchor="middle" fill="#89C9E8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.0" font-weight="700">CB0 语义</text>
-  <text x="245" y="196" text-anchor="middle" fill="#EFC97D" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.0" font-weight="700">CB1..7 声学</text>
+  <text x="245" y="196" text-anchor="middle" fill="#EFC97D" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.0" font-weight="700">CB1–7 声学</text>
   <text x="245" y="215" text-anchor="middle" fill="#C7C1B5" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.0">共 8 路码本</text>
 
-  <!-- Split arrows from Encoder to Semantic CB0 and Acoustic CB1..7 -->
+  <!-- Split arrows from Encoder to Semantic CB0 and Acoustic CB1–7 -->
   <path d="M290 148H300V136H308" fill="none" stroke="#1F5A92" stroke-width="1.6" marker-end="url(#arr-blue)"/>
   <path d="M290 192H300V196H308" fill="none" stroke="#A8761A" stroke-width="1.6" marker-end="url(#arr-amber)"/>
 
-  <!-- Stage C: 12.5 Hz Discrete Token Grid (8 codebooks: CB0 + CB1..7) -->
+  <!-- Stage C: 12.5 Hz Discrete Token Grid (8 codebooks: CB0 + CB1–7) -->
   <rect x="310" y="99" width="260" height="154" rx="6" fill="#FAF8F3" stroke="#D8D2C5"/>
   <text x="318" y="116" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.0" font-weight="600">t(ms)</text>
   <text x="318" y="140" fill="#1F5A92" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.4" font-weight="700">CB0</text>
@@ -242,7 +242,7 @@
       <rect x="528" y="211" width="33" height="21" rx="3.5" fill="#FAF0DC" stroke="#C79E49" stroke-width="0.8" stroke-dasharray="2.5 1.5"/><text x="544.5" y="225" text-anchor="middle" fill="#7D5C1F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.0">684</text>
     </g>
   </g>
-  <text x="440" y="274" text-anchor="middle" fill="#1F5A92" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.2" font-weight="700">8 路码本：CB0 语义(说啥) + CB1..7 声学(音色)</text>
+  <text x="440" y="274" text-anchor="middle" fill="#1F5A92" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.2" font-weight="700">8 路码本：CB0 语义(说啥) + CB1–7 声学(音色)</text>
 
   <!-- PANEL 2 (Left-Bottom): Thinker-Talker + 3D TMRoPE -> Unified 8-CB Head -> Causal Code2Wav -->
   <rect x="16" y="298" width="568" height="210" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
@@ -271,7 +271,7 @@
     <text x="191.5" y="408" fill="#FFFFFF">词3</text>
   </g>
   <text x="120" y="436" text-anchor="middle" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.0">理解音视频 · 专注文本推理</text>
-  <text x="120" y="456" text-anchor="middle" fill="#6F4B7E" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.0" font-weight="700">传隐状态 h<tspan dy="2" font-size="8.4">t</tspan><tspan dy="-2"> 给嘴巴</tspan></text>
+  <text x="120" y="456" text-anchor="middle" fill="#6F4B7E" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.0" font-weight="700">隐态 h<tspan dy="2" font-size="8.4">t</tspan><tspan dy="-2"> / 语义桥接</tspan></text>
 
   <!-- Hidden-state bridge Thinker -> Talker -->
   <path d="M212 402H236" fill="none" stroke="#6F4B7E" stroke-width="1.8" marker-end="url(#arr-plum)"/>
@@ -280,7 +280,7 @@
 
   <!-- Talker Card (Unified 8-Codebook Same-Frame Residual Head: CB0 + CB1 + CB2-7) -->
   <rect x="240" y="332" width="214" height="140" rx="7" fill="#F1F8F6" stroke="#237263" stroke-width="1.35"/>
-  <text x="249" y="351" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.6" font-weight="700">Talker (多码本并行头)</text>
+  <text x="249" y="351" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.6" font-weight="700">Talker (帧内残差头 MTP)</text>
   <text x="446" y="351" text-anchor="end" fill="#237263" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.0" font-weight="700">12.5 Hz</text>
 
   <!-- Unified 8-CB same-frame residual grid matching Panel 1 tokens (412/073/319 -> 809/518/2-7) -->
@@ -321,7 +321,7 @@
     <rect x="363" y="424" width="78" height="18" rx="3" fill="#A8761A"/>
     <text x="402" y="437" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.0">残差 2–7</text>
   </g>
-  <text x="347" y="462" text-anchor="middle" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.0" font-weight="600">同帧补全 8 码本（多码本并行头）</text>
+  <text x="347" y="462" text-anchor="middle" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.0" font-weight="600">帧内多码本残差头 (MTP) · 8 码本</text>
 
   <!-- Arrow Talker -> Causal Code2Wav -->
   <path d="M454 402H470" fill="none" stroke="#237263" stroke-width="1.8" marker-end="url(#arr-teal)"/>
@@ -336,7 +336,7 @@
   <path d="M484.0 404.8 L485.6 404.4 L487.2 406.1 L488.8 406.4 L490.3 410.7 L491.9 403.8 L493.5 401.2 L495.1 406.4 L496.7 406.0 L498.2 415.2 L499.8 404.4 L501.4 396.7 L503.0 406.4 L504.6 405.1 L506.2 417.5 L507.8 407.1 L509.3 394.3 L510.9 405.9 L512.5 404.5 L514.1 415.9 L515.7 409.9 L517.2 395.0 L518.8 405.2 L520.4 404.5 L522.0 413.5 L523.6 412.1 L525.2 395.5 L526.8 404.1 L528.3 404.5 L529.9 412.3 L531.5 415.3 L533.1 394.9 L534.7 402.3 L536.2 404.7 L537.8 410.7 L539.4 417.7 L541.0 396.4 L542.6 400.9 L544.2 405.2 L545.8 408.2 L547.3 416.2 L548.9 400.5 L550.5 401.4 L552.1 405.7 L553.7 406.4 L555.2 411.9 L556.8 404.2 L558.4 403.3 L560.0 405.9" fill="none" stroke="#237263" stroke-width="1.9" stroke-linejoin="round"/>
   <text x="522" y="456" text-anchor="middle" fill="#237263" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.8" font-weight="700">24 kHz · 60 ms</text>
 
-  <text x="30" y="494" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.2" font-weight="600">解耦优势：大脑专注推理不降智（零语音税），嘴巴按 80 ms 帧流式出声</text>
+  <text x="30" y="494" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.2" font-weight="600">解耦优势：隔离声学梯度、显著压低输出侧语音税，按 80 ms 帧流式出声</text>
 
   <!-- PANEL 3 (Right Full-Height): Latency Waterfall (Color-Matched Legends) + Dual-Channel Overlap -->
   <rect x="596" y="66" width="368" height="442" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>

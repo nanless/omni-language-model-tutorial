@@ -118,8 +118,25 @@ async function replay(toolId, lang) {
     const links = document.querySelectorAll("a[data-site-page]");
     require(links.length >= 2 && el("a.back-pill").dataset.sitePage === "index.html", "Missing navigation");
     for (const a of links) require(a.getAttribute("href") === root + a.dataset.sitePage, "Bad link " + a.href);
+    const overviewLink = el("#labOverviewLink");
+    require(overviewLink.dataset.sitePage === "index.html#course-labs", "Missing #course-labs overview link");
+    const switcher = el("#labToolSwitcher");
+    require(switcher.querySelectorAll("option").length === 14, "Expected 14 options in #labToolSwitcher");
     const body = document.body.innerText;
-    if (locale === "en") require(!/\p{Script=Han}/u.test(bodyTextForCjkCheck()), "CJK leak " + name);
+    if (locale === "en") {
+      require(!/\p{Script=Han}/u.test(document.title), "CJK leak in document.title " + name + ": " + document.title);
+      for (const node of document.querySelectorAll("[aria-label]")) {
+        const aria = node.getAttribute("aria-label") || "";
+        require(!/\p{Script=Han}/u.test(aria), "CJK leak in aria-label (" + (node.id || node.tagName) + ") " + name + ": " + aria);
+      }
+      for (const grp of switcher.querySelectorAll("optgroup")) {
+        require(!/\p{Script=Han}/u.test(grp.getAttribute("label") || ""), "CJK leak in switcher optgroup " + name);
+      }
+      for (const opt of switcher.querySelectorAll("option")) {
+        require(!/\p{Script=Han}/u.test(opt.textContent || ""), "CJK leak in switcher option " + name + ": " + opt.textContent);
+      }
+      require(!/\p{Script=Han}/u.test(bodyTextForCjkCheck()), "CJK leak " + name);
+    }
     require(!/\b(?:NaN|Infinity)\b/.test(body), "Nonfinite " + name);
     require(document.documentElement.scrollWidth <= innerWidth + 1, "Page overflow " + name);
     for (const player of document.querySelectorAll("audio")) {

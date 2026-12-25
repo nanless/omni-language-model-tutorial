@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F6A73'/%3E%3Cpath d='M7 18h3v5H7zm5-6h3v11h-3zm5-4h3v15h-3zm5 7h3v8h-3z' fill='%23FAF8F2'/%3E%3C/svg%3E">
-<title>Sim-04 · CTC 路径折叠与 RNN-T / TDT 二维格点动态规划实验室</title>
+<title>Sim-04 · CTC 路径折叠与 RNN-T / TDT 二维格点动态规划实验室 / CTC Path Collapse &amp; 2D RNN-T / TDT Lattice DP Lab</title>
+<link rel="stylesheet" href="lab_core.css">
 <style>
 /* ==========================================================================
    Sim-04 · Standalone Warm-Paper + Dark-Mode Theme
@@ -305,6 +306,16 @@ button.btn-ghost {
 }
 
 .tab-panel[hidden] { display: none; }
+section.tab-panel,
+html.lab-embed section.tab-panel {
+  background: transparent;
+  border: 0;
+  border-top: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+}
 
 /* Cards & Grid */
 .layout-split {
@@ -682,7 +693,7 @@ details.math-disclosure summary {
 </head>
 <body>
 <main class="sim-shell">
-  <nav id="topNav" class="top-nav" aria-label="课程导航">
+  <nav id="topNav" class="top-nav" aria-label="课程导航" data-aria-zh="课程导航" data-aria-en="Course navigation">
     <div class="top-nav-links">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
       <a href="../../../site/04_asr-translation-speaker.html" data-site-page="04_asr-translation-speaker.html" data-i18n="backCh04">返回第 4 章正文 →</a>
@@ -709,7 +720,7 @@ details.math-disclosure summary {
     </div>
   </header>
 
-  <div class="module-tabs" role="tablist" aria-label="模拟器模块切换">
+  <div class="module-tabs" role="tablist" aria-label="模拟器模块切换" data-aria-zh="模拟器模块切换" data-aria-en="Simulator module tabs">
     <button id="tab-ctc" type="button" class="module-tab" role="tab" aria-selected="true" aria-controls="panel-ctc" data-tab="ctc" data-i18n="tabCtc">模块 A · CTC 路径折叠与前向-后向对数 DP</button>
     <button id="tab-rnnt" type="button" class="module-tab" role="tab" aria-selected="false" aria-controls="panel-rnnt" data-tab="rnnt" data-i18n="tabRnnt">模块 B · RNN-T / TDT 二维 (t, u) 格点 DP</button>
   </div>
@@ -2759,12 +2770,19 @@ if (typeof window !== "undefined") {
     renderAll();
   }
 
-  function applyLanguage(nextLang) {
+  function applyLanguage(nextLang, syncUrl) {
     lang = nextLang === "en" ? "en" : "zh";
     document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
     document.title = lang === "en"
       ? "Sim-04 · CTC Path Collapse & 2D RNN-T / TDT Lattice DP Lab"
       : "Sim-04 · CTC 路径折叠与 RNN-T / TDT 二维格点动态规划实验室";
+    if (syncUrl || new URLSearchParams(window.location.search || "").has("lang")) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("lang", lang);
+        window.history.replaceState(window.history.state, "", url);
+      } catch (_e) {}
+    }
     document.querySelectorAll("[data-i18n]").forEach(el => {
       const key = el.dataset.i18n;
       if (I18N[lang][key]) el.textContent = I18N[lang][key];
@@ -2810,11 +2828,19 @@ if (typeof window !== "undefined") {
       langBtn.textContent = lang === "en" ? "简体中文" : "English";
       langBtn.lang = lang === "en" ? "zh-CN" : "en";
     }
-    // Sync nav links between site/ and site_en/
-    const root = lang === "en" ? "../../../site_en/" : "../../../site/";
-    document.querySelectorAll("a[data-site-page]").forEach(a => {
-      a.setAttribute("href", root + a.dataset.sitePage);
-    });
+    // Sync nav links between site/ and site_en/ + bilingual aria-labels
+    if (Core && typeof Core.syncSiteLinks === "function") {
+      Core.syncSiteLinks(lang);
+    } else {
+      const root = lang === "en" ? "../../../site_en/" : "../../../site/";
+      document.querySelectorAll("a[data-site-page]").forEach(a => {
+        a.setAttribute("href", root + a.dataset.sitePage);
+      });
+      document.querySelectorAll("[data-aria-en], [data-aria-zh]").forEach(el => {
+        const v = lang === "en" ? el.getAttribute("data-aria-en") : el.getAttribute("data-aria-zh");
+        if (v) el.setAttribute("aria-label", v);
+      });
+    }
     applyTheme(theme, false);
     scheduleEmbedHeight();
   }
@@ -2929,7 +2955,7 @@ if (typeof window !== "undefined") {
   });
 
   document.getElementById("langBtn").addEventListener("click", () => {
-    applyLanguage(lang === "en" ? "zh" : "en");
+    applyLanguage(lang === "en" ? "zh" : "en", true);
   });
 
   document.querySelectorAll("[data-reset-all]").forEach(btn => {

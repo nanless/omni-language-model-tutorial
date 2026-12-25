@@ -19,7 +19,7 @@ model according to content type:
      compiled A4 monograph PDFs (`dist/*.pdf`), companion documentation,
      evidence ledgers, and workspace skill guides (`docs/`, `reports/`,
      `.agents/skills/`), and repository notices (`README*.md`, `AGENTS*.md`,
-     `COVERAGE*.md`, `THIRD_PARTY.md`, `codes/chapters/ch00/THIRD_PARTY*.md`).
+     `codes/chapters/ch00/COVERAGE*.md`, `THIRD_PARTY.md`, `codes/chapters/ch00/THIRD_PARTY*.md`).
    - License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0
      International (CC BY-NC-SA 4.0). See `LICENSE-DOCS` for the full legal
      code and summary, or visit:
@@ -31,8 +31,18 @@ model according to content type:
    - `scripts/vendor/mathjax-3.2.2/` (MathJax 3.2.2 and Speech Rule Engine
      4.0.6): Apache License 2.0 — see `scripts/vendor/mathjax-3.2.2/LICENSE`
      and `scripts/vendor/mathjax-3.2.2/SRE-LICENSE`.
-   - `assets/audio/real_voice/`: see MANIFEST.json for the source and
-     attribution of each excerpt. See THIRD_PARTY.md for the inventory.
+   - `assets/audio/real_voice/`: see `assets/audio/real_voice/MANIFEST.json` for
+     the source and attribution of each excerpt (Public Domain Mark 1.0). See
+     `THIRD_PARTY.md` for the full inventory.
+   - `assets/audio/real_voice/downloaded/`: 18 real 16 kHz master audio clips
+     (10 Mandarin/English speech clips and 8 environmental, music, birdsong,
+     and industrial bearing clips); see
+     `assets/audio/real_voice/downloaded/speech_sources.json`,
+     `assets/audio/real_voice/downloaded/scene_sources.json`, and
+     `THIRD_PARTY.md` for exact provenance, SHA-256 digests, and original
+     terms, which include Public Domain Mark 1.0, CC0 1.0, CC BY 3.0, and
+     Case Western Reserve University (CWRU) Bearing Data Center public
+     academic research dataset terms.
    - Ignored local upstream source checkouts under
      `codes/chapters/ch00/upstream/_downloads/` are never redistributed by this
      repository and remain governed solely by each upstream project's license

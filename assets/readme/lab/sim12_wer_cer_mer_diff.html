@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F6A73'/%3E%3Cpath d='M7 18h3v5H7zm5-6h3v11h-3zm5-4h3v15h-3zm5 7h3v8h-3z' fill='%23FAF8F2'/%3E%3C/svg%3E">
-<title>Sim-12 · 中英混说 WER / CER / MER 归一化陷阱真编辑距离 Diff</title>
+<title>Sim-12 · 中英混说 WER / CER / MER 归一化陷阱真编辑距离 Diff / Code-Switching WER / CER / MER Normalization Traps &amp; Levenshtein Diff</title>
 <link rel="stylesheet" href="./lab_core.css">
 <script>
 (function () {
@@ -847,7 +847,7 @@
 </head>
 <body>
 <main>
-  <nav id="topNav" class="top-nav" aria-label="课程导航">
+  <nav id="topNav" class="top-nav" aria-label="课程导航" data-aria-zh="课程导航" data-aria-en="Course navigation">
     <div class="top-nav-group">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
       <a href="../../../site/15_evaluation-benchmarks-selection.html" data-site-page="15_evaluation-benchmarks-selection.html" data-i18n="backCh15">返回第 15 章 · 评测红线与选型 →</a>
@@ -867,7 +867,7 @@
     <p class="hero-sub" data-i18n="subtitle">拨动下方 6 枚文本归一化开关，或直接编辑参考文本与模型转写，用真实 Levenshtein 动态规划对齐引擎实时拆解 WER、CER 与中英混合 MER 的误差来源，一眼看穿榜单“格式刷分”与“单边归一化”陷阱。</p>
   </header>
 
-  <div class="guide-card embed-hide" aria-label="30 秒速览指引">
+  <div class="guide-card embed-hide" aria-label="30 秒速览指引" data-aria-zh="30 秒速览指引" data-aria-en="30-second walkthrough guide">
     <p class="guide-title" data-i18n="guideTitle">30 秒上手：分清“真听错”与“格式口径差”</p>
     <div class="guide-grid">
       <div class="guide-step">
@@ -892,7 +892,7 @@
       <button id="resetBtn" type="button" class="btn-subtle" data-i18n="resetBtn">一键复位</button>
     </div>
 
-    <div class="preset-bar" role="group" aria-label="典型失真预设">
+    <div class="preset-bar" role="group" aria-label="典型失真预设" data-aria-zh="典型失真预设" data-aria-en="Classic distortion presets">
       <span class="preset-bar-label" data-i18n="presetLabel">失真预设：</span>
       <button type="button" data-preset="codeSwitch" aria-pressed="true" data-i18n="p1">1. 中英混说经典陷阱</button>
       <button type="button" data-preset="numCurrency" aria-pressed="false" data-i18n="p2">2. 数字与货币格式陷阱</button>
@@ -1052,7 +1052,7 @@
           <span class="svg-legend-item"><span class="swatch" style="background:var(--teal)"></span><span data-i18n="legAfter">当前归一化后</span></span>
         </div>
       </div>
-      <svg id="compareSvg" viewBox="0 0 860 176" role="img" aria-label="归一化前后 WER CER MER 线性比例对比柱状图"></svg>
+      <svg id="compareSvg" viewBox="0 0 860 176" role="img" aria-label="归一化前后 WER CER MER 线性比例对比柱状图" data-aria-zh="归一化前后 WER CER MER 线性比例对比柱状图" data-aria-en="Linear-scale bar chart comparing WER, CER, and MER before and after normalization"></svg>
     </div>
 
     <div id="diagBox" class="diag-box" aria-live="polite"></div>
@@ -1062,7 +1062,7 @@
   <section class="card" aria-labelledby="sec-diff-h">
     <div class="card-head">
       <h2 id="sec-diff-h" data-i18n="secDiffH">04 / 真实 Levenshtein 动态规划逐词对齐视图</h2>
-      <div class="diff-tabs" role="group" aria-label="对齐粒度切换">
+      <div class="diff-tabs" role="group" aria-label="对齐粒度切换" data-aria-zh="对齐粒度切换" data-aria-en="Alignment granularity switcher">
         <button type="button" data-grain="mer" aria-pressed="true" data-i18n="tabMer">MER 混合粒度</button>
         <button type="button" data-grain="wer" aria-pressed="false" data-i18n="tabWer">WER 空格词</button>
         <button type="button" data-grain="cer" aria-pressed="false" data-i18n="tabCer">CER 逐字符</button>
@@ -1726,6 +1726,7 @@ const Sim12Kernel = (function () {
 
   const I18N = {
     zh: {
+      pageTitle: "Sim-12 · 中英混说 WER / CER / MER 归一化陷阱真编辑距离 Diff",
       backHome: "← 中文课程站",
       backCh15: "返回第 15 章 · 评测红线与选型 →",
       themeLight: "浅色模式",
@@ -1804,6 +1805,7 @@ const Sim12Kernel = (function () {
       dpNoteClip: "当前序列较长（{m} × {n}），此处仅预览左上角 {cm} × {cn} 子表以保持版面清晰；上方指标与逐词 Diff 仍为全量精确计算。"
     },
     en: {
+      pageTitle: "Sim-12 · Code-Switching WER / CER / MER Normalization Traps & Levenshtein Diff",
       backHome: "← English Site",
       backCh15: "Back to Ch 15 · Evaluation Red Lines →",
       themeLight: "Light Mode",
@@ -1927,16 +1929,25 @@ const Sim12Kernel = (function () {
   function applyLang() {
     const isEn = state.lang === "en";
     document.documentElement.lang = isEn ? "en" : "zh-CN";
+    document.title = t("pageTitle");
     document.querySelectorAll("[data-i18n]").forEach(function (el) {
       const k = el.getAttribute("data-i18n");
       if (k && Object.prototype.hasOwnProperty.call(I18N[state.lang], k)) {
         el.textContent = I18N[state.lang][k];
       }
     });
-    const siteRoot = isEn ? "../../../site_en/" : "../../../site/";
-    document.querySelectorAll("a[data-site-page]").forEach(function (a) {
-      a.setAttribute("href", siteRoot + a.getAttribute("data-site-page"));
-    });
+    if (window.LabCore && typeof window.LabCore.syncSiteLinks === "function") {
+      window.LabCore.syncSiteLinks(state.lang);
+    } else {
+      const siteRoot = isEn ? "../../../site_en/" : "../../../site/";
+      document.querySelectorAll("a[data-site-page]").forEach(function (a) {
+        a.setAttribute("href", siteRoot + a.getAttribute("data-site-page"));
+      });
+      document.querySelectorAll("[data-aria-en], [data-aria-zh]").forEach(function (el) {
+        const v = isEn ? el.getAttribute("data-aria-en") : el.getAttribute("data-aria-zh");
+        if (v) el.setAttribute("aria-label", v);
+      });
+    }
     const lb = $("langBtn");
     if (lb) {
       lb.textContent = t("langBtn");

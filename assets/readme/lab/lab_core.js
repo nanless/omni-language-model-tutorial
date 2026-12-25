@@ -13,6 +13,24 @@
   var themeListeners = [];
   var heightTimer = null;
   var activeLabId = "";
+  var langObserverStarted = false;
+
+  var LAB_TOOLS = [
+    { id: "lab01", group: "lab", file: "lab01_mel_rvq_codec.html", zh: "Lab 1 · Mel 谱与 RVQ/FSQ", en: "Lab 1 · Mel & RVQ/FSQ Codec" },
+    { id: "lab02", group: "lab", file: "lab02_delay_pattern_tmrope.html", zh: "Lab 2 · 多流延迟与 3D TMRoPE", en: "Lab 2 · Delay Pattern & 3D TMRoPE" },
+    { id: "lab03", group: "lab", file: "lab03_flow_matching_ode.html", zh: "Lab 3 · OT-CFM 流匹配与蒸馏", en: "Lab 3 · OT-CFM Flow & Distillation" },
+    { id: "lab04", group: "lab", file: "lab04_duplex_latency_bargein.html", zh: "Lab 4 · 全双工打断与 V2V 延迟", en: "Lab 4 · Full-Duplex Barge-In & V2V" },
+    { id: "lab05", group: "lab", file: "lab05_grpo_diffro_alignment.html", zh: "Lab 5 · GRPO/GSPO 与 DiffRO 对齐", en: "Lab 5 · GRPO/GSPO & DiffRO Alignment" },
+    { id: "lab06", group: "lab", file: "lab06_quantization_vram_spatial.html", zh: "Lab 6 · 异构量化显存与 FOA 空间", en: "Lab 6 · Quantization, VRAM & FOA" },
+    { id: "sim01", group: "sim", file: "sim01_math_sampling_stft_rope.html", zh: "Sim-01 · 采样混叠、STFT 与 RoPE", en: "Sim-01 · Aliasing FFT, STFT & RoPE" },
+    { id: "sim02", group: "sim", file: "sim02_frontend_mel_rf.html", zh: "Sim-02 · HTK/Slaney 梅尔与感受野", en: "Sim-02 · HTK/Slaney Mel & Conv RF" },
+    { id: "sim04", group: "sim", file: "sim04_ctc_rnnt_lattice.html", zh: "Sim-04 · CTC 与 RNN-T/TDT 格点", en: "Sim-04 · CTC & RNN-T/TDT Lattice" },
+    { id: "sim09", group: "sim", file: "sim09_data_mix_replay.html", zh: "Sim-09 · 多域混合、回放与 DPO", en: "Sim-09 · Domain Mix, Replay & DPO" },
+    { id: "sim12", group: "sim", file: "sim12_wer_cer_mer_diff.html", zh: "Sim-12 · WER/CER/MER 归一化 Diff", en: "Sim-12 · WER/CER/MER Norm Diff" },
+    { id: "sim13", group: "sim", file: "sim13_watermark_privacy.html", zh: "Sim-13 · 水印 BER、McAdams 与合规", en: "Sim-13 · Watermark, McAdams & Law" },
+    { id: "sim14", group: "sim", file: "sim14_masked_diffusion_lm.html", zh: "Sim-14 · 掩码扩散解蔽与 σ-VAE", en: "Sim-14 · Masked Diffusion & σ-VAE" },
+    { id: "sim16", group: "sim", file: "sim16_av_lipsync_estop.html", zh: "Sim-16 · 音画同步与语音急停", en: "Sim-16 · AV Lip-Sync & Voice E-Stop" }
+  ];
 
   /* ---------------- 1. Safe Escaping & Formatting ---------------- */
 
@@ -261,17 +279,256 @@
     return { embed: embed, theme: getTheme() };
   }
 
-  /* ---------------- 4. Shared UI Helpers ---------------- */
+  /* ---------------- 4. Shared UI Helpers & 14-Tool Switcher ---------------- */
+
+  function currentEffectiveLang(explicitLang) {
+    if (explicitLang === "en" || explicitLang === "zh") return explicitLang;
+    if (typeof document !== "undefined" && document.documentElement) {
+      var docLang = document.documentElement.lang || (document.documentElement.getAttribute ? document.documentElement.getAttribute("lang") : "") || "";
+      if (String(docLang).toLowerCase().indexOf("en") === 0) return "en";
+      if (String(docLang).toLowerCase().indexOf("zh") === 0) return "zh";
+    }
+    return detectLang("zh");
+  }
+
+  function currentToolFile() {
+    var pathname = (root.location && root.location.pathname) ? String(root.location.pathname) : "";
+    var base = pathname.split("/").pop() || "";
+    for (var i = 0; i < LAB_TOOLS.length; i++) {
+      if (LAB_TOOLS[i].file === base) return base;
+    }
+    return "";
+  }
+
+  function buildToolUrl(targetFile, lang, theme) {
+    var qs = new URLSearchParams();
+    var effLang = currentEffectiveLang(lang);
+    var curParams = getSearchParams();
+    if (effLang === "en") {
+      qs.set("lang", "en");
+    } else if (curParams.get("lang") === "zh") {
+      qs.set("lang", "zh");
+    }
+    var effTheme = (theme === "dark" || theme === "light") ? theme : getTheme();
+    if (effTheme === "dark") {
+      qs.set("theme", "dark");
+    } else if (curParams.get("theme") === "light") {
+      qs.set("theme", "light");
+    }
+    var query = qs.toString();
+    return query ? targetFile + "?" + query : targetFile;
+  }
+
+  function syncAriaLabels(lang, dictOrMap) {
+    if (typeof document === "undefined" || typeof document.querySelectorAll !== "function") return;
+    var effLang = currentEffectiveLang(lang);
+    var isEn = effLang === "en";
+
+    // 1. Declarative data-aria-zh / data-aria-en attributes
+    var pairNodes = document.querySelectorAll("[data-aria-en], [data-aria-zh]");
+    for (var i = 0; i < pairNodes.length; i++) {
+      var node = pairNodes[i];
+      var val = isEn
+        ? (node.getAttribute ? node.getAttribute("data-aria-en") : (node.dataset && node.dataset.ariaEn))
+        : (node.getAttribute ? node.getAttribute("data-aria-zh") : (node.dataset && node.dataset.ariaZh));
+      if (val) node.setAttribute("aria-label", val);
+    }
+
+    // 2. Keyed data-i18n-aria="dictKey" when dict is provided
+    if (dictOrMap && typeof dictOrMap === "object" && !Array.isArray(dictOrMap)) {
+      var keyNodes = document.querySelectorAll("[data-i18n-aria]");
+      for (var j = 0; j < keyNodes.length; j++) {
+        var kn = keyNodes[j];
+        var key = kn.getAttribute ? kn.getAttribute("data-i18n-aria") : (kn.dataset && kn.dataset.i18nAria);
+        if (key && Object.prototype.hasOwnProperty.call(dictOrMap, key) && dictOrMap[key]) {
+          kn.setAttribute("aria-label", String(dictOrMap[key]));
+        }
+      }
+      // Also support explicit { elementId: label } map
+      var mapKeys = Object.keys(dictOrMap);
+      for (var k = 0; k < mapKeys.length; k++) {
+        var idKey = mapKeys[k];
+        var target = document.getElementById ? document.getElementById(idKey) : null;
+        if (target && typeof dictOrMap[idKey] === "string" && dictOrMap[idKey]) {
+          target.setAttribute("aria-label", dictOrMap[idKey]);
+        }
+      }
+    } else if (Array.isArray(dictOrMap)) {
+      // 3. Explicit [["id", label], ...] pairs
+      for (var m = 0; m < dictOrMap.length; m++) {
+        var pair = dictOrMap[m];
+        if (!Array.isArray(pair) || pair.length < 2) continue;
+        var el = document.getElementById ? document.getElementById(pair[0]) : null;
+        if (el && pair[1]) el.setAttribute("aria-label", String(pair[1]));
+      }
+    }
+  }
+
+  function syncSwitcherLang(lang) {
+    if (typeof document === "undefined" || typeof document.getElementById !== "function") return;
+    var effLang = currentEffectiveLang(lang);
+    var isEn = effLang === "en";
+    var overview = document.getElementById("labOverviewLink");
+    if (overview) {
+      overview.textContent = isEn ? "All 14 Labs" : "实验室总览";
+      overview.setAttribute("href", (isEn ? "../../../site_en/" : "../../../site/") + "index.html#course-labs");
+      overview.setAttribute("aria-label", isEn ? "Back to all 14 interactive labs overview" : "返回 14 套交互实验室总览");
+    }
+    var sel = document.getElementById("labToolSwitcher");
+    if (sel) {
+      sel.setAttribute("aria-label", isEn ? "Switch across all 14 interactive labs and micro-simulators" : "切换 14 套交互实验室与微模拟器");
+      var grpLab = document.getElementById("labSwitcherOptLab");
+      if (grpLab) grpLab.setAttribute("label", isEn ? "Core Labs (Lab 1–6)" : "Lab 1–6 核心实验室");
+      var grpSim = document.getElementById("labSwitcherOptSim");
+      if (grpSim) grpSim.setAttribute("label", isEn ? "Micro-Simulators (Sim-01–16)" : "Sim-01–16 专题微模拟器");
+      if (typeof document.querySelectorAll === "function") {
+        var opts = document.querySelectorAll("#labToolSwitcher option[data-tool-id]");
+        for (var i = 0; i < opts.length; i++) {
+          var opt = opts[i];
+          var tid = opt.getAttribute ? opt.getAttribute("data-tool-id") : (opt.dataset && opt.dataset.toolId);
+          for (var j = 0; j < LAB_TOOLS.length; j++) {
+            if (LAB_TOOLS[j].id === tid) {
+              opt.textContent = isEn ? LAB_TOOLS[j].en : LAB_TOOLS[j].zh;
+              break;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  function startLangObserver() {
+    if (langObserverStarted) return;
+    if (typeof document === "undefined" || !document.documentElement) return;
+    if (typeof root.MutationObserver !== "function") return;
+    langObserverStarted = true;
+    try {
+      var obs = new root.MutationObserver(function (mutations) {
+        for (var i = 0; i < mutations.length; i++) {
+          if (mutations[i].attributeName === "lang") {
+            var eff = currentEffectiveLang();
+            syncSwitcherLang(eff);
+            syncAriaLabels(eff);
+            break;
+          }
+        }
+      });
+      obs.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    } catch (_e) {}
+  }
+
+  function mountLabSwitcher(lang) {
+    if (isEmbed()) return null;
+    if (typeof document === "undefined" || typeof document.querySelector !== "function" || typeof document.createElement !== "function") {
+      return null;
+    }
+    var nav = document.querySelector(".top-nav");
+    if (!nav) return null;
+
+    var existing = document.getElementById ? document.getElementById("labSwitcherGroup") : null;
+    if (existing) {
+      syncSwitcherLang(lang);
+      syncAriaLabels(lang);
+      startLangObserver();
+      return existing;
+    }
+
+    var effLang = currentEffectiveLang(lang);
+    var isEn = effLang === "en";
+    var curFile = currentToolFile();
+
+    var wrap = document.createElement("div");
+    wrap.id = "labSwitcherGroup";
+    wrap.className = "top-nav-group lab-switcher-group hide-in-embed";
+
+    var overview = document.createElement("a");
+    overview.id = "labOverviewLink";
+    overview.className = "lab-overview-link";
+    overview.setAttribute("data-site-page", "index.html#course-labs");
+    overview.setAttribute("href", (isEn ? "../../../site_en/" : "../../../site/") + "index.html#course-labs");
+    overview.setAttribute("aria-label", isEn ? "Back to all 14 interactive labs overview" : "返回 14 套交互实验室总览");
+    overview.textContent = isEn ? "All 14 Labs" : "实验室总览";
+    wrap.appendChild(overview);
+
+    var sel = document.createElement("select");
+    sel.id = "labToolSwitcher";
+    sel.className = "lab-switcher-select";
+    sel.setAttribute("aria-label", isEn ? "Switch across all 14 interactive labs and micro-simulators" : "切换 14 套交互实验室与微模拟器");
+
+    var grpLab = document.createElement("optgroup");
+    grpLab.id = "labSwitcherOptLab";
+    grpLab.setAttribute("label", isEn ? "Core Labs (Lab 1–6)" : "Lab 1–6 核心实验室");
+
+    var grpSim = document.createElement("optgroup");
+    grpSim.id = "labSwitcherOptSim";
+    grpSim.setAttribute("label", isEn ? "Micro-Simulators (Sim-01–16)" : "Sim-01–16 专题微模拟器");
+
+    for (var i = 0; i < LAB_TOOLS.length; i++) {
+      var item = LAB_TOOLS[i];
+      var opt = document.createElement("option");
+      opt.value = item.file;
+      opt.setAttribute("value", item.file);
+      opt.setAttribute("data-tool-id", item.id);
+      opt.textContent = isEn ? item.en : item.zh;
+      if (item.file === curFile) {
+        opt.selected = true;
+        opt.setAttribute("selected", "selected");
+      }
+      if (item.group === "lab") grpLab.appendChild(opt);
+      else grpSim.appendChild(opt);
+    }
+    sel.appendChild(grpLab);
+    sel.appendChild(grpSim);
+    if (curFile) sel.value = curFile;
+
+    sel.addEventListener("change", function () {
+      var targetFile = sel.value;
+      if (!targetFile || targetFile === currentToolFile()) return;
+      var dest = buildToolUrl(targetFile);
+      if (root.location) root.location.href = dest;
+    });
+
+    wrap.appendChild(sel);
+
+    // Insert before the rightmost control group if there are >= 2 children, else append
+    var children = nav.children || [];
+    if (children.length >= 2 && typeof nav.insertBefore === "function") {
+      nav.insertBefore(wrap, children[children.length - 1]);
+    } else if (typeof nav.appendChild === "function") {
+      nav.appendChild(wrap);
+    }
+
+    startLangObserver();
+    syncAriaLabels(effLang);
+    return wrap;
+  }
 
   function syncSiteLinks(lang) {
     if (typeof document === "undefined") return;
-    var isEn = lang === "en";
+    var effLang = currentEffectiveLang(lang);
+    var isEn = effLang === "en";
     var base = isEn ? "../../../site_en/" : "../../../site/";
     var links = document.querySelectorAll("a[data-site-page]");
     for (var i = 0; i < links.length; i++) {
       var a = links[i];
       var page = a.dataset ? a.dataset.sitePage : a.getAttribute("data-site-page");
       if (page) a.setAttribute("href", base + page);
+    }
+    syncSwitcherLang(effLang);
+    syncAriaLabels(effLang);
+  }
+
+  if (typeof document !== "undefined") {
+    var autoMount = function () {
+      var initLang = detectLang("zh");
+      mountLabSwitcher(initLang);
+      syncSwitcherLang(initLang);
+      syncAriaLabels(initLang);
+    };
+    if (document.readyState === "loading" && typeof document.addEventListener === "function") {
+      document.addEventListener("DOMContentLoaded", autoMount);
+    } else {
+      autoMount();
     }
   }
 
@@ -331,6 +588,7 @@
   }
 
   root.LabCore = {
+    LAB_TOOLS: LAB_TOOLS,
     escHtml: escHtml,
     fmtRich: fmtRich,
     clamp: clamp,
@@ -345,6 +603,10 @@
     initThemeAndEmbed: initThemeAndEmbed,
     postHeight: postHeight,
     schedulePostHeight: schedulePostHeight,
+    buildToolUrl: buildToolUrl,
+    mountLabSwitcher: mountLabSwitcher,
+    syncSwitcherLang: syncSwitcherLang,
+    syncAriaLabels: syncAriaLabels,
     syncSiteLinks: syncSiteLinks,
     renderTierBadge: renderTierBadge,
     bindResetButton: bindResetButton,

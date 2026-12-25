@@ -11,7 +11,7 @@ description: >-
 
 # Omni Audio & Browser Lab Authoring Runbook
 
-Ground truth: **18** bundled real-audio master clips (`assets/audio/real_voice/downloaded/`, `2.22 MiB`) + **9** standalone LibriVox real human voice clips (`assets/audio/real_voice/`, `0.66 MiB`) + **18** deterministic pure-NumPy audio suites (**112** shared-gain comparison WAVs across **36** groups) = **139** total bundled WAV clips + **16** planned CC0/CC-BY-4.0 real-anchor specs; local HTTP `206` preview server (`scripts/serve_site.py`) & compact waveform peak bundle (`audio_peaks.json` built by `scripts/build_audio_peaks.py`); semantic chapter router (`omni_lab.py` backed by `book_manifest:code_pkg`); **14** offline bilingual interactive browser tools (**6** full labs `assets/readme/lab/lab01..lab06_*.html`: 1 WebAudio `AudioContext` + 4 PCM16 WAV-Blob + 1 pure Canvas; verified via Node 22+ & Chrome CDP + **8** chapter micro-simulators `assets/readme/lab/sim01..sim16_*.html`).
+Ground truth: **18** bundled real-audio master clips (`assets/audio/real_voice/downloaded/`, `2.22 MiB`) + **9** standalone LibriVox real human voice clips (`assets/audio/real_voice/`, `0.66 MiB`) + **18** deterministic pure-NumPy audio suites (**112** shared-gain comparison WAVs across **36** groups) = **139** total bundled WAV clips + **16** planned CC0/CC-BY-4.0 real-anchor specs; local HTTP `206` preview server (`scripts/serve_site.py`) & compact waveform peak bundle (`assets/audio/audio_peaks.json`, **77.1 KiB**, built by `scripts/build_audio_peaks.py` and copied to `site/assets/audio_peaks.json` & `site_en/assets/audio_peaks.json`); semantic chapter router (`omni_lab.py` backed by `book_manifest:code_pkg`); **14** offline bilingual interactive browser tools (**6** full labs `assets/readme/lab/lab01..lab06_*.html`: 1 WebAudio `AudioContext` + 4 PCM16 WAV-Blob + 1 pure Canvas + **8** chapter micro-simulators `assets/readme/lab/sim01..sim16_*.html`; all **14** tools verified by `assets/readme/lab/export-labs.mjs` and `assets/readme/lab/check-labs-browser.mjs`).
 
 ## 1. Pure-NumPy Synthetic Audio Suites (18 Generators, 112 WAVs)
 
@@ -29,9 +29,9 @@ Mandatory contracts when authoring audio:
   - `--check`: read-only check of `INPUTS` digests, `MANIFEST.json` metadata, and exact WAV bytes (must never create or modify files).
   - `--guide --lang {zh,en}`: print structured bilingual listening walkthrough (`--lang en` MUST emit 0 CJK across all 18 generators).
   - `--custom-*` (6 suites: `ch00`, `ch03`, `ch05`, `ch12`, `ch13`, `ch15`): export shared-gain baseline/tweaked A/B 16 kHz PCM16 WAVs, `MANIFEST.json` (`sha256` & `bytes`, zero fabricated `mos` keys), and offline zero-CDN `index.html` (no `autoplay`, `.vol-warn` present) to `--custom-out` (e.g., `/tmp/omni_custom_audio/<ch>`). Refuse out-of-range values and canonical `audio/` destinations with exit code `2`.
-- **Local HTTP `206 Partial Content` preview & waveform seeking (`scripts/serve_site.py` + `audio_peaks.json`)**:
+- **Local HTTP `206 Partial Content` preview & waveform seeking (`scripts/serve_site.py` + `assets/audio/audio_peaks.json`)**:
   - Always serve local audio/site previews through `scripts/serve_site.py` (serves from repo root with strict path allowlist so `../codes/` and `../figures/` resolve cleanly, enforces RFC 9110 `Range` `206 Partial Content` seeking, returns `416` on out-of-bounds ranges, and blocks path traversal with `403`).
-  - Regenerate the compact 160-point envelope index (`audio_peaks.json`, `< 180 KiB` across all 139 bundled WAVs) via `scripts/build_audio_peaks.py` whenever any WAV changes; interactive Canvas waveforms use `audio_peaks.json` for click-to-seek playback and MUST remain strictly Web-only (never embedded into PDF builds).
+  - Regenerate the compact 160-point envelope index (`assets/audio/audio_peaks.json`, currently **77.1 KiB** / `< 180 KiB` ceiling across all 139 bundled WAVs, published to `site/assets/audio_peaks.json` & `site_en/assets/audio_peaks.json` during site builds) via `scripts/build_audio_peaks.py` whenever any WAV changes; interactive Canvas waveforms use this bundle for click-to-seek playback and MUST remain strictly Web-only (never embedded into PDF builds).
 - **Chapter routing (`omni_lab.py` & `book_manifest:code_pkg`)**:
   - Preserve underlying legacy directory paths (`codes/chapters/ch*/audio/` and `examples/generate_ch*_audio.py`) for backward compatibility; resolve modern 26-chapter IDs through `scripts/book_manifest.json` (`code_pkg`) and the unified CLI wrapper `omni_lab.py` (under `scripts/`).
 - **Overview table sync**: whenever clip counts, filenames, or suites change, update the 18-row listening map in BOTH `chapters/00_overview.md` and `chapters_en/00_overview.md` (`§7`).
@@ -83,10 +83,10 @@ done
 .venv/bin/python scripts/audit_audio_inventory.py
 .venv/bin/python scripts/replay_duplex.py --check reports/replay_duplex.json
 
-# 3. Verify all 6 labs in Node 22+ static/VM harness (0 CDN, 0 autoplay, oracles, 0 EN CJK)
+# 3. Verify all 14 offline interactive tools (6 labs + 8 micro-simulators) in Node 22+ static/VM harness (0 CDN, 0 autoplay, oracles, 0 EN CJK)
 node assets/readme/lab/export-labs.mjs --check --verbose
 
-# 4. Run headless Chrome CDP checks (labs + full-site HTTP 206 / SVG / interactive verification)
+# 4. Run headless Chrome CDP checks across all 14 interactive tools (6 labs + 8 sims) + full-site HTTP 206 / SVG / interactive verification
 node assets/readme/lab/check-labs-browser.mjs
 # With scripts/serve_site.py running on 127.0.0.1:8877:
 # node scripts/verify_site_browser.mjs --url http://127.0.0.1:8877/site/index.html

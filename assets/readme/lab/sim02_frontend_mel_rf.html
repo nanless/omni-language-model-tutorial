@@ -141,7 +141,7 @@
 </head>
 <body>
 <main>
-  <nav id="topNav" class="top-nav" aria-label="课程导航">
+  <nav id="topNav" class="top-nav" aria-label="课程导航" data-aria-zh="课程导航" data-aria-en="Course navigation">
     <div class="top-nav-group">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
       <a href="../../../site/02_acoustic-frontends-ssl.html" data-site-page="02_acoustic-frontends-ssl.html" data-i18n="backCh2">返回第 2 章正文 →</a>
@@ -162,7 +162,7 @@
     <p class="sub" data-i18n="intro">精确复刻第 2 章两套底层前端计算核：(1) HTK 单位峰 vs Slaney 单位面积梅尔三角滤波器组及其白噪声高频倾斜效应；(2) 多层 Conv1D（含因果 / 居中 / 有效填充与空洞扩张）的累计步长、精确感受野、波形样本换算与右侧算法前瞻延迟。</p>
   </header>
 
-  <div class="guide-card hide-in-embed" aria-label="3 步引导探索" id="guideCard">
+  <div class="guide-card hide-in-embed" aria-label="3 步引导探索" data-aria-zh="3 步引导探索" data-aria-en="3-step guided exploration" id="guideCard">
     <p class="guide-title" data-i18n="guideTitle">3 步引导探索（2 分钟看懂前端梅尔归一化与流式前瞻）</p>
     <div class="guide-grid">
       <div class="guide-step">
@@ -181,7 +181,7 @@
   </div>
 
   <!-- Module Switcher -->
-  <div class="module-bar" role="tablist" aria-label="实验模块切换" id="moduleBar">
+  <div class="module-bar" role="tablist" aria-label="实验模块切换" data-aria-zh="实验模块切换" data-aria-en="Module tabs" id="moduleBar">
     <div class="tab-group">
       <button type="button" role="tab" id="tab-mel" class="tab-btn" aria-selected="true" aria-controls="panel-mel" data-i18n="tabMel">模块 A · HTK vs Slaney 梅尔滤波器组</button>
       <button type="button" role="tab" id="tab-rf" class="tab-btn" aria-selected="false" aria-controls="panel-rf" data-i18n="tabRf">模块 B · 因果扩张卷积感受野与步长</button>
@@ -194,7 +194,7 @@
     <div class="grid-two">
       <section aria-labelledby="mel-ctrl-h">
         <h2 id="mel-ctrl-h" data-i18n="melCtrlH">01 / 配置 STFT 与梅尔滤波器组参数</h2>
-        <div class="preset-bar" role="group" aria-label="梅尔预设">
+        <div class="preset-bar" role="group" aria-label="梅尔预设" data-aria-zh="梅尔预设" data-aria-en="Mel filterbank presets">
           <button type="button" class="preset-btn" data-mel-preset="whisper80" aria-pressed="true" data-i18n="mpWhisper80">标准 80-Mel (16 kHz / 512)</button>
           <button type="button" class="preset-btn" data-mel-preset="qwen128" aria-pressed="false" data-i18n="mpQwen128">Whisper-v3 / AuT 128-Mel (400)</button>
           <button type="button" class="preset-btn" data-mel-preset="classic40" aria-pressed="false" data-i18n="mpClassic40">经典 40-Mel (16 kHz / 400)</button>
@@ -332,7 +332,7 @@
     <div class="grid-two">
       <section aria-labelledby="rf-ctrl-h">
         <h2 id="rf-ctrl-h" data-i18n="rfCtrlH">01 / 选择语音编码器预设或自定义 Conv1D 扩张栈</h2>
-        <div class="preset-bar" role="group" aria-label="编码器感受野预设">
+        <div class="preset-bar" role="group" aria-label="编码器感受野预设" data-aria-zh="编码器感受野预设" data-aria-en="Encoder receptive-field presets">
           <button type="button" class="preset-btn" data-rf-preset="qwen3_omni_aut" aria-pressed="true">Qwen3-Omni AuT (3×2, 8×)</button>
           <button type="button" class="preset-btn" data-rf-preset="voxtral_realtime" aria-pressed="false">Voxtral Realtime (Causal 2L)</button>
           <button type="button" class="preset-btn" data-rf-preset="wav2vec2" aria-pressed="false">wav2vec 2.0 (7L Raw PCM)</button>
@@ -378,7 +378,7 @@
           <button type="button" id="doubleDilBtn" class="btn-subtle" data-i18n="btnDoubleDil">应用指数扩张 d=1,2,4,…</button>
         </div>
 
-        <div id="layerEditor" class="layer-editor" aria-label="逐层卷积参数编辑器"></div>
+        <div id="layerEditor" class="layer-editor" aria-label="逐层卷积参数编辑器" data-aria-zh="逐层卷积参数编辑器" data-aria-en="Per-layer convolution parameter editor"></div>
 
         <label class="toggle">
           <input id="lookaheadCeToggle" type="checkbox">
@@ -446,7 +446,7 @@
       </div>
 
       <h3 style="margin-top:0.85rem" data-i18n="rfTableH">逐层步长、累计感受野与左/右填充明细表</h3>
-      <table id="rfTable" class="lab-table" aria-label="逐层感受野明细表">
+      <table id="rfTable" class="lab-table" aria-label="逐层感受野明细表" data-aria-zh="逐层感受野明细表" data-aria-en="Per-layer receptive field breakdown table">
         <thead>
           <tr>
             <th data-i18n="thLayer">层号 l</th>
@@ -793,6 +793,10 @@ const Sim02 = (function () {
     syncSiteLinks: lang => {
       const base = lang === "en" ? "../../../site_en/" : "../../../site/";
       document.querySelectorAll("a[data-site-page]").forEach(a => a.setAttribute("href", base + a.dataset.sitePage));
+      document.querySelectorAll("[data-aria-en], [data-aria-zh]").forEach(el => {
+        const v = lang === "en" ? el.getAttribute("data-aria-en") : el.getAttribute("data-aria-zh");
+        if (v) el.setAttribute("aria-label", v);
+      });
     }
   };
 

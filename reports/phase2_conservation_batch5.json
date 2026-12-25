@@ -1,7 +1,7 @@
 {
   "schema_version": "phase2_conservation_v1",
-  "baseline_git_head": "4fc1341ee382a91019b3d124f159ec053ee0a048",
-  "baseline_commit_date": "2026-12-25",
+  "baseline_git_head": "62f623eaac5c4281b6ff84a36abfea60a9bee9c0",
+  "baseline_commit_date": "2026-12-26",
   "summary_counts": {
     "chapters_zh": 26,
     "chapters_en": 26,
@@ -86,15 +86,15 @@
       },
       {
         "file": "00_overview.md",
-        "bytes": 41608,
-        "lines": 266,
-        "sha256": "19b4e10eebde349d22de9f00c512a953b7e23e3c88c642760dae541ceb6d10a0"
+        "bytes": 43437,
+        "lines": 267,
+        "sha256": "5c13a3dec5b5a4e6e52632ce2f5a014863c406d243a73e0e2178cfe1c526ccdc"
       },
       {
         "file": "00a_quickstart.md",
-        "bytes": 33127,
+        "bytes": 33459,
         "lines": 387,
-        "sha256": "56c17731b18ddd321776ec9e2ff1d6aa23b47f415dbbef630e890254d04eb9cf"
+        "sha256": "42a5b3cad3d54eef6f2b49d52c249914c8c8700bbe90e3004ef004019a5abe31"
       },
       {
         "file": "01_problem-definition.md",
@@ -188,9 +188,9 @@
       },
       {
         "file": "16_safety-watermarking-privacy.md",
-        "bytes": 124256,
+        "bytes": 124278,
         "lines": 1007,
-        "sha256": "48b720c46e1c1d56f216e3a1724384fe56400d4e9051fb245263aaf0ef5316bb"
+        "sha256": "51d3c6d62a49ca81f278db94d525ad158a7d0b9b326e751024205f8f30586bbe"
       },
       {
         "file": "17_continuous-and-diffusion-audio-lm.md",
@@ -224,9 +224,9 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "bytes": 77129,
-        "lines": 858,
-        "sha256": "92e79face27859d77afcae7f0ff7d201a77f9f726d2d3961f2262c89e7e48872"
+        "bytes": 78163,
+        "lines": 860,
+        "sha256": "783aff56c11ca694c342ff8592941381a564338b56598f33e46e50beb495b2bd"
       },
       {
         "file": "23_appendix-advanced-math.md",
@@ -3172,56 +3172,56 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 219,
+        "line": 221,
         "tag": "22-1",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 225,
+        "line": 227,
         "tag": "22-2",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 231,
+        "line": 233,
         "tag": "22-3",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 239,
+        "line": 241,
         "tag": "22-4",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 248,
+        "line": 250,
         "tag": "22-5",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 254,
+        "line": 256,
         "tag": "22-6",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 263,
+        "line": 265,
         "tag": "22-7",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 269,
+        "line": 271,
         "tag": "22-8",
         "is_numeric": true,
         "in_display_math": true
@@ -7412,7 +7412,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 219,
+        "line": 221,
         "section": "sec-22-3-1",
         "tag": "22-1",
         "is_numeric": true,
@@ -7421,7 +7421,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 225,
+        "line": 227,
         "section": "sec-22-3-1",
         "tag": "22-2",
         "is_numeric": true,
@@ -7430,7 +7430,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 231,
+        "line": 233,
         "section": "sec-22-3-1",
         "tag": "22-3",
         "is_numeric": true,
@@ -7439,7 +7439,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 239,
+        "line": 241,
         "section": "sec-22-3-1",
         "tag": "22-4",
         "is_numeric": true,
@@ -7448,7 +7448,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 245,
+        "line": 247,
         "section": "sec-22-3-1",
         "tag": "22-5",
         "is_numeric": true,
@@ -7457,7 +7457,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 254,
+        "line": 256,
         "section": "sec-22-3-1",
         "tag": "22-6",
         "is_numeric": true,
@@ -7466,7 +7466,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 260,
+        "line": 262,
         "section": "sec-22-3-1",
         "tag": "22-7",
         "is_numeric": true,
@@ -7475,7 +7475,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 269,
+        "line": 271,
         "section": "sec-22-3-1",
         "tag": "22-8",
         "is_numeric": true,
@@ -14082,7 +14082,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 407,
+        "line": 409,
         "section": "sec-22-4-1",
         "id": "e22-01",
         "heading_code": "E22-01",
@@ -14104,7 +14104,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 435,
+        "line": 437,
         "section": "sec-22-4-1",
         "id": "e22-02",
         "heading_code": "E22-02",
@@ -14126,7 +14126,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 467,
+        "line": 469,
         "section": "sec-22-4-1",
         "id": "e22-03",
         "heading_code": "E22-03",
@@ -14148,7 +14148,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 498,
+        "line": 500,
         "section": "sec-22-4-1",
         "id": "e22-04",
         "heading_code": "E22-04",
@@ -14170,7 +14170,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 526,
+        "line": 528,
         "section": "sec-22-4-1",
         "id": "e22-05",
         "heading_code": "E22-05",
@@ -14192,7 +14192,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 554,
+        "line": 556,
         "section": "sec-22-4-1",
         "id": "e22-06",
         "heading_code": "E22-06",
@@ -14214,7 +14214,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 602,
+        "line": 604,
         "section": "sec-22-4-2",
         "id": "e22-07",
         "heading_code": "E22-07",
@@ -14236,7 +14236,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 630,
+        "line": 632,
         "section": "sec-22-4-2",
         "id": "e22-08",
         "heading_code": "E22-08",
@@ -14258,7 +14258,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 658,
+        "line": 660,
         "section": "sec-22-4-2",
         "id": "e22-09",
         "heading_code": "E22-09",
@@ -14280,7 +14280,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 686,
+        "line": 688,
         "section": "sec-22-4-2",
         "id": "e22-10",
         "heading_code": "E22-10",
@@ -14302,7 +14302,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 717,
+        "line": 719,
         "section": "sec-22-4-2",
         "id": "e22-11",
         "heading_code": "E22-11",
@@ -14324,7 +14324,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 745,
+        "line": 747,
         "section": "sec-22-4-2",
         "id": "e22-12",
         "heading_code": "E22-12",
@@ -14547,19 +14547,19 @@
       {
         "figure": "svg/svg_overview_roadmap.svg",
         "chapter": "00_overview.md",
-        "line": 12,
+        "line": 13,
         "section": "top"
       },
       {
         "figure": "fig00_omni_overview.png",
         "chapter": "00_overview.md",
-        "line": 28,
+        "line": 29,
         "section": "sec-1"
       },
       {
         "figure": "fig143_concept_quickstart_tracks_map.png",
         "chapter": "00_overview.md",
-        "line": 123,
+        "line": 124,
         "section": "sec-3"
       },
       {
@@ -15675,13 +15675,13 @@
       {
         "figure": "fig141_concept_six_layer_triage_map.png",
         "chapter": "22_appendix-guide.md",
-        "line": 203,
+        "line": 205,
         "section": "sec-22-3"
       },
       {
         "figure": "fig84_appb_fault_triage_latency_budget.png",
         "chapter": "22_appendix-guide.md",
-        "line": 273,
+        "line": 275,
         "section": "sec-22-3-1"
       },
       {
@@ -15738,15 +15738,15 @@
       },
       {
         "file": "00_overview.md",
-        "bytes": 45610,
-        "lines": 266,
-        "sha256": "c67f95d26f2ded0524fa645b4e8d3a6717b954d697e6789fe67110667ad9e33f"
+        "bytes": 47747,
+        "lines": 267,
+        "sha256": "46ad474d1f6dbb8745d261c656697bdf49d8f59e171c9b304686f4ec3c0a727a"
       },
       {
         "file": "00a_quickstart.md",
-        "bytes": 37178,
+        "bytes": 37549,
         "lines": 391,
-        "sha256": "ebc7d688524b4e2d6cfce9d8df73341671ede2effec14645cfe66f626c903287"
+        "sha256": "502c7646194e0ffa308a47245465f6b09f235b96ae1aa17fc0525441a7bb55f0"
       },
       {
         "file": "01_problem-definition.md",
@@ -15840,9 +15840,9 @@
       },
       {
         "file": "16_safety-watermarking-privacy.md",
-        "bytes": 122635,
+        "bytes": 122628,
         "lines": 1003,
-        "sha256": "a93470ebd61e791548216e7ac910b96c7043e697d651232ed2f951b91a614e88"
+        "sha256": "8481ffd9925de3d502e4d2df4ed3dee17895f6c32d7f36d1ab9ded032b23ca1a"
       },
       {
         "file": "17_continuous-and-diffusion-audio-lm.md",
@@ -15876,9 +15876,9 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "bytes": 78650,
-        "lines": 858,
-        "sha256": "3692d2777060a3be1820a2cdc9b6c715422ba9ddffa034ee465a6f6ce998b29a"
+        "bytes": 79996,
+        "lines": 860,
+        "sha256": "16d4eb0381b43b9e4a3f5448a90dc10f856fb9112485a5d8e3eaa7d43648dbd9"
       },
       {
         "file": "23_appendix-advanced-math.md",
@@ -18824,56 +18824,56 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 219,
+        "line": 221,
         "tag": "22-1",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 225,
+        "line": 227,
         "tag": "22-2",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 231,
+        "line": 233,
         "tag": "22-3",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 239,
+        "line": 241,
         "tag": "22-4",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 248,
+        "line": 250,
         "tag": "22-5",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 254,
+        "line": 256,
         "tag": "22-6",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 263,
+        "line": 265,
         "tag": "22-7",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 269,
+        "line": 271,
         "tag": "22-8",
         "is_numeric": true,
         "in_display_math": true
@@ -23064,7 +23064,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 219,
+        "line": 221,
         "section": "sec-22-3-1",
         "tag": "22-1",
         "is_numeric": true,
@@ -23073,7 +23073,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 225,
+        "line": 227,
         "section": "sec-22-3-1",
         "tag": "22-2",
         "is_numeric": true,
@@ -23082,7 +23082,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 231,
+        "line": 233,
         "section": "sec-22-3-1",
         "tag": "22-3",
         "is_numeric": true,
@@ -23091,7 +23091,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 239,
+        "line": 241,
         "section": "sec-22-3-1",
         "tag": "22-4",
         "is_numeric": true,
@@ -23100,7 +23100,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 245,
+        "line": 247,
         "section": "sec-22-3-1",
         "tag": "22-5",
         "is_numeric": true,
@@ -23109,7 +23109,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 254,
+        "line": 256,
         "section": "sec-22-3-1",
         "tag": "22-6",
         "is_numeric": true,
@@ -23118,7 +23118,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 260,
+        "line": 262,
         "section": "sec-22-3-1",
         "tag": "22-7",
         "is_numeric": true,
@@ -23127,7 +23127,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 269,
+        "line": 271,
         "section": "sec-22-3-1",
         "tag": "22-8",
         "is_numeric": true,
@@ -29734,29 +29734,29 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 407,
+        "line": 409,
         "section": "sec-22-4-1",
         "id": "e22-01",
         "heading_code": "E22-01",
         "details_count": 3,
-        "raw_chunk_sha256": "31dd3d4821e2c31c8853f7251e29cf949b6bdfc1a3e34f14919c2c18e5c42489",
+        "raw_chunk_sha256": "2856362c8260a32df299cdbf76963527211f36b6983aeedc0b0ad988b9c84f6e",
         "raw_stem_sha256": "02fefbc964a2c3c775627fd9d5bbf500edeaee1fd70e05d3b9c54ef6e1985dac",
         "drawer_raw_sha256s": [
           "c98807ee3dda2b9e9abb5f94fbb52552ea24fd45e08beeb6032c3886f8648acb",
           "691c00f744feaddf0d300a6bc5e194d75f97197111a05f4f2593bd515662b580",
-          "a6febc55eb889bdf63f5c1daddbfee05578d512e9dca1aea6a742c9576842a12"
+          "6ac1df327b8a8d6bc479c598ca2d2b1a9dedfbd9e7665034eafbf896e7443c22"
         ],
         "migration_stem_sha256": "ad3bfe0f674d35ec64052354349a77083c54dc30752b3781a0219b89aaafb18c",
         "migration_drawers_sha256s": [
           "c98807ee3dda2b9e9abb5f94fbb52552ea24fd45e08beeb6032c3886f8648acb",
           "691c00f744feaddf0d300a6bc5e194d75f97197111a05f4f2593bd515662b580",
-          "4c0ba769b38ab8f71a9afe5d242ba5ed0d8ede0dc248805f7166270999f3bd55"
+          "ced51e3d76ee7d924d8a4adfe623fcc34979a75a81b41bb32c55c3b147c4ec83"
         ],
-        "migration_answer_sha256": "4c0ba769b38ab8f71a9afe5d242ba5ed0d8ede0dc248805f7166270999f3bd55"
+        "migration_answer_sha256": "ced51e3d76ee7d924d8a4adfe623fcc34979a75a81b41bb32c55c3b147c4ec83"
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 435,
+        "line": 437,
         "section": "sec-22-4-1",
         "id": "e22-02",
         "heading_code": "E22-02",
@@ -29778,19 +29778,19 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 467,
+        "line": 469,
         "section": "sec-22-4-1",
         "id": "e22-03",
         "heading_code": "E22-03",
         "details_count": 3,
-        "raw_chunk_sha256": "9c332c9b14e2eb583d52bc3d29f094eaec7e38c90b305a742b5daf280873509d",
-        "raw_stem_sha256": "08852cb8a8d5e4edd05080207f5a7698dee6ba5f3a7e413aa5b4d237d5b6d685",
+        "raw_chunk_sha256": "07e9cebf01afe16d5fa6c622e0d7030a731c2b6109e5fe2947beff4a1334acbb",
+        "raw_stem_sha256": "b126582601a6771035aa76d9b3b856d5db3dbe1ac8cd24942b83ea328f83705a",
         "drawer_raw_sha256s": [
           "8dc535edf60fd0735cd5ae8cfe7a6ed48d840397d4423d19bc888369181f1b6e",
           "a944ebe3f19b3534357781396681a8b888c37f9b28272eb2e3a524f6a001d0b8",
           "ef08b21cbb036b775e6c73892c5aa4c33d28cce77e5e1b54dcb97d363dded468"
         ],
-        "migration_stem_sha256": "73f61c67ba2024be9a02bc971978af4141bad59bb79f7deffc79cf9756488c39",
+        "migration_stem_sha256": "b9c901c94af4301fbb26b2d16639be23ad8bb8df11432467f2b8d3e215f0505d",
         "migration_drawers_sha256s": [
           "4283b0630d67fd84367e9fb5746320262cef806640c6bb50064991464fb79f9e",
           "a944ebe3f19b3534357781396681a8b888c37f9b28272eb2e3a524f6a001d0b8",
@@ -29800,7 +29800,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 498,
+        "line": 500,
         "section": "sec-22-4-1",
         "id": "e22-04",
         "heading_code": "E22-04",
@@ -29822,7 +29822,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 526,
+        "line": 528,
         "section": "sec-22-4-1",
         "id": "e22-05",
         "heading_code": "E22-05",
@@ -29844,7 +29844,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 554,
+        "line": 556,
         "section": "sec-22-4-1",
         "id": "e22-06",
         "heading_code": "E22-06",
@@ -29866,7 +29866,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 602,
+        "line": 604,
         "section": "sec-22-4-2",
         "id": "e22-07",
         "heading_code": "E22-07",
@@ -29888,7 +29888,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 630,
+        "line": 632,
         "section": "sec-22-4-2",
         "id": "e22-08",
         "heading_code": "E22-08",
@@ -29910,7 +29910,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 658,
+        "line": 660,
         "section": "sec-22-4-2",
         "id": "e22-09",
         "heading_code": "E22-09",
@@ -29932,7 +29932,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 686,
+        "line": 688,
         "section": "sec-22-4-2",
         "id": "e22-10",
         "heading_code": "E22-10",
@@ -29954,7 +29954,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 717,
+        "line": 719,
         "section": "sec-22-4-2",
         "id": "e22-11",
         "heading_code": "E22-11",
@@ -29976,7 +29976,7 @@
       },
       {
         "file": "22_appendix-guide.md",
-        "line": 745,
+        "line": 747,
         "section": "sec-22-4-2",
         "id": "e22-12",
         "heading_code": "E22-12",
@@ -30199,19 +30199,19 @@
       {
         "figure": "svg/svg_overview_roadmap.svg",
         "chapter": "00_overview.md",
-        "line": 12,
+        "line": 13,
         "section": "top"
       },
       {
         "figure": "fig00_omni_overview.png",
         "chapter": "00_overview.md",
-        "line": 28,
+        "line": 29,
         "section": "sec-1"
       },
       {
         "figure": "fig143_concept_quickstart_tracks_map.png",
         "chapter": "00_overview.md",
-        "line": 123,
+        "line": 124,
         "section": "sec-3"
       },
       {
@@ -31327,13 +31327,13 @@
       {
         "figure": "fig141_concept_six_layer_triage_map.png",
         "chapter": "22_appendix-guide.md",
-        "line": 203,
+        "line": 205,
         "section": "sec-22-3"
       },
       {
         "figure": "fig84_appb_fault_triage_latency_budget.png",
         "chapter": "22_appendix-guide.md",
-        "line": 273,
+        "line": 275,
         "section": "sec-22-3-1"
       },
       {
@@ -31404,13 +31404,13 @@
       },
       {
         "file": "05_exercises_audio_and_labs.md",
-        "bytes": 52749,
-        "sha256": "7c84ad27ea7f4ab1eb9d403b48f97fbd78b245df48f7309ee70e3cb0bab0d5f3"
+        "bytes": 53753,
+        "sha256": "d04f9348331e56d88c336a0963a31397ac7964dced63d21df249f952703cf2d8"
       },
       {
         "file": "06_benchmarks_errata_and_licenses.md",
-        "bytes": 130969,
-        "sha256": "4d4f1439d35cf3fb06fd4c659f7a725216ae86877f489098bcad689ec2c3b0e4"
+        "bytes": 130930,
+        "sha256": "e531f29f485c9f3aeb13374983eff7fad2f9a2c8fb09c09c31028b40db0fa2c5"
       },
       {
         "file": "07_capstone_voice_agent_and_omni_sft.md",
@@ -31419,8 +31419,8 @@
       },
       {
         "file": "README.md",
-        "bytes": 13205,
-        "sha256": "f01f475752e19342ff48d5cc1928a78a6467eb7ffb5c2987e309e233cf9004a7"
+        "bytes": 13507,
+        "sha256": "e019ba45b34f8269b1ccd8773558c066b3e995193b0e4a82340775a94269c848"
       }
     ],
     "en": [
@@ -31446,13 +31446,13 @@
       },
       {
         "file": "05_exercises_audio_and_labs.md",
-        "bytes": 52818,
-        "sha256": "7b46b013a65d02c2389e4416ed14ae66a2ff36a9f8480da27df1473444e66de6"
+        "bytes": 54041,
+        "sha256": "bab667697da7d196fd194128d6766fbab3c8265db94661346aa440b6caefc9e0"
       },
       {
         "file": "06_benchmarks_errata_and_licenses.md",
-        "bytes": 133485,
-        "sha256": "2ba92c88574f57664c87134503161fbeaf58b7f49b0725de9f731e6864b7578f"
+        "bytes": 133440,
+        "sha256": "4215c916d3e51ff4b42caa1f9caa90d4f0ad78a6b0213240784e0f598f9c6854"
       },
       {
         "file": "07_capstone_voice_agent_and_omni_sft.md",
@@ -31461,8 +31461,8 @@
       },
       {
         "file": "README.md",
-        "bytes": 13856,
-        "sha256": "4421e6dd595309f016444d82550e5be1dbe86a299831183da208c6a906987d40"
+        "bytes": 14161,
+        "sha256": "09fe15b455443e9933ef06ade06a74a392b07ff284476ac1a6d3d12ff9769fe9"
       }
     ]
   },
@@ -31494,48 +31494,48 @@
     },
     {
       "file": "lab06_quantization_vram_spatial.html",
-      "bytes": 139310,
-      "sha256": "d595a4fe78b3f5effb3c17b811287df0f616605fc35e525f0fa77a267c953575"
+      "bytes": 139334,
+      "sha256": "a1f9bc96a43c3a74fbbdd18fb601ae82b8f05f8d0cd23b62f2f176026b3718ea"
     },
     {
       "file": "sim01_math_sampling_stft_rope.html",
-      "bytes": 115472,
-      "sha256": "1650141519d0e6149781349797a772729a7f153b513a7f30522c05da7464b518"
+      "bytes": 116560,
+      "sha256": "a88ae01934fec14aa66b0fbfcbc04ac601b0728370a4c19eabadffa0465c4125"
     },
     {
       "file": "sim02_frontend_mel_rf.html",
-      "bytes": 86826,
-      "sha256": "7c12ab8506e627697671ee6524018ee850793d95719a89ec5a846086b7af9865"
+      "bytes": 87611,
+      "sha256": "ed2fa347550139490660ed0328b2425027b52d72083267d0219bb4ced893091d"
     },
     {
       "file": "sim04_ctc_rnnt_lattice.html",
-      "bytes": 123418,
-      "sha256": "6bdf60209b8b51bd3a584afbee90290279f645629954cfd1f8b34b362243b728"
+      "bytes": 124520,
+      "sha256": "89995611ecce11d5cf572767c30ab56d83133943dd52383b22231f28f4440eb5"
     },
     {
       "file": "sim09_data_mix_replay.html",
-      "bytes": 85873,
-      "sha256": "333560a2f8e2661dfdad171e2e27322d0af1d6036e103fa57cdbb8cb93dbc83b"
+      "bytes": 86752,
+      "sha256": "5cfaf469c0207388166b8f3f6fbd47e3082a8e64a338f4cacaf259e156f8e275"
     },
     {
       "file": "sim12_wer_cer_mer_diff.html",
-      "bytes": 89139,
-      "sha256": "416e3a77325889c051b217aeb1b70eb02207702fd4a168e68d6819dafe833e7b"
+      "bytes": 90305,
+      "sha256": "711088cbabedae946a31b8669307165e1570aaaf0339e1cac64b3943f29f90a6"
     },
     {
       "file": "sim13_watermark_privacy.html",
-      "bytes": 98193,
-      "sha256": "c352ec93420af6f12b51da7449a375f161126cf4412b3a7ca2ca37880feefd5e"
+      "bytes": 99306,
+      "sha256": "ca3ef1ed44325e1499cbb916b6162027e167174b5a1660d51ae0df0da181d32e"
     },
     {
       "file": "sim14_masked_diffusion_lm.html",
-      "bytes": 108506,
-      "sha256": "bedc7477606548ab4a0ad68b77013f2c615b2822faabe712dc4a5191036bebe5"
+      "bytes": 110303,
+      "sha256": "28b0661bdef47ff848a951bcc9a478282f479948817645d7c2822436c358cf46"
     },
     {
       "file": "sim16_av_lipsync_estop.html",
-      "bytes": 93015,
-      "sha256": "f7da23c2bce8a81751db23bcb9621f2757405c585dfe069b38ede9c55c54791a"
+      "bytes": 94695,
+      "sha256": "54d450c45a5a3445bfa6ec45134fa252b78bf3f8bb1aece220bd1e384e9f272a"
     }
   ],
   "figures": [
@@ -33686,8 +33686,8 @@
       "en_exists": true,
       "zh_bytes": 91600,
       "en_bytes": 79816,
-      "zh_sha256": "93132d6e8d07bfa737999e6b14036aa9a335d41a573fe4c1f506086cd8d5be98",
-      "en_sha256": "24e8db37bb40467ff6d8089096b6027f1bdb9f5f441363d2d7604a024f893aaa",
+      "zh_sha256": "784e06e1b2d7c9d47885dc05164129cf9e6cd574a10795c2d01b8b05ccbc87b6",
+      "en_sha256": "898c727254ecbda77f210e2e8f248e6727fd3b080dca949eecfdee2b421ce347",
       "zh_chapters": [
         "04_asr-translation-speaker.md"
       ],
@@ -34629,8 +34629,8 @@
       "en_exists": true,
       "zh_bytes": 197866,
       "en_bytes": 179774,
-      "zh_sha256": "e45da31368f8b4b7abe3c8bf2d23581de7ea9a1feadbcb7dde3c627e3b189bf5",
-      "en_sha256": "185a9a8c2f23d4ad4820341d1ac4da6e7af817a5bf1cc5f149a2dfad9ea74bc0",
+      "zh_sha256": "9afdf0aaf4d0c31228ed8015fbfb6390f6ea809a2e556fee6197591874661eba",
+      "en_sha256": "2824e7b4d5c9a902158488d574d095dab26fcc5f1aa3d59758d3b5843bb4193d",
       "zh_chapters": [
         "15_evaluation-benchmarks-selection.md"
       ],
@@ -35617,8 +35617,8 @@
     {
       "path": "codes/chapters/ch05/reports/figure26_ch05_open_asr_frontier.json",
       "bytes": 2603,
-      "sha256": "25c58f17efb6fdeb7526ec83058b147bdb1deb80db217f412065d05542c5e29d",
-      "canonical_sha256": "7569e93fad2f9ce7046aa860c6a715ce5ee94e9c3c2ddecb07913cd2021be202"
+      "sha256": "18897e534b956a107e748255f1f47d74688b77c0711187b404a27d784bf0ecef",
+      "canonical_sha256": "0bfd6bc335c7ad935545bbfab7d23744c5cc9ac43b17c73178b43685a71cbb89"
     },
     {
       "path": "codes/chapters/ch05/reports/figure27_ch05_rnnt_streaming_latency.json",
@@ -35911,8 +35911,8 @@
     {
       "path": "codes/chapters/ch14/reports/figure67_ch13_sota_pareto_2026_12.json",
       "bytes": 2057,
-      "sha256": "509a444634f3d2854c8a9dda96a781a0632dfa1054ca0ca2106ff53ea89d2f7f",
-      "canonical_sha256": "2fa07124049c5b0056f946809dc12db52dc44647276162ea7b4c9ef2af3ee54a"
+      "sha256": "d112fae68a7eabc11175f81be1c7fa2f6a6034178ef4f2bf38fa93b9ed7e0f37",
+      "canonical_sha256": "55d1a8bdfd02e547669ac152b70debda5c47cd84ec9614ea911ffe751e012b5b"
     },
     {
       "path": "codes/chapters/ch14/reports/figure68_ch13_license_4layer_risk.json",
@@ -47330,5 +47330,5 @@
       }
     ]
   },
-  "fingerprint_sha256": "15cc9bf65a0f387aa1ba8d522fdcf199601f19cb1c37ac2c661e87046ede1cfe"
+  "fingerprint_sha256": "53741f1ee4b0c1f1d1ef39dae3009fb47f3962ef6e2136e53d4d2f2ee982a0de"
 }

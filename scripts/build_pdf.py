@@ -82,6 +82,7 @@ from scripts.shared_content_render import (
 from scripts.publication_inputs import publication_assets
 from scripts.manifest_utils import (
     authored_chapters,
+    authored_labs,
     authored_research,
     edition_cutoff_date,
     load_manifest,
@@ -1230,6 +1231,10 @@ def _rewrite_pdf_links(
             frag = href[1:]
             if not frag:
                 return match.group(0)
+            if frag.startswith("course-"):
+                site_dir = "site_en" if english else "site"
+                url = f"{PUBLISHED_PAGES_BASE}{site_dir}/index.html#{frag}"
+                return f"{prefix}{q}{escape(url, quote=True)}{q}"
             if ch_anchor and not frag.startswith(f"{ch_anchor}-") and frag != ch_anchor and not frag.startswith("ch-"):
                 return f"{prefix}{q}#{ch_anchor}-{frag}{q}"
             return match.group(0)
@@ -1254,11 +1259,13 @@ def _rewrite_pdf_links(
                 rel_posix = ""
             if rel_posix.startswith("assets/readme/lab/") and rel_posix.endswith(".html"):
                 query = "?lang=en" if english else (f"?{parsed.query}" if parsed.query else "")
-                url = f"{PUBLISHED_PAGES_BASE}{rel_posix}{query}{frag_suffix}"
+                url = _strip_embed_query_param(f"{PUBLISHED_PAGES_BASE}{rel_posix}{query}{frag_suffix}")
                 return f"{prefix}{q}{escape(url, quote=True)}{q}"
             if rel_posix in ("site/index.html", "site_en/index.html"):
-                site_dir = rel_posix.split("/", 1)[0]
-                url = f"{PUBLISHED_PAGES_BASE}{site_dir}/{frag_suffix}"
+                url = f"{PUBLISHED_PAGES_BASE}{rel_posix[:-10]}{frag_suffix}"
+                return f"{prefix}{q}{escape(url, quote=True)}{q}"
+            if rel_posix.startswith(("site/", "site_en/")) and rel_posix.endswith(".html"):
+                url = f"{PUBLISHED_PAGES_BASE}{rel_posix}{frag_suffix}"
                 return f"{prefix}{q}{escape(url, quote=True)}{q}"
             if rel_posix:
                 url = f"{REPO_BLOB_BASE}{rel_posix}{frag_suffix}"
@@ -1558,6 +1565,8 @@ _ZH_SHORT_REF_RE = re.compile(
     r"|阶段" + _HS + r"*\d+[A-Za-z]?(?:" + _HS + r"*[–—\-~～]" + _HS + r"*\d+[A-Za-z]?)?(?![A-Za-z0-9_])"
     r"|附录" + _HS + r"*[A-C]\d*(?:" + _HS + r"*[–—\-~～]" + _HS + r"*[A-C]\d*)?(?![A-Za-z0-9_])"
     r"|关卡" + _HS + r"*[1-5][A-Za-z]?(?:" + _HS + r"*[+–—\-~～]" + _HS + r"*[1-5][A-Za-z]?)*(?![A-Za-z0-9_])"
+    r"|实验室" + _HS + r"*[1-6](?:" + _HS + r"*[–—\-~～]" + _HS + r"*[1-6])?(?![A-Za-z0-9_])"
+    r"|(?<![A-Za-z0-9_\-])Sim[\-–— ]?(?:0[1-9]|1[0-6])(?![A-Za-z0-9_])"
     r"|(?:图|表)" + _HS + r"*(?!(?:19|20)\d{2}\s*[年～~–—\-])\d+(?:\([a-z0-9]{1,3}\)|[A-Za-z])?(?:[\-–—~～]\d+(?:\([a-z0-9]{1,3}\)|[A-Za-z])?)?(?![A-Za-z0-9_.])(?!" + _HS + r"*(?:张|幅|份|套|分钟|小时))"
     r"|(?:公式|(?<!公)式)" + _HS + r"*(?:\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\)(?:[–—\-~～]\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\))?|\d+[a-z]?[-–—]\d+[a-z]?(?:[–—\-~～]\d+[a-z]?[-–—]\d+[a-z]?)?)(?![A-Za-z0-9_.])"
     r"|(?<![A-Za-z0-9_\u4e00-\u9fff])[cC][hH]\d{1,2}" + _HS + r"*清单"
@@ -1576,6 +1585,7 @@ _EN_SHORT_REF_RE = re.compile(
     r"|Parts?" + _HS + r"+(?:[IVX]{1,4}|[1-5])(?:[\-–—~～](?:[IVX]{1,4}|[1-5]))?"
     r"|Gates?" + _HS + r"+[1-5][A-Za-z]?(?:" + _HS + r"*[+–—\-~～]" + _HS + r"*[1-5][A-Za-z]?)*"
     r"|Labs?" + _HS + r"+[1-6](?:[\-–—~～][1-6])?(?![ \t]*\.[ \t]+[A-Z0-9])"
+    r"|Sim[\-–— ]?(?:0[1-9]|1[0-6])"
     r"|[cC][hH]\d{1,2}" + _HS + r"+Manifest"
     r")(?![A-Za-z0-9_])"
 )
@@ -2156,6 +2166,8 @@ def build_combined_html_for_edition(
     doc_title = cfg["title_en"] if english else cfg["title_zh"]
     cutoff = edition_cutoff_date(cfg)
     style_text = f"{PDF_CSS}\n{extra_css}" if extra_css else PDF_CSS
+    n_labs = len(authored_labs(cfg))
+    n_sims = len([s for s in cfg.get("micro_simulators", []) if s.get("authored")])
     if english:
         cover_html = (
             '<section class="cover">\n'
@@ -2163,10 +2175,10 @@ def build_combined_html_for_edition(
             f'  <h1>{escape(cfg["title_en"])}</h1>\n'
             f'  <p class="cover-sub">{escape(cfg["title_zh"])}</p>\n'
             '  <div class="cover-meta">\n'
-            f'    <div>Edition: <strong>Bilingual Edition · Zero-GPU Textbook &amp; Lab</strong> ({len(chapters)} chapters with links to {len(authored_research(cfg))} handbooks and 6 browser labs)</div>\n'
+            f'    <div>Edition: <strong>Bilingual Edition · Zero-GPU Textbook &amp; Lab</strong> ({len(chapters)} core documents with links to {len(authored_research(cfg))} handbooks and {n_labs + n_sims} interactive browser tools: {n_labs} labs + {n_sims} micro-simulators)</div>\n'
             f'    <div>Build Date: {escape(build_date)} · Source Digest: <code>{source_digest_val}</code></div>\n'
             f'    <div><strong>Information Cutoff: {escape(cutoff)}</strong>. Research and API updates reflect this edition. Benchmark results and cost examples retain their original conditions.</div>\n'
-            '    <div>License: Code MIT | Prose &amp; Figures CC BY-NC-SA 4.0</div>\n'
+            '    <div>License: Code MIT | Prose &amp; Figures CC BY-NC-SA 4.0 | Bundled third-party runtimes &amp; real audio retain original licenses (see <code>THIRD_PARTY.md</code>)</div>\n'
             '  </div>\n'
             '</section>'
         )
@@ -2177,10 +2189,10 @@ def build_combined_html_for_edition(
             f'  <h1>{escape(cfg["title_zh"])}</h1>\n'
             f'  <p class="cover-sub">{escape(cfg["title_en"])}</p>\n'
             '  <div class="cover-meta">\n'
-            f'    <div>版本状态：<strong>双语完整版 · 零 GPU 教学实验台</strong>（收录 {len(chapters)} 篇正文，另附 {len(authored_research(cfg))} 篇手册和 6 个实验室的链接）</div>\n'
+            f'    <div>版本状态：<strong>双语完整版 · 零 GPU 教学实验台</strong>（收录 {len(chapters)} 篇主文档，另附 {len(authored_research(cfg))} 篇手册与 {n_labs + n_sims} 枚离线交互工具（{n_labs} 个综合实验室 + {n_sims} 枚章节微模拟器）链接）</div>\n'
             f'    <div>构建日期：{escape(build_date)} · 源指纹：<code>{source_digest_val}</code></div>\n'
             f'    <div><strong>信息截止日期：{escape(cutoff)}</strong>。新增研究和接口变更按此日期核对。基准与成本示例沿用各自的数据、版本和测量条件。</div>\n'
-            '    <div>许可协议：代码 MIT ｜ 正文与插图 CC BY-NC-SA 4.0</div>\n'
+            '    <div>许可协议：代码 MIT ｜ 正文与插图 CC BY-NC-SA 4.0 ｜ 第三方运行时与真实音频保留原许可（见 <code>THIRD_PARTY.md</code>）</div>\n'
             '  </div>\n'
             '</section>'
         )

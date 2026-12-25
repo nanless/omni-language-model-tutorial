@@ -387,7 +387,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 
 #### 矩阵 B：零样本 TTS（`Seed-TTS-Eval`）与神经编解码器重建（`LibriSpeech test-clean`）
 
-下两表将原先 8 列宽表合并为 5～6 列紧凑视图，零信息损失且适配离线网页与 PDF 排版：
+下两表采用 5～6 列紧凑视图，完整保留核验指标并适配离线网页与 PDF 排版：
 
 | 零样本 TTS 模型（规模 / 开源） | `test-en` WER $\downarrow$ / SIM-o $\uparrow$ | `test-zh` CER $\downarrow$ / SIM-o $\uparrow$ | `test-hard` CER $\downarrow$ | 许可与口径备注 |
 | :--- | :---: | :---: | :---: | :--- |
@@ -411,7 +411,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 
 #### 矩阵 C：音频理解推理、全双工 Voice Agent 与全模态基准快照
 
-下表由原先 9 列精简为 6 列高可读视图，完整保留全部核验数值与版本口径标注：
+下表采用 6 列紧凑视图，完整保留全部核验数值与版本口径标注：
 
 | 模型（开源状态） | MMAU / MMAR (%) | VoiceBench / BB-Audio (S2T) | WorldSense (%) | Daily-Omni (%) | Video-MME（标定模式）与补充锚点 |
 | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -591,7 +591,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | 6 | **`Step-Audio-R1.1` vs `R1.5`（`2604.25719`）** | `R1.1` 引入双脑流式架构；**`R1.5`** 为 32B 闭源权重，核心贡献是诊断可验证奖励陷阱并转向 **Audio RLHF**（8 集均 77.97） |
 | 7 | **`Qwen3.5-Omni` vs `Qwen3-Omni`** | `Qwen3.5-Omni`（`2604.15804`）为 混合注意力 MoE，Talker 使用 ARIA，3:1 仅作预算示例；开源 Apache-2.0 `30B-A3B` 权重是 **`Qwen3-Omni`**（`2509.17765`，全包约 35.3B） |
 | 8 | **`Apple AFM`（`2507.13575`）边界** | `2507.13575` 仅披露文本+视觉端侧 3B（KV 共享 + 2-bit QAT）与服务端 PT-MoE；Apple 语音语言模型研究见独立论文 `SpeLangy`（`2510.20860`）与 `SALAD`（`2510.13632`） |
-| 9 | **`ASVspoof 5` 精确统计** | 见 `2408.08739` 与 `2601.03944`：包含 **`32` 种攻击算法**与 **`53` 支参赛队伍**（修正旧稿“>20 类”模糊表述） |
+| 9 | **`ASVspoof 5` 精确统计** | 见 `2408.08739` 与 `2601.03944`：包含 **`32` 种攻击算法**与 **`53` 支参赛队伍**（取代模糊的“>20 类”估算） |
 | 10 | **高危同名与谱系消歧** | **CodecFake 三篇分立**：CASIA `2405.04880`（Xie 等）与 `2406.08112`（Lu 等）独立于 Wu, Tseng, Lee 的 **`2406.07237`**；**VRPO 源头**为 `LLaDA 1.5`（`2505.19223`），`DIFFA-2`（`2601.23161`）系沿用；**Flow Map Matching** 早期论文为 `2406.07507`，`2505.18825` 正式题名为 *How to build a consistency model*；**DiffusionGemma** 见 `2608.00146`，独立于 `2607.13013`；**X-Codec 2.0** 社区扩展 `2601.20185` 为 H. Zolkepli 独立完成；**声音幻觉**须补音频论文 `2611.25789`（区别于纯视觉 `LatentLens` `2602.00462`）；**CHiME-8 DASR** 总览为 `2407.16447`（非单队报告 `2409.02041`）；**Avatar Forcing** 分 `2601.00664`（KAIST/NTU）与 `2603.14331`（浙大/可灵）；**SALMONN-omni** 引 NeurIPS 正式版 `2505.17060` |
 | 11 | **核心一作与题名核验清单** | `2409.10358` 一作为 **H. Wu & S. Braun**（非 Schröter）；`2406.07250`/`2506.10097`/`2606.01578`（DCASE Task 2）一作均为 **T. Nishida**；`2610.34609` 一作为 **J. Jeong**；`2403.16865` 一作为 **G. Shen**；`2502.03930`（DiTAR）一作为 **D. Jia**；`2409.11369`（ELSA）一作为 **B. Devnani**；`2601.20094`（T-Mimi）一作为 **H. Wu**；`2507.22047`（SAP）一作为 **X. Zheng**；`2608.18114` 一作为 **M. Zhang & J. Lévy**；`2609.26823`（Geng 等）与 `2207.09514`（ESPnet-SE++）均须用正式 arXiv 题名；`DiagLLM` 见 *SCIS* DOI `10.1007/s11432-024-4333-7` |
 | 12 | **`MiMo-Audio` / `SING` / `SimPOTrans` / 未公开声明** | `MiMo-Audio`（`2512.23808`）Tokenizer 训 20 层 RVQ 而 7B 模型建模前 8 层并 $4\times$ 压缩至 6.25 Hz；`SING`（`2504.08907`）为单麦物理微结构；`SimPOTrans`（`2610.35042`）为同传 RL 框架而非偏好算法 SimPO；所有未公开商业总参、双盲作者与非平稳 YouTube 存量均透明标示，不做猜测 |

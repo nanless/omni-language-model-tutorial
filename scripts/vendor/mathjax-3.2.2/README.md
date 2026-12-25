@@ -20,10 +20,12 @@ MathJax来自[官方npm归档](https://registry.npmjs.org/mathjax/-/mathjax-3.2.
 | `LICENSE` | MathJax许可 | `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30` |
 | `SRE-LICENSE` | SRE许可 | `0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594` |
 | `output/chtml/fonts/woff-v2/MathJax_Math-Regular.woff` | SVG排版单位度量，不绘制SVG路径字形 | `c01d3321e89b403c4b811aa153c4e618eda3421f92d8a072a02c8d190782a191` |
+| `output/chtml/fonts/woff-v2/MathJax_SansSerif-Regular.woff` | 合订本目录（TOC）无衬线常规字体 | `b418136e3b384baaadecb70bd3c48a8da9825210130b2897db808c44efc883cb` |
+| `output/chtml/fonts/woff-v2/MathJax_SansSerif-Bold.woff` | 合订本目录（TOC）无衬线粗体字体 | `32792104b5ef69eded905b6d1598ed05d8087684d38e7a94d52e3c38ba16f47e` |
 
 ## 构建核验与辅助文本边界
 
-构建命令为仓库根目录的 `.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-14`（或单版 `scripts/build_pdf.py` / `scripts/build_pdf_en.py`）；详细流程见[构建手册](../../README.md)。`check_mathjax_assets` 核验 SVG 主脚本、粗体扩展、SRE 接口/规则/许可和单位度量字体的完整摘要；MathJax 许可另核存在。缺文件或摘要不符会拒绝构建。浏览器实际读取度量字体及 base/en 规则时再次核验完整字节摘要，并用固定分数样例校核规则初始化；只等 ready 或只查非空不能发现缺基础规则后的退化。
+构建命令为仓库根目录的 `.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-25`（或单版 `scripts/build_pdf.py` / `scripts/build_pdf_en.py`）；详细流程见[构建手册](../../README.md)。`check_mathjax_assets` 对 9 个活跃文件逐字节核验完整 SHA-256 摘要（SVG 主脚本、粗体扩展、SRE 接口/规则/许可、SVG 单位度量字体及 2 个合订本目录无衬线字体）；MathJax 许可另核存在。缺文件或摘要不符会拒绝构建。浏览器实际读取度量字体及 base/en 规则时再次核验完整字节摘要，并用固定分数样例校核规则初始化；只等 ready 或只查非空不能发现缺基础规则后的退化。
 
 SVG路径的尺寸以TeX的`ex`为单位，其固定x-height为`0.442em`。直接继承中文字体会把公式额外放大并使整书打印缩小，因此仅对公式的预度量和SVG容器使用原`MathJax_Math-Regular.woff`；浏览器先实际加载字体再排版，禁用合成粗斜体。中文正文为 16px、英文正文为 15.5px，公式保留所在段落或表格的字号；中文SVG文字使用正文中文字体。该WOFF用于单位和宽度换算，数学可见字形仍由SVG路径绘制，不能把外框强缩到页面宽度当作正确排版。
 
@@ -35,6 +37,6 @@ SRE4.0.6没有中文规则，英文说明标记为`en`。星号、横线、H上�
 
 ## 保留的历史资源
 
-旧`tex-mml-chtml.js`及23个`output/chtml/fonts/woff-v2/MathJax_*.woff`保留原字节，用于历史构建复现。旧主脚本SHA-256为`300480069078b5892d2363a2b65e2dfbbf30fe5c80f83edbfecf4610fd093862`。其中一个原字体现在也承担上述SVG单位度量，另外22个保留用于历史复现。兼容资源仍核23个字体数量和非空性；当前度量字体另核完整摘要，不能泛称其余字体均已逐字节核验。
+旧`tex-mml-chtml.js`及23个`output/chtml/fonts/woff-v2/MathJax_*.woff`保留原字节，用于历史构建复现。旧主脚本SHA-256为`300480069078b5892d2363a2b65e2dfbbf30fe5c80f83edbfecf4610fd093862`。23个原字体中，3个已纳入上述9个逐字节SHA-256校验文件（`MathJax_Math-Regular.woff`承担SVG单位度量，`MathJax_SansSerif-Regular.woff`与`MathJax_SansSerif-Bold.woff`承担合订本目录字体），另外20个保留用于历史复现。兼容资源仍核23个字体数量和非空性；当前活跃的3个字体另核完整摘要，不能泛称其余20个旧版字体均已逐字节核验。
 
 PDF源摘要纳入本目录全部文件和公式辅助脚本，以识别发布输入变化；源摘要本身不能证明第三方来源或合规。版本和资源选集变化时，须独立核官方归档、许可与实际渲染，不手改压缩脚本、规则或字体。

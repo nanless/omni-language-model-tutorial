@@ -9,7 +9,7 @@ description: >-
 
 # Omni Chapter & Evidence Sync Runbook
 
-Ground truth: **26 + 26** chapters, **8 + 8** Layer-2 handbooks (`HB-00`–`HB-07`), **86** language-bar docs, `edition_cutoff_date: "2026-12-25"` (single source of truth in `scripts/book_manifest.json`), **831** active arXiv IDs (`reports/reference_titles.json` & `802` `reports/paper_readings.tsv` rows), **92** `claim_readings.json` records, and **176** catalog rows (**88** datasets + **88** benchmarks) / **1,211** benchmark fields.
+Ground truth: **26 + 26** chapters, **8 + 8** Layer-2 handbooks (`HB-00`–`HB-07`), **169 + 169** PNG figures + **39 + 39** pedagogical chapter SVGs (`figures/svg/*.svg` & `figures_en/svg/*.svg`), **86** language-bar docs, `edition_cutoff_date: "2026-12-25"` (single source of truth in `scripts/book_manifest.json`), **831** active arXiv IDs (`reports/reference_titles.json` & `802` `reports/paper_readings.tsv` rows), **92** `claim_readings.json` records, and **176** catalog rows (**88** datasets + **88** benchmarks) / **1,211** benchmark fields.
 
 ## 1. Two-Phase Bilingual Sync (`zh_rewrite` vs `bilingual_release`)
 
@@ -19,7 +19,7 @@ Bilingual synchronization follows two explicit workflow stages tracked by `workf
 - **Phase B (`bilingual_release` / `--profile full-release`)**: mirror every `chapters/*.md` change into `chapters_en/*.md` (and `codes/chapters/ch00/research/*.md` <-> `codes/chapters/ch00/research_en/*.md`), restoring full 1:1 bilingual parity:
   - **Display math & monotonic `\tag{c-k}`**: maintain exact 1:1 `$$` block counts and monotonic chapter-prefixed `\tag{c-k}` numbering across ZH and EN (no arbitrary repository-wide display-block floor).
   - **H2 sections & equation notes**: `reports/bilingual_readings.json` tracks H2 section parity and SHA-256-keyed `display_differences` notes; `reports/bilingual_conditions.tsv` (`1,912` rows) is an archival snapshot from commit `061d576`, NOT a live sync target.
-  - **EN lab links & TeX CJK**: every EN Markdown link to `assets/readme/lab/lab0*.html` MUST include `?lang=en`; `scripts/pdf_math.js:englishLabels` checks EVERY Han phrase emitted by SRE inside any ZH TeX formula, not only `\text{...}`.
+  - **EN interactive tool links & TeX CJK**: every EN Markdown link to any of the **14** offline interactive tools (`assets/readme/lab/lab0*.html` and `assets/readme/lab/sim*.html`) MUST include `?lang=en`; `scripts/pdf_math.js:englishLabels` checks EVERY Han phrase emitted by SRE inside any ZH TeX formula, not only `\text{...}`.
 - **Single-chapter budget**: soft target `<= 235 KB`, CI hard ceiling **`250 KB`**; visible prose follows zero-Emoji Chinese semantic callout prefixes and `<details data-pdf-mode="open-compact">` for long proofs.
 
 ## 2. Evidence Ledgers (De-Line-Numbered in Phase A, Full Re-Pin in Phase B)

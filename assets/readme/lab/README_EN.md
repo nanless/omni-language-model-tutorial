@@ -30,13 +30,22 @@ This directory contains all **14** zero-install, offline-runnable interactive br
 | **Sim-14** | ★★★ Deep Dive · 4 min | [`sim14_masked_diffusion_lm.html`](sim14_masked_diffusion_lm.html?lang=en) | Ch. 17 | Absorbing-mask discrete diffusion (MDLM) parallel unmasking with exact $1/\tau$ ELBO invariance (2.7726 nats), plus $\sigma$-VAE 1 kbps strict band $[0.1414, 0.25]$ and high-dimension capacity checks | Published |
 | **Sim-16** | ★★ Interm. · 4 min | [`sim16_av_lipsync_estop.html`](sim16_av_lipsync_estop.html?lang=en) | Ch. 19 | ITU-R BT.1359-1 / EBU R37 asymmetric AV lip-sync tolerance windows with manual muted-by-default flash-click beat demo, plus embodied robot voice E-stop braking clearance and 25→90 Hz resampling jitter | Published |
 
-> **Offline launch**: Double-click any `.html` file directly from your local filesystem, or open it from the [`site_en/index.html`](../../../site_en/index.html) navigation bar. Lower your device volume before playing audio in Labs 1, 3, 4, 5, 6 and Sim-16, and wear headphones for Lab 6 Tab 6B to hear binaural azimuth shifts clearly.
+## 3. Shared Core Assets & Offline Same-Directory Requirement
+
+All 14 interactive tools load two shared, zero-dependency files via relative paths from this same directory:
+
+| Shared File | Role | Offline Packaging Requirement |
+|---|---|---|
+| [`lab_core.css`](lab_core.css) | Light/dark theme tokens, high-contrast controls, and responsive layout styles | Must stay in the same directory as each `.html` tool |
+| [`lab_core.js`](lab_core.js) | Chinese/English switching, theme persistence, fixed-gain PCM16 WAV encoder, and shared UI helpers | Must stay in the same directory as each `.html` tool |
+
+> **Offline launch**: Double-click any `.html` file directly from your local file manager (when opened directly without `?lang=en`, click the top-right language button inside the page to switch to English), or open it from the [`site_en/index.html`](../../../site_en/index.html) navigation bar. **When copying any `.html` tool elsewhere for standalone offline use, copy `lab_core.css` and `lab_core.js` alongside it in the same directory**, or styling, themes, and bilingual controls will not load. Lower your device volume before playing audio in Labs 1, 3, 4, 5, 6 and Sim-16, and wear headphones for Lab 6 Tab 6B to hear binaural azimuth shifts clearly.
 
 ## Offline interaction checks
 
 Two offline verification scripts are available from the repository root:
 
-1. **Deterministic math kernel & bilingual VM contract (6 comprehensive labs)**: run `node assets/readme/lab/export-labs.mjs --check` to verify numerical invariants, shared export gains, WAV encoding, simulated UI events, and zero CJK leaks in `?lang=en` mode.
+1. **Deterministic math kernel & bilingual VM contract (all 14 tools + 6-lab math/WAV invariants)**: run `node assets/readme/lab/export-labs.mjs --check` to verify offline policy, the 14-tool switcher, and `?lang=en` zero CJK across all 14 tools, plus numerical invariants, shared export gains, WAV encoding, and simulated UI events on the 6 comprehensive labs.
 2. **Real headless browser integration check (all 14 tools: 6 labs + 8 micro-simulators)**: requires Node.js 22+ and Chrome or Chromium. Set `CHROME_BIN` to the executable if installed in a custom location:
 
 ```bash

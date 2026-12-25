@@ -1,5 +1,5 @@
 (() => {
-  const peer = document.querySelector(".course-lang");
+  const peer = document.querySelector(".course-lang, .topnav-lang");
   if (peer) {
     const rawHref = peer.getAttribute("href");
     if (rawHref && !rawHref.startsWith("#")) {
@@ -47,7 +47,7 @@
       cascade:
         "当前模式：传统三级级联管线（1150 ms）。VAD 端点等待 300 ms + ASR 转写 200 ms + LLM 首词 350 ms + TTS 首包 220 ms + 网络 80 ms 串行累加，文本瓶颈抹除副语言与韵律。",
       bargein:
-        "当前模式：五态机打断回滚（Barge-In）。前端 NLMS-AEC 压制 30.6 dB 回声；450 ms 处用户轻声“嗯”停留在 DUAL 态不断流，970 ms 处真实插话在 150 ms 内收声并精确回滚 KV Cache。",
+        "当前模式：五态机打断回滚（Barge-In）。前端 NLMS-AEC 压制 32.38 dB 回声；450 ms 处用户轻声“嗯”停留在 DUAL 态不断流，970 ms 处真实插话在 150 ms 内收声并精确回滚 KV Cache。",
     };
 
     if (switches) switches.hidden = false;

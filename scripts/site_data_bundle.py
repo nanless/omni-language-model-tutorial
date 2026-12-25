@@ -913,12 +913,20 @@ def _days_until(target_date_str: str, cutoff_str: str) -> int | None:
         return None
 
 
+def _canonical_api_token(name: str) -> str:
+    """Normalize an API endpoint label for cross-source deduplication."""
+    s = re.sub(r"\([^)]*\)", " ", str(name or ""))
+    s = re.sub(r"\bstack\b", " ", s, flags=re.IGNORECASE)
+    return _norm_ws(s).lower()
+
+
 def _normalize_lifecycle_entries(
     snapshot_notices: list[dict[str, Any]],
     cutoff_date: str,
 ) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
-    seen_keys: set[str] = set()
+    seen_exact: set[str] = set()
+    key_to_item: dict[tuple[str, str, str, str], dict[str, Any]] = {}
 
     def _add(raw: dict[str, Any], source_tag: str) -> None:
         provider = _strip_md(str(raw.get("provider") or ""))
@@ -926,11 +934,6 @@ def _normalize_lifecycle_entries(
         apis = [_strip_md(str(a)) for a in apis_raw if str(a).strip()]
         if not apis:
             return
-        dedup_key = f"{provider.lower()}::{'|'.join(a.lower() for a in apis)}"
-        if dedup_key in seen_keys:
-            return
-        seen_keys.add(dedup_key)
-
         status = str(raw.get("status") or "active").strip()
         target_date = str(
             raw.get("scheduled_shutdown")
@@ -939,6 +942,33 @@ def _normalize_lifecycle_entries(
             or raw.get("notice_date")
             or ""
         ).strip()
+
+        norm_tokens = [_canonical_api_token(a) for a in apis]
+        norm_tokens = [tok for tok in norm_tokens if tok]
+        exact_key = f"{provider.lower()}::{status}::{target_date}::{'|'.join(norm_tokens)}"
+        if exact_key in seen_exact:
+            return
+
+        matched_existing: dict[str, Any] | None = None
+        for tok in norm_tokens:
+            k = (provider.lower(), status, target_date, tok)
+            if k in key_to_item:
+                matched_existing = key_to_item[k]
+                break
+
+        if matched_existing is not None:
+            existing_norms = {_canonical_api_token(a) for a in matched_existing["apis"]}
+            for a in apis:
+                nt = _canonical_api_token(a)
+                if nt and nt not in existing_norms:
+                    matched_existing["apis"].append(a)
+                    existing_norms.add(nt)
+                    key_to_item[(provider.lower(), status, target_date, nt)] = matched_existing
+            seen_exact.add(exact_key)
+            return
+
+        seen_exact.add(exact_key)
+
         days_left = _days_until(target_date, cutoff_date) if target_date and status in ("deprecated", "price_change_upcoming") else None
         if status in ("permanently_shutdown", "deprecated_auto_routed"):
             urgency = "shutdown"
@@ -951,19 +981,20 @@ def _normalize_lifecycle_entries(
         else:
             urgency = "active"
 
-        items.append(
-            {
-                "provider": provider,
-                "apis": apis,
-                "status": status,
-                "urgency": urgency,
-                "target_date": target_date,
-                "days_left": days_left,
-                "replacement": _strip_md(str(raw.get("recommended_replacement") or "")),
-                "note": _strip_md(str(raw.get("note") or "")),
-                "source_tag": source_tag,
-            }
-        )
+        rec = {
+            "provider": provider,
+            "apis": apis,
+            "status": status,
+            "urgency": urgency,
+            "target_date": target_date,
+            "days_left": days_left,
+            "replacement": _strip_md(str(raw.get("recommended_replacement") or "")),
+            "note": _strip_md(str(raw.get("note") or "")),
+            "source_tag": source_tag,
+        }
+        items.append(rec)
+        for tok in norm_tokens:
+            key_to_item[(provider.lower(), status, target_date, tok)] = rec
 
     for entry in _LIFECYCLE_2026_12_25_SUPPLEMENTS:
         _add(entry, cutoff_date)
@@ -1419,8 +1450,8 @@ _LAB_ENRICHED_FALLBACK: dict[str, dict[str, str]] = {
     "sim02": {
         "badge": "Sim-02",
         "chapters": "Ch 02",
-        "title_zh": "Sim 02 · HTK/Slaney 梅尔滤波器与扩张卷积感受野",
-        "title_en": "Sim 02 · HTK/Slaney Mel Filterbanks & Dilated Conv Receptive Field",
+        "title_zh": "Sim-02 · HTK/Slaney 梅尔滤波器与扩张卷积感受野",
+        "title_en": "Sim-02 · HTK/Slaney Mel Filterbanks & Dilated Conv Receptive Field",
         "summary_zh": "基于第 2 章真实数学核的离线微模拟器，精确对比 HTK 单位峰与 Slaney 单位面积梅尔三角滤波器组及其白噪声高频倾斜效应，并逐层核算 wav2vec 2.0、Whisper、SenseVoice LFR、Qwen3-Omni AuT 与 Voxtral Realtime 扩张卷积栈的累计步长、精确感受野与居中填充右侧前瞻泄露。",
         "summary_en": "Offline true-kernel Chapter 2 micro-simulator comparing HTK unit-peak vs Slaney area-normalized triangular Mel filterbanks and white-noise spectral tilt, plus exact multi-layer Conv1D cumulative stride, receptive field, and centered-padding right-side lookahead leakage across wav2vec 2.0, Whisper, SenseVoice LFR, Qwen3-Omni AuT, and Voxtral Realtime.",
         "keywords": "Sim-02 Sim 02 HTK Slaney Mel 梅尔滤波器组 filterbank 白噪声高频倾斜 spectral tilt Conv1D 因果卷积 扩张卷积 dilated convolution 感受野 receptive field 前瞻 lookahead wav2vec Whisper SenseVoice Qwen3-Omni AuT Voxtral Ch02",

@@ -84,7 +84,7 @@ When the irony rate rises to `50%`, text-only mutual information collapses to `0
 
 ### Step 2: Set Up Your Pure-NumPy Zero-GPU Environment in 5 Minutes
 
-Only five top-level directories in the repository matter day to day: `chapters/` and `chapters_en/` (26 bilingual main chapters), `codes/chapters/` (36 pure-NumPy kernels, 338 exercises, 112 WAV clips, and 8 handbooks), `assets/readme/lab/` (14 offline interactive tools: 6 full labs + 8 chapter micro-simulators), `figures/` and `figures_en/` (bilingual numbered figures), plus `scripts/` and `tests/` (build and verification utilities). Root `pyproject.toml` and `requirements.txt` depend only on six lightweight packages—`numpy`, `matplotlib`, `Markdown`, `pypdf`, `pillow`, and `fonttools`—requiring neither PyTorch nor CUDA.
+Only five top-level directories in the repository matter day to day: `chapters/` and `chapters_en/` (26 bilingual main chapters), `codes/chapters/` (36 pure-NumPy kernels, 338 exercises, 112 WAV clips, and 8 handbooks), `assets/readme/lab/` (14 offline interactive tools: 6 full labs + 8 chapter micro-simulators), `figures/` and `figures_en/` (169 bilingual numbered figures + 39 pairs of chapter teaching SVGs under `svg/`), plus `scripts/` and `tests/` (build and verification utilities). Root `pyproject.toml` and `requirements.txt` depend only on six lightweight packages—`numpy`, `matplotlib`, `Markdown`, `pypdf`, `pillow`, and `fonttools`—requiring neither PyTorch nor CUDA.
 
 From the repository root, confirm your Python version is `3.12` or newer, then run the setup commands below. On Windows PowerShell, replace the first command with `py -3.13 -m venv .venv` and replace `.venv/bin/python` with `.\.venv\Scripts\python.exe`:
 
@@ -154,10 +154,10 @@ Run the first command from the repository root to export the raw synthesized fou
 
 ```bash
 .venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav
-.venv/bin/python scripts/omni_lab.py run quickstart
+.venv/bin/python scripts/omni_lab.py run quickstart --lang en
 ```
 
-The 15-line skeleton below shows how the four stages divide the work. To modify parameters in a standalone local file, expand the collapsible drawer underneath and copy the full 127-line script:
+The 15-line skeleton below shows how the four stages divide the work. To modify parameters in a standalone local file, expand the collapsible drawer underneath and copy the full 131-line script:
 
 ```py
 # Core knobs: fs=16000, dur=2.56, n_fft=400, hop=160, pool=2, bits=3, q_max=8, vad_eot=300.0
@@ -182,7 +182,7 @@ print_ttfa_budget(cascaded_ms=vad_eot + 850.0, duplex_ms=320.0)
 ```
 
 <details>
-<summary>Reference Script: Complete Zero-Dependency Pure-NumPy Lab Script (127 lines; click to expand and copy; standalone execution accepts only --save-wav)</summary>
+<summary>Reference Script: Complete Zero-Dependency Pure-NumPy Lab Script (131 lines; click to expand and copy; standalone execution accepts only --save-wav)</summary>
 
 ```python
 import sys
@@ -358,7 +358,7 @@ Prerequisite math across the book is staged into three on-demand tiers. Essentia
 | Study Track | Time Budget | Recommended Starting Spine | Outcome Upon Completion |
 |---|---|---|---|
 | **Track A · Weekend Overview Sprint** | `6–8 hours` | Gate 1A (~45-min intuition pass) → Ch. 1, 9–10, §11.2, §14.2–14.3, Ch. 15 | Master six paradigms, latency/cost math & selection red lines |
-| **Track B · Core Algorithms & Voice Agent Spine** | `~6 weeks` | Gates 1A→2b linearly through Ch. 0–16 + §3.3.4 + §4.2.5 + §4.3 + HB-07 | Reproduce core algorithms and ship a real-time Voice Agent |
+| **Track B · Core Algorithms & Voice Agent Spine** | `~6 weeks` | Gates 1A→2b linearly through Ch. 0–16 (highlighting §3.3.4 lexical tones, §4.2.5 code-switching & §4.3 simultaneous translation) → HB-07 | Reproduce core algorithms and ship a real-time Voice Agent |
 | **Track C · DSP / LLM Dual-Background Fast-Track** | `2–4 weeks` | Skip familiar sections via [Overview Section 3](00_overview.md#sec-3) to target blind spots | Close cross-disciplinary acoustic or LLM gaps quickly |
 | **Track D · Frontier Research & Capstone Deployment** | `10–14 weeks` | Track B + Appendix C Gate 3 + Ch. 17–20 + all 8 handbooks | Derive frontier methods and run multi-GPU source reproductions |
 
@@ -368,11 +368,11 @@ While reading, inspect each figure and small hand-worked example before stepping
 
 > **Listening Safety Notice**: Always lower playback volume before playing any of the book's 112 `.wav` clips, as pure tones, clicks, and quantization artifacts sound noticeably louder than speech. Headphones are recommended for stereo full-duplex clips in Chapter 9 and 3D spatial soundfields in Chapter 18.
 
-Run the four commands below from the repository root to verify your local zero-GPU environment (on Windows PowerShell, replace `.venv/bin/python` with `.\.venv\Scripts\python.exe`):
+Run the four commands below from the repository root to verify your local zero-GPU environment (on Windows PowerShell, replace `.venv/bin/python` with `.\.venv\Scripts\python.exe`). For smooth browser audio seeking and embedded micro-simulators without `file://` limits, also run `.venv/bin/python scripts/serve_site.py` to launch the local HTTP 206 preview server at `http://127.0.0.1:8877/site_en/index.html`:
 
 ```bash
 .venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav
-.venv/bin/python scripts/omni_lab.py run quickstart
+.venv/bin/python scripts/omni_lab.py run quickstart --lang en
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises --lang en
 .venv/bin/python -m unittest discover -s tests -v
 ```

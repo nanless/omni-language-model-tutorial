@@ -1,5 +1,5 @@
 (() => {
-  const peer = document.querySelector(".course-lang");
+  const peer = document.querySelector(".course-lang, .topnav-lang");
   if (peer) {
     const rawHref = peer.getAttribute("href");
     if (rawHref && !rawHref.startsWith("#")) {
@@ -47,7 +47,7 @@
       cascade:
         "Active mode: Classic three-stage cascade (1150 ms). VAD endpointing (300 ms), ASR finalization (200 ms), LLM first token (350 ms), TTS first packet (220 ms), and network jitter (80 ms) stack serially while flattening paralinguistics at the text bottleneck.",
       bargein:
-        "Active mode: Five-state barge-in with KV rollback. Front-end NLMS-AEC suppresses speaker echo by 30.6 dB; a gentle listener backchannel at 450 ms stays in DUAL mode without halting, whereas a decisive barge-in at 970 ms yields and rolls back KV state within 150 ms.",
+        "Active mode: Five-state barge-in with KV rollback. Front-end NLMS-AEC suppresses speaker echo by 32.38 dB; a gentle listener backchannel at 450 ms stays in DUAL mode without halting, whereas a decisive barge-in at 970 ms yields and rolls back KV state within 150 ms.",
     };
 
     if (switches) switches.hidden = false;

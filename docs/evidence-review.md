@@ -1,6 +1,8 @@
+<a id="top"></a>
+
 # 怎样核对上游版本和引用依据
 
-[English](#english)
+[English](#english) · [回到课程站导读](../chapters/00_overview.md)
 
 在仓库根目录执行以下命令。它们只读本地文件，无需下载模型或安装上游项目。
 
@@ -21,9 +23,9 @@
 
 ## 2026-12-15 新增研究导读 · New readings
 
-本版新增 22 篇 2026 年 12 月的论文和技术报告，以及一篇解释直通梯度方差的早期论文。点击章号进入教材，点击研究名称查阅指定版本的原文。论文与技术报告的结果均保留各自的实验条件。比较模型时，先明确哪一个变量发生了变化。
+`2026-12-15` 基线新增 22 篇 2026 年 12 月的论文和技术报告，以及一篇解释直通梯度方差的早期论文。点击章号进入教材，点击研究名称查阅指定版本的原文。论文与技术报告的结果均保留各自的实验条件。比较模型时，先明确哪一个变量发生了变化。
 
-This edition adds 22 December 2026 papers and reports plus an earlier paper on straight-through gradient variance. Use the chapter links to find the discussion and the study links to open the cited revisions. Identify what changed between experiments before comparing their results.
+The `2026-12-15` baseline added 22 December 2026 papers and reports plus an earlier paper on straight-through gradient variance. Use the chapter links to find the discussion and the study links to open the cited revisions. Identify what changed between experiments before comparing their results.
 
 | 章节 / Chapter | 原文 / Source | 阅读时核对 | Question to check |
 |---|---|---|---|
@@ -36,18 +38,18 @@ This edition adds 22 December 2026 papers and reports plus an earlier paper on s
 | [7 中](../chapters/07_audio-understanding-reasoning.md#sec-7-4-5) · [EN](../chapters_en/07_audio-understanding-reasoning.md#sec-7-4-5) | [Not All Audio Counts](https://arxiv.org/html/2612.13543v1) | 移除音频以后，适配带来的增益还剩多少？ | How much of an adaptation gain survives audio ablation? |
 | [8 中](../chapters/08_music-sfx-av-generation.md#sec-8-3-2) · [EN](../chapters_en/08_music-sfx-av-generation.md#sec-8-3-2) | [StemCue](https://arxiv.org/html/2612.17710v1) | 剪辑师如何分别限制对白、音乐和音效的起止？ | How can an editor control individual audio stems over time? |
 | [8 中](../chapters/08_music-sfx-av-generation.md#sec-8-4-2) · [EN](../chapters_en/08_music-sfx-av-generation.md#sec-8-4-2) | [Language-queried separation](https://arxiv.org/html/2612.22063v1) | 分离质量与提示相关性需要哪些独立听测？ | How can listeners score separation quality and prompt relevance separately? |
+| [9 中](../chapters/09_full-duplex-dialogue.md#sec-9-2-2) · [EN](../chapters_en/09_full-duplex-dialogue.md#sec-9-2-2) | [Fish Audio ATD](https://arxiv.org/html/2612.21921v1) | 怎样分别测量轮次预测、可撤回起草和真正发声？ | How do we time turn prediction, revocable drafting and audible output separately? |
+| [9 中](../chapters/09_full-duplex-dialogue.md#sec-9-3-5) · [EN](../chapters_en/09_full-duplex-dialogue.md#sec-9-3-5) | [X-Live](https://arxiv.org/html/2612.14829v1) | 说话与工具请求并发时，何时才能确认结果？ | When can a speaking agent confirm a concurrent action? |
 | [11 中](../chapters/11_data-engineering-and-multimodal-pretraining.md#sec-11-4-2) · [EN](../chapters_en/11_data-engineering-and-multimodal-pretraining.md#sec-11-4-2) | [Qwen-Audio-3.1-Captioner](https://arxiv.org/html/2612.14740v1) | 事件从前一个窗口开始，当前窗口的时间坐标怎么写？ | How should a captioner time an event that began in a previous window? |
 | [13 中](../chapters/13_audio-reinforcement-learning.md#sec-13-2-1) · [EN](../chapters_en/13_audio-reinforcement-learning.md#sec-13-2-1) | [WaveRL](https://arxiv.org/html/2612.18324v1) | 师生词表不同时，如何通过波形评分？ | Can a teacher score speech from a different tokenizer? |
 | [13 中](../chapters/13_audio-reinforcement-learning.md#sec-13-2-3) · [EN](../chapters_en/13_audio-reinforcement-learning.md#sec-13-2-3) | [Binary gradient estimators](https://arxiv.org/pdf/2110.03549v2#page=7) | 低温时出现大梯度的概率怎样影响方差？ | How does the frequency of large gradients affect low-temperature variance? |
-| [9 中](../chapters/09_full-duplex-dialogue.md#sec-9-2-2) · [EN](../chapters_en/09_full-duplex-dialogue.md#sec-9-2-2) | [Fish Audio ATD](https://arxiv.org/html/2612.21921v1) | 怎样分别测量轮次预测、可撤回起草和真正发声？ | How do we time turn prediction, revocable drafting and audible output separately? |
-| [9 中](../chapters/09_full-duplex-dialogue.md#sec-9-3-5) · [EN](../chapters_en/09_full-duplex-dialogue.md#sec-9-3-5) | [X-Live](https://arxiv.org/html/2612.14829v1) | 说话与工具请求并发时，何时才能确认结果？ | When can a speaking agent confirm a concurrent action? |
 | [15 中](../chapters/15_evaluation-benchmarks-selection.md#sec-15-2-2) · [EN](../chapters_en/15_evaluation-benchmarks-selection.md#sec-15-2-2) | [VoiceJudge](https://arxiv.org/html/2612.18832v1) | 跨系统表现好的裁判能挑出同一系统的最佳候选吗？ | Can a cross-system judge rank takes from just one system? |
 | [15 中](../chapters/15_evaluation-benchmarks-selection.md#sec-15-3-3) · [EN](../chapters_en/15_evaluation-benchmarks-selection.md#sec-15-3-3) | [S2ST-VoiceEval](https://arxiv.org/html/2612.14337v2) | 换一种参照语言，音色相似度排序是否反转？ | Can changing the reference language reverse a speaker ranking? |
 | [15 中](../chapters/15_evaluation-benchmarks-selection.md#sec-15-4) · [EN](../chapters_en/15_evaluation-benchmarks-selection.md#sec-15-4) | [Cekura Bench](https://arxiv.org/html/2612.12131v1) | 让干扰跟随对话节点，怎样检查每次写入的工具参数？ | How can we align interruptions and check the exact tool arguments on each call? |
-| [18 中](../chapters/18_spatial-array-enhancement-bridge.md#sec-18-3-3) · [EN](../chapters_en/18_spatial-array-enhancement-bridge.md#sec-18-3-3) | [MovingListenerBench](https://arxiv.org/html/2612.19604v1) | 声源和听者分别移动时，模型能区分两者吗？ | Can a model distinguish listener motion from source motion? |
-| [17 中](../chapters/17_continuous-and-diffusion-audio-lm.md#sec-17-2-1) · [EN](../chapters_en/17_continuous-and-diffusion-audio-lm.md#sec-17-2-1) | [Hojo-TTS-Light V2](https://arxiv.org/html/2612.20795v1) | 连续潜帧预测和停止判断怎样分工？ | How does the model separate frame prediction from stopping? |
 | [16 中](../chapters/16_safety-watermarking-privacy.md#sec-16-2-4) · [EN](../chapters_en/16_safety-watermarking-privacy.md#sec-16-2-4) | [Tracing Shortcut Cues](https://arxiv.org/html/2612.15342v1) | 模型依赖的是原始语料，还是训练时裁剪出来的线索？ | Does the detector rely on cues introduced by preprocessing? |
 | [16 中](../chapters/16_safety-watermarking-privacy.md#sec-16-2-4) · [EN](../chapters_en/16_safety-watermarking-privacy.md#sec-16-2-4) | [SRDF](https://arxiv.org/html/2612.17016v1) | 语音内容真实，声道间的空间关系也真实吗？ | Can genuine speech contain reconstructed spatial cues? |
+| [17 中](../chapters/17_continuous-and-diffusion-audio-lm.md#sec-17-2-1) · [EN](../chapters_en/17_continuous-and-diffusion-audio-lm.md#sec-17-2-1) | [Hojo-TTS-Light V2](https://arxiv.org/html/2612.20795v1) | 连续潜帧预测和停止判断怎样分工？ | How does the model separate frame prediction from stopping? |
+| [18 中](../chapters/18_spatial-array-enhancement-bridge.md#sec-18-3-3) · [EN](../chapters_en/18_spatial-array-enhancement-bridge.md#sec-18-3-3) | [MovingListenerBench](https://arxiv.org/html/2612.19604v1) | 声源和听者分别移动时，模型能区分两者吗？ | Can a model distinguish listener motion from source motion? |
 | [19 中](../chapters/19_embodied-av-avatars-gui-agents.md#sec-19-5-1) · [EN](../chapters_en/19_embodied-av-avatars-gui-agents.md#sec-19-5-1) | [ELLSA-Bench](https://arxiv.org/html/2612.11226v1) | 哪些动作时序错误不会出现在最终文字记录中？ | Which errors in action timing are invisible in a final transcript? |
 | [20 中](../chapters/20_clinical-neuro-and-scientific-acoustics.md#sec-20-2) · [EN](../chapters_en/20_clinical-neuro-and-scientific-acoustics.md#sec-20-2) | [EEG vowel detection](https://arxiv.org/html/2612.21590v1) | 耳语条件下的元音检测能证明什么？ | What can vowel detection during whispered speech establish? |
 
@@ -144,6 +146,8 @@ This edition adds 22 December 2026 papers and reports plus an earlier paper on s
 `reading_sha256` 再把原句摘要与命题、出处、版本、阅读状态和适用条件绑定。维护者复核后可用 [`reading_digest(row)`](../scripts/review_evidence.py) 计算该条记录的新摘要。它能提示误换论文、误改版本或误升评级。能同时改动记录与摘要的人也能生成新的匹配值，故此检查不能替代独立复核或来源认证。
 
 ## English
+
+[简体中文](#top) · [Course Home](../chapters_en/00_overview.md)
 
 <a id="dec-2026-25-en"></a>
 

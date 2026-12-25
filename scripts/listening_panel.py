@@ -1,4 +1,4 @@
-"""Prepare offline blinded folders or analyse one fixed synthetic comparison.
+"""Prepare offline blinded folders or analyse one fixed deterministic contrast comparison.
 
 Each listener receives two opposite presentations plus an unscored identical
 control. Only listeners with both scored presentations enter the estimate.

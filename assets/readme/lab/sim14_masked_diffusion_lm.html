@@ -81,7 +81,7 @@
 </head>
 <body>
 <main>
-  <nav id="topNav" class="top-nav" aria-label="课程导航">
+  <nav id="topNav" class="top-nav" aria-label="课程导航" data-aria-zh="课程导航" data-aria-en="Course navigation">
     <div class="top-nav-group">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
       <a href="../../../site/17_continuous-and-diffusion-audio-lm.html" data-site-page="17_continuous-and-diffusion-audio-lm.html" data-i18n="backCh17">返回第 17 章正文 →</a>
@@ -123,7 +123,7 @@
     </div>
   </div>
 
-  <div class="ce-strip" role="group" aria-label="快捷反例触发器" id="ceGroup">
+  <div class="ce-strip" role="group" aria-label="快捷反例触发器" data-aria-zh="快捷反例触发器" data-aria-en="Quick counterexample triggers" id="ceGroup">
     <button type="button" id="ceOneStepBtn" class="ce-btn" aria-pressed="false" data-i18n="ceOneStep">反例 A：S=1 一步硬解蔽（无邻居上下文）</button>
     <button type="button" id="ceLowTauBtn" class="ce-btn" aria-pressed="false" data-i18n="ceLowTau">反例 B：τ=0.10 裸交叉熵坍缩至 0.2773 nats</button>
     <button type="button" id="ceUnstableBtn" class="ce-btn" aria-pressed="false" data-i18n="ceUnstable">反例 C：σ=0.10 &lt; 0.1414 暴露偏差发散</button>
@@ -131,7 +131,7 @@
     <button type="button" id="resetBtn" class="btn-reset" data-i18n="btnReset">恢复默认</button>
   </div>
 
-  <div class="tab-bar" role="tablist" aria-label="实验模块切换" id="sim14Tablist">
+  <div class="tab-bar" role="tablist" aria-label="实验模块切换" data-aria-zh="实验模块切换" data-aria-en="Experiment module tabs" id="sim14Tablist">
     <button type="button" role="tab" id="tab-mdlm" class="tab-btn" data-tab="mdlm" aria-selected="true" aria-controls="panel-mdlm" tabindex="0">
       <span class="t-k" data-i18n="t1k">TAB 1 · 吸收态掩码离散扩散</span>
       <span class="t-name" data-i18n="t1n">并行解蔽步进模拟器与 1/τ 期望考分拉平验证</span>
@@ -157,7 +157,7 @@
             <output id="seqLenVal">24 tokens</output>
           </div>
           <input id="seqLenRange" type="range" min="8" max="64" step="4" value="24">
-          <div class="actions" style="margin:.3rem 0 .1rem" role="group" aria-label="词串长度预设" id="lenPresets">
+          <div class="actions" style="margin:.3rem 0 .1rem" role="group" aria-label="词串长度预设" data-aria-zh="词串长度预设" data-aria-en="Sequence length presets" id="lenPresets">
             <button type="button" class="chip" data-len="12" aria-pressed="false">L=12</button>
             <button type="button" class="chip" data-len="24" aria-pressed="true">L=24</button>
             <button type="button" class="chip" data-len="36" aria-pressed="false">L=36</button>
@@ -171,7 +171,7 @@
             <output id="stepsVal">8 steps</output>
           </div>
           <input id="stepsRange" type="range" min="1" max="16" step="1" value="8">
-          <div class="actions" style="margin:.3rem 0 .1rem" role="group" aria-label="步数预设" id="stepPresets">
+          <div class="actions" style="margin:.3rem 0 .1rem" role="group" aria-label="步数预设" data-aria-zh="步数预设" data-aria-en="Step count presets" id="stepPresets">
             <button type="button" class="chip" data-steps="1" aria-pressed="false">S=1</button>
             <button type="button" class="chip" data-steps="2" aria-pressed="false">S=2</button>
             <button type="button" class="chip" data-steps="4" aria-pressed="false">S=4</button>
@@ -189,7 +189,7 @@
           <p class="slider-hint" data-i18n="hintRemask">设 0% 对应标准单调 MDLM（揭开即锁死）；调高则在中间步挑出最低置信位重盖回 [M]，利用新揭晓的邻居二次纠偏。</p>
         </div>
 
-        <div class="actions" role="group" aria-label="调度与策略选择" id="stratGroup">
+        <div class="actions" role="group" aria-label="调度与策略选择" data-aria-zh="调度与策略选择" data-aria-en="Schedule and policy selector" id="stratGroup">
           <button type="button" class="chip" data-sched="linear" aria-pressed="true" data-i18n="schLin">线性调度 1-τ</button>
           <button type="button" class="chip" data-sched="cosine" aria-pressed="false" data-i18n="schCos">余弦调度 cos(πτ/2)</button>
           <button type="button" class="chip" data-strat="confidence" aria-pressed="true" data-i18n="stConf">置信度优先</button>
@@ -197,7 +197,7 @@
           <button type="button" class="chip" data-strat="random" aria-pressed="false" data-i18n="stRand">随机解蔽</button>
         </div>
 
-        <div class="actions" role="group" aria-label="步进回放控制" id="playGroup">
+        <div class="actions" role="group" aria-label="步进回放控制" data-aria-zh="步进回放控制" data-aria-en="Step-by-step playback controls" id="playGroup">
           <button type="button" id="prevStepBtn" data-i18n="btnPrev">← 上一步</button>
           <button type="button" id="nextStepBtn" data-i18n="btnNext">下一步 →</button>
           <button type="button" id="jumpEndBtn" data-i18n="btnJumpEnd">跳至终步 S</button>
@@ -240,7 +240,7 @@
               <output id="tauVal">0.50</output>
             </div>
             <input id="tauRange" type="range" min="0.05" max="1.00" step="0.01" value="0.50">
-            <div class="actions" style="margin:.28rem 0 .06rem" role="group" aria-label="τ 快捷点" id="tauPresets">
+            <div class="actions" style="margin:.28rem 0 .06rem" role="group" aria-label="τ 快捷点" data-aria-zh="τ 快捷点" data-aria-en="Tau quick presets" id="tauPresets">
               <button type="button" class="chip" data-tau="0.10" aria-pressed="false">τ=0.10</button>
               <button type="button" class="chip" data-tau="0.25" aria-pressed="false">τ=0.25</button>
               <button type="button" class="chip" data-tau="0.50" aria-pressed="true">τ=0.50</button>
@@ -274,11 +274,11 @@
         <p class="viz-cap" data-i18n="capMdlm">(1a) 步进剩余 [M] 与置信度轨迹 与 (1b) “今天下雨” 4 字短语裸交叉熵 vs 1/τ 加权考分拉平曲线（恒等 2.7726 nats）</p>
         <span class="badge" id="badgeMdlm">2-Token ELBO Gap = 0.00e+0</span>
       </div>
-      <canvas id="mdlmCanvas" width="680" height="285" role="img" aria-label="吸收态掩码并行解蔽轨迹与 1/tau 期望考分拉平曲线"></canvas>
+      <canvas id="mdlmCanvas" width="680" height="285" role="img" aria-label="吸收态掩码并行解蔽轨迹与 1/tau 期望考分拉平曲线" data-aria-zh="吸收态掩码并行解蔽轨迹与 1/tau 期望考分拉平曲线" data-aria-en="Absorbing-mask parallel unmasking trajectory and 1/tau expected ELBO equalization curve"></canvas>
     </div>
 
     <div class="table-wrap">
-      <table class="lab-table" id="elboTable" aria-label="4 字短语多 τ 点裸交叉熵与 1/τ 加权考分核对表">
+      <table class="lab-table" id="elboTable" aria-label="4 字短语多 τ 点裸交叉熵与 1/τ 加权考分核对表" data-aria-zh="4 字短语多 τ 点裸交叉熵与 1/τ 加权考分核对表" data-aria-en="4-token phrase raw cross-entropy vs 1/tau weighted ELBO verification table">
         <thead>
           <tr>
             <th data-i18n="thTau">遮罩率 τ_mask</th>
@@ -308,7 +308,7 @@
             <output id="sigmaVal">0.160</output>
           </div>
           <input id="sigmaRange" type="range" min="0.000" max="1.000" step="0.005" value="0.160">
-          <div class="actions" style="margin:.32rem 0 .1rem" role="group" aria-label="σ 预设点" id="sigmaPresets">
+          <div class="actions" style="margin:.32rem 0 .1rem" role="group" aria-label="σ 预设点" data-aria-zh="σ 预设点" data-aria-en="Sigma presets" id="sigmaPresets">
             <button type="button" class="chip" data-sigma="0.000" aria-pressed="false">σ=0.00</button>
             <button type="button" class="chip" data-sigma="0.100" aria-pressed="false">σ=0.10 (发散)</button>
             <button type="button" class="chip" data-sigma="0.160" aria-pressed="true">σ=0.16 (1 kbps 严带)</button>
@@ -324,7 +324,7 @@
             <output id="dimVal">D = 64</output>
           </div>
           <input id="dimRange" type="range" min="16" max="128" step="16" value="64">
-          <div class="actions" style="margin:.3rem 0 .1rem" role="group" aria-label="维度预设" id="dimPresets">
+          <div class="actions" style="margin:.3rem 0 .1rem" role="group" aria-label="维度预设" data-aria-zh="维度预设" data-aria-en="Latent dimension presets" id="dimPresets">
             <button type="button" class="chip" data-dim="16" aria-pressed="false">D=16 (走廊消失)</button>
             <button type="button" class="chip" data-dim="32" aria-pressed="false">D=32</button>
             <button type="button" class="chip" data-dim="64" aria-pressed="true">D=64 (VibeVoice)</button>
@@ -365,7 +365,7 @@
         <div id="explainSigma" class="note-box" aria-live="polite"></div>
 
         <div class="table-wrap">
-          <table class="lab-table" id="bandTable" aria-label="σ-VAE 双级带边界数值核对表">
+          <table class="lab-table" id="bandTable" aria-label="σ-VAE 双级带边界数值核对表" data-aria-zh="σ-VAE 双级带边界数值核对表" data-aria-en="Sigma-VAE dual-corridor boundary numerical table">
             <thead>
               <tr>
                 <th data-i18n="thBandName">设计走廊 / 边界</th>
@@ -385,7 +385,7 @@
         <p class="viz-cap" data-i18n="capSigma">(2a) σ-VAE 双级带（失稳红区 / 1 kbps 严带 / VibeVoice 500 bps 残差带 / 过噪区）与 λ_cl、码率曲线 与 (2b) 120 步展开误差包络</p>
         <span class="badge" id="badgeSigma">σ_min=0.1414 · σ_1k=0.1717 · σ_500=0.3930</span>
       </div>
-      <canvas id="sigmaCanvas" width="680" height="285" role="img" aria-label="sigma-VAE 双级带码率与李雅普诺夫稳定曲线"></canvas>
+      <canvas id="sigmaCanvas" width="680" height="285" role="img" aria-label="sigma-VAE 双级带码率与李雅普诺夫稳定曲线" data-aria-zh="sigma-VAE 双级带码率与李雅普诺夫稳定曲线" data-aria-en="Sigma-VAE dual-band bitrate and Lyapunov stability curve"></canvas>
     </div>
   </section>
 
@@ -921,7 +921,16 @@ if (typeof window !== "undefined") window.Sim14 = Sim14;
     getCanvasPalette: () => ({ bg: "#FAF8F2", plotBg: "#FFFFFF", grid: "#E0DAD0", border: "#262A30", ink: "#14191F", muted: "#525D69", teal: "#0F6A73", tealSoft: "#93C2C7", red: "#B42318", redSoft: "#E6A8A2", amber: "#B45309", green: "#1F6F4A", indigo: "#5B4B9A", pillBg: "#FAF8F2", pillBorder: "#D5CEC0", pillText: "#5A3D28" }),
     initThemeAndEmbed: () => ({ embed: false, theme: "light" }),
     schedulePostHeight: () => {},
-    syncSiteLinks: () => {}
+    syncSiteLinks: lang => {
+      const base = lang === "en" ? "../../../site_en/" : "../../../site/";
+      document.querySelectorAll("a[data-site-page]").forEach(a => {
+        if (a.dataset.sitePage) a.setAttribute("href", base + a.dataset.sitePage);
+      });
+      document.querySelectorAll("[data-aria-en], [data-aria-zh]").forEach(el => {
+        const v = lang === "en" ? el.getAttribute("data-aria-en") : el.getAttribute("data-aria-zh");
+        if (v) el.setAttribute("aria-label", v);
+      });
+    }
   };
 
   Core.initThemeAndEmbed({ labId: "sim14" });

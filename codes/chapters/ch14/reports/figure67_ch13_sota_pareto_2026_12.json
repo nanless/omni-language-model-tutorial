@@ -11,7 +11,7 @@
     "reports/snapshots/2026-12.json": "5daf3f57ef319e7317e5baf9e04271c6640408bbe3846b8d9eb4987e3a3d6f37",
     "scripts/asr_plot_data.py": "043a1f772f72bb7eef21995de2372056015e51d4db688adcd7c9e6458aed37c3",
     "scripts/benchmark_evidence.py": "f93fe76920d008a1b1493e890804765c5572dacb46edcb4f865c188a8b6b92ec",
-    "scripts/book_manifest.json": "53fde8ff85d7a4cf7ef115b90286ec5d389346dff70d3bf1db254aa1d7736e39",
+    "scripts/book_manifest.json": "1ed09ede8cc0239f867a3e12058dfe7f56ad997a581aa697d238f70c201a654c",
     "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
     "scripts/make_quant_part2.py": "b5dc895a0936238494812ace6d9a28d7803e4069b8951b49cf5420527a03c2b8",
     "scripts/quant_style.py": "7525ac5b8004a69c8dac6752b7c46e467183da138737221096f61eee7c7edcef"

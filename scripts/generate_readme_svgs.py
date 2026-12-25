@@ -156,8 +156,8 @@ def build_course_cover(lang: str, animated: bool) -> str:
         title = "全模态与实时全双工语音语言模型三步核心机制示意图"
         desc = (
             "顶部三步路径以通俗副标题概括全书主线。左上方展示 24 kHz 连续波形（附 100 Hz 对数梅尔时频视图）"
-            "经 Split-RVQ 编码压缩为 12.5 Hz 的 8 路离散码本（CB0 语义 + CB1..7 声学）；左下方展示 Thinker 大脑与 "
-            "Talker 嘴巴双流解耦、3D TMRoPE 40 ms 音视时钟、同帧 8 码本多码本残差预测（CB0 + CB1 + CB2–7）及因果 "
+            "经 Split-RVQ 编码压缩为 12.5 Hz 的 8 路离散码本（CB0 语义 + CB1–7 声学）；左下方展示 Thinker 大脑与 "
+            "Talker 嘴巴双流解耦、3D TMRoPE 40 ms 音视时钟、同帧 8 码本帧内多码本残差头 (MTP)（CB0 + CB1 + CB2–7）及因果 "
             "Code2Wav 流式合成；右侧以同色图例对比级联管线 1150 ms 与原生全双工 320 ms 延迟瀑布，并展示回馈词保流与真实打断 150 ms 让话及 KV 回滚。"
         )
         step1 = "01 · 连续声波 → 12.5 Hz 离散码"
@@ -176,9 +176,9 @@ def build_course_cover(lang: str, animated: bool) -> str:
         p1_cap_l = "连续声波与时频视图"
         p1_enc_sub = "分层残差量化"
         p1_enc_cb0 = "CB0 语义"
-        p1_enc_cb1 = "CB1..7 声学"
+        p1_enc_cb1 = "CB1–7 声学"
         p1_enc_tot = "共 8 路码本"
-        p1_cap_r = "8 路码本：CB0 语义(说啥) + CB1..7 声学(音色)"
+        p1_cap_r = "8 路码本：CB0 语义(说啥) + CB1–7 声学(音色)"
 
         p2_title = "多流主干 · Thinker–Talker 解耦与流式合成"
         p2_badge = "3D TMRoPE · 40 ms 时钟 · 8 码本"
@@ -188,15 +188,15 @@ def build_course_cover(lang: str, animated: bool) -> str:
         p2_vid_lbl = "视V"
         p2_tok_lbls = ("词1", "词2", "词3")
         p2_thinker_sub1 = "理解音视频 · 专注文本推理"
-        p2_thinker_sub2_svg = '传隐状态 h<tspan dy="2" font-size="8.4">t</tspan><tspan dy="-2"> 给嘴巴</tspan>'
-        p2_talker_hdr = "Talker (多码本并行头)"
+        p2_thinker_sub2_svg = '隐态 h<tspan dy="2" font-size="8.4">t</tspan><tspan dy="-2"> / 语义桥接</tspan>'
+        p2_talker_hdr = "Talker (帧内残差头 MTP)"
         p2_frame_t = "帧 t (同帧)"
         p2_mtp_cb0 = "语义 809"
         p2_mtp_cb1 = "声学 518"
         p2_mtp_cb2 = "残差 2–7"
-        p2_talker_sub = "同帧补全 8 码本（多码本并行头）"
+        p2_talker_sub = "帧内多码本残差头 (MTP) · 8 码本"
         p2_voc_sub = "因果声码器"
-        p2_footer = "解耦优势：大脑专注推理不降智（零语音税），嘴巴按 80 ms 帧流式出声"
+        p2_footer = "解耦优势：隔离声学梯度、显著压低输出侧语音税，按 80 ms 帧流式出声"
 
         p3_title = "延迟瀑布对比与全双工重叠交互"
         p3_sub = "级联 1150 ms vs 原生全双工 320 ms（快 3.59×）"
@@ -216,8 +216,8 @@ def build_course_cover(lang: str, animated: bool) -> str:
         desc = (
             "Three-stage overview with plain-language subtitles: top-left compresses a 24 kHz "
             "waveform (paired with a 100 Hz Log-Mel spectral view) via Split-RVQ into 8 discrete "
-            "12.5 Hz codebooks (CB0 semantic plus CB1-7 acoustic); bottom-left bridges a 40 ms "
-            "3D TMRoPE Thinker into a same-frame 8-codebook parallel residual Talker (CB0, CB1, CB2-7) "
+            "12.5 Hz codebooks (CB0 semantic plus CB1–7 acoustic); bottom-left bridges a 40 ms "
+            "3D TMRoPE Thinker into a same-frame 8-codebook residual Talker head (MTP: CB0, CB1, CB2–7) "
             "and causal Code2Wav vocoder; right uses color-matched legends to compare the 1150 ms "
             "cascaded latency waterfall against 320 ms native full-duplex (3.59x faster) plus "
             "backchannel preservation vs. 150 ms barge-in yield with KV rollback."
@@ -250,15 +250,15 @@ def build_course_cover(lang: str, animated: bool) -> str:
         p2_vid_lbl = "Vid"
         p2_tok_lbls = ("T1", "T2", "T3")
         p2_thinker_sub1 = "Multimodal LLM reasoning"
-        p2_thinker_sub2_svg = 'Passes hidden h<tspan dy="2" font-size="8.4">t</tspan><tspan dy="-2"> to Talker</tspan>'
-        p2_talker_hdr = "Talker (8-CB Head)"
+        p2_thinker_sub2_svg = 'Hidden h<tspan dy="2" font-size="8.4">t</tspan><tspan dy="-2"> / semantic bridge</tspan>'
+        p2_talker_hdr = "Talker (8-CB MTP Head)"
         p2_frame_t = "Frame t"
         p2_mtp_cb0 = "Sem 809"
         p2_mtp_cb1 = "Aco 518"
         p2_mtp_cb2 = "Res 2–7"
-        p2_talker_sub = "Same-frame 8-CB Parallel Head"
+        p2_talker_sub = "Same-frame 8-CB Residual Head (MTP)"
         p2_voc_sub = "Causal Voc."
-        p2_footer = "Decoupled benefit: keeps LLM IQ intact while streaming 80 ms audio chunks"
+        p2_footer = "Isolates acoustic gradients to curb output voice tax while streaming 80 ms chunks"
 
         p3_title = "Latency Waterfall & Full-Duplex Overlap"
         p3_sub = "Cascade 1150 ms vs Native 320 ms (3.59× faster)"
@@ -346,7 +346,7 @@ def build_course_cover(lang: str, animated: bool) -> str:
     )
     mel_cells = "\n".join(_mel_heatmap_rects(x0=35, y0=206, width=138, height=40, cols=20, rows=6))
 
-    # Panel 1 Split-RVQ token grid (5 frames x 4 rows covering 8 codebooks: CB0 + CB1..7)
+    # Panel 1 Split-RVQ token grid (5 frames x 4 rows covering 8 codebooks: CB0 + CB1–7)
     cb0_ids = ["412", "809", "104", "627", "953"]
     cb1_ids = ["073", "518", "294", "841", "162"]
     cb2_ids = ["319", "642", "088", "475", "910"]
@@ -605,11 +605,11 @@ def build_course_cover(lang: str, animated: bool) -> str:
   <text x="245" y="196" text-anchor="middle" fill="#EFC97D" font-family="{FONT_MONO}" font-size="10.0" font-weight="700">{_xml_escape(p1_enc_cb1)}</text>
   <text x="245" y="215" text-anchor="middle" fill="#C7C1B5" font-family="{font}" font-size="10.0">{_xml_escape(p1_enc_tot)}</text>
 
-  <!-- Split arrows from Encoder to Semantic CB0 and Acoustic CB1..7 -->
+  <!-- Split arrows from Encoder to Semantic CB0 and Acoustic CB1–7 -->
   <path d="M290 148H300V136H308" fill="none" stroke="{BLUE}" stroke-width="1.6" marker-end="url(#arr-blue)"/>
   <path d="M290 192H300V196H308" fill="none" stroke="{AMBER}" stroke-width="1.6" marker-end="url(#arr-amber)"/>
 
-  <!-- Stage C: 12.5 Hz Discrete Token Grid (8 codebooks: CB0 + CB1..7) -->
+  <!-- Stage C: 12.5 Hz Discrete Token Grid (8 codebooks: CB0 + CB1–7) -->
   <rect x="310" y="99" width="260" height="154" rx="6" fill="{PAPER}" stroke="{SUBCARD_BORDER}"/>
   <text x="318" y="116" fill="{INK_MUTED}" font-family="{FONT_MONO}" font-size="10.0" font-weight="600">t(ms)</text>
   <text x="318" y="140" fill="{BLUE}" font-family="{FONT_MONO}" font-size="10.4" font-weight="700">CB0</text>

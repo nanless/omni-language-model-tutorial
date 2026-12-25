@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="49b308505aec">
+<meta name="tutorial-source-digest" content="e11a9c169158">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
-<title>手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南 · 全模态与语音语言模型教程</title>
+<title>手册 05 · 338 道零 GPU 练习、139 段随仓 WAV 与 14 枚交互工具指南 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
 <meta name="omni-repo-root" content="../../">
 <script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;if(localStorage.getItem('omni_tutorial_beginner')==='1')document.documentElement.classList.add('beginner-mode');}catch(e){}})();</script>
@@ -36,13 +36,14 @@ window.MathJax = {
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
 <div class="nav-part">交互工具与生态看板</div><ul class="nav-list">
+<li><a href="../index.html#course-cases">4 组反例试听与 112 段音频地图</a></li>
 <li><a href="../ecosystem.html">生态图谱与三轨成本看板</a></li>
 <li><a href="../glossary.html">交互术语词典与符号消歧</a></li>
 </ul>
 <div class="nav-part">第 0 部分 · 零 GPU 入门与全景导览</div><ul class="nav-list">
 <li><a href="../index.html">导读与导航</a>
 </li>
-<li><a href="../00a_quickstart.html">入门前哨 · 15 分钟零 GPU 听觉与延迟体验</a>
+<li><a href="../00a_quickstart.html">入门前哨：15 分钟零 GPU 上手与学习路线指南</a>
 </li>
 </ul>
 <div class="nav-part">第一部分 · 信号数学基石、问题定义与音频表征</div><ul class="nav-list">
@@ -100,7 +101,7 @@ window.MathJax = {
 </li>
 </ul>
 <div class="nav-part">附录与按需参考基准</div><ul class="nav-list">
-<li><a href="../21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱</a>
+<li><a href="../21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</a>
 </li>
 <li><a href="../22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
 </li>
@@ -113,11 +114,11 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="05_exercises_audio_and_labs.html" class="active">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="05_exercises_audio_and_labs.html" class="active">手册 05 · 338 道零 GPU 练习、139 段随仓 WAV 与 14 枚交互工具指南</a></li>
 <li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
-<div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
+<div class="nav-part">综合浏览器实验室（6）</div><ul class="nav-list">
 <li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ 比特率失真实验室</a></li>
 <li><a href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
 <li><a href="../../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
@@ -125,14 +126,23 @@ window.MathJax = {
 <li><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</a></li>
 <li><a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
 </ul>
+<div class="nav-part">章节微模拟器（8）</div><ul class="nav-list">
+<li><a href="../../assets/readme/lab/sim01_math_sampling_stft_rope.html">Sim-01 · 采样混叠真 FFT、STFT 窗长权衡与 RoPE 复平面旋转</a></li>
+<li><a href="../../assets/readme/lab/sim02_frontend_mel_rf.html">Sim-02 · HTK/Slaney 梅尔滤波器与扩张卷积感受野</a></li>
+<li><a href="../../assets/readme/lab/sim04_ctc_rnnt_lattice.html">Sim-04 · CTC 路径折叠与 RNN-T / TDT 二维格点动态规划实验室</a></li>
+<li><a href="../../assets/readme/lab/sim09_data_mix_replay.html">Sim-09 · 温度缩放多域混合、文本回放遗忘 ODE 与 DPO/SimPO 长度偏置台</a></li>
+<li><a href="../../assets/readme/lab/sim12_wer_cer_mer_diff.html">Sim-12 · 中英混说 WER / CER / MER 归一化陷阱真编辑距离 Diff</a></li>
+<li><a href="../../assets/readme/lab/sim13_watermark_privacy.html">Sim-13 · 三代水印抗 Codec 攻击、McAdams 声纹匿名化与全球合规审计台</a></li>
+<li><a href="../../assets/readme/lab/sim14_masked_diffusion_lm.html">Sim-14 · 吸收态掩码并行解蔽、1/τ 考分拉平与 σ-VAE 双级带检核台</a></li>
+<li><a href="../../assets/readme/lab/sim16_av_lipsync_estop.html">Sim-16 · ITU-R BT.1359 音画同步感知器与具身机器人语音急停阻尼净空台</a></li>
+</ul>
 </nav></details>
   </aside>
-  <script>(function(){if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}})();</script>
   <div class="page-col">
-  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="../index.html"><span>首页</span></a><details class="topnav-dropdown is-active" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="实战手册菜单"><span>实战手册</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">源码与 GPU 复现研究手册总索引</span></a><a class="topnav-menu-item" role="menuitem" href="01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</span></a><a class="topnav-menu-item" role="menuitem" href="02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</span></a><a class="topnav-menu-item" role="menuitem" href="03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span></a><a class="topnav-menu-item" role="menuitem" href="04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span></a><a class="topnav-menu-item" role="menuitem" href="05_exercises_audio_and_labs.html" aria-current="page"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</span></a><a class="topnav-menu-item" role="menuitem" href="06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</span></a><a class="topnav-menu-item" role="menuitem" href="07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="交互实验室菜单"><span>实验室</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab01_mel_rvq_codec.html"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel 谱与 RVQ 比特率失真实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">多流延迟模式与 3D TMRoPE 时空同步实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab03_flow_matching_ode.html"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM 流匹配、CFG 与少步蒸馏实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab04_duplex_latency_bargein.html"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">全双工打断、回馈词与 V2V 延迟瀑布实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab06_quantization_vram_spatial.html"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">异构量化、显存预算与 FOA 空间坍缩实验室</span></a></div></details><a class="topnav-link" href="../ecosystem.html"><span>生态图谱</span></a><a class="topnav-link" href="../glossary.html"><span>术语词典</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><span>全文搜索</span> <kbd>/</kbd></button><a class="topnav-lang" href="../../site_en/research/05_exercises_audio_and_labs.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><button type="button" class="topnav-toggle-btn" data-toggle-beginner aria-pressed="false" aria-label="切换新手精简 / 完整推导模式">新手模式</button></div></nav></header>
+  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="../index.html"><span>首页</span></a><details class="topnav-dropdown is-active" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="实战手册菜单"><span>实战手册</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">源码与 GPU 复现研究手册总索引</span></a><a class="topnav-menu-item" role="menuitem" href="01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">神经音频编解码器与语音 Tokenizer 源码复现</span></a><a class="topnav-menu-item" role="menuitem" href="02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR、TTS 与全模态开源模型推理源码剖析</span></a><a class="topnav-menu-item" role="menuitem" href="03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span></a><a class="topnav-menu-item" role="menuitem" href="04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span></a><a class="topnav-menu-item" role="menuitem" href="05_exercises_audio_and_labs.html" aria-current="page"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 道零 GPU 练习、139 段随仓 WAV 与 14 枚交互工具指南</span></a><a class="topnav-menu-item" role="menuitem" href="06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">语料全表、定量榜单快照、268 仓库四层许可与勘误总账</span></a><a class="topnav-menu-item" role="menuitem" href="07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="交互实验室菜单"><span>实验室</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><div class="topnav-menu-group" style="padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase;">综合浏览器实验室（6）</div><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab01_mel_rvq_codec.html"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel 谱与 RVQ 比特率失真实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">多流延迟模式与 3D TMRoPE 时空同步实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab03_flow_matching_ode.html"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM 流匹配、CFG 与少步蒸馏实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab04_duplex_latency_bargein.html"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">全双工打断、回馈词与 V2V 延迟瀑布实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab06_quantization_vram_spatial.html"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">异构量化、显存预算与 FOA 空间坍缩实验室</span></a><div class="topnav-menu-group" style="padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase;margin-top:5px;padding-top:7px;border-top:1px solid var(--line);">章节微模拟器（8）</div><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim01_math_sampling_stft_rope.html"><span class="topnav-badge topnav-badge--lab">Sim-01</span><span class="topnav-item-title">采样混叠真 FFT、STFT 窗长权衡与 RoPE 复平面旋转</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim02_frontend_mel_rf.html"><span class="topnav-badge topnav-badge--lab">Sim-02</span><span class="topnav-item-title">HTK/Slaney 梅尔滤波器与扩张卷积感受野</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim04_ctc_rnnt_lattice.html"><span class="topnav-badge topnav-badge--lab">Sim-04</span><span class="topnav-item-title">CTC 路径折叠与 RNN-T / TDT 二维格点动态规划实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim09_data_mix_replay.html"><span class="topnav-badge topnav-badge--lab">Sim-09</span><span class="topnav-item-title">温度缩放多域混合、文本回放遗忘 ODE 与 DPO/SimPO 长度偏置台</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim12_wer_cer_mer_diff.html"><span class="topnav-badge topnav-badge--lab">Sim-12</span><span class="topnav-item-title">中英混说 WER / CER / MER 归一化陷阱真编辑距离 Diff</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim13_watermark_privacy.html"><span class="topnav-badge topnav-badge--lab">Sim-13</span><span class="topnav-item-title">三代水印抗 Codec 攻击、McAdams 声纹匿名化与全球合规审计台</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim14_masked_diffusion_lm.html"><span class="topnav-badge topnav-badge--lab">Sim-14</span><span class="topnav-item-title">吸收态掩码并行解蔽、1/τ 考分拉平与 σ-VAE 双级带检核台</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim16_av_lipsync_estop.html"><span class="topnav-badge topnav-badge--lab">Sim-16</span><span class="topnav-item-title">ITU-R BT.1359 音画同步感知器与具身机器人语音急停阻尼净空台</span></a></div></details><a class="topnav-link" href="../ecosystem.html"><span>生态图谱</span></a><a class="topnav-link" href="../glossary.html"><span>术语词典</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><span>全文搜索</span> <kbd>/</kbd></button><a class="topnav-lang" href="../../site_en/research/05_exercises_audio_and_labs.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><button type="button" class="topnav-toggle-btn" data-toggle-beginner aria-pressed="false" aria-label="切换新手精简 / 完整推导模式">新手模式</button></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
     <nav class="breadcrumb" aria-label="当前位置">
-      <span><a href="../index.html">首页</a> / 源码手册 / 手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</span>
+      <span><a href="../index.html">首页</a> / 源码手册 / 手册 05 · 338 道零 GPU 练习、139 段随仓 WAV 与 14 枚交互工具指南</span>
       <span class="lang-pill">
         <a href="../../site_en/research/05_exercises_audio_and_labs.html" lang="en" hreflang="en">English</a>
         <a href="../../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
@@ -160,19 +170,19 @@ window.MathJax = {
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong><code>omni-lab run &lt;chID&gt; &lt;EID&gt;</code></strong></td>
-<td style="text-align: left;">按<strong>现行 26 章编号</strong>自动路由到对应底层兼容包并运行单题（支持 <code>--trace</code> / <code>--json</code> / <code>--mode student</code>）</td>
-<td style="text-align: left;"><code>omni-lab run ch04 E04-01 --trace</code> 或 <code>omni-lab run ch11 E11-01</code></td>
+<td style="text-align: left;"><strong><code>scripts/omni_lab.py run &lt;target&gt;</code></strong></td>
+<td style="text-align: left;">按<strong>现行 26 章编号或题号</strong>自动路由至对应底层兼容包并运行单题或整章（支持 <code>--trace</code> / <code>--json</code> / <code>--mode student</code> / <code>--list</code>；可编辑安装后等价于 <code>omni-lab</code>）</td>
+<td style="text-align: left;"><code>.venv/bin/python scripts/omni_lab.py run E04-01 --trace</code> 或 <code>run ch04 --list</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong><code>omni-lab list &lt;chID&gt;</code></strong></td>
-<td style="text-align: left;">按现行章号列出该章全部练习、难度徽章与底层兼容包路径</td>
-<td style="text-align: left;"><code>omni-lab list ch09</code> 或 <code>omni-lab list appendix_b</code></td>
+<td style="text-align: left;"><strong><code>scripts/omni_lab.py list</code></strong></td>
+<td style="text-align: left;">列出全书 26 篇主文档的现行章号、底层兼容包路径与题数；搭配 <code>labs</code> 列出全部 14 枚交互工具</td>
+<td style="text-align: left;"><code>.venv/bin/python scripts/omni_lab.py list</code> 或 <code>labs</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong><code>omni-lab audio &lt;chID&gt;</code></strong></td>
-<td style="text-align: left;">按现行章号调用对应音频生成器的 <code>--guide</code> / <code>--check</code> / <code>--custom-*</code></td>
-<td style="text-align: left;"><code>omni-lab audio ch09 --guide --lang zh</code></td>
+<td style="text-align: left;"><strong><code>scripts/omni_lab.py audio &lt;chID&gt;</code></strong></td>
+<td style="text-align: left;">按现行章号运行对应音频生成器的盲听导览（默认即 <code>--guide</code>）或零写入 <code>--check</code> / <code>--list-only</code></td>
+<td style="text-align: left;"><code>.venv/bin/python scripts/omni_lab.py audio ch09 --lang zh</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--list</code></td>
@@ -230,11 +240,12 @@ window.MathJax = {
 python3 -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. 推荐：统一语义 CLI omni-lab（直接按现行 26 章编号路由，零记忆负担）
-omni-lab list ch04                              # 第 4 章 ASR（自动路由至兼容包 ch05）
-omni-lab run ch04 E04-01 --trace                # 运行第 4 章第 1 题并打印分步追踪
-omni-lab run ch11 E11-01 --json                 # 运行第 11 章数据工程第 1 题（兼容包 ch09）
-omni-lab audio ch09 --guide --lang zh           # 第 9 章全双工音频导览（兼容包 ch11）
+# 1. 推荐：统一语义 CLI scripts/omni_lab.py（按现行 26 章编号与题号自动路由，执行 pip install -e . --no-deps 后可直接用 omni-lab）
+.venv/bin/python scripts/omni_lab.py list                         # 列出全书 26 篇与底层兼容包映射
+.venv/bin/python scripts/omni_lab.py run ch04 --list              # 第 4 章 ASR 题单（自动路由至兼容包 ch05）
+.venv/bin/python scripts/omni_lab.py run E04-01 --trace           # 运行第 4 章第 1 题并打印分步追踪
+.venv/bin/python scripts/omni_lab.py run E11-01 --json            # 运行第 11 章数据工程第 1 题（兼容包 ch09）
+.venv/bin/python scripts/omni_lab.py audio ch09 --lang zh         # 第 9 章全双工音频盲听导览（兼容包 ch11）
 
 # 2. 兼容模块直连：先跑 15 分钟入门前哨与第 0 章基础数学练习
 .venv/bin/python -m codes.chapters.ch00.quickstart_demo
@@ -269,12 +280,12 @@ omni-lab audio ch09 --guide --lang zh           # 第 9 章全双工音频导览
 <ol>
 <li><strong>第 0～10 分钟（免安装双实验室）</strong>：浏览器双击打开 <a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1</a> 拖动 <code>Q=1→8</code> 并勾选“普通话四声反例”；再打开 <a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4</a> 勾选“咖啡馆噪声回馈词”，亲眼看清级联 1150 ms 误切与全双工 320 ms 续说。</li>
 <li><strong>第 10～20 分钟</strong>。按 <code>--guide</code> 提示试听第 6 章（兼容目录 <code>ch04</code>）多流错位回声、第 11 章（兼容目录 <code>ch09</code>）递归塌缩、第 13 章（兼容目录 <code>ch10</code>）冻结 ASR 诱发的机械顿读与第 14 章（兼容目录 <code>ch13</code>）声码器蜂鸣。</li>
-<li><strong>第 20～30 分钟（单题 <code>--trace</code> 亲手对拍）</strong>：执行 <code>omni-lab run ch11 E11-01 --trace</code>（等价底层直连 <code>chapter09_experiments --exercise E11-01 --trace</code>）与 <code>quickstart_demo</code>（入门流水线全景见 <a href="../../figures/fig165_concept_quickstart_lab_pipeline.png"><code>fig165</code></a>），把终端逐步打印的形状和分贝值与正文公式逐项对应。</li>
+<li><strong>第 20～30 分钟（单题 <code>--trace</code> 亲手对拍）</strong>：执行 <code>.venv/bin/python scripts/omni_lab.py run E11-01 --trace</code>（等价底层直连 <code>chapter09_experiments --exercise E11-01 --trace</code>）与 <code>quickstart_demo</code>（入门流水线全景见 <a href="../../figures/fig165_concept_quickstart_lab_pipeline.png"><code>fig165</code></a>），把终端逐步打印的形状和分贝值与正文公式逐项对应。</li>
 </ol>
 <hr />
 <h2 id="sec-2">2. 全书 26 篇主文档 338 道零 GPU 练习与 36 个纯 NumPy 内核映射表（<code>[A-一手源码核验]</code>）</h2>
-<p>下表按<strong>现行 26 章正文题号</strong>计数，并同时标注底层兼容代码包路径（<code>scripts/book_manifest.json</code> 的 <code>code_pkg</code>；推荐直接用 <code>omni-lab run &lt;现行章ID&gt; &lt;正文题号&gt;</code> 避免记忆目录偏移）。第 11 章有 8 道正文题，另有 4 个仅供命令行运行的扩展 <code>E11-09</code>～<code>E11-12</code>（位于兼容包 <code>ch09</code>）。附录 B（第 22 篇）正在将正文 12 题（<code>--exercise E22-01..12</code>）与 8 张分诊卡（<code>--triage-card C01..C08</code>）解耦；兼容旧入口下 CLI 主键 <code>E22-01</code>～<code>E22-04</code> 依次对应正文 01～02、03～04、05～06、07～08 四组题，主键 05～08 依次对应正文 09～12。</p>
-<p>复现附录 B 正文回滚题 <code>E22-09</code> 时，推荐使用 <code>omni-lab run appendix_b E22-09</code>（或在旧兼容直连模式下运行 <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-05</code>）。附录 C（第 23 篇）的 <code>E23-01</code>～<code>E23-06</code> 对应主键 <code>23.1</code>～<code>23.6</code>。在仓库根目录运行 <code>.venv/bin/python scripts/check_exercise_catalog.py</code> 核对双语映射。</p>
+<p>下表按<strong>现行 26 章正文题号</strong>计数，并同时标注底层兼容代码包路径（<code>scripts/book_manifest.json</code> 的 <code>code_pkg</code>；推荐直接用 <code>.venv/bin/python scripts/omni_lab.py run &lt;正文题号&gt;</code> 避免记忆目录偏移）。第 11 章有 8 道正文题，另有 4 个仅供命令行运行的扩展 <code>E11-09</code>～<code>E11-12</code>（位于兼容包 <code>ch09</code>）。附录 B（第 22 篇）已将正文 12 题（<code>--exercise E22-01..E22-12</code>）与 8 张值班排障卡（<code>--triage-card C01..C08</code>）独立分轨，均支持单独运行。</p>
+<p>复现附录 B 正文回滚题 <code>E22-09</code> 时，运行 <code>.venv/bin/python scripts/omni_lab.py run E22-09</code>（或直连 <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-09</code>；对应值班排障卡为 <code>--triage-card C05</code> 或 <code>scripts/omni_lab.py run C05</code>）。附录 C（第 23 篇）的 <code>E23-01</code>～<code>E23-06</code> 对应主键 <code>23.1</code>～<code>23.6</code>。在仓库根目录运行 <code>.venv/bin/python scripts/check_exercise_catalog.py</code> 核对双语映射。</p>
 <p>全套套件共包含 <strong>1 个基础练习脚本 + 19 个章级实验脚本 + 3 个附录验证器</strong>（合计 <strong>23 套</strong>），底层共享 <strong>36 个唯一实现的纯 NumPy 算法核</strong>（跨章仅引用不重复复制，其中对应第 15～20 章的兼容包 <code>ch14</code>–<code>ch19</code> 6 个门面模块拆分为 20 个 <code>&lt;= 570</code> 行聚焦子模块）。</p>
 <h3 id="sec-2-1">2.1 导读、数学预备与底层核心架构（第 0～3 章，共 56 题）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（章节文件与主题 / 练习编号与题数）"><table>
@@ -509,8 +520,8 @@ omni-lab audio ch09 --guide --lang zh           # 第 9 章全双工音频导览
 </table></div>
 <hr />
 <h2 id="sec-3">3. 全书 18 套真实母源确定性对照音频（112 段 WAV）与 <code>--guide</code> 盲听导览（<code>[A-一手源码核验]</code>）</h2>
-<p>18 套清单共列出 112 段受控对照 WAV（正文第 1 章与第 15 章未设独立套件）。生成器统一采用<strong>真实母源 + 确定性 DSP 机制变换</strong>架构：以 <code>assets/audio/real_voice/downloaded/</code> 下 18 段真实录音与 CWRU 轴承振动信号为输入基底（仅第 0 章 400–3600 Hz Nyquist 混叠扫频保留纯物理测试信号），经可复现的量化、重采样、多流错位、噪声混音、丢包或声场渲染输出受控 A/B 对照。请以较低且固定的播放音量做对比，无法试听时参照信号说明。</p>
-<p>下表列出全部 <strong>18 套 / 112 段 WAV</strong> 的<strong>现行正文归属</strong>、底层兼容目录、脚本路径与核心听觉对照；全部 <strong>18/18</strong> 套生成器均同时支持零写入 <strong><code>--check</code></strong> 只读校验与 <strong><code>--guide</code></strong> 三步盲听导览卡片（亦可通过 <code>omni-lab audio &lt;现行章ID&gt; --guide</code> 自动路由）：</p>
+<p>18 套清单共列出 112 段受控对照 WAV（正文第 1 章与第 15 章未设独立套件）。生成器统一采用<strong>真实母源 + 确定性 DSP 机制变换</strong>架构：其中 <strong>108 段</strong>以 <code>assets/audio/real_voice/downloaded/</code> 下 18 段真实录音与 CWRU 轴承振动信号为输入基底，经可复现的量化、重采样、多流错位、噪声混音、丢包或声场渲染输出受控 A/B 对照；另含 <strong>4 段纯物理机制演示 WAV</strong>（第 0 章 2 段 400–3600 Hz Nyquist 混叠扫频与第 20 章 2 段纯物理合成干咳/哮鸣呼吸音）。请以较低且固定的播放音量做对比，无法试听时参照信号说明。</p>
+<p>下表列出全部 <strong>18 套 / 112 段 WAV</strong> 的<strong>现行正文归属</strong>、底层兼容目录、脚本路径与核心听觉对照；全部 <strong>18/18</strong> 套生成器均同时支持零写入 <strong><code>--check</code></strong> 只读校验与 <strong><code>--guide</code></strong> 三步盲听导览卡片（亦可通过 <code>.venv/bin/python scripts/omni_lab.py audio &lt;现行章ID&gt;</code> 自动路由）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（现行正文归属（兼容音频目录） / 音频数量）"><table>
 <thead>
 <tr>
@@ -697,9 +708,9 @@ omni-lab audio ch09 --guide --lang zh           # 第 9 章全双工音频导览
 <li><strong>只读完整性验证</strong>：真实锚点一经锁入 <code>MANIFEST.json</code>，由质量门禁校验磁盘字节与登记哈希一致，防止无意覆盖或重编码失真。</li>
 </ol>
 <hr />
-<h2 id="sec-5">5. 六个升级版免安装离线浏览器互动实验室与校验指南（<code>[A-一手源码核验]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
-<p><code>assets/readme/lab/</code> 目录已完整发布 <strong>14 枚单文件、零构建、零 CDN、可双击离线运行的双语离线交互工具</strong>：<strong>6 个综合浏览器实验室（<code>lab01</code>～<code>lab06</code>）</strong>——含 <strong>1 个 WebAudio <code>AudioContext</code>、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 视觉实验室</strong>（<code>lab02</code>），全部通过 <code>node assets/readme/lab/export-labs.mjs --check --verbose</code> 验证——以及 §5.3 所列的 <strong>8 枚真核章节微模拟器（<code>sim01</code>、<code>sim02</code>、<code>sim04</code>、<code>sim09</code>、<code>sim12</code>、<code>sim13</code>、<code>sim14</code>、<code>sim16</code>）</strong>。</p>
-<p>六个实验室共享四项工程约束：暖色高对比度无障碍配色、兼容 <code>file://</code> 的 <code>?lang=zh|en</code> 实时双语切换、全部含音频实验禁用自动播放并锁定固定导出增益（附音量安全提示），以及至少一个一键触发的<strong>“关键反例”</strong>开关。其中 <strong>Lab 5</strong> 与 <strong>Lab 6</strong> 进一步面向初学者采用聚焦分页组织：<strong>Lab 5</strong> 划分为 <strong>4 个聚焦标签页</strong>逐一拆解音频强化学习四大算法，<strong>Lab 6</strong> 划分为 <strong><code>6A / 6B</code> 2 个聚焦标签页</strong>分别承载第 14 章异构量化显存与第 18 章 FOA 空间声场，避免多算法同屏堆叠造成过载。</p>
+<h2 id="sec-5">5. 14 枚免安装离线交互浏览器工具（6 个综合实验室 + 8 枚微模拟器）与校验指南（<code>[A-一手源码核验]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
+<p><code>assets/readme/lab/</code> 目录已完整发布 <strong>14 枚</strong>零构建、零 CDN、可双击离线运行的双语交互浏览器工具（共用同目录下的 <code>lab_core.css</code> 与 <code>lab_core.js</code>）：<strong>6 个综合浏览器实验室（<code>lab01</code>～<code>lab06</code>，见 §5.1）</strong>——含 <strong>1 个 WebAudio <code>AudioContext</code>、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 视觉实验室</strong>（<code>lab02</code>）——以及 §5.3 所列的 <strong>8 枚真核章节微模拟器（<code>sim01</code>、<code>sim02</code>、<code>sim04</code>、<code>sim09</code>、<code>sim12</code>、<code>sim13</code>、<code>sim14</code>、<code>sim16</code>）</strong>。</p>
+<p>全部 14 枚交互工具共享四项工程约束：高对比度浅/暗双主题无障碍配色、兼容 <code>file://</code> 的 <code>?lang=zh|en</code> 与页内双语实时切换、全部 6 枚含音频工具（Lab 1、3、4、5、6 与 Sim-16）禁用自动播放并锁定固定导出增益（附音量安全提示），以及至少一个一键触发的<strong>“关键反例”</strong>开关。在 6 个综合实验室中，<strong>Lab 5</strong> 划分为 <strong>4 个聚焦标签页</strong>逐一拆解音频强化学习四大算法，<strong>Lab 6</strong> 划分为 <strong><code>6A / 6B</code> 2 个聚焦标签页</strong>分别承载第 14 章异构量化显存与第 18 章 FOA 空间声场，避免多算法同屏堆叠造成过载。</p>
 <h3 id="sec-5-1">5.1 六大浏览器实验室与“关键反例”全景对照表</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（编号与文件路径 / 难度与分页结构）"><table>
 <thead>
@@ -770,12 +781,12 @@ omni-lab audio ch09 --guide --lang zh           # 第 9 章全双工音频导览
 <li><strong>数值与声学不变量</strong>。脚本检查预设 SNR、Delay Pattern 步数、KV 缓存、CFG 削波估计、打断状态机、GRPO 同分组和 GSPO 方差。另核对模拟自然度、局部掩码偏导、T-Mimi 表 2 的 50k 步指标和 FOA 单声道混缩。</li>
 <li><strong>双语零泄漏验收</strong>：以 <code>?lang=en</code> 遍历全部模式与反例开关，断言标题、DOM、<code>aria-label</code> 与所有 Canvas <code>fillText/strokeText</code> 输出均为 <strong>0 残留 CJK 字符</strong>。</li>
 </ol>
-<pre><code class="language-bash"># 规范一键全量核验 6 个实验室（含详细数值与 ?lang=en 零 CJK 报告）
+<pre><code class="language-bash"># 1. Node VM 契约核验（覆盖全部 14 枚工具的离线/切栏/?lang=en 零 CJK 校验 + 6 个综合实验室的确定性数值/WAV 不变量）
 node assets/readme/lab/export-labs.mjs --check --verbose
-# 可选：本机 Chrome/Chromium 无头 CDP 浏览器烟测（零 npm 依赖）
+# 2. 本机 Chrome/Chromium 无头 CDP 真浏览器集成核验（覆盖全部 14 枚工具的 390/1366 视口渲染与交互回放，零 npm 依赖）
 node assets/readme/lab/check-labs-browser.mjs
 </code></pre>
-<p>如需在真实无头浏览器中检验 Canvas 渲染、音频安全提示与 <code>?lang=en</code> 切换，可直接运行零 npm 依赖的 CDP 烟测脚本 <a href="../../assets/readme/lab/check-labs-browser.mjs"><code>assets/readme/lab/check-labs-browser.mjs</code></a>。</p>
+<p>两套脚本分工明确：<code>export-labs.mjs</code> 在沙盒 VM 中对<strong>全部 14 枚交互工具</strong>执行离线/零 CDN/14 工具切换器/<code>?lang=en</code> 零 CJK 校验，并对 <strong>6 个综合实验室（<code>lab01</code>–<code>lab06</code>）</strong>附加确定性数学核与 WAV 不变量校验；<a href="../../assets/readme/lab/check-labs-browser.mjs"><code>assets/readme/lab/check-labs-browser.mjs</code></a> 则在真实无头 Chrome/Chromium 中检验全部 14 枚工具的 Canvas/SVG 渲染、390/1366 零横向溢出、音频安全提示与真实交互回放。</p>
 <p>如需针对单个纯数学核执行独立的 Node.js ↔ Python 跨语言逐项对拍，可直接抽取 <code>&lt;script id="lab-model"&gt;</code> 中的 <code>Lab2</code> 并与 <code>ch04/core/delay_pattern.py</code> 中的 <code>generalized_delay_schedule</code> 实时比对：</p>
 <pre><code class="language-bash"># Node.js 抽取 Lab2 导出指标，并由 .venv/bin/python 与纯 NumPy 核断言精确一致
 node --input-type=module -e '
@@ -905,7 +916,7 @@ node assets/readme/lab/check-labs-browser.mjs
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>49b308505aec</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>e11a9c169158</code></div>
     </footer>
   </main>
   </div>

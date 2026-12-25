@@ -418,7 +418,7 @@ main.course .course-online-note {
   .course-lab-card:hover { transform:none; }
 }
 
-/* Three-Track Reader Entry Gateway (Phase 2) */
+/* Three-Track Reader Entry Gateway */
 .course-tracks3 { border-top:1px solid var(--line); padding-block:clamp(34px,4.8vw,58px); min-width:0; }
 .course-tracks3-head { margin-bottom:20px; }
 .course-tracks3-sub { max-width:54rem; margin:0; color:#3B3E42; font-size:.96rem; }

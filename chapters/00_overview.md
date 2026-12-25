@@ -4,9 +4,10 @@
 
 对着手机轻声说一句“帮我查一下明天的航班”，屏幕尚未亮起，语音助手已经听出你的犹豫停顿，在不到半秒内开口回应。在更复杂的场景里，它还要同时看见摄像头画面、分辨厨房里的水壶鸣叫、听出焦急或反讽语气，并在你临时插话改口时立刻收声。本书从最基础的一维声波采样出发，按零先用后定义的物理因果顺序，讲清语音、通用音频与全模态语言模型的数学原理、训练与强化学习方法，以及实时语音智能体的系统工程。
 
-> **前置与阅读指引**：信息截止日期：2026-12-25。全书 26 篇主文档、8 篇源码手册、268 个锁定上游开源仓、36 套纯 NumPy 内核、338 道练习、39 对章节教学 SVG + 169 张双语插图、112 段确定性试听音频（基于 18 段真实音频母源 + 9 段独立真人切片）与 14 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器）均可在普通 CPU 笔记本上零 GPU 运行；模型接口状态、实验版本与实测日期分列标注，引用榜单或核算成本前请核对数据划分与输入条件。
+> **前置与阅读指引**：信息截止日期：2026-12-25。全书 26 篇主文档、8 篇源码手册、268 个锁定上游开源仓、36 套纯 NumPy 内核、338 道练习、39 对章节教学 SVG + 169 张双语插图、18 段真实音频母源 + 9 段独立 LibriVox 切片 + 112 段确定性对照 WAV 与 14 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器）均可在普通 CPU 笔记本上零 GPU 运行；模型接口状态、实验版本与实测日期分列标注，引用榜单或核算成本前请核对数据划分与输入条件。
 >
 > - **首次上手与听觉直觉**：先打开免安装的[实验室 1（压缩码率与失真）](../assets/readme/lab/lab01_mel_rvq_codec.html)与[实验室 4（全双工打断与延迟）](../assets/readme/lab/lab04_duplex_latency_bargein.html)（全部 14 枚离线交互工具见[交互工具总索引](../assets/readme/lab/README.md)），再花 15 分钟跑通[入门前哨](00a_quickstart.md)的第一个纯 NumPy 实验。
+> - **零基础逐符号公式读法**：全书 487 组编号公式均按固定节奏展开——先讲物理直觉，再逐一列出符号含义与单位，随后用极小手算例代入验算并写明失效边界；配合 39 对教学 SVG 与 14 套浏览器工具，遇到推导卡壳时可先看图与手算数字再回头读式子。
 > - **三大高频工具入口**：随读随查的[互动白话词典（glossary.html）](../site/glossary.html)（含源码版[151 词双语术语表](../docs/glossary.md)）；截至 2026-12-25 的[全景生态与三轨成本看板（ecosystem.html）](../site/ecosystem.html)，涵盖 268 仓许可体检、7 组同口径前沿基准（SOTA，当前公开最优水平）矩阵与停服/三轨计费；以及统一语义实验命令 `python3 scripts/omni_lab.py list`。
 
 ![全书知识接力全景图：从 16 kHz 声波到实时全双工 Voice Agent](../figures/svg/svg_overview_roadmap.svg)
@@ -14,7 +15,7 @@
 读上方知识接力全景图时，按三个问题快速建立坐标：
 
 - **看哪条线**：从左到右按实线箭头看直接前置依赖，虚线箭头表示按需联动；底部的青色提示条概括了 Track A（周末速览与工程选型）、Track B（零基础核心主线）、Track C（DSP / LLM 精准直通）与 Track D（前沿深研与全栈复现）四条典型路径，完整章节范围以[第 3 节](#sec-3)选轨表为准。
-- **分层是什么**：顶栏五色图例区分五类主题（信号与表征、编解码与主干、理解与前沿、实时与部署、对齐与安全门禁），四列按物理因果依次推进；12 张章节卡片右下角的徽章分别标明数学关卡（`关卡 1A / 1B`、`关卡 2a`、`关卡 2b`、`关卡 3 扩展`）或章节主题定位（如 `入口导航`、`50 → 12.5 Hz`、`核心骨架`、`理解 + 生成`、`实时工程`、`对齐微调`、`低延迟上线`、`上线门禁`）。
+- **分层是什么**：顶栏五色图例区分五类主题（信号与表征、编解码与主干、理解与前沿、实时与部署、对齐与安全门禁），四列按物理因果依次推进；12 张章节卡片右下角的徽章分别标明数学关卡（`关卡 1A / 1B`、`关卡 2a`、`关卡 2b`、`关卡 3 扩展`）或章节主题定位（如 `入口导航`、`50 → 12.5 Hz`、`核心骨架`、`理解 + 生成`、`实时工程`、`对齐优化`、`低延迟上线`、`上线门禁`）。
 - **帮你解决什么选课问题**：确认自己关心哪一列即可按轨切入——走 **Track A** 做语音智能体落地与选型时，按 `00a` → 第 0 章关卡 1A 直觉 → 第 1、9～10、`11.2`、`14.2～14.3`、15 章推进；做编解码或主干研发时沿 **Track B**（第 0～16 章）或 **Track C**（`2～4 周` 精准直通）推进，无需一开始硬啃前沿专题。
 
 ---
@@ -49,36 +50,36 @@
 
 ## 2. 全书 26 篇主文档、8 篇实战手册与工具体系
 
-全书分两层：**26 篇主文档**聚焦原理、零跳步推导、手算例与失效边界，章号即零基础顺读顺序；**8 篇实战手册（`HB-00`–`HB-07`）**承载多卡 GPU 训练配方与工程落地，配套 36 套纯 NumPy 内核（58 个源码文件）与 112 段 WAV（基于 18 段真实音频母源 + 9 段独立真人切片）。
+全书分两层：**26 篇主文档**聚焦原理、零跳步推导、手算例与失效边界，章号即零基础顺读顺序；**8 篇实战手册（`HB-00`–`HB-07`）**承载多卡 GPU 训练配方与工程落地，配套 36 套纯 NumPy 内核（58 个源码文件）与 18 段真实音频母源 + 9 段独立 LibriVox 切片 + 112 段确定性对照 WAV。
 
-| 阶段与篇号 | 文档与前置要求 | 配图 | 读完能解决什么问题 |
+| 阶段与篇号 | 文档与前置要求 | 配图（169 编号图 + 39 SVG） | 读完能解决什么问题 |
 |---|---|---|---|
-| 阶段 0 · 导读 | [`00_overview.md`](00_overview.md)（无前置） | 2 张编号图（+ 1 张全局矢量导图） | 看清三大底层矛盾、选定阅读轨道并直达词典、生态看板与实验入口 |
-| 阶段 0 · 前哨 | [`00a_quickstart.md`](00a_quickstart.md)（无前置） | 1 张 | 15 分钟配好零 GPU 环境，亲耳试听反例并跑通四元音波形与延迟实验 |
-| 阶段 0 · 第 0 章 | [`00_math-foundations.md`](00_math-foundations.md)（线性通关） | 8 张 | 补齐关卡 1A～1B 采样、分贝、熵、短时傅里叶与梅尔谱（STFT/Mel）、卷积感受野、分组注意力（GQA）与旋转位置编码（RoPE）基石 |
-| 阶段 0 · 第 1 章 | [`01_problem-definition.md`](01_problem-definition.md)（关卡 1A） | 5 张 | 界定五类语音模型边界、算清 6,000 倍速率鸿沟与六大范式及“语音税” |
-| 阶段 1 · 第 2 章 | [`02_acoustic-frontends-ssl.md`](02_acoustic-frontends-ssl.md)（关卡 1B） | 8 张 | 追踪波形到连续特征的张量变换，分辨语音/音频 SSL 分工与保序投影适配器 |
-| 阶段 1 · 第 3 章 | [`03_neural-codecs-tokenizers.md`](03_neural-codecs-tokenizers.md)（关卡 2a） | 11 张 | 排查 VQ/RVQ/FSQ 码本坍塌、理解语义声学解耦并用 Hann OLA 消除流式爆音 |
-| 阶段 2 · 第 4 章 | [`04_asr-translation-speaker.md`](04_asr-translation-speaker.md)（关卡 2b） | 10 张 | 打通单流听懂：对比 CTC/RNN-T 与语音大模型识别、治理中文文本规整（ITN），进阶涉同传与说话人日志 |
-| 阶段 2 · 第 5 章 | [`05_tts-speech-generation.md`](05_tts-speech-generation.md)（关卡 2b） | 10 张 | 打通单流说出：推导一维流匹配（OT-CFM）与无分类器引导（CFG，调节清晰度与风格强度），掌握零样本音色克隆 |
-| 阶段 2 · 第 6 章 | [`06_multistream-omni-architectures.md`](06_multistream-omni-architectures.md)（关卡 2b） | 10 张 | 解决多流合脑：对比 Delay Pattern、RQ、Thinker–Talker、DeltaNet 与 40 ms / 80 ms TMRoPE |
-| 阶段 2 · 第 7 章 | [`07_audio-understanding-reasoning.md`](07_audio-understanding-reasoning.md)（关卡 2b） | 9 张 | 听懂潜台词与反讽，分析音频思维链倒置扩展并用探针定位声学幻觉 |
-| 阶段 2 · 第 8 章 | [`08_music-sfx-av-generation.md`](08_music-sfx-av-generation.md)（关卡 2b） | 8 张 | 掌握音频 DiT 调制、长曲节拍防漂移、原生音视频同步生成与指令分离 |
-| 阶段 3 · 第 9 章 | [`09_full-duplex-dialogue.md`](09_full-duplex-dialogue.md)（关卡 2b） | 10 张 | 设计 L0～L3 五态全双工对话机，用语义端点分辨附和词与真实插话 |
-| 阶段 3 · 第 10 章 | [`10_voice-agent-engineering.md`](10_voice-agent-engineering.md)（关卡 1A+2b） | 8 张 | 落地 WebRTC/SIP 通话、按已播毫秒回滚历史、排查蓝牙窄带与核算单分钟成本 |
-| 阶段 4 · 第 11 章 | [`11_data-engineering-and-multimodal-pretraining.md`](11_data-engineering-and-multimodal-pretraining.md)（关卡 2b） | 6 张 | 搭建野生音频清洗去重漏斗、执行许可门禁并设计文本回放与四模态预训练 |
-| 阶段 4 · 第 12 章 | [`12_multimodal-sft-and-preference.md`](12_multimodal-sft-and-preference.md)（关卡 2b） | 2 张 | 部署五大反遗忘防线、实现 `varlen` 打包并化解 DPO 时长偏置（SimPO/KTO） |
-| 阶段 4 · 第 13 章 | [`13_audio-reinforcement-learning.md`](13_audio-reinforcement-learning.md)（关卡 2b+3） | 7 张 | 从极简 MDP 攻克在线 GRPO/GSPO、Flow-GRPO、DiffRO 与全双工 DuplexPO |
-| 阶段 5 · 第 14 章 | [`14_streaming-serving-edge.md`](14_streaming-serving-edge.md)（关卡 1B+2b+3） | 9 张 | 画清首段编码与逐帧解码（Prefill/Decode）算力带宽瓶颈，应用阶段解耦、少步蒸馏与三子系统异构量化 |
-| 阶段 5 · 第 15 章 | [`15_evaluation-benchmarks-selection.md`](15_evaluation-benchmarks-selection.md)（关卡 1A+2b） | 7 张 | 用四条评测红线识别水分榜单，结合同口径矩阵与四层许可树完成商用选型 |
-| 阶段 5 · 第 16 章 | [`16_safety-watermarking-privacy.md`](16_safety-watermarking-privacy.md)（关卡 2b+3） | 7 张 | 防御声学越狱与局部伪造，理解潜空间水印抗编解码机理与音频合规门禁 |
-| 阶段 6 · 第 17 章 | [`17_continuous-and-diffusion-audio-lm.md`](17_continuous-and-diffusion-audio-lm.md)（关卡 3） | 6 张 | 前沿专题 Ⅰ：无 Tokenizer 连续潜空间稳态与离散掩码/块扩散音频语言模型 |
-| 阶段 6 · 第 18 章 | [`18_spatial-array-enhancement-bridge.md`](18_spatial-array-enhancement-bridge.md)（关卡 3） | 7 张 | 前沿专题 Ⅱ：FOA 空间音频、阵列前端衔接与开放式助听器 5 ms 处理预算 |
-| 阶段 6 · 第 19 章 | [`19_embodied-av-avatars-gui-agents.md`](19_embodied-av-avatars-gui-agents.md)（关卡 2b+3） | 5 张 | 前沿专题 Ⅲ：唇形同步容差、驱动数字人、Voice-to-GUI 与 50 ms 本地急停检测预算 |
-| 阶段 6 · 第 20 章 | [`20_clinical-neuro-and-scientific-acoustics.md`](20_clinical-neuro-and-scientific-acoustics.md)（关卡 2b+3） | 5 张 | 前沿专题 Ⅳ（选修）：临床口吃与病理语音、脑机语音解码及生物工业声学边界 |
-| 附录 A | [`21_appendix-symbols-math.md`](21_appendix-symbols-math.md)（查阅型） | 2 张 | 全局符号表、跨仓张量轴序桥接、双语词典与 15 张约定核对卡 |
-| 附录 B | [`22_appendix-guide.md`](22_appendix-guide.md)（查阅型） | 2 张 | 领域地图、六级故障排障树、12 张值班诊断卡与综合实战验收规格 |
-| 附录 C | [`23_appendix-advanced-math.md`](23_appendix-advanced-math.md)（关卡 3 证明型） | 4 张 | 高阶证明工具箱：6 组零跳步推导、边界自测 `E23-01..06` 与机器核验 |
+| 阶段 0 · 导读 | [`00_overview.md`](00_overview.md)（无前置） | 2 张编号图 + 1 张教学 SVG | 看清三大底层矛盾、选定阅读轨道并直达词典、生态看板与实验入口 |
+| 阶段 0 · 前哨 | [`00a_quickstart.md`](00a_quickstart.md)（无前置） | 1 张编号图 + 1 张教学 SVG | 15 分钟配好零 GPU 环境，亲耳试听反例并跑通四元音波形与延迟实验 |
+| 阶段 0 · 第 0 章 | [`00_math-foundations.md`](00_math-foundations.md)（线性通关） | 8 张编号图 + 3 张教学 SVG | 补齐关卡 1A～1B 采样、分贝、熵、短时傅里叶与梅尔谱（STFT/Mel）、卷积感受野、分组注意力（GQA）与旋转位置编码（RoPE）基石 |
+| 阶段 0 · 第 1 章 | [`01_problem-definition.md`](01_problem-definition.md)（关卡 1A） | 5 张编号图 + 1 张教学 SVG | 界定五类语音模型边界、算清 6,000 倍速率鸿沟与六大范式及“语音税” |
+| 阶段 1 · 第 2 章 | [`02_acoustic-frontends-ssl.md`](02_acoustic-frontends-ssl.md)（关卡 1B） | 8 张编号图 + 1 张教学 SVG | 追踪波形到连续特征的张量变换，分辨语音/音频 SSL 分工与保序投影适配器 |
+| 阶段 1 · 第 3 章 | [`03_neural-codecs-tokenizers.md`](03_neural-codecs-tokenizers.md)（关卡 2a） | 11 张编号图 + 2 张教学 SVG | 排查 VQ/RVQ/FSQ 码本坍塌、理解语义声学解耦并用 Hann OLA 消除流式爆音 |
+| 阶段 2 · 第 4 章 | [`04_asr-translation-speaker.md`](04_asr-translation-speaker.md)（关卡 2b） | 10 张编号图 + 2 张教学 SVG | 打通单流听懂：对比 CTC/RNN-T 与语音大模型识别、治理中文文本规整（ITN），进阶涉同传与说话人日志 |
+| 阶段 2 · 第 5 章 | [`05_tts-speech-generation.md`](05_tts-speech-generation.md)（关卡 2b） | 10 张编号图 + 2 张教学 SVG | 打通单流说出：推导一维流匹配（OT-CFM）与无分类器引导（CFG，调节清晰度与风格强度），掌握零样本音色克隆 |
+| 阶段 2 · 第 6 章 | [`06_multistream-omni-architectures.md`](06_multistream-omni-architectures.md)（关卡 2b） | 10 张编号图 + 2 张教学 SVG | 解决多流合脑：对比 Delay Pattern、RQ、Thinker–Talker、DeltaNet 与 40 ms / 80 ms TMRoPE |
+| 阶段 2 · 第 7 章 | [`07_audio-understanding-reasoning.md`](07_audio-understanding-reasoning.md)（关卡 2b） | 9 张编号图 + 1 张教学 SVG | 听懂潜台词与反讽，分析音频思维链倒置扩展并用探针定位声学幻觉 |
+| 阶段 2 · 第 8 章 | [`08_music-sfx-av-generation.md`](08_music-sfx-av-generation.md)（关卡 2b） | 8 张编号图 + 2 张教学 SVG | 掌握音频 DiT 调制、长曲节拍防漂移、原生音视频同步生成与指令分离 |
+| 阶段 3 · 第 9 章 | [`09_full-duplex-dialogue.md`](09_full-duplex-dialogue.md)（关卡 2b） | 10 张编号图 + 2 张教学 SVG | 设计 L0～L3 五态全双工对话机，用语义端点分辨附和词与真实插话 |
+| 阶段 3 · 第 10 章 | [`10_voice-agent-engineering.md`](10_voice-agent-engineering.md)（关卡 1A+2b） | 8 张编号图 + 1 张教学 SVG | 落地 WebRTC/SIP 通话、按已播毫秒回滚历史、排查蓝牙窄带与核算单分钟成本 |
+| 阶段 4 · 第 11 章 | [`11_data-engineering-and-multimodal-pretraining.md`](11_data-engineering-and-multimodal-pretraining.md)（关卡 2b） | 6 张编号图 + 1 张教学 SVG | 搭建野生音频清洗去重漏斗、执行许可门禁并设计文本回放与四模态预训练 |
+| 阶段 4 · 第 12 章 | [`12_multimodal-sft-and-preference.md`](12_multimodal-sft-and-preference.md)（关卡 2b） | 2 张编号图 + 1 张教学 SVG | 部署五大反遗忘防线、实现 `varlen` 打包并化解 DPO 时长偏置（SimPO/KTO） |
+| 阶段 4 · 第 13 章 | [`13_audio-reinforcement-learning.md`](13_audio-reinforcement-learning.md)（关卡 2b+3） | 7 张编号图 + 2 张教学 SVG | 从极简 MDP 攻克在线 GRPO/GSPO、Flow-GRPO、DiffRO 与全双工 DuplexPO |
+| 阶段 5 · 第 14 章 | [`14_streaming-serving-edge.md`](14_streaming-serving-edge.md)（关卡 1B+2b+3） | 9 张编号图 + 1 张教学 SVG | 画清首段编码与逐帧解码（Prefill/Decode）算力带宽瓶颈，应用阶段解耦、少步蒸馏与三子系统异构量化 |
+| 阶段 5 · 第 15 章 | [`15_evaluation-benchmarks-selection.md`](15_evaluation-benchmarks-selection.md)（关卡 1A+2b） | 7 张编号图 + 1 张教学 SVG | 用四条评测红线识别水分榜单，结合同口径矩阵与四层许可树完成商用选型 |
+| 阶段 5 · 第 16 章 | [`16_safety-watermarking-privacy.md`](16_safety-watermarking-privacy.md)（关卡 2b+3） | 7 张编号图 + 2 张教学 SVG | 防御声学越狱与局部伪造，理解潜空间水印抗编解码机理与音频合规门禁 |
+| 阶段 6 · 第 17 章 | [`17_continuous-and-diffusion-audio-lm.md`](17_continuous-and-diffusion-audio-lm.md)（关卡 3） | 6 张编号图 + 2 张教学 SVG | 前沿专题 Ⅰ：无 Tokenizer 连续潜空间稳态与离散掩码/块扩散音频语言模型 |
+| 阶段 6 · 第 18 章 | [`18_spatial-array-enhancement-bridge.md`](18_spatial-array-enhancement-bridge.md)（关卡 3） | 7 张编号图 + 1 张教学 SVG | 前沿专题 Ⅱ：FOA 空间音频、阵列前端衔接与开放式助听器 5 ms 处理预算 |
+| 阶段 6 · 第 19 章 | [`19_embodied-av-avatars-gui-agents.md`](19_embodied-av-avatars-gui-agents.md)（关卡 2b+3） | 5 张编号图 + 1 张教学 SVG | 前沿专题 Ⅲ：唇形同步容差、驱动数字人、Voice-to-GUI 与 50 ms 本地急停检测预算 |
+| 阶段 6 · 第 20 章 | [`20_clinical-neuro-and-scientific-acoustics.md`](20_clinical-neuro-and-scientific-acoustics.md)（关卡 2b+3） | 5 张编号图 + 3 张教学 SVG | 前沿专题 Ⅳ（选修）：临床口吃与病理语音、脑机语音解码及生物工业声学边界 |
+| 附录 A | [`21_appendix-symbols-math.md`](21_appendix-symbols-math.md)（查阅型） | 2 张编号图 | 全局符号表、跨仓张量轴序桥接、双语词典与 15 张约定核对卡 |
+| 附录 B | [`22_appendix-guide.md`](22_appendix-guide.md)（查阅型） | 2 张编号图 | 领域地图、六级故障排障树、12 张值班诊断卡与综合实战验收规格 |
+| 附录 C | [`23_appendix-advanced-math.md`](23_appendix-advanced-math.md)（关卡 3 证明型） | 4 张编号图 + 3 张教学 SVG | 高阶证明工具箱：6 组零跳步推导、边界自测 `E23-01..06` 与机器核验 |
 
 8 篇源码与实战手册汇总在 [HB-00 总索引](../codes/chapters/ch00/research/README.md)：编解码源码（`HB-01`）、主流模型推理（`HB-02`）、多卡训练与 RL 配方（`HB-03`）、流式 Serving 与 Voice Agent（`HB-04`）、338 题与 112 段音频总表（`HB-05`）、榜单快照与许可审计（`HB-06`），以及 [HB-07 端到端全双工 Voice Agent 与全模态微调毕业实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)；全部 268 个上游开源仓入口见[上游仓库索引](../codes/chapters/ch00/upstream/README.md)。
 
@@ -132,12 +133,12 @@
 
 > **直觉锚点**：零基础 14 天零 GPU 最小主线（9 站 `Omni-Mini` 造物路线）——适合希望两周内仅用普通 CPU/NumPy 亲手串起完整语音智能体主干的读者，首遍跳过折叠推导与 `[★★]` 选读节：
 >
-> - **Day 1–2（信号尺子与问题版图）**：导读 → [前哨](00a_quickstart.md) → [第 0 章 · 站 1a](00_math-foundations.md#omni-mini-1a)（PCM 量化与因果注意力）→ [第 1 章](01_problem-definition.md)（速率鸿沟与反讽坍塌）。
-> - **Day 3–4（听觉前端与离散码本）**：[第 2 章 · 站 1b](02_acoustic-frontends-ssl.md#omni-mini-1b)（卷积感受野与降采样）→ [第 3 章 · 站 2](03_neural-codecs-tokenizers.md#omni-mini-2)（RVQ 码本与 `Lab 01`）。
-> - **Day 5–7（先单流听说，后多流合脑）**：[第 4 章 · 站 3](04_asr-translation-speaker.md#omni-mini-3)（单流 CTC 听写）→ [第 5 章 · 站 4](05_tts-speech-generation.md#omni-mini-4)（1D OT-CFM 发声与 `Lab 03`）→ [第 6 章 · 站 5](06_multistream-omni-architectures.md#omni-mini-5)（Delay Pattern / 3D TMRoPE 与 `Lab 02`）。
+> - **Day 1–2（信号尺子与问题版图）**：导读 → [前哨](00a_quickstart.md) → [第 0 章 · 站 1a](00_math-foundations.md#omni-mini-1a)（PCM 量化、因果注意力与 `Sim-01`）→ [第 1 章](01_problem-definition.md)（速率鸿沟与反讽坍塌）。
+> - **Day 3–4（听觉前端与离散码本）**：[第 2 章 · 站 1b](02_acoustic-frontends-ssl.md#omni-mini-1b)（梅尔谱、卷积感受野与 `Sim-02`）→ [第 3 章 · 站 2](03_neural-codecs-tokenizers.md#omni-mini-2)（RVQ 码本与 `Lab 01`）。
+> - **Day 5–7（先单流听说，后多流合脑）**：[第 4 章 · 站 3](04_asr-translation-speaker.md#omni-mini-3)（单流 CTC 听写与 `Sim-04`）→ [第 5 章 · 站 4](05_tts-speech-generation.md#omni-mini-4)（1D OT-CFM 发声与 `Lab 03`）→ [第 6 章 · 站 5](06_multistream-omni-architectures.md#omni-mini-5)（Delay Pattern / 3D TMRoPE 与 `Lab 02`）。
 > - **Day 8–10（声学推理、全双工与 Agent 落地）**：第 7～8 章核心节 → [第 9 章 · 站 6](09_full-duplex-dialogue.md#omni-mini-6)（五态全双工与 `Lab 04`）→ [第 10 章 · 站 7](10_voice-agent-engineering.md#omni-mini-7)（`played_ms` 回滚直通 `HB-07 Stage A`）。
-> - **Day 11–12（清洗、防遗忘与音频 RL）**：第 11 章清洗漏斗 → [第 12 章 · 站 8a](12_multimodal-sft-and-preference.md#omni-mini-8a)（文本回放膝点与 DPO）→ [第 13 章 · 站 8b](13_audio-reinforcement-learning.md#omni-mini-8b)（GRPO 直觉与 `Lab 05`）。
-> - **Day 13–14（流式量化部署与上线合规签收）**：[第 14 章 · 站 9a](14_streaming-serving-edge.md#omni-mini-9a)（按帧移归一化的实时率 RTF、异构量化与 `Lab 06`；RTF 小于 1 才能实时）→ [第 15 章 · 站 9b](15_evaluation-benchmarks-selection.md#omni-mini-9b)（四条评测红线与四层许可签收）+ 第 16 章护栏与[附录 B](22_appendix-guide.md)排障树。
+> - **Day 11–12（清洗、防遗忘与音频 RL）**：第 11 章清洗漏斗 → [第 12 章 · 站 8a](12_multimodal-sft-and-preference.md#omni-mini-8a)（文本回放膝点、DPO 与 `Sim-09`）→ [第 13 章 · 站 8b](13_audio-reinforcement-learning.md#omni-mini-8b)（GRPO 直觉与 `Lab 05`）。
+> - **Day 13–14（流式量化部署与上线合规签收）**：[第 14 章 · 站 9a](14_streaming-serving-edge.md#omni-mini-9a)（按帧移归一化的实时率 RTF、异构量化与 `Lab 06`；RTF 小于 1 才能实时）→ [第 15 章 · 站 9b](15_evaluation-benchmarks-selection.md#omni-mini-9b)（四条评测红线、四层许可签收与 `Sim-12`）+ 第 16 章护栏（配 `Sim-13`）与[附录 B](22_appendix-guide.md)排障树。
 
 <details>
 <summary>扩展阅读：Track A–D 分周详表与四组动手预测自检题</summary>
@@ -190,20 +191,20 @@ python3 scripts/omni_lab.py list
 
 全部 338 道零 GPU 练习入口另见[代码目录说明](../codes/chapters/README.md)与 [HB-05 练习与音频手册](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md)。
 
-> **听觉对照**：试听任意 `.wav` 文件前请先调低音量——纯音、爆音、高引导强度（CFG）削波、INT4 电流蜂鸣与工业异响的体感响度明显高于普通人声；双声道全双工（第 9 章）与双耳 3D 空间声场（第 18 章）建议佩戴耳机听辨。零门槛入门可直接打开课程首页的 [4 组精选 A/B 失效对照](https://nanless.github.io/omni-language-model-tutorial/site/#course-cases)，或在终端运行 `.venv/bin/python scripts/omni_lab.py audio all` 查看全部 18 套音频套件。
+> **听觉对照**：试听任意 `.wav` 文件前请先调低音量——纯音、爆音、高引导强度（CFG）削波、INT4 电流蜂鸣与工业异响的体感响度明显高于普通人声；双声道全双工（第 9 章）与双耳 3D 空间声场（第 18 章）建议佩戴耳机听辨。零门槛入门可直接打开课程首页的 [4 组精选 A/B 失效对照](#course-cases)，或在终端运行 `.venv/bin/python scripts/omni_lab.py audio all` 查看全部 18 套音频套件。
 
 <details>
-<summary>扩展阅读：全书 169 张插图视觉导航总表与三句读图心法</summary>
+<summary>扩展阅读：全书 169 张编号插图与 39 对教学 SVG 视觉导航总表与三句读图心法</summary>
 
 全书配有 39 对中英双语章节教学 SVG（含首屏矢量全局接力图）与 169 张中英双语编号图（99 张纯 NumPy 定量图 + 70 张架构与机理概念图）。三句读图心法：① 看架构图先找输入和输出，顺箭头看张量尺寸如何缩小；② 看定量图先扫横纵轴单位、是否对数刻度以及红线阈值；③ 看对比图先找拐点、交叉点与失效边界，再回正文看推导。
 
-| 篇段范围 | 配图总数 | 各章图号分布与核心图示要点 |
+| 篇段范围 | 配图总数（编号图 + SVG） | 各章图号与教学 SVG 分布要点 |
 |---|---:|---|
-| **导读、前哨与第 0～1 章**（4 篇） | 16 张 | 导读（图 0、143，另配全局接力 SVG）、前哨（图 165）、第 0 章（图 1～4、88～90、145）、第 1 章（图 6～8、93～94）：速率对数轴、四轨地铁图、采样/STFT/GQA/RoPE 与六大范式拓扑 |
-| **第 2～3 章：前端与编解码**（2 篇） | 19 张 | 第 2 章（图 9～13、95～97，8 张）、第 3 章（图 14～19、80、91、98～100，11 张）：HTK/Slaney 梅尔、SSL 感受野、STE/RVQ/FSQ、普通话四声基频与因果声码延迟 |
-| **第 4～8 章：听说、多流与生成**（5 篇） | 47 张 | 第 4 章 ASR（图 25～29、80b、104～106、144，10 张）、第 5 章 TTS（图 30～34、92、107～109、147，10 张）、第 6 章多流主干（图 20～24、101～103、146、152，10 张）、第 7 章推理（图 35～39、110～112、161，9 张）、第 8 章音乐音画（图 40～44、113～115，8 张） |
-| **第 9～16 章：全双工、后训练、部署评测与安全**（8 篇） | 56 张 | 第 9 章（10 张）、第 10 章（8 张）、第 11 章（6 张）、第 12 章（2 张）、第 13 章（7 张）、第 14 章（9 张）、第 15 章（7 张）、第 16 章（7 张） |
-| **第 17～20 章与附录 A/B/C**（7 篇） | 31 张 | 第 17 章（6 张）、第 18 章（7 张）、第 19 章（5 张）、第 20 章（5 张）、附录 A/B/C（图 83～87、140～142，8 张） |
+| **导读、前哨与第 0～1 章**（4 篇） | 16 + 6 SVG | 导读（图 0、143 + 1 SVG）、前哨（图 165 + 1 SVG）、第 0 章（图 1～4、88～90、145 + 3 SVG）、第 1 章（图 6～8、93～94 + 1 SVG）：速率对数轴、四轨地铁图、采样/STFT/GQA/RoPE 与六大范式拓扑 |
+| **第 2～3 章：前端与编解码**（2 篇） | 19 + 3 SVG | 第 2 章（图 9～13、95～97，8 编号 + 1 SVG）、第 3 章（图 14～19、80、91、98～100，11 编号 + 2 SVG）：HTK/Slaney 梅尔、SSL 感受野、STE/RVQ/FSQ、普通话四声基频与因果声码延迟 |
+| **第 4～8 章：听说、多流与生成**（5 篇） | 47 + 9 SVG | 第 4 章 ASR（10 编号 + 2 SVG）、第 5 章 TTS（10 编号 + 2 SVG）、第 6 章多流主干（10 编号 + 2 SVG）、第 7 章推理（9 编号 + 1 SVG）、第 8 章音乐音画（8 编号 + 2 SVG），涵盖图 20～44、80b、92、101～115、144、146、147、152、161 |
+| **第 9～16 章：全双工、后训练、部署评测与安全**（8 篇） | 56 + 11 SVG | 第 9 章（10 + 2 SVG）、第 10 章（8 + 1 SVG）、第 11 章（6 + 1 SVG）、第 12 章（2 + 1 SVG）、第 13 章（7 + 2 SVG）、第 14 章（9 + 1 SVG）、第 15 章（7 + 1 SVG）、第 16 章（7 + 2 SVG） |
+| **第 17～20 章与附录 A/B/C**（7 篇） | 31 + 10 SVG | 第 17 章（6 + 2 SVG）、第 18 章（7 + 1 SVG）、第 19 章（5 + 1 SVG）、第 20 章（5 + 3 SVG）、附录 A/B（图 83～84、140～141，各 2 编号）、附录 C（图 85～87、142，4 编号 + 3 SVG） |
 
 </details>
 
@@ -212,7 +213,7 @@ python3 scripts/omni_lab.py list
 <details>
 <summary>扩展阅读：全书 18 章 112 段试听音频总表（含 9 段真人朗读切片）</summary>
 
-下表按可听见的失效现象汇总全书 18 个章节共 112 段确定性对照音频（基于 18 段真实音频母源构建，另附 9 段独立真人切片；无需手记底层代码目录名，命令行直接用 `scripts/omni_lab.py audio <chXX>` 按章号访问全部音频套件）：
+下表按可听见的失效现象汇总全书 18 个章节的音频资产：18 段真实音频母源 + 9 段独立 LibriVox 切片 + 112 段确定性对照 WAV。命令行直接用 `scripts/omni_lab.py audio <chXX>` 按章号访问全部音频套件，无需手记底层代码目录名：
 
 | 章节 | 段数 | 你能听见的典型现象 | 对应正文与清单 |
 |---|---:|---|---|
@@ -243,11 +244,11 @@ python3 scripts/omni_lab.py list
 <summary>扩展阅读：初学者高频常见问题（FAQ）</summary>
 
 - **只有普通 CPU 笔记本能否学完整本书？** 可以。26 篇主文档、14 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器）、112 段音频、36 套纯 NumPy 内核与 338 道练习全部在普通 CPU 上秒级运行；仅需微调几十亿参数大模型或高并发部署时，再按 [HB-01～HB-07](../codes/chapters/ch00/research/README.md) 租用云端 GPU。
-- **数学或信号处理基础薄弱怎么起步？** 先听 4 组反例、跑通[入门前哨](00a_quickstart.md)，再只读[第 0 章关卡 1A（§0.1）](00_math-foundations.md#sec-0-1)直觉主线直接进[第 1 章](01_problem-definition.md)；准备学第 2 章再读关卡 1B，第 3～6 章就地学关卡 2a/2b，首遍直接跳过折叠证明与[附录 C](23_appendix-advanced-math.md)。
+- **数学或信号处理基础薄弱怎么起步？** 先听 4 组反例、跑通[入门前哨](00a_quickstart.md)，再只读[第 0 章关卡 1A（§0.1）](00_math-foundations.md#sec-0-1)直觉主线直接进[第 1 章](01_problem-definition.md)；准备学第 2 章再读关卡 1B，第 3～6 章就地学关卡 2a/2b，首遍直接跳过折叠证明与[附录 C](23_appendix-advanced-math.md)。正文 487 组编号公式都配齐物理直觉、逐符号释义与极小手算例，结合 39 对教学 SVG 与 14 套浏览器工具按需展开即可。
 - **只关心工程选型与 Voice Agent 落地看哪些章？** 直接走 **Track A（周末速览与工程选型）**：`00a` → 第 0 章关卡 1A 直觉 → 第 1、9～10、`11.2`、`14.2～14.3`、15 章，随时配合[全景生态看板](../site/ecosystem.html)与[附录 B §22.3](22_appendix-guide.md#sec-22-3)排障树。
 - **中英文版与术语词典怎样配合？** 每篇顶部均有中英一键切换，26 篇主文档、8 篇手册、169 张图与 14 枚交互工具编号严格同步；查缩写与符号消歧优先用[互动白话词典](../site/glossary.html)、[术语表原文](../docs/glossary.md)或[附录 A](21_appendix-symbols-math.md)。
 - **不同论文的字错率（WER）、主观平均意见分（MOS）与自动音质代理分（UTMOS）能直接比高低吗？** 不能直接排高低。文本归一化规则不同会让同一模型字错率差出数个百分点，听众面板差异也会造成 MOS 漂移；横向对比前须按[第 15 章四条评测红线](15_evaluation-benchmarks-selection.md)对齐测试集与同口径预算。
-- **本地阅读看不到图片或公式怎么办？** 请保持完整仓库目录结构，不要把单个 Markdown 文件单独拷出。离线阅读推荐打开本地课程站 [`site/index.html`](../site/index.html) 或合订本 PDF [`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf)，两者内置离线矢量公式渲染，无需联网即可完整显示。
+- **本地阅读看不到图片、公式或音频无法拖动怎么办？** 请保持完整仓库目录结构，不要把单个 Markdown 文件单独拷出。本地浏览课程站推荐在仓库根目录运行 `.venv/bin/python scripts/serve_site.py` 启动本地 HTTP 206 预览服务，避免 `file://` 下音频进度条无法拖动及内嵌微模拟器受 iframe 限制，再打开 `http://127.0.0.1:8877/site/index.html`（英文版为 `/site_en/index.html`）。离线阅读也可打开本地静态入口 [`site/index.html`](../site/index.html) 或双语合订本 PDF——中文版 [`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf) 实测 `1,029 页 / 43.8 MiB`，英文版 [`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf) 实测 `1,101 页 / 40.3 MiB`，各含 `575` 级书签与离线矢量公式渲染，无需联网即可完整显示。
 
 </details>
 

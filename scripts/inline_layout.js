@@ -497,18 +497,10 @@
     }
   }, true);
 
-  // Keep mobile sidebar drawer collapsed at <=920px and expanded on desktop.
+  // Keep sidebar drawer expanded so mobile slide-over menu never opens empty.
   (function initSidebarDrawer() {
     const drawer = document.querySelector(".sidebar-drawer");
-    if (!drawer || !window.matchMedia) return;
-    const mq = window.matchMedia("(max-width: 920px)");
-    const sync = () => {
-      if (mq.matches) drawer.removeAttribute("open");
-      else drawer.setAttribute("open", "");
-    };
-    sync();
-    if (typeof mq.addEventListener === "function") mq.addEventListener("change", sync);
-    else if (typeof mq.addListener === "function") mq.addListener(sync);
+    if (drawer) drawer.setAttribute("open", "");
   })();
 
   // Preserve canonical cross-language section/exercise/equation/figure hash across .lang-pill switches.

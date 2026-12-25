@@ -81,6 +81,8 @@ def _hb_code(hb: dict, idx: int) -> str:
 def _clean_item_title(entry: dict, *, english: bool, code: str) -> str:
     raw = str(entry.get("title_en" if english else "title_zh") or entry.get("title") or code).strip()
     cleaned = re.sub(rf"^{re.escape(code)}\s*[·:：—–-]?\s*", "", raw, flags=re.I)
+    if not english:
+        cleaned = re.sub(r"^手册\s*0?\d+\s*[·:：—–-]?\s*", "", cleaned)
     return cleaned or raw
 
 
@@ -169,19 +171,44 @@ def render_topbar(
         )
 
     lab_items: list[str] = []
-    for idx, lab in enumerate(data.get("browser_labs", []), start=1):
-        if lab.get("authored") is False:
-            continue
-        lab_file = str(lab["file"]).lstrip("/")
-        href = f"{repo_prefix}{lab_file}{lab_query}"
-        code = f"Lab {idx}"
-        title = _clean_item_title(lab, english=english, code=code)
-        title = re.sub(rf"^(?:Lab\s*0?{idx}|实验室\s*0?{idx})\s*[·:：—–-]?\s*", "", title, flags=re.I) or title
-        lab_items.append(
-            f'<a class="topnav-menu-item" role="menuitem" href="{escape(href)}">'
-            f'<span class="topnav-badge topnav-badge--lab">{escape(code)}</span>'
-            f'<span class="topnav-item-title">{escape(title)}</span></a>'
-        )
+    full_labs = [lab for lab in data.get("browser_labs", []) if lab.get("authored") is not False]
+    micro_sims = [sim for sim in data.get("micro_simulators", []) if sim.get("authored") is not False]
+    grp_style_first = (
+        "padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;"
+        "color:var(--ink-3);text-transform:uppercase;"
+    )
+    grp_style_next = (
+        grp_style_first
+        + "margin-top:5px;padding-top:7px;border-top:1px solid var(--line);"
+    )
+    if full_labs:
+        full_lbl = f"Full Browser Labs ({len(full_labs)})" if english else f"综合浏览器实验室（{len(full_labs)}）"
+        lab_items.append(f'<div class="topnav-menu-group" style="{grp_style_first}">{escape(full_lbl)}</div>')
+        for idx, lab in enumerate(full_labs, start=1):
+            lab_file = str(lab["file"]).lstrip("/")
+            href = f"{repo_prefix}{lab_file}{lab_query}"
+            code = f"Lab {idx}"
+            title = _clean_item_title(lab, english=english, code=code)
+            title = re.sub(rf"^(?:Lab\s*0?{idx}|实验室\s*0?{idx})\s*[·:：—–-]?\s*", "", title, flags=re.I) or title
+            lab_items.append(
+                f'<a class="topnav-menu-item" role="menuitem" href="{escape(href)}">'
+                f'<span class="topnav-badge topnav-badge--lab">{escape(code)}</span>'
+                f'<span class="topnav-item-title">{escape(title)}</span></a>'
+            )
+    if micro_sims:
+        sim_lbl = f"Chapter Micro-Simulators ({len(micro_sims)})" if english else f"章节微模拟器（{len(micro_sims)}）"
+        lab_items.append(f'<div class="topnav-menu-group" style="{grp_style_next}">{escape(sim_lbl)}</div>')
+        for idx, sim in enumerate(micro_sims, start=1):
+            sim_file = str(sim["file"]).lstrip("/")
+            href = f"{repo_prefix}{sim_file}{lab_query}"
+            code = str(sim.get("badge") or f"Sim-{idx:02d}").strip()
+            title = _clean_item_title(sim, english=english, code=code)
+            title = re.sub(r"^Sim[-\s]*0?\d+\s*[·:：—–-]?\s*", "", title, flags=re.I) or title
+            lab_items.append(
+                f'<a class="topnav-menu-item" role="menuitem" href="{escape(href)}">'
+                f'<span class="topnav-badge topnav-badge--lab">{escape(code)}</span>'
+                f'<span class="topnav-item-title">{escape(title)}</span></a>'
+            )
 
     def _tab_cls(name: str) -> str:
         return " is-active" if active == name else ""

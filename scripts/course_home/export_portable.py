@@ -30,6 +30,7 @@ PAGES = "https://nanless.github.io/omni-language-model-tutorial/"
 AUTOPLAY_RE = re.compile(r"<(?:audio|video)\b[^>]*\bautoplay\b", re.I)
 CHAPTER_HTML_RE = re.compile(r"\d{2}[a-z]?_[a-z0-9-]+\.html(?:#[A-Za-z0-9_-]+)?")
 RESEARCH_HTML_RE = re.compile(r"research/[A-Za-z0-9_-]+\.html(?:#[A-Za-z0-9_-]+)?")
+STANDALONE_HTML_RE = re.compile(r"(?:glossary|ecosystem)\.html(?:#[A-Za-z0-9_-]+)?")
 
 
 def validate_fragment_links(template: str) -> None:
@@ -72,6 +73,8 @@ def portable(template: str, css: str, script: str) -> str:
             path = PAGES + "site/index.html#audio-assets"
         elif path.startswith("#"):
             pass
+        elif path == "../site_en/index.html":
+            path = PAGES + "assets/readme/course-intro-en.html"
         elif path.startswith("../site_en/"):
             path = PAGES + path[3:]
         elif path.startswith("../site/"):
@@ -84,6 +87,8 @@ def portable(template: str, css: str, script: str) -> str:
             path = PAGES + path[3:]
         elif path.startswith("../"):
             path = BLOB + path[3:]
+        elif STANDALONE_HTML_RE.fullmatch(path):
+            path = PAGES + "site/" + path
         elif RESEARCH_HTML_RE.fullmatch(path):
             path = PAGES + "site/" + path
         elif CHAPTER_HTML_RE.fullmatch(path):
@@ -108,6 +113,44 @@ def portable(template: str, css: str, script: str) -> str:
 
     body = re.sub(r'href="([^"]+)"', rewrite_href, template)
     body = re.sub(r'src="([^"]+)"', rewrite_src, body)
+
+    nav_overview = f'<a href="{escape(PAGES + "site/index.html", quote=True)}">全书导读</a>'
+    if nav_overview not in body:
+        raise ValueError("Expected top-nav overview link in portable ZH body")
+    body = body.replace(
+        nav_overview,
+        f'<a href="{escape(PAGES + "site/index.html", quote=True)}">在线阅读</a>',
+        1,
+    )
+
+    bridge_old = (
+        f'<a class="course-bridge-down" href="{escape(PAGES + "site/index.html", quote=True)}">'
+        "↓ 继续向下阅读：全书 26 篇详细导读、插图地图与 112 段音频总览</a>"
+    )
+    if bridge_old not in body:
+        raise ValueError("Expected bottom bridge link in portable ZH body")
+    body = body.replace(
+        bridge_old,
+        f'<a class="course-bridge-down" href="{escape(PAGES + "site/index.html", quote=True)}">'
+        "前往完整在线课程站：全书 26 篇详细导读、插图地图与 139 段随仓音频总览 →</a>",
+        1,
+    )
+
+    cutoff_marker = '<p class="course-cutoff-note"'
+    cutoff_idx = body.find(cutoff_marker)
+    if cutoff_idx == -1:
+        raise ValueError("Expected .course-cutoff-note in portable ZH body")
+    cutoff_end = body.find("</p>", cutoff_idx)
+    if cutoff_end == -1:
+        raise ValueError("Unterminated .course-cutoff-note in portable ZH body")
+    license_note = (
+        '\n      <p class="course-license-note" style="margin:10px 0 0;font-size:.82rem;color:#C8C3B8;">'
+        f'双重许可：原创代码与脚本采用 <a href="{escape(BLOB + "LICENSE", quote=True)}">MIT</a>，'
+        f'原创正文、研究手册与教学插图采用 <a href="{escape(BLOB + "LICENSE-DOCS", quote=True)}">CC BY-NC-SA 4.0</a>；'
+        f'第三方组件与真实音频母源保留原许可，详见 <a href="{escape(BLOB + "THIRD_PARTY.md", quote=True)}">THIRD_PARTY.md</a>。</p>'
+    )
+    body = body[: cutoff_end + len("</p>")] + license_note + body[cutoff_end + len("</p>") :]
+
     body = (
         '<main class="course" id="course-home" tabindex="-1">'
         + body[len(root_open):-len("</div>\n")]

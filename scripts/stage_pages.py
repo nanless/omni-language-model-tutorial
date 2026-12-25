@@ -22,7 +22,137 @@ GUIDES = {
     "audio-listening": ("zh-CN", "试听与配对盲听"),
     "evidence-review": ("zh-CN", "查找原始依据 · Source finder"),
     "replay-duplex": ("zh-CN", "双工音频回放"),
+    "source-authority": ("zh-CN", "权威指标基准表 · Source Authority"),
+    "benchmark-sources": ("zh-CN", "评测矩阵原表核对 · Benchmark Sources"),
 }
+
+GUIDE_CHROME_CSS = """
+body {
+  background: #F6F4EE;
+  color: #14191F;
+  margin: 0;
+}
+.guide-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(246, 244, 238, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid #DBD5C7;
+  padding: 0.6rem 1.25rem;
+}
+.guide-topbar-inner {
+  max-width: 920px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.7rem;
+  font-size: 0.88rem;
+}
+.guide-topbar a {
+  color: #1C4A86;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 0.22rem 0.55rem;
+  border-radius: 5px;
+}
+.guide-topbar a:hover {
+  background: #E9F0FA;
+  text-decoration: none;
+}
+.guide-topbar a.guide-home {
+  background: #1C4A86;
+  color: #FFFFFF;
+}
+.guide-topbar a.guide-home:hover {
+  background: #163B6B;
+  color: #FFFFFF;
+}
+.guide-sep {
+  color: #B8B09E;
+  user-select: none;
+}
+main.main {
+  max-width: 920px;
+  margin: 1.25rem auto 2.5rem;
+  padding: 1.5rem clamp(1rem, 3vw, 2.2rem) 2.25rem;
+  background: #FFFFFF;
+  border: 1px solid #DBD5C7;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(20, 25, 31, 0.04);
+}
+"""
+
+GUIDE_TOPBAR_HTML = (
+    '<header class="guide-topbar">'
+    '<nav class="guide-topbar-inner" aria-label="返回课程主站">'
+    '<a class="guide-home" href="../site/index.html">← 中文课程站</a>'
+    '<span class="guide-sep" aria-hidden="true">|</span>'
+    '<a href="../site_en/index.html">English Site</a>'
+    '<span class="guide-sep" aria-hidden="true">|</span>'
+    '<a href="../site/glossary.html">术语词典</a>'
+    '<span class="guide-sep" aria-hidden="true">|</span>'
+    '<a href="../site/ecosystem.html">生态看板</a>'
+    '</nav>'
+    '</header>'
+)
+
+GUIDE_TOPBAR_HTML_EN = (
+    '<header class="guide-topbar">'
+    '<nav class="guide-topbar-inner" aria-label="Back to Course Site">'
+    '<a class="guide-home" href="../site_en/index.html">← English Course Site</a>'
+    '<span class="guide-sep" aria-hidden="true">|</span>'
+    '<a href="../site/index.html">简体中文站</a>'
+    '<span class="guide-sep" aria-hidden="true">|</span>'
+    '<a href="../site_en/glossary.html">Glossary</a>'
+    '<span class="guide-sep" aria-hidden="true">|</span>'
+    '<a href="../site_en/ecosystem.html">Ecosystem</a>'
+    '</nav>'
+    '</header>'
+)
+
+ROOT_INDEX_HTML = (
+    '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
+    '<meta name="viewport" content="width=device-width,initial-scale=1">'
+    '<meta http-equiv="refresh" content="0; url=./site/index.html">'
+    '<title>全模态与语音语言模型教程 · Omni &amp; Speech LM Tutorial</title>'
+    '<style>'
+    'body{margin:0;min-height:100vh;display:grid;place-items:center;padding:1.5rem;'
+    'background:#F6F4EE;color:#14191F;font-family:"PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;}'
+    '.gate-card{max-width:520px;width:100%;background:#FFFFFF;border:1px solid #DBD5C7;'
+    'border-top:4px solid #1C4A86;border-radius:12px;padding:1.75rem 1.85rem;'
+    'box-shadow:0 8px 24px rgba(20,25,31,0.06);}'
+    '.gate-kicker{font-size:0.76rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#C43724;margin:0 0 0.4rem;}'
+    '.gate-card h1{font-size:1.35rem;line-height:1.38;margin:0 0 0.35rem;}'
+    '.gate-sub{font-size:0.9rem;color:#4E5A67;margin:0 0 1.25rem;line-height:1.55;}'
+    '.gate-actions{display:flex;flex-wrap:wrap;gap:0.65rem;margin-bottom:1rem;}'
+    '.gate-btn{display:inline-flex;align-items:center;justify-content:center;flex:1 1 180px;'
+    'padding:0.65rem 1rem;border-radius:7px;font-weight:650;font-size:0.92rem;text-decoration:none;'
+    'border:1px solid #1C4A86;color:#1C4A86;background:#FAF8F2;}'
+    '.gate-btn:hover{background:#E9F0FA;}'
+    '.gate-btn--primary{background:#1C4A86;color:#FFFFFF;}'
+    '.gate-btn--primary:hover{background:#163B6B;color:#FFFFFF;}'
+    '.gate-links{display:flex;flex-wrap:wrap;gap:0.5rem 1rem;padding-top:0.85rem;'
+    'border-top:1px solid #EFEBE1;font-size:0.84rem;color:#4E5A67;}'
+    '.gate-links a{color:#1C4A86;text-decoration:none;font-weight:600;}'
+    '.gate-links a:hover{text-decoration:underline;}'
+    '</style></head><body>'
+    '<main class="gate-card">'
+    '<p class="gate-kicker">Bilingual Offline Course · Zero-GPU Textbook &amp; Labs</p>'
+    '<h1>全模态与语音语言模型教程</h1>'
+    '<p class="gate-sub">Omni &amp; Speech Language Model Tutorial — 正在自动跳转中文课程站，如未跳转请点击下方入口。</p>'
+    '<div class="gate-actions">'
+    '<a class="gate-btn gate-btn--primary" href="./site/index.html">进入中文课程站 →</a>'
+    '<a class="gate-btn" href="./site_en/index.html">English Course Site →</a>'
+    '</div>'
+    '<div class="gate-links">'
+    '<a href="./site/glossary.html">交互术语词典</a>'
+    '<a href="./site/ecosystem.html">生态图谱与成本看板</a>'
+    '<a href="./site_en/glossary.html">EN Glossary</a>'
+    '<a href="./site_en/ecosystem.html">EN Ecosystem</a>'
+    '</div></main></body></html>'
+)
 
 
 class Links(HTMLParser):
@@ -132,14 +262,15 @@ def stage(directory: Path) -> None:
     for item in ("site", "site_en", "figures", "figures_en", "scripts/vendor/mathjax-3.2.2"):
         shutil.copytree(ROOT / item, directory / item)
     patterns = (
-        "requirements.txt", "THIRD_PARTY.md", "LICENSE", "LICENSE-DOCS", "docs/source-authority.md",
+        "requirements.txt", "THIRD_PARTY.md", "LICENSE", "LICENSE-DOCS",
         *(f"docs/{stem}.md" for stem in GUIDES),
         "scripts/review_evidence.py", "scripts/paper_readings.py", "scripts/benchmark_evidence.py",
         "scripts/review_benchmark_cells.py", "reports/catalog_readings.tsv", "reports/benchmark_sources.json",
         "reports/benchmark_followup.tsv", "reports/reference_titles.json", "reports/paper_readings.tsv",
-        "reports/claim_readings.json", "reports/upstream_readings.json", "docs/benchmark-sources.md",
+        "reports/claim_readings.json", "reports/upstream_readings.json",
         "scripts/__init__.py", "scripts/learning_path.py", "scripts/listening_panel.py",
         "scripts/audit_audio_inventory.py", "scripts/replay_duplex.py", "reports/replay_duplex.json",
+        "assets/audio/audio_peaks.json",
         "assets/audio/real_voice/MANIFEST.json", "assets/audio/real_voice/downloaded/*.wav",
         "assets/audio/real_voice/downloaded/*.json", "assets/readme/*.svg", "assets/readme/course-intro*.html",
         "assets/readme/lab/*.html", "assets/readme/lab/*.css", "assets/readme/lab/*.js",
@@ -194,24 +325,20 @@ def stage(directory: Path) -> None:
             from scripts.evidence_search import index_rows, render_search
             body = render_search(index_rows()) + body
         (directory / "docs" / (stem + ".html")).write_text(
-            f'<!doctype html><html lang="{language}"><meta charset="utf-8">'
+            f'<!doctype html><html lang="{language}"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>{title}</title><style>' + SITE_CSS + '</style>'
+            f'<title>{title}</title><style>' + SITE_CSS + GUIDE_CHROME_CSS + '</style>'
             '<script>window.MathJax={tex:{inlineMath:[["$","$"]]}}</script>'
-            '<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>'
-            '<main class="main">' + guide_links(body) + '</main></html>', encoding="utf-8")
+            '<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script></head><body>'
+            + (GUIDE_TOPBAR_HTML_EN if language == "en" else GUIDE_TOPBAR_HTML)
+            + '<main class="main">' + guide_links(body) + '</main></body></html>', encoding="utf-8")
     for site in ("site", "site_en"):
         for f in (directory / site).rglob("*.html"):
             data = f.read_text(encoding="utf-8")
             rendered = guide_links(data)
             if data != rendered:
                 f.write_text(rendered, encoding="utf-8")
-    (directory / "index.html").write_text(
-        '<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
-        '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        '<meta http-equiv="refresh" content="0; url=./site/index.html"><title>全模态与语音语言模型教程</title>'
-        '<p><a href="./site/index.html">进入中文课程站</a> · <a href="./site_en/index.html">English Course Site</a></p></html>',
-        encoding="utf-8")
+    (directory / "index.html").write_text(ROOT_INDEX_HTML, encoding="utf-8")
 
 
 if __name__ == "__main__":

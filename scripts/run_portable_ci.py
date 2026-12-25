@@ -244,6 +244,8 @@ def main(argv: list[str] | None = None) -> int:
     run_step("Course Home Portable ZH", [py, "scripts/course_home/export_portable.py", "--check"])
     run_step("Course Home Portable EN", [py, "scripts/course_home_en/export_portable.py", "--check"])
     run_step("README SVGs Check", [py, "scripts/generate_readme_svgs.py", "--check"])
+    run_step("English Chapter SVGs Check", [py, "scripts/make_svgs_en.py", "--check"])
+    run_step("Audio Waveform Peaks Check", [py, "scripts/build_audio_peaks.py", "--check"])
 
     node_bin = shutil.which("node")
     if node_bin:

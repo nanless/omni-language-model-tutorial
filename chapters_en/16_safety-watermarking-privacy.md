@@ -352,11 +352,11 @@ The physics is clear: if watermarked and unwatermarked audio quantize to identic
 
 > **Unwatermarked Real Human Speech Perceptual Baseline (LibriVox Public Domain Mark 1.0; lower volume before listening)**
 >
-> Before comparing synthetic watermarks, adversarial noise, and anonymization probes, audition genuine unmodified human speech to anchor natural harmonic continuity and breath cues:
+> Before comparing watermarked, adversarial, and anonymized probes, audition genuine unmodified human speech to anchor natural harmonic continuity and breath cues:
 >
 > | Audition Clip (`2.40 s`, `16 kHz` mono) | Source & License | Baseline Role |
 > |---|---|---|
-> | [`rv_003_80.wav`](../assets/audio/real_voice/rv_003_80.wav) | LibriVox *Sestinas* `003` @ 80% (Public Domain Mark 1.0) | Natural human harmonic & breath anchor contrasting synthetic safety/privacy probes |
+> | [`rv_003_80.wav`](../assets/audio/real_voice/rv_003_80.wav) | LibriVox *Sestinas* `003` @ 80 s (Public Domain Mark 1.0) | Natural human harmonic & breath anchor contrasting real-source-derived safety/privacy probes |
 
 <a name="sec-16-3-2"></a>
 

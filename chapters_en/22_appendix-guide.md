@@ -12,7 +12,7 @@ This appendix serves learners, algorithm researchers, and on-call engineers as a
 
 | Chapter Highlight | Equations | Figures / Labs | Experiments / Exercises |
 |---|---|---|---|
-| Track Picker, 26-Doc & 8-Handbook Map, `omni_lab.py` & Oral Quiz ([§22.1](#sec-22-1)) | — | — | `omni_lab.py list` |
+| Track Picker, 26-Doc & 8-Handbook Map, `omni_lab.py` & Oral Quiz ([§22.1](#sec-22-1)) | — | — | `omni_lab.py list --lang en` |
 | 2020–2026 Venues, Benchmarks, 5-Tier Licenses & 37 Primary Papers ([§22.2](#sec-22-2)) | — | Lab 5 | [`E22-01`](#e22-01)–[`E22-04`](#e22-04) |
 | First-Minute Quick Card & Six-Layer Triage Tree (Symptom→Cause→Probe→Fix, [§22.3](#sec-22-3)) | Eq. (22-1)–Eq. (22-8) | Fig. 141, Fig. 84, Lab 4 | `--triage-card C01..C08` |
 | 12 Cross-Chapter Diagnostics & Capstone Architecture Blueprint ([§22.4](#sec-22-4)) | Eq. (22-1)–Eq. (22-8) | Fig. 84, Lab 6 | `--exercise E22-01..12` |
@@ -27,35 +27,37 @@ The canonical weekly schedules for all 26 documents live in Section 3 of **[Over
 
 | Learner Profile & Goal | Recommended Track (Details in `00_overview.md` §3) | Priority Starting Chapters | Typical Ramp-Up |
 |---|---|---|---|
-| **Product Architect / Executive Overview** | **Track A (Weekend Architecture Sprint)** | `00a` → Ch 0 (1A) → Ch 1 → Ch 9–10, Ch 11 §11.2, Ch 15 | `6–8 hours` |
+| **Product Architect / Executive Overview** | **Track A (Weekend Architecture Sprint)** | `00a` → Ch 0 (Gate 1A) → Ch 1, 9–10, `11.2`, `14.2–14.3`, 15 | `6–8 hours` |
 | **Beginner / Speech Systems Engineer** | **Track B (Core Spine Track)** | Ch 0–16 core spine → `HB-07` | `~6 weeks` |
-| **DSP or Text-LLM Background** | **Track C (Dual-Background Fast Track)** | Skip familiar foundations; target Ch 1–6 / 9–15 gaps | `2–4 weeks` |
+| **DSP or Text-LLM Background** | **Track C (Dual-Background Fast Track)** | Target Ch 3, 5–6, 9–14 directly (DSP adds Ch 18; LLM adds Ch 1–2) → `HB-07` | `2–4 weeks` |
 | **Researcher / Technical Lead** | **Track D (Frontier Research Track)** | Full spine + Ch 17–20 + App C + `HB-06` | `10–14 weeks` |
 
 <a name="sec-22-1-1"></a>
 
 ### 22.1.1 26 Main Documents, 8 Source Handbooks & Unified CLI `scripts/omni_lab.py`
 
-> **Canonical Repository Asset Baseline (2026-12 Freeze)**: **26** main monograph documents (Overview, Quickstart, Chapters 0–20, and Appendices A–C), **8** Layer-2 source and capstone handbooks (`HB-00`–`HB-07`), **268** pinned upstream open-source repositories across **9** categories (`SOURCES.lock.json`: 259 GitHub + 9 Hugging Face), **18** real audio master sources + **9** standalone LibriVox clips + **18** suites of **112** deterministic mechanism-verification WAVs, **169** bilingual figures (99 quant + 70 concept) plus **39** pairs of chapter instructional SVGs, **99** JSON verification reports, **36** pure-NumPy kernels, **338** runnable exercises, **14** offline interactive tools (6 integrated labs + 8 chapter micro-simulators), **7** apples-to-apples SOTA matrices, and **29** license traps (`L01–L29`).
+> **Canonical Repository Asset Baseline (2026-12-25 Freeze)**: **26** main monograph documents (Overview, Quickstart, Chapters 0–20, and Appendices A–C), **8** Layer-2 source and capstone handbooks (`HB-00`–`HB-07`), **268** pinned upstream open-source repositories across **9** categories (`SOURCES.lock.json`: 259 GitHub + 9 Hugging Face), **18** real audio master sources + **9** standalone LibriVox clips + **18** suites of **112** deterministic mechanism-verification WAVs, **169** bilingual figures (99 quant + 70 concept) plus **39** pairs of chapter instructional SVGs, **99** JSON verification reports, **36** pure-NumPy kernels, **338** runnable exercises, and **14** offline interactive tools (6 integrated labs + 8 chapter micro-simulators).
+>
+> **Math, Evidence & Compiled Publication Baseline**: **487** numbered equation groups (`\tag`), **831** active papers (including **802** supplemental readings), **1,211** benchmark fields, **1,070** evidence locks, **7** apples-to-apples SOTA matrices, **29** license traps (`L01–L29`), and bilingual compiled PDFs (Chinese **1,029** pages / `43.8 MiB`, English **1,101** pages / `40.3 MiB`, **575** bookmarks each).
 
 **Unified Semantic CLI (`scripts/omni_lab.py`)**: Because several chapters evolved past their original code package numbers (for example, Chapter 6 maps to `ch04` and Chapter 14 maps to `ch13`), invoke experiments by current chapter number, exercise ID, or triage card via `omni_lab.py`:
 
 ```bash
-.venv/bin/python scripts/omni_lab.py list                 # List 26 chapters <-> packages <-> exercise prefixes <-> audio suites
-.venv/bin/python scripts/omni_lab.py run ch14 --list      # List all runnable exercises for Chapter 14 by current chapter number
-.venv/bin/python scripts/omni_lab.py run E22-09 --trace   # Run Appendix B Exercise 9 directly with step-by-step trace
-.venv/bin/python scripts/omni_lab.py run C01 --trace      # Run On-Call Triage Card C01 (L1 echo & 3.4 kHz fricative wall)
-.venv/bin/python scripts/omni_lab.py audio all            # List all 18 suites (112 WAVs); pass ch14 for single-chapter guide
+.venv/bin/python scripts/omni_lab.py list --lang en                 # List 26 chapters <-> packages <-> exercise prefixes <-> audio suites
+.venv/bin/python scripts/omni_lab.py run ch14 --list --lang en      # List all runnable exercises for Chapter 14 by current chapter number
+.venv/bin/python scripts/omni_lab.py run E22-09 --trace --lang en   # Run Appendix B Exercise 9 directly with step-by-step trace
+.venv/bin/python scripts/omni_lab.py run C01 --trace --lang en      # Run On-Call Triage Card C01 (L1 echo & 3.4 kHz fricative wall)
+.venv/bin/python scripts/omni_lab.py audio all --lang en            # List all 18 suites (112 WAVs); pass ch14 for single-chapter guide
 ```
 
-All 26 core documents, prerequisite gates, and current exercise prefixes grouped into six modules:
+All 26 core documents, prerequisite gates, current exercise prefixes, and all 14 interactive tools grouped into six modules (see the full [Interactive Tools Index](../assets/readme/lab/README_EN.md)):
 
-- **Module 1 · Onboarding & Math Bedrock** (Zero-Barrier → Gate 1A): [Overview](00_overview.md), [Quickstart](00a_quickstart.md), [Ch 0](00_math-foundations.md) (Gates 1A–1B), [Ch 1](01_problem-definition.md); paired with `quickstart`, `E00`–`E01`.
-- **Module 2 · Front-Ends, Codecs & Omni Backbones** (Gate 1B → 2b): [Ch 2](02_acoustic-frontends-ssl.md) (Front-Ends/SSL), [Ch 3](03_neural-codecs-tokenizers.md) (Codecs), [Ch 6](06_multistream-omni-architectures.md) (Multi-Stream Backbones); paired with [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en), and `E02`, `E03`, `E06`.
-- **Module 3 · Core Speech & Audio-Visual Tasks** (Gate 2b): [Ch 4](04_asr-translation-speaker.md) (ASR/S2ST), [Ch 5](05_tts-speech-generation.md) (TTS/Cloning), [Ch 7](07_audio-understanding-reasoning.md) (Understanding/Reasoning), [Ch 8](08_music-sfx-av-generation.md) (Music/SFX/AV); paired with [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html?lang=en) and `E04`, `E05`, `E07`, `E08`.
+- **Module 1 · Onboarding & Math Bedrock** (Zero-Barrier → Gate 1A): [Overview](00_overview.md), [Quickstart](00a_quickstart.md), [Ch 0](00_math-foundations.md) (Gates 1A–1B), [Ch 1](01_problem-definition.md); paired with [Sim-01](../assets/readme/lab/sim01_math_sampling_stft_rope.html?lang=en), `quickstart`, and `E00`–`E01`.
+- **Module 2 · Front-Ends, Codecs & Omni Backbones** (Gate 1B → 2b): [Ch 2](02_acoustic-frontends-ssl.md) (Front-Ends/SSL), [Ch 3](03_neural-codecs-tokenizers.md) (Codecs), [Ch 6](06_multistream-omni-architectures.md) (Multi-Stream Backbones); paired with [Sim-02](../assets/readme/lab/sim02_frontend_mel_rf.html?lang=en), [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en), and `E02`, `E03`, `E06`.
+- **Module 3 · Core Speech & Audio-Visual Tasks** (Gate 2b): [Ch 4](04_asr-translation-speaker.md) (ASR/S2ST), [Ch 5](05_tts-speech-generation.md) (TTS/Cloning), [Ch 7](07_audio-understanding-reasoning.md) (Understanding/Reasoning), [Ch 8](08_music-sfx-av-generation.md) (Music/SFX/AV); paired with [Sim-04](../assets/readme/lab/sim04_ctc_rnnt_lattice.html?lang=en), [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html?lang=en), and `E04`, `E05`, `E07`, `E08`.
 - **Module 4 · Full-Duplex Dialogue & Real-Time Voice Agents** (Gate 2b): [Ch 9](09_full-duplex-dialogue.md) (Full-Duplex), [Ch 10](10_voice-agent-engineering.md) (Voice Agents & Economics); paired with [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) and `E09`–`E10`.
-- **Module 5 · Data Engineering, Post-Training Alignment, Serving & Evaluation** (Gate 2b + 3): [Ch 11](11_data-engineering-and-multimodal-pretraining.md) (Data/Pretraining), [Ch 12](12_multimodal-sft-and-preference.md) (Multimodal SFT & Offline Preference), [Ch 13](13_audio-reinforcement-learning.md) (Online Audio RL & Duplex Alignment), [Ch 14](14_streaming-serving-edge.md) (Serving/Quantization), [Ch 15](15_evaluation-benchmarks-selection.md) (Four Red Lines/Selection); paired with [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en), [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en), and `E11`–`E15`.
-- **Module 6 · Five Frontier Extensions & Three Appendices** (Gate 3 on-demand): [Ch 16](16_safety-watermarking-privacy.md) (Safety & Watermarking), [Ch 17](17_continuous-and-diffusion-audio-lm.md) (Continuous/Diffusion), [Ch 18](18_spatial-array-enhancement-bridge.md) (Spatial Arrays), [Ch 19](19_embodied-av-avatars-gui-agents.md) (Avatars & Embodied AV), [Ch 20](20_clinical-neuro-and-scientific-acoustics.md) (Clinical, Neural & Scientific Acoustics), [App A](21_appendix-symbols-math.md) / App B / [App C](23_appendix-advanced-math.md); paired with `E16`–`E20`, `E21`–`E23`, and `C01`–`C08`.
+- **Module 5 · Data Engineering, Post-Training Alignment, Serving & Evaluation** (Gate 2b + 3): [Ch 11](11_data-engineering-and-multimodal-pretraining.md) (Data/Pretraining), [Ch 12](12_multimodal-sft-and-preference.md) (Multimodal SFT & Offline Preference), [Ch 13](13_audio-reinforcement-learning.md) (Online Audio RL & Duplex Alignment), [Ch 14](14_streaming-serving-edge.md) (Serving/Quantization), [Ch 15](15_evaluation-benchmarks-selection.md) (Four Red Lines/Selection); paired with [Sim-09](../assets/readme/lab/sim09_data_mix_replay.html?lang=en), [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en), [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en), [Sim-12](../assets/readme/lab/sim12_wer_cer_mer_diff.html?lang=en), and `E11`–`E15`.
+- **Module 6 · Five Frontier Extensions & Three Appendices** (Gate 3 on-demand): [Ch 16](16_safety-watermarking-privacy.md) (Safety & Watermarking), [Ch 17](17_continuous-and-diffusion-audio-lm.md) (Continuous/Diffusion), [Ch 18](18_spatial-array-enhancement-bridge.md) (Spatial Arrays), [Ch 19](19_embodied-av-avatars-gui-agents.md) (Avatars & Embodied AV), [Ch 20](20_clinical-neuro-and-scientific-acoustics.md) (Clinical, Neural & Scientific Acoustics), [App A](21_appendix-symbols-math.md) / App B / [App C](23_appendix-advanced-math.md); paired with [Sim-13](../assets/readme/lab/sim13_watermark_privacy.html?lang=en), [Sim-14](../assets/readme/lab/sim14_masked_diffusion_lm.html?lang=en), [Sim-16](../assets/readme/lab/sim16_av_lipsync_estop.html?lang=en), `E16`–`E20`, `E21`–`E23`, and `C01`–`C08`.
 
 The table below binds all **8 Layer-2 source and capstone handbooks (`HB-00`–`HB-07`)** to their study milestones:
 
@@ -67,7 +69,7 @@ The table below binds all **8 Layer-2 source and capstone handbooks (`HB-00`–`
 | **[HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md)** (Data, Training & RL) | After Chapters 11–13 | Emilia/YODAS curation, MinHash dedup, `ms-swift` ZeRO-2/3, GRPO/GSPO |
 | **[HB-04](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md)** (Serving & Agents) | After Chapters 9–10, 14 | `vLLM-Omni`, `SGLang-Omni`, `llama.cpp-omni`, Pipecat/LiveKit & `Gander` |
 | **[HB-05](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md)** (Exercises & Audio Map) | Full repo reproduction | Full map of 338 exercises, 112 WAVs, 169 figures & 36 pure-NumPy kernels |
-| **[HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)** (SOTA & License Ledger) | After Ch 15 & pre-launch | 2026-12 snapshot of 7 SOTA matrices, `L01–L29` (29) traps & 268-repo audit ledger |
+| **[HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)** (SOTA & License Ledger) | After Ch 15 & pre-launch | 2026-12-25 snapshot of 7 SOTA matrices, `L01–L29` (29) traps & 268-repo audit ledger |
 | **[HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md)** (End-to-End Capstone) | Post-spine launch sprint | **Workshop 1** (Sub-400 ms WebRTC Agent + MCP) & **Workshop 2** (Bilingual Omni LoRA) |
 
 <a name="sec-22-1-2"></a>
@@ -193,12 +195,12 @@ Voice pipelines obey strict physical causality: **distortion injected at Layer 1
 
 | Production Symptom | Priority Layer | First-Minute Local 1-Line Command (Reproduces Probe & Thresholds) | Red-Line Trigger Threshold |
 |---|---|---|---|
-| Self-interrupts 200 ms after speaking, or Bluetooth/phone fricatives blur | **L1** | `.venv/bin/python scripts/omni_lab.py run C01 --trace` (also check gateway capture with `ffprobe -show_streams call.wav`) | $\mathrm{ERLE}<10\ \mathrm{dB}$ or effective BW $\le 4\ \mathrm{kHz}$ |
-| Mandarin lexical tones flatten, or streaming playback clicks periodically | **L2** | `.venv/bin/python scripts/omni_lab.py run C02 --trace` (pair with `omni_lab.py audio ch03` blind listening) | $f_0\ \mathrm{RMSE}>80\ \mathrm{cents}$ or $\mathrm{Click}_{\mathrm{dB}}>-30\ \mathrm{dB}$ |
-| AV lip sync drifts after 3 s, or 15-min streams scramble | **L3** | `.venv/bin/python scripts/omni_lab.py run C03 --trace` | Offset outside EBU R37 `[-60,+40] ms` or RoPE lag error |
-| Longer CoT scores worse, GRPO stalls, or TTS drones robotically | **L4** | `.venv/bin/python scripts/omni_lab.py run C04 --trace` | Zero-var $>35\%$, $\alpha_{\mathrm{aud}}<15\%$, or WER↓ while MOS collapses |
-| Repeats unplayed text after barge-in, stale tool leaks, or `>1.3 s` pauses | **L5** | `.venv/bin/python scripts/omni_lab.py run C05,C06 --trace` | $\rho_{\mathrm{phantom}}>15\%$, stale-gen leaks $>0$, or $p95>800\ \mathrm{ms}$ |
-| Offline RTF looks fine yet queues grow, quantized SER drops, or bills 5× | **L6** | `.venv/bin/python scripts/omni_lab.py run C07,C08 --trace` | $\mathrm{RTF}_{\mathrm{hop}}\ge 1.0$, SER drop $>3\ \mathrm{pp}$, or cache hit $<40\%$ |
+| Self-interrupts 200 ms after speaking, or Bluetooth/phone fricatives blur | **L1** | `.venv/bin/python scripts/omni_lab.py run C01 --trace --lang en` (also check gateway capture with `ffprobe -show_streams call.wav`) | $\mathrm{ERLE}<10\ \mathrm{dB}$ or effective BW $\le 4\ \mathrm{kHz}$ |
+| Mandarin lexical tones flatten, or streaming playback clicks periodically | **L2** | `.venv/bin/python scripts/omni_lab.py run C02 --trace --lang en` (pair with `omni_lab.py audio ch03 --lang en` blind listening) | $f_0\ \mathrm{RMSE}>80\ \mathrm{cents}$ or $\mathrm{Click}_{\mathrm{dB}}>-30\ \mathrm{dB}$ |
+| AV lip sync drifts after 3 s, or 15-min streams scramble | **L3** | `.venv/bin/python scripts/omni_lab.py run C03 --trace --lang en` | Offset outside EBU R37 `[-60,+40] ms` or RoPE lag error |
+| Longer CoT scores worse, GRPO stalls, or TTS drones robotically | **L4** | `.venv/bin/python scripts/omni_lab.py run C04 --trace --lang en` | Zero-var $>35\%$, $\alpha_{\mathrm{aud}}<15\%$, or WER↓ while MOS collapses |
+| Repeats unplayed text after barge-in, stale tool leaks, or `>1.3 s` pauses | **L5** | `.venv/bin/python scripts/omni_lab.py run C05,C06 --trace --lang en` | $\rho_{\mathrm{phantom}}>15\%$, stale-gen leaks $>0$, or $p95>800\ \mathrm{ms}$ |
+| Offline RTF looks fine yet queues grow, quantized SER drops, or bills 5× | **L6** | `.venv/bin/python scripts/omni_lab.py run C07,C08 --trace --lang en` | $\mathrm{RTF}_{\mathrm{hop}}\ge 1.0$, SER drop $>3\ \mathrm{pp}$, or cache hit $<40\%$ |
 
 ![Fig. 141 Six-Layer End-to-End Voice & Omni Agent Fault Triage Topology](../figures_en/fig141_concept_six_layer_triage_map.png)
 
@@ -389,9 +391,9 @@ Production alert storms often light up four or five alarms simultaneously. Follo
 
 This section provides 12 cross-chapter engineering diagnostics (2 per layer across L1–L6), all deterministically verified by [`verify_appendix_b.py`](../codes/chapters/appendix_b/verify_appendix_b.py) and exposed through [`scripts/omni_lab.py`](../scripts/omni_lab.py):
 
-- **Run any single exercise 1:1**: Execute `.venv/bin/python scripts/omni_lab.py run E22-01 --trace` (equivalent to `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-01 --trace`), strictly 1:1 with `E22-01..E22-12`.
-- **Run any composite on-call triage card**: Execute `.venv/bin/python scripts/omni_lab.py run C01 --trace` (equivalent to `--triage-card C01 --trace`); the 8 cards map as `C01→01/02`, `C02→03/04`, `C03→05/06`, `C04→07/08`, `C05→09`, `C06→10`, `C07→11`, and `C08→12` plus the 12-case master triage suite.
-- **Listing behavior**: Running `omni_lab.py run appendix_b --list` shows the backwards-compatible 8-card catalog (with the 8-card-to-12-exercise map appended); pass `--triage-card --list` for the pure `C01..C08` index.
+- **Run any single exercise 1:1**: Execute `.venv/bin/python scripts/omni_lab.py run E22-01 --trace --lang en` (equivalent to `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-01 --trace --lang en`), strictly 1:1 with `E22-01..E22-12`.
+- **Run any composite on-call triage card**: Execute `.venv/bin/python scripts/omni_lab.py run C01 --trace --lang en` (equivalent to `--triage-card C01 --trace --lang en`); the 8 cards map as `C01→01/02`, `C02→03/04`, `C03→05/06`, `C04→07/08`, `C05→09`, `C06→10`, `C07→11`, and `C08→12` plus the 12-case master triage suite.
+- **Listing behavior**: Running `omni_lab.py run appendix_b --list --lang en` shows the backwards-compatible 8-card catalog (with the 8-card-to-12-exercise map appended); pass `--triage-card --list --lang en` for the pure `C01..C08` index.
 
 | Exercise Tier | Chapter Exercise (`--exercise` 1:1) | On-Call Card (`--triage-card`) | Core Diagnostic Theme & Cross-Chapter Span |
 |---|---|---|---|
@@ -428,7 +430,7 @@ Healthy AEC gives $P_{\mathrm{echo}} = 10^{-2.4} \approx 0.003981 < 0.05$ (no VA
 <details>
 <summary>Final Answer</summary>
 
-Upstream physical hard preemption locks root cause to `L1_ACOUSTIC_CLIENT / AEC_REFERENCE_BYPASS`. Verify with `omni_lab.py run E22-01 --trace` or `run C01 --trace`.
+Upstream physical hard preemption locks root cause to `L1_ACOUSTIC_CLIENT / AEC_REFERENCE_BYPASS`. Verify with `omni_lab.py run E22-01 --trace --lang en` or `run C01 --trace --lang en`.
 
 </details>
 
@@ -468,7 +470,7 @@ The $3.4\ \mathrm{kHz}$ cutoff sits strictly below $4.0\ \mathrm{kHz}$, zeroing 
 
 #### E22-03: `[T3 Experiment]` Layer 2 · Ultra-Low-Bitrate Single-Codebook Tonal $f_0$ Collapse
 
-**Problem**: Let $u=n/19$ ($n=0,\ldots,19$), with Mandarin Tone 1 (55), Tone 2 (35), Tone 3 (214), and Tone 4 (51) $f_0$ contours ($\mathrm{Hz}$) given by $220$, $150+85u$, $165-65\sin(\pi u)+15u$, and $250-120u$ (80-point mean $\bar f_0\approx 183.9446\ \mathrm{Hz}$). A 1-codebook bottleneck reconstructs $0.85\bar f_0 + 0.15 f_0$. Using Eq. `(22-2)`, compare 1-codebook vs. Split-RVQ in $\mathrm{RMSE}_{\mathrm{cents}}$, error ratio, and 4-tone self-match count (single run `--exercise E22-03` or `omni_lab.py run E22-03 --trace`; L2 card `--triage-card C02`).
+**Problem**: Let $u=n/19$ ($n=0,\ldots,19$), with Mandarin Tone 1 (55), Tone 2 (35), Tone 3 (214), and Tone 4 (51) $f_0$ contours ($\mathrm{Hz}$) given by $220$, $150+85u$, $165-65\sin(\pi u)+15u$, and $250-120u$ (80-point mean $\bar f_0\approx 183.9446\ \mathrm{Hz}$). A 1-codebook bottleneck reconstructs $0.85\bar f_0 + 0.15 f_0$. Using Eq. `(22-2)`, compare 1-codebook vs. Split-RVQ in $\mathrm{RMSE}_{\mathrm{cents}}$, error ratio, and 4-tone self-match count (single run `--exercise E22-03 --lang en` or `omni_lab.py run E22-03 --trace --lang en`; L2 card `--triage-card C02 --lang en`).
 
 <details>
 <summary>Hint</summary>
@@ -815,7 +817,7 @@ This subsection specifies hardware tiers, dual-track Layer-1 specifications, a 3
 
 > **First-30-Minute Cold-Start Checklist**:
 >
-> 1. Run `.venv/bin/python scripts/omni_lab.py run appendix_b` (or `run C08 --trace`) to confirm all 12 fault snapshots pass;
+> 1. Run `.venv/bin/python scripts/omni_lab.py run appendix_b --lang en` (or `run C08 --trace --lang en`) to confirm all 12 fault snapshots pass;
 > 2. Open **[HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md)** and complete Workshop 1's Tier 0 zero-cost dry run (`GenerationFence` & `PhantomRollbackController`);
 > 3. Pick your hardware path: configure mic + API key for Track 1 WebRTC calling, or run Track 2's 10-sample overfit check on a 24 GiB GPU.
 
@@ -849,10 +851,10 @@ Capture PCM in browser `AudioWorklet` and route downlink through `MediaStreamAud
 | **Red Line 4 · Quant & Prosody** | Quantized SER drift; 4–7 kHz fricatives & clicks | SER drop **$\le 1.5\ \mathrm{pp}$**; zero periodic clicks | Clean WER/chrF only, or full-INT4 vocoder | Emotion probe + fricative spectrum & seam diff (`E22-04/11`) |
 | **Compliance (`L01–L29`)** | 5-tier license SBOM; intrinsic watermark detection | **0 `NC`/`GPL-3.0`** contamination; watermark survives re-encode | Unaudited NC/GPL weights/data or missing watermark hook | `SOURCES.lock.json` & `HB-06` + re-encode test |
 
-**Four-Milestone Delivery Ladder**: **M1 (Zero-GPU Baseline)** passes single-chapter kernels plus `omni_lab.py run appendix_b` with an architecture budget; **M2 (Single-Stream Prototype)** launches live inference or LoRA SFT per `HB-07`; **M3 (Counterexample Stress)** injects at least 3 failure regimes (noise + backchannels, 8 kHz Bluetooth, 10-min KV eviction, or uniform 4-bit) to quantify defense gains; **M4 (Launch Review)** signs off every row of the rubric, license SBOM, and break-even model (Eq. `(22-7)`–`(22-8)`).
+**Four-Milestone Delivery Ladder**: **M1 (Zero-GPU Baseline)** passes single-chapter kernels plus `omni_lab.py run appendix_b --lang en` with an architecture budget; **M2 (Single-Stream Prototype)** launches live inference or LoRA SFT per `HB-07`; **M3 (Counterexample Stress)** injects at least 3 failure regimes (noise + backchannels, 8 kHz Bluetooth, 10-min KV eviction, or uniform 4-bit) to quantify defense gains; **M4 (Launch Review)** signs off every row of the rubric, license SBOM, and break-even model (Eq. `(22-7)`–`(22-8)`).
 
 ```bash
-.venv/bin/python scripts/omni_lab.py run appendix_b
-.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-09 --trace
-.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --triage-card C01 --trace
+.venv/bin/python scripts/omni_lab.py run appendix_b --lang en
+.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-09 --trace --lang en
+.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --triage-card C01 --trace --lang en
 ```

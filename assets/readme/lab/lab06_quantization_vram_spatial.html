@@ -2134,8 +2134,8 @@ const Lab6 = (function () {
 
     const punchEl = document.getElementById("vocPunchline");
     punchEl.textContent = zh
-      ? `保持主干和编码器不变，声码器从混合精度切到全 INT4，并发估算从 ${refTmimi.h100Streams} 路变为 ${refVoc4.h100Streams} 路。T-Mimi（arXiv:2601.20094）表 2 在 50k 步比较两者，PESQ-WB 从 2.99 降至 2.32。另据 §4.2.2，完整训练后 FP32 与混合精度分别为 3.21 和 3.16。`
-      : `With the same backbone and encoder, switching the vocoder from mixed precision to INT4 changes estimated capacity from ${refTmimi.h100Streams} to ${refVoc4.h100Streams} streams. At 50k steps, T-Mimi (arXiv:2601.20094), Table 2 reports PESQ-WB of 2.99 and 2.32. After full training, §4.2.2 reports FP32 at 3.21 and mixed precision at 3.16.`;
+      ? `保持主干和编码器不变，声码器从混合精度切到全 INT4，并发估算从 ${refTmimi.h100Streams} 路变为 ${refVoc4.h100Streams} 路。T-Mimi（arXiv:2601.20094）表 2 在 50k 步比较两者，PESQ-WB 从 2.99 降至 2.32。另据该文（T-Mimi）§4.2.2，完整训练后 FP32 与混合精度分别为 3.21 和 3.16。`
+      : `With the same backbone and encoder, switching the vocoder from mixed precision to INT4 changes estimated capacity from ${refTmimi.h100Streams} to ${refVoc4.h100Streams} streams. At 50k steps, T-Mimi (arXiv:2601.20094), Table 2 reports PESQ-WB of 2.99 and 2.32. After full training, T-Mimi §4.2.2 reports FP32 at 3.21 and mixed precision at 3.16.`;
 
     document.querySelectorAll("button[data-model]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.model === state.model)));
     document.querySelectorAll("button[data-llm]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.llm === state.llmPrec)));

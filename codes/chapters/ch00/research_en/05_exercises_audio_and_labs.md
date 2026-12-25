@@ -18,9 +18,9 @@ The [CLI runner](../cli_runner.py) covers the underlying compatibility packages 
 
 | Unified Entry / Flag | Syntax & Meaning | Typical Beginner Usage |
 | :--- | :--- | :--- |
-| **`omni-lab run <chID> <EID>`** | Route by **current 26-chapter ID** to its compatibility package and run one exercise (supports `--trace`, `--json`, `--mode student`) | `omni-lab run ch04 E04-01 --trace` or `omni-lab run ch11 E11-01` |
-| **`omni-lab list <chID>`** | List all exercises, difficulty badges, and compatibility package paths for a current chapter | `omni-lab list ch09` or `omni-lab list appendix_b` |
-| **`omni-lab audio <chID>`** | Dispatch `--guide`, `--check`, or `--custom-*` to the chapter's audio generator by current chapter ID | `omni-lab audio ch09 --guide --lang en` |
+| **`scripts/omni_lab.py run <target>`** | Route by **current 26-chapter ID or exercise ID** to its compatibility package and run one exercise or chapter (supports `--trace`, `--json`, `--mode student`, `--list`; aliased as `omni-lab` after editable install) | `.venv/bin/python scripts/omni_lab.py run E04-01 --trace --lang en` or `run ch04 --list --lang en` |
+| **`scripts/omni_lab.py list`** | List all 26 core documents with current chapter IDs, compatibility packages, and exercise counts; use `labs` to list all 14 browser tools | `.venv/bin/python scripts/omni_lab.py list --lang en` or `labs --lang en` |
+| **`scripts/omni_lab.py audio <chID>`** | Run the chapter audio generator's blind audition guide (default `--guide`) or zero-write `--check` / `--list-only` by current chapter ID | `.venv/bin/python scripts/omni_lab.py audio ch09 --lang en` |
 | `--list` | List chapter exercises without running compute, showing tier, epistemic badge, and equations | Scan `[T1 Warmup]` and `[T2 Derivation]` items before running |
 | `-e` / `--exercise` | Run one or comma-separated IDs (case-insensitive, with close-match suggestions on typos) | `--exercise E11-01` or `-e E11-02,E11-03` |
 | `--tier` | Filter by difficulty tier: `1`=`T1 Warmup`, `2`=`T2 Derivation`, `3`=`T3 Code Lab`, `4`=`T4 System` | `--tier 1` to warm up, or `--tier 1,2` for hand-check alignment |
@@ -37,11 +37,12 @@ The [CLI runner](../cli_runner.py) covers the underlying compatibility packages 
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. Recommended: unified semantic CLI omni-lab (routes directly by current 26-chapter ID)
-omni-lab list ch04                              # Ch. 4 ASR (auto-routes to compatibility pkg ch05)
-omni-lab run ch04 E04-01 --trace                # Run Ch. 4 Ex. 1 with step-by-step trace
-omni-lab run ch11 E11-01 --json                 # Run Ch. 11 Data Eng. Ex. 1 (compat pkg ch09)
-omni-lab audio ch09 --guide --lang en           # Ch. 9 full-duplex audio guide (compat pkg ch11)
+# 1. Recommended: unified semantic CLI scripts/omni_lab.py (routes by current 26-chapter/exercise ID; run pip install -e . --no-deps to enable `omni-lab`)
+.venv/bin/python scripts/omni_lab.py list --lang en                  # List all 26 core documents & compat packages
+.venv/bin/python scripts/omni_lab.py run ch04 --list --lang en       # Ch. 4 ASR exercise list (compat pkg ch05)
+.venv/bin/python scripts/omni_lab.py run E04-01 --trace --lang en    # Run Ch. 4 Ex. 1 with step-by-step trace
+.venv/bin/python scripts/omni_lab.py run E11-01 --json --lang en     # Run Ch. 11 Data Eng. Ex. 1 (compat pkg ch09)
+.venv/bin/python scripts/omni_lab.py audio ch09 --lang en            # Ch. 9 full-duplex audio guide (compat pkg ch11)
 
 # 2. Direct module invocation: 15-minute quickstart demo and Chapter 0 foundational math exercises
 .venv/bin/python -m codes.chapters.ch00.quickstart_demo
@@ -74,15 +75,15 @@ omni-lab audio ch09 --guide --lang en           # Ch. 9 full-duplex audio guide 
 
 1. **Minutes 0–10 (Two Zero-Install Browser Labs)**: Double-click [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), sweep `Q=1->8`, and toggle the Mandarin four-tone counterexample; then open [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) and toggle cafe-noise backchanneling to see 1150 ms cascade cutoff vs. 320 ms full-duplex continuation.
 2. **Minutes 10–20**. Follow `--guide` for Chapter 6 (`ch04`) delayed echo, Chapter 11 (`ch09`) recursive collapse, Chapter 13 (`ch10`) frozen-ASR artifacts, and Chapter 14 (`ch13`) vocoder buzz.
-3. **Minutes 20–30 (Single-Exercise `--trace` Check)**: Run `omni-lab run ch11 E11-01 --trace` (equivalent to `chapter09_experiments --exercise E11-01 --trace --lang en`) and `quickstart_demo` (pipeline map in [`fig165`](../../../../figures_en/fig165_concept_quickstart_lab_pipeline.png)), matching every printed shape and decibel readout against the textbook equations.
+3. **Minutes 20–30 (Single-Exercise `--trace` Check)**: Run `.venv/bin/python scripts/omni_lab.py run E11-01 --trace --lang en` (equivalent to `chapter09_experiments --exercise E11-01 --trace --lang en`) and `quickstart_demo` (pipeline map in [`fig165`](../../../../figures_en/fig165_concept_quickstart_lab_pipeline.png)), matching every printed shape and decibel readout against the textbook equations.
 
 ---
 
 ## 2. Canonical Map of 26 Core Documents, 338 Exercises & 36 Pure-NumPy Kernels (`[A-Source Verified]`)
 
-The table counts **current 26-chapter textbook IDs** while listing each underlying compatibility package (`code_pkg` in `scripts/book_manifest.json`; prefer `omni-lab run <chID> <EID>` to avoid memorizing offsets). Chapter 11 has eight numbered exercises and four CLI-only extensions `E11-09` through `E11-12` (in `ch09`). Appendix B (Document 22) decouples its 12 textbook exercises (`--exercise E22-01..12`) from 8 triage cards (`--triage-card C01..C08`); under legacy direct CLI keys, `E22-01`–`E22-04` cover pairs 01–02 through 07–08 and `E22-05`–`E22-08` cover 09–12.
+The table counts **current 26-chapter textbook IDs** while listing each underlying compatibility package (`code_pkg` in `scripts/book_manifest.json`; prefer `.venv/bin/python scripts/omni_lab.py run <EID> --lang en` to avoid memorizing offsets). Chapter 11 has eight numbered exercises and four CLI-only extensions `E11-09` through `E11-12` (in `ch09`). Appendix B (Document 22) separates its 12 textbook exercises (`--exercise E22-01..E22-12`) from 8 on-call triage cards (`--triage-card C01..C08`), each runnable standalone.
 
-For the Appendix B rollback exercise `E22-09`, prefer `omni-lab run appendix_b E22-09` (or in legacy direct mode, `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-05`). Appendix C (Document 23) maps `E23-01` through `E23-06` to `23.1` through `23.6`. Verify both editions with `.venv/bin/python scripts/check_exercise_catalog.py`.
+For the Appendix B rollback exercise `E22-09`, run `.venv/bin/python scripts/omni_lab.py run E22-09 --lang en` (or directly `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-09 --lang en`; its matching triage card is `--triage-card C05` or `scripts/omni_lab.py run C05 --lang en`). Appendix C (Document 23) maps `E23-01` through `E23-06` to `23.1` through `23.6`. Verify both editions with `.venv/bin/python scripts/check_exercise_catalog.py`.
 
 The complete workbench spans **1 foundational script + 19 chapter runners + 3 appendix verifiers** (**23 suites total**), backed by **36 unique pure-NumPy logical kernels** imported across chapters without duplication. The 6 facade modules in compatibility packages `ch14`–`ch19` (Chapters 15–20) are factored into 20 focused `<= 570`-line sub-modules.
 
@@ -135,9 +136,9 @@ The complete workbench spans **1 foundational script + 19 chapter runners + 3 ap
 
 ## 3. All 18 Real-Source Deterministic Contrastive Audio Suites (112 WAVs) & `--guide` Audition (`[A-Source Verified]`)
 
-The 18 suites list 112 controlled contrastive WAVs (Chapters 1 and 15, Overview/Quickstart, and Appendices A–C have no separate suite). Every generator follows a unified **real-source master + deterministic DSP mechanism transform** architecture: starting from the 18 real recordings and CWRU bearing vibration masters under `assets/audio/real_voice/downloaded/` (retaining pure physical test sweeps only for Chapter 0's 400–3600 Hz Nyquist aliasing test), each script applies reproducible quantization, resampling, stream misalignment, noise mixing, packet loss, or spatial rendering to produce controlled A/B contrasts. Compare clips at a low fixed volume and use the signal descriptions when audio is unavailable.
+The 18 suites list 112 controlled contrastive WAVs (Chapters 1 and 15, Overview/Quickstart, and Appendices A–C have no separate suite). Every generator follows a unified **real-source master + deterministic DSP mechanism transform** architecture: **108 clips** start from the 18 real recordings and CWRU bearing vibration masters under `assets/audio/real_voice/downloaded/` and apply reproducible quantization, resampling, stream misalignment, noise mixing, packet loss, or spatial rendering for controlled A/B contrasts, alongside **4 pure physical mechanism demo WAVs** (2 Nyquist aliasing sweeps in Chapter 0 and 2 physically synthesized dry-cough/wheeze respiratory clips in Chapter 20). Compare clips at a low fixed volume and use the signal descriptions when audio is unavailable.
 
-The table below maps all **18 suites / 112 WAVs** by **current chapter**, compatibility directory, script path, and controlled auditory contrast; every single one of the **18/18** generators supports zero-write **`--check`** verification and 3-step **`--guide`** blind-audition cards (also routable via `omni-lab audio <chID> --guide --lang en`):
+The table below maps all **18 suites / 112 WAVs** by **current chapter**, compatibility directory, script path, and controlled auditory contrast; every single one of the **18/18** generators supports zero-write **`--check`** verification and 3-step **`--guide`** blind-audition cards (also routable via `.venv/bin/python scripts/omni_lab.py audio <chID> --lang en`):
 
 | Current Chapter (Compat Audio Dir) | Clips | Generator & Verification Script (All Support `--check` & `--guide`) | Controlled Auditory Comparison & Key Filenames |
 | :--- | :---: | :--- | :--- |
@@ -197,11 +198,11 @@ Beyond these 18 bundled master clips and 9 standalone excerpts, any future expan
 
 ---
 
-## 5. Six Upgraded Zero-Install Offline Browser Labs & Verification Guide (`[A-Source Verified]` / `[C-Isolated GPU Recipe]`)
+## 5. 14 Zero-Install Offline Interactive Browser Tools (6 Full Labs + 8 Micro-Simulators) & Verification Guide (`[A-Source Verified]` / `[C-Isolated GPU Recipe]`)
 
-`assets/readme/lab/` ships **14 single-file, zero-build, zero-CDN bilingual offline interactive browser tools**: **6 full browser labs (`lab01`–`lab06`)**—1 WebAudio `AudioContext` lab, 4 PCM16 WAV-Blob labs, and 1 visual Canvas lab (`lab02`), all verified by `node assets/readme/lab/export-labs.mjs --check --verbose`—plus **8 real-kernel chapter micro-simulators (`sim01`, `sim02`, `sim04`, `sim09`, `sim12`, `sim13`, `sim14`, `sim16`)** listed in §5.3.
+`assets/readme/lab/` ships **14** zero-build, zero-CDN bilingual offline interactive browser tools (sharing `lab_core.css` and `lab_core.js` in the same directory): **6 full browser labs (`lab01`–`lab06`, §5.1)**—1 WebAudio `AudioContext` lab, 4 PCM16 WAV-Blob labs, and 1 visual Canvas lab (`lab02`)—plus **8 real-kernel chapter micro-simulators (`sim01`, `sim02`, `sim04`, `sim09`, `sim12`, `sim13`, `sim14`, `sim16`)** listed in §5.3.
 
-All six labs share four engineering guarantees: accessible warm high-contrast styling, live `?lang=zh|en` switching over `file://`, autoplay disabled with locked shared export gain and volume notices, and at least one one-click **"Critical Counterexample"** toggle. To prevent cognitive overload, **Lab 5** organizes the four audio-RL algorithms into **4 focused tabs**, and **Lab 6** splits Chapter 14 heterogeneous quantization VRAM (`6A`) from Chapter 18 FOA spatial acoustics (`6B`) across **2 focused tabs**.
+All 14 interactive tools share four engineering guarantees: accessible high-contrast light/dark styling, live `?lang=zh|en` and in-page language switching over `file://`, autoplay disabled with locked shared export gain and volume notices across all 6 audio-enabled tools (Labs 1, 3, 4, 5, 6 and Sim-16), and at least one one-click **"Critical Counterexample"** toggle. Among the 6 full labs, **Lab 5** organizes the four audio-RL algorithms into **4 focused tabs**, and **Lab 6** splits Chapter 14 heterogeneous quantization VRAM (`6A`) from Chapter 18 FOA spatial acoustics (`6B`) across **2 focused tabs** to prevent cognitive overload.
 
 ### 5.1 Complete Matrix of 6 Browser Labs & Critical Counterexamples
 
@@ -223,13 +224,13 @@ All **6 browser labs (`lab01`–`lab06`)** isolate pure math and DSP inside a `<
 3. **Zero-CJK `?lang=en` bilingual check**: Traverses every mode and counterexample under `?lang=en`, asserting **0 stray CJK characters** across `document.title`, `aria-label`s, DOM text/HTML, and every Canvas `fillText`/`strokeText` call.
 
 ```bash
-# Canonical one-command verification of all 6 labs (verbose numerical & ?lang=en 0-CJK report)
+# 1. Node VM contract verifier (offline/switcher/?lang=en 0-CJK across all 14 tools + deterministic math/WAV invariants on 6 labs)
 node assets/readme/lab/export-labs.mjs --check --verbose
-# Optional headless Chrome/Chromium CDP browser smoke test (zero npm deps)
+# 2. Headless Chrome/Chromium CDP integration check (390/1366 live rendering & interactions across all 14 tools, zero npm deps)
 node assets/readme/lab/check-labs-browser.mjs
 ```
 
-To verify Canvas rendering, audio safety notices, and `?lang=en` switching inside a real headless browser, run the zero-npm CDP smoke runner [`assets/readme/lab/check-labs-browser.mjs`](../../../../assets/readme/lab/check-labs-browser.mjs).
+Verification scope is complementary: `export-labs.mjs` checks offline/no-CDN policy, the 14-tool switcher, and `?lang=en` zero-CJK across **all 14 interactive tools**, plus deterministic math and WAV invariants for the **6 full labs (`lab01`–`lab06`)**; [`assets/readme/lab/check-labs-browser.mjs`](../../../../assets/readme/lab/check-labs-browser.mjs) verifies live Canvas/SVG rendering, zero horizontal overflow at 390/1366 px, audio safety notices, and interactive round trips across all 14 tools inside a real headless browser.
 
 To run a standalone Node.js ↔ Python cross-check on one pure math kernel, extract `Lab2` from `<script id="lab-model">` and assert exact parity against `generalized_delay_schedule` in `ch04/core/delay_pattern.py`:
 

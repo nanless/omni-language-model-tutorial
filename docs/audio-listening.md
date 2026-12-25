@@ -1,6 +1,8 @@
+<a id="top"></a>
+
 # 试听资产核对与配对盲听记录
 
-[English](#english)
+[English](#english) · [回到课程站导读](../chapters/00_overview.md)
 
 ## 先核对信号
 
@@ -19,12 +21,37 @@
 
 这 121 段受审文件（以及 18 段真实母源）均为 16 kHz、16 位 PCM。正文第 9 章（底层兼容目录 `ch11`）的两个声道依次为用户和系统，正文第 18 章（底层兼容目录 `ch15`）依次为左耳和右耳。校验包括整文件 SHA-256、帧数、时长、采样格式、分声道峰值与均方根。电平按 32768 为满幅换算。第 0 章（`ch00`）的清单保留两位小数，允许 0.006 dB 的舍入及量化误差，其余章允许 0.002 dB。PCM 摘要另列，可发现文件头不同但样本一致的情形。
 
+### 18 套章节音频清单权威入口
+
+以下按现行正文编号列出全部 18 套（共 112 段）基于真实母源确定性加工的章节对照 WAV 及其底层兼容包清单入口：
+
+| 现行章节 | 兼容包清单（`MANIFEST.json`） | WAV 段数 | 主要真实母源（`assets/audio/real_voice/downloaded/`） |
+|---|---|---:|---|
+| 第 0 章（含前哨 `00a`） | [`codes/chapters/ch00/audio/MANIFEST.json`](../codes/chapters/ch00/audio/MANIFEST.json) | 4 | `zh_female_clean.wav` |
+| 第 2 章 | [`codes/chapters/ch02/audio/MANIFEST.json`](../codes/chapters/ch02/audio/MANIFEST.json) | 6 | `zh_female_clean.wav` |
+| 第 3 章 | [`codes/chapters/ch03/audio/MANIFEST.json`](../codes/chapters/ch03/audio/MANIFEST.json) | 8 | `en_female_clean.wav` |
+| 第 4 章 | [`codes/chapters/ch05/audio/MANIFEST.json`](../codes/chapters/ch05/audio/MANIFEST.json) | 6 | `en_female_clean.wav`、`en_male_clean.wav`、`env_cafe_babble_real.wav` |
+| 第 5 章 | [`codes/chapters/ch06/audio/MANIFEST.json`](../codes/chapters/ch06/audio/MANIFEST.json) | 6 | `en_calm_slow.wav`、`en_expressive_fast.wav`、`en_female_clean.wav` |
+| 第 6 章 | [`codes/chapters/ch04/audio/MANIFEST.json`](../codes/chapters/ch04/audio/MANIFEST.json) | 2 | `zh_female_clean.wav`、`zh_male_clean.wav` |
+| 第 7 章 | [`codes/chapters/ch07/audio/MANIFEST.json`](../codes/chapters/ch07/audio/MANIFEST.json) | 6 | `en_calm_slow.wav`、`en_conversational_pause.wav`、`en_expressive_fast.wav`、`en_female_clean.wav`、`en_male_clean.wav`、`env_alarm_siren_real.wav`、`env_rain_real.wav`、`music_harmonic_real.wav` |
+| 第 8 章 | [`codes/chapters/ch08/audio/MANIFEST.json`](../codes/chapters/ch08/audio/MANIFEST.json) | 6 | `music_harmonic_real.wav`、`music_percussion_real.wav` |
+| 第 9 章 | [`codes/chapters/ch11/audio/MANIFEST.json`](../codes/chapters/ch11/audio/MANIFEST.json) | 10 | `en_conversational_pause.wav`、`zh_female_clean.wav`、`zh_male_clean.wav`、`zh_speaker_c_clean.wav` |
+| 第 10 章 | [`codes/chapters/ch12/audio/MANIFEST.json`](../codes/chapters/ch12/audio/MANIFEST.json) | 6 | `zh_female_clean.wav`、`zh_male_clean.wav` |
+| 第 11 章 | [`codes/chapters/ch09/audio/MANIFEST.json`](../codes/chapters/ch09/audio/MANIFEST.json) | 4 | `en_expressive_fast.wav`、`env_cafe_babble_real.wav`、`music_harmonic_real.wav`、`zh_female_clean.wav` |
+| 第 12～13 章 | [`codes/chapters/ch10/audio/MANIFEST.json`](../codes/chapters/ch10/audio/MANIFEST.json) | 4 | `en_expressive_fast.wav`、`zh_female_clean.wav` |
+| 第 14 章 | [`codes/chapters/ch13/audio/MANIFEST.json`](../codes/chapters/ch13/audio/MANIFEST.json) | 8 | `en_female_clean.wav`、`zh_female_clean.wav` |
+| 第 16 章 | [`codes/chapters/ch17/audio/MANIFEST.json`](../codes/chapters/ch17/audio/MANIFEST.json) | 8 | `en_female_clean.wav`、`en_male_clean.wav`、`en_speaker_b_clean.wav` |
+| 第 17 章 | [`codes/chapters/ch16/audio/MANIFEST.json`](../codes/chapters/ch16/audio/MANIFEST.json) | 6 | `en_male_clean.wav` |
+| 第 18 章 | [`codes/chapters/ch15/audio/MANIFEST.json`](../codes/chapters/ch15/audio/MANIFEST.json) | 8 | `env_cafe_babble_real.wav`、`zh_female_clean.wav` |
+| 第 19 章 | [`codes/chapters/ch18/audio/MANIFEST.json`](../codes/chapters/ch18/audio/MANIFEST.json) | 4 | `ind_machine_fault_real.wav`、`ind_machine_healthy_real.wav`、`zh_male_clean.wav` |
+| 第 20 章 | [`codes/chapters/ch19/audio/MANIFEST.json`](../codes/chapters/ch19/audio/MANIFEST.json) | 10 | `bio_birdsong_real.wav`、`en_calm_slow.wav`、`ind_machine_fault_real.wav`、`ind_machine_healthy_real.wav`、`zh_four_tones.wav`、`zh_male_clean.wav` |
+
 ### 从导出样本做反例检查
 
 | 问题 | 不播放也能检查的线索 | 失效边界 |
 |---|---|---|
 | 第 3 章（`ch03`）分块接缝 | 硬切示例（`ch03_chunk_hard_click.wav`）在第 `5120` 帧（从 0 起算的 `0.32 s`）出现最大相邻差 `1.0958`，重叠相加示例（`ch03_chunk_ola_smooth.wav`）的最大相邻差为 `0.4508`（位于第 `4108` 帧）。两者均按满幅 `32768` 换算。 | 一次由负到正的跳变可超过 1。真实语音强瞬态也有较大相邻差分。 |
-| 第 11 章（底层目录 `ch09`）停顿、削波与递归塌缩 | 对从起点无重叠切分的完整 20 ms 块，记录 RMS 不超过 `−50 dBFS` 的块数与触顶样本数（`rail_samples`）。当前真实母源版 `ch09_collapse_gen0_natural_prosody.wav` 与 `ch09_collapse_gen8_monotone.wav` 的静音块均为 `0/128` 块、触顶样本均为 `0`，改用幅值与高频直接对照：`gen0` 峰值 `0.8500`（`−1.412 dBFS`）、RMS `0.1552`（`−16.179 dBFS`）、`>4 kHz` 占比 `0.23%`，`gen8` 峰值降至 `0.5608`（`−5.024 dBFS`）、RMS `0.1490`（`−16.534 dBFS`）、`>4 kHz` 占比归零（`<0.0001%`）。同章清洗对照中，`ch09_wild_noisy_bgm_clipped.wav`（`3.20 s`）静音块 `0/160`、RMS `0.2864`（`−10.860 dBFS`）、峰值 `0.8490`（`−1.421 dBFS`，导出前削波后经共享增益缩放故 `rail_samples = 0`），清洗版 `ch09_emilia_cleaned_speech.wav`（`1.92 s`）静音块 `3/96`、RMS `0.1350`（`−17.391 dBFS`）、峰值 `0.8500`（`−1.412 dBFS`）。 | 停顿块数接近或同为 0 仍可能听感迥异。导出前削波后再整体衰减，最终 PCM 可完全不触及满幅。 |
+| 第 11 章（底层目录 `ch09`）停顿、削波与递归塌缩 | 对从起点无重叠切分的完整 20 ms 块，记录 RMS 不超过 `−50 dBFS` 的块数与触顶样本数（`rail_samples`）。当前真实母源版 `ch09_collapse_gen0_natural_prosody.wav` 与 `ch09_collapse_gen8_monotone.wav` 的静音块均为 `0/128` 块、触顶样本均为 `0`，改用幅值与高频直接对照（以下 dBFS 按 `32768` 满幅基准换算，与清单按 `32767` 记录相差约 `0.0003 dB`、三位小数舍入最多差 `0.001 dB`）：`gen0` 峰值 `0.8500`（`−1.412 dBFS`）、RMS `0.1552`（`−16.180 dBFS`）、`>4 kHz` 占比 `0.23%`，`gen8` 峰值降至 `0.5608`（`−5.024 dBFS`）、RMS `0.1490`（`−16.534 dBFS`）、`>4 kHz` 占比归零（`<0.0001%`）。同章清洗对照中，`ch09_wild_noisy_bgm_clipped.wav`（`3.20 s`）静音块 `0/160`、RMS `0.2864`（`−10.861 dBFS`）、峰值 `0.8490`（`−1.422 dBFS`，导出前削波后经共享增益缩放故 `rail_samples = 0`），清洗版 `ch09_emilia_cleaned_speech.wav`（`1.92 s`）静音块 `3/96`、RMS `0.1350`（`−17.391 dBFS`）、峰值 `0.8500`（`−1.412 dBFS`）。 | 停顿块数接近或同为 0 仍可能听感迥异。导出前削波后再整体衰减，最终 PCM 可完全不触及满幅。 |
 | 第 10 章（底层目录 `ch12`）高频擦音 | 全段不加窗，按单边频谱能量计算高于 `4 kHz` 的比例，直流和奈奎斯特项只计一次。宽带示例（`ch12_clean_16k_wideband.wav`）实测为 `15.47%`，窄带蓝牙 HFP（`ch12_bluetooth_hfp_cvsd_8k.wav`）与 PSTN（`ch12_pstn_g711_mulaw_3k4.wav`）均为 `0.00%`（实测 `<0.000001%`）。 | 高频还包括噪声。无能量或奈奎斯特频率不超过 `4 kHz` 时返回空值。 |
 | 第 20 章（底层目录 `ch19`；声调原理见第 3 章 §3.3.4）四声 | 基于真实录音 `zh_four_tones.wav` 声道滤出的四个音节从 `0.08`、`0.72`、`1.36`、`2.00 s` 起，各在相对 `90`、`150`、`220`、`270`、`330`、`410 ms` 处取中心 `40 ms` 去均值波形。原片（`ch19_mandarin_4tones_clean.wav`）第一声稳于 `238.81 Hz`，第二声从 `181.82 Hz` 升至 `225.35 Hz`（约 `182 → 225 Hz`），第三声 `137.93 → 135.59 → 168.42 Hz`，第四声从 `213.33 Hz` 降至 `149.53 Hz`（约 `213 → 150 Hz`）；压平版（`ch19_mandarin_4tones_collapsed.wav`）四声均压平至 `192.77 Hz`（约 `193 Hz`）。 | 只在上述真实声道重合成元音中查找 `40～179` 样本延迟的自相关峰。最强峰至少达到零延迟值的一半，取达到最强峰 `90%` 的首个局部峰。整点延迟估算有误差，不能据此标注任意真人语音。 |
 
@@ -54,7 +81,7 @@
 
 ## 离线配对练习
 
-每个面板只评一种干预。可选 `plc`（正文第 10 章 / 底层目录 `ch12` 同一丢包模式下的补零与线性修复）、`rvq`（第 3 章 `ch03` Q=1 与 Q=4）或 `tone`（正文第 20 章 / 底层目录 `ch19` 声调压平与原始轮廓，声调原理亦见第 3 章 §3.3.4）。括号内依次是基线与候选。脚本仅复制选定的合成 WAV，原样保留共享增益，按匿名编号与播放顺序命名。不会播放、录音或联网。
+每个面板只评一种干预。可选 `plc`（正文第 10 章 / 底层目录 `ch12` 同一丢包模式下的补零与线性修复）、`rvq`（第 3 章 `ch03` Q=1 与 Q=4）或 `tone`（正文第 20 章 / 底层目录 `ch19` 声调压平与原始轮廓，声调原理亦见第 3 章 §3.3.4）。括号内依次是基线与候选。脚本仅复制选定的基于真实母源加工的对照 WAV，原样保留共享增益，按匿名编号与播放顺序命名。不会播放、录音或联网。
 
 1. 先用 `rehearsal` 演练。选择已有父目录下的新目录，避免把评分放进仓库。下例假设仓库上一级目录可写。
 
@@ -93,6 +120,8 @@
 | 等效文字提示、键盘与屏幕阅读器验证 | 未验证 |
 
 ## English
+
+[简体中文](#top) · [Course Home](../chapters_en/00_overview.md)
 
 Run `.venv/bin/python scripts/audit_audio_inventory.py` (or `--json`) from the repository root with no sound card or network required. Lower device volume before playback; without audio hardware, verify every contrast from the waveform measurements and time windows above.
 
